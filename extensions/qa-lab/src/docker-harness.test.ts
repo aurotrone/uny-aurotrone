@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { runInNewContext } from "node:vm";
-import * as processRuntime from "o/plugin-sdk/process-runtime";
+import * as processRuntime from "aurotrone/plugin-sdk/process-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import YAML from "yaml";
 import { buildQaDockerHarnessImage, writeQaDockerHarnessFiles } from "./docker-harness.js";
@@ -64,11 +64,11 @@ describe("qa docker harness", () => {
     expect(services["qa-mock-openai"]?.volumes).toBeUndefined();
     expect(services["qa-lab"]?.environment).toMatchObject({
       AUROTRONE_ENABLE_PRIVATE_QA_CLI: "1",
-      AUROTRONE_CONFIG_PATH: "/opt/o-scaffold/aurotrone.json",
-      AUROTRONE_STATE_DIR: "/tmp/o/state",
+      AUROTRONE_CONFIG_PATH: "/opt/aurotrone-scaffold/aurotrone.json",
+      AUROTRONE_STATE_DIR: "/tmp/aurotrone/state",
     });
-    expect(services["qa-lab"]?.volumes).toContain("./state:/opt/o-scaffold:ro");
-    const healthcheck = services["o-qa-gateway"]?.healthcheck?.test;
+    expect(services["qa-lab"]?.volumes).toContain("./state:/opt/aurotrone-scaffold:ro");
+    const healthcheck = services["aurotrone-qa-gateway"]?.healthcheck?.test;
     expect(healthcheck?.slice(0, 3)).toEqual(["CMD", "node", "-e"]);
     const healthcheckScript = healthcheck?.[3];
     if (!healthcheckScript) {
@@ -105,7 +105,7 @@ describe("qa docker harness", () => {
           : ["body-cancelled", outcome === "ok" ? "status:0" : "status:1"],
       );
     }
-    expect(compose).toContain("--control-ui-proxy-target http://o-qa-gateway:18789/");
+    expect(compose).toContain("--control-ui-proxy-target http://aurotrone-qa-gateway:18789/");
     expect(compose).not.toContain("--control-ui-token");
     expect(compose).not.toContain("qa-token");
     contains(compose, [
@@ -117,10 +117,10 @@ describe("qa docker harness", () => {
       "      - -lc",
 
       "--send-kickoff-on-start",
-      "--ui-dist-dir /opt/o-qa-lab-ui",
-      "cp -R /opt/o-scaffold/seed-workspace/. /tmp/o/workspace/ && rm -rf /tmp/o/workspace/repo && ln -s /opt/o-repo /tmp/o/workspace/repo",
-      "AUROTRONE_CONFIG_PATH: /tmp/o/aurotrone.json",
-      "AUROTRONE_STATE_DIR: /tmp/o/state",
+      "--ui-dist-dir /opt/aurotrone-qa-lab-ui",
+      "cp -R /opt/aurotrone-scaffold/seed-workspace/. /tmp/aurotrone/workspace/ && rm -rf /tmp/aurotrone/workspace/repo && ln -s /opt/aurotrone-repo /tmp/aurotrone/workspace/repo",
+      "AUROTRONE_CONFIG_PATH: /tmp/aurotrone/aurotrone.json",
+      "AUROTRONE_STATE_DIR: /tmp/aurotrone/state",
       'AUROTRONE_NO_RESPAWN: "1"',
     ]);
 
@@ -142,10 +142,10 @@ describe("qa docker harness", () => {
     expect(configText).not.toContain('"allowInsecureAuth"');
     contains(configText, [
       '"pluginToolsMcpBridge": true',
-      '"AurotroneToolsMcpBridge": true',
+      '"openAuroToolsMcpBridge": true',
       "/app/dist/control-ui",
       "C-3PO QA",
-      '"/tmp/o/workspace"',
+      '"/tmp/aurotrone/workspace"',
     ]);
     expect(config.plugins?.allow).toContain("qa-lab");
     expect(config.plugins?.entries?.["qa-lab"]?.enabled).toBe(true);
@@ -168,13 +168,13 @@ describe("qa docker harness", () => {
       return { stdout: "", stderr: "" };
     });
     const result = await buildQaDockerHarnessImage({
-      repoRoot: "/repo/o",
+      repoRoot: "/repo/aurotrone",
       imageName: "aurotrone:qa-local-prebaked",
     });
 
     expect(result.imageName).toBe("aurotrone:qa-local-prebaked");
     expect(calls).toEqual([
-      "docker build -t aurotrone:qa-local-prebaked --build-arg AUROTRONE_EXTENSIONS=acpx qa-channel qa-lab -f Dockerfile . @/repo/o",
+      "docker build -t aurotrone:qa-local-prebaked --build-arg AUROTRONE_EXTENSIONS=acpx qa-channel qa-lab -f Dockerfile . @/repo/aurotrone",
     ]);
   });
 
@@ -183,13 +183,13 @@ describe("qa docker harness", () => {
     expect(compose).toContain('AUROTRONE_EXTENSIONS: "acpx qa-channel qa-lab"');
     expect(services["qa-mock-openai"]?.build?.context).toBe("../repo #hash");
     expect(services["qa-lab"]?.volumes).toContain(
-      "../repo #hash/extensions/qa-lab/web/dist:/opt/o-qa-lab-ui:ro",
+      "../repo #hash/extensions/qa-lab/web/dist:/opt/aurotrone-qa-lab-ui:ro",
     );
     expect(services["qa-lab"]?.volumes).toContain(
       "../repo #hash/taxonomy.yaml:/app/taxonomy.yaml:ro",
     );
-    expect(services["o-qa-gateway"]?.volumes).toContain(
-      "../repo #hash:/opt/o-repo:ro",
+    expect(services["aurotrone-qa-gateway"]?.volumes).toContain(
+      "../repo #hash:/opt/aurotrone-repo:ro",
     );
   });
 });

@@ -28,7 +28,7 @@ suite.define(() => {
     const imageUrl = `/api/chat/media/outgoing/agent%3Amain%3Amain/${attachmentId}/full`;
     const ticketedUrl = `${imageUrl}?mediaTicket=ticket-e2e`;
     const imageBytes = await readFile(
-      path.join(process.cwd(), "docs/assets/o-banner-dark.png"),
+      path.join(process.cwd(), "docs/assets/aurotrone-banner-dark.png"),
     );
     const requestedVariants: string[] = [];
     let remainingFailures = failures;
@@ -38,7 +38,7 @@ suite.define(() => {
       expect(url.pathname).toMatch(/^\/rosita\/api\/chat\/media\/outgoing\//u);
       expect(url.searchParams.get("mediaTicket")).toBe("ticket-e2e");
       expect(request.headers().authorization).toBeUndefined();
-      expect(request.headers()["x-o-requester-session-key"]).toBeUndefined();
+      expect(request.headers()["x-aurotrone-requester-session-key"]).toBeUndefined();
       const variant = url.pathname.split("/").at(-1) ?? "";
       requestedVariants.push(variant);
       if (variant === "full" && remainingFailures > 0) {
@@ -162,9 +162,9 @@ suite.define(() => {
         .getByRole("dialog", { name: `Image preview: ${imageTitle}` })
         .waitFor({ state: "visible" });
       await page
-        .locator("o-image-lightbox o-modal-dialog > dialog")
+        .locator("aurotrone-image-lightbox aurotrone-modal-dialog > dialog")
         .evaluate(finishElementAnimations);
-      const viewer = await page.locator("o-image-lightbox .lightbox").boundingBox();
+      const viewer = await page.locator("aurotrone-image-lightbox .lightbox").boundingBox();
       expect(viewer).toMatchObject({ x: 0, y: 0, ...page.viewportSize() });
       const previews = failures === 0 ? ["thumbnail", "thumbnail"] : ["thumbnail"];
       expect(requestedVariants).toEqual([...previews, ...Array(failures + 1).fill("full")]);

@@ -3,21 +3,21 @@ import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { expect, it } from "vitest";
-import { createOTestInstance } from "../../test/helpers/o-test-instance.js";
-import { createOTestProcess } from "../../test/helpers/o-test-process.js";
+import { createAurotroneTestInstance } from "../../test/helpers/aurotrone-test-instance.js";
+import { createAurotroneTestProcess } from "../../test/helpers/aurotrone-test-process.js";
 import {
   readMcpFixtureMessage,
   replyMcpFixtureResult,
   startMcpHttpFixture,
 } from "../agents/agent-bundle-mcp-lifecycle.test-support.js";
 import { isLiveTestEnabled } from "../agents/live-test-helpers.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { validateConfigObject } from "../config/validation.js";
 import { NODE_MCP_TOOLS_CALL_COMMAND } from "../infra/node-commands.js";
 import { listKnownProviderAuthEnvVarNamesCore } from "../secrets/provider-env-vars.js";
 import { extractAssistantPhaseText } from "../shared/chat-message-content.js";
 import type { NodeListNode } from "../shared/node-list-types.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   connectTestGatewayClient,
   ensurePairedTestGatewayClientIdentity,
@@ -87,7 +87,7 @@ it.skipIf(!enabled)(
     const authEnv = Object.fromEntries(
       listKnownProviderAuthEnvVarNamesCore().map((name) => [name, undefined]),
     );
-    const instance = await createOTestInstance({
+    const instance = await createAurotroneTestInstance({
       name: profile,
       signal,
       entrypoint: ["dist/index.js", "--profile", profile],
@@ -108,7 +108,7 @@ it.skipIf(!enabled)(
     });
     onTestFinished(() => instance.cleanup());
     instance.state.applyEnv();
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       logging: { file: path.join(evidenceDir, "gateway-file.private.log") },
       gateway: {
         mode: "local",
@@ -165,7 +165,7 @@ it.skipIf(!enabled)(
       requestTimeoutMs: 200_000,
     });
     onTestFinished(() => client.stopAndWait());
-    const nodeState = await createOTestState({
+    const nodeState = await createAurotroneTestState({
       label: "inventory-node",
       env: { ...authEnv, AUROTRONE_PROFILE: profile },
     });
@@ -181,7 +181,7 @@ it.skipIf(!enabled)(
       },
     });
     const nodeLogs: string[] = [];
-    const node = await createOTestProcess({
+    const node = await createAurotroneTestProcess({
       argv: [
         process.execPath,
         "dist/index.js",

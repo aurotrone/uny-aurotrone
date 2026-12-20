@@ -172,7 +172,7 @@ function keyboardEventPathHasInteractiveTarget(event: KeyboardEvent): boolean {
 }
 
 function openDropdownOwnsKey(root: HTMLElement, key: string): boolean {
-  const surface = root.closest("o-app, o-app-shell") ?? root;
+  const surface = root.closest("aurotrone-app, aurotrone-app-shell") ?? root;
   return [...registryFor(root.ownerDocument).members.keys()].some(
     (overlay) =>
       surface.contains(overlay.surface) &&

@@ -16,8 +16,8 @@ import { clearAgentRunContext, registerAgentRunContext } from "../../infra/agent
 import { isPathInside } from "../../infra/path-guards.js";
 import * as sessionLifecycle from "../../sessions/session-controller.lifecycle.js";
 import { rpcSourceTesting } from "../../sessions/session-lifecycle-admission.test-support.js";
-import { closeOAgentDatabaseByPath } from "../../state/o-agent-db.js";
-import { listOAgentDatabasesForTest } from "../../state/o-agent-db.test-support.js";
+import { closeAurotroneAgentDatabaseByPath } from "../../state/aurotrone-agent-db.js";
+import { listAurotroneAgentDatabasesForTest } from "../../state/aurotrone-agent-db.test-support.js";
 import { handleChatAbortRequestWithLifecycle } from "./chat-abort-handler.js";
 import {
   createActiveRun,
@@ -265,7 +265,7 @@ it.each(["child", "ancestor"])(
         lifecycleRevision: "original-child",
       });
     }
-    const database = listOAgentDatabasesForTest().find(
+    const database = listAurotroneAgentDatabasesForTest().find(
       (item) => item.agentId === "broken" && isPathInside(fixture.stateDir, item.path),
     )!;
     expect(database).toBeDefined();
@@ -277,7 +277,7 @@ it.each(["child", "ancestor"])(
       }
       try {
         expect(loadSubagentRegistryFromSqlite().get("bad")?.killIntent).toBeDefined();
-        expect(closeOAgentDatabaseByPath(database.path)).toBe(true);
+        expect(closeAurotroneAgentDatabaseByPath(database.path)).toBe(true);
         closed = true;
       } catch (error) {
         fault = error;

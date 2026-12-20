@@ -13,7 +13,7 @@ import { readGatewayLockProcessNamespace } from "../infra/gateway-lock-payload.j
 import { resolveGatewayLockPaths } from "../infra/gateway-lock.js";
 import { readGatewayOwnerLease } from "../infra/gateway-owner-lease.js";
 import { writeGatewayRestartIntentSync } from "../infra/restart-intent.js";
-import * as tempRoot from "../infra/tmp-o-dir.js";
+import * as tempRoot from "../infra/tmp-aurotrone-dir.js";
 import {
   createManagedHandoffLeaseStore,
   resolveManagedUpdateLeaseDatabasePath,
@@ -22,8 +22,8 @@ import * as exec from "../process/exec.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import * as pidIdentity from "../shared/pid-alive.js";
 import { getFileLockProcessStartTime, isPidAlive } from "../shared/pid-alive.js";
-import * as existingWrites from "../state/o-state-db-existing-write.js";
-import * as stateDb from "../state/o-state-db.js";
+import * as existingWrites from "../state/aurotrone-state-db-existing-write.js";
+import * as stateDb from "../state/aurotrone-state-db.js";
 import * as launchctl from "./launchd-exec.js";
 import { buildLaunchAgentPlist } from "./launchd-plist.js";
 import { decodeLaunchAgentPlistFixture } from "./launchd-plist.test-support.js";
@@ -50,11 +50,11 @@ let atBootout: unknown;
 let mutations: string[];
 let revoked: boolean;
 let cleanupServingChild: (() => Promise<void>) | undefined;
-const label = "ai.o.private-update-intent-test";
+const label = "ai.aurotrone.private-update-intent-test";
 const runId = "native-intent-test-run";
 const ownerError = "Cannot verify a live serving Gateway owner";
 
-const database = () => stateDb.openOStateDatabase({ env: effectiveEnv }).db;
+const database = () => stateDb.openAurotroneStateDatabase({ env: effectiveEnv }).db;
 const intentRow = () =>
   database().prepare("SELECT pid, reason, updated_at_ms FROM gateway_restart_intent").get();
 const run = (sql: string, ...params: SQLInputValue[]) =>
@@ -105,8 +105,8 @@ function expectPreserved() {
   expect([mutations, intentRow(), isPidAlive(pid)]).toEqual([[], undefined, true]);
 }
 function interceptIntent(after: (recorded: boolean) => void, fail = false) {
-  const write = existingWrites.runExistingOStateWriteTransaction;
-  vi.spyOn(existingWrites, "runExistingOStateWriteTransaction").mockImplementation(
+  const write = existingWrites.runExistingAurotroneStateWriteTransaction;
+  vi.spyOn(existingWrites, "runExistingAurotroneStateWriteTransaction").mockImplementation(
     (mutate, options, contract) => {
       const intent = contract.operationLabel === "gateway.restart-intent.write";
       if (intent && fail) {
@@ -175,7 +175,7 @@ beforeEach(async () => {
   fs.writeFileSync(path.join(root, "dist", "index.js"), "// private service definition fixture\n");
   const tmp = path.join(root, "private-tmp");
   fs.mkdirSync(tmp, { mode: 0o700 });
-  vi.spyOn(tempRoot, "resolvePreferredOTmpDir").mockReturnValue(tmp);
+  vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(tmp);
   expect(resolveManagedUpdateLeaseDatabasePath()).toBe(
     path.join(tmp, "managed-update-handoffs.sqlite"),
   );
@@ -314,7 +314,7 @@ afterEach(async () => {
   cleanupServingChild = undefined;
   await cleanup?.();
   await closeChild();
-  stateDb.closeOStateDatabaseForTest();
+  stateDb.closeAurotroneStateDatabaseForTest();
   vi.restoreAllMocks();
 });
 

@@ -22,7 +22,7 @@ const rpc = vi.hoisted(() => {
 });
 
 // mock-isolation: Exercise reconnect ownership with a deterministic client instead of live sockets.
-vi.mock("o/plugin-sdk/gateway-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/gateway-runtime", () => ({
   GatewayClient: rpc.Client,
   startGatewayClientWhenEventLoopReady: rpc.start,
 }));

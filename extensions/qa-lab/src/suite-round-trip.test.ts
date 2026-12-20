@@ -1,5 +1,5 @@
-import { buildQaTarget } from "o/plugin-sdk/qa-channel-protocol";
-import type { QaBusInboundMessageInput } from "o/plugin-sdk/qa-channel-protocol";
+import { buildQaTarget } from "aurotrone/plugin-sdk/qa-channel-protocol";
+import type { QaBusInboundMessageInput } from "aurotrone/plugin-sdk/qa-channel-protocol";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createQaBusState } from "./bus-state.js";
 import { runQaSuiteRoundTripProbe, type QaSuiteRoundTripProbe } from "./suite-round-trip.js";

@@ -24,10 +24,10 @@ import { sanitizeToolUseResultPairing } from "./session-transcript-repair.js";
 
 const SYNTHETIC_TOOL_RESULT_APIS = new Set<string>([
   "anthropic-messages",
-  "o-anthropic-messages-transport",
+  "aurotrone-anthropic-messages-transport",
   "bedrock-converse-stream",
   "google-generative-ai",
-  "o-google-generative-ai-transport",
+  "aurotrone-google-generative-ai-transport",
   ...OPENAI_RESPONSES_APIS,
 ]);
 

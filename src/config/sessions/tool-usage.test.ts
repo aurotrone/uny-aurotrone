@@ -5,9 +5,9 @@ import { createDeferred } from "../../../test/helpers/promise.js";
 import { createRunToolUsageRecorder } from "../../agents/tool-usage-recorder.js";
 import { decayToolUsage } from "../../agents/tool-usage.js";
 import { createNestedToolActivity } from "../../sessions/nested-tool-activity.js";
-import { registerOAgentDatabase } from "../../state/o-agent-db-registry.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { registerAurotroneAgentDatabase } from "../../state/aurotrone-agent-db-registry.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { seedUnindexedTranscriptForTest } from "./session-accessor.sqlite-import.test-support.js";
 import {
   flushAgentToolUsage,
@@ -24,7 +24,7 @@ const toolId = "aurotrone:synthetic:lookup";
 const catalog = [{ id: toolId, name: "lookup" }];
 
 it("imports terminal calls once through workers, preserves live counts, and fences reset batches", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const { env } = state;
     const options = { agentId: "main", env, now };
     const events: { session_id: string; seq: number; event_json: string; created_at: number }[] =
@@ -213,7 +213,7 @@ it("imports terminal calls once through workers, preserves live counts, and fenc
                 toolCallId: runId,
                 toolName: "lookup",
                 isError: false,
-                __o: { runId },
+                __aurotrone: { runId },
               },
             }),
           },
@@ -291,17 +291,17 @@ it("imports terminal calls once through workers, preserves live counts, and fenc
 });
 
 it("keeps reset ahead of a later flush while its execution capture is pending", async () => {
-  await withOTestState({ scenario: "minimal" }, async ({ env }) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
     const options = { agentId: "main", env, now };
     const { generation } = await seedAgentToolUsageRunForTest(options);
-    const owner = await import("../../state/o-agent-execution.js");
-    const capture = owner.captureOAgentDatabaseExecutionAsync;
+    const owner = await import("../../state/aurotrone-agent-execution.js");
+    const capture = owner.captureAurotroneAgentDatabaseExecutionAsync;
     const firstCaptured = createDeferred();
     const nextQueued = createDeferred();
-    const admission = await import("../../state/o-agent-write-admission.js");
-    const runWrite = admission.runOAgentWorkerWrite;
+    const admission = await import("../../state/aurotrone-agent-write-admission.js");
+    const runWrite = admission.runAurotroneAgentWorkerWrite;
     let observeNextQueue = false;
-    const queueSpy = vi.spyOn(admission, "runOAgentWorkerWrite");
+    const queueSpy = vi.spyOn(admission, "runAurotroneAgentWorkerWrite");
     queueSpy.mockImplementation((...args) => {
       const pending = runWrite(...args);
       if (observeNextQueue) {
@@ -311,7 +311,7 @@ it("keeps reset ahead of a later flush while its execution capture is pending", 
     });
     const release = createDeferred();
     let captures = 0;
-    const spy = vi.spyOn(owner, "captureOAgentDatabaseExecutionAsync");
+    const spy = vi.spyOn(owner, "captureAurotroneAgentDatabaseExecutionAsync");
     spy.mockImplementation(async (...args) => {
       const ordinal = ++captures;
       const execution = await capture(...args);
@@ -350,11 +350,11 @@ it("keeps reset ahead of a later flush while its execution capture is pending", 
 });
 
 it("prunes registered stores without recreating a retired agent's removed directory", async () => {
-  await withOTestState({ scenario: "minimal" }, async ({ env }) => {
-    const retiredPath = resolveOAgentSqlitePath({ agentId: "retired", env });
+  await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
+    const retiredPath = resolveAurotroneAgentSqlitePath({ agentId: "retired", env });
     const retiredDir = path.dirname(path.dirname(retiredPath));
     fs.mkdirSync(path.dirname(retiredPath), { recursive: true });
-    registerOAgentDatabase({ agentId: "retired", path: retiredPath, env });
+    registerAurotroneAgentDatabase({ agentId: "retired", path: retiredPath, env });
     fs.rmSync(retiredDir, { recursive: true });
     const live = { agentId: "main", env, now };
     const { generation } = await seedAgentToolUsageRunForTest(live);

@@ -267,7 +267,7 @@ it.skipIf(Boolean(process.versions.bun)).each([
   "pins dependencies at the owning Doctor surface: $scope",
   async ({ official, eager, dynamic }) => {
     const modules = fs.realpathSync(dirs.make("doctor-config-repair-"));
-    const rootDir = path.join(modules, "node_modules", "@o", "fixture");
+    const rootDir = path.join(modules, "node_modules", "@aurotrone", "fixture");
     const dependency = "node_modules/state-only/schema.json";
     writeTree(modules, {
       "node_modules/state-only/package.json": {

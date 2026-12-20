@@ -1,8 +1,8 @@
 import type { messagingApi, webhook } from "@line/bot-sdk";
 import { expectDefined } from "@aurotrone/normalization-core";
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { afterAll, beforeEach, expect, it, vi } from "vitest";
 import { resolveLineAccount } from "./accounts.js";
 import { handleLineWebhookEvents } from "./bot-handlers.js";
@@ -10,14 +10,14 @@ import { setLineRuntime } from "./runtime.js";
 import type { LineAccountConfig } from "./types.js";
 
 type ReportChannelRoomJoin =
-  typeof import("o/plugin-sdk/channel-join-intro-runtime").reportChannelRoomJoin;
+  typeof import("aurotrone/plugin-sdk/channel-join-intro-runtime").reportChannelRoomJoin;
 
 const { reportJoin, getGroupSummary } = vi.hoisted(() => ({
   reportJoin: vi.fn<ReportChannelRoomJoin>(async () => ({ kind: "posted" })),
   getGroupSummary: vi.fn<messagingApi.MessagingApiClient["getGroupSummary"]>(),
 }));
 
-vi.mock("o/plugin-sdk/channel-join-intro-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/channel-join-intro-runtime", () => ({
   reportChannelRoomJoin: reportJoin,
 }));
 vi.mock("@line/bot-sdk", async (importOriginal) => {
@@ -61,7 +61,7 @@ async function runEvent(event: webhook.Event, config: LineAccountConfig = {}) {
     groupAllowFrom: [userId],
     ...config,
   };
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: { entries: { main: {}, "room-agent": {} } },
     accessGroups: {
       empty: { type: "message.senders", members: {} },
@@ -105,7 +105,7 @@ beforeEach(() => {
 });
 
 afterAll(() => {
-  vi.doUnmock("o/plugin-sdk/channel-join-intro-runtime");
+  vi.doUnmock("aurotrone/plugin-sdk/channel-join-intro-runtime");
   vi.doUnmock("@line/bot-sdk");
   vi.resetModules();
 });

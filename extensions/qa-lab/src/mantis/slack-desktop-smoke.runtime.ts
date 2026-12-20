@@ -1,6 +1,6 @@
 import path from "node:path";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { normalizeOptionalString as trimToValue } from "o/plugin-sdk/string-coerce-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { normalizeOptionalString as trimToValue } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { ensureRepoBoundDirectory, resolveTimestampedQaOutputDir } from "../cli-paths.js";
 import { toQaError } from "../errors.js";
 import { resolveLiveTransportQaScenarioIds } from "../live-transports/shared/scenario-selection.js";
@@ -230,7 +230,7 @@ export async function runMantisSlackDesktopSmoke(
     approvalCheckpoints,
     scenarioIds,
   });
-  const remoteOutputDir = `/tmp/o-mantis-slack-desktop-${startedAt
+  const remoteOutputDir = `/tmp/aurotrone-mantis-slack-desktop-${startedAt
     .toISOString()
     .replace(/[^0-9A-Za-z]/gu, "-")}-${artifacts.runId}`;
   let credentialLease: SlackGatewayCredentialLease | undefined;
@@ -350,7 +350,7 @@ slack_url="$slack_url_override"
 if [ -z "$slack_url" ] && [ -n "$team_id" ] && [ -n "\${AUROTRONE_QA_SLACK_CHANNEL_ID:-}" ]; then
   slack_url="https://app.slack.com/client/$team_id/$AUROTRONE_QA_SLACK_CHANNEL_ID"
 fi
-profile="\${AUROTRONE_MANTIS_SLACK_BROWSER_PROFILE_DIR:-$HOME/.config/o-mantis/slack-chrome-profile}"
+profile="\${AUROTRONE_MANTIS_SLACK_BROWSER_PROFILE_DIR:-$HOME/.config/aurotrone-mantis/slack-chrome-profile}"
 mkdir -p "$profile"
 if [ "$setup_gateway" = "1" ]; then
   export SLACK_BOT_TOKEN="\${AUROTRONE_MANTIS_SLACK_BOT_TOKEN:-\${SLACK_BOT_TOKEN:-}}"
@@ -414,7 +414,7 @@ run_mantis_remote_body() {
         exit 3
         ;;
     esac
-    node_root="$HOME/.cache/o-mantis/node-v$node_version-linux-$node_arch"
+    node_root="$HOME/.cache/aurotrone-mantis/node-v$node_version-linux-$node_arch"
     if [ ! -x "$node_root/bin/node" ]; then
       node_tmp="$(mktemp -d)"
       node_archive="node-v$node_version-linux-$node_arch.tar.xz"
@@ -503,7 +503,7 @@ if (!match) {
     }
   fi
   if [ "$setup_gateway" = "1" ]; then
-    export AUROTRONE_HOME="$HOME/.aurotrone-mantis/slack-o"
+    export AUROTRONE_HOME="$HOME/.aurotrone-mantis/slack-aurotrone"
     mkdir -p "$AUROTRONE_HOME"
     cat >"$out/slack.socket.patch.json5" <<MANTIS_SLACK_PATCH
 {
@@ -534,9 +534,9 @@ if (!match) {
 MANTIS_SLACK_PATCH
     pnpm aurotrone config patch --file "$out/slack.socket.patch.json5" --dry-run
     pnpm aurotrone config patch --file "$out/slack.socket.patch.json5"
-    nohup pnpm aurotrone gateway run --dev --allow-unconfigured --port 38973 --cli-backend-logs </dev/null >"$out/o-gateway.log" 2>&1 &
+    nohup pnpm aurotrone gateway run --dev --allow-unconfigured --port 38973 --cli-backend-logs </dev/null >"$out/aurotrone-gateway.log" 2>&1 &
     gateway_pid="$!"
-    echo "$gateway_pid" >"$out/o-gateway.pid"
+    echo "$gateway_pid" >"$out/aurotrone-gateway.pid"
     sleep 12
     if ! kill -0 "$gateway_pid" >/dev/null 2>&1; then
       echo "Aurotrone gateway exited during startup." >&2
@@ -816,8 +816,8 @@ cat >"$out/remote-metadata.json" <<MANTIS_REMOTE_METADATA
   "openedUrl": "$slack_url",
   "gatewaySetup": $setup_gateway,
   "approvalCheckpoints": $approval_checkpoints,
-  "gatewayAlive": $(if [ "$setup_gateway" = "1" ] && [ -f "$out/o-gateway.pid" ] && kill -0 "$(cat "$out/o-gateway.pid")" >/dev/null 2>&1; then echo true; else echo false; fi),
-  "gatewayPid": "$(if [ -f "$out/o-gateway.pid" ]; then cat "$out/o-gateway.pid"; fi)",
+  "gatewayAlive": $(if [ "$setup_gateway" = "1" ] && [ -f "$out/aurotrone-gateway.pid" ] && kill -0 "$(cat "$out/aurotrone-gateway.pid")" >/dev/null 2>&1; then echo true; else echo false; fi),
+  "gatewayPid": "$(if [ -f "$out/aurotrone-gateway.pid" ]; then cat "$out/aurotrone-gateway.pid"; fi)",
   "gatewayPort": 38973,
   "qaExitCode": $qa_status,
   "credentialSource": "$credential_source",

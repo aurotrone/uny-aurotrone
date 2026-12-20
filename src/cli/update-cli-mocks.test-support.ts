@@ -1,7 +1,7 @@
 import { isCancel } from "@clack/core";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   GATEWAY_SERVICE_RUNTIME_PID_ENV,
   GATEWAY_SERVICE_SELECTOR_ENV_KEYS,
@@ -125,7 +125,7 @@ export const pathExists = vi.fn();
 export const syncPluginsForUpdateChannel = vi.fn();
 export const updateNpmInstalledPlugins = vi.fn();
 export const loadInstalledPluginIndexInstallRecords = vi.fn(
-  async (params: { config?: OConfig; env?: NodeJS.ProcessEnv } = {}) =>
+  async (params: { config?: AurotroneConfig; env?: NodeJS.ProcessEnv } = {}) =>
     params.config?.plugins?.installs ?? {},
 );
 export const readPersistedInstalledPluginIndex = vi.fn(async () => null);
@@ -147,11 +147,11 @@ const legacyConfigRepairMocks = vi.hoisted(() => ({
     >(),
 }));
 const launchdUpdateCleanupMocks = vi.hoisted(() => ({
-  disableCurrentOUpdateLaunchdJob: vi.fn(async () => false),
+  disableCurrentAurotroneUpdateLaunchdJob: vi.fn(async () => false),
 }));
 const windowsOfflineProbe = vi.hoisted(() => vi.fn(async () => null));
 const databasePreflightMocks = vi.hoisted(() => ({
-  preflightODatabaseSchemas: vi.fn(),
+  preflightAurotroneDatabaseSchemas: vi.fn(),
 }));
 const restartHealthTestControl = vi.hoisted(() => ({
   snapshot: undefined as unknown,
@@ -253,23 +253,23 @@ vi.mock("../infra/update-runner-git-release.js", () => ({
   updateGitRelease: vi.fn(),
 }));
 
-vi.mock("../state/o-database-preflight.js", () => ({
-  AUROTRONE_DATABASE_SCHEMA_DOCS_URL: "https://docs.o.ai/reference/database-schemas",
-  preflightODatabaseSchemas: databasePreflightMocks.preflightODatabaseSchemas,
+vi.mock("../state/aurotrone-database-preflight.js", () => ({
+  AUROTRONE_DATABASE_SCHEMA_DOCS_URL: "https://docs.aurotrone.ai/reference/database-schemas",
+  preflightAurotroneDatabaseSchemas: databasePreflightMocks.preflightAurotroneDatabaseSchemas,
 }));
 
-vi.mock("../state/o-state-ownership-preflight.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../state/o-state-ownership-preflight.js")>()),
-  assertOStateWriteAllowedAtPath: vi.fn(async () => undefined),
+vi.mock("../state/aurotrone-state-ownership-preflight.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../state/aurotrone-state-ownership-preflight.js")>()),
+  assertAurotroneStateWriteAllowedAtPath: vi.fn(async () => undefined),
 }));
 
-vi.mock("../infra/o-root.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../infra/o-root.js")>();
+vi.mock("../infra/aurotrone-root.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../infra/aurotrone-root.js")>();
   return {
     ...actual,
-    resolveOPackageRoot: vi.fn(),
-    resolveOPackageRootSync: vi.fn((options) =>
-      options.moduleUrl ? actual.resolveOPackageRootSync(options) : process.cwd(),
+    resolveAurotronePackageRoot: vi.fn(),
+    resolveAurotronePackageRootSync: vi.fn((options) =>
+      options.moduleUrl ? actual.resolveAurotronePackageRootSync(options) : process.cwd(),
     ),
   };
 });
@@ -496,7 +496,7 @@ vi.mock("../utils.js", async (importOriginal) => {
     displayString: (input: string) => input,
     isRecord: isRecordGuard,
     pathExists: (...args: unknown[]) => pathExists(...args),
-    resolveConfigDir: () => "/tmp/o-config",
+    resolveConfigDir: () => "/tmp/aurotrone-config",
     sleep: vi.fn(async () => undefined),
   };
 });
@@ -531,7 +531,7 @@ vi.mock("../plugins/installed-plugin-index-store-write.js", async (importOrigina
 
 vi.mock("../commands/doctor/shared/post-core-plugin-convergence.js", () => ({
   runPostCorePluginConvergence: vi.fn(
-    async (params: { cfg: OConfig; baselineInstallRecords?: unknown }) => ({
+    async (params: { cfg: AurotroneConfig; baselineInstallRecords?: unknown }) => ({
       config: params.cfg,
       configChanges: [],
       installedPluginIdRecovery: new Map(),
@@ -551,7 +551,7 @@ vi.mock("../config/backup-rotation.js", async (importOriginal) => ({
 
 vi.mock("../daemon/inspect.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../daemon/inspect.js")>()),
-  listManagedOGatewayServices: vi.fn(async () => ({ services: [], errors: [] })),
+  listManagedAurotroneGatewayServices: vi.fn(async () => ({ services: [], errors: [] })),
 }));
 
 vi.mock("../daemon/service.js", async () => {
@@ -599,8 +599,8 @@ vi.mock("../daemon/systemd-maintenance.js", () => ({
 
 vi.mock("../daemon/launchd.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../daemon/launchd.js")>()),
-  disableCurrentOUpdateLaunchdJob:
-    launchdUpdateCleanupMocks.disableCurrentOUpdateLaunchdJob,
+  disableCurrentAurotroneUpdateLaunchdJob:
+    launchdUpdateCleanupMocks.disableCurrentAurotroneUpdateLaunchdJob,
 }));
 
 vi.mock("../daemon/schtasks-control.js", async (importOriginal) => ({

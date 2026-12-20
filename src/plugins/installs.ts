@@ -3,7 +3,7 @@ import {
   getPluginInstallRecordMapEntry,
   setPluginInstallRecordMapEntry,
 } from "../config/plugin-install-record-map.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { parseAuroHubPluginSpec } from "../infra/aurohub-spec.js";
 import { parseRegistryNpmSpec, type NpmSpecResolution } from "../infra/npm-registry-spec.js";
@@ -59,7 +59,7 @@ export function artifactKey(record: Readonly<Record<string, unknown>> | undefine
 type NpmInstallPathRecord = Pick<PluginInstallRecord, "source" | "installPath">;
 
 export function configReferencesNpmInstallPath(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   install: NpmInstallPathRecord | undefined;
   env?: NodeJS.ProcessEnv;
 }): boolean {
@@ -76,10 +76,10 @@ export function configReferencesNpmInstallPath(params: {
 }
 
 export function reconcileNpmPluginLoadPath(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   previousInstall: NpmInstallPathRecord | undefined;
   nextInstall: NpmInstallPathRecord;
-}): OConfig {
+}): AurotroneConfig {
   const previousPath = params.previousInstall?.installPath;
   const nextPath = params.nextInstall.installPath;
   if (
@@ -154,9 +154,9 @@ export function recordPluginInstallInRecords(
 }
 
 export function recordPluginInstall(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   update: PluginInstallUpdate,
-): OConfig {
+): AurotroneConfig {
   const next = {
     ...cfg,
     plugins: {

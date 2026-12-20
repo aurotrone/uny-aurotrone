@@ -7,10 +7,10 @@ import {
 } from "../channels/message-access/admission-evidence.js";
 import { importBundledChannelContractSourceArtifact } from "../channels/plugins/contracts/test-helpers/runtime-artifacts.js";
 import type { ChannelPlugin } from "../channels/plugins/types.plugin.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { GatewayRequestContext } from "../gateway/server-methods/types.js";
 import { runChannelInboundEvent } from "../plugin-sdk/channel-inbound.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createRuntimeEnv } from "../test-utils/plugin-runtime-env.js";
 import { markPluginRegistryActive, markPluginRegistryRetired } from "./registry-lifecycle.js";
 import { createTestPluginRegistry } from "./registry-runtime.test-helpers.js";
@@ -99,7 +99,7 @@ async function withTwitchMonitor(
   policy: Policy = {},
   options: { collectionEnabled?: boolean; userId?: string | null; warmup?: boolean } = {},
 ) {
-  return withOTestState({ label: "twitch-provenance" }, async (state) => {
+  return withAurotroneTestState({ label: "twitch-provenance" }, async (state) => {
     const accountConfig = {
       username: "testbot",
       accessToken: "synthetic-test-token",
@@ -107,7 +107,7 @@ async function withTwitchMonitor(
       channel: "testchannel",
       ...policy,
     };
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       channels: { twitch: { accounts: { [accountId]: accountConfig } } },
     };
     await state.writeConfig(cfg);

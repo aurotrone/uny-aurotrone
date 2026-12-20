@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type {
   TranscriptSourceProvider,
   TranscriptStartRequest,
@@ -10,7 +10,7 @@ import type { MeetingSessionRecord, MeetingTranscriptLine } from "./session-type
 
 export type MeetingDurableTranscriptsOptions = {
   config?: unknown;
-  oConfig?: OConfig;
+  aurotroneConfig?: AurotroneConfig;
   providerId: string;
   providerName: string;
   stateDir?: string;

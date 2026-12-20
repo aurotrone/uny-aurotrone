@@ -1,6 +1,6 @@
-import type { PluginStateKeyedStore } from "o/plugin-sdk/plugin-state-runtime";
-import { logVerbose } from "o/plugin-sdk/runtime-env";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
+import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { getTelegramRuntime } from "./runtime.js";
 
 const TELEGRAM_STICKER_CACHE_NAMESPACE = "telegram.sticker-cache";

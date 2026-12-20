@@ -1,4 +1,4 @@
-import type { HistoryEntry } from "o/plugin-sdk/reply-history";
+import type { HistoryEntry } from "aurotrone/plugin-sdk/reply-history";
 import { setBoundedMap } from "./bounded-cache.js";
 
 const DEFAULT_MAX_QUEUE_SIZE = 200;

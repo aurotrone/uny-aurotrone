@@ -4,9 +4,9 @@ import { normalizeOptionalString } from "@aurotrone/normalization-core/string-co
 import { normalizeUniqueStringEntries } from "@aurotrone/normalization-core/string-normalization";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
 import { requestSqliteWorkerOperationAdmission } from "../infra/sqlite-worker-operation-admission.js";
-import { withExistingOStateDatabaseReadOnly } from "../state/o-state-db-readonly.js";
-import type { DB } from "../state/o-state-db.generated.js";
-import type { OStateDatabase } from "../state/o-state-db.js";
+import { withExistingAurotroneStateDatabaseReadOnly } from "../state/aurotrone-state-db-readonly.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
+import type { AurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import type { WorkerWriteOperationContext } from "../state/worker-operation-registry.js";
 import { resolveAllowFromAccountId, resolvePairingRequestAccountId } from "./pairing-store-keys.js";
 import {
@@ -47,7 +47,7 @@ function selectedRequest(
   );
 }
 
-function writeChanges(database: OStateDatabase, channel: string, snapshot: Snapshot) {
+function writeChanges(database: AurotroneStateDatabase, channel: string, snapshot: Snapshot) {
   const db = getNodeSqliteKysely<PairingDatabase>(database.db);
   const requests = snapshot.state.requests.flatMap((value) => {
     const request = normalizePersistedPairingRequest(value);
@@ -208,7 +208,7 @@ export const channelPairingOperations = {
       let normalizedApproval = "";
       if (mutation.action === "resolve" && mutation.approval === "host") {
         const pruned = pruneExpiredRequests(
-          withExistingOStateDatabaseReadOnly(
+          withExistingAurotroneStateDatabaseReadOnly(
             ({ db }) => readChannelPairingRequests(db, channel),
             context.stateOptions(),
           ) ?? [],

@@ -47,7 +47,7 @@ function containsAll(script: string | undefined, fragments: string[]) {
   }
 }
 
-const core = "o-npm-release";
+const core = "aurotrone-npm-release";
 const plugin = "plugin-npm-release";
 const aurohub = "plugin-aurohub-release";
 const coreValidation = "validate_publish_request";
@@ -84,7 +84,7 @@ it.each([
     for (const [prepared_artifact, expected] of [
       ["", false],
       ["{}", false],
-      ['{"kind":"o-aurohub-original-packed"}', true],
+      ['{"kind":"aurotrone-aurohub-original-packed"}', true],
     ] as const) {
       expect(
         runInNewContext(expectDefined(install.if, "recovery guard"), {
@@ -117,7 +117,7 @@ it("validates core parent authority with trusted tooling, never candidate code",
     ...process.env,
     PATH: `${root}${delimiter}${process.env.PATH ?? ""}`,
     GITHUB_ACTOR: "github-actions[bot]",
-    GITHUB_REPOSITORY: "o/o",
+    GITHUB_REPOSITORY: "aurotrone/aurotrone",
     RELEASE_PUBLISH_RUN_ID: "123",
     EXPECTED_RUN_ATTEMPT: "1",
     EXPECTED_WORKFLOW_SHA: sha,
@@ -133,8 +133,8 @@ it("validates core parent authority with trusted tooling, never candidate code",
     status: "in_progress",
     conclusion: null,
     runAttempt: 1,
-    repository: "o/o",
-    path: `.github/workflows/o-release-publish.yml@refs/tags/${branch}`,
+    repository: "aurotrone/aurotrone",
+    path: `.github/workflows/aurotrone-release-publish.yml@refs/tags/${branch}`,
   };
   for (const step of job.steps) {
     if (step.name === "Checkout trusted approval verifier") {
@@ -168,7 +168,7 @@ it("validates core parent authority with trusted tooling, never candidate code",
 
 it("reports receipt failure before child dispatch", () => {
   const step = requireStep(
-    requireJob("o-release-publish", "publish"),
+    requireJob("aurotrone-release-publish", "publish"),
     "Report approval attestation failure",
   );
   expect(step.if).toContain("steps.attest_receipt.outcome == 'failure'");
@@ -224,7 +224,7 @@ it.each([
 });
 
 it("attests and uploads the gated parent receipt before dispatching children", () => {
-  const publish = requireJob("o-release-publish", "publish");
+  const publish = requireJob("aurotrone-release-publish", "publish");
   expect(publish.environment).toBe("npm-release");
   const names = publish.steps.map((step) => step.name);
   const initializeIndex = names.indexOf("Initialize postpublish diagnostics");
@@ -242,7 +242,7 @@ it("attests and uploads the gated parent receipt before dispatching children", (
   const rosterCheck = coreScript.indexOf("'--require-published', 'true'");
   expect(rosterCheck).toBeGreaterThan(coreScript.indexOf("wait_for_run plugin-npm-release.yml"));
   expect(rosterCheck).toBeLessThan(
-    coreScript.indexOf("dispatch_workflow o-npm-release.yml"),
+    coreScript.indexOf("dispatch_workflow aurotrone-npm-release.yml"),
   );
   containsAll(coreScript, [
     "'--selection-mode', 'all-publishable'",
@@ -253,17 +253,17 @@ it("attests and uploads the gated parent receipt before dispatching children", (
   expect(write).toMatchObject({ id: "approval_receipt" });
   expect(write?.run).toContain("release-approval-receipt.mjs create");
   expect(attest?.with?.["subject-path"]).toBe(
-    "${{ runner.temp }}/o-release-approval/approval.json",
+    "${{ runner.temp }}/aurotrone-release-approval/approval.json",
   );
   expect(upload?.with).toMatchObject({
     name: "${{ steps.approval_receipt.outputs.artifact_name }}",
-    path: "${{ runner.temp }}/o-release-approval/approval.json",
+    path: "${{ runner.temp }}/aurotrone-release-approval/approval.json",
     "if-no-files-found": "error",
   });
 });
 
 it("binds sealed AuroHub recovery to its detached parent without blocking core publication", () => {
-  const publish = requireJob("o-release-publish", "publish");
+  const publish = requireJob("aurotrone-release-publish", "publish");
   const names = publish.steps.map((step) => step.name);
   expect(names.indexOf("Seal AuroHub recovery request")).toBeGreaterThan(
     names.indexOf("Upload release approval receipt"),
@@ -283,7 +283,7 @@ it("binds sealed AuroHub recovery to its detached parent without blocking core p
   ]);
   const upload = requireStep(publish, "Upload AuroHub recovery request");
   expect(upload.with?.name).toBe(
-    "o-aurohub-recovery-request-${{ github.run_id }}-${{ github.run_attempt }}",
+    "aurotrone-aurohub-recovery-request-${{ github.run_id }}-${{ github.run_attempt }}",
   );
   const dispatch = requireStep(publish, "Dispatch publish workflows");
   containsAll(dispatch.run, [
@@ -298,7 +298,7 @@ it("binds sealed AuroHub recovery to its detached parent without blocking core p
     '&& -z "${original_prepared}"',
   ]);
   expect(plan.run?.indexOf("aurohub-prepared-artifact.mjs original")).toBeLessThan(
-    plan.run?.indexOf("o-release-aurohub-plan.ts") ?? -1,
+    plan.run?.indexOf("aurotrone-release-aurohub-plan.ts") ?? -1,
   );
   expect(dispatch.run).toContain('.normal.inputs.prepared_artifact // ""');
   const authorization = requireStep(
@@ -344,7 +344,7 @@ it("binds sealed AuroHub recovery to its detached parent without blocking core p
     approveNames.indexOf("Wait for the release parent's AuroHub authorization"),
   );
   containsAll(requireStep(approve, "Recheck original packed publication absence").run, [
-    "o-aurohub-original-packed",
+    "aurotrone-aurohub-original-packed",
     "aurohub-prepared-artifact.mjs check-absent",
   ]);
   expect(readFileSync("scripts/lib/release-publish-children.sh", "utf8")).toContain(
@@ -386,8 +386,8 @@ it.each([
   containsAll(step?.run, [
     'if [[ "${GITHUB_ACTOR}" != "github-actions[bot]" ]]; then',
     "release-approval-receipt.mjs verify",
-    'gh attestation verify "$RUNNER_TEMP/o-release-approval/approval.json"',
-    '--signer-workflow "$GITHUB_REPOSITORY/.github/workflows/o-release-publish.yml"',
+    'gh attestation verify "$RUNNER_TEMP/aurotrone-release-approval/approval.json"',
+    '--signer-workflow "$GITHUB_REPOSITORY/.github/workflows/aurotrone-release-publish.yml"',
     '--signer-digest "$EXPECTED_WORKFLOW_SHA"',
     '--source-digest "$EXPECTED_WORKFLOW_SHA"',
     '--source-ref "$EXPECTED_WORKFLOW_FULL_REF"',
@@ -515,9 +515,9 @@ it.each([
     const script = expectDefined(publish.run, "publication script");
     if (workflow === core) {
       const publishes =
-        script.match(/bash trusted-workflow\/scripts\/o-npm-publish\.sh --publish/gu) ?? [];
+        script.match(/bash trusted-workflow\/scripts\/aurotrone-npm-publish\.sh --publish/gu) ?? [];
       expect(publishes).toHaveLength(2);
-      const wrapper = readFileSync("scripts/o-npm-publish.sh", "utf8");
+      const wrapper = readFileSync("scripts/aurotrone-npm-publish.sh", "utf8");
       expect(wrapper).toContain("--verify-publication-authority");
       const authority = readFileSync("scripts/npm-preflight-tooling-identity.mjs", "utf8");
       containsAll(authority, [

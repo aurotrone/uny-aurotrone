@@ -3,17 +3,17 @@ import { afterEach, expect, it, vi } from "vitest";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import * as transactions from "../infra/sqlite-transaction.js";
 import {
-  closeOAgentDatabasesForTest,
-  getOAgentDatabaseIfOpen,
-  openOAgentDatabase,
-  resolveOAgentSqlitePath,
-} from "./o-agent-db.js";
+  closeAurotroneAgentDatabasesForTest,
+  getAurotroneAgentDatabaseIfOpen,
+  openAurotroneAgentDatabase,
+  resolveAurotroneAgentSqlitePath,
+} from "./aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  repairOStateDatabaseSchema,
-} from "./o-state-db.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  repairAurotroneStateDatabaseSchema,
+} from "./aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
 
 const roots = createTempDirTracker();
 const observed: DatabaseSync[] = [];
@@ -38,8 +38,8 @@ function failTransaction(pathname: string, primary: Error) {
 
 afterEach(() => {
   vi.restoreAllMocks();
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
   for (const db of observed.splice(0)) {
     if (db.isOpen) {
       db.close();
@@ -55,12 +55,12 @@ it.each(["state", "agent"] as const)(
     const options = { agentId: "primary-error", env };
     const pathname =
       kind === "state"
-        ? resolveOStateSqlitePath(env)
-        : resolveOAgentSqlitePath(options);
+        ? resolveAurotroneStateSqlitePath(env)
+        : resolveAurotroneAgentSqlitePath(options);
     const primary = new Error("synthetic schema transaction lost its transaction");
     const transaction = failTransaction(pathname, primary);
     const open = () =>
-      kind === "state" ? openOStateDatabase({ env }) : openOAgentDatabase(options);
+      kind === "state" ? openAurotroneStateDatabase({ env }) : openAurotroneAgentDatabase(options);
     let failure: unknown;
     try {
       open();
@@ -72,7 +72,7 @@ it.each(["state", "agent"] as const)(
     const [failedDb] = observed;
     expect(failedDb).toMatchObject({ isOpen: false });
     if (kind === "agent") {
-      expect(getOAgentDatabaseIfOpen(options)).toBeUndefined();
+      expect(getAurotroneAgentDatabaseIfOpen(options)).toBeUndefined();
     }
     transaction.mockRestore();
     const fresh = open();
@@ -83,12 +83,12 @@ it.each(["state", "agent"] as const)(
 
 it("returns doctor repair warnings when rollback cleanup already closed the state database", () => {
   const env = { AUROTRONE_STATE_DIR: roots.make("state-repair-rollback-cleanup-") };
-  const pathname = resolveOStateSqlitePath(env);
-  openOStateDatabase({ env });
-  closeOStateDatabaseForTest();
+  const pathname = resolveAurotroneStateSqlitePath(env);
+  openAurotroneStateDatabase({ env });
+  closeAurotroneStateDatabaseForTest();
   const primary = new Error("synthetic repair transaction lost its transaction");
   failTransaction(pathname, primary);
-  const result = repairOStateDatabaseSchema({ env });
+  const result = repairAurotroneStateDatabaseSchema({ env });
   expect(observed).toHaveLength(1);
   expect(result.changes).toEqual([]);
   expect(result.warnings).toEqual([expect.stringContaining(primary.message)]);

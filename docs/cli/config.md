@@ -74,8 +74,8 @@ aurotrone config set logging.audit.executionIdentity true
 aurotrone config set 'agents.entries.main.tools.exec.node' "node-id-or-name"
 aurotrone config set agents.defaults.models '{"openai/gpt-5.4":{}}' --strict-json --merge
 aurotrone config set channels.discord.token --ref-provider default --ref-source env --ref-id DISCORD_BOT_TOKEN
-aurotrone config set secrets.providers.vaultfile --provider-source file --provider-path /etc/o/secrets.json --provider-mode json
-aurotrone config patch --file ./o.patch.json5 --dry-run
+aurotrone config set secrets.providers.vaultfile --provider-source file --provider-path /etc/aurotrone/secrets.json --provider-mode json
+aurotrone config patch --file ./aurotrone.patch.json5 --dry-run
 aurotrone config unset plugins.entries.brave.config.webSearch.apiKey
 aurotrone config set channels.discord.token --ref-provider default --ref-source env --ref-id DISCORD_BOT_TOKEN --dry-run
 aurotrone config validate
@@ -144,7 +144,7 @@ Prints the generated JSON schema for `aurotrone.json` to stdout.
 ```bash
 aurotrone config schema
 aurotrone config schema --json
-aurotrone config schema > o.schema.json
+aurotrone config schema > aurotrone.schema.json
 ```
 
 The schema is JSON in both modes; `--json` is accepted as the explicit spelling.
@@ -246,7 +246,7 @@ aurotrone config set gateway.port 19001 --strict-json --expect-current-absent
     ```bash
     aurotrone config set secrets.providers.vault \
       --provider-source exec \
-      --provider-command /usr/local/bin/o-vault \
+      --provider-command /usr/local/bin/aurotrone-vault \
       --provider-arg read \
       --provider-arg openai/api-key \
       --provider-timeout-ms 5000
@@ -292,7 +292,7 @@ aurotrone config set channels.discord.token \
   --strict-json
 
 aurotrone config set secrets.providers.vaultfile \
-  '{"source":"file","path":"/etc/o/secrets.json","mode":"json"}' \
+  '{"source":"file","path":"/etc/aurotrone/secrets.json","mode":"json"}' \
   --strict-json
 ```
 
@@ -334,7 +334,7 @@ Hardened exec provider example:
 ```bash
 aurotrone config set secrets.providers.vault \
   --provider-source exec \
-  --provider-command /usr/local/bin/o-vault \
+  --provider-command /usr/local/bin/aurotrone-vault \
   --provider-arg read \
   --provider-arg openai/api-key \
   --provider-json-only \
@@ -348,8 +348,8 @@ aurotrone config set secrets.providers.vault \
 Paste or pipe a config-shaped JSON5 patch instead of running many path-based `config set` commands. Objects merge recursively; arrays and scalar values replace the target; `null` deletes the target path.
 
 ```bash
-aurotrone config patch --file ./o.patch.json5 --dry-run
-aurotrone config patch --file ./o.patch.json5
+aurotrone config patch --file ./aurotrone.patch.json5 --dry-run
+aurotrone config patch --file ./aurotrone.patch.json5
 ```
 
 Patch files are limited to 8 MiB. Piped `--stdin` patches are limited to 1 MiB.
@@ -359,8 +359,8 @@ While `--stdin` waits for input, Ctrl-C or SIGTERM exits with status 130 or 143 
 Pipe a patch over stdin for remote setup scripts:
 
 ```bash
-ssh user@gateway-host 'aurotrone config patch --stdin --dry-run' < ./o.patch.json5
-ssh user@gateway-host 'aurotrone config patch --stdin' < ./o.patch.json5
+ssh user@gateway-host 'aurotrone config patch --stdin --dry-run' < ./aurotrone.patch.json5
+ssh user@gateway-host 'aurotrone config patch --stdin' < ./aurotrone.patch.json5
 ```
 
 Example patch:
@@ -553,7 +553,7 @@ Model references are normalized before saving. Unrelated edits leave provider ca
 
 ## Write safety
 
-`aurotrone config set` and other O-owned config writers validate the full post-change config before committing it to disk. If the new payload fails schema validation or looks like a destructive clobber, the active config is left alone and the rejected payload is saved beside it as `aurotrone.json.rejected.*`.
+`aurotrone config set` and other Aurotrone-owned config writers validate the full post-change config before committing it to disk. If the new payload fails schema validation or looks like a destructive clobber, the active config is left alone and the rejected payload is saved beside it as `aurotrone.json.rejected.*`.
 
 Writes refuse malformed UTF-8 in the root config or an included file. If a save fails, existing backups are untouched; if the error reports partial publication, inspect the named backup location before saving again. If the file was saved but later processing failed, the error names the file and whether the write was rolled back; if not confirmed, inspect that file before retrying.
 

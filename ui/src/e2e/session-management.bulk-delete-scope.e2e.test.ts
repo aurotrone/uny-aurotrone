@@ -72,7 +72,7 @@ suite.define(() => {
             },
           },
         });
-        const sidebar = page.locator("o-app-sidebar");
+        const sidebar = page.locator("aurotrone-app-sidebar");
         const viewport = sidebar.locator(".sidebar-shell__body");
         const researchListQuery = {
           source: "sidebar",
@@ -136,7 +136,7 @@ suite.define(() => {
         }
         await gateway.deferNext("sessions.delete", { key: targets[0]!.key });
         await rowFor(targets[0]!.key).click({ button: "right" });
-        await ui.menuItem(page.locator("o-session-menu"), "Delete 2…").click();
+        await ui.menuItem(page.locator("aurotrone-session-menu"), "Delete 2…").click();
         const confirmation = await waitForConfirmModal(page);
         await ui.button(confirmation, "Delete").click();
         await gateway.waitForRequest("sessions.delete", { match: { key: targets[0]!.key } });

@@ -1,4 +1,4 @@
-import type { ComputerActParams } from "o/plugin-sdk/computer-use";
+import type { ComputerActParams } from "aurotrone/plugin-sdk/computer-use";
 import type { CuaDriverSession } from "./driver-client.js";
 import {
   resolveBrowserElementRef,

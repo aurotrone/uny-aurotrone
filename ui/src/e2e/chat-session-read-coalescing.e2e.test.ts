@@ -183,7 +183,7 @@ suite.define(() => {
       const message = (role: string, seq: number, text: string) => ({
         role,
         content: [{ type: "text", text }],
-        __o: { id: `fixture-${seq}`, seq },
+        __aurotrone: { id: `fixture-${seq}`, seq },
       });
       const user = message("user", 1, "Say a short hello.");
       const assistant = message("assistant", 2, "Hello from the fixture.");

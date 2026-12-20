@@ -6,18 +6,18 @@ import { afterEach, assert, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createEnteredGate } from "../agents/entered-gate.test-support.js";
 import { resetConfigRuntimeState, setRuntimeConfigSnapshot } from "../config/config.js";
-import * as packageRoot from "../infra/o-root.js";
-import * as temporaryRoot from "../infra/tmp-o-dir.js";
+import * as packageRoot from "../infra/aurotrone-root.js";
+import * as temporaryRoot from "../infra/tmp-aurotrone-dir.js";
 import * as metadataState from "../plugins/current-plugin-metadata-state.js";
 import { createPluginRecord } from "../plugins/loader-records.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseByPathAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseByPathAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import * as version from "../version.js";
 import { loadGatewayWorkerEnvironmentStartupState } from "./server-worker-environment-startup.js";
 import {
@@ -37,8 +37,8 @@ const { fixture, createProvider } = useNodeBootstrapArtifactFixtures();
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     vi.restoreAllMocks();
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     resetConfigRuntimeState();
     cleanup();
   }),
@@ -100,7 +100,7 @@ it.skipIf(process.platform === "win32")(
   "reuses image bytes through Gateway restart with fresh enrollment and download authority",
   async () => {
     const installation = await fixture("package");
-    vi.spyOn(temporaryRoot, "resolvePreferredOTmpDir").mockReturnValue(installation.root);
+    vi.spyOn(temporaryRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(installation.root);
     const original = await createProvider({ ...installation.options, install: "bundle" }).prepare();
     const retainedBytes = gzipSync(gunzipSync(await fs.readFile(original.tarballPath)), {
       level: 1,
@@ -127,7 +127,7 @@ it.skipIf(process.platform === "win32")(
       path.join(plugin.root, "index.js"),
       "fixture.exec",
     );
-    vi.spyOn(packageRoot, "resolveOPackageRootSync").mockReturnValue(
+    vi.spyOn(packageRoot, "resolveAurotronePackageRootSync").mockReturnValue(
       installation.packageRoot,
     );
     vi.spyOn(version, "resolveRuntimeServiceBuildId").mockReturnValue(buildId);
@@ -137,7 +137,7 @@ it.skipIf(process.platform === "win32")(
       transferModule,
       "createWorkerBootstrapArtifactTransferService",
     );
-    const stateDir = tempDirs.make("o-bootstrap-restart-");
+    const stateDir = tempDirs.make("aurotrone-bootstrap-restart-");
     await withGatewayWorkerEnvironmentStartupState(stateDir, async () => {
       setRuntimeConfigSnapshot({ gateway: { publicOrigin: "https://gateway.example.test" } });
       const start = async (environmentId: string) => {
@@ -171,10 +171,10 @@ it.skipIf(process.platform === "win32")(
           artifactKey: retainedHash,
         }),
       ).toBeUndefined();
-      await closeOStateDatabaseByPathAsync(
-        resolveOStateSqlitePath({ AUROTRONE_STATE_DIR: stateDir }),
+      await closeAurotroneStateDatabaseByPathAsync(
+        resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: stateDir }),
       );
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       const second = await start("second-process");
       try {
         expect(second.nodeBootstrap.sha256).toBe(retainedHash);
@@ -200,7 +200,7 @@ it.skipIf(process.platform === "win32")(
 );
 
 it("refreshes registry and metadata generations, retires old artifacts, and drains them on shutdown", async () => {
-  const stateDir = await fs.realpath(tempDirs.make("o-bootstrap-generation-"));
+  const stateDir = await fs.realpath(tempDirs.make("aurotrone-bootstrap-generation-"));
   const metadata = createPluginMetadataSnapshotFixture({
     plugins: ["runtime-a", "runtime-b"].map((id) => ({
       id,
@@ -225,7 +225,7 @@ it("refreshes registry and metadata generations, retires old artifacts, and drai
       tarballPath: path.join(stateDir, `runtime-${number}.tgz`),
       tarballSha256: String(number).repeat(64),
       tarballBytes: 1,
-      oVersion: "2026.8.1",
+      aurotroneVersion: "2026.8.1",
       buildId: "gateway-source-build",
       enabledPluginIds,
       install,

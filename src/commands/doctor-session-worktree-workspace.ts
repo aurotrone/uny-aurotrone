@@ -1,18 +1,18 @@
 import { migrateManagedWorktreeCanonicalWorkspaces } from "../config/sessions/worktree-workspace-migration.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   listExistingAgentDatabaseTargets,
   type ExistingAgentDatabaseTarget,
 } from "../infra/session-sqlite-migration-readers.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  isOAgentDatabaseOpen,
-} from "../state/o-agent-db.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  isAurotroneAgentDatabaseOpen,
+} from "../state/aurotrone-agent-db.js";
 import { runDoctorAgentDatabaseOperationAsync } from "./doctor-agent-database-operation.js";
 
 export async function repairLegacySessionWorktreeWorkspaces(params: {
   apply: boolean;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   targets?: readonly ExistingAgentDatabaseTarget[];
 }) {
@@ -20,7 +20,7 @@ export async function repairLegacySessionWorktreeWorkspaces(params: {
   let found = 0;
   let repaired = 0;
   for (const target of targets) {
-    const wasOpen = isOAgentDatabaseOpen(target.sqlitePath);
+    const wasOpen = isAurotroneAgentDatabaseOpen(target.sqlitePath);
     try {
       const operation = await runDoctorAgentDatabaseOperationAsync({
         agentId: target.agentId,
@@ -40,7 +40,7 @@ export async function repairLegacySessionWorktreeWorkspaces(params: {
       }
     } finally {
       if (!wasOpen) {
-        await closeOAgentDatabaseByPathAsync(target.sqlitePath);
+        await closeAurotroneAgentDatabaseByPathAsync(target.sqlitePath);
       }
     }
   }

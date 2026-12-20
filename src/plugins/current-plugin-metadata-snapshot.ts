@@ -1,5 +1,5 @@
 import { listAgentWorkspaceDirs } from "../agents/workspace-dirs.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveImmutableInstallIdentity } from "./candidate-install-owner.js";
 import type {
   PluginMetadataSnapshotCandidate,
@@ -55,8 +55,8 @@ import {
 import { normalizePluginIdScope, serializePluginIdScope } from "./plugin-scope.js";
 
 type CurrentPluginMetadataSnapshotOptions = {
-  config?: OConfig;
-  compatibleConfigs?: readonly OConfig[];
+  config?: AurotroneConfig;
+  compatibleConfigs?: readonly AurotroneConfig[];
   env?: NodeJS.ProcessEnv;
   trustConfigIdentity?: boolean;
   workspaceDir?: string;
@@ -68,7 +68,7 @@ type PluginMetadataSnapshotScopeOptions = CurrentPluginMetadataSnapshotOptions &
 
 export type CurrentPluginMetadataSnapshotParams = {
   allowSynchronousPolicyRead?: boolean;
-  config?: OConfig;
+  config?: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   allowScopedSnapshot?: boolean;
   pluginIds?: readonly string[];
@@ -80,13 +80,13 @@ export type CurrentPluginMetadataSnapshotParams = {
 
 export type PluginMetadataSnapshotScopeRunner = <T>(
   params: {
-    config: OConfig;
+    config: AurotroneConfig;
     workspaceDir?: string;
   },
   run: () => T,
 ) => T;
 
-function resolveAgentWorkspaceFingerprint(config: OConfig, env?: NodeJS.ProcessEnv): string {
+function resolveAgentWorkspaceFingerprint(config: AurotroneConfig, env?: NodeJS.ProcessEnv): string {
   return JSON.stringify(listAgentWorkspaceDirs(config, env));
 }
 
@@ -147,7 +147,7 @@ function prepareInspectionNativeEsmPolicy(
 function prepareConfigCompatibility(
   snapshot: PluginMetadataSnapshot,
   options: CurrentPluginMetadataSnapshotOptions,
-  fingerprint: (config: OConfig, policyHash: string | undefined) => string,
+  fingerprint: (config: AurotroneConfig, policyHash: string | undefined) => string,
 ) {
   const compatiblePolicyHashes = options.compatibleConfigs?.map((config) =>
     resolveInstalledPluginIndexPolicyHash(config, options.env),
@@ -170,7 +170,7 @@ function prepareCurrentPluginMetadataSnapshotPublication(
   options: CurrentPluginMetadataSnapshotOptions,
   owner: "gateway" | "operation" = "operation",
 ): () => void {
-  const fingerprint = (config: OConfig | undefined, policyHash: string | undefined) =>
+  const fingerprint = (config: AurotroneConfig | undefined, policyHash: string | undefined) =>
     resolvePluginControlPlaneFingerprint({
       config,
       env: options.env,
@@ -307,7 +307,7 @@ export function createPluginMetadataSnapshotFrame(
       isCurrentPluginMetadataSnapshotRuntimeGeneration(snapshot));
   preparePluginNativeAdmissions(snapshot.index, cache);
   const workspaceDir = options.workspaceDir ?? snapshot.workspaceDir;
-  const fingerprint = (config: OConfig, policyHash: string | undefined) =>
+  const fingerprint = (config: AurotroneConfig, policyHash: string | undefined) =>
     resolvePluginControlPlaneFingerprint({
       config,
       env: options.env,

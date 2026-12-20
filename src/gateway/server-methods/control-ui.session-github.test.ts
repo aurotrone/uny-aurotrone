@@ -8,7 +8,7 @@ import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { getSessionRepositoryWorkspaceStore } from "../../state/session-repository-workspaces.js";
 import { linkEmail } from "../../state/user-profile-writes.worker.js";
 import { unstubGlobalsAndEnvs } from "../../test-utils/mock-cleanup.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createFixture, sessionKey } from "../control-ui-session-pr-access.test-support.js";
 import {
   redeemFactoryGitHubProof,
@@ -80,7 +80,7 @@ it.each([
 ] as const)(
   "reads Enterprise previews only through the current session and selected App (%s)",
   async (scenario) => {
-    await withOTestState({ scenario: "minimal" }, async ({ workspaceDir }) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async ({ workspaceDir }) => {
       vi.stubEnv("FACTORY_AUTH_MODE", "github");
       vi.stubEnv("AUROTRONE_GATEWAY_PASSWORD", "synthetic-broker-password");
       const f = await createFixture(

@@ -2,11 +2,11 @@ import CryptoKit
 import Foundation
 
 @available(macOS 26, iOS 26, watchOS 26, tvOS 26, visionOS 26, *)
-public struct OIDV2Auro: Sendable {
-    typealias JSON = OIDCanonicalJSON
+public struct AurotroneIDV2Auro: Sendable {
+    typealias JSON = AurotroneIDCanonicalJSON
     let binding: JSON
-    let context: OIDClientRecoveryContext
-    let route: OIDV2Route
+    let context: AurotroneIDClientRecoveryContext
+    let route: AurotroneIDV2Route
     let predecessor: JSON
     public let hostname: String
     public let memberRole: String?
@@ -22,24 +22,24 @@ public struct OIDV2Auro: Sendable {
         guard case let .object(owner) = binding,
               let hostname = try owner["hostname"]?.text(), let auroID = try owner["auroId"]?.text(),
               let generation = try owner["generation"]?.text(), let rootPin = try owner["rootPin"]?.text()
-        else { throw OIDNodeEnrollmentError.malformed }
-        let role: OIDClientRecoveryContext.Role
+        else { throw AurotroneIDNodeEnrollmentError.malformed }
+        let role: AurotroneIDClientRecoveryContext.Role
         if let accountID {
-            guard let ownerID = try owner["accountId"]?.text() else { throw OIDNodeEnrollmentError.malformed }
+            guard let ownerID = try owner["accountId"]?.text() else { throw AurotroneIDNodeEnrollmentError.malformed }
             role = ownerID.utf8.elementsEqual(accountID.utf8) ? .owner : .member
         } else {
             role = .node
         }
         let memberRole = try fields["memberRole"]?.text()
-        guard (role == .member) == (memberRole != nil) else { throw OIDNodeEnrollmentError.notAdmitted }
+        guard (role == .member) == (memberRole != nil) else { throw AurotroneIDNodeEnrollmentError.notAdmitted }
         self.memberRole = memberRole
         self.memberScope = try memberRole.map(Self.scopeDigest)
-        let context = OIDClientRecoveryContext(
+        let context = AurotroneIDClientRecoveryContext(
             role: role, auroID: auroID, generation: generation, rootPin: rootPin, accountID: accountID ?? "")
         let digest = try current["bindingDigest"]!.text()
         let text = try fields["routeText"]!.text()
-        let predecessor = try OIDV2Route.predecessor(text: text, bindingDigest: digest)
-        let route = try OIDV2Route(
+        let predecessor = try AurotroneIDV2Route.predecessor(text: text, bindingDigest: digest)
+        let route = try AurotroneIDV2Route(
             binding: binding,
             bindingDigest: digest,
             context: context,
@@ -48,7 +48,7 @@ public struct OIDV2Auro: Sendable {
             predecessor: predecessor)
         guard current["route"] == route.checkpoint, fields["serverKey"] == .string(route.serverKey),
               case let .object(checkpoint) = current["checkpoint"], checkpoint["bindingDigest"] == .string(digest)
-        else { throw OIDNodeEnrollmentError.rollback }
+        else { throw AurotroneIDNodeEnrollmentError.rollback }
         self.binding = binding
         self.context = context
         self.route = route
@@ -57,11 +57,11 @@ public struct OIDV2Auro: Sendable {
     }
 
     static func scopeDigest(_ role: String) throws -> String {
-        guard OIDNodeEnrollmentLink.matches(role, "^[a-z][a-z0-9_-]{0,63}$") else {
-            throw OIDNodeEnrollmentError.malformed
+        guard AurotroneIDNodeEnrollmentLink.matches(role, "^[a-z][a-z0-9_-]{0,63}$") else {
+            throw AurotroneIDNodeEnrollmentError.malformed
         }
-        let payload = Data("o/member-scope/v2\0".utf8) + JSON.object(["role": .string(role)]).encoded
-        return OIDNodeIdentity.base64URL(Data(SHA256.hash(data: payload)))
+        let payload = Data("aurotrone/member-scope/v2\0".utf8) + JSON.object(["role": .string(role)]).encoded
+        return AurotroneIDNodeIdentity.base64URL(Data(SHA256.hash(data: payload)))
     }
 
     func evidence(grant: [String: JSON], relayURL: URL) -> JSON {
@@ -77,37 +77,37 @@ public struct OIDV2Auro: Sendable {
 }
 
 @available(macOS 26, iOS 26, watchOS 26, tvOS 26, visionOS 26, *)
-struct OIDV2Keys: Sendable {
-    let device: OIDV2Device
-    let peer: OIDNodeIdentity
+struct AurotroneIDV2Keys: Sendable {
+    let device: AurotroneIDV2Device
+    let peer: AurotroneIDNodeIdentity
     let secret: SymmetricKey
 
     init(secret: SymmetricKey = SymmetricKey(size: .init(bitCount: 768))) throws {
-        guard secret.bitCount == 768 else { throw OIDNodeEnrollmentError.invalidIdentity }
+        guard secret.bitCount == 768 else { throw AurotroneIDNodeEnrollmentError.invalidIdentity }
         self.secret = secret
         self.device = try secret.withUnsafeBytes {
-            try OIDV2Device(edSeed: Data($0[0..<32]), mlSeed: Data($0[32..<64]))
+            try AurotroneIDV2Device(edSeed: Data($0[0..<32]), mlSeed: Data($0[32..<64]))
         }
-        self.peer = try secret.withUnsafeBytes { try OIDNodeIdentity(seed: Data($0[64..<96])) }
+        self.peer = try secret.withUnsafeBytes { try AurotroneIDNodeIdentity(seed: Data($0[64..<96])) }
     }
 }
 
 @available(macOS 26, iOS 26, watchOS 26, tvOS 26, visionOS 26, *)
-public struct OIDV2Enrollment: Sendable {
-    typealias JSON = OIDCanonicalJSON
-    let target: OIDV2Auro
-    let keys: OIDV2Keys
+public struct AurotroneIDV2Enrollment: Sendable {
+    typealias JSON = AurotroneIDCanonicalJSON
+    let target: AurotroneIDV2Auro
+    let keys: AurotroneIDV2Keys
     let relayURL: URL
 
-    public init(auro: OIDV2Auro, relayURL: URL) throws {
-        guard auro.context.role != .node else { throw OIDNodeEnrollmentError.notAdmitted }
+    public init(auro: AurotroneIDV2Auro, relayURL: URL) throws {
+        guard auro.context.role != .node else { throw AurotroneIDNodeEnrollmentError.notAdmitted }
         self.target = auro
-        self.keys = try OIDV2Keys()
-        self.relayURL = try OIDNodeEnrollmentLink.routingURL(relayURL.absoluteString, originOnly: true)
+        self.keys = try AurotroneIDV2Keys()
+        self.relayURL = try AurotroneIDNodeEnrollmentLink.routingURL(relayURL.absoluteString, originOnly: true)
     }
 
     static func comparisonCode(_ digest: Data) throws -> String {
-        guard digest.count == 32 else { throw OIDNodeEnrollmentError.malformed }
+        guard digest.count == 32 else { throw AurotroneIDNodeEnrollmentError.malformed }
         let alphabet = Array("23456789ABCDEFGHJKMNPQRSTUVWXYZ")
         var buffer: UInt16 = 0
         var bits = 0
@@ -125,7 +125,7 @@ public struct OIDV2Enrollment: Sendable {
                 }
             }
         }
-        throw OIDNodeEnrollmentError.malformed
+        throw AurotroneIDNodeEnrollmentError.malformed
     }
 
     public struct Withdrawn: Error, Sendable {
@@ -136,9 +136,9 @@ public struct OIDV2Enrollment: Sendable {
         kit: String?,
         askOwner: Bool = false,
         withdrawing: @Sendable () -> Bool = { false },
-        session: OIDDiscoverySession,
+        session: AurotroneIDDiscoverySession,
         idToken: String,
-        discovery: OIDDiscoveryAccount,
+        discovery: AurotroneIDDiscoveryAccount,
         now: @escaping @Sendable () -> Int64 = { Int64(Date().timeIntervalSince1970 * 1000) },
         wait: @escaping @Sendable () async throws -> Void = { try await Task.sleep(for: .seconds(1)) },
         confirm: @Sendable (String) async throws -> Bool,
@@ -148,14 +148,14 @@ public struct OIDV2Enrollment: Sendable {
         guard !askOwner || (context.role == .member && kit == nil),
               session.accountID.utf8.elementsEqual(context.accountID.utf8), session.token.hasPrefix("ds_"),
               !idToken.isEmpty, !idToken.hasPrefix("ds_"), session.expiresAt > now() / 1000
-        else { throw OIDNodeEnrollmentError.notAdmitted }
+        else { throw AurotroneIDNodeEnrollmentError.notAdmitted }
         let kitKey: String?
         do {
-            kitKey = try kit.map { try OIDV2Device.recoveryKey(kit: $0, context: context) }
+            kitKey = try kit.map { try AurotroneIDV2Device.recoveryKey(kit: $0, context: context) }
         } catch {
-            throw OIDOwnerEnrollmentError.kitInvalid
+            throw AurotroneIDOwnerEnrollmentError.kitInvalid
         }
-        let relay = OIDV2Relay(discovery: discovery, session: session, now: now, wait: wait)
+        let relay = AurotroneIDV2Relay(discovery: discovery, session: session, now: now, wait: wait)
         let deadline = now() + 120_000
         let method = kit == nil ? "approval" : "kit"
         let path = try await relay.start(
@@ -174,13 +174,13 @@ public struct OIDV2Enrollment: Sendable {
               self.target.memberScope == nil || fields["scopeDigest"] == self.target.memberScope.map(JSON.string),
               let recoveryKey = try fields["recoveryKey"]?.text(),
               let expiry = try fields["expiresAtMs"]?.number(minimum: 1)
-        else { throw OIDNodeEnrollmentError.malformed }
+        else { throw AurotroneIDNodeEnrollmentError.malformed }
         if context.role == .member, kit == nil {
             guard let operationID = try fields["operationId"]?.text(),
                   operationID.utf8.starts(with: "owner:".utf8) == askOwner
-            else { throw OIDNodeEnrollmentError.notAdmitted }
+            else { throw AurotroneIDNodeEnrollmentError.notAdmitted }
         }
-        if let kitKey, kitKey != recoveryKey { throw OIDOwnerEnrollmentError.wrongKit }
+        if let kitKey, kitKey != recoveryKey { throw AurotroneIDOwnerEnrollmentError.wrongKit }
         let enrollment = try self.keys.device.enrollment(
             context: context,
             request: request,
@@ -220,45 +220,45 @@ public struct OIDV2Enrollment: Sendable {
             kit == nil && withdrawing()
         }
         let result = try response.fields(["ok"], optional: ["route"])
-        guard result["ok"] == .bool(true) else { throw OIDOwnerEnrollmentError.denied }
+        guard result["ok"] == .bool(true) else { throw AurotroneIDOwnerEnrollmentError.denied }
         try relay.check(end)
         guard let text = try result["route"]?.text(), !text.utf8.elementsEqual(self.target.route.text.utf8) else {
             return stagedID
         }
-        record["route"] = try .string(OIDV2Target(evidence).verifiedRoute(text).text)
+        record["route"] = try .string(AurotroneIDV2Target(evidence).verifiedRoute(text).text)
         let successorID = UUID()
         try await stage(.object(record), successorID, stagedID)
         return successorID
     }
 }
 
-extension OIDDiscoveryAccount {
+extension AurotroneIDDiscoveryAccount {
     @available(macOS 26, iOS 26, watchOS 26, tvOS 26, visionOS 26, *)
-    public func accessibleAuros(_ session: OIDDiscoverySession) async throws -> [OIDV2Auro] {
+    public func accessibleAuros(_ session: AurotroneIDDiscoverySession) async throws -> [AurotroneIDV2Auro] {
         let data = try await self.call("GET", "/v2/account/auros", bearer: session.token, expectedStatus: 200)
-        return try OIDCanonicalJSON.parse(data).list().map {
-            try OIDV2Auro($0, accountID: session.accountID)
+        return try AurotroneIDCanonicalJSON.parse(data).list().map {
+            try AurotroneIDV2Auro($0, accountID: session.accountID)
         }
     }
 
     public func signedRoute(auroID: String) async throws -> String {
-        let path = try "/v2/auros/\(OIDV2Relay.segment(auroID))/route"
+        let path = try "/v2/auros/\(AurotroneIDV2Relay.segment(auroID))/route"
         let data = try await self.call("GET", path, bearer: nil, expectedStatus: 200)
-        let fields = try OIDCanonicalJSON.parse(data).fields(["route"])
+        let fields = try AurotroneIDCanonicalJSON.parse(data).fields(["route"])
         return try fields["route"]!.text()
     }
 }
 
-struct OIDV2Relay: Sendable {
-    typealias JSON = OIDCanonicalJSON
-    let discovery: OIDDiscoveryAccount
-    let session: OIDDiscoverySession
+struct AurotroneIDV2Relay: Sendable {
+    typealias JSON = AurotroneIDCanonicalJSON
+    let discovery: AurotroneIDDiscoveryAccount
+    let session: AurotroneIDDiscoverySession
     let now: @Sendable () -> Int64
     let wait: @Sendable () async throws -> Void
 
     func check(_ deadline: Int64) throws {
         try Task.checkCancellation()
-        guard self.now() < deadline else { throw OIDNodeEnrollmentError.timeout }
+        guard self.now() < deadline else { throw AurotroneIDNodeEnrollmentError.timeout }
     }
 
     func start(
@@ -286,7 +286,7 @@ struct OIDV2Relay: Sendable {
     func withdraw(path: String, stagedID: UUID? = nil) async throws -> Never {
         _ = try await self.discovery.call(
             "POST", path + "/cancel", body: JSON.object([:]).encoded, bearer: self.session.token, expectedStatus: 204)
-        throw OIDV2Enrollment.Withdrawn(stagedID: stagedID)
+        throw AurotroneIDV2Enrollment.Withdrawn(stagedID: stagedID)
     }
 
     func submit(path: String, proof: JSON) async throws {
@@ -315,25 +315,25 @@ struct OIDV2Relay: Sendable {
             let state = try JSON.parse(data).fields(
                 [], optional: ["request", "gatewaySignature", "proofAccepted", "result"])
             if let accepted = state["proofAccepted"], accepted != .bool(expected != nil) {
-                throw OIDNodeEnrollmentError.notAdmitted
+                throw AurotroneIDNodeEnrollmentError.notAdmitted
             }
             if let expected {
                 if let request = state["request"], request.encoded != expected.encoded {
-                    throw OIDNodeEnrollmentError.notAdmitted
+                    throw AurotroneIDNodeEnrollmentError.notAdmitted
                 }
                 if let result = state["result"] { return result }
             } else {
-                guard state["result"] == nil else { throw OIDNodeEnrollmentError.notAdmitted }
+                guard state["result"] == nil else { throw AurotroneIDNodeEnrollmentError.notAdmitted }
                 if let request = state["request"] {
-                    let key = try MLDSA87.PublicKey(rawRepresentation: OIDNodeIdentity.decodeBase64URL(
+                    let key = try MLDSA87.PublicKey(rawRepresentation: AurotroneIDNodeIdentity.decodeBase64URL(
                         gateway, count: 2592))
-                    let message = Data("o/enrollment-challenge/v2\0".utf8) + request.encoded
+                    let message = Data("aurotrone/enrollment-challenge/v2\0".utf8) + request.encoded
                     guard let signature = try state["gatewaySignature"]?.text() else {
-                        throw OIDNodeEnrollmentError.badSignature
+                        throw AurotroneIDNodeEnrollmentError.badSignature
                     }
-                    let bytes = try OIDNodeIdentity.decodeBase64URL(signature, count: 4627)
+                    let bytes = try AurotroneIDNodeIdentity.decodeBase64URL(signature, count: 4627)
                     guard key.isValidSignature(bytes, for: message) else {
-                        throw OIDNodeEnrollmentError.badSignature
+                        throw AurotroneIDNodeEnrollmentError.badSignature
                     }
                     return request
                 }
@@ -343,8 +343,8 @@ struct OIDV2Relay: Sendable {
     }
 
     static func segment(_ value: String) throws -> String {
-        guard OIDNodeEnrollmentLink.matches(value, "^[a-zA-Z0-9_-]{1,256}$") else {
-            throw OIDNodeEnrollmentError.malformed
+        guard AurotroneIDNodeEnrollmentLink.matches(value, "^[a-zA-Z0-9_-]{1,256}$") else {
+            throw AurotroneIDNodeEnrollmentError.malformed
         }
         return value
     }

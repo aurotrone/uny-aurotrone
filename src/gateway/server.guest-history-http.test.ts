@@ -50,7 +50,7 @@ it("admits invited HTTP history readers and refuses the next request after remov
           headers: {
             ...headers(`${identity}@committed-mention.example.test`),
             origin,
-            "x-o-scopes": identity === "bob" ? "operator.sessions.read" : "operator.read",
+            "x-aurotrone-scopes": identity === "bob" ? "operator.sessions.read" : "operator.read",
             accept: stream ? "text/event-stream" : "application/json",
           },
         };

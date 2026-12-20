@@ -1,6 +1,6 @@
 import type { ServerResponse } from "node:http";
 import type { Duplex } from "node:stream";
-import { SsrFBlockedError } from "o/plugin-sdk/security-runtime";
+import { SsrFBlockedError } from "aurotrone/plugin-sdk/security-runtime";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import "../test-support/browser-security.mock.js";
 import {

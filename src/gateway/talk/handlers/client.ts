@@ -26,8 +26,8 @@ import {
   getRpcSourceIdentity,
   isRpcSourceRegistered,
 } from "../../../sessions/session-controller.rpc-sources.js";
-import { prepareOAgentDatabaseIdentity } from "../../../state/o-agent-execution.js";
-import { runOAgentWriteAdmission } from "../../../state/o-agent-write-admission.js";
+import { prepareAurotroneAgentDatabaseIdentity } from "../../../state/aurotrone-agent-execution.js";
+import { runAurotroneAgentWriteAdmission } from "../../../state/aurotrone-agent-write-admission.js";
 import {
   REALTIME_VOICE_AGENT_CONSULT_TOOL_NAME,
   parseRealtimeVoiceAgentConsultArgs,
@@ -191,7 +191,7 @@ export const talkClientHandlers: GatewayRequestHandlers = {
           if (preparedRequester.opaqueCommitGuard) {
             requester.assertCurrent();
           }
-          const identity = await prepareOAgentDatabaseIdentity(
+          const identity = await prepareAurotroneAgentDatabaseIdentity(
             voiceOptions,
             assertPreparationCurrent,
             request.signal,
@@ -312,7 +312,7 @@ export const talkClientHandlers: GatewayRequestHandlers = {
       try {
         preparedVoiceSession = relaySessionId
           ? await prepareVoiceSession()
-          : await runOAgentWriteAdmission(voiceOptions, (_identity, assertCurrent) =>
+          : await runAurotroneAgentWriteAdmission(voiceOptions, (_identity, assertCurrent) =>
               prepareVoiceSession(assertCurrent),
             );
       } catch (err) {

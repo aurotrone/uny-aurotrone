@@ -77,7 +77,7 @@ describe("session observer settings patches", () => {
 
     await updatePickers(container);
     const select = container.querySelector<HTMLElement>(
-      "o-select-picker.model-picker__select",
+      "aurotrone-select-picker.model-picker__select",
     )!;
     await openPicker(select);
     const options = [...select.querySelectorAll('[role="option"]')];

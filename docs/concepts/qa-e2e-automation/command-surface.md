@@ -20,7 +20,7 @@ Invalid option values are reported by the argument parser before a run starts.
 | `qa run`                                            | Bundled QA self-check without `--qa-profile`; taxonomy-backed maturity profile runner with `--qa-profile smoke-ci`, `--qa-profile release`, or `--qa-profile all`.                                                                                                  |
 | `qa suite`                                          | Run repo-backed scenarios against the QA gateway lane. Use `--token-efficiency` to collect a configured runtime pair. `--runner multipass` uses a disposable Linux VM instead of the host.                                                                          |
 | `qa coverage`                                       | Print the YAML scenario-coverage inventory (`--json` for machine output; `--match <query>` to find scenarios for a touched behavior; `--tools` for runtime tool fixture coverage).                                                                                  |
-| `qa parity-report`                                  | Compare two `qa-suite-summary.json` files for a model-axis parity gate, or use `--runtime-axis --token-efficiency` to write Codex-vs-O runtime parity and token-efficiency reports.                                                                          |
+| `qa parity-report`                                  | Compare two `qa-suite-summary.json` files for a model-axis parity gate, or use `--runtime-axis --token-efficiency` to write Codex-vs-Aurotrone runtime parity and token-efficiency reports.                                                                          |
 | `qa differential --candidate <tarball>`             | Compare packaged update, onboarding, and Doctor journeys with the last release.                                                                                                                                                                                     |
 | `qa confidence-report`                              | Classify QA proof artifacts against a manifest into a zero-unknown confidence report.                                                                                                                                                                               |
 | `qa confidence-self-test`                           | Write seeded negative-control canaries proving the confidence gate detects drift.                                                                                                                                                                                   |
@@ -48,7 +48,7 @@ Invalid option values are reported by the argument parser before a run starts.
 From the trusted harness checkout on a disposable test machine with Docker, run:
 
 ```bash
-pnpm aurotrone qa differential --candidate ./o-candidate.tgz
+pnpm aurotrone qa differential --candidate ./aurotrone-candidate.tgz
 ```
 
 This runs the same update, onboarding, and Doctor journeys with each package in fresh state.

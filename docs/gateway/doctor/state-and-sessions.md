@@ -34,7 +34,7 @@ index from the memory sources and may re-embed them. See
 
     **Layouts Doctor migrates**
 
-    - Session rows and transcripts: legacy `sessions.json` and JSONL history, from per-agent `sessions/` directories or explicitly configured stores, into `~/.aurotrone/agents/<agentId>/agent/o-agent.sqlite`. The pre-agent `~/.aurotrone/sessions/` layout is not discovered automatically; configure it as an explicit session-store path.
+    - Session rows and transcripts: legacy `sessions.json` and JSONL history, from per-agent `sessions/` directories or explicitly configured stores, into `~/.aurotrone/agents/<agentId>/agent/aurotrone-agent.sqlite`. The pre-agent `~/.aurotrone/sessions/` layout is not discovered automatically; configure it as an explicit session-store path.
     - Agent dir: from `~/.aurotrone/agent/` to `~/.aurotrone/agents/<agentId>/agent/`. See [Legacy agent directory](#legacy-agent-directory).
     - WhatsApp auth state (Baileys): from `~/.aurotrone/credentials/*.json` (except `oauth.json`) to `~/.aurotrone/credentials/whatsapp/<accountId>/...` (default account id: `default`).
     - Signed device identities: from `~/.aurotrone/identity/device.json`, `node-device.json`, and `share-device.json` into the `primary`, `node`, and `shareExtension` rows in `client/credentials.sqlite`. Keys are preserved. Gateway and node-host startup refuse an unimported identity instead of creating a replacement.
@@ -130,7 +130,7 @@ index from the memory sources and may re-embed them. See
 
   </Accordion>
   <Accordion title="3c. Session lock cleanup">
-    Doctor scans agent session directories for legacy write-lock files and reports each lock's path, PID, whether the PID is alive, age, and whether it is stale (dead PID, malformed owner metadata, older than 30 minutes, or a live PID proven to belong to a non-O process). `--fix` / `--repair` removes locks with dead, orphaned, recycled, malformed-old, or non-O owners. Old locks owned by a live Aurotrone process are reported but kept.
+    Doctor scans agent session directories for legacy write-lock files and reports each lock's path, PID, whether the PID is alive, age, and whether it is stale (dead PID, malformed owner metadata, older than 30 minutes, or a live PID proven to belong to a non-Aurotrone process). `--fix` / `--repair` removes locks with dead, orphaned, recycled, malformed-old, or non-Aurotrone owners. Old locks owned by a live Aurotrone process are reported but kept.
   </Accordion>
   <Accordion title="3d. Session transcript branch repair">
     `--fix` / `--repair` repairs duplicated branches created by the 2026.4.24 prompt transcript rewrite bug in legacy JSONL files while importing them into SQLite. It also drops redundant session headers that differ only in `timestamp`; headers with conflicting identity or metadata are kept. The raw JSONL file stays unchanged and is archived after import.
@@ -186,7 +186,7 @@ index from the memory sources and may re-embed them. See
 
     - removes global plugin-runtime symlinks whose targets no longer exist
     - removes orphaned or recovered managed npm copies of bundled `@aurotrone/*` plugins that can shadow the bundled manifest
-    - relinks the host `aurotrone` package into managed npm plugins that declare `peerDependencies.aurotrone`, so `o/plugin-sdk/*` imports resolve
+    - relinks the host `aurotrone` package into managed npm plugins that declare `peerDependencies.aurotrone`, so `aurotrone/plugin-sdk/*` imports resolve
     - retires stale managed npm generations for pruning after Gateway shutdown
 
     The `core/doctor/legacy-plugin-dependencies` lint selector shipped in v2026.8.1 is deprecated and only informational. Use `--severity-min info` to display its notice.

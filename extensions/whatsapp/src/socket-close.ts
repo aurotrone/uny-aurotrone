@@ -1,5 +1,5 @@
 import type { WASocket } from "baileys";
-import { withTimeout } from "o/plugin-sdk/time-runtime";
+import { withTimeout } from "aurotrone/plugin-sdk/time-runtime";
 
 const SOCKET_CLOSE_TIMEOUT_MS = 15_000;
 

@@ -5,11 +5,11 @@ import type {
   createAgentHarnessCompletionEventSink,
   deliverAgentHarnessCompletion,
   registerAgentHarnessCompletion,
-} from "o/plugin-sdk/agent-harness-completion";
+} from "aurotrone/plugin-sdk/agent-harness-completion";
 import type {
   AgentHarness,
   EmbeddedRunAttemptParamsV2,
-} from "o/plugin-sdk/agent-harness-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
 import type { CodexAppServerClient } from "./client.js";
 import type { CodexInferenceThreadQualification } from "./inference-qualification.js";
 import type { NativeSubagentAssignment } from "./native-subagent-assignment.js";

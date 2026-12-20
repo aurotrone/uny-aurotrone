@@ -1,11 +1,11 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import { withTempDir } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { withTempDir } from "aurotrone/plugin-sdk/test-env";
 import { describe, expect, it, vi } from "vitest";
 import { codexAppServerStartOptionsKey as startKey } from "./config-runtime.js";
 import {
@@ -16,7 +16,7 @@ import {
   resolveCodexSupervisionAppServerRuntimeOptions,
   resolveCodexComputerUseConfig as computerUse,
   resolveCodexModelBackedReviewerPolicyContext as reviewerContext,
-  resolveOExecPolicyForCodexAppServer,
+  resolveAurotroneExecPolicyForCodexAppServer,
   resolveCodexPluginsPolicy,
   shouldAutoApproveCodexAppServerApprovals as autoApproves,
 } from "./config.js";
@@ -123,10 +123,10 @@ function resolveAppServer(appServer: unknown, options: Omit<RuntimeParams, "plug
 }
 
 function resolveExecPolicy(
-  exec: NonNullable<NonNullable<OConfig["tools"]>["exec"]>,
-  options: Omit<Parameters<typeof resolveOExecPolicyForCodexAppServer>[0], "config"> = {},
+  exec: NonNullable<NonNullable<AurotroneConfig["tools"]>["exec"]>,
+  options: Omit<Parameters<typeof resolveAurotroneExecPolicyForCodexAppServer>[0], "config"> = {},
 ) {
-  return resolveOExecPolicyForCodexAppServer({ ...options, config: { tools: { exec } } });
+  return resolveAurotroneExecPolicyForCodexAppServer({ ...options, config: { tools: { exec } } });
 }
 
 const computerUseDefaults = {
@@ -147,7 +147,7 @@ const canUseReviewer = (context: Parameters<typeof canReview>[0] = {}) =>
     ...context,
   });
 const baseOpenai = { baseUrl: "https://api.openai.com/v1", models: [] };
-const proxyHeaders = { "x-o-reviewer-proxy": "local" };
+const proxyHeaders = { "x-aurotrone-reviewer-proxy": "local" };
 const marketplacePlugin = (pluginName: string) => ({
   marketplaceName: "openai-curated",
   pluginName,
@@ -241,7 +241,7 @@ describe("Codex app-server config", () => {
       "active sandbox clamps legacy full exec",
       {
         execPolicy: legacyAsk,
-        AurotroneSandboxActive: true,
+        openAuroSandboxActive: true,
         requirementsToml: restrictedSandbox,
       },
       { ...userReviewPolicy, approvalPolicy: "untrusted" },
@@ -306,11 +306,11 @@ describe("Codex app-server config", () => {
       { approvalPolicy: "on-request" as const },
       {
         networkProxy: {
-          profileName: "o-network",
+          profileName: "aurotrone-network",
           configFingerprint: "network-proxy-v1",
           configPatch: {
             "features.network_proxy.enabled": true,
-            default_permissions: "o-network",
+            default_permissions: "aurotrone-network",
             permissions: {},
           },
         },
@@ -412,7 +412,7 @@ describe("Codex app-server config", () => {
       networkProxy: { enabled: true, domains: { "example.com": "allow" } },
     });
     const profileName = runtime.networkProxy?.profileName;
-    expect(profileName).toMatch(/^o-network-[a-f0-9]{16}$/u);
+    expect(profileName).toMatch(/^aurotrone-network-[a-f0-9]{16}$/u);
     expect(runtime.networkProxy?.configPatch.default_permissions).toBe(profileName);
     expect(runtime.networkProxy?.configPatch.permissions).toMatchObject({
       [profileName ?? ""]: { filesystem: { ":project_roots": { ".": "read" } } },
@@ -529,7 +529,7 @@ describe("Codex app-server config", () => {
   });
 
   it("checks shared user config before enabling model-backed approval review", async () => {
-    await withTempDir("o-codex-user-home-", async (codexHome) => {
+    await withTempDir("aurotrone-codex-user-home-", async (codexHome) => {
       await fs.writeFile(
         path.join(codexHome, "config.toml"),
         'openai_base_url = "http://localhost:8080/v1"\n',
@@ -670,7 +670,7 @@ describe("Codex app-server config", () => {
     const resolveForConfig = (codexConfigToml: string) =>
       resolveStart({
         startOptions,
-        agentDir: "/tmp/o-agent",
+        agentDir: "/tmp/aurotrone-agent",
         codexConfigToml,
       }).managedCommandOrder;
 
@@ -701,14 +701,14 @@ describe("Codex app-server config", () => {
     expect(
       resolveStart({
         startOptions: privateStartOptions,
-        agentDir: "/tmp/o-agent",
+        agentDir: "/tmp/aurotrone-agent",
         codexConfigToml: '[plugins."computer-use@openai-bundled"]\nenabled = true\n',
       }).managedCommandOrder,
     ).toBe("package-first");
   });
 
   it("uses desktop-first when persisted Codex state cannot be read", async () => {
-    await withTempDir("o-codex-unreadable-home-", async (agentDir) => {
+    await withTempDir("aurotrone-codex-unreadable-home-", async (agentDir) => {
       const startOptions = resolveRuntimeForTest({ pluginConfig: {} }).start;
       await fs.mkdir(path.join(agentDir, "codex-home"), { recursive: true });
       await fs.mkdir(path.join(agentDir, "codex-home", "config.toml"));
@@ -783,7 +783,7 @@ describe("Codex app-server config", () => {
   });
 
   it("enforces canonical per-agent exec deny before starting Codex app-server", () => {
-    const execPolicy = resolveOExecPolicyForCodexAppServer({
+    const execPolicy = resolveAurotroneExecPolicyForCodexAppServer({
       config: {
         tools: { exec: { mode: "full" } },
         agents: { entries: { reviewer: { tools: { exec: { mode: "deny" } } } } },

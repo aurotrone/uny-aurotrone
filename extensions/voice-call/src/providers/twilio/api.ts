@@ -1,5 +1,5 @@
-import { asNullableObjectRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { safeParseJson } from "o/plugin-sdk/text-utility-runtime";
+import { asNullableObjectRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { safeParseJson } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { isProviderStatusTerminal, normalizeProviderStatus } from "../shared/call-status.js";
 import { createCarrierApi } from "../shared/carrier-api.js";
 import { requireSupportedTwilioApiHostname } from "../twilio-region.js";

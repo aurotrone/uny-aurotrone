@@ -1,7 +1,7 @@
 import { vi } from "vitest";
 import { WorktreeGcProgress } from "../agents/worktrees/gc-progress.js";
 import { managedWorktrees } from "../agents/worktrees/service.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as hostIoPressure from "../infra/host-io-pressure.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import { createSnapshotManager } from "./channel-health-monitor.test-support.js";
@@ -17,7 +17,7 @@ export function createGatewayMaintenanceStateForTest(params?: {
   presenceVersion?: number;
   restartRunningChannels?: (shouldContinue: () => boolean) => Promise<boolean>;
 }) {
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     session: { maintenance: { coldStorage: { enabled: false } } },
   };
   const chatRunState = createChatRunState();

@@ -4,12 +4,12 @@ import type {
   EmbeddedRunAttemptParams,
   EmbeddedRunAttemptParamsV2,
   runAgentHarnessGatewayQuestion,
-} from "o/plugin-sdk/agent-harness-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
 import type {
   NativeSessionBindingAuthority,
   NativeSessionBindingWithCurrent,
-} from "o/plugin-sdk/agent-harness-session-runtime";
-import type { controlRealtimeVoiceAgentRun } from "o/plugin-sdk/realtime-voice";
+} from "aurotrone/plugin-sdk/agent-harness-session-runtime";
+import type { controlRealtimeVoiceAgentRun } from "aurotrone/plugin-sdk/realtime-voice";
 import { expectTypeOf } from "vitest";
 
 type Operation = NonNullable<EmbeddedRunAttemptParamsV2["replyOperation"]>;

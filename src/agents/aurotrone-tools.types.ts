@@ -1,7 +1,7 @@
 import type { ChatType } from "../channels/chat-type.js";
 import type { InboundEventKind } from "../channels/inbound-event/kind.js";
 import type { ConversationReadInvocationOrigin } from "../channels/plugins/conversation-read-origin.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { MemoryAudience } from "../plugins/memory-provider-types.js";
 import type { InputProvenance } from "../sessions/input-provenance.js";
 import type { SkillLibraryAuthoringCapability } from "../skills/library/authoring.js";
@@ -18,7 +18,7 @@ import type { ConversationRecallContext } from "./conversation-recall.types.js";
 import type { EmbeddedRunFastModeParam } from "./embedded-agent-runner/run/types.js";
 import type { ExecPolicyOverrides, ExecSessionDefaults } from "./exec-defaults.js";
 import type { InstalledSkill } from "./installed-skill-catalog.js";
-import type { ModelAwareToolContext } from "./o-tools.model-context.js";
+import type { ModelAwareToolContext } from "./aurotrone-tools.model-context.js";
 import type { SandboxFsBridge } from "./sandbox/fs-bridge.js";
 import type { SpillOwner } from "./sessions/tools/private-temp-file.js";
 import type { SpawnedToolContext } from "./spawned-context.js";
@@ -31,7 +31,7 @@ import type {
 } from "./tools/sessions-yield-tool.js";
 import type { UserExcerptSource } from "./tools/user-message-excerpt.js";
 
-export type OSharedToolsOptions = {
+export type AurotroneSharedToolsOptions = {
   requesterFastMode?: EmbeddedRunFastModeParam;
   spillOwner?: SpillOwner;
   isTurnTainted?: () => boolean;
@@ -54,7 +54,7 @@ export type OSharedToolsOptions = {
   computerTransport?: import("./tools/computer-tool.js").ComputerToolTransport | null;
   cwd?: string;
   spawnWorkspaceDir?: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   sessionConfigSource?: "runtime" | "pinned";
   sessionReadScopeKey?: string;
   wrapBeforeToolCallHook?: boolean;
@@ -88,12 +88,12 @@ export type OSharedToolsOptions = {
   recordToolPrepStage?: (name: string) => void;
 };
 
-export type OToolsWithListing = OToolsOptions & {
+export type AurotroneToolsWithListing = AurotroneToolsOptions & {
   listingClientCaps: string[] | undefined;
 };
 
-export type OToolsOptions = {
-  readDelegationConfig?: () => OConfig;
+export type AurotroneToolsOptions = {
+  readDelegationConfig?: () => AurotroneConfig;
   githubPublicationConfigurationAware?: true;
   githubPublicationPreview?: true;
   sandbox?: import("./sandbox/types.js").SandboxContext | null;
@@ -126,7 +126,7 @@ export type OToolsOptions = {
   agentThreadId?: string | number;
   loopbackDeliveryThreadId?: string;
   loopbackTurnCapability?: { token: string; sessionKey: string };
-  admitScheduledMessageInvocation?: () => OConfig;
+  admitScheduledMessageInvocation?: () => AurotroneConfig;
   sandboxRoot?: string;
   sandboxAgentId?: string;
   sandboxContainerWorkdir?: string;
@@ -157,7 +157,7 @@ export type OToolsOptions = {
   requesterSenderId?: string | null;
   processScopeKey?: string;
   inputProvenance?: InputProvenance;
-} & OSharedToolsOptions &
+} & AurotroneSharedToolsOptions &
   AgentRunClientContext &
   AgentRunMessageContext &
   SpawnedToolContext &

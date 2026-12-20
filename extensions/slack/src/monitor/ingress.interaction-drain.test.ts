@@ -1,6 +1,6 @@
 import { App, SocketModeReceiver } from "@slack/bolt";
-import { loadGatewaySuspendCoordinatorForTest } from "o/plugin-sdk/channel-ingress-test-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { loadGatewaySuspendCoordinatorForTest } from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { expect, it, vi } from "vitest";
 import { installSlackInteractionTestRuntime } from "../test-runtime.test-support.js";
 import { registerSlackInteractionEvents } from "./events/interactions.js";

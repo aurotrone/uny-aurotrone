@@ -1,4 +1,4 @@
-import { calculateMulawRms } from "o/plugin-sdk/realtime-voice";
+import { calculateMulawRms } from "aurotrone/plugin-sdk/realtime-voice";
 import { expect, it, vi } from "vitest";
 import {
   createAudioPeer,

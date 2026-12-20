@@ -12,12 +12,12 @@ import { resolveDiscoveredChannelSetupPromotionSurface } from "../../../channels
 import { resolveSingleAccountPromotion } from "../../../channels/plugins/setup-promotion-helpers.js";
 import { resolveNormalizedProviderModelMaxTokens } from "../../../config/defaults.js";
 import { inheritLegacyDefaultAgentId } from "../../../config/legacy.default-agent-owner.js";
-import type { OConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
+import type { AurotroneConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
 import {
   cloneConfigWithResolutionFacts,
   copyConfigResolutionFactsThroughRewrite,
 } from "../../../config/resolution-facts.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { DEFAULT_GOOGLE_API_BASE_URL } from "../../../infra/google-api-base-url.js";
 import { createSubsystemLogger } from "../../../logging/subsystem.js";
 import { DEFAULT_ACCOUNT_ID } from "../../../routing/session-key.js";
@@ -40,9 +40,9 @@ export { normalizeLegacyTalkConfig } from "./legacy-talk-config-normalizer.js";
 const log = createSubsystemLogger("doctor");
 
 export function seedMissingDefaultAccountsFromSingleAccountBase(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   changes: string[],
-): OConfig {
+): AurotroneConfig {
   const next = cloneConfigWithResolutionFacts(cfg);
   const before = changes.length;
   for (const [channelId, channel] of Object.entries(next.channels ?? {})) {
@@ -85,7 +85,7 @@ export function seedMissingDefaultAccountsFromSingleAccountBase(
 
 type SelectedRuntimeRef = { ref: string; runtime: string };
 type ModelDefinitionEntry = NonNullable<
-  NonNullable<NonNullable<OConfig["models"]>["providers"]>[string]["models"]
+  NonNullable<NonNullable<AurotroneConfig["models"]>["providers"]>[string]["models"]
 >[number];
 
 type LegacyRuntimeRefMigration = NonNullable<ReturnType<typeof migrateLegacyRuntimeModelRef>>;
@@ -123,7 +123,7 @@ function* agentScopes(
 }
 
 function* runtimePins(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): Generator<{ path: string; provider: string | undefined; runtime: unknown }> {
   for (const [path, agent] of agentScopes(cfg.agents)) {
     for (const [ref, entry] of Object.entries(isRecord(agent.models) ? agent.models : {})) {
@@ -154,7 +154,7 @@ function* runtimePins(
 }
 
 function retainConflictingLegacyCliProviders(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   blockedModelIdentities: ReadonlySet<LegacyCodexModelIdentity> | undefined,
   warnings: string[],
 ): ReadonlySet<string> {
@@ -240,7 +240,7 @@ function selectionRefs(owner: unknown): string[] {
 
 const SELECTION_OWNERS = ["", "heartbeat", "subagents"] as const;
 
-function externalTurnModelRefs(cfg: OConfig): string[] {
+function externalTurnModelRefs(cfg: AurotroneConfig): string[] {
   const refs: string[] = [];
   const collect = (value: unknown): void => {
     if (typeof value === "string") {
@@ -259,7 +259,7 @@ function externalTurnModelRefs(cfg: OConfig): string[] {
 }
 
 function* routeGroups(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   migrate: LegacyRuntimeRefMigrator,
 ): Generator<{ path: string; agentId?: string; groups: string[][] }> {
   const agents = cfg.agents;
@@ -427,11 +427,11 @@ function migrateRuntimeAgent(
 }
 
 export function normalizeLegacyRuntimeModelRefs(
-  cfg: OConfigWithLegacyRoster,
+  cfg: AurotroneConfigWithLegacyRoster,
   changes: string[],
   warnings: string[],
   blockedModelIdentities?: ReadonlySet<LegacyCodexModelIdentity>,
-): OConfigWithLegacyRoster {
+): AurotroneConfigWithLegacyRoster {
   const next = cloneConfigWithResolutionFacts(cfg);
   for (const [providerId, provider] of modelProviders(next)) {
     if (migrateCodexCliRuntimePolicy(provider.agentRuntime)) {
@@ -476,12 +476,12 @@ export function normalizeLegacyRuntimeModelRefs(
       ["codex-cli", "claude-cli", "google-gemini-cli"].includes(migrated.legacyProvider)
       ? migrated.ref
       : null;
-  }).value as OConfigWithLegacyRoster; // SAFETY: The ref rewriter preserves config containers and value types.
+  }).value as AurotroneConfigWithLegacyRoster; // SAFETY: The ref rewriter preserves config containers and value types.
   copyConfigResolutionFactsThroughRewrite(cfg, rewritten);
   return inheritLegacyDefaultAgentId(cfg, rewritten);
 }
 
-function* modelProviders(cfg: OConfig): Generator<[string, Record<string, unknown>]> {
+function* modelProviders(cfg: AurotroneConfig): Generator<[string, Record<string, unknown>]> {
   const providers = cfg.models?.providers;
   if (!isRecord(providers)) {
     return;
@@ -506,7 +506,7 @@ function* providerModels(
 }
 
 export function normalizeLegacyOpenAICodexModelsAddMetadata(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   changes: string[],
 ): void {
   for (const [providerId, provider] of modelProviders(cfg)) {
@@ -531,7 +531,7 @@ export function normalizeLegacyOpenAICodexModelsAddMetadata(
 }
 
 export function normalizeLegacyOpenAIModelProviderApi(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   changes: string[],
 ): void {
   const migrateApi = (owner: Record<string, unknown>, path: string) => {
@@ -549,7 +549,7 @@ export function normalizeLegacyOpenAIModelProviderApi(
   }
 }
 
-export function normalizeLegacyNanoBananaSkill(cfg: OConfig, changes: string[]): void {
+export function normalizeLegacyNanoBananaSkill(cfg: AurotroneConfig, changes: string[]): void {
   const key = "nano-banana-pro";
   const model = "google/gemini-3-pro-image-preview";
   const skills = cfg.skills;
@@ -591,7 +591,7 @@ export function normalizeLegacyNanoBananaSkill(cfg: OConfig, changes: string[]):
       : isRecord(legacy.apiKey)
         ? legacy.apiKey
         : undefined);
-  const models: NonNullable<OConfig["models"]> = isRecord(cfg.models) ? cfg.models : {};
+  const models: NonNullable<AurotroneConfig["models"]> = isRecord(cfg.models) ? cfg.models : {};
   const providers: NonNullable<typeof models.providers> = isRecord(models.providers)
     ? models.providers
     : {};
@@ -647,7 +647,7 @@ function resolveConfiguredOllamaModelNumCtxBudget(
 }
 
 export function normalizeLegacyOllamaNativeNumCtxParams(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   changes: string[],
 ): void {
   for (const [providerId, provider] of modelProviders(cfg)) {
@@ -704,7 +704,7 @@ export function normalizeLegacyOllamaNativeNumCtxParams(
   }
 }
 
-export function normalizeLegacyMistralModelDefaults(cfg: OConfig, changes: string[]): void {
+export function normalizeLegacyMistralModelDefaults(cfg: AurotroneConfig, changes: string[]): void {
   for (const [providerId, provider] of modelProviders(cfg)) {
     if (normalizeProviderId(providerId) !== "mistral") {
       continue;

@@ -22,7 +22,7 @@ const nativeReadSnapshot = readConfigFileSnapshot;
 const readSnapshot = () => nativeReadSnapshot({ observe: false, pluginValidation: "core-only" });
 
 beforeEach(async () => {
-  temp = await createTempHomeEnv("o-openrouter-onboarding-");
+  temp = await createTempHomeEnv("aurotrone-openrouter-onboarding-");
   configPath = path.join(temp.home, ".aurotrone", "aurotrone.json");
   vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
 });

@@ -3,10 +3,10 @@ import {
   hasMeaningfulChannelConfigShallow,
   resolveChannelConfigRecord,
 } from "./channel-config-activation.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 
 export function isStaticallyChannelConfigured(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   channelId: string,
   env: NodeJS.ProcessEnv = process.env,
 ): boolean {

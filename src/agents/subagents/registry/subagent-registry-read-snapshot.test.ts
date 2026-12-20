@@ -1,11 +1,11 @@
 import { aroundEach, expect, it, onTestFinished, vi } from "vitest";
 import { AsyncWorkScope } from "../../../shared/async-work-scope.js";
 import { createDeferredCore } from "../../../shared/deferred.js";
-import { closeOStateDatabaseByPathAsync } from "../../../state/o-state-db-cache.js";
-import { withOStateDatabaseReadSnapshot } from "../../../state/o-state-db-readonly.js";
-import { openOStateDatabase } from "../../../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../../../state/o-state-worker-context.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../../../state/aurotrone-state-db-cache.js";
+import { withAurotroneStateDatabaseReadSnapshot } from "../../../state/aurotrone-state-db-readonly.js";
+import { openAurotroneStateDatabase } from "../../../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { createTestCheckpoint } from "../../entered-gate.test-support.js";
 import {
   createSubagentRunRecord,
@@ -36,10 +36,10 @@ const change = (entry: SubagentRunRecord, next: SubagentRunRecord | null) => ({
 let entry: SubagentRunRecord;
 let memory: Map<string, SubagentRunRecord>;
 aroundEach((runTest) =>
-  withOTestState(
+  withAurotroneTestState(
     { scenario: "minimal", env: { AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" } },
     async () => {
-      openOStateDatabase();
+      openAurotroneStateDatabase();
       clearReadCache();
       entry = createSubagentRunRecord({
         runId: "physical",
@@ -99,8 +99,8 @@ it.each(["preparing caller", "consuming caller", "database"] as const)(
       owner === "preparing caller" ? await work.track(() => prepareRun()) : await prepareRun();
     const consume = vi.fn();
     if (owner === "database") {
-      await closeOStateDatabaseByPathAsync(
-        captureOStateWorkerContext().admission.databasePath,
+      await closeAurotroneStateDatabaseByPathAsync(
+        captureAurotroneStateWorkerContext().admission.databasePath,
       );
     } else {
       work.beginClose(new Error("prepared read caller canceled"));
@@ -115,7 +115,7 @@ it("confines private reads to their exact active snapshot", async () => {
   save(memory);
   const prepared = createTestCheckpoint<PreparedSubagentRunsRead>();
   const release = createDeferredCore();
-  const privateRead = withOStateDatabaseReadSnapshot(async () => {
+  const privateRead = withAurotroneStateDatabaseReadSnapshot(async () => {
     const read = await prepareRun();
     expect(read.consume(resultText)).toEqual({ ready: true, value: "prepared result" });
     prepared.resolve(read);
@@ -132,7 +132,7 @@ it("confines private reads to their exact active snapshot", async () => {
   );
   const outside = () => read.consume(consume);
   expect(outside).toThrow("left its database snapshot scope");
-  await withOStateDatabaseReadSnapshot(async () => {
+  await withAurotroneStateDatabaseReadSnapshot(async () => {
     expect(outside).toThrow("left its database snapshot scope");
   });
   release.resolve();

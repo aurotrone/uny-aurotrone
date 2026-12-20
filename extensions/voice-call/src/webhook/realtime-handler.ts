@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
 import http from "node:http";
 import type { Duplex } from "node:stream";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import {
   isFutureDateTimestampMs,
   resolveExpiresAtMsFromDurationMs,
-} from "o/plugin-sdk/number-runtime";
+} from "aurotrone/plugin-sdk/number-runtime";
 import {
   buildRealtimeVoiceAgentConsultWorkingResponse,
   buildRealtimeVoiceAgentErrorProviderResult,
@@ -25,19 +25,19 @@ import {
   type RealtimeVoiceProviderPlugin,
   type ResolvedRealtimeVoiceProvider,
   type RealtimeVoiceSessionHarness,
-} from "o/plugin-sdk/realtime-voice";
-import { sleep } from "o/plugin-sdk/runtime-env";
+} from "aurotrone/plugin-sdk/realtime-voice";
+import { sleep } from "aurotrone/plugin-sdk/runtime-env";
 import {
   asOptionalRecord,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { truncateUtf8Prefix } from "o/plugin-sdk/text-utility-runtime";
-import { normalizeWebhookPath } from "o/plugin-sdk/webhook-ingress";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { truncateUtf8Prefix } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { normalizeWebhookPath } from "aurotrone/plugin-sdk/webhook-ingress";
 import {
   rejectWebSocketUpgrade,
   WebSocket,
   WebSocketServer,
-} from "o/plugin-sdk/websocket-runtime";
+} from "aurotrone/plugin-sdk/websocket-runtime";
 import { resolveCallTranscriptionLanguage } from "../call-brief.js";
 import { resolveVoiceCallPublicPathPrefix, type VoiceCallRealtimeConfig } from "../config.js";
 import type { CallManager } from "../manager.js";
@@ -237,7 +237,7 @@ export class RealtimeCallHandler {
     private readonly resolveCallRegistration: ResolveRealtimeCallRegistration,
     private readonly servePath: string,
     private readonly streamDisconnectLifecycle: StreamDisconnectGrace,
-    private readonly coreConfig?: OConfig,
+    private readonly coreConfig?: AurotroneConfig,
     private readonly holdOpeningMaxMs?: number,
   ) {}
 

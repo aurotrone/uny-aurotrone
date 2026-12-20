@@ -1,4 +1,4 @@
-import { isTranscriptOnlyOAssistantMessage } from "../../../shared/transcript-only-o-assistant.js";
+import { isTranscriptOnlyAurotroneAssistantMessage } from "../../../shared/transcript-only-aurotrone-assistant.js";
 import type { SessionManager } from "../../sessions/index.js";
 
 export const preserveTrailingTranscriptMetadata = (
@@ -7,4 +7,4 @@ export const preserveTrailingTranscriptMetadata = (
   entry.type === "custom" ||
   entry.type === "label" ||
   entry.type === "session_info" ||
-  (entry.type === "message" && isTranscriptOnlyOAssistantMessage(entry.message));
+  (entry.type === "message" && isTranscriptOnlyAurotroneAssistantMessage(entry.message));

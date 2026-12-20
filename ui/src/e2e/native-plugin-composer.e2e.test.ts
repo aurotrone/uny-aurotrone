@@ -114,7 +114,7 @@ async function open(page: Page) {
             pluginId: "composer-fixture",
             name: "Composer fixture",
             revision: "r1",
-            entryUrl: "/__o__/plugins/control-ui/composer-fixture/r1/index.js",
+            entryUrl: "/__aurotrone__/plugins/control-ui/composer-fixture/r1/index.js",
             styles: [],
           },
         ],
@@ -122,7 +122,7 @@ async function open(page: Page) {
       "plugins.controlUi.report": { ok: true },
     },
   });
-  await page.route("**/__o__/plugins/control-ui/composer-fixture/*/index.js", (route) =>
+  await page.route("**/__aurotrone__/plugins/control-ui/composer-fixture/*/index.js", (route) =>
     route.fulfill({ status: 200, contentType: "text/javascript", body: fixture }),
   );
   await page.goto(controlUiSessionUrl(suite.server.baseUrl, sessionKey));
@@ -143,7 +143,7 @@ type ComposerProofWindow = Window & {
     firstAborted?: boolean;
     finishResume?: () => boolean;
   };
-  oControlUiE2eGateway: { findRequests: (method: string) => unknown[] };
+  aurotroneControlUiE2eGateway: { findRequests: (method: string) => unknown[] };
 };
 const finish = (page: Page) =>
   page.waitForFunction(() => (window as unknown as ComposerProofWindow).composerProof?.finish?.());
@@ -152,7 +152,7 @@ const outcomes = (page: Page) =>
 const sendCount = (page: Page) =>
   page.evaluate(
     () =>
-      (window as unknown as ComposerProofWindow).oControlUiE2eGateway.findRequests(
+      (window as unknown as ComposerProofWindow).aurotroneControlUiE2eGateway.findRequests(
         "chat.send",
       ).length,
   );
@@ -302,7 +302,7 @@ suite.define(() => {
       const { textarea } = await open(page);
       const plus = page.getByRole("button", { name: "Add attachment" });
       const group = page.getByRole("menuitem", { name: "Composer fixture", exact: true });
-      await page.route("**/__o__/plugin-icon/composer-fixture", (route) =>
+      await page.route("**/__aurotrone__/plugin-icon/composer-fixture", (route) =>
         route.fulfill({ path: "extensions/knowledge/assets/icon.png", contentType: "image/png" }),
       );
       await textarea.fill("");
@@ -362,7 +362,7 @@ suite.define(() => {
       await expect.poll(() => sendCount(page)).toBe(1);
       const sent = await page.evaluate(
         () =>
-          (window as unknown as ComposerProofWindow).oControlUiE2eGateway.findRequests(
+          (window as unknown as ComposerProofWindow).aurotroneControlUiE2eGateway.findRequests(
             "chat.send",
           )[0] as { params?: { message?: string } },
       );

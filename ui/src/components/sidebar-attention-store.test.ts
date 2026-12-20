@@ -150,7 +150,7 @@ describe("sidebar attention source publication", () => {
       "models.authStatus": () => emptyAuth(),
     });
     const harness = gateway(request, true);
-    const connect = (scope = role, methods = ["system.info", "health", "o.chat"]) =>
+    const connect = (scope = role, methods = ["system.info", "health", "aurotrone.chat"]) =>
       harness.update({
         phase: "connected",
         hello: {
@@ -823,7 +823,7 @@ describe("sidebar attention source publication", () => {
     const deferredKey = deferredCronFailurePrefix(key) + "index";
     localStorage.setItem(
       key,
-      JSON.stringify({ cronFailed: ["paused"], AurotroneIdRecoveryUse: ["existing"] }),
+      JSON.stringify({ cronFailed: ["paused"], openAuroIdRecoveryUse: ["existing"] }),
     );
     localStorage.setItem(deferredKey, "23");
     store = activate(harness);
@@ -850,7 +850,7 @@ describe("sidebar attention source publication", () => {
     deferredImport.resolve({ acknowledgedAtMs: 23 });
 
     await waitForFast(() => expect(localStorage.getItem(deferredKey)).toBeNull());
-    expect(loadDismissals(key)).toEqual({ AurotroneIdRecoveryUse: ["existing"] });
+    expect(loadDismissals(key)).toEqual({ openAuroIdRecoveryUse: ["existing"] });
   });
 
   it("retries temporary automation errors but retires missing jobs across connections", async () => {

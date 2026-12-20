@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { AVATAR_MAX_DATA_URL_CHARS } from "../shared/avatar-limits.js";
 import { AVATAR_MAX_BYTES } from "../shared/avatar-policy.js";
 import { drainGlobalSingletonLifecycleState } from "../shared/global-singleton.js";
@@ -36,7 +36,7 @@ afterEach(async () => {
 });
 
 function createWorkspace(avatar?: string) {
-  const workspace = tempRoots.make("o-avatar-file-");
+  const workspace = tempRoots.make("aurotrone-avatar-file-");
   const file = (name: string) => path.join(workspace, name);
   const write = (name: string, body: string | Uint8Array) => {
     fs.writeFileSync(file(name), body);
@@ -48,7 +48,7 @@ function createWorkspace(avatar?: string) {
   pool.run.mockImplementation(async (input: LocalAgentAvatarRead) =>
     structuredClone(readLocalAgentAvatarSnapshot(input)),
   );
-  const cfg: OConfig = { agents: { entries: { main: { workspace } } } };
+  const cfg: AurotroneConfig = { agents: { entries: { main: { workspace } } } };
   return {
     file,
     write,
@@ -310,7 +310,7 @@ it("revalidates cached metadata before acquiring bytes and after symlink or work
 it("rejects a cached avatar moved outside its workspace and replaced by a symlink", async () => {
   const { file, prepare } = createWorkspace("private avatar");
   expectBody(await prepare(), "private avatar");
-  const outside = tempRoots.make("o-avatar-outside-");
+  const outside = tempRoots.make("aurotrone-avatar-outside-");
   const moved = path.join(outside, "avatar.png");
   fs.renameSync(file("avatar.png"), moved);
   fs.symlinkSync(moved, file("avatar.png"));
@@ -320,7 +320,7 @@ it("rejects a cached avatar moved outside its workspace and replaced by a symlin
 it("rechecks the workspace boundary even when the cached avatar identity is unchanged", async () => {
   const first = createWorkspace("first");
   const second = createWorkspace("second");
-  const aliases = tempRoots.make("o-avatar-workspace-alias-");
+  const aliases = tempRoots.make("aurotrone-avatar-workspace-alias-");
   const workspace = path.join(aliases, "workspace");
   fs.symlinkSync(first.file("."), workspace, "dir");
   const prepare = () =>
@@ -341,7 +341,7 @@ it("preserves admitted bytes when async and ordinary realpath resolve an alias d
   const { file, prepare } = createWorkspace("original");
   fs.symlinkSync("avatar.png", file("alias.png"));
   expectBody(await prepare("alias.png"), "original");
-  const outside = tempRoots.make("o-avatar-parent-target-");
+  const outside = tempRoots.make("aurotrone-avatar-parent-target-");
   fs.mkdirSync(path.join(outside, "child"));
   fs.writeFileSync(path.join(outside, "avatar.png"), "outside");
   fs.symlinkSync(path.join(outside, "child"), file("link"), "dir");
@@ -351,14 +351,14 @@ it("preserves admitted bytes when async and ordinary realpath resolve an alias d
 });
 
 it("rejects a changed workspace alias even when native realpath still reaches the cached file", async () => {
-  const root = tempRoots.make("o-avatar-workspace-parent-");
+  const root = tempRoots.make("aurotrone-avatar-workspace-parent-");
   fs.mkdirSync(path.join(root, "old", "workspace"), { recursive: true });
   fs.mkdirSync(path.join(root, "old", "child"));
   fs.mkdirSync(path.join(root, "workspace"));
   fs.writeFileSync(path.join(root, "old", "workspace", "avatar.png"), "original");
   const workspace = path.join(root, "alias");
   fs.symlinkSync(path.join(root, "old", "workspace"), workspace, "dir");
-  const cfg: OConfig = { agents: { entries: { main: { workspace } } } };
+  const cfg: AurotroneConfig = { agents: { entries: { main: { workspace } } } };
   const source = path.join(root, "old", "workspace", "avatar.png");
   pool.run.mockImplementation(async (input: LocalAgentAvatarRead) =>
     structuredClone(readLocalAgentAvatarSnapshot(input)),

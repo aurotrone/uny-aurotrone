@@ -18,13 +18,13 @@ suite.define(() => {
           role: "user",
           content: "Start the long task",
           timestamp: 1,
-          __o: { id: "u1", seq: 1 },
+          __aurotrone: { id: "u1", seq: 1 },
         },
         {
           role: "assistant",
           content: "Earlier progress note",
           timestamp: 2,
-          __o: { id: "a1", seq: 2 },
+          __aurotrone: { id: "a1", seq: 2 },
         },
       ];
       const gateway = await installMockGateway(page, {
@@ -55,7 +55,7 @@ suite.define(() => {
               toolCallId: `call-${seq}`,
               toolName: "exec",
               content: [{ type: "text", text: `step ${seq}` }],
-              __o: { id: `live-${seq}`, seq },
+              __aurotrone: { id: `live-${seq}`, seq },
             },
           });
           await page.waitForTimeout(150);

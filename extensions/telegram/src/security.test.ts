@@ -1,10 +1,10 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { telegramSecurityAdapter } from "./security.js";
 
 describe("Telegram direct policy admission", () => {
   it("uses current account configuration and original sender at each admission", () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       channels: {
         telegram: {
           direct: { "42": { tools: { deny: ["read"] } } },
@@ -23,7 +23,7 @@ describe("Telegram direct policy admission", () => {
     };
     const requester = { accountId: "work", conversationId: "42", senderId: "42" };
     const admitted = telegramSecurityAdapter.resolveDirectToolPolicy({ cfg, ...requester });
-    const next: OConfig = {
+    const next: AurotroneConfig = {
       channels: {
         telegram: {
           accounts: {

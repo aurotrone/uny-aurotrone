@@ -73,7 +73,7 @@ describe.each(platforms)("legacy $platform maintenance", ({ platform, provable }
       AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
     };
     const uid = process.getuid?.();
-    const lockDir = path.join(root, uid === undefined ? "aurotrone" : `o-${uid}`);
+    const lockDir = path.join(root, uid === undefined ? "aurotrone" : `aurotrone-${uid}`);
     const { configLockPath } = resolveGatewayLockPaths(env, lockDir);
     fs.mkdirSync(lockDir, { recursive: true });
     const record = JSON.stringify({

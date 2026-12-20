@@ -13,7 +13,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { setTestEnvValue, withEnvAsync } from "../test-utils/env.js";
 import {
@@ -33,7 +33,7 @@ import {
 } from "./cli-registry-loader.js";
 import { getCurrentPluginMetadataSnapshot } from "./current-plugin-metadata-snapshot.js";
 import { setCurrentPluginMetadataSnapshot } from "./current-plugin-metadata.test-support.js";
-import { loadOPluginCliRegistry } from "./loader.js";
+import { loadAurotronePluginCliRegistry } from "./loader.js";
 import {
   cleanupPluginLoaderFixturesForTest,
   makePluginLoaderTempDir,
@@ -50,7 +50,7 @@ import { resolvePluginRuntimeLoadContext } from "./runtime/load-context.resolve.
 async function withCommandFixture(
   run: (fixture: {
     program: Command;
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     configPath: string;
     loaded: string;
     registered: string;
@@ -85,7 +85,7 @@ module.exports = { id: "memory-cli", register(api) {
     registration:
       'api.registerCli(({ program }) => program.command("other"), { commands: ["other"] });',
   });
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     plugins: { allow: [memory.id, other.id], load: { paths: [memory.dir, other.dir] } },
   };
   writeJson(configPath, cfg);
@@ -142,7 +142,7 @@ it("does not import full runtime for an unowned primary", () =>
 
 it("preserves a pinned config instead of replacing it with the registration read", () =>
   withCommandFixture(async ({ program, loaded }) => {
-    const active: OConfig = { plugins: { enabled: false } };
+    const active: AurotroneConfig = { plugins: { enabled: false } };
     setRuntimeConfigSnapshot(active, active);
     expect(await registerCli(program)).toBe(active);
     expect(fs.existsSync(loaded)).toBe(false);
@@ -184,7 +184,7 @@ async function nodesProgram(...args: string[]) {
 }
 
 async function configuredProgram(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: ReturnType<typeof cliEnv>,
   options: NonNullable<Parameters<typeof registerCli>[1]>,
 ) {
@@ -305,7 +305,7 @@ it.each(["alpha", undefined])("validates beta-first workspaces for owner %s", as
       configSchema: stringConfigSchema("label", { additionalProperties: false }),
     });
   }
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: {
       ownership: "explicit",
       entries: Object.fromEntries(
@@ -382,7 +382,7 @@ it.each(["process.env", "config", "runtime"] as const)(
         CLI_INPUTS_TOKEN: undefined,
       },
       async () => {
-        const cfg: OConfig = {
+        const cfg: AurotroneConfig = {
           agents: { defaults: { workspace: path.join(root, "workspace") } },
           plugins: { enabled: true },
           auth: { profiles: {} },
@@ -428,7 +428,7 @@ it.each(["process.env", "config", "runtime"] as const)(
 
 it("does not borrow another environment's Gateway graph through config identity", async () => {
   const { root } = createCliFixture();
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: { defaults: { workspace: path.join(root, "workspace") } },
     plugins: { allow: ["environment-cli"], entries: { "environment-cli": { enabled: true } } },
   };
@@ -469,7 +469,7 @@ it.each([false, true])("reuses discovery through registration (legacy=%s)", asyn
     });`,
     configSchema: requiredLabel,
   });
-  const manifestPath = path.join(plugin.dir, "o.plugin.json");
+  const manifestPath = path.join(plugin.dir, "aurotrone.plugin.json");
   if (!legacy) {
     patchManifest(plugin.dir, {
       cliCommands: [{ name: "prepared", description: "Prepared command", hasSubcommands: false }],
@@ -516,7 +516,7 @@ it("isolates changed workspace and policy within an invocation", async () => {
   };
   const firstWorkspace = createWorkspace("first");
   const secondWorkspace = createWorkspace("second");
-  const config = (workspace: string, enabled = true): OConfig => ({
+  const config = (workspace: string, enabled = true): AurotroneConfig => ({
     agents: { defaults: { workspace } },
     plugins: { allow: ["workspace-cli"], entries: { "workspace-cli": { enabled } } },
   });
@@ -566,8 +566,8 @@ it.each(["enabled", "disabled", "invalid"] as const)(
     });
     const manifestRegistry = loadPluginManifestRegistryCore({ config, env });
     expect(manifestRegistry.plugins.map((entry) => entry.id)).toEqual([plugin.id]);
-    fs.unlinkSync(path.join(plugin.dir, "o.plugin.json"));
-    const registry = await loadOPluginCliRegistry({
+    fs.unlinkSync(path.join(plugin.dir, "aurotrone.plugin.json"));
+    const registry = await loadAurotronePluginCliRegistry({
       config,
       env,
       manifestRegistry,
@@ -585,7 +585,7 @@ it.each(["enabled", "disabled", "invalid"] as const)(
 const countRegisterRuns = (markerPath: string) =>
   fs.readFileSync(markerPath, "utf8").split("\n").filter(Boolean).length;
 
-function setupCountingCliPlugin(): { config: OConfig; markerPath: string } {
+function setupCountingCliPlugin(): { config: AurotroneConfig; markerPath: string } {
   useNoBundledPlugins();
   const markerPath = path.join(makePluginLoaderTempDir(), "register-runs.log");
   const { file } = writePlugin({
@@ -643,7 +643,7 @@ it.each([
   const cache = createPluginCache();
   const resources = new CliPluginInvocationResources();
   const session = createPluginCliLoadSession(cache, { resources });
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     plugins: { allow: ["owned-cli-metadata"], load: { paths: [pluginDir] } },
   };
   const params = { cfg: config, env: process.env, primaryCommand: "nodes", session };

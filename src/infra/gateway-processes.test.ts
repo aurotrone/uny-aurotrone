@@ -14,14 +14,14 @@ const readOwnerAsync = vi.hoisted(() =>
 );
 
 vi.mock("node:child_process", async () => {
-  const { mockNodeChildProcessSpawnSync } = await import("o/plugin-sdk/test-node-mocks");
+  const { mockNodeChildProcessSpawnSync } = await import("aurotrone/plugin-sdk/test-node-mocks");
   return mockNodeChildProcessSpawnSync(spawn, () =>
     vi.importActual<typeof import("node:child_process")>("node:child_process"),
   );
 });
 
 vi.mock("node:fs", async () => {
-  const { mockNodeBuiltinModule } = await import("o/plugin-sdk/test-node-mocks");
+  const { mockNodeBuiltinModule } = await import("aurotrone/plugin-sdk/test-node-mocks");
   return mockNodeBuiltinModule(
     () => vi.importActual<typeof import("node:fs")>("node:fs"),
     { readFileSync: (...args: unknown[]) => readFile(...args) },
@@ -99,7 +99,7 @@ describe("gateway-processes", () => {
     "signals only verified gateways and handles kill error %s",
     (code) => {
       mockProcessPlatform("linux");
-      readFile.mockReturnValue("o-gateway\0");
+      readFile.mockReturnValue("aurotrone-gateway\0");
       const error = Object.assign(new Error("permission denied"), { code });
       const killSpy = vi.spyOn(process, "kill").mockImplementation(() => {
         if (code) {
@@ -126,14 +126,14 @@ describe("gateway-processes", () => {
   it("dedupes and filters verified gateway listener pids on unix and windows", () => {
     mockProcessPlatform("linux");
     listeners.mockReturnValue([process.pid, 200, 200, 300, -1]);
-    readFile.mockReturnValueOnce("o-gateway\0gateway\0");
+    readFile.mockReturnValueOnce("aurotrone-gateway\0gateway\0");
     readFile.mockReturnValueOnce("python\0-m\0http.server\0");
 
     expect(find(18789)).toEqual([200]);
     mockProcessPlatform("win32");
     spawn
       .mockReturnValueOnce(output("200\r\n200\r\n0\r\n"))
-      .mockReturnValueOnce(output("o-gateway"));
+      .mockReturnValueOnce(output("aurotrone-gateway"));
 
     expect(find(18789)).toEqual([200]);
   });
@@ -153,7 +153,7 @@ describe("gateway-processes", () => {
           ].join("\r\n"),
         ),
       )
-      .mockReturnValueOnce(output("o-gateway"));
+      .mockReturnValueOnce(output("aurotrone-gateway"));
 
     expect(find(18789)).toEqual([200]);
     expect(spawn.mock.calls[0]?.[0]).toBe(getWindowsPowerShellExePath());

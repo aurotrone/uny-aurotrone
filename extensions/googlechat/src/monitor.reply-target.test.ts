@@ -22,16 +22,16 @@ const inboundMocks = vi.hoisted(() => ({
   resolveAgentRoute: vi.fn(),
 }));
 
-vi.mock("o/plugin-sdk/channel-inbound", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/channel-inbound")>()),
+vi.mock("aurotrone/plugin-sdk/channel-inbound", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/channel-inbound")>()),
   createChannelInboundEnvelopeBuilderAsync:
     async () =>
     ({ body }: { body: string }) =>
       body,
 }));
 
-vi.mock("o/plugin-sdk/routing", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/routing")>()),
+vi.mock("aurotrone/plugin-sdk/routing", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/routing")>()),
   resolveAgentRoute: inboundMocks.resolveAgentRoute,
 }));
 
@@ -206,7 +206,7 @@ describe("Google Chat automatic reply target reconciliation", () => {
     expect(apiMocks.updateGoogleChatMessage).toHaveBeenCalledWith(updated(account, "first chunk"));
     expect(apiMocks.sendGoogleChatMessage).toHaveBeenNthCalledWith(
       1,
-      sent(account, "_O is typing..._", THREAD),
+      sent(account, "_Aurotrone is typing..._", THREAD),
     );
     expect(apiMocks.sendGoogleChatMessage).toHaveBeenNthCalledWith(
       2,

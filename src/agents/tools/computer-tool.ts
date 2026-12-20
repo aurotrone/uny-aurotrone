@@ -3,7 +3,7 @@ import { imageMimeFromFormat } from "@aurotrone/media-core/mime";
 import { formatErrorMessage } from "@aurotrone/normalization-core/error-coercion";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { getAgentToolExecutionContext } from "../../../packages/agent-core/src/tool-execution-context.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { registerAgentRunDelegatedAuthorityClosedHandler } from "../../infra/agent-run-registry.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { readImageMetadataFromHeader } from "../../media/image-header-metadata.js";
@@ -278,7 +278,7 @@ function prepareComputerArguments(args: unknown): unknown {
 }
 
 export function createComputerTool(options?: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   computerExecutionId?: string;
   idempotencyScope?: string;
   contextEpoch?: ComputerContextEpoch;

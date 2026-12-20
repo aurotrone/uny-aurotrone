@@ -97,13 +97,13 @@ export function isIntermediateAssistantTranscriptMessage(message: unknown): bool
   if (record.stopReason !== undefined && record.stopReason !== "stop") {
     return false;
   }
-  if (hasNonEmptyString(asOptionalRecord(record.oAsyncDelivery)?.itemId)) {
+  if (hasNonEmptyString(asOptionalRecord(record.aurotroneAsyncDelivery)?.itemId)) {
     return true;
   }
   const phase = resolveAssistantMessagePhase(message);
   if (phase !== undefined) {
     return phase === "commentary";
   }
-  const fallback = asOptionalRecord(record.oStreamFallback);
+  const fallback = asOptionalRecord(record.aurotroneStreamFallback);
   return fallback?.source === "segment" && hasNonEmptyString(fallback.itemId);
 }

@@ -2,7 +2,7 @@ import { expectDefined } from "@aurotrone/normalization-core";
 import { Command } from "commander";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { tryResolveAmbientOwnerAgentId } from "../../agents/agent-scope-config.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createMockCronStateForJobs } from "../../cron/service.test-harness.js";
 import { listPage } from "../../cron/service/ops-read.js";
 import type { CronJob } from "../../cron/types.js";
@@ -88,7 +88,7 @@ const createJob = (index: number, overrides: Partial<CronJob> = {}): CronJob => 
 function installGateway(
   jobs: CronJob[],
   options: {
-    config?: OConfig;
+    config?: AurotroneConfig;
     beforeList?: (params: Record<string, unknown>, listCall: number, jobs: CronJob[]) => void;
     transformListPage?: (page: unknown, listCall: number) => unknown;
     getError?: Error;

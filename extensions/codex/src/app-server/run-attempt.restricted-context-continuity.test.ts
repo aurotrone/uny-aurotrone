@@ -1,6 +1,6 @@
 import path from "node:path";
-import type { HarnessContextEngine as ContextEngine } from "o/plugin-sdk/agent-harness-runtime";
-import { openFileBackedSessionManagerForTest } from "o/plugin-sdk/agent-runtime-test-contracts";
+import type { HarnessContextEngine as ContextEngine } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { openFileBackedSessionManagerForTest } from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
 import { expect, it, vi } from "vitest";
 import { requestParams as requireRequestParams } from "./run-attempt-continuity.test-support.js";
 import {

@@ -13,7 +13,7 @@ import {
   runOutsideGatewayRootWorkAdmission,
 } from "../process/gateway-work-admission.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
 import { readCronRunHistoryPageForTests } from "./run-history.test-support.js";
 import { CronService } from "./service.js";
@@ -78,8 +78,8 @@ async function withReceiver(
   const receiver = await createWebhookReceiver();
   const crons: CronService[] = [];
   try {
-    await withOTestState(
-      { layout: "state-only", prefix: `o-cron-${prefix}-` },
+    await withAurotroneTestState(
+      { layout: "state-only", prefix: `aurotrone-cron-${prefix}-` },
       async (state) => {
         const storePath = state.path("cron", "jobs.json");
         try {
@@ -293,8 +293,8 @@ describe("cron delivery outcomes", { concurrent: false }, () => {
   it.each(["transport", "admission"] as const)(
     "falls back to the exact job owner when Gateway alert %s rejects",
     async (failure) => {
-      await withOTestState(
-        { layout: "state-only", prefix: "o-cron-alert-fallback-" },
+      await withAurotroneTestState(
+        { layout: "state-only", prefix: "aurotrone-cron-alert-fallback-" },
         async (state) => {
           const enqueueSystemEvent = vi.fn();
           const enqueueSessionEvent = vi.fn<NonNullable<CronServiceDeps["enqueueSessionEvent"]>>();

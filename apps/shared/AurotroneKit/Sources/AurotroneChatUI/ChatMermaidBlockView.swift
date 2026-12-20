@@ -39,29 +39,29 @@ struct ChatMermaidBlockView: View {
                 Button {
                     ChatPasteboard.copy(self.source)
                 } label: {
-                    Text("Copy diagram source").font(OChatTypography.body)
+                    Text("Copy diagram source").font(AurotroneChatTypography.body)
                 }
                 #endif
                 Button {
                     self.showSource.toggle()
                 } label: {
                     if self.showSource {
-                        Text("View diagram").font(OChatTypography.body)
+                        Text("View diagram").font(AurotroneChatTypography.body)
                     } else {
-                        Text("View source").font(OChatTypography.body)
+                        Text("View source").font(AurotroneChatTypography.body)
                     }
                 }
                 Button {
                     self.expand()
                 } label: {
-                    Text("Expand diagram").font(OChatTypography.body)
+                    Text("Expand diagram").font(AurotroneChatTypography.body)
                 }
                 .disabled(self.rendered == nil)
                 if self.canRetry {
                     Button {
                         self.render(self.request, retry: true)
                     } label: {
-                        Text("Retry diagram").font(OChatTypography.body)
+                        Text("Retry diagram").font(AurotroneChatTypography.body)
                     }
                 }
             } label: {
@@ -85,7 +85,7 @@ struct ChatMermaidBlockView: View {
                 Button {
                     self.expand()
                 } label: {
-                    OPlatformImageFactory.image(rendered.image)
+                    AurotronePlatformImageFactory.image(rendered.image)
                         .resizable()
                         .aspectRatio(rendered.size.width / rendered.size.height, contentMode: .fit)
                         .frame(maxWidth: .infinity)
@@ -98,7 +98,7 @@ struct ChatMermaidBlockView: View {
             } else {
                 VStack(alignment: .leading, spacing: 8) {
                     self.status
-                        .font(OChatTypography.caption)
+                        .font(AurotroneChatTypography.caption)
                         .foregroundStyle(.secondary)
                     self.sourceView
                 }
@@ -134,9 +134,9 @@ struct ChatMermaidBlockView: View {
     }
 
     #if os(iOS)
-    static let surface = OChatTheme.contentBlock
+    static let surface = AurotroneChatTheme.contentBlock
     #else
-    static let surface = OChatTheme.assistantBubble
+    static let surface = AurotroneChatTheme.assistantBubble
     #endif
 
     private var sourceView: some View {
@@ -180,10 +180,10 @@ struct ChatMermaidBlockView: View {
             displayScale: self.displayScale,
             theme: ChatMermaidTheme(
                 background: self.cssColor(Self.surface),
-                foreground: self.cssColor(OChatTheme.assistantText),
+                foreground: self.cssColor(AurotroneChatTheme.assistantText),
                 muted: self.cssColor(.secondary),
-                border: self.cssColor(OChatTheme.divider),
-                accent: self.cssColor(OChatTheme.accent),
+                border: self.cssColor(AurotroneChatTheme.divider),
+                accent: self.cssColor(AurotroneChatTheme.accent),
                 fontFamily: "sans-serif",
                 darkMode: self.colorScheme == .dark))
     }
@@ -246,7 +246,7 @@ private struct ChatMermaidPreviewView: View {
             }
             if self.failed {
                 Text("Diagram preview unavailable")
-                    .font(OChatTypography.body)
+                    .font(AurotroneChatTypography.body)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 ChatMermaidSvgView(svg: self.svg, background: self.background, onFailure: { self.failed = true })

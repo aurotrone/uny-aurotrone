@@ -19,8 +19,8 @@ const declarationNames = new Set(
     path.basename(source).replace(/\.[cm]?[jt]s$/u, ""),
   ),
 );
-const ownerKey = Symbol.for("o.vitest.compiled-subprocess-owner");
-const declarationPrefix = "\0o:compiled-subprocess:";
+const ownerKey = Symbol.for("aurotrone.vitest.compiled-subprocess-owner");
+const declarationPrefix = "\0aurotrone:compiled-subprocess:";
 type WorkerOwner = { acquire: () => Promise<string>; transformed: () => void };
 type WorkerVitest = Vitest & { [ownerKey]?: WorkerOwner };
 
@@ -113,7 +113,7 @@ export function compiledSubprocessesPlugin(): Plugin {
         importer.endsWith("/scripts/lib/runtime-process-core-build-entries.mts") ||
         importer.endsWith("/scripts/lib/vitest-worker-build-entries.mts")
       ) {
-        return `${resolved.id}?o-build-source`;
+        return `${resolved.id}?aurotrone-build-source`;
       }
       return declarationPrefix + resolved.id;
     },

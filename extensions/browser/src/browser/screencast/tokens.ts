@@ -1,5 +1,5 @@
-import type { SsrFPolicy } from "o/plugin-sdk/security-runtime";
-import { createOneTimeTicketStore } from "o/plugin-sdk/websocket-runtime";
+import type { SsrFPolicy } from "aurotrone/plugin-sdk/security-runtime";
+import { createOneTimeTicketStore } from "aurotrone/plugin-sdk/websocket-runtime";
 
 export type BrowserScreencastTokenParams = {
   profileName: string;

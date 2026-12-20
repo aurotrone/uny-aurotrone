@@ -1,8 +1,8 @@
 import { generateKeyPairSync, randomUUID } from "node:crypto";
-import type { PluginRuntime } from "o/plugin-sdk/core";
-import type { GatewayIngressPrincipal } from "o/plugin-sdk/gateway-ingress";
-import type { PluginStateKeyedStore } from "o/plugin-sdk/plugin-state-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
+import type { GatewayIngressPrincipal } from "aurotrone/plugin-sdk/gateway-ingress";
+import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { identityFromPrivateKey, RelayError } from "./protocol.js";
 
 export type RelayGrantAuthority = {

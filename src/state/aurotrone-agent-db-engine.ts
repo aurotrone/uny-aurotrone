@@ -17,16 +17,16 @@ import { captureSqliteSchemaFacts } from "../infra/sqlite-schema-admission.js";
 import { admitSqliteSchema, getAdmittedSqliteSchemaFacts } from "../infra/sqlite-schema-facts.js";
 import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.js";
 import { VERSION } from "../version.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./o-agent-db-contract.js";
-import { assertAgentDatabaseMaintenanceAuthority } from "./o-agent-db-maintenance-authority.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./aurotrone-agent-db-contract.js";
+import { assertAgentDatabaseMaintenanceAuthority } from "./aurotrone-agent-db-maintenance-authority.js";
 import {
   publishAgentSchemaMetadata,
   readExistingAgentSchemaMeta,
-} from "./o-agent-db-metadata.js";
-import { assertCurrentAgentSchemaMetadata } from "./o-agent-db-schema-read.js";
-import { createAgentPostgresMigrations } from "./o-agent-postgres-migrations.js";
-import { agentTranscriptSearchSchema } from "./o-agent-search-schema.js";
-import { agentReaderFloor } from "./o-schema-versions.js";
+} from "./aurotrone-agent-db-metadata.js";
+import { assertCurrentAgentSchemaMetadata } from "./aurotrone-agent-db-schema-read.js";
+import { createAgentPostgresMigrations } from "./aurotrone-agent-postgres-migrations.js";
+import { agentTranscriptSearchSchema } from "./aurotrone-agent-search-schema.js";
+import { agentReaderFloor } from "./aurotrone-schema-versions.js";
 import { agentPostgresRuntime } from "./postgres-schema.generated/agent-runtime.js";
 import { agentSearchPostgresRuntime } from "./postgres-schema.generated/agent-search-runtime.js";
 
@@ -159,9 +159,9 @@ export function openAgentEngineStore(
   const inspectSqlite = () => {
     const facts = getAdmittedSqliteSchemaFacts(anchor) ?? captureSqliteSchemaFacts(anchor);
     return {
-      hasEngineAnchor: facts.tables.has("o_engine_anchor"),
+      hasEngineAnchor: facts.tables.has("aurotrone_engine_anchor"),
       hasExistingData: [...facts.tables, ...facts.views, ...facts.triggers.keys()].some(
-        (name) => name !== "o_engine_anchor" && !name.startsWith("sqlite_"),
+        (name) => name !== "aurotrone_engine_anchor" && !name.startsWith("sqlite_"),
       ),
     };
   };

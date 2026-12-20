@@ -3,7 +3,7 @@ import {
   createParameterFreeTool,
   createPermissiveTool,
   normalizedParameterFreeSchema,
-} from "o/plugin-sdk/agent-runtime-test-contracts";
+} from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
 import { afterEach, expect, it } from "vitest";
 import { threadStartResult } from "./codex-app-server.test-fixtures.js";
 import type { CodexThreadStartParams as StartParams } from "./protocol.js";
@@ -21,7 +21,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(resetThreadLifecycleTestFixtures);
 
 it("preserves canonical specs and replaces threads when the tool catalog or schema changes", async () => {
-  const root = tempDirs.make("o-codex-schema-contract-");
+  const root = tempDirs.make("aurotrone-codex-schema-contract-");
   const cwd = path.join(root, "workspace");
   const bindingStore = createCodexTestBindingStore();
   let nextThreadId = 1;

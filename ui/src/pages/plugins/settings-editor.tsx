@@ -392,7 +392,7 @@ export function PluginSettingsEditor(props: PluginSettingsEditorProps) {
     return loading || fields.length ? { fields, loading } : undefined;
   });
   return (
-    <o-plugin-settings-editor>
+    <aurotrone-plugin-settings-editor>
       {props.model ? (
         <section class="plugin-editor">
           <header class="plugin-editor__header">
@@ -478,7 +478,7 @@ export function PluginSettingsEditor(props: PluginSettingsEditorProps) {
           ) : null}
         </section>
       ) : null}
-    </o-plugin-settings-editor>
+    </aurotrone-plugin-settings-editor>
   );
 }
 
@@ -495,9 +495,9 @@ function PluginSettingsDraft(props: GroupsProps) {
       initialValue,
       params: props.params,
       renderNode: (params: () => ConfigNodeRenderParams) => (
-        <o-plugin-settings-groups>
+        <aurotrone-plugin-settings-groups>
           <PluginSettingsGroups {...groups} params={params()} />
-        </o-plugin-settings-groups>
+        </aurotrone-plugin-settings-groups>
       ),
     };
   });
@@ -511,7 +511,7 @@ function PluginSettingsDraft(props: GroupsProps) {
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "o-plugin-settings-groups": HTMLAttributes<HTMLElement>;
+      "aurotrone-plugin-settings-groups": HTMLAttributes<HTMLElement>;
     }
   }
 }

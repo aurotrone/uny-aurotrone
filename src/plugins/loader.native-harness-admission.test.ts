@@ -37,8 +37,8 @@ it.each(["cjs", "mjs"])(
       file,
       `${
         format === "cjs"
-          ? 'const { setActiveEmbeddedRun } = require("o/plugin-sdk/agent-harness-runtime");'
-          : 'import { setActiveEmbeddedRun } from "o/plugin-sdk/agent-harness-runtime";'
+          ? 'const { setActiveEmbeddedRun } = require("aurotrone/plugin-sdk/agent-harness-runtime");'
+          : 'import { setActiveEmbeddedRun } from "aurotrone/plugin-sdk/agent-harness-runtime";'
       }
 ${format === "cjs" ? "exports.register = async function" : "export async function register"}(params, handle) {
   await Promise.resolve();

@@ -121,7 +121,7 @@ describe("requester-settle processing survives later user turns", () => {
     );
   const assistant = (stopReason: "toolUse" | "stop", text = "") => ({
     ...makeAgentAssistantMessage({ content: [{ type: "text", text }], timestamp: 2, stopReason }),
-    __o: { runId },
+    __aurotrone: { runId },
   });
   const register = (instanceId: string) => {
     const entry = createTestRpcSource(
@@ -338,7 +338,7 @@ describe("requester-settle processing survives later user turns", () => {
     const persisted = await original.recorder!.persistApproved();
     const manager = await SessionManager.openAsync(scope(), fixture.sessionsDir());
     await manager.appendMessageAsync(assistant("toolUse"));
-    await manager.appendCustomMessageEntryAsync("o.sessions_yield", "", false, { runId });
+    await manager.appendCustomMessageEntryAsync("aurotrone.sessions_yield", "", false, { runId });
     const entry = register("settle-native-instance");
     const { emitFinal, execute } = dispatch(original, entry);
     await execute();
@@ -518,7 +518,7 @@ describe("requester-settle processing survives later user turns", () => {
     const original = await preparePeer();
     await original.recorder!.persistApproved();
     expect(
-      original.recorder!.getPendingInputMessage!()?.["__o"]?.sessionSendDelivery,
+      original.recorder!.getPendingInputMessage!()?.["__aurotrone"]?.sessionSendDelivery,
     ).toBeUndefined();
     await complete(original);
     await release(original);
@@ -617,7 +617,7 @@ it.each([
     const target = { agentId: "main", sessionKey, sessionId, storePath: fixture.storePath() };
     await upsertSessionEntryCore(target, { sessionId, updatedAt: 1 });
     const profileOptions = {
-      path: path.resolve(fixture.sessionsDir(), "../../../state/o.sqlite"),
+      path: path.resolve(fixture.sessionsDir(), "../../../state/aurotrone.sqlite"),
     };
     const profile = await ensureCanonicalUserProfileForEmail(
       "private-sender@example.test",
@@ -669,11 +669,11 @@ it.each([
     });
     await withTurn(params, async (recorder) => {
       const input = expectDefined(recorder.getPendingInputMessage?.(), "accepted input");
-      expect(input["__o"]).toMatchObject({ senderId: profile.id, senderIsOwner: false });
+      expect(input["__aurotrone"]).toMatchObject({ senderId: profile.id, senderIsOwner: false });
       if (originalName === null) {
-        expect(input["__o"]).not.toHaveProperty("senderName");
+        expect(input["__aurotrone"]).not.toHaveProperty("senderName");
       } else {
-        expect(input["__o"]).toHaveProperty("senderName", originalName);
+        expect(input["__aurotrone"]).toHaveProperty("senderName", originalName);
       }
       const { profile: renamed } = await rename("Renamed requester");
       const retryParams = {

@@ -6,7 +6,7 @@ import {
   type QuestionRequestQuestion,
   type QuestionWaitAnswerResult,
 } from "../../../packages/gateway-protocol/src/index.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { ENV_SECRET_REF_ID_RE, type SecretRef } from "../../config/types.secrets.js";
 import { ADMIN_SCOPE } from "../../gateway/operator-scopes.js";
 import { resolveDefaultSecretProviderAlias } from "../../secrets/ref-contract.js";
@@ -151,7 +151,7 @@ async function fetchSecretStore(gatewayCall: GatewayQuestionCall, signal?: Abort
 }
 
 export function createSecretsTool(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentId?: string;
   sessionKey?: string;
   runId?: string;

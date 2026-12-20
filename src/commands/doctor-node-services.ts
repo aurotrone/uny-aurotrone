@@ -18,7 +18,7 @@ import {
 } from "../daemon/service-types.js";
 import { GatewayServiceAuthorityError } from "../daemon/service-update-authority.js";
 import { formatInstallOwnerMessage, readInstallOwner } from "../infra/install-owner.js";
-import { resolveOPackageRoot } from "../infra/o-root.js";
+import { resolveAurotronePackageRoot } from "../infra/aurotrone-root.js";
 import { hasCommandProcessCleanupError } from "../process/exec-result.js";
 import type { RuntimeEnv } from "../runtime.js";
 import type { DoctorMaintenancePending } from "./doctor-maintenance-pending.js";
@@ -66,9 +66,9 @@ async function inspectNodeServiceRepair(env: NodeJS.ProcessEnv) {
     return "Node service is managed externally; its launcher was left unchanged. Repair it through your supervisor to enable automatic node updates.";
   }
   if (hasGatewayServiceLauncherOverride(command) || managed.environment?.AUROTRONE_WRAPPER?.trim()) {
-    return "Node service has a custom launcher. Update that launcher to invoke o.mjs or dist/entry.js; it was left unchanged.";
+    return "Node service has a custom launcher. Update that launcher to invoke aurotrone.mjs or dist/entry.js; it was left unchanged.";
   }
-  const root = await resolveOPackageRoot({ argv1: managed.programArguments[position] });
+  const root = await resolveAurotronePackageRoot({ argv1: managed.programArguments[position] });
   if (!root) {
     return "Node service package ownership could not be verified; its definition was left unchanged.";
   }

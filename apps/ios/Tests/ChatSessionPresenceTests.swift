@@ -1,9 +1,9 @@
 import Foundation
-import OKit
-import OProtocol
+import AurotroneKit
+import AurotroneProtocol
 import XCTest
 @testable import Aurotrone
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @MainActor
 final class ChatSessionPresenceTests: XCTestCase {
@@ -15,8 +15,8 @@ final class ChatSessionPresenceTests: XCTestCase {
      {"ts":1,"connectionId":"gone","reason":"disconnect","user":{"id":"mariana","identity":{"type":"profile","id":"mariana"},"name":"Mariana"},"watchedSessions":["agent:main:a"]}]
     """#
 
-    private func model(multiplePeople: Bool) async -> OChatViewModel {
-        let model = OChatViewModel(
+    private func model(multiplePeople: Bool) async -> AurotroneChatViewModel {
+        let model = AurotroneChatViewModel(
             sessionKey: "agent:main:a",
             transport: LocalFixtureChatTransport(fixture: .appScreenshots))
         model.sessionPresence.routeID = UUID()
@@ -50,7 +50,7 @@ final class ChatSessionPresenceTests: XCTestCase {
           {"ts":2,"connectionId":"me","user":{"id":"you","identity":{"type":"profile","id":"you"}},"watchedSessions":["agent:main:a"]},
           {"ts":2,"connectionId":"josh","user":{"id":"josh","identity":{"type":"profile","id":"josh"},"name":"josh"},"watchedSessions":["agent:main:a"]}]}}
         """#.utf8))
-        guard let event = OChatGatewayPayloadCodec.event(from: frame) else {
+        guard let event = AurotroneChatGatewayPayloadCodec.event(from: frame) else {
             return XCTFail("presence should decode")
         }
         _ = model.handleTransportEvent(event)
@@ -66,9 +66,9 @@ final class ChatSessionPresenceTests: XCTestCase {
 
     func testPresentationsOfOneConnectionShareOneDeclaration() {
         let params = IOSChatSessionViewers.params(for: [
-            OChatSessionTarget(sessionKey: "agent:main:b", agentID: nil),
-            OChatSessionTarget(sessionKey: "agent:main:a", agentID: "main"),
-            OChatSessionTarget(sessionKey: "agent:main:a", agentID: nil),
+            AurotroneChatSessionTarget(sessionKey: "agent:main:b", agentID: nil),
+            AurotroneChatSessionTarget(sessionKey: "agent:main:a", agentID: "main"),
+            AurotroneChatSessionTarget(sessionKey: "agent:main:a", agentID: nil),
         ])
         XCTAssertEqual(params["sessionKeys"], AnyCodable(["agent:main:a", "agent:main:b"]))
         XCTAssertNil(params["agentId"])
@@ -76,7 +76,7 @@ final class ChatSessionPresenceTests: XCTestCase {
     }
 
     func testABareKeyIsScopedToItsAgent() {
-        let params = IOSChatSessionViewers.params(for: [OChatSessionTarget(
+        let params = IOSChatSessionViewers.params(for: [AurotroneChatSessionTarget(
             sessionKey: "global",
             agentID: "ops")])
         XCTAssertEqual(params["agentId"], AnyCodable("ops"))

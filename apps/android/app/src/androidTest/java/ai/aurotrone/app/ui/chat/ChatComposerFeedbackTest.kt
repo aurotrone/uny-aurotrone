@@ -1,13 +1,13 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
-import ai.o.app.AndroidScreenshotFixture
-import ai.o.app.MainActivity
-import ai.o.app.MainViewModel
-import ai.o.app.NodeApp
-import ai.o.app.extraAndroidScreenshotMode
-import ai.o.app.extraAndroidScreenshotScene
-import ai.o.app.gateway.GatewayRegistryEntry
-import ai.o.app.gateway.GatewayRegistryEntryKind
+import ai.aurotrone.app.AndroidScreenshotFixture
+import ai.aurotrone.app.MainActivity
+import ai.aurotrone.app.MainViewModel
+import ai.aurotrone.app.NodeApp
+import ai.aurotrone.app.extraAndroidScreenshotMode
+import ai.aurotrone.app.extraAndroidScreenshotScene
+import ai.aurotrone.app.gateway.GatewayRegistryEntry
+import ai.aurotrone.app.gateway.GatewayRegistryEntryKind
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Color

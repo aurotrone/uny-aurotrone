@@ -8,10 +8,10 @@ import {
   type RebindPreparation,
   type RebindSignRefusal,
   type SignedStatement,
-} from "../../../../packages/o-id-protocol/src/index.ts";
+} from "../../../../packages/aurotrone-id-protocol/src/index.ts";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
-import { guardOIdAccount, requestOIdLinkCode } from "./account.ts";
-import type { OIdSignedIn } from "./types.ts";
+import { guardAurotroneIdAccount, requestAurotroneIdLinkCode } from "./account.ts";
+import type { AurotroneIdSignedIn } from "./types.ts";
 
 export type RebindPlan = {
   assertCurrent: () => void;
@@ -31,19 +31,19 @@ const display = async (key: Ed25519PublicKey | IrohEndpointKey) =>
 
 export async function prepareRebind(params: {
   client: GatewayBrowserClient;
-  signedIn: OIdSignedIn;
+  signedIn: AurotroneIdSignedIn;
   kitText: string;
 }): Promise<{ ok: true; plan: RebindPlan } | RebindRefusal> {
   const { client } = params;
-  const assertCurrent = guardOIdAccount(params.signedIn);
+  const assertCurrent = guardAurotroneIdAccount(params.signedIn);
   assertCurrent();
   const secret = await decodeKit(params.kitText).catch(() => null);
   if (!secret) {
     return { ok: false, code: "bad_kit" };
   }
   secret.fill(0);
-  const code = await requestOIdLinkCode(client, params.signedIn);
-  const prep = await client.request<RebindPreparation>("oId.authority", {
+  const code = await requestAurotroneIdLinkCode(client, params.signedIn);
+  const prep = await client.request<RebindPreparation>("aurotroneId.authority", {
     action: "rebind_prepare",
     code,
   });
@@ -74,7 +74,7 @@ export type RebindCommitResult = { ok: true; moved: true; bindingSeq: number } &
 
 export async function commitRebind(client: GatewayBrowserClient, plan: RebindPlan) {
   plan.assertCurrent();
-  return await client.request<RebindCommitResult>("oId.authority", {
+  return await client.request<RebindCommitResult>("aurotroneId.authority", {
     action: "rebind_commit",
     binding: plan.binding,
     code: plan.code,
@@ -82,18 +82,18 @@ export async function commitRebind(client: GatewayBrowserClient, plan: RebindPla
 }
 
 export async function cancelRebind(client: GatewayBrowserClient): Promise<void> {
-  await client.request("oId.authority", { action: "rebind_cancel" });
+  await client.request("aurotroneId.authority", { action: "rebind_cancel" });
 }
 
 export async function publishWithLinkCode(
   client: GatewayBrowserClient,
-  signedIn: OIdSignedIn,
+  signedIn: AurotroneIdSignedIn,
 ) {
-  const assertCurrent = guardOIdAccount(signedIn);
-  const code = await requestOIdLinkCode(client, signedIn);
+  const assertCurrent = guardAurotroneIdAccount(signedIn);
+  const code = await requestAurotroneIdLinkCode(client, signedIn);
   assertCurrent();
   return await client.request<{ publication: { state: string; code?: string } | null }>(
-    "oId.authority",
+    "aurotroneId.authority",
     { action: "publish", enrollmentCode: code },
   );
 }

@@ -1,8 +1,8 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { PluginRuntime, RuntimeLogger } from "o/plugin-sdk/plugin-runtime";
-import { resolveRealtimeVoiceAgentContextInstructions } from "o/plugin-sdk/realtime-bootstrap-context";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { PluginRuntime, RuntimeLogger } from "aurotrone/plugin-sdk/plugin-runtime";
+import { resolveRealtimeVoiceAgentContextInstructions } from "aurotrone/plugin-sdk/realtime-bootstrap-context";
 import {
   createRealtimeVoiceBridgeSession,
   createTalkSessionController,
@@ -14,8 +14,8 @@ import {
   type RealtimeVoiceResponseOutcome,
   type RealtimeVoiceTranscriptEntry,
   type TalkEventInput,
-} from "o/plugin-sdk/realtime-voice";
-import { raceWithTimeout } from "o/plugin-sdk/time-runtime";
+} from "aurotrone/plugin-sdk/realtime-voice";
+import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
 import { startFaceTimeAudioPump } from "./audio-pump.js";
 import type { FaceTimeConfig } from "./config.js";
 import { createFaceTimeConsultController } from "./talk-consult-controller.js";
@@ -36,7 +36,7 @@ const FACETIME_GREETING_MEDIA_SETTLE_MS = 100;
 
 export async function startFaceTimeTalkDriver(params: {
   config: FaceTimeConfig;
-  fullConfig: OConfig;
+  fullConfig: AurotroneConfig;
   runtime: PluginRuntime;
   logger: RuntimeLogger;
   callUUID: string;

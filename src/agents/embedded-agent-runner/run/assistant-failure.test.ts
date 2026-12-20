@@ -11,14 +11,14 @@ import {
   buildExternalRunFailureReply,
   resolveReplyFailureSummary,
 } from "../../../auto-reply/reply/agent-runner-failure-reply.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { formatErrorMessage } from "../../../infra/errors.js";
 import {
   type AssistantMessage,
   PROVIDER_FAILURE_WITH_OUTPUT_ERROR_CODE,
   PROVIDER_POST_DISPATCH_AMBIGUITY_ERROR_CODE,
 } from "../../../llm/types.js";
-import type { OPluginDefinition } from "../../../plugins/types.js";
+import type { AurotronePluginDefinition } from "../../../plugins/types.js";
 import { buildRealtimeVoiceAgentErrorProviderResult } from "../../../talk/agent-run-control.js";
 import { loadBundledPluginFacade } from "../../../test-utils/bundled-plugin-public-surface.js";
 import { withEnvAsync } from "../../../test-utils/env.js";
@@ -73,7 +73,7 @@ function makeExhaustedCredentialFailureInput() {
     sessionId: "session:credential-enoent",
     runId: "run:credential-enoent",
   });
-  input.runInput.agentDir = "/tmp/o-assistant-failure-test";
+  input.runInput.agentDir = "/tmp/aurotrone-assistant-failure-test";
   input.preparedRuntime.attemptedThinking = new Set(["off"]);
   input.preparedRuntime.attemptAuthProfileStore = {
     version: 1,
@@ -658,7 +658,7 @@ describe("handleEmbeddedAssistantFailure", () => {
     const modelId = "gemini-3-flash-preview";
     const fallback = "google/gemini-3.5-flash-lite";
     const { default: plugin } = await loadBundledPluginFacade<{
-      default: OPluginDefinition;
+      default: AurotronePluginDefinition;
     }>({
       pluginId: provider,
       artifactBasename: "index.js",
@@ -757,7 +757,7 @@ describe("handleEmbeddedAssistantFailure", () => {
     const classification = classifyAssistantFailoverReason(assistant);
     const config = createModelFallbackConfig("mistral/mistral-large-latest", [
       "google/mock-2",
-    ]) satisfies OConfig;
+    ]) satisfies AurotroneConfig;
     const calls: string[] = [];
     let embeddedFailure: { reason: string; rawError?: string } | undefined;
     let embeddedTrace: AssistantFailureInput["traceAttempts"] = [];
@@ -990,7 +990,7 @@ describe("handleEmbeddedAssistantFailure", () => {
       const config = createModelFallbackConfig("openai/mock-0", [
         "anthropic/mock-1",
         "groq/mock-2",
-      ]) satisfies OConfig;
+      ]) satisfies AurotroneConfig;
       const calls: string[] = [];
       const run = async (provider: string, model: string) => {
         calls.push(`${provider}/${model}`);
@@ -1040,7 +1040,7 @@ describe("assistant failure fallback guards", () => {
     "surfaces llama.cpp cache repair once without empty-error retries: %s",
     async (problem) => {
       const { default: plugin } = await loadBundledPluginFacade<{
-        default: OPluginDefinition;
+        default: AurotronePluginDefinition;
       }>({ pluginId: "llama-cpp", artifactBasename: "index.js" });
       const { api, providers } = createCapturedPluginRegistration({ id: "llama-cpp" });
       plugin.register?.(api);

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 struct ChatCodeHighlighterTests {
     private func kinds(_ code: String, language id: String) -> [(ChatCodeTokenKind, String)] {

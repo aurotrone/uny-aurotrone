@@ -13,7 +13,7 @@ import { captureEnv, deleteTestEnvValue, setTestEnvValue } from "../../test-util
 const SERVICE_PORT = 29171;
 const CALLER_PORT = 29172;
 const CALLER_TOKEN = "test-token-own";
-const UNIT = "o-gateway.service";
+const UNIT = "aurotrone-gateway.service";
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 const target: SystemdServiceReadTarget = { scope: "system", unitName: UNIT, unitPath: "" };
 const statusProbes: Array<{ host: string; port: number; hasCallerToken: boolean }> = [];
@@ -124,7 +124,7 @@ async function mockSystemManager(serviceUser: string, home: string, programArgum
     }
     if (args.includes("GetUnit") || args.includes("LoadUnit")) {
       expect(args.at(-1)).toBe(UNIT);
-      return nativeExit(property("o", ["/org/freedesktop/systemd1/unit/o_2egateway"]));
+      return nativeExit(property("o", ["/org/freedesktop/systemd1/unit/aurotrone_2egateway"]));
     }
     const index = args.findIndex((arg) => /\.(Unit|Service)$/.test(arg));
     if (index < 0) {
@@ -162,7 +162,7 @@ it.skipIf(process.platform !== "linux").each([
 ])(
   "selects the status target for $name",
   async ({ foreign, profile }) => {
-    const home = dirs.make("o-status-");
+    const home = dirs.make("aurotrone-status-");
     const state = path.join(home, ".aurotrone");
     const configPath = path.join(state, "aurotrone.json");
     const env = captureEnv([

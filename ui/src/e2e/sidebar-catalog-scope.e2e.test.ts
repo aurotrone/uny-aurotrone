@@ -39,7 +39,7 @@ suite.define(() => {
         },
       });
       await page.goto(`${suite.server.baseUrl}new`);
-      const sidebar = page.locator("o-app-sidebar");
+      const sidebar = page.locator("aurotrone-app-sidebar");
       const session = sidebar.locator(`[data-session-key="${key}"]`).first();
       await session.waitFor({ state: "visible" });
       if (artifactDir) {

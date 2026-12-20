@@ -27,7 +27,7 @@ process.env.AUROTRONE_STATE_DIR = root;
 const source = fs.readFileSync(values.source, "utf8");
 let loaded = false;
 const counts = { operation: 0, store: 0, owner: 0 };
-const countKey = Symbol.for("o.perf.agentAssertions");
+const countKey = Symbol.for("aurotrone.perf.agentAssertions");
 globalThis[countKey] = counts;
 registerHooks({
   load(url, context, nextLoad) {
@@ -40,16 +40,16 @@ registerHooks({
         values.mode === "count"
           ? source.replace(
               "const assertOwnerCurrent = () => {",
-              'const assertOwnerCurrent = () => { globalThis[Symbol.for("o.perf.agentAssertions")].owner++;',
+              'const assertOwnerCurrent = () => { globalThis[Symbol.for("aurotrone.perf.agentAssertions")].owner++;',
             )
           : source;
       return { format: "module", source: stripTypeScriptTypes(measured), shortCircuit: true };
     }
     if (values.mode === "count" && url.startsWith("file:")) {
       const filename = new URL(url).pathname;
-      const marker = filename.endsWith("/src/state/o-agent-execution-native.ts")
+      const marker = filename.endsWith("/src/state/aurotrone-agent-execution-native.ts")
         ? ["assertOperationCurrent", "operation"]
-        : filename.endsWith("/src/state/o-agent-worker-store.ts")
+        : filename.endsWith("/src/state/aurotrone-agent-worker-store.ts")
           ? ["assert", "store"]
           : undefined;
       if (marker) {
@@ -57,7 +57,7 @@ registerHooks({
           .readFileSync(new URL(url), "utf8")
           .replace(
             `const ${marker[0]} = () => {`,
-            `const ${marker[0]} = () => { globalThis[Symbol.for("o.perf.agentAssertions")].${marker[1]}++;`,
+            `const ${marker[0]} = () => { globalThis[Symbol.for("aurotrone.perf.agentAssertions")].${marker[1]}++;`,
           );
         return { format: "module", source: stripTypeScriptTypes(instrumented), shortCircuit: true };
       }
@@ -72,11 +72,11 @@ applyLoggingConfig({
   consoleLevel: "silent",
 });
 const {
-  openOAgentDatabase,
-  closeOAgentDatabasesAsync,
-  runOAgentWriteTransaction,
-} = await import("../../src/state/o-agent-db.ts");
-const { closeOStateDatabaseAsync } = await import("../../src/state/o-state-db.ts");
+  openAurotroneAgentDatabase,
+  closeAurotroneAgentDatabasesAsync,
+  runAurotroneAgentWriteTransaction,
+} = await import("../../src/state/aurotrone-agent-db.ts");
+const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.ts");
 const { writeSessionEntry } =
   await import("../../src/config/sessions/session-accessor.sqlite-entry-store.ts");
 const { progressCardStore } = await import("../../src/gateway/progress-card-store.ts");
@@ -86,8 +86,8 @@ const { composeSessionSourceAssertion } =
 setRuntimeConfigSnapshot({}, {});
 assert(loaded, "Requested progress-card owner was not loaded");
 const options = { agentId: "main", env: { AUROTRONE_STATE_DIR: root } };
-openOAgentDatabase(options);
-runOAgentWriteTransaction((database) => {
+openAurotroneAgentDatabase(options);
+runAurotroneAgentWriteTransaction((database) => {
   for (let i = 0; i < 10000; i++) {
     writeSessionEntry(database, `agent:main:session-${i}`, {
       sessionId: `synthetic-${i}`,
@@ -95,7 +95,7 @@ runOAgentWriteTransaction((database) => {
     });
   }
 }, options);
-await closeOAgentDatabasesAsync();
+await closeAurotroneAgentDatabasesAsync();
 let calls = 0;
 const controller = new AbortController();
 const sourceAuthority = composeSessionSourceAssertion([
@@ -171,8 +171,8 @@ try {
   );
 } finally {
   delete globalThis[countKey];
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
   await flushLogger();
   fs.rmSync(root, { recursive: true, force: true });
 }

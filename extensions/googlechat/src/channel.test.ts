@@ -1,9 +1,9 @@
-import { verifyChannelMessageAdapterCapabilityProofs } from "o/plugin-sdk/channel-outbound";
+import { verifyChannelMessageAdapterCapabilityProofs } from "aurotrone/plugin-sdk/channel-outbound";
 import {
   createDirectoryTestRuntime,
   expectDirectorySurface,
-} from "o/plugin-sdk/channel-test-helpers";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { resolveGoogleChatAccount } from "./accounts.js";
 import {
@@ -62,12 +62,12 @@ afterAll(() => {
   vi.resetModules();
 });
 
-type ChatConfig = NonNullable<NonNullable<OConfig["channels"]>["googlechat"]>;
-function chatConfig(googlechat: ChatConfig): OConfig {
+type ChatConfig = NonNullable<NonNullable<AurotroneConfig["channels"]>["googlechat"]>;
+function chatConfig(googlechat: ChatConfig): AurotroneConfig {
   return { channels: { googlechat } };
 }
 
-function createGoogleChatCfg(): OConfig {
+function createGoogleChatCfg(): AurotroneConfig {
   return chatConfig({
     enabled: true,
     serviceAccount: {

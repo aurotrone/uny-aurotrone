@@ -1,7 +1,7 @@
 import { request } from "node:http";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
-import type { AuthProfileStore } from "o/plugin-sdk/agent-runtime";
+import type { AuthProfileStore } from "aurotrone/plugin-sdk/agent-runtime";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { codexModel, threadStartResult } from "./bounded-turn.test-harness.js";
 import { turnStartResult } from "./codex-app-server.test-fixtures.js";
@@ -18,8 +18,8 @@ import * as shared from "./shared-client.js";
 import { createClientHarness, stubCodexInferenceTransportEnv } from "./test-support.js";
 
 const transport = vi.hoisted(() => ({ fetch: vi.fn(), bodies: [] as unknown[] }));
-vi.mock("o/plugin-sdk/ssrf-runtime", async (original) => {
-  const actual = await original<typeof import("o/plugin-sdk/ssrf-runtime")>();
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (original) => {
+  const actual = await original<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>();
   return { ...actual, fetchWithSsrFGuard: transport.fetch };
 });
 
@@ -162,7 +162,7 @@ it.each([
         if (rpc.method === "turn/start") {
           respond(turnStartResult("turn-native"));
           const providers = threadConfig.model_providers;
-          const sharing = isJsonObject(providers) ? providers.o_token_sharing : undefined;
+          const sharing = isJsonObject(providers) ? providers.aurotrone_token_sharing : undefined;
           const base = isJsonObject(sharing) ? sharing.base_url : threadConfig.openai_base_url;
           if (typeof base !== "string") {
             throw new Error("Missing prepared endpoint");

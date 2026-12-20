@@ -117,7 +117,7 @@ it("keeps duplicate video slots and each sibling message's source authority, but
   vi.useFakeTimers();
   vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
   vi.spyOn(HTMLMediaElement.prototype, "load").mockImplementation(() => {});
-  const source = `/tmp/o/${crypto.randomUUID()}-repeated.mp4`;
+  const source = `/tmp/aurotrone/${crypto.randomUUID()}-repeated.mp4`;
   const fetchMock = vi.fn<typeof fetch>(async () =>
     Response.json(mediaTicketPayload("gallery-ticket", 300_000)),
   );
@@ -127,7 +127,7 @@ it("keeps duplicate video slots and each sibling message's source authority, but
     id: string,
     content: unknown,
     media?: { path: string; contentType: string }[],
-  ) => createAssistantMessage(content, { __o: { id, ...(media && { media }) } });
+  ) => createAssistantMessage(content, { __aurotrone: { id, ...(media && { media }) } });
   const message = clipMessage(
     "first-video-message",
     [clip("Repeated"), { type: "text", text: "Between clips" }, clip("Repeated")],
@@ -158,9 +158,9 @@ it("keeps duplicate video slots and each sibling message's source authority, but
     },
   });
   await waitForSolid(() =>
-    expect(container.querySelectorAll("o-chat-video-player")).toHaveLength(2),
+    expect(container.querySelectorAll("aurotrone-chat-video-player")).toHaveLength(2),
   );
-  const players = [...container.querySelectorAll("o-chat-video-player")];
+  const players = [...container.querySelectorAll("aurotrone-chat-video-player")];
   expect(players).toHaveLength(2);
   await Promise.all(players.map((player) => player.updateComplete));
   players[1]!.onExpand?.(source);

@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { formatCliCommand } from "../cli/command-format.js";
-import { withExistingOStateDatabaseReadOnly } from "../state/o-state-db-readonly.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
+import { withExistingAurotroneStateDatabaseReadOnly } from "../state/aurotrone-state-db-readonly.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
 import { resolveRealpathOrAbsolute } from "./boundary-path.js";
 import { collectArchivedSources } from "./deferred-plugin-session-artifacts.js";
 import {
@@ -66,7 +66,7 @@ export function readDeferredPluginSessionImportBindingReceipt(
       : undefined;
   return params.database
     ? read(params.database)
-    : withExistingOStateDatabaseReadOnly(({ db }) => read(db), { env: params.env });
+    : withExistingAurotroneStateDatabaseReadOnly(({ db }) => read(db), { env: params.env });
 }
 
 export function readDeferredPluginSessionArtifactPaths(

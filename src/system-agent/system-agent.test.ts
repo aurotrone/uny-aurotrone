@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { runDaemonRestart } from "../cli/daemon-cli/lifecycle.js";
 import * as configModule from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { RuntimeEnv } from "../runtime.js";
 import { createInferenceConfigFixture } from "./inference-config.test-support.js";
 import { SystemAgentInferenceUnavailableError } from "./inference-error.js";
@@ -57,8 +57,8 @@ const verifiedConfig = {
       models: { "openai/gpt-5.5": { agentRuntime: { id: "aurotrone" } } },
     },
   },
-} satisfies OConfig;
-const changedConfig: OConfig = {
+} satisfies AurotroneConfig;
+const changedConfig: AurotroneConfig = {
   agents: { defaults: { model: "anthropic/claude-opus-4-8" } },
 };
 

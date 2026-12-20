@@ -10,8 +10,8 @@ import { openRootFileSync } from "../infra/boundary-file-read.js";
 import { LEGACY_ROLLBACK_SOURCE } from "../update/legacy-rollback-source.js";
 import { createTrialPending, resolvePrefix, writeTrial, type Trial } from "../update/store.js";
 import { resolveRuntimeServiceBuildId, VERSION } from "../version.js";
-import { ensureOAgentSchema } from "./o-agent-db-schema.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./o-schema-versions.js";
+import { ensureAurotroneAgentSchema } from "./aurotrone-agent-db-schema.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./aurotrone-schema-versions.js";
 import type { DatabaseTarget } from "./state-upgrade-databases.js";
 import {
   beginStateUpgradeRestore,
@@ -339,8 +339,8 @@ it("publishes an empty trial receipt once and preserves complete existing receip
 
 it("narrows unused legacy-import stores before runtime while preserving boot-created families", async () => {
   const f = await fixture();
-  const agentPath = path.join(f.root, "agents", "new", "agent", "o-agent.sqlite");
-  const laterPath = path.join(f.root, "agents", "later", "agent", "o-agent.sqlite");
+  const agentPath = path.join(f.root, "agents", "new", "agent", "aurotrone-agent.sqlite");
+  const laterPath = path.join(f.root, "agents", "later", "agent", "aurotrone-agent.sqlite");
   const target: DatabaseTarget = {
     kind: "agent",
     agentId: "new",
@@ -366,7 +366,7 @@ it("narrows unused legacy-import stores before runtime while preserving boot-cre
   fs.mkdirSync(path.dirname(agentPath), { recursive: true });
   {
     using agent = new DatabaseSync(agentPath);
-    ensureOAgentSchema(agent, "new", agentPath);
+    ensureAurotroneAgentSchema(agent, "new", agentPath);
     expect(
       agent
         .prepare(
@@ -384,7 +384,7 @@ it("narrows unused legacy-import stores before runtime while preserving boot-cre
   fs.mkdirSync(path.dirname(laterPath), { recursive: true });
   {
     using later = new DatabaseSync(laterPath);
-    ensureOAgentSchema(later, "later", laterPath);
+    ensureAurotroneAgentSchema(later, "later", laterPath);
     later.exec("CREATE TABLE witness(value TEXT); INSERT INTO witness VALUES ('later-base')");
   }
   const crashed = spawnSync(process.execPath, [

@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 import * as context from "../agents/context.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createSessionRuntimeResolution } from "./session-runtime-resolution.js";
 import * as placement from "./worker-environments/placement-session-runtime.js";
 
@@ -20,7 +20,7 @@ it("shares equivalent automatic runtime values while preserving source and refre
 
 it("shares prepared context facts only for the same model and capacities within a refresh", () => {
   using resolve = vi.spyOn(context, "resolveModelContextTokenProjection");
-  const cfg: OConfig = {};
+  const cfg: AurotroneConfig = {};
   const read = createSessionRuntimeResolution(cfg);
   const inputs = [
     { provider: "fixture", model: "first", modelContextTokens: 32768 },

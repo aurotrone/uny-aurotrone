@@ -22,7 +22,7 @@ export const writeJsonFixture = (
 ): Promise<void> =>
   fs.writeFile(filePath, `${JSON.stringify(value)}${trailingNewline ? "\n" : ""}`, "utf-8");
 
-export const writeOPackageFixture = async (
+export const writeAurotronePackageFixture = async (
   root: string,
   version: string,
   options: {
@@ -60,7 +60,7 @@ export const writeOPackageFixture = async (
       await fs.mkdir(path.join(root, dir), { recursive: true });
     }
     for (const [file, contents] of Object.entries({
-      "o.mjs": "export {};\n",
+      "aurotrone.mjs": "export {};\n",
       "dist/entry.js": "export {};\n",
       "dist/build-info.json": JSON.stringify({
         commit: options.builtSha,
@@ -83,7 +83,7 @@ export const writeOPackageFixture = async (
 export const writeNpmPackageInstall = async (
   argv: string[],
   packageRoot: string,
-  version = argv.find((arg) => /^o@\d/u.test(arg))?.slice("o@".length) ?? "9999.0.0",
+  version = argv.find((arg) => /^aurotrone@\d/u.test(arg))?.slice("aurotrone@".length) ?? "9999.0.0",
 ) => {
   const stagePrefix = argv.includes("--prefix")
     ? requireValue(argv[argv.indexOf("--prefix") + 1], "staged prefix")
@@ -98,7 +98,7 @@ export const writeNpmPackageInstall = async (
   if (stagePrefix) {
     await fs.mkdir(path.join(stagePrefix, "bin"), { recursive: true });
   }
-  await writeOPackageFixture(installedRoot, version, {
+  await writeAurotronePackageFixture(installedRoot, version, {
     entrySource: "export {};\n",
     inventory: true,
   });
@@ -188,7 +188,7 @@ export function createUpdateCliPackageFixtures({
           argv[argv.indexOf("--pack-destination") + 1],
           "pack destination",
         );
-        await fs.writeFile(path.join(destination, "o-9999.0.0.tgz"), "packed\n", "utf8");
+        await fs.writeFile(path.join(destination, "aurotrone-9999.0.0.tgz"), "packed\n", "utf8");
       }
       await activateGateway(argv);
       return commandResult();
@@ -209,7 +209,7 @@ export function createUpdateCliPackageFixtures({
   const setupInstalledPackageAtNodeModules = async (nodeModules: string, version = "2026.4.21") => {
     const pkgRoot = path.join(nodeModules, "aurotrone");
     mockPackageInstallStatus(pkgRoot);
-    const entryPath = await writeOPackageFixture(pkgRoot, version, {
+    const entryPath = await writeAurotronePackageFixture(pkgRoot, version, {
       entrySource: "export {};\n",
       inventory: true,
     });
@@ -248,7 +248,7 @@ export function createUpdateCliPackageFixtures({
       params.withNpm === false
         ? undefined
         : await fs.writeFile(serviceNpm, "", "utf-8").then(() => fs.realpath(serviceNpm));
-    const entrypoint = await writeOPackageFixture(root, params.version ?? "2026.5.18", {
+    const entrypoint = await writeAurotronePackageFixture(root, params.version ?? "2026.5.18", {
       entrySource: "",
       inventory: true,
     });
@@ -309,7 +309,7 @@ export function createUpdateCliPackageFixtures({
         const stageRoot = stagePrefix
           ? path.join(stagePrefix, "lib", "node_modules", "aurotrone")
           : params.packageRoot;
-        await writeOPackageFixture(stageRoot, params.targetVersion, {
+        await writeAurotronePackageFixture(stageRoot, params.targetVersion, {
           entrySource: "export {};\n",
           inventory: true,
         });

@@ -22,7 +22,7 @@ import { createSuiteLogPathTracker } from "../logging/log-test-helpers.js";
 import { flushLogger, resetLogger, setLoggerOverride } from "../logging/logger.js";
 import { loggingState } from "../logging/state.js";
 import { createDiagnosticLogRecordCapture } from "../logging/test-helpers/diagnostic-log-capture.js";
-import { createError, identifyError } from "../state/o-state-worker-error-identity.js";
+import { createError, identifyError } from "../state/aurotrone-state-worker-error-identity.js";
 import { WorkerNodeLostError } from "../worker/worker-node-loss.js";
 import {
   AgentRunTerminalOutcomeError,
@@ -112,7 +112,7 @@ async function expectTerminalStop(
 }
 
 describe("explicit profile failures in the real fallback loop", () => {
-  const config = { agents: { defaults: { modelProfile: "o/qwen-3-8-flash" } } };
+  const config = { agents: { defaults: { modelProfile: "aurotrone/qwen-3-8-flash" } } };
   const primary = "qwen3.8-flash";
 
   it("stops on an incompatible profile without trying a later compatible candidate", async () => {
@@ -164,7 +164,7 @@ describe("explicit profile failures in the real fallback loop", () => {
           modelId: model,
           runtime: "aurotrone",
         });
-        expect(prepared.modelProfile.resolved.profileId).toBe("o/qwen-3-8-flash");
+        expect(prepared.modelProfile.resolved.profileId).toBe("aurotrone/qwen-3-8-flash");
         if (model === primary) {
           throw new FailoverError("fixture overload", { reason: "overloaded" });
         }
@@ -496,7 +496,7 @@ it.each([false, true])(
 );
 
 describe("terminal fallback diagnostics", () => {
-  const stopLogs = createSuiteLogPathTracker("o-chain-stop-");
+  const stopLogs = createSuiteLogPathTracker("aurotrone-chain-stop-");
   beforeAll(() => stopLogs.setup());
   afterAll(() => stopLogs.cleanup());
   async function withStopDiagnostics(

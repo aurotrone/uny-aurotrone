@@ -8,9 +8,9 @@ const delivery = vi.hoisted(() => ({
 export { delivery };
 
 // mock-isolation: Hold only reply publication after the real worker operation commits.
-vi.mock("../../state/o-state-worker-store.js", async (importOriginal) => {
+vi.mock("../../state/aurotrone-state-worker-store.js", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("../../state/o-state-worker-store.js")>();
+    await importOriginal<typeof import("../../state/aurotrone-state-worker-store.js")>();
   return interceptWorkerExecution(actual, (scope) => async (command, executeOptions) => {
     const result = await scope.execute(command, executeOptions);
     if (command.type === delivery.command) {

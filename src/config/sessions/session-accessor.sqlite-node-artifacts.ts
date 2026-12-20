@@ -10,11 +10,11 @@ import {
 import { isPostgresSqlConnection } from "../../infra/sql-connection.js";
 import { withSqliteDatabaseWriteScope } from "../../infra/sqlite-database-admission.js";
 import { getAdmittedSqliteSchemaFacts } from "../../infra/sqlite-schema-facts.js";
-import type { DB as OAgentKyselyDatabase } from "../../state/o-agent-db.generated.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
-import { hasLegacyAcpMigrationProvenanceColumn } from "../../state/o-agent-legacy-acp-schema.js";
-import { ensureOAgentProgressCardSchemaInTransaction } from "../../state/o-agent-progress-card-schema.js";
-import { ensureSessionParticipantsSchema } from "../../state/o-agent-session-participants-schema.js";
+import type { DB as AurotroneAgentKyselyDatabase } from "../../state/aurotrone-agent-db.generated.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { hasLegacyAcpMigrationProvenanceColumn } from "../../state/aurotrone-agent-legacy-acp-schema.js";
+import { ensureAurotroneAgentProgressCardSchemaInTransaction } from "../../state/aurotrone-agent-progress-card-schema.js";
+import { ensureSessionParticipantsSchema } from "../../state/aurotrone-agent-session-participants-schema.js";
 import { copyLegacyAcpMigrationSourcesForRepair } from "./session-accessor.sqlite-acp-provenance.js";
 import {
   projectSqliteSessionParticipants,
@@ -34,10 +34,10 @@ import type { SessionEntryWritePostimages } from "./session-entry-write-postimag
 import { participantIdentityNamespace } from "./session-participant-identity.js";
 import { normalizeStoreSessionKey } from "./store-entry.js";
 
-type AgentCacheDatabase = Pick<OAgentKyselyDatabase, "cache_entries">;
+type AgentCacheDatabase = Pick<AurotroneAgentKyselyDatabase, "cache_entries">;
 
 export function readSessionNodeArtifactFingerprint(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   sessionKey: string,
 ): string {
   const db = getSessionKysely(database.db);
@@ -125,7 +125,7 @@ export function readSessionNodeArtifactFingerprint(
 }
 
 export function clearSessionCollaborationForKey(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   sessionKey: string,
   options: { clearSuggestions?: boolean } = {},
 ): void {
@@ -148,8 +148,8 @@ export function clearSessionCollaborationForKey(
 }
 
 export function copySessionNodeArtifactsForRepair(
-  source: Pick<OAgentDatabase, "db" | "path">,
-  destination: OAgentDatabase,
+  source: Pick<AurotroneAgentDatabase, "db" | "path">,
+  destination: AurotroneAgentDatabase,
   sourceKeys: readonly string[],
   canonicalKey: string,
   options: {
@@ -192,7 +192,7 @@ export function copySessionNodeArtifactsForRepair(
             .where("session_key", "in", keys),
         ).rows;
         if (progressCards.length > 0 && !destinationTables.has("session_progress_cards")) {
-          ensureOAgentProgressCardSchemaInTransaction(destination.db);
+          ensureAurotroneAgentProgressCardSchemaInTransaction(destination.db);
           destinationTables = readSessionNodeArtifactTables(destination);
         }
         for (const progressCard of progressCards) {
@@ -507,7 +507,7 @@ export function copySessionNodeArtifactsForRepair(
 }
 
 export function deleteSessionMembersForRepair(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   sessionKey: string,
 ): void {
   return withSqliteDatabaseWriteScope(database.db, [sessionKey], () => {
@@ -523,7 +523,7 @@ export function deleteSessionMembersForRepair(
 }
 
 export function deleteSessionDeliveryArtifacts(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   sessionKey: string,
   additionalKeys: readonly string[] = [],
 ): void {
@@ -573,7 +573,7 @@ export function deleteSessionDeliveryArtifacts(
 }
 
 export function deleteSessionNodeArtifacts(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   sessionKey: string,
 ): void {
   return withSqliteDatabaseWriteScope(database.db, [sessionKey], () => {
@@ -610,7 +610,7 @@ export function deleteSessionNodeArtifacts(
 }
 
 function readSessionNodeArtifactTables(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
 ): ReadonlySet<string> {
   if (isPostgresSqlConnection(database.db)) {
     const facts = getPostgresPhysicalFacts(database.db);

@@ -1,12 +1,12 @@
 import Foundation
-import OProtocol
+import AurotroneProtocol
 import Testing
 @testable import Aurotrone
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 struct AgentFinishedNotificationTests {
     @Test @MainActor func `retained chat stops suppressing alerts when its presentation closes`() {
-        let model = OChatViewModel(
+        let model = AurotroneChatViewModel(
             sessionKey: "agent:main:release",
             transport: LocalFixtureChatTransport(fixture: .appScreenshots))
         defer { model.detachTransport() }

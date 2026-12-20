@@ -122,7 +122,7 @@ describe("reconcileChatRunFromSessionRow transient projections", () => {
         const identity = buildToolStreamIdentity(runId, "command");
         const message = {
           content: [{ type: "toolresult", name: "exec", text: "older captured output" }],
-          __oToolStreamLiveOutput: liveOutput,
+          __aurotroneToolStreamLiveOutput: liveOutput,
         };
         host.toolStreamById.set(identity, {
           toolCallId: "command",
@@ -148,10 +148,10 @@ describe("reconcileChatRunFromSessionRow transient projections", () => {
         name: "exec",
         text: "captured beginning",
       });
-      expect(host.chatToolMessages[0]).not.toHaveProperty("__oToolStreamLiveOutput");
+      expect(host.chatToolMessages[0]).not.toHaveProperty("__aurotroneToolStreamLiveOutput");
       expect(terminal?.output).toBe("captured beginning");
       expect(host.chatToolMessages[1]).toBe(siblingMessage);
-      expect(host.chatToolMessages[1]?.["__oToolStreamLiveOutput"]).toEqual({
+      expect(host.chatToolMessages[1]?.["__aurotroneToolStreamLiveOutput"]).toEqual({
         text: "latest r2",
         omittedChars: 12_000,
       });

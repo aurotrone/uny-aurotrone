@@ -1,16 +1,16 @@
 import type {
   ChannelDoctorConfigMutation,
   ChannelDoctorLegacyConfigRule,
-} from "o/plugin-sdk/channel-contract";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { DEFAULT_GROUP_HISTORY_LIMIT } from "o/plugin-sdk/reply-history";
+} from "aurotrone/plugin-sdk/channel-contract";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { DEFAULT_GROUP_HISTORY_LIMIT } from "aurotrone/plugin-sdk/reply-history";
 import {
   asObjectRecord,
   createLegacyWebhookListenerDoctorContract,
   hasLegacyAccountStreamingAliases,
   normalizeChannelAccounts,
   type CompatMutationResult,
-} from "o/plugin-sdk/runtime-doctor-migrations";
+} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
 import { listTelegramAccountIds, mergeTelegramAccountConfig } from "./account-config.js";
 import {
   DEFAULT_TELEGRAM_WEBHOOK_PATH,
@@ -127,7 +127,7 @@ export const legacyConfigRules: ChannelDoctorLegacyConfigRule[] = [
 export function normalizeHistoricalWebhookConfig({
   cfg,
 }: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 }): ChannelDoctorConfigMutation {
   const historicalWebhookAccountIds =
     cfg.channels?.telegram?.enabled === false
@@ -154,7 +154,7 @@ export function normalizeHistoricalWebhookConfig({
 export function normalizeCompatibilityConfig({
   cfg,
 }: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 }): ChannelDoctorConfigMutation {
   const webhook = normalizeHistoricalWebhookConfig({ cfg });
   const { historicalWebhookAccountIds } = webhook;
@@ -208,8 +208,8 @@ export function normalizeCompatibilityConfig({
       ...webhook.config,
       channels: {
         ...webhook.config.channels,
-        telegram: updated as unknown as NonNullable<OConfig["channels"]>["telegram"],
-      } as OConfig["channels"],
+        telegram: updated as unknown as NonNullable<AurotroneConfig["channels"]>["telegram"],
+      } as AurotroneConfig["channels"],
     },
     changes,
     historicalWebhookAccountIds,

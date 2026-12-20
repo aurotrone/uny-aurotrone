@@ -1,4 +1,4 @@
-import type { AgentMessage } from "o/plugin-sdk/agent-harness-runtime";
+import type { AgentMessage } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import { describe, expect, it } from "vitest";
 import { createNativeCommandItem } from "./event-projector-command.test-support.js";
 import { finalMessage as finalItem } from "./event-projector.compact.test-support.js";

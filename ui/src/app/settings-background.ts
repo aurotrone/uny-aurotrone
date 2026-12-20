@@ -13,7 +13,7 @@ export function subscribeBackgroundPreferenceIdentity(listener: () => void): () 
   return identityListeners.subscribe(listener);
 }
 
-const PREFIX = "o.control.background.v1:";
+const PREFIX = "aurotrone.control.background.v1:";
 
 export function backgroundPreferenceStorageKey(gatewayUrl: string): string | null {
   const gateway = gatewayOriginScope(gatewayUrl);

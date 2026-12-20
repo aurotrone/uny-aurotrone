@@ -35,7 +35,7 @@ suite.define(() => {
       await inset.evaluate((style) => style.parentNode?.removeChild(style));
 
       await page.locator(".topbar-search").click();
-      await page.locator("o-command-palette [role='dialog']").first().waitFor();
+      await page.locator("aurotrone-command-palette [role='dialog']").first().waitFor();
       await page.keyboard.press("Escape");
 
       const titleBefore = await title.boundingBox();

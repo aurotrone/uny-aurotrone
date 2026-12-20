@@ -1,18 +1,18 @@
 import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
-import { resolveActiveEmbeddedRunSessionId } from "o/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { resolveActiveEmbeddedRunSessionId } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   createPluginRecord,
   createPluginRegistry,
   createPluginRuntimeMock,
   disposePluginRegistryInstances,
   setActivePluginRegistry,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
   appendSessionTranscriptMessageByIdentity,
   withSessionTranscriptWriteLock,
-} from "o/plugin-sdk/session-transcript-runtime";
+} from "aurotrone/plugin-sdk/session-transcript-runtime";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createCodexAppServerAgentHarness } from "../../harness.js";
 import type { CodexSteeringQueueOptions } from "./attempt-steering.js";
@@ -316,7 +316,7 @@ it("keeps one steering prefix and source through degraded tainted native complet
   ).toEqual([prefixText, steerText, codaText]);
   expect(messages.find((message) => messageText(message) === codaText)).toMatchObject({
     stopReason: "stop",
-    __o: { turnTainted: true, settlementWarning: expect.any(Object) },
+    __aurotrone: { turnTainted: true, settlementWarning: expect.any(Object) },
   });
   expect(resolveActiveEmbeddedRunSessionId(f.target.sessionKey)).toBeUndefined();
 });

@@ -9,7 +9,7 @@ import { readGatewayOwnerLease } from "./gateway-owner-lease.js";
 import { GATEWAY_RESTART_REPLACEMENT_TIMEOUT_MS } from "./gateway-shutdown-budget.js";
 import { writeGitReleaseLauncher, type GitReleaseTrial } from "./git-release-launcher.js";
 import { GIT_RELEASE_TRIAL, gitReleaseSlot } from "./git-release-paths.js";
-import { resolveOPackageRootSync } from "./o-root.js";
+import { resolveAurotronePackageRootSync } from "./aurotrone-root.js";
 import { readPackageVersion } from "./package-json.js";
 import { readPackageReleaseLeases } from "./package-release-lease.js";
 import { collectPackageReleases } from "./package-release-retention.js";
@@ -90,7 +90,7 @@ export async function publishGitRelease(params: {
     }
   } else {
     await sweepPackageReleaseTemporaryLinks(globalRoot);
-    const temporary = path.join(globalRoot, `.o.release-link-${process.pid}-${Date.now()}`);
+    const temporary = path.join(globalRoot, `.aurotrone.release-link-${process.pid}-${Date.now()}`);
     await fs.symlink(target, temporary, "junction");
     params.assertCurrent?.();
     await fs.rename(temporary, slot);
@@ -295,7 +295,7 @@ export async function collectGitReleases(params: {
   const slot = gitReleaseSlot(params.prefix);
   const running =
     params.runningRoot === undefined
-      ? resolveOPackageRootSync({ moduleUrl: import.meta.url })
+      ? resolveAurotronePackageRootSync({ moduleUrl: import.meta.url })
       : params.runningRoot;
   const keep = await Promise.all(
     [...params.keep, ...(running ? [running] : [])].map((root) =>

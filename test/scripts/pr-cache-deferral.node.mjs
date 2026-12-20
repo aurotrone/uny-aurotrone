@@ -23,7 +23,7 @@ const owner = resolve("scripts/pr-lib/cache-lifetime.mjs");
 const flag = "AUROTRONE_PR_DEFER_CACHE_COLLECTION";
 
 function fixture(t, value) {
-  // o-temp-dir: allow dependency-free subprocess fixtures own HOME and cleanup.
+  // aurotrone-temp-dir: allow dependency-free subprocess fixtures own HOME and cleanup.
   const root = realpathSync(mkdtempSync(join(tmpdir(), "pr-cache-deferral-")));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const env = { ...process.env, HOME: root, TMPDIR: root, TMP: root, TEMP: root };
@@ -53,7 +53,7 @@ function succeeded(result) {
 
 async function operation() {
   const [mode, anchorPath] = process.argv.slice(3);
-  const cache = join(process.env.HOME, ".cache/o/pr-dependencies/v3");
+  const cache = join(process.env.HOME, ".cache/aurotrone/pr-dependencies/v3");
   let retirements = 0;
   let collectionQueries = 0;
   let collecting = false;
@@ -261,7 +261,7 @@ if (process.argv[2] === "operation") {
       { skip: process.platform === "win32" },
       (t) => {
         const f = fixture(t, value);
-        const anchor = join(f.root, `o-pr-anchor-v3.${process.pid}.fixture`);
+        const anchor = join(f.root, `aurotrone-pr-anchor-v3.${process.pid}.fixture`);
         mkdirSync(anchor, { mode: 0o700 });
         const fd = openSync(anchor, "r");
         const stdio = ["ignore", "pipe", "pipe", ...Array(6).fill("ignore"), fd];

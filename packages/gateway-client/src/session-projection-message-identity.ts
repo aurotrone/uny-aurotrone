@@ -29,7 +29,7 @@ export function readSessionMessageSequence(
   message: unknown,
   envelope?: SessionMessageEnvelope,
 ): number | null {
-  const metadata = readRecord(readRecord(message)?.["__o"]);
+  const metadata = readRecord(readRecord(message)?.["__aurotrone"]);
   return readPositiveSafeInteger(metadata?.seq) ?? readPositiveSafeInteger(envelope?.messageSeq);
 }
 
@@ -47,7 +47,7 @@ export function readSessionMessageIdentity(
   if (!record || !role) {
     return null;
   }
-  const metadata = readRecord(record["__o"]);
+  const metadata = readRecord(record["__aurotrone"]);
   const importedFrom = normalizeNullableString(metadata?.importedFrom);
   const cliSessionId = normalizeNullableString(metadata?.cliSessionId);
   const externalId = normalizeNullableString(metadata?.externalId);
@@ -69,7 +69,7 @@ export function readSessionMessageIdentity(
   const envelopeRunId = normalizeSessionProjectionRunId(envelope?.runId);
   const metadataRunId = normalizeSessionProjectionRunId(metadata?.runId);
   const fallbackRunId = normalizeSessionProjectionRunId(
-    readRecord(record.oStreamFallback)?.runId,
+    readRecord(record.aurotroneStreamFallback)?.runId,
   );
   const mirroredMessage = normalizeNullableString(metadata?.mirrorOrigin) !== null;
   const isCliAssistant =
@@ -107,7 +107,7 @@ export function readAssistantStreamSegmentIdentity(
   if (normalizeNullableString(record?.role)?.toLowerCase() !== "assistant") {
     return undefined;
   }
-  const fallback = readRecord(record?.oStreamFallback);
+  const fallback = readRecord(record?.aurotroneStreamFallback);
   const itemId = normalizeNullableString(fallback?.itemId);
   if (!itemId) {
     return undefined;
@@ -140,10 +140,10 @@ export function isLocallyOptimisticSessionMessage(message: unknown): boolean {
   if (role !== "user" && role !== "assistant") {
     return false;
   }
-  if (readRecord(record?.oStreamFallback)) {
+  if (readRecord(record?.aurotroneStreamFallback)) {
     return false;
   }
-  const metadata = readRecord(record?.["__o"]);
+  const metadata = readRecord(record?.["__aurotrone"]);
   return !metadata || Object.keys(metadata).every((key) => key === "idempotencyKey");
 }
 
@@ -183,7 +183,7 @@ export function createSessionProjectionEntry(
   options?: { envelope?: SessionMessageEnvelope; live?: boolean; pendingRunId?: string | null },
 ): SessionProjectionEntry {
   const identity = readSessionMessageIdentity(message, options?.envelope);
-  const fallback = readRecord(readRecord(message)?.oStreamFallback);
+  const fallback = readRecord(readRecord(message)?.aurotroneStreamFallback);
   const provisionalFallback = Boolean(
     fallback && identity?.role === "assistant" && !identity.id && identity.sequence === null,
   );

@@ -9,18 +9,18 @@ import { describe, expect, it } from "vitest";
 import { doctorDatabasePort } from "../../commands/doctor-database-port.js";
 import { repairReservedIncognitoSessionKeys } from "../../commands/doctor-session-incognito-key-repair.js";
 import { sessionSqlFixture } from "../../commands/doctor-session-sqlite.sql.test-support.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/o-agent-db-contract.js";
-import { withOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/aurotrone-agent-db-contract.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
-import { seedOAgentSchemaV21 } from "../../state/o-agent-schema-v21.test-support.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
+import { seedAurotroneAgentSchemaV21 } from "../../state/aurotrone-agent-schema-v21.test-support.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../../state/o-state-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { databasePortManifestPath, type DatabasePortManifest } from "../database-port-recovery.js";
 import { openNodeSqliteDatabase } from "../node-sqlite.js";
@@ -57,14 +57,14 @@ function seedShared(db: EngineConnection) {
 
 function seedPair(agentKey = oldKey) {
   return withEngineStoreAdmission(() => ({
-    agent: runOAgentWriteTransaction(
+    agent: runAurotroneAgentWriteTransaction(
       (database) => {
         seedAgent(database.db, agentKey);
         return database;
       },
       { agentId: "main" },
     ),
-    shared: runOStateWriteTransaction((database) => {
+    shared: runAurotroneStateWriteTransaction((database) => {
       seedShared(database.db);
       return database;
     }),
@@ -112,7 +112,7 @@ describe.skipIf(!mixedAgentConnection)("reserved-incognito adoption preflight", 
     "JSON reference only",
     "v21 inline reference",
   ])("refuses unrepaired %s keys before capture and preserves the SQLite source", async (scope) => {
-    await withOTestState(
+    await withAurotroneTestState(
       { scenario: "minimal", prefix: "reserved-incognito-port-" },
       async (state) => {
         const cfg = {
@@ -122,8 +122,8 @@ describe.skipIf(!mixedAgentConnection)("reserved-incognito adoption preflight", 
           },
         };
         await state.writeConfig(cfg);
-        const agentPath = path.join(state.agentDir("main"), "o-agent.sqlite");
-        const sharedPath = state.statePath("state", "o.sqlite");
+        const agentPath = path.join(state.agentDir("main"), "aurotrone-agent.sqlite");
+        const sharedPath = state.statePath("state", "aurotrone.sqlite");
         const jsonOnly = scope === "JSON reference only";
         const historical = scope === "v21 inline reference";
         const withoutShared = scope === "agent without shared" || historical;
@@ -137,7 +137,7 @@ describe.skipIf(!mixedAgentConnection)("reserved-incognito adoption preflight", 
           fs.mkdirSync(path.dirname(agentPath), { recursive: true });
           using source = openNodeSqliteDatabase(agentPath);
           if (historical) {
-            seedOAgentSchemaV21(source);
+            seedAurotroneAgentSchemaV21(source);
             source
               .prepare(
                 "INSERT INTO session_nodes (session_key, current_session_id, entry_json, updated_at) VALUES (?, 'legacy-session', ?, 1)",
@@ -165,7 +165,7 @@ describe.skipIf(!mixedAgentConnection)("reserved-incognito adoption preflight", 
           }
         } else {
           withEngineStoreAdmission(() => {
-            runOAgentWriteTransaction(
+            runAurotroneAgentWriteTransaction(
               ({ db }) => seedAgent(db, sourceAgentKey, jsonOnly ? oldKey : undefined),
               {
                 agentId: "main",
@@ -173,9 +173,9 @@ describe.skipIf(!mixedAgentConnection)("reserved-incognito adoption preflight", 
               },
             );
             if (jsonOnly) {
-              openOStateDatabase({ env: state.env });
+              openAurotroneStateDatabase({ env: state.env });
             } else {
-              runOStateWriteTransaction(({ db }) => seedShared(db), { env: state.env });
+              runAurotroneStateWriteTransaction(({ db }) => seedShared(db), { env: state.env });
             }
           });
         }
@@ -254,7 +254,7 @@ describe.skipIf(!mixedAgentConnection)("reserved-incognito adoption preflight", 
   it("ports an unrelated workboard family while shared legacy references remain unchanged", async () => {
     await portFixture(async ({ state, source }) => {
       const shared = withEngineStoreAdmission(() =>
-        runOStateWriteTransaction(
+        runAurotroneStateWriteTransaction(
           (database) => {
             seedShared(database.db);
             return database;
@@ -272,7 +272,7 @@ describe.skipIf(!mixedAgentConnection)("reserved-incognito adoption preflight", 
       });
       expect(
         withEngineStoreAdmission(() =>
-          readShared(openOStateDatabase({ env: state.env }).db),
+          readShared(openAurotroneStateDatabase({ env: state.env }).db),
         ),
       ).toEqual(before);
     }, true);
@@ -288,7 +288,7 @@ describe.skipIf(!mixedAgentConnection)("reserved-incognito PG admission refusal"
     assert(facts);
     const before = withEngineStoreAdmission(() => readShared(shared.db));
     installDatabaseProcessRole("cli-oneshot");
-    await closeOAgentDatabaseByPathAsync(agent.path);
+    await closeAurotroneAgentDatabaseByPathAsync(agent.path);
     retireSqliteDatabaseAdmissionForPath(agent.path);
     const client = new Client({ connectionString: mixedAgentConnection });
     await client.connect();
@@ -298,7 +298,7 @@ describe.skipIf(!mixedAgentConnection)("reserved-incognito PG admission refusal"
       );
       expect(() =>
         withEngineStoreAdmission(() =>
-          withOAgentDatabaseReadOnly(() => undefined, { agentId: "main", path: agent.path }),
+          withAurotroneAgentDatabaseReadOnly(() => undefined, { agentId: "main", path: agent.path }),
         ),
       ).toThrow(/belongs to agent different; requested agent main/);
       const error: unknown = await repairReservedIncognitoSessionKeys({

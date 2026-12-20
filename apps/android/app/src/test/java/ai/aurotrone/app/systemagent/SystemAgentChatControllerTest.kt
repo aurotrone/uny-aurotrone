@@ -1,8 +1,8 @@
-package ai.o.app.systemagent
+package ai.aurotrone.app.systemagent
 
-import ai.o.app.gateway.ErrorShape
-import ai.o.app.gateway.GatewayRequestRejected
-import ai.o.app.gateway.GatewaySession
+import ai.aurotrone.app.gateway.ErrorShape
+import ai.aurotrone.app.gateway.GatewayRequestRejected
+import ai.aurotrone.app.gateway.GatewaySession
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -44,14 +44,14 @@ class SystemAgentChatControllerTest {
       advanceUntilIdle()
 
       val request = harness.requests.single()
-      assertEquals("o.chat", request.method)
+      assertEquals("aurotrone.chat", request.method)
       assertEquals(190_000, request.timeoutMs)
       val params = json.parseToJsonElement(request.paramsJson).jsonObject
       assertTrue(
         params
           .getValue("sessionId")
           .jsonPrimitive.content
-          .startsWith("android-settings-o-"),
+          .startsWith("android-settings-aurotrone-"),
       )
       assertFalse("message" in params)
       assertFalse("welcomeVariant" in params)

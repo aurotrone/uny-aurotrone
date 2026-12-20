@@ -1,6 +1,6 @@
 import { expectDefined } from "@aurotrone/normalization-core";
 import { estimateStringCharsWithMinimumRawWeight } from "@aurotrone/normalization-core/cjk-chars";
-import type { Agent, AgentMessage } from "o/plugin-sdk/agent-core";
+import type { Agent, AgentMessage } from "aurotrone/plugin-sdk/agent-core";
 import { beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { freezeTrustedJsonSnapshot } from "../../shared/immutable-data.js";
 import { projectSessionModelContextEntries } from "../sessions/session-manager-codec.js";

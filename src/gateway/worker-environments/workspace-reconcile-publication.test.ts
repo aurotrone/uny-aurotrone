@@ -189,7 +189,7 @@ it.each([
     },
   });
   const remove = nativeWorktreeFilesystem.remove;
-  const scratch = tempDirs.make("o-workspace-result-cleanup-scratch-");
+  const scratch = tempDirs.make("aurotrone-workspace-result-cleanup-scratch-");
   vi.spyOn(manifestWorker, "prepareWorkspaceTemporaryDirectory").mockResolvedValueOnce(scratch);
   vi.spyOn(nativeWorktreeFilesystem, "remove").mockImplementation(async (target, options) => {
     if (target === scratch && cleanupFails) {

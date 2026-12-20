@@ -18,7 +18,7 @@ import {
 import { withExecRequestTurn } from "../../infra/exec-request-context.js";
 import { getProcessSupervisor } from "../../process/supervisor/index.js";
 import type { UserTurnTranscriptRecorder } from "../../sessions/user-turn-transcript.types.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   prepareSystemAgentRunAdmission,
   resolveAdmittedRunActiveAssertion,
@@ -62,7 +62,7 @@ const BASE_RUN_PARAMS = {
     agentId: "main",
     sessionId: "test-session",
     sessionKey: "agent:main:test-key",
-    storePath: "/tmp/o-test.sqlite",
+    storePath: "/tmp/aurotrone-test.sqlite",
   },
   workspaceDir: "/tmp/workspace",
   prompt: "hello",
@@ -260,7 +260,7 @@ describe("embedded run session prompt state", () => {
     { name: "moves command cancellation to an accepted compaction successor", replaced: false },
     { name: "preserves command ownership when a replacement rejects compaction", replaced: true },
   ])("$name", async ({ replaced }) => {
-    await withOTestState(
+    await withAurotroneTestState(
       {
         label: "exec-compaction-handoff",
         scenario: "minimal",
@@ -272,7 +272,7 @@ describe("embedded run session prompt state", () => {
           agentId: "main",
           sessionId: randomUUID(),
           sessionKey: `agent:main:${randomUUID()}`,
-          storePath: path.join(fixture.agentDir(), "o-agent.sqlite"),
+          storePath: path.join(fixture.agentDir(), "aurotrone-agent.sqlite"),
         };
         await replaceSessionEntry(target, {
           sessionId: target.sessionId,
@@ -649,7 +649,7 @@ describe("embedded run session prompt state", () => {
   it("acknowledges the already persisted policy refusal without writing it again", async () => {
     const blockedMessage = {
       ...makeUserMessage("[blocked by before_agent_run]"),
-      __o: {
+      __aurotrone: {
         beforeAgentRunBlocked: {
           blockedBy: "before_agent_run",
           blockedAt: 123,

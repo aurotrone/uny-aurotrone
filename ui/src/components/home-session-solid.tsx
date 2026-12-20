@@ -143,7 +143,7 @@ export function HomeSession(input: Partial<Props>) {
     }
   };
   return (
-    <o-home-session ref={(element) => (host = element)}>
+    <aurotrone-home-session ref={(element) => (host = element)}>
       <Show when={!input.homeDock || selection()}>
         <div class="assistant-panel-context">
           <Show when={!input.homeDock}>
@@ -214,7 +214,7 @@ export function HomeSession(input: Partial<Props>) {
           </Show>
           <Show when={owner()} keyed>
             {(identity) => (
-              <o-chat-pane
+              <aurotrone-chat-pane
                 ref={(element) => (pane = element)}
                 prop:paneId={`home-dock:${identity}`}
                 prop:presentationId={`home-dock:${identity}`}
@@ -236,6 +236,6 @@ export function HomeSession(input: Partial<Props>) {
           </Show>
         </Show>
       </Loading>
-    </o-home-session>
+    </aurotrone-home-session>
   );
 }

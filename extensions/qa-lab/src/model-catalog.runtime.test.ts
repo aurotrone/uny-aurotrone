@@ -5,7 +5,7 @@ import {
   openFixtureReceiptChannel,
   withinTest,
   type FixtureReceiptChannel,
-} from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { isProcessAlive } from "../../test-support/process.test-support.js";
 import { loadQaRunnerModelOptions } from "./model-catalog.runtime.js";
@@ -51,7 +51,7 @@ async function writeCatalog(repoRoot: string, script: string) {
 }
 
 async function abortedCatalog(signal: AbortSignal, cleanExit: boolean) {
-  const repoRoot = await makeTempDir("o-qa-model-catalog-");
+  const repoRoot = await makeTempDir("aurotrone-qa-model-catalog-");
   const pidPath = path.join(repoRoot, "descendant.pid");
   const cleanupPath = path.join(repoRoot, "descendant.cleanup");
   const controller = new AbortController();
@@ -108,7 +108,7 @@ async function abortedCatalog(signal: AbortSignal, cleanExit: boolean) {
 
 describe("qa runner model catalog", () => {
   it("filters catalog output and prefers gpt-5.6-luna first", async () => {
-    const repoRoot = await makeTempDir("o-qa-model-catalog-output-");
+    const repoRoot = await makeTempDir("aurotrone-qa-model-catalog-output-");
     const model = (key: string, name: string, input = "text", available = true) => ({
       key,
       name,
@@ -137,7 +137,7 @@ describe("qa runner model catalog", () => {
   });
 
   it("reports malformed catalog JSON with an owned error", async () => {
-    const repoRoot = await makeTempDir("o-qa-model-catalog-malformed-");
+    const repoRoot = await makeTempDir("aurotrone-qa-model-catalog-malformed-");
     await writeCatalog(repoRoot, `process.stdout.write("{not json");\n`);
 
     await expect(loadQaRunnerModelOptions({ repoRoot })).rejects.toThrow(

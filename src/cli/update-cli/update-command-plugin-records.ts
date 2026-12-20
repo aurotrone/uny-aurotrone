@@ -9,7 +9,7 @@ import {
 } from "../../config/deferred-plugin-migration-config.js";
 import { ConfigMutationConflictError } from "../../config/mutation-conflict.js";
 import { serializePluginInstallRecordMap } from "../../config/plugin-install-record-map.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../../config/types.plugins.js";
 import type { DeferredPluginMigration } from "../../infra/deferred-plugin-migrations.js";
 import { commitPluginInstallRecordsOnly } from "../../plugins/install-record-commit.js";
@@ -58,7 +58,7 @@ export function createPluginRecordPublicationHooks(params: {
 export async function publishPluginRecordsWithoutConfigWrite(params: {
   previousInstallRecords: Record<string, PluginInstallRecord>;
   nextInstallRecords: Record<string, PluginInstallRecord>;
-  nextConfig: OConfig;
+  nextConfig: AurotroneConfig;
   deferredPluginMigrations?: readonly DeferredPluginMigration[];
   assertConfigPathForWrite?: () => void;
   assertCurrent: () => void;

@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { resolveRuntimeWorkerUrl } from "o/plugin-sdk/process-runtime";
+import { resolveRuntimeWorkerUrl } from "aurotrone/plugin-sdk/process-runtime";
 import { describe, expect, it, vi } from "vitest";
 import { dispatchAndStartWorkboardCards } from "./dispatcher.js";
 import { workboardSqliteBackendEntrypoint } from "./sqlite-backend-entrypoint.test-support.js";
@@ -36,7 +36,7 @@ describe("Workboard dispatcher compensation", () => {
       } as const,
     },
   ])("compensates a materialized workspace after a concurrent $edit edit", async (testCase) => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "o-workboard-dispatch-rollback-"));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-workboard-dispatch-rollback-"));
     const dbPath = path.join(dir, "workboard.sqlite");
     const dispatchStores = createWorkboardSqliteStores({ dbPath, workerModuleUrl });
     const hostStores = createWorkboardSqliteStores({ dbPath, workerModuleUrl });
@@ -54,7 +54,7 @@ describe("Workboard dispatcher compensation", () => {
         create: vi.fn().mockResolvedValue({
           id: "managed-id",
           path: "/state/worktrees/fingerprint/wb-card",
-          branch: `o/wb-${card.id}`,
+          branch: `aurotrone/wb-${card.id}`,
         }),
         release: vi.fn(),
         removeIfLossless: vi.fn().mockResolvedValue(true),

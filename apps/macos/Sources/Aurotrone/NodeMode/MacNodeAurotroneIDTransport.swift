@@ -1,13 +1,13 @@
 import Foundation
-import OKit
+import AurotroneKit
 import Synchronization
 
 /// Restart inputs select the existing enrollment and identity, never grant a dial.
-struct MacNodeOIDTarget: Sendable {
+struct MacNodeAurotroneIDTarget: Sendable {
     let hostname: String
     let enrollmentID: UUID
     let databaseURL: URL
-    let identityStore: any OIDNodeIdentityStore
+    let identityStore: any AurotroneIDNodeIdentityStore
     let auroID: String?
     let discoveryOrigin: URL?
 
@@ -15,7 +15,7 @@ struct MacNodeOIDTarget: Sendable {
         hostname: String,
         enrollmentID: UUID,
         databaseURL: URL,
-        identityStore: any OIDNodeIdentityStore,
+        identityStore: any AurotroneIDNodeIdentityStore,
         auroID: String? = nil,
         discoveryOrigin: URL? = nil)
     {
@@ -27,18 +27,18 @@ struct MacNodeOIDTarget: Sendable {
         self.discoveryOrigin = discoveryOrigin
     }
 
-    func restoreV2(in store: OIDNodeNativeTrustStore) async throws
-        -> (auroID: String, origin: URL, credential: OIDV2Credential)?
+    func restoreV2(in store: AurotroneIDNodeNativeTrustStore) async throws
+        -> (auroID: String, origin: URL, credential: AurotroneIDV2Credential)?
     {
         guard self.auroID != nil || self.discoveryOrigin != nil else { return nil }
-        guard let auroID, let discoveryOrigin else { throw OIDNodeEnrollmentError.invalidIdentity }
-        let credential = try await OIDV2Credential.restore(
+        guard let auroID, let discoveryOrigin else { throw AurotroneIDNodeEnrollmentError.invalidIdentity }
+        let credential = try await AurotroneIDV2Credential.restore(
             enrollmentID: self.enrollmentID,
             hostname: self.hostname,
             auroID: auroID,
             discoveryOrigin: discoveryOrigin,
             store: store)
-        guard credential.isNode else { throw OIDNodeEnrollmentError.invalidIdentity }
+        guard credential.isNode else { throw AurotroneIDNodeEnrollmentError.invalidIdentity }
         return (auroID, discoveryOrigin, credential)
     }
 
@@ -49,7 +49,7 @@ struct MacNodeOIDTarget: Sendable {
 }
 
 /// Synchronous guard shared with SQLite while the coordinator retires a route.
-final class MacNodeOIDRouteAuthority: Sendable {
+final class MacNodeAurotroneIDRouteAuthority: Sendable {
     private let current = Mutex(true)
 
     func revoke() {
@@ -64,21 +64,21 @@ final class MacNodeOIDRouteAuthority: Sendable {
 
 /// Resources for one node route. The node coordinator owns their lifetime; operator
 /// connections never receive this session or the node's identity.
-final class MacNodeOIDTransport: Sendable {
+final class MacNodeAurotroneIDTransport: Sendable {
     let logicalOrigin: URL
     let auroID: String
     let sessionBox: WebSocketSessionBox
     let workerGatewayURL: String
-    private let tunnel: OIDNodeTunnel
-    private let bridge: MacNodeOIDBridge
-    private let trustStore: OIDNodeNativeTrustStore
+    private let tunnel: AurotroneIDNodeTunnel
+    private let bridge: MacNodeAurotroneIDBridge
+    private let trustStore: AurotroneIDNodeNativeTrustStore
 
     private init(
         logicalOrigin: URL,
         auroID: String,
-        tunnel: OIDNodeTunnel,
-        bridge: MacNodeOIDBridge,
-        trustStore: OIDNodeNativeTrustStore)
+        tunnel: AurotroneIDNodeTunnel,
+        bridge: MacNodeAurotroneIDBridge,
+        trustStore: AurotroneIDNodeNativeTrustStore)
     {
         self.logicalOrigin = logicalOrigin
         self.auroID = auroID
@@ -86,21 +86,21 @@ final class MacNodeOIDTransport: Sendable {
         self.tunnel = tunnel
         self.bridge = bridge
         self.workerGatewayURL = bridge.gatewayURL
-        self.sessionBox = WebSocketSessionBox(session: OIDNodeWebSocketSession(
+        self.sessionBox = WebSocketSessionBox(session: AurotroneIDNodeWebSocketSession(
             tunnel: tunnel, logicalOrigin: logicalOrigin))
     }
 
     static func prepare(
-        selection: MacNodeOIDTarget,
-        authority: MacNodeOIDRouteAuthority,
+        selection: MacNodeAurotroneIDTarget,
+        authority: MacNodeAurotroneIDRouteAuthority,
         onInvalidated: @escaping @Sendable () -> Void,
-        onRetired: @escaping @Sendable (OIDNodeEnrollmentError) -> Void) async throws
-        -> MacNodeOIDTransport
+        onRetired: @escaping @Sendable (AurotroneIDNodeEnrollmentError) -> Void) async throws
+        -> MacNodeAurotroneIDTransport
     {
         guard let origin = URL(string: "wss://\(selection.hostname)/") else {
-            throw OIDNodeEnrollmentError.wrongHost
+            throw AurotroneIDNodeEnrollmentError.wrongHost
         }
-        let store = OIDNodeNativeTrustStore(
+        let store = AurotroneIDNodeNativeTrustStore(
             databaseURL: selection.databaseURL,
             enrollmentID: selection.enrollmentID,
             assertCurrent: { try authority.check() })
@@ -114,7 +114,7 @@ final class MacNodeOIDTransport: Sendable {
             do {
                 if selection.auroID != nil { try await tunnel.authenticate() }
                 try authority.check()
-                let bridge = try await MacNodeOIDBridge.start(
+                let bridge = try await MacNodeAurotroneIDBridge.start(
                     tunnel: tunnel,
                     logicalOrigin: origin,
                     onUnexpectedStop: onInvalidated)
@@ -124,7 +124,7 @@ final class MacNodeOIDTransport: Sendable {
                     await bridge.shutdown()
                     throw error
                 }
-                return MacNodeOIDTransport(
+                return MacNodeAurotroneIDTransport(
                     logicalOrigin: origin,
                     auroID: auroID,
                     tunnel: tunnel,
@@ -141,19 +141,19 @@ final class MacNodeOIDTransport: Sendable {
     }
 
     private static func prepareTunnel(
-        selection: MacNodeOIDTarget,
-        trustStore: OIDNodeNativeTrustStore,
-        authority: MacNodeOIDRouteAuthority,
+        selection: MacNodeAurotroneIDTarget,
+        trustStore: AurotroneIDNodeNativeTrustStore,
+        authority: MacNodeAurotroneIDRouteAuthority,
         onInvalidated: @escaping @Sendable () -> Void,
-        onRetired: @escaping @Sendable (OIDNodeEnrollmentError) -> Void) async throws
-        -> (String, OIDNodeTunnel)
+        onRetired: @escaping @Sendable (AurotroneIDNodeEnrollmentError) -> Void) async throws
+        -> (String, AurotroneIDNodeTunnel)
     {
         let hostname = selection.hostname
         if let v2 = try await selection.restoreV2(in: trustStore) {
             try authority.check()
-            let endpoint = try await OIDNodeNativeEndpoint.bind(
+            let endpoint = try await AurotroneIDNodeNativeEndpoint.bind(
                 identity: v2.credential.identity, relayURL: v2.credential.relayURL)
-            let discovery = OIDDiscoveryAccount(origin: v2.origin)
+            let discovery = AurotroneIDDiscoveryAccount(origin: v2.origin)
             return (v2.auroID, self.makeV2Tunnel(
                 endpoint: endpoint,
                 relayURL: v2.credential.relayURL,
@@ -166,18 +166,18 @@ final class MacNodeOIDTransport: Sendable {
         }
         guard let enrollment = try await trustStore.savedEnrollment(hostname: hostname),
               enrollment.enrollmentID == selection.enrollmentID
-        else { throw OIDNodeEnrollmentError.notAdmitted }
-        let identity = try await OIDNodeIdentity.loadOrCreate(store: selection.identityStore)
-        let client = OIDNodeEnrollmentClient(trustStore: trustStore)
-        let target: OIDNodeTrustTarget
+        else { throw AurotroneIDNodeEnrollmentError.notAdmitted }
+        let identity = try await AurotroneIDNodeIdentity.loadOrCreate(store: selection.identityStore)
+        let client = AurotroneIDNodeEnrollmentClient(trustStore: trustStore)
+        let target: AurotroneIDNodeTrustTarget
         do {
             target = try await client.refresh(hostname: hostname, enrollment: enrollment, identity: identity)
-        } catch OIDNodeEnrollmentError.ownerReset {
+        } catch AurotroneIDNodeEnrollmentError.ownerReset {
             onRetired(.ownerReset)
-            throw OIDNodeEnrollmentError.ownerReset
+            throw AurotroneIDNodeEnrollmentError.ownerReset
         }
         try authority.check()
-        let endpoint = try await OIDNodeNativeEndpoint.bind(identity: identity, relayURL: target.relayURL)
+        let endpoint = try await AurotroneIDNodeNativeEndpoint.bind(identity: identity, relayURL: target.relayURL)
         let tunnel = self.makeTunnel(
             endpoint: endpoint,
             relayURL: target.relayURL,
@@ -191,13 +191,13 @@ final class MacNodeOIDTransport: Sendable {
     }
 
     static func makeV2Tunnel(
-        endpoint: any OIDNodeEndpoint,
+        endpoint: any AurotroneIDNodeEndpoint,
         relayURL: URL,
-        authority: MacNodeOIDRouteAuthority,
-        verifiedChannel: @escaping @Sendable () async throws -> OIDV2Channel,
-        onRetired: @escaping @Sendable (OIDNodeEnrollmentError) -> Void) -> OIDNodeTunnel
+        authority: MacNodeAurotroneIDRouteAuthority,
+        verifiedChannel: @escaping @Sendable () async throws -> AurotroneIDV2Channel,
+        onRetired: @escaping @Sendable (AurotroneIDNodeEnrollmentError) -> Void) -> AurotroneIDNodeTunnel
     {
-        OIDNodeTunnel(
+        AurotroneIDNodeTunnel(
             endpoint: endpoint,
             verifiedChannel: {
                 try authority.check()
@@ -205,9 +205,9 @@ final class MacNodeOIDTransport: Sendable {
                     let channel = try await verifiedChannel()
                     try authority.check()
                     return channel
-                } catch let error as OIDNodeEnrollmentError {
+                } catch let error as AurotroneIDNodeEnrollmentError {
                     try authority.check()
-                    let reason: OIDNodeEnrollmentError
+                    let reason: AurotroneIDNodeEnrollmentError
                     switch error {
                     case .ownerReset, .notAdmitted:
                         reason = error
@@ -220,30 +220,30 @@ final class MacNodeOIDTransport: Sendable {
                     throw reason
                 } catch is URLError {
                     try authority.check()
-                    throw OIDNodeEnrollmentError.unavailable
+                    throw AurotroneIDNodeEnrollmentError.unavailable
                 }
             }, relayURL: relayURL)
     }
 
     static func makeTunnel(
-        endpoint: any OIDNodeEndpoint,
+        endpoint: any AurotroneIDNodeEndpoint,
         relayURL: URL,
         verifiedTarget: @escaping @Sendable () async throws -> (serverKey: String, relayURL: URL),
         onInvalidated: @escaping @Sendable () -> Void,
-        onOwnerReset: @escaping @Sendable () -> Void = {}) -> OIDNodeTunnel
+        onOwnerReset: @escaping @Sendable () -> Void = {}) -> AurotroneIDNodeTunnel
     {
-        OIDNodeTunnel(
+        AurotroneIDNodeTunnel(
             endpoint: endpoint,
             verifiedServerKey: {
                 let refreshed: (serverKey: String, relayURL: URL)
                 do { refreshed = try await verifiedTarget() } catch {
-                    if error as? OIDNodeEnrollmentError == .ownerReset { onOwnerReset() }
+                    if error as? AurotroneIDNodeEnrollmentError == .ownerReset { onOwnerReset() }
                     throw error
                 }
                 // The endpoint and tunnel bind one relay; the coordinator must replace both.
                 guard refreshed.relayURL == relayURL else {
                     onInvalidated()
-                    throw OIDNodeTransportError.closed
+                    throw AurotroneIDNodeTransportError.closed
                 }
                 return refreshed.serverKey
             }, relayURL: relayURL)

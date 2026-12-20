@@ -1,6 +1,6 @@
 import { expectDefined } from "@aurotrone/normalization-core/expect";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   clearAgentRunContext,
   getAgentRunContext,
@@ -15,7 +15,7 @@ import * as harness from "./run.test-harness.js";
 const { resolveCronDeliveryPlan } =
   await vi.importActual<typeof import("../delivery-plan.js")>("../delivery-plan.js");
 const runCronIsolatedAgentTurn = await harness.loadRunCronIsolatedAgentTurn();
-const runTurn = (job: Record<string, unknown>, cfg: OConfig = {}) =>
+const runTurn = (job: Record<string, unknown>, cfg: AurotroneConfig = {}) =>
   runCronIsolatedAgentTurn(
     makeIsolatedAgentParamsFixture({ cfg, job: makeIsolatedAgentJobFixture(job) }),
   );

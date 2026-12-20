@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as sdk from "./allowlist-config-edit.js";
 
 const options = {
@@ -39,7 +39,7 @@ function edit(
   scope: "dm" | "group" = "dm",
 ) {
   return adapter.applyConfigEdit?.({
-    cfg: parsedConfig as OConfig,
+    cfg: parsedConfig as AurotroneConfig,
     parsedConfig,
     accountId,
     scope,

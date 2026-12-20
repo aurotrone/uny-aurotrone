@@ -1,5 +1,5 @@
 import Foundation
-import OProtocol
+import AurotroneProtocol
 import Testing
 
 struct PluginReloadProtocolTests {

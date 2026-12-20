@@ -1,7 +1,7 @@
-import { stringEnum } from "o/plugin-sdk/channel-actions";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { asRecord, normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
-import { jsonResult as json } from "o/plugin-sdk/tool-results";
+import { stringEnum } from "aurotrone/plugin-sdk/channel-actions";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { asRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { jsonResult as json } from "aurotrone/plugin-sdk/tool-results";
 import { Type } from "typebox";
 import type { FaceTimeRuntime, FaceTimeRuntimeStatus } from "./runtime.js";
 import type { FaceTimeStaticStatus } from "./static-status.js";

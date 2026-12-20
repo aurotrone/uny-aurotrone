@@ -1,6 +1,6 @@
 import type { JSX } from "@solidjs/web";
 import { createMemo, createSignal, onSettled, type Accessor } from "solid-js";
-import type { OModalDialog } from "../../components/modal-dialog.tsx";
+import type { AurotroneModalDialog } from "../../components/modal-dialog.tsx";
 import { listen } from "../../lib/reactive/listener.ts";
 
 type PreviewScope = readonly [agentId: string, fileName: string, loaded: boolean];
@@ -11,7 +11,7 @@ export function AgentFilePreview<T>(props: {
   children: (snapshot: Accessor<T>) => JSX.Element;
 }) {
   let marker!: HTMLSpanElement;
-  let modal: OModalDialog | null = null;
+  let modal: AurotroneModalDialog | null = null;
   let scope: PreviewScope | undefined;
   const [open, setOpen] = createSignal(false);
   const snapshot = createMemo((previous: T | undefined) => {
@@ -32,7 +32,7 @@ export function AgentFilePreview<T>(props: {
     }
   };
   onSettled(() => {
-    modal = marker.closest<OModalDialog>("o-modal-dialog");
+    modal = marker.closest<AurotroneModalDialog>("aurotrone-modal-dialog");
     if (!modal) {
       throw new Error("Agent file preview must be a modal child");
     }

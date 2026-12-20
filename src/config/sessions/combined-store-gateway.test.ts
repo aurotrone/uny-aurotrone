@@ -20,16 +20,16 @@ import {
   recordAgentDatabaseAdmissions,
 } from "../../state/agent-database-admission.js";
 import { withAgentDatabaseStartupAdmission } from "../../state/agent-database-startup.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/o-agent-db-contract.js";
-import { persistAgentSchemaMetadata } from "../../state/o-agent-db-metadata-write.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/aurotrone-agent-db-contract.js";
+import { persistAgentSchemaMetadata } from "../../state/aurotrone-agent-db-metadata-write.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
-import { assertODatabasesReady } from "../../state/o-database-preflight.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
+import { assertAurotroneDatabasesReady } from "../../state/aurotrone-database-preflight.js";
 import { setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
-import type { OConfig } from "../types.o.js";
+import type { AurotroneConfig } from "../types.aurotrone.js";
 import {
   applyGatewaySessionStoreAdmission as applyAdmission,
   type ResolvedGatewaySessionStoreTargets,
@@ -74,10 +74,10 @@ const selectedModelFields = (modelOverride: string) => ({
 
 function config(
   ids: string[],
-  session?: OConfig["session"],
+  session?: AurotroneConfig["session"],
   owner = "ops",
-  defaults: NonNullable<OConfig["agents"]>["defaults"] = {},
-): OConfig {
+  defaults: NonNullable<AurotroneConfig["agents"]>["defaults"] = {},
+): AurotroneConfig {
   return {
     agents: {
       ownership: "explicit",
@@ -101,7 +101,7 @@ const admissionOptions = (env: NodeJS.ProcessEnv) => ({
 });
 
 async function withResidentRows(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   run: (
     projection: SessionRowProjection,
     list: (
@@ -138,7 +138,7 @@ it.runIf(process.platform !== "win32")(
     await fs.writeFile(configured, "configured");
     await fs.writeFile(replacement, "replacement");
     await fs.symlink(configured, alias);
-    const cfg = freezeJsonSnapshot<OConfig>({ session: { store: configured } });
+    const cfg = freezeJsonSnapshot<AurotroneConfig>({ session: { store: configured } });
     const targets = admissionTargets([{ agentId: "main", storePath: alias }]);
     await withAgentDatabaseStartupAdmission(async () => {
       const options = admissionOptions(state.env);
@@ -146,7 +146,7 @@ it.runIf(process.platform !== "win32")(
       await fs.unlink(alias);
       await fs.symlink(replacement, alias);
       expect(applyAdmission(cfg, options, targets).durableTargets).toEqual([]);
-      const next = freezeJsonSnapshot<OConfig>({ session: { store: replacement } });
+      const next = freezeJsonSnapshot<AurotroneConfig>({ session: { store: replacement } });
       expect(applyAdmission(next, options, targets)).toBe(targets);
     });
   },
@@ -164,14 +164,14 @@ it.runIf(process.platform !== "win32").for([
     const brokenDir = state.statePath("broken-agent");
     const broken =
       layout === "shared"
-        ? path.join(brokenDir, "o-agent.sqlite")
+        ? path.join(brokenDir, "aurotrone-agent.sqlite")
         : state.statePath("broken.sqlite");
     await fs.mkdir(brokenDir);
     await fs.writeFile(healthy, "healthy");
     await fs.writeFile(broken, "unreadable");
     const aliases = [state.statePath("alias.sqlite"), state.statePath("second-alias.sqlite")];
     await Promise.all(aliases.map((alias) => fs.symlink(healthy, alias)));
-    const cfg = freezeJsonSnapshot<OConfig>({
+    const cfg = freezeJsonSnapshot<AurotroneConfig>({
       agents: { entries: { broken: { agentDir: brokenDir }, main: {} } },
       session: { store: layout === "shared" ? healthy : state.statePath("{agentId}.sqlite") },
     });
@@ -224,11 +224,11 @@ it("lists main sessions without opening a nested native database as its director
   await fs.mkdir(path.dirname(legacy), { recursive: true });
   await fs.writeFile(legacy, "{}");
   seed({ agentId: "main", sessionKey: mainSession }, "retained-session");
-  const { path: pathname } = openOAgentDatabase({
+  const { path: pathname } = openAurotroneAgentDatabase({
     agentId: "main",
-    path: path.join(agentDir, "o-agent.sqlite"),
+    path: path.join(agentDir, "aurotrone-agent.sqlite"),
   });
-  await closeOAgentDatabasesAsync(state.root);
+  await closeAurotroneAgentDatabasesAsync(state.root);
   revokeSqliteDatabaseAdmissionsForPath(pathname);
   await withAgentDatabaseStartupAdmission(async () => {
     await withResidentRows(cfg, async (_projection, list) => {
@@ -242,15 +242,15 @@ it("lists main sessions without opening a nested native database as its director
 it("lists admitted sessions across cached targets while preserving a refused database", async ({
   state,
 }) => {
-  const cfg: OConfig = { agents: { entries: { main: {}, cleaner: {} } } };
+  const cfg: AurotroneConfig = { agents: { entries: { main: {}, cleaner: {} } } };
   const read = () => loadCombinedStore(cfg, { configuredAgentsOnly: true }).store;
   for (const agentId of ["main", "cleaner"]) {
     seed({ agentId, sessionKey: `agent:${agentId}:main` }, `${agentId}-session`);
   }
   expect(Object.keys(read())).toHaveLength(2);
-  const copyPath = openOAgentDatabase({ agentId: "cleaner" }).path;
-  await closeOAgentDatabasesAsync(state.root);
-  closeOAgentDatabasesForTest();
+  const copyPath = openAurotroneAgentDatabase({ agentId: "cleaner" }).path;
+  await closeAurotroneAgentDatabasesAsync(state.root);
+  closeAurotroneAgentDatabasesForTest();
   revokeSqliteDatabaseAdmissionsForPath(copyPath);
   const { DatabaseSync } = requireNodeSqlite();
   const editMetadata = (version: number, agentId: string) => {
@@ -260,7 +260,7 @@ it("lists admitted sessions across cached targets while preserving a refused dat
     database.close();
   };
   const preflight = () =>
-    assertODatabasesReady({ config: cfg, env: state.env, operation: "gateway-startup" });
+    assertAurotroneDatabasesReady({ config: cfg, env: state.env, operation: "gateway-startup" });
   editMetadata(16, "main");
   await preflight();
   const refusal = readAgentDatabaseAdmissionRefusal("cleaner");
@@ -280,7 +280,7 @@ it("lists admitted sessions across cached targets while preserving a refused dat
   expect(scoped.diagnostics?.join("\n")).toContain(refusal?.reason);
   expect(await fs.readFile(copyPath)).toEqual(before);
 
-  await closeOAgentDatabasesAsync(state.root);
+  await closeAurotroneAgentDatabasesAsync(state.root);
   revokeSqliteDatabaseAdmissionsForPath(copyPath);
   editMetadata(AUROTRONE_AGENT_SCHEMA_VERSION, "cleaner");
   await preflight();
@@ -291,9 +291,9 @@ it.for(["ops", "main"])(
   "rechecks %s admission after reading a shared store through a different logical owner",
   async (refusedAgentId, { state }) => {
     const storePath = state.statePath("ops.sqlite");
-    openOAgentDatabase({ agentId: "main", path: storePath });
+    openAurotroneAgentDatabase({ agentId: "main", path: storePath });
     seed({ agentId: "ops", storePath, sessionKey: "agent:ops:main" }, "ops-session");
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { entries: { ops: {} } },
       session: { store: state.statePath("{agentId}.sqlite") },
     };
@@ -330,7 +330,7 @@ it("projects shared rows under their logical owner while retaining the physical 
   const cfg = config(["main", "ops", "worker"], { scope: "global", store: storePath });
   cfg.agents!.entries!.ops = { model: { primary: "openai/gpt-5.5" } };
   setRuntimeConfigSnapshot(cfg);
-  openOAgentDatabase({ agentId: "main", path: storePath });
+  openAurotroneAgentDatabase({ agentId: "main", path: storePath });
   for (const sessionKey of ["global", "unknown", "agent:worker:task"]) {
     seed(
       { agentId: sessionKey.startsWith("agent:") ? "worker" : "ops", sessionKey, storePath },
@@ -413,7 +413,7 @@ it.for([false, true])(
     const cfg = config(["main", "ops", "worker"], { store: storePath });
     if (alias) {
       const sqlitePath = state.statePath("shared.sqlite");
-      openOAgentDatabase({ agentId: "main", path: sqlitePath });
+      openAurotroneAgentDatabase({ agentId: "main", path: sqlitePath });
       await fs.symlink(sqlitePath, storePath);
     }
     for (const agentId of alias ? ["main"] : ["main", "ops"]) {
@@ -572,9 +572,9 @@ it.for([false, true])(
     const storePath = state.statePath("shared.sqlite");
     const cfg = config(["ops", "worker"], { store: storePath });
     const physicalPath = alias
-      ? path.join(state.agentDir("main"), "o-agent.sqlite")
+      ? path.join(state.agentDir("main"), "aurotrone-agent.sqlite")
       : storePath;
-    openOAgentDatabase({ agentId: "main", path: physicalPath });
+    openAurotroneAgentDatabase({ agentId: "main", path: physicalPath });
     if (alias) {
       await fs.symlink(physicalPath, storePath);
     }
@@ -605,7 +605,7 @@ it.for(["main", "unknown", "global"])(
     const storePath = state.statePath("shared.sqlite");
     const cfg = config(["main", "ops", "worker"], { scope: "global", mainKey, store: storePath });
     const write = storeSeed(storePath);
-    const database = openOAgentDatabase({ agentId: "main", path: storePath });
+    const database = openAurotroneAgentDatabase({ agentId: "main", path: storePath });
     setCanonicalSqliteSessionMainKey(database, mainKey);
     const qualifiedParent = `agent:ops:${mainKey}`;
     for (const sessionKey of ["global", "unknown", qualifiedParent]) {
@@ -640,7 +640,7 @@ it.for(["main", "unknown", "global"])(
 it("filters retired stores by canonical lineage owners without selecting an implicit agent", async ({
   state,
 }) => {
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: { ownership: "explicit", entries: { ops: {}, research: {} } },
     session: { store: state.statePath("agents", "{agentId}", "sessions", "sessions.json") },
   };
@@ -666,7 +666,7 @@ it("filters retired stores by canonical lineage owners without selecting an impl
 it("omits retained prompt payloads unless a caller opts into the full projection", async ({
   state: _state,
 }) => {
-  const cfg: OConfig = { agents: { entries: { main: {} } } };
+  const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
   replaceSessionEntrySync(
     { agentId: "main", sessionKey: "agent:main:main" },
     {

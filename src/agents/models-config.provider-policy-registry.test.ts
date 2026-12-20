@@ -16,7 +16,7 @@ afterEach(restoreMocksAndEnvs);
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 it("reuses prepared metadata while resolving an alias-owned provider policy", async () => {
-  vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", tempDirs.make("o-provider-policy-registry-"));
+  vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", tempDirs.make("aurotrone-provider-policy-registry-"));
   vi.stubEnv("AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR", "1");
   const snapshot = createPluginMetadataSnapshotFixture({
     plugins: [{ id: "xai", providers: ["xai"], providerAuthAliases: { "x-ai": "xai" } }],
@@ -56,7 +56,7 @@ it("reuses prepared metadata while resolving an alias-owned provider policy", as
   loadPolicy.mockClear();
   const plan = await planModelsJsonForTest({
     cfg: { models: { providers: {} } },
-    agentDir: "/tmp/o-provider-policy-registry-test/agent",
+    agentDir: "/tmp/aurotrone-provider-policy-registry-test/agent",
     env: {},
     pluginMetadataSnapshot: {
       ...snapshot,

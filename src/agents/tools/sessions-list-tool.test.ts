@@ -2,7 +2,7 @@ import "./sessions-list.mocks.test-support.js";
 import { Value } from "typebox/value";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { buildGatewaySessionRow } from "../../gateway/session-utils-row.js";
 import { createSessionsListTool } from "./sessions-list-tool.js";
 
@@ -23,7 +23,7 @@ function groupRow(key: string, classification: string, sessionId: string, peerKi
 function projectedRow(key: string, classification: string, extra: Record<string, unknown>) {
   return { key, kind: "direct", classification, ...extra };
 }
-function globalConfig(owned = true): OConfig {
+function globalConfig(owned = true): AurotroneConfig {
   return {
     session: { scope: "global" },
     agents: {

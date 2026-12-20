@@ -81,7 +81,7 @@ struct StaleGatewayServiceReplacement {
         let app = AppStateStore.shared
         let hostsLocalGateway = app.hostsLocalGatewayWithRemotePrimary
         let state = profile.stateDirectoryURL()
-        guard let buildID = bundle.infoDictionary?["ORuntimeBuildID"] as? String,
+        guard let buildID = bundle.infoDictionary?["AurotroneRuntimeBuildID"] as? String,
               let previous
         else { return nil }
         let appManaged = previous.usesAppManagedCLI
@@ -90,7 +90,7 @@ struct StaleGatewayServiceReplacement {
             hostsLocalGateway: hostsLocalGateway,
             isPaused: app.isPaused,
             launchAgentUsesManagedCLI: appManaged,
-            gatewayUpdateChannel: OConfigFile.gatewayUpdateChannel(),
+            gatewayUpdateChannel: AurotroneConfigFile.gatewayUpdateChannel(),
             installPolicy: CLIInstallPolicy.storedPolicy(),
             launchAgentWriteDisabled: GatewayLaunchAgentManager.isLaunchAgentWriteDisabled()),
             GatewayLaunchAgentManager.bundledRuntimeReplacementError(
@@ -112,7 +112,7 @@ struct StaleGatewayServiceReplacement {
         guard previous.matchesBundledRuntime(runtime) else { return true }
         if !previous.selectsRelease {
             guard let trial = Trial.read(in: state.appendingPathComponent("git-install/releases")) else { return false }
-            return trial.target == "releases/\(buildID)/o" && trial.phase != "rolled-back"
+            return trial.target == "releases/\(buildID)/aurotrone" && trial.phase != "rolled-back"
         }
         guard let authority = previous.serviceAuthority else { return false }
         let target = "gui/\(getuid())/\(authority.plist.deletingPathExtension().lastPathComponent)"
@@ -167,7 +167,7 @@ struct StaleGatewayServiceReplacement {
                 }
                 let repairFailure = Failure(
                     message: String(localized: "Aurotrone couldn’t repair your saved startup settings."),
-                    helpURL: URL(string: "https://docs.o.ai/platforms/mac/bundled-gateway#manual-recovery"))
+                    helpURL: URL(string: "https://docs.aurotrone.ai/platforms/mac/bundled-gateway#manual-recovery"))
                 do {
                     _ = try await run([
                         "gateway", "install", "--stage-only", "--force", "--runtime", "bun", "--runtime-path", bun,

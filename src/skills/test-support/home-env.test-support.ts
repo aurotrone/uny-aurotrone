@@ -4,16 +4,16 @@ import { deleteTestEnvValue, setTestEnvValue } from "../../test-utils/env.js";
 
 export type SkillsHomeEnvSnapshot = {
   previousHome: string | undefined;
-  previousOHome: string | undefined;
-  previousOStateDir: string | undefined;
+  previousAurotroneHome: string | undefined;
+  previousAurotroneStateDir: string | undefined;
   previousUserProfile: string | undefined;
 };
 
 export function setMockSkillsHomeEnv(fakeHome: string): SkillsHomeEnvSnapshot {
   const snapshot: SkillsHomeEnvSnapshot = {
     previousHome: process.env.HOME,
-    previousOHome: process.env.AUROTRONE_HOME,
-    previousOStateDir: process.env.AUROTRONE_STATE_DIR,
+    previousAurotroneHome: process.env.AUROTRONE_HOME,
+    previousAurotroneStateDir: process.env.AUROTRONE_STATE_DIR,
     previousUserProfile: process.env.USERPROFILE,
   };
   setTestEnvValue("HOME", fakeHome);
@@ -38,8 +38,8 @@ export async function restoreMockSkillsHomeEnv(
 ) {
   vi.restoreAllMocks();
   restoreEnvValue("HOME", snapshot.previousHome);
-  restoreEnvValue("AUROTRONE_HOME", snapshot.previousOHome);
-  restoreEnvValue("AUROTRONE_STATE_DIR", snapshot.previousOStateDir);
+  restoreEnvValue("AUROTRONE_HOME", snapshot.previousAurotroneHome);
+  restoreEnvValue("AUROTRONE_STATE_DIR", snapshot.previousAurotroneStateDir);
   restoreEnvValue("USERPROFILE", snapshot.previousUserProfile);
   await cleanup?.();
 }

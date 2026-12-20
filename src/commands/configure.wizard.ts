@@ -11,7 +11,7 @@ import { describeCodexNativeWebSearch } from "../agents/codex-native-web-search.
 import { formatCliCommand } from "../cli/command-format.js";
 import { readConfigFileSnapshotForWrite, resolveGatewayPort } from "../config/config.js";
 import { logConfigUpdated } from "../config/logging.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createChannelSetupHooks, setupChannels } from "../flows/channel-setup.js";
 import { validateGatewayPortInput } from "../gateway/gateway-config-prompts.shared.js";
 import { resolveGatewayProbeAuthSafeWithSecretInputs } from "../gateway/probe-auth.js";
@@ -60,10 +60,10 @@ type ConfigureSectionChoice = WizardSection | "__continue";
 const GATEWAY_HINT_PROBE_TIMEOUT_MS = 300;
 
 async function promptWebToolsConfig(
-  nextConfig: OConfig,
+  nextConfig: AurotroneConfig,
   prompter: ReturnType<typeof createClackPrompter>,
-): Promise<OConfig> {
-  type WebSearchConfig = NonNullable<NonNullable<OConfig["tools"]>["web"]>["search"];
+): Promise<AurotroneConfig> {
+  type WebSearchConfig = NonNullable<NonNullable<AurotroneConfig["tools"]>["web"]>["search"];
   const existingSearch = nextConfig.tools?.web?.search;
   const existingFetch = nextConfig.tools?.web?.fetch;
   const { isCodexNativeWebSearchRelevant } = await import("../agents/codex-native-web-search.js");
@@ -79,7 +79,7 @@ async function promptWebToolsConfig(
       "Web search lets your agent look things up online using the `web_search` tool.",
       "Codex-capable models can use native Codex web search.",
       "Other models use a separate web search provider, which you can configure here.",
-      "Docs: https://docs.o.ai/tools/web",
+      "Docs: https://docs.aurotrone.ai/tools/web",
     ].join("\n"),
     "Web search",
   );
@@ -162,7 +162,7 @@ async function promptWebToolsConfig(
           [
             "No web search providers are currently available under this plugin policy.",
             "Enable plugins or remove deny rules, then rerun configure.",
-            "Docs: https://docs.o.ai/tools/web",
+            "Docs: https://docs.aurotrone.ai/tools/web",
           ].join("\n"),
           "Web search",
         );
@@ -237,7 +237,7 @@ export async function runConfigureWizard(opts: { sections?: WizardSection[] }) {
       ownedConfigPathForWrite: prepared.writeOptions.ownedConfigPathForWrite,
     };
     const currentBaseHash = snapshot.hash;
-    const baseConfig: OConfig = snapshot.valid
+    const baseConfig: AurotroneConfig = snapshot.valid
       ? (snapshot.sourceConfig ?? snapshot.config)
       : {};
 
@@ -249,7 +249,7 @@ export async function runConfigureWizard(opts: { sections?: WizardSection[] }) {
           [
             ...snapshot.issues.map((iss) => terminalText`- ${iss.path}: ${iss.message}`),
             "",
-            "Docs: https://docs.o.ai/gateway/configuration",
+            "Docs: https://docs.aurotrone.ai/gateway/configuration",
           ].join("\n"),
           "Config issues",
         );
@@ -641,7 +641,7 @@ export async function runConfigureWizard(opts: { sections?: WizardSection[] }) {
       const remoteUrl = normalizeOptionalString(nextConfig.gateway?.remote?.url);
       if (remoteUrl) {
         note(
-          ["Remote Gateway:", remoteUrl, "Docs: https://docs.o.ai/gateway/remote"].join(
+          ["Remote Gateway:", remoteUrl, "Docs: https://docs.aurotrone.ai/gateway/remote"].join(
             "\n",
           ),
           "Gateway",
@@ -709,7 +709,7 @@ export async function runConfigureWizard(opts: { sections?: WizardSection[] }) {
         terminalText`Gateway WS: ${displayLinks.wsUrl}`,
         gatewayStatusLine,
         ...windowsFirewallLines,
-        "Docs: https://docs.o.ai/web/control-ui",
+        "Docs: https://docs.aurotrone.ai/web/control-ui",
       ].join("\n"),
       "Control UI",
     );

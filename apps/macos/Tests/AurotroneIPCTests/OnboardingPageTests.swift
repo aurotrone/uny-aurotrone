@@ -14,12 +14,12 @@ struct OnboardingPageTests {
         var handoffs: [OnboardingDashboardHandoff] = []
         let view = OnboardingView(
             state: state,
-            AurotroneIDService: NodeCompletionFixture(),
+            openAuroIDService: NodeCompletionFixture(),
             dashboardHandoffOpener: { handoffs.append($0) })
         await view.beginNodeInvitation()?.value
         #expect(view.canAdvanceFromFind == (existingMode == .remote))
         #expect(view.findPageAdvanceDecision.shouldProbe == (existingMode == .remote))
-        await view.AurotroneID.perform(.checkApproval)?.value
+        await view.openAuroID.perform(.checkApproval)?.value
         try #require(view.canAdvanceFromFind)
         #expect(view.findPageAdvanceDecision == .init(canAdvance: true, shouldProbe: false))
         if existingMode == .remote, ProcessInfo.processInfo.environment["AUROTRONE_ONBOARDING_RENDER_DIR"] != nil {
@@ -29,7 +29,7 @@ struct OnboardingPageTests {
                 label: "Verified node FIXTURE · unrelated remote primary · no live enrollment",
                 output: OnboardingRenderTests.outputDirectory())
         }
-        view.AurotroneID.cancel()
+        view.openAuroID.cancel()
         #expect(view.canAdvanceFromFind)
         #expect(view.pageOrder == [0, 4, 9])
         #expect(!view.isAISetupBlocking)
@@ -37,7 +37,7 @@ struct OnboardingPageTests {
         await view.beginNodeInvitation()?.value
         #expect(view.canAdvanceFromFind == (existingMode == .remote))
         #expect(view.findPageAdvanceDecision.shouldProbe == (existingMode == .remote))
-        await view.AurotroneID.perform(.checkApproval)?.value
+        await view.openAuroID.perform(.checkApproval)?.value
         #expect(view.canAdvanceFromFind)
         #expect(view.finish())
         #expect(handoffs.isEmpty)
@@ -47,7 +47,7 @@ struct OnboardingPageTests {
     func `unavailable invitation entry preserves an existing browser completion`() {
         let view = OnboardingView(
             state: AppState(preview: true),
-            AurotroneIDService: UnavailableOnboardingOIDService())
+            openAuroIDService: UnavailableOnboardingAurotroneIDService())
         view.savedBrowserGatewayName = "Existing browser Gateway"
         #expect(view.beginNodeInvitation() == nil)
         #expect(view.savedBrowserGatewayName == "Existing browser Gateway")
@@ -69,14 +69,14 @@ struct OnboardingPageTests {
 }
 
 @MainActor
-private struct NodeCompletionFixture: OnboardingOIDService {
+private struct NodeCompletionFixture: OnboardingAurotroneIDService {
     let unavailableReason: String? = nil
 
-    func start(_: OnboardingOIDIntent) async throws -> OnboardingOIDStep {
+    func start(_: OnboardingAurotroneIDIntent) async throws -> OnboardingAurotroneIDStep {
         .nodeConnection(auro: "node-fixture", connected: false)
     }
 
-    func perform(_: OnboardingOIDAction) async throws -> OnboardingOIDStep {
+    func perform(_: OnboardingAurotroneIDAction) async throws -> OnboardingAurotroneIDStep {
         .nodeConnection(auro: "node-fixture", connected: true)
     }
 

@@ -22,8 +22,8 @@ const selectorKeys = [
   "AUROTRONE_SYSTEMD_UNIT",
   "AUROTRONE_WINDOWS_TASK_NAME",
 ];
-const gatewaySelectors = ["ai.o.main", "o-gateway-main", "Aurotrone Gateway (main)"];
-const nodeSelectors = ["ai.o.node", "o-node.service", "Aurotrone Node"];
+const gatewaySelectors = ["ai.aurotrone.main", "aurotrone-gateway-main", "Aurotrone Gateway (main)"];
+const nodeSelectors = ["ai.aurotrone.node", "aurotrone-node.service", "Aurotrone Node"];
 
 function serviceEnv(selectors: string[], kind?: string, port?: string) {
   return inheritedEnv("main", {
@@ -151,16 +151,16 @@ describe("formatCliCommand", () => {
     ["aurotrone --dev doctor", { AUROTRONE_PROFILE: "dev" }],
     [
       "aurotrone doctor --fix",
-      { AUROTRONE_PROFILE: "  jbo  " },
-      "aurotrone --profile jbo doctor --fix",
+      { AUROTRONE_PROFILE: "  jbaurotrone  " },
+      "aurotrone --profile jbaurotrone doctor --fix",
     ],
     ["aurotrone gateway status --deep", { AUROTRONE_CONTAINER_HINT: "demo; rm -rf /" }],
-    ["npx o@2026.10.1 gateway status", { AUROTRONE_CONTAINER_HINT: "demo" }],
-    ["o@2026.10.1 doctor --fix", { AUROTRONE_PROFILE: "work" }],
-    ["o-2026.10.1 status", { AUROTRONE_CONTAINER_HINT: "demo" }],
-    ["o-update --help", { AUROTRONE_PROFILE: "work" }],
-    ["bunx o@latest doctor", { AUROTRONE_CONTAINER_HINT: "demo" }],
-    ["pnpm o@latest doctor", { AUROTRONE_PROFILE: "work" }],
+    ["npx aurotrone@2026.10.1 gateway status", { AUROTRONE_CONTAINER_HINT: "demo" }],
+    ["aurotrone@2026.10.1 doctor --fix", { AUROTRONE_PROFILE: "work" }],
+    ["aurotrone-2026.10.1 status", { AUROTRONE_CONTAINER_HINT: "demo" }],
+    ["aurotrone-update --help", { AUROTRONE_PROFILE: "work" }],
+    ["bunx aurotrone@latest doctor", { AUROTRONE_CONTAINER_HINT: "demo" }],
+    ["pnpm aurotrone@latest doctor", { AUROTRONE_PROFILE: "work" }],
     [
       "pnpm aurotrone plugins update telegram",
       { AUROTRONE_CONTAINER_HINT: "demo", AUROTRONE_PROFILE: "work" },

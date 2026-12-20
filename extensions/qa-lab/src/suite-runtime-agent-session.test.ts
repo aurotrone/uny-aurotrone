@@ -3,18 +3,18 @@ import { execFile } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
-import { resetPluginStateStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
-import { closeQaRuntimeStores, wrapPromptDataBlock } from "o/plugin-sdk/qa-runtime";
+import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { closeQaRuntimeStores, wrapPromptDataBlock } from "aurotrone/plugin-sdk/qa-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import {
   loadTranscriptEventsSync,
   upsertSessionEntry,
-} from "o/plugin-sdk/session-store-runtime";
-import { appendSessionTranscriptMessageByIdentity } from "o/plugin-sdk/session-transcript-runtime";
-import { appendSqliteSessionTranscriptEventForTest } from "o/plugin-sdk/sqlite-runtime-testing";
+} from "aurotrone/plugin-sdk/session-store-runtime";
+import { appendSessionTranscriptMessageByIdentity } from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { appendSqliteSessionTranscriptEventForTest } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { nestedToolActivityFixture } from "../test/nested-tool-activity-fixture.js";
 import { createQaBusState } from "./bus-state.js";
@@ -104,7 +104,7 @@ describe("qa suite runtime agent session helpers", () => {
     const { append, sessionKey } = await makeTranscript();
     const message = {
       ...textMessage("assistant", "Check the provider configuration.", 1),
-      __o: { mirrorOrigin: "codex-app-server", mirrorIdentity: "turn-1:assistant" },
+      __aurotrone: { mirrorOrigin: "codex-app-server", mirrorIdentity: "turn-1:assistant" },
     };
     await append({ ...message, stopReason: "error" });
     await expect(sessionApi.hasQaSessionModelOutput(env, sessionKey)).resolves.toBe(false);
@@ -140,7 +140,7 @@ describe("qa suite runtime agent session helpers", () => {
       type: "custom_message",
       id: "context",
       parentId: settlement.messageId,
-      customType: "o.runtime-context",
+      customType: "aurotrone.runtime-context",
       content: "Runtime context for the child.",
       display: false,
     });
@@ -151,7 +151,7 @@ describe("qa suite runtime agent session helpers", () => {
     };
     const readReply = (id: string) =>
       readSubagentHandoffReply(env, sessionKey, childKey, childReply, [
-        { ...reply, __o: { id } },
+        { ...reply, __aurotrone: { id } },
       ]);
     const report = await append(reply);
     assert(report);
@@ -281,7 +281,7 @@ describe("qa suite runtime agent session helpers", () => {
       textMessage("assistant", "The codename is ORBIT-10.", 200),
     ]);
 
-    await expect(fs.stat(qaPath("agent", "o-agent.sqlite"))).resolves.toBeDefined();
+    await expect(fs.stat(qaPath("agent", "aurotrone-agent.sqlite"))).resolves.toBeDefined();
     for (const file of ["sessions.json", `${sessionId}.jsonl`]) {
       await expect(fs.stat(qaPath("sessions", file))).rejects.toMatchObject({ code: "ENOENT" });
     }
@@ -313,7 +313,7 @@ describe("qa suite runtime agent session helpers", () => {
             database.close();
           }
         `,
-        qaPath("agent", "o-agent.sqlite"),
+        qaPath("agent", "aurotrone-agent.sqlite"),
         sessionKey,
         label,
       ]);
@@ -601,11 +601,11 @@ describe("qa suite runtime agent session helpers", () => {
       {
         ...call("inner", "qa_restart_wait", {}),
         idempotencyKey: `codex-app-server:${thread}:first:inner`,
-        __o: { mirrorOrigin: "codex-app-server" },
+        __aurotrone: { mirrorOrigin: "codex-app-server" },
       },
       {
         ...textMessage("user", "resume", 20),
-        __o: { mirrorOrigin: "codex-app-server", mirrorIdentity: "second:prompt" },
+        __aurotrone: { mirrorOrigin: "codex-app-server", mirrorIdentity: "second:prompt" },
       },
     ]);
     const cursor = (await transcript.read()).eventCursor;
@@ -709,7 +709,7 @@ describe("qa suite runtime agent session helpers", () => {
       }
       await transcript.append({
         ...textMessage("assistant", "private final text", 25),
-        __o: { runTerminal: true },
+        __aurotrone: { runTerminal: true },
         stopReason: "stop",
       });
     };
@@ -898,7 +898,7 @@ describe("qa suite runtime agent session helpers", () => {
     const mirror = (identity: string) => ({
       role: "assistant",
       content: "same visible reply",
-      __o: { mirrorIdentity: identity },
+      __aurotrone: { mirrorIdentity: identity },
     });
     const transcript = await makeTranscript([
       call("old-plan", "read", {}),

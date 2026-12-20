@@ -3,10 +3,10 @@ import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import type { WorkboardCard } from "@aurotrone/workboard-contract";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { MAX_DATE_TIMESTAMP_MS } from "o/plugin-sdk/number-runtime";
-import { resolveRuntimeWorkerUrl } from "o/plugin-sdk/process-runtime";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { MAX_DATE_TIMESTAMP_MS } from "aurotrone/plugin-sdk/number-runtime";
+import { resolveRuntimeWorkerUrl } from "aurotrone/plugin-sdk/process-runtime";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { PersistedWorkboardCard, WorkboardCardStore } from "./persistence-types.js";
 import { workboardSqliteBackendEntrypoint } from "./sqlite-backend-entrypoint.test-support.js";
@@ -179,7 +179,7 @@ describe("WorkboardStore", () => {
   });
 
   it("reports a reference cleanup conflict without overwriting a concurrent peer edit", async () => {
-    await using harness = createConcurrentSqliteHarness("o-workboard-delete-references-");
+    await using harness = createConcurrentSqliteHarness("aurotrone-workboard-delete-references-");
     const parent = await createCard(harness.host, "Selected parent");
     const child = await createCard(harness.host, "Selected child");
     const unrelated = await createCard(harness.host, "Unrelated");
@@ -219,7 +219,7 @@ describe("WorkboardStore", () => {
   it.each(["move", "archive", "delete"] as const)(
     "rejects stale %s when another host writes after read",
     async (action) => {
-      await using harness = createConcurrentSqliteHarness("o-workboard-action-cas-");
+      await using harness = createConcurrentSqliteHarness("aurotrone-workboard-action-cas-");
       const base = await createCard(harness.host, "Original", { status: "todo" });
       const options = { expectedUpdatedAt: base.updatedAt };
       const pause = harness.paused.pauseNextWrite();
@@ -244,7 +244,7 @@ describe("WorkboardStore", () => {
   it.each(["delete", "claim"] as const)(
     "rejects metadata after a foreign %s wins the comparison",
     async (change) => {
-      await using harness = createConcurrentSqliteHarness("o-workboard-metadata-guard-");
+      await using harness = createConcurrentSqliteHarness("aurotrone-workboard-metadata-guard-");
       const { operation, host, paused } = harness;
       const base = await createCard(host, "Guard metadata");
       const pause = paused.pauseNextWrite();
@@ -285,7 +285,7 @@ describe("WorkboardStore", () => {
   it.each([false, true])(
     "preserves the winning cross-host session capture with archived=%s",
     async (archived) => {
-      await using harness = createConcurrentSqliteHarness("o-workboard-capture-");
+      await using harness = createConcurrentSqliteHarness("aurotrone-workboard-capture-");
       const { operation: first, host: second, paused } = harness;
       const sessionKey = archived
         ? "agent:main:dashboard:archived-race"
@@ -327,7 +327,7 @@ describe("WorkboardStore", () => {
   );
 
   it("does not attach a claim after another host changes the running card's owner", async () => {
-    await using harness = createConcurrentSqliteHarness("o-workboard-running-claim-");
+    await using harness = createConcurrentSqliteHarness("aurotrone-workboard-running-claim-");
     const { operation, host, paused } = harness;
     const card = await createCard(host, "Running", { status: "running", agentId: "worker" });
     const pause = paused.pauseNextWrite();
@@ -342,7 +342,7 @@ describe("WorkboardStore", () => {
   });
 
   it("allows only one cross-host claim per owner", async () => {
-    await using harness = createConcurrentSqliteHarness("o-workboard-claim-race-");
+    await using harness = createConcurrentSqliteHarness("aurotrone-workboard-claim-race-");
     const { operation: first, host: second } = harness;
     const firstCard = await createCard(first, "First", { status: "ready", agentId: "worker" });
     const secondCard = await createCard(first, "Second", { status: "ready", agentId: "worker" });
@@ -358,7 +358,7 @@ describe("WorkboardStore", () => {
   });
 
   test("keeps SQLite files private, tables strict, and unresolved executions intact on reopen", async () => {
-    const dir = tempDirs.make("o-workboard-sqlite-");
+    const dir = tempDirs.make("aurotrone-workboard-sqlite-");
     const dbPath = path.join(dir, "workboard.sqlite");
     if (process.platform !== "win32") {
       fs.chmodSync(dir, 0o755);
@@ -418,7 +418,7 @@ describe("WorkboardStore", () => {
   });
 
   test("lists sqlite board summaries without hydrating card child rows", async () => {
-    const dbPath = path.join(tempDirs.make("o-workboard-summary-"), "workboard.sqlite");
+    const dbPath = path.join(tempDirs.make("aurotrone-workboard-summary-"), "workboard.sqlite");
     let cardId: string;
     {
       await using initial = openPersistentStore(dbPath);
@@ -448,7 +448,7 @@ describe("WorkboardStore", () => {
   });
 
   it("preserves legacy empty board appearance and persists explicit clears", async () => {
-    const dir = tempDirs.make("o-workboard-appearance-");
+    const dir = tempDirs.make("aurotrone-workboard-appearance-");
     const dbPath = path.join(dir, "workboard.sqlite");
     {
       await using store = openPersistentStore(dbPath);
@@ -1584,7 +1584,7 @@ describe("WorkboardStore", () => {
   });
 
   test("heals oversized notifications during timeout recovery without rewriting ready siblings", async () => {
-    const dbPath = path.join(tempDirs.make("o-workboard-notification-"), "workboard.sqlite");
+    const dbPath = path.join(tempDirs.make("aurotrone-workboard-notification-"), "workboard.sqlite");
     await using store = openPersistentStore(dbPath);
     const poisoned = await createCard(store, "Oversized notification", {
       status: "running",
@@ -2237,7 +2237,7 @@ describe("WorkboardStore", () => {
     { name: "raised cap", autoDecompose: true, cap: 2, includeSecond: true },
     { name: "disabled orchestration", autoDecompose: false, cap: 2, includeSecond: false },
   ])("applies current per-board orchestration settings between cards: $name", async (scenario) => {
-    await using harness = createConcurrentSqliteHarness("o-workboard-orchestration-");
+    await using harness = createConcurrentSqliteHarness("aurotrone-workboard-orchestration-");
     let resume = () => {};
     let pending: ReturnType<WorkboardStore["dispatch"]> | undefined;
     try {
@@ -2352,7 +2352,7 @@ describe("WorkboardStore", () => {
   });
 
   it("preserves new attachments when a deleted session card is recreated concurrently", async () => {
-    await using harness = createConcurrentSqliteHarness("o-workboard-delete-recreation-");
+    await using harness = createConcurrentSqliteHarness("aurotrone-workboard-delete-recreation-");
     const { operation, host, paused } = harness;
     let deletion: Promise<{ deleted: boolean }> | undefined;
     let resume: (() => void) | undefined;

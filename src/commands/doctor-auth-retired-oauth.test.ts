@@ -5,18 +5,18 @@ import { afterEach, beforeEach, expect, it } from "vitest";
 import { loadPersistedAuthProfileStore } from "../agents/auth-profiles/persisted.js";
 import { clearRuntimeAuthProfileStoreSnapshots } from "../agents/auth-profiles/runtime-snapshots.js";
 import { createDoctorPrompterFixture as makePrompter } from "../flows/doctor-health-context.test-support.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { maybeMigrateAuthProfileJsonStoresToSqlite } from "./doctor-auth-flat-profiles.js";
 
-let state: OTestState;
+let state: AurotroneTestState;
 const profileId = "openai-codex:legacy";
 const ref = {
-  source: "o-credentials",
+  source: "aurotrone-credentials",
   provider: "openai-codex",
   id: "0123456789abcdef0123456789abcdef",
 };
@@ -25,9 +25,9 @@ const accountId = "synthetic-account";
 const oauthProfile = { type: "oauth", provider: ref.provider, oauthRef: ref };
 
 beforeEach(async () => {
-  state = await createOTestState({
+  state = await createAurotroneTestState({
     layout: "home",
-    prefix: "o-doctor-retired-oauth-",
+    prefix: "aurotrone-doctor-retired-oauth-",
     env: { AUROTRONE_AGENT_DIR: undefined },
   });
 });
@@ -67,8 +67,8 @@ const readProfiles = () => loadPersistedAuthProfileStore(state.agentDir())?.prof
 
 afterEach(async () => {
   clearRuntimeAuthProfileStoreSnapshots();
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
   await state.cleanup();
 });
 
@@ -133,10 +133,10 @@ it.each([
     const primaryKeyPath = path.join(
       state.home,
       process.platform === "darwin"
-        ? "Library/Application Support/O"
+        ? "Library/Application Support/Aurotrone"
         : process.platform === "win32"
-          ? "AppData/Roaming/O"
-          : ".config/o",
+          ? "AppData/Roaming/Aurotrone"
+          : ".config/aurotrone",
       "auth-profile-secret-key",
     );
     if (format !== "plaintext" && format !== "missing-key") {

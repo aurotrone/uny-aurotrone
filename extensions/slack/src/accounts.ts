@@ -2,17 +2,17 @@ import {
   createAccountListHelpers,
   DEFAULT_ACCOUNT_ID,
   normalizeAccountId,
-  type OConfig,
-} from "o/plugin-sdk/account-resolution";
+  type AurotroneConfig,
+} from "aurotrone/plugin-sdk/account-resolution";
 import {
   mapAllowFromEntries,
   normalizeChannelDmPolicy,
   type ChannelDmPolicy,
-} from "o/plugin-sdk/channel-config-helpers";
-import type { SlackAccountConfig } from "o/plugin-sdk/config-contracts";
-import { resolveMarkdownTableMode } from "o/plugin-sdk/markdown-table-runtime";
-import { resolveAccountEntry } from "o/plugin-sdk/routing";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/channel-config-helpers";
+import type { SlackAccountConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { resolveMarkdownTableMode } from "aurotrone/plugin-sdk/markdown-table-runtime";
+import { resolveAccountEntry } from "aurotrone/plugin-sdk/routing";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { hasSlackAccountCredentialsFromConfig } from "./account-configured.js";
 import {
   buildSlackAccountSurfaceFields,
@@ -58,7 +58,7 @@ export function resolveSlackOperationToken(
   return account.config.userTokenReadOnly === false ? (botToken ?? userToken) : botToken;
 }
 
-export function hasImplicitDefaultSlackAccount(cfg: OConfig): boolean {
+export function hasImplicitDefaultSlackAccount(cfg: AurotroneConfig): boolean {
   return hasSlackAccountCredentialsFromConfig(cfg.channels?.slack, process.env);
 }
 
@@ -74,7 +74,7 @@ export const listSlackAccountIds = listAccountIds;
 export const resolveDefaultSlackAccountId = resolveDefaultAccountId;
 
 export function resolveSlackMarkdownOptions(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
 }) {
   return {
@@ -87,7 +87,7 @@ export function resolveSlackMarkdownOptions(params: {
 }
 
 function resolveSlackAccountConfig(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   accountId: string,
 ): SlackAccountConfig | undefined {
   return resolveAccountEntry(cfg.channels?.slack?.accounts, accountId);
@@ -117,7 +117,7 @@ function mergeSlackStreamingConfig(
 }
 
 export function mergeSlackAccountConfig(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   accountId: string,
 ): SlackAccountConfig {
   const accountConfig = resolveSlackAccountConfig(cfg, accountId);
@@ -130,7 +130,7 @@ export function mergeSlackAccountConfig(
 }
 
 export function resolveSlackAccountAllowFrom(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
 }): string[] | undefined {
   const accountId = normalizeAccountId(
@@ -143,7 +143,7 @@ export function resolveSlackAccountAllowFrom(params: {
 }
 
 export function resolveSlackConfigAccessorAccount(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
 }): SlackConfigAccessorAccount {
   const accountId = normalizeAccountId(
@@ -157,7 +157,7 @@ export function resolveSlackConfigAccessorAccount(params: {
 }
 
 export function resolveSlackAccountDmPolicy(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
 }): ChannelDmPolicy | undefined {
   const accountId = normalizeAccountId(
@@ -169,7 +169,7 @@ export function resolveSlackAccountDmPolicy(params: {
 }
 
 export function resolveSlackAccount(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
 }): ResolvedSlackAccount {
   const accountId = normalizeAccountId(
@@ -223,7 +223,7 @@ export function resolveSlackAccount(params: {
   };
 }
 
-export function listEnabledSlackAccounts(cfg: OConfig): ResolvedSlackAccount[] {
+export function listEnabledSlackAccounts(cfg: AurotroneConfig): ResolvedSlackAccount[] {
   return listSlackAccountIds(cfg)
     .map((accountId) => resolveSlackAccount({ cfg, accountId }))
     .filter((account) => account.enabled);

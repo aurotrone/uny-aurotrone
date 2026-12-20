@@ -5,7 +5,7 @@ import path from "node:path";
 import { formatCliCommand } from "../cli/command-format.js";
 import { sha256Hex } from "./crypto-digest.js";
 import { requireDirectorySync, syncDirectorySync } from "./directory-durability.js";
-import { resolveOPackageRoot } from "./o-root.js";
+import { resolveAurotronePackageRoot } from "./aurotrone-root.js";
 import {
   ImmutableRecoveryRuntimeReferenceSchema,
   type ImmutableRecoveryRuntimeReference,
@@ -75,7 +75,7 @@ function helperIdentity(file: string): string {
 function helperSource(runtime: string, copy: string, root: string): string {
   return `import fs from "node:fs";
 const runtime = ${JSON.stringify(runtime)};
-const entry = ${JSON.stringify(path.join(copy, "o.mjs"))};
+const entry = ${JSON.stringify(path.join(copy, "aurotrone.mjs"))};
 const root = ${JSON.stringify(root)};
 try {
   if (fs.realpathSync(process.execPath) !== runtime || typeof process.execve !== "function") {
@@ -140,7 +140,7 @@ export async function prepareImmutableRecoveryRuntime(params: {
       "Prepare immutable recovery only for enabled adoption without a pending operation.",
     );
   }
-  const source = await resolveOPackageRoot({ moduleUrl: import.meta.url });
+  const source = await resolveAurotronePackageRoot({ moduleUrl: import.meta.url });
   assertCurrent();
   const generation = [descriptor.current, record.prepared].find((entry) => entry?.path === source);
   if (!source || !generation) {

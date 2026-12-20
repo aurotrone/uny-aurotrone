@@ -3,7 +3,7 @@ import { normalizeGatewayClientId, normalizeGatewayClientMode } from "./client-i
 
 it.each([
   { raw: " CLI ", id: "cli", mode: "cli" },
-  { raw: " AUROTRONE-CONTROL-UI ", id: "o-control-ui", mode: undefined },
+  { raw: " AUROTRONE-CONTROL-UI ", id: "aurotrone-control-ui", mode: undefined },
   { raw: " BACKEND ", id: undefined, mode: "backend" },
   { raw: "unknown", id: undefined, mode: undefined },
   { raw: "", id: undefined, mode: undefined },

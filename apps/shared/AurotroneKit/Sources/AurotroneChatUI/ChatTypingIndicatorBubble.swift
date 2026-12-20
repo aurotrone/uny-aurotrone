@@ -2,7 +2,7 @@ import SwiftUI
 
 @MainActor
 struct ChatTypingIndicatorBubble: View {
-    @Environment(\.AurotroneAssistantRunContent) private var isRunContent
+    @Environment(\.openAuroAssistantRunContent) private var isRunContent
     private(set) var column = ChatTranscriptIconColumn()
     let showsAssistantAvatar: Bool
     #if os(iOS)
@@ -82,12 +82,12 @@ struct ChatTypingIndicatorBubble: View {
                         .truncationMode(.tail)
                 }
                 // One style in every state, the transcript's reading size, as the tool rows beside it.
-                .font(OChatTypography.transcriptBody)
+                .font(AurotroneChatTypography.transcriptBody)
                 .modifier(ChatTextShimmer(
                     active: !self.reduceMotion && self.hold.shown != nil,
                     base: Color(uiColor: .secondaryLabel),
-                    highlight: self.hold.shown == nil ? OChatTheme.muted
-                        : self.reduceMotion ? Color(uiColor: .secondaryLabel) : OChatTheme.assistantText))
+                    highlight: self.hold.shown == nil ? AurotroneChatTheme.muted
+                        : self.reduceMotion ? Color(uiColor: .secondaryLabel) : AurotroneChatTheme.assistantText))
                 .opacity(self.opacity)
                 #else
                 ChatWorkingAuroView().frame(width: self.column.width)

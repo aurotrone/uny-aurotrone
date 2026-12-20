@@ -1,6 +1,6 @@
 import path from "node:path";
 import { getRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { visitConfigValueTree } from "../config/value-tree.js";
 import { resolveUserPath } from "../infra/home-dir.js";
 
@@ -10,7 +10,7 @@ export async function cleanupGatewayRetiredPluginArtifacts(params: {
     warn: (message: string) => void;
   };
   startupInstallPaths: Iterable<string>;
-  startupConfig: OConfig;
+  startupConfig: AurotroneConfig;
   signal: AbortSignal;
   assertCurrent: () => void;
 }): Promise<void> {

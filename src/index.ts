@@ -2,11 +2,11 @@
 import { existsSync } from "node:fs";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
-import { resolveOCliInvocation, resolveOCliRespawn } from "../cli-invocation.mjs";
+import { resolveAurotroneCliInvocation, resolveAurotroneCliRespawn } from "../cli-invocation.mjs";
 import {
-  enableOCompileCache,
-  resolveOCompileCacheDirectory,
-  resolveOCompileCacheRespawnEnv,
+  enableAurotroneCompileCache,
+  resolveAurotroneCompileCacheDirectory,
+  resolveAurotroneCompileCacheRespawnEnv,
 } from "../node-compile-cache.mjs";
 import { forwardToReleaseLauncher } from "../release-launcher-forward.mjs";
 import { resolveCliArgvInvocation } from "./cli/argv-invocation.js";
@@ -41,7 +41,7 @@ if (
   !handledAdmission &&
   !existsSync(new URL("entry.ts", import.meta.url)) &&
   (existsSync(new URL(".aurotrone-lifecycle-pending", packageRootUrl)) ||
-    existsSync(new URL("dist/o-install-guard", packageRootUrl)))
+    existsSync(new URL("dist/aurotrone-install-guard", packageRootUrl)))
 ) {
   const { completePendingPackageLifecycle } = await import("./infra/package-lifecycle.js");
   try {
@@ -134,7 +134,7 @@ if (!isMain) {
 
 const shouldRunCli = isMain && !handledRootVersion && !handledAdmission;
 const compileCacheDirectory = shouldRunCli
-  ? resolveOCompileCacheDirectory({
+  ? resolveAurotroneCompileCacheDirectory({
       installRoot: fileURLToPath(packageRootUrl),
       foregroundGateway: isForegroundGatewayRunArgv(process.argv),
     })
@@ -143,13 +143,13 @@ const compileCacheRespawnEnv =
   shouldRunCli &&
   !isForegroundGmailRunArgv(process.argv) &&
   !shouldKeepNativeHookRelayInProcess(process.argv, process.platform)
-    ? resolveOCompileCacheRespawnEnv({
+    ? resolveAurotroneCompileCacheRespawnEnv({
         directory: compileCacheDirectory,
         foregroundGateway: isForegroundGatewayRunArgv(process.argv),
       })
     : undefined;
 if (compileCacheRespawnEnv) {
-  const { command, args } = resolveOCliInvocation({
+  const { command, args } = resolveAurotroneCliInvocation({
     entryPath: fileURLToPath(import.meta.url),
   });
   if (process.platform !== "win32" && process.execve && isForegroundGatewayRunArgv(process.argv)) {
@@ -157,14 +157,14 @@ if (compileCacheRespawnEnv) {
   }
   const { runRespawnedChild } = await import("../node-runtime-recovery.mjs");
   await runRespawnedChild(
-    resolveOCliRespawn({
+    resolveAurotroneCliRespawn({
       entryPath: fileURLToPath(import.meta.url),
       env: compileCacheRespawnEnv,
     }),
   );
 }
 if (shouldRunCli && !compileCacheRespawnEnv) {
-  enableOCompileCache({
+  enableAurotroneCompileCache({
     directory: compileCacheDirectory,
     foregroundGateway: isForegroundGatewayRunArgv(process.argv),
   });

@@ -6,7 +6,7 @@ import path from "node:path";
 import { expect, it, vi } from "vitest";
 import { createVitestResourceOwner } from "../../scripts/lib/vitest-resource-ownership.mts";
 import { resolveGatewayPort } from "../../src/config/paths.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import { resolveGatewayUrlOverride } from "../../src/gateway/client-bootstrap.js";
 import { reserveGatewayTestListener } from "../../src/gateway/test-helpers.listener.js";
 import { captureFullEnv, withEnvAsync } from "../../src/test-utils/env.js";
@@ -17,7 +17,7 @@ import {
 } from "../../src/test-utils/port-claims.js";
 import * as testPorts from "../../src/test-utils/ports.js";
 import { createFixtureLifetime } from "./fixture-lifetime.js";
-import { createOTestInstance } from "./o-test-instance.js";
+import { createAurotroneTestInstance } from "./aurotrone-test-instance.js";
 import { createDeferred, withTestTimeout } from "./promise.js";
 import { runQaGatewayFixture } from "./qa-gateway-cleanup.js";
 
@@ -85,7 +85,7 @@ function observeAcquisition(
     return allocated;
   });
   vi.spyOn(fs, "writeFile").mockImplementation(async (...args) => {
-    if (state.root && args[0] === path.join(state.root, "home", ".o", "o.json")) {
+    if (state.root && args[0] === path.join(state.root, "home", ".aurotrone", "aurotrone.json")) {
       if (stage !== "state") {
         await pause?.();
       }
@@ -126,7 +126,7 @@ it("closes an absent Gateway reservation while retaining its port claims", async
     return server;
   });
   const competitor = createServer((socket) => socket.destroy());
-  const instance = await createOTestInstance({
+  const instance = await createAurotroneTestInstance({
     name: "absent-gateway",
     reserveIdlePort: false,
   }).finally(() => serverSpy.mockRestore());
@@ -208,7 +208,7 @@ it.each(["child-process", "in-process"])(
         competitorClaim = undefined;
         vi.spyOn(testPorts, "getDeterministicFreePortBlock").mockResolvedValueOnce(competitorPort);
         if (kind === "child-process") {
-          const instance = await createOTestInstance({ name: "initial-listener-race" });
+          const instance = await createAurotroneTestInstance({ name: "initial-listener-race" });
           reserved = { port: instance.port, cleanup: () => instance.cleanup() };
         } else {
           const reservation = await reserveGatewayTestListener();
@@ -240,7 +240,7 @@ it.skipIf(process.platform !== "linux")(
       .trim()
       .split(/\s+/u)
       .map(Number);
-    const instance = await createOTestInstance({ name: "sandbox-port-allocation" });
+    const instance = await createAurotroneTestInstance({ name: "sandbox-port-allocation" });
     const sandbox = net.createServer();
     await runQaGatewayFixture(
       async () => {
@@ -279,7 +279,7 @@ it.each([
     : undefined;
   const lifetimeOwner = lifetimeRoot ? createVitestResourceOwner(lifetimeRoot) : undefined;
   const lifetime = lifetimeRoot ? createFixtureLifetime(lifetimeRoot) : undefined;
-  let acquired: Awaited<ReturnType<typeof createOTestInstance>> | undefined;
+  let acquired: Awaited<ReturnType<typeof createAurotroneTestInstance>> | undefined;
   let settled = false;
   const observed = observeAcquisition(
     stage,
@@ -308,7 +308,7 @@ it.each([
         : {},
   };
   const acquire = async () => {
-    acquired = await createOTestInstance(options);
+    acquired = await createAurotroneTestInstance(options);
     return acquired;
   };
   const acquisition = lifetime ? lifetime.run(acquire) : acquire();
@@ -390,14 +390,14 @@ it.each([
   const parent = readParentEndpoints();
   const inherited = endpoints("19702", inheritedUrl);
   await withEnvAsync(inherited, async () => {
-    const instance = await createOTestInstance({
+    const instance = await createAurotroneTestInstance({
       name: "endpoint-isolation",
       port,
       env: { ...explicit, AUROTRONE_SKIP_CRON: "0" },
     });
     await runQaGatewayFixture(
       async () => {
-        const config: OConfig = JSON.parse(await fs.readFile(instance.configPath, "utf8"));
+        const config: AurotroneConfig = JSON.parse(await fs.readFile(instance.configPath, "utf8"));
         const env = instance.env;
         expect(config.gateway?.port).toBe(instance.port);
         expect(instance).toMatchObject({ child: undefined, env: { AUROTRONE_SKIP_CRON: "0" } });

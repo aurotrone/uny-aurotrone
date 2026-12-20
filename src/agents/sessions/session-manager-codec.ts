@@ -18,7 +18,7 @@ import { selectSessionTranscriptLeafControlledPath } from "../../config/sessions
 import { MIN_READABLE_SESSION_VERSION } from "../../config/sessions/version.js";
 import { freezeJsonSnapshot } from "../../shared/immutable-data.js";
 import { projectModelContextMessages } from "../../shared/model-context-message.js";
-import { isOSubagentCompletionMirrorAssistantMessage } from "../../shared/transcript-only-o-assistant.js";
+import { isAurotroneSubagentCompletionMirrorAssistantMessage } from "../../shared/transcript-only-aurotrone-assistant.js";
 import type { SessionTreeEntry as CoreSessionTreeEntry } from "../runtime/index.js";
 import { generateSessionEntryId } from "./session-manager-id.js";
 import type {
@@ -175,7 +175,7 @@ export function collectSessionEntryChildren(
 export function isOutOfTurnHistoryEntry(entry: SessionEntry): boolean {
   return (
     isTalkRealtimeVoiceEntry(entry) ||
-    (entry.type === "message" && isOSubagentCompletionMirrorAssistantMessage(entry.message))
+    (entry.type === "message" && isAurotroneSubagentCompletionMirrorAssistantMessage(entry.message))
   );
 }
 

@@ -8,7 +8,7 @@ import {
   loadExactSessionEntryReadOnly,
   replaceSessionEntry,
 } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   createPluginStateKeyedStore,
   getPluginStateCapacity,
@@ -56,7 +56,7 @@ const sessionDirs = useSessionStoreTempDirs(
       await cleanup();
       clearRuntimeConfigSnapshot();
     }),
-  "o-codex-doctor-incident-",
+  "aurotrone-codex-doctor-incident-",
 );
 
 const stableKey = (sessionKey: string, agentId = "main") =>
@@ -73,7 +73,7 @@ describe("doctor incident-scale Codex binding repair", () => {
     const incidentStateDir = sessionDirs.make();
     vi.stubEnv("AUROTRONE_STATE_DIR", incidentStateDir);
     const env = process.env;
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { entries: { main: {} } },
       plugins: { entries: { codex: { enabled: true } } },
     };

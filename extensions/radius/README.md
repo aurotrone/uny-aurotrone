@@ -13,4 +13,4 @@ aurotrone models list --provider radius --refresh
 For API-key setups, use `--method api-key` or `RADIUS_API_KEY`.
 Requests use the selected organization's credits and policies.
 
-See [Radius setup and configuration](https://docs.o.ai/providers/radius).
+See [Radius setup and configuration](https://docs.aurotrone.ai/providers/radius).

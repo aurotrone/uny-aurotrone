@@ -44,7 +44,7 @@ async function expectJoin(
 
 beforeAll(async () => {
   resetPluginStateStoreForTests();
-  stateDir = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "o-join-intro-")));
+  stateDir = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-join-intro-")));
   vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
 });
 

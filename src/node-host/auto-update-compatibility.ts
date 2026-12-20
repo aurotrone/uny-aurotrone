@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
 import { normalizeNullableString } from "@aurotrone/normalization-core/string-coerce";
-import { resolveOCliInvocation } from "../../cli-invocation.mjs";
+import { resolveAurotroneCliInvocation } from "../../cli-invocation.mjs";
 import { tryReadJson } from "../infra/json-files.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { statIfExists } from "../infra/path-existence.js";
@@ -16,22 +16,22 @@ import {
 import { prepareSqliteReadOnlyLocation } from "../infra/sqlite-snapshot-source.js";
 import { prepareGitCandidateNodeRuntime } from "../infra/update-runner-git-node-preflight.js";
 import { runCommandWithTimeout } from "../process/exec.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/o-agent-db-contract.js";
-import { readAgentDatabasePreflightTargets } from "../state/o-agent-db-registry.read.js";
-import { preflightODatabaseSchemas } from "../state/o-database-preflight.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
+import { readAgentDatabasePreflightTargets } from "../state/aurotrone-agent-db-registry.read.js";
+import { preflightAurotroneDatabaseSchemas } from "../state/aurotrone-database-preflight.js";
 import {
-  parsePackageOSchemaVersions,
-  type OSchemaVersions,
-} from "../state/o-schema-versions.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  parsePackageAurotroneSchemaVersions,
+  type AurotroneSchemaVersions,
+} from "../state/aurotrone-schema-versions.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 
 const MANUAL_UPDATE_GUIDANCE =
   "Update Aurotrone manually with aurotrone update, then restart the node.";
 
 export function assertNodeRuntimeSchemaVersions(
-  schemaVersions: OSchemaVersions | undefined,
-): asserts schemaVersions is OSchemaVersions {
+  schemaVersions: AurotroneSchemaVersions | undefined,
+): asserts schemaVersions is AurotroneSchemaVersions {
   if (
     schemaVersions?.state !== AUROTRONE_STATE_SCHEMA_VERSION ||
     schemaVersions.agent !== AUROTRONE_AGENT_SCHEMA_VERSION
@@ -44,7 +44,7 @@ export function assertNodeRuntimeSchemaVersions(
 
 export async function readNodeRuntimeUpdateManifest(packageRoot: string): Promise<{
   version: string;
-  schemaVersions: OSchemaVersions;
+  schemaVersions: AurotroneSchemaVersions;
 }> {
   const manifest = asNullableRecord(
     await tryReadJson<unknown>(path.join(packageRoot, "package.json"), { maxBytes: 1024 * 1024 }),
@@ -53,10 +53,10 @@ export async function readNodeRuntimeUpdateManifest(packageRoot: string): Promis
   if (manifest?.name !== "aurotrone" || !version) {
     throw new Error("Node auto-update candidate has no valid Aurotrone package manifest.");
   }
-  const schemaVersions = parsePackageOSchemaVersions(manifest);
+  const schemaVersions = parsePackageAurotroneSchemaVersions(manifest);
   assertNodeRuntimeSchemaVersions(schemaVersions);
   for (const relativePath of [
-    "o.mjs",
+    "aurotrone.mjs",
     "node-host-launcher.mjs",
     "dist/node-host-launcher-bootstrap.js",
   ]) {
@@ -91,7 +91,7 @@ export async function assertNodeRuntimeUpdateCompatible(params: {
     );
   }
   const env = { ...process.env, AUROTRONE_STATE_DIR: params.stateDir };
-  const current = await preflightODatabaseSchemas({
+  const current = await preflightAurotroneDatabaseSchemas({
     env,
     signal: params.signal,
     supportedVersions: schemaVersions,
@@ -107,7 +107,7 @@ export async function assertNodeRuntimeUpdateCompatible(params: {
       : "existing databases require migration or repair.";
     throw new Error(`Node auto-update deferred: ${reason} ${MANUAL_UPDATE_GUIDANCE}`);
   }
-  const statePath = resolveOStateSqlitePath(env);
+  const statePath = resolveAurotroneStateSqlitePath(env);
   if (!(await statIfExists(statePath))) {
     return;
   }
@@ -131,7 +131,7 @@ export async function assertNodeRuntimeUpdateCompatible(params: {
         sourcePath,
         (await fs.stat(consolidated)).size,
       );
-      const invocation = resolveOCliInvocation({
+      const invocation = resolveAurotroneCliInvocation({
         execArgv: resolveRuntimeArgs(),
         entryPath: fileURLToPath(
           resolveExternalPackageRuntimeEntrypointUrl("cliLauncher", params.packageRoot),
@@ -156,8 +156,8 @@ export async function assertNodeRuntimeUpdateCompatible(params: {
       } catch {}
       const expectedSchema =
         agentId === undefined
-          ? "o.state-schema-preflight.v1"
-          : "o.agent-schema-preflight.v1";
+          ? "aurotrone.state-schema-preflight.v1"
+          : "aurotrone.agent-schema-preflight.v1";
       if (result.code !== 0 || report?.schema !== expectedSchema || report.status !== "exact") {
         const detail = normalizeNullableString(report?.reason) ?? result.stderr.trim();
         throw new Error(

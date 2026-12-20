@@ -14,7 +14,7 @@ import {
   resolveRuntimeWorkerArgv,
   resolveRuntimeWorkerUrl,
 } from "../../infra/runtime-worker-url.js";
-import { resolvePreferredOTmpDir } from "../../infra/tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../../infra/tmp-aurotrone-dir.js";
 import { createManagedHandoffLeaseStore } from "../../infra/update-managed-service-handoff-lease.js";
 import { createUpdateRun, getUpdateRun } from "../../infra/update-run-ledger.js";
 import {
@@ -22,9 +22,9 @@ import {
   requireNodeWorkerProcessIdentity,
 } from "../../node-host/node-worker-process-identity.js";
 import * as commandRunner from "../../process/exec.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/o-agent-db-contract.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/o-state-db-contract.js";
-import * as stateDatabase from "../../state/o-state-db.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/aurotrone-agent-db-contract.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-state-db-contract.js";
+import * as stateDatabase from "../../state/aurotrone-state-db.js";
 import { resolveTestNodeExecPath } from "../../test-utils/node-process.js";
 import { updateExecutorNativeEntrypoints } from "./update-command-executor-native-runtime.test-support.js";
 import { legacyFinalizeEntrypoint } from "./update-command-legacy-finalize-entrypoint.test-support.js";
@@ -78,7 +78,7 @@ async function closeLegacyFixture(command: LegacyCommand | undefined, release: (
   await fixture.verifyCleanup(async () => {
     assertLegacyCommandJoined(await command);
     release();
-    stateDatabase.closeOStateDatabase();
+    stateDatabase.closeAurotroneStateDatabase();
   });
 }
 
@@ -180,7 +180,7 @@ function runLegacyFinalizationScenario(scenario: (typeof scenarios)[number], sig
     const completed = endsWith("-completed");
     const refusedParent = scenario.includes("-wrong-") || endsWith("-registered-child");
     const normalTemp = file("normal-temp");
-    const workerTemp = file("o-update-migrated-fixture");
+    const workerTemp = file("aurotrone-update-migrated-fixture");
     const unsafePreferred = file("unavailable-preferred");
     if (scratchTemp) {
       fs.mkdirSync(normalTemp);
@@ -215,7 +215,7 @@ function runLegacyFinalizationScenario(scenario: (typeof scenarios)[number], sig
       }
       const originalEnv = ownedTemp ? { ...env, ...tempEnvironment(normalTemp) } : env;
       const leaseDirectory = scratchTemp
-        ? resolvePreferredOTmpDir({
+        ? resolvePreferredAurotroneTmpDir({
             preferredDir: unsafePreferred,
             tmpdir: () => normalTemp,
           })
@@ -403,7 +403,7 @@ function runLegacyFinalizationScenario(scenario: (typeof scenarios)[number], sig
       if (scratchTemp) {
         const workerLeasePath = path.join(
           workerTemp,
-          typeof process.getuid === "function" ? `o-${process.getuid()}` : "aurotrone",
+          typeof process.getuid === "function" ? `aurotrone-${process.getuid()}` : "aurotrone",
           "managed-update-handoffs.sqlite",
         );
         expect(fs.existsSync(workerLeasePath), details).toBe(false);
@@ -436,7 +436,7 @@ it.for(["joined", "uncertain"] as const)(
     const joined = createDeferred();
     const returnResult = createDeferred();
     const run = commandRunner.runUtf8CommandWithTimeout;
-    const closeDatabase = stateDatabase.closeOStateDatabase;
+    const closeDatabase = stateDatabase.closeAurotroneStateDatabase;
     const remove = fs.promises.rm;
     const events: string[] = [];
     let scratch = "";
@@ -497,7 +497,7 @@ it.for(["joined", "uncertain"] as const)(
         return { ...result, cleanup: cleanup === "uncertain" ? "uncertain" : result.cleanup };
       });
     });
-    vi.spyOn(stateDatabase, "closeOStateDatabase").mockImplementation(() => {
+    vi.spyOn(stateDatabase, "closeAurotroneStateDatabase").mockImplementation(() => {
       expect(leaseStore().read(root).kind).toBe("absent");
       expect(leaseStore().read(childKey).kind).toBe("absent");
       events.push("database-closed");

@@ -3,12 +3,12 @@ import { isDeepStrictEqual } from "node:util";
 import { isMainThread } from "node:worker_threads";
 import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
 import {
-  readOAgentDatabaseIdentity,
-  type OAgentDatabaseIdentity,
-} from "../../state/o-agent-db-identity.js";
-import { deferOAgentPostCommitPublication } from "../../state/o-agent-db.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
-import { supportsOAgentDatabaseExecution } from "../../state/o-agent-execution.js";
+  readAurotroneAgentDatabaseIdentity,
+  type AurotroneAgentDatabaseIdentity,
+} from "../../state/aurotrone-agent-db-identity.js";
+import { deferAurotroneAgentPostCommitPublication } from "../../state/aurotrone-agent-db.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { supportsAurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution.js";
 import { cloneEnvWithPlatformSemantics } from "../config-env-vars.js";
 import { resolveStateDir } from "../state-dir.js";
 import { isInternalSessionEffectsKey } from "./internal-session-key.js";
@@ -20,7 +20,7 @@ import type {
 import type { SessionCreationSnapshot } from "./session-accessor.sqlite-creation-read.js";
 import {
   captureNativeSessionWorkerDeletion,
-  runSqliteSessionDeletionTransaction as runOAgentWriteTransaction,
+  runSqliteSessionDeletionTransaction as runAurotroneAgentWriteTransaction,
 } from "./session-accessor.sqlite-deletion.js";
 import { prepareSessionIdentityPublication } from "./session-accessor.sqlite-identity.js";
 import { finalizeSessionEntryMaintenancePlansAfterWriterReleaseBestEffort } from "./session-accessor.sqlite-maintenance.js";
@@ -297,7 +297,7 @@ async function applySqliteSessionEntryReplacementProjection<T, TReplacement>(
     creation?.scope ??
     admission ??
     (isMainThread ? await prepareSqliteScope(target) : resolveSqliteScope(target));
-  scope.path ??= resolveOAgentSqlitePath(toDatabaseOptions(scope));
+  scope.path ??= resolveAurotroneAgentSqlitePath(toDatabaseOptions(scope));
   const preparedWrite = await runPreparedSqliteSessionWrite(
     scope,
     async (preparedScope) => {
@@ -314,16 +314,16 @@ async function applySqliteSessionEntryReplacementProjection<T, TReplacement>(
       const resolved = { ...preparedScope, env };
       const databaseOptions = {
         ...toDatabaseOptions(resolved),
-        path: resolveOAgentSqlitePath(toDatabaseOptions(resolved)),
+        path: resolveAurotroneAgentSqlitePath(toDatabaseOptions(resolved)),
       };
       const useWorker =
         creation !== undefined ||
         params.memberSourceRoleImport !== undefined ||
-        (isMainThread && supportsOAgentDatabaseExecution(databaseOptions));
+        (isMainThread && supportsAurotroneAgentDatabaseExecution(databaseOptions));
       const readNative = () =>
         withSqliteSessionDatabase(databaseOptions, (database) => ({
           ...readSessionEntryReplacementState(database, params),
-          databaseIdentity: readOAgentDatabaseIdentity(database).identity,
+          databaseIdentity: readAurotroneAgentDatabaseIdentity(database).identity,
         }));
       const absentCreation =
         creation &&
@@ -331,7 +331,7 @@ async function applySqliteSessionEntryReplacementProjection<T, TReplacement>(
         creation.creationSnapshot.targetEntry === undefined &&
         creation.creationSnapshot.legacyKeys.length === 0;
       const snapshot: SessionEntryReplacementState & {
-        databaseIdentity?: OAgentDatabaseIdentity;
+        databaseIdentity?: AurotroneAgentDatabaseIdentity;
       } = absentCreation
         ? {
             entries: [],
@@ -514,10 +514,10 @@ async function applySqliteSessionEntryReplacementProjection<T, TReplacement>(
                     owned,
                     resolved.env,
                     (source) => {
-                      const committed = runOAgentWriteTransaction(
+                      const committed = runAurotroneAgentWriteTransaction(
                         (database) => {
                           if (params.onLifecycleCommitted || params.onCommittedEntries) {
-                            deferOAgentPostCommitPublication(database, () => {
+                            deferAurotroneAgentPostCommitPublication(database, () => {
                               params.onCommittedEntries?.(
                                 result.current,
                                 result.patchDiffBaselines,

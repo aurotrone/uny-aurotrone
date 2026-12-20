@@ -3,8 +3,8 @@ import {
   formatErrorMessage,
   projectAgentHarnessTranscriptMessageForDisplay,
   type AgentMessage,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { createNativeSessionBindingScope } from "o/plugin-sdk/agent-harness-session-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createNativeSessionBindingScope } from "aurotrone/plugin-sdk/agent-harness-session-runtime";
 import type { CodexRunAttemptParams } from "./attempt-params.js";
 import { isMirroredAgentMessage } from "./transcript-mirror-attestation.js";
 import type { CodexCheckpointMirrorState } from "./transcript-mirror-write.js";

@@ -8,10 +8,10 @@ import { withDatabaseEngineSelection } from "../infra/database-engine/context.js
 import { createSqliteFamilyEngines } from "../infra/database-engine/selection-fixture.test-support.js";
 import type { DatabaseEngineSelection } from "../infra/database-engine/types.js";
 import { openRawDatabase } from "./database-preflight-fixtures.test-support.js";
-import { prestartGatewayStateSchemaReader } from "./o-agent-schema-inspection-worker.js";
-import { preflightODatabaseSchemas } from "./o-database-preflight.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
-import type { StateSchemaInspection } from "./o-state-schema-preflight.js";
+import { prestartGatewayStateSchemaReader } from "./aurotrone-agent-schema-inspection-worker.js";
+import { preflightAurotroneDatabaseSchemas } from "./aurotrone-database-preflight.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
+import type { StateSchemaInspection } from "./aurotrone-state-schema-preflight.js";
 
 type StateReply = { type: "stateBootstrap.inspect"; inspection: StateSchemaInspection };
 const stateRead = vi.hoisted(() => vi.fn<() => Promise<StateReply>>());
@@ -20,9 +20,9 @@ vi.mock("node:child_process", async (importOriginal) => {
   const actual = await importOriginal<typeof import("node:child_process")>();
   return { ...actual, fork: vi.fn(actual.fork) };
 });
-vi.mock("./o-state-db-readonly.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("./o-state-db-readonly.js")>()),
-  executeExistingOStateRead: stateRead,
+vi.mock("./aurotrone-state-db-readonly.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./aurotrone-state-db-readonly.js")>()),
+  executeExistingAurotroneStateRead: stateRead,
 }));
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
@@ -38,7 +38,7 @@ const stateReply = (): StateReply => ({
 
 function beginPreflight(agentEngine: "postgres" | "sqlite", signal?: AbortSignal) {
   const env = { AUROTRONE_STATE_DIR: tempDirs.make("preflight-prestart-") };
-  const statePath = resolveOStateSqlitePath(env);
+  const statePath = resolveAurotroneStateSqlitePath(env);
   fs.mkdirSync(path.dirname(statePath), { recursive: true });
   fs.writeFileSync(statePath, "synthetic PostgreSQL store anchor");
   const selection: DatabaseEngineSelection = {
@@ -46,7 +46,7 @@ function beginPreflight(agentEngine: "postgres" | "sqlite", signal?: AbortSignal
     postgres: { connection: "postgresql://unused.invalid/preflight", schemaPrefix: "preflight" },
   };
   return withDatabaseEngineSelection(selection, () =>
-    preflightODatabaseSchemas(
+    preflightAurotroneDatabaseSchemas(
       { env, signal, requireStartupMigrationReadiness: true },
       "runtime",
     ),
@@ -102,7 +102,7 @@ it("joins the unused PostgreSQL reader when startup aborts during state discover
 
 it("joins an early SQLite schema reader when startup ends before inspection", async () => {
   const env = { AUROTRONE_STATE_DIR: tempDirs.make("preflight-unused-state-reader-") };
-  const statePath = resolveOStateSqlitePath(env);
+  const statePath = resolveAurotroneStateSqlitePath(env);
   fs.mkdirSync(path.dirname(statePath), { recursive: true });
   {
     using database = openRawDatabase(statePath);

@@ -1,9 +1,9 @@
-import OKit
+import AurotroneKit
 import SwiftUI
 import UIKit
 import XCTest
 @testable import Aurotrone
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @MainActor
 final class ChatLiveListRowsTests: XCTestCase {
@@ -11,10 +11,10 @@ final class ChatLiveListRowsTests: XCTestCase {
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
             .first { $0.activationState == .foregroundActive })
         let previousKeyWindow = scene.keyWindow
-        let model = OChatViewModel(
+        let model = AurotroneChatViewModel(
             sessionKey: "main", transport: LocalFixtureChatTransport(fixture: .appleReviewDemo))
         let messages = ["Check the tests.", "Send the log."].map {
-            OChatMessage(role: "user", content: [.init(type: "text", text: $0)], timestamp: nil)
+            AurotroneChatMessage(role: "user", content: [.init(type: "text", text: $0)], timestamp: nil)
         }
         model.replaceMessages(messages)
         for message in messages {
@@ -22,7 +22,7 @@ final class ChatLiveListRowsTests: XCTestCase {
             model.outboxStatesByMessageID[message.id] = .queued
         }
         let window = UIWindow(windowScene: scene)
-        window.rootViewController = UIHostingController(rootView: OChatView(
+        window.rootViewController = UIHostingController(rootView: AurotroneChatView(
             viewModel: model, loadsOnAppear: false, showsComposer: false)
             .transaction { $0.disablesAnimations = true })
         window.makeKeyAndVisible()
@@ -63,7 +63,7 @@ final class ChatLiveListRowsTests: XCTestCase {
             }
         }
 
-        let model = OChatViewModel(
+        let model = AurotroneChatViewModel(
             sessionKey: "main", transport: LocalFixtureChatTransport(fixture: .appleReviewDemo))
         defer { model.detachTransport() }
         model.isLoadingOlderHistory = true
@@ -97,10 +97,10 @@ final class ChatLiveListRowsTests: XCTestCase {
         let previousKeyWindow = scene.windows.first(where: \.isKeyWindow)
         defer { previousKeyWindow?.makeKeyAndVisible() }
         for overlapping in [false, true] {
-            let model = OChatViewModel(
+            let model = AurotroneChatViewModel(
                 sessionKey: "main", transport: IOSGatewayChatTransport(gateway: GatewayNodeSession()))
             defer { model.detachTransport() }
-            let input = OChatMessage(
+            let input = AurotroneChatMessage(
                 role: "user",
                 content: [.init(type: "text", text: "Check the riverside route.")],
                 timestamp: nil,
@@ -124,7 +124,7 @@ final class ChatLiveListRowsTests: XCTestCase {
                 XCTAssertEqual(cells.last?.id, .live)
                 XCTAssertNil(cells.last?.group.runID)
             }
-            let host = UIHostingController(rootView: OChatView(
+            let host = UIHostingController(rootView: AurotroneChatView(
                 viewModel: model, loadsOnAppear: false, showsComposer: false)
                 .transaction { $0.disablesAnimations = true })
             let window = UIWindow(windowScene: scene)

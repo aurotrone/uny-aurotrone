@@ -18,7 +18,7 @@ import { loadBundledPluginFacade } from "../../src/test-utils/bundled-plugin-pub
 
 const flashId = "MiniMax-M3.1-Flash";
 const previewId = "MiniMax-M3.1-Flash-Preview";
-const profileId = "o/minimax-m31-flash";
+const profileId = "aurotrone/minimax-m31-flash";
 const repoRoot = path.resolve(import.meta.dirname, "../..");
 
 afterEach(() => vi.unstubAllGlobals());
@@ -55,7 +55,7 @@ async function expectPayload(
     const stream = await wrapped(
       {
         ...model,
-        api: hook === "wrapStreamFn" ? "anthropic-messages" : "o-provider-simple:synthetic",
+        api: hook === "wrapStreamFn" ? "anthropic-messages" : "aurotrone-provider-simple:synthetic",
       },
       { messages: [{ role: "user", content: "Hello", timestamp: 0 }] },
       {
@@ -89,7 +89,7 @@ it("carries the actual Flash profile through catalog, host selection, and both r
   const yaml = parseAgentProfileV2Yaml(
     fs.readFileSync(path.join(repoRoot, "extensions/minimax/model-profiles/m31-flash.yml"), "utf8"),
   );
-  expect(yaml.extends).toBe("o/base");
+  expect(yaml.extends).toBe("aurotrone/base");
   expect(yaml.appliesTo).toEqual({
     providers: ["minimax"],
     runtimes: ["embedded"],
@@ -101,10 +101,10 @@ it("carries the actual Flash profile through catalog, host selection, and both r
   const providerPolicySource = { providers: providers.map((provider) => ({ provider })) };
   for (const [providerId, modelId, expectedProfileId] of [
     ["minimax", flashId, profileId],
-    ["minimax", previewId, "o/base"],
-    ["minimax-portal", flashId, "o/base"],
-    ["minimax-cn", flashId, "o/base"],
-    ["minimax-portal-cn", flashId, "o/base"],
+    ["minimax", previewId, "aurotrone/base"],
+    ["minimax-portal", flashId, "aurotrone/base"],
+    ["minimax-cn", flashId, "aurotrone/base"],
+    ["minimax-portal-cn", flashId, "aurotrone/base"],
   ] as const) {
     const provider = requireRegisteredProvider(providers, providerId);
     const china = providerId.endsWith("-cn");
@@ -162,7 +162,7 @@ it("carries the actual Flash profile through catalog, host selection, and both r
         expect(resolved.origins["/behavior/chat/defaults/reasoning/level"]).toMatchObject({
           profileId,
           inherited: false,
-          packIdentity: "o/built-in",
+          packIdentity: "aurotrone/built-in",
         });
       }
       const params = {

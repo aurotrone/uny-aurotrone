@@ -10,8 +10,8 @@ import type { AuthHealthSummary } from "../../../src/agents/auth-health.js";
 import type { ProfileUsageStats } from "../../../src/agents/auth-profiles/types.js";
 import { waitForControlUiDocument } from "../../../src/commands/control-ui-handoff.js";
 import type { ModelAuthStatusResult } from "../../../src/gateway/server-methods/models-auth-status.types.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../../../src/state/o-state-db-contract.js";
-import { resolveOStateSqlitePath } from "../../../src/state/o-state-db.paths.js";
+import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../../../src/state/aurotrone-state-db-contract.js";
+import { resolveAurotroneStateSqlitePath } from "../../../src/state/aurotrone-state-db.paths.js";
 import { quotaRequestMode } from "../../../test/e2e/qa-lab/runtime/quota-reset-diagnostics.mjs";
 import {
   ACCOUNT_ID,
@@ -53,7 +53,7 @@ function clearSavedBlock(fixture: QuotaFixture): SavedClearReceipt {
     process.execPath,
     [
       script,
-      resolveOStateSqlitePath(fixture.gateway.env),
+      resolveAurotroneStateSqlitePath(fixture.gateway.env),
       fixture.profileId,
       fixture.gateway.configPath,
       String(AUROTRONE_SQLITE_BUSY_TIMEOUT_MS),

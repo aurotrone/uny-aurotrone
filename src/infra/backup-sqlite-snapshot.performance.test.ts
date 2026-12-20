@@ -5,10 +5,10 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createBackupResourcePlan } from "../commands/backup-resource-inventory.js";
 import {
-  closeOStateDatabase,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  closeAurotroneStateDatabase,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import {
   isolateBackupScratch,
   withBackupFixture,
@@ -44,14 +44,14 @@ beforeEach(() => {
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
-  closeOStateDatabase();
+  closeAurotroneStateDatabase();
 });
 
 describe.skipIf(process.platform === "win32")("backup SQLite discovery performance", () => {
   it.skipIf(process.getuid?.() === 0)(
     "skips unreadable excluded siblings of a protected config",
     async () => {
-      await withBackupFixture({ prefix: "o-backup-excluded-sibling-" }, async (state) => {
+      await withBackupFixture({ prefix: "aurotrone-backup-excluded-sibling-" }, async (state) => {
         await isolateBackupScratch(state);
         const configPath = state.statePath("tmp", "aurotrone.json");
         const excludedPath = state.statePath("tmp", "cache.bin");
@@ -77,10 +77,10 @@ describe.skipIf(process.platform === "win32")("backup SQLite discovery performan
   );
 
   it("keeps privacy admission proportional to worktree directories while archiving dirty files", async () => {
-    await withBackupFixture({ prefix: "o-backup-worktree-discovery-" }, async (state) => {
+    await withBackupFixture({ prefix: "aurotrone-backup-worktree-discovery-" }, async (state) => {
       await isolateBackupScratch(state);
-      openOStateDatabase({ env: state.env });
-      closeOStateDatabase();
+      openAurotroneStateDatabase({ env: state.env });
+      closeAurotroneStateDatabase();
 
       const worktreeRelative = "worktrees/repository/active";
       const worktree = state.statePath(worktreeRelative);
@@ -91,7 +91,7 @@ describe.skipIf(process.platform === "win32")("backup SQLite discovery performan
         sourceDirectories.map((directory) => fs.mkdir(directory, { recursive: true })),
       );
 
-      const globalDatabase = resolveOStateSqlitePath(state.env);
+      const globalDatabase = resolveAurotroneStateSqlitePath(state.env);
       const hardlinkAlias = path.join(worktree, "state-alias.sqlite");
       await fs.link(globalDatabase, hardlinkAlias);
       const pluginDatabase = path.join(worktree, "plugin-state", "owner.sqlite");

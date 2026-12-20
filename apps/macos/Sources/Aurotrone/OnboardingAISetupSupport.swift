@@ -1,7 +1,7 @@
 import Foundation
-import OChatUI
-import OKit
-import OProtocol
+import AurotroneChatUI
+import AurotroneKit
+import AurotroneProtocol
 
 extension OnboardingAISetupModel {
     static let setupDetectionRequestTimeoutMs = 40000
@@ -364,9 +364,9 @@ extension OnboardingAISetupModel {
 
         var startMethod: String {
             switch self {
-            case .auth: "o.setup.auth.start"
-            case .prepare: "o.setup.prepare.start"
-            case .activation: "o.setup.activate.start"
+            case .auth: "aurotrone.setup.auth.start"
+            case .prepare: "aurotrone.setup.prepare.start"
+            case .activation: "aurotrone.setup.activate.start"
             }
         }
     }
@@ -543,7 +543,7 @@ extension OnboardingAISetupModel {
         gateway: GatewayConnection,
         serverLease: GatewayConnection.ServerLease) async -> Double
     {
-        await gateway.supportsServerMethod("o.setup.activate.start", ifCurrentServerLease: serverLease) == true
+        await gateway.supportsServerMethod("aurotrone.setup.activate.start", ifCurrentServerLease: serverLease) == true
             ? OnboardingSystemAgentResumeStore.maximumActivationTimeoutMs
             : self.activationRequestTimeoutMs(for: kind)
     }
@@ -582,20 +582,20 @@ extension OnboardingAISetupModel {
             return Self.setupAdmissionIsBusy(response) || code == "UNKNOWN_METHOD" ||
                 (code == "INVALID_REQUEST" &&
                     (message.contains("unknown method") ||
-                        message.contains("invalid o.setup.activate params")))
+                        message.contains("invalid aurotrone.setup.activate params")))
         }
         return error is GatewayConnectAuthError ||
             error is GatewayTLSValidationError ||
-            error is OChatTransportSendError
+            error is AurotroneChatTransportSendError
     }
 
     static func setupAdmissionIsBusy(_ error: Error) -> Bool {
         guard let response = error as? GatewayResponseError else { return false }
         return [
-            "o.setup.activate",
-            "o.setup.activate.start",
-            "o.setup.auth.start",
-            "o.setup.prepare.start",
+            "aurotrone.setup.activate",
+            "aurotrone.setup.activate.start",
+            "aurotrone.setup.auth.start",
+            "aurotrone.setup.prepare.start",
         ].contains(response.method) &&
             response.code.uppercased() == "UNAVAILABLE" &&
             response.details["code"]?.value as? String == "SETUP_ADMISSION_BUSY"

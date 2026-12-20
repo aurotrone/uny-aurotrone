@@ -66,7 +66,7 @@ function smokeOptions(
     dependencyTarballs: [],
     registryPackageTarballs: [],
     json: false,
-    packageSpec: "o@latest",
+    packageSpec: "aurotrone@latest",
     platforms: new Set<Platform>([platform]),
     provider: "openai",
     updateTarget: "local-main",
@@ -144,7 +144,7 @@ function processFixture(onTestFinished: TestContext["onTestFinished"], graceful:
       removeDirs();
     });
   });
-  const root = dirs.make("o-parallels-npm-update-");
+  const root = dirs.make("aurotrone-parallels-npm-update-");
   const logPath = path.join(root, "fresh.log");
   const scriptPath = path.join(root, "lane.mjs");
   const readyPath = path.join(root, "ready");
@@ -303,7 +303,7 @@ it.each(["default", "explicit"] as const)(
     expect(result).toMatchObject({
       status: 0,
       stderr: "",
-      stdout: '{"schema":"o.parallels-prerequisite.v1","status":"ready","reason":null}\n',
+      stdout: '{"schema":"aurotrone.parallels-prerequisite.v1","status":"ready","reason":null}\n',
     });
     for (const value of [secret, "CUSTOM_ANTHROPIC_KEY", "anthropic/custom"]) {
       expect(`${result.stdout}${result.stderr}`).not.toContain(value);
@@ -312,7 +312,7 @@ it.each(["default", "explicit"] as const)(
 );
 
 it("blocks missing credentials before smoke-only validation or side effects", () => {
-  const root = tempDirs.make("o-parallels-prerequisite-");
+  const root = tempDirs.make("aurotrone-parallels-prerequisite-");
   const binDir = path.join(root, "bin");
   const marker = path.join(root, "side-effect");
   mkdirSync(binDir);
@@ -341,7 +341,7 @@ it("blocks missing credentials before smoke-only validation or side effects", ()
   expect(result).toMatchObject({
     status: 1,
     stdout:
-      '{"schema":"o.parallels-prerequisite.v1","status":"blocked","reason":"credential_missing"}\n',
+      '{"schema":"aurotrone.parallels-prerequisite.v1","status":"blocked","reason":"credential_missing"}\n',
     stderr: "",
   });
   expect(result.stdout).not.toContain("CUSTOM_MISSING_KEY");
@@ -353,27 +353,27 @@ it("accepts one prepared tarball target for update and fresh install", () => {
   expect(
     parseArgs([
       "--target-tarball",
-      "/tmp/o-candidate.tgz",
+      "/tmp/aurotrone-candidate.tgz",
       "--dependency-tarball",
-      "/tmp/o-ai-candidate.tgz",
+      "/tmp/aurotrone-ai-candidate.tgz",
       "--registry-package-tarball",
-      "/tmp/o-codex-candidate.tgz",
+      "/tmp/aurotrone-codex-candidate.tgz",
     ]),
   ).toMatchObject({
-    dependencyTarballs: ["/tmp/o-ai-candidate.tgz"],
-    registryPackageTarballs: ["/tmp/o-codex-candidate.tgz"],
-    targetTarball: "/tmp/o-candidate.tgz",
+    dependencyTarballs: ["/tmp/aurotrone-ai-candidate.tgz"],
+    registryPackageTarballs: ["/tmp/aurotrone-codex-candidate.tgz"],
+    targetTarball: "/tmp/aurotrone-candidate.tgz",
     updateTarget: "",
     freshTargetSpec: undefined,
   });
   expect(() =>
-    parseArgs(["--target-tarball", "/tmp/o-candidate.tgz", "--update-target", "beta"]),
+    parseArgs(["--target-tarball", "/tmp/aurotrone-candidate.tgz", "--update-target", "beta"]),
   ).toThrow("--target-tarball cannot be combined");
-  expect(() => parseArgs(["--dependency-tarball", "/tmp/o-ai-candidate.tgz"])).toThrow(
+  expect(() => parseArgs(["--dependency-tarball", "/tmp/aurotrone-ai-candidate.tgz"])).toThrow(
     "--dependency-tarball requires --target-tarball",
   );
   expect(() =>
-    parseArgs(["--registry-package-tarball", "/tmp/o-codex-candidate.tgz"]),
+    parseArgs(["--registry-package-tarball", "/tmp/aurotrone-codex-candidate.tgz"]),
   ).toThrow("--registry-package-tarball requires --target-tarball");
 });
 
@@ -406,7 +406,7 @@ it("stops the host artifact server when the wrapper fails mid-run", async () => 
 
   class FailingNpmUpdateSmoke extends NpmUpdateSmoke {
     protected override async makeRunTempDir(_prefix: string): Promise<string> {
-      return tempDirs.make("o-parallels-npm-update-");
+      return tempDirs.make("aurotrone-parallels-npm-update-");
     }
 
     protected override async runSteps(): Promise<void> {
@@ -431,12 +431,12 @@ it.runIf(process.platform !== "win32").each([
 ] as const)(
   "keeps the %s candidate registry available through gateway shutdown and the local turn (%s)",
   (platform, buildScript, listenerTool) => {
-    const root = tempDirs.make("o-parallels-update-registry-");
+    const root = tempDirs.make("aurotrone-parallels-update-registry-");
     const logPath = path.join(root, "registry.log");
     const lifecycleLog = path.join(root, "lifecycle.log");
     const gatewayOwner = path.join(root, "gateway-owner");
     const gatewayCommandLine =
-      "node /usr/local/lib/node_modules/o/o.mjs gateway run --bind loopback --port 18789 --force";
+      "node /usr/local/lib/node_modules/aurotrone/aurotrone.mjs gateway run --bind loopback --port 18789 --force";
     const registry = "http://192.0.2.2:48123";
     const script = buildScript({
       auth: TEST_AUTH,
@@ -444,7 +444,7 @@ it.runIf(process.platform !== "win32").each([
       npmRegistry: registry,
       updateTarget: "2026.7.1-beta.3",
     }).replaceAll(
-      `/tmp/o-parallels-${platform}-gateway.log`,
+      `/tmp/aurotrone-parallels-${platform}-gateway.log`,
       path.join(root, "gateway.log"),
     );
     const result = hostCommandRun(
@@ -556,7 +556,7 @@ it("restarts the Windows gateway only after its current launch exits with the ex
   expect(script).toContain("Select-String -Path $script:gatewayLogPath -SimpleMatch");
   expect(script).toContain("$script:gatewayRestartCount = 1");
   expect(script).not.toContain("$attempt -eq 4");
-  expect(script).not.toContain("Invoke-O gateway restart");
+  expect(script).not.toContain("Invoke-Aurotrone gateway restart");
 });
 
 it("keeps POSIX provider secrets out of executable command lines", () => {
@@ -581,7 +581,7 @@ it.each(["keyed", "nested"] as const)("accepts %s npm metadata for published tar
   expect(script).toContain("curl -fsSL --connect-timeout 10 --max-time 120 --retry 2");
   expect(script).toContain("timeoutMs: 150_000");
   const version = "2026.5.20-beta.1";
-  const tarball = `https://registry.example/o-${shape}.tgz`;
+  const tarball = `https://registry.example/aurotrone-${shape}.tgz`;
   const metadata =
     shape === "keyed"
       ? { "dist.tarball": tarball, gitHead: "abcdef0123456789" }
@@ -598,7 +598,7 @@ it("guards beta validation against cross-version harness checkouts", () => {
 
   expect(script).toContain("assertPublishedTargetMatchesHarnessCheckout");
   expect(script).toContain("readHarnessCheckoutVersion");
-  expect(script).toContain("AurotroneVersionFamily");
+  expect(script).toContain("openAuroVersionFamily");
   expect(script).toContain("AUROTRONE_PARALLELS_ALLOW_HARNESS_TARGET_MISMATCH");
   expect(script).toContain("checkout the matching release branch");
 });
@@ -624,7 +624,7 @@ it("bounds POSIX guest failure logs", () => {
   expect(scripts).toContain('print_log_tail "$output_file"');
   expect(scripts).toContain('print_log_tail "$gateway_log" >&2');
   expect(scripts).not.toContain('cat "$output_file"');
-  expect(scripts).not.toContain("cat /tmp/o-parallels-");
+  expect(scripts).not.toContain("cat /tmp/aurotrone-parallels-");
 });
 
 it.each([
@@ -648,7 +648,7 @@ it.each(["streaming", "oversized timeout"] as const)(
   "runs fresh commands with %s",
   async (mode) => {
     const streaming = mode === "streaming";
-    const logPath = path.join(tempDirs.make("o-parallels-npm-update-"), "fresh.log");
+    const logPath = path.join(tempDirs.make("aurotrone-parallels-npm-update-"), "fresh.log");
     const output: string[] = [];
 
     const code = await spawnLoggedCommand(
@@ -755,7 +755,7 @@ it("clears update stream timers when spawning the guest command fails", async ()
   const smoke = withEnv({ OPENAI_API_KEY: "test-key" }, () => new NpmUpdateSmoke(smokeOptions()));
 
   await expect(
-    smoke["runStreamingToJobLog"]("o-definitely-missing-command", [], 60 * 60 * 1000, {
+    smoke["runStreamingToJobLog"]("aurotrone-definitely-missing-command", [], 60 * 60 * 1000, {
       append: () => undefined,
       signal: new AbortController().signal,
     }),
@@ -773,14 +773,14 @@ it("cleans timed-out Windows background work", async () => {
   const commands = f.commands.join("\n---\n");
   const payloads = f.inputs.join("\n---\n");
   expect(commands).toContain("$pidPath");
-  expect(commands).toContain("function Write-OUtf8File");
+  expect(commands).toContain("function Write-AurotroneUtf8File");
   expect(commands).toContain("[System.Text.UTF8Encoding]::new($false)");
-  expect(payloads).toContain("Write-OUtf8File $exitPath '0'");
-  expect(payloads).toContain("Write-OUtf8File $donePath 'done'");
-  expect(payloads).toContain("Write-OUtf8File $pidPath ([string]$PID)");
+  expect(payloads).toContain("Write-AurotroneUtf8File $exitPath '0'");
+  expect(payloads).toContain("Write-AurotroneUtf8File $donePath 'done'");
+  expect(payloads).toContain("Write-AurotroneUtf8File $pidPath ([string]$PID)");
   expect(commands).toContain('cmd.exe /d /s /c start "" /b powershell.exe');
   expect(commands).toContain("icacls.exe $runDir /inheritance:r");
-  expect(commands).toContain("Stop-OBackgroundProcessTree ([int]$backgroundPid)");
+  expect(commands).toContain("Stop-AurotroneBackgroundProcessTree ([int]$backgroundPid)");
   expect(commands).toContain('Get-CimInstance Win32_Process -Filter "ParentProcessId=$ProcessId"');
   expect(commands).toContain(
     "Remove-Item -Path $scriptPath, $logPath, $donePath, $exitPath, $pidPath",
@@ -854,7 +854,7 @@ it.each([60_000, 100_000])(
       if (setupMs === 60_000) {
         await expect(result).resolves.toBeUndefined();
         expect(launches).toBe(1);
-        expect(f.commands.join("\n")).not.toContain("Stop-OBackgroundProcessTree");
+        expect(f.commands.join("\n")).not.toContain("Stop-AurotroneBackgroundProcessTree");
       } else {
         await expect(result).rejects.toThrow(
           "setup left insufficient time for the command deadline",
@@ -907,7 +907,7 @@ it("does not treat Windows background log text as completion control", async () 
   ).rejects.toThrow("windows background marker smuggle timed out");
 
   expect(f.commands.join("\n")).toContain(
-    "Stop-OBackgroundProcessTree ([int]$backgroundPid)",
+    "Stop-AurotroneBackgroundProcessTree ([int]$backgroundPid)",
   );
 });
 
@@ -941,7 +941,7 @@ it("drains completed Windows background logs before cleanup", async () => {
 
   expect(pollCount).toBe(1);
   expect(output.join("")).toContain("first chunk");
-  expect(f.commands.join("\n")).not.toContain("Stop-OBackgroundProcessTree");
+  expect(f.commands.join("\n")).not.toContain("Stop-AurotroneBackgroundProcessTree");
   expect(f.commands.join("\n")).toContain(
     "Remove-Item -Path $scriptPath, $logPath, $donePath, $exitPath, $pidPath",
   );
@@ -967,11 +967,11 @@ it("scrubs future plugin entries before invoking old same-guest updaters", () =>
   expect(windowsScript).toContain(
     "Remove-Item $nodeScriptPath -Force -ErrorAction SilentlyContinue",
   );
-  expect(windowsScript).toContain("Remove-FuturePluginEntries\nStop-OGatewayProcesses");
-  expect(script).toContain("scrub_future_plugin_entries\nstop_o_gateway_processes");
+  expect(windowsScript).toContain("Remove-FuturePluginEntries\nStop-AurotroneGatewayProcesses");
+  expect(script).toContain("scrub_future_plugin_entries\nstop_aurotrone_gateway_processes");
   expect(macosScript).toContain('AUROTRONE_BIN="$(resolve_required_command aurotrone)"');
   expect(macosScript).toContain("/usr/local/bin:/usr/local/sbin");
-  expect(macosScript).not.toContain("/opt/homebrew/bin/o");
+  expect(macosScript).not.toContain("/opt/homebrew/bin/aurotrone");
 });
 
 it("preserves bundled plugin inventory during updates while isolating POSIX gateway stops", () => {

@@ -25,13 +25,13 @@ function message(
   metadata: Record<string, unknown> = {},
   extra: Record<string, unknown> = {},
 ) {
-  return { role, content, __o: { id, ...metadata }, ...extra };
+  return { role, content, __aurotrone: { id, ...metadata }, ...extra };
 }
-function sequence<T extends { __o: object }>(messages: T[]) {
+function sequence<T extends { __aurotrone: object }>(messages: T[]) {
   return messages.map((entry, index) =>
     Object.assign(entry, {
       timestamp: 1_800_000_000_000 + index * 1000,
-      __o: Object.assign({}, entry["__o"], { seq: index + 1 }),
+      __aurotrone: Object.assign({}, entry["__aurotrone"], { seq: index + 1 }),
     }),
   );
 }
@@ -102,7 +102,7 @@ suite.define(() => {
         await thread.locator(".chat-group.user .chat-avatar:visible").first().waitFor();
         await thread.locator(".chat-group.assistant .chat-avatar:visible").first().waitFor();
         await page.locator(".sidebar-footer-bar__home").click();
-        const panel = page.locator('o-assistant-panel-content[destination="home"]');
+        const panel = page.locator('aurotrone-assistant-panel-content[destination="home"]');
         await panel.locator(".chat-group.assistant .chat-group-messages").first().waitFor();
         await replyButton(panel, "Replying to Jordan Lee").waitFor();
         if (process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR) {
@@ -191,7 +191,7 @@ suite.define(() => {
             runId: "adjacent-run",
             ...(replyKind === "explicit" ? { replyToId: "adjacent-prompt" } : {}),
           },
-          replyKind === "current" ? { oDelivery: { replyToCurrent: true } } : {},
+          replyKind === "current" ? { aurotroneDelivery: { replyToCurrent: true } } : {},
         ),
         message("new-prompt", "user", "Now check the release notes.", peer),
         message("older-answer", "assistant", "One more detail about the checklist.", {

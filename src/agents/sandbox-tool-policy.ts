@@ -2,7 +2,7 @@ import { uniqueStrings } from "@aurotrone/normalization-core/string-normalizatio
 import type { SandboxToolPolicy } from "./sandbox/types.js";
 
 export const IMPLICIT_ALLOW_ALL_FROM_ALSO_ALLOW = Symbol.for(
-  "o.toolPolicy.implicitAllowAllFromAlsoAllow",
+  "aurotrone.toolPolicy.implicitAllowAllFromAlsoAllow",
 );
 
 type SandboxToolPolicyConfig = {

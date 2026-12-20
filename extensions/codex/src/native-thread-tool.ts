@@ -1,16 +1,16 @@
 import { isDeepStrictEqual } from "node:util";
-import { resolveSessionAgentIdsStrict } from "o/plugin-sdk/agent-scope-runtime";
-import type { AnyAgentTool, PluginRuntime } from "o/plugin-sdk/core";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import { readStringParam } from "o/plugin-sdk/param-readers";
-import type { OPluginToolContext } from "o/plugin-sdk/plugin-entry";
-import type { captureSessionEntryCurrentCheckAsync } from "o/plugin-sdk/session-binding-runtime";
+import { resolveSessionAgentIdsStrict } from "aurotrone/plugin-sdk/agent-scope-runtime";
+import type { AnyAgentTool, PluginRuntime } from "aurotrone/plugin-sdk/core";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { readStringParam } from "aurotrone/plugin-sdk/param-readers";
+import type { AurotronePluginToolContext } from "aurotrone/plugin-sdk/plugin-entry";
+import type { captureSessionEntryCurrentCheckAsync } from "aurotrone/plugin-sdk/session-binding-runtime";
 import {
   asBoolean,
   asOptionalRecord,
   asSafeIntegerInRange,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { jsonResult } from "o/plugin-sdk/tool-results";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { jsonResult } from "aurotrone/plugin-sdk/tool-results";
 import { Type, type TProperties } from "typebox";
 import { CODEX_CONTROL_METHODS, type CodexControlMethod } from "./app-server/capabilities.js";
 import { readCodexPluginConfig } from "./app-server/config-parsing.js";
@@ -33,12 +33,12 @@ import { readCodexThreadForTool } from "./app-server/thread-history.js";
 import type { codexControlRequest, CodexControlRequestOptions } from "./command-rpc.js";
 
 const loadSessionBindingRuntime = createLazyRuntimeModule(
-  () => import("o/plugin-sdk/session-binding-runtime"),
+  () => import("aurotrone/plugin-sdk/session-binding-runtime"),
 );
 const loadCommandRpc = createLazyRuntimeModule(() => import("./command-rpc.js"));
 const loadAppServerRequest = createLazyRuntimeModule(() => import("./app-server/request.js"));
 const loadModelSessionRuntime = createLazyRuntimeModule(
-  () => import("o/plugin-sdk/model-session-runtime"),
+  () => import("aurotrone/plugin-sdk/model-session-runtime"),
 );
 const loadBindingConnection = createLazyRuntimeModule(
   () => import("./app-server/binding-connection.js"),
@@ -98,7 +98,7 @@ const CodexThreadsParamsSchema = Type.Union([
 
 type CodexThreadsToolOptions = {
   bindingStore: CodexAppServerBindingStore;
-  context: OPluginToolContext;
+  context: AurotronePluginToolContext;
   runtime: PluginRuntime;
   getPluginConfig: () => unknown;
   request?: typeof codexControlRequest;

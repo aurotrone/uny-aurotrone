@@ -1,4 +1,4 @@
-package ai.o.app
+package ai.aurotrone.app
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject

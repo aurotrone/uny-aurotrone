@@ -3,8 +3,8 @@ import {
   createCpuTrackedWorker,
   createPluginRuntimeProcessEntrypoint,
   resolveRuntimeWorkerUrl,
-} from "o/plugin-sdk/process-runtime";
-import { getResourceProfile } from "o/plugin-sdk/resource-profile";
+} from "aurotrone/plugin-sdk/process-runtime";
+import { getResourceProfile } from "aurotrone/plugin-sdk/resource-profile";
 import { pluginFilesLocation } from "./plugin-files.js";
 import type { RegistryOperations, RegistryRequest, RegistryResponse } from "./registry-host.js";
 import { KnowledgeRestartError } from "./restart-error.js";

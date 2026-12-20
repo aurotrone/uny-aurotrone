@@ -22,7 +22,7 @@ const MAX_SERVICES_PER_SESSION = 16;
 const MAX_SERVICES_PER_GATEWAY = 64;
 
 const reservations = resolveGlobalSingleton(
-  Symbol.for("o.execServiceReservations"),
+  Symbol.for("aurotrone.execServiceReservations"),
   () => new Set<{ scopeKey: string | undefined }>(),
 );
 
@@ -131,7 +131,7 @@ function adoptSurvivor(parent: ProcessSession, survivor: ReleasedProcess) {
           appendOutput(
             session,
             "stderr",
-            `\nO could not confirm that pid ${survivor.pid} stopped: ${outcome.reason}. It may still be running.\n`,
+            `\nAurotrone could not confirm that pid ${survivor.pid} stopped: ${outcome.reason}. It may still be running.\n`,
           );
         }
         return outcome;

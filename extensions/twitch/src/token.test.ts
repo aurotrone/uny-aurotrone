@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import type { OConfig } from "../api.js";
+import type { AurotroneConfig } from "../api.js";
 import { makeTwitchChannelTestConfig } from "./test-fixtures.js";
 import { resolveTwitchToken } from "./token.js";
 
@@ -8,7 +8,7 @@ describe("token", () => {
 
   const mockSimplifiedConfig = makeTwitchChannelTestConfig({
     accessToken: "oauth:config-token",
-  }) as unknown as OConfig;
+  }) as unknown as AurotroneConfig;
 
   afterEach(() => {
     if (originalAccessToken === undefined) {
@@ -32,7 +32,7 @@ describe("token", () => {
 
       const configWithEmptyToken = makeTwitchChannelTestConfig({
         accessToken: "",
-      }) as unknown as OConfig;
+      }) as unknown as AurotroneConfig;
 
       const result = resolveTwitchToken(configWithEmptyToken, "default");
 
@@ -48,7 +48,7 @@ describe("token", () => {
             accessToken: "",
           },
         },
-      }) as unknown as OConfig;
+      }) as unknown as AurotroneConfig;
 
       const result = resolveTwitchToken(configWithoutToken, "secondary");
 

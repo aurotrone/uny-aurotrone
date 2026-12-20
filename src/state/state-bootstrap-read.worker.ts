@@ -1,18 +1,18 @@
 import { getPostgresPhysicalFacts } from "../infra/database-engine/physical-facts.js";
 import { isPostgresSqlConnection, type EngineConnection } from "../infra/sql-connection.js";
 import { readRetainedAgentDeletionsFromDatabase } from "./agent-deletion-journal.read.js";
-import { readAgentDatabasePreflightTargets } from "./o-agent-db-registry.read.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./o-state-db-contract.js";
-import { inspectOStateOwnershipFromDatabase } from "./o-state-ownership.js";
+import { readAgentDatabasePreflightTargets } from "./aurotrone-agent-db-registry.read.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
+import { inspectAurotroneStateOwnershipFromDatabase } from "./aurotrone-state-ownership.js";
 import type {
   StateSchemaInspection,
   StateSchemaInspectionInput,
-} from "./o-state-schema-preflight.js";
+} from "./aurotrone-state-schema-preflight.js";
 
 export const stateBootstrapReadOperations = {
   "stateBootstrap.ownership": (input: { pathname: string }, db: EngineConnection) => ({
     type: "stateBootstrap.ownership" as const,
-    ownership: inspectOStateOwnershipFromDatabase(db, input.pathname),
+    ownership: inspectAurotroneStateOwnershipFromDatabase(db, input.pathname),
   }),
   "stateBootstrap.inspect": (input: StateSchemaInspectionInput, db: EngineConnection) => {
     const facts = isPostgresSqlConnection(db) ? getPostgresPhysicalFacts(db) : undefined;

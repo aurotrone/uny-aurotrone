@@ -1,7 +1,7 @@
 import { randomInt } from "node:crypto";
 import { configureAiTransportHost, getAiTransportHost } from "@aurotrone/ai";
 import type { ResponseStreamEvent } from "openai/resources/responses/responses.js";
-import type { Context, Model } from "o/plugin-sdk/llm";
+import type { Context, Model } from "aurotrone/plugin-sdk/llm";
 import { Type } from "typebox";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { OpenAIResponsesOptions } from "../../../packages/ai/src/transports/openai-responses-contracts.js";
@@ -93,7 +93,7 @@ describeLive("AgentSession Responses EOF live", () => {
       contextWindow: 200_000,
       maxTokens: 1024,
     } satisfies Model<"openai-responses">;
-    const root = tempDirs.make("o-responses-eof-live-");
+    const root = tempDirs.make("aurotrone-responses-eof-live-");
     const receipt = `RECEIPT_${randomInt(100_000, 1_000_000)}`;
     const record = vi.fn(async () => ({
       content: [{ type: "text" as const, text: receipt }],

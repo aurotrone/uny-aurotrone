@@ -12,7 +12,7 @@ import { createReplyPreviewResolver } from "./chat-reply-preview.ts";
 
 const alice = { id: "alice", name: "Alice" };
 function userPrompt(id: string, content: string, senderId: string, senderName: string) {
-  return { role: "user", content, __o: { id, senderId, senderName } };
+  return { role: "user", content, __aurotrone: { id, senderId, senderName } };
 }
 const prompt = userPrompt("prompt", "Original question", "alice", "Alice");
 const turnSource = { replyTurnSource: { key: "prompt-render-key", message: prompt } };
@@ -133,7 +133,7 @@ function draw(
 it("renders one recipient per group and navigates from the name by persisted ID", () => {
   const { row, onOpenReply } = draw(prompt, [
     { role: "assistant", content: "First answer" },
-    { role: "assistant", content: "Second answer", __o: { replyToId: "prompt" } },
+    { role: "assistant", content: "Second answer", __aurotrone: { replyToId: "prompt" } },
   ]);
   expect(container.querySelectorAll(".chat-reply-attribution--reply")).toHaveLength(1);
   expect(container.querySelector(".chat-reply-attribution--inline")).toBeNull();
@@ -148,7 +148,7 @@ it("renders one recipient per group and navigates from the name by persisted ID"
   expect(onOpenReply).toHaveBeenCalledWith("prompt");
 });
 
-const agentAnswer = { role: "assistant", content: "Earlier answer", __o: { id: "earlier" } };
+const agentAnswer = { role: "assistant", content: "Earlier answer", __aurotrone: { id: "earlier" } };
 const jordan = { id: "jordan", name: "Jordan" };
 const typedJordan = { ...jordan, identity: { type: "profile", id: "jordan" } } as const;
 
@@ -220,7 +220,7 @@ it.each([
             message: {
               role,
               content: "Reply",
-              __o: { id: "reply", replyToId: "earlier" },
+              __aurotrone: { id: "reply", replyToId: "earlier" },
             },
           },
         ],
@@ -382,10 +382,10 @@ it.each([
 );
 
 it("does not resolve a shared reply_to_current to a prompt without sender provenance", () => {
-  const unattributed = { role: "user", content: "Question", __o: { id: "current" } };
+  const unattributed = { role: "user", content: "Question", __aurotrone: { id: "current" } };
   draw(
     prompt,
-    [{ role: "assistant", content: "Answer", oDelivery: { replyToCurrent: true } }],
+    [{ role: "assistant", content: "Answer", aurotroneDelivery: { replyToCurrent: true } }],
     true,
     "group",
     {
@@ -411,7 +411,7 @@ it.each([
     const current = {
       role: "assistant",
       content: "Answer",
-      oDelivery: { replyToCurrent: true },
+      aurotroneDelivery: { replyToCurrent: true },
     };
     const bob = { key: "current-prompt-render-key", message: currentPrompt };
     const explicitOlder = finalTarget === "older" || !finalTarget;
@@ -452,7 +452,7 @@ it.each([
 
 it.each([
   {
-    source: { ...prompt, senderLabel: "Alice", __o: { id: "prompt", senderId: "user-123" } },
+    source: { ...prompt, senderLabel: "Alice", __aurotrone: { id: "prompt", senderId: "user-123" } },
     explicit: true,
   },
   { source: { role: "user", content: "Pending question" }, explicit: false },
@@ -495,7 +495,7 @@ function followUpGroup(
       {
         key,
         hasVisibleContent: true,
-        message: { role: "user", content: "Follow up", __o: { id: key, ...target } },
+        message: { role: "user", content: "Follow up", __aurotrone: { id: key, ...target } },
       },
     ],
   };
@@ -517,7 +517,7 @@ it.each([
     const source = {
       role,
       content: "The original answer",
-      __o: {
+      __aurotrone: {
         id: "inline-source",
         senderIdentity: identity,
         senderId: identity.id,
@@ -624,7 +624,7 @@ it.each(ownReplyCases)(
         role: "user",
         content: "Earlier question",
         ...(label ? { senderLabel: label } : {}),
-        __o: { id: "older", ...sender },
+        __aurotrone: { id: "older", ...sender },
       },
       shared,
       snapshot,

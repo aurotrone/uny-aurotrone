@@ -66,7 +66,7 @@ const layouts = [
 ] as const;
 
 it("exports history without selecting a checkout-local Git executable", async () => {
-  await withTempDir("o-git-history-executable-", async (dir) => {
+  await withTempDir("aurotrone-git-history-executable-", async (dir) => {
     const base = await source(dir, "sha1");
     await fs.writeFile(path.join(base.root, "file.txt"), "worker");
     await git(base.root, ["commit", "--quiet", "-am", "worker"]);
@@ -89,7 +89,7 @@ it("exports history without selecting a checkout-local Git executable", async ()
 
 it.each(layouts)("exports $format worker history from a standalone checkout", async (layout) => {
   const { format, clone } = layout;
-  await withTempDir("o-git-history-", async (dir) => {
+  await withTempDir("aurotrone-git-history-", async (dir) => {
     const base = await source(dir, format);
     const worker =
       process.platform === "win32" && format === "sha1"
@@ -121,7 +121,7 @@ it.each(layouts)("exports $format worker history from a standalone checkout", as
 });
 
 it("never lazily fetches through worker-controlled repository config", async () => {
-  await withTempDir("o-git-history-", async (dir) => {
+  await withTempDir("aurotrone-git-history-", async (dir) => {
     const base = await source(dir, "sha1");
     const worker = path.join(dir, "worker");
     const marker = path.join(dir, "executed");
@@ -149,7 +149,7 @@ it("never lazily fetches through worker-controlled repository config", async () 
 });
 
 it("does not follow a gitdir pointer to another repository", async () => {
-  await withTempDir("o-git-history-", async (dir) => {
+  await withTempDir("aurotrone-git-history-", async (dir) => {
     const base = await source(dir, "sha1");
     await fs.writeFile(path.join(base.root, "host.txt"), "host only");
     await git(base.root, ["add", "host.txt"]);
@@ -172,7 +172,7 @@ it("does not follow a gitdir pointer to another repository", async () => {
 it.each(["commondir", "alternates", "http-alternates", "objects-symlink"] as const)(
   "does not export worker history through %s metadata",
   async (layout) => {
-    await withTempDir("o-git-history-", async (dir) => {
+    await withTempDir("aurotrone-git-history-", async (dir) => {
       const base = await source(dir, "sha1");
       const worker = path.join(dir, "worker");
       await git(dir, ["clone", "--quiet", "--", base.root, worker]);

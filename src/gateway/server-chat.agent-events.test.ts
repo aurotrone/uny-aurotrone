@@ -1,5 +1,5 @@
 import { expectDefined } from "@aurotrone/normalization-core";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { Value } from "typebox/value";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { ChatEventSchema } from "../../packages/gateway-protocol/src/schema/logs-chat.js";
@@ -183,7 +183,7 @@ describe("agent event handler", () => {
         surface: "assistant_message",
         render: "url",
         title: id,
-        url: `/__o__/canvas/documents/${id}/index.html`,
+        url: `/__aurotrone__/canvas/documents/${id}/index.html`,
         viewId: id,
         sandbox: "scripts",
       },
@@ -1511,7 +1511,7 @@ describe("agent event handler", () => {
           message: {
             role: "assistant",
             content: [{ type: "text", text: "Saved partial reply" }],
-            __o: { runId, idempotencyKey: "saved-partial" },
+            __aurotrone: { runId, idempotencyKey: "saved-partial" },
             idempotencyKey: "saved-partial",
           },
         },
@@ -2171,7 +2171,7 @@ describe("agent event handler", () => {
       message: {
         role: "assistant",
         content: [{ type: "text", text: "Saved partial" }],
-        __o: { runId, idempotencyKey: "saved-partial" },
+        __aurotrone: { runId, idempotencyKey: "saved-partial" },
       },
     });
   });

@@ -6,9 +6,9 @@ import { resetDatabaseEngineSelectionForTest } from "../infra/database-engine/co
 import * as nodeSqlite from "../infra/node-sqlite.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
-  type OTestState,
-  withOTestState,
-} from "../test-utils/o-test-state.js";
+  type AurotroneTestState,
+  withAurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { prepareCliDatabaseEngine } from "./database-engine-selection.js";
 
 beforeEach(() => {
@@ -20,9 +20,9 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-async function expectUnselected(state: OTestState) {
+async function expectUnselected(state: AurotroneTestState) {
   expect(getDatabaseEngineSelection()).toBeUndefined();
-  await expect(fs.access(state.statePath("state", "o.sqlite"))).rejects.toMatchObject({
+  await expect(fs.access(state.statePath("state", "aurotrone.sqlite"))).rejects.toMatchObject({
     code: "ENOENT",
   });
 }
@@ -30,8 +30,8 @@ async function expectUnselected(state: OTestState) {
 const prepare = (...args: string[]) => prepareCliDatabaseEngine(["node", "aurotrone", ...args]);
 const commands = (...groups: string[]) =>
   groups.flatMap((group) => group.split("|").map((command) => (command ? command.split(" ") : [])));
-const withState = (run: (state: OTestState) => Promise<void>, env: NodeJS.ProcessEnv = {}) =>
-  withOTestState({ label: "cli-engine-selection", env }, run);
+const withState = (run: (state: AurotroneTestState) => Promise<void>, env: NodeJS.ProcessEnv = {}) =>
+  withAurotroneTestState({ label: "cli-engine-selection", env }, run);
 
 const database = {
   engine: "postgres",
@@ -78,7 +78,7 @@ describe("one-shot CLI engine selection", () => {
             },
           });
           await expect(
-            fs.access(state.statePath("state", "o.sqlite")),
+            fs.access(state.statePath("state", "aurotrone.sqlite")),
           ).rejects.toMatchObject({
             code: "ENOENT",
           });
@@ -192,7 +192,7 @@ describe("one-shot CLI engine selection", () => {
         } else {
           await fs.writeFile(state.configPath, `{"database":{"engine":"${engine}"}, broken`);
         }
-        const databasePath = state.statePath("state", "o.sqlite");
+        const databasePath = state.statePath("state", "aurotrone.sqlite");
         await fs.mkdir(state.statePath("state"), { recursive: true });
         await fs.writeFile(databasePath, "unopened synthetic store");
         const sqliteOpen = vi.spyOn(nodeSqlite, "openNodeSqliteDatabase");

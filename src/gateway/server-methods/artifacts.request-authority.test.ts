@@ -5,14 +5,14 @@ import {
   appendTranscriptMessage,
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resetAgentEventsForTest } from "../../infra/agent-events.js";
 import {
   getActiveGatewayRootWorkCount,
   resetGatewayWorkAdmission,
 } from "../../process/gateway-work-admission.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   captureGatewayDeviceRevocation,
   closeGatewayDeviceRevocation,
@@ -73,7 +73,7 @@ const registry = createGatewayMethodRegistry(
 const sessionKey = "agent:main:artifact-request-authority";
 const runId = "artifact-request-authority-run";
 const managedId = "artifact_managed_image_11111111-1111-4111-8111-111111111111";
-const agentConfig = (agentId: string): OConfig => ({
+const agentConfig = (agentId: string): AurotroneConfig => ({
   agents: {
     ownership: "explicit",
     defaults: { systemAgent: { agentId } },
@@ -87,7 +87,7 @@ async function exercise(
   secondPreparation = false,
   disclosureBoundary?: "transcript" | "managed" | "url",
 ) {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     await upsertSessionEntryCore(
       { agentId: "main", sessionKey },
@@ -132,7 +132,7 @@ async function exercise(
         ? {
             role: "assistant",
             content: [{ type: "image", artifactId: managedId, title: "managed.png" }],
-            __o: { seq: 2, runId },
+            __aurotrone: { seq: 2, runId },
           }
         : disclosureBoundary === "url"
           ? {
@@ -140,7 +140,7 @@ async function exercise(
               content: [
                 { type: "file", title: "result.txt", url: "https://example.invalid/result" },
               ],
-              __o: { seq: 2 },
+              __aurotrone: { seq: 2 },
             }
           : assistantFileMessage({ title: "result.txt" });
     boundaries.visit.mockImplementation(async (_scope, visit) => {
@@ -249,7 +249,7 @@ async function exercise(
       await outcome.catch(() => {});
       captured.release();
       closeGatewayDeviceRevocation(context);
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
     }
     expect(getActiveGatewayRootWorkCount()).toBe(0);
   });
@@ -257,7 +257,7 @@ async function exercise(
 
 describe("registered artifact request authority after session preparation", () => {
   it.each(methods)("uses the current system agent after preparing %s", async (method) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       let config = agentConfig("main");
       await state.writeConfig(config);
       setRuntimeConfigSnapshot(config);

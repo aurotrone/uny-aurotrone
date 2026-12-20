@@ -1,13 +1,13 @@
 import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
 import { normalizeUniqueStringEntriesLower } from "@aurotrone/normalization-core/string-normalization";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { parseDiagnosticEnvFlags } from "./diagnostic-flags-env.js";
 
 const DIAGNOSTICS_ENV = "AUROTRONE_DIAGNOSTICS";
 
 export function isDiagnosticFlagEnabled(
   flag: string,
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
   env: NodeJS.ProcessEnv = process.env,
 ): boolean {
   const configFlags = cfg?.diagnostics?.flags ?? [];

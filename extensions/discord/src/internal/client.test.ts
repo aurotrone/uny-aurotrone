@@ -1,5 +1,5 @@
 import { ComponentType, Routes } from "discord-api-types/v10";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Client } from "./client.js";
 import type { DiscordCommand } from "./commands.js";

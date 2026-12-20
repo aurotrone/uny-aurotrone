@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const prepareProof = vi.fn();
-vi.mock("../../../packages/o-id-protocol/src/index.js", async (load) => ({
+vi.mock("../../../packages/aurotrone-id-protocol/src/index.js", async (load) => ({
   ...(await load<object>()),
   prepareAuroReset: async () => ({ binding: { auroId: "auro" }, prepareProof }),
 }));

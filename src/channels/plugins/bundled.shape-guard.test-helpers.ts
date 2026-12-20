@@ -16,7 +16,7 @@ export function writeAlphaSdkAliasDistFixture(pluginDir: string, label: string) 
   fs.writeFileSync(
     path.join(pluginDir, "index.js"),
     [
-      'import { defineBundledChannelEntry } from "o/plugin-sdk/channel-entry-contract";',
+      'import { defineBundledChannelEntry } from "aurotrone/plugin-sdk/channel-entry-contract";',
       "export default defineBundledChannelEntry({",
       "  id: 'alpha',",
       "  name: 'Alpha',",

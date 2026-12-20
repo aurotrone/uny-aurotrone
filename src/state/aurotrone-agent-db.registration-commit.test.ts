@@ -1,16 +1,16 @@
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import type { OAgentDatabaseRegistrationCommit } from "./o-agent-db-contract.js";
-import { prepareOAgentDatabaseRegistrySnapshotRead as prepareSnapshot } from "./o-agent-db-registry-listing.js";
-import { registerOAgentDatabase } from "./o-agent-db-registry.js";
-import * as validation from "./o-agent-db-validation-cache.js";
-import { openOAgentDatabase } from "./o-agent-db.js";
-import { useRegistrationFixture } from "./o-agent-registration.test-support.js";
-import { closeOStateDatabaseAsync } from "./o-state-db-cache.js";
+import type { AurotroneAgentDatabaseRegistrationCommit } from "./aurotrone-agent-db-contract.js";
+import { prepareAurotroneAgentDatabaseRegistrySnapshotRead as prepareSnapshot } from "./aurotrone-agent-db-registry-listing.js";
+import { registerAurotroneAgentDatabase } from "./aurotrone-agent-db-registry.js";
+import * as validation from "./aurotrone-agent-db-validation-cache.js";
+import { openAurotroneAgentDatabase } from "./aurotrone-agent-db.js";
+import { useRegistrationFixture } from "./aurotrone-agent-registration.test-support.js";
+import { closeAurotroneStateDatabaseAsync } from "./aurotrone-state-db-cache.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "./o-state-db.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "./aurotrone-state-db.js";
 
 const { createFixture, observeStores } = useRegistrationFixture();
 
@@ -23,7 +23,7 @@ describe("agent registration commit publication", () => {
         { env: fixture.env },
         (mutation) => unrelated && mutation.sources.every((source) => source.agentId === "other"),
       ).read();
-      openOAgentDatabase({ agentId: "other", env: fixture.env });
+      openAurotroneAgentDatabase({ agentId: "other", env: fixture.env });
       let follow = true;
       const registration = fixture.capture({
         onRegistryChange(change) {
@@ -121,15 +121,15 @@ describe("agent registration commit publication", () => {
     (outcome) => {
       const fixture = createFixture();
       const { trace, facts } = observeStores(fixture.shared);
-      const witness = vi.fn((_receipt: OAgentDatabaseRegistrationCommit) => {
+      const witness = vi.fn((_receipt: AurotroneAgentDatabaseRegistrationCommit) => {
         trace.push({ kind: "commit", inTransaction: fixture.shared.db.isTransaction });
       });
 
       const rollback = new Error("rollback registration fixture");
       const write = () =>
-        runOStateWriteTransaction(
+        runAurotroneStateWriteTransaction(
           () => {
-            registerOAgentDatabase(fixture.target, { committed: witness });
+            registerAurotroneAgentDatabase(fixture.target, { committed: witness });
             expect(witness).not.toHaveBeenCalled();
             expect({ trace, facts }).toEqual({ trace: [], facts: [] });
             if (outcome === "ROLLBACK") {
@@ -171,7 +171,7 @@ describe("agent registration commit publication", () => {
     prepared.assertCurrent();
     expect(before.assertCurrent).toThrow("registry changed");
     expect(during.result).toEqual({ status: "available", entries: [] });
-    registerOAgentDatabase(fixture.target, {
+    registerAurotroneAgentDatabase(fixture.target, {
       committed: (receipt) => registration.recordCommitted(receipt),
     });
     expect(during.assertCurrent).toThrow("registry changed");
@@ -197,7 +197,7 @@ describe("agent registration commit publication", () => {
       throw refused;
     });
     const register = () =>
-      registerOAgentDatabase(
+      registerAurotroneAgentDatabase(
         reason === "import artifact"
           ? {
               ...fixture.target,
@@ -223,12 +223,12 @@ describe("agent registration commit publication", () => {
     const { trace } = observeStores(fixture.shared);
     const witness = vi.fn();
     const failure = new Error("validation publication failed after registration");
-    vi.spyOn(validation, "setOAgentDatabaseValidation").mockImplementationOnce(() => {
+    vi.spyOn(validation, "setAurotroneAgentDatabaseValidation").mockImplementationOnce(() => {
       throw failure;
     });
 
     expect(() =>
-      openOAgentDatabase(fixture.target, undefined, { committed: witness }),
+      openAurotroneAgentDatabase(fixture.target, undefined, { committed: witness }),
     ).toThrow(failure);
 
     expect(witness).toHaveBeenCalledExactlyOnceWith(fixture.receipt);
@@ -241,17 +241,17 @@ describe("agent registration commit publication", () => {
     const registration = fixture.capture();
     const local = observeStores(fixture.shared);
     registration.begin();
-    const witness = vi.fn((receipt: OAgentDatabaseRegistrationCommit) => {
+    const witness = vi.fn((receipt: AurotroneAgentDatabaseRegistrationCommit) => {
       registration.recordCommitted(receipt);
     });
-    registerOAgentDatabase(fixture.target, { committed: witness });
+    registerAurotroneAgentDatabase(fixture.target, { committed: witness });
     expect(witness).toHaveBeenCalledExactlyOnceWith(fixture.receipt);
     expect(local.trace).toEqual([{ kind: "stores", inTransaction: false }]);
     local.stop();
 
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     expect(() => fixture.admission.assertCurrent()).toThrow();
-    const current = openOStateDatabase({ env: fixture.env });
+    const current = openAurotroneStateDatabase({ env: fixture.env });
     const parent = observeStores(current);
     registration.finish();
     registration.finish();

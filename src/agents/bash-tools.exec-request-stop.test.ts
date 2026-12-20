@@ -21,8 +21,8 @@ import {
   resetSystemEventsForTest,
 } from "../infra/system-events.js";
 import { getProcessSupervisor } from "../process/supervisor/index.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { normalizeSessionDeliveryState } from "../utils/delivery-context.shared.js";
 import { captureExecRequestCancellation } from "./bash-process-control.js";
 import {
@@ -79,7 +79,7 @@ test.for([
 ] as const)(
   "stops the $sessionScope completion from $stopAt after process-record eviction (background=$background)",
   async ({ sessionScope, stopAt, background }, { signal, onTestFinished }) => {
-    const work = withOTestState(
+    const work = withAurotroneTestState(
       { label: "ordinary-exec-request-stop", env: { AUROTRONE_TEST_FAST: "0" } },
       async (state) => {
         const directory = state.workspaceDir;
@@ -113,7 +113,7 @@ test.for([
           });
         setRuntimeConfigSnapshot(config);
         await state.writeConfig(config);
-        openOStateDatabase();
+        openAurotroneStateDatabase();
         await replaceSessionEntry(continuation, {
           sessionId: continuation.sessionId,
           lifecycleRevision: "original",

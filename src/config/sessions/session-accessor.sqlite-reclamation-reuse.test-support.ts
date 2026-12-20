@@ -5,12 +5,12 @@ import { vi } from "vitest";
 import { createTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import * as workerAdmission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
-import { readOAgentDatabaseWorkerLeaseReceipt } from "../../state/o-agent-db-lifecycle.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
-import type { AgentDatabaseRequestExecutionSource } from "../../state/o-agent-execution-admission-contract.js";
-import * as nativeExecution from "../../state/o-agent-execution-native.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+import { readAurotroneAgentDatabaseWorkerLeaseReceipt } from "../../state/aurotrone-agent-db-lifecycle.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import type { AgentDatabaseRequestExecutionSource } from "../../state/aurotrone-agent-execution-admission-contract.js";
+import * as nativeExecution from "../../state/aurotrone-agent-execution-native.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import * as archiveWorker from "./session-accessor.sqlite-archive.js";
 import { loadSessionEntryReadOnly } from "./session-accessor.sqlite-entry.js";
 import { ensureSessionEntrySync } from "./session-accessor.sqlite-initial-entry.js";
@@ -30,7 +30,7 @@ export function createFixture(sessionIds = ["first", "second"], agentId = "main"
   for (const scope of scopes) {
     ensureSessionEntrySync(scope, { sessionId: scope.sessionId, updatedAt: 1 });
   }
-  const database = openOAgentDatabase(options);
+  const database = openAurotroneAgentDatabase(options);
   const plans = scopes.map((scope) =>
     createLifecycleArtifactReclamationPlan({
       agentId: "main",
@@ -57,7 +57,7 @@ export function observeReclamationWorkers(onSpawn?: (worker: Worker) => void) {
 }
 
 export function leasesFor(fixture: ReturnType<typeof createFixture>) {
-  return openOStateDatabase({ env: fixture.options.env })
+  return openAurotroneStateDatabase({ env: fixture.options.env })
     .db.prepare("SELECT lease_id FROM agent_database_leases WHERE path = ?")
     .all(fixture.database.path);
 }
@@ -65,7 +65,7 @@ export function leasesFor(fixture: ReturnType<typeof createFixture>) {
 export function createNativeReclamationSource(
   options: ReturnType<typeof createFixture>["options"],
 ): AgentDatabaseRequestExecutionSource {
-  const context = captureOStateWorkerContext(options);
+  const context = captureAurotroneStateWorkerContext(options);
   const assertCurrent = () => context.admission.assertCurrent();
   return {
     assertCurrent,
@@ -103,7 +103,7 @@ export function observeNativeGenerationRetirement(databasePath: string) {
 }
 
 export function observeReclamationLeaseReceipts(database: { agentId: string; path: string }) {
-  let admittedLeaseId = readOAgentDatabaseWorkerLeaseReceipt(database.path).leaseId;
+  let admittedLeaseId = readAurotroneAgentDatabaseWorkerLeaseReceipt(database.path).leaseId;
   let reclamationLeaseId: string | undefined;
   probe.admission(workerAdmission, (request, grant, admit) => {
     admit(request, grant);

@@ -5,7 +5,7 @@ import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { runGuidedOnboarding } from "../../../../dist/commands/onboard-guided.js";
 import { clearConfigCache } from "../../../../dist/config/config.js";
-import type { OConfig } from "../../../../dist/config/types.o.js";
+import type { AurotroneConfig } from "../../../../dist/config/types.aurotrone.js";
 import { createSqliteAuditRecordStore } from "../../../../dist/infra/sqlite-audit-record-store.js";
 import type { RuntimeEnv } from "../../../../dist/runtime.js";
 import {
@@ -25,7 +25,7 @@ import { runSystemAgent } from "../../../../dist/system-agent/system-agent.js";
 import { createE2eStateDir } from "../../../../scripts/e2e/lib/temp-state-dir.ts";
 import type { GuidedOrchestrationFixture } from "../../../../src/commands/onboard-guided-runtime.test-support.js";
 import type { GuidedOnboardingDeps } from "../../../../src/commands/onboard-guided.js";
-import type { OConfigWithLegacyRoster } from "../../../../src/config/legacy.roster.js";
+import type { AurotroneConfigWithLegacyRoster } from "../../../../src/config/legacy.roster.js";
 
 type SystemAgentFirstRunCommand = {
   id: string;
@@ -107,7 +107,7 @@ function countInferencePrompts(lines: string[]): number {
   return lines.filter((line) => line.includes(INFERENCE_PROBE_PROMPT)).length;
 }
 
-function resolveDefaultModel(config: OConfig): string | undefined {
+function resolveDefaultModel(config: AurotroneConfig): string | undefined {
   const model = config.agents?.defaults?.model;
   return typeof model === "string" ? model : model?.primary;
 }
@@ -214,11 +214,11 @@ async function runPackagedOneShot(
   }
 }
 
-async function runReleasedPendingRecovery(inferenceConfig: OConfig) {
-  const state = await createE2eStateDir("o-released-pending-", {});
+async function runReleasedPendingRecovery(inferenceConfig: AurotroneConfig) {
+  const state = await createE2eStateDir("aurotrone-released-pending-", {});
   assert(state.created, "released fixture requires its own state directory");
   state.registerExitCleanup();
-  const configPath = path.join(state.stateDir, "o.json");
+  const configPath = path.join(state.stateDir, "aurotrone.json");
   const workspace = path.join(state.stateDir, "approved-workspace");
   setEnvValue("AUROTRONE_STATE_DIR", state.stateDir);
   setEnvValue("AUROTRONE_CONFIG_PATH", configPath);
@@ -229,7 +229,7 @@ async function runReleasedPendingRecovery(inferenceConfig: OConfig) {
   const mainEntry = {
     models: { [releasedModel]: { agentRuntime: { id: "claude-cli" } } },
   };
-  const releasedConfig: OConfigWithLegacyRoster = {
+  const releasedConfig: AurotroneConfigWithLegacyRoster = {
     ...structuredClone(inferenceConfig),
     agents: { defaults, entries: { main: { default: true, ...mainEntry } } },
   };
@@ -263,7 +263,7 @@ async function runReleasedPendingRecovery(inferenceConfig: OConfig) {
   const doctor = await runPackagedCli(["doctor", "--fix", "--non-interactive"]);
   assert(doctor.code === 0, "packaged Doctor failed to migrate the released roster");
   clearConfigCache();
-  const migrated: OConfig = JSON.parse(await fs.readFile(configPath, "utf8"));
+  const migrated: AurotroneConfig = JSON.parse(await fs.readFile(configPath, "utf8"));
   const pending = readLocalOnboardingStateForConfig(configPath, migrated);
   assert(
     pending?.status === "pending" &&
@@ -282,7 +282,7 @@ async function runReleasedPendingRecovery(inferenceConfig: OConfig) {
     "--yes",
   ]);
   clearConfigCache();
-  const after: OConfig = JSON.parse(await fs.readFile(configPath, "utf8"));
+  const after: AurotroneConfig = JSON.parse(await fs.readFile(configPath, "utf8"));
   const owner = readLocalOnboardingStateForConfig(configPath, after);
   const mainPreserved = isDeepStrictEqual(after.agents?.entries, { main: mainEntry });
   console.log(
@@ -299,7 +299,7 @@ async function runReleasedPendingRecovery(inferenceConfig: OConfig) {
   );
   const output = `${result.stdout}\n${result.stderr}`;
   assert(
-    result.code === 0 && output.includes("[aurotrone] done: o.setup"),
+    result.code === 0 && output.includes("[aurotrone] done: aurotrone.setup"),
     `Aurotrone released pending recovery did not apply: ${output}`,
   );
   assert(
@@ -355,10 +355,10 @@ async function runGuidedFixture(
 
 async function main() {
   const spec = await readFirstRunSpec();
-  const tempState = await createE2eStateDir("o-system-agent-first-run-");
+  const tempState = await createE2eStateDir("aurotrone-system-agent-first-run-");
   tempState.registerExitCleanup();
   const stateDir = tempState.stateDir;
-  const configPath = process.env.AUROTRONE_CONFIG_PATH ?? path.join(stateDir, "o.json");
+  const configPath = process.env.AUROTRONE_CONFIG_PATH ?? path.join(stateDir, "aurotrone.json");
   const fakeBinDir = path.join(stateDir, "fake-claude-package", "bin");
   const promptLogPath = path.join(stateDir, "fake-claude-prompts.jsonl");
   setEnvValue("AUROTRONE_STATE_DIR", stateDir);
@@ -437,7 +437,7 @@ async function main() {
           typeof params.assertCommitPreconditions === "function",
         "guided onboarding did not authorize its pending workspace",
       );
-      const config = JSON.parse(await fs.readFile(configPath, "utf8")) as OConfig;
+      const config = JSON.parse(await fs.readFile(configPath, "utf8")) as AurotroneConfig;
       const owner = readLocalOnboardingStateForConfig(configPath, config);
       assert(
         owner?.status === "pending" &&
@@ -480,7 +480,7 @@ async function main() {
     activation.modelRef === EXPECTED_PERSISTED_MODEL,
     `activation selected the wrong model: ${activation.modelRef}`,
   );
-  const inferenceConfig = JSON.parse(await fs.readFile(configPath, "utf8")) as OConfig;
+  const inferenceConfig = JSON.parse(await fs.readFile(configPath, "utf8")) as AurotroneConfig;
   const pendingOwner = readLocalOnboardingStateForConfig(configPath, inferenceConfig);
   assert(
     pendingOwner?.status === "pending" &&
@@ -554,7 +554,7 @@ async function main() {
     if (command.id === "setup") {
       assert(result.code === 0, `Aurotrone setup exited with ${result.code}: ${output}`);
       assert(
-        output.includes("[aurotrone] done: o.setup"),
+        output.includes("[aurotrone] done: aurotrone.setup"),
         `Aurotrone setup did not report completion: ${output}`,
       );
       assert(
@@ -576,7 +576,7 @@ async function main() {
         !output.includes("service management skipped: non-default state dir or config path"),
         `Aurotrone setup used the non-default-path service-management skip: ${output}`,
       );
-      const setupConfig = JSON.parse(await fs.readFile(configPath, "utf8")) as OConfig;
+      const setupConfig = JSON.parse(await fs.readFile(configPath, "utf8")) as AurotroneConfig;
       const completedOwner = readLocalOnboardingStateForConfig(configPath, setupConfig);
       assert(
         completedOwner?.status === "completed" &&
@@ -623,7 +623,7 @@ async function main() {
     `unexpected fake Claude prompt count: ${probeLines.length}`,
   );
 
-  const config = JSON.parse(await fs.readFile(configPath, "utf8")) as OConfig;
+  const config = JSON.parse(await fs.readFile(configPath, "utf8")) as AurotroneConfig;
   assert(
     config.agents?.defaults?.workspace === spec.dockerDefaultWorkspace,
     "first-run setup did not write default workspace",

@@ -1,6 +1,6 @@
 import type { ChildProcess } from "node:child_process";
 import { resolveGatewayStartupTiming } from "../../commands/gateway-startup-timing.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import type { GatewayRestartIntent } from "../../infra/restart-intent.js";
 import type { ForegroundUpdateStop } from "../../infra/update-managed-service-handoff.js";
@@ -72,7 +72,7 @@ export class GatewayUpdateSuccessor {
     params: {
       port?: number;
       host?: string;
-      config?: OConfig;
+      config?: AurotroneConfig;
       beforeWait: () => void;
     },
   ): Promise<boolean> {

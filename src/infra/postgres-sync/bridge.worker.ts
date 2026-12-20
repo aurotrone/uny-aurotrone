@@ -219,7 +219,7 @@ function attachConnection(data: BridgeWorkerData, clients: Set<() => void>) {
     }
     if (
       /^\s*BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY\s*;?\s*$/i.test(sql) ||
-      /^\s*(?:COMMIT|ROLLBACK(?: TO SAVEPOINT o_tx_nested)?)\s*;?\s*$/i.test(sql)
+      /^\s*(?:COMMIT|ROLLBACK(?: TO SAVEPOINT aurotrone_tx_nested)?)\s*;?\s*$/i.test(sql)
     ) {
       return statements.query(sql, parameters, true);
     }

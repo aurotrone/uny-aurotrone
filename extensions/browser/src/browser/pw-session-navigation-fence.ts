@@ -1,8 +1,8 @@
 import { EventEmitter } from "node:events";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createSubsystemLogger } from "o/plugin-sdk/logging-core";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { raceWithTimeout } from "o/plugin-sdk/time-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/logging-core";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
 import type { Browser, CDPSession, Page } from "playwright-core";
 import { resolveBrowserNavigationTimeoutMs } from "./act-policy.js";
 import { isRetiredFetchInterceptionError } from "./cdp-fetch-interception.js";

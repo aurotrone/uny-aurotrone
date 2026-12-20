@@ -6,8 +6,8 @@ struct ChatYouTubeCard: View {
     @Environment(ChatYouTubePlayback.self) private var playback
     @State private var cardID = UUID()
     @Environment(\.openURL) private var openURL
-    @Environment(\.AurotroneChatGateway) private var gateway
-    @Environment(\.AurotroneEmbeddedBrowserUnavailableReason) private var browserUnavailableReason
+    @Environment(\.openAuroChatGateway) private var gateway
+    @Environment(\.openAuroEmbeddedBrowserUnavailableReason) private var browserUnavailableReason
     let video: ChatYouTubeVideo
     let title: String?
     let sandbox: String?
@@ -60,14 +60,14 @@ struct ChatYouTubeCard: View {
                 VStack(spacing: 0) {
                     HStack(alignment: .firstTextBaseline, spacing: 12) {
                         Text(self.name)
-                            .font(OChatTypography.footnoteSemiBold)
+                            .font(AurotroneChatTypography.footnoteSemiBold)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         Link(destination: self.video.watch) {
                             HStack(spacing: 3) {
                                 Text(verbatim: "YouTube")
                                 Image(systemName: "arrow.up.right").accessibilityHidden(true)
                             }
-                            .font(OChatTypography.footnote)
+                            .font(AurotroneChatTypography.footnote)
                             .frame(minHeight: 44)
                         }
                     }
@@ -122,7 +122,7 @@ struct ChatYouTubeCard: View {
                 Link(destination: self.video.watch) {
                     HStack(spacing: 8) {
                         Image(systemName: "play.rectangle").accessibilityHidden(true)
-                        Text(self.name).font(OChatTypography.callout)
+                        Text(self.name).font(AurotroneChatTypography.callout)
                         Image(systemName: "arrow.up.right").accessibilityHidden(true)
                     }
                     .frame(minHeight: 44)

@@ -55,7 +55,7 @@ describe("CLI startup benchmark script spawners", () => {
   const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
   function budgetFixture() {
-    const tmpDir = tempDirs.make("o-bench-budget-");
+    const tmpDir = tempDirs.make("aurotrone-bench-budget-");
     const baselinePath = path.join(tmpDir, "baseline.json");
     const reportPath = path.join(tmpDir, "current.json");
     return {
@@ -211,7 +211,7 @@ describe("CLI startup benchmark script spawners", () => {
   });
 
   it("reuses warm state for gateway health while isolating fresh-state samples", () => {
-    const tmpDir = tempDirs.make("o-bench-state-scope-test-");
+    const tmpDir = tempDirs.make("aurotrone-bench-state-scope-test-");
     const fixturePath = path.join(tmpDir, "record-home.mjs");
     const homeLogPath = path.join(tmpDir, "homes.log");
     fs.writeFileSync(
@@ -269,7 +269,7 @@ describe("CLI startup benchmark script spawners", () => {
   });
 
   it("requires authenticated gateway health probes to exit successfully", () => {
-    const tmpDir = tempDirs.make("o-bench-connected-test-");
+    const tmpDir = tempDirs.make("aurotrone-bench-connected-test-");
     const fixturePath = path.join(tmpDir, "transport-error.mjs");
     fs.writeFileSync(
       fixturePath,

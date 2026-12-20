@@ -1,6 +1,6 @@
-import type { AnyAgentTool } from "o/plugin-sdk/agent-harness-runtime";
-import { saveMediaBuffer } from "o/plugin-sdk/media-store";
-import { readPositiveIntegerParam } from "o/plugin-sdk/param-readers";
+import type { AnyAgentTool } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { saveMediaBuffer } from "aurotrone/plugin-sdk/media-store";
+import { readPositiveIntegerParam } from "aurotrone/plugin-sdk/param-readers";
 import {
   FILE_FETCH_DEFAULT_MAX_BYTES,
   FILE_FETCH_HARD_MAX_BYTES,

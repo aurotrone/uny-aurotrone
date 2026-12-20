@@ -56,7 +56,7 @@ suite.define(() => {
         await signIn.waitFor();
 
         await signIn.click();
-        const dialog = page.locator("o-modal-dialog");
+        const dialog = page.locator("aurotrone-modal-dialog");
         const alert = dialog.getByRole("alert");
         await alert.waitFor();
         await waitText(alert, "The model could not finish setup");
@@ -67,7 +67,7 @@ suite.define(() => {
         const catalogConnect = page.locator("[data-models-catalog-provider] button").first();
         await catalogConnect.waitFor({ state: "attached" });
         expect(await catalogConnect.isDisabled()).toBe(outcome === "uncertain");
-        const receiptKey = "o.modelSetup.pendingActivation.v1";
+        const receiptKey = "aurotrone.modelSetup.pendingActivation.v1";
         const receipt = await page.evaluate((key) => localStorage.getItem(key), receiptKey);
         expect(receipt === null).toBe(outcome === "rejected");
         expect(new URL(page.url()).pathname).toBe("/settings/model-providers");
@@ -91,7 +91,7 @@ suite.define(() => {
   it("offers the first-run handoff after a model is configured elsewhere on Models", async () => {
     await withPage(async ({ page }) => {
       const gateway = await installSetupGateway(page, {
-        featureMethods: [rpc.detect, "o.setup.verify"],
+        featureMethods: [rpc.detect, "aurotrone.setup.verify"],
         methodResponses: { [rpc.detect]: makeDetection() },
       });
       await page.goto(`${suite.server.baseUrl}settings/model-providers?firstRun=1`);
@@ -181,7 +181,7 @@ suite.define(() => {
         const selectedModel = await expandProvider(page, "lmstudio");
         await waitText(selectedModel, "Studio Models");
         await expectText(
-          page.locator(".model-providers__defaults o-select-picker").first(),
+          page.locator(".model-providers__defaults aurotrone-select-picker").first(),
           "qwen3-8b-instruct",
         );
         await button(selectedModel, "Test access: Studio Models").click();

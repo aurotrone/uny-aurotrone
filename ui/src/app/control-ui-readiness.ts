@@ -129,7 +129,7 @@ export class ControlUiReadiness {
     ];
     const window = this.root.ownerDocument.defaultView;
     if (window) {
-      Object.defineProperty(window, "oControlUi", {
+      Object.defineProperty(window, "aurotroneControlUi", {
         configurable: true,
         writable: true,
         value: this.hook,
@@ -143,8 +143,8 @@ export class ControlUiReadiness {
       cleanup();
     }
     const window = this.root.ownerDocument.defaultView;
-    if (window?.oControlUi === this.hook) {
-      delete window.oControlUi;
+    if (window?.aurotroneControlUi === this.hook) {
+      delete window.aurotroneControlUi;
     }
     this.runtime = undefined;
     this.settlement = undefined;
@@ -167,7 +167,7 @@ export class ControlUiReadiness {
   invalidate(): void {
     this.generation += 1;
     this.settlementError = null;
-    this.root.removeAttribute("data-o-ready");
+    this.root.removeAttribute("data-aurotrone-ready");
     if (!this.settlement && this.runtime) {
       void this.settle();
     }
@@ -202,7 +202,7 @@ export class ControlUiReadiness {
         this.presentation = presentation;
         this.committedGeneration = generation;
         if (this.snapshot.ready) {
-          this.root.setAttribute("data-o-ready", String(generation));
+          this.root.setAttribute("data-aurotrone-ready", String(generation));
         }
         break;
       }
@@ -271,6 +271,6 @@ export class ControlUiReadiness {
 
 declare global {
   interface Window {
-    oControlUi?: ControlUiReadiness["hook"];
+    aurotroneControlUi?: ControlUiReadiness["hook"];
   }
 }

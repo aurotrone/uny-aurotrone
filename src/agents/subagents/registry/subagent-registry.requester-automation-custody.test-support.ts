@@ -29,7 +29,7 @@ import {
   getPluginRuntimeGatewayRequestScope,
   withPluginRuntimeGatewayRequestScope,
 } from "../../../plugins/runtime/gateway-request-scope.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { createTestAdmittedRunContext } from "../../admitted-run-context.test-support.js";
 import {
   createCronCreatorAuthorityCapability,
@@ -58,7 +58,7 @@ export function registerRequesterAutomationCustodyTests({
   updateRun,
 }: RegistryRegistrationFixture) {
   it("settles with original completion custody after a same-human chat admission revokes automation", async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const cfg = { session: { store: state.path("sessions.json") } };
       vi.mocked(config.getRuntimeConfig).mockReturnValue(cfg);
       const requesterSessionKey = "agent:main:main";
@@ -254,7 +254,7 @@ export function registerRequesterAutomationCustodyTests({
   });
 
   it("resumes an asserted channel owner's yielded turn as owner with its channel identity", async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const cfg = {
         session: { store: state.path("sessions.json") },
         commands: { ownerAllowFrom: ["imessage:+15550001111"] },

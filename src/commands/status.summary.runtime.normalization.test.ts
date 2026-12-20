@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import "../test-utils/prepare-compiled-subprocesses.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 
 const resolveManifestModelIdNormalizationPoliciesMock = vi.hoisted(() => vi.fn());
 const normalizeProviderModelIdWithRuntimeMock = vi.hoisted(() => vi.fn());
@@ -32,7 +32,7 @@ describe("statusSummaryRuntime configured model normalization", () => {
   it("skips manifest and plugin model normalization for configured model refs", async () => {
     const { statusSummaryRuntime } = await import("../status/summary.runtime.js");
 
-    const resolveConfigured = (cfg: OConfig) =>
+    const resolveConfigured = (cfg: AurotroneConfig) =>
       statusSummaryRuntime.resolveConfiguredStatusModelRef({
         cfg,
         defaultProvider: "openai",
@@ -65,7 +65,7 @@ describe("statusSummaryRuntime configured model normalization", () => {
       import("../plugins/plugin-metadata.test-support.js"),
       import("../plugins/runtime/generation-scope.js"),
     ]);
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: {
         defaults: {
           model: "anthropic/fixture-local",
@@ -117,7 +117,7 @@ describe("statusSummaryRuntime configured model normalization", () => {
     const { statusSummaryRuntime } = await import("../status/summary.runtime.js");
     const globalAlias = { "openai/fixture-global": { alias: "fast" } };
     const localAlias = { "anthropic/fixture-local": { alias: "fast" } };
-    type Agent = NonNullable<NonNullable<OConfig["agents"]>["entries"]>[string];
+    type Agent = NonNullable<NonNullable<AurotroneConfig["agents"]>["entries"]>[string];
     const aliasCase = (
       name: string,
       agent: Agent,
@@ -157,7 +157,7 @@ describe("statusSummaryRuntime configured model normalization", () => {
       }),
     ];
     for (const { name, defaults, agent, expected } of cases) {
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: {
           defaults: { model: "fast", models: defaults },
           entries: { work: agent },

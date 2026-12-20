@@ -1,4 +1,4 @@
-import type { ExecApprovalReplyDecision } from "o/plugin-sdk/approval-reply-runtime";
+import type { ExecApprovalReplyDecision } from "aurotrone/plugin-sdk/approval-reply-runtime";
 import type { IMessagePayload, IMessagePoll } from "../monitor/types.js";
 
 export async function resolvedApproval({ decision }: { decision: ExecApprovalReplyDecision }) {

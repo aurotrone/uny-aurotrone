@@ -5,12 +5,12 @@ import {
   validateUpdateRunResult,
 } from "../../packages/gateway-protocol/src/index.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { disconnectGatewayClient, startGatewayWithClient } from "./test-helpers.e2e.js";
 import { KERNEL_TEST_ENV } from "./test-helpers.env.js";
 
 test("validates a real Gateway refusal without creating an update run", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     {
       label: "update-run-response",
       env: {

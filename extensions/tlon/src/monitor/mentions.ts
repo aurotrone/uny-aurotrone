@@ -1,12 +1,12 @@
-import { resolveChannelImplicitMentions } from "o/plugin-sdk/channel-ingress-runtime";
+import { resolveChannelImplicitMentions } from "aurotrone/plugin-sdk/channel-ingress-runtime";
 import {
   implicitMentionKindWhen,
   resolveBotThreadMentionPolicy,
   resolveInboundMentionDecision,
-} from "o/plugin-sdk/channel-mention-gating";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { RuntimeEnv } from "o/plugin-sdk/runtime";
-import { readStringField } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/channel-mention-gating";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime";
+import { readStringField } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { TlonSettingsStore } from "../settings.js";
 import { normalizeShip } from "../targets.js";
 import type { TlonResolvedAccount } from "../types.js";
@@ -15,7 +15,7 @@ import { fetchThreadRootAuthor } from "./history.js";
 import { extractMessageText, isBotMentioned } from "./utils.js";
 
 export async function prepareTlonGroupAdmission(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   account: Pick<TlonResolvedAccount, "accountId" | "requireMentionInBotThreads">;
   api: { scry: (path: string) => Promise<unknown> };
   channelNest: string;

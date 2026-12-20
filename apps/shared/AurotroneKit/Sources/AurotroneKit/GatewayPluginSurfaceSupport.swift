@@ -14,7 +14,7 @@ public enum GatewayPluginSurfaceURL {
 
         let segments = surface.percentEncodedPath.split(separator: "/", omittingEmptySubsequences: true)
         guard segments.count >= 3,
-              segments[segments.count - 3] == "__o__",
+              segments[segments.count - 3] == "__aurotrone__",
               segments[segments.count - 2] == "cap",
               let capability = String(segments[segments.count - 1]).removingPercentEncoding,
               !capability.isEmpty

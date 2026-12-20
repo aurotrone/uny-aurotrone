@@ -1,5 +1,5 @@
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { onTestFinished, vi } from "vitest";
 import type { DiscordIngressLifecycle } from "./ingress.js";
 import type { createDiscordMessageDispatcher } from "./message-dispatcher.js";
@@ -9,7 +9,7 @@ export const DEFAULT_DISCORD_BOT_USER_ID = "bot-123";
 
 function createHandlerContext() {
   const discordConfig = { enabled: true, token: "test-token", groupPolicy: "allowlist" as const };
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     channels: { discord: discordConfig },
     messages: { inbound: { debounceMs: 0 } },
   };

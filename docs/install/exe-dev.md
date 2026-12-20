@@ -17,7 +17,7 @@ This guide assumes exe.dev's default **exeuntu** image. Map packages accordingly
 
 ## Beginner quick path
 
-1. Open [https://exe.new/o](https://exe.new/o)
+1. Open [https://exe.new/aurotrone](https://exe.new/aurotrone)
 2. Fill in your auth key/token as needed
 3. Click "Agent" next to your VM and wait for Shelley to finish provisioning
 4. Open `https://<vm-name>.exe.xyz/` and authenticate with the configured shared secret (token auth by default; password auth also works if you switch `gateway.auth.mode`)
@@ -28,7 +28,7 @@ This guide assumes exe.dev's default **exeuntu** image. Map packages accordingly
 Shelley, exe.dev's agent, can install Aurotrone from a prompt:
 
 ```text
-Set up Aurotrone (https://docs.o.ai/install) on this VM. Use the non-interactive and accept-risk flags for aurotrone onboarding. Add the supplied auth or token as needed. Configure nginx to forward from the default port 18789 to the root location on the default enabled site config, making sure to enable Websocket support. Set gateway.controlUi.allowedOrigins to the exact https://<vm-name>.exe.xyz origin, and set gateway.trustedProxies to ["127.0.0.1"] because nginx connects to the Gateway over loopback and overwrites X-Forwarded-For. Pairing is done by "aurotrone devices list" and "aurotrone devices approve <request id>". Make sure the dashboard shows that Aurotrone's health is OK. exe.dev handles forwarding from port 8000 to port 80/443 and HTTPS for us, so the final "reachable" should be <vm-name>.exe.xyz, without port specification.
+Set up Aurotrone (https://docs.aurotrone.ai/install) on this VM. Use the non-interactive and accept-risk flags for aurotrone onboarding. Add the supplied auth or token as needed. Configure nginx to forward from the default port 18789 to the root location on the default enabled site config, making sure to enable Websocket support. Set gateway.controlUi.allowedOrigins to the exact https://<vm-name>.exe.xyz origin, and set gateway.trustedProxies to ["127.0.0.1"] because nginx connects to the Gateway over loopback and overwrites X-Forwarded-For. Pairing is done by "aurotrone devices list" and "aurotrone devices approve <request id>". Make sure the dashboard shows that Aurotrone's health is OK. exe.dev handles forwarding from port 8000 to port 80/443 and HTTPS for us, so the final "reachable" should be <vm-name>.exe.xyz, without port specification.
 ```
 
 ## Manual installation
@@ -62,7 +62,7 @@ Set up Aurotrone (https://docs.o.ai/install) on this VM. Use the non-interactive
 
   <Step title="Install Aurotrone">
     ```bash
-    curl -fsSL https://o.ai/install.sh | bash
+    curl -fsSL https://aurotrone.ai/install.sh | bash
     ```
   </Step>
 
@@ -147,7 +147,7 @@ EOF
 From your local machine, create a patch file and pipe it to the VM:
 
 ```json5
-// o.remote.patch.json5
+// aurotrone.remote.patch.json5
 {
   secrets: {
     providers: {
@@ -183,8 +183,8 @@ From your local machine, create a patch file and pipe it to the VM:
 ```
 
 ```bash
-ssh <vm-name>.exe.xyz 'aurotrone config patch --stdin --dry-run' < ./o.remote.patch.json5
-ssh <vm-name>.exe.xyz 'aurotrone config patch --stdin' < ./o.remote.patch.json5
+ssh <vm-name>.exe.xyz 'aurotrone config patch --stdin --dry-run' < ./aurotrone.remote.patch.json5
+ssh <vm-name>.exe.xyz 'aurotrone config patch --stdin' < ./aurotrone.remote.patch.json5
 ssh <vm-name>.exe.xyz 'aurotrone gateway restart && aurotrone health'
 ```
 

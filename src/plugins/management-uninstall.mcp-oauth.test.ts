@@ -13,8 +13,8 @@ import {
   withMcpOAuthTestLease,
 } from "../agents/mcp-oauth.test-support.js";
 import { registerManagedRuntimeConfigWriteOwner } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { resolvePluginInstallDir } from "./install-paths.js";
 import { writePersistedInstalledPluginIndex } from "./installed-plugin-index-store-write.js";
 import { loadInstalledPluginIndex } from "./installed-plugin-index.js";
@@ -33,11 +33,11 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.unstubAllEnvs();
 });
 
-async function installMcpPlugin(params: { enabled: boolean; servers?: OConfig["mcp"] }) {
+async function installMcpPlugin(params: { enabled: boolean; servers?: AurotroneConfig["mcp"] }) {
   const root = tempDirs.make("managed-uninstall-mcp-oauth-");
   const configPath = path.join(root, "aurotrone.json");
   const stateDir = path.join(root, "state");
@@ -54,7 +54,7 @@ async function installMcpPlugin(params: { enabled: boolean; servers?: OConfig["m
       mcpServers: { docs: { url: docsUrl, transport: "streamable-http", auth: "oauth" } },
     },
   });
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     plugins: {
       entries: { [fixture.pluginId]: { enabled: params.enabled } },
       load: { paths: [pluginRoot] },

@@ -329,7 +329,7 @@ const env = createGatewayBenchEnv(root, configPath, {
     ...(largeSessionEvents ? { MOCK_REQUEST_LOG: "" } : {}),
     OPENAI_API_KEY: "synthetic-heap-rig-not-a-real-key",
     AUROTRONE_PROFILE: `heap-rig-${port}`,
-    AUROTRONE_SYSTEMD_UNIT: `o-heap-rig-${port}`,
+    AUROTRONE_SYSTEMD_UNIT: `aurotrone-heap-rig-${port}`,
     PATH: `${path.dirname(process.execPath)}:${process.env.PATH}`,
   },
 });
@@ -452,7 +452,7 @@ async function connect(protocol, identity) {
       minProtocol: protocol,
       maxProtocol: protocol,
       client: {
-        id: controlUi ? "o-control-ui" : "gateway-client",
+        id: controlUi ? "aurotrone-control-ui" : "gateway-client",
         displayName: "synthetic-heap-rig",
         version: "1",
         ...(controlUi

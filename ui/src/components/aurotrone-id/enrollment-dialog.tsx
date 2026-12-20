@@ -3,16 +3,16 @@ import "./owner-devices-dialog.css";
 import "./reset-dialog.css";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
 import type { ApplicationGateway } from "../../app/gateway.ts";
-import { registerOIdDialogsEnglish } from "../../i18n/locales/en-o-id-dialogs.ts";
-import { registerOIdEnglish } from "../../i18n/locales/en-o-id.ts";
-import { AurotroneIdFeatureSignal } from "../../lib/o-id/feature-lifetime.ts";
-import { signedMembership } from "../../lib/o-id/signed-membership.ts";
+import { registerAurotroneIdDialogsEnglish } from "../../i18n/locales/en-aurotrone-id-dialogs.ts";
+import { registerAurotroneIdEnglish } from "../../i18n/locales/en-aurotrone-id.ts";
+import { openAuroIdFeatureSignal } from "../../lib/aurotrone-id/feature-lifetime.ts";
+import { signedMembership } from "../../lib/aurotrone-id/signed-membership.ts";
 import { registerEnglishCatalog, t } from "../../lib/reactive/i18n.ts";
 import { createTimeout } from "../../lib/reactive/timers.ts";
 import { withPromiseModalHost } from "../promise-modal-host.ts";
 
-registerEnglishCatalog(registerOIdDialogsEnglish);
-registerEnglishCatalog(registerOIdEnglish);
+registerEnglishCatalog(registerAurotroneIdDialogsEnglish);
+registerEnglishCatalog(registerAurotroneIdEnglish);
 
 type PendingDevice = {
   operationId: string;
@@ -24,12 +24,12 @@ type PendingDevice = {
 type EnrollmentView =
   | PendingDevice
   | "common.loading"
-  | "oId.enrollmentEmpty"
-  | "oId.enrollmentApproved"
-  | "oId.enrollmentDenied"
-  | "oId.enrollmentReadError"
-  | "oId.enrollmentApprovalError"
-  | "oId.errorApprovalExpired";
+  | "aurotroneId.enrollmentEmpty"
+  | "aurotroneId.enrollmentApproved"
+  | "aurotroneId.enrollmentDenied"
+  | "aurotroneId.enrollmentReadError"
+  | "aurotroneId.enrollmentApprovalError"
+  | "aurotroneId.errorApprovalExpired";
 
 export function showEnrollmentDialog({
   gateway,
@@ -45,7 +45,7 @@ export function showEnrollmentDialog({
     gateway.snapshot.client === client &&
     gateway.connectionRevision === revision;
   return withPromiseModalHost<void>(
-    { signal: AurotroneIdFeatureSignal(), value: undefined },
+    { signal: openAuroIdFeatureSignal(), value: undefined },
     (modal) => {
       modal.render(() => {
         const [view, setView] = createSignal<EnrollmentView>("common.loading");
@@ -59,10 +59,10 @@ export function showEnrollmentDialog({
           return typeof state === "string" ? t(state) : "";
         };
         const failed = () =>
-          view() === "oId.enrollmentReadError" ||
-          view() === "oId.enrollmentApprovalError";
+          view() === "aurotroneId.enrollmentReadError" ||
+          view() === "aurotroneId.enrollmentApprovalError";
         const close = () => modal.finish();
-        const expire = () => setView("oId.errorApprovalExpired");
+        const expire = () => setView("aurotroneId.errorApprovalExpired");
         const expiry = createTimeout(expire);
         let active = false;
         const update = async (device?: PendingDevice, deny = false) => {
@@ -84,7 +84,7 @@ export function showEnrollmentDialog({
             if (device) {
               const { ok } = await signedMembership<{ ok: boolean }>(
                 client.request.bind(client),
-                "oId.enrollment.approve",
+                "aurotroneId.enrollment.approve",
                 {
                   operationId: device.operationId,
                   code: device.code,
@@ -95,29 +95,29 @@ export function showEnrollmentDialog({
                 setView(
                   ok
                     ? deny
-                      ? "oId.enrollmentDenied"
-                      : "oId.enrollmentApproved"
-                    : "oId.enrollmentApprovalError",
+                      ? "aurotroneId.enrollmentDenied"
+                      : "aurotroneId.enrollmentApproved"
+                    : "aurotroneId.enrollmentApprovalError",
                 );
               }
               return;
             }
             const { pending: next } = await client.request<{ pending: PendingDevice | null }>(
-              "oId.enrollment.pending",
+              "aurotroneId.enrollment.pending",
               {},
             );
             if (modal.settled || !current()) {
               return;
             }
             if (!next) {
-              setView("oId.enrollmentEmpty");
+              setView("aurotroneId.enrollmentEmpty");
             } else if (
               (next.role !== "owner" && (next.role !== "member" || !next.accountId?.trim())) ||
               !next.code ||
               !next.operationId ||
               !Number.isFinite(next.expiresAtMs)
             ) {
-              setView("oId.enrollmentReadError");
+              setView("aurotroneId.enrollmentReadError");
             } else if (next.expiresAtMs <= Date.now()) {
               expire();
             } else {
@@ -127,7 +127,7 @@ export function showEnrollmentDialog({
           } catch {
             if (!modal.settled && current()) {
               setView(
-                device ? "oId.enrollmentApprovalError" : "oId.enrollmentReadError",
+                device ? "aurotroneId.enrollmentApprovalError" : "aurotroneId.enrollmentReadError",
               );
             }
           } finally {
@@ -148,13 +148,13 @@ export function showEnrollmentDialog({
           return stop;
         });
         return (
-          <o-modal-dialog
-            class="o-id-owner-dialog"
-            label={t("oId.approveAnotherDevice")}
+          <aurotrone-modal-dialog
+            class="aurotrone-id-owner-dialog"
+            label={t("aurotroneId.approveAnotherDevice")}
             onModal-cancel={close}
           >
-            <div class="exec-approval-card o-id-devices">
-              <h2 class="o-id-devices__title">{t("oId.approveAnotherDevice")}</h2>
+            <div class="exec-approval-card aurotrone-id-devices">
+              <h2 class="aurotrone-id-devices__title">{t("aurotroneId.approveAnotherDevice")}</h2>
               <div class="id-reset__body">
                 <Show
                   when={pending()}
@@ -162,7 +162,7 @@ export function showEnrollmentDialog({
                   fallback={
                     <p
                       role={failed() ? "alert" : "status"}
-                      class={{ "o-id-devices__error": failed() }}
+                      class={{ "aurotrone-id-devices__error": failed() }}
                     >
                       {message()}
                     </p>
@@ -172,23 +172,23 @@ export function showEnrollmentDialog({
                     <>
                       <strong>
                         {device.role === "member"
-                          ? t("oId.enrollmentMemberScope", {
+                          ? t("aurotroneId.enrollmentMemberScope", {
                               account: device.accountId ?? "",
                             })
-                          : t("oId.enrollmentScope")}
+                          : t("aurotroneId.enrollmentScope")}
                       </strong>
                       <p>
                         {t(
                           device.role === "member"
-                            ? "oId.enrollmentMemberCompare"
-                            : "oId.enrollmentCompare",
+                            ? "aurotroneId.enrollmentMemberCompare"
+                            : "aurotroneId.enrollmentCompare",
                         )}
                       </p>
-                      <div class="o-id-approval__number" dir="ltr">
+                      <div class="aurotrone-id-approval__number" dir="ltr">
                         <span class="mono">{device.code}</span>
                       </div>
                       <span class="muted">
-                        {t("oId.resetExpires", {
+                        {t("aurotroneId.resetExpires", {
                           time: new Date(device.expiresAtMs).toLocaleTimeString(),
                         })}
                       </span>
@@ -198,17 +198,17 @@ export function showEnrollmentDialog({
                           checked={confirmed()}
                           onChange={(event) => setConfirmed(event.currentTarget.checked)}
                         />
-                        {t("oId.enrollmentConfirm")}
+                        {t("aurotroneId.enrollmentConfirm")}
                       </label>
                     </>
                   )}
                 </Show>
               </div>
-              <o-modal-actions class="exec-approval-actions">
+              <aurotrone-modal-actions class="exec-approval-actions">
                 <button type="button" class="btn" onClick={close}>
                   {t("common.close")}
                 </button>
-                <Show when={view() !== "oId.enrollmentApproved"}>
+                <Show when={view() !== "aurotroneId.enrollmentApproved"}>
                   <button
                     type="button"
                     class="btn"
@@ -226,7 +226,7 @@ export function showEnrollmentDialog({
                         class="btn danger"
                         onClick={() => void update(device, true)}
                       >
-                        {t("oId.enrollmentDeny")}
+                        {t("aurotroneId.enrollmentDeny")}
                       </button>
                       <button
                         type="button"
@@ -234,14 +234,14 @@ export function showEnrollmentDialog({
                         disabled={!confirmed()}
                         onClick={() => void update(device)}
                       >
-                        {t("oId.enrollmentApprove")}
+                        {t("aurotroneId.enrollmentApprove")}
                       </button>
                     </>
                   )}
                 </Show>
-              </o-modal-actions>
+              </aurotrone-modal-actions>
             </div>
-          </o-modal-dialog>
+          </aurotrone-modal-dialog>
         );
       });
     },

@@ -36,18 +36,18 @@ async function loadRuntime(page: Page): Promise<void> {
   );
   await page.goto(fixtureUrl);
   await page.addScriptTag({
-    content: `globalThis.oTerminalRuntimeModule = import(${JSON.stringify(moduleUrl)});`,
+    content: `globalThis.aurotroneTerminalRuntimeModule = import(${JSON.stringify(moduleUrl)});`,
     type: "module",
   });
   await page.waitForFunction(() =>
     Boolean(
-      (globalThis as unknown as { oTerminalRuntimeModule?: unknown })
-        .oTerminalRuntimeModule,
+      (globalThis as unknown as { aurotroneTerminalRuntimeModule?: unknown })
+        .aurotroneTerminalRuntimeModule,
     ),
   );
   await page.evaluate(() => {
     (window as RuntimeWindow).createFixtureTerminal = async (style, signal) => {
-      const runtime = await (window as RuntimeWindow).oTerminalRuntimeModule;
+      const runtime = await (window as RuntimeWindow).aurotroneTerminalRuntimeModule;
       const host = document.body.appendChild(document.createElement("div"));
       host.style.cssText = style ?? "";
       try {
@@ -103,7 +103,7 @@ suite.define(() => {
         await page.locator(".agent-chat__composer-combobox textarea").waitFor();
         await page.keyboard.press("Control+Backquote");
         const panel = page
-          .locator("o-terminal-panel")
+          .locator("aurotrone-terminal-panel")
           .filter({ has: page.locator(".tp-host") });
         const canvas = panel.locator("canvas");
         await canvas.waitFor();
@@ -235,7 +235,7 @@ suite.define(() => {
         await page.clock.resume();
         await page.setViewportSize({ width: 420, height: 800 });
         await page.emulateMedia({ colorScheme: "dark" });
-        await page.evaluate(() => sessionStorage.removeItem("o.terminal.sessions.v1"));
+        await page.evaluate(() => sessionStorage.removeItem("aurotrone.terminal.sessions.v1"));
         await page.goto(suite.server.baseUrl + "focus/terminal");
         await canvas.waitFor();
         await page.evaluate(() => navigator.clipboard.writeText("before focus selection"));
@@ -257,7 +257,7 @@ suite.define(() => {
     await suite.withPage({ serviceWorkers: "block" }, async ({ page }) => {
       await loadRuntime(page);
       const result = await page.evaluate(async () => {
-        const runtime = await (window as RuntimeWindow).oTerminalRuntimeModule;
+        const runtime = await (window as RuntimeWindow).aurotroneTerminalRuntimeModule;
         const host = document.body.appendChild(document.createElement("div"));
         const input: string[] = [];
         const controller = await runtime.createIsolatedGhosttyTerminal({
@@ -531,7 +531,7 @@ type ClipboardWindow = typeof window & {
 };
 
 type RuntimeWindow = typeof window & {
-  oTerminalRuntimeModule: Promise<
+  aurotroneTerminalRuntimeModule: Promise<
     typeof import("../components/terminal/terminal-runtime.ts")
   >;
   liveTerminal?: { host: HTMLElement; controller: GhosttyTerminalController };

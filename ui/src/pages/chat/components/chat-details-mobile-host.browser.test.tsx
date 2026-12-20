@@ -54,7 +54,7 @@ it("keeps Details in the mobile host through opening, parking, and returning", a
     expect(panel.hidden).toBe(false);
     expect(panel.matches(":popover-open")).toBe(false);
     expect(panel.querySelector(".chat-details__toolbar")).toBeNull();
-    await customElements.whenDefined("o-chat-details-mobile-host-content");
+    await customElements.whenDefined("aurotrone-chat-details-mobile-host-content");
     await expect.poll(() => panel.querySelector(".chat-details-mobile-root")).not.toBeNull();
     const content = panel.firstElementChild;
     document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));

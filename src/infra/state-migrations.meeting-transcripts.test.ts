@@ -5,10 +5,10 @@ import type { Compilable } from "kysely";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { safeTranscriptPathSegment } from "../transcripts/store-artifacts.js";
 import { TranscriptsStore } from "../transcripts/store.js";
 import { summarizeTranscripts } from "../transcripts/summary.test-helpers.js";
@@ -42,8 +42,8 @@ async function mkdir(...parts: string[]) {
 }
 
 async function closeDatabase() {
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
 }
 
 function jsonLines(body: string) {
@@ -106,12 +106,12 @@ async function seedLegacySession(stateDir: string, sessionId: string, options: L
 }
 
 function harness() {
-  const stateDir = tempDirs.make("o-meeting-transcripts-doctor-");
+  const stateDir = tempDirs.make("aurotrone-meeting-transcripts-doctor-");
   const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
   const root = path.join(stateDir, "transcripts");
   const detect = () =>
     detectLegacyMeetingTranscripts({ stateDir, env, doctorOnlyStateMigrations: true });
-  const database = () => openOStateDatabase({ env }).db;
+  const database = () => openAurotroneStateDatabase({ env }).db;
   const store = new TranscriptsStore(root, { env });
   return {
     stateDir,
@@ -226,7 +226,7 @@ it.runIf(unix).each([
   ["session", ["2026-07-01", "linked-session"], "cannot be a symlink"],
   ["partial artifact", ["2026-07-01", "partial-invalid", "transcript.jsonl"], "regular file"],
 ] as const)("rejects a symlinked %s before moving any source", async (_kind, parts, error) => {
-  const external = tempDirs.make("o-meeting-transcripts-external-");
+  const external = tempDirs.make("aurotrone-meeting-transcripts-external-");
   const target = path.join(h.root, ...parts);
   await mkdir(path.dirname(target));
   const isFile = parts.at(-1) === "transcript.jsonl";
@@ -426,7 +426,7 @@ it("detects and recovers a partial-only legacy transcript tree", async () => {
 });
 
 it("restores idempotently when a canonical exporter recreated the destination", async () => {
-  const archivedStateDir = tempDirs.make("o-meeting-transcripts-archive-");
+  const archivedStateDir = tempDirs.make("aurotrone-meeting-transcripts-archive-");
   const archivedSessionDir = await seedLegacySession(archivedStateDir, "recreated-export");
   const archiveRoot = path.join(archivedStateDir, "transcripts");
   const destination = h.sessionPath("recreated-export");
@@ -451,7 +451,7 @@ it("rejects canonical restore paths that normalize outside their roots", async (
 
 it.runIf(unix)("rejects symlinked ancestors during canonical export restore", async () => {
   const archiveRoot = await mkdir(h.stateDir, "transcripts.migrated-test");
-  const externalRoot = tempDirs.make("o-meeting-transcripts-external-");
+  const externalRoot = tempDirs.make("aurotrone-meeting-transcripts-external-");
   await seedLegacySession(externalRoot, "linked-export");
   await fs.symlink(
     path.join(externalRoot, "transcripts", "2026-07-01"),

@@ -1,9 +1,9 @@
 import type { z } from "zod";
 import type { SchemaContract } from "../../../packages/gateway-protocol/src/schema-contract.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { SecretRef } from "../../config/types.secrets.js";
 import type { DatabasePathIdentity } from "../../infra/sqlite-worker-identity.js";
-import type { AgentDatabaseExecutionFileIdentity } from "../../state/o-agent-execution-identity.types.js";
+import type { AgentDatabaseExecutionFileIdentity } from "../../state/aurotrone-agent-execution-identity.types.js";
 import type {
   inlineAuthProfileCredentialSchema,
   OAuthCredentialMetadata,
@@ -174,7 +174,7 @@ export type RuntimeAuthProfileStore = AuthProfileStore & {
 };
 
 export type AuthProfileIdRepairResult = {
-  config: OConfig;
+  config: AurotroneConfig;
   changes: string[];
   migrated: boolean;
 };

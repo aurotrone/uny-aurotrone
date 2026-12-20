@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import * as secretRegistry from "../logging/secret-redaction-registry.js";
 import { resetSecretRedactionRegistryForTest } from "../logging/secret-redaction-registry.test-support.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { useStateDatabaseTempDirs } from "../test-utils/state-database-temp-dirs.js";
 import { NodeWorkerJournalWorker } from "./node-worker-journal-worker.js";
@@ -130,7 +130,7 @@ describe("node worker supervisor", () => {
       }),
     ).rejects.toThrow("replayed with a different plan");
 
-    const row = openOStateDatabase({ env })
+    const row = openAurotroneStateDatabase({ env })
       .db.prepare("SELECT * FROM node_worker_launches WHERE launch_id = ?")
       .get(input.launchId);
     expect(JSON.stringify(row)).not.toContain(TEST_WORKER_CREDENTIAL);
@@ -214,7 +214,7 @@ describe("node worker supervisor", () => {
 
   it("launches a downloaded worker through the standalone executable's generic runtime", async () => {
     await using f = fixture();
-    vi.stubGlobal("__oStandaloneRootUrl", pathToFileURL(f.workspaceDir).href);
+    vi.stubGlobal("__aurotroneStandaloneRootUrl", pathToFileURL(f.workspaceDir).href);
     try {
       const input = launchInput(f.workspaceDir, "generic-worker-env", "env");
       await f.launch(input);
@@ -248,9 +248,9 @@ describe("node worker supervisor", () => {
       ...allowedEnv,
       NODE_COMPILE_CACHE: path.join(root, "host-compile-cache"),
       NODE_DISABLE_COMPILE_CACHE: "1",
-      AUROTRONE_LAUNCHD_LABEL: "ai.o.node",
+      AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.node",
       AUROTRONE_SERVICE_KIND: "node",
-      AUROTRONE_SUPPLIED_SECRET: "supplied-o-secret",
+      AUROTRONE_SUPPLIED_SECRET: "supplied-aurotrone-secret",
       NODE_OPTIONS: "--title=forbidden-worker-title",
       BASH_ENV: path.join(root, "forbidden-shell-init"),
       DYLD_INSERT_LIBRARIES: path.join(root, "forbidden-runtime-injection"),
@@ -261,7 +261,7 @@ describe("node worker supervisor", () => {
     await withEnvAsync(
       {
         AMBIENT_SECRET: "ambient-secret",
-        AUROTRONE_AMBIENT_SECRET: "ambient-o-secret",
+        AUROTRONE_AMBIENT_SECRET: "ambient-aurotrone-secret",
         HTTP_PROXY: "http://ambient-proxy.invalid",
         NODE_OPTIONS: undefined,
       },

@@ -11,9 +11,9 @@ export const TRANSCRIPT_STATS_COMPAT_RECORD = {
     "Await readTranscriptStatsAsync from session-store-runtime, or readTranscriptStatsBatchReadOnlyAsync and statSessionEntry from memory-core-host-engine-sessions. Batch reads preserve input order, duplicate IDs, and null results for unavailable stores through the existing history worker. Worker-local kernels and supplied statistics may retain direct synchronous reads; legacy main-thread SDK calls remain compatible through 2026-12-31.",
   docsPath: "/plugins/sdk-migration/how-to-migrate#await-transcript-statistics",
   surfaces: [
-    "o/plugin-sdk/session-store-runtime.readTranscriptStatsSync",
-    "o/plugin-sdk/memory-core-host-engine-sessions.readTranscriptStatsBatchReadOnlySync",
-    "o/plugin-sdk/memory-core-host-engine-sessions.statSessionEntrySync",
+    "aurotrone/plugin-sdk/session-store-runtime.readTranscriptStatsSync",
+    "aurotrone/plugin-sdk/memory-core-host-engine-sessions.readTranscriptStatsBatchReadOnlySync",
+    "aurotrone/plugin-sdk/memory-core-host-engine-sessions.statSessionEntrySync",
   ],
   diagnostics: [
     "TypeScript @deprecated annotations and one shared DEP_PLUGIN_SDK warning per plugin and session-store family on main-thread legacy use; worker-local reads do not warn",

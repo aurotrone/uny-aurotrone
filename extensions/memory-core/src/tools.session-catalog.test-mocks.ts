@@ -15,9 +15,9 @@ const sessionStore = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("o/plugin-sdk/memory-core-host-engine-sessions", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/memory-core-host-engine-sessions", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("o/plugin-sdk/memory-core-host-engine-sessions")>();
+    await importOriginal<typeof import("aurotrone/plugin-sdk/memory-core-host-engine-sessions")>();
   return {
     ...actual,
     loadArchivedSessionsAsync: vi.fn(async () => []),

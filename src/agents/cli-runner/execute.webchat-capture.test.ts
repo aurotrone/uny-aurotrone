@@ -59,7 +59,7 @@ it.each([
               {
                 type: "mcp_tool_use",
                 id: "webchat-unresolved",
-                name: "mcp__o__message",
+                name: "mcp__aurotrone__message",
                 input: { action: "send", channel: "webchat", target: sessionKey, message: "done" },
               },
             ],

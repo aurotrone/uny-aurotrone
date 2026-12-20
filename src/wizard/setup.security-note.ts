@@ -31,6 +31,6 @@ export function getSecurityNoteMessage(): string {
     formatCliCommand("aurotrone security audit --deep"),
     formatCliCommand("aurotrone security audit --fix"),
     "",
-    `${t("wizard.security.learnMore")} https://docs.o.ai/gateway/security`,
+    `${t("wizard.security.learnMore")} https://docs.aurotrone.ai/gateway/security`,
   ].join("\n");
 }

@@ -16,7 +16,7 @@ import { loadSettings, patchSettings, settingsKeyForGateway } from "./settings.t
 const scope = "ws://tab-icon-prefs";
 const profileId = "profile-icon";
 const tabIcon = "agent:circle";
-const pendingKey = `o.control.serverPrefs.pending.v1:${scope}:profile:${profileId}`;
+const pendingKey = `aurotrone.control.serverPrefs.pending.v1:${scope}:profile:${profileId}`;
 const appearance = { theme: "dash", accent: "theme", fontUi: null, fontChat: null } as const;
 const stored = (key: string) => JSON.parse(localStorage.getItem(key)!);
 const provenance = (config: ReturnType<typeof configWithPrefs>) =>

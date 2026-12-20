@@ -17,7 +17,7 @@ describe("prompt hook immutable payload isolation", () => {
         timestamp: 0,
         content: [{ type: "text" as const, text: "caller history" }],
         details: { private: "storage only" },
-        __o: { upstreamUserText: "storage prompt", retained: "visible" },
+        __aurotrone: { upstreamUserText: "storage prompt", retained: "visible" },
       };
       const entry = canonicalizeSessionEntry({
         type: "message",
@@ -49,8 +49,8 @@ describe("prompt hook immutable payload isolation", () => {
                   projected.content[0]!.text = "forbidden mutation";
                 }).toThrow(TypeError);
                 expect(projected).not.toHaveProperty("details");
-                expect(projected["__o"]).toEqual({ retained: "visible" });
-                projected["__o"].retained = "local metadata";
+                expect(projected["__aurotrone"]).toEqual({ retained: "visible" });
+                projected["__aurotrone"].retained = "local metadata";
                 projected.toolName = "local tool name";
               }
               return { prependContext: "returned context" };
@@ -75,7 +75,7 @@ describe("prompt hook immutable payload isolation", () => {
         for (const source of messages) {
           expect(source.content[0]!.text).toBe("caller history");
           expect(source.toolName).toBe("synthetic");
-          expect(source["__o"].retained).toBe("visible");
+          expect(source["__aurotrone"].retained).toBe("visible");
         }
       }
     },

@@ -1,7 +1,7 @@
 import type { RequestListener } from "node:http";
-import { toErrorObject } from "o/plugin-sdk/error-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { withServer } from "o/plugin-sdk/test-env";
+import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { expect, it, vi } from "vitest";
 import { MatrixClient } from "../sdk.js";
 import { withResolvedMatrixSendClient } from "../send/client.js";
@@ -11,8 +11,8 @@ const dns = vi.hoisted(() => ({
   beforeResolve: undefined as (() => Promise<void>) | undefined,
 }));
 
-vi.mock("o/plugin-sdk/ssrf-dispatcher", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/ssrf-dispatcher")>();
+vi.mock("aurotrone/plugin-sdk/ssrf-dispatcher", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-dispatcher")>();
   return {
     ...actual,
     resolvePinnedHostnameWithPolicy: async (

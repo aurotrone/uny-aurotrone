@@ -1,10 +1,10 @@
-import { resolveMergedModelProviderConfig } from "o/plugin-sdk/provider-catalog-shared";
+import { resolveMergedModelProviderConfig } from "aurotrone/plugin-sdk/provider-catalog-shared";
 import {
   createDefaultModelsPresetAppliers,
   applyProviderConfigWithDefaultModelPreset,
   type ModelDefinitionConfig,
-  type OConfig,
-} from "o/plugin-sdk/provider-onboard";
+  type AurotroneConfig,
+} from "aurotrone/plugin-sdk/provider-onboard";
 
 export const LITELLM_BASE_URL = "http://localhost:4000";
 export const LITELLM_DEFAULT_MODEL_ID = "claude-opus-4-6";
@@ -38,7 +38,7 @@ export async function buildManualLitellmModel(id: string): Promise<ModelDefiniti
     SELF_HOSTED_DEFAULT_CONTEXT_WINDOW,
     SELF_HOSTED_DEFAULT_COST,
     SELF_HOSTED_DEFAULT_MAX_TOKENS,
-  } = await import("o/plugin-sdk/provider-setup");
+  } = await import("aurotrone/plugin-sdk/provider-setup");
   return {
     id,
     name: id,
@@ -51,9 +51,9 @@ export async function buildManualLitellmModel(id: string): Promise<ModelDefiniti
 }
 
 export function applyLitellmModelConfig(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   defaultModel: ModelDefinitionConfig,
-): OConfig {
+): AurotroneConfig {
   const modelRef = `litellm/${defaultModel.id}`;
   return applyProviderConfigWithDefaultModelPreset(cfg, {
     providerId: "litellm",
@@ -68,7 +68,7 @@ export function applyLitellmModelConfig(
 export const { applyConfig: applyLitellmConfig, applyProviderConfig: applyLitellmProviderConfig } =
   createDefaultModelsPresetAppliers<[]>({
     primaryModelRef: LITELLM_DEFAULT_MODEL_REF,
-    resolveParams: (cfg: OConfig) => {
+    resolveParams: (cfg: AurotroneConfig) => {
       const resolvedBaseUrl =
         resolveMergedModelProviderConfig(cfg, "litellm")?.baseUrl?.trim() ?? "";
 

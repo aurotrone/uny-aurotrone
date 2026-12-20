@@ -1,14 +1,14 @@
-package ai.o.app.node
+package ai.aurotrone.app.node
 
-import ai.o.app.accessibility.AccessibilityActionExecutor
-import ai.o.app.accessibility.AccessibilityServiceDisabledException
-import ai.o.app.accessibility.ActionResult
-import ai.o.app.accessibility.GlobalActionName
-import ai.o.app.accessibility.MobileUiAction
-import ai.o.app.accessibility.MobileUiSnapshot
-import ai.o.app.accessibility.OAccessibilityService
-import ai.o.app.accessibility.ScrollDirection
-import ai.o.app.gateway.InvokeResult
+import ai.aurotrone.app.accessibility.AccessibilityActionExecutor
+import ai.aurotrone.app.accessibility.AccessibilityServiceDisabledException
+import ai.aurotrone.app.accessibility.ActionResult
+import ai.aurotrone.app.accessibility.GlobalActionName
+import ai.aurotrone.app.accessibility.MobileUiAction
+import ai.aurotrone.app.accessibility.MobileUiSnapshot
+import ai.aurotrone.app.accessibility.AurotroneAccessibilityService
+import ai.aurotrone.app.accessibility.ScrollDirection
+import ai.aurotrone.app.gateway.InvokeResult
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.sync.Mutex
@@ -39,7 +39,7 @@ class MobileUiHandler {
   private val executor = AccessibilityActionExecutor()
   private val invokeMutex = Mutex()
 
-  val isConnected: StateFlow<Boolean> = OAccessibilityService.isConnected
+  val isConnected: StateFlow<Boolean> = AurotroneAccessibilityService.isConnected
 
   suspend fun handleObserve(
     @Suppress("UNUSED_PARAMETER") paramsJson: String?,

@@ -24,7 +24,7 @@ const savedLayout: ChatSplitLayout = {
 };
 
 async function expectUnbound(cell: Locator) {
-  expect(await cell.locator("o-chat-pane").count()).toBe(0);
+  expect(await cell.locator("aurotrone-chat-pane").count()).toBe(0);
   expect(await cell.textContent()).toContain("Choose a session");
 }
 
@@ -60,7 +60,7 @@ suite.define(() => {
       await waitForCommittedChatRoute(page);
       const cells = page.locator(".chat-split-view__cell");
       const unbound = cells.first();
-      const pane = unbound.locator("o-chat-pane");
+      const pane = unbound.locator("aurotrone-chat-pane");
       await expect.poll(() => cells.count()).toBe(2);
       await page.locator(composerSelector).last().waitFor({ state: "visible" });
       await expectUnbound(unbound);
@@ -100,12 +100,12 @@ suite.define(() => {
       await waitForCommittedChatRoute(page);
       expect(await cells.count()).toBe(1);
       await expectUnbound(unbound);
-      const sidebar = page.locator("o-app-sidebar");
+      const sidebar = page.locator("aurotrone-app-sidebar");
       await sidebar.locator(".sidebar-agent-card__main").click();
       await sidebar.locator('.sidebar-agent-menu [data-value="agent:main"]').click();
       const visiblePane = cells
         .first()
-        .locator("o-chat-pane.chat-pane-cache__pane--visible");
+        .locator("aurotrone-chat-pane.chat-pane-cache__pane--visible");
       await expect.poll(() => visiblePane.count()).toBe(1);
       await expect.poll(() => visiblePane.locator(composerSelector).inputValue()).toBe("");
       expect(await gateway.getRequests("chat.send")).toHaveLength(0);

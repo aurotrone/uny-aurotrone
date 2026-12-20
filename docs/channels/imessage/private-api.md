@@ -14,7 +14,7 @@ Private API mode unlocks the native iMessage actions. It needs SIP off, library 
 
 `imsg` ships in two operational modes. For Aurotrone, Private API mode is the recommended setup because it gives the channel the native iMessage actions users expect. Basic mode remains useful for low-risk installs, initial verification, or hosts where SIP cannot be disabled.
 
-- **Basic mode** (default, no SIP changes needed): outbound text and media via `send`, inbound watch/history, chat list. This is what you get out of the box from a fresh `brew install aarav/tap/imsg` plus the standard [macOS permissions](/channels/imessage/setup#requirements-and-permissions-macos).
+- **Basic mode** (default, no SIP changes needed): outbound text and media via `send`, inbound watch/history, chat list. This is what you get out of the box from a fresh `brew install aurotrone/tap/imsg` plus the standard [macOS permissions](/channels/imessage/setup#requirements-and-permissions-macos).
 - **Private API mode**: `imsg` injects a helper dylib into `Messages.app` to call internal `IMCore` functions. This unlocks `react`, `edit`, `unsend`, `reply` (threaded), `sendWithEffect`, `poll` and `poll-vote` (native Messages polls), `renameGroup`, `setGroupIcon`, `addParticipant`, `removeParticipant`, `leaveGroup`, plus typing indicators and read receipts.
 
 The recommended action surface on this page requires Private API mode. The `imsg` README is explicit about the requirement:
@@ -34,7 +34,7 @@ Treat this as a deliberate operational choice, especially on a primary personal 
 1. **Install (or upgrade) `imsg`** on the Mac that runs Messages.app:
 
    ```bash
-   brew install aarav/tap/imsg
+   brew install aurotrone/tap/imsg
    brew update && brew upgrade imsg
    imsg --version
    imsg status --json

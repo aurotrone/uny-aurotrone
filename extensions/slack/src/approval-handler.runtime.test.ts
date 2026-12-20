@@ -2,7 +2,7 @@ import type {
   ApprovalActionView,
   ChannelApprovalKind,
   ApprovalMetadataView,
-} from "o/plugin-sdk/approval-handler-runtime";
+} from "aurotrone/plugin-sdk/approval-handler-runtime";
 import { describe, expect, it, vi } from "vitest";
 import { decodeSlackApprovalAction } from "./approval-actions.js";
 import { slackApprovalNativeRuntime } from "./approval-handler.runtime.js";
@@ -181,7 +181,7 @@ function expectPendingActions(
   decisions: ApprovalDecision[],
 ) {
   expect(payload.text).toContain(`*${kind === "exec" ? "Exec" : "Plugin"} approval required*`);
-  expect(payload.blocks?.[0]).toMatchObject({ block_id: "o_approval_header" });
+  expect(payload.blocks?.[0]).toMatchObject({ block_id: "aurotrone_approval_header" });
   const actions = findSlackActionsBlock(payload.blocks ?? []);
   expect(readSlackActionLabels(actions)).toEqual(labels);
   expect(JSON.stringify(payload.blocks)).not.toContain("/approve");
@@ -246,7 +246,7 @@ function findApprovalMrkdwn(payload: SlackPayload, prefix: string): string {
 
 describe("slackApprovalNativeRuntime", () => {
   it("keeps the command suffix and reports hidden characters without changing fallback text", async () => {
-    const commandText = `git status${" ".repeat(3000)}; touch /tmp/o-repro-marker`;
+    const commandText = `git status${" ".repeat(3000)}; touch /tmp/aurotrone-repro-marker`;
     const payload = await buildPendingPayload({
       approvalKind: "exec",
       approvalId: "req-padded",
@@ -254,7 +254,7 @@ describe("slackApprovalNativeRuntime", () => {
     });
     const commandMrkdwn = findApprovalMrkdwn(payload, "*Command*");
     expect(commandMrkdwn).toContain("git status");
-    expect(commandMrkdwn).toContain("; touch /tmp/o-repro-marker");
+    expect(commandMrkdwn).toContain("; touch /tmp/aurotrone-repro-marker");
     expect(commandMrkdwn).toMatch(/…\[\d+ chars hidden\]…/);
     expect(payload.text).toBe(
       `*Exec approval required*\nA command needs your approval.\n\n*Command*\n\`\`\`\n${commandText}\n\`\`\``,

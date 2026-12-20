@@ -13,7 +13,7 @@ metadata:
             {
               "id": "brew-cask",
               "kind": "brew",
-              "formula": "aarav/tap/codexbar",
+              "formula": "aurotrone/tap/codexbar",
               "bins": ["codexbar"],
               "label": "Install CodexBar CLI (Homebrew)",
             },

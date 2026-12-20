@@ -5,9 +5,9 @@ import {
   type AuroBinding,
   type DiscoveryRouteCheckpoint,
   sameGeneration,
-} from "../../packages/o-id-protocol/src/index.js";
-import { OIdNodeRemovedError } from "./o-id-discovery.js";
-import { isNodeDigest, isNodeIdField, type NodeV2Pin } from "./o-id-v2-target.js";
+} from "../../packages/aurotrone-id-protocol/src/index.js";
+import { AurotroneIdNodeRemovedError } from "./aurotrone-id-discovery.js";
+import { isNodeDigest, isNodeIdField, type NodeV2Pin } from "./aurotrone-id-v2-target.js";
 
 function matchesPin(value: unknown, pin: NodeV2Pin): value is AuroBinding {
   return (
@@ -49,7 +49,7 @@ export async function verifyNodeV2Route(
   }
   const { ok, grantId, scopeDigest } = raw.result;
   if (ok === false) {
-    throw new OIdNodeRemovedError();
+    throw new AurotroneIdNodeRemovedError();
   }
   if (
     ok !== true ||

@@ -264,7 +264,7 @@ it.each([
           createAssistantMessage([createToolCall("current-action", name, args)], {
             runId: "active-run",
             activity: [activity],
-            __oToolStreamLive: running,
+            __aurotroneToolStreamLive: running,
           }),
         ),
       ],
@@ -399,7 +399,7 @@ it("settles an earlier activity headline only when narration follows in the same
     createToolGroup(key, [createMessageEntry(key, { role: "user", content: key, ...extra })], {
       role: "user",
     });
-  const steer = user("steer", { __o: { idempotencyKey: "steer", steerTargetRunId: runId } });
+  const steer = user("steer", { __aurotrone: { idempotencyKey: "steer", steerTargetRunId: runId } });
   const indicator = { kind: "reading-indicator" as const, key: "working", startedAt: 1, runId };
   const narration = {
     ...indicator,
@@ -438,8 +438,8 @@ it("uses the newest group's live card label without inheriting an earlier failur
         role: "assistant",
         runId: "active-run",
         activity: [toolActivity("edit", { path: "/repo/src/a.ts" }, false, "call-edit")],
-        __oToolStreamLive: true,
-        __oToolStreamResultReceived: false,
+        __aurotroneToolStreamLive: true,
+        __aurotroneToolStreamResultReceived: false,
         content: [
           {
             type: "tool_use",

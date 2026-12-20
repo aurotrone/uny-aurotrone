@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isDeeplyFrozenPlainData } from "../shared/immutable-data.js";
 import type { PreparedModelCatalogWorkerInput } from "./prepared-model-catalog-worker.types.js";
 import { fingerprintPreparedRuntimeFacts } from "./prepared-model-runtime.fingerprint.js";
@@ -16,9 +16,9 @@ function fingerprintPreparedModelCatalogPlugins(
   });
 }
 
-const immutableGenerationConfigFingerprints = new WeakMap<OConfig, string>();
+const immutableGenerationConfigFingerprints = new WeakMap<AurotroneConfig, string>();
 
-function fingerprintPreparedModelCatalogConfig(config: OConfig): string {
+function fingerprintPreparedModelCatalogConfig(config: AurotroneConfig): string {
   const immutable = isDeeplyFrozenPlainData(config);
   const cached = immutable ? immutableGenerationConfigFingerprints.get(config) : undefined;
   if (cached !== undefined) {

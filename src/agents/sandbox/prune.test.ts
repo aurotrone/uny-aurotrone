@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement } from "../../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { createEnteredGate } from "../entered-gate.test-support.js";
 import type { SandboxRegistryEntry } from "./registry.js";
@@ -96,10 +96,10 @@ vi.mock("../../plugin-sdk/browser-bridge.js", () => ({
 }));
 
 const prunePolicy = { idleHours: 1, maxAgeDays: 0 };
-const pruneConfig: OConfig = {
+const pruneConfig: AurotroneConfig = {
   agents: { defaults: { sandbox: { mode: "all", prune: prunePolicy } } },
 };
-const browserEntry = (image = "o-sandbox-browser:trixie-slim") => ({
+const browserEntry = (image = "aurotrone-sandbox-browser:trixie-slim") => ({
   ...entry("browser-1", "coder", { image }),
   cdpPort: 9222,
 });
@@ -124,7 +124,7 @@ function entry(
     sessionKey: `agent:${agentId}:main`,
     createdAtMs: Date.now() - 4 * 60 * 60 * 1000,
     lastUsedAtMs: Date.now() - 2 * 60 * 60 * 1000,
-    image: "o-sandbox:trixie-slim",
+    image: "aurotrone-sandbox:trixie-slim",
     ...overrides,
   };
 }
@@ -138,7 +138,7 @@ beforeEach(async () => {
   backendMocks.stopRuntime.mockReset().mockResolvedValue(undefined);
   backendMocks.describeRuntime.mockReset().mockResolvedValue({
     running: true,
-    actualConfigLabel: "o-sandbox-browser:trixie-slim",
+    actualConfigLabel: "aurotrone-sandbox-browser:trixie-slim",
     configLabelMatch: true,
   });
   bridgeMocks.stopBrowserBridgeServer.mockResolvedValue(undefined);
@@ -544,7 +544,7 @@ it("lists browser image metadata with the BrowserImage label", async () => {
     entry: { configLabelKind: "BrowserImage" },
   });
   expect(results).toMatchObject([
-    { image: "o-sandbox-browser:trixie-slim", running: true, imageMatch: true },
+    { image: "aurotrone-sandbox-browser:trixie-slim", running: true, imageMatch: true },
   ]);
 });
 

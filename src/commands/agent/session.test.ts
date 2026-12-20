@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { resolveSessionKeyForRequest } from "./session.runtime.js";
 
 type SessionStoreMap = Record<string, { sessionId: string; updatedAt: number }>;
@@ -52,7 +52,7 @@ vi.mock("../../agents/agent-scope.js", async () => {
   );
   return {
     listAgentIds: mocks.listAgentIds,
-    resolveDefaultAgentId: (cfg: OConfig) =>
+    resolveDefaultAgentId: (cfg: AurotroneConfig) =>
       normalizeAgentId(Object.keys(cfg.agents?.entries ?? {})[0]),
   };
 });
@@ -64,7 +64,7 @@ describe("resolveSessionKeyForRequest", () => {
   const mainKey = "agent:main:main";
   const mybotKey = "agent:mybot:main";
   const row = (sessionId: string, updatedAt = 0) => ({ sessionId, updatedAt });
-  const mybotCfg: OConfig = { agents: { entries: { mybot: {} } } };
+  const mybotCfg: AurotroneConfig = { agents: { entries: { mybot: {} } } };
   const resolve = (request: Partial<Parameters<typeof resolveSessionKeyForRequest>[0]>) =>
     resolveSessionKeyForRequest({ cfg: {}, ...request });
   const mockAgentStores = (main: SessionStoreMap = {}, mybot: SessionStoreMap = {}) => {
@@ -91,7 +91,7 @@ describe("resolveSessionKeyForRequest", () => {
   });
 
   it("uses an agent-scoped --to value as the requested session key", async () => {
-    const sessionKey = "agent:main:o-weixin:direct:o9cq802hhmfc@im.wechat";
+    const sessionKey = "agent:main:aurotrone-weixin:direct:o9cq802hhmfc@im.wechat";
     mocks.stores.set(MAIN_STORE_PATH, { [sessionKey]: row("wechat-session") });
     expect((await resolve({ to: sessionKey })).sessionKey).toBe(sessionKey);
   });

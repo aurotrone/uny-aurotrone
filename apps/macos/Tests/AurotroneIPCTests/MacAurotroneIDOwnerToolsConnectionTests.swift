@@ -2,13 +2,13 @@ import ConcurrencyExtras
 import Foundation
 import Testing
 @testable import Aurotrone
-@testable import OKit
+@testable import AurotroneKit
 
 @Suite(.testWaitLimit)
 @MainActor
-struct MacOIDOwnerToolsConnectionTests {
-    private func device() throws -> MacOIDDevice {
-        try MacOIDDevice(
+struct MacAurotroneIDOwnerToolsConnectionTests {
+    private func device() throws -> MacAurotroneIDDevice {
+        try MacAurotroneIDDevice(
             hostname: "studio.example.test",
             auroID: "studio",
             discoveryOrigin: #require(URL(string: "https://discovery.example.test")),
@@ -25,7 +25,7 @@ struct MacOIDOwnerToolsConnectionTests {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
         let wire = OwnerToolsWire(loseSocket: loseSocket)
-        let tunnel = try OIDNodeTunnel(
+        let tunnel = try AurotroneIDNodeTunnel(
             endpoint: wire,
             relayURL: #require(URL(string: "https://relay.example.test/")),
             clock: .init(),
@@ -37,13 +37,13 @@ struct MacOIDOwnerToolsConnectionTests {
         if !loseSocket { try await tunnel.authenticate() }
         let url = try #require(URL(string: "wss://studio.example.test/"))
         let endpoint = GatewayConnection.EndpointSnapshot(
-            config: (url, nil, nil), routeAuthority: 7, revision: 9, AurotroneIDTransport: .browser(tunnel))
+            config: (url, nil, nil), routeAuthority: 7, revision: 9, openAuroIDTransport: .browser(tunnel))
         try await DeviceIdentityStore.withStateDirectory(directory) {
             let identity = DeviceIdentityStore.loadOrCreate(profile: .primary)
             try #require(DeviceAuthStore.storeTokenPersisted(
                 deviceId: identity.deviceId, role: "operator", token: "unrelated-fixture-token"))
             let current = LockIsolated(true)
-            try await MacOIDOwnerToolsConnection.withConnection(
+            try await MacAurotroneIDOwnerToolsConnection.withConnection(
                 endpoint: endpoint,
                 device: self.device(),
                 checkRoute: { generation, routeTunnel in
@@ -52,8 +52,8 @@ struct MacOIDOwnerToolsConnectionTests {
                     guard current.value else { throw CancellationError() }
                 },
                 perform: { connection in
-                    let method = "oId.membership"
-                    await #expect(throws: OIDNodeEnrollmentError.notAdmitted) {
+                    let method = "aurotroneId.membership"
+                    await #expect(throws: AurotroneIDNodeEnrollmentError.notAdmitted) {
                         try await connection.request("health", params: [:])
                     }
                     _ = try await connection.request(method, params: ["action": AnyCodable("list")])
@@ -82,11 +82,11 @@ struct MacOIDOwnerToolsConnectionTests {
         let name = "OwnerTools.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: name))
         defer { defaults.removePersistentDomain(forName: name) }
-        let store = MacOIDDeviceStore(
+        let store = MacAurotroneIDDeviceStore(
             defaults: defaults, databaseURL: FileManager.default.temporaryDirectory.appendingPathComponent(name))
         store.save(member)
-        await #expect(throws: OIDNodeEnrollmentError.notAdmitted) {
-            try await MacOIDOwnerTools.withConnection(device: member, store: store) { _ in
+        await #expect(throws: AurotroneIDNodeEnrollmentError.notAdmitted) {
+            try await MacAurotroneIDOwnerTools.withConnection(device: member, store: store) { _ in
                 Issue.record("Unexpected owner connection")
             }
         }
@@ -94,24 +94,24 @@ struct MacOIDOwnerToolsConnectionTests {
 
     @Test func `settings rejects an unbound or wrong auro endpoint before dialing`() async throws {
         let wire = OwnerToolsWire(loseSocket: false)
-        let tunnel = try OIDNodeTunnel(
+        let tunnel = try AurotroneIDNodeTunnel(
             endpoint: wire,
             verifiedServerKey: { "server" },
             relayURL: #require(URL(string: "https://relay.example.test/")))
         let url = try #require(URL(string: "wss://studio.example.test/"))
         let other = try #require(URL(string: "wss://elsewhere.example.test/"))
-        let native = WebSocketSessionBox(session: OIDNodeWebSocketSession(
+        let native = WebSocketSessionBox(session: AurotroneIDNodeWebSocketSession(
             tunnel: tunnel, logicalOrigin: url, role: .operator))
         let endpoints: [GatewayConnection.EndpointSnapshot] = [
-            .init(config: (url, nil, nil), routeAuthority: 7, revision: 9, AurotroneIDTransport: .native(native)),
+            .init(config: (url, nil, nil), routeAuthority: 7, revision: 9, openAuroIDTransport: .native(native)),
             .init(config: (url, nil, nil), routeAuthority: 7, revision: 9),
-            .init(config: (other, nil, nil), routeAuthority: 7, revision: 9, AurotroneIDTransport: .browser(tunnel)),
-            .init(config: (url, nil, nil), routeAuthority: nil, revision: 9, AurotroneIDTransport: .browser(tunnel)),
-            .init(config: (url, nil, nil), routeAuthority: 7, AurotroneIDTransport: .browser(tunnel)),
+            .init(config: (other, nil, nil), routeAuthority: 7, revision: 9, openAuroIDTransport: .browser(tunnel)),
+            .init(config: (url, nil, nil), routeAuthority: nil, revision: 9, openAuroIDTransport: .browser(tunnel)),
+            .init(config: (url, nil, nil), routeAuthority: 7, openAuroIDTransport: .browser(tunnel)),
         ]
         for endpoint in endpoints {
-            await #expect(throws: OIDNodeEnrollmentError.wrongHost) {
-                try await MacOIDOwnerToolsConnection.withConnection(
+            await #expect(throws: AurotroneIDNodeEnrollmentError.wrongHost) {
+                try await MacAurotroneIDOwnerToolsConnection.withConnection(
                     endpoint: endpoint,
                     device: self.device(),
                     checkRoute: { _, _ in Issue.record("Unexpected route") },
@@ -125,8 +125,8 @@ struct MacOIDOwnerToolsConnectionTests {
     }
 }
 
-private actor OwnerToolsWire: OIDNodeEndpoint, OIDNodeConnection, OIDNodeStream {
-    private typealias Codec = OIDNodeTunnelCodec
+private actor OwnerToolsWire: AurotroneIDNodeEndpoint, AurotroneIDNodeConnection, AurotroneIDNodeStream {
+    private typealias Codec = AurotroneIDNodeTunnelCodec
     private let incoming = AsyncStream<Data>.makeStream()
     private let loseSocket: Bool
     private var admitted = false
@@ -139,8 +139,8 @@ private actor OwnerToolsWire: OIDNodeEndpoint, OIDNodeConnection, OIDNodeStream 
         self.loseSocket = loseSocket
     }
 
-    func connect(serverKey _: String, relayURL _: URL, alpn: Data) -> any OIDNodeConnection {
-        #expect(alpn == Data("o/tunnel/2".utf8))
+    func connect(serverKey _: String, relayURL _: URL, alpn: Data) -> any AurotroneIDNodeConnection {
+        #expect(alpn == Data("aurotrone/tunnel/2".utf8))
         return self
     }
 
@@ -148,7 +148,7 @@ private actor OwnerToolsWire: OIDNodeEndpoint, OIDNodeConnection, OIDNodeStream 
         self.admitted = true
     }
 
-    func relayStatus() -> [OIDNodeRelayStatus] {
+    func relayStatus() -> [AurotroneIDNodeRelayStatus] {
         []
     }
 
@@ -172,16 +172,16 @@ private actor OwnerToolsWire: OIDNodeEndpoint, OIDNodeConnection, OIDNodeStream 
         self.shutdown()
     }
 
-    func closed() async throws -> OIDNodeClose {
+    func closed() async throws -> AurotroneIDNodeClose {
         try await Task.sleep(for: .seconds(3600))
         throw CancellationError()
     }
 
-    func openBi() throws -> any OIDNodeStream {
+    func openBi() throws -> any AurotroneIDNodeStream {
         self.streamCount += 1
         let channelAdmitted = self.admitted
         #expect(channelAdmitted)
-        guard self.streamCount == 1 else { throw OIDNodeTransportError.closed }
+        guard self.streamCount == 1 else { throw AurotroneIDNodeTransportError.closed }
         return self
     }
 
@@ -215,7 +215,7 @@ private actor OwnerToolsWire: OIDNodeEndpoint, OIDNodeConnection, OIDNodeStream 
         let id = try #require(GatewayWebSocketTestSupport.requestID(from: message))
         if let params = GatewayWebSocketTestSupport.connectRequestParams(from: message) {
             let client = try #require(params["client"] as? [String: Any])
-            #expect(client["id"] as? String == "o-macos")
+            #expect(client["id"] as? String == "aurotrone-macos")
             #expect(client["mode"] as? String == "ui")
             #expect(params["role"] as? String == "operator")
             #expect(params["scopes"] as? [String] == ["operator.admin"])
@@ -224,7 +224,7 @@ private actor OwnerToolsWire: OIDNodeEndpoint, OIDNodeConnection, OIDNodeStream 
             try self.reply(GatewayWebSocketTestSupport.connectOkData(id: id, scopes: ["operator.admin"]))
             return
         }
-        #expect(GatewayWebSocketTestSupport.requestMethod(from: message) == "oId.membership")
+        #expect(GatewayWebSocketTestSupport.requestMethod(from: message) == "aurotroneId.membership")
         let object = try #require(try JSONSerialization.jsonObject(with: Data(frame.dropFirst())) as? [String: Any])
         let params = try #require(object["params"] as? [String: Any])
         try self.actions.append(#require(params["action"] as? String))

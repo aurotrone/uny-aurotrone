@@ -1,12 +1,12 @@
-import "o/plugin-sdk/compiled-subprocess-testing";
+import "aurotrone/plugin-sdk/compiled-subprocess-testing";
 import fs from "node:fs/promises";
 import path from "node:path";
 import {
   createWorkspaceMemoryFileClient,
   registerAgentWorkspaceAccess,
-} from "o/plugin-sdk/agent-workspace-runtime";
-import { collectErrorGraphCandidates } from "o/plugin-sdk/error-runtime";
-import * as sessionCorpus from "o/plugin-sdk/memory-core-host-engine-sessions";
+} from "aurotrone/plugin-sdk/agent-workspace-runtime";
+import { collectErrorGraphCandidates } from "aurotrone/plugin-sdk/error-runtime";
+import * as sessionCorpus from "aurotrone/plugin-sdk/memory-core-host-engine-sessions";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { openMemoryCoreStateStore } from "./memory-core-state-store.js";
 import {
@@ -44,7 +44,7 @@ function revocableOwner() {
 }
 
 beforeAll(async () => {
-  fixture = await createMemoryForgetFixture("o-memory-mutation-authority-");
+  fixture = await createMemoryForgetFixture("aurotrone-memory-mutation-authority-");
   workspace = fixture.workspaceDir;
 });
 

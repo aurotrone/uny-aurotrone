@@ -1,4 +1,4 @@
-import type { AgentHarness } from "o/plugin-sdk/agent-harness";
+import type { AgentHarness } from "aurotrone/plugin-sdk/agent-harness";
 import { createCodexNativeSubagentHistoryOwner } from "./native-subagent-history-owner.js";
 import type { NativeSubagentsSnapshot } from "./native-subagent-monitor-types.js";
 import { codexNativeSubagentMonitorRuntime } from "./native-subagent-monitor.js";

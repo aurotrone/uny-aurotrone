@@ -2,12 +2,12 @@ import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
-import type { ImageContent } from "o/plugin-sdk/llm";
+import type { ImageContent } from "aurotrone/plugin-sdk/llm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createSolidPngBuffer } from "../../test/helpers/image-fixtures.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { stripInboundMetadata } from "../auto-reply/reply/strip-inbound-meta.js";
-import { resolvePreferredOTmpDir } from "../infra/tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
 import { readPersistedMediaFacts } from "../media/media-facts.js";
 import { escapeRegExp } from "../shared/regexp.js";
 import { captureEnv, setTestEnvValue } from "../test-utils/env.js";
@@ -27,7 +27,7 @@ import * as toolImages from "./tool-images.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function imageWorkspace() {
-  return tempDirs.make("o-cli-images-", resolvePreferredOTmpDir());
+  return tempDirs.make("aurotrone-cli-images-", resolvePreferredAurotroneTmpDir());
 }
 
 function pngImage(data: string | Buffer): ImageContent {
@@ -71,7 +71,7 @@ describe("prepareCliPromptImagePayload prompt references", () => {
   });
 
   it("hydrates structured media from the active agent workspace without widening sibling access", async () => {
-    const stateDir = tempDirs.make("o-cli-agent-image-");
+    const stateDir = tempDirs.make("aurotrone-cli-agent-image-");
     const workspaceDir = path.join(stateDir, "workspace-arthur");
     const siblingWorkspaceDir = path.join(stateDir, "workspace-merlin");
     const imagePath = path.join(workspaceDir, "media", "inbound", "photo.png");
@@ -194,7 +194,7 @@ describe("writeCliImages", () => {
       expect(first.imagePaths).toStrictEqual([
         expect.stringMatching(
           new RegExp(
-            `^${escapeRegExp(`${resolvePreferredOTmpDir()}/o-cli-images/`)}.*\\.png$`,
+            `^${escapeRegExp(`${resolvePreferredAurotroneTmpDir()}/aurotrone-cli-images/`)}.*\\.png$`,
           ),
         ),
       ]);
@@ -216,7 +216,7 @@ describe("writeCliImages", () => {
       backend: { command: "claude", imageArg: "@" },
       prompt: "describe this",
       workspaceDir: "/workspace",
-      media: readPersistedMediaFacts({ __o: { media: [null] } }),
+      media: readPersistedMediaFacts({ __aurotrone: { media: [null] } }),
       imageTurnKey: turnKey,
     };
     const textOnly = await prepareCliPromptImagePayload(params);
@@ -302,14 +302,14 @@ describe("writeCliImages", () => {
     });
 
     expect(argv.reduce((count, arg) => count + (arg === "--image" ? 1 : 0), 0)).toBe(1);
-    expect(argv[argv.indexOf("--image") + 1]).toContain("o-cli-images");
+    expect(argv[argv.indexOf("--image") + 1]).toContain("aurotrone-cli-images");
     await expect(fs.readFile(prepared.imagePaths?.[0] ?? "")).resolves.toEqual(
       Buffer.from(explicitImage.data, "base64"),
     );
   });
 
   it("merges inline payloads with offloaded refs in attachment order", async () => {
-    const stateDir = tempDirs.make("o-cli-mixed-images-");
+    const stateDir = tempDirs.make("aurotrone-cli-mixed-images-");
     const workspaceDir = path.join(stateDir, "workspace");
     const inboundDir = path.join(stateDir, "media", "inbound");
     const mediaId = "offloaded.png";

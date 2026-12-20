@@ -23,7 +23,7 @@ suite.define(() => {
       serviceWorkers: "block",
     });
     const activity = (seq: number) => ({
-      __o: { id: `activity-${seq}`, seq, runId: `wake-${seq}` },
+      __aurotrone: { id: `activity-${seq}`, seq, runId: `wake-${seq}` },
       role: "toolResult",
       toolCallId: `call-${seq}`,
       toolName: "read",
@@ -33,12 +33,12 @@ suite.define(() => {
     const recent = [
       ...Array.from({ length: 19 }, (_, index) => activity(1002 + index)),
       {
-        __o: { id: "recent-prompt", seq: 1021 },
+        __aurotrone: { id: "recent-prompt", seq: 1021 },
         role: "user",
         content: textContent("Please summarize the file checks."),
       },
       {
-        __o: { id: "recent-answer", seq: 1022 },
+        __aurotrone: { id: "recent-answer", seq: 1022 },
         role: "assistant",
         content: textContent("The file checks are complete. You can inspect the activity above."),
       },
@@ -49,7 +49,7 @@ suite.define(() => {
       : [
           ...older.slice(0, -1),
           {
-            __o: { id: "boundary", seq: 1000 },
+            __aurotrone: { id: "boundary", seq: 1000 },
             role: "user",
             timestamp: 1_800_000_001_000,
             content: textContent("Start the next file checks."),

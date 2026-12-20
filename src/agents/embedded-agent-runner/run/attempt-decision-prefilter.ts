@@ -1,6 +1,6 @@
 import { stripUserEnvelopeForDisplay } from "../../../auto-reply/reply/user-envelope-display.js";
 import { createRuntimeConfigReader } from "../../../config/runtime-snapshot.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { completeDecisionEvaluation } from "../../../decisions/completion.js";
 import { evaluateDecisionV2Operation } from "../../../decisions/runtime.js";
 import {
@@ -15,7 +15,7 @@ import {
   extractAssistantCommentaryText,
   extractAssistantVisibleText,
 } from "../../embedded-agent-utils.js";
-import { isORuntimeContextCustomMessage } from "../../internal-runtime-context.js";
+import { isAurotroneRuntimeContextCustomMessage } from "../../internal-runtime-context.js";
 import type { AgentMessage } from "../../runtime/index.js";
 import {
   DECISION_TOOL_PREFILTER_RUBRIC_VERSION,
@@ -48,7 +48,7 @@ export type DecisionPromptBuildFields = {
 };
 
 type EvaluateAttemptDecisionToolPrefilterParams = {
-  config: OConfig;
+  config: AurotroneConfig;
   agentId: string;
   supportsTurnScopedToolRestrictions?: boolean;
   assertActive: () => void;
@@ -71,7 +71,7 @@ function hasMedia(message: AgentMessage): boolean {
 
 function isRuntimeCarrier(message: AgentMessage): boolean {
   return (
-    isORuntimeContextCustomMessage(message) ||
+    isAurotroneRuntimeContextCustomMessage(message) ||
     (message.role === "user" && message.runtimeContextCarrier === true)
   );
 }
@@ -201,7 +201,7 @@ export async function evaluateAttemptDecisionToolPrefilter(
         if (
           chars > MAX_DECISION_CONTEXT_CHARS ||
           hasMedia(reply) ||
-          reply.oDelivery?.mediaUrls?.length
+          reply.aurotroneDelivery?.mediaUrls?.length
         ) {
           excluded = true;
           continue;

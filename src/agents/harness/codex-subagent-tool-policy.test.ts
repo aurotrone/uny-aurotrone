@@ -5,7 +5,7 @@ import {
   makeRegistry,
 } from "../../config/plugin-auto-enable.test-helpers.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { setCurrentPluginMetadataSnapshot } from "../../plugins/current-plugin-metadata.test-support.js";
 import { loadBundledPluginFacade } from "../../test-utils/bundled-plugin-public-surface.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
@@ -103,7 +103,7 @@ describe("Codex subagent native tool policy", () => {
     "preserves hosted apps only for an audited $name",
     async ({ tools, restricted, declared, plugin, tool, audit, agent }) => {
       const toolName = tool ?? "intent";
-      const config: OConfig = agent
+      const config: AurotroneConfig = agent
         ? { agents: { entries: { main: { tools } } } }
         : { tools };
       const workspaceDir = process.cwd();
@@ -161,7 +161,7 @@ describe("Codex subagent native tool policy", () => {
     expect(config).not.toHaveProperty(["agents.enabled"]);
   });
 
-  it("preserves native tools when denying audited O-only, device, goal, plugin, and session tools", async () => {
+  it("preserves native tools when denying audited Aurotrone-only, device, goal, plugin, and session tools", async () => {
     const deny = [
       "agents_wait",
       "code_execution",
@@ -276,7 +276,7 @@ describe("Codex subagent native tool policy", () => {
   ] satisfies Array<{
     name: string;
     key?: string;
-    config: OConfig;
+    config: AurotroneConfig;
   }>)("preserves the effective policy for $name", async (testCase) => {
     const sessionKey = `agent:main:${testCase.key ?? "subagent"}:policy-child`;
     const store = path.join(tempDirs.make(), "sessions.json");

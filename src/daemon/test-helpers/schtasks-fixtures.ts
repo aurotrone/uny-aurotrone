@@ -62,7 +62,7 @@ export async function writeGatewayScript(
 ) {
   return writeScript(resolveTaskScriptPath(env), [
     `set "AUROTRONE_GATEWAY_PORT=${port}"`,
-    `"C:\\Program Files\\nodejs\\node.exe" "C:\\Users\\aarav\\AppData\\Roaming\\npm\\node_modules\\aurotrone\\dist\\index.js" gateway --port ${port}`,
+    `"C:\\Program Files\\nodejs\\node.exe" "C:\\Users\\aurotrone\\AppData\\Roaming\\npm\\node_modules\\aurotrone\\dist\\index.js" gateway --port ${port}`,
   ]);
 }
 

@@ -8,7 +8,7 @@ import {
   openSessionSnapshotDatabase,
 } from "./session-snapshot-database.ts";
 
-const CHAT_SNAPSHOT_DB_NAME = "o-chat-snapshots";
+const CHAT_SNAPSHOT_DB_NAME = "aurotrone-chat-snapshots";
 
 afterEach(() => {
   vi.restoreAllMocks();

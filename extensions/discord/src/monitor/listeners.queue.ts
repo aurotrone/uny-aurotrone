@@ -1,7 +1,7 @@
-import { createSubsystemLogger, formatDurationSeconds } from "o/plugin-sdk/runtime-env";
+import { createSubsystemLogger, formatDurationSeconds } from "aurotrone/plugin-sdk/runtime-env";
 
 export type DiscordListenerLogger = ReturnType<
-  typeof import("o/plugin-sdk/runtime-env").createSubsystemLogger
+  typeof import("aurotrone/plugin-sdk/runtime-env").createSubsystemLogger
 >;
 
 const DISCORD_SLOW_LISTENER_THRESHOLD_MS = 30_000;

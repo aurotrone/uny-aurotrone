@@ -1,7 +1,7 @@
 import { collectNestedErrorCandidates } from "@aurotrone/normalization-core/error-coercion";
 import { afterEach, assert, beforeEach, expect, it, vi } from "vitest";
 import { SqliteWorkerError } from "../infra/sqlite-worker-contract.js";
-import { OStateLeaseError, withOStateLease } from "./o-state-lease.js";
+import { AurotroneStateLeaseError, withAurotroneStateLease } from "./aurotrone-state-lease.js";
 
 const fixture = vi.hoisted(() => ({
   expiresAt: 40_000,
@@ -15,31 +15,31 @@ const fixture = vi.hoisted(() => ({
 vi.mock("../infra/node-sqlite.js", () => ({
   openNodeSqliteDatabase: fixture.forbiddenNative,
 }));
-vi.mock("./o-state-db-readonly.js", () => ({
-  withExistingOStateDatabaseArtifactPreservingReadOnly: fixture.forbiddenNative,
+vi.mock("./aurotrone-state-db-readonly.js", () => ({
+  withExistingAurotroneStateDatabaseArtifactPreservingReadOnly: fixture.forbiddenNative,
 }));
-vi.mock("./o-state-lease-worker-storage.js", () => ({
+vi.mock("./aurotrone-state-lease-worker-storage.js", () => ({
   acquireLease: async () => ({ kind: "acquired", expiresAt: fixture.expiresAt }),
-  createOStateLeaseWorkerStorage: fixture.forbiddenNative,
+  createAurotroneStateLeaseWorkerStorage: fixture.forbiddenNative,
 }));
-vi.mock("./o-state-lease-storage.js", () => ({
+vi.mock("./aurotrone-state-lease-storage.js", () => ({
   prepareLeaseDatabase: fixture.forbiddenNative,
   resolveLeaseDatabasePath: () => "/synthetic-state/lease.sqlite",
-  verifyOStateLeaseOwnership: () => fixture.expiresAt,
-  renewOStateLease: () => {
+  verifyAurotroneStateLeaseOwnership: () => fixture.expiresAt,
+  renewAurotroneStateLease: () => {
     if (fixture.loseRenewal) {
-      throw new OStateLeaseError("Synthetic lease ownership was lost", {
+      throw new AurotroneStateLeaseError("Synthetic lease ownership was lost", {
         code: "AUROTRONE_STATE_LEASE_LOST",
       });
     }
     fixture.expiresAt = Date.now() + 30_000;
     return fixture.expiresAt;
   },
-  releaseOStateLeaseBestEffort: async () => fixture.release(),
-  releaseOStateLease: fixture.release,
+  releaseAurotroneStateLeaseBestEffort: async () => fixture.release(),
+  releaseAurotroneStateLease: fixture.release,
 }));
-vi.mock("./o-state-lease-heartbeat.js", () => ({
-  startOStateLeaseHeartbeat: fixture.forbiddenNative,
+vi.mock("./aurotrone-state-lease-heartbeat.js", () => ({
+  startAurotroneStateLeaseHeartbeat: fixture.forbiddenNative,
 }));
 
 beforeEach(() => {
@@ -66,7 +66,7 @@ async function failUnderAuthority(
   const caller = new AbortController();
   const abortCause = new Error("Caller canceled the outer operation");
   let loss: unknown;
-  const error: unknown = await withOStateLease(
+  const error: unknown = await withAurotroneStateLease(
     {
       scope: "core:test",
       key: "nested-uncertainty",
@@ -81,7 +81,7 @@ async function failUnderAuthority(
         vi.advanceTimersByTime(10_000);
         expect(lease.signal.aborted).toBe(true);
         loss = lease.signal.reason;
-        expect(loss).toBeInstanceOf(OStateLeaseError);
+        expect(loss).toBeInstanceOf(AurotroneStateLeaseError);
         expect(loss).toMatchObject({ code: "AUROTRONE_STATE_LEASE_LOST" });
       }
       if (authority === "abort" || authority === "loss and abort") {

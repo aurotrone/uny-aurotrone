@@ -2,13 +2,13 @@ import { listAgentIds, resolveAgentDir } from "../agents/agent-scope.js";
 import { reloadSharedAuthStoreOwnership } from "../agents/auth-profiles/path-resolve.async.js";
 import { resolveSharedMainAuthLoginTarget } from "../agents/auth-profiles/shared-login-target.js";
 import { prepareModelRuntimeSnapshot } from "../agents/prepared-model-runtime.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { refreshActiveProviderAuthRuntimeSnapshot } from "../secrets/runtime.js";
 import { resolveModelAuthAgentScope } from "./server-methods/model-auth-agent-scope.js";
 import { clearModelAuthStatusUsageCache } from "./server-methods/models-auth-status-usage-cache.js";
 
 export async function refreshModelAuthStateAfterMutation(
-  getRuntimeConfig: () => OConfig,
+  getRuntimeConfig: () => AurotroneConfig,
   agentId: string,
 ): Promise<void> {
   await reloadSharedAuthStoreOwnership();

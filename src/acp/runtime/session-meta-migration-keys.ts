@@ -1,7 +1,7 @@
 import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
 import { tryResolveLegacyDataOwnerAgentId } from "../../agents/agent-scope-config.js";
 import { resolvePersistedSessionStoreOwnerForKey } from "../../config/sessions/session-store-owner.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { executeSqliteQuerySync } from "../../infra/kysely-sync.js";
 import type { EngineConnection } from "../../infra/sql-connection.js";
 import { normalizeAgentId, parseAgentSessionKey } from "../../routing/session-key.js";
@@ -79,7 +79,7 @@ export function selectAcpMigrationRowForStoreEntry(
   database: EngineConnection,
   sessionKey: string,
   agentId: string,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   entry?: AcpSessionEntryBinding,
 ): AcpSessionRow | undefined {
   const normalizedKey = sessionKey.trim();

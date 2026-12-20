@@ -12,7 +12,7 @@ type TestApi = {
 
 function getTestApi(): TestApi {
   return (globalThis as Record<PropertyKey, unknown>)[
-    Symbol.for("o.codexRouteSessionRepairTestApi")
+    Symbol.for("aurotrone.codexRouteSessionRepairTestApi")
   ] as TestApi;
 }
 

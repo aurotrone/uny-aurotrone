@@ -16,7 +16,7 @@ import { writeFixtureFiles } from "./z0632-fixtures.test-support.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function fixture(files: Record<string, string>) {
-  const runtimeRoot = tempDirs.make("o-standalone-workers-");
+  const runtimeRoot = tempDirs.make("aurotrone-standalone-workers-");
   writeFixtureFiles(runtimeRoot, files);
   return runtimeRoot;
 }
@@ -26,7 +26,7 @@ it("admits Knowledge's package-declared workers into the standalone and source b
   const manifest = JSON.parse(fs.readFileSync(new URL("package.json", packageRoot), "utf8")) as {
     aurotrone: { build: { workerEntries: string[] } };
   };
-  const outputs = manifest.o.build.workerEntries.map(
+  const outputs = manifest.aurotrone.build.workerEntries.map(
     (entry) => `dist/extensions/knowledge/${entry.replace(/^\.\//u, "").replace(/\.ts$/u, ".js")}`,
   );
   const runtimeRoot = fixture(Object.fromEntries(outputs.map((entry) => [entry, "export {};\n"])));
@@ -38,7 +38,7 @@ it("admits Knowledge's package-declared workers into the standalone and source b
   expect(discoverStandaloneWorkers({ runtimeRoot, runtimeEntrypoints: declarations })).toEqual(
     outputs.toSorted(),
   );
-  for (const entry of manifest.o.build.workerEntries) {
+  for (const entry of manifest.aurotrone.build.workerEntries) {
     const output = `extensions/knowledge/${entry.replace(/^\.\//u, "").replace(/\.ts$/u, "")}`;
     expect(runtimeProcessBuildEntries[output]).toBe(fileURLToPath(new URL(entry, packageRoot)));
   }

@@ -1,11 +1,11 @@
 import Foundation
-import OChatUI
-import OKit
-import OProtocol
+import AurotroneChatUI
+import AurotroneKit
+import AurotroneProtocol
 
 @MainActor
 final class MacGatewaySidebarPresence {
-    let people = OChatSidebarPeople()
+    let people = AurotroneChatSidebarPeople()
     private let connection: GatewayConnection
     private let target: DashboardGatewayTarget
     private var lease: GatewayConnection.ServerLease?
@@ -21,8 +21,8 @@ final class MacGatewaySidebarPresence {
         self.target = target
     }
 
-    var actions: OSidebarPeopleActions {
-        OSidebarPeopleActions(
+    var actions: AurotroneSidebarPeopleActions {
+        AurotroneSidebarPeopleActions(
             retry: { [weak self] in
                 guard let self else { return }
                 if self.people.presenceFailed {
@@ -33,7 +33,7 @@ final class MacGatewaySidebarPresence {
             },
             activity: { [weak self] id, _ in
                 guard let self, let lease = self.lease else { return }
-                guard let path = OChatSidebarPeople.activityPath(for: id) else { return }
+                guard let path = AurotroneChatSidebarPeople.activityPath(for: id) else { return }
                 Task {
                     await DashboardManager.shared.show(atPath: path, target: self.target) {
                         self.lease == lease && self.connection.serverLeaseMatchesCurrentState(lease)
@@ -140,11 +140,11 @@ final class MacGatewaySidebarPresence {
                         self.subscribedLease = lease
                     }
                     let data = try await self.connection.request(
-                        OChatSidebarPeople.ownerCountsRequest, ifCurrentServerLease: lease)
+                        AurotroneChatSidebarPeople.ownerCountsRequest, ifCurrentServerLease: lease)
                     guard self.lease == lease, self.connection.serverLeaseMatchesCurrentState(lease) else {
                         throw CancellationError()
                     }
-                    return try JSONDecoder().decode(OChatSessionsListResponse.self, from: data)
+                    return try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: data)
                         .ownerSessionCounts
                 }
             }

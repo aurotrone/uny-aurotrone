@@ -4,7 +4,7 @@ import SQLite3
 import Darwin
 #endif
 
-public struct ONativeStateError: Error, LocalizedError, Sendable {
+public struct AurotroneNativeStateError: Error, LocalizedError, Sendable {
     public enum Code: Sendable {
         case failure
         case busy
@@ -39,18 +39,18 @@ public struct VersionedCredentialSource: LocalizedError {
     }
 }
 
-public enum ONativeStateCanonicalTable: Sendable {
+public enum AurotroneNativeStateCanonicalTable: Sendable {
     case deviceAuthTokens
     case deviceIdentities
     case macosPortGuardianRecords
 }
 
-public enum ONativeStateSQLiteStep: Equatable, Sendable {
+public enum AurotroneNativeStateSQLiteStep: Equatable, Sendable {
     case row
     case done
 }
 
-public enum ONativeStateSQLiteValueType: Equatable, Sendable {
+public enum AurotroneNativeStateSQLiteValueType: Equatable, Sendable {
     case integer
     case float
     case text
@@ -58,7 +58,7 @@ public enum ONativeStateSQLiteValueType: Equatable, Sendable {
     case null
 }
 
-public final class ONativeStateSQLite: @unchecked Sendable {
+public final class AurotroneNativeStateSQLite: @unchecked Sendable {
     private static let maximumSupportedSchemaVersion: Int64 = 42
     private static let defaultBusyTimeoutMilliseconds: Int32 = 5000
 
@@ -182,15 +182,15 @@ public final class ONativeStateSQLite: @unchecked Sendable {
         ])
 
     private static let canonicalTables = [
-        ONativeStateSQLite.deviceAuthTokens,
-        ONativeStateSQLite.deviceIdentities,
-        ONativeStateSQLite.macosPortGuardianRecords,
+        AurotroneNativeStateSQLite.deviceAuthTokens,
+        AurotroneNativeStateSQLite.deviceIdentities,
+        AurotroneNativeStateSQLite.macosPortGuardianRecords,
     ]
 
     private let databaseURL: URL
     private let readOnly: Bool
-    private let admission: ONativeStateAdmission
-    private let databaseIdentity: ONativeStateAdmission.DatabaseIdentity
+    private let admission: AurotroneNativeStateAdmission
+    private let databaseIdentity: AurotroneNativeStateAdmission.DatabaseIdentity
     fileprivate let database: OpaquePointer
     fileprivate let connectionLock = NSRecursiveLock()
 
@@ -208,10 +208,10 @@ public final class ONativeStateSQLite: @unchecked Sendable {
             nativeCredentialSource: false)
     }
 
-    public static func readOnlyCredentialSource(databaseURL: URL) throws -> ONativeStateSQLite {
+    public static func readOnlyCredentialSource(databaseURL: URL) throws -> AurotroneNativeStateSQLite {
         let file = try FileHandle(forReadingFrom: databaseURL)
         defer { try? file.close() }
-        let unsupported = ONativeStateError(
+        let unsupported = AurotroneNativeStateError(
             "Native credentials require a version-zero DELETE-mode source; " +
                 "export or restore it with the previous Aurotrone version before retrying")
         guard let header = try file.read(upToCount: 100), header.count == 100,
@@ -237,7 +237,7 @@ public final class ONativeStateSQLite: @unchecked Sendable {
     {
         self.databaseURL = databaseURL
         self.readOnly = readOnly
-        self.admission = try ONativeStateAdmission(databaseURL: databaseURL)
+        self.admission = try AurotroneNativeStateAdmission(databaseURL: databaseURL)
         if createIfMissing && !readOnly {
             try Self.secureDirectory(databaseURL.deletingLastPathComponent())
         }
@@ -245,20 +245,20 @@ public final class ONativeStateSQLite: @unchecked Sendable {
         let flags = (readOnly ? SQLITE_OPEN_READONLY : SQLITE_OPEN_READWRITE) | SQLITE_OPEN_FULLMUTEX
             | (nativeCredentialSource ? SQLITE_OPEN_NOFOLLOW : 0)
             | (createIfMissing && !readOnly ? SQLITE_OPEN_CREATE : 0)
-        let vfsName = readOnly && !nativeCredentialSource ? try ONativeStateReadOnlyVFS.name() : nil
+        let vfsName = readOnly && !nativeCredentialSource ? try AurotroneNativeStateReadOnlyVFS.name() : nil
         let result = sqlite3_open_v2(databaseURL.path, &database, flags, vfsName)
         guard result == SQLITE_OK, let database else {
             let detail = database.map { String(cString: sqlite3_errmsg($0)) } ?? "unknown SQLite error"
             if let database { sqlite3_close(database) }
-            throw ONativeStateError("Could not open native state database: \(detail)")
+            throw AurotroneNativeStateError("Could not open native state database: \(detail)")
         }
         var databaseOwnedByInstance = false
         defer {
             if !databaseOwnedByInstance { sqlite3_close(database) }
         }
         self.database = database
-        try ONativeStateAdmission.assertDatabaseHasNotMoved(database)
-        self.databaseIdentity = try ONativeStateAdmission.databaseIdentity(at: databaseURL)
+        try AurotroneNativeStateAdmission.assertDatabaseHasNotMoved(database)
+        self.databaseIdentity = try AurotroneNativeStateAdmission.databaseIdentity(at: databaseURL)
         databaseOwnedByInstance = true
         try self.admission.assertAvailable()
         let timeout = busyTimeoutMilliseconds > 0
@@ -281,14 +281,14 @@ public final class ONativeStateSQLite: @unchecked Sendable {
         sqlite3_close(self.database)
         if !self.readOnly, sourceIsCurrent,
            (try? self.admission.assertAvailable()) != nil,
-           (try? ONativeStateAdmission.databaseIdentity(at: self.databaseURL)) == self.databaseIdentity
+           (try? AurotroneNativeStateAdmission.databaseIdentity(at: self.databaseURL)) == self.databaseIdentity
         {
             try? Self.secureDatabaseFiles(self.databaseURL)
         }
     }
 
     public static func assertNoOfflineMaintenance(databaseURL: URL) throws {
-        _ = try ONativeStateAdmission(databaseURL: databaseURL)
+        _ = try AurotroneNativeStateAdmission(databaseURL: databaseURL)
     }
 
     public var changes: Int32 {
@@ -313,7 +313,7 @@ public final class ONativeStateSQLite: @unchecked Sendable {
     }
 
     public func ensureCanonicalTable(
-        _ table: ONativeStateCanonicalTable,
+        _ table: AurotroneNativeStateCanonicalTable,
         allowVersionZeroCreation: Bool = true) throws
     {
         try self.withConnectionLock {
@@ -321,20 +321,20 @@ public final class ONativeStateSQLite: @unchecked Sendable {
             let userVersion = try self.scalarInt64("PRAGMA user_version")
             switch table {
             case .deviceIdentities, .deviceAuthTokens:
-                throw ONativeStateError(
+                throw AurotroneNativeStateError(
                     "Client credentials moved to the local credential owner; " +
                         "use a compatible app and run aurotrone doctor --fix")
             case .macosPortGuardianRecords: break
             }
             guard userVersion <= Self.maximumSupportedSchemaVersion else {
-                throw ONativeStateError("The shared state database requires a newer Aurotrone app")
+                throw AurotroneNativeStateError("The shared state database requires a newer Aurotrone app")
             }
 
             if userVersion == 0 {
                 try self.validateVersionZeroOwnership()
                 if try !self.schemaObjectExists(type: "table", name: descriptor.name) {
                     guard allowVersionZeroCreation else {
-                        throw ONativeStateError(
+                        throw AurotroneNativeStateError(
                             "Schema version zero database is missing \(descriptor.name)")
                     }
                     try self.execute(descriptor.createSQL)
@@ -343,7 +343,7 @@ public final class ONativeStateSQLite: @unchecked Sendable {
             } else {
                 try self.validateSharedDatabaseMetadata(userVersion: userVersion)
                 guard try self.schemaObjectExists(type: "table", name: descriptor.name) else {
-                    throw ONativeStateError(
+                    throw AurotroneNativeStateError(
                         "Versioned Aurotrone state database is missing \(descriptor.name)")
                 }
             }
@@ -351,7 +351,7 @@ public final class ONativeStateSQLite: @unchecked Sendable {
         }
     }
 
-    public func validateCanonicalTable(_ table: ONativeStateCanonicalTable) throws {
+    public func validateCanonicalTable(_ table: AurotroneNativeStateCanonicalTable) throws {
         try self.withConnectionLock {
             let descriptor = Self.descriptor(table)
             try self.validateTableShape(descriptor)
@@ -363,7 +363,7 @@ public final class ONativeStateSQLite: @unchecked Sendable {
         }
     }
 
-    public func prepare(_ sql: String) throws -> ONativeStateSQLiteStatement {
+    public func prepare(_ sql: String) throws -> AurotroneNativeStateSQLiteStatement {
         try self.withCurrentDatabase {
             var statement: OpaquePointer?
             guard sqlite3_prepare_v2(self.database, sql, -1, &statement, nil) == SQLITE_OK,
@@ -371,7 +371,7 @@ public final class ONativeStateSQLite: @unchecked Sendable {
             else {
                 throw self.databaseError(operation: "prepare SQLite statement")
             }
-            return ONativeStateSQLiteStatement(connection: self, statement: statement)
+            return AurotroneNativeStateSQLiteStatement(connection: self, statement: statement)
         }
     }
 
@@ -383,7 +383,7 @@ public final class ONativeStateSQLite: @unchecked Sendable {
                 let detail = errorMessage.map { String(cString: $0) }
                     ?? String(cString: sqlite3_errmsg(self.database))
                 sqlite3_free(errorMessage)
-                throw ONativeStateError("SQLite operation failed: \(detail)")
+                throw AurotroneNativeStateError("SQLite operation failed: \(detail)")
             }
         }
     }
@@ -394,11 +394,11 @@ public final class ONativeStateSQLite: @unchecked Sendable {
             guard try statement.step() == .row,
                   statement.valueType(at: 0) == .integer
             else {
-                throw ONativeStateError("SQLite integer query did not return one integer row")
+                throw AurotroneNativeStateError("SQLite integer query did not return one integer row")
             }
             let value = statement.int64(at: 0)
             guard try statement.step() == .done else {
-                throw ONativeStateError("SQLite integer query returned multiple rows")
+                throw AurotroneNativeStateError("SQLite integer query returned multiple rows")
             }
             return value
         }
@@ -411,7 +411,7 @@ public final class ONativeStateSQLite: @unchecked Sendable {
             if result == .done { return nil }
             let value = try statement.requiredText(at: 0, field: "query result")
             guard try statement.step() == .done else {
-                throw ONativeStateError("SQLite text query returned multiple rows")
+                throw AurotroneNativeStateError("SQLite text query returned multiple rows")
             }
             return value
         }
@@ -426,14 +426,14 @@ public final class ONativeStateSQLite: @unchecked Sendable {
             let result = try statement.step()
             if result == .done { return false }
             guard try statement.step() == .done else {
-                throw ONativeStateError("SQLite schema query returned multiple rows")
+                throw AurotroneNativeStateError("SQLite schema query returned multiple rows")
             }
             return true
         }
     }
 
-    fileprivate func databaseError(operation: String) -> ONativeStateError {
-        ONativeStateError(
+    fileprivate func databaseError(operation: String) -> AurotroneNativeStateError {
+        AurotroneNativeStateError(
             "Could not \(operation): \(String(cString: sqlite3_errmsg(self.database)))")
     }
 
@@ -452,13 +452,13 @@ public final class ONativeStateSQLite: @unchecked Sendable {
     }
 
     fileprivate func assertCurrentDatabase() throws {
-        try ONativeStateAdmission.assertDatabaseHasNotMoved(self.database)
-        guard try ONativeStateAdmission.databaseIdentity(at: self.databaseURL) == self.databaseIdentity else {
-            throw ONativeStateError("Native state database was replaced; reopen it before use")
+        try AurotroneNativeStateAdmission.assertDatabaseHasNotMoved(self.database)
+        guard try AurotroneNativeStateAdmission.databaseIdentity(at: self.databaseURL) == self.databaseIdentity else {
+            throw AurotroneNativeStateError("Native state database was replaced; reopen it before use")
         }
     }
 
-    private static func descriptor(_ table: ONativeStateCanonicalTable) -> CanonicalTable {
+    private static func descriptor(_ table: AurotroneNativeStateCanonicalTable) -> CanonicalTable {
         switch table {
         case .deviceAuthTokens: self.deviceAuthTokens
         case .deviceIdentities: self.deviceIdentities
@@ -469,7 +469,7 @@ public final class ONativeStateSQLite: @unchecked Sendable {
     private func admitReadOnlySchema() throws {
         let version = try self.scalarInt64("PRAGMA user_version")
         guard version <= Self.maximumSupportedSchemaVersion else {
-            throw ONativeStateError("The shared state database requires a newer Aurotrone app")
+            throw AurotroneNativeStateError("The shared state database requires a newer Aurotrone app")
         }
         if version == 0 {
             try self.validateVersionZeroOwnership()
@@ -478,7 +478,7 @@ public final class ONativeStateSQLite: @unchecked Sendable {
         try self.validateSharedDatabaseMetadata(userVersion: version)
         let available = try self.schemaObjectExists(type: "table", name: "config_machine_state")
         guard available || (1...5).contains(version) else {
-            throw ONativeStateError("The shared state database is missing config_machine_state")
+            throw AurotroneNativeStateError("The shared state database is missing config_machine_state")
         }
     }
 
@@ -499,13 +499,13 @@ public final class ONativeStateSQLite: @unchecked Sendable {
             $0.formUnion($1.objects)
         }
         guard objects.isSubset(of: allowedObjects) else {
-            throw ONativeStateError(
+            throw AurotroneNativeStateError(
                 "Schema version zero database contains objects not owned by a native Aurotrone store")
         }
 
         for table in Self.canonicalTables where !objects.isDisjoint(with: table.objects) {
             guard table.objects.isSubset(of: objects) else {
-                throw ONativeStateError(
+                throw AurotroneNativeStateError(
                     "Schema version zero database has incomplete objects for \(table.name)")
             }
             try self.validateTableShape(table)
@@ -514,7 +514,7 @@ public final class ONativeStateSQLite: @unchecked Sendable {
 
     private func validateSharedDatabaseMetadata(userVersion: Int64) throws {
         guard try self.schemaObjectExists(type: "table", name: "schema_meta") else {
-            throw ONativeStateError("Versioned Aurotrone state database is missing schema_meta")
+            throw AurotroneNativeStateError("Versioned Aurotrone state database is missing schema_meta")
         }
         let statement = try self.prepare(
             "SELECT role, schema_version FROM schema_meta WHERE meta_key = 'primary' LIMIT 1")
@@ -524,14 +524,14 @@ public final class ONativeStateSQLite: @unchecked Sendable {
               statement.int64(at: 1) == userVersion,
               try statement.step() == .done
         else {
-            throw ONativeStateError(
+            throw AurotroneNativeStateError(
                 "Aurotrone state database schema metadata does not match its global schema version")
         }
     }
 
     private func validateTableShape(_ table: CanonicalTable) throws {
         guard try self.tableColumns(table.name) == table.columns else {
-            throw ONativeStateError("\(table.name) has an incompatible schema")
+            throw AurotroneNativeStateError("\(table.name) has an incompatible schema")
         }
         let tableSQL = try self.scalarText(
             "SELECT sql FROM sqlite_schema WHERE type = 'table' AND name = '\(table.name)'") ?? ""
@@ -540,10 +540,10 @@ public final class ONativeStateSQLite: @unchecked Sendable {
             .joined(separator: " ")
             .uppercased()
         guard normalizedTableSQL.hasSuffix(") STRICT") else {
-            throw ONativeStateError("\(table.name) must be a STRICT table")
+            throw AurotroneNativeStateError("\(table.name) must be a STRICT table")
         }
         guard try self.validRequiredIndex(table) else {
-            throw ONativeStateError("\(table.indexName ?? table.name) has an incompatible index schema")
+            throw AurotroneNativeStateError("\(table.indexName ?? table.name) has an incompatible index schema")
         }
     }
 
@@ -566,7 +566,7 @@ public final class ONativeStateSQLite: @unchecked Sendable {
             try actual.insert(normalize(query.requiredText(at: 0, field: "legacy schema")))
         }
         guard actual == expected
-        else { throw ONativeStateError("Native credential source has an unsupported schema") }
+        else { throw AurotroneNativeStateError("Native credential source has an unsupported schema") }
     }
 
     private func tableColumns(_ tableName: String) throws -> [Column] {
@@ -622,7 +622,7 @@ public final class ONativeStateSQLite: @unchecked Sendable {
         _ databaseURL: URL,
         fileExists: (String) -> Bool = { FileManager.default.fileExists(atPath: $0) },
         setAttributes: ([FileAttributeKey: Any], String) throws -> Void = {
-            try ONativeStateSQLite.setPrivateAttributes($0, atPath: $1)
+            try AurotroneNativeStateSQLite.setPrivateAttributes($0, atPath: $1)
         }) throws
     {
         for (url, isTransient) in [
@@ -712,11 +712,11 @@ public final class ONativeStateSQLite: @unchecked Sendable {
     }
 }
 
-public final class ONativeStateSQLiteStatement {
-    private let connection: ONativeStateSQLite
+public final class AurotroneNativeStateSQLiteStatement {
+    private let connection: AurotroneNativeStateSQLite
     private let statement: OpaquePointer
 
-    fileprivate init(connection: ONativeStateSQLite, statement: OpaquePointer) {
+    fileprivate init(connection: AurotroneNativeStateSQLite, statement: OpaquePointer) {
         self.connection = connection
         self.statement = statement
     }
@@ -727,7 +727,7 @@ public final class ONativeStateSQLiteStatement {
         }
     }
 
-    public func step() throws -> ONativeStateSQLiteStep {
+    public func step() throws -> AurotroneNativeStateSQLiteStep {
         try self.connection.withCurrentDatabase {
             switch sqlite3_step(self.statement) {
             case SQLITE_ROW:
@@ -764,7 +764,7 @@ public final class ONativeStateSQLiteStatement {
         }
     }
 
-    public func valueType(at column: Int32) -> ONativeStateSQLiteValueType {
+    public func valueType(at column: Int32) -> AurotroneNativeStateSQLiteValueType {
         self.connection.withConnectionLock {
             switch sqlite3_column_type(self.statement, column) {
             case SQLITE_INTEGER: .integer
@@ -799,7 +799,7 @@ public final class ONativeStateSQLiteStatement {
             guard self.valueType(at: column) == .text,
                   let value = sqlite3_column_text(self.statement, column)
             else {
-                throw ONativeStateError("SQLite \(field) must be text")
+                throw AurotroneNativeStateError("SQLite \(field) must be text")
             }
             return String(cString: value)
         }

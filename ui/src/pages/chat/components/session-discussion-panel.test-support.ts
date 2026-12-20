@@ -30,7 +30,7 @@ export function resetDiscussionPanelTestState(): void {
 export function expectedEmbedUrl(url: string, mode: "light" | "dark" = "dark"): string {
   const resolved = new URL(url);
   if (
-    resolved.searchParams.get("oHostTheme") !== "1" ||
+    resolved.searchParams.get("aurotroneHostTheme") !== "1" ||
     !/^\/embed\/(?:channel|thread)\/[^/]+\/[^/]+\/?$/u.test(resolved.pathname)
   ) {
     return resolved.href;
@@ -47,7 +47,7 @@ export function mount(params: {
   canOpen?: boolean;
   presentation?: "desktop" | "mobile";
 }): DiscussionPanelElement {
-  const panel = document.createElement("o-session-discussion") as DiscussionPanelElement;
+  const panel = document.createElement("aurotrone-session-discussion") as DiscussionPanelElement;
   panel.sessionKey = "agent:main:first";
   panel.loadInfo = params.loadInfo;
   panel.openDiscussion = params.openDiscussion;

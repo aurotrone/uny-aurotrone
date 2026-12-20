@@ -1,13 +1,13 @@
 import { sql } from "kysely";
-import type { EngineConnection } from "o/plugin-sdk/database-engine-worker-runtime";
-import { hashText, type MemorySource } from "o/plugin-sdk/memory-core-host-engine-indexing";
-import { isPostgresSqlConnection } from "o/plugin-sdk/memory-core-host-engine-storage";
+import type { EngineConnection } from "aurotrone/plugin-sdk/database-engine-worker-runtime";
+import { hashText, type MemorySource } from "aurotrone/plugin-sdk/memory-core-host-engine-indexing";
+import { isPostgresSqlConnection } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 import {
   executeSqliteQuerySync,
   executeSqliteQueryTakeFirstSync,
   getNodeSqliteKysely,
   runSqliteImmediateTransactionSync,
-} from "o/plugin-sdk/sqlite-worker-runtime";
+} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
 import {
   writeMemoryChunks,
   type IndexedMemoryChunk,

@@ -1,6 +1,6 @@
 import EventKit
 import Foundation
-import OKit
+import AurotroneKit
 
 final class RemindersService: RemindersServicing {
     private let reminderAuthorizationStatus: @Sendable () -> EKAuthorizationStatus
@@ -13,7 +13,7 @@ final class RemindersService: RemindersServicing {
         self.reminderAuthorizationStatus = reminderAuthorizationStatus
     }
 
-    func list(params: ORemindersListParams) async throws -> ORemindersListPayload {
+    func list(params: AurotroneRemindersListParams) async throws -> AurotroneRemindersListPayload {
         let status = self.reminderAuthorizationStatus()
         guard DevicePermissionStatusMap.eventKitRead(status) == .granted else {
             throw Self.error(1, "REMINDERS_PERMISSION_REQUIRED: grant Reminders permission")
@@ -24,7 +24,7 @@ final class RemindersService: RemindersServicing {
         let statusFilter = params.status ?? .incomplete
 
         let predicate = store.predicateForReminders(in: nil)
-        let payload: [OReminderPayload] = await withCheckedContinuation { cont in
+        let payload: [AurotroneReminderPayload] = await withCheckedContinuation { cont in
             store.fetchReminders(matching: predicate) { items in
                 let formatter = ISO8601DateFormatter()
                 let filtered = (items ?? []).filter { reminder in
@@ -44,10 +44,10 @@ final class RemindersService: RemindersServicing {
             }
         }
 
-        return ORemindersListPayload(reminders: payload)
+        return AurotroneRemindersListPayload(reminders: payload)
     }
 
-    func add(params: ORemindersAddParams) async throws -> ORemindersAddPayload {
+    func add(params: AurotroneRemindersAddParams) async throws -> AurotroneRemindersAddPayload {
         let status = self.reminderAuthorizationStatus()
         guard DevicePermissionStatusMap.eventKitWrite(status) == .granted else {
             throw Self.error(2, "REMINDERS_PERMISSION_REQUIRED: grant Reminders permission")
@@ -73,12 +73,12 @@ final class RemindersService: RemindersServicing {
 
         try store.save(reminder, commit: true)
 
-        return ORemindersAddPayload(reminder: Self.payload(from: reminder, formatter: ISO8601DateFormatter()))
+        return AurotroneRemindersAddPayload(reminder: Self.payload(from: reminder, formatter: ISO8601DateFormatter()))
     }
 
-    static func payload(from reminder: EKReminder, formatter: ISO8601DateFormatter) -> OReminderPayload {
+    static func payload(from reminder: EKReminder, formatter: ISO8601DateFormatter) -> AurotroneReminderPayload {
         let due = reminder.dueDateComponents?.date
-        return OReminderPayload(
+        return AurotroneReminderPayload(
             identifier: reminder.calendarItemIdentifier,
             title: reminder.title,
             dueISO: due.map { formatter.string(from: $0) },
@@ -95,7 +95,7 @@ final class RemindersService: RemindersServicing {
         guard let dueISO = rawDueISO?.trimmingCharacters(in: .whitespacesAndNewlines), !dueISO.isEmpty else {
             return
         }
-        guard let dueDate = OISO8601.date(from: dueISO) else {
+        guard let dueDate = AurotroneISO8601.date(from: dueISO) else {
             throw Self.error(4, "REMINDERS_INVALID: dueISO must be ISO-8601")
         }
 

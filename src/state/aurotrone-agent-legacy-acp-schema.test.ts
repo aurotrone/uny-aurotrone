@@ -4,13 +4,13 @@ import { withSqlitePostCommitPublications } from "../infra/sqlite-post-commit.js
 import { assertSqliteSchemaContains as assertSchema } from "../infra/sqlite-schema-contract.test-support.js";
 import { extractSqliteTableSchema } from "../infra/sqlite-schema-sql.js";
 import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION as version } from "./o-agent-db-contract.js";
-import { AGENT_SCHEMA_COMPATIBILITY } from "./o-agent-db-schema-compatibility.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION as version } from "./aurotrone-agent-db-contract.js";
+import { AGENT_SCHEMA_COMPATIBILITY } from "./aurotrone-agent-db-schema-compatibility.js";
 import {
   ensureLegacyAcpMigrationProvenanceColumn as ensureProvenance,
   hasLegacyAcpMigrationProvenanceColumn as hasProvenance,
-} from "./o-agent-legacy-acp-schema.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "./o-agent-schema.js";
+} from "./aurotrone-agent-legacy-acp-schema.js";
+import { AUROTRONE_AGENT_SCHEMA_SQL } from "./aurotrone-agent-schema.js";
 
 const current = extractSqliteTableSchema(AUROTRONE_AGENT_SCHEMA_SQL, "session_nodes");
 const previous = current.replace(/^\s*legacy_acp_migration_json[^\n]*\n/mu, "");

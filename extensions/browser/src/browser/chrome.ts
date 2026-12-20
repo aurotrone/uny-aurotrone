@@ -4,13 +4,13 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { runInDetachedAsyncContext } from "o/plugin-sdk/concurrency-runtime";
-import { createSubsystemLogger, redactToolPayloadText } from "o/plugin-sdk/logging-core";
-import { canAccess } from "o/plugin-sdk/path-existence-runtime";
-import { isPidAlive, prepareOomScoreAdjustedSpawn } from "o/plugin-sdk/process-runtime";
-import { ensurePortAvailable, type SsrFPolicy } from "o/plugin-sdk/security-runtime";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
-import { CONFIG_DIR } from "o/plugin-sdk/text-utility-runtime";
+import { runInDetachedAsyncContext } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { createSubsystemLogger, redactToolPayloadText } from "aurotrone/plugin-sdk/logging-core";
+import { canAccess } from "aurotrone/plugin-sdk/path-existence-runtime";
+import { isPidAlive, prepareOomScoreAdjustedSpawn } from "aurotrone/plugin-sdk/process-runtime";
+import { ensurePortAvailable, type SsrFPolicy } from "aurotrone/plugin-sdk/security-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { CONFIG_DIR } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { prepareProfileFilesystem } from "../../profile-filesystem.js";
 import { hasChromeProxyControlArg } from "./browser-proxy-mode.js";
 import { assertManagedProxyAllowsCdpUrl } from "./cdp-proxy-bypass.js";
@@ -375,7 +375,7 @@ function resolveBrowserExecutable(
   );
 }
 
-export function resolveOUserDataDir(profileName = DEFAULT_AUROTRONE_BROWSER_PROFILE_NAME) {
+export function resolveAurotroneUserDataDir(profileName = DEFAULT_AUROTRONE_BROWSER_PROFILE_NAME) {
   return path.join(CONFIG_DIR, "browser", profileName, "user-data");
 }
 
@@ -510,7 +510,7 @@ async function waitForManagedLaunchPoll(delayMs: number, signal?: AbortSignal): 
   }
 }
 
-export async function launchOChrome(
+export async function launchAurotroneChrome(
   resolved: ResolvedBrowserConfig,
   profile: ResolvedBrowserProfile,
   launchOptions: ManagedBrowserLaunchOptions = {},
@@ -520,11 +520,11 @@ export async function launchOChrome(
     throw new Error(`Profile "${profile.name}" is remote; cannot launch local Chrome.`);
   }
   return await withChromeProfileLifecycleLock(profile.name, () =>
-    runInDetachedAsyncContext(() => launchOChromeLocked(resolved, profile, launchOptions)),
+    runInDetachedAsyncContext(() => launchAurotroneChromeLocked(resolved, profile, launchOptions)),
   );
 }
 
-async function launchOChromeLocked(
+async function launchAurotroneChromeLocked(
   resolved: ResolvedBrowserConfig,
   profile: ResolvedBrowserProfile,
   launchOptions: ManagedBrowserLaunchOptions,
@@ -561,7 +561,7 @@ async function launchOChromeLocked(
     );
   }
 
-  const userDataDir = resolveOUserDataDir(profile.name);
+  const userDataDir = resolveAurotroneUserDataDir(profile.name);
   await ensureManagedChromePortAvailable(resolved, profile, userDataDir, signal);
   signal?.throwIfAborted();
 
@@ -1120,7 +1120,7 @@ async function managedChromeProfileReleaseReason(
   );
 }
 
-export async function stopOwnedOChrome(
+export async function stopOwnedAurotroneChrome(
   resolved: ResolvedBrowserConfig,
   profile: ResolvedBrowserProfile,
   timeoutMs = CHROME_STOP_TIMEOUT_MS,
@@ -1129,16 +1129,16 @@ export async function stopOwnedOChrome(
     return { status: "not-running" };
   }
   return await withChromeProfileLifecycleLock(profile.name, async () =>
-    stopOwnedOChromeLocked(resolved, profile, timeoutMs),
+    stopOwnedAurotroneChromeLocked(resolved, profile, timeoutMs),
   );
 }
 
-async function stopOwnedOChromeLocked(
+async function stopOwnedAurotroneChromeLocked(
   resolved: ResolvedBrowserConfig,
   profile: ResolvedBrowserProfile,
   timeoutMs: number,
 ): Promise<ManagedChromeStopResult> {
-  const userDataDir = resolveOUserDataDir(profile.name);
+  const userDataDir = resolveAurotroneUserDataDir(profile.name);
   const lock = await readSingletonLockTarget(userDataDir);
   const lockReason = unverifiedSingletonLockReason(lock);
   if (lockReason) {
@@ -1203,7 +1203,7 @@ async function stopOwnedOChromeLocked(
   return { status: "stopped" };
 }
 
-export async function stopOChrome(
+export async function stopAurotroneChrome(
   running: RunningChrome,
   timeoutMs = CHROME_STOP_TIMEOUT_MS,
 ) {

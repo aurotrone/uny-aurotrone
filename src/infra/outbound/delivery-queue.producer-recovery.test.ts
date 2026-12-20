@@ -6,11 +6,11 @@ import { createTestCheckpoint } from "../../agents/entered-gate.test-support.js"
 import { onTrustedMessageAuditEventForTest } from "../../audit/message-audit-events.test-support.js";
 import type { ReplyPayload } from "../../auto-reply/types.js";
 import * as sessions from "../../config/sessions/session-accessor.js";
-import { closeOAgentDatabasesForTest } from "../../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { updateDeliveryQueueEntryInDatabase } from "../delivery-queue-sqlite.kernel.js";
 import { resolveDeliveryQueueStateEnv } from "../delivery-queue-state-context.js";
 import { PlatformMessageNotDispatchedError } from "./deliver-types.js";
@@ -45,7 +45,7 @@ describe("exhausted delivery producer recovery", () => {
   const route = { channel: "directchat", to: "recipient" };
   const sessionKey = "agent:main:directchat:direct:recipient";
   const database = () =>
-    openOStateDatabase({ env: { ...process.env, AUROTRONE_STATE_DIR: tmpDir() } });
+    openAurotroneStateDatabase({ env: { ...process.env, AUROTRONE_STATE_DIR: tmpDir() } });
   function recoveryOptions(deliver: DeliverFn = vi.fn()) {
     return { cfg: {}, log: createRecoveryLog(), deliver, stateDir: tmpDir() };
   }
@@ -61,7 +61,7 @@ describe("exhausted delivery producer recovery", () => {
   });
   afterEach(() => {
     vi.restoreAllMocks();
-    closeOAgentDatabasesForTest();
+    closeAurotroneAgentDatabasesForTest();
   });
 
   function enqueue(
@@ -113,7 +113,7 @@ describe("exhausted delivery producer recovery", () => {
     await enqueue("later-control");
     await queue.reserveDeliveryAttempt("later-control", 1, tmpDir());
     setProducerExpiry("expired-producer", Date.now() - 1);
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     const log = await recover("recurring");
     expect(queueStatus("expired-producer")).toBe("failed");
     expect(queueStatus("later-control")).toBe("failed");
@@ -227,8 +227,8 @@ describe("exhausted delivery producer recovery", () => {
       ],
     });
     vi.restoreAllMocks();
-    closeOStateDatabaseForTest();
-    closeOAgentDatabasesForTest();
+    closeAurotroneStateDatabaseForTest();
+    closeAurotroneAgentDatabasesForTest();
     await recoverPendingDeliveries(options);
     expect(deliver).toHaveBeenCalledTimes(1);
     expect(audits).toEqual(["suppressed", "failed"]);
@@ -319,8 +319,8 @@ describe("exhausted delivery producer recovery", () => {
     database()
       .db.prepare("UPDATE schema_meta SET app_version = ? WHERE meta_key = 'primary'")
       .run("synthetic-older-version");
-    closeOStateDatabaseForTest();
-    closeOAgentDatabasesForTest();
+    closeAurotroneStateDatabaseForTest();
+    closeAurotroneAgentDatabasesForTest();
     expect(readQueuedEntry(tmpDir(), id)).toMatchObject({
       recoveryState: "settlement_pending",
       deliveryCompletion: completion,

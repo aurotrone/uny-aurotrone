@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import type { ConfigSnapshotReadMeasure } from "../../../config/io.js";
 import { copyConfigResolutionFactsThroughRewrite } from "../../../config/resolution-facts.js";
-import type { ConfigFileSnapshot, OConfig } from "../../../config/types.o.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../../../config/types.aurotrone.js";
 import type { DeferredPluginMigration } from "../../../infra/deferred-plugin-migrations.js";
 import type { PreparedAgentDatabaseMigrationDiscovery } from "../../../infra/state-migrations.media-persistence-targets.js";
 import type {
@@ -28,7 +28,7 @@ export type DoctorConfigPreflightOptions = {
   invalidConfigNote?: string | false;
   observe?: boolean;
   measure?: ConfigSnapshotReadMeasure;
-  beforeWorkspaceStateMigration?: (config: OConfig) => Promise<void>;
+  beforeWorkspaceStateMigration?: (config: AurotroneConfig) => Promise<void>;
   cronStoreSelection?: { options: DoctorOptions; prompter?: DoctorPrompter };
   preparePluginMetadataSnapshot?: boolean;
   doctorOnlyStateMigrations?: boolean;
@@ -38,13 +38,13 @@ export type DoctorConfigPreflightOptions = {
 export type DoctorConfigPreflightResult = {
   pluginCache?: PluginCache;
   snapshot: ConfigFileSnapshot;
-  baseConfig: OConfig;
+  baseConfig: AurotroneConfig;
   warnings?: string[];
-  rosterMigrationSource?: OConfig;
+  rosterMigrationSource?: AurotroneConfig;
   rosterMigrationOwnerId?: string;
   deferredPluginMigrations?: readonly DeferredPluginMigration[];
-  modelBillingRouteMigrationSource?: OConfig;
-  heartbeatMigrationSource?: OConfig;
+  modelBillingRouteMigrationSource?: AurotroneConfig;
+  heartbeatMigrationSource?: AurotroneConfig;
   heartbeatMigrationDeferred?: true;
   cronStoreSelectionUnresolved?: true;
   pluginMetadataSnapshot?: PluginMetadataSnapshot;
@@ -52,15 +52,15 @@ export type DoctorConfigPreflightResult = {
   stateMigrationStepReceipts?: LegacyStateMigrationStepReceipt[];
   postSessionPluginMigration?: PreparedPostSessionPluginMigration;
   postSessionPluginMigrationPlanBound?: boolean;
-  preflightLegacyStateConfig?: OConfig;
+  preflightLegacyStateConfig?: AurotroneConfig;
   configChanged?: boolean;
   stateMigrationUnsettled?: boolean;
 };
 
 export async function retainHeartbeatMigrationInput(
-  config: OConfig,
-  source: OConfig | undefined,
-): Promise<OConfig> {
+  config: AurotroneConfig,
+  source: AurotroneConfig | undefined,
+): Promise<AurotroneConfig> {
   const candidate = structuredClone(config);
   if (source?.agents?.defaults?.heartbeat && candidate.agents) {
     candidate.agents.defaults ??= {};
@@ -105,12 +105,12 @@ export function prepareDoctorConfigMigrationResult(
     snapshot.sourceConfigBeforeMigrations ??
     snapshot.sourceConfig;
   return async (params: {
-    cfg: OConfig;
-    modelBillingRouteConfig?: OConfig;
+    cfg: AurotroneConfig;
+    modelBillingRouteConfig?: AurotroneConfig;
     shouldWriteConfig: boolean;
     metadataSnapshot?: PluginMetadataSnapshot;
     pluginInventoryChanged?: boolean;
-    runWithCurrentPluginMetadata: <T>(config: OConfig, run: () => T) => T;
+    runWithCurrentPluginMetadata: <T>(config: AurotroneConfig, run: () => T) => T;
   }) => {
     let modelBillingRouteWarnings: string[] = [];
     const billingRouteConfig = params.modelBillingRouteConfig ?? params.cfg;

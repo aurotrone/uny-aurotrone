@@ -1,12 +1,12 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.GatewayExecApprovalSummary
-import ai.o.app.chat.ChatQuestionPrompt
-import ai.o.app.chat.ChatQuestionStatus
-import ai.o.app.i18n.nativeString
-import ai.o.app.i18n.resolveNativeText
-import ai.o.app.takeUtf16Safe
-import ai.o.app.ui.design.AuroTheme
+import ai.aurotrone.app.GatewayExecApprovalSummary
+import ai.aurotrone.app.chat.ChatQuestionPrompt
+import ai.aurotrone.app.chat.ChatQuestionStatus
+import ai.aurotrone.app.i18n.nativeString
+import ai.aurotrone.app.i18n.resolveNativeText
+import ai.aurotrone.app.takeUtf16Safe
+import ai.aurotrone.app.ui.design.AuroTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState

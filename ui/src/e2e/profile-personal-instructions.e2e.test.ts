@@ -44,7 +44,7 @@ suite.define(() => {
         });
         await page.goto(suite.server.baseUrl + "settings/profile");
         await gateway.waitForRequest("users.personalFile.get");
-        const section = page.locator("o-personal-instructions");
+        const section = page.locator("aurotrone-personal-instructions");
         await section.waitFor();
         const editor = section.getByRole("textbox", { name: "Personal instructions", exact: true });
         const saveButton = section.getByRole("button", { name: "Save", exact: true });

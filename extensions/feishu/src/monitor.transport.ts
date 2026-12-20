@@ -1,31 +1,31 @@
 import crypto from "node:crypto";
 import type * as http from "node:http";
 import * as Lark from "@larksuiteoapi/node-sdk";
-import { waitUntilAbort } from "o/plugin-sdk/channel-outbound";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { channelBlockedPatch, channelReadyPatch } from "o/plugin-sdk/gateway-runtime";
-import { sendJson } from "o/plugin-sdk/http-response-runtime";
-import { createPluginRuntimeStore } from "o/plugin-sdk/runtime-store";
-import { safeEqualSecret } from "o/plugin-sdk/security-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { truncateWithMarker } from "o/plugin-sdk/string-normalization-runtime";
-import { safeParseJson } from "o/plugin-sdk/text-utility-runtime";
+import { waitUntilAbort } from "aurotrone/plugin-sdk/channel-outbound";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { channelBlockedPatch, channelReadyPatch } from "aurotrone/plugin-sdk/gateway-runtime";
+import { sendJson } from "aurotrone/plugin-sdk/http-response-runtime";
+import { createPluginRuntimeStore } from "aurotrone/plugin-sdk/runtime-store";
+import { safeEqualSecret } from "aurotrone/plugin-sdk/security-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { truncateWithMarker } from "aurotrone/plugin-sdk/string-normalization-runtime";
+import { safeParseJson } from "aurotrone/plugin-sdk/text-utility-runtime";
 import {
   applyBasicWebhookRequestGuards,
   getWebhookLegacyListener,
   resolveRequestClientIp,
-} from "o/plugin-sdk/webhook-ingress";
+} from "aurotrone/plugin-sdk/webhook-ingress";
 import {
   createWebhookInFlightLimiter,
   readWebhookBodyOrReject,
   sendHttpRequestRejection,
-} from "o/plugin-sdk/webhook-request-guards";
+} from "aurotrone/plugin-sdk/webhook-request-guards";
 import {
   canonicalizeWebhookRouteKey,
   registerPluginHttpRoute,
   registerWebhookTarget,
   resolveSingleWebhookTarget,
-} from "o/plugin-sdk/webhook-targets";
+} from "aurotrone/plugin-sdk/webhook-targets";
 import type { RuntimeEnv } from "../runtime-api.js";
 import { raceWithTimeoutAndAbort, waitForAbortableDelay } from "./async.js";
 import { createFeishuWSClient } from "./client.js";
@@ -58,7 +58,7 @@ type MonitorTransportParams = {
   statusSink?: FeishuStatusSink;
 };
 
-const FEISHU_WEBHOOK_ACCEPTED_HEADER = "x-o-delivery-accepted";
+const FEISHU_WEBHOOK_ACCEPTED_HEADER = "x-aurotrone-delivery-accepted";
 const FEISHU_WEBHOOK_ACCEPTED_VALUE = "durable";
 const FEISHU_PRE_AUTH_MAX_IN_FLIGHT = 64;
 const FEISHU_WEBHOOK_CLOSE_TIMEOUT_MS = 5_000;

@@ -22,21 +22,21 @@ import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { resetConfigRuntimeState, setRuntimeConfigSnapshot } from "../config/config.js";
 import * as sessionAccessor from "../config/sessions/session-accessor.js";
 import { readSessionIdentityEvidenceInDatabase as readEvidence } from "../config/sessions/session-accessor.sqlite-entry-availability.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { readGatewayLockProcessNamespace } from "../infra/gateway-lock-payload.js";
 import { acquireGatewayStateOwner } from "../infra/gateway-state-owner.js";
-import * as registryListing from "../state/o-agent-db-registry-listing.js";
+import * as registryListing from "../state/aurotrone-agent-db-registry-listing.js";
 import {
-  closeOAgentDatabasesForTest,
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesForTest,
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseForTest,
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseForTest,
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { observeMainThreadFs } from "../test-utils/main-thread-fs-spies.test-support.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
@@ -49,10 +49,10 @@ import { localPlacement as createLocalPlacement } from "./worker-environments/pl
 
 const tempDirs = createTempDirTracker();
 afterEach(async () => {
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
   resetConfigRuntimeState();
   evidenceWarnSpy.mockClear();
   tempDirs.cleanup();
@@ -72,12 +72,12 @@ async function resolvePlacementEvidence(placement: WorkerSessionPlacementRecord)
 }
 
 function withEvidenceState(run: (stateDir: string) => Promise<void>) {
-  const stateDir = tempDirs.make("o-placement-evidence-");
+  const stateDir = tempDirs.make("aurotrone-placement-evidence-");
   return withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, () => run(stateDir));
 }
 
-function configureStore(store: string, agents?: OConfig["agents"]) {
-  const cfg: OConfig = { session: { store }, ...(agents ? { agents } : {}) };
+function configureStore(store: string, agents?: AurotroneConfig["agents"]) {
+  const cfg: AurotroneConfig = { session: { store }, ...(agents ? { agents } : {}) };
   setRuntimeConfigSnapshot(cfg, cfg);
 }
 
@@ -115,7 +115,7 @@ describe("worker placement session evidence", () => {
         for (const placement of placements) {
           await writeSession(placement, { skillsSnapshot: { prompt, skills: [] } });
         }
-        const database = openOAgentDatabase({ agentId: "main" });
+        const database = openAurotroneAgentDatabase({ agentId: "main" });
         readEvidence(database, placements);
         const statements = trackSqliteStatementExecutions(
           requireNativeSqliteDatabase(database.db),
@@ -148,7 +148,7 @@ describe("worker placement session evidence", () => {
     withEvidenceState(async () => {
       setRuntimeConfigSnapshot({});
       const placements = createWorkerSessionPlacementStore({
-        database: openOStateDatabase(),
+        database: openAurotroneStateDatabase(),
         now: () => 1_000,
       });
       const identities = ["current", "unreadable", "absent", "claimed"].map((kind) => ({
@@ -169,7 +169,7 @@ describe("worker placement session evidence", () => {
       for (const identity of identities.slice(0, 2)) {
         await writeSession(identity);
       }
-      const database = openOAgentDatabase({ agentId: "main" });
+      const database = openAurotroneAgentDatabase({ agentId: "main" });
       expect(readEvidence(database, identities.slice(0, 2)).map((row) => row.status)).toEqual([
         "current",
         "current",
@@ -234,7 +234,7 @@ describe("worker placement session evidence", () => {
 
   it("preserves placement evidence when the registry is unreadable", () =>
     withEvidenceState(async (stateDir) => {
-      fsSync.mkdirSync(path.join(stateDir, "state", "o.sqlite"), { recursive: true });
+      fsSync.mkdirSync(path.join(stateDir, "state", "aurotrone.sqlite"), { recursive: true });
       setRuntimeConfigSnapshot({});
       await expect(
         resolvePlacementEvidence(
@@ -258,9 +258,9 @@ describe("worker placement session evidence", () => {
           throw new Error("Unavailable placement registry reads cannot follow registration");
         },
       }));
-      const prepareRegistry = registryListing.prepareOAgentDatabaseRegistrySnapshotRead;
+      const prepareRegistry = registryListing.prepareAurotroneAgentDatabaseRegistrySnapshotRead;
       const registry = vi
-        .spyOn(registryListing, "prepareOAgentDatabaseRegistrySnapshotRead")
+        .spyOn(registryListing, "prepareAurotroneAgentDatabaseRegistrySnapshotRead")
         .mockImplementation((...args) => ({
           ...prepareRegistry(...args),
           read,
@@ -280,9 +280,9 @@ describe("worker placement session evidence", () => {
       setRuntimeConfigSnapshot({});
       const current = localPlacement("current", "agent:main:current");
       await writeSession(current);
-      const database = openOAgentDatabase({ agentId: "main" });
+      const database = openAurotroneAgentDatabase({ agentId: "main" });
       database.db.exec("PRAGMA user_version = 999;");
-      closeOAgentDatabasesForTest();
+      closeAurotroneAgentDatabasesForTest();
       const resolve = await createResolver([current]);
       expect(await resolve(current)).toBe("unknown");
     }));
@@ -290,9 +290,9 @@ describe("worker placement session evidence", () => {
   it("warns instead of silently swallowing resolver pipeline failures", () =>
     withEvidenceState(async (stateDir) => {
       configureStore(path.join(stateDir, "fixed", "shared.json"));
-      const prepareRegistry = registryListing.prepareOAgentDatabaseRegistrySnapshotRead;
+      const prepareRegistry = registryListing.prepareAurotroneAgentDatabaseRegistrySnapshotRead;
       const registry = vi
-        .spyOn(registryListing, "prepareOAgentDatabaseRegistrySnapshotRead")
+        .spyOn(registryListing, "prepareAurotroneAgentDatabaseRegistrySnapshotRead")
         .mockImplementationOnce((...args) => ({
           ...prepareRegistry(...args),
           assertCurrent() {},
@@ -320,7 +320,7 @@ describe("worker placement session evidence", () => {
     (mode) =>
       withEvidenceState(async (stateDir) => {
         const gateway = acquireGatewayStateOwner({
-          databasePath: resolveOStateSqlitePath(),
+          databasePath: resolveAurotroneStateSqlitePath(),
           payload: {
             pid: process.pid,
             createdAt: new Date().toISOString(),
@@ -340,10 +340,10 @@ describe("worker placement session evidence", () => {
           for (const placement of placements) {
             await writeSession(placement);
           }
-          await closeOAgentDatabasesAsync();
+          await closeAurotroneAgentDatabasesAsync();
           if (mode === "warm") {
             const databases = new Map(
-              ["main", "ops"].map((agentId) => [agentId, openOAgentDatabase({ agentId })]),
+              ["main", "ops"].map((agentId) => [agentId, openAurotroneAgentDatabase({ agentId })]),
             );
             expect(
               sessionAccessor
@@ -376,7 +376,7 @@ describe("worker placement session evidence", () => {
           }
         } finally {
           try {
-            await closeOAgentDatabasesAsync();
+            await closeAurotroneAgentDatabasesAsync();
           } finally {
             gateway.release();
           }

@@ -35,8 +35,8 @@ suite.define(() => {
       });
       await page.goto(controlUiSessionUrl(suite.server.baseUrl, selected.key));
       await gateway.waitForRequest("chat.startup");
-      await page.locator("o-app-sidebar .sidebar-rail").waitFor();
-      await page.locator("o-app-sidebar").evaluate(async (element) => {
+      await page.locator("aurotrone-app-sidebar .sidebar-rail").waitFor();
+      await page.locator("aurotrone-app-sidebar").evaluate(async (element) => {
         await (element as AppSidebarElement).updateComplete;
       });
       const pinReads = async () =>

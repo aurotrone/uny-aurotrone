@@ -15,7 +15,7 @@ plugins](/plugins/sdk-channel-plugins) guide.
 ## Message adapter
 
 Expose a `message` adapter with `defineChannelMessageAdapter` from
-`o/plugin-sdk/channel-outbound`. Declare only the durable final-send
+`aurotrone/plugin-sdk/channel-outbound`. Declare only the durable final-send
 capabilities your native transport actually supports, backed by a contract
 test that proves the native side effect and returned receipt. Point text/media
 sends at the same transport functions the legacy `outbound` adapter uses. For
@@ -33,7 +33,7 @@ fields.
 
 For turn adapters that aggregate confirmed visible sends, use
 `createAcceptedChannelDeliveryResult(...)` from
-`o/plugin-sdk/channel-inbound`. It combines native `results` followed by
+`aurotrone/plugin-sdk/channel-inbound`. It combines native `results` followed by
 logical `deliveryResults`, including a partial-delivery error's accepted subset.
 A logical result's receipt takes precedence over its legacy message IDs.
 The result carries a receipt, `messageIds` (including an empty array), and
@@ -41,7 +41,7 @@ The result carries a receipt, `messageIds` (including an empty array), and
 is passed through, and `kind` and `replyToId` use the receipt builder's rules.
 For batches that join accepted text with newlines, use
 `createChannelDeliveryAccumulator({ kind?, replyToId? })` from
-`o/plugin-sdk/channel-outbound`.
+`aurotrone/plugin-sdk/channel-outbound`.
 Call `add(source, acceptedText?)` only after each physical send succeeds. `size`
 counts accepted sends, and `result()` returns their combined receipt and nonempty
 text, or a `no_visible_result` suppression for an empty batch. On failure, throw
@@ -66,7 +66,7 @@ contract test failure:
 | `message.live.finalizer.capabilities` | `finalEdit`, `normalFallback`, `discardPending`, `previewReceipt`, `retainOnAmbiguousFailure`    |
 
 Channels with previews should use `createLivePreviewLifecycle(...)` from
-`o/plugin-sdk/channel-outbound` for final acceptance, promotion, and
+`aurotrone/plugin-sdk/channel-outbound` for final acceptance, promotion, and
 cleanup. Supply real transport operations and explicit delivery results instead
 of keeping channel-local final/cleanup flags. Native streaming and persistent
 cards retain their transport-specific finalization; they are not required to
@@ -198,7 +198,7 @@ overflow rules. Core then holds final-mode streamed text for that operation and
 falls back to text when the voice payload is proven unsent.
 
 The legacy `dispatchInboundReplyWithBase` helper remains available from the
-deprecated `o/plugin-sdk/inbound-reply-dispatch` compatibility shim.
+deprecated `aurotrone/plugin-sdk/inbound-reply-dispatch` compatibility shim.
 Do not use it for new channel code; start with the `message` adapter, receipts,
-and receive/send lifecycle helpers on `o/plugin-sdk/channel-outbound`
+and receive/send lifecycle helpers on `aurotrone/plugin-sdk/channel-outbound`
 instead.

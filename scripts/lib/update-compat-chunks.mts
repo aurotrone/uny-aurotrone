@@ -78,7 +78,7 @@ const WORKER_PRELOAD_RELEASES = [
     integrity:
       "sha512-W0sRPDFaNYDprNBEbdRNz55CwaETVGla3yuD0A2bp+ccpTLnmBo7lcY042YeWedf6ofkT0JBidpMc6iC7/dhug==",
     importer: "deferred-plugin-migrations-CnLNWy3s.mjs",
-    worker: "o-state-worker-store-Be0fi-vV.mjs",
+    worker: "aurotrone-state-worker-store-Be0fi-vV.mjs",
     lease: "plugin-lifecycle-lease-B6Jhh8-l.mjs",
   },
   {
@@ -88,7 +88,7 @@ const WORKER_PRELOAD_RELEASES = [
     integrity:
       "sha512-PUWDnnOWy8pJoaBsmU4GkAQ6ZFqG3Iit7beL60io3kPoLimd66Gah6HKHKgFcgd1Clq/hm+YpzEjEGiXKuVBOQ==",
     importer: "deferred-plugin-migrations-CnLNWy3s.mjs",
-    worker: "o-state-worker-store-Be0fi-vV.mjs",
+    worker: "aurotrone-state-worker-store-Be0fi-vV.mjs",
     lease: "plugin-lifecycle-lease-B6Jhh8-l.mjs",
   },
   {
@@ -98,7 +98,7 @@ const WORKER_PRELOAD_RELEASES = [
     integrity:
       "sha512-C072/lxy83KP1nMCnJbipr4O+EtIR9XXbjzQFM+ol7VE5ci2MkKk5XTxfSG70jxpEVaGFeXcEmObHxR/ZHLdHw==",
     importer: "deferred-plugin-migrations-CUu546uX.mjs",
-    worker: "o-state-worker-store-Dlf-3TxV.mjs",
+    worker: "aurotrone-state-worker-store-Dlf-3TxV.mjs",
     lease: "plugin-lifecycle-lease-D5gD5d-i.mjs",
   },
   {
@@ -108,7 +108,7 @@ const WORKER_PRELOAD_RELEASES = [
     integrity:
       "sha512-FuLLF+WI12ypwQ0r+pcKDcmB+kXus5N4QClaKEnaAn6GN4I1AitkOhwv0GFl2rVKpvuUBDQWIfglHNy6Trv/EQ==",
     importer: "deferred-plugin-migrations-DtqETF3J.mjs",
-    worker: "o-state-worker-store-D2eETWDK.mjs",
+    worker: "aurotrone-state-worker-store-D2eETWDK.mjs",
     lease: "plugin-lifecycle-lease-CucEVOnG.mjs",
   },
   {
@@ -118,7 +118,7 @@ const WORKER_PRELOAD_RELEASES = [
     integrity:
       "sha512-ncl6LntMlf76K39LFhVrDXQTbaGNAG5j52f7PL5P8vIn0knWmCrvfAe9DHMslFq+47HeOWBH2CBYQH8zEb+UAA==",
     importer: "deferred-plugin-migrations-B0Hvfw0R.mjs",
-    worker: "o-state-worker-store-CR9GvnS_.mjs",
+    worker: "aurotrone-state-worker-store-CR9GvnS_.mjs",
     lease: "plugin-lifecycle-lease-CnlpkqaP.mjs",
   },
   {
@@ -128,7 +128,7 @@ const WORKER_PRELOAD_RELEASES = [
     integrity:
       "sha512-+FH0StZF1tlTazM7JJGY6JePeJmhFNSRByi2Q3jXPRiLO7o4dJh2xa9Vy4Dk8Cd2ic8B7Zkf5NfEaCCWUkgqnQ==",
     importer: "deferred-plugin-migrations-by1ypkxx.mjs",
-    worker: "o-state-worker-store-RW5P1VzC.mjs",
+    worker: "aurotrone-state-worker-store-RW5P1VzC.mjs",
     lease: "plugin-lifecycle-lease-D_2q8UjY.mjs",
   },
   {
@@ -138,7 +138,7 @@ const WORKER_PRELOAD_RELEASES = [
     integrity:
       "sha512-9rCuXMweqVKZIK3KBtGcLzesz9G6+FmQ30lvwomRhmcNWDcOtlBoqdLbPditoJMuTP55jPqXpt1AA0L8tSzFHg==",
     importer: "deferred-plugin-migrations-oPAOg6Gs.mjs",
-    worker: "o-state-worker-store-DyxE_4hz.mjs",
+    worker: "aurotrone-state-worker-store-DyxE_4hz.mjs",
     lease: "plugin-lifecycle-lease-C4cgpNrr.mjs",
   },
   {
@@ -148,7 +148,7 @@ const WORKER_PRELOAD_RELEASES = [
     integrity:
       "sha512-jSpQPa2Jw5rG0J2GC07j9+qHtVYIuoHjgccU88JeS+p7188sBCnvIJeuaiNPHj1zsWkuHcBv443QiEUh7qrxwA==",
     importer: "deferred-plugin-migrations-CPWCvS-a.mjs",
-    worker: "o-state-worker-store-CZqyEJAl.mjs",
+    worker: "aurotrone-state-worker-store-CZqyEJAl.mjs",
     lease: "plugin-lifecycle-lease-Du1n4Ts-.mjs",
   },
   {
@@ -158,7 +158,7 @@ const WORKER_PRELOAD_RELEASES = [
     integrity:
       "sha512-iiZO+kFFBgQvxm17wn3Sc/MSC/GQu01PubAFVNA2Nn736HOHUbR0ra7a9NeW9wpjq3kDkSJ1RB7dTP+qVJFXig==",
     importer: "deferred-plugin-migrations-DtQiMjDx.mjs",
-    worker: "o-state-worker-store-D__V7vbD.mjs",
+    worker: "aurotrone-state-worker-store-D__V7vbD.mjs",
     lease: "plugin-lifecycle-lease-BiT3O9Q3.mjs",
   },
   {
@@ -168,7 +168,7 @@ const WORKER_PRELOAD_RELEASES = [
     integrity:
       "sha512-fWOIOOyddIBqeuPz82DBCdY5kNl1yD51qebAHnxlTN7SmVoH5/WSIudR/N1zDhcIIksgJXe6ZgGy5ngSRxZOrQ==",
     importer: "deferred-plugin-migrations-DJpWKt08.mjs",
-    worker: "o-state-worker-store-XwqNjOeR.mjs",
+    worker: "aurotrone-state-worker-store-XwqNjOeR.mjs",
     lease: "plugin-lifecycle-lease-Dk0sqRol.mjs",
   },
   {
@@ -178,14 +178,14 @@ const WORKER_PRELOAD_RELEASES = [
     integrity:
       "sha512-KbIl0/7an0/nKBo92FnJg7LFcEpFVQyOgSRfHNE9yxELg1Ebql7BmBsdLL+1dDOLZnQtuwjt6Hy45CCrmYdJNA==",
     importer: "deferred-plugin-migrations-DiP5orVE.mjs",
-    worker: "o-state-worker-store-x5r3Lkjl.mjs",
+    worker: "aurotrone-state-worker-store-x5r3Lkjl.mjs",
     lease: "plugin-lifecycle-lease-DCNQD_-Y.mjs",
   },
 ];
 const RETIRED_WORKER_EXPORTS = new Set([
-  "inspectOStateDatabase",
-  "inspectOStateDatabaseGeneration",
-  "prepareOStateWorkerRuntime",
+  "inspectAurotroneStateDatabase",
+  "inspectAurotroneStateDatabaseGeneration",
+  "prepareAurotroneStateWorkerRuntime",
 ]);
 
 function isDiscardedWorkerPreload(
@@ -216,7 +216,7 @@ function isDiscardedWorkerPreload(
         "await Promise.all([",
         `\t\timport("./${release.worker}"),`,
         `\t\timport("./${release.lease}"),`,
-        "\t\tprepareOStateLeaseWorkerRuntime()",
+        "\t\tprepareAurotroneStateLeaseWorkerRuntime()",
         "\t]);",
       ].join("\n")
   );
@@ -549,7 +549,7 @@ export function recordUpdateCompatibilityRelease(params: {
                 }
                 const origin = chunkOrigin(graph, target, name);
                 return (
-                  origin?.module !== "src/state/o-state-worker-store.ts" ||
+                  origin?.module !== "src/state/aurotrone-state-worker-store.ts" ||
                   origin.symbol !== name
                 );
               });
@@ -806,10 +806,10 @@ export function resolveUpdateCompatibilityOrigin(
     throw new Error(`Cannot resolve current source binding ${origin.module}:${origin.symbol}`);
   }
   if (
-    origin.module === "src/state/o-state-lease-worker-storage.ts" &&
-    origin.symbol === "runWithOStateLeaseWorker"
+    origin.module === "src/state/aurotrone-state-lease-worker-storage.ts" &&
+    origin.symbol === "runWithAurotroneStateLeaseWorker"
   ) {
-    const operation = path.join(sourceDir, "src/state/o-state-lease-worker-operation.ts");
+    const operation = path.join(sourceDir, "src/state/aurotrone-state-lease-worker-operation.ts");
     if (fs.existsSync(operation)) {
       return graph.origin(operation, origin.symbol) ?? origin;
     }

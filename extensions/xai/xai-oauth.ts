@@ -1,31 +1,31 @@
-import { matchesNoProxy, resolveEnvHttpProxyAgentOptions } from "o/plugin-sdk/fetch-runtime";
+import { matchesNoProxy, resolveEnvHttpProxyAgentOptions } from "aurotrone/plugin-sdk/fetch-runtime";
 import {
   positiveSecondsToSafeMilliseconds,
   resolveExpiresAtMsFromDurationSeconds,
   resolveExpiresAtMsFromEpochSeconds,
-} from "o/plugin-sdk/number-runtime";
-import type { ProviderAuthContext } from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/number-runtime";
+import type { ProviderAuthContext } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   buildOauthProviderAuthResult,
   ProviderAuthFailure,
   toFormUrlEncoded,
   type OAuthCredential,
   type ProviderAuthResult,
-} from "o/plugin-sdk/provider-auth";
+} from "aurotrone/plugin-sdk/provider-auth";
 import {
   createOAuthRefreshError,
   createOAuthRefreshResponseError,
   readOAuthRefreshErrorReason,
-} from "o/plugin-sdk/provider-oauth-runtime";
-import { readResponseWithLimit } from "o/plugin-sdk/response-limit-runtime";
-import { sleepWithAbort } from "o/plugin-sdk/runtime-env";
-import { fetchWithSsrFGuard } from "o/plugin-sdk/ssrf-runtime";
+} from "aurotrone/plugin-sdk/provider-oauth-runtime";
+import { readResponseWithLimit } from "aurotrone/plugin-sdk/response-limit-runtime";
+import { sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
+import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
 import {
   asOptionalRecord,
   normalizeOptionalString,
   readNonBlankString,
   readStringValue,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { applyXaiOAuthConfig, XAI_DEFAULT_MODEL_REF } from "./onboard.js";
 import { buildLiveXaiOAuthProvider, buildXaiProvider } from "./provider-catalog.js";
 import { xaiUserAgent } from "./src/xai-user-agent.js";

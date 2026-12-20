@@ -18,7 +18,7 @@ afterEach(() => vi.restoreAllMocks());
 it.each(["top-level", "nested"] as const)(
   "compares one committed schema during %s inspection and observes the next commit",
   (scope) => {
-    const filename = path.join(tempDirs.make("o-schema-snapshot-"), "state.sqlite");
+    const filename = path.join(tempDirs.make("aurotrone-schema-snapshot-"), "state.sqlite");
     using writer = new DatabaseSync(filename);
     const schemaSql = "CREATE TABLE a (id INTEGER); CREATE TABLE z (id INTEGER);";
     const schema = sqliteSchemaFixture(schemaSql);
@@ -71,7 +71,7 @@ it.skipIf(typeof DatabaseSync.prototype.setAuthorizer !== "function")(
 it.each(["inspection callback", "exclusive writer"] as const)(
   "releases a failed %s snapshot so a cached retry reads fresh facts",
   (failureAt) => {
-    const filename = path.join(tempDirs.make("o-schema-snapshot-failure-"), "state.sqlite");
+    const filename = path.join(tempDirs.make("aurotrone-schema-snapshot-failure-"), "state.sqlite");
     using writer = new DatabaseSync(filename);
     writer.exec(`PRAGMA journal_mode=DELETE; PRAGMA busy_timeout=0; ${recordsSchema}`);
     using reader = new DatabaseSync(filename, { readOnly: true });

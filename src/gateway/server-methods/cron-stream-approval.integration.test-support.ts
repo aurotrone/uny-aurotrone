@@ -15,7 +15,7 @@ import { AUTOMATIONS_TOOL_NAME } from "../../agents/tools/automations-tool-name.
 import { withoutGatewayToolCallerIdentity } from "../../agents/tools/gateway-caller-context.js";
 import { setRuntimeConfigSnapshot } from "../../config/config.js";
 import { replaceSessionEntrySync } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   registerAgentRunDelegatedAuthorityClosedHandler,
   releaseAgentRunDelegatedAuthority,
@@ -67,7 +67,7 @@ type StreamApprovalFixture = {
   deliveries: ExecApprovalRequest[];
   changeSandboxImage: () => void;
   runSandboxShell: Mock<SandboxBackendHandle["runShellCommand"]>;
-  setConfig: (update: (current: OConfig) => OConfig) => void;
+  setConfig: (update: (current: AurotroneConfig) => AurotroneConfig) => void;
 };
 
 export function approvedStreamJob() {
@@ -114,7 +114,7 @@ export async function withStreamApprovalFixture(
       },
     ],
   });
-  let config: OConfig = {
+  let config: AurotroneConfig = {
     ...cfg,
     agents: {
       ...cfg.agents,
@@ -191,7 +191,7 @@ export async function withStreamApprovalFixture(
   operator.connId = operatorConnId;
   operator.connect.client = {
     ...operator.connect.client,
-    id: "o-control-ui",
+    id: "aurotrone-control-ui",
     mode: "webchat",
   };
   fixture.context.getClientConnIds = (predicate) =>

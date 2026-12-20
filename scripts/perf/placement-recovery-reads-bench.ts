@@ -52,7 +52,7 @@ for (const key of Object.keys(process.env)) {
 }
 Object.assign(process.env, syntheticEnv);
 
-const state = await import("../../src/state/o-state-db.js");
+const state = await import("../../src/state/aurotrone-state-db.js");
 const inspector = new Session();
 try {
   const { createPlacementRecoveryActions } =
@@ -68,13 +68,13 @@ try {
     await import("../../packages/gateway-protocol/src/schema/worker-admission.js");
   const { createWorkerWorkspaceOperationCoordinator } =
     await import("../../src/gateway/worker-environments/workspace-operation-coordinator.js");
-  const database = state.openOStateDatabase();
+  const database = state.openAurotroneStateDatabase();
   const identity = (index: number) => ({
     sessionId: `synthetic-${index}`,
     sessionKey: `agent:main:synthetic-${index}`,
     agentId: "main",
   });
-  state.runOStateWriteTransaction(
+  state.runAurotroneStateWriteTransaction(
     ({ db }) => {
       ensureLocal(db, identity(0), 1000);
       const seed = executeSqliteQuerySync(
@@ -116,7 +116,7 @@ try {
       desktop: null,
       bootstrapReceipt: {
         bundleHash: "a".repeat(64),
-        oVersion: "2026.10.25",
+        aurotroneVersion: "2026.10.25",
         protocolFeatures: [...WORKER_PROTOCOL_FEATURES],
       },
       ownerEpoch: 7,
@@ -254,6 +254,6 @@ try {
   );
 } finally {
   inspector.disconnect();
-  await state.closeOStateDatabaseAsync();
+  await state.closeAurotroneStateDatabaseAsync();
   await rm(stateDir, { recursive: true });
 }

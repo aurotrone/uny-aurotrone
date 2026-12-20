@@ -37,7 +37,7 @@ type FloatingUpdateCardProps = {
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "o-sidebar-attention": SidebarAttentionElementAttributes;
+      "aurotrone-sidebar-attention": SidebarAttentionElementAttributes;
     }
   }
 }

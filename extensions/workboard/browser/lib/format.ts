@@ -1,4 +1,4 @@
-import { asDateTimestampMs } from "o/plugin-sdk/string-coerce-runtime";
+import { asDateTimestampMs } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { workboardLocale } from "../host.ts";
 import { t } from "../i18n/index.ts";
 type DurationUnit = "millisecond" | "second" | "minute" | "hour" | "day";

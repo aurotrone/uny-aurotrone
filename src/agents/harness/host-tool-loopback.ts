@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { getInternalToolResultContentSource } from "../../../packages/agent-core/src/internal-hooks.js";
 import { messageToolOwnsVisibleReply } from "../../auto-reply/source-reply-delivery-mode.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   activateMcpLoopbackClientGrantCapture,
   bindMcpLoopbackClientGrantAdmission,
@@ -57,7 +57,7 @@ import {
 import { isMessagingTool, isMessagingToolDeliveryAction } from "../embedded-agent-messaging.js";
 import { applyEmbeddedToolGrant } from "../embedded-agent-runner/run/attempt-tool-grant.js";
 import { readMcpConnectAction, type McpConnectAction } from "../mcp-connect-action.js";
-import type { OSharedToolsOptions } from "../o-tools.types.js";
+import type { AurotroneSharedToolsOptions } from "../aurotrone-tools.types.js";
 import { intersectRuntimeToolGrants } from "../tool-policy-match.js";
 import { copyToolGrant, isToolExecutionAllowed } from "../tool-policy-shared.js";
 import { normalizeToolPolicyName } from "../tool-policy.js";
@@ -130,14 +130,14 @@ export type HarnessToolLoopback = Readonly<{
 
 export async function openHarnessToolLoopback(params: {
   attempt: AgentHarnessHostAttempt & Partial<Pick<RunCliAgentParams, "sessionEntry" | "storePath">>;
-  config: OConfig | undefined;
+  config: AurotroneConfig | undefined;
   selection?: HarnessToolLoopbackSelection;
   assertActive: () => void;
   signal: AbortSignal | undefined;
   questionAnswerAuthority?: ReturnType<typeof resolveAgentQuestionAnswerAuthority>;
   skillsSnapshot?: AgentHarnessHostAttempt["skillsSnapshot"];
   userTurnEntryId?: string;
-  getCurrentUserMessages?: OSharedToolsOptions["getCurrentUserMessages"];
+  getCurrentUserMessages?: AurotroneSharedToolsOptions["getCurrentUserMessages"];
   nativeTools?: readonly string[];
   options?: HarnessToolLoopbackOptions;
 }): Promise<HarnessToolLoopback | undefined> {
@@ -479,7 +479,7 @@ export async function openHarnessToolLoopback(params: {
       url: `http://127.0.0.1:${runtime.port}/mcp`,
       headers: Object.freeze({
         Authorization: `Bearer ${bearer}`,
-        "x-o-cli-capture-key": captureKey,
+        "x-aurotrone-cli-capture-key": captureKey,
       }),
       toolNames,
       ...(targetToolNames ? { targetToolNames } : {}),
@@ -527,7 +527,7 @@ export async function openHarnessToolLoopback(params: {
 
 function listLoopbackToolNames(params: {
   tools: Parameters<typeof buildMcpToolSchema>[0];
-  config: OConfig;
+  config: AurotroneConfig;
   context: ReturnType<typeof buildCliMcpGrantContext>;
   signal: AbortSignal | undefined;
 }) {

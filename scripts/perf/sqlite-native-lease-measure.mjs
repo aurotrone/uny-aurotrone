@@ -26,19 +26,19 @@ await activateBenchmarkBaseline(values["owner-dir"]);
 const { readGatewayLockProcessNamespace } = await import("../../src/infra/gateway-lock-payload.ts");
 const { acquireGatewayStateOwner } = await import("../../src/infra/gateway-state-owner.ts");
 const {
-  openOStateDatabase,
-  closeOStateDatabaseAsync,
-  runOStateWriteTransaction,
-} = await import("../../src/state/o-state-db.ts");
-const { withOStateLease, withOStateLeaseAsync } =
-  await import("../../src/state/o-state-lease.ts");
-const { executeExistingOStateRead } =
-  await import("../../src/state/o-state-db-readonly.ts");
-const { captureOStateWorkerContext } =
-  await import("../../src/state/o-state-worker-context.ts");
+  openAurotroneStateDatabase,
+  closeAurotroneStateDatabaseAsync,
+  runAurotroneStateWriteTransaction,
+} = await import("../../src/state/aurotrone-state-db.ts");
+const { withAurotroneStateLease, withAurotroneStateLeaseAsync } =
+  await import("../../src/state/aurotrone-state-lease.ts");
+const { executeExistingAurotroneStateRead } =
+  await import("../../src/state/aurotrone-state-db-readonly.ts");
+const { captureAurotroneStateWorkerContext } =
+  await import("../../src/state/aurotrone-state-worker-context.ts");
 const { requireNodeSqlite } = await import("../../src/infra/node-sqlite.ts");
-const { ensureOQuarantineStore } =
-  await import("../../src/state/o-quarantine-store.ts");
+const { ensureAurotroneQuarantineStore } =
+  await import("../../src/state/aurotrone-quarantine-store.ts");
 assert(globalThis.gc, "Run with --expose-gc");
 const iterations = Number(values.iterations);
 const delayMs = Number(values["delay-ms"]);
@@ -47,7 +47,7 @@ assert(Number.isFinite(delayMs) && delayMs >= 0);
 fs.mkdirSync(".local", { recursive: true });
 const root = fs.mkdtempSync(path.resolve(".local/sqlite-lease-measure-"));
 const env = { AUROTRONE_STATE_DIR: root };
-const databasePath = path.join(root, "state", "o.sqlite");
+const databasePath = path.join(root, "state", "aurotrone.sqlite");
 fs.mkdirSync(path.dirname(databasePath), { recursive: true });
 const workers = new Set();
 const observeWorker = (worker) => workers.add(worker);
@@ -112,11 +112,11 @@ const bytes = (profile) => {
 };
 const cpuMs = (usage) => (usage.user + usage.system) / 1000;
 try {
-  openOStateDatabase({ env });
+  openAurotroneStateDatabase({ env });
   if (values["existing-read"] && !values["missing-quarantine"]) {
-    ensureOQuarantineStore(env);
+    ensureAurotroneQuarantineStore(env);
   }
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     ({ db }) => {
       db.exec(`
       WITH RECURSIVE fixture(i) AS (
@@ -130,9 +130,9 @@ try {
     { env },
   );
   if (values["existing-read"]) {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
   }
-  const context = captureOStateWorkerContext({ env });
+  const context = captureAurotroneStateWorkerContext({ env });
   const options = {
     scope: "perf:sqlite-lease",
     key: "effect",
@@ -144,7 +144,7 @@ try {
     const run = async (count) => {
       for (let index = 0; index < count; index++) {
         if (values["existing-read"]) {
-          const result = await executeExistingOStateRead({ env }, { type: "backup.runs" });
+          const result = await executeExistingAurotroneStateRead({ env }, { type: "backup.runs" });
           assert(result?.ok && result.type === "backup.runs");
         } else {
           await lease.assertOwned();
@@ -322,12 +322,12 @@ try {
   if (values["existing-read"]) {
     await measure();
   } else if (values.baseline) {
-    await withOStateLease(
+    await withAurotroneStateLease(
       { ...options, database: { scope: "shared", options: { path: databasePath, env } } },
       measure,
     );
   } else {
-    await withOStateLeaseAsync(options, context, measure);
+    await withAurotroneStateLeaseAsync(options, context, measure);
   }
 } finally {
   injectedDelay = 0;
@@ -340,7 +340,7 @@ try {
   }
   syncBuiltinESMExports();
   process.removeListener("worker", observeWorker);
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   owner.release();
   for (const worker of workers) {
     worker.unref();

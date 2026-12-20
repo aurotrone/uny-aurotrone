@@ -1,7 +1,7 @@
 import Foundation
 import SwiftUI
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 #if os(macOS)
 import AppKit
@@ -25,11 +25,11 @@ struct ChatThemeTests {
     {
         var environment = EnvironmentValues()
         environment.colorScheme = appearance
-        let text = OChatTheme.desktopText(in: appearance, contrast: contrast)
-        let canvas = OChatTheme.desktopCanvas(in: appearance)
+        let text = AurotroneChatTheme.desktopText(in: appearance, contrast: contrast)
+        let canvas = AurotroneChatTheme.desktopCanvas(in: appearance)
         #expect(Self.contrast(text, canvas, in: environment) >= 7)
         if contrast == .increased {
-            let standardText = OChatTheme.desktopText(in: appearance, contrast: .standard)
+            let standardText = AurotroneChatTheme.desktopText(in: appearance, contrast: .standard)
             #expect(Self.contrast(text, canvas, in: environment) > Self.contrast(standardText, canvas, in: environment))
         }
 
@@ -37,7 +37,7 @@ struct ChatThemeTests {
             for green in [0.0, 1.0] {
                 for blue in [0.0, 1.0] {
                     let accent = Color(.sRGB, red: red, green: green, blue: blue)
-                    let bubble = OChatTheme.userBubbleSurface(in: appearance, accent: accent)
+                    let bubble = AurotroneChatTheme.userBubbleSurface(in: appearance, accent: accent)
                     #expect(Self.contrast(text, bubble, in: environment) >= 7)
                 }
             }
@@ -67,15 +67,15 @@ struct ChatThemeTests {
 
     @Test(arguments: ["red", "blue", "green", "yellow", "purple", "orange", "pink", "cyan"])
     func `session colors normalize and adapt`(name: String) throws {
-        let color = try #require(OSessionColor(name: " \(name.uppercased()) "))
+        let color = try #require(AurotroneSessionColor(name: " \(name.uppercased()) "))
         #expect(color.rawValue == name)
-        #expect(OChatTheme.relativeLuminance(of: color.tint(in: .dark)) >
-            OChatTheme.relativeLuminance(of: color.tint(in: .light)))
+        #expect(AurotroneChatTheme.relativeLuminance(of: color.tint(in: .dark)) >
+            AurotroneChatTheme.relativeLuminance(of: color.tint(in: .light)))
     }
 
     @Test(arguments: [nil, "", "gray", "grey", "default", "reset", "none", "#ff0000"] as [String?])
     func `unknown session color has no decoration`(name: String?) {
-        #expect(OSessionColor(name: name) == nil)
+        #expect(AurotroneSessionColor(name: name) == nil)
     }
 
     @Test @MainActor func `assistant bubble resolves for light and dark`() throws {
@@ -83,13 +83,13 @@ struct ChatThemeTests {
         let lightAppearance = try #require(NSAppearance(named: .aqua))
         let darkAppearance = try #require(NSAppearance(named: .darkAqua))
 
-        let lightResolved = OChatTheme.resolvedAssistantBubbleColor(for: lightAppearance)
-        let darkResolved = OChatTheme.resolvedAssistantBubbleColor(for: darkAppearance)
+        let lightResolved = AurotroneChatTheme.resolvedAssistantBubbleColor(for: lightAppearance)
+        let darkResolved = AurotroneChatTheme.resolvedAssistantBubbleColor(for: darkAppearance)
         #expect(try luminance(lightResolved) > luminance(darkResolved))
         #elseif os(iOS)
         for style in [UIUserInterfaceStyle.light, .dark] {
             let traits = UITraitCollection(userInterfaceStyle: style)
-            let color = UIColor(OChatTheme.assistantBubble).resolvedColor(with: traits)
+            let color = UIColor(AurotroneChatTheme.assistantBubble).resolvedColor(with: traits)
             var red: CGFloat = 0
             var green: CGFloat = 0
             var blue: CGFloat = 0
@@ -113,7 +113,7 @@ struct ChatThemeTests {
             let ambient = scheme == .dark ? UIUserInterfaceStyle.light : .dark
             var actual = Color.clear
             UITraitCollection(userInterfaceStyle: ambient).performAsCurrent {
-                actual = OChatTheme.userBubbleSurface(in: scheme, accent: accent)
+                actual = AurotroneChatTheme.userBubbleSurface(in: scheme, accent: accent)
             }
             var environment = EnvironmentValues()
             environment.colorScheme = scheme == .dark ? .light : .dark

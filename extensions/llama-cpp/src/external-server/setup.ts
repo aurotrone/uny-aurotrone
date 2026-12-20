@@ -3,30 +3,30 @@ import type {
   ProviderAuthContext,
   ProviderAuthMethodNonInteractiveContext,
   ProviderAuthResult,
-} from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/plugin-entry";
 import {
   applyAuthProfileConfig,
   buildApiKeyCredential,
   ensureApiKeyFromEnvOrPrompt,
   normalizeOptionalSecretInput,
-  type OConfig,
+  type AurotroneConfig,
   ProviderAuthFailure,
   type SecretInput,
-} from "o/plugin-sdk/provider-auth";
-import { upsertAuthProfileWithLockOrThrow } from "o/plugin-sdk/provider-auth-api-key";
+} from "aurotrone/plugin-sdk/provider-auth";
+import { upsertAuthProfileWithLockOrThrow } from "aurotrone/plugin-sdk/provider-auth-api-key";
 import {
   isProviderAuthError,
   removeAuthProfileConfig,
   removeProviderAuthProfilesWithLock,
-} from "o/plugin-sdk/provider-auth-runtime";
+} from "aurotrone/plugin-sdk/provider-auth-runtime";
 import {
   type ModelProviderConfig,
   selectPreferredLocalModelId,
-} from "o/plugin-sdk/provider-model-shared";
-import { applyProviderConnectionConfig } from "o/plugin-sdk/provider-onboard";
-import { applyProviderDefaultModel } from "o/plugin-sdk/provider-setup";
-import { WizardCancelledError } from "o/plugin-sdk/setup";
-import { sanitizeTerminalText } from "o/plugin-sdk/terminal-safe-text";
+} from "aurotrone/plugin-sdk/provider-model-shared";
+import { applyProviderConnectionConfig } from "aurotrone/plugin-sdk/provider-onboard";
+import { applyProviderDefaultModel } from "aurotrone/plugin-sdk/provider-setup";
+import { WizardCancelledError } from "aurotrone/plugin-sdk/setup";
+import { sanitizeTerminalText } from "aurotrone/plugin-sdk/terminal-safe-text";
 import { buildLlamaCppAuthProfileRemovalPatch } from "../auth-config.js";
 import { hasLlamaServerAuthorizationHeader } from "./auth-policy.js";
 import { resolveLlamaServerProviderHeaders, resolveLlamaServerRuntimeApiKey } from "./auth.js";
@@ -157,9 +157,9 @@ function hasEndpointChanged(
 }
 
 function stripLlamaServerEndpointAuth(
-  config: OConfig,
+  config: AurotroneConfig,
   server: LlamaServerIdentity,
-): OConfig {
+): AurotroneConfig {
   const withoutProfile = removeAuthProfileConfig(config, `${server.id}:default`);
   const provider = withoutProfile.models?.providers?.[server.id];
   const endpointSafeProvider = stripEndpointCredentials(provider);
@@ -194,7 +194,7 @@ function stripAuthorizationHeader<T>(
 
 function buildExistingProviderConfig(
   params: {
-    config: OConfig;
+    config: AurotroneConfig;
     discovery: Extract<LlamaServerDiscoveryResult, { kind: "success" }>;
     modelId: string;
     resetEndpoint: boolean;
@@ -250,7 +250,7 @@ function buildExistingProviderConfig(
 
 function buildSetupResult(
   params: {
-    config: OConfig;
+    config: AurotroneConfig;
     discovery: Extract<LlamaServerDiscoveryResult, { kind: "success" }>;
     modelId: string;
     resetEndpoint: boolean;
@@ -289,7 +289,7 @@ function buildSetupResult(
 }
 
 async function removeDefaultAuthProfile(
-  config: OConfig,
+  config: AurotroneConfig,
   agentDir: string | undefined,
   server: LlamaServerIdentity,
 ): Promise<void> {
@@ -733,7 +733,7 @@ export async function validateLlamaServerNonInteractive(
 export async function configureLlamaServerNonInteractive(
   ctx: ProviderAuthMethodNonInteractiveContext,
   server: LlamaServerIdentity = LLAMA_CPP_SERVER,
-): Promise<OConfig | null> {
+): Promise<AurotroneConfig | null> {
   const validated = await validateNonInteractiveDiscovery(ctx, server);
   const providerConfig = buildExistingProviderConfig(
     {
@@ -742,7 +742,7 @@ export async function configureLlamaServerNonInteractive(
     },
     server,
   );
-  let config: OConfig = {
+  let config: AurotroneConfig = {
     ...ctx.config,
     models: {
       ...ctx.config.models,

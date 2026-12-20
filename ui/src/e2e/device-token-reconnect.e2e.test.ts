@@ -60,9 +60,9 @@ async function selectGatewayOnNextLoad(
   appBaseUrl: string,
   gatewayUrl: string,
 ): Promise<void> {
-  const settingsKey = `o.control.settings.v1:${gatewayOriginScope(gatewayUrl)}`;
+  const settingsKey = `aurotrone.control.settings.v1:${gatewayOriginScope(gatewayUrl)}`;
   const selectionKey =
-    `o.control.currentGateway.v1:` + gatewayOriginScope(browserPageGatewayUrl(appBaseUrl));
+    `aurotrone.control.currentGateway.v1:` + gatewayOriginScope(browserPageGatewayUrl(appBaseUrl));
   await page.addInitScript(
     ({ nextGatewayUrl, nextSelectionKey, nextSettingsKey }) => {
       localStorage.setItem(nextSettingsKey, JSON.stringify({ gatewayUrl: nextGatewayUrl }));
@@ -99,7 +99,7 @@ function gatewayPages(context: BrowserContext) {
     const response = await page.goto(`${appBaseUrl}${route}${tokenFragment}`);
     expect(response?.status()).toBe(200);
     const connect = await gateway.waitForRequest("connect");
-    await page.locator("o-app-shell").waitFor();
+    await page.locator("aurotrone-app-shell").waitFor();
     return { connect, gateway, page };
   };
 }
@@ -111,7 +111,7 @@ function storedToken(page: Page, gatewayUrl: string) {
       const store = raw ? (JSON.parse(raw) as { tokens?: Record<string, unknown> }) : undefined;
       return store?.tokens?.operator;
     },
-    `o.device.auth.v1:${gatewayCredentialScope(gatewayUrl)}`,
+    `aurotrone.device.auth.v1:${gatewayCredentialScope(gatewayUrl)}`,
   );
 }
 
@@ -168,17 +168,17 @@ suite.define(() => {
     expect(requireConnectAuth(rositaReconnect.connect)).toEqual({
       deviceToken: ROSITA_DEVICE_TOKEN,
     });
-    expect(await rositaReconnect.page.locator("o-login-gate").count()).toBe(0);
+    expect(await rositaReconnect.page.locator("aurotrone-login-gate").count()).toBe(0);
     await captureProof(rositaReconnect.page, "rosita-reconnected.png");
 
     const wilfredReconnect = await open(WILFRED_GATEWAY_URL, WILFRED_DEVICE_TOKEN);
     expect(requireConnectAuth(wilfredReconnect.connect)).toEqual({
       deviceToken: WILFRED_DEVICE_TOKEN,
     });
-    expect(await wilfredReconnect.page.locator("o-login-gate").count()).toBe(0);
+    expect(await wilfredReconnect.page.locator("aurotrone-login-gate").count()).toBe(0);
 
     const identity = await wilfredSource.page.evaluate(() => {
-      const raw = localStorage.getItem("o-device-identity-v1");
+      const raw = localStorage.getItem("aurotrone-device-identity-v1");
       return raw ? JSON.parse(raw) : null;
     });
     const deviceId = requireRecord(identity).deviceId;
@@ -239,7 +239,7 @@ suite.define(() => {
     await revokeButton.scrollIntoViewIfNeeded();
     await captureProof(wilfredDevices.page, "wilfred-before-revoke.png");
     await revokeButton.click();
-    const revokeConfirm = wilfredDevices.page.locator("o-modal-dialog");
+    const revokeConfirm = wilfredDevices.page.locator("aurotrone-modal-dialog");
     await revokeConfirm.getByText("Revoke the token for This browser?", { exact: true }).waitFor();
     await revokeConfirm.getByText(`Device ID: ${deviceId}`).waitFor();
     await revokeConfirm.getByRole("button", { name: "Revoke", exact: true }).click();
@@ -257,7 +257,7 @@ suite.define(() => {
 
     await wilfredDevices.page.bringToFront();
     await deviceEntry.getByRole("button", { name: "Rotate", exact: true }).click();
-    const rotateReveal = wilfredDevices.page.locator("o-modal-dialog");
+    const rotateReveal = wilfredDevices.page.locator("aurotrone-modal-dialog");
     await rotateReveal.getByText("New token").waitFor();
     await rotateReveal.getByText(WILFRED_ROTATED_TOKEN).waitFor();
     await captureProof(wilfredDevices.page, "wilfred-rotated-token.png");
@@ -302,7 +302,7 @@ suite.define(() => {
       }
       const { gateway, page } = current;
       const identityBefore = await page.evaluate(() =>
-        localStorage.getItem("o-device-identity-v1"),
+        localStorage.getItem("aurotrone-device-identity-v1"),
       );
       expect(identityBefore).not.toBeNull();
       const forgetRow = await openForgetDialog(page);
@@ -314,7 +314,7 @@ suite.define(() => {
       await confirmButton.waitFor({ state: "visible" });
       if (!sameTab) {
         await page
-          .locator("o-modal-dialog")
+          .locator("aurotrone-modal-dialog")
           .evaluate((dialog) =>
             Promise.all(dialog.getAnimations({ subtree: true }).map((entry) => entry.finished)),
           );
@@ -322,7 +322,7 @@ suite.define(() => {
       }
       await confirmButton.click();
       await expectForgotten(gateway);
-      expect(await page.evaluate(() => localStorage.getItem("o-device-identity-v1"))).toBe(
+      expect(await page.evaluate(() => localStorage.getItem("aurotrone-device-identity-v1"))).toBe(
         identityBefore,
       );
       if (!sameTab) {

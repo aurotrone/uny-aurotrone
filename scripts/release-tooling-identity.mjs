@@ -276,7 +276,7 @@ export function validateReleasePublishParentRun({
     repository: normalizedRepository,
     runAttempt: Number(runAttempt),
     runId: Number(runId),
-    workflowPath: ".github/workflows/o-release-publish.yml",
+    workflowPath: ".github/workflows/aurotrone-release-publish.yml",
   };
   const actual = {
     event: run?.event,

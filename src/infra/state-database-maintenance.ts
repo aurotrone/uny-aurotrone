@@ -14,7 +14,7 @@ import {
 import { requestSqliteWorkerSchemaMaintenance } from "./sqlite-worker-operation-admission.js";
 
 export const StateSchemaMutationConflictError = resolveGlobalSingleton(
-  Symbol.for("o.stateSchemaMutationConflictError"),
+  Symbol.for("aurotrone.stateSchemaMutationConflictError"),
   () =>
     class SchemaMutationConflictError extends Error {
       constructor(databasePath: string, cause: unknown) {

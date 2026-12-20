@@ -27,7 +27,7 @@ vi.mock("../../infra/worker-cpu.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../../infra/worker-cpu.js")>();
   const trigger =
     "CREATE TEMP TRIGGER IF NOT EXISTS reject_abort_reply BEFORE INSERT ON transcript_events " +
-    "WHEN json_extract(NEW.event_json, '$.message.oAbort.runId') = 'run-save-failure' " +
+    "WHEN json_extract(NEW.event_json, '$.message.aurotroneAbort.runId') = 'run-save-failure' " +
     "BEGIN SELECT RAISE(ABORT, 'fixture transcript write failed'); END";
   const preload = `
     import { DatabaseSync } from "node:sqlite";

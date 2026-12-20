@@ -4,9 +4,9 @@ import {
   reserveSqliteWorkerInputPreparation,
   type SqliteWorkerInputPreparation,
 } from "../infra/sqlite-worker-store.js";
-import { executeExistingOStateRead } from "../state/o-state-db-readonly.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import { wrapPluginBlobError } from "./plugin-blob-store.sqlite.js";
 import type {
   PluginBlobEntry,
@@ -28,16 +28,16 @@ async function execute<Key extends keyof PluginBlobWorkerOperations>(
   command: { type: Key; input: PluginBlobWorkerOperations[Key]["input"] },
   prepare?: () => SqliteWorkerInputPreparation,
 ): Promise<PluginBlobWorkerOperations[Key]["output"]> {
-  const databasePath = resolveOStateSqlitePath(env ?? process.env);
+  const databasePath = resolveAurotroneStateSqlitePath(env ?? process.env);
   const description = pluginBlobWorkerOperations[command.type];
   let dispatched = false;
   let preparation: SqliteWorkerInputPreparation | undefined;
   try {
     preparation = prepare?.();
-    const context = captureOStateWorkerContext({ path: databasePath, env });
-    const { runOStateWorkerOperation } =
-      await import("../state/o-state-worker-store.js");
-    return await runOStateWorkerOperation(
+    const context = captureAurotroneStateWorkerContext({ path: databasePath, env });
+    const { runAurotroneStateWorkerOperation } =
+      await import("../state/aurotrone-state-worker-store.js");
+    return await runAurotroneStateWorkerOperation(
       context,
       async (scope: Scope) => {
         dispatched = true;
@@ -124,9 +124,9 @@ export function clearPluginBlobsInWorker(params: Input<"pluginBlob.clear">): Pro
 }
 
 function readPluginBlob(command: PluginBlobReadCommand, env?: NodeJS.ProcessEnv) {
-  const databasePath = resolveOStateSqlitePath(env ?? process.env);
+  const databasePath = resolveAurotroneStateSqlitePath(env ?? process.env);
   const operation = command.type === "pluginBlob.lookup" ? "lookup" : "entries";
-  return executeExistingOStateRead({ path: databasePath, env }, command, {
+  return executeExistingAurotroneStateRead({ path: databasePath, env }, command, {
     mapError: (error, phase) =>
       wrapPluginBlobError(
         error,

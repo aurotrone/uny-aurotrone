@@ -17,7 +17,7 @@ import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { loadSessionEntry } from "../../config/sessions/session-accessor.js";
 import { withLocalGatewayRequestScope } from "../../gateway/local-request-context.js";
 import { hasErrnoCode } from "../../infra/errno.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createRuntimeEnv } from "../../test-utils/plugin-runtime-env.js";
 import { createRuntimeAgent } from "./runtime-agent.js";
 
@@ -70,7 +70,7 @@ async function withIngressFixture(options: {
   toolsAllow: string[];
   cancel?: boolean;
 }) {
-  return withOTestState(
+  return withAurotroneTestState(
     {
       label: "runtime-agent-ingress",
       env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1", AUROTRONE_SKIP_PROVIDERS: undefined },

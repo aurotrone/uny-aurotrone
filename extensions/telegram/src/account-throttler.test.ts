@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { createRequire } from "node:module";
 import { Api, GrammyError } from "grammy";
-import { createDeferred as deferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred as deferred } from "aurotrone/plugin-sdk/extension-shared";
 import { assert, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   getOrCreateAccountThrottler,

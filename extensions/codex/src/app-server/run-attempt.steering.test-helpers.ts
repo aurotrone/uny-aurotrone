@@ -4,13 +4,13 @@ export const activeRunRegistrationMocks = {
   cancelPendingAgentQuestionForSession: vi.fn(),
   clearActiveEmbeddedRun: vi.fn(),
   setActiveEmbeddedRun:
-    vi.fn<typeof import("o/plugin-sdk/agent-harness-runtime").setActiveEmbeddedRun>(),
+    vi.fn<typeof import("aurotrone/plugin-sdk/agent-harness-runtime").setActiveEmbeddedRun>(),
   questionWaiters: new Map<string, (value: unknown) => void>(),
   cancelQuestionError: undefined as Error | undefined,
 };
 
 export async function createSteeringRuntimeMock(
-  actual: typeof import("o/plugin-sdk/agent-harness-runtime"),
+  actual: typeof import("aurotrone/plugin-sdk/agent-harness-runtime"),
 ) {
   activeRunRegistrationMocks.setActiveEmbeddedRun.mockImplementation(actual.setActiveEmbeddedRun);
   const gatewayCall = async (...args: Parameters<typeof actual.callGatewayTool>) => {

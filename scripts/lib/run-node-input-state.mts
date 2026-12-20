@@ -206,7 +206,7 @@ const buildToolPaths = [
   "config",
   ":(glob)packages/**/package.json",
   ":(glob)extensions/*/package.json",
-  ":(glob)extensions/*/o.plugin.json",
+  ":(glob)extensions/*/aurotrone.plugin.json",
   ":(glob)packages/**/tsconfig*.json",
   "pnpm-lock.yaml",
   "pnpm-workspace.yaml",
@@ -282,7 +282,7 @@ function listRunNodeInputFiles(deps: RunNodeInputDeps, scope: "build" | "runtime
 }
 
 function generatedControlUiManifest(deps: RunNodeInputDeps, file: string) {
-  if (!/^extensions\/[^/]+\/o\.plugin\.json$/u.test(file)) {
+  if (!/^extensions\/[^/]+\/aurotrone\.plugin\.json$/u.test(file)) {
     return false;
   }
   const packagePath = path.join(deps.cwd, path.dirname(file), "package.json");
@@ -291,12 +291,12 @@ function generatedControlUiManifest(deps: RunNodeInputDeps, file: string) {
   }
   const pkg: unknown = JSON.parse(deps.fs.readFileSync(packagePath, "utf8"));
   const aurotrone = isRecord(pkg) && isRecord(pkg.aurotrone) ? pkg.aurotrone : {};
-  const assets = isRecord(o.assetScripts) ? o.assetScripts : {};
+  const assets = isRecord(aurotrone.assetScripts) ? aurotrone.assetScripts : {};
   return (
-    typeof o.controlUi === "string" &&
-    o.controlUi.trim().length > 0 &&
+    typeof aurotrone.controlUi === "string" &&
+    aurotrone.controlUi.trim().length > 0 &&
     Array.isArray(assets.buildOutputs) &&
-    assets.buildOutputs.includes("o.plugin.json")
+    assets.buildOutputs.includes("aurotrone.plugin.json")
   );
 }
 
@@ -316,7 +316,7 @@ function installedModulesInputs(
       const { prunedAt: _prunedAt, ...inputs } = metadata;
       if (typeof inputs.storeDir === "string" && path.isAbsolute(inputs.storeDir)) {
         const relative = path.relative(rootDir, inputs.storeDir);
-        const localStore = path.join(".cache", "o-pnpm-store");
+        const localStore = path.join(".cache", "aurotrone-pnpm-store");
         if (relative === localStore || relative.startsWith(`${localStore}${path.sep}`)) {
           // CI relocates this content-addressed store with each workspace; retain its layout/version.
           inputs.storeDir = `<workspace>/${relative.split(path.sep).join("/")}`;

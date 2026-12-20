@@ -11,7 +11,7 @@ import {
 import { restartResumeSkipReason } from "../config/sessions/session-run-lifecycle-projection.js";
 import { preparePhysicalSessionStorePath } from "../config/sessions/session-store-path.js";
 import type { InternalSessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   getAgentRunContext,
   hasAgentRunContextExecutionOwner,
@@ -29,7 +29,7 @@ import {
   activeSessionOperations,
   hasCommittedReplyOperationOutcome,
 } from "../sessions/session-controller.state.js";
-import { resolveExplicitIncognitoAgentSqliteTarget } from "../state/o-agent-db.paths.js";
+import { resolveExplicitIncognitoAgentSqliteTarget } from "../state/aurotrone-agent-db.paths.js";
 import { captureSessionRestartOperatorSource } from "./session-restart-requester-source.js";
 import type { createRestartResumeSummary } from "./session-restart-resume-log.js";
 
@@ -50,7 +50,7 @@ export type SessionIdentity = {
 };
 
 export async function selectLiveRestartResumeSessions(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   summary: ReturnType<typeof createRestartResumeSummary>,
 ): Promise<Map<string, SessionIdentity>> {
   const sessions = new Map<string, SessionIdentity>();

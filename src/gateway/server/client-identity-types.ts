@@ -1,7 +1,7 @@
 import type { GatewayOperatorRoleDefinition } from "../../config/types.gateway.js";
 import type { GatewayIngressPrincipal } from "../../plugins/gateway-ingress.types.js";
 import type { UserProfileIdentity } from "../../state/user-profiles.types.js";
-import type { OIdTunnelPrincipal } from "../o-id/tunnel-principal.js";
+import type { AurotroneIdTunnelPrincipal } from "../aurotrone-id/tunnel-principal.js";
 import type { GatewayOperatorAccessAuthority } from "../operator-access-policy.types.js";
 import type { GatewayOperatorRoleActor } from "../operator-role-actor.js";
 
@@ -23,7 +23,7 @@ export type RemoteIngressPrincipalIdentity = Readonly<{
 export type RemoteIngressPrincipalSnapshot = RemoteIngressPrincipalIdentity &
   Readonly<{
     admission?: string;
-    oIdPrincipal?: OIdTunnelPrincipal;
+    aurotroneIdPrincipal?: AurotroneIdTunnelPrincipal;
     recoverySource?: Readonly<{ pluginId: string; audienceId: string; recoveryId: string }>;
     authenticatedUserProfile: GatewayAuthenticatedUserProfile;
     preparedSessionProfile: UserProfileIdentity;
@@ -53,6 +53,6 @@ export type GatewayWsBrowserOrigin = {
   origin?: string;
   isLocalClient?: boolean;
   remoteControlUiIngress?: RemoteControlUiIngressContext;
-  oIdTunnel?: boolean;
+  aurotroneIdTunnel?: boolean;
   managedTailscaleServe?: boolean;
 };

@@ -69,7 +69,7 @@ it("classifies failures after a cursor without block-reply noise", () => {
     kind: "final-reply-delivery-failure",
     line: 10,
     verdict: "product-bug",
-    owner: "o-routing",
+    owner: "aurotrone-routing",
   });
 });
 
@@ -97,7 +97,7 @@ it.each([
 ] as const)("detects self-message transcripts: %j", (args, shouldFind, type?: "tool_use") => {
   expect(directReply(args, type)).toMatchObject(
     shouldFind
-      ? [{ kind: "direct-reply-self-message", verdict: "product-bug", owner: "o-routing" }]
+      ? [{ kind: "direct-reply-self-message", verdict: "product-bug", owner: "aurotrone-routing" }]
       : [],
   );
 });

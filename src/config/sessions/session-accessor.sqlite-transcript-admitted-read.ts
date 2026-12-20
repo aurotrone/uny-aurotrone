@@ -1,4 +1,4 @@
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import type { SessionTranscriptReadScope } from "./session-accessor.sqlite-contract.js";
 import { resolveSqliteTranscriptReadScope } from "./session-accessor.sqlite-read-scope.js";
 import { toDatabaseOptions } from "./session-accessor.sqlite-scope-helpers.js";
@@ -15,7 +15,7 @@ export function readActiveTranscriptEntryAnchor(params: {
   entryId: string;
 }): TranscriptEntryAnchor | undefined {
   const resolved = resolveSqliteTranscriptScope(params);
-  const database = openOAgentDatabase(toDatabaseOptions(resolved));
+  const database = openAurotroneAgentDatabase(toDatabaseOptions(resolved));
   return readActiveTranscriptEntryAnchorInTransaction({
     database,
     resolved,
@@ -25,6 +25,6 @@ export function readActiveTranscriptEntryAnchor(params: {
 
 export function readTranscriptMutationAtSync(scope: SessionTranscriptReadScope): number | null {
   const resolved = resolveSqliteTranscriptReadScope(scope);
-  const database = openOAgentDatabase(toDatabaseOptions(resolved));
+  const database = openAurotroneAgentDatabase(toDatabaseOptions(resolved));
   return readTranscriptMutationStateInTransaction(database, resolved.sessionId).updatedAt;
 }

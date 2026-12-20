@@ -1,21 +1,21 @@
 import "./server-context.chrome-test-harness.js";
 import { once } from "node:events";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { afterEach, expect, it, vi } from "vitest";
 import * as cdpHelpers from "./cdp.helpers.js";
 import {
   isChromeCdpReady,
   isChromeReachable,
-  launchOChrome,
-  stopOChrome,
+  launchAurotroneChrome,
+  stopAurotroneChrome,
 } from "./chrome.js";
 import { fetchBrowserJson } from "./client-fetch.js";
 import { resolveBrowserConfig } from "./config.js";
 import { createBrowserRouteContext } from "./server-context.js";
 import { makeBrowserServerState, mockLaunchedChrome } from "./server-context.test-harness.js";
 
-const config = vi.hoisted(() => ({ current: {} as OConfig }));
+const config = vi.hoisted(() => ({ current: {} as AurotroneConfig }));
 const service = vi.hoisted(() => ({
   context: vi.fn(),
   start: vi.fn(),
@@ -42,12 +42,12 @@ const profiles = {
   remote: { cdpUrl: "http://192.0.2.10:9222", color: "#00CC66" },
 };
 
-function updateBrowser(change: OConfig["browser"]) {
+function updateBrowser(change: AurotroneConfig["browser"]) {
   config.current = { ...config.current, browser: { ...config.current.browser, ...change } };
 }
-function createFixture(pending = false, initial: OConfig["browser"] = {}) {
+function createFixture(pending = false, initial: AurotroneConfig["browser"] = {}) {
   vi.clearAllMocks();
-  vi.mocked(launchOChrome).mockReset();
+  vi.mocked(launchAurotroneChrome).mockReset();
   config.current = {
     browser: { headless: true, defaultProfile: "aurotrone", profiles, ...initial },
   };
@@ -62,13 +62,13 @@ function createFixture(pending = false, initial: OConfig["browser"] = {}) {
   vi.mocked(isChromeReachable).mockImplementation(async (url) =>
     url.includes(":18800") ? reachable : true,
   );
-  vi.mocked(stopOChrome).mockImplementation(async () => {
+  vi.mocked(stopAurotroneChrome).mockImplementation(async () => {
     reachable = false;
   });
-  const original = mockLaunchedChrome(vi.mocked(launchOChrome), 101);
-  const replacement = mockLaunchedChrome(vi.mocked(launchOChrome), 102);
+  const original = mockLaunchedChrome(vi.mocked(launchAurotroneChrome), 101);
+  const replacement = mockLaunchedChrome(vi.mocked(launchAurotroneChrome), 102);
   const launches = [original];
-  vi.mocked(launchOChrome).mockImplementation(async () => {
+  vi.mocked(launchAurotroneChrome).mockImplementation(async () => {
     const running = launches.shift() ?? replacement;
     if (running === original) {
       started.resolve();
@@ -136,9 +136,9 @@ it.each([false, true])("replaces only owned Chrome (launch pending=%s)", async (
     expect(state.profiles.get("aurotrone")?.running).not.toBe(original);
   }
   await nextProfile.ensureBrowserAvailable();
-  expect(stopOChrome).toHaveBeenCalledExactlyOnceWith(original);
-  expect(launchOChrome).toHaveBeenCalledTimes(2);
-  expect(vi.mocked(launchOChrome).mock.calls[1]?.[0]).toMatchObject(change);
+  expect(stopAurotroneChrome).toHaveBeenCalledExactlyOnceWith(original);
+  expect(launchAurotroneChrome).toHaveBeenCalledTimes(2);
+  expect(vi.mocked(launchAurotroneChrome).mock.calls[1]?.[0]).toMatchObject(change);
   expect(state.profiles.get("aurotrone")?.running).toBe(replacement);
   await expect(attached.isReachable()).resolves.toBe(true);
   await expect(remote.isReachable()).resolves.toBe(true);
@@ -182,7 +182,7 @@ it("shares cold startup beyond the action budget even when its first caller canc
   expect(await tabs).toEqual({ running: true, tabs: [], canAutoResizeViewport: true });
   await expect(startBrowser()).resolves.toEqual(startedResponse);
   expect(state.profiles.get("aurotrone")?.running).toBe(original);
-  expect(launchOChrome).toHaveBeenCalledOnce();
+  expect(launchAurotroneChrome).toHaveBeenCalledOnce();
 });
 it("enforces the action deadline after startup completes", async () => {
   const { finish } = coldStart();
@@ -203,7 +203,7 @@ it("enforces the action deadline after startup completes", async () => {
 });
 it("bounds a stuck launch with the service startup deadline", async () => {
   const { started, state } = coldStart();
-  vi.mocked(launchOChrome).mockImplementationOnce(async (_resolved, _profile, options) => {
+  vi.mocked(launchAurotroneChrome).mockImplementationOnce(async (_resolved, _profile, options) => {
     const signal = options?.signal;
     if (!signal) {
       throw new Error("expected lifecycle-owned launch signal");

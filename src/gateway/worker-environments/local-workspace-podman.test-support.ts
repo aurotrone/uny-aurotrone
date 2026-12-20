@@ -89,7 +89,7 @@ export async function proveRequiredPodmanWorkspace(
   );
   const workspace = path.join(root, "agent");
   await fs.mkdir(workspace);
-  const config: import("../../config/types.o.js").OConfig = {
+  const config: import("../../config/types.aurotrone.js").AurotroneConfig = {
     agents: {
       entries: { main: { workspace } },
       defaults: {
@@ -100,7 +100,7 @@ export async function proveRequiredPodmanWorkspace(
           scope: "session",
           workspaceAccess: "none",
           prune: { idleHours: 0, maxAgeDays: 0 },
-          docker: { image: "localhost/o-sandbox:trixie-slim", network: "none" },
+          docker: { image: "localhost/aurotrone-sandbox:trixie-slim", network: "none" },
         },
       },
     },

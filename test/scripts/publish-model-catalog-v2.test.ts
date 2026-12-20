@@ -25,13 +25,13 @@ afterEach(() => {
 });
 
 function fixtureRoot(videoOnlySeeds = 0) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "o-catalog-v2-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-catalog-v2-"));
   roots.push(root);
   const dir = path.join(root, "extensions", "fixture");
   fs.mkdirSync(dir, { recursive: true });
   const seeds = Array.from({ length: 100 }, (_, index) => ({ id: `seed-${index}` }));
   fs.writeFileSync(
-    path.join(dir, "o.plugin.json"),
+    path.join(dir, "aurotrone.plugin.json"),
     JSON.stringify({
       providers: [
         "anthropic",

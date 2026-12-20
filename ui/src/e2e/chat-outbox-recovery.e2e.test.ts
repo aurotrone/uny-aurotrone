@@ -40,7 +40,7 @@ async function publishHistory(
       role: "user",
       timestamp: Date.now(),
       idempotencyKey: `${runId}:user`,
-      __o: { id, seq, idempotencyKey: `${runId}:user` },
+      __aurotrone: { id, seq, idempotencyKey: `${runId}:user` },
     },
   ]);
   await gateway.emitGatewayEvent("session.message", {
@@ -64,7 +64,7 @@ suite.define(() => {
             historyMessages: ["failed", "waiting-reconnect", "held"].flatMap((state, index) => [
               chatMessage("user", "Pending " + state, {
                 timestamp: 1_000 + index * 2,
-                __o: {
+                __aurotrone: {
                   id: "delivery-" + index,
                   kind: "pending-send",
                   state,
@@ -179,7 +179,7 @@ suite.define(() => {
         if (artifactDir) {
           const frame = await takeControlUiScreenshotFrame(
             page,
-            page.locator("o-chat-pane"),
+            page.locator("aurotrone-chat-pane"),
             [
               userFor(page, prompt, true),
               pending.getByText("Waiting for reconnect", { exact: true }),
@@ -221,7 +221,7 @@ suite.define(() => {
           if (artifactDir && outcome === "duplicate") {
             const frame = await takeControlUiScreenshotFrame(
               page,
-              page.locator("o-chat-pane"),
+              page.locator("aurotrone-chat-pane"),
               [userFor(page, prompt, true), sending],
               { animations: "disabled" },
             );
@@ -239,7 +239,7 @@ suite.define(() => {
             if (artifactDir) {
               const frame = await takeControlUiScreenshotFrame(
                 page,
-                page.locator("o-chat-pane"),
+                page.locator("aurotrone-chat-pane"),
                 [
                   failed.getByText("Not sent", { exact: true }),
                   failed.getByRole("button", { name: "Retry queued message" }),

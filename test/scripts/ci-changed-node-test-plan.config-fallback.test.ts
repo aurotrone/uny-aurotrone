@@ -330,7 +330,7 @@ describe("CI changed Node test plan", () => {
   });
 
   it("keeps unowned root sources and dependency hubs away from unrelated directory tests", () => {
-    const cwd = argvTempDirs.make("o-ci-target-");
+    const cwd = argvTempDirs.make("aurotrone-ci-target-");
     mkdirSync(path.join(cwd, "src"));
     writeFileSync(path.join(cwd, "src/value.ts"), "export const value = 1;\n");
     writeFileSync(path.join(cwd, "src/unrelated.test.ts"), "export const unrelated = true;\n");

@@ -1,4 +1,4 @@
-import { SsrFBlockedError } from "o/plugin-sdk/ssrf-runtime";
+import { SsrFBlockedError } from "aurotrone/plugin-sdk/ssrf-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createRuntimeSpies } from "../../test-support/runtime-spies.js";
 import type { RuntimeEnv } from "../runtime-api.js";

@@ -1,5 +1,5 @@
 import { beforeAll, beforeEach, afterEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { readRestartSentinel, writeRestartSentinel } from "../../infra/restart-sentinel.js";
 import {
   resetGatewayRestartStateForInProcessRestart,
@@ -11,7 +11,7 @@ import { gatewayRequest } from "../request-frame.test-support.js";
 import { restartHandlers } from "./restart.js";
 import type { GatewayRequestHandlerOptions } from "./types.js";
 
-let config: OConfig;
+let config: AurotroneConfig;
 const emitted = vi.fn();
 async function restart(params: Record<string, unknown>, guard?: () => void) {
   let result: unknown;

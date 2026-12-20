@@ -4,7 +4,7 @@ import {
   ledgerChecks,
   ledgerFor,
   renderContributionRecordEntry,
-} from "../../.agents/skills/o-changelog-update/scripts/verify-release-notes.mjs";
+} from "../../.agents/skills/aurotrone-changelog-update/scripts/verify-release-notes.mjs";
 
 const targetSha = "a".repeat(40);
 const pullRequest = (title: string, extra = {}) => ({
@@ -162,21 +162,21 @@ describe("renderContributionRecordEntry", () => {
   );
 
   it("rebuilds seeded references without trusting old credits", () => {
-    const related = "Related #45, O/imsg#141, #67.";
+    const related = "Related #45, Aurotrone/imsg#141, #67.";
     const priorRecord = contributionRecordFor({
       source: recordSection(
         `- **PR #125** ${related.replace("Aurotrone", "aurotrone")} Thanks @alice and @bob.`,
       ),
     });
     expect(priorRecord.pullRequests.get(125)).toEqual({
-      externalReferences: ["o/imsg#141"],
+      externalReferences: ["aurotrone/imsg#141"],
       references: [45, 67],
       thanks: ["alice", "bob"],
     });
     const nodes = new Map<number, Record<string, unknown>>([
       [
         125,
-        pullRequest("fix: local o/o#45, #45, and O/imsg#141", {
+        pullRequest("fix: local aurotrone/aurotrone#45, #45, and Aurotrone/imsg#141", {
           author: { __typename: "User", login: "carol" },
           mergedAt: "2026-07-08T00:00:00Z",
         }),
@@ -253,7 +253,7 @@ describe("renderContributionRecordEntry", () => {
   });
 
   it("requires complete resolved issue tokens rather than matching substrings", () => {
-    const source = recordSection("- **PR #456** Related o/imsg#141.");
+    const source = recordSection("- **PR #456** Related aurotrone/imsg#141.");
     const entry = recordEntry({
       linkedIssues: [{ number: 45 }, { number: 141 }],
     });

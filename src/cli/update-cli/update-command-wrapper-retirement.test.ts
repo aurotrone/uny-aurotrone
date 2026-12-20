@@ -17,9 +17,9 @@ const dirs = useAutoCleanupTempDirTracker(afterEach);
 const installerWrapper = (root: string) =>
   `#!/usr/bin/env bash\nset -euo pipefail\nexec /usr/bin/node ${root.replaceAll(" ", "\\ ")}/dist/entry.js "$@"\n`;
 async function fixture(platform: NodeJS.Platform = "linux") {
-  const base = dirs.make("o-wrapper-");
+  const base = dirs.make("aurotrone-wrapper-");
   const root = platform === "win32" ? "C:\\old checkout" : path.join(base, "old checkout");
-  const wrapper = path.join(base, platform === "win32" ? "o.cmd" : "aurotrone");
+  const wrapper = path.join(base, platform === "win32" ? "aurotrone.cmd" : "aurotrone");
   const original =
     platform === "win32"
       ? `@echo off\r\nnode "${path.win32.join(root, "dist", "entry.js")}" %*\r\n`
@@ -60,7 +60,7 @@ it("keeps a historical Git update's installer command on the shared release laun
       inspectGitTarget: async () => {},
     });
     expect(await fs.readFile(wrapper, "utf8")).toContain(
-      path.join(resolveGitReleasePrefix(), "o-launcher.mjs"),
+      path.join(resolveGitReleasePrefix(), "aurotrone-launcher.mjs"),
     );
   } finally {
     globalInstallMock.mockRestore();
@@ -199,7 +199,7 @@ describe("retireStandaloneGitWrapper", () => {
     const repointed = await fs.readFile(wrapper, "utf8");
     expect(repointed).toMatch(/^@goto run\r\n@rem x*\r\n@exit \/b %errorlevel%\r\n:run\r\n/u);
     expect(repointed).toContain(
-      `@node "${path.win32.join(prefix, "o-launcher.mjs")}" %*\r\n`,
+      `@node "${path.win32.join(prefix, "aurotrone-launcher.mjs")}" %*\r\n`,
     );
     expect(Buffer.from(repointed).subarray(Buffer.byteLength(installed)).toString()).toMatch(
       /^@exit \/b %errorlevel%\r\n/u,
@@ -214,7 +214,7 @@ describe("retireStandaloneGitWrapper", () => {
   });
 
   it("points the installer wrapper at the release launcher, so `aurotrone gateway` on PATH starts a pending release", async () => {
-    const base = dirs.make("o-wrapper-release-");
+    const base = dirs.make("aurotrone-wrapper-release-");
     const checkout = path.join(base, "checkout");
     const wrapper = path.join(base, "aurotrone");
     await fs.writeFile(
@@ -269,7 +269,7 @@ describe("retireStandaloneGitWrapper", () => {
 
 describe.skipIf(process.platform === "win32")("resolveGitReleaseCheckout", () => {
   it("finds the checkout from a release worktree, as a release-driven update starts there", async () => {
-    const base = await fs.realpath(dirs.make("o-release-checkout-"));
+    const base = await fs.realpath(dirs.make("aurotrone-release-checkout-"));
     const checkout = path.join(base, "checkout");
     const git = (cwd: string, ...args: string[]) =>
       spawnSync("git", ["-C", cwd, ...args], { encoding: "utf8" });
@@ -303,7 +303,7 @@ describe.skipIf(process.platform === "win32")("exposeGlobalPackageThroughRelease
     await publishGitRelease({ prefix, releaseRoot, trial: false });
     const checkout = path.join(base, "checkout");
     await fs.mkdir(path.join(checkout, "dist"), { recursive: true });
-    await fs.writeFile(path.join(checkout, "o.mjs"), 'console.log("checkout");\n');
+    await fs.writeFile(path.join(checkout, "aurotrone.mjs"), 'console.log("checkout");\n');
     const globalRoot = path.join(base, "lib", "node_modules");
     await fs.mkdir(globalRoot, { recursive: true });
     return { slot: gitReleaseSlot(prefix), checkout, globalRoot };
@@ -312,7 +312,7 @@ describe.skipIf(process.platform === "win32")("exposeGlobalPackageThroughRelease
     spawnSync(process.execPath, [entry, ...args], { encoding: "utf8" }).stdout;
 
   it("replaces an npm link to the checkout without writing the checkout", async () => {
-    const base = dirs.make("o-npm-entry-");
+    const base = dirs.make("aurotrone-npm-entry-");
     const { slot, checkout, globalRoot } = await install(base);
     const packageRoot = path.join(globalRoot, "aurotrone");
     await fs.symlink(checkout, packageRoot);
@@ -322,15 +322,15 @@ describe.skipIf(process.platform === "win32")("exposeGlobalPackageThroughRelease
     );
 
     expect((await fs.lstat(packageRoot)).isDirectory()).toBe(true);
-    expect(start(path.join(packageRoot, "o.mjs"), "--version")).toBe("release\n");
-    expect(await fs.readFile(path.join(checkout, "o.mjs"), "utf8")).toBe(
+    expect(start(path.join(packageRoot, "aurotrone.mjs"), "--version")).toBe("release\n");
+    expect(await fs.readFile(path.join(checkout, "aurotrone.mjs"), "utf8")).toBe(
       'console.log("checkout");\n',
     );
     expect((await fs.readdir(globalRoot)).filter((name) => name !== "aurotrone")).toEqual([]);
   });
 
   it("writes through a link to another directory, as a pnpm store path", async () => {
-    const base = dirs.make("o-npm-entry-");
+    const base = dirs.make("aurotrone-npm-entry-");
     const { slot, checkout, globalRoot } = await install(base);
     const store = path.join(base, "store", "aurotrone");
     await fs.mkdir(store, { recursive: true });
@@ -340,6 +340,6 @@ describe.skipIf(process.platform === "win32")("exposeGlobalPackageThroughRelease
     await exposeGlobalPackageThroughRelease(packageRoot, slot, checkout);
 
     expect((await fs.lstat(packageRoot)).isSymbolicLink()).toBe(true);
-    expect(start(path.join(store, "o.mjs"), "--version")).toBe("release\n");
+    expect(start(path.join(store, "aurotrone.mjs"), "--version")).toBe("release\n");
   });
 });

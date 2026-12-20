@@ -1,7 +1,7 @@
 import { expectDefined } from "@aurotrone/normalization-core";
 import { MAX_DATE_TIMESTAMP_MS } from "@aurotrone/normalization-core/number-coercion";
 import { expect, it } from "vitest";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { resolveCronJobConfigRevision } from "./config-revision.js";
 import { cronTestJob } from "./service.fixture-builders.test-support.js";
 import { setupCronServiceSuite } from "./service.test-harness.js";
@@ -126,7 +126,7 @@ it("matches SQLite normalization across optional fields, schedules, payloads, tr
   ];
   await saveCronStore(storePath, { version: 1, jobs });
   const sandboxRow = expectDefined(
-    loadCronRows(openOStateDatabase().db, cronStoreKey(storePath)).find(
+    loadCronRows(openAurotroneStateDatabase().db, cronStoreKey(storePath)).find(
       (row) => row.job_id === "sandbox-stream",
     ),
     "persisted sandbox stream row",

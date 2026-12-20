@@ -14,7 +14,7 @@ const hasBrowserLayout = !navigator.userAgent.toLowerCase().includes("jsdom");
 async function renderToolbar(width: number) {
   const { page } = await import("vitest/browser");
   await page.viewport(1280, 800);
-  const container = document.createElement("o-sessions-page");
+  const container = document.createElement("aurotrone-sessions-page");
   container.style.display = "block";
   container.style.width = `${width}px`;
   const styles = document.createElement("style");

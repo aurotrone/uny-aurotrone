@@ -5,24 +5,24 @@ import { afterEach, expect, it, vi } from "vitest";
 import { getAgentDir } from "../agents/config.js";
 import { resolveInstallAgentDir } from "../agents/install-agent-dir.js";
 import { readCurrentConfigForResolution } from "../config/io.runtime.js";
-import type { OConfigWithLegacyRoster } from "../config/legacy.roster.js";
+import type { AurotroneConfigWithLegacyRoster } from "../config/legacy.roster.js";
 import { loadExactSessionEntryReadOnly } from "../config/sessions/session-accessor.js";
 import { writeSessionEntry } from "../config/sessions/session-accessor.sqlite-entry-store.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { EMPTY_LEGACY_SESSION_SURFACES } from "../plugins/legacy-session-surfaces.types.js";
 import { createColdPluginFixture } from "../plugins/test-helpers/cold-plugin-fixtures.js";
 import {
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { withEnvAsync } from "../test-utils/env.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createTrackedTempDirs } from "../test-utils/tracked-temp-dirs.js";
 import { deriveMeetingTranscriptSessionColumns } from "../transcripts/store-columns.js";
 import { meetingTranscriptDb } from "../transcripts/store-sqlite.js";
@@ -41,19 +41,19 @@ import { buildUpdateRehearsalPathEnv } from "./update-rehearsal-paths.js";
 
 const tempDirs = createTrackedTempDirs();
 
-function migrationOptions(cfg: OConfig, env: NodeJS.ProcessEnv, home: string) {
+function migrationOptions(cfg: AurotroneConfig, env: NodeJS.ProcessEnv, home: string) {
   return { cfg, env, homedir: () => home, legacySessionSurfaces: EMPTY_LEGACY_SESSION_SURFACES };
 }
 
 function withState(
-  run: Parameters<typeof withOTestState>[1],
+  run: Parameters<typeof withAurotroneTestState>[1],
   layout: "split" | "home" = "split",
 ) {
-  return withOTestState({ layout, agentEnv: "clear" }, run);
+  return withAurotroneTestState({ layout, agentEnv: "clear" }, run);
 }
 
 async function makeFixture() {
-  const root = await tempDirs.make("o-doctor-caller-mode-");
+  const root = await tempDirs.make("aurotrone-doctor-caller-mode-");
   const bundledRoot = path.join(root, "extensions");
   const pluginRoot = path.join(bundledRoot, "candidate-plugin");
   fs.mkdirSync(pluginRoot, { recursive: true });
@@ -85,8 +85,8 @@ function installCase(
 }
 
 afterEach(async () => {
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
   await tempDirs.cleanup();
   vi.restoreAllMocks();
 });
@@ -97,7 +97,7 @@ it("reports legacy-main session repairs without migrating when other detectors a
     const source = { agentId: "main", env: state.env, sessionKey: "agent:main:chat" };
     const destination = { agentId: "worker", env: state.env, sessionKey: "agent:worker:chat" };
     const entry = { sessionId: "legacy-main-session", updatedAt: 100 };
-    runOAgentWriteTransaction(
+    runAurotroneAgentWriteTransaction(
       (database) =>
         writeSessionEntry(database, source.sessionKey, entry, {
           allowStoredAliases: true,
@@ -119,7 +119,7 @@ it.each([undefined, "missing"])(
   "keeps raw migration ownership separate from runtime selection with system owner %s",
   async (systemAgentId) => {
     await withState(async (state) => {
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: {
           ownership: "explicit",
           defaults: systemAgentId ? { systemAgent: { agentId: systemAgentId } } : {},
@@ -128,7 +128,7 @@ it.each([undefined, "missing"])(
       };
       const runtime = { env: state.env, homedir: () => state.home };
       const resolution = resolveInstallAgentDir(cfg, runtime);
-      const locatorConfig: OConfigWithLegacyRoster = {
+      const locatorConfig: AurotroneConfigWithLegacyRoster = {
         agents: { list: [{ id: "main" }, { id: "worker", default: true }] },
       };
       const migration = resolveLegacyStateMigrationOwner({
@@ -192,10 +192,10 @@ it.each([
         const binary = process.platform === "win32" ? "fd.exe" : "fd";
         writeFile(path.join(legacyDir, "bin", binary), "legacy binary");
         writeFile(path.join(legacyDir, "settings.json"), "SDK settings");
-        const legacyDatabase = path.join(legacyDir, "o-agent.sqlite");
+        const legacyDatabase = path.join(legacyDir, "aurotrone-agent.sqlite");
         if (testCase.sqlite) {
-          openOAgentDatabase({ agentId: "main", env: state.env, path: legacyDatabase });
-          closeOAgentDatabasesForTest();
+          openAurotroneAgentDatabase({ agentId: "main", env: state.env, path: legacyDatabase });
+          closeAurotroneAgentDatabasesForTest();
         }
         if (targetDir !== legacyDir) {
           writeFile(path.join(targetDir, "bin", binary), "current binary");
@@ -234,14 +234,14 @@ it.each([
                   {
                     database: legacyDatabase,
                     files: expect.arrayContaining([legacyDatabase]),
-                    destination: path.join(targetDir, "o-agent.sqlite"),
+                    destination: path.join(targetDir, "aurotrone-agent.sqlite"),
                     outcome: "deferred",
                     reason: "sqlite-family",
                   },
                 ],
               });
               expect(fs.existsSync(legacyDatabase)).toBe(true);
-              expect(fs.existsSync(path.join(targetDir, "o-agent.sqlite"))).toBe(false);
+              expect(fs.existsSync(path.join(targetDir, "aurotrone-agent.sqlite"))).toBe(false);
               expect(fs.existsSync(path.join(targetDir, ".legacy-agent-dir-migration.json"))).toBe(
                 false,
               );
@@ -328,18 +328,18 @@ it.each(["before detection", "after detection"])(
 
 it("binds WAL-backed shared-auth and meeting-transcript inputs as SQLite", async () => {
   const fixture = await makeFixture();
-  const cfg: OConfig = { agents: { entries: { main: {} } } };
+  const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
   fs.writeFileSync(fixture.configPath, `${JSON.stringify(cfg)}\n`);
-  const agentDatabasePath = path.join(fixture.stateDir, "agents/main/agent/o-agent.sqlite");
-  const stateDatabasePath = resolveOStateSqlitePath(fixture.env);
-  openOStateDatabase({ env: fixture.env });
-  openOAgentDatabase({
+  const agentDatabasePath = path.join(fixture.stateDir, "agents/main/agent/aurotrone-agent.sqlite");
+  const stateDatabasePath = resolveAurotroneStateSqlitePath(fixture.env);
+  openAurotroneStateDatabase({ env: fixture.env });
+  openAurotroneAgentDatabase({
     agentId: "main",
     env: fixture.env,
     path: agentDatabasePath,
   });
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
   const agentDatabase = new DatabaseSync(agentDatabasePath);
   const stateDatabase = new DatabaseSync(stateDatabasePath);
   let plan: LegacyStateMigrationPlan;
@@ -413,7 +413,7 @@ it("binds WAL-backed shared-auth and meeting-transcript inputs as SQLite", async
 
 it("plans managed-worktree owners that remain after state-schema repair", async () => {
   const fixture = await makeFixture();
-  const stateDatabase = openOStateDatabase({ env: fixture.env });
+  const stateDatabase = openAurotroneStateDatabase({ env: fixture.env });
   stateDatabase.db
     .prepare(`
         INSERT INTO worktrees (
@@ -426,14 +426,14 @@ it("plans managed-worktree owners that remain after state-schema repair", async 
       "legacy-fingerprint",
       fixture.root,
       path.join(fixture.stateDir, "worktrees", "legacy-after-schema"),
-      "o/legacy-after-schema",
+      "aurotrone/legacy-after-schema",
       "HEAD",
       "session",
       1,
       1,
     );
   const stateDatabasePath = stateDatabase.path;
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   const legacy = new DatabaseSync(stateDatabasePath);
   try {
     legacy.exec("PRAGMA user_version = 1;");

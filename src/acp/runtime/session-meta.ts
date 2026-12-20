@@ -1,13 +1,13 @@
 import type { SessionAcpMeta } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { warnPluginSdkDeprecation } from "../../plugins/sdk-deprecation.js";
 import { isIncognitoSessionKey } from "../../routing/session-key.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
 import { IncognitoSessionSyncAccessError } from "../../state/incognito-session-error.js";
 import {
-  type OStateDatabaseOptions,
-  runOStateWriteTransaction,
-} from "../../state/o-state-db.js";
+  type AurotroneStateDatabaseOptions,
+  runAurotroneStateWriteTransaction,
+} from "../../state/aurotrone-state-db.js";
 import { parseAcpDatabaseSessionKey, upsertAcpSessionMetaRow } from "./session-meta-keys.js";
 import { readAcpSessionMetaForEntry } from "./session-meta-readonly.js";
 import { readSessionEntryFromStore, type AcpSessionStoreEntry } from "./session-meta-store.js";
@@ -23,7 +23,7 @@ export function writeAcpSessionMetaForMigration(params: {
   lifecycleRevision?: string;
   meta: SessionAcpMeta;
   env?: NodeJS.ProcessEnv;
-  database?: OStateDatabaseOptions["database"];
+  database?: AurotroneStateDatabaseOptions["database"];
   databasePath?: string;
   now?: () => number;
 }): void {
@@ -38,7 +38,7 @@ export function writeAcpSessionMetaForMigration(params: {
     meta: params.meta,
     updatedAt: params.now?.() ?? Date.now(),
   });
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     (database) => {
       upsertAcpSessionMetaRow(database.db, row);
       const identity = parseAcpDatabaseSessionKey(sessionKey);
@@ -57,7 +57,7 @@ export function writeAcpSessionMetaForMigration(params: {
 export function readAcpSessionEntry(params: {
   sessionKey: string;
   agentId?: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   clone?: boolean;
   env?: NodeJS.ProcessEnv;
   databasePath?: string;

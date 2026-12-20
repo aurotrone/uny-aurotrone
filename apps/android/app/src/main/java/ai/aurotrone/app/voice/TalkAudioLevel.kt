@@ -1,10 +1,10 @@
-package ai.o.app.voice
+package ai.aurotrone.app.voice
 
 import kotlin.math.log10
 import kotlin.math.max
 
 /**
- * Kotlin port of OKit's `TalkAudioLevel`: the shared 0..1 UI level scale
+ * Kotlin port of AurotroneKit's `TalkAudioLevel`: the shared 0..1 UI level scale
  * (dB full scale over a 50 dB window) used by every talk waveform surface, so
  * Android levels read identically to iOS/macOS. Change the Swift original in
  * `TalkPlaybackLevelMeters.swift` first; every constant mirrors it.

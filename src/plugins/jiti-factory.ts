@@ -6,7 +6,7 @@ import type { createJiti as JitiFactory } from "jiti";
 /* oxlint-disable typescript/unbound-method -- Save/restore V8's formatter callback by identity, without invoking it. */
 
 declare global {
-  var oStandaloneLoadJitiFactory: (() => typeof JitiFactory) | undefined;
+  var aurotroneStandaloneLoadJitiFactory: (() => typeof JitiFactory) | undefined;
 }
 
 let factory: typeof JitiFactory | undefined;
@@ -14,7 +14,7 @@ let babelPrepareStackTrace: typeof Error.prepareStackTrace;
 
 export const createJiti: typeof JitiFactory = (...args) => {
   if (!factory) {
-    const loadStandaloneFactory = globalThis.oStandaloneLoadJitiFactory;
+    const loadStandaloneFactory = globalThis.aurotroneStandaloneLoadJitiFactory;
     if (loadStandaloneFactory) {
       factory = loadStandaloneFactory();
     } else {

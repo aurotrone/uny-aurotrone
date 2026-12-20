@@ -53,7 +53,7 @@ describe("session manager codec compatibility", () => {
     const question = messageEntry(userMessage("inspect"), "question");
     const tool = Object.assign(makeToolResult("visible"), {
       details: { toolEvidence: ["retained"] },
-      __o: { upstreamUserText: "stored only", retained: { source: "fixture" } },
+      __aurotrone: { upstreamUserText: "stored only", retained: { source: "fixture" } },
     });
     const result = messageEntry(tool, "result", question.id);
     const events = [sessionHeader("sealed-projection"), question, result];
@@ -73,8 +73,8 @@ describe("session manager codec compatibility", () => {
     expect(projectedResult).not.toBe(result);
     expect(projectedResult.message.content).toBe(tool.content);
     expect(projectedResult.message).not.toHaveProperty("details");
-    expect(projectedResult.message).not.toHaveProperty("__o.upstreamUserText");
-    const metadata = asOptionalRecord(Reflect.get(projectedResult.message, "__o"));
+    expect(projectedResult.message).not.toHaveProperty("__aurotrone.upstreamUserText");
+    const metadata = asOptionalRecord(Reflect.get(projectedResult.message, "__aurotrone"));
     assert(metadata);
     expect(Reflect.set(metadata, "retained", "changed")).toBe(false);
 
@@ -487,7 +487,7 @@ describe("model context projection isolation", () => {
     details: { retained: "kept" },
     timestamp: 0,
   };
-  const missingDetails = { oSyntheticMissingToolResult: true };
+  const missingDetails = { aurotroneSyntheticMissingToolResult: true };
   const missingResult = { ...toolResult, details: missingDetails };
   const cases: Array<[string, Message, unknown]> = [
     ["plain tool result", toolResult, toolResult],
@@ -500,7 +500,7 @@ describe("model context projection isolation", () => {
     ],
     [
       "false marker",
-      { ...toolResult, details: { oSyntheticMissingToolResult: false } },
+      { ...toolResult, details: { aurotroneSyntheticMissingToolResult: false } },
       toolResult,
     ],
     ["custom-message details", customMessage, customMessage],
@@ -528,7 +528,7 @@ describe("model context projection isolation", () => {
       makeAgentAssistantMessage({
         content: [{ type: "toolCall", id: "call", name: "read", arguments: argumentsValue }],
       }),
-      { __o: metadata },
+      { __aurotrone: metadata },
     );
     const entry = messageEntry(message);
     const projected = projectSessionModelContextEntries([entry]);
@@ -539,7 +539,7 @@ describe("model context projection isolation", () => {
       {
         message: {
           content: [{ arguments: { nested: { path: "original.txt" } } }],
-          __o: { retained: { nested: "kept" } },
+          __aurotrone: { retained: { nested: "kept" } },
         },
       },
     ]);
@@ -554,7 +554,7 @@ describe("model context projection isolation", () => {
     expect(() => {
       nested.path = "context-change.txt";
     }).toThrow(TypeError);
-    const projectedMetadata = asOptionalRecord(Reflect.get(projectedEntry.message, "__o"));
+    const projectedMetadata = asOptionalRecord(Reflect.get(projectedEntry.message, "__aurotrone"));
     expect(projectedMetadata).not.toHaveProperty("upstreamUserText");
     const retained = asOptionalRecord(projectedMetadata?.retained);
     assert(retained, "Missing retained metadata");

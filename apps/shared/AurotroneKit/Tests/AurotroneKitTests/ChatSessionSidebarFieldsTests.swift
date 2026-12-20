@@ -1,8 +1,8 @@
 import Foundation
-import OKit
-import OProtocol
+import AurotroneKit
+import AurotroneProtocol
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 struct ChatSessionSidebarFieldsTests {
     static let rosterFixture = Data(#"""
@@ -17,7 +17,7 @@ struct ChatSessionSidebarFieldsTests {
       "sessions": [{
         "key":"agent:research:thread", "kind":"direct", "sessionId":"session-thread",
         "lastMessagePreview":"Latest answer", "derivedTitle":"Research findings", "icon":"🔎",
-        "channel":"slack", "channelAvatarUrl":"/__o__/channel-avatar/thread",
+        "channel":"slack", "channelAvatarUrl":"/__aurotrone__/channel-avatar/thread",
         "createdActor":{"type":"human","id":"profile-ada","label":"Ada","avatarUrl":"/ada.png",
           "identity":{"type":"profile","id":"profile-ada"}},
         "owner":{"actor":{"type":"agent","id":"research","label":"Research",
@@ -57,17 +57,17 @@ struct ChatSessionSidebarFieldsTests {
 
     @Test func `gateway sidebar row facts and unpaged owner facets survive native decoding`() throws {
         let fixture = Self.rosterFixture
-        let decoded = try OChatGatewayPayloadCodec.decodeSessionsList(fixture, agentID: "research")
-        let expected = try JSONDecoder().decode([String: OProtocol.AnyCodable].self, from: fixture)
+        let decoded = try AurotroneChatGatewayPayloadCodec.decodeSessionsList(fixture, agentID: "research")
+        let expected = try JSONDecoder().decode([String: AurotroneProtocol.AnyCodable].self, from: fixture)
         let encoded = try JSONDecoder().decode(
-            [String: OProtocol.AnyCodable].self, from: JSONEncoder().encode(decoded))
+            [String: AurotroneProtocol.AnyCodable].self, from: JSONEncoder().encode(decoded))
         for key in expected.keys where key != "sessions" {
             #expect(encoded[key] == expected[key], "List response lost \(key)")
         }
-        let expectedRows = try #require(expected["sessions"]?.value as? [OProtocol.AnyCodable])
-        let expectedRow = try #require(expectedRows.first?.value as? [String: OProtocol.AnyCodable])
-        let encodedRows = try #require(encoded["sessions"]?.value as? [OProtocol.AnyCodable])
-        let encodedRow = try #require(encodedRows.first?.value as? [String: OProtocol.AnyCodable])
+        let expectedRows = try #require(expected["sessions"]?.value as? [AurotroneProtocol.AnyCodable])
+        let expectedRow = try #require(expectedRows.first?.value as? [String: AurotroneProtocol.AnyCodable])
+        let encodedRows = try #require(encoded["sessions"]?.value as? [AurotroneProtocol.AnyCodable])
+        let encodedRow = try #require(encodedRows.first?.value as? [String: AurotroneProtocol.AnyCodable])
         for key in expectedRow.keys {
             #expect(encodedRow[key] == expectedRow[key], "Session row lost \(key)")
         }
@@ -81,11 +81,11 @@ struct ChatSessionSidebarFieldsTests {
           "environmentId":"environment-1","terminalReason":"worker-stopped","terminalAtMs":190,
           "recoveryError":"Worker stopped","recoveryAction":"restart","retryOnSend":true}}]}
         """#.utf8)
-        let decoded = try OChatGatewayPayloadCodec.decodeSessionsList(fixture, agentID: "research")
+        let decoded = try AurotroneChatGatewayPayloadCodec.decodeSessionsList(fixture, agentID: "research")
         let original = try JSONSerialization.jsonObject(with: fixture) as? [String: [[String: Any]]]
         let placement = try #require(original?["sessions"]?.first?["placement"])
         let encoded = try JSONEncoder().encode(decoded.sessions.first)
-        let row = try JSONDecoder().decode([String: OProtocol.AnyCodable].self, from: encoded)
-        #expect(row["placement"] == OProtocol.AnyCodable(placement))
+        let row = try JSONDecoder().decode([String: AurotroneProtocol.AnyCodable].self, from: encoded)
+        #expect(row["placement"] == AurotroneProtocol.AnyCodable(placement))
     }
 }

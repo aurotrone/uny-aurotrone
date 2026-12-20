@@ -70,9 +70,9 @@ function fixture() {
   const stateDir = path.join(root, "state");
   const files = {
     configPath: path.join(stateDir, "aurotrone.json"),
-    shared: path.join(stateDir, "state", "o.sqlite"),
-    external: path.join(root, "external", "o-agent.sqlite"),
-    absentRegistered: path.join(root, "absent-registered", "o-agent.sqlite"),
+    shared: path.join(stateDir, "state", "aurotrone.sqlite"),
+    external: path.join(root, "external", "aurotrone-agent.sqlite"),
+    absentRegistered: path.join(root, "absent-registered", "aurotrone-agent.sqlite"),
     resource: path.join(root, "plugin-data", "preserved.txt"),
     missingResource: path.join(root, "plugin-data", "missing.txt"),
     currentPath: path.join(root, "releases", currentSha),
@@ -97,7 +97,7 @@ function fixture() {
   insert.run("missing", files.absentRegistered);
   registry.close();
   write(files.resource, "plugin-owned synthetic content");
-  writeJson(path.join(pluginRoot, "o.plugin.json"), {
+  writeJson(path.join(pluginRoot, "aurotrone.plugin.json"), {
     id: "inspection-fixture",
     configSchema: {},
     doctorContract: { stateMigrations: true },
@@ -136,7 +136,7 @@ function fixture() {
       name: "aurotrone",
       aurotrone: { schemaVersions: { state: 1, agent } },
     });
-    write(path.join(generationPath, "o.mjs"), noBoot);
+    write(path.join(generationPath, "aurotrone.mjs"), noBoot);
   }
   const record: ImmutableInstallRecord = {
     revision: 1,
@@ -283,7 +283,7 @@ it("reports recorded build isolation for current and prepared generations", asyn
     ),
   ]);
   expect(formatImmutableUpdateCoverage(coverage).join("\n")).toContain(
-    "https://docs.o.ai/cli/update",
+    "https://docs.aurotrone.ai/cli/update",
   );
 });
 

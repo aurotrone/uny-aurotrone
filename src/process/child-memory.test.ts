@@ -163,10 +163,10 @@ it("sizes the Gateway reserve from its RSS when each command starts, not from an
 it.each([
   {
     name: "delegated leaf without memory files",
-    group: "/system.slice/o.service/gateway",
+    group: "/system.slice/aurotrone.service/gateway",
     high: false,
   },
-  { name: "ancestor throttle", group: "/system.slice/o.service/gateway", high: true },
+  { name: "ancestor throttle", group: "/system.slice/aurotrone.service/gateway", high: true },
   { name: "container namespace root", group: "/", high: false },
 ])("honors inherited RAM and swap constraints at a $name", ({ group, high }) => {
   const GiB = 1024 ** 3;
@@ -180,9 +180,9 @@ it.each([
     [`${root}/system.slice/memory.max`]: String((high ? 6 : 4) * GiB),
     [`${root}/system.slice/memory.high`]: high ? String(4 * GiB) : "max",
     [`${root}/system.slice/memory.swap.max`]: String(GiB / 2),
-    [`${root}/system.slice/o.service/memory.max`]: String(5 * GiB),
-    [`${root}/system.slice/o.service/memory.high`]: "max",
-    [`${root}/system.slice/o.service/memory.swap.max`]: "max",
+    [`${root}/system.slice/aurotrone.service/memory.max`]: String(5 * GiB),
+    [`${root}/system.slice/aurotrone.service/memory.high`]: "max",
+    [`${root}/system.slice/aurotrone.service/memory.swap.max`]: "max",
   };
   vi.spyOn(fs, "readFileSync").mockImplementation((file) => {
     const value = files[String(file)];

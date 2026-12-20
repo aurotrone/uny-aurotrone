@@ -23,7 +23,7 @@ export {
   type ToolProfileId,
   type CoreToolFactoryFamily,
   resolveCoreToolFacts,
-  type OCodingToolConstructionPlan,
+  type AurotroneCodingToolConstructionPlan,
   resolveCoreToolFactoryFamily,
   listCoreToolFactoryDescriptors,
   isCoreCodingSurfaceToolName,

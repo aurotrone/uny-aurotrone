@@ -57,7 +57,7 @@ it.each(["rename", "new group", "rename group"] as const)(
       await sidebar.updateComplete;
       flush();
 
-      expect(document.body.querySelector("o-modal-dialog input")).toBe(input);
+      expect(document.body.querySelector("aurotrone-modal-dialog input")).toBe(input);
       expect(input.value).toBe("Unsent work");
       expect(input.disabled).toBe(false);
       expect(
@@ -92,7 +92,7 @@ it.each(["rename", "new group", "rename group"] as const)(
         hello: null,
       });
       await retired;
-      expect(document.body.querySelector("o-modal-dialog")).toBeNull();
+      expect(document.body.querySelector("aurotrone-modal-dialog")).toBeNull();
     } finally {
       await modal.cleanup();
     }

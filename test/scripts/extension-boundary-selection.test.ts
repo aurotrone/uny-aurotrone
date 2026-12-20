@@ -31,7 +31,7 @@ function fixture(overrides: Record<string, string> = {}) {
   write("src/plugin-sdk/value.ts", 'export type { Value } from "../current.js";\n');
   write(
     "extensions/consumer/index.ts",
-    'import type { Value } from "o/plugin-sdk/value";\nexport type Result = Value[];\n',
+    'import type { Value } from "aurotrone/plugin-sdk/value";\nexport type Result = Value[];\n',
   );
   write("extensions/direct/index.ts", "export const direct = 1;\n");
   write("extensions/unrelated/index.ts", "export const unrelated = 1;\n");
@@ -68,16 +68,16 @@ describe("extension package PR selection", () => {
   });
 
   it.each([
-    'export type { Value } from "o/plugin-sdk/value";',
-    'export type Result = import("o/plugin-sdk/value").Value;',
-    'export const load = () => import("o/plugin-sdk/value");',
-    String.raw`export type { Value } from "o/plugin-sdk/\u0076alue";`,
+    'export type { Value } from "aurotrone/plugin-sdk/value";',
+    'export type Result = import("aurotrone/plugin-sdk/value").Value;',
+    'export const load = () => import("aurotrone/plugin-sdk/value");',
+    String.raw`export type { Value } from "aurotrone/plugin-sdk/\u0076alue";`,
     String.raw`export type { Value } from "aurotrone\u002fplugin-sdk/value";`,
   ])("selects direct public-entry consumers for %s", (source) => {
     const { select } = fixture({
       "extensions/consumer/index.ts": source,
       "extensions/unrelated/index.ts":
-        '// import "o/plugin-sdk/value";\nexport const text = \'import "o/plugin-sdk/value";\';\n',
+        '// import "aurotrone/plugin-sdk/value";\nexport const text = \'import "aurotrone/plugin-sdk/value";\';\n',
     });
     const selection = select("src/plugin-sdk/value.ts");
     expect(selectedPackages(selection)).toEqual(["consumer", ...smoke]);

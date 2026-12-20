@@ -50,7 +50,7 @@ async function installWindowChrome(page: Page, platform: "linux" | "windows" | "
     const actions: string[] = [];
     let maximized = false;
     Object.assign(window, {
-      oWindowActions: actions,
+      aurotroneWindowActions: actions,
       __TAURI_INTERNALS__: {
         invoke: async (command: string, params: { action: string }) => {
           if (command === "window_chrome_drag") {
@@ -80,7 +80,7 @@ async function installWindowChrome(page: Page, platform: "linux" | "windows" | "
   await page.addInitScript({
     content: `(${chromeScript})(${JSON.stringify({ platform, origin: new URL(suite.server.baseUrl).origin, css: chromeCss, waitForDashboard: true })})`,
   });
-  return () => page.evaluate(() => Reflect.get(window, "oWindowActions") as string[]);
+  return () => page.evaluate(() => Reflect.get(window, "aurotroneWindowActions") as string[]);
 }
 
 async function keepsLegacyFrame(page: Page, platform: "linux" | "windows" | "macos") {
@@ -500,8 +500,8 @@ suite.define(() => {
       await page.goto(suite.server.baseUrl + "chat");
       const dragRequests = await page.evaluateHandle(() => {
         const calls: unknown[] = [];
-        const oWindowDrag = { postMessage: (message: unknown) => calls.push(message) };
-        Object.assign(window, { webkit: { messageHandlers: { oWindowDrag } } });
+        const aurotroneWindowDrag = { postMessage: (message: unknown) => calls.push(message) };
+        Object.assign(window, { webkit: { messageHandlers: { aurotroneWindowDrag } } });
         return calls;
       });
       const details = await openChatDetails(page);
@@ -538,7 +538,7 @@ suite.define(() => {
         const windowActions = await installWindowChrome(page, "linux");
         await page.addInitScript(() => {
           localStorage.setItem(
-            "o.browser.panel.v1",
+            "aurotrone.browser.panel.v1",
             JSON.stringify({ open: true, dock: "right", width: 380 }),
           );
         });
@@ -547,7 +547,7 @@ suite.define(() => {
           methodResponses: { "browser.request": { running: true, tabs: [] } },
         });
         await page.goto(`${suite.server.baseUrl}new`);
-        const browser = page.locator("o-browser-panel");
+        const browser = page.locator("aurotrone-browser-panel");
         const rightDock = browser.locator(".bp--right");
         const caption = page.locator(".aurotrone-window-controls");
         await Promise.all([rightDock.waitFor(), caption.waitFor()]);

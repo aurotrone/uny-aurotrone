@@ -5,7 +5,7 @@ import {
 } from "../agents/admitted-run-context.js";
 import { resolveAgentWorkspaceDir, resolveSessionAgentIds } from "../agents/agent-scope.js";
 import { isAgentToolExecutionAvailable } from "../agents/agent-tool-availability.js";
-import { createOCodingToolsInternalAsync } from "../agents/agent-tools.async.js";
+import { createAurotroneCodingToolsInternalAsync } from "../agents/agent-tools.async.js";
 import { applyToolAvailabilityDescriptions } from "../agents/agent-tools.deferred-followup.js";
 import { projectAgentToolsExecPolicy } from "../agents/agent-tools.execution-policy.js";
 import { filterToolsByMessageProvider } from "../agents/agent-tools.message-provider-policy.js";
@@ -27,13 +27,13 @@ import {
   filterLocalModelLeanTools,
   resolveLocalModelLeanPreserveToolNames,
 } from "../agents/local-model-lean.js";
-import { resolveCapturedOToolsFsPolicy } from "../agents/o-tools.fs-policy.js";
-import { createOToolsAsync } from "../agents/o-tools.js";
+import { resolveCapturedAurotroneToolsFsPolicy } from "../agents/aurotrone-tools.fs-policy.js";
+import { createAurotroneToolsAsync } from "../agents/aurotrone-tools.js";
 import {
   createSwarmCollectorWriteAuthority,
   resolveSwarmCollectorToolContext,
-} from "../agents/o-tools.swarm.js";
-import type { OSharedToolsOptions } from "../agents/o-tools.types.js";
+} from "../agents/aurotrone-tools.swarm.js";
+import type { AurotroneSharedToolsOptions } from "../agents/aurotrone-tools.types.js";
 import { resolveSandboxRuntimeStatusAsync } from "../agents/sandbox/runtime-status.js";
 import { isToolAllowed } from "../agents/sandbox/tool-policy.js";
 import type { SandboxContext } from "../agents/sandbox/types.js";
@@ -71,7 +71,7 @@ import {
 import type { SourceReplyDeliveryMode } from "../auto-reply/get-reply-options.types.js";
 import type { SessionEventSourcePolicy } from "../auto-reply/reply/session-event-contract.js";
 import type { ConversationReadInvocationOrigin } from "../channels/plugins/conversation-read-origin.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveEventSessionRoutingPolicy } from "../infra/event-session-routing.js";
 import { loadExecApprovalsReadOnlyAsync } from "../infra/exec-approvals-store.js";
 import { resolveExactExecModeFromPolicy } from "../infra/exec-approvals.js";
@@ -100,11 +100,11 @@ export async function resolveGatewayScopedTools(
     | "nativeCronCreatorToolAllowlist"
     | "cronCreatorCallerOrigin"
   > & {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     preparedSessionWorkspaceDir?: string;
     messageActionTurnCapability?: string;
     memoryAudience?: MemoryAudience;
-    getCurrentUserMessages?: OSharedToolsOptions["getCurrentUserMessages"];
+    getCurrentUserMessages?: AurotroneSharedToolsOptions["getCurrentUserMessages"];
     authProfileStore?: AuthProfileStore;
     agentDir?: string;
     onYield?: (message: string, acknowledgment?: string) => Promise<void> | void;
@@ -132,7 +132,7 @@ export async function resolveGatewayScopedTools(
     includeNodeExecTool?: boolean;
     nodeExecAvailable?: (
       node?: string,
-      scope?: { config?: OConfig; agentId: string },
+      scope?: { config?: AurotroneConfig; agentId: string },
     ) => boolean;
     pairedNodeComputerUse?: import("../agents/computer-use-node-capabilities.js").PreparedPairedComputerUse;
     skillLibraryAuthoring?: SkillLibraryAuthoringCapability;
@@ -176,7 +176,7 @@ export async function resolveGatewayScopedTools(
       ? "message_tool_only"
       : undefined);
   const runtimeAlsoAllow = sourceReplyDeliveryMode === "message_tool_only" ? ["message"] : [];
-  const resolveConfiguredToolPolicy = (config: OConfig) =>
+  const resolveConfiguredToolPolicy = (config: AurotroneConfig) =>
     resolveEffectiveToolPolicy({
       config,
       sessionKey: runtimePolicySessionKey,
@@ -251,7 +251,7 @@ export async function resolveGatewayScopedTools(
       : undefined) ||
     params.workspaceDir?.trim() ||
     resolveAgentWorkspaceDir(params.cfg, sessionAgentId);
-  function resolveConfiguredToolPolicies(config: OConfig) {
+  function resolveConfiguredToolPolicies(config: AurotroneConfig) {
     const effective =
       config === params.cfg ? effectiveToolPolicy : resolveConfiguredToolPolicy(config);
     const metadata = loadManifestContractSnapshot({ config, workspaceDir });
@@ -368,9 +368,9 @@ export async function resolveGatewayScopedTools(
     model: { provider: params.modelProvider, id: params.modelId },
   });
   let messageToolAvailable = true;
-  const AurotroneToolOptions: Parameters<typeof createOToolsAsync>[0] = {
+  const openAuroToolOptions: Parameters<typeof createAurotroneToolsAsync>[0] = {
     ...commonToolOptions(),
-    fsPolicy: resolveCapturedOToolsFsPolicy(
+    fsPolicy: resolveCapturedAurotroneToolsFsPolicy(
       {
         config: params.cfg,
         agentSessionKey: params.sessionKey,
@@ -474,7 +474,7 @@ export async function resolveGatewayScopedTools(
     inheritedToolPolicySource: requesterPolicies.inheritedToolPolicySource,
     delegatedToolPolicyUnavailable: Boolean(requesterPolicies.delegatedToolPolicy),
   };
-  const AurotroneTools = await createOToolsAsync(AurotroneToolOptions, { assertCurrent });
+  const openAuroTools = await createAurotroneToolsAsync(openAuroToolOptions, { assertCurrent });
   assertCurrent();
   const execDefaults =
     nodeExecSurface || mediatedToolNames.size > 0
@@ -521,15 +521,15 @@ export async function resolveGatewayScopedTools(
     ? resolveExecToolConfig({ cfg: params.cfg, agentId: policyAgentId })
     : undefined;
   async function createMediatedTools(
-    options: NonNullable<Parameters<typeof createOCodingToolsInternalAsync>[0]>,
+    options: NonNullable<Parameters<typeof createAurotroneCodingToolsInternalAsync>[0]>,
   ): Promise<AnyAgentTool[]> {
     if (!params.memoryImportRead || !sandbox || isToolAllowed(sandbox.tools, "read")) {
-      return await createOCodingToolsInternalAsync(options);
+      return await createAurotroneCodingToolsInternalAsync(options);
     }
     const otherNames = [...mediatedToolNames].filter((name) => name !== "read");
     const tools = otherNames.length
       ? (
-          await createOCodingToolsInternalAsync({
+          await createAurotroneCodingToolsInternalAsync({
             ...options,
             runtimeToolAllowlist: otherNames,
           })
@@ -542,11 +542,11 @@ export async function resolveGatewayScopedTools(
         includeBaseCodingTools: true,
         includeShellTools: false,
         includeChannelTools: false,
-        includeOTools: false,
+        includeAurotroneTools: false,
         includePluginTools: false,
       },
     };
-    const readTools = await createOCodingToolsInternalAsync({
+    const readTools = await createAurotroneCodingToolsInternalAsync({
       ...reader,
       conversationCapabilityProfile: await prepareConversationCapabilityProfile({
         ...reader,
@@ -611,15 +611,15 @@ export async function resolveGatewayScopedTools(
             includeBaseCodingTools: includeMediatedBaseCodingTools,
             includeShellTools: includeMediatedShellTools,
             includeChannelTools: false,
-            includeOTools: false,
+            includeAurotroneTools: false,
             includePluginTools: false,
           },
         })
       : [];
   assertCurrent();
   const baseTools = nodeExecSurface
-    ? AurotroneTools.filter((tool) => tool.name.trim().toLowerCase() !== "exec")
-    : AurotroneTools;
+    ? openAuroTools.filter((tool) => tool.name.trim().toLowerCase() !== "exec")
+    : openAuroTools;
   const toolsWithMediatedCoding = [
     ...baseTools.filter((tool) => !mediatedToolNames.has(normalizeToolPolicyName(tool.name))),
     ...mediatedCodingTools,
@@ -699,7 +699,7 @@ export async function resolveGatewayScopedTools(
   });
   const toolLessTurn = Array.isArray(params.toolsAllow) && params.toolsAllow.length === 0;
   function filterGatewayToolPolicies(
-    config: OConfig,
+    config: AurotroneConfig,
     onFilter?: Parameters<typeof applyToolPolicyPipeline>[0]["onFilter"],
     scope: "turn" | "session" = "turn",
   ): AnyAgentTool[] {
@@ -781,7 +781,7 @@ export async function resolveGatewayScopedTools(
         ),
         {
           swarmCollector: Boolean(swarmCollectorContext),
-          structuredOutputTool: AurotroneTools.find((tool) => tool.name === "structured_output"),
+          structuredOutputTool: openAuroTools.find((tool) => tool.name === "structured_output"),
         },
       ),
       params.cfg,

@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { resolveStateDir } from "../config/state-dir.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import {
   parseLegacyExecApprovals,
   resolveExecApprovalsDisplayPath,
@@ -41,7 +41,7 @@ describe("exec approvals state directory", () => {
       path.join(expectedRoot, "exec-approvals.sock"),
     );
     expect(resolveExecApprovalsDisplayPath(env)).toBe(
-      `~/.aurotrone-work/${path.join("state", "o.sqlite#exec_approvals_config")}`,
+      `~/.aurotrone-work/${path.join("state", "aurotrone.sqlite#exec_approvals_config")}`,
     );
   });
 
@@ -81,7 +81,7 @@ describe("exec approvals state directory", () => {
     expect(resolveExecApprovalsPath(env)).toBe(path.join(stateDir, "exec-approvals.json"));
     expect(resolveExecApprovalsSocketPath(env)).toBe(path.join(stateDir, "exec-approvals.sock"));
     expect(resolveExecApprovalsDisplayPath(env)).toBe(
-      path.join(stateDir, "state", "o.sqlite#exec_approvals_config"),
+      path.join(stateDir, "state", "aurotrone.sqlite#exec_approvals_config"),
     );
   });
 
@@ -98,7 +98,7 @@ describe("exec approvals state directory", () => {
       path.join(expectedRoot, "exec-approvals.sock"),
     );
     expect(resolveExecApprovalsDisplayPath(env)).toBe(
-      `~/.aurotrone/${path.join("state", "o.sqlite#exec_approvals_config")}`,
+      `~/.aurotrone/${path.join("state", "aurotrone.sqlite#exec_approvals_config")}`,
     );
   });
 
@@ -111,7 +111,7 @@ describe("exec approvals state directory", () => {
       path.join(expectedRoot, "exec-approvals.sock"),
     );
     expect(resolveExecApprovalsDisplayPath(env)).toBe(
-      path.join(expectedRoot, "state", "o.sqlite#exec_approvals_config"),
+      path.join(expectedRoot, "state", "aurotrone.sqlite#exec_approvals_config"),
     );
   });
 
@@ -139,7 +139,7 @@ describe("exec approvals config", () => {
 
   it("merges wildcard allowlist entries with agent entries", async () => {
     const dir = makeExecApprovalsTempDir();
-    const prevOHome = process.env.AUROTRONE_HOME;
+    const prevAurotroneHome = process.env.AUROTRONE_HOME;
 
     try {
       process.env.AUROTRONE_HOME = dir;
@@ -157,11 +157,11 @@ describe("exec approvals config", () => {
         "/usr/bin/uname",
       ]);
     } finally {
-      closeOStateDatabaseForTest();
-      if (prevOHome === undefined) {
+      closeAurotroneStateDatabaseForTest();
+      if (prevAurotroneHome === undefined) {
         delete process.env.AUROTRONE_HOME;
       } else {
-        process.env.AUROTRONE_HOME = prevOHome;
+        process.env.AUROTRONE_HOME = prevAurotroneHome;
       }
     }
   });

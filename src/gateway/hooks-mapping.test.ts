@@ -39,7 +39,7 @@ const mappingContext = (hookPath: string, payload: Record<string, unknown> = {})
   headers: {},
   url: new URL(hookPath, baseUrl),
 });
-function makeTransforms(prefix = "o-hooks-") {
+function makeTransforms(prefix = "aurotrone-hooks-") {
   const configDir = tempDirs.make(prefix);
   vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(configDir, "aurotrone.json"));
   const transformsRoot = path.join(configDir, "hooks", "transforms");
@@ -236,8 +236,8 @@ describe("hooks mapping", () => {
   it.runIf(process.platform !== "win32").each([true, false])(
     "rejects transform module symlink escape outside transformsDir (target exists: %s)",
     (targetExists) => {
-      const { transformsRoot } = makeTransforms("o-config-symlink-module-");
-      const outsideDir = tempDirs.make("o-outside-module-");
+      const { transformsRoot } = makeTransforms("aurotrone-config-symlink-module-");
+      const outsideDir = tempDirs.make("aurotrone-outside-module-");
       const outsideModule = path.join(outsideDir, "evil.mjs");
       if (targetExists) {
         fs.writeFileSync(outsideModule, 'export default () => ({ kind: "wake", text: "owned" });');
@@ -248,12 +248,12 @@ describe("hooks mapping", () => {
   );
 
   it.runIf(process.platform !== "win32")("accepts an aliased absolute in-root module", async () => {
-    const { transformsRoot } = makeTransforms("o-config-alias-module-");
+    const { transformsRoot } = makeTransforms("aurotrone-config-alias-module-");
     fs.writeFileSync(path.join(transformsRoot, "transform.mjs"), "export default () => null;");
-    const alias = `${tempDirs.make("o-alias-parent-")}/transforms`;
+    const alias = `${tempDirs.make("aurotrone-alias-parent-")}/transforms`;
     fs.symlinkSync(transformsRoot, alias, "dir");
     const mappings = resolveTransform(path.join(alias, "transform.mjs"), undefined, "skip");
-    const outsideDir = tempDirs.make("o-retarget-outside-");
+    const outsideDir = tempDirs.make("aurotrone-retarget-outside-");
     fs.writeFileSync(
       path.join(outsideDir, "transform.mjs"),
       'export default () => { throw new Error("outside"); };',
@@ -269,8 +269,8 @@ describe("hooks mapping", () => {
   it.runIf(process.platform !== "win32")(
     "rejects transformsDir symlink escape outside transforms root",
     () => {
-      const { transformsRoot } = makeTransforms("o-config-symlink-dir-");
-      const outsideDir = tempDirs.make("o-outside-dir-");
+      const { transformsRoot } = makeTransforms("aurotrone-config-symlink-dir-");
+      const outsideDir = tempDirs.make("aurotrone-outside-dir-");
       fs.writeFileSync(path.join(outsideDir, "transform.mjs"), "export default () => null;");
       fs.symlinkSync(outsideDir, path.join(transformsRoot, "escape"), "dir");
       expect(() => resolveTransform("transform.mjs", "escape")).toThrow(/Hook transformsDir/);
@@ -278,7 +278,7 @@ describe("hooks mapping", () => {
   );
 
   it.runIf(process.platform !== "win32")("accepts in-root transform module symlink", async () => {
-    const { transformsRoot } = makeTransforms("o-config-symlink-ok-");
+    const { transformsRoot } = makeTransforms("aurotrone-config-symlink-ok-");
     const nestedDir = path.join(transformsRoot, "nested");
     fs.mkdirSync(nestedDir, { recursive: true });
     fs.writeFileSync(path.join(nestedDir, "transform.mjs"), "export default () => null;");
@@ -311,13 +311,13 @@ describe("hooks mapping", () => {
   });
 
   it("uses one transform module instance per mapping reload", async () => {
-    const { transformsRoot } = makeTransforms("o-hooks-generation-");
+    const { transformsRoot } = makeTransforms("aurotrone-hooks-generation-");
     const modPath = path.join(transformsRoot, "same-generation.mjs");
     fs.writeFileSync(
       modPath,
       [
-        "globalThis.__oHookTransformInstance = (globalThis.__oHookTransformInstance ?? 0) + 1;",
-        "const instance = globalThis.__oHookTransformInstance;",
+        "globalThis.__aurotroneHookTransformInstance = (globalThis.__aurotroneHookTransformInstance ?? 0) + 1;",
+        "const instance = globalThis.__aurotroneHookTransformInstance;",
         'export function transformA() { return { kind: "wake", text: `A-${instance}` }; }',
         'export function transformB() { return { kind: "wake", text: `B-${instance}` }; }',
       ].join("\n"),
@@ -354,7 +354,7 @@ describe("hooks mapping", () => {
   }
 
   it("does not invalidate the active transform cache while resolving a rejected reload", async () => {
-    const { transformsRoot } = makeTransforms("o-hooks-rejected-reload-");
+    const { transformsRoot } = makeTransforms("aurotrone-hooks-rejected-reload-");
     const modPath = path.join(transformsRoot, "reloadable.mjs");
     fs.writeFileSync(modPath, 'export default () => ({ kind: "wake", text: "accepted" });');
 
@@ -379,7 +379,7 @@ describe("hooks mapping", () => {
   it("does not let an older in-flight transform import repopulate the reload cache", async ({
     signal,
   }) => {
-    const { configDir, transformsRoot } = makeTransforms("o-hooks-overlap-");
+    const { configDir, transformsRoot } = makeTransforms("aurotrone-hooks-overlap-");
     const modPath = path.join(transformsRoot, "reloadable.mjs");
     const oldStartedEvent = path.join(configDir, "old-started");
     const oldStarted = createTestCheckpoint();

@@ -18,7 +18,7 @@ import type {
 import type { OriginatingChannelType } from "../auto-reply/templating.js";
 import type { ChatType } from "../channels/chat-type.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { GroupToolPolicyConfig } from "../config/types.tools.js";
 import type { GatewayUiCommandTarget } from "../gateway/ui-command-target.types.js";
 import type { ImageContent } from "../llm/types.js";
@@ -133,7 +133,7 @@ export type ReplyToolAuthorityOverlay = Readonly<{
 
 export type ReplyToolAuthorityRequester = Readonly<{
   requesterOrigin: RequesterOrigin;
-  config: OConfig;
+  config: AurotroneConfig;
 }>;
 
 export type ReplyTurnParticipantInput = Pick<

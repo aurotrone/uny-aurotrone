@@ -31,6 +31,6 @@ export type LinkReaderHovercardProvider = HTMLElement &
 
 declare global {
   interface HTMLElementTagNameMap {
-    "o-link-reader-hovercard-provider": LinkReaderHovercardProvider;
+    "aurotrone-link-reader-hovercard-provider": LinkReaderHovercardProvider;
   }
 }

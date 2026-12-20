@@ -6,11 +6,11 @@ import {
   withEngineStoreAdmission,
   type EngineConnection,
   type DatabaseEngineInput,
-} from "o/plugin-sdk/database-engine-worker-runtime";
+} from "aurotrone/plugin-sdk/database-engine-worker-runtime";
 import {
   configureSqliteConnectionPragmas,
   migrateSqliteSchemaToStrict,
-} from "o/plugin-sdk/plugin-state-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-runtime";
 import {
   getSqliteDatabaseAdmission,
   openNodeSqliteDatabase,
@@ -18,7 +18,7 @@ import {
   admitSqliteSchema,
   getAdmittedSqliteSchemaFacts,
   type SqliteDatabaseAdmissionKey,
-} from "o/plugin-sdk/sqlite-worker-runtime";
+} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
 import { workboardEngineSchema } from "./store-engine-schema.js";
 import { SCHEMA_VERSION, WORKBOARD_SCHEMA_SQL } from "./workboard-schema.js";
 export type WorkboardSqlConnection = EngineConnection;
@@ -131,10 +131,10 @@ export function createWorkboardDatabase(
             throw new Error("Workboard SQLite catalog admission is unavailable");
           }
           return {
-            hasEngineAnchor: facts.tables.has("o_engine_anchor"),
+            hasEngineAnchor: facts.tables.has("aurotrone_engine_anchor"),
             hasExistingData:
               [...facts.tables].some(
-                (name) => name !== "o_engine_anchor" && !name.startsWith("sqlite_"),
+                (name) => name !== "aurotrone_engine_anchor" && !name.startsWith("sqlite_"),
               ) ||
               facts.views.size > 0 ||
               facts.triggers.size > 0,

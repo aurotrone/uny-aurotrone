@@ -2,11 +2,11 @@ import AppKit
 import ConcurrencyExtras
 import CryptoKit
 import Foundation
-import ODiscovery
+import AurotroneDiscovery
 import SwiftUI
 import Testing
 @testable import Aurotrone
-@testable import OKit
+@testable import AurotroneKit
 
 /// The saved route uses the ordinary handshake fixture; a retarget uses a real socket.
 private final class DiscoverySelectionSession: WebSocketSessioning, @unchecked Sendable {
@@ -85,7 +85,7 @@ struct GatewayDiscoverySelectionFlowTests {
 
             let token = "saved-selection-fixture-token"
             let savedURL = try #require(URL(string: "ws://127.0.0.1:18789/saved-selection/"))
-            try #require(OConfigFile.saveDict([
+            try #require(AurotroneConfigFile.saveDict([
                 "gateway": [
                     "mode": "remote",
                     "remote": ["transport": "direct", "url": savedURL.absoluteString, "token": token],

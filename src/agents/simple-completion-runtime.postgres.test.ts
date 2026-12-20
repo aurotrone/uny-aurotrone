@@ -12,7 +12,7 @@ import {
 import { captureRuntimeConfigAsyncReader } from "../config/io.runtime.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { publishSystemEventStoreConfig } from "../config/sessions/session-store-path.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as databaseAdmission from "../infra/database-engine/admission-scope.js";
 import {
   mixedAgentConnection,
@@ -31,7 +31,7 @@ import {
   isColdPluginRuntimeLoaded,
 } from "../plugins/test-helpers/cold-plugin-fixtures.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import { resolveAgentDir } from "./agent-scope.js";
 import { resolveSharedAuthStoreOwnership } from "./auth-profiles/path-resolve.js";
 import { upsertAuthProfileAsync } from "./auth-profiles/profiles.js";
@@ -66,7 +66,7 @@ async function readPersistedHealth(agentId: string, agentDir: string) {
     env: process.env,
   });
   try {
-    const context = captureOStateWorkerContext();
+    const context = captureAurotroneStateWorkerContext();
     const sharedPath = context.admission.databasePath;
     const rows = await readAuthProfileSources(
       context,
@@ -105,7 +105,7 @@ describe.skipIf(!mixedAgentConnection)("Gateway simple completion", () => {
           const requestStarted = createDeferred();
           const disposalStarted = createDeferred();
           const releaseDisposal = createDeferred();
-          const lifecycleKey = "__oPostgresCompletionLifecycle";
+          const lifecycleKey = "__aurotronePostgresCompletionLifecycle";
           let completion: Promise<LlmCompleteResult> | undefined;
           let disposals = 0;
           let disposalFinished = false;
@@ -220,7 +220,7 @@ module.exports = {
                 [unrelated.pluginId]: { enabled: true },
               },
             },
-          } satisfies OConfig;
+          } satisfies AurotroneConfig;
           setRuntimeConfigSnapshot(config);
           publishSystemEventStoreConfig(config);
           const metadata = await resolvePluginMetadataSnapshotAsync({
@@ -241,7 +241,7 @@ module.exports = {
           using guard = vi
             .spyOn(databaseAdmission, "assertEngineStoreExecutionAllowed")
             .mockImplementation(assertEngineStoreExecutionAllowed);
-          const statements = channel("o.database.statement");
+          const statements = channel("aurotrone.database.statement");
           const hostStatements: unknown[] = [];
           const observe = (message: unknown) => {
             if ((message as { engine?: string }).engine === "postgres") {

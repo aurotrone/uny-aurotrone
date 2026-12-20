@@ -6,7 +6,7 @@ metadata:
   sources:
     - uri: https://github.com/aurotrone/aurotrone/blob/7bccf0a23fdef86554c05ed360112306528a55f0/extensions/meta/index.ts#L21
       revision: 7bccf0a23fdef86554c05ed360112306528a55f0
-extends: o/base
+extends: aurotrone/base
 appliesTo:
   providers: [meta]
   runtimes: [muse]

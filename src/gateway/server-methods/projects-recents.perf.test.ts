@@ -1,8 +1,8 @@
 import { expect, test, vi } from "vitest";
 import { writeSessionEntry } from "../../config/sessions/session-accessor.sqlite-entry-store.js";
-import { runOAgentWriteTransaction } from "../../state/o-agent-db.js";
+import { runAurotroneAgentWriteTransaction } from "../../state/aurotrone-agent-db.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { retainSessionListForegroundWork } from "../session-projection-work.js";
 import { createSessionRowProjection } from "../session-row-projection.js";
 import { invokeProjectMethod, projectsHandlers } from "./projects.test-support.js";
@@ -10,7 +10,7 @@ import { invokeProjectMethod, projectsHandlers } from "./projects.test-support.j
 test("project recents do not enumerate unrelated sessions after projection hydration", async ({
   onTestFinished,
 }) => {
-  const state = await createOTestState({ layout: "state-only", prefix: "recents-perf-" });
+  const state = await createAurotroneTestState({ layout: "state-only", prefix: "recents-perf-" });
   const release = retainSessionListForegroundWork();
   const cfg = { agents: { entries: { main: {} } } };
   let projection: Awaited<ReturnType<typeof createSessionRowProjection>> | undefined;
@@ -19,7 +19,7 @@ test("project recents do not enumerate unrelated sessions after projection hydra
     const actor = { type: "human" as const, source: "profile" as const, id: profile.id };
     const now = Date.now();
     const unrelated = 4_096;
-    runOAgentWriteTransaction(
+    runAurotroneAgentWriteTransaction(
       (database) => {
         for (let index = 0; index < unrelated + 32; index++) {
           const foreign = index < unrelated;

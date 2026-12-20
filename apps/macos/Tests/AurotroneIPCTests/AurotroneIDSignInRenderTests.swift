@@ -6,14 +6,14 @@ import Testing
 
 /// Renders of the sign-in-first Aurotrone ID screens with fixture data (opt-in render sandbox).
 @MainActor
-struct OIDSignInRenderTests {
+struct AurotroneIDSignInRenderTests {
     private static let label = "Sign-in-first Aurotrone ID · real view · FIXTURE data · not live"
     private static let mac = "Josh’s Mac Studio"
 
     @Test(.enabled(if: ProcessInfo.processInfo.environment["AUROTRONE_ONBOARDING_RENDER_DIR"] != nil))
     func `account switch picker and no auros render`() async throws {
         let output = try OnboardingRenderTests.outputDirectory()
-        let cases: [(String, OnboardingOIDStep)] = [
+        let cases: [(String, OnboardingAurotroneIDStep)] = [
             ("switch-picker", .auros(account: "sam@example.test", auros: [
                 .init(id: "studio", name: "studio.example.test", relationship: "Owner", online: true),
                 .init(id: "team", name: "team.example.test", relationship: "Operator", online: true),
@@ -22,12 +22,12 @@ struct OIDSignInRenderTests {
         ]
         for (name, step) in cases {
             for dark in [false, true] {
-                let model = OnboardingOIDModel(service: RenderService(step: step), onJoined: { _ in })
+                let model = OnboardingAurotroneIDModel(service: RenderService(step: step), onJoined: { _ in })
                 await model.begin(.connect)?.value
                 try #require(model.step == step)
                 // Closing a capture invokes onDisappear, which cancels the model; each appearance needs its own.
                 try OnboardingRenderTests.capture(
-                    OnboardingOIDView(model: model),
+                    OnboardingAurotroneIDView(model: model),
                     name: name,
                     label: Self.label,
                     output: output,
@@ -57,7 +57,7 @@ struct OIDSignInRenderTests {
     func `sign in first sheet steps render`() async throws {
         let output = try OnboardingRenderTests.outputDirectory()
         let auro = "studio-k7x2q.crabd.me"
-        let cases: [(String, OnboardingOIDStep)] = [
+        let cases: [(String, OnboardingAurotroneIDStep)] = [
             ("mac-a03-sign-in", .signIn),
             ("mac-a04-signing-in", .signingIn),
             ("mac-a05-auro-picker", .auros(account: "owner@example.test", auros: [
@@ -100,11 +100,11 @@ struct OIDSignInRenderTests {
         // The recovery-kit entry step is not rendered here: NSSecureTextField layout blocks on the
         // window server lookup this sandbox denies.
         for (name, step) in cases {
-            let model = OnboardingOIDModel(service: RenderService(step: step), onJoined: { _ in })
+            let model = OnboardingAurotroneIDModel(service: RenderService(step: step), onJoined: { _ in })
             await model.begin(.connect)?.value
             try #require(model.step == step)
             try OnboardingRenderTests.capture(
-                OnboardingOIDView(model: model), name: name, label: Self.label, output: output,
+                OnboardingAurotroneIDView(model: model), name: name, label: Self.label, output: output,
                 width: 574, dark: false)
             model.cancel()
         }
@@ -113,15 +113,15 @@ struct OIDSignInRenderTests {
     @Test(.enabled(if: ProcessInfo.processInfo.environment["AUROTRONE_ONBOARDING_RENDER_DIR"] != nil))
     func `failed primary migration offers retry`() async throws {
         let output = try OnboardingRenderTests.outputDirectory()
-        let step = OnboardingOIDStep.ownerConnected(
+        let step = OnboardingAurotroneIDStep.ownerConnected(
             auro: "studio.example.test", device: "Fixture Mac", approvedWith: "Approved with your recovery kit")
-        let model = OnboardingOIDModel(service: RenderService(step: step), onJoined: { _ in
+        let model = OnboardingAurotroneIDModel(service: RenderService(step: step), onJoined: { _ in
             throw PrimaryGatewayControlError.persistenceFailed
         })
         await model.begin(.connect)?.value
         try #require(model.error != nil)
         try OnboardingRenderTests.capture(
-            OnboardingOIDView(model: model), name: "migration-save-failure", label: Self.label,
+            OnboardingAurotroneIDView(model: model), name: "migration-save-failure", label: Self.label,
             output: output, width: 574, dark: false)
         model.cancel()
     }
@@ -130,11 +130,11 @@ struct OIDSignInRenderTests {
     func `settings section and confirmations render`() throws {
         let output = try OnboardingRenderTests.outputDirectory()
         let auro = "studio-k7x2q.crabd.me"
-        let model = OIDSettingsModel(store: MacOIDDeviceStore(
+        let model = AurotroneIDSettingsModel(store: MacAurotroneIDDeviceStore(
             defaults: UserDefaults(suiteName: "ocid-render-\(UUID().uuidString)") ?? .standard,
             databaseURL: FileManager.default.temporaryDirectory.appendingPathComponent("unused.sqlite")))
         for (name, presentation) in [
-            ("mac-d01-settings-migrate", OIDSettingsPresentation.migrate(
+            ("mac-d01-settings-migrate", AurotroneIDSettingsPresentation.migrate(
                 auro: "studio.tail0000.ts.net", route: "Tailscale", address: "studio.tail0000.ts.net")),
             ("mac-e01-settings-owner", .owner(
                 auro: auro, device: Self.mac, runsTools: true, approvedWith: "Approved from your other device",
@@ -151,33 +151,33 @@ struct OIDSignInRenderTests {
             ("mac-g09-settings-member-pending", .pendingJoin(auro: "team-k7x2q.crabd.me")),
         ] {
             try OnboardingRenderTests.capture(
-                Form { OIDSettingsSection(presentation: presentation, model: model) }.formStyle(.grouped),
+                Form { AurotroneIDSettingsSection(presentation: presentation, model: model) }.formStyle(.grouped),
                 name: name, label: Self.label, output: output, width: 640, dark: false)
         }
         for (name, kind) in [
-            ("mac-d02-migrate-confirm", OIDSettingsModel.Confirmation.migrate(
+            ("mac-d02-migrate-confirm", AurotroneIDSettingsModel.Confirmation.migrate(
                 auro: "studio.tail0000.ts.net", route: "Tailscale", address: "studio.tail0000.ts.net")),
             ("mac-e02-stop-tools-confirm", .stopTools(auro: auro, device: Self.mac)),
             ("mac-e05-start-tools-confirm", .startTools(auro: auro, device: Self.mac)),
             ("mac-e03-remove-mac-confirm", .remove(auro: auro, device: Self.mac)),
         ] {
             try OnboardingRenderTests.capture(
-                OIDConfirmationSheet(kind: kind, confirm: {}), name: name, label: Self.label,
+                AurotroneIDConfirmationSheet(kind: kind, confirm: {}), name: name, label: Self.label,
                 output: output, width: 480, dark: false)
         }
     }
 }
 
 @MainActor
-private struct RenderService: OnboardingOIDService {
+private struct RenderService: OnboardingAurotroneIDService {
     let unavailableReason: String? = nil
-    let step: OnboardingOIDStep
+    let step: OnboardingAurotroneIDStep
 
-    func start(_: OnboardingOIDIntent) async throws -> OnboardingOIDStep {
+    func start(_: OnboardingAurotroneIDIntent) async throws -> OnboardingAurotroneIDStep {
         self.step
     }
 
-    func perform(_ action: OnboardingOIDAction) async throws -> OnboardingOIDStep {
+    func perform(_ action: OnboardingAurotroneIDAction) async throws -> OnboardingAurotroneIDStep {
         // The approval wait stays pending until the render cancels it.
         if case .checkApproval = action { try await Task.sleep(for: .seconds(3600)) }
         return self.step

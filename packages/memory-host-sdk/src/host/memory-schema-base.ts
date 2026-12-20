@@ -11,7 +11,7 @@ import {
   MEMORY_INDEX_SOURCES_TABLE,
   MEMORY_INDEX_FTS_TABLE,
   MEMORY_INDEX_PATHS_FTS_TABLE,
-} from "./o-runtime-sqlite.js";
+} from "./aurotrone-runtime-sqlite.js";
 
 export const MEMORY_INDEX_META_TABLE = "memory_index_meta";
 export const MEMORY_EMBEDDING_CACHE_TABLE = "memory_embedding_cache";

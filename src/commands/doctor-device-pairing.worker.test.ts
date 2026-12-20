@@ -11,9 +11,9 @@ import {
 } from "../infra/device-identity.js";
 import { approveDevicePairing } from "../infra/device-pairing-approval.js";
 import { requestDevicePairing } from "../infra/device-pairing.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { collectDevicePairingHealthFindings } from "./doctor-device-pairing.js";
 
 afterEach(() => vi.restoreAllMocks());
@@ -29,13 +29,13 @@ async function offHost(run: () => Promise<void>) {
 }
 
 it("reads token inventories off-host without creating storage or retaining mutable selectors", async () => {
-  await withOTestState({ label: "doctor-token-inventory" }, async (state) => {
+  await withAurotroneTestState({ label: "doctor-token-inventory" }, async (state) => {
     await offHost(async () => {
       expect(await loadDeviceAuthTokens({ deviceId: "synthetic-device", env: state.env })).toEqual(
         [],
       );
     });
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     await expect(fs.stat(state.statePath("client", "credentials.sqlite"))).rejects.toMatchObject({
       code: "ENOENT",
     });
@@ -45,21 +45,21 @@ it("reads token inventories off-host without creating storage or retaining mutab
       token: "synthetic-operator-token",
       env: state.env,
     });
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     await offHost(async () => {
       const input = { deviceId: "synthetic-device", env: { ...state.env } };
       const inventory = loadDeviceAuthTokens(input);
       input.deviceId = "another-device";
       input.env.AUROTRONE_STATE_DIR = state.path("changed-target");
       expect(await inventory).toEqual([operator]);
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       await expect(fs.stat(state.path("changed-target"))).rejects.toMatchObject({ code: "ENOENT" });
     });
   });
 });
 
 it("detects stale local tokens from the active state view while checking legacy files at the source", async () => {
-  await withOTestState({ label: "doctor-token-active-view" }, async (state) => {
+  await withAurotroneTestState({ label: "doctor-token-active-view" }, async (state) => {
     const identity = loadOrCreateDeviceIdentity();
     const pairing = await requestDevicePairing({
       deviceId: identity.deviceId,

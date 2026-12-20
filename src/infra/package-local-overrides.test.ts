@@ -22,7 +22,7 @@ let distPath: string;
 let indexPath: string;
 
 beforeEach(async () => {
-  base = dirs.make("o-package-local-overrides-");
+  base = dirs.make("aurotrone-package-local-overrides-");
   packageRoot = path.join(base, "package");
   distPath = path.join(packageRoot, "dist");
   indexPath = path.join(distPath, "index.js");

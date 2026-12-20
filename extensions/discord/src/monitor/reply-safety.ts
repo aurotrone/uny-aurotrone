@@ -1,11 +1,11 @@
-import type { ReplyPayload } from "o/plugin-sdk/reply-dispatch-runtime";
-import { resolveSendableOutboundReplyParts } from "o/plugin-sdk/reply-payload";
+import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-dispatch-runtime";
+import { resolveSendableOutboundReplyParts } from "aurotrone/plugin-sdk/reply-payload";
 import {
   sanitizeAssistantVisibleText,
   sanitizeAssistantVisibleTextWithProfile,
   findCodeRegions,
-} from "o/plugin-sdk/text-chunking";
-import { stripPlainTextToolCallBlocks } from "o/plugin-sdk/tool-payload";
+} from "aurotrone/plugin-sdk/text-chunking";
+import { stripPlainTextToolCallBlocks } from "aurotrone/plugin-sdk/tool-payload";
 
 const DISCORD_INTERNAL_CHANNEL_LINE_RE =
   /^(?:>\s*)?(?:analysis|commentary|thinking|reasoning)\s*[:=]/i;

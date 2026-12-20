@@ -452,7 +452,7 @@ The error shows the server origin and `/api/tags`, not credentials or private pr
   <Accordion title="Bedrock">
     ### Bedrock embedding config
 
-    Bedrock uses the AWS SDK default credential chain plus an O-checked bearer token, so no API keys are stored in config. If Aurotrone runs on EC2 with a Bedrock-enabled instance role, just set the provider and model:
+    Bedrock uses the AWS SDK default credential chain plus an Aurotrone-checked bearer token, so no API keys are stored in config. If Aurotrone runs on EC2 with a Bedrock-enabled instance role, just set the provider and model:
 
     ```json5
     {
@@ -875,7 +875,7 @@ When sqlite-vec is unavailable, Aurotrone falls back to in-process cosine simila
 ## Index storage
 
 Built-in memory indexes live in each agent's Aurotrone SQLite database at
-`agents/<agentId>/agent/o-agent.sqlite`.
+`agents/<agentId>/agent/aurotrone-agent.sqlite`.
 
 | Key                   | Type     | Default     | Description                               |
 | --------------------- | -------- | ----------- | ----------------------------------------- |

@@ -20,7 +20,7 @@ const { proc, read } = vi.hoisted(() => ({
     return value;
   },
 }));
-const copyRoot = "/private/o-update-canary-a/.plugin-copy-b";
+const copyRoot = "/private/aurotrone-update-canary-a/.plugin-copy-b";
 const fsyncUnknown = "plugin snapshot copy fsync-bound; progress unknown";
 function expectText(output: string, ...texts: string[]) {
   for (const text of texts) {
@@ -108,7 +108,7 @@ describe("published update interruption diagnostics", () => {
 
   it("observes owned descendants and readable sync waits without exposing arguments or paths", async () => {
     processFixture(10, 1);
-    proc.files.set("/proc/10/cmdline", "o-update\0--token\0private-value");
+    proc.files.set("/proc/10/cmdline", "aurotrone-update\0--token\0private-value");
     proc.files.set("/proc/10/task/10/children", "11 12");
     processFixture(11, 10);
     processFixture(12, 999);

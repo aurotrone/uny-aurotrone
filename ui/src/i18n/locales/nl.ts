@@ -1,1 +1,1 @@
-export { default as nl } from "virtual:o-control-ui-locale/nl";
+export { default as nl } from "virtual:aurotrone-control-ui-locale/nl";

@@ -246,7 +246,7 @@ export async function publishGitHubWorktree(params: {
           isRecord(first.user) &&
           first.user.id === identity.account.accountId &&
           typeof first.body === "string" &&
-          first.body.includes(`<!-- o-publication:${row.request_id} -->`)
+          first.body.includes(`<!-- aurotrone-publication:${row.request_id} -->`)
         ) {
           return first.html_url;
         }
@@ -421,7 +421,7 @@ export async function publishGitHubWorktree(params: {
     const matchesMarker = (message: string) => {
       const marker = message.trimEnd().split("\n").at(-1) ?? "";
       return (
-        marker.startsWith("O-Publication: ") &&
+        marker.startsWith("Aurotrone-Publication: ") &&
         (content.trailers.length === 0 ||
           hasGitHubPublicationMessageFooter(message, content.trailers, marker) ||
           hasGitHubPublicationMessageFooter(message, [...content.trailers, signoff], marker))

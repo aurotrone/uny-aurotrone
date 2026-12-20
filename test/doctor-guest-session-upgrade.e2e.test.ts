@@ -2,16 +2,16 @@ import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { expect, it } from "vitest";
-import type { OConfig } from "../src/config/types.o.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../src/state/o-agent-db-contract.js";
-import { AUROTRONE_AGENT_SCHEMA_V25_SQL } from "../src/state/o-agent-schema-v25.test-support.js";
-import { createOTestInstance } from "./helpers/o-test-instance.js";
+import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../src/state/aurotrone-agent-db-contract.js";
+import { AUROTRONE_AGENT_SCHEMA_V25_SQL } from "../src/state/aurotrone-agent-schema-v25.test-support.js";
+import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
 
 it(
   "preserves released memberships and mention watermarks when enabling invited guest access",
   { timeout: 180_000 },
   async () => {
-    const instance = await createOTestInstance({
+    const instance = await createAurotroneTestInstance({
       name: "doctor-guest-session-upgrade",
       config: {
         agents: { entries: { main: {} } },
@@ -35,7 +35,7 @@ it(
         "agents",
         "main",
         "agent",
-        "o-agent.sqlite",
+        "aurotrone-agent.sqlite",
       );
       fs.mkdirSync(path.dirname(databasePath), { recursive: true });
       const sessionKey = "agent:main:upgrade-member";
@@ -108,7 +108,7 @@ it(
       }
 
       for (const others of ["none", "invited", "invited"] as const) {
-        const cfg = JSON.parse(fs.readFileSync(instance.configPath, "utf8")) as OConfig;
+        const cfg = JSON.parse(fs.readFileSync(instance.configPath, "utf8")) as AurotroneConfig;
         cfg.gateway!.roles!.definitions.guest!.sessions!.others = others;
         await instance.state.writeConfig(cfg);
         const doctor = await instance.cli(
@@ -116,7 +116,7 @@ it(
           { timeoutMs: 60_000 },
         );
         expect(doctor.code, `${doctor.stdout}\n${doctor.stderr}`).toBe(0);
-        const updated = JSON.parse(fs.readFileSync(instance.configPath, "utf8")) as OConfig;
+        const updated = JSON.parse(fs.readFileSync(instance.configPath, "utf8")) as AurotroneConfig;
         expect(updated.gateway?.roles?.definitions.guest?.sessions?.others).toBe(others);
         using database = new DatabaseSync(databasePath, { readOnly: true });
         expect(database.prepare("PRAGMA user_version").get()?.user_version).toBe(

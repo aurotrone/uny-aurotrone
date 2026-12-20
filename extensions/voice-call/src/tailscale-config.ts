@@ -1,4 +1,4 @@
-import { MAX_TCP_PORT } from "o/plugin-sdk/number-runtime";
+import { MAX_TCP_PORT } from "aurotrone/plugin-sdk/number-runtime";
 import { z } from "zod";
 
 export const VoiceCallTailscaleConfigSchema = z

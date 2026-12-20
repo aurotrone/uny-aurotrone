@@ -15,7 +15,7 @@ export async function withInstalledOfficialProviderCustody<T>(
   const pluginRoot = path.join(root, "installed", "arcee");
   fs.mkdirSync(bundled, { recursive: true });
   fs.mkdirSync(pluginRoot, { recursive: true });
-  for (const file of ["provider-policy-api.ts", "package.json", "o.plugin.json"]) {
+  for (const file of ["provider-policy-api.ts", "package.json", "aurotrone.plugin.json"]) {
     fs.copyFileSync(
       path.join(process.cwd(), "extensions", "arcee", file),
       path.join(pluginRoot, file),

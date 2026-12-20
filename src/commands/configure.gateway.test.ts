@@ -1,7 +1,7 @@
 import { IncomingMessage } from "node:http";
 import { Socket } from "node:net";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { CONFIG_PATH } from "../config/paths.js";
 import { authorizeHttpGatewayConnect, resolveGatewayAuth } from "../gateway/auth.js";
 import { isTrustedProxyAddress } from "../gateway/net.js";
@@ -60,7 +60,7 @@ import { promptGatewayConfig } from "./configure.gateway.js";
 async function runGatewayPrompt(params: {
   selectQueue: string[];
   textQueue: Array<string | undefined>;
-  baseConfig?: OConfig;
+  baseConfig?: AurotroneConfig;
   randomToken?: string;
   confirmResult?: boolean;
 }) {
@@ -85,7 +85,7 @@ async function runTrustedProxyPrompt(params: {
   proxies?: string;
   bind?: "loopback" | "lan";
   tailscaleMode?: "off" | "serve" | "funnel";
-  baseConfig?: OConfig;
+  baseConfig?: AurotroneConfig;
   confirmResult?: boolean;
 }) {
   return runGatewayPrompt({
@@ -103,7 +103,7 @@ async function runTrustedProxyPrompt(params: {
 
 afterEach(() => vi.unstubAllEnvs());
 
-async function authorizeConfiguredProxy(config: OConfig, remoteAddress = "127.0.0.1") {
+async function authorizeConfiguredProxy(config: AurotroneConfig, remoteAddress = "127.0.0.1") {
   const req = new IncomingMessage(new Socket());
   Object.defineProperty(req.socket, "remoteAddress", { value: remoteAddress });
   req.headers = {
@@ -255,7 +255,7 @@ describe("promptGatewayConfig", () => {
     async (previous) => {
       vi.stubEnv("AUROTRONE_LOCALE", "en");
       const sameMode = previous === "rerun";
-      const auth: NonNullable<OConfig["gateway"]>["auth"] = {
+      const auth: NonNullable<AurotroneConfig["gateway"]>["auth"] = {
         mode: sameMode ? "trusted-proxy" : "password",
         ...(sameMode ? {} : { password: "old-password" }),
         trustedProxy: {
@@ -288,7 +288,7 @@ describe("promptGatewayConfig", () => {
       const refusalMessage = mocks.note.mock.calls.at(-1)?.[0];
       expect(refusalMessage).toContain("will be rejected");
       expect(refusalMessage).toContain("trusted_proxy_loopback_source");
-      expect(refusalMessage).toContain("https://docs.o.ai/gateway/trusted-proxy-auth");
+      expect(refusalMessage).toContain("https://docs.aurotrone.ai/gateway/trusted-proxy-auth");
       expect(await authorizeConfiguredProxy(result.config)).toMatchObject({
         ok: false,
         reason: "trusted_proxy_loopback_source",

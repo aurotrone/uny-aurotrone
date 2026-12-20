@@ -1,8 +1,8 @@
 import { setImmediate as yieldToEventLoop } from "node:timers/promises";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { getAsyncWorkSignal } from "../../../shared/async-work-scope.js";
-import { executeExistingOStateRead } from "../../../state/o-state-db-readonly.js";
-import type { OStateWorkerContext } from "../../../state/o-state-worker-context.types.js";
+import { executeExistingAurotroneStateRead } from "../../../state/aurotrone-state-db-readonly.js";
+import type { AurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.types.js";
 import { compactSubagentRunForMemory, immutableSubagentRun } from "./subagent-registry-memory.js";
 import { isCanonicalSubagentRunRecord } from "./subagent-registry.store.codec.js";
 import type { SubagentRunRecord } from "./subagent-registry.types.js";
@@ -10,13 +10,13 @@ import type { SubagentRunRecord } from "./subagent-registry.types.js";
 export type SubagentRegistryPayloadMode = "full" | "resident";
 
 export async function readAllSubagentRunsInWorker(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   mode: SubagentRegistryPayloadMode = "full",
 ): Promise<Map<string, SubagentRunRecord>> {
   const retain = mode === "resident" ? compactSubagentRunForMemory : immutableSubagentRun;
   const runs = new Map<string, SubagentRunRecord>();
   const order: Array<readonly [string, number]> = [];
-  const reply = await executeExistingOStateRead(
+  const reply = await executeExistingAurotroneStateRead(
     { path: context.admission.databasePath, env: context.environment },
     { type: "subagents.restore" },
     {

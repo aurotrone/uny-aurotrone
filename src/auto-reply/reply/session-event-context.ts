@@ -3,7 +3,7 @@ import { scheduledKnowledgeScribeBindings } from "../../agents/knowledge-scribe-
 import { resolveSessionStorePathCore } from "../../config/sessions/paths.js";
 import type { SessionCreatedActor } from "../../config/sessions/session-entry-provenance.js";
 import type { SessionSourceAssertion } from "../../config/sessions/session-source-authority.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   readCronOperatorSnapshot,
   resolveCronCreatorSandbox,
@@ -226,7 +226,7 @@ function resolveSessionEventExecRequestOwners(options: Pick<SessionEventOptions,
 }
 
 export function buildSessionEventContext(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   sessionKey: string;
   text: string;

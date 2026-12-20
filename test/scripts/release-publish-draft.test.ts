@@ -30,7 +30,7 @@ function runBash(root: string, script: string, env: NodeJS.ProcessEnv, shell = "
     env: { ...env, RUNNER_TEMP: root, ...parentEnv },
   });
 }
-const workflow = parse(fs.readFileSync(".github/workflows/o-release-publish.yml", "utf8"));
+const workflow = parse(fs.readFileSync(".github/workflows/aurotrone-release-publish.yml", "utf8"));
 const frozenNotes = (version: string) => `## ${version}\n\n### Fixes\n\n- Frozen release fix.`;
 
 it.each(
@@ -92,7 +92,7 @@ function publicationFixture(releaseVersion = "2026.9.4") {
   fs.mkdirSync(join(root, "scripts"));
   io.write("scripts/render-github-release-notes.mts", 'throw Error("frozen target");\n');
   io.write("CHANGELOG.md", "# Changelog\n\n" + frozenNotes(releaseVersion) + "\n");
-  const git = fixtureGit(root, "Aurotrone Test", "test@o.invalid");
+  const git = fixtureGit(root, "Aurotrone Test", "test@aurotrone.invalid");
   git("init", "-q");
   git("add", ".");
   git("commit", "-qm", "historical release");
@@ -104,7 +104,7 @@ function publicationFixture(releaseVersion = "2026.9.4") {
   const harnessGit = fixtureGit(
     join(root, ".release-harness"),
     "Aurotrone Test",
-    "test@o.invalid",
+    "test@aurotrone.invalid",
   );
   harnessGit("init", "-q");
   harnessGit("add", "CHANGELOG.md", "package.json");
@@ -115,7 +115,7 @@ function publicationFixture(releaseVersion = "2026.9.4") {
     "scripts/lib/tsx-cli-shim.mjs",
     "scripts/lib/local-check-runtime.mts",
     "scripts/lib/managed-cleanup-handoff.mts",
-    "scripts/o-npm-extended-stable-release.mjs",
+    "scripts/aurotrone-npm-extended-stable-release.mjs",
     "scripts/plugin-sdk-api-release-evidence.mjs",
     "scripts/lib/release-changelog.mjs",
     "scripts/lib/arg-utils.runtime.mjs",
@@ -146,7 +146,7 @@ function publicationFixture(releaseVersion = "2026.9.4") {
     `#!${process.execPath}
 const fs = require("node:fs");
 if (process.argv[3]?.endsWith("/releases/latest")) { console.log("v2026.9.6"); process.exit(0); }
-require("node:assert/strict").deepEqual(process.argv.slice(2), ["api", "repos/o/o/contents/package.json?ref=refs/heads/main", "--jq", ".content"]);
+require("node:assert/strict").deepEqual(process.argv.slice(2), ["api", "repos/aurotrone/aurotrone/contents/package.json?ref=refs/heads/main", "--jq", ".content"]);
 process.stdout.write(fs.readFileSync(process.env.GITHUB_WORKSPACE + "/.release-harness/package.json").toString("base64"));
 `,
     { mode: 0o755 },
@@ -214,7 +214,7 @@ canonical_release_body_matches "$NOTES_FILE"
 `,
       extended
         ? {
-            GITHUB_REPOSITORY: "o/o",
+            GITHUB_REPOSITORY: "aurotrone/aurotrone",
             RELEASE_NPM_DIST_TAG: "extended-stable",
           }
         : {
@@ -342,7 +342,7 @@ prepared_release_notes_file="$NOTES_FILE"
         OWNER_SCRIPT: resolve("scripts/lib/release-publish-children.sh"),
         EXISTING: existing,
         OPERATION: operation,
-        RELEASE_BODY: docsOwned ? "<!-- o-release-publication:docs-v1 -->" : "canonical",
+        RELEASE_BODY: docsOwned ? "<!-- aurotrone-release-publication:docs-v1 -->" : "canonical",
         COMMAND_FILE: commands,
         NOTES_FILE: notes,
         GITHUB_STEP_SUMMARY: join(root, "summary"),
@@ -390,7 +390,7 @@ it.each([
       : body === "proof" || body === "wrong-sha"
         ? `${notes}\n\n### Release verification\n\n- release SHA: \`${body === "wrong-sha" ? "b".repeat(40) : targetSha}\``
         : notes;
-  const assetName = "o-2026.9.4-release-manifest.json";
+  const assetName = "aurotrone-2026.9.4-release-manifest.json";
   json("release.json", {
     isDraft: false,
     body: releaseBody,

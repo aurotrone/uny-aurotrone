@@ -1,5 +1,5 @@
 import path from "node:path";
-import { resolveMergedAccountConfig } from "o/plugin-sdk/account-resolution";
+import { resolveMergedAccountConfig } from "aurotrone/plugin-sdk/account-resolution";
 import { describe, expect, it } from "vitest";
 import type { ChannelPlugin } from "../../src/channels/plugins/types.public.js";
 import { withPluginMetadataSnapshotScope } from "../../src/plugins/current-plugin-metadata-snapshot.js";
@@ -19,7 +19,7 @@ describe("Signal registered account policy", () => {
       path.dirname(
         resolveBundledPluginPublicModulePath({
           pluginId: "signal",
-          artifactBasename: "o.plugin.json",
+          artifactBasename: "aurotrone.plugin.json",
         }),
       ),
     );

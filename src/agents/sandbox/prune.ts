@@ -1,5 +1,5 @@
 import { getRuntimeConfig } from "../../config/config.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { observeDiagnosticsTimelinePhases } from "../../infra/diagnostics-timeline.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { defaultRuntime } from "../../runtime.js";
@@ -47,7 +47,7 @@ function shouldStopIdleContainer(entry: SandboxRegistryEntry, now: number): bool
 }
 
 async function pruneSandboxRegistryEntries<TEntry extends SandboxRegistryEntry>(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   assertCurrent?: () => void;
   entries: TEntry[];
   startAfter?: string;
@@ -111,7 +111,7 @@ async function pruneSandboxRegistryEntries<TEntry extends SandboxRegistryEntry>(
 }
 
 async function pruneSandboxContainers(
-  config: OConfig,
+  config: AurotroneConfig,
   guard: WorkspaceStateGuard,
   entries: SandboxRegistryEntry[],
   cursor: SandboxPruneCursor,
@@ -226,7 +226,7 @@ async function pruneSandboxContainers(
 }
 
 async function pruneSandboxBrowsers(
-  config: OConfig,
+  config: AurotroneConfig,
   assertCurrent?: () => void,
   guard?: WorkspaceStateGuard,
 ) {
@@ -318,7 +318,7 @@ export function scheduleSandboxPrune(
 }
 
 export async function maybePruneSandboxes(
-  config?: OConfig,
+  config?: AurotroneConfig,
   assertCurrent?: () => void,
   assertHost?: () => void,
 ) {
@@ -330,7 +330,7 @@ export async function maybePruneSandboxes(
 
 async function pruneSandboxes(
   cursor: SandboxPruneCursor,
-  config?: OConfig,
+  config?: AurotroneConfig,
   assertCurrent?: () => void,
   assertHost?: () => void,
   prepared?: WorkspaceStateGuard,

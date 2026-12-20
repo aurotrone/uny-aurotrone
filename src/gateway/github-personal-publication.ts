@@ -12,7 +12,7 @@ import { resolveSessionWorkStartError } from "../config/sessions/lifecycle.js";
 import { isAbortError } from "../infra/abort-signal.js";
 import { warnPluginSdkDeprecation } from "../plugins/sdk-deprecation.js";
 import { readGitHubPublicationSessionLifecycleInWorker } from "../state/github-publication-session-lifecycles.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import {
   prepareUserGitHubConnection,
   UserGitHubConnectionAuthorityChangedError,
@@ -175,7 +175,7 @@ export async function preparePersonalGitHubPublicationSelection(
 
 export function createPersonalGitHubPublicationCoordinator(
   placements: WorkerSessionPlacementStore,
-  assertRuntimeCurrent = captureOStateWorkerContext().admission.assertCurrent,
+  assertRuntimeCurrent = captureAurotroneStateWorkerContext().admission.assertCurrent,
   runtimeSignal?: AbortSignal,
 ) {
   const prepareSource = async (

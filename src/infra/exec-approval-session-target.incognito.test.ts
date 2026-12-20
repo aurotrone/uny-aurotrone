@@ -2,7 +2,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { memorySessionActorOwners } from "../config/sessions/session-actor-memory-owner.js";
 import { runWithSessionActorStorage } from "../config/sessions/session-actor-storage-binding.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import { resolveIncognitoOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import {
   doesApprovalRequestSelectChannelAccount,
   resolveApprovalRequestAccountId,
@@ -36,7 +36,7 @@ function delivery(accountId: string): SessionEntry["delivery"] {
 }
 async function fixture() {
   const sessionKey = "agent:main:dashboard:incognito-approval-delivery";
-  const path = resolveIncognitoOAgentSqlitePath({
+  const path = resolveIncognitoAurotroneAgentSqlitePath({
     agentId: "main",
     env: { AUROTRONE_STATE_DIR: "/synthetic/approval" },
   });

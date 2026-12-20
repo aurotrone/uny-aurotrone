@@ -1,8 +1,8 @@
-import type { EmbeddingProviderCreateOptions } from "o/plugin-sdk/embedding-providers";
+import type { EmbeddingProviderCreateOptions } from "aurotrone/plugin-sdk/embedding-providers";
 import {
   createCapturedPluginRegistration,
   requireRegisteredProvider,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import deepinfraPlugin from "./index.js";
 const fetchMock = vi.fn<typeof fetch>();

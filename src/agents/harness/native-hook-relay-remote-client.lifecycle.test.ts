@@ -9,7 +9,7 @@ vi.mock("@aurotrone/fs-safe/advanced", () => ({
   readRegularFile: async () => ({
     buffer: Buffer.from(
       JSON.stringify({
-        url: "https://relay.example/__o__/native-hook/relay",
+        url: "https://relay.example/__aurotrone__/native-hook/relay",
         token: "synthetic-relay-capability",
       }),
     ),

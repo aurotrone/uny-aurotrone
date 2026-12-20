@@ -1,5 +1,5 @@
 import { getRuntimeConfig } from "../../config/io.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   type loadApnsRegistration,
   resolveApnsAuthConfigFromEnv,
@@ -8,7 +8,7 @@ import {
 
 export async function resolveNodePushTransport(
   registration: NonNullable<Awaited<ReturnType<typeof loadApnsRegistration>>>,
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
 ) {
   if (registration.transport === "relay") {
     const relay = resolveApnsRelayConfigFromEnv(process.env, (cfg ?? getRuntimeConfig()).gateway, {

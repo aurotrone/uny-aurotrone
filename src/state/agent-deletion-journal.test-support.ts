@@ -1,12 +1,12 @@
 import { expect } from "vitest";
 import { observeHostDataSql } from "../../test/helpers/sqlite-statement-execution-counter.js";
 import { beginAgentDeletionJournal } from "../test-utils/agent-deletion-journal.js";
-import type { OTestState } from "../test-utils/o-test-state.js";
+import type { AurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { completeAgentDeletionJournalInDatabase } from "./agent-deletion-journal.js";
-import { runOStateWriteTransaction } from "./o-state-db.js";
+import { runAurotroneStateWriteTransaction } from "./aurotrone-state-db.js";
 
 export function journalInput(
-  state: OTestState,
+  state: AurotroneTestState,
   agentId = "worker",
   operationId = `delete-${agentId}`,
 ) {
@@ -21,7 +21,7 @@ export function journalInput(
 }
 
 export function completeDeletion(
-  state: OTestState,
+  state: AurotroneTestState,
   agentId: string,
   workspaceDir = state.workspaceDir,
 ) {
@@ -30,7 +30,7 @@ export function completeDeletion(
     { ...journalInput(state, agentId), workspaceDir },
     options,
   );
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     (database) => completeAgentDeletionJournalInDatabase(database, agentId, deletion.operationId),
     options,
   );

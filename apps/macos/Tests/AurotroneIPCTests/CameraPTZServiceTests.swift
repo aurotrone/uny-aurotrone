@@ -1,6 +1,6 @@
 import Foundation
-import OCameraPTZNative
-import OKit
+import AurotroneCameraPTZNative
+import AurotroneKit
 import Testing
 @testable import Aurotrone
 
@@ -267,7 +267,7 @@ struct CameraPTZServiceTests {
         var terminalId: UInt8 = 1
         var controls: UInt32 = 0
         let parsed = descriptor.withUnsafeBufferPointer { bytes in
-            o_uvc_parse_camera_terminal_descriptor(
+            aurotrone_uvc_parse_camera_terminal_descriptor(
                 bytes.baseAddress,
                 bytes.count,
                 &terminalId,
@@ -416,10 +416,10 @@ struct CameraPTZServiceTests {
     @Test func `control closes its writer before verifying on a fresh connection`() async throws {
         let controller = self.makeController()
 
-        let response = try await self.makeService(controller).control(OCameraPTZControlParams(
+        let response = try await self.makeService(controller).control(AurotroneCameraPTZControlParams(
             deviceId: "camera-id",
             operation: .set,
-            target: OCameraPTZAxisValues(panDegrees: 5)))
+            target: AurotroneCameraPTZAxisValues(panDegrees: 5)))
 
         #expect(response.state.panDegrees == 5)
         #expect(controller.events == [
@@ -433,10 +433,10 @@ struct CameraPTZServiceTests {
         controller.acceptsWrites = false
 
         do {
-            _ = try await self.makeService(controller).control(OCameraPTZControlParams(
+            _ = try await self.makeService(controller).control(AurotroneCameraPTZControlParams(
                 deviceId: "camera-id",
                 operation: .set,
-                target: OCameraPTZAxisValues(panDegrees: 5, zoomPercent: 75)))
+                target: AurotroneCameraPTZAxisValues(panDegrees: 5, zoomPercent: 75)))
             Issue.record("the writer echoed ignored setpoints as a successful physical move")
         } catch let CameraPTZError.partial(applied, state, failure) {
             #expect(applied == ["panTilt", "zoom"])
@@ -456,10 +456,10 @@ struct CameraPTZServiceTests {
         let controller = self.makeController()
         controller.panLandingOffset = 1800
 
-        let response = try await self.makeService(controller).control(OCameraPTZControlParams(
+        let response = try await self.makeService(controller).control(AurotroneCameraPTZControlParams(
             deviceId: "camera-id",
             operation: .set,
-            target: OCameraPTZAxisValues(panDegrees: 5)))
+            target: AurotroneCameraPTZAxisValues(panDegrees: 5)))
 
         #expect(response.state.panDegrees == 5.5)
     }
@@ -474,10 +474,10 @@ struct CameraPTZServiceTests {
         #expect(status.axes.zoom == nil)
         #expect(!status.canHome)
         await #expect(throws: CameraPTZError.axisUnsupported("pan")) {
-            try await service.control(OCameraPTZControlParams(
+            try await service.control(AurotroneCameraPTZControlParams(
                 deviceId: "camera-id",
                 operation: .set,
-                target: OCameraPTZAxisValues(panDegrees: 5)))
+                target: AurotroneCameraPTZAxisValues(panDegrees: 5)))
         }
         #expect(controller.panTiltWrites.isEmpty)
         #expect(controller.zoomWrites.isEmpty)
@@ -485,10 +485,10 @@ struct CameraPTZServiceTests {
 
     @Test func `set clamps snaps preserves omitted axes and reports adjustments`() async throws {
         let controller = self.makeController()
-        let response = try await self.makeService(controller).control(OCameraPTZControlParams(
+        let response = try await self.makeService(controller).control(AurotroneCameraPTZControlParams(
             deviceId: "camera-id",
             operation: .set,
-            target: OCameraPTZAxisValues(panDegrees: 120.2, zoomPercent: 53)))
+            target: AurotroneCameraPTZAxisValues(panDegrees: 120.2, zoomPercent: 53)))
 
         #expect(controller.panTiltWrites.count == 1)
         #expect(controller.panTiltWrites.first?.0 == 360_000)
@@ -502,10 +502,10 @@ struct CameraPTZServiceTests {
 
     @Test func `move reads current then writes absolute values`() async throws {
         let controller = self.makeController()
-        let response = try await self.makeService(controller).control(OCameraPTZControlParams(
+        let response = try await self.makeService(controller).control(AurotroneCameraPTZControlParams(
             deviceId: "camera-id",
             operation: .move,
-            delta: OCameraPTZAxisValues(panDegrees: 2, tiltDegrees: -1, zoomPercent: 10)))
+            delta: AurotroneCameraPTZAxisValues(panDegrees: 2, tiltDegrees: -1, zoomPercent: 10)))
 
         #expect(controller.panTiltWrites.first?.0 == 7200)
         #expect(controller.panTiltWrites.first?.1 == -3600)
@@ -519,10 +519,10 @@ struct CameraPTZServiceTests {
     @Test func `combined pan tilt write preserves omitted off grid raw axis`() async throws {
         let controller = self.makeController(tilt: 1234)
 
-        _ = try await self.makeService(controller).control(OCameraPTZControlParams(
+        _ = try await self.makeService(controller).control(AurotroneCameraPTZControlParams(
             deviceId: "camera-id",
             operation: .set,
-            target: OCameraPTZAxisValues(panDegrees: 2)))
+            target: AurotroneCameraPTZAxisValues(panDegrees: 2)))
 
         #expect(controller.panTiltWrites.count == 1)
         #expect(controller.panTiltWrites.first?.0 == 7200)
@@ -534,10 +534,10 @@ struct CameraPTZServiceTests {
         let service = self.makeService(controller)
 
         await #expect(throws: CameraPTZError.axisUnsupported("zoom")) {
-            try await service.control(OCameraPTZControlParams(
+            try await service.control(AurotroneCameraPTZControlParams(
                 deviceId: "camera-id",
                 operation: .set,
-                target: OCameraPTZAxisValues(panDegrees: 5, zoomPercent: 20)))
+                target: AurotroneCameraPTZAxisValues(panDegrees: 5, zoomPercent: 20)))
         }
         #expect(controller.panTiltWrites.isEmpty)
         #expect(controller.closeCount == 1)
@@ -548,7 +548,7 @@ struct CameraPTZServiceTests {
         try controller.setPanTilt(pan: 36000, tilt: 18000)
         try controller.setZoom(400)
 
-        let response = try await self.makeService(controller).control(OCameraPTZControlParams(
+        let response = try await self.makeService(controller).control(AurotroneCameraPTZControlParams(
             deviceId: "camera-id",
             operation: .home))
 
@@ -570,7 +570,7 @@ struct CameraPTZServiceTests {
         await #expect(throws: CameraPTZError.unsupported(
             "home requires device-advertised defaults for every executable axis"))
         {
-            try await service.control(OCameraPTZControlParams(
+            try await service.control(AurotroneCameraPTZControlParams(
                 deviceId: "camera-id",
                 operation: .home))
         }
@@ -583,10 +583,10 @@ struct CameraPTZServiceTests {
         controller.zoomError = FakeFailure.zoom
 
         do {
-            _ = try await self.makeService(controller).control(OCameraPTZControlParams(
+            _ = try await self.makeService(controller).control(AurotroneCameraPTZControlParams(
                 deviceId: "camera-id",
                 operation: .set,
-                target: OCameraPTZAxisValues(panDegrees: 5, zoomPercent: 75)))
+                target: AurotroneCameraPTZAxisValues(panDegrees: 5, zoomPercent: 75)))
             Issue.record("partial write unexpectedly succeeded")
         } catch let error as CameraPTZError {
             guard case let .partial(applied, state, failure) = error else {
@@ -609,10 +609,10 @@ struct CameraPTZServiceTests {
         controller.statusFailureCalls = [2]
 
         do {
-            _ = try await self.makeService(controller).control(OCameraPTZControlParams(
+            _ = try await self.makeService(controller).control(AurotroneCameraPTZControlParams(
                 deviceId: "camera-id",
                 operation: .set,
-                target: OCameraPTZAxisValues(panDegrees: 5, zoomPercent: 75)))
+                target: AurotroneCameraPTZAxisValues(panDegrees: 5, zoomPercent: 75)))
             Issue.record("status failure unexpectedly succeeded")
         } catch let CameraPTZError.partial(applied, state, failure) {
             #expect(applied == ["panTilt", "zoom"])
@@ -629,7 +629,7 @@ struct CameraPTZServiceTests {
         controller.zoomError = FakeFailure.zoom
 
         do {
-            _ = try await self.makeService(controller).control(OCameraPTZControlParams(
+            _ = try await self.makeService(controller).control(AurotroneCameraPTZControlParams(
                 deviceId: "camera-id",
                 operation: .home))
             Issue.record("partial home unexpectedly succeeded")
@@ -653,22 +653,22 @@ struct CameraPTZServiceTests {
             try await service.status(deviceId: "missing")
         }
         await #expect(throws: CameraPTZError.invalidRequest("set and move require at least one axis")) {
-            try await service.control(OCameraPTZControlParams(
+            try await service.control(AurotroneCameraPTZControlParams(
                 deviceId: "camera-id",
                 operation: .move,
-                delta: OCameraPTZAxisValues()))
+                delta: AurotroneCameraPTZAxisValues()))
         }
         await #expect(throws: CameraPTZError.invalidRequest("axis values must be finite")) {
-            try await service.control(OCameraPTZControlParams(
+            try await service.control(AurotroneCameraPTZControlParams(
                 deviceId: "camera-id",
                 operation: .set,
-                target: OCameraPTZAxisValues(panDegrees: .infinity)))
+                target: AurotroneCameraPTZAxisValues(panDegrees: .infinity)))
         }
         await #expect(throws: CameraPTZError.invalidRequest("home does not accept target or delta")) {
-            try await service.control(OCameraPTZControlParams(
+            try await service.control(AurotroneCameraPTZControlParams(
                 deviceId: "camera-id",
                 operation: .home,
-                target: OCameraPTZAxisValues(panDegrees: 0)))
+                target: AurotroneCameraPTZAxisValues(panDegrees: 0)))
         }
         #expect(controller.closeCount == 0)
     }
@@ -695,10 +695,10 @@ struct CameraPTZServiceTests {
         let service = self.makeService(controller)
         let control = Task { () -> Result<CameraPTZControlResponse, Error> in
             do {
-                return try await .success(service.control(OCameraPTZControlParams(
+                return try await .success(service.control(AurotroneCameraPTZControlParams(
                     deviceId: "camera-id",
                     operation: .set,
-                    target: OCameraPTZAxisValues(panDegrees: 5, zoomPercent: 50))))
+                    target: AurotroneCameraPTZAxisValues(panDegrees: 5, zoomPercent: 50))))
             } catch {
                 return .failure(error)
             }
@@ -722,10 +722,10 @@ struct CameraPTZServiceTests {
         let service = self.makeService(controller)
         let control = Task { () -> Result<CameraPTZControlResponse, Error> in
             do {
-                return try await .success(service.control(OCameraPTZControlParams(
+                return try await .success(service.control(AurotroneCameraPTZControlParams(
                     deviceId: "camera-id",
                     operation: .set,
-                    target: OCameraPTZAxisValues(panDegrees: 5, zoomPercent: 75))))
+                    target: AurotroneCameraPTZAxisValues(panDegrees: 5, zoomPercent: 75))))
             } catch {
                 return .failure(error)
             }

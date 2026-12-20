@@ -14,12 +14,12 @@ suite.define(() => {
       async ({ page }) => {
         await installMockGateway(page);
         await page.goto(`${suite.server.baseUrl}new`);
-        const sidebar = page.locator("o-app-sidebar .sidebar-shell");
-        const peek = page.locator("o-app-sidebar[data-peek]");
+        const sidebar = page.locator("aurotrone-app-sidebar .sidebar-shell");
+        const peek = page.locator("aurotrone-app-sidebar[data-peek]");
         const collapsed = page.locator(".shell--nav-collapsed");
         await sidebar.waitFor({ state: "visible" });
         await page
-          .locator("o-app-sidebar")
+          .locator("aurotrone-app-sidebar")
           .getByRole("button", { name: "Collapse sidebar", exact: true })
           .click();
         await sidebar.waitFor({ state: "hidden" });
@@ -29,7 +29,7 @@ suite.define(() => {
 
         const people = page.locator('.sidebar-rail [data-navigation-view="online"]');
         await people.hover();
-        await page.locator("o-app-sidebar .sidebar-online").waitFor({ state: "visible" });
+        await page.locator("aurotrone-app-sidebar .sidebar-online").waitFor({ state: "visible" });
         expect(await peek.count()).toBe(1);
         expect(await collapsed.count()).toBe(1);
         expect(new URL(page.url()).pathname).toBe("/new");
@@ -40,7 +40,7 @@ suite.define(() => {
         expect(await peek.count()).toBe(0);
 
         await people.hover();
-        await page.locator("o-app-sidebar .sidebar-online__overview a").click();
+        await page.locator("aurotrone-app-sidebar .sidebar-online__overview a").click();
         await waitForControlUiRoute(page, { routeId: "activity" });
         await sidebar.waitFor({ state: "hidden" });
         expect(await collapsed.count()).toBe(1);
@@ -52,7 +52,7 @@ suite.define(() => {
         await expect.poll(() => collapsed.count()).toBe(0);
         expect(await peek.count()).toBe(0);
         await page.mouse.move(900, 400);
-        expect(await page.locator("o-app-sidebar .sidebar-online").isVisible()).toBe(true);
+        expect(await page.locator("aurotrone-app-sidebar .sidebar-online").isVisible()).toBe(true);
       },
     );
   });
@@ -89,7 +89,7 @@ suite.define(() => {
         expect(await runs()).toEqual([]);
 
         await page
-          .locator("o-app-sidebar")
+          .locator("aurotrone-app-sidebar")
           .getByRole("button", { name: "Collapse sidebar", exact: true })
           .click();
         await expect.poll(async () => (await runs()).length).toBeGreaterThan(0);

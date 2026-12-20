@@ -28,8 +28,8 @@ An unresolved service path in preflight output means the path could not be verif
 `aurotrone update` keeps an automatic pre-update config copy, not a full-state recovery point. Before a significant update, create an independent verified backup:
 
 ```bash
-mkdir -p ~/Backups/o
-aurotrone backup create --output ~/Backups/o --verify
+mkdir -p ~/Backups/aurotrone
+aurotrone backup create --output ~/Backups/aurotrone --verify
 ```
 
 The archive manifest records the Aurotrone version and the source paths included in the backup. The archive can contain credentials, auth profiles, and channel state, so store it with owner-only permissions and the same protection as the live state directory. See [Backup](/cli/backup) for included and omitted files.
@@ -78,7 +78,7 @@ Behavior to expect during recovery:
 
 Run `aurotrone update repair` from a terminal outside the Gateway process tree, not through the Gateway agent's exec tool: stopping the service would kill the repair. A refused repair records `inside-gateway-process-tree` in update history, failure reports, and `aurotrone update status --json`, and exits nonzero.
 
-If service inspection times out, repair names the stalled probe. Stop the managed Gateway with `aurotrone gateway stop --force` (or `systemctl --user stop o-gateway` for the default systemd user service), then run `aurotrone update repair` again with the same profile and state-directory overrides.
+If service inspection times out, repair names the stalled probe. Stop the managed Gateway with `aurotrone gateway stop --force` (or `systemctl --user stop aurotrone-gateway` for the default systemd user service), then run `aurotrone update repair` again with the same profile and state-directory overrides.
 
 ### Recover in the Control UI
 
@@ -111,11 +111,11 @@ If the updater crashes or is killed after the Gateway stops, the Gateway stays s
 
 ### If you are stuck
 
-- If `aurotrone` cannot start after an update was interrupted on an `install-cli.sh` prefix or the durable service copy, and `lib/node_modules/o` is missing, rename the leftover `lib/node_modules/.o.release-link-*` link onto `lib/node_modules/o`. It names the unchanged previous release. See [release directories](/cli/update/how-updates-run#release-directories-on-o-owned-prefixes).
+- If `aurotrone` cannot start after an update was interrupted on an `install-cli.sh` prefix or the durable service copy, and `lib/node_modules/aurotrone` is missing, rename the leftover `lib/node_modules/.aurotrone.release-link-*` link onto `lib/node_modules/aurotrone`. It names the unchanged previous release. See [release directories](/cli/update/how-updates-run#release-directories-on-aurotrone-owned-prefixes).
 - For `aurotrone update --channel dev` on source checkouts, the updater bootstraps `pnpm` when needed. If you see a pnpm/corepack bootstrap error, install `pnpm` manually (or re-enable `corepack`) and rerun the update.
 - Keep a stopped, unverified Gateway stopped and preserve migrated state during repair. A reachable version retained after a schema migration can keep serving while you diagnose it.
 - A restart accepted by the service owner can still fail readiness checks; inspect `aurotrone gateway status --deep` before retrying.
-- Check [Troubleshooting](/gateway/troubleshooting), or visit [community.o.ai](https://community.o.ai/) for support.
+- Check [Troubleshooting](/gateway/troubleshooting), or visit [community.aurotrone.ai](https://community.aurotrone.ai/) for support.
 
 ### Recover an older Linux user service
 
@@ -214,10 +214,10 @@ A complete recovery point covers these together, from one backup generation:
 
 - The matching Aurotrone package version or source revision and built runtime.
 - `aurotrone.json`, including `meta.lastTouchedVersion`.
-- `state/o.sqlite` and every `agents/<id>/agent/o-agent.sqlite`, including databases at configured paths outside the default layout.
+- `state/aurotrone.sqlite` and every `agents/<id>/agent/aurotrone-agent.sqlite`, including databases at configured paths outside the default layout.
 - The workspaces, credentials, and retained originals needed by that installation.
 
-Do not combine a pre-update config or shared database with a post-update per-agent database, or the reverse. Model auth profiles live in each `o-agent.sqlite`; files named `auth-profiles.json.sqlite-import.<id>.bak` or `auth-state.json.sqlite-import.<id>.bak` are migration inputs, not the live credential store. Never copy only the main `.sqlite` file from a live WAL database, and do not mix a restored database with `-wal` or `-shm` files from another generation. Use `aurotrone backup create --verify` for a WAL-aware archive; see [Backup](/cli/backup).
+Do not combine a pre-update config or shared database with a post-update per-agent database, or the reverse. Model auth profiles live in each `aurotrone-agent.sqlite`; files named `auth-profiles.json.sqlite-import.<id>.bak` or `auth-state.json.sqlite-import.<id>.bak` are migration inputs, not the live credential store. Never copy only the main `.sqlite` file from a live WAL database, and do not mix a restored database with `-wal` or `-shm` files from another generation. Use `aurotrone backup create --verify` for a WAL-aware archive; see [Backup](/cli/backup).
 
 A verified update that cannot remove an obsolete package backup still succeeds with a warning that names the backup. For an npm link to a dev checkout moved aside during a switch to a package install, see [replacing the package directory](/cli/update/how-updates-run#replacing-the-package-directory). If a launcher backup cannot be restored, the update error names the launcher and the retained backup path. If package or launcher backup verification fails, the report names up to five differing paths and fields (such as `sha256`) and the retained failed copy. An older installed updater, including 2026.9.4, can refuse these checks before the target runs; use the [manual package-manager update procedure](/install/updating/update-methods#alternative-manual-npm-pnpm-or-bun) for that first update.
 
@@ -268,7 +268,7 @@ On Windows, `windows-task-inspection-failed` means Aurotrone could not query Tas
 
 ### Node and global install permissions
 
-For `node-runtime-preflight`, upgrade the runtime named in the message to a version that satisfies both the candidate's engine range and the updater's supported Node range; the suggested version is the lowest release in that intersection. Follow the steps for your runtime manager (nvm, fnm, Volta, or system Node). The next step runs `update` through the original installation's absolute `o.mjs` launcher with the selected Node. Extended-stable recovery uses `--channel extended-stable`; other package channels keep the inspected version with `--tag`. If an already-current service is stopped or its definition cannot be refreshed, have its deployment owner select the supported Node in that definition: switching the shell runtime does not change a service's pinned Node path. If the ranges do not overlap, install a supported Node and select a compatible Aurotrone target. See [Node.js](/install/node).
+For `node-runtime-preflight`, upgrade the runtime named in the message to a version that satisfies both the candidate's engine range and the updater's supported Node range; the suggested version is the lowest release in that intersection. Follow the steps for your runtime manager (nvm, fnm, Volta, or system Node). The next step runs `update` through the original installation's absolute `aurotrone.mjs` launcher with the selected Node. Extended-stable recovery uses `--channel extended-stable`; other package channels keep the inspected version with `--tag`. If an already-current service is stopped or its definition cannot be refreshed, have its deployment owner select the supported Node in that definition: switching the shell runtime does not change a service's pinned Node path. If the ranges do not overlap, install a supported Node and select a compatible Aurotrone target. See [Node.js](/install/node).
 
 Keep the same service account, profile, and state/config overrides. Recovery restores the recorded service selectors, including overrides absent from your shell (not credentials). Containers redeploy the target image with the same state/config mounts.
 
@@ -280,7 +280,7 @@ If an updater reports a receipt or journal with `nlink=2` (or higher), let updat
 
 ### System-scope systemd services
 
-A system-scope Gateway service does not block a package update when the invoking account can write the installation. `aurotrone update --yes` and the Gateway update action update the package and record a warning with the exact restart command, such as `sudo systemctl restart o-gateway.service`. The updater never stops or restarts the system service or invokes `sudo`. Restart the unit named in your result after the update, then check `aurotrone gateway status --deep`. Pending Doctor or plugin maintenance is recorded as a warning; run `aurotrone update repair` after resolving it.
+A system-scope Gateway service does not block a package update when the invoking account can write the installation. `aurotrone update --yes` and the Gateway update action update the package and record a warning with the exact restart command, such as `sudo systemctl restart aurotrone-gateway.service`. The updater never stops or restarts the system service or invokes `sudo`. Restart the unit named in your result after the update, then check `aurotrone gateway status --deep`. Pending Doctor or plugin maintenance is recorded as a warning; run `aurotrone update repair` after resolving it.
 
 If the installation is not writable, the update stops with `managed-service-handoff-failed` and prints the package-update and restart commands for the owning account to run.
 
@@ -350,7 +350,7 @@ Chat-triggered updates to 2026.9.6 can fail with `authority-check-failed: Maximu
 
 ### Docker image-layer package updates
 
-Docker OverlayFS can reject moving an npm package installed in an image layer with `EXDEV`. Current updaters copy and verify the package instead. The first update from **2026.9.7 or 2026.9.8** still needs a manual hop. Prefer rebuilding the Docker image with the desired version. For an in-container replacement, follow the [manual update precautions](/install/updating/update-methods#alternative-manual-npm-pnpm-or-bun), including a verified backup and stopping the managed Gateway, run `npm install -g o@<version>`, then run Doctor and, if needed, `aurotrone update repair` before restarting through the service manager.
+Docker OverlayFS can reject moving an npm package installed in an image layer with `EXDEV`. Current updaters copy and verify the package instead. The first update from **2026.9.7 or 2026.9.8** still needs a manual hop. Prefer rebuilding the Docker image with the desired version. For an in-container replacement, follow the [manual update precautions](/install/updating/update-methods#alternative-manual-npm-pnpm-or-bun), including a verified backup and stopping the managed Gateway, run `npm install -g aurotrone@<version>`, then run Doctor and, if needed, `aurotrone update repair` before restarting through the service manager.
 
 ### Snapshot and parse failures from older updaters
 
@@ -364,7 +364,7 @@ These run in the installed updater before the target starts, so a newer target c
   aurotrone plugins enable <id>
   ```
 
-- A database that "did not stabilize after 10" attempts while the Gateway keeps writing (2026.9.5): stop the service through its service owner (for a Linux user service, `systemctl --user stop o-gateway.service`), run `aurotrone update` from a separate terminal, then start the service. Do not start a second updater if shutdown hangs.
+- A database that "did not stabilize after 10" attempts while the Gateway keeps writing (2026.9.5): stop the service through its service owner (for a Linux user service, `systemctl --user stop aurotrone-gateway.service`), run `aurotrone update` from a separate terminal, then start the service. Do not start a second updater if shutdown hangs.
 - Windows `mkdir ENOENT` with a `?\` segment in the snapshot path (2026.9.4 and older): use the [manual package-manager procedure](/install/updating/update-methods#alternative-manual-npm-pnpm-or-bun) once to install 2026.9.5 or later.
 - `Update snapshot cleanup could not be confirmed` (reason `candidate-snapshot-failed`): retrying repeats it and `aurotrone update repair` cannot finish it. Install the target once with the [manual npm, pnpm, or bun procedure](/install/updating/update-methods#alternative-manual-npm-pnpm-or-bun). Include `aurotrone update status --json` (with the nested `cause`) when reporting it.
 - `candidate-snapshot-failed` listing Workboard card-child rows referencing missing `workboard_cards`: stop the Gateway, run `aurotrone doctor --fix` with Workboard enabled on a build with the [Workboard repair](/reference/database-schemas/integrity-and-recovery#workboard-orphaned-card-rows), then retry.
@@ -379,9 +379,9 @@ A tracked plugin whose payload is unavailable is marked unavailable; its configu
 
 Missing configured `plugins.load.paths` produce `configured-plugin-path-unavailable`; permission, I/O, and other inspection failures produce `configured-plugin-path-inspection-failed` with the original error. Both let the update continue and preserve uninspected plugin, channel, and model settings. Restore the path or correct its `plugins.load.paths` entry (or fix permissions), then run `aurotrone doctor --fix`.
 
-An `ENOENT` path containing `o-plugin-build-` means a runtime source capture is missing. Run `aurotrone plugins reload <id>`, or reinstall the plugin if its payload also needs repair. On older releases that reject enable, uninstall, and reinstall for this, restart the Gateway through its service owner first. See [plugin source lifetime](/plugins/architecture#runtime-instance-and-source-lifetime).
+An `ENOENT` path containing `aurotrone-plugin-build-` means a runtime source capture is missing. Run `aurotrone plugins reload <id>`, or reinstall the plugin if its payload also needs repair. On older releases that reject enable, uninstall, and reinstall for this, restart the Gateway through its service owner first. See [plugin source lifetime](/plugins/architecture#runtime-instance-and-source-lifetime).
 
-Older releases can keep large `o-model-catalog-*` temporary directories. Upgrade, then run `aurotrone doctor` to inspect them; on Linux and macOS, `aurotrone doctor --fix` removes them when no other Aurotrone process is running. Do not delete captures by age. Windows host-wide legacy capture cleanup is report-only.
+Older releases can keep large `aurotrone-model-catalog-*` temporary directories. Upgrade, then run `aurotrone doctor` to inspect them; on Linux and macOS, `aurotrone doctor --fix` removes them when no other Aurotrone process is running. Do not delete captures by age. Windows host-wide legacy capture cleanup is report-only.
 
 ### Agent schema markers disagree
 
@@ -426,7 +426,7 @@ Preserve the reported source, its sanitized companion (for example `logs/config-
 
 ### Retained updater runtime
 
-An update can keep its running code in an `o-update-runtime-*` directory beside the installation or in the system temporary directory, recorded as `Runtime retained at <path>: <reason>`. A later update or `aurotrone doctor --fix` removes it once no process uses it ([Doctor checks](/cli/doctor/checks)). On a prepared-release install, `aurotrone update` runs this cleanup first unless `--timeout` is under 20 minutes; the Gateway's `update.run` and automatic updates do not. Doctor also checks the managed service's `TMPDIR`, `TMP`, and `TEMP` directories. Inside a container, cleanup keeps runtimes because host processes are not visible. A directory with this name that Aurotrone did not create is reported and never deleted. Run `aurotrone doctor --fix` before uninstalling; manual removal on Windows needs the extended-length path prefix ([Uninstall](/install/uninstall#remove-the-cli)). If Doctor cannot verify ownership or process liveness, it preserves the directory and reports why.
+An update can keep its running code in an `aurotrone-update-runtime-*` directory beside the installation or in the system temporary directory, recorded as `Runtime retained at <path>: <reason>`. A later update or `aurotrone doctor --fix` removes it once no process uses it ([Doctor checks](/cli/doctor/checks)). On a prepared-release install, `aurotrone update` runs this cleanup first unless `--timeout` is under 20 minutes; the Gateway's `update.run` and automatic updates do not. Doctor also checks the managed service's `TMPDIR`, `TMP`, and `TEMP` directories. Inside a container, cleanup keeps runtimes because host processes are not visible. A directory with this name that Aurotrone did not create is reported and never deleted. Run `aurotrone doctor --fix` before uninstalling; manual removal on Windows needs the extended-length path prefix ([Uninstall](/install/uninstall#remove-the-cli)). If Doctor cannot verify ownership or process liveness, it preserves the directory and reports why.
 
 On Proxmox LXC and other containers that refuse file cloning (`FICLONE`), updaters using `@aurotrone/fs-safe` 0.23.1 or later fall back to a guarded byte copy. Do not disable native filesystem support to bypass cloning: Doctor's state migrations require it. For the first hop from 2026.9.7 in an affected container, install a fixed release manually with npm.
 
@@ -607,13 +607,13 @@ Without a later verified update, cleanup deletes an older Doctor backup of a dat
 
 Cleanup never deletes:
 
-- Doctor cron repair backups (`o.sqlite.doctor-cron-*.bak`).
+- Doctor cron repair backups (`aurotrone.sqlite.doctor-cron-*.bak`).
 - backups without a manifest or receipt, including Doctor backups written before manifests existed and `.migrated-*` files from before receipts existed.
 - a backup whose manifest names an update run with no record.
 - anything a pending recovery or an unfinished update run references.
 - the `.databases` snapshot the latest verified update kept because its automatic restoration was unavailable, and snapshots of later updates.
 - `.databases` snapshot directories no listed update recorded (among the newest 100 updates); cleanup lists them as `orphan-database-snapshot` with their size.
-- files outside the state directory, the install root, and the release prefix, or any name the updater does not write, such as your own `o.sqlite.bak`.
+- files outside the state directory, the install root, and the release prefix, or any name the updater does not write, such as your own `aurotrone.sqlite.bak`.
 
 The update result's `recovery-artifact-cleanup` step lists what was removed with logical size and total, what was kept and why, and each file kept as `Kept: not provably ours`. To decide about those, ask your agent with `aurotrone triage`, or stop the Gateway (`aurotrone gateway stop`) and run `aurotrone update cleanup --include-unmanifested <path>`. A failed deletion is a warning and the next update retries it.
 
@@ -652,8 +652,8 @@ Older `doctor-*` directories classified as `candidate` are safe to delete by han
 For an old `.pre-startup-migration-*.bak` original that predates manifest registration, or an orphan update capture without a matching update run, opt in by exact path. Repeat the option for each path; it is never a wildcard or an automatic retention rule:
 
 ```bash
-aurotrone update cleanup --dry-run --include-unmanifested /path/to/state/state/o.sqlite.pre-startup-migration-old.bak
-aurotrone update cleanup --yes --include-unmanifested /path/to/state/state/o.sqlite.pre-startup-migration-old.bak
+aurotrone update cleanup --dry-run --include-unmanifested /path/to/state/state/aurotrone.sqlite.pre-startup-migration-old.bak
+aurotrone update cleanup --yes --include-unmanifested /path/to/state/state/aurotrone.sqlite.pre-startup-migration-old.bak
 ```
 
 Review the path, size, and irreversible rollback loss in the preview. Stop the Gateway for the selected state before applying. Opt-in does not override pending recovery references, active databases or their WAL/SHM files, file identity, owner custody, or symlink/hardlink checks. Paths outside known recovery locations are refused. Cleanup compares file contents again before removal; an in-place edit is kept, so preview again before retrying.
@@ -747,8 +747,8 @@ If the installed updater cannot read the journal, a separately installed newer
 Aurotrone provides a settlement-only path:
 
 ```bash
-node /path/to/recovery-o/dist/package-update-activation-recovery.mjs \
-  --anchor '/absolute/path/to/.o.package-activation-<key>' \
+node /path/to/recovery-aurotrone/dist/package-update-activation-recovery.mjs \
+  --anchor '/absolute/path/to/.aurotrone.package-activation-<key>' \
   --operation '<recorded-operation-id>' repair
 ```
 
@@ -770,11 +770,11 @@ receipt when saved device numbers change. From a separately installed newer
 Aurotrone, archive it while the Gateway keeps running:
 
 ```bash
-node /path/to/recovery-o/dist/package-update-activation-recovery.mjs \
-  --anchor '/absolute/path/to/.o.package-activation-<key>' \
+node /path/to/recovery-aurotrone/dist/package-update-activation-recovery.mjs \
+  --anchor '/absolute/path/to/.aurotrone.package-activation-<key>' \
   --operation '<recorded-operation-id>' status
-node /path/to/recovery-o/dist/package-update-activation-recovery.mjs \
-  --anchor '/absolute/path/to/.o.package-activation-<key>' \
+node /path/to/recovery-aurotrone/dist/package-update-activation-recovery.mjs \
+  --anchor '/absolute/path/to/.aurotrone.package-activation-<key>' \
   --operation '<recorded-operation-id>' retire
 ```
 
@@ -795,20 +795,20 @@ fails validation or secret resolution, and a corrupt recovery journal.
 ## Dev checkouts built between 2026-11-17 and 2026-11-19
 
 Some dev-channel builds of `main` from these dates put the release link under
-`git-install/lib/node_modules/o` and report version 2026.11.5. Their
+`git-install/lib/node_modules/aurotrone` and report version 2026.11.5. Their
 Gateway fails at startup when a web search provider is configured, and their
 updater never rebuilds the checkout, so after a database migration the checkout
 cannot open the migrated data.
 
 When the new release would migrate state, it stops that updater and finishes the
-update itself on Linux (systemd user service, `o-update-recovery`) and
-macOS (launchd LaunchAgent, `ai.o.update-recovery`). The updater reports
+update itself on Linux (systemd user service, `aurotrone-update-recovery`) and
+macOS (launchd LaunchAgent, `ai.aurotrone.update-recovery`). The updater reports
 that one update as failed and says how to follow it. The recovery restarts the
 Gateway on the built release, rebuilds the checkout while it serves, restarts on
 the rebuilt checkout, removes the old link, and records the outcome for
 `aurotrone update status`. Follow it with
-`systemctl --user status o-update-recovery` and
-`journalctl --user -u o-update-recovery` on Linux, or
+`systemctl --user status aurotrone-update-recovery` and
+`journalctl --user -u aurotrone-update-recovery` on Linux, or
 `<state dir>/logs/update-recovery.log` on macOS. The previous service definition
 stays beside it with the suffix `.before-update-recovery`.
 
@@ -827,7 +827,7 @@ schema versions), the update changes nothing and prints a one-line rebuild to ru
 once from the checkout. With the default state directory it reads:
 
 ```sh
-oc_link= && git pull --ff-only && aurotrone gateway stop --force && pnpm install --frozen-lockfile && pnpm build && oc_link=$(readlink "$HOME/.aurotrone/git-install/lib/node_modules/o" || true) && rm -f "$HOME/.aurotrone/git-install/lib/node_modules/o" && aurotrone gateway install --force || { [ -z "$oc_link" ] || [ -L "$HOME/.aurotrone/git-install/lib/node_modules/o" ] || ln -s "$oc_link" "$HOME/.aurotrone/git-install/lib/node_modules/o"; aurotrone gateway start; false; }
+oc_link= && git pull --ff-only && aurotrone gateway stop --force && pnpm install --frozen-lockfile && pnpm build && oc_link=$(readlink "$HOME/.aurotrone/git-install/lib/node_modules/aurotrone" || true) && rm -f "$HOME/.aurotrone/git-install/lib/node_modules/aurotrone" && aurotrone gateway install --force || { [ -z "$oc_link" ] || [ -L "$HOME/.aurotrone/git-install/lib/node_modules/aurotrone" ] || ln -s "$oc_link" "$HOME/.aurotrone/git-install/lib/node_modules/aurotrone"; aurotrone gateway start; false; }
 ```
 
 For a state directory outside `$HOME`, the printed line requires
@@ -850,9 +850,9 @@ it from a trusted Aurotrone package:
 
 ```sh
 install -d -o root -g wheel -m 0755 /usr/local/libexec/lib
-install -o root -g wheel -m 0644 /path/to/o/scripts/freebsd-service-inspect.mjs /usr/local/libexec/o-service-inspect.mjs
-install -o root -g wheel -m 0644 /path/to/o/scripts/lib/freebsd-service-discovery.mjs /usr/local/libexec/lib/freebsd-service-discovery.mjs
-(cd / && /usr/bin/env -i HOME=/ PATH=/sbin:/bin:/usr/sbin:/usr/bin LC_ALL=C /usr/local/bin/node /usr/local/libexec/o-service-inspect.mjs)
+install -o root -g wheel -m 0644 /path/to/aurotrone/scripts/freebsd-service-inspect.mjs /usr/local/libexec/aurotrone-service-inspect.mjs
+install -o root -g wheel -m 0644 /path/to/aurotrone/scripts/lib/freebsd-service-discovery.mjs /usr/local/libexec/lib/freebsd-service-discovery.mjs
+(cd / && /usr/bin/env -i HOME=/ PATH=/sbin:/bin:/usr/sbin:/usr/bin LC_ALL=C /usr/local/bin/node /usr/local/libexec/aurotrone-service-inspect.mjs)
 ```
 
 Clear the environment as shown to exclude Node preload options. The command

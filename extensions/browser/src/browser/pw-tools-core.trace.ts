@@ -1,4 +1,4 @@
-import type { SsrFPolicy } from "o/plugin-sdk/security-runtime";
+import type { SsrFPolicy } from "aurotrone/plugin-sdk/security-runtime";
 import { writeExternalFileWithinOutputRoot } from "./output-files.js";
 import { DEFAULT_TRACE_DIR } from "./paths.js";
 import { ensureContextState, getPageForTargetId } from "./pw-session.js";

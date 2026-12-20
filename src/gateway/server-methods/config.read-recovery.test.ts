@@ -6,7 +6,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { invalidateConfigGetResponseCache, readConfigGetResponse } from "../config-get-response.js";
 import { replyWithBillingRouteWarnings } from "./config-write-reply.js";
 import { configHandlers } from "./config.js";
@@ -27,7 +27,7 @@ vi.mock("./config-write-flow.js", async (importOriginal) => ({
   commitGatewayConfigWrite: write,
 }));
 vi.mock("../../secrets/runtime.js", () => ({
-  prepareSecretsRuntimeSnapshot: async ({ config }: { config: OConfig }) => ({ config }),
+  prepareSecretsRuntimeSnapshot: async ({ config }: { config: AurotroneConfig }) => ({ config }),
 }));
 vi.mock("../config-get-response.js", () => ({
   readConfigGetResponse: vi.fn(),

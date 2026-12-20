@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { OSchema } from "./zod-schema.js";
+import { AurotroneSchema } from "./zod-schema.js";
 
 function cloudProfile(profile: Record<string, unknown>) {
   return { cloudWorkers: { profiles: { development: { provider: "qa-lab", ...profile } } } };
 }
 
-describe("OSchema cloudWorkers config", () => {
+describe("AurotroneSchema cloudWorkers config", () => {
   it.each([{ "github.com/acme/app": " " }, { "github.com/acme": "development" }])(
     "rejects invalid per-project profile mappings %#",
     (projectProfiles) => {
-      expect(OSchema.safeParse({ cloudWorkers: { projectProfiles } }).success).toBe(false);
+      expect(AurotroneSchema.safeParse({ cloudWorkers: { projectProfiles } }).success).toBe(false);
     },
   );
 
@@ -21,7 +21,7 @@ describe("OSchema cloudWorkers config", () => {
       keyRef: { source: "file", provider: "default", id: "/cloud-workers/development/privateKey" },
     };
     expect(
-      OSchema.parse(cloudProfile({ provider: "static-ssh", settings })).cloudWorkers,
+      AurotroneSchema.parse(cloudProfile({ provider: "static-ssh", settings })).cloudWorkers,
     ).toStrictEqual({
       profiles: { development: { provider: "static-ssh", install: "bundle", settings } },
     });
@@ -32,10 +32,10 @@ describe("OSchema cloudWorkers config", () => {
       registry_token: { source: "store", provider: "default", id: "NPM_TOKEN" },
     };
     expect(
-      OSchema.safeParse(cloudProfile({ provider: "crabbox", settings: { setupSecrets } }))
+      AurotroneSchema.safeParse(cloudProfile({ provider: "crabbox", settings: { setupSecrets } }))
         .success,
     ).toBe(true);
-    expect(OSchema.safeParse(cloudProfile({ settings: { setupSecrets: {} } })).success).toBe(
+    expect(AurotroneSchema.safeParse(cloudProfile({ settings: { setupSecrets: {} } })).success).toBe(
       true,
     );
     for (const value of [
@@ -44,27 +44,27 @@ describe("OSchema cloudWorkers config", () => {
       { TOKEN: { source: "store", provider: "default", id: "bad-id" } },
     ]) {
       expect(
-        OSchema.safeParse(cloudProfile({ settings: { setupSecrets: value } })).success,
+        AurotroneSchema.safeParse(cloudProfile({ settings: { setupSecrets: value } })).success,
       ).toBe(false);
     }
   });
 
   it("keeps mirroring implicit and requires a finite retained-disk work window", () => {
     expect(
-      OSchema.parse(cloudProfile({})).cloudWorkers?.profiles?.development,
+      AurotroneSchema.parse(cloudProfile({})).cloudWorkers?.profiles?.development,
     ).not.toHaveProperty("workspaceDurability");
     for (const workspaceDurability of [
       { mode: "mirrored" },
       { mode: "retained-disk", computeWindowSeconds: 600 },
     ]) {
       expect(
-        OSchema.parse(cloudProfile({ workspaceDurability })).cloudWorkers?.profiles
+        AurotroneSchema.parse(cloudProfile({ workspaceDurability })).cloudWorkers?.profiles
           ?.development?.workspaceDurability,
       ).toEqual(workspaceDurability);
     }
     for (const computeWindowSeconds of [undefined, 0, -1, 1.5, Infinity, Number.MAX_SAFE_INTEGER]) {
       expect(
-        OSchema.safeParse(
+        AurotroneSchema.safeParse(
           cloudProfile({ workspaceDurability: { mode: "retained-disk", computeWindowSeconds } }),
         ).success,
       ).toBe(false);
@@ -72,18 +72,18 @@ describe("OSchema cloudWorkers config", () => {
   });
 
   it("rejects a malformed idle suspend duration", () => {
-    expect(OSchema.safeParse(cloudProfile({ suspendAfter: "-1m" })).success).toBe(false);
+    expect(AurotroneSchema.safeParse(cloudProfile({ suspendAfter: "-1m" })).success).toBe(false);
   });
 
   it("rejects non-finite provider settings", () => {
     expect(
-      OSchema.safeParse(cloudProfile({ settings: { timeout: Infinity } })).success,
+      AurotroneSchema.safeParse(cloudProfile({ settings: { timeout: Infinity } })).success,
     ).toBe(false);
   });
 
   it("rejects nested plaintext provider secrets", () => {
     expect(
-      OSchema.safeParse(cloudProfile({ settings: { auth: { apiKey: "plain-api-key" } } }))
+      AurotroneSchema.safeParse(cloudProfile({ settings: { auth: { apiKey: "plain-api-key" } } }))
         .success,
     ).toBe(false);
   });

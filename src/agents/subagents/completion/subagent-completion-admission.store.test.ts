@@ -11,9 +11,9 @@ import { hasSqliteWorkerOutcomeUnknown } from "../../../infra/sqlite-worker-cont
 import type { SqliteWorkerOperationAdmission } from "../../../infra/sqlite-worker-operation-admission.js";
 import * as workerAdmission from "../../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../../infra/sqlite-worker-owner-probe.test-support.js";
-import { closeOStateDatabaseAsync } from "../../../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../../../state/o-state-worker-context.js";
-import * as stateWorker from "../../../state/o-state-worker-store.js";
+import { closeAurotroneStateDatabaseAsync } from "../../../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
+import * as stateWorker from "../../../state/aurotrone-state-worker-store.js";
 import { forbidMainThreadSql } from "../../../test-utils/main-thread-sql-spies.test-support.js";
 import { createEnteredGate } from "../../entered-gate.test-support.js";
 import { createSubagentRunRecord } from "../../subagent-test-fixtures.test-helpers.js";
@@ -94,7 +94,7 @@ function setup(database: Parameters<Parameters<typeof withSubagentCompletionWork
   const input = records();
   seedSubagentCompletionOwner({ subagent: input.expected, databaseOptions: { database } });
   const runId = input.expected.runId;
-  const context = captureOStateWorkerContext();
+  const context = captureAurotroneStateWorkerContext();
   const admit = (assertCurrent = () => {}) =>
     admitSubagentCompletionDelivery({
       runId,
@@ -556,11 +556,11 @@ it("retains a committed wake with unreadable facts until canonical restore", asy
   await withSubagentCompletionWorkerState(async (database) => {
     const input = armRequesterWake(requesterRecords());
     seedSubagentCompletionOwner({ subagent: input.subagent, databaseOptions: { database } });
-    const runWorker = stateWorker.runOStateWorkerOperation;
+    const runWorker = stateWorker.runAurotroneStateWorkerOperation;
     let executions = 0;
     let corrupt = true;
     using _ = vi
-      .spyOn(stateWorker, "runOStateWorkerOperation")
+      .spyOn(stateWorker, "runAurotroneStateWorkerOperation")
       .mockImplementation((context, operation, options) => {
         let admission: SqliteWorkerOperationAdmission | undefined;
         const createAdmission = options?.createAdmission;
@@ -597,7 +597,7 @@ it("retains a committed wake with unreadable facts until canonical restore", asy
           },
         );
       });
-    const context = captureOStateWorkerContext();
+    const context = captureAurotroneStateWorkerContext();
     const settle = () =>
       settleRequesterCompletionBatch({
         entries: [input.subagent],
@@ -618,7 +618,7 @@ it("retains a committed wake with unreadable facts until canonical restore", asy
     expect(currentCompletionRun(input).requesterSettleWake).toBeDefined();
     await expect(settle()).rejects.toThrow(observedError);
     expect(executions).toBe(1);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     expect(() =>
       assertSubagentRegistryWriteOutcomeKnown([input.subagent.runId], context.admission),
     ).toThrow(observedError);
@@ -626,7 +626,7 @@ it("retains a committed wake with unreadable facts until canonical restore", asy
     expect(() =>
       assertSubagentRegistryWriteOutcomeKnown(
         [input.subagent.runId],
-        captureOStateWorkerContext().admission,
+        captureAurotroneStateWorkerContext().admission,
       ),
     ).not.toThrow();
     expect(subagentRuns.get(input.subagent.runId)).not.toBe(input.subagent);

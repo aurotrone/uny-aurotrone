@@ -139,7 +139,7 @@ export function validateStableCarry({
   const named = recordedReleaseDecisions(record, "Not carried from " + previous);
   const missing: string[] = [];
   const unverified: string[] = [];
-  const dir = mkdtempSync(join(tmpdir(), "o-stable-carry-"));
+  const dir = mkdtempSync(join(tmpdir(), "aurotrone-stable-carry-"));
   try {
     const env = { ...process.env, GIT_INDEX_FILE: join(dir, "index") };
     git(["read-tree", targetSha], env);

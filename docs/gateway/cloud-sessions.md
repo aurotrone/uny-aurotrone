@@ -17,7 +17,7 @@ Sessions can run in three places, and every one of them uses the same session, t
 | ----------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------- | ----------------- |
 | Gateway (default) | The host running `aurotrone gateway`                                               | Everyday sessions                                           | —                 |
 | Paired device     | Your own hardware, connected once with `aurotrone connect`                         | Spare Macs, build boxes, servers you already own            | `operator.write`  |
-| Cloud worker      | A throwaway machine leased through [Crabbox](https://github.com/o/crabbox) | Burst capacity, long jobs, isolation from your own machines | `operator.admin`  |
+| Cloud worker      | A throwaway machine leased through [Crabbox](https://github.com/aurotrone/crabbox) | Burst capacity, long jobs, isolation from your own machines | `operator.admin`  |
 
 In all remote placements, model inference stays proxied through the Gateway — provider credentials never reach the remote machine — and completed work is retained with the Gateway as accepted repository checkpoints or changes in a Gateway-source managed worktree. Aurotrone and Codex sessions can use the same destinations. Both run in `remote-exec` mode: the model loop, prompt, transcript, and tool policy stay on the Gateway, and commands and file tools run on the remote host.
 
@@ -35,7 +35,7 @@ The first preparation pins the resolved upstream commit. Accepted changes surviv
 
 Attach images and PDFs through the normal chat composer, including on later turns in an existing cloud session. The Gateway prepares native image input, including rendered pages from scanned PDFs, as it does for local sessions. Aurotrone runs the turn in the Gateway's native runner, and Codex receives image input through its Gateway-side app-server. Codex placement stages managed originals for remote file tools before execution; those temporary copies are excluded from workspace reconciliation.
 
-Raw inputs use an O-owned directory under `media/inbound/o-staged-<id>/`, with a local Git exclusion. Local and writable sandbox sessions use the same rule. Automatic input retention requires a producer-generated directory name and its intact regular `.gitignore` ownership marker; similarly named ignored project directories are not selected merely by their name. Input copies and edits remain available through workspace reconciliation, worker replacement, and managed-worktree removal and restore, but ordinary Git publication does not include them. To publish an image or document as part of the project, explicitly copy it to an ordinary project path first. Existing tracked files stay project-owned; this does not remove files from earlier commits or undo prior publication.
+Raw inputs use an Aurotrone-owned directory under `media/inbound/aurotrone-staged-<id>/`, with a local Git exclusion. Local and writable sandbox sessions use the same rule. Automatic input retention requires a producer-generated directory name and its intact regular `.gitignore` ownership marker; similarly named ignored project directories are not selected merely by their name. Input copies and edits remain available through workspace reconciliation, worker replacement, and managed-worktree removal and restore, but ordinary Git publication does not include them. To publish an image or document as part of the project, explicitly copy it to an ordinary project path first. Existing tracked files stay project-owned; this does not remove files from earlier commits or undo prior publication.
 
 Messages sent during a turn steer it the same way as in a local session, because the turn runs on the Gateway. See [queue steering](/concepts/queue-steering#runtime-boundary).
 
@@ -89,7 +89,7 @@ You do not have to pick a device. Choosing **Auto** (least-busy device) in the P
 
 If a selected device becomes ineligible before workspace preparation begins, Auto tries up to three ranked hosts after confirming that the failed allocation is fully cleaned up. It does not replay workspace setup or work already started. Node identity and command authorization remain checked throughout preparation.
 
-See [Nodes](/nodes/session-hosting#host-o-sessions) for the selection rules and [Control UI](/web/control-ui) for the picker.
+See [Nodes](/nodes/session-hosting#host-aurotrone-sessions) for the selection rules and [Control UI](/web/control-ui) for the picker.
 
 ## Sleeping and waking: idle suspension and warm images
 

@@ -55,7 +55,7 @@ it(
     };
     const connection = {
       origin,
-      clientName: "o-control-ui" as const,
+      clientName: "aurotrone-control-ui" as const,
       mode: "webchat" as const,
       scopes: ["operator.admin"],
       tlsFingerprint: new X509Certificate(TEST_TLS_CERT_PEM).fingerprint256,

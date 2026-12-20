@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { expect, vi } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { racePromiseWithAbortSignal } from "../infra/abort-signal.js";
 import { withPluginRuntimeRegistryScope } from "../plugins/runtime/gateway-request-scope.js";
-import type { OPluginApi } from "../plugins/types.js";
+import type { AurotronePluginApi } from "../plugins/types.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
 import { createDeferredWorkTracker } from "../shared/async-work-scope.test-support.js";
 import { createDeferredCore } from "../shared/deferred.js";
@@ -106,7 +106,7 @@ async function startTranscriptReloadFixtureSidecars(
   return sidecars;
 }
 
-function registerTranscriptFixture(api: OPluginApi, owner: "first" | "sibling") {
+function registerTranscriptFixture(api: AurotronePluginApi, owner: "first" | "sibling") {
   const watches: TranscriptOccupancyWatchRequest[] = [];
   const captures: TranscriptStartRequest[] = [];
   let nextCapture = createDeferredCore();
@@ -174,7 +174,7 @@ function createTranscriptFixtures() {
   };
   return {
     providers,
-    register: (api: OPluginApi, owner: "first" | "sibling") => {
+    register: (api: AurotronePluginApi, owner: "first" | "sibling") => {
       providers[owner].push(registerTranscriptFixture(api, owner));
     },
   };
@@ -193,7 +193,7 @@ export async function createTranscriptRecoveryFixture(
     cleanups: Array<() => Promise<void>>;
   },
   stateDir: string,
-  config: OConfig,
+  config: AurotroneConfig,
   options: NonNullable<Parameters<RecoveryFixtureFactory>[0]> & {
     ready?: Promise<void>;
     onlySibling?: boolean;
@@ -231,7 +231,7 @@ export async function createTranscriptRecoveryFixture(
 
 export function expectWatch(
   provider: TranscriptProvider,
-  config: OConfig,
+  config: AurotroneConfig,
   channelId: string,
   index = -1,
 ) {

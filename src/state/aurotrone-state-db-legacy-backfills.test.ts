@@ -4,16 +4,16 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import {
   repairLegacySubagentExecutionPayloads,
   repairLegacySubagentRetainedResults,
-} from "./o-state-db-legacy-backfills.js";
+} from "./aurotrone-state-db-legacy-backfills.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  repairOStateDatabaseSchema,
-} from "./o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  repairAurotroneStateDatabaseSchema,
+} from "./aurotrone-state-db.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterEach(() => {
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     cleanup();
   });
 });
@@ -52,25 +52,25 @@ function retainedResultDatabase(pending = false) {
 
 describe("Doctor historical row repair", () => {
   it("leaves retired history on open until Doctor removes it", () => {
-    const stateDir = tempDirs.make("o-retired-history-");
+    const stateDir = tempDirs.make("aurotrone-retired-history-");
     const options = { env: { AUROTRONE_STATE_DIR: stateDir } };
-    const initial = openOStateDatabase(options).db;
+    const initial = openAurotroneStateDatabase(options).db;
     const transientHistoryTable = ["database", "verifications"].join("_");
     initial.exec(`CREATE TABLE ${transientHistoryTable} (path TEXT PRIMARY KEY) STRICT;`);
     initial
       .prepare("UPDATE schema_meta SET app_version = ? WHERE meta_key = 'primary'")
       .run("2026.7.0");
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
 
-    const reopened = openOStateDatabase(options);
+    const reopened = openAurotroneStateDatabase(options);
     expect(
       reopened.db
         .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?")
         .get(transientHistoryTable),
     ).toEqual({ name: transientHistoryTable });
-    closeOStateDatabaseForTest();
-    expect(repairOStateDatabaseSchema(options).warnings).toEqual([]);
-    const repaired = openOStateDatabase(options);
+    closeAurotroneStateDatabaseForTest();
+    expect(repairAurotroneStateDatabaseSchema(options).warnings).toEqual([]);
+    const repaired = openAurotroneStateDatabase(options);
     expect(
       repaired.db
         .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?")

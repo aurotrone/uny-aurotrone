@@ -32,9 +32,9 @@ vi.mock("node:fs", async (importOriginal) => {
 });
 
 const fs = await import("node:fs");
-const { closeOStateDatabaseForTest, openOStateDatabase } =
-  await import("./o-state-db.js");
-const { ensureOStatePermissions } = await import("./o-state-db-permissions.js");
+const { closeAurotroneStateDatabaseForTest, openAurotroneStateDatabase } =
+  await import("./aurotrone-state-db.js");
+const { ensureAurotroneStatePermissions } = await import("./aurotrone-state-db-permissions.js");
 const { writeConfigMachineState } = await import("./config-machine-state-write.js");
 const { readConfigMachineState } = await import("./config-machine-state.js");
 
@@ -44,26 +44,26 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
     fault.failProbe = true;
     fault.removeSuffix = undefined;
     fault.opened = undefined;
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     cleanup();
   }),
 );
 
 function fixture(initialize = true) {
-  const env = { AUROTRONE_STATE_DIR: tempDirs.make("o-state-chmod-") };
+  const env = { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-state-chmod-") };
   const options = { env };
   if (initialize) {
-    openOStateDatabase(options);
-    closeOStateDatabaseForTest();
+    openAurotroneStateDatabase(options);
+    closeAurotroneStateDatabaseForTest();
   }
-  return { options, env, pathname: join(env.AUROTRONE_STATE_DIR, "state", "o.sqlite") };
+  return { options, env, pathname: join(env.AUROTRONE_STATE_DIR, "state", "aurotrone.sqlite") };
 }
 
 it.skipIf(process.platform === "win32")("leaves already-private metadata unchanged", () => {
   const { pathname, env } = fixture();
   const before = fs.statSync(pathname, { bigint: true });
 
-  ensureOStatePermissions(pathname, env);
+  ensureAurotroneStatePermissions(pathname, env);
 
   expect(fs.statSync(pathname, { bigint: true }).ctimeNs).toBe(before.ctimeNs);
 });
@@ -105,9 +105,9 @@ it.each([true, false])("handles EPERM with restrictive existing permissions=%s",
   fault.error = Object.assign(new Error("EPERM: chmod failed"), { code: "EPERM" });
   fault.failProbe = restrictive;
   if (restrictive) {
-    expect(openOStateDatabase(options).db.isOpen).toBe(true);
+    expect(openAurotroneStateDatabase(options).db.isOpen).toBe(true);
   } else {
-    expect(() => openOStateDatabase(options)).toThrow(/EPERM/);
+    expect(() => openAurotroneStateDatabase(options)).toThrow(/EPERM/);
   }
 });
 
@@ -118,12 +118,12 @@ it.each(["-wal", ""])("handles a database file vanishing before chmod (suffix=%s
     fs.writeFileSync(target, "");
   }
   fs.chmodSync(target, 0o644);
-  fault.removeSuffix = suffix || "o.sqlite";
+  fault.removeSuffix = suffix || "aurotrone.sqlite";
   if (suffix) {
-    ensureOStatePermissions(pathname, options.env);
+    ensureAurotroneStatePermissions(pathname, options.env);
     expect(fs.existsSync(target)).toBe(false);
-    expect(openOStateDatabase(options).db.isOpen).toBe(true);
+    expect(openAurotroneStateDatabase(options).db.isOpen).toBe(true);
   } else {
-    expect(() => openOStateDatabase(options)).toThrow(/ENOENT/);
+    expect(() => openAurotroneStateDatabase(options)).toThrow(/ENOENT/);
   }
 });

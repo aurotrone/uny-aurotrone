@@ -10,7 +10,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 describe("workspace mutations", () => {
   it("creates the file and its parents under one workspace storage effect", async () => {
-    const root = tempDirs.make("o-workspace-write-parents-");
+    const root = tempDirs.make("aurotrone-workspace-write-parents-");
     let effects = 0;
     let releases = 0;
     const { write } = hostFileTools(root, {
@@ -33,7 +33,7 @@ describe("workspace mutations", () => {
   });
 
   it("preserves a workspace file when cancelled at the worker's mutation grant", async () => {
-    const root = tempDirs.make("o-workspace-cancelled-");
+    const root = tempDirs.make("aurotrone-workspace-cancelled-");
     const filePath = path.join(root, "memory.md");
     await fs.writeFile(filePath, "original\n");
     const controller = new AbortController();
@@ -52,7 +52,7 @@ describe("workspace mutations", () => {
   });
 
   it("creates a missing workspace and writes and edits inside its literal tilde directory", async () => {
-    const fixture = tempDirs.make("o-workspace-tilde-");
+    const fixture = tempDirs.make("aurotrone-workspace-tilde-");
     const root = path.join(fixture, "workspace");
     const filePath = path.join(root, "~", "file.txt");
     const options = { workspaceOnly: true };
@@ -67,7 +67,7 @@ describe("workspace mutations", () => {
   it.runIf(process.platform !== "win32")(
     "writes through a directory symlink whose target is the workspace root",
     async () => {
-      const root = tempDirs.make("o-workspace-root-link-");
+      const root = tempDirs.make("aurotrone-workspace-root-link-");
       const alias = path.join(root, "self");
       await fs.symlink(root, alias, "dir");
       await hostFileTools(root, { workspaceOnly: true }).write("self/file.txt", "new");
@@ -81,22 +81,22 @@ describe("workspace mutations", () => {
 describe("host file paths", () => {
   it("writes and edits the same OS-home path despite AUROTRONE_HOME", async () => {
     const home = process.env.HOME ?? os.homedir();
-    const directory = tempDirs.make("o-host-home-", home);
-    const oHome = tempDirs.make("o-home-override-");
+    const directory = tempDirs.make("aurotrone-host-home-", home);
+    const aurotroneHome = tempDirs.make("aurotrone-home-override-");
     const filePath = path.join(directory, "nested", "file.txt");
     const modelPath = path.join("~", path.relative(home, filePath));
 
-    await withEnvAsync({ AUROTRONE_HOME: oHome }, async () => {
-      const tools = hostFileTools(oHome);
+    await withEnvAsync({ AUROTRONE_HOME: aurotroneHome }, async () => {
+      const tools = hostFileTools(aurotroneHome);
       await tools.write(modelPath, "original");
       await tools.edit(modelPath, "original", "replacement");
       expect(await fs.readFile(filePath, "utf8")).toBe("replacement");
-      expect(await fs.readdir(oHome)).toEqual([]);
+      expect(await fs.readdir(aurotroneHome)).toEqual([]);
     });
   });
 
   it.runIf(process.platform !== "win32")("reports the workspace escape through edit", async () => {
-    const fixture = tempDirs.make("o-edit-escape-");
+    const fixture = tempDirs.make("aurotrone-edit-escape-");
     const root = path.join(fixture, "workspace");
     const outside = path.join(fixture, "outside");
     await fs.mkdir(root);

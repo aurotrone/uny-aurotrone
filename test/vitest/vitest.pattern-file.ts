@@ -26,7 +26,7 @@ export const sharedVitestExcludePatterns: readonly string[] = Object.freeze([
   "apps/macos/.build/**",
   "**/node_modules/**",
   "**/vendor/**",
-  "dist/O.app/**",
+  "dist/Aurotrone.app/**",
   "**/._*",
   vitestLiveTestGlob,
   vitestE2eTestGlob,

@@ -2,7 +2,7 @@ import { parseStrictPositiveInteger } from "@aurotrone/normalization-core/number
 import { isVitestRuntimeEnv } from "../../infra/env.js";
 
 const DEFAULT_MAX_PREAUTH_CONNECTIONS_PER_IP = 128;
-const UNKNOWN_CLIENT_IP_BUDGET_KEY = "__o_unknown_client_ip__";
+const UNKNOWN_CLIENT_IP_BUDGET_KEY = "__aurotrone_unknown_client_ip__";
 
 export type PreauthConnectionBudget = {
   acquire(clientIp: string | undefined): boolean;

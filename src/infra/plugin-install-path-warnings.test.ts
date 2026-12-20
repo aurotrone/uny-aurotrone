@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withTempHome } from "o/plugin-sdk/test-env";
-import { repoInstallSpec } from "o/plugin-sdk/test-fixtures";
+import { withTempHome } from "aurotrone/plugin-sdk/test-env";
+import { repoInstallSpec } from "aurotrone/plugin-sdk/test-fixtures";
 import { describe, expect, it } from "vitest";
 import {
   detectPluginInstallPathIssue,
@@ -9,7 +9,7 @@ import {
 } from "./plugin-install-path-warnings.js";
 
 const MATRIX_REPO_INSTALL_COMMAND = `aurotrone plugins install ${repoInstallSpec("matrix")}`;
-const missingPath = "/tmp/o-matrix-missing";
+const missingPath = "/tmp/aurotrone-matrix-missing";
 const detect = (sourcePath: string, installPath = sourcePath) =>
   detectPluginInstallPathIssue({
     pluginId: "matrix",
@@ -40,10 +40,10 @@ describe("plugin install path warnings", () => {
     expect(issue).toEqual({
       kind: "missing-path",
       pluginId: "matrix",
-      path: "/tmp/o-matrix-missing",
+      path: "/tmp/aurotrone-matrix-missing",
     });
     expect(format(issue!)).toEqual([
-      "Matrix is installed from a custom path that no longer exists: /tmp/o-matrix-missing",
+      "Matrix is installed from a custom path that no longer exists: /tmp/aurotrone-matrix-missing",
       'Reinstall with "aurotrone plugins install @aurotrone/matrix".',
       `If you are running from a repo checkout, you can also use "${MATRIX_REPO_INSTALL_COMMAND}".`,
     ]);
@@ -82,7 +82,7 @@ describe("plugin install path warnings", () => {
         { repoInstallCommand: null },
       ),
     ).toEqual([
-      "Matrix is installed from a custom path that no longer exists: /tmp/o-matrix-missing",
+      "Matrix is installed from a custom path that no longer exists: /tmp/aurotrone-matrix-missing",
       'Reinstall with "aurotrone plugins install @aurotrone/matrix".',
     ]);
   });

@@ -5,8 +5,8 @@ import { resolveAgentEffectiveModelPrimary } from "../agents/agent-scope.js";
 import { loadAuthProfileStoreForRuntime } from "../agents/auth-profiles/store-runtime.js";
 import { createModelAuthAvailabilityResolver } from "../agents/model-auth-availability.js";
 import { writeFixtureJson } from "../cli/cli-fixtures.test-support.js";
-import { writeOConfig } from "../config/test-helpers.js";
-import type { OConfig } from "../config/types.o.js";
+import { writeAurotroneConfig } from "../config/test-helpers.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { loadCronJobsStore, resolveCronJobsStorePathFromConfig } from "../cron/store.js";
 import {
   runInitialConfigWriteHealth,
@@ -15,7 +15,7 @@ import {
 import { createUpdatePostInstallDoctorResultPath } from "../infra/update-doctor-result.js";
 import { createUpdateRun, getUpdateRun, recordUpdateRunStep } from "../infra/update-run-ledger.js";
 import { updateRunWarningMessages } from "../infra/update-run-step.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { maybeMigrateAuthProfileJsonStoresToSqlite } from "./doctor-auth-flat-profiles.js";
 import { prepareDoctorContext } from "./doctor-config-flow.test-support.js";
@@ -26,9 +26,9 @@ import { createTestModelDefinition } from "./test-runtime-config-helpers.js";
 const withDoctorConfigPreflightHome = useDoctorConfigPreflightHome("billing-route");
 const retirementStep = "finalize:doctor:model-retirement";
 
-afterEach(() => closeOStateDatabaseForTest());
+afterEach(() => closeAurotroneStateDatabaseForTest());
 
-async function expectInheritedHeartbeatAutomation(config: OConfig) {
+async function expectInheritedHeartbeatAutomation(config: AurotroneConfig) {
   const { jobs } = await loadCronJobsStore(resolveCronJobsStorePathFromConfig(config));
   const mainJobs = jobs.filter((job) => job.agentId === "main");
   expect(mainJobs).toHaveLength(1);
@@ -42,7 +42,7 @@ async function expectInheritedHeartbeatAutomation(config: OConfig) {
 async function writeBillingFixture(
   home: string,
   retiredModel: string,
-  agents: OConfig["agents"],
+  agents: AurotroneConfig["agents"],
 ) {
   const profiles = {
     "openai:default": { type: "api_key", provider: "openai", key: "synthetic-api-key" },
@@ -54,7 +54,7 @@ async function writeBillingFixture(
       expires: Date.now() + 3_600_000,
     },
   };
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     models: {
       providers: {
         openai: {
@@ -67,7 +67,7 @@ async function writeBillingFixture(
     agents,
     gateway: { mode: "local" },
   };
-  const configPath = await writeOConfig(home, config);
+  const configPath = await writeAurotroneConfig(home, config);
   const agentDir = path.join(path.dirname(configPath), "agents", "main", "agent");
   await fs.mkdir(agentDir, { recursive: true });
   await writeFixtureJson(path.join(agentDir, "auth-profiles.json"), { version: 1, profiles });
@@ -88,7 +88,7 @@ it("does not compare Decision selectors through conversational billing routes", 
       defaults: billingDefaults("gpt-5.4", "gpt-4o-mini"),
       entries: { main: { decisionModel: "openai/gpt-4o-mini" } },
     });
-    const after: OConfig = {
+    const after: AurotroneConfig = {
       ...before,
       agents: { ...before.agents, entries: { main: { decisionModel: "openai/gpt-5.6-luna" } } },
     };
@@ -97,7 +97,7 @@ it("does not compare Decision selectors through conversational billing routes", 
       prompter: { confirmAutoFix: async () => true },
     });
     expect(await collectModelBillingRouteMigrationWarnings({ before, after })).toEqual([]);
-    const withChatSelection = (config: OConfig, model: string): OConfig => ({
+    const withChatSelection = (config: AurotroneConfig, model: string): AurotroneConfig => ({
       ...config,
       agents: {
         ...config.agents,
@@ -117,12 +117,12 @@ it("does not compare Decision selectors through conversational billing routes", 
 
 it("compares credential kinds for providers without catalog billing routes", async () => {
   await withDoctorConfigPreflightHome(async (home) => {
-    const withPrimary = (model: string): OConfig => ({
+    const withPrimary = (model: string): AurotroneConfig => ({
       agents: { defaults: { model }, entries: { main: {} } },
       gateway: { mode: "local" },
     });
     const before = withPrimary("anthropic/claude-opus-4-6@anthropic:default");
-    const configPath = await writeOConfig(home, before);
+    const configPath = await writeAurotroneConfig(home, before);
     const agentDir = path.join(path.dirname(configPath), "agents", "main", "agent");
     await fs.mkdir(agentDir, { recursive: true });
     await writeFixtureJson(path.join(agentDir, "auth-profiles.json"), {

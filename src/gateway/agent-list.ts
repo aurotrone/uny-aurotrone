@@ -6,7 +6,7 @@ import { resolveAgentEntryDisplayName } from "../agents/identity.js";
 import { tryResolveLegacyCompatibilityAgentId } from "../config/legacy.default-agent-owner.js";
 import { resolveStateDir } from "../config/paths.js";
 import type { SessionScope } from "../config/sessions.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { normalizeAgentId, normalizeMainKey } from "../routing/session-key.js";
 import type { GatewayAgentKind } from "../shared/session-types.js";
 import {
@@ -15,7 +15,7 @@ import {
 } from "../state/agent-database-admission.js";
 import { getPreparedAgentDeletionDiscovery } from "../state/agent-deletion-journal-status.js";
 import { prepareAgentDatabaseDeletionSnapshotRead } from "../state/agent-deletion-journal.read.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { isReservedSystemAgentId } from "../system-agent/agent-id.js";
 
 type GatewayAgentListRow = {
@@ -45,7 +45,7 @@ async function listExistingAgentIdsFromDisk(): Promise<string[]> {
   }
 }
 
-export function resolveGatewayAgentSelectionState(cfg: OConfig): GatewayAgentSelectionState {
+export function resolveGatewayAgentSelectionState(cfg: AurotroneConfig): GatewayAgentSelectionState {
   const configuredIds = listAgentEntries(cfg).map((entry) => normalizeAgentId(entry.id));
   const soleAgentId = tryResolveDefaultAgentId(cfg);
   if (soleAgentId) {
@@ -69,7 +69,7 @@ export function resolveGatewayAgentSelectionState(cfg: OConfig): GatewayAgentSel
 }
 
 export async function listGatewayAgentsBasic(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   signal?: AbortSignal,
 ): Promise<
   GatewayAgentSelectionState & {
@@ -108,7 +108,7 @@ export async function listGatewayAgentsBasic(
   }
 
   const disposition =
-    getPreparedAgentDeletionDiscovery(resolveOStateSqlitePath()) ??
+    getPreparedAgentDeletionDiscovery(resolveAurotroneStateSqlitePath()) ??
     (await prepareAgentDatabaseDeletionSnapshotRead({}, "runtime-discovery", signal).read())
       .snapshot?.retainedDeletions;
   const retained =

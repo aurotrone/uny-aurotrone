@@ -1,4 +1,4 @@
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
 import { beforeEach } from "vitest";
 import { setDiscordRuntime } from "../runtime.js";
 

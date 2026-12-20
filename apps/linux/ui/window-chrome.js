@@ -14,12 +14,12 @@
   let errorNotice;
   let ready = !config.waitForDashboard;
   let stateRequest = 0;
-  let modalOpen = Boolean(document.AurotroneModalLayers?.size);
+  let modalOpen = Boolean(document.openAuroModalLayers?.size);
   let chromeUpdate = Promise.resolve();
   const applyState = (state) => {
     if (!enabled || !document.documentElement) return;
-    document.documentElement.classList.toggle("o-window-fullscreen", state.fullscreen);
-    document.documentElement.classList.toggle("o-window-unfocused", !state.focused);
+    document.documentElement.classList.toggle("aurotrone-window-fullscreen", state.fullscreen);
+    document.documentElement.classList.toggle("aurotrone-window-unfocused", !state.focused);
     if (maximize) {
       const label = state.maximized ? "Restore window" : "Maximize window";
       maximize.title = label;
@@ -92,7 +92,7 @@
   const drag = () => {
     if (!enabled || !press || press.defaultPrevented) return;
     if (macos) {
-      window.webkit?.messageHandlers?.oWindowDrag?.postMessage({ type: "window-drag" });
+      window.webkit?.messageHandlers?.aurotroneWindowDrag?.postMessage({ type: "window-drag" });
     } else if (press.detail > 1 && press.detail % 2 === 0) {
       void request("toggle-maximize");
     } else {
@@ -110,14 +110,14 @@
       const handlers = window.webkit.messageHandlers;
       // WebKit weakly caches its native registry wrapper; retain our adapter.
       Object.defineProperty(window, "__AUROTRONE_WINDOW_HANDLERS__", { value: handlers, configurable: true });
-      Object.defineProperty(handlers, "oWindowDrag", {
+      Object.defineProperty(handlers, "aurotroneWindowDrag", {
         value: { postMessage: drag }, configurable: true,
       });
     }
     const root = document.documentElement;
     root.dataset.nativePlatform = config.platform;
-    root.classList.add("o-native-desktop");
-    root.classList.add(dashboard ? "o-native-web-chrome" : "o-companion-chrome");
+    root.classList.add("aurotrone-native-desktop");
+    root.classList.add(dashboard ? "aurotrone-native-web-chrome" : "aurotrone-companion-chrome");
     if (dashboard) {
       const style = document.createElement("style");
       style.textContent = config.css;
@@ -129,7 +129,7 @@
     };
     if (!macos) {
       const edge = document.createElement("div");
-      edge.className = "o-window-drag-edge";
+      edge.className = "aurotrone-window-drag-edge";
       edge.setAttribute("aria-hidden", "true");
       edge.addEventListener("mousedown", startDrag);
       document.body.append(edge);
@@ -140,7 +140,7 @@
     if (!macos) {
       controls = document.createElement("div");
       controls.hidden = true;
-      controls.className = "o-window-controls";
+      controls.className = "aurotrone-window-controls";
       controls.setAttribute("role", "group");
       controls.setAttribute("aria-label", "Window controls");
       for (const [action, label, shape] of [
@@ -161,7 +161,7 @@
       document.body.append(controls);
     }
     errorNotice = document.createElement("div");
-    errorNotice.className = "o-window-error";
+    errorNotice.className = "aurotrone-window-error";
     errorNotice.setAttribute("role", "alert");
     errorNotice.hidden = true;
     document.body.append(errorNotice);

@@ -3,9 +3,9 @@ import {
   listAgentIds,
   resolveAgentConfig,
   tryResolveDefaultAgentId,
-} from "o/plugin-sdk/agent-scope-runtime";
-import type { GatewayRequestHandlerOptions } from "o/plugin-sdk/gateway-runtime";
-import type { OConfig } from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/agent-scope-runtime";
+import type { GatewayRequestHandlerOptions } from "aurotrone/plugin-sdk/gateway-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/plugin-entry";
 import type { PluginLogger, PluginRuntime } from "../api.js";
 import { VisitorAccessError } from "./errors.js";
 import type { ActiveVisitorInvitation, VisitorOnboarding } from "./grant-record.js";
@@ -31,7 +31,7 @@ export class VisitorWelcome {
   constructor(
     private readonly service: VisitorAccessService,
     private readonly gateway: WelcomeGateway,
-    private readonly config: () => OConfig,
+    private readonly config: () => AurotroneConfig,
     private readonly logger: Pick<PluginLogger, "warn">,
   ) {}
 
@@ -117,7 +117,7 @@ export class VisitorWelcome {
       const label = inviter?.label?.replace(/\s+/gu, " ").trim() || undefined;
       const greeting = [
         `Hi, I'm ${agentName(config, agentId)}.`,
-        name ? `Welcome to Aurotrone, ${name}.` : "Welcome to O.",
+        name ? `Welcome to Aurotrone, ${name}.` : "Welcome to Aurotrone.",
       ].join(" ");
       const access =
         invitation.expiresAt === null
@@ -195,7 +195,7 @@ function agentFromKey(sessionKey: string): string {
   return agentId;
 }
 
-function guestRole(config: OConfig) {
+function guestRole(config: AurotroneConfig) {
   const roles = config.gateway?.roles;
   const role = roles?.definitions[resolveVisitorRole(config)];
   if (!role) {
@@ -204,7 +204,7 @@ function guestRole(config: OConfig) {
   return role;
 }
 
-function chooseGuestAgent(config: OConfig): string {
+function chooseGuestAgent(config: AurotroneConfig): string {
   const { agents } = guestRole(config);
   const permitted = agents === "*" ? listAgentIds(config) : agents;
   const preferred = tryResolveDefaultAgentId(config);
@@ -215,7 +215,7 @@ function chooseGuestAgent(config: OConfig): string {
   return agentId;
 }
 
-function agentName(config: OConfig, agentId: string): string {
+function agentName(config: AurotroneConfig, agentId: string): string {
   const agent = resolveAgentConfig(config, agentId);
   return agent?.identity?.name?.trim() || agent?.name?.trim() || agentId;
 }
@@ -224,7 +224,7 @@ function utcMinute(epochMs: number): string {
   return `${new Date(epochMs).toISOString().slice(0, 16).replace("T", " ")} UTC`;
 }
 
-function guestCapabilities(config: OConfig, agentId: string): string[] {
+function guestCapabilities(config: AurotroneConfig, agentId: string): string[] {
   const role = guestRole(config);
   const agents =
     role.agents === "*"

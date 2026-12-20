@@ -139,7 +139,7 @@ function hold(
 }
 
 beforeEach(() => {
-  directory = fs.mkdtempSync(path.join(os.tmpdir(), "o-lifecycle-diagnostics-"));
+  directory = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-lifecycle-diagnostics-"));
   logFile = path.join(directory, "runtime.log");
   fs.writeFileSync(logFile, "");
   diagnosticsWereEnabled = diagnosticsEnabled();

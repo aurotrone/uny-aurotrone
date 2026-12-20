@@ -20,23 +20,23 @@ public struct ChatSessionsSheet: View {
         }
     }
 
-    @Bindable var viewModel: OChatViewModel
+    @Bindable var viewModel: AurotroneChatViewModel
     private let agentID: String?
     @Environment(\.dismiss) private var dismiss
     #if os(macOS)
-    @Environment(\.AurotroneChatWindowCommands) private var windowCommands
+    @Environment(\.openAuroChatWindowCommands) private var windowCommands
     private var canEditPins: Bool {
         self.windowCommands?.sessionMenuActions.canEditPins == true
     }
 
-    private func canTogglePin(_ session: OChatSessionEntry) -> Bool {
+    private func canTogglePin(_ session: AurotroneChatSessionEntry) -> Bool {
         self.windowCommands?.sessionMenuActions.canTogglePin(
             session,
             at: self.viewModel.sidebarRosterClock.gatewayDate()) == true
     }
     #else
     private let canEditPins = true
-    private func canTogglePin(_: OChatSessionEntry) -> Bool {
+    private func canTogglePin(_: AurotroneChatSessionEntry) -> Bool {
         true
     }
     #endif
@@ -44,20 +44,20 @@ public struct ChatSessionsSheet: View {
     @State private var scope: SessionScope = .active
     @State private var scopedIDs: [String] = []
     @State private var scopedOwnerRevision: Int?
-    @State private var scopedSessions: [OChatSessionEntry] = []
+    @State private var scopedSessions: [AurotroneChatSessionEntry] = []
     @State private var isLoadingScoped = false
-    @State private var renameTarget: OChatSessionEntry?
+    @State private var renameTarget: AurotroneChatSessionEntry?
     @State private var renameText = ""
     @State private var isSelecting = false
     @State private var selectedSessionKeys: Set<String> = []
     @State private var batchErrors: [String: String] = [:]
     @State private var isRunningBatch = false
     @State private var pendingBatchAction: ChatSessionBatchAction?
-    @State private var inspectedSession: OChatSessionEntry?
+    @State private var inspectedSession: AurotroneChatSessionEntry?
     @State private var isPresentingGroups = false
 
     // periphery:ignore - ChatWindowShell constructs this sheet; Xcode 27 indexing misses the reference.
-    public init(viewModel: OChatViewModel, agentID: String? = nil) {
+    public init(viewModel: AurotroneChatViewModel, agentID: String? = nil) {
         self.viewModel = viewModel
         self.agentID = agentID
     }
@@ -73,7 +73,7 @@ public struct ChatSessionsSheet: View {
         self.searchText.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    private var displayedSessions: [OChatSessionEntry] {
+    private var displayedSessions: [AurotroneChatSessionEntry] {
         guard self.usesScopedFetch else { return self.viewModel.sessions }
         if let owner = self.viewModel.sidebarData {
             guard owner.scopeRevision == self.scopedOwnerRevision else { return [] }
@@ -108,12 +108,12 @@ public struct ChatSessionsSheet: View {
                     Picker(selection: self.$scope) {
                         ForEach(SessionScope.allCases) { scope in
                             Text(scope.title)
-                                .font(OChatTypography.caption)
+                                .font(AurotroneChatTypography.caption)
                                 .tag(scope)
                         }
                     } label: {
                         Text("Scope")
-                            .font(OChatTypography.caption)
+                            .font(AurotroneChatTypography.caption)
                     }
                     .pickerStyle(.segmented)
                     .textCase(nil)
@@ -170,7 +170,7 @@ public struct ChatSessionsSheet: View {
             .onAppear {
                 if self
                     .agentID ==
-                    nil { self.viewModel.refreshSessions(limit: OChatViewModel.sessionListFetchLimit) }
+                    nil { self.viewModel.refreshSessions(limit: AurotroneChatViewModel.sessionListFetchLimit) }
             }
             .onChange(of: self.scope) {
                 self.isSelecting = false
@@ -195,7 +195,7 @@ public struct ChatSessionsSheet: View {
                         if !$0 { self.renameTarget = nil }
                     })) {
                 TextField("Thread name", text: self.$renameText)
-                    .font(OChatTypography.body)
+                    .font(AurotroneChatTypography.body)
                 Button {
                     if let target = self.renameTarget {
                         self.viewModel.renameSession(key: target.key, label: self.renameText, agentID: target.agentId)
@@ -204,13 +204,13 @@ public struct ChatSessionsSheet: View {
                     self.renameTarget = nil
                 } label: {
                     Text("Rename")
-                        .font(OChatTypography.body)
+                        .font(AurotroneChatTypography.body)
                 }
                 Button(role: .cancel) {
                     self.renameTarget = nil
                 } label: {
                     Text("Cancel")
-                        .font(OChatTypography.body)
+                        .font(AurotroneChatTypography.body)
                 }
             }
             .sheet(isPresented: self.$isPresentingGroups) {
@@ -230,7 +230,7 @@ public struct ChatSessionsSheet: View {
                 }
             } message: {
                 Text("Each selected chat will be removed from the gateway.")
-                    .font(OChatTypography.body)
+                    .font(AurotroneChatTypography.body)
             }
         }
         .modifier(ChatSessionSelectionModeModifier(isSelecting: self.isSelecting && self.scope == .active))
@@ -239,7 +239,7 @@ public struct ChatSessionsSheet: View {
     private var refreshButton: some View {
         Button {
             if self
-                .agentID == nil { self.viewModel.refreshSessions(limit: OChatViewModel.sessionListFetchLimit) }
+                .agentID == nil { self.viewModel.refreshSessions(limit: AurotroneChatViewModel.sessionListFetchLimit) }
             self.refreshScopedSessionsSoon()
         } label: {
             Image(systemName: "arrow.clockwise")
@@ -270,7 +270,7 @@ public struct ChatSessionsSheet: View {
                 self.batchErrors = [:]
             }
         }
-        .font(OChatTypography.body)
+        .font(AurotroneChatTypography.body)
     }
 
     private var emptyState: some View {
@@ -279,14 +279,14 @@ public struct ChatSessionsSheet: View {
                 ProgressView()
             } else {
                 Text(self.scope == .archived ? "No archived threads" : "No threads found")
-                    .font(OChatTypography.body)
+                    .font(AurotroneChatTypography.body)
                     .foregroundStyle(.secondary)
             }
         }
     }
 
     @ViewBuilder
-    private func sessionRow(_ session: OChatSessionEntry) -> some View {
+    private func sessionRow(_ session: AurotroneChatSessionEntry) -> some View {
         if self.isSelecting, self.scope == .active {
             self.sessionRowContent(session)
                 .tag(session.key)
@@ -295,7 +295,7 @@ public struct ChatSessionsSheet: View {
         }
     }
 
-    private func interactiveSessionRow(_ session: OChatSessionEntry) -> some View {
+    private func interactiveSessionRow(_ session: AurotroneChatSessionEntry) -> some View {
         let archiveActionTitle = LocalizedStringKey(session.isArchived
             ? String(localized: "Restore")
             : String(localized: "Archive"))
@@ -317,7 +317,7 @@ public struct ChatSessionsSheet: View {
             .swipeActions(edge: .leading, allowsFullSwipe: true) {
                 if !session.isArchived, self.canTogglePin(session) {
                     self.pinButton(session)
-                        .tint(OChatTheme.accent)
+                        .tint(AurotroneChatTheme.accent)
                 }
             }
             .swipeActions(edge: .trailing, allowsFullSwipe: false) {
@@ -326,11 +326,11 @@ public struct ChatSessionsSheet: View {
                     mainSessionKey: self.viewModel.mainSessionKey(for: session))
                 {
                     self.archiveButton(session, title: archiveActionTitle)
-                        .tint(session.isArchived ? OChatTheme.accent : OChatTheme.danger)
+                        .tint(session.isArchived ? AurotroneChatTheme.accent : AurotroneChatTheme.danger)
                 }
             }
             .chatActionContextMenu {
-                OSessionColorMenu(color: session.color) { color in
+                AurotroneSessionColorMenu(color: session.color) { color in
                     Task {
                         await self.viewModel.setSessionColor(key: session.key, color: color, agentID: session.agentId)
                         await self.refreshScopedSessionsIfNeeded(debounce: false)
@@ -389,7 +389,7 @@ public struct ChatSessionsSheet: View {
             }
     }
 
-    private func pinButton(_ session: OChatSessionEntry) -> some View {
+    private func pinButton(_ session: AurotroneChatSessionEntry) -> some View {
         #if os(macOS)
         let saved = self.windowCommands?.sessionMenuActions.isPinnedForAction(
             session,
@@ -410,7 +410,7 @@ public struct ChatSessionsSheet: View {
         }
     }
 
-    private func archiveButton(_ session: OChatSessionEntry, title: LocalizedStringKey) -> some View {
+    private func archiveButton(_ session: AurotroneChatSessionEntry, title: LocalizedStringKey) -> some View {
         Button {
             self.viewModel.setSessionArchived(session, archived: !session.isArchived)
             self.refreshScopedSessionsSoon()
@@ -419,23 +419,23 @@ public struct ChatSessionsSheet: View {
         }
     }
 
-    private func sessionRowContent(_ session: OChatSessionEntry) -> some View {
+    private func sessionRowContent(_ session: AurotroneChatSessionEntry) -> some View {
         HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(session.displayName ?? session.key)
-                    .font(OChatTypography.mono(size: 17, relativeTo: .body))
+                    .font(AurotroneChatTypography.mono(size: 17, relativeTo: .body))
                     .lineLimit(1)
                 if let updatedAt = session.updatedAt, updatedAt > 0 {
                     Text(Date(timeIntervalSince1970: updatedAt / 1000).formatted(
                         date: .abbreviated,
                         time: .shortened))
-                        .font(OChatTypography.caption)
+                        .font(AurotroneChatTypography.caption)
                         .foregroundStyle(.secondary)
                 }
                 if let error = self.batchErrors[session.key] {
                     Text(error)
-                        .font(OChatTypography.caption)
-                        .foregroundStyle(OChatTheme.danger)
+                        .font(AurotroneChatTypography.caption)
+                        .foregroundStyle(AurotroneChatTheme.danger)
                         .lineLimit(2)
                 }
             }
@@ -448,7 +448,7 @@ public struct ChatSessionsSheet: View {
             }
         }
         .overlay(alignment: .leading) {
-            OSessionColorStripe(color: session.color)
+            AurotroneSessionColorStripe(color: session.color)
                 .offset(x: -6)
         }
     }
@@ -473,7 +473,7 @@ public struct ChatSessionsSheet: View {
                 self.pendingBatchAction = .delete
             }
         }
-        .font(OChatTypography.body)
+        .font(AurotroneChatTypography.body)
         .buttonStyle(.borderless)
         .disabled(self.selectedSessionKeys.isEmpty || self.isRunningBatch)
         .padding(.horizontal, 16)

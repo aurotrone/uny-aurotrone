@@ -1,22 +1,22 @@
-import { resolveSessionAgentIdStrict } from "o/plugin-sdk/agent-scope-runtime";
-import { isPluginOwnedSessionBindingRecord } from "o/plugin-sdk/conversation-binding-runtime";
+import { resolveSessionAgentIdStrict } from "aurotrone/plugin-sdk/agent-scope-runtime";
+import { isPluginOwnedSessionBindingRecord } from "aurotrone/plugin-sdk/conversation-binding-runtime";
 import {
   resolveThreadBindingFarewellText,
   resolveThreadBindingThreadName,
   unregisterSessionBindingAdapter,
-} from "o/plugin-sdk/conversation-runtime";
-import { normalizeAccountId } from "o/plugin-sdk/routing";
+} from "aurotrone/plugin-sdk/conversation-runtime";
+import { normalizeAccountId } from "aurotrone/plugin-sdk/routing";
 import {
   getRuntimeConfigSnapshot,
-  type OConfig,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import { logVerbose } from "o/plugin-sdk/runtime-env";
+  type AurotroneConfig,
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
 import {
   normalizeOptionalString,
   normalizeOptionalStringifiedId,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { registerSessionBindingAdapterV2 } from "o/plugin-sdk/thread-bindings-runtime";
-import { warnPluginSdkDeprecation } from "o/plugin-sdk/thread-bindings-session-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { registerSessionBindingAdapterV2 } from "aurotrone/plugin-sdk/thread-bindings-runtime";
+import { warnPluginSdkDeprecation } from "aurotrone/plugin-sdk/thread-bindings-session-runtime";
 import { createDiscordRestClient } from "../client.js";
 import { getChannel } from "../internal/discord.js";
 import { getOptionalDiscordRuntime } from "../runtime.js";
@@ -86,7 +86,7 @@ function touchBindingRecord(record: ThreadBindingRecord, at: number): ThreadBind
 export async function createThreadBindingManager(input: {
   accountId?: string;
   token?: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   persist?: boolean;
   enableSweeper?: boolean;
   idleTimeoutMs?: number;

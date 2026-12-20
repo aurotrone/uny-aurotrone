@@ -5,14 +5,14 @@ import { runEmbeddedAgent } from "../agents/embedded-agent.js";
 import { makeConfiguredModel } from "../agents/test-helpers/provider-model-fixture.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { deliverQueuedSessionDelivery } from "../gateway/server-restart-sentinel.js";
 import { loadPendingSessionDelivery } from "../infra/session-delivery-queue-storage.js";
 import { enqueueUnclaimedSessionDeliveryFixture as enqueueSessionDelivery } from "../infra/session-delivery-queue.test-helpers.js";
 import { resetSystemEventsForTest } from "../infra/system-events.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 
 // mock-isolation: Only inference is synthetic; recovery, admission, and the model budget stay real.
 vi.mock("../agents/embedded-agent-runner/run.js", () => ({ runEmbeddedAgent: vi.fn() }));
@@ -30,10 +30,10 @@ afterEach(() => {
 });
 
 it("keeps legacy queued inference inert without changing its persisted payload", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { label: "restart-continuation-budget", env: { AUROTRONE_TEST_FAST: "0" } },
     async (state) => {
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: {
           entries: { main: { workspace: state.workspaceDir } },
           defaults: {
@@ -64,7 +64,7 @@ it("keeps legacy queued inference inert without changing its persisted payload",
       };
       setRuntimeConfigSnapshot(cfg);
       await state.writeConfig(cfg);
-      openOStateDatabase();
+      openAurotroneStateDatabase();
       const sessionKey = "agent:main:main";
       await replaceSessionEntry(
         { agentId: "main", sessionKey },
@@ -86,7 +86,7 @@ it("keeps legacy queued inference inert without changing its persisted payload",
           meta: { durationMs: 1 },
         };
       });
-      const queueContext = captureOStateWorkerContext();
+      const queueContext = captureAurotroneStateWorkerContext();
       for (const kind of ["systemEvent", "agentTurn"] as const) {
         model.mockClear();
         const message = `Continue interrupted ${kind} work.`;

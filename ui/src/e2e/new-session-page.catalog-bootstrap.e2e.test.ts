@@ -67,7 +67,7 @@ suite.define(() => {
       const count = async () => (await gateway.getRequests("models.list")).length;
       expect(await count()).toBe(1);
       await page.keyboard.press("ControlOrMeta+K");
-      const palette = page.locator("o-command-palette");
+      const palette = page.locator("aurotrone-command-palette");
       const input = palette.locator(".cmd-palette__input");
       await input.fill("catalog ready");
       await palette.getByRole("option", { name: /Catalog ready/ }).waitFor();

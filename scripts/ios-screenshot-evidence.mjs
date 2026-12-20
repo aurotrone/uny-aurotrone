@@ -16,10 +16,10 @@ const SCREENSHOT_NAMES = [
   "04-settings-connected",
 ];
 const SCREENSHOT_TEST_IDENTIFIERS = [
-  "OUITests/OSnapshotUITests/testReleaseControlScreenshot",
-  "OUITests/OSnapshotUITests/testReleaseChatScreenshot",
-  "OUITests/OSnapshotUITests/testReleaseAgentScreenshot",
-  "OUITests/OSnapshotUITests/testReleaseSettingsScreenshot",
+  "AurotroneUITests/AurotroneSnapshotUITests/testReleaseControlScreenshot",
+  "AurotroneUITests/AurotroneSnapshotUITests/testReleaseChatScreenshot",
+  "AurotroneUITests/AurotroneSnapshotUITests/testReleaseAgentScreenshot",
+  "AurotroneUITests/AurotroneSnapshotUITests/testReleaseSettingsScreenshot",
 ];
 const FAMILY_SPECS = {
   iphone: {

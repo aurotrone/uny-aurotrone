@@ -18,7 +18,7 @@ const { runRegisteredConfigCommand: run, withConfigFileHarness: withConfig } =
 const set = (key: string, value: string) => run(["config", "set", key, value]);
 const loggingRoot = '{"gateway":{"mode":"local"},"logging":{"$include":"logging.json"}}\n';
 const withLoggingConfig = (body: Parameters<typeof withConfig>[2]) =>
-  withConfig("o-config-include-backup-", loggingRoot, body);
+  withConfig("aurotrone-config-include-backup-", loggingRoot, body);
 function afterCall<A extends unknown[], R>(
   call: (...args: A) => R,
   after: (value: R, ...args: A) => void,
@@ -70,7 +70,7 @@ const createSnapshot = (
 describe("config backup rotation", () => {
   it("aurotrone config set keeps five recovery points and preserves manual and pre-update backups", async () => {
     const original = '{"gateway":{"mode":"local","port":19000}}\n';
-    await withConfig("o-config-backup-ring-", original, async ({ configPath }) => {
+    await withConfig("aurotrone-config-backup-ring-", original, async ({ configPath }) => {
       const readPort = async (suffix = "") => {
         const raw = await fs.readFile(`${configPath}${suffix}`, "utf-8");
         return (JSON.parse(raw) as { gateway: { port: number } }).gateway.port;
@@ -117,7 +117,7 @@ describe("config backup rotation", () => {
     const root = owner === "root";
     const original = root ? '{"gateway":{"mode":"local","port":19000}}\n' : '{"level":"info"}\n';
     await withConfig(
-      "o-config-backup-warning-",
+      "aurotrone-config-backup-warning-",
       root ? original : loggingRoot,
       async ({ configPath, tempDir }) => {
         const target = root ? configPath : path.join(tempDir, "logging.json");

@@ -2,7 +2,7 @@ import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
 import { normalizeUniqueStringEntries } from "@aurotrone/normalization-core/string-normalization";
 import { getRuntimeConfigSnapshot } from "../config/config.js";
 import { resolveMergedModelProviderConfig } from "../config/model-provider-config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   pluginProviderAuthUnavailable,
   resolveProviderAuthScope,
@@ -37,7 +37,7 @@ export type RuntimeProviderAuthLookup = {
 };
 
 export function createRuntimeProviderAuthLookup(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
   includePluginSyntheticAuth?: boolean;
@@ -99,7 +99,7 @@ function resolveRuntimeEnvApiKeyLookupOptions(params: {
 }
 
 function listProviderSyntheticAuthRefs(params: {
-  cfg: OConfig | undefined;
+  cfg: AurotroneConfig | undefined;
   provider: string;
 }): string[] {
   const refs = [params.provider];
@@ -111,7 +111,7 @@ function listProviderSyntheticAuthRefs(params: {
 }
 
 function shouldResolvePluginSyntheticAuth(params: {
-  cfg: OConfig | undefined;
+  cfg: AurotroneConfig | undefined;
   provider: string;
   runtimeLookup?: RuntimeProviderAuthLookup;
 }): boolean {
@@ -130,7 +130,7 @@ function shouldResolvePluginSyntheticAuth(params: {
 
 type RuntimeProviderAuthParams = {
   provider: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
   allowPluginSyntheticAuth?: boolean;
@@ -261,7 +261,7 @@ type SyntheticProviderAuthResolution = {
 };
 
 type SyntheticProviderAuthParams = {
-  cfg: OConfig | undefined;
+  cfg: AurotroneConfig | undefined;
   provider: string;
   modelApi?: string;
   secretSentinels?: boolean;
@@ -271,12 +271,12 @@ type SyntheticProviderAuthParams = {
 };
 
 type ResolveSyntheticProviderAuth = (
-  config: OConfig | undefined,
+  config: AurotroneConfig | undefined,
 ) => ReturnType<typeof resolveProviderSyntheticAuthWithPlugin>;
 
 function syntheticAuthLookup(
   params: SyntheticProviderAuthParams,
-  config: OConfig | undefined,
+  config: AurotroneConfig | undefined,
 ) {
   return {
     provider: params.provider,
@@ -386,7 +386,7 @@ export async function prepareSyntheticLocalProviderAuth(
   ) {
     return resolveSyntheticLocalProviderAuth(params);
   }
-  const prepare = (config: OConfig | undefined) =>
+  const prepare = (config: AurotroneConfig | undefined) =>
     prepareProviderSyntheticAuthWithPlugin({
       ...syntheticAuthLookup(params, config),
       signal: params.signal,

@@ -39,7 +39,7 @@ it("swallows failures from runtime lookup and error formatting", () => {
 });
 it("keeps the WAL retry budget stable across wall-clock jumps", () => {
   vi.useFakeTimers();
-  const databasePath = path.join(tempDirs.make("o-plugin-state-wal-"), "state.sqlite");
+  const databasePath = path.join(tempDirs.make("aurotrone-plugin-state-wal-"), "state.sqlite");
   const database = new DatabaseSync(databasePath);
   let journalModeAttempts = 0;
   const prepare = database.prepare.bind(database);

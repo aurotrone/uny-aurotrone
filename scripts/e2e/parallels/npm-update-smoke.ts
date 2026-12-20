@@ -19,9 +19,9 @@ import {
   die,
   ensureValue,
   extractPackageJsonFromTgz,
-  extractLastOVersionFromLog,
+  extractLastAurotroneVersionFromLog,
   makeTempDir,
-  packO,
+  packAurotrone,
   packageBuildCommitFromTgz,
   parsePlatformList,
   parseProvider,
@@ -29,7 +29,7 @@ import {
   repoRoot,
   resolveHostIp,
   resolveLatestVersion,
-  resolveORegistryVersion,
+  resolveAurotroneRegistryVersion,
   resolveProviderAuth,
   resolveWindowsProviderAuth,
   run,
@@ -378,7 +378,7 @@ function usage(): string {
   return `Usage: bash scripts/e2e/parallels-npm-update-smoke.sh [options]
 
 Options:
-  --package-spec <npm-spec>  Baseline npm package spec. Default: o@latest
+  --package-spec <npm-spec>  Baseline npm package spec. Default: aurotrone@latest
   --update-target <target>    Target passed to guest 'aurotrone update --tag'.
                              Default: host-served tgz packed from current checkout.
   --target-tarball <path>     Host-serve this prepared tgz for update and fresh install.
@@ -515,7 +515,7 @@ function readHarnessCheckoutVersion(): string {
   return typeof pkg.version === "string" ? pkg.version : "";
 }
 
-function AurotroneVersionFamily(version: string): string {
+function openAuroVersionFamily(version: string): string {
   return /^(\d{4}\.\d{1,2}\.\d{1,2})(?:[-.]|$)/u.exec(version.trim())?.[1] ?? "";
 }
 
@@ -601,8 +601,8 @@ export class NpmUpdateSmoke {
 
   async run(): Promise<void> {
     this.startedAt = Date.now();
-    this.runDir = await this.makeRunTempDir("o-parallels-npm-update.");
-    this.tgzDir = await this.makeRunTempDir("o-parallels-npm-update-tgz.");
+    this.runDir = await this.makeRunTempDir("aurotrone-parallels-npm-update.");
+    this.tgzDir = await this.makeRunTempDir("aurotrone-parallels-npm-update-tgz.");
     try {
       await this.runSteps();
     } finally {
@@ -617,7 +617,7 @@ export class NpmUpdateSmoke {
 
   protected async runSteps(): Promise<void> {
     this.latestVersion = resolveLatestVersion();
-    this.packageSpec = this.options.packageSpec || `o@${this.latestVersion}`;
+    this.packageSpec = this.options.packageSpec || `aurotrone@${this.latestVersion}`;
     this.currentHeadShort = run("git", ["rev-parse", "--short=7", "HEAD"]).stdout.trim();
     this.harnessCheckoutVersion = readHarnessCheckoutVersion();
     this.hostIp = resolveHostIp(this.options.hostIp ?? "");
@@ -826,7 +826,7 @@ export class NpmUpdateSmoke {
       if (!providerConfig) {
         die(`missing release smoke configuration for provider: ${this.options.provider}`);
       }
-      this.artifact = await packO({
+      this.artifact = await packAurotrone({
         destination: this.tgzDir,
         requireControlUi: true,
         requiredCompanionPackages: providerConfig.requiredCompanionPackages,
@@ -835,7 +835,7 @@ export class NpmUpdateSmoke {
       this.updateTargetEffective = this.options.updateTarget;
       this.updateExpectedNeedle = this.isExplicitPackageTarget(this.updateTargetEffective)
         ? ""
-        : resolveORegistryVersion(this.updateTargetEffective) || this.updateTargetEffective;
+        : resolveAurotroneRegistryVersion(this.updateTargetEffective) || this.updateTargetEffective;
       const metadata = this.resolveRegistryPackageMetadata(this.updateTargetEffective);
       this.updateTargetPackageVersion = metadata.version;
       this.updateTargetBuildCommit =
@@ -859,7 +859,7 @@ export class NpmUpdateSmoke {
       : this.updateTargetTarball;
     if (this.targetTarballPath) {
       this.freshTargetSpec = this.targetRegistryUrl
-        ? `o@${this.updateTargetPackageVersion}`
+        ? `aurotrone@${this.updateTargetPackageVersion}`
         : this.updateTargetTarball;
     }
     this.updateExpectedNeedle = this.targetTarballPath
@@ -905,7 +905,7 @@ export class NpmUpdateSmoke {
     if (this.isExplicitPackageTarget(target)) {
       return { gitHead: "", tarball: "", version: "" };
     }
-    const spec = target.startsWith("o@") ? target : `o@${target}`;
+    const spec = target.startsWith("aurotrone@") ? target : `aurotrone@${target}`;
     const output = run("npm", ["view", spec, "version", "dist.tarball", "gitHead", "--json"], {
       check: false,
     }).stdout;
@@ -934,7 +934,7 @@ export class NpmUpdateSmoke {
       const platform = job.platform;
       const status = (await job.promise) === 0 ? "pass" : "fail";
       this.updateStatus[platform] = status;
-      this.updateVersion[platform] = await extractLastOVersionFromLog(job.logPath);
+      this.updateVersion[platform] = await extractLastAurotroneVersionFromLog(job.logPath);
       this.recordTiming("update", job, status);
       if (status !== "pass") {
         this.dumpLogTail(job.logPath);
@@ -1037,7 +1037,7 @@ export class NpmUpdateSmoke {
     const scriptPath = this.writeGuestScript(
       this.macosVm,
       script,
-      "o-parallels-npm-update-macos",
+      "aurotrone-parallels-npm-update-macos",
       { execArgs: macosUpdateExec.execArgs, mode: "700", runCommand: runMacosHostCommand },
     );
     const cleanup = () => this.removeGuestScript(this.macosVm, scriptPath, runMacosHostCommand);
@@ -1154,7 +1154,7 @@ export class NpmUpdateSmoke {
     const scriptPath = this.writeGuestScript(
       this.linuxVm,
       script,
-      "o-parallels-npm-update-linux",
+      "aurotrone-parallels-npm-update-linux",
     );
     try {
       const status = await this.runStreamingToJobLog(
@@ -1322,11 +1322,11 @@ export class NpmUpdateSmoke {
     ) {
       return;
     }
-    const baseline = resolveORegistryVersion(this.packageSpec);
-    const target = resolveORegistryVersion(this.options.updateTarget);
+    const baseline = resolveAurotroneRegistryVersion(this.packageSpec);
+    const target = resolveAurotroneRegistryVersion(this.options.updateTarget);
     if (baseline && target && baseline === target) {
       die(
-        `--update-target ${this.options.updateTarget} resolves to o@${target}, same as baseline ${this.packageSpec}; publish or choose a newer --update-target before running VM update coverage`,
+        `--update-target ${this.options.updateTarget} resolves to aurotrone@${target}, same as baseline ${this.packageSpec}; publish or choose a newer --update-target before running VM update coverage`,
       );
     }
   }
@@ -1413,27 +1413,27 @@ export class NpmUpdateSmoke {
       return;
     }
     if (this.options.betaValidation) {
-      const version = resolveORegistryVersion(this.options.betaValidation);
+      const version = resolveAurotroneRegistryVersion(this.options.betaValidation);
       if (!version) {
         die(`could not resolve beta validation target: ${this.options.betaValidation}`);
       }
       this.options.updateTarget = version;
-      this.options.freshTargetSpec = `o@${version}`;
-      say(`Beta validation target: o@${version}`);
+      this.options.freshTargetSpec = `aurotrone@${version}`;
+      say(`Beta validation target: aurotrone@${version}`);
     } else if (
       this.options.updateTarget &&
       this.options.updateTarget !== "local-main" &&
       !this.isExplicitPackageTarget(this.options.updateTarget)
     ) {
-      const version = resolveORegistryVersion(this.options.updateTarget);
+      const version = resolveAurotroneRegistryVersion(this.options.updateTarget);
       if (version) {
         this.options.updateTarget = version;
       }
     }
 
     if (this.options.freshTargetSpec) {
-      const version = resolveORegistryVersion(this.options.freshTargetSpec);
-      this.freshTargetSpec = version ? `o@${version}` : this.options.freshTargetSpec;
+      const version = resolveAurotroneRegistryVersion(this.options.freshTargetSpec);
+      this.freshTargetSpec = version ? `aurotrone@${version}` : this.options.freshTargetSpec;
     }
   }
 
@@ -1443,13 +1443,13 @@ export class NpmUpdateSmoke {
     }
     const candidateVersion =
       this.targetTarballVersion ||
-      resolveORegistryVersion(this.freshTargetSpec || this.options.updateTarget);
-    const targetFamily = AurotroneVersionFamily(candidateVersion);
+      resolveAurotroneRegistryVersion(this.freshTargetSpec || this.options.updateTarget);
+    const targetFamily = openAuroVersionFamily(candidateVersion);
     if (!targetFamily) {
       return;
     }
     this.harnessTargetFamily = targetFamily;
-    const checkoutFamily = AurotroneVersionFamily(this.harnessCheckoutVersion);
+    const checkoutFamily = openAuroVersionFamily(this.harnessCheckoutVersion);
     if (checkoutFamily === targetFamily) {
       return;
     }

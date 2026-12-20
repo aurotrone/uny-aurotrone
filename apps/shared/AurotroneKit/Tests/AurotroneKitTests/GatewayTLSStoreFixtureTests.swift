@@ -1,5 +1,5 @@
 import Testing
-@testable import OKit
+@testable import AurotroneKit
 
 struct GatewayTLSStoreFixtureTests {
     private struct FixtureFailure: Error {}

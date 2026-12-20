@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { GatewayScheduler } from "../infra/gateway-scheduler.js";
 import type { PluginRegistry } from "../plugins/registry.js";
 import { runWithGatewayIndependentRootWorkAdmission } from "../process/gateway-work-admission.js";
@@ -13,8 +13,8 @@ export type GatewayPostReadySidecarHandle = {
     previousRegistry: PluginRegistry;
     nextRegistry: PluginRegistry;
     changedPluginIds: ReadonlySet<string>;
-    nextConfig: OConfig;
-  }) => { drain: () => Promise<void>; resume: (config: OConfig) => Awaitable<void> };
+    nextConfig: AurotroneConfig;
+  }) => { drain: () => Promise<void>; resume: (config: AurotroneConfig) => Awaitable<void> };
 };
 
 export function schedulePostReadySidecarTask(params: {

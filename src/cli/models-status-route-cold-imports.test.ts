@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterAll, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   createColdPluginConfig,
   createColdPluginFixture,
@@ -11,7 +11,7 @@ import {
 } from "../plugins/test-helpers/cold-plugin-fixtures.js";
 
 const testState = vi.hoisted(() => ({
-  config: {} as OConfig,
+  config: {} as AurotroneConfig,
   logs: [] as string[],
 }));
 
@@ -43,7 +43,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterAll);
 afterAll(() => vi.unstubAllEnvs());
 
 it("does not execute an unrelated provider plugin", async () => {
-  const tempRoot = tempDirs.make("o-models-status-route-");
+  const tempRoot = tempDirs.make("aurotrone-models-status-route-");
   const pluginRoot = path.join(tempRoot, "unrelated-provider");
   fs.mkdirSync(pluginRoot, { recursive: true });
   const fixture = createColdPluginFixture({

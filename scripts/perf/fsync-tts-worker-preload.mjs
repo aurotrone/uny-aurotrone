@@ -2,7 +2,7 @@ import fs from "node:fs";
 import { syncBuiltinESMExports } from "node:module";
 import workerThreads, { getEnvironmentData, isMainThread } from "node:worker_threads";
 
-const probe = getEnvironmentData("o.synthetic-tts-fsync");
+const probe = getEnvironmentData("aurotrone.synthetic-tts-fsync");
 if (!isMainThread && probe) {
   const control = new Int32Array(probe.control);
   const original = fs.fsyncSync;

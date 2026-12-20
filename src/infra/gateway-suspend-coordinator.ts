@@ -71,7 +71,7 @@ type GatewaySuspendCoordinatorState = {
 };
 
 const COORDINATOR_STATE = resolveGlobalSingleton(
-  Symbol.for("o.gatewaySuspendCoordinatorState"),
+  Symbol.for("aurotrone.gatewaySuspendCoordinatorState"),
   (): GatewaySuspendCoordinatorState => ({
     current: null,
     retiredForLifecycleReset: null,

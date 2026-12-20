@@ -10,7 +10,7 @@ import type { SessionAdmissionTransition } from "../../config/sessions/session-a
 import { resolveSessionKey } from "../../config/sessions/session-key.js";
 import { resolveSessionStorePathForScope } from "../../config/sessions/session-store-path.js";
 import { resolveSessionWorkStartBlock } from "../../config/sessions/session-work-start.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { SessionBindingRecord } from "../../infra/outbound/session-binding-service.js";
 import { isPluginOwnedSessionBindingRecord } from "../../plugins/conversation-binding-metadata.js";
 import { isAcpSessionKey, normalizeMainKey } from "../../routing/session-key.js";
@@ -33,7 +33,7 @@ export type InitSessionStateParams = {
   operatorAuthority?: InternalGetReplyOptions["operatorAuthority"];
   providerReviewAcknowledgment?: import("../../sessions/provider-review.js").ProviderReviewAcknowledgment;
   replyOperation?: ReplyOperation;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   commandAuthorized: boolean;
   ctx: FinalizedRuntimeMsgContext;
   expectedExistingSessionId?: string;

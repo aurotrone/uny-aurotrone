@@ -5,7 +5,7 @@ import { registerBuiltInApiProviders } from "@aurotrone/ai/providers";
 import { Type } from "typebox";
 import { beforeEach, expect, it, vi } from "vitest";
 import { sseResponse } from "../../packages/ai/src/providers/provider-stream.test-support.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { installScriptedRunnerMocks } from "./embedded-agent-runner.mock-test-support.js";
 import type {
@@ -95,10 +95,10 @@ function config(
       },
     },
     skills: { load: { watch: false } },
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
 }
 
-async function publish(cfg: OConfig) {
+async function publish(cfg: AurotroneConfig) {
   setRuntimeConfigSnapshot(cfg);
   await refreshPreparedModelRuntimeSnapshots(cfg, {
     gatewayLifecycle: true,
@@ -141,7 +141,7 @@ type TransportCase = {
   serverError?: boolean;
 };
 
-async function run(cfg: OConfig, runId: string, disableTools = true) {
+async function run(cfg: AurotroneConfig, runId: string, disableTools = true) {
   const admission = prepareSystemAgentRunAdmission(cfg, runId, "test", "transport-refresh-fixture");
   try {
     return await runEmbeddedAgent({
@@ -154,7 +154,7 @@ async function run(cfg: OConfig, runId: string, disableTools = true) {
         agentId: "test",
         sessionId: runId,
         sessionKey: `agent:test:${runId}`,
-        storePath: fixture.state.statePath("agents", "test", "agent", "o-agent.sqlite"),
+        storePath: fixture.state.statePath("agents", "test", "agent", "aurotrone-agent.sqlite"),
       },
       workspaceDir: fixture.state.workspaceDir,
       agentDir: fixture.state.agentDir("test"),

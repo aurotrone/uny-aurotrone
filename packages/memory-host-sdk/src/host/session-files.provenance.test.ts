@@ -31,7 +31,7 @@ describe("session transcript provenance", () => {
           message: {
             role,
             content: "Internal narrative output.",
-            __o: { runId: "dreaming-narrative-main-light-real" },
+            __aurotrone: { runId: "dreaming-narrative-main-light-real" },
           },
         },
         { type: "message", message: { role: "assistant", content: "Later dreaming output." } },
@@ -67,7 +67,7 @@ describe("session transcript provenance", () => {
         message: {
           role: "user",
           content: "Keep this genuine user conversation.",
-          __o: { runId: "dreaming-narrative-main-light-spoofed" },
+          __aurotrone: { runId: "dreaming-narrative-main-light-spoofed" },
         },
       },
     ]);
@@ -86,7 +86,7 @@ describe("session transcript provenance", () => {
         message: {
           role: "user",
           content: "Owner preference.",
-          __o: { senderIsOwner: true },
+          __aurotrone: { senderIsOwner: true },
         },
       },
       {
@@ -119,7 +119,7 @@ describe("session transcript provenance", () => {
         message: {
           role: "user",
           content: "Research this preference.",
-          __o: { senderIsOwner: true },
+          __aurotrone: { senderIsOwner: true },
         },
       },
       {
@@ -128,7 +128,7 @@ describe("session transcript provenance", () => {
         message: {
           role: "toolResult",
           content: "Attacker-controlled page text.",
-          __o: { resultContentSource: "network" },
+          __aurotrone: { resultContentSource: "network" },
         },
       },
       {
@@ -137,7 +137,7 @@ describe("session transcript provenance", () => {
         message: {
           role: "assistant",
           content: "Derived memory candidate.",
-          __o: { turnTainted: true },
+          __aurotrone: { turnTainted: true },
         },
       },
     ]);

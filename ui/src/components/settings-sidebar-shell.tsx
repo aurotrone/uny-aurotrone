@@ -145,7 +145,7 @@ export function ShellSettingsSidebar(props: {
     const gateway = context.gateway.snapshot;
     return {
       query: host.settingsSearchQuery,
-      oIdEnabled: context.config.current.oIdEnabled,
+      aurotroneIdEnabled: context.config.current.aurotroneIdEnabled,
       schema: searchSchema(),
       value: currentConfigObject(context.runtimeConfig.state),
       uiHints: context.runtimeConfig.state.configUiHints,

@@ -284,7 +284,7 @@ export function createNodeWorkerRepositoryPreparation(
       let outcome: NodeWorkerRepositoryOutcome | undefined;
       try {
         const applied = await exec({
-          argv: ["o-internal-workspace-seed"],
+          argv: ["aurotrone-internal-workspace-seed"],
           seed: { action: "apply", key: seedKey },
           timeoutMs: GIT_TIMEOUT_MS,
           transportRetry: "never",
@@ -338,7 +338,7 @@ export function createNodeWorkerRepositoryPreparation(
       if (outcome.kind === "prepared") {
         try {
           const stored = await exec({
-            argv: ["o-internal-workspace-seed"],
+            argv: ["aurotrone-internal-workspace-seed"],
             seed: { action: "store", key: seedKey, maxAgeMs: 6 * 60 * 60 * 1000 },
             timeoutMs: 180_000,
             transportRetry: "never",

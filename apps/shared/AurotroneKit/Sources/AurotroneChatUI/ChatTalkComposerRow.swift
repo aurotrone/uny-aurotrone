@@ -27,7 +27,7 @@ struct ChatTalkPresentation: Equatable {
     /// An access issue the person fixes in Settings.
     let offersSettings: Bool
 
-    init(control: OChatTalkControl) {
+    init(control: AurotroneChatTalkControl) {
         let heard = control.partialTranscript.trimmingCharacters(in: .whitespacesAndNewlines)
         var showsHeardWords = false
         var offersSettings = false
@@ -63,7 +63,7 @@ struct ChatTalkPresentation: Equatable {
         self.offersSettings = offersSettings
     }
 
-    static func text(for issue: OChatTalkIssue) -> String {
+    static func text(for issue: AurotroneChatTalkIssue) -> String {
         switch issue {
         case .microphoneAccess: String(localized: "No mic access")
         case .speechRecognitionAccess: String(localized: "No speech access")
@@ -77,7 +77,7 @@ struct ChatTalkPresentation: Equatable {
     }
 }
 
-extension OChatTalkControl {
+extension AurotroneChatTalkControl {
     /// The state as the Talk row says it, for any other place that names it (the chat header's VoiceOver label).
     public var statusPhrase: String {
         ChatTalkPresentation(control: self).status
@@ -89,7 +89,7 @@ extension OChatTalkControl {
 /// The call controls lead and stay in place when Stop appears on the trailing side.
 @MainActor
 struct ChatTalkComposerRow<Trailing: View>: View {
-    let control: OChatTalkControl
+    let control: AurotroneChatTalkControl
     let sessionKey: String
     let controlHeight: CGFloat
     @ViewBuilder let trailing: () -> Trailing
@@ -129,8 +129,8 @@ struct ChatTalkComposerRow<Trailing: View>: View {
             self.control.toggle(self.sessionKey)
         } label: {
             Image(systemName: "phone.down")
-                .font(OChatTypography.composerGlyph)
-                .foregroundStyle(OChatTheme.danger)
+                .font(AurotroneChatTypography.composerGlyph)
+                .foregroundStyle(AurotroneChatTheme.danger)
                 .frame(width: self.controlHeight, height: self.controlHeight)
                 .contentShape(Rectangle())
         }
@@ -147,7 +147,7 @@ struct ChatTalkComposerRow<Trailing: View>: View {
         let muted = self.control.isMicrophoneMuted
         return Button(action: toggle) {
             ChatComposerMicSymbol.image(muted: muted)
-                .font(OChatTypography.composerMicGlyph)
+                .font(AurotroneChatTypography.composerMicGlyph)
                 .foregroundStyle(CleanChatComposerMetrics.footerInk)
                 .contentTransition(.symbolEffect(.replace))
                 .frame(width: self.controlHeight, height: self.controlHeight)
@@ -166,7 +166,7 @@ struct ChatTalkComposerRow<Trailing: View>: View {
                 .frame(width: 28, height: 20)
                 .accessibilityHidden(true)
             Text(presentation.text)
-                .font(OChatTypography.body)
+                .font(AurotroneChatTypography.body)
                 .foregroundStyle(presentation.showsHeardWords ? .primary : CleanChatComposerMetrics.footerStrongInk)
                 .lineLimit(self.dynamicTypeSize.isAccessibilitySize ? 2 : 1)
                 .truncationMode(presentation.showsHeardWords ? .head : .tail)
@@ -175,7 +175,7 @@ struct ChatTalkComposerRow<Trailing: View>: View {
             if presentation.offersSettings, let openSettings = self.control.openSettings {
                 Button(action: openSettings) {
                     Text("Settings")
-                        .font(OChatTypography.body)
+                        .font(AurotroneChatTypography.body)
                         .fontWeight(.semibold)
                         .foregroundStyle(.primary)
                         .frame(minHeight: self.controlHeight)
@@ -208,7 +208,7 @@ struct ChatTalkComposerRow<Trailing: View>: View {
                 .scaleEffect(0.8)
         case .issue:
             Image(systemName: "exclamationmark.circle")
-                .font(OChatTypography.composerGlyph)
+                .font(AurotroneChatTypography.composerGlyph)
                 .foregroundStyle(CleanChatComposerMetrics.footerInk)
         }
     }
@@ -225,7 +225,7 @@ private let chatTalkNeutralPalette = TalkWaveformPalette(
 #endif
 
 #if os(iOS)
-extension OChatComposer {
+extension AurotroneChatComposer {
     /// While Talk is on, the card is the Talk surface: its row takes the draft's place in the same card.
     /// The draft stays mounted out of sight, so its text, selection and attachments are there when Talk ends.
     var cleanComposerCardContent: some View {
@@ -244,7 +244,7 @@ extension OChatComposer {
         self.composerChrome == .clean && self.talkControl?.isEnabled == true
     }
 
-    func talkRow(_ control: OChatTalkControl) -> some View {
+    func talkRow(_ control: AurotroneChatTalkControl) -> some View {
         ChatTalkComposerRow(
             control: control,
             sessionKey: self.viewModel.sessionKey,

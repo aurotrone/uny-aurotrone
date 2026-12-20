@@ -148,7 +148,7 @@ export function trustedMainPackageFixture({
     html_url: `https://github.com/aurotrone/aurotrone/actions/runs/${runId}`,
     id: Number(runId),
     path: parentPath,
-    repository: { full_name: "o/o" },
+    repository: { full_name: "aurotrone/aurotrone" },
     run_attempt: 1,
     status: "completed",
   };
@@ -187,8 +187,8 @@ export function trustedMainPackageFixture({
     head_sha: workflowSha,
     html_url: `https://github.com/aurotrone/aurotrone/actions/runs/${childRunId}`,
     id: Number(childRunId),
-    path: ".github/workflows/o-release-checks.yml",
-    repository: { full_name: "o/o" },
+    path: ".github/workflows/aurotrone-release-checks.yml",
+    repository: { full_name: "aurotrone/aurotrone" },
     run_attempt: 1,
     status: "completed",
     triggering_actor: { login: "github-actions[bot]" },
@@ -234,7 +234,7 @@ export function trustedMainPackageFixture({
       throw new Error("historical fixture must not request candidate qualification admission");
     },
     verifyReceiptRecoveryAuthority(producer: Parameters<typeof verifyReceiptRecoveryAuthority>[1]) {
-      return verifyReceiptRecoveryAuthority("o/o", producer);
+      return verifyReceiptRecoveryAuthority("aurotrone/aurotrone", producer);
     },
     revalidateQualificationAdmissionAuthority: () => {
       throw new Error("historical fixture must not request candidate admission authority");
@@ -261,7 +261,7 @@ export function trustedMainPackageFixture({
       expect(jobId).toBe(parentJob.id);
       return [
         `TARGET_SHA: ${targetSha}`,
-        `Dispatched o-release-checks.yml: ${childRun.html_url} (attempt ${childRun.run_attempt})`,
+        `Dispatched aurotrone-release-checks.yml: ${childRun.html_url} (attempt ${childRun.run_attempt})`,
       ].join("\n");
     },
     getParentJobs(requestedRunId: string) {
@@ -419,12 +419,12 @@ export function trustedMainNpmFixture(
     evidenceReuse: { requested: false },
     expected: {
       candidateRequest: buildFullReleaseCandidateRequest({
-        repository: "o/o",
+        repository: "aurotrone/aurotrone",
         targetSha: fixture.targetSha,
         toolingSha: fixture.workflowSha,
         releaseProfile,
         releaseSoak: !beta,
-        upgradeSurvivorBaseline: "o@latest",
+        upgradeSurvivorBaseline: "aurotrone@latest",
         upgradeSurvivorBaselines: "",
         upgradeSurvivorScenarios: "",
         allowFrozenTargetScenarioOmissions: false,
@@ -434,7 +434,7 @@ export function trustedMainNpmFixture(
       }),
       parentRunAttempt: 1,
       parentRunId: fixture.runId,
-      repository: "o/o",
+      repository: "aurotrone/aurotrone",
       targetSha: fixture.targetSha,
       workflowRef: "main",
       workflowSha: fixture.workflowSha,
@@ -466,7 +466,7 @@ export function trustedMainNpmFixture(
               jobs: composite.jobs,
               observedRunAttempts: [1],
               plannedRunAttempt: 1,
-              repository: "o/o",
+              repository: "aurotrone/aurotrone",
               runId: child.runId,
               triggeringActor: "github-actions[bot]",
             },

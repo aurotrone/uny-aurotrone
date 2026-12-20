@@ -70,7 +70,7 @@ describe("release plan contract", () => {
       "canonical bytes",
     );
     rejectLock(lockText.replace(/\n$/u, "\r\n"), "exactly one trailing LF");
-    rejectLock(lockText.replace("o/o", "opénauro"), "printable ASCII");
+    rejectLock(lockText.replace("aurotrone/aurotrone", "opénauro"), "printable ASCII");
   });
 
   it("rejects values that JSON.stringify would erase or coerce", () => {

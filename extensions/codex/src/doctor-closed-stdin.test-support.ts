@@ -3,9 +3,9 @@ import {
   exitCodeFromFindings,
   runDoctorLintChecks,
   type HealthCheck,
-  type OConfig,
-} from "o/plugin-sdk/health";
-import { createNonExitingRuntime } from "o/plugin-sdk/runtime-env";
+  type AurotroneConfig,
+} from "aurotrone/plugin-sdk/health";
+import { createNonExitingRuntime } from "aurotrone/plugin-sdk/runtime-env";
 import { registerCodexManagedAppServerDoctorChecks } from "./doctor.js";
 
 const command = process.argv[2];
@@ -13,7 +13,7 @@ const configJson = process.argv[3];
 if (!command || !configJson) {
   throw new Error("Missing Codex fixture command or config");
 }
-const cfg: OConfig = JSON.parse(configJson);
+const cfg: AurotroneConfig = JSON.parse(configJson);
 const checks: HealthCheck[] = [];
 registerCodexManagedAppServerDoctorChecks({
   pluginRoot: path.dirname(command),

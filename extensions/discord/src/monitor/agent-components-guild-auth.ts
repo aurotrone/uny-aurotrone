@@ -1,7 +1,7 @@
-import { resolveCommandAuthorizedFromAuthorizers } from "o/plugin-sdk/command-auth-native";
-import { isDangerousNameMatchingEnabled } from "o/plugin-sdk/dangerous-name-runtime";
-import { logVerbose } from "o/plugin-sdk/runtime-env";
-import { resolveOpenProviderRuntimeGroupPolicy } from "o/plugin-sdk/runtime-group-policy";
+import { resolveCommandAuthorizedFromAuthorizers } from "aurotrone/plugin-sdk/command-auth-native";
+import { isDangerousNameMatchingEnabled } from "aurotrone/plugin-sdk/dangerous-name-runtime";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+import { resolveOpenProviderRuntimeGroupPolicy } from "aurotrone/plugin-sdk/runtime-group-policy";
 import {
   replyUnavailableComponentInteraction,
   resolveDiscordChannelContext,

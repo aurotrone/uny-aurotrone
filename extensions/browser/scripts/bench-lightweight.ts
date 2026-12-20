@@ -6,8 +6,8 @@ import http from "node:http";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
-import { fetchWithSsrFGuard } from "o/plugin-sdk/ssrf-runtime";
-import { resolvePreferredOTmpDir } from "o/plugin-sdk/temp-path";
+import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
 
 type Engine = "chromium" | "lightpanda" | "kitesurf";
 type Distribution = "chromium" | "chromium-headless-shell" | "lightpanda";
@@ -182,9 +182,9 @@ async function main() {
       };</script></body></html>`);
   });
   try {
-    // o-temp-dir: allow isolated CLI benchmark owns and removes its scratch tree
+    // aurotrone-temp-dir: allow isolated CLI benchmark owns and removes its scratch tree
     scratch = await fs.mkdtemp(
-      path.join(resolvePreferredOTmpDir(), "o-browser-bench-"),
+      path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-browser-bench-"),
     );
     const scratchDir = scratch;
     process.env.AUROTRONE_STATE_DIR = path.join(scratchDir, "state");

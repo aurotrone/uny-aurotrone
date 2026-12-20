@@ -17,24 +17,24 @@ import {
 import * as sqliteAdmission from "../../infra/sqlite-database-admission.js";
 import { snapshotSqliteReaderMetrics } from "../../infra/sqlite-reader-metrics.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { withAgentDatabaseMaintenanceLease } from "../../state/o-agent-db-maintenance-lease.js";
-import { ensureOAgentDatabaseSchema } from "../../state/o-agent-db-schema.js";
+import { withAgentDatabaseMaintenanceLease } from "../../state/aurotrone-agent-db-maintenance-lease.js";
+import { ensureAurotroneAgentDatabaseSchema } from "../../state/aurotrone-agent-db-schema.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
-import { clearODatabaseQuarantine } from "../../state/o-quarantine-store.js";
-import { seedODatabaseQuarantine } from "../../state/o-quarantine-store.test-support.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
+import { clearAurotroneDatabaseQuarantine } from "../../state/aurotrone-quarantine-store.js";
+import { seedAurotroneDatabaseQuarantine } from "../../state/aurotrone-quarantine-store.test-support.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { createTestCheckpoint } from "../entered-gate.test-support.js";
 import { sessionScope } from "./session-manager-fixtures.test-support.js";
 import { SessionManager, type SessionMessageEntry } from "./session-manager.js";
 
 it("preflights captured rows through the worker without hydrating history on the host", () =>
-  withOTestState({ label: "prepared-compaction-worker" }, async (state) => {
+  withAurotroneTestState({ label: "prepared-compaction-worker" }, async (state) => {
     const target = makeTarget(state, "prepared-compaction");
     await upsertSessionEntryCore(target, { sessionId: target.sessionId, updatedAt: 1 });
     const source = await SessionManager.openAsync(target);
@@ -69,12 +69,12 @@ it("preflights captured rows through the worker without hydrating history on the
     }
   }));
 
-function makeTarget(state: OTestState, sessionId: string) {
-  return sessionScope(path.join(state.agentDir("main"), "o-agent.sqlite"), sessionId);
+function makeTarget(state: AurotroneTestState, sessionId: string) {
+  return sessionScope(path.join(state.agentDir("main"), "aurotrone-agent.sqlite"), sessionId);
 }
 
 it("gives concurrent compaction readers independent transcript payloads", () =>
-  withOTestState({ label: "compaction-hydration-ownership" }, async (state) => {
+  withAurotroneTestState({ label: "compaction-hydration-ownership" }, async (state) => {
     const target = makeTarget(state, "compaction-hydration");
     await upsertSessionEntryCore(target, { sessionId: target.sessionId, updatedAt: 1 });
     const source = await SessionManager.openAsync(target);
@@ -94,7 +94,7 @@ it("gives concurrent compaction readers independent transcript payloads", () =>
   }));
 
 it("preserves deferred and interleaved hydration callers through real worker reads", () =>
-  withOTestState({ label: "hydration-callers" }, async (state) => {
+  withAurotroneTestState({ label: "hydration-callers" }, async (state) => {
     const target = makeTarget(state, "attribution");
     await upsertSessionEntryCore(target, { sessionId: target.sessionId, updatedAt: 1 });
     const source = await SessionManager.openAsync(target);
@@ -156,7 +156,7 @@ it("preserves deferred and interleaved hydration callers through real worker rea
 
 for (const cancelled of ["leader", "follower"] as const) {
   it(`cancels a joined bounded hydration ${cancelled} without cancelling its peer`, ({ signal }) =>
-    withOTestState({ label: `hydration-cancel-${cancelled}` }, async (state) => {
+    withAurotroneTestState({ label: `hydration-cancel-${cancelled}` }, async (state) => {
       const target = makeTarget(state, "joined-hydration");
       await upsertSessionEntryCore(target, { sessionId: target.sessionId, updatedAt: 1 });
       const source = await SessionManager.openAsync(target);
@@ -238,7 +238,7 @@ function managerView(manager: SessionManager) {
   };
 }
 
-async function seedTranscript(state: OTestState) {
+async function seedTranscript(state: AurotroneTestState) {
   const target = makeTarget(state, "streamed-hydration");
   await upsertSessionEntryCore(target, { sessionId: target.sessionId, updatedAt: 1 });
   const source = SessionManager.open(target, "/stored");
@@ -299,14 +299,14 @@ function holdFirstChunk() {
 }
 
 it("rejects a persisted quarantine through the history worker without retargeting the manager", async () => {
-  await withOTestState({ label: "session-hydration-stream-quarantine" }, async (state) => {
+  await withAurotroneTestState({ label: "session-hydration-stream-quarantine" }, async (state) => {
     const target = makeTarget(state, "quarantined-hydration");
     await upsertSessionEntryCore(target, { sessionId: target.sessionId, updatedAt: 1 });
     SessionManager.open(target).appendMessage(makeUserMessage("quarantined history", 1));
     await waitForSessionTranscriptProjection(target);
-    await closeOAgentDatabaseByPathAsync(target.storePath);
+    await closeAurotroneAgentDatabaseByPathAsync(target.storePath);
     const reason = "synthetic persisted hydration quarantine";
-    seedODatabaseQuarantine({
+    seedAurotroneDatabaseQuarantine({
       kind: "agent",
       path: target.storePath,
       env: state.env,
@@ -333,7 +333,7 @@ it("rejects a persisted quarantine through the history worker without retargetin
       });
     } finally {
       dispatch.mockRestore();
-      expect(clearODatabaseQuarantine(target.storePath, { env: state.env })).toBe(true);
+      expect(clearAurotroneDatabaseQuarantine(target.storePath, { env: state.env })).toBe(true);
     }
   });
 });
@@ -341,14 +341,14 @@ it("rejects a persisted quarantine through the history worker without retargetin
 it.each(["UTF-16le", "UTF-16be"] as const)(
   "hydrates canonical %s transcripts with the same Unicode content as the synchronous reader",
   async (encoding) => {
-    await withOTestState({ label: "session-hydration-stream-encoding" }, async (state) => {
+    await withAurotroneTestState({ label: "session-hydration-stream-encoding" }, async (state) => {
       const target = makeTarget(state, "encoded-hydration");
       target.storePath = state.path("utf16-agent.sqlite");
       const database = new DatabaseSync(target.storePath);
       try {
         database.exec(`PRAGMA encoding = '${encoding}'`);
         await withAgentDatabaseMaintenanceLease({ env: state.env }, async () => {
-          ensureOAgentDatabaseSchema(database, {
+          ensureAurotroneAgentDatabaseSchema(database, {
             agentId: target.agentId,
             path: target.storePath,
             env: state.env,
@@ -372,7 +372,7 @@ it.each(["UTF-16le", "UTF-16be"] as const)(
 );
 
 it("hydrates events below, on, and above byte-slice boundaries without dropping their successors", async () => {
-  await withOTestState({ label: "session-hydration-stream-boundaries" }, async (state) => {
+  await withAurotroneTestState({ label: "session-hydration-stream-boundaries" }, async (state) => {
     const target = makeTarget(state, "boundary-hydration");
     await upsertSessionEntryCore(target, { sessionId: target.sessionId, updatedAt: 1 });
     const entries = SessionManager.open(target).getPersistedEntries();
@@ -399,7 +399,7 @@ it("hydrates events below, on, and above byte-slice boundaries without dropping 
 });
 
 it("hydrates one complete UTF-8 snapshot while a writer replaces rows between chunks", async () => {
-  await withOTestState({ label: "session-hydration-stream-snapshot" }, async (state) => {
+  await withAurotroneTestState({ label: "session-hydration-stream-snapshot" }, async (state) => {
     const { target, entries } = await seedTranscript(state);
     const gate = holdFirstChunk();
     const pending = SessionManager.openAsync(target);
@@ -436,10 +436,10 @@ it.each([
   { label: "malformed JSON", corrupt: "{malformed" },
   { label: "leading BOM", corrupt: "\uFEFF{}" },
 ])("preserves the manager after streaming $label", async ({ corrupt }) => {
-  await withOTestState({ label: "session-hydration-stream-failure" }, async (state) => {
+  await withAurotroneTestState({ label: "session-hydration-stream-failure" }, async (state) => {
     const { target, entries } = await seedTranscript(state);
     if (corrupt !== undefined) {
-      const database = openOAgentDatabase({ agentId: "main", path: target.storePath });
+      const database = openAurotroneAgentDatabase({ agentId: "main", path: target.storePath });
       database.db
         .prepare(
           `UPDATE transcript_events SET event_json = ?, event_zstd = NULL,

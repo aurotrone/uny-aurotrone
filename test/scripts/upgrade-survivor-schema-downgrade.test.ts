@@ -167,27 +167,27 @@ function writeStore(
 function observations(agentVersion = 7, sharedRole: "global" | "agent" = "global") {
   const root = tempDirs.make("schema-downgrade-facts-");
   const state = join(root, "state");
-  const shared = join(state, "state", "o.sqlite");
-  const agent = join(state, "agents", "ops", "agent", "o-agent.sqlite");
-  const lazy = join(state, "agents", "lazy", "agent", "o-agent.sqlite");
+  const shared = join(state, "state", "aurotrone.sqlite");
+  const agent = join(state, "agents", "ops", "agent", "aurotrone-agent.sqlite");
+  const lazy = join(state, "agents", "lazy", "agent", "aurotrone-agent.sqlite");
   writeStore(shared, "global", 4, 3);
   writeStore(agent, "agent", 6, null);
   writeStore(lazy, "agent", 6);
-  writeStore(join(state, "snapshots", "old", "o.sqlite"), "global", 1);
+  writeStore(join(state, "snapshots", "old", "aurotrone.sqlite"), "global", 1);
   const before = inspectFixtureStores(state, join(root, "before-candidate"));
   expect(before).toHaveLength(3);
   writeStore(shared, sharedRole, 5, 3);
   writeStore(agent, "agent", agentVersion, null);
   const after = inspectFixtureStores(state, join(root, "post-candidate"));
   const rollbackState = join(root, "rolled-back");
-  writeStore(join(rollbackState, "state", "o.sqlite"), "global", 5, 3);
+  writeStore(join(rollbackState, "state", "aurotrone.sqlite"), "global", 5, 3);
   writeStore(
-    join(rollbackState, "agents", "ops", "agent", "o-agent.sqlite"),
+    join(rollbackState, "agents", "ops", "agent", "aurotrone-agent.sqlite"),
     "agent",
     6,
     null,
   );
-  writeStore(join(rollbackState, "agents", "lazy", "agent", "o-agent.sqlite"), "agent", 6);
+  writeStore(join(rollbackState, "agents", "lazy", "agent", "aurotrone-agent.sqlite"), "agent", 6);
   const rolledBack = inspectFixtureStores(rollbackState, join(root, "after-rollback"));
   return { before, after, rolledBack };
 }
@@ -287,8 +287,8 @@ describe("schema downgrade controller classification", () => {
     const facts = observations();
     const relativePath =
       store === "ops"
-        ? join("agents", "ops", "agent", "o-agent.sqlite")
-        : join("state", "o.sqlite");
+        ? join("agents", "ops", "agent", "aurotrone-agent.sqlite")
+        : join("state", "aurotrone.sqlite");
     const rolledBack = facts.rolledBack.map((fact) =>
       fact.relativePath === relativePath ? { ...fact, [field]: value } : fact,
     );
@@ -308,7 +308,7 @@ describe("schema downgrade controller classification", () => {
       const facts = observations();
       const root = tempDirs.make("schema-candidate-created-");
       const state = join(root, "state");
-      writeStore(join(state, "agents", "new", "agent", "o-agent.sqlite"), "agent", 7);
+      writeStore(join(state, "agents", "new", "agent", "aurotrone-agent.sqlite"), "agent", 7);
       const created = inspectFixtureStores(state, join(root, "inspection"));
       const receipt = classifySchemaDowngrade({
         ...facts,
@@ -451,14 +451,14 @@ describe("downgrade diff selection", () => {
       ),
     ).toBe(true);
     expect(
-      needsSchemaDowngrade(manifest, manifest, ["src/state/o-agent-db-schema.ts"]),
+      needsSchemaDowngrade(manifest, manifest, ["src/state/aurotrone-agent-db-schema.ts"]),
     ).toBe(true);
     expect(
-      needsSchemaDowngrade(manifest, manifest, ["src/state/o-state-db-layout-migration.ts"]),
+      needsSchemaDowngrade(manifest, manifest, ["src/state/aurotrone-state-db-layout-migration.ts"]),
     ).toBe(true);
     expect(
       needsSchemaDowngrade(manifest, manifest, [
-        "src/state/o-state-db-layout-migration.test.ts",
+        "src/state/aurotrone-state-db-layout-migration.test.ts",
         "src/state/agent-deletion.ts",
         "package.json",
       ]),

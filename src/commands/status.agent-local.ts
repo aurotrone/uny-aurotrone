@@ -1,7 +1,7 @@
 import path from "node:path";
 import { resolveAgentWorkspaceDir } from "../agents/agent-scope.js";
 import { measureCliCommandStartup } from "../cli/command-startup-timing.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { listGatewayAgentsBasic } from "../gateway/agent-list.js";
 import { pathExists } from "../infra/fs-safe.js";
 import {
@@ -32,7 +32,7 @@ export type AgentLocalStatus = {
 export type PreparedStatusLocalSnapshot = Awaited<ReturnType<typeof collectStatusLocalSnapshot>>;
 export type AgentLocalStatusesResult = ReturnType<PreparedStatusLocalSnapshot["publish"]>;
 
-export async function collectStatusLocalSnapshot(cfg: OConfig) {
+export async function collectStatusLocalSnapshot(cfg: AurotroneConfig) {
   if (!hasAgentDatabaseAdmissions()) {
     recordAgentDatabaseAdmissions(
       await measureCliCommandStartup(

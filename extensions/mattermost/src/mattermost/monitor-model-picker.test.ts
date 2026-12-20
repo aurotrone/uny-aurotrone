@@ -1,12 +1,12 @@
-import { createChannelPairingController } from "o/plugin-sdk/channel-pairing";
+import { createChannelPairingController } from "aurotrone/plugin-sdk/channel-pairing";
 import {
   createPluginRuntimeMock,
   expectPairingReplyText,
-} from "o/plugin-sdk/channel-test-helpers";
-import { buildPairingReply } from "o/plugin-sdk/conversation-runtime";
-import { resolveAgentRoute } from "o/plugin-sdk/routing";
-import type * as SessionTranscriptRuntime from "o/plugin-sdk/session-transcript-runtime";
-import { createOTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/channel-test-helpers";
+import { buildPairingReply } from "aurotrone/plugin-sdk/conversation-runtime";
+import { resolveAgentRoute } from "aurotrone/plugin-sdk/routing";
+import type * as SessionTranscriptRuntime from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { expect, it, onTestFinished, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -24,11 +24,11 @@ const mocks = vi.hoisted(() => ({
   ),
 }));
 
-vi.mock("o/plugin-sdk/webhook-request-guards", () => ({
+vi.mock("aurotrone/plugin-sdk/webhook-request-guards", () => ({
   runDetachedWebhookWork: mocks.runDetachedWebhookWork,
 }));
 
-vi.mock("o/plugin-sdk/session-transcript-runtime", async (importOriginal) => ({
+vi.mock("aurotrone/plugin-sdk/session-transcript-runtime", async (importOriginal) => ({
   ...(await importOriginal<typeof SessionTranscriptRuntime>()),
   recordDeliveredCommandExchange: mocks.recordDeliveredCommandExchange,
 }));
@@ -309,7 +309,7 @@ it.each([
 
 it("records a DM picker against its conversation's agent", async () => {
   vi.clearAllMocks();
-  const state = await createOTestState({
+  const state = await createAurotroneTestState({
     label: "mattermost-picker-route",
     applyEnv: false,
   });

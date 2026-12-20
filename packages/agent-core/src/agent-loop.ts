@@ -33,7 +33,7 @@ import {
   getInternalSteeringQueueObserver,
   type InternalBeforeRequestHook,
 } from "./internal-hooks.js";
-import { isOSystemUpdateMessage } from "./operator-messages.js";
+import { isAurotroneSystemUpdateMessage } from "./operator-messages.js";
 import { resolveAgentReasoningOption } from "./reasoning.js";
 import type { AgentCoreStreamRuntimeDeps } from "./runtime-deps.js";
 import {
@@ -93,8 +93,8 @@ export async function runAgentLoop(
   const newMessages: AgentMessage[] = [];
   const repeatState = config.toolRepeatState ?? createToolRepeatState();
   const state = { context: { ...context, messages: [...context.messages] } };
-  const promptContext = prompts.filter(isOSystemUpdateMessage);
-  const inputPrompts = prompts.filter((message) => !isOSystemUpdateMessage(message));
+  const promptContext = prompts.filter(isAurotroneSystemUpdateMessage);
+  const inputPrompts = prompts.filter((message) => !isAurotroneSystemUpdateMessage(message));
   await emit({ type: "agent_start" });
   await emit({ type: "turn_start" });
   await commitInputMessages(inputPrompts, state.context, config, emit, newMessages, signal, () =>

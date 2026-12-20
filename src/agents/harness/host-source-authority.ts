@@ -132,7 +132,7 @@ export function bindHarnessModelExecution(
 }
 
 const retainedSources = resolveGlobalSingleton(
-  Symbol.for("o.harness.retainedSources"),
+  Symbol.for("aurotrone.harness.retainedSources"),
   () => new Set<AbortController>(),
 );
 registerAgentEventLifecycleRotationHandler("harness-retained-sources", () => {

@@ -9,9 +9,9 @@ import {
   getUpdateRun,
 } from "../infra/update-run-ledger.js";
 import { defaultRuntime } from "../runtime.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { cliRecoveryEntrypoints } from "./cli-entrypoint.test-support.js";
 import { runCliProcessChild } from "./cli-process-child.test-helpers.js";
 import { finishUpdateRun, recordUpdateRunDiagnostic } from "./daemon-cli.js";
@@ -22,12 +22,12 @@ const handoffFailure = { status: "failed", reason: "managed-service-handoff-fail
 const fail = (reason: string) => ({ status: "failed" as const, reason });
 
 afterEach(() => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.restoreAllMocks();
 });
 
 function fixture() {
-  const stateDir = tempDirs.make("o-daemon-ledger-");
+  const stateDir = tempDirs.make("aurotrone-daemon-ledger-");
   const env = {
     HOME: stateDir,
     AUROTRONE_STATE_DIR: stateDir,
@@ -130,9 +130,9 @@ it.each(["terminal", "captured"] as const)(
     const error = vi.spyOn(defaultRuntime, "error").mockImplementation(() => {});
     const captured = await finishUpdateRun(run.runId, fail("helper-first-failure"), options);
     expect(getUpdateRun(run.runId, options)?.status).toBe("failed");
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     {
-      using database = new DatabaseSync(resolveOStateSqlitePath(options.env));
+      using database = new DatabaseSync(resolveAurotroneStateSqlitePath(options.env));
       database.exec(`PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION + 1}`);
     }
     expect(() => getUpdateRun(run.runId, options)).toThrow(/newer schema/);

@@ -11,7 +11,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 const INSTALL_SMOKE = ".github/workflows/install-smoke.yml";
 const INSTALL_SMOKE_REUSABLE = ".github/workflows/install-smoke-reusable.yml";
-const RELEASE_CHECKS = ".github/workflows/o-release-checks.yml";
+const RELEASE_CHECKS = ".github/workflows/aurotrone-release-checks.yml";
 const readOnlyPermissions = { actions: "read", contents: "read", packages: "read" };
 const optInBoolean = { default: false, type: "boolean" };
 const reference = (scope: string, field: string) => `\${{ ${scope}.${field} }}`;
@@ -170,15 +170,15 @@ job.workflow_sha must be a full lowercase commit SHA`);
   const identityOutput = path.join(tempDirs.make("install-smoke-workflow-identity-"), "output");
   const runIdentity = (script: string, repository: string, sha: string) =>
     runShell(script, {
-      EXPECTED_WORKFLOW_REPOSITORY: "o/o",
+      EXPECTED_WORKFLOW_REPOSITORY: "aurotrone/aurotrone",
       GITHUB_OUTPUT: identityOutput,
       GITHUB_WORKFLOW_SHA: "a".repeat(40),
       JOB_CONTEXT: JSON.stringify({ workflow_repository: repository, workflow_sha: sha }),
     });
-  const identityResult = runIdentity(workflowIdentity.run!, "o/o", "b".repeat(40));
+  const identityResult = runIdentity(workflowIdentity.run!, "aurotrone/aurotrone", "b".repeat(40));
   expect(identityResult.status, identityResult.stderr).toBe(0);
   expect(readFileSync(identityOutput, "utf8")).toBe(
-    `workflow_repository=o/o\nworkflow_sha=${"b".repeat(40)}\n`,
+    `workflow_repository=aurotrone/aurotrone\nworkflow_sha=${"b".repeat(40)}\n`,
   );
   const workflowText = JSON.stringify(workflow);
   assertText(workflowText).excludes(`\${{ github.workflow_sha }}
@@ -215,7 +215,7 @@ needs.preflight.outputs.workflow_`);
     });
     for (const checkout of trustedCheckouts) {
       expect(checkout.with, jobName).toMatchObject({
-        repository: "o/o",
+        repository: "aurotrone/aurotrone",
         ref: "${{ github.sha }}",
         path: harnessPath,
         "fetch-depth": 1,
@@ -238,15 +238,15 @@ installer_smoke_update installer_smoke_update_image root_dockerfile_image root_d
   );
   const runResolver = (workflowRepository: string, workflowSha: string) =>
     runIdentity(candidateResolver.run!, workflowRepository, workflowSha);
-  const malformedSha = runResolver("o/o", "not-a-sha");
+  const malformedSha = runResolver("aurotrone/aurotrone", "not-a-sha");
   expect(malformedSha.status).not.toBe(0);
   expect(malformedSha.stderr).toContain("job.workflow_sha must be a full lowercase commit SHA");
-  const wrongRepository = runResolver("attacker/o", "b".repeat(40));
+  const wrongRepository = runResolver("attacker/aurotrone", "b".repeat(40));
   expect(wrongRepository.status).not.toBe(0);
   expect(wrongRepository.stderr).toContain(
     "job.workflow_repository must exactly match github.repository",
   );
-  const validIdentity = runResolver("o/o", "c".repeat(40));
+  const validIdentity = runResolver("aurotrone/aurotrone", "c".repeat(40));
   expect(validIdentity.status, validIdentity.stderr).toBe(0);
   expect(readFileSync(identityOutput, "utf8")).toContain(`sha=${"c".repeat(40)}\n`);
   const manifest = step(preflight, "Build install-smoke CI manifest");
@@ -259,7 +259,7 @@ installer_smoke_update installer_smoke_update_image root_dockerfile_image root_d
     throw new Error("Build install-smoke CI manifest must have a run script");
   }
   assertText(manifestRun)
-    .contains(`dockerfile_image="o-dockerfile-smoke-local:\${target_sha}"
+    .contains(`dockerfile_image="aurotrone-dockerfile-smoke-local:\${target_sha}"
 run_bun_global_install_smoke="$workflow_bun_global_install_smoke"
 refs/heads/extended-stable/*:refs/remotes/origin/extended-stable/*`);
   assertText(manifestRun).excludes(`event_name
@@ -298,7 +298,7 @@ it("keeps one full install path and the dependency failure gates", () => {
       expect(
         evaluateWorkflowCondition(condition, {
           eventName: "workflow_dispatch",
-          repository: "o/o",
+          repository: "aurotrone/aurotrone",
           runAttempt: 1,
           preflightResult,
           failed: true,
@@ -315,7 +315,7 @@ it.each([
 ])("retains Bun opt-in %s and frozen-target exclusion %s", (enabled, frozen, global, only) => {
   const context = {
     eventName: "workflow_dispatch" as const,
-    repository: "o/o",
+    repository: "aurotrone/aurotrone",
     runAttempt: 1,
     preflightOutputs: { run_bun_global_install_smoke: String(enabled) },
     inputs: { run_bun_only_runtime_smoke: enabled, allow_frozen_target_scenario_omissions: frozen },
@@ -432,7 +432,7 @@ attempt_json=
   );
   expect(selectedCheckout.env).toMatchObject({
     CHECKOUT_KIND: "preflight",
-    CHECKOUT_REPO: "o/o",
+    CHECKOUT_REPO: "aurotrone/aurotrone",
     CHECKOUT_REF: "${{ needs.preflight.outputs.target_sha }}",
     CHECKOUT_FALLBACK_REF: "${{ needs.preflight.outputs.target_sha }}",
     CHECKOUT_TOKEN: "",
@@ -882,9 +882,9 @@ it("passes package changelog intent only to the candidate packager", () => {
   });
   expect(packageCandidate.run).toContain("--output-name candidate.tgz");
   expect(packageCandidate.run).not.toContain("--pack-json");
-  assertText(packageCandidate.run).contains(`scripts/package-o-for-docker.mts
-grep -Fq -- '--allow-unreleased-changelog' scripts/package-o-for-docker.mts`);
-  expect(packageCandidate.run).not.toContain("[[ -f scripts/package-o-for-docker.mts ]]");
+  assertText(packageCandidate.run).contains(`scripts/package-aurotrone-for-docker.mts
+grep -Fq -- '--allow-unreleased-changelog' scripts/package-aurotrone-for-docker.mts`);
+  expect(packageCandidate.run).not.toContain("[[ -f scripts/package-aurotrone-for-docker.mts ]]");
   expect(packageCandidate.run).toContain("package_args+=(--allow-unreleased-changelog)");
   expect(JSON.stringify(job("bun_global_install_smoke"))).not.toContain(
     "AUROTRONE_BUN_GLOBAL_SMOKE_ALLOW_UNRELEASED_CHANGELOG",

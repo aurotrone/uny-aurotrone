@@ -14,7 +14,7 @@ import {
   loadSessionEntry,
   replaceSessionEntry,
 } from "../config/sessions/session-accessor.sqlite-entry.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import bootstrapExtraFilesHook from "../hooks/bundled/bootstrap-extra-files/handler.js";
 import { registerInternalHook, unregisterInternalHook } from "../hooks/internal-hooks.js";
 import * as backoff from "../infra/backoff.js";
@@ -27,13 +27,13 @@ import {
   selectStoredProjectRegistry,
 } from "../projects/project-registry.js";
 import * as writerQueue from "../shared/store-writer-queue.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.paths.js";
-import { runOAgentWriteAdmission } from "../state/o-agent-write-admission.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { runAurotroneAgentWriteAdmission } from "../state/aurotrone-agent-write-admission.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { createRequestGate } from "./server-methods.request-gate.test-support.js";
 import { commitPreparedSessionWorkspace } from "./session-lifecycle-preparation.js";
 import { prepareSessionWorktree } from "./session-worktree-preparation.js";
@@ -56,12 +56,12 @@ async function initializeWorkspace(workspace: string) {
 }
 
 it("discovers a new worktree source once while preserving its nested cwd", () =>
-  withOTestState({ label: "worktree-source-discovery" }, async (state) => {
+  withAurotroneTestState({ label: "worktree-source-discovery" }, async (state) => {
     await initializeWorkspace(state.workspaceDir);
     const relative = "..notes/app";
     const workspace = path.join(state.workspaceDir, relative);
     await fs.mkdir(workspace, { recursive: true });
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { defaults: { workspace } },
       worktreeAcceleration: false,
     };
@@ -106,13 +106,13 @@ it.each([
   { name: "configured bootstrap", sandboxRequired: false, hookEvent: "agent:bootstrap" },
   { name: "family bootstrap listener", sandboxRequired: false, hookEvent: "agent" },
 ])("finishes the $name worktree before exposing its prompt", ({ sandboxRequired, hookEvent }) =>
-  withOTestState({ label: "complete-worktree-prompt" }, async (state) => {
+  withAurotroneTestState({ label: "complete-worktree-prompt" }, async (state) => {
     const workspace = state.workspaceDir;
     await initializeWorkspace(workspace);
 
     const prompt = createRequestGate();
     const bootstrapFiles = { enabled: true, paths: ["packages/*/AGENTS.md"] };
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { defaults: { workspace } },
       worktreeAcceleration: false,
       hooks: { internal: { entries: { "bootstrap-extra-files": bootstrapFiles } } },
@@ -213,7 +213,7 @@ it.each([
 it("shares source waiting through preparation and final binding without charging protected work", async ({
   signal,
 }) => {
-  await withOTestState({ label: "worktree-source-wait-budget" }, async (state) => {
+  await withAurotroneTestState({ label: "worktree-source-wait-budget" }, async (state) => {
     const workspace = state.workspaceDir;
     await requireGit(workspace, ["init", "-b", "main"]);
     await requireGit(workspace, ["config", "user.name", "Workspace Fixture"]);
@@ -222,7 +222,7 @@ it("shares source waiting through preparation and final binding without charging
     await requireGit(workspace, ["add", "README.md"]);
     await requireGit(workspace, ["commit", "-qm", "source wait fixture"]);
     const project = await registerProjectRegistry({ path: workspace });
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { defaults: { workspace } },
       worktreeAcceleration: false,
     };
@@ -234,7 +234,7 @@ it("shares source waiting through preparation and final binding without charging
       const gate = createRequestGate();
       const settled = withProjectCheckoutLifecycle(
         project.repoRoot,
-        { context: captureOStateWorkerContext() },
+        { context: captureAurotroneStateWorkerContext() },
         gate.pause,
       );
       holders.push({ release: gate.release, settled });
@@ -339,10 +339,10 @@ it("shares source waiting through preparation and final binding without charging
   });
 });
 
-async function prepareBinding(state: OTestState, shared: boolean) {
+async function prepareBinding(state: AurotroneTestState, shared: boolean) {
   await initializeWorkspace(state.workspaceDir);
   const project = await registerProjectRegistry({ path: state.workspaceDir });
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: { defaults: { workspace: state.workspaceDir } },
     worktreeAcceleration: false,
   };
@@ -389,7 +389,7 @@ async function prepareBinding(state: OTestState, shared: boolean) {
     });
   const databasePath = shared
     ? target.storePath
-    : resolveOAgentSqlitePath({ agentId: target.agentId, env: state.env });
+    : resolveAurotroneAgentSqlitePath({ agentId: target.agentId, env: state.env });
   return { target, databasePath, prepared: prepared.value, caller, source, bind };
 }
 
@@ -399,10 +399,10 @@ it.for([
 ] as const)(
   "cancels final workspace binding on $cancellation loss before its writer releases",
   async ({ cancellation, shared }, { signal }) => {
-    await withOTestState({ label: "worktree-bind-cancellation" }, async (state) => {
+    await withAurotroneTestState({ label: "worktree-bind-cancellation" }, async (state) => {
       const fixture = await prepareBinding(state, shared);
       const held = createRequestGate();
-      const writer = runOAgentWriteAdmission(
+      const writer = runAurotroneAgentWriteAdmission(
         { agentId: fixture.target.agentId, path: fixture.databasePath },
         held.pause,
       );
@@ -443,7 +443,7 @@ it.for([
 it.for([false, true])(
   "settles a started workspace binding before releasing source custody (cancel=%s)",
   async (cancel, { signal }) => {
-    await withOTestState({ label: "worktree-bind-settlement" }, async (state) => {
+    await withAurotroneTestState({ label: "worktree-bind-settlement" }, async (state) => {
       const fixture = await prepareBinding(state, false);
       const effect = createRequestGate();
       const enqueue = writerQueue.runQueuedStoreWrite;
@@ -487,7 +487,7 @@ it.for([false, true])(
         await expect(
           withProjectCheckoutLifecycle(
             state.workspaceDir,
-            { context: captureOStateWorkerContext(), waitMs: 0 },
+            { context: captureAurotroneStateWorkerContext(), waitMs: 0 },
             async () => {},
           ),
         ).rejects.toBeInstanceOf(ProjectCheckoutBusyError);

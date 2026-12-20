@@ -1,8 +1,8 @@
 import path from "node:path";
-import { disposeRegisteredAgentHarnesses } from "o/plugin-sdk/agent-harness";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import type { QaRunnerTransportArtifacts } from "o/plugin-sdk/qa-runner-runtime";
+import { disposeRegisteredAgentHarnesses } from "aurotrone/plugin-sdk/agent-harness";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import type { QaRunnerTransportArtifacts } from "aurotrone/plugin-sdk/qa-runner-runtime";
 import { createQaGatewayChild } from "./gateway-child.js";
 import {
   formatQaScenarioFailureSuffix,
@@ -98,7 +98,7 @@ export async function runQaFlowSuiteStandard(
     const runtimePreloads = transport.createRuntimePreloads?.();
     const activeGateway = await gateway.start({
       repoRoot,
-      command: params?.sutOCommand,
+      command: params?.sutAurotroneCommand,
       providerBaseUrl: activeMock ? `${activeMock.baseUrl}/v1` : undefined,
       transport,
       transportBaseUrl: lab.listenUrl,
@@ -120,7 +120,7 @@ export async function runQaFlowSuiteStandard(
         gatewayConfigPatches.length > 0 || params?.mutateConfig
           ? (cfg) => {
               const patchedConfig = gatewayConfigPatches.length
-                ? (applyQaSuiteGatewayConfigPatches(cfg, gatewayConfigPatches) as OConfig)
+                ? (applyQaSuiteGatewayConfigPatches(cfg, gatewayConfigPatches) as AurotroneConfig)
                 : cfg;
               return params?.mutateConfig ? params.mutateConfig(patchedConfig) : patchedConfig;
             }

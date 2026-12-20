@@ -1,14 +1,14 @@
 import Foundation
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @MainActor
 struct ChatDelegatedActivityTests {
-    private static func messages(_ json: String) throws -> [OChatMessage] {
-        try JSONDecoder().decode([OChatMessage].self, from: Data(json.utf8))
+    private static func messages(_ json: String) throws -> [AurotroneChatMessage] {
+        try JSONDecoder().decode([AurotroneChatMessage].self, from: Data(json.utf8))
     }
 
-    private static func rows(_ messages: [OChatMessage]) -> [ChatTranscriptRow] {
+    private static func rows(_ messages: [AurotroneChatMessage]) -> [ChatTranscriptRow] {
         let merged = ChatTranscriptRow.mergeToolResults(in: messages.flatMap(\.ingestedMessages))
         return ChatDelegatedActivity.inserting(in: ChatTranscriptRow.build(from: merged), isVisible: { _ in true })
     }
@@ -23,20 +23,20 @@ struct ChatDelegatedActivityTests {
     @Test func `a woken settle receipt becomes one completion line that keeps each recorded outcome`() throws {
         let decoded = try Self.messages(#"""
         [
-          {"role":"user","timestamp":1000,"content":"Compare the fares","__o":{"runId":"run-1"}},
-          {"role":"assistant","timestamp":2000,"content":"Checking.","__o":{"runId":"run-1"}},
+          {"role":"user","timestamp":1000,"content":"Compare the fares","__aurotrone":{"runId":"run-1"}},
+          {"role":"assistant","timestamp":2000,"content":"Checking.","__aurotrone":{"runId":"run-1"}},
           {"role":"assistant","phase":"commentary","timestamp":20000,
            "content":[{"type":"subagent_completion"}],
            "subagentCompletions":[
              {"runId":"a","sessionKey":"agent:main:subagent:a","label":"Flights","outcome":"timeout"},
              {"runId":"b","sessionKey":"agent:main:subagent:b"},
              {"sessionKey":"agent:main:subagent:broken"}],
-           "__o":{"runId":"run-1","continuation":{"source":"subagent"}}}
+           "__aurotrone":{"runId":"run-1","continuation":{"source":"subagent"}}}
         ]
         """#)
         // The transcript cache stores decoded rows; the outcomes must survive it.
         let cached = try JSONDecoder().decode(
-            [OChatMessage].self,
+            [AurotroneChatMessage].self,
             from: JSONEncoder().encode(decoded))
         let rows = Self.rows(cached)
         let lines = Self.activities(rows)
@@ -56,15 +56,15 @@ struct ChatDelegatedActivityTests {
     @Test func `a Gateway wake names its source once and times it only from recorded times`() throws {
         let rows = try Self.rows(Self.messages(#"""
         [
-          {"role":"user","timestamp":1000,"content":"Run the tests","__o":{"runId":"run-1"}},
-          {"role":"assistant","timestamp":2000,"content":"They are running.","__o":{"runId":"run-1"}},
+          {"role":"user","timestamp":1000,"content":"Run the tests","__aurotrone":{"runId":"run-1"}},
+          {"role":"assistant","timestamp":2000,"content":"They are running.","__aurotrone":{"runId":"run-1"}},
           {"role":"assistant","timestamp":20000,"content":"All tests passed.",
-           "__o":{"runId":"run-2","continuation":{"source":"exec"}}},
+           "__aurotrone":{"runId":"run-2","continuation":{"source":"exec"}}},
           {"role":"assistant","timestamp":21000,"content":"The branch is ready.",
-           "__o":{"runId":"run-2","continuation":{"source":"exec"}}},
-          {"role":"user","timestamp":30000,"content":"Restart it","__o":{"runId":"run-3"}},
+           "__aurotrone":{"runId":"run-2","continuation":{"source":"exec"}}},
+          {"role":"user","timestamp":30000,"content":"Restart it","__aurotrone":{"runId":"run-3"}},
           {"role":"assistant","content":"Back again.",
-           "__o":{"runId":"run-4","continuation":{"source":"restart"}}}
+           "__aurotrone":{"runId":"run-4","continuation":{"source":"restart"}}}
         ]
         """#))
         let lines = Self.activities(rows)
@@ -84,14 +84,14 @@ struct ChatDelegatedActivityTests {
     @Test func `a confirmed handoff picks up at the next run and never at its own closing line`() throws {
         let rows = try Self.rows(Self.messages(#"""
         [
-          {"role":"user","timestamp":1000,"content":"Build the trail index","__o":{"runId":"run-1"}},
-          {"role":"assistant","timestamp":2000,"stopReason":"toolUse","__o":{"runId":"run-1"},"content":[
+          {"role":"user","timestamp":1000,"content":"Build the trail index","__aurotrone":{"runId":"run-1"}},
+          {"role":"assistant","timestamp":2000,"stopReason":"toolUse","__aurotrone":{"runId":"run-1"},"content":[
             {"type":"toolCall","id":"y1","name":"sessions_yield","arguments":{"waitFor":"subagents"}}]},
           {"role":"toolResult","toolCallId":"y1","toolName":"sessions_yield","timestamp":3000,"content":"Yielded.",
            "details":{"status":"yielded","acknowledgment":"I'll merge the lists when the index is ready."},
-           "__o":{"runId":"run-1","id":"yield-receipt"}},
+           "__aurotrone":{"runId":"run-1","id":"yield-receipt"}},
           {"role":"assistant","timestamp":132000,"content":"The index is ready.",
-           "__o":{"runId":"run-2","continuation":{"source":"subagent"}}}
+           "__aurotrone":{"runId":"run-2","continuation":{"source":"subagent"}}}
         ]
         """#))
         let lines = Self.activities(rows)
@@ -107,12 +107,12 @@ struct ChatDelegatedActivityTests {
     @Test func `a message from the person ends a pending handoff`() throws {
         let rows = try Self.rows(Self.messages(#"""
         [
-          {"role":"assistant","timestamp":2000,"stopReason":"toolUse","__o":{"runId":"run-1"},"content":[
+          {"role":"assistant","timestamp":2000,"stopReason":"toolUse","__aurotrone":{"runId":"run-1"},"content":[
             {"type":"toolCall","id":"y1","name":"sessions_yield","arguments":{"waitFor":"subagents"}}]},
           {"role":"toolResult","toolCallId":"y1","toolName":"sessions_yield","timestamp":3000,"content":"Yielded.",
-           "details":{"status":"yielded"},"__o":{"runId":"run-1"}},
-          {"role":"user","timestamp":4000,"content":"Something else","__o":{"runId":"run-2"}},
-          {"role":"assistant","timestamp":5000,"content":"Sure.","__o":{"runId":"run-2"}}
+           "details":{"status":"yielded"},"__aurotrone":{"runId":"run-1"}},
+          {"role":"user","timestamp":4000,"content":"Something else","__aurotrone":{"runId":"run-2"}},
+          {"role":"assistant","timestamp":5000,"content":"Sure.","__aurotrone":{"runId":"run-2"}}
         ]
         """#))
         #expect(Self.activities(rows).isEmpty)
@@ -121,12 +121,12 @@ struct ChatDelegatedActivityTests {
     @Test func `a wake recorded on a hidden row still explains the next visible reply`() throws {
         let messages = try Self.messages(#"""
         [
-          {"role":"user","timestamp":1000,"content":"Run the tests","__o":{"runId":"run-1"}},
-          {"role":"assistant","timestamp":2000,"content":"They are running.","__o":{"runId":"run-1"}},
+          {"role":"user","timestamp":1000,"content":"Run the tests","__aurotrone":{"runId":"run-1"}},
+          {"role":"assistant","timestamp":2000,"content":"They are running.","__aurotrone":{"runId":"run-1"}},
           {"role":"assistant","timestamp":20000,"stopReason":"toolUse","content":[
             {"type":"toolCall","id":"r1","name":"read","arguments":{"path":"report.txt"}}],
-           "__o":{"runId":"run-2","id":"carrier","continuation":{"source":"exec"}}},
-          {"role":"assistant","timestamp":25000,"content":"All tests passed.","__o":{"runId":"run-2"}}
+           "__aurotrone":{"runId":"run-2","id":"carrier","continuation":{"source":"exec"}}},
+          {"role":"assistant","timestamp":25000,"content":"All tests passed.","__aurotrone":{"runId":"run-2"}}
         ]
         """#)
         let merged = ChatTranscriptRow.mergeToolResults(in: messages.flatMap(\.ingestedMessages))
@@ -145,13 +145,13 @@ struct ChatDelegatedActivityTests {
     @Test func `a handoff picked up by a background command keeps both facts`() throws {
         let rows = try Self.rows(Self.messages(#"""
         [
-          {"role":"user","timestamp":1000,"content":"Build and report","__o":{"runId":"run-1"}},
-          {"role":"assistant","timestamp":2000,"stopReason":"toolUse","__o":{"runId":"run-1"},"content":[
+          {"role":"user","timestamp":1000,"content":"Build and report","__aurotrone":{"runId":"run-1"}},
+          {"role":"assistant","timestamp":2000,"stopReason":"toolUse","__aurotrone":{"runId":"run-1"},"content":[
             {"type":"toolCall","id":"y1","name":"sessions_yield","arguments":{}}]},
           {"role":"toolResult","toolCallId":"y1","toolName":"sessions_yield","timestamp":3000,"content":"Yielded.",
-           "details":{"status":"yielded"},"__o":{"runId":"run-1"}},
+           "details":{"status":"yielded"},"__aurotrone":{"runId":"run-1"}},
           {"role":"assistant","timestamp":62000,"content":"The build finished.",
-           "__o":{"runId":"run-2","continuation":{"source":"exec"}}}
+           "__aurotrone":{"runId":"run-2","continuation":{"source":"exec"}}}
         ]
         """#))
         let lines = Self.activities(rows)
@@ -162,14 +162,14 @@ struct ChatDelegatedActivityTests {
 
     @Test func `a partial child list names no handoff sessions`() {
         let rows = [
-            OChatSessionEntry(key: "subagent:a", status: "running", startedAt: 1500),
-            OChatSessionEntry(key: "subagent:b", status: "running", startedAt: 1600),
+            AurotroneChatSessionEntry(key: "subagent:a", status: "running", startedAt: 1500),
+            AurotroneChatSessionEntry(key: "subagent:b", status: "running", startedAt: 1600),
         ]
         var partial = ChatActivityChildren()
-        partial.receive(OChatChildSessionsResult(rows: Array(rows.prefix(1)), isComplete: false))
+        partial.receive(AurotroneChatChildSessionsResult(rows: Array(rows.prefix(1)), isComplete: false))
         #expect(ChatDelegatedActivity.handoffChildren(partial, from: 2000, to: 9000).isEmpty)
         var complete = ChatActivityChildren()
-        complete.receive(OChatChildSessionsResult(rows: rows, isComplete: true))
+        complete.receive(AurotroneChatChildSessionsResult(rows: rows, isComplete: true))
         #expect(Set(ChatDelegatedActivity.handoffChildren(complete, from: 2000, to: 9000).map(\.key)) ==
             ["subagent:a", "subagent:b"])
     }

@@ -1,4 +1,4 @@
-package ai.o.app.gateway
+package ai.aurotrone.app.gateway
 
 import android.net.DnsResolver
 import android.net.Network
@@ -78,9 +78,9 @@ class GatewayDiscoveryTest {
       assertEquals("Study Gateway", endpoint.name)
       assertEquals(
         listOf(
-          "_o-gw._tcp.example.test." to Type.PTR,
-          "Desk._o-gw._tcp.example.test." to Type.SRV,
-          "Desk._o-gw._tcp.example.test." to Type.TXT,
+          "_aurotrone-gw._tcp.example.test." to Type.PTR,
+          "Desk._aurotrone-gw._tcp.example.test." to Type.SRV,
+          "Desk._aurotrone-gw._tcp.example.test." to Type.TXT,
         ),
         dns.queries.toList(),
       )
@@ -373,7 +373,7 @@ class GatewayDiscoveryTest {
     discoverGateway(
       NsdServiceInfo().apply {
         serviceName = "Gateway"
-        serviceType = "_o-gw._tcp."
+        serviceType = "_aurotrone-gw._tcp."
         port = 18789
         hostAddresses = addresses.toList()
       },
@@ -383,7 +383,7 @@ class GatewayDiscoveryTest {
     val context = RuntimeEnvironment.getApplication()
     val nsd = shadowOf(context.getSystemService(NsdManager::class.java))
     val discovery = GatewayDiscovery(context, scope)
-    return LegacyDiscoveryHarness(discovery, nsd.getDiscoveryListeners("_o-gw._tcp.")!!.single(), nsd)
+    return LegacyDiscoveryHarness(discovery, nsd.getDiscoveryListeners("_aurotrone-gw._tcp.")!!.single(), nsd)
   }
 
   private fun legacyService(
@@ -392,7 +392,7 @@ class GatewayDiscoveryTest {
   ): NsdServiceInfo =
     NsdServiceInfo().apply {
       serviceName = name
-      serviceType = "_o-gw._tcp."
+      serviceType = "_aurotrone-gw._tcp."
       this.port = port
       @Suppress("DEPRECATION")
       host = InetAddress.getByName("127.0.0.1")
@@ -402,13 +402,13 @@ class GatewayDiscoveryTest {
     val context = RuntimeEnvironment.getApplication()
     val nsd = shadowOf(context.getSystemService(NsdManager::class.java)) as ServiceInfoNsdShadow
     val discovery = GatewayDiscovery(context, scope)
-    return ModernDiscoveryHarness(discovery, nsd.getDiscoveryListeners("_o-gw._tcp.")!!.single(), nsd)
+    return ModernDiscoveryHarness(discovery, nsd.getDiscoveryListeners("_aurotrone-gw._tcp.")!!.single(), nsd)
   }
 
   private fun modernService(host: String): NsdServiceInfo =
     NsdServiceInfo().apply {
       serviceName = "Gateway"
-      serviceType = "_o-gw._tcp."
+      serviceType = "_aurotrone-gw._tcp."
       port = 18789
       hostAddresses = listOf(InetAddress.getByName(host))
     }
@@ -463,7 +463,7 @@ class WideAreaPacketDnsShadow {
     val request = Message(query)
     val question = request.question
     queries.add(question.name.toString() to question.type)
-    val instance = Name.fromString("Desk._o-gw._tcp.example.test.")
+    val instance = Name.fromString("Desk._aurotrone-gw._tcp.example.test.")
     val host = Name.fromString("desk.example.test.")
     val response =
       Message(request.header.id).apply {
@@ -471,7 +471,7 @@ class WideAreaPacketDnsShadow {
         addRecord(question, Section.QUESTION)
         when (question.type) {
           Type.PTR -> {
-            addRecord(PTRRecord(Name.fromString("_o-gw._tcp.example.test."), DClass.IN, 60, instance), Section.ANSWER)
+            addRecord(PTRRecord(Name.fromString("_aurotrone-gw._tcp.example.test."), DClass.IN, 60, instance), Section.ANSWER)
           }
 
           Type.SRV -> {

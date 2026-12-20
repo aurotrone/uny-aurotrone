@@ -1,5 +1,5 @@
 import type { SessionEntry } from "../config/sessions.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { ExecToolConfig } from "../config/types.tools.js";
 import {
   loadExecApprovals,
@@ -54,7 +54,7 @@ export function resolveExecConfigState(
     "execApprovals" | "sandboxAvailable" | "elevatedRequested"
   >,
 ): {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   host: ExecTarget;
   agentId: string | undefined;
   agentExec?: ExecPolicyOverrides;
@@ -110,7 +110,7 @@ export async function resolveNodeExecEligibilityAsync(
 
 export type ResolveExecDefaultsParams = {
   participationCeiling?: ParticipationCeiling;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   execApprovals?: ExecApprovalsFile;
   sessionEntry?: ExecSessionDefaults | null;
   execOverrides?: ExecPolicyOverrides;

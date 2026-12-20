@@ -19,7 +19,7 @@ import type { Worker } from "node:worker_threads";
 import { inflateRawSync, zstdDecompressSync } from "node:zlib";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { transformSync } from "esbuild";
-import type { OConfig } from "../../src/config/types.o.ts";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.ts";
 import type { LocalWorkspaceOwner } from "../../src/gateway/worker-environments/local-workspace-types.ts";
 import type { DiagnosticEventInput } from "../../src/infra/diagnostic-events.ts";
 import {
@@ -749,7 +749,7 @@ if (values["agent-db-fixture"] && !resumeOwnerSwitch && !reuseFixture) {
     "agents",
     "main",
     "agent",
-    "o-agent.sqlite",
+    "aurotrone-agent.sqlite",
   );
   fs.mkdirSync(path.dirname(destination), { recursive: true });
   const { prepareSqliteDatabaseDirectory } =
@@ -794,7 +794,7 @@ const owners = [
   "src/gateway/worker-environments/local-workspace-publication.ts",
   ...(!values.revision ? ["src/gateway/worker-environments/local-workspace-read.ts"] : []),
   "src/agents/worktrees/gc-artifacts.ts",
-  "src/state/o-state-lease-acquisition.ts",
+  "src/state/aurotrone-state-lease-acquisition.ts",
   ...(values["source-authority"] ? ["src/gateway/operator-run-authority.ts"] : []),
 ];
 const source = new Map(
@@ -1167,9 +1167,9 @@ ${anchor}
       assert(code.includes(anchor));
       code = code.replace(anchor, "globalThis.__containerCommandMeasure(args[0]);\n" + anchor);
     }
-    if (values["lease-sources"] && relative === "src/state/o-state-lease.ts") {
+    if (values["lease-sources"] && relative === "src/state/aurotrone-state-lease.ts") {
       code = fs.readFileSync(path.join(root, relative), "utf8");
-      const anchor = "const validated = validateOStateLeaseOptions(invocation.options);";
+      const anchor = "const validated = validateAurotroneStateLeaseOptions(invocation.options);";
       assert(code.includes(anchor));
       code = code.replace(
         anchor,
@@ -1245,10 +1245,10 @@ const fakeBuilderEngine =
         values["recover-builder"],
       );
 if (values["recover-builder"]) {
-  const recoveredConfig = JSON.parse(fs.readFileSync(configPath, "utf8")) as OConfig;
+  const recoveredConfig = JSON.parse(fs.readFileSync(configPath, "utf8")) as AurotroneConfig;
   (await import("../../src/config/runtime-snapshot.js")).setRuntimeConfigSnapshot(recoveredConfig);
-  const state = await import("../../src/state/o-state-db.js");
-  state.openOStateDatabase();
+  const state = await import("../../src/state/aurotrone-state-db.js");
+  state.openAurotroneStateDatabase();
   const lifecycle = await import("../../src/agents/sandbox/registry-lifecycle.js");
   const before = fakeBuilderEngine!.snapshot();
   assert(before.remaining.length > 0, "Recovery needs a persisted interrupted builder");
@@ -1265,7 +1265,7 @@ if (values["recover-builder"]) {
     processCpuMs: (cpu.user + cpu.system) / 1000,
   };
   fs.writeFileSync(path.join(output, "builder-recovery.json"), JSON.stringify(recovery, null, 2));
-  await state.closeOStateDatabaseAsync();
+  await state.closeAurotroneStateDatabaseAsync();
   assert.equal(recovery.after.remaining.length, 0, "Startup leaked an interrupted builder");
   console.log(JSON.stringify(recovery));
   process.exit(0);
@@ -1379,7 +1379,7 @@ if (gatewayMode && !reuseFixture) {
   fs.writeFileSync(pointerPath, `gitdir: ${path.relative(canonical, pointer.slice(8).trim())}\n`);
 }
 const plugins = gatewayMode ? writePluginFixtures(output, { count: 40 }) : undefined;
-const config: OConfig = {
+const config: AurotroneConfig = {
   ...BASE_GATEWAY_BENCH_CONFIG,
   worktreeAcceleration: values.acceleration,
   ...(fileReads ? { session: { maintenance: { mode: "warn" as const } } } : {}),
@@ -1463,10 +1463,10 @@ const { withDiagnosticsTimelineObserver } = await import("../../src/infra/diagno
 const { withWorktreePreparationTiming } =
   await import("../../src/agents/worktrees/preparation-timing.js");
 const sandbox = resolveSandboxConfigForAgent(config, owner.agentId);
-const state = await import("../../src/state/o-state-db.js");
-const agent = await import("../../src/state/o-agent-db.js");
+const state = await import("../../src/state/aurotrone-state-db.js");
+const agent = await import("../../src/state/aurotrone-agent-db.js");
 (await import("../../src/config/runtime-snapshot.js")).setRuntimeConfigSnapshot(config);
-state.openOStateDatabase();
+state.openAurotroneStateDatabase();
 const sandboxRegistryClose = fakeBuilderEngine
   ? (await import("../../src/agents/sandbox/registry-lifecycle.js")).prepareSandboxRegistryClose()
   : undefined;
@@ -1533,15 +1533,15 @@ let guestExited: Promise<void> | undefined;
 const endHeartbeat = Promise.withResolvers<void>();
 let heartbeatDone: Promise<void> | undefined;
 let heartbeatLease:
-  | import("../../src/state/o-state-lease.js").OStateAsyncLeaseContext
+  | import("../../src/state/aurotrone-state-lease.js").AurotroneStateAsyncLeaseContext
   | undefined;
 measurement: try {
   if (values.mode === "heartbeat" || values.mode === "maintenance") {
     const ready = Promise.withResolvers<NonNullable<typeof heartbeatLease>>();
-    const { withOStateLeaseAsync } = await import("../../src/state/o-state-lease.js");
-    const { captureOStateWorkerContext } =
-      await import("../../src/state/o-state-worker-context.js");
-    heartbeatDone = withOStateLeaseAsync(
+    const { withAurotroneStateLeaseAsync } = await import("../../src/state/aurotrone-state-lease.js");
+    const { captureAurotroneStateWorkerContext } =
+      await import("../../src/state/aurotrone-state-worker-context.js");
+    heartbeatDone = withAurotroneStateLeaseAsync(
       {
         scope: "synthetic.heartbeat",
         key: "held",
@@ -1549,7 +1549,7 @@ measurement: try {
         waitMs: 0,
         heartbeat: "worker",
       },
-      captureOStateWorkerContext(),
+      captureAurotroneStateWorkerContext(),
       async (lease) => {
         ready.resolve(lease);
         await endHeartbeat.promise;
@@ -1561,11 +1561,11 @@ measurement: try {
   if (!reuseFixture && (gatewayMode || values.mode === "preparation" || turnLoop)) {
     if (transcriptMiB) {
       const { seedTeamShapeSessions } = await import("./team-shape-sessions.ts");
-      const database = agent.openOAgentDatabase({ agentId: "main" });
-      const sharedState = state.openOStateDatabase();
-      const { retainOStateDatabaseForIdle } =
-        await import("../../src/state/o-state-db-cache.js");
-      const releaseState = retainOStateDatabaseForIdle(sharedState);
+      const database = agent.openAurotroneAgentDatabase({ agentId: "main" });
+      const sharedState = state.openAurotroneStateDatabase();
+      const { retainAurotroneStateDatabaseForIdle } =
+        await import("../../src/state/aurotrone-state-db-cache.js");
+      const releaseState = retainAurotroneStateDatabaseForIdle(sharedState);
       const progress = setInterval(() => {
         database.walMaintenance.checkpoint();
         console.error(
@@ -1588,10 +1588,10 @@ measurement: try {
         releaseState();
       }
     }
-    const db = agent.openOAgentDatabase({ agentId: "main" });
+    const db = agent.openAurotroneAgentDatabase({ agentId: "main" });
     const { writeSessionEntry } =
       await import("../../src/config/sessions/session-accessor.sqlite-entry-store.js");
-    agent.runOAgentWriteTransaction(
+    agent.runAurotroneAgentWriteTransaction(
       (writer) => {
         for (let i = 0; i < (transcriptMiB || values["agent-db-fixture"] ? 0 : 10_000); i++) {
           writeSessionEntry(writer, `agent:main:subagent:fixture-${i}`, {
@@ -1609,7 +1609,7 @@ measurement: try {
       },
       { agentId: "main", path: db.path },
     );
-    await agent.closeOAgentDatabasesAsync();
+    await agent.closeAurotroneAgentDatabasesAsync();
   }
   let runTurn: ((tools?: number) => Promise<void>) | undefined;
   if (turnLoop) {
@@ -1624,7 +1624,7 @@ measurement: try {
         process.getuid && process.getgid,
         "Native Podman proof requires a POSIX workspace owner",
       );
-      guestName = `o-checkpoint-measure-${process.pid}`;
+      guestName = `aurotrone-checkpoint-measure-${process.pid}`;
       execFileSync("podman", ["image", "inspect", values["guest-image"]], { stdio: "ignore" });
       execFileSync(
         "podman",
@@ -1987,7 +1987,7 @@ measurement: try {
   }
   if (fileReads) {
     assert(workspace);
-    guestName = `o-read-measure-${process.pid}`;
+    guestName = `aurotrone-read-measure-${process.pid}`;
     const image = values["guest-image"];
     execFileSync("docker", ["image", "inspect", image], { stdio: "ignore" });
     execFileSync(
@@ -2066,7 +2066,7 @@ measurement: try {
     await ready.promise;
   }
   if (gatewayMode) {
-    await state.closeOStateDatabaseAsync();
+    await state.closeAurotroneStateDatabaseAsync();
     server = await (
       await import("../../src/gateway/server.js")
     ).startGatewayServer(port, { bind: "loopback", controlUiEnabled: false });
@@ -2076,7 +2076,7 @@ measurement: try {
       const client = new GatewayClient({
         url: `ws://127.0.0.1:${port}`,
         origin: `http://127.0.0.1:${port}`,
-        clientName: "o-control-ui",
+        clientName: "aurotrone-control-ui",
         mode: "webchat",
         platform: "web",
         instanceId: `checkpoint-${i}`,
@@ -2137,7 +2137,7 @@ measurement: try {
           connect: {
             minProtocol: 1,
             maxProtocol: 1,
-            client: { id: "o-control-ui", mode: "webchat", version: "dev", platform: "web" },
+            client: { id: "aurotrone-control-ui", mode: "webchat", version: "dev", platform: "web" },
             role: "operator",
             scopes: ["operator.admin"],
           },
@@ -2272,7 +2272,7 @@ measurement: try {
           ? await sampleWorkerAllocation()
           : undefined;
       const gitOperations: Record<string, number> = {};
-      const gitDiagnostics = channel("o.git.operation");
+      const gitDiagnostics = channel("aurotrone.git.operation");
       const observeGitOperation = (message: unknown) => {
         const { operation } = message as { operation: string };
         gitOperations[operation] = (gitOperations[operation] ?? 0) + 1;
@@ -2631,8 +2631,8 @@ measurement: try {
         ).insertRegistryWorktree(process.env, otherWorktree);
         const { writeSessionEntry } =
           await import("../../src/config/sessions/session-accessor.sqlite-entry-store.js");
-        const database = agent.openOAgentDatabase({ agentId: "main" });
-        agent.runOAgentWriteTransaction(
+        const database = agent.openAurotroneAgentDatabase({ agentId: "main" });
+        agent.runAurotroneAgentWriteTransaction(
           (writer) => {
             writeSessionEntry(writer, otherKey, {
               sessionId: `checkpoint-${name}`,
@@ -2857,7 +2857,7 @@ measurement: try {
         process.platform === "linux"
           ? "kernel storage reads"
           : "unavailable on this platform; snapshot bytes are compressed logical transfer bytes",
-      agentDatabaseBytes: fs.statSync(agent.openOAgentDatabase({ agentId: "main" }).path)
+      agentDatabaseBytes: fs.statSync(agent.openAurotroneAgentDatabase({ agentId: "main" }).path)
         .size,
     };
     fs.writeFileSync(path.join(output, values.report), JSON.stringify(result, null, 2));
@@ -2883,7 +2883,7 @@ measurement: try {
     await nextGuestHeartbeat();
   }
   if (gatewayMode) {
-    const rpcDiagnostics = channel("o.gateway.rpc");
+    const rpcDiagnostics = channel("aurotrone.gateway.rpc");
     const observeHandler = (message: unknown) => {
       const event = message as Extract<DiagnosticEventInput, { type: "gateway.rpc" }>;
       if (
@@ -3285,7 +3285,7 @@ measurement: try {
     separateAgentStorage: Boolean(values["agent-storage-dir"]),
     agentDatabaseBytes:
       values.mode === "preparation" || fileReads || turnLoop
-        ? fs.statSync(agent.openOAgentDatabase({ agentId: "main" }).path).size
+        ? fs.statSync(agent.openAurotroneAgentDatabase({ agentId: "main" }).path).size
         : undefined,
     sessionRows: gatewayMode || values.mode === "preparation" || turnLoop ? 10_001 : 0,
     worktrees: maintained.length,
@@ -3456,7 +3456,7 @@ measurement: try {
     console.log(JSON.stringify({ builderCleanup: cleanup }));
     assert.equal(cleanup.engine.remaining.length, 0, "Builder survived registry shutdown drain");
   }
-  await agent.closeOAgentDatabasesAsync();
-  await state.closeOStateDatabaseAsync();
+  await agent.closeAurotroneAgentDatabasesAsync();
+  await state.closeAurotroneStateDatabaseAsync();
   await (await import("../../src/shared/global-singleton.js")).drainGlobalSingletonLifecycleState();
 }

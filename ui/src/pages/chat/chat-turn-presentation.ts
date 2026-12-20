@@ -252,7 +252,7 @@ type RunTimingOptions = {
 };
 
 function recordedOutputTime(message: unknown) {
-  const time = asRecord(asRecord(message)?.["__o"])?.recordTimestampMs;
+  const time = asRecord(asRecord(message)?.["__aurotrone"])?.recordTimestampMs;
   return typeof time === "number" && Number.isFinite(time) ? time : undefined;
 }
 

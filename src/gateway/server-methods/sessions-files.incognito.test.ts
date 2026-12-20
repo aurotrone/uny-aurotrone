@@ -18,11 +18,11 @@ import { replaceSessionEntry } from "../../config/sessions/session-accessor.sqli
 import { appendTranscriptMessage } from "../../config/sessions/session-accessor.sqlite-transcript-write.js";
 import { memorySessionActorOwners } from "../../config/sessions/session-actor-memory-owner.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { captureSessionDiffBaseline } from "../../sessions/session-diff.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { createMcpAppWorkspaceUploadProvider } from "../mcp-app-form-resources.js";
 import { prepareMcpAppHostFile, readMcpAppHostFile } from "../mcp-app-host-files.js";
@@ -45,7 +45,7 @@ const target = { sessionKey: key, agentId: "main" };
 let storePath: string;
 let env: NodeJS.ProcessEnv;
 let workspace: string;
-let cfg: OConfig;
+let cfg: AurotroneConfig;
 let entry: SessionEntry;
 const invoke = createSessionFilesHandlerInvoker(sessionsFilesHandlers);
 const files = createSessionFilesClient(invoke, () => ({ sessionKey: key, context }));
@@ -60,7 +60,7 @@ async function withoutHostSql(run: () => Promise<void>) {
   expect(sql.queries).toEqual([]);
 }
 
-function setConfig(value: OConfig) {
+function setConfig(value: AurotroneConfig) {
   setRuntimeConfigSnapshot((cfg = value));
 }
 
@@ -69,7 +69,7 @@ beforeAll(async () => {
   env = { AUROTRONE_STATE_DIR: dirs.make("incognito-files-actor-") };
   setConfig({ agents: { entries: { main: { workspace } } }, mcp: { apps: { enabled: true } } });
   vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR);
-  storePath = resolveIncognitoOAgentSqlitePath({ agentId: "main", env });
+  storePath = resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env });
   execFileSync("git", ["init", "-q", "-b", "main", workspace]);
   await writeFile(path.join(workspace, "example.txt"), "before session\n");
   const baseline = await captureSessionDiffBaseline({ cwd: workspace, sessionId: sid });
@@ -100,7 +100,7 @@ afterEach(() => vi.restoreAllMocks());
 afterAll(async () => {
   memorySessionActorOwners.closeDatabase({ agentId: "main", path: storePath });
   vi.unstubAllEnvs();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   clearRuntimeConfigSnapshot();
 });
 
@@ -263,14 +263,14 @@ it("preserves unbound memory and durable files while an absent memory namespace 
       expect(
         memorySessionActorOwners.read({
           agentId: "main",
-          path: resolveIncognitoOAgentSqlitePath({ agentId: "main", env: absentEnv }),
+          path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env: absentEnv }),
         }),
       ).toBeUndefined();
     });
   } finally {
     memorySessionActorOwners.closeDatabase({
       agentId: "main",
-      path: resolveIncognitoOAgentSqlitePath({ agentId: "main", env: nativeEnv }),
+      path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env: nativeEnv }),
     });
     setConfig(originalCfg);
   }

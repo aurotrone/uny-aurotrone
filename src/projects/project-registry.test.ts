@@ -17,18 +17,18 @@ import { WorktreeGcProgress } from "../agents/worktrees/gc-progress.js";
 import { createWorktreeGitMaintenance } from "../agents/worktrees/git-maintenance.js";
 import { insertRegistryWorktree } from "../agents/worktrees/registry.js";
 import { makeWorktreeRecord } from "../agents/worktrees/service.test-support.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as gitExec from "../infra/git-exec.js";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
 import { createWarnLogCapture } from "../logging/test-helpers/warn-log-capture.js";
 import * as processExec from "../process/exec.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { observe } from "../state/o-state-lease-async.test-support.js";
-import * as leaseWorker from "../state/o-state-lease-worker-operation.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { observe } from "../state/aurotrone-state-lease-async.test-support.js";
+import * as leaseWorker from "../state/aurotrone-state-lease-worker-operation.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import { createCommandResult } from "../test-utils/npm-spec-install-test-helpers.js";
 import * as cloneRuntime from "./project-clone-runtime.js";
@@ -57,14 +57,14 @@ const execFileAsync = promisify(execFile);
 const tempDirs = createTempDirTracker();
 it.each([
   ["https://github.com/aurotrone/aurotrone.git", "ghe.example.test"],
-  ["file:///tmp/o.git"],
-  ["ssh://git@github.com:2222/o/o.git"],
-  ["/tmp/o"],
+  ["file:///tmp/aurotrone.git"],
+  ["ssh://git@github.com:2222/aurotrone/aurotrone.git"],
+  ["/tmp/aurotrone"],
   ["--upload-pack=touch-pwned"],
   ["https://token@github.com/aurotrone/aurotrone.git"],
   ["https://github.com/aurotrone/aurotrone.git?config=evil"],
   ["https://github.com/aurotrone/aurotrone/extra"],
-  ["git@github.com:../../tmp/o.git"],
+  ["git@github.com:../../tmp/aurotrone.git"],
   ["https://github.com/aurotrone/aurotrone.git --config=evil"],
 ])("rejects unsafe project clone URL %s", (input, host?: string) => {
   expect(parseProjectGitUrl(input, host)).toBeNull();
@@ -73,16 +73,16 @@ it.each([
 describe("project registry persistence", () => {
   let root: string;
   let options: { path: string };
-  const list = (cfg: OConfig = {}) => listProjectRegistry(cfg, options);
+  const list = (cfg: AurotroneConfig = {}) => listProjectRegistry(cfg, options);
 
   beforeEach(() => {
-    root = tempDirs.make("o-project-");
+    root = tempDirs.make("aurotrone-project-");
     options = { path: path.join(root, "state.sqlite") };
   });
 
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     tempDirs.cleanup();
   });
 
@@ -161,12 +161,12 @@ describe("project registry persistence", () => {
         .mockImplementation((input, cloneOptions) =>
           clone({ ...input, url: source }, cloneOptions),
         );
-      const admit = leaseWorker.runWithOStateLeasesWorker;
+      const admit = leaseWorker.runWithAurotroneStateLeasesWorker;
       using admission = vi
-        .spyOn(leaseWorker, "runWithOStateLeasesWorker")
+        .spyOn(leaseWorker, "runWithAurotroneStateLeasesWorker")
         .mockImplementation(async (...args) => {
           if (lost) {
-            const { db } = openOStateDatabase({ path: args[1].admission.databasePath, env });
+            const { db } = openAurotroneStateDatabase({ path: args[1].admission.databasePath, env });
             expect(
               db.prepare("DELETE FROM state_leases WHERE scope = ?").run("projects.clone").changes,
             ).toBe(1);
@@ -212,7 +212,7 @@ describe("project registry persistence", () => {
       await git(target, "config", "gc.autoDetach", "false");
       await git(target, "config", "maintenance.autoDetach", "false");
       await git(target, "config", "user.name", "Aurotrone Tests");
-      await git(target, "config", "user.email", "tests@o.invalid");
+      await git(target, "config", "user.email", "tests@aurotrone.invalid");
       for (let index = 0; index < 3; index++) {
         await git(
           target,
@@ -234,9 +234,9 @@ describe("project registry persistence", () => {
         GIT_CONFIG_COUNT: "0",
         GIT_TRACE2_EVENT: trace,
         GIT_AUTHOR_NAME: "Aurotrone Tests",
-        GIT_AUTHOR_EMAIL: "tests@o.invalid",
+        GIT_AUTHOR_EMAIL: "tests@aurotrone.invalid",
         GIT_COMMITTER_NAME: "Aurotrone Tests",
-        GIT_COMMITTER_EMAIL: "tests@o.invalid",
+        GIT_COMMITTER_EMAIL: "tests@aurotrone.invalid",
       };
       await execFileAsync("git", ["-C", worktree, "commit", "--allow-empty", "-m", "agent"], {
         env,
@@ -315,7 +315,7 @@ describe("project registry persistence", () => {
     },
   );
 
-  function workspaceConfig(workspaces: Record<string, string>): OConfig {
+  function workspaceConfig(workspaces: Record<string, string>): AurotroneConfig {
     return {
       agents: {
         entries: Object.fromEntries(
@@ -365,20 +365,20 @@ describe("project registry persistence", () => {
     await fs.mkdir(repo, { recursive: true });
     await execFileAsync("git", ["init", "-b", "main", `--object-format=${objectFormat}`, repo]);
     await git(repo, "config", "user.name", "Aurotrone Tests");
-    await git(repo, "config", "user.email", "tests@o.invalid");
+    await git(repo, "config", "user.email", "tests@aurotrone.invalid");
     await commitFile(repo, "README.md", `${name}\n`);
     return await fs.realpath(repo);
   }
 
   async function createManagedProject(name: string) {
-    const stateDir = tempDirs.make("o-project-delete-race-");
+    const stateDir = tempDirs.make("aurotrone-project-delete-race-");
     const originUrl = `https://github.com/acme/${name}.git`;
     const checkout = await initializeRepository(
       path.join(stateDir, "projects", "0123456789abcdef"),
       name,
     );
     const stateOptions = {
-      path: path.join(stateDir, "o.sqlite"),
+      path: path.join(stateDir, "aurotrone.sqlite"),
       env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
     };
     const project = await registerClone(checkout, originUrl, name, stateOptions);
@@ -386,9 +386,9 @@ describe("project registry persistence", () => {
   }
 
   it("leaves an absent registry empty until registration installs its table", async () => {
-    openOStateDatabase(options);
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    openAurotroneStateDatabase(options);
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     await fs.rename(options.path, `${options.path}.template`);
     await fs.copyFile(`${options.path}.template`, options.path, fs.constants.COPYFILE_EXCL);
     const { DatabaseSync } = requireNodeSqlite();
@@ -396,7 +396,7 @@ describe("project registry persistence", () => {
     legacy.exec("DROP TABLE projects;");
     legacy.close();
 
-    const state = openOStateDatabase(options);
+    const state = openAurotroneStateDatabase(options);
     const table = state.db.prepare(
       "SELECT name FROM sqlite_schema WHERE type = 'table' AND name = 'projects'",
     );
@@ -459,7 +459,7 @@ describe("project registry persistence", () => {
         },
       });
     }
-    const cfg: OConfig = { agents: { entries } };
+    const cfg: AurotroneConfig = { agents: { entries } };
     const before = await list(cfg);
     expect(reads).toBeLessThanOrEqual(ids.length * 4);
     expect(before.map((project) => project.id)).toEqual(ids.map((id) => `workspace:${id}`));
@@ -735,7 +735,7 @@ describe("project registry persistence", () => {
       await expect(pending.outcome).resolves.toMatchObject({
         error: expect.any(ProjectCheckoutError),
       });
-      expect(await listProjectRegistry({} as OConfig, stateOptions)).toEqual([
+      expect(await listProjectRegistry({} as AurotroneConfig, stateOptions)).toEqual([
         expect.objectContaining({ source: "workspace" }),
       ]);
       await expect(fs.stat(checkout)).rejects.toMatchObject({ code: "ENOENT" });
@@ -805,7 +805,7 @@ describe("project registry persistence", () => {
           ? refreshProjectClone(project, fetchOptions)
           : materializeProjectClone(
               {
-                cfg: {} as OConfig,
+                cfg: {} as AurotroneConfig,
                 gitUrl: "https://github.com/acme/refresh.git",
                 requiredCommit: "f".repeat(40),
               },
@@ -814,7 +814,7 @@ describe("project registry persistence", () => {
       ).catch((error: unknown) => error);
       try {
         await requested.promise;
-        const { db } = openOStateDatabase(options);
+        const { db } = openAurotroneStateDatabase(options);
         expect(
           db
             .prepare("DELETE FROM state_leases WHERE scope = ? AND lease_key = ?")

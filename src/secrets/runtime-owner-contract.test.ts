@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { digestRuntimeWebOwnerContract } from "./runtime-owner-contract.js";
 
-function digestWebContract(sourceConfig: OConfig): string {
+function digestWebContract(sourceConfig: AurotroneConfig): string {
   return digestRuntimeWebOwnerContract({
     scopePath: "plugins.entries.web-search.config.webSearch.apiKey",
     configuredProvider: "brave",
@@ -21,7 +21,7 @@ describe("runtime owner contracts", () => {
           "web-search": { config: { webSearch: { apiKey: "$BRAVE_API_KEY" } } },
         },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const canonical = {
       plugins: {
         entries: {
@@ -34,7 +34,7 @@ describe("runtime owner contracts", () => {
           },
         },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
 
     expect(digestWebContract(shorthand)).toBe(digestWebContract(canonical));
   });

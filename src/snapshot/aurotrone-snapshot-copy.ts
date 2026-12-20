@@ -11,19 +11,19 @@ import {
 import { assertNotUpdateCapturePath } from "../infra/update-capture-paths.js";
 import { isValidAgentId, normalizeAgentId } from "../routing/session-key.js";
 import {
-  assertOAgentDatabaseForMaintenance,
-  assertOAgentDatabaseOwner,
-} from "../state/o-agent-db-maintenance.js";
-import { assertSupportedAgentSchemaVersion } from "../state/o-agent-db-schema-read.js";
+  assertAurotroneAgentDatabaseForMaintenance,
+  assertAurotroneAgentDatabaseOwner,
+} from "../state/aurotrone-agent-db-maintenance.js";
+import { assertSupportedAgentSchemaVersion } from "../state/aurotrone-agent-db-schema-read.js";
 import {
-  assertOStateDatabaseForMaintenance,
-  assertOStateDatabaseOwner,
-} from "../state/o-state-db-maintenance.js";
-import { assertSupportedStateSchemaVersion } from "../state/o-state-db-schema-version.js";
+  assertAurotroneStateDatabaseForMaintenance,
+  assertAurotroneStateDatabaseOwner,
+} from "../state/aurotrone-state-db-maintenance.js";
+import { assertSupportedStateSchemaVersion } from "../state/aurotrone-state-db-schema-version.js";
 import {
-  sanitizeOGlobalStateSnapshot,
-  sanitizeOStateLeaseRows,
-} from "../state/o-state-snapshot-sanitizer.js";
+  sanitizeAurotroneGlobalStateSnapshot,
+  sanitizeAurotroneStateLeaseRows,
+} from "../state/aurotrone-state-snapshot-sanitizer.js";
 import type { SnapshotDatabaseIdentity, SnapshotDatabaseRef } from "./snapshot-provider.js";
 
 export function normalizeSnapshotIdentity(
@@ -52,11 +52,11 @@ export function buildSnapshotValidator(
   return (database, pathname) => {
     if (identity.role === "global") {
       const version = assertSupportedStateSchemaVersion(database, pathname);
-      const owner = assertOStateDatabaseOwner(database, { pathname });
+      const owner = assertAurotroneStateDatabaseOwner(database, { pathname });
       assert(version > 0 && owner.schema_version === version, "Invalid snapshot schema version.");
     } else if (identity.role === "agent") {
       const version = assertSupportedAgentSchemaVersion(database, pathname);
-      const owner = assertOAgentDatabaseOwner(database, {
+      const owner = assertAurotroneAgentDatabaseOwner(database, {
         pathname,
         agentId: identity.agentId,
       });
@@ -65,7 +65,7 @@ export function buildSnapshotValidator(
   };
 }
 
-export async function createOSnapshotCopy(params: {
+export async function createAurotroneSnapshotCopy(params: {
   database: SnapshotDatabaseRef;
   targetPath: string;
 }): Promise<{ identity: SnapshotDatabaseIdentity; path: string; userVersion: number }> {
@@ -83,19 +83,19 @@ export async function createOSnapshotCopy(params: {
       captureSource: embed,
       transform: async (database) => {
         if (identity.role === "global") {
-          sanitizeOGlobalStateSnapshot(database);
+          sanitizeAurotroneGlobalStateSnapshot(database);
         } else if (identity.role === "agent") {
-          sanitizeOStateLeaseRows(database);
+          sanitizeAurotroneStateLeaseRows(database);
         }
         await embed.embed(database);
       },
       validate:
         identity.role === "global"
           ? (database, pathname) =>
-              assertOStateDatabaseForMaintenance(database, { pathname })
+              assertAurotroneStateDatabaseForMaintenance(database, { pathname })
           : identity.role === "agent"
             ? (database, pathname) =>
-                assertOAgentDatabaseForMaintenance(database, {
+                assertAurotroneAgentDatabaseForMaintenance(database, {
                   pathname,
                   agentId: identity.agentId,
                 })

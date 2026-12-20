@@ -26,17 +26,17 @@ import type { PreparedCliRunContext } from "../agents/cli-runner/types.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { listDirectoryTreeStrict } from "../infra/directory-walk.js";
 import type { SkillLibraryAuthoringCapability } from "../skills/library/authoring.js";
 import { closeSkillsWatchers } from "../skills/runtime/refresh.js";
 import { activateWorkshopPluginForTest } from "../skills/test-support/workshop-plugin.test-support.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { revokeMcpLoopbackClientGrant } from "./mcp-grant-store.js";
 import { closeMcpLoopbackServer, ensureMcpLoopbackServer } from "./mcp-http.js";
 import * as mcp from "./mcp-http.test-support.js";
@@ -162,8 +162,8 @@ async function startProbeServer() {
   };
 }
 
-let state: OTestState;
-let config: OConfig;
+let state: AurotroneTestState;
+let config: AurotroneConfig;
 let probe: Awaited<ReturnType<typeof startProbeServer>>;
 let scheduler: ReturnType<typeof createTestGatewayScheduler>;
 let workshopPlugin: Awaited<ReturnType<typeof activateWorkshopPluginForTest>>;
@@ -171,8 +171,8 @@ const contexts: PreparedCliRunContext[] = [];
 const admissions: PreparedAgentRunAdmission[] = [];
 
 beforeAll(async () => {
-  state = await createOTestState({
-    prefix: "o-mcp-configured-authority-",
+  state = await createAurotroneTestState({
+    prefix: "aurotrone-mcp-configured-authority-",
     layout: "state-only",
     env: { AUROTRONE_TEST_FAST: "0", AUROTRONE_DISABLE_BUNDLED_PLUGINS: "0" },
   });
@@ -209,7 +209,7 @@ beforeAll(async () => {
   };
   await state.writeConfig(config);
   setRuntimeConfigSnapshot(config);
-  openOStateDatabase();
+  openAurotroneStateDatabase();
   cliBackendsTesting.setDepsForTest({
     resolvePluginSetupCliBackend: () => undefined,
     resolveRuntimeCliBackends: () => [
@@ -352,7 +352,7 @@ async function prepareTurn(
   return {
     rpc,
     call,
-    preparedToolNames: context.params.cliToolAvailability?.Aurotrone,
+    preparedToolNames: context.params.cliToolAvailability?.openAuro,
     revoke: async () => {
       expect(revokeMcpLoopbackClientGrant(token)).toBe(true);
     },

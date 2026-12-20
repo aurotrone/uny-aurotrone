@@ -82,7 +82,7 @@ suite.define(() => {
         await parent.waitFor();
         const actions = header.getByRole("button", { name: "Actions for Header lineage" });
         await actions.click();
-        const menu = header.locator("o-chat-header-session-menu");
+        const menu = header.locator("aurotrone-chat-header-session-menu");
         await page.getByRole("menu", { name: "Actions for Header lineage" }).waitFor();
         await menu.getByText("Move to group", { exact: true }).waitFor();
         const count = (name: string) => menu.getByText(name, { exact: true }).count();

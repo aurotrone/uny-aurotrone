@@ -6,10 +6,10 @@ import {
   revalidateChatMetadata,
 } from "../../../ui/src/lib/chat/chat-metadata-store.ts";
 import { createTestGatewayClient } from "../../../ui/src/test-helpers/gateway-client.ts";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createChatMetadataHarness } from "./chat-metadata-runtime.test-support.js";
 
-const config: OConfig = {
+const config: AurotroneConfig = {
   agents: { defaults: { model: { primary: "openai/worker-model" } }, entries: { main: {} } },
   cloudWorkers: {
     requiredProfile: "dedicated",

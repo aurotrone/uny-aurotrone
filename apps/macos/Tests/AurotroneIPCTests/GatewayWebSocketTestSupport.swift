@@ -1,6 +1,6 @@
 import Foundation
 @testable import Aurotrone
-@testable import OKit
+@testable import AurotroneKit
 
 extension WebSocketTasking {
     /// Keep unit-test doubles resilient to protocol additions.
@@ -28,7 +28,7 @@ enum GatewayWebSocketTestSupport {
         caps: [],
         commands: [],
         permissions: [:],
-        clientId: "o-macos",
+        clientId: "aurotrone-macos",
         clientMode: "ui",
         clientDisplayName: "Aurotrone macOS Test",
         includeDeviceIdentity: false)

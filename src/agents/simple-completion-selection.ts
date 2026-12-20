@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
 import { resolveAgentDir, resolveNativeModelPrimary } from "./agent-scope.js";
 import { hasConfiguredProviderModelRef } from "./configured-provider-model.js";
@@ -10,7 +10,7 @@ import type { AgentSimpleCompletionSelection } from "./simple-completion.types.j
 import { resolveUtilityModelRefForAgent } from "./utility-model.js";
 
 export type SimpleCompletionSelectionParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   agentDir?: string;
   modelRef?: string;

@@ -6,9 +6,9 @@ import type { Locator } from "playwright";
 import { expect, it } from "vitest";
 import { reserveTestPortListener } from "../../../src/test-utils/port-claims.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../../test/helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../../test/helpers/aurotrone-test-instance.js";
 import { createTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.js";
 import { takeControlUiScreenshotFrame } from "../test-helpers/control-ui-e2e-screenshot.ts";
@@ -29,7 +29,7 @@ const STATUS_BY_KEY: Record<string, [number, string]> = {
   ],
 };
 const firstFailureReplyAt = new Map<string, number>();
-let instance: OTestInstance;
+let instance: AurotroneTestInstance;
 const tempDirs = createTempDirTracker();
 const suite = createControlUiE2eSuite({
   name: "Saving an API key checks it against the provider",
@@ -95,7 +95,7 @@ const suite = createControlUiE2eSuite({
       globalThis.fetch.mock = {};
     `,
     );
-    instance = await createOTestInstance({
+    instance = await createAurotroneTestInstance({
       name: "model-key-save-check",
       reserveIdlePort: false,
       env: {

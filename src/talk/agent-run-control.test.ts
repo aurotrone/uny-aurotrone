@@ -315,7 +315,7 @@ describe("controlRealtimeVoiceAgentRun", () => {
     {
       name: "ended run ignoring stale control progress",
       options: {},
-      params: { recentEvents: [progress("o_agent_control", "status")] },
+      params: { recentEvents: [progress("aurotrone_agent_control", "status")] },
       active: false,
       message: "I'm not working on an active request right now.",
     },
@@ -325,7 +325,7 @@ describe("controlRealtimeVoiceAgentRun", () => {
       params: {
         recentEvents: [
           progress("exec_command", "running"),
-          progress("o_agent_control", "status", 2),
+          progress("aurotrone_agent_control", "status", 2),
         ],
       },
       active: true,

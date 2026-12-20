@@ -31,7 +31,7 @@ const markdown = Array.from(
 const message = {
   role: "assistant",
   content: markdown,
-  __o: { id: "long-answer", seq: 1 },
+  __aurotrone: { id: "long-answer", seq: 1 },
 };
 
 suite.define(() => {
@@ -53,12 +53,12 @@ suite.define(() => {
             {
               role: "user",
               content: `Synthetic prompt ${index}`,
-              __o: { id: `prompt-${index}`, seq: index * 2 + 1 },
+              __aurotrone: { id: `prompt-${index}`, seq: index * 2 + 1 },
             },
             {
               role: "assistant",
               content: `Synthetic answer ${index}. ${"Evidence remains readable. ".repeat(12)}`,
-              __o: { id: `answer-${index}`, seq: index * 2 + 2 },
+              __aurotrone: { id: `answer-${index}`, seq: index * 2 + 2 },
             },
           ]).flat();
           const fixture = createActiveTranscriptReloadFixture(prefix, appendedPairs);
@@ -219,7 +219,7 @@ suite.define(() => {
           {
             role: "user",
             content: "Unrelated synthetic follow-up",
-            __o: { id: "follow-up", seq: 2 },
+            __aurotrone: { id: "follow-up", seq: 2 },
           },
         ]),
         deferredMethods: ["connect"],

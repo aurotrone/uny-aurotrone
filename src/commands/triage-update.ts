@@ -444,7 +444,7 @@ export async function readTriageUpdateArtifact(
     const resolved = path.resolve(inputPath);
     if (
       path.dirname(resolved) === support &&
-      /^o-update-failure-[\da-f]{8}([-_])[\da-f]{4}\1[\da-f]{4}\1[\da-f]{4}\1[\da-f]{12}\.json$/iu.test(
+      /^aurotrone-update-failure-[\da-f]{8}([-_])[\da-f]{4}\1[\da-f]{4}\1[\da-f]{4}\1[\da-f]{12}\.json$/iu.test(
         path.basename(resolved),
       ) &&
       raw.equals(Buffer.from(serialized))
@@ -486,7 +486,7 @@ async function writeTriageText(
 }
 
 function updateDiagnosticArtifactName(kind: "lint" | "failure", id: string = randomUUID()): string {
-  return `o-update-${kind}-${id.replaceAll("-", "_")}.json`;
+  return `aurotrone-update-${kind}-${id.replaceAll("-", "_")}.json`;
 }
 
 async function writeUpdateFailureLintArtifact(

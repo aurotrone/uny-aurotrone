@@ -23,7 +23,7 @@ import {
   hasRuntimeCredentialAvailable,
   markConfiguredUnavailableCredentialStatusesAvailable,
 } from "../../channels/status/read-model.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { formatPhoneNumberForCli } from "../../infra/phone-number-presentation.js";
 import { listExplicitConfiguredChannelIdsForConfig } from "../../plugins/channel-plugin-ids.js";
 import { resolveMissingOfficialExternalChannelPluginRepairHints } from "../../plugins/official-external-plugin-repair-hints.js";
@@ -56,10 +56,10 @@ function summarizeSources(sources: Array<string | undefined>): string {
 }
 
 export async function buildChannelsTable(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   opts?: {
     showSecrets?: boolean;
-    sourceConfig?: OConfig;
+    sourceConfig?: AurotroneConfig;
     includeSetupFallbackPlugins?: boolean;
     liveChannelStatus?: unknown;
   },

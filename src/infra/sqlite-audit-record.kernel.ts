@@ -1,5 +1,5 @@
 import type { Selectable } from "kysely";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
 import {
   createSqliteQueryCache,
   executeSqliteQuerySync,
@@ -10,8 +10,8 @@ import {
 import type { EngineConnection } from "./sql-connection.js";
 import { coerceRequiredSqliteNumber as sqliteNumber } from "./sqlite-number.js";
 
-type DiagnosticEventsTable = OStateKyselyDatabase["diagnostic_events"];
-type AuditRecordDatabase = Pick<OStateKyselyDatabase, "diagnostic_events">;
+type DiagnosticEventsTable = AurotroneStateKyselyDatabase["diagnostic_events"];
+type AuditRecordDatabase = Pick<AurotroneStateKyselyDatabase, "diagnostic_events">;
 type DiagnosticEventRow = Pick<
   Selectable<DiagnosticEventsTable>,
   "event_key" | "payload_json" | "created_at" | "sequence"

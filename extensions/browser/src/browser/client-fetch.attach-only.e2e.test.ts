@@ -4,7 +4,7 @@ import path from "node:path";
 import {
   captureRuntimeConfigAsyncReader,
   clearRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTempHomeEnv } from "../../test-support.js";
 import { stopBrowserControlService } from "../control-service.js";
@@ -33,7 +33,7 @@ describe("browser client fetch attachOnly diagnostics", () => {
   });
 
   it("does not suggest gateway restart when an attachOnly CDP endpoint hangs", async () => {
-    tempHome = await createTempHomeEnv("o-browser-client-fetch-live-");
+    tempHome = await createTempHomeEnv("aurotrone-browser-client-fetch-live-");
     const sockets = new Set<net.Socket>();
     const server = net.createServer((socket) => {
       sockets.add(socket);

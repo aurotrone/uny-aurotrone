@@ -1,10 +1,10 @@
-package ai.o.app.systemagent
+package ai.aurotrone.app.systemagent
 
-import ai.o.app.gateway.GatewayMethod
-import ai.o.app.gateway.GatewayRequestNotEnqueued
-import ai.o.app.gateway.GatewayRequestRejected
-import ai.o.app.gateway.GatewaySession
-import ai.o.app.i18n.nativeString
+import ai.aurotrone.app.gateway.GatewayMethod
+import ai.aurotrone.app.gateway.GatewayRequestNotEnqueued
+import ai.aurotrone.app.gateway.GatewayRequestRejected
+import ai.aurotrone.app.gateway.GatewaySession
+import ai.aurotrone.app.i18n.nativeString
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -84,7 +84,7 @@ data class SystemAgentChatState(
   val handoff: SystemAgentChatHandoff? = null,
 )
 
-private fun newSystemAgentSessionId(): String = "android-settings-o-${UUID.randomUUID()}"
+private fun newSystemAgentSessionId(): String = "android-settings-aurotrone-${UUID.randomUUID()}"
 
 /**
  * Keeps the settings-only Aurotrone conversation outside ordinary chat/session state.
@@ -259,7 +259,7 @@ internal class SystemAgentChatController(
               put("sessionId", JsonPrimitive(current.sessionId))
               message?.let { put("message", JsonPrimitive(it)) }
             }
-          val response = lease.request(GatewayMethod.AurotroneChat.rawValue, payload.toString(), 190_000)
+          val response = lease.request(GatewayMethod.OpenauroChat.rawValue, payload.toString(), 190_000)
           if (!canApplyResponse()) return@launch
           val result = json.parseToJsonElement(response).jsonObject
           val reply = result["reply"]?.jsonPrimitive?.contentOrNull ?: ""

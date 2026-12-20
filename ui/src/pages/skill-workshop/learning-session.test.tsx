@@ -63,7 +63,7 @@ it("starts one ordinary session and opens its acknowledged run", async () => {
 });
 
 it("shows a failed creation without automatically retrying", async () => {
-  const toastHost = document.body.appendChild(document.createElement("o-toast-host"));
+  const toastHost = document.body.appendChild(document.createElement("aurotrone-toast-host"));
   onTestFinished(() => toastHost.remove());
   const mounted = await mountLearningPage();
   const { context, button } = mounted;

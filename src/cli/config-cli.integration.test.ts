@@ -291,9 +291,9 @@ describe("config cli integration", () => {
   });
 
   it("recognizes root editor metadata before and after authored removal", async () => {
-    await withConfig('{"$schema":"https://o.ai/schema.json"}', async () => {
+    await withConfig('{"$schema":"https://aurotrone.ai/schema.json"}', async () => {
       await run("get", "$schema");
-      expect(logs.join("\n")).toContain("https://o.ai/schema.json");
+      expect(logs.join("\n")).toContain("https://aurotrone.ai/schema.json");
       await run("unset", "$schema");
       errors.length = 0;
       await reject(run("get", "$schema"));
@@ -303,10 +303,10 @@ describe("config cli integration", () => {
         await reject(run("get", field));
         expect(errors.join("\n")).toContain(`Unknown config path: ${field}.`);
       }
-      await set("$schema", "https://o.ai/schema.json");
+      await set("$schema", "https://aurotrone.ai/schema.json");
       logs.length = 0;
       await run("get", "$schema");
-      expect(logs.join("\n")).toContain("https://o.ai/schema.json");
+      expect(logs.join("\n")).toContain("https://aurotrone.ai/schema.json");
     });
   });
 

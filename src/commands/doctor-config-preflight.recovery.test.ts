@@ -59,7 +59,7 @@ it.for(["valid-truncation", "invalid-live-config"] as const)(
           aurotrone: { extensions: ["./index.mjs"] },
         },
         "index.mjs": "export default { register() {} };",
-        "o.plugin.json": {
+        "aurotrone.plugin.json": {
           id: "codex",
           configSchema: { type: "object" },
           doctorContract: { configRepair: true },
@@ -484,7 +484,7 @@ it("keeps a custom cron locator until state repair can preserve its retired data
   await fs.writeFile(`${configPath}.bak`, backup);
   await fs.writeFile(storePath, retired);
 
-  await expect(runDoctorConfigPreflight(repairOptions)).rejects.toThrow(/o doctor --fix/);
+  await expect(runDoctorConfigPreflight(repairOptions)).rejects.toThrow(/aurotrone doctor --fix/);
 
   await expectFiles({
     [configPath]: original,

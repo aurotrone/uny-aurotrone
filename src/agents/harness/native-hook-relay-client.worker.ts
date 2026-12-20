@@ -3,7 +3,7 @@ import type { NativeErrorResponse } from "../../infra/native-error-response-sche
 import { serializeNativeErrorResponse } from "../../infra/native-error-response.js";
 import { SqliteSchemaVersionError } from "../../infra/sqlite-user-version.js";
 import { serveWorkerTasks } from "../../infra/worker-task-server.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../../state/o-state-db-contract.js";
+import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../../state/aurotrone-state-db-contract.js";
 import type { NativeHookRelayBridgeRecord } from "./native-hook-relay-bridge-record.js";
 import {
   readNativeHookRelayClientRecord,

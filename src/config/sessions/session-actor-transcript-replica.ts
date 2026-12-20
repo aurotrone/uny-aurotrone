@@ -90,7 +90,7 @@ function fits(rows: SessionActorTranscriptRow[], limits: Limits): boolean {
 function hasCacheTtl(rows: SessionActorTranscriptRow[]): boolean {
   return rows.some(
     ({ event }) =>
-      isRecord(event) && event.type === "custom" && event.customType === "o.cache-ttl",
+      isRecord(event) && event.type === "custom" && event.customType === "aurotrone.cache-ttl",
   );
 }
 

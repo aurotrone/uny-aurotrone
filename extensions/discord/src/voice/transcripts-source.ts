@@ -1,14 +1,14 @@
-import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "o/plugin-sdk/account-id";
-import { resolveGlobalSingleton } from "o/plugin-sdk/global-singleton";
-import { createSubsystemLogger } from "o/plugin-sdk/runtime-env";
-import { formatErrorMessage } from "o/plugin-sdk/ssrf-runtime";
-import { summarizeStringEntries } from "o/plugin-sdk/string-coerce-runtime";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
+import { resolveGlobalSingleton } from "aurotrone/plugin-sdk/global-singleton";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { summarizeStringEntries } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import type {
   TranscriptSourceProvider,
   TranscriptStartRequest,
   TranscriptOccupancyWatchRequest,
-} from "o/plugin-sdk/transcripts";
+} from "aurotrone/plugin-sdk/transcripts";
 import { listEnabledDiscordAccounts, resolveDiscordAccount } from "../accounts.js";
 import type { DiscordLivePolicyReader } from "../monitor/live-policy.js";
 import { authorizeDiscordVoiceIngress } from "./access.js";
@@ -70,7 +70,7 @@ type DiscordTranscriptsGlobalState = {
 };
 
 const TRANSCRIPTS_STATE = resolveGlobalSingleton<DiscordTranscriptsGlobalState>(
-  Symbol.for("o.discordTranscriptsState"),
+  Symbol.for("aurotrone.discordTranscriptsState"),
   () => ({
     managersByAccountId: new Map(),
     captures: new Map(),

@@ -62,7 +62,7 @@ describe("runPrCiSweeper", () => {
         prs: [dropped],
         runsBySha: { [dropped.head.sha]: [{ conclusion: "startup_failure" }] },
       },
-      { dryRun: true, appSlug: "o-barnacle" },
+      { dryRun: true, appSlug: "aurotrone-barnacle" },
     );
     expect(results).toEqual([decision(7, dropped.head.sha, "refire", "ci-startup-failure")]);
     expect(calls.filter((call) => call.method === "pulls.update")).toEqual([]);

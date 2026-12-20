@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
-import { sliceUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { sliceUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import type { PendingApproval } from "../settings.js";
 
 export function createPendingApproval(

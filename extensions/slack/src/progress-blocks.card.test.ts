@@ -1,4 +1,4 @@
-import type { ChannelProgressDraftLine } from "o/plugin-sdk/channel-outbound";
+import type { ChannelProgressDraftLine } from "aurotrone/plugin-sdk/channel-outbound";
 import { describe, expect, it } from "vitest";
 import { buildSlackProgressCardBlocks } from "./progress-blocks.js";
 import { itemLine, progressLine, toolLine } from "./progress-blocks.test-helpers.js";

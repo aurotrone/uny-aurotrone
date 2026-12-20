@@ -558,7 +558,7 @@ function QuestionPanelRequest(props: { panel: QuestionPanelProps }) {
 }
 
 export const ChatQuestionPanel = defineSolidBridge<PanelBridgeProps>(
-  "o-chat-question-panel",
+  "aurotrone-chat-question-panel",
   (props) => {
     const request = createMemo(() => (props.props ? { key: props.props.model.requestKey } : null), {
       equals: (previous, next) => previous?.key === next?.key,

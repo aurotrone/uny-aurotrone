@@ -31,7 +31,7 @@ it.each(["absent", "optional-link", "required-link"] as const)(
     const native = await prepareNativePackageStage({
       installTarget,
       packageName: "aurotrone",
-      installSpec: "o@2.0.0",
+      installSpec: "aurotrone@2.0.0",
       globalBinDir: binDir,
       env: {},
     });
@@ -59,7 +59,7 @@ it.each(["absent", "optional-link", "required-link"] as const)(
     await fs.mkdir(imports, { recursive: true });
     await fs.symlink(owner, path.join(imports, "pty"));
     await write(
-      path.join(candidate, "o.mjs"),
+      path.join(candidate, "aurotrone.mjs"),
       'import native from "./node_modules/@p/pty/index.mjs"; console.log(native);',
     );
     if (missing !== "absent") {
@@ -98,7 +98,7 @@ it.each(["absent", "optional-link", "required-link"] as const)(
     } else {
       expect(result).toMatchObject({ status: "committed", step: { exitCode: 0 } });
       expect(
-        (await runFile(process.execPath, [path.join(packageRoot, "o.mjs")])).stdout.trim(),
+        (await runFile(process.execPath, [path.join(packageRoot, "aurotrone.mjs")])).stdout.trim(),
       ).toBe("win32-x64");
       if (missing === "optional-link") {
         const installedModules = path.join(project, path.relative(native.projectRoot, modules));

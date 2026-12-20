@@ -15,19 +15,19 @@ import { updateRepairCommand } from "../../cli/update-cli/update-repair-command.
 import * as configReader from "../../config/config.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.sqlite-entry.js";
 import { appendTranscriptEvent } from "../../config/sessions/session-accessor.sqlite-transcript-write.js";
-import type { OConfig } from "../../config/types.js";
+import type { AurotroneConfig } from "../../config/types.js";
 import { defaultRuntime } from "../../runtime.js";
 import {
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-  resolveOAgentSqlitePath,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+  resolveAurotroneAgentSqlitePath,
+} from "../../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseByPathAsync,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
-import { cleanupPostgresStateFixture } from "../../state/o-state-db.postgres-fixture.test-support.js";
+  closeAurotroneStateDatabaseByPathAsync,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { cleanupPostgresStateFixture } from "../../state/aurotrone-state-db.postgres-fixture.test-support.js";
 import { recordDeferredPluginMigrations } from "../deferred-plugin-migrations.js";
 import { openNodeSqliteDatabase } from "../node-sqlite.js";
 import { createSessionSqliteMigrationRun } from "../session-sqlite-migration-manifest.js";
@@ -39,14 +39,14 @@ import { getDatabaseEngineSelection, withDatabaseEngineSelection } from "./conte
 import { resetDatabaseEngineSelectionForTest } from "./context.test-support.js";
 import { getPostgresPhysicalFacts } from "./physical-facts.js";
 
-const configured: unknown = getEnvironmentData("o.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const connectionRef = {
   source: "env",
   provider: "default",
   id: "AUROTRONE_UPDATE_TEST_DSN",
 } as const;
-const postgresConfig = (): OConfig => ({
+const postgresConfig = (): AurotroneConfig => ({
   plugins: { enabled: false },
   database: { engine: "postgres", postgres: { connection: connectionRef } },
 });
@@ -90,8 +90,8 @@ describe("PostgreSQL updater command admission", () => {
       });
       const client = new Client({ connectionString: connection });
       await client.connect();
-      const databasePath = resolveOStateSqlitePath();
-      const agentPath = resolveOAgentSqlitePath({ agentId: "main" });
+      const databasePath = resolveAurotroneStateSqlitePath();
+      const agentPath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
       const storePath = path.join(stateDir, "agents", "main", "sessions", "sessions.json");
       const sessionKey = "agent:main:recovered";
       const namespaces: string[] = [];
@@ -99,7 +99,7 @@ describe("PostgreSQL updater command admission", () => {
       try {
         const selection = await resolveDatabaseEngineSelection(config, process.env);
         const run = await withDatabaseEngineSelection(selection, async () => {
-          namespaces.push(getPostgresPhysicalFacts(openOStateDatabase().db)!.namespace);
+          namespaces.push(getPostgresPhysicalFacts(openAurotroneStateDatabase().db)!.namespace);
           const createdRun = createUpdateRun({ trigger: "cli" });
           finishUpdateRun(createdRun.runId, { status: "succeeded" });
           await recordDeferredPluginMigrations({
@@ -118,10 +118,10 @@ describe("PostgreSQL updater command admission", () => {
             { type: "session", id: "recovered", version: 3 },
           );
           namespaces.push(
-            getPostgresPhysicalFacts(openOAgentDatabase({ agentId: "main" }).db)!.namespace,
+            getPostgresPhysicalFacts(openAurotroneAgentDatabase({ agentId: "main" }).db)!.namespace,
           );
-          await closeOAgentDatabasesAsync();
-          await closeOStateDatabaseByPathAsync(databasePath);
+          await closeAurotroneAgentDatabasesAsync();
+          await closeAurotroneStateDatabaseByPathAsync(databasePath);
           return createdRun;
         });
         const resolved = {
@@ -151,8 +151,8 @@ describe("PostgreSQL updater command admission", () => {
         });
         expect(getDatabaseEngineSelection()).toBeUndefined();
         expect(await fs.readFile(manifestPath)).toEqual(original);
-        expect(anchorTables(databasePath)).toEqual([{ name: "o_engine_anchor" }]);
-        expect(anchorTables(agentPath)).toEqual([{ name: "o_engine_anchor" }]);
+        expect(anchorTables(databasePath)).toEqual([{ name: "aurotrone_engine_anchor" }]);
+        expect(anchorTables(agentPath)).toEqual([{ name: "aurotrone_engine_anchor" }]);
 
         await fs.writeFile(process.env.AUROTRONE_CONFIG_PATH!, "{");
         await updateStatusCommand({ json: true });
@@ -162,8 +162,8 @@ describe("PostgreSQL updater command admission", () => {
         expect(await fs.readFile(manifestPath)).toEqual(original);
         expect(getDatabaseEngineSelection()).toBeUndefined();
       } finally {
-        await closeOAgentDatabasesAsync();
-        await closeOStateDatabaseByPathAsync(databasePath);
+        await closeAurotroneAgentDatabasesAsync();
+        await closeAurotroneStateDatabaseByPathAsync(databasePath);
         for (const namespace of namespaces) {
           await client.query(`DROP SCHEMA "${namespace}" CASCADE`);
         }
@@ -217,7 +217,7 @@ describe("PostgreSQL updater command admission", () => {
       }
       const raw = JSON.stringify(managedProfile ? { ...config, obsoleteSetting: true } : config);
       await fs.writeFile(env.AUROTRONE_CONFIG_PATH, raw);
-      const databasePath = resolveOStateSqlitePath(env);
+      const databasePath = resolveAurotroneStateSqlitePath(env);
       const client = new Client({ connectionString: connection });
       await client.connect();
       let namespace: string | undefined;
@@ -229,13 +229,13 @@ describe("PostgreSQL updater command admission", () => {
         });
         await withDatabaseEngineSelection(selection, async () => {
           namespace = withEngineStoreAdmission(
-            () => getPostgresPhysicalFacts(openOStateDatabase({ env }).db)?.namespace,
+            () => getPostgresPhysicalFacts(openAurotroneStateDatabase({ env }).db)?.namespace,
           );
-          await closeOStateDatabaseByPathAsync(databasePath);
+          await closeAurotroneStateDatabaseByPathAsync(databasePath);
         });
         assert(namespace);
         const before = anchorTables(databasePath);
-        expect(before).toEqual([{ name: "o_engine_anchor" }]);
+        expect(before).toEqual([{ name: "aurotrone_engine_anchor" }]);
 
         await expect(update()).rejects.toMatchObject({ code: 1 });
         expect(vi.mocked(defaultRuntime.writeJson).mock.lastCall).toMatchObject([
@@ -264,7 +264,7 @@ describe("PostgreSQL updater command admission", () => {
           await expectNoNativeState();
         }
       } finally {
-        await closeOStateDatabaseByPathAsync(databasePath);
+        await closeAurotroneStateDatabaseByPathAsync(databasePath);
         await cleanupPostgresStateFixture(client, databasePath, namespace);
       }
     },

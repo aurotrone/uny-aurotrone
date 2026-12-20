@@ -73,7 +73,7 @@ export function resolveTypefaces(
 }
 
 export function loadTypefaceStylesheet(face: TypefaceId): HTMLLinkElement | undefined {
-  const id = `o-typeface-${face}`;
+  const id = `aurotrone-typeface-${face}`;
   const asset = TYPEFACES[face].asset;
   if (!asset) {
     return undefined;
@@ -96,7 +96,7 @@ export function syncTypefaceStylesheets(faces: TypefacePair): void {
     return;
   }
   for (const face of new Set([faces.ui, faces.chat])) {
-    const id = `o-font-preload-${face}`;
+    const id = `aurotrone-font-preload-${face}`;
     if (face !== "system" && !document.getElementById(id)) {
       const link = document.createElement("link");
       link.id = id;

@@ -1,4 +1,4 @@
-package ai.o.app.gateway
+package ai.aurotrone.app.gateway
 
 import android.content.Context
 import android.net.ConnectivityManager
@@ -69,9 +69,9 @@ class GatewayDiscovery(
   private val nsd = context.getSystemService(NsdManager::class.java)
   private val connectivity = context.getSystemService(ConnectivityManager::class.java)
   private val dns = createDnsResolver(context)
-  private val serviceType = "_o-gw._tcp."
+  private val serviceType = "_aurotrone-gw._tcp."
   private val wideAreaDomain = System.getenv("AUROTRONE_WIDE_AREA_DOMAIN")
-  private val logTag = "O/GatewayDiscovery"
+  private val logTag = "Aurotrone/GatewayDiscovery"
 
   private val discoveryLock = Any()
   private val localById = mutableMapOf<String, GatewayEndpoint>()

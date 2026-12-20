@@ -5,8 +5,8 @@ import { createDeferred, withTestTimeout } from "../../../test/helpers/promise.j
 import { readChatHistoryPage } from "../../gateway/server-methods/chat-history-pages.js";
 import { readChatHistoryMessageId } from "../../gateway/session-history-tail.js";
 import type { SqliteWalReclamationResult } from "../../infra/sqlite-wal-reclamation.js";
-import * as tmpDirOwner from "../../infra/tmp-o-dir.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import * as tmpDirOwner from "../../infra/tmp-aurotrone-dir.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import { measureSessionPhysicalDiskUsage } from "./disk-budget.js";
 import {
@@ -29,7 +29,7 @@ it("admits a session patch and cross-store cold history between page-reclamation
   let fixtureRoot = "";
   let pagesAtPatchCompletion: number | undefined;
   const pageResults: SqliteWalReclamationResult[] = [];
-  await withOTestState(
+  await withAurotroneTestState(
     { prefix: "session-history-writer-fairness-", scenario: "minimal", layout: "state-only" },
     async (state) => {
       setRuntimeConfigSnapshot({});
@@ -38,7 +38,7 @@ it("admits a session patch and cross-store cold history between page-reclamation
       fs.mkdirSync(tempDir, { recursive: true });
       const storePath = path.join(tempDir, "sessions.json");
       const temporaryRoot = vi
-        .spyOn(tmpDirOwner, "resolvePreferredOTmpDir")
+        .spyOn(tmpDirOwner, "resolvePreferredAurotroneTmpDir")
         .mockReturnValue(state.root);
       const { createHistoricalTranscript, database, sessionExists, readArchiveNames } =
         createSessionHistoryBudgetFixture(() => ({ storePath, tempDir }));

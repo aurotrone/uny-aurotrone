@@ -1,4 +1,4 @@
-package ai.o.app.gateway
+package ai.aurotrone.app.gateway
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -24,30 +24,30 @@ class GatewaySessionInvokeTimeoutTest {
   @Test
   fun buildGatewayWebSocketUrl_preservesAndEncodesContextPath() {
     assertEquals(
-      "wss://gateway.example:443/o%20gateway",
+      "wss://gateway.example:443/aurotrone%20gateway",
       buildGatewayWebSocketUrl(
         host = "gateway.example",
         port = 443,
         useTls = true,
-        contextPath = "/o%20gateway",
+        contextPath = "/aurotrone%20gateway",
       ),
     )
     assertEquals(
-      "wss://gateway.example:443/o%2Fgateway",
+      "wss://gateway.example:443/aurotrone%2Fgateway",
       buildGatewayWebSocketUrl(
         host = "gateway.example",
         port = 443,
         useTls = true,
-        contextPath = "/o%2Fgateway",
+        contextPath = "/aurotrone%2Fgateway",
       ),
     )
     assertEquals(
-      "wss://gateway.example:443//o",
+      "wss://gateway.example:443//aurotrone",
       buildGatewayWebSocketUrl(
         host = "gateway.example",
         port = 443,
         useTls = true,
-        contextPath = "//o",
+        contextPath = "//aurotrone",
       ),
     )
   }

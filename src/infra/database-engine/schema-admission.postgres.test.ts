@@ -17,7 +17,7 @@ import {
 } from "./engine-store.test-support.js";
 import { getPostgresPhysicalFacts } from "./physical-facts.js";
 
-const configured = getEnvironmentData("o.test.workboard.connection");
+const configured = getEnvironmentData("aurotrone.test.workboard.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => vi.restoreAllMocks());
@@ -55,7 +55,7 @@ describe.skipIf(!connection)("PostgreSQL schema admission", () => {
         schemaPrefix: "quoted",
         schema: { ...schema, id: "fixture-hyphen" },
       });
-      store.open().exec("UPDATE o_schema_meta SET fingerprint = NULL, ddl_hash = NULL");
+      store.open().exec("UPDATE aurotrone_schema_meta SET fingerprint = NULL, ddl_hash = NULL");
       store.invalidate();
       expect(store.open().prepare("SELECT id FROM items").all()).toEqual([]);
     });
@@ -72,12 +72,12 @@ describe.skipIf(!connection)("PostgreSQL schema admission", () => {
           version: 2,
           minReader: 1,
           sql: `${additiveSql}
-            ALTER TABLE o_schema_meta ADD COLUMN IF NOT EXISTS min_reader BIGINT;
-            UPDATE o_schema_meta SET min_reader = 1;`,
+            ALTER TABLE aurotrone_schema_meta ADD COLUMN IF NOT EXISTS min_reader BIGINT;
+            UPDATE aurotrone_schema_meta SET min_reader = 1;`,
           fromSchema: { postgres: ddl },
           schema: { postgres: nextDdl },
         };
-        expect(db.prepare("SELECT * FROM o_schema_meta").get()).not.toHaveProperty(
+        expect(db.prepare("SELECT * FROM aurotrone_schema_meta").get()).not.toHaveProperty(
           "min_reader",
         );
         const next = {
@@ -94,13 +94,13 @@ describe.skipIf(!connection)("PostgreSQL schema admission", () => {
             input: { connection: connection!, schemaPrefix: "r2", readOnly: readOnly || undefined },
           });
         expect(
-          writer.prepare("SELECT version, min_reader FROM o_schema_meta").get(),
+          writer.prepare("SELECT version, min_reader FROM aurotrone_schema_meta").get(),
         ).toEqual({
           version: 2,
           min_reader: 1,
         });
         invalidate();
-        const before = writer.prepare("SELECT * FROM o_schema_meta").get();
+        const before = writer.prepare("SELECT * FROM aurotrone_schema_meta").get();
         const reader = read();
         try {
           expect(getPostgresPhysicalFacts(reader)).toMatchObject({ version: 2, minReader: 1 });
@@ -111,7 +111,7 @@ describe.skipIf(!connection)("PostgreSQL schema admission", () => {
               { id: 1, value: 6 },
             ]);
           }
-          expect(writer.prepare("SELECT * FROM o_schema_meta").get()).toEqual(before);
+          expect(writer.prepare("SELECT * FROM aurotrone_schema_meta").get()).toEqual(before);
         } finally {
           reader.close();
         }
@@ -130,7 +130,7 @@ describe.skipIf(!connection)("PostgreSQL schema admission", () => {
           ],
         });
         expect(
-          strictWriter.prepare("SELECT version, min_reader FROM o_schema_meta").get(),
+          strictWriter.prepare("SELECT version, min_reader FROM aurotrone_schema_meta").get(),
         ).toEqual({ version: 3, min_reader: null });
         invalidate();
         expect(() =>
@@ -143,11 +143,11 @@ describe.skipIf(!connection)("PostgreSQL schema admission", () => {
   it.each(["absent", "null"] as const)("uses the writer version for a legacy %s floor", (floor) => {
     fixture(({ db, open, invalidate }) => {
       if (floor === "null") {
-        db.exec("ALTER TABLE o_schema_meta ADD COLUMN min_reader BIGINT");
+        db.exec("ALTER TABLE aurotrone_schema_meta ADD COLUMN min_reader BIGINT");
       }
       invalidate();
       expect(getPostgresPhysicalFacts(open())).toMatchObject({ version: 1, minReader: 1 });
-      db.exec("UPDATE o_schema_meta SET version = 2");
+      db.exec("UPDATE aurotrone_schema_meta SET version = 2");
       invalidate();
       expect(() => open()).toThrow(/schema 2 requires minimum reader 2/);
     });
@@ -155,8 +155,8 @@ describe.skipIf(!connection)("PostgreSQL schema admission", () => {
 
   it.each([-1, 0, 2])("refuses invalid minimum reader %s for writer version 1", (minReader) => {
     fixture(({ db, open, invalidate }) => {
-      db.exec("ALTER TABLE o_schema_meta ADD COLUMN min_reader BIGINT");
-      db.prepare("UPDATE o_schema_meta SET min_reader = ?").run(minReader);
+      db.exec("ALTER TABLE aurotrone_schema_meta ADD COLUMN min_reader BIGINT");
+      db.prepare("UPDATE aurotrone_schema_meta SET min_reader = ?").run(minReader);
       invalidate();
       expect(() => open()).toThrow("Cannot read PostgreSQL catalog or metadata");
     });
@@ -166,19 +166,19 @@ describe.skipIf(!connection)("PostgreSQL schema admission", () => {
     "refuses a newer writer with %s without rewriting metadata",
     (change) => {
       fixture(({ db, open, invalidate }) => {
-        db.exec("ALTER TABLE o_schema_meta ADD COLUMN min_reader BIGINT");
-        db.exec("UPDATE o_schema_meta SET version = 2, min_reader = 1");
+        db.exec("ALTER TABLE aurotrone_schema_meta ADD COLUMN min_reader BIGINT");
+        db.exec("UPDATE aurotrone_schema_meta SET version = 2, min_reader = 1");
         if (change === "unsealed") {
-          db.exec("UPDATE o_schema_meta SET fingerprint = NULL, ddl_hash = NULL");
+          db.exec("UPDATE aurotrone_schema_meta SET fingerprint = NULL, ddl_hash = NULL");
         } else if (change === "server major") {
-          db.exec("UPDATE o_schema_meta SET server_major = 0");
+          db.exec("UPDATE aurotrone_schema_meta SET server_major = 0");
         } else {
           db.exec("ALTER TABLE items ADD COLUMN unsafe TEXT NOT NULL DEFAULT 'unsafe'");
         }
-        const before = db.prepare("SELECT * FROM o_schema_meta").get();
+        const before = db.prepare("SELECT * FROM aurotrone_schema_meta").get();
         invalidate();
         expect(() => open()).toThrow(/schema seal|schema drift/);
-        expect(db.prepare("SELECT * FROM o_schema_meta").get()).toEqual(before);
+        expect(db.prepare("SELECT * FROM aurotrone_schema_meta").get()).toEqual(before);
       });
     },
   );
@@ -197,7 +197,7 @@ describe.skipIf(!connection)("PostgreSQL schema admission", () => {
       db.exec("CREATE DOMAIN future_domain AS TEXT CHECK (VALUE IS NULL)");
       db.exec(`ALTER TABLE items ADD COLUMN extra ${definition};
         CREATE TABLE future_items (id BIGINT PRIMARY KEY);
-        UPDATE o_schema_meta SET fingerprint = NULL, ddl_hash = NULL`);
+        UPDATE aurotrone_schema_meta SET fingerprint = NULL, ddl_hash = NULL`);
       invalidate();
       if (allowed) {
         const reopened = open();
@@ -364,7 +364,7 @@ describe.skipIf(!connection)("PostgreSQL schema admission", () => {
           queries.push(event);
         }
       };
-      const observations = channel("o.database.statement");
+      const observations = channel("aurotrone.database.statement");
       observations.subscribe(listener);
       try {
         open();
@@ -372,7 +372,7 @@ describe.skipIf(!connection)("PostgreSQL schema admission", () => {
         expect(catalog).toHaveLength(1);
         expect(queries.some((event) => event.sql.startsWith("CREATE SCHEMA"))).toBe(false);
         const catalogMs = catalog[0]!.durationMs;
-        db.exec("UPDATE o_schema_meta SET server_major = 0");
+        db.exec("UPDATE aurotrone_schema_meta SET server_major = 0");
         invalidate();
         queries.length = 0;
         const started = performance.now();
@@ -380,7 +380,7 @@ describe.skipIf(!connection)("PostgreSQL schema admission", () => {
         const scratchMs = performance.now() - started;
         expect(queries.filter((event) => event.sql.startsWith("CREATE SCHEMA"))).toHaveLength(1);
         expect(
-          db.prepare("SELECT server_major FROM o_schema_meta").get()?.server_major,
+          db.prepare("SELECT server_major FROM aurotrone_schema_meta").get()?.server_major,
         ).toBe(getPostgresPhysicalFacts(db)?.capabilities.serverMajor);
         expect(queries.filter((event) => event.sql.startsWith("DROP SCHEMA"))).toHaveLength(1);
         console.info(JSON.stringify({ catalogMs, scratchMs }));
@@ -393,15 +393,15 @@ describe.skipIf(!connection)("PostgreSQL schema admission", () => {
   it("verifies unsealed port metadata and drops scratch on refusal", () => {
     fixture(({ db, open, invalidate }) => {
       db.exec(
-        "ALTER TABLE o_schema_meta DROP COLUMN fingerprint, DROP COLUMN ddl_hash, DROP COLUMN server_major",
+        "ALTER TABLE aurotrone_schema_meta DROP COLUMN fingerprint, DROP COLUMN ddl_hash, DROP COLUMN server_major",
       );
       invalidate();
       open();
-      expect(db.prepare("SELECT length(fingerprint) AS n FROM o_schema_meta").get()?.n).toBe(
+      expect(db.prepare("SELECT length(fingerprint) AS n FROM aurotrone_schema_meta").get()?.n).toBe(
         64,
       );
       db.exec(
-        "ALTER TABLE items ALTER COLUMN value SET DEFAULT 2; UPDATE o_schema_meta SET server_major = 0",
+        "ALTER TABLE items ALTER COLUMN value SET DEFAULT 2; UPDATE aurotrone_schema_meta SET server_major = 0",
       );
       invalidate();
       const exec = Reflect.get(
@@ -413,7 +413,7 @@ describe.skipIf(!connection)("PostgreSQL schema admission", () => {
         this: PostgresSyncConnection,
         sql,
       ) {
-        const match = /^CREATE SCHEMA "(o_check_[^"]+)"$/.exec(sql);
+        const match = /^CREATE SCHEMA "(aurotrone_check_[^"]+)"$/.exec(sql);
         if (match) {
           scratches.push(match[1]!);
         }
@@ -432,12 +432,12 @@ describe.skipIf(!connection)("PostgreSQL schema admission", () => {
   it("re-admits equivalent DDL text after exact catalog comparison", () => {
     fixture(({ db, open, invalidate }) => {
       db.runTransaction(() => db.exec("INSERT INTO items VALUES (1, 5)"));
-      const previous = db.prepare("SELECT ddl_hash FROM o_schema_meta").get()?.ddl_hash;
+      const previous = db.prepare("SELECT ddl_hash FROM aurotrone_schema_meta").get()?.ddl_hash;
       invalidate();
       const reopened = open({ ...schema, postgres: `-- Equivalent fragment grouping\n${ddl}` });
       expect(reopened.prepare("SELECT value FROM items WHERE id = 1").get()?.value).toBe(6);
       expect(
-        reopened.prepare("SELECT ddl_hash FROM o_schema_meta").get()?.ddl_hash,
+        reopened.prepare("SELECT ddl_hash FROM aurotrone_schema_meta").get()?.ddl_hash,
       ).not.toBe(previous);
     });
   });
@@ -445,7 +445,7 @@ describe.skipIf(!connection)("PostgreSQL schema admission", () => {
   it("inspects reconstructed predecessor DDL without changing its seal before migration", () => {
     fixture(({ db, open, invalidate }) => {
       db.runTransaction(() => db.exec("INSERT INTO items VALUES (1, 5)"));
-      const original = db.prepare("SELECT * FROM o_schema_meta").get();
+      const original = db.prepare("SELECT * FROM aurotrone_schema_meta").get();
       const nextDdl = `${ddl}\nALTER TABLE items ADD COLUMN label TEXT;`;
       const target: StoreSchema = {
         ...schema,
@@ -476,7 +476,7 @@ describe.skipIf(!connection)("PostgreSQL schema admission", () => {
         ),
       ).toThrow("schema drift detected against generated DDL");
       const inspected = open(target, true);
-      expect(inspected.prepare("SELECT * FROM o_schema_meta").get()).toEqual(original);
+      expect(inspected.prepare("SELECT * FROM aurotrone_schema_meta").get()).toEqual(original);
       expect(getPostgresPhysicalFacts(inspected)?.version).toBe(1);
       invalidate();
       const migrated = open(target);
@@ -485,7 +485,7 @@ describe.skipIf(!connection)("PostgreSQL schema admission", () => {
       ]);
       expect(getPostgresPhysicalFacts(migrated)?.version).toBe(2);
       expect(
-        migrated.prepare("SELECT ddl_hash FROM o_schema_meta").get()?.ddl_hash,
+        migrated.prepare("SELECT ddl_hash FROM aurotrone_schema_meta").get()?.ddl_hash,
       ).not.toBe(original?.ddl_hash);
     });
   });
@@ -523,10 +523,10 @@ describe.skipIf(!connection)("PostgreSQL schema admission", () => {
           },
         ],
       };
-      const before = db.prepare("SELECT * FROM o_schema_meta").get();
+      const before = db.prepare("SELECT * FROM aurotrone_schema_meta").get();
       expect(before).toMatchObject({ version: 1 });
       expect(() => open(target)).toThrow("missing_column");
-      expect(db.prepare("SELECT * FROM o_schema_meta").get()).toEqual(before);
+      expect(db.prepare("SELECT * FROM aurotrone_schema_meta").get()).toEqual(before);
       expect(db.prepare("SELECT * FROM items").all()).toEqual([{ id: 1, value: 6 }]);
       expect(getPostgresPhysicalFacts(db)?.version).toBe(1);
       target.postgresMigrations = target.postgresMigrations!.map((step) => ({
@@ -538,10 +538,10 @@ describe.skipIf(!connection)("PostgreSQL schema admission", () => {
       const secondStep = target.postgresMigrations![1]!;
       secondStep.sql = secondStep.sql.replace("DEFAULT 1", "DEFAULT 2");
       expect(() => open(target)).toThrow("generated DDL");
-      expect(db.prepare("SELECT * FROM o_schema_meta").get()).toEqual(before);
+      expect(db.prepare("SELECT * FROM aurotrone_schema_meta").get()).toEqual(before);
       expect(db.prepare("SELECT * FROM items").all()).toEqual([{ id: 1, value: 6 }]);
       secondStep.sql = secondStep.sql.replace("DEFAULT 2", "DEFAULT 1");
-      db.exec("UPDATE o_schema_meta SET server_major = 0");
+      db.exec("UPDATE aurotrone_schema_meta SET server_major = 0");
       const storeId = getPostgresPhysicalFacts(db)?.storeId;
       const exec = Reflect.get(
         PostgresSyncConnection.prototype,
@@ -569,7 +569,7 @@ describe.skipIf(!connection)("PostgreSQL schema admission", () => {
         { id: 1, value: 6, label: "migrated", revision: 1 },
       ]);
       expect(getPostgresPhysicalFacts(migrated)?.version).toBe(3);
-      expect(migrated.prepare("SELECT version FROM o_schema_meta").get()).toEqual({
+      expect(migrated.prepare("SELECT version FROM aurotrone_schema_meta").get()).toEqual({
         version: 3,
       });
       expect(() => open(schema)).toThrow(/minimum reader 3.*reverse-port/);

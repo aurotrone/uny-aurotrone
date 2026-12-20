@@ -9,9 +9,9 @@ import {
   retainSnapshotTempDirectory,
 } from "../../infra/sqlite-readonly-location-cleanup.js";
 import * as snapshots from "../../infra/sqlite-snapshot-source.js";
-import * as temporaryRoot from "../../infra/tmp-o-dir.js";
-import { preflightODatabaseSchemas } from "../../state/o-database-preflight.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import * as temporaryRoot from "../../infra/tmp-aurotrone-dir.js";
+import { preflightAurotroneDatabaseSchemas } from "../../state/aurotrone-database-preflight.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { inspectUpdateDatabaseContexts } from "./update-command-database-context.js";
 import { preflightUpdateCommandSchemas } from "./update-command-schema.js";
 
@@ -45,9 +45,9 @@ beforeEach(() => {
   root = fs.realpathSync(dirs.make("update-schema-cleanup-"));
   const handoff = path.join(root, "handoff");
   fs.mkdirSync(handoff);
-  vi.spyOn(temporaryRoot, "resolvePreferredOTmpDir").mockReturnValue(handoff);
+  vi.spyOn(temporaryRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(handoff);
   env = { AUROTRONE_STATE_DIR: path.join(root, "state") };
-  source = resolveOStateSqlitePath(env);
+  source = resolveAurotroneStateSqlitePath(env);
   fs.mkdirSync(path.dirname(source), { recursive: true });
   const { DatabaseSync } = requireNodeSqlite();
   const database = new DatabaseSync(source);
@@ -197,7 +197,7 @@ it.each(["cancel", "cancel-retained", "inspection", "close"] as const)(
       vi.spyOn(prepared, "cleanupAsync").mockRejectedValue(secondary);
     }
     const candidates = vi.fn(() => []);
-    const failure = await preflightODatabaseSchemas({
+    const failure = await preflightAurotroneDatabaseSchemas({
       env,
       supportedVersions: versions,
       signal: cancelled ? controller.signal : undefined,

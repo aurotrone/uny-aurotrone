@@ -26,7 +26,7 @@ export type CapturedSessionActionModelScope = SessionActionModelScope &
   Readonly<{ active: boolean; operator?: CapturedGatewayOperatorAuthority }>;
 
 const scopes = resolveGlobalSingleton(
-  Symbol.for("o.sessionActionModelScope"),
+  Symbol.for("aurotrone.sessionActionModelScope"),
   () => new AsyncLocalStorage<(SessionActionModelScope & { active: boolean }) | undefined>(),
 );
 

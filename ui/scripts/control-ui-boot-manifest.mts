@@ -127,7 +127,7 @@ async function collectBootChunkPaths(
           await page.waitForFunction(
             () =>
               Object.keys(localStorage).some((key) =>
-                key.startsWith("o.control.bootRecord.v1:"),
+                key.startsWith("aurotrone.control.bootRecord.v1:"),
               ),
             undefined,
             { timeout: READY_TIMEOUT_MS },

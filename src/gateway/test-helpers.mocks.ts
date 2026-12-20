@@ -387,7 +387,7 @@ vi.mock("../plugins/loader.js", async () => {
     await vi.importActual<typeof import("../plugins/loader.js")>("../plugins/loader.js");
   return {
     ...actual,
-    loadOPlugins: () => getTestPluginRegistry(),
+    loadAurotronePlugins: () => getTestPluginRegistry(),
   };
 });
 export const gatewayEnvBeforeHelperStubs = captureEnv([

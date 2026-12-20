@@ -59,7 +59,7 @@ function trackSocket(socket: Socket): void {
 }
 
 async function startWorker(onFailure = failure) {
-  const caDir = dirs.make("o-egress-worker-");
+  const caDir = dirs.make("aurotrone-egress-worker-");
   for (const file of ["root-ca.pem", "root-ca-key.pem", "leaf-key.pem"]) {
     fs.copyFileSync(path.join(seedDir, file), path.join(caDir, file));
   }
@@ -131,7 +131,7 @@ async function readResponse(response: IncomingMessage) {
 }
 
 beforeAll(async () => {
-  seedDir = dirs.make("o-egress-worker-seed-");
+  seedDir = dirs.make("aurotrone-egress-worker-seed-");
   const ca = await ensureSecretEgressProxyCa(seedDir);
   const leaf = await generateLocalProxyLeaf({ certDir: seedDir, ca, hostname: "localhost" });
   const reservation = await reserveTestPortListener({

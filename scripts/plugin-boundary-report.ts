@@ -160,7 +160,7 @@ function collectSummaryWorkspaceTextFileSources(): WorkspaceTextFile[] {
     "--untracked",
     "-l",
     "-E",
-    String.raw`o/plugin-sdk/[a-z0-9][a-z0-9-]*`,
+    String.raw`aurotrone/plugin-sdk/[a-z0-9][a-z0-9-]*`,
   ]);
   if (!pluginSdkFiles) {
     return collectWorkspaceTextFileSources();
@@ -238,7 +238,7 @@ function extractCompatTokensFromValues(values: readonly (string | undefined)[]):
         tokens.add(token);
       }
     }
-    for (const match of value.matchAll(/\bo\/[a-z0-9/-]+\b/g)) {
+    for (const match of value.matchAll(/\baurotrone\/[a-z0-9/-]+\b/g)) {
       tokens.add(match[0]);
     }
     for (const match of value.matchAll(/\bAUROTRONE_[A-Z0-9_]+\b/g)) {

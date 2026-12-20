@@ -6,7 +6,7 @@ import {
 import type { EngineConnection } from "../../infra/sql-connection.js";
 import { getAdmittedSqliteSchemaFacts } from "../../infra/sqlite-schema-facts.js";
 import { runSqliteDeferredTransactionSync } from "../../infra/sqlite-transaction.js";
-import { tableExists } from "../../state/o-state-db-schema-helpers.js";
+import { tableExists } from "../../state/aurotrone-state-db-schema-helpers.js";
 import { SkillLibraryError } from "../skill-library-error.js";
 import type { SkillLibraryReadInput, SkillLibraryReadOutput } from "./read.contract.js";
 import {

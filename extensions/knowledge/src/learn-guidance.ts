@@ -1,6 +1,6 @@
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
 
-type LearnContribution = Parameters<OPluginApi["registerLearnContribution"]>[0];
+type LearnContribution = Parameters<AurotronePluginApi["registerLearnContribution"]>[0];
 
 const KNOWLEDGE_LEARN_TOOL_NAMES = [
   "knowledge_attach_file",

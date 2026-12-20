@@ -185,7 +185,7 @@ try {
         transcriptMiB: 128,
       });
   if (
-    fixture.summary.format !== "o-team-shape-v1" ||
+    fixture.summary.format !== "aurotrone-team-shape-v1" ||
     fixture.summary.sessionCount !== sessions
   ) {
     throw new Error("--state-dir must contain the requested offline synthetic session fixture");

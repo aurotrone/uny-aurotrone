@@ -7,9 +7,9 @@ import { resetLogger, setLoggerOverride } from "../logging/logger.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { getFreePort } from "../test-utils/ports.js";
 import { GatewayClient } from "./client.js";
 import { startGatewayServer } from "./server.js";
@@ -27,7 +27,7 @@ type ConfigPatchAck = {
   sentinel: { payload: { stats: { requiresRestart: boolean } } };
 };
 
-let state: OTestState | undefined;
+let state: AurotroneTestState | undefined;
 let server: Awaited<ReturnType<typeof startGatewayServer>> | undefined;
 let client: GatewayClient | undefined;
 let providerServer: http.Server | undefined;
@@ -140,7 +140,7 @@ it("hot-applies env.vars add, update, and removal via config.patch and updates l
     throw new Error("expected synthetic provider server address");
   }
 
-  state = await createOTestState({
+  state = await createAurotroneTestState({
     label: "env-vars-hot-reload",
     env: {
       AUROTRONE_GATEWAY_TOKEN: undefined,
@@ -309,7 +309,7 @@ it("hot-applies env.vars add, update, and removal via config.patch and updates l
 });
 
 it("still requires a Gateway restart for env.shellEnv and startup/selector env.vars keys", async () => {
-  state = await createOTestState({
+  state = await createAurotroneTestState({
     label: "env-vars-restart-exceptions",
     env: {
       AUROTRONE_GATEWAY_TOKEN: undefined,

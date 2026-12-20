@@ -8,12 +8,12 @@ import {
 import { getSafeLocalStorage } from "../../local-storage.ts";
 import {
   AUROTRONE_ID_CALLBACK_KEY_PREFIX,
-  type OIdCallbackMessage,
+  type AurotroneIdCallbackMessage,
 } from "./callback-contract.ts";
 
-export function finishOIdCallback(): void {
+export function finishAurotroneIdCallback(): void {
   const params = new URLSearchParams(window.location.search);
-  const message: OIdCallbackMessage = {
+  const message: AurotroneIdCallbackMessage = {
     state: params.get("state"),
     code: params.get("code"),
     error: params.get("error"),
@@ -33,7 +33,7 @@ export function finishOIdCallback(): void {
   status.textContent = message.error
     ? "Sign-in was not completed. You can close this window."
     : "Signed in. You can close this window.";
-  document.body.classList.add("o-id-callback");
+  document.body.classList.add("aurotrone-id-callback");
   document.body.replaceChildren(status);
   window.close();
 }

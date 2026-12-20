@@ -20,7 +20,7 @@ type AgentDatabaseReaderCloser = (
   retainedPaths?: ReadonlySet<string>,
 ) => void | Promise<void>;
 
-const readers = resolveGlobalSingleton(Symbol.for("o.agentDatabaseReaders"), () => ({
+const readers = resolveGlobalSingleton(Symbol.for("aurotrone.agentDatabaseReaders"), () => ({
   closers: new Set<AgentDatabaseReaderCloser>(),
   deleted: new Map<string, string>(),
 }));

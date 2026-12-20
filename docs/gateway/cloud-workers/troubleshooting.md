@@ -73,7 +73,7 @@ Do not edit the state database to bypass a recovery block, and do not bypass cer
 - **Node enrollment times out** — inspect the download or install error, process state, and node-log tail in the enrollment error. Verify that:
   - The box has supported Node.js and tar. Explicit npm profiles also need npm and registry access; repository seed and setup preparation needs npm, npx, and Corepack.
   - The box can reach the Gateway's advertised TLS URL.
-  - Your proxy forwards `/__o__/worker-bootstrap/artifacts/<sha256>` and the public worker/node WebSocket routes.
+  - Your proxy forwards `/__aurotrone__/worker-bootstrap/artifacts/<sha256>` and the public worker/node WebSocket routes.
   - For `proxy_attribution_required`, the reverse proxy's source address is in `gateway.trustedProxies`.
 
   Enrollment gets 45–95 minutes depending on artifact size, and pairing lasts for that window.

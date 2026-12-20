@@ -1,5 +1,5 @@
-import type { PluginApprovalRequest } from "o/plugin-sdk/approval-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { PluginApprovalRequest } from "aurotrone/plugin-sdk/approval-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import {
   getSlackApprovalApprovers,
@@ -9,8 +9,8 @@ import {
 import { buildPluginRequest, useSlackInstallations } from "./approval-native.test-support.js";
 
 const install = useSlackInstallations();
-type SlackConfig = NonNullable<NonNullable<OConfig["channels"]>["slack"]>;
-const slackConfig = (slack: SlackConfig): OConfig => ({ channels: { slack } });
+type SlackConfig = NonNullable<NonNullable<AurotroneConfig["channels"]>["slack"]>;
+const slackConfig = (slack: SlackConfig): AurotroneConfig => ({ channels: { slack } });
 const authorized = isSlackPluginApprovalAuthorizedSender;
 
 function pluginRequest(
@@ -72,7 +72,7 @@ describe("isSlackPluginApprovalAuthorizedSender", () => {
   it("binds raw Enterprise Grid reviewers to the request workspace", () => {
     install("default", "enterprise");
     const otherWorkspaceReviewer = "team:T22222222:user:U22222222";
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       channels: { slack: { botToken: "xoxb-enterprise", appToken: "xapp-enterprise" } },
       approvals: { plugin: { slack: { approvers: ["U11111111", otherWorkspaceReviewer] } } },
     };
@@ -97,7 +97,7 @@ describe("isSlackPluginApprovalAuthorizedSender", () => {
   it("rejects a reviewer whose workspace differs from the bot account", () => {
     install("default", "workspace", "T11111111");
     install("ops", "workspace", "T22222222");
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       channels: {
         slack: {
           accounts: {
@@ -116,7 +116,7 @@ describe("isSlackPluginApprovalAuthorizedSender", () => {
 
   it("applies tool, plugin, then Agent reviewer lists with qualified IDs", () => {
     install("default", "workspace", "T11111111");
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       approvals: {
         plugin: {
           slack: {
@@ -152,7 +152,7 @@ describe("isSlackPluginApprovalAuthorizedSender", () => {
 
   it("distinguishes an omitted default from an explicit empty default", () => {
     install("default", "workspace", "T11111111");
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       approvals: { plugin: { slack: { plugins: { calendar: { approvers: [pluginReviewer] } } } } },
       channels: { slack: { allowFrom: [legacyReviewer] } },
     };

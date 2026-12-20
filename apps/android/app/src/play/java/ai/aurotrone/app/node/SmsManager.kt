@@ -1,6 +1,6 @@
-package ai.o.app.node
+package ai.aurotrone.app.node
 
-import ai.o.app.PermissionRequester
+import ai.aurotrone.app.PermissionRequester
 import android.content.Context
 
 class SmsManager(

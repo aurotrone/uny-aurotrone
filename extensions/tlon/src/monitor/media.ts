@@ -1,4 +1,4 @@
-import { MAX_IMAGE_BYTES, saveRemoteMedia } from "o/plugin-sdk/media-runtime";
+import { MAX_IMAGE_BYTES, saveRemoteMedia } from "aurotrone/plugin-sdk/media-runtime";
 import { TLON_MEDIA_FETCH_TIMEOUTS } from "../media-fetch-timeouts.js";
 
 const MAX_IMAGES_PER_MESSAGE = 8;

@@ -1,7 +1,7 @@
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { prepareSystemAgentRunAdmission } from "./admitted-run-context.js";
 import type { CliOutput } from "./cli-output-contracts.js";
 import { runCliAgent } from "./cli-runner.js";
@@ -23,12 +23,12 @@ describe("CLI operator model execution", () => {
     async (replace) => {
       prepareCliRunContext.mockReset();
       executePreparedCliRun.mockReset();
-      await withOTestState({ label: "cli-cron-root-fence" }, async (state) => {
+      await withAurotroneTestState({ label: "cli-cron-root-fence" }, async (state) => {
         const target = {
           agentId: "main",
           sessionId: "cron-run-1",
           sessionKey: "agent:main:cron:cli-fence",
-          storePath: path.join(state.agentDir(), "o-agent.sqlite"),
+          storePath: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
         };
         const entry = {
           sessionId: target.sessionId,

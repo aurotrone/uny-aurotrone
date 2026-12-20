@@ -1,4 +1,4 @@
-import { AssistantMessageEventStream, type Message, type Model } from "o/plugin-sdk/llm";
+import { AssistantMessageEventStream, type Message, type Model } from "aurotrone/plugin-sdk/llm";
 import { expect, it, onTestFinished, vi } from "vitest";
 import {
   consumeGoogleGenerateContentStream,

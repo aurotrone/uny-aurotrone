@@ -1,23 +1,23 @@
 import { describe, expect, it } from "vitest";
 import { computeBaseConfigSchemaResponse } from "./schema-base.js";
-import { OSchema } from "./zod-schema.js";
+import { AurotroneSchema } from "./zod-schema.js";
 
-describe("OSchema telemetry config", () => {
+describe("AurotroneSchema telemetry config", () => {
   it("keeps feature statistics absent by default and preserves explicit consent decisions", () => {
-    expect(OSchema.parse({}).telemetry).toBeUndefined();
+    expect(AurotroneSchema.parse({}).telemetry).toBeUndefined();
 
     for (const enabled of [false, true]) {
       const telemetry = { enabled, consentedAt: "2026-08-23T12:00:00.000Z" };
-      expect(OSchema.parse({ telemetry }).telemetry).toStrictEqual(telemetry);
+      expect(AurotroneSchema.parse({ telemetry }).telemetry).toStrictEqual(telemetry);
     }
   });
 
   it("rejects unknown telemetry fields and malformed consent timestamps", () => {
     expect(
-      OSchema.safeParse({ telemetry: { enabled: true, installId: "hidden" } }).success,
+      AurotroneSchema.safeParse({ telemetry: { enabled: true, installId: "hidden" } }).success,
     ).toBe(false);
     expect(
-      OSchema.safeParse({ telemetry: { consentedAt: "not-a-timestamp" } }).success,
+      AurotroneSchema.safeParse({ telemetry: { consentedAt: "not-a-timestamp" } }).success,
     ).toBe(false);
   });
 
@@ -32,7 +32,7 @@ describe("OSchema telemetry config", () => {
       help: expect.stringContaining("ISO timestamp"),
     });
 
-    expect(response.uiHints.telemetry?.docsUrl).toBe("https://docs.o.ai/gateway/telemetry");
+    expect(response.uiHints.telemetry?.docsUrl).toBe("https://docs.aurotrone.ai/gateway/telemetry");
     expect(response.uiHints["telemetry.enabled"]?.advanced).toBe(true);
   });
 });

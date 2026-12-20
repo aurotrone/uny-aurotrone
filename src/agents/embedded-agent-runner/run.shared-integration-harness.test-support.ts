@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { OConfig } from "../../config/types.o.js";
-import type { OTestState } from "../../test-utils/o-test-state.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { makeAttemptResult } from "./run.overflow-compaction.fixture.js";
 import {
   loadRunOverflowCompactionHarness,
@@ -14,13 +14,13 @@ import { guardRunWorkspaceOwnership } from "./run.workspace-ownership.test-suppo
 
 const TEST_MODEL = { primary: "anthropic/test-model" };
 let sharedRunEmbeddedAgent: Promise<TestRunEmbeddedAgent> | undefined;
-let sharedSessionState: Promise<OTestState> | undefined;
+let sharedSessionState: Promise<AurotroneTestState> | undefined;
 let sessionSequence = 0;
 
 export async function createFreshRunIntegrationState(label: string) {
   resetSharedRunIntegrationHarnessMocks();
-  const { createOTestState } = await import("../../test-utils/o-test-state.js");
-  const state = await createOTestState({ label });
+  const { createAurotroneTestState } = await import("../../test-utils/aurotrone-test-state.js");
+  const state = await createAurotroneTestState({ label });
   const { setRuntimeConfigSnapshot } = await import("../../config/runtime-snapshot.js");
   setRuntimeConfigSnapshot({ agents: { defaults: { model: TEST_MODEL } } });
   return state;
@@ -29,11 +29,11 @@ export async function createFreshRunIntegrationState(label: string) {
 export function loadSharedRunIntegrationHarness(): Promise<TestRunEmbeddedAgent> {
   return (sharedRunEmbeddedAgent ??= (async () => {
     const { runEmbeddedAgent } = await loadRunOverflowCompactionHarness();
-    const { withOTestState } = await import("../../test-utils/o-test-state.js");
-    await withOTestState({ label: "shared-run-warmup" }, async (state) => {
-      const config: OConfig = {
+    const { withAurotroneTestState } = await import("../../test-utils/aurotrone-test-state.js");
+    await withAurotroneTestState({ label: "shared-run-warmup" }, async (state) => {
+      const config: AurotroneConfig = {
         agents: { defaults: { workspace: state.workspaceDir, model: TEST_MODEL } },
-        session: { store: path.join(state.agentDir(), "o-agent.sqlite") },
+        session: { store: path.join(state.agentDir(), "aurotrone-agent.sqlite") },
       };
       const { setRuntimeConfigSnapshot } = await import("../../config/runtime-snapshot.js");
       setRuntimeConfigSnapshot(config);
@@ -53,7 +53,7 @@ export async function cleanupSharedRunIntegrationSessions(): Promise<void> {
 }
 
 export async function createSharedRunIntegrationSession() {
-  const { createOTestState } = await import("../../test-utils/o-test-state.js");
+  const { createAurotroneTestState } = await import("../../test-utils/aurotrone-test-state.js");
   const { captureEnv } = await import("../../test-utils/env.js");
   const { resetConfigRuntimeState, setRuntimeConfigSnapshot } =
     await import("../../config/runtime-snapshot.js");
@@ -62,7 +62,7 @@ export async function createSharedRunIntegrationSession() {
     await import("../../config/sessions/session-accessor.js");
   const { forgetActiveSessionForShutdown } =
     await import("../../gateway/active-sessions-shutdown-tracker.js");
-  const state = await (sharedSessionState ??= createOTestState({
+  const state = await (sharedSessionState ??= createAurotroneTestState({
     label: "run-integration-sessions",
     applyEnv: false,
   }));
@@ -76,9 +76,9 @@ export async function createSharedRunIntegrationSession() {
     agentId: "main",
     sessionId,
     sessionKey,
-    storePath: path.join(state.agentDir(), "o-agent.sqlite"),
+    storePath: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
   };
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: { defaults: { workspace: workspaceDir, model: TEST_MODEL } },
     session: { store: sessionTarget.storePath },
   };

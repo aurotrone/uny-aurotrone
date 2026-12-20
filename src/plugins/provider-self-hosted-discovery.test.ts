@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred, withTestTimeout } from "../../test/helpers/promise.js";
 import { configForProviders } from "../agents/model-auth.fixtures.test-support.js";
 import { prepareModelCatalogPublication } from "../agents/prepared-model-runtime.catalog-publication.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { defineSelfHostedOpenAICompatibleProvider } from "../plugin-sdk/provider-model-shared.js";
 import { registerSingleProviderPlugin } from "../test-utils/plugin-registration.js";
 import { runProviderCatalog } from "./provider-discovery.js";
@@ -120,7 +120,7 @@ describe("discoverOpenAICompatibleLocalModels raw discovery", () => {
         },
         models: [],
       },
-    }) satisfies OConfig;
+    }) satisfies AurotroneConfig;
     const source = structuredClone(config);
     fetchWithSsrFGuardMock.mockResolvedValueOnce(
       guarded(Response.json({ data: [{ id: "local-qwen" }] })),

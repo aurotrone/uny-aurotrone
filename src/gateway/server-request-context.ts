@@ -16,7 +16,7 @@ import { participationExecApprovalRecipient } from "./exec-approval-delivery.js"
 import type { ExecApprovalRecord } from "./exec-approval-manager.js";
 import { canResolveParticipationExecApproval } from "./exec-approval-participation.js";
 import { prepareGatewayRecipientProfile } from "./expected-profile.js";
-import { currentOwnerDevicePrincipal } from "./o-id/tunnel-principal.js";
+import { currentOwnerDevicePrincipal } from "./aurotrone-id/tunnel-principal.js";
 import { publishOperatorRoleConfigChange } from "./operator-role-policy.js";
 import { WEBSOCKET_OPEN_READY_STATE } from "./server-constants.js";
 import type { startGatewayCoreRuntime } from "./server-core-runtime.js";
@@ -78,7 +78,7 @@ type GatewayRequestContextRuntime = Pick<
   | "nodeRegistry"
   | "workerEnvironmentService"
   | "hostDesktopService"
-  | "oIdService"
+  | "aurotroneIdService"
   | "gatewayComputerService"
   | "githubPublicationService"
   | "validateAgentRuntimeApprovalAuthority"
@@ -564,7 +564,7 @@ export function createGatewayRequestContext(
       ? { workerEnvironmentService: runtime.workerEnvironmentService }
       : {}),
     ...(runtime.hostDesktopService ? { hostDesktopService: runtime.hostDesktopService } : {}),
-    ...(runtime.oIdService ? { oIdService: runtime.oIdService } : {}),
+    ...(runtime.aurotroneIdService ? { aurotroneIdService: runtime.aurotroneIdService } : {}),
     ...(runtime.gatewayComputerService
       ? { gatewayComputerService: runtime.gatewayComputerService }
       : {}),

@@ -120,7 +120,7 @@ let ws: WebSocket;
 installConnectedControlUiServerSuite((started) => {
   ws = started.ws;
 });
-const tempDirs = useSessionStoreTempDirs(afterAll, "o-acp-completion-");
+const tempDirs = useSessionStoreTempDirs(afterAll, "aurotrone-acp-completion-");
 
 function readTranscriptMessages(scope: Parameters<typeof loadTranscriptEventsSync>[0]) {
   return loadTranscriptEventsSync(scope).flatMap((event) => {

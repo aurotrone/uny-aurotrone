@@ -20,14 +20,14 @@ Operational behavior matches [OpenAI Chat Completions](/gateway/openai-http-api)
 
 - Auth path matches `gateway.auth.mode`: shared-secret (`token`/`password`) uses `Authorization: Bearer <token-or-password>`; trusted-proxy uses identity-aware proxy headers (same-host loopback proxies need `gateway.auth.trustedProxy.allowLoopback = true`, with a same-host direct fallback via `gateway.auth.password` / `AUROTRONE_GATEWAY_PASSWORD` when no `Forwarded`/`X-Forwarded-*`/`X-Real-IP` header is present); `none` on private ingress needs no auth header. See [Trusted proxy auth](/gateway/trusted-proxy-auth).
 - Treat the endpoint as full operator access to the gateway instance.
-- Shared-secret auth modes ignore a narrower bearer-declared `x-o-scopes` and restore the full default operator scope set: `operator.admin`, `operator.approvals`, `operator.pairing`, `operator.questions`, `operator.read`, `operator.talk.secrets`, `operator.write`. Each turn on this endpoint is admitted as the Gateway owner, with the same grant as a Control UI turn signed in with that token: owner-only tools, GitHub PR actions and skill authoring.
-- Trusted identity-bearing HTTP modes (trusted-proxy, or `gateway.auth.mode="none"`) honor `x-o-scopes` when present, otherwise fall back to the operator default scope set. Owner semantics are lost only when the caller explicitly narrows scopes and omits `operator.admin`.
-- Select agents with `model: "aurotrone"`, `"o/default"`, `"o/<agentId>"`, or the `x-o-agent-id` header.
-- Use `x-o-model` to override the selected agent's backend model (requires `operator.admin` on identity-bearing auth paths).
-- Use `x-o-session-key` for explicit session routing (rejected with `400 invalid_request_error` if it uses a reserved namespace: `subagent:`, `cron:`, `acp:`).
-- Use `x-o-message-channel` for a non-default synthetic ingress channel context.
+- Shared-secret auth modes ignore a narrower bearer-declared `x-aurotrone-scopes` and restore the full default operator scope set: `operator.admin`, `operator.approvals`, `operator.pairing`, `operator.questions`, `operator.read`, `operator.talk.secrets`, `operator.write`. Each turn on this endpoint is admitted as the Gateway owner, with the same grant as a Control UI turn signed in with that token: owner-only tools, GitHub PR actions and skill authoring.
+- Trusted identity-bearing HTTP modes (trusted-proxy, or `gateway.auth.mode="none"`) honor `x-aurotrone-scopes` when present, otherwise fall back to the operator default scope set. Owner semantics are lost only when the caller explicitly narrows scopes and omits `operator.admin`.
+- Select agents with `model: "aurotrone"`, `"aurotrone/default"`, `"aurotrone/<agentId>"`, or the `x-aurotrone-agent-id` header.
+- Use `x-aurotrone-model` to override the selected agent's backend model (requires `operator.admin` on identity-bearing auth paths).
+- Use `x-aurotrone-session-key` for explicit session routing (rejected with `400 invalid_request_error` if it uses a reserved namespace: `subagent:`, `cron:`, `acp:`).
+- Use `x-aurotrone-message-channel` for a non-default synthetic ingress channel context.
 
-For the shared explanation of agent-target models, `o/default`, embeddings pass-through, and backend model overrides, see [OpenAI Chat Completions](/gateway/openai-http-api#agent-first-model-contract).
+For the shared explanation of agent-target models, `aurotrone/default`, embeddings pass-through, and backend model overrides, see [OpenAI Chat Completions](/gateway/openai-http-api#agent-first-model-contract).
 
 See [Operator scopes](/gateway/operator-scopes) and [Security](/gateway/security).
 
@@ -48,17 +48,17 @@ stream. Retry the request after the delay.
 
 If the request includes an OpenResponses `user` string, the Gateway derives a stable session key from it so repeated calls can share an agent session.
 
-`previous_response_id` reuses the earlier response's session when the request stays within the same agent/user/requested-session scope (matched by auth subject, agent id, and `x-o-session-key`).
+`previous_response_id` reuses the earlier response's session when the request stays within the same agent/user/requested-session scope (matched by auth subject, agent id, and `x-aurotrone-session-key`).
 
 Continuation mappings survive Gateway restarts in the shared state database's core keyed store (`core:openresponses`, namespace `response-sessions`) for up to 30 days, capped at the newest 5,000 responses across the Gateway. This matches the default session maintenance age and count; it does not extend the lifetime of the underlying session or transcript. Mappings contain only response/session identifiers, the auth subject (an installation-keyed bearer HMAC or verified proxy identity), agent and requested-session scope, and store-managed timestamps. No response content is copied, and no separate table or schema migration is required. The keyed store rejects expired mappings immediately on lookup and removes expired rows in bounded batches on subsequent writes to that namespace. Idle Gateways do not run a plugin-state expiry sweep; expired mappings remain unavailable even before their rows are removed. If continuity persistence fails after an otherwise successful run, the endpoint returns HTTP `500` or a streaming `response.failed`, rather than reporting a success whose response ID cannot be continued.
 
 An unknown, expired, evicted, or out-of-scope `previous_response_id` returns the same HTTP `400` with `invalid_request_error`, including when `stream: true`. To recover, resend the full input history and omit `previous_response_id`; the Gateway never silently starts a new conversation for an unresolved continuation. Responses issued before this storage change cannot be recovered after the old Gateway exits.
 
-Incognito responses never create continuation mappings. Continue them explicitly with the same `x-o-session-key` while the Incognito session is alive; using their response ID returns the same `400` as an unknown ID.
+Incognito responses never create continuation mappings. Continue them explicitly with the same `x-aurotrone-session-key` while the Incognito session is alive; using their response ID returns the same `400` as an unknown ID.
 
 ### Explicit incognito session continuation
 
-Explicitly selecting or continuing an incognito conversation with `x-o-session-key` (the `sessionKey` override) requires effective `operator.admin` authority. This rule follows authority, not ingress: it denies both trusted-proxy callers without owner/admin authority and private `gateway.auth.mode="none"` callers that explicitly narrow `x-o-scopes` below admin (for example, to `operator.write`). Either receives HTTP `403` with a `forbidden` error. A profile-less private no-auth caller on this path gets `missing scope: operator.admin`; for a profile-backed caller, the response hides the private target with this error shape (where `<sessionKey>` is the requested override):
+Explicitly selecting or continuing an incognito conversation with `x-aurotrone-session-key` (the `sessionKey` override) requires effective `operator.admin` authority. This rule follows authority, not ingress: it denies both trusted-proxy callers without owner/admin authority and private `gateway.auth.mode="none"` callers that explicitly narrow `x-aurotrone-scopes` below admin (for example, to `operator.write`). Either receives HTTP `403` with a `forbidden` error. A profile-less private no-auth caller on this path gets `missing scope: operator.admin`; for a profile-backed caller, the response hides the private target with this error shape (where `<sessionKey>` is the requested override):
 
 ```json
 {
@@ -69,7 +69,7 @@ Explicitly selecting or continuing an incognito conversation with `x-o-session-k
 }
 ```
 
-Owner/admin callers keep explicit incognito session continuation. A private no-auth request without `x-o-scopes` receives the default operator scopes, including `operator.admin`, and is therefore treated as owner/admin. Reserved internal namespace overrides (`subagent:`, `cron:`, `acp:`) remain a separate validation failure and still return HTTP `400` with `invalid_request_error`.
+Owner/admin callers keep explicit incognito session continuation. A private no-auth request without `x-aurotrone-scopes` receives the default operator scopes, including `operator.admin`, and is therefore treated as owner/admin. Reserved internal namespace overrides (`subagent:`, `cron:`, `acp:`) remain a separate validation failure and still return HTTP `400` with `invalid_request_error`.
 
 ## Request shape
 
@@ -164,7 +164,7 @@ Current behavior:
 - PDFs are parsed for text first. If little text is found, the first pages are rasterized into images and passed to the model, and the injected file block uses the placeholder `[PDF content rendered to images]`.
 - When page, text, or image limits make extraction partial, the injected file block starts with a bounded `[Partial document: ...]` marker before the file text.
 
-PDF parsing is provided by the bundled `document-extract` plugin, which uses `@aurotrone/pdf` and its packaged PDFium WebAssembly runtime for text extraction and page rendering.
+PDF parsing is provided by the bundled `document-extract` plugin, which uses `auropdf` and its packaged PDFium WebAssembly runtime for text extraction and page rendering.
 
 URL fetch defaults:
 
@@ -296,7 +296,7 @@ Non-streaming:
 curl -sS http://127.0.0.1:18789/v1/responses \
   -H 'Authorization: Bearer YOUR_TOKEN' \
   -H 'Content-Type: application/json' \
-  -H 'x-o-agent-id: main' \
+  -H 'x-aurotrone-agent-id: main' \
   -d '{
     "model": "aurotrone",
     "input": "hi"
@@ -309,7 +309,7 @@ Streaming:
 curl -N http://127.0.0.1:18789/v1/responses \
   -H 'Authorization: Bearer YOUR_TOKEN' \
   -H 'Content-Type: application/json' \
-  -H 'x-o-agent-id: main' \
+  -H 'x-aurotrone-agent-id: main' \
   -d '{
     "model": "aurotrone",
     "stream": true,

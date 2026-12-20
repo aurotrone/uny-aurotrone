@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import {
   publishTranscriptUpdate,
   readActiveTranscriptEntryAnchor,
@@ -12,7 +12,7 @@ import { waitForSessionTranscriptProjection } from "../config/sessions/session-t
 import { sessionMatchesExpectedTranscriptTurn } from "../config/sessions/session-transcript-turn-state.js";
 import { snapshotTranscriptTurnAdmission } from "../config/sessions/transcript-entry-anchor.js";
 import { getOwnedSessionTranscriptWriterFence } from "../config/sessions/transcript-write-context.js";
-import { isSameOAgentDatabasePath } from "../state/o-agent-db.paths.js";
+import { isSameAurotroneAgentDatabasePath } from "../state/aurotrone-agent-db.paths.js";
 import { getUserTurnTranscriptAdmissionOwner } from "./user-turn-transcript-admission.js";
 import { prepareUserTurnTranscriptAnnotation } from "./user-turn-transcript-annotation-message.js";
 import {
@@ -31,7 +31,7 @@ export function bindUserTurnTranscriptAnnotation(params: {
     expectedWriterRunId?: string;
   };
   runId: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   abortSignal?: AbortSignal;
   assertCurrent: () => void;
 }): ((annotation: UserTurnTranscriptAnnotation) => Promise<void>) | undefined {
@@ -49,7 +49,7 @@ export function bindUserTurnTranscriptAnnotation(params: {
     target.sessionId !== admission.sessionId ||
     target.sessionKey !== admission.sessionKey ||
     target.agentId !== admission.agentId ||
-    !isSameOAgentDatabasePath(
+    !isSameAurotroneAgentDatabasePath(
       resolveSessionTranscriptDatabasePath(target),
       admission.storePath,
     )
@@ -80,7 +80,7 @@ export function bindUserTurnTranscriptAnnotation(params: {
       owner.blocked() ||
       !isDeepStrictEqual(owner.receipt(), admission) ||
       !isDeepStrictEqual(owner.message(), admittedMessage) ||
-      admittedMessage["__o"]?.steerTargetRunId !== undefined
+      admittedMessage["__aurotrone"]?.steerTargetRunId !== undefined
     ) {
       throw new Error("current user admission is no longer available for native annotation");
     }

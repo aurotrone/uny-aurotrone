@@ -227,7 +227,7 @@ describe("generic link hovercards", () => {
         label: "Commits",
         linkReader: {
           ...provider.readers[0]!.linkReader,
-          pathPattern: "^/o/o$",
+          pathPattern: "^/aurotrone/aurotrone$",
           previewMethod: undefined,
         },
       },
@@ -377,7 +377,7 @@ describe("generic link hovercards", () => {
       await hover(view.anchor);
       expect(view.anchor.getAttribute("aria-label")).toBe("Guide details");
       expect(view.anchor.title).toBe("");
-      expect(document.querySelector("o-tooltip")?.textContent ?? "").toBe("");
+      expect(document.querySelector("aurotrone-tooltip")?.textContent ?? "").toBe("");
     } finally {
       stop();
     }
@@ -405,7 +405,7 @@ describe("generic link hovercards", () => {
     anchor.href = href;
     if (tooltip) {
       expect(linkHovercardUrl(anchor)?.hostname).toBe("example.com");
-      pane.appendChild(document.createElement("o-tooltip")).append(anchor);
+      pane.appendChild(document.createElement("aurotrone-tooltip")).append(anchor);
     }
     expect(linkHovercardUrl(anchor)).toBeNull();
   });

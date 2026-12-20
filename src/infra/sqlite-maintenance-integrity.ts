@@ -3,9 +3,9 @@ import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { getOrCreateWeakOwnerMap } from "../shared/weak-owner-map.js";
 import {
-  getODatabaseMaintenanceScope,
-  type ODatabaseMaintenanceScope,
-} from "../state/o-state-maintenance-context.js";
+  getAurotroneDatabaseMaintenanceScope,
+  type AurotroneDatabaseMaintenanceScope,
+} from "../state/aurotrone-state-maintenance-context.js";
 import { sameFileMutationFingerprint, type FileMutationFingerprint } from "./file-descriptor.js";
 import { hasUncommittedSqliteWrites } from "./sqlite-schema-facts.js";
 
@@ -23,7 +23,7 @@ type CapturedIntegrity = {
 };
 
 const capturedIntegrity = new WeakMap<
-  ODatabaseMaintenanceScope,
+  AurotroneDatabaseMaintenanceScope,
   Map<string, CapturedIntegrity>
 >();
 
@@ -31,7 +31,7 @@ export function captureSqliteMaintenanceIntegrity(
   pathname: string,
   options?: SqliteIntegrityCheckOptions,
 ): (() => void) | undefined {
-  const scope = getODatabaseMaintenanceScope();
+  const scope = getAurotroneDatabaseMaintenanceScope();
   if (options?.check !== "quick" || !scope?.ownsSchemaMaintenance) {
     return undefined;
   }
@@ -58,7 +58,7 @@ export function consumeSqliteMaintenanceIntegrity(
   if (options.check !== "quick") {
     return false;
   }
-  const scope = getODatabaseMaintenanceScope();
+  const scope = getAurotroneDatabaseMaintenanceScope();
   const receipts = scope && capturedIntegrity.get(scope);
   if (!receipts) {
     return false;

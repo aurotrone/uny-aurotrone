@@ -1,10 +1,10 @@
 import { formatCliCommand } from "../../../cli/command-format.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../../../config/types.plugins.js";
 import { parseAuroHubPluginSpec } from "../../../infra/aurohub-spec.js";
 import {
   parseRegistryNpmSpec,
-  resolveOReleaseCohortVersion,
+  resolveAurotroneReleaseCohortVersion,
 } from "../../../infra/npm-registry-spec.js";
 import {
   expectedIntegrityForUpdate,
@@ -51,7 +51,7 @@ export type InstallCandidateRepairReason =
 type InstallContext = Awaited<ReturnType<typeof resolveConfiguredPluginInstallContext>>;
 
 export function resolveConfiguredPluginRepairVersions(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   context: Pick<
     InstallContext,
@@ -85,8 +85,8 @@ export function resolveConfiguredPluginRepairVersions(params: {
           return (
             version &&
             isPackageVersionDowngrade(
-              resolveOReleaseCohortVersion(version),
-              resolveOReleaseCohortVersion(coreVersion),
+              resolveAurotroneReleaseCohortVersion(version),
+              resolveAurotroneReleaseCohortVersion(coreVersion),
             )
           );
         })
@@ -144,7 +144,7 @@ export function resolveRecordedInstallCandidate(params: {
             packageName,
       );
     if (officialReleasePackage) {
-      return { ...params.candidate, versionBoundToO: true };
+      return { ...params.candidate, versionBoundToAurotrone: true };
     }
   }
   const recordedSource =
@@ -238,7 +238,7 @@ type ConfiguredNpmPluginTarget = Parameters<typeof resolveNpmInstallSpecsForUpda
 };
 
 export async function collectConfiguredNpmPluginTargets(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   targetVersion: string;
   channel: UpdateChannel;
@@ -320,7 +320,7 @@ export async function collectConfiguredNpmPluginTargets(params: {
           officialPackageName: selected.trustedSourceLinkedOfficialInstall
             ? parseRegistryNpmSpec(source.spec)?.name
             : undefined,
-          versionBoundToCore: selected.versionBoundToO,
+          versionBoundToCore: selected.versionBoundToAurotrone,
         });
       }
     } else if (record?.source === "npm") {
@@ -330,7 +330,7 @@ export async function collectConfiguredNpmPluginTargets(params: {
         syncOfficialPluginInstalls: true,
         updateChannel: params.channel,
         coreVersion: params.targetVersion,
-        versionBoundToCore: candidate?.versionBoundToO,
+        versionBoundToCore: candidate?.versionBoundToAurotrone,
       });
       if (target && parseRegistryNpmSpec(target.spec)) {
         targets.push({ pluginId, ...target });

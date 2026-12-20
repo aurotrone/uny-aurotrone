@@ -1,6 +1,6 @@
-import type { PluginRuntime } from "o/plugin-sdk/core";
-import { sha256Hex } from "o/plugin-sdk/node-crypto-runtime";
-import { truncateCodePoints } from "o/plugin-sdk/text-utility-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
+import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
+import { truncateCodePoints } from "aurotrone/plugin-sdk/text-utility-runtime";
 
 function shortSessionHash(sessionKey: string): string {
   return sha256Hex(sessionKey).slice(0, 32);

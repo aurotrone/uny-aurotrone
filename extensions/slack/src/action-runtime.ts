@@ -1,6 +1,6 @@
-import { normalizeAccountId } from "o/plugin-sdk/account-resolution";
-import type { AgentToolResult } from "o/plugin-sdk/agent-core";
-import { readBooleanParam } from "o/plugin-sdk/boolean-param";
+import { normalizeAccountId } from "aurotrone/plugin-sdk/account-resolution";
+import type { AgentToolResult } from "aurotrone/plugin-sdk/agent-core";
+import { readBooleanParam } from "aurotrone/plugin-sdk/boolean-param";
 import {
   createActionGate,
   imageResultFromFile,
@@ -9,18 +9,18 @@ import {
   readReactionParams,
   readStringParam,
   withNormalizedTimestamp,
-} from "o/plugin-sdk/channel-actions";
-import type { ChannelMessageActionContext } from "o/plugin-sdk/channel-contract";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/channel-actions";
+import type { ChannelMessageActionContext } from "aurotrone/plugin-sdk/channel-contract";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   createLazyRuntimeMethodBinder,
   createLazyRuntimeModule,
-} from "o/plugin-sdk/lazy-runtime";
+} from "aurotrone/plugin-sdk/lazy-runtime";
 import {
   formatChannelMediaLimitExceeded,
   resolveChannelMediaLimit,
-} from "o/plugin-sdk/media-store";
-import { normalizeOptionalLowercaseString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/media-store";
+import { normalizeOptionalLowercaseString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { ResolvedSlackAccount } from "./accounts.js";
 import { listSlackReadableConversations } from "./action-channel-list.js";
 import type { SlackActionContext } from "./action-context.js";
@@ -127,7 +127,7 @@ function assertSlackMemberInfoAllowed(params: {
 
 async function assertSlackReadTargetAllowed(params: {
   account: ResolvedSlackAccount;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channelId: string;
   teamId?: string;
   policyTeamId?: string;
@@ -279,7 +279,7 @@ function resolveSlackActionChannelTarget(
 
 export async function handleSlackAction(
   params: Record<string, unknown>,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   context?: SlackActionContext,
 ): Promise<AgentToolResult<unknown>> {
   const action = readStringParam(params, "action", { required: true });

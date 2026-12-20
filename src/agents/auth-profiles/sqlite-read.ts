@@ -22,22 +22,22 @@ import { createSqliteWorkerOperationAdmission } from "../../infra/sqlite-worker-
 import { isUpdateRehearsalPrivateDatabase } from "../../infra/update-rehearsal-paths.js";
 import { freezeJsonSnapshot } from "../../shared/immutable-data.js";
 import { artifactPreservingReads } from "../../state/artifact-preserving-state-reads.js";
-import { withFreshOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly-open.js";
+import { withFreshAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly-open.js";
 import {
-  registerOAgentDatabaseAsyncResource,
-  registerOAgentDatabaseReadCandidateResource,
-} from "../../state/o-agent-db-resources.js";
-import { captureOAgentDatabaseExecutionAsync } from "../../state/o-agent-execution.js";
-import { registerOStateDatabaseAsyncResource } from "../../state/o-state-db-cache.js";
+  registerAurotroneAgentDatabaseAsyncResource,
+  registerAurotroneAgentDatabaseReadCandidateResource,
+} from "../../state/aurotrone-agent-db-resources.js";
+import { captureAurotroneAgentDatabaseExecutionAsync } from "../../state/aurotrone-agent-execution.js";
+import { registerAurotroneStateDatabaseAsyncResource } from "../../state/aurotrone-state-db-cache.js";
 import {
-  executeExistingOStateRead,
-  hasActiveOStateDatabaseReadSnapshot,
+  executeExistingAurotroneStateRead,
+  hasActiveAurotroneStateDatabaseReadSnapshot,
   isArtifactPreservingStateRead,
-} from "../../state/o-state-db-readonly.js";
-import { readCustodiedDrainedSqliteSource } from "../../state/o-state-maintenance-context.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../../state/o-state-worker-context.types.js";
-import { runOStateWorkerOperation } from "../../state/o-state-worker-store.js";
+} from "../../state/aurotrone-state-db-readonly.js";
+import { readCustodiedDrainedSqliteSource } from "../../state/aurotrone-state-maintenance-context.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
+import { runAurotroneStateWorkerOperation } from "../../state/aurotrone-state-worker-store.js";
 import { captureAuthProfileCredentialAuthority } from "../../state/user-model-account-authority.js";
 import {
   registerUserModelAuthProfileSecrets,
@@ -127,11 +127,11 @@ export async function prepareAgentAuthProfileRowsRead(options: {
   const selection = getDatabaseEngineSelection();
   const postgres =
     selection?.effectiveEngines.agent === "postgres" ? selection.postgres : undefined;
-  let captured: Result<OStateWorkerContext, unknown> = (() => {
+  let captured: Result<AurotroneStateWorkerContext, unknown> = (() => {
     try {
       return {
         ok: true,
-        value: captureOStateWorkerContext({ env }),
+        value: captureAurotroneStateWorkerContext({ env }),
       };
     } catch (error) {
       return { ok: false, error };
@@ -202,14 +202,14 @@ export async function prepareAgentAuthProfileRowsRead(options: {
     }
     const root = captured.value;
     const registerOwners = () => {
-      unregisterAgent = registerOAgentDatabaseAsyncResource({
+      unregisterAgent = registerAurotroneAgentDatabaseAsyncResource({
         agentId,
         path: databasePath,
         revoke,
         close: dispose,
       });
       try {
-        unregisterRoot = registerOStateDatabaseAsyncResource({
+        unregisterRoot = registerAurotroneStateDatabaseAsyncResource({
           admission: root.admission,
           close: async () => {
             revoke();
@@ -328,7 +328,7 @@ export async function prepareAgentAuthProfileRowsRead(options: {
   };
   if (options.agentId === undefined) {
     try {
-      unregisterCandidate = registerOAgentDatabaseReadCandidateResource({
+      unregisterCandidate = registerAurotroneAgentDatabaseReadCandidateResource({
         path: databasePath,
         revoke,
         close: dispose,
@@ -369,7 +369,7 @@ export async function prepareAgentAuthProfileRowsRead(options: {
     !revoked &&
     isMainThread &&
     !uncached &&
-    !hasActiveOStateDatabaseReadSnapshot({ env })
+    !hasActiveAurotroneStateDatabaseReadSnapshot({ env })
       ? runtimeAuthProfileRowsCache.prepare(
           databasePath,
           {
@@ -434,7 +434,7 @@ async function readAgentAuthProfileRows(
 ): Promise<AuthProfileRowRead> {
   if (runMaintenanceRead) {
     return runMaintenanceRead(() => {
-      const result = withFreshOAgentDatabaseReadOnly(
+      const result = withFreshAurotroneAgentDatabaseReadOnly(
         ({ db }) => readAuthProfileRows(db, options.path, "agent"),
         options,
         { snapshot: true },
@@ -442,7 +442,7 @@ async function readAgentAuthProfileRows(
       return result.found ? result.value : missing;
     });
   }
-  const execution = await captureOAgentDatabaseExecutionAsync(options);
+  const execution = await captureAurotroneAgentDatabaseExecutionAsync(options);
   let rows: AuthProfileRowRead | undefined;
   try {
     const result = await execution.runExisting(
@@ -512,7 +512,7 @@ function decodeAuthProfileReadRows(value: unknown): AuthProfileRowRead {
 }
 
 export async function readSharedAuthProfileRows(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   artifactPreserving = isArtifactPreservingStateRead(),
   source: "runtime" | "canonical" = "runtime",
 ): Promise<AuthProfileRowRead> {
@@ -528,7 +528,7 @@ export async function readSharedAuthProfileRows(
     !isMainThread ||
     artifactPreserving ||
     context.maintenanceScope ||
-    hasActiveOStateDatabaseReadSnapshot({ env: context.environment })
+    hasActiveAurotroneStateDatabaseReadSnapshot({ env: context.environment })
   ) {
     return read();
   }
@@ -546,7 +546,7 @@ export async function readSharedAuthProfileRows(
 }
 
 export async function readAuthProfileSources(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   sources: AuthProfileReadSource[],
   options: { artifactPreserving?: boolean; assertCurrent?: () => void } = {},
 ): Promise<Map<string, AuthProfileRowRead> | undefined> {
@@ -560,7 +560,7 @@ export async function readAuthProfileSources(
     options.artifactPreserving && sources.some((source) => source.kind === "shared-state")
       ? lendReusableSqliteSnapshot(context.admission.databasePath)
       : undefined;
-  const result = await runOStateWorkerOperation(
+  const result = await runAurotroneStateWorkerOperation(
     context,
     async (scope) => {
       await scope.execute({
@@ -623,9 +623,9 @@ export async function readAuthProfileSources(
 
 export async function readUserModelAuthProfileAsync(
   authProfileId: string,
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
 ): Promise<UserModelAuthProfile | undefined> {
-  const profile = await runOStateWorkerOperation(
+  const profile = await runAurotroneStateWorkerOperation(
     context,
     (scope) =>
       scope.execute({
@@ -643,9 +643,9 @@ export async function readUserModelAuthProfileAsync(
 
 export async function readPersonalCatalogProfiles(
   selection: PersonalCatalogSelection,
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
 ): Promise<PersonalCatalogProfiles> {
-  const reply = await executeExistingOStateRead(
+  const reply = await executeExistingAurotroneStateRead(
     { path: context.admission.databasePath, env: context.environment },
     { type: "userModelAccounts.catalog", selection: { ...selection } },
     { context, current: true, preferIndependentWarmRead: true },

@@ -1,7 +1,7 @@
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { onInternalSessionTranscriptUpdate } from "../../sessions/transcript-events.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import { publishTranscriptUpdate } from "./session-accessor.sqlite-events.js";
 import { appendExpectedSessionTranscriptTurn } from "./session-accessor.sqlite-transcript-turn.js";
 import type { SessionActorAuthority } from "./session-actor-contract.js";
@@ -26,7 +26,7 @@ const scope = {
   sessionKey,
   sessionId,
   env,
-  storePath: resolveIncognitoOAgentSqlitePath({ agentId: "main", env }),
+  storePath: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }),
 };
 const authority: SessionActorAuthority = { assertCurrent() {}, authorize() {} };
 const owners: ReturnType<typeof createMemorySessionActorOwner>[] = [];

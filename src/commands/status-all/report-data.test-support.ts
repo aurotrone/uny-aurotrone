@@ -184,7 +184,7 @@ export async function runStatusAllReport(
     label: "gateway",
     installed: false,
     loadState: { status: "not-loaded" },
-    managedByO: false,
+    managedByAurotrone: false,
     externallyManaged: false,
     loadedText: "not loaded",
     loaded: false,

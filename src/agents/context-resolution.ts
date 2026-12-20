@@ -13,7 +13,7 @@ import {
   createConfiguredProviderModelResolver,
   resolveMergedModelProviderConfig,
 } from "../config/model-provider-config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   lookupCachedContextTokens as lookupContextTokens,
   lookupCachedContextWindow as lookupContextWindow,
@@ -31,7 +31,7 @@ export type ModelsConfig = {
 };
 
 export type ContextTokenResolutionParams = {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   provider?: string;
   modelProvider?: string;
   model?: string;
@@ -77,7 +77,7 @@ function resolveProviderModelRef(params: {
 }
 
 function resolveConfiguredProviderModel(
-  cfg: OConfig | undefined,
+  cfg: AurotroneConfig | undefined,
   provider: string,
   model: string,
 ): ConfigModelEntry | undefined {
@@ -90,7 +90,7 @@ function resolveConfiguredProviderModel(
 }
 
 function resolveConfiguredRuntimeModel(
-  cfg: OConfig | undefined,
+  cfg: AurotroneConfig | undefined,
   provider: string,
   modelProvider: string | undefined,
   model: string,

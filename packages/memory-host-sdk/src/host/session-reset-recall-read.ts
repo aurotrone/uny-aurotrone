@@ -3,7 +3,7 @@ import {
   readRestoredSessionTranscript,
   readSessionResetRecallCutoffInWorker,
   SessionTranscriptColdError,
-} from "./o-runtime-session.js";
+} from "./aurotrone-runtime-session.js";
 import type { SessionResetRecallScope } from "./session-reset-recall-read.worker.js";
 import type { SessionResetRecallCutoff } from "./session-reset-recall.js";
 

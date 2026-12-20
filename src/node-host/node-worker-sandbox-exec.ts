@@ -7,7 +7,7 @@ import type { ExecSecurity } from "../infra/exec-approvals.js";
 import { nodeSandboxExecIsolationError } from "../infra/node-runner-inventory.js";
 import { isPathInside } from "../infra/path-guards.js";
 import { findPathKey } from "../infra/path-prepend.js";
-import type { OPluginNodeHostCommandIo } from "../plugins/types.node-host.js";
+import type { AurotronePluginNodeHostCommandIo } from "../plugins/types.node-host.js";
 import { getProcessSupervisor, type ManagedRun } from "../process/supervisor/index.js";
 import { parseAgentSessionKey } from "../routing/session-key.js";
 import {
@@ -74,7 +74,7 @@ async function readNodeSandboxExecPolicy(
 
 export async function runNodeWorkerSandboxExec(params: {
   paramsJSON?: string | null;
-  io: OPluginNodeHostCommandIo;
+  io: AurotronePluginNodeHostCommandIo;
   workspace: Pick<NodeWorkerWorkspaceRuntime, "acquireManagedWorkspaceAsync" | "executionContext">;
   readPolicy?: (
     agentId: string | undefined,

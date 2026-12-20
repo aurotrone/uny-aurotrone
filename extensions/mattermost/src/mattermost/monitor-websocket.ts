@@ -1,13 +1,13 @@
 import { randomUUID } from "node:crypto";
-import { safeParseJsonWithSchema, safeParseWithSchema } from "o/plugin-sdk/extension-shared";
-import { channelReadyPatch } from "o/plugin-sdk/gateway-runtime";
+import { safeParseJsonWithSchema, safeParseWithSchema } from "aurotrone/plugin-sdk/extension-shared";
+import { channelReadyPatch } from "aurotrone/plugin-sdk/gateway-runtime";
 import {
   captureWsEventAsync,
   createDebugProxyWebSocketAgent,
   resolveDebugProxySettings,
-} from "o/plugin-sdk/proxy-capture";
-import { rawDataToString } from "o/plugin-sdk/webhook-ingress";
-import { type RawData, WebSocket } from "o/plugin-sdk/websocket-runtime";
+} from "aurotrone/plugin-sdk/proxy-capture";
+import { rawDataToString } from "aurotrone/plugin-sdk/webhook-ingress";
+import { type RawData, WebSocket } from "aurotrone/plugin-sdk/websocket-runtime";
 import { z } from "zod";
 import { MattermostPostSchema, type MattermostPost } from "./client.js";
 import type { ChannelAccountSnapshot, RuntimeEnv } from "./runtime-api.js";

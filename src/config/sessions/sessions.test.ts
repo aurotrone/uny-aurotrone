@@ -15,12 +15,12 @@ import {
 import { evaluateSessionFreshness, resolveSessionResetPolicy } from "./reset.js";
 
 it.each([
-  ["linux", "legacy:session", "/state/agents/main/agent/o-agent.sqlite"],
-  ["linux", "legacy:x", "/state/o-agent.sqlite"],
-  ["win32", "legacy:x", "C:\\state\\o-agent.sqlite"],
-  ["win32", "legacy:x", "C:/state/o-agent.sqlite"],
-  ["win32", "legacy:x", "\\\\server\\state\\o-agent.sqlite"],
-  ["linux", "session", "/state/archive:part/o-agent.sqlite"],
+  ["linux", "legacy:session", "/state/agents/main/agent/aurotrone-agent.sqlite"],
+  ["linux", "legacy:x", "/state/aurotrone-agent.sqlite"],
+  ["win32", "legacy:x", "C:\\state\\aurotrone-agent.sqlite"],
+  ["win32", "legacy:x", "C:/state/aurotrone-agent.sqlite"],
+  ["win32", "legacy:x", "\\\\server\\state\\aurotrone-agent.sqlite"],
+  ["linux", "session", "/state/archive:part/aurotrone-agent.sqlite"],
   ["linux", "session", "relative/sessions.json"],
   ["win32", "session", "relative\\sessions.json"],
 ] as const)(
@@ -165,7 +165,7 @@ it("retains valid snooze metadata without turning it into a work-admission barri
 });
 
 describe("session path safety", () => {
-  const defaultSessionsDir = "/tmp/o/agents/main/sessions";
+  const defaultSessionsDir = "/tmp/aurotrone/agents/main/sessions";
   it("preserves path-safe Unicode session IDs", () => {
     for (const sessionId of ["volume-main-会議-000000", "volume-main-हिन्दी-000001"]) {
       expect(validateSessionId(sessionId)).toBe(sessionId);
@@ -200,7 +200,7 @@ describe("session path safety", () => {
   it("falls back to derived path when sessionFile is outside known agent sessions dirs", () => {
     const resolved = resolveSessionFilePathCore(
       "sess-1",
-      { sessionFile: "/tmp/o/agents/work/not-sessions/abc-123.jsonl" },
+      { sessionFile: "/tmp/aurotrone/agents/work/not-sessions/abc-123.jsonl" },
       { sessionsDir: defaultSessionsDir },
     );
     expect(resolved).toBe(path.resolve(defaultSessionsDir, "sess-1.jsonl"));
@@ -218,7 +218,7 @@ describe("session path safety", () => {
     if (process.platform === "win32") {
       return;
     }
-    withTempDirSync({ prefix: "o-symlink-session-" }, (tmpDir) => {
+    withTempDirSync({ prefix: "aurotrone-symlink-session-" }, (tmpDir) => {
       const realRoot = path.join(tmpDir, "real-state");
       const sessionsDir = path.join(realRoot, "agents", "main", "sessions");
       const expected = path.join(sessionsDir, "sess-1.jsonl");

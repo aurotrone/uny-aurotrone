@@ -10,7 +10,7 @@ import {
   toDatabaseOptions,
 } from "../../config/sessions/session-accessor.sqlite-scope.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { runOAgentWorkerWrite } from "../../state/o-agent-write-admission.js";
+import { runAurotroneAgentWorkerWrite } from "../../state/aurotrone-agent-write-admission.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import { createEnteredGate } from "../entered-gate.test-support.js";
 import {
@@ -26,7 +26,7 @@ import { transformTransportMessages } from "../transport-message-transform.js";
 import { cleanupEmbeddedAttemptResources } from "./run/attempt-subscription-cleanup.js";
 import { flushPendingToolResultsAfterIdle } from "./wait-for-idle-before-flush.js";
 
-const tempDirs = useSessionStoreTempDirs(afterEach, "o-tool-flush-admission-");
+const tempDirs = useSessionStoreTempDirs(afterEach, "aurotrone-tool-flush-admission-");
 afterEach(() => vi.unstubAllEnvs());
 
 async function createTarget(dir: string, sessionId: string) {
@@ -61,7 +61,7 @@ it.each(["retargeted", "empty", "cancel-during-idle", "cancel-during-write"] as 
     const gate = createEnteredGate();
     const idle = createDeferredCore();
     const cancellation = new AbortController();
-    const heldWriter = runOAgentWorkerWrite(
+    const heldWriter = runAurotroneAgentWorkerWrite(
       toDatabaseOptions(resolveSqliteReadScope(target)),
       gate.wait,
     );
@@ -168,7 +168,7 @@ it.each([
       }),
     );
     expect(loadTranscriptEventsSync(target).at(-1)).toMatchObject({
-      message: { role: "toolResult", details: { oSyntheticMissingToolResult: true } },
+      message: { role: "toolResult", details: { aurotroneSyntheticMissingToolResult: true } },
     });
     const result = sent.find((message) => message.role === "toolResult");
     expect(result).toMatchObject({ toolCallId: "sleep-call", isError: true });

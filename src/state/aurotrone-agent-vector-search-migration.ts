@@ -4,7 +4,7 @@ BEGIN
   SELECT regexp_match(extversion, '^([0-9]+)[.]([0-9]+)') INTO extension_version
   FROM pg_catalog.pg_extension WHERE extname = 'vector';
   FOR definition IN
-    SELECT value FROM o_schema_meta meta,
+    SELECT value FROM aurotrone_schema_meta meta,
       jsonb_each(coalesce((to_jsonb(meta)->>'search_extensions')::jsonb, '{}'::jsonb))
     WHERE meta.store = 'agent'
   LOOP

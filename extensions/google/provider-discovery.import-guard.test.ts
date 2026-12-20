@@ -1,7 +1,7 @@
-import type { ProviderCatalogContext } from "o/plugin-sdk/provider-catalog-shared";
+import type { ProviderCatalogContext } from "aurotrone/plugin-sdk/provider-catalog-shared";
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("o/plugin-sdk/provider-catalog-live-runtime", () => {
+vi.mock("aurotrone/plugin-sdk/provider-catalog-live-runtime", () => {
   throw new Error("Static Google discovery must not load live catalog runtime");
 });
 vi.mock("./provider-models.js", () => {

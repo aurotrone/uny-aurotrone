@@ -5,7 +5,7 @@ import {
   resolveReplyCompletion,
 } from "../../agents/reply-completion.js";
 import { readAgentRunTerminalOutcome } from "../../channels/turn/agent-run-terminal-outcome.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import type { WorkerSessionPlacementRecord } from "../../gateway/worker-environments/placement-record.js";
 import type { SessionBindingRecord } from "../../infra/outbound/session-binding-service.js";
 import type { PluginSubagentRequesterContext } from "../../plugins/runtime/subagent-requester-context.js";
@@ -66,7 +66,7 @@ function expectInboundClaim(
     hookMocks.runner.runInboundClaimForPluginOutcome,
     "plugin inbound claim",
   );
-  expect(plugin).toBe("o-codex-app-server");
+  expect(plugin).toBe("aurotrone-codex-app-server");
   expect(event).toMatchObject(message);
   expect(context).toMatchObject({ pluginBinding: { bindingId } });
 }
@@ -112,7 +112,7 @@ function createArchivedDiscordContext(to: string, sessionKey: string) {
   });
 }
 
-function groupSilenceConfig(group: "allow" | "disallow"): OConfig {
+function groupSilenceConfig(group: "allow" | "disallow"): AurotroneConfig {
   return { agents: { defaults: { silentReply: { group } } } };
 }
 
@@ -469,7 +469,7 @@ describe("sendPolicy deny — suppress delivery, not processing (#53328)", () =>
 
     await dispatchTestReply(
       ctx,
-      { diagnostics: { enabled: true } } as OConfig,
+      { diagnostics: { enabled: true } } as AurotroneConfig,
       dispatcher,
       async () => ({ text: "agent reply" }),
     );
@@ -543,7 +543,7 @@ describe("sendPolicy deny — suppress delivery, not processing (#53328)", () =>
       cfg: {
         ...groupSilenceConfig("disallow"),
         surfaces: { feishu: { silentReply: { group: "allow" } } },
-      } satisfies OConfig,
+      } satisfies AurotroneConfig,
       required: false,
     },
     {
@@ -551,7 +551,7 @@ describe("sendPolicy deny — suppress delivery, not processing (#53328)", () =>
       cfg: {
         ...groupSilenceConfig("allow"),
         surfaces: { feishu: { silentReply: { group: "disallow" } } },
-      } satisfies OConfig,
+      } satisfies AurotroneConfig,
       required: true,
     },
   ])("only reports empty admitted output when required for $name", async ({ cfg, required }) => {
@@ -1169,7 +1169,7 @@ describe("sendPolicy deny — suppress delivery, not processing (#53328)", () =>
     const dispatcher = createDispatcher();
     let capturedOnToolResult: ((payload: ReplyPayload) => Promise<void>) | undefined;
     const replyResolver = vi.fn(
-      async (_ctx: MsgContext, opts?: GetReplyOptions, _cfg?: OConfig) => {
+      async (_ctx: MsgContext, opts?: GetReplyOptions, _cfg?: AurotroneConfig) => {
         capturedOnToolResult = opts?.onToolResult as
           | ((payload: ReplyPayload) => Promise<void>)
           | undefined;
@@ -1191,7 +1191,7 @@ describe("sendPolicy deny — suppress delivery, not processing (#53328)", () =>
       | ((payload: ReplyPayload, context?: unknown) => Promise<void>)
       | undefined;
     const replyResolver = vi.fn(
-      async (_ctx: MsgContext, opts?: GetReplyOptions, _cfg?: OConfig) => {
+      async (_ctx: MsgContext, opts?: GetReplyOptions, _cfg?: AurotroneConfig) => {
         capturedOnBlockReply = opts?.onBlockReply as
           | ((payload: ReplyPayload, context?: unknown) => Promise<void>)
           | undefined;
@@ -1539,7 +1539,7 @@ describe("sendPolicy deny — suppress delivery, not processing (#53328)", () =>
         messages: {
           groupChat: { visibleReplies: "message_tool" },
         },
-      } as OConfig,
+      } as AurotroneConfig,
       expectedClaim: { channel: "discord" },
       pluginReply: { text: "Codex native reply" },
       expectPluginReplyDelivered: true,
@@ -1574,7 +1574,7 @@ describe("sendPolicy deny — suppress delivery, not processing (#53328)", () =>
     bindingId: string;
     conversation: SessionBindingRecord["conversation"];
     ctx: Partial<MsgContext>;
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     replyOptions?: { sourceReplyDeliveryMode: "message_tool_only" };
     expectedClaim: Record<string, unknown>;
     pluginReply?: ReplyPayload;
@@ -1618,7 +1618,7 @@ describe("sendPolicy deny — suppress delivery, not processing (#53328)", () =>
         expect.objectContaining(params.conversation),
       );
       expect(hookMocks.runner.runInboundClaimForPluginOutcome).toHaveBeenCalledWith(
-        "o-codex-app-server",
+        "aurotrone-codex-app-server",
         expect.objectContaining({
           content: "observed message",
           ...params.expectedClaim,
@@ -1737,13 +1737,13 @@ describe("sendPolicy deny — suppress delivery, not processing (#53328)", () =>
     hookMocks.runner.runInboundClaimForPluginOutcome.mockClear();
     mockTelegramTopicPluginBinding("binding-message-tool-command");
     sessionStoreMocks.currentEntry = sendPolicySessionEntry("allow");
-    const cfg = { messages: { visibleReplies: "message_tool" } } as OConfig;
+    const cfg = { messages: { visibleReplies: "message_tool" } } as AurotroneConfig;
     const dispatcher = createDispatcher();
     const replyResolver = vi.fn(async () => ({ text: "reset ack" }) satisfies ReplyPayload);
     const ctx = createTelegramTopicContext({
-      Body: "/reset@o",
-      RawBody: "/reset@o",
-      CommandBody: "/reset@o",
+      Body: "/reset@aurotrone",
+      RawBody: "/reset@aurotrone",
+      CommandBody: "/reset@aurotrone",
       BotUsername: "aurotrone",
       CommandSource: undefined,
       CommandAuthorized: true,
@@ -1955,7 +1955,7 @@ describe("sendPolicy deny — suppress delivery, not processing (#53328)", () =>
     const replyResolver = vi.fn(async (_ctx: MsgContext, opts?: GetReplyOptions) => {
       await opts?.onToolResult?.({
         text: "💨Fast: auto-off(75s>=60s)",
-        channelData: { oProgressKind: "fast-mode-auto" },
+        channelData: { aurotroneProgressKind: "fast-mode-auto" },
       });
       return {} satisfies ReplyPayload;
     });
@@ -1976,7 +1976,7 @@ describe("sendPolicy deny — suppress delivery, not processing (#53328)", () =>
     const dispatcher = createDispatcher();
     const payload = {
       text: "💨Fast: auto-off(75s>=60s)",
-      channelData: { oProgressKind: "fast-mode-auto" },
+      channelData: { aurotroneProgressKind: "fast-mode-auto" },
     } satisfies ReplyPayload;
     const replyResolver = vi.fn(async (_ctx: MsgContext, opts?: GetReplyOptions) => {
       await opts?.onToolResult?.(payload);
@@ -2015,7 +2015,7 @@ describe("sendPolicy deny — suppress delivery, not processing (#53328)", () =>
       const replyResolver = vi.fn(async (_ctx: MsgContext, opts?: GetReplyOptions) => {
         await opts?.onToolResult?.({
           text: "💨Fast: auto-off(75s>=60s)",
-          channelData: { oProgressKind: "fast-mode-auto" },
+          channelData: { aurotroneProgressKind: "fast-mode-auto" },
         });
         return {} satisfies ReplyPayload;
       });

@@ -4,12 +4,12 @@ import type { SqlConnection } from "../infra/sql-connection.js";
 import { SqliteSnapshotCleanupError } from "../infra/sqlite-lifecycle-errors.js";
 import { resolveSqliteInspectionSignal } from "../infra/sqlite-readonly-worker-context.js";
 import { prepareSqliteReadOnlyLocation } from "../infra/sqlite-snapshot-source.js";
-import { readRegisteredAgentDatabases } from "../state/o-agent-db-registry-listing.js";
-import { openOStateReadConnection } from "../state/o-state-db-read-connection.js";
+import { readRegisteredAgentDatabases } from "../state/aurotrone-agent-db-registry-listing.js";
+import { openAurotroneStateReadConnection } from "../state/aurotrone-state-db-read-connection.js";
 import {
   withArtifactPreservingStateReads,
-  withOStateDatabaseReadSnapshot,
-} from "../state/o-state-db-readonly.js";
+  withAurotroneStateDatabaseReadSnapshot,
+} from "../state/aurotrone-state-db-readonly.js";
 import { BLOAT_MIN_FILE_BYTES } from "./doctor-db-bloat.constants.js";
 
 export type SqliteBloatStats = {
@@ -112,14 +112,14 @@ async function readSqliteBloatStats(
   }
   let stats: SqliteBloatStats | null = null;
   let failure: { error: unknown } | undefined;
-  let connection: ReturnType<typeof openOStateReadConnection> | undefined;
+  let connection: ReturnType<typeof openAurotroneStateReadConnection> | undefined;
   let snapshot: Awaited<ReturnType<typeof prepareSqliteReadOnlyLocation>> | undefined;
   try {
     snapshot = await prepareSqliteReadOnlyLocation(pathname, {
       preserveSourceArtifacts: true,
       signal,
     });
-    connection = openOStateReadConnection(pathname, snapshot.location);
+    connection = openAurotroneStateReadConnection(pathname, snapshot.location);
     const db = connection.database.db;
     const pageSize = readPragmaNumber(db, "page_size") ?? 4096;
     const freelistCount = readPragmaNumber(db, "freelist_count") ?? 0;
@@ -164,7 +164,7 @@ export async function readSqliteDatabaseBloat(params: {
     results.push({ label: "state DB", stats: stateStats });
   }
   const registered = await withArtifactPreservingStateReads(() =>
-    withOStateDatabaseReadSnapshot(async () => readRegisteredAgentDatabases(params, false), {
+    withAurotroneStateDatabaseReadSnapshot(async () => readRegisteredAgentDatabases(params, false), {
       ...params,
       signal,
       preferLiveOwner: true,

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   cronAccountPolicy,
   createCronCallerClient,
@@ -10,7 +10,7 @@ import {
 } from "./cron.validation.test-support.js";
 
 const getRuntimeConfig = vi.hoisted(() =>
-  vi.fn<() => OConfig>(() => ({}) as OConfig),
+  vi.fn<() => AurotroneConfig>(() => ({}) as AurotroneConfig),
 );
 vi.mock("../../config/config.js", async () => ({
   ...(await vi.importActual<typeof import("../../config/config.js")>("../../config/config.js")),

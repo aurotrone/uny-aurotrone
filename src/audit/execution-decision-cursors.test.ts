@@ -3,13 +3,13 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { claimCronRunReceiptInDatabase } from "../cron/store/run-receipt-store.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseByPathAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseByPathAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { recordAuditEventInDatabase } from "./audit-event-store.js";
 import { recordExecutionDecisionFactInDatabase } from "./execution-decision-facts.js";
 import { receipt, seedExecutionContext } from "./execution-decision-facts.test-support.js";
@@ -58,7 +58,7 @@ async function expectUnretained(decisionCursor: string, executionId?: string) {
 beforeAll(async () => {
   vi.spyOn(Date, "now").mockReturnValue(now);
   options = { env: { AUROTRONE_STATE_DIR: tempDirs.make("decision-cursors-") } };
-  const database = openOStateDatabase(options);
+  const database = openAurotroneStateDatabase(options);
   db = database.db;
   ensureExecutionOwnerLifecycleBindingSchema(db);
   for (const scope of ["local", "foreign", "sibling"]) {
@@ -142,8 +142,8 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
   vi.restoreAllMocks();
 });
 
@@ -170,7 +170,7 @@ describe("inspection decision cursor rejection matrix", () => {
     async (hasCron) => {
       const fixture = { env: { AUROTRONE_STATE_DIR: tempDirs.make("decision-restore-") } };
       const context = seedExecutionContext(fixture);
-      const database = openOStateDatabase(fixture);
+      const database = openAurotroneStateDatabase(fixture);
       if (hasCron) {
         const handle = {
           receiptId: "prior-cron",
@@ -217,9 +217,9 @@ describe("inspection decision cursor rejection matrix", () => {
       expect(cursor).toMatch(/^g:200:[1-9]\d*$/);
       expect((await page(cursor)).decisions.map((row) => row.receiptId)).toEqual(["second"]);
 
-      await closeOStateDatabaseByPathAsync(database.path);
+      await closeAurotroneStateDatabaseByPathAsync(database.path);
       renameSync(snapshot, database.path);
-      expect(tableExists(openOStateDatabase(fixture).db, "execution_decision_facts")).toBe(
+      expect(tableExists(openAurotroneStateDatabase(fixture).db, "execution_decision_facts")).toBe(
         false,
       );
       const restarted = await page();

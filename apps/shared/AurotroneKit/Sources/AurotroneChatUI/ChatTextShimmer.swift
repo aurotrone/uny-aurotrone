@@ -9,8 +9,8 @@ import UIKit
 /// primary ink, as the web leaves it.
 struct ChatTextShimmer: ViewModifier {
     let active: Bool
-    var base: Color = OChatTheme.muted
-    var highlight: Color = OChatTheme.assistantText
+    var base: Color = AurotroneChatTheme.muted
+    var highlight: Color = AurotroneChatTheme.assistantText
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// --text-shimmer-duration and --text-shimmer-sweep-width: the band is 30 % of a gradient twice the text's

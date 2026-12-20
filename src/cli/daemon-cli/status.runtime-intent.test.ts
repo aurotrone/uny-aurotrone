@@ -18,7 +18,7 @@ const service = createMockGatewayService();
 const params = {
   kind: "gateway" as const,
   service,
-  command: { programArguments: ["/managed/node", "/managed/o/dist/entry.js"] },
+  command: { programArguments: ["/managed/node", "/managed/aurotrone/dist/entry.js"] },
   env: { HOME: "/fixture" },
   serviceEnv: { HOME: "/fixture", AUROTRONE_CONFIG_PATH: "/fixture/profile.json" },
   inspectionKnown: true,
@@ -61,7 +61,7 @@ it.each(["gateway", "node"] as const)(
       expect.any(Object),
     );
     if (kind === "node") {
-      const identity = { AUROTRONE_SERVICE_KIND: "node", AUROTRONE_SYSTEMD_UNIT: "o-node" };
+      const identity = { AUROTRONE_SERVICE_KIND: "node", AUROTRONE_SYSTEMD_UNIT: "aurotrone-node" };
       expect(capability).toHaveBeenCalledWith(
         expect.objectContaining({ ...params.env, ...identity }),
         expect.objectContaining({

@@ -14,7 +14,7 @@ const metadata = { id: "answer", idempotencyKey: "answer-occurrence" };
 const assistant = (content: unknown, identity: Record<string, unknown> = metadata) => ({
   role: "assistant",
   content,
-  __o: identity,
+  __aurotrone: identity,
 });
 const unrelated = assistant("another run", { runId: "other" });
 const recover = (request: RecoveryRequest, terminal: unknown = result) =>
@@ -27,19 +27,19 @@ const recover = (request: RecoveryRequest, terminal: unknown = result) =>
   });
 
 it("recovers native tool results across pages back to the submitted prompt", async () => {
-  const user = (content: unknown) => ({ role: "user", content, __o: { runId: "run" } });
+  const user = (content: unknown) => ({ role: "user", content, __aurotrone: { runId: "run" } });
   const read = (id: string, content = id, truncated = true) => ({
     ...user([{ type: "tool_result", tool_use_id: id, content }]),
-    __o: { runId: "run", id, truncated },
+    __aurotrone: { runId: "run", id, truncated },
   });
   const placeholder = (id: string) => ({
     ...user([{ type: "text", text: "Message omitted" }]),
-    __o: { runId: "run", id, truncated: true, reason: "oversized" },
+    __aurotrone: { runId: "run", id, truncated: true, reason: "oversized" },
   });
   const fullFirst = read("first", "complete file contents", false);
   const second = read("second");
   const answer = assistant("Finished.");
-  const boundary = { role: "user", __o: { idempotencyKey: "run:user" } };
+  const boundary = { role: "user", __aurotrone: { idempotencyKey: "run:user" } };
   const mixed = user([
     { type: "tool_result", tool_use_id: "other" },
     { type: "text", text: "hi" },
@@ -47,7 +47,7 @@ it("recovers native tool results across pages back to the submitted prompt", asy
   const originals: Record<string, unknown> = {
     first: fullFirst,
     second,
-    human: { ...user("User text"), __o: { runId: "run", id: "human" } },
+    human: { ...user("User text"), __aurotrone: { runId: "run", id: "human" } },
   };
   const lookup = vi.fn((id: unknown) => ({ ok: true, message: originals[String(id)] }));
   const request: RecoveryRequest = async (method, { offset, messageId }) =>
@@ -97,10 +97,10 @@ it.each(["answer", "other"])("requires the matching full occurrence (%s)", async
       messages:
         params.offset === 200
           ? [
-              { role: "user", __o: { idempotencyKey: "run:user" } },
+              { role: "user", __aurotrone: { idempotencyKey: "run:user" } },
               assistant("placeholder", { ...metadata, truncated: true }),
             ]
-          : [{ role: "user", __o: { idempotencyKey: "other:user" } }],
+          : [{ role: "user", __aurotrone: { idempotencyKey: "other:user" } }],
       hasMore: true,
       nextOffset: Number(params.offset ?? 0) + 200,
     };
@@ -148,7 +148,7 @@ it.each<[string, unknown[], string, unknown?, number?]>([
     [
       {
         ...assistant("Thinking aloud"),
-        oStreamFallback: { source: "segment", itemId: "commentary" },
+        aurotroneStreamFallback: { source: "segment", itemId: "commentary" },
       },
       assistant("Answer"),
     ],

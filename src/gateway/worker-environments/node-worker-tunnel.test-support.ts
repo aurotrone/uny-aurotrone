@@ -19,7 +19,7 @@ import {
 
 export const BUILD = {
   bundleHash: "a".repeat(64),
-  oVersion: "2026.8.13",
+  aurotroneVersion: "2026.8.13",
   protocolFeatures: [...WORKER_PROTOCOL_FEATURES],
 };
 const environmentIdentity = { environmentId: "environment-1", ownerEpoch: 2 };

@@ -15,7 +15,7 @@ import {
 } from "../config/sessions/session-accessor.js";
 import { recordSessionParticipant } from "../config/sessions/session-accessor.sqlite-participants.native.js";
 import { resolveSessionStorePathForScope } from "../config/sessions/session-store-path.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { prepareUserProfileRoleAuthority } from "../state/user-channel-identity-operations.js";
 import { getUserPreferences, setUserPreferences } from "../state/user-preferences.test-support.js";
 import { getUserProfileListItem } from "../state/user-profile-list-item.test-support.js";
@@ -23,9 +23,9 @@ import { mergeCanonicalUserProfiles } from "../state/user-profile-writes.js";
 import { linkEmail, syncGitHubIdentity } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { prepareGitHubPublicationContent } from "./github-publication-content.js";
 import { createAuthenticatedGitHubIdentitySync } from "./github-user-identity.js";
 import { createControlUiRequestOptions } from "./server-methods/control-ui-request.test-support.js";
@@ -110,8 +110,8 @@ function userRequests(profileId: string, connId: string, sync: ReturnType<typeof
 
 afterEach(() => vi.restoreAllMocks());
 
-function withCreditState(run: (state: OTestState) => Promise<void>) {
-  return withOTestState(
+function withCreditState(run: (state: AurotroneTestState) => Promise<void>) {
+  return withAurotroneTestState(
     { scenario: "minimal", prepareProfileCatalog: true },
     async (state) => {
       await captureRuntimeConfigAsyncReader()();
@@ -218,9 +218,9 @@ it.each(["ghe.example.test", "code.example.test"])(
 
 it("requires fresh sign-in after historical evidence or a principal alias move without importing preferences or email aliases", async () => {
   const principal = "github:ghe.example.test:101";
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     const profile = ensureProfileForEmail(principal);
-    const { db } = openOStateDatabase();
+    const { db } = openAurotroneStateDatabase();
     linkEmail("anchor@example.test", profile.id);
     db.prepare(
       "INSERT INTO user_profile_identities(provider,subject,profile_id,canonical_login,verified_email_json,created_at) VALUES(?,?,?,?,?,1)",

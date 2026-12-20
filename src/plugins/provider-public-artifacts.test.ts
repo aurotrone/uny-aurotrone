@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { importFreshModule } from "o/plugin-sdk/test-fixtures";
+import { importFreshModule } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import type { ModelCatalogSnapshot } from "../agents/model-catalog.types.js";
@@ -35,7 +35,7 @@ import { createPluginRecord } from "./status.test-helpers.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function writeExternalPolicyFixture(): string {
-  const pluginRoot = tempDirs.make("o-provider-policy-external-");
+  const pluginRoot = tempDirs.make("aurotrone-provider-policy-external-");
   fs.writeFileSync(path.join(pluginRoot, "package.json"), '{ "type": "module" }\n', "utf8");
   fs.writeFileSync(
     path.join(pluginRoot, "provider-policy-api.js"),
@@ -107,7 +107,7 @@ function externalPolicyOwner(rootDir: string, provider = "fixture-provider") {
 }
 
 function isolateBundledPlugins() {
-  process.env.AUROTRONE_BUNDLED_PLUGINS_DIR = tempDirs.make("o-empty-bundled-plugins-");
+  process.env.AUROTRONE_BUNDLED_PLUGINS_DIR = tempDirs.make("aurotrone-empty-bundled-plugins-");
   process.env.AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR = "1";
 }
 
@@ -516,7 +516,7 @@ describe("provider public artifacts", () => {
   });
 
   it("retains a trusted installed provider owner without a policy artifact", async () => {
-    const pluginRoot = tempDirs.make("o-provider-owner-");
+    const pluginRoot = tempDirs.make("aurotrone-provider-owner-");
     const plugin = {
       id: "llama-cpp",
       origin: "external",
@@ -537,7 +537,7 @@ describe("provider public artifacts", () => {
   });
 
   it("continues to a usable policy when the first trusted owner lacks its artifact", async () => {
-    const missingPolicyRoot = tempDirs.make("o-provider-owner-missing-");
+    const missingPolicyRoot = tempDirs.make("aurotrone-provider-owner-missing-");
     const policyRoot = writeExternalPolicyFixture();
     const owner = (id: string, rootDir: string) =>
       ({
@@ -564,7 +564,7 @@ describe("provider public artifacts", () => {
     "rejects trusted official provider policy artifacts hardlinked outside the installed root",
     () => {
       const tempRoot = fs.realpathSync(
-        fs.mkdtempSync(path.join(os.tmpdir(), "o-provider-policy-hardlink-")),
+        fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-provider-policy-hardlink-")),
       );
       const pluginRoot = path.join(tempRoot, "installed-provider");
       const outsidePath = path.join(tempRoot, "outside-policy.js");
@@ -683,12 +683,12 @@ describe("provider public artifacts", () => {
   });
 
   it("keeps manifest-owned provider policy aliases stable until a new operation", async () => {
-    const bundledPluginsDir = tempDirs.make("o-provider-policy-refresh-");
+    const bundledPluginsDir = tempDirs.make("aurotrone-provider-policy-refresh-");
     const writePlugin = (pluginId: string, providers: string[], version: number) => {
       const pluginDir = path.join(bundledPluginsDir, pluginId);
       fs.mkdirSync(pluginDir, { recursive: true });
       fs.writeFileSync(
-        path.join(pluginDir, "o.plugin.json"),
+        path.join(pluginDir, "aurotrone.plugin.json"),
         JSON.stringify({
           id: pluginId,
           name: `${pluginId} ${version}`,

@@ -2,7 +2,7 @@ import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { listAgentIds, resolveAgentWorkspaceDir } from "../../agents/agent-scope.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { isNotFoundPathError, isPathInside } from "../../infra/path-guards.js";
 
 async function resolveRequestedRealPath(
@@ -29,7 +29,7 @@ async function resolveRequestedRealPath(
 
 export async function resolveWorkspacePathContainment(
   requestedPath: string | undefined,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   options: { allowMissing?: boolean } = {},
 ): Promise<{ path: string; workspaceRoot: string } | null> {
   const workspaceRoots = await Promise.all(
@@ -67,7 +67,7 @@ export async function resolveWorkspacePathContainment(
 
 export function isWorkspacePathContainmentCurrent(
   containment: { path: string; workspaceRoot: string },
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): boolean {
   return listAgentIds(cfg).some((agentId) => {
     try {

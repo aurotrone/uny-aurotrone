@@ -1,12 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
-import { readRegisteredAgentDatabases } from "../state/o-agent-db-registry-listing.js";
-import { preflightODatabaseSchemas } from "../state/o-database-preflight.js";
+import { readRegisteredAgentDatabases } from "../state/aurotrone-agent-db-registry-listing.js";
+import { preflightAurotroneDatabaseSchemas } from "../state/aurotrone-database-preflight.js";
 import type {
-  IncompatibleODatabase,
-  ODatabaseSchemaPreflight,
-} from "../state/o-database-preflight.types.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  IncompatibleAurotroneDatabase,
+  AurotroneDatabaseSchemaPreflight,
+} from "../state/aurotrone-database-preflight.types.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { VERSION } from "../version.js";
 import { hasErrnoCode } from "./errno.js";
 import { formatErrorMessage } from "./errors.js";
@@ -19,7 +19,7 @@ import {
 import { UpdateRecoveryRequiredError } from "./update-run-recovery-schema.js";
 
 const UPDATE_INTERRUPTED_RESTORE_DOCS_URL =
-  "https://docs.o.ai/cli/update/repair-and-recovery#interrupted-state-restore";
+  "https://docs.aurotrone.ai/cli/update/repair-and-recovery#interrupted-state-restore";
 
 export type UpdateStateVerification =
   | { status: "consistent"; detail: string }
@@ -93,7 +93,7 @@ function describeBehind(database: {
   return `the ${database.kind} database${database.agentId ? ` for agent ${database.agentId}` : ""} ${database.path} is at schema ${database.foundVersion}; installed Aurotrone ${VERSION} needs ${database.supportedVersion}, so its migration did not finish`;
 }
 
-function describeAhead(database: IncompatibleODatabase): string {
+function describeAhead(database: IncompatibleAurotroneDatabase): string {
   const agent = database.agentId ? ` for agent ${database.agentId}` : "";
   const writer = database.writerAppVersion
     ? ` (written by Aurotrone ${database.writerAppVersion})`
@@ -102,7 +102,7 @@ function describeAhead(database: IncompatibleODatabase): string {
 }
 
 function classify(
-  schemas: ODatabaseSchemaPreflight,
+  schemas: AurotroneDatabaseSchemaPreflight,
   formatCommand: (command: string) => string,
 ): UpdateStateVerification {
   const pending = schemas.pendingMigrations ?? [];
@@ -163,7 +163,7 @@ export async function verifyUpdateStateConsistency(params: {
   writersExcluded?: true;
   signal?: AbortSignal;
 }): Promise<UpdateStateVerification> {
-  const databasePath = path.resolve(resolveOStateSqlitePath(params.env));
+  const databasePath = path.resolve(resolveAurotroneStateSqlitePath(params.env));
   const rollbackRuns = (params.marks ?? []).filter(({ databaseRestored }) => !databaseRestored);
   const probes = (paths: readonly string[]) =>
     rollbackRuns.flatMap(({ runId }) => {
@@ -215,9 +215,9 @@ async function checkStateEvidence(
       nextAction: `keep that directory and follow ${UPDATE_INTERRUPTED_RESTORE_DOCS_URL}; no command finishes it safely.`,
     };
   }
-  let schemas: ODatabaseSchemaPreflight;
+  let schemas: AurotroneDatabaseSchemaPreflight;
   try {
-    schemas = await preflightODatabaseSchemas(
+    schemas = await preflightAurotroneDatabaseSchemas(
       {
         env: params.env,
         verifyCurrentSchemaShape: true,

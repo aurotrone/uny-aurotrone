@@ -6,7 +6,7 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import type { SqliteWorkerOperations, SqliteWorkerStore } from "../infra/sqlite-worker-contract.js";
 import * as operationAdmission from "../infra/sqlite-worker-operation-admission.js";
 import * as workerStore from "../infra/sqlite-worker-store.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { withoutMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import {
@@ -25,7 +25,7 @@ import { createInstalledPluginIndex as createIndex } from "./test-helpers/instal
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     vi.restoreAllMocks();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     cleanup();
   }),
 );
@@ -39,7 +39,7 @@ const priorJson = `{ "revision": 41, "index": {
 function makeEnv() {
   return {
     ...process.env,
-    AUROTRONE_STATE_DIR: tempDirs.make("o-plugin-row-receipt"),
+    AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-plugin-row-receipt"),
     AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
   };
 }

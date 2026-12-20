@@ -2,7 +2,7 @@ import Foundation
 
 /// Snapshot of how full the active session's context window is, derived from
 /// the newest usage-bearing message plus session/model metadata.
-public struct OChatContextUsage: Equatable, Sendable {
+public struct AurotroneChatContextUsage: Equatable, Sendable {
     public let usedTokens: Int
     public let contextWindowTokens: Int?
     public let totalCost: Double?
@@ -25,16 +25,16 @@ enum ChatContextUsageCalculator {
     /// Prefers the newest per-run usage (fresh after every reply) and falls
     /// back to fresh server-side session totals when no message carries usage.
     static func usage(
-        messages: [OChatMessage],
-        sessionEntry: OChatSessionEntry?,
-        modelContextWindow: Int?) -> OChatContextUsage?
+        messages: [AurotroneChatMessage],
+        sessionEntry: AurotroneChatSessionEntry?,
+        modelContextWindow: Int?) -> AurotroneChatContextUsage?
     {
         let sessionTokens = sessionEntry?.totalTokensFresh == false ? nil : sessionEntry?.totalTokens
         let usedTokens = self.latestRunTokens(in: messages) ?? sessionTokens
         guard let usedTokens, usedTokens > 0 else { return nil }
         let contextWindow = self.positive(sessionEntry?.contextTokens)
             ?? self.positive(modelContextWindow)
-        return OChatContextUsage(
+        return AurotroneChatContextUsage(
             usedTokens: usedTokens,
             contextWindowTokens: contextWindow,
             totalCost: self.totalCost(in: messages))
@@ -42,7 +42,7 @@ enum ChatContextUsageCalculator {
 
     /// Context pressure comes from the latest run: its usage already counts
     /// the whole conversation the model saw, so runs are not summed.
-    private static func latestRunTokens(in messages: [OChatMessage]) -> Int? {
+    private static func latestRunTokens(in messages: [AurotroneChatMessage]) -> Int? {
         for message in messages.reversed() {
             guard let usage = message.usage else { continue }
             // Counters can cover a whole multi-call turn; the marker is the latest call alone.
@@ -62,7 +62,7 @@ enum ChatContextUsageCalculator {
         return nil
     }
 
-    private static func totalCost(in messages: [OChatMessage]) -> Double? {
+    private static func totalCost(in messages: [AurotroneChatMessage]) -> Double? {
         let costs = messages.compactMap { $0.usage?.cost?.total }
         guard !costs.isEmpty else { return nil }
         return costs.reduce(0, +)
@@ -74,8 +74,8 @@ enum ChatContextUsageCalculator {
     }
 }
 
-extension OChatViewModel {
-    public var contextUsage: OChatContextUsage? {
+extension AurotroneChatViewModel {
+    public var contextUsage: AurotroneChatContextUsage? {
         let entry = self.activeSessionEntry()
         return ChatContextUsageCalculator.usage(
             messages: self.messages,
@@ -83,7 +83,7 @@ extension OChatViewModel {
             modelContextWindow: self.selectedModelContextWindow(sessionEntry: entry))
     }
 
-    private func selectedModelContextWindow(sessionEntry: OChatSessionEntry?) -> Int? {
+    private func selectedModelContextWindow(sessionEntry: AurotroneChatSessionEntry?) -> Int? {
         if self.modelSelectionID != Self.defaultModelSelectionID {
             return self.modelChoice(modelID: self.modelSelectionID, provider: nil)?.contextWindow
         }
@@ -139,7 +139,7 @@ struct ChatMessageUsagePresentation: Equatable {
     }
 
     static func make(
-        message: OChatMessage,
+        message: AurotroneChatMessage,
         contextWindowTokens: Int?) -> ChatMessageUsagePresentation?
     {
         guard message.presentationOwnsFooter, !message.stoppedForToolUse,

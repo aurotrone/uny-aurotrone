@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { materializeErrorStack } from "../../infra/error-graph-internal.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { shortenHomePath } from "../../utils.js";
@@ -231,7 +231,7 @@ export class AuthProfileMigrationRequiredError extends Error {
     this.affectedProviders = affectedProviders;
   }
 
-  blocksProvider(provider?: string, config?: OConfig): boolean {
+  blocksProvider(provider?: string, config?: AurotroneConfig): boolean {
     if (!provider || !this.affectedProviders) {
       return true;
     }
@@ -305,7 +305,7 @@ export function markAuthProfileMigrationRequired(
 export function assertAuthProfileMigrationStateAtDatabasePath(
   databasePath: string,
   provider?: string,
-  config?: OConfig,
+  config?: AurotroneConfig,
   deferScopedRefusals = false,
 ): void {
   const error = migrationRequiredByDatabase.get(databasePath);
@@ -321,7 +321,7 @@ export function assertAuthProfileMigrationStateAtDatabasePath(
 export function assertAuthProfileCredentialMigrationStateAtDatabasePath(
   databasePath: string,
   provider: string,
-  config?: OConfig,
+  config?: AurotroneConfig,
 ): void {
   const error = migrationRequiredByDatabase.get(databasePath);
   if (!error) {
@@ -344,7 +344,7 @@ export function assertAuthProfileMigrationCandidates(params: {
   candidates: readonly LegacyAuthProfileSource[];
   hasCredentials: () => boolean;
   provider?: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   deferScopedRefusals?: boolean;
 }): void {
   assertAuthProfileMigrationStateAtDatabasePath(
@@ -425,7 +425,7 @@ export function assertAuthProfileMigrationReady(
   agentDir?: string,
   env?: NodeJS.ProcessEnv,
   provider?: string,
-  config?: OConfig,
+  config?: AurotroneConfig,
   deferScopedRefusals = false,
 ): void {
   assertAuthProfileMigrationCandidates({

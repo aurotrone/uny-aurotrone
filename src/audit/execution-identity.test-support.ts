@@ -3,9 +3,9 @@ import {
   resolveOperatorApproval,
 } from "../gateway/operator-approval-store.js";
 import {
-  openOStateDatabase,
-  type OStateDatabaseOptions,
-} from "../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  type AurotroneStateDatabaseOptions,
+} from "../state/aurotrone-state-db.js";
 import {
   configureExecutionIdentityAdmissionSink,
   createExecutionIdentityAdmissionToken,
@@ -66,7 +66,7 @@ export function persistExecutionIdentityAdmissionEnvelope(
 ) {
   return processExecutionIdentityAdmissionWorkInDatabase(
     { kind: "capture", envelope },
-    { ...options, database: openOStateDatabase(options) },
+    { ...options, database: openAurotroneStateDatabase(options) },
   );
 }
 
@@ -83,7 +83,7 @@ export function prepareExecutionIdentityContextAtAdmission(
 
 export async function recordDeniedApprovalForRun(
   runId: string,
-  database: OStateDatabaseOptions,
+  database: AurotroneStateDatabaseOptions,
   id: string,
   binding: { contextId: string; executionId: string },
 ): Promise<void> {

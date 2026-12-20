@@ -5,7 +5,7 @@ description: "Update an existing Aurotrone Gateway, including Linux systemd inst
 
 # Update Aurotrone
 
-Use for general requests to update an existing Aurotrone/Gateway. Select the existing update workflow; do not create another deployer or scheduler. Release validation, publication, new installations, and unrelated hosts are outside this workflow.
+Use for general requests to update an existing Auro/Gateway. Select the existing update workflow; do not create another deployer or scheduler. Release validation, publication, new installations, and unrelated hosts are outside this workflow.
 
 ## Resolve the owner
 

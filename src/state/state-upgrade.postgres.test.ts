@@ -8,7 +8,7 @@ import { getEnvironmentData } from "node:worker_threads";
 import { Client } from "pg";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { localProvider } from "../config/utility-model-separation.test-support.js";
 import { bindFreshClientCredentialStore } from "../infra/client-credential-migration.js";
 import { openClientCredentialCustody } from "../infra/client-credential-store.js";
@@ -25,15 +25,15 @@ import { PostgresSyncConnection } from "../infra/postgres-sync/connection.js";
 import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { createTrialPending, resolvePrefix, writeTrial } from "../update/store.js";
-import { getOAgentMigrationSchema } from "./o-agent-schema-history.js";
+import { getAurotroneAgentMigrationSchema } from "./aurotrone-agent-schema-history.js";
 import {
   AUROTRONE_AGENT_SCHEMA_VERSION,
   AUROTRONE_STATE_SCHEMA_VERSION,
-} from "./o-schema-versions.js";
-import { getOStatePredecessorSchema } from "./o-state-schema-runtime.js";
+} from "./aurotrone-schema-versions.js";
+import { getAurotroneStatePredecessorSchema } from "./aurotrone-state-schema-runtime.js";
 import { upgradeStateDirectory, type StateUpgradeResult } from "./state-upgrade.js";
 
-const configured = getEnvironmentData("o.test.state.conformance.connection");
+const configured = getEnvironmentData("aurotrone.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const directories = useAutoCleanupTempDirTracker(afterAll);
 
@@ -55,7 +55,7 @@ describe.skipIf(!connection)("PostgreSQL canonical startup migration", () => {
 
   it("preserves an unstamped primary using canonical PostgreSQL writer metadata", async () => {
     const root = directories.make("postgres-implicit-primary-");
-    const statePath = path.join(root, "state", "o.sqlite");
+    const statePath = path.join(root, "state", "aurotrone.sqlite");
     fs.mkdirSync(path.dirname(statePath), { recursive: true });
     const storeId = randomUUID();
     const namespace = `implicit_primary_${storeId.replaceAll("-", "")}`;
@@ -82,13 +82,13 @@ describe.skipIf(!connection)("PostgreSQL canonical startup migration", () => {
     {
       using anchor = openNodeSqliteDatabase(statePath);
       anchor.exec(
-        "CREATE TABLE o_engine_anchor (store_id TEXT NOT NULL, engine TEXT NOT NULL, schema TEXT NOT NULL)",
+        "CREATE TABLE aurotrone_engine_anchor (store_id TEXT NOT NULL, engine TEXT NOT NULL, schema TEXT NOT NULL)",
       );
       anchor
-        .prepare("INSERT INTO o_engine_anchor VALUES (?, 'postgres', ?)")
+        .prepare("INSERT INTO aurotrone_engine_anchor VALUES (?, 'postgres', ?)")
         .run(storeId, namespace);
     }
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       plugins: { enabled: false },
       models: {
         providers: { "local-fixture": { ...localProvider("local"), api: "openai-completions" } },
@@ -150,8 +150,8 @@ describe.skipIf(!connection)("PostgreSQL canonical startup migration", () => {
 
   it("migrates an additive SQLite agent beside canonical PostgreSQL state without copying either", async () => {
     const root = directories.make("postgres-state-upgrade-");
-    const statePath = path.join(root, "state", "o.sqlite");
-    const agentPath = path.join(root, "agents", "main", "agent", "o-agent.sqlite");
+    const statePath = path.join(root, "state", "aurotrone.sqlite");
+    const agentPath = path.join(root, "agents", "main", "agent", "aurotrone-agent.sqlite");
     fs.mkdirSync(path.dirname(statePath), { recursive: true });
     fs.mkdirSync(path.dirname(agentPath), { recursive: true });
     const storeId = randomUUID();
@@ -179,19 +179,19 @@ describe.skipIf(!connection)("PostgreSQL canonical startup migration", () => {
     {
       using anchor = openNodeSqliteDatabase(statePath);
       anchor.exec(
-        "CREATE TABLE o_engine_anchor (store_id TEXT NOT NULL, engine TEXT NOT NULL, schema TEXT NOT NULL)",
+        "CREATE TABLE aurotrone_engine_anchor (store_id TEXT NOT NULL, engine TEXT NOT NULL, schema TEXT NOT NULL)",
       );
       anchor
-        .prepare("INSERT INTO o_engine_anchor VALUES (?, 'postgres', ?)")
+        .prepare("INSERT INTO aurotrone_engine_anchor VALUES (?, 'postgres', ?)")
         .run(storeId, namespace);
       using agent = openNodeSqliteDatabase(agentPath);
-      agent.exec(getOAgentMigrationSchema(43));
+      agent.exec(getAurotroneAgentMigrationSchema(43));
       agent.exec(`PRAGMA user_version = 43;
         INSERT INTO schema_meta (meta_key, role, schema_version, agent_id, created_at, updated_at)
           VALUES ('primary', 'agent', 43, 'main', 1, 1);`);
     }
     const configPath = path.join(root, "aurotrone.json");
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       database: {
         families: { state: { engine: "postgres" } },
         postgres: { connection },
@@ -272,8 +272,8 @@ describe.skipIf(!connection)("PostgreSQL canonical startup migration", () => {
 
   it("leaves a configured in-tree PostgreSQL agent in place while upgrading SQLite state", async () => {
     const root = directories.make("postgres-configured-agent-upgrade-");
-    const statePath = path.join(root, "state", "o.sqlite");
-    const agentPath = path.join(root, "custom", "main", "o-agent.sqlite");
+    const statePath = path.join(root, "state", "aurotrone.sqlite");
+    const agentPath = path.join(root, "custom", "main", "aurotrone-agent.sqlite");
     const configPath = path.join(root, "aurotrone.json");
     const env = { ...process.env, AUROTRONE_STATE_DIR: root, AUROTRONE_CONFIG_PATH: configPath };
     openClientCredentialCustody(env, { createIfMissing: true })?.close();
@@ -281,7 +281,7 @@ describe.skipIf(!connection)("PostgreSQL canonical startup migration", () => {
     fs.mkdirSync(path.dirname(agentPath), { recursive: true });
     {
       using state = openNodeSqliteDatabase(statePath);
-      state.exec(getOStatePredecessorSchema(41));
+      state.exec(getAurotroneStatePredecessorSchema(41));
       state.exec(`PRAGMA user_version = 41;
         INSERT INTO schema_meta (meta_key, role, schema_version, created_at, updated_at)
           VALUES ('primary', 'global', 41, 1, 1);
@@ -315,10 +315,10 @@ describe.skipIf(!connection)("PostgreSQL canonical startup migration", () => {
     {
       using anchor = openNodeSqliteDatabase(agentPath);
       anchor.exec(
-        "CREATE TABLE o_engine_anchor (store_id TEXT NOT NULL, engine TEXT NOT NULL, schema TEXT NOT NULL)",
+        "CREATE TABLE aurotrone_engine_anchor (store_id TEXT NOT NULL, engine TEXT NOT NULL, schema TEXT NOT NULL)",
       );
       anchor
-        .prepare("INSERT INTO o_engine_anchor VALUES (?, 'postgres', ?)")
+        .prepare("INSERT INTO aurotrone_engine_anchor VALUES (?, 'postgres', ?)")
         .run(storeId, namespace);
     }
     fs.writeFileSync(

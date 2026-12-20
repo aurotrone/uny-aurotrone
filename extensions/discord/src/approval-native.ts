@@ -1,16 +1,16 @@
-import { createApproverRestrictedNativeApprovalCapabilityAsync } from "o/plugin-sdk/approval-delivery-runtime";
-import { createLazyChannelApprovalNativeRuntimeAdapterAsync } from "o/plugin-sdk/approval-handler-adapter-runtime";
+import { createApproverRestrictedNativeApprovalCapabilityAsync } from "aurotrone/plugin-sdk/approval-delivery-runtime";
+import { createLazyChannelApprovalNativeRuntimeAdapterAsync } from "aurotrone/plugin-sdk/approval-handler-adapter-runtime";
 import {
   createChannelApproverDmTargetResolverAsync,
   createChannelNativeOriginTargetResolverAsync,
   resolveApprovalRequestSessionConversation,
   type ExecApprovalSessionTarget,
-} from "o/plugin-sdk/approval-native-runtime";
-import type { ChannelApprovalCapability } from "o/plugin-sdk/channel-contract";
+} from "aurotrone/plugin-sdk/approval-native-runtime";
+import type { ChannelApprovalCapability } from "aurotrone/plugin-sdk/channel-contract";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { listDiscordAccountIds, resolveDiscordAccount } from "./accounts.js";
 import { shouldHandleDiscordApprovalRequest } from "./approval-shared.js";
 import {

@@ -2,11 +2,11 @@ import { describe, expect, it, vi } from "vitest";
 import { cancelTrackedTextResponse } from "../../test-support/streaming-error-response.js";
 import { fetchGoogleMeetSpace } from "./meet-api.js";
 
-vi.mock("o/plugin-sdk/ssrf-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({
   fetchWithSsrFGuard: vi.fn(),
 }));
 
-import { fetchWithSsrFGuard } from "o/plugin-sdk/ssrf-runtime";
+import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
 
 describe("Google Meet API errors", () => {
   it("bounds error bodies and preserves the operation scope before releasing the request", async () => {

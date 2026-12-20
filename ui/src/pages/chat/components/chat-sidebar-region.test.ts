@@ -35,7 +35,7 @@ import {
 import type { SidebarPanelDefinition } from "./chat-sidebar-region-types.ts";
 import "./chat-sidebar-region.runtime.tsx";
 
-type Region = HTMLElementTagNameMap["o-chat-sidebar-region"];
+type Region = HTMLElementTagNameMap["aurotrone-chat-sidebar-region"];
 
 const regions: Region[] = [];
 
@@ -55,7 +55,7 @@ async function createRegion(
   definitions?: SidebarPanelDefinition[],
 ) {
   const shell = div("sidebar-region");
-  const region = document.createElement("o-chat-sidebar-region");
+  const region = document.createElement("aurotrone-chat-sidebar-region");
   region.panelIdPrefix = `sidebar-region-fixture-${regions.length}`;
   region.layout = layout;
   const content: Partial<Record<SidebarPanelDefinition["slot"], HTMLElement>> = {
@@ -429,7 +429,7 @@ describe("chat sidebar region", () => {
         pluginId: "fixture",
         name: "Fixture",
         revision: "one",
-        entryUrl: "/__o__/plugins/control-ui/fixture/one/index.js",
+        entryUrl: "/__aurotrone__/plugins/control-ui/fixture/one/index.js",
         styles: [],
       },
       client: new GatewayBrowserClient({ url: "ws://fixture.invalid" }),
@@ -480,7 +480,7 @@ describe("chat sidebar region", () => {
       region.panelDefinitions = definitions();
       await region.updateComplete;
     };
-    const unavailable = query(region, `[data-panel-slot="${slot}"] o-panel-empty-state`);
+    const unavailable = query(region, `[data-panel-slot="${slot}"] aurotrone-panel-empty-state`);
     expect(unavailable?.textContent).toContain("The plugin that owns this tab is not active");
     expect(region.layout).toEqual(saved);
     root(region)
@@ -498,7 +498,7 @@ describe("chat sidebar region", () => {
 
     params.pluginPanels = [entry];
     await refresh();
-    expect(query(region, `[data-panel-slot="${slot}"] o-plugin-view`)).not.toBeNull();
+    expect(query(region, `[data-panel-slot="${slot}"] aurotrone-plugin-view`)).not.toBeNull();
     expect(query(region, 'button[aria-label="Close Fixture notes"]')).not.toBeNull();
     expect(region.layout.columns[0]?.panels).toEqual(saved.columns[0]?.panels);
   });

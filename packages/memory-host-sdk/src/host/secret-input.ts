@@ -1,7 +1,7 @@
 import {
   hasConfiguredSecretInput,
   normalizeResolvedSecretInputString,
-} from "./o-runtime-config.js";
+} from "./aurotrone-runtime-config.js";
 
 export function hasConfiguredMemorySecretInput(value: unknown): boolean {
   return hasConfiguredSecretInput(value);

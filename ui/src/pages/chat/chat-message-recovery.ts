@@ -53,7 +53,7 @@ export function messageRecoveryKey(agentId: string | undefined, messageId: strin
 
 export function resolveSourceMessageId(message: unknown): string | undefined {
   const record = asNullableRecord(message);
-  const metadata = asNullableRecord(record?.["__o"]);
+  const metadata = asNullableRecord(record?.["__aurotrone"]);
   return typeof metadata?.id === "string"
     ? metadata.id
     : typeof record?.messageId === "string"
@@ -63,11 +63,11 @@ export function resolveSourceMessageId(message: unknown): string | undefined {
 
 export function resolveCappedMessageId(message: unknown, role: string): string | undefined {
   const record = asNullableRecord(message);
-  const metadata = asNullableRecord(record?.["__o"]);
+  const metadata = asNullableRecord(record?.["__aurotrone"]);
   const messageId = resolveSourceMessageId(message);
   return (normalizeRoleForGrouping(role) === "assistant" ||
     messageId?.startsWith(CHAT_PENDING_INPUT_MESSAGE_PREFIX)) &&
-    !record?.oMessageToolMirror &&
+    !record?.aurotroneMessageToolMirror &&
     metadata?.truncated === true
     ? messageId
     : undefined;

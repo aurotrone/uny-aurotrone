@@ -65,11 +65,11 @@ describe("env test utils", () => {
   });
 
   it("withPathResolutionEnv clears leaked overrides and scopes explicit paths to the callback", () => {
-    const homeDir = path.join(path.sep, "tmp", "o-home");
+    const homeDir = path.join(path.sep, "tmp", "aurotrone-home");
     const inherited = {
-      AUROTRONE_HOME: "/srv/o-home",
-      AUROTRONE_STATE_DIR: "/srv/o-state",
-      AUROTRONE_BUNDLED_PLUGINS_DIR: "/srv/o-bundled",
+      AUROTRONE_HOME: "/srv/aurotrone-home",
+      AUROTRONE_STATE_DIR: "/srv/aurotrone-state",
+      AUROTRONE_BUNDLED_PLUGINS_DIR: "/srv/aurotrone-bundled",
     };
     for (const [key, value] of Object.entries(inherited)) {
       setTestEnvValue(key, value);

@@ -1,9 +1,9 @@
 import { execFile } from "node:child_process";
 import fs from "node:fs/promises";
 import { promisify } from "node:util";
-import type { OPluginHttpRouteHandler } from "o/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
-import { withServer } from "o/plugin-sdk/test-env";
+import type { AurotronePluginHttpRouteHandler } from "aurotrone/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { beforeAll, describe, expect, it } from "vitest";
 import plugin from "../index.js";
 
@@ -27,7 +27,7 @@ beforeAll(async () => {
 }, 120_000);
 
 async function withLanguagePackServer(run: (base: string) => Promise<void>): Promise<void> {
-  let registeredHttpRouteHandler: OPluginHttpRouteHandler | undefined;
+  let registeredHttpRouteHandler: AurotronePluginHttpRouteHandler | undefined;
   const api = createTestPluginApi({
     registerHttpRoute(params) {
       registeredHttpRouteHandler = params.handler;

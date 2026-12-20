@@ -1,11 +1,11 @@
-package ai.o.app.chat
+package ai.aurotrone.app.chat
 
-import ai.o.app.gateway.ErrorShape
-import ai.o.app.gateway.GatewayErrorDetails
-import ai.o.app.gateway.GatewayRequestRejected
-import ai.o.app.ui.chat.ChatTimelineItem
-import ai.o.app.ui.chat.buildTimeline
-import ai.o.app.ui.chat.prepareChatHistory
+import ai.aurotrone.app.gateway.ErrorShape
+import ai.aurotrone.app.gateway.GatewayErrorDetails
+import ai.aurotrone.app.gateway.GatewayRequestRejected
+import ai.aurotrone.app.ui.chat.ChatTimelineItem
+import ai.aurotrone.app.ui.chat.buildTimeline
+import ai.aurotrone.app.ui.chat.prepareChatHistory
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
@@ -61,7 +61,7 @@ class ChatControllerStreamReplayTest {
   private fun sessionMessagePayload(
     sessionKey: String,
     agentId: String = "main",
-  ): String = """{"sessionKey":"$sessionKey","agentId":"$agentId","messageId":"voice-4","messageSeq":4,"message":{"role":"assistant","content":[{"type":"text","text":"second answer"}],"__o":{"id":"voice-4","seq":4}},"session":{"key":"$sessionKey","sessionId":"session-voice","agentId":"$agentId"}}"""
+  ): String = """{"sessionKey":"$sessionKey","agentId":"$agentId","messageId":"voice-4","messageSeq":4,"message":{"role":"assistant","content":[{"type":"text","text":"second answer"}],"__aurotrone":{"id":"voice-4","seq":4}},"session":{"key":"$sessionKey","sessionId":"session-voice","agentId":"$agentId"}}"""
 
   private fun sendAck(
     runId: String,
@@ -412,7 +412,7 @@ class ChatControllerStreamReplayTest {
             (response.getValue("messages") as JsonArray).mapIndexed { index, message ->
               JsonObject(
                 message.jsonObject + (
-                  "__o" to
+                  "__aurotrone" to
                     buildJsonObject {
                       put("id", JsonPrimitive("persisted-$index"))
                       put("runId", JsonPrimitive(if (index == 0) "z-original" else "canonical-followup"))

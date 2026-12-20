@@ -1,23 +1,23 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
-import { registerChannelRuntimeContext } from "o/plugin-sdk/channel-runtime-context";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
+import { registerChannelRuntimeContext } from "aurotrone/plugin-sdk/channel-runtime-context";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   createTestRegistry,
   getActivePluginRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { resolveAgentRoute } from "o/plugin-sdk/routing";
-import { getChildLogger } from "o/plugin-sdk/runtime-env";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { resolveAgentRoute } from "aurotrone/plugin-sdk/routing";
+import { getChildLogger } from "aurotrone/plugin-sdk/runtime-env";
 import { whatsappPlugin } from "../../channel.js";
 import { WHATSAPP_CONNECTION_CONTROLLER_CAPABILITY } from "../../connection-controller-runtime-context.js";
 import type { ActiveWebListener } from "../../inbound/types.js";
 import { getWhatsAppChannelRuntime } from "../../runtime.js";
 import { processMessage } from "./process-message.js";
 
-type Channel = NonNullable<NonNullable<OConfig["channels"]>["whatsapp"]>;
+type Channel = NonNullable<NonNullable<AurotroneConfig["channels"]>["whatsapp"]>;
 export type ReplyResolver = Parameters<typeof processMessage>[0]["replyResolver"];
 export const boundarySelf = "+12025550100";
 export const boundaryPeer = "+12025550101";
@@ -29,12 +29,12 @@ export async function createReplyBoundary(
   options: {
     channel?: Partial<Channel>;
     account?: NonNullable<Channel["accounts"]>[string];
-    agents?: OConfig["agents"];
+    agents?: AurotroneConfig["agents"];
     kind?: "direct" | "group";
   } = {},
 ) {
   const kind = options.kind ?? "direct";
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: { defaults: { workspace: path.join(root, "workspace") }, ...options.agents },
     session: { dmScope: "per-channel-peer" },
     channels: {

@@ -58,7 +58,7 @@ function defaultVitestJsonReportPath(prefix: string) {
 export function runVitestJsonReport({
   config,
   reportPath = "",
-  prefix = "o-vitest-report",
+  prefix = "aurotrone-vitest-report",
 }: {
   config: string;
   reportPath?: string;

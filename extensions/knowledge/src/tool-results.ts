@@ -1,4 +1,4 @@
-import type { FeatureHandlers, FeatureInvocationContext } from "o/plugin-sdk/feature-plugin";
+import type { FeatureHandlers, FeatureInvocationContext } from "aurotrone/plugin-sdk/feature-plugin";
 import type { Static } from "typebox";
 import type { ChronicleOutput, LastSeenOutput } from "./chronicle-contract.js";
 import type { contract, FullOutputContract } from "./contract.js";

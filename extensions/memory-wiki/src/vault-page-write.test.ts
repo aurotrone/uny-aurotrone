@@ -1,4 +1,4 @@
-import { FsSafeError } from "o/plugin-sdk/security-runtime";
+import { FsSafeError } from "aurotrone/plugin-sdk/security-runtime";
 import { describe, expect, it, vi } from "vitest";
 import { writeGuardedVaultPage } from "./vault-page-write.js";
 

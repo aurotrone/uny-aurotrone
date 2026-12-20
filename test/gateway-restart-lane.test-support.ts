@@ -22,7 +22,7 @@ import {
   writeRestartJsonText,
 } from "./gateway-restart.test-support.js";
 import { writeOpenAiResponsesText } from "./helpers/openai-responses-sse.js";
-import { createOTestInstance } from "./helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
 import { withinTest } from "./helpers/promise.js";
 import { runQaGatewayFixture } from "./helpers/qa-gateway-cleanup.js";
 
@@ -151,7 +151,7 @@ export async function measureRestartLaneFlood(options: {
     tools: { allow: ["cron"], codeMode: { enabled: false } },
     diagnostics: { enabled: true },
   };
-  const instance = await createOTestInstance({
+  const instance = await createAurotroneTestInstance({
     name: "restart-lane-flood",
     cwd: options.cwd,
     entrypoint: options.profileDir

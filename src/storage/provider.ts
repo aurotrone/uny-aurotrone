@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginRegistry } from "../plugins/registry-types.js";
 import { resolveStorageProvider } from "../plugins/storage-provider-registry.js";
 import { filesystemStorageProvider } from "./filesystem.js";
@@ -8,7 +8,7 @@ export type StorageRegistry = Pick<PluginRegistry, "storageProviders">;
 
 export async function acquireStorageProvider(params: {
   providerId: string;
-  config: OConfig;
+  config: AurotroneConfig;
   registry?: StorageRegistry;
   env?: NodeJS.ProcessEnv;
 }): Promise<{

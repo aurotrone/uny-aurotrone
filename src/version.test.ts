@@ -14,7 +14,7 @@ import {
   resolveUsableRuntimeVersion,
 } from "./version.js";
 
-const versionFixtureRoot = createSuiteTempRootTracker({ prefix: "o-version-" });
+const versionFixtureRoot = createSuiteTempRootTracker({ prefix: "aurotrone-version-" });
 
 beforeAll(() => versionFixtureRoot.setup());
 afterAll(() => versionFixtureRoot.cleanup());

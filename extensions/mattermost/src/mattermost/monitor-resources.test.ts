@@ -1,4 +1,4 @@
-import { withServer } from "o/plugin-sdk/test-env";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createMattermostClient } from "./client.js";
 import {
@@ -37,7 +37,7 @@ const mediaClient = {
 function createResources(options: Partial<ResourceOptions> = {}) {
   return createMattermostMonitorResources({
     accountId: "default",
-    callbackUrl: "https://o.test/callback",
+    callbackUrl: "https://aurotrone.test/callback",
     client: {} as never,
     logger: {},
     mediaMaxBytes: 1024,
@@ -173,7 +173,7 @@ it("rejects unsafe file paths before media download", async () => {
 });
 
 it("times out inbound media downloads when response headers never arrive", async () => {
-  const { saveRemoteMedia } = await import("o/plugin-sdk/media-runtime");
+  const { saveRemoteMedia } = await import("aurotrone/plugin-sdk/media-runtime");
   const headerTimeoutMs = 250;
   await withServer(
     () => {},

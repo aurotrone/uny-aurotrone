@@ -14,9 +14,9 @@ import {
 } from "../infra/deferred-plugin-session-sources.js";
 import { readSessionSqliteMigrationManifest } from "../infra/session-sqlite-migration-manifest.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { inspectSessionSqliteRecovery } from "./doctor-session-sqlite-recovery-inventory.js";
 import { retireSessionSqliteRecovery } from "./doctor-session-sqlite-retirement.js";
 import type {
@@ -115,7 +115,7 @@ export async function retireRecovery(
 }
 
 export async function seedRetainedSource(
-  state: OTestState,
+  state: AurotroneTestState,
   layout: "default" | "external" = "default",
   pluginId = "fixture-plugin",
 ) {
@@ -146,12 +146,12 @@ export async function seedRetainedSource(
 
 export function withRetainedSource(
   run: (
-    fixture: Awaited<ReturnType<typeof seedRetainedSource>> & { state: OTestState },
+    fixture: Awaited<ReturnType<typeof seedRetainedSource>> & { state: AurotroneTestState },
   ) => Promise<void>,
   layout: "default" | "external" = "default",
   pluginId = "fixture-plugin",
 ) {
-  return withOTestState({ label: "doctor-retained-source" }, async (state) =>
+  return withAurotroneTestState({ label: "doctor-retained-source" }, async (state) =>
     run({ ...(await seedRetainedSource(state, layout, pluginId)), state }),
   );
 }

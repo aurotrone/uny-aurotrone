@@ -86,7 +86,7 @@ export function retainUpdateRuntimeImports(
     };
     let resolving = false;
     bun.plugin({
-      name: "o-retained-update-runtime",
+      name: "aurotrone-retained-update-runtime",
       setup(builder) {
         builder.onResolve(
           { filter: /.*/, namespace: "file" },

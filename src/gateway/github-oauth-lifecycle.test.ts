@@ -18,8 +18,8 @@ import {
   GitHubAccountMismatchError,
   resolveConfiguredGitHubToolIdentity,
 } from "../agents/github-tool-identity.js";
-import { createOTools } from "../agents/o-tools.js";
-import type { OConfig } from "../config/types.o.js";
+import { createAurotroneTools } from "../agents/aurotrone-tools.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { GitHubToolIdentityConfig } from "../config/types.tools.js";
 import * as processExec from "../process/exec.js";
 import * as hiddenSecrets from "../secrets/store/secret-store-hidden-github.js";
@@ -27,9 +27,9 @@ import { writeHiddenGitHubSecretRecord } from "../secrets/store/secret-store.js"
 import { createDeferredCore as deferred } from "../shared/deferred.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
@@ -155,7 +155,7 @@ const SETUP_FAILED = { status: "failed", reason: "setup_failed" };
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
-let currentConfig: OConfig;
+let currentConfig: AurotroneConfig;
 let stateDir: string;
 let installedTokens: string[];
 let refreshedTokens: string[];
@@ -178,7 +178,7 @@ function setSelectedIdentity(
 }
 
 function createLifecycle(
-  options: { getPersistedConfig?: () => Promise<OConfig> } = {},
+  options: { getPersistedConfig?: () => Promise<AurotroneConfig> } = {},
 ): GitHubOAuthLifecycle {
   const lifecycle = createGitHubOAuthLifecycle({
     getConfig: () => currentConfig,
@@ -215,8 +215,8 @@ async function advanceToPoll(requestId: string): Promise<void> {
 }
 
 beforeEach(() => {
-  closeOStateDatabaseForTest();
-  stateDir = tempDirs.make("o-github-oauth-");
+  closeAurotroneStateDatabaseForTest();
+  stateDir = tempDirs.make("aurotrone-github-oauth-");
   vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
   time = createGatewaySchedulerClock(NOW);
   vi.spyOn(Date, "now").mockImplementation(time.clock.now);
@@ -268,13 +268,13 @@ beforeEach(() => {
 afterEach(async () => {
   await Promise.allSettled(lifecycleInstances.map(async (lifecycle) => await lifecycle.stop()));
   vi.restoreAllMocks();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.unstubAllEnvs();
 });
 
 it("offers only receipt observation after native configuration is authoritatively absent", async () => {
   const buildListing = (config = currentConfig) =>
-    createOTools({
+    createAurotroneTools({
       config,
       githubPublicationAvailable: true,
       githubPublicationConfigurationAware: true,
@@ -297,7 +297,7 @@ it("offers only receipt observation after native configuration is authoritativel
     required: ["action"],
   });
   expect(tools.some((tool) => tool.name === "github_identity_status")).toBe(true);
-  const configuredCases: OConfig[] = [
+  const configuredCases: AurotroneConfig[] = [
     { tools: { github: identity(OLD_PROFILE) } },
     { agents: { entries: { main: { tools: { github: identity(OLD_PROFILE) } } } } },
     { agents: { entries: { main: {}, publisher: { tools: { github: identity(OLD_PROFILE) } } } } },
@@ -748,7 +748,7 @@ describe("GitHub OAuth authorization lifecycle", () => {
     "preserves newer $change while $entry awaits persisted config",
     async ({ entry, change }) => {
       const readStarted = deferred();
-      const persistedRead = deferred<OConfig>();
+      const persistedRead = deferred<AurotroneConfig>();
       const lifecycle = createLifecycle({
         getPersistedConfig: () => {
           readStarted.resolve();
@@ -879,7 +879,7 @@ describe("GitHub OAuth refresh and maintenance", () => {
         NEW_PROFILE,
       ]);
       const scansBeforeClose = mocks.listAuthorizationRecords.mock.calls.length;
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       expect((await inventory.read()).oauthRecords.map(({ profileId }) => profileId)).toEqual([
         OLD_PROFILE,
         NEW_PROFILE,

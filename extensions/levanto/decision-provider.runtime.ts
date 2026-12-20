@@ -2,8 +2,8 @@ import type {
   DecisionBatchV2,
   DecisionProviderContextV2,
   ProviderDecisionOutcomeV2,
-} from "o/plugin-sdk/decisions";
-import { evaluateDecisionHttp } from "o/plugin-sdk/decisions-http-runtime";
+} from "aurotrone/plugin-sdk/decisions";
+import { evaluateDecisionHttp } from "aurotrone/plugin-sdk/decisions-http-runtime";
 import {
   decodeSageDecisionResult,
   encodeSageDecisionInput,

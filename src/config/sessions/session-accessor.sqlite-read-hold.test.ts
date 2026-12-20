@@ -1,9 +1,9 @@
 import path from "node:path";
 import type { StatementSync } from "node:sqlite";
-import type { Message } from "o/plugin-sdk/llm";
+import type { Message } from "aurotrone/plugin-sdk/llm";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { requireNodeSqlite } from "../../infra/node-sqlite.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import { readActiveTranscriptEntryAnchor, replaceSessionEntry } from "./session-accessor.js";
 import { readTranscriptExportSnapshotReadOnlySync } from "./session-accessor.sqlite-export-read.js";
@@ -64,7 +64,7 @@ vi.mock("../../infra/sqlite-transaction.js", async (importOriginal) => {
   };
 });
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-transcript-hold-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-transcript-hold-");
 const MARKER = "hold-probe-marker";
 const MIB = 1024 * 1024;
 const LARGE_ROWS = [Math.floor(2.5 * MIB), Math.floor(2.5 * MIB)];
@@ -125,7 +125,7 @@ describe("SQLite transcript readers release the read snapshot before parsing", (
   }
 
   function openStore(scope: { agentId: string; sessionId: string; storePath: string }) {
-    return openOAgentDatabase(toDatabaseOptions(resolveSqliteTranscriptReadScope(scope))).db;
+    return openAurotroneAgentDatabase(toDatabaseOptions(resolveSqliteTranscriptReadScope(scope))).db;
   }
 
   function readEvents(

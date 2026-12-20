@@ -1,12 +1,12 @@
 import {
-  executeExistingOStateRead,
-  getActiveOStateDatabaseReadSnapshot,
-} from "../state/o-state-db-readonly.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  executeExistingAurotroneStateRead,
+  getActiveAurotroneStateDatabaseReadSnapshot,
+} from "../state/aurotrone-state-db-readonly.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import {
-  captureOStateWorkerContext,
-  captureOStateReadContext,
-} from "../state/o-state-worker-context.js";
+  captureAurotroneStateWorkerContext,
+  captureAurotroneStateReadContext,
+} from "../state/aurotrone-state-worker-context.js";
 import type { DeviceBootstrapBoundContextInput } from "./device-bootstrap.worker-types.js";
 import { withDevicePairingLock } from "./device-pairing-lock.js";
 import { captureDevicePairingPublication } from "./device-pairing-publication.js";
@@ -23,9 +23,9 @@ async function readPairing<Command extends DevicePairingReadCommand>(
   prepareNodes = false,
 ) {
   const options = baseDir ? { env: { ...process.env, AUROTRONE_STATE_DIR: baseDir } } : {};
-  const context = captureOStateWorkerContext(options);
+  const context = captureAurotroneStateWorkerContext(options);
   const selected = { path: context.admission.databasePath, env: context.environment };
-  const snapshot = current ? undefined : getActiveOStateDatabaseReadSnapshot(selected);
+  const snapshot = current ? undefined : getActiveAurotroneStateDatabaseReadSnapshot(selected);
   const read = async () => {
     const publication = captureDevicePairingPublication(context.admission);
     const nodes = prepareNodes && !snapshot ? publication.readNodes() : undefined;
@@ -39,7 +39,7 @@ async function readPairing<Command extends DevicePairingReadCommand>(
         command.type === "devicePairing.list" && !snapshot
           ? { ...command, publishedRevision: publication.completeRevision() }
           : command;
-      reply = await executeExistingOStateRead(selected, selectedCommand, { current });
+      reply = await executeExistingAurotroneStateRead(selected, selectedCommand, { current });
     } catch (error) {
       if (!snapshot) {
         publication.fail();
@@ -109,8 +109,8 @@ export async function readCurrentPairedDevice<T>(
   read: (device: PairedDevice | null) => T,
   baseDir?: string,
 ): Promise<T> {
-  const context = captureOStateReadContext(
-    resolveOStateSqlitePath(
+  const context = captureAurotroneStateReadContext(
+    resolveAurotroneStateSqlitePath(
       baseDir ? { ...process.env, AUROTRONE_STATE_DIR: baseDir } : process.env,
     ),
   );

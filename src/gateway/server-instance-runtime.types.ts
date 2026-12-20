@@ -4,7 +4,7 @@ import type { RuntimeContextFragment } from "../agents/internal-runtime-context.
 import type { ReplyExpectation } from "../agents/reply-completion.js";
 import type { SubagentCompletionToolHandoffRegistration } from "../agents/subagents/announce/subagent-announce-handoff.js";
 import type { SessionSourceAssertion } from "../config/sessions/session-source-authority.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { GatewayNativeApprovalRuntime } from "../infra/approval-gateway-runtime.types.js";
 import type { ChannelApprovalKind } from "../infra/approval-types.js";
 import type { SessionControllerInput } from "../sessions/session-controller.contracts.js";
@@ -62,7 +62,7 @@ export type GatewayLifecycleTypingParams = {
   to: string;
   accountId?: string;
   threadId?: string | number;
-  isCurrent: (cfg: OConfig) => boolean;
+  isCurrent: (cfg: AurotroneConfig) => boolean;
 };
 
 export type GatewayLifecycleRuntime = {
@@ -90,7 +90,7 @@ export type GatewayLifecycleRuntime = {
     replyToId?: string;
     text: string;
     idempotencyKey: string;
-    isCurrent?: (cfg: OConfig) => boolean;
+    isCurrent?: (cfg: AurotroneConfig) => boolean;
   }) => Promise<{
     suppressed: boolean;
   }>;

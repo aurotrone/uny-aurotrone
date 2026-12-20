@@ -1,14 +1,14 @@
 import type { Block, KnownBlock, WebClient } from "@slack/web-api";
-import { normalizeAccountId } from "o/plugin-sdk/account-resolution";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { resolveMarkdownTableMode } from "o/plugin-sdk/markdown-table-runtime";
-import { requireRuntimeConfig } from "o/plugin-sdk/plugin-config-runtime";
-import { logVerbose } from "o/plugin-sdk/runtime-env";
+import { normalizeAccountId } from "aurotrone/plugin-sdk/account-resolution";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { resolveMarkdownTableMode } from "aurotrone/plugin-sdk/markdown-table-runtime";
+import { requireRuntimeConfig } from "aurotrone/plugin-sdk/plugin-config-runtime";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
 import {
   asOptionalObjectRecord,
   isRecord,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { z } from "zod";
 import { resolveDefaultSlackAccountId, resolveSlackAccount } from "./accounts.js";
 import type { SlackActionClientOpts } from "./action-context.js";
@@ -86,7 +86,7 @@ export type SlackPin = {
   file?: { id?: string; name?: string };
 };
 
-function resolveToken(explicit?: string, accountId?: string, cfg?: OConfig): string {
+function resolveToken(explicit?: string, accountId?: string, cfg?: AurotroneConfig): string {
   if (explicit?.trim()) {
     const token = resolveSlackBotToken(explicit);
     if (token) {

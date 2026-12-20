@@ -8,7 +8,7 @@ import { findModelInCatalog } from "../agents/model-catalog-lookup.js";
 import { loadManifestModelCatalog } from "../agents/model-catalog.js";
 import { resolveModelCandidateChain } from "../agents/model-fallback-candidates.js";
 import { supportsModelTools } from "../agents/model-tool-support.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import type { RuntimeEnv } from "../runtime.js";
 import { monotonicDeadlineAfter, remainingMonotonicMs } from "../shared/monotonic-time.js";
@@ -28,7 +28,7 @@ export type UpdateRepairInferenceResult =
   | { ok: false; reason: string };
 
 export async function selectUpdateRepairInference(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   runtime: RuntimeEnv;
   signal: AbortSignal;
   timeoutMs: number;
@@ -129,7 +129,7 @@ export async function selectUpdateRepairInference(params: {
                   })
                 : entry,
             );
-            const runConfig: OConfig = {
+            const runConfig: AurotroneConfig = {
               ...params.config,
               agents: {
                 ...params.config.agents,

@@ -113,7 +113,7 @@ export type { ReplyDispatchBeforeDeliver };
 export { composeReplyDispatchBeforeDeliver, markReplyDispatchBeforeDeliverDeadlineOwned };
 
 const { deliveryOutcomeTrackers, undeliveredFallbacks, conversationContextsByDispatcher } =
-  resolveGlobalSingleton(Symbol.for("o.replyDispatcherState"), () => ({
+  resolveGlobalSingleton(Symbol.for("aurotrone.replyDispatcherState"), () => ({
     deliveryOutcomeTrackers: new WeakMap<ReplyPayload, ReplyDispatchDeliveryOutcomeTracker>(),
     undeliveredFallbacks: new WeakMap<ReplyPayload, ReplyPayload>(),
     conversationContextsByDispatcher: new WeakMap<ReplyDispatcher, string>(),

@@ -12,7 +12,7 @@ import { expectRecordFields, requireValue } from "./agent.test-harness.js";
 
 export function registerPluginSubagentRequesterLineageCase() {
   it("registers host-owned requester lineage for plugin subagent completion", async () => {
-    await withPluginSubagentTestState("o-plugin-subagent-requester-", async (state) => {
+    await withPluginSubagentTestState("aurotrone-plugin-subagent-requester-", async (state) => {
       const childSessionKey = "agent:work:subagent:plugin-completion";
       const requester = {
         sessionKey: "agent:main:telegram:direct:123",
@@ -58,7 +58,7 @@ export function registerPluginSubagentRequesterLineageCase() {
 export function registerPluginSubagentFollowupAdoptionCase() {
   it("still adopts the paused owner for a default follow-up after a requester-bound sibling", async () => {
     await withPluginSubagentTestState(
-      "o-gateway-plugin-subagent-mixed-delivery-",
+      "aurotrone-gateway-plugin-subagent-mixed-delivery-",
       async (state) => {
         const childSessionKey = "agent:work:subagent:plugin-yield-mixed-delivery";
         const sessionEntry = { sessionId: "plugin-yield-session", updatedAt: 1 };

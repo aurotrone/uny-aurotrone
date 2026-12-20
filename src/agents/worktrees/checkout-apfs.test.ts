@@ -28,7 +28,7 @@ describe.skipIf(process.platform !== "darwin")("APFS checkout index", () => {
   async function fixture(algorithm = "sha1", version = 2, extraFiles = 0) {
     vi.stubEnv("GIT_CONFIG_NOSYSTEM", "1");
     vi.stubEnv("GIT_CONFIG_GLOBAL", "/dev/null");
-    const root = tempDirs.make("o-apfs-index-");
+    const root = tempDirs.make("aurotrone-apfs-index-");
     const source = path.join(root, "source");
     const destination = path.join(root, "destination");
     await git(root, "init", "-q", `--object-format=${algorithm}`, source);

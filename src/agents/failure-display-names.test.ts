@@ -1,7 +1,7 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { setCurrentPluginMetadataSnapshot } from "../plugins/current-plugin-metadata.test-support.js";
 import { resolveInstalledPluginIndexPolicyHash } from "../plugins/installed-plugin-index-policy.js";
 import { loadPluginManifest } from "../plugins/manifest.js";
@@ -20,7 +20,7 @@ function bundledManifest(id: string) {
   return loaded.manifest;
 }
 
-function publishBundledSnapshot(config: OConfig, ids = ["openai", "anthropic"]) {
+function publishBundledSnapshot(config: AurotroneConfig, ids = ["openai", "anthropic"]) {
   setCurrentPluginMetadataSnapshot(
     createPluginMetadataSnapshotFixture(
       {
@@ -59,7 +59,7 @@ describe("resolveFailureDisplayNames", () => {
   afterEach(() => setCurrentPluginMetadataSnapshot(undefined));
 
   it("names bundled providers and models from their manifests", () => {
-    const cfg: OConfig = {};
+    const cfg: AurotroneConfig = {};
     publishBundledSnapshot(cfg);
     const openai = namedBundledModel("openai");
     const claude = namedBundledModel("anthropic");
@@ -79,7 +79,7 @@ describe("resolveFailureDisplayNames", () => {
     for (const cfg of [
       { models: { mode: "replace", providers: {} } },
       configForProviders({ openai: { baseUrl: "https://custom.example/v1", models: [] } }),
-    ] satisfies OConfig[]) {
+    ] satisfies AurotroneConfig[]) {
       publishBundledSnapshot(cfg, ["openai"]);
       expect(resolveFailureDisplayNames({ cfg, provider: "openai", model: id })).toEqual({
         provider: "OpenAI",
@@ -88,7 +88,7 @@ describe("resolveFailureDisplayNames", () => {
   });
 
   it("names a routed model with its router, once", () => {
-    const cfg: OConfig = {};
+    const cfg: AurotroneConfig = {};
     publishBundledSnapshot(cfg, ["aurorouter", "venice"]);
 
     for (const [pluginId, router] of [
@@ -102,7 +102,7 @@ describe("resolveFailureDisplayNames", () => {
   });
 
   it("leaves ids without an authored name undefined", () => {
-    const cfg: OConfig = {};
+    const cfg: AurotroneConfig = {};
     publishBundledSnapshot(cfg);
 
     for (const provider of ["unknown-provider", "MiXeD-Private-Route"]) {
@@ -115,7 +115,7 @@ describe("resolveFailureDisplayNames", () => {
   });
 
   it("names configured providers and models, and not a model named by its id", () => {
-    const cfg: OConfig = configForProviders({
+    const cfg: AurotroneConfig = configForProviders({
       acme: {
         baseUrl: "https://acme.example/v1",
         name: "Acme AI",
@@ -138,7 +138,7 @@ describe("resolveFailureDisplayNames", () => {
   });
 
   it("does not start plugin discovery when no snapshot is published", () => {
-    const cfg: OConfig = configForProviders({
+    const cfg: AurotroneConfig = configForProviders({
       acme: {
         baseUrl: "https://acme.example/v1",
         name: "Acme AI",
@@ -160,7 +160,7 @@ describe("resolveFailureDisplayNames", () => {
   });
 
   it("returns no names when a name owner throws", () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       get models(): never {
         throw new Error("config read failed");
       },

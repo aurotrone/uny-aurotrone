@@ -39,7 +39,7 @@ import type { SessionEntry } from "../config/sessions/types.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { getChildLogger } from "../logging/logger.js";
 import { resolveAgentIdFromSessionKey } from "../routing/session-key.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
 
 function belongsToSession(record: ManagedWorktreeRecord, sessionKey: string) {
   return record.ownerKind === "session" && record.ownerId === sessionKey;
@@ -48,7 +48,7 @@ function belongsToSession(record: ManagedWorktreeRecord, sessionKey: string) {
 export async function finalizeDetachedSessionWorktree(params: {
   id: string;
   env: NodeJS.ProcessEnv;
-  context: OStateWorkerContext;
+  context: AurotroneStateWorkerContext;
 }): Promise<void> {
   params.context.admission.assertCurrent();
   const worktrees = new ManagedWorktreeService({ env: params.env });

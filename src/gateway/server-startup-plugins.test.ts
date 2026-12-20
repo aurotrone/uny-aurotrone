@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createInfoWarnErrorDebugLogger as createLog } from "../../test/helpers/mock-logger.js";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { createEnteredGate } from "../agents/entered-gate.test-support.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as immutableInstallRecord from "../infra/update-immutable-install-record.js";
 import { getUpdateSchedule, setUpdateScheduleCache } from "../infra/update-status-state.js";
 import { writePersistedInstalledPluginIndex } from "../plugins/installed-plugin-index-store-write.js";
@@ -29,7 +29,7 @@ import type { PluginRegistry } from "../plugins/registry-types.js";
 import { disposePluginRegistryInstances } from "../plugins/runtime.js";
 import { getPluginRuntimeGatewayRequestScope } from "../plugins/runtime/gateway-request-scope.js";
 import { createChannelTestPluginBase } from "../test-utils/channel-plugins.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   createLegacyLauncherFixture,
   runLegacyLauncher,
@@ -44,7 +44,7 @@ import {
 } from "./server-startup-plugins.js";
 
 const applyPluginAutoEnable = vi.hoisted(() =>
-  vi.fn((params: { config?: OConfig }) => ({
+  vi.fn((params: { config?: AurotroneConfig }) => ({
     config: params.config ?? {},
     changes: [] as string[],
     autoEnabledReasons: {} as Record<string, string[]>,
@@ -56,7 +56,7 @@ const resolveProviderPolicySurfaceForOwner = vi.hoisted(() =>
   vi.fn<(owner: PluginManifestRecord) => ProviderPolicySurface | null>(() => null),
 );
 const prepareGatewayPluginLoad = vi.hoisted(() =>
-  vi.fn((params: { cfg: OConfig }) => ({
+  vi.fn((params: { cfg: AurotroneConfig }) => ({
     pluginRegistry: createEmptyPluginRegistry(),
     gatewayMethods: ["ping"],
     resolvedConfig: params.cfg,
@@ -85,7 +85,7 @@ function channelLookupTable(channelIds: string[]): PluginLookUpTable {
   };
 }
 const pluginLookUpTable = channelLookupTable(["telegram"]);
-const resolveOPackageRootSync = vi.hoisted(() => vi.fn((_params: unknown) => "/package"));
+const resolveAurotronePackageRootSync = vi.hoisted(() => vi.fn((_params: unknown) => "/package"));
 const listGatewayMethods = vi.hoisted(() => vi.fn(() => ["ping"]));
 const runChannelPluginStartupMaintenance = vi.hoisted(() =>
   vi.fn(async (_params: unknown) => undefined),
@@ -117,9 +117,9 @@ vi.mock(import("../config/plugin-auto-enable.js"), async (importOriginal) => ({
   applyPluginAutoEnable,
 }));
 
-vi.mock(import("../infra/o-root.js"), async (importOriginal) => ({
+vi.mock(import("../infra/aurotrone-root.js"), async (importOriginal) => ({
   ...(await importOriginal()),
-  resolveOPackageRootSync,
+  resolveAurotronePackageRootSync,
 }));
 
 vi.mock(import("../infra/pairing-files.js"), async (importOriginal) => ({
@@ -168,12 +168,12 @@ vi.mock("./server-startup-session-migration.js", () => ({
   runGatewaySessionStartupMaintenance,
 }));
 
-function slackConfig(): OConfig {
+function slackConfig(): AurotroneConfig {
   return {
     channels: {
       slack: { enabled: true, token: "token" },
     },
-  } as OConfig;
+  } as AurotroneConfig;
 }
 
 function maintenanceParams(
@@ -198,7 +198,7 @@ describe("runGatewayPostReadyStartupMaintenance", () => {
   });
 
   it("joins admitted registry refresh when the Gateway closes during maintenance", async () => {
-    await withOTestState({ label: "startup-registry-maintenance" }, async () => {
+    await withAurotroneTestState({ label: "startup-registry-maintenance" }, async () => {
       const gate = createEnteredGate();
       const controller = new AbortController();
       refreshPluginRegistryAfterConfigMutation.mockImplementationOnce(gate.wait);
@@ -259,8 +259,8 @@ describe("runGatewayPostReadyStartupMaintenance", () => {
       onTestFinished(() => fs.rmSync(home, { recursive: true, force: true }));
       const root = path.join(home, "global", "aurotrone");
       fs.mkdirSync(root, { recursive: true });
-      fs.writeFileSync(path.join(root, "o.mjs"), "");
-      resolveOPackageRootSync.mockReturnValueOnce(root);
+      fs.writeFileSync(path.join(root, "aurotrone.mjs"), "");
+      resolveAurotronePackageRootSync.mockReturnValueOnce(root);
       vi.stubEnv("PATH", home);
       onTestFinished(() => {
         vi.unstubAllEnvs();
@@ -269,7 +269,7 @@ describe("runGatewayPostReadyStartupMaintenance", () => {
       const launcher = path.join(home, "aurotrone");
       fs.writeFileSync(
         launcher,
-        `#!/bin/sh\nbasedir=$(dirname "$0")\nexec node  "$basedir"/'global/.aurotrone-update-native-AbC123/o.mjs' "$@"\n# cmd-shim-target=${path.join(root, "o.mjs")}\n`,
+        `#!/bin/sh\nbasedir=$(dirname "$0")\nexec node  "$basedir"/'global/.aurotrone-update-native-AbC123/aurotrone.mjs' "$@"\n# cmd-shim-target=${path.join(root, "aurotrone.mjs")}\n`,
       );
       const log = createLog();
       await runGatewayPostReadyStartupMaintenance(maintenanceParams(log));
@@ -282,9 +282,9 @@ describe("runGatewayPostReadyStartupMaintenance", () => {
   );
 
   it("refreshes an installed legacy launcher without counting diagnostics or disabling rollback", async () => {
-    await withOTestState({ label: "legacy-release-launcher" }, async () => {
+    await withAurotroneTestState({ label: "legacy-release-launcher" }, async () => {
       const fixture = createLegacyLauncherFixture(process.env.AUROTRONE_STATE_DIR!);
-      resolveOPackageRootSync.mockReturnValueOnce(fixture.root);
+      resolveAurotronePackageRootSync.mockReturnValueOnce(fixture.root);
       expect(runLegacyLauncher(fixture.launcher, ["gateway", "run"]).status).toBe(0);
       const trial = fs.readFileSync(fixture.trial, "utf8");
       const selected = fs.readlinkSync(fixture.slot);
@@ -302,7 +302,7 @@ describe("runGatewayPostReadyStartupMaintenance", () => {
       expect(rollback.stderr).toContain("failed to start twice; switched back");
       expect(fs.existsSync(fixture.trial)).toBe(false);
       expect(fs.realpathSync(fixture.slot)).toBe(
-        path.join(fixture.prefix, "releases/previous/o"),
+        path.join(fixture.prefix, "releases/previous/aurotrone"),
       );
       expect(log.warn).not.toHaveBeenCalled();
     });
@@ -331,13 +331,13 @@ describe("prepareGatewayPluginBootstrap startup plugins", () => {
     prepareGatewayPluginLoad.mockClear();
     listAmbientOnlyConfiguredChannelIds.mockClear();
     loadPluginLookUpTable.mockReset();
-    resolveOPackageRootSync.mockReset();
+    resolveAurotronePackageRootSync.mockReset();
     listGatewayMethods.mockReset();
   });
   it.each(["macos-app", "desktop-app", "container-image", undefined] as const)(
-    "advertises self-update only when the startup installation is O-owned (%s)",
+    "advertises self-update only when the startup installation is Aurotrone-owned (%s)",
     async (owner) => {
-      await withOTestState({ label: "startup-host-update-methods" }, async () => {
+      await withAurotroneTestState({ label: "startup-host-update-methods" }, async () => {
         const root = path.join(process.env.AUROTRONE_STATE_DIR!, "installation");
         fs.mkdirSync(root, { recursive: true });
         const marker = {
@@ -347,13 +347,13 @@ describe("prepareGatewayPluginBootstrap startup plugins", () => {
           updateHint: "Update through the example host.",
         };
         if (owner) {
-          fs.writeFileSync(path.join(root, "o-install-owner.json"), JSON.stringify(marker));
+          fs.writeFileSync(path.join(root, "aurotrone-install-owner.json"), JSON.stringify(marker));
         } else {
           setUpdateScheduleCache({
             next: { channel: "stable", autoEnabled: false, install: { kind: "host" } },
           });
         }
-        resolveOPackageRootSync.mockReturnValue(root);
+        resolveAurotronePackageRootSync.mockReturnValue(root);
         listGatewayMethods.mockReturnValueOnce(["ping", "update.status", "update.run"]);
 
         const result = await prepareGatewayPluginBootstrap({
@@ -380,7 +380,7 @@ describe("prepareGatewayPluginBootstrap startup plugins", () => {
   it.each(["root", "release"] as const)(
     "suppresses immutable self-update without worker-backed reads (%s)",
     async (entry) => {
-      await withOTestState({ label: "startup-immutable-update-methods" }, async () => {
+      await withAurotroneTestState({ label: "startup-immutable-update-methods" }, async () => {
         const root = path.join(process.env.AUROTRONE_STATE_DIR!, "installation");
         const release = path.join(root, "releases", "a".repeat(40));
         const current = path.join(root, "current");
@@ -390,7 +390,7 @@ describe("prepareGatewayPluginBootstrap startup plugins", () => {
           .spyOn(immutableInstallRecord, "readImmutableInstallRecord")
           .mockRejectedValueOnce(new Error("The SQLite worker must not run before bind"));
         onTestFinished(() => inspection.mockRestore());
-        resolveOPackageRootSync.mockReturnValue({ root, current, release }[entry]);
+        resolveAurotronePackageRootSync.mockReturnValue({ root, current, release }[entry]);
         listGatewayMethods.mockReturnValueOnce(["ping", "update.status", "update.run"]);
         const log = createLog();
 
@@ -455,7 +455,7 @@ describe("prepareGatewayPluginBootstrap startup plugins", () => {
   });
 
   it("bypasses plugin lookup when plugins are globally disabled", async () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       ...slackConfig(),
       plugins: {
         enabled: false,
@@ -491,7 +491,7 @@ describe("loadGatewayStartupPluginRuntime", () => {
   });
 
   it("returns admitted plugins while native receipt persistence remains owned by cache cleanup", async () => {
-    await withOTestState({ label: "startup-native-receipt" }, async (state) => {
+    await withAurotroneTestState({ label: "startup-native-receipt" }, async (state) => {
       const fixture = createFixture(state.path("installed"), true);
       await writePersistedInstalledPluginIndex(fixture.index, { stateDir: state.stateDir });
       const cache = createPluginCache();
@@ -581,7 +581,7 @@ describe("loadGatewayStartupPluginRuntime", () => {
           bindings: { compileConfiguredBinding, matchInboundConversation: () => null },
         },
       });
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         bindings: [
           {
             type: "acp",
@@ -667,7 +667,7 @@ describe("loadGatewayStartupPluginRuntime", () => {
         source: "synthetic-llama-cpp",
         provider: { id: "local", create: async () => ({ provider: null }) },
       });
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         memory: { search: { provider: "local" } },
         plugins: { entries: { "a-disabled": { enabled: false } } },
         agents: {
@@ -755,7 +755,7 @@ describe("warnUnregisteredConfiguredMemoryEmbeddingProviders", () => {
   ] as const)(
     "reports configured embedding availability (provider=%s, fallback=%s, registered=%j)",
     async (provider, fallback, providerIds, missing) => {
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         memory: { search: { provider, fallback } },
         agents: { defaults: {} },
         models:

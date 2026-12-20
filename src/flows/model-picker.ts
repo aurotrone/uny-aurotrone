@@ -36,7 +36,7 @@ import {
   resolveAgentModelPrimaryValue,
   toAgentModelListLike,
 } from "../config/model-input.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveOwningPluginIdsForProviderRef } from "../plugins/providers.js";
 import type { RuntimeEnv } from "../runtime.js";
 import { t } from "../wizard/i18n/index.js";
@@ -88,8 +88,8 @@ function formatModelRefLabel(params: {
 }
 
 type PromptDefaultModelParams = {
-  config: OConfig;
-  configBeforeSetup?: OConfig;
+  config: AurotroneConfig;
+  configBeforeSetup?: AurotroneConfig;
   prompter: WizardPrompter;
   allowKeep?: boolean;
   allowSkipUnconfigured?: boolean;
@@ -103,17 +103,17 @@ type PromptDefaultModelParams = {
   runtime?: RuntimeEnv;
 };
 
-type PromptDefaultModelResult = { model?: string; config?: OConfig };
+type PromptDefaultModelResult = { model?: string; config?: AurotroneConfig };
 type PromptModelAllowlistResult = { models?: string[]; scopeKeys?: string[] };
 
-function resolveConfiguredModelKeys(cfg: OConfig): string[] {
+function resolveConfiguredModelKeys(cfg: AurotroneConfig): string[] {
   const models = cfg.agents?.defaults?.models ?? {};
   return Object.keys(models)
     .map((key) => key.trim())
     .filter((key) => key.length > 0);
 }
 
-function resolveModelPickerConfig(cfg: OConfig, agentId?: string): OConfig {
+function resolveModelPickerConfig(cfg: AurotroneConfig, agentId?: string): AurotroneConfig {
   if (!agentId) {
     return cfg;
   }
@@ -144,7 +144,7 @@ function resolveModelPickerConfig(cfg: OConfig, agentId?: string): OConfig {
 }
 
 async function resolvePickerLogicalCatalog(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   catalog: ModelCatalogEntry[];
   routeVariants: readonly ModelCatalogEntry[];
   defaultModel: ReturnType<typeof resolveConfiguredModelRef>;
@@ -194,7 +194,7 @@ async function resolvePickerLogicalCatalog(params: {
 }
 
 function resolveFallbackModelKeys(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   rawFallbacks: string[];
   defaultProvider: string;
   aliasIndex: ModelAliasIndex;
@@ -217,7 +217,7 @@ function resolveFallbackModelKeys(params: {
 }
 
 function createModelRouteRuntimeResolver(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
 }): ModelRouteRuntimeResolver {
   return (route) => {
@@ -238,7 +238,7 @@ function createModelRouteRuntimeResolver(params: {
 }
 
 async function resolveLiteralPrefixProviderIds(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
   providerRefs?: readonly string[];
@@ -366,7 +366,7 @@ function splitModelKey(key: string): { provider: string; id: string } | undefine
 
 function createPreferredProviderMatcher(params: {
   preferredProvider: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
 }): (entryProvider: string) => boolean {
@@ -703,7 +703,7 @@ export async function promptDefaultModel(
 }
 
 export async function promptModelAllowlist(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   prompter: WizardPrompter;
   message?: string;
   agentId?: string;
@@ -969,10 +969,10 @@ export async function promptModelAllowlist(params: {
 }
 
 export function applyModelFallbacksFromSelection(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   selection: string[],
   opts: { scopeKeys?: string[]; fallbacksOnly?: boolean } = {},
-): OConfig {
+): AurotroneConfig {
   const normalized = normalizeModelKeys(selection);
   const scopeKeys = opts.scopeKeys ? normalizeModelKeys(opts.scopeKeys) : [];
   const scopeKeySet = scopeKeys.length > 0 ? new Set(scopeKeys) : null;

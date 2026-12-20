@@ -19,7 +19,7 @@ import {
   MIN_CLIENT_PROTOCOL_VERSION,
   PROTOCOL_VERSION,
 } from "../../../../packages/gateway-protocol/src/version.js";
-import type { OConfig } from "../../../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
 import { formatErrorMessage } from "../../../../src/infra/errors.js";
 import { stopQaGatewayFixture } from "../../../helpers/qa-gateway-cleanup.js";
 import {
@@ -343,10 +343,10 @@ function inspectGeneration(receiver: LocalReceiver, target: GenerationTarget): G
     ...new Set(
       receiver.capturedMetrics
         .map((metric) => metric.name)
-        .filter((name) => name.startsWith("o.")),
+        .filter((name) => name.startsWith("aurotrone.")),
     ),
   ].toSorted();
-  const requiredSpanNames = ["o.model.call", "o.run"].filter((name) =>
+  const requiredSpanNames = ["aurotrone.model.call", "aurotrone.run"].filter((name) =>
     spanNames.includes(name),
   );
   const logCorrelationValid = logs.some(
@@ -399,7 +399,7 @@ async function waitForGeneration(
   });
 }
 
-function withOtelEndpoint(config: OConfig, endpoint: string): OConfig {
+function withOtelEndpoint(config: AurotroneConfig, endpoint: string): AurotroneConfig {
   return {
     ...config,
     gateway: {
@@ -435,7 +435,7 @@ function withOtelEndpoint(config: OConfig, endpoint: string): OConfig {
 }
 
 async function updateWatchedEndpoint(configPath: string, endpoint: string): Promise<void> {
-  const parsed = JSON.parse(await fs.readFile(configPath, "utf8")) as OConfig;
+  const parsed = JSON.parse(await fs.readFile(configPath, "utf8")) as AurotroneConfig;
   const next = withOtelEndpoint(parsed, endpoint);
   next.gateway = {
     ...next.gateway,

@@ -9,8 +9,8 @@ import {
   withSqliteReadOnlyWorkerScope,
 } from "../../infra/sqlite-readonly-worker.js";
 import { serveWorkerTasks } from "../../infra/worker-task-server.js";
-import { stateEngineInput } from "../../state/o-state-db-engine-input.js";
-import { tableExists } from "../../state/o-state-db-schema-helpers.js";
+import { stateEngineInput } from "../../state/aurotrone-state-db-engine-input.js";
+import { tableExists } from "../../state/aurotrone-state-db-schema-helpers.js";
 import { cronRunRecordToRunLogEntry } from "../run-history-detail.js";
 import { serializeCronLoadError } from "./load-error.js";
 import { loadCronStoreFromDatabase } from "./load.kernel.js";
@@ -89,15 +89,15 @@ serveWorkerTasks<CronReadOnlyResult, CronReadOnlyRequest>(async (input, _channel
     const postgres = stateEngineInput() !== undefined;
     const stateRead =
       postgres || stagingRoot || input.inspect || (input.history && storeKey !== undefined)
-        ? await import("../../state/o-state-db-read-connection.js")
+        ? await import("../../state/aurotrone-state-db-read-connection.js")
         : undefined;
     return await control.runNativeSection(() =>
       withSqliteReadOnlyWorkerScope(
         async () => {
           const connection = postgres
-            ? stateRead!.openOStateReadConnection(location, location)
+            ? stateRead!.openAurotroneStateReadConnection(location, location)
             : stagingRoot
-              ? stateRead!.openOStateReadConnection(
+              ? stateRead!.openAurotroneStateReadConnection(
                   location,
                   await runSqliteReadOnlyWorker(location, {
                     mode: "sync",

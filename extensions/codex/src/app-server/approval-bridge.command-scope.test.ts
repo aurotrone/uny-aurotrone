@@ -1,8 +1,8 @@
 import type {
   EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams,
   ExecApprovalDecision,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { AuthStorage, ModelRegistry } from "o/plugin-sdk/agent-sessions";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { AuthStorage, ModelRegistry } from "aurotrone/plugin-sdk/agent-sessions";
 import { describe, expect, it, vi } from "vitest";
 import { handleCodexAppServerApprovalRequest } from "./approval-bridge.js";
 import { codexTestTurnIds } from "./codex-app-server.test-fixtures.js";
@@ -24,8 +24,8 @@ function createParams(overrides: Partial<HostCapabilities> = {}): EmbeddedRunAtt
     prompt: "Review this native command approval.",
     sessionId: "approval-scope",
     sessionKey: "agent:main:approval-scope",
-    sessionFile: "/tmp/o-approval-scope/session.jsonl",
-    workspaceDir: "/tmp/o-approval-scope",
+    sessionFile: "/tmp/aurotrone-approval-scope/session.jsonl",
+    workspaceDir: "/tmp/aurotrone-approval-scope",
     runId: "approval-scope-run",
     agentId: "main",
     provider: "openai",
@@ -80,7 +80,7 @@ async function requestCommandApproval(options: {
     },
     paramsForRun: params,
     ...codexTestTurnIds(),
-    defaultCwd: "/tmp/o-approval-scope",
+    defaultCwd: "/tmp/aurotrone-approval-scope",
     autoApprove: options.autoApprove,
   });
   return {
@@ -221,7 +221,7 @@ describe("Codex approval request lifetime", () => {
         requestParams: { ...codexTestTurnIds(), itemId: "patch-resolved" },
         paramsForRun: params,
         ...codexTestTurnIds(),
-        defaultCwd: "/tmp/o-approval-scope",
+        defaultCwd: "/tmp/aurotrone-approval-scope",
         signal: controller.signal,
         onNativeToolFailureDisposition,
       });
@@ -249,7 +249,7 @@ describe("Codex approval request lifetime", () => {
       requestParams: { ...codexTestTurnIds(), itemId: "patch-cancelled" },
       paramsForRun: params,
       ...codexTestTurnIds(),
-      defaultCwd: "/tmp/o-approval-scope",
+      defaultCwd: "/tmp/aurotrone-approval-scope",
       signal: controller.signal,
       onNativeToolFailureDisposition,
     });

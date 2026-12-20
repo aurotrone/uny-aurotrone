@@ -6,9 +6,9 @@ import {
   type BlobWriteParams,
 } from "../../plugin-state/plugin-blob-store.sqlite.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../../state/aurotrone-state-db.js";
 import { withEngineStoreAdmission } from "./admission-scope.js";
 import { mixedAgentConnection, useMixedAgentPair } from "./mixed-agent.conformance.test-support.js";
 
@@ -24,9 +24,9 @@ const defaults: BlobWriteParams = {
 };
 
 function blobStore() {
-  const database = openOStateDatabase();
+  const database = openAurotroneStateDatabase();
   const { db } = database;
-  const transaction = <T>(run: () => T) => runOStateWriteTransaction(run, { database });
+  const transaction = <T>(run: () => T) => runAurotroneStateWriteTransaction(run, { database });
   const register = (params: BlobWriteParams) =>
     transaction(() => pluginBlobRegisterIfAbsentInDatabase(db, params));
   return { db, transaction, register };

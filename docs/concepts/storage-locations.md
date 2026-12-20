@@ -38,7 +38,7 @@ copy of its value in your secret manager. Add a location to your config:
     locations: {
       archive: {
         provider: "filesystem",
-        settings: { path: "/mnt/archive/o" },
+        settings: { path: "/mnt/archive/aurotrone" },
         encryption: {
           passphrase: {
             source: "env",
@@ -60,7 +60,7 @@ aurotrone storage test archive
 aurotrone storage list --json
 ```
 
-Initialization writes `o-storage.json` at the location root. Running `init`
+Initialization writes `aurotrone-storage.json` at the location root. Running `init`
 again with the same encryption settings and passphrase is safe. Runtime operations
 never create this marker: an empty mountpoint must not silently become storage on
 the system disk.

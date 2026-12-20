@@ -237,7 +237,7 @@ describe("setup routing", () => {
     async (homeKind) => {
       const customHome = homeKind !== "default";
       const configured = homeKind === "configured";
-      const home = await fs.mkdtemp(path.join(os.tmpdir(), "o-desktop-path-"));
+      const home = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-desktop-path-"));
       try {
         const operatorHome = path.join(home, "operator-home");
         const stateDir = path.join(operatorHome, "state");
@@ -247,7 +247,7 @@ describe("setup routing", () => {
           await fs.mkdir(stateDir, { recursive: true });
           await fs.writeFile(configFile, configBytes);
         }
-        const launcher = path.join(home, ".aurotrone/bin/o");
+        const launcher = path.join(home, ".aurotrone/bin/aurotrone");
         await fs.mkdir(path.dirname(launcher), { recursive: true });
         const marker = {
           purpose: "gateway",
@@ -256,7 +256,7 @@ describe("setup routing", () => {
         };
         await fs.writeFile(
           launcher,
-          `#!/bin/sh\n# O-Tauri runtime v1 ${JSON.stringify(marker)}\nprintf '%s\\n' "$HOME" "$AUROTRONE_HOME" "$AUROTRONE_STATE_DIR" "$AUROTRONE_CONFIG_PATH"\nprintf 'desktop:%s:%s\\n' "$AUROTRONE_PROFILE" "$*"\n`,
+          `#!/bin/sh\n# Aurotrone-Tauri runtime v1 ${JSON.stringify(marker)}\nprintf '%s\\n' "$HOME" "$AUROTRONE_HOME" "$AUROTRONE_STATE_DIR" "$AUROTRONE_CONFIG_PATH"\nprintf 'desktop:%s:%s\\n' "$AUROTRONE_PROFILE" "$*"\n`,
           { mode: 0o755 },
         );
         const launcherBytes = await fs.readFile(launcher);
@@ -340,7 +340,7 @@ describe("setup routing", () => {
   it.each(["--baseline", "--mode remote", "--message status", "--json"])(
     "rejects terminal-only setup combined with %s before reading config",
     async (other) => {
-      await runSetup(["--terminal-path", "/missing/o", ...other.split(" ")]);
+      await runSetup(["--terminal-path", "/missing/aurotrone", ...other.split(" ")]);
       expectNoCalls(config, setup, wizard, systemAgent);
       expect(runtime.error).toHaveBeenCalledWith(
         expect.stringContaining("--terminal-path cannot be combined"),

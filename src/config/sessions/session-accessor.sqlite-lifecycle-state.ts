@@ -9,9 +9,9 @@ import {
   withSqliteDatabaseWriteScope,
 } from "../../infra/sqlite-database-admission.js";
 import type {
-  OAgentDatabase,
-  OAgentDatabaseOptions,
-} from "../../state/o-agent-db.js";
+  AurotroneAgentDatabase,
+  AurotroneAgentDatabaseOptions,
+} from "../../state/aurotrone-agent-db.js";
 import { deferTrajectoryLogRemoval } from "../../trajectory/runtime-log.js";
 import { persistSessionTranscriptArchive } from "./session-accessor.sqlite-archive-store-kernel.js";
 import type {
@@ -57,7 +57,7 @@ import type { SessionEntry } from "./types.js";
 export { shouldRemoveSessionEntry } from "./session-entry-lifecycle-removal.js";
 
 export function deleteMaterializedSessionStatePlans(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   plans: readonly MaterializedSessionStateDeletePlan[],
   protectedSessionIds?: ReadonlySet<string>,
   excludedSessionKeys?: ReadonlySet<string>,
@@ -132,7 +132,7 @@ export function planSessionStateAfterEntryRemoval(params: {
   archiveDirectory: string;
   archiveTranscript?: boolean;
   reclaimCold?: boolean;
-  database: OAgentDatabase;
+  database: AurotroneAgentDatabase;
   entry: SessionEntry;
   referencedSessionIds?: ReadonlySet<string>;
 }): SessionStateDeletePlan[] {
@@ -154,7 +154,7 @@ export function planSessionStateAfterEntryRemoval(params: {
 }
 
 export function assertRawSessionEntryRemovalUnchanged(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   sessionKey: string,
   removal: Extract<SessionEntryLifecycleRemoval, { expectedRawEntryJson: string }>,
 ): void {
@@ -175,7 +175,7 @@ export function assertRawSessionEntryRemovalUnchanged(
 }
 
 export function selectProjectedLifecycleRemovals(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   store: Record<string, SessionEntry>,
   removals: readonly SessionEntryLifecycleRemoval[],
 ) {
@@ -220,7 +220,7 @@ export function selectProjectedLifecycleRemovals(
 }
 
 export function finishProjectedLifecycleRemovalPlans(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   archiveDirectory: string,
   store: Record<string, SessionEntry>,
   selected: ReturnType<typeof selectProjectedLifecycleRemovals>,
@@ -282,7 +282,7 @@ export function finishProjectedLifecycleRemovalPlans(
 }
 
 export function projectSessionEntryLifecycleRemovalsInDatabase(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   params: LifecycleRemovalProjectionInput,
 ): ProjectedLifecycleMutation {
   const store = readSessionEntryStore(database, {
@@ -302,7 +302,7 @@ export function projectSessionEntryLifecycleRemovalsInDatabase(
 }
 
 export function readProjectedLifecycleStore(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   params: {
     allowCanonicalRepair?: boolean;
     removals: readonly SessionEntryLifecycleRemoval[];
@@ -335,7 +335,7 @@ export function readProjectedLifecycleStore(
 }
 
 export async function projectSessionEntryLifecycleMutation(
-  databaseOptions: OAgentDatabaseOptions,
+  databaseOptions: AurotroneAgentDatabaseOptions,
   params: {
     allowCanonicalRepair?: boolean;
     archiveDirectory: string;
@@ -419,7 +419,7 @@ export async function buildProjectedLifecycleUpserts(
 }
 
 export function deleteSqliteSessionStateRows(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   sessionId: string,
 ): void {
   const db = getSessionKysely(database.db);
@@ -436,7 +436,7 @@ export function deleteSqliteSessionStateRows(
 }
 
 export function deletePlannedLifecycleArtifactEntries(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   entries: readonly SessionEntryRemovalPlan[],
 ): number {
   for (const planned of entries) {
@@ -446,7 +446,7 @@ export function deletePlannedLifecycleArtifactEntries(
 }
 
 export function assertPlannedLifecycleArtifactEntriesUnchanged(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   entries: readonly SessionEntryRemovalPlan[],
 ): void {
   for (const planned of entries) {

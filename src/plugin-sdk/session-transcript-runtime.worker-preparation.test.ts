@@ -17,10 +17,10 @@ import { captureSessionEntryReadSource } from "../config/sessions/session-entry-
 import type { SessionSourceAssertion } from "../config/sessions/session-source-authority.js";
 import { PluginInstance } from "../plugins/plugin-instance.js";
 import {
-  openOAgentDatabase,
-  resolveIncognitoOAgentSqlitePath,
-} from "../state/o-agent-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+  openAurotroneAgentDatabase,
+  resolveIncognitoAurotroneAgentSqlitePath,
+} from "../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   withCodexSessionTranscriptMirrorWrite,
   withCodexSessionTranscriptMirrorWriteLock,
@@ -33,13 +33,13 @@ import {
 } from "./session-transcript-runtime.js";
 
 const delivery = vi.hoisted((): { beforeTurnCommit?: () => void } => ({}));
-vi.mock("../state/o-agent-execution.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../state/o-agent-execution.js")>();
+vi.mock("../state/aurotrone-agent-execution.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../state/aurotrone-agent-execution.js")>();
   return {
     ...actual,
-    captureOAgentDatabaseExecution: Object.assign(
-      (...args: Parameters<typeof actual.captureOAgentDatabaseExecution>) => {
-        const owner = actual.captureOAgentDatabaseExecution(...args);
+    captureAurotroneAgentDatabaseExecution: Object.assign(
+      (...args: Parameters<typeof actual.captureAurotroneAgentDatabaseExecution>) => {
+        const owner = actual.captureAurotroneAgentDatabaseExecution(...args);
         const runExisting = owner.runExisting.bind(owner);
         owner.runExisting = (source, operation, options) =>
           runExisting(
@@ -57,7 +57,7 @@ vi.mock("../state/o-agent-execution.js", async (importOriginal) => {
           );
         return owner;
       },
-      actual.captureOAgentDatabaseExecution,
+      actual.captureAurotroneAgentDatabaseExecution,
     ),
   };
 });
@@ -128,7 +128,7 @@ it("retains callback ordering and names each migration once per plugin across re
 });
 
 it("refuses legacy incognito callbacks while prepared unbound writes use the memory owner", async () => {
-  await withOTestState({ scenario: "minimal" }, async ({ env }) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
     const sessionKey = "agent:main:dashboard:incognito-private";
     const target = { agentId: "main", sessionId: "private", sessionKey, env };
     const prepare = vi.fn((message: unknown) => message);
@@ -145,7 +145,7 @@ it("refuses legacy incognito callbacks while prepared unbound writes use the mem
       await expect(operation()).rejects.toThrow(expectedError);
     }
     expect([prepare, guard, locked].map((callback) => callback.mock.calls)).toEqual([[], [], []]);
-    const path = resolveIncognitoOAgentSqlitePath(target);
+    const path = resolveIncognitoAurotroneAgentSqlitePath(target);
     const location = { agentId: target.agentId, path };
     setRuntimeConfigSnapshot({});
     const sql = observeHostDataSql();
@@ -195,7 +195,7 @@ async function seed(env: NodeJS.ProcessEnv) {
   const sessionKey = "agent:main:append";
   const target = { agentId: "main", sessionId: "append-session", sessionKey, env };
   await replaceEntry(target, { sessionId: target.sessionId, updatedAt: 1, label: "initial" });
-  const database = openOAgentDatabase(target);
+  const database = openAurotroneAgentDatabase(target);
   const scope = { ...target, storePath: database.path };
   return {
     database,
@@ -219,7 +219,7 @@ type Fixture = Awaited<ReturnType<typeof seed>>;
 const appendExternal = (scope: Fixture["scope"], eventId: string, message: unknown) =>
   expect(appendTranscriptMessageSnapshotSync(scope, { eventId, message }).ok).toBe(true);
 function withSeed(run: (fixture: Fixture) => Promise<void>) {
-  return withOTestState({ scenario: "minimal" }, async ({ env }) => run(await seed(env)));
+  return withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => run(await seed(env)));
 }
 it("prepares strict appends without caller-thread SQL and retains the released sync callback type", async () => {
   type Message = { role: string; content: string; idempotencyKey: string };

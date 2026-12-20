@@ -20,7 +20,7 @@ afterEach(() => vi.unstubAllEnvs());
 const generation = stagingPrefix + "123e4567-e89b-42d3-a456-426614174000";
 
 function fixture(ignore = "") {
-  const root = temporary.make("o-staging-location-");
+  const root = temporary.make("aurotrone-staging-location-");
   const repository = join(root, "repository");
   const home = join(root, "home");
   mkdirSync(repository);

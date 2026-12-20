@@ -28,7 +28,7 @@ vi.mock("../gateway/client.js", () => ({
 }));
 
 const candidates = [
-  { host: "192.168.1.20", port: 18789, contextPath: "/o-gw", tls: false },
+  { host: "192.168.1.20", port: 18789, contextPath: "/aurotrone-gw", tls: false },
   { host: "gateway.tailnet.example", port: 443, tls: true },
 ];
 const manifest = { caps: ["mcp"], commands: ["mcp.tools.call.v1"] };
@@ -84,7 +84,7 @@ it("rotates only before hello, fences stale callbacks, and forwards through the 
   });
   connection.start();
 
-  expect(mocks.options[0]?.url).toBe("ws://192.168.1.20:18789/o-gw");
+  expect(mocks.options[0]?.url).toBe("ws://192.168.1.20:18789/aurotrone-gw");
   expect(mocks.clients[0]?.start).toHaveBeenCalledOnce();
   connection.updateNodeManifest(manifest);
   closeCandidate();

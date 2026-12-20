@@ -9,18 +9,18 @@ import {
 } from "../../agents/admitted-run-context.js";
 import { createEnteredGate } from "../../agents/entered-gate.test-support.js";
 import { resetAgentRunRegistryForTest } from "../../infra/agent-run-registry.js";
-import { withOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
-import { withExistingOStateDatabaseReadOnly } from "../../state/o-state-db-readonly.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
+import { withExistingAurotroneStateDatabaseReadOnly } from "../../state/aurotrone-state-db-readonly.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../../state/o-state-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { migrateLegacyMainSessionKeys } from "./legacy-main-session-migration.js";
 import { readExactSessionEntryRowForCanonicalRepair } from "./session-accessor.sqlite-canonical-read.js";
 import { writeSessionEntry } from "./session-accessor.sqlite-entry-store.js";
@@ -74,16 +74,16 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
     race.afterDelete = undefined;
     race.queued = undefined;
     resetAgentRunRegistryForTest();
-    await closeOAgentDatabasesAsync();
-    await closeOStateDatabaseAsync();
-    closeOAgentDatabasesForTest();
-    closeOStateDatabaseForTest();
+    await closeAurotroneAgentDatabasesAsync();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneAgentDatabasesForTest();
+    closeAurotroneStateDatabaseForTest();
     cleanup();
   }),
 );
 
 function databasePath(stateDir: string, agentId: string): string {
-  return path.join(stateDir, "agents", agentId, "agent", "o-agent.sqlite");
+  return path.join(stateDir, "agents", agentId, "agent", "aurotrone-agent.sqlite");
 }
 
 function seedClaim(
@@ -92,7 +92,7 @@ function seedClaim(
   key: string,
   env: NodeJS.ProcessEnv,
 ): void {
-  runOAgentWriteTransaction(
+  runAurotroneAgentWriteTransaction(
     (database) => {
       const entry = {
         sessionId: "race-session",
@@ -126,7 +126,7 @@ function readClaim(
   key: string,
   env: NodeJS.ProcessEnv,
 ) {
-  const result = withOAgentDatabaseReadOnly(
+  const result = withAurotroneAgentDatabaseReadOnly(
     (database) => {
       const entry = readExactSessionEntryRowForCanonicalRepair(database, key)?.entry;
       return entry
@@ -144,7 +144,7 @@ function readClaim(
 it.each(["import queue", "in-place queue", "cleanup queue", "ledger"] as const)(
   "preserves committed work but defers new migration writes after closure at %s",
   async (boundary) => {
-    await withOTestState({ label: "migration-lifetime" }, async (state) => {
+    await withAurotroneTestState({ label: "migration-lifetime" }, async (state) => {
       const mainPath = databasePath(state.stateDir, "main");
       const opsPath = databasePath(state.stateDir, "ops");
       const inPlace = boundary === "in-place queue";
@@ -166,7 +166,7 @@ it.each(["import queue", "in-place queue", "cleanup queue", "ledger"] as const)(
       let blocker: Promise<void> | undefined;
       let migration: Promise<unknown> | undefined;
       const readLedger = () =>
-        withExistingOStateDatabaseReadOnly(
+        withExistingAurotroneStateDatabaseReadOnly(
           ({ db }) =>
             db
               .prepare(
@@ -269,7 +269,7 @@ async function runCleanupRace(
   mutateSource: (mainPath: string, env: NodeJS.ProcessEnv) => void,
   boundary: "copy" | "cleanup" = "cleanup",
 ) {
-  const root = fs.realpathSync.native(tempDirs.make("o-legacy-main-race-"));
+  const root = fs.realpathSync.native(tempDirs.make("aurotrone-legacy-main-race-"));
   const stateDir = path.join(root, "state");
   fs.mkdirSync(stateDir, { recursive: true });
   const mainPath = databasePath(stateDir, "main");
@@ -317,7 +317,7 @@ it.each(["copy", "cleanup"] as const)(
   "preserves changed source history before %s",
   async (boundary) => {
     const { mainPath, opsPath, result, env } = await runCleanupRace((sourcePath, sourceEnv) => {
-      runOAgentWriteTransaction(
+      runAurotroneAgentWriteTransaction(
         (database) => {
           appendTranscriptEventInTransaction(
             database,
@@ -349,7 +349,7 @@ it.each(["copy", "cleanup"] as const)(
 
 it("preserves both claims when the source entry becomes locked before cleanup", async () => {
   const { mainPath, opsPath, result, env } = await runCleanupRace((sourcePath, sourceEnv) => {
-    runOAgentWriteTransaction(
+    runAurotroneAgentWriteTransaction(
       (database) => {
         const current = readExactSessionEntryRowForCanonicalRepair(
           database,

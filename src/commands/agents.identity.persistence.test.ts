@@ -1,14 +1,14 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { withTempHome, writeOConfig } from "../config/test-helpers.js";
-import type { OConfig } from "../config/types.o.js";
+import { withTempHome, writeAurotroneConfig } from "../config/test-helpers.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { updateAgentConfigEntry } from "../gateway/server-methods/agents-config-mutations.js";
 import { defaultRuntime } from "../runtime.js";
 import { VERSION } from "../version.js";
 import { agentsSetIdentityCommand } from "./agents.commands.identity.js";
 
-async function avatarConfig(home: string): Promise<OConfig> {
+async function avatarConfig(home: string): Promise<AurotroneConfig> {
   const image = await fs.readFile(path.resolve("extensions/nextcloud-talk/assets/icon.png"));
   return {
     meta: {
@@ -45,7 +45,7 @@ describe("agent identity persistence", () => {
     (owner) =>
       withTempHome(async (home) => {
         const before = await avatarConfig(home);
-        const configPath = await writeOConfig(home, before);
+        const configPath = await writeAurotroneConfig(home, before);
         const avatar = "https://example.test/avatar.png";
         if (owner === "cli") {
           vi.spyOn(defaultRuntime, "log").mockImplementation(() => {});
@@ -67,7 +67,7 @@ describe("agent identity persistence", () => {
         primary: "openai/gpt-5.4-mini",
         fallbacks: Array.from({ length: 500 }, () => "openai/gpt-5.4-mini"),
       };
-      const configPath = await writeOConfig(home, before);
+      const configPath = await writeAurotroneConfig(home, before);
       const original = await fs.readFile(configPath, "utf8");
       await expect(
         updateAgentConfigEntry({ agentId: "avatar", model: null }),

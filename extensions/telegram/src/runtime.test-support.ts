@@ -1,11 +1,11 @@
-import { createPluginRuntimeStore } from "o/plugin-sdk/runtime-store";
+import { createPluginRuntimeStore } from "aurotrone/plugin-sdk/runtime-store";
 import type { TelegramRuntime } from "./runtime.types.js";
 
-const TELEGRAM_ACCOUNT_THROTTLERS_KEY = Symbol.for("o.telegram.accountThrottlers");
-const TELEGRAM_MESSAGE_CACHE_BUCKETS_KEY = Symbol.for("o.telegram.messageCacheBuckets");
-const TELEGRAM_POLLING_LEASES_KEY = Symbol.for("o.telegram.pollingLeases");
-const TELEGRAM_SENT_MESSAGES_STATE_KEY = Symbol.for("o.telegramSentMessagesState");
-const TELEGRAM_TOPIC_NAME_CACHE_STATE_KEY = Symbol.for("o.telegramTopicNameCacheState");
+const TELEGRAM_ACCOUNT_THROTTLERS_KEY = Symbol.for("aurotrone.telegram.accountThrottlers");
+const TELEGRAM_MESSAGE_CACHE_BUCKETS_KEY = Symbol.for("aurotrone.telegram.messageCacheBuckets");
+const TELEGRAM_POLLING_LEASES_KEY = Symbol.for("aurotrone.telegram.pollingLeases");
+const TELEGRAM_SENT_MESSAGES_STATE_KEY = Symbol.for("aurotrone.telegramSentMessagesState");
+const TELEGRAM_TOPIC_NAME_CACHE_STATE_KEY = Symbol.for("aurotrone.telegramTopicNameCacheState");
 
 const { clearRuntime } = createPluginRuntimeStore<TelegramRuntime>({
   pluginId: "telegram",

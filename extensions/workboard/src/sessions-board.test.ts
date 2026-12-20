@@ -20,15 +20,15 @@ import {
 import { WorkboardBoardStore } from "./store-boards.js";
 import { createKernelStores } from "./test/sqlite-kernel.js";
 
-vi.mock("o/plugin-sdk/logging-core", () => ({
+vi.mock("aurotrone/plugin-sdk/logging-core", () => ({
   redactToolPayloadText: (text: string) => text,
 }));
 
 let tempDir: string;
 let nextDatabase = 0;
 beforeAll(() => {
-  // o-temp-dir: allow keeps this synchronous SQLite fixture out of test-env's compiled-worker graph.
-  tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-sessions-board-"));
+  // aurotrone-temp-dir: allow keeps this synchronous SQLite fixture out of test-env's compiled-worker graph.
+  tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-sessions-board-"));
 });
 afterAll(() => fs.rmSync(tempDir, { recursive: true, force: true }));
 

@@ -9,7 +9,7 @@ import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.j
 import { listSystemPresence, upsertPresence } from "../../infra/system-presence.js";
 import { setUserProfileRole } from "../../state/user-profile-writes.worker.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createGatewayConnectionState } from "../server-connection-state.js";
 import { createGatewayRequestContext } from "../server-request-context.js";
 import { makeContextParams } from "../server-request-context.test-support.js";
@@ -22,7 +22,7 @@ import { initializeSessionReadContext } from "./sessions-read-cache.test-support
 import { sessionTypingHandler } from "./sessions-typing.js";
 
 it("delivers expired-beacon drafts over WebSockets without sending to denied or revoked readers", async () => {
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     const cfg = rolePolicyConfig();
     setRuntimeConfigSnapshot(cfg);
     await captureRuntimeConfigAsyncReader()();

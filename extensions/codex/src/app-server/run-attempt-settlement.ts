@@ -1,6 +1,6 @@
 import { addAbortListener } from "node:events";
-import { embeddedAgentLog, formatErrorMessage } from "o/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { embeddedAgentLog, formatErrorMessage } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { TURN_FINALIZE_DRAIN_ABORT_GRACE_MS } from "./attempt-timeouts.js";
 import { readCodexNativeModelContext } from "./native-model-context.js";
 import { readCodexRetainedBackgroundCommands } from "./native-process-authority.js";

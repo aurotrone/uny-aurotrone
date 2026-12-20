@@ -12,7 +12,7 @@ import {
 import { getPreparedModelFullCatalogAuth } from "../../agents/prepared-model-runtime-auth.js";
 import { PreparedModelRuntimeOwnerNotPublishedError } from "../../agents/prepared-model-runtime.errors.js";
 import { resolveRuntimeModelConfigCacheKey } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { getActivePluginRegistryVersion } from "../../plugins/runtime.js";
 import { normalizeAgentId } from "../../routing/session-key.js";
 import { getSkillsSnapshotVersion } from "../../skills/runtime/refresh-state.js";
@@ -27,7 +27,7 @@ type PreparedAgentFacts = ChatMetadataProjectionFacts & {
 };
 
 export type PreparedGenerationFacts = {
-  config: OConfig;
+  config: AurotroneConfig;
   configKey: string;
   pluginRegistryVersion: number;
   agents: PreparedAgentFacts[];
@@ -65,7 +65,7 @@ export function authStoresCurrent(facts: PreparedGenerationFacts) {
   );
 }
 
-export function captureGenerationFacts(config: OConfig): PreparedGenerationFacts {
+export function captureGenerationFacts(config: AurotroneConfig): PreparedGenerationFacts {
   const agents = withPreparedModelRuntimeReadBatch(() =>
     withAgentRosterFactsBatch(config, () =>
       listAgentIds(config)

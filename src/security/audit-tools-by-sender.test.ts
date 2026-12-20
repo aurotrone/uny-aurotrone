@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type { GroupToolPolicyBySenderConfig } from "../config/types.tools.js";
 import { collectSecurityAuditFindings } from "./audit.test-support.js";
 
@@ -16,7 +16,7 @@ describe("security audit toolsBySender", () => {
           "*": { deny: ["exec"] },
         },
       };
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         tools,
         agents: { entries: { main: { tools }, other: { tools } } },
       };

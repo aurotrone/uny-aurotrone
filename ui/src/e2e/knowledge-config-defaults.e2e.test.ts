@@ -15,7 +15,7 @@ suite.define(() => {
   it("shows omitted read/write gates as enabled and retains explicit opt-outs after saving and reloading", async () => {
     const manifest = JSON.parse(
       await readFile(
-        new URL("../../../extensions/knowledge/o.plugin.json", import.meta.url),
+        new URL("../../../extensions/knowledge/aurotrone.plugin.json", import.meta.url),
         "utf8",
       ),
     );

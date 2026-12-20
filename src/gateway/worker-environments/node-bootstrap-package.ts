@@ -122,7 +122,7 @@ export async function resolvePlugins(options: NodeBootstrapArtifactOptions, pack
         );
       }
       const manifest = JSON.parse(
-        await fs.readFile(path.join(builtRoot, "o.plugin.json"), "utf8"),
+        await fs.readFile(path.join(builtRoot, "aurotrone.plugin.json"), "utf8"),
       ) as { id?: unknown }; // SAFETY: the unknown id is checked against the trusted registry below.
       if (manifest.id !== id) {
         throw new Error(`Node bootstrap plugin identity does not match ${id}`);

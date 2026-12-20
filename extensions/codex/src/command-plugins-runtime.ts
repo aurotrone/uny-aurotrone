@@ -1,5 +1,5 @@
-import { resolveAgentWorkspaceDir } from "o/plugin-sdk/agent-runtime";
-import type { PluginCommandContext } from "o/plugin-sdk/plugin-entry";
+import { resolveAgentWorkspaceDir } from "aurotrone/plugin-sdk/agent-runtime";
+import type { PluginCommandContext } from "aurotrone/plugin-sdk/plugin-entry";
 import { fingerprintCodexAppServerAuthBinding } from "./app-server/auth-binding.js";
 import { resolveCodexAppServerAuthAccountCacheKey } from "./app-server/auth-bridge.js";
 import {

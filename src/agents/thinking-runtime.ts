@@ -6,7 +6,7 @@ import {
   type ThinkingCatalogEntry,
 } from "../auto-reply/thinking.js";
 import type { SessionEntry } from "../config/sessions.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveAvailableAgentHarnessPolicy } from "./harness/availability.js";
 import { resolveAutoAgentHarnessId } from "./harness/support.js";
 import type { AgentRuntimePolicyScope } from "./model-runtime-policy.js";
@@ -50,7 +50,7 @@ export function concretizeAgentRuntime(runtime: string): string {
 
 export function resolveEffectiveAgentRuntime(
   params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     provider: string;
     modelId: string;
     modelApi?: string | null;
@@ -103,7 +103,7 @@ export function resolveEffectiveAgentRuntime(
 }
 
 export function resolveCandidateAgentRuntime(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   provider: string;
   modelId: string;
   agentId?: string;

@@ -2,7 +2,7 @@ import { readStringValue } from "@aurotrone/normalization-core/string-coerce";
 import { ErrorCodes, errorShape } from "../../../packages/gateway-protocol/src/index.js";
 import type { ConversationReadInvocationOrigin } from "../../channels/plugins/conversation-read-origin.js";
 import type { AnyChannelPlugin as ChannelPlugin } from "../../channels/plugins/types.plugin.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { KeyedAsyncQueue } from "../../plugin-sdk/keyed-async-queue.js";
 import { normalizeOptionalAccountId } from "../../routing/session-key.js";
 import { createDeferredCore } from "../../shared/deferred.js";
@@ -222,7 +222,7 @@ function updateMessageOperationRouteBinding(params: {
 
 export async function withMessageOperationRoute<
   T extends {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     channel: string;
     plugin: ChannelPlugin;
   },

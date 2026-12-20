@@ -4,7 +4,7 @@ import type { ChannelDoctorConfigMutation } from "../../../channels/plugins/type
 import { getConfigValueAtPath, setConfigValueAtPath } from "../../../config/config-paths.js";
 import { resolveConfigPath, resolveIsConfigReadOnly } from "../../../config/paths.js";
 import { cloneConfigWithResolutionFacts } from "../../../config/resolution-facts.js";
-import type { ConfigFileSnapshot, OConfig } from "../../../config/types.o.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { isTruthyEnvValue } from "../../../infra/env.js";
 import { withStateDatabaseColdAdmission } from "../../../infra/gateway-state-owner.js";
 import {
@@ -21,12 +21,12 @@ import { normalizeOptionalAccountId } from "../../../routing/account-id.js";
 import { readConfigMachineStateAsync } from "../../../state/config-machine-state-async.js";
 import { writeConfigMachineState } from "../../../state/config-machine-state-write.js";
 import { readConfigMachineState } from "../../../state/config-machine-state.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../../../state/o-state-db-contract.js";
-import { isStatePostgres } from "../../../state/o-state-db-engine.js";
-import { withExistingOStateDatabaseReadOnly } from "../../../state/o-state-db-readonly.js";
-import { tableExists } from "../../../state/o-state-db-schema-helpers.js";
-import type { DB } from "../../../state/o-state-db.generated.js";
-import { resolveOStateSqlitePath } from "../../../state/o-state-db.paths.js";
+import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../../../state/aurotrone-state-db-contract.js";
+import { isStatePostgres } from "../../../state/aurotrone-state-db-engine.js";
+import { withExistingAurotroneStateDatabaseReadOnly } from "../../../state/aurotrone-state-db-readonly.js";
+import { tableExists } from "../../../state/aurotrone-state-db-schema-helpers.js";
+import type { DB } from "../../../state/aurotrone-state-db.generated.js";
+import { resolveAurotroneStateSqlitePath } from "../../../state/aurotrone-state-db.paths.js";
 
 export const HISTORICAL_WEBHOOK_CHANNELS = ["telegram", "feishu", "msteams", "nextcloud-talk"];
 
@@ -46,7 +46,7 @@ function mergeWebhookCompletion(
 }
 
 export async function readWebhookCompletion(
-  config: Pick<OConfig, "meta">,
+  config: Pick<AurotroneConfig, "meta">,
   env: NodeJS.ProcessEnv,
 ) {
   const configured = config.meta?.migrations?.webhookListeners;
@@ -119,7 +119,7 @@ export function createHistoricalWebhookPinMigration(
 function hasHistoricalInstallation(env: NodeJS.ProcessEnv): boolean {
   const read = () =>
     Boolean(
-      withExistingOStateDatabaseReadOnly(
+      withExistingAurotroneStateDatabaseReadOnly(
         ({ db }) => {
           const query = getNodeSqliteKysely<DB>(db);
           let evidence = query
@@ -141,7 +141,7 @@ function hasHistoricalInstallation(env: NodeJS.ProcessEnv): boolean {
   }
   return withStateDatabaseColdAdmission(
     {
-      databasePath: resolveOStateSqlitePath(env),
+      databasePath: resolveAurotroneStateSqlitePath(env),
       busyTimeoutMs: AUROTRONE_SQLITE_BUSY_TIMEOUT_MS,
     },
     read,

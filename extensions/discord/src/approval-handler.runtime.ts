@@ -11,17 +11,17 @@ import {
   type PendingApprovalView,
   type ExpiredApprovalView,
   type ResolvedApprovalView,
-} from "o/plugin-sdk/approval-handler-runtime";
+} from "aurotrone/plugin-sdk/approval-handler-runtime";
 import {
   resolveExecApprovalReviewUrl,
   truncateExecApprovalCommand,
   type ExecApprovalActionDescriptor,
-} from "o/plugin-sdk/approval-reply-runtime";
-import { formatChannelApprovalResolvedLabel } from "o/plugin-sdk/approval-runtime";
-import type { DiscordExecApprovalConfig } from "o/plugin-sdk/config-contracts";
-import { logDebug, logError } from "o/plugin-sdk/logging-core";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
-import { findGraphemeChunkEnd } from "o/plugin-sdk/text-grapheme";
+} from "aurotrone/plugin-sdk/approval-reply-runtime";
+import { formatChannelApprovalResolvedLabel } from "aurotrone/plugin-sdk/approval-runtime";
+import type { DiscordExecApprovalConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { logDebug, logError } from "aurotrone/plugin-sdk/logging-core";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { findGraphemeChunkEnd } from "aurotrone/plugin-sdk/text-grapheme";
 import { buildExecApprovalCustomId, DISCORD_APPROVAL_DECISIONS } from "./approval-custom-id.js";
 import {
   DISCORD_APPROVAL_ALLOWED_MENTIONS,

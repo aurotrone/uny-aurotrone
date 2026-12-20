@@ -1,15 +1,15 @@
 import {
   createAckReactionHandle,
   type AckReactionHandle,
-} from "o/plugin-sdk/channel-feedback";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/channel-feedback";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import type { AdmittedWebInboundMessage } from "../../inbound/types.js";
 import { sendReactionWhatsApp } from "../../send.js";
 import { formatError } from "../../session.js";
 import { resolveWhatsAppReactionEligibility } from "./reaction-eligibility.js";
 
 export async function maybeSendAckReaction(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   msg: AdmittedWebInboundMessage;
   agentId: string;
   sessionKey: string;

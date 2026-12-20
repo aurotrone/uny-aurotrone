@@ -4,7 +4,7 @@ import { expect, vi } from "vitest";
 import { createTestConfigSnapshot } from "../commands/test-runtime-config-helpers.js";
 import { getRuntimeConfig } from "../config/config.js";
 import type { HookInstallRecord } from "../config/types.hooks.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { PLUGIN_INSTALL_ERROR_CODE } from "../plugins/install-types.js";
 import type { InstalledPluginIndex } from "../plugins/installed-plugin-index.js";
@@ -12,7 +12,7 @@ import { recordPluginManifestInstallOwner } from "../plugins/manifest-install-ow
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { invokePluginArtifactInstallMock } from "../plugins/test-helpers/install-fixtures.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import {
   createPluginCliConfigIO,
   createPluginCliConfigSnapshot,
@@ -63,9 +63,9 @@ export function createEmptyUninstallActions() {
 let mockInstalledPluginIndexInstallRecords: PluginInstallRecordMap = {};
 let mockHookInstallRecords: Record<string, HookInstallRecord> = {};
 let mockInstalledPluginIndexRevision = 0;
-const mockPersistedConfigs = new Map<string, OConfig>();
+const mockPersistedConfigs = new Map<string, AurotroneConfig>();
 
-export function setPersistedPluginConfig(configPath: string, config: OConfig): void {
+export function setPersistedPluginConfig(configPath: string, config: AurotroneConfig): void {
   mockPersistedConfigs.set(configPath, structuredClone(config));
 }
 
@@ -102,7 +102,7 @@ function invokeMock<TArgs extends unknown[], TResult>(mock: unknown, ...args: TA
 }
 
 export const pluginCliConfigMock: Mock<LoadConfigFn> = vi.fn<LoadConfigFn>(
-  () => ({}) as OConfig,
+  () => ({}) as AurotroneConfig,
 );
 export const readConfigFileSnapshotMock: AsyncUnknownMock = vi.fn();
 export const readConfigFileSnapshotForWriteMock: AsyncUnknownMock = vi.fn();
@@ -135,7 +135,7 @@ const writeMockInstalledIndexWithLease: WritePersistedInstalledPluginIndexInstal
       previous,
       revision: mockInstalledPluginIndexRevision,
       mutation: {
-        databasePath: resolveOStateSqlitePath(),
+        databasePath: resolveAurotroneStateSqlitePath(),
         before,
         after: row(
           createTestInstalledPluginIndex({ policyHash: "test-policy", installRecords: records }),
@@ -301,8 +301,8 @@ vi.mock("../config/config.js", () => ({
         [
           "Config is managed by Nix (`AUROTRONE_NIX_MODE=1`), so Aurotrone treats aurotrone.json as immutable.",
           "Do not run setup, onboarding, aurotrone update, plugin install/update/uninstall/enable, doctor repair/token-generation, or config set against this file.",
-          "Agent-first Nix setup: https://github.com/o/nix-o#quick-start",
-          "Aurotrone Nix overview: https://docs.o.ai/install/nix",
+          "Agent-first Nix setup: https://github.com/aurotrone/nix-aurotrone#quick-start",
+          "Aurotrone Nix overview: https://docs.aurotrone.ai/install/nix",
         ].join("\n"),
       );
     }
@@ -322,7 +322,7 @@ vi.mock("../config/config.js", () => ({
     readConfigFileSnapshotForWriteMock(
       ...args,
     )) as (typeof import("../config/config.js"))["readConfigFileSnapshotForWrite"],
-  writeConfigFile: ((config: OConfig) =>
+  writeConfigFile: ((config: AurotroneConfig) =>
     configWriteMock(config)) as (typeof import("../config/config.js"))["writeConfigFile"],
   replaceConfigFile: (params: Parameters<ReplaceConfigFileFn>[0]) => replaceConfigFileMock(params),
 }));
@@ -725,8 +725,8 @@ vi.mock("../plugins/git-install.js", async (importOriginal) => {
 
 vi.mock("../hooks/install.js", () => ({
   HOOK_INSTALL_ERROR_CODE: {
-    MISSING_AUROTRONE_HOOKS: "missing_o_hooks",
-    EMPTY_AUROTRONE_HOOKS: "empty_o_hooks",
+    MISSING_AUROTRONE_HOOKS: "missing_aurotrone_hooks",
+    EMPTY_AUROTRONE_HOOKS: "empty_aurotrone_hooks",
   },
   installHooksFromNpmSpec: ((
     ...args: Parameters<(typeof import("../hooks/install.js"))["installHooksFromNpmSpec"]>
@@ -876,7 +876,7 @@ export function resetPluginsCliTestState() {
   installHooksFromPathMock.mockReset();
   recordHookInstallMock.mockReset();
 
-  pluginCliConfigMock.mockReturnValue({} as OConfig);
+  pluginCliConfigMock.mockReturnValue({} as AurotroneConfig);
   readConfigFileSnapshotMock.mockImplementation(async () =>
     createPluginCliConfigSnapshot(getRuntimeConfig()),
   );
@@ -896,7 +896,7 @@ export function resetPluginsCliTestState() {
     params.writeOptions?.assertConfigPathForWrite?.();
     const nextConfig = params.sourceConfig ?? params.nextConfig;
     await configWriteMock(nextConfig);
-    const configPath = params.writeOptions?.ownedConfigPathForWrite ?? "/tmp/o-config.json5";
+    const configPath = params.writeOptions?.ownedConfigPathForWrite ?? "/tmp/aurotrone-config.json5";
     setPersistedPluginConfig(configPath, nextConfig);
     return {
       path: configPath,
@@ -913,13 +913,13 @@ export function resetPluginsCliTestState() {
     ok: false,
     error: "marketplace install failed",
   });
-  enablePluginInConfigMock.mockImplementation(((cfg: OConfig, pluginId: string) => ({
+  enablePluginInConfigMock.mockImplementation(((cfg: AurotroneConfig, pluginId: string) => ({
     config: cfg,
     enabled: true,
     pluginId,
   })) as (...args: unknown[]) => unknown);
   recordPluginInstallMock.mockImplementation(
-    ((cfg: OConfig) => cfg) as (...args: unknown[]) => unknown,
+    ((cfg: AurotroneConfig) => cfg) as (...args: unknown[]) => unknown,
   );
   loadInstalledPluginIndexInstallRecords.mockImplementation(async () =>
     clonePluginInstallRecords(mockInstalledPluginIndexInstallRecords),
@@ -948,7 +948,7 @@ export function resetPluginsCliTestState() {
             origin: "global",
             rootDir,
             source: `${rootDir}/index.js`,
-            manifestPath: `${rootDir}/o.plugin.json`,
+            manifestPath: `${rootDir}/aurotrone.plugin.json`,
           },
           pluginId,
         );
@@ -987,7 +987,7 @@ export function resetPluginsCliTestState() {
   });
   refreshPluginRegistryMock.mockResolvedValue(defaultRegistryIndex);
   applyExclusiveSlotSelectionMock.mockImplementation(
-    (({ config }: { config: OConfig }) => config) as (...args: unknown[]) => unknown,
+    (({ config }: { config: AurotroneConfig }) => config) as (...args: unknown[]) => unknown,
   );
   planPluginUninstallMock.mockImplementation(({ config, pluginId }) => ({
     ok: true,
@@ -1004,12 +1004,12 @@ export function resetPluginsCliTestState() {
   updateNpmInstalledPluginsMock.mockResolvedValue({
     outcomes: [],
     changed: false,
-    config: {} as OConfig,
+    config: {} as AurotroneConfig,
   });
   updateNpmInstalledHookPacksMock.mockResolvedValue({
     outcomes: [],
     changed: false,
-    config: {} as OConfig,
+    config: {} as AurotroneConfig,
   });
   promptYesNoMock.mockResolvedValue(true);
   promptText.mockResolvedValue("demo");

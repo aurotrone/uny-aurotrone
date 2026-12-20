@@ -135,13 +135,13 @@ it("names the pane's agent in Browser and keeps a localized fallback when access
   await render("writer");
   await vi.dynamicImportSettled();
   await expectDescription("Sardine");
-  const panel = mount.querySelector("o-browser-panel");
+  const panel = mount.querySelector("aurotrone-browser-panel");
   name = "Scout";
   await context.agents.refreshList();
   await expectDescription("Scout");
   await render(null);
   await expectDescription("the agent");
-  expect(mount.querySelector("o-browser-panel")).toBe(panel);
+  expect(mount.querySelector("aurotrone-browser-panel")).toBe(panel);
   state.browserPanelAvailable = false;
   state.browserPanelUnavailableReason = "disconnected";
   expect(
@@ -150,7 +150,7 @@ it("names the pane's agent in Browser and keeps a localized fallback when access
   ).toBe("This Browser panel needs a Gateway connection to open.");
   await render("writer");
   await expectDescription("the agent");
-  expect(mount.querySelector("o-browser-panel")).toBeNull();
+  expect(mount.querySelector("aurotrone-browser-panel")).toBeNull();
 });
 
 it("renders and updates the shared workspace catalog inside the Files panel", async () => {
@@ -165,7 +165,7 @@ it("renders and updates the shared workspace catalog inside the Files panel", as
   });
   await vi.waitFor(() => expect(createSessionWorkspaceProps(state).loading).toBe(false));
   await renderPanels();
-  const rail = element(mount, "o-chat-files-panel .workspace-desktop");
+  const rail = element(mount, "aurotrone-chat-files-panel .workspace-desktop");
   await waitForSolid(() =>
     expect(rail.querySelector('button[aria-label="notes.txt"]')).not.toBeNull(),
   );
@@ -419,7 +419,7 @@ it.each(["ready", "unavailable", "error"] as const)(
     }
     mountSolid(
       () => {
-        const panel = document.createElement("o-chat-detail-panel");
+        const panel = document.createElement("aurotrone-chat-detail-panel");
         panel.content = { ...opened, sourceIdentity: undefined };
         panel.attachmentRuntime = {
           connectionEpoch: 2,
@@ -429,7 +429,7 @@ it.each(["ready", "unavailable", "error"] as const)(
       },
       { container: detail },
     );
-    const panel = expectDefined(detail.querySelector("o-chat-detail-panel"), "Files panel");
+    const panel = expectDefined(detail.querySelector("aurotrone-chat-detail-panel"), "Files panel");
     await panel.updateComplete;
 
     expect(panel.textContent).toContain("recording.mp4");
@@ -455,7 +455,7 @@ it.each(["ready", "unavailable", "error"] as const)(
       pending.resolve(outcome === "ready" ? { url: `${source}?mediaTicket=renewed` } : null);
     }
     if (outcome === "ready") {
-      const player = panel.querySelector("o-chat-video-player");
+      const player = panel.querySelector("aurotrone-chat-video-player");
       await player?.updateComplete;
       await vi.waitFor(() =>
         expect(video.getAttribute("src")).toBe(`${source}?mediaTicket=renewed`),
@@ -564,11 +564,11 @@ it.each(["history", "stream"] as const)(
           }),
         { container: mount, wrapper: application.wrapper },
       );
-      await query("o-chat-detail-panel")?.updateComplete;
+      await query("aurotrone-chat-detail-panel")?.updateComplete;
       expect(fetchMetadata).toHaveBeenCalledOnce();
       await contentRequested.promise;
       expect(fetchContent).toHaveBeenCalledExactlyOnceWith(
-        expect.stringContaining("/__o__/assistant-media?"),
+        expect.stringContaining("/__aurotrone__/assistant-media?"),
         expect.objectContaining({ credentials: "same-origin", redirect: "error" }),
       );
       await new Promise<void>((resolve) => {
@@ -680,12 +680,12 @@ it("retains default Review content and collapsed files while switching tabs, foc
   };
   const review = openSlot({ columns: [] }, "detail");
   await renderPanels(setSidebarOpen(review, false));
-  expect(query("o-session-diff")).toBeNull();
+  expect(query("aurotrone-session-diff")).toBeNull();
   expect(request).not.toHaveBeenCalled();
 
   await renderPanels(review);
   await vi.waitFor(() => expect(query(".session-diff__file-toggle")).not.toBeNull());
-  const diff = query("o-session-diff");
+  const diff = query("aurotrone-session-diff");
   const toggle = query<HTMLButtonElement>(".session-diff__file-toggle")!;
   toggle.click();
   await vi.waitFor(() => expect(toggle.getAttribute("aria-expanded")).toBe("false"));
@@ -700,7 +700,7 @@ it("retains default Review content and collapsed files while switching tabs, foc
     review,
   ]) {
     await renderPanels(layout);
-    expect(query("o-session-diff")).toBe(diff);
+    expect(query("aurotrone-session-diff")).toBe(diff);
     expect(diff?.closest("[data-panel-slot]")?.hasAttribute("hidden")).toBe(
       !isSidebarSlotVisible(layout, "detail"),
     );
@@ -712,9 +712,9 @@ it("retains default Review content and collapsed files while switching tabs, foc
   });
   const filesLayout = openSlot(review, "workspace");
   await renderPanels(filesLayout);
-  const files = expectDefined(query("o-chat-files-panel"), "Files panel");
+  const files = expectDefined(query("aurotrone-chat-files-panel"), "Files panel");
   const browser = files.querySelector(".chat-files-panel__page");
-  const preview = expectDefined(files.querySelector("o-chat-detail-panel"), "File preview");
+  const preview = expectDefined(files.querySelector("aurotrone-chat-detail-panel"), "File preview");
   expect(preview.textContent).toContain("Transient file preview");
 
   presented = false;
@@ -723,19 +723,19 @@ it("retains default Review content and collapsed files while switching tabs, foc
   await files.updateComplete;
   expect(preview.isConnected).toBe(false);
   expect(files).toMatchObject({ previews: [], activeId: null });
-  expect(query("o-chat-files-panel")).toBe(files);
+  expect(query("aurotrone-chat-files-panel")).toBe(files);
   expect(files.querySelector(".chat-files-panel__page")).toBe(browser);
-  expect(query("o-session-diff")).toBe(diff);
+  expect(query("aurotrone-session-diff")).toBe(diff);
   expect(toggle.getAttribute("aria-expanded")).toBe("false");
 
   presented = true;
   owner.dispatchEvent(new Event(PRESENTATION_CHANGED_EVENT));
   await renderPanels(filesLayout);
-  expect(files.querySelector("o-chat-detail-panel")).toBeNull();
+  expect(files.querySelector("aurotrone-chat-detail-panel")).toBeNull();
   expect(files.querySelector(".chat-files-panel__page")).toBe(browser);
   expect(element(files, ".workspace-desktop").hidden).toBe(false);
   await renderPanels(closeSlot(review, "detail"));
-  expect(query("o-session-diff")).toBeNull();
+  expect(query("aurotrone-session-diff")).toBeNull();
   expect(request).toHaveBeenCalledExactlyOnceWith("sessions.diff", {
     sessionKey: state.sessionKey,
     agentId: "main",
@@ -746,7 +746,7 @@ it("retains default Review content and collapsed files while switching tabs, foc
   state.sidebarContent = { kind: "markdown", content: "Transient Review selection" };
   await renderPanels(review);
   const selectedReview = expectDefined(
-    query("o-chat-detail-panel"),
+    query("aurotrone-chat-detail-panel"),
     "Selected Review content",
   );
   expect(selectedReview.textContent).toContain("Transient Review selection");
@@ -769,6 +769,6 @@ it("shows why a file could not open instead of falling back to the session diff"
   expect(notice?.querySelector("strong")?.textContent).toBe("Couldn’t load this view");
   expect(notice?.querySelector("span")?.textContent).toBe(message);
   expect(notice?.querySelector("img")).toBeNull();
-  expect(query("o-session-diff")).toBeNull();
+  expect(query("aurotrone-session-diff")).toBeNull();
   expect(request).not.toHaveBeenCalled();
 });

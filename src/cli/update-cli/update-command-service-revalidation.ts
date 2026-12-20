@@ -25,7 +25,7 @@ import {
   readActiveGatewayLockIdentity,
   type GatewayLockIdentity,
 } from "../../infra/gateway-lock.js";
-import { classifyOArgv } from "../../infra/gateway-process-argv.js";
+import { classifyAurotroneArgv } from "../../infra/gateway-process-argv.js";
 import { resolveGatewayServiceInspectionIdentity } from "../../infra/gateway-supervision.js";
 import { createUpdatePreflightDiagnostics } from "../../infra/update-failure-facts.js";
 import { updateInstallRootsMatch } from "../../infra/update-install-root.js";
@@ -109,7 +109,7 @@ export async function inspectGatewayArtifactConsumer(params: {
       undefined,
       params.env,
     );
-    const entry = classifyOArgv(argv ?? [], {
+    const entry = classifyAurotroneArgv(argv ?? [], {
       requirePackageIdentity: true,
       pid: owner.pid,
     });
@@ -422,7 +422,7 @@ export async function revalidateManagedGatewayServiceAfterUpdate(params: {
         required: `admitted service ownership ${verdict.kind}; manager UID ${before.serviceManagerUid ?? "unavailable"}`,
         detected: `${inspection.kind}; runtime ${params.state.runtime?.status ?? "unavailable"}; manager UID ${managerUid ?? "unavailable"}`,
         installRoot: await tryRealpathOrResolve(params.root),
-        binaryPath: path.join(params.root, "o.mjs"),
+        binaryPath: path.join(params.root, "aurotrone.mjs"),
         gatewayInstall: (await summarizeGatewayServiceLayout(params.state.command))
           ?.packageRootReal,
         remedy: `${unavailable ? (inspection.inspectionReason || params.state.runtime?.inspectionFailure?.timeoutMs !== undefined ? inspection.message : GATEWAY_SERVICE_INSPECTION_WARNING) : "Gateway service ownership or manager identity changed."} Run aurotrone gateway status --deep and retry through the owning installation.`,

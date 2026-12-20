@@ -5,7 +5,7 @@ import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
 import type { UpdateStepResult } from "../../infra/update-step-result.js";
 import { withCommandProcessScope } from "../../process/exec-spawn.js";
 import { defaultRuntime } from "../../runtime.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { updateExecutorNativeEntrypoints } from "./update-command-executor-native-runtime.test-support.js";
 import { runUpdateFinalizationDoctorInFreshProcess } from "./update-command-fresh-doctor.js";
 
@@ -18,7 +18,7 @@ it(
   { timeout: 15_000 },
   ({ signal }) =>
     lifetime.run(() =>
-      withOTestState({ scenario: "minimal" }, async (state) => {
+      withAurotroneTestState({ scenario: "minimal" }, async (state) => {
         const entryPath = state.path("doctor.mjs");
         const pidsPath = state.path("doctor-pids.json");
         fs.writeFileSync(

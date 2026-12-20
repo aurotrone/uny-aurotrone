@@ -9,7 +9,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveOcmUpdateManager } from "../../infra/ocm-update-client.js";
 import {
   createGatewayUpdateLifecycle,
@@ -37,7 +37,7 @@ vi.mock("../../infra/update-install-status.js", () => ({
 let home: TempHomeEnv;
 let lifecycle: UpdateCheckLifecycle;
 beforeEach(async () => {
-  home = await createTempHomeEnv("o-update-ocm-");
+  home = await createTempHomeEnv("aurotrone-update-ocm-");
   lifecycle = createGatewayUpdateLifecycle(createTestGatewayScheduler());
 });
 afterEach(async () => {
@@ -49,7 +49,7 @@ afterEach(async () => {
 async function invokeUpdateRun(
   params: Record<string, unknown>,
   respond = vi.fn(),
-  runtimeConfig: OConfig = {},
+  runtimeConfig: AurotroneConfig = {},
   contextOverrides: Record<string, unknown> = {},
   authority: Partial<
     Pick<GatewayRequestHandlerOptions, "sessionMutationCommitGuard" | "signal" | "client">

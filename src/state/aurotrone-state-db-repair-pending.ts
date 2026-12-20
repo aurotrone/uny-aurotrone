@@ -11,22 +11,22 @@ import {
 } from "../infra/sqlite-integrity.js";
 import { hasUpdateDoctorMigrationCapture } from "../infra/update-doctor-migration-context.js";
 import { isArtifactPreservingStateRead } from "./artifact-preserving-state-reads.js";
-import { readODatabaseQuarantineFailure } from "./o-quarantine-store.js";
-import { AurotroneStateDatabaseCache } from "./o-state-db-cache.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./o-state-db-contract.js";
-import { hasDanglingSkillWorkshopCollectionReviewIndex } from "./o-state-db-doctor-schema.js";
-import { isStatePostgres } from "./o-state-db-engine.js";
-import { hasOStatePermissionDrift } from "./o-state-db-permissions.js";
-import { assertCanonicalAgentDatabasesPrimaryKey } from "./o-state-db-schema-repair.js";
-import { readStateSchemaContentVersion } from "./o-state-db-schema-version.js";
-import { hasOrphanTaskDeliveryRows } from "./o-state-db-task-delivery-recovery-preservation.js";
-import { resolveDatabasePath } from "./o-state-db.paths.js";
+import { readAurotroneDatabaseQuarantineFailure } from "./aurotrone-quarantine-store.js";
+import { openAuroStateDatabaseCache } from "./aurotrone-state-db-cache.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
+import { hasDanglingSkillWorkshopCollectionReviewIndex } from "./aurotrone-state-db-doctor-schema.js";
+import { isStatePostgres } from "./aurotrone-state-db-engine.js";
+import { hasAurotroneStatePermissionDrift } from "./aurotrone-state-db-permissions.js";
+import { assertCanonicalAgentDatabasesPrimaryKey } from "./aurotrone-state-db-schema-repair.js";
+import { readStateSchemaContentVersion } from "./aurotrone-state-db-schema-version.js";
+import { hasOrphanTaskDeliveryRows } from "./aurotrone-state-db-task-delivery-recovery-preservation.js";
+import { resolveDatabasePath } from "./aurotrone-state-db.paths.js";
 import { resolveSchemaMigrationIntegrityCheck } from "./schema-migration-backup-scope.js";
 
 export function hasRecordedStateDatabaseDamage(pathname: string, env: NodeJS.ProcessEnv): boolean {
   return Boolean(
-    AurotroneStateDatabaseCache.getOStateDatabaseRecordedFailure(pathname) ||
-    readODatabaseQuarantineFailure("state", pathname, { env, fresh: true }),
+    openAuroStateDatabaseCache.getAurotroneStateDatabaseRecordedFailure(pathname) ||
+    readAurotroneDatabaseQuarantineFailure("state", pathname, { env, fresh: true }),
   );
 }
 
@@ -49,7 +49,7 @@ export function classifyStateDatabaseIntegrity(
   }
 }
 
-export function checkOStateDatabaseRepairPending(options: {
+export function checkAurotroneStateDatabaseRepairPending(options: {
   env: NodeJS.ProcessEnv;
   integrityCheck: "quick" | "full" | undefined;
 }): "work" | "none" | "undecidable" {
@@ -61,7 +61,7 @@ export function checkOStateDatabaseRepairPending(options: {
     return "none";
   }
   if (
-    hasOStatePermissionDrift(pathname, options.env) ||
+    hasAurotroneStatePermissionDrift(pathname, options.env) ||
     hasRecordedStateDatabaseDamage(pathname, options.env)
   ) {
     return "work";

@@ -3,7 +3,7 @@ import {
   getNodeSqliteKysely,
   prepareSqliteQuerySync,
   tableExists,
-} from "o/plugin-sdk/sqlite-worker-runtime";
+} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
 import type { LoadedRecord } from "./model.js";
 import type { StorageTables } from "./storage-tables.js";
 import {

@@ -31,7 +31,7 @@ const preview = {
     "A practical introduction to your personal assistant. Explore the guide, follow the examples, and make it your own.",
   imageDataUrl:
     "data:image/png;base64," +
-    readFileSync("docs/assets/o-hero-dark.png").toString("base64"),
+    readFileSync("docs/assets/aurotrone-hero-dark.png").toString("base64"),
   faviconDataUrl:
     "data:image/png;base64," + readFileSync("ui/public/favicon-32.png").toString("base64"),
 };
@@ -46,7 +46,7 @@ async function assertBounds(card: Locator, width: number, height: number, checkL
 }
 function hasGuideTooltip(page: Page) {
   return page.evaluate(() =>
-    [...document.querySelectorAll("o-tooltip")].some(
+    [...document.querySelectorAll("aurotrone-tooltip")].some(
       (element) => element.content === "Guide details",
     ),
   );
@@ -69,7 +69,7 @@ function fallbackCase(route: string, href: string, reader = false, input = "poin
   return {
     route,
     routeId: route === "chat" ? "chat" : "about",
-    selector: `${route === "chat" ? ".chat-group.assistant a" : "o-about-page nav a"}[href="${href}"]`,
+    selector: `${route === "chat" ? ".chat-group.assistant a" : "aurotrone-about-page nav a"}[href="${href}"]`,
     reader,
     input,
   };
@@ -80,14 +80,14 @@ async function prepareFallbackLink(link: Locator) {
   expect(
     await link.evaluate(
       (anchor) =>
-        getComputedStyle(anchor.closest("o-link-reader-hovercard-provider")!).display,
+        getComputedStyle(anchor.closest("aurotrone-link-reader-hovercard-provider")!).display,
     ),
   ).toBe("contents");
 }
 async function expectProviderUnloaded(page: Page) {
   expect(
     await page.evaluate(
-      () => customElements.get("o-link-reader-hovercard-provider") === undefined,
+      () => customElements.get("aurotrone-link-reader-hovercard-provider") === undefined,
     ),
   ).toBe(true);
 }
@@ -218,7 +218,7 @@ suite.define(() => {
   });
 
   it.each([
-    fallbackCase("settings/about", "https://docs.o.ai"),
+    fallbackCase("settings/about", "https://docs.aurotrone.ai"),
     fallbackCase("chat", url),
     fallbackCase("chat", pullUrl, true),
     fallbackCase("chat", pullUrl, true, "focus"),
@@ -324,8 +324,8 @@ suite.define(() => {
       const originalControl = await control.elementHandle();
       await control.hover();
       await page.evaluate(async () => {
-        await customElements.whenDefined("o-link-reader-hovercard-provider");
-        await document.querySelector("o-link-reader-hovercard-provider")?.updateComplete;
+        await customElements.whenDefined("aurotrone-link-reader-hovercard-provider");
+        await document.querySelector("aurotrone-link-reader-hovercard-provider")?.updateComplete;
       });
       await page.clock.runFor(400);
       expect(

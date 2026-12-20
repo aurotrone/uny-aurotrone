@@ -721,7 +721,7 @@ describe("before_prompt_build dispatch", () => {
   it.each([
     Object.freeze({ buffer: new SharedArrayBuffer(4) }),
     new Error("shared", { cause: new Uint8Array(new SharedArrayBuffer(4)) }),
-    { __o: { upstreamUserText: "storage only", shared: new SharedArrayBuffer(4) } },
+    { __aurotrone: { upstreamUserText: "storage only", shared: new SharedArrayBuffer(4) } },
     {
       get buffer() {
         return new SharedArrayBuffer(4);
@@ -815,7 +815,7 @@ describe("before_prompt_build dispatch", () => {
     const event = {
       prompt: "test",
       messages: [
-        { date, leaf, map, __o: metadata },
+        { date, leaf, map, __aurotrone: metadata },
         {
           leaf,
           ["__proto__"]: leaf,
@@ -845,10 +845,10 @@ describe("before_prompt_build dispatch", () => {
             expect(Reflect.get(second!, "__proto__")).toBe(second!.leaf);
             expect(Object.getOwnPropertySymbols(second!)).toEqual([]);
             expect(first!.map!.get("leaf")).toBe(first!.leaf);
-            expect(first!["__o"]!.leaf).toBe(first!.leaf);
-            expect(first!["__o"]!.map).toBe(first!.map);
-            expect(first!["__o"]).not.toHaveProperty("upstreamUserText");
-            expect(Object.getOwnPropertySymbols(first!["__o"]!)).toEqual([]);
+            expect(first!["__aurotrone"]!.leaf).toBe(first!.leaf);
+            expect(first!["__aurotrone"]!.map).toBe(first!.map);
+            expect(first!["__aurotrone"]).not.toHaveProperty("upstreamUserText");
+            expect(Object.getOwnPropertySymbols(first!["__aurotrone"]!)).toEqual([]);
             first!.leaf.text = "local";
             expect(second!.leaf.text).toBe("local");
           },

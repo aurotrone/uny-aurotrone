@@ -17,7 +17,7 @@ import {
   acquireGatewayTestWebSocket,
   closeGatewayTestWebSocket,
 } from "../../../helpers/gateway-websocket.js";
-import { createOTestInstance } from "../../../helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "../../../helpers/aurotrone-test-instance.js";
 import { awaitGateBeforeSettlement, withinTest } from "../../../helpers/promise.js";
 import { runQaGatewayFixture } from "../../../helpers/qa-gateway-cleanup.js";
 import {
@@ -105,7 +105,7 @@ it(
     });
     const profile = "p6-provider-wire-proof";
     const password = "synthetic-p6-local-owner";
-    const instance = await createOTestInstance({
+    const instance = await createAurotroneTestInstance({
       name: profile,
       signal,
       entrypoint: ["dist/index.js", "--profile", profile],
@@ -208,7 +208,7 @@ it(
           minProtocol: PROTOCOL_VERSION,
           maxProtocol: PROTOCOL_VERSION,
           client: {
-            id: email ? "o-control-ui" : "cli",
+            id: email ? "aurotrone-control-ui" : "cli",
             version: "1",
             buildId: buildId ?? undefined,
             platform: "test",

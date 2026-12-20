@@ -37,7 +37,7 @@ export function createChatPageDropIndicator(
     }
     const over = event.type === "dragover";
     const target = event.target instanceof Element ? event.target : null;
-    const pane = target?.closest<ChatPaneElement>("o-chat-pane, [data-unbound-pane-id]");
+    const pane = target?.closest<ChatPaneElement>("aurotrone-chat-pane, [data-unbound-pane-id]");
     const composer = capture ? target?.closest(".agent-chat__input--chat") : undefined;
     const input = composer ? pane?.composerElement : undefined;
     if (capture) {

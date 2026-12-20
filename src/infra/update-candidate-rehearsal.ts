@@ -3,10 +3,10 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import JSON5 from "json5";
 import { resolveAgentWorkspaceDir } from "../agents/agent-scope-config.js";
-import type { OConfigWithLegacyRoster } from "../config/legacy.roster.js";
+import type { AurotroneConfigWithLegacyRoster } from "../config/legacy.roster.js";
 import type { AgentEntryConfig } from "../config/types.agents.js";
 import { coerceSecretRef } from "../config/types.secrets.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { resolveDatabaseFamilyEngines } from "./database-engine/registry.js";
 import { resolveUserPath } from "./home-dir.js";
 import { tryListenOnPort } from "./ports-probe.js";
@@ -53,13 +53,13 @@ export type UpdateCandidateRehearsal = {
 };
 
 function isolatedConfig(
-  config: OConfigWithLegacyRoster,
+  config: AurotroneConfigWithLegacyRoster,
   sourceRoot: string,
   stateDir: string,
   sourceEnv: NodeJS.ProcessEnv,
   pluginPaths: Record<string, string>,
   migrationPolicy?: "rehearse" | "startup-only",
-): OConfigWithLegacyRoster {
+): AurotroneConfigWithLegacyRoster {
   const copied = structuredClone(config);
   if (Object.values(resolveDatabaseFamilyEngines(copied)).includes("postgres")) {
     copied.database = { engine: "sqlite" };
@@ -147,9 +147,9 @@ function isolatedConfig(
 }
 
 function isolatedRuntimeConfig(
-  config: OConfigWithLegacyRoster,
+  config: AurotroneConfigWithLegacyRoster,
   port: number,
-): OConfigWithLegacyRoster {
+): AurotroneConfigWithLegacyRoster {
   delete config.diagnostics;
   config.gateway = {
     ...config.gateway,
@@ -178,7 +178,7 @@ function isolatedRuntimeConfig(
 }
 
 export async function prepareUpdateCandidateRehearsal(params: {
-  config: OConfigWithLegacyRoster;
+  config: AurotroneConfigWithLegacyRoster;
   candidateRoot: string;
   sourceBundledPlugins?: UpdateCandidateBundledSource;
   stateDir: string;
@@ -258,12 +258,12 @@ export async function prepareUpdateCandidateRehearsal(params: {
   const env = workerEnv(tempDir);
   const configPath = path.join(tempDir, "aurotrone.json");
   const workspaceDir = path.join(tempDir, "workspace");
-  const databasePath = resolveOStateSqlitePath({ AUROTRONE_STATE_DIR: tempDir });
+  const databasePath = resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: tempDir });
   const cleanup = async (assertDirectoryCurrent?: (directory: string) => void) => {
-    const { closeOStateDatabaseByPathAsync } =
-      await import("../state/o-state-db-cache.js");
+    const { closeAurotroneStateDatabaseByPathAsync } =
+      await import("../state/aurotrone-state-db-cache.js");
     assertDirectoryCurrent?.(tempDir);
-    await closeOStateDatabaseByPathAsync(databasePath);
+    await closeAurotroneStateDatabaseByPathAsync(databasePath);
     for (const directory of cleanupDirectories) {
       assertDirectoryCurrent?.(directory);
       await fs.rm(directory, { recursive: true, force: true });
@@ -317,7 +317,7 @@ export async function prepareUpdateCandidateRehearsal(params: {
       cleanupDirectories,
       pluginCodeLinks,
       prepareRuntime: async (assertCurrent) => {
-        const config: OConfigWithLegacyRoster = JSON5.parse(
+        const config: AurotroneConfigWithLegacyRoster = JSON5.parse(
           await fs.readFile(configPath, "utf8"),
         );
         assertCurrent();

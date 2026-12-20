@@ -6,12 +6,12 @@ describe("formatErrorMessageWithCauses", () => {
     const transport = new Error("getaddrinfo ENOTFOUND registry.npmjs.org");
     const readback = new TypeError("fetch failed", { cause: transport });
     const failure = new Error(
-      "https://registry.npmjs.org/o: readback failed. Retry readback, not publication.",
+      "https://registry.npmjs.org/aurotrone: readback failed. Retry readback, not publication.",
       { cause: readback },
     );
 
     expect(formatErrorMessageWithCauses(failure)).toBe(
-      "https://registry.npmjs.org/o: readback failed. Retry readback, not publication.\n" +
+      "https://registry.npmjs.org/aurotrone: readback failed. Retry readback, not publication.\n" +
         "Caused by: fetch failed\n" +
         "Caused by: getaddrinfo ENOTFOUND registry.npmjs.org",
     );

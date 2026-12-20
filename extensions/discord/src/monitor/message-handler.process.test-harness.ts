@@ -1,19 +1,19 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import type {
   ReplyPayload,
   DispatchReplyWithBufferedBlockDispatcher,
-} from "o/plugin-sdk/reply-dispatch-runtime";
+} from "aurotrone/plugin-sdk/reply-dispatch-runtime";
 import {
   runWithSessionInitConflictRetry,
   setReplyPayloadMetadata,
-} from "o/plugin-sdk/reply-payload-testing";
-import type { MsgContext } from "o/plugin-sdk/reply-runtime";
+} from "aurotrone/plugin-sdk/reply-payload-testing";
+import type { MsgContext } from "aurotrone/plugin-sdk/reply-runtime";
 import { afterEach, beforeAll, beforeEach, vi } from "vitest";
 import type { DiscordMessagePreflightContext } from "./message-handler.preflight.types.js";
 import { resetThreadBindingsForTests } from "./thread-bindings.test-support.js";
 
 type SessionRecord = Parameters<
-  typeof import("o/plugin-sdk/conversation-runtime").recordInboundSession
+  typeof import("aurotrone/plugin-sdk/conversation-runtime").recordInboundSession
 >[0];
 type DispatchResult = Pick<
   Awaited<ReturnType<DispatchReplyWithBufferedBlockDispatcher>>,
@@ -25,16 +25,16 @@ const runtimeEnvMocks = vi.hoisted(() => ({
   sleepWithAbort: vi.fn(async () => undefined),
 }));
 
-vi.mock("o/plugin-sdk/runtime-env", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/runtime-env")>()),
+vi.mock("aurotrone/plugin-sdk/runtime-env", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-env")>()),
   logVerbose: runtimeEnvMocks.logVerbose,
   sleepWithAbort: runtimeEnvMocks.sleepWithAbort,
 }));
 
 const getGlobalHookRunner = vi.hoisted(() => vi.fn());
 
-vi.mock("o/plugin-sdk/plugin-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/plugin-runtime")>();
+vi.mock("aurotrone/plugin-sdk/plugin-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/plugin-runtime")>();
   return {
     ...actual,
     getGlobalHookRunner,
@@ -163,7 +163,7 @@ export type DispatchInboundParams = {
     sendFinalReply: (payload: ReplyPayload) => boolean | Promise<boolean>;
     waitForIdle: () => Promise<void>;
   };
-  replyOptions?: import("o/plugin-sdk/reply-runtime").GetReplyOptions;
+  replyOptions?: import("aurotrone/plugin-sdk/reply-runtime").GetReplyOptions;
 };
 const dispatchInboundMessage = vi.hoisted(() =>
   vi.fn<(params?: DispatchInboundParams) => Promise<DispatchResult>>(async () => ({
@@ -182,7 +182,7 @@ const configSessionsMocks = vi.hoisted(() => ({
   >(async () => undefined),
   readSessionUpdatedAt: vi.fn<(params?: unknown) => number | undefined>(() => undefined),
   resolveStorePath: vi.fn<(path?: unknown, opts?: unknown) => string>(
-    () => "/tmp/o-discord-process-test-sessions.json",
+    () => "/tmp/aurotrone-discord-process-test-sessions.json",
   ),
 }));
 export const getSessionEntry = configSessionsMocks.getSessionEntry;
@@ -216,14 +216,14 @@ export let discordInboundEventDelivery: typeof import("../inbound-event-delivery
 
 const dispatchBufferedReply = vi.hoisted(() =>
   vi.fn<
-    typeof import("o/plugin-sdk/reply-runtime").dispatchReplyWithBufferedBlockDispatcher
+    typeof import("aurotrone/plugin-sdk/reply-runtime").dispatchReplyWithBufferedBlockDispatcher
   >(),
 );
 
 export const dispatchBufferedReplyForTest = dispatchBufferedReply;
 
-vi.mock("o/plugin-sdk/reply-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/reply-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/reply-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/reply-runtime")>()),
   dispatchReplyWithBufferedBlockDispatcher: dispatchBufferedReply.mockImplementation(
     async (params) => {
       const pendingDeliveries: Promise<void>[] = [];
@@ -281,14 +281,14 @@ vi.mock("o/plugin-sdk/reply-runtime", async (importOriginal) => ({
   ),
 }));
 
-vi.mock("o/plugin-sdk/channel-inbound", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/channel-inbound")>();
-  const replyRuntime = await import("o/plugin-sdk/reply-runtime");
+vi.mock("aurotrone/plugin-sdk/channel-inbound", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/channel-inbound")>();
+  const replyRuntime = await import("aurotrone/plugin-sdk/reply-runtime");
   return {
     ...actual,
     readAgentRunTerminalOutcome,
     dispatchChannelInboundTurn: async (
-      plan: import("o/plugin-sdk/channel-inbound").ChannelInboundTurnPlan<"provider_message_sending">,
+      plan: import("aurotrone/plugin-sdk/channel-inbound").ChannelInboundTurnPlan<"provider_message_sending">,
     ) => {
       const { cfg, route, delivery, sessionInitRetry, ...prepared } = plan;
       const runDispatch = () =>
@@ -324,8 +324,8 @@ vi.mock("o/plugin-sdk/channel-inbound", async (importOriginal) => {
   };
 });
 
-vi.mock("o/plugin-sdk/conversation-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/conversation-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/conversation-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/conversation-runtime")>()),
   recordInboundSession: (params: SessionRecord) => recordInboundSession(params),
   registerSessionBindingAdapterV2: vi.fn(),
   unregisterSessionBindingAdapter: vi.fn(),
@@ -333,8 +333,8 @@ vi.mock("o/plugin-sdk/conversation-runtime", async (importOriginal) => ({
     bindingId.split(":").at(-1) ?? bindingId,
 }));
 
-vi.mock("o/plugin-sdk/session-store-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/session-store-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/session-store-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/session-store-runtime")>()),
   getSessionEntryAsync: async (params?: unknown) => configSessionsMocks.getSessionEntry(params),
   readSessionUpdatedAtAsync: async (params?: unknown) =>
     configSessionsMocks.readSessionUpdatedAt(params),
@@ -342,7 +342,7 @@ vi.mock("o/plugin-sdk/session-store-runtime", async (importOriginal) => ({
     configSessionsMocks.resolveStorePath(path, opts),
 }));
 
-vi.mock("o/plugin-sdk/session-transcript-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/session-transcript-runtime", () => ({
   readLatestAssistantTextByIdentity: (params?: unknown) =>
     configSessionsMocks.readLatestAssistantTextByIdentity(params),
 }));
@@ -373,7 +373,7 @@ export async function createAutomaticSourceDeliveryContext(
   overrides: Parameters<typeof createBaseDiscordMessageContext>[0] = {},
   options: { disableStatusReactions?: boolean } = {},
 ): Promise<Awaited<ReturnType<typeof createBaseDiscordMessageContext>>> {
-  const cfg = (overrides.cfg ?? {}) as OConfig;
+  const cfg = (overrides.cfg ?? {}) as AurotroneConfig;
   return await createBaseContext({
     ...overrides,
     cfg: {
@@ -435,7 +435,7 @@ export function registerDiscordProcessTestLifecycle() {
     readSessionUpdatedAt.mockReturnValue(undefined);
     getSessionEntry.mockReturnValue(undefined);
     readLatestAssistantTextByIdentity.mockResolvedValue(undefined);
-    resolveStorePath.mockReturnValue("/tmp/o-discord-process-test-sessions.json");
+    resolveStorePath.mockReturnValue("/tmp/aurotrone-discord-process-test-sessions.json");
     getGlobalHookRunner.mockReturnValue(null);
     await resetThreadBindingsForTests();
   });

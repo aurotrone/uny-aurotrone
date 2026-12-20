@@ -90,7 +90,7 @@ export function automationAlert(text: string, jobId?: unknown): Notice {
       guidance.add(t("chat.systemNotice.checkDelivery"));
     } else if (line.startsWith("This run sent a message")) {
       guidance.add(t("chat.systemNotice.alreadyDelivered"));
-    } else if (line && !/\bGateway\b|\bo |\/login |\bAPI key\b/u.test(line)) {
+    } else if (line && !/\bGateway\b|\baurotrone |\/login |\bAPI key\b/u.test(line)) {
       guidance.add(line);
     }
   }
@@ -143,7 +143,7 @@ export function customNotice(raw: Record<string, unknown>, text: string, key: un
         ),
       );
     }
-    case "o.access-program-fallback": {
+    case "aurotrone.access-program-fallback": {
       const level =
         typeof details?.program === "string"
           ? details.program.replace(/^daybreak_/u, "")
@@ -153,7 +153,7 @@ export function customNotice(raw: Record<string, unknown>, text: string, key: un
       }
       break;
     }
-    case "o.system-note":
+    case "aurotrone.system-note":
       if (
         details?.source === "prompt-image-hydration" ||
         /^System note: \d+ image attachments? could not be loaded/u.test(text)

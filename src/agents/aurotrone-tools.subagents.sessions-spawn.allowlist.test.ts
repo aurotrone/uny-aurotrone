@@ -1,5 +1,5 @@
 import { beforeAll, beforeEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   createSubagentSpawnTestConfig,
   loadSubagentSpawnModuleForTest,
@@ -13,7 +13,7 @@ const hoisted = vi.hoisted(() => ({
 let resetSubagentRegistryForTests: typeof import("./subagents/registry/subagent-registry.test-helpers.js").resetSubagentRegistryForTests;
 let spawnSubagentDirect: typeof import("./subagents/spawn/subagent-spawn.js").spawnSubagentDirect;
 
-type AgentTree = NonNullable<OConfig["agents"]>;
+type AgentTree = NonNullable<AurotroneConfig["agents"]>;
 function resolveAgentConfigFromEntries(cfg: Record<string, unknown>, agentId: string) {
   return (cfg.agents as AgentTree | undefined)?.entries?.[agentId];
 }

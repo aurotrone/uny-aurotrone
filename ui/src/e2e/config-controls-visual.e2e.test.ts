@@ -26,8 +26,8 @@ const suite = createConfigSuite("Control UI Settings controls mocked Gateway E2E
 const proof = configProof("settings-controls");
 
 type NativeLinkWindow = Window & {
-  oNativeLinkMessages?: unknown[];
-  webkit?: { messageHandlers?: { oLink?: { postMessage: (message: unknown) => void } } };
+  aurotroneNativeLinkMessages?: unknown[];
+  webkit?: { messageHandlers?: { aurotroneLink?: { postMessage: (message: unknown) => void } } };
 };
 
 function browserCase(method: string, requestPath: string, response: unknown) {
@@ -390,10 +390,10 @@ suite.define(() => {
             await page.context().addInitScript(() => {
               const messages: unknown[] = [];
               const appWindow = window as NativeLinkWindow;
-              appWindow.oNativeLinkMessages = messages;
+              appWindow.aurotroneNativeLinkMessages = messages;
               appWindow.webkit = {
                 messageHandlers: {
-                  oLink: { postMessage: (message: unknown) => messages.push(message) },
+                  aurotroneLink: { postMessage: (message: unknown) => messages.push(message) },
                 },
               };
             });
@@ -432,7 +432,7 @@ suite.define(() => {
               },
             },
           });
-          await page.route("**/__o__/assistant-media?**", async (route) => {
+          await page.route("**/__aurotrone__/assistant-media?**", async (route) => {
             await route.fulfill({
               body: Buffer.from(
                 "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
@@ -470,7 +470,7 @@ suite.define(() => {
           expect(await gateway.getRequests("browser.request")).toEqual([]);
           if (host === "app") {
             expect(
-              await page.evaluate(() => (window as NativeLinkWindow).oNativeLinkMessages),
+              await page.evaluate(() => (window as NativeLinkWindow).aurotroneNativeLinkMessages),
             ).toEqual([]);
           }
           await page.locator("[data-control-ui-browser-handled]").evaluate((link) => link.remove());
@@ -487,7 +487,7 @@ suite.define(() => {
               query: { operatorInput: true },
               tabScope: { sessionKey: "agent:main:main" },
             });
-          const browserPanel = page.locator("o-browser-panel[embedded]");
+          const browserPanel = page.locator("aurotrone-browser-panel[embedded]");
           await browserPanel.waitFor();
           expect(
             await browserPanel.evaluate(
@@ -501,7 +501,7 @@ suite.define(() => {
           await expect
             .poll(() =>
               browserPanel
-                .locator('o-panel-loading-skeleton[data-panel-skeleton="browser"]')
+                .locator('aurotrone-panel-loading-skeleton[data-panel-skeleton="browser"]')
                 .count(),
             )
             .toBe(0);
@@ -509,7 +509,7 @@ suite.define(() => {
 
           if (host === "app") {
             expect(
-              await page.evaluate(() => (window as NativeLinkWindow).oNativeLinkMessages),
+              await page.evaluate(() => (window as NativeLinkWindow).aurotroneNativeLinkMessages),
             ).toEqual([]);
           }
           expect(pageErrors).toEqual([]);

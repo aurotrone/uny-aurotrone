@@ -6,14 +6,14 @@ import { sqlPublicationAnchor } from "../infra/sql-connection.js";
 import { isSqliteCorruptionError } from "../infra/sqlite-error-diagnostics.js";
 import { normalizeSqliteNumber } from "../infra/sqlite-number.js";
 import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.js";
-import { AurotroneStateDatabaseCache } from "../state/o-state-db-cache.js";
-import { readTrackedStateDatabaseIdentity } from "../state/o-state-db-handle.js";
-import type { DB } from "../state/o-state-db.generated.js";
+import { openAuroStateDatabaseCache } from "../state/aurotrone-state-db-cache.js";
+import { readTrackedStateDatabaseIdentity } from "../state/aurotrone-state-db-handle.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
 import {
-  closeOStateDatabase,
-  type OStateDatabaseOptions,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  closeAurotroneStateDatabase,
+  type AurotroneStateDatabaseOptions,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import {
   listResidentPluginStateEntries,
   livePluginStateRow,
@@ -75,7 +75,7 @@ export type PluginDoctorRawStateEntry = Omit<PluginStateEntry<unknown>, "value" 
   expiresAt: number | null;
 };
 
-function envOptions(env?: NodeJS.ProcessEnv): OStateDatabaseOptions {
+function envOptions(env?: NodeJS.ProcessEnv): AurotroneStateDatabaseOptions {
   return env ? { env } : {};
 }
 
@@ -85,7 +85,7 @@ function readPluginState<T>(
   read: (store: PluginStateDatabase) => T,
   env?: NodeJS.ProcessEnv,
 ): T | undefined {
-  const pathname = resolveOStateSqlitePath(env ?? process.env);
+  const pathname = resolveAurotroneStateSqlitePath(env ?? process.env);
   try {
     return withPluginStateDatabaseReadOnly(operation, read, envOptions(env));
   } catch (error) {
@@ -117,7 +117,7 @@ function residentNamespace(
 ) {
   if (
     store.db.isTransaction ||
-    AurotroneStateDatabaseCache.getCachedOStateDatabase(store.path)?.db !== store.db
+    openAuroStateDatabaseCache.getCachedAurotroneStateDatabase(store.path)?.db !== store.db
   ) {
     return undefined;
   }
@@ -574,4 +574,4 @@ export function getPluginStateCapacity(
   };
 }
 
-export const closePluginStateDatabase: () => void = closeOStateDatabase;
+export const closePluginStateDatabase: () => void = closeAurotroneStateDatabase;

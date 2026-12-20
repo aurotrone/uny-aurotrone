@@ -22,7 +22,7 @@ import {
 } from "../config/sessions/session-accessor.sqlite-entry.js";
 import { readSessionEntryReadOnlyInWorker } from "../config/sessions/session-entry-read-runtime.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { AgentEventPayload } from "../infra/agent-events.js";
 import { pruneMapToMaxSize, touchBoundedSet } from "../infra/map-size.js";
 import { normalizeAgentId, parseAgentSessionKey } from "../routing/session-key.js";
@@ -213,7 +213,7 @@ export function createDormantSessionObserverRun(
 
 export type SessionObserverDeps = {
   onChanged?: (target: { key: string; agentId: string; storePath: string }) => void;
-  getConfig: () => OConfig;
+  getConfig: () => AurotroneConfig;
   subscribers: SessionMessageSubscriberRegistry;
   sessionEventSubscribers?: SessionEventSubscriberRegistry;
   broadcastToConnIds: (

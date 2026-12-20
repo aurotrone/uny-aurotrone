@@ -1,4 +1,4 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 
 export function createReplyAgentDefaults(workspace: string) {
   return {
@@ -9,6 +9,6 @@ export function createReplyAgentDefaults(workspace: string) {
   };
 }
 
-export function withVerboseDefault(config: OConfig) {
+export function withVerboseDefault(config: AurotroneConfig) {
   return { ...config, agents: { defaults: { verboseDefault: "on" as const } } };
 }

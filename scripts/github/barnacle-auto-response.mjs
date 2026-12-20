@@ -25,7 +25,7 @@ const activePrLimit = 20;
 const skillCloseLabel = "r: skill";
 
 const thirdPartyExtensionMessage =
-  "Please publish this as a third-party plugin on [AuroHub](https://aurohub.ai) instead of adding it to the core repo. Docs: https://docs.o.ai/tools/plugin and https://docs.o.ai/aurohub";
+  "Please publish this as a third-party plugin on [AuroHub](https://aurohub.ai) instead of adding it to the core repo. Docs: https://docs.aurotrone.ai/tools/plugin and https://docs.aurotrone.ai/aurohub";
 
 const rules = [
   {
@@ -36,7 +36,7 @@ const rules = [
   {
     label: "r: support",
     message:
-      "Please use [our support server](https://o.ai/discord?from=github-o-support-reply) and ask in #help or #users-helping-users to resolve this, or follow the stuck FAQ at https://docs.o.ai/help/faq-first-run#i-am-stuck-fastest-way-to-get-unstuck.",
+      "Please use [our support server](https://aurotrone.ai/discord?from=github-aurotrone-support-reply) and ask in #help or #users-helping-users to resolve this, or follow the stuck FAQ at https://docs.aurotrone.ai/help/faq-first-run#i-am-stuck-fastest-way-to-get-unstuck.",
   },
   {
     label: "r: false-positive",
@@ -69,7 +69,7 @@ const rules = [
     label: "r: bluebubbles",
     commentTriggers: ["bluebubbles", "blue bubbles"],
     message:
-      "BlueBubbles is deprecated and no longer ships as a bundled Aurotrone channel. Use iMessage via `imsg` instead: https://docs.o.ai/channels/imessage. If this needs to stay BlueBubbles-backed, publish it as a third-party plugin on AuroHub instead of adding it back to core.",
+      "BlueBubbles is deprecated and no longer ships as a bundled Aurotrone channel. Use iMessage via `imsg` instead: https://docs.aurotrone.ai/channels/imessage. If this needs to stay BlueBubbles-backed, publish it as a third-party plugin on AuroHub instead of adding it back to core.",
   },
   {
     label: "r: moltbook",
@@ -83,7 +83,7 @@ const rules = [
 const legacySupportRule = {
   label: "r: support",
   message:
-    "Please use [our support server](https://discord.gg/aurod) and ask in #help or #users-helping-users to resolve this, or follow the stuck FAQ at https://docs.o.ai/help/faq-first-run#i-am-stuck-fastest-way-to-get-unstuck.",
+    "Please use [our support server](https://discord.gg/aurod) and ask in #help or #users-helping-users to resolve this, or follow the stuck FAQ at https://docs.aurotrone.ai/help/faq-first-run#i-am-stuck-fastest-way-to-get-unstuck.",
 };
 const issueInvalidRule = { stateReason: "not_planned" };
 const issueSpamRule = { stateReason: "not_planned", lock: true, lockReason: "spam" };
@@ -190,7 +190,7 @@ export const managedLabelSpecs = {
   },
   "r: moltbook": {
     color: "B60205",
-    description: "Auto-close and lock: Moltbook is off-topic for O.",
+    description: "Auto-close and lock: Moltbook is off-topic for Aurotrone.",
   },
   "r: spam": {
     color: "B60205",
@@ -282,7 +282,7 @@ const bugSubtypeLabels = Object.keys(bugSubtypeLabelSpecs);
 
 const maintainerTeam = "maintainer";
 const pingWarningMessage =
-  "Please don’t spam-ping multiple maintainers at once. Be patient, or join our community Discord for help: https://o.ai/discord?from=github-o-maintainer-warning";
+  "Please don’t spam-ping multiple maintainers at once. Be patient, or join our community Discord for help: https://aurotrone.ai/discord?from=github-aurotrone-maintainer-warning";
 const mentionRegex = /@([A-Za-z0-9-]+)/g;
 const triggerLabel = "trigger-response";
 const activePrLimitLabel = "r: too-many-prs";
@@ -352,7 +352,7 @@ function extractIssueFormValue(body, field) {
 }
 
 function hasLinkedReference(text) {
-  return /(?:#\d+|github\.com\/o\/o\/(?:issues|pull)\/\d+)/i.test(text);
+  return /(?:#\d+|github\.com\/aurotrone\/aurotrone\/(?:issues|pull)\/\d+)/i.test(text);
 }
 
 function hasFilledTemplateLine(body, field) {
@@ -585,7 +585,7 @@ export function classifyPullRequestCandidateLabels(pullRequest, files) {
 
   const addsPluginManifest = files.some(
     (file) =>
-      file.status === "added" && /^extensions\/[^/]+\/o\.plugin\.json$/i.test(file.filename),
+      file.status === "added" && /^extensions\/[^/]+\/aurotrone\.plugin\.json$/i.test(file.filename),
   );
   if (
     !clearDesignContext &&

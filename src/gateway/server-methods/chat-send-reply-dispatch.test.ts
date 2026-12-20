@@ -38,7 +38,7 @@ import {
   attachSessionTranscriptRunId,
   emitSessionTranscriptUpdate,
 } from "../../sessions/transcript-events.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { projectChatDisplayMessage } from "../chat-display-projection.js";
 import { buildAssistantReplyContentFromInputs } from "./chat-assistant-content.js";
 import {
@@ -134,7 +134,7 @@ describe("chat delivery watermark preparation", () => {
   it.each([false, true])(
     "keeps watermark and current-session reads off the Gateway thread (incognito=%s)",
     async (incognito) => {
-      await withOTestState({ label: "chat-watermark-owner" }, async () => {
+      await withAurotroneTestState({ label: "chat-watermark-owner" }, async () => {
         const sessionKey = "agent:main:dashboard:incognito-watermark";
         const run = async () => {
           const { dispatch, append } = await createReplyTranscriptFixture(
@@ -255,7 +255,7 @@ describe("buildAssistantReplyContentFromInputs", () => {
       ...(withAnswer ? [{ text: "Done." }] : []),
     ]).map((plan) => ({ kind: "prepared", plan }));
     const content = [
-      { type: "text", text: notice, oStatusNotice: true, oFallback: true },
+      { type: "text", text: notice, aurotroneStatusNotice: true, aurotroneFallback: true },
       ...(withAnswer ? [textBlock("Done.")] : []),
     ];
     expect(
@@ -281,7 +281,7 @@ describe("buildAssistantReplyContentFromInputs", () => {
     const inputs: ReplyDispatchOperation[] = reasoningOnly
       ? createStructuredOutboundPayloadPlan(payloads).map((plan) => ({ kind: "prepared", plan }))
       : payloads.map((payload) => ({ kind: "raw", payload }));
-    const status = { type: "text", text: notice, oStatusNotice: true };
+    const status = { type: "text", text: notice, aurotroneStatusNotice: true };
     expect(
       await buildAssistantReplyContentFromInputs({
         sessionKey: "agent:main:main",
@@ -318,7 +318,7 @@ describe("createChatSendReplyDispatch", () => {
       const persisted = prepare();
       expect(persisted).toMatchObject({
         content: [textBlock(rawText)],
-        oDelivery: { mediaUrls: ["./artifact.json"] },
+        aurotroneDelivery: { mediaUrls: ["./artifact.json"] },
       });
       expect(projectChatDisplayMessage(persisted)).toMatchObject({
         content: [
@@ -326,10 +326,10 @@ describe("createChatSendReplyDispatch", () => {
         ],
       });
       current = false;
-      expect(prepare()).not.toHaveProperty("oDelivery");
+      expect(prepare()).not.toHaveProperty("aurotroneDelivery");
       current = true;
     });
-    expect(prepare()).not.toHaveProperty("oDelivery");
+    expect(prepare()).not.toHaveProperty("aurotroneDelivery");
   });
 
   it("captures visible replies, promotes tool media, and marks blocked turns", async () => {

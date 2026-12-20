@@ -26,8 +26,8 @@ function overview() {
     },
     references: {
       ...base.references,
-      docsPath: "/tmp/o/docs",
-      sourcePath: "/tmp/o",
+      docsPath: "/tmp/aurotrone/docs",
+      sourcePath: "/tmp/aurotrone",
     },
   };
 }
@@ -81,7 +81,7 @@ it("includes only operational summary context in planner prompts", () => {
     "Default model: openai/gpt-5.5",
     "id=main, name=Main, workspace=/tmp/main",
     "OpenAI API key: found",
-    "Aurotrone docs: /tmp/o/docs",
-    "Aurotrone source: /tmp/o",
+    "Aurotrone docs: /tmp/aurotrone/docs",
+    "Aurotrone source: /tmp/aurotrone",
   ]);
 });

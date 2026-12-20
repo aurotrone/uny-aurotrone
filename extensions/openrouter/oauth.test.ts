@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import type { ProviderAuthContext } from "o/plugin-sdk/plugin-entry";
-import * as providerAuth from "o/plugin-sdk/provider-auth";
-import * as oauth from "o/plugin-sdk/provider-auth-runtime";
-import * as oauthRuntime from "o/plugin-sdk/provider-oauth-runtime";
-import * as ssrf from "o/plugin-sdk/ssrf-runtime";
-import { oversizedJsonResponse } from "o/plugin-sdk/test-fixtures";
+import type { ProviderAuthContext } from "aurotrone/plugin-sdk/plugin-entry";
+import * as providerAuth from "aurotrone/plugin-sdk/provider-auth";
+import * as oauth from "aurotrone/plugin-sdk/provider-auth-runtime";
+import * as oauthRuntime from "aurotrone/plugin-sdk/provider-oauth-runtime";
+import * as ssrf from "aurotrone/plugin-sdk/ssrf-runtime";
+import { oversizedJsonResponse } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createOpenRouterOAuthAuthMethod } from "./oauth.js";
 

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { resolveExecCommandHighlighting } from "./exec-command-highlighting.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 
-function configWithAgent(globalValue?: boolean, agentValue?: boolean): OConfig {
+function configWithAgent(globalValue?: boolean, agentValue?: boolean): AurotroneConfig {
   return {
     tools: { exec: { commandHighlighting: globalValue } },
     agents: {
@@ -17,7 +17,7 @@ describe("resolveExecCommandHighlighting", () => {
   });
 
   it("reads global exec commandHighlighting", () => {
-    const config = { tools: { exec: { commandHighlighting: true } } } satisfies OConfig;
+    const config = { tools: { exec: { commandHighlighting: true } } } satisfies AurotroneConfig;
     expect(resolveExecCommandHighlighting({ config })).toBe(true);
   });
 
@@ -33,7 +33,7 @@ describe("resolveExecCommandHighlighting", () => {
     const config = {
       tools: { exec: { commandHighlighting: true } },
       agents: { entries: { alpha: {} } },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     expect(resolveExecCommandHighlighting({ config, agentId: "alpha" })).toBe(true);
   });
 

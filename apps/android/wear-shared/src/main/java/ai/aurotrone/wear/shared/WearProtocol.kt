@@ -1,4 +1,4 @@
-package ai.o.wear.shared
+package ai.aurotrone.wear.shared
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -15,13 +15,13 @@ import java.security.MessageDigest
 
 object WearProtocol {
   const val VERSION = 1
-  const val REQUEST_PATH = "/o/wear/v1/request"
-  const val RESPONSE_PATH = "/o/wear/v1/response"
-  const val EVENT_PATH = "/o/wear/v1/event"
-  const val LEGACY_REALTIME_AUDIO_CHANNEL_PATH = "/o/wear/v1/realtime/audio"
-  const val REALTIME_AUDIO_CHANNEL_PATH_PREFIX = "/o/wear/v1/realtime/audio/"
-  const val PHONE_CAPABILITY = "o_phone_proxy_v1"
-  const val WATCH_CAPABILITY = "o_wear_companion_v1"
+  const val REQUEST_PATH = "/aurotrone/wear/v1/request"
+  const val RESPONSE_PATH = "/aurotrone/wear/v1/response"
+  const val EVENT_PATH = "/aurotrone/wear/v1/event"
+  const val LEGACY_REALTIME_AUDIO_CHANNEL_PATH = "/aurotrone/wear/v1/realtime/audio"
+  const val REALTIME_AUDIO_CHANNEL_PATH_PREFIX = "/aurotrone/wear/v1/realtime/audio/"
+  const val PHONE_CAPABILITY = "aurotrone_phone_proxy_v1"
+  const val WATCH_CAPABILITY = "aurotrone_wear_companion_v1"
 
   // MessageClient has a 100 KiB ceiling. Keep headroom for transport metadata and
   // force transcript pagination instead of depending on an edge-sized message.

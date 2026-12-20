@@ -1,24 +1,24 @@
 import {
   resolveStateDir,
   resolveUserPath,
-} from "o/plugin-sdk/memory-core-host-engine-foundation";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
 import type {
-  readOAgentDatabaseIdentity,
-  openOAgentSqliteWorkerStoreV2,
-} from "o/plugin-sdk/sqlite-runtime";
+  readAurotroneAgentDatabaseIdentity,
+  openAurotroneAgentSqliteWorkerStoreV2,
+} from "aurotrone/plugin-sdk/sqlite-runtime";
 import type { MemoryDatabaseFacts } from "./manager-retrieval-read.js";
 
 export type MemoryDatabaseAdmission = {
   engine?: "postgres";
   hasIndex: boolean;
   ftsAvailable: boolean;
-  identity?: ReturnType<typeof readOAgentDatabaseIdentity>;
+  identity?: ReturnType<typeof readAurotroneAgentDatabaseIdentity>;
   facts?: MemoryDatabaseFacts;
 };
 
 export type MemoryDatabaseOpenOptions = {
   agentId: string;
-  writeOptions: Parameters<typeof openOAgentSqliteWorkerStoreV2>[0] & { path: string };
+  writeOptions: Parameters<typeof openAurotroneAgentSqliteWorkerStoreV2>[0] & { path: string };
   readOnly: boolean;
   allowExtension: boolean;
   maintenanceSource?: import("./manager-database-context.js").MemoryIndexDatabase;

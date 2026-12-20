@@ -22,7 +22,7 @@ function result(id: string, synthetic = false): Extract<AgentMessage, { role: "t
     toolName: "read",
     content: [{ type: "text", text: synthetic ? "missing" : "output" }],
     isError: synthetic,
-    ...(synthetic ? { details: { oSyntheticMissingToolResult: true } } : {}),
+    ...(synthetic ? { details: { aurotroneSyntheticMissingToolResult: true } } : {}),
     timestamp: 0,
   };
 }

@@ -45,8 +45,8 @@ function ThemeModeToggle(props: {
     t(`common.${props.mode === "system" ? "system" : props.mode === "light" ? "light" : "dark"}`);
   const tooltip = () => t("common.colorModeOption", { mode: label() });
   return (
-    <o-theme-mode-toggle style={{ display: "contents" }}>
-      <o-tooltip prop:content={tooltip()}>
+    <aurotrone-theme-mode-toggle style={{ display: "contents" }}>
+      <aurotrone-tooltip prop:content={tooltip()}>
         <button
           {...props.menuAttributes}
           type="button"
@@ -67,15 +67,15 @@ function ThemeModeToggle(props: {
             name={props.mode === "system" ? "monitor" : props.mode === "light" ? "sun" : "moon"}
           />
         </button>
-      </o-tooltip>
-    </o-theme-mode-toggle>
+      </aurotrone-tooltip>
+    </aurotrone-theme-mode-toggle>
   );
 }
 
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "o-theme-mode-toggle": HTMLAttributes<HTMLElement>;
+      "aurotrone-theme-mode-toggle": HTMLAttributes<HTMLElement>;
     }
   }
 }
@@ -284,9 +284,9 @@ export function renderSidebarIdentityMenu(params: SidebarIdentityMenuParams): So
     id: "footer-separator",
     content: <div class="sidebar-customize-menu__separator" role="separator" />,
   };
-  const oIdentity = () => params.extension?.identity;
+  const aurotroneIdentity = () => params.extension?.identity;
   const profileName = () =>
-    oIdentity()?.name ??
+    aurotroneIdentity()?.name ??
     params.profileViewer?.name ??
     params.profileViewer?.email ??
     t("nav.owner");
@@ -298,15 +298,15 @@ export function renderSidebarIdentityMenu(params: SidebarIdentityMenuParams): So
   }));
   const profileAvatar = (
     <span class="sidebar-identity-menu__avatar" aria-hidden="true">
-      {oIdentity() ? (
-        <span class="sidebar-o-id__initial">{profileName().slice(0, 1).toUpperCase()}</span>
+      {aurotroneIdentity() ? (
+        <span class="sidebar-aurotrone-id__initial">{profileName().slice(0, 1).toUpperCase()}</span>
       ) : (
-        <o-viewer-avatar prop:user={avatarUser()} variant="footer" />
+        <aurotrone-viewer-avatar prop:user={avatarUser()} variant="footer" />
       )}
     </span>
   );
   const profileEmail = () =>
-    oIdentity()?.detail ??
+    aurotroneIdentity()?.detail ??
     (params.profileViewer?.email && params.profileViewer.email !== profileName()
       ? params.profileViewer.email
       : null);
@@ -334,7 +334,7 @@ export function renderSidebarIdentityMenu(params: SidebarIdentityMenuParams): So
       },
       ...(params.extension?.entries ?? []),
       ...(gateways ? [gatewayTitle, gateways, gatewaySeparator] : []),
-      ...(!document.documentElement.classList.contains("o-native-macos")
+      ...(!document.documentElement.classList.contains("aurotrone-native-macos")
         ? [renderSidebarMenuAction("command:apps", t("agentChip.getApps"), "layoutGrid")]
         : []),
       appSeparator,

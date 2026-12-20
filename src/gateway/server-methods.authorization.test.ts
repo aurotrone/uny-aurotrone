@@ -12,7 +12,7 @@ import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { setActivePluginRegistry } from "../plugins/runtime.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import type * as UserProfileEmail from "../state/user-profile-email.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   authorizationClient as clientFor,
   startAuthorizationRequest as dispatch,
@@ -84,7 +84,7 @@ describe("gateway method authorization", () => {
     async (scope) => {
       const handler = vi.fn<GatewayRequestHandler>(({ respond: reply }) => reply(true, {}));
       const { request, respond } = dispatch(
-        "o.setup.runtime.start",
+        "aurotrone.setup.runtime.start",
         {
           sessionId: "runtime-consent",
           agentId: "research",
@@ -93,7 +93,7 @@ describe("gateway method authorization", () => {
         },
         {
           client: clientFor("runtime-operator", [scope]),
-          extraHandlers: { "o.setup.runtime.start": handler },
+          extraHandlers: { "aurotrone.setup.runtime.start": handler },
         },
       );
       await request;
@@ -147,7 +147,7 @@ describe("gateway method authorization", () => {
     { phase: "before response", change: "replacement" },
     { phase: "before response", change: "reassignment" },
   ] as const)("rejects a session $change $phase", async ({ phase, change }) => {
-    await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       setRuntimeConfigSnapshot({});
       const sessionKey = "agent:main:commit-bound-authorization";
       await upsertSessionEntryCore(
@@ -275,7 +275,7 @@ describe("gateway method authorization", () => {
   });
 
   it("authorizes lifecycle targets from each method's protocol shape", async () => {
-    await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       setRuntimeConfigSnapshot({});
       const sessionKey = "agent:main:lifecycle-authorization-target";
       await upsertSessionEntryCore(

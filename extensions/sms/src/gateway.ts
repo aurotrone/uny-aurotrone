@@ -1,11 +1,11 @@
-import type { ChannelAccountSnapshot } from "o/plugin-sdk/channel-contract";
-import { waitUntilAbort } from "o/plugin-sdk/channel-outbound";
+import type { ChannelAccountSnapshot } from "aurotrone/plugin-sdk/channel-contract";
+import { waitUntilAbort } from "aurotrone/plugin-sdk/channel-outbound";
 import {
   channelBlockedPatch,
   channelReadyPatch,
   channelStoppedPatch,
-} from "o/plugin-sdk/gateway-runtime";
-import { registerPluginHttpRoute } from "o/plugin-sdk/webhook-ingress";
+} from "aurotrone/plugin-sdk/gateway-runtime";
+import { registerPluginHttpRoute } from "aurotrone/plugin-sdk/webhook-ingress";
 import { createSmsIngressSpool, type SmsIngressLog } from "./ingress-spool.js";
 import { resolveTwilioStatusCallbackUrl } from "./public-webhook-url.js";
 import type { ResolvedSmsAccount } from "./types.js";

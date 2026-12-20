@@ -12,7 +12,7 @@ extension ChatSessionSidebar {
                     Text("New Thread")
                     Spacer(minLength: 4)
                     Text(verbatim: "⌘N")
-                        .font(OChatTypography.caption)
+                        .font(AurotroneChatTypography.caption)
                         .foregroundStyle(.tertiary)
                 }
                 .padding(.leading, 12)
@@ -39,7 +39,7 @@ extension ChatSessionSidebar {
                 }
             }
         }
-        .font(OChatTypography.body(size: 13, weight: .medium, relativeTo: .body))
+        .font(AurotroneChatTypography.body(size: 13, weight: .medium, relativeTo: .body))
         .buttonStyle(.plain)
         .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 10))
         .overlay {
@@ -52,11 +52,11 @@ extension ChatSessionSidebar {
     func threadsHeading(ownership: ChatSidebarOwnership) -> some View {
         HStack(alignment: .firstTextBaseline) {
             Text("Threads")
-                .font(OChatTypography.body(size: 12, weight: .semibold, relativeTo: .body))
+                .font(AurotroneChatTypography.body(size: 12, weight: .semibold, relativeTo: .body))
             Spacer(minLength: 8)
             Text(verbatim: self.showsAllAgents ? String(localized: "All agents") :
                 self.viewModel.selectedAgent?.displayName ?? self.viewModel.selectedAgentID ?? "")
-                .font(OChatTypography.caption)
+                .font(AurotroneChatTypography.caption)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
             Button { self.isPresentingFilters.toggle() } label: {
@@ -66,7 +66,7 @@ extension ChatSessionSidebar {
                         Text(self.filterOptions.filterCount, format: .number).monospacedDigit()
                     }
                 }
-                .font(OChatTypography.caption)
+                .font(AurotroneChatTypography.caption)
                 .foregroundStyle(.secondary)
                 .frame(minWidth: 22, minHeight: 22)
                 .contentShape(Rectangle())
@@ -92,7 +92,7 @@ extension ChatSessionSidebar {
         .accessibilityElement(children: .contain)
     }
 
-    func agentRow(_ agent: OChatAgentChoice, now: Date) -> some View {
+    func agentRow(_ agent: AurotroneChatAgentChoice, now: Date) -> some View {
         let isSelected = agent.id.lowercased() == self.viewModel.selectedAgentID
         let summary = ChatSessionSidebarModel.agentSummary(
             for: agent.id, sessions: self.viewModel.sessions, now: now.timeIntervalSince1970 * 1000)
@@ -111,22 +111,22 @@ extension ChatSessionSidebar {
                     ChatSidebarAgentAvatar(agent: agent, size: 24)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: agent.displayName)
-                            .font(OChatTypography.body(
+                            .font(AurotroneChatTypography.body(
                                 size: 13,
                                 weight: isSelected ? .medium : .regular,
                                 relativeTo: .body))
                             .lineLimit(1)
                         if self.viewModel.healthOK, let summary, let activity = summary.activity {
                             Label(self.agentSubtitle(summary, activity: activity), systemImage: activity.symbol)
-                                .font(OChatTypography.body(size: 10, weight: .regular, relativeTo: .caption))
-                                .foregroundStyle(summary.attentionCount > 0 ? OChatTheme.warning : .secondary)
+                                .font(AurotroneChatTypography.body(size: 10, weight: .regular, relativeTo: .caption))
+                                .foregroundStyle(summary.attentionCount > 0 ? AurotroneChatTheme.warning : .secondary)
                                 .lineLimit(1)
                         }
                     }
                     Spacer(minLength: 0)
                     if let unread = summary?.unreadCount, unread > 0 {
                         Text(unread, format: .number)
-                            .font(OChatTypography.body(size: 10, weight: .semibold, relativeTo: .caption))
+                            .font(AurotroneChatTypography.body(size: 10, weight: .semibold, relativeTo: .caption))
                             .monospacedDigit()
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
@@ -172,7 +172,7 @@ extension ChatSessionSidebar {
 }
 
 struct ChatSidebarAgentAvatar: View {
-    let agent: OChatAgentChoice
+    let agent: AurotroneChatAgentChoice
     var size: CGFloat = 28
     @Environment(\.sidebarAgentAvatarProvider) private var provider
     @State private var image: NSImage?
@@ -191,7 +191,7 @@ struct ChatSidebarAgentAvatar: View {
                 Image(nsImage: image).resizable().scaledToFill()
             } else {
                 Text(verbatim: self.agent.avatarText)
-                    .font(OChatTypography.navigationAvatar(size: self.size * 0.5))
+                    .font(AurotroneChatTypography.navigationAvatar(size: self.size * 0.5))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
@@ -204,7 +204,7 @@ struct ChatSidebarAgentAvatar: View {
             self.image = nil
             self.loadedRequest = nil
             guard let provider, let source = request.source else { return }
-            let data: Data? = if let inline = OSidebarAgentAvatarSource.inlineData(source) {
+            let data: Data? = if let inline = AurotroneSidebarAgentAvatarSource.inlineData(source) {
                 inline
             } else {
                 await provider.transport.loadSidebarAgentAvatar(source)

@@ -18,32 +18,32 @@ import { addSessionMember, removeSessionMember } from "../config/sessions/sessio
 import { sessionStoreLane } from "../config/sessions/session-transcript-worker-resources.js";
 import * as workerResources from "../config/sessions/session-transcript-worker-resources.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { readDatabaseIdentityBirthtime } from "../infra/sqlite-worker-identity.js";
 import * as worker from "../infra/sqlite-worker-store.js";
 import { DEFAULT_WORKER_PENDING_TASKS } from "../infra/worker-task-capacity.js";
 import * as logging from "../logging/logger.js";
 import { sessionChanges, type SessionRowChange } from "../sessions/session-row-changes.js";
-import { prepareOAgentDatabaseRegistrySnapshotRead } from "../state/o-agent-db-registry-listing.js";
+import { prepareAurotroneAgentDatabaseRegistrySnapshotRead } from "../state/aurotrone-agent-db-registry-listing.js";
 import {
-  registerOAgentDatabase,
-  unregisterOAgentDatabase,
-} from "../state/o-agent-db-registry.js";
+  registerAurotroneAgentDatabase,
+  unregisterAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db-registry.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-  resolveOAgentSqlitePath,
-  runOAgentWriteTransaction,
-} from "../state/o-agent-db.js";
-import { prepareOAgentDatabaseExecution } from "../state/o-agent-execution.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+  resolveAurotroneAgentSqlitePath,
+  runAurotroneAgentWriteTransaction,
+} from "../state/aurotrone-agent-db.js";
+import { prepareAurotroneAgentDatabaseExecution } from "../state/aurotrone-agent-execution.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { authorizePreparedSessionMutation } from "./session-sharing-policy.js";
 import { prepareSessionMutationFacts } from "./session-sharing-preparation.js";
 import { captureSessionMutationRouting } from "./session-sharing-routing.js";
@@ -55,8 +55,8 @@ afterEach(() => vi.restoreAllMocks());
 const unavailableMessage =
   "Session access facts are unavailable; retry after session storage is ready.";
 
-const it = baseIt.extend<{ state: OTestState; harness: ReturnType<typeof sharingHarness> }>({
-  state: async ({ task: _task }, use) => withOTestState({ scenario: "minimal" }, use),
+const it = baseIt.extend<{ state: AurotroneTestState; harness: ReturnType<typeof sharingHarness> }>({
+  state: async ({ task: _task }, use) => withAurotroneTestState({ scenario: "minimal" }, use),
   harness: async ({ state }, use) => {
     const storePath = state.statePath("sessions.sqlite");
     const cfg = {
@@ -94,15 +94,15 @@ it("reuses a published routing revision and rejects a same-object route change a
 });
 
 function sharingHarness(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   sessionKey: string,
   storePath: string,
   agentId = "main",
 ) {
   const scope = { agentId, sessionKey, storePath };
   const request = { cfg, sessionKey, agentId };
-  const transaction = (run: Parameters<typeof runOAgentWriteTransaction>[0]) =>
-    runOAgentWriteTransaction(run, { agentId, path: storePath });
+  const transaction = (run: Parameters<typeof runAurotroneAgentWriteTransaction>[0]) =>
+    runAurotroneAgentWriteTransaction(run, { agentId, path: storePath });
   return {
     cfg,
     sessionKey,
@@ -246,7 +246,7 @@ it("joins an already-opening first-use creator before capturing its registry wit
     await release.promise;
     return open(...args);
   });
-  const opening = prepareOAgentDatabaseExecution(
+  const opening = prepareAurotroneAgentDatabaseExecution(
     { agentId: "main", path: storePath, env: state.env },
     () => {},
   );
@@ -264,7 +264,7 @@ it("joins an already-opening first-use creator before capturing its registry wit
           outer: outer?.name === "SessionMutationFactsUnavailableError",
           cause: cause?.name === "AgentDatabaseRegistryChangedError",
           owner: outer?.stack?.includes("session-sharing-preparation.ts") === true,
-          registry: cause?.stack?.includes("o-agent-db-registry-listing.ts") === true,
+          registry: cause?.stack?.includes("aurotrone-agent-db-registry-listing.ts") === true,
         },
       });
       throw error;
@@ -289,8 +289,8 @@ it("discovers sharing facts after an already-opening writer publishes registrati
 }) => {
   const { cfg, storePath } = harness;
   harness.write({ sessionId: "opening-writer", updatedAt: 1 });
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
   await closeStateDatabaseForTest();
   const entered = createDeferred();
   const release = createDeferred();
@@ -300,7 +300,7 @@ it("discovers sharing facts after an already-opening writer publishes registrati
     await release.promise;
     return open(...args);
   });
-  const opening = prepareOAgentDatabaseExecution(
+  const opening = prepareAurotroneAgentDatabaseExecution(
     { agentId: "main", path: storePath, env: state.env },
     () => {},
   );
@@ -324,10 +324,10 @@ it("qualifies a cold registration that begins after inventory preparation", asyn
 }) => {
   const { cfg, storePath } = harness;
   harness.write({ sessionId: "late-cold-writer", updatedAt: 1 });
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
   await closeStateDatabaseForTest();
-  await prepareOAgentDatabaseRegistrySnapshotRead({ env: state.env }).read();
+  await prepareAurotroneAgentDatabaseRegistrySnapshotRead({ env: state.env }).read();
   const entered = createDeferred();
   const release = createDeferred();
   const discover = workerResources.prepareSessionStoreCandidatesInWorker;
@@ -341,10 +341,10 @@ it("qualifies a cold registration that begins after inventory preparation", asyn
   );
   const pending = harness.prepare();
   void pending.catch(() => {});
-  let opening: ReturnType<typeof prepareOAgentDatabaseExecution> | undefined;
+  let opening: ReturnType<typeof prepareAurotroneAgentDatabaseExecution> | undefined;
   try {
     await withinTest(entered.promise, signal);
-    opening = prepareOAgentDatabaseExecution(
+    opening = prepareAurotroneAgentDatabaseExecution(
       { agentId: "main", path: storePath, env: state.env },
       () => {},
     );
@@ -358,7 +358,7 @@ it("qualifies a cold registration that begins after inventory preparation", asyn
           outer: outer?.name === "SessionMutationFactsUnavailableError",
           cause: cause?.name === "AgentDatabaseRegistryChangedError",
           owner: outer?.stack?.includes("session-sharing-preparation.ts") === true,
-          registry: cause?.stack?.includes("o-agent-db-registry-listing.ts") === true,
+          registry: cause?.stack?.includes("aurotrone-agent-db-registry-listing.ts") === true,
         },
       });
       throw error;
@@ -570,11 +570,11 @@ it.for([
   async ([kind, readyAgentId], { state, signal }) => {
     const storePath =
       kind === "per-agent"
-        ? resolveOAgentSqlitePath({ agentId: "main", env: state.env })
+        ? resolveAurotroneAgentSqlitePath({ agentId: "main", env: state.env })
         : state.statePath("shared-acquisition.sqlite");
     const agentId = kind === "shared" ? "ops" : "main";
     if (kind === "shared") {
-      openOAgentDatabase({ agentId: "main", path: storePath, env: state.env });
+      openAurotroneAgentDatabase({ agentId: "main", path: storePath, env: state.env });
     }
     const cfg = {
       agents: { entries: { main: {}, ops: {}, other: {} } },
@@ -625,7 +625,7 @@ it.for(["unknown", "rollback", "other", "ops", "main"] as const)(
   async (change, { state }) => {
     const storePath = state.statePath("shared.sqlite");
     const registration = { agentId: "main", path: storePath, env: state.env };
-    openOAgentDatabase(registration);
+    openAurotroneAgentDatabase(registration);
     const cfg = { agents: { entries: { ops: {} } }, session: { store: storePath } };
     const harness = sharingHarness(cfg, "agent:ops:registry-sharing", storePath, "ops");
     harness.write(restrictedEntry("registry-sharing", "first"));
@@ -634,9 +634,9 @@ it.for(["unknown", "rollback", "other", "ops", "main"] as const)(
       sessionChanges.emit({ all: true, scope: "stores" });
     } else if (change === "rollback") {
       expect(() =>
-        runOStateWriteTransaction(
+        runAurotroneStateWriteTransaction(
           () => {
-            unregisterOAgentDatabase(registration);
+            unregisterAurotroneAgentDatabase(registration);
             throw new Error("Synthetic registry rollback");
           },
           { env: state.env },
@@ -659,11 +659,11 @@ it("retains missing-session facts through empty database creation, but not a new
   const cfg = { agents: { entries: { main: {} } } };
   await state.writeConfig(cfg);
   setRuntimeConfigSnapshot(cfg);
-  const storePath = resolveOAgentSqlitePath({ agentId: "main", env: state.env });
+  const storePath = resolveAurotroneAgentSqlitePath({ agentId: "main", env: state.env });
   const harness = sharingHarness(cfg, "agent:main:first-chat", storePath);
   using prepared = releasing(await harness.prepareMissing());
   expect(prepared.readCurrent(cfg).target).toBeNull();
-  await prepareOAgentDatabaseExecution(
+  await prepareAurotroneAgentDatabaseExecution(
     { agentId: "main", path: storePath, env: state.env },
     () => {},
   );
@@ -675,12 +675,12 @@ it("retains missing-session facts through empty database creation, but not a new
 it("keeps the first global turn bound to its database when another agent becomes ready", async ({
   state,
 }) => {
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: { ownership: "explicit", entries: { main: {}, work: {} } },
     session: { scope: "global" },
   };
-  const storePath = resolveOAgentSqlitePath({ agentId: "main", env: state.env });
-  openOAgentDatabase({ agentId: "main", path: storePath, env: state.env });
+  const storePath = resolveAurotroneAgentSqlitePath({ agentId: "main", env: state.env });
+  openAurotroneAgentDatabase({ agentId: "main", path: storePath, env: state.env });
   using prepared = releasing(await sharingHarness(cfg, "global", storePath).prepareMissing());
   sessionChanges.emit({ all: true, scope: { agentId: "work", topology: true } });
   expect(prepared.readCurrent(cfg)).toMatchObject({ sourceAgentId: "main", target: null });
@@ -703,20 +703,20 @@ it("invalidates absent shared-store facts when another physical owner becomes av
 it("does not discover registry-only retired stores outside captured roots", async ({ state }) => {
   const storePath = state.statePath("external-retired.sqlite");
   const registration = { agentId: "retired", path: storePath, env: state.env };
-  openOAgentDatabase(registration);
+  openAurotroneAgentDatabase(registration);
   const cfg = { agents: { entries: { main: {} } } };
   const harness = sharingHarness(cfg, "agent:retired:external", storePath, "retired");
   harness.write(restrictedEntry("external-retired", "first"));
   using prepared = releasing(await harness.prepareMissing());
   expect(prepared.readCurrent(cfg).target).toBeNull();
-  unregisterOAgentDatabase(registration);
+  unregisterAurotroneAgentDatabase(registration);
   expect(prepared.readCurrent(cfg).target).toBeNull();
 });
 
 it.for(["main", "research"])(
   "retains %s mutation facts across agent roster publications",
   async (agentId, { state }) => {
-    const storePath = resolveOAgentSqlitePath({ agentId, env: state.env });
+    const storePath = resolveAurotroneAgentSqlitePath({ agentId, env: state.env });
     const cfg = { agents: { entries: { [agentId]: {} } } };
     const harness = sharingHarness(cfg, `agent:${agentId}:roster-sharing`, storePath, agentId);
     harness.write(restrictedEntry("unaffected", "first"));
@@ -801,7 +801,7 @@ it("publishes durable sharing facts before observers", async ({ harness }) => {
     expect(observationErrors).toEqual([expect.objectContaining({ message: unavailableMessage })]);
     using replacementRead = releasing(await harness.prepare());
     expect(replacementRead.readCurrent(cfg).target.entry.sessionId).toBe("replacement-session");
-    await closeOAgentDatabaseByPathAsync(databasePath, target.agentId);
+    await closeAurotroneAgentDatabaseByPathAsync(databasePath, target.agentId);
     expect(() => replacementRead.readCurrent(cfg)).toThrow(unavailableMessage);
     read.release();
     read.release();
@@ -853,7 +853,7 @@ it.for([
           } else if (change === "membership") {
             await removeSessionMember(scope, "requester");
           } else if (change === "retirement") {
-            await closeOAgentDatabaseByPathAsync(storePath, "main");
+            await closeAurotroneAgentDatabaseByPathAsync(storePath, "main");
           } else if (change === "lifecycle" || change === "replacement") {
             harness.commit(
               {
@@ -951,7 +951,7 @@ it.for(["pending", "prepared"] as const)(
         { agentId: "main", sessionKey, storePath },
         restrictedEntry("identical", "same"),
       );
-      await closeOAgentDatabaseByPathAsync(storePath, "main");
+      await closeAurotroneAgentDatabaseByPathAsync(storePath, "main");
     }
     const ready = createDeferred();
     const pending = prepareSessionMutationFacts({
@@ -966,7 +966,7 @@ it.for(["pending", "prepared"] as const)(
     }
     fs.renameSync(original, state.statePath("retired.sqlite"));
     fs.renameSync(replacement, original);
-    registerOAgentDatabase({ agentId: "main", path: original, env: state.env });
+    registerAurotroneAgentDatabase({ agentId: "main", path: original, env: state.env });
     ready.resolve();
     if (prepared) {
       expect(() => prepared.readCurrent(cfg)).toThrow(unavailableMessage);

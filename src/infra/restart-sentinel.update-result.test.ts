@@ -1,8 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
@@ -56,15 +56,15 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
     cleanup();
   }),
 );
-const env = { AUROTRONE_STATE_DIR: tempDirs.make("o-sentinel-update-result-") };
+const env = { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-sentinel-update-result-") };
 
 beforeAll(() => {
   createUpdateRun({ trigger: "cli" }, { env });
 });
 
 async function withRestartSentinelStateDir(run: () => Promise<void>): Promise<void> {
-  const { db } = openOStateDatabase({ env });
-  const stateDb = getNodeSqliteKysely<OStateKyselyDatabase>(db);
+  const { db } = openAurotroneStateDatabase({ env });
+  const stateDb = getNodeSqliteKysely<AurotroneStateKyselyDatabase>(db);
   executeSqliteQuerySync(db, stateDb.deleteFrom("gateway_restart_sentinel"));
   executeSqliteQuerySync(db, stateDb.deleteFrom("update_runs"));
   await withEnvAsync(env, run);
@@ -376,7 +376,7 @@ describe("control-plane update restart sentinel", () => {
               {
                 name: "post-install doctor",
                 command: "aurotrone doctor",
-                cwd: "/tmp/o",
+                cwd: "/tmp/aurotrone",
                 durationMs: 1,
                 exitCode: 86,
                 advisory: {
@@ -449,10 +449,10 @@ describe("control-plane update restart sentinel", () => {
           result,
           meta: { sessionKey: "agent:main:main" },
         });
-        const { db } = openOStateDatabase();
+        const { db } = openAurotroneStateDatabase();
         const row = executeSqliteQueryTakeFirstSync(
           db,
-          getNodeSqliteKysely<OStateKyselyDatabase>(db)
+          getNodeSqliteKysely<AurotroneStateKyselyDatabase>(db)
             .selectFrom("gateway_restart_sentinel")
             .select("stats_json")
             .where("sentinel_key", "=", "current"),
@@ -535,7 +535,7 @@ describe("control-plane update restart sentinel", () => {
       runId: "ab186c13-181b-4cf7-a882-c179928539e6",
       status: "ok" as const,
       mode: "npm" as const,
-      root: "/tmp/o",
+      root: "/tmp/aurotrone",
       before: { version: "2026.4.23" },
       after: { version: "2026.4.24" },
       steps: [],

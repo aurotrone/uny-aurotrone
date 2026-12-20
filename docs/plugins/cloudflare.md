@@ -17,7 +17,7 @@ or move existing data.
 ## Create a bucket and credentials
 
 1. In the Cloudflare dashboard, open **R2 object storage** and create a private
-   bucket, such as `o-artifacts`. Bucket names must contain 3–63 lowercase
+   bucket, such as `aurotrone-artifacts`. Bucket names must contain 3–63 lowercase
    letters, digits, or hyphens, and cannot begin or end with a hyphen.
 2. Record your Cloudflare account ID and the bucket's jurisdiction, if any.
 3. From R2's **Account Details**, select **Manage** next to **API Tokens**, then
@@ -47,7 +47,7 @@ Add this to your Aurotrone config, replacing the example account ID and bucket:
         provider: "r2",
         settings: {
           accountId: "00000000000000000000000000000000",
-          bucket: "o-artifacts",
+          bucket: "aurotrone-artifacts",
           prefix: "aurotrone",
           accessKeyId: {
             source: "env",
@@ -93,8 +93,8 @@ aurotrone storage list --json
 ```
 
 Initialization writes the location marker at
-`o/o-storage.json` for the example above. The displayed target is
-`r2://o-artifacts/o`. A successful test confirms that it wrote, read,
+`aurotrone/aurotrone-storage.json` for the example above. The displayed target is
+`r2://aurotrone-artifacts/aurotrone`. A successful test confirms that it wrote, read,
 verified, and deleted its check object; add `--json` for `state: "ok"`.
 Keep the marker and encryption passphrase: losing either can make encrypted
 objects unreadable. R2 health checks verify bucket access without reporting free

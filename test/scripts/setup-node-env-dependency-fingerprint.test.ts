@@ -174,7 +174,7 @@ it("rejects unmerged index inputs", () => {
 });
 
 function createFingerprintFixture() {
-  const root = tempDirs.make("o-dependency-fingerprint-");
+  const root = tempDirs.make("aurotrone-dependency-fingerprint-");
   const run = (command: string, args: string[], input?: string) =>
     execFileSync(command, args, {
       cwd: root,

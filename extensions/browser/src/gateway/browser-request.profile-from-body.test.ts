@@ -41,13 +41,13 @@ vi.mock("../browser-runtime-state.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../browser-runtime-state.js")>()),
   getOptionalBrowserStateRuntime: m.runtime,
 }));
-vi.mock("o/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/runtime-config-snapshot")>()),
+vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")>()),
   readRuntimeConfig: m.config,
   loadConfig: m.config,
 }));
-vi.mock("o/plugin-sdk/gateway-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/gateway-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/gateway-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/gateway-runtime")>()),
   isNodeCommandAllowed: m.allowed,
   resolveNodeCommandAllowlist: () => [],
 }));
@@ -69,7 +69,7 @@ const upload = {
   envelope: "browser-upload-v1",
   files: [{ name: "report.txt", contentBase64: "aGk=" }],
 };
-const uploadBody = { paths: ["/tmp/o/uploads/report.txt"], ref: "e12" };
+const uploadBody = { paths: ["/tmp/aurotrone/uploads/report.txt"], ref: "e12" };
 const dashboard = { sessionKey: "agent:main:browser-dashboard-proof", name: "service" };
 const click = { method: "POST", target: "node", body: { kind: "click", ref: "e1" } };
 const sessionKey = "agent:main:scope-a";
@@ -204,7 +204,7 @@ it("normalizes uploads before selecting their node command and preparing files",
   const { respond, nodeRegistry } = await runRequest("hooks/file-chooser/", {
     method: "POST",
     target: "node",
-    body: { paths: ["/tmp/o/uploads/report.txt"], ref: "e1" },
+    body: { paths: ["/tmp/aurotrone/uploads/report.txt"], ref: "e1" },
   });
   expect(nodeInvocation(nodeRegistry)).toMatchObject({
     command: "browser.proxy.upload.v1",
@@ -513,7 +513,7 @@ describe("session tab scope", () => {
         child,
         referenced,
         { targetId: "other-owned" },
-        { targetId: "outside-o" },
+        { targetId: "outside-aurotrone" },
         { targetId: "profile-collision", tabId: "t1" },
         { targetId: "node-collision", tabId: "t3" },
       ];

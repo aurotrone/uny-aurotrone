@@ -39,7 +39,7 @@ vi.mock("./command-rpc.js", async (importOriginal) => {
         const [{ projectCodexCatalogNativeResponse }, { sanitizeTerminalText }] = await Promise.all(
           [
             import("./session-catalog-native-projection.js"),
-            import("o/plugin-sdk/text-chunking"),
+            import("aurotrone/plugin-sdk/text-chunking"),
           ],
         );
         response = projectCodexCatalogNativeResponse(
@@ -66,6 +66,6 @@ vi.mock("./app-server/transcript-mirror.js", () => ({
   importCodexThreadHistoryToTranscript: transcriptMirrorMocks.importCodexThreadHistoryToTranscript,
 }));
 // mock-isolation: Shared owner preserves real exports with fresh command-resolution mocks.
-vi.mock("o/plugin-sdk/node-host", nodeHostMocks.mockRuntime);
+vi.mock("aurotrone/plugin-sdk/node-host", nodeHostMocks.mockRuntime);
 
 export { commandRpcMocks, pinnedConnectionMocks, transcriptMirrorMocks, nodeHostMocks };

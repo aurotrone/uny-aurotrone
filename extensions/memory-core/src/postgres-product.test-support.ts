@@ -1,21 +1,21 @@
 import { randomUUID } from "node:crypto";
 import { getEnvironmentData } from "node:worker_threads";
-import type { OConfig } from "o/plugin-sdk/memory-core-host-runtime-core";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/memory-core-host-runtime-core";
 import {
   resolveDatabaseFamilyEngines,
   withDatabaseEngineSelection,
-} from "o/plugin-sdk/plugin-state-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
 import pg from "pg";
 
 export function postgresProductScope(name: string) {
-  const configured = getEnvironmentData("o.test.workboard.connection");
+  const configured = getEnvironmentData("aurotrone.test.workboard.connection");
   const connection = typeof configured === "string" ? configured : undefined;
   const prefix = `${name}_${randomUUID().replaceAll("-", "").slice(0, 10)}`;
   const client = new pg.Client({ connectionString: connection });
   return {
     connection,
     connect: () => client.connect(),
-    select: <T>(run: () => T, config: OConfig = { database: { engine: "postgres" } }) =>
+    select: <T>(run: () => T, config: AurotroneConfig = { database: { engine: "postgres" } }) =>
       withDatabaseEngineSelection(
         {
           effectiveEngines: resolveDatabaseFamilyEngines(config),

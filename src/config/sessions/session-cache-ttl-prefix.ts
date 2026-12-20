@@ -136,7 +136,7 @@ export function readCacheTtlProjectionPrefix(
                     "event",
                   ),
                   "=",
-                  "o.cache-ttl",
+                  "aurotrone.cache-ttl",
                 ),
               ]),
             ]),

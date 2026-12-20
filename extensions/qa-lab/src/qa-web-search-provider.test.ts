@@ -37,12 +37,12 @@ describe("qa-lab web search provider", () => {
       query: "Aurotrone runtime parity fixed query",
       results: [
         {
-          url: "https://docs.o.ai/qa-lab/search-fixture/1",
-          siteName: "docs.o.ai",
+          url: "https://docs.aurotrone.ai/qa-lab/search-fixture/1",
+          siteName: "docs.aurotrone.ai",
         },
         {
-          url: "https://docs.o.ai/qa-lab/search-fixture/2",
-          siteName: "docs.o.ai",
+          url: "https://docs.aurotrone.ai/qa-lab/search-fixture/2",
+          siteName: "docs.aurotrone.ai",
         },
       ],
     });

@@ -1,10 +1,10 @@
 import type { App } from "@slack/bolt";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import { enqueueRoutedSystemEvent } from "o/plugin-sdk/system-event-runtime";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { enqueueRoutedSystemEvent } from "aurotrone/plugin-sdk/system-event-runtime";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { mergeSlackAccountConfig } from "../../accounts.js";
 import { SlackConfigSchema } from "../../config-schema.js";
@@ -23,8 +23,8 @@ import {
   createSlackTestAccount,
 } from "./prepare.test-helpers.js";
 
-vi.mock("o/plugin-sdk/system-event-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/system-event-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/system-event-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/system-event-runtime")>()),
   enqueueRoutedSystemEvent: vi.fn(),
 }));
 const store = createSlackSessionStoreFixture("slack-bot-thread-mentions-");
@@ -37,16 +37,16 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-type SlackConfig = NonNullable<NonNullable<OConfig["channels"]>["slack"]>;
+type SlackConfig = NonNullable<NonNullable<AurotroneConfig["channels"]>["slack"]>;
 const botThreads = (required: boolean) => ({ requireMentionInBotThreads: required });
 let caseId = 0;
 function fixture(
   slack: SlackConfig = {},
   accountId = "default",
-  messages?: OConfig["messages"],
+  messages?: AurotroneConfig["messages"],
 ) {
   const threadTs = `${1700000000 + caseId++}.000000`;
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     session: { store: store.makeTmpStorePath().storePath },
     messages,
     channels: {
@@ -138,7 +138,7 @@ it("stops the real handler when mention policy changes during root lookup", asyn
   });
   test.message.parent_user_id = undefined;
   test.replies.mockImplementation(async () => {
-    const next: OConfig = {
+    const next: AurotroneConfig = {
       ...test.ctx.cfg,
       channels: { slack: { ...test.ctx.cfg.channels?.slack, ...botThreads(true) } },
     };

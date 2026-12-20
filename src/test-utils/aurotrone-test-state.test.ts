@@ -15,14 +15,14 @@ import { runExclusiveSessionStoreWrite } from "../config/sessions/store-writer.j
 import { describeAdmittedDatabaseStores } from "../infra/database-engine/admitted-diagnostics.js";
 import * as nodeSqlite from "../infra/node-sqlite.js";
 import {
-  createOTestState as createTestState,
-  withOTestState as withTestState,
+  createAurotroneTestState as createTestState,
+  withAurotroneTestState as withTestState,
 } from "../plugin-sdk/test-state.js";
 import { trackAsyncWork } from "../shared/async-work-scope.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import * as agentDb from "../state/o-agent-db.js";
-import * as stateCache from "../state/o-state-db-cache.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import * as agentDb from "../state/aurotrone-agent-db.js";
+import * as stateCache from "../state/aurotrone-state-db-cache.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { captureFullEnv, setTestEnvValue, withEnv, withEnvAsync } from "./env.js";
 import * as sessionCleanup from "./session-state-cleanup.js";
 
@@ -310,11 +310,11 @@ it.each([
   "isolates agent selectors (agent=%s, apply=%s, override=%s)",
   async (agentEnv, applyEnv, override) => {
     const previous = {
-      AUROTRONE_AGENT_DIR: "/tmp/outside-o-agent",
+      AUROTRONE_AGENT_DIR: "/tmp/outside-aurotrone-agent",
       PI_CODING_AGENT_DIR: "/tmp/outside-legacy-agent",
     };
     const explicit = {
-      AUROTRONE_AGENT_DIR: "/tmp/explicit-o-agent",
+      AUROTRONE_AGENT_DIR: "/tmp/explicit-aurotrone-agent",
       PI_CODING_AGENT_DIR: "/tmp/explicit-legacy-agent",
     };
     await withEnvAsync(previous, async () => {
@@ -368,11 +368,11 @@ it.each(["state", "configured"])(
           syncExternalCli: false,
         }),
       );
-      const shared = openOStateDatabase({ env });
-      const agent = agentDb.openOAgentDatabase({
+      const shared = openAurotroneStateDatabase({ env });
+      const agent = agentDb.openAurotroneAgentDatabase({
         agentId: "main",
         env,
-        path: configured && path.join(configured, "o-agent.sqlite"),
+        path: configured && path.join(configured, "aurotrone-agent.sqlite"),
       });
       const authPath = authDb.resolveAuthProfileDatabasePath(authDir);
       openSpy.mockClear();
@@ -388,7 +388,7 @@ it.each(["state", "configured"])(
       const reader = result.value;
       const memory = memorySessionActorOwners.get({
         agentId: "main",
-        path: path.join(authDir, "incognito-o-agent.sqlite"),
+        path: path.join(authDir, "incognito-aurotrone-agent.sqlite"),
       });
       return { shared, agent, reader, memory };
     };
@@ -444,10 +444,10 @@ it.each(["state", "configured", "store", "sqlite"] as const)(
       agentId: "main",
       env: state.env,
       path:
-        location === "configured" ? state.path("configured", "o-agent.sqlite") : undefined,
+        location === "configured" ? state.path("configured", "aurotrone-agent.sqlite") : undefined,
     };
-    let agent = location === "sqlite" ? undefined : agentDb.openOAgentDatabase(options);
-    const shared = openOStateDatabase({ env: state.env });
+    let agent = location === "sqlite" ? undefined : agentDb.openAurotroneAgentDatabase(options);
+    const shared = openAurotroneStateDatabase({ env: state.env });
     const resumeReconcile = createDeferredCore();
     const entered = createDeferredCore();
     const pause = async () => {
@@ -471,7 +471,7 @@ it.each(["state", "configured", "store", "sqlite"] as const)(
         const write = async () => {
           await pause();
           if (location === "sqlite") {
-            agent = agentDb.openOAgentDatabase(options);
+            agent = agentDb.openAurotroneAgentDatabase(options);
           }
         };
         reconcile =
@@ -508,16 +508,16 @@ it.each(["state", "configured", "store", "sqlite"] as const)(
       for (const target of [state.root, agent.path, shared.path]) {
         await expectPathMissing(target);
       }
-      expect(agentDb.isOAgentDatabaseOpen(agent.path)).toBe(false);
+      expect(agentDb.isAurotroneAgentDatabaseOpen(agent.path)).toBe(false);
       expectOpen(false, agent.db, shared.db);
     } finally {
       operationSpy.mockRestore();
       resumeReconcile.resolve();
       await reconcile;
       if (agent) {
-        agentDb.closeOAgentDatabaseByPath(agent.path);
+        agentDb.closeAurotroneAgentDatabaseByPath(agent.path);
       }
-      stateCache.closeOStateDatabaseByPath(shared.path);
+      stateCache.closeAurotroneStateDatabaseByPath(shared.path);
       await cleanup;
     }
   },
@@ -543,8 +543,8 @@ it.each(["ordinary", "indeterminate", "caught indeterminate"] as const)(
         ownDatabaseRoot(root, state.stateDir);
         runtimePath = await state.writeText("runtime/entry.mjs", source);
         databases.push(
-          openOStateDatabase({ env: state.env }).db,
-          agentDb.openOAgentDatabase({ agentId: "main", env: state.env }).db,
+          openAurotroneStateDatabase({ env: state.env }).db,
+          agentDb.openAurotroneAgentDatabase({ agentId: "main", env: state.env }).db,
         );
         if (failure === "caught indeterminate") {
           await trackAsyncWork(async () => {

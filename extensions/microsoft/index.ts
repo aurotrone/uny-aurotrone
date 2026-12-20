@@ -1,4 +1,4 @@
-import { definePluginEntry } from "o/plugin-sdk/plugin-entry";
+import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
 import { buildMicrosoftSpeechProvider } from "./speech-provider.js";
 
 export default definePluginEntry({

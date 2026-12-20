@@ -29,14 +29,14 @@ it.each(["draft", "focus"])(
     props.messages = [
       {
         role: "assistant",
-        oAsyncDelivery: { itemId: "audience", questions: [{ title: "Which audience?" }] },
+        aurotroneAsyncDelivery: { itemId: "audience", questions: [{ title: "Which audience?" }] },
       },
     ];
     const read = async (collapsed: boolean | null) => {
       renderComposerInto(container, props);
       return waitForSolid(() => {
         const panel = container.querySelector<ChatQuestionPanel>(
-          "o-chat-question-panel",
+          "aurotrone-chat-question-panel",
         )?.props;
         expect(panel ? panel.model.collapsed : null).toBe(collapsed);
         return panel;

@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
-import { runRealtimeSttLiveTest } from "o/plugin-sdk/provider-test-contracts";
-import { createRealtimeTranscriptionWebSocketSession } from "o/plugin-sdk/realtime-transcription-session";
-import { isLiveTestEnabled } from "o/plugin-sdk/test-live";
+import { runRealtimeSttLiveTest } from "aurotrone/plugin-sdk/provider-test-contracts";
+import { createRealtimeTranscriptionWebSocketSession } from "aurotrone/plugin-sdk/realtime-transcription-session";
+import { isLiveTestEnabled } from "aurotrone/plugin-sdk/test-live";
 import { describe, expect, it } from "vitest";
 import { transcribeDeepgramAudio } from "./audio.js";
 import { buildDeepgramRealtimeTranscriptionProvider } from "./realtime-transcription-provider-factory.js";

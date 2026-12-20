@@ -1,5 +1,5 @@
-import { asNonArrayRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { withFetchPreconnect } from "o/plugin-sdk/test-env";
+import { asNonArrayRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { withFetchPreconnect } from "aurotrone/plugin-sdk/test-env";
 import { expect, it, vi } from "vitest";
 
 export function defineSearchContracts(

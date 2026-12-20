@@ -1,6 +1,6 @@
-import { textResult } from "o/plugin-sdk/tool-results";
+import { textResult } from "aurotrone/plugin-sdk/tool-results";
 import { Type } from "typebox";
-import type { AnyAgentTool, OPluginToolContext } from "../api.js";
+import type { AnyAgentTool, AurotronePluginToolContext } from "../api.js";
 import { VisitorAccessError } from "./errors.js";
 import { VISITOR_NOTE_MAX_CHARS } from "./grant-record.js";
 import { visitorRuntimeStore, type VisitorRuntime } from "./runtime.js";
@@ -77,7 +77,7 @@ const VisitorListParameters = Type.Object(
 );
 const VisitorListOutputSchema = Type.Union([visitorListDetailsSchema, visitorToolErrorSchema]);
 
-export function createVisitorTools(context: OPluginToolContext<2>): AnyAgentTool[] {
+export function createVisitorTools(context: AurotronePluginToolContext<2>): AnyAgentTool[] {
   let runtime = visitorRuntimeStore.tryGetRuntime();
   const assertCurrent = () => {
     context.assertInvocationCurrent();

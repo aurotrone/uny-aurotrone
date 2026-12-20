@@ -25,14 +25,14 @@ source "$REPO_PATH/scripts/lib/build-metadata.sh"
 source "$REPO_PATH/scripts/lib/host-timeout.sh"
 # shellcheck source=scripts/podman/common.sh
 source "$REPO_PATH/scripts/podman/common.sh"
-RUN_SCRIPT_SRC="$REPO_PATH/scripts/run-o-podman.sh"
-QUADLET_TEMPLATE="$REPO_PATH/scripts/podman/o.container.in"
+RUN_SCRIPT_SRC="$REPO_PATH/scripts/run-aurotrone-podman.sh"
+QUADLET_TEMPLATE="$REPO_PATH/scripts/podman/aurotrone.container.in"
 AUROTRONE_USER="$(id -un)"
 AUROTRONE_HOME="${HOME:-}"
 AUROTRONE_CONFIG_DIR="${AUROTRONE_CONFIG_DIR:-}"
 AUROTRONE_WORKSPACE_DIR="${AUROTRONE_WORKSPACE_DIR:-}"
-AUROTRONE_IMAGE="${AUROTRONE_PODMAN_IMAGE:-${AUROTRONE_IMAGE:-o:local}}"
-AUROTRONE_CONTAINER_NAME="${AUROTRONE_PODMAN_CONTAINER:-o}"
+AUROTRONE_IMAGE="${AUROTRONE_PODMAN_IMAGE:-${AUROTRONE_IMAGE:-aurotrone:local}}"
+AUROTRONE_CONTAINER_NAME="${AUROTRONE_PODMAN_CONTAINER:-aurotrone}"
 PLATFORM_NAME="$(uname -s 2>/dev/null || echo unknown)"
 HOST_GATEWAY_PORT="${AUROTRONE_PODMAN_GATEWAY_HOST_PORT:-${AUROTRONE_GATEWAY_PORT:-18789}}"
 QUADLET_GATEWAY_PORT="18789"
@@ -48,11 +48,11 @@ require_cmd() {
 
 run_podman_pull() {
   local image="$1"
-  o_host_timeout_cmd "$PODMAN_PULL_TIMEOUT" podman pull "$image"
+  aurotrone_host_timeout_cmd "$PODMAN_PULL_TIMEOUT" podman pull "$image"
 }
 
 run_podman_build() {
-  o_host_timeout_cmd "$PODMAN_BUILD_TIMEOUT" podman build "$@"
+  aurotrone_host_timeout_cmd "$PODMAN_BUILD_TIMEOUT" podman build "$@"
 }
 
 validate_container_name() {
@@ -166,8 +166,8 @@ ensure_private_existing_dir_owned_by_user "workspace directory" "$AUROTRONE_WORK
 AUROTRONE_IMAGE_APT_PACKAGES="${AUROTRONE_IMAGE_APT_PACKAGES-${AUROTRONE_DOCKER_APT_PACKAGES:-}}"
 AUROTRONE_IMAGE_PIP_PACKAGES="${AUROTRONE_IMAGE_PIP_PACKAGES:-}"
 BUILD_ARGS=()
-BUILD_GIT_COMMIT="$(o_resolve_git_commit "$REPO_PATH")"
-BUILD_TIMESTAMP="$(o_resolve_build_timestamp)"
+BUILD_GIT_COMMIT="$(aurotrone_resolve_git_commit "$REPO_PATH")"
+BUILD_TIMESTAMP="$(aurotrone_resolve_build_timestamp)"
 BUILD_ARGS+=(--build-arg "AUROTRONE_BUILD_TIMESTAMP=${BUILD_TIMESTAMP}")
 if [[ "$BUILD_GIT_COMMIT" =~ ^[0-9a-fA-F]{40}$ ]]; then
   BUILD_ARGS+=(--build-arg "GIT_COMMIT=${BUILD_GIT_COMMIT}")
@@ -235,7 +235,7 @@ seed_local_control_ui_origins "$CONFIG_JSON" "$SEED_GATEWAY_PORT"
 
 if [[ "$INSTALL_QUADLET" == true ]]; then
   QUADLET_DIR="$AUROTRONE_HOME/.config/containers/systemd"
-  QUADLET_DST="$QUADLET_DIR/o.container"
+  QUADLET_DST="$QUADLET_DIR/aurotrone.container"
   echo "Installing Quadlet to $QUADLET_DST ..."
   mkdir -p "$QUADLET_DIR"
   ensure_safe_existing_dir "quadlet directory" "$QUADLET_DIR"
@@ -254,11 +254,11 @@ if [[ "$INSTALL_QUADLET" == true ]]; then
 
   if command -v systemctl >/dev/null 2>&1; then
     echo "Reloading and starting user service..."
-    if systemctl --user daemon-reload && systemctl --user start o.service; then
+    if systemctl --user daemon-reload && systemctl --user start aurotrone.service; then
       echo "Quadlet installed and service started."
     else
       echo "Quadlet installed, but automatic start failed." >&2
-      echo "Try: systemctl --user daemon-reload && systemctl --user start o.service" >&2
+      echo "Try: systemctl --user daemon-reload && systemctl --user start aurotrone.service" >&2
       if command -v loginctl >/dev/null 2>&1; then
         echo "For boot persistence on headless hosts, you may also need: sudo loginctl enable-linger $(whoami)" >&2
       fi
@@ -272,6 +272,6 @@ fi
 
 echo
 echo "Next:"
-echo "  ./scripts/run-o-podman.sh launch"
-echo "  ./scripts/run-o-podman.sh launch setup"
+echo "  ./scripts/run-aurotrone-podman.sh launch"
+echo "  ./scripts/run-aurotrone-podman.sh launch setup"
 echo "  aurotrone --container $AUROTRONE_CONTAINER_NAME dashboard --no-open"

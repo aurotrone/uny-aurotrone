@@ -16,7 +16,7 @@ import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const config = "unit.config.ts";
 function fixture(shardName = "") {
-  const cwd = tempDirs.make("o-shard-timings-");
+  const cwd = tempDirs.make("aurotrone-shard-timings-");
   const filename = path.join(cwd, "timings.json");
   const env = {
     AUROTRONE_TEST_PROJECTS_TIMINGS_PATH: filename,

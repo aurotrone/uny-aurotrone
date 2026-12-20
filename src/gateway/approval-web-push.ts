@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { normalizeOptionalString } from "@aurotrone/normalization-core";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   isWebPushQuietHours,
   webPushAgentAllowed,
@@ -58,7 +58,7 @@ type ApprovalRequestWebPushDelivery = {
 };
 
 function approvalNotificationCopy(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   intent: NotificationIntent & { path: string };
   target: Pick<CurrentWebPushTarget, "preferences" | "principal">;
   icon?: string;
@@ -82,7 +82,7 @@ function approvalNotificationCopy(params: {
 
 function approvalWebPushTopic(approvalId: string): string {
   return createHash("sha256")
-    .update(`o-approval:${approvalId}`)
+    .update(`aurotrone-approval:${approvalId}`)
     .digest("base64url")
     .slice(0, 32);
 }
@@ -94,7 +94,7 @@ type ApprovalNotificationGroup = {
 
 function sendApprovalNotificationGroups(params: {
   sender: PreparedWebPushNotificationSender;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   approvalId: string;
   intent: ReturnType<typeof approvalNotificationIntent>;
   ttlSeconds: number;
@@ -122,7 +122,7 @@ function sendApprovalNotificationGroups(params: {
 
 async function deliverBoundApprovalWebPush<TPayload>(params: {
   record: ExecApprovalRecord<TPayload>;
-  getRuntimeConfig: () => OConfig;
+  getRuntimeConfig: () => AurotroneConfig;
 }): Promise<ApprovalRequestWebPushDelivery | null> {
   if (params.record.resolvedAtMs !== undefined || params.record.expiresAtMs <= Date.now()) {
     return null;
@@ -251,7 +251,7 @@ async function deliverBoundApprovalWebPush<TPayload>(params: {
 }
 
 export function createApprovalWebPushDelivery(params: {
-  getRuntimeConfig: () => OConfig;
+  getRuntimeConfig: () => AurotroneConfig;
   log?: { warn?: (message: string) => void };
 }) {
   const deliveriesByApprovalId = new Map<string, Promise<ApprovalRequestWebPushDelivery | null>>();

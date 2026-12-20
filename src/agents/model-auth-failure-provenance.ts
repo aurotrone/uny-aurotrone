@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
 import { formatCliCommand } from "../cli/command-format.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import { resolveDefaultAgentDir } from "./agent-scope.js";
 import {
@@ -22,7 +22,7 @@ type ObservedAuthResolutionSlot = {
 };
 
 const observedProviderAuthResolution = resolveGlobalSingleton(
-  Symbol.for("o.observedProviderAuthResolution"),
+  Symbol.for("aurotrone.observedProviderAuthResolution"),
   () => new AsyncLocalStorage<ObservedAuthResolutionSlot>(),
 );
 
@@ -64,7 +64,7 @@ export function recordObservedProviderAuthResolution(
 
 function mergeConfigEnvVars(
   env: NodeJS.ProcessEnv,
-  cfg: OConfig | undefined,
+  cfg: AurotroneConfig | undefined,
 ): NodeJS.ProcessEnv {
   const vars = cfg?.env?.vars;
   if (!vars || typeof vars !== "object") {
@@ -97,7 +97,7 @@ function formatProfileAuthProvenance(params: {
 
 export async function describeProviderAuthFailureProvenance(params: {
   provider: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   agentDir?: string;
   authStore?: AuthProfileStore;
   env?: NodeJS.ProcessEnv;

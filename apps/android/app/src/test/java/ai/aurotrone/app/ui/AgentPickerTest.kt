@@ -1,7 +1,7 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.GatewayAgentSummary
-import ai.o.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.GatewayAgentSummary
+import ai.aurotrone.app.ui.design.AuroDesignTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer

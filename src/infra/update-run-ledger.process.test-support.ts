@@ -1,7 +1,7 @@
 import {
-  openOStateDatabase,
-  closeOStateDatabase,
-} from "../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  closeAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import {
   recordUpdateRunPhase,
   recordUpdateRunStep,
@@ -13,7 +13,7 @@ if (!runId || (role !== "cli" && role !== "gateway") || !process.env.AUROTRONE_S
   throw new Error("Expected an isolated update run and writer role");
 }
 const options = { env: process.env };
-openOStateDatabase(options);
+openAurotroneStateDatabase(options);
 process.once("message", () => {
   for (let index = 0; index < 16; index += 1) {
     recordUpdateRunStep(runId, { step: `${role}-${index}`, status: "completed" }, options);
@@ -36,7 +36,7 @@ process.once("message", () => {
     );
   }
   process.once("message", () => {
-    closeOStateDatabase();
+    closeAurotroneStateDatabase();
     process.disconnect?.();
   });
   process.send?.("written");

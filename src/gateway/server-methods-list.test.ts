@@ -24,7 +24,7 @@ it.each([
   ["projects.rename", "operator.admin", { since: "2026.11" }],
   ["session.members.setAccess", "operator.write", { since: "2026.11" }],
   ["toolUsage.status", "operator.admin", { since: "2026.11" }],
-  ["o.setup.options", "operator.admin", { since: "2026.11" }],
+  ["aurotrone.setup.options", "operator.admin", { since: "2026.11" }],
   ["models.authProfileRename", "operator.admin", { since: "2026.11", controlPlaneWrite: true }],
   [
     "toolUsage.import toolUsage.reset",

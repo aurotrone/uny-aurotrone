@@ -6,7 +6,7 @@ type MemoryRuntimeTestApi = {
 
 export function resetStandaloneMemoryRegistrySlot(): void {
   const api = (globalThis as Record<PropertyKey, unknown>)[
-    Symbol.for("o.memoryRuntimeTestApi")
+    Symbol.for("aurotrone.memoryRuntimeTestApi")
   ] as MemoryRuntimeTestApi;
   api.resetStandaloneMemoryRegistrySlot();
 }

@@ -740,7 +740,7 @@ export async function runWorkerEmbeddedTurn(
           const settledCutOff = isSettledTurnCutOffByLengthLimit(settledAttempt);
           await session.sendCustomMessage(
             {
-              customType: "o.settled-tool-finalization",
+              customType: "aurotrone.settled-tool-finalization",
               content: continuation.instruction,
               display: false,
             },

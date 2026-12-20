@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GATEWAY_OWNER_PROFILE_ID } from "../../packages/gateway-protocol/src/schema/users.js";
-import { createOOnlyToolConstructionPlan } from "../agents/test-helpers/tool-construction-plan.js";
+import { createAurotroneOnlyToolConstructionPlan } from "../agents/test-helpers/tool-construction-plan.js";
 import { AUTOMATIONS_TOOL_NAME } from "../agents/tools/automations-tool-name.js";
 import type { AnyAgentTool } from "../agents/tools/common.js";
 import { useWidgetHarness } from "../canvas/widget-tool.test-support.js";
 import { setRuntimeConfigSnapshot } from "../config/config.js";
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
 import { ensureGatewayOwnerProfile } from "../state/user-profiles.js";
 import type { CronStoredJob } from "./types.js";
@@ -42,7 +42,7 @@ const { consumeCronNextCheckProposal } = await import("../infra/agent-run-regist
 const { claimAgentRunContext, releaseAgentRunContext } =
   await import("../infra/agent-run-registry.js");
 const { resolveAdmittedRunActiveAssertion } = await import("../agents/admitted-run-context.js");
-const { createOCodingToolsInternalAsync } = await import("../agents/agent-tools.js");
+const { createAurotroneCodingToolsInternalAsync } = await import("../agents/agent-tools.js");
 const { resolveGatewayScopedTools } = await import("../gateway/tool-resolution.js");
 const { admitScheduledOccurrence } = await import("./execution-context-admission.js");
 const { resolveScheduledSenderBit } = await import("./execution-context-registry.js");
@@ -51,7 +51,7 @@ const { prepareCronRunAdmission } = await import("./run-admission.js");
 const PARENT_KEY = "agent:main:dashboard:parent";
 const RUN_KEY = "agent:main:cron:job-1:run:s1";
 const PROFILE = { type: "human", source: "profile", id: GATEWAY_OWNER_PROFILE_ID } as const;
-const CFG: OConfig = {};
+const CFG: AurotroneConfig = {};
 const SCOPE_ERROR = "Automations tool is restricted to the current automation.";
 const dispatched = () => gateway.dispatches.map((call) => call.method);
 
@@ -189,7 +189,7 @@ async function embeddedTools(
   onYield = () => {},
   turn: { trigger?: "cron" | "event"; jobId?: string } = { trigger: "cron", jobId: "job-1" },
 ) {
-  return await createOCodingToolsInternalAsync({
+  return await createAurotroneCodingToolsInternalAsync({
     config: CFG,
     agentId: "main",
     sessionKey: run.runKey,
@@ -200,7 +200,7 @@ async function embeddedTools(
     ...(run.senderIsOwner !== undefined ? { senderIsOwner: run.senderIsOwner } : {}),
     runtimeToolAllowlist: run.toolsAllow,
     onYield,
-    toolConstructionPlan: createOOnlyToolConstructionPlan(),
+    toolConstructionPlan: createAurotroneOnlyToolConstructionPlan(),
   });
 }
 
@@ -356,13 +356,13 @@ describe("scheduled automations scope", () => {
   });
 
   it("control: a session turn without a scheduled context keeps sessions_yield", async () => {
-    const tools = await createOCodingToolsInternalAsync({
+    const tools = await createAurotroneCodingToolsInternalAsync({
       config: CFG,
       agentId: "main",
       sessionKey: PARENT_KEY,
       sessionId: "parent-session",
       runId: "turn-1",
-      toolConstructionPlan: createOOnlyToolConstructionPlan(),
+      toolConstructionPlan: createAurotroneOnlyToolConstructionPlan(),
     });
     expect(tools.map((tool) => tool.name)).toContain("sessions_yield");
   });

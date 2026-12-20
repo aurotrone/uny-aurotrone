@@ -42,11 +42,11 @@ const viewReturns = (version: string) =>
 it("reads release metadata through npm so configured mirrors and credentials apply", async () => {
   viewReturns("2026.12.3");
   await expect(resolveTarget({ kind: "package", channel: "stable" })).resolves.toMatchObject({
-    spec: "o@2026.12.3",
+    spec: "aurotrone@2026.12.3",
     engines: { node: ">=24" },
   });
   expect(npmView).toHaveBeenCalledWith(
-    expect.arrayContaining(["view", "o@latest"]),
+    expect.arrayContaining(["view", "aurotrone@latest"]),
     expect.anything(),
   );
 });
@@ -55,10 +55,10 @@ it("reads release metadata with the npm beside the selected Node", async () => {
   viewReturns("2026.12.5");
   const npm = path.join("/opt/node24/bin", "npm");
   await expect(resolveTarget({ kind: "package", channel: "stable", npm })).resolves.toMatchObject({
-    spec: "o@2026.12.5",
+    spec: "aurotrone@2026.12.5",
   });
   const [argv, options] = npmView.mock.lastCall ?? [];
-  expect(argv).toEqual(expect.arrayContaining([npm, "view", "o@latest"]));
+  expect(argv).toEqual(expect.arrayContaining([npm, "view", "aurotrone@latest"]));
   expect(argv[0]).toBe(npm);
   expect(options.baseEnv.PATH.split(path.delimiter)[0]).toBe(path.dirname(npm));
 });
@@ -70,11 +70,11 @@ it.skipIf(process.versions.bun)(
     npmView.mockClear();
     resolveExecutablePath.mockReturnValueOnce(undefined);
     http.intercept({
-      url: "https://registry.npmjs.org/o/latest",
+      url: "https://registry.npmjs.org/aurotrone/latest",
       reply: { json: { version: "2026.12.4", engines: { node: ">=24" } } },
     });
     await expect(resolveTarget({ kind: "package", channel: "stable" })).resolves.toMatchObject({
-      spec: "o@2026.12.4",
+      spec: "aurotrone@2026.12.4",
       engines: { node: ">=24" },
     });
     expect(npmView).not.toHaveBeenCalled();
@@ -97,16 +97,16 @@ it.each(["2026.12.3", "2026.12.3-beta.1", "2026.12.3+build.1"])(
     viewReturns(version);
     await expect(
       resolveTarget({ kind: "package", channel: "stable", tag: "preview" }),
-    ).resolves.toMatchObject({ kind: "package", spec: `o@${version}`, version });
+    ).resolves.toMatchObject({ kind: "package", spec: `aurotrone@${version}`, version });
     expect(npmView).toHaveBeenCalledWith(
-      expect.arrayContaining(["view", "o@preview"]),
+      expect.arrayContaining(["view", "aurotrone@preview"]),
       expect.anything(),
     );
   },
 );
 
 it("stages a local npm-packed archive without packing it again", async () => {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "o-target-archive-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-target-archive-"));
   try {
     await fs.mkdir(path.join(root, "src", "package"), { recursive: true });
     await fs.writeFile(
@@ -124,10 +124,10 @@ it("stages a local npm-packed archive without packing it again", async () => {
     ).resolves.toMatchObject({
       spec: archive,
       version: "2027.1.2",
-      archivePath: path.join(staging, "o.tgz"),
+      archivePath: path.join(staging, "aurotrone.tgz"),
     });
     expect(packNpmSpecToArchive).not.toHaveBeenCalled();
-    expect(await fs.readFile(path.join(staging, "o.tgz"))).toEqual(
+    expect(await fs.readFile(path.join(staging, "aurotrone.tgz"))).toEqual(
       await fs.readFile(archive),
     );
   } finally {

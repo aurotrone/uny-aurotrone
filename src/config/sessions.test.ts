@@ -12,7 +12,7 @@ import {
 import { buildGroupDisplayName } from "./sessions/group-display.js";
 
 describe("sessions", () => {
-  const dirs = createSuiteTempRootTracker({ prefix: "o-sessions-suite-" });
+  const dirs = createSuiteTempRootTracker({ prefix: "aurotrone-sessions-suite-" });
   beforeAll(dirs.setup);
   afterAll(dirs.cleanup);
 
@@ -30,10 +30,10 @@ describe("sessions", () => {
       buildGroupDisplayName({
         provider: "discord",
         groupChannel: "#general",
-        space: "friends-of-o",
+        space: "friends-of-aurotrone",
         key: "discord:group:123",
       }),
-    ).toBe("discord:friends-of-o#general");
+    ).toBe("discord:friends-of-aurotrone#general");
   });
 
   it.each([

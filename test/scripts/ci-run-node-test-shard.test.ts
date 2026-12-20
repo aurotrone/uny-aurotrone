@@ -274,7 +274,7 @@ function captureChild() {
 }
 
 function makeScratchDir(): string {
-  const dir = mkdtempSync(path.join(tmpdir(), "o-shard-test-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "aurotrone-shard-test-"));
   scratchDirs.push(dir);
   return dir;
 }
@@ -1714,7 +1714,7 @@ describe("scripts/ci-run-node-test-shard.mts", () => {
     const slot = path.join(persistentRoot, "vitest-cache-0");
     mkdirSync(slot, { recursive: true });
     const metadata = path.join(slot, "_metadata.json");
-    const generation = path.join(persistentRoot, ".o-transform-generation");
+    const generation = path.join(persistentRoot, ".aurotrone-transform-generation");
     const oldest = path.join(slot, "oldest");
     const newest = path.join(slot, "newest");
     writeFileSync(metadata, "{}", "utf8");
@@ -1847,9 +1847,9 @@ describe("scripts/ci-run-node-test-shard.mts", () => {
   });
 
   it.each([
-    { name: "first upstream attempt", attempt: "1", repository: "o/o" },
-    { name: "failed-jobs retry", attempt: "2", repository: "o/o" },
-    { name: "fork", attempt: "1", repository: "example/o" },
+    { name: "first upstream attempt", attempt: "1", repository: "aurotrone/aurotrone" },
+    { name: "failed-jobs retry", attempt: "2", repository: "aurotrone/aurotrone" },
+    { name: "fork", attempt: "1", repository: "example/aurotrone" },
   ])("drains every planned CI group after failure on $name", async ({ attempt, repository }) => {
     const started: string[] = [];
     const plans = ["first", "second", "third"].map((name) => group(name, [`${name}.config.ts`]));

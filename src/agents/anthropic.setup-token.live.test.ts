@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { completeSimple, type Model } from "o/plugin-sdk/llm";
+import { completeSimple, type Model } from "aurotrone/plugin-sdk/llm";
 import { describe, expect, it } from "vitest";
 import { validateAnthropicSetupToken } from "../commands/auth-token.js";
 import { discoverAuthStorageFacts, discoverModelsAsync } from "./agent-model-discovery.js";
@@ -19,7 +19,7 @@ import {
 } from "./live-test-helpers.js";
 import { getApiKeyForModelCore, requireApiKey } from "./model-auth.js";
 import { normalizeProviderId, parseModelRef } from "./model-selection.js";
-import { ensureOModelsJson } from "./models-config.js";
+import { ensureAurotroneModelsJson } from "./models-config.js";
 
 const LIVE = isLiveTestEnabled();
 const SETUP_TOKEN_RAW = process.env.AUROTRONE_LIVE_SETUP_TOKEN?.trim() ?? "";
@@ -75,7 +75,7 @@ async function resolveTokenSource(): Promise<TokenSource> {
     if (error) {
       throw new Error(`Invalid setup-token: ${error}`);
     }
-    const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-setup-token-"));
+    const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-setup-token-"));
     const profileId = `anthropic:setup-token-live-${randomUUID()}`;
     const store = ensureAuthProfileStore(tempDir, {
       allowKeychainPrompt: false,
@@ -185,7 +185,7 @@ describeLive("live anthropic setup-token", () => {
       const tokenSource = await resolveTokenSource();
       try {
         const cfg = await readLiveTestConfig();
-        await ensureOModelsJson(cfg, tokenSource.agentDir);
+        await ensureAurotroneModelsJson(cfg, tokenSource.agentDir);
 
         const { authStorage } = await discoverAuthStorageFacts(tokenSource.agentDir);
         const modelRegistry = await discoverModelsAsync(authStorage, tokenSource.agentDir);

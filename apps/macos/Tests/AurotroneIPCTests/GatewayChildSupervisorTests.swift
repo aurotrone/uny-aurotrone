@@ -54,7 +54,7 @@ struct GatewayChildSupervisorTests {
         printf 'stderr\\n' >&2
         printf R > "$AUROTRONE_TEST_READY_FIFO"
         IFS= read -r value
-        """.write(to: directory.appendingPathComponent("o.mjs"), atomically: true, encoding: .utf8)
+        """.write(to: directory.appendingPathComponent("aurotrone.mjs"), atomically: true, encoding: .utf8)
         let logURL = directory.appendingPathComponent("gateway.log")
         try "previous\n".write(to: logURL, atomically: true, encoding: .utf8)
         let supervisor = GatewayChildSupervisor()
@@ -93,7 +93,7 @@ struct GatewayChildSupervisorTests {
     private func configuration(logPath: String = "/unused/gateway.log") -> GatewayChildSupervisor.Configuration {
         .init(
             bun: URL(fileURLWithPath: "/fixture/runtime/current/bin/bun"),
-            packageRoot: URL(fileURLWithPath: "/fixture/runtime/current/lib/node_modules/o"),
+            packageRoot: URL(fileURLWithPath: "/fixture/runtime/current/lib/node_modules/aurotrone"),
             environment: [:],
             logPath: logPath,
             port: 19487,
@@ -103,13 +103,13 @@ struct GatewayChildSupervisorTests {
     @Test func `child keeps profile and SQLite while dropping inherited service ownership`() {
         let configuration = GatewayChildSupervisor.Configuration(
             bun: URL(fileURLWithPath: "/fixture/runtime/current/bin/bun"),
-            packageRoot: URL(fileURLWithPath: "/fixture/runtime/current/lib/node_modules/o"),
+            packageRoot: URL(fileURLWithPath: "/fixture/runtime/current/lib/node_modules/aurotrone"),
             environment: [
                 "PATH": "/usr/bin:/bin", "AUROTRONE_PROFILE": "test-hosted",
                 "AUROTRONE_SQLITE_LIBRARY": "/fixture/runtime/current/lib/libsqlite3.dylib",
-                "AUROTRONE_LAUNCHD_LABEL": "ai.o.gateway", "LAUNCH_JOB_LABEL": "ai.o.gateway",
-                "LAUNCH_JOB_NAME": "ai.o.gateway", "LAUNCH_JOB_EXTRA": "inherited",
-                "XPC_SERVICE_NAME": "ai.o.gateway", "AUROTRONE_SUPERVISOR_MODE": "external",
+                "AUROTRONE_LAUNCHD_LABEL": "ai.aurotrone.gateway", "LAUNCH_JOB_LABEL": "ai.aurotrone.gateway",
+                "LAUNCH_JOB_NAME": "ai.aurotrone.gateway", "LAUNCH_JOB_EXTRA": "inherited",
+                "XPC_SERVICE_NAME": "ai.aurotrone.gateway", "AUROTRONE_SUPERVISOR_MODE": "external",
                 "AUROTRONE_SERVICE_KIND": "gateway", "AUROTRONE_SERVICE_MARKER": "aurotrone",
                 "AUROTRONE_GATEWAY_HOST_LIFELINE": "inherited",
             ],
@@ -118,7 +118,7 @@ struct GatewayChildSupervisorTests {
             allowUnconfigured: true)
 
         #expect(configuration.arguments == [
-            "/fixture/runtime/current/lib/node_modules/o/o.mjs",
+            "/fixture/runtime/current/lib/node_modules/aurotrone/aurotrone.mjs",
             "gateway", "run", "--port", "19487", "--allow-unconfigured",
         ])
         #expect(configuration.childEnvironment == [

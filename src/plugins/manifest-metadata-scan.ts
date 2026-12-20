@@ -4,7 +4,7 @@ import { normalizeOptionalString as normalizeTrimmedString } from "@aurotrone/no
 import { formatErrorMessage } from "../infra/errors.js";
 import { resolveHomeRelativePath } from "../infra/home-dir.js";
 import { INSTALL_TRANSACTION_DIR_PREFIX } from "../infra/install-safe-path.js";
-import { resolveOPackageRootSync } from "../infra/o-root.js";
+import { resolveAurotronePackageRootSync } from "../infra/aurotrone-root.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { isSourceCheckoutRoot, resolveBundledPluginsDir } from "./bundled-dir.js";
 import { getGatewayPluginMetadataSnapshot } from "./current-plugin-metadata-state.js";
@@ -37,7 +37,7 @@ type CandidateDir = {
   origin?: string;
 };
 
-const PLUGIN_MANIFEST_FILENAME = "o.plugin.json";
+const PLUGIN_MANIFEST_FILENAME = "aurotrone.plugin.json";
 function listChildPluginDirs(
   root: string | undefined,
   rank: number,
@@ -137,7 +137,7 @@ function resolvePackageRootsForSourceManifestMetadata(): string[] {
     { argv1: process.argv[1] },
     { moduleUrl: import.meta.url },
   ] satisfies Array<{ argv1?: string; moduleUrl?: string }>) {
-    const root = resolveOPackageRootSync(params);
+    const root = resolveAurotronePackageRootSync(params);
     if (root && !roots.includes(root)) {
       roots.push(root);
     }
@@ -172,7 +172,7 @@ function uniqueCandidateDirs(candidates: CandidateDir[]): CandidateDir[] {
   );
 }
 
-export function listOPluginManifestMetadata(
+export function listAurotronePluginManifestMetadata(
   env: NodeJS.ProcessEnv = process.env,
 ): PluginManifestMetadataRecord[] {
   const snapshot = getGatewayPluginMetadataSnapshot();
@@ -218,4 +218,4 @@ export function listOPluginManifestMetadata(
   return records;
 }
 
-registerPluginMetadataSnapshotReaders({ listOPluginManifestMetadata });
+registerPluginMetadataSnapshotReaders({ listAurotronePluginManifestMetadata });

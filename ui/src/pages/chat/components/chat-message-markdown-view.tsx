@@ -203,7 +203,7 @@ export function ReplyButton(props: {
   onReply: (target: MessageReplyTarget) => void;
 }) {
   return (
-    <o-tooltip prop:content={t("chat.messages.reply")} prop:describe={false}>
+    <aurotrone-tooltip prop:content={t("chat.messages.reply")} prop:describe={false}>
       <button
         class="chat-reply-btn chat-footer-btn"
         type="button"
@@ -212,6 +212,6 @@ export function ReplyButton(props: {
       >
         <Icon name="messageSquare" />
       </button>
-    </o-tooltip>
+    </aurotrone-tooltip>
   );
 }

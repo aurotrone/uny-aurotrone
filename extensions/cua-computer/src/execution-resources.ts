@@ -2,9 +2,9 @@ import { randomUUID } from "node:crypto";
 import path from "node:path";
 import {
   removePathWithinRoot,
-  resolvePreferredOTmpDir,
+  resolvePreferredAurotroneTmpDir,
   root,
-} from "o/plugin-sdk/file-access-runtime";
+} from "aurotrone/plugin-sdk/file-access-runtime";
 
 const RESOURCE_HANDLE_PREFIX = "aurotrone:computer-resource:v1:";
 const RESOURCE_ROOT_NAME = "cua-computer-resources";
@@ -83,7 +83,7 @@ async function requireEntry(
 }
 
 async function createCuaExecutionResources(): Promise<CuaExecutionResources> {
-  const preferredTmpRoot = await root(resolvePreferredOTmpDir(), {
+  const preferredTmpRoot = await root(resolvePreferredAurotroneTmpDir(), {
     hardlinks: "reject",
     mode: 0o700,
     symlinks: "reject",

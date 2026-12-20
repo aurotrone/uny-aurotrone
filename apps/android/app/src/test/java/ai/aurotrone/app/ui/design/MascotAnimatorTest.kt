@@ -1,4 +1,4 @@
-package ai.o.app.ui.design
+package ai.aurotrone.app.ui.design
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

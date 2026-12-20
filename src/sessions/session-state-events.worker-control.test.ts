@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { publishSystemEventStoreResolver } from "../infra/system-event-ownership.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.paths.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
 import { recordSessionCreated } from "./session-created.js";
 import {
   recordSessionCompacted,
@@ -24,7 +24,7 @@ const edge = vi.hoisted(() => {
       isCurrent: () => true,
       assertCurrent: vi.fn(),
     },
-  } satisfies OStateWorkerContext;
+  } satisfies AurotroneStateWorkerContext;
   const execute = vi.fn<(command: { type: string; input: unknown }) => Promise<unknown>>();
   const forbidden = vi.fn((): never => {
     throw new Error("Session signal control crossed a native or process boundary");
@@ -83,15 +83,15 @@ vi.mock("../config/sessions/session-accessor.js", () => ({ loadSessionEntryReadO
 // mock-isolation: Host-control warnings are captured without installing process log transports.
 vi.mock("../logging/subsystem.js", () => ({ createSubsystemLogger: () => ({ warn: edge.warn }) }));
 // mock-isolation: Host-control proof forbids state database access on the calling thread.
-vi.mock("../state/o-state-db.js", () => ({
-  ...edge.forbid("openOStateDatabase", "runOStateWriteTransaction"),
+vi.mock("../state/aurotrone-state-db.js", () => ({
+  ...edge.forbid("openAurotroneStateDatabase", "runAurotroneStateWriteTransaction"),
 }));
-vi.mock("../state/o-state-worker-context.js", () => ({
-  captureOStateWorkerContext: edge.capture,
-  captureOStateReadWorkerContext: edge.capture,
+vi.mock("../state/aurotrone-state-worker-context.js", () => ({
+  captureAurotroneStateWorkerContext: edge.capture,
+  captureAurotroneStateReadWorkerContext: edge.capture,
 }));
-vi.mock("../state/o-state-worker-store.js", () => ({
-  runOStateWorkerOperation: edge.run,
+vi.mock("../state/aurotrone-state-worker-store.js", () => ({
+  runAurotroneStateWorkerOperation: edge.run,
 }));
 // mock-isolation: Host-control proof forbids native SQL and substitutes only the worker result codec.
 vi.mock("./session-state-events.kernel.js", () => ({
@@ -99,7 +99,7 @@ vi.mock("./session-state-events.kernel.js", () => ({
 }));
 vi.mock("./session-state-notices.js", () => ({ enqueueSessionStateNotice: edge.notice }));
 
-const watcherStorePath = resolveOAgentSqlitePath({ agentId: "main" });
+const watcherStorePath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
 const notice: SessionStateNotice = {
   watcherSessionKey: "agent:main:main",
   watcherStorePath,

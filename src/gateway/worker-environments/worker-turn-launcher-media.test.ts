@@ -106,7 +106,7 @@ async function harness() {
   }> = [];
   const readStaged = async (prompt: string) => {
     const files = new Map<string, Buffer>();
-    const match = /"(o-inbound-[^"/]+)\/"/u.exec(prompt);
+    const match = /"(aurotrone-inbound-[^"/]+)\/"/u.exec(prompt);
     if (!match) {
       return files;
     }
@@ -176,7 +176,7 @@ describe("remote-exec turn media boundary", () => {
     expect(firstRun.error).toBeUndefined();
     expect(firstRun.result).toMatchObject({ payloads: [{ text: "attachments received" }] });
     expect(rig.observed[0]?.prompt).toMatch(
-      /^compare these\n\nCurrent attachment originals are available in this execution workspace at "o-inbound-[^"]+\/"/u,
+      /^compare these\n\nCurrent attachment originals are available in this execution workspace at "aurotrone-inbound-[^"]+\/"/u,
     );
     expect(rig.observed[0]?.transcriptPrompt).toBe("compare these");
     expect([...rig.observed[0]!.files.values()]).toEqual([png, Buffer.from("first document")]);
@@ -200,7 +200,7 @@ describe("remote-exec turn media boundary", () => {
     expect(secondRun.error).toBeUndefined();
     expect([...rig.observed[1]!.files.values()]).toEqual([Buffer.from("second document")]);
     expect(rig.observed[1]!.prompt).not.toContain(
-      /"(o-inbound-[^"/]+)\/"/u.exec(rig.observed[0]!.prompt)![1]!,
+      /"(aurotrone-inbound-[^"/]+)\/"/u.exec(rig.observed[0]!.prompt)![1]!,
     );
 
     const plain = turn("media-none");
@@ -222,7 +222,7 @@ describe("remote-exec turn media boundary", () => {
     expect(readPersistedMediaFacts(runnerMessages[1]!)).toMatchObject([
       ref(followup, "text/plain"),
     ]);
-    expect(JSON.stringify(runnerMessages)).not.toContain("o-inbound-");
+    expect(JSON.stringify(runnerMessages)).not.toContain("aurotrone-inbound-");
     await expect(fs.readFile(image.path)).resolves.toEqual(png);
     expect(placements.get(SESSION_ID)).toMatchObject({ state: "active", turnClaim: null });
     for (const input of [first, second, plain]) {

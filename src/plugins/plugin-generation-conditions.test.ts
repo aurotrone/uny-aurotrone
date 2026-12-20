@@ -402,7 +402,7 @@ it("scopes observed package-map absences to the target selected by custom condit
     const entry = path.join(root, filename);
     write(root, {
       "package.json":
-        '{"imports":{"#selected":{"o-custom":"./valid.cjs","default":"./missing.cjs"},"#late":"./missing.cjs"}}',
+        '{"imports":{"#selected":{"aurotrone-custom":"./valid.cjs","default":"./missing.cjs"},"#late":"./missing.cjs"}}',
       "valid.cjs": "exports.value = 42;",
       [filename]:
         mode === "import"
@@ -439,7 +439,7 @@ it("scopes observed package-map absences to the target selected by custom condit
   fs.mkdirSync(state, { mode: 0o700 });
   const result = await runNodeScript(
     [
-      "--conditions=o-custom",
+      "--conditions=aurotrone-custom",
       ...(process.versions.bun
         ? ["--no-install"]
         : ["--import", pathToFileURL(path.resolve("scripts/tsx.mjs")).href]),

@@ -1,5 +1,5 @@
 import type { AgentConfig } from "../../config/types.agents.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 
 type AgentToolsConfig = AgentConfig["tools"];
 type SandboxToolsConfig = {
@@ -11,7 +11,7 @@ export function createRestrictedAgentSandboxConfig(params: {
   agentTools?: AgentToolsConfig;
   globalSandboxTools?: SandboxToolsConfig;
   workspace?: string;
-}): OConfig {
+}): AurotroneConfig {
   return {
     agents: {
       defaults: {
@@ -22,7 +22,7 @@ export function createRestrictedAgentSandboxConfig(params: {
       },
       entries: {
         restricted: {
-          workspace: params.workspace ?? "~/o-restricted",
+          workspace: params.workspace ?? "~/aurotrone-restricted",
           sandbox: {
             mode: "all",
             scope: "agent",
@@ -40,5 +40,5 @@ export function createRestrictedAgentSandboxConfig(params: {
           },
         }
       : {}),
-  } as OConfig;
+  } as AurotroneConfig;
 }

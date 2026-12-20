@@ -1,7 +1,7 @@
 import {
   attachChannelToResult,
   type ChannelOutboundAdapter,
-} from "o/plugin-sdk/channel-send-result";
+} from "aurotrone/plugin-sdk/channel-send-result";
 import type { MattermostSendResult } from "./mattermost/send.js";
 
 type MattermostOutboundContext = Parameters<NonNullable<ChannelOutboundAdapter["sendText"]>>[0];

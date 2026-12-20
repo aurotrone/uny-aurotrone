@@ -1,18 +1,18 @@
-import { installChannelDmPolicyContractSuite } from "o/plugin-sdk/channel-test-helpers";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import { installChannelDmPolicyContractSuite } from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   createQueuedWizardPrompter,
   createSetupWizardAdapter,
   createTestWizardPrompter,
   runSetupWizardConfigure,
   runSetupWizardPrepare,
-} from "o/plugin-sdk/plugin-test-runtime";
-import type { WizardPrompter } from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import type { WizardPrompter } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createSlackSetupWizardBase, slackSetupContract } from "./setup-core.js";
 import { buildSlackSetupLines } from "./setup-shared.js";
 
-function slackConfig(slack: NonNullable<OConfig["channels"]>["slack"]): OConfig {
+function slackConfig(slack: NonNullable<AurotroneConfig["channels"]>["slack"]): AurotroneConfig {
   return { channels: { slack } };
 }
 
@@ -130,7 +130,7 @@ describe("slackSetupWizard.prepare", () => {
         },
         slash_commands: [
           {
-            command: "/o",
+            command: "/aurotrone",
             description: "Send a message to Aurotrone",
             should_escape: false,
           },
@@ -202,7 +202,7 @@ describe("slackSetupWizard.prepare", () => {
 
     const result = await runSetupWizardConfigure({
       configure,
-      cfg: {} as OConfig,
+      cfg: {} as AurotroneConfig,
       prompter: queued.prompter,
       options: { secretInputMode: "plaintext" as const },
     });
@@ -342,7 +342,7 @@ describe("slackSetupWizard.prepare", () => {
   });
 
   it.each([
-    { name: "new setup", cfg: {} as OConfig },
+    { name: "new setup", cfg: {} as AurotroneConfig },
     {
       name: "switch from user identity",
       cfg: slackConfig({ postAs: "user" }),
@@ -477,7 +477,7 @@ describe("slackSetupWizard.status", () => {
   ])("treats a complete user-identity $name account as configured", async ({ slack }) => {
     expect(
       await slackSetupWizard.status.resolveConfigured({
-        cfg: { channels: { slack } } as OConfig,
+        cfg: { channels: { slack } } as AurotroneConfig,
       }),
     ).toBe(true);
   });

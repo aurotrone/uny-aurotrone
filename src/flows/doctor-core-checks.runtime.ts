@@ -2,7 +2,7 @@ import { formatUnsupportedNodeVersionMessage } from "../../node-version.mjs";
 import { tryResolveSoleAgentId } from "../agents/agent-scope.js";
 import { shouldManageGatewayService } from "../commands/doctor-service-repair-policy.js";
 import { collectUnavailableAgentSkills } from "../commands/doctor-skills-core.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isNodeRuntime } from "../daemon/runtime-binary.js";
 import { resolveNodeRuntimeInfo } from "../daemon/runtime-paths.js";
 import { summarizeGatewayServiceLayout } from "../daemon/service-layout.js";
@@ -10,7 +10,7 @@ import { getSystemdCgroupHygieneSummary } from "../daemon/service-runtime.js";
 import { resolveGatewayService, readGatewayServiceState } from "../daemon/service.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { formatInstallOwnerMessage, readInstallOwner } from "../infra/install-owner.js";
-import { resolveOPackageRoot } from "../infra/o-root.js";
+import { resolveAurotronePackageRoot } from "../infra/aurotrone-root.js";
 import {
   formatLocalAudioSelection,
   inspectLocalAudioSelection,
@@ -22,7 +22,7 @@ import type { HealthCheckContext, HealthFinding } from "./health-checks.js";
 const PROVIDER_CATALOG_ORDERS = ["simple", "profile", "paired", "late"] as const;
 const PROVIDER_CATALOG_ORDER_SET = new Set<ProviderCatalogOrder>(PROVIDER_CATALOG_ORDERS);
 
-export function detectUnavailableSkills(cfg: OConfig, workspaceDir: string) {
+export function detectUnavailableSkills(cfg: AurotroneConfig, workspaceDir: string) {
   const report = buildWorkspaceSkillStatus(workspaceDir, {
     config: cfg,
     agentId: tryResolveSoleAgentId(cfg),
@@ -97,7 +97,7 @@ export async function collectGatewayDaemonFindings(
   }
   if (!state.installed) {
     const owner = await readInstallOwner(
-      await resolveOPackageRoot({ moduleUrl: import.meta.url, argv1: process.argv[1] }),
+      await resolveAurotronePackageRoot({ moduleUrl: import.meta.url, argv1: process.argv[1] }),
     );
     if (owner) {
       return [
@@ -251,7 +251,7 @@ function groupProviderCatalogsForDoctor(providers: readonly ProviderPlugin[]): {
 }
 
 export async function collectProviderCatalogProjectionFindings(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   workspaceDir?: string,
 ): Promise<readonly HealthFinding[]> {
   const { runProviderStaticCatalog } = await import("../plugins/provider-discovery.js");

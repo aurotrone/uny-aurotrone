@@ -1,4 +1,4 @@
-import type { DiscordSlashCommandConfig } from "o/plugin-sdk/config-contracts";
+import type { DiscordSlashCommandConfig } from "aurotrone/plugin-sdk/config-contracts";
 
 export function resolveDiscordSlashCommandConfig(
   raw?: DiscordSlashCommandConfig,

@@ -1,6 +1,6 @@
 import type { Command } from "commander";
-import { parseStrictPositiveInteger } from "o/plugin-sdk/number-runtime";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import { parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { ACT_MAX_VIEWPORT_DIMENSION } from "../browser/act-policy.js";
 import {
   BROWSER_TAB_REFERENCE_HELP,

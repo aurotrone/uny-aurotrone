@@ -23,7 +23,7 @@ const runPowerShell = (command: string, env: NodeJS.ProcessEnv) =>
 it.skipIf(process.platform !== "win32")(
   "previews the captured USERPROFILE without changing the process profile",
   async () => {
-    const home = tempDirs.make("o-completion-context-");
+    const home = tempDirs.make("aurotrone-completion-context-");
     const ambient = path.join(home, "ambient");
     const selected = path.join(home, "selected");
     await withEnvAsync(
@@ -64,7 +64,7 @@ it.skipIf(process.platform !== "win32").each([
 ] as const)(
   "preserves and reloads a %s profile during completion installation and removal",
   async (encoding, decoder, bom, stateDirectory) => {
-    const homeDir = tempDirs.make("o-powershell-profile-");
+    const homeDir = tempDirs.make("aurotrone-powershell-profile-");
     const env = {
       HOME: homeDir,
       USERPROFILE: homeDir,

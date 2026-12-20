@@ -10,7 +10,7 @@ import {
   completionConfig,
   completionModelDefinition,
 } from "../agents/simple-completion.test-support.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
 const session = {
   agentId: "main",
@@ -18,7 +18,7 @@ const session = {
   model: "gpt-5.6-luna",
   sessionKey: "agent:main:main",
 };
-const configuredModels: OConfig = {
+const configuredModels: AurotroneConfig = {
   agents: { defaults: { models: { "openai/gpt-5.6-luna": {} } } },
 };
 type Params = Parameters<typeof resolveCurrentSessionAgentRuntimeMetadata>[0];

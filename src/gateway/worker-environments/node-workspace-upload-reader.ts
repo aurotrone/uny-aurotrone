@@ -223,7 +223,7 @@ export async function readNodeWorkspaceUpload(params: {
     if (
       contentType !== undefined &&
       contentType !==
-        `application/vnd.o.worker-workspace-reconcile-v${params.resultVersion ?? 1}`
+        `application/vnd.aurotrone.worker-workspace-reconcile-v${params.resultVersion ?? 1}`
     ) {
       throw new NodeWorkspaceTransferInvalidError(
         "payload",

@@ -1,6 +1,6 @@
 import { sliceToolResultTextToBudget } from "../agents/embedded-agent-runner/tool-result-text-budget.js";
 import { SILENT_REPLY_TOKEN } from "../auto-reply/tokens.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   isExternalHookSession,
   mapHookExternalContentSource,
@@ -29,7 +29,7 @@ function appendCronUnattendedRunPreamble(
 
 export function buildCronCommandBody(params: {
   job: Pick<CronJob, "id" | "name" | "payload"> & Partial<Pick<CronJob, "state">>;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   message: string;
   baseSessionKey: string;
   hookExternalContentSource?: HookExternalContentSource;

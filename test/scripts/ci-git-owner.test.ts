@@ -122,7 +122,7 @@ function createAncestryFixture(
   targetDistance: number,
   related = true,
 ): AncestryFixture {
-  const root = command.createTempDir("o-release-ancestry-");
+  const root = command.createTempDir("aurotrone-release-ancestry-");
   const origin = join(root, "origin.git");
   fixtureGit(root, ["init", "--quiet", "--bare", origin]);
   const commits: string[] = [];
@@ -155,7 +155,7 @@ function createAncestryFixture(
 function createProvisionalMergeBaseFixture(
   command: CommandFixture,
 ): AncestryFixture & { base: string } {
-  const root = command.createTempDir("o-release-ancestry-provisional-");
+  const root = command.createTempDir("aurotrone-release-ancestry-provisional-");
   const origin = join(root, "origin.git");
   fixtureGit(root, ["init", "--quiet", "--bare", origin]);
   const commits = Array.from({ length: 341 }, (_, index) =>
@@ -593,7 +593,7 @@ it.for([
 ] as const)(
   "recovers real base history: %s",
   async ([_label, depth, shallow, blockDeepen, unavailable], { command }) => {
-    const root = command.createTempDir("o-ensure-base-");
+    const root = command.createTempDir("aurotrone-ensure-base-");
     const origin = join(root, "origin.git");
     const checkout = join(root, "checkout");
     const commandLog = join(root, "git-commands.log");

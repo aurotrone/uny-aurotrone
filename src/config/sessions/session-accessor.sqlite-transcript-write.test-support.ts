@@ -1,5 +1,5 @@
 import { ok, type Result } from "@aurotrone/normalization-core/result";
-import { runOAgentWriteTransaction } from "../../state/o-agent-db.js";
+import { runAurotroneAgentWriteTransaction } from "../../state/aurotrone-agent-db.js";
 import type {
   SessionTranscriptAccessScope,
   SessionTranscriptWriteScope,
@@ -32,7 +32,7 @@ export async function replaceTranscriptEvents(
   await runExclusiveSqliteSessionWrite(
     resolved,
     async () => {
-      runOAgentWriteTransaction(
+      runAurotroneAgentWriteTransaction(
         (database) => {
           replaceSqliteTranscriptEventsInTransaction(database, resolved, events);
         },
@@ -50,7 +50,7 @@ export function replaceTranscriptEventsSync(
 ): boolean {
   const fencedScope = withOwnedSessionTranscriptWriterFence(scope);
   const resolved = resolveSqliteTranscriptScope(fencedScope);
-  const replaced = runOAgentWriteTransaction(
+  const replaced = runAurotroneAgentWriteTransaction(
     (database) => {
       assertOwnedTranscriptWriteCommit(fencedScope);
       const fresh = readSessionEntryRow(database, resolved.sessionKey);

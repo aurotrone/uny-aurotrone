@@ -14,7 +14,7 @@ import * as servicePlan from "./update-command-service-plan.js";
 
 let dir: string;
 beforeEach(() => {
-  dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "o-destination-release-")));
+  dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-destination-release-")));
 });
 afterEach(() => {
   vi.restoreAllMocks();
@@ -53,14 +53,14 @@ describe.skipIf(process.platform === "win32")("npm destination on a release link
     expect(destination.kind === "owned" && destination.releaseBoundService?.warning).toMatch(
       /in place.*gateway install --force/su,
     );
-    expect(fs.readlinkSync(fixture.slot)).toBe("../../releases/r1/lib/node_modules/o");
+    expect(fs.readlinkSync(fixture.slot)).toBe("../../releases/r1/lib/node_modules/aurotrone");
   });
 
   it("admits a service that starts the package path", async () => {
     const fixture = createPackageReleasePrefixFixture(dir);
     fixture.addRelease("r1", "2026.11.3");
     fixture.linkTo("r1");
-    serviceStarting(path.join(fixture.slot, "o.mjs"));
+    serviceStarting(path.join(fixture.slot, "aurotrone.mjs"));
 
     const destination = await inspectNpmGlobalDestination(
       fixture.slot,
@@ -85,7 +85,7 @@ describe.skipIf(process.platform === "win32")("npm destination on a release link
       "git-install",
       GIT_RELEASE_LAUNCHER,
     );
-    fs.writeFileSync(path.join(packageRoot, "o.mjs"), gitReleaseForwardingEntry(launcher));
+    fs.writeFileSync(path.join(packageRoot, "aurotrone.mjs"), gitReleaseForwardingEntry(launcher));
     serviceStarting(path.join(stateDir, "git-install", GIT_RELEASE_LAUNCHER));
 
     const destination = await inspectNpmGlobalDestination(

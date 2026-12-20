@@ -11,8 +11,8 @@ import {
 } from "../infra/deferred-plugin-migrations.js";
 import { databaseIdentity } from "../infra/deferred-plugin-session-source-read.js";
 import * as directoryDurability from "../infra/directory-durability.js";
-import { closeOAgentDatabasesAsync } from "../state/o-agent-db.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
 import { editAndDeleteImportedSessions } from "./doctor-session-sqlite.deferred-plugin.test-support.js";
 import type { seedRetainedSource } from "./doctor-session-sqlite.fixtures.test-support.js";
 import {
@@ -41,7 +41,7 @@ function expectCanonicalSessions(scope: SessionScope) {
 }
 
 function reactivateArchivedReceipt(env: NodeJS.ProcessEnv, reportJson?: string) {
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     ({ db }) => {
       db.prepare(
         `UPDATE migration_sources SET removed_source = 0${reportJson === undefined ? "" : ", report_json = ?"} WHERE migration_kind = 'deferred-plugin-session-import'`,
@@ -70,7 +70,7 @@ it.each([
     withRetainedSource(async ({ scope, run, readEvents, readReceipt, hasReceipt, state }) => {
       const pointer = path.join(state.sessionsDir("main"), "legacy-kept.trajectory-path.json");
       const pointerBytes = JSON.stringify({
-        traceSchema: "o-trajectory-pointer",
+        traceSchema: "aurotrone-trajectory-pointer",
         runtimeFile: path.join(state.sessionsDir("main"), "missing.trajectory.jsonl"),
       });
       if (leftoverPointer) {
@@ -131,7 +131,7 @@ it("supersedes an archived receipt bound to a replaced database before importing
     expect(receipt.sources.every((source) => !fs.existsSync(source.path))).toBe(true);
     expect(readReceipt(target)).toBeUndefined();
     reactivateArchivedReceipt(state.env);
-    await closeOAgentDatabasesAsync();
+    await closeAurotroneAgentDatabasesAsync();
     fs.copyFileSync(target.sqlitePath, `${target.sqlitePath}.replacement`);
     fs.renameSync(`${target.sqlitePath}.replacement`, target.sqlitePath);
     expect(databaseIdentity(target.sqlitePath)).not.toBe(receipt.databaseIdentity);

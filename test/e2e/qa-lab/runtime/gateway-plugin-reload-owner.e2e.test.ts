@@ -96,12 +96,12 @@ it(
   "executes owner-private and Gateway tools after actual plugin replacement without another owner message",
   { timeout: 120_000 },
   async ({ signal, onTestFinished }) => {
-    const home = tempDirs.make("o-real-reload-owner-");
-    const stateDir = path.join(home, ".o");
+    const home = tempDirs.make("aurotrone-real-reload-owner-");
+    const stateDir = path.join(home, ".aurotrone");
     const workspaceDir = path.join(home, "workspace");
     const bundledPluginsDir = path.join(home, "empty-bundled");
     const pluginRoot = path.join(home, "owner-probe");
-    const configPath = path.join(stateDir, "o.json");
+    const configPath = path.join(stateDir, "aurotrone.json");
     const generations = path.join(home, "generations.txt");
     await Promise.all(
       [stateDir, workspaceDir, bundledPluginsDir, pluginRoot].map((dir) =>
@@ -119,7 +119,7 @@ it(
       }),
     );
     await fs.writeFile(
-      path.join(pluginRoot, "o.plugin.json"),
+      path.join(pluginRoot, "aurotrone.plugin.json"),
       JSON.stringify({
         id: "owner-probe",
         kind: "memory",

@@ -1,7 +1,7 @@
-package ai.o.app.gateway
+package ai.aurotrone.app.gateway
 
-import ai.o.app.BuildConfig
-import ai.o.app.SecurePrefs
+import ai.aurotrone.app.BuildConfig
+import ai.aurotrone.app.SecurePrefs
 import android.os.Build
 import android.os.Bundle
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -124,7 +124,7 @@ class GatewaySessionPairingRecoveryNativeTest {
               caps = emptyList(),
               commands = emptyList(),
               permissions = emptyMap(),
-              client = GatewayClientInfo("o-android", "Android pairing recovery native proof", "test", "android", "node", "pairing-recovery-android", "android", "test"),
+              client = GatewayClientInfo("aurotrone-android", "Android pairing recovery native proof", "test", "android", "node", "pairing-recovery-android", "android", "test"),
             ),
           onReady = { ready.trySend(requireNotNull(session.captureRequestLease())) },
         )

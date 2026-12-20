@@ -1,38 +1,38 @@
-import { AURO_FIRST_USE_ADDITIVE_STATE_COLUMN_DEFINITIONS } from "../../state/o-state-db-additive-columns.js";
+import { AURO_FIRST_USE_ADDITIVE_STATE_COLUMN_DEFINITIONS } from "../../state/aurotrone-state-db-additive-columns.js";
 import {
   DOCTOR_OWNED_STATE_TABLES,
   AUROTRONE_STATE_SCHEMA_VERSION,
-} from "../../state/o-state-db-contract.js";
+} from "../../state/aurotrone-state-db-contract.js";
 import {
   admitStatePostgres,
   inspectStateSqlite,
   stateEngineSchema,
-} from "../../state/o-state-db-engine.js";
-import { assertOStateDatabaseForMaintenance } from "../../state/o-state-db-maintenance.js";
-import { ensureFirstUseAdditiveStateColumnsForStrictMigration } from "../../state/o-state-db-schema-additive.js";
-import { withLegacyStateHeadLayout } from "../../state/o-state-db-schema-v26-layout.js";
-import { withLegacyStateWriteIndexes } from "../../state/o-state-db-schema-v27-indexes.js";
-import { withLegacyPublicationDraft } from "../../state/o-state-db-schema-v28-publication.js";
-import { withLegacyLocalWorkspaceManifests } from "../../state/o-state-db-schema-v31-workspace-manifests.js";
+} from "../../state/aurotrone-state-db-engine.js";
+import { assertAurotroneStateDatabaseForMaintenance } from "../../state/aurotrone-state-db-maintenance.js";
+import { ensureFirstUseAdditiveStateColumnsForStrictMigration } from "../../state/aurotrone-state-db-schema-additive.js";
+import { withLegacyStateHeadLayout } from "../../state/aurotrone-state-db-schema-v26-layout.js";
+import { withLegacyStateWriteIndexes } from "../../state/aurotrone-state-db-schema-v27-indexes.js";
+import { withLegacyPublicationDraft } from "../../state/aurotrone-state-db-schema-v28-publication.js";
+import { withLegacyLocalWorkspaceManifests } from "../../state/aurotrone-state-db-schema-v31-workspace-manifests.js";
 import {
   withLegacyLocalWorkspaceCas,
   WORKSPACE_CAS_COLUMNS,
   WORKSPACE_CAS_TABLES,
-} from "../../state/o-state-db-schema-v35-workspace-cas.js";
+} from "../../state/aurotrone-state-db-schema-v35-workspace-cas.js";
 import {
   withLegacyTemplateStateSchema,
   legacyTemplateStateIdentifier,
-} from "../../state/o-state-db-schema-v36-template-names.js";
-import { withLegacyWorkerResourceReceipts } from "../../state/o-state-db-schema-v37-resource-receipts.js";
-import { withLegacyRepositoryDiskAuthority } from "../../state/o-state-db-schema-v38-repository-disk.js";
-import { withLegacyWorkerRetention } from "../../state/o-state-db-schema-v39-worker-retention.js";
-import { withLegacyWorkspaceBootstrapDeferred } from "../../state/o-state-db-schema-v40-lazy-additions.js";
-import { withLegacyWorkerProvisionSource } from "../../state/o-state-db-schema-v40-worker-provision-source.js";
-import { withLegacyApprovalProfile } from "../../state/o-state-db-schema-v41-approval-profile.js";
-import { withLegacyWorkerLossRecovery } from "../../state/o-state-db-schema-v42-worker-loss-recovery.js";
-import { listOStateFeatureSchemas } from "../../state/o-state-feature-schema.js";
-import { RETAINED_STATE_TABLES } from "../../state/o-state-schema-compatibility.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../../state/o-state-schema.js";
+} from "../../state/aurotrone-state-db-schema-v36-template-names.js";
+import { withLegacyWorkerResourceReceipts } from "../../state/aurotrone-state-db-schema-v37-resource-receipts.js";
+import { withLegacyRepositoryDiskAuthority } from "../../state/aurotrone-state-db-schema-v38-repository-disk.js";
+import { withLegacyWorkerRetention } from "../../state/aurotrone-state-db-schema-v39-worker-retention.js";
+import { withLegacyWorkspaceBootstrapDeferred } from "../../state/aurotrone-state-db-schema-v40-lazy-additions.js";
+import { withLegacyWorkerProvisionSource } from "../../state/aurotrone-state-db-schema-v40-worker-provision-source.js";
+import { withLegacyApprovalProfile } from "../../state/aurotrone-state-db-schema-v41-approval-profile.js";
+import { withLegacyWorkerLossRecovery } from "../../state/aurotrone-state-db-schema-v42-worker-loss-recovery.js";
+import { listAurotroneStateFeatureSchemas } from "../../state/aurotrone-state-feature-schema.js";
+import { RETAINED_STATE_TABLES } from "../../state/aurotrone-state-schema-compatibility.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "../../state/aurotrone-state-schema.js";
 import manifest from "../../state/postgres-schema.generated/manifest.json" with { type: "json" };
 import { statePostgresRuntime } from "../../state/postgres-schema.generated/runtime.js";
 import metadata from "../../state/postgres-schema.generated/state-port.json" with { type: "json" };
@@ -231,7 +231,7 @@ function createStatePortDescriptor(
     };
   };
   const sqliteFragments = new Map(
-    listOStateFeatureSchemas().map((fragment) => [fragment.id, fragment.sql()]),
+    listAurotroneStateFeatureSchemas().map((fragment) => [fragment.id, fragment.sql()]),
   );
   for (const table of DOCTOR_OWNED_STATE_TABLES) {
     sqliteFragments.set(table, extractSqliteTableSchema(AUROTRONE_STATE_SCHEMA_SQL, table));
@@ -279,7 +279,7 @@ function createStatePortDescriptor(
           "Shared-state port requires the current schema; run aurotrone doctor --fix with the matching version first.",
         );
       }
-      assertOStateDatabaseForMaintenance(db, { pathname: "shared-state port source" });
+      assertAurotroneStateDatabaseForMaintenance(db, { pathname: "shared-state port source" });
       return {
         version,
         migrationRequired: false,
@@ -314,7 +314,7 @@ function createStatePortDescriptor(
           input,
           inspectSqlite: () => inspectStateSqlite(anchor),
           prepareAnchor: () => {},
-          openSqlite: () => assertOStateDatabaseForMaintenance(anchor, { pathname: file }),
+          openSqlite: () => assertAurotroneStateDatabaseForMaintenance(anchor, { pathname: file }),
           admitPostgres: admitStatePostgres,
           existingOnly: true,
           existingVersion: sourceVersion !== AUROTRONE_STATE_SCHEMA_VERSION,

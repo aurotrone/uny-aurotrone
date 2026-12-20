@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { toErrorObject } from "o/plugin-sdk/error-runtime";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveLobsterCwd } from "./lobster-runner.js";
 import { createLobsterTool } from "./lobster-tool.js";
@@ -10,7 +10,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const success = { ok: true, status: "ok" as const, output: [], requiresApproval: null };
 
 async function createWorkflow() {
-  const cwd = tempDirs.make("o-lobster-runner-");
+  const cwd = tempDirs.make("aurotrone-lobster-runner-");
   const filePath = path.join(cwd, "workflow.lobster");
   await fs.writeFile(filePath, "steps: []\n", "utf8");
   return { cwd, filePath };

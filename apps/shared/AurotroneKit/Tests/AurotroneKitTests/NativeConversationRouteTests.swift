@@ -1,6 +1,6 @@
 import Foundation
-import OChatUI
-import OKit
+import AurotroneChatUI
+import AurotroneKit
 import Testing
 
 @MainActor
@@ -10,10 +10,10 @@ struct NativeConversationRouteTests {
         let original = NativeConversationContext(agentId: "main", sessionKey: "agent:main:a")
         let earlier = NativeConversationContext(agentId: "main", sessionKey: "agent:main:b")
         let latest = NativeConversationContext(agentId: "main", sessionKey: "agent:main:c")
-        let routes = OWebConversation.RouteReconciliation()
-        let ownership = OChatSendOwnership()
+        let routes = AurotroneWebConversation.RouteReconciliation()
+        let ownership = AurotroneChatSendOwnership()
         let window = UUID()
-        func scope(_ context: NativeConversationContext) -> OChatSendOwnership.Scope {
+        func scope(_ context: NativeConversationContext) -> AurotroneChatSendOwnership.Scope {
             .init(sessionKey: context.sessionKey, agentID: context.agentId)
         }
         defer {

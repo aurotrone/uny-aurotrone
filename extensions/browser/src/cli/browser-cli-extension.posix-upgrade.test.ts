@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { Command } from "commander";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { defaultRuntime } from "o/plugin-sdk/runtime-env";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { defaultRuntime } from "aurotrone/plugin-sdk/runtime-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createCliRuntimeCapture } from "../../test-support.js";
 import {
@@ -22,10 +22,10 @@ const boundary = vi.hoisted(() => ({
   readToken: vi.fn(),
   connect: vi.fn(),
   ensureToken: vi.fn(),
-  config: vi.fn<() => OConfig>(),
+  config: vi.fn<() => AurotroneConfig>(),
 }));
-vi.mock("o/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/runtime-config-snapshot")>()),
+vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")>()),
   captureRuntimeConfigAsyncReader: () => async () => boundary.config(),
 }));
 vi.mock("../browser/extension-install.js", async (original) => {

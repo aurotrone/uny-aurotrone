@@ -8,100 +8,100 @@ import {
 } from "./sqlite-test-close-diagnostic.ts";
 
 const source = (name: string) => normalizeModuleId(path.resolve(import.meta.dirname, "..", name));
-const agentSource = source("src/state/o-agent-db-lifecycle.ts");
-const agentKey = Symbol.for("o.agentDatabaseLifecycle");
-const brokerKey = Symbol.for("o.sqliteWorkerBroker");
-const stateKey = Symbol.for("o.stateDatabaseLifecycle");
-const diskBudgetKey = Symbol.for("o.sessionDiskBudgetWorkers");
-const sessionStateNoticesKey = Symbol.for("o.sessionStateNotices");
-const resetKey = Symbol.for("o.globalSingletonLifecycleResets");
-const retainedCustodyKey = Symbol.for("o.sqliteTestRetainedCustody");
+const agentSource = source("src/state/aurotrone-agent-db-lifecycle.ts");
+const agentKey = Symbol.for("aurotrone.agentDatabaseLifecycle");
+const brokerKey = Symbol.for("aurotrone.sqliteWorkerBroker");
+const stateKey = Symbol.for("aurotrone.stateDatabaseLifecycle");
+const diskBudgetKey = Symbol.for("aurotrone.sessionDiskBudgetWorkers");
+const sessionStateNoticesKey = Symbol.for("aurotrone.sessionStateNotices");
+const resetKey = Symbol.for("aurotrone.globalSingletonLifecycleResets");
+const retainedCustodyKey = Symbol.for("aurotrone.sqliteTestRetainedCustody");
 
 export const sqliteTestSingletonPublications: ReadonlyMap<string, readonly symbol[]> = new Map([
   [source("src/sessions/session-state-notices.ts"), [sessionStateNoticesKey]],
   [
     source("src/cron/store/receipt-authority-owner.ts"),
-    [Symbol.for("o.cron.receiptAuthority")],
+    [Symbol.for("aurotrone.cron.receiptAuthority")],
   ],
   [
-    source("src/state/o-state-worker-owner.ts"),
-    [Symbol.for("o.sharedStateWorkerOwner")],
+    source("src/state/aurotrone-state-worker-owner.ts"),
+    [Symbol.for("aurotrone.sharedStateWorkerOwner")],
   ],
   [source("src/infra/sqlite-worker-store.ts"), [brokerKey]],
   [source("src/config/sessions/disk-budget-runtime.ts"), [diskBudgetKey]],
   [
     source("src/infra/device-pairing-publication.ts"),
-    [Symbol.for("o.devicePairingPublications")],
+    [Symbol.for("aurotrone.devicePairingPublications")],
   ],
   [
     source("src/agents/session-placement-admission.ts"),
-    [Symbol.for("o.sessionPlacementAdmissionState")],
+    [Symbol.for("aurotrone.sessionPlacementAdmissionState")],
   ],
-  [source("src/state/o-state-db-cache.ts"), [stateKey]],
+  [source("src/state/aurotrone-state-db-cache.ts"), [stateKey]],
   [
-    source("src/state/o-state-db-snapshot-owner.ts"),
-    [Symbol.for("o.stateSnapshotOwners")],
+    source("src/state/aurotrone-state-db-snapshot-owner.ts"),
+    [Symbol.for("aurotrone.stateSnapshotOwners")],
   ],
-  [source("src/state/o-state-read-worker.ts"), [Symbol.for("o.stateReadWorkers")]],
-  [source("src/gateway/session-group-catalog.ts"), [Symbol.for("o.sessionGroupCatalog")]],
+  [source("src/state/aurotrone-state-read-worker.ts"), [Symbol.for("aurotrone.stateReadWorkers")]],
+  [source("src/gateway/session-group-catalog.ts"), [Symbol.for("aurotrone.sessionGroupCatalog")]],
   [agentSource, [agentKey]],
   [
-    source("src/state/o-agent-db-borrower.ts"),
-    [Symbol.for("o.agentDatabaseBorrowers")],
+    source("src/state/aurotrone-agent-db-borrower.ts"),
+    [Symbol.for("aurotrone.agentDatabaseBorrowers")],
   ],
   [
     source("src/infra/database-engine/admission-scope.ts"),
-    [Symbol.for("o.databaseProcessRole")],
+    [Symbol.for("aurotrone.databaseProcessRole")],
   ],
-  [source("src/infra/agent-database-readers.ts"), [Symbol.for("o.agentDatabaseReaders")]],
+  [source("src/infra/agent-database-readers.ts"), [Symbol.for("aurotrone.agentDatabaseReaders")]],
   [
     source("src/infra/sqlite-wal-checkpoint.ts"),
-    [Symbol.for("o.sqliteWalCheckpointListeners")],
+    [Symbol.for("aurotrone.sqliteWalCheckpointListeners")],
   ],
-  [source("src/infra/device-pairing-worker.ts"), [Symbol.for("o.devicePairSetupChanges")]],
+  [source("src/infra/device-pairing-worker.ts"), [Symbol.for("aurotrone.devicePairSetupChanges")]],
   [
     source("src/state/user-model-account-authority.ts"),
     [
-      Symbol.for("o.stateDomainPublication.personal-model-credentials"),
-      Symbol.for("o.stateDomainPublication.auth-profile-credentials"),
+      Symbol.for("aurotrone.stateDomainPublication.personal-model-credentials"),
+      Symbol.for("aurotrone.stateDomainPublication.auth-profile-credentials"),
     ],
   ],
   [
     source("src/state/github-publication-receipts.ts"),
-    [Symbol.for("o.stateDomainPublication.github-publication")],
+    [Symbol.for("aurotrone.stateDomainPublication.github-publication")],
   ],
   [
     source("src/state/session-repository-workspaces.receipts.ts"),
-    [Symbol.for("o.stateDomainPublication.repository-workspace")],
+    [Symbol.for("aurotrone.stateDomainPublication.repository-workspace")],
   ],
   [
     source("src/plugin-state/plugin-state-publication.ts"),
     [
-      Symbol.for("o.stateDomainPublication.plugin-state"),
-      Symbol.for("o.pluginStatePublication"),
+      Symbol.for("aurotrone.stateDomainPublication.plugin-state"),
+      Symbol.for("aurotrone.pluginStatePublication"),
     ],
   ],
   [
     source("src/plugin-state/plugin-state-namespace-owner.ts"),
-    [Symbol.for("o.pluginStateNamespaceOwner")],
+    [Symbol.for("aurotrone.pluginStateNamespaceOwner")],
   ],
   [
     source("src/agents/workspace-state-publication.ts"),
-    [Symbol.for("o.stateDomainPublication.workspace-state")],
+    [Symbol.for("aurotrone.stateDomainPublication.workspace-state")],
   ],
   [
     source("src/infra/exec-approvals-publication.ts"),
-    [Symbol.for("o.stateDomainPublication.exec-approvals")],
+    [Symbol.for("aurotrone.stateDomainPublication.exec-approvals")],
   ],
   [
     source("src/agents/sandbox/registry-publication.ts"),
-    [Symbol.for("o.stateDomainPublication.sandbox-registry")],
+    [Symbol.for("aurotrone.stateDomainPublication.sandbox-registry")],
   ],
 ]);
 
 type AgentLifecycleModule = Pick<
-  typeof import("../src/state/o-agent-db-lifecycle.js"),
-  "agentDatabaseLifecycle" | "closeOAgentDatabasesAsync"
+  typeof import("../src/state/aurotrone-agent-db-lifecycle.js"),
+  "agentDatabaseLifecycle" | "closeAurotroneAgentDatabasesAsync"
 >;
 type DiskBudgetOwner = {
   pool: Pick<import("../src/infra/worker-task-pool.js").WorkerTaskPool<string, unknown>, "close">;
@@ -199,10 +199,10 @@ export function rememberSqliteTestAgentOwner(
       !execution.external &&
       exports &&
       exports.agentDatabaseLifecycle === owner &&
-      typeof exports.closeOAgentDatabasesAsync === "function" &&
-      !vi.isMockFunction(exports.closeOAgentDatabasesAsync)
+      typeof exports.closeAurotroneAgentDatabasesAsync === "function" &&
+      !vi.isMockFunction(exports.closeAurotroneAgentDatabasesAsync)
     ) {
-      agentClosers.set(owner, exports.closeOAgentDatabasesAsync);
+      agentClosers.set(owner, exports.closeAurotroneAgentDatabasesAsync);
       return;
     }
   }

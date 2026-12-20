@@ -13,7 +13,7 @@ import { createModelVisibilityPolicy } from "../agents/model-visibility-policy.j
 import { resolveModelSelectionFromDirective } from "../auto-reply/reply/directive-handling.model-selection.js";
 import { parseInlineSessionDirectives } from "../auto-reply/reply/directive-handling.parse.js";
 import type { GatewayOperatorRoleDefinition } from "../config/types.gateway.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   hasSqliteWorkerOutcomeUnknown,
   type SqliteWorkerRequest,
@@ -23,9 +23,9 @@ import { sqliteWorkerOwnerProbe as probe } from "../infra/sqlite-worker-owner-pr
 import * as providerAuth from "../plugins/provider-auth-method.js";
 import type { ProviderAuthMethod } from "../plugins/types.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import * as stateReads from "../state/o-state-db-readonly.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import * as stateWorker from "../state/o-state-worker-store.js";
+import * as stateReads from "../state/aurotrone-state-db-readonly.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import * as stateWorker from "../state/aurotrone-state-worker-store.js";
 import {
   connectUserModelAccountAsync,
   clearUserProfileAuthLinkAsync,
@@ -47,7 +47,7 @@ import {
   syncGitHubIdentity,
 } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { WizardSession } from "../wizard/session.js";
 import {
   ModelAccountConnectAuthorityError,
@@ -94,7 +94,7 @@ function withService(
   run: (service: ReturnType<typeof createModelAccountConnectService>) => Promise<void>,
   onChanged?: () => void,
 ) {
-  return withOTestState({ scenario: "minimal" }, async () => {
+  return withAurotroneTestState({ scenario: "minimal" }, async () => {
     const service = createModelAccountConnectService({ getConfig: () => ({}), onChanged });
     try {
       await run(service);
@@ -134,14 +134,14 @@ const role = (scopes: GatewayOperatorRoleDefinition["scopes"]): GatewayOperatorR
   sessions: { others: "none" },
 });
 const withAccount = (email: string, run: (owner: string) => Promise<void>) =>
-  withOTestState({ scenario: "minimal" }, () => run(ensureProfileForEmail(email).id));
+  withAurotroneTestState({ scenario: "minimal" }, () => run(ensureProfileForEmail(email).id));
 const operator = (profileId: string) =>
   createOperatorClient({
     profileId,
     scopes: ["operator.read", "operator.write", "operator.admin"],
   });
 function createPinResolver() {
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: {
       defaults: {
         modelPolicy: { allow: ["synthetic/probe"] },
@@ -170,8 +170,8 @@ function createPinResolver() {
     });
 }
 const rolesConfig = (
-  roles: NonNullable<NonNullable<OConfig["gateway"]>["roles"]>,
-): OConfig => ({ gateway: { roles } });
+  roles: NonNullable<NonNullable<AurotroneConfig["gateway"]>["roles"]>,
+): AurotroneConfig => ({ gateway: { roles } });
 const expectLinked = async (owner: string, authProfileId: string) =>
   expect(await listUserProfileAuthLinksAsync(owner)).toMatchObject([{ authProfileId }]);
 
@@ -218,7 +218,7 @@ function observeGrantSql() {
 
 function accountContext(
   client: ReturnType<typeof createOperatorClient>,
-  getRuntimeConfig = (): OConfig => ({}),
+  getRuntimeConfig = (): AurotroneConfig => ({}),
   isConnected = () => true,
 ) {
   const context = createContext();
@@ -393,7 +393,7 @@ it("keeps synchronous sign-in states private to their owner", async ({ signal })
 });
 
 it("prepares cold personal account policy with GitHub assignments and current role authority", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const owner = syncGitHubIdentity({
       identity: { accountId: 12345, login: "account-owner" },
       authenticationAlias: { kind: "email", email: "cold-account-owner@example.test" },
@@ -429,7 +429,7 @@ it("prepares personal account ownership from the next foreign commit", () =>
     const resolvePin = createPinResolver();
     const { authProfileId } = await connectAccount(owner);
     expect((await resolvePin(authProfileId, owner)).profileOverride).toBe(authProfileId);
-    const foreign = new DatabaseSync(resolveOStateSqlitePath());
+    const foreign = new DatabaseSync(resolveAurotroneStateSqlitePath());
     try {
       foreign
         .prepare(
@@ -479,8 +479,8 @@ it("rejects a pin whose identity changed before an awaited account read was acce
     const client = operator(owner);
     const context = accountContext(client);
     const scannedGate = createEnteredGate();
-    const read = stateReads.executeExistingOStateRead;
-    vi.spyOn(stateReads, "executeExistingOStateRead").mockImplementation(async (...args) => {
+    const read = stateReads.executeExistingAurotroneStateRead;
+    vi.spyOn(stateReads, "executeExistingAurotroneStateRead").mockImplementation(async (...args) => {
       const result = await read(...args);
       if (args[1].type === "userModelAccounts.summary") {
         await scannedGate.hold();
@@ -616,7 +616,7 @@ it.each(["transaction", "commit"] as const)(
       const first = await connectAccount(owner);
       const second = await connectAccount(owner);
       const client = createOperatorClient({ profileId: owner, scopes: ["operator.write"] });
-      let cfg: OConfig = {};
+      let cfg: AurotroneConfig = {};
       const context = accountContext(client, () => cfg);
       const service = createModelAccountConnectService({ getConfig: () => cfg });
       context.modelAccountConnectService = service;
@@ -793,9 +793,9 @@ it("does not replay a committed account mutation whose worker reply is lost", ()
   }));
 
 it("leaves the writer free while the host decides account admission", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const owner = ensureProfileForEmail("contention@example.test").id;
-    using contention = probe.writerLock(resolveOStateSqlitePath());
+    using contention = probe.writerLock(resolveAurotroneStateSqlitePath());
     probe.admission(workerAdmission, (request, grant, admit) => {
       if (isRecord(request.facts) && request.facts.kind === "model-account-links") {
         contention.observe(request.stage);

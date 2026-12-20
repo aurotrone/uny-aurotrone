@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { legacyConfigRules, normalizeCompatibilityConfig } from "./doctor-contract-api.js";
 import { resolveRuntimeForTest } from "./src/app-server/config.test-support.js";
@@ -24,7 +24,7 @@ function createConfig() {
         },
       },
     },
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
 }
 
 describe("Codex network proxy Doctor repair", () => {
@@ -56,7 +56,7 @@ describe("Codex network proxy Doctor repair", () => {
     if (!networkProxy) {
       throw new Error("Expected network proxy runtime config");
     }
-    expect(networkProxy.profileName).toMatch(/^o-network-[a-f0-9]{16}$/u);
+    expect(networkProxy.profileName).toMatch(/^aurotrone-network-[a-f0-9]{16}$/u);
     expect(networkProxy.configPatch.permissions).toEqual({
       [networkProxy.profileName]: expect.objectContaining({
         network: {

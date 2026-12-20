@@ -8,8 +8,8 @@ import {
   workerData,
 } from "node:worker_threads";
 
-const MARK = "__oIsolatedCompat";
-const CLEANUP_UNCERTAIN = Symbol.for("o.command-cleanup-uncertain");
+const MARK = "__aurotroneIsolatedCompat";
+const CLEANUP_UNCERTAIN = Symbol.for("aurotrone.command-cleanup-uncertain");
 
 function isPlainObject(value) {
   if (value === null || typeof value !== "object") {
@@ -345,7 +345,7 @@ async function runWorker() {
     }
     return codec.decode(reply.value, callParent);
   };
-  globalThis[Symbol.for("o.updateCompat.olderUpdater")] = true;
+  globalThis[Symbol.for("aurotrone.updateCompat.olderUpdater")] = true;
   const module = await import(moduleUrl);
   const handle = async (message) => {
     let args = [];

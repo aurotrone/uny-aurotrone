@@ -29,21 +29,21 @@ import { readSessionColdTranscript as readCold } from "../config/sessions/sessio
 import { runSessionColdStorageMaintenance as maintainCold } from "../config/sessions/session-cold-storage.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
 import { UNKNOWN_USAGE_CREATOR_KEY } from "../shared/usage-aggregates.js";
-import type { DB } from "../state/o-agent-db.generated.js";
+import type { DB } from "../state/aurotrone-agent-db.generated.js";
 import {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../state/o-agent-db.js";
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../state/aurotrone-agent-db.js";
 import {
   ensureSessionUsageTables,
   type UsageTablesDatabase,
-} from "../state/o-agent-session-usage-schema.js";
+} from "../state/aurotrone-agent-session-usage-schema.js";
 import { observeMainThreadFs } from "../test-utils/main-thread-fs-spies.test-support.js";
 import { withoutMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { racePromiseWithAbortSignal } from "./abort-signal.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "./kysely-sync.js";
 import { refreshCostUsageCacheForAgent } from "./session-cost-usage-aggregation.js";
@@ -148,7 +148,7 @@ const serialize = (manager: SessionManager) =>
   "\n";
 
 describe("usage archive identity", () => {
-  let state: OTestState;
+  let state: AurotroneTestState;
   const main = { agentId: "main", config };
 
   async function writeArchive(
@@ -176,7 +176,7 @@ describe("usage archive identity", () => {
   }
 
   beforeEach(async () => {
-    state = await createOTestState({ label: "usage-archive-identity" });
+    state = await createAurotroneTestState({ label: "usage-archive-identity" });
     await state.writeConfig(config);
     setRuntimeConfigSnapshot(config);
   });
@@ -273,7 +273,7 @@ describe("usage archive identity", () => {
         expect(await resolve(params)).toBeUndefined();
       }
       expect(await resolve({ sessionId: "   ", sessionFile: artifact, sessionTarget })).toBe(
-        `sqlite:main:${sessionId}:${fsSync.realpathSync(path.join(root, "o-agent.sqlite"))}`,
+        `sqlite:main:${sessionId}:${fsSync.realpathSync(path.join(root, "aurotrone-agent.sqlite"))}`,
       );
       expect(
         await resolveUsageSessionSource({
@@ -307,7 +307,7 @@ describe("usage archive identity", () => {
 
   it("keeps symlinked shared-store usage with its logical agent before and after archival", async () => {
     const storePath = state.statePath("custom", "shared-link.sqlite");
-    const database = openOAgentDatabase({ agentId: "main", env: state.env });
+    const database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
     await fs.mkdir(path.dirname(storePath), { recursive: true });
     await fs.symlink(database.path, storePath);
     const scopedConfig = { ...config, session: { store: storePath } };
@@ -405,7 +405,7 @@ describe("usage archive identity", () => {
         lastActivityAt: 1,
         lastInteractionAt: 1,
       });
-      runOAgentWriteTransaction(
+      runAurotroneAgentWriteTransaction(
         ({ db }) => {
           executeSqliteQuerySync(
             db,
@@ -429,7 +429,7 @@ describe("usage archive identity", () => {
     const before = (await inventoryFor(scope.sessionId))!;
     await archiveOne();
     expect(await inventoryFor(scope.sessionId)).toEqual(before);
-    const database = openOAgentDatabase({ agentId: "main", env: state.env });
+    const database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
     expect(readCold(database.db, scope.sessionId)).toBeDefined();
     const sessions = [
       before.filePath,
@@ -748,7 +748,7 @@ describe("usage archive identity", () => {
         await fs.stat(sessionFile),
         state.statePath("old", "session-archive-read-cache"),
       );
-      const { db } = openOAgentDatabase({ agentId: "main", env: state.env });
+      const { db } = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
       ensureSessionUsageTables(db);
       const pricingFingerprint = await resolveUsageCostPricingFingerprint(config, state.agentDir());
       const rollup = createSessionUsageRollupData();
@@ -881,7 +881,7 @@ describe("usage archive identity", () => {
       state.statePath("old", "session-archive-read-cache"),
     );
     const primary = path.join(state.sessionsDir(), sessionId + ".jsonl");
-    const { db } = openOAgentDatabase({ agentId: "main", env: state.env });
+    const { db } = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
     const sql = getNodeSqliteKysely<UsageTablesDatabase>(db);
     const sources = () =>
       executeSqliteQuerySync(db, sql.selectFrom("session_usage_sources").select("rollup_key")).rows;

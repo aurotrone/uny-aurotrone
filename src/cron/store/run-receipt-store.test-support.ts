@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { getFileLockProcessStartTime } from "../../shared/pid-alive.js";
-import { runOStateWriteTransaction as write } from "../../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+import { runAurotroneStateWriteTransaction as write } from "../../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import { resolveCronJobConfigRevision } from "../config-revision.js";
 import { makeCronJob } from "../delivery.test-helpers.js";
 import type { CronJob } from "../types.js";
@@ -46,7 +46,7 @@ export function receiptFenceForTest(handle: ReturnType<typeof claimCronRunReceip
     assertCurrent() {},
     async beforeAttempt() {},
     standingGrantAuthority: {
-      context: captureOStateWorkerContext(),
+      context: captureAurotroneStateWorkerContext(),
       handle,
       assertCurrent() {},
     },

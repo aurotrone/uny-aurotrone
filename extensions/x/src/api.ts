@@ -1,5 +1,5 @@
-import { PlatformMessageNotDispatchedError } from "o/plugin-sdk/error-runtime";
-import { asOptionalRecord as record } from "o/plugin-sdk/string-coerce-runtime";
+import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
+import { asOptionalRecord as record } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { fetchXService, type XAssertActive } from "./fetch.js";
 import { uploadXMedia, type XMediaUploadParams } from "./media-api.js";
 import { createXOAuthAccess, type XOAuthOptions } from "./oauth.js";
@@ -35,7 +35,7 @@ async function readErrorDetail(
   secrets: (string | undefined)[],
 ): Promise<string | undefined> {
   try {
-    const { readResponseWithLimit } = await import("o/plugin-sdk/response-limit-runtime");
+    const { readResponseWithLimit } = await import("aurotrone/plugin-sdk/response-limit-runtime");
     const body = record(
       JSON.parse(
         (await readResponseWithLimit(response, 16_384, { signal, timeoutMs: 30_000 })).toString(),
@@ -65,7 +65,7 @@ async function readErrorDetail(
 }
 
 const readJson = async (response: Response): Promise<unknown> =>
-  (await import("o/plugin-sdk/provider-http")).readProviderJsonResponse(response, "X API", {
+  (await import("aurotrone/plugin-sdk/provider-http")).readProviderJsonResponse(response, "X API", {
     malformedResponseError: "X API returned an unreadable JSON response",
   });
 

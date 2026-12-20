@@ -4,13 +4,13 @@ import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalLowercaseString,
 } from "@aurotrone/normalization-core/string-coerce";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { liveProvidersShareOwningPlugin } from "../live-provider-owner.js";
 
 type TargetFilters = {
   providerFilter: Set<string> | null;
   modelFilter: Set<string> | null;
-  config?: OConfig;
+  config?: AurotroneConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
 };

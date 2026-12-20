@@ -1,11 +1,11 @@
 import { afterEach, expect, it } from "vitest";
 import { readConfigFileSnapshot } from "../config/io.js";
-import { writeOConfig } from "../config/test-helpers.js";
+import { writeAurotroneConfig } from "../config/test-helpers.js";
 import { captureUpdateDoctorConfigWrites } from "../infra/update-doctor-result.js";
 import { renderUpdateRunSummary } from "../infra/update-run-notice.js";
 import type { UpdateRunRecord } from "../infra/update-run-record.js";
 import { projectUpdateRunResultSteps } from "../infra/update-run-step.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
   commitAutomaticHeartbeatRepair,
@@ -14,7 +14,7 @@ import {
 import { withDoctorConfigMaintenance } from "./doctor-config-flow.test-support.js";
 import { withDoctorConfigPreflightHome } from "./doctor-config-preflight.test-support.js";
 
-afterEach(() => closeOStateDatabaseForTest());
+afterEach(() => closeAurotroneStateDatabaseForTest());
 
 const aurosMove =
   "Moved gateway.controlUi.experimental.auros to gateway.controlUi.experimental.templates.";
@@ -32,7 +32,7 @@ it.each([false, true])(
           AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
         },
         async () => {
-          const configPath = await writeOConfig(home, {
+          const configPath = await writeAurotroneConfig(home, {
             agents: {
               ownership: "explicit",
               entries: { main: {} },

@@ -32,7 +32,7 @@ export {
   WhatsAppAuthUnstableError,
   type WhatsAppWebAuthState,
 } from "./src/auth-store.js";
-export { SILENT_REPLY_TOKEN } from "o/plugin-sdk/reply-runtime";
+export { SILENT_REPLY_TOKEN } from "aurotrone/plugin-sdk/reply-runtime";
 
 export { DEFAULT_WEB_MEDIA_BYTES } from "./src/auto-reply/constants.js";
 export { monitorWebChannel } from "./src/auto-reply/monitor.js";
@@ -56,7 +56,7 @@ export {
   optimizeImageToPng,
   type LocalMediaAccessErrorCode,
   type WebMediaResult,
-} from "o/plugin-sdk/web-media";
+} from "aurotrone/plugin-sdk/web-media";
 export {
   sendMessageWhatsApp,
   sendPollWhatsApp,

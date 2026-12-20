@@ -52,7 +52,7 @@ async function expectSelection(
 
 async function expectBackdrop(page: Page) {
   const dialogLocator = page.locator(
-    "o-modal-dialog.cmd-palette-overlay > dialog.oc-modal-dialog",
+    "aurotrone-modal-dialog.cmd-palette-overlay > dialog.oc-modal-dialog",
   );
   await dialogLocator.waitFor({ state: "attached" });
   const backdrop = await dialogLocator.evaluate((dialog) => {
@@ -119,9 +119,9 @@ suite.define(() => {
         await input.waitFor({ state: "hidden" });
         await expectFocused(composer);
         paletteModule.release();
-        await page.waitForFunction(() => customElements.get("o-command-palette"));
+        await page.waitForFunction(() => customElements.get("aurotrone-command-palette"));
         await page.keyboard.press("ControlOrMeta+K");
-        const loaded = page.locator("o-command-palette .cmd-palette__input");
+        const loaded = page.locator("aurotrone-command-palette .cmd-palette__input");
         await loaded.waitFor({ state: "visible" });
         expect(await loaded.inputValue()).toBe("Keep the cold Compose draft");
         await expect
@@ -160,7 +160,7 @@ suite.define(() => {
       }
       await expect.poll(() => input.inputValue()).toBe("Native dropped instructions");
       paletteModule.release();
-      const loaded = page.locator("o-command-palette .cmd-palette__input");
+      const loaded = page.locator("aurotrone-command-palette .cmd-palette__input");
       await loaded.waitFor({ state: "visible" });
       expect(await loaded.inputValue()).toBe("Native dropped instructions");
       await expectFocused(loaded);
@@ -209,7 +209,7 @@ suite.define(() => {
       await expect.poll(() => input.inputValue()).not.toBe("");
       paletteModule.release();
       await typing;
-      const loaded = page.locator("o-command-palette .cmd-palette__input");
+      const loaded = page.locator("aurotrone-command-palette .cmd-palette__input");
       await loaded.waitFor({ state: "visible" });
       expect(
         await keyTargets.evaluate(({ escaped, stop }) => {
@@ -259,10 +259,10 @@ suite.define(() => {
           await expect.poll(() => page.locator(".cmd-palette").count()).toBe(0);
           await expectFocused(composer);
           paletteModule.release();
-          await page.waitForFunction(() => customElements.get("o-command-palette"));
+          await page.waitForFunction(() => customElements.get("aurotrone-command-palette"));
           expect(await page.locator(".cmd-palette").count()).toBe(0);
           await page.keyboard.press("ControlOrMeta+K");
-          const loaded = page.locator("o-command-palette .cmd-palette__input");
+          const loaded = page.locator("aurotrone-command-palette .cmd-palette__input");
           await loaded.waitFor({ state: "visible" });
           expect(await loaded.inputValue()).toBe("");
           expect(await composer.inputValue()).toBe("Foreground draft");
@@ -275,7 +275,7 @@ suite.define(() => {
           element.dispatchEvent(new InputEvent("input", { bubbles: true, isComposing: true }));
         });
         paletteModule.release();
-        await page.waitForFunction(() => customElements.get("o-command-palette"));
+        await page.waitForFunction(() => customElements.get("aurotrone-command-palette"));
         await page.evaluate(
           () =>
             new Promise<void>((resolve) => {
@@ -296,7 +296,7 @@ suite.define(() => {
           element.dispatchEvent(new InputEvent("input", { bubbles: true, data: "日本" }));
           element.setSelectionRange(1, 2, "backward");
         });
-        const loaded = page.locator("o-command-palette .cmd-palette__input");
+        const loaded = page.locator("aurotrone-command-palette .cmd-palette__input");
         await loaded.waitFor({ state: "visible" });
         expect(await loaded.inputValue()).toBe("日本");
         await expectSelection(loaded, { focused: true, start: 1, end: 2 });
@@ -331,7 +331,7 @@ suite.define(() => {
         );
         await expectBackdrop(page);
         await page
-          .locator("o-router-outlet .lazy-view-state--loading")
+          .locator("aurotrone-router-outlet .lazy-view-state--loading")
           .waitFor({ state: "attached" });
         expect(await shell.locator(".lazy-view-state--loading").count()).toBe(0);
         const dock = page.locator(".cmd-palette__dock");
@@ -345,7 +345,7 @@ suite.define(() => {
 
         chatModule.release();
         paletteStyles.release();
-        const loaded = page.locator("o-command-palette .cmd-palette__input");
+        const loaded = page.locator("aurotrone-command-palette .cmd-palette__input");
         await loaded.waitFor({ state: "visible" });
         expect(await loaded.inputValue()).toBe("early query");
         await expectSelection(loaded, { focused: true, start: 2, end: 7, direction: "backward" });

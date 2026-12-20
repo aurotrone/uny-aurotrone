@@ -4,16 +4,16 @@ import { resolveSandboxRuntimeStatus } from "../agents/sandbox/runtime-status.js
 import { getRuntimeConfig } from "../config/io.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { loadSessionEntry } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
-import { linkOIdUserProfile } from "../state/user-profile-o-id.worker.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { linkAurotroneIdUserProfile } from "../state/user-profile-aurotrone-id.worker.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { MEMBER_ROLE_PRESETS } from "./o-id/member-role-presets.test-support.js";
+import { MEMBER_ROLE_PRESETS } from "./aurotrone-id/member-role-presets.test-support.js";
 import {
-  setOIdMemberAccountLookup,
-  setOIdTunnelPrincipalLookup,
-  type OIdTunnelPrincipal,
-} from "./o-id/tunnel-principal.js";
+  setAurotroneIdMemberAccountLookup,
+  setAurotroneIdTunnelPrincipalLookup,
+  type AurotroneIdTunnelPrincipal,
+} from "./aurotrone-id/tunnel-principal.js";
 import type { GatewayClient } from "./server-methods/shared-types.js";
 import { setupSessionCreateHandlerTestHarness } from "./server.sessions.create.test-support.js";
 import { gatewayConnect, gatewayProfile } from "./server/client-fixtures.test-support.js";
@@ -28,7 +28,7 @@ test.each([false, true])(
     const { storePath } = await createSessionStoreDir();
     const profile = ensureProfileForEmail("member-sandbox@example.test");
     setUserProfileRole(profile.id, "guest");
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       ...getRuntimeConfig(),
       session: { ...getRuntimeConfig().session, store: storePath },
       agents: {
@@ -39,7 +39,7 @@ test.each([false, true])(
         },
       },
       gateway: {
-        oId: { enabled: true },
+        aurotroneId: { enabled: true },
         roles: {
           ...(enforced ? { default: "host" } : {}),
           definitions: {
@@ -56,26 +56,26 @@ test.each([false, true])(
       },
     };
     setRuntimeConfigSnapshot(cfg);
-    let principal: OIdTunnelPrincipal = {
+    let principal: AurotroneIdTunnelPrincipal = {
       kind: "member",
       peerKey: "iroh:guest",
       accountId: "guest",
       role: "host",
     };
-    linkOIdUserProfile(
+    linkAurotroneIdUserProfile(
       { profileId: profile.id, accountId: principal.accountId, email: null },
       {},
     );
-    setOIdMemberAccountLookup((accountId) => accountId === "guest");
-    setOIdTunnelPrincipalLookup(() => principal);
+    setAurotroneIdMemberAccountLookup((accountId) => accountId === "guest");
+    setAurotroneIdTunnelPrincipalLookup(() => principal);
     onTestFinished(() => {
-      setOIdTunnelPrincipalLookup(undefined);
-      setOIdMemberAccountLookup(undefined);
+      setAurotroneIdTunnelPrincipalLookup(undefined);
+      setAurotroneIdMemberAccountLookup(undefined);
     });
     const client: GatewayClient = {
       connect: gatewayConnect(["operator.sessions.write"]),
       authenticatedUserProfile: gatewayProfile(profile.id),
-      internal: { oIdPrincipal: principal },
+      internal: { aurotroneIdPrincipal: principal },
     };
     const options = { client, context: { getRuntimeConfig: () => cfg } };
     const key = `agent:main:dashboard:member-${enforced}`;
@@ -167,7 +167,7 @@ test.each([false, true])(
 
     setUserProfileRole(profile.id, "operator");
     principal = { ...principal, role: "guest" };
-    client.internal = { oIdPrincipal: principal };
+    client.internal = { aurotroneIdPrincipal: principal };
     client.connect.scopes = ["operator.write"];
     const operatorKey = `${key}-operator`;
     const operator = await directSessionReq(

@@ -3,7 +3,7 @@ import { isMainThread } from "node:worker_threads";
 import { findBundledModuleRegion } from "../lib/bundled-module-regions.mjs";
 
 if (isMainThread) {
-  const key = Symbol.for("o.benchmark.accessAuthorityCensus");
+  const key = Symbol.for("aurotrone.benchmark.accessAuthorityCensus");
   const installed = {};
   let callers = {};
   let active = false;
@@ -72,7 +72,7 @@ if (isMainThread) {
         let matches = 0;
         const measured = region.replace(declaration, (match) => {
           matches++;
-          return `${match}\nglobalThis[Symbol.for("o.benchmark.accessAuthorityCensus")].count(${JSON.stringify(name)});`;
+          return `${match}\nglobalThis[Symbol.for("aurotrone.benchmark.accessAuthorityCensus")].count(${JSON.stringify(name)});`;
         });
         if (matches !== 1) {
           throw new Error(`Authority census expected one ${name}, found ${matches}: ${url}`);
@@ -84,7 +84,7 @@ if (isMainThread) {
     },
   });
   process.on("message", (message) => {
-    if (message?.channel !== "o-operator-authority-bench") {
+    if (message?.channel !== "aurotrone-operator-authority-bench") {
       return;
     }
     if (message.action === "start") {

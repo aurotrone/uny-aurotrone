@@ -81,8 +81,8 @@ suite.define(() => {
   it("holds unresolved plugin titles without holding the Template or replacing its controls", async () => {
     const { page, gateway } = await fixture({ width: 1280, height: 1060 });
     const packages = [
-      { ref: "@expediagroup/expedia-o", version: "1.2.0", label: "Expedia Travel" },
-      { ref: "o-travel-themes", version: "1.0.2", label: "Travel Themes" },
+      { ref: "@expediagroup/expedia-aurotrone", version: "1.2.0", label: "Expedia Travel" },
+      { ref: "aurotrone-travel-themes", version: "1.0.2", label: "Travel Themes" },
     ];
     await gateway.setMethodResponse("templates.catalog.detail", {
       detail: {
@@ -98,9 +98,9 @@ suite.define(() => {
           instructions: [],
           skills: [
             {
-              name: "@aarav/goplaces",
+              name: "@aurotrone/goplaces",
               source: "aurohub",
-              ref: "@aarav/goplaces",
+              ref: "@aurotrone/goplaces",
               version: "1.0.0",
             },
           ],
@@ -126,7 +126,7 @@ suite.define(() => {
     const rows = plugins.locator("button.settings-row");
     const titles = rows.locator(".settings-row__title");
     await rows.last().waitFor();
-    await detail.getByRole("button", { name: "@aarav/goplaces" }).waitFor();
+    await detail.getByRole("button", { name: "@aurotrone/goplaces" }).waitFor();
     expect(await titles.locator(".skeleton").count()).toBe(2);
     await gateway.resolveDeferred("plugins.list", {
       plugins: [],
@@ -234,7 +234,7 @@ suite.define(() => {
       .filter({ hasText: researchTemplate.displayName })
       .first();
     await card.locator(".agents-home__template-card-link").click();
-    const detail = page.locator("o-templates-detail-view");
+    const detail = page.locator("aurotrone-templates-detail-view");
     await detail.getByRole("heading", { level: 1, name: researchTemplate.displayName }).waitFor();
     await gateway.waitForRequest("plugins.catalog.get", { match: { version } });
     await gateway.waitForRequest("plugins.catalog.get", {
@@ -326,7 +326,7 @@ suite.define(() => {
         "plugins.catalog.get",
         pluginRelease("@aurotrone/workflow-tools", "1.2.0", "Workflow Tools", imageUrl),
       );
-      await page.route(/\/__o__\/(?:plugin-icon|catalog-icon)\//u, (route) =>
+      await page.route(/\/__aurotrone__\/(?:plugin-icon|catalog-icon)\//u, (route) =>
         route.fulfill({
           status: source === "unavailable artwork" ? 404 : 200,
           contentType: "image/svg+xml",
@@ -334,7 +334,7 @@ suite.define(() => {
         }),
       );
       const iconResponse = page.waitForResponse((response) =>
-        /\/__o__\/(?:plugin-icon|catalog-icon)\//u.test(response.url()),
+        /\/__aurotrone__\/(?:plugin-icon|catalog-icon)\//u.test(response.url()),
       );
       const detail = await openDetail(page);
       await iconResponse;
@@ -383,10 +383,10 @@ suite.define(() => {
       await dialog.waitFor({ timeout: 3000 });
       const link = dialog.getByRole("link", { name: "View plugin" });
       expect(await link.getAttribute("href")).toBe(
-        "https://aurohub.ai/o/plugins/workflow-tools",
+        "https://aurohub.ai/aurotrone/plugins/workflow-tools",
       );
       expect(await link.getAttribute("target")).toBe("_blank");
-      expect(await link.evaluate((el) => el.matches("o-modal-actions .btn.primary"))).toBe(
+      expect(await link.evaluate((el) => el.matches("aurotrone-modal-actions .btn.primary"))).toBe(
         true,
       );
       await dialog.getByRole("img", { name: "Official", exact: true }).waitFor({ timeout: 3000 });

@@ -5,12 +5,12 @@ import { createGatewayUpdateLifecycle } from "../infra/update-check-lifecycle.js
 import { createUpdateRun, finishUpdateRun } from "../infra/update-run-ledger.js";
 import { reconcileUpdateRunsInNativeKernelForTest } from "../infra/update-run-reconciliation.test-support.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  reconcileOStateSchemaPublication,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  reconcileAurotroneStateSchemaPublication,
+} from "../state/aurotrone-state-db.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
@@ -23,11 +23,11 @@ vi.mock("./server-update-sentinel.js", async (original) => ({
   ...(await original<typeof import("./server-update-sentinel.js")>()),
   refreshLatestUpdateRestartSentinel: async () => null,
 }));
-vi.mock("../state/o-state-schema-publication.async.js", async (original) => ({
-  ...(await original<typeof import("../state/o-state-schema-publication.async.js")>()),
-  reconcileOStateSchemaPublicationAsync: async (
-    ...args: Parameters<typeof reconcileOStateSchemaPublication>
-  ) => reconcileOStateSchemaPublication(...args),
+vi.mock("../state/aurotrone-state-schema-publication.async.js", async (original) => ({
+  ...(await original<typeof import("../state/aurotrone-state-schema-publication.async.js")>()),
+  reconcileAurotroneStateSchemaPublicationAsync: async (
+    ...args: Parameters<typeof reconcileAurotroneStateSchemaPublication>
+  ) => reconcileAurotroneStateSchemaPublication(...args),
 }));
 vi.mock("../infra/update-run-reconciliation.js", async (original) => ({
   ...(await original<typeof import("../infra/update-run-reconciliation.js")>()),
@@ -67,27 +67,27 @@ beforeEach(() => {
   scheduler = createTestGatewayScheduler(clock.clock);
   lifecycle = createGatewayUpdateLifecycle(scheduler);
   vi.spyOn(Date, "now").mockImplementation(clock.clock.now);
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("o-watcher-publication-"));
+  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-watcher-publication-"));
 });
 afterEach(async () => {
   await watcher?.stop();
   await lifecycle.stop();
   watcher = undefined;
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
   await scheduler.stop();
 });
 
 async function startWatcher({ running = false, elapsedMs = 0 } = {}) {
-  const { db } = openOStateDatabase();
+  const { db } = openAurotroneStateDatabase();
   const run = createUpdateRun({ trigger: "cli", before: { version: "2026.9.2" } });
   db.prepare(`INSERT INTO config_machine_state (state_key, value_json, updated_at_ms)
     VALUES ('state.schema.contentVersion', ?, ?)`).run(String(AUROTRONE_STATE_SCHEMA_VERSION), now);
   db.exec(`PRAGMA user_version = 15;
     UPDATE schema_meta SET schema_version = 15 WHERE meta_key = 'primary';`);
-  closeOStateDatabaseForTest();
-  const reopened = openOStateDatabase().db;
+  closeAurotroneStateDatabaseForTest();
+  const reopened = openAurotroneStateDatabase().db;
   if (!running) {
     finishUpdateRun(run.runId, { status: "succeeded" });
   }

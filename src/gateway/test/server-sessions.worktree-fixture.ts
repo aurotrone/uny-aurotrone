@@ -6,12 +6,12 @@ import { expect, onTestFinished, vi } from "vitest";
 import { getRegistryWorktree } from "../../agents/worktrees/registry.test-support.js";
 import { managedWorktrees } from "../../agents/worktrees/service.js";
 import * as hostIoPressure from "../../infra/host-io-pressure.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
 } from "../../test-utils/gateway-scheduler-clock.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { disposeSessionReadContexts } from "../server-methods/sessions-read-cache.test-support.js";
 import { testState } from "../test-helpers.js";
 import { startWorktreeMaintenance } from "../worktree-maintenance.js";
@@ -35,7 +35,7 @@ async function initializeRemoteBackedGitSeed(root: string): Promise<void> {
     workspace,
     "config",
     "user.email",
-    "o-test@example.invalid",
+    "aurotrone-test@example.invalid",
   ]);
   await fs.writeFile(path.join(workspace, "README.md"), "base\n");
   await execFileAsync("git", ["-C", workspace, "add", "README.md"]);
@@ -48,7 +48,7 @@ async function initializeRemoteBackedGitSeed(root: string): Promise<void> {
 export function setupGatewaySessionsWorktreeTestHarness() {
   let seedRoot: string;
   const { createSessionStoreDir } = setupGatewaySessionsHandlerTestHarness(async (makeTempDir) => {
-    seedRoot = makeTempDir("o-worktree-seed-");
+    seedRoot = makeTempDir("aurotrone-worktree-seed-");
     await initializeRemoteBackedGitSeed(seedRoot);
   });
 
@@ -64,12 +64,12 @@ export function setupGatewaySessionsWorktreeTestHarness() {
   }
 
   async function createArchiveWorktreeFixture() {
-    const state = await createOTestState({
+    const state = await createAurotroneTestState({
       layout: "state-only",
-      prefix: "o-archive-worktree-",
+      prefix: "aurotrone-archive-worktree-",
     });
     const workspace = await initializeRemoteBackedGitWorkspace(state.root);
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     testState.agentConfig = { workspace };
     const { storePath } = await createSessionStoreDir();
     const created = await directSessionReq<{

@@ -145,7 +145,7 @@ Long turns continue in a new message in the same thread, titled `Thinking, conti
 
 ## Commands and slash behavior
 
-Use one configured command (`/o /help`) or multiple native commands (`/help`). `channels.slack.slashCommand` defaults:
+Use one configured command (`/aurotrone /help`) or multiple native commands (`/help`). `channels.slack.slashCommand` defaults:
 
 | Key             | Default         |
 | --------------- | --------------- |

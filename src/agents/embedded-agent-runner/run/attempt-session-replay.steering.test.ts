@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { recordDeliveredCommandExchange } from "../../../config/sessions/command-transcript.js";
 import type { Context } from "../../../llm/types.js";
 import { createUserTurnTranscriptRecorder } from "../../../sessions/user-turn-transcript.js";
-import { resolveOPluginToolInputs } from "../../o-tools.plugin-context.js";
+import { resolveAurotronePluginToolInputs } from "../../aurotrone-tools.plugin-context.js";
 import {
   createAssistant,
   holdAssistantResponse,
@@ -87,7 +87,7 @@ it("saves the answer to steering that arrives while a compacted turn is resent i
       await followUp.stageApproved!({ runId: fixture.attempt.runId, assertCurrent: () => {} });
       try {
         await withReplaySession(fixture, async (session, submit, sessionManager, currentInput) => {
-          const { context } = resolveOPluginToolInputs({
+          const { context } = resolveAurotronePluginToolInputs({
             options: { getCurrentUserMessages: currentInput },
           });
           const fixtureOperations: Promise<PromiseSettledResult<unknown>[]>[] = [];

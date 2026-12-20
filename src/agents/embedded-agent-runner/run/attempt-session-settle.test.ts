@@ -38,7 +38,7 @@ it.each([
   "releases transcript listeners after $outcome (actor release fails=$releaseFails)",
   async ({ outcome, releaseFails }) => {
     const listeners = readGlobalSingleton(
-      Symbol.for("o.internalSessionTranscriptListeners"),
+      Symbol.for("aurotrone.internalSessionTranscriptListeners"),
     );
     expect(listeners).toBeInstanceOf(Set);
     if (!(listeners instanceof Set)) {

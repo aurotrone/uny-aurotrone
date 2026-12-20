@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createTranscriptsTool } from "../agents/tools/transcripts-tool.js";
 import { clearRuntimeConfigSnapshot } from "../config/io.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { CronService } from "../cron/service.js";
 import type { PluginHookGatewayContext } from "../plugins/hook-gateway.types.js";
 import { createPluginCommandRuntime } from "../plugins/plugin-command-runtime.js";
@@ -14,16 +14,16 @@ import { bindPluginRuntimeArtifactSelection } from "../plugins/plugin-runtime-ar
 import { clearActivePluginRegistry, resetPluginRuntimeStateForTest } from "../plugins/runtime.js";
 import { withPluginRuntimeRegistryScope } from "../plugins/runtime/gateway-request-scope.js";
 import { cleanupTrackedTempDirs, makeTrackedTempDir } from "../plugins/test-helpers/fs-fixtures.js";
-import type { OPluginApi, OPluginServiceContext } from "../plugins/types.js";
+import type { AurotronePluginApi, AurotronePluginServiceContext } from "../plugins/types.js";
 import {
   markGatewayRestartDraining,
   resetGatewayWorkAdmission,
 } from "../process/gateway-work-admission.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
 import { createChannelTestPluginBase } from "../test-utils/channel-plugins.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
@@ -162,8 +162,8 @@ afterEach(async () => {
     await clearActivePluginRegistry();
   } finally {
     await clearTranscriptCapturesForTest();
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     clearRuntimeConfigSnapshot();
     resetGatewayWorkAdmission();
     clearPluginMetadataLifecycleCaches();
@@ -261,7 +261,7 @@ it("settles captured rollback custody but cancels before draining the live plugi
 it.each(["commit", "rollback"] as const)(
   "keeps service and lifecycle Cron getters current after %s",
   async (outcome) => {
-    let serviceGetter: OPluginServiceContext["getCron"];
+    let serviceGetter: AurotronePluginServiceContext["getCron"];
     let hookGetter: PluginHookGatewayContext["getCron"];
     let hookSignal: PluginHookGatewayContext["abortSignal"];
     const [first, next] = ["first", "next"].map((name) => {
@@ -686,10 +686,10 @@ it.each(["rollback", "after-commit error", "late startup", "stop refused"] as co
       async () => {
         const releaseStartup = createDeferredCore();
         const registrations = {
-          first: [] as OPluginApi[],
-          sibling: [] as OPluginApi[],
+          first: [] as AurotronePluginApi[],
+          sibling: [] as AurotronePluginApi[],
         };
-        const handles: Array<{ api: OPluginApi; stops: number }> = [];
+        const handles: Array<{ api: AurotronePluginApi; stops: number }> = [];
         const failure = new Error("publication rejected");
         const fixture = await createRecoveryFixture({
           abortOnCandidateStart: false,
@@ -780,7 +780,7 @@ it.for([
     await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
       const entry = (owner: string, channelId?: string) =>
         transcriptSource(owner === "sibling" ? "sibling-capture" : `${owner}-room`, channelId);
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         plugins: { allow: ["first", "sibling"] },
         transcripts: { autoStart: [entry("first"), entry("sibling")] },
       };
@@ -987,7 +987,7 @@ it("starts the first configured capture and resumes it on re-enable", async ({ s
     );
     try {
       expect(provider.watches).toHaveLength(0);
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         ...fixture.getConfig(),
         transcripts: {
           autoStart: [{ ...transcriptSource("sibling-capture", "room"), title: "Weekly sync" }],
@@ -1064,7 +1064,7 @@ it.for(["replace", "remove", "disable", "rollback"] as const)(
       const entry = (owner: string, channelId?: string) =>
         transcriptSource(`${owner}-capture`, channelId);
       const retainedSource = { ...entry("sibling", "retained-room"), guildId: "other-guild" };
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         plugins: { allow: ["first", "sibling"] },
         transcripts: { autoStart: [entry("first"), entry("sibling"), retainedSource] },
       };
@@ -1083,7 +1083,7 @@ it.for(["replace", "remove", "disable", "rollback"] as const)(
             },
           },
         );
-      const nextConfig: OConfig = {
+      const nextConfig: AurotroneConfig = {
         ...config,
         transcripts:
           change === "disable"

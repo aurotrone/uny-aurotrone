@@ -11,7 +11,7 @@ extension ShareGatewayRelaySettings {
             caps: [],
             commands: [],
             permissions: [:],
-            clientId: "o-ios",
+            clientId: "aurotrone-ios",
             clientMode: "node",
             clientDisplayName: "Aurotrone Share",
             deviceIdentityProfile: .shareExtension,
@@ -88,6 +88,6 @@ extension ShareGatewayRelaySettings {
     }
 
     private static func pairingError(_ message: String) -> NSError {
-        NSError(domain: "OShare", code: 13, userInfo: [NSLocalizedDescriptionKey: message])
+        NSError(domain: "AurotroneShare", code: 13, userInfo: [NSLocalizedDescriptionKey: message])
     }
 }

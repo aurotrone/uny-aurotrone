@@ -1,6 +1,6 @@
-package ai.o.app.chat
+package ai.aurotrone.app.chat
 
-import ai.o.app.gateway.GatewayRequestOutcomeUnknown
+import ai.aurotrone.app.gateway.GatewayRequestOutcomeUnknown
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
@@ -28,14 +28,14 @@ class ChatControllerHistoryCursorTest {
     id: String,
     text: String = id,
     role: String = "assistant",
-  ) = """{"role":"$role","content":"$text","__o":{"id":"$id"}}"""
+  ) = """{"role":"$role","content":"$text","__aurotrone":{"id":"$id"}}"""
 
   private fun positioned(
     id: String,
     seq: Int,
     fields: String = "",
     source: String = "history",
-  ) = """{"role":"assistant","content":"$id"$fields,"__o":{"id":"$id","transcriptPosition":{"source":"$source","rawSeq":$seq}}}"""
+  ) = """{"role":"assistant","content":"$id"$fields,"__aurotrone":{"id":"$id","transcriptPosition":{"source":"$source","rawSeq":$seq}}}"""
 
   private fun page(
     rows: String,
@@ -111,7 +111,7 @@ class ChatControllerHistoryCursorTest {
       val initial = listOf(positioned("between", 2), positioned("a", 3), positioned("old-tail", 4))
       var tail = CompletableDeferred(page(initial.joinToString(","), """, "olderCursor":"older", "deltaCursor":"old-cursor""""))
       val activity =
-        """{"role":"assistant","content":"Task finished","__o":{"id":"activity","transcriptPosition":{"source":"history","rawSeq":5,"activity":{"afterRawSeq":1,"scopeId":"task","startOrder":0}}}}"""
+        """{"role":"assistant","content":"Task finished","__aurotrone":{"id":"activity","transcriptPosition":{"source":"history","rawSeq":5,"activity":{"afterRawSeq":1,"scopeId":"task","startOrder":0}}}}"""
       val controller =
         openChatAndLoadOlder { cursor, _ ->
           when (cursor) {
@@ -459,7 +459,7 @@ class ChatControllerHistoryCursorTest {
                   val message = checkNotNull(sentMessage)
                   val id = message.getValue("idempotencyKey").jsonPrimitive.content
                   val entry = "turn-${sentThinkingLevels.size}"
-                  val persisted = """{"role":"user","content":${message["message"]},"idempotencyKey":"$id:user","__o":{"id":"$entry"}}"""
+                  val persisted = """{"role":"user","content":${message["message"]},"idempotencyKey":"$id:user","__aurotrone":{"id":"$entry"}}"""
                   """{"kind":"delta","messages":[${event(persisted)}],"deltaCursor":"d${cursors.size}","sessionInfo":{"sessionId":"physical","activeLeafEntryId":"$entry"$thinkingField}}"""
                 }
               }
@@ -641,7 +641,7 @@ class ChatControllerHistoryCursorTest {
       ): String {
         val id = if (clip == "fetched") "11111111-1111-4111-8111-111111111111" else "22222222-2222-4222-8222-222222222222"
         val audio = """{"type":"attachment","attachment":{"kind":"audio","label":"$clip.wav","mimeType":"audio/wav","url":"/api/chat/media/outgoing/main/$id/full"}}"""
-        val reply = """{"role":"assistant","content":[{"type":"text","text":"Here is your clip"},$audio],"__o":{"id":"reply"}}"""
+        val reply = """{"role":"assistant","content":[{"type":"text","text":"Here is your clip"},$audio],"__aurotrone":{"id":"reply"}}"""
         return page(reply, """, "deltaCursor":"$clip-delta"$fields""")
       }
 
@@ -708,7 +708,7 @@ class ChatControllerHistoryCursorTest {
     val note240 = positioned("note-240", 240)
     val note241 = row("note-241")
     val audio = """{"type":"attachment","attachment":{"kind":"audio","label":"reply.wav","mimeType":"audio/wav"}}"""
-    val spoken241 = """{"role":"assistant","content":[{"type":"text","text":"note-241"},$audio],"__o":{"id":"note-241"}}"""
+    val spoken241 = """{"role":"assistant","content":[{"type":"text","text":"note-241"},$audio],"__aurotrone":{"id":"note-241"}}"""
     var tail = page(positioned(initialTailId, 240), """, "olderCursor":"older", "deltaCursor":"original-delta"""")
     val held = CompletableDeferred<String>()
     val reads = mutableListOf<String?>()

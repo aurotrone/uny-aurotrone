@@ -19,7 +19,7 @@ type BannerOptions = {
   richTty?: boolean;
 };
 
-const DEFAULT_TAGLINE = "All your chats, one O.";
+const DEFAULT_TAGLINE = "All your chats, one Aurotrone.";
 
 const HOLIDAY_TAGLINES = {
   newYear:

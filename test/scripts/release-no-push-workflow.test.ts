@@ -26,17 +26,17 @@ import {
 
 const FULL_RELEASE = ".github/workflows/full-release-validation.yml";
 const FULL_RELEASE_ARTIFACTS = ".github/workflows/full-release-artifacts.yml";
-const RELEASE_CHECKS = ".github/workflows/o-release-checks.yml";
+const RELEASE_CHECKS = ".github/workflows/aurotrone-release-checks.yml";
 const PACKAGE_ACCEPTANCE = ".github/workflows/package-acceptance.yml";
 const PLUGIN_PRERELEASE = ".github/workflows/plugin-prerelease.yml";
-const LIVE_E2E = ".github/workflows/o-live-and-e2e-checks-reusable.yml";
+const LIVE_E2E = ".github/workflows/aurotrone-live-and-e2e-checks-reusable.yml";
 const INSTALL_SMOKE = ".github/workflows/install-smoke.yml";
-const SHARED_IMAGE_PUBLISHER = ".github/workflows/o-shared-image-publish-reusable.yml";
-const SCHEDULED_LIVE = ".github/workflows/o-scheduled-live-checks.yml";
+const SHARED_IMAGE_PUBLISHER = ".github/workflows/aurotrone-shared-image-publish-reusable.yml";
+const SCHEDULED_LIVE = ".github/workflows/aurotrone-scheduled-live-checks.yml";
 const DOCKER_RELEASE = ".github/workflows/docker-release.yml";
 const DOCKER_PREPARE = ".github/workflows/docker-release-prepare.yml";
 const UPDATE_MIGRATION = ".github/workflows/update-migration.yml";
-const PERFORMANCE = ".github/workflows/o-performance.yml";
+const PERFORMANCE = ".github/workflows/aurotrone-performance.yml";
 const LIVE_BUILD = "scripts/test-live-build-docker.sh";
 const DOCKER_E2E_IMAGE_HELPER = "scripts/lib/docker-e2e-image.sh";
 const RELEASE_FILTER_VALIDATOR = resolve("scripts/github/validate-release-suite-filters.sh");
@@ -45,7 +45,7 @@ let toolingRoot = "";
 let toolingSha = "";
 
 beforeAll(() => {
-  toolingRoot = mkdtempSync(join(tmpdir(), "o-release-tooling-"));
+  toolingRoot = mkdtempSync(join(tmpdir(), "aurotrone-release-tooling-"));
   const tooling = join(toolingRoot, "workflow");
   for (const file of [
     "scripts/preflight-frozen-target-contracts.mjs",
@@ -307,7 +307,7 @@ function executeReleaseGroupCapture(
   releaseProfile = "beta",
   captureScript?: string,
 ) {
-  const root = tempDirs.make("o-release-groups-");
+  const root = tempDirs.make("aurotrone-release-groups-");
   const output = join(root, "github-output");
   writeFileSync(output, "");
   const capture = step(
@@ -387,7 +387,7 @@ function executeParentFilterValidation(
   liveSuiteFilter = "",
   crossOsSuiteFilter = "",
 ) {
-  const root = tempDirs.make("o-parent-filter-normalization-");
+  const root = tempDirs.make("aurotrone-parent-filter-normalization-");
   const output = join(root, "github-output");
   writeFileSync(output, "");
   const normalize = step(
@@ -468,7 +468,7 @@ describe("release validation no-push transport", () => {
   });
 
   it("uploads only public repo E2E timeout diagnostics after failure", () => {
-    const repo = readWorkflow(".github/workflows/o-repo-e2e-reusable.yml");
+    const repo = readWorkflow(".github/workflows/aurotrone-repo-e2e-reusable.yml");
     const test = job(repo, "test");
     const run = step(test, "Run repo E2E suite");
     const directory =
@@ -485,7 +485,7 @@ describe("release validation no-push transport", () => {
       expect(
         evaluateWorkflowCondition(upload.if ?? "true", {
           eventName: "workflow_dispatch",
-          repository: "o/o",
+          repository: "aurotrone/aurotrone",
           runAttempt: 1,
           failed,
         }),
@@ -495,13 +495,13 @@ describe("release validation no-push transport", () => {
 
   it("builds the sandbox image only for repo E2E consumers that require it", () => {
     const live = readWorkflow(LIVE_E2E);
-    const repo = readWorkflow(".github/workflows/o-repo-e2e-reusable.yml");
+    const repo = readWorkflow(".github/workflows/aurotrone-repo-e2e-reusable.yml");
     const input = repo.on?.workflow_call?.inputs?.requires_sandbox_image;
     const image = step(job(repo, "test"), "Build sandbox image");
     const admitted = (required: unknown, matrix: Record<string, unknown>) =>
       evaluateWorkflowCondition(image.if ?? "true", {
         eventName: "workflow_dispatch",
-        repository: "o/o",
+        repository: "aurotrone/aurotrone",
         runAttempt: 1,
         inputs: { requires_sandbox_image: required ?? input?.default ?? false },
         matrix,
@@ -541,7 +541,7 @@ describe("release validation no-push transport", () => {
     "routes Gateway capacity without changing runtime routing (hosted=%s, gatewayHosted=%s)",
     (hosted, gatewayHosted) => {
       const live = readWorkflow(LIVE_E2E);
-      const repo = readWorkflow(".github/workflows/o-repo-e2e-reusable.yml");
+      const repo = readWorkflow(".github/workflows/aurotrone-repo-e2e-reusable.yml");
       const inputs = {
         use_github_hosted_runners: hosted,
         gateway_repo_e2e_use_github_hosted_runners: gatewayHosted,
@@ -631,7 +631,7 @@ describe("release validation no-push transport", () => {
       join(root, "package/dist/build-info.json"),
       JSON.stringify({ commit: fixture.wrongSource ? "b".repeat(40) : source }),
     );
-    const fileName = fixture.imported ? "provided package.tgz" : "o-current.tgz";
+    const fileName = fixture.imported ? "provided package.tgz" : "aurotrone-current.tgz";
     const tarball = join(artifacts, fileName);
     const pack = spawnSync("tar", ["-czf", tarball, "-C", root, "package"], { encoding: "utf8" });
     expect(pack.status, pack.stderr).toBe(0);
@@ -650,11 +650,11 @@ describe("release validation no-push transport", () => {
     writeFileSync(output, "");
     writeFileSync(calls, "");
     writeFileSync(
-      join(root, "scripts/check-o-package-tarball.mjs"),
+      join(root, "scripts/check-aurotrone-package-tarball.mjs"),
       'throw new Error("local pack already validated this package");\n',
     );
     writeFileSync(
-      join(root, ".release-harness/scripts/check-o-package-tarball.mjs"),
+      join(root, ".release-harness/scripts/check-aurotrone-package-tarball.mjs"),
       'import fs from "node:fs"; fs.appendFileSync(process.env.VALIDATOR_CALLS, JSON.stringify(process.argv.slice(2)) + "\\n"); process.exit(Number(process.env.CHECK_EXIT));\n',
     );
     writeFileSync(
@@ -693,11 +693,11 @@ describe("release validation no-push transport", () => {
       expect(result.stderr).toContain(fixture.error);
     }
     expect(readFileSync(calls, "utf8")).toBe(
-      fixture.calls ? `${JSON.stringify([join(artifacts, "o-current.tgz")])}\n` : "",
+      fixture.calls ? `${JSON.stringify([join(artifacts, "aurotrone-current.tgz")])}\n` : "",
     );
     expect(readFileSync(output, "utf8")).toBe(
       fixture.status === 0
-        ? `sha256=${digest}\nversion=${version}\nfile_name=o-current.tgz\nsource_sha=${source}\ntag=pkg-${digest.slice(0, 32)}\n`
+        ? `sha256=${digest}\nversion=${version}\nfile_name=aurotrone-current.tgz\nsource_sha=${source}\ntag=pkg-${digest.slice(0, 32)}\n`
         : "",
     );
   });
@@ -1070,7 +1070,7 @@ describe("release validation no-push transport", () => {
       readyName: "docker_e2e_image_ready",
       packStep: "Pack Docker E2E image artifact",
       artifactDirectory: "docker-e2e-shared-images",
-      image: "o-docker-e2e-bare:test",
+      image: "aurotrone-docker-e2e-bare:test",
       consumers: ["validate_docker_e2e", "validate_docker_lanes", "validate_docker_openwebui"],
     },
     {
@@ -1078,7 +1078,7 @@ describe("release validation no-push transport", () => {
       readyName: "live_test_image_ready",
       packStep: "Pack live-test image artifact",
       artifactDirectory: "live-test-shared-image",
-      image: "o-live-test:test",
+      image: "aurotrone-live-test:test",
       consumers: [
         "validate_live_models_docker",
         "validate_live_models_docker_targeted",
@@ -1118,7 +1118,7 @@ describe("release validation no-push transport", () => {
         RUNNER_TEMP: root,
         BARE_IMAGE: fixture.image,
         CRON_REQUESTER_IMAGE: "",
-        FUNCTIONAL_IMAGE: "o-docker-e2e-functional:test",
+        FUNCTIONAL_IMAGE: "aurotrone-docker-e2e-functional:test",
         LIVE_IMAGE: fixture.image,
         NEEDS_BARE_IMAGE: "1",
         NEEDS_FUNCTIONAL_IMAGE: "1",
@@ -1174,7 +1174,7 @@ describe("release validation no-push transport", () => {
   });
 
   it("models conditional reusable jobs as permission requests before scheduling", () => {
-    const root = tempDirs.make("o-permission-graph-");
+    const root = tempDirs.make("aurotrone-permission-graph-");
     const fixture = join(root, "callee.yml");
     writeFileSync(
       fixture,
@@ -1302,7 +1302,7 @@ describe("release validation no-push transport", () => {
     expect(dispatch.run).toContain("reused green product evidence from chain-root run");
     expect(dispatch.run).toContain("--connect-timeout 10");
     expect(dispatch.run).toContain("--max-time 30");
-    expect(dispatch.run).toContain("https://api.github.com/repos/o/releases/dispatches");
+    expect(dispatch.run).toContain("https://api.github.com/repos/aurotrone/releases/dispatches");
   });
 
   it("publishes an attempt-qualified canonical manifest plus a temporary legacy alias", () => {
@@ -1323,8 +1323,8 @@ describe("release validation no-push transport", () => {
     const pluginPrerelease = readWorkflow(PLUGIN_PRERELEASE);
 
     expect(fullText).toContain("dispatch_child plugin-prerelease.yml");
-    expect(fullText).toContain("dispatch_child o-release-checks.yml");
-    expect(fullText).toContain("dispatch_child o-performance.yml");
+    expect(fullText).toContain("dispatch_child aurotrone-release-checks.yml");
+    expect(fullText).toContain("dispatch_child aurotrone-performance.yml");
     expect(fullText).toContain('gh workflow run "$workflow" --ref "$CHILD_WORKFLOW_REF" "$@"');
 
     const preparePackage = job(release, "prepare_release_package");
@@ -1468,7 +1468,7 @@ describe("release validation no-push transport", () => {
       ({ jobName }) => jobName === "bind_full_release_candidate_evidence",
     );
     expect(binderCheckout?.candidate.with).toMatchObject({
-      repository: "o/o",
+      repository: "aurotrone/aurotrone",
       ref: "${{ github.sha }}",
       "persist-credentials": false,
       "sparse-checkout": "scripts",
@@ -1649,9 +1649,9 @@ describe("release validation no-push transport", () => {
     expect(functionalBuild.run).toContain("docker build");
     expect(functionalBuild.run).toContain("--target functional");
     expect(functionalBuild.run).toContain(
-      'docker_e2e_prepare_package_context "$GITHUB_WORKSPACE/.artifacts/docker-e2e-package/o-current.tgz"',
+      'docker_e2e_prepare_package_context "$GITHUB_WORKSPACE/.artifacts/docker-e2e-package/aurotrone-current.tgz"',
     );
-    expect(functionalBuild.run).toContain('--build-context "o_package=$package_context"');
+    expect(functionalBuild.run).toContain('--build-context "aurotrone_package=$package_context"');
     expect(functionalBuild.run).toContain("--file .release-harness/scripts/e2e/Dockerfile");
     expect(functionalBuild.run).toContain('--tag "$IMAGE_REF"');
     const packDockerArtifact = step(dockerProducer, "Pack Docker E2E image artifact");
@@ -1878,7 +1878,7 @@ describe("release validation no-push transport", () => {
       .filter((name) => name.endsWith(".yml") || name.endsWith(".yaml"))
       .filter((name) =>
         readFileSync(join(".github/workflows", name), "utf8").includes(
-          "o-shared-image-publish-reusable.yml",
+          "aurotrone-shared-image-publish-reusable.yml",
         ),
       );
     expect(publisherCallers).toEqual([]);
@@ -1958,8 +1958,8 @@ describe("release validation no-push transport", () => {
 
   it("keeps publisher and focused evidence checkouts shallow for every input mode", () => {
     for (const name of [
-      "o-release-publish",
-      "o-npm-release",
+      "aurotrone-release-publish",
+      "aurotrone-npm-release",
       "authorized-beta-focused-validation",
       "docker-release",
       "android-release",
@@ -1982,7 +1982,7 @@ describe("release validation no-push transport", () => {
 
   it("routes Docker publication through release publish after immutable npm evidence", () => {
     const dockerRelease = readWorkflow(DOCKER_RELEASE);
-    const releasePublishPath = ".github/workflows/o-release-publish.yml";
+    const releasePublishPath = ".github/workflows/aurotrone-release-publish.yml";
     const releasePublish = readWorkflow(releasePublishPath);
     const dockerCall = job(releasePublish, "publish_docker");
     const resolveTarget = job(releasePublish, "resolve_release_target");
@@ -2017,7 +2017,7 @@ describe("release validation no-push transport", () => {
         ),
       )
       .toSorted();
-    expect(callers).toEqual(["docker-image-refresh.yml", "o-release-publish.yml"]);
+    expect(callers).toEqual(["docker-image-refresh.yml", "aurotrone-release-publish.yml"]);
 
     expect(validateInputs.id).toBe("inputs");
     expectText(
@@ -2041,7 +2041,7 @@ describe("release validation no-push transport", () => {
       "verify_core_npm_registry",
       "finalize_github_release_before_docker",
     ]);
-    expect(dockerCall.if).toContain("inputs.publish_o_npm");
+    expect(dockerCall.if).toContain("inputs.publish_aurotrone_npm");
     expect(dockerCall.if).toContain("needs.publish.result == 'success'");
     expect(dockerCall.if).toContain("inputs.publish_docker_only");
     expect(dockerCall.if).toContain("needs.verify_core_npm_registry.result == 'success'");
@@ -2128,7 +2128,7 @@ describe("release validation no-push transport", () => {
   ] as const)(
     "finalizes %s through the shared owner with explicit latest intent",
     (tag, distTag, latest) => {
-      const workflow = readWorkflow(".github/workflows/o-release-publish.yml");
+      const workflow = readWorkflow(".github/workflows/aurotrone-release-publish.yml");
       const script = step(
         job(workflow, "finalize_github_release"),
         "Publish the verified draft release",
@@ -2159,7 +2159,7 @@ describe("release validation no-push transport", () => {
               CALLS: calls,
               FINALIZER_EXIT: String(finalizerExit),
               RUNNER_TEMP: root,
-              GITHUB_REPOSITORY: "o/o",
+              GITHUB_REPOSITORY: "aurotrone/aurotrone",
               RELEASE_TAG: tag,
               RELEASE_NPM_DIST_TAG: distTag,
               PARENT_WORKFLOW_SHA: "b".repeat(40),
@@ -2183,7 +2183,7 @@ describe("release validation no-push transport", () => {
   );
 
   it("keeps approval-only intent on the original publication route within the input budget", () => {
-    const workflow = readWorkflow(".github/workflows/o-release-publish.yml");
+    const workflow = readWorkflow(".github/workflows/aurotrone-release-publish.yml");
     expect(Object.keys(workflow.on?.workflow_dispatch?.inputs ?? {})).toHaveLength(25);
     expect(workflow.on?.workflow_dispatch?.inputs?.fast_track_request).toBeDefined();
     expect(workflow.on?.workflow_dispatch?.inputs?.wait_for_aurohub).toBeUndefined();
@@ -2226,7 +2226,7 @@ describe("release validation no-push transport", () => {
   });
 
   it("keeps Docker required by default and activates early only after explicit approval", () => {
-    const workflow = readWorkflow(".github/workflows/o-release-publish.yml");
+    const workflow = readWorkflow(".github/workflows/aurotrone-release-publish.yml");
     expect(workflow.on?.workflow_dispatch?.inputs?.finalize_release_before_docker).toMatchObject({
       type: "boolean",
       default: false,
@@ -2252,7 +2252,7 @@ describe("release validation no-push transport", () => {
           inputs: {
             tag,
             finalize_release_before_docker: beforeDocker,
-            publish_o_npm: true,
+            publish_aurotrone_npm: true,
             publish_docker_only: false,
             prepared_plugins: preparedPlugins,
           },
@@ -2288,7 +2288,7 @@ describe("release validation no-push transport", () => {
   });
 
   it("fails a missing required local live image before any registry pull", () => {
-    const root = mkdtempSync(join(tmpdir(), "o-live-local-image-"));
+    const root = mkdtempSync(join(tmpdir(), "aurotrone-live-local-image-"));
     const bin = join(root, "bin");
     const calls = join(root, "docker.log");
     try {
@@ -2316,7 +2316,7 @@ exit 2
           ...process.env,
           DOCKER_COMMAND_TIMEOUT: "5s",
           FAKE_DOCKER_LOG: calls,
-          AUROTRONE_LIVE_IMAGE: "o-live-test:required-local",
+          AUROTRONE_LIVE_IMAGE: "aurotrone-live-test:required-local",
           AUROTRONE_LIVE_REQUIRE_LOCAL_IMAGE: "1",
           AUROTRONE_SKIP_DOCKER_BUILD: "1",
           PATH: `${bin}:${process.env.PATH ?? ""}`,
@@ -2324,16 +2324,16 @@ exit 2
       });
       expect(result.status).toBe(1);
       expect(result.stderr).toContain(
-        "Required local live-test image not found: o-live-test:required-local",
+        "Required local live-test image not found: aurotrone-live-test:required-local",
       );
-      expect(readFileSync(calls, "utf8")).toBe("image inspect o-live-test:required-local\n");
+      expect(readFileSync(calls, "utf8")).toBe("image inspect aurotrone-live-test:required-local\n");
     } finally {
       rmSync(root, { force: true, recursive: true });
     }
   });
 
   it("fails a missing required local Docker E2E image before pull or build fallback", () => {
-    const root = mkdtempSync(join(tmpdir(), "o-docker-e2e-local-image-"));
+    const root = mkdtempSync(join(tmpdir(), "aurotrone-docker-e2e-local-image-"));
     const bin = join(root, "bin");
     const calls = join(root, "docker.log");
     try {
@@ -2361,7 +2361,7 @@ exit 2
         [
           "-c",
           `source "$1"
-docker_e2e_build_or_reuse "o-e2e:required-local" "required local image test"`,
+docker_e2e_build_or_reuse "aurotrone-e2e:required-local" "required local image test"`,
           "bash",
           resolve(DOCKER_E2E_IMAGE_HELPER),
         ],
@@ -2378,9 +2378,9 @@ docker_e2e_build_or_reuse "o-e2e:required-local" "required local image test"`,
       );
       expect(result.status).toBe(1);
       expect(result.stderr).toContain(
-        "Required local Docker E2E image not found: o-e2e:required-local",
+        "Required local Docker E2E image not found: aurotrone-e2e:required-local",
       );
-      expect(readFileSync(calls, "utf8")).toBe("image inspect o-e2e:required-local\n");
+      expect(readFileSync(calls, "utf8")).toBe("image inspect aurotrone-e2e:required-local\n");
     } finally {
       rmSync(root, { force: true, recursive: true });
     }

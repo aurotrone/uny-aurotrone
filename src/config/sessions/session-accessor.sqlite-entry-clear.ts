@@ -1,6 +1,6 @@
 import { executeSqliteQuerySync } from "../../infra/kysely-sync.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
-import { hasLegacyAcpMigrationProvenanceColumn } from "../../state/o-agent-legacy-acp-schema.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { hasLegacyAcpMigrationProvenanceColumn } from "../../state/aurotrone-agent-legacy-acp-schema.js";
 import { conversationPublication } from "./session-accessor.sqlite-conversation-publication.js";
 import { hasSqliteSessionOwnerColumns } from "./session-accessor.sqlite-owner-projection.js";
 import { getSessionKysely } from "./session-accessor.sqlite-scope.js";
@@ -8,7 +8,7 @@ import { writeSessionEntrySnapshots } from "./session-entry-snapshots.js";
 import { deriveSessionPredicateColumns } from "./session-predicate-columns.js";
 
 export function clearSqliteSessionEntryPreservingWindows(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   params: { sessionId: string; sessionKey: string; updatedAt: number },
 ): void {
   writeSessionEntrySnapshots(database, params.sessionKey, []);

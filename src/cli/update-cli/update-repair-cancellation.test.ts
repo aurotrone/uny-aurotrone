@@ -17,7 +17,7 @@ import {
 import { writeJsonFile } from "../../../test/helpers/temp-repo.js";
 import { resolveServiceManagerEnv } from "../../daemon/service-process-env.js";
 import { executeSqliteQuerySync } from "../../infra/kysely-sync.js";
-import * as census from "../../infra/o-process-census.js";
+import * as census from "../../infra/aurotrone-process-census.js";
 import { mockInertSealedHelper } from "../../infra/package-update-activation-lifetime.test-support.js";
 import {
   publicationActivation,
@@ -25,7 +25,7 @@ import {
 } from "../../infra/package-update-publication.test-support.js";
 import { createPackageSwapFixture } from "../../infra/package-update-swap.test-support.js";
 import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
-import * as temporaryRoot from "../../infra/tmp-o-dir.js";
+import * as temporaryRoot from "../../infra/tmp-aurotrone-dir.js";
 import { DoctorMaintenanceRefusalError } from "../../infra/update-doctor-result.js";
 import {
   createManagedHandoffLeaseDatabase,
@@ -37,7 +37,7 @@ import { listUpdateRuns } from "../../infra/update-run-ledger.js";
 import { defaultRuntime, ExitError } from "../../runtime.js";
 import { runRegisteredCli } from "../../test-utils/command-runner.js";
 import { resolveTestNodeExecPath } from "../../test-utils/node-process.js";
-import type { OTestState } from "../../test-utils/o-test-state.js";
+import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { killPidIfAlive, waitForPidToExit } from "../../test-utils/process-tree.js";
 import { withCliProcessScope } from "../runtime-cleanup-scope.js";
 import { registerUpdateCli } from "../update-cli.js";
@@ -53,7 +53,7 @@ vi.mock("../../infra/update-check.js", async (original) => ({
 }));
 
 const unix = process.platform === "win32" ? it.skip : it;
-let state: OTestState;
+let state: AurotroneTestState;
 let f: ReturnType<typeof createCrashFixture>;
 
 beforeEach(async () => {
@@ -86,7 +86,7 @@ function createCrashFixture(root: string) {
   const childEnv = guardEnv({ ...process.env, TMPDIR: privateTmp });
   const censusRuns: string[] = [];
   const censusMatches: number[] = [];
-  vi.spyOn(census, "inspectOtherOProcesses").mockImplementation(((references?: {
+  vi.spyOn(census, "inspectOtherAurotroneProcesses").mockImplementation(((references?: {
     runId: string;
   }) => {
     if (typeof references !== "object") {
@@ -94,7 +94,7 @@ function createCrashFixture(root: string) {
     }
     censusRuns.push(references.runId);
     return { matchingPids: censusMatches.splice(0), unverifiedPids: [] };
-  }) as typeof census.inspectOtherOProcesses);
+  }) as typeof census.inspectOtherAurotroneProcesses);
   const rows = () =>
     createManagedHandoffLeaseDatabase(databasePath)(false, (db) =>
       executeSqliteQuerySync(
@@ -353,7 +353,7 @@ unix(
     const { family } = f.crash();
     const current = path.join(f.root, "current-tmp");
     fs.mkdirSync(current, { mode: 0o700 });
-    vi.mocked(temporaryRoot.resolvePreferredOTmpDir).mockReturnValue(current);
+    vi.mocked(temporaryRoot.resolvePreferredAurotroneTmpDir).mockReturnValue(current);
     vi.mocked(handoffLease.resolveManagedUpdateLeaseDatabasePath).mockReturnValue(
       path.join(current, "managed-update-handoffs.sqlite"),
     );

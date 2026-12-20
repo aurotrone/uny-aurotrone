@@ -31,19 +31,19 @@ import {
   inspectAgentDatabaseAdmission,
 } from "../state/agent-database-admission.js";
 import { withLiveStateReads } from "../state/artifact-preserving-state-reads.js";
-import * as databasePreflight from "../state/o-database-preflight.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
+import * as databasePreflight from "../state/aurotrone-database-preflight.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
 import {
-  getActiveOStateDatabaseReadSnapshot,
-  withExistingOStateDatabaseReadOnly,
+  getActiveAurotroneStateDatabaseReadSnapshot,
+  withExistingAurotroneStateDatabaseReadOnly,
   withArtifactPreservingStateReads,
-} from "../state/o-state-db-readonly.js";
-import { OStateDatabaseSchemaMigrationRequiredError } from "../state/o-state-db-schema-migration-required.js";
+} from "../state/aurotrone-state-db-readonly.js";
+import { AurotroneStateDatabaseSchemaMigrationRequiredError } from "../state/aurotrone-state-db-schema-migration-required.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { upgradeStateOnGatewayStart } from "../state/state-upgrade-startup.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
@@ -64,8 +64,8 @@ function writeConfig(
 }
 
 async function retiredDatabase(revoke = false) {
-  const databasePath = openOStateDatabase({ env: process.env }).path;
-  await closeOStateDatabaseAsync();
+  const databasePath = openAurotroneStateDatabase({ env: process.env }).path;
+  await closeAurotroneStateDatabaseAsync();
   if (revoke) {
     revokeSqliteDatabaseAdmissionsForPath(databasePath);
   }
@@ -233,7 +233,7 @@ it.each([
         ? new AggregateError(
             [
               inspectionFailure,
-              new OStateDatabaseSchemaMigrationRequiredError(
+              new AurotroneStateDatabaseSchemaMigrationRequiredError(
                 "audit-events-v2",
                 "/synthetic/state.sqlite",
               ),
@@ -360,7 +360,7 @@ it("waits through temporary schema custody before reading startup configuration 
       wait.mockRestore();
       now.mockRestore();
       fs.rmSync(marker, { force: true });
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
     }
   });
 });
@@ -381,10 +381,10 @@ it.for(["config", "schema"] as const)(
       const schemaFailure = new Error("synthetic schema admission refusal");
       const guard = vi.fn(async () => true);
       const inspect = vi
-        .spyOn(databasePreflight, "assertODatabasesReady")
+        .spyOn(databasePreflight, "assertAurotroneDatabasesReady")
         .mockImplementation(async (options) => {
           expect(guard).toHaveBeenCalledOnce();
-          expect(getActiveOStateDatabaseReadSnapshot({ env: process.env })).toBeUndefined();
+          expect(getActiveAurotroneStateDatabaseReadSnapshot({ env: process.env })).toBeUndefined();
           expect(options.env.AUROTRONE_STATE_DIR).toBe(stateDir);
           schemaEntered.resolve();
           await releaseSchema.promise;
@@ -394,7 +394,7 @@ it.for(["config", "schema"] as const)(
         env,
         readSnapshot: async () => {
           const snapshot = await readCore();
-          expect(getActiveOStateDatabaseReadSnapshot({ env })?.location).toBeDefined();
+          expect(getActiveAurotroneStateDatabaseReadSnapshot({ env })?.location).toBeDefined();
           env.AUROTRONE_STATE_DIR = path.join(home, "changed-during-config-read");
           configEntered.resolve();
           await releaseConfig.promise;
@@ -424,7 +424,7 @@ it.for(["config", "schema"] as const)(
           expect(guard).not.toHaveBeenCalled();
           expect(inspect).not.toHaveBeenCalled();
         }
-        expect(getActiveOStateDatabaseReadSnapshot({ env: process.env })).toBeUndefined();
+        expect(getActiveAurotroneStateDatabaseReadSnapshot({ env: process.env })).toBeUndefined();
       } finally {
         releaseConfig.resolve();
         releaseSchema.resolve();
@@ -462,11 +462,11 @@ it("reads live startup metadata without copying the state database while writers
         env: process.env,
         readSnapshot: async () => {
           const snapshot = await readCore();
-          expect(getActiveOStateDatabaseReadSnapshot(options)?.location).toBe(databasePath);
+          expect(getActiveAurotroneStateDatabaseReadSnapshot(options)?.location).toBe(databasePath);
           expect(readBundledDiscoveryMode(options)).toBe("compat");
           writer.exec("BEGIN IMMEDIATE");
           setMetadata.run('"allowlist"', afterIndex);
-          withExistingOStateDatabaseReadOnly(() => {
+          withExistingAurotroneStateDatabaseReadOnly(() => {
             expect(readIndex()).toBe(beforeIndex);
             writer.exec("COMMIT");
             expect(readIndex()).toBe(beforeIndex);
@@ -483,7 +483,7 @@ it("reads live startup metadata without copying the state database while writers
       expect(result.snapshot.valid).toBe(true);
     } finally {
       writer.close();
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
     }
   });
 });
@@ -539,14 +539,14 @@ it.each([
     });
     expect((await readConfigFileSnapshot({ observe: false })).valid).toBe(legacyIdentity);
     const pendingBefore = legacyIdentity ? await readDeferredPluginMigrationsAsync() : undefined;
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     const identityPath = path.join(stateDir, "identity", "device.json");
     const identityRaw = '{"retiredIdentity":"leave for Doctor"}\n';
     if (legacyIdentity) {
       fs.mkdirSync(path.dirname(identityPath), { recursive: true });
       fs.writeFileSync(identityPath, identityRaw);
     }
-    const databasePath = path.join(stateDir, "state", "o.sqlite");
+    const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
     const before = databaseFamily(databasePath);
     if (legacyIdentity) {
       await expect(
@@ -584,7 +584,7 @@ it.each([
       expect(
         fs
           .readdirSync(path.dirname(databasePath))
-          .filter((name) => name.startsWith("o.sqlite.pre-startup-migration-")),
+          .filter((name) => name.startsWith("aurotrone.sqlite.pre-startup-migration-")),
       ).toEqual([]);
       expect(await readDeferredPluginMigrationsAsync()).toEqual(
         expectDefined(pendingBefore, "Expected the original pending user obligations"),

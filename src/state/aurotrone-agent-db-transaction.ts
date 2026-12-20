@@ -10,16 +10,16 @@ import {
   assertAgentDeletionDatabaseCleanupAccess,
   getAgentDeletionDatabaseCleanup,
 } from "./agent-deletion-cleanup.js";
-import { retainAgentDatabase } from "./o-agent-db-borrower.js";
+import { retainAgentDatabase } from "./aurotrone-agent-db-borrower.js";
 import type {
-  OAgentDatabase,
-  OAgentDatabaseOptions,
-} from "./o-agent-db-contract.js";
-import { getOAgentDatabaseIfOpen, openOAgentDatabase } from "./o-agent-db.js";
+  AurotroneAgentDatabase,
+  AurotroneAgentDatabaseOptions,
+} from "./aurotrone-agent-db-contract.js";
+import { getAurotroneAgentDatabaseIfOpen, openAurotroneAgentDatabase } from "./aurotrone-agent-db.js";
 
-export async function runOAgentWriteWithYieldingAdmission<T>(
-  operation: (database: OAgentDatabase) => T,
-  options: OAgentDatabaseOptions,
+export async function runAurotroneAgentWriteWithYieldingAdmission<T>(
+  operation: (database: AurotroneAgentDatabase) => T,
+  options: AurotroneAgentDatabaseOptions,
   transactionOptions: Pick<
     SqliteTransactionOptions,
     "operationLabel" | "slowTransactionHoldMs"
@@ -29,7 +29,7 @@ export async function runOAgentWriteWithYieldingAdmission<T>(
     ...options,
     env: cloneEnvWithPlatformSemantics(options.env ?? process.env),
   };
-  const database = openOAgentDatabase(captured);
+  const database = openAurotroneAgentDatabase(captured);
   captured.path = database.path;
   const release = retainAgentDatabase(database.db);
   try {
@@ -49,7 +49,7 @@ export async function runOAgentWriteWithYieldingAdmission<T>(
         withCommit: getAgentDeletionDatabaseCleanup(captured)?.withCommit,
       },
       (write) => {
-        if (getOAgentDatabaseIfOpen(captured) !== database) {
+        if (getAurotroneAgentDatabaseIfOpen(captured) !== database) {
           throw new Error(`Agent database closed or replaced before write: ${database.path}`);
         }
         return withSqlitePostCommitPublications(database.db, write);

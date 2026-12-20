@@ -1,11 +1,11 @@
 import type { App } from "@slack/bolt";
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import { afterEach, expect, it, vi } from "vitest";
 import { installSlackTestRuntime } from "../../test-runtime.test-support.js";
 import { createSlackMessageHandler } from "../message-handler.js";
@@ -24,8 +24,8 @@ vi.mock("../message-handler/pipeline.runtime.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../message-handler/pipeline.runtime.js")>()),
   dispatchPreparedSlackMessage: dispatched,
 }));
-vi.mock("o/plugin-sdk/system-event-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/system-event-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/system-event-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/system-event-runtime")>()),
   enqueueRoutedSystemEvent: vi.fn(),
 }));
 
@@ -38,7 +38,7 @@ afterEach(() => {
 
 let tapId = 0;
 function setup({ debounceMs = 0, agentView = false } = {}) {
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     session: { store: store.makeTmpStorePath().storePath },
     messages: { inbound: { debounceMs } },
     channels: {

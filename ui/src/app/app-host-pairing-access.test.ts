@@ -180,7 +180,7 @@ function createPairingShell(params: {
     await refresh();
     await vi.dynamicImportSettled();
     return expectDefined(
-      container.querySelector<AppSidebarElement>("o-app-sidebar"),
+      container.querySelector<AppSidebarElement>("aurotrone-app-sidebar"),
       "shell sidebar",
     );
   };
@@ -283,7 +283,7 @@ describe("application shell pairing access", () => {
       invalidate: () => undefined,
     };
     const sidebar = await renderSidebar();
-    const topbar = container.querySelector<SolidBridgeElement<object>>("o-app-topbar")!;
+    const topbar = container.querySelector<SolidBridgeElement<object>>("aurotrone-app-topbar")!;
     const provider = createApplicationContextProvider(context);
     provider.append(sidebar, topbar);
     document.body.append(provider);

@@ -6,7 +6,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { getReplyPayloadMetadata } from "../../auto-reply/reply-payload.js";
 import { resetAgentRunRegistryForTest } from "../../infra/agent-run-registry.js";
 import { saveMediaBuffer } from "../../media/store.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { ensureSandboxWorkspaceForSession } from "../sandbox/context.js";
 import {
   buildEmbeddedRunnerAssistant,
@@ -14,11 +14,11 @@ import {
 } from "../test-helpers/embedded-agent-runner-e2e-fixtures.js";
 import { createAdmittedHostCapabilityTestFixture } from "./host-capability.test-support.js";
 
-let state: Awaited<ReturnType<typeof createOTestState>>;
+let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
 let host: Awaited<ReturnType<typeof createAdmittedHostCapabilityTestFixture>> | undefined;
 beforeEach(async () => {
   host = undefined;
-  state = await createOTestState({ layout: "state-only" });
+  state = await createAurotroneTestState({ layout: "state-only" });
 });
 afterEach(async () => {
   try {

@@ -14,16 +14,16 @@ import { trackSqliteStatementExecutions } from "../../test/helpers/sqlite-statem
 import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.js";
 import { writeConfigMachineStateAsync } from "../state/config-machine-state-async.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import {
-  createOTestState,
-  withOTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  withAurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { prepareCronAutomationPrompt } from "./isolated-agent/run-automation-context.js";
 import { createCronMutationCompletion } from "./mutation-completion.js";
 import { CRON_JOB_SCRATCH_MAX_BYTES, type CronScratchReadCommand } from "./scratch-contract.js";
@@ -38,7 +38,7 @@ import { cronStoreKey } from "./store/key.js";
 import { replaceCronRows, upsertCronJobRow } from "./store/row-codec.js";
 import type { CronJob } from "./types.js";
 
-const testStates: Awaited<ReturnType<typeof createOTestState>>[] = [];
+const testStates: Awaited<ReturnType<typeof createAurotroneTestState>>[] = [];
 const services: CronService[] = [];
 const scratchReceipt = () =>
   expectDefined(createCronMutationCompletion("cron.scratch.set"), "scratch receipt");
@@ -85,7 +85,7 @@ afterEach(async () => {
   for (const service of services.splice(0)) {
     service.stop();
   }
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   await Promise.all(testStates.splice(0).map((state) => state.cleanup()));
 });
 
@@ -137,8 +137,8 @@ describe("cron scratch worker service", () => {
   });
 
   it("initializes missing shared state for a heartbeat scratch read off the caller thread", async () => {
-    await withOTestState({ label: "heartbeat-scratch-cold-read" }, async (fixture) => {
-      const databasePath = resolveOStateSqlitePath(fixture.env);
+    await withAurotroneTestState({ label: "heartbeat-scratch-cold-read" }, async (fixture) => {
+      const databasePath = resolveAurotroneStateSqlitePath(fixture.env);
       await expect(fs.stat(databasePath)).rejects.toMatchObject({ code: "ENOENT" });
       const observed = await withoutCallerSql(() =>
         readCronScratchSnapshot(
@@ -303,7 +303,7 @@ type MaintenanceWrite = Partial<
   Omit<Parameters<typeof writeCronJobScratchForMaintenance>[0], "content" | "options">
 >;
 async function createFixture(jobIds: [string, ...string[]] = ["job-1"], applyEnv = false) {
-  const state = await createOTestState({ label: "cron-scratch", applyEnv });
+  const state = await createAurotroneTestState({ label: "cron-scratch", applyEnv });
   testStates.push(state);
   const fixture = {
     storePath: state.statePath("cron", "jobs.json"),
@@ -318,7 +318,7 @@ async function createFixture(jobIds: [string, ...string[]] = ["job-1"], applyEnv
     sessionTarget: "main",
     payload: { kind: "systemEvent", text: "test" },
   });
-  runOStateWriteTransaction(({ db }) => {
+  runAurotroneStateWriteTransaction(({ db }) => {
     for (const [index, id] of jobIds.entries()) {
       upsertCronJobRow(db, cronStoreKey(fixture.storePath), { ...job, id }, index);
     }
@@ -326,7 +326,7 @@ async function createFixture(jobIds: [string, ...string[]] = ["job-1"], applyEnv
   return {
     ...fixture,
     job,
-    databasePath: resolveOStateSqlitePath(state.env),
+    databasePath: resolveAurotroneStateSqlitePath(state.env),
     write: (content: string | null, input: MaintenanceWrite = {}) =>
       writeCronJobScratchForMaintenance({ ...fixture, jobId: job.id, content, ...input }),
     read: (jobId = job.id, storePath = fixture.storePath) =>
@@ -340,7 +340,7 @@ describe("cron job scratch store", () => {
   it("reads current job and missing-heartbeat scratch once without read transactions", async () => {
     const { requireNativeSqliteDatabase } = await import("../test-utils/native-sqlite.js");
     const fixture = await createFixture();
-    const db = requireNativeSqliteDatabase(openOStateDatabase(fixture.options).db);
+    const db = requireNativeSqliteDatabase(openAurotroneStateDatabase(fixture.options).db);
     const tracker = trackSqliteStatementExecutions(db, ["reads"], (sql) =>
       /^\s*select\b/i.test(sql) && /\b(?:cron_jobs|cron_job_scratch)\b/i.test(sql) ? "reads" : null,
     );
@@ -408,7 +408,7 @@ describe("cron job scratch store", () => {
         fixture.write(content);
       }
       const previous = fixture.read();
-      runOStateWriteTransaction(({ db }) => {
+      runAurotroneStateWriteTransaction(({ db }) => {
         const key = cronStoreKey(fixture.storePath);
         if (contents.length === 0) {
           replaceCronRows(db, key, { version: 1, jobs: [] });
@@ -429,7 +429,7 @@ describe("cron job scratch store", () => {
       const fixture = await createFixture();
       fixture.write("initial");
       fixture.write(null);
-      const { db } = openOStateDatabase(fixture.options);
+      const { db } = openAurotroneStateDatabase(fixture.options);
       const storeKey = cronStoreKey(fixture.storePath);
       db.prepare(
         "UPDATE cron_job_scratch SET updated_at_ms = ? WHERE store_key = ? AND job_id = ?",

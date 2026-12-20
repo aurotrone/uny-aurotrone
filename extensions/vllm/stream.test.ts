@@ -1,5 +1,5 @@
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import type { Context, Model } from "o/plugin-sdk/llm";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import type { Context, Model } from "aurotrone/plugin-sdk/llm";
 import { expect, it } from "vitest";
 import { createVllmQwenThinkingWrapper, wrapVllmProviderStream } from "./stream.js";
 

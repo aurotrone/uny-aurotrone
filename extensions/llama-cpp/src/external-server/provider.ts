@@ -3,11 +3,11 @@ import type {
   ProviderCatalogResult,
   ProviderPrepareDynamicModelContext,
   ProviderRuntimeModel,
-} from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/plugin-entry";
 import {
   LiveModelCatalogHttpError,
   runLiveProviderCatalog,
-} from "o/plugin-sdk/provider-catalog-live-runtime";
+} from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
 import {
   hasLlamaServerAuthorizationHeader,
   resolveLlamaServerRequestApiKey,

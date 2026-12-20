@@ -4,11 +4,11 @@ import { isMainModule } from "./is-main.js";
 const detect = (overrides: Partial<Parameters<typeof isMainModule>[0]>) =>
   isMainModule({
     currentFile: "/repo/dist/index.js",
-    argv: ["node", "/repo/o.mjs"],
+    argv: ["node", "/repo/aurotrone.mjs"],
     env: {},
     ...overrides,
   });
-const wrapperEntryPairs = [{ wrapperBasename: "o.mjs", entryBasename: "entry.js" }];
+const wrapperEntryPairs = [{ wrapperBasename: "aurotrone.mjs", entryBasename: "entry.js" }];
 
 beforeEach(() => {
   vi.spyOn(process, "cwd").mockReturnValue("/repo");
@@ -23,8 +23,8 @@ it.each`
   ${"configured wrapper"}   | ${{ currentFile: "/repo/dist/entry.js", wrapperEntryPairs }}                                                                                       | ${true}
   ${"unconfigured wrapper"} | ${{ currentFile: "/repo/dist/entry.js" }}                                                                                                          | ${false}
   ${"wrong wrapper entry"}  | ${{ wrapperEntryPairs }}                                                                                                                           | ${false}
-  ${"PM2 import"}           | ${{ currentFile: "/repo/node_modules/o/dist/index.js", argv: ["node", "/repo/app.js"], env: { pm_exec_path: "/repo/app.js", pm_id: "0" } }} | ${false}
-  ${"same basename"}        | ${{ currentFile: "/repo/node_modules/o/dist/index.js", argv: ["node", "/repo/dist/index.js"] }}                                             | ${false}
+  ${"PM2 import"}           | ${{ currentFile: "/repo/node_modules/aurotrone/dist/index.js", argv: ["node", "/repo/app.js"], env: { pm_exec_path: "/repo/app.js", pm_id: "0" } }} | ${false}
+  ${"same basename"}        | ${{ currentFile: "/repo/node_modules/aurotrone/dist/index.js", argv: ["node", "/repo/dist/index.js"] }}                                             | ${false}
   ${"no entry"}             | ${{ argv: ["node"] }}                                                                                                                              | ${false}
 `("detects main module: $name", ({ options, expected }: EntryCase) => {
   expect(detect(options)).toBe(expected);

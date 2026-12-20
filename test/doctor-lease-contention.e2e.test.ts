@@ -5,12 +5,12 @@ import { acquireGatewayLock } from "../src/infra/gateway-lock.js";
 import { runPostSessionPluginDoctorStateRepairs } from "../src/infra/state-migrations.plugin-doctor.js";
 import type { PluginDoctorStateMigrationEntry } from "../src/plugins/doctor-contract-module.js";
 import type * as DoctorContractRegistry from "../src/plugins/doctor-contract-registry.js";
-import { AGENT_DATABASE_MAINTENANCE_LEASE } from "../src/state/o-agent-db-lease.js";
+import { AGENT_DATABASE_MAINTENANCE_LEASE } from "../src/state/aurotrone-agent-db-lease.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../src/state/o-state-db.js";
-import { withOTestState } from "../src/test-utils/o-test-state.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../src/state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../src/test-utils/aurotrone-test-state.js";
 
 const controls = vi.hoisted(() => ({
   entries: [] as PluginDoctorStateMigrationEntry[],
@@ -36,7 +36,7 @@ afterEach(() => {
 it.runIf(process.env.AUROTRONE_DOCTOR_LEASE_CONTENTION_PROOF === "1")(
   "Doctor repairs after nine main-thread transactions outlive the maintenance lease",
   async () => {
-    await withOTestState({ label: "doctor-lease-contention" }, async (state) => {
+    await withAurotroneTestState({ label: "doctor-lease-contention" }, async (state) => {
       const durations = [6_392, 8_648, 6_980, 5_296, 3_889, 5_700, 7_325, 9_312, 8_206];
       const blocker = new Int32Array(new SharedArrayBuffer(4));
       let initialExpiry = 0;
@@ -53,7 +53,7 @@ it.runIf(process.env.AUROTRONE_DOCTOR_LEASE_CONTENTION_PROOF === "1")(
             detectLegacyState: () => ({ preview: ["repair synthetic plugin session state"] }),
             migrateLegacyState: () => {
               expect(isMainThread).toBe(true);
-              const { db } = openOStateDatabase({ env: state.env });
+              const { db } = openAurotroneStateDatabase({ env: state.env });
               const { scope, key } = AGENT_DATABASE_MAINTENANCE_LEASE;
               const readLease = () => {
                 const row = db
@@ -64,7 +64,7 @@ it.runIf(process.env.AUROTRONE_DOCTOR_LEASE_CONTENTION_PROOF === "1")(
               };
               initialExpiry = readLease();
               for (const [index, duration] of durations.entries()) {
-                runOStateWriteTransaction(
+                runAurotroneStateWriteTransaction(
                   () => Atomics.wait(blocker, 0, 0, duration),
                   { env: state.env },
                   { operationLabel: "agent.database.maintenance.admission" },

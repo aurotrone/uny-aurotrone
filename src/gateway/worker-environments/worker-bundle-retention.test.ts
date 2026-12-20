@@ -11,7 +11,7 @@ function environment(state: WorkerEnvironmentRecord["state"], bundleHash: string
     profileSnapshot: { settings: {} },
     bootstrapReceipt: {
       bundleHash,
-      oVersion: "1.2.3",
+      aurotroneVersion: "1.2.3",
       protocolFeatures: [],
     },
   } satisfies Pick<WorkerEnvironmentRecord, "bootstrapReceipt" | "profileSnapshot" | "state">;

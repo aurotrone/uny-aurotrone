@@ -1,6 +1,6 @@
 import { assertExistingDatabaseIdentity } from "../../infra/sqlite-worker-identity.js";
-import type { OAgentDatabaseOptions } from "../../state/o-agent-db-contract.js";
-import type { OAgentReadOnlyDatabase } from "../../state/o-agent-db-readonly-open.js";
+import type { AurotroneAgentDatabaseOptions } from "../../state/aurotrone-agent-db-contract.js";
+import type { AurotroneAgentReadOnlyDatabase } from "../../state/aurotrone-agent-db-readonly-open.js";
 import { cloneEnvWithPlatformSemantics } from "../config-env-vars.js";
 import type { SessionHistoryReadOperationRequest } from "./session-history-read-operation-kind.js";
 import { runWithSessionTranscriptReadFence } from "./session-transcript-read-fence.js";
@@ -10,11 +10,11 @@ export function prepareSessionHistoryReadOperation<
   Request extends SessionHistoryReadOperationRequest,
 >(
   request: Request,
-  retainedDatabase?: OAgentReadOnlyDatabase,
+  retainedDatabase?: AurotroneAgentReadOnlyDatabase,
 ): Promise<() => SessionTranscriptWorkerValues[Request["kind"]]>;
 export async function prepareSessionHistoryReadOperation(
   request: SessionHistoryReadOperationRequest,
-  retainedDatabase?: OAgentReadOnlyDatabase,
+  retainedDatabase?: AurotroneAgentReadOnlyDatabase,
 ): Promise<() => SessionTranscriptWorkerValues[SessionHistoryReadOperationRequest["kind"]]> {
   const execute = await prepareHistoryRead(request, retainedDatabase);
   return () => {
@@ -36,7 +36,7 @@ export async function prepareSessionHistoryReadOperation(
 
 async function prepareHistoryRead(
   request: SessionHistoryReadOperationRequest,
-  retainedDatabase?: OAgentReadOnlyDatabase,
+  retainedDatabase?: AurotroneAgentReadOnlyDatabase,
 ): Promise<() => SessionTranscriptWorkerValues[SessionHistoryReadOperationRequest["kind"]]> {
   switch (request.kind) {
     case "transcript-facts-discover": {
@@ -162,16 +162,16 @@ async function prepareHistoryRead(
     case "board-snapshot":
     case "board-widget-document": {
       const [
-        { withScopedOAgentDatabaseReadOnly },
+        { withScopedAurotroneAgentDatabaseReadOnly },
         { runSqliteReadSnapshotSync },
         { readBoardSnapshotWithHtmlViewMetadata, readBoardWidgetDocument },
       ] = await Promise.all([
-        import("../../state/o-agent-db-readonly-scope.js"),
+        import("../../state/aurotrone-agent-db-readonly-scope.js"),
         import("../../infra/sqlite-transaction.js"),
         import("../../boards/sqlite-board-store.kernel.js"),
       ]);
       return () => {
-        const read = withScopedOAgentDatabaseReadOnly(
+        const read = withScopedAurotroneAgentDatabaseReadOnly(
           (database) =>
             runSqliteReadSnapshotSync(database.db, () =>
               request.kind === "board-snapshot"
@@ -239,10 +239,10 @@ async function prepareHistoryRead(
       return () => ({ kind: request.kind, snapshot: read() });
     }
     case "transcript-match": {
-      const [{ findSessionTranscriptEventInWorker }, { withOAgentDatabaseReadOnly }] =
+      const [{ findSessionTranscriptEventInWorker }, { withAurotroneAgentDatabaseReadOnly }] =
         await Promise.all([
           import("./session-cold-storage-read.worker.js"),
-          import("../../state/o-agent-db-readonly.js"),
+          import("../../state/aurotrone-agent-db-readonly.js"),
         ]);
       return () => {
         if (retainedDatabase) {
@@ -251,7 +251,7 @@ async function prepareHistoryRead(
             result: findSessionTranscriptEventInWorker(retainedDatabase, request.request),
           };
         }
-        const opened = withOAgentDatabaseReadOnly(
+        const opened = withAurotroneAgentDatabaseReadOnly(
           (database) => findSessionTranscriptEventInWorker(database, request.request),
           {
             ...request.database,
@@ -330,17 +330,17 @@ async function prepareHistoryRead(
       const [
         { readSessionTranscriptContextMessages, readSessionTranscriptContextSeed },
         { resolveSqliteTranscriptReadScope, toDatabaseOptions },
-        { resolveOAgentSqlitePath },
+        { resolveAurotroneAgentSqlitePath },
         { readDatabasePathIdentitySync },
       ] = await Promise.all([
         import("./session-accessor.sqlite-model-context.js"),
         import("./session-accessor.sqlite-scope.js"),
-        import("../../state/o-agent-db.paths.js"),
+        import("../../state/aurotrone-agent-db.paths.js"),
         import("../../infra/sqlite-worker-identity.js"),
       ]);
       return () =>
         runWithSessionTranscriptReadFence(request.admission, () => {
-          const databasePath = resolveOAgentSqlitePath(
+          const databasePath = resolveAurotroneAgentSqlitePath(
             toDatabaseOptions(resolveSqliteTranscriptReadScope(request.target)),
           );
           if (request.expectedIdentity) {
@@ -443,19 +443,19 @@ async function prepareHistoryRead(
 }
 
 async function prepareDatabaseRead<Value, Missing>(
-  databaseOptions: OAgentDatabaseOptions,
-  read: (database: OAgentReadOnlyDatabase) => Value,
+  databaseOptions: AurotroneAgentDatabaseOptions,
+  read: (database: AurotroneAgentReadOnlyDatabase) => Value,
   missing: (reason: "database-missing" | "schema-missing") => Missing,
   options?: {
     snapshot?: true;
     admission?: Parameters<typeof runWithSessionTranscriptReadFence>[0];
   },
 ): Promise<() => Value | Missing> {
-  const { withOAgentDatabaseReadOnly } =
-    await import("../../state/o-agent-db-readonly.js");
+  const { withAurotroneAgentDatabaseReadOnly } =
+    await import("../../state/aurotrone-agent-db-readonly.js");
   return () =>
     runWithSessionTranscriptReadFence(options?.admission, () => {
-      const result = withOAgentDatabaseReadOnly(read, databaseOptions, options);
+      const result = withAurotroneAgentDatabaseReadOnly(read, databaseOptions, options);
       return result.found ? result.value : missing(result.reason);
     });
 }

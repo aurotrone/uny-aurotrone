@@ -17,7 +17,7 @@ describe("cli json stdout contract", () => {
     await withCliHome(async (home) => {
       const workspace = path.join(home, "workspace");
       await writeWorkspaceSkills(workspace, [{ name: "map-room", description: "A local map." }]);
-      const configPath = path.join(home, "o.json");
+      const configPath = path.join(home, "aurotrone.json");
       const config = JSON.stringify({
         agents: { entries: { field: { workspace } } },
         logging: { level: "invalid-level" },
@@ -77,7 +77,7 @@ describe("cli json stdout contract", () => {
     }),
   ])("returns one canonical JSON document when skills $name fails", async (testCase) => {
     await withCliHome(async (tempHome) => {
-      const configPath = path.join(tempHome, "missing-o.json");
+      const configPath = path.join(tempHome, "missing-aurotrone.json");
       if ("remoteMissing" in testCase) {
         await writeJson(configPath, { gateway: { mode: "remote" } });
       }

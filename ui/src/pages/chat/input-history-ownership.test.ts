@@ -14,7 +14,7 @@ const clipped = (id: string, timestamp: number) => ({
   role: "user",
   content: "Excerpt",
   timestamp,
-  __o: { id, truncated: true },
+  __aurotrone: { id, truncated: true },
 });
 const full = "A complete repeated instruction.";
 const restored = { ok: true, message: { role: "user", content: full } };

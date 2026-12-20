@@ -34,7 +34,7 @@ export function createInstalledReloadPackageWriter({
     );
     fs.writeFileSync(path.join(packageDir, "index.ts"), "throw new Error('unselected source');");
     fs.writeFileSync(
-      path.join(packageDir, "o.plugin.json"),
+      path.join(packageDir, "aurotrone.plugin.json"),
       JSON.stringify({
         id,
         ...(middlewareOnly

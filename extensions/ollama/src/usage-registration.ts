@@ -1,6 +1,6 @@
 import { collectConfiguredModelRefValues } from "@aurotrone/model-catalog-core/configured-model-refs";
-import { createLazyRuntimeMethod, createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import type { ProviderPlugin } from "o/plugin-sdk/plugin-entry";
+import { createLazyRuntimeMethod, createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import type { ProviderPlugin } from "aurotrone/plugin-sdk/plugin-entry";
 import { OLLAMA_DEFAULT_API_KEY, OLLAMA_DEFAULT_BASE_URL } from "./defaults.js";
 import {
   isLocalOllamaBaseUrl,
@@ -12,7 +12,7 @@ import { resolveOllamaApiBase } from "./provider-models.js";
 
 const loadOllamaUsage = createLazyRuntimeModule(() => import("./usage.js"));
 const resolveConfiguredSecretInputString = createLazyRuntimeMethod(
-  createLazyRuntimeModule(() => import("o/plugin-sdk/secret-input-runtime")),
+  createLazyRuntimeModule(() => import("aurotrone/plugin-sdk/secret-input-runtime")),
   (runtime) => runtime.resolveConfiguredSecretInputString,
 );
 

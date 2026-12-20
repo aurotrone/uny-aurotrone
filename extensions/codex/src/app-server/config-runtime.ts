@@ -1,4 +1,4 @@
-import { resolveProviderIdForAuth } from "o/plugin-sdk/provider-auth-aliases";
+import { resolveProviderIdForAuth } from "aurotrone/plugin-sdk/provider-auth-aliases";
 import { createCodexAppServerConfig } from "./config-options.js";
 
 export const {

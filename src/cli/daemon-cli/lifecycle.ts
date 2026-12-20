@@ -41,7 +41,7 @@ import { withCommandProcessScope } from "../../process/exec-spawn.js";
 import { defaultRuntime } from "../../runtime.js";
 import { getAsyncWorkSignal } from "../../shared/async-work-scope.js";
 import { createNullWriter } from "../../shared/null-writer.js";
-import { releaseOStateDatabaseCustody } from "../../state/o-state-db-cache.js";
+import { releaseAurotroneStateDatabaseCustody } from "../../state/aurotrone-state-db-cache.js";
 import {
   tryAdoptInstalledPackageForGateway,
   waitForReleaseUpdateFailure,
@@ -234,7 +234,7 @@ export async function tryAdoptManagedGatewayPackage(
     entry === undefined ||
     !path.isAbsolute(command.programArguments[entry]!) ||
     path.resolve(command.programArguments[entry]!) !==
-      path.join(resolvePrefix(), "o-launcher.mjs") ||
+      path.join(resolvePrefix(), "aurotrone-launcher.mjs") ||
     !(await isImplicitLocalGatewayTarget({}))
   ) {
     return undefined;
@@ -254,7 +254,7 @@ export async function runDaemonStart(opts: DaemonLifecycleOptions = {}) {
   let context = await resolveGatewayLifecycleContext(service);
   const beforeServiceMutation = () => {
     assertGatewayServiceActionAllowed("start", "start the gateway");
-    return releaseOStateDatabaseCustody();
+    return releaseAurotroneStateDatabaseCustody();
   };
   await beforeServiceMutation();
   return await runServiceStart({
@@ -475,7 +475,7 @@ export async function runDaemonRestart(opts: DaemonLifecycleOptions = {}): Promi
   let unmanagedRestartWait: ReturnType<typeof resolveRestartListenerHealthWait> | undefined;
   const beforeServiceMutation = () => {
     assertGatewayServiceActionAllowed("restart", "restart the gateway");
-    return releaseOStateDatabaseCustody();
+    return releaseAurotroneStateDatabaseCustody();
   };
 
   return runServiceRestart({

@@ -4,11 +4,11 @@ import {
   formatSubagentProgressReference,
   projectAgentActivityItem,
   type ToolProgressDetailMode,
-} from "o/plugin-sdk/agent-harness-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   asFiniteNumber,
   readStringField as readString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { CodexRunAttemptParams } from "./attempt-params.js";
 import { readCodexAppServerWarningMessage } from "./client-notifications.js";
 import {

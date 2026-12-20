@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import { getEnvironmentData, setEnvironmentData } from "node:worker_threads";
 
-const key = "o.test.workspaceFilesystemBlock";
+const key = "aurotrone.test.workspaceFilesystemBlock";
 const { entry, words: buffer, pathname: pathBuffer, method } = getEnvironmentData(key);
 setEnvironmentData(key, undefined);
 const words = new Int32Array(buffer);

@@ -7,7 +7,7 @@ import {
   WORKER_LAUNCH_V2_PROTOCOL_FEATURE,
   type WorkerAdmissionHandshake,
 } from "../../../packages/gateway-protocol/src/schema/worker-admission.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { STALE_WORKER_BUILD_REASON } from "./admission.js";
 import type { WorkerInstallationArtifact } from "./bundle.js";
@@ -789,7 +789,7 @@ describe("worker placement restart recovery", () => {
       await fs.writeFile(path.join(workspacePath, "result.txt"), "later local edit\n");
       if (restart) {
         await closeStateDatabaseForTest();
-        database = openOStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+        database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
       } else {
         await placementStore.handoffWorkspaceResultRecovery(claim);
       }

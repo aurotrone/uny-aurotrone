@@ -33,7 +33,7 @@ import { fakeSessionOwner, type FakeSessionRow } from "./memory-audience.test-su
 const AGENT_ID = "main";
 const ROOT_KEY = "agent:main:root";
 const CHILD_KEY = "agent:main:subagent:child";
-const STORE_PATH = "/tmp/o-memory-audience/main.sqlite";
+const STORE_PATH = "/tmp/aurotrone-memory-audience/main.sqlite";
 
 function rootEntry(chatType: FakeSessionRow["chatType"] = "direct"): FakeSessionRow {
   return {

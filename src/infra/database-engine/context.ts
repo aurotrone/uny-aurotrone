@@ -9,11 +9,11 @@ import type {
 export type { DatabaseEngineSelection } from "./types.js";
 
 const state = resolveGlobalSingleton(
-  Symbol.for("o.databaseEngineSelection"),
+  Symbol.for("aurotrone.databaseEngineSelection"),
   (): { selection?: DatabaseEngineSelection } => ({}),
 );
 const maintenance = resolveGlobalSingleton(
-  Symbol.for("o.databaseEngineMaintenanceSelection"),
+  Symbol.for("aurotrone.databaseEngineMaintenanceSelection"),
   () => new AsyncLocalStorage<DatabaseEngineSelection>(),
 );
 

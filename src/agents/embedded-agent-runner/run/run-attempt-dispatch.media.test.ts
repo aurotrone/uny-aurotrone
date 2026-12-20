@@ -43,7 +43,7 @@ describe("plugin harness prompt media", () => {
   let envSnapshot: ReturnType<typeof captureEnv>;
   beforeEach(async () => {
     envSnapshot = captureEnv(["AUROTRONE_STATE_DIR"]);
-    stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-harness-media-"));
+    stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-harness-media-"));
     workspaceDir = path.join(stateDir, "workspace");
     imagePath = path.join(stateDir, "media", "inbound", "photo.png");
     await fs.mkdir(workspaceDir, { recursive: true });
@@ -61,7 +61,7 @@ describe("plugin harness prompt media", () => {
       {
         media,
         userTurnTranscriptRecorder: {
-          message: { role: "user", content: "inspect", __o: { media } },
+          message: { role: "user", content: "inspect", __aurotrone: { media } },
           async resolveMessage() {
             return this.message;
           },
@@ -89,13 +89,13 @@ describe("plugin harness prompt media", () => {
         message: {
           role: "user",
           content: "stale initial facts",
-          __o: { media: [documentFact] },
+          __aurotrone: { media: [documentFact] },
         },
         async resolveMessage() {
           return {
             role: "user",
             content: "inspect",
-            __o: {
+            __aurotrone: {
               media: [{ path: imagePath, contentType: "image/png" }, documentFact],
               mediaImageLayout: { slots: [{ kind: "offloaded", factIndex: 0 }] },
             },
@@ -214,7 +214,7 @@ describe("plugin harness prompt media", () => {
         message: {
           role: "user",
           content: "compare",
-          __o: {
+          __aurotrone: {
             media,
             mediaImageLayout: {
               slots: [{ kind: "inline", factIndex: 1 }],
@@ -247,7 +247,7 @@ describe("plugin harness prompt media", () => {
         message: {
           role: "user",
           content: "compare",
-          __o: {
+          __aurotrone: {
             media: recorded,
             mediaImageLayout: {
               slots: [

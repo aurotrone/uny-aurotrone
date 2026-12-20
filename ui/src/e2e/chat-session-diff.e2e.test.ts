@@ -372,7 +372,7 @@ suite.define(() => {
     );
     await waitForSessionDiff(page);
     const presentedFiles = page.locator(
-      'o-chat-pane[aria-hidden="false"] .session-diff__filename',
+      'aurotrone-chat-pane[aria-hidden="false"] .session-diff__filename',
     );
     const firstFileToggle = page.locator(".session-diff__file-toggle").first();
     expect(await firstFileToggle.getAttribute("aria-expanded")).toBe("false");
@@ -395,7 +395,7 @@ suite.define(() => {
     await expect.poll(reads).toEqual(sessionPatches);
     expect(
       await firstFileToggle.evaluate((element) =>
-        element.closest("o-chat-pane")?.getAttribute("aria-hidden"),
+        element.closest("aurotrone-chat-pane")?.getAttribute("aria-hidden"),
       ),
     ).toBe("true");
 
@@ -653,7 +653,7 @@ suite.define(() => {
     await gateway.deferNext("sessions.diff", uncommitted, { exactParams: true });
     await scopeControl.click();
     await page.getByRole("menuitemradio", { name: "Uncommitted", exact: true }).click();
-    await expect.poll(() => panel.locator("o-panel-loading-skeleton").count()).toBe(1);
+    await expect.poll(() => panel.locator("aurotrone-panel-loading-skeleton").count()).toBe(1);
     expect(await panel.locator(".session-diff__file").count()).toBe(0);
     await gateway.resolveDeferred("sessions.diff", undefined, {
       match: uncommitted,
@@ -671,7 +671,7 @@ suite.define(() => {
     await page
       .getByRole("menuitemradio", { name: "abc1234 First feature change", exact: true })
       .click();
-    await expect.poll(() => panel.locator("o-panel-loading-skeleton").count()).toBe(1);
+    await expect.poll(() => panel.locator("aurotrone-panel-loading-skeleton").count()).toBe(1);
     expect(await panel.locator(".session-diff__file").count()).toBe(0);
     await gateway.resolveDeferred("sessions.diff", undefined, { match: commit, exactParams: true });
     await expect.poll(() => scopeControl.textContent()).toBe("abc1234 First feature change");
@@ -715,7 +715,7 @@ suite.define(() => {
         reviewPatches((await diffRequests()).slice(startupReads.length), sessionKey),
       )
       .toEqual([patch]);
-    await expect.poll(() => panel.locator("o-panel-loading-skeleton").count()).toBe(1);
+    await expect.poll(() => panel.locator("aurotrone-panel-loading-skeleton").count()).toBe(1);
     expect(await filenames.allTextContents()).toEqual([]);
     await gateway.resolveDeferred("sessions.diff", undefined, { match: patch, exactParams: true });
     await expect.poll(() => filenames.allTextContents()).toEqual(["notes.md"]);
@@ -737,7 +737,7 @@ suite.define(() => {
       });
     }
     expect(await filenames.allTextContents()).toEqual(["notes.md"]);
-    expect(await panel.locator("o-panel-loading-skeleton").count()).toBe(0);
+    expect(await panel.locator("aurotrone-panel-loading-skeleton").count()).toBe(0);
     expect(await panel.getByRole("button", { name: "Refresh changes" }).isDisabled()).toBe(true);
     expect(
       await panel

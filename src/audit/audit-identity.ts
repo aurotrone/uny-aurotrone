@@ -8,11 +8,11 @@ import {
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { stageSqliteTransactionState } from "../infra/sqlite-post-commit.js";
 import { registerSecretValueForRedaction } from "../logging/secret-redaction-registry.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
 
 type AuditIdentityDatabase = Pick<
-  OStateKyselyDatabase,
+  AurotroneStateKyselyDatabase,
   "audit_events" | "audit_identity_keys" | "execution_identity_contexts"
 >;
 type AuditIdentityKeyRow = Pick<
@@ -24,7 +24,7 @@ const AUDIT_IDENTITY_SINGLETON_ID = 1;
 const AUDIT_IDENTITY_KEY_BYTES = 32;
 const AUDIT_IDENTITY_KEY_ID_BYTES = 16;
 const AUDIT_IDENTITY_KEY_ID_RE = /^[a-f0-9]{32}$/u;
-const AUDIT_IDENTITY_DOMAIN = "o.audit.identity.v1";
+const AUDIT_IDENTITY_DOMAIN = "aurotrone.audit.identity.v1";
 const identityByDatabase = new WeakMap<EngineConnection, AuditIdentityKey>();
 
 type AuditIdentityKey = {
@@ -157,7 +157,7 @@ export function pseudonymizeExecutionIdentityRef(params: {
   const digest = createHmac("sha256", identity.key)
     .update(
       JSON.stringify([
-        "o.audit.execution-identity.v1",
+        "aurotrone.audit.execution-identity.v1",
         params.kind,
         params.scope,
         params.value,

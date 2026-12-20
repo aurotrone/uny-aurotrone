@@ -8,7 +8,7 @@ import {
   type ErrorShape,
   missingScopeErrorShape,
 } from "../../../packages/gateway-protocol/src/index.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { assertAgentRunLifecycleGenerationCurrent } from "../../infra/agent-events.js";
 import { assertPreparedSkillLibrarySelection } from "../../skills/library/selection.js";
 import { matchAgentSessionResetCommand } from "../agent-command-policy.js";
@@ -49,7 +49,7 @@ type AgentResetPhaseResult = {
 export async function runAgentResetPhase(params: {
   assertAdmissionCurrent?: () => void;
   request: AgentRunRequest;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   requestedSessionKey?: string;
   resolvedSessionId?: string;
   effectiveTranscriptInputText: string;

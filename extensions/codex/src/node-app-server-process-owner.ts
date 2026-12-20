@@ -1,4 +1,4 @@
-import { killProcessTree } from "o/plugin-sdk/process-runtime";
+import { killProcessTree } from "aurotrone/plugin-sdk/process-runtime";
 import type { CodexStdioChild } from "./app-server/stdio-worker.js";
 import { closeCodexAppServerTransportAndWait } from "./app-server/transport.js";
 

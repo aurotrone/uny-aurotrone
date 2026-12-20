@@ -1,9 +1,9 @@
 import { realpathSync } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withTempHome } from "o/plugin-sdk/test-env";
+import { withTempHome } from "aurotrone/plugin-sdk/test-env";
 import { expect, it, vi } from "vitest";
-import * as databaseRegistry from "../../state/o-agent-db-registry-listing.js";
+import * as databaseRegistry from "../../state/aurotrone-agent-db-registry-listing.js";
 import { resolveSqliteTargetFromSessionStorePath } from "./session-sqlite-target.js";
 import { dedupeSessionStoreTargetsBySqliteTarget as dedupeTargets } from "./targets.js";
 
@@ -16,7 +16,7 @@ it(
       agentId: "main",
       storePath: path.join(home, `shared-${index}.sqlite`),
     }));
-    using readRegistry = vi.spyOn(databaseRegistry, "listORegisteredAgentDatabases");
+    using readRegistry = vi.spyOn(databaseRegistry, "listAurotroneRegisteredAgentDatabases");
     expect(dedupeTargets(targets, { defaultAgentId: "main" })).toEqual(targets);
     expect(readRegistry).toHaveBeenCalledTimes(1);
   }),
@@ -107,7 +107,7 @@ it(
       }),
     );
     const databasePaths = new Set(
-      targets.map(({ agentId }) => path.join(root, agentId, "agent", "o-agent.sqlite")),
+      targets.map(({ agentId }) => path.join(root, agentId, "agent", "aurotrone-agent.sqlite")),
     );
     using realpathNative = vi.spyOn(realpathSync, "native");
     expect(dedupeTargets([...targets, ...targets], { defaultAgentId: "agent-0" })).toEqual(targets);

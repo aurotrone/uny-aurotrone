@@ -12,7 +12,7 @@ export const BINDING_PERSISTENCE_COMPAT_RECORDS = [
       "Use createAccountScopedConversationBindingManagerV2, iMessage createIMessageConversationBindingManagerV2, registerSessionBindingAdapterV2, and awaited service list/resolve/touch methods. V2 adapters supply a coherent inspection snapshot with its current-source assertion. Legacy synchronous operations preserve completion and expiry semantics through 2026-12-31; removal ships in the first January 2027 stable release.",
     docsPath: "/plugins/sdk-migration/how-to-migrate#await-plugin-state-and-conversation-bindings",
     surfaces: [
-      "o/plugin-sdk/thread-bindings-runtime.createAccountScopedConversationBindingManager",
+      "aurotrone/plugin-sdk/thread-bindings-runtime.createAccountScopedConversationBindingManager",
       "@aurotrone/imessage api.createIMessageConversationBindingManager",
       "AccountScopedConversationBindingManager.getByConversationId",
       "AccountScopedConversationBindingManager.listBySessionKey",
@@ -22,12 +22,12 @@ export const BINDING_PERSISTENCE_COMPAT_RECORDS = [
       "AccountScopedConversationBindingManager.unbindBySessionKey",
       "SessionBindingAdapter.listBySession",
       "SessionBindingAdapter.inspectByConversation",
-      "o/plugin-sdk/conversation-runtime.registerSessionBindingAdapter",
+      "aurotrone/plugin-sdk/conversation-runtime.registerSessionBindingAdapter",
       "SessionBindingService.listBySession",
       "SessionBindingService.resolveByConversation",
       "SessionBindingService.touch",
-      "o/plugin-sdk/session-binding-runtime.inspectSessionBindingByConversation",
-      "o/plugin-sdk/conversation-runtime.resolveRuntimeConversationBindingRoute",
+      "aurotrone/plugin-sdk/session-binding-runtime.inspectSessionBindingByConversation",
+      "aurotrone/plugin-sdk/conversation-runtime.resolveRuntimeConversationBindingRoute",
     ],
     diagnostics: [
       "TypeScript @deprecated annotations and one shared runtime warning per plugin and capability family on legacy use",
@@ -44,9 +44,9 @@ export const BINDING_PERSISTENCE_COMPAT_RECORDS = [
       "Use createNativeSessionBindingLifecycleV2 and resolvePreparedNativeSessionBinding with the worker-backed binding store, and release the prepared capture after terminal cleanup. Implement AgentHarness.resolveSessionRuntimeOwnershipAsync for preparation. Released synchronous authority factories remain deprecated compatibility adapters.",
     docsPath: "/plugins/sdk-migration/how-to-migrate#await-plugin-state-and-conversation-bindings",
     surfaces: [
-      "o/plugin-sdk/agent-harness-session-runtime.createNativeSessionBindingLifecycle",
-      "o/plugin-sdk/agent-harness-session-runtime.NativeSessionBindingStateStore",
-      "o/plugin-sdk/agent-harness-session-runtime.resolveNativeSessionBindingWithAuthority",
+      "aurotrone/plugin-sdk/agent-harness-session-runtime.createNativeSessionBindingLifecycle",
+      "aurotrone/plugin-sdk/agent-harness-session-runtime.NativeSessionBindingStateStore",
+      "aurotrone/plugin-sdk/agent-harness-session-runtime.resolveNativeSessionBindingWithAuthority",
       "AgentHarness.resolveSessionRuntimeOwnership",
     ],
     diagnostics: [

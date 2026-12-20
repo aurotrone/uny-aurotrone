@@ -1,6 +1,6 @@
 import { note } from "../../packages/terminal-core/src/note.js";
 import type { ConfigSnapshotReadMeasure } from "../config/io.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import type { DeferredPluginMigration } from "../infra/deferred-plugin-migrations.js";
 import { resolveUpdateRehearsalRoot } from "../infra/update-rehearsal-paths.js";
@@ -27,7 +27,7 @@ type StartupPluginConvergenceResult = {
 };
 
 async function planStartupPluginVerification(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   measure?: ConfigSnapshotReadMeasure;
 }) {
@@ -48,7 +48,7 @@ async function planStartupPluginVerification(params: {
 }
 
 function buildStartupPluginQuarantine(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   failures: readonly PluginPayloadSmokeFailure[];
 }): DegradedPlugin[] {
   return buildDegradedPluginsFromVerificationFailures(
@@ -65,7 +65,7 @@ function buildStartupPluginQuarantine(params: {
 }
 
 export async function runDoctorPluginConvergence(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   retainedPluginIds?: readonly string[];
   measure?: ConfigSnapshotReadMeasure;
@@ -198,7 +198,7 @@ export async function runDoctorPluginConvergence(params: {
 }
 
 export async function refreshStartupPluginQuarantine(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   measure?: ConfigSnapshotReadMeasure;
   beforePersistentEffect?: () => void | Promise<void>;
@@ -214,10 +214,10 @@ export async function refreshStartupPluginQuarantine(params: {
     return verifyStartupPluginPayloads(params, plan.installRecords);
   }
   const warnings: string[] = [];
-  const { maybeRepairPluginOHostLinks } = await import("./doctor-plugin-host-links.js");
+  const { maybeRepairPluginAurotroneHostLinks } = await import("./doctor-plugin-host-links.js");
   let effectFailure: { error: unknown } | undefined;
   try {
-    await maybeRepairPluginOHostLinks({
+    await maybeRepairPluginAurotroneHostLinks({
       env: params.env,
       installRecords: plan.installRecords,
       prompter: { shouldRepair: true },

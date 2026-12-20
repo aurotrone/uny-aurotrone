@@ -1,2 +1,2 @@
-export { definePluginEntry } from "o/plugin-sdk/plugin-entry";
-export type { OPluginApi, PluginRuntime } from "o/plugin-sdk/core";
+export { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
+export type { AurotronePluginApi, PluginRuntime } from "aurotrone/plugin-sdk/core";

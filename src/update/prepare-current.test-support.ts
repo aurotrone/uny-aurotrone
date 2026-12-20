@@ -10,10 +10,10 @@ import {
   recordUpdateRunStepAsync,
 } from "../infra/update-run-write.async.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { node, repository, root } from "./prepare.test-support.js";
 import { prepareUpdate } from "./run.js";
 
@@ -128,7 +128,7 @@ export function registerAlreadyCurrentUpdateTests() {
       vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
       vi.stubEnv("GIT_COMMIT", sha);
       await fs.writeFile(
-        path.join(checkout, "o.mjs"),
+        path.join(checkout, "aurotrone.mjs"),
         [
           "import fs from 'node:fs';",
           "fs.writeFileSync('plugins-argv.json', JSON.stringify(process.argv.slice(2)));",
@@ -140,7 +140,7 @@ export function registerAlreadyCurrentUpdateTests() {
         ].join("\n"),
       );
       try {
-        openOStateDatabase({ env: process.env });
+        openAurotroneStateDatabase({ env: process.env });
         const prior = await createUpdateRunAsync({ trigger: "cli" });
         await finishUpdateRunAsync(prior.runId, { status: "succeeded" });
         await recordUpdateRunStepAsync(prior.runId, { step: "plugins", status: "failed" });
@@ -187,8 +187,8 @@ export function registerAlreadyCurrentUpdateTests() {
           );
         }
       } finally {
-        await closeOStateDatabaseAsync();
-        closeOStateDatabaseForTest();
+        await closeAurotroneStateDatabaseAsync();
+        closeAurotroneStateDatabaseForTest();
       }
     });
   });

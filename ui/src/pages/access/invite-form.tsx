@@ -1,5 +1,5 @@
 import { createSignal, For, latest, onSettled, Show } from "solid-js";
-import type { MemberRole } from "../../../../packages/o-id-protocol/src/index.ts";
+import type { MemberRole } from "../../../../packages/aurotrone-id-protocol/src/index.ts";
 import { roleText } from "./access-text.ts";
 import { CodeModeRoleNotice, type QuickjsSwitch } from "./code-mode-role-notice.tsx";
 import { RoleClassificationChangedError, type CreatedInvite } from "./invites.ts";

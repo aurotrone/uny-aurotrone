@@ -11,16 +11,16 @@ import {
   toDatabaseOptions,
 } from "../../config/sessions/session-accessor.sqlite-scope.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../../plugins/runtime.js";
-import { hasOAgentDatabaseAsyncResources } from "../../state/o-agent-db-resources.js";
+import { hasAurotroneAgentDatabaseAsyncResources } from "../../state/aurotrone-agent-db-resources.js";
 import {
-  closeOAgentDatabaseByPath,
-  closeOAgentDatabaseByPathAsync,
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabaseByPath,
+  closeAurotroneAgentDatabaseByPathAsync,
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
 import {
   clearUserProfileAuthLink,
   listUserProfileAuthLinks,
@@ -32,9 +32,9 @@ import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { setCanonicalUserProfileRole } from "../../state/user-profile-writes.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import {
-  type OTestState,
-  withOTestState,
-} from "../../test-utils/o-test-state.js";
+  type AurotroneTestState,
+  withAurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import {
   registerGatewayModelCatalogPrivateAccess,
@@ -56,14 +56,14 @@ function writeSessionFixture(
   scope: Parameters<typeof patchSessionEntryCore>[0],
   patch: Partial<SessionEntry>,
 ) {
-  openOAgentDatabase(toDatabaseOptions(resolveSqliteScope(scope)));
+  openAurotroneAgentDatabase(toDatabaseOptions(resolveSqliteScope(scope)));
   return patchSessionEntryCore(scope, () => patch, {
     skipMaintenance: true,
     fallbackEntry: createFallbackSessionEntry(patch),
   });
 }
 
-function fixture(state: OTestState) {
+function fixture(state: AurotroneTestState) {
   const person = ensureProfileForEmail("catalog-reader@example.test");
   const authProfileId = connectChatMetadataAccount(person.id);
   const config = {
@@ -76,7 +76,7 @@ function fixture(state: OTestState) {
         },
       },
     },
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
   setRuntimeConfigSnapshot(config);
   const owner = createChatMetadataOwner(
     config,
@@ -170,15 +170,15 @@ const isolated = {
 
 function withFixture(run: (f: ReturnType<typeof fixture>) => Promise<void>) {
   return () =>
-    withOTestState(isolated, async (state) => {
+    withAurotroneTestState(isolated, async (state) => {
       const f = fixture(state);
       using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
       await state.writeConfig(f.config);
       try {
         await run(f);
       } finally {
-        await closeOAgentDatabasesAsync(state.root);
-        expect(hasOAgentDatabaseAsyncResources()).toBe(false);
+        await closeAurotroneAgentDatabasesAsync(state.root);
+        expect(hasAurotroneAgentDatabaseAsyncResources()).toBe(false);
       }
     });
 }
@@ -278,7 +278,7 @@ it("shares selection revisions with events, ignoring activity", async (f) => {
       key: scope.sessionKey,
       entry,
       store: { [scope.sessionKey]: entry },
-      storePath: openOAgentDatabase(scope).path,
+      storePath: openAurotroneAgentDatabase(scope).path,
       preparedAcpMeta: null,
       preparedRepositoryWorkspace: null,
       activeModel: null,
@@ -347,12 +347,12 @@ it.each([
           lifecycleRevision: "replacement",
         });
       } else if (change === "store close" || change === "same-file reopen") {
-        const database = openOAgentDatabase(scope);
+        const database = openAurotroneAgentDatabase(scope);
         if (change === "same-file reopen") {
-          await closeOAgentDatabaseByPathAsync(database.path);
-          openOAgentDatabase(scope);
+          await closeAurotroneAgentDatabaseByPathAsync(database.path);
+          openAurotroneAgentDatabase(scope);
         } else {
-          closeOAgentDatabaseByPath(database.path);
+          closeAurotroneAgentDatabaseByPath(database.path);
           closedStorePath = database.path;
         }
       } else if (change === "profile alias change") {
@@ -381,7 +381,7 @@ it.each([
       retryAfterMs: 0,
     });
     if (closedStorePath) {
-      await closeOAgentDatabaseByPathAsync(closedStorePath);
+      await closeAurotroneAgentDatabaseByPathAsync(closedStorePath);
     }
   }
 });
@@ -481,7 +481,7 @@ it("shares native selection revisions with rows without borrowing host auth", as
         key: scope.sessionKey,
         entry,
         store: { [scope.sessionKey]: entry },
-        storePath: openOAgentDatabase(scope).path,
+        storePath: openAurotroneAgentDatabase(scope).path,
         preparedAcpMeta: null,
         preparedRepositoryWorkspace: null,
         preparedRuntimeOwnership: ownership,

@@ -5,8 +5,8 @@ import {
   openNodeSqliteDatabase,
   tableExists,
   type SqliteWorkerBackend,
-} from "o/plugin-sdk/sqlite-worker-runtime";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { z } from "zod";
 import type { QaExecutionIdentityStorageOperations } from "./execution-identity-storage-inspection.js";
 

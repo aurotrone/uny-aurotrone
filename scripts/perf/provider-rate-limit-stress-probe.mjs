@@ -55,7 +55,7 @@ if (isMainThread) {
 
   process.on("message", (message) => {
     if (
-      message?.channel !== "o-gateway-bench-profile" ||
+      message?.channel !== "aurotrone-gateway-bench-profile" ||
       message.kind !== "diagnostics" ||
       message.captureId !== "whole-soak"
     ) {

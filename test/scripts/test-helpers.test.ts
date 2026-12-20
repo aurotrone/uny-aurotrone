@@ -11,8 +11,8 @@ vi.mock("vitest", async (importOriginal) => ({
 
 it("cleans script fixtures in LIFO order and retains failed removals for the next hook", async () => {
   const harness = createScriptTestHarness();
-  const first = harness.createTempDir("o-script-cleanup-first-");
-  const failed = await harness.createTempDirAsync("o-script-cleanup-failed-");
+  const first = harness.createTempDir("aurotrone-script-cleanup-first-");
+  const failed = await harness.createTempDirAsync("aurotrone-script-cleanup-failed-");
   const tracked = harness.trackTempDir(path.join(first, "tracked"));
   fs.mkdirSync(tracked);
   const failure = new Error("injected script fixture removal failure");

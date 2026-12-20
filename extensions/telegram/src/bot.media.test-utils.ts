@@ -1,7 +1,7 @@
 import type { PhotoSize } from "grammy/types";
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
-import { setRuntimeConfigSnapshot } from "o/plugin-sdk/runtime-config-snapshot";
-import * as ssrf from "o/plugin-sdk/ssrf-runtime";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
+import { setRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import * as ssrf from "aurotrone/plugin-sdk/ssrf-runtime";
 import { afterEach, beforeAll, beforeEach, expect, vi, type Mock } from "vitest";
 import { telegramBotInfoForTest } from "./bot.create-telegram-bot.test-support.js";
 import * as harness from "./bot.media.e2e.test-harness.js";

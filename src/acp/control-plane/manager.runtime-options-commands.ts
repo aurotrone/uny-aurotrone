@@ -1,6 +1,6 @@
 import type { AcpRuntimeConfigOptionResult } from "@aurotrone/acp-core/runtime/types";
 import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { AcpRuntimeError, withAcpRuntimeErrorBoundary } from "../runtime/errors.js";
 import { resolveManagerRuntimeCapabilities } from "./manager.runtime-controls.js";
 import type { ManagerRuntimeHandleCache } from "./manager.runtime-handle-cache.js";
@@ -33,7 +33,7 @@ export type RuntimeOptionCommandServices = {
 
 type RuntimeOptionCommandContext = RuntimeOptionCommandServices & {
   assertActive?: () => void;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionKey: string;
   agentId: string;
 };

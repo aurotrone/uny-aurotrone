@@ -1,4 +1,4 @@
-import { createDeferred as deferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred as deferred } from "aurotrone/plugin-sdk/extension-shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   AgentsApiClient,
@@ -10,10 +10,10 @@ import { agentsApiConfigSchema } from "./config.js";
 
 const { fetchWithSsrFGuardMock } = vi.hoisted(() => ({
   fetchWithSsrFGuardMock:
-    vi.fn<typeof import("o/plugin-sdk/ssrf-runtime").fetchWithSsrFGuard>(),
+    vi.fn<typeof import("aurotrone/plugin-sdk/ssrf-runtime").fetchWithSsrFGuard>(),
 }));
 
-vi.mock("o/plugin-sdk/ssrf-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({
   fetchWithSsrFGuard: fetchWithSsrFGuardMock,
 }));
 
@@ -144,7 +144,7 @@ describe("Agents API session creation", () => {
     const request = requestAt(0);
     const body: unknown = await request.json();
     expect(request.method).toBe("POST");
-    expect(request.headers.get("user-agent")).toBe("o/2026.9.1");
+    expect(request.headers.get("user-agent")).toBe("aurotrone/2026.9.1");
     expect(request.headers.get("originator")).toBe("aurotrone");
     expect(request.headers.get("version")).toBe("2026.9.1");
     expect(request.headers.get("authorization")).toBe("Bearer fixture-not-a-real-api-key");

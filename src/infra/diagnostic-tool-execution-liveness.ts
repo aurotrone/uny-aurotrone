@@ -34,7 +34,7 @@ function createDeadlineCarrier(record: ToolExecutionDeadlineOwner) {
 }
 
 const state = resolveGlobalSingleton(
-  Symbol.for("o.diagnosticToolExecutionLiveness"),
+  Symbol.for("aurotrone.diagnosticToolExecutionLiveness"),
   () => ({
     context: new AsyncContext<ToolExecutionDeadlineOwner>(Symbol("toolExecutionDeadline")),
     events: new WeakMap<object, DiagnosticToolExecutionLiveness>(),

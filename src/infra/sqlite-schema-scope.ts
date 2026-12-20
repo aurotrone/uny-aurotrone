@@ -32,7 +32,7 @@ export type PostgresReadSnapshotRevision = Readonly<{
 }>;
 
 export const postgresReadSnapshots = resolveGlobalSingleton(
-  Symbol.for("o.postgresReadSnapshots"),
+  Symbol.for("aurotrone.postgresReadSnapshots"),
   () => new WeakMap<PostgresSqlConnection, PostgresReadSnapshotRevision>(),
 );
 
@@ -86,7 +86,7 @@ export type SqliteSchemaOwner = {
 };
 
 export const sqliteSchemaOwners = resolveGlobalSingleton(
-  Symbol.for("o.sqliteSchemaFacts"),
+  Symbol.for("aurotrone.sqliteSchemaFacts"),
   () => new WeakMap<DatabaseSync, SqliteSchemaOwner>(),
 );
 

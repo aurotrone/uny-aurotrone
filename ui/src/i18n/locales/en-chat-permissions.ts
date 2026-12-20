@@ -15,7 +15,7 @@ const catalog = {
         denied: "Open System Settings",
         "restart-required": "Relaunch Aurotrone",
         "stale-grant": "Open System Settings",
-        "disabled-in-o": "Enable {permissions}",
+        "disabled-in-aurotrone": "Enable {permissions}",
       },
       tryAgain: "Try again",
       retryMessage: "I granted {permissions}, try again.",
@@ -27,7 +27,7 @@ const catalog = {
           "If you enabled access in System Settings, relaunch Aurotrone to make it available.",
         "stale-grant":
           "Aurotrone can’t use Accessibility. In System Settings, remove and re-add Aurotrone if it’s already allowed.",
-        "disabled-in-o": "Choose Enable to review and enable this capability in O.",
+        "disabled-in-aurotrone": "Choose Enable to review and enable this capability in Aurotrone.",
       },
       capabilities: {
         notifications: "Notifications",

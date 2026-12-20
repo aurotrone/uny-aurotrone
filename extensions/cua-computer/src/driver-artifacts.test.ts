@@ -13,7 +13,7 @@ function inspect(options: {
   expectedDigest?: string;
   linuxLibc?: "gnu" | "musl";
 }) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "o-cua-artifacts-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-cua-artifacts-"));
   onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const version = "0.20.0";
   const nativeFile = "libcua_driver_sdk.so";

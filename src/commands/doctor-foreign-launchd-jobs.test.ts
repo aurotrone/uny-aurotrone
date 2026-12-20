@@ -33,14 +33,14 @@ vi.mock("./doctor-service-repair-policy.js", async (importOriginal) => ({
 }));
 
 const lifecycleJob: ForeignLaunchdJob = {
-  label: "ai.o.test.w15.restart",
-  program: "/tmp/o-test/restart.sh",
+  label: "ai.aurotrone.test.w15.restart",
+  program: "/tmp/aurotrone-test/restart.sh",
   keepAlive: true,
   gatewayActions: ["restart"],
   safeToRemove: true,
 };
 const reportOnlyJob = {
-  label: "ai.o.test.w15.observer",
+  label: "ai.aurotrone.test.w15.observer",
   program: "/usr/bin/true",
   keepAlive: false,
   gatewayActions: [],
@@ -86,7 +86,7 @@ describe("Doctor foreign launchd jobs", () => {
   });
 
   it("reports repair failure and continues to the next candidate", async () => {
-    const secondJob = { ...lifecycleJob, label: "ai.o.test.w15.second" };
+    const secondJob = { ...lifecycleJob, label: "ai.aurotrone.test.w15.second" };
     mocks.find.mockResolvedValue([lifecycleJob, secondJob]);
     mocks.repair.mockRejectedValueOnce(new Error("launchd job inspection failed"));
     mocks.repair.mockResolvedValueOnce({ removed: true, detail: removed(secondJob.label) });

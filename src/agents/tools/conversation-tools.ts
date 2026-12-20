@@ -8,9 +8,9 @@ import {
   type ConversationSendResult,
   type ConversationTurnResult,
 } from "../../../packages/gateway-protocol/src/schema/agent.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveAgentIdFromSessionKey } from "../../routing/session-key.js";
-import type { OToolsOptions } from "../o-tools.types.js";
+import type { AurotroneToolsOptions } from "../aurotrone-tools.types.js";
 import { optionalPositiveIntegerSchema } from "../schema/typebox.js";
 import { resolveRequesterDeliveryThreadId } from "../spawn-requester-origin.js";
 import type { AnyAgentTool } from "./common.js";
@@ -58,7 +58,7 @@ type ConversationToolOptions = {
   agentId?: string;
   agentSessionId?: string;
   agentSessionKey?: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
 };
 
 function resolveToolAgentId(options: ConversationToolOptions): string {
@@ -119,9 +119,9 @@ function conversationMessageExecutor(
 }
 
 export function createHostedConversationTools(
-  options: OToolsOptions | undefined,
+  options: AurotroneToolsOptions | undefined,
   sessionAgentId: string,
-  sessionConfig: OConfig | undefined,
+  sessionConfig: AurotroneConfig | undefined,
 ): AnyAgentTool[] {
   const conversationOptions = {
     ...options,
@@ -182,9 +182,9 @@ export function createHostedConversationTools(
 }
 
 export function resolveHostedSessionsSendOptions(
-  options: OToolsOptions | undefined,
+  options: AurotroneToolsOptions | undefined,
   sessionAgentId: string,
-  sessionConfig: OConfig | undefined,
+  sessionConfig: AurotroneConfig | undefined,
 ): SessionsSendToolOptions {
   return {
     ...options,

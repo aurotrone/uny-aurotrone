@@ -1,11 +1,11 @@
-import { redactSensitiveText } from "o/plugin-sdk/security-runtime";
+import { redactSensitiveText } from "aurotrone/plugin-sdk/security-runtime";
 import { expect, test, vi } from "vitest";
 import { assignOtelModelContentAttributes } from "./service-genai-content.js";
 
 const MAX = 128 * 1024;
 
-vi.mock("o/plugin-sdk/security-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/security-runtime")>();
+vi.mock("aurotrone/plugin-sdk/security-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/security-runtime")>();
   return { ...actual, redactSensitiveText: vi.fn(actual.redactSensitiveText) };
 });
 
@@ -32,7 +32,7 @@ test("redacts each string of a large transcript once and masks it in every attri
     expect(calls.filter((value) => value === output)).toHaveLength(1);
   }
   expect(Math.max(...calls.map((value) => value.length))).toBeLessThanOrEqual(4 * MAX);
-  for (const key of ["gen_ai.input.messages", "input.value", "o.content.input_messages"]) {
+  for (const key of ["gen_ai.input.messages", "input.value", "aurotrone.content.input_messages"]) {
     expect(attr(key).length).toBeLessThanOrEqual(MAX);
     expect(attr(key)).toContain("deploy with key sk-ant");
     expect(attr(key)).not.toContain(secret);
@@ -57,7 +57,7 @@ test("drops image bytes too large to export whole and keeps smaller images", () 
   expect(JSON.parse(attr("gen_ai.input.messages")).map((m: { parts: unknown }) => m.parts)).toEqual(
     [[{ ...blob, content: "iVBORw0KGgo=" }], [blob]],
   );
-  expect(JSON.parse(attr("o.content.input_messages"))).toEqual([
+  expect(JSON.parse(attr("aurotrone.content.input_messages"))).toEqual([
     { role: "user", content: [image("iVBORw0KGgo=")] },
     { role: "user", content: [{ type: "image", mimeType: "image/png" }] },
   ]);

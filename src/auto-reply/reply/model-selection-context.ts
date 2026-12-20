@@ -1,9 +1,9 @@
 import { resolveContextTokensForModel } from "../../agents/context.js";
 import { DEFAULT_CONTEXT_TOKENS } from "../../agents/defaults.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 
 export function resolveContextTokens(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   provider: string;
   model: string;
   modelContextWindow?: number;

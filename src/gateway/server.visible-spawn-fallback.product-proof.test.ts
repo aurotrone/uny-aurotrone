@@ -24,7 +24,7 @@ import {
   withGatewayToolCallerIdentity,
 } from "../agents/tools/gateway-caller-context.js";
 import { loadSessionEntryReadOnly } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as backoff from "../infra/backoff.js";
 import { extractTextFromChatContent } from "../shared/chat-content.js";
 import { setTestEnvValue } from "../test-utils/env.js";
@@ -65,7 +65,7 @@ type History = {
   messages: Array<{
     role?: string;
     content?: unknown;
-    oRunError?: { runId: string; summary: string };
+    aurotroneRunError?: { runId: string; summary: string };
   }>;
 };
 type ProviderRequest = {
@@ -210,7 +210,7 @@ function providerConfig(baseUrl: string, ids: string[]) {
 async function withProofGateway(
   scenario: Scenario,
   verify: (fixture: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     workspaceDir: string;
     provider: Awaited<ReturnType<typeof startProvider>>;
     client: GatewayClient;
@@ -218,7 +218,7 @@ async function withProofGateway(
   }) => Promise<void>,
 ) {
   resetGatewayTestState();
-  const prefix = scenario.cli ? "o-cli-model-inheritance-" : "o-spawn-fallback-";
+  const prefix = scenario.cli ? "aurotrone-cli-model-inheritance-" : "aurotrone-spawn-fallback-";
   const home = await setupGatewayTempHome({ prefix });
   let provider: Awaited<ReturnType<typeof startProvider>> | undefined;
   let gateway: Awaited<ReturnType<typeof startGatewayWithClient>> | undefined;
@@ -237,7 +237,7 @@ async function withProofGateway(
       const childLadder =
         !scenario.cli && (scenario.inherited || scenario.emptyFallbacks || scenario.directAgent);
       const params = { transport: "sse", openaiWsWarmup: false };
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: {
           defaults: {
             workspace: home.workspaceDir,
@@ -571,11 +571,11 @@ describe("sessions_spawn model fallback through the Gateway", () => {
           expect(childRequests.every((request) => request.model === failedModel)).toBe(true);
           expect(text).not.toContain(SUCCESS);
           expect(
-            history.messages.filter((message) => message.oRunError?.runId === settledRunId),
+            history.messages.filter((message) => message.aurotroneRunError?.runId === settledRunId),
           ).toEqual([
             expect.objectContaining({
               role: "custom",
-              oRunError: {
+              aurotroneRunError: {
                 runId: settledRunId,
                 summary: expect.stringMatching(/\S/),
                 cause: {

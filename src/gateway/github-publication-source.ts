@@ -28,17 +28,17 @@ import type {
   GitHubPublicationSourceSelector,
   GitHubPublicationSessionFacts,
 } from "../state/github-publication-source.types.js";
-import { registerOAgentDatabaseAsyncResource } from "../state/o-agent-db-resources.js";
+import { registerAurotroneAgentDatabaseAsyncResource } from "../state/aurotrone-agent-db-resources.js";
 import {
-  registerOStateDatabaseAsyncResource,
-  registerOStateDatabaseLifecycleListener,
-} from "../state/o-state-db-cache.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
-import { runOStateWorkerOperation } from "../state/o-state-worker-store.js";
+  registerAurotroneStateDatabaseAsyncResource,
+  registerAurotroneStateDatabaseLifecycleListener,
+} from "../state/aurotrone-state-db-cache.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
 
 type SourceBinding = {
-  context: OStateWorkerContext;
+  context: AurotroneStateWorkerContext;
   predicate: GitHubPublicationSourcePredicate;
   signal: AbortSignal;
   admitted: boolean;
@@ -47,7 +47,7 @@ type SourceBinding = {
   | { kind: "memory"; assertCurrent(): void; retain: SqliteSourceFenceOwner["retain"] }
 );
 const { bindings, destinationIncarnations } = resolveGlobalSingleton(
-  Symbol.for("o.githubPublicationSourceCapabilities"),
+  Symbol.for("aurotrone.githubPublicationSourceCapabilities"),
   () => ({
     bindings: new WeakMap<GitHubPublicationSourceCapability, SourceBinding>(),
     destinationIncarnations: new WeakMap<object, string>(),
@@ -137,12 +137,12 @@ function readMemorySourceFacts(
 
 async function prepareMemoryPublicationSource(
   params: Parameters<typeof prepareGitHubPublicationSource>[0],
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   captured: CapturedSessionActorStorageOwner,
 ): Promise<GitHubPublicationSourceCapability> {
   const memory = readMemorySourceFacts(captured, params.selector.sessionKey);
   const source = { memory, selector: structuredClone(params.selector) };
-  const expected = await runOStateWorkerOperation(
+  const expected = await runAurotroneStateWorkerOperation(
     context,
     (scope) => scope.execute({ type: "githubPublication.sourceFacts", input: { source } }),
     { signal: params.signal, assertCurrent: () => params.assertCurrent() },
@@ -191,7 +191,7 @@ export async function prepareGitHubPublicationSource(params: {
 }): Promise<GitHubPublicationSourceCapability> {
   params.signal.throwIfAborted();
   params.assertCurrent();
-  const context = captureOStateWorkerContext();
+  const context = captureAurotroneStateWorkerContext();
   const memory = captureSessionActorStorageOwner(
     { ...params.selector, storePath: params.sourcePath },
     { assertCurrent() {}, authorize() {} },
@@ -237,14 +237,14 @@ export async function prepareGitHubPublicationSource(params: {
   };
   const sourceIdentity: SqliteSourceFenceIdentity = { physical, incarnation: randomUUID() };
   releases.push(
-    registerOAgentDatabaseAsyncResource({
+    registerAurotroneAgentDatabaseAsyncResource({
       agentId: params.selector.agentId,
       path: params.sourcePath,
       revoke,
       close: drain,
     }),
-    registerOStateDatabaseAsyncResource({ close: drain }),
-    registerOStateDatabaseLifecycleListener((event) => {
+    registerAurotroneStateDatabaseAsyncResource({ close: drain }),
+    registerAurotroneStateDatabaseLifecycleListener((event) => {
       if (event.kind !== "opened" && event.path === context.admission.databasePath) {
         revoke();
       }
@@ -293,7 +293,7 @@ export async function prepareGitHubPublicationSource(params: {
       destination: { physical: context.admission.identity, incarnation },
       selector: structuredClone(params.selector),
     };
-    const expected = await runOStateWorkerOperation(
+    const expected = await runAurotroneStateWorkerOperation(
       context,
       (scope) =>
         scope.execute({ type: "githubPublication.sourceFacts", input: { source: sourceRead } }),

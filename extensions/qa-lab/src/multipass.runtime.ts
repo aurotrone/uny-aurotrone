@@ -1,23 +1,23 @@
 import fs from "node:fs";
 import { access, mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { coerceErrorMessage, toStringifiedError } from "o/plugin-sdk/error-runtime";
-import { isPathInside, isPathStrictlyInside } from "o/plugin-sdk/file-access-runtime";
-import { runExec } from "o/plugin-sdk/process-runtime";
-import { sleep } from "o/plugin-sdk/runtime-env";
-import { appendRegularFile } from "o/plugin-sdk/security-runtime";
-import { uniqueStrings } from "o/plugin-sdk/string-coerce-runtime";
-import { shellEscape as shellQuote } from "o/plugin-sdk/string-normalization-runtime";
-import { resolvePreferredOTmpDir } from "o/plugin-sdk/temp-path";
+import { coerceErrorMessage, toStringifiedError } from "aurotrone/plugin-sdk/error-runtime";
+import { isPathInside, isPathStrictlyInside } from "aurotrone/plugin-sdk/file-access-runtime";
+import { runExec } from "aurotrone/plugin-sdk/process-runtime";
+import { sleep } from "aurotrone/plugin-sdk/runtime-env";
+import { appendRegularFile } from "aurotrone/plugin-sdk/security-runtime";
+import { uniqueStrings } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { shellEscape as shellQuote } from "aurotrone/plugin-sdk/string-normalization-runtime";
+import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
 import { createQaArtifactRunId } from "./artifact-run-id.js";
 import type { QaProviderMode } from "./model-selection.js";
 import { resolveQaForwardedLiveEnv, resolveQaLiveProviderConfigPath } from "./providers/env.js";
 import { DEFAULT_QA_LIVE_PROVIDER_MODE, getQaProvider } from "./providers/index.js";
 import type { RuntimeId } from "./runtime-id.js";
 
-const MULTIPASS_MOUNTED_REPO_PATH = "/workspace/o-host";
-const MULTIPASS_GUEST_REPO_PATH = "/workspace/o";
-const MULTIPASS_GUEST_CODEX_HOME_PATH = "/workspace/o-codex-home";
+const MULTIPASS_MOUNTED_REPO_PATH = "/workspace/aurotrone-host";
+const MULTIPASS_GUEST_REPO_PATH = "/workspace/aurotrone";
+const MULTIPASS_GUEST_CODEX_HOME_PATH = "/workspace/aurotrone-codex-home";
 const MULTIPASS_GUEST_PACKAGES = [
   "build-essential",
   "ca-certificates",
@@ -185,7 +185,7 @@ function createQaMultipassPlan(params: {
     liveProviderConfig && fs.existsSync(liveProviderConfig.path)
       ? liveProviderConfig.path
       : undefined;
-  const vmName = `o-qa-${createQaArtifactRunId()}`;
+  const vmName = `aurotrone-qa-${createQaArtifactRunId()}`;
   const guestMountedOutputDir = resolveMountedOutputPath(params.repoRoot, outputDir);
   const relativeOutputDir = path.posix.relative(MULTIPASS_MOUNTED_REPO_PATH, guestMountedOutputDir);
   const guestOutputDir = path.posix.join(MULTIPASS_GUEST_REPO_PATH, relativeOutputDir);
@@ -448,7 +448,7 @@ export async function runQaMultipass(
   }
 
   const hostTransferDirPath = await fs.promises.mkdtemp(
-    path.join(resolvePreferredOTmpDir(), `${plan.vmName}-qa-suite-`),
+    path.join(resolvePreferredAurotroneTmpDir(), `${plan.vmName}-qa-suite-`),
   );
   const hostTransferScriptPath = path.join(hostTransferDirPath, "guest-run.sh");
   await writeFile(hostTransferScriptPath, renderQaMultipassGuestScript(plan), {

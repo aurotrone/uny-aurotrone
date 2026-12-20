@@ -1,4 +1,4 @@
-import { resolveConfiguredRealtimeVoiceProviderAsync } from "o/plugin-sdk/realtime-voice";
+import { resolveConfiguredRealtimeVoiceProviderAsync } from "aurotrone/plugin-sdk/realtime-voice";
 import { describe, expect, it } from "vitest";
 import { buildOpenAIRealtimeVoiceProvider } from "./realtime-voice-provider.js";
 import { buildOpenAISpeechProvider } from "./speech-provider.js";

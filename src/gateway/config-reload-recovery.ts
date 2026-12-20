@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import { collectConfiguredModelRefs } from "@aurotrone/model-catalog-core/configured-model-refs";
 import { resolveChannelConfigActivationFacts } from "../config/channel-config-activation.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { diffConfigPaths } from "./config-diff.js";
 import type { GatewayReloadPlan } from "./config-reload-plan.js";
 
@@ -28,8 +28,8 @@ export function shouldRefreshContextWindowCache(
 
 export function doesReloadAffectPluginCapabilities(
   plan: GatewayReloadPlan,
-  previousConfig: OConfig,
-  nextConfig: OConfig,
+  previousConfig: AurotroneConfig,
+  nextConfig: AurotroneConfig,
 ): boolean {
   return (
     plan.reloadPlugins ||
@@ -42,8 +42,8 @@ export function doesReloadAffectPluginCapabilities(
 
 export function doesReloadAffectProviderAuth(
   plan: GatewayReloadPlan,
-  previousConfig: OConfig,
-  nextConfig: OConfig,
+  previousConfig: AurotroneConfig,
+  nextConfig: AurotroneConfig,
 ): boolean {
   return (
     doesReloadAffectPluginCapabilities(plan, previousConfig, nextConfig) ||
@@ -59,8 +59,8 @@ export function doesReloadAffectProviderAuth(
 
 export function resolveModelRuntimeReloadPaths(
   plan: GatewayReloadPlan,
-  previousConfig: OConfig,
-  nextConfig: OConfig,
+  previousConfig: AurotroneConfig,
+  nextConfig: AurotroneConfig,
 ): string[] {
   return resolveRuntimeReloadPaths(plan, diffConfigPaths(previousConfig, nextConfig));
 }

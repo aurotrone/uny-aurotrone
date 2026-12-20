@@ -8,10 +8,10 @@ import type * as admission from "../../infra/sqlite-worker-operation-admission.j
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
 import type {
   AgentDatabaseExecutionScope,
-  OAgentDatabaseExecution,
-} from "../../state/o-agent-execution-contract.js";
+  AurotroneAgentDatabaseExecution,
+} from "../../state/aurotrone-agent-execution-contract.js";
 
-type ExecutionModule = typeof import("../../state/o-agent-execution.js");
+type ExecutionModule = typeof import("../../state/aurotrone-agent-execution.js");
 type Decorate = (worker: AgentDatabaseExecutionScope) => AgentDatabaseExecutionScope;
 
 export async function withHostDataSql<T>(
@@ -89,7 +89,7 @@ export function expectNoSql(queries: readonly string[], pattern: RegExp) {
 }
 
 export function spyAgentExecutions(module: ExecutionModule, decorate: Decorate) {
-  const wrap = <Execution extends OAgentDatabaseExecution>(owner: Execution): Execution => ({
+  const wrap = <Execution extends AurotroneAgentDatabaseExecution>(owner: Execution): Execution => ({
     ...owner,
     get fileIdentity() {
       return owner.fileIdentity;
@@ -97,12 +97,12 @@ export function spyAgentExecutions(module: ExecutionModule, decorate: Decorate) 
     runExisting: (source, operation, options) =>
       owner.runExisting(source, (worker) => operation(decorate(worker)), options),
   });
-  const capture = module.captureOAgentDatabaseExecution;
-  const captureAsync = module.captureOAgentDatabaseExecutionAsync;
-  vi.spyOn(module, "captureOAgentDatabaseExecution").mockImplementation((...args) =>
+  const capture = module.captureAurotroneAgentDatabaseExecution;
+  const captureAsync = module.captureAurotroneAgentDatabaseExecutionAsync;
+  vi.spyOn(module, "captureAurotroneAgentDatabaseExecution").mockImplementation((...args) =>
     wrap(capture(...args)),
   );
-  vi.spyOn(module, "captureOAgentDatabaseExecutionAsync").mockImplementation(
+  vi.spyOn(module, "captureAurotroneAgentDatabaseExecutionAsync").mockImplementation(
     async (...args) => wrap(await captureAsync(...args)),
   );
 }

@@ -5,7 +5,7 @@ import { expect, onTestFinished, vi, type Mock } from "vitest";
 import { setRuntimeConfigSnapshot } from "../config/config.js";
 import { loadSessionEntryReadOnly } from "../config/sessions/session-accessor.js";
 import type { GatewayOperatorRoleDefinition } from "../config/types.gateway.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   createPluginStateKeyedStore,
   resetPluginStateStoreForTests,
@@ -17,15 +17,15 @@ import {
 import { bindGatewayContextResolver } from "../plugins/runtime/gateway-request-scope.js";
 import type { PluginRuntime } from "../plugins/runtime/types.js";
 import type { PluginServicesHandle } from "../plugins/services.js";
-import type { OPluginToolContext } from "../plugins/types.js";
+import type { AurotronePluginToolContext } from "../plugins/types.js";
 import { decodeGitHubPublicationRequester } from "../state/github-publication-requester.js";
 import { readGitHubPublicationSessionLifecycle } from "../state/github-publication-session-lifecycles.worker.js";
-import { closeOAgentDatabasesAsync } from "../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
 import { listProfiles } from "../state/user-profile-reads.js";
 import {
@@ -50,7 +50,7 @@ import {
 } from "./github-publication.test-support.js";
 import { repositoryGitHubPublicationDigest } from "./github-repository-publication-store.js";
 import { createRepositoryPublicationFixture } from "./github-repository-publication.test-support.js";
-import type { OIdTunnelPrincipal } from "./o-id/tunnel-principal.js";
+import type { AurotroneIdTunnelPrincipal } from "./aurotrone-id/tunnel-principal.js";
 import { invalidateOperatorRolePolicy } from "./operator-role-policy.js";
 import { SESSION_READ_SCOPE, SESSION_WRITE_SCOPE } from "./operator-scopes.js";
 import { createContext } from "./server-plugin-in-process-dispatch.test-support.js";
@@ -80,7 +80,7 @@ export const publicationPullRequest = (
   }> = {},
   backend: Backend = "local",
 ) => ({
-  url: `https://github.com/${backend === "local" ? "o/o/pull/125200" : "owner/repository/pull/1"}`,
+  url: `https://github.com/${backend === "local" ? "aurotrone/aurotrone/pull/125200" : "owner/repository/pull/1"}`,
   userId: 42,
   state: "open",
   body: "",
@@ -93,7 +93,7 @@ export const publicationPullRequest = (
 export function createPublicationRepositories(fork = false) {
   const baseRepo = {
     id: 10,
-    full_name: "o/o",
+    full_name: "aurotrone/aurotrone",
     private: false,
     archived: false,
     owner: { type: "Organization" },
@@ -103,7 +103,7 @@ export function createPublicationRepositories(fork = false) {
     ? {
         ...baseRepo,
         id: 20,
-        full_name: "contributor/o",
+        full_name: "contributor/aurotrone",
         owner: { type: "User" },
         permissions: { push: false },
       }
@@ -172,8 +172,8 @@ export async function createGitHubPublicationRequesterFixture(params: {
   scopes: readonly string[];
   sessionKey: string;
   agentId: string;
-  getCommittedRuntimeConfig?: () => OConfig;
-  oIdPrincipal?: OIdTunnelPrincipal;
+  getCommittedRuntimeConfig?: () => AurotroneConfig;
+  aurotroneIdPrincipal?: AurotroneIdTunnelPrincipal;
 }) {
   const [{ createOperatorWsClient }, { prepareGatewayConnectOperatorAccess }] = await Promise.all([
     import("./server/ws-connection/authenticated-request-dispatch.test-support.js"),
@@ -190,9 +190,9 @@ export async function createGitHubPublicationRequesterFixture(params: {
     hasAvatar: false,
     updatedAt: 1,
   };
-  if (params.oIdPrincipal) {
-    client.internal = { ...client.internal, oIdPrincipal: params.oIdPrincipal };
-    if (params.oIdPrincipal.kind === "owner") {
+  if (params.aurotroneIdPrincipal) {
+    client.internal = { ...client.internal, aurotroneIdPrincipal: params.aurotroneIdPrincipal };
+    if (params.aurotroneIdPrincipal.kind === "owner") {
       client.internal.authenticatedOperator = true;
       client.internal.operatorRoleActor = { kind: "system" };
     }
@@ -219,7 +219,7 @@ async function createRequesterPolicySources(
   ).id;
   await setCanonicalUserProfileRole(maintainerProfile, "maintainer");
   invalidateOperatorRolePolicy(maintainerProfile);
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: { entries: { main: { workspace } } },
     session: { maintenance: { mode: "warn" } },
     gateway: {
@@ -248,7 +248,7 @@ async function createRequesterPolicySources(
     });
   const guestSource = await capture(guestProfile, guestScopes);
   const maintainerSource = await capture(maintainerProfile, ["operator.admin"]);
-  const database = openOStateDatabase();
+  const database = openAurotroneStateDatabase();
   const publishedTitles: string[] = [];
   const publishedBodies: string[] = [];
   const externalWrites: string[] = [];
@@ -372,13 +372,13 @@ export async function createRequesterPublicationFixture(
     request,
     restart() {
       return createTestGitHubPublicationCoordinator({
-        placements: createWorkerSessionPlacementStore({ database: openOStateDatabase() }),
+        placements: createWorkerSessionPlacementStore({ database: openAurotroneStateDatabase() }),
       });
     },
     readReceipt(requestId: string) {
       return backend === "repository"
         ? readRepositoryGitHubPublication(requestId)
-        : readGitHubPublicationRequest(openOStateDatabase().db, { requestId });
+        : readGitHubPublicationRequest(openAurotroneStateDatabase().db, { requestId });
     },
     readRequester(requestId: string) {
       return decodeGitHubPublicationRequester(
@@ -386,7 +386,7 @@ export async function createRequesterPublicationFixture(
           ? readRepositoryGitHubPublication(requestId)?.requester_authority_json
           : readGitHubPublicationSessionLifecycle(
               { publicationKind: "shared", requestId },
-              openOStateDatabase().db,
+              openAurotroneStateDatabase().db,
             )?.requester_authority_json,
       );
     },
@@ -394,7 +394,7 @@ export async function createRequesterPublicationFixture(
       this.replaceRequesterSnapshot(requestId, null);
     },
     replaceRequesterSnapshot(requestId: string, json: string | null) {
-      runOStateWriteTransaction(({ db }) => {
+      runAurotroneStateWriteTransaction(({ db }) => {
         if (backend === "repository") {
           const row = readRepositoryGitHubPublication(requestId)!;
           db.prepare(
@@ -437,7 +437,7 @@ type StoredVisitorGrant = {
   expiresAt: number | null;
 };
 
-export function requireVisitorPublicationPolicy(f: { config: OConfig }): OConfig {
+export function requireVisitorPublicationPolicy(f: { config: AurotroneConfig }): AurotroneConfig {
   const config = withPublicationGuestRole(f.config, {
     sandbox: "required" as const,
     accessPolicyPlugin: "visitor-access",
@@ -448,9 +448,9 @@ export function requireVisitorPublicationPolicy(f: { config: OConfig }): OConfig
 }
 
 export function withPublicationGuestRole(
-  config: OConfig,
+  config: AurotroneConfig,
   overrides: Partial<GatewayOperatorRoleDefinition>,
-): OConfig {
+): AurotroneConfig {
   const roles = config.gateway!.roles!;
   return {
     ...config,
@@ -465,7 +465,7 @@ export function withPublicationGuestRole(
 }
 
 async function prepareVisitorPublicationFixture(f: {
-  config: OConfig;
+  config: AurotroneConfig;
   session: { sessionKey: string };
   maintainer: Requester;
   local?: { cwd: string };
@@ -476,7 +476,7 @@ async function prepareVisitorPublicationFixture(f: {
     import("../plugins/runtime.js"),
     import("../plugins/registry-empty.js"),
   ]);
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     ...requireVisitorPublicationPolicy(f),
     plugins: createVisitorAccessPluginConfig(
       "publication-test",
@@ -506,7 +506,7 @@ async function prepareVisitorPublicationFixture(f: {
       if (init?.method === "GET") {
         const policy = {
           id: "publication-visitors",
-          name: "Visitors (o-managed)",
+          name: "Visitors (aurotrone-managed)",
           decision: "allow",
           include: emails.map((email) => ({ email: { email } })),
         };
@@ -544,7 +544,7 @@ async function prepareVisitorPublicationFixture(f: {
     expect(method).toBe("users.list");
     return { profiles: await listProfiles() };
   });
-  const toolContext: OPluginToolContext<2> = {
+  const toolContext: AurotronePluginToolContext<2> = {
     sessionKey: f.session.sessionKey,
     agentId: "main",
     senderIsOwner: true,
@@ -635,8 +635,8 @@ async function prepareVisitorPublicationFixture(f: {
   };
   let active = await register();
   const resetStores = async () => {
-    await closeOAgentDatabasesAsync();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneAgentDatabasesAsync();
+    await closeAurotroneStateDatabaseAsync();
     resetPluginStateStoreForTests();
   };
   return {

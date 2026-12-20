@@ -58,7 +58,7 @@ function mockCiaoService() {
 
 vi.mock("@homebridge/ciao/native.js", () => ({ getResponder }));
 // mock-isolation: Test callback registration without installing process handlers or SDK runtime state.
-vi.mock("o/plugin-sdk/runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/runtime", () => ({
   registerUncaughtExceptionHandler,
   registerUnhandledRejectionHandler,
 }));
@@ -67,7 +67,7 @@ const { startGatewayBonjourAdvertiser } = await import("./advertiser.js");
 
 afterAll(() => {
   vi.doUnmock("@homebridge/ciao/native.js");
-  vi.doUnmock("o/plugin-sdk/runtime");
+  vi.doUnmock("aurotrone/plugin-sdk/runtime");
   vi.resetModules();
 });
 
@@ -114,10 +114,10 @@ describe("gateway bonjour advertiser", () => {
     await startAdvertiser({
       gatewayDirectReachable: true,
       tailnetDns: "host.tailnet.ts.net",
-      cliPath: "/opt/homebrew/bin/o",
+      cliPath: "/opt/homebrew/bin/aurotrone",
     });
     expect(serviceOptions()).toMatchObject({
-      type: "o-gw",
+      type: "aurotrone-gw",
       port: 18789,
       domain: "local",
       hostname: "test-host",
@@ -127,7 +127,7 @@ describe("gateway bonjour advertiser", () => {
         gatewayDirectReachable: "1",
         sshPort: "2222",
         tailnetDns: "host.tailnet.ts.net",
-        cliPath: "/opt/homebrew/bin/o",
+        cliPath: "/opt/homebrew/bin/aurotrone",
         transport: "gateway",
       },
     });
@@ -138,7 +138,7 @@ describe("gateway bonjour advertiser", () => {
 
   it("omits cliPath and sshPort in minimal mode", async () => {
     await startAdvertiser({
-      cliPath: "/opt/homebrew/bin/o",
+      cliPath: "/opt/homebrew/bin/aurotrone",
       tailnetDns: "host.tailnet.ts.net",
       gatewayDirectReachable: true,
       minimal: true,
@@ -235,7 +235,7 @@ describe("gateway bonjour advertiser", () => {
     await startAdvertiser();
     await Promise.resolve();
     expect(logger.warn).toHaveBeenCalledExactlyOnceWith(
-      `bonjour: advertise failed (gateway fqdn=o-gw.local. host=test-host port=18789 state=unannounced): ${formatted}`,
+      `bonjour: advertise failed (gateway fqdn=aurotrone-gw.local. host=test-host port=18789 state=unannounced): ${formatted}`,
     );
   });
 

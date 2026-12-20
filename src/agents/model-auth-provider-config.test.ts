@@ -5,7 +5,7 @@ import {
 } from "../config/resolution-facts.js";
 import { resetConfigRuntimeState, setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { captureRuntimeConfig } from "../config/runtime-source-projection.js";
-import type { ModelProviderConfig, OConfig } from "../config/types.js";
+import type { ModelProviderConfig, AurotroneConfig } from "../config/types.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { createModelAuthAvailabilityResolver } from "./model-auth-availability.js";
 import {
@@ -22,8 +22,8 @@ afterEach(() => {
 });
 
 function matches(
-  inputConfig: OConfig | undefined,
-  runtimeConfig: OConfig | null,
+  inputConfig: AurotroneConfig | undefined,
+  runtimeConfig: AurotroneConfig | null,
   provider = " SYNTHETIC ",
 ) {
   return providerConfigMatchesRuntimeSnapshot({ inputConfig, runtimeConfig, provider });
@@ -58,7 +58,7 @@ function createProviderConfig(modelCount = 0) {
     apiKey: "synthetic-resolved-value",
     models: Array.from({ length: modelCount }, (_, index) => model(index)),
   };
-  const config = { models: { providers: { synthetic: provider } } } satisfies OConfig;
+  const config = { models: { providers: { synthetic: provider } } } satisfies AurotroneConfig;
   return { config, provider };
 }
 
@@ -70,7 +70,7 @@ function model(index: number): ModelProviderConfig["models"][number] {
   });
 }
 
-function managedAuth(cfg: OConfig) {
+function managedAuth(cfg: AurotroneConfig) {
   return resolveManagedSecretRefRuntimeProviderAuth({ cfg, provider: "synthetic" });
 }
 
@@ -186,7 +186,7 @@ it.each(["synthetic-resolved-value", "custom-local"])(
     setRuntimeConfigSnapshot(config, structuredClone(config));
     const remote = structuredClone(config);
     remote.models.providers.synthetic.baseUrl = "https://remote.example/v1";
-    const resolverFor = (cfg: OConfig) =>
+    const resolverFor = (cfg: AurotroneConfig) =>
       createModelAuthAvailabilityResolver({
         cfg: captureRuntimeConfig(cfg),
         authStore: { version: 1, profiles: {} },

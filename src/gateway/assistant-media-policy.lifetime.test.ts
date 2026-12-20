@@ -5,10 +5,10 @@ import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
 import { patchSessionEntryCore } from "../config/sessions/session-accessor.sqlite-entry.js";
 import { appendPreparedTranscriptEvent } from "../config/sessions/session-transcript-event.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   assertAssistantMediaPolicyCurrent,
   resolveAssistantMediaPolicy,
@@ -27,11 +27,11 @@ vi.mock("./session-worker-placement-context.js", () => ({
 it.each(["transcript-only write", "permission narrowing", "owner retirement"] as const)(
   "retains the current media policy through %s",
   async (change) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const config = { agents: { entries: { main: { workspace: state.workspaceDir } } } };
       await state.writeConfig(config);
       setRuntimeConfigSnapshot(config);
-      const database = openOAgentDatabase({ agentId: "main", env: state.env });
+      const database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
       const scope = {
         agentId: "main",
         sessionKey: "agent:main:media-policy",
@@ -74,7 +74,7 @@ it.each(["transcript-only write", "permission narrowing", "owner retirement"] as
               requireWriteSuccess: true,
             });
           } else {
-            await closeOAgentDatabaseByPathAsync(database.path);
+            await closeAurotroneAgentDatabaseByPathAsync(database.path);
           }
           expect(() => assertAssistantMediaPolicyCurrent(params, policy, false)).toThrow(
             "Media access changed",

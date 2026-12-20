@@ -1,17 +1,17 @@
-import type { PluginLogger } from "o/plugin-sdk/plugin-entry";
+import type { PluginLogger } from "aurotrone/plugin-sdk/plugin-entry";
 import type {
   RealtimeVoiceBrowserSession,
   RealtimeVoiceProviderPlugin,
   RealtimeVoiceProviderCapabilities,
   RealtimeVoiceProviderResolveConfigContext,
   RealtimeVoiceProviderConfiguredContext,
-} from "o/plugin-sdk/realtime-voice";
+} from "aurotrone/plugin-sdk/realtime-voice";
 import {
   type InternalRealtimeVoiceBrowserSessionCreateRequest,
   type InternalRealtimeVoiceProviderApi,
   REALTIME_VOICE_AUDIO_FORMAT_PCM16_24KHZ,
-} from "o/plugin-sdk/realtime-voice-provider";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/realtime-voice-provider";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { projectRealtimeVoicePublicProjection } from "./provider-policy-api.js";
 import { resolveOpenAIChatGptSubscriptionAuth } from "./realtime-auth.js";
 import type { OpenAIRealtimeHost } from "./realtime-host.js";
@@ -57,7 +57,7 @@ import {
   type OpenAIRealtimeVoiceProviderConfig,
 } from "./realtime-voice-session-policy.js";
 
-const INTERNAL_REALTIME_VOICE_PROVIDER = Symbol.for("o.internal.realtime-voice-provider.v1");
+const INTERNAL_REALTIME_VOICE_PROVIDER = Symbol.for("aurotrone.internal.realtime-voice-provider.v1");
 const CUSTOM_ENDPOINT_CAPABILITIES: RealtimeVoiceProviderCapabilities = {
   ...OPENAI_REALTIME_CAPABILITIES,
   transports: ["gateway-relay"],

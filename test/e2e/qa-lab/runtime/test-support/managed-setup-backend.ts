@@ -44,12 +44,12 @@ type GuestRequest =
   | { operation: "write"; path: string; data: string }
   | { operation: "run"; env: Record<string, string>; script: string };
 
-const OWNER_LABEL = "io.o.managed-setup.owner";
-const CREATED_LABEL = "io.o.managed-setup.created-at";
+const OWNER_LABEL = "io.aurotrone.managed-setup.owner";
+const CREATED_LABEL = "io.aurotrone.managed-setup.created-at";
 const LEASE_SECONDS = 7_200;
-const LEASE_LABEL = "io.o.managed-setup.lease";
-const SLUG_LABEL = "io.o.managed-setup.slug";
-const SOURCE_LABEL = "io.o.managed-setup.source";
+const LEASE_LABEL = "io.aurotrone.managed-setup.lease";
+const SLUG_LABEL = "io.aurotrone.managed-setup.slug";
+const SOURCE_LABEL = "io.aurotrone.managed-setup.source";
 const GUEST_PATH = "/managed-setup-guest.mjs";
 const hash = (value: string | Buffer) => createHash("sha256").update(value).digest("hex");
 
@@ -76,7 +76,7 @@ export async function startManagedSetupBackend(options: {
       { mode: 0o600 },
     );
   }
-  const owner = "o-setup-" + randomUUID();
+  const owner = "aurotrone-setup-" + randomUUID();
   const binaryPath = join(root, "crabbox");
   const socketPath = join(root, "backend.sock");
   const receipts: Receipt[] = [];

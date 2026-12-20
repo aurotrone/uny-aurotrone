@@ -10,7 +10,7 @@ import {
 import { isPostgresSqlConnection } from "../../infra/sql-connection.js";
 import { runSqliteReadSnapshotSync } from "../../infra/sqlite-transaction.js";
 import { readSessionTranscriptRunId } from "../../sessions/transcript-events.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { chunkItems } from "../../utils/chunk-items.js";
 import type { TranscriptEvent } from "./session-accessor.sqlite-contract.js";
 import { readTranscriptEventMessage } from "./session-accessor.sqlite-read.js";
@@ -61,7 +61,7 @@ function createMirrorReadCapacityError(): Error {
   });
 }
 
-function readTranscriptMirrorProjection(database: OAgentDatabase, sessionId: string) {
+function readTranscriptMirrorProjection(database: AurotroneAgentDatabase, sessionId: string) {
   const db = getSessionKysely(database.db);
   const state = executeSqliteQueryTakeFirstSync(
     database.db,
@@ -99,7 +99,7 @@ function readTranscriptMirrorProjection(database: OAgentDatabase, sessionId: str
 }
 
 export function readTranscriptMirrorFacts(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   resolved: ResolvedTranscriptScope,
   params: {
     idempotencyKeys: readonly string[];
@@ -302,7 +302,7 @@ export function readTranscriptMirrorFacts(
 }
 
 function readBoundedMirrorFactsWithoutProjection(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   sessionId: string,
   idempotencyKeys: readonly string[],
   maxBytes: number,
@@ -376,7 +376,7 @@ function readBoundedMirrorFactsWithoutProjection(
 }
 
 function readMirrorFactsWithoutProjection(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   sessionId: string,
   candidateKeys: ReadonlySet<string>,
   params: { activeBranchOnly?: boolean; sourceRunId?: string },

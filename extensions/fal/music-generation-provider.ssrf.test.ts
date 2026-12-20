@@ -1,5 +1,5 @@
-import * as providerAuth from "o/plugin-sdk/provider-auth-runtime";
-import { SsrFBlockedError } from "o/plugin-sdk/ssrf-runtime";
+import * as providerAuth from "aurotrone/plugin-sdk/provider-auth-runtime";
+import { SsrFBlockedError } from "aurotrone/plugin-sdk/ssrf-runtime";
 import { afterEach, expect, it, vi } from "vitest";
 import { buildFalMusicGenerationProvider } from "./music-generation-provider.js";
 

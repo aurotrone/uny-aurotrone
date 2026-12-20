@@ -1,5 +1,5 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { BedrockDiscoveryConfig } from "o/plugin-sdk/provider-model-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { BedrockDiscoveryConfig } from "aurotrone/plugin-sdk/provider-model-shared";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { discoverBedrockModels, resolveImplicitBedrockProvider } from "./api.js";
 

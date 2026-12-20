@@ -1,7 +1,7 @@
 import {
   isRecord,
   normalizeOptionalString as readString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { QaParitySuiteSummary } from "./agentic-parity-report.js";
 import {
   getQaNativeWorkspaceBehavior,
@@ -125,7 +125,7 @@ export function buildQaToolCoverageReport(params: {
       const codexRuntimeToolName = group.scenarios
         .map(readScenarioCodexRuntimeToolName)
         .find(Boolean);
-      const oCalls = summarizeRuntimeToolCalls(result, "aurotrone", runtimeToolName);
+      const aurotroneCalls = summarizeRuntimeToolCalls(result, "aurotrone", runtimeToolName);
       const codexCalls = summarizeRuntimeToolCalls(result, "codex", codexRuntimeToolName);
       return Object.assign(
         { tool: group.tool },
@@ -144,9 +144,9 @@ export function buildQaToolCoverageReport(params: {
           aurotrone: result ? cellStatus(result.cells.aurotrone) : ("not-run" as const),
           codex: result ? cellStatus(result.cells.codex) : ("not-run" as const),
           drift: result?.drift ?? ("not-run" as const),
-          oToolCalls: oCalls.total,
+          aurotroneToolCalls: aurotroneCalls.total,
           codexToolCalls: codexCalls.total,
-          oSuccessfulToolCalls: oCalls.successful,
+          aurotroneSuccessfulToolCalls: aurotroneCalls.successful,
           codexSuccessfulToolCalls: codexCalls.successful,
         },
         tracking ? { tracking } : {},
@@ -174,7 +174,7 @@ export function buildQaToolCoverageReport(params: {
           if (row.drift === "failure-mode") {
             return `${row.tool} drift=failure-mode${row.details ? ` (${row.details})` : ""}`;
           }
-          if (row.runtimeToolName && row.oSuccessfulToolCalls === 0) {
+          if (row.runtimeToolName && row.aurotroneSuccessfulToolCalls === 0) {
             return `${row.tool} missing successful aurotrone tool call/result ${row.runtimeToolName}`;
           }
           const codexRuntimeToolName = row.codexRuntimeToolName ?? row.runtimeToolName;
@@ -195,10 +195,10 @@ export function buildQaToolCoverageReport(params: {
     reportOnlyTools: rows.length - requiredTools,
     trackedTools: rows.filter((row) => Boolean(row.tracking)).length,
     nativeWorkspaceTools: rows.filter((row) => row.bucket === "codex-native-workspace").length,
-    dynamicIntegrationTools: rows.filter((row) => row.bucket === "o-dynamic-integration")
+    dynamicIntegrationTools: rows.filter((row) => row.bucket === "aurotrone-dynamic-integration")
       .length,
     searchableDynamicTools: rows.filter(
-      (row) => row.capabilityLayer === "o-dynamic-searchable",
+      (row) => row.capabilityLayer === "aurotrone-dynamic-searchable",
     ).length,
     optionalTools: rows.filter((row) => row.bucket === "optional-profile-or-plugin").length,
     passingTools: evaluated ? requiredTools - failures.length : 0,

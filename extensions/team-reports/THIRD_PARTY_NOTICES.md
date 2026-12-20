@@ -3,8 +3,8 @@
 ## Carapace
 
 The report styles in `src/render/styles.ts` and the crab artwork in
-`assets/crab.avif` are adapted from [Carapace](https://github.com/o/carapace/tree/v0.6.2).
-Its [license](https://github.com/o/carapace/blob/v0.6.2/LICENSE) follows.
+`assets/crab.avif` are adapted from [Carapace](https://github.com/aurotrone/carapace/tree/v0.6.2).
+Its [license](https://github.com/aurotrone/carapace/blob/v0.6.2/LICENSE) follows.
 
 MIT License
 

@@ -1,6 +1,6 @@
 import { Command } from "commander";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { registerSkillWorkshopCli } from "./cli.js";
 
@@ -22,12 +22,12 @@ const mocks = vi.hoisted(() => {
   };
 });
 
-vi.mock("o/plugin-sdk/runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/runtime")>()),
+vi.mock("aurotrone/plugin-sdk/runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime")>()),
   defaultRuntime: mocks.defaultRuntime,
 }));
-vi.mock("o/plugin-sdk/skill-workshop-host-cli", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/skill-workshop-host-cli")>()),
+vi.mock("aurotrone/plugin-sdk/skill-workshop-host-cli", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/skill-workshop-host-cli")>()),
   routeSkillsCliRequest: mocks.routeSkillsCliRequest,
 }));
 vi.mock("./library.js", async (importOriginal) => ({
@@ -41,7 +41,7 @@ async function runCli(args: string | string[]) {
     .command("skills")
     .option("--agent <id>", "Target agent workspace")
     .option("--json", "Output as JSON", false);
-  const registerCli = vi.fn<OPluginApi["registerCli"]>();
+  const registerCli = vi.fn<AurotronePluginApi["registerCli"]>();
   registerSkillWorkshopCli(createTestPluginApi({ registerCli }));
   await registerCli.mock.calls[0]![0]({
     program: skills,

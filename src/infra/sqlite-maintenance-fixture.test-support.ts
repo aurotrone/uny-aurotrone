@@ -26,7 +26,7 @@ export function sqliteMaintenanceFixture() {
       dirs.cleanup();
     }
   });
-  const file = () => path.join(dirs.make("o-sqlite-maintenance-"), "state.sqlite");
+  const file = () => path.join(dirs.make("aurotrone-sqlite-maintenance-"), "state.sqlite");
   const open = (filename = ":memory:", options: DatabaseSyncOptions = {}, tracked = false) => {
     const db = tracked
       ? openNodeSqliteDatabase(filename, options)

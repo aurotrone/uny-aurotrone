@@ -1,11 +1,11 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.NodeRuntime
-import ai.o.app.R
-import ai.o.app.gateway.formatGatewayAuthority
-import ai.o.app.gateway.normalizeGatewayTlsFingerprintInput
-import ai.o.app.i18n.nativeString
-import ai.o.app.ui.design.AuroTheme
+import ai.aurotrone.app.NodeRuntime
+import ai.aurotrone.app.R
+import ai.aurotrone.app.gateway.formatGatewayAuthority
+import ai.aurotrone.app.gateway.normalizeGatewayTlsFingerprintInput
+import ai.aurotrone.app.i18n.nativeString
+import ai.aurotrone.app.ui.design.AuroTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth

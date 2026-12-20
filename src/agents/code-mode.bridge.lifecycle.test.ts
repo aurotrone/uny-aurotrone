@@ -8,7 +8,7 @@ import { clearRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { resolveDefaultSessionStorePath } from "../config/sessions/paths.js";
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
 import { recordDiagnosticToolExecutionDeadline } from "../infra/diagnostic-tool-execution-liveness.js";
-import type { OPluginToolContext } from "../plugins/types.js";
+import type { AurotronePluginToolContext } from "../plugins/types.js";
 import * as childAdapter from "../process/supervisor/adapters/child.js";
 import * as processSupervisor from "../process/supervisor/index.js";
 import { createProcessSupervisor } from "../process/supervisor/supervisor.js";
@@ -508,7 +508,7 @@ describe("Code Mode subscribed bridge lifecycle", () => {
     async (parent) => {
       await import("./session-placement-admission.js");
       const { createAutoReviewTool } = await loadBundledPluginFacade<{
-        createAutoReviewTool: (context: OPluginToolContext<2>) => AnyAgentTool | null;
+        createAutoReviewTool: (context: AurotronePluginToolContext<2>) => AnyAgentTool | null;
       }>({ pluginId: "autoreview", artifactBasename: "api.js" });
       vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
       vi.setSystemTime(10);
@@ -528,7 +528,7 @@ describe("Code Mode subscribed bridge lifecycle", () => {
           assertInvocationCurrent() {},
           assertCompleteResult() {},
           modelExecution: {
-            cliEntryPath: "/fixture/o.mjs",
+            cliEntryPath: "/fixture/aurotrone.mjs",
             async run() {
               throw new Error("The stalled helper must not start a reviewer");
             },

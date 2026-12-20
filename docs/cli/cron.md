@@ -59,7 +59,7 @@ Use `--webhook <url>` when the job should POST the finished payload instead of d
 aurotrone automations create "0 18 * * 1-5" \
   "Summarize today's deploys as JSON." \
   --name "Deploy digest" \
-  --webhook "https://example.invalid/o/cron"
+  --webhook "https://example.invalid/aurotrone/cron"
 ```
 
 Use `--command` for script-based shell-style jobs that run inside the Aurotrone scheduler without starting an isolated agent/model run:
@@ -440,7 +440,7 @@ aurotrone automations create "*/30 * * * *" \
   --timeout-seconds 120 \
   --no-output-timeout-seconds 30 \
   --output-max-bytes 65536 \
-  --webhook "https://example.invalid/o/cron"
+  --webhook "https://example.invalid/aurotrone/cron"
 ```
 
 ## Common admin commands
@@ -533,7 +533,7 @@ Delivery tweaks:
 
 ```bash
 aurotrone automations edit <job-id> --announce --channel slack --to "channel:C1234567890"
-aurotrone automations edit <job-id> --webhook "https://example.invalid/o/cron"
+aurotrone automations edit <job-id> --webhook "https://example.invalid/aurotrone/cron"
 aurotrone automations edit <job-id> --best-effort-deliver
 aurotrone automations edit <job-id> --no-best-effort-deliver
 aurotrone automations edit <job-id> --no-deliver

@@ -1,8 +1,8 @@
-import { normalizeUsage } from "o/plugin-sdk/agent-harness-runtime";
+import { normalizeUsage } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   asSafeIntegerInRange,
   readStringField as readString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { isJsonObject, type JsonObject } from "./protocol.js";
 
 function readTokenCount(record: JsonObject, key: string): number | undefined {

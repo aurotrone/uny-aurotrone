@@ -21,7 +21,7 @@ import { withMcpOAuthTestLease } from "../agents/mcp-oauth.test-support.js";
 import { writeConfigFile } from "../config/config.js";
 import { resolveStateDir } from "../config/paths.js";
 import type { McpServerConfig } from "../config/types.mcp.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { setGatewayPluginMetadataSnapshot } from "../plugins/current-plugin-metadata-snapshot.js";
 import { getCurrentPluginMetadataSnapshotState } from "../plugins/current-plugin-metadata-state.js";
 import { setCurrentPluginMetadataSnapshot } from "../plugins/current-plugin-metadata.test-support.js";
@@ -149,7 +149,7 @@ describe("registered mcp.authLogin", () => {
         },
       ],
     });
-    const settings = (legacy: boolean, tools: boolean): OConfig => ({
+    const settings = (legacy: boolean, tools: boolean): AurotroneConfig => ({
       gateway: { port: gatewayPort, reload: { mode: "off" } },
       plugins: {
         entries: {
@@ -341,7 +341,7 @@ describe("registered mcp.authLogin", () => {
             },
           ],
         });
-      const bundleConfig: OConfig = {
+      const bundleConfig: AurotroneConfig = {
         gateway: { reload: { mode: "off" } },
         plugins: { enabled: true, entries: { "docs-bundle": { enabled: true } } },
       };
@@ -406,7 +406,7 @@ describe("registered mcp.authLogin", () => {
       manifestPath,
       JSON.stringify({ name: "docs-bundle", mcpServers: { docs: config } }),
     );
-    const bundleConfig: OConfig = {
+    const bundleConfig: AurotroneConfig = {
       gateway: { port: gatewayPort, reload: { mode: "off" } },
       plugins: { enabled: true, entries: { "docs-bundle": { enabled: true } } },
     };

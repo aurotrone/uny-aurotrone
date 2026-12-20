@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { normalizeAgentId } from "../routing/session-key.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
 import { sha256Hex } from "./crypto-digest.js";
 import { formatErrorMessage } from "./errors.js";
 import {
@@ -35,7 +35,7 @@ import type { EngineConnection } from "./sql-connection.js";
 const EXEC_APPROVALS_CONFIG_KEY = "current";
 
 type ExecApprovalsDatabase = Pick<
-  OStateKyselyDatabase,
+  AurotroneStateKyselyDatabase,
   "agent_deletion_journal" | "exec_approvals_config"
 >;
 
@@ -292,7 +292,7 @@ export function snapshotFromExecApprovalsDatabase(
 
 if (process.env.VITEST || process.env.NODE_ENV === "test") {
   Object.assign(globalThis, {
-    [Symbol.for("o.execApprovalsStoreTestApi")]: {
+    [Symbol.for("aurotrone.execApprovalsStoreTestApi")]: {
       reset(): void {
         resetExecApprovalsMigrationGateForTest();
         lastWarnAt = undefined;

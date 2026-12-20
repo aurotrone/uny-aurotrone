@@ -36,7 +36,7 @@ type StaleLauncher = {
 async function inspectStagedRuntimeLauncher(
   file: string,
   root: string,
-  entryName = "o.mjs",
+  entryName = "aurotrone.mjs",
 ): Promise<{ outcome: "current" | "not-ours" } | { outcome: "stale"; launcher: StaleLauncher }> {
   const stat = await fs.lstat(file).catch(() => undefined);
   if (!stat?.isFile()) {
@@ -77,7 +77,7 @@ async function inspectStagedRuntimeLauncher(
 async function repairStagedRuntimeLauncher(
   file: string,
   root: string,
-  entryName = "o.mjs",
+  entryName = "aurotrone.mjs",
 ): Promise<StagedLauncherRepair> {
   const inspection = await inspectStagedRuntimeLauncher(file, root, entryName);
   if (inspection.outcome !== "stale") {

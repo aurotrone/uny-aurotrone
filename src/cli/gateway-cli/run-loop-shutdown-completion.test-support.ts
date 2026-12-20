@@ -72,7 +72,7 @@ export function registerGracefulGatewayShutdownTests(f: UpdateRespawnFixtures): 
       const { emitDiagnosticsTimelineEvent, flushDiagnosticsTimeline } =
         await import("../../infra/diagnostics-timeline.js");
       const tempDirs = createTempDirTracker();
-      const timelinePath = join(tempDirs.make("o-gateway-stop-"), "timeline.jsonl");
+      const timelinePath = join(tempDirs.make("aurotrone-gateway-stop-"), "timeline.jsonl");
       let timelineAtLogFlush: string | undefined;
       close.mockImplementationOnce(async () => {
         emitDiagnosticsTimelineEvent(
@@ -260,7 +260,7 @@ export function registerShutdownCompletionTests(f: UpdateRespawnFixtures): void 
 
   it("reports launchd cleanup timeout after server close fails", async () => {
     const deadlineMs = LAUNCH_AGENT_EXIT_TIMEOUT_SECONDS * 1_000 - 5_000;
-    process.env.AUROTRONE_LAUNCHD_LABEL = "ai.o.gateway";
+    process.env.AUROTRONE_LAUNCHD_LABEL = "ai.aurotrone.gateway";
     setPlatform("darwin");
     f.hasManagedProviderLocalServices.mockReturnValue(true);
     f.stopManagedProviderLocalServices.mockImplementation(() => delay(2_000));
@@ -290,7 +290,7 @@ export function registerShutdownCompletionTests(f: UpdateRespawnFixtures): void 
   });
 
   it("bounds abandoned cleanup after a zero-drain request and managed parking", async () => {
-    process.env.AUROTRONE_SYSTEMD_UNIT = "o-gateway.service";
+    process.env.AUROTRONE_SYSTEMD_UNIT = "aurotrone-gateway.service";
     setPlatform("linux");
     f.systemctl.mockResolvedValue(systemdReply());
     f.consumeGatewayRestartIntent.mockReturnValueOnce({

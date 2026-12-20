@@ -1,5 +1,5 @@
 import path from "node:path";
-import { resolveConfigPath, resolveStateDir } from "o/plugin-sdk/state-paths";
+import { resolveConfigPath, resolveStateDir } from "aurotrone/plugin-sdk/state-paths";
 import type { ChromeProduct } from "./extension-install-layout.js";
 
 export type NativeHostLaunchContext = { stateDir: string; configPath?: string };

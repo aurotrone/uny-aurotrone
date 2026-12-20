@@ -1,14 +1,14 @@
 ---
-summary: "Matrix MessagePresentation metadata for O-aware clients"
+summary: "Matrix MessagePresentation metadata for Aurotrone-aware clients"
 read_when:
   - Building Matrix clients that render Aurotrone rich responses
-  - Debugging com.o.presentation event content
+  - Debugging com.aurotrone.presentation event content
 title: "Matrix presentation metadata"
 ---
 
-Aurotrone attaches normalized `MessagePresentation` metadata to outbound Matrix `m.room.message` events under the `com.o.presentation` content key.
+Aurotrone attaches normalized `MessagePresentation` metadata to outbound Matrix `m.room.message` events under the `com.aurotrone.presentation` content key.
 
-Stock Matrix clients keep rendering the plain text `body`. O-aware clients can read the structured metadata and render native UI such as buttons, selects, context rows, and dividers.
+Stock Matrix clients keep rendering the plain text `body`. Aurotrone-aware clients can read the structured metadata and render native UI such as buttons, selects, context rows, and dividers.
 
 ## Event content
 
@@ -16,7 +16,7 @@ Stock Matrix clients keep rendering the plain text `body`. O-aware clients can r
 {
   "msgtype": "m.text",
   "body": "Select model\n\nChoose model:\n- DeepSeek",
-  "com.o.presentation": {
+  "com.aurotrone.presentation": {
     "version": 1,
     "type": "message.presentation",
     "title": "Select model",
@@ -52,7 +52,7 @@ Fallback rendering rules:
 - Select blocks render the placeholder (or `Options:`) as a heading plus label-only option lines.
 - If nothing renders, for example a divider-only presentation, the body falls back to `---`.
 
-Unsupported clients keep showing the fallback text. O-aware clients may prefer the structured metadata for display while preserving the fallback for copy, search, notifications, and accessibility.
+Unsupported clients keep showing the fallback text. Aurotrone-aware clients may prefer the structured metadata for display while preserving the fallback for copy, search, notifications, and accessibility.
 
 ## Supported blocks
 
@@ -73,9 +73,9 @@ For example, a button with value `/model deepseek/deepseek-chat -s` can be handl
 
 ## Relationship to approval metadata
 
-`com.o.presentation` is for general rich message presentation.
+`com.aurotrone.presentation` is for general rich message presentation.
 
-Approval prompts use the dedicated `com.o.approval` metadata because approvals carry safety-sensitive state, decisions, and exec/plugin details. If both metadata keys are present on the same event, clients should prefer the dedicated approval renderer.
+Approval prompts use the dedicated `com.aurotrone.approval` metadata because approvals carry safety-sensitive state, decisions, and exec/plugin details. If both metadata keys are present on the same event, clients should prefer the dedicated approval renderer.
 
 ## Media messages
 

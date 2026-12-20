@@ -2,11 +2,11 @@ import type { CopilotClient } from "@microsoft/copilot-sdk";
 import type {
   AgentHarness,
   AgentHarnessModelCatalogParams,
-} from "o/plugin-sdk/agent-harness-runtime";
-import type { ModelCatalogEntry } from "o/plugin-sdk/agent-runtime";
-import { buildTimeoutAbortSignal } from "o/plugin-sdk/extension-shared";
-import { resolveApiKeyForProvider } from "o/plugin-sdk/provider-auth-runtime";
-import { racePromiseWithAbortSignal } from "o/plugin-sdk/time-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { ModelCatalogEntry } from "aurotrone/plugin-sdk/agent-runtime";
+import { buildTimeoutAbortSignal } from "aurotrone/plugin-sdk/extension-shared";
+import { resolveApiKeyForProvider } from "aurotrone/plugin-sdk/provider-auth-runtime";
+import { racePromiseWithAbortSignal } from "aurotrone/plugin-sdk/time-runtime";
 import { resolveCopilotAuth } from "./auth-bridge.js";
 import type { CopilotClientPool, PooledClient } from "./runtime.js";
 

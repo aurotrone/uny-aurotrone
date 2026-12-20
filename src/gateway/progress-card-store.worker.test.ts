@@ -8,17 +8,17 @@ import { setRuntimeConfigSnapshot } from "../config/io.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
 import { readSessionTranscriptIndexStatus } from "../config/sessions/session-transcript-projection-writer.js";
 import { withSessionHistoryWorkerDatabase } from "../config/sessions/session-transcript-worker-runtime.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { readSqliteDatabaseScopedWriteToken } from "../infra/sqlite-database-admission.js";
 import { SqliteWorkerError } from "../infra/sqlite-worker-contract.js";
 import * as admission from "../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../infra/sqlite-worker-owner-probe.test-support.js";
 import { readSessionProgressCard } from "../session-cards/progress-card-store.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
-import * as publications from "../state/o-agent-worker-store.js";
-import { runOAgentWriteAdmission } from "../state/o-agent-write-admission.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import * as publications from "../state/aurotrone-agent-worker-store.js";
+import { runAurotroneAgentWriteAdmission } from "../state/aurotrone-agent-write-admission.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { progressCardStore } from "./progress-card-store.js";
 import { progressCardHandlers } from "./server-methods/progress-card.js";
 import type { GatewayRequestContext, RespondFn } from "./server-methods/types.js";
@@ -31,9 +31,9 @@ const get = progressCardStore.get.bind(progressCardStore, sessionKey);
 afterEach(() => vi.restoreAllMocks());
 
 function interceptWorker(intercept: <T>(execute: () => Promise<T>) => Promise<T>) {
-  const open = publications.openOAgentSqliteWorkerStore;
+  const open = publications.openAurotroneAgentSqliteWorkerStore;
   return vi
-    .spyOn(publications, "openOAgentSqliteWorkerStore")
+    .spyOn(publications, "openAurotroneAgentSqliteWorkerStore")
     .mockImplementation(async (...args) => {
       const worker = await open(...args);
       const execute = worker.execute.bind(worker);
@@ -42,9 +42,9 @@ function interceptWorker(intercept: <T>(execute: () => Promise<T>) => Promise<T>
     });
 }
 
-function withCardSession(custom: boolean, run: (cfg: OConfig) => Promise<void>) {
-  return withOTestState({ scenario: "minimal" }, async (state) => {
-    const cfg: OConfig = custom
+function withCardSession(custom: boolean, run: (cfg: AurotroneConfig) => Promise<void>) {
+  return withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    const cfg: AurotroneConfig = custom
       ? { session: { store: path.join(state.stateDir, "cards.sqlite") } }
       : {};
     setRuntimeConfigSnapshot(cfg, cfg);
@@ -61,7 +61,7 @@ it.each([false, true])(
   async (custom) => {
     await withCardSession(custom, async (cfg) => {
       const target = { agentId: "main", path: cfg.session?.store };
-      const db = openOAgentDatabase(target).db;
+      const db = openAurotroneAgentDatabase(target).db;
       const handlers = progressCardHandlers;
       const broadcast = vi.fn();
       const invoke = async (params: unknown) => {
@@ -113,7 +113,7 @@ it.each([false, true])(
 it("keeps queued inputs, FIFO revisions, and the captured store through a config change", async () => {
   await withCardSession(false, async (cfg) => {
     const release = createDeferredCore();
-    const holding = runOAgentWriteAdmission(mainTarget, () => release.promise);
+    const holding = runAurotroneAgentWriteAdmission(mainTarget, () => release.promise);
     const steps = [{ step: "Captured", status: "pending" as const }];
     const first = put({ steps });
     const second = put({ markdown: "Second" });
@@ -217,7 +217,7 @@ it.each(["transaction", "commit"] as const)(
 it("never replays a lost committed reply", async () => {
   await withCardSession(false, async () => {
     await put({ markdown: "Before" });
-    const db = openOAgentDatabase(mainTarget).db;
+    const db = openAurotroneAgentDatabase(mainTarget).db;
     const unknown = new SqliteWorkerError("Synthetic lost commit reply", "outcome-unknown");
     let dispatches = 0;
     {
@@ -239,9 +239,9 @@ it("never replays a lost committed reply", async () => {
 it("checks caller authority once per progress-card owner assertion", async () => {
   await withCardSession(false, async () => {
     const current = vi.fn();
-    const open = publications.openOAgentSqliteWorkerStore;
+    const open = publications.openAurotroneAgentSqliteWorkerStore;
     let observed = false;
-    vi.spyOn(publications, "openOAgentSqliteWorkerStore").mockImplementation(
+    vi.spyOn(publications, "openAurotroneAgentSqliteWorkerStore").mockImplementation(
       async (...args) => {
         const worker = await open(...args);
         const execute = worker.execute.bind(worker);

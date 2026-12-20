@@ -653,7 +653,7 @@ it.each(["notifications", "usage"] as const)(
         expect(view.querySelector("[data-settings-camera]")).toBeNull();
       } else {
         expect(view.textContent).toContain("Usage destination");
-        expect(view.querySelector("o-config-page")).toBeNull();
+        expect(view.querySelector("aurotrone-config-page")).toBeNull();
       }
     };
     try {

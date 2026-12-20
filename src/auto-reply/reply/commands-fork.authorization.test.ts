@@ -18,7 +18,7 @@ import {
   createChannelTestPluginBase,
   createTestRegistry,
 } from "../../test-utils/channel-plugins.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { resolveCommandAuthorizationAsync } from "../command-auth.js";
 import { buildCommandContext } from "./commands-context.js";
 import { handleForkCommand } from "./commands-fork.js";
@@ -36,7 +36,7 @@ afterEach(() => {
 it.each(["unchanged", "admission", "native", "binding", "recap"] as const)(
   "rechecks real nonowner command admission before %s fork effects",
   async (stage) => {
-    await withOTestState({ label: "fork-command-authority" }, async (state) => {
+    await withAurotroneTestState({ label: "fork-command-authority" }, async (state) => {
       const key = "agent:main:telegram:group:-100123:topic:7";
       const cfg = {
         agents: { defaults: { workspace: state.workspaceDir } },

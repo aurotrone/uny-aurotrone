@@ -147,8 +147,8 @@ ownership. Shutdown and restart stay with the deployment owner. A failed native
 check is never treated as proof that the Gateway is stopped. Health diagnostics
 still check the selected port and a live or starting Gateway.
 
-For a system template such as `o@.service` with `User=%i`, inspection
-follows the current account's instance (`o@<user>.service`). Run Doctor as
+For a system template such as `aurotrone@.service` with `User=%i`, inspection
+follows the current account's instance (`aurotrone@<user>.service`). Run Doctor as
 that account after the system service owner stops its instance.
 
 Doctor waits up to 60 seconds for a starting local Gateway, on its first check and

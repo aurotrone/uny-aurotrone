@@ -1,5 +1,5 @@
-import "o/plugin-sdk/compiled-subprocess-testing";
-import type { Model } from "o/plugin-sdk/llm";
+import "aurotrone/plugin-sdk/compiled-subprocess-testing";
+import type { Model } from "aurotrone/plugin-sdk/llm";
 import { describe, expect, it } from "vitest";
 import { captureProviderRequestPayload } from "../test-support/provider-request-payload.test-support.js";
 import { resolveXaiTransport } from "./provider-routing.js";

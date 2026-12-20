@@ -23,7 +23,7 @@ import { buildDeviceAuthPayloadV3 } from "../../packages/gateway-client/src/devi
 import { resolveModelCatalogConnect } from "../../packages/gateway-client/src/model-catalog-connect.ts";
 import { PROTOCOL_VERSION } from "../../packages/gateway-protocol/src/version.ts";
 import { isRecord } from "../../packages/normalization-core/src/record-coerce.ts";
-import type { OConfig } from "../../src/config/types.o.ts";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.ts";
 import {
   publicKeyRawBase64UrlFromEd25519Pem,
   signEd25519Payload,
@@ -78,7 +78,7 @@ const fixture: unknown = JSON.parse(
   readFileSync(path.join(root, "team-shape-summary.json"), "utf8"),
 );
 assert(
-  isRecord(fixture) && fixture.format === "o-team-shape-v1",
+  isRecord(fixture) && fixture.format === "aurotrone-team-shape-v1",
   "generated fixture required",
 );
 assert(typeof fixture.sessionCount === "number" && fixture.sessionCount >= clientCount);
@@ -311,7 +311,7 @@ async function observeGateway() {
     }
     events.push(event);
   };
-  const channels = ["o.gateway.rpc", "o.worker.task", "o.session.list"].map(
+  const channels = ["aurotrone.gateway.rpc", "aurotrone.worker.task", "aurotrone.session.list"].map(
     (name) => {
       const source = channel(name);
       const listener = (event: unknown) => record(name, event);
@@ -451,8 +451,8 @@ async function observeGateway() {
           );
           if (window.startsWith("wave-")) {
             for (const source of [
-              "o.gateway.rpc",
-              "o.worker.task",
+              "aurotrone.gateway.rpc",
+              "aurotrone.worker.task",
               "worker.request",
             ]) {
               assert(
@@ -541,7 +541,7 @@ async function runController() {
   const buildId = readBuildIdFromBuildInfoForModuleUrl(pathToFileURL(entry).href);
   assert(buildId, "Compiled Gateway build identity required");
   mkdirSync(output, { recursive: false });
-  const cfg: OConfig = JSON.parse(readFileSync(path.join(root, "aurotrone.json"), "utf8"));
+  const cfg: AurotroneConfig = JSON.parse(readFileSync(path.join(root, "aurotrone.json"), "utf8"));
   cfg.gateway = {
     ...cfg.gateway,
     port,
@@ -674,7 +674,7 @@ async function runController() {
       "operator.pairing",
     ];
     const client = {
-      id: "o-control-ui",
+      id: "aurotrone-control-ui",
       version: "synthetic",
       buildId,
       platform: "web",

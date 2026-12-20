@@ -3,11 +3,11 @@ import path from "node:path";
 import {
   getAgentScopedMediaLocalRoots,
   getAgentScopedMediaLocalRootsForSources,
-} from "o/plugin-sdk/media-local-roots";
-import { loadWebMediaRaw } from "o/plugin-sdk/web-media";
+} from "aurotrone/plugin-sdk/media-local-roots";
+import { loadWebMediaRaw } from "aurotrone/plugin-sdk/web-media";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "./config-contracts.js";
+import type { AurotroneConfig } from "./config-contracts.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
@@ -27,7 +27,7 @@ async function createSandboxFixture(relativePath = "report.txt") {
   await fs.mkdir(siblingWorkspaceDir, { recursive: true });
   await fs.writeFile(activeFile, "active-report");
   await fs.writeFile(siblingFile, "sibling-secret");
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: { entries: { main: { workspace: agentWorkspaceDir } } },
     tools: { fs: { workspaceOnly: true } },
   };

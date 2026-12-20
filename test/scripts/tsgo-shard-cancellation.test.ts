@@ -22,7 +22,7 @@ it.runIf(process.platform !== "win32")(
   "releases shard artifacts after canceling a compiler that requires forced termination",
   ({ signal }) =>
     lifetime.run(async () => {
-      const root = fs.realpathSync(lifetime.createTempDir("o-cancel-shards-"));
+      const root = fs.realpathSync(lifetime.createTempDir("aurotrone-cancel-shards-"));
       const { file, write, json, read } = fixtureFiles(root);
       json("package.json", { type: "module" });
       write("pnpm-workspace.yaml", "packages: []\n");

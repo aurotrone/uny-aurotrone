@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { StatementSync } from "node:sqlite";
-import { encodeMemoryEmbedding } from "o/plugin-sdk/memory-core-host-engine-storage";
-import { readSessionTranscriptEvents } from "o/plugin-sdk/session-transcript-runtime";
+import { encodeMemoryEmbedding } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import { readSessionTranscriptEvents } from "aurotrone/plugin-sdk/session-transcript-runtime";
 import {
-  openOAgentDatabase,
-  resolveOAgentSqlitePath,
-} from "o/plugin-sdk/sqlite-runtime";
+  openAurotroneAgentDatabase,
+  resolveAurotroneAgentSqlitePath,
+} from "aurotrone/plugin-sdk/sqlite-runtime";
 import { describe, expect, it, vi } from "vitest";
 import { DREAMING_MEMORY_BACKUP_NAMESPACE } from "./memory-core-state.js";
 import { scrubMemoryContent } from "./memory-forget-content.js";
@@ -21,8 +21,8 @@ import { readSessionIngestionState } from "./session-backfill-state.js";
 import { runSessionBackfill } from "./session-backfill.js";
 import { writeTranscript } from "./session-ingestion.test-support.js";
 
-vi.mock("o/plugin-sdk/process-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/process-runtime")>();
+vi.mock("aurotrone/plugin-sdk/process-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/process-runtime")>();
   const { memoryForgetPlanningObserverEntrypoint } =
     await import("./memory-forget-planning-observer-entrypoint.test-support.js");
   return {
@@ -102,8 +102,8 @@ describe("memory forget line ending properties", () => {
     "+ Keep plus",
     "1. Keep numbered",
     "23) Keep ordered",
-    "<!-- o-memory-promotion:keep -->\r\n- Keep promoted note",
-    "<!-- o-memory-lineage:keep -->\r\n<!-- o-memory-promotion:keep -->\r\n- Keep lineage",
+    "<!-- aurotrone-memory-promotion:keep -->\r\n- Keep promoted note",
+    "<!-- aurotrone-memory-lineage:keep -->\r\n<!-- aurotrone-memory-promotion:keep -->\r\n- Keep lineage",
   ])("keeps an adjacent entry after a plain session: %s", (entry) => {
     const content = [
       "Session ID: target",
@@ -126,8 +126,8 @@ describe("memory forget line ending properties", () => {
   it("processes a selected promotion separately after a plain session", () => {
     const content = [
       "Session ID: target",
-      "<!-- o-memory-lineage:old -->",
-      "<!-- o-memory-promotion:old -->",
+      "<!-- aurotrone-memory-lineage:old -->",
+      "<!-- aurotrone-memory-promotion:old -->",
       "- Forget promoted note",
       "  More detail",
       "Keep prose",
@@ -240,7 +240,7 @@ describe("memory forget", () => {
   const archivedOrigin = memoryOrigin("archived-entry", "archived");
 
   it("previews an unresolved session without creating the absent agent store", async () => {
-    const databasePath = resolveOAgentSqlitePath({ agentId: "main" });
+    const databasePath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
     await expect(fs.stat(databasePath)).rejects.toMatchObject({ code: "ENOENT" });
     const { artifacts, ...report } = await forget("missing", true);
     expect(report).toEqual({
@@ -262,7 +262,7 @@ describe("memory forget", () => {
   });
 
   it("previews and forgets sessions without fetching unrelated session bodies", async () => {
-    const db = openOAgentDatabase({ agentId: "main" }).db;
+    const db = openAurotroneAgentDatabase({ agentId: "main" }).db;
     const indexData = memoryIndexFixture(db);
     const body = "unrelated session body 🚀\0".repeat(4_096);
     for (let index = 0; index < 32; index += 1) {
@@ -348,7 +348,7 @@ describe("memory forget", () => {
     await h.recordOrigins([archivedOrigin]);
     await h.write(
       "MEMORY.md",
-      "# Long-Term Memory\n<!-- o-memory-promotion:archived-entry -->\n- Archived secret.\n",
+      "# Long-Term Memory\n<!-- aurotrone-memory-promotion:archived-entry -->\n- Archived secret.\n",
     );
     await h.write("USER.md", "# User\nKeep curated profile.\n");
     const corpusDir = h.path("memory", ".dreams", "session-corpus");
@@ -400,7 +400,7 @@ describe("memory forget", () => {
     const originalContent =
       "# Long-Term Memory\n" +
       "Curated operator fact that must survive.\n" +
-      "<!-- o-memory-promotion:archived-entry -->\n" +
+      "<!-- aurotrone-memory-promotion:archived-entry -->\n" +
       "- Archived secret.\n";
     await fs.writeFile(memoryPath, originalContent);
     await h.archive("archived");
@@ -444,7 +444,7 @@ describe("memory forget", () => {
     await fs.writeFile(memoryPath, content);
     const savedBackup = backup(content, "unrelated-backup");
     await h.writeEntries(DREAMING_MEMORY_BACKUP_NAMESPACE, [savedBackup]);
-    const db = openOAgentDatabase({ agentId: "main" }).db;
+    const db = openAurotroneAgentDatabase({ agentId: "main" }).db;
     memoryIndexFixture(db).chunk("unrelated", "MEMORY.md", {
       source: "memory",
       text: "Keep this.",
@@ -699,7 +699,7 @@ describe("memory forget", () => {
         role: "user",
         content: "Meet on Tuesday.",
         timestamp: Date.parse("2026-08-26T12:00:00.000Z"),
-        __o: { senderIsOwner: true },
+        __aurotrone: { senderIsOwner: true },
       });
       const options = { agentId: "main", workspaceDir: h.workspaceDir, timezone: "UTC" };
       const file = h.path("memory", "session-backfill", "main", "2026-08-26.md");
@@ -737,7 +737,7 @@ describe("memory forget", () => {
           role: "user",
           content: `My ${id} meeting is Thursday.`,
           timestamp: Date.parse(id === "first" ? "2026-08-26T12:00:00Z" : "2026-08-26T13:00:00Z"),
-          __o: { senderIsOwner: true },
+          __aurotrone: { senderIsOwner: true },
         });
       }
       const file = h.path("memory", "session-backfill", "main", "2026-08-26.md");
@@ -770,7 +770,7 @@ describe("memory forget", () => {
         role: "user",
         content: "My next meeting is Thursday.",
         timestamp: Date.parse("2026-08-26T12:00:00.000Z"),
-        __o: { senderIsOwner: true },
+        __aurotrone: { senderIsOwner: true },
       });
       const file = h.path("memory", "session-backfill", "main", "2026-08-26.md");
       const authored = "    keep this example\r\n\nAnother note without a final newline";
@@ -833,7 +833,7 @@ describe("memory forget", () => {
         role: "user",
         content,
         timestamp: Date.parse("2026-08-26T12:00:00.000Z"),
-        __o: { senderIsOwner: true },
+        __aurotrone: { senderIsOwner: true },
       });
     }
     const events = await readSessionTranscriptEvents({
@@ -878,7 +878,7 @@ describe("memory forget", () => {
         role: "user",
         content: `Private launch note for ${sessionId}.`,
         timestamp: Date.parse("2026-08-26T12:00:00.000Z"),
-        __o: { senderIsOwner: true },
+        __aurotrone: { senderIsOwner: true },
       });
     }
     const options = { agentId: "main", workspaceDir: h.workspaceDir, timezone: "UTC" };
@@ -935,7 +935,7 @@ describe("memory forget", () => {
     const corpusPath = path.join(corpusDir, "2026-08-26.txt");
     const content = `[main/sessions/main/${survivorId}#L1] User: Preserve this unrelated fact.\n`;
     await fs.writeFile(corpusPath, content);
-    const db = openOAgentDatabase({ agentId: "main" }).db;
+    const db = openAurotroneAgentDatabase({ agentId: "main" }).db;
     const indexData = memoryIndexFixture(db);
     indexData.chunk("survivor-chunk", `sessions/main/${survivorId}.jsonl`, {
       text: "Preserve this unrelated fact.",

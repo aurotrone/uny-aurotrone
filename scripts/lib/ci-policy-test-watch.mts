@@ -75,8 +75,8 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
     watchGlobs: [
       "apps/ios/**/*.{swift,plist}",
       "apps/macos/Sources/**/*.{swift,plist}",
-      "apps/shared/OKit/Sources/**/*.{swift,plist}",
-      "apps/shared/OKit/Sources/OKit/Resources/tool-display.json",
+      "apps/shared/AurotroneKit/Sources/**/*.{swift,plist}",
+      "apps/shared/AurotroneKit/Sources/AurotroneKit/Resources/tool-display.json",
       "apps/android/app/src/{main,play,thirdParty}/**/*.{kt,kts}",
       "apps/android/app/src/{main,play,thirdParty}/**/res/values/*.xml",
       "apps/android/wear/src/main/res/values/*.xml",
@@ -100,13 +100,13 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
   {
     testFile: "src/plugins/bundled-plugin-icons.test.ts",
     watchGlobs: [
-      "extensions/*/o.plugin.json",
+      "extensions/*/aurotrone.plugin.json",
       "extensions/*/assets/{icon.png,activity.svg}",
     ],
   },
   {
     testFile: "src/plugins/bundled-plugin-categories.test.ts",
-    watchGlobs: ["extensions/*/o.plugin.json"],
+    watchGlobs: ["extensions/*/aurotrone.plugin.json"],
   },
   {
     testFile: "extensions/qa-lab/src/scenario-catalog.test.ts",
@@ -138,8 +138,8 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
       "scripts/lib/ci-ios-smoke-plan.mjs",
       "apps/ios/project.yml",
       "apps/ios/Tests/**",
-      "apps/macos/Tests/OIPCTests/GatewayWebSocketTestSupport.swift",
-      "apps/shared/OKit/Tests/OKitTests/NativeGatewayWebSocketFixture.swift",
+      "apps/macos/Tests/AurotroneIPCTests/GatewayWebSocketTestSupport.swift",
+      "apps/shared/AurotroneKit/Tests/AurotroneKitTests/NativeGatewayWebSocketFixture.swift",
     ],
   },
   ...UI_E2E_OWNER_WATCHES.map(({ testFile, watchGlobs }): PolicyTestWatch => ({
@@ -282,7 +282,7 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
       "src/cli/runtime-cleanup{,-resources,-scope}.ts",
       "src/logging/logger-file-transport.ts",
       "src/infra/sqlite-worker-store.ts",
-      "src/state/o-state.worker.ts",
+      "src/state/aurotrone-state.worker.ts",
       "src/plugins/plugin-source-capture-directory.ts",
       "src/process/supervisor/{supervisor,released-processes}.ts",
       "extensions/memory-core/{index,src/memory/manager-runtime-loader,src/memory/search-manager}.ts",
@@ -337,8 +337,8 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
     watchGlobs: [
       "src/gateway/worker-environments/store.kernel.ts",
       "src/gateway/worker-environments/store.worker.ts",
-      "src/state/o-state-worker-registry.ts",
-      "src/state/o-state.worker.ts",
+      "src/state/aurotrone-state-worker-registry.ts",
+      "src/state/aurotrone-state.worker.ts",
     ],
   })),
   {
@@ -431,8 +431,8 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
     testFile,
     watchGlobs: [
       "src/plugin-state/plugin-blob-store.worker.ts",
-      "src/state/o-state-read.worker.ts",
-      "src/state/o-state.worker.ts",
+      "src/state/aurotrone-state-read.worker.ts",
+      "src/state/aurotrone-state.worker.ts",
     ],
   })),
   {
@@ -490,8 +490,8 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
     testFile,
     watchGlobs: [
       "src/infra/sqlite-store.worker.ts",
-      "src/state/o-state-worker-registry.ts",
-      "src/state/o-state.worker.ts",
+      "src/state/aurotrone-state-worker-registry.ts",
+      "src/state/aurotrone-state.worker.ts",
     ],
   })),
   {
@@ -524,8 +524,8 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
     testFile,
     watchGlobs: [
       "src/agents/mcp-oauth-store.worker.ts",
-      "src/state/o-state-read.worker.ts",
-      "src/state/o-state-worker-registry.ts",
+      "src/state/aurotrone-state-read.worker.ts",
+      "src/state/aurotrone-state-worker-registry.ts",
     ],
   })),
   {
@@ -536,8 +536,8 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
     testFile: "src/agents/sandbox/registry-read.test.ts",
     watchGlobs: [
       "src/agents/sandbox/registry-write.worker.ts",
-      "src/state/o-state-read-handlers.ts",
-      "src/state/o-state-read.worker.ts",
+      "src/state/aurotrone-state-read-handlers.ts",
+      "src/state/aurotrone-state-read.worker.ts",
     ],
   },
   ...[
@@ -580,8 +580,8 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
       "src/config/sessions/session-cold-storage-worker.ts",
       "src/config/sessions/session-entry-read.worker.ts",
       "src/infra/sqlite-store.worker.ts",
-      "src/state/o-state-read.worker.ts",
-      "src/state/o-state.worker.ts",
+      "src/state/aurotrone-state-read.worker.ts",
+      "src/state/aurotrone-state.worker.ts",
     ],
   },
   {
@@ -590,12 +590,12 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
       "src/config/sessions/session-transcript-projection-publication.worker.ts",
       "src/config/sessions/session-transcript-reconcile.worker.ts",
       "src/config/sessions/session-transcript.worker.ts",
-      "src/state/o-state.worker.ts",
+      "src/state/aurotrone-state.worker.ts",
     ],
   },
   {
     testFile: "src/agents/subagents/spawn/subagent-spawn.authority.test.ts",
-    watchGlobs: ["src/state/o-state.worker.ts"],
+    watchGlobs: ["src/state/aurotrone-state.worker.ts"],
   },
   ...[
     "src/agents/workspace-state-read.worker.test.ts",
@@ -606,7 +606,7 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
     "src/infra/update-run-reader.test.ts",
   ].map((testFile): PolicyTestWatch => ({
     testFile,
-    watchGlobs: ["src/state/o-state-read.worker.ts"],
+    watchGlobs: ["src/state/aurotrone-state-read.worker.ts"],
   })),
   ...[
     "src/agents/worktrees/capacity.test.ts",
@@ -618,7 +618,7 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
       "src/agents/worktrees/git-worktree-operations.runtime.ts",
       "src/agents/worktrees/registry-read.worker.ts",
       "src/infra/git-operation.worker.ts",
-      "src/state/o-state.worker.ts",
+      "src/state/aurotrone-state.worker.ts",
     ],
   })),
   ...[
@@ -633,7 +633,7 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
       "src/agents/worktrees/registry-read.worker.ts",
       "src/agents/worktrees/snapshot-inventory.ts",
       "src/infra/git-operation.worker.ts",
-      "src/state/o-state.worker.ts",
+      "src/state/aurotrone-state.worker.ts",
     ],
   })),
   ...[
@@ -642,9 +642,9 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
   ].map((testFile): PolicyTestWatch => ({
     testFile,
     watchGlobs: [
-      "extensions/openai/o.plugin.json",
+      "extensions/openai/aurotrone.plugin.json",
       "extensions/openai/package.json",
-      "extensions/openrouter/o.plugin.json",
+      "extensions/openrouter/aurotrone.plugin.json",
       "extensions/openrouter/package.json",
     ],
   })),
@@ -674,7 +674,7 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
   ...[
     "src/cli/completion-cli.shadowed-options.process.test.ts",
     "src/cli/state-dir-gateway-check.process.test.ts",
-    "src/infra/o-cli-shim.test.ts",
+    "src/infra/aurotrone-cli-shim.test.ts",
   ].map((testFile): PolicyTestWatch => ({
     testFile,
     watchGlobs: ["src/entry.ts"],
@@ -755,7 +755,7 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
   },
   {
     testFile: "src/commands/doctor-maintenance.worker.test.ts",
-    watchGlobs: ["src/infra/sqlite-store.worker.ts", "src/state/o-state.worker.ts"],
+    watchGlobs: ["src/infra/sqlite-store.worker.ts", "src/state/aurotrone-state.worker.ts"],
   },
   {
     testFile: "src/commands/models/auth.minimax-chat.test.ts",
@@ -785,8 +785,8 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
     watchGlobs: [
       "src/config/config-journal-snapshot.worker.ts",
       "src/infra/sqlite-store.worker.ts",
-      "src/state/o-state-read.worker.ts",
-      "src/state/o-state.worker.ts",
+      "src/state/aurotrone-state-read.worker.ts",
+      "src/state/aurotrone-state.worker.ts",
     ],
   })),
   ...[
@@ -799,7 +799,7 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
       "src/config/sessions/session-accessor.sqlite-archive.worker.ts",
       "src/config/sessions/session-transcript.worker.ts",
       "src/infra/sqlite-store.worker.ts",
-      "src/state/o-agent-execution.worker.ts",
+      "src/state/aurotrone-agent-execution.worker.ts",
     ],
   })),
   ...[
@@ -817,7 +817,7 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
       "src/config/sessions/session-transcript-reconcile.worker.ts",
       "src/config/sessions/session-transcript.worker.ts",
       "src/infra/sqlite-store.worker.ts",
-      "src/state/o-agent-execution.worker.ts",
+      "src/state/aurotrone-agent-execution.worker.ts",
     ],
   })),
   ...[
@@ -830,7 +830,7 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
       "src/config/sessions/session-transcript-reconcile.worker.ts",
       "src/config/sessions/session-transcript.worker.ts",
       "src/infra/sqlite-store.worker.ts",
-      "src/state/o-agent-execution.worker.ts",
+      "src/state/aurotrone-agent-execution.worker.ts",
     ],
   })),
   {
@@ -838,7 +838,7 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
     watchGlobs: [
       "src/config/sessions/session-accessor.sqlite-archive.worker.ts",
       "src/infra/sqlite-store.worker.ts",
-      "src/state/o-agent-execution.worker.ts",
+      "src/state/aurotrone-agent-execution.worker.ts",
     ],
   },
   ...[
@@ -850,7 +850,7 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
     watchGlobs: [
       "src/config/sessions/session-transcript.worker.ts",
       "src/infra/sqlite-store.worker.ts",
-      "src/state/o-agent-execution.worker.ts",
+      "src/state/aurotrone-agent-execution.worker.ts",
     ],
   })),
   {
@@ -868,7 +868,7 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
       "src/config/sessions/session-transcript-projection-publication.worker.ts",
       "src/config/sessions/session-transcript-reconcile.worker.ts",
       "src/infra/sqlite-store.worker.ts",
-      "src/state/o-agent-execution.worker.ts",
+      "src/state/aurotrone-agent-execution.worker.ts",
     ],
   })),
   {
@@ -899,7 +899,7 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
     "src/plugin-sdk/memory-host-events.test.ts",
   ].map((testFile): PolicyTestWatch => ({
     testFile,
-    watchGlobs: ["src/state/o-state.worker.ts"],
+    watchGlobs: ["src/state/aurotrone-state.worker.ts"],
   })),
   {
     testFile: "src/gateway/operator-approval-store.execution-identity.test.ts",
@@ -918,7 +918,7 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
       "src/boards/sqlite-board-store.worker.ts",
       "src/config/sessions/session-transcript.worker.ts",
       "src/infra/sqlite-store.worker.ts",
-      "src/state/o-state-read.worker.ts",
+      "src/state/aurotrone-state-read.worker.ts",
     ],
   })),
   ...[
@@ -931,7 +931,7 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
       "src/config/sessions/session-transcript-projection-publication.worker.ts",
       "src/config/sessions/session-transcript.worker.ts",
       "src/infra/sqlite-store.worker.ts",
-      "src/state/o-state-read.worker.ts",
+      "src/state/aurotrone-state-read.worker.ts",
     ],
   })),
   {
@@ -940,8 +940,8 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
       "src/config/sessions/session-transcript-projection-publication.worker.ts",
       "src/config/sessions/session-transcript.worker.ts",
       "src/infra/sqlite-store.worker.ts",
-      "src/state/o-state-read.worker.ts",
-      "src/state/o-state.worker.ts",
+      "src/state/aurotrone-state-read.worker.ts",
+      "src/state/aurotrone-state.worker.ts",
     ],
   },
   {
@@ -949,7 +949,7 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
     watchGlobs: [
       "src/cron/store/read-only.worker.ts",
       "src/infra/sqlite-store.worker.ts",
-      "src/state/o-state.worker.ts",
+      "src/state/aurotrone-state.worker.ts",
     ],
   },
   {
@@ -958,7 +958,7 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
       "src/infra/device-pairing-dispatch.worker.ts",
       "src/infra/push-apns-store.worker.ts",
       "src/infra/sqlite-store.worker.ts",
-      "src/state/o-state.worker.ts",
+      "src/state/aurotrone-state.worker.ts",
     ],
   },
   {
@@ -966,20 +966,20 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
     watchGlobs: [
       "src/gateway/operator-approval-store.worker.ts",
       "src/infra/sqlite-store.worker.ts",
-      "src/state/o-state-worker-registry.ts",
-      "src/state/o-state.worker.ts",
+      "src/state/aurotrone-state-worker-registry.ts",
+      "src/state/aurotrone-state.worker.ts",
     ],
   },
   {
     testFile: "src/gateway/server-methods/plugins.reload-readonly.test.ts",
-    watchGlobs: ["src/infra/sqlite-store.worker.ts", "src/state/o-state.worker.ts"],
+    watchGlobs: ["src/infra/sqlite-store.worker.ts", "src/state/aurotrone-state.worker.ts"],
   },
   {
     testFile: "src/gateway/server-methods/projects-recents.test.ts",
     watchGlobs: [
       "src/config/sessions/session-transcript.worker.ts",
       "src/infra/sqlite-store.worker.ts",
-      "src/state/o-state-read.worker.ts",
+      "src/state/aurotrone-state-read.worker.ts",
       "src/state/user-profiles.worker.ts",
     ],
   },
@@ -1003,18 +1003,18 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
     testFile,
     watchGlobs: [
       "src/config/sessions/session-transcript.worker.ts",
-      "src/state/o-agent-execution.worker.ts",
-      "src/state/o-state-read.worker.ts",
+      "src/state/aurotrone-agent-execution.worker.ts",
+      "src/state/aurotrone-state-read.worker.ts",
     ],
   })),
   {
     testFile: "src/gateway/server-methods/sessions-read-catalog-scope.test.ts",
     watchGlobs: [
-      "extensions/openai/o.plugin.json",
+      "extensions/openai/aurotrone.plugin.json",
       "extensions/openai/provider-policy-api.ts",
       "src/config/sessions/session-transcript.worker.ts",
-      "src/state/o-agent-execution.worker.ts",
-      "src/state/o-state-read.worker.ts",
+      "src/state/aurotrone-agent-execution.worker.ts",
+      "src/state/aurotrone-state-read.worker.ts",
     ],
   },
   {
@@ -1022,8 +1022,8 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
     watchGlobs: [
       "src/gateway/operator-approval-store.worker.ts",
       "src/infra/sqlite-store.worker.ts",
-      "src/state/o-state-read.worker.ts",
-      "src/state/o-state.worker.ts",
+      "src/state/aurotrone-state-read.worker.ts",
+      "src/state/aurotrone-state.worker.ts",
     ],
   },
   {
@@ -1031,7 +1031,7 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
     watchGlobs: [
       "src/gateway/operator-approval-store.worker.ts",
       "src/infra/sqlite-store.worker.ts",
-      "src/state/o-state.worker.ts",
+      "src/state/aurotrone-state.worker.ts",
     ],
   },
   ...[
@@ -1049,9 +1049,9 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
     watchGlobs: [
       "src/config/sessions/session-transcript.worker.ts",
       "src/infra/sqlite-store.worker.ts",
-      "src/state/o-state-read.worker.ts",
-      "src/state/o-state-worker-registry.ts",
-      "src/state/o-state.worker.ts",
+      "src/state/aurotrone-state-read.worker.ts",
+      "src/state/aurotrone-state-worker-registry.ts",
+      "src/state/aurotrone-state.worker.ts",
     ],
   })),
   {
@@ -1059,7 +1059,7 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
     watchGlobs: [
       "src/config/sessions/session-sharing-store.worker.ts",
       "src/infra/sqlite-store.worker.ts",
-      "src/state/o-agent-execution.worker.ts",
+      "src/state/aurotrone-agent-execution.worker.ts",
     ],
   },
   {
@@ -1070,15 +1070,15 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
       "src/config/sessions/session-transcript-reconcile.worker.ts",
       "src/config/sessions/session-transcript.worker.ts",
       "src/infra/sqlite-store.worker.ts",
-      "src/state/o-agent-execution.worker.ts",
+      "src/state/aurotrone-agent-execution.worker.ts",
     ],
   },
   ...["src/gateway/session-utils.agent-models.test.ts", "src/gateway/session-utils.test.ts"].map(
     (testFile): PolicyTestWatch => ({
       testFile,
       watchGlobs: [
-        "src/state/o-state-worker-registry.ts",
-        "src/state/o-state.worker.ts",
+        "src/state/aurotrone-state-worker-registry.ts",
+        "src/state/aurotrone-state.worker.ts",
       ],
     }),
   ),
@@ -1086,7 +1086,7 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
     testFile: "src/gateway/session-utils.perf.test.ts",
     watchGlobs: [
       "src/config/sessions/session-accessor.sqlite-archive.worker.ts",
-      "src/state/o-state-read.worker.ts",
+      "src/state/aurotrone-state-read.worker.ts",
     ],
   },
   {
@@ -1095,9 +1095,9 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
       "src/config/sessions/session-accessor.sqlite-archive.worker.ts",
       "src/config/sessions/session-transcript.worker.ts",
       "src/infra/sqlite-store.worker.ts",
-      "src/state/o-state-read.worker.ts",
-      "src/state/o-state-worker-registry.ts",
-      "src/state/o-state.worker.ts",
+      "src/state/aurotrone-state-read.worker.ts",
+      "src/state/aurotrone-state-worker-registry.ts",
+      "src/state/aurotrone-state.worker.ts",
     ],
   },
   {
@@ -1125,8 +1125,8 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
     watchGlobs: [
       "src/infra/git-operation.worker.ts",
       "src/node-host/node-worker-journal.worker.ts",
-      "src/state/o-state-worker-registry.ts",
-      "src/state/o-state.worker.ts",
+      "src/state/aurotrone-state-worker-registry.ts",
+      "src/state/aurotrone-state.worker.ts",
     ],
   },
   ...[
@@ -1143,8 +1143,8 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
     watchGlobs: [
       "src/gateway/worker-environments/store.kernel.ts",
       "src/gateway/worker-environments/store.worker.ts",
-      "src/state/o-state-worker-registry.ts",
-      "src/state/o-state.worker.ts",
+      "src/state/aurotrone-state-worker-registry.ts",
+      "src/state/aurotrone-state.worker.ts",
     ],
   })),
   ...[
@@ -1156,8 +1156,8 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
       "src/gateway/worker-environments/store.kernel.ts",
       "src/gateway/worker-environments/store.worker.ts",
       "src/infra/git-operation.worker.ts",
-      "src/state/o-state-worker-registry.ts",
-      "src/state/o-state.worker.ts",
+      "src/state/aurotrone-state-worker-registry.ts",
+      "src/state/aurotrone-state.worker.ts",
     ],
   })),
   {
@@ -1171,9 +1171,9 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
       "src/infra/device-pairing-dispatch.worker.ts",
       "src/infra/device-pairing-mutation.worker.ts",
       "src/infra/sqlite-store.worker.ts",
-      "src/state/o-state-read.worker.ts",
-      "src/state/o-state-worker-registry.ts",
-      "src/state/o-state.worker.ts",
+      "src/state/aurotrone-state-read.worker.ts",
+      "src/state/aurotrone-state-worker-registry.ts",
+      "src/state/aurotrone-state.worker.ts",
     ],
   },
   {
@@ -1182,8 +1182,8 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
       "src/infra/device-pairing-dispatch.worker.ts",
       "src/infra/device-pairing-node.worker.ts",
       "src/infra/sqlite-store.worker.ts",
-      "src/state/o-state-worker-registry.ts",
-      "src/state/o-state.worker.ts",
+      "src/state/aurotrone-state-worker-registry.ts",
+      "src/state/aurotrone-state.worker.ts",
     ],
   },
   {
@@ -1194,9 +1194,9 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
       "src/infra/device-pairing-node.worker.ts",
       "src/infra/device-pairing-read.kernel.ts",
       "src/infra/sqlite-store.worker.ts",
-      "src/state/o-state-read.worker.ts",
-      "src/state/o-state-worker-registry.ts",
-      "src/state/o-state.worker.ts",
+      "src/state/aurotrone-state-read.worker.ts",
+      "src/state/aurotrone-state-worker-registry.ts",
+      "src/state/aurotrone-state.worker.ts",
     ],
   },
   ...[
@@ -1211,8 +1211,8 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
       "src/infra/outbound/delivery-queue-platform-lease.worker.ts",
       "src/infra/outbound/delivery-queue-storage.worker.ts",
       "src/infra/sqlite-store.worker.ts",
-      "src/state/o-state-worker-registry.ts",
-      "src/state/o-state.worker.ts",
+      "src/state/aurotrone-state-worker-registry.ts",
+      "src/state/aurotrone-state.worker.ts",
     ],
   })),
   {
@@ -1220,8 +1220,8 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
     watchGlobs: [
       "src/infra/push-web-store.worker.ts",
       "src/infra/sqlite-store.worker.ts",
-      "src/state/o-state-worker-registry.ts",
-      "src/state/o-state.worker.ts",
+      "src/state/aurotrone-state-worker-registry.ts",
+      "src/state/aurotrone-state.worker.ts",
     ],
   },
   ...[
@@ -1232,8 +1232,8 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
     watchGlobs: [
       "src/infra/session-delivery-queue.worker.ts",
       "src/infra/sqlite-store.worker.ts",
-      "src/state/o-state-worker-registry.ts",
-      "src/state/o-state.worker.ts",
+      "src/state/aurotrone-state-worker-registry.ts",
+      "src/state/aurotrone-state.worker.ts",
     ],
   })),
   {
@@ -1248,8 +1248,8 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
     testFile,
     watchGlobs: [
       "src/infra/sqlite-store.worker.ts",
-      "src/state/o-state-worker-registry.ts",
-      "src/state/o-state.worker.ts",
+      "src/state/aurotrone-state-worker-registry.ts",
+      "src/state/aurotrone-state.worker.ts",
       "src/transcripts/store-sqlite-read.ts",
       "src/transcripts/store-sqlite-write.ts",
       "src/transcripts/store-worker-read.ts",
@@ -1269,7 +1269,7 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
     watchGlobs: [
       "src/infra/sqlite-store.worker.ts",
       "src/infra/telemetry-store.worker.ts",
-      "src/state/o-state.worker.ts",
+      "src/state/aurotrone-state.worker.ts",
     ],
   },
   ...[
@@ -1295,8 +1295,8 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
     watchGlobs: [
       "src/infra/sqlite-store.worker.ts",
       "src/node-host/node-worker-journal.worker.ts",
-      "src/state/o-state-worker-registry.ts",
-      "src/state/o-state.worker.ts",
+      "src/state/aurotrone-state-worker-registry.ts",
+      "src/state/aurotrone-state.worker.ts",
     ],
   },
   {
@@ -1321,9 +1321,9 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
     testFile,
     watchGlobs: [
       "src/plugin-state/plugin-blob-store.worker.ts",
-      "src/state/o-state-read.worker.ts",
-      "src/state/o-state-worker-registry.ts",
-      "src/state/o-state.worker.ts",
+      "src/state/aurotrone-state-read.worker.ts",
+      "src/state/aurotrone-state-worker-registry.ts",
+      "src/state/aurotrone-state.worker.ts",
     ],
   })),
   {
@@ -1341,8 +1341,8 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
     testFile: "src/projects/project-registry.test.ts",
     watchGlobs: [
       "src/projects/project-registry.worker.ts",
-      "src/state/o-state-worker-registry.ts",
-      "src/state/o-state.worker.ts",
+      "src/state/aurotrone-state-worker-registry.ts",
+      "src/state/aurotrone-state.worker.ts",
     ],
   },
   {
@@ -1351,9 +1351,9 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
       "src/sessions/session-state-events-record.worker.ts",
       "src/sessions/session-state-events.worker.ts",
       "src/sessions/session-upstream-links.worker.ts",
-      "src/state/o-state-read-handlers.ts",
-      "src/state/o-state-read.worker.ts",
-      "src/state/o-state.worker.ts",
+      "src/state/aurotrone-state-read-handlers.ts",
+      "src/state/aurotrone-state-read.worker.ts",
+      "src/state/aurotrone-state.worker.ts",
     ],
   },
   {
@@ -1361,36 +1361,36 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
     watchGlobs: ["src/skills/library/persistence-child.test-support.ts"],
   },
   {
-    testFile: "src/state/o-agent-participants-migration.test.ts",
-    watchGlobs: ["test/fixtures/sqlite/o-agent-schema-v22.sql"],
+    testFile: "src/state/aurotrone-agent-participants-migration.test.ts",
+    watchGlobs: ["test/fixtures/sqlite/aurotrone-agent-schema-v22.sql"],
   },
   {
-    testFile: "src/state/o-database-preflight.explicit-file.test.ts",
+    testFile: "src/state/aurotrone-database-preflight.explicit-file.test.ts",
     watchGlobs: [
       "src/infra/sqlite-readonly-location.worker.ts",
       "src/infra/sqlite-source-revision.worker.ts",
-      "src/state/o-agent-schema-inspection.ts",
-      "src/state/o-agent-schema-inspection.worker.ts",
+      "src/state/aurotrone-agent-schema-inspection.ts",
+      "src/state/aurotrone-agent-schema-inspection.worker.ts",
     ],
   },
   {
-    testFile: "src/state/o-database-preflight.startup-integrity.test.ts",
+    testFile: "src/state/aurotrone-database-preflight.startup-integrity.test.ts",
     watchGlobs: [
       "src/infra/sqlite-integrity.worker.ts",
       "src/infra/sqlite-readonly-location.worker.ts",
       "src/infra/sqlite-source-revision.worker.ts",
-      "src/state/o-agent-schema-inspection.ts",
-      "src/state/o-agent-schema-inspection.worker.ts",
-      "src/state/o-database-verify.worker.ts",
+      "src/state/aurotrone-agent-schema-inspection.ts",
+      "src/state/aurotrone-agent-schema-inspection.worker.ts",
+      "src/state/aurotrone-database-verify.worker.ts",
     ],
   },
   {
     testFile: "src/state/user-profiles.avatar-worker.test.ts",
     watchGlobs: [
       "src/infra/sqlite-store.worker.ts",
-      "src/state/o-state-read.worker.ts",
-      "src/state/o-state-worker-registry.ts",
-      "src/state/o-state.worker.ts",
+      "src/state/aurotrone-state-read.worker.ts",
+      "src/state/aurotrone-state-worker-registry.ts",
+      "src/state/aurotrone-state.worker.ts",
       "src/state/user-profiles.worker.ts",
     ],
   },
@@ -1400,13 +1400,13 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
   ].map((testFile): PolicyTestWatch => ({
     testFile,
     watchGlobs: [
-      "extensions/buzz/o.plugin.json",
+      "extensions/buzz/aurotrone.plugin.json",
       "extensions/buzz/src/config-schema.ts",
       "extensions/buzz/src/target.ts",
-      "extensions/codex/o.plugin.json",
-      "extensions/synology-chat/o.plugin.json",
+      "extensions/codex/aurotrone.plugin.json",
+      "extensions/synology-chat/aurotrone.plugin.json",
       "extensions/synology-chat/src/config-schema.ts",
-      "extensions/telegram/o.plugin.json",
+      "extensions/telegram/aurotrone.plugin.json",
       "extensions/telegram/src/command-config.ts",
       "extensions/telegram/src/config-schema.ts",
       "extensions/telegram/src/config-ui-hints.ts",
@@ -1428,7 +1428,7 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
   },
   {
     testFile: "src/tts/tts-summary.selection.test.ts",
-    watchGlobs: ["extensions/kimi-coding/o.plugin.json"],
+    watchGlobs: ["extensions/kimi-coding/aurotrone.plugin.json"],
   },
   {
     testFile: "test/e2e/qa-lab/runtime/gateway-support-export-runtime.test.ts",
@@ -1438,7 +1438,7 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
     testFile: "test/scripts/ci-git-owner-auth.test.ts",
     watchGlobs: [
       ".github/actions/git-owner/owner.py",
-      ".github/workflows/o-performance.yml",
+      ".github/workflows/aurotrone-performance.yml",
       ".github/workflows/qa-live-transports-convex.yml",
     ],
   },
@@ -1577,7 +1577,7 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
   },
   {
     testFile: "src/gateway/server.models-native-retirement.test.ts",
-    watchGlobs: ["extensions/xai/o.plugin.json"],
+    watchGlobs: ["extensions/xai/aurotrone.plugin.json"],
   },
   {
     testFile: "src/gateway/gateway-concurrent-streams.test.ts",
@@ -1661,7 +1661,7 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
   {
     testFile: "src/agents/agent-command-local.test.ts",
     watchGlobs: [
-      "o.mjs",
+      "aurotrone.mjs",
       "src/cli/program/register.agent-turn.ts",
       "src/commands/agent-via-gateway.ts",
       "extensions/litellm/index.ts",
@@ -1896,15 +1896,15 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
   {
     testFile: "src/state/agent-database-admission.test.ts",
     watchGlobs: [
-      "src/state/o-agent-schema-inspection.worker.ts",
-      "src/state/o-agent-schema-inspection.ts",
+      "src/state/aurotrone-agent-schema-inspection.worker.ts",
+      "src/state/aurotrone-agent-schema-inspection.ts",
     ],
   },
   {
-    testFile: "src/state/o-database-preflight.artifacts.test.ts",
+    testFile: "src/state/aurotrone-database-preflight.artifacts.test.ts",
     watchGlobs: [
-      "src/state/o-agent-schema-inspection.worker.ts",
-      "src/state/o-agent-schema-inspection.ts",
+      "src/state/aurotrone-agent-schema-inspection.worker.ts",
+      "src/state/aurotrone-agent-schema-inspection.ts",
       "src/infra/sqlite-readonly-location.worker.ts",
       "src/infra/sqlite-source-revision.worker.ts",
     ],
@@ -1916,8 +1916,8 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
       "src/transcripts/store-worker-write.ts",
       "src/transcripts/store-sqlite-read.ts",
       "src/transcripts/store-sqlite-write.ts",
-      "src/state/o-state.worker.ts",
-      "src/state/o-state-worker-registry.ts",
+      "src/state/aurotrone-state.worker.ts",
+      "src/state/aurotrone-state-worker-registry.ts",
       "src/infra/sqlite-store.worker.ts",
     ],
   },
@@ -1956,8 +1956,8 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
       "scripts/e2e/lib/upgrade-survivor/update-restart-auth.sh",
       "scripts/e2e/openai-chat-tools-docker.sh",
       "scripts/e2e/session-runtime-context-docker.sh",
-      "scripts/lib/o-e2e-instance.sh",
-      "scripts/lib/o-test-state.mts",
+      "scripts/lib/aurotrone-e2e-instance.sh",
+      "scripts/lib/aurotrone-test-state.mts",
       "scripts/test-install-sh-docker.sh",
       "scripts/test-live-acp-bind-docker.sh",
       "scripts/test-live-cli-backend-docker.sh",
@@ -1982,7 +1982,7 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
     testFile: "ui/src/test-helpers/control-ui-e2e-suite.test.ts",
     watchGlobs: [
       "ui/src/e2e/control-ui-e2e-suite.test-support.ts",
-      "src/test-utils/o-test-state.ts",
+      "src/test-utils/aurotrone-test-state.ts",
     ],
   },
   ...[
@@ -2024,7 +2024,7 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
   },
   ...[
     "test/scripts/release-workflow-git-lifecycle.test.ts",
-    "test/scripts/o-performance-git-lifecycle.test.ts",
+    "test/scripts/aurotrone-performance-git-lifecycle.test.ts",
     "test/scripts/plugin-release-git-lifecycle.test.ts",
   ].map((testFile): PolicyTestWatch => ({
     testFile,
@@ -2046,7 +2046,7 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
       "scripts/e2e/lib/upgrade-survivor/run.sh",
       "scripts/e2e/lib/upgrade-survivor/assertions.mjs",
       "scripts/e2e/lib/upgrade-survivor/legacy-operator-state.mjs",
-      "scripts/lib/o-e2e-instance.sh",
+      "scripts/lib/aurotrone-e2e-instance.sh",
     ],
   },
   {
@@ -2062,7 +2062,7 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
     watchGlobs: [
       "scripts/e2e/npm-onboard-channel-agent-docker.sh",
       "scripts/e2e/lib/prepublish-plugin-registry.sh",
-      "scripts/lib/o-e2e-instance.sh",
+      "scripts/lib/aurotrone-e2e-instance.sh",
     ],
   },
   {
@@ -2182,7 +2182,7 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
   })),
   {
     testFile: "src/agents/model-ref-shared.test.ts",
-    watchGlobs: ["extensions/anthropic/o.plugin.json"],
+    watchGlobs: ["extensions/anthropic/aurotrone.plugin.json"],
   },
   {
     testFile: "src/gateway/gateway-ssh-upload-signal.test.ts",

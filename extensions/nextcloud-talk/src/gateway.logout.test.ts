@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createRuntimeEnv } from "o/plugin-sdk/plugin-test-runtime";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createRuntimeEnv } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveNextcloudTalkAccount } from "./accounts.js";
 import { nextcloudTalkPlugin } from "./channel.js";
@@ -14,7 +14,7 @@ let tempDir: string;
 
 beforeEach(async () => {
   vi.stubEnv("NEXTCLOUD_TALK_BOT_SECRET", "");
-  tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-nextcloud-logout-"));
+  tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-nextcloud-logout-"));
 });
 
 afterEach(async () => {
@@ -22,7 +22,7 @@ afterEach(async () => {
   await fs.rm(tempDir, { recursive: true, force: true });
 });
 
-async function logout(cfg: OConfig & CoreConfig, accountId: string) {
+async function logout(cfg: AurotroneConfig & CoreConfig, accountId: string) {
   const original = structuredClone(cfg);
   const runtime = createPluginRuntimeMock();
   setNextcloudTalkRuntime(runtime);
@@ -54,7 +54,7 @@ describe("Nextcloud Talk logout", () => {
       };
       const account = { ...remaining, botSecret: "remove" };
       const other = { botSecret: "keep", name: "Other" };
-      const cfg: OConfig & CoreConfig = {
+      const cfg: AurotroneConfig & CoreConfig = {
         channels: {
           "nextcloud-talk":
             accountId === "default"

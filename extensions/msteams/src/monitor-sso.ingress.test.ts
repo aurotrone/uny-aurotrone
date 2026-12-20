@@ -2,14 +2,14 @@ import { createServer, type Server } from "node:http";
 import type { ILogger } from "@microsoft/teams.common";
 import express from "express";
 import { exportJWK, generateKeyPair, SignJWT } from "jose";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   createEmptyPluginRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { acquireTestPortBlock } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { acquireTestPortBlock } from "aurotrone/plugin-sdk/test-env";
 import { expect, it, vi } from "vitest";
 import { getMSTeamsIngressMockState } from "./monitor-ingress-mock.test-support.js";
 import {
@@ -82,7 +82,7 @@ async function closeServer(server: Server) {
 }
 
 it("authenticates SSO webhooks before real sender authorization, token I/O, and persistence", async () => {
-  const stateDir = tempDirs.make("o-msteams-sso-ingress-");
+  const stateDir = tempDirs.make("aurotrone-msteams-sso-ingress-");
   vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
   const allowedId = "11111111-1111-4111-8111-111111111111";
   const deniedId = "22222222-2222-4222-8222-222222222222";

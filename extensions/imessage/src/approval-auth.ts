@@ -1,4 +1,4 @@
-import { createChannelApprovalAuth } from "o/plugin-sdk/approval-auth-runtime";
+import { createChannelApprovalAuth } from "aurotrone/plugin-sdk/approval-auth-runtime";
 import { resolveIMessageAccount } from "./accounts.js";
 import { normalizeIMessageHandle } from "./targets.js";
 

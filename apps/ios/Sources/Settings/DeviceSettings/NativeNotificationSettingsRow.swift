@@ -21,7 +21,7 @@ struct NativeNotificationSettingsRow: View {
 
     private var enrollmentEnabled: Bool {
         self.servingEnabled &&
-            (!PushBuildConfig.current.usesOHostedRelay || PushEnrollmentConsent.disclosureAccepted)
+            (!PushBuildConfig.current.usesAurotroneHostedRelay || PushEnrollmentConsent.disclosureAccepted)
     }
 
     /// The switch shows what this iPhone will do: on once iOS allows alerts and the app is set up
@@ -32,7 +32,7 @@ struct NativeNotificationSettingsRow: View {
         return NotificationDeliveryChoice.isOn(
             authorization: authorization,
             servingEnabled: self.servingEnabled,
-            usesHostedRelay: PushBuildConfig.current.usesOHostedRelay,
+            usesHostedRelay: PushBuildConfig.current.usesAurotroneHostedRelay,
             disclosureAccepted: PushEnrollmentConsent.disclosureAccepted)
     }
 
@@ -111,7 +111,7 @@ struct NativeNotificationSettingsRow: View {
                 Toggle(isOn: self.$agentFinished) {
                     self.completionLabel(unsupported: false)
                 }
-                .tint(OBrand.switchOn)
+                .tint(AurotroneBrand.switchOn)
                 .disabled(self.actionTask != nil || !self.servingEnabled || (!self.agentFinished && !self.isOn))
                 .accessibilityIdentifier("NativeSettings.AgentFinished")
                 .onChange(of: self.agentFinished) { _, _ in self.retryCompletion() }
@@ -178,7 +178,7 @@ struct NativeNotificationSettingsRow: View {
                     }
                 }
             }
-            .tint(OBrand.switchOn)
+            .tint(AurotroneBrand.switchOn)
                 .disabled(self.actionTask != nil)
                 .accessibilityIdentifier("NativeSettings.Notifications")
     }

@@ -5,11 +5,11 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../src/config/runtime-snapshot.ts";
-import type { OConfig } from "../../src/config/types.o.ts";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.ts";
 import { freezeJsonSnapshot } from "../../src/shared/immutable-data.ts";
 
 const policy = { sourceAgent: "main", deny: ["fixture/restricted-*"] };
-const cfg = freezeJsonSnapshot<OConfig>({
+const cfg = freezeJsonSnapshot<AurotroneConfig>({
   gateway: {
     roles: {
       default: "reader",

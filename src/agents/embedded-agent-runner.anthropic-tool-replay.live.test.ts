@@ -1,4 +1,4 @@
-import type { Message, Model } from "o/plugin-sdk/llm";
+import type { Message, Model } from "aurotrone/plugin-sdk/llm";
 import { describe, expect, it, vi } from "vitest";
 import { wrapStreamFnSanitizeMalformedToolCalls } from "./embedded-agent-runner/run/attempt-tool-call-replay-sanitization.js";
 import { extractEmbeddedAssistantText } from "./embedded-agent-utils.js";

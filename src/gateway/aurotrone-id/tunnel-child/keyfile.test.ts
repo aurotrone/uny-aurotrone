@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { ed25519SignerFromSeed } from "../../../../packages/o-id-protocol/src/index.js";
+import { ed25519SignerFromSeed } from "../../../../packages/aurotrone-id-protocol/src/index.js";
 import { observeMainThreadFs } from "../../../test-utils/main-thread-fs-spies.test-support.js";
 import {
   ed25519PublicKeyHex,
@@ -20,7 +20,7 @@ afterEach(() => {
 });
 
 function keyPath() {
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), "o-id-key-"));
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-id-key-"));
   return path.join(dir, "iroh", "endpoint.key");
 }
 

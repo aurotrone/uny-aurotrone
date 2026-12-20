@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { MeetingJoinRequest } from "../../meeting-bot/plugin-entry.js";
 import type * as Meeting from "../../meeting-bot/session-types.js";
 import { createDeferredCore } from "../../shared/deferred.js";
@@ -22,7 +22,7 @@ export function defineMeetingSessionFlowTests(options: {
   createFixture(options?: {
     config?: unknown;
     harness?: { tabOpen?: boolean };
-    fullConfig?: OConfig;
+    fullConfig?: AurotroneConfig;
   }): { harness: MeetingBrowserFixture; runtime: Runtime };
   url: string;
   tabId: string;

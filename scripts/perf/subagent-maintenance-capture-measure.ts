@@ -132,7 +132,7 @@ const [
   import("../../src/agents/subagents/registry/subagent-run-payload-facts.js"),
   import("../../src/agents/subagents/registry/subagent-registry-persistence.js"),
   import("../../src/agents/subagents/registry/subagent-registry-state.fixture.test-support.js"),
-  import("../../src/state/o-state-db.js"),
+  import("../../src/state/aurotrone-state-db.js"),
   import("../../src/infra/agent-run-registry.js"),
   import("../../src/config/config.js"),
   import("../../src/config/sessions/session-store-path.js"),
@@ -571,5 +571,5 @@ try {
   for (const [id, claim] of claims) {
     agentRuns.releaseAgentRunContext(id, claim);
   }
-  await database.closeOStateDatabaseAsync();
+  await database.closeAurotroneStateDatabaseAsync();
 }

@@ -1,6 +1,6 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { ChannelDirectoryEntry } from "o/plugin-sdk/core";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { ChannelDirectoryEntry } from "aurotrone/plugin-sdk/core";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveSignalAccount } from "./accounts.js";
 import { looksLikeSignalTargetId, normalizeSignalMessagingTarget } from "./normalize.js";
 
@@ -25,7 +25,7 @@ function normalizeAliasKey(raw: string): string | undefined {
 }
 
 function resolveAliasMap(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
 }): Map<string, string> {
   const account = resolveSignalAccount({
@@ -99,7 +99,7 @@ function resolveSignalAliasTargetFromMap(params: {
 }
 
 export function resolveSignalTarget(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   input: string;
 }): ResolvedSignalTarget | null {
@@ -121,7 +121,7 @@ export function resolveSignalTarget(params: {
 }
 
 export function resolveSignalDeliveredConversationKey(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   to: string;
 }): string | null {
@@ -141,7 +141,7 @@ export function resolveSignalDeliveredConversationKey(params: {
 }
 
 export function listSignalAliasDirectoryEntries(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   kind: SignalResolvedTargetKind;
   query?: string | null;

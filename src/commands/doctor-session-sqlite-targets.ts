@@ -13,7 +13,7 @@ import {
   resolveSessionStoreTargets,
   type SessionStoreTarget as ResolvedSessionStoreTarget,
 } from "../config/sessions/targets.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isPathInside } from "../infra/path-guards.js";
 import {
   canonicalMigrationFilePath,
@@ -32,7 +32,7 @@ import {
   normalizeAgentIdSelectorStrict,
   normalizeAgentIdStrict,
 } from "../routing/session-key.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import type { HistoricalArchiveSources } from "./doctor-session-sqlite-discovery.js";
 import type {
   DoctorSessionSqliteMode,
@@ -48,13 +48,13 @@ type SessionStoreTarget = ResolvedSessionStoreTarget & { sqlitePath?: string };
 
 export async function prepareDoctorSessionSqliteTargets(
   params: DoctorSessionSqliteOptions & {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     env: NodeJS.ProcessEnv;
     authority?: DoctorSqliteMaintenanceAuthority;
   },
 ) {
   if (isDestructiveDoctorSessionSqliteMode(params.mode)) {
-    const statePath = resolveOStateSqlitePath(params.env);
+    const statePath = resolveAurotroneStateSqlitePath(params.env);
     if (hasOrphanedSqliteSidecars(statePath)) {
       throw new Error(
         `Aurotrone state database ${statePath} is unavailable: SQLite sidecars remain without the database. Restore its matching database before retrying Doctor; keep the sidecars intact.`,
@@ -140,7 +140,7 @@ export function resolveStrictDoctorSessionSqliteAgentId(
 
 export function resolveDoctorSessionSqliteConfig(
   options: DoctorSessionSqliteOptions,
-): OConfig {
+): AurotroneConfig {
   if (options.cfg) {
     return options.cfg;
   }
@@ -204,7 +204,7 @@ function commonPathAncestor(leftPath: string, rightPath: string): string {
 export function resolveDoctorSessionSqliteTargets(params: {
   allAgents?: boolean;
   agent?: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   mode: DoctorSessionSqliteMode;
   store?: string;
@@ -266,7 +266,7 @@ export function resolveDoctorSessionSqliteTargets(params: {
 }
 
 function withNativeAgentDatabasePaths(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: NodeJS.ProcessEnv,
   targets: SessionStoreTarget[],
 ): SessionStoreTarget[] {
@@ -288,7 +288,7 @@ function withNativeAgentDatabasePaths(
     }
   }
   const native = listGatewayOwnedAgentIds(cfg).flatMap((agentId) => {
-    const sqlitePath = path.join(resolveAgentDir(cfg, agentId, env), "o-agent.sqlite");
+    const sqlitePath = path.join(resolveAgentDir(cfg, agentId, env), "aurotrone-agent.sqlite");
     const nativeId = fileId(sqlitePath);
     return covered.has(sqlitePath) || (nativeId !== undefined && covered.has(nativeId))
       ? []

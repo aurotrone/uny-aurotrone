@@ -2,26 +2,26 @@ import CryptoKit
 import Foundation
 import Synchronization
 import Testing
-@testable import OKit
+@testable import AurotroneKit
 
-struct OIDV2JoinTests {
-    private typealias JSON = OIDCanonicalJSON
-    private typealias Failure = OIDNodeEnrollmentError
-    private typealias Identity = OIDNodeIdentity
+struct AurotroneIDV2JoinTests {
+    private typealias JSON = AurotroneIDCanonicalJSON
+    private typealias Failure = AurotroneIDNodeEnrollmentError
+    private typealias Identity = AurotroneIDNodeIdentity
     private static let secret = Identity.base64URL(Data(repeating: 7, count: 32))
     private static let memberScope = "W6ZPxLztSlJKk_rknYwlzrq_9tMx6BXfFjBUMH5LY0Y"
     private static let nodeScope = "wP1K92Jelev6a2JxejAt6DcxZdeZfCH1y1qBPh4omFg"
 
     private static func link(node: Bool, digest: String) -> String {
-        let scheme = node ? "o-node" : "https"
+        let scheme = node ? "aurotrone-node" : "https"
         return "\(scheme)://auro.example.test/join#v=2&auroId=test&generation=g1&bindingDigest=\(digest)" +
             "&inviteId=be6d608a-6460-4a87-83f6-7b40a3dbc31e&secret=\(self.secret)"
     }
 
     @Test func `invitation parsing rejects mixed schemes, duplicate fields and missing pins`() throws {
         let link = Self.link(node: false, digest: Identity.base64URL(Data(repeating: 4, count: 32)))
-        #expect(try OIDV2Invitation(link, kind: .member).auroID == "test")
-        #expect(throws: Failure.self) { try OIDV2Invitation(link, kind: .node) }
+        #expect(try AurotroneIDV2Invitation(link, kind: .member).auroID == "test")
+        #expect(throws: Failure.self) { try AurotroneIDV2Invitation(link, kind: .node) }
         for invalid in [
             link + "&v=2", link + "&extra=1", link.replacingOccurrences(of: "#", with: "?"),
             link.replacingOccurrences(of: "v=2", with: "v=1"), link.replacingOccurrences(
@@ -29,24 +29,24 @@ struct OIDV2JoinTests {
                 with: "b"),
             link.replacingOccurrences(of: "https://", with: "https://user@"),
         ] {
-            #expect(throws: Failure.self) { try OIDV2Invitation(invalid, kind: .member) }
+            #expect(throws: Failure.self) { try AurotroneIDV2Invitation(invalid, kind: .member) }
         }
     }
 
     @available(macOS 26, iOS 26, watchOS 26, tvOS 26, visionOS 26, *)
     @Test(arguments: [true, false])
     func `codes and HMACs agree with the TypeScript join protocol`(node: Bool) throws {
-        let link = try OIDV2Invitation(
+        let link = try AurotroneIDV2Invitation(
             Self.link(node: node, digest: Identity.base64URL(Data(repeating: 1, count: 32))),
             kind: node ? .node : .member)
-        let description = try OIDNodeEnrollmentDescription(
+        let description = try AurotroneIDNodeEnrollmentDescription(
             displayName: "Fixture Mac", platform: "macos", commands: ["system.run"], caps: ["system"])
         let target: [String: JSON] = node ? ["role": .string("node"), "description": description.json] : [
             "role": .string("member"), "accountId": .string("member"), "label": .string("Fixture Mac"),
         ]
         let seed = Data(repeating: 2, count: 32) + Data(repeating: 3, count: 32) + Data(repeating: 4, count: 32)
-        let keys = try OIDV2Keys(secret: SymmetricKey(data: seed))
-        let join = try OIDV2Join(invitation: link, target: target, keys: keys)
+        let keys = try AurotroneIDV2Keys(secret: SymmetricKey(data: seed))
+        let join = try AurotroneIDV2Join(invitation: link, target: target, keys: keys)
         let fields = try join.proof.fields(["request", "proof", "device"])
         #expect(join.code == (node ? "5GCD-E8QA" : "2JWM-H9HS"))
         let mac = node ? "_Ij88eC4yZcsVuXnJSn1-_vmgZ4p2qlZXCtgCkpbO-M" : "mwSArHscOcqo3MpEbcr2XBi-0Gt6cSueWsJKYdcpsP0"
@@ -54,12 +54,12 @@ struct OIDV2JoinTests {
         try Self.verifyProof(join.proof, node: node)
     }
 
-    private struct Relay: OIDNodeEnrollmentHTTP {
+    private struct Relay: AurotroneIDNodeEnrollmentHTTP {
         let node: Bool
         let response: JSON
         var nodeRoute = false
 
-        func send(_ request: URLRequest) throws -> OIDNodeEnrollmentHTTPResponse {
+        func send(_ request: URLRequest) throws -> AurotroneIDNodeEnrollmentHTTPResponse {
             let post = request.httpMethod == "POST"
             let bearer = post ? "Bearer fresh" : "Bearer ds_session"
             #expect(request.value(forHTTPHeaderField: "authorization") == (self.node ? nil : bearer))
@@ -72,7 +72,7 @@ struct OIDV2JoinTests {
             }
             if post {
                 let body = try JSON.parse(#require(request.httpBody))
-                #expect(!body.canonical.contains(OIDV2JoinTests.secret))
+                #expect(!body.canonical.contains(AurotroneIDV2JoinTests.secret))
                 return .init(status: 201, body: JSON.object(["requestId": .string("receipt")]).encoded)
             }
             return .init(status: 200, body: self.response.encoded)
@@ -82,7 +82,7 @@ struct OIDV2JoinTests {
     private static func verifyProof(_ proof: JSON, node: Bool) throws {
         let fields = try proof.fields(["request", "proof", "device"])
         let request = try #require(fields["request"])
-        let payload = Data("o/join/v2\0".utf8) + request.encoded
+        let payload = Data("aurotrone/join/v2\0".utf8) + request.encoded
         let mac = HMAC<SHA256>.authenticationCode(
             for: payload,
             using: SymmetricKey(data: Data(repeating: 7, count: 32)))
@@ -107,7 +107,7 @@ struct OIDV2JoinTests {
             "auroId": .string("test"), "generation": .string("g1"), "role": .string(node ? "node" : "member"),
             "purpose": .string("enroll"), "payload": .string(Identity.base64URL(payload)),
         ])
-        let domain = node ? "o/node-device/v2\0" : "o/browser-device/v2\0"
+        let domain = node ? "aurotrone/node-device/v2\0" : "aurotrone/browser-device/v2\0"
         let message = Data(domain.utf8) + statement.encoded
         let signature = try Identity.decodeBase64URL(#require(device["ed25519"]).text(), count: 64)
         #expect(ed.isValidSignature(signature, for: message))
@@ -120,7 +120,7 @@ struct OIDV2JoinTests {
     }
 
     @available(macOS 26, iOS 26, watchOS 26, tvOS 26, visionOS 26, *)
-    private static func listing(_ target: OIDV2RouteTests.Target, route: OIDV2Route) -> [String: JSON] {
+    private static func listing(_ target: AurotroneIDV2RouteTests.Target, route: AurotroneIDV2Route) -> [String: JSON] {
         [
             "current": .object([
                 "binding": .object(target.binding), "bindingDigest": .string(target.bindingDigest),
@@ -132,9 +132,9 @@ struct OIDV2JoinTests {
 
     @available(macOS 26, iOS 26, watchOS 26, tvOS 26, visionOS 26, *)
     @Test func `node refresh commits before use and rejects signed rollback across restart`() async throws {
-        let target = try OIDV2RouteTests.Target()
+        let target = try AurotroneIDV2RouteTests.Target()
         let initial = try target.verify(target.sign())
-        func successor(_ previous: OIDV2Route, server: String) throws -> OIDV2Route {
+        func successor(_ previous: AurotroneIDV2Route, server: String) throws -> AurotroneIDV2Route {
             let text = try target.sign([
                 "revision": .integer(previous.revision + 1), "predecessorDigest": .string(previous.routeDigest),
                 "serverKey": .string("iroh:" + String(repeating: server, count: 32)),
@@ -147,8 +147,8 @@ struct OIDV2JoinTests {
         let unrelated = try successor(fork, server: "34")
         let origin = try #require(URL(string: "https://discovery.example.test"))
         let relay = try #require(URL(string: "https://relay.example.test"))
-        func discovery(_ route: OIDV2Route, refresh: Bool = true, grant: String = "new")
-            -> OIDDiscoveryAccount
+        func discovery(_ route: AurotroneIDV2Route, refresh: Bool = true, grant: String = "new")
+            -> AurotroneIDDiscoveryAccount
         {
             let response = JSON.object([
                 "auro": .object(Self.listing(target, route: route)),
@@ -158,11 +158,11 @@ struct OIDV2JoinTests {
             ])
             return .init(origin: origin, http: Relay(node: true, response: response, nodeRoute: refresh))
         }
-        let link = try OIDV2Invitation(Self.link(node: true, digest: target.bindingDigest), kind: .node)
-        let keys = try OIDV2Keys()
-        let description = try OIDNodeEnrollmentDescription(
+        let link = try AurotroneIDV2Invitation(Self.link(node: true, digest: target.bindingDigest), kind: .node)
+        let keys = try AurotroneIDV2Keys()
+        let description = try AurotroneIDNodeEnrollmentDescription(
             displayName: "Fixture Mac", platform: "macos", commands: ["system.run"], caps: ["system"])
-        let join = try OIDV2Join(
+        let join = try AurotroneIDV2Join(
             invitation: link, target: ["role": .string("node"), "description": description.json], keys: keys)
         let service = discovery(initial, refresh: false)
         let submitted = try await join.submit(discovery: service, idToken: nil)
@@ -170,14 +170,14 @@ struct OIDV2JoinTests {
         let evidence = try #require(approved?.evidence)
         let stored = Mutex<String?>("receipt")
         let writable = Mutex(false)
-        func restore() throws -> OIDV2Credential {
-            try OIDV2Credential.restore(
+        func restore() throws -> AurotroneIDV2Credential {
+            try AurotroneIDV2Credential.restore(
                 evidence: evidence,
                 secret: keys.secret,
                 hostname: link.hostname,
                 auroID: link.auroID,
                 nodeRoute: {
-                    try OIDV2NodeRoute(
+                    try AurotroneIDV2NodeRoute(
                         read: { stored.withLock { $0 } },
                         write: { value in
                             guard writable.withLock({ $0 }) else { throw Failure.unavailable }
@@ -220,27 +220,27 @@ struct OIDV2JoinTests {
     @available(macOS 26, iOS 26, watchOS 26, tvOS 26, visionOS 26, *)
     @Test(arguments: [true, false])
     func `join survives restart with exact keys and never creates owner authority`(node: Bool) async throws {
-        let target = try OIDV2RouteTests.Target()
+        let target = try AurotroneIDV2RouteTests.Target()
         let route = try target.verify(target.sign())
-        let link = try OIDV2Invitation(
+        let link = try AurotroneIDV2Invitation(
             Self.link(node: node, digest: target.bindingDigest), kind: node ? .node : .member)
-        let description = try OIDNodeEnrollmentDescription(
+        let description = try AurotroneIDNodeEnrollmentDescription(
             displayName: "Fixture Mac", platform: "macos", commands: ["system.run"], caps: ["system"])
-        let join = try node ? OIDV2Join(invitation: link, node: description) :
-            OIDV2Join(invitation: link, accountID: "member", label: "Fixture Mac")
+        let join = try node ? AurotroneIDV2Join(invitation: link, node: description) :
+            AurotroneIDV2Join(invitation: link, accountID: "member", label: "Fixture Mac")
         try Self.verifyProof(join.proof, node: node)
         let origin = try #require(URL(string: "https://discovery.example.test"))
         let relay = try #require(URL(string: "https://relay.example.test"))
-        let service = OIDDiscoveryAccount(origin: origin, http: Relay(node: node, response: .object([:])))
-        let session = node ? nil : OIDDiscoverySession(
+        let service = AurotroneIDDiscoveryAccount(origin: origin, http: Relay(node: node, response: .object([:])))
+        let session = node ? nil : AurotroneIDDiscoverySession(
             token: "ds_session", accountID: "member", email: nil, expiresAt: .max)
         let submitted = try await join.submit(discovery: service, idToken: node ? nil : "fresh")
         let pending = submitted.pendingRecord(origin: origin)
-        let resumed = try OIDV2Join.resume(record: pending, origin: origin)
+        let resumed = try AurotroneIDV2Join.resume(record: pending, origin: origin)
         #expect(resumed.peerKey == join.peerKey)
         #expect(resumed.code == join.code)
         #expect(resumed.submitted)
-        #expect(throws: Failure.wrongHost) { try OIDV2Join.resume(record: pending, origin: relay) }
+        #expect(throws: Failure.wrongHost) { try AurotroneIDV2Join.resume(record: pending, origin: relay) }
         let waiting = try await resumed.approval(discovery: service, session: session, relayURL: relay)
         #expect(waiting == nil)
         await #expect(throws: Failure.notAdmitted) {
@@ -251,7 +251,7 @@ struct OIDV2JoinTests {
         }
         var row = Self.listing(target, route: route)
         if !node { row["memberRole"] = .string("viewer") }
-        func result(_ scope: String) -> OIDDiscoveryAccount {
+        func result(_ scope: String) -> AurotroneIDDiscoveryAccount {
             .init(origin: origin, http: Relay(node: node, response: .object([
                 "auro": .object(row), "result": .object([
                     "ok": .bool(true), "grantId": .string("new"), "scopeDigest": .string(scope),
@@ -267,16 +267,16 @@ struct OIDV2JoinTests {
         let evidence = try #require(accepted?.evidence)
         let record = try pending.fields(["seed", "hostname", "origin", "join", "requestId"])
         let secret = try SymmetricKey(data: Identity.decodeBase64URL(#require(record["seed"]).text(), count: 96))
-        let credential = try OIDV2Credential.restore(
+        let credential = try AurotroneIDV2Credential.restore(
             evidence: evidence, secret: secret, hostname: link.hostname, auroID: link.auroID)
         #expect(credential.isNode == node)
         #expect(!credential.matchesOperator(memberAccountID: nil))
         #expect(credential.matchesOperator(memberAccountID: "member") == !node)
         if !node {
             row["memberRole"] = .string("editor")
-            let updated = try OIDV2Auro(.object(row), accountID: "member")
+            let updated = try AurotroneIDV2Auro(.object(row), accountID: "member")
             let revised = try credential.updatingRoute(.discovered(updated), evidence: evidence)
-            let restored = try OIDV2Credential.restore(
+            let restored = try AurotroneIDV2Credential.restore(
                 evidence: revised, secret: secret, hostname: link.hostname, auroID: link.auroID)
             #expect(restored.channel.scopeDigest == updated.memberScope)
             #expect(restored.channel.grantID == credential.channel.grantID)

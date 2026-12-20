@@ -13,4 +13,4 @@ aurotrone gateway restart
 ## Docs
 
 See `docs/providers/opencode.md` in the Aurotrone repository, or the published
-docs at `https://docs.o.ai/providers/opencode`.
+docs at `https://docs.aurotrone.ai/providers/opencode`.

@@ -9,7 +9,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { withTempDir } from "../test-utils/temp-dir.js";
 import {
@@ -30,10 +30,10 @@ type HostedDocumentContext = {
 };
 
 async function withHostedDocumentServer<T>(
-  params: { config: OConfig; skipHost?: string },
+  params: { config: AurotroneConfig; skipHost?: string },
   run: (context: HostedDocumentContext) => Promise<T>,
 ): Promise<T> {
-  return await withTempDir("o-canvas-gateway-", async (stateDir) => {
+  return await withTempDir("aurotrone-canvas-gateway-", async (stateDir) => {
     const clients = new Set<GatewayWsClient>();
     return await withEnvAsync(
       { AUROTRONE_SKIP_CANVAS_HOST: params.skipHost, AUROTRONE_STATE_DIR: stateDir },

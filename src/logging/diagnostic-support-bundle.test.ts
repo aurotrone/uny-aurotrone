@@ -23,7 +23,7 @@ async function expectZip() {
 }
 
 beforeEach(() => {
-  tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-support-bundle-"));
+  tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-support-bundle-"));
   outputPath = path.join(tempDir, "bundle.zip");
 });
 

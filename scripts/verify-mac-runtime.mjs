@@ -18,7 +18,7 @@ if (!runtimeArg || !expectedInfoPath) {
 const runtime = fs.realpathSync(runtimeArg);
 const bun = path.join(runtime, "bin/bun");
 const sqliteLibrary = path.join(runtime, "lib/libsqlite3.dylib");
-const packageRoot = path.join(runtime, "lib/node_modules/o");
+const packageRoot = path.join(runtime, "lib/node_modules/aurotrone");
 assert.deepEqual(
   fs.readdirSync(path.join(runtime, "bin")),
   ["bun"],
@@ -28,7 +28,7 @@ assert(
   fs.existsSync(path.join(packageRoot, "dist/control-ui/index.html")),
   "Bundled Control UI is missing",
 );
-assert(fs.existsSync(path.join(packageRoot, "o.mjs")), "Bundled CLI is missing");
+assert(fs.existsSync(path.join(packageRoot, "aurotrone.mjs")), "Bundled CLI is missing");
 assert(fs.existsSync(sqliteLibrary), "Bundled SQLite library is missing");
 const expected = JSON.parse(fs.readFileSync(expectedInfoPath, "utf8"));
 const actual = JSON.parse(fs.readFileSync(path.join(packageRoot, "dist/build-info.json"), "utf8"));
@@ -42,7 +42,7 @@ if (!process.versions.bun || fs.realpathSync(process.execPath) !== bun) {
 }
 
 const pin = JSON.parse(
-  fs.readFileSync(new URL("./lib/o-bun.json", import.meta.url), "utf8"),
+  fs.readFileSync(new URL("./lib/aurotrone-bun.json", import.meta.url), "utf8"),
 );
 const revision = execFileSync(bun, ["--revision"], { encoding: "utf8" }).trim();
 assert.equal(revision, pin.revision, "Bundled Bun revision does not match the pinned fork");
@@ -200,7 +200,7 @@ async function proveGitWorkerRuntime(home) {
   fs.mkdirSync(repository);
   for (const args of [
     ["init", "-q"],
-    ["config", "user.email", "proof@o.invalid"],
+    ["config", "user.email", "proof@aurotrone.invalid"],
     ["config", "user.name", "Aurotrone Proof"],
   ]) {
     execFileSync("/usr/bin/git", args, { cwd: repository, env: proofEnvironment(home) });
@@ -315,7 +315,7 @@ function proveBrowserSetupRuntime(home) {
   }
 }
 
-const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "o-runtime-proof-")));
+const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-runtime-proof-")));
 try {
   for (const key of Object.keys(process.env)) {
     if (key.startsWith("AUROTRONE_")) {
@@ -323,7 +323,7 @@ try {
     }
   }
   Object.assign(process.env, proofEnvironment(home));
-  const cli = path.join(packageRoot, "o.mjs");
+  const cli = path.join(packageRoot, "aurotrone.mjs");
   const versionOutput = execFileSync(bun, [cli, "--version"], {
     cwd: home,
     env: proofEnvironment(home),
@@ -463,13 +463,13 @@ export function createSqliteWorkerBackend(_input, { databasePath }) {
       `${nativeFirst ? "native-first" : "absent"}-${desktopSharingEnabled ?? "default"}`,
     );
     const stateDir = path.join(proofHome, "state");
-    const databasePath = path.join(stateDir, "state", "o.sqlite");
+    const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
     fs.mkdirSync(proofHome, { recursive: true });
     const coordinatorHash = createHash("sha256").update(databasePath).digest("hex").slice(0, 8);
     const coordinatorFiles = ["state-lifecycle", "gateway-lifecycle"].flatMap((family) => {
       const file = path.join(
         fs.realpathSync("/tmp"),
-        `o-state-locks-${process.getuid()}`,
+        `aurotrone-state-locks-${process.getuid()}`,
         `${family}.${coordinatorHash}.lock.sqlite`,
       );
       return [file, `${file}-journal`, `${file}-wal`, `${file}-shm`];

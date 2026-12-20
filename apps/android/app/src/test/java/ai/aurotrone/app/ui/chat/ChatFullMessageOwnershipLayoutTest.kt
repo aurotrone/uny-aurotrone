@@ -1,22 +1,22 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
-import ai.o.app.MainViewModel
-import ai.o.app.NodeApp
-import ai.o.app.NodeRuntime
-import ai.o.app.SecurePrefs
-import ai.o.app.chat.ChatComposerOwner
-import ai.o.app.chat.ChatController
-import ai.o.app.chat.ChatFullMessageState
-import ai.o.app.chat.ChatFullMessageUnavailable
-import ai.o.app.closeNodeRuntimeTestFixture
-import ai.o.app.gateway.GatewayEndpoint
-import ai.o.app.gateway.GatewaySession
-import ai.o.app.ui.design.AuroDesignTheme
-import ai.o.app.ui.design.AuroTheme
-import ai.o.wear.shared.WearMessage
-import ai.o.wear.shared.WearReplyText
-import ai.o.wear.shared.WearReplyTextStatus
-import ai.o.wear.shared.WearRpcMethod
+import ai.aurotrone.app.MainViewModel
+import ai.aurotrone.app.NodeApp
+import ai.aurotrone.app.NodeRuntime
+import ai.aurotrone.app.SecurePrefs
+import ai.aurotrone.app.chat.ChatComposerOwner
+import ai.aurotrone.app.chat.ChatController
+import ai.aurotrone.app.chat.ChatFullMessageState
+import ai.aurotrone.app.chat.ChatFullMessageUnavailable
+import ai.aurotrone.app.closeNodeRuntimeTestFixture
+import ai.aurotrone.app.gateway.GatewayEndpoint
+import ai.aurotrone.app.gateway.GatewaySession
+import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
+import ai.aurotrone.wear.shared.WearMessage
+import ai.aurotrone.wear.shared.WearReplyText
+import ai.aurotrone.wear.shared.WearReplyTextStatus
+import ai.aurotrone.wear.shared.WearRpcMethod
 import android.content.ClipboardManager
 import android.content.Context
 import android.graphics.Bitmap
@@ -299,8 +299,8 @@ class ChatFullMessageOwnershipLayoutTest {
     gateway.historyMessagesOverride =
       Json.parseToJsonElement(
         """[
-        {"role":"user","content":"Summarize the garden plan.","timestamp":1789776000000,"__o":{"id":"metadata-user"}},
-        {"role":"assistant","content":"Plant herbs in the sunny bed and keep the shaded corner for leafy greens.","timestamp":1789776060000,"model":"example/garden-model","usage":{"input":1200,"output":240,"cacheRead":800,"cacheWrite":120,"cost":{"total":0.012}},"__o":{"id":"metadata-answer"}}
+        {"role":"user","content":"Summarize the garden plan.","timestamp":1789776000000,"__aurotrone":{"id":"metadata-user"}},
+        {"role":"assistant","content":"Plant herbs in the sunny bed and keep the shaded corner for leafy greens.","timestamp":1789776060000,"model":"example/garden-model","usage":{"input":1200,"output":240,"cacheRead":800,"cacheWrite":120,"cost":{"total":0.012}},"__aurotrone":{"id":"metadata-answer"}}
       ]""",
       ) as JsonArray
     composeRule.runOnIdle { model.refreshChat() }
@@ -508,7 +508,7 @@ class ChatFullMessageOwnershipLayoutTest {
 
   @Test
   fun messageToolMirrorKeepsItsPreviewWithoutCanonicalRecovery() {
-    for (marker in listOf("oMessageToolMirror", "oStreamFallback")) {
+    for (marker in listOf("aurotroneMessageToolMirror", "aurotroneStreamFallback")) {
       gateway.historySyntheticMarker = marker
       gateway.historyMessageToolMirror = true
       refreshSelectedChat()
@@ -545,8 +545,8 @@ class ChatFullMessageOwnershipLayoutTest {
 
   @Test
   fun loadedReaderRetiresWhenItsPreviewBecomesAMessageToolMirror() {
-    for (marker in listOf("oMessageToolMirror", "oStreamFallback")) {
-      if (marker == "oStreamFallback") selectChat(FULL_MESSAGE_SECOND_CHAT)
+    for (marker in listOf("aurotroneMessageToolMirror", "aurotroneStreamFallback")) {
+      if (marker == "aurotroneStreamFallback") selectChat(FULL_MESSAGE_SECOND_CHAT)
       val before = gateway.fullReads.size
       gateway.historySyntheticMarker = marker
       viewAll().performClick()
@@ -1415,16 +1415,16 @@ class ChatFullMessageOwnershipLayoutTest {
         },
         JsonObject(valid + ("ok" to JsonPrimitive("true"))),
         JsonObject(valid + ("message" to JsonObject(validMessage + ("role" to JsonPrimitive("user"))))),
-        JsonObject(valid + ("message" to JsonObject(validMessage + ("__o" to buildJsonObject { put("id", JsonPrimitive("another-entry")) })))),
-        JsonObject(valid + ("message" to JsonObject(validMessage + ("__o" to buildJsonObject { put("id", JsonPrimitive(12)) })))),
+        JsonObject(valid + ("message" to JsonObject(validMessage + ("__aurotrone" to buildJsonObject { put("id", JsonPrimitive("another-entry")) })))),
+        JsonObject(valid + ("message" to JsonObject(validMessage + ("__aurotrone" to buildJsonObject { put("id", JsonPrimitive(12)) })))),
         JsonObject(valid + ("message" to JsonObject(validMessage + ("content" to JsonPrimitive(""))))),
-        JsonObject(valid + ("message" to JsonObject(validMessage + ("oMessageToolMirror" to buildJsonObject { put("toolName", JsonPrimitive("message")) })))),
+        JsonObject(valid + ("message" to JsonObject(validMessage + ("aurotroneMessageToolMirror" to buildJsonObject { put("toolName", JsonPrimitive("message")) })))),
         JsonObject(
           valid + (
             "message" to
               JsonObject(
                 validMessage + (
-                  "oStreamFallback" to
+                  "aurotroneStreamFallback" to
                     buildJsonObject {
                       put("source", JsonPrimitive("segment"))
                       put("itemId", JsonPrimitive("segment-qa"))
@@ -2106,7 +2106,7 @@ internal class FullMessageGateway : AutoCloseable {
 
   @Volatile var historyMessageToolMirror = false
 
-  @Volatile var historySyntheticMarker = "oMessageToolMirror"
+  @Volatile var historySyntheticMarker = "aurotroneMessageToolMirror"
 
   @Volatile var emitTruncationMarker = true
 
@@ -2260,7 +2260,7 @@ internal class FullMessageGateway : AutoCloseable {
                           buildJsonObject {
                             put("role", JsonPrimitive(historyAppendRole ?: if (index % 2 == 0) "user" else "assistant"))
                             put("content", JsonPrimitive(backgroundText(index)))
-                            put("__o", buildJsonObject { put("id", JsonPrimitive("background-$index")) })
+                            put("__aurotrone", buildJsonObject { put("id", JsonPrimitive("background-$index")) })
                           },
                         )
                       }
@@ -2357,7 +2357,7 @@ internal class FullMessageGateway : AutoCloseable {
       put(
         historySyntheticMarker,
         buildJsonObject {
-          if (historySyntheticMarker == "oStreamFallback") {
+          if (historySyntheticMarker == "aurotroneStreamFallback") {
             put("source", JsonPrimitive("segment"))
             put("itemId", JsonPrimitive("segment-qa"))
             put("replacementText", JsonPrimitive(text))
@@ -2440,7 +2440,7 @@ internal class FullMessageGateway : AutoCloseable {
       },
     )
     put(
-      "__o",
+      "__aurotrone",
       buildJsonObject {
         put("id", JsonPrimitive(FULL_MESSAGE_ENTRY))
         if (truncated && emitTruncationMarker) {

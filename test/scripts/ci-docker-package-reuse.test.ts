@@ -22,8 +22,8 @@ const sha = "a".repeat(40);
 function context(overrides: Partial<Context> = {}): Context {
   return {
     eventName: "pull_request",
-    repository: "o/o",
-    headRepository: "o/o",
+    repository: "aurotrone/aurotrone",
+    headRepository: "aurotrone/aurotrone",
     sha,
     runAttempt: 1,
     preflightOutputs: {
@@ -42,7 +42,7 @@ describe("same-run Docker package reuse", () => {
   it.each<{ name: string; env: Record<string, string>; expected: boolean }>([
     { name: "matching PR", env: {}, expected: true },
     { name: "retry", env: { GITHUB_RUN_ATTEMPT: "2" }, expected: false },
-    { name: "fork", env: { AUROTRONE_CI_HEAD_REPOSITORY: "someone/o" }, expected: false },
+    { name: "fork", env: { AUROTRONE_CI_HEAD_REPOSITORY: "someone/aurotrone" }, expected: false },
     { name: "different checkout", env: { GITHUB_SHA: "b".repeat(40) }, expected: false },
     {
       name: "unknown checkout",
@@ -169,7 +169,7 @@ describe("same-run Docker package reuse", () => {
     mkdirSync(directory);
     writeFileSync(output, "");
     writeFileSync(envFile, "");
-    writeFileSync(path.join(directory, "o-candidate.tgz"), corrupt ? "corrupt" : "package");
+    writeFileSync(path.join(directory, "aurotrone-candidate.tgz"), corrupt ? "corrupt" : "package");
     writeExecutable(path.join(bin, "sha256sum"), ["#!/bin/bash", 'shasum -a 256 "$@"']);
     const runContext = context({
       additionalNeeds: {

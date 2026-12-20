@@ -532,14 +532,14 @@ describe("Talk device and voice wake settings", () => {
     await waitForSolid(() =>
       expect(view.container.querySelector("textarea")?.value).toBe("aurotrone"),
     );
-    const configHost = view.container.querySelector("o-config-page");
+    const configHost = view.container.querySelector("aurotrone-config-page");
     const expectNotificationsBody = () => {
       const bodies = view.container.querySelectorAll(
         "#settings-communications-notifications .settings-group",
       );
       expect(bodies).toHaveLength(1);
       expect(bodies[0]?.textContent).toContain(t("configView.notifications.sendTest"));
-      expect(view.container.querySelector("o-config-page")).toBe(configHost);
+      expect(view.container.querySelector("aurotrone-config-page")).toBe(configHost);
       return bodies[0]!;
     };
     vi.useFakeTimers();
@@ -553,7 +553,7 @@ describe("Talk device and voice wake settings", () => {
     expect(view.container.querySelector("h1")?.textContent).toBe("Notifications");
     const notificationsBody = await waitForSolid(expectNotificationsBody);
     const expectDeparted = () => {
-      expect(view.container.querySelector("o-talk-settings, textarea")).toBeNull();
+      expect(view.container.querySelector("aurotrone-talk-settings, textarea")).toBeNull();
       expect(input.isConnected).toBe(false);
     };
     expectDeparted();
@@ -981,7 +981,7 @@ describe("Talk settings page revamp", () => {
         };
         flush();
         await waitForSolid(() => {
-          const picker = [...page.querySelectorAll<SelectPicker>("o-select-picker")].find(
+          const picker = [...page.querySelectorAll<SelectPicker>("aurotrone-select-picker")].find(
             (row) => row.params.options.some((item) => item.value === "media-understanding"),
           );
           expect(picker?.params.options[0]).toMatchObject({
@@ -1028,7 +1028,7 @@ describe("Talk settings page revamp", () => {
       flush();
     };
     const picker = () =>
-      [...page.querySelectorAll<SelectPicker>("o-select-picker")].find((row) =>
+      [...page.querySelectorAll<SelectPicker>("aurotrone-select-picker")].find((row) =>
         row.params.options.some((item) => item.value === "media-understanding"),
       );
     select("");
@@ -1085,7 +1085,7 @@ describe("Talk settings page revamp", () => {
       });
       page.configObject = { talk: { realtime: { mode: "stt-tts" } } };
       flush();
-      const picker = [...page.querySelectorAll<SelectPicker>("o-select-picker")].find(
+      const picker = [...page.querySelectorAll<SelectPicker>("aurotrone-select-picker")].find(
         (row) => row.params.options.some((item) => item.value === "media-understanding"),
       );
       expect(picker?.params.options[0]).toMatchObject({
@@ -1138,7 +1138,7 @@ describe("Talk settings page revamp", () => {
     page.configObject = config;
     flush();
     const picker = () =>
-      [...page.querySelectorAll<SelectPicker>("o-select-picker")].find((row) =>
+      [...page.querySelectorAll<SelectPicker>("aurotrone-select-picker")].find((row) =>
         row.params.options.some((item) => item.value === "media-understanding"),
       );
     await waitForSolid(() =>
@@ -1161,7 +1161,7 @@ describe("Talk settings page revamp", () => {
 
   it("offers the Talk transcription provider only when the Gateway schema has the key", async () => {
     const stt = (page: HTMLElement) =>
-      [...page.querySelectorAll<SelectPicker>("o-select-picker")].find((picker) =>
+      [...page.querySelectorAll<SelectPicker>("aurotrone-select-picker")].find((picker) =>
         picker.params.options.some((option) => option.value === "media-understanding"),
       );
     const schema = {
@@ -1347,7 +1347,7 @@ describe("Talk settings page revamp", () => {
       expect(modeCard()?.textContent).toContain(t("talkPage.transcription.title")),
     );
     expect(modeCard()?.textContent).toContain(t("talkPage.revamp.voice"));
-    const agent = [...page.querySelectorAll<SelectPicker>("o-select-picker")].find(
+    const agent = [...page.querySelectorAll<SelectPicker>("aurotrone-select-picker")].find(
       (picker) => picker.params.label === t("talkPage.revamp.agent"),
     );
     expect(agent?.params.options.map((option) => option.label)).toEqual([
@@ -1377,7 +1377,7 @@ describe("Talk settings page revamp", () => {
     });
     page.configObject = { talk: { realtime: { mode: "stt-tts" } } };
     const picker = () =>
-      [...page.querySelectorAll<SelectPicker>("o-select-picker")].find((candidate) =>
+      [...page.querySelectorAll<SelectPicker>("aurotrone-select-picker")].find((candidate) =>
         candidate.params.options.some((option) => option.value === "media-understanding"),
       );
     await waitForSolid(() => expect(picker()).toBeDefined());

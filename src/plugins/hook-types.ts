@@ -7,7 +7,7 @@ import type {
   ReplyDispatcher,
 } from "../auto-reply/reply/reply-dispatcher.types.js";
 import type { PrepareAssistantTranscriptMessage } from "../config/sessions/transcript-assistant-delivery.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { InstallPolicyRequestKind as PluginInstallRequestKind } from "../security/install-policy.js";
 import type {
   PluginHookAgentContext,
@@ -354,7 +354,7 @@ export type PluginHookBeforeDispatchResult = {
 
 export type PluginHookReplyDispatchContext = {
   dispatchKind?: PluginHookReplyDispatchKind;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   dispatcher: ReplyDispatcher;
   abortSignal?: AbortSignal;
   onReplyStart?: () => Promise<void> | void;

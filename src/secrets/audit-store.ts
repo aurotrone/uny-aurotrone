@@ -1,5 +1,5 @@
-import type { OStateDatabaseOptions } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { listSecretStoreEntries, readSecretStoreValue } from "./store/secret-store.js";
 
 export type PlaintextAssignment = {
@@ -9,7 +9,7 @@ export type PlaintextAssignment = {
 };
 
 export async function findSecretStoreRedactedValueFindings(params: {
-  database: OStateDatabaseOptions;
+  database: AurotroneStateDatabaseOptions;
   excludeNames?: ReadonlySet<string>;
 }) {
   const entries = await listSecretStoreEntries({
@@ -26,7 +26,7 @@ export async function findSecretStoreRedactedValueFindings(params: {
         name: entry.name,
         code: "PLACEHOLDER_VALUE" as const,
         severity: "error" as const,
-        file: params.database.path ?? resolveOStateSqlitePath(params.database.env),
+        file: params.database.path ?? resolveAurotroneStateSqlitePath(params.database.env),
         jsonPath: `secret_store_entries.${entry.name}`,
         message: `Secret store entry "${entry.name}" contains a redaction placeholder and is unavailable. Run aurotrone doctor --fix to repair a store-backed Gateway token; replace other entries with real credentials.`,
       },
@@ -36,7 +36,7 @@ export async function findSecretStoreRedactedValueFindings(params: {
 
 export async function findSecretStorePlaintextResidueFindings(params: {
   assignments: PlaintextAssignment[];
-  database: OStateDatabaseOptions;
+  database: AurotroneStateDatabaseOptions;
 }): Promise<
   Array<{
     code: "STORE_PLAINTEXT_RESIDUE";

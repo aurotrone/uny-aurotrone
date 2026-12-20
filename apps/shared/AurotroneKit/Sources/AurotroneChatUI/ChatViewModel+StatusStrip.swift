@@ -2,14 +2,14 @@ import Foundation
 
 /// A chat setting change that failed. It is the outcome of something the person just did, so it answers
 /// in the app's toast, never in the status strip.
-extension OChatViewModel {
+extension AurotroneChatViewModel {
     /// The permissions sheet and the "+" sheet show a failed change in their own footers while open; the
     /// toast waits for neither and doesn't repeat them.
     nonisolated static let permissionsSheetSurface = "permissions-sheet"
     nonisolated static let addSheetSurface = "add-sheet"
 
     /// Without a toast presenter (the Mac), the chat's error line keeps the message.
-    func postSettingChangeFailure(_ patch: OChatSessionSettingsPatch, otherwise: () -> Void) {
+    func postSettingChangeFailure(_ patch: AurotroneChatSessionSettingsPatch, otherwise: () -> Void) {
         #if os(iOS)
         let text: String
         let retry: @MainActor () -> Void
@@ -25,7 +25,7 @@ extension OChatViewModel {
                 self.toggleComposerWebSearch()
             }
         } else if case let .some(wanted) = patch.toolOverrides {
-            let wanted = wanted ?? OChatSessionToolOverrides()
+            let wanted = wanted ?? AurotroneChatSessionToolOverrides()
             text = wanted.skills != self.composerToolOverrides.skills
                 ? String(localized: "Couldn’t update skills.")
                 : String(localized: "Couldn’t update connectors.")
@@ -49,10 +49,10 @@ extension OChatViewModel {
     }
 
     /// The Web search state a tool-override patch asks for, when Web search is all it changes.
-    private func webSearchChange(in patch: OChatSessionSettingsPatch) -> Bool? {
+    private func webSearchChange(in patch: AurotroneChatSessionSettingsPatch) -> Bool? {
         guard case let .some(overrides) = patch.toolOverrides else { return nil }
         let current = self.composerToolOverrides
-        var others = overrides ?? OChatSessionToolOverrides()
+        var others = overrides ?? AurotroneChatSessionToolOverrides()
         others.webSearch = current.webSearch
         let wanted = overrides?.webSearch ?? self.composerCapabilityCatalog.webSearchBaseEnabled
         guard others == current, wanted != self.composerWebSearchEnabled else { return nil }

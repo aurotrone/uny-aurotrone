@@ -1,5 +1,5 @@
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveEnabledBundledManifestContractPlugins } from "./bundled-manifest-contract-plugins.js";
 import { sortPluginEntriesForAutoDetect } from "./plugin-entry-order.js";
 import { loadBundledPublicArtifactEntries } from "./public-artifact-factories.js";
@@ -9,7 +9,7 @@ import type {
 } from "./web-content-extractor-types.js";
 
 export function resolvePluginWebContentExtractors(params?: {
-  config?: OConfig;
+  config?: AurotroneConfig;
 }): PluginWebContentExtractorEntry[] {
   const extractors: PluginWebContentExtractorEntry[] = [];
   for (const plugin of resolveEnabledBundledManifestContractPlugins({

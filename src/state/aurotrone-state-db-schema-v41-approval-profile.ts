@@ -1,5 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
-import { ensureColumn, tableExists } from "./o-state-db-schema-helpers.js";
+import { ensureColumn, tableExists } from "./aurotrone-state-db-schema-helpers.js";
 
 export const stateApprovalProfileMigration = {
   version: 41,

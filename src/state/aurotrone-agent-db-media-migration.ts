@@ -5,22 +5,22 @@ import { configureSqlitePreSchemaPragmas } from "../infra/sqlite-wal.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import {
   AGENT_MEDIA_SCHEMA_VERSION,
-  type OAgentDatabaseOptions,
-} from "./o-agent-db-contract.js";
-import * as maintenanceAuthority from "./o-agent-db-lease.js";
-import { agentDatabaseIntegrityBeforeMutationSteps } from "./o-agent-db-schema-admission.js";
+  type AurotroneAgentDatabaseOptions,
+} from "./aurotrone-agent-db-contract.js";
+import * as maintenanceAuthority from "./aurotrone-agent-db-lease.js";
+import { agentDatabaseIntegrityBeforeMutationSteps } from "./aurotrone-agent-db-schema-admission.js";
 import {
   assertExistingAgentSchemaOwner,
   readExistingAgentSchemaMeta,
-} from "./o-agent-db-schema-helpers.js";
-import { ensureOAgentSchema } from "./o-agent-db-schema.js";
-import { assertSupportedAgentMigrationSchemas } from "./o-agent-db-session-migrations.js";
-import { resolveOAgentSqlitePath } from "./o-agent-db.paths.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "./o-state-db-contract.js";
+} from "./aurotrone-agent-db-schema-helpers.js";
+import { ensureAurotroneAgentSchema } from "./aurotrone-agent-db-schema.js";
+import { assertSupportedAgentMigrationSchemas } from "./aurotrone-agent-db-session-migrations.js";
+import { resolveAurotroneAgentSqlitePath } from "./aurotrone-agent-db.paths.js";
+import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "./aurotrone-state-db-contract.js";
 
-export function* migrateOAgentDatabaseToMediaPrerequisiteSchemaSteps(
+export function* migrateAurotroneAgentDatabaseToMediaPrerequisiteSchemaSteps(
   db: DatabaseSync,
-  options: OAgentDatabaseOptions & { integrityCheck?: "quick" | "full" },
+  options: AurotroneAgentDatabaseOptions & { integrityCheck?: "quick" | "full" },
 ): SqliteIntegrityOperation<void> {
   const targetVersion = AGENT_MEDIA_SCHEMA_VERSION - 1;
   const userVersion = readSqliteUserVersion(db);
@@ -28,11 +28,11 @@ export function* migrateOAgentDatabaseToMediaPrerequisiteSchemaSteps(
     return;
   }
   const agentId = normalizeAgentId(options.agentId);
-  const pathname = resolveOAgentSqlitePath({ ...options, agentId });
+  const pathname = resolveAurotroneAgentSqlitePath({ ...options, agentId });
   assertExistingAgentSchemaOwner(readExistingAgentSchemaMeta(db), agentId, pathname);
   assertSupportedAgentMigrationSchemas(db, pathname, userVersion);
   if (db.location()) {
-    maintenanceAuthority.invalidateOAgentDatabaseIntegrityBeforeMutation(pathname);
+    maintenanceAuthority.invalidateAurotroneAgentDatabaseIntegrityBeforeMutation(pathname);
   }
   yield* agentDatabaseIntegrityBeforeMutationSteps(db, agentId, pathname, {
     integrityCheck: options.integrityCheck,
@@ -40,7 +40,7 @@ export function* migrateOAgentDatabaseToMediaPrerequisiteSchemaSteps(
   configureSqlitePreSchemaPragmas(db, {
     busyTimeoutMs: AUROTRONE_SQLITE_BUSY_TIMEOUT_MS,
   });
-  ensureOAgentSchema(
+  ensureAurotroneAgentSchema(
     db,
     agentId,
     pathname,

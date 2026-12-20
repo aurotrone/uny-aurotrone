@@ -1,11 +1,11 @@
 import { createMemo, createSignal, onSettled, refresh } from "solid-js";
 import type { GatewayEventListener } from "../../api/gateway.ts";
-import { usesMembership } from "../../lib/o-id/membership.ts";
+import { usesMembership } from "../../lib/aurotrone-id/membership.ts";
 import type {
-  OIdPeopleLink,
-  OIdPublication,
-  OIdStatusResult,
-} from "../../lib/o-id/types.ts";
+  AurotroneIdPeopleLink,
+  AurotroneIdPublication,
+  AurotroneIdStatusResult,
+} from "../../lib/aurotrone-id/types.ts";
 import { projectGateway } from "../../lib/reactive/application.ts";
 import { useApplication } from "../../lib/reactive/context.ts";
 import { createTimeout } from "../../lib/reactive/timers.ts";
@@ -14,13 +14,13 @@ import {
   type SidebarIdentityMenuParams,
 } from "../app-sidebar-identity-menu.tsx";
 import {
-  AurotroneIdMenuEntries,
-  AurotroneIdMenuIdentity,
-  AurotroneIdSignOutEntries,
-  selectOIdMenuValue,
+  openAuroIdMenuEntries,
+  openAuroIdMenuIdentity,
+  openAuroIdSignOutEntries,
+  selectAurotroneIdMenuValue,
 } from "./account-menu.tsx";
 
-export function OIdIdentityMenu(props: SidebarIdentityMenuParams) {
+export function AurotroneIdIdentityMenu(props: SidebarIdentityMenuParams) {
   const context = useApplication();
   const gateway = projectGateway(context.gateway);
   const connection = createMemo(
@@ -35,7 +35,7 @@ export function OIdIdentityMenu(props: SidebarIdentityMenuParams) {
   const status = createMemo(
     async () =>
       connection()
-        ?.client.request<OIdStatusResult>("oId.status", {})
+        ?.client.request<AurotroneIdStatusResult>("aurotroneId.status", {})
         .catch(() => null) ?? null,
     { loadingValue: null },
   );
@@ -54,11 +54,11 @@ export function OIdIdentityMenu(props: SidebarIdentityMenuParams) {
     return createMemo(
       () =>
         current.channel === "local_operator"
-          ? owner.client.request<{ state: string }>("oId.reset", { action: "status" }).then(
+          ? owner.client.request<{ state: string }>("aurotroneId.reset", { action: "status" }).then(
               (result) => Boolean(result.state),
               () => false,
             )
-          : owner.client.request<{ pending: unknown }>("oId.enrollment.pending", {}).then(
+          : owner.client.request<{ pending: unknown }>("aurotroneId.enrollment.pending", {}).then(
               (result) => result.pending !== undefined,
               () => false,
             ),
@@ -74,7 +74,7 @@ export function OIdIdentityMenu(props: SidebarIdentityMenuParams) {
     }
     if (current.link.version === 2) {
       const refreshLink: GatewayEventListener = ({ event }) => {
-        if (event === "oId.people.changed") {
+        if (event === "aurotroneId.people.changed") {
           void refresh(status);
         }
       };
@@ -84,16 +84,16 @@ export function OIdIdentityMenu(props: SidebarIdentityMenuParams) {
     if (!current.owner || !current.link.linked || usesMembership(current.link)) {
       return null;
     }
-    const read = createMemo<OIdPublication | null>(
+    const read = createMemo<AurotroneIdPublication | null>(
       (previous) =>
         owner.client
-          .request<{ link: OIdPeopleLink }>("oId.people", {})
+          .request<{ link: AurotroneIdPeopleLink }>("aurotroneId.people", {})
           .then(({ link }) => link.publication ?? null)
           .catch(() => previous),
       { loadingValue: null },
     );
     const onGatewayEvent: GatewayEventListener = (event) => {
-      if (event.event === "oId.people.changed") {
+      if (event.event === "aurotroneId.people.changed") {
         void refresh(read);
       }
     };
@@ -108,11 +108,11 @@ export function OIdIdentityMenu(props: SidebarIdentityMenuParams) {
       return undefined;
     }
     return {
-      identity: AurotroneIdMenuIdentity(current),
-      entries: AurotroneIdMenuEntries(current, publication()?.(), copied, canManageDevices()),
-      signOut: AurotroneIdSignOutEntries(current),
+      identity: openAuroIdMenuIdentity(current),
+      entries: openAuroIdMenuEntries(current, publication()?.(), copied, canManageDevices()),
+      signOut: openAuroIdSignOutEntries(current),
       onSelect: (value: string) =>
-        selectOIdMenuValue(value, {
+        selectAurotroneIdMenuValue(value, {
           status: status(),
           deviceGateway: canManageDevices() ? context.gateway : undefined,
           client: context.gateway.snapshot.client,
@@ -121,7 +121,7 @@ export function OIdIdentityMenu(props: SidebarIdentityMenuParams) {
             setCopied(true);
             resetCopied.schedule();
           },
-          onKeysChanged: () => context.sidebarAttention.refreshOId(),
+          onKeysChanged: () => context.sidebarAttention.refreshAurotroneId(),
         }),
     };
   });

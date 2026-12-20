@@ -12,7 +12,7 @@ import {
   intersectOperatorModelPolicy,
   readOperatorModelPolicyMembership,
 } from "../agents/operator-model-policy.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createOperatorAuthorityInactiveError } from "../infra/operator-authority-error.js";
 import { getProcessGatewayPluginMetadataSnapshot } from "../plugins/current-plugin-metadata-state.js";
 import {
@@ -33,11 +33,11 @@ import {
   retainGatewayDeviceRevocation,
 } from "./device-revocation.js";
 import {
-  isOIdTunnelPrincipalCurrent,
+  isAurotroneIdTunnelPrincipalCurrent,
   snapshotTunnelPrincipal,
-  oIdSubjectRolePolicy,
-  type OIdTunnelPrincipal,
-} from "./o-id/tunnel-principal.js";
+  aurotroneIdSubjectRolePolicy,
+  type AurotroneIdTunnelPrincipal,
+} from "./aurotrone-id/tunnel-principal.js";
 import {
   decideOperatorAdmission,
   decideTurnGrant,
@@ -138,22 +138,22 @@ function prepareRunRolePolicy(
 export function captureChannelOperatorRunAuthority(input: {
   profileId: string;
   canonicalIdentity: AdmittedRunOperatorAuthority["canonicalIdentity"];
-  oIdAccountIds?: readonly string[];
+  aurotroneIdAccountIds?: readonly string[];
   recoveryReference?: UserChannelAuthorizationReference;
   channelOwner?: UserChannelIdentity;
-  oIdPrincipal?: OIdTunnelPrincipal;
+  aurotroneIdPrincipal?: AurotroneIdTunnelPrincipal;
   assignedRole: string | null;
   githubLogin?: string | null;
   scopes: readonly string[];
   gatewayAccessGrant: AdmittedRunOperatorAuthority["gatewayAccessGrant"];
-  getRuntimeConfig: () => OConfig;
+  getRuntimeConfig: () => AurotroneConfig;
   signal?: AbortSignal;
 }): AdmittedRunOperatorAuthority {
   const params = { ...input };
   const initialConfig = params.getRuntimeConfig();
   const metadata = getProcessGatewayPluginMetadataSnapshot();
   const role = structuredClone(
-    oIdSubjectRolePolicy(params.oIdPrincipal, () =>
+    aurotroneIdSubjectRolePolicy(params.aurotroneIdPrincipal, () =>
       resolveOperatorRolePolicyForAssignment(
         params.profileId,
         params.assignedRole,
@@ -171,7 +171,7 @@ export function captureChannelOperatorRunAuthority(input: {
   return createAdmittedRunOperatorAuthority({
     profileId: params.profileId,
     canonicalIdentity: params.canonicalIdentity,
-    oIdPrincipal: params.oIdPrincipal,
+    aurotroneIdPrincipal: params.aurotroneIdPrincipal,
     channelRecoverySource: params.recoveryReference
       ? { reference: params.recoveryReference, modelPolicy }
       : undefined,
@@ -183,7 +183,7 @@ export function captureChannelOperatorRunAuthority(input: {
     signal: params.signal,
     readCurrentRoleFacts: () => ({
       assignedRole: params.assignedRole,
-      oIdAccountIds: params.oIdAccountIds,
+      aurotroneIdAccountIds: params.aurotroneIdAccountIds,
       githubLogin: params.githubLogin ?? null,
       policy: role,
     }),
@@ -252,19 +252,19 @@ export async function prepareGatewayOperatorRunAuthority(
   const ingressPrincipal = client?.internal?.remoteIngressPrincipal;
   const isHttpOwner = () =>
     client?.internal?.syntheticClient === true &&
-    client.internal.oIdPrincipal?.kind === "owner" &&
-    client.internal.oIdPrincipal.authority !== undefined &&
+    client.internal.aurotroneIdPrincipal?.kind === "owner" &&
+    client.internal.aurotroneIdPrincipal.authority !== undefined &&
     client.authenticatedUserProfile?.profileId === GATEWAY_OWNER_PROFILE_ID &&
     params.hasCurrentClientAuthority?.() === true &&
-    isOIdTunnelPrincipalCurrent(client.internal.oIdPrincipal);
+    isAurotroneIdTunnelPrincipalCurrent(client.internal.aurotroneIdPrincipal);
   const isLinkedOwnerDevice = (currentActor: typeof actor) =>
     currentActor?.kind === "system" &&
-    client?.internal?.oIdPrincipal?.kind === "owner" &&
+    client?.internal?.aurotroneIdPrincipal?.kind === "owner" &&
     !client.internal.remoteIngressPrincipal &&
     !client.internal.syntheticClient &&
     Boolean(client.connId) &&
     Boolean(client.authenticatedUserProfile?.profileId) &&
-    isOIdTunnelPrincipalCurrent(client.internal.oIdPrincipal);
+    isAurotroneIdTunnelPrincipalCurrent(client.internal.aurotroneIdPrincipal);
   const isAuthenticatedOwner = (currentActor: typeof actor) =>
     client?.internal !== undefined &&
     (client.internal.authenticatedOperator === true || isHttpOwner()) &&
@@ -307,8 +307,8 @@ export async function prepareGatewayOperatorRunAuthority(
   if (!client || (actor?.kind !== "operator" && !authenticatedOwner)) {
     return undefined;
   }
-  const oIdPrincipal = client.internal?.oIdPrincipal
-    ? snapshotTunnelPrincipal(client.internal.oIdPrincipal)
+  const aurotroneIdPrincipal = client.internal?.aurotroneIdPrincipal
+    ? snapshotTunnelPrincipal(client.internal.aurotroneIdPrincipal)
     : undefined;
   const profileId =
     actor?.kind === "operator"
@@ -359,9 +359,9 @@ export async function prepareGatewayOperatorRunAuthority(
   const resolveAdmissionRole = (
     assignedRole: string | null,
     githubLogin: string | null,
-    cfg: OConfig,
+    cfg: AurotroneConfig,
   ) =>
-    oIdSubjectRolePolicy(oIdPrincipal, () =>
+    aurotroneIdSubjectRolePolicy(aurotroneIdPrincipal, () =>
       resolveOperatorRolePolicyForAssignment(
         profileId,
         assignedRole,
@@ -417,7 +417,7 @@ export async function prepareGatewayOperatorRunAuthority(
       params.hasCurrentClientAuthority?.() === false ||
       isSourceCurrent?.() === false ||
       !isGatewayCurrent() ||
-      (oIdPrincipal && !isOIdTunnelPrincipalCurrent(oIdPrincipal)) ||
+      (aurotroneIdPrincipal && !isAurotroneIdTunnelPrincipalCurrent(aurotroneIdPrincipal)) ||
       !roleScopesAllow({
         role: "operator",
         requestedScopes: scopes,
@@ -468,7 +468,7 @@ export async function prepareGatewayOperatorRunAuthority(
         : sourceAuthority?.gatewayAccessGrant;
     const admission = {
       profileId,
-      oIdPrincipal,
+      aurotroneIdPrincipal,
       scopes,
       gatewayAccessGrant: grant ? Object.freeze({ ...grant }) : grant,
       participationCeiling: params.invocationAuthority?.participationAuthority
@@ -556,7 +556,7 @@ export async function prepareGatewayHttpOperatorRunAuthority(
 ): Promise<PreparedGatewayOperatorRunAuthority | undefined> {
   const { client } = input;
   return client.authenticatedUserProfile?.profileId !== GATEWAY_OWNER_PROFILE_ID ||
-    client.internal?.oIdPrincipal
+    client.internal?.aurotroneIdPrincipal
     ? prepareGatewayOperatorRunAuthority(input)
     : admitOwnerCredential(client, input.context);
 }

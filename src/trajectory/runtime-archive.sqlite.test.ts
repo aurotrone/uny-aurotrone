@@ -13,9 +13,9 @@ import { trajectoryArchiveHandlers } from "../gateway/server-methods/sessions-tr
 import type { RespondFn } from "../gateway/server-methods/types.js";
 import * as durability from "../infra/directory-durability.js";
 import {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../state/o-agent-db.js";
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../state/aurotrone-agent-db.js";
 import { useSessionStoreTempDirs } from "../test-utils/session-state-cleanup.js";
 import { listTrajectoryArchiveRuns, readTrajectoryArchiveRun } from "./runtime-archive-read.js";
 import {
@@ -32,7 +32,7 @@ import {
   trajectoryEventBytes,
 } from "./runtime-store.test-support.js";
 
-const dirs = useSessionStoreTempDirs(afterAll, "o-trajectory-archive-");
+const dirs = useSessionStoreTempDirs(afterAll, "aurotrone-trajectory-archive-");
 const now = Date.parse("2026-07-26T00:00:00Z");
 const delay = 2 * 60 * 60 * 1000;
 
@@ -41,7 +41,7 @@ async function setup(encoding = "UTF-8") {
   const storePath = path.join(root, "agents", "main", "sessions", "sessions.json");
   const options = {
     agentId: "main",
-    path: path.join(root, "agents", "main", "agent", "o-agent.sqlite"),
+    path: path.join(root, "agents", "main", "agent", "aurotrone-agent.sqlite"),
   };
   if (encoding === "UTF-16le") {
     await mkdir(path.dirname(options.path), { recursive: true });
@@ -54,12 +54,12 @@ async function setup(encoding = "UTF-8") {
       { sessionId, updatedAt: 10 },
     );
   }
-  const database = openOAgentDatabase(options);
+  const database = openAurotroneAgentDatabase(options);
   return {
     options,
     storePath,
     db: database.db,
-    write: <T>(operation: () => T) => runOAgentWriteTransaction(operation, options),
+    write: <T>(operation: () => T) => runAurotroneAgentWriteTransaction(operation, options),
   };
 }
 
@@ -526,7 +526,7 @@ it("registers and acknowledges through the Gateway's admitted worker at the conf
     ]);
     expect(failure).toHaveBeenCalledWith(options.path + ".trajectories");
     expect(
-      openOAgentDatabase(options)
+      openAurotroneAgentDatabase(options)
         .db.prepare("SELECT COUNT(*) AS n FROM trajectory_runtime_events")
         .get()?.n,
     ).toBe(1);

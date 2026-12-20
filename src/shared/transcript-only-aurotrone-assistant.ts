@@ -4,7 +4,7 @@ import { MODEL_FALLBACK_NOTICE_KIND } from "./model-fallback-notice.js";
 
 export { AUROTRONE_TRANSCRIPT_ARTIFACT_PROVIDER } from "../../packages/agent-core/src/harness/session/transcript-model.js";
 
-export const AUROTRONE_TRANSCRIPT_ARTIFACT_API = "o-transcript" as const;
+export const AUROTRONE_TRANSCRIPT_ARTIFACT_API = "aurotrone-transcript" as const;
 export const AUROTRONE_DELIVERY_MIRROR_MODEL = "delivery-mirror" as const;
 export const SUBAGENT_COMPLETION_DIRECT_DELIVERY_KIND = "subagent-completion-direct" as const;
 export const AUTOMATION_RESULT_MODEL = "automation-result" as const;
@@ -27,12 +27,12 @@ const AUROTRONE_DELIVERY_MIRROR_KINDS = new Set([
   MODEL_FALLBACK_NOTICE_KIND,
 ]);
 
-function isODeliveryMirrorMarker(value: unknown): boolean {
+function isAurotroneDeliveryMirrorMarker(value: unknown): boolean {
   const kind = asOptionalRecord(value)?.kind;
   return typeof kind === "string" && AUROTRONE_DELIVERY_MIRROR_KINDS.has(kind);
 }
 
-export function isTranscriptOnlyOAssistantModel(provider: unknown, model: unknown): boolean {
+export function isTranscriptOnlyAurotroneAssistantModel(provider: unknown, model: unknown): boolean {
   return (
     provider === AUROTRONE_TRANSCRIPT_ARTIFACT_PROVIDER &&
     typeof model === "string" &&
@@ -40,25 +40,25 @@ export function isTranscriptOnlyOAssistantModel(provider: unknown, model: unknow
   );
 }
 
-export function isTranscriptOnlyOAssistantMessage(message: unknown): boolean {
+export function isTranscriptOnlyAurotroneAssistantMessage(message: unknown): boolean {
   const entry = asOptionalRecord(message);
   if (entry?.role !== "assistant") {
     return false;
   }
-  if (isTranscriptOnlyOAssistantModel(entry.provider, entry.model)) {
+  if (isTranscriptOnlyAurotroneAssistantModel(entry.provider, entry.model)) {
     return true;
   }
-  return isODeliveryMirrorMarker(entry.oDeliveryMirror);
+  return isAurotroneDeliveryMirrorMarker(entry.aurotroneDeliveryMirror);
 }
 
 export const STOPPED_PARTIAL_MODEL_TAG = "[Response interrupted]";
 
 export function isStoppedPartialMessage(message: unknown): boolean {
-  return asOptionalRecord(asOptionalRecord(message)?.oAbort)?.aborted === true;
+  return asOptionalRecord(asOptionalRecord(message)?.aurotroneAbort)?.aborted === true;
 }
 
 export function isExcludedFromModelReplay(message: unknown): boolean {
-  if (!isTranscriptOnlyOAssistantMessage(message)) {
+  if (!isTranscriptOnlyAurotroneAssistantMessage(message)) {
     return false;
   }
   const content = asOptionalRecord(message)?.content;
@@ -72,12 +72,12 @@ export function isExcludedFromModelReplay(message: unknown): boolean {
   );
 }
 
-export function isOMessageToolMirrorAssistantMessage(message: unknown): boolean {
+export function isAurotroneMessageToolMirrorAssistantMessage(message: unknown): boolean {
   const entry = asOptionalRecord(message);
-  return entry?.role === "assistant" && entry.oMessageToolMirror !== undefined;
+  return entry?.role === "assistant" && entry.aurotroneMessageToolMirror !== undefined;
 }
 
-export function isODeliveryMirrorAssistantMessage(message: unknown): boolean {
+export function isAurotroneDeliveryMirrorAssistantMessage(message: unknown): boolean {
   const entry = asOptionalRecord(message);
   return (
     entry?.role === "assistant" &&
@@ -86,7 +86,7 @@ export function isODeliveryMirrorAssistantMessage(message: unknown): boolean {
   );
 }
 
-export function isOAutomationResultMessage(message: unknown): boolean {
+export function isAurotroneAutomationResultMessage(message: unknown): boolean {
   const entry = asOptionalRecord(message);
   return (
     entry?.role === "assistant" &&
@@ -95,17 +95,17 @@ export function isOAutomationResultMessage(message: unknown): boolean {
   );
 }
 
-export function isOSubagentCompletionMirrorAssistantMessage(message: unknown): boolean {
+export function isAurotroneSubagentCompletionMirrorAssistantMessage(message: unknown): boolean {
   const entry = asOptionalRecord(message);
   if (
-    isOAutomationResultMessage(entry) &&
-    asOptionalRecord(entry?.oAutomation)?.kind === SUBAGENT_COMPLETION_RESULT_KIND
+    isAurotroneAutomationResultMessage(entry) &&
+    asOptionalRecord(entry?.aurotroneAutomation)?.kind === SUBAGENT_COMPLETION_RESULT_KIND
   ) {
     return true;
   }
   return (
-    isODeliveryMirrorAssistantMessage(entry) &&
-    asOptionalRecord(entry?.oDeliveryMirror)?.kind ===
+    isAurotroneDeliveryMirrorAssistantMessage(entry) &&
+    asOptionalRecord(entry?.aurotroneDeliveryMirror)?.kind ===
       SUBAGENT_COMPLETION_DIRECT_DELIVERY_KIND
   );
 }

@@ -40,7 +40,7 @@ it.each([
           extractMode: "text",
           config,
         });
-  const root = tempDirs.make("o-extractor-generation-");
+  const root = tempDirs.make("aurotrone-extractor-generation-");
   const bundledDir = path.join(root, "extensions");
   const pluginId = "fixture-extractor";
   const pluginDir = path.join(bundledDir, pluginId);

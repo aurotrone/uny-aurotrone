@@ -1,4 +1,4 @@
-const CAMPAIGN_SCHEMA = "o.release-validation-campaign/v1";
+const CAMPAIGN_SCHEMA = "aurotrone.release-validation-campaign/v1";
 const CAMPAIGN_LABEL = "release-validation";
 const FINDING_LABEL = "release-validation-finding";
 const CAMPAIGN_LABEL_COLOR = "0E8A16";
@@ -46,7 +46,7 @@ function validateBetaBody(body, { tag, stableTrain, releaseUrl, releaseCommit, g
     throw new Error("Release-validation campaign body exceeds the issue-body safety limit");
   }
 
-  const marker = `<!-- o-release-validation:${stableTrain} -->`;
+  const marker = `<!-- aurotrone-release-validation:${stableTrain} -->`;
   const requiredOnce = [
     marker,
     `- Current beta: [${tag}](${releaseUrl})`,
@@ -180,13 +180,13 @@ async function ensureLabel({ github, owner, repo, name, color, description }) {
 }
 
 function hasMarker(issue, stableTrain) {
-  return issue.body?.includes(`<!-- o-release-validation:${stableTrain} -->`);
+  return issue.body?.includes(`<!-- aurotrone-release-validation:${stableTrain} -->`);
 }
 
 function hasLegacyMarker(issue, stableTrain) {
   const escapedTrain = stableTrain.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
   return new RegExp(
-    `<!-- o-release-validation:${escapedTrain}-beta\\.[1-9]\\d* -->`,
+    `<!-- aurotrone-release-validation:${escapedTrain}-beta\\.[1-9]\\d* -->`,
     "u",
   ).test(issue.body ?? "");
 }

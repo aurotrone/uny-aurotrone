@@ -1,10 +1,10 @@
 import http, { createServer, type Server } from "node:http";
 import { Readable } from "node:stream";
-import { PlatformMessageNotDispatchedError } from "o/plugin-sdk/error-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import * as fetchRuntime from "o/plugin-sdk/fetch-runtime";
-import { awaitGateBeforeSettlement, withinTest } from "o/plugin-sdk/test-fixtures";
-import { withTimeout } from "o/plugin-sdk/time-runtime";
+import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import * as fetchRuntime from "aurotrone/plugin-sdk/fetch-runtime";
+import { awaitGateBeforeSettlement, withinTest } from "aurotrone/plugin-sdk/test-fixtures";
+import { withTimeout } from "aurotrone/plugin-sdk/time-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getQaBusState, pollQaBus, sendQaBusMessage } from "./bus-client.js";
 import { jsonServer as json, serve } from "./http.test-support.js";
@@ -12,12 +12,12 @@ import { jsonServer as json, serve } from "./http.test-support.js";
 const guardedFetchCalls = vi.hoisted(
   () =>
     [] as Array<
-      Parameters<typeof import("o/plugin-sdk/ssrf-runtime").fetchWithSsrFGuard>[0]
+      Parameters<typeof import("aurotrone/plugin-sdk/ssrf-runtime").fetchWithSsrFGuard>[0]
     >,
 );
 
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>();
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>();
   return {
     ...actual,
     fetchWithSsrFGuard: (params: Parameters<typeof actual.fetchWithSsrFGuard>[0]) => {

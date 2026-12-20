@@ -84,11 +84,11 @@ it("keeps injected paths independent of colliding local @ files", async () => {
 
 it("keeps Aurotrone ID keys out of file tools without hiding other state", async () => {
   const f = fixture();
-  const key = "o-id/gateway-v2.key";
-  const sibling = "o-id/status.json";
-  await fs.mkdir(f.file("o-id"));
+  const key = "aurotrone-id/gateway-v2.key";
+  const sibling = "aurotrone-id/status.json";
+  await fs.mkdir(f.file("aurotrone-id"));
   await fs.writeFile(f.file(key), "written");
-  const refused = /O ID identity key/;
+  const refused = /Aurotrone ID identity key/;
   await expect(f.read(key)).rejects.toThrow(refused);
   await expect(f.write(key, "changed")).rejects.toThrow(refused);
   await expect(f.edit(key)).rejects.toThrow(refused);
@@ -103,34 +103,34 @@ it("keeps Aurotrone ID keys out of file tools without hiding other state", async
   await f.write(sibling, "written");
   await f.edit(sibling);
   expect(await f.read(sibling)).toEqual(text("edited"));
-  expect(await f.list("o-id")).toEqual(text('"status.json"'));
+  expect(await f.list("aurotrone-id")).toEqual(text('"status.json"'));
 });
 
 it.each([
-  "o-id/endpoint.key",
-  "o-id/endpoint.key.next",
-  "o-id/gateway.key",
-  "o-id/gateway.key.next",
-  "o-id/gateway-v2.next.key",
-  "node-o-id/endpoint.key",
-  "node-o-id/v2/enrollment/ed25519.key",
-  "node-o-id/v2/enrollment/ml-dsa-87.key",
-  "node-o-id/v2/enrollment/endpoint.key",
+  "aurotrone-id/endpoint.key",
+  "aurotrone-id/endpoint.key.next",
+  "aurotrone-id/gateway.key",
+  "aurotrone-id/gateway.key.next",
+  "aurotrone-id/gateway-v2.next.key",
+  "node-aurotrone-id/endpoint.key",
+  "node-aurotrone-id/v2/enrollment/ed25519.key",
+  "node-aurotrone-id/v2/enrollment/ml-dsa-87.key",
+  "node-aurotrone-id/v2/enrollment/endpoint.key",
 ])("refuses to create %s even before setup", async (file) => {
   const f = fixture();
-  await expect(f.write(file, "changed")).rejects.toThrow(/O ID identity key/);
+  await expect(f.write(file, "changed")).rejects.toThrow(/Aurotrone ID identity key/);
   await expect(fs.stat(f.file(file))).rejects.toMatchObject({ code: "ENOENT" });
 });
 
 it.runIf(process.platform !== "win32")("checks Aurotrone ID key aliases", async () => {
   const f = fixture();
-  await fs.mkdir(f.file("o-id"));
-  await fs.writeFile(f.file("o-id/gateway-v2.key"), "written");
-  await fs.symlink("o-id/gateway-v2.key", f.file("alias"));
-  await fs.symlink("o-id", f.file("dir"));
-  await expect(f.read("alias")).rejects.toThrow(/O ID identity key/);
+  await fs.mkdir(f.file("aurotrone-id"));
+  await fs.writeFile(f.file("aurotrone-id/gateway-v2.key"), "written");
+  await fs.symlink("aurotrone-id/gateway-v2.key", f.file("alias"));
+  await fs.symlink("aurotrone-id", f.file("dir"));
+  await expect(f.read("alias")).rejects.toThrow(/Aurotrone ID identity key/);
   await expect(f.write("dir/gateway-v2.next.key", "changed")).rejects.toThrow(
-    /O ID identity key/,
+    /Aurotrone ID identity key/,
   );
   expect(await f.list("dir")).toEqual(text("(empty directory)"));
 });

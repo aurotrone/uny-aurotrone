@@ -18,7 +18,7 @@ Improves Talk playback, photo orientation, notification consent, and connections
 
 Adds inline audio/video playback and uploads, session dashboards, run telemetry, chat rewind/fork, a Settings repair assistant, and Wear instant Talk.
 
-Improves the working assistant, collapsible details, Skill Workshop flows, and generated images.
+Improves the working auro, collapsible details, Skill Workshop flows, and generated images.
 
 Fixes reconnect/session state, Talk transcripts, manual gateway ports, large-text onboarding, reduced motion, and Wear pairing/reply reliability.
 

@@ -1,9 +1,9 @@
 import { supportsThreadBindingSpawn } from "../../channels/conversation-resolution.js";
 import { resolveThreadBindingSpawnPolicy } from "../../channels/thread-bindings-policy.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 
 export function resolveSessionsSpawnThreadAvailability(opts?: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentChannel?: string;
   agentAccountId?: string;
 }) {

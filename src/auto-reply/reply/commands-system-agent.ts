@@ -19,7 +19,7 @@ export const handleSystemAgentCommand: CommandHandler = async (params, allowText
   }
   if (!params.command.isAuthorizedSender) {
     logVerbose(
-      `Ignoring /o from unauthorized sender: ${params.command.senderId || "<unknown>"}`,
+      `Ignoring /aurotrone from unauthorized sender: ${params.command.senderId || "<unknown>"}`,
     );
     return { shouldContinue: false };
   }

@@ -304,7 +304,7 @@ it.each(["chatgpt_business_usage_limit", "chatgpt_consumer_usage_limit"] as cons
     const restoreDialog = installDialogPolyfill();
     const initial: ComposerProps = {
       sessionKey: "agent:main:business-limit",
-      messages: [{ oRunError: { runId: "run-1", summary: "Usage limit reached" } }],
+      messages: [{ aurotroneRunError: { runId: "run-1", summary: "Usage limit reached" } }],
       runError: {
         kind,
         runId: "run-1",
@@ -542,7 +542,7 @@ describe("chat view notice integration", () => {
         "src/path-5.ts",
         "src/path-6.ts",
       ],
-      stagedResultRef: "refs/o/worker-results/claim-123",
+      stagedResultRef: "refs/aurotrone/worker-results/claim-123",
       totalCount: 9,
     };
 
@@ -573,8 +573,8 @@ describe("chat view notice integration", () => {
         (element) => element.textContent,
       );
       expect(commands).toEqual([
-        "git show 'refs/o/worker-results/claim-123:src/[path]-1.ts'",
-        "git checkout 'refs/o/worker-results/claim-123' -- ':(top,literal)src/[path]-1.ts'",
+        "git show 'refs/aurotrone/worker-results/claim-123:src/[path]-1.ts'",
+        "git checkout 'refs/aurotrone/worker-results/claim-123' -- ':(top,literal)src/[path]-1.ts'",
       ]);
       expect(
         notice.querySelector<HTMLButtonElement>('[aria-label="Copy cloud inspect command"]'),
@@ -587,7 +587,7 @@ describe("chat view notice integration", () => {
       rows[1]?.querySelectorAll<HTMLButtonElement>("button")[1]?.click();
       await Promise.resolve();
       expect(writeText).toHaveBeenCalledWith(
-        "git checkout 'refs/o/worker-results/claim-123' -- ':(top,literal)src/path-2.ts'",
+        "git checkout 'refs/aurotrone/worker-results/claim-123' -- ':(top,literal)src/path-2.ts'",
       );
 
       notice
@@ -605,7 +605,7 @@ describe("chat view notice integration", () => {
           customType: "cloud-workspace-conflict",
           details: {
             paths: [entryPath],
-            stagedResultRef: "refs/o/worker-results/claim-unsafe",
+            stagedResultRef: "refs/aurotrone/worker-results/claim-unsafe",
           },
         });
         expect(normalizedConflict).toBeDefined();

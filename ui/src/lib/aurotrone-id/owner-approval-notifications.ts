@@ -1,22 +1,22 @@
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
 import type { ApplicationGateway } from "../../app/gateway.ts";
 import { retryControlUiImport } from "../../app/stale-chunk-reload.ts";
-import { registerOIdEnglish } from "../../i18n/locales/en-o-id.ts";
+import { registerAurotroneIdEnglish } from "../../i18n/locales/en-aurotrone-id.ts";
 import { registerEnglishCatalog, t } from "../reactive/i18n.ts";
 import { showToast } from "../toast.ts";
-import { AurotroneIdUiError } from "./ui-error.ts";
+import { openAuroIdUiError } from "./ui-error.ts";
 
 export function bindOwnerApprovalNotifications(gateway: ApplicationGateway) {
-  registerEnglishCatalog(registerOIdEnglish);
+  registerEnglishCatalog(registerAurotroneIdEnglish);
   let disposed = false;
   let stop = () => {};
   const failed = (error: unknown) =>
-    showToast({ severity: "error", message: AurotroneIdUiError(error, "open").message });
+    showToast({ severity: "error", message: openAuroIdUiError(error, "open").message });
   const openDevices = (client: GatewayBrowserClient) => {
     if (disposed) {
       return;
     }
-    void retryControlUiImport(() => import("../../components/o-id/owner-devices-dialog.tsx"))
+    void retryControlUiImport(() => import("../../components/aurotrone-id/owner-devices-dialog.tsx"))
       .then(({ showOwnerDevicesDialog }) =>
         disposed ? undefined : showOwnerDevicesDialog({ client }),
       )
@@ -27,7 +27,7 @@ export function bindOwnerApprovalNotifications(gateway: ApplicationGateway) {
       return;
     }
     void retryControlUiImport(
-      () => import("../../components/o-id/owner-approval-dialog.tsx"),
+      () => import("../../components/aurotrone-id/owner-approval-dialog.tsx"),
     )
       .then(({ showOwnerApprovalDialog }) => {
         if (!disposed) {
@@ -47,9 +47,9 @@ export function bindOwnerApprovalNotifications(gateway: ApplicationGateway) {
           showToast({
             severity: "info",
             message: request.member
-              ? t("oId.approvalMemberClaim", { member: request.member.name })
-              : t("oId.approvalNotice"),
-            actionLabel: t("oId.approveNewDevice"),
+              ? t("aurotroneId.approvalMemberClaim", { member: request.member.name })
+              : t("aurotroneId.approvalNotice"),
+            actionLabel: t("aurotroneId.approveNewDevice"),
             durationMs: 30_000,
             onAction: () => openApproval(client),
           }),
@@ -57,10 +57,10 @@ export function bindOwnerApprovalNotifications(gateway: ApplicationGateway) {
           showToast({
             severity: "warning",
             message: device
-              ? t("oId.kitUsedNotice", { device })
-              : t("oId.kitUsedNoticeUnknown"),
-            description: t("oId.kitUsedNoticeBody"),
-            actionLabel: t("oId.yourDevices"),
+              ? t("aurotroneId.kitUsedNotice", { device })
+              : t("aurotroneId.kitUsedNoticeUnknown"),
+            description: t("aurotroneId.kitUsedNoticeBody"),
+            actionLabel: t("aurotroneId.yourDevices"),
             durationMs: 30_000,
             onAction: () => openDevices(client),
           }),
@@ -68,11 +68,11 @@ export function bindOwnerApprovalNotifications(gateway: ApplicationGateway) {
           showToast({
             severity: "info",
             message: use
-              ? t("oId.memberKitUsedNotice", { name: use.memberName })
-              : t("oId.memberDeviceAddedNotice"),
+              ? t("aurotroneId.memberKitUsedNotice", { name: use.memberName })
+              : t("aurotroneId.memberDeviceAddedNotice"),
             description: use
-              ? t("oId.memberKitUsedNoticeBody", { device: use.deviceLabel })
-              : t("oId.memberDeviceAddedNoticeBody"),
+              ? t("aurotroneId.memberKitUsedNoticeBody", { device: use.deviceLabel })
+              : t("aurotroneId.memberDeviceAddedNoticeBody"),
             durationMs: 30_000,
           }),
       );

@@ -28,7 +28,7 @@ import {
 } from "../config/io.js";
 import { resolveAgentModelPrimaryValue } from "../config/model-input.js";
 import { getRuntimeConfigWriteApplication } from "../config/runtime-write-application.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { whenAdmittedWizardSessionSettled } from "../gateway/server-methods/setup-admission.js";
 import * as setupExecution from "../gateway/server-methods/system-agent-execution.js";
@@ -37,12 +37,12 @@ import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-l
 import * as providerChoices from "../plugins/provider-auth-choices.js";
 import { createNonExitingRuntime } from "../runtime.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { WizardCancelledError } from "../wizard/prompts.js";
 import { activateSetupInference } from "./setup-inference-activate.js";
 import {
@@ -68,9 +68,9 @@ vi.mock("../commands/onboarding-plugin-install.js", async (importOriginal) => ({
 }));
 
 afterEach(async () => {
-  closeOAgentDatabasesForTest();
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
   tempDirs.cleanup();
   clearPluginMetadataLifecycleCaches();
   vi.unstubAllEnvs();
@@ -79,7 +79,7 @@ afterEach(async () => {
 
 describe("setup inference credential provider lifetime", () => {
   it("uses the bundled provider without persisting its default enablement", async () => {
-    await withOTestState({ label: "setup-provider-default" }, async (state) => {
+    await withAurotroneTestState({ label: "setup-provider-default" }, async (state) => {
       const id = "setup-default-provider";
       const dir = `bundled-fixture/${id}`;
       await state.writeJson(dir + "/package.json", {
@@ -87,7 +87,7 @@ describe("setup inference credential provider lifetime", () => {
         version: "1.0.0",
         aurotrone: { extensions: ["./index.cjs"] },
       });
-      await state.writeJson(dir + "/o.plugin.json", {
+      await state.writeJson(dir + "/aurotrone.plugin.json", {
         id,
         enabledByDefault: true,
         providers: [id],
@@ -103,7 +103,7 @@ describe("setup inference credential provider lifetime", () => {
       );
       vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", state.statePath("bundled-fixture"));
       try {
-        const run = (cfg: OConfig) =>
+        const run = (cfg: AurotroneConfig) =>
           withSetupProviderAuthMethod(
             {
               cfg,
@@ -138,7 +138,7 @@ describe("setup inference credential provider lifetime", () => {
   });
 
   it("lets a declined provider setup reach the wizard as a cancel", async () => {
-    await withOTestState({ label: "setup-provider-declined" }, async (state) => {
+    await withAurotroneTestState({ label: "setup-provider-declined" }, async (state) => {
       const id = "declined-setup";
       const pluginDir = state.path(id);
       const pluginPath = path.relative(state.stateDir, pluginDir);
@@ -148,7 +148,7 @@ describe("setup inference credential provider lifetime", () => {
         type: "commonjs",
         aurotrone: { extensions: ["./index.cjs"], setupEntry: "./index.cjs" },
       });
-      await state.writeJson(`${pluginPath}/o.plugin.json`, {
+      await state.writeJson(`${pluginPath}/aurotrone.plugin.json`, {
         id,
         providers: [id],
         configSchema: { type: "object", properties: {} },
@@ -175,7 +175,7 @@ describe("setup inference credential provider lifetime", () => {
           }] });
         } };`,
       );
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         plugins: {
           allow: [id],
           load: { paths: [pluginDir] },
@@ -220,7 +220,7 @@ describe("setup inference credential provider lifetime", () => {
   ] as const)(
     "materializes $flow model normalization with $profileCase profiles before retiring the provider",
     async ({ flow, profileCase }) => {
-      await withOTestState({ label: "setup-plan-lifetime" }, async (state) => {
+      await withAurotroneTestState({ label: "setup-plan-lifetime" }, async (state) => {
         const id = flow === "managed wizard" ? "managed-plan" : "guided-plan";
         const pluginDir = state.path(id);
         const pluginPath = path.relative(state.stateDir, pluginDir);
@@ -245,7 +245,7 @@ describe("setup inference credential provider lifetime", () => {
           type: "commonjs",
           aurotrone: { extensions: ["./index.cjs"], setupEntry: "./index.cjs" },
         });
-        await state.writeJson(`${pluginPath}/o.plugin.json`, {
+        await state.writeJson(`${pluginPath}/aurotrone.plugin.json`, {
           id,
           providers: [id],
           configSchema: { type: "object", properties: {} },
@@ -294,7 +294,7 @@ describe("setup inference credential provider lifetime", () => {
           } };
           `,
         );
-        const cfg: OConfig = {
+        const cfg: AurotroneConfig = {
           agents: { defaults: { model: { primary: "existing/model" } } },
           plugins: {
             allow: [id],
@@ -401,7 +401,7 @@ describe("setup inference credential provider lifetime", () => {
 });
 
 it("activates and restores setup credentials off-thread while preserving later neighboring writes", async () => {
-  await withOTestState({ label: "setup-auth-publication" }, async (state) => {
+  await withAurotroneTestState({ label: "setup-auth-publication" }, async (state) => {
     const profileId = "fixture:setup";
     const source: AuthProfileCredential = {
       type: "api_key",

@@ -2,8 +2,8 @@ import { readFile } from "node:fs/promises";
 import type {
   QaDockerFetchLike as FetchLike,
   QaDockerRunCommand as RunCommand,
-} from "o/plugin-sdk/qa-runtime";
-import { withTempDir } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/qa-runtime";
+import { withTempDir } from "aurotrone/plugin-sdk/test-env";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   MATRIX_QA_CLEANUP_TIMEOUT_MS,
@@ -73,7 +73,7 @@ async function withStartedMatrixHarness(
   verify: (params: { outputDir: string; result: MatrixQaHarnessResult }) => Promise<void> | void,
 ) {
   await withTempDir("matrix-qa-harness-", async (outputDir) => {
-    const result = await startMatrixQaHarness({ outputDir, repoRoot: "/repo/o" });
+    const result = await startMatrixQaHarness({ outputDir, repoRoot: "/repo/aurotrone" });
     await verify({ outputDir, result });
   });
 }
@@ -182,7 +182,7 @@ describe("matrix harness runtime", () => {
         },
       );
       expect(calls).toContain(
-        `docker compose -f ${outputDir}/docker-compose.matrix-qa.yml port matrix-qa-homeserver 8008 @/repo/o`,
+        `docker compose -f ${outputDir}/docker-compose.matrix-qa.yml port matrix-qa-homeserver 8008 @/repo/aurotrone`,
       );
       await result.restartService();
       expect(setTargetBaseUrl).toHaveBeenCalledWith("http://127.0.0.1:49153/");
@@ -194,7 +194,7 @@ describe("matrix harness runtime", () => {
     io.execCommand.mockImplementation(runCommands({}, calls));
     io.sleep.mockRejectedValue(new Error("health setup failed"));
     await withTempDir("matrix-qa-harness-", async (outputDir) => {
-      await expect(startMatrixQaHarness({ outputDir, repoRoot: "/repo/o" })).rejects.toThrow(
+      await expect(startMatrixQaHarness({ outputDir, repoRoot: "/repo/aurotrone" })).rejects.toThrow(
         "health setup failed",
       );
       expect(calls.filter((call) => call.includes("down --remove-orphans"))).toHaveLength(2);

@@ -1,8 +1,8 @@
 import {
   definePluginEntry,
-  type OPluginApi,
-  type OPluginServiceContextV2,
-} from "o/plugin-sdk/plugin-entry";
+  type AurotronePluginApi,
+  type AurotronePluginServiceContextV2,
+} from "aurotrone/plugin-sdk/plugin-entry";
 import { resolveImapConfig } from "./src/config.js";
 import { createImapState } from "./src/state.js";
 import { ImapAccountWatcher } from "./src/watcher.js";
@@ -14,7 +14,7 @@ export default definePluginEntry({
   name: "IMAP email trigger",
   description: "Dispatch authenticated incoming IMAP email to isolated agent sessions.",
   configSchema: imapConfigSchema,
-  register(api: OPluginApi) {
+  register(api: AurotronePluginApi) {
     if (api.registrationMode !== "full") {
       return;
     }
@@ -22,7 +22,7 @@ export default definePluginEntry({
     api.registerService({
       id: "imap-watch",
       apiVersion: 2,
-      start(context: OPluginServiceContextV2) {
+      start(context: AurotronePluginServiceContextV2) {
         if (context.scheduler.signal.aborted) {
           return;
         }

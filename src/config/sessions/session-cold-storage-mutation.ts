@@ -1,12 +1,12 @@
 import type { RetainedWorkerTransactionAdmission } from "../../infra/sqlite-worker-operation-settlement.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import { retainOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly.js";
-import { toAgentExecutionConstraints } from "../../state/o-agent-execution-scope.js";
+import { retainAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
+import { toAgentExecutionConstraints } from "../../state/aurotrone-agent-execution-scope.js";
 import {
-  captureOAgentDatabaseExecutionAsync,
-  supportsOAgentDatabaseExecution,
-} from "../../state/o-agent-execution.js";
-import type { AgentBackgroundWriteBudget } from "../../state/o-agent-write-admission.js";
+  captureAurotroneAgentDatabaseExecutionAsync,
+  supportsAurotroneAgentDatabaseExecution,
+} from "../../state/aurotrone-agent-execution.js";
+import type { AgentBackgroundWriteBudget } from "../../state/aurotrone-agent-write-admission.js";
 import { runSqliteTranscriptArchiveWorkerOperation } from "./session-accessor.sqlite-archive.js";
 import type { SqliteSessionReclamationDiagnostics } from "./session-accessor.sqlite-contract.js";
 import { publishCommittedSessionEntryRemoval } from "./session-accessor.sqlite-identity.js";
@@ -47,13 +47,13 @@ export async function runColdMutation(
   return await withSqliteMutationWorkerLifetime(
     plan.databaseOptions,
     async ({ assertCurrent: assertRequestCurrent, commitGate, signal }) => {
-      const execution = supportsOAgentDatabaseExecution(plan.databaseOptions)
-        ? await captureOAgentDatabaseExecutionAsync(
+      const execution = supportsAurotroneAgentDatabaseExecution(plan.databaseOptions)
+        ? await captureAurotroneAgentDatabaseExecutionAsync(
             plan.databaseOptions,
             toAgentExecutionConstraints(source.readIdentity),
           )
         : undefined;
-      let retained: ReturnType<typeof retainOAgentDatabaseReadOnly> | undefined;
+      let retained: ReturnType<typeof retainAurotroneAgentDatabaseReadOnly> | undefined;
       try {
         const assertOpeningCurrent = () => {
           assertRequestCurrent();
@@ -102,7 +102,7 @@ export async function runColdMutation(
             plan.databaseOptions,
             async () => {
               assertOpeningCurrent();
-              return retainOAgentDatabaseReadOnly(plan.databaseOptions);
+              return retainAurotroneAgentDatabaseReadOnly(plan.databaseOptions);
             },
             "session.reclamation.retain",
             undefined,

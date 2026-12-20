@@ -2,11 +2,11 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
 import type { AgentSandboxConfig } from "../config/types.agents-shared.js";
 import { createWarnLogCapture } from "../logging/test-helpers/warn-log-capture.js";
-import { closeOAgentDatabasesAsync } from "../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db.js";
 import { registerSandboxBackend, type SandboxBackendHandle } from "./sandbox/backend.js";
 import { createConfig as createCustodyConfig } from "./sandbox/context-custody.test-support.js";
 import { ensureSandboxWorkspaceForSession, resolveSandboxContext } from "./sandbox/context.js";
@@ -77,11 +77,11 @@ function createBackend(
   };
 }
 
-function sandboxConfig(backend: string, overrides: AgentSandboxConfig = {}): OConfig {
+function sandboxConfig(backend: string, overrides: AgentSandboxConfig = {}): AurotroneConfig {
   return createCustodyConfig({ backend, scope: "session", ...overrides });
 }
 
-function workspaceConfig(sandbox: AgentSandboxConfig): OConfig {
+function workspaceConfig(sandbox: AgentSandboxConfig): AurotroneConfig {
   return { agents: { defaults: { sandbox } } };
 }
 
@@ -110,8 +110,8 @@ function requiredConfig(storePath: string, backend: string, scope: "shared" | "s
 }
 
 function workspaceRequest(
-  config: OConfig,
-  workspaceDir = "/tmp/o-test",
+  config: AurotroneConfig,
+  workspaceDir = "/tmp/aurotrone-test",
   sessionKey = "agent:main:main",
 ) {
   return { config, workspaceDir, sessionKey };
@@ -131,14 +131,14 @@ async function createSandboxFixtureDir(prefix: string): Promise<string> {
 }
 
 beforeAll(async () => {
-  // o-temp-dir: allow canonical suite root is drained before removal
+  // aurotrone-temp-dir: allow canonical suite root is drained before removal
   sandboxFixtureRoot = await fs.mkdtemp(
-    path.join(await fs.realpath(os.tmpdir()), "o-sandbox-context-"),
+    path.join(await fs.realpath(os.tmpdir()), "aurotrone-sandbox-context-"),
   );
 });
 
 afterAll(async () => {
-  await closeOAgentDatabasesAsync(sandboxFixtureRoot);
+  await closeAurotroneAgentDatabasesAsync(sandboxFixtureRoot);
   await fs.rm(sandboxFixtureRoot, { recursive: true, force: true });
 });
 
@@ -177,7 +177,7 @@ describe("resolveSandboxContext", () => {
   );
 
   it("bypasses the selected main session in global scope", async () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       session: { scope: "global" },
       agents: {
         ownership: "explicit",
@@ -193,7 +193,7 @@ describe("resolveSandboxContext", () => {
         config: cfg,
         agentId: "main",
         sessionKey: "global",
-        workspaceDir: "/tmp/o-test",
+        workspaceDir: "/tmp/aurotrone-test",
       }),
     ).toBeNull();
   }, 15_000);
@@ -214,7 +214,7 @@ describe("resolveSandboxContext", () => {
       }),
     );
     using _ = backendFixture("required-backend", backendFactory);
-    const warnLogs = createWarnLogCapture("o-required-sandbox-workspace");
+    const warnLogs = createWarnLogCapture("aurotrone-required-sandbox-workspace");
 
     try {
       const sandbox = await resolveSandboxContext({
@@ -238,7 +238,7 @@ describe("resolveSandboxContext", () => {
   }, 15_000);
 
   it("treats main session aliases as main in non-main mode", async () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       session: { mainKey: "work" },
       agents: {
         defaults: {
@@ -287,7 +287,7 @@ describe("resolveSandboxContext", () => {
         execOverrides: { host: "node", node: "build-node", security: "allowlist" },
         sessionKey: "agent:worker:task",
         skillsSnapshot,
-        workspaceDir: "/tmp/o-test",
+        workspaceDir: "/tmp/aurotrone-test",
       });
 
       expect(result).toMatchObject({
@@ -313,7 +313,7 @@ describe("resolveSandboxContext", () => {
       const workspace = await ensureSandboxWorkspaceForSession({
         config: cfg,
         sessionKey: "agent:worker:task",
-        workspaceDir: "/tmp/o-test",
+        workspaceDir: "/tmp/aurotrone-test",
       });
       expect(workspace?.containerWorkdir).toBe("/runtime/workspace");
     } finally {
@@ -430,11 +430,11 @@ describe("resolveSandboxContext", () => {
     const result = await resolveSandboxContext({
       config: cfg,
       sessionKey: "agent:worker:podman",
-      workspaceDir: "/tmp/o-test",
+      workspaceDir: "/tmp/aurotrone-test",
     });
 
     expect(result?.backendId).toBe("podman");
-    const workspaceStat = await fs.stat("/tmp/o-test");
+    const workspaceStat = await fs.stat("/tmp/aurotrone-test");
     const expectedUser =
       workspaceStat.uid === 0 || workspaceStat.gid === 0
         ? undefined
@@ -504,7 +504,7 @@ describe("resolveSandboxContext", () => {
       backend: "ssh",
       scope: "session",
       workspaceAccess: "rw",
-      ssh: { target: "ssh.example.test", workspaceRoot: "/remote/o" },
+      ssh: { target: "ssh.example.test", workspaceRoot: "/remote/aurotrone" },
     });
 
     const result = await ensureSandboxWorkspaceForSession({
@@ -515,7 +515,7 @@ describe("resolveSandboxContext", () => {
 
     expect(result?.workspaceDir).toBe(workspaceDir);
     expect(result?.containerWorkdir).toMatch(
-      /^\/remote\/o\/o-ssh-workspace-[a-f0-9]{32}\/workspace$/,
+      /^\/remote\/aurotrone\/aurotrone-ssh-workspace-[a-f0-9]{32}\/workspace$/,
     );
     expect(result?.containerWorkdir).not.toBe("/workspace");
     expect(result?.skillsWorkspaceDir).toContain(

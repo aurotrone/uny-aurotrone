@@ -1,7 +1,7 @@
 import { assertCronSandboxStreamSourceInDatabase } from "../../cron/store/stream-source-admission.js";
 import { requestSqliteWorkerOperationAdmission } from "../../infra/sqlite-worker-operation-admission.js";
 import { captureNamespacedStateLeaseProcessOwner } from "../../infra/state-lease-process-owner.js";
-import { createOStateSchemaEnsurer } from "../../state/o-state-feature-schema-ensure.js";
+import { createAurotroneStateSchemaEnsurer } from "../../state/aurotrone-state-feature-schema-ensure.js";
 import type { WorkerWriteOperationContext } from "../../state/worker-operation-registry.js";
 import {
   readSandboxPersistentExecsInDatabase,
@@ -16,7 +16,7 @@ import {
   assertSandboxRegistryWorkspaceBinding,
 } from "./registry.kernel.js";
 
-const ensureSchema = createOStateSchemaEnsurer({
+const ensureSchema = createAurotroneStateSchemaEnsurer({
   table: "sandbox_persistent_execs",
   endMarker: "  ON sandbox_persistent_execs(source_identity, owner_key);\n",
   operationLabel: "sandbox.persistent-exec.schema.ensure",

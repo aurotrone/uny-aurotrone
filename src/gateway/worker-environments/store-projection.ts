@@ -520,7 +520,7 @@ function createWorkerEnvironmentProjectionRegistry() {
 }
 
 export const workerEnvironmentProjections = resolveGlobalSingleton(
-  Symbol.for("o.workerEnvironmentProjections"),
+  Symbol.for("aurotrone.workerEnvironmentProjections"),
   createWorkerEnvironmentProjectionRegistry,
   (owners) => owners.close(),
 );

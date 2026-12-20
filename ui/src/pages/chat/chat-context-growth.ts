@@ -24,7 +24,7 @@ export function contextGrowthSteps(messages: readonly unknown[]) {
   for (const message of messages) {
     const record = asNullableRecord(message);
     if (
-      asNullableRecord(record?.["__o"])?.kind === "compaction" ||
+      asNullableRecord(record?.["__aurotrone"])?.kind === "compaction" ||
       isContextCompactionMessage(message)
     ) {
       steps = [];

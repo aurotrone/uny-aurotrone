@@ -12,7 +12,7 @@ import {
 } from "../agents/run-termination.js";
 import { createTestConfigSnapshot } from "../commands/test-runtime-config-helpers.js";
 import * as configModule from "../config/config.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { unstubEnvsAndRestoreMocks } from "../test-utils/mock-cleanup.js";
 import {
   createSystemAgentSession,
@@ -191,9 +191,9 @@ describe("system-agent terminal failure cleanup", () => {
     runEmbeddedAgent: () => Promise<EmbeddedAgentRunResult>;
     guidance?: string;
   }>)("clears partial session state after $name", async ({ runEmbeddedAgent, guidance }) => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("o-turn-failure-"));
+    vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-turn-failure-"));
 
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { defaults: { model: { primary: "openai/gpt-5.5" } } },
     };
     const { binding } = await createSystemAgentVerifiedInferenceTestFixture(config);

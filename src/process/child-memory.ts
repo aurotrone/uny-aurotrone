@@ -90,7 +90,7 @@ type Watch = {
   limit: (observed: HostExecMemoryUsage, budget: HostExecMemoryBudget) => Promise<void>;
 };
 const owner = resolveGlobalSingleton(
-  Symbol.for("o.hostExecMemory"),
+  Symbol.for("aurotrone.hostExecMemory"),
   (): {
     budget?: HostExecMemoryBudget;
     watches: Set<Watch>;

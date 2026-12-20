@@ -4,7 +4,7 @@
 Run inside a disposable Linux machine with Podman, a Node/pnpm image, and two
 JSON {argv, env, extraCreateArgs} captures from baseline/candidate
 resolvePodmanSandboxCreatePolicy and buildSandboxCreateArgs. The
-captures must use /tmp, /var/tmp, /tmp/o-deps and builder HOME/XDG/store
+captures must use /tmp, /var/tmp, /tmp/aurotrone-deps and builder HOME/XDG/store
 settings; this driver does not copy their policy. The native lifecycle operations
 complement the production prune owner's reservation/TTL regressions, not replace
 them. No agent transcript database is opened by this storage experiment.
@@ -71,7 +71,7 @@ def measured(operation):
 
 def mounts(container):
     raw = engine("exec", container, "df", "-B1", "--output=target,size,used",
-                 "/tmp", "/var/tmp", "/tmp/o-deps", "/run")
+                 "/tmp", "/var/tmp", "/tmp/aurotrone-deps", "/run")
     return {target: {"capacityBytes": int(size), "usedBytes": int(used)}
             for target, size, used in (line.split() for line in raw.splitlines()[1:])}
 
@@ -110,10 +110,10 @@ def persistent_matrix(root, source, captures, image, pairs):
             if arm == "B":
                 assert {path: mount["capacityBytes"] for path, mount in before.items()} == {
                     "/tmp": 1024 ** 3, "/var/tmp": 256 * 1024 ** 2,
-                    "/tmp/o-deps": 4 * 1024 ** 3, "/run": 256 * 1024 ** 2}
+                    "/tmp/aurotrone-deps": 4 * 1024 ** 3, "/run": 256 * 1024 ** 2}
             output = engine("exec", container, "pnpm", "install", "--offline", "--no-frozen-lockfile",
                 "--config.optimistic-repeat-install=false", "--store-dir", env["PNPM_CONFIG_STORE_DIR"])
-            engine("exec", container, "cp", "-a", "/tmp/o-deps/.", "/workspace/store-snapshot")
+            engine("exec", container, "cp", "-a", "/tmp/aurotrone-deps/.", "/workspace/store-snapshot")
             dependency = workspace / "node_modules/fixture-dependency/data-0"
             fixtures[slot].update(before=before, installed=mounts(container),
                 inode=dependency.stat().st_ino, digest=hashlib.sha256(dependency.read_bytes()).hexdigest(),
@@ -128,7 +128,7 @@ def persistent_matrix(root, source, captures, image, pairs):
                 for position, slot in enumerate(slots):
                     fixture = fixtures[slot]
                     container, workspace = fixture["container"], fixture["workspace"]
-                    engine("exec", container, "cp", "-R", "/workspace/store-snapshot/.", "/tmp/o-deps")
+                    engine("exec", container, "cp", "-R", "/workspace/store-snapshot/.", "/tmp/aurotrone-deps")
                     occupied = mounts(container)
                     assert occupied == fixture["installed"]
                     pressure_before = {name: (pathlib.Path(f"/proc/pressure/{name}").read_text()
@@ -238,7 +238,7 @@ def main():
         run(["cp", "-a", "--reflink=always", str(source), str(workspace)])
         capture = captures[arm]
         argv = list(capture["argv"])
-        name = f"o-tmpfs-proof-{os.getpid()}-{label.lower()}"
+        name = f"aurotrone-tmpfs-proof-{os.getpid()}-{label.lower()}"
         argv[argv.index("--name") + 1] = name
         env = {**capture["env"], "CI": "1"}
         command = [*argv, *capture["extraCreateArgs"], "--user", f"{os.getuid()}:{os.getgid()}",
@@ -275,7 +275,7 @@ def main():
             _, restart = measured(lambda: engine("start", container))
             resumed = mounts(container)
             assert resumed == before, (before, resumed)
-            assert resumed["/tmp/o-deps"]["usedBytes"] == 0
+            assert resumed["/tmp/aurotrone-deps"]["usedBytes"] == 0
             assert dependency.stat().st_ino == stat.st_ino
             assert hashlib.sha256(dependency.read_bytes()).hexdigest() == digest
             assert (workspace / "setup-runs").read_text() == "setup\n"
@@ -291,7 +291,7 @@ def main():
             if arm == "B":
                 assert after["/tmp"]["capacityBytes"] == 1024 ** 3
                 assert after["/var/tmp"]["capacityBytes"] == 256 * 1024 ** 2
-                assert after["/tmp/o-deps"]["capacityBytes"] == 4 * 1024 ** 3
+                assert after["/tmp/aurotrone-deps"]["capacityBytes"] == 4 * 1024 ** 3
                 assert after["/run"]["capacityBytes"] == 256 * 1024 ** 2
             row = dict(label=label, arm=arm, before=before, after=after, resumed=resumed,
                        setup=setup, stop=stop, restart=restart, warm=warm,

@@ -44,11 +44,11 @@ interface RegistryServer {
 }
 
 function stateDir(env: ProbeEnv = process.env) {
-  return env.AUROTRONE_STATE_DIR || path.join(env.HOME ?? os.homedir(), ".o");
+  return env.AUROTRONE_STATE_DIR || path.join(env.HOME ?? os.homedir(), ".aurotrone");
 }
 
 function configPath(env: ProbeEnv = process.env) {
-  return env.AUROTRONE_CONFIG_PATH || path.join(stateDir(env), "o.json");
+  return env.AUROTRONE_CONFIG_PATH || path.join(stateDir(env), "aurotrone.json");
 }
 
 function readJson(file: string) {
@@ -279,9 +279,9 @@ export function parseDurationMs(value: string | undefined, fallback: string) {
 
 function createMatrixStateEnv(resourceDir: string): MatrixEnv {
   const home = fs.mkdtempSync(path.join(resourceDir, "home."));
-  const stateDir = path.join(home, ".o");
+  const stateDir = path.join(home, ".aurotrone");
   const workspaceDir = path.join(home, "workspace");
-  const configFile = path.join(stateDir, "o.json");
+  const configFile = path.join(stateDir, "aurotrone.json");
   fs.mkdirSync(stateDir, { recursive: true });
   fs.mkdirSync(workspaceDir, { recursive: true });
   return {
@@ -444,10 +444,10 @@ async function runCommand(command: string, args: readonly string[], options: Com
   }
 }
 
-async function installOPackage(prefix: string, env: MatrixEnv) {
+async function installAurotronePackage(prefix: string, env: MatrixEnv) {
   const packageTgz = env.AUROTRONE_CURRENT_PACKAGE_TGZ;
   assertProbe(packageTgz, "AUROTRONE_CURRENT_PACKAGE_TGZ is required");
-  const installLog = "/tmp/o-plugin-lifecycle-install.log";
+  const installLog = "/tmp/aurotrone-plugin-lifecycle-install.log";
   process.stdout.write("Installing mounted Aurotrone package...\n");
   await runCommand(
     "npm",
@@ -615,7 +615,7 @@ async function runPluginLifecycleMatrix() {
   const packTwo = `${packOwner}/two`;
   const packOld = `${packOwner}/old`;
   const packRenamed = `${packOwner}/renamed`;
-  const resourceDir = tempDirs.make("o-plugin-lifecycle-matrix-");
+  const resourceDir = tempDirs.make("aurotrone-plugin-lifecycle-matrix-");
   const npmPrefix = "/tmp/npm-prefix";
   const env = createMatrixStateEnv(resourceDir);
   const tarballV1 = path.join(resourceDir, "lifecycle-auro-1.0.0.tgz");
@@ -642,7 +642,7 @@ async function runPluginLifecycleMatrix() {
   fs.rmSync(npmPrefix, { recursive: true, force: true });
 
   try {
-    await installOPackage(npmPrefix, env);
+    await installAurotronePackage(npmPrefix, env);
     const entry = packageEntrypoint(npmPrefix);
     const matrixEnv: MatrixEnv = {
       ...env,

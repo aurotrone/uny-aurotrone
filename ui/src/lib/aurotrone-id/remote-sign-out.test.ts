@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { signOutOfRemoteOId } from "./remote-sign-out.ts";
+import { signOutOfRemoteAurotroneId } from "./remote-sign-out.ts";
 
 function loader(ok: boolean | "never answers", logoutUrl?: string) {
   const assign = vi.fn();
@@ -41,34 +41,34 @@ describe("remote account sign-out", () => {
     const logout =
       "https://id.example.test/logout?return_to=https%3A%2F%2Fauro.example.test%2F_loader%2F";
     const { assign, close } = loader(true, logout);
-    await signOutOfRemoteOId();
+    await signOutOfRemoteAurotroneId();
     expect(close).toHaveBeenCalledTimes(2);
     expect(assign).toHaveBeenCalledWith(logout);
   });
   it("reports refusal without navigating or claiming sign-out", async () => {
     const { assign } = loader(false);
-    await expect(signOutOfRemoteOId()).rejects.toThrow("could not finish sign-out");
+    await expect(signOutOfRemoteAurotroneId()).rejects.toThrow("could not finish sign-out");
     expect(assign).not.toHaveBeenCalled();
   });
   it("refuses when no loader owns this page", async () => {
     vi.stubGlobal("navigator", {});
-    await expect(signOutOfRemoteOId()).rejects.toThrow("remote session is unavailable");
+    await expect(signOutOfRemoteAurotroneId()).rejects.toThrow("remote session is unavailable");
   });
   it("still ends the issuer session after an unconfirmed Gateway revocation", async () => {
     const logout =
       "https://id.example.test/logout?return_to=https%3A%2F%2Fauro.example.test%2F_loader%2F";
     const { assign } = loader(false, logout);
-    await signOutOfRemoteOId();
+    await signOutOfRemoteAurotroneId();
     expect(assign).toHaveBeenCalledWith(logout);
   });
   it("rejects an invalid issuer handoff instead of leaving the promise unsettled", async () => {
     loader(true, "not a URL");
-    await expect(signOutOfRemoteOId()).rejects.toThrow("invalid sign-out address");
+    await expect(signOutOfRemoteAurotroneId()).rejects.toThrow("invalid sign-out address");
   });
   it("hands a tab whose loader never answers to the loader's issuer sign-out, without an error", async () => {
     vi.useFakeTimers();
     const { assign } = loader("never answers");
-    const signedOut = signOutOfRemoteOId();
+    const signedOut = signOutOfRemoteAurotroneId();
     await vi.advanceTimersByTimeAsync(10_000);
     await expect(signedOut).resolves.toBeUndefined();
     expect(assign).toHaveBeenCalledExactlyOnceWith("/_loader/?stay=1&end_issuer=1");

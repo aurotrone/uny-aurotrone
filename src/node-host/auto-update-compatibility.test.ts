@@ -13,12 +13,12 @@ import * as runtimePaths from "../daemon/runtime-paths.js";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
 import { resolveBundledNpmCommand } from "../infra/npm-command.js";
 import type { NpmSpecResolution } from "../infra/npm-registry-spec.js";
-import * as tmpODir from "../infra/tmp-o-dir.js";
+import * as tmpAurotroneDir from "../infra/tmp-aurotrone-dir.js";
 import { resolveNpmGlobalPrefixLayoutFromPrefix } from "../infra/update-npm-prefix.js";
 import type { prepareGitCandidateNodeRuntime } from "../infra/update-runner-git-node-preflight.js";
-import { preflightODatabaseSchemas } from "../state/o-database-preflight.js";
-import { snapshotPreflightSourceManifest } from "../state/o-database-preflight.test-support.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { preflightAurotroneDatabaseSchemas } from "../state/aurotrone-database-preflight.js";
+import { snapshotPreflightSourceManifest } from "../state/aurotrone-database-preflight.test-support.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { assertNodeRuntimeUpdateCompatible } from "./auto-update-compatibility.js";
 import { prepareNodeRuntimeUpdate } from "./auto-update-install.js";
 import {
@@ -56,9 +56,9 @@ vi.mock("../process/exec.js", async (importOriginal) => ({
 vi.mock("../infra/update-runner-git-node-preflight.js", () => ({
   prepareGitCandidateNodeRuntime: mocks.nodeRuntime,
 }));
-vi.mock("../state/o-database-preflight.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../state/o-database-preflight.js")>()),
-  preflightODatabaseSchemas: vi.fn(async () => ({ incompatible: [], indeterminate: [] })),
+vi.mock("../state/aurotrone-database-preflight.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../state/aurotrone-database-preflight.js")>()),
+  preflightAurotroneDatabaseSchemas: vi.fn(async () => ({ incompatible: [], indeterminate: [] })),
 }));
 
 const VERSION = nodeUpdateMetadata.version;
@@ -81,7 +81,7 @@ function expectNoNpm() {
 it.each(["2027.1.1-a.tgz", "2027.1.1-a.tar", "2027.1.1+a.TAR.GZ"])(
   "refuses archive-shaped node update version %s before package preparation",
   async (targetVersion) => {
-    const stateDir = tempDirs.make("o-node-version-");
+    const stateDir = tempDirs.make("aurotrone-node-version-");
     await expect(prepareNodeRuntimeUpdate({ targetVersion, stateDir })).rejects.toThrow(
       "exact published Aurotrone version",
     );
@@ -99,9 +99,9 @@ beforeEach(() => {
   mocks.nodeRuntime.mockResolvedValue({ env: {} });
   mocks.resolve.mockResolvedValue({ ok: true, metadata });
   mocks.pack.mockImplementation(async ({ cwd }: { cwd: string }) => {
-    const archivePath = path.join(cwd, "o.tgz");
+    const archivePath = path.join(cwd, "aurotrone.tgz");
     await writeCandidate(path.join(cwd, "package"));
-    await promisify(execFile)("tar", ["-czf", "o.tgz", "package"], { cwd });
+    await promisify(execFile)("tar", ["-czf", "aurotrone.tgz", "package"], { cwd });
     return { ok: true, archivePath, metadata };
   });
   mocks.command.mockRejectedValue(new Error("Unexpected external command"));
@@ -110,12 +110,12 @@ describe("candidate node runtime and database compatibility", () => {
   useNodeUpdateRuntime();
   let fixture: Awaited<ReturnType<typeof createCompatibilityFixture>>;
   beforeEach(async () => {
-    fixture = await createCompatibilityFixture(tempDirs.make("o-node-compat-"));
+    fixture = await createCompatibilityFixture(tempDirs.make("aurotrone-node-compat-"));
   });
   afterEach(() => vi.restoreAllMocks());
   function preflightResult(kind: "state" | "agent", status = "exact", code = 0, reason?: string) {
     return commandResult(
-      JSON.stringify({ schema: `o.${kind}-schema-preflight.v1`, status, reason }),
+      JSON.stringify({ schema: `aurotrone.${kind}-schema-preflight.v1`, status, reason }),
       code,
     );
   }
@@ -124,7 +124,7 @@ describe("candidate node runtime and database compatibility", () => {
     const stateDir = path.join(directory, "node-state");
     const packageRoot = path.join(directory, "candidate");
     await writeNodeUpdateCandidate(packageRoot);
-    const statePath = resolveOStateSqlitePath({ AUROTRONE_STATE_DIR: stateDir });
+    const statePath = resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: stateDir });
     await fs.mkdir(path.dirname(statePath), { recursive: true });
     const { DatabaseSync } = requireNodeSqlite();
     using database = new DatabaseSync(statePath);
@@ -185,7 +185,7 @@ describe("candidate node runtime and database compatibility", () => {
   describe("candidate node database compatibility", () => {
     it("preserves the inspection reason while refusing an unchecked database", async () => {
       const reason = "Directory $HOME is writable by group or others and has no sticky bit.";
-      vi.mocked(preflightODatabaseSchemas).mockResolvedValueOnce({
+      vi.mocked(preflightAurotroneDatabaseSchemas).mockResolvedValueOnce({
         incompatible: [],
         indeterminate: [{ kind: "state", path: fixture.statePath, reason }],
       });
@@ -212,7 +212,7 @@ describe("candidate node runtime and database compatibility", () => {
       const copiedPaths: string[] = [];
       mocks.command.mockImplementation(async (argv: string[]) => {
         const kind = copiedPaths.length === 0 ? "state" : "agent";
-        expect(argv).toContain(path.join(fixture.packageRoot, "o.mjs"));
+        expect(argv).toContain(path.join(fixture.packageRoot, "aurotrone.mjs"));
         expect(argv[argv.indexOf("database") + 1]).toBe(
           kind === "state" ? "preflight" : "preflight-agent",
         );
@@ -263,7 +263,7 @@ describe("Bun private node runtime installation", () => {
   const archive = Buffer.from("synthetic registry archive");
   const integrity = `sha512-${createHash("sha512").update(archive).digest("base64")}`;
   const registryUrl = "http://127.0.0.1:4873/";
-  const tarballUrl = `${registryUrl}o/-/o-${VERSION}.tgz`;
+  const tarballUrl = `${registryUrl}aurotrone/-/aurotrone-${VERSION}.tgz`;
   const fetchMock = vi.fn<typeof fetch>();
 
   function serveManifest(dist = { integrity, tarball: tarballUrl }) {
@@ -271,7 +271,7 @@ describe("Bun private node runtime installation", () => {
       Response.json({
         name: "aurotrone",
         version: VERSION,
-        aurotrone: metadata.packageO,
+        aurotrone: metadata.packageAurotrone,
         dist,
       }),
     );
@@ -293,7 +293,7 @@ describe("Bun private node runtime installation", () => {
   });
 
   it("prepares and retains a Bun generation without npm or user-global bins", async () => {
-    const stateDir = tempDirs.make("o-node-bun-");
+    const stateDir = tempDirs.make("aurotrone-node-bun-");
     serveManifest();
     mocks.command.mockImplementation(
       async (argv: string[], options: { env: NodeJS.ProcessEnv; cwd?: string }) => {
@@ -307,12 +307,12 @@ describe("Bun private node runtime installation", () => {
         }
         if (argv[0] === process.execPath && argv[1] === "add" && project && bin) {
           expect(argv).toEqual(expect.arrayContaining(["-g", "--trust"]));
-          const archiveSpec = argv.find((arg) => arg.startsWith("o@file:"));
+          const archiveSpec = argv.find((arg) => arg.startsWith("aurotrone@file:"));
           expect(archiveSpec).toBeDefined();
-          expect(await fs.readFile(archiveSpec!.slice("o@file:".length))).toEqual(archive);
+          expect(await fs.readFile(archiveSpec!.slice("aurotrone@file:".length))).toEqual(archive);
           const root = path.join(project, "node_modules", "aurotrone");
           await writeCandidate(root);
-          await fs.symlink(path.join(root, "o.mjs"), path.join(bin, "aurotrone"));
+          await fs.symlink(path.join(root, "aurotrone.mjs"), path.join(bin, "aurotrone"));
           return commandResult("installed");
         }
         throw new Error(`Unexpected external command: ${argv.join(" ")}`);
@@ -337,10 +337,10 @@ describe("Bun private node runtime installation", () => {
       expect(options.env.npm_config_min_release_age).toBeUndefined();
     }
     expect(await fs.realpath(path.join(candidate.runtimeRoot, "bin", "aurotrone"))).toBe(
-      path.join(candidate.packageRoot, "o.mjs"),
+      path.join(candidate.packageRoot, "aurotrone.mjs"),
     );
     expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
-      `${registryUrl}o/${VERSION}`,
+      `${registryUrl}aurotrone/${VERSION}`,
       tarballUrl,
     ]);
     mocks.command.mockClear();
@@ -352,11 +352,11 @@ describe("Bun private node runtime installation", () => {
 
   it.each([
     { integrity: metadata.integrity!, tarball: tarballUrl, error: "integrity mismatch" },
-    { integrity, tarball: "https://other.example/o.tgz", error: "registry origin" },
+    { integrity, tarball: "https://other.example/aurotrone.tgz", error: "registry origin" },
     { integrity: "sha256-unsupported", tarball: tarballUrl, error: "sha512 integrity" },
     { integrity: "", tarball: tarballUrl, error: "requested release and integrity" },
   ])("rejects $error before installing", async ({ error, ...dist }) => {
-    const stateDir = tempDirs.make("o-node-bun-invalid-");
+    const stateDir = tempDirs.make("aurotrone-node-bun-invalid-");
     serveManifest(dist);
     await expect(prepare(stateDir)).rejects.toThrow(error);
     expect(mocks.command).not.toHaveBeenCalled();
@@ -365,9 +365,9 @@ describe("Bun private node runtime installation", () => {
   });
 
   it("keeps npm metadata and packing on Windows under Bun", async () => {
-    const stateDir = tempDirs.make("o-node-bun-windows-");
-    const hostTmpDir = tmpODir.resolvePreferredOTmpDir();
-    vi.spyOn(tmpODir, "resolvePreferredOTmpDir").mockReturnValue(hostTmpDir);
+    const stateDir = tempDirs.make("aurotrone-node-bun-windows-");
+    const hostTmpDir = tmpAurotroneDir.resolvePreferredAurotroneTmpDir();
+    vi.spyOn(tmpAurotroneDir, "resolvePreferredAurotroneTmpDir").mockReturnValue(hostTmpDir);
     Object.defineProperty(process, "platform", { value: "win32" });
     mocks.pack.mockResolvedValue({ ok: false, error: "synthetic npm pack failure" });
     await expect(prepare(stateDir)).rejects.toThrow("synthetic npm pack failure");
@@ -395,7 +395,7 @@ describe("private node runtime installation", () => {
   });
 
   it("unpacks a verified generation once without changing the global runtime or live state", async () => {
-    const directory = tempDirs.make("o-node-install-");
+    const directory = tempDirs.make("aurotrone-node-install-");
     const globalPrefix = path.join(directory, "global");
     const globalRoot = path.join(
       resolveNpmGlobalPrefixLayoutFromPrefix(globalPrefix).globalRoot,
@@ -424,10 +424,10 @@ describe("private node runtime installation", () => {
     expect(candidate).toMatchObject({ version: VERSION, integrity: metadata.integrity });
     expect(await readPackage(candidate.packageRoot)).toMatchObject({ version: VERSION });
     expect(await readPackage(globalRoot)).toMatchObject({ version: "2026.9.17" });
-    await expectAbsent(path.join(stateDir, "state", "o.sqlite"));
+    await expectAbsent(path.join(stateDir, "state", "aurotrone.sqlite"));
     const env = mocks.command.mock.calls.find(([argv]) => argv.includes("install"))?.[1].baseEnv;
     expect(env.AUROTRONE_STATE_DIR).not.toBe(stateDir);
-    expect(env.AUROTRONE_CONFIG_PATH).toContain("o-node-update-");
+    expect(env.AUROTRONE_CONFIG_PATH).toContain("aurotrone-node-update-");
 
     mocks.pack.mockClear();
     mocks.command.mockClear();
@@ -449,7 +449,7 @@ describe("private node runtime installation", () => {
   it.each(["integrity", "state", "agent"] as const)(
     "rejects changed %s before installing anything",
     async (changed) => {
-      const stateDir = tempDirs.make("o-node-rejected-");
+      const stateDir = tempDirs.make("aurotrone-node-rejected-");
       if (changed === "integrity") {
         mocks.pack.mockResolvedValue({
           ok: true,
@@ -464,9 +464,9 @@ describe("private node runtime installation", () => {
           ok: true,
           metadata: {
             ...metadata,
-            packageO: {
+            packageAurotrone: {
               schemaVersions: {
-                ...nodeUpdateMetadata.packageO.schemaVersions,
+                ...nodeUpdateMetadata.packageAurotrone.schemaVersions,
                 [changed]: 999,
               },
             },
@@ -488,7 +488,7 @@ describe("private node runtime installation", () => {
     { ignoreScripts: "true", ran: false },
     { ignoreScripts: "false", ran: true },
   ])("honors npm ignore-scripts=$ignoreScripts", async ({ ignoreScripts, ran }) => {
-    const directory = tempDirs.make("o-node-scripts-");
+    const directory = tempDirs.make("aurotrone-node-scripts-");
     const trace = path.join(directory, "hook-ran");
     const ownScripts = path.join(directory, "own-scripts");
     vi.stubEnv("npm_config_ignore_scripts", ignoreScripts);
@@ -513,8 +513,8 @@ describe("private node runtime installation", () => {
            appendFileSync(${JSON.stringify(ownScripts)}, process.env.AUROTRONE_STATE_DIR + "\\n");`,
         );
       }
-      await promisify(execFile)("tar", ["-czf", "o.tgz", "package"], { cwd });
-      return { ok: true, archivePath: path.join(cwd, "o.tgz"), metadata };
+      await promisify(execFile)("tar", ["-czf", "aurotrone.tgz", "package"], { cwd });
+      return { ok: true, archivePath: path.join(cwd, "aurotrone.tgz"), metadata };
     });
     const stateDir = path.join(directory, "state");
     const candidate = await prepare(stateDir);
@@ -539,14 +539,14 @@ describe("private node runtime installation", () => {
       Object.defineProperty(process, "platform", { value: platform });
       return argv.at(-1) === "--version" ? commandResult("12.0.1") : await run?.(argv, options);
     });
-    await expect(prepare(tempDirs.make("o-node-refused-"))).rejects.toThrow(
+    await expect(prepare(tempDirs.make("aurotrone-node-refused-"))).rejects.toThrow(
       "npm 12.0.1 on Windows",
     );
     expect(mocks.command.mock.calls.some(([argv]) => argv.includes("-g"))).toBe(false);
   });
 
   it("leaves the current selection and old runtime intact when npm fails", async () => {
-    const stateDir = tempDirs.make("o-node-install-failure-");
+    const stateDir = tempDirs.make("aurotrone-node-install-failure-");
     const runtimeDir = path.join(stateDir, "node-runtime");
     const oldRoot = path.join(runtimeDir, "releases", "old");
     await fs.mkdir(oldRoot, { recursive: true });

@@ -12,9 +12,9 @@ import { SessionTranscriptColdError } from "./session-transcript-cold-error.js";
 
 export const MAX_COMPRESSED_EVENT_BYTES = 4 * 1024 * 1024;
 export type TranscriptPayloadAlias = "transcript_events" | "event" | "te" | "parent";
-const DECODE_FUNCTION = "o_transcript_payload_decode";
-const FIELD_FUNCTION = "o_transcript_payload_field";
-const FIELDS_FUNCTION = "o_transcript_payload_fields";
+const DECODE_FUNCTION = "aurotrone_transcript_payload_decode";
+const FIELD_FUNCTION = "aurotrone_transcript_payload_field";
+const FIELDS_FUNCTION = "aurotrone_transcript_payload_fields";
 const registeredDecoders = new WeakSet<DatabaseSync>();
 const utf8Decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
 type TranscriptFieldProjection = { name: string; path: string; number?: boolean };

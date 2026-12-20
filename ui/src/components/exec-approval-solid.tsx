@@ -129,7 +129,7 @@ function shortcutDecision(event: KeyboardEvent): ExecApprovalDecision | null {
 
 export type ExecApprovalFocusOrigin = {
   opener: HTMLElement | null;
-  pane: HTMLElementTagNameMap["o-chat-pane"] | null;
+  pane: HTMLElementTagNameMap["aurotrone-chat-pane"] | null;
 };
 type Methods = { show(origin?: ExecApprovalFocusOrigin): void };
 export type ExecApprovalElement = SolidBridgeElement<{ props?: ExecApprovalProps }, Methods> & {
@@ -138,7 +138,7 @@ export type ExecApprovalElement = SolidBridgeElement<{ props?: ExecApprovalProps
 const controls = new WeakMap<HTMLElement, Methods>();
 
 export const ExecApproval = defineSolidBridge<{ props?: ExecApprovalProps }, Methods>(
-  "o-exec-approval",
+  "aurotrone-exec-approval",
   (bridgeProps, host) => {
     host.style.display = "contents";
     const queue = () => bridgeProps.props?.queue ?? [];
@@ -198,7 +198,7 @@ export const ExecApproval = defineSolidBridge<{ props?: ExecApprovalProps }, Met
           return;
         }
         const opener = origin ? origin.opener : activeElement(host);
-        setFocusOrigin(origin ?? { opener, pane: opener?.closest("o-chat-pane") ?? null });
+        setFocusOrigin(origin ?? { opener, pane: opener?.closest("aurotrone-chat-pane") ?? null });
       },
     });
     Object.defineProperty(host, "dialogOpen", {
@@ -227,7 +227,7 @@ export const ExecApproval = defineSolidBridge<{ props?: ExecApprovalProps }, Met
       event.preventDefault();
       void decide?.(request.id, decision);
     };
-    let dialogRef: HTMLElementTagNameMap["o-modal-dialog"] | undefined;
+    let dialogRef: HTMLElementTagNameMap["aurotrone-modal-dialog"] | undefined;
     const handleCancel = (event: Event) => {
       const dialog = dialogRef;
       if (
@@ -256,7 +256,7 @@ export const ExecApproval = defineSolidBridge<{ props?: ExecApprovalProps }, Met
     return (
       <>
         {focusOrigin() && active() && bridgeProps.props ? (
-          <o-modal-dialog
+          <aurotrone-modal-dialog
             ref={(element) => {
               dialogRef = element;
             }}
@@ -301,7 +301,7 @@ export const ExecApproval = defineSolidBridge<{ props?: ExecApprovalProps }, Met
                 }}
               />
             </div>
-          </o-modal-dialog>
+          </aurotrone-modal-dialog>
         ) : undefined}
       </>
     );

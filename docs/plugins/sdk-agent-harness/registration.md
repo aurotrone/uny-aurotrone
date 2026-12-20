@@ -12,7 +12,7 @@ The registration call itself, and the two optional capabilities a registered har
 
 ## Register a harness
 
-**Import:** `o/plugin-sdk/agent-harness`
+**Import:** `aurotrone/plugin-sdk/agent-harness`
 
 For an ephemeral `/btw` answer, a native `runSideQuestion` hook can fork its own
 thread. A harness without a native fork can call
@@ -22,8 +22,8 @@ fork of the session and returns `kind: "handled"` with the answer. Return its
 the hook returns.
 
 ```typescript
-import type { AgentHarnessV2 } from "o/plugin-sdk/agent-harness";
-import { definePluginEntry } from "o/plugin-sdk/plugin-entry";
+import type { AgentHarnessV2 } from "aurotrone/plugin-sdk/agent-harness";
+import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
 
 const myHarness: AgentHarnessV2 = {
   id: "my-harness",
@@ -111,7 +111,7 @@ The published `AgentExecutorController`, `AgentExecutorBinding`, and
 been removed; it cannot resolve an active executor controller.
 
 A harness whose `reset` cannot settle required native work throws
-`AgentHarnessSessionCleanupError` from `o/plugin-sdk/agent-harness-runtime`.
+`AgentHarnessSessionCleanupError` from `aurotrone/plugin-sdk/agent-harness-runtime`.
 The host waits for the other cleanup callbacks, then rejects the reset before
 replacing the local session. Ordinary reset-hook errors remain best effort.
 Reply-driven resets use the same required-cleanup check before committing their
@@ -223,7 +223,7 @@ above until its service can enforce that boundary.
 Audit evidence follows the same boundary. Aurotrone can record registered plugin
 ownership and run admission, but it cannot claim an external native side effect
 from an ACP update or transcript. A side effect wholly inside that runtime is
-`unsupported` unless an adapter invokes an O-owned callback before the
+`unsupported` unless an adapter invokes an Aurotrone-owned callback before the
 action. Do not reconstruct the callback from native tool status events.
 
 ### Delegated execution

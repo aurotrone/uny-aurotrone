@@ -58,7 +58,7 @@ document.querySelector("#resource").textContent = response.contents[0].text;
   try {
     await using context = await browser.newContext();
     const page = await context.newPage();
-    await page.goto(`${gateway.origin}/__o__/mcp-app#${ticket}`);
+    await page.goto(`${gateway.origin}/__aurotrone__/mcp-app#${ticket}`);
     const app = page.frameLocator("iframe").frameLocator("iframe");
     await expect
       .poll(() => app.locator("#input, #result, #resource").allTextContents(), { timeout: 10_000 })

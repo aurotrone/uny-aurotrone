@@ -17,7 +17,7 @@ const CHECK_SCRIPT = "scripts/check-package-dist-imports.mjs";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function packageFixture(sources: Record<string, string>) {
-  const root = tempDirs.make("o-package-dist-imports-");
+  const root = tempDirs.make("aurotrone-package-dist-imports-");
   mkdirSync(join(root, "dist"));
   for (const [file, source] of Object.entries(sources)) {
     mkdirSync(dirname(join(root, "dist", file)), { recursive: true });

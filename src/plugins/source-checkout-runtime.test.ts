@@ -1,10 +1,10 @@
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { loadOPlugins } from "./loader.js";
+import { loadAurotronePlugins } from "./loader.js";
 
 describe("source checkout bundled plugin runtime", () => {
   it("loads enabled bundled plugins from source checkout", () => {
-    const registry = loadOPlugins({
+    const registry = loadAurotronePlugins({
       cache: false,
       onlyPluginIds: ["tokenjuice"],
       config: {

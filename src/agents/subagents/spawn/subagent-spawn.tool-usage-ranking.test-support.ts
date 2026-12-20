@@ -4,7 +4,7 @@ import { createDeferred, withinTest } from "../../../../test/helpers/promise.js"
 import { loadSessionEntry } from "../../../config/sessions/session-accessor.js";
 import * as toolUsage from "../../../config/sessions/tool-usage.js";
 import { seedAgentToolUsageRunForTest } from "../../../config/sessions/tool-usage.test-support.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { getReplyOperationSessionReader } from "../../../sessions/session-controller.session-reader.js";
 import {
   buildSystemPromptRouteKey,
@@ -31,7 +31,7 @@ import {
 } from "./subagent-spawn.production-boundary.test-support.js";
 
 type RankingSpawnOptions = NativePluginSpawnTestOptions & {
-  configure: (update: (config: OConfig) => OConfig) => Promise<void>;
+  configure: (update: (config: AurotroneConfig) => AurotroneConfig) => Promise<void>;
 };
 
 export function registerToolUsageRankingSpawnCase(options: RankingSpawnOptions) {

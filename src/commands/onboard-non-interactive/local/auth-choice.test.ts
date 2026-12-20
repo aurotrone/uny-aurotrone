@@ -7,7 +7,7 @@ import {
   createAuthProfileStoreFixture,
 } from "../../../agents/auth-profiles/credential-fixtures.test-support.js";
 import * as authProfileStore from "../../../agents/auth-profiles/store-runtime.js";
-import type { OConfig } from "../../../config/config.js";
+import type { AurotroneConfig } from "../../../config/config.js";
 import { resolveAgentModelPrimaryValue } from "../../../config/model-input.js";
 import type { ModelDefinitionConfig, ModelProviderConfig } from "../../../config/types.models.js";
 import * as fetchGuard from "../../../infra/net/fetch-guard.js";
@@ -27,7 +27,7 @@ const {
   resolveManifestProviderAuthChoices,
   resolveDeprecatedProviderInstallCatalogEntry,
 } = vi.hoisted(() => ({
-  writeWizardConfigFile: vi.fn(async (config: OConfig) => ({
+  writeWizardConfigFile: vi.fn(async (config: AurotroneConfig) => ({
     path: "/tmp/aurotrone.json",
     nextConfig: config,
   })),
@@ -87,7 +87,7 @@ function createRuntime() {
 const target = { agentId: "main", agentDir: "/tmp/main-agent", workspaceDir: "/tmp/workspace" };
 
 let runtime: ReturnType<typeof createRuntime>;
-let nextConfig: OConfig;
+let nextConfig: AurotroneConfig;
 type ChoiceParams = Parameters<typeof applyNonInteractiveAuthChoice>[0];
 
 function applyChoice(params: Partial<ChoiceParams>) {
@@ -108,7 +108,7 @@ function applyCustom(opts: ChoiceParams["opts"] = {}, config = nextConfig) {
   return applyChoice({ nextConfig: config, opts: { customBaseUrl, ...opts } });
 }
 
-function localConfig(settings: Partial<ModelProviderConfig> = {}, id = "local"): OConfig {
+function localConfig(settings: Partial<ModelProviderConfig> = {}, id = "local"): AurotroneConfig {
   return { models: { providers: { [id]: { baseUrl: customBaseUrl, models: [], ...settings } } } };
 }
 
@@ -127,7 +127,7 @@ function applyManual(opts: ChoiceParams["opts"], config = nextConfig) {
   return applyCustom({ customModelId: "local-large", secretInputMode: "ref", ...opts }, config);
 }
 
-function provider(config: OConfig | null, id = "custom-models-custom-local") {
+function provider(config: AurotroneConfig | null, id = "custom-models-custom-local") {
   return config?.models?.providers?.[id];
 }
 
@@ -142,7 +142,7 @@ function expectCleanRuntime() {
   expect(runtime.exit).not.toHaveBeenCalled();
 }
 
-function expectDiscovered(config: OConfig | null, apiKey: ModelProviderConfig["apiKey"]) {
+function expectDiscovered(config: AurotroneConfig | null, apiKey: ModelProviderConfig["apiKey"]) {
   expect(provider(config, "local")?.models).toEqual([
     expect.objectContaining({ id: "discovered-chat" }),
   ]);
@@ -345,7 +345,7 @@ describe("applyNonInteractiveAuthChoice", () => {
         expect(JSON.stringify(runtime.log.mock.calls)).not.toContain(discoveryKey);
       };
       if (typeof apiKey === "object" && apiKey.source === "file") {
-        await withTempDir("o-discovery-key-", run);
+        await withTempDir("aurotrone-discovery-key-", run);
       } else {
         await run();
       }
@@ -427,7 +427,7 @@ describe("applyNonInteractiveAuthChoice", () => {
   it("reuses an anonymous Azure resource suffix for both discovery and persistence", async () => {
     const resource = "https://fixture.services.ai.azure.com";
     const storedUrl = `${resource}/openai/v1`;
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       models: {
         providers: {
           local: { baseUrl: customBaseUrl, models: [] },
@@ -739,7 +739,7 @@ describe("applyNonInteractiveAuthChoice", () => {
   );
 
   it("warns before dispatching a legacy replacement", async () => {
-    const resolvedConfig: OConfig = { agents: { defaults: { workspace: "/tmp/resolved" } } };
+    const resolvedConfig: AurotroneConfig = { agents: { defaults: { workspace: "/tmp/resolved" } } };
     const warning = 'Auth choice "claude-cli" is deprecated; using Fixture Provider setup instead.';
     resolveManifestDeprecatedProviderAuthChoice.mockImplementation((choice, scope) =>
       choice === "claude-cli" &&

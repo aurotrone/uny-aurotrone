@@ -32,9 +32,9 @@ import { getUpdateRun } from "../../infra/update-run-ledger.js";
 import { defaultRuntime } from "../../runtime.js";
 import { runRegisteredCli } from "../../test-utils/command-runner.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { registerUpdateCli } from "../update-cli.js";
 import * as shared from "./shared.js";
 import { withUpdateCommandExecutor } from "./update-command-executor.js";
@@ -49,14 +49,14 @@ vi.mock("./shared.js", async (original) => ({
 vi.mock("./update-command-finalize.js", () => ({ updateFinalizeCommand: mocks.finalize }));
 
 const fixtures = createPackageActivationLifetimeFixture();
-let state: OTestState;
+let state: AurotroneTestState;
 let root: string;
 let env: KillSweepChildEnv;
 beforeEach(async () => {
   vi.clearAllMocks();
   ({ root, childGuardEnv: env } = fixtures.setup());
   vi.mocked(runtimeWorker.resolveRuntimeWorkerUrl).mockRestore();
-  state = await createOTestState({
+  state = await createAurotroneTestState({
     label: "publication-kill",
     env: { AUROTRONE_UPDATE_RUN_ID: undefined },
   });
@@ -78,9 +78,9 @@ afterEach(async () => {
 });
 
 type Killed = Awaited<ReturnType<typeof runSwitch>>;
-const anchored = (name: string) => `lib/node_modules/.o.package-activation/${name}`;
+const anchored = (name: string) => `lib/node_modules/.aurotrone.package-activation/${name}`;
 const waiting = `rename ${anchored("candidate")} -> ${anchored("previous")}`;
-const displaced = `rename lib/node_modules/o -> ${anchored("previous")}`;
+const displaced = `rename lib/node_modules/aurotrone -> ${anchored("previous")}`;
 const read = (slot: string) =>
   openPackageActivationJournal(resolvePackageActivationAnchor(slot), { readOnly: true }).read();
 
@@ -99,7 +99,7 @@ async function settleByNextUpdate(killed: Killed) {
   expect(() => assertNoPendingPackageActivation(killed.slot)).not.toThrow();
   expect(fs.existsSync(resolvePackageActivationAnchor(killed.slot))).toBe(false);
   expect(fs.realpathSync(path.join(killed.prefix, "bin", "aurotrone"))).toBe(
-    path.join(killed.slot, "o.mjs"),
+    path.join(killed.slot, "aurotrone.mjs"),
   );
   const warning = step?.warnings?.[0] ?? "";
   return {
@@ -294,7 +294,7 @@ describe.skipIf(process.platform === "win32")("next update after a killed public
       name: "the installed package changed",
       refusal: new RegExp(`${unresumable}Package publication object changed`, "u"),
       control: then((killed) =>
-        fs.appendFileSync(path.join(killed.slot, "o.mjs"), "// edit\n"),
+        fs.appendFileSync(path.join(killed.slot, "aurotrone.mjs"), "// edit\n"),
       ),
     },
     {

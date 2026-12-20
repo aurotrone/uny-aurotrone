@@ -12,7 +12,7 @@ import {
 } from "../../extensions/matrix/src/matrix/sdk/idb-persistence.test-helpers.js";
 import { onWorkerRequestMetrics } from "../../src/infra/worker-request-diagnostics.js";
 import { createPluginStateKeyedStoreV2 } from "../../src/plugin-state/plugin-state-store.js";
-import { closeOStateDatabaseAsync } from "../../src/state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../../src/state/aurotrone-state-db.js";
 import { startCollectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sampling.ts";
 import { parseStrictIntegerOption } from "../lib/strict-integer-option.ts";
 
@@ -108,7 +108,7 @@ try {
   unsubscribe();
   lifetime.abort();
   inspector.disconnect();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   for (const account of accounts) {
     await clearAllIndexedDbState({ databasePrefix: account.databasePrefix });
   }

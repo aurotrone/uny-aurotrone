@@ -146,7 +146,7 @@ function requireRuntimePairScenario(scenario: unknown, index: number) {
   if (!isRecord(aurotrone) || !isRecord(codex)) {
     throw new Error(`${label} is missing a canonical runtime cell`);
   }
-  if (o.runtime !== "aurotrone" || codex.runtime !== "codex") {
+  if (aurotrone.runtime !== "aurotrone" || codex.runtime !== "codex") {
     throw new Error(`${label} has mismatched canonical runtime cells`);
   }
 
@@ -170,7 +170,7 @@ function requireRuntimePairScenario(scenario: unknown, index: number) {
 
   if (
     scenario.status === "skip" &&
-    o.status === "pass" &&
+    aurotrone.status === "pass" &&
     codex.status === "skip" &&
     isExplicitCodexGap(codex) &&
     isPassableCell(aurotrone) &&

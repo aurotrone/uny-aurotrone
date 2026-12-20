@@ -1,10 +1,10 @@
-import { createMigrationManualItem } from "o/plugin-sdk/migration";
-import type { MigrationItem } from "o/plugin-sdk/plugin-entry";
+import { createMigrationManualItem } from "aurotrone/plugin-sdk/migration";
+import type { MigrationItem } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   asNonArrayRecord,
   isRecord,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   HERMES_TRANSPORTS,
   collectProviderModels,

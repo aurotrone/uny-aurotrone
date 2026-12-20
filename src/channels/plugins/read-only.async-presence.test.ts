@@ -37,7 +37,7 @@ describe("resolveReadOnlyChannelPluginsForConfigAsync", () => {
     const { channelId, pluginDir } = writeBundledSetupChannelPlugin({ persistedAuthPath });
     const packagePath = path.join(pluginDir, "package.json");
     const pkg = JSON.parse(fs.readFileSync(packagePath, "utf8"));
-    pkg.o.channel.persistedAuthState.exportNameAsync = "hasAuthAsync";
+    pkg.aurotrone.channel.persistedAuthState.exportNameAsync = "hasAuthAsync";
     fs.writeFileSync(packagePath, JSON.stringify(pkg));
     fs.writeFileSync(
       path.join(pluginDir, "auth-state.cjs"),

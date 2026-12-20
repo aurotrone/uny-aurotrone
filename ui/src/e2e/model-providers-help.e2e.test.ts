@@ -103,13 +103,13 @@ describeControlUiE2e("Control UI Models help mocked Gateway E2E", () => {
         await utilityField.waitFor();
         expect(await utilityLabel.evaluate((node) => getComputedStyle(node).columnGap)).toBe("8px");
         await expect
-          .poll(() => modelPickerValue(utilityField.locator("o-select-picker")))
-          .toBe("__o_automatic_utility__");
+          .poll(() => modelPickerValue(utilityField.locator("aurotrone-select-picker")))
+          .toBe("__aurotrone_automatic_utility__");
         await utilityField.locator(".picker-select__trigger").click();
         await expect
           .poll(() =>
             utilityField
-              .locator('[role="option"][data-value="__o_automatic_utility__"]')
+              .locator('[role="option"][data-value="__aurotrone_automatic_utility__"]')
               .textContent()
               .then((value) => value?.trim()),
           )

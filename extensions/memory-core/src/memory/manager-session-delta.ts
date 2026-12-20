@@ -1,4 +1,4 @@
-import type { MemorySource } from "o/plugin-sdk/memory-core-host-engine-storage";
+import type { MemorySource } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 import type { IndexedMemoryChunk } from "./manager-chunk-writer.js";
 import type { MemoryIndexDatabase } from "./manager-database-context.js";
 import { memoryChunkRowId } from "./manager-source-index-kernel.js";

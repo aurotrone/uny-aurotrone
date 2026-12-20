@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 @preconcurrency import WebRTC
 import XCTest
 @testable import Aurotrone
@@ -232,7 +232,7 @@ final class TalkRealtimeTranscriptOrderStallTests: XCTestCase {
                 #"{"type":"conversation.item.added","item":{"id":"reply-0","type":"message","role":"assistant"}}"#,
                 #"{"type":"input_audio_buffer.committed","item_id":"user-1"}"#,
                 #"{"type":"conversation.item.input_audio_transcription.completed","item_id":"user-1","#
-                    + #""transcript":"Ask O."}"#,
+                    + #""transcript":"Ask Aurotrone."}"#,
             ],
             expecting: 1,
             makeSession: { gateway, delegate in
@@ -251,7 +251,7 @@ final class TalkRealtimeTranscriptOrderStallTests: XCTestCase {
                 await talk.flushTranscriptWrites()
                 await expiry.value
             })
-        XCTAssertEqual(saved.map(\.text), ["Ask O."])
+        XCTAssertEqual(saved.map(\.text), ["Ask Aurotrone."])
     }
 
     func testConsultDoesNotWaitForSuccessiveHoldTimers() async throws {

@@ -66,7 +66,7 @@ export function CommentPreviewChip(props: {
     });
   let trigger: HTMLButtonElement | undefined;
   return (
-    <o-tooltip
+    <aurotrone-tooltip
       ref={props.previewRef}
       class={["chat-comment-preview", { "chat-comment-preview--editable": Boolean(props.removal) }]}
       prop:placement="top"
@@ -105,6 +105,6 @@ export function CommentPreviewChip(props: {
       >
         {props.children}
       </div>
-    </o-tooltip>
+    </aurotrone-tooltip>
   );
 }

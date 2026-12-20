@@ -41,7 +41,7 @@ describe("message client sources", () => {
     ).toEqual([]);
     expect(
       readMessageClientSources({
-        __o: { transport: { clients: [{ id: "cli", mode: "cli" }] } },
+        __aurotrone: { transport: { clients: [{ id: "cli", mode: "cli" }] } },
       }),
     ).toEqual([{ id: "cli", mode: "cli" }]);
   });

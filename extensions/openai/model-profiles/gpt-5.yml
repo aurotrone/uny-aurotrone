@@ -6,7 +6,7 @@ metadata:
   sources:
     - uri: https://github.com/aurotrone/aurotrone/blob/821e5c206fb7775ce25ff4e34dc3c7e8a435958e/src/agents/embedded-agent-runner/extra-params.ts
       revision: 821e5c206fb7775ce25ff4e34dc3c7e8a435958e
-extends: o/gpt-5
+extends: aurotrone/gpt-5
 appliesTo:
   providers: [openai]
   tasks: [chat]

@@ -207,7 +207,7 @@ const enSettings = {
     },
     channels: {
       title: "Channels",
-      subtitle: "Channel status across O.",
+      subtitle: "Channel status across Aurotrone.",
       loadHint: "Load channels to see live status.",
       empty: "No channels yet.",
       connectedCount: "{connected}/{total} connected",
@@ -1021,7 +1021,7 @@ const enSettings = {
       pool: "{count} ready cloud devices · Pool limit",
       poolCap: "Pool limit",
       localOnly:
-        "You can only rebuild a snapshot for a repository on the computer running O.",
+        "You can only rebuild a snapshot for a repository on the computer running Aurotrone.",
       identityUnavailable:
         "Aurotrone can’t identify this repository, so you can’t change its default cloud device.",
       adminRequired: "Cloud devices aren’t available with your current access.",
@@ -1450,7 +1450,7 @@ const enSettings = {
       actionFor: "Sign out of {account}?",
       title: "Sign out of {account}?",
       confirm:
-        "The saved sign-in for {provider} is removed from O. You can add this account again later.",
+        "The saved sign-in for {provider} is removed from Aurotrone. You can add this account again later.",
       done: "Signed out",
       deviceAction: "Sign out on this device",
       deviceActionFor: "Sign out {account} on this device",
@@ -1544,7 +1544,7 @@ const enSettings = {
     installedAgents: {
       title: "Installed agents",
       description:
-        "Coding apps on the computer running O. Each app manages its own account and permissions. Enabling an app doesn’t sign you in.",
+        "Coding apps on the computer running Aurotrone. Each app manages its own account and permissions. Enabling an app doesn’t sign you in.",
       status: {
         installed: "Installed",
         unverified: "Not verified",
@@ -1553,7 +1553,7 @@ const enSettings = {
       },
       unverifiedHint:
         "Check this app’s custom launch command on the computer running Aurotrone, then check again.",
-      notDetected: "None found on the computer running O. Supported apps: {names}.",
+      notDetected: "None found on the computer running Aurotrone. Supported apps: {names}.",
       setupInstructions: "View setup instructions",
       disabledHint: "Enable this app to include its models in the picker.",
       signInHint:
@@ -1561,7 +1561,7 @@ const enSettings = {
       signInCommandHint:
         "Run {command} in a terminal on the computer running Aurotrone to sign in, then check again.",
       updateCommandHint:
-        "Aurotrone couldn’t list models for {name}. Use the refresh button beside Installed agents to check again. Optional app update: run {command} in a terminal on the computer running O.",
+        "Aurotrone couldn’t list models for {name}. Use the refresh button beside Installed agents to check again. Optional app update: run {command} in a terminal on the computer running Aurotrone.",
       discoveryHint:
         "Open {name} on the computer running Aurotrone and check its access and sign-in, then check again.",
       toggle: "Use {name}",
@@ -1702,7 +1702,7 @@ const enSettings = {
         "Launch at login requires a bundled app without an active app profile.",
       keepGatewayRunning: "Keep Aurotrone running when the app is closed",
       keepGatewayRunningHint:
-        "Runs the Gateway as a background service so channels and automations keep working after you quit O.",
+        "Runs the Gateway as a background service so channels and automations keep working after you quit Aurotrone.",
       quickChat: "Quick chat enabled",
       quickChatHint:
         "Show a floating composer for quick messages, summoned with a global shortcut.",
@@ -1765,7 +1765,7 @@ const enSettings = {
       chromeExtensionNotInstalled: "Not installed",
       chromeExtensionUnknown: "Status unavailable",
       chromeExtensionEnableHint:
-        "The extension is installed but not enabled. Open Chrome and approve or enable O.",
+        "The extension is installed but not enabled. Open Chrome and approve or enable Aurotrone.",
       chromeExtensionStatusUnsupported:
         "Automatic installation checks require an updated Mac app. Open Chrome to check whether Aurotrone is installed and enabled.",
       chromeExtensionStatusFailed:
@@ -1791,9 +1791,9 @@ const enSettings = {
       },
       chromeExtensionNextActions: {
         none: "",
-        install: "Choose Set up Chrome on this device to prepare Chrome for O.",
+        install: "Choose Set up Chrome on this device to prepare Chrome for Aurotrone.",
         open_chrome:
-          "Installation requested. Open or restart Chrome on this device and approve O.",
+          "Installation requested. Open or restart Chrome on this device and approve Aurotrone.",
         approve_extension: "Approve Aurotrone in Chrome on this device, then verify the connection.",
         install_from_store:
           "Add Aurotrone from the Chrome Web Store on this device, then verify the connection.",
@@ -2088,7 +2088,7 @@ const enSettings = {
       openSystemSettings: "Open System Settings",
       blockedHint: "Allow notifications in this site’s browser permissions.",
       nativeBlockedHint: "Allow Aurotrone in macOS System Settings > Notifications.",
-      iosInstallRequired: "On iPhone or iPad, use Share > Add to Home Screen, then open O.",
+      iosInstallRequired: "On iPhone or iPad, use Share > Add to Home Screen, then open Aurotrone.",
       accountDefaults: "Account defaults",
       installedApp: "This browser or app",
       deliverDevice: "Deliver to this browser or app",
@@ -2553,7 +2553,7 @@ const enSettings = {
       description:
         "Choose the plugin that stores and searches agent memory. Choosing another turns off the current one.",
       rowTitle: "Memory engine",
-      AurotroneMemory: "Aurotrone Memory",
+      openAuroMemory: "Aurotrone Memory",
       off: "Off",
       unavailable: "Unavailable",
       catalogUnavailable: "Reconnect to change the memory engine.",

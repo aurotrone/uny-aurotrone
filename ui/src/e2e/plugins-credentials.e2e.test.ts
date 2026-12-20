@@ -135,12 +135,12 @@ suite.define(() => {
             await page
               .getByText("These settings require Gateway admin access. Ask an admin for help.")
               .waitFor();
-            expect(await page.locator("o-plugin-settings-editor").count()).toBe(0);
+            expect(await page.locator("aurotrone-plugin-settings-editor").count()).toBe(0);
             expect(await gateway.getRequests("plugins.credentials.inspect")).toHaveLength(0);
             expect(await gateway.getRequests("config.set")).toHaveLength(0);
             return;
           }
-          await page.locator("o-plugin-settings-editor").waitFor();
+          await page.locator("aurotrone-plugin-settings-editor").waitFor();
           if (missing) {
             const input = page.getByLabel("Search API key", { exact: true });
             await input.waitFor();
@@ -148,7 +148,7 @@ suite.define(() => {
             expect(await input.getAttribute("type")).toBe("password");
             await input.focus();
             await page
-              .locator("o-plugin-settings-editor")
+              .locator("aurotrone-plugin-settings-editor")
               .getByLabel("Search settings", { exact: true })
               .click();
             expect(await gateway.getRequests("config.set")).toHaveLength(0);
@@ -201,7 +201,7 @@ suite.define(() => {
           await page
             .getByRole("dialog", { name: "Secret reference: Search API key", exact: true })
             .waitFor();
-          const dialog = page.locator("o-modal-dialog");
+          const dialog = page.locator("aurotrone-modal-dialog");
           const cancel = dialog.getByRole("button", { name: "Cancel", exact: true });
           const save = dialog.getByRole("button", { name: "Save", exact: true });
           const alert = dialog.locator('.callout[role="alert"]');
@@ -337,7 +337,7 @@ suite.define(() => {
               .toContain("Settings recovery is required");
             expect(await alert.textContent()).not.toContain("/synthetic/aurotrone.json");
             expect(await save.isEnabled()).toBe(false);
-            const close = dialog.locator("o-modal-actions").getByRole("button", {
+            const close = dialog.locator("aurotrone-modal-actions").getByRole("button", {
               name: "Close",
               exact: true,
             });
@@ -450,8 +450,8 @@ suite.define(() => {
             const deferCancelRead = async () => {
               const reads = await cancel.evaluate((button: HTMLButtonElement) => {
                 const mock = (
-                  window as Window & { oControlUiE2eGateway?: ControlUiMockGateway }
-                ).oControlUiE2eGateway;
+                  window as Window & { aurotroneControlUiE2eGateway?: ControlUiMockGateway }
+                ).aurotroneControlUiE2eGateway;
                 if (!mock) {
                   throw new Error("Mock Gateway is not installed");
                 }

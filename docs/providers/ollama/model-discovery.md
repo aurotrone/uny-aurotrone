@@ -109,7 +109,7 @@ provider and `/api/tags` is unreachable, Aurotrone records that run as
 launch failing requests.
 
 Live verification. These are contributor commands: run them from a checkout of
-the `o/o` repository with `pnpm install` already done, not from a
+the `aurotrone/aurotrone` repository with `pnpm install` already done, not from a
 packaged CLI install.
 
 ```bash

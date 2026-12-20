@@ -1,8 +1,8 @@
 import { expectDefined } from "@aurotrone/normalization-core";
-import type { EmbeddingProviderAdapter } from "o/plugin-sdk/embedding-providers";
-import type { MediaUnderstandingProvider } from "o/plugin-sdk/media-understanding";
-import type { ProviderPlugin } from "o/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
+import type { EmbeddingProviderAdapter } from "aurotrone/plugin-sdk/embedding-providers";
+import type { MediaUnderstandingProvider } from "aurotrone/plugin-sdk/media-understanding";
+import type { ProviderPlugin } from "aurotrone/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const executionModules = [

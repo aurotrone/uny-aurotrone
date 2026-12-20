@@ -5,7 +5,7 @@ import {
   formatConversationTarget,
   deliveryContextFromConversation,
 } from "../../../channels/route-projection.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import type { SessionBindingRecord } from "../../../infra/outbound/session-binding-service.js";
 import { resolveSpawnChannelAccountId } from "../../spawn-plan.js";
 import type { resolveAcpSpawnRequesterState } from "./acp-spawn-requester.js";
@@ -44,7 +44,7 @@ export type AcpSpawnBootstrapDeliveryPlan = {
 };
 
 export function resolveAcpSpawnBootstrapDeliveryPlan(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   spawnMode: "run" | "session";
   effectiveStreamToParent: boolean;
   requester: Awaited<ReturnType<typeof resolveAcpSpawnRequesterState>>;

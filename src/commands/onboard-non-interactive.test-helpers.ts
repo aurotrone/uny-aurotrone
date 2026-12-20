@@ -3,7 +3,7 @@ import path from "node:path";
 import { expect } from "vitest";
 import { listAgentEntries, resolveAmbientOwnerAgentId } from "../agents/agent-scope-config.js";
 import { createConfigFileSnapshot } from "../config/io.snapshot-shared.js";
-import type { ConfigFileSnapshot, OConfig } from "../config/types.o.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.aurotrone.js";
 import type { RuntimeEnv } from "../runtime.js";
 import { captureEnv, deleteTestEnvValue, setTestEnvValue } from "../test-utils/env.js";
 
@@ -74,7 +74,7 @@ export function readOnboardFirstMockCall(mock: unknown, label: string): unknown[
 }
 
 export function createOnboardTestConfigStore() {
-  const configStore = new Map<string, OConfig>();
+  const configStore = new Map<string, AurotroneConfig>();
 
   function resolveConfigPath() {
     const override = process.env.AUROTRONE_CONFIG_PATH?.trim();
@@ -88,7 +88,7 @@ export function createOnboardTestConfigStore() {
     return path.join(stateDir, "aurotrone.json");
   }
 
-  function readConfig(): OConfig {
+  function readConfig(): AurotroneConfig {
     return configStore.get(resolveConfigPath()) ?? {};
   }
 
@@ -188,8 +188,8 @@ export async function expectOnboardLocalJsonSetupFailure(params: {
 }
 
 export async function mockOnboardingAgent(params: {
-  config: OConfig;
-  baseConfig?: OConfig;
+  config: AurotroneConfig;
+  baseConfig?: AurotroneConfig;
   workspace: string;
 }) {
   const bootstrapPending = listAgentEntries(params.config).length === 0;

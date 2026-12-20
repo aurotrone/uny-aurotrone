@@ -2,15 +2,15 @@ import path from "node:path";
 import {
   createAgentHarnessToolCallMessage,
   createAgentHarnessToolResultMessage,
-} from "o/plugin-sdk/agent-harness-attempt-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-attempt-runtime";
 import {
   embeddedAgentLog,
   runAgentHarnessAfterToolCallHook,
   type AgentMessage,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { withToolResultContentSource } from "o/plugin-sdk/agent-harness-tool-runtime";
-import { asDateTimestampMs } from "o/plugin-sdk/number-runtime";
-import { readStringField as readString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { withToolResultContentSource } from "aurotrone/plugin-sdk/agent-harness-tool-runtime";
+import { asDateTimestampMs } from "aurotrone/plugin-sdk/number-runtime";
+import { readStringField as readString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { CodexRunAttemptParams } from "./attempt-params.js";
 import {
   codeModeCommandFailed,
@@ -428,8 +428,8 @@ export class CodexToolTranscriptProjection {
       isError: result.isError,
     });
     result.content = replacement.content;
-    const metadata = Reflect.get(result, "__o");
-    Reflect.set(result, "__o", {
+    const metadata = Reflect.get(result, "__aurotrone");
+    Reflect.set(result, "__aurotrone", {
       ...(isJsonObject(metadata) ? metadata : {}),
       toolOutput: { source: "provider-response", modelInput: "unverified" },
     });
@@ -746,7 +746,7 @@ export class CodexToolTranscriptProjection {
     );
     return {
       ...message,
-      __o: {
+      __aurotrone: {
         toolOutput: {
           source: response === undefined ? "execution" : "provider-response",
           modelInput: "unverified",

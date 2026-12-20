@@ -52,7 +52,7 @@ type RejectedCase = [KeyOptions, string, number, (typeof malformedEnv | null)?, 
 describe("resolveNonInteractiveApiKey", () => {
   it("resolves provider environment auth against the staged config and agent workspace", async () => {
     const cfg = { plugins: { entries: { example: { enabled: true } } } };
-    const workspaceDir = "/tmp/o-example-workspace";
+    const workspaceDir = "/tmp/aurotrone-example-workspace";
     resolveEnvApiKey.mockReturnValue({
       apiKey: "example-manifest-key",
       source: "env: EXAMPLE_WORKSPACE_API_KEY",

@@ -13,7 +13,7 @@ import {
 import { isToolOperationAdmitted } from "../agents/tool-operation-scope.js";
 import { DEFAULT_PLUGIN_TOOLS_ALLOWLIST_ENTRY } from "../agents/tool-policy.js";
 import { createInvalidConfigError, throwInvalidConfig } from "../config/io.invalid-config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { SecretRef } from "../config/types.secrets.js";
 import { createDedupeCache } from "../infra/dedupe.js";
 import { resetLogger, setLoggerOverride } from "../logging/logger.js";
@@ -42,7 +42,7 @@ import {
 } from "./tools.optional.test-helpers.js";
 import { createToolLoadContext } from "./tools.test-support.js";
 
-const loadOPluginsMock = vi.fn();
+const loadAurotronePluginsMock = vi.fn();
 const applyPluginAutoEnableMock = vi.fn();
 const loadContextMocks = vi.hoisted(() => ({
   actualResolve: undefined as
@@ -62,9 +62,9 @@ vi.mock("./loader.js", async () => {
     import("./active-runtime-registry.js"),
     import("./loader-cache.js"),
   ]);
-  const loadPluginRegistryHandle = (params: unknown) => loadOPluginsMock(params);
+  const loadPluginRegistryHandle = (params: unknown) => loadAurotronePluginsMock(params);
   return {
-    loadOPlugins: loadPluginRegistryHandle,
+    loadAurotronePlugins: loadPluginRegistryHandle,
     loadPluginRegistryHandle,
     resolveCompatibleRuntimePluginRegistry:
       activeRuntimeRegistry.resolveCompatibleRuntimePluginRegistry,
@@ -140,7 +140,7 @@ function setRegistry(
   config: ReturnType<typeof createContext>["config"] = createContext().config,
 ) {
   const registry = createToolRegistry(entries);
-  loadOPluginsMock.mockReturnValue(registry);
+  loadAurotronePluginsMock.mockReturnValue(registry);
   setActivePluginRegistry?.(registry as never, "test-tool-registry", "gateway-bindable", "/tmp");
   installToolManifestSnapshots({
     config,
@@ -289,7 +289,7 @@ function expectResolvedToolNames(
 }
 
 function expectLoaderSelectedOnlyPluginIds(expectedPluginIds: readonly string[]) {
-  const selectedPluginIds = loadOPluginsMock.mock.calls.map(
+  const selectedPluginIds = loadAurotronePluginsMock.mock.calls.map(
     ([params]) => (params as { onlyPluginIds?: string[] }).onlyPluginIds,
   );
   expect(selectedPluginIds).toStrictEqual([expectedPluginIds]);
@@ -317,7 +317,7 @@ describe("resolvePluginTools optional tools", () => {
   });
 
   beforeEach(() => {
-    loadOPluginsMock.mockReset();
+    loadAurotronePluginsMock.mockReset();
     activeRegistryMocks.getLoadedRegistry.mockReset();
     activeRegistryMocks.getLoadedRegistry.mockImplementation((...args: unknown[]) => {
       if (!activeRegistryMocks.actualGetLoadedRegistry) {
@@ -597,7 +597,7 @@ describe("resolvePluginTools optional tools", () => {
           "/tmp",
         );
       } else {
-        loadOPluginsMock.mockImplementation((params: PluginLoadOptions) =>
+        loadAurotronePluginsMock.mockImplementation((params: PluginLoadOptions) =>
           Array.isArray(params.onlyPluginIds) && params.onlyPluginIds.length === 0
             ? createToolRegistry([])
             : registry,
@@ -612,7 +612,7 @@ describe("resolvePluginTools optional tools", () => {
         expect(tools).toStrictEqual([]);
         expect(factory).not.toHaveBeenCalled();
       }
-      expect(loadOPluginsMock).not.toHaveBeenCalled();
+      expect(loadAurotronePluginsMock).not.toHaveBeenCalled();
     },
   );
 
@@ -674,7 +674,7 @@ describe("resolvePluginTools optional tools", () => {
             })
           : createFeishuToolManifest(),
       });
-      loadOPluginsMock.mockReturnValue(
+      loadAurotronePluginsMock.mockReturnValue(
         createToolRegistry([createNamedToolEntry(pluginId, toolName, { factory })]),
       );
       const tools = resolvePluginTools(
@@ -686,7 +686,7 @@ describe("resolvePluginTools optional tools", () => {
       if (mode === "missing") {
         expect(tools).toStrictEqual([]);
         expect(factory).not.toHaveBeenCalled();
-        expect(loadOPluginsMock).not.toHaveBeenCalled();
+        expect(loadAurotronePluginsMock).not.toHaveBeenCalled();
       } else {
         expectResolvedToolNames(tools, [toolName]);
         expect(factory).toHaveBeenCalledTimes(1);
@@ -759,7 +759,7 @@ describe("resolvePluginTools optional tools", () => {
         await expect(
           Promise.resolve().then(() => retained.execute("retired", {}, undefined)),
         ).rejects.toThrow(/no longer active|reloaded or disabled/);
-        expect(loadOPluginsMock).not.toHaveBeenCalled();
+        expect(loadAurotronePluginsMock).not.toHaveBeenCalled();
       } finally {
         await Promise.all(
           registries.map((registry) => getPluginInstance(registry.plugins[0]!)!.dispose()),
@@ -798,7 +798,7 @@ describe("resolvePluginTools optional tools", () => {
         createToolManifest("retained-owner", ["retained_tool"]),
       ],
     });
-    loadOPluginsMock.mockReturnValue(siblingRegistry);
+    loadAurotronePluginsMock.mockReturnValue(siblingRegistry);
     try {
       resolvePluginTools({
         ...createResolveToolsParams({ toolAllowlist: ["retained_tool"] }),
@@ -848,7 +848,7 @@ describe("resolvePluginTools optional tools", () => {
         "gateway-bindable",
         "/tmp",
       );
-      loadOPluginsMock.mockReturnValue(other);
+      loadAurotronePluginsMock.mockReturnValue(other);
       try {
         if (mode === "supplied") {
           expect(
@@ -857,10 +857,10 @@ describe("resolvePluginTools optional tools", () => {
               runtimeRegistry: empty as never,
             }),
           ).toEqual([]);
-          expect(loadOPluginsMock).not.toHaveBeenCalled();
+          expect(loadAurotronePluginsMock).not.toHaveBeenCalled();
         } else {
           expect(resolvePluginTools(createResolveToolsParams())).toEqual([]);
-          expect(loadOPluginsMock).not.toHaveBeenCalled();
+          expect(loadAurotronePluginsMock).not.toHaveBeenCalled();
         }
       } finally {
         await Promise.all(
@@ -1011,7 +1011,7 @@ describe("resolvePluginTools optional tools", () => {
       process.env = env;
     }
     expect(loadContextMocks.resolve).not.toHaveBeenCalled();
-    expect(loadOPluginsMock).not.toHaveBeenCalled();
+    expect(loadAurotronePluginsMock).not.toHaveBeenCalled();
   });
 
   it("auto-loads cold registry for path-based config-origin plugins without pre-warming (#76598)", () => {
@@ -1029,7 +1029,7 @@ describe("resolvePluginTools optional tools", () => {
     };
     const config = context.config;
     const registry = createToolRegistry([createOptionalDemoEntry()]);
-    loadOPluginsMock.mockReturnValue(registry);
+    loadAurotronePluginsMock.mockReturnValue(registry);
     installToolManifestSnapshot({
       config,
       plugin: createToolManifest("optional-demo", ["optional_tool"], {
@@ -1070,11 +1070,11 @@ describe("resolvePluginTools optional tools", () => {
           createToolManifest("a-later", ["shared_tool"]),
         ],
       });
-      loadOPluginsMock.mockReturnValue(full);
+      loadAurotronePluginsMock.mockReturnValue(full);
       try {
         const cold = resolvePluginTools(createResolveToolsParams());
         expect(getPluginToolMeta(cold[0]!)).toMatchObject({ pluginId: "z-first" });
-        loadOPluginsMock.mockClear();
+        loadAurotronePluginsMock.mockClear();
         if (binding === "active") {
           setActivePluginRegistry(partial as never, "partial", "gateway-bindable", "/tmp");
         }
@@ -1100,14 +1100,14 @@ describe("resolvePluginTools optional tools", () => {
   it.each<{
     name: string;
     apiKey: SecretRef;
-    secrets: OConfig["secrets"];
+    secrets: AurotroneConfig["secrets"];
   }>([
     {
       name: "explicit file provider",
       apiKey: { source: "file", provider: "vault", id: "/xai/tool-key" },
       secrets: {
         providers: {
-          vault: { source: "file", path: "/tmp/o-secrets.json", mode: "json" },
+          vault: { source: "file", path: "/tmp/aurotrone-secrets.json", mode: "json" },
         },
       },
     },
@@ -1160,7 +1160,7 @@ describe("resolvePluginTools optional tools", () => {
 
     expectResolvedToolNames(tools, ["x_search"]);
     expect(factory).toHaveBeenCalledTimes(1);
-    expect(loadOPluginsMock).not.toHaveBeenCalled();
+    expect(loadAurotronePluginsMock).not.toHaveBeenCalled();
   });
 
   it("discovers the grouped factory through a retired policy ID without granting its listed operation", async () => {
@@ -1372,7 +1372,7 @@ describe("resolvePluginTools optional tools", () => {
     expectResolvedToolNames(tools, ["other_tool"]);
     expect(defaultFactory).toHaveBeenCalledTimes(1);
     expect(optionalFactory).not.toHaveBeenCalled();
-    expect(loadOPluginsMock).not.toHaveBeenCalled();
+    expect(loadAurotronePluginsMock).not.toHaveBeenCalled();
   });
 
   it.each(["default", "allowlist", "changing-auth"] as const)(
@@ -1451,7 +1451,7 @@ describe("resolvePluginTools optional tools", () => {
         }
       }
       expect(factory).toHaveBeenCalledTimes(authSequence.length);
-      expect(loadOPluginsMock).not.toHaveBeenCalled();
+      expect(loadAurotronePluginsMock).not.toHaveBeenCalled();
     },
   );
 
@@ -1770,7 +1770,7 @@ describe("resolvePluginTools optional tools", () => {
       expect(second[0]?.description).toBe("current description");
       expect(second[0]?.displaySummary).toBe("Current summary");
       expect(factory.mock.results[1]?.value.hideFromChannelProgress).toBe(false);
-      expect(loadOPluginsMock).not.toHaveBeenCalled();
+      expect(loadAurotronePluginsMock).not.toHaveBeenCalled();
 
       if (executedBeforeReload) {
         await expect(second[0]?.execute("call", {}, undefined)).resolves.toEqual({
@@ -1806,7 +1806,7 @@ describe("resolvePluginTools optional tools", () => {
         content: [{ type: "text", text: "2:same" }],
       });
       expect(nextFactory).toHaveBeenCalledTimes(2);
-      expect(loadOPluginsMock).not.toHaveBeenCalled();
+      expect(loadAurotronePluginsMock).not.toHaveBeenCalled();
     },
   );
 
@@ -2093,7 +2093,7 @@ describe("resolvePluginTools optional tools", () => {
       config: createContext().config,
       plugin: createToolManifest("cache-lifecycle-test", ["cached_lifecycle_tool"]),
     });
-    loadOPluginsMock.mockReturnValue(coldRegistry);
+    loadAurotronePluginsMock.mockReturnValue(coldRegistry);
     try {
       const params = createResolveToolsParams({
         toolAllowlist: ["cached_lifecycle_tool"],
@@ -2104,7 +2104,7 @@ describe("resolvePluginTools optional tools", () => {
       expectResolvedToolNames(first, ["cached_lifecycle_tool"]);
       expect(tool?.name).toBe("cached_lifecycle_tool");
       expect(factory).toHaveBeenCalledTimes(2);
-      const loadsAfterAssembly = loadOPluginsMock.mock.calls.length;
+      const loadsAfterAssembly = loadAurotronePluginsMock.mock.calls.length;
       expect(loadsAfterAssembly).toBeGreaterThan(0);
 
       const replacementRegistry = createToolRegistry([unrelatedEntry]);
@@ -2119,7 +2119,7 @@ describe("resolvePluginTools optional tools", () => {
           content: [{ type: "text", text: "ok" }],
         });
       }
-      expect(loadOPluginsMock).toHaveBeenCalledTimes(loadsAfterAssembly);
+      expect(loadAurotronePluginsMock).toHaveBeenCalledTimes(loadsAfterAssembly);
       expect(getActivePluginRegistry()).toBe(replacementRegistry);
       expect(replacementRegistry.tools.map((toolEntry) => toolEntry.pluginId)).toContain(
         "unrelated-live",
@@ -2190,7 +2190,7 @@ describe("resolvePluginTools optional tools", () => {
       }),
     );
     setActivePluginRegistry(activeRegistry as never, "gateway-startup", "gateway-bindable", "/tmp");
-    loadOPluginsMock.mockReturnValue(activeRegistry);
+    loadAurotronePluginsMock.mockReturnValue(activeRegistry);
 
     const tools = resolvePluginTools(
       createResolveToolsParams({
@@ -2203,7 +2203,7 @@ describe("resolvePluginTools optional tools", () => {
     expectResolvedToolNames(tools, ["memory_search", "memory_get"]);
     expect(memorySearchFactory).toHaveBeenCalledTimes(1);
     expect(activeRegistryMocks.getLoadedRegistry).toHaveBeenCalledOnce();
-    expect(loadOPluginsMock).not.toHaveBeenCalled();
+    expect(loadAurotronePluginsMock).not.toHaveBeenCalled();
   });
 
   it("does not materialize plugin tools blocked by explicit deny policy", () => {
@@ -2224,7 +2224,7 @@ describe("resolvePluginTools optional tools", () => {
 
     expectResolvedToolNames(tools, []);
     expect(browserFactory).not.toHaveBeenCalled();
-    expect(loadOPluginsMock).not.toHaveBeenCalled();
+    expect(loadAurotronePluginsMock).not.toHaveBeenCalled();
   });
 
   it("reports changed config diagnostics once without blaming the dependent plugin (#137694)", () => {

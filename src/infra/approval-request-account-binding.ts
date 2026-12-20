@@ -4,7 +4,7 @@ import { loadSessionEntryReadOnly } from "../config/sessions/session-accessor.js
 import { captureSessionActorStorageOwner } from "../config/sessions/session-actor-storage-binding.js";
 import { readSessionEntryReadOnlyInWorker } from "../config/sessions/session-entry-read-runtime.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { warnPluginSdkDeprecation } from "../plugins/sdk-deprecation.js";
 import { normalizeOptionalAccountId } from "../routing/account-id.js";
 import { parseAgentSessionKey } from "../routing/session-key.js";
@@ -26,7 +26,7 @@ export type ApprovalRequestLike = Pick<
 >;
 
 type ApprovalRequestParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   request: ApprovalRequestLike;
 };
 

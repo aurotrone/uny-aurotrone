@@ -7,19 +7,19 @@ import { observeSqliteReadSql } from "../../test/helpers/sqlite-statement-execut
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createTestCheckpoint } from "../agents/entered-gate.test-support.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
-import { createODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
-import * as stateReads from "../state/o-state-db-readonly.js";
+import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import * as stateReads from "../state/aurotrone-state-db-readonly.js";
 import {
-  withDisposableOStateReads,
-  withOStateDatabaseReadSnapshot,
-} from "../state/o-state-db-readonly.js";
+  withDisposableAurotroneStateReads,
+  withAurotroneStateDatabaseReadSnapshot,
+} from "../state/aurotrone-state-db-readonly.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import { createExecApprovalPolicySnapshot } from "./exec-approvals-allow-always.js";
 import { commitExecAuthorizationLocked } from "./exec-approvals-authorization.js";
@@ -55,8 +55,8 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     testing.reset();
     cleanup();
   }),
@@ -68,7 +68,7 @@ beforeEach(() => {
 });
 
 function fixture(initialize = false) {
-  const root = tempDirs.make("o-exec-policy-reader-");
+  const root = tempDirs.make("aurotrone-exec-policy-reader-");
   const env = { AUROTRONE_STATE_DIR: root };
   if (initialize) {
     seed(env);
@@ -77,7 +77,7 @@ function fixture(initialize = false) {
   return {
     root,
     env,
-    databasePath: path.join(root, "state", "o.sqlite"),
+    databasePath: path.join(root, "state", "aurotrone.sqlite"),
   };
 }
 
@@ -89,7 +89,7 @@ const grant = {
 };
 
 function seed(env: NodeJS.ProcessEnv, tool = grant.tool, raw?: string) {
-  const source = openOStateDatabase({ env });
+  const source = openAurotroneStateDatabase({ env });
   writeExecApprovalsConfigRow({
     db: source.db,
     file: { version: 1, agents: { main: { mcpTools: [{ ...grant, tool }] } } },
@@ -179,7 +179,7 @@ it("keeps independent authorization scopes isolated after settlement", async () 
 
 it("drains an accepted authorization when maintenance closes before batch dispatch", async () => {
   fixture(true);
-  const maintenance = createODatabaseMaintenanceScope();
+  const maintenance = createAurotroneDatabaseMaintenanceScope();
   let pending: Promise<() => void> | undefined;
   maintenance.run(() => {
     pending = commitExecAuthorizationLocked(currentPolicyExec("echo synthetic"));
@@ -191,7 +191,7 @@ it("loads exact-agent policy grants from a fresh source without caller SQLite", 
   expect(isMainThread).toBe(true);
   const { env } = fixture();
   const source = seed(env);
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   const calls = watchNativeSql();
   expect(await loadMcpToolGrants("main", { env })).toEqual([grant]);
   expect(await loadMcpToolGrants("other", { env })).toEqual([]);
@@ -213,7 +213,7 @@ it("keeps a captured source when its caller changes the environment", async () =
 it("reads current policy on the next call while inherited snapshots retain their original rows", async () => {
   const { env } = fixture();
   seed(env);
-  await withOStateDatabaseReadSnapshot(
+  await withAurotroneStateDatabaseReadSnapshot(
     async () => {
       seed(env, "updated-tool");
       const calls = watchNativeSql();
@@ -253,7 +253,7 @@ it("reuses prepared policy until a native or worker policy write", async () => {
   expect(await loadMcpToolGrants("main", { env })).toEqual([]);
   seed(env);
   vi.stubEnv("AUROTRONE_STATE_DIR", root);
-  const read = vi.spyOn(stateReads, "executeExistingOStateRead");
+  const read = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
   const initial = await loadExecApprovalsReadOnlyAsync({ env });
   expect(await loadExecApprovalsReadOnlyAsync({ env })).toBe(initial);
   expect(() => {
@@ -287,7 +287,7 @@ it("keeps a prepared policy read on its admitted policy after a later policy wri
     },
   });
   const readCurrent = await prepareExecApprovalsCurrentRead(
-    captureOStateWorkerContext({ env }),
+    captureAurotroneStateWorkerContext({ env }),
   );
   const initial = readCurrent();
   const matchCurrent = () =>
@@ -308,7 +308,7 @@ it("keeps a prepared policy read on its admitted policy after a later policy wri
   });
   expect(readCurrent()).toBe(initial);
   expect(matchCurrent()?.id).toBe("tool");
-  const next = await prepareExecApprovalsCurrentRead(captureOStateWorkerContext({ env }));
+  const next = await prepareExecApprovalsCurrentRead(captureAurotroneStateWorkerContext({ env }));
   expect(next().defaults?.security).toBe("deny");
 });
 
@@ -324,7 +324,7 @@ it("loads a persisted allowlist pattern and keeps POSIX backslash filenames dist
     },
   });
   const readCurrent = await prepareExecApprovalsCurrentRead(
-    captureOStateWorkerContext({ env }),
+    captureAurotroneStateWorkerContext({ env }),
   );
   const stored = readCurrent().agents?.main?.allowlist ?? [];
   expect(stored.map((item) => ({ id: item.id, pattern: item.pattern }))).toEqual([entry]);
@@ -343,7 +343,7 @@ it("joins an admitted policy read before its disposable source is released", asy
   const { env, databasePath } = fixture();
   seed(env);
   let outcome: unknown;
-  await withDisposableOStateReads(databasePath, async () => {
+  await withDisposableAurotroneStateReads(databasePath, async () => {
     void loadMcpToolGrants("main", { env }).then(
       (value) => {
         outcome = value;
@@ -374,7 +374,7 @@ it.each(["{not-json", '{"version":1,"agents":{"__proto__":{"security":42}}}'])(
 it("fails closed without a native retry when the worker read fails", async () => {
   const { env } = fixture();
   seed(env);
-  vi.spyOn(stateReads, "executeExistingOStateRead").mockRejectedValue(
+  vi.spyOn(stateReads, "executeExistingAurotroneStateRead").mockRejectedValue(
     new Error("fixture reader failed"),
   );
   const calls = watchNativeSql();
@@ -387,7 +387,7 @@ it("fails closed without a native retry when the worker read fails", async () =>
 });
 
 function prepareCronPolicy(env: NodeJS.ProcessEnv) {
-  return prepareCronExecHostPolicyUse(captureOStateWorkerContext({ env }), {
+  return prepareCronExecHostPolicyUse(captureAurotroneStateWorkerContext({ env }), {
     agentId: "main",
     security: "allowlist",
     ask: "on-miss",
@@ -398,7 +398,7 @@ it.each(["commit", "rollback", "unknown commit"] as const)(
   "retires only the prepared cron policy use across a native %s",
   async (outcome) => {
     const { env } = fixture(true);
-    const source = openOStateDatabase({ env });
+    const source = openAurotroneStateDatabase({ env });
     const use = await prepareCronPolicy(env);
     const sql = watchNativeSql();
     expect(use.assertCurrent).not.toThrow();
@@ -415,7 +415,7 @@ it.each(["commit", "rollback", "unknown commit"] as const)(
           })
         : undefined;
     const write = () =>
-      runOStateWriteTransaction(() => {
+      runAurotroneStateWriteTransaction(() => {
         updateExecApprovalsForMaintenance((file) => ({ ...file, defaults: { ask: "always" } }));
         expect(use.assertCurrent).toThrow("policy changed");
         if (outcome === "rollback") {
@@ -445,9 +445,9 @@ it("never revives an old policy use when a worker commit outruns its prepared re
   const { env } = fixture(true);
   const reached = createTestCheckpoint();
   const deliver = createDeferred();
-  const read = stateReads.executeExistingOStateRead;
+  const read = stateReads.executeExistingAurotroneStateRead;
   const held = vi
-    .spyOn(stateReads, "executeExistingOStateRead")
+    .spyOn(stateReads, "executeExistingAurotroneStateRead")
     .mockImplementationOnce(async (...args) => {
       const result = await read(...args);
       reached.resolve();
@@ -529,9 +529,9 @@ it("releases prepared policy observations on database close without reviving the
   const { env } = fixture();
   seed(env);
   const use = await prepareCronPolicy(env);
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   expect(use.assertCurrent).toThrow();
-  openOStateDatabase({ env });
+  openAurotroneStateDatabase({ env });
   const fresh = await prepareCronPolicy(env);
   expect(fresh.assertCurrent).not.toThrow();
   expect(use.assertCurrent).toThrow();
@@ -573,7 +573,7 @@ it.each(["fulfilled", "throwing launch", "unknown"] as const)(
         acknowledgement.reject(new Error("synthetic native outcome unknown"));
         await acknowledgement.promise.catch(() => {});
         expect(deny).toThrow("native launch acknowledgement is pending");
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
         expect(deny()).not.toBeNull();
       } else {
         acknowledgement.resolve();

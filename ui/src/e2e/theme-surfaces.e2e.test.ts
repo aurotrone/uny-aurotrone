@@ -143,7 +143,7 @@ suite.define(() => {
           {
             role: "user",
             content: "",
-            __o: {
+            __aurotrone: {
               id: "surface-image",
               seq: 2,
               media: [
@@ -173,7 +173,7 @@ suite.define(() => {
         context.fillRect(20, 20, 120, 40);
         return canvas.toDataURL("image/png").split(",")[1]!;
       });
-      await page.route("**/__o__/assistant-media?**", async (route) => {
+      await page.route("**/__aurotrone__/assistant-media?**", async (route) => {
         if (new URL(route.request().url()).searchParams.get("meta") === "1") {
           await route.fulfill({
             json: {

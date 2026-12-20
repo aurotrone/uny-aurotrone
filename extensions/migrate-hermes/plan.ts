@@ -8,20 +8,20 @@ import {
   mergeMigrationConfigValue,
   MIGRATION_REASON_TARGET_EXISTS,
   summarizeMigrationItems,
-} from "o/plugin-sdk/migration";
-import { resolvePlannedMigrationTargets } from "o/plugin-sdk/migration-runtime";
+} from "aurotrone/plugin-sdk/migration";
+import { resolvePlannedMigrationTargets } from "aurotrone/plugin-sdk/migration-runtime";
 import type {
   MigrationItem,
   MigrationPlan,
   MigrationProviderContext,
-} from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/plugin-entry";
 import {
   asNonArrayRecord,
   filterStringRecord,
   isRecord,
   normalizeOptionalString,
   normalizeSingleOrTrimmedStringList,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { parse as parseYaml } from "yaml";
 import { buildAuthItems } from "./auth.js";
 import { planHermesMcpServer } from "./config-mcp.js";
@@ -292,7 +292,7 @@ export async function buildHermesPlan(ctx: MigrationProviderContext): Promise<Mi
       createMigrationManualItem({
         id: "manual:auth-reauthenticate:qwen",
         source: source.configPath ?? source.root,
-        message: "Hermes Qwen Portal OAuth and Qwen CLI credentials cannot be reused by O.",
+        message: "Hermes Qwen Portal OAuth and Qwen CLI credentials cannot be reused by Aurotrone.",
         recommendation:
           "Authenticate qwen with an API key after migration: aurotrone onboard --auth-choice qwen-api-key.",
       }),
@@ -334,7 +334,7 @@ export async function buildHermesPlan(ctx: MigrationProviderContext): Promise<Mi
       : []),
     ...(source.archivePaths.length > 0
       ? [
-          "Some Hermes files are archive-only. They will be copied into the migration report for manual review, not loaded into O.",
+          "Some Hermes files are archive-only. They will be copied into the migration report for manual review, not loaded into Aurotrone.",
         ]
       : []),
     ...(items.some((item) => item.kind === "manual")

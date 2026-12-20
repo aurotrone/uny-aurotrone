@@ -17,7 +17,7 @@ import {
   tryResolveLegacyCompatibilityAgentId,
 } from "../agents/agent-scope.js";
 import { captureRuntimeConfigAsyncReader, transformConfigFile } from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   buildWorkspaceHookStatus,
   type HookStatusEntry,
@@ -272,7 +272,7 @@ const GATEWAY_HOOKS_STATUS_TIMEOUT_MS = 1_500;
 
 type HooksReportTarget = ReturnType<typeof resolveHooksReportTarget>;
 
-function resolveHooksReportTarget(config: OConfig, rawAgentId?: string) {
+function resolveHooksReportTarget(config: AurotroneConfig, rawAgentId?: string) {
   const requested = rawAgentId?.trim();
   if (rawAgentId !== undefined && !requested) {
     throw new Error("--agent must not be blank");
@@ -292,7 +292,7 @@ function resolveHooksReportTarget(config: OConfig, rawAgentId?: string) {
 }
 
 async function withHooksReport<T>(
-  config: OConfig,
+  config: AurotroneConfig,
   target: HooksReportTarget,
   consume: (report: HookStatusReport) => T,
 ): Promise<T> {
@@ -532,7 +532,7 @@ export function registerHooksCli(program: Command): void {
                     }
                     const entries = { ...config.hooks?.internal?.entries };
                     entries[hook.hookKey] = { ...entries[hook.hookKey], enabled };
-                    const nextConfig: OConfig = {
+                    const nextConfig: AurotroneConfig = {
                       ...config,
                       hooks: {
                         ...config.hooks,

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { expect, it } from "vitest";
 import { makeTextToolResult } from "../../../test/helpers/text-tool-result.js";
 import { makeUserMessage } from "../../../test/helpers/user-message.js";
-import { closeOAgentDatabaseByPathAsync } from "../../state/o-agent-db.js";
+import { closeAurotroneAgentDatabaseByPathAsync } from "../../state/aurotrone-agent-db.js";
 import { guardSessionManager } from "../session-tool-result-guard-wrapper.js";
 import { assistantText, withSessionState } from "./session-manager-fixtures.test-support.js";
 import { SessionManager } from "./session-manager.js";
@@ -32,7 +32,7 @@ it("preserves deep tool details and append parents across reopening", () =>
     });
     expect(context.buildSessionContext().messages).toHaveLength(4);
 
-    await closeOAgentDatabaseByPathAsync(scope.storePath);
+    await closeAurotroneAgentDatabaseByPathAsync(scope.storePath);
     const reopened = await SessionManager.openAsync(scope, state.workspaceDir);
     const afterRestart = await reopened.appendMessageAsync(makeUserMessage("after reopen", 5));
     assert(afterRestart);

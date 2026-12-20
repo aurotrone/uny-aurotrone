@@ -4,8 +4,8 @@ import path from "node:path";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import type * as SsrfRuntime from "o/plugin-sdk/ssrf-runtime";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import type * as SsrfRuntime from "aurotrone/plugin-sdk/ssrf-runtime";
 import { describe, expect, it, vi } from "vitest";
 import type { CodexAppServerClient } from "./client.js";
 import { isJsonObject, type JsonObject } from "./protocol.js";
@@ -33,7 +33,7 @@ const upstream = vi.hoisted(() => ({
 }));
 
 vi.unmock("node:child_process");
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => {
   const actual = await importOriginal<typeof SsrfRuntime>();
   return {
     ...actual,

@@ -1,4 +1,4 @@
-import type { FeatureClient, FeatureOutput } from "o/plugin-sdk/feature-contract";
+import type { FeatureClient, FeatureOutput } from "aurotrone/plugin-sdk/feature-contract";
 import type { FullOutputContract } from "./contract.js";
 
 export async function loadVocabulary(feature: FeatureClient<FullOutputContract>, detail = false) {

@@ -13,8 +13,8 @@ describe("detectChangedScope Windows routing", () => {
     "src/agents/sessions/tools/render-utils.test.ts",
     "src/infra/home-dir.test.ts",
     "src/agents/provider-local-service.shutdown.test.ts",
-    "src/infra/o-cli-invocation.test-support.ts",
-    "test/helpers/o-test-instance.cli.test-support.mjs",
+    "src/infra/aurotrone-cli-invocation.test-support.ts",
+    "test/helpers/aurotrone-test-instance.cli.test-support.mjs",
     "src/plugin-sdk/node-host.ts",
     "packages/memory-host-sdk/src/host/explicit-extra-markdown.ts",
     "extensions/browser/src/browser/chrome.executable-probe.ts",
@@ -27,7 +27,7 @@ describe("detectChangedScope Windows routing", () => {
     "scripts/deadcode-knip-runner.mts",
     "test/scripts/check-deadcode-unused-files.test.ts",
     "src/cli/completion-runtime.ts",
-    "src/state/o-state-db.ts",
+    "src/state/aurotrone-state-db.ts",
     "src/secrets/resolve.ts",
   ])("routes Windows proof for %s", (changedPath) => {
     expect(detectChangedScope([changedPath])).toMatchObject({ runNode: true, runWindows: true });
@@ -36,7 +36,7 @@ describe("detectChangedScope Windows routing", () => {
   it.each([
     "src/cli/completion-runtime-extra.ts",
     "src/skills/runtime/refreshing.ts",
-    "test/helpers/o-test-instance-extra.test.ts",
+    "test/helpers/aurotrone-test-instance-extra.test.ts",
     "src/secrets/resolve.test.ts",
   ])("keeps unrelated or non-Windows test owners off Windows: %s", (changedPath) => {
     expect(detectChangedScope([changedPath]).runWindows).toBe(false);

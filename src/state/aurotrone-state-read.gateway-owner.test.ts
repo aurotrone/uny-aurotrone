@@ -3,14 +3,14 @@ import { isMainThread } from "node:worker_threads";
 import { expect, it, vi } from "vitest";
 import { readGatewayLockProcessNamespace } from "../infra/gateway-lock-payload.js";
 import { acquireGatewayStateOwner } from "../infra/gateway-state-owner.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
-import { executeExistingOStateRead } from "./o-state-db-readonly.js";
-import { closeOStateDatabaseAsync, openOStateDatabase } from "./o-state-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { executeExistingAurotroneStateRead } from "./aurotrone-state-db-readonly.js";
+import { closeAurotroneStateDatabaseAsync, openAurotroneStateDatabase } from "./aurotrone-state-db.js";
 
 it("prepares cold Gateway read custody asynchronously and reuses warm admission", async () => {
   expect(isMainThread).toBe(true);
-  await withOTestState({ label: "state-read-gateway-custody" }, async (state) => {
-    const database = openOStateDatabase({ env: state.env });
+  await withAurotroneTestState({ label: "state-read-gateway-custody" }, async (state) => {
+    const database = openAurotroneStateDatabase({ env: state.env });
     const owner = acquireGatewayStateOwner({
       databasePath: database.path,
       payload: {
@@ -35,7 +35,7 @@ it("prepares cold Gateway read custody asynchronously and reuses warm admission"
         realpath.mockClear();
         gatewayLookups.length = 0;
         await expect(
-          executeExistingOStateRead({ env: state.env }, { type: "backup.runs" }),
+          executeExistingAurotroneStateRead({ env: state.env }, { type: "backup.runs" }),
         ).resolves.toMatchObject({ ok: true, type: "backup.runs", runs: [] });
         expect(realpath.mock.calls.length).toBe(0);
         expect(gatewayLookups).toHaveLength(expectedLookups);
@@ -43,7 +43,7 @@ it("prepares cold Gateway read custody asynchronously and reuses warm admission"
     } finally {
       realpath.mockRestore();
       asyncRealpath.mockRestore();
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       owner.release();
     }
   });

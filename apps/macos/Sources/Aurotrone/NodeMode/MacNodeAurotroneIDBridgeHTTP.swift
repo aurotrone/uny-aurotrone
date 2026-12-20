@@ -1,9 +1,9 @@
 import Foundation
-import OKit
+import AurotroneKit
 
 /// Strict HTTP/1.1 subset used by the bundled worker. One request per connection;
 /// no pipelining, proxy-form targets, ambiguous body framing or request trailers.
-struct MacNodeOIDBridgeRequest: Sendable {
+struct MacNodeAurotroneIDBridgeRequest: Sendable {
     enum Body: Sendable, Equatable { case length(Int), chunked }
     let method: String
     let path: String
@@ -19,20 +19,20 @@ struct MacNodeOIDBridgeRequest: Sendable {
     static func parse(_ bytes: Data) throws -> Self {
         guard bytes.count <= self.maximumHeadBytes, bytes.suffix(4) == Data([13, 10, 13, 10]),
               let text = String(bytes: bytes.dropLast(4), encoding: .utf8)
-        else { throw MacNodeOIDBridgeError.malformedRequest }
+        else { throw MacNodeAurotroneIDBridgeError.malformedRequest }
         // HTTP delimiters are bytes; Swift treats each CRLF as one grapheme cluster.
         let lines = text.components(separatedBy: "\r\n")
         let start = (lines.first ?? "").components(separatedBy: " ")
         guard start.count == 3, Self.token(start[0]), start[2] == "HTTP/1.1",
               start[1].hasPrefix("/"), !start[1].hasPrefix("//"),
               start[1].utf8.allSatisfy({ $0 > 32 && $0 < 127 && $0 != 35 }), lines.count <= 129
-        else { throw MacNodeOIDBridgeError.malformedRequest }
+        else { throw MacNodeAurotroneIDBridgeError.malformedRequest }
         var headers: [[String]] = []
         for line in lines.dropFirst() {
-            guard let colon = line.firstIndex(of: ":") else { throw MacNodeOIDBridgeError.malformedRequest }
+            guard let colon = line.firstIndex(of: ":") else { throw MacNodeAurotroneIDBridgeError.malformedRequest }
             let name = String(line[..<colon])
             let value = String(line[line.index(after: colon)...]).trimmingCharacters(in: .whitespaces)
-            guard Self.validHeader(name, value) else { throw MacNodeOIDBridgeError.malformedRequest }
+            guard Self.validHeader(name, value) else { throw MacNodeAurotroneIDBridgeError.malformedRequest }
             headers.append([name.lowercased(), value])
         }
         func values(_ name: String) -> [String] {
@@ -44,14 +44,14 @@ struct MacNodeOIDBridgeRequest: Sendable {
               lengths.count <= 1, encodings.count <= 1, lengths.isEmpty || encodings.isEmpty,
               values("trailer").isEmpty,
               values("expect").isEmpty || values("expect") == ["100-continue"]
-        else { throw MacNodeOIDBridgeError.malformedRequest }
+        else { throw MacNodeAurotroneIDBridgeError.malformedRequest }
         let body: Body
         if let length = lengths.first {
             guard !length.isEmpty, length.utf8.allSatisfy({ (48...57).contains($0) }), let count = Int(length)
-            else { throw MacNodeOIDBridgeError.malformedRequest }
+            else { throw MacNodeAurotroneIDBridgeError.malformedRequest }
             body = .length(count)
         } else if let encoding = encodings.first {
-            guard encoding.lowercased() == "chunked" else { throw MacNodeOIDBridgeError.malformedRequest }
+            guard encoding.lowercased() == "chunked" else { throw MacNodeAurotroneIDBridgeError.malformedRequest }
             body = .chunked
         } else { body = .length(0) }
         return Self(method: start[0], path: start[1], headers: headers, body: body)
@@ -69,9 +69,9 @@ struct MacNodeOIDBridgeRequest: Sendable {
     var isWorkerHTTP: Bool {
         let path = self.path.split(separator: "?", maxSplits: 1).first.map(String.init) ?? ""
         return [
-            "/__o__/worker-bundle/v1",
-            "/__o__/worker-transfer/v1",
-            "/__o__/worker-bootstrap",
+            "/__aurotrone__/worker-bundle/v1",
+            "/__aurotrone__/worker-transfer/v1",
+            "/__aurotrone__/worker-bootstrap",
         ].contains {
             path == $0 || path.hasPrefix($0 + "/")
         }
@@ -103,12 +103,12 @@ struct MacNodeOIDBridgeRequest: Sendable {
 }
 
 /// Streams both directions concurrently: a Gateway may reject an upload before its FIN.
-enum MacNodeOIDBridgeHTTP {
+enum MacNodeAurotroneIDBridgeHTTP {
     static func serve(
-        request: MacNodeOIDBridgeRequest,
-        reader: MacNodeOIDBridgeReader,
-        io: MacNodeOIDBridgeIO,
-        tunnel: OIDNodeTunnel,
+        request: MacNodeAurotroneIDBridgeRequest,
+        reader: MacNodeAurotroneIDBridgeReader,
+        io: MacNodeAurotroneIDBridgeIO,
+        tunnel: AurotroneIDNodeTunnel,
         dashboard: Bool = false) async throws
     {
         // The worker bridge exposes only worker resources; the operator dashboard proxy serves
@@ -120,7 +120,7 @@ enum MacNodeOIDBridgeHTTP {
             try await io.write(Data("HTTP/1.1 404 Not Found\r\nConnection: close\r\nContent-Length: 0\r\n\r\n".utf8))
             return
         }
-        let stream = try await OIDNodeHTTPStream.open(
+        let stream = try await AurotroneIDNodeHTTPStream.open(
             tunnel: tunnel, method: request.method, path: request.path, headers: request.forwardedHeaders)
         do {
             try await withTaskCancellationHandler {
@@ -166,9 +166,9 @@ enum MacNodeOIDBridgeHTTP {
     }
 
     private static func upload(
-        _ body: MacNodeOIDBridgeRequest.Body,
-        reader: MacNodeOIDBridgeReader,
-        stream: OIDNodeHTTPStream) async throws
+        _ body: MacNodeAurotroneIDBridgeRequest.Body,
+        reader: MacNodeAurotroneIDBridgeReader,
+        stream: AurotroneIDNodeHTTPStream) async throws
     {
         switch body {
         case let .length(count): try await Self.copy(count, reader: reader, stream: stream)
@@ -180,34 +180,34 @@ enum MacNodeOIDBridgeHTTP {
                 guard !sizeBytes.isEmpty, sizeBytes.allSatisfy({
                     (48...57).contains($0) || (65...70).contains($0) || (97...102).contains($0)
                 }), let size = String(bytes: sizeBytes, encoding: .utf8), let count = Int(size, radix: 16)
-                else { throw MacNodeOIDBridgeError.malformedRequest }
+                else { throw MacNodeAurotroneIDBridgeError.malformedRequest }
                 if count == 0 {
                     guard try await reader.exactly(2) == Data([13, 10]) else {
-                        throw MacNodeOIDBridgeError.malformedRequest
+                        throw MacNodeAurotroneIDBridgeError.malformedRequest
                     }
                     return
                 }
                 try await Self.copy(count, reader: reader, stream: stream)
                 guard try await reader.exactly(2) == Data([13, 10]) else {
-                    throw MacNodeOIDBridgeError.malformedRequest
+                    throw MacNodeAurotroneIDBridgeError.malformedRequest
                 }
             }
         }
     }
 
     private static func copy(
-        _ count: Int, reader: MacNodeOIDBridgeReader, stream: OIDNodeHTTPStream) async throws
+        _ count: Int, reader: MacNodeAurotroneIDBridgeReader, stream: AurotroneIDNodeHTTPStream) async throws
     {
         var remaining = count
         while remaining > 0 {
-            let bytes = try await reader.portion(min(remaining, MacNodeOIDBridgeIO.blockBytes))
+            let bytes = try await reader.portion(min(remaining, MacNodeAurotroneIDBridgeIO.blockBytes))
             try await stream.writeBody(bytes)
             remaining -= bytes.count
         }
     }
 
     private static func download(
-        method: String, stream: OIDNodeHTTPStream, io: MacNodeOIDBridgeIO) async throws
+        method: String, stream: AurotroneIDNodeHTTPStream, io: MacNodeAurotroneIDBridgeIO) async throws
     {
         let head = try await stream.responseHead()
         let response = try Self.responseHead(status: head.status, headers: head.headers, method: method)
@@ -216,7 +216,7 @@ enum MacNodeOIDBridgeHTTP {
         while let bytes = try await stream.nextBody() {
             if !response.noBody, !bytes.isEmpty {
                 if let count = remaining {
-                    guard bytes.count <= count else { throw MacNodeOIDBridgeError.malformedRequest }
+                    guard bytes.count <= count else { throw MacNodeAurotroneIDBridgeError.malformedRequest }
                     try await io.write(bytes)
                     remaining = count - bytes.count
                 } else {
@@ -226,7 +226,7 @@ enum MacNodeOIDBridgeHTTP {
         }
         if !response.noBody {
             if let remaining {
-                guard remaining == 0 else { throw MacNodeOIDBridgeError.malformedRequest }
+                guard remaining == 0 else { throw MacNodeAurotroneIDBridgeError.malformedRequest }
             } else {
                 try await io.write(Data("0\r\n\r\n".utf8))
             }
@@ -242,18 +242,18 @@ enum MacNodeOIDBridgeHTTP {
     /// Validate remote headers before serializing: tunnel metadata must not inject HTTP lines.
     static func responseHead(status: Int, headers: [[String]], method: String) throws -> ResponseHead {
         guard (200...599).contains(status), headers.count <= 128,
-              headers.allSatisfy({ $0.count == 2 && MacNodeOIDBridgeRequest.validHeader($0[0], $0[1]) })
-        else { throw MacNodeOIDBridgeError.malformedRequest }
+              headers.allSatisfy({ $0.count == 2 && MacNodeAurotroneIDBridgeRequest.validHeader($0[0], $0[1]) })
+        else { throw MacNodeAurotroneIDBridgeError.malformedRequest }
         let noBody = method == "HEAD" || [204, 304].contains(status)
-        let forwarded = MacNodeOIDBridgeRequest.endToEndHeaders(headers).filter {
+        let forwarded = MacNodeAurotroneIDBridgeRequest.endToEndHeaders(headers).filter {
             status != 204 || $0[0].lowercased() != "content-length"
         }
         let lengths = forwarded.filter { $0[0].lowercased() == "content-length" }.map { $0[1] }
-        guard lengths.count <= 1 else { throw MacNodeOIDBridgeError.malformedRequest }
+        guard lengths.count <= 1 else { throw MacNodeAurotroneIDBridgeError.malformedRequest }
         let length: Int?
         if let value = lengths.first {
             guard !value.isEmpty, value.utf8.allSatisfy({ (48...57).contains($0) }), let count = Int(value)
-            else { throw MacNodeOIDBridgeError.malformedRequest }
+            else { throw MacNodeAurotroneIDBridgeError.malformedRequest }
             length = count
         } else {
             length = nil
@@ -264,8 +264,8 @@ enum MacNodeOIDBridgeHTTP {
         }
         if !noBody, length == nil { text += "Transfer-Encoding: chunked\r\n" }
         text += "\r\n"
-        guard text.utf8.count <= MacNodeOIDBridgeRequest.maximumHeadBytes else {
-            throw MacNodeOIDBridgeError.limitExceeded
+        guard text.utf8.count <= MacNodeAurotroneIDBridgeRequest.maximumHeadBytes else {
+            throw MacNodeAurotroneIDBridgeError.limitExceeded
         }
         return ResponseHead(bytes: Data(text.utf8), length: length, noBody: noBody)
     }

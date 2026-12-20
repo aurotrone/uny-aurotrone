@@ -8,7 +8,7 @@ import {
   formatUnsupportedChannelActionMessage,
 } from "../../cli/error-format.js";
 import { throwExpectedCliError } from "../../cli/expected-cli-error.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { callGateway } from "../../gateway/call.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { DEFAULT_ACCOUNT_ID, normalizeOptionalAccountId } from "../../routing/session-key.js";
@@ -58,7 +58,7 @@ export async function channelsRemoveCommand(
       snapshot: writeSnapshot.writeOptions.basePluginMetadataSnapshot,
     },
     async () => {
-      const cfg: OConfig = writeSnapshot.snapshot.sourceConfig;
+      const cfg: AurotroneConfig = writeSnapshot.snapshot.sourceConfig;
 
       const useWizard = params?.hasFlags === false;
       const prompter = useWizard ? createClackPrompter() : null;

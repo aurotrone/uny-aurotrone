@@ -1,5 +1,5 @@
 import type { AuthProfileStore } from "../agents/auth-profiles/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type {
   MusicGenerationOutputFormat,
   MusicGenerationProviderCapabilities,
@@ -8,7 +8,7 @@ import type {
 } from "./types.js";
 
 type MusicGenerationProviderConfiguredContext = {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   agentDir?: string;
 };
 
@@ -16,7 +16,7 @@ export type MusicGenerationRequest = {
   provider: string;
   model: string;
   prompt: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentDir?: string;
   authStore?: AuthProfileStore;
   timeoutMs?: number;

@@ -8,7 +8,7 @@ import { createAgentToolResultMiddlewareRunner } from "../agents/harness/tool-re
 import { retainRuntimePluginWork } from "../agents/runtime-plugin-work.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../config/io.js";
 import { resolveConfigWidePluginMetadataSnapshotAsync } from "../config/io.plugin-metadata.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { validateConfigObjectWithPlugins } from "../config/validation.js";
 import { NativeWorker } from "../infra/worker-native-handle.js";
@@ -45,7 +45,7 @@ import {
 import { cleanupTrackedTempDirs, makeTrackedTempDir } from "../plugins/test-helpers/fs-fixtures.js";
 import { resetGatewayWorkAdmission } from "../process/gateway-work-admission.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import { diffConfigPaths } from "./config-diff.js";
@@ -78,7 +78,7 @@ afterEach(async () => {
     }
     await clearActivePluginRegistry();
   } finally {
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     clearRuntimeConfigSnapshot();
     resetGatewayWorkAdmission();
     clearPluginMetadataLifecycleCaches();
@@ -101,7 +101,7 @@ async function verifyInstalledPackageRetention(
   const cleanupRetry =
     scenario === "worker-exit" || scenario === "selector-mixed" ? undefined : scenario;
   const bootstrap = await import("./server-plugin-bootstrap.js");
-  const root = makeTrackedTempDir("o-gateway-plugin-ledger-reload", tempDirs);
+  const root = makeTrackedTempDir("aurotrone-gateway-plugin-ledger-reload", tempDirs);
   const stateDir = path.join(root, "state");
   const workspaceDir = path.join(root, "workspace");
   const resourcePath = path.join(root, "exclusive-resource.lock");
@@ -138,7 +138,7 @@ async function verifyInstalledPackageRetention(
       fs.mkdirSync(path.join(siblingDir, assetDir), { recursive: true });
       fs.writeFileSync(path.join(siblingDir, assetDir, "index.js"), "export {};\n");
       fs.writeFileSync(path.join(siblingDir, assetDir, "index.css"), ":root { color: blue; }\n");
-      const manifestPath = path.join(siblingDir, "o.plugin.json");
+      const manifestPath = path.join(siblingDir, "aurotrone.plugin.json");
       const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
       fs.writeFileSync(
         manifestPath,
@@ -165,7 +165,7 @@ async function verifyInstalledPackageRetention(
         path.join(secondaryWorkspace, ".aurotrone", "extensions", "workspace-probe"),
       );
     }
-    const initialConfig: OConfig = {
+    const initialConfig: AurotroneConfig = {
       agents: {
         ownership: "explicit",
         entries: {
@@ -312,7 +312,7 @@ async function verifyInstalledPackageRetention(
     const siblingHandler = initial.pluginRegistry.gatewayHandlers["sibling.probe"];
     const packageDir = writePackage("installed-probe");
     const canonicalPackageDir = fs.realpathSync(packageDir);
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       ...initialConfig,
       plugins: {
         ...initialConfig.plugins,
@@ -501,7 +501,7 @@ async function verifyInstalledPackageRetention(
       await writeInstall({ spec: "installed-probe", resolvedSpec: "installed-probe@1.0.0" });
       const nextRecords = await readPersistedInstalledPluginIndexInstallRecordsAsync({ env });
       assert.ok(nextRecords);
-      const nextConfig: OConfig = {
+      const nextConfig: AurotroneConfig = {
         ...validated.config,
         plugins: {
           ...validated.config.plugins,
@@ -559,7 +559,7 @@ async function verifyInstalledPackageRetention(
         fs.writeFileSync(healthyHelper, "module.exports = ;");
         beforeAttachment = undefined;
       };
-      const mixedConfig: OConfig = {
+      const mixedConfig: AurotroneConfig = {
         ...config,
         plugins: {
           ...config.plugins,
@@ -882,7 +882,7 @@ async function verifyInstalledPackageRetention(
     expect(await probe("sibling")).toEqual(sibling);
 
     fs.writeFileSync(path.join(packageDir, "dist", "helper.cjs"), 'module.exports = "C";');
-    const rejectedConfig: OConfig = {
+    const rejectedConfig: AurotroneConfig = {
       ...config,
       plugins: {
         ...config.plugins,
@@ -901,7 +901,7 @@ async function verifyInstalledPackageRetention(
     expect(activationRecovery).toEqual({ ...current, instance: expect.any(String) });
     expect(activationRecovery.instance).not.toBe(syntaxRecovery.instance);
     expect(await probe("sibling")).toEqual(sibling);
-    const invalidSettings: OConfig = {
+    const invalidSettings: AurotroneConfig = {
       ...config,
       plugins: {
         ...config.plugins,
@@ -913,7 +913,7 @@ async function verifyInstalledPackageRetention(
     });
     expect(runtime.pluginRuntime.registry).toBe(activationRecoveryRegistry);
     expect(await probe("sibling")).toEqual(sibling);
-    const changedSettings: OConfig = {
+    const changedSettings: AurotroneConfig = {
       ...config,
       plugins: {
         ...config.plugins,
@@ -1046,7 +1046,7 @@ async function verifyInstalledPackageRetention(
       }
     }
     if (settings === "defaulted") {
-      const manifestPath = path.join(siblingDir, "o.plugin.json");
+      const manifestPath = path.join(siblingDir, "aurotrone.plugin.json");
       const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
       const previous = runtime.pluginMetadataSnapshot?.byPluginId.get("sibling");
       assert.ok(previous);

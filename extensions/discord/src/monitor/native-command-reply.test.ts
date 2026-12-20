@@ -5,9 +5,9 @@ import {
   type APIContainerComponent,
   type APIButtonComponentWithCustomId,
 } from "discord-api-types/v10";
-import { PlatformMessageNotDispatchedError } from "o/plugin-sdk/error-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { MediaFetchError } from "o/plugin-sdk/media-runtime";
+import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { MediaFetchError } from "aurotrone/plugin-sdk/media-runtime";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { discordComponentRegistryState } from "../components-registry-state.js";
 import { resolveDiscordComponentEntryWithPersistence } from "../components-registry.js";
@@ -23,8 +23,8 @@ import {
 } from "./native-command-reply.js";
 
 const loadWebMediaMock = vi.hoisted(() => vi.fn());
-vi.mock("o/plugin-sdk/web-media", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/web-media")>()),
+vi.mock("aurotrone/plugin-sdk/web-media", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/web-media")>()),
   loadWebMedia: loadWebMediaMock,
 }));
 

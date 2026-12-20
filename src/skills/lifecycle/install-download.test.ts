@@ -10,9 +10,9 @@ import * as tar from "tar/raw";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { resolveSkillToolsRootDir } from "../runtime/tools-dir.js";
 import { fetchWithSsrFGuardMock } from "../test-support/install-test-mocks.js";
 import type { SkillInstallSpec } from "../types.js";
@@ -166,11 +166,11 @@ async function withDownloadServer(
 }
 
 let workspaceDir = "";
-let testState: OTestState | undefined;
+let testState: AurotroneTestState | undefined;
 beforeAll(async () => {
-  testState = await createOTestState({
+  testState = await createAurotroneTestState({
     layout: "state-only",
-    prefix: "o-skills-install-",
+    prefix: "aurotrone-skills-install-",
   });
   workspaceDir = testState.workspaceDir;
 });

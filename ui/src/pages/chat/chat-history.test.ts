@@ -49,7 +49,7 @@ function activeHistory(runId: string) {
 const message = (role: "assistant" | "user", text: string, metadata?: Record<string, unknown>) => ({
   role,
   content: [{ type: "text", text }],
-  ...(metadata ? { __o: metadata } : {}),
+  ...(metadata ? { __aurotrone: metadata } : {}),
 });
 function withSessions<T extends object>(history: ChatHistoryResult, methods: T) {
   const state = createState(history);
@@ -110,7 +110,7 @@ it("preserves prepared quiet activity through older pages", async () => {
     toolCallId: "wait",
     toolName: "sessions_yield",
     content: [{ type: "text", text: "Waiting finished" }],
-    __o: { id: "wait-result", seq: 3 },
+    __aurotrone: { id: "wait-result", seq: 3 },
   };
   const state = createState({
     messages: [result],
@@ -464,7 +464,7 @@ function historyMessage(role: "user" | "assistant", id: string, seq: number, tex
 function compaction(seq: number) {
   return {
     role: "system",
-    __o: { ...historyPosition("compact", seq), kind: "compaction" },
+    __aurotrone: { ...historyPosition("compact", seq), kind: "compaction" },
   };
 }
 
@@ -540,7 +540,7 @@ it("recovers a paged held window when the compaction tail starts at an unheld to
   const result = {
     role: "toolResult",
     content: "Check passed",
-    __o: historyPosition("result", 2002),
+    __aurotrone: historyPosition("result", 2002),
   };
   const compact = compaction(2003);
   const { state, request } = await loadAfterCursorReset(
@@ -950,7 +950,7 @@ it("materializes live commentary when history replaces active tool activity", as
   await loadChatHistory(state);
   expect(state.chatMessages).toContainEqual(
     expect.objectContaining({
-      oStreamFallback: expect.objectContaining({ itemId: "preamble-live" }),
+      aurotroneStreamFallback: expect.objectContaining({ itemId: "preamble-live" }),
     }),
   );
   expect(state.chatStreamSegments).toEqual([]);
@@ -972,7 +972,7 @@ describe("chat history run errors", () => {
     customType,
     content,
     details,
-    __o: { id: "failure", seq: 1, runId: "run" },
+    __aurotrone: { id: "failure", seq: 1, runId: "run" },
   });
   function host(
     history: ChatHistoryResult | (() => ChatHistoryResult | Promise<ChatHistoryResult>),

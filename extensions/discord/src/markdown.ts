@@ -1,6 +1,6 @@
 import { fromMarkdown } from "mdast-util-from-markdown";
-import type { MarkdownTableMode } from "o/plugin-sdk/config-contracts";
-import { convertMarkdownTables } from "o/plugin-sdk/text-chunking";
+import type { MarkdownTableMode } from "aurotrone/plugin-sdk/config-contracts";
+import { convertMarkdownTables } from "aurotrone/plugin-sdk/text-chunking";
 import { findDiscordUrlRanges } from "./url-ranges.js";
 
 type PositionedMarkdownNode = {

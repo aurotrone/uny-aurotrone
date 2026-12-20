@@ -1,8 +1,8 @@
 import type { IncomingMessage } from "node:http";
 import { firstHeader } from "../http-auth.js";
 
-export const LEGACY_EXTENSION_RELAY_PROTOCOL = "o-extension-relay";
-const LEGACY_EXTENSION_RELAY_TOKEN_PROTOCOL_PREFIX = "o-extension-token.";
+export const LEGACY_EXTENSION_RELAY_PROTOCOL = "aurotrone-extension-relay";
+const LEGACY_EXTENSION_RELAY_TOKEN_PROTOCOL_PREFIX = "aurotrone-extension-token.";
 
 export function requestProtocols(req: IncomingMessage): string[] {
   return firstHeader(req.headers["sec-websocket-protocol"])

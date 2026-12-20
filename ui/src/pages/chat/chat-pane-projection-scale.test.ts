@@ -33,7 +33,7 @@ it("keeps a 3,000-message transcript cached when typing publishes an unchanged o
     role: index % 2 ? "assistant" : "user",
     content: `Message ${index}`,
     timestamp: index + 1,
-    __o: { id: `message-${index}`, seq: index + 1, runId: `run-${index >> 1}` },
+    __aurotrone: { id: `message-${index}`, seq: index + 1, runId: `run-${index >> 1}` },
   }));
   const unsubscribe = chatOutboxOwner(state).subscribe(state);
   const persistence = new ChatComposerPersistence(() => state);

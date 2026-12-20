@@ -11,7 +11,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { GatewayScheduler } from "../infra/gateway-scheduler.js";
 import {
   resetGatewayRestartStateForInProcessRestart,
@@ -27,7 +27,7 @@ import { resetGatewayWorkAdmission } from "../process/gateway-work-admission.js"
 import { clearSecretsRuntimeSnapshot } from "../secrets/runtime.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { captureGatewayAuthPolicy } from "./auth-policy.js";
 import { resolveGatewayAuthForConfig } from "./auth-resolve.js";
 import { installWatcherMock } from "./config-reload.watcher.test-support.js";
@@ -55,7 +55,7 @@ import {
 import { disconnectDisallowedGatewayPolicyClients } from "./server/ws-origin-policy.js";
 import { resolveSharedGatewaySessionGeneration } from "./server/ws-shared-generation.js";
 
-function resolveGeneration(config: OConfig) {
+function resolveGeneration(config: AurotroneConfig) {
   return resolveSharedGatewaySessionGeneration(
     resolveGatewayAuthForConfig({ config, tailscaleMode: config.gateway?.tailscale?.mode }),
     config.gateway?.trustedProxies,
@@ -84,8 +84,8 @@ afterEach(() => {
 
 const revocations = ["scopes", "allowUsers", "origin"];
 it.each(revocations)("preserves proxy runs until %s ends", (revocation) =>
-  withOTestState({ scenario: "minimal" }, async () => {
-    const effectDir = tempDirs.make("o-identity-scope-effects-");
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
+    const effectDir = tempDirs.make("aurotrone-identity-scope-effects-");
     const effectScript = 'require("node:fs").writeFileSync(process.argv[1], "accepted effect");';
     const processes: ExecProcessHandle[] = [];
     const releaseEffects: Array<() => void> = [];
@@ -97,7 +97,7 @@ it.each(revocations)("preserves proxy runs until %s ends", (revocation) =>
     };
     const identity = "retained@example.test";
     const profile = ensureProfileForEmail(identity);
-    const initialConfig: OConfig = {
+    const initialConfig: AurotroneConfig = {
       agents: { entries: { main: {} } },
       gateway: {
         controlUi: { allowedOrigins: [browserOrigin.origin, "https://other.example.test"] },
@@ -281,7 +281,7 @@ it.each(revocations)("preserves proxy runs until %s ends", (revocation) =>
         expect(await fs.readFile(effect.marker, "utf8")).toBe("accepted effect");
       };
       let revision = 0;
-      const write = async (candidate: OConfig) => {
+      const write = async (candidate: AurotroneConfig) => {
         const listener = fixture.ref.current;
         assert(listener);
         revision++;

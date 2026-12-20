@@ -1,4 +1,4 @@
-import { resolveTimerTimeoutMs } from "o/plugin-sdk/number-runtime";
+import { resolveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
 import { fetchBrowserJson } from "./client-fetch.js";
 
 type BrowserClientRequest = {

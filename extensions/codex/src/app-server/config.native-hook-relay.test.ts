@@ -8,7 +8,7 @@ function resolveAppServer(appServer: unknown) {
 describe("Codex native hook callback configuration", () => {
   it("accepts an explicit HTTPS native hook callback without placing its configuration in the app-server transport", () => {
     const nativeHookRelay = {
-      url: "https://gateway.example/node/__o__/native-hook",
+      url: "https://gateway.example/node/__aurotrone__/native-hook",
       credentialDirectory: "/home/node/.native-hooks",
     };
     const runtime = resolveAppServer({

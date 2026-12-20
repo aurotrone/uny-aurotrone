@@ -37,7 +37,7 @@ async function runMode(stateDir: string, mode: Mode) {
     value: nativeState,
   });
   await fs.writeFile(
-    path.join(pluginDir, "o.plugin.json"),
+    path.join(pluginDir, "aurotrone.plugin.json"),
     JSON.stringify({ id: pluginId, channels: ["matrix"], configSchema: { type: "object" } }),
   );
   const pluginFile = path.join(pluginDir, "index.cjs");
@@ -81,7 +81,7 @@ async function runMode(stateDir: string, mode: Mode) {
     payloads: [{ text: "synthetic" }],
   };
   seedDeliveryQueueEntry({ queueName: "outbound", entry, stateDir });
-  const databasePath = path.join(stateDir, "state/o.sqlite");
+  const databasePath = path.join(stateDir, "state/aurotrone.sqlite");
   const maintenance = await beginDoctorMaintenance({
     options: { repair: true, nonInteractive: true },
     root: null,

@@ -1,6 +1,6 @@
-import { embeddedAgentLog } from "o/plugin-sdk/agent-harness-runtime";
-import { redactSensitiveText } from "o/plugin-sdk/logging-core";
-import { sanitizeTerminalText } from "o/plugin-sdk/text-chunking";
+import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { redactSensitiveText } from "aurotrone/plugin-sdk/logging-core";
+import { sanitizeTerminalText } from "aurotrone/plugin-sdk/text-chunking";
 import type { EmbeddedRunAttemptResult } from "./attempt-terminal.js";
 import { unknownItemStatus } from "./event-projector-items.js";
 import {

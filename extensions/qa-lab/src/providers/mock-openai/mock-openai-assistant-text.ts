@@ -1,5 +1,5 @@
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import {
   type ResponsesInputItem,
   QA_STRANDED_FINAL_RECOVERY_PROMPT_RE,

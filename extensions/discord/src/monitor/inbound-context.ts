@@ -1,6 +1,6 @@
-import { resolveInboundSupplementalSenderAllowed } from "o/plugin-sdk/channel-inbound";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { MsgContext } from "o/plugin-sdk/reply-runtime";
+import { resolveInboundSupplementalSenderAllowed } from "aurotrone/plugin-sdk/channel-inbound";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MsgContext } from "aurotrone/plugin-sdk/reply-runtime";
 import { resolveDiscordGroupToolPolicy } from "../group-policy.js";
 import {
   resolveDiscordMemberAllowed,
@@ -67,7 +67,7 @@ function buildDiscordChannelStructuredContext(params: {
 }
 
 export function buildDiscordInboundAccessContext(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
   parentId?: string;
   channelConfig?: DiscordChannelConfigResolved | null;

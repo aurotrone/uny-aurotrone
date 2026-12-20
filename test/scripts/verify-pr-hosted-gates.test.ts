@@ -49,7 +49,7 @@ const queuedArtifactCoverage = [
 ];
 const requiredCliArgs = [
   "--repo",
-  "o/o",
+  "aurotrone/aurotrone",
   "--sha",
   sha,
   "--pr",
@@ -94,7 +94,7 @@ function makeRun(
     conclusion: "success",
     head_sha: sha,
     head_branch: "codex/clean-expanded-tool-calls",
-    head_repository: { full_name: "o/o" },
+    head_repository: { full_name: "aurotrone/aurotrone" },
     pull_requests: [{ number: pr }],
     path: ".github/workflows/ci.yml",
     created_at: "2026-06-17T10:46:24Z",
@@ -214,7 +214,7 @@ function reusedCiEvidence(id: number, fields: Record<string, unknown>) {
 function forkRun(overrides: Partial<WorkflowRunFixture>) {
   return {
     head_branch: "fix/token-listener",
-    head_repository: { full_name: "contributor/o" },
+    head_repository: { full_name: "contributor/aurotrone" },
     pull_requests: [],
     ...overrides,
   };
@@ -222,7 +222,7 @@ function forkRun(overrides: Partial<WorkflowRunFixture>) {
 const forkMembership = {
   pullRequestCommitShas: [previousSha, sha],
   pullRequestHeadBranch: "fix/token-listener",
-  pullRequestHeadRepository: "contributor/o",
+  pullRequestHeadRepository: "contributor/aurotrone",
 };
 
 function withGitRepository(prefix: string, check: (git: GitExec, root: string) => void) {
@@ -248,7 +248,7 @@ describe("verify-pr-hosted-gates", () => {
   it.skipIf(process.platform === "win32")(
     "qualifies a check-discovered run when every run list omits it",
     () => {
-      withGitRepository("o-hosted-discovery-", (git, root) => {
+      withGitRepository("aurotrone-hosted-discovery-", (git, root) => {
         writeFileSync(join(root, "subject.txt"), "base\n");
         git(["add", "."]);
         git(["commit", "-qm", "base"]);
@@ -270,12 +270,12 @@ describe("verify-pr-hosted-gates", () => {
         }
         const observed = {
           ...makeRun("CI", 100, new Date().toISOString(), { head_sha: head }),
-          repository: { full_name: "o/o" },
+          repository: { full_name: "aurotrone/aurotrone" },
           workflow_id: 300,
           check_suite_id: 200,
           run_attempt: 1,
         };
-        const prefix = "repos/o/o";
+        const prefix = "repos/aurotrone/aurotrone";
         const replies = {
           [`${prefix}/commits/${head}/check-suites?per_page=100&page=1`]: {
             total_count: 1,
@@ -312,10 +312,10 @@ else { console.error("Unexpected GitHub request:", endpoint); process.exit(1); }
         const args = requiredCliArgs.with(3, head).with(7, output).with(9, base);
         const observation = {
           number: pr,
-          baseRepository: { nameWithOwner: "o/o" },
+          baseRepository: { nameWithOwner: "aurotrone/aurotrone" },
           headRefName: observed.head_branch,
           headRefOid: head,
-          headRepository: { nameWithOwner: "o/o" },
+          headRepository: { nameWithOwner: "aurotrone/aurotrone" },
         };
         const result = spawnSync(
           testNodeExecPath,
@@ -341,7 +341,7 @@ else { console.error("Unexpected GitHub request:", endpoint); process.exit(1); }
   );
 
   it("fetches a missing CI reuse commit without downloading shared history again", () => {
-    withGitRepository("o-ci-reuse-partial-", (git, root) => {
+    withGitRepository("aurotrone-ci-reuse-partial-", (git, root) => {
       writeFileSync(join(root, "subject.txt"), "base\n");
       git(["add", "."]);
       git(["commit", "-qm", "base"]);
@@ -390,7 +390,7 @@ else { console.error("Unexpected GitHub request:", endpoint); process.exit(1); }
   });
 
   it("compares patch IDs against one main snapshot while the shared ref advances", () => {
-    withGitRepository("o-patch-snapshot-", (git, root) => {
+    withGitRepository("aurotrone-patch-snapshot-", (git, root) => {
       writeFileSync(join(root, "subject.txt"), "base\n");
       git(["add", "."]);
       git(["commit", "-qm", "base"]);
@@ -424,7 +424,7 @@ else { console.error("Unexpected GitHub request:", endpoint); process.exit(1); }
   });
 
   it("starts from an older target cwd without current normalization helpers", () => {
-    const targetRoot = mkdtempSync(join(tmpdir(), "o-hosted-gates-old-cwd-"));
+    const targetRoot = mkdtempSync(join(tmpdir(), "aurotrone-hosted-gates-old-cwd-"));
     try {
       const normalizationRoot = join(targetRoot, "packages/normalization-core/src");
       mkdirSync(normalizationRoot, { recursive: true });
@@ -647,7 +647,7 @@ else { console.error("Unexpected GitHub request:", endpoint); process.exit(1); }
       });
       const workflowRuns = earlierFailure ? [failedRun, inProgressRun] : [inProgressRun];
       const gateJob = {
-        name: "o/ci-gate",
+        name: "aurotrone/ci-gate",
         run_id: 42,
         run_attempt: attempt,
         status: "completed",
@@ -967,7 +967,7 @@ else { console.error("Unexpected GitHub request:", endpoint); process.exit(1); }
   );
 
   it("keeps complete membership when the PR head is behind the current base", () => {
-    withGitRepository("o-pr-commit-set-", (git) => {
+    withGitRepository("aurotrone-pr-commit-set-", (git) => {
       git(["commit", "-q", "--allow-empty", "-m", "root"]);
       git(["branch", "feature"]);
       git(["commit", "-q", "--allow-empty", "-m", "main one"]);
@@ -1206,7 +1206,7 @@ else { console.error("Unexpected GitHub request:", endpoint); process.exit(1); }
 
   it("parses required CLI arguments", () => {
     expect(parseArgs(requiredCliArgs)).toEqual({
-      repo: "o/o",
+      repo: "aurotrone/aurotrone",
       sha,
       mainSha,
       pr,
@@ -1214,7 +1214,7 @@ else { console.error("Unexpected GitHub request:", endpoint); process.exit(1); }
       output: ".local/gates-hosted-checks.json",
       changelogOnly: false,
     });
-    expect(() => parseArgs(["--repo", "o/o"])).toThrow("Usage:");
+    expect(() => parseArgs(["--repo", "aurotrone/aurotrone"])).toThrow("Usage:");
     expect(() => parseArgs(requiredCliArgs.with(1, "-h"))).toThrow("Expected --repo <value>.");
     expect(() => parseArgs(requiredCliArgs.with(3, "-h"))).toThrow("Expected --sha <value>.");
     expect(() => parseArgs(requiredCliArgs.with(5, "-h"))).toThrow("Expected --pr <value>.");
@@ -1243,7 +1243,7 @@ else { console.error("Unexpected GitHub request:", endpoint); process.exit(1); }
     expect(() => parseArgs(requiredCliArgs.with(7, "-h"))).toThrow("Expected --output <value>.");
     expect(() => parseArgs(requiredCliArgs.with(9, "origin/main"))).toThrow("Usage:");
     const duplicateCases = [
-      ["--repo", [...requiredCliArgs, "--repo", "fork/o"]],
+      ["--repo", [...requiredCliArgs, "--repo", "fork/aurotrone"]],
       ["--sha", [...requiredCliArgs, "--sha", "other-sha"]],
       ["--pr", [...requiredCliArgs, "--pr", "7"]],
       ["--recent-sha", [...requiredCliArgs, "--recent-sha", "one", "--recent-sha", "other"]],
@@ -1272,10 +1272,10 @@ else { console.error("Unexpected GitHub request:", endpoint); process.exit(1); }
   });
 
   it.each([
-    { number: pr + 1, repo: "o/o", head: sha, error: "does not identify" },
-    { number: pr, repo: "replacement/o", head: sha, error: "does not identify" },
-    { number: pr, repo: "o/o", head: previousSha, error: "head changed" },
-    { number: pr, repo: "o/o", head: "", error: "missing head metadata" },
+    { number: pr + 1, repo: "aurotrone/aurotrone", head: sha, error: "does not identify" },
+    { number: pr, repo: "replacement/aurotrone", head: sha, error: "does not identify" },
+    { number: pr, repo: "aurotrone/aurotrone", head: previousSha, error: "head changed" },
+    { number: pr, repo: "aurotrone/aurotrone", head: "", error: "missing head metadata" },
   ])("rejects carried observation drift before hosted discovery: $number/$repo/$head", (value) => {
     expect(() =>
       main(requiredCliArgs, {
@@ -1283,7 +1283,7 @@ else { console.error("Unexpected GitHub request:", endpoint); process.exit(1); }
         baseRepository: { nameWithOwner: value.repo },
         headRefName: "topic",
         headRefOid: value.head,
-        headRepository: { nameWithOwner: "o/o" },
+        headRepository: { nameWithOwner: "aurotrone/aurotrone" },
       }),
     ).toThrow(value.error);
   });
@@ -1301,18 +1301,18 @@ else { console.error("Unexpected GitHub request:", endpoint); process.exit(1); }
       name: "recorded pre-rebase SHA",
       recentSha: previousSha,
       headBranch: "",
-      extra: `repos/o/o/actions/runs?head_sha=${previousSha}&per_page=30&page=1`,
+      extra: `repos/aurotrone/aurotrone/actions/runs?head_sha=${previousSha}&per_page=30&page=1`,
     },
     {
       name: "encoded head branch",
       recentSha: "",
       headBranch: "codex/relax hosted gates",
       extra:
-        "repos/o/o/actions/runs?branch=codex%2Frelax%20hosted%20gates&event=pull_request&per_page=30&page=1",
+        "repos/aurotrone/aurotrone/actions/runs?branch=codex%2Frelax%20hosted%20gates&event=pull_request&per_page=30&page=1",
     },
   ])("queries the target and $name", ({ recentSha, headBranch, extra }) => {
-    expect(workflowRunQueryPaths("o/o", { sha, recentSha, headBranch })).toEqual([
-      `repos/o/o/actions/runs?head_sha=${sha}&per_page=30&page=1`,
+    expect(workflowRunQueryPaths("aurotrone/aurotrone", { sha, recentSha, headBranch })).toEqual([
+      `repos/aurotrone/aurotrone/actions/runs?head_sha=${sha}&per_page=30&page=1`,
       extra,
     ]);
     expect(HOSTED_GATE_MAX_AGE_HOURS).toBe(24);
@@ -1322,8 +1322,8 @@ else { console.error("Unexpected GitHub request:", endpoint); process.exit(1); }
     expect(workflowRunPageCount(0)).toBe(0);
     expect(workflowRunPageCount(101)).toBe(4);
     expect(workflowRunPageCount(10_000)).toBe(34);
-    expect(workflowRunQueryPaths("o/o", { sha, recentSha: "" }, 34)).toEqual([
-      `repos/o/o/actions/runs?head_sha=${sha}&per_page=30&page=34`,
+    expect(workflowRunQueryPaths("aurotrone/aurotrone", { sha, recentSha: "" }, 34)).toEqual([
+      `repos/aurotrone/aurotrone/actions/runs?head_sha=${sha}&per_page=30&page=34`,
     ]);
   });
 });

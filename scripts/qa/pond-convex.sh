@@ -10,7 +10,7 @@ lease=${1:?Usage: pond-convex.sh LEASE slack|discord|telegram [QA arguments]}
 channel=${2:?Missing QA channel}
 shift 2
 if [[ ! ${AUROTRONE_QA_CONVEX_SECRET_CI:-} =~ ^oc-sent-v2[.][A-Za-z0-9_-]+[.]end$ ||
-      ! ${HTTPS_PROXY:-} =~ ^http://o:[A-Za-z0-9_-]+@127[.]0[.]0[.]1:[0-9]+/?$ ||
+      ! ${HTTPS_PROXY:-} =~ ^http://aurotrone:[A-Za-z0-9_-]+@127[.]0[.]0[.]1:[0-9]+/?$ ||
       ! ${AUROTRONE_QA_CONVEX_SITE_URL:-} =~ ^https://([a-z0-9-]+[.]convex[.]site)/?$ ]]; then
   echo 'Run from Gateway-hosted exec with a protected CI credential bound to the HTTPS Convex site.' >&2
   exit 2

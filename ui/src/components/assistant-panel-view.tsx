@@ -117,7 +117,7 @@ export function AssistantPanelView(props: {
             </a>
           ) : (
             <>
-              <o-mascot
+              <aurotrone-mascot
                 mood={
                   state().destination() === "custodian" && state().props.store?.sending
                     ? "thinking"

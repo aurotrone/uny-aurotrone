@@ -43,7 +43,7 @@ const { cleanupSessionStateForTest } =
   await import("../../src/test-utils/session-state-cleanup.js");
 try {
   const { setRuntimeConfigSnapshot } = await import("../../src/config/runtime-snapshot.js");
-  const { runOAgentWriteTransaction } = await import("../../src/state/o-agent-db.js");
+  const { runAurotroneAgentWriteTransaction } = await import("../../src/state/aurotrone-agent-db.js");
   const { writeSessionEntry } =
     await import("../../src/config/sessions/session-accessor.sqlite-entry-store.js");
   const { runSessionStartupMigration } = (await import(
@@ -58,7 +58,7 @@ try {
   };
   setRuntimeConfigSnapshot(cfg);
   for (const agentId of [...agentIds, "main"]) {
-    runOAgentWriteTransaction(
+    runAurotroneAgentWriteTransaction(
       (database) => {
         for (let index = 0; index < (agentId === "main" ? 1 : 2_000); index++) {
           writeSessionEntry(database, `agent:${agentId}:dashboard:retained-${index}`, {

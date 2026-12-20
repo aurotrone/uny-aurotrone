@@ -3,10 +3,10 @@ import os from "node:os";
 import path from "node:path";
 import type {
   AnyAgentTool,
-  OPluginApi,
-  OPluginToolContext,
-} from "o/plugin-sdk/core";
-import { detectBinary } from "o/plugin-sdk/setup-tools";
+  AurotronePluginApi,
+  AurotronePluginToolContext,
+} from "aurotrone/plugin-sdk/core";
+import { detectBinary } from "aurotrone/plugin-sdk/setup-tools";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { commandResult } from "../../test-support/command-result.test-support.js";
 import { registerWhatsAppCallTool } from "./agent-tools-call.js";
@@ -19,11 +19,11 @@ const defaultDependencyMocks = vi.hoisted(() => ({
   oauthDir: "",
 }));
 
-vi.mock("o/plugin-sdk/setup-tools", () => ({
+vi.mock("aurotrone/plugin-sdk/setup-tools", () => ({
   detectBinary: vi.fn(async () => defaultDependencyMocks.binaryFound),
 }));
 
-vi.mock("o/plugin-sdk/state-paths", () => ({
+vi.mock("aurotrone/plugin-sdk/state-paths", () => ({
   resolveOAuthDir: () => defaultDependencyMocks.oauthDir,
 }));
 
@@ -34,10 +34,10 @@ vi.mock("./connection-controller-runtime-context.js", () => ({
 
 function createApi(params?: {
   speech?: Partial<
-    Awaited<ReturnType<OPluginApi["runtime"]["tts"]["textToSpeechTelephony"]>>
+    Awaited<ReturnType<AurotronePluginApi["runtime"]["tts"]["textToSpeechTelephony"]>>
   >;
-  runCommand?: OPluginApi["runtime"]["system"]["runCommandWithTimeout"];
-}): OPluginApi {
+  runCommand?: AurotronePluginApi["runtime"]["system"]["runCommandWithTimeout"];
+}): AurotronePluginApi {
   return {
     config: {},
     registerTool: vi.fn(),
@@ -56,12 +56,12 @@ function createApi(params?: {
         runCommandWithTimeout: params?.runCommand ?? vi.fn(async () => commandResult()),
       },
     },
-  } as unknown as OPluginApi;
+  } as unknown as AurotronePluginApi;
 }
 
 function createContext(
-  overrides: Partial<OPluginToolContext> = {},
-): OPluginToolContext {
+  overrides: Partial<AurotronePluginToolContext> = {},
+): AurotronePluginToolContext {
   return {
     config: { channels: { whatsapp: { actions: { calls: true } } } },
     messageChannel: "whatsapp",
@@ -72,8 +72,8 @@ function createContext(
 }
 
 function resolveRegisteredCallTool(
-  api: OPluginApi,
-  context: OPluginToolContext,
+  api: AurotronePluginApi,
+  context: AurotronePluginToolContext,
 ): AnyAgentTool | null {
   registerWhatsAppCallTool(api);
   const factory = vi.mocked(api.registerTool).mock.calls.at(-1)?.[0];
@@ -102,7 +102,7 @@ describe("WhatsApp call tool", () => {
   beforeEach(async () => {
     runtimeContextMocks.controllers.clear();
     defaultDependencyMocks.binaryFound = true;
-    rootDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-whatsapp-call-test-"));
+    rootDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-whatsapp-call-test-"));
     defaultDependencyMocks.oauthDir = path.join(rootDir, "call dir", "$HOME's");
     stateDir = path.join(defaultDependencyMocks.oauthDir, "whatsapp-calls", "default");
     await fs.mkdir(stateDir, { recursive: true });
@@ -131,7 +131,7 @@ describe("WhatsApp call tool", () => {
     "lists the same definition for $name but refuses every action before any call work",
     async ({ overrides }) => {
       await fs.writeFile(path.join(stateDir, "wa-voip.db"), "sqlite");
-      const runCommand = vi.fn<OPluginApi["runtime"]["system"]["runCommandWithTimeout"]>(
+      const runCommand = vi.fn<AurotronePluginApi["runtime"]["system"]["runCommandWithTimeout"]>(
         async () => commandResult(),
       );
       const api = createApi({ runCommand });
@@ -190,7 +190,7 @@ describe("WhatsApp call tool", () => {
       expect(wav.readUInt32LE(40)).toBe(48_000);
       expect(wav.subarray(44)).toEqual(Buffer.alloc(48_000, 1));
       return commandResult();
-    }) as OPluginApi["runtime"]["system"]["runCommandWithTimeout"];
+    }) as AurotronePluginApi["runtime"]["system"]["runCommandWithTimeout"];
     const tool = resolveRegisteredCallTool(createApi({ runCommand }), createContext());
 
     const result = await tool?.execute("call-2", {
@@ -222,7 +222,7 @@ describe("WhatsApp call tool", () => {
   });
 
   it("resolves a requester LID through the active WhatsApp account", async () => {
-    const runCommand = vi.fn<OPluginApi["runtime"]["system"]["runCommandWithTimeout"]>(
+    const runCommand = vi.fn<AurotronePluginApi["runtime"]["system"]["runCommandWithTimeout"]>(
       async () => commandResult(),
     );
     runtimeContextMocks.controllers.set("default", {
@@ -260,7 +260,7 @@ describe("WhatsApp call tool", () => {
         stderr: "sensitive upstream diagnostics",
         code: 1,
       });
-    }) as OPluginApi["runtime"]["system"]["runCommandWithTimeout"];
+    }) as AurotronePluginApi["runtime"]["system"]["runCommandWithTimeout"];
     await expect(call({ runCommand })).rejects.toThrow(
       "MeowCaller did not complete the call (code 1)",
     );
@@ -276,7 +276,7 @@ describe("WhatsApp call tool", () => {
         killed: true,
         termination: "timeout" as const,
       }),
-    ) as OPluginApi["runtime"]["system"]["runCommandWithTimeout"];
+    ) as AurotronePluginApi["runtime"]["system"]["runCommandWithTimeout"];
     await expect(call({ runCommand })).rejects.toThrow(
       "MeowCaller exceeded the bounded WhatsApp call window",
     );
@@ -290,7 +290,7 @@ describe("WhatsApp call tool", () => {
         expect(wav.subarray(44).length).toBe(4);
         expect(wav.readInt16LE(44)).toBe(0);
         return commandResult();
-      }) as OPluginApi["runtime"]["system"]["runCommandWithTimeout"];
+      }) as AurotronePluginApi["runtime"]["system"]["runCommandWithTimeout"];
       await expect(
         call({
           runCommand,

@@ -158,21 +158,21 @@ it("restores only the unowned tail with bounded commentary replay and continues 
             role: "assistant",
             content: [{ type: "text", text }],
             timestamp: Date.now(),
-            __o: { id: `step-${index}`, seq: index * 10 + 2, runId },
-            oStreamFallback: { source: "segment", itemId, replacementText: text },
+            __aurotrone: { id: `step-${index}`, seq: index * 10 + 2, runId },
+            aurotroneStreamFallback: { source: "segment", itemId, replacementText: text },
           },
           {
             role: "assistant",
             content: [commentary.content[1]],
             timestamp: Date.now(),
-            __o: { id: `step-${index}`, seq: index * 10 + 2, runId },
+            __aurotrone: { id: `step-${index}`, seq: index * 10 + 2, runId },
           },
           ...Array.from({ length: 8 }, (_, nested) => ({
             role: "toolResult",
             toolCallId: nested ? `tool_call:exec_0:exec:${index * 8 + nested}` : "exec_0",
             content: [{ type: "text", text: `result-${index}-${nested}` }],
             timestamp: Date.now(),
-            __o: { id: `result-${index}-${nested}`, seq: index * 10 + 3 + nested, runId },
+            __aurotrone: { id: `result-${index}-${nested}`, seq: index * 10 + 3 + nested, runId },
           })),
         );
       }
@@ -284,7 +284,7 @@ it.each([
       role: "user",
       content: "Original prompt",
       timestamp: Date.now(),
-      __o: { id: "prompt", seq: 1, idempotencyKey: `${runId}:user` },
+      __aurotrone: { id: "prompt", seq: 1, idempotencyKey: `${runId}:user` },
     };
     const saved = {
       role: "assistant",
@@ -294,13 +294,13 @@ it.each([
         { type: "toolCall", id: "exec-a", name: "exec", arguments: { command: "pwd" } },
       ],
       timestamp: Date.now() + (steerFirst ? 2 : 1),
-      __o: { id: "saved-a", seq: steerFirst ? 3 : 2, runId, idempotencyKey: "item-a" },
+      __aurotrone: { id: "saved-a", seq: steerFirst ? 3 : 2, runId, idempotencyKey: "item-a" },
     };
     const steer = {
       role: "user",
       content: "Steer prompt",
       timestamp: Date.now() + (steerFirst ? 1 : 2),
-      __o: {
+      __aurotrone: {
         id: "steer",
         seq: steerFirst ? 2 : 3,
         idempotencyKey: "steer:user",
@@ -334,14 +334,14 @@ it.each([
       const publication = projectSessionMessagePayload({
         sessionKey: "main",
         message: saved,
-        messageId: saved["__o"].id,
-        messageSeq: saved["__o"].seq,
+        messageId: saved["__aurotrone"].id,
+        messageSeq: saved["__aurotrone"].seq,
         runId: resolveTerminalAssistantTranscriptRunId(saved, runId),
         sessionSnapshot: { hasActiveRun: true, activeRunIds: [runId] },
         projectCurrentUserProfile: (message) => message,
       });
       expect(publication.payload).not.toHaveProperty("runId");
-      expect(publication.payload).toMatchObject({ message: { __o: { runId } } });
+      expect(publication.payload).toMatchObject({ message: { __aurotrone: { runId } } });
       applySessionMessagePayload(state, publication.payload, true, {
         kind: "live",
         activeRunId: runId,
@@ -386,7 +386,7 @@ it.each([
           role: "assistant",
           content: [{ type: "text", text: tail }],
           timestamp: Date.now() + 3,
-          __o: { id: "saved-b", seq: 4, runId, idempotencyKey: "item-b" },
+          __aurotrone: { id: "saved-b", seq: 4, runId, idempotencyKey: "item-b" },
         };
         gateway.handler.retireTranscript({
           sessionKey: "main",
@@ -434,7 +434,7 @@ it.each([
         expect(gateway.chat().at(-1)?.[1]).toMatchObject({
           message: {
             content: expect.arrayContaining([widget]),
-            oDisplayContent: expect.arrayContaining([widget]),
+            aurotroneDisplayContent: expect.arrayContaining([widget]),
           },
         });
         expect(

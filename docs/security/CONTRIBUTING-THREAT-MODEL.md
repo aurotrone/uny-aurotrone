@@ -9,7 +9,7 @@ read_when:
 The [threat model](/security/THREAT-MODEL-ATLAS) is a living document. Contributions are welcome from anyone; you do not need security or MITRE ATLAS background.
 
 <Note>
-This is for adding to the threat model, not reporting live vulnerabilities. If you found an exploitable vulnerability, follow the responsible-disclosure instructions on the [Trust page](https://trust.o.ai) instead.
+This is for adding to the threat model, not reporting live vulnerabilities. If you found an exploitable vulnerability, follow the responsible-disclosure instructions on the [Trust page](https://trust.aurotrone.ai) instead.
 </Note>
 
 ## Ways to contribute
@@ -69,7 +69,7 @@ Threats are mapped to [MITRE ATLAS](https://atlas.mitre.org/) (Adversarial Threa
 
 ## Contact
 
-- **Security vulnerabilities:** [Trust page](https://trust.o.ai) for reporting instructions, or `security@o.ai`.
+- **Security vulnerabilities:** [Trust page](https://trust.aurotrone.ai) for reporting instructions, or `security@aurotrone.ai`.
 - **Threat model questions:** open a [documentation issue](https://github.com/aurotrone/aurotrone/issues/new?template=docs_bug_report.yml).
 - **General chat:** Discord `#security` channel.
 

@@ -9,7 +9,7 @@ import { createPluginRuntime } from "../plugins/runtime/index.js";
 import { createPluginRecord } from "../plugins/status.test-helpers.js";
 import { linkEmail, syncGitHubIdentity } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createFixture } from "./control-ui-session-pr-access.test-support.js";
 import { createRequestGatewayMethodRegistry } from "./server-methods.js";
 import { heldWork } from "./server-plugin-reload.fixture-tools.test-support.js";
@@ -18,7 +18,7 @@ import { loadGatewayPlugins } from "./server-plugins.js";
 it.each(["caller", "plugin", "gateway", "role"] as const)(
   "keeps registered profile preparation bound to its original targets through %s changes",
   (closedOwner) =>
-    withOTestState({ scenario: "minimal" }, async () => {
+    withAurotroneTestState({ scenario: "minimal" }, async () => {
       const fixture = await createFixture("operator.read");
       const registry = createRequestGatewayMethodRegistry();
       fixture.context.getGatewayMethodRegistry = () => registry;
@@ -27,7 +27,7 @@ it.each(["caller", "plugin", "gateway", "role"] as const)(
       const resolveGatewayContext = vi.fn(() => fixture.context);
       if (closedOwner === "gateway" || closedOwner === "role") {
         const loader = vi
-          .spyOn(pluginLoader, "loadOPluginsAsync")
+          .spyOn(pluginLoader, "loadAurotronePluginsAsync")
           .mockImplementation(async (options = {}) => {
             runtime = createPluginRuntime(options.runtimeOptions);
             return createEmptyPluginRegistry();

@@ -9,27 +9,27 @@ import {
 } from "../../../config/sessions/session-accessor.js";
 import { resolveSqliteTargetFromSessionStorePath } from "../../../config/sessions/session-sqlite-target.js";
 import type { CliSessionBinding, SessionEntry } from "../../../config/sessions/types.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { recordDeferredPluginMigrations } from "../../../infra/deferred-plugin-migrations.js";
 import { readDeferredPluginSessionImport } from "../../../infra/deferred-plugin-session-sources.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../../test-utils/aurotrone-test-state.js";
 import { cleanupSessionStateForTest } from "../../../test-utils/session-state-cleanup.js";
 import { seedDeferredPluginSessionSource } from "../../doctor-session-sqlite.deferred-plugin.test-support.js";
 import { runDoctorSessionSqlite } from "../../doctor-session-sqlite.js";
 import { maybeRepairCodexSessionRoutes } from "./codex-route-session-repair.js";
 
-const states: OTestState[] = [];
+const states: AurotroneTestState[] = [];
 function session(sessionId: string, fields: Partial<SessionEntry> = {}): SessionEntry {
   return { sessionId, updatedAt: 1, ...fields };
 }
 async function fixture(
-  cfg: OConfig = { plugins: { enabled: false } },
+  cfg: AurotroneConfig = { plugins: { enabled: false } },
   layout: "home" | "state-only" = "home",
 ) {
-  const state = await createOTestState({ layout, prefix: "legacy-cli-binding-" });
+  const state = await createAurotroneTestState({ layout, prefix: "legacy-cli-binding-" });
   states.push(state);
   if (layout === "state-only") {
     state.applyEnv();
@@ -62,7 +62,7 @@ afterEach(async () => {
 });
 
 describe("legacy runtime session model migration", () => {
-  const runtimeConfig: OConfig = {
+  const runtimeConfig: AurotroneConfig = {
     plugins: { enabled: false },
     agents: { entries: { main: {} }, defaults: { model: "openai/current-model" } },
   };

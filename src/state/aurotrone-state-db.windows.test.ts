@@ -7,18 +7,18 @@ import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import * as nodeSqlite from "../infra/node-sqlite.js";
 import { mockProcessPlatform } from "../test-utils/vitest-spies.js";
-import * as cache from "./o-state-db-cache.js";
-import * as stateOpen from "./o-state-db-open.js";
-import * as reads from "./o-state-db-readonly.js";
-import { withExistingOStateSchema as inSchema } from "./o-state-db-schema-policy.js";
-import * as state from "./o-state-db.js";
-import { resolveLeaseDatabasePath } from "./o-state-lease-storage.js";
-import { captureOStateReadWorkerContext as captureContext } from "./o-state-worker-context.js";
+import * as cache from "./aurotrone-state-db-cache.js";
+import * as stateOpen from "./aurotrone-state-db-open.js";
+import * as reads from "./aurotrone-state-db-readonly.js";
+import { withExistingAurotroneStateSchema as inSchema } from "./aurotrone-state-db-schema-policy.js";
+import * as state from "./aurotrone-state-db.js";
+import { resolveLeaseDatabasePath } from "./aurotrone-state-lease-storage.js";
+import { captureAurotroneStateReadWorkerContext as captureContext } from "./aurotrone-state-worker-context.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterEach(async () => {
-    await state.closeOStateDatabaseAsync();
-    state.closeOStateDatabaseForTest();
+    await state.closeAurotroneStateDatabaseAsync();
+    state.closeAurotroneStateDatabaseForTest();
     vi.restoreAllMocks();
     syncBuiltinESMExports();
     cleanup();
@@ -29,12 +29,12 @@ it.each([String.raw`C:\Aurotrone`, String.raw`\\Server\Share\Aurotrone`])(
   "shares the native writer and admission across Windows spellings under %s",
   async (windowsRoot) => {
     const hostPlatform = process.platform;
-    const root = tempDirs.make("o-shared-windows-alias-");
+    const root = tempDirs.make("aurotrone-shared-windows-alias-");
     const env = { AUROTRONE_STATE_DIR: root };
     const options = (pathname: string) => ({ env, path: pathname });
-    const physical = state.openOStateDatabase({ env }).path;
-    await state.closeOStateDatabaseAsync();
-    const ordinary = path.win32.join(windowsRoot, "state", "o.sqlite");
+    const physical = state.openAurotroneStateDatabase({ env }).path;
+    await state.closeAurotroneStateDatabaseAsync();
+    const ordinary = path.win32.join(windowsRoot, "state", "aurotrone.sqlite");
     const namespaced = path.win32.toNamespacedPath(ordinary);
     const spellings = new Set([ordinary, namespaced]);
 
@@ -67,8 +67,8 @@ it.each([String.raw`C:\Aurotrone`, String.raw`\\Server\Share\Aurotrone`])(
     mockProcessPlatform("win32");
     syncBuiltinESMExports();
 
-    const first = state.openOStateDatabase(options(namespaced));
-    const second = state.openOStateDatabase(options(ordinary));
+    const first = state.openAurotroneStateDatabase(options(namespaced));
+    const second = state.openAurotroneStateDatabase(options(ordinary));
     expect(second.db).toBe(first.db);
     expect(
       resolveLeaseDatabasePath({
@@ -77,15 +77,15 @@ it.each([String.raw`C:\Aurotrone`, String.raw`\\Server\Share\Aurotrone`])(
         options: { path: namespaced },
       }),
     ).toBe(first.path);
-    expect(cache.captureOStateDatabaseReadAdmission(namespaced)).toBe(
-      cache.captureOStateDatabaseReadAdmission(ordinary),
+    expect(cache.captureAurotroneStateDatabaseReadAdmission(namespaced)).toBe(
+      cache.captureAurotroneStateDatabaseReadAdmission(ordinary),
     );
-    expect(state.isOStateDatabaseOpen(namespaced)).toBe(true);
-    const borrow = cache.borrowOStateDatabaseForAsyncRead(namespaced);
+    expect(state.isAurotroneStateDatabaseOpen(namespaced)).toBe(true);
+    const borrow = cache.borrowAurotroneStateDatabaseForAsyncRead(namespaced);
     expect(borrow?.database.db).toBe(first.db);
     borrow?.release();
-    state.runOStateWriteTransaction(({ db }) => {
-      state.runOStateWriteTransaction(
+    state.runAurotroneStateWriteTransaction(({ db }) => {
+      state.runAurotroneStateWriteTransaction(
         ({ db: nested }) => expect(nested).toBe(db),
         options(ordinary),
       );
@@ -99,15 +99,15 @@ it.each([String.raw`C:\Aurotrone`, String.raw`\\Server\Share\Aurotrone`])(
         expect(context.existingSchemaPath).toBe(first.path);
       });
     });
-    const closedReadScope = await reads.withDisposableOStateReads(namespaced, async () =>
+    const closedReadScope = await reads.withDisposableAurotroneStateReads(namespaced, async () =>
       AsyncLocalStorage.snapshot(),
     );
     expect(() =>
       closedReadScope(() =>
-        reads.withExistingOStateDatabaseReadOnly(() => undefined, options(ordinary)),
+        reads.withExistingAurotroneStateDatabaseReadOnly(() => undefined, options(ordinary)),
       ),
     ).toThrow("Shared-state read scope is closing or closed");
-    expect(cache.closeOStateDatabaseByPath(namespaced)).toBe(true);
-    expect(state.isOStateDatabaseOpen(ordinary)).toBe(false);
+    expect(cache.closeAurotroneStateDatabaseByPath(namespaced)).toBe(true);
+    expect(state.isAurotroneStateDatabaseOpen(ordinary)).toBe(false);
   },
 );

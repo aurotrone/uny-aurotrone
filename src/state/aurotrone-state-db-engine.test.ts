@@ -8,9 +8,9 @@ import {
 import { resetDatabaseEngineSelectionForTest } from "../infra/database-engine/context.test-support.js";
 import { postgresIndexOrderingMigration } from "../infra/database-engine/postgres-index-ordering.js";
 import { createSqliteFamilyEngines } from "../infra/database-engine/selection-fixture.test-support.js";
-import { agentEngineSchema } from "./o-agent-db-engine.js";
-import { stateEngineInput } from "./o-state-db-engine-input.js";
-import { isStatePostgres, stateEngineSchema } from "./o-state-db-engine.js";
+import { agentEngineSchema } from "./aurotrone-agent-db-engine.js";
+import { stateEngineInput } from "./aurotrone-state-db-engine-input.js";
+import { isStatePostgres, stateEngineSchema } from "./aurotrone-state-db-engine.js";
 
 const postgresSqlReads = vi.hoisted(() => ({ count: 0 }));
 
@@ -65,7 +65,7 @@ it("keeps the materialized PostgreSQL schema writable for Doctor rollback", () =
 });
 
 it("preserves explicit backend selection and the test-only state connection fallback", () => {
-  const key = "o.test.state.connection";
+  const key = "aurotrone.test.state.connection";
   const previousConnection = getEnvironmentData(key);
   const previousSelection = getDatabaseEngineSelection();
   resetDatabaseEngineSelectionForTest();
@@ -74,7 +74,7 @@ it("preserves explicit backend selection and the test-only state connection fall
     setEnvironmentData(key, "postgres://fixture.invalid/fallback");
     expect(stateEngineInput()).toEqual({
       connection: "postgres://fixture.invalid/fallback",
-      schemaPrefix: "o_test",
+      schemaPrefix: "aurotrone_test",
     });
     expect(isStatePostgres()).toBe(true);
     withDatabaseEngineSelection({ effectiveEngines: createSqliteFamilyEngines() }, () => {

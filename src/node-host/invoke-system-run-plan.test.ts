@@ -92,7 +92,7 @@ beforeEach(() => {
 });
 
 beforeAll(() => {
-  sharedFixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), "o-run-plan-fixtures-"));
+  sharedFixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-run-plan-fixtures-"));
   sharedRuntimeBinDir = path.join(sharedFixtureRoot, "bin");
   fs.mkdirSync(sharedRuntimeBinDir, { recursive: true });
 });
@@ -187,7 +187,7 @@ async function expectShellPayloadApprovalDenied(fileName: string, body: string) 
   if (process.platform === "win32") {
     return;
   }
-  const tmp = createFixtureDir("o-shell-payload-");
+  const tmp = createFixtureDir("aurotrone-shell-payload-");
   const scriptPath = path.join(tmp, fileName);
   fs.writeFileSync(scriptPath, body);
   fs.chmodSync(scriptPath, 0o755);
@@ -312,7 +312,7 @@ const unsafeRuntimeInvocationCases = [
 
 describe("hardenApprovedExecutionPaths", () => {
   it.runIf(process.platform !== "win32")("handles approval hardening cases", async () => {
-    const tmp = createFixtureDir("o-approval-hardening-");
+    const tmp = createFixtureDir("aurotrone-approval-hardening-");
     const binDir = path.join(tmp, "bin");
     fs.mkdirSync(binDir);
     const link = path.join(binDir, "poccmd");
@@ -412,7 +412,7 @@ describe("hardenApprovedExecutionPaths", () => {
     ),
   ];
   it("captures mutable runtime operands in approval plans", async () => {
-    const tmp = createFixtureDir("o-approval-script-plan-");
+    const tmp = createFixtureDir("aurotrone-approval-script-plan-");
     await withFakeRuntimeBins(uniqueRuntimeBinNames(mutableOperandCases), async () => {
       for (const runtimeCase of mutableOperandCases) {
         await runNamedCase(runtimeCase.name, async () => {
@@ -434,7 +434,7 @@ describe("hardenApprovedExecutionPaths", () => {
   });
 
   it("captures mutable shell script operands in approval plans", async () => {
-    const { fixture, tmp } = makeScriptFixture("o-approval-script-plan-");
+    const { fixture, tmp } = makeScriptFixture("aurotrone-approval-script-plan-");
     await expectMutableFileOperandApprovalPlan(fixture, tmp);
   });
 
@@ -508,7 +508,7 @@ describe("hardenApprovedExecutionPaths", () => {
       if (process.platform === "win32") {
         return;
       }
-      const tmp = createFixtureDir("o-shell-binary-binding-");
+      const tmp = createFixtureDir("aurotrone-shell-binary-binding-");
       const binary = copyNativeBinary(tmp);
       expect(await shellPlan(kind === "relative" ? "./tool" : binary, tmp)).toEqual(
         DENIED_RUNTIME_APPROVAL,
@@ -520,7 +520,7 @@ describe("hardenApprovedExecutionPaths", () => {
     if (process.platform === "win32") {
       return;
     }
-    const tmp = createFixtureDir("o-shell-owned-readonly-binding-");
+    const tmp = createFixtureDir("aurotrone-shell-owned-readonly-binding-");
     try {
       const binaryPath = copyNativeBinary(tmp, 0o555);
       fs.chmodSync(tmp, 0o555);
@@ -535,7 +535,7 @@ describe("hardenApprovedExecutionPaths", () => {
     if (process.platform === "win32") {
       return;
     }
-    const tmp = createFixtureDir("o-shell-symlink-binary-binding-");
+    const tmp = createFixtureDir("aurotrone-shell-symlink-binary-binding-");
     const stableDir = path.join(tmp, "stable");
     const mutableDir = path.join(tmp, "mutable");
     try {
@@ -567,7 +567,7 @@ describe("hardenApprovedExecutionPaths", () => {
     if (process.platform === "win32") {
       return;
     }
-    const tmp = createFixtureDir("o-shell-race-binding-");
+    const tmp = createFixtureDir("aurotrone-shell-race-binding-");
     const scriptPath = path.join(tmp, "run.sh");
     fs.writeFileSync(scriptPath, "#!/bin/sh\necho SAFE\n");
     fs.chmodSync(scriptPath, 0o755);
@@ -597,7 +597,7 @@ describe("hardenApprovedExecutionPaths", () => {
       async () => {
         for (const testCase of unsafeRuntimeInvocationCases) {
           await runNamedCase(testCase.name, async () => {
-            const tmp = createFixtureDir("o-unsafe-runtime-");
+            const tmp = createFixtureDir("aurotrone-unsafe-runtime-");
             writeFiles(tmp, testCase.files);
             await expectRuntimeApprovalDenied(testCase.command, tmp);
           });
@@ -609,7 +609,7 @@ describe("hardenApprovedExecutionPaths", () => {
   it("detects rewritten script operands for pnpm dlx approval plans", async () => {
     await withFakeRuntimeBins(["pnpm", "tsx"], async () => {
       const { fixture, tmp } = makeScriptFixture(
-        "o-pnpm-dlx-approval-",
+        "aurotrone-pnpm-dlx-approval-",
         runtimeFixture("pnpm dlx rewritten script", ["pnpm", "dlx", "tsx", "./run.ts"], 3),
       );
       const prepared = await buildSystemRunApprovalPlan({ command: fixture.command, cwd: tmp });
@@ -631,7 +631,7 @@ describe("hardenApprovedExecutionPaths", () => {
 
   it("does not bind pnpm dlx shell-mode commands to a mutable file operand", async () => {
     await withFakeRuntimeBins(["pnpm", "tsx"], async () => {
-      const tmp = createFixtureDir("o-pnpm-dlx-shell-mode-");
+      const tmp = createFixtureDir("aurotrone-pnpm-dlx-shell-mode-");
       fs.writeFileSync(path.join(tmp, "run.ts"), 'console.log("SAFE");\n');
       expect(
         await resolveMutableFileOperandSnapshot({
@@ -653,7 +653,7 @@ describe("hardenApprovedExecutionPaths", () => {
         ["cowsay", "tsx", "./run.ts"],
       ];
       for (const args of casesResult) {
-        const tmp = createFixtureDir("o-pnpm-dlx-package-");
+        const tmp = createFixtureDir("aurotrone-pnpm-dlx-package-");
         const file = args.at(-1);
         if (file === "src/index.ts" || file === "./run.ts") {
           writeFiles(tmp, [[file, 'console.log("SAFE");\n']]);
@@ -666,7 +666,7 @@ describe("hardenApprovedExecutionPaths", () => {
   it("treats -- as the end of pnpm dlx option parsing", async () => {
     await withFakeRuntimeBins(["pnpm", "tsx"], async () => {
       const { fixture, tmp } = makeScriptFixture(
-        "o-pnpm-dlx-double-dash-",
+        "aurotrone-pnpm-dlx-double-dash-",
         runtimeFixture("pnpm dlx double dash", ["pnpm", "dlx", "--", "tsx", "./run.ts"], 4),
       );
       await expectMutableFileOperandApprovalPlan(fixture, tmp);
@@ -729,7 +729,7 @@ describe("hardenApprovedExecutionPaths", () => {
 
     for (const testCase of casesValue) {
       await runNamedCase(testCase.name, async () => {
-        const tmp = createFixtureDir("o-shell-option-value-");
+        const tmp = createFixtureDir("aurotrone-shell-option-value-");
         const scriptPath = path.join(tmp, "run.sh");
         fs.writeFileSync(scriptPath, "#!/bin/sh\necho SAFE\n");
         fs.writeFileSync(path.join(tmp, testCase.decoyName), "decoy\n");
@@ -744,7 +744,7 @@ describe("hardenApprovedExecutionPaths", () => {
   });
 
   it("does not bind opaque shell command operands as mutable script files", async () => {
-    const { tmp } = makeScriptFixture("o-opaque-shell-operand-", shellFixture);
+    const { tmp } = makeScriptFixture("aurotrone-opaque-shell-operand-", shellFixture);
     const snapshot = await resolveMutableFileOperandSnapshot({
       argv: ["nu", "--commands", "./run.sh"],
       cwd: tmp,
@@ -756,7 +756,7 @@ describe("hardenApprovedExecutionPaths", () => {
   it.each(["config", "interactive"])(
     "denies nushell inline payloads hidden by %s",
     async (mode) => {
-      const { tmp } = makeScriptFixture("o-nu-hidden-inline-", shellFixture);
+      const { tmp } = makeScriptFixture("aurotrone-nu-hidden-inline-", shellFixture);
       const configPath = path.join(tmp, "config.nu");
       const options =
         mode === "config"
@@ -791,7 +791,7 @@ describe("hardenApprovedExecutionPaths", () => {
 
     for (const testCase of casesLocal) {
       await runNamedCase(testCase.name, async () => {
-        const tmp = createFixtureDir("o-fish-plus-script-");
+        const tmp = createFixtureDir("aurotrone-fish-plus-script-");
         const scriptPath = path.join(tmp, "+setup.fish");
         fs.writeFileSync(scriptPath, "echo SAFE\n");
         await expectSnapshotRejectsRewrite(testCase.argv, tmp, scriptPath, 1);

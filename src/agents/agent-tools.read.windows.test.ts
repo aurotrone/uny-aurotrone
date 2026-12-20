@@ -7,8 +7,8 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { getWindowsPowerShellExePath } from "../infra/windows-install-roots.js";
 import "./test-helpers/fast-bash-tools.js";
 import "./test-helpers/fast-coding-tools.js";
-import "./test-helpers/fast-o-tools.js";
-import { createOCodingTools } from "./agent-tools.js";
+import "./test-helpers/fast-aurotrone-tools.js";
+import { createAurotroneCodingTools } from "./agent-tools.js";
 import { expectReadWriteEditTools, getTextContent } from "./test-helpers/agent-tools-fs-helpers.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
@@ -17,8 +17,8 @@ describe("registered core read on Windows", () => {
   it.runIf(process.platform === "win32").each(["", "cygdrive/", "mnt/"])(
     "reads, writes, and edits %s drive aliases through workspace containment",
     async (prefix) => {
-      const workspaceDir = tempDirs.make("o-drive-workspace-");
-      const outsideDir = tempDirs.make("o-drive-outside-");
+      const workspaceDir = tempDirs.make("aurotrone-drive-workspace-");
+      const outsideDir = tempDirs.make("aurotrone-drive-outside-");
       const alias = (target: string) => {
         const drive = target[0]!.toLowerCase();
         return `/${prefix}${drive}/${target.slice(3).replaceAll("\\", "/")}`;
@@ -28,7 +28,7 @@ describe("registered core read on Windows", () => {
       await fs.writeFile(targetPath, "original", "utf8");
       await fs.writeFile(outsidePath, "outside", "utf8");
       const { readTool, writeTool, editTool } = expectReadWriteEditTools(
-        createOCodingTools({
+        createAurotroneCodingTools({
           workspaceDir,
           config: { tools: { fs: { workspaceOnly: true } } },
         }),
@@ -59,7 +59,7 @@ describe("registered core read on Windows", () => {
   it.runIf(process.platform === "win32")(
     "reads text produced by Windows PowerShell Out-File",
     async () => {
-      const workspaceDir = tempDirs.make("o-core-read-utf16-");
+      const workspaceDir = tempDirs.make("aurotrone-core-read-utf16-");
       execFileSync(
         getWindowsPowerShellExePath(),
         [
@@ -75,7 +75,7 @@ describe("registered core read on Windows", () => {
       const bytes = await fs.readFile(filePath);
       expect(bytes.subarray(0, 2)).toEqual(Buffer.from([0xff, 0xfe]));
 
-      const { readTool } = expectReadWriteEditTools(createOCodingTools({ workspaceDir }));
+      const { readTool } = expectReadWriteEditTools(createAurotroneCodingTools({ workspaceDir }));
       const result = await readTool.execute("tool-utf16-read", { path: filePath });
       expect(getTextContent(result)).toBe("first\nsecond\n");
     },
@@ -83,13 +83,13 @@ describe("registered core read on Windows", () => {
 
   it.runIf(process.platform === "win32")("reads a Windows-style home path", async () => {
     const homeDir = process.env.HOME ?? os.homedir();
-    const homeTestDir = tempDirs.make("o-core-read-home-", homeDir);
-    const workspaceDir = tempDirs.make("o-core-read-workspace-");
+    const homeTestDir = tempDirs.make("aurotrone-core-read-home-", homeDir);
+    const workspaceDir = tempDirs.make("aurotrone-core-read-workspace-");
     const targetPath = path.join(homeTestDir, "same-path.txt");
     const modelPath = `~\\${path.relative(homeDir, targetPath)}`;
     await fs.writeFile(targetPath, "home read", "utf8");
 
-    const { readTool } = expectReadWriteEditTools(createOCodingTools({ workspaceDir }));
+    const { readTool } = expectReadWriteEditTools(createAurotroneCodingTools({ workspaceDir }));
     const result = await readTool.execute("tool-home-read", { path: modelPath });
     expect(getTextContent(result)).toContain("home read");
   });

@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { PlatformMessageNotDispatchedError } from "o/plugin-sdk/error-runtime";
-import { getRuntimeConfig } from "o/plugin-sdk/runtime-config-snapshot";
-import * as ssrfRuntime from "o/plugin-sdk/ssrf-runtime";
-import { withEnv, withStateDirEnv } from "o/plugin-sdk/test-env";
+import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
+import { getRuntimeConfig } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import * as ssrfRuntime from "aurotrone/plugin-sdk/ssrf-runtime";
+import { withEnv, withStateDirEnv } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import { sendA2aChannelText } from "./outbound.js";
 import type { A2aCoreConfig, A2aPeerConfig } from "./types.js";

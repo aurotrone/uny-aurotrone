@@ -4,20 +4,20 @@ trap "" PIPE
 export TERM=xterm-256color
 export NO_COLOR=1
 
-source scripts/lib/o-e2e-instance.sh
+source scripts/lib/aurotrone-e2e-instance.sh
 source scripts/e2e/lib/onboard/first-agent-flow.sh
 source scripts/e2e/lib/prepublish-plugin-registry.sh
 
 source scripts/e2e/lib/release-scenarios/setup.sh
-export OPENAI_API_KEY="sk-o-release-typed-onboarding"
+export OPENAI_API_KEY="sk-aurotrone-release-typed-onboarding"
 
 PORT="18789"
 MOCK_PORT="0"
 SUCCESS_MARKER="AUROTRONE_E2E_OK_TYPED_ONBOARDING"
-scenario_tmp="$(mktemp -d "${TMPDIR:-/tmp}/o-release-typed-onboarding.XXXXXX")"
+scenario_tmp="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-release-typed-onboarding.XXXXXX")"
 LOG_DIR="$scenario_tmp/logs"
 mkdir -p "$LOG_DIR"
-o_release_scenario_logs \
+aurotrone_release_scenario_logs \
   INSTALL_LOG "$LOG_DIR/install.log" \
   ONBOARD_LOG "$LOG_DIR/onboard.log" \
   CODEX_INSTALL_LOG "$LOG_DIR/codex-install.log" \
@@ -32,9 +32,9 @@ wizard_pid=""
 input_fifo_dir=""
 cleanup() {
   { exec 3>&-; } 2>/dev/null || true
-  o_e2e_stop_process "${wizard_pid:-}"
-  o_e2e_stop_process "${mock_pid:-}"
-  o_e2e_stop_process "${plugin_registry_pid:-}"
+  aurotrone_e2e_stop_process "${wizard_pid:-}"
+  aurotrone_e2e_stop_process "${mock_pid:-}"
+  aurotrone_e2e_stop_process "${plugin_registry_pid:-}"
   if [ -n "${input_fifo_dir:-}" ]; then
     rm -rf "$input_fifo_dir"
   fi
@@ -45,9 +45,9 @@ trap cleanup EXIT
 dump_debug_logs() {
   local status="$1"
   echo "release typed onboarding failed with exit code $status" >&2
-  o_e2e_dump_logs "${AUROTRONE_RELEASE_DIAGNOSTIC_LOGS[@]}"
+  aurotrone_e2e_dump_logs "${AUROTRONE_RELEASE_DIAGNOSTIC_LOGS[@]}"
 }
-o_e2e_enable_failure_diagnostics
+aurotrone_e2e_enable_failure_diagnostics
 
 send() {
   local payload="$1"
@@ -116,21 +116,21 @@ skip_optional_memory_setup() {
   done
 }
 
-o_e2e_install_package "$INSTALL_LOG"
-o_prepublish_plugin_registry_start_mounted "$scenario_tmp/registry" plugin_registry_pid '["@aurotrone/codex"]'
+aurotrone_e2e_install_package "$INSTALL_LOG"
+aurotrone_prepublish_plugin_registry_start_mounted "$scenario_tmp/registry" plugin_registry_pid '["@aurotrone/codex"]'
 command -v aurotrone >/dev/null
-package_root="$(o_e2e_package_root)"
-entry="$(o_e2e_package_entrypoint "$package_root")"
-o_e2e_enable_o_cli_timeout
+package_root="$(aurotrone_e2e_package_root)"
+entry="$(aurotrone_e2e_package_entrypoint "$package_root")"
+aurotrone_e2e_enable_aurotrone_cli_timeout
 
-mock_pid="$(o_e2e_start_mock_openai "$MOCK_PORT" "$OPENAI_LOG")"
-MOCK_PORT="$(o_e2e_wait_mock_openai "$MOCK_PORT" 80 400 "" "$mock_pid" "$OPENAI_LOG")"
+mock_pid="$(aurotrone_e2e_start_mock_openai "$MOCK_PORT" "$OPENAI_LOG")"
+MOCK_PORT="$(aurotrone_e2e_wait_mock_openai "$MOCK_PORT" 80 400 "" "$mock_pid" "$OPENAI_LOG")"
 echo "Mock OpenAI provider is ready."
 
 input_fifo_dir="$(mktemp -d "$scenario_tmp/input.XXXXXX")"
 input_fifo="$input_fifo_dir/stdin.fifo"
 mkfifo "$input_fifo"
-o_e2e_run_script_with_pty "node \"$entry\" onboard --flow quickstart --mode local --auth-choice skip --gateway-port \"$PORT\" --gateway-bind loopback --skip-daemon --skip-ui --skip-channels --skip-skills --skip-health --suppress-gateway-token-output" "$ONBOARD_LOG" <"$input_fifo" >/dev/null 2>&1 &
+aurotrone_e2e_run_script_with_pty "node \"$entry\" onboard --flow quickstart --mode local --auth-choice skip --gateway-port \"$PORT\" --gateway-bind loopback --skip-daemon --skip-ui --skip-channels --skip-skills --skip-health --suppress-gateway-token-output" "$ONBOARD_LOG" <"$input_fifo" >/dev/null 2>&1 &
 wizard_pid="$!"
 exec 3>"$input_fifo"
 
@@ -154,7 +154,7 @@ if [ -n "$fixture_consent" ]; then
     candidate_version="${AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION:?missing candidate version}"
     codex_install_args=("npm:@aurotrone/codex@$candidate_version" --pin)
   fi
-  o_e2e_fixture_plugin_command aurotrone -- plugins install "${codex_install_args[@]}" \
+  aurotrone_e2e_fixture_plugin_command aurotrone -- plugins install "${codex_install_args[@]}" \
     >"$CODEX_INSTALL_LOG" 2>&1
 fi
 

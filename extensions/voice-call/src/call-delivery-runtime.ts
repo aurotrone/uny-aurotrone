@@ -1,14 +1,14 @@
-import { createNativeSessionBindingScope } from "o/plugin-sdk/agent-harness-session-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { PluginLogger } from "o/plugin-sdk/core";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
+import { createNativeSessionBindingScope } from "aurotrone/plugin-sdk/agent-harness-session-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { PluginLogger } from "aurotrone/plugin-sdk/core";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import {
   buildAssistantMessage,
   createEmptyTransportUsage,
-} from "o/plugin-sdk/provider-transport-runtime";
-import type { PluginRuntime } from "o/plugin-sdk/runtime-store";
-import { appendSessionTranscriptMessageByIdentityStrict } from "o/plugin-sdk/session-transcript-runtime";
-import { chunkTextForOutbound } from "o/plugin-sdk/text-chunking";
+} from "aurotrone/plugin-sdk/provider-transport-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
+import { appendSessionTranscriptMessageByIdentityStrict } from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { chunkTextForOutbound } from "aurotrone/plugin-sdk/text-chunking";
 import type { VoiceCallConfig } from "./config.js";
 import type { CallManager } from "./manager.js";
 import { copyCallRecord } from "./manager/state.js";
@@ -118,7 +118,7 @@ const REPORT_SUMMARY_INSTRUCTIONS = [
 
 export function createCallDeliveryRuntime(params: {
   config: VoiceCallConfig;
-  coreConfig: OConfig;
+  coreConfig: AurotroneConfig;
   runtime: Pick<PluginRuntime, "gateway"> & {
     subagent: Pick<PluginRuntime["subagent"], "complete">;
   };

@@ -2,7 +2,7 @@ import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
 import { raceWithTimeout } from "@aurotrone/retry";
 import type { ThinkingCatalogEntry, ThinkLevel } from "../../auto-reply/thinking.shared.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { resolveProviderModelProfilePolicy } from "../../plugins/provider-model-profiles.js";
 import { findModelInCatalog, prepareModelRunCapabilities } from "../model-catalog-lookup.js";
@@ -19,7 +19,7 @@ import { resolveCandidateAgentRuntime } from "../thinking-runtime.js";
 export type RunEntryCandidateRoute = { kind: "cli"; backend: string } | { kind: "embedded" };
 
 export function resolveRunEntryCliRuntime(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   provider: string;
   model: string;
   agentId: string;
@@ -87,7 +87,7 @@ const CANDIDATE_CATALOG_WAIT_MS = 5_000;
 const log = createSubsystemLogger("agents/run-entry");
 
 export function createRunEntryCandidatePlanner(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   requested: { provider: string; model: string };
   agentId: string;
   sessionKey?: string;

@@ -2,10 +2,10 @@ import type {
   PluginDoctorCronChange,
   PluginDoctorCronInventory,
   PluginDoctorStateMigration,
-} from "o/plugin-sdk/runtime-doctor-migrations";
+} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
 
 async function planDreamingCronRepair(inventory: PluginDoctorCronInventory) {
-  const { classifyDreamingCronJob } = await import("o/plugin-sdk/memory-core-host-status");
+  const { classifyDreamingCronJob } = await import("aurotrone/plugin-sdk/memory-core-host-status");
   const changes: PluginDoctorCronChange[] = [];
   const warnings: string[] = [];
   for (const job of inventory.jobs) {

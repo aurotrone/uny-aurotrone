@@ -2,17 +2,17 @@ import AppKit
 import Foundation
 import Testing
 @testable import Aurotrone
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @Suite(.serialized, .testWaitLimit)
 @MainActor
 struct WebChatSwiftUISmokeTests {
-    private struct TestTransport: OChatTransport {
-        func requestHistory(sessionKey: String) async throws -> OChatHistoryPayload {
+    private struct TestTransport: AurotroneChatTransport {
+        func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
             let json = """
             {"sessionKey":"\(sessionKey)","sessionId":null,"messages":[],"thinkingLevel":"off"}
             """
-            return try JSONDecoder().decode(OChatHistoryPayload.self, from: Data(json.utf8))
+            return try JSONDecoder().decode(AurotroneChatHistoryPayload.self, from: Data(json.utf8))
         }
 
         func sendMessage(
@@ -20,19 +20,19 @@ struct WebChatSwiftUISmokeTests {
             message _: String,
             thinking _: String,
             idempotencyKey _: String,
-            attachments _: [OChatAttachmentPayload]) async throws -> OChatSendResponse
+            attachments _: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
         {
             let json = """
             {"runId":"\(UUID().uuidString)","status":"ok"}
             """
-            return try JSONDecoder().decode(OChatSendResponse.self, from: Data(json.utf8))
+            return try JSONDecoder().decode(AurotroneChatSendResponse.self, from: Data(json.utf8))
         }
 
         func requestHealth(timeoutMs _: Int) async throws -> Bool {
             true
         }
 
-        func events() -> AsyncStream<OChatTransportEvent> {
+        func events() -> AsyncStream<AurotroneChatTransportEvent> {
             AsyncStream { continuation in
                 continuation.finish()
             }
@@ -304,7 +304,7 @@ struct WebChatSwiftUISmokeTests {
         defer { defaults.removePersistentDomain(forName: suiteName) }
 
         for level in ["max", "ultra"] {
-            defaults.set(level, forKey: "o.webchat.thinkingLevel")
+            defaults.set(level, forKey: "aurotrone.webchat.thinkingLevel")
             #expect(WebChatSwiftUIWindowController.persistedThinkingLevel(defaults: defaults) == level)
         }
     }
@@ -314,9 +314,9 @@ struct WebChatSwiftUISmokeTests {
         let defaults = try #require(UserDefaults(suiteName: suiteName))
         defer { defaults.removePersistentDomain(forName: suiteName) }
 
-        defaults.set("full", forKey: "o.webchat.verboseLevel")
+        defaults.set("full", forKey: "aurotrone.webchat.verboseLevel")
         #expect(WebChatSwiftUIWindowController.persistedVerboseLevel(defaults: defaults) == "full")
-        defaults.set("invalid", forKey: "o.webchat.verboseLevel")
+        defaults.set("invalid", forKey: "aurotrone.webchat.verboseLevel")
         #expect(WebChatSwiftUIWindowController.persistedVerboseLevel(defaults: defaults) == nil)
     }
 
@@ -329,7 +329,7 @@ struct WebChatSwiftUISmokeTests {
         WebChatSwiftUIWindowController.persistVerbosePreference(nil, defaults: defaults)
 
         #expect(WebChatSwiftUIWindowController.persistedVerboseLevel(defaults: defaults) == nil)
-        #expect(defaults.object(forKey: "o.webchat.verboseLevel") == nil)
+        #expect(defaults.object(forKey: "aurotrone.webchat.verboseLevel") == nil)
     }
 }
 

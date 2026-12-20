@@ -7,7 +7,7 @@ import { requiresAgentHarnessPluginSelection } from "../agents/harness/runtime-p
 import { resolveAgentHarnessSelectionDecision } from "../agents/harness/selection-decision.js";
 import { requestNativeRuntimeConsent } from "../agents/harness/setup-consent.js";
 import { hasRememberedNativeRuntimeConsent } from "../config/native-runtime-consent.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginCache } from "../plugins/plugin-cache.js";
 import { withPluginCache } from "../plugins/plugin-cache.js";
 import { withPluginLifecycleLeaseAsync } from "../plugins/plugin-lifecycle-lease.js";
@@ -40,7 +40,7 @@ export async function prepareSetupNativeRuntimeConsent(
   ctx: StageContext,
   staged: StagedCandidate,
   cache: PluginCache,
-): Promise<{ config: OConfig; generation?: SetupInferencePluginGeneration }> {
+): Promise<{ config: AurotroneConfig; generation?: SetupInferencePluginGeneration }> {
   const { config, agentRuntimeId: runtime } = staged;
   if (
     !ctx.params.prompter ||
@@ -91,7 +91,7 @@ export async function prepareSetupNativeRuntimeConsent(
 export async function prepareSetupVerificationGeneration(
   ctx: StageContext,
   staged: StagedCandidate,
-  candidate: OConfig,
+  candidate: AurotroneConfig,
   cache: PluginCache,
   preparedGeneration?: SetupInferencePluginGeneration,
 ): Promise<{ generation?: SetupInferencePluginGeneration; metadata: PluginMetadataSnapshot }> {

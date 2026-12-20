@@ -31,7 +31,7 @@ import { SessionTranscriptStorageUnavailableError } from "../../config/sessions/
 import { resolveSessionTranscriptReadFence } from "../../config/sessions/session-transcript-read-fence.js";
 import { readSessionTranscriptWatermarkAsync } from "../../config/sessions/session-transcript-watermark.js";
 import type { CliSessionBinding } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { isImageMediaFact, readPersistedMediaFacts } from "../../media/media-facts.js";
 import {
   annotateInterSessionPromptText,
@@ -47,7 +47,7 @@ import {
 import {
   isExcludedFromModelReplay,
   STOPPED_PARTIAL_MODEL_TAG,
-} from "../../shared/transcript-only-o-assistant.js";
+} from "../../shared/transcript-only-aurotrone-assistant.js";
 import {
   resolveAdmittedRunActiveAssertion,
   type AdmittedRunContext,
@@ -60,7 +60,7 @@ import { estimateToolResultTextChars } from "../embedded-agent-runner/tool-resul
 import { selectNativeSwitchHistory } from "../harness/context-handoff.js";
 import { MAX_AGENT_HOOK_HISTORY_MESSAGES } from "../harness/hook-history.js";
 import { resolveImageSanitizationLimits } from "../image-sanitization.js";
-import { isORuntimeContextCustomMessage } from "../internal-runtime-context.js";
+import { isAurotroneRuntimeContextCustomMessage } from "../internal-runtime-context.js";
 import { wrapPromptDataBlock } from "../sanitize-for-prompt.js";
 import {
   findInheritedBranchEnd,
@@ -274,7 +274,7 @@ export async function prepareCliSessionHistoryInput(
   const historyImages = media.some((image) => !image.hydrationSuppressed)
     ? (await loadCliForkImages(params, media, params.abortSignal)).images
     : undefined;
-  return { AurotroneHistoryPrompt: prompt, historyImages };
+  return { openAuroHistoryPrompt: prompt, historyImages };
 }
 
 function loadCliMemoryEntries(sessionManager: SessionManager, hooks = false): SessionEntry[] {
@@ -470,7 +470,7 @@ function renderCliDurableContext(messages: ReturnType<typeof buildSessionContext
     if (
       message.role !== "custom" ||
       message.excludeFromContext === true ||
-      isORuntimeContextCustomMessage(message)
+      isAurotroneRuntimeContextCustomMessage(message)
     ) {
       return [];
     }
@@ -741,7 +741,7 @@ export async function loadCliSessionPromptContext(
     /** `provider/model` this run records, when a switch into it may get a bounded history. */
     switchRoute?: string;
     contextTokens?: number;
-    config?: OConfig;
+    config?: AurotroneConfig;
     runId?: string;
     cliSessionBinding?: CliSessionBinding;
     userTurnTranscriptRecorder?: UserTurnTranscriptRecorder;
@@ -914,7 +914,7 @@ export async function loadCliSessionPromptContext(
           .join(", ");
         const readHint =
           historyToolAvailable && params.sessionKey
-            ? ` If your answer depends on these messages, read mcp__o__sessions_history(${JSON.stringify({ sessionKey: params.sessionKey, limit: 100 })}); continue with olderCursor or nextOffset.`
+            ? ` If your answer depends on these messages, read mcp__aurotrone__sessions_history(${JSON.stringify({ sessionKey: params.sessionKey, limit: 100 })}); continue with olderCursor or nextOffset.`
             : "";
         const description = freshSession
           ? "earlier messages in this chat"

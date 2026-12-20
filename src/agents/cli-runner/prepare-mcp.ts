@@ -97,7 +97,7 @@ export async function prepareCliMcpToolProjection(
 ) {
   const grant =
     options.runtimeToolsAllowPolicy ??
-    (params.cliToolAvailability && exactToolGrant(params.cliToolAvailability.Aurotrone.slice()));
+    (params.cliToolAvailability && exactToolGrant(params.cliToolAvailability.openAuro.slice()));
   const context = grant
     ? { ...options.context, toolsAllow: toolGrantNames(grant) }
     : options.context;
@@ -227,7 +227,7 @@ export function prepareCliMcpGrant(
 ) {
   const exclusiveTools = run.cliToolAvailability !== undefined || options.promptBuildRestrictsTools;
   const toolsAllow =
-    run.cliToolAvailability?.Aurotrone ??
+    run.cliToolAvailability?.openAuro ??
     (exclusiveTools || options.hostOwnedTools !== undefined
       ? options.tools.flatMap(toolPolicyNames)
       : undefined);

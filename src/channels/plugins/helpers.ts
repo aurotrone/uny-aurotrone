@@ -1,6 +1,6 @@
 import { normalizeStringEntries } from "@aurotrone/normalization-core/string-normalization";
 import { formatCliCommand } from "../../cli/command-format.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveChannelAccountKey } from "../../routing/account-lookup.js";
 import { DEFAULT_ACCOUNT_ID } from "../../routing/session-key.js";
 import type { ChannelSecurityDmPolicy } from "./types.core.js";
@@ -8,7 +8,7 @@ import type { ChannelPlugin } from "./types.plugin.js";
 
 export function resolveChannelDefaultAccountId<ResolvedAccount>(params: {
   plugin: ChannelPlugin<ResolvedAccount, unknown, unknown, 1 | 2>;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountIds?: string[];
 }): string {
   return (
@@ -33,7 +33,7 @@ export function parseOptionalDelimitedEntries(value?: string): string[] | undefi
 }
 
 export function buildAccountScopedDmSecurityPolicy(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channelKey: string;
   accountId?: string | null;
   fallbackAccountId?: string | null;

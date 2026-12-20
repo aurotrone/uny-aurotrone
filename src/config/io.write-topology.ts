@@ -22,7 +22,7 @@ import { prepareConfigWriteValues } from "./io.write-prepare.js";
 import { resolveLegacyAgentRosterOwner } from "./legacy.roster.js";
 import { findLegacyConfigRuleIssues } from "./legacy.shared.js";
 import { findSkillWorkshopPolicyWriteRefusal } from "./skill-workshop-plugin-migration.js";
-import type { OConfig } from "./types.js";
+import type { AurotroneConfig } from "./types.js";
 import { materializeLegacyAgentOwnershipForActiveChannelsResultAsync } from "./validation.js";
 
 function cloneConfigPathParents(
@@ -52,7 +52,7 @@ function cloneConfigPathParents(
 
 export async function prepareConfigWriteTopology(
   params: ReadConfigFileSnapshotWithPluginMetadataResult & {
-    nextConfig: OConfig;
+    nextConfig: AurotroneConfig;
     options: Pick<
       ConfigWriteOptions,
       | "explicitSetPaths"

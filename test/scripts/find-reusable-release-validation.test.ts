@@ -11,7 +11,7 @@ const BASH_PATH = process.platform === "darwin" ? "/bin/bash" : "bash";
 const tempDirs = createTempDirTracker();
 const sharedTempDirs = createTempDirTracker();
 
-const REPOSITORY = "o/o";
+const REPOSITORY = "aurotrone/aurotrone";
 const VERIFIER_SHA = "c".repeat(40);
 const DEFAULT_INPUTS = {
   provider: "openai",
@@ -171,9 +171,9 @@ function createRepo(
     join(origin, "package.json"),
     `${JSON.stringify({ name: "x", version: options.version ?? "2026.7.1" }, null, 2)}\n`,
   );
-  mkdirSync(join(origin, "apps/macos/Sources/O/Resources"), { recursive: true });
+  mkdirSync(join(origin, "apps/macos/Sources/Aurotrone/Resources"), { recursive: true });
   writeFileSync(
-    join(origin, "apps/macos/Sources/O/Resources/Info.plist"),
+    join(origin, "apps/macos/Sources/Aurotrone/Resources/Info.plist"),
     plistFor("2026.7.1", options.plistBuildVersion ?? "2026070100"),
   );
   mkdirSync(join(origin, "docs/install"), { recursive: true });
@@ -316,7 +316,7 @@ function normalizedEvidence(options: {
       1,
       1,
       "Aurotrone Release Checks",
-      "o-release-checks.yml",
+      "aurotrone-release-checks.yml",
       "-release-checks-independent",
     ],
     [
@@ -325,7 +325,7 @@ function normalizedEvidence(options: {
       1,
       2,
       "Aurotrone Release Checks",
-      "o-release-checks.yml",
+      "aurotrone-release-checks.yml",
       "-release-checks-candidate",
     ],
     ...(npmTelegramRequired
@@ -341,7 +341,7 @@ function normalizedEvidence(options: {
           ],
         ] as const)
       : []),
-    ["productPerformance", "204", 3, 2, "Aurotrone Performance", "o-performance.yml", ""],
+    ["productPerformance", "204", 3, 2, "Aurotrone Performance", "aurotrone-performance.yml", ""],
   ] as const;
   const children = roles
     .filter(([role]) => !npmBetaCoverage || role !== "productPerformance")
@@ -391,7 +391,7 @@ function normalizedEvidence(options: {
     rerunGroup: "all",
     root,
     runReleaseSoak: soak,
-    schema: "o.release-validation-evidence/v4",
+    schema: "aurotrone.release-validation-evidence/v4",
     producerOnTrustedMainLineage: false,
     trustedWorkflowFullRef,
     trustedWorkflowRef,
@@ -454,7 +454,7 @@ if (
   (process.env.FAKE_QUALIFICATION_REUSE
     ? qualificationIndex < 0 || !isDeepStrictEqual(JSON.parse(process.argv[qualificationIndex + 1]), JSON.parse(process.env.FAKE_QUALIFICATION_REUSE))
     : qualificationIndex >= 0) ||
-  process.argv[repoIndex + 1] !== "o/o" ||
+  process.argv[repoIndex + 1] !== "aurotrone/aurotrone" ||
   process.argv[trustedRefIndex + 1] !== process.env.FAKE_TRUSTED_WORKFLOW_REF ||
   process.argv[trustedFullRefIndex + 1] !== process.env.FAKE_TRUSTED_WORKFLOW_FULL_REF ||
   process.argv[trustedShaIndex + 1] !== process.env.FAKE_TRUSTED_WORKFLOW_SHA ||
@@ -472,7 +472,7 @@ if (fixture.exitCode) {
   process.stdout.write(
     \`\${fixture.rawOutput ?? JSON.stringify({
       error: fixture.error ?? "fixture validator rejection",
-      schema: "o.release-validation-evidence/v3",
+      schema: "aurotrone.release-validation-evidence/v3",
       valid: false,
     })}\\n\`,
   );
@@ -483,9 +483,9 @@ const record = fixture.record;
 const exact = record.root.targetSha === request.targetSha;
 const { classifyReleaseEvidenceComparison } = await import(${JSON.stringify(new URL("../../scripts/full-release-validation-policy.mjs", import.meta.url).href)});
 const { createReleaseEvidenceClient } = await import(${JSON.stringify(new URL("../../scripts/release-ci-summary.mjs", import.meta.url).href)});
-const client = createReleaseEvidenceClient("o/o");
+const client = createReleaseEvidenceClient("aurotrone/aurotrone");
 const comparison = exact ? null : JSON.parse(readFileSync(join(process.env.FAKE_VALIDATOR_FIXTURES,
-  ("repos/o/o/compare/" + record.root.targetSha + "..." + request.targetSha).replaceAll(/[/?]/gu, "_") + ".json"), "utf8"));
+  ("repos/aurotrone/aurotrone/compare/" + record.root.targetSha + "..." + request.targetSha).replaceAll(/[/?]/gu, "_") + ".json"), "utf8"));
 const delta = exact ? { policy: "exact-target-full-validation-v1", changedPaths: [] } : classifyReleaseEvidenceComparison(comparison, {
   baseSha: record.root.targetSha, targetSha: request.targetSha,
   version: request.validationInputs?.targetVersion ?? record.validationInputs?.targetVersion,
@@ -519,7 +519,7 @@ function setUpFixtures(runs: RunFixture[]): {
   writeFileSync(
     fixtureName(
       fixtures,
-      "repos/o/o/actions/workflows/full-release-validation.yml/runs",
+      "repos/aurotrone/aurotrone/actions/workflows/full-release-validation.yml/runs",
     ),
     JSON.stringify({ workflow_runs: runs.map(({ runId }) => ({ id: Number(runId) })) }),
   );
@@ -765,14 +765,14 @@ describe("scripts/github/find-reusable-release-validation.sh", () => {
   );
 
   it.each([
-    { changedPaths: ["CHANGELOG.md", "CHANGELOG.md2026.7.1.md"], reuse: "true" },
-    { changedPaths: ["CHANGELOG.md", "index.ts"], reuse: "false" },
+    { changedPaths: ["CHANGELOG/2026.7.1.md", "CHANGELOG/records/2026.7.1.md"], reuse: "true" },
+    { changedPaths: ["CHANGELOG/2026.7.1.md", "index.ts"], reuse: "false" },
   ])(
     "carries candidate-owned qualification across a classified descendant ($reuse)",
     ({ changedPaths, reuse }) => {
       const { origin, priorSha } = createRepo({ version: "2026.7.1" });
-      mkdirSync(join(origin, "CHANGELOG.md"), { recursive: true });
-      commitFile(origin, "CHANGELOG.md", "## 2026.7.1\n", "docs: release entry");
+      mkdirSync(join(origin, "CHANGELOG/records"), { recursive: true });
+      commitFile(origin, "CHANGELOG/2026.7.1.md", "## 2026.7.1\n", "docs: release entry");
       const changedPath = changedPaths[1];
       expect(changedPath).toBeDefined();
       const targetSha = commitFile(
@@ -860,7 +860,7 @@ describe("scripts/github/find-reusable-release-validation.sh", () => {
     const { priorSha } = getSharedRepo();
     const validationInputs = {
       ...DEFAULT_INPUTS,
-      npmTelegramPackageSpec: "o@2026.7.1",
+      npmTelegramPackageSpec: "aurotrone@2026.7.1",
     };
     const record = normalizedEvidence({ targetSha: priorSha, validationInputs, releaseProfile });
     for (const child of record.children) {

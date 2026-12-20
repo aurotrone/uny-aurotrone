@@ -79,7 +79,7 @@ it.skipIf(process.platform !== "win32")(
     vi.stubEnv("FS_SAFE_PYTHON_MODE", "require");
     vi.stubEnv("AUROTRONE_FS_SAFE_PYTHON_MODE", undefined);
     vi.stubEnv("AUROTRONE_STATE_DIR", undefined);
-    vi.stubEnv("o_state_dir", "./previous-state");
+    vi.stubEnv("aurotrone_state_dir", "./previous-state");
     vi.spyOn(process, "emitWarning").mockImplementation(() => {});
     normalizeFsSafeNativeEnv();
 
@@ -89,7 +89,7 @@ it.skipIf(process.platform !== "win32")(
     });
 
     expect(process.env.AUROTRONE_STATE_DIR).toBe("./previous-state");
-    expect(process.env.o_state_dir).toBe("./previous-state");
+    expect(process.env.aurotrone_state_dir).toBe("./previous-state");
     expect(fsSafeEnvInput(process.env).AUROTRONE_FS_SAFE_NATIVE_MODE).toBeUndefined();
   },
 );

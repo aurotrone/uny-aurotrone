@@ -2,7 +2,7 @@ import type { Tool as SdkTool } from "@microsoft/copilot-sdk";
 import {
   activatePluginForTest,
   type createMockPluginRegistry,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { beforeEach, describe, expect, it, onTestFinished, vi, type Mock } from "vitest";
 import type { AttemptParamsLike } from "./attempt-types.js";
 import type { FakeSdk, FakeSession, SdkConfig } from "./attempt.test-support.js";

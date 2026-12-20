@@ -29,7 +29,7 @@ const env = { AUROTRONE_STATE_DIR: fixture };
 process.env.AUROTRONE_STATE_DIR = fixture;
 process.env.AUROTRONE_CONFIG_PATH = path.join(fixture, "aurotrone.json");
 const target = fileURLToPath(
-  new URL("../../src/state/o-state-db-permissions.ts", import.meta.url),
+  new URL("../../src/state/aurotrone-state-db-permissions.ts", import.meta.url),
 );
 const source = fs.readFileSync(values["owner-source"] ?? target, "utf8");
 let loaded = false;
@@ -48,7 +48,7 @@ const hooks = registerHooks({
 });
 const { writeConfigMachineState } = await import("../../src/state/config-machine-state-write.ts");
 const { readConfigMachineState } = await import("../../src/state/config-machine-state.ts");
-const { closeOStateDatabaseAsync } = await import("../../src/state/o-state-db.ts");
+const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.ts");
 const inspector = new Session();
 const originalOpen = fs.openSync;
 const opens = {};
@@ -161,7 +161,7 @@ try {
   fs.openSync = originalOpen;
   syncBuiltinESMExports();
   inspector.disconnect();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   hooks.deregister();
   fs.rmSync(fixture, { recursive: true, force: true });
   fs.rmSync(`${fixture}.update-captures`, { recursive: true, force: true });

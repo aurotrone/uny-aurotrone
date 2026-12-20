@@ -1,8 +1,8 @@
 import os from "node:os";
 import path from "node:path";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { GatewayClientRequestError } from "../gateway/client.js";
 import { createAbortError } from "../infra/abort-signal.js";
 import {
@@ -51,7 +51,7 @@ vi.mock("./tools/gateway.js", () => ({
 }));
 
 const mockGetGlobalHookRunner = vi.mocked(getGlobalHookRunner);
-const hookRunnerGlobalStateKey = Symbol.for("o.plugins.hook-runner-global-state");
+const hookRunnerGlobalStateKey = Symbol.for("aurotrone.plugins.hook-runner-global-state");
 
 function setGlobalHookRunnerForTest(hookRunner: HookRunner | null): void {
   const hookRunnerGlobalState = globalThis as Record<
@@ -436,7 +436,7 @@ describe("before_tool_call diagnostics behavior", () => {
     };
   }
 
-  const workspaceDir = path.join("/tmp", "o-skill-usage");
+  const workspaceDir = path.join("/tmp", "aurotrone-skill-usage");
   const workspaceSkillDir = path.join(workspaceDir, ".agents", "skills", "demo-skill");
   const workspaceSkillFile = path.join(workspaceSkillDir, "SKILL.md");
   const homeSkillDir = path.join(os.homedir(), ".aurotrone", "skills", "home-skill");
@@ -489,9 +489,9 @@ describe("before_tool_call diagnostics behavior", () => {
           description: "Home skill",
           filePath: homeSkillFile,
           baseDir: homeSkillDir,
-          source: "o-managed",
+          source: "aurotrone-managed",
         },
-        "/tmp/o-workspace",
+        "/tmp/aurotrone-workspace",
       ),
       params: { path: "~/.aurotrone/skills/home-skill/SKILL.md" },
       expected: { skillName: "home-skill", skillSource: "workspace" },
@@ -505,7 +505,7 @@ describe("before_tool_call diagnostics behavior", () => {
         description: "Remote skill",
         filePath: remoteSkillFile,
         baseDir: "node://node-1/skills/remote-skill",
-        source: "o-node",
+        source: "aurotrone-node",
       }),
       params: { path: remoteSkillFile },
       expected: { skillName: "remote-skill" },
@@ -594,7 +594,7 @@ describe("before_tool_call diagnostics behavior", () => {
   );
 
   it("emits skill usage diagnostics for command-dispatched skill tools", async () => {
-    const skillBaseDir = path.join("/tmp", "o-skill-command", "skills", "matrix-profile");
+    const skillBaseDir = path.join("/tmp", "aurotrone-skill-command", "skills", "matrix-profile");
     const skillFilePath = path.join(skillBaseDir, "SKILL.md");
     const execute = vi.fn().mockResolvedValue({ content: [{ type: "text", text: "sent" }] });
     const tool = wrapToolWithBeforeToolCallHook(asAgentTool({ name: "message", execute }), {
@@ -914,7 +914,7 @@ describe("before_tool_call requireApproval handling", () => {
   });
 
   it("passes host-derived apply_patch paths to before_tool_call hooks", async () => {
-    const cwd = path.join("/tmp", "o-hooks");
+    const cwd = path.join("/tmp", "aurotrone-hooks");
     const patch = [
       "*** Begin Patch",
       "*** Add File: src/new.ts",
@@ -1120,7 +1120,7 @@ describe("before_tool_call requireApproval handling", () => {
   });
 
   it("recomputes host-derived paths after trusted policy param rewrites", async () => {
-    const cwd = path.join("/tmp", "o-hooks");
+    const cwd = path.join("/tmp", "aurotrone-hooks");
     const originalPatch = [
       "*** Begin Patch",
       "*** Add File: src/old.ts",
@@ -1526,7 +1526,7 @@ describe("before_tool_call tool content private-data capture", () => {
     }
   }
 
-  function configWithToolContent(): OConfig {
+  function configWithToolContent(): AurotroneConfig {
     return {
       diagnostics: {
         enabled: true,

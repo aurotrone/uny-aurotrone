@@ -7,7 +7,7 @@ import {
   clearRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import * as globalHooks from "../../plugins/hook-runner-global.js";
 import { createHookRunnerWithRegistry } from "../../plugins/hooks.test-fixtures.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
@@ -62,7 +62,7 @@ describe("direct CLI command continuity", () => {
     setCliRunnerPrepareTestDeps({
       isWorkspaceBootstrapPending: async () => false,
       resolveBootstrapContextForRun: async () => ({ bootstrapFiles: [], contextFiles: [] }),
-      resolveOReferencePaths: async () => ({ docsPath: null, sourcePath: null }),
+      resolveAurotroneReferencePaths: async () => ({ docsPath: null, sourcePath: null }),
       prepareClaudeCliSkillsPlugin: async () => ({ args: [], cleanup: async () => {} }),
       loadManifestModelCatalog: () => [],
     });
@@ -84,7 +84,7 @@ describe("direct CLI command continuity", () => {
     { name: "retired fixed-store owner", owner: "retired", agentId: undefined, error: true },
   ])("resolves bare command session keys: $name", async ({ owner, agentId, error }) => {
     const { dir } = cli.session;
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       session: { store: path.join(dir, "shared.sqlite") },
       agents: {
         ownership: "explicit",
@@ -124,7 +124,7 @@ describe("direct CLI command continuity", () => {
       const { dir, sessionTarget: fixtureTarget } = cli.session;
       const sessionKey = "agent:main:cli-announce";
       const target = { storePath: fixtureTarget.storePath, sessionKey };
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         agents: {
           defaults: { workspace: dir, model: { primary: "anthropic/claude-sonnet-4-6" } },
         },
@@ -426,10 +426,10 @@ describe("direct CLI command continuity", () => {
       }
     };
     expect(await turn("auto")).toBe("none");
-    expect(await turn("o/gpt-5")).toBe("reuse");
-    expect(await turn("o/gpt-5", "off")).toBe("reuse-with-drift");
-    expect(await turn("o/base")).toBe("reuse-with-drift");
-    expect(await turn("o/base")).toBe("reuse");
+    expect(await turn("aurotrone/gpt-5")).toBe("reuse");
+    expect(await turn("aurotrone/gpt-5", "off")).toBe("reuse-with-drift");
+    expect(await turn("aurotrone/base")).toBe("reuse-with-drift");
+    expect(await turn("aurotrone/base")).toBe("reuse");
     expect(await turn("auto")).toBe("reuse-with-drift");
     const prompts = commands.map((argv) => {
       const index = argv.indexOf("--system-prompt");
@@ -456,7 +456,7 @@ describe("direct CLI command continuity", () => {
 
   it("revalidates a deferred or embedded selection at the actual CLI before launching", async () => {
     supervisorSpawnMock.mockReset();
-    const config = { agents: { defaults: { modelProfile: "o/openai-gpt-5" } } };
+    const config = { agents: { defaults: { modelProfile: "aurotrone/openai-gpt-5" } } };
     const preparedModelProfile = prepareCandidateModelProfile({
       config,
       provider: "openai",

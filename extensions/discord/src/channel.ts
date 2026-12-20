@@ -1,36 +1,36 @@
-import { DEFAULT_ACCOUNT_ID } from "o/plugin-sdk/account-id";
+import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/account-id";
 import {
   buildLegacyDmAccountAllowlistAdapter,
   createAccountScopedAllowlistNameResolver,
   createNestedAllowlistOverrideResolver,
-} from "o/plugin-sdk/allowlist-config-edit";
-import { createChatChannelPlugin, type ChannelPlugin } from "o/plugin-sdk/channel-core";
-import { createChannelMessageAdapterFromOutbound } from "o/plugin-sdk/channel-outbound";
-import { createPairingPrefixStripper } from "o/plugin-sdk/channel-pairing";
+} from "aurotrone/plugin-sdk/allowlist-config-edit";
+import { createChatChannelPlugin, type ChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
+import { createChannelMessageAdapterFromOutbound } from "aurotrone/plugin-sdk/channel-outbound";
+import { createPairingPrefixStripper } from "aurotrone/plugin-sdk/channel-pairing";
 import {
   buildTokenChannelStatusSummary,
   PAIRING_APPROVED_MESSAGE,
   projectCredentialSnapshotFields,
   resolveConfiguredFromCredentialStatuses,
-} from "o/plugin-sdk/channel-status";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/channel-status";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   createChannelDirectoryAdapter,
   createRuntimeDirectoryLiveAdapter,
-} from "o/plugin-sdk/directory-runtime";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { createRuntimeConfigReader } from "o/plugin-sdk/runtime-config-snapshot";
-import { sleepWithAbort } from "o/plugin-sdk/runtime-env";
+} from "aurotrone/plugin-sdk/directory-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { createRuntimeConfigReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
 import {
   resolveDefaultGroupPolicy,
   resolveOpenProviderRuntimeGroupPolicy,
-} from "o/plugin-sdk/runtime-group-policy";
+} from "aurotrone/plugin-sdk/runtime-group-policy";
 import {
   createComputedAccountStatusAdapter,
   createDefaultChannelRuntimeState,
-} from "o/plugin-sdk/status-helpers";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
-import { resolveTargetsWithOptionalToken } from "o/plugin-sdk/target-resolver-runtime";
+} from "aurotrone/plugin-sdk/status-helpers";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { resolveTargetsWithOptionalToken } from "aurotrone/plugin-sdk/target-resolver-runtime";
 import {
   listDiscordStartupAccountIds,
   resolveDiscordAccount,
@@ -110,7 +110,7 @@ const discordMessageAdapter = createChannelMessageAdapterFromOutbound({
 });
 
 async function sendDiscordHeartbeatTyping(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   to: string;
   accountId?: string | null;
   threadId?: string | number | null;
@@ -398,7 +398,7 @@ export const discordPlugin: ChannelPlugin<ResolvedDiscordAccount, DiscordProbe, 
           if (!token) {
             return permissionError("Permissions: Discord bot token missing for permission audit.");
           }
-          const statusCfg: OConfig = {
+          const statusCfg: AurotroneConfig = {
             channels: {
               discord: {
                 accounts: {

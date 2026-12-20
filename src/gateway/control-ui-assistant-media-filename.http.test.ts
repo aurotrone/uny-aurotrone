@@ -34,7 +34,7 @@ describe("inbound attachment download filenames", () => {
     }
     try {
       const { res } = makeMockHttpResponse();
-      res.req.url = `/__o__/assistant-media?${params}`;
+      res.req.url = `/__aurotrone__/assistant-media?${params}`;
       res.req.method = "GET";
       res.req.headers.authorization = "Bearer test-token";
       Object.defineProperty(res.req.socket, "remoteAddress", { value: "127.0.0.1" });

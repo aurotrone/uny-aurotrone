@@ -3,12 +3,12 @@ import path from "node:path";
 import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
 import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
 import { getRootOptionAwareCommandPath } from "../infra/cli-root-options.js";
-import { classifyOArgv } from "../infra/gateway-process-argv.js";
+import { classifyAurotroneArgv } from "../infra/gateway-process-argv.js";
 import { resolveEnvironmentValue } from "../infra/process-env.js";
 import { ignoreNonCleanupCommandError } from "../process/exec-result.js";
 import { sleep } from "../utils.js";
 import { formatLine } from "./output.js";
-import { AUROTRONE_WRAPPER_ENV_KEY, resolveOWrapperPath } from "./program-args.js";
+import { AUROTRONE_WRAPPER_ENV_KEY, resolveAurotroneWrapperPath } from "./program-args.js";
 import { execScheduledTaskEnabledChange, execSchtasks } from "./schtasks-exec.js";
 import {
   readScheduledTaskCommand,
@@ -495,7 +495,7 @@ export async function startScheduledTask({
       if (!command) {
         throw new Error("Selected Scheduled Task command is unavailable; refusing to enable it.");
       }
-      const classified = classifyOArgv(command.programArguments, {
+      const classified = classifyAurotroneArgv(command.programArguments, {
         command: serviceKind,
         cwd: command.workingDirectory,
         requirePackageIdentity: true,
@@ -528,7 +528,7 @@ export async function startScheduledTask({
             "Selected Scheduled Task is not the requested Aurotrone service; refusing to enable it.",
           );
         }
-        await resolveOWrapperPath(wrapper);
+        await resolveAurotroneWrapperPath(wrapper);
         paths.push(wrapper);
       }
       return {

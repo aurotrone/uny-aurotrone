@@ -222,7 +222,7 @@ suite.define(() => {
           );
         });
         expect(placeholderEnd).toBeLessThan(chatsBox!.x);
-        const headerPicker = page.locator(".sessions-hub-header o-agent-select");
+        const headerPicker = page.locator(".sessions-hub-header aurotrone-agent-select");
         await headerPicker.waitFor({ state: "attached" });
         expect(await headerPicker.isVisible()).toBe(false);
         expect(await controls.getByRole("link", { name: "New session" }).isVisible()).toBe(false);

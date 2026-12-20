@@ -87,7 +87,7 @@ suite.define(() => {
               ...(selector.kind === "run" ? { executionLimit: 50 } : {}),
             });
             await page.getByRole("link", { name: "Back to sessions" }).click();
-            await page.locator("o-activity-page .activity-feed__toolbar").waitFor();
+            await page.locator("aurotrone-activity-page .activity-feed__toolbar").waitFor();
             expect(await inspector.count()).toBe(0);
             await page.goBack();
             await assertReceipt(page, inspector);

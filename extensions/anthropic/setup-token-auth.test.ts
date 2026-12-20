@@ -1,9 +1,9 @@
-import type { ProviderAuthContext } from "o/plugin-sdk/plugin-entry";
+import type { ProviderAuthContext } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   createRuntimeEnv,
   createTestWizardPrompter,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { resolveAuthProfileOrder, type AuthProfileStore } from "o/plugin-sdk/provider-auth";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { resolveAuthProfileOrder, type AuthProfileStore } from "aurotrone/plugin-sdk/provider-auth";
 import { expect, it } from "vitest";
 import { runAnthropicSetupTokenAuth } from "./auth.runtime.js";
 

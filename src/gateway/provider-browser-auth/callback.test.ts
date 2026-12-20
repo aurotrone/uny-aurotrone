@@ -3,7 +3,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { ProviderAuthFailure } from "../../plugins/provider-auth-failure.js";
 import {
   markGatewayRestartDraining,
@@ -11,7 +11,7 @@ import {
 } from "../../process/gateway-work-admission.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { captureGatewayAuthPolicy } from "../auth-policy.js";
-import { setOIdAuroOriginResolver } from "../o-id/auro-origin.js";
+import { setAurotroneIdAuroOriginResolver } from "../aurotrone-id/auro-origin.js";
 import {
   createProviderBrowserAuthSession,
   handleProviderOAuthCallback,
@@ -31,7 +31,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.restoreAllMocks();
-  setOIdAuroOriginResolver(undefined);
+  setAurotroneIdAuroOriginResolver(undefined);
   closeSession?.();
   clearOrigin();
   resetGatewayWorkAdmission();
@@ -215,7 +215,7 @@ it("requires the initiating browser cookie without consuming another browser's c
 
 const proxyOrigin = "https://control.example.com";
 const proxyBrowser = { origin: proxyOrigin, requestHost: "gateway.internal:18789" };
-const proxyConfig: OConfig = {
+const proxyConfig: AurotroneConfig = {
   gateway: {
     publicOrigin: proxyOrigin,
     trustedProxies: ["127.0.0.1"],
@@ -302,19 +302,19 @@ const auroOrigin = "https://josh.auro.example";
 const tunnelBrowser = {
   origin: auroOrigin,
   requestHost: "127.0.0.1:18789",
-  oIdTunnel: true,
+  aurotroneIdTunnel: true,
 };
 
 it.each([
   ["tunnel", tunnelBrowser, false, true],
   ["cookie-bound tunnel", tunnelBrowser, true, false],
-  ["direct", { ...tunnelBrowser, oIdTunnel: false }, false, false],
+  ["direct", { ...tunnelBrowser, aurotroneIdTunnel: false }, false, false],
   ["other tunnel origin", { ...tunnelBrowser, origin: "https://other.auro.example" }, false, false],
 ] as const)(
   "checks the linked Aurotrone ID auro origin (%s)",
   async (_name, browserOrigin, cookieBound, allowed) => {
     clearOrigin();
-    setOIdAuroOriginResolver(() => auroOrigin);
+    setAurotroneIdAuroOriginResolver(() => auroOrigin);
     const opened = createDeferredCore<string>();
     const session = createSession({
       browserOrigin,
@@ -339,7 +339,7 @@ it.each([
 
 it("expires a tunnel sign-in when the auro is unlinked", async () => {
   clearOrigin();
-  setOIdAuroOriginResolver(() => auroOrigin);
+  setAurotroneIdAuroOriginResolver(() => auroOrigin);
   const opened = createDeferredCore<string>();
   const session = createSession({
     browserOrigin: tunnelBrowser,
@@ -347,7 +347,7 @@ it("expires a tunnel sign-in when the auro is unlinked", async () => {
   });
   const result = session.authorize(authorization);
   await opened.promise;
-  setOIdAuroOriginResolver(undefined);
+  setAurotroneIdAuroOriginResolver(undefined);
   const rejected = expect(result).rejects.toMatchObject({ reason: "timed_out" });
   expect(callback("state=login-state&code=stale").res.statusCode).toBe(410);
   await rejected;

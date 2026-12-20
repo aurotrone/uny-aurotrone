@@ -216,7 +216,7 @@ it.each([
     const { container, draw } = mount(width, "light");
     container.dir = direction;
     container.style.setProperty("--control-ui-text-scale", String(scale));
-    draw(Array.from({ length: 2 }, () => ({ type: "o_pairing_qr", expiresAtMs: 1 })));
+    draw(Array.from({ length: 2 }, () => ({ type: "aurotrone_pairing_qr", expiresAtMs: 1 })));
     const cards = all(container, ".chat-pairing-qr-expired");
     expect(cards).toHaveLength(2);
     for (const card of cards) {

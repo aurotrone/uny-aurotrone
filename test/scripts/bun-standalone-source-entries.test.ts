@@ -19,7 +19,7 @@ import { fixtureFiles } from "./script-fixture-files.test-support.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function fixture() {
-  const root = tempDirs.make("o-source-entries-");
+  const root = tempDirs.make("aurotrone-source-entries-");
   fs.mkdirSync(path.join(root, "src"));
   fs.writeFileSync(path.join(root, "package.json"), '{"type":"module"}\n');
   const contents = "export const value: number = 42;\n";
@@ -85,7 +85,7 @@ console.log(JSON.stringify(["catalog-page", "session-history"].map((name) => {
         "--eval",
         `const { loadStandaloneSourceEntries } = await import(${JSON.stringify(loader.href)});
 const entries = await loadStandaloneSourceEntries({ sourceRoot: process.cwd() });
-console.log(JSON.stringify(entries.unmappedWorkers(["o.mjs", "node-compile-cache.mjs"])));`,
+console.log(JSON.stringify(entries.unmappedWorkers(["aurotrone.mjs", "node-compile-cache.mjs"])));`,
       ],
       { cwd: root, encoding: "utf8", timeout: 30_000 },
     );
@@ -117,7 +117,7 @@ console.log(JSON.stringify(entries.unmappedWorkers(["o.mjs", "node-compile-cache
       "dist/extensions/example/index.js",
       "dist/extensions/example/private-hash.mjs",
       "dist/discovered-worker.mjs",
-      "o.mjs",
+      "aurotrone.mjs",
       "packages/runtime/dist/index.mjs",
       "node_modules/dependency/index.js",
       "../standalone-worker-threads.cjs",
@@ -127,7 +127,7 @@ console.log(JSON.stringify(entries.unmappedWorkers(["o.mjs", "node-compile-cache
       "dist/plugin-sdk/public.js",
       "dist/extensions/example/index.js",
       "dist/discovered-worker.mjs",
-      "o.mjs",
+      "aurotrone.mjs",
       "packages/runtime/dist/index.mjs",
       "node_modules/dependency/index.js",
       "../standalone-worker-threads.cjs",
@@ -233,10 +233,10 @@ console.log(JSON.stringify(entries.unmappedWorkers(["o.mjs", "node-compile-cache
     expect(entry?.config).toBe(config);
     expect(entry?.configIndex).toBeUndefined();
     expect(entry?.semanticInputsKnown).toBe(true);
-    expect(config.deps.alwaysBundle("o/plugin-sdk/text-grapheme")).toBe(true);
-    expect(config.deps.neverBundle("o/plugin-sdk/text-grapheme")).toBe(false);
+    expect(config.deps.alwaysBundle("aurotrone/plugin-sdk/text-grapheme")).toBe(true);
+    expect(config.deps.neverBundle("aurotrone/plugin-sdk/text-grapheme")).toBe(false);
     expect(config.deps.neverBundle("dependency/subpath")).toBe(true);
-    expect(config.deps.neverBundle("o/plugin-sdk/host-owned")).toBe(true);
+    expect(config.deps.neverBundle("aurotrone/plugin-sdk/host-owned")).toBe(true);
   });
 
   it("refuses a hashed entry contract that needs the emitting compiler's metadata", () => {
@@ -265,14 +265,14 @@ console.log(JSON.stringify(entries.unmappedWorkers(["o.mjs", "node-compile-cache
     const workers = [
       "dist/worker.mjs",
       "dist/self-hash.mjs",
-      "o.mjs",
+      "aurotrone.mjs",
       "dist/extensions/example/launcher.mjs",
     ];
     const index = createStandaloneSourceEntries({
       sourceRoot: root,
       configs: [config],
       workerEntries: workers,
-      originalJavaScriptEntries: ["o.mjs", "dist/extensions/example/launcher.mjs"],
+      originalJavaScriptEntries: ["aurotrone.mjs", "dist/extensions/example/launcher.mjs"],
     });
     expect(index.unmappedWorkers(workers)).toEqual(["dist/self-hash.mjs"]);
     expect(index.resolve("dist/worker.mjs")?.relativeSource).toBe("src/owner.ts");

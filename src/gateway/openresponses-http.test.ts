@@ -113,7 +113,7 @@ async function postResponses(
     method: "POST",
     headers: {
       "content-type": "application/json",
-      "x-o-scopes": "operator.write",
+      "x-aurotrone-scopes": "operator.write",
       ...headers,
     },
     body: JSON.stringify(body),
@@ -339,12 +339,12 @@ describe("OpenResponses HTTP API (e2e)", () => {
             textDeltas.push(event.delta);
           }
         }
-        expect(textDeltas.join("")).toBe("No response from O.");
+        expect(textDeltas.join("")).toBe("No response from Aurotrone.");
         expect(eventTypes).toContain("response.completed");
       } else {
         const response = await client.responses.create({ ...request, stream: false });
         expect(response.status).toBe("completed");
-        expect(response.output_text).toBe("No response from O.");
+        expect(response.output_text).toBe("No response from Aurotrone.");
       }
 
       expect(agentCommandMock).toHaveBeenCalledTimes(1);
@@ -429,7 +429,7 @@ describe("OpenResponses HTTP API (e2e)", () => {
       expect(agentCommandMock).not.toHaveBeenCalled();
     }
     const request = { model: "aurotrone", input: "hi" };
-    const admin = { "x-o-scopes": "operator.admin, operator.write" };
+    const admin = { "x-aurotrone-scopes": "operator.admin, operator.write" };
     try {
       testState.agentsConfig = { entries: { main: {} } };
       resetConfigRuntimeState();
@@ -440,7 +440,7 @@ describe("OpenResponses HTTP API (e2e)", () => {
       await reject({ model: "openai/", input: "hi" }, /Invalid `model`/);
       for (const key of ["subagent:spoofed", "harness:codex:supervision:spoofed-native-thread"]) {
         await reject(request, /cannot use reserved internal session namespaces/, {
-          "x-o-session-key": `agent:main:${key}`,
+          "x-aurotrone-session-key": `agent:main:${key}`,
         });
       }
       testState.agentsConfig = { ownership: "explicit", entries: { main: {}, beta: {} } };
@@ -448,25 +448,25 @@ describe("OpenResponses HTTP API (e2e)", () => {
       await accept(
         {},
         { sessionKey: expect.stringMatching(/^agent:beta:/), messageChannel: "webchat" },
-        { "x-o-agent-id": "beta" },
+        { "x-aurotrone-agent-id": "beta" },
       );
       await accept(
         {},
         { agentId: "beta", sessionKey: "agent:beta:openresponses:custom" },
         {
-          "x-o-agent-id": "beta",
-          "x-o-session-key": "agent:beta:openresponses:custom",
+          "x-aurotrone-agent-id": "beta",
+          "x-aurotrone-session-key": "agent:beta:openresponses:custom",
         },
       );
       await accept(
-        { model: "o/beta" },
+        { model: "aurotrone/beta" },
         { agentId: "beta", sessionKey: expect.stringMatching(/^agent:beta:/) },
       );
-      const headers = { "x-o-session-key": "conversation-42" };
+      const headers = { "x-aurotrone-session-key": "conversation-42" };
       mockAgentOnce([{ text: "first" }]);
       const initial = await postResponses(
         enabledPort,
-        { model: "o/beta", input: "first" },
+        { model: "aurotrone/beta", input: "first" },
         headers,
       );
       expect(initial.status).toBe(200);
@@ -475,53 +475,53 @@ describe("OpenResponses HTTP API (e2e)", () => {
       const expected = { agentId: "beta", sessionKey: "agent:beta:conversation-42" };
       expect(firstAgentOpts()).toMatchObject(expected);
       await accept(
-        { model: "o/beta", input: "second", previous_response_id: first.id },
+        { model: "aurotrone/beta", input: "second", previous_response_id: first.id },
         expected,
         headers,
       );
       testState.agentsConfig = { entries: { beta: {} } };
       resetConfigRuntimeState();
-      const alias = { "x-o-session-key": "agent:main:main" };
+      const alias = { "x-aurotrone-session-key": "agent:main:main" };
       const canonical = { agentId: "beta", sessionKey: "agent:beta:main" };
       await accept({}, canonical, alias);
       const previous = firstAgentOpts().runId;
       expect(previous).toMatch(/^resp_/);
       await accept({ previous_response_id: previous }, canonical, alias);
       await reject({ ...request, previous_response_id: previous }, /previous_response_id/, {
-        "x-o-session-key": canonical.sessionKey,
+        "x-aurotrone-session-key": canonical.sessionKey,
       });
       testState.agentsConfig = { entries: { main: {} } };
       resetConfigRuntimeState();
       await accept(
-        { model: "o/default" },
+        { model: "aurotrone/default" },
         { sessionKey: expect.stringMatching(/^agent:main:/) },
       );
       await reject(request, /Unknown agent 'missing-agent'/, {
-        "x-o-agent-id": "missing-agent",
+        "x-aurotrone-agent-id": "missing-agent",
       });
       await reject(
-        { ...request, model: "o/missing-agent" },
+        { ...request, model: "aurotrone/missing-agent" },
         /Unknown agent 'missing-agent'/,
       );
       await accept(
         {},
         { messageChannel: "custom-client-channel" },
         {
-          "x-o-message-channel": "custom-client-channel",
+          "x-aurotrone-message-channel": "custom-client-channel",
         },
       );
       await accept(
         {},
         { model: "openai/gpt-5.4" },
-        { ...admin, "x-o-model": "openai/gpt-5.4" },
+        { ...admin, "x-aurotrone-model": "openai/gpt-5.4" },
       );
-      await reject(request, /Invalid `x-o-model`/, {
+      await reject(request, /Invalid `x-aurotrone-model`/, {
         ...admin,
-        "x-o-model": "openai/",
+        "x-aurotrone-model": "openai/",
       });
       agentCommandMock.mockClear();
       const forbidden = await postResponses(enabledPort, request, {
-        "x-o-model": "openai/gpt-5.4",
+        "x-aurotrone-model": "openai/gpt-5.4",
       });
       expect(forbidden.status).toBe(403);
       expect(await forbidden.json()).toMatchObject({
@@ -1017,8 +1017,8 @@ describe("OpenResponses HTTP API (e2e)", () => {
               { model: "aurotrone", input: "hi" },
               {
                 ...trustedProxyHeaders,
-                "x-o-scopes": "operator.write",
-                "x-o-session-key": requestedSessionKey,
+                "x-aurotrone-scopes": "operator.write",
+                "x-aurotrone-session-key": requestedSessionKey,
               },
             );
             expect(denied.status).toBe(403);
@@ -1032,8 +1032,8 @@ describe("OpenResponses HTTP API (e2e)", () => {
             { model: "aurotrone", input: "hi" },
             {
               ...trustedProxyHeaders,
-              "x-o-scopes": "operator.admin, operator.write",
-              "x-o-session-key": "dashboard:incognito-openresponses-http",
+              "x-aurotrone-scopes": "operator.admin, operator.write",
+              "x-aurotrone-session-key": "dashboard:incognito-openresponses-http",
             },
           );
           expect(allowed.status).toBe(200);
@@ -1049,8 +1049,8 @@ describe("OpenResponses HTTP API (e2e)", () => {
             },
             {
               ...trustedProxyHeaders,
-              "x-o-scopes": "operator.admin, operator.write",
-              "x-o-session-key": "dashboard:incognito-openresponses-http",
+              "x-aurotrone-scopes": "operator.admin, operator.write",
+              "x-aurotrone-session-key": "dashboard:incognito-openresponses-http",
             },
           );
           await expectInvalidRequest(privateContinuation, /previous_response_id/);
@@ -1111,8 +1111,8 @@ describe("OpenResponses HTTP API (e2e)", () => {
             {
               "x-forwarded-for": "198.51.100.42",
               "x-forwarded-proto": "https",
-              "x-o-scopes": "operator.admin, operator.write",
-              "x-o-sender-is-owner": "true",
+              "x-aurotrone-scopes": "operator.admin, operator.write",
+              "x-aurotrone-sender-is-owner": "true",
             },
           );
           expect(unauthorized.status).toBe(401);

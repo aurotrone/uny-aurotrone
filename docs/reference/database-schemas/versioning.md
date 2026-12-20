@@ -17,7 +17,7 @@ Migrations run forward only. Gateway startup checks registered stores before ser
 | ------------------- | -------------------------------------------------------------------------- |
 | Shared-state SQLite | `config_machine_state.min_reader` on the `state.schema.contentVersion` row |
 | Per-agent SQLite    | `schema_meta.min_reader` on the primary row                                |
-| PostgreSQL          | `o_schema_meta.min_reader`, beside `version`                        |
+| PostgreSQL          | `aurotrone_schema_meta.min_reader`, beside `version`                        |
 
 A missing or null floor means the writer version. Agent schema 43 introduced floor-aware readers. Never lower a floor or a version marker by hand.
 
@@ -49,11 +49,11 @@ The `schema-reader-floor` CI check (`scripts/check-schema-reader-floor.mts`) use
 - A raised stored or declared PostgreSQL floor, an agent PostgreSQL step whose explicit `minReader` differs from `AGENT_STRICT_READER_FLOOR`, or a fresh PostgreSQL agent floor (`agentEngineSchema.minReader`) other than the policy's.
 - A change to either agent floor constant, or a new compatibility allowance for an existing table, column, or index.
 - An edit to a guarded classifier, publisher, or check file.
-- Agent PostgreSQL step SQL that writes `o_schema_meta`, or a released step whose SQL changes.
-- A `getOAgentMigrationSchema` result that changes for a released version, or a current version that differs from `o-agent-schema.sql`.
+- Agent PostgreSQL step SQL that writes `aurotrone_schema_meta`, or a released step whose SQL changes.
+- A `getAurotroneAgentMigrationSchema` result that changes for a released version, or a current version that differs from `aurotrone-agent-schema.sql`.
 - An agent port descriptor that does not publish floors through `readAgentPortMinReader` and `writeAgentSqliteMinReader`.
 
-An additive agent bump edits the SQL, the version constant, a step in `src/state/o-agent-postgres-migrations.ts` and in `src/state/o-agent-db-session-migrations.ts`, a branch in `src/state/o-agent-schema-history.ts`, and the port descriptor's version pin. The check has no in-repo bypass; maintainers land an intended floor raise by hand.
+An additive agent bump edits the SQL, the version constant, a step in `src/state/aurotrone-agent-postgres-migrations.ts` and in `src/state/aurotrone-agent-db-session-migrations.ts`, a branch in `src/state/aurotrone-agent-schema-history.ts`, and the port descriptor's version pin. The check has no in-repo bypass; maintainers land an intended floor raise by hand.
 
 ### Same-version additions
 

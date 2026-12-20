@@ -14,15 +14,15 @@ import {
 } from "../infra/sqlite-worker-operation-admission.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import {
-  executeExistingOStateRead,
+  executeExistingAurotroneStateRead,
   withArtifactPreservingStateReads,
-} from "./o-state-db-readonly.js";
-import { resolveDatabasePath } from "./o-state-db.paths.js";
-import { captureOStateWorkerContext } from "./o-state-worker-context.js";
+} from "./aurotrone-state-db-readonly.js";
+import { resolveDatabasePath } from "./aurotrone-state-db.paths.js";
+import { captureAurotroneStateWorkerContext } from "./aurotrone-state-worker-context.js";
 import {
-  executeOStateWorker,
-  runOStateWorkerOperation,
-} from "./o-state-worker-store.js";
+  executeAurotroneStateWorker,
+  runAurotroneStateWorkerOperation,
+} from "./aurotrone-state-worker-store.js";
 import {
   prepareRepositoryWorkspaceRead,
   stageRepositoryWorkspacePublication,
@@ -72,7 +72,7 @@ export async function findSessionRepositoryWorkspaces(
   owners: readonly RepositoryWorkspaceOwner[],
   options: { path: string; env?: NodeJS.ProcessEnv },
 ): Promise<SessionRepositoryWorkspaceRecord[]> {
-  const reply = await executeExistingOStateRead(options, {
+  const reply = await executeExistingAurotroneStateRead(options, {
     type: "sessionRepositoryWorkspaces.find",
     owners: owners.map(({ agentId, sessionKey }) => ({ agentId, sessionKey })),
   });
@@ -90,7 +90,7 @@ export function createSessionRepositoryWorkspaceStore(
 ) {
   const env = options.env && cloneEnvWithPlatformSemantics(options.env);
   const databasePath = resolveDatabasePath({ path: options.path, env });
-  const context = () => captureOStateWorkerContext({ path: databasePath, env });
+  const context = () => captureAurotroneStateWorkerContext({ path: databasePath, env });
   async function mutate(
     command: Mutation,
     assertCurrent: () => void,
@@ -113,7 +113,7 @@ export function createSessionRepositoryWorkspaceStore(
       assertCurrent();
     };
     try {
-      return await runOStateWorkerOperation(
+      return await runAurotroneStateWorkerOperation(
         captured,
         async (scope) => {
           let result: RepositoryWorkspaceMutationResult;
@@ -245,13 +245,13 @@ export function createSessionRepositoryWorkspaceStore(
     path: databasePath,
     artifactPath,
     get(workspaceId: string) {
-      return executeOStateWorker(context(), {
+      return executeAurotroneStateWorker(context(), {
         type: "repositoryWorkspaces.get",
         input: { workspaceId },
       });
     },
     find(owner: RepositoryWorkspaceOwner) {
-      return executeOStateWorker(context(), {
+      return executeAurotroneStateWorker(context(), {
         type: "repositoryWorkspaces.find",
         input: { agentId: owner.agentId, sessionKey: owner.sessionKey },
       });
@@ -264,14 +264,14 @@ export function createSessionRepositoryWorkspaceStore(
       return prepareRepositoryWorkspaceRead(captured.admission, workspaceId, () =>
         read
           ? withArtifactPreservingStateReads(async () => {
-              const reply = await executeExistingOStateRead(
+              const reply = await executeExistingAurotroneStateRead(
                 { path: databasePath, env },
                 { type: "sessionRepositoryWorkspaces.find", owners: [{ ...read.owner }] },
                 { current: true, context: captured, preferIndependentWarmRead: true },
               );
               return reply?.workspaces.find((workspace) => workspace.workspaceId === workspaceId);
             })
-          : executeOStateWorker(captured, {
+          : executeAurotroneStateWorker(captured, {
               type: "repositoryWorkspaces.get",
               input: { workspaceId },
             }),

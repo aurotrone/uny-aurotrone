@@ -8,7 +8,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { buildGatewayCronService } from "./server-cron.js";
 
 test("a running cron service can call an MCP server added after startup", async ({
@@ -19,7 +19,7 @@ test("a running cron service can call an MCP server added after startup", async 
   onTestFinished(clearRuntimeConfigSnapshot);
   await bindSessionMcpRuntimeTestScheduler();
   const fixture = await createMcpProbeFixture(tempDirs);
-  await withOTestState({ prefix: "cron-mcp-reload-" }, async (state) => {
+  await withAurotroneTestState({ prefix: "cron-mcp-reload-" }, async (state) => {
     const cfg = {
       agents: { entries: { main: { workspace: state.workspaceDir } } },
       plugins: { enabled: false },

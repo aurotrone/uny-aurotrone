@@ -28,7 +28,7 @@ Phone as well so it releases the old helper.
 If an app will not quit normally, terminate only that exact app from Activity
 Monitor and reopen it. Do not use broad process-name kill commands.
 
-Verify that `O-Mic` and `O-Feed` no longer appear:
+Verify that `Aurotrone-Mic` and `Aurotrone-Feed` no longer appear:
 
 ```bash
 system_profiler SPAudioDataType

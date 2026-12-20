@@ -1,12 +1,12 @@
 import Foundation
-import OChatUI
+import AurotroneChatUI
 import Testing
 @testable import Aurotrone
 
 struct SessionDataTests {
     @Test func `session kinds follow authoritative gateway metadata`() throws {
         let response = try JSONDecoder().decode(
-            OChatSessionsListResponse.self,
+            AurotroneChatSessionsListResponse.self,
             from: Data("""
             {"path":"synthetic.sqlite","sessions":[
               {"key":"provider-owned-room-key","kind":"group","classification":"group"},

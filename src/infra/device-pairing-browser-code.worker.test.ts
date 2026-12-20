@@ -1,10 +1,10 @@
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { startBrowserPairRequestInWorker as start } from "./device-pairing-browser-code.worker.js";
 
-let database: ReturnType<typeof openOStateDatabase>;
+let database: ReturnType<typeof openAurotroneStateDatabase>;
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterAll(async () => {
     await closeStateDatabaseForTest();
@@ -13,7 +13,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
 );
 
 beforeAll(() => {
-  database = openOStateDatabase({
+  database = openAurotroneStateDatabase({
     env: { ...process.env, AUROTRONE_STATE_DIR: tempDirs.make("browser-pair-") },
   });
 });

@@ -258,7 +258,7 @@ describe("private MCP projection operations at the session owner", () => {
     base.capabilities.sampling = {};
     base.capabilities.extensions = {
       "openai/elicitation": { form: {} },
-      "io.o.test/sample-during-list": {},
+      "io.aurotrone.test/sample-during-list": {},
     };
     const customRequests: Record<string, unknown>[] = [];
     const callbackContext = (owner: string, selected: string[]): NativeMcpClientContext => ({
@@ -433,7 +433,7 @@ describe("private MCP projection operations at the session owner", () => {
   it("isolates a refused capability context from healthy upstream startup", async ({ signal }) => {
     const { file, acquire } = await fixture();
     const refused = context();
-    refused.capabilities.extensions = { "io.o.test/refuse-startup": {} };
+    refused.capabilities.extensions = { "io.aurotrone.test/refuse-startup": {} };
     await expect(acquire(refused)).rejects.toThrow();
     await withinTest(receipts.waitFor(file, "initialize refused capabilities"), signal);
     const healthy = await acquire();

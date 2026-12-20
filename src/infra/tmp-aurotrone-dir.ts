@@ -3,7 +3,7 @@ import { resolveStateDir } from "../config/state-dir.js";
 import { getNodeTrustedWritableAncestors } from "./node-filesystem-policy.js";
 import { getSealedRuntimeSecureTempRoot } from "./sealed-runtime-registry.js";
 
-export const DEFAULT_POSIX_TMP_ROOT = "/tmp/o";
+export const DEFAULT_POSIX_TMP_ROOT = "/tmp/aurotrone";
 
 type SecureDirStat = {
   isDirectory(): boolean;
@@ -12,7 +12,7 @@ type SecureDirStat = {
   uid?: number;
 };
 
-export type ResolvePreferredOTmpDirOptions = {
+export type ResolvePreferredAurotroneTmpDirOptions = {
   accessSync?: (path: string, mode?: number) => void;
   chmodSync?: (path: string, mode: number) => void;
   getuid?: () => number | undefined;
@@ -58,7 +58,7 @@ function loadResolveSecureTempRoot(): ResolveSecureTempRoot {
 
 function assertSafeTempAncestors(
   root: string,
-  options: ResolvePreferredOTmpDirOptions,
+  options: ResolvePreferredAurotroneTmpDirOptions,
   trustedWritableAncestors: readonly string[] | undefined,
 ): void {
   const platform = options.platform ?? process.platform;
@@ -107,14 +107,14 @@ function assertSafeTempAncestors(
   }
 }
 
-export function resolvePreferredOTmpDir(
-  options: ResolvePreferredOTmpDirOptions = {},
+export function resolvePreferredAurotroneTmpDir(
+  options: ResolvePreferredAurotroneTmpDirOptions = {},
 ): string {
-  return resolvePreferredOTmpDirWithPolicy(options, getNodeTrustedWritableAncestors());
+  return resolvePreferredAurotroneTmpDirWithPolicy(options, getNodeTrustedWritableAncestors());
 }
 
-export function resolvePreferredOTmpDirWithPolicy(
-  options: ResolvePreferredOTmpDirOptions,
+export function resolvePreferredAurotroneTmpDirWithPolicy(
+  options: ResolvePreferredAurotroneTmpDirOptions,
   trustedWritableAncestors: readonly string[] | undefined,
 ): string {
   const resolveRoot = loadResolveSecureTempRoot();
@@ -167,16 +167,16 @@ export function resolvePreferredOTmpDirWithPolicy(
   }
 }
 
-export function resolveExistingPreferredOTmpDir(
+export function resolveExistingPreferredAurotroneTmpDir(
   options: Pick<
-    ResolvePreferredOTmpDirOptions,
+    ResolvePreferredAurotroneTmpDirOptions,
     "preferredDir" | "stateDir" | "tmpdir" | "platform" | "warn"
   > = {},
 ): string | undefined {
   const fs = process.getBuiltinModule("fs");
   const missing = new Error("No existing Aurotrone temp root.");
   try {
-    return resolvePreferredOTmpDir({
+    return resolvePreferredAurotroneTmpDir({
       ...options,
       accessSync: fs.accessSync,
       lstatSync: fs.lstatSync,

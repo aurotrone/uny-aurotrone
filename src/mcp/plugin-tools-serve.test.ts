@@ -9,7 +9,7 @@ import {
   resetAdjustedParamsByToolCallIdForTests,
 } from "../agents/agent-tools.before-tool-call.state.js";
 import type { AnyAgentTool } from "../agents/tools/common.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import {
   initializeGlobalHookRunner,
   resetGlobalHookRunner,
@@ -26,7 +26,7 @@ import { createTool, textResult, withMcpConnection } from "./tools-mcp.test-supp
 
 const callGatewayTool = vi.hoisted(() => vi.fn());
 const getRuntimeConfigMock = vi.hoisted(() =>
-  vi.fn<() => OConfig>(() => ({ plugins: { enabled: true } })),
+  vi.fn<() => AurotroneConfig>(() => ({ plugins: { enabled: true } })),
 );
 const acquireStandalonePluginToolRegistryMock = vi.hoisted(() =>
   vi.fn<typeof import("../plugins/tools.js").acquireStandalonePluginToolRegistry>(),

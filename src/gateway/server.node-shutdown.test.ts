@@ -213,7 +213,7 @@ test.for(["direct", "restart"] as const)(
               sharedHost: true,
               bootstrapReceipt: {
                 ...createDispatchEnvironmentFixtures().attached.bootstrapReceipt,
-                oVersion: "2026.8.19",
+                aurotroneVersion: "2026.8.19",
                 installKind: "bundle",
               },
               credential: credential("node-shutdown-ready-fixture", null),

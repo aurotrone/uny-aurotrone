@@ -12,8 +12,8 @@ const enSessionNavigation = {
       openOriginal: "Open original",
       originalUnavailable:
         "Open original requires a supported paired node, approved link command, and a configured Control UI address. Outbound Gateway sources do not support it.",
-      openInO: "Open in Aurotrone",
-      importToO: "Import to Aurotrone",
+      openInAurotrone: "Open in Aurotrone",
+      importToAurotrone: "Import to Aurotrone",
       importComplete: "Imported {count} chat items.",
       importUnchanged: "The imported chat is up to date.",
       importIncomplete: "Imported {count} chat items. Older history exceeded the import limit.",

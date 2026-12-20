@@ -3,7 +3,7 @@
 set -euo pipefail
 
 usage() {
-  echo "usage: bash scripts/o-npm-publish.sh --publish [package.tgz]"
+  echo "usage: bash scripts/aurotrone-npm-publish.sh --publish [package.tgz]"
 }
 
 if [[ "${1:-}" == "--help" || "${1:-}" == "-h" ]]; then
@@ -78,7 +78,7 @@ fi
 publish_plan="$(
   PACKAGE_VERSION="${package_version}" REQUESTED_PUBLISH_TAG="${AUROTRONE_NPM_PUBLISH_TAG:-}" \
     BYPASS_EXTENDED_STABLE_GUARD="${BYPASS_EXTENDED_STABLE_GUARD:-}" \
-    node "${tooling_root}/scripts/o-npm-extended-stable-release.mjs" publish-plan
+    node "${tooling_root}/scripts/aurotrone-npm-extended-stable-release.mjs" publish-plan
 )"
 
 release_channel="${publish_plan%%$'\n'*}"
@@ -109,7 +109,7 @@ trap 'rm -f "${publish_stderr}"' EXIT
 if [[ "${GITHUB_ACTIONS:-}" == "true" || -n "${WORKFLOW_SHA:-}" ]]; then
   if [[ "${publish_tag}" == "extended-stable" && -n "${RELEASE_PUBLISH_RUN_ID:-}" ]]; then
     PACKAGE_VERSION="${package_version}" \
-      node "${tooling_root}/scripts/o-npm-extended-stable-release.mjs" validate-active-line
+      node "${tooling_root}/scripts/aurotrone-npm-extended-stable-release.mjs" validate-active-line
   fi
   EXPECTED_RELEASE_SHA="$(git rev-parse HEAD)" \
     node "${tooling_root}/scripts/npm-preflight-tooling-identity.mjs" --verify-publication-authority
@@ -141,7 +141,7 @@ if grep -Fq "Cannot publish over previously staged version" "${publish_stderr}";
   fi
   if [[ "${package_name}" == "aurotrone" ]]; then
     echo "Do not rerun npm publish. Verify and recover the existing version with:" >&2
-    printf 'AUROTRONE_NPM_EXPECTED_WORKFLOW_REF=%q AUROTRONE_NPM_EXPECTED_WORKFLOW_SHA=%q node --import tsx scripts/o-npm-postpublish-verify.ts %q\n' \
+    printf 'AUROTRONE_NPM_EXPECTED_WORKFLOW_REF=%q AUROTRONE_NPM_EXPECTED_WORKFLOW_SHA=%q node --import tsx scripts/aurotrone-npm-postpublish-verify.ts %q\n' \
       "${GITHUB_REF:-refs/tags/release-publish/<tooling-sha12>-<epoch>}" \
       "${WORKFLOW_SHA:-<tooling-sha>}" \
       "${package_version}" >&2

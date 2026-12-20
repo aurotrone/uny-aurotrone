@@ -56,7 +56,7 @@ export function cronScriptReferencesMcp(script: string): boolean {
 }
 
 type CronCreatorReauthorizationJob = {
-  AurotroneIdSuspension?: CronStoredJob["AurotroneIdSuspension"];
+  openAuroIdSuspension?: CronStoredJob["openAuroIdSuspension"];
   payload?: { kind?: unknown; toolsAllow?: string[] | undefined; script?: unknown };
   trigger?: { script?: unknown };
   scheduledToolPolicy?: unknown;
@@ -87,7 +87,7 @@ export function cronJobNeedsCreatorReauthorization(params: {
   job: CronCreatorReauthorizationJob;
 }): boolean {
   const { job } = params;
-  if (job.AurotroneIdSuspension) {
+  if (job.openAuroIdSuspension) {
     return true;
   }
   if (job.payload?.toolsAllow === undefined || !cronJobRunAdmitsScheduledAccount(job)) {

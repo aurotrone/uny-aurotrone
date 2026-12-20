@@ -7,15 +7,15 @@ import {
 } from "../../agents/tool-usage.js";
 import { createRetainedAgentDatabaseMatcherFromSnapshot } from "../../state/agent-deletion-discovery.js";
 import { prepareAgentDatabaseDeletionSnapshotRead } from "../../state/agent-deletion-journal.read.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/o-agent-db-contract.js";
-import type { OAgentDatabaseOptions } from "../../state/o-agent-db-contract.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
-import type { AgentDatabaseOperations } from "../../state/o-agent-execution-contract.js";
-import { captureOAgentDatabaseExecutionAsync } from "../../state/o-agent-execution.js";
-import { runOAgentWorkerWrite } from "../../state/o-agent-write-admission.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/aurotrone-agent-db-contract.js";
+import type { AurotroneAgentDatabaseOptions } from "../../state/aurotrone-agent-db-contract.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import type { AgentDatabaseOperations } from "../../state/aurotrone-agent-execution-contract.js";
+import { captureAurotroneAgentDatabaseExecutionAsync } from "../../state/aurotrone-agent-execution.js";
+import { runAurotroneAgentWorkerWrite } from "../../state/aurotrone-agent-write-admission.js";
 import { cloneEnvWithPlatformSemantics } from "../config-env-vars.js";
 import { resolveStateDir } from "../state-dir.js";
-import type { OConfig } from "../types.o.js";
+import type { AurotroneConfig } from "../types.aurotrone.js";
 import { prepareSqliteTargetFromSessionStorePath } from "./session-sqlite-target.js";
 import { resolveSessionStorePathForScope } from "./session-store-path.js";
 import { sessionStoreLane } from "./session-transcript-worker-resources.js";
@@ -25,7 +25,7 @@ import type { AgentToolUsageImportResult, AgentToolUsageStatus } from "./tool-us
 
 export type AgentToolUsageOptions = {
   agentId: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   now?: number;
   env?: NodeJS.ProcessEnv;
   assertCurrent?: () => void;
@@ -40,7 +40,7 @@ type UsageOperation = Extract<keyof AgentDatabaseOperations, `toolUsage.${string
 
 function withDatabase<T>(
   input: AgentToolUsageOptions,
-  operation: (options: OAgentDatabaseOptions, assertCurrent: () => void) => Promise<T>,
+  operation: (options: AurotroneAgentDatabaseOptions, assertCurrent: () => void) => Promise<T>,
 ): Promise<T> {
   const env = cloneEnvWithPlatformSemantics(input.env ?? process.env);
   env.AUROTRONE_STATE_DIR = resolveStateDir(env);
@@ -48,20 +48,20 @@ function withDatabase<T>(
   input.assertCurrent?.();
   const options = { agentId, env };
   return operation(
-    { ...options, path: resolveOAgentSqlitePath(options) },
+    { ...options, path: resolveAurotroneAgentSqlitePath(options) },
     input.assertCurrent ?? (() => {}),
   );
 }
 
 async function runUsageOperation<Key extends UsageOperation>(
-  options: OAgentDatabaseOptions,
+  options: AurotroneAgentDatabaseOptions,
   assertCurrent: () => void,
   type: Key,
   input: AgentDatabaseOperations[Key]["input"],
   create: boolean,
 ): Promise<{ value: AgentDatabaseOperations[Key]["output"] } | undefined> {
   assertCurrent();
-  const captured = captureOAgentDatabaseExecutionAsync(
+  const captured = captureAurotroneAgentDatabaseExecutionAsync(
     options,
     {},
     create ? "inherit" : undefined,
@@ -71,7 +71,7 @@ async function runUsageOperation<Key extends UsageOperation>(
   );
   const source = createSessionWorkerExecutionSource(assertCurrent, "Tool usage database changed");
   try {
-    return await runOAgentWorkerWrite(options, async () => {
+    return await runAurotroneAgentWorkerWrite(options, async () => {
       const acquired = await captured;
       if (!acquired.ok) {
         throw acquired.error;
@@ -93,7 +93,7 @@ async function runUsageOperation<Key extends UsageOperation>(
 }
 
 async function write<Key extends UsageOperation>(
-  options: OAgentDatabaseOptions,
+  options: AurotroneAgentDatabaseOptions,
   assertCurrent: () => void,
   type: Key,
   input: AgentDatabaseOperations[Key]["input"],

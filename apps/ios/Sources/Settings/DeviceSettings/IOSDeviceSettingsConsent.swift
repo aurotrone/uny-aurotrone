@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 import UIKit
 
 enum IOSDeviceSettingsConsent: Equatable {
@@ -12,7 +12,7 @@ enum IOSDeviceSettingsConsent: Equatable {
     static func required(
         for key: DeviceSettingKey,
         value: DeviceSettingValue,
-        locationMode: OLocationMode) -> Self?
+        locationMode: AurotroneLocationMode) -> Self?
     {
         switch (key, value) {
         case (.wakeEnabled, .boolean(true)): .voiceWake

@@ -8,7 +8,7 @@ import { expect, vi } from "vitest";
 import { ChannelsPairingListResultSchema } from "../../../packages/gateway-protocol/src/schema/channel-pairing.ts";
 import { ChannelsStatusResultSchema } from "../../../packages/gateway-protocol/src/schema/channels.ts";
 import { MigrationProtocolSchemas } from "../../../packages/gateway-protocol/src/schema/migrations.ts";
-import { SystemAgentChatHistoryResultSchema } from "../../../packages/gateway-protocol/src/schema/o.ts";
+import { SystemAgentChatHistoryResultSchema } from "../../../packages/gateway-protocol/src/schema/aurotrone.ts";
 import {
   PluginsCatalogBrowseResultSchema,
   PluginsCatalogCategoriesResultSchema,
@@ -24,7 +24,7 @@ import { collectGarbageForTest } from "./garbage-collection.ts";
 import { flushMockTimers, mockGatewayTest as it } from "./mock-gateway-page.test-support.ts";
 
 const getGateway = (window: MockGatewayWindow) =>
-  expectDefined(window.oControlUiE2eGateway, "Mock Gateway was not installed");
+  expectDefined(window.aurotroneControlUiE2eGateway, "Mock Gateway was not installed");
 
 const lobsterAvatar = `data:image/svg+xml;base64,${readFileSync(
   path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../public/favicon.svg"),
@@ -176,11 +176,11 @@ it.for([undefined, null, "profile-current"])(
 it("serves protocol-valid empty Custodian history without method advertisement", async ({
   gatewayPage,
 }) => {
-  gatewayPage.execute(createControlUiMockGatewayInitScript({ featureMethods: ["o.chat"] }));
+  gatewayPage.execute(createControlUiMockGatewayInitScript({ featureMethods: ["aurotrone.chat"] }));
   const { request } = gatewayPage.connect();
   await flushMockTimers();
 
-  const history = await request("custodian-history", "o.chat.history", {});
+  const history = await request("custodian-history", "aurotrone.chat.history", {});
 
   expect(Compile(SystemAgentChatHistoryResultSchema).Check(history)).toBe(true);
   expect(history.turns).toEqual([]);

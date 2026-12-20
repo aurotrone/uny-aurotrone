@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   DoctorStateMigrationRefusalError,
   throwIfDoctorStateMigrationRefused,
@@ -17,7 +17,7 @@ import {
 import { getAgentDatabaseStartupAdmission } from "../state/agent-database-startup.js";
 
 export async function assertDoctorPreflightMigrationsComplete(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   stepReceipts: readonly LegacyStateMigrationStepReceipt[];
   report: (result: MigrationMessages) => void;
 }): Promise<void> {

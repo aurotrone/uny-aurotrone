@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { runCommandWithTimeout } from "o/plugin-sdk/process-runtime";
-import { resolvePreferredOTmpDir } from "o/plugin-sdk/temp-path";
+import { runCommandWithTimeout } from "aurotrone/plugin-sdk/process-runtime";
+import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
 import type { QaRunnerModelOption } from "../runner-contract.js";
 import { QA_CHILD_STDERR_TAIL_BYTES, QA_CHILD_STDOUT_MAX_BYTES } from "./child-output.js";
 import { splitQaModelRef } from "./model-selection.js";
@@ -82,7 +82,7 @@ function parseQaRunnerModelOptionsOutput(stdout: string): QaRunnerModelOption[] 
 
 export async function loadQaRunnerModelOptions(params: { repoRoot: string; signal?: AbortSignal }) {
   const tempRoot = await fs.mkdtemp(
-    path.join(resolvePreferredOTmpDir(), "o-qa-model-catalog-"),
+    path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-qa-model-catalog-"),
   );
   const workspaceDir = path.join(tempRoot, "workspace");
   const stateDir = path.join(tempRoot, "state");

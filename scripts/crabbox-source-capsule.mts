@@ -33,7 +33,7 @@ import { captureSourceWitness } from "./crabbox-staging-witness.mts";
 import { createMirrorStaging, createStaging, type StagingHandle } from "./crabbox-staging.mts";
 
 const bundleFile = ".aurotrone-crabbox-changed-gate.bundle";
-const capsuleRef = "refs/o/source-capsule";
+const capsuleRef = "refs/aurotrone/source-capsule";
 const syncPlanSchema = z.object({
   candidate: z.object({ files: z.number().int().nonnegative() }),
   topFiles: z.array(z.object({ path: z.string().min(1) })),
@@ -340,9 +340,9 @@ export function prepareCrabboxSourceCapsule(options: {
       GIT_CONFIG_NOSYSTEM: "1",
       GIT_CONFIG_COUNT: "0",
       GIT_AUTHOR_NAME: "Aurotrone",
-      GIT_AUTHOR_EMAIL: "ci@o.local",
+      GIT_AUTHOR_EMAIL: "ci@aurotrone.local",
       GIT_COMMITTER_NAME: "Aurotrone",
-      GIT_COMMITTER_EMAIL: "ci@o.local",
+      GIT_COMMITTER_EMAIL: "ci@aurotrone.local",
     };
     delete privateEnv.GIT_CONFIG_PARAMETERS;
     delete privateEnv.GIT_CONFIG;

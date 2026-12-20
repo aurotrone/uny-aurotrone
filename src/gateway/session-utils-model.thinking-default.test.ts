@@ -14,7 +14,7 @@ import { resetConfigRuntimeState, setRuntimeConfigSnapshot } from "../config/con
 import type { SessionEntry } from "../config/sessions.js";
 import type { AgentDefaultsConfig } from "../config/types.agent-defaults.js";
 import type { ModelDefinitionConfig } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveProviderPolicySurface } from "../plugins/provider-public-artifacts.js";
 import {
   PREPARED_THINKING_POLICY,
@@ -55,7 +55,7 @@ function runtimeConfig(
   model: string,
   id: string,
   defaults: AgentDefaultsConfig = {},
-): OConfig {
+): AurotroneConfig {
   return {
     agents: { defaults: { ...defaults, models: { [model]: { agentRuntime: { id } } } } },
   };
@@ -74,8 +74,8 @@ const projectionMustNotRun = async () => {
 };
 
 it.each([
-  ["qwen", "qwen-token-plan", "glm-5", "o/qwen-token-plan-qwen-3-8-max", "high", "xhigh"],
-  ["zai", "zai", "glm-5.2", "o/zai-glm-5-3", "off", "max"],
+  ["qwen", "qwen-token-plan", "glm-5", "aurotrone/qwen-token-plan-qwen-3-8-max", "high", "xhigh"],
+  ["zai", "zai", "glm-5.2", "aurotrone/zai-glm-5-3", "off", "max"],
 ] as const)(
   "projects the named reasoning default for %s without overriding explicit levels",
   async (id, provider, model, modelProfile, automatic, named) => {
@@ -113,7 +113,7 @@ it.each([
         providerPolicySource,
       }),
     ).toMatchObject({ level: named, requestedProfileDefault: true });
-    const project = (config: OConfig, thinkingLevel?: string) =>
+    const project = (config: AurotroneConfig, thinkingLevel?: string) =>
       thinkingProjection({
         ...route,
         cfg: config,
@@ -462,7 +462,7 @@ describe("resolveGatewaySessionThinkingProjectionInternal", () => {
   });
 
   it("projects the prepared ACP runtime for a bare key under its resolved owner", () => {
-    const cfg: OConfig = fixedStoreOwnershipConfig("/tmp/shared.sqlite");
+    const cfg: AurotroneConfig = fixedStoreOwnershipConfig("/tmp/shared.sqlite");
 
     const projection = thinkingProjection({
       cfg,
@@ -507,7 +507,7 @@ describe("Gateway model identity", () => {
           },
         ];
         const providerConfig = { baseUrl: "https://example.invalid", models };
-        const cfg: OConfig = {
+        const cfg: AurotroneConfig = {
           plugins: { enabled: false },
           agents: { entries: { main: {} }, defaults: { model: "custom/selected" } },
           models: { providers: { custom: providerConfig } },
@@ -599,7 +599,7 @@ describe("Gateway model identity", () => {
         opts: { agentId: "main", search: `${expectedProvider}/shared-model` },
       });
       expect(listed.sessions).toMatchObject([{ key, ...expected }]);
-      const defaultConfig: OConfig = {
+      const defaultConfig: AurotroneConfig = {
         ...cfg,
         agents: { ...cfg.agents, defaults: { ...cfg.agents?.defaults, model: selected } },
       };

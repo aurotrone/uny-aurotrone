@@ -1,12 +1,12 @@
 import { expectDefined } from "@aurotrone/normalization-core";
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import {
   loadSessionEntryReadOnly,
   replaceSessionEntry,
 } from "../config/sessions/session-accessor.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   buildCommandTextFromArgs as commandText,
   findCommandByNativeName,
@@ -28,7 +28,7 @@ describe("native verbose menu status", () => {
     updatedAt = 1,
     sessionId = `${target.agentId}-session`,
   ) => replaceSessionEntry(target, { sessionId, updatedAt, verboseLevel });
-  const menuFor = async (cfg: OConfig) =>
+  const menuFor = async (cfg: AurotroneConfig) =>
     expectDefined(await resolveMenu({ command, cfg, session }), "verbose menu");
   const title = (level: VerboseLevel) =>
     `Current verbose level: ${level}.\nChoose on, off, or full for /verbose.`;
@@ -41,8 +41,8 @@ describe("native verbose menu status", () => {
   ])(
     "shows %s without borrowing or mutating state",
     (_name, defaultLevel, agentLevel, storedLevel, expected) =>
-      withOTestState({ label: "verbose-menu" }, async (state) => {
-        const cfg: OConfig = {
+      withAurotroneTestState({ label: "verbose-menu" }, async (state) => {
+        const cfg: AurotroneConfig = {
           agents: {
             ownership: "explicit",
             entries: { target: { verboseDefault: agentLevel }, other: {} },

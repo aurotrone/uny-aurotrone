@@ -3,16 +3,16 @@ import path from "node:path";
 import {
   createMessageReceiptFromOutboundResults,
   type MessageReceiptPart,
-} from "o/plugin-sdk/channel-outbound";
-import { PlatformMessageNotDispatchedError } from "o/plugin-sdk/error-runtime";
-import * as mediaRuntime from "o/plugin-sdk/media-runtime";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
+import * as mediaRuntime from "aurotrone/plugin-sdk/media-runtime";
 import {
   addTestHook,
   createEmptyPluginRegistry,
   initializeGlobalHookRunner,
   resetGlobalHookRunner,
-} from "o/plugin-sdk/plugin-test-runtime";
-import * as webMedia from "o/plugin-sdk/web-media";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import * as webMedia from "aurotrone/plugin-sdk/web-media";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { deliverReplies } from "./bot/delivery.js";
 import { createTelegramPromptContextProjectionSequence } from "./prompt-context-projection.js";

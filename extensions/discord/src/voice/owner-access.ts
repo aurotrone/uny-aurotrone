@@ -1,4 +1,4 @@
-import type { DiscordAccountConfig, OConfig } from "o/plugin-sdk/config-contracts";
+import type { DiscordAccountConfig, AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { resolveDiscordAccountAllowFrom } from "../accounts.js";
 import { resolveDiscordCommandOwnerAllowFrom } from "../command-owners.js";
 import type { Client } from "../internal/discord.js";
@@ -33,7 +33,7 @@ export async function resolveDiscordVoiceAccessTarget(params: {
 }
 
 export function resolveDiscordVoiceAccess(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   discordConfig: DiscordAccountConfig;
   accountId: string;
 }) {

@@ -3,10 +3,10 @@ import { resolveAgentWorkspaceDir } from "../agents/agent-scope-config.js";
 import { getAgentWorkspaceAccess } from "../agents/workspace-access.js";
 import { resolveStateDir } from "../config/paths.js";
 import { createSessionWorkerExecutionSource } from "../config/sessions/session-worker-execution-source.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { root } from "../infra/fs-safe.js";
-import { captureOAgentDatabaseExecutionAsync } from "../state/o-agent-execution.js";
-import { runOAgentWorkerWrite } from "../state/o-agent-write-admission.js";
+import { captureAurotroneAgentDatabaseExecutionAsync } from "../state/aurotrone-agent-execution.js";
+import { runAurotroneAgentWorkerWrite } from "../state/aurotrone-agent-write-admission.js";
 import { readTemplateMainSession } from "./add-checkpoint.js";
 import { snapshotTemplateDependencyDirectory } from "./dependency-directory.js";
 import { digestTemplateBytes, digestTemplateValue } from "./digest.js";
@@ -26,9 +26,9 @@ export async function rememberTemplateScripts(
     assertCurrent,
     "The agent changed during setup.",
   );
-  const execution = await captureOAgentDatabaseExecutionAsync(options, {}, "inherit");
+  const execution = await captureAurotroneAgentDatabaseExecutionAsync(options, {}, "inherit");
   try {
-    await runOAgentWorkerWrite(options, async () => {
+    await runAurotroneAgentWorkerWrite(options, async () => {
       await execution.prepare(source);
       const saved = await execution.runExisting(source, (worker) =>
         worker.execute({
@@ -46,11 +46,11 @@ export async function rememberTemplateScripts(
 }
 
 export async function readTemplateScripts(
-  config: OConfig,
+  config: AurotroneConfig,
   agentId: string,
   workspace: string,
 ) {
-  const execution = await captureOAgentDatabaseExecutionAsync({ agentId });
+  const execution = await captureAurotroneAgentDatabaseExecutionAsync({ agentId });
   try {
     const source = createSessionWorkerExecutionSource(
       () => execution.assertCurrent(),
@@ -96,7 +96,7 @@ export async function readTemplateScripts(
 }
 
 export async function reviewTemplateScript(
-  config: OConfig,
+  config: AurotroneConfig,
   agentId: string,
   path: string,
   enable?: { reviewToken: string; assertCurrent: () => void },

@@ -2,19 +2,19 @@ import {
   createLazyRuntimeMethod,
   createLazyRuntimeModule,
   createLazyRuntimeSurface,
-} from "o/plugin-sdk/lazy-runtime";
+} from "aurotrone/plugin-sdk/lazy-runtime";
 import type {
-  OPluginApi,
+  AurotronePluginApi,
   ProviderAuthContext,
   ProviderResolveDynamicModelContext,
   ProviderNormalizeResolvedModelContext,
   ProviderRuntimeModel,
-} from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/plugin-entry";
 import {
   buildManifestModelProviderConfig,
   type ProviderCatalogResult,
-} from "o/plugin-sdk/provider-catalog-shared";
-import { createProviderApiKeyAuthMethod } from "o/plugin-sdk/provider-entry";
+} from "aurotrone/plugin-sdk/provider-catalog-shared";
+import { createProviderApiKeyAuthMethod } from "aurotrone/plugin-sdk/provider-entry";
 import {
   isReleasedAdaptiveClaudeGeneration,
   buildProviderReplayFamilyHooks,
@@ -32,8 +32,8 @@ import {
   supportsClaude1MContext,
   supportsClaudeNativeMaxEffort,
   supportsClaudeNativeXhighEffort,
-} from "o/plugin-sdk/provider-model-shared";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-model-shared";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { createClaudeCodeVersionRequirement } from "./claude-code-version-requirement.js";
 import { buildAnthropicCliBackend } from "./cli-backend.js";
 import {
@@ -54,7 +54,7 @@ import {
 } from "./fast-mode-policy.js";
 import { createFastModeUnsupportedModels } from "./fast-mode-unsupported.js";
 import { resolveModelProfileClasses } from "./model-profile-policy.js";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 import { createAnthropicAuthMethods, createAnthropicProvider } from "./provider-contract-api.js";
 import anthropicProviderDiscovery from "./provider-discovery.js";
 import { resolveThinkingProfile } from "./provider-policy-api.js";
@@ -67,7 +67,7 @@ import { fetchAnthropicUsage, resolveAnthropicUsageAuth } from "./usage.js";
 const loadAuthRuntime = createLazyRuntimeModule(() => import("./auth.runtime.js"));
 const loadStreamRuntime = createLazyRuntimeModule(() => import("./stream-wrappers.js"));
 const buildOpenAICompatibleProviderCatalog = createLazyRuntimeMethod(
-  createLazyRuntimeModule(() => import("o/plugin-sdk/provider-catalog-live-runtime")),
+  createLazyRuntimeModule(() => import("aurotrone/plugin-sdk/provider-catalog-live-runtime")),
   (runtime) => runtime.buildOpenAICompatibleProviderCatalog,
 );
 
@@ -478,7 +478,7 @@ export function buildAnthropicProvider(): ProviderPlugin {
       run: async (ctx) => {
         const [{ projectAnthropicLiveModels }, { isAnthropicOAuthApiKey }] = await Promise.all([
           import("./live-model-projection.js"),
-          import("o/plugin-sdk/provider-stream-shared"),
+          import("aurotrone/plugin-sdk/provider-stream-shared"),
         ]);
         const buildAuthHeaders = (key: string | undefined): Record<string, string> =>
           !key
@@ -567,7 +567,7 @@ export function buildAnthropicProvider(): ProviderPlugin {
   };
 }
 
-export function registerAnthropicPlugin(api: OPluginApi): void {
+export function registerAnthropicPlugin(api: AurotronePluginApi): void {
   const version = createClaudeCodeVersionProbe(api);
   const identity = createClaudeCodeVersionRequirement({
     openStore: () =>

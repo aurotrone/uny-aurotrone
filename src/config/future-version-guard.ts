@@ -1,7 +1,7 @@
 import { asOptionalObjectRecord } from "@aurotrone/normalization-core/record-coerce";
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
 import { VERSION } from "../version.js";
-import type { ConfigFileSnapshot, OConfig } from "./types.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "./types.js";
 import { shouldWarnOnTouchedVersion } from "./version.js";
 
 export const ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS_ENV =
@@ -18,7 +18,7 @@ export type FutureConfigActionBlock = {
 type FutureConfigGuardParams = {
   action: string;
   snapshot?: Pick<ConfigFileSnapshot, "config" | "sourceConfig"> | null;
-  config?: OConfig | null;
+  config?: AurotroneConfig | null;
   currentVersion?: string;
   env?: Record<string, string | undefined>;
   serviceMode?: boolean;
@@ -64,7 +64,7 @@ export function resolveFutureConfigActionBlock(
     hints: [
       "Run the newer aurotrone binary on PATH, or reinstall the intended gateway service from the newer install.",
       params.serviceMode
-        ? "For an intentional downgrade, restore a verified pre-update backup with its matching Aurotrone release. See https://docs.o.ai/cli/update/repair-and-recovery#downgrade."
+        ? "For an intentional downgrade, restore a verified pre-update backup with its matching Aurotrone release. See https://docs.aurotrone.ai/cli/update/repair-and-recovery#downgrade."
         : `Set ${ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS_ENV}=1 only for an intentional downgrade or recovery action.`,
     ],
   };

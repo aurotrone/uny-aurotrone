@@ -29,7 +29,7 @@ import {
 import {
   resolveCanonicalRootMemoryFile,
   shouldSkipRootMemoryAuxiliaryPath,
-} from "./o-runtime-paths.js";
+} from "./aurotrone-runtime-paths.js";
 import { retryTransientMemoryRead } from "./read-retry.js";
 import type { MemoryExtraPath } from "./types.js";
 import type { MemoryWorkspaceMaintenance } from "./workspace-files.js";

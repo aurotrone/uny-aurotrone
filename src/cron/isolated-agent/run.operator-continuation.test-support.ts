@@ -3,7 +3,7 @@ import { expectDefined } from "@aurotrone/normalization-core";
 import { vi } from "vitest";
 import type { SessionGitHubPublicationPublished } from "../../../packages/gateway-protocol/src/schema/session-github-publication.js";
 import { setRuntimeConfigSnapshot } from "../../config/config.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createScheduledGatewayRunner } from "../../gateway/scheduled-run-gateway-context.js";
 import type { GatewayRequestContext } from "../../gateway/server-methods/types.js";
 import type { GatewaySchedulerClock } from "../../infra/gateway-scheduler.js";
@@ -16,7 +16,7 @@ import { resolveCronSessionTargetSessionKey } from "../session-target.js";
 import type { runCronIsolatedAgentTurn } from "./run.js";
 
 export function createOperatorContinuationService(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   stateDir: string;
   clock: GatewaySchedulerClock;
   resolveGatewayContext: () => GatewayRequestContext;
@@ -57,7 +57,7 @@ export function createOperatorContinuationService(params: {
       }),
   });
 }
-export function prepareContinuationRoleConfig(config: OConfig, enabled: boolean) {
+export function prepareContinuationRoleConfig(config: AurotroneConfig, enabled: boolean) {
   if (enabled) {
     config.gateway = {
       ...config.gateway,

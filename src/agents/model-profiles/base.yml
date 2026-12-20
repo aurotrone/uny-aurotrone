@@ -11,7 +11,7 @@ metadata:
     - uri: https://github.com/aurotrone/aurotrone/blob/08d12ec9b0245af4052e6ae7f8231c6f72c92bd3/src/agents/tool-surface-plan.ts#L33-L54
       revision: 08d12ec9b0245af4052e6ae7f8231c6f72c92bd3
 spec:
-  o.ai:
+  aurotrone.ai:
     schemaVersion: 1
     embedded:
       chat:

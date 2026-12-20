@@ -5,7 +5,7 @@ import { z } from "zod";
 import { requireGit } from "../../agents/worktrees/git.js";
 import { normalizeCloudRepo } from "../../config/cloud-worker-project-profiles.js";
 import { sha256File } from "../../infra/directory-durability.js";
-import { resolvePreferredOTmpDir } from "../../infra/tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../../infra/tmp-aurotrone-dir.js";
 import type { WorkerRecipePreparation } from "../../plugins/capability-provider.types.js";
 import type { WorkerProvider } from "../../plugins/types.js";
 import { resolveEnvironmentRecipe, type EnvironmentRecipe } from "./environment-recipe.js";
@@ -306,7 +306,7 @@ export function createWorkerProjectPreparation(params: {
       throw new Error("Project preparation returned an invalid staging directory");
     }
     const temporaryRoot = await fsp.mkdtemp(
-      path.join(resolvePreferredOTmpDir(), "o-project-base-"),
+      path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-project-base-"),
     );
     try {
       requireCurrent();

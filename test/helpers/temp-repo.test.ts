@@ -11,7 +11,7 @@ describe("createNestedGitEnv", () => {
     vi.stubEnv("GIT_DIR", "/synthetic/outer.git");
     vi.stubEnv("GIT_COMMON_DIR", "/synthetic/common.git");
     vi.stubEnv("GIT_CONFIG_COUNT", "1");
-    vi.stubEnv("GIT_CONFIG_KEY_0", "o.fixture");
+    vi.stubEnv("GIT_CONFIG_KEY_0", "aurotrone.fixture");
     vi.stubEnv("GIT_CONFIG_VALUE_0", "caller-value");
     vi.stubEnv("GIT_CONFIG_GLOBAL", "/synthetic/global.gitconfig");
 

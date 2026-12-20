@@ -23,10 +23,10 @@ import {
 } from "../agents/sandbox/docker.js";
 import type { SandboxConfig } from "../agents/sandbox/types.js";
 import { formatCliCommand } from "../cli/command-format.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { HealthFinding, HealthRepairEffect } from "../flows/health-checks.js";
 import { hasErrnoCode } from "../infra/errno.js";
-import { resolveOPackageRootSync } from "../infra/o-root.js";
+import { resolveAurotronePackageRootSync } from "../infra/aurotrone-root.js";
 import { archiveRetiredStateFiles } from "../infra/state-migrations.retired-archive.js";
 import { createRetiredStateInspectionError } from "../infra/state-migrations.retired-files.js";
 import { runCommandWithTimeout, runExec } from "../process/exec.js";
@@ -42,7 +42,7 @@ import type { DoctorPrompter } from "./doctor-prompter.js";
 const SANDBOX_REGISTRY_FILES_CHECK_ID = "core/doctor/sandbox/registry-files";
 
 function resolveSandboxScript(scriptRel: string) {
-  const root = resolveOPackageRootSync({ argv1: process.argv[1] });
+  const root = resolveAurotronePackageRootSync({ argv1: process.argv[1] });
   if (!root) {
     return null;
   }
@@ -125,7 +125,7 @@ type CodexHealthSelection = ReturnType<
 
 async function probeCodexBwrapNamespaces(
   api: Extract<CodexHealthSelection, { status: "available" }>["api"],
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   options: SandboxHealthOptions,
   local?: { localAgentIds: string[]; sessionAgentIds: string[] },
 ): Promise<CodexBwrapNamespaceProbe> {
@@ -186,7 +186,7 @@ type EnabledSandboxBackend = {
   agentId?: string;
 };
 
-function resolveEnabledSandboxBackends(cfg: OConfig) {
+function resolveEnabledSandboxBackends(cfg: AurotroneConfig) {
   const roleRequired = Object.values(cfg.gateway?.roles?.definitions ?? {}).some(
     (role) => role.sandbox === "required",
   );
@@ -246,7 +246,7 @@ function resolveDistinctImageTargets(group: readonly EnabledSandboxBackend[]) {
 }
 
 export async function noteCodexBwrapNamespaceWarnings(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   options: SandboxHealthOptions = {},
   prompter?: Pick<DoctorPrompter, "repairMode" | "confirmRuntimeRepair">,
 ): Promise<void> {
@@ -484,7 +484,7 @@ function resolveSandboxImageTargets(enabled: EnabledSandboxBackend) {
 }
 
 export async function checkSandboxImageRepairPending(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): Promise<DoctorMaintenancePending> {
   for (const group of groupByContainerEngine(resolveEnabledSandboxBackends(cfg).enabled)) {
     const engine = group[0]!.containerEngine!;
@@ -503,7 +503,7 @@ export async function checkSandboxImageRepairPending(
 }
 
 export async function maybeRepairSandboxImages(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   runtime: RuntimeEnv,
   prompter: DoctorPrompter,
 ): Promise<string[]> {
@@ -700,7 +700,7 @@ export async function maybeRepairSandboxRegistryFiles(
   );
 }
 
-export function noteSandboxScopeWarnings(cfg: OConfig) {
+export function noteSandboxScopeWarnings(cfg: AurotroneConfig) {
   const globalSandbox = cfg.agents?.defaults?.sandbox;
   const warnings: string[] = [];
 

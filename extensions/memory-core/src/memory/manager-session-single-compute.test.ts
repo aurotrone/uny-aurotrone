@@ -1,5 +1,5 @@
 import { DatabaseSync } from "node:sqlite";
-import { resolveOAgentSqlitePath } from "o/plugin-sdk/sqlite-runtime";
+import { resolveAurotroneAgentSqlitePath } from "aurotrone/plugin-sdk/sqlite-runtime";
 import { expect, it, vi } from "vitest";
 import { createManagerIndexFixture } from "./manager-index.test-support.js";
 
@@ -14,7 +14,7 @@ const fixture = createManagerIndexFixture({ getMemorySearchManager, closeAllMemo
 
 it("indexes a multi-page session export through the real producer under one compute permit", async () => {
   const capacity = (globalThis as Record<symbol, { getSnapshot(): { limit: number } }>)[
-    Symbol.for("o.workerComputeCapacity")
+    Symbol.for("aurotrone.workerComputeCapacity")
   ];
   expect(capacity?.getSnapshot().limit).toBe(1);
   const body = (label: string) =>
@@ -34,7 +34,7 @@ it("indexes a multi-page session export through the real producer under one comp
   });
   const manager = await fixture.getFreshManager(cfg, "cli");
   await manager.sync({ reason: "single-permit", force: true });
-  using db = new DatabaseSync(resolveOAgentSqlitePath({ agentId: "main" }), {
+  using db = new DatabaseSync(resolveAurotroneAgentSqlitePath({ agentId: "main" }), {
     readOnly: true,
   });
   const texts = db

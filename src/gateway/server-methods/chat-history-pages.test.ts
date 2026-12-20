@@ -14,7 +14,7 @@ it("serializes message content once for budgeting and encoding, fresh on each re
       reads++;
       return text;
     },
-    __o: { id: "result", seq: 1 },
+    __aurotrone: { id: "result", seq: 1 },
   };
   const params: ChatHistoryPageParams = {
     encodeResponse: true,
@@ -39,7 +39,7 @@ it("serializes message content once for budgeting and encoding, fresh on each re
     ).encodedResponse!;
     expect(reads).toBe(1);
     expect(Buffer.from(response.messages).toString()).toBe(
-      JSON.stringify([{ role: "toolResult", content, __o: { id: "result", seq: 1 } }]),
+      JSON.stringify([{ role: "toolResult", content, __aurotrone: { id: "result", seq: 1 } }]),
     );
     expect(response.messagesBytes).toBe(response.messages.byteLength);
   }
@@ -47,8 +47,8 @@ it("serializes message content once for budgeting and encoding, fresh on each re
 
 it("reuses a history page when budgeting does not replace or omit messages", () => {
   const messages = [
-    { role: "assistant", content: "Calling read", __o: { id: "call", seq: 1 } },
-    { role: "toolResult", content: "File contents", __o: { id: "result", seq: 2 } },
+    { role: "assistant", content: "Calling read", __aurotrone: { id: "call", seq: 1 } },
+    { role: "toolResult", content: "File contents", __aurotrone: { id: "result", seq: 2 } },
   ];
   Object.freeze(messages);
   const page = prepareChatHistoryResponsePage(
@@ -65,7 +65,7 @@ it("keeps oversized cursor identities inside the response byte limit", () => {
   const messageId = "x".repeat(1_000_000);
   const page = prepareChatHistoryResponsePage(
     {
-      messages: [{ role: "assistant", content: "Visible", __o: { id: messageId, seq: 2 } }],
+      messages: [{ role: "assistant", content: "Visible", __aurotrone: { id: messageId, seq: 2 } }],
       anchor: {
         sessionId: "bounded-cursor",
         source: "source",
@@ -89,14 +89,14 @@ it.each([
   const messages = Array.from({ length: withActivity ? 60 : 5 }, (_, index) => ({
     role: withActivity ? "toolResult" : "assistant",
     content: [{ type: "text", text: `sibling-${index}: ${"x".repeat(120_000)}` }],
-    __o: { id: `sibling-${index}`, seq: withActivity ? 2 : index + 20 },
+    __aurotrone: { id: `sibling-${index}`, seq: withActivity ? 2 : index + 20 },
   }));
   const activity = withActivity
-    ? messages.map((message) => ({ messageId: message["__o"].id, items: [] }))
+    ? messages.map((message) => ({ messageId: message["__aurotrone"].id, items: [] }))
     : undefined;
   const messageSequences = withActivity
     ? undefined
-    : Object.fromEntries(messages.map((message) => [`id:${message["__o"].id}`, 2]));
+    : Object.fromEntries(messages.map((message) => [`id:${message["__aurotrone"].id}`, 2]));
   const page = prepareChatHistoryResponsePage(
     {
       messages,
@@ -106,7 +106,7 @@ it.each([
     { entry: undefined, maxHistoryBytes: 512 * 1024, messageId },
   );
   const id = messageId ?? (withActivity ? "sibling-59" : "sibling-4");
-  expect(page.messages).toMatchObject([{ __o: { id, truncated: true } }]);
+  expect(page.messages).toMatchObject([{ __aurotrone: { id, truncated: true } }]);
   expect(page.nextOffset).toBe(2);
   if (withActivity) {
     expect(page.hasMore).toBe(true);
@@ -126,10 +126,10 @@ it("only measures the selected history window and its boundary group", () => {
       reads++;
       return "x".repeat(4_000);
     },
-    __o: { id: `message-${index}`, seq: index + 1 },
+    __aurotrone: { id: `message-${index}`, seq: index + 1 },
   }));
   const activity = messages.map((message) => ({
-    messageId: message["__o"].id,
+    messageId: message["__aurotrone"].id,
     get items() {
       activityReads++;
       return [];
@@ -146,7 +146,7 @@ it("only measures the selected history window and its boundary group", () => {
     expect(activityReads).toBeLessThanOrEqual(page.messages.length + 2);
     expect(page.messages).toMatchObject(
       Array.from({ length: 8 }, (_, index) => ({
-        __o: { id: `message-${index + (messageId ? 996 : 1992)}` },
+        __aurotrone: { id: `message-${index + (messageId ? 996 : 1992)}` },
       })),
     );
   }

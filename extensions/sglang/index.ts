@@ -1,7 +1,7 @@
 import {
   buildProviderReplayFamilyHooks,
   defineSelfHostedOpenAICompatibleProvider,
-} from "o/plugin-sdk/provider-model-shared";
+} from "aurotrone/plugin-sdk/provider-model-shared";
 import {
   SGLANG_DEFAULT_API_KEY_ENV_VAR,
   SGLANG_DEFAULT_BASE_URL,

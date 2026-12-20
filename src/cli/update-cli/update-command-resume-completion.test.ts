@@ -14,8 +14,8 @@ import {
   seedInstalledPluginIndex,
 } from "../../plugins/test-helpers/installed-plugin-index.js";
 import { runExec } from "../../process/exec.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
-import { executeOStateWorker } from "../../state/o-state-worker-store.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { executeAurotroneStateWorker } from "../../state/aurotrone-state-worker-store.js";
 import { runRegisteredCli } from "../../test-utils/command-runner.js";
 import { registerUpdateCli } from "../update-cli.js";
 import { expectMissing } from "./update-boundary.test-support.js";
@@ -48,7 +48,7 @@ const localConfig = {
   plugins: { enabled: false },
 } as const;
 const deferredCompletions = () =>
-  executeOStateWorker(captureOStateWorkerContext(), {
+  executeAurotroneStateWorker(captureAurotroneStateWorkerContext(), {
     type: "plugins.deferredMigrations.completions.read",
     input: undefined,
   });
@@ -182,7 +182,7 @@ describe("update completion ownership", () => {
       type: "module",
       aurotrone: { extensions: ["./index.js"] },
     });
-    await state.writeJson(`${pluginRoot}/o.plugin.json`, {
+    await state.writeJson(`${pluginRoot}/aurotrone.plugin.json`, {
       id: pluginId,
       activation: { onStartup: true },
       doctorContract: { stateMigrations: [] },

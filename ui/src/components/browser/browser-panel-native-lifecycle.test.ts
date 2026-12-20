@@ -16,7 +16,7 @@ import {
 const { controllerFixture, flushFrames, setHit } = setupNativeBrowserPanelTests();
 const urlOf = (panel: Element) => panel.querySelector<HTMLInputElement>(".bp-url")?.value;
 const createPanel = () =>
-  Object.assign(document.createElement("o-browser-panel"), {
+  Object.assign(document.createElement("aurotrone-browser-panel"), {
     available: true,
     remoteAvailable: false,
     embedded: true,

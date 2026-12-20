@@ -1,18 +1,18 @@
-import { formatInboundEnvelope } from "o/plugin-sdk/channel-inbound";
-import { runTasksWithConcurrency } from "o/plugin-sdk/concurrency-runtime";
-import type { ContextVisibilityMode, OConfig } from "o/plugin-sdk/config-contracts";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import { formatChannelMediaLimitExceeded } from "o/plugin-sdk/media-store";
-import { logVerbose } from "o/plugin-sdk/runtime-env";
+import { formatInboundEnvelope } from "aurotrone/plugin-sdk/channel-inbound";
+import { runTasksWithConcurrency } from "aurotrone/plugin-sdk/concurrency-runtime";
+import type { ContextVisibilityMode, AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { formatChannelMediaLimitExceeded } from "aurotrone/plugin-sdk/media-store";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
 import {
   filterSupplementalContextItems,
   shouldIncludeSupplementalContext,
-} from "o/plugin-sdk/security-runtime";
+} from "aurotrone/plugin-sdk/security-runtime";
 import {
   readSessionUpdatedAtAsync,
   resolveChannelResetConfig,
-} from "o/plugin-sdk/session-store-runtime";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/session-store-runtime";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import type { ResolvedSlackAccount } from "../../accounts.js";
 import type { SlackMessageEvent } from "../../types.js";
 import { resolveSlackUserAllowed } from "../allow-list.js";
@@ -52,7 +52,7 @@ type SlackSessionFreshnessRuntime = {
       agentId: string;
       storePath?: string;
       sessionKey: string;
-      sessionCfg?: OConfig["session"];
+      sessionCfg?: AurotroneConfig["session"];
       resetType: "thread";
       resetOverride?: ReturnType<typeof resolveChannelResetConfig>;
     }) => Promise<SlackSessionResetFreshness>;
@@ -76,7 +76,7 @@ export async function resolveSlackThreadContextData(params: {
   allowNameMatching: boolean;
   contextVisibilityMode: ContextVisibilityMode;
   envelopeOptions: ReturnType<
-    typeof import("o/plugin-sdk/channel-inbound").resolveEnvelopeFormatOptions
+    typeof import("aurotrone/plugin-sdk/channel-inbound").resolveEnvelopeFormatOptions
   >;
   effectiveDirectMedia: SlackMediaResult[] | null;
   eventScope?: SlackEventScope;
@@ -347,7 +347,7 @@ export async function resolveSlackThreadContextData(params: {
       let remainingMessageIds: Set<string | undefined> | undefined;
       if (params.forceInitialHistory && visibleThreadHistory.length > 0) {
         const { filterAnsweredChannelHistory } =
-          await import("o/plugin-sdk/session-transcript-runtime");
+          await import("aurotrone/plugin-sdk/session-transcript-runtime");
         const history = [];
         for (const entry of visibleThreadHistory) {
           const body = historyBody(entry);

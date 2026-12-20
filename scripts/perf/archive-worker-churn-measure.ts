@@ -9,8 +9,8 @@ import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import type { SessionLifecycleArchivedTranscript } from "../../src/config/sessions/session-accessor.sqlite-contract.js";
-import type { OConfig } from "../../src/config/types.o.js";
-import type { OAgentDatabase } from "../../src/state/o-agent-db.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { AurotroneAgentDatabase } from "../../src/state/aurotrone-agent-db.js";
 import { readSessionArchiveText } from "../../test/helpers/session-archive.ts";
 import { startCollectedHeapSampling } from "../lib/heap-sampling.ts";
 
@@ -63,11 +63,11 @@ if (!owner) {
 process.env.AUROTRONE_BENCH_BASELINE_DIR = overlay;
 await import("./worker-retained-heap-preload.ts");
 const load = (relative: string) => import(pathToFileURL(path.join(repository, relative)).href);
-const agentDb: typeof import("../../src/state/o-agent-db.js") = await load(
-  "src/state/o-agent-db.ts",
+const agentDb: typeof import("../../src/state/aurotrone-agent-db.js") = await load(
+  "src/state/aurotrone-agent-db.ts",
 );
-const stateDb: typeof import("../../src/state/o-state-db.js") = await load(
-  "src/state/o-state-db.ts",
+const stateDb: typeof import("../../src/state/aurotrone-state-db.js") = await load(
+  "src/state/aurotrone-state-db.ts",
 );
 const cold: typeof import("../../src/config/sessions/session-cold-storage.js") = await load(
   "src/config/sessions/session-cold-storage.ts",
@@ -97,7 +97,7 @@ role.installDatabaseProcessRole("gateway");
 const agentIds = Array.from({ length: stores }, (_, index) =>
   index ? `fixture-${index}` : "main",
 );
-const config: OConfig = {
+const config: AurotroneConfig = {
   logging: { file: path.join(root, "gateway.log"), level: "debug", consoleLevel: "warn" },
   agents: { entries: Object.fromEntries(agentIds.map((id) => [id, {}])) },
   session: { maintenance: { mode: "warn", coldStorage: { enabled: true, afterDays: 365000 } } },
@@ -111,7 +111,7 @@ const original = [
 ];
 const seededAt = performance.now();
 for (const [agentIndex, agentId] of agentIds.entries()) {
-  agentDb.runOAgentWriteTransaction(
+  agentDb.runAurotroneAgentWriteTransaction(
     ({ db }) => {
       const node = db.prepare(`INSERT INTO session_nodes
       (session_key,current_session_id,entry_json,updated_at,status,entry_valid)
@@ -145,8 +145,8 @@ for (const [agentIndex, agentId] of agentIds.entries()) {
     { agentId, env: process.env },
   );
 }
-await agentDb.closeOAgentDatabasesAsync();
-await stateDb.closeOStateDatabaseAsync();
+await agentDb.closeAurotroneAgentDatabasesAsync();
+await stateDb.closeAurotroneStateDatabaseAsync();
 const seedMs = performance.now() - seededAt;
 if (values.allocations || values.entry) {
   if (values.allocations) {
@@ -213,9 +213,9 @@ try {
   }
   loop.enable();
   for (let iteration = 0; iteration < iterations; iteration++) {
-    const database: OAgentDatabase | undefined =
+    const database: AurotroneAgentDatabase | undefined =
       values.operation === "maintenance"
-        ? agentDb.openOAgentDatabase({ agentId: "main", env: process.env })
+        ? agentDb.openAurotroneAgentDatabase({ agentId: "main", env: process.env })
         : undefined;
     const sessionId = `synthetic-${iteration + 1}`;
     const sessionKey = `agent:main:subagent:${sessionId}`;
@@ -306,15 +306,15 @@ try {
       nodes.push(...node.children);
     }
   }
-  await agentDb.closeOAgentDatabasesAsync();
-  await stateDb.closeOStateDatabaseAsync();
+  await agentDb.closeAurotroneAgentDatabasesAsync();
+  await stateDb.closeAurotroneStateDatabaseAsync();
   const workerProfiles = await Promise.all(
     (await readdir(path.join(root, "worker-profiles"))).map(async (file) =>
       JSON.parse(await readFile(path.join(root, "worker-profiles", file), "utf8")),
     ),
   );
   delete process.env.AUROTRONE_ARCHIVE_CHURN_PROFILE_DIR;
-  const correctnessConfig: OConfig = {
+  const correctnessConfig: AurotroneConfig = {
     ...config,
     session: { maintenance: { mode: "warn", coldStorage: { enabled: true, afterDays: 30 } } },
   };
@@ -323,7 +323,7 @@ try {
     externalizedTranscripts: 0,
   });
   const options = { agentId: "main", env: process.env };
-  const database = agentDb.openOAgentDatabase(options);
+  const database = agentDb.openAurotroneAgentDatabase(options);
   const archive = coldState.readSessionColdTranscript(database.db, oldId);
   assert(archive);
   assert.equal(archive.storage, "file");
@@ -345,15 +345,15 @@ try {
     sessionId: oldId,
   });
   const restored = agentDb
-    .openOAgentDatabase(options)
+    .openAurotroneAgentDatabase(options)
     .db.prepare("SELECT event_json FROM transcript_events WHERE session_id = ? ORDER BY seq")
     .all(oldId);
   assert.deepEqual(
     restored.map((row) => JSON.parse(String(row.event_json))),
     original,
   );
-  await agentDb.closeOAgentDatabasesAsync();
-  await stateDb.closeOStateDatabaseAsync();
+  await agentDb.closeAurotroneAgentDatabasesAsync();
+  await stateDb.closeAurotroneStateDatabaseAsync();
   await lifecycle.drainGlobalSingletonLifecycleState("close");
   const summary = {
     format: "archive-worker-churn-v1",
@@ -387,8 +387,8 @@ try {
   if (values.allocations) {
     inspector.disconnect();
   }
-  await agentDb.closeOAgentDatabasesAsync();
-  await stateDb.closeOStateDatabaseAsync();
+  await agentDb.closeAurotroneAgentDatabasesAsync();
+  await stateDb.closeAurotroneStateDatabaseAsync();
   await lifecycle.drainGlobalSingletonLifecycleState("close");
   await (await import("esbuild")).stop();
 }

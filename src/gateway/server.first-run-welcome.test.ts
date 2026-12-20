@@ -49,7 +49,7 @@ test("fresh setup opens an empty saved welcome without dispatching or replaying"
   try {
     const list = () => rpcReq(ws, "sessions.list", { excludeSystem: true, excludeCron: true });
     expect(await list()).toMatchObject({ ok: true, payload: { sessions: [] } });
-    const created = await rpcReq<{ sessionKey: string }>(ws, "o.setup.welcome", {}, signal);
+    const created = await rpcReq<{ sessionKey: string }>(ws, "aurotrone.setup.welcome", {}, signal);
     expect(created).toMatchObject({
       ok: true,
       payload: { sessionKey: "agent:main:dashboard:welcome", agentId: "main" },
@@ -60,7 +60,7 @@ test("fresh setup opens an empty saved welcome without dispatching or replaying"
       ok: true,
       payload: { sessions: [{ key: sessionKey, displayName: "🦞 Welcome to Aurotrone" }] },
     });
-    expect(await rpcReq(ws, "o.setup.welcome", {})).toMatchObject({
+    expect(await rpcReq(ws, "aurotrone.setup.welcome", {})).toMatchObject({
       ok: true,
       payload: { sessionKey, agentId: "main" },
     });
@@ -92,7 +92,7 @@ test("a name chosen during setup is kept and the welcome speaks as that agent", 
   const { ws } = await openClient();
   const rename = vi.spyOn(agentsHandlers, "agents.update");
   try {
-    const created = await rpcReq<{ sessionKey: string }>(ws, "o.setup.welcome", {});
+    const created = await rpcReq<{ sessionKey: string }>(ws, "aurotrone.setup.welcome", {});
     expect(created).toMatchObject({ ok: true, payload: { agentId: "main" } });
     await prepareGatewayReplyRuntimeForTest();
     let prompt: string | undefined;
@@ -101,7 +101,7 @@ test("a name chosen during setup is kept and the welcome speaks as that agent", 
       throw new Error("Model unavailable");
     });
     const sessionKey = created.payload!.sessionKey;
-    const start = await rpcReq(ws, "o.setup.welcome.start", { sessionKey }, 30_000);
+    const start = await rpcReq(ws, "aurotrone.setup.welcome.start", { sessionKey }, 30_000);
     expect(start.ok).toBe(false);
     expect(prompt).toContain("Hey, I’m Ada, your Aurotrone agent.");
     expect(prompt).not.toContain("Auro");
@@ -113,11 +113,11 @@ test("a name chosen during setup is kept and the welcome speaks as that agent", 
         (message) => message.role === "assistant" || message.role === "user",
       ),
     ).toEqual([]);
-    expect(await rpcReq(ws, "o.setup.welcome.start", { sessionKey })).toMatchObject({
+    expect(await rpcReq(ws, "aurotrone.setup.welcome.start", { sessionKey })).toMatchObject({
       ok: true,
       payload: { started: false },
     });
-    expect(await rpcReq(ws, "o.setup.welcome", {})).toMatchObject({
+    expect(await rpcReq(ws, "aurotrone.setup.welcome", {})).toMatchObject({
       ok: true,
       payload: { sessionKey: null },
     });
@@ -140,7 +140,7 @@ test.each([false, true])(
     });
     const { ws } = await openClient({ caps: offered ? ["long-operation-receipts-v1"] : [] });
     try {
-      const method = "o.setup.welcome.start";
+      const method = "aurotrone.setup.welcome.start";
       expect(await rpcReq(ws, method, { sessionKey: "demo" })).toMatchObject({
         ok: false,
         error: { code: ErrorCodes.FORBIDDEN },
@@ -179,13 +179,13 @@ test("a welcome turn the Gateway refuses stays saved for the next attempt", asyn
       options.respond(false, undefined, errorShape(ErrorCodes.UNAVAILABLE, "Gateway restarting"));
     });
   try {
-    const created = await rpcReq<{ sessionKey: string }>(ws, "o.setup.welcome", {});
+    const created = await rpcReq<{ sessionKey: string }>(ws, "aurotrone.setup.welcome", {});
     const sessionKey = created.payload!.sessionKey;
-    expect(await rpcReq(ws, "o.setup.welcome.start", { sessionKey })).toMatchObject({
+    expect(await rpcReq(ws, "aurotrone.setup.welcome.start", { sessionKey })).toMatchObject({
       ok: false,
       error: { message: "Gateway restarting" },
     });
-    expect(await rpcReq(ws, "o.setup.welcome", {})).toMatchObject({
+    expect(await rpcReq(ws, "aurotrone.setup.welcome", {})).toMatchObject({
       ok: true,
       payload: { sessionKey },
     });
@@ -197,7 +197,7 @@ test("a welcome turn the Gateway refuses stays saved for the next attempt", asyn
 
 test("an identity file authored before setup is kept", async () => {
   const { storePath } = await createSessionStoreDir();
-  const workspace = await fs.mkdtemp(path.join(os.tmpdir(), "o-welcome-identity-"));
+  const workspace = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-welcome-identity-"));
   const identityPath = path.join(workspace, "IDENTITY.md");
   const authored = "# IDENTITY.md\n\n- **Name:** Ada\n- **Vibe:** dry\n";
   await fs.writeFile(identityPath, authored);
@@ -205,7 +205,7 @@ test("an identity file authored before setup is kept", async () => {
   const { ws } = await openClient();
   const rename = vi.spyOn(agentsHandlers, "agents.update");
   try {
-    const created = await rpcReq<{ sessionKey: string }>(ws, "o.setup.welcome", {});
+    const created = await rpcReq<{ sessionKey: string }>(ws, "aurotrone.setup.welcome", {});
     expect(created).toMatchObject({ ok: true, payload: { agentId: "main" } });
     expect(rename).not.toHaveBeenCalled();
     expect(await fs.readFile(identityPath, "utf8")).toBe(authored);
@@ -224,13 +224,13 @@ test("an identity file authored before setup is kept", async () => {
 
 test("an avatar authored before setup survives naming the agent", async () => {
   await createSessionStoreDir();
-  const workspace = await fs.mkdtemp(path.join(os.tmpdir(), "o-welcome-identity-"));
+  const workspace = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-welcome-identity-"));
   const identityPath = path.join(workspace, "IDENTITY.md");
   await fs.writeFile(identityPath, "# IDENTITY.md\n\n- **Avatar:** avatars/ada.png\n");
   testState.agentsConfig = { entries: { main: { workspace } } };
   const { ws } = await openClient();
   try {
-    expect(await rpcReq(ws, "o.setup.welcome", {})).toMatchObject({
+    expect(await rpcReq(ws, "aurotrone.setup.welcome", {})).toMatchObject({
       ok: true,
       payload: { agentId: "main" },
     });
@@ -261,7 +261,7 @@ test("matched cards persist in display history but not model content", async () 
     .mockResolvedValue([card]);
   try {
     const sessionKey = "agent:main:dashboard:welcome";
-    expect(await rpcReq(ws, "o.setup.welcome", { localMacCards: true })).toMatchObject({
+    expect(await rpcReq(ws, "aurotrone.setup.welcome", { localMacCards: true })).toMatchObject({
       ok: true,
       payload: { sessionKey },
     });
@@ -298,7 +298,7 @@ test("matched cards persist in display history but not model content", async () 
       return { text: generated };
     });
     const starts = await Promise.all(
-      [0, 1].map(() => rpcReq(ws, "o.setup.welcome.start", { sessionKey }, 30_000)),
+      [0, 1].map(() => rpcReq(ws, "aurotrone.setup.welcome.start", { sessionKey }, 30_000)),
     );
     expect(gatewayReplyMock.mock.settledResults).toMatchObject([{ type: "fulfilled" }]);
     expect(starts).toEqual(
@@ -323,7 +323,7 @@ test("matched cards persist in display history but not model content", async () 
           message: expect.objectContaining({
             role: "assistant",
             content: [{ type: "text", text: generated }],
-            oDisplayContent: display,
+            aurotroneDisplayContent: display,
           }),
         }),
       ]),
@@ -355,7 +355,7 @@ test.each([false, true])(
     });
     const { ws } = await openClient();
     try {
-      expect(await rpcReq(ws, "o.setup.welcome", {})).toMatchObject({
+      expect(await rpcReq(ws, "aurotrone.setup.welcome", {})).toMatchObject({
         ok: true,
         payload: { sessionKey: null },
       });

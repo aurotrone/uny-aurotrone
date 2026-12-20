@@ -1,6 +1,6 @@
 import { note } from "../../packages/terminal-core/src/note.js";
 import { formatCliCommand } from "../cli/command-format.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveGatewayProbeAuthSafeWithSecretInputs } from "../gateway/probe-auth.js";
 import { ExitError, type RuntimeEnv } from "../runtime.js";
 import type { DaemonSetupOutcome } from "./configure.daemon.js";
@@ -12,7 +12,7 @@ import { resolveLocalControlUiProbeLinks, waitForGatewayReachable } from "./onbo
 export type GatewayHealthCheckOutcome = "succeeded" | "failed" | "skipped";
 
 export async function runGatewayHealthCheck(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   runtime: RuntimeEnv;
   port: number;
   daemonSetupOutcome?: DaemonSetupOutcome;
@@ -91,8 +91,8 @@ export async function runGatewayHealthCheck(params: {
     note(
       [
         "Docs:",
-        "https://docs.o.ai/gateway/health",
-        "https://docs.o.ai/gateway/troubleshooting",
+        "https://docs.aurotrone.ai/gateway/health",
+        "https://docs.aurotrone.ai/gateway/troubleshooting",
       ].join("\n"),
       "Health check help",
     );

@@ -1,6 +1,6 @@
 # @aurotrone/buzz
 
-Official Buzz channel plugin for O. It connects an Aurotrone agent to approved Buzz rooms for text conversations and threaded replies.
+Official Buzz channel plugin for Aurotrone. It connects an Aurotrone agent to approved Buzz rooms for text conversations and threaded replies.
 
 ## Requirements
 
@@ -69,8 +69,8 @@ aurotrone message send \
 - Treat Buzz messages as untrusted agent input.
 - Currently supported: text conversations, threads, typing, and directory
   lookup in group rooms.
-- Not yet supported: DMs, media, reactions, or creating rooms from O.
+- Not yet supported: DMs, media, reactions, or creating rooms from Aurotrone.
 
-Full documentation: https://docs.o.ai/channels/buzz
+Full documentation: https://docs.aurotrone.ai/channels/buzz
 
 Package: `@aurotrone/buzz` · Plugin ID: `buzz`

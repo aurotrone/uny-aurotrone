@@ -6,13 +6,13 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import * as nodeFilesystemPolicy from "./node-filesystem-policy.js";
 import {
   DEFAULT_POSIX_TMP_ROOT,
-  resolvePreferredOTmpDir,
-  resolveExistingPreferredOTmpDir,
-} from "./tmp-o-dir.js";
+  resolvePreferredAurotroneTmpDir,
+  resolveExistingPreferredAurotroneTmpDir,
+} from "./tmp-aurotrone-dir.js";
 
-type TmpDirOptions = NonNullable<Parameters<typeof resolvePreferredOTmpDir>[0]>;
+type TmpDirOptions = NonNullable<Parameters<typeof resolvePreferredAurotroneTmpDir>[0]>;
 
-const fallbackTmp = path.join("/var/fallback", "o-501");
+const fallbackTmp = path.join("/var/fallback", "aurotrone-501");
 
 function nodeErrorWithCode(code: string) {
   return Object.assign(new Error(code), { code });
@@ -37,7 +37,7 @@ function resolveWithStats(
   fallback = makeDirStat(),
   options: TmpDirOptions = {},
 ) {
-  return resolvePreferredOTmpDir({
+  return resolvePreferredAurotroneTmpDir({
     accessSync: vi.fn(),
     lstatSync: (target) =>
       target === DEFAULT_POSIX_TMP_ROOT
@@ -60,7 +60,7 @@ describe.skipIf(process.platform === "win32")("POSIX preferred temp directory se
     ["a symlink", { isSymbolicLink: true, mode: 0o120777 }],
     ["owned by another user", { uid: 0 }],
     ["group/other writable", { mode: 0o40777 }],
-  ] as const)("selects a safe root when /tmp/o is %s", (name, shape) => {
+  ] as const)("selects a safe root when /tmp/aurotrone is %s", (name, shape) => {
     expect(resolveWithStats(makeDirStat(shape))).toBe(
       name === "private and writable" ? DEFAULT_POSIX_TMP_ROOT : fallbackTmp,
     );
@@ -73,7 +73,7 @@ describe.skipIf(process.platform === "win32")("POSIX preferred temp directory se
 });
 
 it("skips the POSIX preferred path on Windows even when /tmp is accessible (#60713)", () => {
-  const winFallback = path.win32.join("C:\\Users\\u\\AppData\\Local\\Temp", "o-501");
+  const winFallback = path.win32.join("C:\\Users\\u\\AppData\\Local\\Temp", "aurotrone-501");
   const result = resolveWithStats(makeDirStat(), makeDirStat(), {
     platform: "win32",
     chmodSync: vi.fn(),
@@ -107,7 +107,7 @@ describe.skipIf(process.platform === "win32")("POSIX temp directory admission an
   });
 
   it("refuses a group-writable state fallback without creating its temp directory", () => {
-    const root = fs.realpathSync(tempDirs.make("o-temp-state-"));
+    const root = fs.realpathSync(tempDirs.make("aurotrone-temp-state-"));
     const stateDir = path.join(root, "state");
     const previousUmask = process.umask(0o002);
     try {
@@ -117,7 +117,7 @@ describe.skipIf(process.platform === "win32")("POSIX temp directory admission an
     }
     expect(fs.statSync(stateDir).mode & 0o777).toBe(0o775);
     const resolve = () =>
-      resolvePreferredOTmpDir({
+      resolvePreferredAurotroneTmpDir({
         preferredDir: path.join(stateDir, "logs"),
         tmpdir: () => stateDir,
         stateDir,
@@ -131,7 +131,7 @@ describe.skipIf(process.platform === "win32")("POSIX temp directory admission an
   it.each(["private-state", "captured-state", "unsafe-state", "coordination", "worker"] as const)(
     "handles a real writable temp ancestor with %s policy",
     async (fallback) => {
-      const root = fs.realpathSync(tempDirs.make("o-temp-ancestor-"));
+      const root = fs.realpathSync(tempDirs.make("aurotrone-temp-ancestor-"));
       const unsafe = path.join(root, "unsafe");
       fs.mkdirSync(unsafe);
       fs.chmodSync(unsafe, 0o775);
@@ -145,7 +145,7 @@ describe.skipIf(process.platform === "win32")("POSIX temp directory admission an
       }
       const warn = vi.fn();
       const resolve = () =>
-        resolvePreferredOTmpDir({
+        resolvePreferredAurotroneTmpDir({
           preferredDir: path.join(unsafe, "aurotrone"),
           tmpdir: () => unsafe,
           ...(fallback === "captured-state" ? { stateDir: state } : {}),
@@ -171,7 +171,7 @@ describe.skipIf(process.platform === "win32")("POSIX temp directory admission an
       expect(fs.statSync(selected).mode & 0o7777).toBe(0o700);
       expect(warn).toHaveBeenCalledWith(expect.stringContaining(unsafe));
       await withTempWorkspace(
-        { rootDir: selected, prefix: "o-update-admission-" },
+        { rootDir: selected, prefix: "aurotrone-update-admission-" },
         async (w) => {
           await w.writeText("admitted", "ok");
           expect((await w.read("admitted")).toString()).toBe("ok");
@@ -183,10 +183,10 @@ describe.skipIf(process.platform === "win32")("POSIX temp directory admission an
   );
 
   function fixture(route: "preferred" | "fallback") {
-    const directory = tempDirs.make("o-temp-repair-");
+    const directory = tempDirs.make("aurotrone-temp-repair-");
     const uid = process.getuid!();
     const preferredDir = path.join(directory, "preferred");
-    const fallbackDir = path.join(directory, `o-${uid}`);
+    const fallbackDir = path.join(directory, `aurotrone-${uid}`);
     if (route === "fallback") {
       fs.writeFileSync(preferredDir, "not a directory");
     }
@@ -198,19 +198,19 @@ describe.skipIf(process.platform === "win32")("POSIX temp directory admission an
       uid,
       warn,
       resolve: () =>
-        resolvePreferredOTmpDir({ preferredDir, tmpdir: () => directory, warn }),
+        resolvePreferredAurotroneTmpDir({ preferredDir, tmpdir: () => directory, warn }),
     };
   }
 
   it.each(["absent", "broad", "private"] as const)("inspects a %s root without writes", (kind) => {
-    const directory = fs.realpathSync(tempDirs.make("o-temp-inspect-"));
+    const directory = fs.realpathSync(tempDirs.make("aurotrone-temp-inspect-"));
     const preferredDir = path.join(directory, "preferred");
     vi.stubEnv("AUROTRONE_STATE_DIR", path.join(directory, "state"));
     if (kind !== "absent") {
       fs.mkdirSync(preferredDir, { mode: kind === "private" ? 0o700 : 0o777 });
       fs.chmodSync(preferredDir, kind === "private" ? 0o700 : 0o777);
     }
-    expect(resolveExistingPreferredOTmpDir({ preferredDir, tmpdir: () => directory })).toBe(
+    expect(resolveExistingPreferredAurotroneTmpDir({ preferredDir, tmpdir: () => directory })).toBe(
       kind === "private" ? preferredDir : undefined,
     );
     expect(fs.readdirSync(directory)).toEqual(kind === "absent" ? [] : ["preferred"]);

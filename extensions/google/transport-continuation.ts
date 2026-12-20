@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
-import type { AssistantMessage, Model } from "o/plugin-sdk/llm";
-import type { GoogleStreamChunk } from "o/plugin-sdk/provider-transport-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import type { AssistantMessage, Model } from "aurotrone/plugin-sdk/llm";
+import type { GoogleStreamChunk } from "aurotrone/plugin-sdk/provider-transport-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { assertGoogleRequestSize } from "./transport-request-body.js";
 import type { GoogleContinuationOptions } from "./transport-stream-types.js";
 

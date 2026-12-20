@@ -43,7 +43,7 @@ while the Gateway keeps stale ones. See [Inference CLI behavior](/cli/infer#beha
 
 ## Update Aurotrone
 
-<a id="recommended-o-update" />
+<a id="recommended-aurotrone-update" />
 
 For Git checkouts and npm, pnpm, or Bun global installs, run:
 
@@ -85,7 +85,7 @@ aurotrone update --dry-run
 `--dry-run`, `--json`, or `aurotrone update status --json` for diagnostics.
 
 A saved `update.channel` stays the channel for future updates, automatic checks,
-and update status. A direct `npm install -g o@extended-stable --allow-scripts=aurotrone`
+and update status. A direct `npm install -g aurotrone@extended-stable --allow-scripts=aurotrone`
 does not change `update.channel` (omit `--allow-scripts=aurotrone` on npm 11.15
 and earlier). Plugins follow the installed core version where compatibility
 requires it; see [Plugin sync details](/cli/update/how-updates-run#plugin-sync-details).
@@ -107,7 +107,7 @@ the next command and the package stays installed.
   yourself. Waiting alone does not start a Gateway. Running
   `aurotrone --container <name> gateway run` targets the container, so the host
   release stays pending.
-- After conversion to the resident launcher, `npm i -g o@<version>`
+- After conversion to the resident launcher, `npm i -g aurotrone@<version>`
   replaces the npm package, not the running Gateway. Run `aurotrone update`, or
   `aurotrone gateway start` / `aurotrone gateway restart`, to apply it through the
   same checks and trial. `aurotrone update --dry-run` from that CLI previews it
@@ -164,7 +164,7 @@ installation; running nodes, external supervisors, and wrappers such as
 | Distro packages, bootc, rpm-ostree                                    | See [System-package and image-based installs](/install/updating/update-methods#system-package-and-image-based-installs). The first start of a new build applies supported config and automation migrations. |
 | Linux system service under another account                            | See [below](#linux-system-service-run-by-another-account).                                                                                                                                                  |
 
-App-owned packages declare their owner in `o-install-owner.json` at the
+App-owned packages declare their owner in `aurotrone-install-owner.json` at the
 package root. `aurotrone update`, `aurotrone update repair`, and Gateway update
 requests return the marker's update hint without changing the package. A missing
 or invalid marker keeps normal behavior, with a warning for an invalid marker.
@@ -185,10 +185,10 @@ Refusals happen before anything changes unless noted. Each names what to fix.
 | Node too old, Git or npm missing, or less than 1.4 GB free on the installation filesystem                                            | Install or free what the refusal names. npm must be beside the Node.js executable the updater uses; an npm on your shell's `PATH` does not replace it.                                                                                                                                |
 | macOS: `/usr/bin/git` with no active developer directory                                                                             | Run `xcode-select --install`, or select an installed Xcode, then retry.                                                                                                                                                                                                               |
 | `preflight-node-runtime-incompatible`                                                                                                | The target needs a newer Node than the Gateway service uses. The refusal names the service, updater, and `PATH` runtimes. Upgrade the service's Node. Changing only the shell's Node does not change the service.                                                                     |
-| A node host service on the same state directory holds `state/o.sqlite`                                                        | Run `aurotrone node stop`, rerun `aurotrone update`, then `aurotrone node start`. Older updaters fail with `database is locked`: run `aurotrone node stop`, `aurotrone update repair`, then `aurotrone node start`.                                                                         |
-| An older Mac app's node worker is named during candidate admission                                                                   | Quit O.app, rerun `aurotrone update`, and reopen the app.                                                                                                                                                                                                                       |
+| A node host service on the same state directory holds `state/aurotrone.sqlite`                                                        | Run `aurotrone node stop`, rerun `aurotrone update`, then `aurotrone node start`. Older updaters fail with `database is locked`: run `aurotrone node stop`, `aurotrone update repair`, then `aurotrone node start`.                                                                         |
+| An older Mac app's node worker is named during candidate admission                                                                   | Quit Aurotrone.app, rerun `aurotrone update`, and reopen the app.                                                                                                                                                                                                                       |
 | `database-migration-owner-live`: a foreground Gateway the update cannot stop owns state that needs migration                         | Stop that Gateway with Ctrl+C, rerun `aurotrone update`, then restart it. The old Gateway keeps serving until then.                                                                                                                                                                    |
-| Linux: masked unit (`masked` or `masked-runtime`), `RefuseManualStart=yes`, or a disabled, inactive unit with no start path          | Unmask with `systemctl --user unmask o-gateway.service`, then retry. Use the unit and scope that `aurotrone gateway status --deep` reports. See [Linux maintenance holds](/cli/gateway/service#linux-maintenance-holds).                                                        |
+| Linux: masked unit (`masked` or `masked-runtime`), `RefuseManualStart=yes`, or a disabled, inactive unit with no start path          | Unmask with `systemctl --user unmask aurotrone-gateway.service`, then retry. Use the unit and scope that `aurotrone gateway status --deep` reports. See [Linux maintenance holds](/cli/gateway/service#linux-maintenance-holds).                                                        |
 | Linux: the unit's `ExecStart` points directly to an installed release instead of the resident launcher                               | Restore the launcher path shown in the error in the unit or its `ExecStart` drop-in, reload the same systemd manager, then retry.                                                                                                                                                     |
 | `service-membership-unverified`, `inside-gateway-service`, or `inside-gateway-process-tree`                                          | Run the update from an external terminal under the installation's owning account, or use `update.run`, `/update`, or the Control UI. When native facts cannot be read: `aurotrone gateway stop && aurotrone update --yes && aurotrone gateway start`. Repeat any `--channel` or `--tag`. |
 | `global-install-permission-denied`                                                                                                   | The npm directory is not writable. The refusal names the directory, owner, and next action. See [Node and global install permissions](/cli/update/repair-and-recovery#node-and-global-install-permissions).                                                                           |
@@ -206,14 +206,14 @@ installation is updated. Use the Gateway's CLI, or update your shell CLI to the
 same version. To change a systemd `ExecStart` override:
 
 1. Run `aurotrone gateway status --deep` to find the service.
-2. Inspect it with `systemctl --user cat o-gateway.service`.
+2. Inspect it with `systemctl --user cat aurotrone-gateway.service`.
 3. Update or remove the launcher override, keeping unrelated settings.
 4. Run `systemctl --user daemon-reload`. If needed, reinstall from the CLI you
    want the Gateway to use, then check with `aurotrone gateway status --deep`.
 
 For system services, omit `--user`; for profiles, use the reported unit name.
 
-A bare `npm install -g o@<version>` uses the global prefix of the Node/npm
+A bare `npm install -g aurotrone@<version>` uses the global prefix of the Node/npm
 selected by your shell, so switching Node versions can install a second
 Aurotrone that the service does not use. Check `aurotrone status`,
 `aurotrone doctor`, or `aurotrone gateway status` for both install roots, then run
@@ -234,7 +234,7 @@ tries again.
 
 Remove both variables from the Gateway service environment, including drop-ins.
 For the usual systemd user service, run
-`systemctl --user edit o-gateway.service` and add:
+`systemctl --user edit aurotrone-gateway.service` and add:
 
 ```ini
 [Service]
@@ -246,7 +246,7 @@ Then run:
 ```bash
 systemctl --user unset-environment NODE_COMPILE_CACHE AUROTRONE_NO_RESPAWN
 systemctl --user daemon-reload
-systemctl --user restart o-gateway.service
+systemctl --user restart aurotrone-gateway.service
 ```
 
 Use your actual unit name and scope. Retry the same `aurotrone update` command,
@@ -287,13 +287,13 @@ Non-root cross-account updates are refused.
   and the root command.
 
 ```bash
-sudo systemctl status o-gateway.service
-sudo journalctl -u o-gateway.service
+sudo systemctl status aurotrone-gateway.service
+sudo journalctl -u aurotrone-gateway.service
 ```
 
 If a wrapper script replaces the unit's `ExecStart`, a root update refuses and
 prints the stop, install, reset-failed, and start commands for that unit. If the
-wrapper only loads secrets or environment values, keep a direct Node/O
+wrapper only loads secrets or environment values, keep a direct Node/Aurotrone
 `ExecStart` and put those values in an operator-owned `EnvironmentFile=` drop-in.
 `LoadCredential=` works only where your secret configuration reads the credential
 file.
@@ -305,11 +305,11 @@ with its existing selectors.
 
 Aurotrone does not install this timer. An administrator can create a root-owned
 oneshot and timer that run the package-only command on a chosen channel. Use
-absolute, root-owned paths for Node and `o.mjs`, and make sure their
+absolute, root-owned paths for Node and `aurotrone.mjs`, and make sure their
 parent directories and the package manager on `PATH` are not writable by the
 service account.
 
-`/etc/systemd/system/o-update.service`, owned by root:
+`/etc/systemd/system/aurotrone-update.service`, owned by root:
 
 ```ini
 [Unit]
@@ -321,14 +321,14 @@ User=root
 WorkingDirectory=/
 Environment=HOME=/root
 Environment=PATH=/usr/sbin:/usr/bin:/sbin:/bin
-ExecStart=/usr/bin/node /usr/lib/node_modules/o/o.mjs update --yes --tag beta
+ExecStart=/usr/bin/node /usr/lib/node_modules/aurotrone/aurotrone.mjs update --yes --tag beta
 ```
 
 Do not copy `EnvironmentFile=`, state, config, or profile selectors from the
 Gateway unit. Keep root's home and selected state free of service-account-writable
 `.env` files, npm configuration, and loader hooks.
 
-`/etc/systemd/system/o-update.timer`, owned by root:
+`/etc/systemd/system/aurotrone-update.timer`, owned by root:
 
 ```ini
 [Unit]
@@ -337,7 +337,7 @@ Description=Check for Aurotrone package updates
 [Timer]
 OnCalendar=hourly
 Persistent=true
-Unit=o-update.service
+Unit=aurotrone-update.service
 
 [Install]
 WantedBy=timers.target
@@ -345,9 +345,9 @@ WantedBy=timers.target
 
 ```bash
 sudo systemctl daemon-reload
-sudo systemctl enable --now o-update.timer
-sudo systemctl list-timers o-update.timer
-sudo journalctl -u o-update.service
+sudo systemctl enable --now aurotrone-update.timer
+sudo systemctl list-timers aurotrone-update.timer
+sudo journalctl -u aurotrone-update.service
 ```
 
 A release that does not start is rolled back to the previous package, but state
@@ -363,26 +363,26 @@ Replace the package manually:
    service account:
 
    ```bash
-   sudo find /var/lib/o/.aurotrone -xdev -user 0 -exec chown aurotrone {} +
+   sudo find /var/lib/aurotrone/.aurotrone -xdev -user 0 -exec chown aurotrone {} +
    ```
 
 2. Create a verified backup as the service account:
 
    ```bash
-   sudo -u aurotrone env HOME=/var/lib/o AUROTRONE_STATE_DIR=/var/lib/o/.aurotrone \
-     aurotrone backup create --verify --output /var/lib/o
+   sudo -u aurotrone env HOME=/var/lib/aurotrone AUROTRONE_STATE_DIR=/var/lib/aurotrone/.aurotrone \
+     aurotrone backup create --verify --output /var/lib/aurotrone
    ```
 
 3. Stop the service, replace the package, then start and inspect the unit
    (omit `--allow-scripts=aurotrone` on npm 11.15 and earlier):
 
    ```bash
-   sudo systemctl stop o-gateway.service &&
-     sudo npm install -g --prefix /usr/local o@latest --allow-scripts=aurotrone &&
-     (sudo systemctl reset-failed o-gateway.service || true) &&
-     sudo systemctl start o-gateway.service
-   sudo systemctl status o-gateway.service
-   sudo journalctl -u o-gateway.service
+   sudo systemctl stop aurotrone-gateway.service &&
+     sudo npm install -g --prefix /usr/local aurotrone@latest --allow-scripts=aurotrone &&
+     (sudo systemctl reset-failed aurotrone-gateway.service || true) &&
+     sudo systemctl start aurotrone-gateway.service
+   sudo systemctl status aurotrone-gateway.service
+   sudo journalctl -u aurotrone-gateway.service
    ```
 
 Under npm 12, `--allow-scripts=aurotrone` is required: without it, npm exits 0
@@ -439,11 +439,11 @@ first. Back up the state and use a [supported Node version](/install/node)
 (Node 24.16.0+ on 24.x, or 26.1.0+; 24.24.0+/26.15.1+ strongly recommended). Keep
 the same account, prefix, profile, and state/config paths throughout.
 
-For an npm install with an O-managed Gateway service:
+For an npm install with an Aurotrone-managed Gateway service:
 
 ```bash
 aurotrone gateway stop &&
-  npm install -g o@2026.9.5 --allow-scripts=aurotrone &&
+  npm install -g aurotrone@2026.9.5 --allow-scripts=aurotrone &&
   aurotrone --version &&
   aurotrone doctor --fix
 ```
@@ -456,8 +456,8 @@ plugins before running their migrations. Then install the current release with
 the [manual update procedure](/install/updating/update-methods#alternative-manual-npm-pnpm-or-bun).
 
 Omit `--allow-scripts=aurotrone` on npm 11.15 and earlier. For pnpm, use
-`pnpm add -g --allow-build=aurotrone o@2026.9.5`; for Bun,
-`bun add -g --trust o@2026.9.5`. Keep any `--profile` selector on every
+`pnpm add -g --allow-build=aurotrone aurotrone@2026.9.5`; for Bun,
+`bun add -g --trust aurotrone@2026.9.5`. Keep any `--profile` selector on every
 command. For a custom service or foreground Gateway, stop and start it through
 its actual owner.
 
@@ -514,7 +514,7 @@ More cases are in [Older installed updaters](/cli/update#older-installed-updater
 
 | Version                                    | Symptom                                                                                                                             | Fix                                                                                                                                                                                                                                                                                                                            |
 | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 2026.11.4–2026.11.9 (pnpm)                 | Gateway left stopped with `service-revalidation-failed`, or `aurotrone` points into a missing `.aurotrone-update-native-*` directory. | Run `aurotrone gateway install --force`, then `aurotrone gateway restart` (`gateway restart` alone fails). The new package's Doctor repairs the launcher on macOS and Linux. On Windows, or if no new code has run yet, first reinstall the same version with `pnpm add -g --allow-build=aurotrone o@<installed-version>`. |
+| 2026.11.4–2026.11.9 (pnpm)                 | Gateway left stopped with `service-revalidation-failed`, or `aurotrone` points into a missing `.aurotrone-update-native-*` directory. | Run `aurotrone gateway install --force`, then `aurotrone gateway restart` (`gateway restart` alone fails). The new package's Doctor repairs the launcher on macOS and Linux. On Windows, or if no new code has run yet, first reinstall the same version with `pnpm add -g --allow-build=aurotrone aurotrone@<installed-version>`. |
 | 2026.11.5, 2026.11.6 Gateway               | Shutdown after an in-place replacement (for example `--no-restart`) can fail without recording sessions to resume.                  | Start the updated Gateway through its service owner.                                                                                                                                                                                                                                                                           |
 | 2026.10.7                                  | `preflight-node-runtime-incompatible` before staging.                                                                               | Use the [manual package-manager update](/install/updating/update-methods#alternative-manual-npm-pnpm-or-bun) once.                                                                                                                                                                                                             |
 | 2026.10.4                                  | `candidate-snapshot-failed` with `SQLite worker queue capacity reached`.                                                            | Keep a verified backup and use the manual package-manager procedure.                                                                                                                                                                                                                                                           |
@@ -522,7 +522,7 @@ More cases are in [Older installed updaters](/cli/update#older-installed-updater
 | 2026.9.4                                   | `managed-service-preflight` before the target runs.                                                                                 | Use the manual package-manager procedure. `--no-restart` does not help.                                                                                                                                                                                                                                                        |
 | 2026.9.4 (macOS)                           | `update.run` or `/update` fails with "This command is running inside the gateway process tree."                                     | Run `aurotrone update` once from an independent Terminal with the same account and state.                                                                                                                                                                                                                                       |
 | 2026.9.4 (FreeBSD)                         | `managed handoff process start identity is unavailable`.                                                                            | Update pkg or Ports installs through pkg or Ports. For npm installs, use the manual procedure from a separate shell with a release whose notes include the FreeBSD fixes. Check the [FreeBSD model-runtime limitation](/install/installer#install-clish).                                                                      |
-| Older pnpm updaters                        | `IO error: not a terminal`.                                                                                                         | Use the manual procedure with `pnpm add -g --allow-build=aurotrone o@VERSION </dev/null`.                                                                                                                                                                                                                                |
+| Older pnpm updaters                        | `IO error: not a terminal`.                                                                                                         | Use the manual procedure with `pnpm add -g --allow-build=aurotrone aurotrone@VERSION </dev/null`.                                                                                                                                                                                                                                |
 
 For every manual hop, back up first, keep the same account, prefix, and
 state/config paths, stop and start the Gateway through its actual owner, and run

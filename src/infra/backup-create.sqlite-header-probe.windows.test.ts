@@ -5,7 +5,7 @@ import { awaitGateBeforeSettlement, withinTest } from "../../test/helpers/promis
 import { verifyBackupArchive } from "../commands/backup-verify.js";
 import { runUtf8CommandWithTimeout } from "../process/exec.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { shortenHomePath } from "../utils.js";
 import { createBackupArchive } from "./backup-create.js";
 import { buildEncodedPowerShellArgs } from "./windows-powershell-spawn.js";
@@ -142,7 +142,7 @@ try {
 }
 
 async function exerciseNativeLock(mode: LockMode, signal: AbortSignal) {
-  await withOTestState({ layout: "state-only", scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ layout: "state-only", scenario: "minimal" }, async (state) => {
     const candidate = state.statePath("retained-native-candidate.db");
     const bytes = Buffer.from("retained native Windows backup source bytes");
     const config = await fs.readFile(state.configPath);
@@ -216,7 +216,7 @@ describe.runIf(process.platform === "win32")(
     it("skips the managed Codex maintenance lock without probing its header", async ({
       signal,
     }) => {
-      await withOTestState({ layout: "state-only", scenario: "minimal" }, async (state) => {
+      await withAurotroneTestState({ layout: "state-only", scenario: "minimal" }, async (state) => {
         await state.writeConfig({ plugins: { entries: { codex: { enabled: true } } } });
         const codexHome = path.join(state.agentDir(), "codex-home");
         const candidate = path.join(codexHome, ".sqlite-maintenance.lock");

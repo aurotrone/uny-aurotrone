@@ -250,7 +250,7 @@ suite.define(() => {
       ),
     ).toBe(true);
     await page.keyboard.press("Escape");
-    const agentPicker = page.locator(".new-session-page__select--agent o-agent-select");
+    const agentPicker = page.locator(".new-session-page__select--agent aurotrone-agent-select");
     const projectSelect = page.locator(".oc-popover.new-session-page__project-popover");
     const projectTrigger = page.locator("#new-session-project-trigger");
     const checkoutSelect = page.locator(".oc-popover.new-session-page__checkout-popover");
@@ -450,9 +450,9 @@ suite.define(() => {
               agentId: "main",
             },
             {
-              id: "recorded-o",
+              id: "recorded-aurotrone",
               displayName: "Recorded Aurotrone",
-              repoRoot: "/recorded/o",
+              repoRoot: "/recorded/aurotrone",
               source: "registered",
             },
           ],
@@ -472,10 +472,10 @@ suite.define(() => {
     );
     await button(place, "Recorded Aurotrone", true).click();
     await expectLabel(trigger, "Recorded Aurotrone");
-    expect(await trigger.getAttribute("data-project-id")).toBe("recorded-o");
+    expect(await trigger.getAttribute("data-project-id")).toBe("recorded-aurotrone");
     await expect
       .poll(async () => (await gateway.getRequests("worktrees.branches")).at(-1)?.params)
-      .toEqual({ repoRoot: "/recorded/o", includeRepositoryStatus: true });
+      .toEqual({ repoRoot: "/recorded/aurotrone", includeRepositoryStatus: true });
     await page.locator("#new-session-checkout-trigger").click();
     await button(
       page.locator(".oc-popover.new-session-page__checkout-popover"),
@@ -489,7 +489,7 @@ suite.define(() => {
     expect(create.params).toMatchObject({
       agentId: "main",
       message: "inspect the project",
-      projectId: "recorded-o",
+      projectId: "recorded-aurotrone",
       worktree: true,
     });
     expect(create.params).not.toHaveProperty("worktreeBaseRef");

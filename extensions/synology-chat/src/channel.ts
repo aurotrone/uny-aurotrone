@@ -1,11 +1,11 @@
-import { DEFAULT_ACCOUNT_ID } from "o/plugin-sdk/account-id";
-import { createChannelApprovalAuth } from "o/plugin-sdk/approval-auth-runtime";
+import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/account-id";
+import { createChannelApprovalAuth } from "aurotrone/plugin-sdk/approval-auth-runtime";
 import {
   createHybridChannelConfigAdapter,
   createScopedDmSecurityResolver,
-} from "o/plugin-sdk/channel-config-helpers";
-import type { ChannelGatewayContext } from "o/plugin-sdk/channel-contract";
-import type { ChannelPlugin } from "o/plugin-sdk/channel-core";
+} from "aurotrone/plugin-sdk/channel-config-helpers";
+import type { ChannelGatewayContext } from "aurotrone/plugin-sdk/channel-contract";
+import type { ChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
 import {
   waitUntilAbort,
   createMessageReceiptFromOutboundResults,
@@ -14,30 +14,30 @@ import {
   type ChannelMessageSendTextContext,
   type ChannelMessageSendMediaContext,
   type MessageReceiptPartKind,
-} from "o/plugin-sdk/channel-outbound";
-import { createConditionalWarningCollector } from "o/plugin-sdk/channel-policy";
-import { createEmptyChannelDirectoryAdapter } from "o/plugin-sdk/directory-runtime";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import { createConditionalWarningCollector } from "aurotrone/plugin-sdk/channel-policy";
+import { createEmptyChannelDirectoryAdapter } from "aurotrone/plugin-sdk/directory-runtime";
 import {
   channelBlockedPatch,
   channelReadyPatch,
   channelStoppedPatch,
-} from "o/plugin-sdk/gateway-runtime";
-import { parseStrictNonNegativeInteger } from "o/plugin-sdk/number-runtime";
-import { buildAgentSessionKey } from "o/plugin-sdk/routing";
+} from "aurotrone/plugin-sdk/gateway-runtime";
+import { parseStrictNonNegativeInteger } from "aurotrone/plugin-sdk/number-runtime";
+import { buildAgentSessionKey } from "aurotrone/plugin-sdk/routing";
 import {
   createComputedAccountStatusAdapter,
   createDefaultChannelRuntimeState,
-} from "o/plugin-sdk/status-helpers";
+} from "aurotrone/plugin-sdk/status-helpers";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeStringEntriesLower,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   chunkTextForOutbound,
   findCodeRegions,
   isInsideCode,
   sanitizeAssistantVisibleText,
-} from "o/plugin-sdk/text-chunking";
+} from "aurotrone/plugin-sdk/text-chunking";
 import { listAccountIds, resolveAccount } from "./accounts.js";
 import { SYNOLOGY_CHAT_TEXT_CHUNK_LIMIT, sendHostedFileUrl, sendMessage } from "./client.js";
 import {

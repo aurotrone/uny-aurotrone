@@ -13,7 +13,7 @@ beforeAll(async () => {
 });
 
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", "/tmp/o-dev/aurotrone.json");
+  vi.stubEnv("AUROTRONE_CONFIG_PATH", "/tmp/aurotrone-dev/aurotrone.json");
 });
 
 afterEach(() => {
@@ -22,24 +22,24 @@ afterEach(() => {
 
 describe("config logging", () => {
   it("formats the live config path when no explicit path is provided", () => {
-    expect(formatConfigFilePath()).toBe("/tmp/o-dev/aurotrone.json");
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", "/tmp/o-next/aurotrone.json");
-    expect(formatConfigFilePath()).toBe("/tmp/o-next/aurotrone.json");
+    expect(formatConfigFilePath()).toBe("/tmp/aurotrone-dev/aurotrone.json");
+    vi.stubEnv("AUROTRONE_CONFIG_PATH", "/tmp/aurotrone-next/aurotrone.json");
+    expect(formatConfigFilePath()).toBe("/tmp/aurotrone-next/aurotrone.json");
   });
 
   it("logs the live config path when no explicit path is provided", () => {
     const runtime = { log: vi.fn(), error: vi.fn(), exit: vi.fn() };
     logConfigUpdated(runtime);
-    expect(runtime.log).toHaveBeenCalledWith("Updated config: /tmp/o-dev/aurotrone.json");
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", "/tmp/o-next/aurotrone.json");
+    expect(runtime.log).toHaveBeenCalledWith("Updated config: /tmp/aurotrone-dev/aurotrone.json");
+    vi.stubEnv("AUROTRONE_CONFIG_PATH", "/tmp/aurotrone-next/aurotrone.json");
     logConfigUpdated(runtime);
     expect(runtime.log).toHaveBeenLastCalledWith(
-      "Updated config: /tmp/o-next/aurotrone.json",
+      "Updated config: /tmp/aurotrone-next/aurotrone.json",
     );
   });
 
   it("formats backup as an indented detail when present", () => {
-    withTempDirSync({ prefix: "o-config-log-" }, (dir) => {
+    withTempDirSync({ prefix: "aurotrone-config-log-" }, (dir) => {
       const configPath = path.join(dir, "aurotrone.json");
       const backupPath = `${configPath}.bak`;
       fs.writeFileSync(backupPath, "{}", "utf8");

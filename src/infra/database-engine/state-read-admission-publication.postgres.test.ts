@@ -5,11 +5,11 @@ import { getEnvironmentData } from "node:worker_threads";
 import { expect, it } from "vitest";
 import { awaitGateBeforeSettlement } from "../../../test/helpers/promise.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../../state/o-state-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createSqliteDatabaseAdmissionRelay } from "../sqlite-worker-operation-admission.js";
 import { withEngineStoreAdmission } from "./admission-scope.js";
 import { conformanceWorkerResult, spawnConformanceWorker } from "./conformance.test-support.js";
@@ -18,7 +18,7 @@ import { resetDatabaseEngineSelectionForTest } from "./context.test-support.js";
 import { withPostgresConnection } from "./postgres-store-metadata.js";
 import { resolveDatabaseFamilyEngines } from "./registry.js";
 
-const configured: unknown = getEnvironmentData("o.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const scenarios = [
   { name: "read after staggered schema publication", release: true },
@@ -49,14 +49,14 @@ it.skipIf(!connection).each(scenarios)("settles $name", async (scenario) => {
   };
   const prefix = `state_pending_${randomUUID().replaceAll("-", "").slice(0, 12)}`;
   try {
-    await withOTestState({ label: "state-pending-admission" }, async (state) => {
+    await withAurotroneTestState({ label: "state-pending-admission" }, async (state) => {
       installDatabaseEngineSelection({
         effectiveEngines: resolveDatabaseFamilyEngines({ database: { engine: "postgres" } }),
         postgres: { connection: connection!, schemaPrefix: prefix },
       });
       const owner = withEngineStoreAdmission(() => {
-        const database = openOStateDatabase({ env: state.env });
-        runOStateWriteTransaction(
+        const database = openAurotroneStateDatabase({ env: state.env });
+        runAurotroneStateWriteTransaction(
           ({ db }) =>
             db
               .prepare(
@@ -214,7 +214,7 @@ it.skipIf(!connection).each(scenarios)("settles $name", async (scenario) => {
       }
     });
   } finally {
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     resetDatabaseEngineSelectionForTest();
     await withPostgresConnection(
       { connection: connection!, schemaPrefix: prefix },

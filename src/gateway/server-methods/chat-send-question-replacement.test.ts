@@ -121,7 +121,7 @@ it.each([
     chatSendReceivedAtMs: performance.now(),
     clientInfo:
       kind === "native-app"
-        ? { ...client.connect.client, id: "o-ios" }
+        ? { ...client.connect.client, id: "aurotrone-ios" }
         : client.connect.client,
     ...(kind === "system-input"
       ? { systemInputProvenance: { kind: "internal_system" as const, sourceTool: "test" } }

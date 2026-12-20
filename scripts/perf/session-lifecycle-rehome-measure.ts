@@ -16,11 +16,11 @@ import {
   withSqliteWorkerOperationAdmission,
 } from "../../src/infra/sqlite-worker-operation-admission.js";
 import {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-  closeOAgentDatabasesAsync,
-} from "../../src/state/o-agent-db.js";
-import { closeOStateDatabaseAsync } from "../../src/state/o-state-db.js";
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+  closeAurotroneAgentDatabasesAsync,
+} from "../../src/state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../../src/state/aurotrone-state-db.js";
 import { startConnectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sampling.ts";
 import { parseStrictIntegerOption } from "../lib/strict-integer-option.ts";
 
@@ -69,7 +69,7 @@ const options = {
   path: path.join(output, "agent.sqlite"),
   env: { ...process.env, AUROTRONE_STATE_DIR: output },
 };
-const database = openOAgentDatabase(options);
+const database = openAurotroneAgentDatabase(options);
 const { db } = database;
 const key = (i: number) => `agent:main:survivor-${String(i).padStart(5, "0")}`;
 const targetKey = "agent:main:delete-target";
@@ -78,7 +78,7 @@ const target = { canonicalKey: targetKey, storeKeys: [targetKey] };
 const insert = db.prepare(
   "INSERT INTO session_nodes(session_key,current_session_id,entry_json,updated_at,entry_valid,has_optional_references,parent_session_key) VALUES(?,?,?,1,1,?,?)",
 );
-runOAgentWriteTransaction(() => {
+runAurotroneAgentWriteTransaction(() => {
   for (let i = 0; i < 10_000; i++) {
     const sessionId = i === 1416 ? entry.sessionId : `survivor-${i}`;
     insert.run(
@@ -184,7 +184,7 @@ async function run(arm: "base" | "candidate", restore = true) {
           open: () => database,
           admit() {},
           writeTransaction(label, _owner, write) {
-            return runOAgentWriteTransaction(
+            return runAurotroneAgentWriteTransaction(
               (current) => {
                 const stopHeld = startSqliteStatementTiming();
                 try {
@@ -326,6 +326,6 @@ try {
   });
 } finally {
   inspector.disconnect();
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
 }

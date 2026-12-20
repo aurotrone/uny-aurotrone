@@ -6,7 +6,7 @@ import {
   pruneStandaloneRuntime,
 } from "../../scripts/lib/bun-standalone-sidecar.mjs";
 import { copyStandaloneRuntime } from "../../scripts/lib/bun-standalone-snapshot.mjs";
-import { resolveOReferencePaths } from "../../src/agents/docs-path.js";
+import { resolveAurotroneReferencePaths } from "../../src/agents/docs-path.js";
 import { discoverSkillCandidates } from "../../src/skills/loading/skill-root-discovery.js";
 import { resolveWorkspaceSkillSourcePlan } from "../../src/skills/loading/workspace-skill-sources.js";
 import { withTempDir } from "../../src/test-utils/temp-dir.js";
@@ -22,7 +22,7 @@ vi.mock("../../src/skills/loading/plugin-skills.js", () => ({
 }));
 
 it("packages docs and custodian skills at their standalone source roots", async () => {
-  await withTempDir("o-standalone-skills-", async (root) => {
+  await withTempDir("aurotrone-standalone-skills-", async (root) => {
     const sourceRoot = path.join(root, "source");
     const runtimeRoot = path.join(root, "runtime");
     for (const directory of [
@@ -90,8 +90,8 @@ it("packages docs and custodian skills at their standalone source roots", async 
       ),
     ).toBe(template);
     expect(
-      await resolveOReferencePaths({
-        argv1: path.join(runtimeRoot, "o.mjs"),
+      await resolveAurotroneReferencePaths({
+        argv1: path.join(runtimeRoot, "aurotrone.mjs"),
         cwd: runtimeRoot,
       }),
     ).toEqual({ docsPath: path.join(runtimeRoot, "docs"), sourcePath: null });
@@ -111,7 +111,7 @@ it("packages docs and custodian skills at their standalone source roots", async 
       agentSkillsDirs: [],
     });
     const candidates = plan.roots
-      .filter((entry) => entry.source === "o-custodian")
+      .filter((entry) => entry.source === "aurotrone-custodian")
       .flatMap(
         (entry) =>
           discoverSkillCandidates({

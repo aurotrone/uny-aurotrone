@@ -266,9 +266,9 @@ export async function probeLongSession(options: {
         if (!active) {
           return false;
         }
-        const host = active.matches("o-chat-pane")
+        const host = active.matches("aurotrone-chat-pane")
           ? active
-          : active.querySelector("o-chat-pane");
+          : active.querySelector("aurotrone-chat-pane");
         const viewport = active.querySelector(".chat-thread")?.getBoundingClientRect();
         return (
           host &&
@@ -577,7 +577,7 @@ export async function probeLongSession(options: {
       await page.mouse.wheel(0, -1_000_000);
       const request = await page.waitForFunction(
         ({ key, cursor }) => {
-          const gateway: ControlUiMockGateway = Reflect.get(window, "oControlUiE2eGateway");
+          const gateway: ControlUiMockGateway = Reflect.get(window, "aurotroneControlUiE2eGateway");
           return gateway.findRequests("chat.history", { sessionKey: key, cursor })[0];
         },
         { key: sessionKey, cursor: expectedPage.cursor },
@@ -603,7 +603,7 @@ export async function probeLongSession(options: {
         throw new Error("History anchor has no visible box");
       }
       const anchorSample = await anchor.evaluateHandle((original) => {
-        const owner = original.closest("o-chat-pane");
+        const owner = original.closest("aurotrone-chat-pane");
         const selector = `.chat-bubble[data-entry-id="${CSS.escape(original.getAttribute("data-entry-id")!)}"]`;
         const state = { stop: false, positions: [] as Array<number | null> };
         void (async () => {
@@ -622,7 +622,7 @@ export async function probeLongSession(options: {
             ({ key, cursor }) => {
               const gateway: ControlUiMockGateway = Reflect.get(
                 window,
-                "oControlUiE2eGateway",
+                "aurotroneControlUiE2eGateway",
               );
               gateway.resolveDeferred("chat.history", undefined, {
                 match: { sessionKey: key, cursor },
@@ -670,7 +670,7 @@ export async function probeLongSession(options: {
     await pane.locator(".chat-history-sentinel").waitFor({ state: "detached" });
     const cursors = await page.evaluate(
       ({ key, deltaCursor }) => {
-        const gateway: ControlUiMockGateway = Reflect.get(window, "oControlUiE2eGateway");
+        const gateway: ControlUiMockGateway = Reflect.get(window, "aurotroneControlUiE2eGateway");
         return gateway
           .findRequests("chat.history", { sessionKey: key })
           .map((request) => Reflect.get(request.params ?? {}, "cursor"))

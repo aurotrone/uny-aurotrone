@@ -61,7 +61,7 @@ extension DashboardGatewayHealthTests {
             // The message lies; only the current document value is read.
             try await controller.webView.evaluateJavaScript("""
             window.__AUROTRONE_NATIVE_GATEWAY_HEALTH__.health = 'error';
-            window.webkit.messageHandlers.oGateways.postMessage({
+            window.webkit.messageHandlers.aurotroneGateways.postMessage({
               type: 'connection-state-changed', health: 'ok', id: 'profile:second'
             });
             true;
@@ -96,7 +96,7 @@ extension DashboardGatewayHealthTests {
             const frame = document.createElement('iframe');
             frame.id = 'health-frame';
             frame.srcdoc = `<script>
-              window.webkit.messageHandlers.oGateways.postMessage({type: 'connection-state-changed'});
+              window.webkit.messageHandlers.aurotroneGateways.postMessage({type: 'connection-state-changed'});
               parent.healthFrameSent = true;
             <\\/script>`;
             document.body.append(frame);
@@ -118,7 +118,7 @@ extension DashboardGatewayHealthTests {
             _ = try await controller.webView.callAsyncJavaScript(
                 """
                 window.__AUROTRONE_NATIVE_GATEWAY_HEALTH__ = {gatewayUrl, health: 'ok'};
-                window.webkit.messageHandlers.oGateways.postMessage({type: 'connection-state-changed'});
+                window.webkit.messageHandlers.aurotroneGateways.postMessage({type: 'connection-state-changed'});
                 """,
                 arguments: ["gatewayUrl": server.websocketURL("/control/").absoluteString],
                 in: nil,
@@ -239,7 +239,7 @@ extension DashboardGatewayHealthTests {
                 controller.notificationSourceID != sourceID
             }
             try await controller.webView.evaluateJavaScript("""
-            window.webkit.messageHandlers.oGateways.postMessage({
+            window.webkit.messageHandlers.aurotroneGateways.postMessage({
               type: 'connection-state-changed', health: 'ok'
             });
             true;

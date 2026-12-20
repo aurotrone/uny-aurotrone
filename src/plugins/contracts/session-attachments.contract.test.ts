@@ -1,7 +1,7 @@
 import * as fs from "node:fs/promises";
 import path from "node:path";
 import { FILE_TYPE_SNIFF_MAX_BYTES } from "@aurotrone/media-core/mime";
-import { registerTestPlugin } from "o/plugin-sdk/plugin-test-contracts";
+import { registerTestPlugin } from "aurotrone/plugin-sdk/plugin-test-contracts";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { createSilentPluginLogger } from "../../../test/helpers/mock-logger.js";
 import type { SessionEntry } from "../../config/sessions.js";
@@ -17,7 +17,7 @@ import { createPluginRegistry } from "../registry.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../runtime.js";
 import type { PluginRuntime } from "../runtime/types.js";
 import { createPluginRecord } from "../status.test-helpers.js";
-import type { OPluginApi } from "../types.js";
+import type { AurotronePluginApi } from "../types.js";
 import { seedPluginSessionEntry } from "./test-helpers/session-entry.js";
 
 const workflowMocks = vi.hoisted(() => ({
@@ -46,7 +46,7 @@ vi.mock("../../infra/outbound/message.js", () => ({
   sendMessage: workflowMocks.sendMessage,
 }));
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-session-attachments-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-session-attachments-");
 
 async function withSessionStore(
   run: (params: { stateDir: string; storePath: string; filePath: string }) => Promise<void>,
@@ -478,7 +478,7 @@ describe("plugin session attachments", () => {
           },
         } as unknown as PluginRuntime,
       });
-      let capturedApi: OPluginApi | undefined;
+      let capturedApi: AurotronePluginApi | undefined;
       registerTestPlugin({
         registry,
         config: registrationConfig,
@@ -545,7 +545,7 @@ describe("plugin session attachments", () => {
           },
         } as unknown as PluginRuntime,
       });
-      let capturedApi: OPluginApi | undefined;
+      let capturedApi: AurotronePluginApi | undefined;
       registerTestPlugin({
         registry,
         config: registrationConfig,

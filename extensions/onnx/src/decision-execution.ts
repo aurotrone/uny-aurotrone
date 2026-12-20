@@ -2,7 +2,7 @@ import type {
   DecisionEntry,
   DecisionQuestion,
   ProviderDecisionOutcome,
-} from "o/plugin-sdk/decisions";
+} from "aurotrone/plugin-sdk/decisions";
 import { findModel } from "./catalog.js";
 import { decodeOnnxDecisionResults, encodeOnnxDecisionInputs } from "./decision-codec.js";
 import { UnsupportedInputError } from "./models/types.js";

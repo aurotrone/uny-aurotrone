@@ -29,7 +29,7 @@ import {
   attachRuntimeConfigWriteApplication,
   createRuntimeConfigWriteApplication,
 } from "../../config/runtime-write-application.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolvePathViaExistingAncestorSync } from "../../infra/boundary-path.js";
 import { registerSecretValueForRedaction } from "../../logging/secret-redaction-registry.js";
 import { applyAuthProfileConfig } from "../../plugins/provider-auth-helpers.js";
@@ -45,7 +45,7 @@ import { allowProviderModelsInConfig } from "./auth-model-policy.js";
 import { loadValidConfigSnapshotOrThrow, updateConfig } from "./shared.js";
 
 export async function saveModelProviderApiKey(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   provider: string;
   apiKey: string;
   profileId?: string;
@@ -85,7 +85,7 @@ export async function saveModelProviderApiKey(params: {
       );
     }
   };
-  const configuredKey = (cfg: OConfig) => {
+  const configuredKey = (cfg: AurotroneConfig) => {
     const id = findNormalizedProviderKey(cfg.models?.providers, provider);
     const connection = id ? cfg.models?.providers?.[id] : undefined;
     if (connection?.auth && connection.auth !== "api-key") {
@@ -95,7 +95,7 @@ export async function saveModelProviderApiKey(params: {
     }
     return id;
   };
-  const configuredBinding = (cfg: OConfig, providerId: string) => {
+  const configuredBinding = (cfg: AurotroneConfig, providerId: string) => {
     const { providerConfig, ref } = resolveProviderConfigSecretInput(cfg, providerId);
     return ref ?? providerConfig?.apiKey;
   };

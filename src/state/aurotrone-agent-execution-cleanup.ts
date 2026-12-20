@@ -19,20 +19,20 @@ import {
   runSqliteWorkerStoreOperation,
 } from "../infra/sqlite-worker-store.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
-import type { OAgentDatabaseWorkerLeaseReceipt } from "./o-agent-db-lease.js";
-import { invalidateOAgentDatabaseValidation } from "./o-agent-db-validation-cache.js";
+import type { AurotroneAgentDatabaseWorkerLeaseReceipt } from "./aurotrone-agent-db-lease.js";
+import { invalidateAurotroneAgentDatabaseValidation } from "./aurotrone-agent-db-validation-cache.js";
 import type {
   AgentDatabaseFileExecutionIdentity,
   AgentDatabaseNativeStore,
-} from "./o-agent-execution-contract.js";
-import type { OStateWorkerContext } from "./o-state-worker-context.types.js";
-import { openOStateWorkerCleanupStore } from "./o-state-worker-store.js";
+} from "./aurotrone-agent-execution-contract.js";
+import type { AurotroneStateWorkerContext } from "./aurotrone-state-worker-context.types.js";
+import { openAurotroneStateWorkerCleanupStore } from "./aurotrone-state-worker-store.js";
 
 export async function cleanupRetiredAgentDatabaseLease(params: {
-  context: OStateWorkerContext;
+  context: AurotroneStateWorkerContext;
   stopped: Promise<void>;
   assertOwned(): void;
-  lease: OAgentDatabaseWorkerLeaseReceipt;
+  lease: AurotroneAgentDatabaseWorkerLeaseReceipt;
   readOpenRefused?: () => boolean;
   closed?: () => ReturnType<typeof readAgentDatabaseClosedReceipt>;
 }): Promise<void> {
@@ -49,14 +49,14 @@ export async function cleanupRetiredAgentDatabaseLease(params: {
   }
   params.assertOwned();
   if (!refusedBeforeAgentOpen) {
-    invalidateOAgentDatabaseValidation(params.lease.path, "execution cleanup");
+    invalidateAurotroneAgentDatabaseValidation(params.lease.path, "execution cleanup");
   }
   const context = {
     environment: params.context.environment,
     existingSchemaPath: params.context.existingSchemaPath,
     stateIntegrity: params.context.stateIntegrity,
   };
-  const store = await openOStateWorkerCleanupStore(
+  const store = await openAurotroneStateWorkerCleanupStore(
     params.lease.sharedStatePath,
     context,
     () => params.assertOwned(),
@@ -91,7 +91,7 @@ export async function cleanupRetiredAgentDatabaseLease(params: {
         admission: createSqliteWorkerOperationAdmission((request, grant) => {
           params.assertOwned();
           if (request.stage === "prepare" && request.facts === "agent-integrity-invalidated") {
-            invalidateOAgentDatabaseValidation(params.lease.path, "execution cleanup");
+            invalidateAurotroneAgentDatabaseValidation(params.lease.path, "execution cleanup");
           }
           grant();
         }),
@@ -111,7 +111,7 @@ export async function cleanupRetiredAgentDatabaseLease(params: {
 export function readAgentDatabaseClosedReceipt(
   receipt: SqliteWorkerCloseReceipt | undefined,
   identity: AgentDatabaseFileExecutionIdentity | undefined,
-  lease: OAgentDatabaseWorkerLeaseReceipt | undefined,
+  lease: AurotroneAgentDatabaseWorkerLeaseReceipt | undefined,
 ) {
   if (
     !receipt ||
@@ -154,14 +154,14 @@ async function publishAgentDatabaseCloseCheckpoint(
 
 export async function closeAgentDatabaseNativeGeneration(params: {
   pathname: string;
-  context: OStateWorkerContext;
+  context: AurotroneStateWorkerContext;
   processOwner: ReturnType<typeof captureGatewayStateOwner>;
   opening: Promise<AgentDatabaseNativeStore | undefined> | undefined;
   readOpenedStore: () => AgentDatabaseNativeStore | undefined;
   assertCleanupOwned: () => void;
   readRetirement(): {
     stopped: Promise<void> | undefined;
-    lease: OAgentDatabaseWorkerLeaseReceipt | undefined;
+    lease: AurotroneAgentDatabaseWorkerLeaseReceipt | undefined;
     readOpenRefused: (() => boolean) | undefined;
     closed: ReturnType<typeof readAgentDatabaseClosedReceipt>;
   };
@@ -233,7 +233,7 @@ async function finishAgentDatabaseRetirementAfterOwnershipLoss(
   errors: unknown[],
 ): Promise<void> {
   await stopped;
-  invalidateOAgentDatabaseValidation(pathname, "execution cleanup");
+  invalidateAurotroneAgentDatabaseValidation(pathname, "execution cleanup");
   const lockPath = resolveGatewayStateOwnerPath(stateDatabasePath);
   const replacement = await readFile(lockPath, "utf8").then(
     (raw) => {

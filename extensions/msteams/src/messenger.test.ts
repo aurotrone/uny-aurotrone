@@ -2,9 +2,9 @@ import dns from "node:dns/promises";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { PlatformMessageNotDispatchedError } from "o/plugin-sdk/error-runtime";
-import { resolvePreferredOTmpDir } from "o/plugin-sdk/temp-path";
-import { withServer } from "o/plugin-sdk/test-env";
+import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
+import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReplyPayload } from "../runtime-api.js";
 import { teamsMarkdownDeliveryCases } from "./format.test-fixtures.js";
@@ -63,7 +63,7 @@ function channelReference() {
   return { ...baseRef, conversation: { ...baseRef.conversation, conversationType: "channel" } };
 }
 async function withFile<T>(name: string, data: string | Buffer, run: (file: string) => Promise<T>) {
-  const dir = await mkdtemp(path.join(resolvePreferredOTmpDir(), "msteams-media-"));
+  const dir = await mkdtemp(path.join(resolvePreferredAurotroneTmpDir(), "msteams-media-"));
   try {
     const file = path.join(dir, name);
     await writeFile(file, data);
@@ -186,7 +186,7 @@ describe("msteams messenger", () => {
       "classifies preparation failure after sentFirst=%s",
       async (sentFirst) => {
         const sendActivity = vi.fn(async () => ({ id: "sent-first" }));
-        const missingPath = path.join(resolvePreferredOTmpDir(), "missing-msteams-file.txt");
+        const missingPath = path.join(resolvePreferredAurotroneTmpDir(), "missing-msteams-file.txt");
         const error = await send({
           context: { sendActivity },
           messages: [...(sentFirst ? [{ text: "first" }] : []), { mediaUrl: missingPath }],

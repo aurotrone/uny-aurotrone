@@ -20,7 +20,7 @@ import {
   resolveChannelAccountState,
   resolveUnavailableChannelAccountSnapshot,
 } from "../channels/status/account-state.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withGatewayNativeApprovalRuntime } from "../infra/approval-gateway-runtime-context.js";
 import type { GatewayNativeApprovalMethod } from "../infra/approval-gateway-runtime-methods.js";
 import type { GatewayNativeApprovalRuntime } from "../infra/approval-gateway-runtime.types.js";
@@ -119,7 +119,7 @@ type GatewayStartupTrace = {
 
 type ChannelManagerOptions = {
   scheduler: GatewayScheduler;
-  getRuntimeConfig: () => OConfig;
+  getRuntimeConfig: () => AurotroneConfig;
   getPluginRegistry: () => PluginRegistry;
   resolveGatewayContext?: GatewayContextResolver;
   channelLogs: Partial<Record<ChannelId, SubsystemLogger>>;
@@ -297,7 +297,7 @@ export function createChannelManager(opts: ChannelManagerOptions): ChannelManage
   const createAccountContext = (
     channelId: ChannelId,
     accountId: string,
-    cfg: OConfig,
+    cfg: AurotroneConfig,
     account: unknown,
     abortSignal: AbortSignal,
     scheduler: PluginServiceSchedulerV1,

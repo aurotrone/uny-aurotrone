@@ -11,7 +11,7 @@ import {
   registerRuntimeConfigWriteListener,
   setRuntimeConfigSnapshotRefreshHandler,
 } from "./runtime-snapshot.js";
-import type { OConfig } from "./types.js";
+import type { AurotroneConfig } from "./types.js";
 
 type IncludeReferenceFixture = {
   suiteRootTracker: Pick<ReturnType<typeof createSuiteTempRootTracker>, "make">;
@@ -141,7 +141,7 @@ export function registerIncludeReferencePreflightTest(fixture: IncludeReferenceF
   it("preflights the restored include payload with the current environment", async () => {
     const { pluginsPath, oldEntry, initialPluginsRaw, snapshot, writeOptions } =
       await referenceFixture(fixture, "include-restored-preflight");
-    const observedSources: OConfig[] = [];
+    const observedSources: AurotroneConfig[] = [];
 
     try {
       setRuntimeConfigSnapshotRefreshHandler({

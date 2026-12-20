@@ -6,7 +6,7 @@ import { ErrorCodes } from "../../../packages/gateway-protocol/src/index.js";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { createOperationalRunInstanceRef } from "../../agents/admitted-run-context.js";
 import { createTestOperatorAuthority } from "../../agents/admitted-run-context.test-support.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import * as nodeInvokePluginPolicy from "../node-invoke-plugin-policy.js";
 import { NodeRegistry, type NodeInvokeResult } from "../node-registry.js";
 import {
@@ -18,8 +18,8 @@ import {
   getNodeWakeStateSnapshot,
   resetNodeWakeStateForTest,
 } from "../node-wake-state.test-support.js";
-import { linkedAuro } from "../o-id/o-id.test-support.js";
-import { setOIdTunnelPrincipalLookup } from "../o-id/tunnel-principal.js";
+import { linkedAuro } from "../aurotrone-id/aurotrone-id.test-support.js";
+import { setAurotroneIdTunnelPrincipalLookup } from "../aurotrone-id/tunnel-principal.js";
 import { expectRecordFields, requireGatewayRecord } from "../test-helpers.assertions.js";
 import {
   bindNodeRegistry,
@@ -210,7 +210,7 @@ function directRegistration(nodeId: string) {
     nodeId,
     transport: "direct" as const,
     token: "abcd1234abcd1234abcd1234abcd1234",
-    topic: "ai.o.ios",
+    topic: "ai.aurotrone.ios",
     environment: "sandbox" as const,
     updatedAtMs: 1,
   };
@@ -223,7 +223,7 @@ function relayRegistration(nodeId: string) {
     relayHandle: "relay-handle-123",
     sendGrant: "send-grant-123",
     installationId: "install-123",
-    topic: "ai.o.ios",
+    topic: "ai.aurotrone.ios",
     environment: "production" as const,
     distribution: "official" as const,
     updatedAtMs: 1,
@@ -243,7 +243,7 @@ const DIRECT_APNS_RESULT = {
   ok: true,
   status: 200,
   tokenSuffix: "1234abcd",
-  topic: "ai.o.ios",
+  topic: "ai.aurotrone.ios",
   environment: "sandbox",
   transport: "direct",
 } as const;
@@ -268,7 +268,7 @@ function relayWake(nodeId: string, overrides: WakeResultOverrides = {}) {
     ok: true,
     status: 200,
     tokenSuffix: "abcd1234",
-    topic: "ai.o.ios",
+    topic: "ai.aurotrone.ios",
     environment: "production",
     transport: "relay",
     ...overrides,
@@ -431,8 +431,8 @@ async function pendingPayload(nodeId: string, commands = ["canvas.navigate"]) {
 
 describe("plugin surface refresh", () => {
   const origin = "http://127.0.0.1:18789";
-  const currentUrl = `${origin}/__o__/cap/current-token`;
-  const observedUrl = "https://gateway.example/__o__/cap/old-token";
+  const currentUrl = `${origin}/__aurotrone__/cap/current-token`;
+  const observedUrl = "https://gateway.example/__aurotrone__/cap/old-token";
 
   function surfaceClient() {
     return {
@@ -480,7 +480,7 @@ describe("plugin surface refresh", () => {
     const canvasUrl = requireString(urls.canvas, "canvas url");
     const url = new URL(canvasUrl);
     expect(url.origin).toBe(origin);
-    expect(url.pathname).toMatch(/^\/__o__\/cap\/.+/);
+    expect(url.pathname).toMatch(/^\/__aurotrone__\/cap\/.+/);
     expect(canvasUrl).not.toBe(currentUrl);
     expect(client.pluginSurfaceUrls.canvas).toBe(canvasUrl);
   });
@@ -1156,7 +1156,7 @@ describe("node.invoke APNs wake path", () => {
       vi.useFakeTimers();
       const nodeId = "policy-reload";
       directWake(nodeId);
-      const policy = (allow: boolean): OConfig => ({
+      const policy = (allow: boolean): AurotroneConfig => ({
         gateway: { nodes: { commands: { [allow ? "allow" : "deny"]: ["computer.act"] } } },
       });
       const admissionConfig = policy(initiallyAllowed);
@@ -1192,7 +1192,7 @@ describe("node.invoke APNs wake path", () => {
   );
 
   it("does not dispatch system.which when policy changes during final pairing validation", async () => {
-    let runtimeConfig: OConfig = {
+    let runtimeConfig: AurotroneConfig = {
       gateway: { nodes: { commands: { allow: ["system.which"] } } },
     };
     mocks.getRuntimeConfig.mockImplementation(() => runtimeConfig);
@@ -1334,7 +1334,7 @@ describe("node.invoke APNs wake path", () => {
           status,
           reason,
           tokenSuffix: "abcd1234",
-          topic: "ai.o.ios",
+          topic: "ai.aurotrone.ios",
           environment: "production",
           transport: "relay",
         },
@@ -1728,13 +1728,13 @@ describe("node.invoke APNs wake path", () => {
           "tunnel",
         ),
       ).toMatchObject({ ok: true });
-      setOIdTunnelPrincipalLookup(auro.authority.currentPeer);
+      setAurotroneIdTunnelPrincipalLookup(auro.authority.currentPeer);
       const principal = expectDefined(auro.authority.currentPeer(peerKey), "admitted member");
       const connection = new AbortController();
       const client = {
         ...createOperatorClient(),
         connectionSignal: connection.signal,
-        internal: { oIdPrincipal: principal },
+        internal: { aurotroneIdPrincipal: principal },
       };
       const revoked = await invokeForeground(nodeId, { client });
       const revokedId = requireGatewayRecord(

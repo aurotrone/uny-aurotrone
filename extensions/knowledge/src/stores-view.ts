@@ -1,4 +1,4 @@
-import type { FeatureOutput } from "o/plugin-sdk/feature-contract";
+import type { FeatureOutput } from "aurotrone/plugin-sdk/feature-contract";
 import type { FullOutputContract } from "./contract.js";
 import { t } from "./i18n/index.js";
 import { button, el } from "./page-dom.js";

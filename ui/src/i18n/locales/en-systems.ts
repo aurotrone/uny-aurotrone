@@ -29,7 +29,7 @@ const enSystems = {
     screenSharingNeeded: "Turn on Screen Sharing",
     desktopServerNeeded: "Set up a desktop server",
     desktopSetupAttention: "Screen sharing needs attention",
-    desktopSetupEnableHint: "Enable desktop access to view and control this device in O.",
+    desktopSetupEnableHint: "Enable desktop access to view and control this device in Aurotrone.",
     screenSharingSetupHint:
       "On this Mac, open System Settings → General → Sharing. Turn on Screen Sharing, or allow this account to Observe and Control in Remote Management, then check again.",
     desktopServerSetupHint:

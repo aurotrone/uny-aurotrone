@@ -13,7 +13,7 @@ const tempDirs: string[] = [];
 let pendingScan: ReturnType<typeof collectSourceFileContents> | undefined;
 
 async function sourceFixture(files: Record<string, string | Uint8Array>) {
-  const repoRoot = await mkdtemp(path.join(os.tmpdir(), "o-source-scan-"));
+  const repoRoot = await mkdtemp(path.join(os.tmpdir(), "aurotrone-source-scan-"));
   tempDirs.push(repoRoot);
   await mkdir(path.join(repoRoot, "src"));
   for (const [name, content] of Object.entries(files)) {

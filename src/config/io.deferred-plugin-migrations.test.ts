@@ -15,11 +15,11 @@ import {
 import { withPluginLifecycleLease } from "../plugins/plugin-lifecycle-lease.js";
 import { createPluginManifestRecordFixture } from "../plugins/plugin-metadata.test-support.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
 import { createCanonicalAgentConfigFixture } from "../test-utils/config-roster.js";
 import {
   hasDeferredPluginMigrationConfig,
@@ -31,7 +31,7 @@ import { readCurrentConfigForPolicyCheck, withCurrentConfigPolicyReader } from "
 import type { ConfigWriteOptions, ConfigIoFactoryOptions } from "./io.types.js";
 import { resolveSessionStoreCompatibilityAgentId } from "./legacy.default-agent-owner.js";
 import { replaceConfigFile } from "./mutate.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 import {
   validateConfigObjectRawWithPlugins,
   validateConfigObjectWithPlugins,
@@ -64,7 +64,7 @@ it("retains the authored canonical config key for a mixed-case migration owner",
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     cleanup();
   });
 });
@@ -85,7 +85,7 @@ const writeOptions = { skipPluginValidation: true, skipRuntimeSnapshotRefresh: t
 const repairOptions = { ...writeOptions, auditOrigin: "doctor" as const };
 
 function fixture(extraEnv: NodeJS.ProcessEnv = {}) {
-  const root = tempDirs.make("o-deferred-plugin-config-");
+  const root = tempDirs.make("aurotrone-deferred-plugin-config-");
   const configPath = path.join(root, "aurotrone.json");
   const env = {
     ...process.env,
@@ -142,7 +142,7 @@ it.each(["config", "worker", "transaction"] as const)(
         } else if (writer === "worker") {
           await recordPending([pendingPlugin]);
         } else {
-          runOStateWriteTransaction(
+          runAurotroneStateWriteTransaction(
             ({ db }) =>
               recordDeferredPluginMigrationsInTransaction(db, {
                 pending: [],
@@ -162,8 +162,8 @@ it("normal reads and writes never inspect deferred migration records", async () 
   const { configPath, env, readConfig, writeSource, recordPending, ioFor } = fixture();
   writeSource(gateway(18789));
   await recordPending([pendingPlugin]);
-  const databasePath = openOStateDatabase({ env }).path;
-  await closeOStateDatabaseAsync();
+  const databasePath = openAurotroneStateDatabase({ env }).path;
+  await closeAurotroneStateDatabaseAsync();
   {
     using db = new DatabaseSync(databasePath);
     db.prepare("UPDATE migration_runs SET report_json = ? WHERE id = ?").run(
@@ -217,8 +217,8 @@ it.each(["new", "stronger"])(
     expect(fs.existsSync(`${configPath}.bak`)).toBe(false);
     expect(readDeferredPluginMigrations({ env })).toEqual([stronger]);
 
-    const databasePath = openOStateDatabase({ env }).path;
-    await closeOStateDatabaseAsync();
+    const databasePath = openAurotroneStateDatabase({ env }).path;
+    await closeAurotroneStateDatabaseAsync();
     using contender = new DatabaseSync(databasePath);
     contender.exec("PRAGMA busy_timeout = 0");
     let publicationChecked = false;
@@ -383,7 +383,7 @@ it("Doctor supplies pending facts to preserve legacy inputs through repair write
   expect(admitted).toMatchObject({ valid: true, raw: JSON.stringify(source) });
   expect(fs.existsSync(env.AUROTRONE_STATE_DIR)).toBe(false);
   await recordPending([pending]);
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   const io = ioFor([pending]);
   const runtimeIo = ioFor();
   const snapshot = await io.readConfigFileSnapshot();
@@ -407,7 +407,7 @@ it("Doctor supplies pending facts to preserve legacy inputs through repair write
     [replacement, { explicitSetPaths: [[...pluginPath, "legacyRoot"]] }],
     [replacement, { auditOrigin: "config-rpc" }],
     [snapshot.sourceConfig, { unsetPaths: [pluginPath] }],
-  ] satisfies [OConfig, ConfigWriteOptions][]) {
+  ] satisfies [AurotroneConfig, ConfigWriteOptions][]) {
     await expect(io.writeConfigFile(config, { ...options, ...writeOptions })).rejects.toThrow(
       'Plugin "sample" data/settings upgrade is unfinished',
     );
@@ -418,7 +418,7 @@ it("Doctor supplies pending facts to preserve legacy inputs through repair write
   expect(readConfig()).toMatchObject({ ...source, ...gateway(18790) });
 
   await recordDeferredPluginMigrations({ env, pending: [], resolvedPluginIds: ["sample"] });
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   expect((await runtimeIo.readConfigFileSnapshot()).valid).toBe(false);
   await runtimeIo.writeConfigFile(
     {

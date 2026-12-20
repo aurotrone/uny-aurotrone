@@ -2,7 +2,7 @@ import CoreText
 import SwiftUI
 import UIKit
 
-enum OType {
+enum AurotroneType {
     // MARK: - Display — Red Hat Display
 
     static var title1: Font {

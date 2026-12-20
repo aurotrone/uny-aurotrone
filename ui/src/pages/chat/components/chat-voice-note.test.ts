@@ -33,7 +33,7 @@ describe("incoming audio presentation", () => {
         { container },
       );
       onTestFinished(view.unmount);
-      const player = container.querySelector("o-chat-audio-player");
+      const player = container.querySelector("aurotrone-chat-audio-player");
       expect(player).toMatchObject({
         voiceNote: isVoiceNote === true,
         serverDurationMs: 8000,
@@ -59,7 +59,7 @@ describe("incoming audio presentation", () => {
     onTestFinished(view.unmount);
     expect(view.container.querySelector(".chat-assistant-attachment-card--compact")).not.toBeNull();
     expect(
-      view.container.querySelector("o-chat-audio-player, o-chat-video-player"),
+      view.container.querySelector("aurotrone-chat-audio-player, aurotrone-chat-video-player"),
     ).toBeNull();
   });
 });

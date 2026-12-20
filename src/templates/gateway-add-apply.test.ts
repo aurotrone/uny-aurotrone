@@ -3,7 +3,7 @@ import type {
   TemplateConfiguredAccess,
   TemplateLifecyclePlanResult,
 } from "../../packages/gateway-protocol/src/schema/templates.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { StatelessTemplateAddOptions } from "./add-stateless.js";
 import { TemplateAddMutationError } from "./add.js";
 import { TemplatesDisabledError } from "./availability.js";
@@ -34,7 +34,7 @@ const mocks = vi.hoisted(() => ({
 // mock-isolation: Add receives a fixed Template source without contacting AuroHub.
 vi.mock("./aurohub-source.js", () => ({ withResolvedAuroHubSource: mocks.resolve }));
 // mock-isolation: Lease acquisition is controlled to test Add admission boundaries.
-vi.mock("../state/o-state-lease.js", () => ({ withOStateLeaseAsync: mocks.lease }));
+vi.mock("../state/aurotrone-state-lease.js", () => ({ withAurotroneStateLeaseAsync: mocks.lease }));
 // mock-isolation: Plugin lease acquisition must be observable without a live owner.
 vi.mock("../plugins/plugin-lifecycle-lease.js", () => ({
   withPluginLifecycleLeaseAsync: mocks.pluginLease,
@@ -104,7 +104,7 @@ const reviewedAccess: TemplateConfiguredAccess = {
   unresolved: ["runtime-tools"],
 };
 const projected: TemplateLifecyclePlanResult = {
-  schemaVersion: "o.templatesGatewayPlan.v1",
+  schemaVersion: "aurotrone.templatesGatewayPlan.v1",
   operation: "add",
   planIntegrity: "sha256:reviewed",
   target: { agentId: "workflow-operator" },
@@ -126,8 +126,8 @@ const skillReview = {
   riskWarning: "This skill requires review before installation.",
   reviewToken: "sha256:skill-review",
 };
-const config: OConfig = { gateway: { controlUi: { experimental: { templates: true } } } };
-const templatesOff: OConfig = {
+const config: AurotroneConfig = { gateway: { controlUi: { experimental: { templates: true } } } };
+const templatesOff: AurotroneConfig = {
   gateway: { controlUi: { experimental: { templates: false } } },
 };
 
@@ -145,7 +145,7 @@ function applyInput(overrides: Partial<ApplyInput> = {}) {
 
 const applyReviewed = () => applyTemplateAddForGateway(applyInput());
 
-function usePolicy(getCurrentConfig: () => OConfig) {
+function usePolicy(getCurrentConfig: () => AurotroneConfig) {
   mocks.readPolicy.mockImplementation(async () => getCurrentConfig());
   mocks.policyReader.mockImplementation(
     async (_options: unknown, run: (get: typeof getCurrentConfig) => Promise<unknown>) =>
@@ -214,8 +214,8 @@ beforeEach(() => {
 
 describe("Gateway Template Add application", () => {
   it("allocates distinct numbered agents for concurrent direct Adds", async () => {
-    const entries: NonNullable<OConfig["agents"]>["entries"] = {};
-    const currentConfig: OConfig = { ...config, agents: { entries } };
+    const entries: NonNullable<AurotroneConfig["agents"]>["entries"] = {};
+    const currentConfig: AurotroneConfig = { ...config, agents: { entries } };
     const pendingLeases = new Map<string, Promise<void>>();
     mocks.lease.mockImplementation(
       async (
@@ -397,7 +397,7 @@ describe("Gateway Template Add application", () => {
   });
 
   it("rejects changed configured access before persisting the Template", async () => {
-    const changedConfig: OConfig = { ...config, tools: { deny: ["web_fetch"] } };
+    const changedConfig: AurotroneConfig = { ...config, tools: { deny: ["web_fetch"] } };
     const input = applyInput();
     let onDisk = config;
     enterPluginLease(() => {
@@ -409,7 +409,7 @@ describe("Gateway Template Add application", () => {
         _plan: TemplateAddPlan,
         _source: typeof source,
         _trust: AuroHubTemplateTrust,
-        current: OConfig,
+        current: AurotroneConfig,
       ) => (current === config ? projected : { ...projected, planIntegrity: "sha256:changed" }),
     );
 
@@ -452,7 +452,7 @@ describe("Gateway Template Add application", () => {
   it("checks full access before config commit and actual agent access afterward", async () => {
     await applyReviewed();
     const { assertReviewedConfig } = mocks.apply.mock.calls[0]![1] as {
-      assertReviewedConfig: (config: OConfig, phase?: "after-agent-commit") => void;
+      assertReviewedConfig: (config: AurotroneConfig, phase?: "after-agent-commit") => void;
     };
     expect(assertReviewedConfig).toBeTypeOf("function");
     expect(() => assertReviewedConfig(config)).not.toThrow();
@@ -470,7 +470,7 @@ describe("Gateway Template Add application", () => {
       operation: "add",
     });
 
-    const committedConfig: OConfig = {
+    const committedConfig: AurotroneConfig = {
       agents: { entries: { "workflow-operator": {} } },
     };
     mocks.configuredAccess.mockReturnValueOnce({
@@ -514,7 +514,7 @@ describe("Gateway Template Add application", () => {
       plan,
       expect.objectContaining({ getCurrentConfig: expect.any(Function) }),
     );
-    const options = mocks.apply.mock.calls[0]?.[1] as { getCurrentConfig: () => OConfig };
+    const options = mocks.apply.mock.calls[0]?.[1] as { getCurrentConfig: () => AurotroneConfig };
     expect(options.getCurrentConfig()).toBe(config);
   });
 

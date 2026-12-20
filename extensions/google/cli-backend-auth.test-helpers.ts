@@ -76,7 +76,7 @@ export function buildGeminiIsolatedPrepareContext(workspaceDir: string): GeminiP
     workspaceDir,
     provider: "google-gemini-cli",
     modelId: "gemini-3.1-flash-preview",
-    toolAvailability: { native: [], Aurotrone: [] },
+    toolAvailability: { native: [], openAuro: [] },
     isolatedCompletionModelId: "gemini-3.1-flash-preview",
     isolatedCompletionSystemPrompt: "Return only JSON.",
   };

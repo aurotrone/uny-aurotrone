@@ -4,7 +4,7 @@ import type { ModelContextTokenProjection } from "../../agents/context-resolutio
 import type { BlockReplyChunking } from "../../agents/embedded-agent-block-chunker.js";
 import type { ChannelId } from "../../channels/plugins/types.public.js";
 import type { SessionEntry, SessionScope } from "../../config/sessions.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { SessionMemoryTranscript } from "../../hooks/bundled/session-memory/capture.js";
 import type { PluginCommandContext } from "../../plugins/types.js";
 import type { ExplicitSkillSelection, SkillCommandSpec } from "../../skills/types.js";
@@ -46,7 +46,7 @@ export type CommandContext = {
 export type HandleCommandsParams = {
   ctx: MsgContext;
   rootCtx?: MsgContext;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   command: CommandContext;
   agentId: string;
   agentDir?: string;

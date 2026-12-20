@@ -5,7 +5,7 @@ import { pluginControlUiPathGlob } from "./vitest.ui-paths.mjs";
 
 type ExtensionVitestConfigOptions = {
   fileParallelism?: boolean;
-  includeORuntimeSetup?: boolean;
+  includeAurotroneRuntimeSetup?: boolean;
   isolate?: boolean;
   pool?: "forks" | "threads";
 };

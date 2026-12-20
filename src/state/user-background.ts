@@ -4,11 +4,11 @@ import type {
   UsersBackgroundUploadParams,
 } from "../../packages/gateway-protocol/src/schema/users-background.js";
 import { createSqliteWorkerOperationAdmission } from "../infra/sqlite-worker-operation-admission.js";
-import { executeExistingOStateRead } from "./o-state-db-readonly.js";
-import type { OStateDatabaseOptions } from "./o-state-db.js";
-import { captureOStateWorkerContext } from "./o-state-worker-context.js";
-import type { OStateWorkerContext } from "./o-state-worker-context.types.js";
-import { runOStateWorkerOperation } from "./o-state-worker-store.js";
+import { executeExistingAurotroneStateRead } from "./aurotrone-state-db-readonly.js";
+import type { AurotroneStateDatabaseOptions } from "./aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "./aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "./aurotrone-state-worker-context.types.js";
+import { runAurotroneStateWorkerOperation } from "./aurotrone-state-worker-store.js";
 import { normalizeUserBackgroundImage } from "./user-background-image.js";
 import type {
   UserBackgroundReadCommand,
@@ -19,20 +19,20 @@ import {
   captureUserPreferenceRead,
 } from "./user-preferences-publication.js";
 
-export type UserBackgroundOptions = OStateDatabaseOptions & {
+export type UserBackgroundOptions = AurotroneStateDatabaseOptions & {
   assertCurrent?: () => void;
   signal?: AbortSignal;
 };
 
 async function readBackground<Command extends UserBackgroundReadCommand>(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   command: Command,
   options: UserBackgroundOptions,
 ) {
   options.signal?.throwIfAborted();
   options.assertCurrent?.();
   const isCurrent = await captureUserPreferenceRead(context.admission);
-  const reply = await executeExistingOStateRead(
+  const reply = await executeExistingAurotroneStateRead(
     { path: context.admission.databasePath, env: context.environment },
     command,
     { context, current: true, signal: options.signal },
@@ -47,7 +47,7 @@ export async function getUserBackground(
   options: UserBackgroundOptions = {},
 ): Promise<UsersBackgroundResult> {
   const { reply } = await readBackground(
-    captureOStateWorkerContext(options),
+    captureAurotroneStateWorkerContext(options),
     {
       type: "userBackground.snapshot",
       profileId,
@@ -66,7 +66,7 @@ export async function getUserBackgroundImage(
   options: UserBackgroundOptions & { includeBytes?: boolean } = {},
 ) {
   const { reply, isCurrent } = await readBackground(
-    captureOStateWorkerContext(options),
+    captureAurotroneStateWorkerContext(options),
     {
       type: "userBackground.image",
       profileId,
@@ -87,7 +87,7 @@ async function mutateBackground(
   imageBase64: string | undefined,
   options: UserBackgroundOptions,
 ): Promise<UsersBackgroundResult> {
-  const context = captureOStateWorkerContext(options);
+  const context = captureAurotroneStateWorkerContext(options);
   const { reply } = await readBackground(
     context,
     { type: "userBackground.snapshot", profileId },
@@ -112,7 +112,7 @@ async function mutateBackground(
   });
   try {
     const mutation: UserBackgroundWriteInput = { profileId, expected: input, image };
-    return await runOStateWorkerOperation(
+    return await runAurotroneStateWorkerOperation(
       context,
       (scope) => scope.execute({ type: "userBackground.write", input: mutation }),
       {

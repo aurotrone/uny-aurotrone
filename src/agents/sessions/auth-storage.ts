@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import { dirname } from "node:path";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { warnPluginSdkDeprecation } from "../../plugins/sdk-deprecation.js";
 import { getAgentDir } from "../config.js";
 import { AuthStorage as CoreAuthStorage } from "./auth-storage.core.js";
@@ -32,12 +32,12 @@ const forAgentAsync = CoreAuthStorage.forAgentAsync;
 
 export const AuthStorage = Object.assign(CoreAuthStorage, {
   /** @deprecated Use forAgentAsync. Supported through 2026-12-31. Removal in the first January 2027 stable release. */
-  forAgent(agentDir: string = getAgentDir(), config?: OConfig): AuthStorage {
+  forAgent(agentDir: string = getAgentDir(), config?: AurotroneConfig): AuthStorage {
     return forAgent(agentDir, config);
   },
   async forAgentAsync(
     agentDir: string = getAgentDir(),
-    config?: OConfig,
+    config?: AurotroneConfig,
   ): Promise<AuthStorage> {
     return forAgentAsync(agentDir, config);
   },

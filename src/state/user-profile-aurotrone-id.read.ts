@@ -3,24 +3,24 @@ import { GATEWAY_OWNER_PROFILE_ID } from "../../packages/gateway-protocol/src/sc
 import { executeSqliteQuerySync } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { runSqliteReadSnapshotSync } from "../infra/sqlite-transaction.js";
-import { tableExists } from "./o-state-db-schema-helpers.js";
+import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
 import { delegatedProfileProvider } from "./user-profile-delegation.js";
 import {
-  AurotroneIdInvitePlaceholderProvider,
-  AurotroneIdProfileProvider,
-  type OIdUserProfiles,
-} from "./user-profile-o-id.types.js";
+  openAuroIdInvitePlaceholderProvider,
+  openAuroIdProfileProvider,
+  type AurotroneIdUserProfiles,
+} from "./user-profile-aurotrone-id.types.js";
 import { userProfilesDb } from "./user-profiles-internal.js";
 import type { WorkerOperationHandlers } from "./worker-operation-registry.js";
 
-export function readOIdDisplayEmail(value: string | null): string | null {
+export function readAurotroneIdDisplayEmail(value: string | null): string | null {
   if (value === null) {
     return null;
   }
   try {
     const metadata: unknown = JSON.parse(value);
     return isRecord(metadata) &&
-      metadata.kind === "o-id-display" &&
+      metadata.kind === "aurotrone-id-display" &&
       typeof metadata.email === "string"
       ? metadata.email
       : null;
@@ -29,10 +29,10 @@ export function readOIdDisplayEmail(value: string | null): string | null {
   }
 }
 
-export function readOIdUserProfilesInDatabase(
+export function readAurotroneIdUserProfilesInDatabase(
   db: EngineConnection,
   accountIds: readonly string[],
-): OIdUserProfiles {
+): AurotroneIdUserProfiles {
   if (
     accountIds.length === 0 ||
     !tableExists(db, "user_profile_identities") ||
@@ -47,7 +47,7 @@ export function readOIdUserProfilesInDatabase(
       kysely
         .selectFrom("user_profile_identities")
         .select(["subject", "profile_id", "verified_email_json"])
-        .where("provider", "=", AurotroneIdProfileProvider)
+        .where("provider", "=", openAuroIdProfileProvider)
         .where("subject", "in", [...new Set(accountIds)]),
     ).rows;
     if (!identities.length) {
@@ -78,7 +78,7 @@ export function readOIdUserProfilesInDatabase(
                 {
                   id: profile.id,
                   displayName: profile.display_name,
-                  email: readOIdDisplayEmail(identity.verified_email_json),
+                  email: readAurotroneIdDisplayEmail(identity.verified_email_json),
                 },
               ],
             ]
@@ -88,7 +88,7 @@ export function readOIdUserProfilesInDatabase(
   });
 }
 
-export function readOIdLinkedProfileInDatabase(
+export function readAurotroneIdLinkedProfileInDatabase(
   db: EngineConnection,
   accountId: string,
 ): { profileId: string; updatedAt: number } | null {
@@ -102,7 +102,7 @@ export function readOIdLinkedProfileInDatabase(
       kysely
         .selectFrom("user_profile_identities")
         .select("profile_id")
-        .where("provider", "=", AurotroneIdProfileProvider)
+        .where("provider", "=", openAuroIdProfileProvider)
         .where("subject", "=", accountId),
     ).rows[0];
     if (!identity) {
@@ -122,7 +122,7 @@ export function readOIdLinkedProfileInDatabase(
   });
 }
 
-export function readOIdProfileLinksInDatabase(
+export function readAurotroneIdProfileLinksInDatabase(
   db: EngineConnection,
   profileIds: readonly string[],
 ): Array<{ profileId: string; accountId: string; email: string | null }> {
@@ -134,29 +134,29 @@ export function readOIdProfileLinksInDatabase(
     userProfilesDb(db)
       .selectFrom("user_profile_identities")
       .select(["profile_id", "subject", "verified_email_json"])
-      .where("provider", "=", AurotroneIdProfileProvider)
+      .where("provider", "=", openAuroIdProfileProvider)
       .where("profile_id", "in", [...profileIds])
       .orderBy("created_at"),
   ).rows.map((identity) => ({
     profileId: identity.profile_id,
     accountId: identity.subject,
-    email: readOIdDisplayEmail(identity.verified_email_json),
+    email: readAurotroneIdDisplayEmail(identity.verified_email_json),
   }));
 }
 
-export function readOIdLinksOfProfileInDatabase(
+export function readAurotroneIdLinksOfProfileInDatabase(
   db: EngineConnection,
   profileId: string,
 ): Array<{ accountId: string; email: string | null }> {
-  return readOIdProfileLinksInDatabase(db, [profileId]).map(({ accountId, email }) => ({
+  return readAurotroneIdProfileLinksInDatabase(db, [profileId]).map(({ accountId, email }) => ({
     accountId,
     email,
   }));
 }
 
-export const AurotroneIdUserProfileReadOperations = {
-  "userProfiles.AurotroneId.inviteCandidates": (_input: Record<string, never>, db) => ({
-    type: "userProfiles.AurotroneId.inviteCandidates" as const,
+export const openAuroIdUserProfileReadOperations = {
+  "userProfiles.openAuroId.inviteCandidates": (_input: Record<string, never>, db) => ({
+    type: "userProfiles.openAuroId.inviteCandidates" as const,
     profiles:
       !tableExists(db, "user_profiles") || !tableExists(db, "user_profile_identities")
         ? []
@@ -175,8 +175,8 @@ export const AurotroneIdUserProfileReadOperations = {
                       .select("profile_id")
                       .whereRef("profile_id", "=", "user_profiles.id")
                       .where("provider", "in", [
-                        AurotroneIdProfileProvider,
-                        AurotroneIdInvitePlaceholderProvider,
+                        openAuroIdProfileProvider,
+                        openAuroIdInvitePlaceholderProvider,
                         delegatedProfileProvider,
                       ]),
                   ),
@@ -186,16 +186,16 @@ export const AurotroneIdUserProfileReadOperations = {
               .orderBy("id"),
           ).rows,
   }),
-  "userProfiles.AurotroneId.read": ({ accountIds }: { accountIds: readonly string[] }, db) => ({
-    type: "userProfiles.AurotroneId.read" as const,
-    profiles: readOIdUserProfilesInDatabase(db, accountIds),
+  "userProfiles.openAuroId.read": ({ accountIds }: { accountIds: readonly string[] }, db) => ({
+    type: "userProfiles.openAuroId.read" as const,
+    profiles: readAurotroneIdUserProfilesInDatabase(db, accountIds),
   }),
-  "userProfiles.AurotroneId.linkedProfile": ({ accountId }: { accountId: string }, db) => ({
-    type: "userProfiles.AurotroneId.linkedProfile" as const,
-    profile: readOIdLinkedProfileInDatabase(db, accountId),
+  "userProfiles.openAuroId.linkedProfile": ({ accountId }: { accountId: string }, db) => ({
+    type: "userProfiles.openAuroId.linkedProfile" as const,
+    profile: readAurotroneIdLinkedProfileInDatabase(db, accountId),
   }),
-  "userProfiles.AurotroneId.linksOf": ({ profileId }: { profileId: string }, db) => ({
-    type: "userProfiles.AurotroneId.linksOf" as const,
-    links: readOIdLinksOfProfileInDatabase(db, profileId),
+  "userProfiles.openAuroId.linksOf": ({ profileId }: { profileId: string }, db) => ({
+    type: "userProfiles.openAuroId.linksOf" as const,
+    links: readAurotroneIdLinksOfProfileInDatabase(db, profileId),
   }),
 } satisfies WorkerOperationHandlers<EngineConnection>;

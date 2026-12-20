@@ -1,5 +1,5 @@
 import XCTest
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @MainActor
 final class ChatMarkdownReaderBlockKeyTests: XCTestCase {

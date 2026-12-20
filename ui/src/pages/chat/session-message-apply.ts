@@ -36,7 +36,7 @@ export function applySessionMessagePayload(
   const event = asNonArrayRecord(payload);
   const sourceMessage = event.message;
   const sourceRecord = asNonArrayRecord(sourceMessage);
-  const sourceMetadata = asNonArrayRecord(sourceRecord["__o"]);
+  const sourceMetadata = asNonArrayRecord(sourceRecord["__aurotrone"]);
   const incoming = readSessionMessageIdentity(sourceMessage, event);
   if (!incoming) {
     return;
@@ -89,7 +89,7 @@ export function applySessionMessagePayload(
       }
       assistantOwnerRunId = isAssistant ? ownerRunId : null;
       if (!ownerRunId) {
-        const deliveryMirror = asNonArrayRecord(sourceRecord.oDeliveryMirror);
+        const deliveryMirror = asNonArrayRecord(sourceRecord.aurotroneDeliveryMirror);
         if (
           !isAssistant ||
           source.activeRunId ||
@@ -114,7 +114,7 @@ export function applySessionMessagePayload(
   }
   const message = {
     ...sourceRecord,
-    __o: {
+    __aurotrone: {
       ...sourceMetadata,
       ...(incoming.id ? { id: incoming.id } : {}),
       ...(incoming.idempotencyKey ? { idempotencyKey: incoming.idempotencyKey } : {}),

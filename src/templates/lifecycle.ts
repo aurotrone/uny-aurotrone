@@ -128,9 +128,9 @@ export async function buildTemplateAddPlan(params: {
   }
   const existingAgentIds = new Set(context.existingAgentIds ?? []);
   const agentBlocked = existingAgentIds.has(finalId);
-  const AurotroneAgentSettings = params.manifest.agent;
-  const { heartbeat: _heartbeat, model: preferredModel, ...agentSettings } = AurotroneAgentSettings;
-  const persistedOAgentSettings = materializeTemplateToolProfile(agentSettings);
+  const openAuroAgentSettings = params.manifest.agent;
+  const { heartbeat: _heartbeat, model: preferredModel, ...agentSettings } = openAuroAgentSettings;
+  const persistedAurotroneAgentSettings = materializeTemplateToolProfile(agentSettings);
   const appliedModel = preferredModel
     ? await context.resolvePreferredModel?.(preferredModel, finalId)
     : undefined;
@@ -149,7 +149,7 @@ export async function buildTemplateAddPlan(params: {
   const agentConfig: TemplateAddPlan["agent"]["config"] = {
     ...templateOwnedAgentConfig({
       ...agentSettings,
-      ...persistedOAgentSettings,
+      ...persistedAurotroneAgentSettings,
       ...(copyNumber > 1 && copyNameBase ? { name: `${copyNameBase} ${copyNumber}` } : {}),
       id: finalId,
       workspace,
@@ -173,7 +173,7 @@ export async function buildTemplateAddPlan(params: {
     details: { ...agentConfig, expectedState: "absent" },
     blocked: agentBlocked || agentIdBlocker !== undefined,
   });
-  const agentCapability = templateAgentCapabilityChange(finalId, AurotroneAgentSettings);
+  const agentCapability = templateAgentCapabilityChange(finalId, openAuroAgentSettings);
   if (agentCapability) {
     capabilityChanges.push(agentCapability);
   }
@@ -665,7 +665,7 @@ export async function buildTemplateAddPlan(params: {
 
   planTemplatePortableAutomation({
     actions,
-    heartbeat: AurotroneAgentSettings.heartbeat,
+    heartbeat: openAuroAgentSettings.heartbeat,
     content: pendingWorkspaceFiles.find((pending) => pending.action.id === "HEARTBEAT.md")?.content,
     config: context.config ?? {},
     agentId: finalId,

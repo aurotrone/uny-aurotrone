@@ -4,8 +4,8 @@ const asyncHooks =
   typeof process === "undefined" ? undefined : process.getBuiltinModule?.("node:async_hooks");
 const detachedAsyncContext = asyncHooks
   ? resolveGlobalSingleton(
-      Symbol.for("o.detachedAsyncContext"),
-      () => new asyncHooks.AsyncResource("o.detached-async-context"),
+      Symbol.for("aurotrone.detachedAsyncContext"),
+      () => new asyncHooks.AsyncResource("aurotrone.detached-async-context"),
     )
   : undefined;
 

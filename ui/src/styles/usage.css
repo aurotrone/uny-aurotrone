@@ -1855,7 +1855,7 @@
 }
 
 @media (max-width: 640px) {
-  o-usage-page .content-header.hub-page-header--untabbed {
+  aurotrone-usage-page .content-header.hub-page-header--untabbed {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas: "title actions";
     align-items: start;
@@ -1891,7 +1891,7 @@
     margin-inline-end: auto;
   }
 
-  .usage-toolbar__row .agent-scope-control o-agent-select {
+  .usage-toolbar__row .agent-scope-control aurotrone-agent-select {
     min-width: 96px;
   }
 
@@ -2055,7 +2055,7 @@
     align-items: start;
   }
 
-  .session-detail-header > o-tooltip,
+  .session-detail-header > aurotrone-tooltip,
   .session-detail-header .session-detail-close {
     grid-area: 1 / 2;
   }

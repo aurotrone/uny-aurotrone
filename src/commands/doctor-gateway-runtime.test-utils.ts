@@ -1,5 +1,5 @@
 import { expect, it, vi, type Mock } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type { DaemonRuntimePinSnapshot } from "../daemon/runtime-pin-types.js";
 import type { ServiceConfigAudit } from "../daemon/service-audit.js";
 import { withEnvAsync } from "../test-utils/env.js";
@@ -49,7 +49,7 @@ type RuntimePinTestContext = {
     needsNodeRuntimeMigration: Mock;
     install: Mock;
   };
-  runRepair: (config: OConfig) => Promise<void>;
+  runRepair: (config: AurotroneConfig) => Promise<void>;
   createRecommendedServiceAudit: (code: string, message: string) => ServiceConfigAudit;
 };
 
@@ -66,7 +66,7 @@ export function registerDoctorRuntimePinTests({
     "repairs the recorded $runtime runtime with no system replacement (supported=$supported)",
     async ({ runtime, runtimePath, supported }) => {
       const command = {
-        programArguments: [runtimePath, "/usr/local/bin/o", "gateway", "--port", "18789"],
+        programArguments: [runtimePath, "/usr/local/bin/aurotrone", "gateway", "--port", "18789"],
         environment: {},
       };
       mocks.readCommand.mockResolvedValue(command);
@@ -115,7 +115,7 @@ export function registerDoctorRuntimePinTests({
       pin: { runtime: "node", path: pin },
     });
     const command = {
-      programArguments: [pin, "/usr/local/bin/o", "gateway", "--port", "18789"],
+      programArguments: [pin, "/usr/local/bin/aurotrone", "gateway", "--port", "18789"],
       environment: {},
     };
     mocks.readCommand.mockResolvedValue(command);
@@ -143,7 +143,7 @@ export function registerDoctorRuntimePinTests({
   it.each([undefined, ""])(
     "handles an inactive Bun pin when the wrapper invocation value is %s",
     async (wrapperOverride) => {
-      const wrapper = "/usr/local/bin/o-doppler";
+      const wrapper = "/usr/local/bin/aurotrone-doppler";
       const pin = "/opt/pinned/bun";
       pinSnapshotMock.mockReturnValue({
         revision: "prior",

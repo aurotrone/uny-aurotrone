@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import { DEFAULT_ACCOUNT_ID } from "o/plugin-sdk/routing";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/routing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   inspectNextcloudTalkAccount,

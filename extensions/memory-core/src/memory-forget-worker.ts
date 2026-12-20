@@ -1,11 +1,11 @@
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import { resolveRuntimeWorkerUrl } from "o/plugin-sdk/process-runtime";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { resolveRuntimeWorkerUrl } from "aurotrone/plugin-sdk/process-runtime";
 import {
-  openOAgentSqliteWorkerStoreV2,
-  resolveOAgentSqlitePath,
-  type OAgentDatabaseExecution,
+  openAurotroneAgentSqliteWorkerStoreV2,
+  resolveAurotroneAgentSqlitePath,
+  type AurotroneAgentDatabaseExecution,
   type SqliteWorkerStore,
-} from "o/plugin-sdk/sqlite-runtime";
+} from "aurotrone/plugin-sdk/sqlite-runtime";
 import type {
   MemoryEntryOriginBinding,
   MemoryEntryOriginOperations,
@@ -17,14 +17,14 @@ const loadEntrypoints = createLazyRuntimeModule(
 );
 
 export async function withMemoryForgetWorker<T>(
-  options: Parameters<typeof openOAgentSqliteWorkerStoreV2>[0],
-  execution: OAgentDatabaseExecution,
+  options: Parameters<typeof openAurotroneAgentSqliteWorkerStoreV2>[0],
+  execution: AurotroneAgentDatabaseExecution,
   input: Extract<MemoryEntryOriginBinding, { kind: "forget" }>,
   operation: (scope: Pick<SqliteWorkerStore<MemoryEntryOriginOperations>, "execute">) => Promise<T>,
 ): Promise<T> {
   const { memoryCpuProcessEntrypoints } = await loadEntrypoints();
   const assertCurrent = () => execution.assertCurrent();
-  const worker = await openOAgentSqliteWorkerStoreV2<MemoryEntryOriginOperations>(
+  const worker = await openAurotroneAgentSqliteWorkerStoreV2<MemoryEntryOriginOperations>(
     options,
     { version: 2, assertCurrent },
     {
@@ -35,7 +35,7 @@ export async function withMemoryForgetWorker<T>(
   try {
     await worker.prepare();
     return await withMemoryIndexGeneration(
-      resolveOAgentSqlitePath(options),
+      resolveAurotroneAgentSqlitePath(options),
       "mutation",
       () => worker.run(operation, assertCurrent),
     );

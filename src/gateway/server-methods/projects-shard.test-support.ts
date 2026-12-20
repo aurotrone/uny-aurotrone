@@ -3,7 +3,7 @@ import path from "node:path";
 import { expect } from "vitest";
 import { sha256HexPrefixCore } from "../../infra/crypto-digest.js";
 import { registerClonedProjectRegistry } from "../../projects/project-registry.test-support.js";
-import type { OTestState } from "../../test-utils/o-test-state.js";
+import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { initializeRepository, invokeProjectMethod } from "./projects.test-support.js";
 
 export const projectConfig = (workspace: string) => ({
@@ -39,7 +39,7 @@ export async function expectCheckoutInUse(
   await expect(fs.stat(repo)).resolves.toBeDefined();
 }
 
-export async function clonedProject(state: OTestState, name: string, displayName: string) {
+export async function clonedProject(state: AurotroneTestState, name: string, displayName: string) {
   const originUrl = `https://github.com/acme/${name}.git`;
   const fingerprint = sha256HexPrefixCore(originUrl, 16);
   const repo = await initializeRepository(

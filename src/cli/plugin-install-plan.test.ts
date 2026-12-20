@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { installedPluginRoot } from "o/plugin-sdk/test-fixtures";
+import { installedPluginRoot } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import {
@@ -71,11 +71,11 @@ describe("plugin install plan helpers", () => {
 
   it("trusts exact official external npm packages without remapping the spec", () => {
     const result = resolveCatalogOfficialExternalNpmPackageTrust(
-      "@wecom/wecom-o-plugin@2026.7.2",
+      "@wecom/wecom-aurotrone-plugin@2026.7.2",
     );
 
     expect(result).toEqual({
-      pluginId: "wecom-o-plugin",
+      pluginId: "wecom-aurotrone-plugin",
       expectedIntegrity:
         "sha512-7kqdBIOF3SgDDoBoFtO6jxnxofbYSgbKdxZDNabD0y0jg2xKcVqlXZOOJ9+XQho/QOtIFrnRH2IRnPukFEYwJg==",
       trustedSourceLinkedOfficialInstall: true,

@@ -6,7 +6,7 @@ import { resolveServiceManagerEnv } from "../daemon/service-process-env.js";
 import { isChildProcessTreeAlive } from "../process/child-process-tree.js";
 import { executeSqliteQuerySync } from "./kysely-sync.js";
 import type { SqliteTransactionOptions } from "./sqlite-transaction.js";
-import { resolvePreferredOTmpDir } from "./tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "./tmp-aurotrone-dir.js";
 import { createManagedHandoffBootIdentityReader } from "./update-managed-service-handoff-boot.js";
 import { createManagedHandoffCancellation } from "./update-managed-service-handoff-cancellation.js";
 import {
@@ -73,9 +73,9 @@ export type {
 export function resolveManagedUpdateLeaseDatabasePath(): string {
   const uid = process.getuid?.();
   const base = resolveManagedUpdateLeaseTempRoot();
-  const preferredDir = path.join(base, uid === undefined ? "aurotrone" : `o-${uid}`);
+  const preferredDir = path.join(base, uid === undefined ? "aurotrone" : `aurotrone-${uid}`);
   return path.join(
-    resolvePreferredOTmpDir({ preferredDir, tmpdir: () => base, purpose: "coordination" }),
+    resolvePreferredAurotroneTmpDir({ preferredDir, tmpdir: () => base, purpose: "coordination" }),
     "managed-update-handoffs.sqlite",
   );
 }

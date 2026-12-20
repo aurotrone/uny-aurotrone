@@ -3,7 +3,7 @@ import {
   resolveRuntimeWorkerArgv,
   resolveRuntimeWorkerUrl,
   runCommandBuffered,
-} from "o/plugin-sdk/process-runtime";
+} from "aurotrone/plugin-sdk/process-runtime";
 
 const CANONICAL_PATH_CHANGED_EXIT_CODE = 78;
 const workerEntry = createPluginRuntimeProcessEntrypoint("fileTransferDirFetch", import.meta.url);

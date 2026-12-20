@@ -11,10 +11,10 @@ import { prepareSteeringDelivery } from "../auto-reply/reply/steering-delivery-p
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { claimAgentRunContext } from "../infra/agent-run-registry.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.paths.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { internalSessionConversationId } from "../utils/message-channel-constants.js";
 import { readReplyOperationAcceptedUserReply } from "./reply-operation-accepted-reply.js";
 import { hasUnansweredSteeredUserInput } from "./reply-operation-steered-input.js";
@@ -130,9 +130,9 @@ it.each<[string, "accepted" | "deferred" | "rejected", Case]>([
   ["other inter-session input keeps a followup", "deferred", { sourceTool: "sessions_send" }],
   ["private completion keeps a followup", "rejected", { hidden: true }],
 ])("steers a requester completion turn: %s", async (name, outcome, c) => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const key = `agent:main:completion-${name.replaceAll(" ", "-")}`;
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { entries: { main: {} } },
       ...(c.collaborative ? { messages: { queue: { allowCollaborativeSteering: true } } } : {}),
     };
@@ -143,7 +143,7 @@ it.each<[string, "accepted" | "deferred" | "rejected", Case]>([
       updatedAt: 1,
       permissionMode: "full",
     };
-    const storePath = resolveOAgentSqlitePath({ agentId: "main", env: state.env });
+    const storePath = resolveAurotroneAgentSqlitePath({ agentId: "main", env: state.env });
     const address = { agentId: "main", sessionKey: key, storePath };
     await upsertSessionEntryCore({ agentId: "main", sessionKey: key }, entry);
     const isWebchat = c.ingress === "webchat";

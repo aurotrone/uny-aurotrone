@@ -10,21 +10,21 @@ import { createEmbeddedRunProgressController } from "../../agents/embedded-agent
 import { createAgentHarnessHostCapabilities } from "../../agents/harness/host-capability.js";
 import { resolveAttemptWorkspaceSandbox } from "../../agents/workspace-sandbox.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { recordSessionStateEventAsync } from "../../sessions/session-state-events.js";
 import { projectToolGrant, isExactToolGrant, toolGrantNames } from "../../shared/tool-grant.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { createReplyAgentDefaults } from "./get-reply-config.test-support.js";
 
 export async function configureEventState(
-  state: OTestState,
-  overrides: Partial<OConfig> = {},
+  state: AurotroneTestState,
+  overrides: Partial<AurotroneConfig> = {},
 ) {
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: {
       entries: { main: { workspace: state.workspaceDir } },
       defaults: createReplyAgentDefaults(state.workspaceDir),
@@ -35,7 +35,7 @@ export async function configureEventState(
   };
   setRuntimeConfigSnapshot(config);
   await state.writeConfig(config);
-  openOStateDatabase();
+  openAurotroneStateDatabase();
   return config;
 }
 
@@ -68,9 +68,9 @@ export async function startEmbeddedTurn(params: RunEmbeddedAgentParams, label: s
 export function runEventFixture(
   label: string,
   onTestFinished: TestContext["onTestFinished"],
-  run: (state: OTestState) => Promise<void>,
+  run: (state: AurotroneTestState) => Promise<void>,
 ) {
-  const work = withOTestState({ label, env: { AUROTRONE_TEST_FAST: "0" } }, run);
+  const work = withAurotroneTestState({ label, env: { AUROTRONE_TEST_FAST: "0" } }, run);
   onTestFinished(async () => {
     await Promise.allSettled([work]);
   });
@@ -100,7 +100,7 @@ export function buildEventToolRunContext(params: RunEmbeddedAgentParams) {
 export async function openEventToolHost(
   params: RunEmbeddedAgentParams,
   label: string,
-  options: { includeOTools?: boolean } = {},
+  options: { includeAurotroneTools?: boolean } = {},
 ) {
   const admittedRunContext = await startEmbeddedTurn(params, label);
   const { permissionMode, sessionRoot } = admittedRunContext.executionGrant ?? {};
@@ -161,7 +161,7 @@ export async function openEventToolHost(
         ...construction.codingToolConstructionPlan,
         includeShellTools: false,
         includeChannelTools: false,
-        includeOTools: options.includeOTools === true,
+        includeAurotroneTools: options.includeAurotroneTools === true,
         includePluginTools: false,
       },
     }),

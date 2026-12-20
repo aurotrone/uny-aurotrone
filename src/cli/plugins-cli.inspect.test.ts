@@ -264,12 +264,12 @@ describe("plugins cli inspect", () => {
 
   it("keeps package-child inspection static and preserves source paths and disabled reasons", async () =>
     withEnvAsync({ AUROTRONE_HOME: inspectHome }, async () => {
-      const pluginId = "o-mem0/core";
+      const pluginId = "aurotrone-mem0/core";
       const records: Record<string, PluginInstallRecord> = {
-        "o-mem0": {
+        "aurotrone-mem0": {
           source: "aurohub",
-          installPath: "/plugins/o-mem0",
-          aurohubPackage: "o-mem0",
+          installPath: "/plugins/aurotrone-mem0",
+          aurohubPackage: "aurotrone-mem0",
           artifactKind: "npm-pack",
           npmIntegrity: "sha512-auropack",
           auropackSha256: "a".repeat(64),
@@ -279,10 +279,10 @@ describe("plugins cli inspect", () => {
       };
       setInstalledPluginIndexInstallRecords(records);
       const metadata = createPluginMetadataSnapshotFixture({
-        plugins: [{ id: pluginId, rootDir: "/plugins/o-mem0" }],
+        plugins: [{ id: pluginId, rootDir: "/plugins/aurotrone-mem0" }],
       });
       metadata.index.installRecords = records;
-      recordInstalledPluginIndexInstallOwner(metadata.index.plugins[0]!, "o-mem0");
+      recordInstalledPluginIndexInstallOwner(metadata.index.plugins[0]!, "aurotrone-mem0");
       loadPluginMetadataSnapshotMock.mockReturnValue(metadata);
       const source = path.join(inspectHome, "p", "index.js");
       const externalSource = path.join(`${inspectHome}-other`, "index.js");
@@ -312,7 +312,7 @@ describe("plugins cli inspect", () => {
       expect(output).toContain("allowConversationAccess: true");
       expect(output).toContain("Services:\nmem0-background");
       expect(output).toContain("Gateway discovery:\nmem0-discovery\nmem0-discovery-secondary");
-      expect(output).toContain("AuroHub package: o-mem0");
+      expect(output).toContain("AuroHub package: aurotrone-mem0");
       expect(output).toContain("Artifact kind: npm-pack");
       expect(output).toContain("Npm integrity: sha512-auropack");
       expect(output).toContain(`AuroPack sha256: ${"a".repeat(64)}`);
@@ -371,19 +371,19 @@ describe("plugins cli inspect", () => {
     }));
 
   it("runtime-inspects exact plugin ids and display names without repairing deps", async () => {
-    const plugin = createPluginRecord({ id: "o-mem0", name: "Mem0" });
+    const plugin = createPluginRecord({ id: "aurotrone-mem0", name: "Mem0" });
     loadPluginMetadataSnapshotMock.mockReturnValue(
       createPluginMetadataSnapshotFixture({
         plugins: [{ id: plugin.id, legacyPluginIds: ["mem0-old"] }],
       }),
     );
     mockInspection(plugin, { gatewayDiscoveryServices: ["mem0-runtime-discovery"] }, [
-      createPluginRecord({ id: "unrelated-plugin", name: "o-mem0" }),
+      createPluginRecord({ id: "unrelated-plugin", name: "aurotrone-mem0" }),
       plugin,
     ]);
     const selection = { config: {}, onlyPluginIds: [plugin.id], runtimeInspection: true };
 
-    for (const selector of ["o-mem0", "Mem0", "AUROTRONE-MEM0", "mem0-old"]) {
+    for (const selector of ["aurotrone-mem0", "Mem0", "AUROTRONE-MEM0", "mem0-old"]) {
       await plugins("inspect", selector, "--runtime");
       expect(withDiagnostics).toHaveBeenLastCalledWith(
         expect.objectContaining(selection),
@@ -403,16 +403,16 @@ describe("plugins cli inspect", () => {
               pluginId: "broken",
               code: "sdk-incompatible",
               sdkCompatibility: {
-                seam: "o/plugin-sdk/channel-runtime",
+                seam: "aurotrone/plugin-sdk/channel-runtime",
                 coreVersion: "2026.9.4",
-                builtWithOVersion: "2026.7.1",
+                builtWithAurotroneVersion: "2026.7.1",
                 nestedSdk: true,
               },
             };
       const protectedValue = "abc\u2028de99";
       registerSecretValueForRedaction(protectedValue);
       onTestFinished(resetSecretRedactionRegistryForTest);
-      const homeDir = path.resolve(path.sep, "tmp", "o-plugin-doctor-home");
+      const homeDir = path.resolve(path.sep, "tmp", "aurotrone-plugin-doctor-home");
       const sourceDir = `${homeDir}${sourceSuffix}`;
       const displayedSourceDir = sourceSuffix ? sourceDir : "$AUROTRONE_HOME";
       const diagnostic: PluginDiagnostic = {

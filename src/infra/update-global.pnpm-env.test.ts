@@ -14,7 +14,7 @@ it.each([
   { major: 10, onPath: false },
   { major: 10, onPath: true },
 ])("uses the installed pnpm $major home (already on PATH: $onPath)", async ({ major, onPath }) => {
-  await withTestDir({ prefix: "o-update-pnpm-env-" }, async (base) => {
+  await withTestDir({ prefix: "aurotrone-update-pnpm-env-" }, async (base) => {
     const pnpmHome = path.join(base, "pnpm home");
     const binDir = major === 11 ? path.join(pnpmHome, "bin") : pnpmHome;
     const globalRoot = path.join(pnpmHome, "global", major === 11 ? "v11" : "5");
@@ -33,7 +33,7 @@ it.each([
       '{"dependencies":{"aurotrone":"1.0.0"}}',
     );
     if (major === 11) {
-      await fs.symlink(projectRoot, path.join(globalRoot, "hash-o"), "dir");
+      await fs.symlink(projectRoot, path.join(globalRoot, "hash-aurotrone"), "dir");
     } else {
       await fs.writeFile(path.join(projectRoot, "node_modules", ".modules.yaml"), "");
     }
@@ -125,7 +125,7 @@ console.log(args[0] === "root" ? path.join(project, "5", "node_modules") : bin);
         installTarget,
         packageRoot,
         packageName: "aurotrone",
-        installSpec: "o@2.0.0",
+        installSpec: "aurotrone@2.0.0",
         env,
         runStep,
       });

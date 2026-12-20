@@ -11,7 +11,7 @@ export type ContextUsage = NonNullable<Usage["contextUsage"]>;
 
 export const USAGE_COST_COMPONENTS = ["input", "output", "cacheRead", "cacheWrite"] as const;
 
-export const COMPACTION_ATTEMPT_CUSTOM_TYPE = "o.compaction-attempt";
+export const COMPACTION_ATTEMPT_CUSTOM_TYPE = "aurotrone.compaction-attempt";
 
 type PromptTokenDetails = {
   cached_tokens?: number;

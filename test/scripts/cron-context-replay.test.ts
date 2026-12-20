@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { anonymize, anonymizeParentRow } from "../../scripts/dev/cron-context-replay.mts";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import { replayScheduledContextFixture } from "../../src/cron/execution-context.fixtures.test-support.js";
 import { resolveScheduledRequester } from "../../src/cron/execution-context.js";
 import { resolveCronRunToolsAllow } from "../../src/cron/tools-allow.js";
@@ -12,7 +12,7 @@ vi.mock("../../src/cron/isolated-agent/model-selection.js", async (importOrigina
     await importOriginal<typeof import("../../src/cron/isolated-agent/model-selection.js")>();
   return {
     ...actual,
-    resolveCronModelSelectionOwner: async (params: { cfg: OConfig; agentId: string }) => ({
+    resolveCronModelSelectionOwner: async (params: { cfg: AurotroneConfig; agentId: string }) => ({
       agentId: params.agentId,
       agentDir: "/work/agent",
       workspaceDir: "/work/workspace",

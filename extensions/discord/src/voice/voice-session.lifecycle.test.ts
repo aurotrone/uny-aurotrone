@@ -1,6 +1,6 @@
 import { PassThrough } from "node:stream";
 import { setImmediate as waitImmediate } from "node:timers/promises";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { onTestFinished } from "vitest";
 import { DiscordError } from "../internal/discord.js";
 import type { MockCallSource } from "./manager.e2e.test-support.js";

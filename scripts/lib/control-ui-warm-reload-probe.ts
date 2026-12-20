@@ -80,7 +80,7 @@ export function warmReloadProbe(
       if (!message || typeof message !== "object") {
         continue;
       }
-      const metadata = Reflect.get(message, "__o");
+      const metadata = Reflect.get(message, "__aurotrone");
       const id = metadata && typeof metadata === "object" ? Reflect.get(metadata, "id") : null;
       for (const witnessSource of ["saved", "live"] as const) {
         if (id !== witnesses[witnessSource].messageId) {
@@ -211,7 +211,7 @@ export function warmReloadProbe(
   let stopGateway: (() => void) | undefined;
   const receiveContext = (event: Event) => {
     const provider = event as Event & { context?: unknown; contextTarget?: HTMLElement };
-    if (provider.context !== "o.application" || !provider.contextTarget) {
+    if (provider.context !== "aurotrone.application" || !provider.contextTarget) {
       return;
     }
     const consumer = document.createElement("span");
@@ -219,7 +219,7 @@ export function warmReloadProbe(
     try {
       consumer.dispatchEvent(
         Object.assign(new Event("context-request", { bubbles: true, composed: true }), {
-          context: "o.application",
+          context: "aurotrone.application",
           contextTarget: consumer,
           subscribe: false,
           callback: (context: Pick<ApplicationContext, "gateway">) => {
@@ -268,7 +268,7 @@ export function warmReloadProbe(
         continue;
       }
       if (
-        paint.identifier === "o-details" &&
+        paint.identifier === "aurotrone-details" &&
         paint.element.closest(".chat-details-session")
       ) {
         milestones.firstDetailsPaint ??= paint.renderTime;
@@ -277,8 +277,8 @@ export function warmReloadProbe(
       const row = paint.element.closest(".chat-virtual-row");
       const witness = witnessElements.get(paint.element);
       if (
-        (paint.identifier !== "o-transcript" &&
-          (!witness || paint.identifier !== `o-transcript-${witness.source}`)) ||
+        (paint.identifier !== "aurotrone-transcript" &&
+          (!witness || paint.identifier !== `aurotrone-transcript-${witness.source}`)) ||
         !row
       ) {
         continue;
@@ -289,7 +289,7 @@ export function warmReloadProbe(
         element: elementLabel(paint.element),
         rowKey: row.getAttribute("data-virtual-row-key"),
       });
-      if (witness && paint.identifier === `o-transcript-${witness.source}`) {
+      if (witness && paint.identifier === `aurotrone-transcript-${witness.source}`) {
         milestones[
           witness.source === "saved" ? "firstSavedWitnessPaint" : "firstLiveWitnessPaint"
         ] ??= paint.renderTime;
@@ -462,10 +462,10 @@ export function warmReloadProbe(
       const element =
         record.target instanceof Element ? record.target : record.target.parentElement;
       const region = element
-        ?.closest(".chat-thread, o-chat-pane, o-app-sidebar")
+        ?.closest(".chat-thread, aurotrone-chat-pane, aurotrone-app-sidebar")
         ?.classList.contains("chat-thread")
         ? "transcript"
-        : (element?.closest("o-chat-pane, o-app-sidebar")?.localName ?? "shell");
+        : (element?.closest("aurotrone-chat-pane, aurotrone-app-sidebar")?.localName ?? "shell");
       regions.set(region, (regions.get(region) ?? 0) + 1);
       if (
         input.avatars &&
@@ -538,10 +538,10 @@ export function warmReloadProbe(
           parent.setAttribute(
             "elementtiming",
             details
-              ? "o-details"
+              ? "aurotrone-details"
               : source
-                ? `o-transcript-${source}`
-                : "o-transcript",
+                ? `aurotrone-transcript-${source}`
+                : "aurotrone-transcript",
           );
         }
       }
@@ -797,14 +797,14 @@ export function warmReloadProbe(
       mark("firstLiveTranscript");
     }
     const hydratedComposer = pane?.querySelector<HTMLTextAreaElement>(
-      ".agent-chat__composer-combobox textarea:not(#o-boot-composer)",
+      ".agent-chat__composer-combobox textarea:not(#aurotrone-boot-composer)",
     );
     if (hydratedComposer && !hydratedComposer.disabled && !hydratedComposer.readOnly) {
       mark("inputReady");
     }
     const state = JSON.stringify({
       shell: Boolean(document.querySelector(".shell")),
-      bootSkeleton: Boolean(document.querySelector("#o-boot-shell")),
+      bootSkeleton: Boolean(document.querySelector("#aurotrone-boot-shell")),
       viewSkeleton: Boolean(document.querySelector(".lazy-view-state--loading")),
       pane: Boolean(pane),
       sidebar: Boolean(document.querySelector("aside.sidebar")),
@@ -939,7 +939,7 @@ export function warmReloadProbe(
           paintable,
           textRoots: textRoots.length,
           taggedTextOwners:
-            pane?.querySelectorAll('[elementtiming="o-transcript"]').length ?? 0,
+            pane?.querySelectorAll('[elementtiming="aurotrone-transcript"]').length ?? 0,
         },
         measures: performance.getEntriesByType("measure").map((entry) => entry.toJSON()),
         transcriptPaints,

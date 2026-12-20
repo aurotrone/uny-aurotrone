@@ -1,5 +1,5 @@
-import { createPersistentDedupeCache } from "o/plugin-sdk/dedupe-runtime";
-import { createPluginStateErrorReporter } from "o/plugin-sdk/plugin-state-runtime";
+import { createPersistentDedupeCache } from "aurotrone/plugin-sdk/dedupe-runtime";
+import { createPluginStateErrorReporter } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import { getOptionalMattermostRuntime } from "../runtime.js";
 
 const TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -12,7 +12,7 @@ type MattermostThreadParticipationRecord = {
   repliedAt: number;
 };
 
-const MATTERMOST_THREAD_PARTICIPATION_KEY = Symbol.for("o.mattermostThreadParticipation");
+const MATTERMOST_THREAD_PARTICIPATION_KEY = Symbol.for("aurotrone.mattermostThreadParticipation");
 const threadParticipation = createPersistentDedupeCache<MattermostThreadParticipationRecord>({
   globalKey: MATTERMOST_THREAD_PARTICIPATION_KEY,
   ttlMs: TTL_MS,

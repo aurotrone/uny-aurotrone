@@ -10,17 +10,17 @@ import {
   writeNativeHookRelayBridgeRecord,
   type NativeHookRelayBridgeRecord,
 } from "../agents/harness/native-hook-relay-store.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db-cache.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
 import { sqliteWorkerPreloadEnv } from "./sqlite-worker-preload.test-support.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     vi.restoreAllMocks();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     vi.unstubAllEnvs();
     cleanup();
   }),
@@ -29,7 +29,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
 it.each([true, false])(
   "services a worker grant through a directory alias behind a synchronous shared-state writer (owner current: %s)",
   async (ownerCurrent) => {
-    const root = tempDirs.make("o-state-admission-");
+    const root = tempDirs.make("aurotrone-state-admission-");
     const actual = path.join(root, "actual");
     const alias = path.join(root, "alias");
     fs.mkdirSync(actual);
@@ -55,7 +55,7 @@ if (!isMainThread) {
     for (const [key, value] of Object.entries(sqliteWorkerPreloadEnv(preload))) {
       vi.stubEnv(key, value);
     }
-    const stateDbPath = path.join(alias, "state", "o.sqlite");
+    const stateDbPath = path.join(alias, "state", "aurotrone.sqlite");
     const record: NativeHookRelayBridgeRecord = {
       relayId: "relay-concurrent-writer",
       pid: process.pid,
@@ -71,7 +71,7 @@ if (!isMainThread) {
     if (!(worker instanceof Worker)) {
       throw new Error("Expected the shared-state worker");
     }
-    openOStateDatabase({ path: stateDbPath });
+    openAurotroneStateDatabase({ path: stateDbPath });
     fs.rmSync(marker);
     let current = true;
     const mutation = vi.fn(() => "committed");
@@ -92,7 +92,7 @@ if (!isMainThread) {
         Atomics.wait(pause, 0, 0, 1);
       }
       current = ownerCurrent;
-      runOStateWriteTransaction(mutation, { path: stateDbPath });
+      runAurotroneStateWriteTransaction(mutation, { path: stateDbPath });
       return result;
     });
     const expiresAtMs = record.expiresAtMs + 1;

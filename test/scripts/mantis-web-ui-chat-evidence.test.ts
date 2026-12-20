@@ -8,7 +8,7 @@ import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 let dir: string;
 beforeEach(() => {
-  dir = tempDirs.make("o-mantis-web-ui-chat-");
+  dir = tempDirs.make("aurotrone-mantis-web-ui-chat-");
 });
 const read = (file: string) => readFileSync(file, "utf8");
 const metadata = '{"status":"pass"}';

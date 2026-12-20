@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
-import { closeOAgentDatabaseByPathAsync } from "../state/o-agent-db-lifecycle.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { closeAurotroneAgentDatabaseByPathAsync } from "../state/aurotrone-agent-db-lifecycle.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { captureSqliteDatabaseAdmissions } from "./sqlite-database-admission.js";
 import { createOwnedWorkerTaskPool } from "./worker-task-pool.js";
 import type {
@@ -10,10 +10,10 @@ import type {
 } from "./worker-task-pool.sqlite-idle.test-support.js";
 
 it("retires a cold-imported reader after its task, then reopens and explicitly closes in the same worker", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const options = { agentId: "main", env: state.env };
-    const { path } = openOAgentDatabase(options);
-    await closeOAgentDatabaseByPathAsync(path);
+    const { path } = openAurotroneAgentDatabase(options);
+    await closeAurotroneAgentDatabaseByPathAsync(path);
     const pool = createOwnedWorkerTaskPool<SqliteIdleInput, SqliteIdleReply>({
       workerUrl: new URL("./worker-task-pool.sqlite-idle.test-support.ts", import.meta.url),
       maxWorkers: 1,
@@ -33,9 +33,9 @@ it("retires a cold-imported reader after its task, then reopens and explicitly c
         open: false,
       });
       expect(Atomics.load(reference, 0)).toBe(0);
-      const reopened = openOAgentDatabase(options);
+      const reopened = openAurotroneAgentDatabase(options);
       expect(reopened.db.isOpen).toBe(true);
-      await closeOAgentDatabaseByPathAsync(path);
+      await closeAurotroneAgentDatabaseByPathAsync(path);
 
       expect(await pool.run({ path }, {})).toEqual(first);
       const nextRecord = captureSqliteDatabaseAdmissions().find(
@@ -62,8 +62,8 @@ it.each([
 ])(
   "releases read-only worker admission references after exiting with $label",
   async ({ closeNative }) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
-      const { path, db } = openOAgentDatabase({ agentId: "main", env: state.env });
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+      const { path, db } = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
       const pool = createOwnedWorkerTaskPool<SqliteIdleInput, SqliteIdleReply>(
         {
           workerUrl: new URL("./worker-task-pool.sqlite-idle.test-support.ts", import.meta.url),
@@ -86,7 +86,7 @@ it.each([
         expect(db.prepare("SELECT 42 AS value").get()).toEqual({ value: 42 });
       } finally {
         await pool.close();
-        await closeOAgentDatabaseByPathAsync(path);
+        await closeAurotroneAgentDatabaseByPathAsync(path);
       }
       expect(captureSqliteDatabaseAdmissions().some((entry) => entry.location === path)).toBe(
         false,

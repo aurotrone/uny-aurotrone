@@ -8,7 +8,7 @@ export type PrepublishPluginRegistryEntry = {
 };
 
 export type PrepublishPluginRegistryManifest = {
-  schema: "o.prepublish-plugin-registry/v1";
+  schema: "aurotrone.prepublish-plugin-registry/v1";
   schemaVersion: 1;
   sourceSha: string;
   candidateVersion: string;

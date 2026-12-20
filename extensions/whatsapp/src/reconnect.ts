@@ -3,8 +3,8 @@ import {
   computeBackoff,
   sleepWithAbort,
   type BackoffPolicy,
-} from "o/plugin-sdk/runtime-env";
-import { clamp } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/runtime-env";
+import { clamp } from "aurotrone/plugin-sdk/text-utility-runtime";
 
 export type ReconnectPolicy = BackoffPolicy & {
   maxAttempts: number;

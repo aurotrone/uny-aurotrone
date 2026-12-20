@@ -93,7 +93,7 @@ async function statement(state: GrantPublicationState, publication: GrantPublica
     grantDigest,
     issuedAtMs,
   };
-  const message = utf8("o/grant-publication/v2\0" + canonicalize(body));
+  const message = utf8("aurotrone/grant-publication/v2\0" + canonicalize(body));
   return { body, message, gatewayKey: binding.gatewayKey };
 }
 

@@ -9,23 +9,23 @@ import {
 } from "./sql-connection.js";
 
 export const { kyselyByDatabase, queryErrorHandlerByDatabase } = resolveGlobalSingleton(
-  Symbol.for("o.sqliteKyselyCacheState"),
+  Symbol.for("aurotrone.sqliteKyselyCacheState"),
   () => ({
     kyselyByDatabase: new WeakMap<DatabaseSync, unknown>(),
     queryErrorHandlerByDatabase: new WeakMap<DatabaseSync, (error: unknown) => void>(),
   }),
 );
-const statementCacheSymbol = Symbol.for("o.kyselySyncStatementCache");
-const statementInvalidationSymbol = Symbol.for("o.kyselySyncStatementInvalidation");
-const statementCacheEnabledSymbol = Symbol.for("o.kyselySyncStatementCacheEnabled");
-const authorizerActiveSymbol = Symbol.for("o.kyselySyncAuthorizerActive");
-const disposeCallbacksSymbol = Symbol.for("o.sqliteDisposeCallbacks");
-const disposeGuardsSymbol = Symbol.for("o.sqliteDisposeGuards");
+const statementCacheSymbol = Symbol.for("aurotrone.kyselySyncStatementCache");
+const statementInvalidationSymbol = Symbol.for("aurotrone.kyselySyncStatementInvalidation");
+const statementCacheEnabledSymbol = Symbol.for("aurotrone.kyselySyncStatementCacheEnabled");
+const authorizerActiveSymbol = Symbol.for("aurotrone.kyselySyncAuthorizerActive");
+const disposeCallbacksSymbol = Symbol.for("aurotrone.sqliteDisposeCallbacks");
+const disposeGuardsSymbol = Symbol.for("aurotrone.sqliteDisposeGuards");
 const statementCacheCapacity = 64;
 const statementCacheEntryBytes = 64 * 1024;
 const liveStatementCaches = isMainThread
   ? resolveGlobalSingleton(
-      Symbol.for("o.mainThreadSqliteStatementCaches"),
+      Symbol.for("aurotrone.mainThreadSqliteStatementCaches"),
       () => new Set<WeakRef<StatementCache>>(),
     )
   : undefined;

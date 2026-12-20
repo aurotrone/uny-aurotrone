@@ -2,11 +2,11 @@ import { expect, it } from "vitest";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import * as admission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
-import { readOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
-import { closeOAgentDatabaseByPathAsync } from "../../state/o-agent-db-lifecycle.js";
-import { readExistingAgentSchemaMeta } from "../../state/o-agent-db-metadata.js";
-import { openOAgentDatabase as openDatabase } from "../../state/o-agent-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import { closeAurotroneAgentDatabaseByPathAsync } from "../../state/aurotrone-agent-db-lifecycle.js";
+import { readExistingAgentSchemaMeta } from "../../state/aurotrone-agent-db-metadata.js";
+import { openAurotroneAgentDatabase as openDatabase } from "../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { resolveSessionWorkStartError as workStartError } from "./lifecycle.js";
 import {
   compareSessionProviderReview,
@@ -59,7 +59,7 @@ function withStore(
   options: { entry?: SessionEntry; shared?: boolean },
   run: (db: ReturnType<typeof openDatabase>, selected: Target) => Promise<void>,
 ) {
-  return withOTestState({ scenario: "minimal" }, async (state) => {
+  return withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const database = openDatabase({
       agentId: target.agentId,
       ...(options.shared ? { path: state.statePath("shared-review.sqlite") } : {}),
@@ -88,7 +88,7 @@ it("reopens an existing session and preserves its provider pause without a schem
       },
     };
     await compare(selectedTarget, retainedReview);
-    await closeOAgentDatabaseByPathAsync(database.path, target.agentId);
+    await closeAurotroneAgentDatabaseByPathAsync(database.path, target.agentId);
 
     const reopened = openDatabase({ agentId: target.agentId, path: database.path });
     expect(readExistingAgentSchemaMeta(reopened.db)).toEqual(schema);
@@ -103,7 +103,7 @@ it.each(["default", "shared"] as const)(
   "publishes %s review admission facts without caller-thread SQLite",
   async (store) => {
     await withStore({ shared: store === "shared" }, async (database, selectedTarget) => {
-      const databaseIdentity = readOAgentDatabaseIdentity(database).identity;
+      const databaseIdentity = readAurotroneAgentDatabaseIdentity(database).identity;
       if (typeof databaseIdentity !== "string") {
         throw new Error("Expected a durable provider-review store");
       }

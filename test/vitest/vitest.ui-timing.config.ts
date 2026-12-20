@@ -11,7 +11,7 @@ export function createUiTimingVitestConfig(
     environment: "jsdom",
     env,
     excludeUnitFastTests: false,
-    includeORuntimeSetup: false,
+    includeAurotroneRuntimeSetup: false,
     intersectIncludeFile: true,
     isolate: true,
     name: "ui-timing",

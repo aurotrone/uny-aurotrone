@@ -35,7 +35,7 @@ it.each(["assistant_message", "node_panel"])(
           text: JSON.stringify({
             kind: "canvas",
             presentation: { target },
-            view: { id: "cv_test", url: "/__o__/canvas/documents/cv_test/index.html" },
+            view: { id: "cv_test", url: "/__aurotrone__/canvas/documents/cv_test/index.html" },
           }),
         },
       ],
@@ -193,8 +193,8 @@ it("does not reuse nameless same-name calls after an empty result", () => {
   expect(cards[0]?.completed).toBe(true);
 });
 
-const entry = "/__o__/canvas/documents/cv_demo/index.html";
-const host = "http://127.0.0.1:19003/__o__/cap/cap_123";
+const entry = "/__aurotrone__/canvas/documents/cv_demo/index.html";
+const host = "http://127.0.0.1:19003/__aurotrone__/cap/cap_123";
 it.each([
   [entry, undefined, false, entry],
   [entry, host, false, `${host}${entry}`],

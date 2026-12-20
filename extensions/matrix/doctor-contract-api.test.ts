@@ -6,14 +6,14 @@ import {
   createPersistentDedupeImportEntry,
   resolvePersistentDedupePluginStateNamespace,
   type PersistentDedupeEntry,
-} from "o/plugin-sdk/persistent-dedupe";
-import type { OpenKeyedStoreOptions } from "o/plugin-sdk/plugin-state-runtime";
+} from "aurotrone/plugin-sdk/persistent-dedupe";
+import type { OpenKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import {
   createChannelIngressQueueForTests,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   MATRIX_INBOUND_DEDUPE_TTL_MS,
@@ -99,16 +99,16 @@ describe("matrix doctor contract state migrations", () => {
   };
   const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
     afterEach(async () => {
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       resetPluginStateStoreForTests();
       cleanup();
     }),
   );
   beforeEach(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     resetPluginStateStoreForTests();
     installMatrixTestRuntime();
-    stateDir = tempDirs.make("o-matrix-doctor-");
+    stateDir = tempDirs.make("aurotrone-matrix-doctor-");
     params = createMigrationParams(stateDir);
   });
   afterEach(() => vi.restoreAllMocks());
@@ -192,7 +192,7 @@ describe("matrix doctor contract state migrations", () => {
           writeSqliteDedupeSource(root, accounts[i]!, `$active-${i}`, Date.now() - 60_000),
         );
         for (const root of excludedRoots) {
-          writeSource(path.join(root, "state", "o.sqlite"), sentinel);
+          writeSource(path.join(root, "state", "aurotrone.sqlite"), sentinel);
           writeSource(path.join(root, filename), "{}");
         }
       }
@@ -221,7 +221,7 @@ describe("matrix doctor contract state migrations", () => {
       for (const root of excludedRoots) {
         expect(fs.existsSync(path.join(root, filename))).toBe(true);
         if (!sync) {
-          expect(fs.readFileSync(path.join(root, "state", "o.sqlite"), "utf8")).toBe(
+          expect(fs.readFileSync(path.join(root, "state", "aurotrone.sqlite"), "utf8")).toBe(
             sentinel,
           );
         }
@@ -260,7 +260,7 @@ describe("matrix doctor contract state migrations", () => {
     const now = Date.now();
     const legacyKey = (eventId: string) =>
       `ops:${createHash("sha256").update(`ops\0${roomId}\0${eventId}`).digest("hex")}`;
-    const legacyDatabasePath = path.join(sqliteRoot, "state", "o.sqlite");
+    const legacyDatabasePath = path.join(sqliteRoot, "state", "aurotrone.sqlite");
     {
       using legacyDb = createLegacyDatabase(legacyDatabasePath);
       legacyDb.exec(`
@@ -321,7 +321,7 @@ describe("matrix doctor contract state migrations", () => {
       snapshotJson: "[]",
       databaseCount: 0,
     });
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     params.config = { channels: { matrix: {} } };
     await expect(detect(DEDUPE)).resolves.toBeNull();
     writeSqliteDedupeSource(accountStorageRoot(stateDir, "legacy"), "legacy", "$old", Date.now());
@@ -333,7 +333,7 @@ describe("matrix doctor contract state migrations", () => {
     await expect(detect(DEDUPE)).resolves.toBeNull();
     await expect(migrate(DEDUPE)).resolves.toEqual(unchanged);
     writeSource(
-      path.join(accountStorageRoot(stateDir, "late"), "state", "o.sqlite"),
+      path.join(accountStorageRoot(stateDir, "late"), "state", "aurotrone.sqlite"),
       "the completed migration must not open this database",
     );
     await expect(detect(DEDUPE)).resolves.toBeNull();

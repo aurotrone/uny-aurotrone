@@ -28,7 +28,7 @@ describe("browser v2 device identity", () => {
     const proof = await signer.sign(context);
     const keys = signer.keys;
     const bytes = utf8(
-      `o/browser-device/v2\0{"auroId":"auro-a","generation":"g1","keys":{"ed25519":"${keys.ed25519}","mlDsa87":"${keys.mlDsa87}"},"payload":"Y2hhbGxlbmdl","profile":"Ed25519+ML-DSA-87","purpose":"enroll","role":"owner","v":2}`,
+      `aurotrone/browser-device/v2\0{"auroId":"auro-a","generation":"g1","keys":{"ed25519":"${keys.ed25519}","mlDsa87":"${keys.mlDsa87}"},"payload":"Y2hhbGxlbmdl","profile":"Ed25519+ML-DSA-87","purpose":"enroll","role":"owner","v":2}`,
     );
     expect(browserDeviceSigningBytes(keys, context)).toEqual(bytes);
     expect(

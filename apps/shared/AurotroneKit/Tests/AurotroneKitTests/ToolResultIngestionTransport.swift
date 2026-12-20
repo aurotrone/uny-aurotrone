@@ -1,7 +1,7 @@
-@testable import OChatUI
+@testable import AurotroneChatUI
 
-struct ToolResultIngestionTransport: OChatTransport {
-    func requestHistory(sessionKey: String) async throws -> OChatHistoryPayload {
+struct ToolResultIngestionTransport: AurotroneChatTransport {
+    func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
         .init(sessionKey: sessionKey, sessionId: nil, messages: [], thinkingLevel: nil)
     }
 
@@ -10,7 +10,7 @@ struct ToolResultIngestionTransport: OChatTransport {
         message: String,
         thinking: String,
         idempotencyKey: String,
-        attachments: [OChatAttachmentPayload]) async throws -> OChatSendResponse
+        attachments: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
     {
         .init(runId: idempotencyKey, status: "started")
     }
@@ -19,7 +19,7 @@ struct ToolResultIngestionTransport: OChatTransport {
         true
     }
 
-    func events() -> AsyncStream<OChatTransportEvent> {
+    func events() -> AsyncStream<AurotroneChatTransportEvent> {
         AsyncStream { $0.finish() }
     }
 }

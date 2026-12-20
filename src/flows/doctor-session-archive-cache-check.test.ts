@@ -2,16 +2,16 @@ import fsSync, { promises as fs } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { resolveExistingPreferredOTmpDir } from "../infra/tmp-o-dir.js";
+import { resolveExistingPreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
 import { CORE_HEALTH_CHECKS } from "./doctor-core-checks.js";
 
 const check = CORE_HEALTH_CHECKS.find(
   (entry) => entry.id === "core/doctor/session-archive-read-cache",
 )!;
 
-vi.mock("../infra/tmp-o-dir.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../infra/tmp-o-dir.js")>()),
-  resolveExistingPreferredOTmpDir: vi.fn(),
+vi.mock("../infra/tmp-aurotrone-dir.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../infra/tmp-aurotrone-dir.js")>()),
+  resolveExistingPreferredAurotroneTmpDir: vi.fn(),
 }));
 const ctx = {
   mode: "fix" as const,
@@ -25,7 +25,7 @@ let cache: string;
 beforeEach(async () => {
   root = await fs.mkdtemp(path.join(tmpdir(), "archive-cache-"));
   cache = path.join(root, "session-archive-read-cache");
-  vi.mocked(resolveExistingPreferredOTmpDir).mockReturnValue(root);
+  vi.mocked(resolveExistingPreferredAurotroneTmpDir).mockReturnValue(root);
   await fs.mkdir(cache);
   await fs.writeFile(path.join(cache, name), "plaintext");
 });
@@ -130,7 +130,7 @@ it.each(["tmp", "..owned"])("cleans state-owned cache under %s", async (componen
     const stateCache = path.join(stateTmp, "session-archive-read-cache");
     await fs.mkdir(stateCache, { recursive: true });
     await fs.writeFile(path.join(stateCache, name), "state-owned");
-    vi.mocked(resolveExistingPreferredOTmpDir).mockReturnValue(stateTmp);
+    vi.mocked(resolveExistingPreferredAurotroneTmpDir).mockReturnValue(stateTmp);
 
     const scopedCtx = { ...ctx, env: { AUROTRONE_STATE_DIR: isolatedState } };
     expect(await check.detect({ ...scopedCtx, mode: "lint" })).toMatchObject([
@@ -176,7 +176,7 @@ it("keeps foreign cache when a parent is rebound before the directory pin", asyn
   try {
     await fs.mkdir(ownedCache, { recursive: true });
     await fs.writeFile(path.join(ownedCache, name), "owned");
-    vi.mocked(resolveExistingPreferredOTmpDir).mockReturnValue(temp);
+    vi.mocked(resolveExistingPreferredAurotroneTmpDir).mockReturnValue(temp);
     const realpath = fsSync.realpathSync;
     let rebound = false;
     vi.spyOn(fsSync, "realpathSync").mockImplementation((value, options) => {
@@ -210,7 +210,7 @@ it.each(["persistent", "restored"])(
       await fs.rm(path.join(cache, name));
       await fs.mkdir(ownedCache, { recursive: true });
       await fs.writeFile(path.join(ownedCache, name), "owned");
-      vi.mocked(resolveExistingPreferredOTmpDir).mockReturnValue(temp);
+      vi.mocked(resolveExistingPreferredAurotroneTmpDir).mockReturnValue(temp);
       const readdir = fsSync.readdirSync;
       const stat = fs.stat;
       const statSync = fsSync.statSync;

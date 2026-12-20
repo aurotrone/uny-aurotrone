@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { ResolvedMemorySearchConfig } from "o/plugin-sdk/memory-core-host-engine-foundation";
-import { requireNodeSqlite } from "o/plugin-sdk/memory-core-host-engine-storage";
+import type { ResolvedMemorySearchConfig } from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
+import { requireNodeSqlite } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 import { describe, expect, it } from "vitest";
 import { createManagerIndexFixture } from "./manager-index.test-support.js";
 import type { MemoryIndexManager } from "./manager.js";

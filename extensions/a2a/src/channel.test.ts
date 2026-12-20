@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { validateJsonSchemaValue } from "o/plugin-sdk/json-schema-runtime";
-import * as ssrfRuntime from "o/plugin-sdk/ssrf-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { validateJsonSchemaValue } from "aurotrone/plugin-sdk/json-schema-runtime";
+import * as ssrfRuntime from "aurotrone/plugin-sdk/ssrf-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { a2aChannelPlugin } from "./channel.js";
 import { a2aPluginConfigSchema } from "./config-schema.js";

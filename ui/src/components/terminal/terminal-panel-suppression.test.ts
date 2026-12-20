@@ -14,7 +14,7 @@ import {
 
 const createTerminal: CreateGhosttyTerminalMock = vi.fn();
 const tag = defineTestTerminalPanelElement(createTerminal);
-const storageKey = "o.terminal.panel.v1";
+const storageKey = "aurotrone.terminal.panel.v1";
 panelTestStorage(createTerminal);
 
 function savePlacement(dock = "bottom") {

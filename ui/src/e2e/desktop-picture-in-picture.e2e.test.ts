@@ -31,7 +31,7 @@ suite.define(() => {
       });
       await gateway.waitForRequest("desktop.observe");
       await gateway.resolveDeferred("desktop.observe");
-      const panel = page.locator("o-desktop-panel");
+      const panel = page.locator("aurotrone-desktop-panel");
       const button = panel.getByRole("button", {
         name: "Open desktop in Picture-in-Picture",
         exact: true,

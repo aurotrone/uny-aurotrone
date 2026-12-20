@@ -7,7 +7,7 @@ import {
   bindAgentToolGatewayRequest,
   getInProcessGatewayToolContext,
 } from "../agents/tools/in-process-gateway.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { callGateway } from "../gateway/call.js";
 
 const QUESTION_RECORD_ID_PATTERN = /^ask_[a-f0-9]{32}$/u;
@@ -22,7 +22,7 @@ export type QuestionResolutionAuthorizer = () => boolean | Promise<boolean>;
 export type ResolveQuestionOverGatewayDenial = { status: "denied" };
 
 type QuestionResolutionBase = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   questionId: string;
   clientDisplayName?: string;
 };

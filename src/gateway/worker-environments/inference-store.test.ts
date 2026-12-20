@@ -21,12 +21,12 @@ import { collectErrorGraphCandidates } from "../../infra/errors.js";
 import * as brokerReply from "../../infra/sqlite-worker-broker-reply.js";
 import { hasSqliteWorkerOutcomeUnknown } from "../../infra/sqlite-worker-contract.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  type OStateDatabase,
-} from "../../state/o-state-db.js";
-import { claimOStateOwnership } from "../../state/o-state-ownership-operations.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  type AurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
+import { claimAurotroneStateOwnership } from "../../state/aurotrone-state-ownership-operations.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import type { WorkerConnectionIdentity, WorkerInferenceExecutor } from "./connection-identity.js";
 import { createWorkerConnectionIdentity } from "./connection-identity.test-support.js";
@@ -99,15 +99,15 @@ function createSink() {
 
 describe("worker inference SQLite store", async () => {
   let root: string;
-  let database: OStateDatabase;
+  let database: AurotroneStateDatabase;
   let nowMs: number;
   let store: WorkerInferenceStore;
 
   beforeEach(async () => {
     vi.stubEnv("AUROTRONE_SUPERVISOR_MODE", "");
-    root = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), "o-inference-store-"));
+    root = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), "aurotrone-inference-store-"));
     nowMs = 1_000;
-    database = openOStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+    database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
     await initializeStore();
   });
 
@@ -124,16 +124,16 @@ describe("worker inference SQLite store", async () => {
   }
 
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     await fs.rm(root, { recursive: true, force: true });
     vi.unstubAllEnvs();
   });
 
   async function reopenStore(): Promise<WorkerInferenceStore> {
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
-    database = openOStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
+    database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
     return createWorkerInferenceStore({ path: database.path, now: () => nowMs });
   }
 
@@ -198,8 +198,8 @@ describe("worker inference SQLite store", async () => {
       path: database.path,
       env: { AUROTRONE_STATE_DIR: root, AUROTRONE_SUPERVISOR_MODE: "external" },
     };
-    claimOStateOwnership("inference-owner", options);
-    expect(openOStateDatabase(options)).toBe(database);
+    claimAurotroneStateOwnership("inference-owner", options);
+    expect(openAurotroneStateDatabase(options)).toBe(database);
     vi.stubEnv("AUROTRONE_SUPERVISOR_MODE", "external");
     await expect(
       createWorkerInferenceStore({ path: database.path }).recoverPending(PROVIDER_ERROR),
@@ -707,15 +707,15 @@ describe("worker inference SQLite store", async () => {
     "prunes %s terminal turns by UTF-8 maxBytes and retains exact replay",
     async (encoding) => {
       if (encoding !== "UTF-8") {
-        await closeOStateDatabaseAsync();
-        closeOStateDatabaseForTest();
+        await closeAurotroneStateDatabaseAsync();
+        closeAurotroneStateDatabaseForTest();
         const databasePath = path.join(root, "encoded.sqlite");
         const seed = new DatabaseSync(databasePath);
         seed.exec(
           `PRAGMA encoding = '${encoding}'; CREATE TABLE encoding_seed (id INTEGER); DROP TABLE encoding_seed;`,
         );
         seed.close();
-        database = openOStateDatabase({ path: databasePath });
+        database = openAurotroneStateDatabase({ path: databasePath });
         await initializeStore();
       }
       expect(database.db.prepare("PRAGMA encoding").get()?.encoding).toBe(encoding);

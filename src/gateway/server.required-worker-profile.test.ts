@@ -19,16 +19,16 @@ import { prepareSqliteTranscriptReadScope } from "../config/sessions/session-acc
 import { parseSessionEntryJson } from "../config/sessions/session-accessor.sqlite-status.js";
 import { canonicalSessionValidationQuery } from "../config/sessions/session-canonical-key.js";
 import { validateCanonicalSessionRowEntry } from "../config/sessions/session-canonical-row.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { executeSqliteQueryTakeFirstSync } from "../infra/kysely-sync.js";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
 import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { requireOStateDatabaseIdentity } from "../state/o-state-db-cache.js";
+import { requireAurotroneStateDatabaseIdentity } from "../state/aurotrone-state-db-cache.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import * as chatSendOwner from "./server-methods/chat-send-external-entry.js";
 import { disposeSessionReadContexts } from "./server-methods/sessions-read-cache.test-support.js";
 import {
@@ -61,7 +61,7 @@ function createRequiredWorkerSessionPreparation(
     Parameters<typeof ensureWorkerSessionPlacement>[0],
     "placements" | "environments" | "redispatchPlacement"
   > & {
-    getConfig: () => OConfig;
+    getConfig: () => AurotroneConfig;
     warn: (message: string) => void;
     dispatch: Pick<WorkerPlacementDispatchService, "dispatch">;
   },
@@ -96,7 +96,7 @@ afterEach(async () => {
   }
   ownedWorktrees.clear();
   vi.restoreAllMocks();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
 });
 
 test("a write-only ordinary create retains its owned workspace and unsent message when required preparation fails", async () => {
@@ -313,7 +313,7 @@ test.each(["channel", "incognito", "shared"] as const)(
       onTransition?.(requested);
       await awaitRequestedHandoff?.(signal);
       pending = stagePlacementTurnClaimWorkerPublication(
-        requireOStateDatabaseIdentity({ db: openOStateDatabase().db }),
+        requireAurotroneStateDatabaseIdentity({ db: openAurotroneStateDatabase().db }),
         requested,
         undefined,
         requested.state,
@@ -475,7 +475,7 @@ test.each([
       { ...identity, storePath },
       { sessionId: identity.sessionId, updatedAt: Date.now(), sandbox: "required" },
     );
-    const database = openOStateDatabase();
+    const database = openAurotroneStateDatabase();
     const placements = createWorkerSessionPlacementStore({ database });
     const { attached } = createDispatchEnvironmentFixtures();
     const environment = {
@@ -959,7 +959,7 @@ test.each(["failed", "reclaimed"] as const)(
       { ...identity, storePath },
       { sessionId: identity.sessionId, updatedAt: Date.now() },
     );
-    const database = openOStateDatabase();
+    const database = openAurotroneStateDatabase();
     const placements = createWorkerSessionPlacementStore({ database });
     const profileSnapshot = { settings: { device: "original-node", inference: "gateway" } };
     const originalEnvironment = {

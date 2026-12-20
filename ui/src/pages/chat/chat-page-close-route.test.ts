@@ -43,10 +43,10 @@ import type { SessionChatRouteData } from "./session-route-data.ts";
 
 type RenderedPane = HTMLElement & ChatPaneProps;
 
-const paneTag = "o-chat-pane";
-const paneIn = (page: HTMLElementTagNameMap["o-chat-page"]) =>
+const paneTag = "aurotrone-chat-pane";
+const paneIn = (page: HTMLElementTagNameMap["aurotrone-chat-page"]) =>
   expectDefined(page.querySelector<RenderedPane>(paneTag), paneTag);
-const panesIn = (page: HTMLElementTagNameMap["o-chat-page"]) => [
+const panesIn = (page: HTMLElementTagNameMap["aurotrone-chat-page"]) => [
   ...page.querySelectorAll<RenderedPane>(paneTag),
 ];
 function command(detail: UiCommandDetail) {
@@ -62,7 +62,7 @@ describe("chat page close navigation", () => {
 
   afterEach(() => {
     retireBootComposer();
-    document.documentElement.removeAttribute("data-o-boot-chat");
+    document.documentElement.removeAttribute("data-aurotrone-boot-chat");
     document.body.replaceChildren();
     localStorage.clear();
     vi.unstubAllGlobals();
@@ -120,10 +120,10 @@ describe("chat page close navigation", () => {
     { kind: "unavailable-home", face: "chat", agentId: "main" },
   ] satisfies ChatRouteData[])("keeps early input accessible at $kind", (data) => {
     const textarea = document.createElement("textarea");
-    textarea.id = "o-boot-composer";
+    textarea.id = "aurotrone-boot-composer";
     textarea.value = "Keep this early input";
     textarea.setAttribute("data-submit-queued", "");
-    document.documentElement.setAttribute("data-o-boot-chat", "");
+    document.documentElement.setAttribute("data-aurotrone-boot-chat", "");
     document.body.append(textarea);
     adoptBootComposer(true);
     textarea.remove();
@@ -135,10 +135,10 @@ describe("chat page close navigation", () => {
     });
     try {
       flush();
-      expect(view.container.querySelector("#o-boot-composer")).toBe(textarea);
+      expect(view.container.querySelector("#aurotrone-boot-composer")).toBe(textarea);
       expect(textarea.isConnected).toBe(true);
       expect(textarea.value).toBe("Keep this early input");
-      expect(view.container.querySelector("o-chat-page")).toBeNull();
+      expect(view.container.querySelector("aurotrone-chat-page")).toBeNull();
       expect(canReloadControlUiDocument(true)).toBe(false);
       expect(document.activeElement).toBe(textarea);
       textarea.value = "";
@@ -177,8 +177,8 @@ describe("chat page close navigation", () => {
     await Promise.resolve();
     flush();
     const page = expectDefined(
-      view.container.querySelector("o-chat-page"),
-      "o-chat-page",
+      view.container.querySelector("aurotrone-chat-page"),
+      "aurotrone-chat-page",
     );
     await settleChatPage(page);
     expect(panesIn(page).map((pane) => pane.sessionKey)).toEqual([firstKey]);
@@ -191,7 +191,7 @@ describe("chat page close navigation", () => {
       });
       flush();
       await settleChatPage(page);
-      expect(view.container.querySelector("o-chat-page")).toBe(page);
+      expect(view.container.querySelector("aurotrone-chat-page")).toBe(page);
       expect(page.presented).toBe(presented);
       expect(page.contains(firstPane)).toBe(true);
     }
@@ -204,7 +204,7 @@ describe("chat page close navigation", () => {
   });
 
   it("preserves a pending Home draft when its bound pane adopts the global wire key after collapsing", async () => {
-    const page = document.createElement("o-chat-page");
+    const page = document.createElement("aurotrone-chat-page");
     const { context, navigate, replace } = setNavigationContext(page);
     context.agents.state.agentsList = makeBootRoster({
       scope: "global",
@@ -224,7 +224,7 @@ describe("chat page close navigation", () => {
     await settleChatPage(page);
     await settleChatPage(page);
     expect(loadSettings().chatSplitLayout).toBeUndefined();
-    expect(page.querySelector("o-chat-pane")).toBe(pane);
+    expect(page.querySelector("aurotrone-chat-pane")).toBe(pane);
     navigate.mockClear();
     replace.mockClear();
     const draft = {
@@ -252,7 +252,7 @@ describe("chat page close navigation", () => {
             .pathname,
           "synthetic session path",
         );
-      const page = document.createElement("o-chat-page");
+      const page = document.createElement("aurotrone-chat-page");
       const { context, replace } = setNavigationContext(page);
       const entered = createDeferred();
       const release = createDeferred<SessionChatRouteData>();
@@ -390,7 +390,7 @@ describe("chat page close navigation", () => {
   );
 
   it("keeps a saved singleton's pane identity after explicit route admission", async () => {
-    const page = document.createElement("o-chat-page");
+    const page = document.createElement("aurotrone-chat-page");
     setNavigationContext(page);
     page.data = { sessionKey: "agent:main:previous" };
     patchSettings({
@@ -415,7 +415,7 @@ describe("chat page close navigation", () => {
     const admitted = paneIn(page);
     expect(admitted.paneId).toBe("saved-pane");
     await showSession(page, sessionKey);
-    expect(page.querySelector("o-chat-pane")).toBe(admitted);
+    expect(page.querySelector("aurotrone-chat-pane")).toBe(admitted);
     expect(admitted.active).toBe(true);
     expect(admitted.classList.contains("chat-split-view__pane")).toBe(false);
     expect(admitted.viewport?.onOpenSplitView).toBeTypeOf("function");

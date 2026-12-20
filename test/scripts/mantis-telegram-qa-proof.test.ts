@@ -38,7 +38,7 @@ it("skips only an uncreated network and preserves genuine removal failures", asy
 
 const identity = requestIdentitySchema.parse({
   request_id: "a".repeat(64),
-  repository: { id: "123", full_name: "o/o" },
+  repository: { id: "123", full_name: "aurotrone/aurotrone" },
   pull_request: 42,
   candidate_sha: "b".repeat(40),
   scenario: telegramQaScenario,
@@ -160,14 +160,14 @@ it.each([
       return new Response(null, { status: fault === "redirect" ? 302 : 403 });
     }
     const requestUrl = typeof url === "string" ? url : url instanceof URL ? url.href : url.url;
-    const response = responses[requestUrl.split("o/o/")[1] ?? ""];
+    const response = responses[requestUrl.split("aurotrone/aurotrone/")[1] ?? ""];
     if (!response) {
       throw new Error("Unexpected trust route");
     }
     return Response.json(response());
   };
   const admission = assertRequestWorkflowRef({
-    repository: "o/o",
+    repository: "aurotrone/aurotrone",
     ref: ["main", "advanced-main", "wrong-main-base"].includes(fault)
       ? "refs/heads/main"
       : "refs/heads/qa-proof",

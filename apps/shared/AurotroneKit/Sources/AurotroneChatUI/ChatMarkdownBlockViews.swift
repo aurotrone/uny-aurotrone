@@ -49,7 +49,7 @@ struct ChatCodeBlockView: View {
                         Text(verbatim: Self.showHiddenLines(preview.hiddenLines))
                         Image(systemName: "chevron.down")
                     }
-                    .font(OChatTypography.footnoteSemiBold)
+                    .font(AurotroneChatTypography.footnoteSemiBold)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, minHeight: 44)
                     .contentShape(Rectangle())
@@ -95,7 +95,7 @@ struct ChatCodeBlockBody: View {
     let block: ChatCodeBlock
     let bodyScale: CGFloat
     let isAnswer: Bool
-    @Environment(\.AurotroneChatWrapCodeLines) private var wrapsCodeLines
+    @Environment(\.openAuroChatWrapCodeLines) private var wrapsCodeLines
 
     var body: some View {
         Group {
@@ -118,11 +118,11 @@ struct ChatCodeBlockBody: View {
     private static let topInset: CGFloat = 2
 
     private var codeText: some View {
-        let metrics = OChatTypography.Reading.codeBlock(isAnswer: self.isAnswer)
-        let size = OChatTypography.bodySize * self.bodyScale * metrics.scale
+        let metrics = AurotroneChatTypography.Reading.codeBlock(isAnswer: self.isAnswer)
+        let size = AurotroneChatTypography.bodySize * self.bodyScale * metrics.scale
         return Text(self.attributedCode)
-            .font(OChatTypography.mono(size: size, relativeTo: .body))
-            .foregroundStyle(OChatTheme.assistantText)
+            .font(AurotroneChatTypography.mono(size: size, relativeTo: .body))
+            .foregroundStyle(AurotroneChatTheme.assistantText)
             .lineSpacing(size * metrics.lineSpacing)
             .textSelection(.enabled)
     }
@@ -131,8 +131,8 @@ struct ChatCodeBlockBody: View {
 
     private var codeText: some View {
         Text(self.attributedCode)
-            .font(OChatTypography.mono(size: 13 * self.bodyScale, relativeTo: .footnote))
-            .foregroundStyle(OChatTheme.assistantText)
+            .font(AurotroneChatTypography.mono(size: 13 * self.bodyScale, relativeTo: .footnote))
+            .foregroundStyle(AurotroneChatTheme.assistantText)
             .lineSpacing(2 * self.bodyScale)
             .textSelection(.enabled)
     }
@@ -160,7 +160,7 @@ struct ChatMathBlockView: View {
         self.block = block
         self.textColor = textColor
         self.bodyScale = bodyScale
-        self._fontSize = ScaledMetric(wrappedValue: OChatTypography.bodySize * bodyScale, relativeTo: .body)
+        self._fontSize = ScaledMetric(wrappedValue: AurotroneChatTypography.bodySize * bodyScale, relativeTo: .body)
     }
 
     var body: some View {
@@ -257,7 +257,7 @@ struct ChatMarkdownTableView: View {
 
     @State var cardWidth: CGFloat = 0
     /// The enclosing message's file labels; nil where file links are off.
-    @Environment(\.AurotroneChatMarkdownFileLabels) private var fileLabels
+    @Environment(\.openAuroChatMarkdownFileLabels) private var fileLabels
 
     var body: some View {
         // A horizontal scroll view proposes an unbounded width, so a grid inside it sizes every
@@ -369,7 +369,7 @@ struct ChatMarkdownTableView: View {
                 favicon: favicon)
         }, withFavicons: self.fileLabels != nil && attributed.runs[\.link].contains { $0.0 != nil })
             .font(font)
-            .foregroundStyle(OChatTheme.assistantText)
+            .foregroundStyle(AurotroneChatTheme.assistantText)
             #if os(iOS)
             .textRenderer(ChatInlineCodeRenderer())
             .lineSpacing(2 * self.typography.bodyScale)
@@ -458,7 +458,7 @@ struct ChatMarkdownListView: View {
 
     private var quietInk: Color {
         #if os(iOS)
-        self.textColor.opacity(OChatTypography.Reading.quietInkOpacity)
+        self.textColor.opacity(AurotroneChatTypography.Reading.quietInkOpacity)
         #else
         self.textColor
         #endif

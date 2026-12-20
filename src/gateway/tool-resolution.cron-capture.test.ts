@@ -16,8 +16,8 @@ import {
   prepareCliMcpGrant,
   prepareCliMcpToolProjection,
 } from "../agents/cli-runner/prepare-mcp.js";
-import * as pluginTools from "../agents/o-plugin-tools.js";
-import * as AurotroneTools from "../agents/o-tools.js";
+import * as pluginTools from "../agents/aurotrone-plugin-tools.js";
+import * as openAuroTools from "../agents/aurotrone-tools.js";
 import { resolveScheduledToolPolicyContext } from "../agents/scheduled-tool-policy.js";
 import { prepareAgentToolSurfacePresentation } from "../agents/tool-surface-model-plan.js";
 import type { AnyAgentTool } from "../agents/tools/common.js";
@@ -27,7 +27,7 @@ import {
   setAppliedRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { loadCronStore } from "../cron/store.js";
 import {
   claimAgentRunDelegatedAuthority,
@@ -37,7 +37,7 @@ import {
   validateAgentRunDelegatedAuthority,
 } from "../infra/agent-run-registry.js";
 import { setPluginToolMeta } from "../plugins/tool-metadata.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { createAgentRuntimeApprovalAuthorityValidator } from "./agent-runtime-approval-authority.js";
 import { revokeMcpLoopbackClientGrant } from "./mcp-grant-store.js";
 import * as mcp from "./mcp-http-request.test-support.js";
@@ -72,20 +72,20 @@ const emptyResult = async () => ({ content: [], details: {} });
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 afterEach(() => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   clearRuntimeConfigSnapshot();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
 });
 
 it("keeps standalone plugin tools fenced by their original live grant", async () => {
-  const root = tempDirs.make("o-plugin-grant-");
+  const root = tempDirs.make("aurotrone-plugin-grant-");
   vi.stubEnv("AUROTRONE_STATE_DIR", root);
-  const cfg: OConfig = { tools: { allow: ["probe"] }, plugins: { enabled: false } };
+  const cfg: AurotroneConfig = { tools: { allow: ["probe"] }, plugins: { enabled: false } };
   setRuntimeConfigSnapshot(cfg);
   let current = true;
   const effect = vi.fn();
-  vi.spyOn(pluginTools, "resolveOPluginToolsForOptionsAsync").mockImplementation(
+  vi.spyOn(pluginTools, "resolveAurotronePluginToolsForOptionsAsync").mockImplementation(
     async ({ options }) => {
       const assertCurrent = expectDefined(options?.assertInvocationCurrent, "grant guard");
       return [
@@ -117,14 +117,14 @@ it("captures only callable plugin authority while retaining offered definitions"
     setPluginToolMeta(tool, { pluginId: "fixture", optional: false });
   }
   const createTools = vi
-    .spyOn(AurotroneTools, "createOToolsAsync")
+    .spyOn(openAuroTools, "createAurotroneToolsAsync")
     .mockResolvedValue([
       callable,
       markAgentToolExecutionUnavailable(
         copyAgentToolMetadata(refused, gateAgentToolExecution(refused, "Unavailable this turn")),
       ),
     ]);
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     tools: { allow: ["callable_plugin", "refused_plugin"] },
     plugins: { enabled: false },
   };
@@ -155,14 +155,14 @@ it("captures only callable plugin authority while retaining offered definitions"
 it.each([false, true])(
   "retains only required native delivery tools (required=%s)",
   async (required) => {
-    const root = tempDirs.make("o-native-delivery-");
+    const root = tempDirs.make("aurotrone-native-delivery-");
     vi.stubEnv("AUROTRONE_STATE_DIR", root);
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { defaults: { workspace: root, experimental: { localModelLean: true } } },
       plugins: { enabled: false },
     };
     setRuntimeConfigSnapshot(cfg);
-    vi.spyOn(AurotroneTools, "createOToolsAsync").mockImplementation(async () => [
+    vi.spyOn(openAuroTools, "createAurotroneToolsAsync").mockImplementation(async () => [
       makeTool("message", emptyResult),
       makeTool("tts", emptyResult),
     ]);
@@ -192,7 +192,7 @@ describe("native loopback Lean policy", () => {
   )(
     "enforces $policy policy across projection and calls (catalog=$catalog)",
     async ({ catalog, policy }) => {
-      const root = tempDirs.make("o-native-tools-");
+      const root = tempDirs.make("aurotrone-native-tools-");
       vi.stubEnv("AUROTRONE_STATE_DIR", root);
       const names = ["web_fetch", "automations"];
       const allowed = ["allow", "off", "runtime"].includes(policy);
@@ -203,7 +203,7 @@ describe("native loopback Lean policy", () => {
           : allowed
             ? names
             : ["web_fetch"];
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: {
           defaults: { workspace: root, experimental: { localModelLean: policy === "off" } },
           entries: {
@@ -226,7 +226,7 @@ describe("native loopback Lean policy", () => {
       await setAppliedRuntimeConfigSnapshot(cfg, cfg);
       const effect = vi.fn(emptyResult);
       const createTools = vi
-        .spyOn(AurotroneTools, "createOToolsAsync")
+        .spyOn(openAuroTools, "createAurotroneToolsAsync")
         .mockImplementation(async () => [
           makeTool("web_fetch", emptyResult),
           makeTool("automations", effect),
@@ -342,9 +342,9 @@ it.each(["inherited", "finite", "schema-filtered", "denied", "excluded"] as cons
     const toolsAllow = scenario === "finite" ? ["exec"] : undefined;
     const nativeRestriction =
       scenario === "denied" ? "deny" : scenario === "excluded" ? "allow" : undefined;
-    const root = tempDirs.make("o-cli-cron-capture-");
+    const root = tempDirs.make("aurotrone-cli-cron-capture-");
     const storePath = path.join(root, "cron", "jobs.json");
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: {
         entries: { main: {} },
         defaults: { model: "openai/gpt-4.1", sandbox: { mode: "non-main" } },
@@ -380,7 +380,7 @@ it.each(["inherited", "finite", "schema-filtered", "denied", "excluded"] as cons
           throw new Error("plugin schema is unavailable");
         },
       });
-      vi.spyOn(pluginTools, "resolveOPluginToolsForOptionsAsync").mockResolvedValue([tool]);
+      vi.spyOn(pluginTools, "resolveAurotronePluginToolsForOptionsAsync").mockResolvedValue([tool]);
     }
     const cron = createReadService({
       storePath,

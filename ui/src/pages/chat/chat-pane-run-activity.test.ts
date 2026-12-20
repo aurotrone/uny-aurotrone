@@ -186,10 +186,10 @@ describe("composer run status", () => {
       }
       expect(container.querySelector(".chat-working-indicator .chat-reading-indicator")).toBeNull();
       expect(container.querySelector(".chat-subagent-activity")).toBeNull();
-      expect(container.querySelector("o-working-phrase")).toBeNull();
+      expect(container.querySelector("aurotrone-working-phrase")).toBeNull();
       const wait = () => container.querySelector(".chat-working-indicator__status")?.textContent;
       expect(wait()).toBe("Waiting for subagents");
-      expect(container.querySelector(".chat-working-indicator o-elapsed-time")).toBeNull();
+      expect(container.querySelector(".chat-working-indicator aurotrone-elapsed-time")).toBeNull();
       await draw([
         child,
         { ...child, key: "agent:main:subagent:frontend", label: "Frontend implementation" },

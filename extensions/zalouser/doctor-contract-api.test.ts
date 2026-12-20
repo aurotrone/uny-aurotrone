@@ -1,24 +1,24 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   createPluginStateKeyedStoreForTests,
   createPluginStateKeyedStoreV2ForTests,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
-import { createPluginRuntimeMock } from "o/plugin-sdk/plugin-test-runtime";
-import type { PluginDoctorStateMigrationContext } from "o/plugin-sdk/runtime-doctor-migrations";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import type { PluginDoctorStateMigrationContext } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
 import {
   listSessionEntries,
   normalizeSessionDeliveryState,
   resolveStorePath,
   upsertSessionEntry,
-} from "o/plugin-sdk/session-store-runtime";
+} from "aurotrone/plugin-sdk/session-store-runtime";
 import {
-  closeOAgentDatabasesForTest,
-  closeOStateDatabaseAsync,
-} from "o/plugin-sdk/sqlite-runtime-testing";
+  closeAurotroneAgentDatabasesForTest,
+  closeAurotroneStateDatabaseAsync,
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { stateMigrations } from "./doctor-contract-api.js";
 import { setZalouserRuntime } from "./src/runtime.js";
@@ -32,7 +32,7 @@ import {
   type StoredZaloCredentials,
 } from "./src/session-state.js";
 
-type AuthoredAgents = NonNullable<OConfig["agents"]>;
+type AuthoredAgents = NonNullable<AurotroneConfig["agents"]>;
 type RawLegacyDoctorAgents = AuthoredAgents & { list?: Array<{ id: string }> };
 const legacyCredentials = {
   imei: "imei-1",
@@ -60,7 +60,7 @@ describe("zalouser doctor state migration", () => {
   let stateDir = "";
   let env: NodeJS.ProcessEnv;
 
-  function doctorParams(config: OConfig = {}) {
+  function doctorParams(config: AurotroneConfig = {}) {
     const context: PluginDoctorStateMigrationContext = {
       openPluginStateKeyedStore: (options) =>
         createPluginStateKeyedStoreForTests("zalouser", { ...options, env: options.env ?? env }),
@@ -77,13 +77,13 @@ describe("zalouser doctor state migration", () => {
 
   beforeEach(async () => {
     resetPluginStateStoreForTests();
-    stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-zalouser-doctor-"));
+    stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-zalouser-doctor-"));
     env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
   });
 
   afterEach(async () => {
-    closeOAgentDatabasesForTest();
-    await closeOStateDatabaseAsync();
+    closeAurotroneAgentDatabasesForTest();
+    await closeAurotroneStateDatabaseAsync();
     resetPluginStateStoreForTests();
     await fs.rm(stateDir, { recursive: true, force: true });
   });

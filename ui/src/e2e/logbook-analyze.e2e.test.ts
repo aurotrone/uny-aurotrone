@@ -70,7 +70,7 @@ suite.define(() => {
       const failedRead = await gateway.deferNext("logbook.timeline");
       await gateway.rejectDeferred(analyzeMethod, { code: "UNAVAILABLE", message: unconfirmed });
       const outcome = page
-        .locator('o-toast-host [role="alert"]')
+        .locator('aurotrone-toast-host [role="alert"]')
         .filter({ hasText: unconfirmed });
       await outcome.waitFor();
       expect(await outcome.textContent()).toContain("Couldn’t confirm that analysis started.");

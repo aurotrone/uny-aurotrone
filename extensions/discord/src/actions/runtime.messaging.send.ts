@@ -1,14 +1,14 @@
-import { readBooleanParam } from "o/plugin-sdk/boolean-param";
+import { readBooleanParam } from "aurotrone/plugin-sdk/boolean-param";
 import {
   assertMediaNotDataUrl,
   jsonResult,
   readPositiveIntegerParam,
   readStringArrayParam,
   readStringParam,
-} from "o/plugin-sdk/channel-actions";
-import { createMessageReceiptFromOutboundResults } from "o/plugin-sdk/channel-outbound";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/channel-actions";
+import { createMessageReceiptFromOutboundResults } from "aurotrone/plugin-sdk/channel-outbound";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { isDiscordThreadChannelType } from "../channel-type.js";
 import { coerceDiscordComponentParam, readDiscordComponentSpec } from "../components.js";
 import {

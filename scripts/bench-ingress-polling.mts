@@ -7,7 +7,7 @@ import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { PROTOCOL_VERSION } from "../packages/gateway-protocol/src/version.js";
-import type { OConfig } from "../src/config/types.o.js";
+import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
 import { applyMockOpenAiModelConfig } from "./e2e/lib/fixtures/mock-openai-config.mjs";
 import { stopChild } from "./lib/gateway-bench-child.ts";
 import { getFreePort } from "./lib/gateway-bench-probes.ts";
@@ -136,7 +136,7 @@ async function until(predicate: () => boolean, label: string, timeoutMs = 120_00
 try {
   const port = await getFreePort();
   const mockPort = await getFreePort();
-  const cfg: OConfig = structuredClone(BASE_GATEWAY_BENCH_CONFIG);
+  const cfg: AurotroneConfig = structuredClone(BASE_GATEWAY_BENCH_CONFIG);
   const token = observeOrphans ? `synthetic-${randomUUID()}` : undefined;
   if (token) {
     cfg.gateway = { ...cfg.gateway, auth: { mode: "token", token } };

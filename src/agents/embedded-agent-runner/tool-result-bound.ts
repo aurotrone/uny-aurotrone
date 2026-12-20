@@ -215,7 +215,7 @@ export async function boundToolResult<T extends { content: unknown[]; details?: 
   let path = spill === false ? undefined : producerSpill?.path;
   if (!path && spill !== false) {
     try {
-      path = await writePrivateTempFile("o-tool-result", fullText, spill);
+      path = await writePrivateTempFile("aurotrone-tool-result", fullText, spill);
     } catch (error) {
       log.warn(`[tool-result-bounds] spill write failed: ${formatErrorMessage(error)}`);
     }

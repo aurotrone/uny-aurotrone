@@ -56,6 +56,6 @@ export function sidebarGatewayHello(): GatewayHelloOk {
   return gatewayHelloForMethods([
     ...SESSION_MUTATION_TEST_METHODS,
     "agents.create",
-    "o.chat",
+    "aurotrone.chat",
   ]);
 }

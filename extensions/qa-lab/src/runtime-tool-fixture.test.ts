@@ -1,10 +1,10 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { resetPluginStateStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
+import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
 import {
   getRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { nestedToolActivityFixture } from "../test/nested-tool-activity-fixture.js";
 import {
@@ -129,8 +129,8 @@ function runNativePatchFixture(
 function asyncImageFixtureConfig() {
   return runtimeToolFixtureConfig("image_generate", {
     toolCoverage: {
-      bucket: "o-dynamic-integration",
-      expectedLayer: "o-dynamic",
+      bucket: "aurotrone-dynamic-integration",
+      expectedLayer: "aurotrone-dynamic",
       required: false,
       action: "optional runtime parity gate with async image completion coverage",
     },
@@ -176,8 +176,8 @@ describe("runtime tool fixture", () => {
         config: {
           toolCoverage: {
             required: true,
-            bucket: "o-dynamic-integration",
-            expectedLayer: "o-dynamic",
+            bucket: "aurotrone-dynamic-integration",
+            expectedLayer: "aurotrone-dynamic",
           },
         },
         requests: mockToolRequests({

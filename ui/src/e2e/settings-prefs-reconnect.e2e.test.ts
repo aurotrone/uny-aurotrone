@@ -150,14 +150,14 @@ async function proxyReconnect(
 
 async function expectPhase(page: Page, phase: string) {
   await expect
-    .poll(() => page.evaluate(() => window.oControlUi?.snapshot().gatewayPhase))
+    .poll(() => page.evaluate(() => window.aurotroneControlUi?.snapshot().gatewayPhase))
     .toBe(phase);
 }
 
 async function readSettingsMirror(page: Page): Promise<Record<string, unknown> | null> {
   return page.evaluate(() => {
     const key = Object.keys(localStorage).find((candidate) =>
-      candidate.startsWith("o.control.settings.v1:"),
+      candidate.startsWith("aurotrone.control.settings.v1:"),
     );
     if (!key) {
       return null;
@@ -170,7 +170,7 @@ async function readSettingsMirror(page: Page): Promise<Record<string, unknown> |
 async function readPendingPrefStorage(page: Page): Promise<Record<string, unknown>[]> {
   return page.evaluate(() =>
     Object.keys(localStorage)
-      .filter((key) => key.startsWith("o.control.serverPrefs.pending.v1:"))
+      .filter((key) => key.startsWith("aurotrone.control.serverPrefs.pending.v1:"))
       .map((key) => JSON.parse(localStorage.getItem(key) ?? "null") as Record<string, unknown>),
   );
 }
@@ -205,7 +205,7 @@ suite.define(() => {
       const reads = await page.evaluate(
         async ({ activeRoute, selector: textareaSelector }) => {
           const owner = document.querySelector(
-            activeRoute === "new" ? "o-new-session-page" : "o-chat-pane",
+            activeRoute === "new" ? "aurotrone-new-session-page" : "aurotrone-chat-pane",
           ) as HTMLElement & { updateComplete: Promise<unknown> };
           const input = document.querySelector<HTMLTextAreaElement>(textareaSelector)!;
           const draft = input.value;
@@ -285,7 +285,7 @@ suite.define(() => {
     await expectLightTheme(page);
 
     await gateway.setOnline(false);
-    const identity = page.locator("o-app-sidebar .sidebar-identity-card");
+    const identity = page.locator("aurotrone-app-sidebar .sidebar-identity-card");
     await expect.poll(() => identity.getAttribute("data-connection-status")).toBe("reconnecting");
     expect(await identity.getAttribute("aria-label")).toContain("Reconnecting");
     expect(await identity.getAttribute("title")).toBe("Reconnecting");

@@ -1,9 +1,9 @@
 import { constants } from "node:fs";
 import { access } from "node:fs/promises";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import type { PluginRuntime, RuntimeLogger } from "o/plugin-sdk/plugin-runtime";
-import { sleepWithAbort } from "o/plugin-sdk/runtime-env";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import type { PluginRuntime, RuntimeLogger } from "aurotrone/plugin-sdk/plugin-runtime";
+import { sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
 import { FACETIME_FEED_DEVICE_NAME, FACETIME_MIC_DEVICE_NAME } from "./audio-pump.js";
 import type { FaceTimeConfig } from "./config.js";
 import {
@@ -22,7 +22,7 @@ export function createFaceTimeCallControl(params: {
   calls: FaceTimeCallRegistry;
   helper: FaceTimeHelperSocketServer;
   config: FaceTimeConfig;
-  fullConfig: OConfig;
+  fullConfig: AurotroneConfig;
   runtime: PluginRuntime;
   logger: RuntimeLogger;
   captureBinary: string;

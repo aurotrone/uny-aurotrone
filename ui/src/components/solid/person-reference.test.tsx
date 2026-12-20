@@ -22,7 +22,7 @@ import {
 import { waitForSolid } from "../../test-helpers/solid-settle.ts";
 import "./person-reference.tsx";
 
-type PersonReferenceElement = HTMLElementTagNameMap["o-person-reference"];
+type PersonReferenceElement = HTMLElementTagNameMap["aurotrone-person-reference"];
 const hosts: PersonReferenceElement[] = [];
 let restoreI18n: ReturnType<typeof captureI18nStateForTesting>;
 const queries = (element: HTMLElement = document.body) => getQueriesForElement(element);
@@ -53,7 +53,7 @@ async function createReference(
   label: string,
   parent: HTMLElement = document.body,
 ) {
-  const host = document.createElement("o-person-reference");
+  const host = document.createElement("aurotrone-person-reference");
   hosts.push(host);
   host.profileId = profileId;
   host.label = label;

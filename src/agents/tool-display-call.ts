@@ -20,18 +20,18 @@ export function execNodeLabel(value: unknown): string | undefined {
 
 const TOOL_CALL_DISPLAY_NAMES = new Set(["dispatch_action", "tool_call"]);
 
-const AUROTRONE_MCP_TOOL_PREFIX = "mcp__o__";
-const GEMINI_AUROTRONE_MCP_TOOL_PREFIX = "mcp_o_";
+const AUROTRONE_MCP_TOOL_PREFIX = "mcp__aurotrone__";
+const GEMINI_AUROTRONE_MCP_TOOL_PREFIX = "mcp_aurotrone_";
 
 export function isToolCallDispatcherName(name: string | undefined): boolean {
   return TOOL_CALL_DISPLAY_NAMES.has(
-    stripOMcpToolPrefix(name ?? "")
+    stripAurotroneMcpToolPrefix(name ?? "")
       .trim()
       .toLowerCase(),
   );
 }
 
-export function stripOMcpToolPrefix(toolName: string): string {
+export function stripAurotroneMcpToolPrefix(toolName: string): string {
   return toolName.startsWith(AUROTRONE_MCP_TOOL_PREFIX)
     ? toolName.slice(AUROTRONE_MCP_TOOL_PREFIX.length)
     : toolName.startsWith(GEMINI_AUROTRONE_MCP_TOOL_PREFIX)
@@ -43,7 +43,7 @@ export function unwrapToolCallForDisplay<Name extends string | undefined>(call: 
   name: Name;
   args?: unknown;
 }): { name: Name | string; args?: unknown } {
-  const name = call.name === undefined ? call.name : stripOMcpToolPrefix(call.name);
+  const name = call.name === undefined ? call.name : stripAurotroneMcpToolPrefix(call.name);
   const args = asOptionalRecord(call.args);
   const id = typeof args?.id === "string" ? args.id.trim() : "";
   if (!TOOL_CALL_DISPLAY_NAMES.has(name?.trim().toLowerCase() ?? "") || !id) {

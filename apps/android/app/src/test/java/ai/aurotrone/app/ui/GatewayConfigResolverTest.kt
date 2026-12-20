@@ -1,4 +1,4 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -111,26 +111,26 @@ class GatewayConfigResolverTest {
 
   @Test
   fun parseGatewayEndpointPreservesDecodedContextPath() {
-    val parsed = parseGatewayEndpoint("wss://gateway.example/o%20gateway")
+    val parsed = parseGatewayEndpoint("wss://gateway.example/aurotrone%20gateway")
 
-    assertEquals("/o%20gateway", parsed?.contextPath)
-    assertEquals("https://gateway.example/o%20gateway", parsed?.displayUrl)
+    assertEquals("/aurotrone%20gateway", parsed?.contextPath)
+    assertEquals("https://gateway.example/aurotrone%20gateway", parsed?.displayUrl)
   }
 
   @Test
   fun parseGatewayEndpointPreservesEscapedPathDelimiter() {
-    val parsed = parseGatewayEndpoint("wss://gateway.example/o%2Fgateway")
+    val parsed = parseGatewayEndpoint("wss://gateway.example/aurotrone%2Fgateway")
 
-    assertEquals("/o%2Fgateway", parsed?.contextPath)
-    assertEquals("https://gateway.example/o%2Fgateway", parsed?.displayUrl)
+    assertEquals("/aurotrone%2Fgateway", parsed?.contextPath)
+    assertEquals("https://gateway.example/aurotrone%2Fgateway", parsed?.displayUrl)
   }
 
   @Test
   fun parseGatewayEndpointPreservesRepeatedLeadingPathSlashes() {
-    val parsed = parseGatewayEndpoint("wss://gateway.example//o")
+    val parsed = parseGatewayEndpoint("wss://gateway.example//aurotrone")
 
-    assertEquals("//o", parsed?.contextPath)
-    assertEquals("https://gateway.example//o", parsed?.displayUrl)
+    assertEquals("//aurotrone", parsed?.contextPath)
+    assertEquals("https://gateway.example//aurotrone", parsed?.displayUrl)
   }
 
   @Test
@@ -385,9 +385,9 @@ class GatewayConfigResolverTest {
   fun parseGatewayEndpointResultRejectsCredentialsQueriesAndFragments() {
     val urls =
       listOf(
-        "wss://user@gateway.example/o-gw",
-        "wss://gateway.example/o-gw?mode=setup",
-        "wss://gateway.example/o-gw#fragment",
+        "wss://user@gateway.example/aurotrone-gw",
+        "wss://gateway.example/aurotrone-gw?mode=setup",
+        "wss://gateway.example/aurotrone-gw#fragment",
       )
 
     for (url in urls) {
@@ -524,13 +524,13 @@ class GatewayConfigResolverTest {
     val resolved =
       resolveConnectConfigFixture(
         useSetupCode = true,
-        setupCode = setupCode("wss://gateway.example/o-gw"),
+        setupCode = setupCode("wss://gateway.example/aurotrone-gw"),
       )
 
     assertEquals("gateway.example", resolved?.host)
     assertEquals(443, resolved?.port)
     assertEquals(true, resolved?.tls)
-    assertEquals("/o-gw", resolved?.contextPath)
+    assertEquals("/aurotrone-gw", resolved?.contextPath)
   }
 
   @Test
@@ -856,9 +856,9 @@ class GatewayConfigResolverTest {
         "gateway.local:18789#evil.example",
         "[::1]:18789?redirect=evil.example",
         "[::1]:18789#evil.example",
-        "wss://user@gateway.example/o-gw",
-        "wss://gateway.example/o-gw?mode=manual",
-        "wss://gateway.example/o-gw#fragment",
+        "wss://user@gateway.example/aurotrone-gw",
+        "wss://gateway.example/aurotrone-gw?mode=manual",
+        "wss://gateway.example/aurotrone-gw#fragment",
       )
 
     for (hostInput in hosts) {

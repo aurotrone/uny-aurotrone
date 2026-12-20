@@ -4,18 +4,18 @@ import { normalizeSqliteNumber } from "../../infra/sqlite-number.js";
 import { registerSecretValueForRedaction } from "../../logging/secret-redaction-registry.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import {
-  registerOStateDatabaseAsyncResource,
-  registerOStateDatabaseLifecycleListener,
-} from "../../state/o-state-db-cache.js";
-import { executeExistingOStateRead } from "../../state/o-state-db-readonly.js";
-import type { OStateDatabaseOptions } from "../../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+  registerAurotroneStateDatabaseAsyncResource,
+  registerAurotroneStateDatabaseLifecycleListener,
+} from "../../state/aurotrone-state-db-cache.js";
+import { executeExistingAurotroneStateRead } from "../../state/aurotrone-state-db-readonly.js";
+import type { AurotroneStateDatabaseOptions } from "../../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import {
-  captureOStateReadWorkerContext,
-  captureOStateWorkerContext,
-} from "../../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../../state/o-state-worker-context.types.js";
-import { executeOStateWorker } from "../../state/o-state-worker-store.js";
+  captureAurotroneStateReadWorkerContext,
+  captureAurotroneStateWorkerContext,
+} from "../../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
+import { executeAurotroneStateWorker } from "../../state/aurotrone-state-worker-store.js";
 import { sealSecretSentinel } from "../sentinel.js";
 import { publishSecretStoreChange, subscribeSecretStoreChanges } from "./secret-store-changes.js";
 import {
@@ -112,12 +112,12 @@ function toMetadata(row: SecretStoreRow): SecretStoreEntryMetadata {
 
 export async function listSecretStoreEntries(
   params: SecretStoreListInput & {
-    database?: Pick<OStateDatabaseOptions, "path" | "env">;
+    database?: Pick<AurotroneStateDatabaseOptions, "path" | "env">;
     assertCurrent?: () => void;
   },
 ): Promise<SecretStoreEntryMetadata[]> {
-  const context = captureOStateReadWorkerContext(params.database);
-  const reply = await executeExistingOStateRead(
+  const context = captureAurotroneStateReadWorkerContext(params.database);
+  const reply = await executeExistingAurotroneStateRead(
     { path: context.admission.databasePath, env: context.environment },
     {
       type: "secrets.metadata",
@@ -138,8 +138,8 @@ export async function listSecretStoreEntries(
 export async function consumeGitHubSetupHandoff(params: {
   name: string;
 }): Promise<string | undefined> {
-  const context = captureOStateWorkerContext();
-  const value = await executeOStateWorker(context, {
+  const context = captureAurotroneStateWorkerContext();
+  const value = await executeAurotroneStateWorker(context, {
     type: "githubSetup.consume",
     input: { name: params.name, now: Date.now() },
   });
@@ -151,15 +151,15 @@ export async function consumeGitHubSetupHandoff(params: {
 
 export async function readSelectedSecretStoreEntries(params: {
   names: readonly string[];
-  database?: Pick<OStateDatabaseOptions, "path" | "env">;
+  database?: Pick<AurotroneStateDatabaseOptions, "path" | "env">;
   assertCurrent?: () => void;
 }): Promise<Array<{ name: string; value: string; allowedHosts: string[] }>> {
   const names = [...new Set(params.names)];
   for (const name of names) {
     assertSecretStoreEnvName(name);
   }
-  const context = captureOStateReadWorkerContext(params.database);
-  const reply = await executeExistingOStateRead(
+  const context = captureAurotroneStateReadWorkerContext(params.database);
+  const reply = await executeExistingAurotroneStateRead(
     { path: context.admission.databasePath, env: context.environment },
     { type: "secrets.selected", input: { names } },
     { context, preferIndependentWarmRead: true },
@@ -184,12 +184,12 @@ export async function readSelectedSecretStoreEntries(params: {
 export async function readSecretStoreExecEnvironment(params: {
   includeSecretSentinels: boolean;
   excludeNames?: readonly string[];
-  database?: Pick<OStateDatabaseOptions, "path" | "env">;
-  context?: OStateWorkerContext;
+  database?: Pick<AurotroneStateDatabaseOptions, "path" | "env">;
+  context?: AurotroneStateWorkerContext;
 }): Promise<SecretStoreExecEnvironment> {
-  const context = params.context ?? captureOStateReadWorkerContext(params.database);
+  const context = params.context ?? captureAurotroneStateReadWorkerContext(params.database);
   const includeSecretSentinels = params.includeSecretSentinels;
-  const reply = await executeExistingOStateRead(
+  const reply = await executeExistingAurotroneStateRead(
     { path: context.admission.databasePath, env: context.environment },
     { type: "secrets.execEnvironment", input: { excludeNames: [...(params.excludeNames ?? [])] } },
     { context, preferIndependentWarmRead: true },
@@ -235,15 +235,15 @@ export async function readSecretStoreExecEnvironment(params: {
 export async function readSecretStoreValue(params: {
   scope: SecretStoreScope;
   name: string;
-  database?: Pick<OStateDatabaseOptions, "path" | "env">;
-  context?: OStateWorkerContext;
+  database?: Pick<AurotroneStateDatabaseOptions, "path" | "env">;
+  context?: AurotroneStateWorkerContext;
   assertCurrent?: () => void;
 }): Promise<Result<string, SecretStoreReadError>> {
   try {
     const name = params.name;
     assertSecretStoreEnvName(name);
-    const context = params.context ?? captureOStateReadWorkerContext(params.database);
-    const reply = await executeExistingOStateRead(
+    const context = params.context ?? captureAurotroneStateReadWorkerContext(params.database);
+    const reply = await executeExistingAurotroneStateRead(
       { path: context.admission.databasePath, env: context.environment },
       { type: "secrets.value", input: { name } },
       { context, preferIndependentWarmRead: true },
@@ -281,7 +281,7 @@ subscribeSecretStoreChanges(({ databasePath }) => {
     observation.dirty = true;
   }
 });
-registerOStateDatabaseAsyncResource({
+registerAurotroneStateDatabaseAsyncResource({
   async close() {
     const paths = [...expiryObservations.keys()];
     expiryObservations.clear();
@@ -290,7 +290,7 @@ registerOStateDatabaseAsyncResource({
     }
   },
 });
-registerOStateDatabaseLifecycleListener((event) => {
+registerAurotroneStateDatabaseLifecycleListener((event) => {
   if (event.kind !== "opened") {
     const observation = expiryObservations.get(event.path);
     if (observation) {
@@ -301,14 +301,14 @@ registerOStateDatabaseLifecycleListener((event) => {
 });
 
 export function getSecretStoreExpiryDeadline(): number | null | undefined {
-  const observation = expiryObservations.get(resolveOStateSqlitePath());
+  const observation = expiryObservations.get(resolveAurotroneStateSqlitePath());
   return observation?.dirty ? undefined : observation?.result?.nextExpiryAtMs;
 }
 
 export async function purgeExpiredSecretStoreEntries(
-  params: { database?: Pick<OStateDatabaseOptions, "path" | "env"> } = {},
+  params: { database?: Pick<AurotroneStateDatabaseOptions, "path" | "env"> } = {},
 ): Promise<number> {
-  const context = captureOStateWorkerContext(params.database);
+  const context = captureAurotroneStateWorkerContext(params.database);
   const path = context.admission.databasePath;
   const cached = expiryObservations.get(path);
   if (
@@ -322,7 +322,7 @@ export async function purgeExpiredSecretStoreEntries(
   const observation: ExpiryObservation = { dirty: false };
   expiryObservations.set(path, observation);
   try {
-    const result = await executeOStateWorker(context, {
+    const result = await executeAurotroneStateWorker(context, {
       type: "secrets.purge",
       input: captureSecretStoreExpiryCutoffs(),
     });

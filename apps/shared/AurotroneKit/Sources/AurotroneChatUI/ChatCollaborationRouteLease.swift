@@ -3,7 +3,7 @@ import Foundation
 /// The current Gateway route for the chat's multiplayer requests (people, typing, suggestions,
 /// sharing, mentions): the methods it advertises, who is signed in, and requests bound to it. A
 /// lease from a replaced route fails instead of reaching the next Gateway.
-public struct OChatCollaborationRouteLease: Sendable {
+public struct AurotroneChatCollaborationRouteLease: Sendable {
     public let routeID: UUID
     public let methods: Set<String>?
     /// The signed-in person's profile ID, when the Gateway names one.
@@ -14,7 +14,7 @@ public struct OChatCollaborationRouteLease: Sendable {
     public let hasMultiplePeople: Bool?
     public let hasOperatorWriteAccess: Bool
     public let isCurrent: @Sendable () async -> Bool
-    private let send: @Sendable (OChatGatewayRequest) async throws -> Data
+    private let send: @Sendable (AurotroneChatGatewayRequest) async throws -> Data
 
     public init(
         routeID: UUID,
@@ -24,7 +24,7 @@ public struct OChatCollaborationRouteLease: Sendable {
         hasMultiplePeople: Bool? = nil,
         hasOperatorWriteAccess: Bool = false,
         isCurrent: @escaping @Sendable () async -> Bool,
-        send: @escaping @Sendable (OChatGatewayRequest) async throws -> Data)
+        send: @escaping @Sendable (AurotroneChatGatewayRequest) async throws -> Data)
     {
         self.routeID = routeID
         self.methods = methods
@@ -41,14 +41,14 @@ public struct OChatCollaborationRouteLease: Sendable {
     }
 
     /// The raw answer, for payloads another owner decodes.
-    public func data(_ request: OChatGatewayRequest) async throws -> Data {
+    public func data(_ request: AurotroneChatGatewayRequest) async throws -> Data {
         guard await self.isCurrent() else { throw CancellationError() }
         let data = try await self.send(request)
         guard await self.isCurrent() else { throw CancellationError() }
         return data
     }
 
-    public func request<T: Decodable>(_ request: OChatGatewayRequest, as type: T.Type) async throws -> T {
+    public func request<T: Decodable>(_ request: AurotroneChatGatewayRequest, as type: T.Type) async throws -> T {
         guard await self.isCurrent() else { throw CancellationError() }
         let data = try await self.send(request)
         guard await self.isCurrent() else { throw CancellationError() }

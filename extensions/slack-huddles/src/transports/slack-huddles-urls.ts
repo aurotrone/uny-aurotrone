@@ -1,4 +1,4 @@
-import type { MeetingBrowserCandidateTab } from "o/plugin-sdk/meeting-runtime";
+import type { MeetingBrowserCandidateTab } from "aurotrone/plugin-sdk/meeting-runtime";
 import { SlackHuddlesInvalidRequestError } from "../errors.js";
 
 type SlackHuddleIdentity = { channel: string; team?: string };

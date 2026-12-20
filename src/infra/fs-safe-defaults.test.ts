@@ -120,7 +120,7 @@ describe("fs-safe defaults", () => {
   it.skipIf(process.platform !== "win32")(
     "honors case-insensitive Windows environment names",
     () => {
-      expect(inspectNativeDefaults({ env: { o_fs_safe_native_mode: "require" } })).toEqual({
+      expect(inspectNativeDefaults({ env: { aurotrone_fs_safe_native_mode: "require" } })).toEqual({
         before: "require",
         after: "require",
       });

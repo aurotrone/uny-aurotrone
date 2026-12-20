@@ -1,5 +1,5 @@
-import type { HistoryEntry } from "o/plugin-sdk/reply-history";
-import type { GetReplyOptions } from "o/plugin-sdk/reply-runtime";
+import type { HistoryEntry } from "aurotrone/plugin-sdk/reply-history";
+import type { GetReplyOptions } from "aurotrone/plugin-sdk/reply-runtime";
 import { normalizeIMessageHandle } from "../targets.js";
 import { combineIMessagePayloads } from "./coalesce.js";
 import type { IMessagePayload } from "./types.js";

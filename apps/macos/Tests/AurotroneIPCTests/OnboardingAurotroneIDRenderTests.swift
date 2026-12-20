@@ -1,21 +1,21 @@
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
 @testable import Aurotrone
 
 @MainActor
-struct OnboardingOIDRenderTests {
-    @Test(.enabled(if: !OIDNodeNativeEndpoint.isPackaged &&
+struct OnboardingAurotroneIDRenderTests {
+    @Test(.enabled(if: !AurotroneIDNodeNativeEndpoint.isPackaged &&
             ProcessInfo.processInfo.environment["AUROTRONE_ONBOARDING_RENDER_DIR"] != nil))
     func `unpackaged production invitation entry renders unavailable`() throws {
         let output = try OnboardingRenderTests.outputDirectory()
         for dark in [false, true] {
-            let model = OnboardingOIDModel(service: OnboardingNodeInvitationService())
+            let model = OnboardingAurotroneIDModel(service: OnboardingNodeInvitationService())
             #expect(model.begin(.joinNode) == nil)
             try #require(model.unavailableReason != nil)
             try #require(model.step == .nodeInvitation)
             try OnboardingRenderTests.capture(
-                OnboardingOIDView(model: model),
+                OnboardingAurotroneIDView(model: model),
                 name: "id-node-unavailable",
                 label: "Production availability gate · native transport not packaged · no enrollment",
                 output: output,
@@ -29,7 +29,7 @@ struct OnboardingOIDRenderTests {
     func `native ID screens render with explicit fixture data`() async throws {
         let output = try OnboardingRenderTests.outputDirectory()
         let approval = URL(string: "https://fixture.example.test/access")
-        let cases: [(String, OnboardingOIDStep)] = [
+        let cases: [(String, OnboardingAurotroneIDStep)] = [
             ("id-node-invitation", .nodeInvitation),
             ("id-node-connecting", .nodeConnection(auro: "studio-fixture", connected: false)),
             ("id-node-connected", .nodeConnection(auro: "studio-fixture", connected: true)),
@@ -71,11 +71,11 @@ struct OnboardingOIDRenderTests {
         for (name, step) in cases {
             let dependency = try #require(dependencies[name])
             for dark in [false, true] {
-                let model = OnboardingOIDModel(service: RenderService(step: step))
+                let model = OnboardingAurotroneIDModel(service: RenderService(step: step))
                 await model.begin(.connect)?.value
                 try #require(model.step == step)
                 try OnboardingRenderTests.capture(
-                    OnboardingOIDView(model: model),
+                    OnboardingAurotroneIDView(model: model),
                     name: name,
                     label: "Native sheet · FIXTURE data\nMissing: \(dependency)",
                     output: output,
@@ -88,15 +88,15 @@ struct OnboardingOIDRenderTests {
 }
 
 @MainActor
-private struct RenderService: OnboardingOIDService {
+private struct RenderService: OnboardingAurotroneIDService {
     let unavailableReason: String? = nil
-    let step: OnboardingOIDStep
+    let step: OnboardingAurotroneIDStep
 
-    func start(_: OnboardingOIDIntent) async throws -> OnboardingOIDStep {
+    func start(_: OnboardingAurotroneIDIntent) async throws -> OnboardingAurotroneIDStep {
         self.step
     }
 
-    func perform(_: OnboardingOIDAction) async throws -> OnboardingOIDStep {
+    func perform(_: OnboardingAurotroneIDAction) async throws -> OnboardingAurotroneIDStep {
         self.step
     }
 

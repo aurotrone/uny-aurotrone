@@ -125,7 +125,7 @@ export type SummaryPayload = {
   };
 };
 
-export const PUBLISHED_INSTALLER_BASE_URL = "https://o.ai";
+export const PUBLISHED_INSTALLER_BASE_URL = "https://aurotrone.ai";
 
 const SUPPORTED_MODES = new Set<CrossOsMode>(["fresh", "upgrade", "both"]);
 
@@ -661,7 +661,7 @@ export function isRecoverableWindowsPackagedUpgradeTimeoutError(
   const message = (error instanceof Error ? error.message : String(error)).split("\n", 1)[0] ?? "";
   return (
     /\bCommand timed out:/u.test(message) &&
-    /[/\\]aurotrone\.mjs update(?: --tag http:\/\/127\.0\.0\.1:\d+\/o[^/\s]*\.tgz)? --yes --json(?: --no-restart)? --timeout \d+/u.test(
+    /[/\\]aurotrone\.mjs update(?: --tag http:\/\/127\.0\.0\.1:\d+\/aurotrone[^/\s]*\.tgz)? --yes --json(?: --no-restart)? --timeout \d+/u.test(
       message,
     )
   );
@@ -708,11 +708,11 @@ export function verifyWindowsPackagedUpgradeFallbackInstall({
 
 export function resolveExplicitBaselineVersion(baselineSpec: string) {
   const trimmed = baselineSpec.trim();
-  if (!trimmed || trimmed === "o@latest") {
+  if (!trimmed || trimmed === "aurotrone@latest") {
     return "";
   }
-  if (trimmed.startsWith("o@")) {
-    return trimmed.slice("o@".length);
+  if (trimmed.startsWith("aurotrone@")) {
+    return trimmed.slice("aurotrone@".length);
   }
   return trimmed;
 }

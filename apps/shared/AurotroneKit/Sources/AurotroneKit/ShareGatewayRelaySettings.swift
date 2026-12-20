@@ -111,14 +111,14 @@ public enum ShareGatewayRelaySettings {
     }
 
     private static let relayConfigKey = "share.gatewayRelay.config.v1"
-    private static let relayCredentialService = "ai.ofoundation.app.share-gateway-relay"
+    private static let relayCredentialService = "ai.aurotronefoundation.app.share-gateway-relay"
     private static let relayCredentialAccount = "credentials.v1"
     private static let lastEventKey = "share.gatewayRelay.event.v1"
     private static let legacyRecentDestinationsKey = "share.gatewayRelay.recentDestinations.v1"
     private static let legacyRecentDestinationsCleanup: Void = removeLegacyRecentDestinations()
 
     private static var defaults: UserDefaults {
-        UserDefaults(suiteName: OAppGroup.identifier) ?? .standard
+        UserDefaults(suiteName: AurotroneAppGroup.identifier) ?? .standard
     }
 
     private static var isAppExtension: Bool {
@@ -296,7 +296,7 @@ public enum ShareGatewayRelaySettings {
         guard let json = GenericPasswordKeychainStore.loadString(
             service: self.relayCredentialService,
             account: self.relayCredentialAccount,
-            accessGroup: OAppGroup.identifier),
+            accessGroup: AurotroneAppGroup.identifier),
             let credentials = try? JSONDecoder().decode(ShareGatewayRelayConfig.self, from: Data(json.utf8))
         else { return nil }
         return credentials
@@ -314,14 +314,14 @@ public enum ShareGatewayRelaySettings {
             String(bytes: data, encoding: .utf8)!,
             service: self.relayCredentialService,
             account: self.relayCredentialAccount,
-            accessGroup: OAppGroup.identifier)
+            accessGroup: AurotroneAppGroup.identifier)
     }
 
     private static func deleteCredentials() -> Bool {
         GenericPasswordKeychainStore.delete(
             service: self.relayCredentialService,
             account: self.relayCredentialAccount,
-            accessGroup: OAppGroup.identifier)
+            accessGroup: AurotroneAppGroup.identifier)
     }
 
     private static func credentials(

@@ -15,7 +15,7 @@ import { createDeferredCore } from "../../../shared/deferred.js";
 import * as profileAuthority from "../../../state/user-channel-identity-operations.js";
 import { linkEmail } from "../../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../../state/user-profiles.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import * as expectedProfile from "../../expected-profile.js";
 import { createDirectChatContext } from "../../server-chat.agent-events.test-helpers.js";
 import { deviceHandlers } from "../../server-methods/devices.js";
@@ -76,7 +76,7 @@ describe("policy writer response ownership", () => {
   it.each(["settled", "pending"] as const)(
     "cancels suspend preparation closed during profile binding with %s connect work",
     async (connectWork) => {
-      await withOTestState({ scenario: "minimal" }, async () => {
+      await withAurotroneTestState({ scenario: "minimal" }, async () => {
         const profile = ensureProfileForEmail("suspend-controller@example.test");
         const socket = Object.assign(new EventEmitter(), { readyState: 1 });
         const client = createOperatorWsClient({ socket });
@@ -150,7 +150,7 @@ describe("policy writer response ownership", () => {
   );
 
   it("keeps a later revoke final across failed profile preparation", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const profile = ensureProfileForEmail("credential-admin@example.test");
       const targetDeviceId = "another-device";
       const pairing = await requestDevicePairing({
@@ -240,7 +240,7 @@ describe("policy writer response ownership", () => {
   it.each(["success", "throw"] as const)(
     "redacts a held %s response after a real profile merge despite the policy-close exception",
     async (outcome) => {
-      await withOTestState({ scenario: "minimal" }, async () => {
+      await withAurotroneTestState({ scenario: "minimal" }, async () => {
         const source = ensureProfileForEmail("policy-source@example.test");
         const target = ensureProfileForEmail("policy-target@example.test");
         const fixture = createFixture();

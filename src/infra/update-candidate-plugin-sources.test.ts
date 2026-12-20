@@ -3,7 +3,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { runCommandBuffered } from "../process/exec.js";
 import { resolveUpdateCandidatePluginPath } from "./update-candidate-paths.js";
 import { completeUpdateCandidatePluginRehearsal } from "./update-candidate-plugin-repair.js";
@@ -57,7 +57,7 @@ async function fixture(
   await write(path.join(candidateRoot, "package.json"), '{"name":"aurotrone"}');
   await writeTree(plugin, {
     "package.json": '{"name":"demo","type":"module","aurotrone":{"extensions":["./index.mjs"]}}',
-    "o.plugin.json": {
+    "aurotrone.plugin.json": {
       id: "demo",
       configSchema: { type: "object", properties: {} },
       ...(surface === "doctor" ? { doctorContract: { configRepair: true } } : {}),
@@ -82,7 +82,7 @@ async function fixture(
     locator = path.join(stateDir, "selected-demo");
     await fs.symlink(copiedPlugin, locator, "junction");
   }
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     plugins:
       locatorKind === "install-record"
         ? { installs: { demo: { source: "path", sourcePath: locator, installPath: locator } } }
@@ -248,7 +248,7 @@ it("preserves staged bundled aliases while completing an external plugin", async
   const stagedBytes = 'export default { id: "staged", register() {} };';
   await writeTree(bundled, {
     "package.json": { name: "staged", aurotrone: { extensions: ["./index.mjs"] } },
-    "o.plugin.json": { id: "staged", configSchema: { type: "object", properties: {} } },
+    "aurotrone.plugin.json": { id: "staged", configSchema: { type: "object", properties: {} } },
     "index.mjs": stagedBytes,
   });
   f.config.plugins!.load!.paths!.push(bundled);
@@ -524,7 +524,7 @@ it.each([
       ...(syntax === "package-map" ? { imports: { "#helper": "./mapped.mjs" } } : {}),
       ...(workspace ? { dependencies: { "sibling-helper": "1.0.0" } } : {}),
     });
-    await writeSource("plugin/o.plugin.json", {
+    await writeSource("plugin/aurotrone.plugin.json", {
       id: "demo",
       configSchema: { type: "object" },
     });
@@ -555,7 +555,7 @@ it.each([
       candidateRoot: root,
     });
     try {
-      const config: OConfig = JSON.parse(await fs.readFile(rehearsal.configPath, "utf8"));
+      const config: AurotroneConfig = JSON.parse(await fs.readFile(rehearsal.configPath, "utf8"));
       const locator = config.plugins!.load!.paths![0]!;
       const copiedEntry = fileLocator ? locator : path.join(locator, basename);
       expect(await fs.readFile(dependency, "utf8")).toBe(dependencyText);

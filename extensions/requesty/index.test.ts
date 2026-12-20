@@ -1,15 +1,15 @@
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import type { Context, Model } from "o/plugin-sdk/llm";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import type { Context, Model } from "aurotrone/plugin-sdk/llm";
 import {
   registerSingleProviderPlugin,
   resolveProviderPluginChoice,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { expectPassthroughReplayPolicy } from "o/plugin-sdk/provider-test-contracts";
-import { buildOpenAICompletionsParams } from "o/plugin-sdk/provider-transport-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { expectPassthroughReplayPolicy } from "aurotrone/plugin-sdk/provider-test-contracts";
+import { buildOpenAICompletionsParams } from "aurotrone/plugin-sdk/provider-transport-runtime";
 import { describe, expect, it, vi } from "vitest";
 import { getStaticRequestyModelCatalog, projectRequestyModels } from "./api.js";
 import plugin from "./index.js";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 
 function toRequestyModel(
   definition: ReturnType<typeof getStaticRequestyModelCatalog>[number],
@@ -108,7 +108,7 @@ describe("requesty provider plugin", () => {
 
     expect(baseStreamFn.mock.calls[0]?.[2]?.headers).toEqual({
       "X-Title": "Aurotrone",
-      "HTTP-Referer": "https://o.ai",
+      "HTTP-Referer": "https://aurotrone.ai",
       "X-Custom": "1",
     });
   });

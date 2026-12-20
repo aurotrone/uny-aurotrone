@@ -68,7 +68,7 @@ async function mount(
   if (wrapped) {
     content.append(panel);
   }
-  const region = document.createElement("o-chat-sidebar-region");
+  const region = document.createElement("aurotrone-chat-sidebar-region");
   region.panelIdPrefix = `sidebar-region-fixture-${shells.length}`;
   region.layout = activatePanel(
     openSlot(openSlot(openSlot({ columns: [] }, "detail"), slot), "workspace"),
@@ -157,7 +157,7 @@ it("restores an expanded hosted panel only from its active page tab", async () =
 
 it("drags passive header chrome while keeping changing tabs and controls interactive", async () => {
   const postMessage = vi.fn();
-  vi.stubGlobal("webkit", { messageHandlers: { oWindowDrag: { postMessage } } });
+  vi.stubGlobal("webkit", { messageHandlers: { aurotroneWindowDrag: { postMessage } } });
   const { panel, region, shell, changed, find } = await mount();
   region.panelDefinitions = region.panelDefinitions.map((definition) =>
     Object.assign(definition, {

@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
 @testable import Aurotrone
 
@@ -70,7 +70,7 @@ struct ExecSkillBinTrustTests {
 
     @Test func `skill auto allow rejects retargeted PATH symlink`() throws {
         let root = FileManager.default.temporaryDirectory
-            .appendingPathComponent("o-skill-symlink-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurotrone-skill-symlink-\(UUID().uuidString)", isDirectory: true)
             .resolvingSymlinksInPath()
         defer { try? FileManager.default.removeItem(at: root) }
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
@@ -98,7 +98,7 @@ struct ExecSkillBinTrustTests {
 
     @Test func `skill auto allow rejects an alias to a shell carrier`() throws {
         let root = FileManager.default.temporaryDirectory
-            .appendingPathComponent("o-skill-shell-alias-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurotrone-skill-shell-alias-\(UUID().uuidString)", isDirectory: true)
             .resolvingSymlinksInPath()
         defer { try? FileManager.default.removeItem(at: root) }
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
@@ -120,7 +120,7 @@ struct ExecSkillBinTrustTests {
 
     private static func makeExecutable(named name: String) throws -> (root: URL, path: String) {
         let root = FileManager.default.temporaryDirectory
-            .appendingPathComponent("o-skill-bin-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurotrone-skill-bin-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         let file = root.appendingPathComponent(name)
         try "#!/bin/sh\nexit 0\n".write(to: file, atomically: true, encoding: .utf8)

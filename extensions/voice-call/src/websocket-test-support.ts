@@ -1,6 +1,6 @@
 import { once } from "node:events";
 import http from "node:http";
-import { WebSocket } from "o/plugin-sdk/websocket-runtime";
+import { WebSocket } from "aurotrone/plugin-sdk/websocket-runtime";
 import { listenOnLoopback } from "../../test-support/hanging-loopback-server.js";
 
 export const startUpgradeWsServer = async (params: {

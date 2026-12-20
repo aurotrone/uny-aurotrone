@@ -4,7 +4,7 @@ import {
   normalizeOptionalLowercaseString,
 } from "@aurotrone/normalization-core/string-coerce";
 import type { SessionScope } from "../config/types.base.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveChannelAccountEntry } from "../routing/account-lookup.js";
 import { resolveAgentRoute } from "../routing/resolve-route.js";
 import {
@@ -70,7 +70,7 @@ function parseDirectAgentSessionTarget(
 }
 
 function resolveEventSessionAllowFrom(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   target: DirectSessionTarget | null;
   channel?: string | null;
   accountId?: string | null;
@@ -104,7 +104,7 @@ function resolveEventSessionAllowFrom(params: {
 }
 
 function shouldPreserveDirectSessionKeyFromRoute(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   sessionKey: string;
   target: DirectSessionTarget | null;
 }): boolean {
@@ -132,7 +132,7 @@ function shouldPreserveDirectSessionKeyFromRoute(params: {
 }
 
 export function resolveEventSessionRoutingPolicy(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   sessionKey?: string | null;
   channel?: string | null;
   accountId?: string | null;
@@ -164,7 +164,7 @@ export function resolveEventSessionRoutingPolicy(params: {
 }
 
 export function resolveMainScopedEventSessionKey(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   sessionKey: string;
   agentId?: string | null;
   policy?: EventSessionRoutingPolicy;

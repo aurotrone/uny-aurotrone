@@ -28,7 +28,7 @@ it("replays the shared Swift wire fixture through actual typed owner operations"
     fs
       .readFileSync(
         new URL(
-          "../../apps/shared/OKit/Tests/ONativeStateTests/Fixtures/ClientCredentials/operations.json",
+          "../../apps/shared/AurotroneKit/Tests/AurotroneNativeStateTests/Fixtures/ClientCredentials/operations.json",
           import.meta.url,
         ),
         "utf8",

@@ -24,7 +24,7 @@ readline.createInterface({ input: process.stdin }).on("line", (line) => {
 
 describe("node MCP errors over stdio", () => {
   it("preserves cancellation and compatibility errors without retiring the session", async () => {
-    const home = await createTempHomeEnv("o-node-mcp-cancel-");
+    const home = await createTempHomeEnv("aurotrone-node-mcp-cancel-");
     const manager = await startNodeHostMcpManager({
       docs: { command: resolveTestNodeExecPath(), args: ["-e", server] },
     });

@@ -14,7 +14,7 @@ afterEach(() => {
 });
 
 async function fixture() {
-  const workspaceDir = tempDirs.make("o-prompt-projects-");
+  const workspaceDir = tempDirs.make("aurotrone-prompt-projects-");
   const marker = path.join(workspaceDir, ".git");
   await fs.writeFile(marker, "gitdir: ../repository/.git/worktrees/checkout\n");
   sessionIds.add(workspaceDir);

@@ -89,7 +89,7 @@ it("coalesces snapshot progress while its receipt is settling", async () => {
 
 it("sizes candidate admission to measured state within the update step deadline", async () => {
   const stateDir = await fs.realpath(tempDirs.make("admission-budget-"));
-  const database = path.join(stateDir, "state/o.sqlite");
+  const database = path.join(stateDir, "state/aurotrone.sqlite");
   const params = { config: {}, stateDir, env: { AUROTRONE_STATE_DIR: stateDir } };
   await fs.mkdir(path.dirname(database), { recursive: true });
   await fs.writeFile(database, "");

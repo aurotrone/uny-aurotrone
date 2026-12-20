@@ -3,11 +3,11 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import {
-  resolveOCrablineChannelDriverSelection,
+  resolveAurotroneCrablineChannelDriverSelection,
   type ServerRequestEvent,
-  type StartedOCrablineAdapter,
+  type StartedAurotroneCrablineAdapter,
 } from "@aurotrone/crabline";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { expect, it, vi } from "vitest";
 import {
   createQaBusState,
@@ -20,7 +20,7 @@ import { runQaGatewayFixture, stopQaGatewayFixture } from "../../../helpers/qa-g
 import { createQaPluginEntryObservation } from "../../../helpers/qa-plugin-entry-observation.js";
 import { json, pluginIdentity, sha256 } from "./candidate-test-support.js";
 
-let startedAdapter: StartedOCrablineAdapter | undefined;
+let startedAdapter: StartedAurotroneCrablineAdapter | undefined;
 let retainedResources = false;
 function capturedAdapter() {
   return startedAdapter;
@@ -29,10 +29,10 @@ vi.mock("@aurotrone/crabline", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@aurotrone/crabline")>();
   return {
     ...actual,
-    startOCrablineAdapter: async (
-      ...args: Parameters<typeof actual.startOCrablineAdapter>
+    startAurotroneCrablineAdapter: async (
+      ...args: Parameters<typeof actual.startAurotroneCrablineAdapter>
     ) => {
-      const adapter = await actual.startOCrablineAdapter(...args);
+      const adapter = await actual.startAurotroneCrablineAdapter(...args);
       startedAdapter = adapter;
       return adapter;
     },
@@ -210,7 +210,7 @@ it.for(["nonstreaming", "default-streaming diagnostic"] as const)(
       startedAdapter = undefined;
       const activeTransport = await createQaCrablineTransportAdapter({
         outputDir: directory,
-        selection: resolveOCrablineChannelDriverSelection({ channel: "slack" }),
+        selection: resolveAurotroneCrablineChannelDriverSelection({ channel: "slack" }),
         state: bus,
       });
       transport = activeTransport;

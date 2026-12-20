@@ -1,5 +1,5 @@
-import { createDirectoryTestRuntime } from "o/plugin-sdk/channel-test-helpers";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import { createDirectoryTestRuntime } from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { beforeEach, expect, it, vi } from "vitest";
 import { WhatsAppConnectionOwnerBusyError } from "./connection-owner.js";
 import { listWhatsAppDirectoryGroupsLive as listGroups } from "./directory-config.js";
@@ -150,7 +150,7 @@ it("reports contention without opening a socket", async () => {
 
 it("resolves the selected account and releases ownership when unlinked", async () => {
   mocks.readAuth.mockResolvedValueOnce({ outcome: "stable", exists: false });
-  const namedCfg: OConfig = {
+  const namedCfg: AurotroneConfig = {
     channels: { whatsapp: { accounts: { secondary: { enabled: true } } } },
   };
   await expect(listGroups(params({ cfg: namedCfg, accountId: "secondary" }))).rejects.toMatchObject(

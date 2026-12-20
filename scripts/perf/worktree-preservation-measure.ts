@@ -52,11 +52,11 @@ execFileSync("chattr", ["+C", agentDir]);
 if (values.kind !== "scratch") {
   fs.copyFileSync(
     values["agent-db"],
-    path.join(agentDir, "o-agent.sqlite"),
+    path.join(agentDir, "aurotrone-agent.sqlite"),
     fs.constants.COPYFILE_FICLONE_FORCE,
   );
 }
-const clockKey = Symbol.for("o.perf.preservation-now");
+const clockKey = Symbol.for("aurotrone.perf.preservation-now");
 let now = Date.now();
 Object.defineProperty(globalThis, clockKey, { value: () => now, configurable: true });
 const sourceRoot = fileURLToPath(new URL("../../", import.meta.url));
@@ -76,7 +76,7 @@ const hooks = registerHooks({
         .slice(clock)
         .replace(
           "const now = Date.now();",
-          'const now = globalThis[Symbol.for("o.perf.preservation-now")]();',
+          'const now = globalThis[Symbol.for("aurotrone.perf.preservation-now")]();',
         );
     return { source, format: "module-typescript", shortCircuit: true };
   },

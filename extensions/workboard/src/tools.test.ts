@@ -1,12 +1,12 @@
 import { fileURLToPath } from "node:url";
 import { expectDefined } from "@aurotrone/normalization-core";
 import type { WorkboardSessionsBoardSpec } from "@aurotrone/workboard-contract";
-import { isToolResultError } from "o/plugin-sdk/agent-harness-runtime";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
-import { createSessionVisibilityChecker } from "o/plugin-sdk/session-visibility";
+import { isToolResultError } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import { createSessionVisibilityChecker } from "aurotrone/plugin-sdk/session-visibility";
 import { Value } from "typebox/value";
 import { describe, expect, it, vi } from "vitest";
-import type { OPluginApi } from "../api.js";
+import type { AurotronePluginApi } from "../api.js";
 import plugin from "../index.js";
 import { facts } from "./sessions-board.test-support.js";
 import { WorkboardStore } from "./store.js";
@@ -41,9 +41,9 @@ async function runTool(
 
 function registeredSessionsFactory(
   name: string,
-  gateway?: Partial<OPluginApi["runtime"]["gateway"]>,
+  gateway?: Partial<AurotronePluginApi["runtime"]["gateway"]>,
 ) {
-  const registerTool = vi.fn<OPluginApi["registerTool"]>();
+  const registerTool = vi.fn<AurotronePluginApi["registerTool"]>();
   const api = createTestPluginApi();
   plugin.register(
     createTestPluginApi({
@@ -447,7 +447,7 @@ describe("workboard tools", () => {
         lastActivityAt: Date.now(),
       });
       const gateway: Pick<
-        OPluginApi["runtime"]["gateway"],
+        AurotronePluginApi["runtime"]["gateway"],
         "withSessionFacts" | "readSessionFacts"
       > = {
         withSessionFacts: async (_selection, run) =>
@@ -577,7 +577,7 @@ describe("workboard tools", () => {
         { ...target, ...(unavailable ? { unavailable: "fixture unavailable" } : {}) },
       ];
       const gateway: Pick<
-        OPluginApi["runtime"]["gateway"],
+        AurotronePluginApi["runtime"]["gateway"],
         "withSessionFacts" | "readSessionFacts"
       > = {
         withSessionFacts: async (selection, run) =>

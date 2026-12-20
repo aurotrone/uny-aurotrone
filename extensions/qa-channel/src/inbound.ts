@@ -1,25 +1,25 @@
 import { isDeepStrictEqual } from "node:util";
-import { createAsyncLock } from "o/plugin-sdk/async-lock-runtime";
+import { createAsyncLock } from "aurotrone/plugin-sdk/async-lock-runtime";
 import {
   formatAgentEnvelope,
   formatInboundMediaUnavailableText,
   resolveEnvelopeFormatOptions,
   toInboundMediaFactsWithMetadata,
   type ChannelInboundTurnPlan,
-} from "o/plugin-sdk/channel-inbound";
-import { resolveNativeCommandSessionTargets } from "o/plugin-sdk/command-auth-native";
-import { createDeferred } from "o/plugin-sdk/concurrency-runtime";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { getAgentScopedMediaLocalRoots } from "o/plugin-sdk/media-local-roots";
-import { saveMediaBuffer, saveMediaSource } from "o/plugin-sdk/media-store";
-import { resolveOutboundMediaAccessForConfig } from "o/plugin-sdk/outbound-media";
+} from "aurotrone/plugin-sdk/channel-inbound";
+import { resolveNativeCommandSessionTargets } from "aurotrone/plugin-sdk/command-auth-native";
+import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { getAgentScopedMediaLocalRoots } from "aurotrone/plugin-sdk/media-local-roots";
+import { saveMediaBuffer, saveMediaSource } from "aurotrone/plugin-sdk/media-store";
+import { resolveOutboundMediaAccessForConfig } from "aurotrone/plugin-sdk/outbound-media";
 import {
   sanitizeQaBusToolCallArguments,
   type QaBusToolCall,
-} from "o/plugin-sdk/qa-channel-protocol";
-import type { GetReplyOptions } from "o/plugin-sdk/reply-runtime";
-import { resolveAgentRoute, resolveThreadSessionKeys } from "o/plugin-sdk/routing";
-import type { PluginRuntime } from "o/plugin-sdk/runtime-store";
+} from "aurotrone/plugin-sdk/qa-channel-protocol";
+import type { GetReplyOptions } from "aurotrone/plugin-sdk/reply-runtime";
+import { resolveAgentRoute, resolveThreadSessionKeys } from "aurotrone/plugin-sdk/routing";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
 import {
   buildQaTarget,
   deleteQaBusMessage,

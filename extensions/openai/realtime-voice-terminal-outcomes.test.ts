@@ -1,7 +1,7 @@
 import { createServer } from "node:http";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { RealtimeVoiceResponseOutcome } from "o/plugin-sdk/realtime-voice";
-import { withTimeout } from "o/plugin-sdk/text-utility-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { RealtimeVoiceResponseOutcome } from "aurotrone/plugin-sdk/realtime-voice";
+import { withTimeout } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { describe, expect, it } from "vitest";
 import type WebSocket from "ws";
 import { WebSocketServer } from "ws";

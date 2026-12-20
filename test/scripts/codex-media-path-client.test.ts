@@ -18,7 +18,7 @@ function runWriteConfig(root: string, env: Record<string, string>) {
     encoding: "utf8",
     env: {
       ...process.env,
-      AUROTRONE_CONFIG_PATH: path.join(root, "o.json"),
+      AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
       AUROTRONE_GATEWAY_TOKEN: "test-token",
       AUROTRONE_STATE_DIR: path.join(root, "state"),
       AUROTRONE_TEST_WORKSPACE_DIR: path.join(root, "workspace"),
@@ -32,13 +32,13 @@ it.each([
   ["AUROTRONE_CODEX_MEDIA_PATH_TIMEOUT_SECONDS", "1e3"],
   ["PORT", "65536"],
 ])("rejects invalid write-config %s=%s", (key, value) => {
-  const root = tempRoots.make("o-codex-media-path-");
+  const root = tempRoots.make("aurotrone-codex-media-path-");
   const result = runWriteConfig(root, { [key]: value });
   expect(result.status).not.toBe(0);
   expect(result.stderr).toContain(`invalid ${key}: ${value}`);
 });
 it("returns a structured error when request logging fails", async () => {
-  const requestLogDirectory = tempRoots.make("o-codex-media-path-");
+  const requestLogDirectory = tempRoots.make("aurotrone-codex-media-path-");
   const child = spawn(process.execPath, [mediaScript("fake-codex-app-server")], {
     env: {
       ...process.env,
@@ -77,7 +77,7 @@ it("returns a structured error when request logging fails", async () => {
 });
 
 it("tails complete JSONL requests and resets history after truncation", () => {
-  const logPath = path.join(tempRoots.make("o-codex-media-path-"), "app-server.jsonl");
+  const logPath = path.join(tempRoots.make("aurotrone-codex-media-path-"), "app-server.jsonl");
   const tailer = createJsonlRequestTailer(logPath, { maxReadBytes: 1024, historyLimit: 10 });
   const initialize = { method: "initialize" };
   const turn = { method: "turn/start" };

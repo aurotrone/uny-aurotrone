@@ -61,7 +61,7 @@ async function writeRichProject(root: string): Promise<void> {
 
 describe("Template projects", () => {
   it("builds and plans native agent settings and exact dependencies from AURO.md alone", async () => {
-    const project = tempDirs.make("o-template-inline-");
+    const project = tempDirs.make("aurotrone-template-inline-");
     await writePackage(project);
     await writeFile(
       join(project, "AURO.md"),
@@ -112,8 +112,8 @@ You triage incidents.
   });
 
   it("matches the golden artifact digest through a directory symlink under a restrictive umask", async () => {
-    const output = join(tempDirs.make("o-template-umask-"), "golden.tgz");
-    const project = join(tempDirs.make("o-template-golden-"), "project");
+    const output = join(tempDirs.make("aurotrone-template-umask-"), "golden.tgz");
+    const project = join(tempDirs.make("aurotrone-template-golden-"), "project");
     await symlink(goldenProject, project, process.platform === "win32" ? "junction" : "dir");
     const projectBuildUrl = resolveRuntimeWorkerUrl(templateProjectBuildEntrypoint);
     const script = [
@@ -151,7 +151,7 @@ You triage incidents.
   });
 
   it("refuses to publish and removes staging when a completed file fails to close", async () => {
-    const outputDirectory = tempDirs.make("o-template-close-failure-");
+    const outputDirectory = tempDirs.make("aurotrone-template-close-failure-");
     const output = join(outputDirectory, "template.tgz");
     const closeError = Object.assign(new Error("staged file close failed"), { code: "EIO" });
     const open = fs.open;
@@ -183,7 +183,7 @@ You triage incidents.
   });
 
   it.each(["package.json", "AURO.md"])("cleans up a failed %s write before retry", async (file) => {
-    const root = join(tempDirs.make("o-template-create-failed-"), "research-assistant");
+    const root = join(tempDirs.make("aurotrone-template-create-failed-"), "research-assistant");
     const original = fs.writeFile;
     const failed = vi.spyOn(fs, "writeFile").mockImplementation(async (target, data, options) => {
       if (typeof data === "string" && data.startsWith(file === "package.json" ? "{" : "---")) {
@@ -205,7 +205,7 @@ You triage incidents.
   });
 
   it("keeps one concurrent creator's completed project", async () => {
-    const root = join(tempDirs.make("o-template-create-race-"), "shared");
+    const root = join(tempDirs.make("aurotrone-template-create-race-"), "shared");
     await mkdir(root);
 
     const results = await Promise.allSettled([
@@ -222,14 +222,14 @@ describe("Template project packages", () => {
   let project: string;
   let output: string;
   beforeEach(async () => {
-    const root = tempDirs.make("o-template-project-");
+    const root = tempDirs.make("aurotrone-template-project-");
     project = join(root, "project");
     output = join(root, "template.tgz");
     await writeRichProject(project);
   });
 
   it("refuses occupied targets and package lifecycle scripts", async () => {
-    const occupied = tempDirs.make("o-template-occupied-");
+    const occupied = tempDirs.make("aurotrone-template-occupied-");
     await writeFile(join(occupied, "keep.txt"), "keep\n");
     await expect(createTemplateProject(occupied)).rejects.toMatchObject({
       code: "project_target_not_empty",
@@ -297,7 +297,7 @@ describe("Template project packages", () => {
   });
 
   it("preserves license metadata and a package-root LICENSE in the artifact", async () => {
-    const unpacked = tempDirs.make("o-template-license-unpacked-");
+    const unpacked = tempDirs.make("aurotrone-template-license-unpacked-");
     await writePackage(project, { license: "MIT" });
     await writeFile(join(project, "LICENSE"), "License notice for the demo Template.\n");
 
@@ -317,7 +317,7 @@ describe("Template project packages", () => {
   });
 
   it("rejects an unsafe package-root LICENSE", async () => {
-    const outside = tempDirs.make("o-template-license-outside-");
+    const outside = tempDirs.make("aurotrone-template-license-outside-");
     await writeFile(join(outside, "LICENSE"), "Outside notice.\n");
     await symlink(join(outside, "LICENSE"), join(project, "LICENSE"), "file");
 
@@ -326,7 +326,7 @@ describe("Template project packages", () => {
 
   it("rejects retired profiles before building a partial agent", async () => {
     await mkdir(join(project, "profiles"));
-    await writeFile(join(project, "profiles", "o.yml"), "schemaVersion: 1\nagent: {}\n");
+    await writeFile(join(project, "profiles", "aurotrone.yml"), "schemaVersion: 1\nagent: {}\n");
     await expectInvalidProject(project, "retired_template_configuration");
     await expect(buildTemplateProject(project, output)).rejects.toMatchObject({
       code: "project_invalid",
@@ -396,7 +396,7 @@ describe("Template project packages", () => {
   );
 
   it("dereferences only a confined AURO.md symlink into the artifact", async () => {
-    const unpacked = tempDirs.make("o-template-manifest-link-unpacked-");
+    const unpacked = tempDirs.make("aurotrone-template-manifest-link-unpacked-");
     await mkdir(join(project, "manifest"));
     await rename(join(project, "AURO.md"), join(project, "manifest", "source.md"));
     await symlink("manifest/source.md", join(project, "AURO.md"), "file");
@@ -423,7 +423,7 @@ describe("Template project packages", () => {
   );
 
   it("rejects a AURO.md symlink that escapes the project", async () => {
-    const outside = tempDirs.make("o-template-manifest-outside-");
+    const outside = tempDirs.make("aurotrone-template-manifest-outside-");
     await rename(join(project, "AURO.md"), join(outside, "AURO.md"));
     await symlink(join(outside, "AURO.md"), join(project, "AURO.md"), "file");
 

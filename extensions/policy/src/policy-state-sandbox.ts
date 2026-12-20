@@ -1,14 +1,14 @@
-import { splitSandboxBindSpec } from "o/plugin-sdk/agent-harness-runtime";
+import { splitSandboxBindSpec } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   asNonArrayRecord,
   asBoolean as readBoolean,
   normalizeOptionalString as readString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { collectPolicyAgentContexts, resolvePolicyValue } from "./policy-state-helpers.js";
 import { readStringArray } from "./policy-state-tool-posture.js";
 import type { PolicySandboxPostureEvidence } from "./policy-state-types.js";
 
-const DEFAULT_POLICY_SANDBOX_BROWSER_NETWORK = "o-sandbox-browser";
+const DEFAULT_POLICY_SANDBOX_BROWSER_NETWORK = "aurotrone-sandbox-browser";
 
 export function scanPolicySandboxPosture(
   cfg: Record<string, unknown>,
@@ -159,7 +159,7 @@ export function scanPolicySandboxPosture(
       const { suffix, sourceSuffix = suffix, inherited, value, ...evidence } = entry;
       entries.push({
         id: `${context.id}-${suffix.replaceAll("/", "-")}`,
-        source: `${inherited ? "oc://o.config/agents/defaults/sandbox" : sourceBase}/${sourceSuffix}`,
+        source: `${inherited ? "oc://aurotrone.config/agents/defaults/sandbox" : sourceBase}/${sourceSuffix}`,
         scope: context.scope,
         ...(context.agentId === undefined ? {} : { agentId: context.agentId }),
         ...(value === undefined ? {} : { value }),

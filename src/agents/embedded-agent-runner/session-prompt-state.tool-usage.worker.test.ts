@@ -7,7 +7,7 @@ import {
   readAgentToolUsageForRanking,
 } from "../../config/sessions/tool-usage.js";
 import { seedAgentToolUsageRunForTest } from "../../config/sessions/tool-usage.test-support.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { buildCodeModeCatalogPrompt } from "../code-mode.js";
 import type { SessionEntry } from "../sessions/session-manager-types.js";
 import { createStubTool } from "../test-helpers/agent-tool-stubs.js";
@@ -25,7 +25,7 @@ import {
 } from "./session-prompt-state.js";
 
 it("imports stored transcript calls into both real listings and freezes bytes while worker scores change", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { label: "usage-ranked-prefix", scenario: "minimal" },
     async ({ env }) => {
       const now = Date.UTC(2026, 10, 1);
@@ -192,7 +192,7 @@ it("imports stored transcript calls into both real listings and freezes bytes wh
 });
 
 it("ages newcomers from the agent's first sight of a tool, not each fresh session", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { label: "usage-ranked-first-seen", scenario: "minimal" },
     async ({ env }) => {
       const day = 24 * 60 * 60 * 1000;

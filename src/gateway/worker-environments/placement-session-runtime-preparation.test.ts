@@ -6,11 +6,11 @@ import {
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
 import { readSessionEntryReadOnlyInWorker } from "../../config/sessions/session-entry-read-runtime.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { prepareWorkerPlacementSessionRuntime } from "./placement-session-runtime-preparation.js";
 
 it("prepares parent model facts without host SQL and recomputes current config", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const parent = { agentId: "main", sessionKey: "agent:main:placement-runtime-parent" };
     const child = { agentId: "main", sessionKey: "agent:main:placement-runtime-child" };
     const cfg = { agents: { defaults: { model: { primary: "anthropic/claude-test" } } } };

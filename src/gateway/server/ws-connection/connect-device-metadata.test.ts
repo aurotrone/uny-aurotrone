@@ -26,15 +26,15 @@ describe("resolvePinnedClientMetadata", () => {
     ["macos", "darwin", "Mac", unpinnedRuntime, "macos", false],
     ["darwin", "darwin", "Mac", {}, "macos", false],
     ["win32", "win32", "Windows", {}, "windows", false],
-    ["iOS 26.5.0", "iOS 26.4.2", "iPhone", { clientId: "o-ios" }, "iOS 26.5.0", true],
-    ["iPadOS 26.5.0", "iOS 26.4.2", "iPad", { clientId: "o-ios" }, "iPadOS 26.5.0", true],
-    ["Android 16", "Android 15", "Android", { clientId: "o-android" }, "Android 16", true],
+    ["iOS 26.5.0", "iOS 26.4.2", "iPhone", { clientId: "aurotrone-ios" }, "iOS 26.5.0", true],
+    ["iPadOS 26.5.0", "iOS 26.4.2", "iPad", { clientId: "aurotrone-ios" }, "iPadOS 26.5.0", true],
+    ["Android 16", "Android 15", "Android", { clientId: "aurotrone-android" }, "Android 16", true],
     ["macos", "macOS 26.5.2", "Mac", {}, "macOS 26.5.2", false],
     [
       "macOS 26.5.2",
       "macos",
       "Mac",
-      { clientId: "o-macos", clientMode: "ui" },
+      { clientId: "aurotrone-macos", clientMode: "ui" },
       "macOS 26.5.2",
       true,
     ],
@@ -64,7 +64,7 @@ describe("resolvePinnedClientMetadata", () => {
   it("still requires approval when an iOS device family changes", () => {
     expect(
       resolvePlatforms("iOS 26.5.0", "iOS 26.4.2", "iPad", {
-        clientId: "o-ios",
+        clientId: "aurotrone-ios",
         pairedDeviceFamily: "iPhone",
       }),
     ).toEqual({
@@ -83,14 +83,14 @@ describe("resolvePinnedClientMetadata", () => {
       "windows",
       "win32",
       "Windows",
-      { clientId: "o-tui", clientMode: "ui", pairedDeviceFamily: "Linux" },
+      { clientId: "aurotrone-tui", clientMode: "ui", pairedDeviceFamily: "Linux" },
       true,
     ],
     ["macos", "macOS 26.5.2", "Mac", { clientId: "cli", clientMode: "backend" }, false],
-    ["macos", "macOS 26.5.2", "Mac", { clientId: "o-tui", clientMode: "cli" }, false],
+    ["macos", "macOS 26.5.2", "Mac", { clientId: "aurotrone-tui", clientMode: "cli" }, false],
     ["linux", "macOS 26.5.2", "Mac", { clientId: "cli", clientMode: "probe" }, false],
     ["macOS 26.5.2", "macOS 26.5.1", "Mac", { clientId: "node-host" }, false],
-    ["macOS anything", "macOS previous", "Mac", { clientId: "o-macos" }, false],
+    ["macOS anything", "macOS previous", "Mac", { clientId: "aurotrone-macos" }, false],
   ] as const)(
     "keeps %s / %s approval-bound (%j, %j)",
     (claimed, paired, family, overrides, deviceFamilyMismatch) => {

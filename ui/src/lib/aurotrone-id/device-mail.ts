@@ -9,19 +9,19 @@ import {
   type DeviceMailOperation,
   type SignedStatement,
   type StatementSigner,
-} from "../../../../packages/o-id-protocol/src/index.ts";
+} from "../../../../packages/aurotrone-id-protocol/src/index.ts";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
-import { AurotroneIdAccount } from "./account.ts";
+import { openAuroIdAccount } from "./account.ts";
 import { loadMailboxPeerSigner, loadOwnerDeviceSigner } from "./device-key.ts";
-import type { OIdPeopleLink } from "./types.ts";
+import type { AurotroneIdPeopleLink } from "./types.ts";
 
 type OwnerApprovalContext = {
-  link: OIdPeopleLink;
+  link: AurotroneIdPeopleLink;
   binding: SignedStatement<"ServerBinding">;
 };
 
 export function readOwnerApprovalContext(client: GatewayBrowserClient) {
-  return client.request<OwnerApprovalContext>("oId.authority", {
+  return client.request<OwnerApprovalContext>("aurotroneId.authority", {
     action: "device_mail",
     operation: "context",
   });
@@ -40,7 +40,7 @@ export async function createDeviceMail(
     throw new Error("This browser does not hold an active owner device key.");
   }
   const mail = signedDeviceMail(currentClient, auroId, signer, own.cert, signal);
-  const account = AurotroneIdAccount();
+  const account = openAuroIdAccount();
   if (!account) {
     throw new Error("Sign in with Aurotrone ID to approve another device.");
   }
@@ -72,7 +72,7 @@ function signedDeviceMail(
   return {
     async call<T>(operation: DeviceMailOperation, payload?: unknown, after = "0"): Promise<T> {
       signal.throwIfAborted();
-      const account = AurotroneIdAccount();
+      const account = openAuroIdAccount();
       if (!account) {
         throw new Error("Aurotrone ID sign-in expired. Sign in again to continue.");
       }
@@ -84,7 +84,7 @@ function signedDeviceMail(
       );
       signal.throwIfAborted();
       const response = await currentClient().request<{ status: number; body: string }>(
-        "oId.authority",
+        "aurotroneId.authority",
         {
           action: "device_mail",
           operation,

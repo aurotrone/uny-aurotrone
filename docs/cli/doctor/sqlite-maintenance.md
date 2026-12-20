@@ -37,7 +37,7 @@ remaining children (root-owned children may need an administrator) before retryi
 See [Database schemas](/reference/database-schemas) for schema versioning, integrity checks, and downgrade recovery.
 
 `aurotrone doctor --state-sqlite compact` compacts the shared state database at
-`<state-dir>/state/o.sqlite`. It does not accept another path and is not
+`<state-dir>/state/aurotrone.sqlite`. It does not accept another path and is not
 part of `aurotrone doctor --fix`. It refuses to run while a Gateway or another
 SQLite maintenance command holds the state lock, including when
 `AUROTRONE_ALLOW_MULTI_GATEWAY=1` is set.
@@ -78,7 +78,7 @@ newer one.
 ## Session SQLite migration
 
 Runtime session rows and transcripts live in SQLite, by default at
-`~/.aurotrone/agents/<agentId>/agent/o-agent.sqlite`. Gateway startup
+`~/.aurotrone/agents/<agentId>/agent/aurotrone-agent.sqlite`. Gateway startup
 migrates legacy session JSON/JSONL files before checking readiness; runtime reads
 use only SQLite. An unreadable legacy session index stays in place with its
 transcripts, and startup refuses readiness and prints the active profile's
@@ -322,7 +322,7 @@ owner and I/O errors, and failed index repairs, leave the database in place with
 a diagnostic. Other confirmed corruption or orphaned sidecars renames the DB, WAL,
 SHM and rollback-journal set with one `.corrupt-<timestamp>` suffix.
 
-With `--github-issue --yes`, doctor creates the issue in `o/o` with
+With `--github-issue --yes`, doctor creates the issue in `aurotrone/aurotrone` with
 the GitHub CLI. If the CLI is unavailable or GitHub rejects the request, doctor
 can open the sanitized report in a browser when its URL is small enough. Without
 confirmation, doctor writes the local report and skips issue creation. The issue

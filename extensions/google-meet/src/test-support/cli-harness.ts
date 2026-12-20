@@ -1,13 +1,13 @@
 import { Command } from "commander";
-import * as gatewayRuntime from "o/plugin-sdk/gateway-runtime";
+import * as gatewayRuntime from "aurotrone/plugin-sdk/gateway-runtime";
 import { afterAll, afterEach, beforeEach, expect, vi } from "vitest";
 import { registerGoogleMeetCli } from "../cli.js";
 import { resolveGoogleMeetConfig } from "../config.js";
 import type { GoogleMeetRuntime } from "../runtime.js";
 import { captureStdout, meetApiFixtures } from "./fixtures.test-helpers.js";
 
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
   fetchWithSsrFGuard: vi.fn(async (params: { url: string; init?: RequestInit }) => ({
     response: await fetch(params.url, params.init),
     release: vi.fn(async () => {}),
@@ -24,7 +24,7 @@ export function useCli() {
     process.exitCode = undefined;
   });
   afterAll(() => {
-    vi.doUnmock("o/plugin-sdk/ssrf-runtime");
+    vi.doUnmock("aurotrone/plugin-sdk/ssrf-runtime");
     vi.resetModules();
   });
   return {

@@ -1,4 +1,4 @@
-import { withFetchPreconnect } from "o/plugin-sdk/test-env";
+import { withFetchPreconnect } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import { createCodeExecutionTool } from "./code-execution.js";
 import { xaiPluginConfig } from "./plugin-config.test-support.js";

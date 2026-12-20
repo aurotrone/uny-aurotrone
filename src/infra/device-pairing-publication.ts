@@ -1,11 +1,11 @@
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import { freezeTrustedJsonSnapshot } from "../shared/immutable-data.js";
-import type { OStateDatabaseReadAdmission } from "../state/o-state-db-async-lifecycle.js";
+import type { AurotroneStateDatabaseReadAdmission } from "../state/aurotrone-state-db-async-lifecycle.js";
 import {
-  registerOStateDatabaseAsyncResource,
-  registerOStateDatabaseLifecycleListener,
-} from "../state/o-state-db-cache.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  registerAurotroneStateDatabaseAsyncResource,
+  registerAurotroneStateDatabaseLifecycleListener,
+} from "../state/aurotrone-state-db-cache.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import type { PairedDeviceTokenIdentity } from "./device-pairing-core.types.js";
 import { isPairedDeviceTokenIdentityCurrent } from "./device-pairing-identity.js";
 import type {
@@ -31,10 +31,10 @@ type Publication = {
 };
 
 const publications = resolveGlobalSingleton(
-  Symbol.for("o.devicePairingPublications"),
+  Symbol.for("aurotrone.devicePairingPublications"),
   () => {
     const state = new Map<string, Publication>();
-    registerOStateDatabaseAsyncResource({
+    registerAurotroneStateDatabaseAsyncResource({
       phase: "after-resources",
       async close(identity) {
         for (const [path, publication] of state) {
@@ -48,7 +48,7 @@ const publications = resolveGlobalSingleton(
         }
       },
     });
-    registerOStateDatabaseLifecycleListener((event) => {
+    registerAurotroneStateDatabaseLifecycleListener((event) => {
       if (event.kind === "opened") {
         return;
       }
@@ -72,7 +72,7 @@ export function invalidateDevicePairingNodeSnapshot(path: string): void {
   }
 }
 
-export function captureDevicePairingPublication(admission: OStateDatabaseReadAdmission) {
+export function captureDevicePairingPublication(admission: AurotroneStateDatabaseReadAdmission) {
   const path = admission.databasePath;
   const { identity } = admission;
   let publication = publications.get(identity.key) ?? publications.get(identity.canonicalPath);
@@ -218,7 +218,7 @@ export function captureDevicePairingPublication(admission: OStateDatabaseReadAdm
 }
 
 function currentDevicePublication(deviceId: string, baseDir?: string): Publication {
-  const path = resolveOStateSqlitePath(
+  const path = resolveAurotroneStateSqlitePath(
     baseDir ? { ...process.env, AUROTRONE_STATE_DIR: baseDir } : process.env,
   );
   const publication = publications.get(path);

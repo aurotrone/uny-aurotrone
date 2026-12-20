@@ -30,9 +30,9 @@ afterEach(() => {
 });
 
 it("preserves an explicitly named log when switching to dated rolling logs", async () => {
-  await withTempDir("o-logger-retention-", async (directory) => {
-    const configured = path.join(directory, "o-configured.log");
-    const expired = ["o-2026-01-22.log", "o-dev-2026-01-22.5.log"].map((name) =>
+  await withTempDir("aurotrone-logger-retention-", async (directory) => {
+    const configured = path.join(directory, "aurotrone-configured.log");
+    const expired = ["aurotrone-2026-01-22.log", "aurotrone-dev-2026-01-22.5.log"].map((name) =>
       path.join(directory, name),
     );
     logging.setLoggerOverride({ level: "info", file: configured });
@@ -50,7 +50,7 @@ it("preserves an explicitly named log when switching to dated rolling logs", asy
 
     logging.setLoggerOverride({
       level: "info",
-      file: path.join(directory, "o-YYYY-MM-DD.log"),
+      file: path.join(directory, "aurotrone-YYYY-MM-DD.log"),
     });
     logging.getChildLogger({ module: "retention-test" }).info("rolling log record");
     await flushLogger();
@@ -120,7 +120,7 @@ describe("getResolvedLoggerSettings", () => {
     const readLoggingConfig = vi.spyOn(loggingConfig, "readLoggingConfig");
     applyLoggingConfig({
       level: "debug",
-      file: "/tmp/o-configured.log",
+      file: "/tmp/aurotrone-configured.log",
       maxFileBytes: 2048,
     });
 
@@ -128,7 +128,7 @@ describe("getResolvedLoggerSettings", () => {
 
     expect(readLoggingConfig).toHaveBeenCalledOnce();
     expect(settings.level).toBe("debug");
-    expect(settings.file).toBe("/tmp/o-configured.log");
+    expect(settings.file).toBe("/tmp/aurotrone-configured.log");
     expect(settings.maxFileBytes).toBe(2048);
   });
 
@@ -140,9 +140,9 @@ describe("getResolvedLoggerSettings", () => {
 
     expect(settings.level).toBe("info");
     expect(settings.file).toContain(path.join(".artifacts", "test-logs"));
-    expect(path.basename(settings.file!)).toMatch(/^o-vitest-\d+-\d{4}-\d{2}-\d{2}\.log$/);
+    expect(path.basename(settings.file!)).toMatch(/^aurotrone-vitest-\d+-\d{4}-\d{2}-\d{2}\.log$/);
     expect(settings.file).not.toBe(
-      `/tmp/o/o-${new Date().toISOString().slice(0, 10)}.log`,
+      `/tmp/aurotrone/aurotrone-${new Date().toISOString().slice(0, 10)}.log`,
     );
   });
 });

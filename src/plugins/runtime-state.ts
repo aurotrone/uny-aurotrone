@@ -5,7 +5,7 @@ export { getActivePluginRegistryWorkspaceDirFromStateCore as getActivePluginRegi
 export { PLUGIN_REGISTRY_STATE };
 
 type PluginRegistry = import("./registry-types.js").PluginRegistry;
-type MemoryCapabilityRegistrar = import("./types.js").OPluginApi["registerMemoryCapability"];
+type MemoryCapabilityRegistrar = import("./types.js").AurotronePluginApi["registerMemoryCapability"];
 
 export type RegistryState = {
   activeRegistry: PluginRegistry | null;

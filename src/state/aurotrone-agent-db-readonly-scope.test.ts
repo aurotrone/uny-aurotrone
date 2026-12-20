@@ -17,31 +17,31 @@ import { SQLITE_IDLE_HANDLE_TTL_MS } from "../infra/sqlite-handle-lifecycle.js";
 import { runSqliteReadOperationSync as runRead } from "../infra/sqlite-schema-facts.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
 import {
-  createOTestState as createState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
-import { recordOAgentCanonicalValidation } from "./o-agent-canonical-validation-receipt.js";
+  createAurotroneTestState as createState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
+import { recordAurotroneAgentCanonicalValidation } from "./aurotrone-agent-canonical-validation-receipt.js";
 import {
-  closeOAgentDatabaseByPath as closeAgentDb,
-  closeOAgentDatabaseByPathAsync as closeAgentDbAsync,
-} from "./o-agent-db-lifecycle.js";
-import { OAgentDatabaseReadOnlyScope as ReadScope } from "./o-agent-db-readonly-scope.js";
+  closeAurotroneAgentDatabaseByPath as closeAgentDb,
+  closeAurotroneAgentDatabaseByPathAsync as closeAgentDbAsync,
+} from "./aurotrone-agent-db-lifecycle.js";
+import { AurotroneAgentDatabaseReadOnlyScope as ReadScope } from "./aurotrone-agent-db-readonly-scope.js";
 import {
-  retainOAgentDatabaseReadOnly,
-  withOAgentDatabaseReadOnly as readAgentDb,
-} from "./o-agent-db-readonly.js";
+  retainAurotroneAgentDatabaseReadOnly,
+  withAurotroneAgentDatabaseReadOnly as readAgentDb,
+} from "./aurotrone-agent-db-readonly.js";
 import {
-  captureOAgentDatabaseReadValidation,
-  invalidateOAgentDatabaseValidation,
-  releaseOAgentDatabaseReadValidation,
-  setOAgentDatabaseValidation,
-} from "./o-agent-db-validation-cache.js";
+  captureAurotroneAgentDatabaseReadValidation,
+  invalidateAurotroneAgentDatabaseValidation,
+  releaseAurotroneAgentDatabaseReadValidation,
+  setAurotroneAgentDatabaseValidation,
+} from "./aurotrone-agent-db-validation-cache.js";
 import {
-  openOAgentDatabase as openAgentDb,
-  runOAgentWriteTransaction,
-} from "./o-agent-db.js";
-import { resolveOAgentSqlitePath } from "./o-agent-db.paths.js";
-import { createODatabaseMaintenanceScope } from "./o-state-db-async-lifecycle.js";
+  openAurotroneAgentDatabase as openAgentDb,
+  runAurotroneAgentWriteTransaction,
+} from "./aurotrone-agent-db.js";
+import { resolveAurotroneAgentSqlitePath } from "./aurotrone-agent-db.paths.js";
+import { createAurotroneDatabaseMaintenanceScope } from "./aurotrone-state-db-async-lifecycle.js";
 import { SessionMetadataUnavailableError } from "./session-metadata-unavailable-error.js";
 
 const thread = vi.hoisted(() => ({ isMainThread: true }));
@@ -52,7 +52,7 @@ vi.mock("node:worker_threads", async (importOriginal) => ({
   },
 }));
 
-let state: OTestState;
+let state: AurotroneTestState;
 const scopes: ReadScope[] = [];
 beforeEach(async () => {
   state = await createState({ scenario: "minimal" });
@@ -79,8 +79,8 @@ async function closedDatabase() {
   return { options, path };
 }
 
-function retain(options: Parameters<typeof retainOAgentDatabaseReadOnly>[0]) {
-  const result = retainOAgentDatabaseReadOnly(options);
+function retain(options: Parameters<typeof retainAurotroneAgentDatabaseReadOnly>[0]) {
+  const result = retainAurotroneAgentDatabaseReadOnly(options);
   expect(result.found).toBe(true);
   if (!result.found) {
     throw new Error("Missing synthetic agent database");
@@ -285,12 +285,12 @@ it.each(["read", "retain"] as const)(
     const options = { agentId: "main", env: state.env };
     const writer = openAgentDb(options);
     const target = { agentId: writer.agentId, path: writer.path };
-    const initial = await captureOAgentDatabaseReadValidation(writer);
+    const initial = await captureAurotroneAgentDatabaseReadValidation(writer);
     if (!initial) {
       throw new Error("Expected the writer's read validation");
     }
-    invalidateOAgentDatabaseValidation(writer.path, "a maintenance write");
-    setOAgentDatabaseValidation(writer);
+    invalidateAurotroneAgentDatabaseValidation(writer.path, "a maintenance write");
+    setAurotroneAgentDatabaseValidation(writer);
 
     const scope = newScope();
     const assertSourceCurrent = vi.fn();
@@ -320,7 +320,7 @@ it.each(["successor", "omitted"] as const)(
     const options = { agentId: "main", env: state.env };
     const owner = openAgentDb(options);
     const target = { agentId: owner.agentId, path: owner.path };
-    const initial = await captureOAgentDatabaseReadValidation(owner);
+    const initial = await captureAurotroneAgentDatabaseReadValidation(owner);
     if (!initial) {
       throw new Error("Expected the owner's initial read validation");
     }
@@ -342,10 +342,10 @@ it.each(["successor", "omitted"] as const)(
     expect(first.value.isOpen).toBe(true);
     expect(first.value).not.toBe(owner.db);
 
-    invalidateOAgentDatabaseValidation(owner.path, "a maintenance write");
+    invalidateAurotroneAgentDatabaseValidation(owner.path, "a maintenance write");
     expect(Atomics.load(new Int32Array(initial.validation.valid), 0)).toBe(0);
-    setOAgentDatabaseValidation(owner);
-    const successor = await captureOAgentDatabaseReadValidation(owner);
+    setAurotroneAgentDatabaseValidation(owner);
+    const successor = await captureAurotroneAgentDatabaseReadValidation(owner);
     if (!successor) {
       throw new Error("Expected the owner's successor read validation");
     }
@@ -450,8 +450,8 @@ it("pins retained readers through idle expiry but revokes them before database r
 
 it("promotes a reused reader beyond the maintenance scope that first opened it", async () => {
   const { options } = await closedDatabase();
-  const parent = createODatabaseMaintenanceScope();
-  const child = parent.run(() => createODatabaseMaintenanceScope());
+  const parent = createAurotroneDatabaseMaintenanceScope();
+  const child = parent.run(() => createAurotroneDatabaseMaintenanceScope());
   const read = () => readAgentDb(({ db }) => db, options);
   try {
     const first = child.run(read);
@@ -470,7 +470,7 @@ it.each(["database-missing", "schema-missing", "callback-error", "idle-expiry"] 
   "keeps retries owned by their explicit scope after %s",
   async (failure) => {
     const options = { agentId: "scope-retry", env: state.env };
-    const pathname = resolveOAgentSqlitePath(options);
+    const pathname = resolveAurotroneAgentSqlitePath(options);
     const scope = newScope();
     const create = () => {
       openAgentDb(options);
@@ -582,9 +582,9 @@ it("loads canonical proof before fresh full selections without trusting a copied
   const sessionKey = "agent:main:receipt-read";
   writeSessionEntry(database, sessionKey, { sessionId: "receipt-session", updatedAt: 1 });
   writeSessionEntry(database, "agent:main:unrelated", { sessionId: "unrelated", updatedAt: 1 });
-  runOAgentWriteTransaction(recordOAgentCanonicalValidation, options);
+  runAurotroneAgentWriteTransaction(recordAurotroneAgentCanonicalValidation, options);
   await closeAgentDbAsync(database.path, database.agentId);
-  releaseOAgentDatabaseReadValidation([{ path: database.path }]);
+  releaseAurotroneAgentDatabaseReadValidation([{ path: database.path }]);
   const copiedPath = nodePath.join(nodePath.dirname(database.path), "copied.sqlite");
   fs.copyFileSync(database.path, copiedPath);
   for (const pathname of [database.path, copiedPath]) {

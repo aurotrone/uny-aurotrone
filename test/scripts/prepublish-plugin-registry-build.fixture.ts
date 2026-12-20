@@ -24,7 +24,7 @@ export function writeCombinedBuildFixture(
       'export const message: string = "built before packing";\n',
     );
     writeFileSync(
-      path.join(packageDir, "o.plugin.json"),
+      path.join(packageDir, "aurotrone.plugin.json"),
       JSON.stringify({ id: name.split("/")[1], configSchema: { type: "object", properties: {} } }),
     );
   }

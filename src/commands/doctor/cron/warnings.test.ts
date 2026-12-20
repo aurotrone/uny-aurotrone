@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { buildUpdateRehearsalPathEnv } from "../../../infra/update-rehearsal-paths.js";
 import {
   collectLegacyWhatsAppCrontabHealthWarning,
@@ -26,7 +26,7 @@ afterEach(() => vi.clearAllMocks());
 async function advisory(
   jobs: Array<Record<string, unknown>>,
   channels: string[] = [],
-  cfg: OConfig = {},
+  cfg: AurotroneConfig = {},
 ): Promise<string | null> {
   mocks.plugins.mockReturnValue(channels.map((id) => ({ id })));
   await noteCronDeliveryTargetAdvisory({ cfg, jobs });
@@ -55,7 +55,7 @@ it("treats a channel alias as active when its canonical id is available", async 
 });
 
 it("reports configured default destinations on unavailable channels", async () => {
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     cron: {
       delivery: { channel: "ghost", to: "1" },
       failureAlert: { channel: "telegram", to: "1" },

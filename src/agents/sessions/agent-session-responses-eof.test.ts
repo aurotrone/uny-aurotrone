@@ -1,6 +1,6 @@
 import { setImmediate } from "node:timers/promises";
 import { Stream } from "openai/core/streaming";
-import { createAssistantMessageEventStream, type Context } from "o/plugin-sdk/llm";
+import { createAssistantMessageEventStream, type Context } from "aurotrone/plugin-sdk/llm";
 import { expect, it, vi } from "vitest";
 import { processResponsesStream } from "../../../packages/ai/src/transports/openai-responses-stream-internal.js";
 import { failTransportStream } from "../../../packages/ai/src/transports/transport-stream-shared.js";

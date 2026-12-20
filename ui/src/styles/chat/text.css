@@ -287,7 +287,7 @@
 }
 
 .markdown-table-modal {
-  --o-modal-width: min(1200px, calc(100vw - 64px));
+  --aurotrone-modal-width: min(1200px, calc(100vw - 64px));
 }
 
 .markdown-table-dialog {
@@ -689,7 +689,7 @@
   }
 }
 
-:is(.chat-bubble--tool-shell, .markdown-table-modal, .sidebar-markdown, o-mermaid) {
+:is(.chat-bubble--tool-shell, .markdown-table-modal, .sidebar-markdown, aurotrone-mermaid) {
   --chat-bubble-background: initial;
   --chat-text-link: var(--link);
   --chat-text-link-hover: var(--link-hover);
@@ -1562,7 +1562,7 @@
   text-decoration: none;
   vertical-align: baseline;
 }
-.markdown-template-link o-template-artwork {
+.markdown-template-link aurotrone-template-artwork {
   flex: none;
   width: 1.25em;
   height: 1.25em;

@@ -1,20 +1,20 @@
 import "../test-utils/prepare-compiled-subprocesses.js";
 import { expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createDefaultProactiveJob } from "../cron/default-proactive-job.js";
 import { saveProactiveJobsForTest } from "../cron/proactive-job.test-support.js";
 import { saveCronJobsStore } from "../cron/store.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   projectHeartbeatSummary,
   readHeartbeatSummaryForStatus,
   readHeartbeatSummarySnapshot,
 } from "./heartbeat-summary-snapshot.js";
 
-const cfg: OConfig = {
+const cfg: AurotroneConfig = {
   agents: {
     ownership: "explicit",
     defaults: { systemAgent: { agentId: "main" } },
@@ -23,11 +23,11 @@ const cfg: OConfig = {
 };
 
 it("keeps diagnostics available and reports paused cron when partition selection is unresolved", async () => {
-  await withOTestState({ label: "heartbeat-unresolved-partition" }, async (state) => {
+  await withAurotroneTestState({ label: "heartbeat-unresolved-partition" }, async (state) => {
     try {
       const storePath = state.path("old-state", "cron", "jobs.json");
       await saveProactiveJobsForTest(storePath, [createDefaultProactiveJob(cfg, "main", 1)]);
-      openOStateDatabase()
+      openAurotroneStateDatabase()
         .db.prepare("DELETE FROM config_machine_state WHERE state_key = 'cron.defaultStoreKey'")
         .run();
       await closeStateDatabaseForTest();
@@ -52,7 +52,7 @@ it("keeps diagnostics available and reports paused cron when partition selection
 });
 
 it("reads the selected partition and observes committed jobs and default selection changes", async () => {
-  await withOTestState({ label: "heartbeat-selected-partition" }, async (state) => {
+  await withAurotroneTestState({ label: "heartbeat-selected-partition" }, async (state) => {
     const selectedPath = state.statePath("selected", "jobs.json");
     const defaultPath = state.statePath("default", "jobs.json");
     const job = createDefaultProactiveJob(cfg, "main", 1);

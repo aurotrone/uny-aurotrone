@@ -12,20 +12,20 @@ import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-syn
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { deferSqlitePostCommitPublication } from "../infra/sqlite-post-commit.js";
 import { readSqliteNumberPragma } from "../infra/sqlite-pragma.test-support.js";
-import type { DB as OStateKyselyDatabase } from "./o-state-db.generated.js";
+import type { DB as AurotroneStateKyselyDatabase } from "./aurotrone-state-db.generated.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
   AUROTRONE_SQLITE_BUSY_TIMEOUT_MS,
-  openOStateDatabase as openDatabase,
-  registerOStateDatabaseLifecycleListener,
-  repairOStateDatabaseSchema,
-  runOStateWriteTransaction as writeTransaction,
-  runWithOStateBusyTimeout as withBusyTimeout,
-  withOStateStartupMigrationCheckpointDatabase,
-} from "./o-state-db.js";
+  openAurotroneStateDatabase as openDatabase,
+  registerAurotroneStateDatabaseLifecycleListener,
+  repairAurotroneStateDatabaseSchema,
+  runAurotroneStateWriteTransaction as writeTransaction,
+  runWithAurotroneStateBusyTimeout as withBusyTimeout,
+  withAurotroneStateStartupMigrationCheckpointDatabase,
+} from "./aurotrone-state-db.js";
 
-type StateDbTestDatabase = Pick<OStateKyselyDatabase, "diagnostic_events">;
+type StateDbTestDatabase = Pick<AurotroneStateKyselyDatabase, "diagnostic_events">;
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
@@ -34,8 +34,8 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
     }
     vi.restoreAllMocks();
     fs.rmSync(resolveGatewayStateOwnerPath(options.path), { force: true });
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     cleanup();
   }),
 );
@@ -72,7 +72,7 @@ function expectNotWritten(
 
 function onOpen(callback: (db: EngineConnection) => void) {
   releases.push(
-    registerOStateDatabaseLifecycleListener((event) => {
+    registerAurotroneStateDatabaseLifecycleListener((event) => {
       if (event.kind === "opened" && resolveGatewayStateOwnerPath(event.database.path) === marker) {
         callback(event.database.db);
       }
@@ -229,9 +229,9 @@ it("publishes a committed single statement without an envelope", () => {
 });
 
 it("configures checkpoint lock waits before schema mutation", () => {
-  const stateDir = tempDirs.make("o-state-transactions-");
+  const stateDir = tempDirs.make("aurotrone-state-transactions-");
 
-  withOStateStartupMigrationCheckpointDatabase(
+  withAurotroneStateStartupMigrationCheckpointDatabase(
     (db) => {
       expect(readSqliteNumberPragma(db, "busy_timeout")).toBe(AUROTRONE_SQLITE_BUSY_TIMEOUT_MS);
     },
@@ -240,7 +240,7 @@ it("configures checkpoint lock waits before schema mutation", () => {
 });
 
 it("reopens a canonical current schema while another connection holds the writer lock", () => {
-  const stateDir = tempDirs.make("o-state-transactions-");
+  const stateDir = tempDirs.make("aurotrone-state-transactions-");
   const stateOptions = { env: { AUROTRONE_STATE_DIR: stateDir } };
   const databasePath = openDatabase(stateOptions).path;
   seedDeliveryQueueEntry({
@@ -253,7 +253,7 @@ it("reopens a canonical current schema while another connection holds the writer
     metadata: { channel: "telegram", target: "chat-1" },
     stateDir,
   });
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   using writer = new DatabaseSync(databasePath);
   writer.exec("PRAGMA journal_mode = WAL; BEGIN IMMEDIATE;");
   try {
@@ -264,10 +264,10 @@ it("reopens a canonical current schema while another connection holds the writer
 });
 
 it("configures the busy timeout before a doctor schema repair transaction", () => {
-  const stateDir = tempDirs.make("o-state-transactions-");
+  const stateDir = tempDirs.make("aurotrone-state-transactions-");
   const stateOptions = { env: { AUROTRONE_STATE_DIR: stateDir } };
   openDatabase(stateOptions);
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
 
   const originalExec = Object.getOwnPropertyDescriptor(DatabaseSync.prototype, "exec")?.value as
     | ((this: import("node:sqlite").DatabaseSync, sql: string) => void)
@@ -284,7 +284,7 @@ it("configures the busy timeout before a doctor schema repair transaction", () =
     return originalExec.call(this, sql);
   });
 
-  expect(repairOStateDatabaseSchema(stateOptions).warnings).toEqual([]);
+  expect(repairAurotroneStateDatabaseSchema(stateOptions).warnings).toEqual([]);
 
   const timeoutIndex = statements.findIndex((sql) =>
     sql.includes(`PRAGMA busy_timeout = ${AUROTRONE_SQLITE_BUSY_TIMEOUT_MS}`),
@@ -295,7 +295,7 @@ it("configures the busy timeout before a doctor schema repair transaction", () =
 });
 
 it("uses savepoints for nested write transaction rollback", () => {
-  const stateDir = tempDirs.make("o-state-transactions-");
+  const stateDir = tempDirs.make("aurotrone-state-transactions-");
   const stateOptions = { env: { AUROTRONE_STATE_DIR: stateDir } };
 
   writeTransaction((database) => {

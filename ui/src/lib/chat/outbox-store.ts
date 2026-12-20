@@ -36,10 +36,10 @@ import {
 export type { StoredComposerRecovery, StoredComposerState } from "./outbox-store-codec.ts";
 export { storedChatOutboxScopeKey } from "./outbox-store-scope.ts";
 
-const LEGACY_STORAGE_KEY_PREFIX = "o.control.chatComposer.v1:";
-const PREVIOUS_STORAGE_KEY_PREFIX = "o.control.chatComposer.v2:";
-const BLOB_STORAGE_KEY_PREFIX = "o.control.chatComposer.v3:";
-const STORAGE_KEY_PREFIX = "o.control.chatComposer.v4:";
+const LEGACY_STORAGE_KEY_PREFIX = "aurotrone.control.chatComposer.v1:";
+const PREVIOUS_STORAGE_KEY_PREFIX = "aurotrone.control.chatComposer.v2:";
+const BLOB_STORAGE_KEY_PREFIX = "aurotrone.control.chatComposer.v3:";
+const STORAGE_KEY_PREFIX = "aurotrone.control.chatComposer.v4:";
 const storedChatOutboxChangeListeners = new Set<() => void>();
 let stopStorageChanges: (() => void) | undefined;
 

@@ -59,7 +59,7 @@ function projectChatHistoryMediaReference(value: unknown): string | undefined {
     return undefined;
   }
   const reference = value.trim();
-  if (/^\/(?:api\/chat\/media\/outgoing|media|__o__)\//u.test(reference)) {
+  if (/^\/(?:api\/chat\/media\/outgoing|media|__aurotrone__)\//u.test(reference)) {
     return reference.split(/[?#]/u, 1)[0];
   }
   try {
@@ -242,7 +242,7 @@ export function sanitizeChatHistoryContentBlock(
     changed ||= res.truncated;
     truncated ||= res.truncated;
   }
-  for (const field of ["thinkingSignature", "oReasoningReplay"]) {
+  for (const field of ["thinkingSignature", "aurotroneReasoningReplay"]) {
     if (field in entry) {
       delete entry[field];
       changed = true;
@@ -420,22 +420,22 @@ export function sanitizeChatHistoryMessage(
   let truncated = false;
   let activityTruncated = false;
   let detailsTruncated = false;
-  if ("providerReplay" in entry || "oResponsesInputReplay" in entry) {
+  if ("providerReplay" in entry || "aurotroneResponsesInputReplay" in entry) {
     delete entry.providerReplay;
-    delete entry.oResponsesInputReplay;
+    delete entry.aurotroneResponsesInputReplay;
     changed = true;
   }
-  const AurotroneMeta = readRecord(entry["__o"]);
+  const openAuroMeta = readRecord(entry["__aurotrone"]);
   if (
-    AurotroneMeta &&
-    ("upstreamUserText" in AurotroneMeta ||
-      "modelPromptProjection" in AurotroneMeta ||
-      "sessionSendDelivery" in AurotroneMeta ||
-      "requesterOrigin" in AurotroneMeta ||
-      "chatInputRecovery" in AurotroneMeta ||
-      "media" in AurotroneMeta)
+    openAuroMeta &&
+    ("upstreamUserText" in openAuroMeta ||
+      "modelPromptProjection" in openAuroMeta ||
+      "sessionSendDelivery" in openAuroMeta ||
+      "requesterOrigin" in openAuroMeta ||
+      "chatInputRecovery" in openAuroMeta ||
+      "media" in openAuroMeta)
   ) {
-    const projectedMeta = { ...AurotroneMeta };
+    const projectedMeta = { ...openAuroMeta };
     delete projectedMeta.upstreamUserText;
     delete projectedMeta.modelPromptProjection;
     delete projectedMeta.sessionSendDelivery;
@@ -458,9 +458,9 @@ export function sanitizeChatHistoryMessage(
       }
     }
     if (Object.keys(projectedMeta).length > 0) {
-      entry["__o"] = projectedMeta;
+      entry["__aurotrone"] = projectedMeta;
     } else {
-      delete entry["__o"];
+      delete entry["__aurotrone"];
     }
     changed = true;
   }
@@ -500,7 +500,7 @@ export function sanitizeChatHistoryMessage(
         ? { from: modelChange.from, to: modelChange.to }
         : undefined;
     const projectName =
-      entry.role === "custom" && entry.customType === "o.project-move"
+      entry.role === "custom" && entry.customType === "aurotrone.project-move"
         ? readRecord(entry.details)?.projectName
         : undefined;
     const projectedDetails =
@@ -559,7 +559,7 @@ export function sanitizeChatHistoryMessage(
     entry.content = projectText(entry.content);
   } else if (Array.isArray(entry.content)) {
     const content = entry.content;
-    const commentary = readRecord(entry.oStreamFallback)?.source === "segment";
+    const commentary = readRecord(entry.aurotroneStreamFallback)?.source === "segment";
     let remainingText = maxChars;
     let updated: unknown[] | undefined;
     for (let index = 0; index < content.length; index++) {
@@ -630,7 +630,7 @@ export function sanitizeChatHistoryMessage(
 
   if (truncated || activityTruncated || detailsTruncated) {
     const field = truncated ? undefined : activityTruncated ? "activity" : "details";
-    entry["__o"] = markChatHistoryDisplayTruncated(entry["__o"], field);
+    entry["__aurotrone"] = markChatHistoryDisplayTruncated(entry["__aurotrone"], field);
     changed = true;
   }
 

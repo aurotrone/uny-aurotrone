@@ -11,13 +11,13 @@ import {
 } from "./server.control-server.test-harness.js";
 import { getBrowserTestFetch } from "./test-support/fetch.js";
 
-const { launchOChrome, stopOChrome } = await import("./chrome.js");
+const { launchAurotroneChrome, stopAurotroneChrome } = await import("./chrome.js");
 
 installBrowserControlServerHooks();
 async function start(reachable = false) {
   await startBrowserControlServerFromConfig();
   setBrowserControlServerReachable(reachable);
-  vi.mocked(launchOChrome).mockClear();
+  vi.mocked(launchAurotroneChrome).mockClear();
 }
 
 async function request(path: string, body?: unknown) {
@@ -43,7 +43,7 @@ it.each([
   [true, true],
 ])("preserves historical tabs (running: %s, empty: %s)", async (running, empty) => {
   await start(running);
-  vi.mocked(stopOChrome).mockClear();
+  vi.mocked(stopAurotroneChrome).mockClear();
   const fetchCdp = globalThis.fetch;
   const tabRequests: string[] = [];
   vi.stubGlobal(
@@ -59,8 +59,8 @@ it.each([
     error: expect.stringContaining(running ? "not found" : "not running"),
   });
   expect(getCdpMocks().createTargetViaCdp).not.toHaveBeenCalled();
-  expect(launchOChrome).not.toHaveBeenCalled();
-  expect(stopOChrome).not.toHaveBeenCalled();
+  expect(launchAurotroneChrome).not.toHaveBeenCalled();
+  expect(stopAurotroneChrome).not.toHaveBeenCalled();
   expect(tabRequests.some((url) => url.includes("/json/new"))).toBe(false);
   expect(await (await request("/tabs")).json()).toMatchObject({
     running,
@@ -85,7 +85,7 @@ it("preserves intentional startup when opening a tab", async () => {
   const response = await request("/tabs/open", { url: "about:blank" });
 
   expect(response.status).toBe(200);
-  expect(launchOChrome).toHaveBeenCalledOnce();
+  expect(launchAurotroneChrome).toHaveBeenCalledOnce();
 });
 
 it("uses a changed default on the first request through the same HTTP server", async () => {

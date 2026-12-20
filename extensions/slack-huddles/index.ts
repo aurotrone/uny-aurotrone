@@ -1,6 +1,6 @@
-import { MeetingPlatformAdapter } from "o/plugin-sdk/meeting-runtime";
-import { addTimerTimeoutGraceMs } from "o/plugin-sdk/number-runtime";
-import { REALTIME_VOICE_AGENT_CONSULT_TOOL_NAME } from "o/plugin-sdk/realtime-voice";
+import { MeetingPlatformAdapter } from "aurotrone/plugin-sdk/meeting-runtime";
+import { addTimerTimeoutGraceMs } from "aurotrone/plugin-sdk/number-runtime";
+import { REALTIME_VOICE_AGENT_CONSULT_TOOL_NAME } from "aurotrone/plugin-sdk/realtime-voice";
 import { SLACK_HUDDLES_CLI_METADATA } from "./cli-metadata.js";
 import { SlackHuddlesInvalidRequestError } from "./src/errors.js";
 import { SLACK_HUDDLES_PLATFORM_ADAPTER } from "./src/transports/slack-huddles-platform-adapter.js";

@@ -4,7 +4,7 @@ import {
   DEFAULT_CRON_MAX_CONCURRENT_RUNS,
   MAX_CRON_CONCURRENT_RUNS,
 } from "../config/cron-limits.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   getCommandLaneSnapshot,
   publishLaneConfiguration,
@@ -23,7 +23,7 @@ const HOOK_DISPATCH_LANE_RESERVATION = 1;
 
 const CRON_HOOK_LANE_GROUP = "cron-hooks";
 
-export function resolveGatewayLaneConcurrency(cfg: OConfig): GatewayLaneConcurrency {
+export function resolveGatewayLaneConcurrency(cfg: AurotroneConfig): GatewayLaneConcurrency {
   return {
     cron: MAX_CRON_CONCURRENT_RUNS,
     hookDispatch: cfg.hooks?.enabled === true ? DEFAULT_CRON_MAX_CONCURRENT_RUNS : 0,

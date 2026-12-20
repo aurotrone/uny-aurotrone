@@ -51,7 +51,7 @@ export function typingActorIdForSessionMessage(
     return undefined;
   }
   const identity = readTranscriptSenderIdentity(
-    recordOrNull(message?.["__o"])?.senderIdentity,
+    recordOrNull(message?.["__aurotrone"])?.senderIdentity,
   );
   return identity?.type === "profile" ? identity.id : undefined;
 }

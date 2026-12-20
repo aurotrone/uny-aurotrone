@@ -2,7 +2,7 @@ import SwiftUI
 
 #if os(iOS)
 
-public struct OFloatingAction: ViewModifier {
+public struct AurotroneFloatingAction: ViewModifier {
     public enum Shape: Sendable {
         case capsule
         case circle
@@ -16,28 +16,28 @@ public struct OFloatingAction: ViewModifier {
             if #available(iOS 26, *) {
                 if self.isProminent {
                     content.buttonStyle(.glassProminent)
-                        .tint(OChatTheme.prominentFill)
-                        .foregroundStyle(OChatTheme.prominentForeground)
+                        .tint(AurotroneChatTheme.prominentFill)
+                        .foregroundStyle(AurotroneChatTheme.prominentForeground)
                 } else {
                     content.buttonStyle(.glass)
                 }
             } else {
                 if self.isProminent {
                     content.buttonStyle(.borderedProminent)
-                        .tint(OChatTheme.prominentFill)
-                        .foregroundStyle(OChatTheme.prominentForeground)
+                        .tint(AurotroneChatTheme.prominentFill)
+                        .foregroundStyle(AurotroneChatTheme.prominentForeground)
                 } else {
                     content.buttonStyle(.bordered)
                 }
             }
         }
-        .font(OChatTypography.body(size: 17, weight: .medium, relativeTo: .body))
+        .font(AurotroneChatTypography.body(size: 17, weight: .medium, relativeTo: .body))
         .controlSize(.large)
         .buttonBorderShape(self.shape == .circle ? .circle : .capsule)
     }
 }
 
-public struct OFloatingActionLabel: View {
+public struct AurotroneFloatingActionLabel: View {
     let title: LocalizedStringKey
     let systemImage: String
 
@@ -56,7 +56,7 @@ public struct OFloatingActionLabel: View {
     }
 }
 
-public struct OFloatingActionSymbol: View {
+public struct AurotroneFloatingActionSymbol: View {
     let systemName: String
     @ScaledMetric(relativeTo: .body) private var side: CGFloat = 21
 
@@ -72,11 +72,11 @@ public struct OFloatingActionSymbol: View {
 }
 
 extension View {
-    public func AurotroneFloatingAction(
-        _ shape: OFloatingAction.Shape = .capsule,
+    public func openAuroFloatingAction(
+        _ shape: AurotroneFloatingAction.Shape = .capsule,
         prominent: Bool = false) -> some View
     {
-        self.modifier(OFloatingAction(shape: shape, isProminent: prominent))
+        self.modifier(AurotroneFloatingAction(shape: shape, isProminent: prominent))
     }
 }
 

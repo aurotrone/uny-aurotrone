@@ -129,9 +129,9 @@ export async function resolveApnsAuthConfigFromEnv(
 }
 
 const APNS_RELAY_MAX_RESPONSE_BYTES = 16 * 1024 * 1024;
-const GATEWAY_DEVICE_ID_HEADER = "x-o-gateway-device-id";
-const GATEWAY_SIGNATURE_HEADER = "x-o-gateway-signature";
-const GATEWAY_SIGNED_AT_HEADER = "x-o-gateway-signed-at-ms";
+const GATEWAY_DEVICE_ID_HEADER = "x-aurotrone-gateway-device-id";
+const GATEWAY_SIGNATURE_HEADER = "x-aurotrone-gateway-signature";
+const GATEWAY_SIGNED_AT_HEADER = "x-aurotrone-gateway-signed-at-ms";
 
 function parseRelayEnvironment(value: unknown): ApnsEnvironment | undefined {
   const normalized = normalizeLowercaseStringOrEmpty(value);
@@ -167,8 +167,8 @@ type ApnsPushResult = {
   transport: ApnsTransport;
 };
 
-const EXEC_APPROVAL_NOTIFICATION_CATEGORY = "o.exec-approval";
-const PLUGIN_APPROVAL_NOTIFICATION_CATEGORY = "o.plugin-approval";
+const EXEC_APPROVAL_NOTIFICATION_CATEGORY = "aurotrone.exec-approval";
+const PLUGIN_APPROVAL_NOTIFICATION_CATEGORY = "aurotrone.plugin-approval";
 
 type ApnsPushType = "alert" | "background";
 
@@ -532,7 +532,7 @@ async function sendApnsPush(
     const signature = signDevicePayload(
       gatewayIdentity.privateKeyPem,
       [
-        "o-relay-send-v1",
+        "aurotrone-relay-send-v1",
         gatewayIdentity.deviceId.trim(),
         String(Math.trunc(signedAtMs)),
         bodyJson,

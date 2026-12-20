@@ -9,7 +9,7 @@ import { ConnectErrorDetailCodes } from "../../packages/gateway-protocol/src/con
 import { createDeferred } from "../../test/helpers/promise.js";
 import { createStatusGatewayProbeBudget } from "../commands/status.gateway-probe-budget.js";
 import { resolveGatewayProbeSnapshot } from "../commands/status.scan.shared.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import * as deviceAuthStore from "../infra/device-auth-store.js";
 import { listDevicePairing, removePairedDevice } from "../infra/device-pairing.js";
 import { resolveGatewayDeviceAuthRoute } from "./connection-details.js";
@@ -79,7 +79,7 @@ type OriginAuth = Omit<Parameters<typeof seedOriginDeviceToken>[0], "gatewayScop
 async function seedOrigin(auth: OriginAuth, token = auth.token) {
   await seedOriginDeviceToken({ ...auth, gatewayScope: gatewayUrl(), token });
 }
-async function snapshot(cfg: OConfig) {
+async function snapshot(cfg: AurotroneConfig) {
   const { gatewayProbe } = await resolveGatewayProbeSnapshot({
     cfg,
     configPath: statePath("aurotrone.json"),

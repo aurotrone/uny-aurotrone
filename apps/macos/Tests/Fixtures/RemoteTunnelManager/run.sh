@@ -4,11 +4,11 @@ set -euo pipefail
 
 fixture_source="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="$(cd -- "$fixture_source/../../../../.." && pwd)"
-fixture_dir="$(mktemp -d "${TMPDIR:-/tmp}/o-remote-tunnel.XXXXXX")"
+fixture_dir="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-remote-tunnel.XXXXXX")"
 trap 'rm -rf -- "$fixture_dir"' EXIT
 
 xcrun swiftc -swift-version 6 -parse-as-library \
-  "$repo_root/apps/macos/Sources/O/RemoteTunnelManager.swift" \
+  "$repo_root/apps/macos/Sources/Aurotrone/RemoteTunnelManager.swift" \
   "$fixture_source/Fixture.swift" \
   -o "$fixture_dir/remote-tunnel-tests"
 "$fixture_dir/remote-tunnel-tests"

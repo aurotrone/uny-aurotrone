@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { AdmittedRunOperatorAuthority } from "./admitted-run-context.js";
 import type {
   ModelFallbackErrorHandler,
@@ -14,7 +14,7 @@ import type {
 import type { ModelManifestNormalizationContext } from "./model-ref-shared.js";
 
 export type RunWithModelFallbackParams<T> = ModelFallbackRuntimeContext & {
-  cfg: OConfig | undefined;
+  cfg: AurotroneConfig | undefined;
   provider: string;
   model: string;
   runId?: string;

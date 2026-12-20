@@ -3,8 +3,8 @@ import { expect, it, vi } from "vitest";
 
 const { gatewayLogError } = vi.hoisted(() => ({ gatewayLogError: vi.fn() }));
 
-vi.mock("o/plugin-sdk/runtime-env", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/runtime-env")>();
+vi.mock("aurotrone/plugin-sdk/runtime-env", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-env")>();
   return {
     ...actual,
     createSubsystemLogger: () => ({ error: gatewayLogError }),

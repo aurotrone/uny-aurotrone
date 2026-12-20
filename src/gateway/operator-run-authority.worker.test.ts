@@ -10,7 +10,7 @@ import { GATEWAY_OWNER_PROFILE_ID } from "../../packages/gateway-protocol/src/sc
 import { observeHostDataSql } from "../../test/helpers/sqlite-statement-execution-counter.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import type { GatewayOperatorRoleDefinition } from "../config/types.gateway.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { GatewayDispatchUnavailableError } from "../infra/restart-recovery-errors.js";
 import { classifySqliteMutation } from "../infra/sqlite-schema-mutation.js";
 import {
@@ -19,13 +19,13 @@ import {
 } from "../plugins/runtime/gateway-request-scope.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { ensureSkillLibrarySchema } from "../skills/library/store.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import { getOStateFeatureSchemaSql } from "../state/o-state-feature-schema.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { getAurotroneStateFeatureSchemaSql } from "../state/aurotrone-state-feature-schema.js";
 import * as profileReader from "../state/user-profile-list.js";
 import { setCanonicalUserProfileRole } from "../state/user-profile-writes.js";
 import { linkEmail, setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { captureAgentTurnPrincipal } from "./agent-turn/principal.js";
 import { captureGatewayAuthPolicy } from "./auth-policy.js";
 import {
@@ -33,13 +33,13 @@ import {
   authorizeControlUiReadHttpGatewayConnect,
 } from "./auth.js";
 import { markGatewayIngressTransport } from "./ingress-attribution.js";
-import { MEMBER_ROLE_PRESETS } from "./o-id/member-role-presets.test-support.js";
-import { createTunnelChannelOwner } from "./o-id/tunnel-channel-owner.js";
+import { MEMBER_ROLE_PRESETS } from "./aurotrone-id/member-role-presets.test-support.js";
+import { createTunnelChannelOwner } from "./aurotrone-id/tunnel-channel-owner.js";
 import {
-  isOIdTunnelPrincipalCurrent,
-  setOIdTunnelPrincipalLookup,
-  type OIdTunnelPrincipal,
-} from "./o-id/tunnel-principal.js";
+  isAurotroneIdTunnelPrincipalCurrent,
+  setAurotroneIdTunnelPrincipalLookup,
+  type AurotroneIdTunnelPrincipal,
+} from "./aurotrone-id/tunnel-principal.js";
 import { prepareOperatorAdmission, decideOperatorAdmission } from "./operator-admission.js";
 import {
   invalidateOperatorRolePolicy,
@@ -101,7 +101,7 @@ function withOperator(
   run: (fixture: OperatorFixture) => Promise<void>,
   scopes?: GatewayOperatorRoleDefinition["scopes"],
 ) {
-  return withOTestState({ scenario: "minimal" }, () => run(operatorFixture(scopes)));
+  return withAurotroneTestState({ scenario: "minimal" }, () => run(operatorFixture(scopes)));
 }
 function readerConfig(scopes: GatewayOperatorRoleDefinition["scopes"], withDenied = false) {
   const reader: GatewayOperatorRoleDefinition = {
@@ -120,7 +120,7 @@ function readerConfig(scopes: GatewayOperatorRoleDefinition["scopes"], withDenie
     gateway: {
       roles: { default: "reader", definitions: { reader, ...(withDenied ? { denied } : {}) } },
     },
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
 }
 function registerProof(
   context: OperatorFixture["context"],
@@ -224,8 +224,8 @@ it("keeps admitted work when its ingress owner changes and refuses new admission
 it("prepares a warm skill library without DDL after the tool caller's initiating request closes", () =>
   withOperator(
     async ({ profile, client, context }) => {
-      const database = openOStateDatabase();
-      database.db.exec(getOStateFeatureSchemaSql("skill_library_entries"));
+      const database = openAurotroneStateDatabase();
+      database.db.exec(getAurotroneStateFeatureSchemaSql("skill_library_entries"));
       const request = await capture({ client, context });
       const releaseTool = expectDefined(request.authority.retain, "tool retention")();
       client.internal = { operatorRunAuthority: request.authority };
@@ -373,7 +373,7 @@ it("keeps captured role grants when current grants change and refuses a fresh ca
 
 it("keeps an admitted role-free policy when named roles are enabled", () =>
   withOperator(async ({ client, context }) => {
-    let config: OConfig = {};
+    let config: AurotroneConfig = {};
     context.getRuntimeConfig = () => config;
     const captured = await capture({ client, context });
     using _ = { [Symbol.dispose]: captured.release };
@@ -391,7 +391,7 @@ it.each(["capture", "operator tool"])(
       const sourceScopes: GatewayOperatorRoleDefinition["scopes"] =
         entry === "operator tool" ? ["operator.read", "operator.write"] : ["operator.read"];
       const client = createOperatorClient({ profileId: profile.id, scopes: sourceScopes });
-      let cfg: OConfig = readerConfig(sourceScopes);
+      let cfg: AurotroneConfig = readerConfig(sourceScopes);
       context.getRuntimeConfig = () => cfg;
       registerProof(
         context,
@@ -588,7 +588,7 @@ it.each([
 );
 
 it("keeps admitted sources across alias additions and source merges", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     const source = ensureProfileForEmail("alias-source@example.test");
     const target = ensureProfileForEmail("alias-target@example.test");
     const other = ensureProfileForEmail("alias-other@example.test");
@@ -617,7 +617,7 @@ it("keeps admitted sources across alias additions and source merges", () =>
 it("uses the profile grant independently of membership role labels", async () => {
   await withOperator(
     async ({ profile, client, context }) => {
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         gateway: {
           roles: {
             default: "reader",
@@ -634,7 +634,7 @@ it("uses the profile grant independently of membership role labels", async () =>
       setUserProfileRole(profile.id, "operator");
       setRuntimeConfigSnapshot(cfg);
       context.getRuntimeConfig = () => cfg;
-      const admitted: OIdTunnelPrincipal = {
+      const admitted: AurotroneIdTunnelPrincipal = {
         kind: "member",
         peerKey: "iroh:run-member",
         accountId: "acct_op",
@@ -644,13 +644,13 @@ it("uses the profile grant independently of membership role labels", async () =>
       client.internal = {
         ...client.internal,
         authenticatedOperator: true,
-        oIdPrincipal: admitted,
+        aurotroneIdPrincipal: admitted,
       };
       client.authPolicy = captureGatewayAuthPolicy(cfg, {
         role: "operator",
         authMethod: "trusted-proxy",
       });
-      setOIdTunnelPrincipalLookup(() => current);
+      setAurotroneIdTunnelPrincipalLookup(() => current);
       try {
         const accepted = await capture({ client, context });
         try {
@@ -664,7 +664,7 @@ it("uses the profile grant independently of membership role labels", async () =>
           accepted.release();
         }
       } finally {
-        setOIdTunnelPrincipalLookup(undefined);
+        setAurotroneIdTunnelPrincipalLookup(undefined);
       }
     },
     ["operator.read", "operator.write"],
@@ -709,7 +709,7 @@ it("retains a verified owner channel through HTTP, WS and live operator admissio
         const req = new IncomingMessage(new Socket());
         req.headers.host = "studio.example.test";
         markGatewayIngressTransport(req, {
-          kind: "o-id-tunnel",
+          kind: "aurotrone-id-tunnel",
           peerKey,
           clientIp: "fd69::1",
           resolveChannel: () => channel.resolve(1, peerKey),
@@ -724,16 +724,16 @@ it("retains a verified owner channel through HTTP, WS and live operator admissio
         authorizeControlUiReadHttpGatewayConnect,
         authorizeWsControlUiGatewayConnect,
       ]) {
-        expect((await authorize(request())).oId).toBe(principal);
+        expect((await authorize(request())).aurotroneId).toBe(principal);
       }
-      const cfg: OConfig = { gateway: { oId: { enabled: true } } };
+      const cfg: AurotroneConfig = { gateway: { aurotroneId: { enabled: true } } };
       setRuntimeConfigSnapshot(cfg);
       context.getRuntimeConfig = () => cfg;
       client.authenticatedUserId = undefined;
       client.internal = {
         authenticatedOperator: true,
         operatorRoleActor: { kind: "system" },
-        oIdPrincipal: principal,
+        aurotroneIdPrincipal: principal,
       };
       client.authPolicy = captureGatewayAuthPolicy(cfg, {
         role: "operator",
@@ -760,11 +760,11 @@ it("retains a verified owner channel through HTTP, WS and live operator admissio
       const held = await capture({ client, context });
       try {
         expect(held.authority.scopes).toEqual(["operator.read", "operator.write"]);
-        expect(held.authority.oIdPrincipal).toBe(principal);
+        expect(held.authority.aurotroneIdPrincipal).toBe(principal);
         const facts = { kind: "live" as const, authority: held.authority };
         const next = decideOperatorAdmission(facts, await prepareOperatorAdmission(facts, context));
         try {
-          expect(next.authority.oIdPrincipal).toBe(principal);
+          expect(next.authority.aurotroneIdPrincipal).toBe(principal);
           expect(next.authority.scopes).toEqual(["operator.read", "operator.write"]);
         } finally {
           next.release();
@@ -778,7 +778,7 @@ it("retains a verified owner channel through HTTP, WS and live operator admissio
         );
         expect(harness.close).toHaveBeenCalledWith(4001, "Aurotrone ID membership changed");
         expect(history).toHaveBeenCalledOnce();
-        expect(isOIdTunnelPrincipalCurrent(held.authority.oIdPrincipal!)).toBe(false);
+        expect(isAurotroneIdTunnelPrincipalCurrent(held.authority.aurotroneIdPrincipal!)).toBe(false);
         expect((await authorizeWsControlUiGatewayConnect(request())).ok).toBe(false);
       } finally {
         held.release();

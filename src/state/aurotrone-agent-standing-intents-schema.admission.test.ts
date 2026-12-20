@@ -14,8 +14,8 @@ import {
 } from "../infra/sqlite-schema-facts.js";
 import { extractSqliteTableSchema } from "../infra/sqlite-schema-sql.js";
 import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "./o-agent-schema.js";
-import { ensureOAgentStandingIntentsSchema as ensure } from "./o-agent-standing-intents-schema.js";
+import { AUROTRONE_AGENT_SCHEMA_SQL } from "./aurotrone-agent-schema.js";
+import { ensureAurotroneAgentStandingIntentsSchema as ensure } from "./aurotrone-agent-standing-intents-schema.js";
 
 const schemaSql = extractSqliteTableSchema(AUROTRONE_AGENT_SCHEMA_SQL, "standing_intents", {
   endMarker: "CREATE TABLE IF NOT EXISTS session_transcript_index_state (",

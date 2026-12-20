@@ -19,32 +19,32 @@ import {
 import { readTranscriptStorageRows } from "../config/sessions/session-accessor.sqlite-read.js";
 import * as discoveryResources from "../config/sessions/session-transcript-worker-resources.js";
 import { sessionStoreLane } from "../config/sessions/session-transcript-worker-resources.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isSqliteWorkerError } from "../infra/sqlite-worker-contract.js";
 import type { SqliteWorkerOperationAdmission } from "../infra/sqlite-worker-operation-admission.js";
 import * as workerStore from "../infra/sqlite-worker-store.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeOAgentDatabaseByPathAsync } from "../state/o-agent-db-lifecycle.js";
-import { registerOAgentDatabase } from "../state/o-agent-db-registry.js";
+import { closeAurotroneAgentDatabaseByPathAsync } from "../state/aurotrone-agent-db-lifecycle.js";
+import { registerAurotroneAgentDatabase } from "../state/aurotrone-agent-db-registry.js";
 import {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../state/o-agent-db.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../state/aurotrone-agent-db.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { prepareGatewaySessionLifecycleTargets } from "./session-lifecycle-preparation.js";
 import { prepareSessionMutationFacts } from "./session-sharing-preparation.js";
 
-const it = baseIt.extend<{ state: OTestState }>({
+const it = baseIt.extend<{ state: AurotroneTestState }>({
   state: async ({ task: _task }, use) =>
-    withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, use),
+    withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, use),
 });
 
-const prepareMissing = (cfg: OConfig, sessionKey: string) =>
+const prepareMissing = (cfg: AurotroneConfig, sessionKey: string) =>
   prepareSessionMutationFacts({ cfg, sessionKey, agentId: "main", allowMissing: true });
 
 it.for(["creation", "storage", "early-storage"] as const)(
@@ -56,7 +56,7 @@ it.for(["creation", "storage", "early-storage"] as const)(
     const scope = {
       agentId: "main",
       sessionKey: "agent:main:sharing-opening-failure",
-      storePath: resolveOAgentSqlitePath({ agentId: "main" }),
+      storePath: resolveAurotroneAgentSqlitePath({ agentId: "main" }),
     };
     const capturedInventory = createDeferredCore();
     const releaseInventory = createDeferredCore();
@@ -155,8 +155,8 @@ it.for(["planning", "settlement"] as const)(
     const cfg = { agents: { entries: { main: {} } } };
     await state.writeConfig(cfg);
     setRuntimeConfigSnapshot(cfg);
-    const database = openOAgentDatabase({ agentId: "main" });
-    const temporary = openOAgentDatabase({ agentId: "temporary-before" });
+    const database = openAurotroneAgentDatabase({ agentId: "main" });
+    const temporary = openAurotroneAgentDatabase({ agentId: "temporary-before" });
     const sessionKey = "agent:main:unchanged-reload";
     const scope = { agentId: "main", storePath: database.path, sessionKey };
     await using storagePreparation = prepareSessionEntryMutationDatabases(
@@ -170,7 +170,7 @@ it.for(["planning", "settlement"] as const)(
       const reply = await run(...args);
       if (!overlapped) {
         overlapped = true;
-        openOAgentDatabase({ agentId: "temporary-after" });
+        openAurotroneAgentDatabase({ agentId: "temporary-after" });
         if (phase === "planning") {
           await readAgentDeleteDatabaseRegistry({ env: state.env });
         } else {
@@ -183,7 +183,7 @@ it.for(["planning", "settlement"] as const)(
                 workspaceDir: state.statePath("temporary-workspace"),
                 sessionsDir: state.statePath("agents", temporary.agentId, "sessions"),
               });
-              await closeOAgentDatabaseByPathAsync(temporary.path, temporary.agentId);
+              await closeAurotroneAgentDatabaseByPathAsync(temporary.path, temporary.agentId);
               rmSync(temporary.path);
               await deletion.finish({ unregisterDatabases: true });
             },
@@ -206,7 +206,7 @@ it.for(["planning", "settlement"] as const)(
       );
       expect(created).toMatchObject({ ok: true });
       expect(prepared.readCurrent(cfg).target?.entry.sessionId).toBe("unchanged-reload-session");
-      runOAgentWriteTransaction(
+      runAurotroneAgentWriteTransaction(
         (current) =>
           writeSessionEntry(current, sessionKey, {
             ...readExactSessionEntryRow(current, sessionKey)!.entry,
@@ -233,7 +233,7 @@ it.for([
 ] as const)(
   "publishes a committed creation with native $native and broker $broker settlement",
   async ({ native, broker }, { state }) => {
-    const database = openOAgentDatabase({ agentId: "main" });
+    const database = openAurotroneAgentDatabase({ agentId: "main" });
     const cfg = {
       agents: { entries: { main: {} } },
       session: { store: database.path },
@@ -372,13 +372,13 @@ it.for(["metadata", "reset-aba", "unknown", "retirement"] as const)(
     const cfg = { agents: { entries: { main: {} } } };
     await state.writeConfig(cfg);
     const sessionKey = "agent:main:sharing-admission";
-    const storePath = resolveOAgentSqlitePath({ agentId: "main" });
+    const storePath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
     const entry = {
       sessionId: "admission-session",
       lifecycleRevision: "original",
       updatedAt: 1,
     };
-    runOAgentWriteTransaction((database) => writeSessionEntry(database, sessionKey, entry), {
+    runAurotroneAgentWriteTransaction((database) => writeSessionEntry(database, sessionKey, entry), {
       agentId: "main",
       path: storePath,
     });
@@ -391,10 +391,10 @@ it.for(["metadata", "reset-aba", "unknown", "retirement"] as const)(
     });
     try {
       if (change === "retirement") {
-        await closeOAgentDatabaseByPathAsync(storePath, "main");
-        openOAgentDatabase({ agentId: "main", path: storePath });
+        await closeAurotroneAgentDatabaseByPathAsync(storePath, "main");
+        openAurotroneAgentDatabase({ agentId: "main", path: storePath });
       } else {
-        runOAgentWriteTransaction(
+        runAurotroneAgentWriteTransaction(
           (database) => {
             if (change === "unknown") {
               publishSessionEntryCacheInvalidation(database, { sessionKey });
@@ -441,10 +441,10 @@ it.for(["missing", "existing"] as const)(
     await state.writeConfig(cfg);
     setRuntimeConfigSnapshot(cfg);
     const sessionKey = "agent:main:sharing-cold-creation";
-    const storePath = resolveOAgentSqlitePath({ agentId: "main" });
+    const storePath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
     if (kind === "existing") {
-      openOAgentDatabase({ agentId: "main", path: storePath });
-      await closeOAgentDatabaseByPathAsync(storePath, "main");
+      openAurotroneAgentDatabase({ agentId: "main", path: storePath });
+      await closeAurotroneAgentDatabaseByPathAsync(storePath, "main");
     }
     const captured = createDeferredCore();
     const releaseInventory = createDeferredCore();
@@ -509,15 +509,15 @@ it.for(["unchanged", "replaced"] as const)(
     setRuntimeConfigSnapshot(cfg);
     const sessionKey = "agent:main:sharing-default-fallback";
     const storePath = cfg.session.store.replace("{agentId}", "main");
-    const fallback = resolveOAgentSqlitePath({ agentId: "main" });
+    const fallback = resolveAurotroneAgentSqlitePath({ agentId: "main" });
     const replacement = state.statePath("fallback-replacement.sqlite");
     for (const pathname of [fallback, replacement]) {
-      runOAgentWriteTransaction(
+      runAurotroneAgentWriteTransaction(
         (database) =>
           writeSessionEntry(database, sessionKey, { sessionId: "original", updatedAt: 1 }),
         { agentId: "main", path: pathname },
       );
-      await closeOAgentDatabaseByPathAsync(pathname, "main");
+      await closeAurotroneAgentDatabaseByPathAsync(pathname, "main");
     }
     const captured = createDeferredCore();
     const releaseInventory = createDeferredCore();
@@ -554,7 +554,7 @@ it.for(["unchanged", "replaced"] as const)(
       if (kind === "replaced") {
         renameSync(fallback, state.statePath("retired-fallback.sqlite"));
         renameSync(replacement, fallback);
-        registerOAgentDatabase({ agentId: "main", path: fallback, env: state.env });
+        registerAurotroneAgentDatabase({ agentId: "main", path: fallback, env: state.env });
       }
       openingReady.resolve();
       const openingFailure = await openingResult;

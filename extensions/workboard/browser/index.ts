@@ -1,4 +1,4 @@
-import { defineControlUiPlugin } from "o/plugin-sdk/control-ui";
+import { defineControlUiPlugin } from "aurotrone/plugin-sdk/control-ui";
 import { workboardReadAccess } from "./api/gateway.ts";
 import { WorkboardCatalog } from "./catalog.ts";
 import { deleteWorkboardBoard } from "./delete-board.tsx";

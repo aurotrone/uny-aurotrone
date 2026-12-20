@@ -141,7 +141,7 @@ describe("readLastCacheTtlTimestamp", () => {
   const target = { provider: "Anthropic", modelId: "Claude-Sonnet-4-5" };
   const marker = (data: Record<string, unknown>) => ({
     type: "custom",
-    customType: "o.cache-ttl",
+    customType: "aurotrone.cache-ttl",
     data,
   });
   const reply = { type: "message", message: { role: "user", content: "continue", timestamp: 1 } };

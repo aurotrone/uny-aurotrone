@@ -3,7 +3,7 @@ set -euo pipefail
 
 if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
   apt_source=/etc/apt/sources.list.d/ubuntu.sources
-  apt_source_parts="$RUNNER_TEMP/o-ui-media-apt-sourceparts-disabled"
+  apt_source_parts="$RUNNER_TEMP/aurotrone-ui-media-apt-sourceparts-disabled"
   if [[ ! -s "$apt_source" || -e "$apt_source_parts" || -L "$apt_source_parts" ]]; then
     echo "::error::Media setup requires the Ubuntu source file and an absent private APT source-parts path." >&2
     exit 1

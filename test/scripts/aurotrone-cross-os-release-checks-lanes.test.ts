@@ -3,7 +3,7 @@ import type { LaneState } from "../../scripts/lib/cross-os-release-checks/config
 
 const mocks = vi.hoisted(() => ({
   runInstalledCli: vi.fn(),
-  runO: vi.fn(),
+  runAurotrone: vi.fn(),
 }));
 
 vi.mock("../../scripts/lib/cross-os-release-checks/installed.ts", async (importOriginal) => ({
@@ -17,24 +17,24 @@ vi.mock("../../scripts/lib/cross-os-release-checks/runtime.ts", async (importOri
   ...(await importOriginal<
     typeof import("../../scripts/lib/cross-os-release-checks/runtime.ts")
   >()),
-  runO: mocks.runO,
+  runAurotrone: mocks.runAurotrone,
 }));
 
 import { installLaneCompanions } from "../../scripts/lib/cross-os-release-checks/lane-companions.ts";
 
 const lane: LaneState = {
   name: "fresh",
-  rootDir: "/tmp/o-release",
-  prefixDir: "/tmp/o-release/prefix",
-  homeDir: "/tmp/o-release/home",
-  stateDir: "/tmp/o-release/state",
-  appDataDir: "/tmp/o-release/app-data",
+  rootDir: "/tmp/aurotrone-release",
+  prefixDir: "/tmp/aurotrone-release/prefix",
+  homeDir: "/tmp/aurotrone-release/home",
+  stateDir: "/tmp/aurotrone-release/state",
+  appDataDir: "/tmp/aurotrone-release/app-data",
   gatewayPort: 18789,
   phaseTimings: [],
 };
 const companions = [
-  { name: "@aurotrone/codex", tarballPath: "/tmp/o-codex.tgz" },
-  { name: "@aurotrone/discord", tarballPath: "/tmp/o-discord.tgz" },
+  { name: "@aurotrone/codex", tarballPath: "/tmp/aurotrone-codex.tgz" },
+  { name: "@aurotrone/discord", tarballPath: "/tmp/aurotrone-discord.tgz" },
 ];
 const env = { HOME: lane.homeDir };
 const installArgs = ["plugins", "install"];
@@ -42,7 +42,7 @@ const success = { exitCode: 0, stdout: "", stderr: "" };
 function install(cliPath?: string) {
   return installLaneCompanions({
     companions,
-    logsDir: "/tmp/o-release/logs",
+    logsDir: "/tmp/aurotrone-release/logs",
     lane: { ...lane, phaseTimings: [] },
     env,
     ...(cliPath ? { cliPath } : {}),
@@ -53,9 +53,9 @@ afterEach(() => vi.resetAllMocks());
 
 it.each([
   { cliPath: undefined, runner: "packaged", supported: true },
-  { cliPath: "/tmp/o", runner: "installed", supported: false },
+  { cliPath: "/tmp/aurotrone", runner: "installed", supported: false },
 ] as const)("probes capability consent once via $runner", async ({ cliPath, supported }) => {
-  const runner = cliPath ? mocks.runInstalledCli : mocks.runO;
+  const runner = cliPath ? mocks.runInstalledCli : mocks.runAurotrone;
   runner
     .mockResolvedValueOnce({
       ...success,
@@ -74,11 +74,11 @@ it.each([
   expect(runner.mock.calls).toEqual(
     expectedArgs.map((args) => [expect.objectContaining({ args, env })]),
   );
-  expect(cliPath ? mocks.runO : mocks.runInstalledCli).not.toHaveBeenCalled();
+  expect(cliPath ? mocks.runAurotrone : mocks.runInstalledCli).not.toHaveBeenCalled();
 });
 
 it("fails the lane when the help probe fails", async () => {
-  mocks.runO.mockRejectedValueOnce(new Error("help probe failed"));
+  mocks.runAurotrone.mockRejectedValueOnce(new Error("help probe failed"));
   await expect(install()).rejects.toThrow("help probe failed");
-  expect(mocks.runO).toHaveBeenCalledTimes(1);
+  expect(mocks.runAurotrone).toHaveBeenCalledTimes(1);
 });

@@ -6,7 +6,7 @@ import { listen } from "../lib/reactive/listener.ts";
 import type { SessionGroupSettings } from "../lib/sessions/custom-groups.ts";
 import { getSafeLocalStorage } from "../local-storage.ts";
 
-const BOOT_RECORD_PREFIX = "o.control.bootRecord.v1:";
+const BOOT_RECORD_PREFIX = "aurotrone.control.bootRecord.v1:";
 const BOOT_RECORD_MAX_BYTES = 64 * 1024;
 const BOOT_RECORD_MAX_AGE = 30 * 24 * 60 * 60 * 1000;
 type BootRecordChange = {

@@ -47,8 +47,8 @@ import type { RuntimeEnv } from "../runtime.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
 import {
   withArtifactPreservingStateReads,
-  withOStateDatabaseReadSnapshot,
-} from "../state/o-state-db-readonly.js";
+  withAurotroneStateDatabaseReadSnapshot,
+} from "../state/aurotrone-state-db-readonly.js";
 import {
   resolveLegacyHeartbeatAgents,
   tryProjectRetiredHeartbeatConfig,
@@ -316,7 +316,7 @@ async function prepareDoctorLintExecution(
   };
   let snapshotExecution: DoctorLintExecution | undefined;
   try {
-    return await withOStateDatabaseReadSnapshot(
+    return await withAurotroneStateDatabaseReadSnapshot(
       async () => (snapshotExecution = await runStateChecks()),
       {
         env: sourceEnv,

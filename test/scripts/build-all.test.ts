@@ -173,7 +173,7 @@ function runPipeline(
 }
 
 function buildCacheFixture(cache: Partial<BuildCache> = {}, label = "cached") {
-  const rootDir = tempDirs.make("o-build-cache-");
+  const rootDir = tempDirs.make("aurotrone-build-cache-");
   const file = (name: string) => path.join(rootDir, name);
   const write = (name: string, contents: string) => writeFixture(rootDir, name, contents);
   const read = (name: string) => readText(file(name));
@@ -274,7 +274,7 @@ describe("resolveBuildAllStep", () => {
 
 describe("resolveBuildAllSteps", () => {
   it("keeps generated plugin artifacts from invalidating declaration inputs", async () => {
-    const cwd = tempDirs.make("o-build-declaration-inputs-");
+    const cwd = tempDirs.make("aurotrone-build-declaration-inputs-");
     writeFixture(cwd, "tsconfig.json", '{"compilerOptions":{"types":[]},"include":["src"]}');
     writeFixture(cwd, "src/index.ts", "export const value = 1;\n");
     const signatures: string[] = [];
@@ -402,7 +402,7 @@ describe("resolveBuildAllSteps", () => {
 
   it("records runtime phase completeness", async () => {
     const profile = "gatewayWatch";
-    const cwd = tempDirs.make("o-phase-stamp-");
+    const cwd = tempDirs.make("aurotrone-phase-stamp-");
     const steps = resolveBuildAllSteps(profile, {})
       .filter((step) => [STEP.postbuild, "runtime-postbuild-stamp"].includes(step.label))
       .map((step) =>
@@ -422,7 +422,7 @@ describe("resolveBuildAllSteps", () => {
   });
 
   it("invalidates old runtime stamps before a failed declaration-cache restoration", async () => {
-    const cwd = tempDirs.make("o-restore-stamps-");
+    const cwd = tempDirs.make("aurotrone-restore-stamps-");
     const stamps = [".buildstamp", ".runtime-postbuildstamp"].map((name) =>
       writeFixture(cwd, `dist/${name}`, "previous valid generation"),
     );
@@ -771,7 +771,7 @@ describe("resolveBuildAllSteps", () => {
   it.each([undefined, "0"])(
     "preserves source-run declaration choice %s through the canonical runtime build",
     async (skipDts) => {
-      const cwd = fs.realpathSync(tempDirs.make("o-source-rebuild-"));
+      const cwd = fs.realpathSync(tempDirs.make("aurotrone-source-rebuild-"));
       fs.writeFileSync(path.join(cwd, "package.json"), JSON.stringify({ name: "aurotrone" }));
       fs.writeFileSync(path.join(cwd, "pnpm-workspace.yaml"), "packages: []\n");
       const childEnv = {
@@ -1035,7 +1035,7 @@ describe("resolveBuildStepCacheState", () => {
   it("restores validated bytes into private staging without per-file publication", () => {
     const f = buildCacheFixture({ restore: "always" });
     f.publish();
-    const staging = tempDirs.make("o-cache-private-stage-");
+    const staging = tempDirs.make("aurotrone-cache-private-stage-");
     const rename = vi.spyOn(fs, "renameSync");
     expect(restoreOutputs(f.lookup(), { ...f.params, artifactRoot: staging, staging: true })).toBe(
       true,
@@ -1053,7 +1053,7 @@ describe("resolveBuildStepCacheState", () => {
     const f = buildCacheFixture({ restore: "always" });
     f.write("dist/second.js", "second");
     f.publish();
-    const staging = tempDirs.make("o-cache-failed-stage-");
+    const staging = tempDirs.make("aurotrone-cache-failed-stage-");
     const copy = fs.copyFileSync.bind(fs);
     vi.spyOn(fs, "copyFileSync").mockImplementation((source, target, mode) => {
       if (String(target).startsWith(staging) && String(target).includes("second.js")) {
@@ -1070,7 +1070,7 @@ describe("resolveBuildStepCacheState", () => {
   });
 
   it("restores exact declaration snapshots across checkout roots", () => {
-    const cacheRoot = tempDirs.make("o-shared-build-cache-");
+    const cacheRoot = tempDirs.make("aurotrone-shared-build-cache-");
     const source = buildCacheFixture(
       {
         outputs: [{ path: "dist", extensions: [".d.ts", ".d.mts", ".d.cts"] }],
@@ -1113,7 +1113,7 @@ describe("resolveBuildStepCacheState", () => {
   });
 
   it("keys workspace declarations by their producer closure and package sources", () => {
-    const rootDir = tempDirs.make("o-tsdown-group-cache-");
+    const rootDir = tempDirs.make("aurotrone-tsdown-group-cache-");
     createFixture(TSDOWN_UNIFIED_DTS_CONFIG_GROUPS, rootDir, ["tsdown.ai.config.ts"]);
     const steps = [getBuildAllStep("tsdown-ai"), getBuildAllStep("tsdown-packages")];
     for (const [file, contents] of [
@@ -1126,7 +1126,7 @@ describe("resolveBuildStepCacheState", () => {
       writeFixture(rootDir, file, contents);
     }
     for (const id of ["plain", "acpx", "external"]) {
-      writeFixture(rootDir, `extensions/${id}/o.plugin.json`, JSON.stringify({ id }));
+      writeFixture(rootDir, `extensions/${id}/aurotrone.plugin.json`, JSON.stringify({ id }));
       writeFixture(rootDir, `extensions/${id}/index.ts`, "export {};\n");
       writeFixture(
         rootDir,

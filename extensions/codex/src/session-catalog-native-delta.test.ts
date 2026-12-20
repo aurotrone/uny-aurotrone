@@ -1,5 +1,5 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import * as terminalText from "o/plugin-sdk/text-chunking";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import * as terminalText from "aurotrone/plugin-sdk/text-chunking";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { CodexThread } from "./app-server/protocol.js";
 import { catalogFactory, remoteCatalogFactory } from "./session-catalog-resident.test-support.js";

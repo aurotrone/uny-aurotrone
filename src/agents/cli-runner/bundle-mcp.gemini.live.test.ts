@@ -24,9 +24,9 @@ async function startLocalStreamableHttpMcpServer(): Promise<{
   url: string;
   close: () => Promise<void>;
 }> {
-  const mcpServer = new McpServer({ name: "o-gemini-live-probe", version: "1.0.0" });
+  const mcpServer = new McpServer({ name: "aurotrone-gemini-live-probe", version: "1.0.0" });
   mcpServer.registerTool(
-    "o_live_probe",
+    "aurotrone_live_probe",
     { description: "Aurotrone Gemini MCP live probe" },
     async () => ({ content: [{ type: "text", text: "ok" }] }),
   );
@@ -61,7 +61,7 @@ async function startLocalStreamableHttpMcpServer(): Promise<{
 }
 
 describeLive("Gemini CLI MCP settings smoke", () => {
-  it("connects to an O-configured streamable-http server", async () => {
+  it("connects to an Aurotrone-configured streamable-http server", async () => {
     const geminiCommand = process.env.AUROTRONE_LIVE_GEMINI_COMMAND ?? "gemini";
     if (!(await canRunGemini(geminiCommand))) {
       console.warn(`Skipping Gemini MCP live smoke: ${geminiCommand} is not runnable.`);
@@ -81,7 +81,7 @@ describeLive("Gemini CLI MCP settings smoke", () => {
         plugins: { enabled: false },
         mcp: {
           servers: {
-            oLiveProbe: {
+            aurotroneLiveProbe: {
               transport: "streamable-http",
               url: probeServer.url,
             },
@@ -100,7 +100,7 @@ describeLive("Gemini CLI MCP settings smoke", () => {
         maxBuffer: 1024 * 1024,
       });
       const output = `${result.stdout}\n${result.stderr}`;
-      expect(output).toContain("oLiveProbe");
+      expect(output).toContain("aurotroneLiveProbe");
       expect(output).toMatch(/\(http\)|type:\s*http|http/i);
       expect(output).not.toContain("transport");
     } finally {

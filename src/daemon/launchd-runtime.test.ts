@@ -13,7 +13,7 @@ vi.mock("./launchd-exec.js", async (importOriginal) => ({
   execLaunchctl: vi.fn(),
 }));
 
-const target = "gui/501/ai.o.fixture";
+const target = "gui/501/ai.aurotrone.fixture";
 
 const job = (fields: string, name = target) => `${name} = {\n${fields}\n}`;
 const unknownJob = { state: "unknown", detail: expect.any(String) };
@@ -50,7 +50,7 @@ it.each([
       runtime: { state: "not running" },
     },
   ],
-  ["foreign job", job("\tstate = running\n\tpid = 4242", "gui/501/ai.o.other"), unknownJob],
+  ["foreign job", job("\tstate = running\n\tpid = 4242", "gui/501/ai.aurotrone.other"), unknownJob],
   ["duplicate state", job("\tstate = running\n\tstate = waiting"), unknownJob],
   [
     "root PID after a nested PID",
@@ -91,7 +91,7 @@ it.each([
     const result = bootstrapLaunchAgentOrThrow({
       domain: "gui/501",
       serviceTarget: target,
-      plistPath: "/tmp/ai.o.fixture.plist",
+      plistPath: "/tmp/ai.aurotrone.fixture.plist",
       actionHint: "test",
       retryPendingTeardown: true,
     });

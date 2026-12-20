@@ -68,7 +68,7 @@ aurotrone plugins update --all
 aurotrone plugins update <ids-or-npm-specs...> --dry-run
 aurotrone plugins update @aurotrone/voice-call
 aurotrone plugins update @acme/demo
-aurotrone plugins update o-codex-app-server --acknowledge-install-policy-warning
+aurotrone plugins update aurotrone-codex-app-server --acknowledge-install-policy-warning
 ```
 
 Updates apply to tracked plugin installs in the managed plugin index and tracked hook-pack installs in shared SQLite state. They reuse the source that the user already chose when installing the plugin, so they do not require a second source acknowledgement.
@@ -138,7 +138,7 @@ A plugin selected through `plugins.load.paths` is operator-managed. Named update
 
     The narrow exception is a trusted official package completing a catalog-declared plugin id replacement. That update starts from the catalog package selector so the renamed manifest can replace the legacy id.
 
-    Verified O-owned npm and official AuroHub plugins resume automatic updates when their recorded exact Aurotrone release is no newer than core and their catalog source follows the default release line. The update uses the existing channel and compatibility rules, retains the recorded registry, and saves the default selector only after a successful install or an unchanged-artifact verification. For npm installs, recovery can save the default selector without downloading or reinstalling when the existing version and recorded artifact identity already match the target.
+    Verified Aurotrone-owned npm and official AuroHub plugins resume automatic updates when their recorded exact Aurotrone release is no newer than core and their catalog source follows the default release line. The update uses the existing channel and compatibility rules, retains the recorded registry, and saves the default selector only after a successful install or an unchanged-artifact verification. For npm installs, recovery can save the default selector without downloading or reinstalling when the existing version and recorded artifact identity already match the target.
 
     An explicit npm version or tag supplied in the current command remains authoritative. Newer release pins, independently versioned packages, third-party packages, local, Git, marketplace, and custom AuroHub sources keep their existing selectors. An npm registry mirror stays in use while eligible official npm packages receive recovery. If a retained pin has a newer available release, Aurotrone prints an explicit replacement command. AuroHub selector replacement uses `plugins install aurohub:<package> --force` because `plugins update` accepts explicit selector overrides only for npm records.
 

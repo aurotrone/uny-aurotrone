@@ -9,18 +9,18 @@ import { openNodeSqliteDatabase } from "../../infra/node-sqlite.js";
 import type { SqlConnection } from "../../infra/sql-connection.js";
 import { revokeSqliteDatabaseAdmissionsForPath } from "../../infra/sqlite-database-admission.js";
 import { runSqliteImmediateTransactionSync } from "../../infra/sqlite-transaction.js";
-import { withOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  getOAgentDatabaseIfOpen,
-  isOAgentDatabaseOpen,
-  openOAgentDatabase,
-  resolveOAgentSqlitePath,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  getAurotroneAgentDatabaseIfOpen,
+  isAurotroneAgentDatabaseOpen,
+  openAurotroneAgentDatabase,
+  resolveAurotroneAgentSqlitePath,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
@@ -65,7 +65,7 @@ function insertParticipant(db: Pick<SqlConnection, "prepare">, key: string, name
 }
 
 function makeScope(name: string, agentId = "worker-1") {
-  const env = { AUROTRONE_STATE_DIR: tempDirs.make(`o-session-${name}-`) };
+  const env = { AUROTRONE_STATE_DIR: tempDirs.make(`aurotrone-session-${name}-`) };
   return { agentId, env };
 }
 
@@ -82,7 +82,7 @@ async function seedIdentity(name: string, sessionId = "session-1", key = "main")
   const scope = makeScope(name);
   const sessionKey = `agent:worker-1:${key}`;
   await seedEntry(scope, sessionKey, sessionId);
-  const database = openOAgentDatabase(scope);
+  const database = openAurotroneAgentDatabase(scope);
   const probe = { ...scope, sessionId, sessionKey, storePath: database.path };
   return { scope, database, probe, sessionId, sessionKey };
 }
@@ -93,14 +93,14 @@ function makeSharedReader() {
   const options = { agentId: "main", env, path: storePath };
   const scope = { agentId: "worker-1", env, storePath, projection: "list" as const };
   const sessionKey = "agent:worker-1:visible";
-  openOAgentDatabase(options);
+  openAurotroneAgentDatabase(options);
   writeEntry(
     { ...scope, sessionKey },
     { sessionId: "visible", updatedAt: 1, visibility: "shared" },
   );
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
   const captureDatabase = () => {
-    const result = withOAgentDatabaseReadOnly(({ db }) => db, options);
+    const result = withAurotroneAgentDatabaseReadOnly(({ db }) => db, options);
     if (!result.found) {
       throw new Error("Expected existing shared database");
     }
@@ -110,14 +110,14 @@ function makeSharedReader() {
 }
 
 function countRegisteredAgentDatabases(env: NodeJS.ProcessEnv): number {
-  const row = openOStateDatabase({ env })
+  const row = openAurotroneStateDatabase({ env })
     .db.prepare("SELECT count(*) AS count FROM agent_databases")
     .get() as { count: number };
   return row.count;
 }
 
 function clearRegisteredAgentDatabases(env: NodeJS.ProcessEnv): void {
-  openOStateDatabase({ env }).db.prepare("DELETE FROM agent_databases").run();
+  openAurotroneStateDatabase({ env }).db.prepare("DELETE FROM agent_databases").run();
 }
 
 beforeEach(() => {
@@ -125,8 +125,8 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
   await closeStateDatabaseForTest();
   tempDirs.cleanup();
   vi.useRealTimers();
@@ -139,7 +139,7 @@ describe("session accessor readonly listing", () => {
     const skillsSnapshot = { prompt: "saved skill prompt", skills: [] };
     const scope = {
       agentId: "main",
-      env: { AUROTRONE_STATE_DIR: tempDirs.make("o-session-exact-projection-") },
+      env: { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-session-exact-projection-") },
       clone: false,
     };
     await upsertEntry(
@@ -189,12 +189,12 @@ describe("session accessor readonly listing", () => {
         const [descendant] = await Promise.all(descendants);
         expect(Object.is(descendant, retained)).toBe(false);
         expect(descendant?.isOpen).toBe(true);
-        expect(getOAgentDatabaseIfOpen(options)).toBeUndefined();
-        await closeOAgentDatabaseByPathAsync(storePath);
+        expect(getAurotroneAgentDatabaseIfOpen(options)).toBeUndefined();
+        await closeAurotroneAgentDatabaseByPathAsync(storePath);
         expect(descendant?.isOpen).toBe(false);
       } finally {
         await Promise.allSettled(descendants);
-        await closeOAgentDatabaseByPathAsync(storePath);
+        await closeAurotroneAgentDatabaseByPathAsync(storePath);
       }
     },
   );
@@ -222,7 +222,7 @@ describe("session accessor readonly listing", () => {
     } finally {
       peer.close();
     }
-    expect(getOAgentDatabaseIfOpen(options)).toBeUndefined();
+    expect(getAurotroneAgentDatabaseIfOpen(options)).toBeUndefined();
   });
 
   it("returns the same entries as the writable listing for a populated agent database", async () => {
@@ -232,7 +232,7 @@ describe("session accessor readonly listing", () => {
     await seedEntry(listScope, "agent:worker-1:main", "session-1", 10);
     await seedEntry(listScope, "agent:worker-1:telegram:dm:42", "session-2", 20);
     const writableEntries = listEntries(listScope);
-    const database = expectDefined(getOAgentDatabaseIfOpen(listScope), "held agent store");
+    const database = expectDefined(getAurotroneAgentDatabaseIfOpen(listScope), "held agent store");
     const handle = database.db;
     const expectedSummary = {
       count: 2,
@@ -242,26 +242,26 @@ describe("session accessor readonly listing", () => {
     const summaryOptions = { recentLimit: 2, agentIds: [listScope.agentId] };
 
     expect(readSummary(listScope, summaryOptions)).toEqual(expectedSummary);
-    expect(getOAgentDatabaseIfOpen(listScope)).toBe(database);
+    expect(getAurotroneAgentDatabaseIfOpen(listScope)).toBe(database);
     expect(database.db).toBe(handle);
     expect(handle.isOpen).toBe(true);
     expect(handle.isTransaction).toBe(false);
-    await closeOAgentDatabasesAsync();
-    closeOAgentDatabasesForTest();
+    await closeAurotroneAgentDatabasesAsync();
+    closeAurotroneAgentDatabasesForTest();
     clearRegisteredAgentDatabases(env);
 
     expect(listReadOnly(listScope)).toEqual(writableEntries);
     expect(listEntries({ ...listScope, clone: false })).toEqual(writableEntries);
     expect(readSummary(listScope, summaryOptions)).toEqual(expectedSummary);
     expect(resolveIdentity({ ...listScope, sessionId: "session-1" })).toBe("agent:worker-1:main");
-    expect(isOAgentDatabaseOpen(resolveOAgentSqlitePath(listScope))).toBe(false);
+    expect(isAurotroneAgentDatabaseOpen(resolveAurotroneAgentSqlitePath(listScope))).toBe(false);
     expect(countRegisteredAgentDatabases(env)).toBe(0);
   });
 
   it("keeps missing database probes read-only with empty exact results", () => {
     const scope = makeScope("readonly-missing");
     const { agentId, env } = scope;
-    const databasePath = resolveOAgentSqlitePath(scope);
+    const databasePath = resolveAurotroneAgentSqlitePath(scope);
     clearRegisteredAgentDatabases(env);
 
     expect(listReadOnly(scope)).toEqual([]);
@@ -297,7 +297,7 @@ describe("session accessor readonly listing", () => {
     for (const sessionKey of ["global", "unknown"]) {
       writeEntry({ ...scope, sessionKey }, { sessionId: sessionKey, updatedAt: 1000 });
     }
-    runOAgentWriteTransaction((database) => {
+    runAurotroneAgentWriteTransaction((database) => {
       ensureTranscriptSessionRoot(
         database,
         { ...scope, sessionKey: "agent:main:retained", sessionId: "retained" },
@@ -305,7 +305,7 @@ describe("session accessor readonly listing", () => {
       );
     }, scope);
     listReadOnly(scope);
-    const database = openOAgentDatabase(scope);
+    const database = openAurotroneAgentDatabase(scope);
     const update = (key: string, timestamp: number, json: string) =>
       updateNode(
         database.db,
@@ -369,15 +369,15 @@ describe("session accessor readonly listing", () => {
       "aurotrone doctor --fix",
     );
 
-    closeOAgentDatabasesForTest();
+    closeAurotroneAgentDatabasesForTest();
     revokeSqliteDatabaseAdmissionsForPath(database.path);
     expect(() => readSummary(scope, options)).toThrow("aurotrone doctor --fix");
   });
 
   it("reads shared-store recent payloads and participants without dropping saved entry fields", () => {
-    const env = { AUROTRONE_STATE_DIR: tempDirs.make("o-session-summary-batch-") };
+    const env = { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-session-summary-batch-") };
     const storePath = path.join(env.AUROTRONE_STATE_DIR, "shared.sqlite");
-    const database = openOAgentDatabase({ agentId: "main", env, path: storePath });
+    const database = openAurotroneAgentDatabase({ agentId: "main", env, path: storePath });
     const agentIds = Array.from({ length: 3 }, (_, index) => `worker-${index}`);
     for (const agentId of agentIds) {
       for (let index = 0; index < 3; index += 1) {
@@ -432,7 +432,7 @@ describe("session accessor readonly listing", () => {
     }
     const options = { recentLimit: 2, agentIds: [scope.agentId] };
     readSummary(scope, options);
-    const database = openOAgentDatabase(scope);
+    const database = openAurotroneAgentDatabase(scope);
     for (const sessionKey of keys.slice(0, 3)) {
       updateNode(database.db, sessionKey, "entry_json = '{'");
       updateNode(database.db, sessionKey, "entry_valid = 1");
@@ -490,16 +490,16 @@ describe("session accessor readonly listing", () => {
       sessionKey: "agent:migration-invalid:main",
     };
     await seedEntry(migration, migration.sessionKey, "migration-invalid-session");
-    const invalidDatabase = openOAgentDatabase(migration);
+    const invalidDatabase = openAurotroneAgentDatabase(migration);
     invalidDatabase.db.exec("PRAGMA user_version = 999;");
     const invalidStorePath = invalidDatabase.path;
-    await closeOAgentDatabaseByPathAsync(invalidStorePath);
+    await closeAurotroneAgentDatabaseByPathAsync(invalidStorePath);
     const foreignProbe = (agentId: string) => ({
       agentId,
       env,
       sessionId: `${agentId}-session`,
       sessionKey: `agent:${agentId}:main`,
-      storePath: resolveOAgentSqlitePath({ agentId, env }),
+      storePath: resolveAurotroneAgentSqlitePath({ agentId, env }),
     });
     const unreadable = foreignProbe("unreadable");
     fs.mkdirSync(unreadable.storePath, { recursive: true });
@@ -535,7 +535,7 @@ describe("session accessor readonly listing", () => {
     for (const sessionKey of [mainKey, otherKey]) {
       await seedEntry(scope, sessionKey, sessionId);
     }
-    const probe = { ...scope, sessionId, storePath: resolveOAgentSqlitePath(scope) };
+    const probe = { ...scope, sessionId, storePath: resolveAurotroneAgentSqlitePath(scope) };
 
     expect(
       readEvidence([probe, { ...probe, sessionKey: mainKey }, { ...probe, sessionKey: otherKey }]),
@@ -546,10 +546,10 @@ describe("session accessor readonly listing", () => {
     const scope = makeScope("retained-evidence");
     const sessionId = "retained-generation";
     const sessionKey = "agent:worker-1:retained";
-    runOAgentWriteTransaction((database) => {
+    runAurotroneAgentWriteTransaction((database) => {
       ensureTranscriptSessionRoot(database, { ...scope, sessionKey, sessionId }, 1);
     }, scope);
-    const storePath = resolveOAgentSqlitePath(scope);
+    const storePath = resolveAurotroneAgentSqlitePath(scope);
     const probe = { ...scope, sessionId, sessionKey, storePath };
     expect(readEvidence([probe])).toEqual([absent]);
 

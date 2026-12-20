@@ -93,8 +93,8 @@ export function createConfigPage(
     revision();
     return context.runtimeConfig.state.configSchema;
   });
-  const oIdEnabled = createMemo(() => applicationConfig.read().oIdEnabled === true);
-  const schema = createMemo(() => visibleConfigSchema(rawSchema(), oIdEnabled()));
+  const aurotroneIdEnabled = createMemo(() => applicationConfig.read().aurotroneIdEnabled === true);
+  const schema = createMemo(() => visibleConfigSchema(rawSchema(), aurotroneIdEnabled()));
   const invalidate = () => {
     publish((value) => value + 1);
   };

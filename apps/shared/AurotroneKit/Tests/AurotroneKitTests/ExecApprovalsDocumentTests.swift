@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import OKit
+@testable import AurotroneKit
 
 struct ExecApprovalsDocumentTests {
     @Test func `policy snapshot round trip preserves exec rules and MCP grants`() throws {

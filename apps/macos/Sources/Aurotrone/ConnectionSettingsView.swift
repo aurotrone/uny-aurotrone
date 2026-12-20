@@ -1,7 +1,7 @@
 import AppKit
 import Observation
-import ODiscovery
-import OKit
+import AurotroneDiscovery
+import AurotroneKit
 import SwiftUI
 
 struct ConnectionSettingsView: View {
@@ -13,7 +13,7 @@ struct ConnectionSettingsView: View {
     @State private var localHostingError: String?
     @State private var remoteStatus: RemoteStatus = .idle
     @State private var showConnectionEditor = false
-    @State private var AurotroneID: OIDSettingsModel
+    @State private var openAuroID: AurotroneIDSettingsModel
     private let isPreview = ProcessInfo.processInfo.isPreview
     private var isNixMode: Bool {
         ProcessInfo.processInfo.isNixMode
@@ -26,20 +26,20 @@ struct ConnectionSettingsView: View {
     init(
         state: AppState,
         isActive: Bool = true,
-        AurotroneID: OIDSettingsModel = OIDSettingsModel(),
+        openAuroID: AurotroneIDSettingsModel = AurotroneIDSettingsModel(),
         gatewayDiscovery: GatewayDiscoveryModel = GatewayDiscoveryModel(localDisplayName: InstanceIdentity.displayName))
     {
         self.state = state
         self.isActive = isActive
-        _AurotroneID = State(initialValue: AurotroneID)
+        _openAuroID = State(initialValue: openAuroID)
         _gatewayDiscovery = State(initialValue: gatewayDiscovery)
     }
 
     var body: some View {
         Form {
             self.statusSection
-            if MacOIDFeature.isEnabled, let presentation = self.AurotroneID.presentation(state: self.state) {
-                OIDSettingsSection(presentation: presentation, model: self.AurotroneID)
+            if MacAurotroneIDFeature.isEnabled, let presentation = self.openAuroID.presentation(state: self.state) {
+                AurotroneIDSettingsSection(presentation: presentation, model: self.openAuroID)
             }
             self.gatewayModeSection
 
@@ -511,7 +511,7 @@ extension ConnectionSettingsView {
         let alert = NSAlert()
         alert.messageText = "Log file not found"
         alert.informativeText = """
-        Looked for aurotrone logs in /tmp/o/.
+        Looked for aurotrone logs in /tmp/aurotrone/.
         Run a health check or send a message to generate activity, then try again.
         """
         alert.alertStyle = .informational

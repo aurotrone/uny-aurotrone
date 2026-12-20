@@ -1,6 +1,6 @@
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { ProviderFastModePolicyContext } from "../plugin-sdk/provider-model-types.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import * as lightPolicy from "../plugins/provider-public-artifacts.js";
@@ -47,7 +47,7 @@ function fastResolver(params: Parameters<typeof createModelSpeedPolicyResolver>[
   const resolve = createModelSpeedPolicyResolver(params);
   return (...args: Parameters<typeof resolve>) => resolve(...args).supportsFastMode;
 }
-function resolver(cfg: OConfig = {}) {
+function resolver(cfg: AurotroneConfig = {}) {
   return fastResolver({
     cfg,
     agentId: "main",
@@ -88,7 +88,7 @@ describe("private selected Fast metadata", () => {
   });
   it("uses the same model/agent parameter order as request construction", () => {
     const models = { "anthropic/claude-opus-5": { params: { serviceTier: "standard_only" } } };
-    const cases: [OConfig["agents"], boolean][] = [
+    const cases: [AurotroneConfig["agents"], boolean][] = [
       [
         {
           defaults: { params: { serviceTier: "auto" } },
@@ -205,7 +205,7 @@ describe("speed policy context preparation", () => {
       nativeRuntime: "fixture-native",
       params: { catalogOnly: true },
     };
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: {
         defaults: {
           params: { source: "default", defaultOnly: 1 },

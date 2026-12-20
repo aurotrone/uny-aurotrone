@@ -241,7 +241,7 @@ suite.define(() => {
                 expect(await surface.locator('[data-provider-icon="gemini"]').count()).toBe(1);
                 expect(await surface.locator('[data-provider-icon="gcp"]').count()).toBe(1);
               } else if (group.startsWith("skeleton-")) {
-                const skeletons = surface.locator("o-panel-loading-skeleton");
+                const skeletons = surface.locator("aurotrone-panel-loading-skeleton");
                 expect(await skeletons.count()).toBe(
                   group === "skeleton-content" ? 4 : group === "skeleton-conversation" ? 5 : 3,
                 );
@@ -261,12 +261,12 @@ suite.define(() => {
                 await captureGroup(page, `Solid-${theme}-${viewport.name}-feedback-active`);
                 await assertShadowParentStyles(
                   page,
-                  "o-panel-empty-state",
+                  "aurotrone-panel-empty-state",
                   ".empty-state__title",
                 );
               } else if (group === "skeleton-content") {
                 const styles = await page
-                  .locator("o-panel-loading-skeleton .skeleton.line")
+                  .locator("aurotrone-panel-loading-skeleton .skeleton.line")
                   .first()
                   .evaluate((element) => {
                     const style = getComputedStyle(element);
@@ -281,7 +281,7 @@ suite.define(() => {
                 expect(styles.radius).toBeGreaterThan(0);
                 await assertShadowParentStyles(
                   page,
-                  "o-panel-loading-skeleton",
+                  "aurotrone-panel-loading-skeleton",
                   ".skeleton.line",
                 );
               }

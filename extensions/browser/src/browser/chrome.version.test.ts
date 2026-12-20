@@ -97,7 +97,7 @@ describe("readBrowserVersion", () => {
 
   describe("on Windows", () => {
     function withWindowsChromeDir(versionDirs: string[], run: (appDir: string) => void): void {
-      const root = fs.mkdtempSync(path.join(os.tmpdir(), "o-chrome-win-"));
+      const root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-chrome-win-"));
       const appDir = path.join(root, "Application");
       stubPlatform("win32");
       try {

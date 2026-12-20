@@ -1,14 +1,14 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
-import ai.o.app.ChatDraft
-import ai.o.app.ChatDraftPlacement
-import ai.o.app.ChatShareDraft
-import ai.o.app.SharedAttachment
-import ai.o.app.chat.CHAT_COMPOSER_MAX_IMAGE_DECODED_BYTES
-import ai.o.app.chat.ChatComposerOwner
-import ai.o.app.chat.OUTBOX_MAX_COMMAND_ATTACHMENT_BYTES
-import ai.o.app.chat.OUTBOX_MAX_VIDEO_COMMAND_ATTACHMENT_BYTES
-import ai.o.app.chat.VoiceNoteRecorderState
+import ai.aurotrone.app.ChatDraft
+import ai.aurotrone.app.ChatDraftPlacement
+import ai.aurotrone.app.ChatShareDraft
+import ai.aurotrone.app.SharedAttachment
+import ai.aurotrone.app.chat.CHAT_COMPOSER_MAX_IMAGE_DECODED_BYTES
+import ai.aurotrone.app.chat.ChatComposerOwner
+import ai.aurotrone.app.chat.OUTBOX_MAX_COMMAND_ATTACHMENT_BYTES
+import ai.aurotrone.app.chat.OUTBOX_MAX_VIDEO_COMMAND_ATTACHMENT_BYTES
+import ai.aurotrone.app.chat.VoiceNoteRecorderState
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.saveable.listSaver
 import kotlinx.coroutines.CancellationException

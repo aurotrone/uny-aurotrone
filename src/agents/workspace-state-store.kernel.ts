@@ -8,8 +8,8 @@ import {
 } from "../infra/kysely-sync.js";
 import { runSqliteReadSnapshotSync } from "../infra/sqlite-transaction.js";
 import { formatDoctorStateRepairFailure } from "../infra/state-repair-message.js";
-import type { OStateDatabase } from "../state/o-state-db-contract.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
+import type { AurotroneStateDatabase } from "../state/aurotrone-state-db-contract.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
 import { resolveUserPath } from "../utils.js";
 import { chunkItems } from "../utils/chunk-items.js";
 import {
@@ -61,7 +61,7 @@ export function assertCanonicalIntegerTimestamp(value: number, label: string): v
 }
 
 export type WorkspaceStateDatabase = Pick<
-  OStateKyselyDatabase,
+  AurotroneStateKyselyDatabase,
   | "workspace_setup_state"
   | "workspace_path_aliases"
   | "workspace_generated_bootstrap_hashes"
@@ -69,7 +69,7 @@ export type WorkspaceStateDatabase = Pick<
   | "migration_sources"
 >;
 
-export type WorkspaceStateDatabaseHandle = Pick<OStateDatabase, "db" | "path">;
+export type WorkspaceStateDatabaseHandle = Pick<AurotroneStateDatabase, "db" | "path">;
 
 function workspacePathEntryExists(workspaceDir: string): boolean {
   try {

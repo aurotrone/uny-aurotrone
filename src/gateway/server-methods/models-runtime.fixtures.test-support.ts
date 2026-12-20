@@ -1,5 +1,5 @@
 import { configForProviders } from "../../agents/model-auth.fixtures.test-support.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { GatewayAgentRuntime } from "../../shared/session-types.js";
 
 export const EXPECTED_DEMO_IDENTITY = {
@@ -15,7 +15,7 @@ export function thinkingLevels(levels: string) {
   });
 }
 
-export function claudeOptOutConfig(modelId: string): OConfig {
+export function claudeOptOutConfig(modelId: string): AurotroneConfig {
   return {
     agents: {
       defaults: { models: { [`anthropic/${modelId}`]: { agentRuntime: { id: "claude-cli" } } } },
@@ -23,7 +23,7 @@ export function claudeOptOutConfig(modelId: string): OConfig {
     models: configForProviders({
       anthropic: { models: [{ id: modelId, name: modelId, reasoning: false }] },
     }).models,
-  } as unknown as OConfig;
+  } as unknown as AurotroneConfig;
 }
 
 const AUROTRONE_DEVICE_PLACEMENT: NonNullable<GatewayAgentRuntime["devicePlacement"]> = {

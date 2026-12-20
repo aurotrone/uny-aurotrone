@@ -7,10 +7,10 @@ import type { GatewayScheduler, GatewaySchedulerScope } from "../../infra/gatewa
 import { LEGACY_IMPLICIT_AGENT_ID } from "../../routing/session-key.js";
 import type { ReplyOperationObservation } from "../../sessions/reply-operation-state.js";
 import {
-  captureOStateReadContext,
-  captureOStateWorkerContext,
-} from "../../state/o-state-worker-context.js";
-import { runOStateWorkerOperation } from "../../state/o-state-worker-store.js";
+  captureAurotroneStateReadContext,
+  captureAurotroneStateWorkerContext,
+} from "../../state/aurotrone-state-worker-context.js";
+import { runAurotroneStateWorkerOperation } from "../../state/aurotrone-state-worker-store.js";
 import type { DeliveryContext } from "../../utils/delivery-context.types.js";
 import type { CronAgentAvailability } from "../agent-availability.js";
 import type { CronJobConfigRevisionResult } from "../config-revision.js";
@@ -160,9 +160,9 @@ export type CronServiceDeps = {
     sessionKey?: string;
     agentId?: string;
   }) => DeliveryContext | undefined | Promise<DeliveryContext | undefined>;
-  resumeOIdSuspension?: () => Promise<void>;
-  retiringOIdLineage?: () =>
-    | import("./o-id-impact.js").OIdScheduleLineage
+  resumeAurotroneIdSuspension?: () => Promise<void>;
+  retiringAurotroneIdLineage?: () =>
+    | import("./aurotrone-id-impact.js").AurotroneIdScheduleLineage
     | undefined;
   runSchedulerOwned?: <T>(run: () => Promise<T>) => Promise<T>;
   enqueueSessionEvent?: (
@@ -467,19 +467,19 @@ export function createCronServiceState(deps: CronServiceDeps): CronServiceState 
 const preparedStoreSelections = new WeakMap<
   CronServiceState,
   {
-    admission: ReturnType<typeof captureOStateWorkerContext>["admission"];
+    admission: ReturnType<typeof captureAurotroneStateWorkerContext>["admission"];
     promise: Promise<void>;
     ready: boolean;
   }
 >();
 
 export function prepareCronServiceStore(state: CronServiceState): Promise<void> | undefined {
-  const { admission } = captureOStateReadContext();
+  const { admission } = captureAurotroneStateReadContext();
   const previous = preparedStoreSelections.get(state);
   if (previous?.admission === admission) {
     return previous.ready ? undefined : previous.promise;
   }
-  const context = captureOStateWorkerContext();
+  const context = captureAurotroneStateWorkerContext();
   if (previous) {
     state.store = null;
     state.jobConfigRevisions = new Map();
@@ -489,7 +489,7 @@ export function prepareCronServiceStore(state: CronServiceState): Promise<void> 
   const promise = (async () => {
     const env = state.deps.env;
     if (cronStoreKey(state.deps.storePath) === resolveDefaultCronStorePath(env)) {
-      await runOStateWorkerOperation(context, async () => {});
+      await runAurotroneStateWorkerOperation(context, async () => {});
     }
     state.deps.storeKey = await resolveCronStoreKeyAsync(state.deps.storePath, env, context);
   })();
@@ -660,7 +660,7 @@ export type CronUpdateOptions = Pick<
   offerOwnerProfileId?: string | null;
   expectedOfferedOwner?: string;
   requireOwnerReauthorization?: true;
-  reauthorizeOId?: true;
+  reauthorizeAurotroneId?: true;
   operatorSourceCaptured?: true;
   editorProfileId?: string;
   adoptPersonalOwner?: CronStoredJob["owner"];

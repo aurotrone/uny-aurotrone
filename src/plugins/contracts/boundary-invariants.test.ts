@@ -167,7 +167,7 @@ describe("plugin contract boundary invariants", () => {
       { testOnly: true },
       (source, file) =>
         file !== "src/plugins/contracts/boundary-invariants.test.ts" &&
-        source.includes("o/plugin-sdk/test-fixtures") &&
+        source.includes("aurotrone/plugin-sdk/test-fixtures") &&
         /\b(?:BUNDLED_PLUGIN_|bundled(?:Dist)?Plugin(?:Root|File|DirPrefix)|installedPluginRoot|repoInstallSpec)\b/u.test(
           source,
         ),

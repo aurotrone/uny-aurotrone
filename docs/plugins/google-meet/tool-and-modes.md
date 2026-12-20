@@ -50,7 +50,7 @@ Agents use the `google_meet` tool:
 
 For Chrome transports, `leave` keeps a reused user-owned tab open after clicking Meet's Leave call button. Tabs opened by Aurotrone are closed after departure.
 
-Use `transport: "chrome"` when Chrome runs on the Gateway host, `transport: "chrome-node"` when it runs on a paired node. In both cases the model providers and `o_agent_consult` run on the Gateway host, so model credentials stay there. Agent-mode logs include the resolved transcription provider/model at bridge startup and the TTS provider/model/voice/output format/sample rate after each synthesized reply. Raw `mode: "realtime"` is still accepted as a legacy compatibility alias for `mode: "agent"`, but it is no longer advertised in the tool's `mode` enum.
+Use `transport: "chrome"` when Chrome runs on the Gateway host, `transport: "chrome-node"` when it runs on a paired node. In both cases the model providers and `aurotrone_agent_consult` run on the Gateway host, so model credentials stay there. Agent-mode logs include the resolved transcription provider/model at bridge startup and the TTS provider/model/voice/output format/sample rate after each synthesized reply. Raw `mode: "realtime"` is still accepted as a legacy compatibility alias for `mode: "agent"`, but it is no longer advertised in the tool's `mode` enum.
 
 `create` with an API-backed room and explicit access policy:
 
@@ -170,7 +170,7 @@ are never retried automatically.
 
 `agent` mode: the realtime transcription provider hears meeting audio, final participant transcripts route through the configured Aurotrone agent, and the answer is spoken through regular Aurotrone TTS. Nearby final-transcript fragments are coalesced before the consult so one spoken turn does not produce several stale partial answers. Isolated browser input remains available during TTS; only legacy transports with mixed loopback input retain playback and transcript echo suppression.
 
-`bidi` mode: the realtime voice model answers directly and delegates deeper reasoning, current information, or normal Aurotrone tools to the configured agent. Providers with function tools use `o_agent_consult`; GPT-Live uses native delegation through the same Gateway voice runtime as Discord and Talk. Both paths preserve meeting context and `realtime.toolPolicy`. The resulting answer is spoken by the realtime voice model.
+`bidi` mode: the realtime voice model answers directly and delegates deeper reasoning, current information, or normal Aurotrone tools to the configured agent. Providers with function tools use `aurotrone_agent_consult`; GPT-Live uses native delegation through the same Gateway voice runtime as Discord and Talk. Both paths preserve meeting context and `realtime.toolPolicy`. The resulting answer is spoken by the realtime voice model.
 
 For GPT-Live with Cove, use the [Live configuration](/plugins/google-meet/config#gpt-live-with-cove). Live owns response timing and interruption: incoming participant audio stays open during playback, and Aurotrone does not add a local barge-in detector or wait for a response-completion event to play short replies. Stopping the meeting or replacing the provider session cancels active delegation and ignores late results.
 

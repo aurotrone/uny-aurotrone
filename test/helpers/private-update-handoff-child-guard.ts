@@ -58,7 +58,7 @@ sqlite.DatabaseSync = new Proxy(original, {
   },
 });
 syncBuiltinESMExports();
-globalThis[Symbol.for("o.test.privateHandoffGuard")] = expected;\n`,
+globalThis[Symbol.for("aurotrone.test.privateHandoffGuard")] = expected;\n`,
     { mode: 0o600 },
   );
   return (env: NodeJS.ProcessEnv) =>

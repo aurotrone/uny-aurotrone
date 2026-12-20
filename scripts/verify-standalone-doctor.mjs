@@ -166,7 +166,7 @@ ${
   console.log(
     JSON.stringify({
       mode: manifest.mode,
-      commit: manifest.o.commit,
+      commit: manifest.aurotrone.commit,
       profile,
       denyLocalIpc,
       results,

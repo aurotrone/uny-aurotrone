@@ -58,7 +58,7 @@ type ActiveStoreWriter = {
 };
 
 const activeStoreWriters = resolveGlobalSingleton(
-  Symbol.for("o.activeStoreWriters"),
+  Symbol.for("aurotrone.activeStoreWriters"),
   () => new AsyncLocalStorage<ActiveStoreWriter>(),
 );
 
@@ -67,7 +67,7 @@ export function runOutsideStoreWriterContext<T>(run: () => T): T {
 }
 
 const writerTurn = resolveGlobalSingleton(
-  Symbol.for("o.storeWriterTurn"),
+  Symbol.for("aurotrone.storeWriterTurn"),
   (): {
     started: number;
     startedAt: number;

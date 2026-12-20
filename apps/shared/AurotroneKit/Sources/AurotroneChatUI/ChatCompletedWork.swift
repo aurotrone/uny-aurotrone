@@ -3,7 +3,7 @@ import Foundation
 extension ChatTranscriptRow {
     struct CompletedWork: Hashable, Identifiable {
         let anchorID: UUID
-        let messages: [OChatMessage]
+        let messages: [AurotroneChatMessage]
         let durationMilliseconds: Double?
         /// Adjacent tool-only rows of a turn that did not fold, named by what they did
         /// (web activity runs) rather than by elapsed time.
@@ -18,7 +18,7 @@ extension ChatTranscriptRow {
         }
 
         /// The same disclosure showing only `messages`, for presentation filters.
-        func replacingMessages(_ messages: [OChatMessage]) -> Self {
+        func replacingMessages(_ messages: [AurotroneChatMessage]) -> Self {
             Self(
                 anchorID: self.anchorID,
                 messages: messages,
@@ -40,7 +40,7 @@ extension ChatTranscriptRow {
         liveToolRunIDs: Set<String> = [],
         narratedRunID: String? = nil,
         runDurations: [String: Double]? = nil,
-        onNarratedStretch: ((String, [OChatMessage]) -> Void)? = nil) -> [Self]
+        onNarratedStretch: ((String, [AurotroneChatMessage]) -> Void)? = nil) -> [Self]
     {
         guard !searchActive, rows.contains(where: { row in
             switch row {
@@ -153,24 +153,24 @@ extension ChatTranscriptRow {
         liveToolRunIDs: Set<String> = [],
         narratedRunID: String? = nil,
         untaggedRunID: String? = nil,
-        onNarratedStretch: ((String, [OChatMessage]) -> Void)? = nil) -> [Self]
+        onNarratedStretch: ((String, [AurotroneChatMessage]) -> Void)? = nil) -> [Self]
     {
         var result: [Self] = []
-        var run: [OChatMessage] = []
-        func runID(_ message: OChatMessage) -> String? {
+        var run: [AurotroneChatMessage] = []
+        func runID(_ message: AurotroneChatMessage) -> String? {
             message.workRunID ?? untaggedRunID
         }
         #if os(iOS)
         var parentCalls = Set<String>()
         var groupingLaunches = false
-        func isActivity(_ message: OChatMessage) -> Bool {
+        func isActivity(_ message: AurotroneChatMessage) -> Bool {
             message.isActivityRow || (message.isNestedToolActivity &&
                 (runID(message).map(liveToolRunIDs.contains) == true ||
                     (message.workRunID != nil && message.content
                         .contains { $0.parentToolCallId.map(parentCalls.contains) == true })))
         }
         #else
-        func isActivity(_ message: OChatMessage) -> Bool {
+        func isActivity(_ message: AurotroneChatMessage) -> Bool {
             message
                 .isActivityRow || (message.isNestedToolActivity && runID(message).map(liveToolRunIDs.contains) == true)
         }
@@ -322,7 +322,7 @@ extension ChatTranscriptRow {
         continuationID: UUID?,
         runDurations: [String: Double]) -> [Self]
     {
-        var work: [OChatMessage] = []
+        var work: [AurotroneChatMessage] = []
         var answers: [(row: Self, cursor: Int)] = []
         for cursor in range {
             guard let source = turn[cursor].workMessage else {
@@ -382,7 +382,7 @@ extension ChatTranscriptRow {
         var starts: [String: Double] = [:]
         var ends: [String: Double] = [:]
         for row in rows {
-            let messages: [OChatMessage] = switch row {
+            let messages: [AurotroneChatMessage] = switch row {
             case let .message(message): [message]
             case let .completedWork(work): work.messages
             #if os(iOS)
@@ -517,7 +517,7 @@ extension ChatTranscriptRow {
                 return input.workRunID.map { steerTarget ?? $0 }
             }
             // Explicit reuse or steering may continue an earlier run; an untagged input cannot claim its late reply.
-            let acceptsReply = { (reply: OChatMessage) in
+            let acceptsReply = { (reply: AurotroneChatMessage) in
                 guard let replyRunID = reply.workRunID else { return true }
                 return replyRunID == inputRunID || replyRunID == steerTarget || !earlierRuns.contains(replyRunID)
             }
@@ -609,7 +609,7 @@ extension ChatTranscriptRow {
     static func isOpenAIWork(_ turn: [Self]) -> Bool {
         var foundAuthor = false
         for row in turn {
-            let messages: [OChatMessage] = switch row {
+            let messages: [AurotroneChatMessage] = switch row {
             case let .message(message): [message]
             case let .completedWork(work): work.messages
             #if os(iOS)
@@ -628,7 +628,7 @@ extension ChatTranscriptRow {
         return foundAuthor
     }
 
-    var workMessage: OChatMessage? {
+    var workMessage: AurotroneChatMessage? {
         if case let .message(message) = self { return message }
         return nil
     }
@@ -641,7 +641,7 @@ extension ChatTranscriptRow {
     }
 }
 
-extension OChatMessage {
+extension AurotroneChatMessage {
     fileprivate func belongsToWorkRun(_ runID: String?, allowUnknown: Bool) -> Bool {
         // Legacy ordinary history may omit ownership; two known owners must always match.
         guard let sourceRunID = self.workRunID, let runID else { return allowUnknown }
@@ -796,7 +796,7 @@ extension OChatMessage {
     }
 }
 
-extension OChatMessage {
+extension AurotroneChatMessage {
     /// The saved response, not the composer's model, says which model answered; a router counts by
     /// the model it served (web isRecordedOpenAIModel, chat-turn-presentation.ts:186-216).
     var isRecordedOpenAIModel: Bool {

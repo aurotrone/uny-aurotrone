@@ -177,7 +177,7 @@ describe("CI changed Node test plan", () => {
   it("packs the native inventory reader without a whole tooling family", () => {
     const reader = "test/scripts/native-app-i18n.test.ts";
     const shards = createChangedNodeTestShards(
-      ["apps/macos/Sources/O/DebugSettings.swift"],
+      ["apps/macos/Sources/Aurotrone/DebugSettings.swift"],
       {
         selectionMode: "aggressive",
         includePrExemptRuntimeTests: false,
@@ -213,16 +213,22 @@ describe("CI changed Node test plan", () => {
   });
 
   it.each([
-    ["extensions/ollama/o.plugin.json", "src/config/defaults.ollama-output-cap.test.ts"],
+    ["extensions/ollama/aurotrone.plugin.json", "src/config/defaults.ollama-output-cap.test.ts"],
     ["test/fixtures/hooks-install/tar-evil-id.tar", "src/hooks/install.test.ts"],
     [
-      "test/fixtures/sqlite/o-agent-schema-v21.sql",
-      "src/state/o-agent-db.storage-migration.test.ts",
+      "test/fixtures/sqlite/aurotrone-agent-schema-v21.sql",
+      "src/state/aurotrone-agent-db.storage-migration.test.ts",
     ],
     [
-      "test/fixtures/sqlite/o-agent-schema-v26.sql",
+      "test/fixtures/sqlite/aurotrone-agent-schema-v26.sql",
       "src/commands/doctor-historical-imports.process.test.ts",
     ],
+    ...["test/state-upgrade.e2e.test.ts"].flatMap((reader) =>
+      ["2026.7.1", "2026.9.37"].map((release) => [
+        `test/fixtures/state-corpus-populated/${release}/manifest.json`,
+        reader,
+      ]),
+    ),
   ])("keeps the declared file reader when %s changes", (input, reader) => {
     const cwd = createSourceFixture("changed-declared-input-", {
       [input]: "{}\n",
@@ -264,7 +270,7 @@ describe("CI changed Node test plan", () => {
     ["extensions/copilot/index.ts", ["extensions/copilot/index.test.ts"]],
     ["extensions/copilot/harness.ts", ["extensions/copilot/harness.test.ts"]],
     [
-      "extensions/copilot/o.plugin.json",
+      "extensions/copilot/aurotrone.plugin.json",
       ["extensions/copilot/index.test.ts", "extensions/copilot/harness.test.ts"],
     ],
   ] as const)("keeps host discovery proof when only %s changes", (changedPath, pluginTests) => {
@@ -327,7 +333,7 @@ describe("CI changed Node test plan", () => {
       ],
     },
     {
-      source: "extensions/anthropic/o.plugin.json",
+      source: "extensions/anthropic/aurotrone.plugin.json",
       targets: [
         "src/agents/model-ref-shared.test.ts",
         "src/plugins/bundled-plugin-icons.test.ts",
@@ -495,7 +501,7 @@ describe("CI changed Node test plan", () => {
   });
 
   it("requires dedicated config ownership and retains independent source scanners", () => {
-    const cwd = argvTempDirs.make("o-contract-coverage-");
+    const cwd = argvTempDirs.make("aurotrone-contract-coverage-");
     const target = "src/plugins/contracts/fixture.test.ts";
     const source = "src/test-utils/fixture.ts";
     const unrelated = [
@@ -790,7 +796,7 @@ describe("CI changed Node test plan", () => {
   });
 
   it("keeps mixed native changes with concrete readers independently of native jobs", () => {
-    const swift = "apps/shared/OKit/Sources/OKit/Example.swift";
+    const swift = "apps/shared/AurotroneKit/Sources/AurotroneKit/Example.swift";
     const android = "apps/android/app/src/main/java/Example.kt";
     const runtime = "src/example/runtime.ts";
     const runtimeConsumer = "src/example/runtime-consumer.test.ts";
@@ -921,7 +927,7 @@ describe("CI changed Node test plan", () => {
     "retains explicit policy guards for $changedPath in automatic CI",
     ({ changedPath, expected }) => {
       const importer = "src/agents/live-model-filter.test.ts";
-      const deferred = "src/state/o-database-preflight.lifecycle.test.ts";
+      const deferred = "src/state/aurotrone-database-preflight.lifecycle.test.ts";
       const consumers = [importer, deferred];
       vi.spyOn(testProjects, "resolveAffectedTestsFromImportGraph").mockImplementation((paths) =>
         paths.length ? consumers : [],
@@ -982,10 +988,10 @@ describe("CI changed Node test plan", () => {
     },
     {
       source: "src/plugin-sdk/example.ts",
-      specifier: "o/plugin-sdk/example",
+      specifier: "aurotrone/plugin-sdk/example",
       manifest: "tsconfig.json",
       document: {
-        compilerOptions: { paths: { "o/plugin-sdk/*": ["src/plugin-sdk/*.ts"] } },
+        compilerOptions: { paths: { "aurotrone/plugin-sdk/*": ["src/plugin-sdk/*.ts"] } },
       },
     },
   ])("selects consumers of $specifier without a package-wide fallback", (fixture) => {
@@ -1020,7 +1026,7 @@ describe("CI changed Node test plan", () => {
   });
 
   it("runs only the boundary shard when a diff deletes a test", () => {
-    const cwd = argvTempDirs.make("o-ci-deleted-test-");
+    const cwd = argvTempDirs.make("aurotrone-ci-deleted-test-");
     expect(createChangedNodeTestShards(["src/gone.test.ts"], { cwd })).toEqual([
       {
         checkName: "checks-node-changed-boundary",
@@ -1145,7 +1151,7 @@ describe("CI changed Node test plan", () => {
   });
   it.each([
     [
-      "extensions/new-provider/o.plugin.json",
+      "extensions/new-provider/aurotrone.plugin.json",
       ["src/plugins/bundled-plugin-icons.test.ts", "src/plugins/bundled-plugin-categories.test.ts"],
     ],
     ["extensions/new-provider/assets/icon.png", ["src/plugins/bundled-plugin-icons.test.ts"]],

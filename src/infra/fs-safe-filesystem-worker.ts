@@ -82,7 +82,7 @@ export function runFsSafeFilesystemTask(
 
 function getFsSafeFilesystemPool(): WorkerTaskPool<FsSafeFilesystemCommand, FsSafeFilesystemReply> {
   const runtime = resolveGlobalSingleton<Runtime>(
-    Symbol.for("o.workspaceFilesystem"),
+    Symbol.for("aurotrone.workspaceFilesystem"),
     () => ({ draining: new Set() }),
     async (owned) => {
       if (owned.pool) {

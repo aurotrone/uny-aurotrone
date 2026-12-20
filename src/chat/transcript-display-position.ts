@@ -141,7 +141,7 @@ export function composeTranscriptDisplay<T>(
     emitGap();
   };
   for (const value of values) {
-    const metadata = asOptionalRecord(asOptionalRecord(messageFor(value))?.["__o"]);
+    const metadata = asOptionalRecord(asOptionalRecord(messageFor(value))?.["__aurotrone"]);
     const position = readTranscriptDisplayPosition(metadata?.transcriptPosition);
     if (!position) {
       flush();

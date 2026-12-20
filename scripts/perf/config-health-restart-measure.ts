@@ -97,8 +97,8 @@ async function stateFingerprint() {
   const { createPluginCache, withPluginCache } = await import("../../src/plugins/plugin-cache.js");
   const { withArtifactPreservingStateReads } =
     await import("../../src/state/artifact-preserving-state-reads.js");
-  const { closeOStateDatabaseAsync } =
-    await import("../../src/state/o-state-db-cache.js");
+  const { closeAurotroneStateDatabaseAsync } =
+    await import("../../src/state/aurotrone-state-db-cache.js");
   try {
     const health = withArtifactPreservingStateReads(() =>
       readConfigHealthStateFromStore({ env, homedir: () => root, logger: console }),
@@ -120,7 +120,7 @@ async function stateFingerprint() {
       plugins: createHash("sha256").update(JSON.stringify(pluginMetadata)).digest("hex"),
     };
   } finally {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
   }
 }
 

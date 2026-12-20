@@ -53,8 +53,8 @@ const {
   captureAuthProfileFileIdentityAsync,
   authProfileFileChanges,
 }: typeof import("../../src/agents/auth-profiles/file-state.js") = await import(ownerUrl);
-const { closeOStateDatabaseAsync } =
-  await import("../../src/state/o-state-db-cache.js");
+const { closeAurotroneStateDatabaseAsync } =
+  await import("../../src/state/aurotrone-state-db-cache.js");
 const native: {
   watch(
     this: void,
@@ -221,5 +221,5 @@ try {
   loop.disable();
   observer.disconnect();
   inspector.disconnect();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
 }

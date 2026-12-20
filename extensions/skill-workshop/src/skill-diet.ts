@@ -1,24 +1,24 @@
 import path from "node:path";
-import { isStringArray } from "o/plugin-sdk/collection-input-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
+import { isStringArray } from "aurotrone/plugin-sdk/collection-input-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import {
   listSkillFiles,
   readSkillFile,
   SKILL_FILE,
   SkillAuthoringError,
-} from "o/plugin-sdk/skill-authoring-runtime";
+} from "aurotrone/plugin-sdk/skill-authoring-runtime";
 import {
   loadUtilityCompletion,
   type WorkshopChange,
-} from "o/plugin-sdk/skill-workshop-host-runtime";
+} from "aurotrone/plugin-sdk/skill-workshop-host-runtime";
 import {
   asNonArrayRecord,
   asOptionalRecord,
   readNonBlankString,
   readStringValue,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { safeParseJson } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { safeParseJson } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { resolveSkillWorkshopConfig } from "./config.js";
 import {
   listWorkshopSkills,
@@ -32,7 +32,7 @@ import { getWorkshopRuntime, workshopLog } from "./runtime.js";
 import { MAX_BODY_BYTES } from "./skill-lint.js";
 import { resolveWorkshopSkillsDir } from "./skills-root.js";
 
-type DietSkillTarget = { config: OConfig; agentId: string; skillName: string };
+type DietSkillTarget = { config: AurotroneConfig; agentId: string; skillName: string };
 
 const MAX_SIZE_RATIO = 0.8;
 const DAY_MS = 24 * 60 * 60_000;
@@ -201,7 +201,7 @@ function parseAudit(text: string): AuditFinding[] {
 }
 
 function buildCandidate(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   name: string;
   skillDir: string;
   liveFiles: readonly string[];
@@ -377,7 +377,7 @@ async function readSupportMarkdown(
 }
 
 async function publishDiet(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   agentId: string;
   name: string;
   liveFiles: readonly string[];
@@ -411,7 +411,7 @@ async function publishDiet(params: {
 }
 
 async function dietWorkshopSkill(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   agentId: string;
   name: string;
   complete: SkillDietComplete;
@@ -492,7 +492,7 @@ async function dietWorkshopSkill(params: {
 }
 
 async function selectSkillForDiet(
-  config: OConfig,
+  config: AurotroneConfig,
   agentId: string,
   nowMs: number,
 ): Promise<string | undefined> {
@@ -512,7 +512,7 @@ async function selectSkillForDiet(
 }
 
 async function createSkillDietCompletion(
-  config: OConfig,
+  config: AurotroneConfig,
   agentId: string,
   abortSignal: AbortSignal,
   assertLive: () => void,
@@ -537,7 +537,7 @@ async function createSkillDietCompletion(
 }
 
 export async function runWorkshopSkillDiet(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   agentId: string;
   nowMs: number;
   abortSignal: AbortSignal;

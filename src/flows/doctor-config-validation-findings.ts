@@ -1,5 +1,5 @@
 import { formatCliCommand } from "../cli/command-format.js";
-import type { ConfigValidationIssue } from "../config/types.o.js";
+import type { ConfigValidationIssue } from "../config/types.aurotrone.js";
 import { createUpdateFailureFact } from "../infra/update-failure-facts.js";
 import { isConfiguredPluginPathDiagnosticCode } from "../plugins/discovery-availability.js";
 import { PLUGIN_AVAILABILITY_POLICY } from "../plugins/runtime-degraded-state.js";

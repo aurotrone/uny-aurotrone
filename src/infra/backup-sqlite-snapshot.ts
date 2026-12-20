@@ -13,27 +13,27 @@ import {
 } from "../commands/backup-resource-inventory.js";
 import type { BackupManifestPostgresAnchor } from "../commands/backup-verify-manifest.js";
 import { prepareSessionArchiveSnapshot } from "../config/sessions/session-cold-storage-backup.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveDaemonRuntimePinStorePath } from "../daemon/runtime-pin-paths.js";
 import { resolvePluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import { capturePostgresBackup, readBackupEngineImage } from "../snapshot/database-backup.js";
 import { listDefaultAgentDatabasePaths } from "../state/agent-database-path-discovery.js";
-import type { ORegisteredAgentDatabase } from "../state/o-agent-db-contract.js";
-import { assertOAgentDatabaseOwner } from "../state/o-agent-db-maintenance.js";
-import { inspectORegisteredAgentDatabases } from "../state/o-agent-db-registry-listing.js";
-import { readOAgentDatabaseRegistryRows } from "../state/o-agent-db-registry.read.js";
-import { assertOStateDatabaseOwner } from "../state/o-state-db-maintenance.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
+import type { AurotroneRegisteredAgentDatabase } from "../state/aurotrone-agent-db-contract.js";
+import { assertAurotroneAgentDatabaseOwner } from "../state/aurotrone-agent-db-maintenance.js";
+import { inspectAurotroneRegisteredAgentDatabases } from "../state/aurotrone-agent-db-registry-listing.js";
+import { readAurotroneAgentDatabaseRegistryRows } from "../state/aurotrone-agent-db-registry.read.js";
+import { assertAurotroneStateDatabaseOwner } from "../state/aurotrone-state-db-maintenance.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
 import {
-  resolveORegisteredAgentDatabasePath,
-  resolveOStateSqlitePath,
+  resolveAurotroneRegisteredAgentDatabasePath,
+  resolveAurotroneStateSqlitePath,
   resolveQuarantineStorePath,
-} from "../state/o-state-db.paths.js";
+} from "../state/aurotrone-state-db.paths.js";
 import {
-  sanitizeOGlobalStateSnapshot,
-  sanitizeOStateLeaseRows,
-} from "../state/o-state-snapshot-sanitizer.js";
+  sanitizeAurotroneGlobalStateSnapshot,
+  sanitizeAurotroneStateLeaseRows,
+} from "../state/aurotrone-state-snapshot-sanitizer.js";
 import type { ReportBackupProgress, BackupProgressStage } from "./backup-progress.js";
 import { createBackupSqliteDiscovery } from "./backup-sqlite-discovery.js";
 import {
@@ -87,9 +87,9 @@ function findLegacyAuditBackupStateChange(
 
 export async function discoverBackupDatabasePaths(params: {
   stateDir: string;
-  config: OConfig;
+  config: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
-  agentRegistry?: readonly ORegisteredAgentDatabase[];
+  agentRegistry?: readonly AurotroneRegisteredAgentDatabase[];
 }): Promise<string[]> {
   if (
     isMainThread &&
@@ -171,11 +171,11 @@ export async function createBackupSqliteSnapshotPlan(params: {
   let sharedDatabaseSourcePath: string | undefined;
   let capturedAgents: Array<{ role: "agent"; agentId: string; sourcePath: string }> = [];
   function captureAgentRegistry(database: DatabaseSync, archiveSourcePath: string) {
-    capturedAgents = readOAgentDatabaseRegistryRows(database, archiveSourcePath).map(
+    capturedAgents = readAurotroneAgentDatabaseRegistryRows(database, archiveSourcePath).map(
       (row) => ({
         role: "agent" as const,
         agentId: normalizeAgentId(row.agent_id),
-        sourcePath: resolveORegisteredAgentDatabasePath(archiveSourcePath, row.path),
+        sourcePath: resolveAurotroneRegisteredAgentDatabasePath(archiveSourcePath, row.path),
       }),
     );
   }
@@ -199,7 +199,7 @@ export async function createBackupSqliteSnapshotPlan(params: {
     const sourceDatabasePath = sourceGroup.sourcePath;
     assertNotUpdateCapturePath(archiveSourcePath, params.resources.stateDir);
     assertNotUpdateCapturePath(sourceDatabasePath, params.resources.stateDir);
-    const sourcePath = path.join(params.tempDir, `o-state-db-${snapshots.length}.sqlite`);
+    const sourcePath = path.join(params.tempDir, `aurotrone-state-db-${snapshots.length}.sqlite`);
     const stages = {
       "source-acquisition": "sqlite-source-acquisition",
       "source-integrity": "sqlite-source-integrity",
@@ -266,9 +266,9 @@ export async function createBackupSqliteSnapshotPlan(params: {
                   return;
                 }
                 if (canonicalSource.role === "global") {
-                  assertOStateDatabaseOwner(database, { pathname });
+                  assertAurotroneStateDatabaseOwner(database, { pathname });
                 } else if (canonicalSource.role === "agent") {
-                  assertOAgentDatabaseOwner(database, {
+                  assertAurotroneAgentDatabaseOwner(database, {
                     agentId: canonicalSource.agentId,
                     pathname,
                   });
@@ -293,10 +293,10 @@ export async function createBackupSqliteSnapshotPlan(params: {
                   "Legacy audit database rows changed during SQLite backup",
                 );
               }
-              sanitizeOGlobalStateSnapshot(database);
+              sanitizeAurotroneGlobalStateSnapshot(database);
               rewriteLegacyAuditBackupCheckpoints(database, params.legacyAuditSnapshots);
             } else if (canonicalSource?.role === "agent") {
-              sanitizeOStateLeaseRows(database);
+              sanitizeAurotroneStateLeaseRows(database);
             } else if (
               canonicalSource?.role === "client" &&
               tableExists(database, "native_exec_socket_credentials")
@@ -356,7 +356,7 @@ export async function createBackupSqliteSnapshotPlan(params: {
       });
       if (canonicalSource?.role === "global") {
         capturedAgents = (
-          await inspectORegisteredAgentDatabases({
+          await inspectAurotroneRegisteredAgentDatabases({
             env: { ...process.env, AUROTRONE_STATE_DIR: params.resources.stateDir },
             includeIncompatibleSchemaVersions: true,
           })
@@ -423,7 +423,7 @@ export async function createBackupSqliteSnapshotPlan(params: {
   const headerIndexPath = path.join(params.tempDir, "sqlite-header-index");
   using headerIndex = openNodeSqliteDatabase(headerIndexPath);
   const discovery = createBackupSqliteDiscovery({ headerIndex, onProgress: params.onProgress });
-  const globalPath = resolveOStateSqlitePath({
+  const globalPath = resolveAurotroneStateSqlitePath({
     ...process.env,
     AUROTRONE_STATE_DIR: params.resources.stateDir,
   });

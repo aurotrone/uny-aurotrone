@@ -1,10 +1,10 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import type { AssistantMessage } from "o/plugin-sdk/llm";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import type { AssistantMessage } from "aurotrone/plugin-sdk/llm";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { wrapRunWithTestPreparedAdmission } from "./admitted-run-context.test-support.js";
 import { resolveInlineProviderApiKeyUsageId } from "./auth-profiles.js";
 import {
@@ -83,8 +83,8 @@ async function loadRuntime() {
       (await import("./embedded-agent-runner/run.js")).runEmbeddedAgent,
     ),
     auth: await import("./auth-profiles/store-runtime.js"),
-    maintenance: (await import("../state/o-state-db-async-lifecycle.js"))
-      .createODatabaseMaintenanceScope,
+    maintenance: (await import("../state/aurotrone-state-db-async-lifecycle.js"))
+      .createAurotroneDatabaseMaintenanceScope,
   };
 }
 beforeAll(async () => {
@@ -138,8 +138,8 @@ beforeEach(async () => {
   }) as unknown as typeof fetch;
   computeBackoffMock.mockClear();
   sleepWithAbortMock.mockClear();
-  agentDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-agent-"));
-  workspaceDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-workspace-"));
+  agentDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-agent-"));
+  workspaceDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-workspace-"));
 });
 
 afterEach(async () => {
@@ -161,7 +161,7 @@ const makeConfig = (opts?: {
   fallbacks?: string[];
   apiKey?: string;
   copilot?: boolean;
-}): OConfig => {
+}): AurotroneConfig => {
   const provider = opts?.copilot ? "github-copilot" : "openai";
   return {
     agents: {
@@ -185,7 +185,7 @@ const makeConfig = (opts?: {
   };
 };
 
-const makeAgentOverrideOnlyFallbackConfig = (agentId: string): OConfig => ({
+const makeAgentOverrideOnlyFallbackConfig = (agentId: string): AurotroneConfig => ({
   ...makeConfig(),
   agents: {
     defaults: { model: { fallbacks: [] } },

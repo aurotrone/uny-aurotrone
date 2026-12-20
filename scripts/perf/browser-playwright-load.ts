@@ -271,7 +271,7 @@ try {
     },
   );
   const identity = {
-    id: "o-control-ui",
+    id: "aurotrone-control-ui",
     version: "1.0.0",
     platform: process.platform,
     mode: "ui",

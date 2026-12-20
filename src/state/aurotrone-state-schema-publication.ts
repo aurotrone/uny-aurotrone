@@ -11,14 +11,14 @@ import { isPostgresSqlConnection } from "../infra/sql-connection.js";
 import { invalidateSqliteSchemaFacts } from "../infra/sqlite-schema-facts.js";
 import { readSqliteUserVersion, writeSqliteUserVersion } from "../infra/sqlite-user-version.js";
 import { ABANDONED_UPDATE_RUN_MS } from "../infra/update-run-timeouts.js";
-import { publishStateSchemaVersionAdmission } from "./o-state-db-admission.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./o-state-db-contract.js";
-import { ensureColumn, tableExists, tableHasColumn } from "./o-state-db-schema-helpers.js";
+import { publishStateSchemaVersionAdmission } from "./aurotrone-state-db-admission.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
+import { ensureColumn, tableExists, tableHasColumn } from "./aurotrone-state-db-schema-helpers.js";
 import {
   CONTENT_VERSION_KEY,
   readStateSchemaContentVersion,
-} from "./o-state-db-schema-version.js";
-import type { DB } from "./o-state-db.generated.js";
+} from "./aurotrone-state-db-schema-version.js";
+import type { DB } from "./aurotrone-state-db.generated.js";
 
 const TERMINAL_GRACE_MS = 5 * 60_000;
 type PublicationDatabase = Pick<DB, "update_runs"> & {

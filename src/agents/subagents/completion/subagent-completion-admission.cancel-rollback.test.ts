@@ -1,7 +1,7 @@
 import { expect, it, vi } from "vitest";
 import { sqliteWorkerOwnerProbe as probe } from "../../../infra/sqlite-worker-owner-probe.test-support.js";
 import { createDeferredCore } from "../../../shared/deferred.js";
-import * as stateWorker from "../../../state/o-state-worker-store.js";
+import * as stateWorker from "../../../state/aurotrone-state-worker-store.js";
 import { subagentRuns } from "../registry/subagent-registry-memory.js";
 import {
   SubagentRegistryWriteError,
@@ -20,7 +20,7 @@ import {
 
 vi.mock("../registry/subagent-registry.js", () => ({ resumeSubagentRun: vi.fn() }));
 
-const db = useCompletionDatabase("o-wake-cancel-", vi.restoreAllMocks);
+const db = useCompletionDatabase("aurotrone-wake-cancel-", vi.restoreAllMocks);
 
 it.each([
   { outcome: "delivered", owner: "current" },

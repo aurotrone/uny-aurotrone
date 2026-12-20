@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "./config/types.o.js";
+import type { AurotroneConfig } from "./config/types.aurotrone.js";
 
 const closeTrackedBrowserTabsForSessions = vi.hoisted(() => vi.fn(async () => 0));
 
@@ -45,7 +45,7 @@ describe("cleanupBrowserSessionsForLifecycleEnd", () => {
   it("skips cleanup when root browser support is disabled", async () => {
     await expect(
       cleanupBrowserSessionsForLifecycleEnd({
-        cfg: { browser: { enabled: false } } as OConfig,
+        cfg: { browser: { enabled: false } } as AurotroneConfig,
         sessionKeys: ["agent:alpha:global"],
       }),
     ).resolves.toBeUndefined();
@@ -56,7 +56,7 @@ describe("cleanupBrowserSessionsForLifecycleEnd", () => {
   it("skips cleanup when the browser plugin entry is disabled", async () => {
     await expect(
       cleanupBrowserSessionsForLifecycleEnd({
-        cfg: { plugins: { entries: { browser: { enabled: false } } } } as OConfig,
+        cfg: { plugins: { entries: { browser: { enabled: false } } } } as AurotroneConfig,
         sessionKeys: ["agent:alpha:global"],
       }),
     ).resolves.toBeUndefined();

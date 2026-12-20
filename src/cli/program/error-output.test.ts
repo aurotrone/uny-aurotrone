@@ -23,7 +23,7 @@ import {
   formatCliParseErrorOutput,
 } from "./error-output.js";
 import { setCommandJsonMode } from "./json-mode.js";
-import { OCommand } from "./o-command.js";
+import { AurotroneCommand } from "./aurotrone-command.js";
 import { registerCommandGroups } from "./register-command-groups.js";
 
 let originalArgv: string[];
@@ -37,7 +37,7 @@ afterEach(() => {
 
 function makeProgram(args: readonly string[], positional = false) {
   process.argv = ["node", "aurotrone", ...args];
-  const program = new OCommand()
+  const program = new AurotroneCommand()
     .name("aurotrone")
     .enablePositionalOptions(positional)
     .exitOverride();
@@ -77,7 +77,7 @@ async function parseLazyGroupError(
   process.argv = ["node", "aurotrone", ...argv];
   let output = "";
   let stdout = "";
-  const program = new OCommand().name("aurotrone").exitOverride();
+  const program = new AurotroneCommand().name("aurotrone").exitOverride();
   program.configureOutput({
     writeOut: (value) => {
       stdout += value;
@@ -208,7 +208,7 @@ describe("formatCliParseErrorOutput", () => {
     expect(error).toMatchObject({
       message: 'Aurotrone does not know the command "pairng".',
       humanOutput:
-        'Aurotrone does not know the command "pairng".\nDid you mean this?\n  aurotrone pairing\n  aurotrone pair\nTry: aurotrone --help\nPlugin command? aurotrone plugins list\nDocs: https://docs.o.ai/cli\n',
+        'Aurotrone does not know the command "pairng".\nDid you mean this?\n  aurotrone pairing\n  aurotrone pair\nTry: aurotrone --help\nPlugin command? aurotrone plugins list\nDocs: https://docs.aurotrone.ai/cli\n',
     });
   });
 
@@ -228,7 +228,7 @@ describe("formatCliParseErrorOutput", () => {
       "unknown command 'list'",
       "webhooks list",
       ["webhooks"],
-      'Aurotrone webhooks has no command "list".\nTry: aurotrone webhooks --help\nDocs: https://docs.o.ai/cli\n',
+      'Aurotrone webhooks has no command "list".\nTry: aurotrone webhooks --help\nDocs: https://docs.aurotrone.ai/cli\n',
     ],
     [
       "unknown option '--wat'",
@@ -255,7 +255,7 @@ describe("formatCliParseErrorOutput", () => {
     expect(error).toMatchObject({ code: "commander.unknownCommand", exitCode: 1 });
     expect(stdout).toBe("");
     expect(output).toBe(
-      'Aurotrone sessions has no command "lst".\nDid you mean this?\n  aurotrone sessions list\nTry: aurotrone sessions --help\nDocs: https://docs.o.ai/cli\n',
+      'Aurotrone sessions has no command "lst".\nDid you mean this?\n  aurotrone sessions list\nTry: aurotrone sessions --help\nDocs: https://docs.aurotrone.ai/cli\n',
     );
   });
 

@@ -44,7 +44,7 @@ async function runIdentityFlow(failure?: Failure) {
           const inbound = state.getSnapshot().messages.at(-1);
           assert(inbound?.direction === "inbound", "Expected an inbound turn before inspection");
           const isGroup = inbound.conversation.kind === "group";
-          expect(inbound.text.startsWith("oqa ")).toBe(isGroup);
+          expect(inbound.text.startsWith("aurotroneqa ")).toBe(isGroup);
           admittedRuns.push(isGroup ? "group-run" : "dm-run");
           admittedRuns.push(...(failure === "extra-run" ? ["unrelated-new-run"] : []));
           const marker = inbound.text.split("Reply exactly: ")[1];

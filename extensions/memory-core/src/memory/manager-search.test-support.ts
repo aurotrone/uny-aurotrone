@@ -3,7 +3,7 @@ import {
   encodeMemoryEmbedding,
   ensureMemoryIndexSchema,
   requireNodeSqlite,
-} from "o/plugin-sdk/memory-core-host-engine-storage";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 
 export function insertKeywordFixture(
   db: DatabaseSync,

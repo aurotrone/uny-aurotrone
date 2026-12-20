@@ -2,13 +2,13 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import type { SpawnOptions } from "node:child_process";
 import { EventEmitter } from "node:events";
 import type { Readable, Writable } from "node:stream";
-import { runInDetachedAsyncContext } from "o/plugin-sdk/concurrency-runtime";
-import { toErrorObject } from "o/plugin-sdk/error-runtime";
+import { runInDetachedAsyncContext } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
 import {
   createCpuTrackedWorker,
   resolveRuntimeWorkerUrl,
   type StdioBrokerGeneration,
-} from "o/plugin-sdk/process-runtime";
+} from "aurotrone/plugin-sdk/process-runtime";
 import { codexStdioWorkerEntrypoint } from "../../stdio-worker-entrypoint.js";
 
 export type CodexStdioWorkerRequest =

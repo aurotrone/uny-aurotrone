@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { CliBackendWorktreeRefusalError } from "o/plugin-sdk/cli-backend";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { raceWithTimeout } from "o/plugin-sdk/time-runtime";
+import { CliBackendWorktreeRefusalError } from "aurotrone/plugin-sdk/cli-backend";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
 import {
   createClaudeCliProcessOwner,
   type ClaudeCliProcessContext,

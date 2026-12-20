@@ -1,6 +1,6 @@
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
 import type { WorkerOperationHandlers } from "../state/worker-operation-registry.js";
 import { createWorkspaceStateIdentity } from "./workspace-state-identity.js";
 
@@ -10,7 +10,7 @@ export const workspaceStateReadOperations = {
     // A repointed alias can store an older target, so do not filter by target.
     const rows = executeSqliteQuerySync(
       db,
-      getNodeSqliteKysely<Pick<OStateKyselyDatabase, "workspace_path_aliases">>(db)
+      getNodeSqliteKysely<Pick<AurotroneStateKyselyDatabase, "workspace_path_aliases">>(db)
         .selectFrom("workspace_path_aliases")
         .select(["alias_key", "alias_path"])
         .orderBy("alias_key", "asc"),

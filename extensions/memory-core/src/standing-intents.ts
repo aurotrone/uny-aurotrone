@@ -1,15 +1,15 @@
 import { randomUUID } from "node:crypto";
-import { getDatabaseEngineInput } from "o/plugin-sdk/database-engine-runtime";
-import { resolveGlobalSingleton } from "o/plugin-sdk/global-singleton";
-import { pathEntryExists } from "o/plugin-sdk/path-existence-runtime";
-import type { PluginServiceSchedulerV1 } from "o/plugin-sdk/plugin-entry";
-import { resolveRuntimeWorkerUrl } from "o/plugin-sdk/process-runtime";
+import { getDatabaseEngineInput } from "aurotrone/plugin-sdk/database-engine-runtime";
+import { resolveGlobalSingleton } from "aurotrone/plugin-sdk/global-singleton";
+import { pathEntryExists } from "aurotrone/plugin-sdk/path-existence-runtime";
+import type { PluginServiceSchedulerV1 } from "aurotrone/plugin-sdk/plugin-entry";
+import { resolveRuntimeWorkerUrl } from "aurotrone/plugin-sdk/process-runtime";
 import {
-  openOAgentSqliteWorkerStoreV2,
+  openAurotroneAgentSqliteWorkerStoreV2,
   runQueuedStoreWrite,
   type SqliteWorkerCommand,
   type StoreWriterQueue,
-} from "o/plugin-sdk/sqlite-runtime";
+} from "aurotrone/plugin-sdk/sqlite-runtime";
 import { captureMemoryAgentDatabaseOptions } from "./memory-agent-database.js";
 import { memoryCpuProcessEntrypoints } from "./memory/manager-cpu-entrypoints.js";
 import {
@@ -34,7 +34,7 @@ const maintenance = resolveGlobalSingleton<{
   knownDueAt: Map<string, number>;
   sweeps: { active: number; waiting: Array<() => void> };
   operationQueues: Map<string, StoreWriterQueue>;
-}>(Symbol.for("o.memoryCore.standingIntents"), () => ({
+}>(Symbol.for("aurotrone.memoryCore.standingIntents"), () => ({
   schedule: undefined,
   owners: new Map<MaintenanceSchedule, () => void>(),
   lifecycleFacts: new Map<string, { empty: boolean }>(),
@@ -124,7 +124,7 @@ async function executeStandingIntent(
       if (facts) {
         facts.empty = false;
       }
-      const worker = await openOAgentSqliteWorkerStoreV2<StandingIntentWorkerOperations>(
+      const worker = await openAurotroneAgentSqliteWorkerStoreV2<StandingIntentWorkerOperations>(
         options,
         { version: 2, assertCurrent: () => assertCurrent?.() },
         {

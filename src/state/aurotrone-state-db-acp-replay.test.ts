@@ -8,11 +8,11 @@ import * as nodeSqlite from "../infra/node-sqlite.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  repairOStateDatabaseSchema,
-  prepareOStateDatabaseSchema,
-} from "./o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  repairAurotroneStateDatabaseSchema,
+  prepareAurotroneStateDatabaseSchema,
+} from "./aurotrone-state-db.js";
 
 function seedLegacyReplay(db: EngineConnection) {
   const session = db.prepare(`INSERT INTO acp_replay_sessions
@@ -75,18 +75,18 @@ const schemaChanges = {
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 function replayFixture(encoding?: string) {
-  const options = { path: path.join(tempDirs.make("o-acp-repair-"), "state.sqlite") };
+  const options = { path: path.join(tempDirs.make("aurotrone-acp-repair-"), "state.sqlite") };
   if (encoding) {
     using seed = new DatabaseSync(options.path);
     seed.exec(
       `PRAGMA encoding = '${encoding}'; CREATE TABLE encoding_seed (id INTEGER); DROP TABLE encoding_seed;`,
     );
   }
-  const initial = openOStateDatabase(options).db;
+  const initial = openAurotroneStateDatabase(options).db;
   seedLegacyReplay(initial);
   const before = canonicalReplay(initial),
     oldEstimates = estimates(initial);
-  const open = () => openOStateDatabase(options).db;
+  const open = () => openAurotroneStateDatabase(options).db;
   const assertRepaired = (db = open()) => {
     expectAcpReplayUtf8Accounting(requireNativeSqliteDatabase(db));
     expect(canonicalReplay(db)).toEqual(before);
@@ -104,11 +104,11 @@ function replayFixture(encoding?: string) {
     historicalReadGuard,
     runtime,
     repair() {
-      expect(repairOStateDatabaseSchema(options).warnings).toEqual([]);
+      expect(repairAurotroneStateDatabaseSchema(options).warnings).toEqual([]);
       return assertRepaired();
     },
     async reopen() {
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       const db = await runtime();
       expect(db.prepare("SELECT total_changes() AS count").get()?.count).toBe(0);
       return db;
@@ -173,15 +173,15 @@ async function withoutHistoricalPayloadReads<T>(
 }
 
 describe("ACP replay accounting repair", () => {
-  afterEach(() => closeOStateDatabaseForTest());
+  afterEach(() => closeAurotroneStateDatabaseForTest());
 
   it("reuses completed accounting repair and repairs newly restored legacy columns", async () => {
     const replay = replayFixture();
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     replay.repair();
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     const repeated = await replay.historicalReadGuard(
-      () => repairOStateDatabaseSchema(replay.options),
+      () => repairAurotroneStateDatabaseSchema(replay.options),
       ["acp_replay_events.update_json", "acp_replay_sessions.estimated_bytes"],
     );
     expect(repeated.warnings).toEqual([]);
@@ -197,9 +197,9 @@ describe("ACP replay accounting repair", () => {
     async (entrance) => {
       const replay = replayFixture();
       replay.initial.exec(dropAccounting);
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       if (entrance === "automatic") {
-        expect((await prepareOStateDatabaseSchema(replay.options)).warnings).toEqual([]);
+        expect((await prepareAurotroneStateDatabaseSchema(replay.options)).warnings).toEqual([]);
       }
       replay.assertRepaired();
       replay.assertRepaired(await replay.reopen());
@@ -219,22 +219,22 @@ describe("ACP replay accounting repair", () => {
       if (sql) {
         replay.initial.exec(sql);
       }
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       if (entrance === "automatic") {
         const prepared = await replay.historicalReadGuard(() =>
-          prepareOStateDatabaseSchema(replay.options),
+          prepareAurotroneStateDatabaseSchema(replay.options),
         );
         expect(prepared.warnings).toEqual([]);
       } else {
         await replay.runtime();
-        closeOStateDatabaseForTest();
+        closeAurotroneStateDatabaseForTest();
       }
       {
         using inspected = new DatabaseSync(replay.options.path, { readOnly: true });
         replay.assertUnchanged(inspected);
       }
       replay.assertUnchanged(await replay.runtime());
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       const repairedEstimates = estimates(replay.repair());
       expect(estimates(await replay.reopen())).toEqual(repairedEstimates);
     },
@@ -245,8 +245,8 @@ describe("ACP replay accounting repair", () => {
     replay.initial
       .exec(`CREATE TRIGGER reject_acp_session_repair BEFORE UPDATE OF estimated_bytes ON acp_replay_sessions
       BEGIN SELECT RAISE(ABORT, 'synthetic ACP repair failure'); END`);
-    closeOStateDatabaseForTest();
-    const failed = repairOStateDatabaseSchema(replay.options);
+    closeAurotroneStateDatabaseForTest();
+    const failed = repairAurotroneStateDatabaseSchema(replay.options);
     expect(failed.warnings.join(" ")).toContain("synthetic ACP repair failure");
     {
       using inspect = new DatabaseSync(replay.options.path);

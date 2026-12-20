@@ -8,7 +8,7 @@ import {
   composeSessionSourceAssertion,
   type SessionSourceAssertion,
 } from "../config/sessions/session-source-authority.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { pruneMapToMaxSize } from "../infra/map-size.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import {
@@ -122,12 +122,12 @@ type MessageActionTurnCapability = AgentRuntimeMessageActionContext & {
 const capabilitiesByToken = new Map<string, MessageActionTurnCapability>();
 const invocationConfig = new AsyncLocalStorage<{
   token: string;
-  resolve: () => OConfig;
+  resolve: () => AurotroneConfig;
 }>();
 
 export function withMessageActionInvocationConfig<T>(
   token: string | undefined,
-  resolve: (() => OConfig) | undefined,
+  resolve: (() => AurotroneConfig) | undefined,
   run: () => T,
 ): T {
   return token && resolve ? invocationConfig.run({ token, resolve }, run) : run();
@@ -135,7 +135,7 @@ export function withMessageActionInvocationConfig<T>(
 
 export function readMessageActionInvocationConfig(
   token: string | undefined,
-): OConfig | undefined {
+): AurotroneConfig | undefined {
   const invocation = invocationConfig.getStore();
   return token && invocation?.token === token ? invocation.resolve() : undefined;
 }

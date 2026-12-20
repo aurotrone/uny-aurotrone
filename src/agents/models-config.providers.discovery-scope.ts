@@ -1,7 +1,7 @@
 import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
 import { normalizeStringEntries } from "@aurotrone/normalization-core/string-normalization";
 import type { ModelProviderConfig } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.js";
 import { resolveOwningPluginIdsForProviderRef } from "../plugins/providers.js";
 import { supportsExplicitNoAuthApi } from "./model-auth-markers.js";
@@ -34,7 +34,7 @@ export function customDiscoveryModels(provider: ModelProviderConfig) {
 }
 
 export function resolveImplicitProviderDiscoveryScope(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
   pluginMetadataSnapshot?: Pick<PluginMetadataSnapshot, "owners"> &

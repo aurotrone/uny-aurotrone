@@ -1,8 +1,8 @@
 import { expect, it } from "vitest";
 import type { AuthProfileCredential, UserModelAuthProfile } from "../agents/auth-profiles/types.js";
 import { sqliteWorkerOwnerProbe as probe } from "../infra/sqlite-worker-owner-probe.test-support.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
 import {
   clearUserProfileAuthLink,
   connectUserModelAccount,
@@ -64,14 +64,14 @@ it.each([
       }),
   ],
 ] as const)("leaves the writer free while the host decides %s admission", async (_name, write) => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const profile = ensureProfileForEmail("contention@example.test");
     const connected = connectUserModelAccount({
       ownerProfileId: profile.id,
       credential,
       assertCurrent() {},
     });
-    using contention = probe.writerLock(resolveOStateSqlitePath());
+    using contention = probe.writerLock(resolveAurotroneStateSqlitePath());
     write(
       (admission) => contention.observe(stageOf(admission)),
       profile.id,

@@ -1,5 +1,5 @@
-import type { AgentHarnessCompletionCustody } from "o/plugin-sdk/agent-harness-completion";
-import { embeddedAgentLog, formatErrorMessage } from "o/plugin-sdk/agent-harness-runtime";
+import type { AgentHarnessCompletionCustody } from "aurotrone/plugin-sdk/agent-harness-completion";
+import { embeddedAgentLog, formatErrorMessage } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   codexNativeSubagentRunId,
   findCodexNativeSuccessorTurn,

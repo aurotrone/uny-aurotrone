@@ -1,5 +1,5 @@
 import { stat } from "node:fs/promises";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { createPluginCache, withPluginCache } from "../plugins/plugin-cache.js";
@@ -25,7 +25,7 @@ export type HostedMemoryImportOutcome =
   | SetupMemoryImportOutcome
   | { status: "workspace-missing"; providers: []; workspace: string };
 
-export function requireLocalGateway(config: OConfig): void {
+export function requireLocalGateway(config: AurotroneConfig): void {
   if (config.gateway?.mode === "local") {
     return;
   }
@@ -48,9 +48,9 @@ export async function runHostedSetup(params: {
   runtime?: RuntimeEnv;
   beforePersistentApply: (runtime: RuntimeEnv) => Promise<void>;
   afterWrite?: import("../config/runtime-snapshot.js").ConfigWriteAfterWrite;
-  run: (context: { baseConfig: OConfig; runtime: RuntimeEnv }) => Promise<
+  run: (context: { baseConfig: AurotroneConfig; runtime: RuntimeEnv }) => Promise<
     | {
-        nextConfig: OConfig;
+        nextConfig: AurotroneConfig;
         afterWrite?: (configPath: string) => Promise<void>;
       }
     | { keptCurrent: true }

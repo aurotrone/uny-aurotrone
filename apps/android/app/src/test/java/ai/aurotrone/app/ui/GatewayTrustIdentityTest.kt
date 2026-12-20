@@ -1,9 +1,9 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.NodeRuntime
-import ai.o.app.gateway.GatewayEndpoint
-import ai.o.app.gateway.GatewayTlsProbeFailure
-import ai.o.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.NodeRuntime
+import ai.aurotrone.app.gateway.GatewayEndpoint
+import ai.aurotrone.app.gateway.GatewayTlsProbeFailure
+import ai.aurotrone.app.ui.design.AuroDesignTheme
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled

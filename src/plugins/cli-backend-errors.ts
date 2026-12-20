@@ -23,7 +23,7 @@ const worktreeRefusalMessages = {
   "invalid-request": "Native worktree needs a valid repository and a nonempty name.",
   "inactive-run": "This worktree request needs an active Aurotrone task. Start a new turn.",
   "checkout-changed": "The worktree’s repository changed. Start a new child task.",
-  "checkout-retired": "Native worktree was handed back to O. Start a new child task.",
+  "checkout-retired": "Native worktree was handed back to Aurotrone. Start a new child task.",
   "cleanup-denied":
     "Native worktree removal is outside this task. Use the owning worktree’s cleanup action.",
 } as const;

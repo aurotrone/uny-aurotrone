@@ -5,7 +5,7 @@ import { BatchLogRecordProcessor, LoggerProvider } from "@opentelemetry/sdk-logs
 import type {
   DiagnosticEventMetadata,
   DiagnosticEventPayload,
-} from "o/plugin-sdk/diagnostic-runtime";
+} from "aurotrone/plugin-sdk/diagnostic-runtime";
 import {
   assignOtelLogAttribute,
   assignOtelLogEventAttributes,
@@ -129,14 +129,14 @@ export function createDiagnosticsLogExporter(params: {
         body = captureContent
           ? normalizeOtelLogString(evt.message || "log", MAX_OTEL_LOG_BODY_CHARS)
           : "log";
-        assignOtelLogAttribute(attributes, "o.log.level", severityText);
+        assignOtelLogAttribute(attributes, "aurotrone.log.level", severityText);
         if (evt.loggerName) {
-          assignOtelLogAttribute(attributes, "o.logger", evt.loggerName);
+          assignOtelLogAttribute(attributes, "aurotrone.logger", evt.loggerName);
         }
         if (evt.loggerParents?.length) {
           assignOtelLogAttribute(
             attributes,
-            "o.logger.parents",
+            "aurotrone.logger.parents",
             evt.loggerParents.join("."),
           );
         }
@@ -149,12 +149,12 @@ export function createDiagnosticsLogExporter(params: {
         }
       } else {
         severityText = securitySeverityText(evt.severity);
-        body = "o.security.event";
+        body = "aurotrone.security.event";
         assignOtelSecurityAttributes(attributes, evt);
       }
       const traceContext = normalizedTrustedTraceContext(evt, metadata);
       if (evt.type === "log.record" && traceContext?.traceFlags) {
-        attributes["o.traceFlags"] = traceContext.traceFlags;
+        attributes["aurotrone.traceFlags"] = traceContext.traceFlags;
       }
       const logRecord: LogRecord = {
         body,

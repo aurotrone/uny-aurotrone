@@ -5,13 +5,13 @@ import { createDeferred } from "../../../test/helpers/promise.js";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { SqliteJsonlReadBudgetExceededError } from "../../infra/sqlite-jsonl-budget-error.js";
 import { onSessionIdentityMutation } from "../../sessions/session-lifecycle-events.js";
-import { registerOAgentDatabaseAsyncResource } from "../../state/o-agent-db-resources.js";
+import { registerAurotroneAgentDatabaseAsyncResource } from "../../state/aurotrone-agent-db-resources.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import {
   buildStatusMessageParts,
   statusModelRefs,
@@ -164,7 +164,7 @@ async function seedLongOffPathBranch(
     });
     parentId = id;
   }
-  runOAgentWriteTransaction(
+  runAurotroneAgentWriteTransaction(
     (database) =>
       appendTranscriptEventsInTransaction(
         database,
@@ -190,7 +190,7 @@ function statusCompactionLine(entry: InternalSessionEntry | undefined): string |
   return parts.text.match(/🧹 Compactions: (.+)/)?.[1] ?? null;
 }
 async function seedLegacyNavigation(kind: "parentless" | "side-cursor" | "reset-boundary") {
-  const stateDir = tempDirs.make(`o-message-cut-${kind}-`);
+  const stateDir = tempDirs.make(`aurotrone-message-cut-${kind}-`);
   const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
   const sessionId = `${kind}-source`;
   const key = `agent:main:${kind}`;
@@ -229,7 +229,7 @@ async function seedLegacyNavigation(kind: "parentless" | "side-cursor" | "reset-
     ],
   }[kind];
   const resolved = resolveSqliteScope(scope);
-  runOAgentWriteTransaction(
+  runAurotroneAgentWriteTransaction(
     (database) =>
       appendTranscriptEventsInTransaction(database, { ...resolved, sessionId }, [
         message("u1", null, 0),
@@ -290,7 +290,7 @@ it("rewinds in place and voids the pre-rewind transcript generation", async () =
   const { env, scope, params } = await createSession();
   const readGeneration = () =>
     readTranscriptGenerationInTransaction(
-      openOAgentDatabase({ agentId, env }),
+      openAurotroneAgentDatabase({ agentId, env }),
       scope.sessionId,
     );
   const before = readGeneration();
@@ -328,8 +328,8 @@ it("rewinds in place and voids the pre-rewind transcript generation", async () =
 
 it("refuses a valid physical store replacement before rewind preparation resumes", async () => {
   const { env, scope } = await createSession();
-  const database = openOAgentDatabase({ agentId, env });
-  await closeOAgentDatabaseByPathAsync(database.path);
+  const database = openAurotroneAgentDatabase({ agentId, env });
+  await closeAurotroneAgentDatabaseByPathAsync(database.path);
   const originalPath = `${database.path}.original`;
   const replacementPath = `${database.path}.replacement`;
   fs.copyFileSync(database.path, replacementPath, fs.constants.COPYFILE_EXCL);
@@ -376,7 +376,7 @@ it("refuses a valid physical store replacement before rewind preparation resumes
   } finally {
     try {
       await mutation;
-      await closeOAgentDatabaseByPathAsync(database.path);
+      await closeAurotroneAgentDatabaseByPathAsync(database.path);
     } finally {
       if (replacementMoved) {
         fs.renameSync(database.path, replacementPath);
@@ -394,15 +394,15 @@ it("drains fixture resources before retiring native handles and removing the roo
   onTestFinished,
 }) => {
   const { env } = await createSession();
-  const agentDatabase = openOAgentDatabase({ agentId, env });
-  const stateDatabase = openOStateDatabase({ env });
+  const agentDatabase = openAurotroneAgentDatabase({ agentId, env });
+  const stateDatabase = openAurotroneStateDatabase({ env });
   const snapshot = () => [
     agentDatabase.db.isOpen,
     stateDatabase.db.isOpen,
     fs.existsSync(env.AUROTRONE_STATE_DIR),
   ];
   const closingSnapshots: boolean[][] = [];
-  registerOAgentDatabaseAsyncResource({
+  registerAurotroneAgentDatabaseAsyncResource({
     agentId,
     path: agentDatabase.path,
     revoke: () => {},
@@ -563,7 +563,7 @@ it("rewinds a long transcript without scanning its navigation", async () => {
   const { env, scope, params } = await createSession();
   await seedDegradedCompaction(scope, env.AUROTRONE_STATE_DIR as string);
   await seedLongOffPathBranch(scope, env.AUROTRONE_STATE_DIR as string);
-  const database = openOAgentDatabase({ agentId, env });
+  const database = openAurotroneAgentDatabase({ agentId, env });
   const entry = readEntry(scope);
   assert(entry);
 
@@ -692,7 +692,7 @@ it("switches to history with an oversized compaction whose stored byte count is 
     message: { role: "assistant", content: "retained answer" },
     now: now + 1_000,
   });
-  runOAgentWriteTransaction(
+  runAurotroneAgentWriteTransaction(
     ({ db }) =>
       db
         .prepare(

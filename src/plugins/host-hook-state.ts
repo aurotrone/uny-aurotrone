@@ -4,7 +4,7 @@ import { normalizeOptionalString } from "@aurotrone/normalization-core/string-co
 import type { SessionEntry } from "../config/sessions.js";
 import { readResolvedSessionEntryInWorker } from "../config/sessions/session-accessor.entry.js";
 import { updateResolvedSessionEntry } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { resolvePromptInjectionAllowed } from "./hook-policy-decisions.js";
 import {
@@ -62,7 +62,7 @@ function isExpired(entry: unknown, now: number) {
 }
 
 export async function enqueuePluginNextTurnInjection(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   pluginId: string;
   pluginName?: string;
   injection: PluginNextTurnInjection;
@@ -178,7 +178,7 @@ async function drainPluginNextTurnInjections(
 }
 
 export async function drainPluginNextTurnInjectionContext(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionKey?: string;
   agentId?: string;
 }): Promise<PluginAgentTurnPrepareResult & { queuedInjections: PluginNextTurnInjectionRecord[] }> {
@@ -190,7 +190,7 @@ export async function drainPluginNextTurnInjectionContext(params: {
 }
 
 export async function getPluginSessionExtensionState(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   pluginId: string;
   sessionKey?: string;
   agentId?: string;
@@ -210,7 +210,7 @@ export async function getPluginSessionExtensionState(params: {
 }
 
 export async function patchPluginSessionExtension(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionKey: string;
   agentId?: string;
   pluginId: string;

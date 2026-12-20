@@ -91,7 +91,7 @@ export function AgentScopeControl(params: AgentScopeParams) {
     <Show when={selection()}>
       {(control) => (
         <div class="agent-scope-control">
-          <o-agent-select
+          <aurotrone-agent-select
             prop:disabled={false}
             prop:options={control().options}
             prop:value={control().selected}

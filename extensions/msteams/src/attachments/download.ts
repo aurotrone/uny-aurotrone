@@ -1,13 +1,13 @@
 import { lookup } from "node:dns/promises";
-import { coerceErrorMessage } from "o/plugin-sdk/error-runtime";
-import { resolveRequestUrl } from "o/plugin-sdk/request-url";
-import { isHttpsUrlAllowedByHostnameSuffixAllowlist as isUrlAllowed } from "o/plugin-sdk/ssrf-policy";
+import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { resolveRequestUrl } from "aurotrone/plugin-sdk/request-url";
+import { isHttpsUrlAllowedByHostnameSuffixAllowlist as isUrlAllowed } from "aurotrone/plugin-sdk/ssrf-policy";
 import {
   isRecord,
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { isGraphHost } from "../microsoft-hosts.js";
 import {
   resolveMSTeamsRequestTimeoutMs,

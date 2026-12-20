@@ -26,13 +26,13 @@ vi.mock("../../infra/device-identity-async.js", async (importOriginal) => ({
 function copilotClient(caps: string[] = []): NonNullable<Client> {
   return {
     connId: "copilot",
-    pairedClientId: "o-browser-copilot",
+    pairedClientId: "aurotrone-browser-copilot",
     connect: {
       role: "operator",
       scopes: ["operator.read", "operator.write"],
       caps,
       client: {
-        id: "o-browser-copilot",
+        id: "aurotrone-browser-copilot",
         version: "test",
         platform: "chrome",
         mode: "ui",
@@ -131,7 +131,7 @@ async function normalizeValue(
 
 function humanClient(): NonNullable<Client> {
   const client = copilotClient();
-  client.connect.client.id = "o-control-ui";
+  client.connect.client.id = "aurotrone-control-ui";
   client.authenticatedUserProfile = {
     profileId: "alice",
     displayName: "Alice",
@@ -141,7 +141,7 @@ function humanClient(): NonNullable<Client> {
   return client;
 }
 
-it.each(["o-control-ui", "o-macos"] as const)(
+it.each(["aurotrone-control-ui", "aurotrone-macos"] as const)(
   "accepts the embedded Control UI reconnect envelope from %s",
   async (id) => {
     const client = humanClient();
@@ -159,7 +159,7 @@ it.each(["o-control-ui", "o-macos"] as const)(
 
 it("rejects reconnect metadata from a native client outside UI mode", async () => {
   const client = humanClient();
-  client.connect.client.id = "o-macos";
+  client.connect.client.id = "aurotrone-macos";
   client.connect.client.mode = "backend";
   expect(await normalize({ __controlUiReconnectResume: true }, client)).toMatchObject({
     ok: false,
@@ -235,7 +235,7 @@ it("replays a goal-mode send whose identity was persisted by the stable release"
     role: "user",
     content: "Fresh objective",
     timestamp: 1,
-    __o: { chatRequestIdentity: stableIdentity },
+    __aurotrone: { chatRequestIdentity: stableIdentity },
   } as unknown as ChatSendRetryComparison["submitted"];
   expect(
     compareChatSendSubmittedInput(value, session, {
@@ -395,7 +395,7 @@ it("keeps ordinary typed @names inert and fingerprints only explicit selections"
   expect(first.requestIdentity).toBe((await fingerprint("alex-one")).requestIdentity);
 });
 
-it.each(["o-macos", "o-linux", "o-ios", "o-android"] as const)(
+it.each(["aurotrone-macos", "aurotrone-linux", "aurotrone-ios", "aurotrone-android"] as const)(
   "accepts signed-in native UI mention input from %s",
   async (id) => {
     const client = humanClient();
@@ -551,7 +551,7 @@ it.each([
     if (identity === "unpaired") {
       client.pairedClientId = undefined;
     } else if (identity === "wrong client") {
-      client.connect.client.id = "o-control-ui";
+      client.connect.client.id = "aurotrone-control-ui";
     }
     const params = bindings === undefined ? {} : { toolBindings: bindings };
     if (error) {
@@ -593,8 +593,8 @@ it("retains App attachment receipts without changing model text and binds them t
 it.each([
   [undefined, "off", false],
   ["other-tool", "off", false],
-  ["o_agent_consult", undefined, false],
-  ["o_agent_consult", "off", true],
+  ["aurotrone_agent_consult", undefined, false],
+  ["aurotrone_agent_consult", "off", true],
 ] as const)(
   "normalizes only explicit trusted Talk preferences (%s, %s)",
   async (sourceTool, thinking, expected) => {

@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 
 vi.mock("../../../agents/model-auth-availability.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../../agents/model-auth-availability.js")>()),
-  createModelAuthAvailabilityResolver: (params: { cfg: OConfig }) => ({
+  createModelAuthAvailabilityResolver: (params: { cfg: AurotroneConfig }) => ({
     evaluateRuntimeModelAuth: (
       provider: string,
       ref: { modelId?: string; pinnedProfileId?: string },
@@ -42,7 +42,7 @@ vi.mock("../../../agents/auth-profiles/store-runtime.js", async (importOriginal)
 const { collectModelBillingRouteMigrationWarnings } =
   await import("./model-billing-route-migration.js");
 
-const withRuntime = (runtime: string): OConfig => ({
+const withRuntime = (runtime: string): AurotroneConfig => ({
   agents: {
     defaults: {
       model: "anthropic/claude-opus-4-6",
@@ -83,7 +83,7 @@ describe("collectModelBillingRouteMigrationWarnings with CLI runtimes", () => {
 });
 
 it("classifies AWS SDK credentials as metered", async () => {
-  const withProfile = (profile: string): OConfig => ({
+  const withProfile = (profile: string): AurotroneConfig => ({
     agents: { defaults: { model: `anthropic/claude-opus-4-6@${profile}` }, entries: { main: {} } },
   });
   expect(

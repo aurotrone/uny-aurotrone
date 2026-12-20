@@ -9,10 +9,10 @@ import {
 import type { PreparedSqliteReadOnlyLocation } from "../infra/sqlite-readonly-location.types.js";
 import type { DatabasePathIdentity } from "../infra/sqlite-worker-identity.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "./o-state-db-contract.js";
+import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "./aurotrone-state-db-contract.js";
 
 export const artifactPreservingReads = resolveGlobalSingleton(
-  Symbol.for("o.artifactPreservingStateReads"),
+  Symbol.for("aurotrone.artifactPreservingStateReads"),
   () =>
     new AsyncLocalStorage<
       | {
@@ -29,7 +29,7 @@ export const artifactPreservingReads = resolveGlobalSingleton(
 );
 
 const liveStateReads = resolveGlobalSingleton(
-  Symbol.for("o.liveStateReads"),
+  Symbol.for("aurotrone.liveStateReads"),
   () => new AsyncLocalStorage<"runtime" | "startup-config">(),
 );
 

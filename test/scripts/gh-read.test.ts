@@ -30,15 +30,15 @@ describe("gh-read helpers", () => {
   afterEach(() => vi.useRealTimers());
 
   it("finds repo from gh args", () => {
-    expect(parseRepoArg(["pr", "view", "42", "-R", "o/o"])).toBe("o/o");
-    expect(parseRepoArg(["run", "list", "--repo=o/docs"])).toBe("o/docs");
+    expect(parseRepoArg(["pr", "view", "42", "-R", "aurotrone/aurotrone"])).toBe("aurotrone/aurotrone");
+    expect(parseRepoArg(["run", "list", "--repo=aurotrone/docs"])).toBe("aurotrone/docs");
     expect(parseRepoArg(["pr", "view", "42"])).toBeNull();
   });
 
   it("normalizes repo strings from common git formats", () => {
-    expect(normalizeRepo("o/o")).toBe("o/o");
-    expect(normalizeRepo("github.com/aurotrone/aurotrone")).toBe("o/o");
-    expect(normalizeRepo("https://gitlab.com/o/o.git")).toBeNull();
+    expect(normalizeRepo("aurotrone/aurotrone")).toBe("aurotrone/aurotrone");
+    expect(normalizeRepo("github.com/aurotrone/aurotrone")).toBe("aurotrone/aurotrone");
+    expect(normalizeRepo("https://gitlab.com/aurotrone/aurotrone.git")).toBeNull();
   });
 
   it("builds a read-only permission subset from granted permissions", () => {
@@ -63,7 +63,7 @@ describe("gh-read helpers", () => {
   });
 
   it("bounds GitHub App private key files", () => {
-    const privateKeyPath = path.join(tempDirs.make("o-gh-read-key-"), "app.pem");
+    const privateKeyPath = path.join(tempDirs.make("aurotrone-gh-read-key-"), "app.pem");
     writeFileSync(privateKeyPath, "x".repeat(64 * 1024));
     expect(readGitHubAppPrivateKey(privateKeyPath)).toHaveLength(64 * 1024);
     writeFileSync(privateKeyPath, "x".repeat(64 * 1024 + 1));

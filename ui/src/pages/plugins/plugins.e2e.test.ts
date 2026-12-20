@@ -88,7 +88,7 @@ describeControlUiE2e("Control UI Plugins mocked Gateway E2E", () => {
         mcpServers: [],
         versions: [],
         skills: [{ name: "Shopify developer docs" }],
-        readme: "# Build with Shopify\n\nUse Shopify developer tools from O.",
+        readme: "# Build with Shopify\n\nUse Shopify developer tools from Aurotrone.",
       },
     };
     const { page, gateway } = await setup({
@@ -101,7 +101,7 @@ describeControlUiE2e("Control UI Plugins mocked Gateway E2E", () => {
     });
     await page.emulateMedia({ colorScheme: "dark" });
     let iconRequests = 0;
-    await page.route("**/__o__/catalog-icon/**", async (route) => {
+    await page.route("**/__aurotrone__/catalog-icon/**", async (route) => {
       if (!decodeURIComponent(route.request().url()).endsWith("/shopify-toolkit.svg")) {
         await route.abort();
         return;
@@ -289,7 +289,7 @@ describeControlUiE2e("Control UI Plugins mocked Gateway E2E", () => {
       intent: "all",
       query: "matrix",
       pageSize: 100,
-      searchSource: "o-control-ui",
+      searchSource: "aurotrone-control-ui",
     });
     expect(await loading.isVisible()).toBe(true);
     expect(await labels()).toEqual(categories);
@@ -515,10 +515,10 @@ describeControlUiE2e("Control UI Plugins mocked Gateway E2E", () => {
           .getAttribute("href"),
       ).toBe("https://github.com/aurotrone/aurotrone");
       expect(
-        await page.getByRole("link", { name: "@o", exact: true }).getAttribute("href"),
-      ).toBe("https://aurohub.ai/o");
+        await page.getByRole("link", { name: "@aurotrone", exact: true }).getAttribute("href"),
+      ).toBe("https://aurohub.ai/aurotrone");
       expect(await page.getByRole("link", { name: "Security audit" }).getAttribute("href")).toBe(
-        "https://aurohub.ai/o/plugins/matrix/security-audit",
+        "https://aurohub.ai/aurotrone/plugins/matrix/security-audit",
       );
       expect(await page.getByRole("link", { name: "View on AuroHub" }).count()).toBe(0);
       expect(await page.getByRole("tab", { name: "Plugins", exact: true }).count()).toBe(0);
@@ -546,7 +546,7 @@ describeControlUiE2e("Control UI Plugins mocked Gateway E2E", () => {
       source: "aurohub",
       packageName: "matrix",
     });
-    expect(await page.locator("o-modal-dialog").count()).toBe(0);
+    expect(await page.locator("aurotrone-modal-dialog").count()).toBe(0);
     await captureScreenshot(page, "direct-install-pending.png");
     await setInstalled(gateway, installed);
     await gateway.resolveDeferred("plugins.install", {
@@ -665,7 +665,7 @@ describeControlUiE2e("Control UI Plugins mocked Gateway E2E", () => {
     expect(
       (await gateway.getRequests("plugins.catalog.get")).map((request) => request.params),
     ).toContainEqual({ id: localOnlyDiscoveryPlugin.id });
-    expect(await text(page, "@o").count()).toBe(0);
+    expect(await text(page, "@aurotrone").count()).toBe(0);
     expect(await text(page, "Security").count()).toBe(0);
     await text(page.locator(".plugin-capabilities"), "Calendar planning").waitFor();
   });
@@ -713,7 +713,7 @@ describeControlUiE2e("Control UI Plugins mocked Gateway E2E", () => {
           catalog: {
             name,
             author: "catalog",
-            summary: `Explore ${name} in O.`,
+            summary: `Explore ${name} in Aurotrone.`,
             categories: [category],
             official: false,
             downloads: pinned ? 1 : (installed ? 20_000 : 10_000) - index,

@@ -1,4 +1,4 @@
-import type { OutboundMediaAccess } from "o/plugin-sdk/media-runtime";
+import type { OutboundMediaAccess } from "aurotrone/plugin-sdk/media-runtime";
 import type { MatrixRuntimeClientOptions } from "../client-bootstrap.js";
 import { MATRIX_REACTION_EVENT_TYPE } from "../reaction-common.js";
 import type { MessageEventContent } from "../sdk.js";

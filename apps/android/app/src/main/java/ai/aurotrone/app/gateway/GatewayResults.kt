@@ -1,4 +1,4 @@
-package ai.o.app.gateway
+package ai.aurotrone.app.gateway
 
 /**
  * Structured gateway error details, preserved for reconnect, authorization, and UI decisions.

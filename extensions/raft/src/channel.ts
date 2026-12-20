@@ -1,11 +1,11 @@
-import { describeAccountSnapshot } from "o/plugin-sdk/account-helpers";
-import { createChatChannelPlugin, type ChannelPlugin } from "o/plugin-sdk/channel-core";
-import { detectBinary } from "o/plugin-sdk/setup-tools";
+import { describeAccountSnapshot } from "aurotrone/plugin-sdk/account-helpers";
+import { createChatChannelPlugin, type ChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
+import { detectBinary } from "aurotrone/plugin-sdk/setup-tools";
 import {
   buildBaseChannelStatusSummary,
   createComputedAccountStatusAdapter,
   createDefaultChannelRuntimeState,
-} from "o/plugin-sdk/status-helpers";
+} from "aurotrone/plugin-sdk/status-helpers";
 import { RAFT_CHANNEL_ID, type ResolvedRaftAccount } from "./accounts.js";
 import { raftChannelConfigSchema } from "./config-schema.js";
 import { startRaftGatewayAccount } from "./gateway.js";

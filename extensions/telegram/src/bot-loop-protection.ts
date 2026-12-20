@@ -1,6 +1,6 @@
 import type { Message } from "grammy/types";
-import type { ChannelBotLoopProtectionFacts } from "o/plugin-sdk/channel-inbound";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { ChannelBotLoopProtectionFacts } from "aurotrone/plugin-sdk/channel-inbound";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 
 function isOtherBotAuthor(msg: Message, botUserId: number): boolean {
   const sender = msg.from;
@@ -15,7 +15,7 @@ function isOtherBotAuthor(msg: Message, botUserId: number): boolean {
 }
 
 export function resolveTelegramBotLoopProtection(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
   msg: Message;
   botUserId: number | undefined;

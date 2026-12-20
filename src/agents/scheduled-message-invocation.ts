@@ -1,5 +1,5 @@
 import { getRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { logWarn } from "../logger.js";
 import { getPluginToolMeta } from "../plugins/tool-metadata.js";
 import type { AnyAgentTool } from "./agent-tools.types.js";
@@ -16,10 +16,10 @@ import { applyToolPolicyPipeline, type ToolPolicyFilterEvent } from "./tool-poli
 import type { DeclaredToolAllowlistContext } from "./tool-policy.js";
 
 export function createScheduledMessageInvocationAdmission(params: {
-  config?: OConfig;
-  isAllowed: (config: OConfig) => boolean;
-}): () => OConfig {
-  let cached: { config: OConfig; allowed: boolean } | undefined;
+  config?: AurotroneConfig;
+  isAllowed: (config: AurotroneConfig) => boolean;
+}): () => AurotroneConfig {
+  let cached: { config: AurotroneConfig; allowed: boolean } | undefined;
   return () => {
     const config = getRuntimeConfigSnapshot() ?? params.config;
     if (!config) {
@@ -36,7 +36,7 @@ export function createScheduledMessageInvocationAdmission(params: {
 }
 
 export function createEmbeddedMessageInvocationPolicy(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   capabilityProfile: ResolvedConversationCapabilityProfile;
   runtimeProfileAlsoAllow: string[];
   toolSearchControlAllowlist: string[];

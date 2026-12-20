@@ -11,7 +11,7 @@ const DEFAULT_GIT_TIMEOUT_MS = 60_000;
 const MAX_GIT_TIMEOUT_MS = 10 * 60_000;
 const GIT_TIMEOUT_ENV = "AUROTRONE_RELEASE_METADATA_GIT_TIMEOUT_MS";
 
-const VERSION_ONLY_TEXT_PATHS = new Set(["apps/macos/Sources/O/Resources/Info.plist"]);
+const VERSION_ONLY_TEXT_PATHS = new Set(["apps/macos/Sources/Aurotrone/Resources/Info.plist"]);
 
 function normalizePath(input: string) {
   return input

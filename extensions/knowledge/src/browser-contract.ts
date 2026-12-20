@@ -1,4 +1,4 @@
-import type { FeatureClientContract } from "o/plugin-sdk/feature-contract";
+import type { FeatureClientContract } from "aurotrone/plugin-sdk/feature-contract";
 import type { FullOutputContract } from "./contract.js";
 
 export const browserContract = {

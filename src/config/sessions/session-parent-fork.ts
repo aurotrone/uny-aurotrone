@@ -5,9 +5,9 @@ import { retainSqliteWorkerErrorCode } from "../../infra/sqlite-worker-contract.
 import { readDatabasePathIdentity } from "../../infra/sqlite-worker-identity.js";
 import { getChildLogger } from "../../logging/logger.js";
 import { parseAgentSessionKey } from "../../routing/session-key.js";
-import type { AgentDatabaseRegistryChange } from "../../state/o-agent-db-contract.js";
-import { toAgentExecutionConstraints } from "../../state/o-agent-execution-scope.js";
-import { captureOAgentDatabaseExecutionAsync } from "../../state/o-agent-execution.js";
+import type { AgentDatabaseRegistryChange } from "../../state/aurotrone-agent-db-contract.js";
+import { toAgentExecutionConstraints } from "../../state/aurotrone-agent-execution-scope.js";
+import { captureAurotroneAgentDatabaseExecutionAsync } from "../../state/aurotrone-agent-execution.js";
 import { forkCliSessionBindings } from "./cli-session-binding.js";
 import { createSessionIdentityResultPublisher } from "./session-accessor.sqlite-identity.js";
 import { withSessionEntryWorker } from "./session-accessor.sqlite-replacement-worker.js";
@@ -176,7 +176,7 @@ async function captureForkWorker(
   identity: Awaited<ReturnType<typeof readDatabasePathIdentity>>,
 ) {
   const database = { ...toDatabaseOptions(scope), path: scope.path };
-  const execution = await captureOAgentDatabaseExecutionAsync(
+  const execution = await captureAurotroneAgentDatabaseExecutionAsync(
     database,
     toAgentExecutionConstraints(identity),
   );

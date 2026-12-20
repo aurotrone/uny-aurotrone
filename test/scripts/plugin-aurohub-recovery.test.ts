@@ -172,20 +172,20 @@ const transactions = {
   schemaVersion: 1,
   identity: {
     version: 2,
-    repository: "o/o",
+    repository: "aurotrone/aurotrone",
     workflow: ".github/workflows/plugin-aurohub-release.yml",
     runId: "20",
     runAttempt: "1",
     ref: "release-publish/aaaaaaaaaaaa-10",
     fullRef: "refs/tags/release-publish/aaaaaaaaaaaa-10",
     sha: "a".repeat(40),
-    candidateRepository: "o/o",
+    candidateRepository: "aurotrone/aurotrone",
     candidateSha: "b".repeat(40),
     toolingRef: "release-publish/aaaaaaaaaaaa-10",
     toolingFullRef: "refs/tags/release-publish/aaaaaaaaaaaa-10",
     toolingSha: "a".repeat(40),
-    parentRepository: "o/o",
-    parentWorkflow: ".github/workflows/o-release-publish.yml",
+    parentRepository: "aurotrone/aurotrone",
+    parentWorkflow: ".github/workflows/aurotrone-release-publish.yml",
     parentRunId: "10",
     parentRunAttempt: "1",
   },
@@ -213,8 +213,8 @@ describe("sealed AuroHub recovery manifest", () => {
     writeFileSync(
       runPath,
       JSON.stringify({
-        repository: { full_name: "o/o" },
-        head_repository: { full_name: "o/o" },
+        repository: { full_name: "aurotrone/aurotrone" },
+        head_repository: { full_name: "aurotrone/aurotrone" },
         id: 20,
         run_attempt: 1,
         path: transactions.identity.workflow,
@@ -920,7 +920,7 @@ describe("sealed AuroHub recovery manifest", () => {
       "plugin-aurohub-recovery.mjs execute",
     );
 
-    const release = workflow("o-release-publish");
+    const release = workflow("aurotrone-release-publish");
     const cleanup = release.cleanup_aurohub.steps;
     const download = "Download sealed recovery manifest before cancellation";
     before(cleanup, download, "Cancel unfinished AuroHub children");
@@ -929,7 +929,7 @@ describe("sealed AuroHub recovery manifest", () => {
     expect(release).not.toHaveProperty("verify_aurohub_publication");
 
     const child = workflow("plugin-aurohub-release").seal_aurohub_recovery_manifest.steps;
-    expect(child.at(-1).with.name).toContain("o-aurohub-recovery-manifest-");
+    expect(child.at(-1).with.name).toContain("aurotrone-aurohub-recovery-manifest-");
     expect(named(child, "Download package publication receipts")["continue-on-error"]).toBe(true);
   });
 });

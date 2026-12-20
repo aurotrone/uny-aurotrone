@@ -2,7 +2,7 @@ import {
   resolveAgentConfig,
   resolveDefaultModelForAgent,
   resolveThinkingDefaultWithRuntimeCatalog,
-} from "o/plugin-sdk/agent-runtime";
+} from "aurotrone/plugin-sdk/agent-runtime";
 import {
   buildCommandTextFromArgs,
   canResolveCommandArgMenu,
@@ -14,15 +14,15 @@ import {
   resolveEffectiveAgentRuntime,
   resolveFastModeState,
   resolveStoredModelOverrideAsync,
-} from "o/plugin-sdk/command-auth-native";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { loadCommandArgMenuModelCatalog } from "o/plugin-sdk/native-command-registry";
+} from "aurotrone/plugin-sdk/command-auth-native";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { loadCommandArgMenuModelCatalog } from "aurotrone/plugin-sdk/native-command-registry";
 import {
   getSessionEntryAsync,
   resolveStorePath,
   type SessionEntry,
-} from "o/plugin-sdk/session-store-runtime";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/session-store-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { withTelegramApiErrorLogging } from "./api-logging.js";
 import {
   prepareTelegramCommandDispatch,
@@ -41,7 +41,7 @@ type TelegramCommandMenuModelContext = {
 };
 
 async function resolveTelegramCommandMenuModelContext(
-  params: { cfg: OConfig; agentId: string; sessionKey: string },
+  params: { cfg: AurotroneConfig; agentId: string; sessionKey: string },
   mode: "menu" | "fast" = "menu",
 ): Promise<TelegramCommandMenuModelContext> {
   const fastDefault = mode === "fast" ? resolveDefaultModelForAgent(params) : undefined;

@@ -1,12 +1,12 @@
 import type { Bot } from "grammy";
 import type { Message } from "grammy/types";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   normalizeSessionDeliveryState,
   resolveStorePath,
   upsertSessionEntry,
-} from "o/plugin-sdk/session-store-runtime";
-import { appendSessionTranscriptMessageByIdentity } from "o/plugin-sdk/session-transcript-runtime";
+} from "aurotrone/plugin-sdk/session-store-runtime";
+import { appendSessionTranscriptMessageByIdentity } from "aurotrone/plugin-sdk/session-transcript-runtime";
 import { assert, beforeEach, expect, it } from "vitest";
 import {
   apiCalls,
@@ -25,7 +25,7 @@ import { resetTelegramMessageCacheForTest } from "./runtime.test-support.js";
 
 const group = { id: -10042, type: "group", title: "Ops" } as const;
 let updateId = 30000;
-let cfg: OConfig;
+let cfg: AurotroneConfig;
 let storePath: string;
 beforeEach(() => {
   storePath = resolveStorePath(undefined, { agentId: "main" });
@@ -107,7 +107,7 @@ function expectContextMessages(...messages: Array<Record<string, unknown>>) {
 }
 
 function mention(reply_to_message?: ReturnType<typeof reply>) {
-  return message("@o_bot summarize", {
+  return message("@aurotrone_bot summarize", {
     chat: group,
     entities: [{ type: "mention", offset: 0, length: 13 }],
     reply_to_message,
@@ -182,7 +182,7 @@ it("attaches photos the sender posted just before a separate mention", async () 
   expect(downloads()).toEqual([]);
 
   await receive(bot, {
-    message: message("@o_bot how do these look", {
+    message: message("@aurotrone_bot how do these look", {
       chat: group,
       date: now,
       entities: [{ type: "mention", offset: 0, length: 13 }],

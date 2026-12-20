@@ -9,10 +9,10 @@ import {
   type SqliteWorkerOperationAdmission,
 } from "../../infra/sqlite-worker-operation-admission.js";
 import type { SqliteWorkerOperationSettlement } from "../../infra/sqlite-worker-operation-settlement.js";
-import { withOStateLeasesWorkerAdmission } from "../../state/o-state-lease-worker-owner.js";
-import type { OStateWorkerContext } from "../../state/o-state-worker-context.types.js";
-import type { OStateWorkerOperations } from "../../state/o-state-worker-contract.js";
-import type { DomainScope } from "../../state/o-state-worker-store.types.js";
+import { withAurotroneStateLeasesWorkerAdmission } from "../../state/aurotrone-state-lease-worker-owner.js";
+import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
+import type { AurotroneStateWorkerOperations } from "../../state/aurotrone-state-worker-contract.js";
+import type { DomainScope } from "../../state/aurotrone-state-worker-store.types.js";
 import {
   installWorkspaceFilesystemEvidence,
   type WorkspaceFilesystemEvidence,
@@ -38,7 +38,7 @@ import {
 import type { WorktreeRegistryPredicate, WorktreeWorkerAuthority } from "./types.js";
 
 export async function runWorktreeRegistryCommand<T>(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   execute: (scope: DomainScope) => Promise<T>,
   options: {
     unknownMessage: string;
@@ -56,10 +56,10 @@ export async function runWorktreeRegistryCommand<T>(
   let admission: SqliteWorkerOperationAdmission | undefined;
   let result: { value: T } | { error: unknown };
   try {
-    const { runOStateWorkerOperation } =
-      await import("../../state/o-state-worker-store.js");
+    const { runAurotroneStateWorkerOperation } =
+      await import("../../state/aurotrone-state-worker-store.js");
     result = {
-      value: await runOStateWorkerOperation(context, execute, {
+      value: await runAurotroneStateWorkerOperation(context, execute, {
         signal: options.signal,
         assertCurrent: options.assertCurrent,
         createAdmission: withWorktreeRegistryPublication((operation) => {
@@ -108,7 +108,7 @@ export async function runWorktreeRegistryCommand<T>(
 }
 
 type RunEndCommands = Pick<
-  OStateWorkerOperations,
+  AurotroneStateWorkerOperations,
   | "worktrees.writeProvisionedSnapshot"
   | "worktrees.claimRemoval"
   | "worktrees.finalizeRemoval"
@@ -121,7 +121,7 @@ type RunEndCommands = Pick<
   | "worktrees.recoverPending"
 >;
 type LeaseSetAdmission = Parameters<
-  Parameters<typeof withOStateLeasesWorkerAdmission>[2]
+  Parameters<typeof withAurotroneStateLeasesWorkerAdmission>[2]
 >[0];
 
 function commandChanges(
@@ -226,7 +226,7 @@ function commandChanges(
 }
 
 export function runWorktreeRunEndCommand(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   command: SqliteWorkerCommand<RunEndCommands>,
   authority: WorktreeWorkerAuthority = {},
 ): Promise<void> {
@@ -278,7 +278,7 @@ export function runWorktreeRunEndCommand(
     };
     try {
       await (leaseSet
-        ? withOStateLeasesWorkerAdmission(leaseSet.leases, leaseSet.context, execute, {
+        ? withAurotroneStateLeasesWorkerAdmission(leaseSet.leases, leaseSet.context, execute, {
             assertCurrent: () => {
               context.admission.assertCurrent();
               assertCurrent?.();

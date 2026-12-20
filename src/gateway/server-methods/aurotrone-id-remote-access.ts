@@ -1,11 +1,11 @@
-import type { Channel } from "../../../packages/o-id-protocol/src/index.js";
+import type { Channel } from "../../../packages/aurotrone-id-protocol/src/index.js";
 import { sha256HexPrefixCore } from "../../infra/crypto-digest.js";
 import { emitTrustedSecurityEvent } from "../../infra/diagnostic-events.js";
-import type { AuthorityRefusal } from "../o-id/authority-result.js";
+import type { AuthorityRefusal } from "../aurotrone-id/authority-result.js";
 import {
-  resolveOIdClientChannel,
-  resolveOIdSignInRoute,
-} from "../o-id/channel.js";
+  resolveAurotroneIdClientChannel,
+  resolveAurotroneIdSignInRoute,
+} from "../aurotrone-id/channel.js";
 import type { GatewayClient } from "./client-types.js";
 import { preparePersonalProfileAction } from "./personal-profile-authorization.js";
 import type { GatewayRequestHandlerOptions } from "./types.js";
@@ -22,15 +22,15 @@ export type RemoteAccessSetup = {
 const refusal = (code: string, detail: string): AuthorityRefusal => ({ ok: false, code, detail });
 
 const isLabsOn = (opts: Pick<GatewayRequestHandlerOptions, "context">) =>
-  opts.context.getRuntimeConfig().gateway?.oId?.enabled === true;
+  opts.context.getRuntimeConfig().gateway?.aurotroneId?.enabled === true;
 
 export function resolveRemoteAccessSetupRoute(
   client: GatewayClient | null | undefined,
 ): RemoteAccessSetupRoute | null {
-  if (resolveOIdClientChannel(client) === "local_operator") {
+  if (resolveAurotroneIdClientChannel(client) === "local_operator") {
     return "local";
   }
-  return resolveOIdSignInRoute(client) === "device" &&
+  return resolveAurotroneIdSignInRoute(client) === "device" &&
     client?.connect.scopes?.includes("operator.admin")
     ? "personal_admin"
     : null;
@@ -43,7 +43,7 @@ export async function prepareRemoteAccessSetup(
   if (route === "local") {
     return { route, channel: "local_operator", assertCurrent: () => {} };
   }
-  if (resolveOIdSignInRoute(opts.client) !== "device") {
+  if (resolveAurotroneIdSignInRoute(opts.client) !== "device") {
     return refusal(
       "not_local_operator",
       "Turn on remote access from the computer that runs this auro, or as an admin signed in through a personal sign-in such as Tailscale",
@@ -94,13 +94,13 @@ export function auditRemoteAccessSetup(
   const via =
     route === "local"
       ? "loopback"
-      : resolveOIdClientChannel(client) === "tunnel"
-        ? "o-id-tunnel"
+      : resolveAurotroneIdClientChannel(client) === "tunnel"
+        ? "aurotrone-id-tunnel"
         : (client?.authPolicy?.authMethod ?? "unknown");
   const profileId = params.setup?.profileId ?? client?.authenticatedUserProfile?.profileId;
   const user = client?.authenticatedUserId;
   const line = [
-    `o-id: remote access ${params.action} ${params.outcome}`,
+    `aurotrone-id: remote access ${params.action} ${params.outcome}`,
     params.code ? `code=${params.code}` : undefined,
     `route=${route}`,
     `via=${via}`,
@@ -116,7 +116,7 @@ export function auditRemoteAccessSetup(
   }
   emitTrustedSecurityEvent({
     category: "auth",
-    action: `o_id.remote_access.${params.action}`,
+    action: `aurotrone_id.remote_access.${params.action}`,
     outcome: params.outcome,
     severity: params.outcome === "success" ? "medium" : "low",
     actor: {
@@ -125,13 +125,13 @@ export function auditRemoteAccessSetup(
       channel: via,
       ...(route === "personal_admin" ? { role: "admin" } : {}),
     },
-    target: { kind: "gateway", name: "o-id" },
+    target: { kind: "gateway", name: "aurotrone-id" },
     policy: {
-      id: "o_id.remote_access_setup",
+      id: "aurotrone_id.remote_access_setup",
       decision: params.outcome === "denied" ? "deny" : "allow",
       ...(params.code ? { reason: params.code } : {}),
     },
-    control: { id: "o_id.root_ceremony", family: "authorization" },
+    control: { id: "aurotrone_id.root_ceremony", family: "authorization" },
     attributes: { route },
   });
 }

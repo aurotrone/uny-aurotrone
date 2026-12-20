@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { AsyncLocalStorage } from "node:async_hooks";
 import type { Worker } from "node:worker_threads";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { collectForRetentionCheck } from "../test-utils/retention.js";
-import { withOStateLease } from "./o-state-lease.js";
+import { withAurotroneStateLease } from "./aurotrone-state-lease.js";
 
 const callerScope = new AsyncLocalStorage<object>();
-type LeaseOptions = Parameters<typeof withOStateLease>[0];
+type LeaseOptions = Parameters<typeof withAurotroneStateLease>[0];
 
 async function captureCompletedLease(options: LeaseOptions) {
   let caller: object | undefined = { label: "previous gateway generation" };
@@ -18,7 +18,7 @@ async function captureCompletedLease(options: LeaseOptions) {
   process.once("worker", observeWorker);
   try {
     const retained = await callerScope.run(caller, () =>
-      withOStateLease(options, async (lease) => {
+      withAurotroneStateLease(options, async (lease) => {
         if (options.heartbeat === "worker") {
           assert.ok(lease.assertOwnedAsync);
           await lease.assertOwnedAsync();
@@ -37,7 +37,7 @@ async function captureCompletedLease(options: LeaseOptions) {
   }
 }
 
-await withOTestState({ label: "lease-retention" }, async (state) => {
+await withAurotroneTestState({ label: "lease-retention" }, async (state) => {
   const options: LeaseOptions = {
     scope: "core:test-retention",
     key: "generation",
@@ -49,7 +49,7 @@ await withOTestState({ label: "lease-retention" }, async (state) => {
   assert.ok(scenario === "completed" || scenario === "completed-worker", `Unknown: ${scenario}`);
   const workerHeartbeat = scenario === "completed-worker";
   if (workerHeartbeat) {
-    await withOStateLease(options, async (lease) => lease.assertOwned());
+    await withAurotroneStateLease(options, async (lease) => lease.assertOwned());
   }
   const { reference, worker, lease, timer } = await captureCompletedLease({
     ...options,
@@ -67,7 +67,7 @@ await withOTestState({ label: "lease-retention" }, async (state) => {
       assert.ok(lease.assertOwnedAsync);
       await assert.rejects(lease.assertOwnedAsync(), { code: "AUROTRONE_STATE_LEASE_LOST" });
     }
-    await withOStateLease(options, async (next) => next.assertOwned());
+    await withAurotroneStateLease(options, async (next) => next.assertOwned());
   } finally {
     clearInterval(timer);
   }

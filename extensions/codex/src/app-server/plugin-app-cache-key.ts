@@ -1,7 +1,7 @@
 import { createRequire } from "node:module";
-import { AUROTRONE_VERSION } from "o/plugin-sdk/agent-harness-registration";
-import { readPluginPackageVersion } from "o/plugin-sdk/extension-shared";
-import { sha256Hex } from "o/plugin-sdk/node-crypto-runtime";
+import { AUROTRONE_VERSION } from "aurotrone/plugin-sdk/agent-harness-registration";
+import { readPluginPackageVersion } from "aurotrone/plugin-sdk/extension-shared";
+import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
 import {
   buildCodexAppInventoryCacheKey,
   type CodexAppInventoryCacheKeyInput,

@@ -27,8 +27,8 @@ import {
   readTaskPublicationReceipts,
   type TaskPublicationRead,
 } from "./github-publication-task-reads.worker.js";
-import { tableExists } from "./o-state-db-schema-helpers.js";
-import type { DB } from "./o-state-db.generated.js";
+import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
+import type { DB } from "./aurotrone-state-db.generated.js";
 import type { WorkerOperationHandlers } from "./worker-operation-registry.js";
 
 function unfinishedPublicationSessionKeys(db: EngineConnection): string[] {

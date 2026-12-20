@@ -1,4 +1,4 @@
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import { resolveStateDir } from "../state-dir.js";
 import { captureMemoryExactSessionReader } from "./session-accessor.memory-exact-read.js";
 import {
@@ -37,7 +37,7 @@ export function prepareSessionEntryPresenceRead(input: SessionAccessScope): Read
   const storePath = resolveSessionStorePathForScope({ ...input, env });
   const resolved = resolveSqliteScope({ ...input, storePath, env });
   const options = toDatabaseOptions(resolved);
-  const databasePath = resolveOAgentSqlitePath(options);
+  const databasePath = resolveAurotroneAgentSqlitePath(options);
   const scope: SessionRowPresenceWorkerInput["scope"] = {
     agentId: resolved.agentId,
     sessionKey: resolved.sessionKey,

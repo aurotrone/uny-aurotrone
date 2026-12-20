@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import {
   canonicalizeMainSessionAlias,
   resolveMainSessionKey,
@@ -9,14 +9,14 @@ import { resolveCronAgentSessionKey } from "../cron/isolated-agent/session-key.j
 import { resolveSessionStoreKey } from "../gateway/session-store-key.js";
 import { normalizeMainKey } from "../routing/session-key.js";
 
-function makeNonDefaultAgentCfg(): OConfig {
+function makeNonDefaultAgentCfg(): AurotroneConfig {
   return {
     session: { mainKey: "work", scope: "per-sender" },
     agents: { entries: { ops: {} } },
-  } as OConfig;
+  } as AurotroneConfig;
 }
 
-function resolveWriteKey(cfg: OConfig, agentId = "ops", from = "+1234567890") {
+function resolveWriteKey(cfg: AurotroneConfig, agentId = "ops", from = "+1234567890") {
   return canonicalizeMainSessionAlias({
     cfg,
     agentId,
@@ -64,7 +64,7 @@ describe("session key write/read round-trip (#29683)", () => {
     const cfg = {
       agents: { entries: { main: {} } },
       session: { scope: "per-sender" },
-    } as OConfig;
+    } as AurotroneConfig;
     const writeKey = resolveWriteKey(cfg, "main");
     expect(writeKey).toBe(resolveMainSessionKey(cfg));
     expect(writeKey).toBe("agent:main:main");

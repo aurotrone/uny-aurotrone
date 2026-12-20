@@ -1,5 +1,5 @@
 import Foundation
-import OProtocol
+import AurotroneProtocol
 
 public struct GatewayReactionAccessFacts: Sendable {
     public let routeID: UUID

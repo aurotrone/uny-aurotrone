@@ -92,7 +92,7 @@ Run a persistent, always-on Aurotrone Gateway on a Raspberry Pi. Since the Pi is
 
   <Step title="Install Aurotrone">
     ```bash
-    curl -fsSL https://o.ai/install.sh | bash -s -- --no-onboard
+    curl -fsSL https://aurotrone.ai/install.sh | bash -s -- --no-onboard
     ```
   </Step>
 
@@ -108,8 +108,8 @@ Run a persistent, always-on Aurotrone Gateway on a Raspberry Pi. Since the Pi is
   <Step title="Verify">
     ```bash
     aurotrone status
-    systemctl --user status o-gateway.service
-    journalctl --user -u o-gateway.service -f
+    systemctl --user status aurotrone-gateway.service
+    journalctl --user -u aurotrone-gateway.service -f
     ```
   </Step>
 
@@ -145,8 +145,8 @@ Run a persistent, always-on Aurotrone Gateway on a Raspberry Pi. Since the Pi is
 lower-power Pi hosts, scope the cache to that command, not the Gateway service:
 
 ```bash
-mkdir -p /var/tmp/o-compile-cache
-NODE_COMPILE_CACHE=/var/tmp/o-compile-cache aurotrone status
+mkdir -p /var/tmp/aurotrone-compile-cache
+NODE_COMPILE_CACHE=/var/tmp/aurotrone-compile-cache aurotrone status
 ```
 
 Use `/var/tmp`, not `/tmp` -- some distros clear `/tmp` on boot, which drops the warmed cache.
@@ -162,7 +162,7 @@ sudo systemctl disable bluetooth
 **systemd drop-in for host-specific startup tuning** -- The managed unit owns the generic restart policy (`Restart=always`, `RestartSec=5`). If this Pi is mostly running Aurotrone, add a service drop-in for host-specific startup settings only:
 
 ```bash
-systemctl --user edit o-gateway.service
+systemctl --user edit aurotrone-gateway.service
 ```
 
 ```ini
@@ -170,7 +170,7 @@ systemctl --user edit o-gateway.service
 TimeoutStartSec=90
 ```
 
-Then `systemctl --user daemon-reload && systemctl --user restart o-gateway.service`. On a headless Pi, also enable lingering once so the user service survives logout: `sudo loginctl enable-linger "$(whoami)"`.
+Then `systemctl --user daemon-reload && systemctl --user restart aurotrone-gateway.service`. On a headless Pi, also enable lingering once so the user service survives logout: `sudo loginctl enable-linger "$(whoami)"`.
 
 Keep `AUROTRONE_NO_RESPAWN` and `NODE_COMPILE_CACHE` out of a launcher-managed
 Gateway service environment. On affected builds, these settings can leave an
@@ -228,7 +228,7 @@ for the rollback warnings and activation sequence.
 
 **Slow performance** -- Use a USB SSD instead of an SD card. Check for CPU throttling with `vcgencmd get_throttled` (should return `0x0`).
 
-**Service will not start** -- Check logs with `journalctl --user -u o-gateway.service --no-pager -n 100` and run `aurotrone doctor --non-interactive`. If this is a headless Pi, also verify lingering is enabled: `sudo loginctl enable-linger "$(whoami)"`.
+**Service will not start** -- Check logs with `journalctl --user -u aurotrone-gateway.service --no-pager -n 100` and run `aurotrone doctor --non-interactive`. If this is a headless Pi, also verify lingering is enabled: `sudo loginctl enable-linger "$(whoami)"`.
 
 **ARM binary issues** -- If a skill fails with "exec format error", check whether the binary has an ARM64 build. Verify architecture with `uname -m` (should show `aarch64`).
 

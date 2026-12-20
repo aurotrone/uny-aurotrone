@@ -1,5 +1,5 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import {
   createQaGatewayChild,
   type QaGatewayChild,
@@ -22,7 +22,7 @@ function omitMemoryCoreEntry<T extends Record<string, unknown> | undefined>(entr
   return rest as T;
 }
 
-function prepareLiveTransportGatewayConfig(cfg: OConfig): OConfig {
+function prepareLiveTransportGatewayConfig(cfg: AurotroneConfig): AurotroneConfig {
   return {
     ...cfg,
     plugins: {
@@ -55,7 +55,7 @@ type QaLiveGatewayParams = {
     requiredPluginIds: readonly string[];
     createGatewayConfig: (params: {
       baseUrl: string;
-    }) => Pick<OConfig, "channels" | "messages">;
+    }) => Pick<AurotroneConfig, "channels" | "messages">;
   };
   transportBaseUrl: string;
   controlUiAllowedOrigins?: string[];
@@ -68,7 +68,7 @@ type QaLiveGatewayParams = {
   claudeCliAuthMode?: QaCliBackendAuthMode;
   controlUiEnabled?: boolean;
   mockAuthAgentIds?: readonly string[];
-  mutateConfig?: (cfg: OConfig) => OConfig;
+  mutateConfig?: (cfg: AurotroneConfig) => AurotroneConfig;
   runtimeEnvPatch?: NodeJS.ProcessEnv;
   mockProviderOptions?: Pick<
     QaMockOpenAiServerOptions,

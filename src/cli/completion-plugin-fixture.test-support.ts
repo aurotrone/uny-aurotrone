@@ -13,7 +13,7 @@ export async function writeCompletionPluginFixture(root: string) {
     type: "module",
     aurotrone: { extensions: ["./index.js"] },
   });
-  await writeFixtureJson(path.join(pluginDir, "o.plugin.json"), {
+  await writeFixtureJson(path.join(pluginDir, "aurotrone.plugin.json"), {
     id: "completion-options-fixture",
     configSchema: { type: "object" },
   });

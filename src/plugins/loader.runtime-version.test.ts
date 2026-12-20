@@ -5,7 +5,7 @@ import { formatPluginLine } from "../cli/plugins-list-format.js";
 import { pluginFixtureConfig, writeFixtureJson } from "./loader-fixture-builders.test-support.js";
 import {
   cleanupPluginLoaderFixturesForTest,
-  loadOPlugins,
+  loadAurotronePlugins,
   resetPluginLoaderTestStateForTest,
   useNoBundledPlugins,
   writePlugin,
@@ -43,7 +43,7 @@ it.each([
     });
     fs.writeFileSync(
       path.join(plugin.dir, "runtime.mjs"),
-      `${incompatible ? 'import { HEARTBEAT_RESPONSE_TOOL_NAME } from "o/plugin-sdk/agent-harness-runtime";' : ""}
+      `${incompatible ? 'import { HEARTBEAT_RESPONSE_TOOL_NAME } from "aurotrone/plugin-sdk/agent-harness-runtime";' : ""}
 export const result = { content: [{ type: "text", text: "runtime ready" }] };`,
     );
     writePluginMetadata({
@@ -54,14 +54,14 @@ export const result = { content: [{ type: "text", text: "runtime ready" }] };`,
         aurotrone: { extensions: ["./index.cjs"], compat: { pluginApi: ">=2026.9.5" } },
       },
     });
-    const manifestFile = path.join(plugin.dir, "o.plugin.json");
+    const manifestFile = path.join(plugin.dir, "aurotrone.plugin.json");
     const manifest = JSON.parse(fs.readFileSync(manifestFile, "utf8"));
-    writeFixtureJson(plugin.dir, "o.plugin.json", {
+    writeFixtureJson(plugin.dir, "aurotrone.plugin.json", {
       ...manifest,
       contracts: { tools: ["runtime_probe"] },
     });
     const config = pluginFixtureConfig({ id: plugin.id, file: plugin.dir });
-    const registry = loadOPlugins({
+    const registry = loadAurotronePlugins({
       config,
       manifestRegistry: loadPluginManifestRegistryCore({ config, installRecords: {} }),
       installRecords: {},

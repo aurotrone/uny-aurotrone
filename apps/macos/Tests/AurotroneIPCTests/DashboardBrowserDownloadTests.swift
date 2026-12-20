@@ -5,7 +5,7 @@ import Testing
 struct DashboardBrowserDownloadTests {
     @Test func `failed download keeps the previous file and discards partial bytes`() throws {
         let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("o-browser-download-test-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurotrone-browser-download-test-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
         let file = directory.appendingPathComponent("video.mp4")
@@ -24,7 +24,7 @@ struct DashboardBrowserDownloadTests {
     @Test(arguments: [false, true])
     func `completed download saves all bytes for a new or replaced file`(_ replacing: Bool) throws {
         let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("o-browser-download-test-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurotrone-browser-download-test-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
         let file = directory.appendingPathComponent("video.mp4")

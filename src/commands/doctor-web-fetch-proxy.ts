@@ -1,13 +1,13 @@
 import tls from "node:tls";
 import { note } from "../../packages/terminal-core/src/note.js";
 import { formatCliCommand } from "../cli/command-format.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveGatewayService } from "../daemon/service.js";
 import { hasEnvHttpProxyConfigured } from "../infra/net/proxy-env.js";
 import { probeManagedProxyLoopback } from "../infra/net/proxy/proxy-validation.js";
 import { shouldManageGatewayService } from "./doctor-service-repair-policy.js";
 
-const DIRECT_PROBE_HOST = "docs.o.ai";
+const DIRECT_PROBE_HOST = "docs.aurotrone.ai";
 const DIRECT_PROBE_PORT = 443;
 const DIRECT_PROBE_TIMEOUT_MS = 3_000;
 const HTTP_PROXY_ENV_KEYS = ["HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy"] as const;
@@ -20,7 +20,7 @@ type ProxyEnvSource = {
 };
 
 export async function noteWebFetchProxyDiagnostic(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
 }): Promise<void> {
   if (params.cfg.gateway?.mode === "remote") {

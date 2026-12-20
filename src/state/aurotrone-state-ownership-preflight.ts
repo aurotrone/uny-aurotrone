@@ -14,25 +14,25 @@ import { deferSqliteSnapshotCleanupAfterRead } from "../infra/sqlite-readonly-lo
 import { prepareSqliteReadOnlyLocation } from "../infra/sqlite-snapshot-source.js";
 import { withStateDatabaseSchemaMaintenance } from "../infra/state-database-maintenance.js";
 import { isLiveStateRead } from "./artifact-preserving-state-reads.js";
-import { getODatabaseMaintenanceScope } from "./o-state-db-async-lifecycle.js";
-import type { OStateSchemaReadAdmission } from "./o-state-db-contract.js";
-import { executeExistingOStateRead } from "./o-state-db-readonly.js";
-import { inspectOStateOwnershipWithWorker } from "./o-state-ownership-worker.js";
+import { getAurotroneDatabaseMaintenanceScope } from "./aurotrone-state-db-async-lifecycle.js";
+import type { AurotroneStateSchemaReadAdmission } from "./aurotrone-state-db-contract.js";
+import { executeExistingAurotroneStateRead } from "./aurotrone-state-db-readonly.js";
+import { inspectAurotroneStateOwnershipWithWorker } from "./aurotrone-state-ownership-worker.js";
 import {
   assertOwnershipAllowsWrite,
   inspectOwnershipThroughConnection,
   parseExternalOwnership,
-} from "./o-state-ownership.js";
+} from "./aurotrone-state-ownership.js";
 
 type StateWriteAdmissionOptions = {
   databasePath: string;
   env?: NodeJS.ProcessEnv;
   recoverOrphanedSidecars?: boolean;
   signal?: AbortSignal;
-  openStateSchemaReadAdmission?: OStateSchemaReadAdmission;
+  openStateSchemaReadAdmission?: AurotroneStateSchemaReadAdmission;
 };
 
-export function assertOStateWriteAllowedAtPath(
+export function assertAurotroneStateWriteAllowedAtPath(
   options: StateWriteAdmissionOptions,
 ): Promise<void> {
   return withPersistedStateOwnerInspection(() => assertWriteAllowed(options));
@@ -53,7 +53,7 @@ async function assertWriteAllowed(options: StateWriteAdmissionOptions): Promise<
   }
   const env = options.env ?? process.env;
   if (getDatabaseEngineInput("state")) {
-    const read = await executeExistingOStateRead(
+    const read = await executeExistingAurotroneStateRead(
       { path: databasePath, env },
       { type: "stateBootstrap.ownership", input: { pathname: databasePath } },
       { current: true, signal: options.signal },
@@ -66,10 +66,10 @@ async function assertWriteAllowed(options: StateWriteAdmissionOptions): Promise<
   if (
     !isLiveStateRead() &&
     !options.openStateSchemaReadAdmission &&
-    !getODatabaseMaintenanceScope() &&
+    !getAurotroneDatabaseMaintenanceScope() &&
     !getStateDatabaseSchemaLease(databasePath)
   ) {
-    const ownershipJson = await inspectOStateOwnershipWithWorker(
+    const ownershipJson = await inspectAurotroneStateOwnershipWithWorker(
       databasePath,
       options.signal,
     );

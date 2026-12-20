@@ -40,8 +40,8 @@ export function resolveGoogleApiClientHeaders(params: {
     (typeof process !== "undefined" && process.env?.AUROTRONE_VERSION) || packageManifest.version);
   return {
     ...hostHeaders,
-    "x-goog-api-client": hostHeaders?.["x-goog-api-client"] ?? `o/${version}`,
-    ...(params.perUserQuota ? { "User-Agent": `o/${version}` } : {}),
+    "x-goog-api-client": hostHeaders?.["x-goog-api-client"] ?? `aurotrone/${version}`,
+    ...(params.perUserQuota ? { "User-Agent": `aurotrone/${version}` } : {}),
   };
 }
 

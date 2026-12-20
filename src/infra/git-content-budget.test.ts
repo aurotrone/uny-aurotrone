@@ -80,7 +80,7 @@ it("admits summary reads ahead of queued content without starving content or exc
 it("serves summary polls while full diff workers await untracked-file preparation", async ({
   signal,
 }) => {
-  const repo = tempDirs.make("o-git-worker-summary-");
+  const repo = tempDirs.make("aurotrone-git-worker-summary-");
   await promisify(execFile)("git", ["init", "--template=", "--initial-branch=main"], {
     cwd: repo,
     env: createNestedGitEnv(),
@@ -92,7 +92,7 @@ it("serves summary polls while full diff workers await untracked-file preparatio
   const contentWorkers = resolveWorkerPoolSize("reader");
   let held = 0;
   vi.spyOn(fs, "mkdtemp").mockImplementation(async (prefix, options) => {
-    if (prefix.includes("o-git-operation-") && held < contentWorkers) {
+    if (prefix.includes("aurotrone-git-operation-") && held < contentWorkers) {
       if (++held === contentWorkers) {
         entered.resolve();
       }
@@ -232,7 +232,7 @@ it("bounds content/removal through cancellation while metadata stays responsive"
             repoFingerprint: "fixture",
             repoRoot: name,
             path: `${name}/checkout`,
-            branch: `o/${name}`,
+            branch: `aurotrone/${name}`,
             baseRef: "HEAD",
             ownerKind: "manual",
             createdAt: 1,

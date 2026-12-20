@@ -7,12 +7,12 @@ import {
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { getAdmittedSqliteSchemaFacts } from "../infra/sqlite-schema-facts.js";
 import { requestSqliteWorkerOperationAdmission } from "../infra/sqlite-worker-operation-admission.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
-import type { DB as OStateDatabase } from "../state/o-state-db.generated.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import type { DB as AurotroneStateDatabase } from "../state/aurotrone-state-db.generated.js";
 import {
-  runOStateWriteTransaction,
-  type OStateDatabaseOptions,
-} from "../state/o-state-db.js";
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabaseOptions,
+} from "../state/aurotrone-state-db.js";
 import type { NodeWorkerSupervisorIdentity } from "../worker/node-supervisor-protocol.js";
 import type {
   NodeWorkerLaunchClaim,
@@ -40,7 +40,7 @@ import type { NodeWorkerProcessIdentity } from "./node-worker-process-identity.j
 import { settleNodeWorkerActiveTurns } from "./node-worker-turn-settlement.worker.js";
 
 type NodeWorkerLaunchDatabase = Pick<
-  OStateDatabase,
+  AurotroneStateDatabase,
   | "node_worker_launch_boots"
   | "node_worker_launch_cleanup"
   | "node_worker_launch_process_scopes"
@@ -301,8 +301,8 @@ function finishOwnedRow(
 
 export class NodeWorkerLaunchKernel {
   constructor(
-    private readonly databaseOptions: OStateDatabaseOptions & {
-      database: NonNullable<OStateDatabaseOptions["database"]>;
+    private readonly databaseOptions: AurotroneStateDatabaseOptions & {
+      database: NonNullable<AurotroneStateDatabaseOptions["database"]>;
     },
   ) {}
 
@@ -310,7 +310,7 @@ export class NodeWorkerLaunchKernel {
     operationLabel: string,
     operation: (database: EngineConnection, schema: LaunchSchema, path: string) => T,
   ): T {
-    return runOStateWriteTransaction(
+    return runAurotroneStateWriteTransaction(
       ({ db, path }) => {
         requestSqliteWorkerOperationAdmission({
           stage: "transaction",

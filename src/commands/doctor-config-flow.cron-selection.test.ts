@@ -3,12 +3,12 @@ import path from "node:path";
 import { expect, it, vi } from "vitest";
 import { canDeferRehearsalCronMigration } from "../config/io.cron-owner-refusal.js";
 import { readConfigFileSnapshot } from "../config/io.js";
-import { writeOConfig } from "../config/test-helpers.js";
+import { writeAurotroneConfig } from "../config/test-helpers.js";
 import { saveCronStore } from "../cron/store.js";
 import { createReloadCronJob } from "../cron/store.test-support.js";
 import { buildUpdateRehearsalPathEnv } from "../infra/update-rehearsal-paths.js";
 import { createNonExitingRuntime } from "../runtime.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { prepareAutomaticHeartbeatRepair } from "./doctor-automatic-heartbeat-repair.js";
 import {
@@ -26,7 +26,7 @@ async function withMovedHeartbeatState(
 ) {
   await withDoctorConfigPreflightHome((home) =>
     withEnvAsync({ AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" }, async () => {
-      const configPath = await writeOConfig(home, {
+      const configPath = await writeAurotroneConfig(home, {
         agents: {
           ownership: "explicit",
           defaults: heartbeat
@@ -43,7 +43,7 @@ async function withMovedHeartbeatState(
         version: 1,
         jobs: [createReloadCronJob({ id: "retained-job", agentId: "main" })],
       });
-      openOStateDatabase()
+      openAurotroneStateDatabase()
         .db.prepare("DELETE FROM config_machine_state WHERE state_key = 'cron.defaultStoreKey'")
         .run();
       await withDoctorConfigMaintenance(() => run({ configPath, original, retainedKey }));
@@ -69,14 +69,14 @@ it("selects the retained partition before consuming legacy heartbeat settings", 
     const saved = JSON.parse(await fs.readFile(configPath, "utf8"));
     expect(saved.agents.defaults.heartbeat).toBeUndefined();
     expect(
-      openOStateDatabase()
+      openAurotroneStateDatabase()
         .db.prepare(
           "SELECT value_json FROM config_machine_state WHERE state_key = 'cron.defaultStoreKey'",
         )
         .get(),
     ).toEqual({ value_json: JSON.stringify(retainedKey) });
     expect(
-      openOStateDatabase()
+      openAurotroneStateDatabase()
         .db.prepare("SELECT store_key FROM cron_jobs WHERE job_id = 'retained-job'")
         .get(),
     ).toEqual({ store_key: retainedKey });
@@ -111,7 +111,7 @@ it("keeps unrelated config repairs available while the cron partition is unresol
     expect(ctx.configResult.shouldWriteConfig).toBe(true);
     expect(ctx.cfg).not.toHaveProperty("unknownCronRelocationFixtureKey");
     expect(
-      openOStateDatabase()
+      openAurotroneStateDatabase()
         .db.prepare(
           "SELECT value_json FROM config_machine_state WHERE state_key = 'cron.defaultStoreKey'",
         )
@@ -161,7 +161,7 @@ it.each([false, true])(
         config.agents.entries = { main: { default: true }, secondary: {} };
         await fs.writeFile(configPath, JSON.stringify(config));
       }
-      const before = openOStateDatabase()
+      const before = openAurotroneStateDatabase()
         .db.prepare("SELECT * FROM cron_jobs ORDER BY store_key, job_id")
         .all();
       await withEnvAsync(
@@ -198,7 +198,7 @@ it.each([false, true])(
           expect(ctx.configResult.warnings?.join("\n")).toContain(
             "cron and heartbeat data migration is deferred",
           );
-          const db = openOStateDatabase().db;
+          const db = openAurotroneStateDatabase().db;
           expect(
             db
               .prepare(

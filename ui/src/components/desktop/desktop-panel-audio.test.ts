@@ -117,7 +117,7 @@ it.each([
     expect(button.disabled).toBe(false);
     expect(button.getAttribute("aria-disabled")).toBe("true");
     const tooltip = () =>
-      panel.querySelector<HTMLElement & { content: string }>("o-tooltip");
+      panel.querySelector<HTMLElement & { content: string }>("aurotrone-tooltip");
     expect(tooltip()?.content).toBe(
       "You can still use the desktop without sound. If you need audio, ask whoever manages the desktop to check pulseaudio and pulseaudio-utils, then restart it.",
     );

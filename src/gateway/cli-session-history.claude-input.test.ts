@@ -55,7 +55,7 @@ const hookSummary = (parentUuid: string, hookErrors: string[]) => ({
   hookErrors,
   hasOutput: hookErrors.length > 0,
 });
-const nativeRows = (...ids: string[]) => ids.map((externalId) => ({ __o: { externalId } }));
+const nativeRows = (...ids: string[]) => ids.map((externalId) => ({ __aurotrone: { externalId } }));
 
 it("omits only the Stop-hook-rejected reply from native history and fallback context", () =>
   withClaudeProjectsDir(async ({ filePath, readMessages, sessionId, projectsDir }) => {

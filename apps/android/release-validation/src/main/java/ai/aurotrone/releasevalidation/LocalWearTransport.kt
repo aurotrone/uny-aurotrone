@@ -1,6 +1,6 @@
-package ai.o.releasevalidation
+package ai.aurotrone.releasevalidation
 
-import ai.o.wear.shared.WearProtocol
+import ai.aurotrone.wear.shared.WearProtocol
 import android.net.LocalServerSocket
 import android.net.LocalSocket
 import android.net.LocalSocketAddress
@@ -159,8 +159,8 @@ internal class LocalWearTransport(
           }
 
           "POST" to "/message" -> {
-            check(headers["x-o-source"] == peerNodeId) { "Unexpected inbound release transport peer" }
-            val path = checkNotNull(headers["x-o-path"])
+            check(headers["x-aurotrone-source"] == peerNodeId) { "Unexpected inbound release transport peer" }
+            val path = checkNotNull(headers["x-aurotrone-path"])
             runBlocking { receive(peerNodeId, path, body) }
             inbound.computeIfAbsent(path) { AtomicInteger() }.incrementAndGet()
             writeResponse(socket.outputStream, 204)
@@ -207,12 +207,12 @@ internal class LocalWearTransport(
     peerRequests.computeIfAbsent("$method $endpoint") { AtomicInteger() }.incrementAndGet()
     return try {
       LocalSocket().use { socket ->
-        socket.connect(LocalSocketAddress("o-release-peer", LocalSocketAddress.Namespace.ABSTRACT))
+        socket.connect(LocalSocketAddress("aurotrone-release-peer", LocalSocketAddress.Namespace.ABSTRACT))
         socket.soTimeout = 15_000
         val headers =
           buildString {
             append("$method $endpoint HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\nContent-Length: ${body.size}\r\n")
-            if (path != null) append("X-O-Source: $nodeId\r\nX-O-Path: $path\r\n")
+            if (path != null) append("X-Aurotrone-Source: $nodeId\r\nX-Aurotrone-Path: $path\r\n")
             append("\r\n")
           }
         socket.outputStream.write(headers.toByteArray(Charsets.US_ASCII))

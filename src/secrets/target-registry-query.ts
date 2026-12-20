@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginManifestRecord, PluginManifestRegistry } from "../plugins/manifest-registry.js";
 import { PLUGIN_ORIGIN_PRIORITIES } from "../plugins/record-groups.js";
 import { formatConcreteConfigPath, type ConcreteConfigPathSegment } from "../shared/dot-path.js";
@@ -28,7 +28,7 @@ type CompiledSecretTargetRegistryState = ReturnType<typeof compileSecretTargetRe
 let compiledSecretTargetRegistryState: CompiledSecretTargetRegistryState | null = null;
 let compiledCoreSecretTargetRegistryState: CompiledSecretTargetRegistryState | null = null;
 
-const compiledChannelOTargets = new Map<string, CompiledTargetRegistryEntry[] | null>();
+const compiledChannelAurotroneTargets = new Map<string, CompiledTargetRegistryEntry[] | null>();
 const compiledPluginConfigTargets = new Map<string, CompiledTargetRegistryEntry[]>();
 const compiledPluginConfigTargetsWithChannels = new Map<string, CompiledTargetRegistryEntry[]>();
 
@@ -53,7 +53,7 @@ function indexSecretTargets(
 
 function compileSecretTargetRegistryState(registry: SecretTargetRegistryEntry[]) {
   const compiledSecretTargetRegistry = registry.map(compileTargetRegistryEntry);
-  const AurotroneCompiledSecretTargets = compiledSecretTargetRegistry.filter(
+  const openAuroCompiledSecretTargets = compiledSecretTargetRegistry.filter(
     (entry) => entry.configFile === "aurotrone.json",
   );
   const authProfilesCompiledSecretTargets = compiledSecretTargetRegistry.filter(
@@ -63,8 +63,8 @@ function compileSecretTargetRegistryState(registry: SecretTargetRegistryEntry[])
     authProfilesCompiledSecretTargets,
     compiledSecretTargetRegistry,
     knownTargetIds: new Set(compiledSecretTargetRegistry.map((entry) => entry.id)),
-    AurotroneCompiledSecretTargets,
-    AurotroneTargetsById: indexSecretTargets(AurotroneCompiledSecretTargets, "id"),
+    openAuroCompiledSecretTargets,
+    openAuroTargetsById: indexSecretTargets(openAuroCompiledSecretTargets, "id"),
     targetsByType: indexSecretTargets(compiledSecretTargetRegistry, "targetType"),
   };
 }
@@ -78,7 +78,7 @@ function getCompiledSecretTargetRegistryState() {
 }
 
 function getConfiguredSecretTargetRegistryState(
-  config: OConfig,
+  config: AurotroneConfig,
   env: NodeJS.ProcessEnv,
   manifestRegistry?: Pick<PluginManifestRegistry, "plugins">,
 ) {
@@ -96,7 +96,7 @@ function getCompiledCoreSecretTargetRegistryState() {
   return compiledCoreSecretTargetRegistryState;
 }
 
-function getCompiledChannelOTargets(
+function getCompiledChannelAurotroneTargets(
   channelId: string,
 ): CompiledTargetRegistryEntry[] | null {
   const normalizedChannelId = channelId.trim();
@@ -108,18 +108,18 @@ function getCompiledChannelOTargets(
   ) {
     return null;
   }
-  if (compiledChannelOTargets.has(normalizedChannelId)) {
-    return compiledChannelOTargets.get(normalizedChannelId) ?? null;
+  if (compiledChannelAurotroneTargets.has(normalizedChannelId)) {
+    return compiledChannelAurotroneTargets.get(normalizedChannelId) ?? null;
   }
   const compiledEntries =
     loadChannelSecretContractApi({
       channelId: normalizedChannelId,
-      config: {} as OConfig,
+      config: {} as AurotroneConfig,
       env: process.env,
     })
       ?.secretTargetRegistryEntries?.filter((entry) => entry.configFile === "aurotrone.json")
       .map(compileTargetRegistryEntry) ?? null;
-  compiledChannelOTargets.set(normalizedChannelId, compiledEntries);
+  compiledChannelAurotroneTargets.set(normalizedChannelId, compiledEntries);
   return compiledEntries;
 }
 
@@ -154,11 +154,11 @@ function getPluginOwnedConfigPathEntries(
     return [];
   }
   return broaderDiscovery
-    ? getCompiledSecretTargetRegistryState().AurotroneCompiledSecretTargets.filter(
+    ? getCompiledSecretTargetRegistryState().openAuroCompiledSecretTargets.filter(
         (entry) =>
           entry.pathTokens[0]?.kind === "literal" && entry.pathTokens[0].value === "channels",
       )
-    : (getCompiledChannelOTargets(channelId) ?? []);
+    : (getCompiledChannelAurotroneTargets(channelId) ?? []);
 }
 
 function normalizeAllowedTargetIds(targetIds?: Iterable<string>): Set<string> | null {
@@ -172,12 +172,12 @@ function normalizeAllowedTargetIds(targetIds?: Iterable<string>): Set<string> | 
   );
 }
 
-function configHasPluginEntries(config: OConfig): boolean {
+function configHasPluginEntries(config: AurotroneConfig): boolean {
   return Boolean(config.plugins?.entries && Object.keys(config.plugins.entries).length > 0);
 }
 
-function getConfiguredChannelOTargets(
-  config: OConfig,
+function getConfiguredChannelAurotroneTargets(
+  config: AurotroneConfig,
   env: NodeJS.ProcessEnv,
 ): CompiledTargetRegistryEntry[] | null {
   const entries: CompiledTargetRegistryEntry[] = [];
@@ -300,7 +300,7 @@ export function listSecretTargetRegistryEntries(options?: {
   const configPath = options?.configPath;
   const entries = configPath
     ? [
-        ...getCompiledCoreSecretTargetRegistryState().AurotroneCompiledSecretTargets,
+        ...getCompiledCoreSecretTargetRegistryState().openAuroCompiledSecretTargets,
         ...getPluginOwnedConfigPathEntries(configPath, true),
       ]
     : getCompiledSecretTargetRegistryState().compiledSecretTargetRegistry;
@@ -453,7 +453,7 @@ export function resolveConfigSecretTargetByPath(
   const candidate = { pathSegments, pathTokens };
   const coreTarget = resolvePlanTargetAgainstEntries(
     candidate,
-    getCompiledCoreSecretTargetRegistryState().AurotroneCompiledSecretTargets,
+    getCompiledCoreSecretTargetRegistryState().openAuroCompiledSecretTargets,
   );
   if (coreTarget) {
     return coreTarget;
@@ -466,10 +466,10 @@ export function resolveConfigSecretTargetByPath(
 }
 
 export function createConfigSecretTargetPathMatcher(params?: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   manifestRegistry: Pick<PluginManifestRegistry, "plugins">;
 }): (pathTokens: readonly ConcreteConfigPathSegment[]) => boolean {
-  const coreEntries = getCompiledCoreSecretTargetRegistryState().AurotroneCompiledSecretTargets;
+  const coreEntries = getCompiledCoreSecretTargetRegistryState().openAuroCompiledSecretTargets;
   type Owner = {
     plugin: PluginManifestRecord;
     manifest?: CompiledTargetRegistryEntry[];
@@ -535,7 +535,7 @@ export function createConfigSecretTargetPathMatcher(params?: {
 }
 
 export function discoverConfigSecretTargets(
-  config: OConfig,
+  config: AurotroneConfig,
   options: {
     env?: NodeJS.ProcessEnv;
     manifestRegistry?: Pick<PluginManifestRegistry, "plugins">;
@@ -545,7 +545,7 @@ export function discoverConfigSecretTargets(
 }
 
 export function discoverConfigSecretTargetsByIds(
-  config: OConfig,
+  config: AurotroneConfig,
   targetIds?: Iterable<string>,
   options: {
     env?: NodeJS.ProcessEnv;
@@ -562,12 +562,12 @@ export function discoverConfigSecretTargetsByIds(
       Array.from(allowedTargetIds).every((targetId) => coreState.knownTargetIds.has(targetId)));
   const configuredChannelEntries =
     !options.manifestRegistry && !canUseCoreTargets && !hasPluginEntries
-      ? getConfiguredChannelOTargets(config, env)
+      ? getConfiguredChannelAurotroneTargets(config, env)
       : null;
   const configuredEntries = canUseCoreTargets
-    ? coreState.AurotroneCompiledSecretTargets
+    ? coreState.openAuroCompiledSecretTargets
     : configuredChannelEntries
-      ? [...coreState.AurotroneCompiledSecretTargets, ...configuredChannelEntries]
+      ? [...coreState.openAuroCompiledSecretTargets, ...configuredChannelEntries]
       : null;
   const configuredEntriesById = configuredEntries
     ? indexSecretTargets(configuredEntries, "id")
@@ -582,8 +582,8 @@ export function discoverConfigSecretTargetsByIds(
     : getConfiguredSecretTargetRegistryState(config, env, options.manifestRegistry);
   const discoveryEntries = resolveDiscoveryEntries({
     allowedTargetIds,
-    defaultEntries: registryState?.AurotroneCompiledSecretTargets ?? configuredEntries ?? [],
-    entriesById: registryState?.AurotroneTargetsById ?? configuredEntriesById ?? new Map(),
+    defaultEntries: registryState?.openAuroCompiledSecretTargets ?? configuredEntries ?? [],
+    entriesById: registryState?.openAuroTargetsById ?? configuredEntriesById ?? new Map(),
   });
   return discoverSecretTargetsFromEntries(config, discoveryEntries);
 }

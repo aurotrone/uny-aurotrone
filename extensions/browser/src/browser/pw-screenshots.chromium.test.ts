@@ -1,5 +1,5 @@
 import fs from "node:fs/promises";
-import { getImageMetadata } from "o/plugin-sdk/media-runtime";
+import { getImageMetadata } from "aurotrone/plugin-sdk/media-runtime";
 import type { Page } from "playwright-core";
 import { afterEach, expect, it as test, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test-support.js";
@@ -84,7 +84,7 @@ function withBrowser(
   showScrollbars = false,
 ) {
   return withChromiumPage(
-    tempDirs.make("o-screenshot-geometry-"),
+    tempDirs.make("aurotrone-screenshot-geometry-"),
     html,
     async ({ target, page }) => {
       const tabs = (await fetch(`${target.cdpUrl}/json/list`).then((response) =>

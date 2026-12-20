@@ -5,7 +5,7 @@ import { isDeviceTokenIssuerCurrent } from "../infra/device-pairing-token-policy
 import { verifyDeviceToken } from "../infra/device-pairing-tokens.js";
 import type { DeviceAuthToken } from "../infra/device-pairing.types.js";
 import { isGatewayAuthPolicyCurrent } from "./auth-policy.js";
-import { prepareDeviceTokenBindingLookup } from "./o-id/device-token-binding.js";
+import { prepareDeviceTokenBindingLookup } from "./aurotrone-id/device-token-binding.js";
 import { matchesVerifiedIdentity } from "./operator-identity-scopes.js";
 
 export type PairedDeviceAccessReference = {

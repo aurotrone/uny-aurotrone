@@ -266,7 +266,7 @@ export function createFixture({ pendingPrompt = "hello", pendingImageCount = 1 }
         },
         preparedUserTurnMessage: {
           ...makeUserMessage("hello", 100),
-          __o: { senderName: "Alice" },
+          __aurotrone: { senderName: "Alice" },
         },
         sessionManager,
         sessionPromptState: {},

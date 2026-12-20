@@ -15,8 +15,8 @@ describe("E2E temp state dirs", () => {
   it.each([false, true])(
     "cleans only generated state dirs (caller-provided=%s)",
     async (provided) => {
-      const root = provided ? dirs.make("o-e2e-temp-state-existing-") : "";
-      const state = await createE2eStateDir("o-e2e-temp-state-test-", {
+      const root = provided ? dirs.make("aurotrone-e2e-temp-state-existing-") : "";
+      const state = await createE2eStateDir("aurotrone-e2e-temp-state-test-", {
         AUROTRONE_STATE_DIR: root,
       });
       expect(state).toMatchObject(
@@ -29,7 +29,7 @@ describe("E2E temp state dirs", () => {
   );
 
   it.runIf(process.platform !== "win32")("retries failed state cleanup", async () => {
-    const root = dirs.make("o-e2e-temp-state-retry-");
+    const root = dirs.make("aurotrone-e2e-temp-state-retry-");
     const lockedParent = path.join(root, "locked");
     mkdirSync(lockedParent);
 
@@ -49,7 +49,7 @@ describe("E2E temp state dirs", () => {
   });
 
   it("cleans generated state dirs on termination signals", async ({ signal }) => {
-    const root = dirs.make("o-e2e-temp-state-signal-");
+    const root = dirs.make("aurotrone-e2e-temp-state-signal-");
     const scriptPath = path.join(root, "probe.mjs");
     const helperUrl = pathToFileURL(path.resolve("scripts/e2e/lib/temp-state-dir.ts")).href;
     writeFileSync(

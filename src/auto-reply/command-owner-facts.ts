@@ -3,14 +3,14 @@ import { getLoadedChannelPluginForRead } from "../channels/plugins/registry-load
 import type { ChannelId } from "../channels/plugins/types.public.js";
 import { normalizeAnyChannelId, normalizeChatChannelId } from "../channels/registry.js";
 import { resolveCommandOwnerEntryForAccount } from "../config/command-owner-selectors.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   prepareChannelOperatorAdmin,
   type resolveChannelOperatorAdminAuthority,
   type ResolvedChannelOperatorIdentity,
 } from "../gateway/channel-operator-authority.js";
 import { normalizeAccountId } from "../routing/account-id.js";
-import type { OStateDatabaseOptions } from "../state/o-state-db-contract.js";
+import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db-contract.js";
 import type { CommandOwnerReference } from "../state/user-channel-authorization-reference.js";
 import { prepareConfiguredCommandOwnerAuthority } from "../state/user-channel-identity-operations.js";
 import type { CommandOwnerAssertion } from "./command-owner-authority.js";
@@ -74,7 +74,7 @@ export function resolveOwnerAllowFromList(
 }
 
 export function resolveConfiguredCommandOwners(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   requester: { channel?: string; accountId?: string },
   options?: { ownerComparison?: boolean },
 ): string[] {
@@ -85,7 +85,7 @@ export function resolveConfiguredCommandOwners(
 }
 
 export function isConfiguredCommandOwner(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   requester: { channel?: string; accountId?: string; senderId?: string; senderE164?: string },
   options: { migrationDeferredChannels?: readonly string[] } = {},
 ): boolean {
@@ -127,16 +127,16 @@ function resolveCommandOwnerIdentity(requester?: {
 }
 
 export function captureCommandOwnerIdentity(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   requester: { channel?: string; accountId?: string; senderId?: string },
-  stateOptions: OStateDatabaseOptions,
+  stateOptions: AurotroneStateDatabaseOptions,
   resolveProfile: typeof resolveChannelOperatorAdminAuthority,
 ): PreparedCommandOwnerAuthority {
   const captured = { ...requester };
   if (isConfiguredCommandOwner(cfg, captured)) {
     return Object.freeze({
       source: "configured-owner",
-      isCurrent: (currentCfg: OConfig) => isConfiguredCommandOwner(currentCfg, captured),
+      isCurrent: (currentCfg: AurotroneConfig) => isConfiguredCommandOwner(currentCfg, captured),
     });
   }
   const identity = resolveCommandOwnerIdentity(captured);
@@ -144,7 +144,7 @@ export function captureCommandOwnerIdentity(
   return Object.freeze({
     source: authority ? `profile:${authority.profileId}` : undefined,
     ...(authority?.signal ? { signal: authority.signal } : {}),
-    isCurrent: (currentCfg: OConfig) =>
+    isCurrent: (currentCfg: AurotroneConfig) =>
       authority !== undefined &&
       !isConfiguredCommandOwner(currentCfg, captured) &&
       authority.isCurrent(currentCfg),
@@ -154,17 +154,17 @@ export function captureCommandOwnerIdentity(
 export type PreparedCommandOwnerAuthority = Readonly<{
   source: string | undefined;
   recoveryReference?: Exclude<CommandOwnerAssertion["recoveryReference"], null>;
-  isCurrent: (currentCfg: OConfig) => boolean;
+  isCurrent: (currentCfg: AurotroneConfig) => boolean;
   signal?: AbortSignal;
 }>;
 
 export async function prepareCommandOwnerAuthority(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   requester:
     | { channel?: string; accountId?: string; senderId?: string; senderE164?: string }
     | CommandOwnerReference
     | ResolvedChannelOperatorIdentity,
-  stateOptions: OStateDatabaseOptions = {},
+  stateOptions: AurotroneStateDatabaseOptions = {},
 ): Promise<PreparedCommandOwnerAuthority> {
   const resolved = "identity" in requester ? requester : undefined;
   const captured =
@@ -187,7 +187,7 @@ export async function prepareCommandOwnerAuthority(
     return Object.freeze({
       source: accepted ? "configured-owner" : undefined,
       recoveryReference: prepared?.recoveryReference,
-      isCurrent: (currentCfg: OConfig) =>
+      isCurrent: (currentCfg: AurotroneConfig) =>
         accepted &&
         (prepared ? prepared.isCurrent() : !reference) &&
         (!captured || isConfiguredCommandOwner(currentCfg, captured)),
@@ -200,7 +200,7 @@ export async function prepareCommandOwnerAuthority(
     source: prepared ? `profile:${prepared.profileId}` : undefined,
     recoveryReference: prepared?.recoveryReference,
     ...(prepared?.signal ? { signal: prepared.signal } : {}),
-    isCurrent: (currentCfg: OConfig) =>
+    isCurrent: (currentCfg: AurotroneConfig) =>
       prepared !== undefined &&
       (!captured || !isConfiguredCommandOwner(currentCfg, captured)) &&
       prepared.isCurrent(currentCfg),

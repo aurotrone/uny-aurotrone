@@ -8,11 +8,11 @@ import {
   setPluginInstallRecordMapEntry,
 } from "../config/plugin-install-record-map.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
-import * as stateDbReadOnly from "../state/o-state-db-readonly.js";
+import * as stateDbReadOnly from "../state/aurotrone-state-db-readonly.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
 import { expectObjectFields } from "../test-utils/mock-call-assertions.js";
 import { withMockedWindowsPlatform } from "../test-utils/vitest-spies.js";
 import { recordPluginCandidateInstallOwner } from "./candidate-install-owner.js";
@@ -40,7 +40,7 @@ import { seedInstalledPluginIndex } from "./test-helpers/installed-plugin-index.
 import { writeManagedNpmPlugin } from "./test-helpers/managed-npm-plugin.js";
 
 const tempDirs = createTempDirTracker();
-const makeStateDir = () => tempDirs.make("o-plugin-index-records-");
+const makeStateDir = () => tempDirs.make("aurotrone-plugin-index-records-");
 const seedRecords = (
   stateDir: string,
   records: Record<string, PluginInstallRecord>,
@@ -59,7 +59,7 @@ function createPluginCandidate(stateDir: string, pluginId: string): PluginCandid
   const source = path.join(rootDir, "index.ts");
   fs.writeFileSync(source, "export function register() {}\n", "utf8");
   fs.writeFileSync(
-    path.join(rootDir, "o.plugin.json"),
+    path.join(rootDir, "aurotrone.plugin.json"),
     JSON.stringify({ id: pluginId, configSchema: { type: "object" } }),
     "utf8",
   );
@@ -104,8 +104,8 @@ function npmRecord(packageName: string, version: string, installPath: string): P
   };
 }
 afterEach(async () => {
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
   vi.doUnmock("./installed-plugin-index-store.js");
   clearLoadInstalledPluginIndexInstallRecordsCache();
   tempDirs.cleanup();
@@ -122,7 +122,7 @@ describe("plugin index install records store", () => {
       errcode: 6,
       errstr: "database table is locked",
     });
-    const readSpy = vi.spyOn(stateDbReadOnly, "withExistingOStateDatabaseReadOnly");
+    const readSpy = vi.spyOn(stateDbReadOnly, "withExistingAurotroneStateDatabaseReadOnly");
     const scanSpy = vi.spyOn(fs, "readdirSync");
     for (const read of [
       inspectPersistedInstalledPluginIndexInstallRecordsSync,
@@ -181,7 +181,7 @@ describe("plugin index install records store", () => {
     expect(loadInstalledPluginIndexInstallRecordsSync({ env }).twitch).toEqual(records.twitch);
 
     expect(resolveInstalledPluginIndexStorePath({ stateDir })).toBe(
-      path.join(stateDir, "state", "o.sqlite"),
+      path.join(stateDir, "state", "aurotrone.sqlite"),
     );
     expect(await readPersistedInstalledPluginIndex({ stateDir })).toMatchObject({
       version: 1,
@@ -198,7 +198,7 @@ describe("plugin index install records store", () => {
 
   it("keeps persisted install record metadata over recovered npm records", async () => {
     const stateDir = makeStateDir();
-    const customInstallPath = path.join(stateDir, "custom", "node_modules", "@o", "discord");
+    const customInstallPath = path.join(stateDir, "custom", "node_modules", "@aurotrone", "discord");
     managedPlugin(stateDir, "discord", "2026.5.2");
     const record: PluginInstallRecord = {
       source: "npm",
@@ -249,7 +249,7 @@ describe("plugin index install records store", () => {
       },
     });
 
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     const loaded = await withMockedWindowsPlatform(() =>
       loadInstalledPluginIndexInstallRecords({ stateDir }),
     );

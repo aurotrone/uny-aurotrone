@@ -28,7 +28,7 @@ it("collects closed harness hosts while tool metadata markers stay reachable", a
       for (const view of [bound, rebuilt, projected]) {
         const marker: unknown = Object.getOwnPropertyDescriptor(
           view,
-          Symbol.for("o.beforeToolCallWrapped"),
+          Symbol.for("aurotrone.beforeToolCallWrapped"),
         )?.value;
         assert.ok(typeof marker === "symbol");
         markers.add(marker);

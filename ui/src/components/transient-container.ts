@@ -9,7 +9,7 @@ export function resolveTransientContainer(
   const path = [...ancestry];
   const modal = path.find(
     (target): target is TransientModalHost =>
-      target instanceof HTMLElement && target.localName === "o-modal-dialog",
+      target instanceof HTMLElement && target.localName === "aurotrone-modal-dialog",
   );
   if (modal) {
     return modal.getOverlayContainer();

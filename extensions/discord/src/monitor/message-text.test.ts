@@ -1,5 +1,5 @@
 import { ComponentType, MessageReferenceType, StickerFormatType } from "discord-api-types/v10";
-import { projectChannelCommandText } from "o/plugin-sdk/channel-inbound";
+import { projectChannelCommandText } from "aurotrone/plugin-sdk/channel-inbound";
 import { describe, expect, it } from "vitest";
 import { Message } from "../internal/discord.js";
 import { createInternalTestClient } from "../internal/test-builders.test-support.js";

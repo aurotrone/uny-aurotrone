@@ -12,7 +12,7 @@ import {
   listSessionSqliteMigrationManifestPaths,
   readSessionSqliteMigrationManifest,
 } from "../infra/session-sqlite-migration-manifest.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { seedDeferredPluginSessionSource } from "./doctor-session-sqlite.deferred-plugin.test-support.js";
 import {
   jsonl,
@@ -41,7 +41,7 @@ const resolvePlugin = (env: NodeJS.ProcessEnv) =>
   recordDeferredPluginMigrations({ env, pending: [], resolvedPluginIds: ["fixture-plugin"] });
 
 it("settles every receipt sharing an orphan archive after interrupted index publication", async () => {
-  await withOTestState({ label: "shared-orphan-settlement" }, async (state) => {
+  await withAurotroneTestState({ label: "shared-orphan-settlement" }, async (state) => {
     const { cfg, storePath } = await seedDeferredPluginSessionSource(state, "legacy-root");
     cfg.session = { store: storePath };
     cfg.agents = { entries: { main: {}, ops: {} } };
@@ -151,10 +151,10 @@ it("archives unindexed history pointer sidecars with their receipt-bound transcr
       history,
       jsonl({ type: "session", version: 3, id: "history" }, messageEvent("old", "user", "old")),
     );
-    fs.writeFileSync(trajectory, '{"traceSchema":"o-trajectory"}\n');
+    fs.writeFileSync(trajectory, '{"traceSchema":"aurotrone-trajectory"}\n');
     const pointerBytes = Buffer.from(
       JSON.stringify({
-        traceSchema: "o-trajectory-pointer",
+        traceSchema: "aurotrone-trajectory-pointer",
         schemaVersion: 1,
         sessionId: "history",
         runtimeFile: trajectory,

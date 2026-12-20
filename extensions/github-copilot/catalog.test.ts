@@ -1,6 +1,6 @@
-import { buildManifestModelProviderConfig } from "o/plugin-sdk/provider-catalog-shared";
+import { buildManifestModelProviderConfig } from "aurotrone/plugin-sdk/provider-catalog-shared";
 import { describe, expect, it } from "vitest";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 
 describe("GitHub Copilot bundled model catalog", () => {
   it.each([

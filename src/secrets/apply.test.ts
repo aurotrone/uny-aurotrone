@@ -34,15 +34,15 @@ import type { AuthProfileStore } from "../agents/auth-profiles/types.js";
 import { resolveSecretInputRef, type SecretRef } from "../config/types.secrets.js";
 import * as pluginManifestRegistry from "../plugins/manifest-registry.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import {
   createApplyFixture,
   createOpenAiProviderConfig,
@@ -234,7 +234,7 @@ describe("secrets apply", () => {
   }
 
   function failSecondAgentWrite(secondAgentDir: string, message: string) {
-    openOAgentDatabase({
+    openAurotroneAgentDatabase({
       agentId: "second",
       path: resolveAuthProfileDatabasePath(secondAgentDir),
     }).db.exec(`
@@ -256,7 +256,7 @@ describe("secrets apply", () => {
 
   beforeEach(async () => {
     prepareSecretsRuntimeSnapshotMock.mockClear();
-    fixture = await createApplyFixture(tempDirs.make("o-secrets-apply-"));
+    fixture = await createApplyFixture(tempDirs.make("aurotrone-secrets-apply-"));
     fixture.env.OPENAI_KEY_NEXT = fixture.env.OPENAI_API_KEY;
     vi.stubEnv("AUROTRONE_STATE_DIR", fixture.stateDir);
     vi.stubEnv("AUROTRONE_CONFIG_PATH", fixture.configPath);
@@ -266,10 +266,10 @@ describe("secrets apply", () => {
   afterEach(async () => {
     vi.restoreAllMocks();
     clearRuntimeAuthProfileStoreSnapshots();
-    await closeOAgentDatabasesAsync();
-    await closeOStateDatabaseAsync();
-    closeOAgentDatabasesForTest();
-    closeOStateDatabaseForTest();
+    await closeAurotroneAgentDatabasesAsync();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneAgentDatabasesForTest();
+    closeAurotroneStateDatabaseForTest();
     vi.unstubAllEnvs();
   });
 
@@ -542,9 +542,9 @@ describe("secrets apply", () => {
     expect(result).toMatchObject({ mode: "write", changed: true, warningCount: 2 });
     expect(result.warnings[0]).toContain("won’t back up");
     expect(result.warnings[1]).toMatch(
-      /o\.json\.bak\.1.*aurotrone\.json\.last-good.*rotate/i,
+      /aurotrone\.json\.bak\.1.*aurotrone\.json\.last-good.*rotate/i,
     );
-    expect(result.warnings[1]).not.toMatch(/o\.json\.bak(?!\.)/);
+    expect(result.warnings[1]).not.toMatch(/aurotrone\.json\.bak(?!\.)/);
     expect(result.warnings.join(" ")).not.toContain("sk-openai-plaintext");
     expect(await readText(backup)).toBe("{}");
     expect(await readText(`${backup}.1`)).toBe(before.config);
@@ -895,7 +895,7 @@ describe("secrets apply", () => {
       agents: { entries: { ops: {} } },
       models: { providers: { openai: createOpenAiProviderConfig() } },
     });
-    const insertState = openOStateDatabase({ env: fixture.env }).db.prepare(
+    const insertState = openAurotroneStateDatabase({ env: fixture.env }).db.prepare(
       "INSERT INTO config_machine_state (state_key, value_json, updated_at_ms) VALUES (?, ?, 1)",
     );
     insertState.run("auth.sharedStore", JSON.stringify({ location: "state-db" }));
@@ -1039,7 +1039,7 @@ describe("secrets apply", () => {
     await configureAgents(firstAgentDir, secondAgentDir);
     const firstState = { version: 1 as const, order: { openai: ["openai:preexisting"] } };
     registerResolvedAgentDir({ agentId: "first", agentDir: firstAgentDir, env: fixture.env });
-    const firstDatabase = openOAgentDatabase({ agentId: "first", path: firstStorePath });
+    const firstDatabase = openAurotroneAgentDatabase({ agentId: "first", path: firstStorePath });
     writePersistedAuthProfileStateRaw(firstState, firstAgentDir, firstDatabase);
     replaceRuntimeAuthProfileStoreSnapshots([
       { agentDir: firstAgentDir, store: { profiles: {}, ...firstState } },
@@ -1238,7 +1238,7 @@ describe("secrets apply", () => {
   );
 
   it("scrubs canonical state without touching an existing legacy directory", async () => {
-    const homeDir = tempDirs.make("o-secrets-apply-root-");
+    const homeDir = tempDirs.make("aurotrone-secrets-apply-root-");
     const canonical = await createApplyFixture(homeDir);
     const aurotroneDir = path.join(homeDir, ".aurotrone");
     const aurotroneEnvPath = path.join(aurotroneDir, ".env");

@@ -23,7 +23,7 @@ describe("panel presentations", () => {
         variant,
         label: `Loading ${variant}`,
       });
-      const skeleton = owner.querySelector<HTMLElement>("o-panel-loading-skeleton")!;
+      const skeleton = owner.querySelector<HTMLElement>("aurotrone-panel-loading-skeleton")!;
       expect(skeleton.getAttribute("aria-label")).toBe(`Loading ${variant}`);
       expect(skeleton.getAttribute("aria-busy")).toBe("true");
       expect(skeleton.querySelector(".skeleton")).not.toBeNull();
@@ -37,7 +37,7 @@ describe("panel presentations", () => {
       compact: false,
       overlay: false,
     });
-    const skeleton = view.container.querySelector<HTMLElement>("o-panel-loading-skeleton")!;
+    const skeleton = view.container.querySelector<HTMLElement>("aurotrone-panel-loading-skeleton")!;
     const viewport = skeleton.querySelector(".viewport");
     view.update({ variant: "browser", label: "Reconnecting", compact: true, overlay: true });
     expect(skeleton.querySelector(".viewport")).toBe(viewport);
@@ -71,7 +71,7 @@ describe("panel presentations", () => {
       action: button,
     };
     const view = mountSolid(PanelEmptyState, props, owner);
-    const host = owner.querySelector<HTMLElement>("o-panel-empty-state")!;
+    const host = owner.querySelector<HTMLElement>("aurotrone-panel-empty-state")!;
     const update = (label: string) => {
       view.update({ ...props, heading: label });
       button.textContent = label;

@@ -58,7 +58,7 @@ suite.define(() => {
       await expect.poll(() => closeDiscussion.isVisible()).toBe(true);
       await expect
         .poll(() =>
-          page.locator("o-session-discussion").evaluate((node) => node.childElementCount),
+          page.locator("aurotrone-session-discussion").evaluate((node) => node.childElementCount),
         )
         .toBeGreaterThan(0);
       expect(await gateway.getRequests("session.discussion.open")).toHaveLength(0);
@@ -104,7 +104,7 @@ suite.define(() => {
           methodResponses: {
             "session.discussion.info": { state: "available" },
             "session.discussion.open": {
-              embedUrl: "https://discussion.example/embed/channel/T1/C1?oHostTheme=1",
+              embedUrl: "https://discussion.example/embed/channel/T1/C1?aurotroneHostTheme=1",
               openUrl: "https://discussion.example/app/T1/C1",
               state: "open",
             },

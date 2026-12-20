@@ -10,7 +10,7 @@ import { readSessionStateDeleteSnapshot } from "./session-accessor.sqlite-delete
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 it("reads complete lifecycle fences in one statement and observes foreign commits after snapshots", () => {
-  const filename = path.join(tempDirs.make("o-delete-snapshot-"), "agent.sqlite");
+  const filename = path.join(tempDirs.make("aurotrone-delete-snapshot-"), "agent.sqlite");
   const database = new DatabaseSync(filename);
   const peer = new DatabaseSync(filename);
   try {

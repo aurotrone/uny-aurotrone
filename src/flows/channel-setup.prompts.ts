@@ -14,7 +14,7 @@ import {
 import type { ChannelChoice } from "../commands/onboard-types.js";
 import { parseAccountQualifiedCommandOwner } from "../config/command-owner-selectors.js";
 import type { DmPolicy } from "../config/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "../routing/session-key.js";
 import { t } from "../wizard/i18n/index.js";
 import type { WizardPrompter, WizardSelectOption } from "../wizard/prompts.js";
@@ -26,11 +26,11 @@ export function formatAccountLabel(accountId: string): string {
 }
 
 export async function maybeConfigureCommandOwner(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channels: Array<{ id: ChannelChoice; label: string; accountId: string }>;
   prompter: WizardPrompter;
   operatorProfile?: SetupChannelsOptions["operatorProfile"];
-}): Promise<OConfig> {
+}): Promise<AurotroneConfig> {
   const { cfg, channels, prompter, operatorProfile } = params;
   if (hasConfiguredCommandOwners(cfg) || channels.length === 0) {
     return cfg;
@@ -144,7 +144,7 @@ export async function promptConfiguredAction(params: {
 }
 
 export async function promptRemovalAccountId(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   prompter: WizardPrompter;
   label: string;
   channel: ChannelChoice;
@@ -172,12 +172,12 @@ export async function promptRemovalAccountId(params: {
 }
 
 export async function maybeConfigureDmPolicies(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   selection: ChannelChoice[];
   prompter: WizardPrompter;
   accountIdsByChannel?: Map<ChannelChoice, string>;
   resolveAdapter: (channel: ChannelChoice) => ChannelSetupWizardAdapter | undefined;
-}): Promise<OConfig> {
+}): Promise<AurotroneConfig> {
   const { selection, prompter, accountIdsByChannel } = params;
   const dmPolicies = selection
     .map((channel) => params.resolveAdapter(channel)?.dmPolicy)

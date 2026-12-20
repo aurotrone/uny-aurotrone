@@ -91,7 +91,7 @@ suite.define(() => {
         await page.goto(`${suite.server.baseUrl}settings/model-providers?provider=openai`);
         await waitForControlUiRoute(page, { routeId: "model-providers" });
         await page.locator(".model-providers__search input").waitFor();
-        await page.evaluate(() => window.oControlUi!.navigate("usage"));
+        await page.evaluate(() => window.aurotroneControlUi!.navigate("usage"));
         await waitForControlUiRoute(page, { routeId: "usage" });
         const query = page.locator(".usage-filter-menu__query input");
         const rows = page.locator(".sessions-card .session-bar-title");

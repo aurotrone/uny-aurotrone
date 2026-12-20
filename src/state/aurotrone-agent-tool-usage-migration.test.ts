@@ -1,10 +1,10 @@
 import type { DatabaseSync } from "node:sqlite";
 import { expect, it } from "vitest";
 import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.js";
-import { AGENT_ACTIVE_EVENT_FACTS_SQL } from "./o-agent-active-event-facts-schema.js";
-import { migrateAgentColdNavigationInTransaction } from "./o-agent-cold-navigation-schema.js";
-import { AGENT_CREATION_OPERATIONS_SQL } from "./o-agent-creation-operations-schema.js";
-import { assertOMigrationWitnessPreserved } from "./o-migration-witness.js";
+import { AGENT_ACTIVE_EVENT_FACTS_SQL } from "./aurotrone-agent-active-event-facts-schema.js";
+import { migrateAgentColdNavigationInTransaction } from "./aurotrone-agent-cold-navigation-schema.js";
+import { AGENT_CREATION_OPERATIONS_SQL } from "./aurotrone-agent-creation-operations-schema.js";
+import { assertAurotroneMigrationWitnessPreserved } from "./aurotrone-migration-witness.js";
 import {
   agentWitness,
   expectVersion,
@@ -38,7 +38,7 @@ it.each(["commit", "rollback"])(
       const before = agentWitness(database);
       await migrate(outcome);
       expectVersion(database, outcome === "commit" ? 42 : 41);
-      expect(assertOMigrationWitnessPreserved(before, agentWitness(database))).toEqual({
+      expect(assertAurotroneMigrationWitnessPreserved(before, agentWitness(database))).toEqual({
         warnings: [],
       });
       if (outcome === "rollback") {
@@ -55,7 +55,7 @@ it.each(["commit", "rollback"])(
         database.exec("INSERT INTO agent_tool_usage VALUES ('aurotrone:synthetic:lookup',-1,1)"),
       ).toThrow();
       database.exec("INSERT INTO agent_tool_usage VALUES ('aurotrone:synthetic:lookup',1,1)");
-      expect(() => assertOMigrationWitnessPreserved(before, agentWitness(database))).toThrow(
+      expect(() => assertAurotroneMigrationWitnessPreserved(before, agentWitness(database))).toThrow(
         "Migration added unclassified database content",
       );
     });

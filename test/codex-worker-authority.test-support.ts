@@ -17,11 +17,11 @@ import { createPluginRuntimeMock } from "../src/plugin-sdk/plugin-test-runtime.j
 import { createEmptyPluginRegistry } from "../src/plugins/registry-empty.js";
 import { setActivePluginRegistry } from "../src/plugins/runtime.js";
 import { createPluginRecord } from "../src/plugins/status.test-helpers.js";
-import type { OPluginNodeWorkspaceLease } from "../src/plugins/types.node-host.js";
-import type { OTestState } from "../src/test-utils/o-test-state.js";
+import type { AurotronePluginNodeWorkspaceLease } from "../src/plugins/types.node-host.js";
+import type { AurotroneTestState } from "../src/test-utils/aurotrone-test-state.js";
 
 export async function createWorkerProof(
-  state: OTestState,
+  state: AurotroneTestState,
   context: Pick<TestContext, "onTestFinished">,
 ) {
   const requests: Array<{ authorization: string | undefined; model: unknown }> = [];
@@ -99,7 +99,7 @@ export async function createWorkerProof(
   registry.plugins.push(createPluginRecord({ id: "codex" }));
   registry.nodeHostCommands.push({ pluginId: "codex", source: import.meta.url, command });
   setActivePluginRegistry(registry);
-  let lease: OPluginNodeWorkspaceLease | undefined;
+  let lease: AurotronePluginNodeWorkspaceLease | undefined;
   const admitted = Promise.withResolvers<void>();
   const proceed = Promise.withResolvers<void>();
   const runtime = createPluginRuntimeMock();

@@ -24,7 +24,7 @@ struct ChatUserSendPresentation {
 
     /// Nil once the outbox has confirmed the message (or never held it).
     @MainActor
-    init?(message: OChatMessage, viewModel: OChatViewModel, onEdit: @escaping () -> Void = {}) {
+    init?(message: AurotroneChatMessage, viewModel: AurotroneChatViewModel, onEdit: @escaping () -> Void = {}) {
         if viewModel.optimisticSendMessageID == message.id {
             // Shown at the Send tap while the send is checked, prepared and saved.
             self.phase = message.content.contains(where: \.isInlineAttachment) ? .uploading : .sending
@@ -43,7 +43,7 @@ struct ChatUserSendPresentation {
         case .confirming:
             self.phase = pending
         case let .failed(reason):
-            self.phase = reason == OChatSQLiteTranscriptCache.outboxUnconfirmedError
+            self.phase = reason == AurotroneChatSQLiteTranscriptCache.outboxUnconfirmedError
                 ? .deliveryUnknown : .notSent
         }
         self.actions = state.isFailed ? ChatOutboxMessageActions(
@@ -52,7 +52,7 @@ struct ChatUserSendPresentation {
 
     @MainActor
     static func queuedContinuations(
-        in cells: [ChatAssistantListCell], viewModel: OChatViewModel) -> Set<ChatAssistantListCell.ID>
+        in cells: [ChatAssistantListCell], viewModel: AurotroneChatViewModel) -> Set<ChatAssistantListCell.ID>
     {
         guard viewModel.outboxStatesByMessageID.count > 1 else { return [] }
         var continuations: Set<ChatAssistantListCell.ID> = []
@@ -96,7 +96,7 @@ struct ChatUserMessageStatus: View {
             EmptyView()
         case .queued:
             Self.queuedLabel
-                .font(OChatTypography.footnote)
+                .font(AurotroneChatTypography.footnote)
                 .foregroundStyle(.secondary)
         case .notSent, .deliveryUnknown:
             Menu {
@@ -111,7 +111,7 @@ struct ChatUserMessageStatus: View {
                         Text("May not have sent")
                     }
                 }
-                .font(OChatTypography.footnoteSemiBold)
+                .font(AurotroneChatTypography.footnoteSemiBold)
                 .foregroundStyle(.primary)
                 .padding(.vertical, 16)
                 .contentShape(Rectangle())

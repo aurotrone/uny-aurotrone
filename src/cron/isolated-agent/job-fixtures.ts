@@ -1,5 +1,5 @@
 import { setRuntimeConfigSnapshot } from "../../config/config.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { TEST_SCHEDULED_OCCURRENCE } from "../scheduled-occurrence.test-support.js";
 type LooseRecord = Record<string, unknown>;
 
@@ -17,7 +17,7 @@ export function makeIsolatedAgentJobFixture(overrides?: LooseRecord) {
 export function makeIsolatedAgentParamsFixture(overrides?: LooseRecord) {
   const jobOverrides =
     overrides && "job" in overrides ? (overrides.job as LooseRecord | undefined) : undefined;
-  const cfg: OConfig = {};
+  const cfg: AurotroneConfig = {};
   const params = {
     occurrence: TEST_SCHEDULED_OCCURRENCE,
     deliveryAttemptFence: null,

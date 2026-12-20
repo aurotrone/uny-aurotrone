@@ -206,7 +206,7 @@ async function main(): Promise<void> {
 }
 
 async function checkMaintainedProtocolTypes(sourceRoot: string): Promise<void> {
-  const probePath = path.join(sourceRoot, "o-protocol-compatibility.ts");
+  const probePath = path.join(sourceRoot, "aurotrone-protocol-compatibility.ts");
   const protocolPath = path.resolve(process.cwd(), "extensions/codex/src/app-server/protocol.ts");
   const protocolImport = relativeTypeScriptImport(probePath, protocolPath);
   const generatedImport = (file: string) =>
@@ -275,51 +275,51 @@ import type { TurnStartParams } from ${JSON.stringify(generatedImport("v2/TurnSt
 import type { TurnSteerParams } from ${JSON.stringify(generatedImport("v2/TurnSteerParams.ts"))};
 import type { TurnSteerResponse } from ${JSON.stringify(generatedImport("v2/TurnSteerResponse.ts"))};
 
-declare const AurotroneAppsInstalledParams: CodexAppServerRequestParams<"app/installed">;
-const generatedAppsInstalledParams: AppsInstalledParams = AurotroneAppsInstalledParams;
-declare const AurotroneAppsListParams: CodexAppServerRequestParams<"app/list">;
-const generatedAppsListParams: AppsListParams = AurotroneAppsListParams;
-declare const AurotroneAppsReadParams: CodexAppServerRequestParams<"app/read">;
-const generatedAppsReadParams: AppsReadParams = AurotroneAppsReadParams;
-declare const AurotroneAppSummary: v2.AppSummary;
-const generatedAppSummary: AppSummary = AurotroneAppSummary;
-declare const AurotroneCommandExecParams: CodexAppServerRequestParams<"command/exec">;
-const generatedCommandExecParams: CommandExecParams = AurotroneCommandExecParams;
+declare const openAuroAppsInstalledParams: CodexAppServerRequestParams<"app/installed">;
+const generatedAppsInstalledParams: AppsInstalledParams = openAuroAppsInstalledParams;
+declare const openAuroAppsListParams: CodexAppServerRequestParams<"app/list">;
+const generatedAppsListParams: AppsListParams = openAuroAppsListParams;
+declare const openAuroAppsReadParams: CodexAppServerRequestParams<"app/read">;
+const generatedAppsReadParams: AppsReadParams = openAuroAppsReadParams;
+declare const openAuroAppSummary: v2.AppSummary;
+const generatedAppSummary: AppSummary = openAuroAppSummary;
+declare const openAuroCommandExecParams: CodexAppServerRequestParams<"command/exec">;
+const generatedCommandExecParams: CommandExecParams = openAuroCommandExecParams;
 declare const generatedNullableCommandExecParams: CommandExecParams;
-const AurotroneNullableCommandExecParams: CodexAppServerRequestParams<"command/exec"> =
+const openAuroNullableCommandExecParams: CodexAppServerRequestParams<"command/exec"> =
   generatedNullableCommandExecParams;
-declare const AurotroneConfigBatchWriteParams: CodexAppServerRequestParams<"config/batchWrite">;
-const generatedConfigBatchWriteParams: ConfigBatchWriteParams = AurotroneConfigBatchWriteParams;
-declare const AurotroneConfigEdit: CodexAppServerRequestParams<"config/batchWrite">["edits"][number];
-const generatedConfigEdit: ConfigEdit = AurotroneConfigEdit;
-declare const AurotroneConfigValueWriteParams: CodexAppServerRequestParams<"config/value/write">;
-const generatedConfigValueWriteParams: ConfigValueWriteParams = AurotroneConfigValueWriteParams;
-declare const AurotronePluginInstalledParams: CodexAppServerRequestParams<"plugin/installed">;
-const generatedPluginInstalledParams: PluginInstalledParams = AurotronePluginInstalledParams;
-declare const AurotronePluginInstallParams: CodexAppServerRequestParams<"plugin/install">;
-const generatedPluginInstallParams: PluginInstallParams = AurotronePluginInstallParams;
-declare const AurotronePluginListParams: CodexAppServerRequestParams<"plugin/list">;
-const generatedPluginListParams: PluginListParams = AurotronePluginListParams;
-declare const AurotronePluginReadParams: CodexAppServerRequestParams<"plugin/read">;
-const generatedPluginReadParams: PluginReadParams = AurotronePluginReadParams;
-declare const AurotroneDynamicToolSpec: CodexDynamicToolSpec;
-const generatedDynamicToolSpec: DynamicToolSpec = AurotroneDynamicToolSpec;
-declare const AurotroneTurnEnvironmentParams: CodexTurnEnvironmentParams;
-const generatedTurnEnvironmentParams: TurnEnvironmentParams = AurotroneTurnEnvironmentParams;
-declare const AurotroneThreadStartParams: CodexAppServerRequestParams<"thread/start">;
-const generatedThreadStartParams: ThreadStartParams = AurotroneThreadStartParams;
-declare const AurotroneThreadResumeParams: CodexAppServerRequestParams<"thread/resume">;
-const generatedThreadResumeParams: ThreadResumeParams = AurotroneThreadResumeParams;
-declare const AurotroneThreadForkParams: CodexAppServerRequestParams<"thread/fork">;
-const generatedThreadForkParams: ThreadForkParams = AurotroneThreadForkParams;
-declare const AurotroneThreadDeleteParams: CodexAppServerRequestParams<"thread/delete">;
-const generatedThreadDeleteParams: ThreadDeleteParams = AurotroneThreadDeleteParams;
-declare const AurotroneTurnInterruptParams: CodexAppServerRequestParams<"turn/interrupt">;
-const generatedTurnInterruptParams: TurnInterruptParams = AurotroneTurnInterruptParams;
-declare const AurotroneTurnStartParams: CodexAppServerRequestParams<"turn/start">;
-const generatedTurnStartParams: TurnStartParams = AurotroneTurnStartParams;
-declare const AurotroneTurnSteerParams: CodexAppServerRequestParams<"turn/steer">;
-const generatedTurnSteerParams: TurnSteerParams = AurotroneTurnSteerParams;
+declare const openAuroConfigBatchWriteParams: CodexAppServerRequestParams<"config/batchWrite">;
+const generatedConfigBatchWriteParams: ConfigBatchWriteParams = openAuroConfigBatchWriteParams;
+declare const openAuroConfigEdit: CodexAppServerRequestParams<"config/batchWrite">["edits"][number];
+const generatedConfigEdit: ConfigEdit = openAuroConfigEdit;
+declare const openAuroConfigValueWriteParams: CodexAppServerRequestParams<"config/value/write">;
+const generatedConfigValueWriteParams: ConfigValueWriteParams = openAuroConfigValueWriteParams;
+declare const openAuroPluginInstalledParams: CodexAppServerRequestParams<"plugin/installed">;
+const generatedPluginInstalledParams: PluginInstalledParams = openAuroPluginInstalledParams;
+declare const openAuroPluginInstallParams: CodexAppServerRequestParams<"plugin/install">;
+const generatedPluginInstallParams: PluginInstallParams = openAuroPluginInstallParams;
+declare const openAuroPluginListParams: CodexAppServerRequestParams<"plugin/list">;
+const generatedPluginListParams: PluginListParams = openAuroPluginListParams;
+declare const openAuroPluginReadParams: CodexAppServerRequestParams<"plugin/read">;
+const generatedPluginReadParams: PluginReadParams = openAuroPluginReadParams;
+declare const openAuroDynamicToolSpec: CodexDynamicToolSpec;
+const generatedDynamicToolSpec: DynamicToolSpec = openAuroDynamicToolSpec;
+declare const openAuroTurnEnvironmentParams: CodexTurnEnvironmentParams;
+const generatedTurnEnvironmentParams: TurnEnvironmentParams = openAuroTurnEnvironmentParams;
+declare const openAuroThreadStartParams: CodexAppServerRequestParams<"thread/start">;
+const generatedThreadStartParams: ThreadStartParams = openAuroThreadStartParams;
+declare const openAuroThreadResumeParams: CodexAppServerRequestParams<"thread/resume">;
+const generatedThreadResumeParams: ThreadResumeParams = openAuroThreadResumeParams;
+declare const openAuroThreadForkParams: CodexAppServerRequestParams<"thread/fork">;
+const generatedThreadForkParams: ThreadForkParams = openAuroThreadForkParams;
+declare const openAuroThreadDeleteParams: CodexAppServerRequestParams<"thread/delete">;
+const generatedThreadDeleteParams: ThreadDeleteParams = openAuroThreadDeleteParams;
+declare const openAuroTurnInterruptParams: CodexAppServerRequestParams<"turn/interrupt">;
+const generatedTurnInterruptParams: TurnInterruptParams = openAuroTurnInterruptParams;
+declare const openAuroTurnStartParams: CodexAppServerRequestParams<"turn/start">;
+const generatedTurnStartParams: TurnStartParams = openAuroTurnStartParams;
+declare const openAuroTurnSteerParams: CodexAppServerRequestParams<"turn/steer">;
+const generatedTurnSteerParams: TurnSteerParams = openAuroTurnSteerParams;
 // Method-map omissions must not silently weaken required wire fields to unknown.
 // @ts-expect-error Thread resume requires its target thread.
 const threadResumeWithoutThread: CodexAppServerRequestParams<"thread/resume"> = {};
@@ -327,78 +327,78 @@ const threadResumeWithoutThread: CodexAppServerRequestParams<"thread/resume"> = 
 const turnStartWithoutInput: CodexAppServerRequestParams<"turn/start"> = { threadId: "thread" };
 // @ts-expect-error Steering requires the active-turn precondition.
 const turnSteerWithoutExpectedTurn: CodexAppServerRequestParams<"turn/steer"> = { threadId: "thread", input: [] };
-declare const AurotroneMcpResourceReadParams: CodexAppServerRequestParams<"mcpServer/resource/read">;
-const generatedMcpResourceReadParams: McpResourceReadParams = AurotroneMcpResourceReadParams;
-declare const AurotroneConfigReadParams: CodexAppServerRequestParams<"config/read">;
-const generatedConfigReadParams: ConfigReadParams = AurotroneConfigReadParams;
+declare const openAuroMcpResourceReadParams: CodexAppServerRequestParams<"mcpServer/resource/read">;
+const generatedMcpResourceReadParams: McpResourceReadParams = openAuroMcpResourceReadParams;
+declare const openAuroConfigReadParams: CodexAppServerRequestParams<"config/read">;
+const generatedConfigReadParams: ConfigReadParams = openAuroConfigReadParams;
 
 declare const generatedAppsInstalledResponse: AppsInstalledResponse;
-const AurotroneAppsInstalledResponse: CodexAppServerRequestResult<"app/installed"> =
+const openAuroAppsInstalledResponse: CodexAppServerRequestResult<"app/installed"> =
   generatedAppsInstalledResponse;
 declare const generatedAppsListResponse: AppsListResponse;
-const AurotroneAppsListResponse: CodexAppServerRequestResult<"app/list"> =
+const openAuroAppsListResponse: CodexAppServerRequestResult<"app/list"> =
   generatedAppsListResponse;
 declare const generatedAppsReadResponse: AppsReadResponse;
-const AurotroneAppsReadResponse: CodexAppServerRequestResult<"app/read"> =
+const openAuroAppsReadResponse: CodexAppServerRequestResult<"app/read"> =
   generatedAppsReadResponse;
 declare const generatedAppSummaryResponse: AppSummary;
-const AurotroneAppSummaryResponse: v2.AppSummary = generatedAppSummaryResponse;
+const openAuroAppSummaryResponse: v2.AppSummary = generatedAppSummaryResponse;
 declare const generatedCommandExecResponse: CommandExecResponse;
-const AurotroneCommandExecResponse: CodexAppServerRequestResult<"command/exec"> =
+const openAuroCommandExecResponse: CodexAppServerRequestResult<"command/exec"> =
   generatedCommandExecResponse;
 declare const generatedConfigWriteResponse: ConfigWriteResponse;
-const AurotroneConfigBatchWriteResponse: CodexAppServerRequestResult<"config/batchWrite"> =
+const openAuroConfigBatchWriteResponse: CodexAppServerRequestResult<"config/batchWrite"> =
   generatedConfigWriteResponse;
-const AurotroneConfigValueWriteResponse: CodexAppServerRequestResult<"config/value/write"> =
+const openAuroConfigValueWriteResponse: CodexAppServerRequestResult<"config/value/write"> =
   generatedConfigWriteResponse;
 const generatedExactConfigBatchWriteResponse: ConfigWriteResponse =
-  AurotroneConfigBatchWriteResponse;
+  openAuroConfigBatchWriteResponse;
 const generatedExactConfigValueWriteResponse: ConfigWriteResponse =
-  AurotroneConfigValueWriteResponse;
+  openAuroConfigValueWriteResponse;
 declare const generatedPluginInstalledResponse: PluginInstalledResponse;
-const AurotronePluginInstalledResponse: CodexAppServerRequestResult<"plugin/installed"> =
+const openAuroPluginInstalledResponse: CodexAppServerRequestResult<"plugin/installed"> =
   generatedPluginInstalledResponse;
 const generatedPluginInstalledMarketplaceLoadErrors: MarketplaceLoadErrorInfo[] =
-  AurotronePluginInstalledResponse.marketplaceLoadErrors;
+  openAuroPluginInstalledResponse.marketplaceLoadErrors;
 type InstalledPluginResponseHasNoFeaturedCatalog =
   "featuredPluginIds" extends keyof v2.PluginInstalledResponse ? never : true;
 const installedPluginResponseHasNoFeaturedCatalog: InstalledPluginResponseHasNoFeaturedCatalog =
   true;
 declare const generatedPluginInstallResponse: PluginInstallResponse;
-const AurotronePluginInstallResponse: CodexAppServerRequestResult<"plugin/install"> =
+const openAuroPluginInstallResponse: CodexAppServerRequestResult<"plugin/install"> =
   generatedPluginInstallResponse;
 declare const generatedPluginListResponse: PluginListResponse;
-const AurotronePluginListResponse: CodexAppServerRequestResult<"plugin/list"> =
+const openAuroPluginListResponse: CodexAppServerRequestResult<"plugin/list"> =
   generatedPluginListResponse;
 const generatedPluginListMarketplaceLoadErrors: MarketplaceLoadErrorInfo[] =
-  AurotronePluginListResponse.marketplaceLoadErrors;
-const generatedPluginListFeaturedPluginIds: string[] = AurotronePluginListResponse.featuredPluginIds;
+  openAuroPluginListResponse.marketplaceLoadErrors;
+const generatedPluginListFeaturedPluginIds: string[] = openAuroPluginListResponse.featuredPluginIds;
 declare const generatedPluginReadResponse: PluginReadResponse;
-const AurotronePluginReadResponse: CodexAppServerRequestResult<"plugin/read"> =
+const openAuroPluginReadResponse: CodexAppServerRequestResult<"plugin/read"> =
   generatedPluginReadResponse;
 declare const generatedDynamicToolCallParams: Omit<DynamicToolCallParams, "arguments">;
-const AurotroneDynamicToolCallParams: Omit<CodexDynamicToolCallParams, "arguments"> =
+const openAuroDynamicToolCallParams: Omit<CodexDynamicToolCallParams, "arguments"> =
   generatedDynamicToolCallParams;
 // Check the content items Aurotrone emits, not the opaque fallback used to read history.
-declare const AurotroneDynamicToolCallResponse: Omit<CodexDynamicToolCallResponse, "contentItems"> & {
+declare const openAuroDynamicToolCallResponse: Omit<CodexDynamicToolCallResponse, "contentItems"> & {
   contentItems: Array<Extract<CodexDynamicToolCallResponse["contentItems"][number], { type: string }>>;
 };
-const generatedDynamicToolCallResult: DynamicToolCallResult = AurotroneDynamicToolCallResponse;
+const generatedDynamicToolCallResult: DynamicToolCallResult = openAuroDynamicToolCallResponse;
 declare const generatedErrorNotification: ErrorNotification;
 // Upstream uses an unknown-valued catch-all object; the JSON wire validator owns
 // codexErrorInfo while this probe checks the remaining error fields.
 const { codexErrorInfo: _generatedErrorInfo, ...generatedErrorFields } =
   generatedErrorNotification.error;
-const AurotroneErrorNotification: CodexErrorNotification = {
+const openAuroErrorNotification: CodexErrorNotification = {
   ...generatedErrorNotification,
   error: generatedErrorFields,
 };
 declare const generatedGetAccountResponse: GetAccountResponse;
-const AurotroneGetAccountResponse: CodexGetAccountResponse = generatedGetAccountResponse;
+const openAuroGetAccountResponse: CodexGetAccountResponse = generatedGetAccountResponse;
 declare const generatedModelListResponse: ModelListResponse;
-const AurotroneModelListResponse: CodexModelListResponse = generatedModelListResponse;
+const openAuroModelListResponse: CodexModelListResponse = generatedModelListResponse;
 declare const generatedMcpResourceReadResponse: McpResourceReadResponse;
-const AurotroneMcpResourceReadResponse: CodexAppServerRequestResult<"mcpServer/resource/read"> =
+const openAuroMcpResourceReadResponse: CodexAppServerRequestResult<"mcpServer/resource/read"> =
   generatedMcpResourceReadResponse;
 declare const generatedStrictReviewRequiredNotification: StrictReviewRequiredNotification;
 const generatedStrictReviewEnvelope: Extract<
@@ -408,32 +408,32 @@ const generatedStrictReviewEnvelope: Extract<
   method: "autoApprovalReview/strictReviewRequired",
   params: generatedStrictReviewRequiredNotification,
 };
-const AurotroneStrictReviewRequiredNotification: CodexServerNotification =
+const openAuroStrictReviewRequiredNotification: CodexServerNotification =
   generatedStrictReviewEnvelope;
 declare const generatedThreadDeleteResponse: ThreadDeleteResponse;
-const AurotroneThreadDeleteResponse: CodexAppServerRequestResult<"thread/delete"> =
+const openAuroThreadDeleteResponse: CodexAppServerRequestResult<"thread/delete"> =
   generatedThreadDeleteResponse;
 declare const generatedTurnSteerResponse: TurnSteerResponse;
-const AurotroneTurnSteerResponse: CodexAppServerRequestResult<"turn/steer"> =
+const openAuroTurnSteerResponse: CodexAppServerRequestResult<"turn/steer"> =
   generatedTurnSteerResponse;
-const generatedExactTurnSteerResponse: TurnSteerResponse = AurotroneTurnSteerResponse;
+const generatedExactTurnSteerResponse: TurnSteerResponse = openAuroTurnSteerResponse;
 
 // Thread and turn bodies are normalized behind checked-in JSON schemas. Their
 // raw generated shapes must not be confused with the projector-facing types.
 declare const generatedThreadForkResponse: Omit<ThreadForkResponse, "thread">;
-const AurotroneThreadForkResponse: Omit<CodexThreadForkResponse, "thread"> =
+const openAuroThreadForkResponse: Omit<CodexThreadForkResponse, "thread"> =
   generatedThreadForkResponse;
 declare const generatedThreadResumeResponse: Omit<ThreadResumeResponse, "thread">;
-const AurotroneThreadResumeResponse: Omit<CodexThreadResumeResponse, "thread"> =
+const openAuroThreadResumeResponse: Omit<CodexThreadResumeResponse, "thread"> =
   generatedThreadResumeResponse;
 declare const generatedThreadStartResponse: Omit<ThreadStartResponse, "thread">;
-const AurotroneThreadStartResponse: Omit<CodexThreadStartResponse, "thread"> =
+const openAuroThreadStartResponse: Omit<CodexThreadStartResponse, "thread"> =
   generatedThreadStartResponse;
 
 export {};
 `;
   await fs.writeFile(probePath, probe);
-  const probeConfigPath = path.join(sourceRoot, "o-protocol-compatibility.tsconfig.json");
+  const probeConfigPath = path.join(sourceRoot, "aurotrone-protocol-compatibility.tsconfig.json");
   await fs.writeFile(
     probeConfigPath,
     JSON.stringify({

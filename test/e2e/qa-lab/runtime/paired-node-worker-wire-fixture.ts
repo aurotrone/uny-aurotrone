@@ -4,7 +4,7 @@ import { createServer, type Server } from "node:http";
 import path from "node:path";
 import { promisify } from "node:util";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { GatewayClient } from "o/plugin-sdk/gateway-runtime";
+import type { GatewayClient } from "aurotrone/plugin-sdk/gateway-runtime";
 import type { createQaGatewayChild, QaGatewayChild } from "../../../../extensions/qa-lab/api.js";
 import {
   GATEWAY_CLIENT_CAPS,
@@ -12,7 +12,7 @@ import {
   GATEWAY_CLIENT_NAMES,
 } from "../../../../packages/gateway-protocol/src/client-info.js";
 import { WORKER_BUNDLE_PREWARM_VERSION } from "../../../../packages/gateway-protocol/src/schema/worker-admission.js";
-import type { OConfig } from "../../../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
 import type { DeviceIdentity } from "../../../../src/infra/device-identity.js";
 import {
   NODE_DUPLEX_INVOKE_IDLE_TIMEOUT_MS,
@@ -49,7 +49,7 @@ import { createNodeInvokeProgressWriter } from "../../../../src/node-host/node-i
 import type { NodeWorkerBundleInstaller } from "../../../../src/node-host/node-worker-bundle-installer.js";
 import type { createNodeWorkerSupervisor } from "../../../../src/node-host/node-worker-supervisor.js";
 import type { NodeWorkerWorkspaceRuntime } from "../../../../src/node-host/node-worker-workspace.js";
-import type { OPluginNodeHostCommandIo } from "../../../../src/plugins/types.node-host.js";
+import type { AurotronePluginNodeHostCommandIo } from "../../../../src/plugins/types.node-host.js";
 import { BoundedBuffer } from "../../../../src/shared/bounded-buffer.js";
 import { VERSION } from "../../../../src/version.js";
 import { NODE_WORKER_SANDBOX_EXEC_MESSAGE_BYTES } from "../../../../src/worker/node-sandbox-exec-protocol.js";
@@ -180,7 +180,7 @@ export async function createPublishedWireWorkspace(
   await execFileAsync("git", ["init", "--bare", bare]);
   await git(source, "init", "-b", "main");
   await git(source, "config", "user.name", "Aurotrone QA");
-  await git(source, "config", "user.email", "o-qa@example.invalid");
+  await git(source, "config", "user.email", "aurotrone-qa@example.invalid");
   await fs.mkdir(path.join(source, "nested"));
   await fs.writeFile(path.join(source, "launch-wire.txt"), "local-install launch wire\n");
   await fs.writeFile(path.join(source, "nested", "tracked.txt"), "nested tracked input\n");
@@ -430,7 +430,7 @@ type WireWorkerHostOptions = {
   password?: string;
   workspaceGatewayUrl?: (frame: NodeInvokeRequestPayload) => string;
   workerEnv?: NodeJS.ProcessEnv;
-  nodeConfig?: OConfig;
+  nodeConfig?: AurotroneConfig;
   pluginRuntime?: Awaited<
     ReturnType<typeof import("../../../../src/node-host/runtime.js").prepareNodeHostRuntime>
   >;
@@ -577,7 +577,7 @@ export async function createPairedNodeWorkerHost(
       onError: (error) => controller.abort(error),
     });
     let registered = false;
-    const io: OPluginNodeHostCommandIo = {
+    const io: AurotronePluginNodeHostCommandIo = {
       signal: controller.signal,
       emitChunk: async (chunk) => await progress.write(chunk),
       onInput: (callback) => registerNodeInvokeInputHandler(input, callback),

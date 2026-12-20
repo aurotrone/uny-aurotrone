@@ -2,12 +2,12 @@ import { revokeSqliteDatabaseAdmissionsForPath } from "../infra/sqlite-database-
 import { isSqliteCorruptionError } from "../infra/sqlite-error-diagnostics.js";
 import { throwSqliteLifecycleErrors } from "../infra/sqlite-lifecycle-errors.js";
 import { runSqliteReadOperationSync } from "../infra/sqlite-schema-facts.js";
-import type { OStateDatabase } from "./o-state-db-contract.js";
-import { markOStateDatabaseFailure } from "./o-state-db-failure.js";
+import type { AurotroneStateDatabase } from "./aurotrone-state-db-contract.js";
+import { markAurotroneStateDatabaseFailure } from "./aurotrone-state-db-failure.js";
 
 type CacheAdmissionOwner = {
-  cachedDatabases: Map<string, OStateDatabase>;
-  evict(database: OStateDatabase): boolean;
+  cachedDatabases: Map<string, AurotroneStateDatabase>;
+  evict(database: AurotroneStateDatabase): boolean;
   invalidate(pathname: string): void;
   notifyTerminalFailure(pathname: string, error: Error): void;
 };
@@ -15,7 +15,7 @@ type CacheAdmissionOwner = {
 export function createStateDatabaseCacheAdmission(owner: CacheAdmissionOwner) {
   return {
     closeTerminalFailure(pathname: string, error: Error): void {
-      markOStateDatabaseFailure(error, pathname);
+      markAurotroneStateDatabaseFailure(error, pathname);
       revokeSqliteDatabaseAdmissionsForPath(pathname);
       owner.invalidate(pathname);
       const cached = owner.cachedDatabases.get(pathname);
@@ -35,8 +35,8 @@ export function createStateDatabaseCacheAdmission(owner: CacheAdmissionOwner) {
       throwSqliteLifecycleErrors(errors, "Terminal shared-state failure cleanup failed");
     },
     read<T>(
-      database: OStateDatabase,
-      operation: (database: OStateDatabase) => T,
+      database: AurotroneStateDatabase,
+      operation: (database: AurotroneStateDatabase) => T,
     ): T | undefined {
       if (!database.db.isOpen) {
         return operation(database);

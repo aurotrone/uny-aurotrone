@@ -4,9 +4,9 @@ import { expect, it } from "vitest";
 import { acquireGatewayLock } from "../infra/gateway-lock.js";
 import { sqliteWorkerPreloadEnv } from "../infra/sqlite-worker-preload.test-support.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { writeCliPluginFixture } from "./cli-fixtures.test-support.js";
 import {
   prepareGatewayCliFixture,
@@ -59,7 +59,7 @@ it.each([
   { name: "RPC diagnostics", message: false },
   { name: "message reads", message: true },
 ])("keeps $name startup free of unnecessary shared-state work", async ({ message }) => {
-  const root = tempDirs.make("o-cli-diagnostics-opens-");
+  const root = tempDirs.make("aurotrone-cli-diagnostics-opens-");
   const bundledDir = message ? await prepareMessageReadPlugin(root) : undefined;
   const token = message ? "synthetic-message-gateway-token" : undefined;
   const gateway = await startCliReadGateway(token);
@@ -78,7 +78,7 @@ it.each([
     },
   );
   const { stateDir, configPath } = fixture;
-  const databasePath = path.join(stateDir, "state", "o.sqlite");
+  const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
   const env = {
     ...process.env,
     HOME: root,
@@ -87,8 +87,8 @@ it.each([
     AUROTRONE_STATE_DIR: stateDir,
     AUROTRONE_CONFIG_PATH: configPath,
   };
-  openOStateDatabase({ path: databasePath, env });
-  closeOStateDatabaseForTest();
+  openAurotroneStateDatabase({ path: databasePath, env });
+  closeAurotroneStateDatabaseForTest();
   const lock = await acquireGatewayLock({
     allowInTests: true,
     env,
@@ -103,10 +103,10 @@ it.each([
     `const fs = require("node:fs");
 const sqlite = require("node:sqlite");
 const record = (event) => fs.appendFileSync(${JSON.stringify(opensPath)}, JSON.stringify(event) + "\\n");
-if (process.argv.includes("--o-sqlite-readonly-child")) record({ kind: "snapshot" });
+if (process.argv.includes("--aurotrone-sqlite-readonly-child")) record({ kind: "snapshot" });
 const mkdtemp = fs.mkdtempSync;
 fs.mkdtempSync = function(prefix, ...rest) {
-  if (String(prefix).includes("o-plugin-build-")) record({ kind: "capture" });
+  if (String(prefix).includes("aurotrone-plugin-build-")) record({ kind: "capture" });
   return mkdtemp.call(this, prefix, ...rest);
 };
 const open = fs.openSync;

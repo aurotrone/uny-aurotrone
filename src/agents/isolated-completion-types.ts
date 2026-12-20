@@ -1,6 +1,6 @@
 import type { ThinkLevel } from "../auto-reply/thinking.js";
 import type { ModelApi } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { AdmittedRunOperatorAuthority } from "./admitted-run-context.js";
 import type { prepareAuthProfileModelProbe } from "./auth-profiles/usage.js";
 import type { AgentHarnessIsolatedCompletionParamsV2 } from "./harness/types.js";
@@ -10,7 +10,7 @@ export type RunIsolatedCompletionParams = {
   purpose?: IsolatedCompletionPurpose;
   sessionId?: string;
   sessionKey?: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   provider: string;
   model: string;
   authProfileId?: string;

@@ -1,18 +1,18 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   initializeGlobalHookRunner,
   resetGlobalHookRunner,
-} from "o/plugin-sdk/hook-runtime";
+} from "aurotrone/plugin-sdk/hook-runtime";
 import {
   createMockPluginRegistry,
   runInHarnessToolAuthorityForTest,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { controlRealtimeVoiceAgentRun } from "o/plugin-sdk/realtime-voice";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { controlRealtimeVoiceAgentRun } from "aurotrone/plugin-sdk/realtime-voice";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import { readSessionTranscriptEvents } from "o/plugin-sdk/session-transcript-runtime";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { readSessionTranscriptEvents } from "aurotrone/plugin-sdk/session-transcript-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { registerCopilotActiveRun } from "./attempt-active-run.js";
 import type { AttemptTranscriptJournal } from "./attempt-transcript-journal.js";
@@ -32,8 +32,8 @@ const harnessMocks = vi.hoisted(() => ({
   setActiveEmbeddedRun: vi.fn(),
 }));
 
-vi.mock("o/plugin-sdk/agent-harness-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/agent-harness-runtime")>();
+vi.mock("aurotrone/plugin-sdk/agent-harness-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/agent-harness-runtime")>();
   return {
     ...actual,
     ...harnessMocks,
@@ -182,8 +182,8 @@ describe("registerCopilotActiveRun", () => {
 
   it("refuses scoped controls before the real V1 handle while preserving unscoped injection", async () => {
     const runtime = await vi.importActual<
-      typeof import("o/plugin-sdk/agent-harness-runtime")
-    >("o/plugin-sdk/agent-harness-runtime");
+      typeof import("aurotrone/plugin-sdk/agent-harness-runtime")
+    >("aurotrone/plugin-sdk/agent-harness-runtime");
     const { handle, send } = registerTestRun();
     const queue = vi.spyOn(handle.messageInjection, "queueMessage");
     const claim = vi.spyOn(handle, "claimPendingUserInputAnswer");
@@ -322,7 +322,7 @@ describe("registerCopilotActiveRun", () => {
         content: "Hi @Taylor",
         timestamp: 1,
         provenance: { kind: "external_user" as const },
-        __o: { humanMentions: [{ profileId: "profile-taylor", start: 3, end: 10 }] },
+        __aurotrone: { humanMentions: [{ profileId: "profile-taylor", start: 3, end: 10 }] },
       };
       const steeringRecorder = createSteeringRecorder(recorder, undefined, message);
       const modelPrompt = `Reply context: earlier message\n\n${message.content}`;
@@ -392,7 +392,7 @@ describe("registerCopilotActiveRun", () => {
         role: "user",
         content: message.content,
         provenance: message.provenance,
-        __o: message["__o"],
+        __aurotrone: message["__aurotrone"],
         idempotencyKey: "copilot-sdk:sdk-session:steer-1",
       });
       expect(send).toHaveBeenCalledExactlyOnceWith({

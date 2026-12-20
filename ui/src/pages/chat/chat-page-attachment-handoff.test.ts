@@ -26,7 +26,7 @@ type RenderedPane = HTMLElement & {
   resumeStagedAttachments?: () => void;
 };
 
-async function split(page: HTMLElementTagNameMap["o-chat-page"]) {
+async function split(page: HTMLElementTagNameMap["aurotrone-chat-page"]) {
   window.dispatchEvent(
     new CustomEvent(UI_COMMAND_EVENT, {
       cancelable: true,
@@ -43,7 +43,7 @@ it("reactivates a closed pane when delayed MCP teardown rebounds to the same own
   await mount();
   await split(page);
 
-  const closingPane = page.querySelectorAll<RenderedPane>("o-chat-pane")[1]!;
+  const closingPane = page.querySelectorAll<RenderedPane>("aurotrone-chat-pane")[1]!;
   const discard = vi.fn();
   const resume = vi.fn();
   closingPane.discardStagedAttachments = discard;
@@ -66,5 +66,5 @@ it("reactivates a closed pane when delayed MCP teardown rebounds to the same own
 
   teardown.resolve();
   await expect.poll(() => restartAfterTeardown).toHaveBeenCalledOnce();
-  expect(page.querySelectorAll<RenderedPane>("o-chat-pane")[1]).toBe(closingPane);
+  expect(page.querySelectorAll<RenderedPane>("aurotrone-chat-pane")[1]).toBe(closingPane);
 });

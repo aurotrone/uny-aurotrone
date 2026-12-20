@@ -20,11 +20,11 @@ suite.define(() => {
           operatorScopes: ["operator.admin", "operator.read", "operator.write"],
           featureMethods: [
             ...defaultControlUiFeatureMethods,
-            "o.chat",
-            "o.chat.history",
+            "aurotrone.chat",
+            "aurotrone.chat.history",
           ],
           methodResponses: {
-            "o.chat": {
+            "aurotrone.chat": {
               sessionId: "test-maintenance",
               reply: "I will check the Gateway runtime.",
               action: "none",
@@ -33,7 +33,7 @@ suite.define(() => {
           },
         });
         const messages = async () =>
-          (await gateway.getRequests("o.chat")).filter(
+          (await gateway.getRequests("aurotrone.chat")).filter(
             ({ params }) => params && typeof params === "object" && "message" in params,
           );
         await page.goto(suite.server.baseUrl + "activity");

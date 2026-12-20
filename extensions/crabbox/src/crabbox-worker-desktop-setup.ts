@@ -1,4 +1,4 @@
-import type { WorkerDesktopEndpoint } from "o/plugin-sdk/plugin-entry";
+import type { WorkerDesktopEndpoint } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   createCrabboxMacosDesktopEndpoint,
   createCrabboxMacosDesktopSetup,
@@ -9,8 +9,8 @@ import {
 } from "./crabbox-worker-desktop-windows.js";
 import type { CrabboxOperatingSystem } from "./crabbox-worker-profile.js";
 
-const CRABBOX_WORKER_BROWSER_PATH = "/usr/local/bin/o-worker-browser";
-const CRABBOX_WORKER_TERMINAL_PATH = "/usr/local/bin/o-worker-terminal";
+const CRABBOX_WORKER_BROWSER_PATH = "/usr/local/bin/aurotrone-worker-browser";
+const CRABBOX_WORKER_TERMINAL_PATH = "/usr/local/bin/aurotrone-worker-terminal";
 const CRABBOX_WORKER_BROWSER_CDP_PORT = 9222;
 
 function xfceDesktopEnvironment(): string[] {
@@ -61,13 +61,13 @@ function browserLauncher(leaseId: string): string[] {
   return [
     "#!/bin/bash",
     "set -euo pipefail",
-    '[ "$#" -eq 0 ] || { echo "o-worker-browser does not accept arguments" >&2; exit 64; }',
+    '[ "$#" -eq 0 ] || { echo "aurotrone-worker-browser does not accept arguments" >&2; exit 64; }',
     ...xfceDesktopEnvironment(),
     '[ -x /usr/local/bin/crabbox-browser ] || { echo "Crabbox browser is unavailable" >&2; exit 1; }',
     'worker_home=$(getent passwd "$(id -u)" | cut -d: -f6)',
     'case "$worker_home" in /*) ;; *) echo "Crabbox worker home is invalid" >&2; exit 1 ;; esac',
     'export HOME="$worker_home"',
-    `export CRABBOX_BROWSER_PROFILE="$worker_home/.cache/o/worker-browser/${leaseId}"`,
+    `export CRABBOX_BROWSER_PROFILE="$worker_home/.cache/aurotrone/worker-browser/${leaseId}"`,
     'mkdir -p "$CRABBOX_BROWSER_PROFILE"',
     'chmod 700 "$CRABBOX_BROWSER_PROFILE"',
     'exec 9>"$CRABBOX_BROWSER_PROFILE/.aurotrone-launch.lock"',
@@ -94,7 +94,7 @@ function terminalLauncher(): string[] {
   return [
     "#!/bin/bash",
     "set -euo pipefail",
-    '[ "$#" -eq 0 ] || { echo "o-worker-terminal does not accept arguments" >&2; exit 64; }',
+    '[ "$#" -eq 0 ] || { echo "aurotrone-worker-terminal does not accept arguments" >&2; exit 64; }',
     ...xfceDesktopEnvironment(),
     "nohup /usr/bin/xfce4-terminal >/dev/null 2>&1 </dev/null &",
     "terminal_pid=$!",
@@ -162,10 +162,10 @@ function createCrabboxLinuxDesktopSetup(leaseId: string, wallpaperBase64: string
     "WORKER_WALLPAPER_B64_EOF",
     `as_root install -o root -g root -m 0755 "$setup_dir/browser" ${CRABBOX_WORKER_BROWSER_PATH}`,
     `as_root install -o root -g root -m 0755 "$setup_dir/terminal" ${CRABBOX_WORKER_TERMINAL_PATH}`,
-    'as_root install -d -o "$worker_user" -g "$worker_group" -m 0755 "$worker_home/.cache" "$worker_home/.cache/o" "$worker_home/.cache/o/worker-browser"',
-    `as_root install -d -o "$worker_user" -g "$worker_group" -m 0700 "$worker_home/.cache/o/worker-browser/${leaseId}"`,
+    'as_root install -d -o "$worker_user" -g "$worker_group" -m 0755 "$worker_home/.cache" "$worker_home/.cache/aurotrone" "$worker_home/.cache/aurotrone/worker-browser"',
+    `as_root install -d -o "$worker_user" -g "$worker_group" -m 0700 "$worker_home/.cache/aurotrone/worker-browser/${leaseId}"`,
     'as_root install -d -o "$worker_user" -g "$worker_group" -m 0755 "$worker_home/.local" "$worker_home/.local/share" "$worker_home/.local/share/backgrounds"',
-    'wallpaper_path="$worker_home/.local/share/backgrounds/o-worker.png"',
+    'wallpaper_path="$worker_home/.local/share/backgrounds/aurotrone-worker.png"',
     "# XFCE caches wallpaper bytes across reloads. Reuse only unchanged assets on the authoritative bus.",
     "wallpaper_matches=false",
     'cmp -s "$setup_dir/wallpaper.png" "$wallpaper_path" && wallpaper_matches=true',
@@ -174,7 +174,7 @@ function createCrabboxLinuxDesktopSetup(leaseId: string, wallpaperBase64: string
     '  pkill -TERM -u "$worker_uid" -x xfdesktop || true',
     '  for _attempt in $(seq 1 20); do pgrep -u "$worker_uid" -x xfdesktop >/dev/null || break; sleep 0.1; done',
     '  pkill -KILL -u "$worker_uid" -x xfdesktop || true',
-    '  nohup xfdesktop >"$worker_home/.cache/o/xfdesktop.log" 2>&1 </dev/null &',
+    '  nohup xfdesktop >"$worker_home/.cache/aurotrone/xfdesktop.log" 2>&1 </dev/null &',
     "  for _attempt in $(seq 1 40); do bind_xfdesktop_renderer && break; sleep 0.1; done",
     "fi",
     'bind_xfdesktop_renderer || { echo "XFCE desktop renderer did not converge on the worker session" >&2; exit 1; }',

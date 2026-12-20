@@ -69,7 +69,7 @@ const defaultClient = {
 
 let sessions: Map<string, SystemAgentChatSession>;
 let context: GatewayRequestContext;
-const chatHandler = expectDefined(systemAgentHandlers["o.chat"], "o.chat handler");
+const chatHandler = expectDefined(systemAgentHandlers["aurotrone.chat"], "aurotrone.chat handler");
 
 async function callChat(
   params: Record<string, unknown>,
@@ -82,7 +82,7 @@ async function callChat(
     calls.push({ ok, payload, error });
   };
   await chatHandler({
-    req: gatewayRequest("greeting", "o.chat", params),
+    req: gatewayRequest("greeting", "aurotrone.chat", params),
     params,
     respond,
     context,
@@ -121,7 +121,7 @@ beforeEach(() => {
     recentExternalEdit: false,
     auditSequence: 0,
   });
-  greetingMocks.resolveSystemAgentGreeting.mockResolvedValue("I'm O. All systems nominal.");
+  greetingMocks.resolveSystemAgentGreeting.mockResolvedValue("I'm Aurotrone. All systems nominal.");
   greetingMocks.buildSystemAgentGreetingQuestion.mockReturnValue(quickActions);
   onboardingWelcomeMocks.buildOnboardingWelcome.mockImplementation(
     async ({ engine }: { engine: { noteAssistantMessage: (text: string) => void } }) => {
@@ -138,7 +138,7 @@ afterEach(() => {
   resetCommandQueueStateForTest();
 });
 
-describe("o.chat caretaker welcome", () => {
+describe("aurotrone.chat caretaker welcome", () => {
   it.each(["request", "tool"] as const)(
     "honors a %s Stop during greeting inference without publishing the session",
     async (source) => {
@@ -157,7 +157,7 @@ describe("o.chat caretaker welcome", () => {
         },
         () =>
           chatHandler({
-            req: gatewayRequest("stop-greeting", "o.chat", params),
+            req: gatewayRequest("stop-greeting", "aurotrone.chat", params),
             params,
             respond,
             context,

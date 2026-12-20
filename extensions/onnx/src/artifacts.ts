@@ -5,7 +5,7 @@ import {
   readFileWindowFully,
   root as fsRoot,
   sha256File,
-} from "o/plugin-sdk/file-access-runtime";
+} from "aurotrone/plugin-sdk/file-access-runtime";
 import { Type } from "typebox";
 import { Value } from "typebox/value";
 import type { ModelFile, ModelPreset } from "./catalog.js";
@@ -184,7 +184,7 @@ export async function downloadModel(
     const temp = `.${file.name}.${randomUUID()}.partial`;
     const url = `https://huggingface.co/${model.source.repository}/resolve/${model.source.revision}/${file.path}`;
     async function* downloadChunks() {
-      const { fetchWithSsrFGuard } = await import("o/plugin-sdk/ssrf-runtime");
+      const { fetchWithSsrFGuard } = await import("aurotrone/plugin-sdk/ssrf-runtime");
       const guarded = await fetchWithSsrFGuard({
         url,
         requireHttps: true,

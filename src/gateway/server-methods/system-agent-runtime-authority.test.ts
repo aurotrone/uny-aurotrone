@@ -1,11 +1,11 @@
 import { expectDefined } from "@aurotrone/normalization-core/expect";
 import { afterEach, expect, it, vi } from "vitest";
 import type { AgentHarness } from "../../agents/harness/types.js";
-import type { ConfigFileSnapshot, OConfig } from "../../config/types.o.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { createSystemAgentPluginMetadataTestSnapshot } from "../../system-agent/system-agent.test-helpers.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { WizardSession } from "../../wizard/session.js";
 import {
   acceptGatewayDeviceSourceAuthority,
@@ -44,7 +44,7 @@ afterEach(() => {
 });
 
 function fixture() {
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: {
       ownership: "explicit",
       entries: { main: { nativeRuntimeConsent: ["fixture-runtime"] } },
@@ -107,7 +107,7 @@ function fixture() {
   };
   const respond = vi.fn();
   const options: GatewayRequestHandlerOptions = {
-    req: { type: "req", id: sessionId, method: "o.setup.runtime.start", params },
+    req: { type: "req", id: sessionId, method: "aurotrone.setup.runtime.start", params },
     params,
     respond,
     client,
@@ -144,7 +144,7 @@ function fixture() {
 async function withStartedRuntime(
   run: (request: ReturnType<typeof fixture>, session: WizardSession) => Promise<void>,
 ) {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const request = fixture();
     try {
       await request.start();
@@ -197,7 +197,7 @@ function expectSetupNotStarted(request: ReturnType<typeof fixture>) {
 }
 
 it("does not begin runtime setup when admission is busy", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const request = fixture();
     const finishOther = createDeferredCore();
     const other = expectDefined(
@@ -220,7 +220,7 @@ it("does not begin runtime setup when admission is busy", async () => {
 });
 
 it("does not begin runtime setup when disconnected before admission", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const request = fixture();
     try {
       request.connection.abort(new Error("Connection closed before admission"));

@@ -262,7 +262,7 @@ for (const touched of scenarios) {
   if (touched > 0) {
     assert.equal(Atomics.load(new Int32Array(refs), 0), operation === "release" ? -1 : 1);
   }
-  const snapshot = getEnvironmentData("o.sqliteDatabaseAdmissions.v1");
+  const snapshot = getEnvironmentData("aurotrone.sqliteDatabaseAdmissions.v1");
   assert.equal(snapshot.length, databaseCount);
   assert.equal(
     snapshot.filter((record) => record.references.has(worker)).length,

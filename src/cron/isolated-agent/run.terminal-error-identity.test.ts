@@ -11,13 +11,13 @@ import { makeAgentAssistantMessage } from "../../agents/test-helpers/agent-messa
 import { loadSessionEntry, replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import { withOwnedSessionTranscriptWrites } from "../../config/sessions/transcript-write-context.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import { makeIsolatedAgentJobFixture, makeIsolatedAgentParamsFixture } from "./job-fixtures.js";
 import * as harness from "./run.test-harness.js";
 
 const runCron = await harness.loadRunCronIsolatedAgentTurn();
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-cron-terminal-identity-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-cron-terminal-identity-");
 
 function persistentSession(target: { sessionKey: string; storePath: string }, entry: SessionEntry) {
   return harness.makeCronSession({
@@ -42,7 +42,7 @@ describe("cron terminal error persistence", () => {
       agentId: "main",
       sessionId: "persistent-transcript",
       sessionKey: "agent:main:dashboard:terminal-identity",
-      storePath: path.join(root, "o-agent.sqlite"),
+      storePath: path.join(root, "aurotrone-agent.sqlite"),
     };
     await replaceSessionEntry(target, {
       sessionId: target.sessionId,
@@ -101,19 +101,19 @@ describe("cron terminal error persistence", () => {
         .filter((entry) => entry.type === "message" && entry.message.role === "assistant"),
     ).toMatchObject(
       messages.map(({ errorMessage, responseId }, index) => ({
-        message: { errorMessage, responseId, __o: { runId: runIds[index] } },
+        message: { errorMessage, responseId, __aurotrone: { runId: runIds[index] } },
       })),
     );
   });
   it("persists the terminal provider error after its root is renamed", async () => {
-    await withOTestState({ label: "cron-terminal-entrypoint" }, async (state) => {
+    await withAurotroneTestState({ label: "cron-terminal-entrypoint" }, async (state) => {
       const accessor = await vi.importActual<
         typeof import("../../config/sessions/session-accessor.js")
       >("../../config/sessions/session-accessor.js");
       const sessionId = "synthetic-run";
       const sessionKey = "agent:main:cron:synthetic-job";
       const runKey = sessionKey + ":run:" + sessionId;
-      const storePath = path.join(state.agentDir(), "o-agent.sqlite");
+      const storePath = path.join(state.agentDir(), "aurotrone-agent.sqlite");
       const target = { agentId: "main", sessionId, sessionKey: runKey, storePath };
       const failure = "Synthetic provider failure";
       const entry = { sessionId, lifecycleRevision: "synthetic-revision", updatedAt: Date.now() };

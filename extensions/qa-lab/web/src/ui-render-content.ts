@@ -2,7 +2,7 @@ import type {
   QaBusAttachment,
   QaBusMessage,
   QaBusSnapshotConversation,
-} from "o/plugin-sdk/qa-channel-protocol";
+} from "aurotrone/plugin-sdk/qa-channel-protocol";
 import {
   conversationSelectionKey,
   findConversationBySelectionKey,

@@ -12,7 +12,7 @@ import {
   resolveSqliteReadScope,
   toDatabaseOptions,
 } from "../config/sessions/session-accessor.sqlite-scope.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   createDoctorHealthFlowContext,
   createDoctorPrompterFixture,
@@ -22,11 +22,11 @@ import { initialDoctorHealthContribution } from "../flows/doctor-health-contribu
 import { resolveDoctorContributionHealthChecks } from "../flows/doctor-health-contributions.js";
 import { runDoctorHealthRepairs } from "../flows/doctor-repair-flow.js";
 import { buildConversationRef } from "../routing/conversation-ref.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/o-agent-db-contract.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
 import {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../state/o-agent-db.js";
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../state/aurotrone-agent-db.js";
 import { cleanupSessionStateForTest } from "../test-utils/session-state-cleanup.js";
 import { normalizeSessionDeliveryState } from "../utils/delivery-context.shared.js";
 
@@ -42,7 +42,7 @@ describe("doctor Telegram General-topic conversation repair", () => {
       cleanup();
     }),
   );
-  let cfg: OConfig;
+  let cfg: AurotroneConfig;
   let env: NodeJS.ProcessEnv;
   let storePath: string;
   async function repair() {
@@ -83,7 +83,7 @@ describe("doctor Telegram General-topic conversation repair", () => {
     } as const;
     const legacyRef = buildConversationRef({ ...identity, peerId });
     const canonicalRef = buildConversationRef({ ...identity, peerId: group });
-    runOAgentWriteTransaction(
+    runAurotroneAgentWriteTransaction(
       ({ db }) => {
         db.exec("PRAGMA defer_foreign_keys = ON");
         db.prepare(`UPDATE conversations SET conversation_id = ?, peer_id = ?, delivery_target = ?
@@ -135,7 +135,7 @@ describe("doctor Telegram General-topic conversation repair", () => {
 
   beforeEach(() => {
     vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
-    const root = tempDirs.make("o-doctor-telegram-topic-");
+    const root = tempDirs.make("aurotrone-doctor-telegram-topic-");
     storePath = path.join(root, "sessions.json");
     cfg = { session: { store: storePath } };
     env = {
@@ -152,7 +152,7 @@ describe("doctor Telegram General-topic conversation repair", () => {
       "topic-1-session",
     );
     await resume(group);
-    const database = openOAgentDatabase(toDatabaseOptions(resolveSqliteReadScope(scope)));
+    const database = openAurotroneAgentDatabase(toDatabaseOptions(resolveSqliteReadScope(scope)));
     database.db
       .prepare("UPDATE conversations SET delivery_target = ? WHERE conversation_id = ?")
       .run(`telegram:${group}`, legacyRef);

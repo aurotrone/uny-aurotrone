@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../../test/helpers/temp-dir.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { withEnvAsync } from "../../../test-utils/env.js";
 import { createInternalHookEvent } from "../../internal-hooks.js";
 import handler, { flushSessionMemoryWritesForTest } from "./handler.js";
@@ -29,9 +29,9 @@ beforeEach(() => {
 async function saveMemory(
   params: { content?: string; agentId?: string; timeoutSeconds?: number } = {},
 ) {
-  const workspace = tempDirs.make("o-session-memory-slug-");
+  const workspace = tempDirs.make("aurotrone-session-memory-slug-");
   const agentId = params.agentId ?? "main";
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: {
       defaults: { workspace, userTimezone: "UTC", timeoutSeconds: params.timeoutSeconds },
       entries: { main: {}, [agentId]: { workspace } },

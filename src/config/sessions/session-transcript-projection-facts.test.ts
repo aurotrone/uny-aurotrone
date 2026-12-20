@@ -10,11 +10,11 @@ import {
 import { runSqliteReadSnapshotSync } from "../../infra/sqlite-transaction.js";
 import { resolveZstdCodec } from "../../infra/zstd-codec.js";
 import { freezeTrustedJsonSnapshot } from "../../shared/immutable-data.js";
-import { readOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
-import { openOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly.js";
-import { runOAgentWriteTransaction } from "../../state/o-agent-db.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import { openAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
+import { runAurotroneAgentWriteTransaction } from "../../state/aurotrone-agent-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { appendSqliteTrajectoryRuntimeEventsWithWriter } from "../../trajectory/runtime-store.sqlite.js";
 import { readSessionTranscriptBoundedActiveContextCore as readBoundedContext } from "./session-accessor.sqlite-active-context.js";
 import type { TranscriptEvent } from "./session-accessor.sqlite-contract.js";
@@ -68,13 +68,13 @@ function fixture(initialEvents: TranscriptEvent[] = [user, assistant]) {
   const { database, scope: originalScope } = createSessionCompoundWorkerFixture();
   const scope = { ...originalScope, path: database.path };
   const options = { agentId: database.agentId, path: database.path };
-  const write = <T>(run: () => T) => runOAgentWriteTransaction(run, options);
+  const write = <T>(run: () => T) => runAurotroneAgentWriteTransaction(run, options);
   const append = (events: TranscriptEvent[]) =>
     appendTranscriptEventsInTransaction(database, scope, events, {
       scheduleProjectionReconcile: false,
     });
   write(() => append(initialEvents));
-  const identity = readOAgentDatabaseIdentity(database);
+  const identity = readAurotroneAgentDatabaseIdentity(database);
   assert(
     typeof identity.identity === "string",
     "Projection receipt proof requires a physical database",
@@ -145,7 +145,7 @@ function withObservedSnapshot(
 }
 
 it("carries a retained actor projection into the history reader and rejects it after a write", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const f = fixture();
     const replica = createSessionActorReplica({
       target: f.target,
@@ -178,7 +178,7 @@ it("carries a retained actor projection into the history reader and rejects it a
 });
 
 it("keeps transcript receipts through unrelated trajectory append and trim", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const f = fixture();
     const receipt = f.receipt();
     withObservedSnapshot(f, (observed) => {
@@ -208,7 +208,7 @@ it("keeps transcript receipts through unrelated trajectory append and trim", asy
 });
 
 it("serves committed actor postimages without projection SQL and confines facts to the request", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const f = fixture();
     const actor = f.hydrate();
     const initial = freezeTrustedJsonSnapshot(f.receipt(actor));
@@ -276,7 +276,7 @@ it.each([
 ])(
   "discards pre-$kind receipts after the transcript writer commits",
   async ({ kind, event, leaf }) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const f = fixture();
       const retained = f.receipt();
       f.write(() => f.append([event]));
@@ -306,7 +306,7 @@ it.each([
 );
 
 it("invalidates exact rewrites and dirty/rebuilt projections even when the latest sequence is unchanged", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const f = fixture();
     const retained = f.receipt();
     f.write(() =>
@@ -338,7 +338,7 @@ it("invalidates exact rewrites and dirty/rebuilt projections even when the lates
 });
 
 it("rejects stale hot and cold receipts after archive-marker writes and restore", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const f = fixture();
     const hot = f.receipt();
     const writeMarker = (write: () => void) =>
@@ -373,7 +373,7 @@ it("rejects stale hot and cold receipts after archive-marker writes and restore"
 });
 
 it("covers the first append after hydrating an empty actor", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const f = fixture([]);
     const actor = f.hydrate();
     f.write(() => withActorTransaction(f.database, actor, () => f.append([user])));
@@ -398,7 +398,7 @@ function accountingEvents(olderCount: number, textSuffix = "", repeat = 256) {
     messageEvent(`old-${index}`, index ? `old-${index - 1}` : null, {
       role: "assistant",
       content: "older payload ".repeat(repeat) + textSuffix,
-      __o: { turnTainted: true },
+      __aurotrone: { turnTainted: true },
     }),
   );
   const call = {
@@ -437,7 +437,7 @@ function accountingEvents(olderCount: number, textSuffix = "", repeat = 256) {
 it.each(["compressed", "plaintext", "escaped Unicode"])(
   "loads only the settled accounting suffix through native SQLite (%s)",
   async (storage) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const { events, trailing } = accountingEvents(
         512,
         storage === "escaped Unicode" ? "\ud800" : "",
@@ -543,7 +543,7 @@ it.each(["compressed", "plaintext", "escaped Unicode"])(
 );
 
 it.each([511, 512])("keeps the conservative taint limit at %s candidates", async (count) => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const f = fixture(
       Array.from({ length: count }, (_, index) =>
         messageEvent(`answer-${index}`, index ? `answer-${index - 1}` : null, {
@@ -605,7 +605,7 @@ it.each([
 ])(
   "preserves logical accounting order for flat imports ($kind)",
   async ({ events, expectedUsage }) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const f = fixture([events[0]!]);
       const db = requireNativeSqliteDatabase(f.database.db);
       f.write(() => {
@@ -643,7 +643,7 @@ it.each([
 it.each(["older-body", "required-body", "navigation", "older-nul", "required-nul"] as const)(
   "keeps accounting conservative for required corruption but skips irrelevant bodies (%s)",
   async (failure) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const { events, trailing } = accountingEvents(16);
       const f = fixture(events);
       const db = requireNativeSqliteDatabase(f.database.db);
@@ -692,7 +692,7 @@ it.each(["older-body", "required-body", "navigation", "older-nul", "required-nul
 );
 
 it("preserves bounded context and accounting with compact committed receipts", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const f = fixture();
     const actor = f.hydrate();
     const readContext = (receipt?: SessionTranscriptProjectionReceipt, maxEvents = 100) =>
@@ -742,7 +742,7 @@ it("preserves bounded context and accounting with compact committed receipts", a
 });
 
 it("matches compact accounting to the native snapshot while a writer advances", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const events = Array.from({ length: 600 }, (_, index) =>
       messageEvent(`user-${index}`, index ? `user-${index - 1}` : null, {
         role: "user",
@@ -756,7 +756,7 @@ it("matches compact accounting to the native snapshot while a writer advances", 
       (sum, event) => sum + Buffer.byteLength(JSON.stringify(event)) + 1,
       0,
     );
-    const opened = openOAgentDatabaseReadOnly({ agentId: "main", path: f.database.path });
+    const opened = openAurotroneAgentDatabaseReadOnly({ agentId: "main", path: f.database.path });
     assert(opened.found);
     const reader = opened.database;
     const read = (receipt?: SessionTranscriptProjectionReceipt) =>
@@ -774,7 +774,7 @@ it("matches compact accounting to the native snapshot while a writer advances", 
       message: {
         role: "user",
         content: "message 0",
-        __o: { steerTargetRunId: "synthetic-run" },
+        __aurotrone: { steerTargetRunId: "synthetic-run" },
       },
     };
     const afterBytes =
@@ -829,7 +829,7 @@ it("matches compact accounting to the native snapshot while a writer advances", 
 });
 
 it("keeps stored header bytes, event limits and admitted-turn fences in the covered reader", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const header = { type: "session", version: 3, id: "header", cwd: "/synthetic/é" };
     const f = fixture([header, user, assistant]);
     const receipt = f.receipt();
@@ -865,12 +865,12 @@ it("keeps stored header bytes, event limits and admitted-turn fences in the cove
 });
 
 it("charges conversation, not the saved system-prompt checkpoint, as active transcript bytes", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const checkpoint = {
       type: "custom",
       id: "sp",
       parentId: "assistant",
-      customType: "o.system-prompt",
+      customType: "aurotrone.system-prompt",
       data: { prefix: "x".repeat(150_000), routeKey: "r", historyId: "h" },
     };
     const conversationBytes = [user, assistant].reduce(
@@ -897,10 +897,10 @@ it("charges conversation, not the saved system-prompt checkpoint, as active tran
 });
 
 it("omits the same superseded prompt checkpoints with and without actor facts", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const checkpoint = (id: string, parentId: string, data: Record<string, unknown>) => ({
       type: "custom",
-      customType: "o.system-prompt",
+      customType: "aurotrone.system-prompt",
       id,
       parentId,
       timestamp: "2026-10-12T00:00:00.000Z",

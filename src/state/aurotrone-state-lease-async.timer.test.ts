@@ -3,36 +3,36 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { StateDatabaseOfflineMaintenanceError } from "../infra/gateway-state-owner-record.js";
 import { SqliteWorkerAdmissionTimeoutError } from "../infra/sqlite-worker-contract.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import type { OStateDatabaseAsyncResource } from "./o-state-db-async-lifecycle.js";
+import type { AurotroneStateDatabaseAsyncResource } from "./aurotrone-state-db-async-lifecycle.js";
 import {
   expiryAdmission,
   leaseTestContext,
   observe,
   waitUntil,
-} from "./o-state-lease-async.test-support.js";
-import type { OStateAsyncLeaseContext } from "./o-state-lease-context.js";
-import { withOStateLeaseAsync } from "./o-state-lease.js";
-import type { OStateWorkerContext } from "./o-state-worker-context.types.js";
+} from "./aurotrone-state-lease-async.test-support.js";
+import type { AurotroneStateAsyncLeaseContext } from "./aurotrone-state-lease-context.js";
+import { withAurotroneStateLeaseAsync } from "./aurotrone-state-lease.js";
+import type { AurotroneStateWorkerContext } from "./aurotrone-state-worker-context.types.js";
 
 type Storage = ReturnType<
-  typeof import("./o-state-lease-worker-storage.js").createOStateLeaseWorkerStorage
+  typeof import("./aurotrone-state-lease-worker-storage.js").createAurotroneStateLeaseWorkerStorage
 >;
 type LeaseOwner = Parameters<Storage["acquire"]>[0];
 type Command = { assertCurrent(): void; publish(expiresAt: number): number };
 const lostLease = { ok: false, error: { code: "AUROTRONE_STATE_LEASE_LOST" } };
 
-const { leaseMocks } = await vi.hoisted(() => import("./o-state-lease-async.test-mocks.js"));
+const { leaseMocks } = await vi.hoisted(() => import("./aurotrone-state-lease-async.test-mocks.js"));
 const mocks = vi.hoisted(() => ({
   configureStorage: vi.fn<(storage: Storage) => Storage>(),
 }));
 
-vi.mock("./o-state-lease-worker-storage.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("./o-state-lease-worker-storage.js")>();
+vi.mock("./aurotrone-state-lease-worker-storage.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./aurotrone-state-lease-worker-storage.js")>();
   return {
     ...actual,
     acquireLease: leaseMocks.forbidden,
-    createOStateLeaseWorkerStorage: (context: OStateWorkerContext) =>
-      mocks.configureStorage(actual.createOStateLeaseWorkerStorage(context)),
+    createAurotroneStateLeaseWorkerStorage: (context: AurotroneStateWorkerContext) =>
+      mocks.configureStorage(actual.createAurotroneStateLeaseWorkerStorage(context)),
   };
 });
 vi.mock("node:worker_threads", async (importOriginal) => ({
@@ -42,8 +42,8 @@ vi.mock("node:worker_threads", async (importOriginal) => ({
   }),
 }));
 // mock-isolation: The timer fixture drives storage itself and rejects worker-store dispatch.
-vi.mock("./o-state-worker-store.js", () => ({
-  runOStateWorkerOperation: leaseMocks.forbidden,
+vi.mock("./aurotrone-state-worker-store.js", () => ({
+  runAurotroneStateWorkerOperation: leaseMocks.forbidden,
 }));
 
 beforeEach(() => {
@@ -56,11 +56,11 @@ afterEach(() => vi.useRealTimers());
 
 function fixture() {
   const { maintenance, context } = leaseTestContext();
-  const resources = new Set<OStateDatabaseAsyncResource>();
+  const resources = new Set<AurotroneStateDatabaseAsyncResource>();
   const leaseMs = 3_000;
   let committedExpiry = Date.now() + leaseMs;
   const entered = createDeferredCore<{
-    lease: OStateAsyncLeaseContext;
+    lease: AurotroneStateAsyncLeaseContext;
     within: ReturnType<typeof AsyncLocalStorage.snapshot>;
   }>();
   const finishCallback = createDeferredCore();
@@ -119,7 +119,7 @@ function fixture() {
   maintenance.own({}, "shared-resources", () => void events.push("actor-close"));
   const run = () =>
     (active = observe(
-      withOStateLeaseAsync(
+      withAurotroneStateLeaseAsync(
         { scope: "core:mcp-oauth", key: "timer", leaseMs, waitMs: 0 },
         context,
         async (lease) => {

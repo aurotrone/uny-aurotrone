@@ -97,7 +97,7 @@ type WorkerChildAdapter = ChildAdapter & {
 };
 export type AwaitedStdoutChildAdapter = WorkerChildAdapter & AwaitedStdoutConsumer;
 
-const WORKER_START_MESSAGE = { type: "o-worker-start-v1" } as const;
+const WORKER_START_MESSAGE = { type: "aurotrone-worker-start-v1" } as const;
 
 type ChildAdapterInput = ProcessAdapterConstruction & {
   ownProcessTree?: true;

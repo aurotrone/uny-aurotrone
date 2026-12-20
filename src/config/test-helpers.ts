@@ -3,7 +3,7 @@ import path from "node:path";
 import { withTempHome as withTempHomeBase } from "../plugin-sdk/test-env.js";
 import { resetPluginLoaderTestStateForTest } from "../plugins/loader.test-fixtures.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
-import { resetConfigRuntimeState, type OConfig } from "./config.js";
+import { resetConfigRuntimeState, type AurotroneConfig } from "./config.js";
 
 function resetConfigTestRuntimeState(): void {
   resetConfigRuntimeState();
@@ -15,7 +15,7 @@ export async function withTempHome<T>(fn: (home: string) => Promise<T>): Promise
   resetConfigTestRuntimeState();
   try {
     return await withTempHomeBase(fn, {
-      prefix: "o-config-",
+      prefix: "aurotrone-config-",
       env: {
         AUROTRONE_CONFIG_PATH: undefined,
         AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
@@ -34,7 +34,7 @@ export async function withTempHome<T>(fn: (home: string) => Promise<T>): Promise
   }
 }
 
-export async function writeOConfig(home: string, config: unknown): Promise<string> {
+export async function writeAurotroneConfig(home: string, config: unknown): Promise<string> {
   const configPath = path.join(home, ".aurotrone", "aurotrone.json");
   await fs.mkdir(path.dirname(configPath), { recursive: true });
   await fs.writeFile(configPath, JSON.stringify(config, null, 2), "utf-8");
@@ -63,14 +63,14 @@ export async function withTempHomeConfig<T>(
   fn: (params: { home: string; configPath: string }) => Promise<T>,
 ): Promise<T> {
   return withTempHome(async (home) => {
-    const configPath = await writeOConfig(home, config);
+    const configPath = await writeAurotroneConfig(home, config);
     return fn({ home, configPath });
   });
 }
 
 export function buildWebSearchProviderConfig(params: {
   provider: NonNullable<
-    NonNullable<NonNullable<NonNullable<OConfig["tools"]>["web"]>["search"]>["provider"]
+    NonNullable<NonNullable<NonNullable<AurotroneConfig["tools"]>["web"]>["search"]>["provider"]
   >;
   enabled?: boolean;
   providerConfig?: Record<string, unknown>;

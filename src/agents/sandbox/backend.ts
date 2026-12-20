@@ -58,7 +58,7 @@ export type {
   SandboxBackendWorkdirValidator,
 } from "./backend-handle.types.js";
 
-const SANDBOX_BACKEND_FACTORIES_STATE_KEY = Symbol.for("o.sandboxBackendFactories");
+const SANDBOX_BACKEND_FACTORIES_STATE_KEY = Symbol.for("aurotrone.sandboxBackendFactories");
 
 type SandboxBackendRegistrationEntry = {
   registration: RegisteredSandboxBackend;

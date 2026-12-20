@@ -469,7 +469,7 @@ export async function prepareNodeBootstrapArtifact(
     `${JSON.stringify({
       buildId,
       install,
-      oVersion: packageJson.version,
+      aurotroneVersion: packageJson.version,
       platforms:
         install === "bundle"
           ? targets.map(({ platform, arch, prefix }) => ({ platform, arch, prefix }))
@@ -690,7 +690,7 @@ export async function prepareNodeBootstrapArtifact(
     tarballPath,
     tarballSha256,
     tarballBytes,
-    oVersion: packageJson.version,
+    aurotroneVersion: packageJson.version,
     buildId,
     install,
     platforms:

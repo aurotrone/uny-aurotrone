@@ -139,7 +139,7 @@ function assertOnboard() {
     fs.readFileSync(configPath(), "utf8") +
     (fs.existsSync(authPath) ? fs.readFileSync(authPath, "utf8") : "");
   assert(
-    !stateRaw.includes("sk-o-release-user-journey"),
+    !stateRaw.includes("sk-aurotrone-release-user-journey"),
     "onboard persisted raw OpenAI key",
   );
 }

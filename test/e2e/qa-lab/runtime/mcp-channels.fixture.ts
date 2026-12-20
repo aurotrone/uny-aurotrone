@@ -86,7 +86,7 @@ const GATEWAY_EVENT_RETAIN_LIMIT = MCP_CHANNEL_LIMITS.gatewayEventRetainLimit;
 const MCP_RAW_MESSAGE_RETAIN_LIMIT = MCP_CHANNEL_LIMITS.rawMessageRetainLimit;
 const ED25519_SPKI_PREFIX = Buffer.from("302a300506032b6570032100", "hex");
 const DEFAULT_GATEWAY_CLIENT: GatewayClientInfo = {
-  id: "o-tui",
+  id: "aurotrone-tui",
   displayName: "docker-mcp-channels",
   version: "1.0.0",
   platform: process.platform,
@@ -427,7 +427,7 @@ export async function connectMcpClient(params: {
   const transport = new StdioClientTransport({
     command: "node",
     args: [
-      "/app/o.mjs",
+      "/app/aurotrone.mjs",
       "mcp",
       "serve",
       "--url",

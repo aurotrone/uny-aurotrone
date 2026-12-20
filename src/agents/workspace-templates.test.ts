@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import * as packageRoot from "../infra/o-root.js";
+import * as packageRoot from "../infra/aurotrone-root.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => vi.restoreAllMocks());
@@ -14,13 +14,13 @@ async function loadWorkspaceTemplateResolvers() {
 describe("resolveWorkspaceTemplateSearchDirs", () => {
   it("falls back to checkout docs when package-root templates are missing", async () => {
     const { resolveWorkspaceTemplateSearchDirs } = await loadWorkspaceTemplateResolvers();
-    const root = tempDirs.make("o-templates-");
+    const root = tempDirs.make("aurotrone-templates-");
 
     const distDir = path.join(root, "dist");
     await fs.mkdir(distDir, { recursive: true });
     const checkoutTemplates = path.resolve("docs", "reference", "templates");
     vi.spyOn(process, "cwd").mockReturnValue(distDir);
-    vi.spyOn(packageRoot, "resolveOPackageRoot").mockResolvedValue(root);
+    vi.spyOn(packageRoot, "resolveAurotronePackageRoot").mockResolvedValue(root);
 
     const [resolved = ""] = await resolveWorkspaceTemplateSearchDirs();
     expect(path.normalize(resolved)).toBe(checkoutTemplates);
@@ -28,7 +28,7 @@ describe("resolveWorkspaceTemplateSearchDirs", () => {
 
   it("returns only existing documentation template directories", async () => {
     const { resolveWorkspaceTemplateSearchDirs } = await loadWorkspaceTemplateResolvers();
-    const root = tempDirs.make("o-templates-");
+    const root = tempDirs.make("aurotrone-templates-");
 
     const docsTemplatesDir = path.join(root, "docs", "reference", "templates");
     await fs.mkdir(docsTemplatesDir, { recursive: true });
@@ -36,7 +36,7 @@ describe("resolveWorkspaceTemplateSearchDirs", () => {
     const distDir = path.join(root, "dist");
     await fs.mkdir(distDir, { recursive: true });
     vi.spyOn(process, "cwd").mockReturnValue(distDir);
-    vi.spyOn(packageRoot, "resolveOPackageRoot").mockResolvedValue(root);
+    vi.spyOn(packageRoot, "resolveAurotronePackageRoot").mockResolvedValue(root);
 
     const resolved = await resolveWorkspaceTemplateSearchDirs();
     expect(resolved[0]).toBe(docsTemplatesDir);

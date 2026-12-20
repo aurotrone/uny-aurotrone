@@ -152,7 +152,7 @@ it("assigns and reads back a created session through admitted non-owner Discord 
           port: runtime.port,
           token,
           headers: mcp.jsonHeaders(
-            attached ? {} : { "x-o-cli-capture-key": "assignment-capture" },
+            attached ? {} : { "x-aurotrone-cli-capture-key": "assignment-capture" },
           ),
           body: params
             ? mcp.mcpToolCallBody(params.name, params.arguments)

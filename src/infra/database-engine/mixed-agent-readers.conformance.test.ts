@@ -20,19 +20,19 @@ import { appendTranscriptMessage } from "../../config/sessions/session-accessor.
 import { recordSessionParticipantInWorker } from "../../config/sessions/session-sharing-store.async.js";
 import { prepareSessionTranscriptHydration } from "../../config/sessions/session-transcript-hydration.js";
 import { searchSessionTranscripts } from "../../config/sessions/session-transcript-search.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/o-agent-db-contract.js";
-import { readOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
-import { retainOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/aurotrone-agent-db-contract.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import { retainAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
 import {
-  closeOAgentDatabaseByPath,
-  closeOAgentDatabaseByPathAsync,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
-import { createAgentSchemaInspectionWorker } from "../../state/o-agent-schema-inspection-worker.js";
+  closeAurotroneAgentDatabaseByPath,
+  closeAurotroneAgentDatabaseByPathAsync,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
+import { createAgentSchemaInspectionWorker } from "../../state/aurotrone-agent-schema-inspection-worker.js";
 import {
-  closeOStateDatabaseByPathAsync,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseByPathAsync,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { isPostgresSqlConnection } from "../sql-connection.js";
 import { retireSqliteDatabaseAdmissionForPath } from "../sqlite-database-admission.js";
 import { withEngineStoreAdmission } from "./admission-scope.js";
@@ -49,31 +49,31 @@ describe.skipIf(!mixedAgentConnection).each(mixedAgentPairs)(
 
     it("cold-opens each family and preserves retained identity across close/reopen", async () => {
       const options = { agentId: "main", env: process.env };
-      const state = withEngineStoreAdmission(() => openOStateDatabase());
+      const state = withEngineStoreAdmission(() => openAurotroneStateDatabase());
       expect(isPostgresSqlConnection(state.db)).toBe(stateEngine === "postgres");
-      const database = withEngineStoreAdmission(() => openOAgentDatabase(options));
+      const database = withEngineStoreAdmission(() => openAurotroneAgentDatabase(options));
       expect(isPostgresSqlConnection(database.db)).toBe(agentEngine === "postgres");
-      const identity = readOAgentDatabaseIdentity(database);
-      const retained = retainOAgentDatabaseReadOnly(options);
+      const identity = readAurotroneAgentDatabaseIdentity(database);
+      const retained = retainAurotroneAgentDatabaseReadOnly(options);
       assert(retained.found);
       expect(retained.claim.identity).toBe(identity.identity);
       expect(retained.claim.isCurrent()).toBe(true);
       retained.claim.release();
       expect(retained.claim.isCurrent()).toBe(false);
-      withEngineStoreAdmission(() => closeOAgentDatabaseByPath(database.path));
-      await closeOAgentDatabaseByPathAsync(database.path);
-      await closeOStateDatabaseByPathAsync(state.path);
-      const reopenedState = withEngineStoreAdmission(() => openOStateDatabase());
+      withEngineStoreAdmission(() => closeAurotroneAgentDatabaseByPath(database.path));
+      await closeAurotroneAgentDatabaseByPathAsync(database.path);
+      await closeAurotroneStateDatabaseByPathAsync(state.path);
+      const reopenedState = withEngineStoreAdmission(() => openAurotroneStateDatabase());
       expect(isPostgresSqlConnection(reopenedState.db)).toBe(stateEngine === "postgres");
-      const reopened = withEngineStoreAdmission(() => openOAgentDatabase(options));
-      expect(readOAgentDatabaseIdentity(reopened).identity).toBe(identity.identity);
-      expect(readOAgentDatabaseIdentity(reopened).incarnation).not.toBe(
+      const reopened = withEngineStoreAdmission(() => openAurotroneAgentDatabase(options));
+      expect(readAurotroneAgentDatabaseIdentity(reopened).identity).toBe(identity.identity);
+      expect(readAurotroneAgentDatabaseIdentity(reopened).incarnation).not.toBe(
         identity.incarnation,
       );
     });
 
     it("reads explicit and shared-main auth with warm readers and cold schema inspection", async () => {
-      withEngineStoreAdmission(() => openOStateDatabase());
+      withEngineStoreAdmission(() => openAurotroneStateDatabase());
       const store: AuthProfileStore = {
         version: 1,
         profiles: { fixture: { type: "api_key", provider: "fixture", key: "synthetic" } },
@@ -84,10 +84,10 @@ describe.skipIf(!mixedAgentConnection).each(mixedAgentPairs)(
           agentId: withEngineStoreAdmission(() =>
             resolveAuthProfileDatabaseOwnerId(path.join(fixture.root, "explicit")),
           ),
-          path: path.join(fixture.root, "explicit", "o-agent.sqlite"),
+          path: path.join(fixture.root, "explicit", "aurotrone-agent.sqlite"),
         },
       ]) {
-        const database = withEngineStoreAdmission(() => openOAgentDatabase(options));
+        const database = withEngineStoreAdmission(() => openAurotroneAgentDatabase(options));
         const reader = await prepareAgentAuthProfileRowsRead({
           databasePath: database.path,
           agentId: options.agentId,
@@ -121,8 +121,8 @@ describe.skipIf(!mixedAgentConnection).each(mixedAgentPairs)(
         } finally {
           await reader.dispose();
         }
-        withEngineStoreAdmission(() => closeOAgentDatabaseByPath(database.path));
-        await closeOAgentDatabaseByPathAsync(database.path);
+        withEngineStoreAdmission(() => closeAurotroneAgentDatabaseByPath(database.path));
+        await closeAurotroneAgentDatabaseByPathAsync(database.path);
         retireSqliteDatabaseAdmissionForPath(database.path);
         await using inspector = createAgentSchemaInspectionWorker();
         expect(
@@ -194,10 +194,10 @@ describe.skipIf(!mixedAgentConnection).each(mixedAgentPairs)(
         "agents",
         "reader",
         "agent",
-        "o-agent.sqlite",
+        "aurotrone-agent.sqlite",
       );
-      withEngineStoreAdmission(() => closeOAgentDatabaseByPath(pathname));
-      await closeOAgentDatabaseByPathAsync(pathname);
+      withEngineStoreAdmission(() => closeAurotroneAgentDatabaseByPath(pathname));
+      await closeAurotroneAgentDatabaseByPathAsync(pathname);
       expect((await searchSessionTranscripts(search)).hits).toEqual([
         expect.objectContaining({ messageId: "mixed-user", sessionId: target.sessionId }),
       ]);
@@ -231,10 +231,10 @@ describe.skipIf(!mixedAgentConnection).each(mixedAgentPairs)(
         "agents",
         scope.agentId,
         "agent",
-        "o-agent.sqlite",
+        "aurotrone-agent.sqlite",
       );
-      withEngineStoreAdmission(() => closeOAgentDatabaseByPath(pathname));
-      await closeOAgentDatabaseByPathAsync(pathname);
+      withEngineStoreAdmission(() => closeAurotroneAgentDatabaseByPath(pathname));
+      await closeAurotroneAgentDatabaseByPathAsync(pathname);
       expect(read()).toEqual(expected);
     });
   },

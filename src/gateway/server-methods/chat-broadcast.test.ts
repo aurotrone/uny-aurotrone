@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { clearAgentRunContext, registerAgentRunContext } from "../../infra/agent-run-registry.js";
 import { broadcastFor, createBroadcastPeer } from "../server-broadcast.test-support.js";
 import { createChatRunState } from "../server-chat-state.js";
@@ -8,7 +8,7 @@ import { projectChatCommandDisplay } from "./chat-command-display.js";
 import { fixedStoreOwnershipConfig } from "./sessions-fixed-store.test-support.js";
 import type { GatewayRequestContext } from "./types.js";
 
-function createContext(seq: number, cfg: OConfig = { agents: { entries: { main: {} } } }) {
+function createContext(seq: number, cfg: AurotroneConfig = { agents: { entries: { main: {} } } }) {
   return {
     agentRunSeq: new Map<string, number>([["run-1", seq]]),
     broadcast: vi.fn<GatewayRequestContext["broadcast"]>(),

@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import type { GatewayRemoteConfig } from "../config/types.gateway.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { inspectGatewayTlsCertificate } from "../infra/tls/gateway.js";
 import type { buildGatewayConnectionDetailsWithResolvers } from "./connection-details.js";
 import type { resolveGatewayCredentialsWithSecretInputs } from "./credentials-secret-inputs.js";
@@ -42,8 +42,8 @@ const SSH_SCOPE = "remote:ssh:9d0708e04e550511a6fc9dba41c94ffc895fdd5029a3e5c779
 
 function remoteConfig(
   remote: GatewayRemoteConfig,
-  gateway: Pick<NonNullable<OConfig["gateway"]>, "auth" | "tls"> = {},
-): OConfig {
+  gateway: Pick<NonNullable<AurotroneConfig["gateway"]>, "auth" | "tls"> = {},
+): AurotroneConfig {
   return { gateway: { mode: "remote", remote, ...gateway } };
 }
 
@@ -212,7 +212,7 @@ it.each([
 ] as const)(
   "retains auth and TLS ownership for an exact %s",
   async (_name, host, publicOrigin, explicit, pin) => {
-    const url = `wss://${host}/o`;
+    const url = `wss://${host}/aurotrone`;
     mocks.details
       .mockReturnValueOnce(connection(url, "cli --url"))
       .mockReturnValueOnce(connection(LOCAL_URL, "local loopback"));
@@ -222,7 +222,7 @@ it.each([
         gateway: {
           mode: "local",
           publicOrigin,
-          controlUi: { basePath: "/o" },
+          controlUi: { basePath: "/aurotrone" },
           tls: TLS_CONFIG,
           auth: { mode: "token", token: "configured-token" },
         },

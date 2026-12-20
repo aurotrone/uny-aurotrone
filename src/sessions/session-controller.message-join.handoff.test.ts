@@ -26,7 +26,7 @@ import {
 import { prepareReplyMessageContinuation } from "./session-controller.message-join.js";
 import { testing } from "./session-controller.test-support.js";
 
-const dirs = useSessionStoreTempDirs(afterAll, "o-continuation-handoff-");
+const dirs = useSessionStoreTempDirs(afterAll, "aurotrone-continuation-handoff-");
 const sessionId = "synthetic-handoff-parent";
 const sessionKey = "agent:main:synthetic-handoff-parent";
 const outcomes: Record<string, { status: string; reason?: string }> = {

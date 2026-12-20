@@ -2,7 +2,7 @@ import AppKit
 import Foundation
 import Testing
 @testable import Aurotrone
-@testable import OKit
+@testable import AurotroneKit
 
 /// This process-hosted composition runs only in the disposable, staged .app lane.
 /// The ordinary SwiftPM suite retains its cheaper owner-level controls.
@@ -10,7 +10,7 @@ import Testing
 @MainActor
 struct BundledRecoveryCompositionTests {
     private nonisolated static var isAppHost: Bool {
-        Bundle.main.bundleIdentifier == "ai.o.mac.recovery-fixture" &&
+        Bundle.main.bundleIdentifier == "ai.aurotrone.mac.recovery-fixture" &&
             BundledRuntime.isBundledApp && AppProfile.current.isActive
     }
 
@@ -20,7 +20,7 @@ struct BundledRecoveryCompositionTests {
     func `ordinary retry`() async throws {
         try await AppKitTestSupport.startApplication()
         let state = AppProfile.current.stateDirectoryURL()
-        try #require(state.resolvingSymlinksInPath() == OPaths.stateDirURL.resolvingSymlinksInPath())
+        try #require(state.resolvingSymlinksInPath() == AurotronePaths.stateDirURL.resolvingSymlinksInPath())
         let runtime = try await BundledRuntime.seed()
         // ShellExecutor replaces the child environment; retain the app owner's profile and state.
         let environment = try GatewayProcessManager.shared.bundledGatewayEnvironment(runtime: runtime, hosting: .app)
@@ -33,7 +33,7 @@ struct BundledRecoveryCompositionTests {
             ],
             "plugins": ["allow": [self.pluginID], "slots": ["memory": "none"]],
         ]
-        try JSONSerialization.data(withJSONObject: config).write(to: OPaths.configURL)
+        try JSONSerialization.data(withJSONObject: config).write(to: AurotronePaths.configURL)
         // The schema probe needs the creation owner's registration and deletion history.
         let created = await ShellExecutor.runDetailed(
             command: runtime.cliCommand + [
@@ -83,7 +83,7 @@ struct BundledRecoveryCompositionTests {
                 "name": "aurotrone", "version": version, "type": "module",
                 "exports": ["./plugin-sdk/plugin-entry": "./missing-sdk.js"],
             ]).write(to: wrongRoot.appendingPathComponent("package.json"))
-            let peer = state.appendingPathComponent("extensions/\(self.pluginID)/node_modules/o")
+            let peer = state.appendingPathComponent("extensions/\(self.pluginID)/node_modules/aurotrone")
             try FileManager.default.createDirectory(
                 at: peer.deletingLastPathComponent(), withIntermediateDirectories: true)
             do {
@@ -106,7 +106,7 @@ struct BundledRecoveryCompositionTests {
             let stoppedService = try #require(
                 try await GatewayLaunchAgentManager.loadedGatewayState(port: GatewayEnvironment.gatewayPort()))
             try #require(stoppedService.runningPID == nil)
-            let agent = state.appendingPathComponent("agents/recovery/agent/o-agent.sqlite")
+            let agent = state.appendingPathComponent("agents/recovery/agent/aurotrone-agent.sqlite")
             try #require(FileManager.default.fileExists(atPath: agent.path))
             let artifacts = [
                 agent,
@@ -138,7 +138,7 @@ struct BundledRecoveryCompositionTests {
                 toVersion: version,
                 recordedAt: Date(),
                 notificationInFlight: true,
-                runtimeBuildID: Bundle.main.infoDictionary?["ORuntimeBuildID"] as? String)
+                runtimeBuildID: Bundle.main.infoDictionary?["AurotroneRuntimeBuildID"] as? String)
             let checkpoint = PostAppUpdateReceiptStore.recordCoreUpdateDispatch(receipt: receipt, owner: .gateway)
             #expect(!checkpoint.setupRecovery && checkpoint.coreUpdatePending)
             #expect(PostUpdateController.shared.startIfNeeded())
@@ -294,11 +294,11 @@ struct BundledRecoveryCompositionTests {
         try JSONSerialization.data(withJSONObject: [
             "id": self.pluginID, "contracts": ["tools": ["composition_probe"]],
             "configSchema": ["type": "object", "properties": [String: Any](), "additionalProperties": false],
-        ]).write(to: package.appendingPathComponent("o.plugin.json"))
+        ]).write(to: package.appendingPathComponent("aurotrone.plugin.json"))
         try """
         import { createRequire } from 'node:module';
         const require = createRequire(import.meta.url);
-        require('o/plugin-sdk/plugin-entry');
+        require('aurotrone/plugin-sdk/plugin-entry');
         export default { id: '\(self.pluginID)', register(api) {
           api.registerTool({name:'composition_probe',label:'Composition proof',description:'Synthetic recovery proof',
             parameters:{type:'object',properties:{}},execute:async()=>({content:[{type:'text',text:'ready'}]})});
@@ -307,8 +307,8 @@ struct BundledRecoveryCompositionTests {
         try """
         import { createRequire } from 'node:module';
         const require = createRequire(import.meta.url);
-        require('o/plugin-sdk/plugin-entry');
-        console.log(require.resolve('o/plugin-sdk/plugin-entry'));
+        require('aurotrone/plugin-sdk/plugin-entry');
+        console.log(require.resolve('aurotrone/plugin-sdk/plugin-entry'));
         """.write(to: package.appendingPathComponent("peer-health.mjs"), atomically: true, encoding: .utf8)
         let archive = state.appendingPathComponent("fixture-plugin.tgz")
         let packed = await ShellExecutor.runDetailed(

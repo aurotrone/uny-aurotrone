@@ -19,7 +19,7 @@ describe("agent exec prompt sources", () => {
     let messageFile = source === "stdin" ? "-" : undefined;
     if (source === "file" || source === "literal file") {
       messageFile = path.join(
-        tempDirs.make("o-agent-exec-prompt-"),
+        tempDirs.make("aurotrone-agent-exec-prompt-"),
         source === "literal file" ? " prompt.md " : "prompt.md",
       );
       await fs.writeFile(messageFile, text, "utf8");

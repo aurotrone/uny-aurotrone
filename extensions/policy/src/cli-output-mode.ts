@@ -1,4 +1,4 @@
-import { getRootOptionAwareCommandPath } from "o/plugin-sdk/cli-argv";
+import { getRootOptionAwareCommandPath } from "aurotrone/plugin-sdk/cli-argv";
 
 function isPolicyMachineOutput(params: { argv: readonly string[]; stdoutIsTTY: boolean }): boolean {
   const [, command] = getRootOptionAwareCommandPath(params.argv, 2);

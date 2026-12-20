@@ -3,18 +3,18 @@ import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  closeOAgentDatabaseByPath,
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
+  closeAurotroneAgentDatabaseByPath,
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
 import {
-  runOAgentWorkerWrite,
-  runOAgentWriteAdmission,
-} from "../state/o-agent-write-admission.js";
+  runAurotroneAgentWorkerWrite,
+  runAurotroneAgentWriteAdmission,
+} from "../state/aurotrone-agent-write-admission.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { openNodeSqliteDatabase } from "./node-sqlite.js";
 import { onSqliteWalCheckpoint } from "./sqlite-wal-checkpoint.js";
@@ -24,16 +24,16 @@ import * as walAdmission from "./sqlite-wal-write-admission.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(async () => {
   vi.restoreAllMocks();
-  await closeOAgentDatabasesAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneStateDatabaseForTest();
 });
 
 it("maintains missing and growth-stale agent statistics only on periodic worker passes", async () => {
-  const root = tempDirs.make("o-agent-planner-");
+  const root = tempDirs.make("aurotrone-agent-planner-");
   await withEnvAsync({ AUROTRONE_STATE_DIR: root }, async () => {
-    openOStateDatabase();
+    openAurotroneStateDatabase();
     const scheduled = observeSqliteWalPeriodicWork();
-    const database = openOAgentDatabase({ agentId: "main" });
+    const database = openAurotroneAgentDatabase({ agentId: "main" });
     scheduled.restore();
     const db = database.db;
     const stats = () =>
@@ -72,9 +72,9 @@ it("maintains missing and growth-stale agent statistics only on periodic worker 
 it.each(["keep", "close", "replace"] as const)(
   "admits one bounded periodic pass on the published agent handle (%s)",
   async (retirement) => {
-    const root = tempDirs.make("o-agent-wal-admission-");
+    const root = tempDirs.make("aurotrone-agent-wal-admission-");
     await withEnvAsync({ AUROTRONE_STATE_DIR: root }, async () => {
-      openOStateDatabase();
+      openAurotroneStateDatabase();
       const scheduled = observeSqliteWalPeriodicWork();
       const queued = createDeferredCore();
       const register = walAdmission.registerSqliteWalWorkerMaintenance;
@@ -91,9 +91,9 @@ it.each(["keep", "close", "replace"] as const)(
             cancel,
           ),
         );
-      let database: ReturnType<typeof openOAgentDatabase>;
+      let database: ReturnType<typeof openAurotroneAgentDatabase>;
       try {
-        database = openOAgentDatabase({ agentId: "main" });
+        database = openAurotroneAgentDatabase({ agentId: "main" });
       } finally {
         registration.mockRestore();
         scheduled.restore();
@@ -134,7 +134,7 @@ it.each(["keep", "close", "replace"] as const)(
         if (remaining <= before - 512) {
           tickReclaimed.resolve();
         } else if (remaining < before && !foreground) {
-          foreground = runOAgentWriteAdmission(options, () => {
+          foreground = runAurotroneAgentWriteAdmission(options, () => {
             foregroundFreePages = freePages();
           });
         }
@@ -142,7 +142,7 @@ it.each(["keep", "close", "replace"] as const)(
       try {
         const entered = createDeferredCore();
         const release = createDeferredCore();
-        const reservation = runOAgentWorkerWrite(options, async () => {
+        const reservation = runAurotroneAgentWorkerWrite(options, async () => {
           entered.resolve();
           await release.promise;
         });
@@ -155,9 +155,9 @@ it.each(["keep", "close", "replace"] as const)(
           expect(checkpointCalls()).toHaveLength(0);
           expect(freePages()).toBe(before);
           if (retirement !== "keep") {
-            expect(closeOAgentDatabaseByPath(database.path)).toBe(true);
+            expect(closeAurotroneAgentDatabaseByPath(database.path)).toBe(true);
             if (retirement === "replace") {
-              const replacement = openOAgentDatabase(options);
+              const replacement = openAurotroneAgentDatabase(options);
               expect(replacement.db.isOpen).toBe(true);
               expect(replacement.db === database.db).toBe(false);
             }
@@ -169,7 +169,7 @@ it.each(["keep", "close", "replace"] as const)(
             if (retirement === "keep") {
               await tickReclaimed.promise;
             }
-            await runOAgentWriteAdmission(options, () => undefined);
+            await runAurotroneAgentWriteAdmission(options, () => undefined);
             await foreground;
           } finally {
             await initialPeriodicWork;
@@ -218,7 +218,7 @@ it.each(["keep", "close", "replace"] as const)(
                 stop();
                 await periodicWork;
               }
-              await runOAgentWriteAdmission(options, () => undefined);
+              await runAurotroneAgentWriteAdmission(options, () => undefined);
             }
             expect(checkpointCalls()).toEqual([]);
             expect(vacuumCalls()).toEqual([]);
@@ -255,7 +255,7 @@ const workerSource = String.raw`
     register();
     const agent = await import(workerData.agentModule);
     const state = await import(workerData.stateModule);
-    state.openOStateDatabase();
+    state.openAurotroneStateDatabase();
     const { observeSqliteWalPeriodicWork } = await import(workerData.walTestModule);
     const scheduled = observeSqliteWalPeriodicWork();
     let phase = "opening";
@@ -278,7 +278,7 @@ const workerSource = String.raw`
       }
     };
     let database;
-    await agent.withOAgentDatabaseAdmission(workerData.options, withAdmission, (opened) => {
+    await agent.withAurotroneAgentDatabaseAdmission(workerData.options, withAdmission, (opened) => {
       database = opened;
     });
     scheduled.restore();
@@ -305,7 +305,7 @@ const workerSource = String.raw`
     parentPort.postMessage({ type: "ticked", count: withinAdmission.length });
     if (!workerData.retire) {
       phase = "flush";
-      await agent.withOAgentDatabaseAdmission(workerData.options, withAdmission, async () => {
+      await agent.withAurotroneAgentDatabaseAdmission(workerData.options, withAdmission, async () => {
         if (workerData.revoke) {
           periodicWork.push(periodic());
           await nextTurn();
@@ -315,9 +315,9 @@ const workerSource = String.raw`
     }
     phase = "close";
     await withAdmission(async () => {
-      const cleanup = await agent.settleOAgentDatabaseWorkerClose(database.path);
+      const cleanup = await agent.settleAurotroneAgentDatabaseWorkerClose(database.path);
       if (!cleanup.settled) throw new Error("Worker database cleanup did not settle");
-      state.closeOStateDatabaseForTest();
+      state.closeAurotroneStateDatabaseForTest();
     });
     await Promise.all(periodicWork);
     parentPort.postMessage({ type: "result", withinAdmission });
@@ -336,9 +336,9 @@ it.each([
 ])(
   "keeps retained Worker timer writes inside parent admission (retire: $retire, revoke: $revoke)",
   async ({ retire, revoke }) => {
-    const root = tempDirs.make("o-worker-wal-admission-");
+    const root = tempDirs.make("aurotrone-worker-wal-admission-");
     await withEnvAsync({ AUROTRONE_STATE_DIR: root }, async () => {
-      const initialized = openOAgentDatabase({ agentId: "main" });
+      const initialized = openAurotroneAgentDatabase({ agentId: "main" });
       initialized.db.exec(`INSERT INTO cache_entries(scope, key, blob, updated_at)
         VALUES ('wal-proof', 'pages', zeroblob(4194304), 1);
         DELETE FROM cache_entries WHERE scope = 'wal-proof';`);
@@ -347,7 +347,7 @@ it.each([
         path: initialized.path,
         env: { AUROTRONE_STATE_DIR: root },
       };
-      closeOAgentDatabaseByPath(initialized.path);
+      closeAurotroneAgentDatabaseByPath(initialized.path);
       const worker = new Worker(workerSource, {
         eval: true,
         execArgv: [],
@@ -356,8 +356,8 @@ it.each([
           retire,
           revoke,
           loader: import.meta.resolve("tsx/esm/api"),
-          agentModule: new URL("../state/o-agent-db.ts", import.meta.url).href,
-          stateModule: new URL("../state/o-state-db.ts", import.meta.url).href,
+          agentModule: new URL("../state/aurotrone-agent-db.ts", import.meta.url).href,
+          stateModule: new URL("../state/aurotrone-state-db.ts", import.meta.url).href,
           walTestModule: new URL("./sqlite-wal-scheduler.test-support.ts", import.meta.url).href,
         },
       });
@@ -383,7 +383,7 @@ it.each([
       worker.on("message", (message) => {
         if (message.type === "request") {
           const released = createDeferredCore();
-          const admission = runOAgentWorkerWrite(options, async () => {
+          const admission = runAurotroneAgentWorkerWrite(options, async () => {
             if (worker.threadId === -1) {
               return;
             }
@@ -413,7 +413,7 @@ it.each([
       try {
         await ready.promise;
         const entered = createDeferredCore();
-        holding = runOAgentWorkerWrite(options, async () => {
+        holding = runAurotroneAgentWorkerWrite(options, async () => {
           entered.resolve();
           await release.promise;
         });

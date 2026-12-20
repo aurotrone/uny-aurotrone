@@ -34,8 +34,8 @@ function withDatabase<T>(run: (db: DatabaseSync) => T): T {
 function fixture(sql: string) {
   const directory = tempDirs.make("postgres-schema-");
   fs.mkdirSync(path.join(directory, "src/state"), { recursive: true });
-  fs.writeFileSync(path.join(directory, "src/state/o-state-schema.sql"), sql);
-  fs.writeFileSync(path.join(directory, "src/state/o-agent-schema.sql"), "");
+  fs.writeFileSync(path.join(directory, "src/state/aurotrone-state-schema.sql"), sql);
+  fs.writeFileSync(path.join(directory, "src/state/aurotrone-agent-schema.sql"), "");
   return directory;
 }
 
@@ -97,14 +97,14 @@ describe("PostgreSQL schema generation", () => {
 
   it("refuses unsupported agent objects and trigger bodies", async () => {
     const directory = fixture("");
-    const file = path.join(directory, "src/state/o-agent-schema.sql");
+    const file = path.join(directory, "src/state/aurotrone-agent-schema.sql");
     fs.writeFileSync(file, "CREATE TABLE unsupported (id INTEGER DEFAULT (abs(-1))) STRICT;");
     await expect(generatePostgresSchemas(directory)).rejects.toThrow(
       /Unsupported agent default.*abs/,
     );
     fs.writeFileSync(
       file,
-      readRoot("src/state/o-agent-schema.sql").replace(
+      readRoot("src/state/aurotrone-agent-schema.sql").replace(
         "snapshot_revision + 1",
         "snapshot_revision + 2",
       ),
@@ -154,8 +154,8 @@ describe("PostgreSQL schema generation", () => {
     const { files } = await generatePostgresSchemas(root);
     for (const file of Object.keys(files).filter((name) => name.endsWith(".postgres.sql"))) {
       expect(files[file], file).not.toMatch(/^(?:BEGIN;|COMMIT;|SET |CREATE SCHEMA )/m);
-      expect(files[file], file).not.toContain('"o_state".');
-      expect(files[file], file).not.toContain('"o_agent".');
+      expect(files[file], file).not.toContain('"aurotrone_state".');
+      expect(files[file], file).not.toContain('"aurotrone_agent".');
     }
     const workspaceMigration = files["state-v34-v35.postgres.sql"]!;
     expect(workspaceMigration).toContain(

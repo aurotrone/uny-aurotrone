@@ -1,4 +1,4 @@
-import type { ProviderDefaultThinkingPolicyContext } from "o/plugin-sdk/core";
+import type { ProviderDefaultThinkingPolicyContext } from "aurotrone/plugin-sdk/core";
 import { MINIMAX_M3_DEFAULT_THINKING_LEVELS } from "./model-profiles/m3.generated.js";
 import { MINIMAX_M31_MODEL_ID, resolveMinimaxThinkingProfile } from "./thinking.js";
 

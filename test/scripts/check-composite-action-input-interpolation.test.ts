@@ -10,7 +10,7 @@ const action = (steps: string, using = "composite") =>
   `name: fixture\nruns:\n  using: ${using}\n  steps:\n${steps}`;
 
 function runCheck(actions: Record<string, string>) {
-  const cwd = createTempDir("o-composite-action-inputs-");
+  const cwd = createTempDir("aurotrone-composite-action-inputs-");
   writeFixtureFiles(
     path.join(cwd, ".github/actions"),
     Object.fromEntries(

@@ -1,5 +1,5 @@
-import { definePluginEntry } from "o/plugin-sdk/plugin-entry";
-import { resolveAwsSdkEnvVarName } from "o/plugin-sdk/provider-auth-runtime";
+import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
+import { resolveAwsSdkEnvVarName } from "aurotrone/plugin-sdk/provider-auth-runtime";
 import { migrateAmazonBedrockLegacyConfig } from "./config-api.js";
 
 export default definePluginEntry({

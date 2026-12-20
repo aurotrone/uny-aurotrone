@@ -1,7 +1,7 @@
-import { createChannelIngressQueueForTests } from "o/plugin-sdk/channel-ingress-test-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { resetPluginStateStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
+import { createChannelIngressQueueForTests } from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { describe, expect, it, vi } from "vitest";
 import { SqliteBackedMatrixSyncStore } from "../client/file-sync-store.js";
 import { matrixSyncResponse, useSyncStoreFixture } from "../client/sync-store.test-support.js";
@@ -13,7 +13,7 @@ import { createMatrixIngressMonitor } from "./ingress.js";
 
 type Dispatch = Parameters<typeof createMatrixIngressMonitor>[0]["dispatch"];
 describe("Matrix inbound restart recovery", () => {
-  const storage = useSyncStoreFixture("o-matrix-inbound-restart-");
+  const storage = useSyncStoreFixture("aurotrone-matrix-inbound-restart-");
   const roomId = "!room:example.org";
   const event = {
     event_id: "$unadopted",
@@ -47,7 +47,7 @@ describe("Matrix inbound restart recovery", () => {
     return { ...monitor, client, store, unbind };
   }
   async function closeDatabase() {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     resetPluginStateStoreForTests();
   }
   const adoptingDispatch = (adopted?: ReturnType<typeof createDeferred<void>>) =>

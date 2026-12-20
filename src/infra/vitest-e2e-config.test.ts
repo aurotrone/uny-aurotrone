@@ -28,7 +28,7 @@ describe("e2e vitest config", () => {
     expect(normalizeConfigPath(config?.runner)).toBe("test/non-isolated-runner.ts");
     expect(normalizeConfigPaths(config?.setupFiles)).toEqual([
       "test/setup.ts",
-      "test/setup-o-runtime.ts",
+      "test/setup-aurotrone-runtime.ts",
     ]);
   });
 

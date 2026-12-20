@@ -229,7 +229,7 @@ it("describes an unclassified failed reply and offers only admitted actions", as
     role: "custom",
     content: summary,
     timestamp: 1,
-    oRunError: { runId: "run-a", summary },
+    aurotroneRunError: { runId: "run-a", summary },
   };
   const items = projectChatSystemNotice({ kind: "message", key: "failure", message });
   expect(items).toHaveLength(1);
@@ -271,7 +271,7 @@ it("keeps Try again focused on refresh but not across failed runs", async () => 
     container,
   );
   await waitForSolid(() => expect(part("retry")).not.toBeNull());
-  const host = query("o-chat-run-failure-notice");
+  const host = query("aurotrone-chat-run-failure-notice");
   const button = part("retry");
   button?.focus();
   expect(container.textContent).not.toContain("First details");
@@ -285,7 +285,7 @@ it("keeps Try again focused on refresh but not across failed runs", async () => 
       recovery: { failureActionsRunId: runId, onRetryRun: nextRetry },
     });
   update("run-a");
-  expect(query("o-chat-run-failure-notice")).toBe(host);
+  expect(query("aurotrone-chat-run-failure-notice")).toBe(host);
   expect(container.textContent).not.toContain("Updated details");
   expect(query(disclosureTarget)).toBeNull();
   expect(document.activeElement).toBe(button);
@@ -596,7 +596,7 @@ it("renders structured descriptions and only runnable, native actions", () => {
     role: "custom",
     content: "Private compatibility summary",
     timestamp: 1,
-    oRunError: {
+    aurotroneRunError: {
       runId: "run-a",
       summary: "Private compatibility summary",
       cause: { provider: "acme" },

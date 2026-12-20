@@ -8,9 +8,9 @@ export const UPGRADE_SURVIVOR_ASSERTION_SCENARIOS = Object.freeze([
 ]);
 
 export const MINIMUM_UPGRADE_SURVIVOR_BASELINE = "2026.6.1";
-export const CUSTOM_PLUGIN_SIBLINGS_BASELINE = "o@2026.9.4";
+export const CUSTOM_PLUGIN_SIBLINGS_BASELINE = "aurotrone@2026.9.4";
 
-const PACKAGE_RECOVERY_BASELINES = ["o@2026.9.8", "o@2026.9.9"];
+const PACKAGE_RECOVERY_BASELINES = ["aurotrone@2026.9.8", "aurotrone@2026.9.9"];
 export function isPackageRecoveryScenario(scenario) {
   return (
     scenario === "package-publication-recovery" ||
@@ -20,7 +20,7 @@ export function isPackageRecoveryScenario(scenario) {
 }
 export function packageRecoveryBaselines(scenario) {
   return scenario === "package-stranded-first-hop"
-    ? ["o@2026.9.7"]
+    ? ["aurotrone@2026.9.7"]
     : PACKAGE_RECOVERY_BASELINES;
 }
 
@@ -36,9 +36,9 @@ export function usesCronOwnerAtBaseline(baselineVersion) {
 
 const scenarioMinimumBaselines = new Map([
   ["custom-plugin-siblings", CUSTOM_PLUGIN_SIBLINGS_BASELINE],
-  ["legacy-operator-state", "o@2026.6.34"],
-  ["mobile-pairing-reconnect", "o@2026.7.1"],
-  ["watchos-direct-node", "o@2026.8.1"],
+  ["legacy-operator-state", "aurotrone@2026.6.34"],
+  ["mobile-pairing-reconnect", "aurotrone@2026.7.1"],
+  ["watchos-direct-node", "aurotrone@2026.8.1"],
 ]);
 
 const TRUSTED_HARNESS_OWNED_SCENARIOS = new Set([
@@ -139,16 +139,16 @@ export function normalizeUpgradeSurvivorBaselineSpec(raw) {
   if (!value) {
     return undefined;
   }
-  const spec = value.startsWith("o@") ? value : `o@${value}`;
+  const spec = value.startsWith("aurotrone@") ? value : `aurotrone@${value}`;
   if (
-    !/^o@(?:alpha|beta|latest|[0-9]{4}\.[0-9]+\.[0-9]+(?:-(?:[0-9]+|alpha\.[0-9]+|beta\.[0-9]+))?)$/u.test(
+    !/^aurotrone@(?:alpha|beta|latest|[0-9]{4}\.[0-9]+\.[0-9]+(?:-(?:[0-9]+|alpha\.[0-9]+|beta\.[0-9]+))?)$/u.test(
       spec,
     )
   ) {
     throw new Error(
       `invalid published upgrade survivor baseline: ${JSON.stringify(
         value,
-      )}. Expected o@latest, o@beta, o@alpha, or o@YYYY.M.PATCH.`,
+      )}. Expected aurotrone@latest, aurotrone@beta, aurotrone@alpha, or aurotrone@YYYY.M.PATCH.`,
     );
   }
   return spec;
@@ -169,10 +169,10 @@ export function parseUpgradeSurvivorBaselineSpecs(raw) {
 }
 
 export function assertSupportedUpgradeSurvivorBaselineSpec(spec) {
-  if (!spec || /^o@(alpha|beta|latest)$/u.test(spec)) {
+  if (!spec || /^aurotrone@(alpha|beta|latest)$/u.test(spec)) {
     return;
   }
-  const version = parseReleaseVersion(spec.replace(/^o@/u, ""));
+  const version = parseReleaseVersion(spec.replace(/^aurotrone@/u, ""));
   if (!version) {
     throw new Error(`invalid published upgrade survivor baseline: ${spec}`);
   }
@@ -216,7 +216,7 @@ export function parseUpgradeSurvivorScenarios(raw) {
 }
 
 function parsePublishedReleaseVersion(spec) {
-  const match = /^o@([0-9]{4})\.([0-9]+)\.([0-9]+)/u.exec(spec ?? "");
+  const match = /^aurotrone@([0-9]{4})\.([0-9]+)\.([0-9]+)/u.exec(spec ?? "");
   if (!match) {
     return null;
   }
@@ -233,29 +233,29 @@ function comparePublishedReleaseVersion(a, b) {
 
 export function supportsUpgradeSurvivorScenarioAtBaseline(scenario, baselineSpec) {
   if (scenario === "git-release") {
-    return ["o@2026.11.12", "o@2026.11.13", "o@2026.12.1-beta.2"].includes(
+    return ["aurotrone@2026.11.12", "aurotrone@2026.11.13", "aurotrone@2026.12.1-beta.2"].includes(
       baselineSpec,
     );
   }
   if (scenario === "pnpm-first-hop") {
     return [
-      "o@2026.11.5",
-      "o@2026.11.12",
-      "o@2026.11.13",
-      "o@2026.12.1-beta.2",
+      "aurotrone@2026.11.5",
+      "aurotrone@2026.11.12",
+      "aurotrone@2026.11.13",
+      "aurotrone@2026.12.1-beta.2",
     ].includes(baselineSpec);
   }
   if (isPackageRecoveryScenario(scenario)) {
     return packageRecoveryBaselines(scenario).includes(baselineSpec);
   }
   if (scenario === "backup-schedule") {
-    return baselineSpec === "o@2026.9.7";
+    return baselineSpec === "aurotrone@2026.9.7";
   }
   if (scenario === "session-share") {
-    return baselineSpec === "o@2026.10.7";
+    return baselineSpec === "aurotrone@2026.10.7";
   }
   if (scenario === "missing-load-path") {
-    const release = parseReleaseVersion((baselineSpec ?? "").replace(/^o@/u, ""));
+    const release = parseReleaseVersion((baselineSpec ?? "").replace(/^aurotrone@/u, ""));
     if (!release) {
       return true;
     }
@@ -265,32 +265,32 @@ export function supportsUpgradeSurvivorScenarioAtBaseline(scenario, baselineSpec
   const version = parsePublishedReleaseVersion(baselineSpec);
   if (scenario === "cron-requester-admission") {
     return (
-      baselineSpec === "o@2026.11.5" ||
-      baselineSpec === "o@2026.12.7" ||
-      baselineSpec === "o@2026.12.8"
+      baselineSpec === "aurotrone@2026.11.5" ||
+      baselineSpec === "aurotrone@2026.12.7" ||
+      baselineSpec === "aurotrone@2026.12.8"
     );
   }
   if (scenario === "cron-owner-doctor") {
-    return baselineSpec === "o@2026.9.4" || baselineSpec === "o@2026.9.7";
+    return baselineSpec === "aurotrone@2026.9.4" || baselineSpec === "aurotrone@2026.9.7";
   }
   if (
     scenario === "projects-doctor" ||
     scenario === "channel-owner-policy" ||
     scenario === "projects-startup-migration"
   ) {
-    return baselineSpec === "o@2026.9.4";
+    return baselineSpec === "aurotrone@2026.9.4";
   }
   if (scenario === "abandoned-update") {
-    return baselineSpec === "o@2026.9.4" || baselineSpec === "o@2026.9.3";
+    return baselineSpec === "aurotrone@2026.9.4" || baselineSpec === "aurotrone@2026.9.3";
   }
   if (scenario === "missing-configured-plugin-migration") {
-    return baselineSpec === "o@2026.9.2";
+    return baselineSpec === "aurotrone@2026.9.2";
   }
   if (scenario === "workshop-doctor-recovery") {
-    return baselineSpec === "o@2026.9.4";
+    return baselineSpec === "aurotrone@2026.9.4";
   }
   if (scenario === "update-report-recovery") {
-    return baselineSpec === "o@2026.9.6";
+    return baselineSpec === "aurotrone@2026.9.6";
   }
   const minimumBaseline = scenarioMinimumBaselines.get(scenario);
   return (

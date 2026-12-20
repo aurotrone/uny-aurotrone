@@ -35,7 +35,7 @@ import {
 } from "./sidebar-layout.ts";
 
 interface ActivePanelOwner {
-  sidebarRegion: HTMLElementTagNameMap["o-chat-sidebar-region"] | null;
+  sidebarRegion: HTMLElementTagNameMap["aurotrone-chat-sidebar-region"] | null;
   state: ChatPageHost;
   linkReaders: readonly ControlUiLinkReaderDescriptor[];
   pluginPanels: readonly `${string}/${string}`[];

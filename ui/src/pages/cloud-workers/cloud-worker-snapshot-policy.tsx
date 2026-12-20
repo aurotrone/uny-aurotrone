@@ -88,7 +88,7 @@ export function CloudWorkerSnapshotPolicy() {
     });
   }
   return (
-    <o-cloud-worker-snapshot-policy
+    <aurotrone-cloud-worker-snapshot-policy
       style={{ display: "contents" }}
       class="cloud-environments__refresh"
     >
@@ -151,6 +151,6 @@ export function CloudWorkerSnapshotPolicy() {
           </div>
         ) : null}
       </SettingsSection>
-    </o-cloud-worker-snapshot-policy>
+    </aurotrone-cloud-worker-snapshot-policy>
   );
 }

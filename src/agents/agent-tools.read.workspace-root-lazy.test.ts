@@ -53,7 +53,7 @@ describe("workspace-scoped coding tools resolve their fs root lazily", () => {
   it("reports root preparation failures only when write or edit runs", async () => {
     const failure = new Error("cannot inspect workspace root");
     rootSpy.mockReset().mockRejectedValue(failure);
-    const missingWorkspace = path.join(tempDirs.make("o-root-lazy-"), "workspace");
+    const missingWorkspace = path.join(tempDirs.make("aurotrone-root-lazy-"), "workspace");
     const missingFile = path.join(missingWorkspace, "out.txt");
 
     createHostWorkspaceWriteTool(missingWorkspace, { workspaceOnly: true });

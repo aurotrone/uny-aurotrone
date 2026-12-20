@@ -1,4 +1,4 @@
-import { asOptionalRecord as record } from "o/plugin-sdk/string-coerce-runtime";
+import { asOptionalRecord as record } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { findXUrls } from "./urls.js";
 
 export const X_POST_READ_MICRO_USD = 5_000;

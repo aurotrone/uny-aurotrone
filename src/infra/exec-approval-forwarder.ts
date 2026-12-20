@@ -10,7 +10,7 @@ import type {
   ExecApprovalForwardingConfig,
   ExecApprovalForwardTarget,
 } from "../config/types.approvals.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { channelRouteDedupeKey } from "../plugin-sdk/channel-route.js";
 import { runWithRetainedGatewayRootWork } from "../process/gateway-work-admission.js";
@@ -67,13 +67,13 @@ type PendingApproval = {
 };
 
 type ApprovalRenderContext = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   target: ForwardTarget;
 };
 
 type ApprovalStrategy<TRequest, TResolved> = {
   kind: ChannelApprovalKind;
-  config: (cfg: OConfig) => ExecApprovalForwardingConfig | undefined;
+  config: (cfg: AurotroneConfig) => ExecApprovalForwardingConfig | undefined;
   buildExpiredText?: (request: TRequest) => string;
   buildPendingPayload: (
     params: ApprovalRenderContext & { request: TRequest; nowMs: number },
@@ -185,7 +185,7 @@ function extractApprovalRouteRequest(
 }
 
 async function deliverToTargets(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   targets: ForwardTarget[];
   buildPayload: (target: ForwardTarget) => ReplyPayload;
   beforeDeliver?: (target: ForwardTarget, payload: ReplyPayload) => Promise<void> | void;
@@ -237,7 +237,7 @@ function createApprovalHandlers<
     work.track(() => runWithRetainedGatewayRootWork(run));
 
   const resolveTargets = async (paramsForRoute: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     config?: ExecApprovalForwardingConfig;
     routeRequest: ApprovalRouteRequest;
     approvalRequest?: ApprovalRequestInput;

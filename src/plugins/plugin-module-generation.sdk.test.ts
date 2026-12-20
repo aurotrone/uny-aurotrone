@@ -33,8 +33,8 @@ it("preserves real host command authority and Gateway execution frames in the SD
   const root = fs.realpathSync(temp.make("plugin-sdk-host-authority-"));
   const entry = path.join(root, "index.ts");
   write(root, {
-    "index.ts": `export { resolveCommandAuthorization } from 'o/plugin-sdk/command-auth-native';
-       import { getPluginRuntimeGatewayRequestScope } from 'o/plugin-sdk/plugin-runtime';
+    "index.ts": `export { resolveCommandAuthorization } from 'aurotrone/plugin-sdk/command-auth-native';
+       import { getPluginRuntimeGatewayRequestScope } from 'aurotrone/plugin-sdk/plugin-runtime';
        export const readRequest = () => getPluginRuntimeGatewayRequestScope()?.request;`,
   });
   await probe(
@@ -83,7 +83,7 @@ it.each(["src", "dist"] as const)(
       "package.json": {
         name: "aurotrone",
         type: "module",
-        bin: { aurotrone: "./o.mjs" },
+        bin: { aurotrone: "./aurotrone.mjs" },
         exports: {
           "./plugin-sdk/identity": "./dist/plugin-sdk/identity.js",
           "./plugin-sdk/identity-peer": "./dist/plugin-sdk/identity-peer.js",
@@ -117,8 +117,8 @@ it.each(["src", "dist"] as const)(
       "package.json": { name: "fixture", type: "module" },
       "eager.ts": `import { once } from 'node:events';
          import { Worker } from 'node:worker_threads';
-         import { identity } from 'o/plugin-sdk/identity';
-         export * from 'o/plugin-sdk/identity';
+         import { identity } from 'aurotrone/plugin-sdk/identity';
+         export * from 'aurotrone/plugin-sdk/identity';
          export const generation = {};
          export const readIdentity = () => identity;
          export const readGeneration = () => generation;
@@ -129,18 +129,18 @@ it.each(["src", "dist"] as const)(
              return result;
            } finally { await worker.terminate(); }
          }
-         export const resolveSdk = () => import.meta.resolve('o/plugin-sdk/identity');
-         export const readResolvedSdk = () => import(import.meta.resolve('o/plugin-sdk/identity'));`,
+         export const resolveSdk = () => import.meta.resolve('aurotrone/plugin-sdk/identity');
+         export const readResolvedSdk = () => import(import.meta.resolve('aurotrone/plugin-sdk/identity'));`,
       "worker.mjs": `import { parentPort } from 'node:worker_threads';
-         import { identity, bind } from 'o/plugin-sdk/identity';
-         import { identity as peer, read } from 'o/plugin-sdk/identity-peer';
+         import { identity, bind } from 'aurotrone/plugin-sdk/identity';
+         import { identity as peer, read } from 'aurotrone/plugin-sdk/identity-peer';
          const token = {};
          bind(token, 'worker-issued');
          parentPort.postMessage({
            tree: identity.tree, same: identity === peer, binding: read(token),
-           url: import.meta.resolve('o/plugin-sdk/identity'),
+           url: import.meta.resolve('aurotrone/plugin-sdk/identity'),
          });`,
-      "lazy.ts": "export const readSdk = () => import('o/plugin-sdk/identity');",
+      "lazy.ts": "export const readSdk = () => import('aurotrone/plugin-sdk/identity');",
     });
     await probe(
       `import fs from 'node:fs';

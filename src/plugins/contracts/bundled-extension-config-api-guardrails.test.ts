@@ -9,43 +9,43 @@ const REPO_ROOT = resolve(SRC_ROOT, "..");
 const BUNDLED_EXTENSION_CONFIG_IMPORT_GUARDS = [
   {
     path: "extensions/telegram/src/config-schema.ts",
-    allowedSpecifier: "o/plugin-sdk/channel-config-schema",
-    forbiddenSpecifier: "o/plugin-sdk/bundled-channel-config-schema",
+    allowedSpecifier: "aurotrone/plugin-sdk/channel-config-schema",
+    forbiddenSpecifier: "aurotrone/plugin-sdk/bundled-channel-config-schema",
   },
   {
     path: "extensions/discord/src/config-schema.ts",
-    allowedSpecifier: "o/plugin-sdk/channel-config-schema",
-    forbiddenSpecifier: "o/plugin-sdk/bundled-channel-config-schema",
+    allowedSpecifier: "aurotrone/plugin-sdk/channel-config-schema",
+    forbiddenSpecifier: "aurotrone/plugin-sdk/bundled-channel-config-schema",
   },
   {
     path: "extensions/slack/src/config-schema.ts",
-    allowedSpecifier: "o/plugin-sdk/channel-config-schema",
-    forbiddenSpecifier: "o/plugin-sdk/bundled-channel-config-schema",
+    allowedSpecifier: "aurotrone/plugin-sdk/channel-config-schema",
+    forbiddenSpecifier: "aurotrone/plugin-sdk/bundled-channel-config-schema",
   },
   {
     path: "extensions/signal/src/config-schema.ts",
-    allowedSpecifier: "o/plugin-sdk/channel-config-schema",
-    forbiddenSpecifier: "o/plugin-sdk/bundled-channel-config-schema",
+    allowedSpecifier: "aurotrone/plugin-sdk/channel-config-schema",
+    forbiddenSpecifier: "aurotrone/plugin-sdk/bundled-channel-config-schema",
   },
   {
     path: "extensions/imessage/src/config-schema.ts",
-    allowedSpecifier: "o/plugin-sdk/channel-config-schema",
-    forbiddenSpecifier: "o/plugin-sdk/bundled-channel-config-schema",
+    allowedSpecifier: "aurotrone/plugin-sdk/channel-config-schema",
+    forbiddenSpecifier: "aurotrone/plugin-sdk/bundled-channel-config-schema",
   },
   {
     path: "extensions/whatsapp/src/config-schema.ts",
     allowedSpecifier: "../config-api.js",
-    forbiddenSpecifier: "o/plugin-sdk/channel-config-schema",
+    forbiddenSpecifier: "aurotrone/plugin-sdk/channel-config-schema",
   },
   {
     path: "extensions/googlechat/src/config-schema.ts",
     allowedSpecifier: "../config-api.js",
-    forbiddenSpecifier: "o/plugin-sdk/channel-config-schema",
+    forbiddenSpecifier: "aurotrone/plugin-sdk/channel-config-schema",
   },
   {
     path: "extensions/msteams/src/config-schema.ts",
-    allowedSpecifier: "o/plugin-sdk/channel-config-schema",
-    forbiddenSpecifier: "o/plugin-sdk/bundled-channel-config-schema",
+    allowedSpecifier: "aurotrone/plugin-sdk/channel-config-schema",
+    forbiddenSpecifier: "aurotrone/plugin-sdk/bundled-channel-config-schema",
   },
 ] as const;
 

@@ -8,8 +8,8 @@ export const enUpdateToast = {
       dirty: "Git couldn’t confirm a clean checkout.",
       noUpstream:
         "Check this branch’s update source. Aurotrone skipped the update because it couldn’t use a Git source.",
-      notGitInstall: "Use the original install method to update O.",
-      notAurotroneRoot: "Ask the maintainer to locate Aurotrone on the Gateway host.",
+      notGitInstall: "Use the original install method to update Aurotrone.",
+      notOpenauroRoot: "Ask the maintainer to locate Aurotrone on the Gateway host.",
       depsInstallFailed: "Couldn’t install dependencies. Fix the install error and retry.",
       buildFailed: "Couldn’t build the update. Fix the build error and retry.",
       buildDirty: "Git reported changes after the build.",
@@ -22,19 +22,19 @@ export const enUpdateToast = {
       restartUnavailable:
         "Ask whoever runs this Gateway for help. Aurotrone skipped this update because automatic restart wasn’t available.",
       externalSupervisorUpdateRequired:
-        "Ask whoever manages this deployment to update O. The Gateway skipped this attempt because it was externally managed.",
+        "Ask whoever manages this deployment to update Aurotrone. The Gateway skipped this attempt because it was externally managed.",
       restartUnhealthy:
-        "Aurotrone couldn’t verify that the expected Gateway was running and healthy. To check its current status, run `aurotrone gateway status --deep` on the computer running O.",
+        "Aurotrone couldn’t verify that the expected Gateway was running and healthy. To check its current status, run `aurotrone gateway status --deep` on the computer running Aurotrone.",
       restartRevisionMismatch:
         "The Gateway is running a different Git commit. Check the service install root and retry.",
       restartRevisionUnavailable:
         "Aurotrone couldn’t identify the Gateway’s Git commit. Check the service install root and logs before retrying.",
-      homebrew: "Homebrew manages this installation. Run brew upgrade o.",
+      homebrew: "Homebrew manages this installation. Run brew upgrade aurotrone.",
       nix: "Nix manages this installation. Update Aurotrone through Nix.",
       confirmDowngrade:
         "This update may install an older version. Rerun the original command in a terminal with the same target and profile to review and confirm the downgrade.",
       pinnedService:
-        "Restore the absolute path to o-launcher.mjs in the service command, keeping the runtime and Gateway arguments. Reload the systemd manager and retry.",
+        "Restore the absolute path to aurotrone-launcher.mjs in the service command, keeping the runtime and Gateway arguments. Reload the systemd manager and retry.",
       packageOwner: "Run the update as the user who owns the installation.",
       alreadyCurrent: "The requested version is already installed.",
       managedServiceHandoffAlreadyRunning:

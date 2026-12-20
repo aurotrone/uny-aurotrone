@@ -19,7 +19,7 @@ import {
   captureWorktreeRunEndContext,
 } from "../agents/worktrees/run-end-lifecycle.js";
 import { readResolvedSessionStoreTargetsInWorker } from "../config/sessions/session-accessor.entry-read-runtime.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   getAgentRunContext,
   hasAgentRunContextExecutionOwner,
@@ -39,7 +39,7 @@ import {
 } from "../sessions/session-row-changes.js";
 import { resolveSessionWorkerPlacementContext } from "./session-worker-placement-context.js";
 
-function currentLocalRunSessions(cfg: OConfig) {
+function currentLocalRunSessions(cfg: AurotroneConfig) {
   let unboundSince = Infinity;
   const unboundPaths: Array<string | undefined> = [];
   const keys = new Set<string>();
@@ -100,7 +100,7 @@ function currentLocalRunSessions(cfg: OConfig) {
 }
 
 export async function prepareScratchMaintenanceTargets(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): Promise<{ targets: ScratchCleanupTarget[]; release: () => void }> {
   const context = captureWorktreeRunEndContext(process.env);
   const assertInventory = captureWorktreeRegistryAuthority(context, [

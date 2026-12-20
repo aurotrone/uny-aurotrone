@@ -1,6 +1,6 @@
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
 import { withContainerEnvFile } from "../../infra/container-env-file.js";
-import { markOExecEnv } from "../../infra/o-exec-env.js";
+import { markAurotroneExecEnv } from "../../infra/aurotrone-exec-env.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { SANDBOX_DOCKER_CREATE_ARGS_EPOCH } from "./constants.js";
 import { execContainer, type SandboxContainerEngine } from "./container-engine.js";
@@ -70,13 +70,13 @@ export function buildSandboxCreateArgs(params: {
   const createdAtMs = Date.now();
   const args = ["create", "--name", params.name];
   args.push("--init");
-  args.push("--label", "o.sandbox=1");
-  args.push("--label", `o.sessionKey=${params.scopeKey}`);
-  args.push("--label", `o.createdAtMs=${createdAtMs}`);
-  args.push("--label", `o.mountFormatVersion=${SANDBOX_MOUNT_FORMAT_VERSION}`);
-  args.push("--label", `o.createArgsEpoch=${SANDBOX_DOCKER_CREATE_ARGS_EPOCH}`);
+  args.push("--label", "aurotrone.sandbox=1");
+  args.push("--label", `aurotrone.sessionKey=${params.scopeKey}`);
+  args.push("--label", `aurotrone.createdAtMs=${createdAtMs}`);
+  args.push("--label", `aurotrone.mountFormatVersion=${SANDBOX_MOUNT_FORMAT_VERSION}`);
+  args.push("--label", `aurotrone.createArgsEpoch=${SANDBOX_DOCKER_CREATE_ARGS_EPOCH}`);
   if (params.configHash) {
-    args.push("--label", `o.configHash=${params.configHash}`);
+    args.push("--label", `aurotrone.configHash=${params.configHash}`);
   }
   for (const [key, value] of Object.entries(params.labels ?? {})) {
     if (key && value) {
@@ -88,7 +88,7 @@ export function buildSandboxCreateArgs(params: {
   }
   for (const entry of params.cfg.tmpfs) {
     const [target, options = ""] = entry.split(":", 2);
-    const size = target === "/tmp/o-deps" ? "4g" : target === "/tmp" ? "1g" : "256m";
+    const size = target === "/tmp/aurotrone-deps" ? "4g" : target === "/tmp" ? "1g" : "256m";
     args.push(
       "--tmpfs",
       /(?:^|,)size=/u.test(options)
@@ -113,7 +113,7 @@ export function buildSandboxCreateArgs(params: {
       `Suspicious configured sandbox environment variables: ${envSanitization.warnings.join(", ")}`,
     );
   }
-  const env = markOExecEnv(envSanitization.allowed);
+  const env = markAurotroneExecEnv(envSanitization.allowed);
   for (const cap of params.cfg.capDrop) {
     args.push("--cap-drop", cap);
   }
@@ -236,7 +236,7 @@ export async function allocateSandboxContainer(params: {
           'cd -- "$workload_cwd"',
           'exec "$@"',
         ].join("\n"),
-        "o-sandbox-stream",
+        "aurotrone-sandbox-stream",
         cfg.setupCommand?.trim() ? cfg.setupCommand : "",
         params.command.cwd ?? cfg.workdir,
         ...params.command.argv,

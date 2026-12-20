@@ -1,10 +1,10 @@
-import { withEnvAsync } from "o/plugin-sdk/test-env";
+import { withEnvAsync } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, assert, beforeEach, expect, it, vi } from "vitest";
 
 const endpointMock = vi.hoisted(() => vi.fn());
 
-vi.mock("o/plugin-sdk/provider-web-search", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/provider-web-search")>();
+vi.mock("aurotrone/plugin-sdk/provider-web-search", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/provider-web-search")>();
   return { ...actual, withTrustedWebSearchEndpoint: endpointMock };
 });
 
@@ -94,7 +94,7 @@ it("points missing-key users to fetch/browser alternatives", () =>
       error: "missing_perplexity_api_key",
       message:
         "web_search (perplexity) needs an API key. Set PERPLEXITY_API_KEY or OPENROUTER_API_KEY in the Gateway environment, or configure plugins.entries.perplexity.config.webSearch.apiKey. If you do not want to configure a search API key, use web_fetch for a specific URL or the browser tool for interactive pages.",
-      docs: "https://docs.o.ai/tools/web",
+      docs: "https://docs.aurotrone.ai/tools/web",
     });
   }));
 

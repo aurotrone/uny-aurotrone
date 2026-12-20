@@ -90,7 +90,7 @@ export async function openRowSessionMenu(sidebar: SidebarLifecycleState, key: st
   }
   row.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
   await sidebar.updateComplete;
-  const menu = sidebar.querySelector<TestSessionMenu>("o-session-menu");
+  const menu = sidebar.querySelector<TestSessionMenu>("aurotrone-session-menu");
   if (!menu) {
     throw new Error("expected session menu");
   }

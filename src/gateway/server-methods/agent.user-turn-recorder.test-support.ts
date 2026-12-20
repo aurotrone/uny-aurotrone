@@ -3,7 +3,7 @@ import { afterAll, expect, onTestFinished } from "vitest";
 import type { createUserTurnTranscriptRecorder } from "../../sessions/user-turn-transcript.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-agent-handler-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-agent-handler-");
 let fallbackStorePath: string | undefined;
 
 export function getAgentTestStorePath(): string {

@@ -58,7 +58,7 @@ async function post(
 ) {
   const res = await fetch(`http://127.0.0.1:${port}/v1/${endpoint}`, {
     method: "POST",
-    headers: { "content-type": "application/json", "x-o-scopes": "operator.write" },
+    headers: { "content-type": "application/json", "x-aurotrone-scopes": "operator.write" },
     body: JSON.stringify({
       model: "aurotrone",
       ...(endpoint === "responses"

@@ -3,13 +3,13 @@ import fs from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { afterEach, expect, it, onTestFailed } from "vitest";
 import { readRunFailureNotice } from "../../../../src/shared/run-failure-notice.js";
-import { closeOAgentDatabasesForTest } from "../../../../src/state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../../../../src/state/aurotrone-agent-db.js";
 import { loadBundledPluginFacade } from "../../../../src/test-utils/bundled-plugin-public-surface.js";
 import { connectGatewayStatusClient } from "../../../helpers/gateway-e2e-harness.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../../helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../../helpers/aurotrone-test-instance.js";
 import { runCodexAuthDoctorMigrationProof } from "./codex-auth-product-proof.test-support.js";
 
 const PRIMARY_MODEL = "openai/gpt-5.4";
@@ -21,10 +21,10 @@ type AppServerMessage = {
   method?: string;
   params?: { threadId?: string; model?: string; status?: { type?: string } };
 };
-let instance: OTestInstance | undefined;
+let instance: AurotroneTestInstance | undefined;
 
 afterEach(async () => {
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
   await instance?.cleanup();
   instance = undefined;
 });
@@ -67,7 +67,7 @@ it.each(["bio", "cyber", "misalignment", "retryable"])(
       cyberFailover: { mode: "off" },
     };
     const nativeRuntime = { agentRuntime: { id: "codex" } };
-    instance = await createOTestInstance({
+    instance = await createAurotroneTestInstance({
       name: "qa-codex-refusal-product-proof",
       env: {
         AUROTRONE_QA_CODEX_APP_SERVER_VERSION: CODEX_APP_SERVER_VERSION,

@@ -58,7 +58,7 @@ export function createPluginHelp(context: ApplicationContext) {
         : undefined;
       plugin =
         model.connected &&
-        canCallGatewayMethod(context.gateway.snapshot, "o.chat", "operator.admin")
+        canCallGatewayMethod(context.gateway.snapshot, "aurotrone.chat", "operator.admin")
           ? installed
             ? {
                 id: installed.id,

@@ -24,7 +24,7 @@ function packTarball(
 ) {
   const entries = {
     "package/package.json": JSON.stringify({ name: packageName, version: "1.0.0", ...manifest }),
-    "package/o.plugin.json": JSON.stringify({ id: "example" }),
+    "package/aurotrone.plugin.json": JSON.stringify({ id: "example" }),
     ...Object.fromEntries(Object.entries(files).map(([path, value]) => [`package/${path}`, value])),
   };
   return gzipSync(

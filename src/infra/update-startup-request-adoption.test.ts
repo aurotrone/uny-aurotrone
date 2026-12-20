@@ -7,11 +7,11 @@ import {
 } from "./update-fixture.test-support.js";
 
 let { createTestGatewayScheduler } = await import("../test-utils/gateway-scheduler-clock.js");
-let { createOTestState } = await import("../test-utils/o-test-state.js");
+let { createAurotroneTestState } = await import("../test-utils/aurotrone-test-state.js");
 
 async function importUpdateFixtureModules() {
   ({ createTestGatewayScheduler } = await import("../test-utils/gateway-scheduler-clock.js"));
-  ({ createOTestState } = await import("../test-utils/o-test-state.js"));
+  ({ createAurotroneTestState } = await import("../test-utils/aurotrone-test-state.js"));
 }
 
 const checkUpdateStatus = vi.hoisted(() =>
@@ -31,7 +31,7 @@ it.each(["complete", "attached-close", "before-ready-close"])(
   async (outcome) => {
     await resetUpdateFixtureModules();
     await importUpdateFixtureModules();
-    const state = await createOTestState({ label: "update-request-adoption" });
+    const state = await createAurotroneTestState({ label: "update-request-adoption" });
     const startup = await import("./update-startup.js");
     const updateScheduler = await import("./update-startup-scheduler.js");
     const { createGatewayUpdateLifecycle } = await import("./update-check-lifecycle.js");

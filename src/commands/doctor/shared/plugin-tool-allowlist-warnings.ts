@@ -18,7 +18,7 @@ import {
   normalizeToolPolicyName,
   resolveToolProfilePolicy,
 } from "../../../agents/tool-policy.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { normalizePluginId } from "../../../plugins/config-state.js";
 import { loadManifestMetadataSnapshot } from "../../../plugins/manifest-contract-eligibility.js";
 import type { PluginManifestRegistry } from "../../../plugins/manifest-registry.js";
@@ -57,7 +57,7 @@ function collectToolPolicySources(policy: unknown, label: string, out: ToolAllow
   }
 }
 
-function collectToolAllowlistSources(cfg: OConfig): ToolAllowlistSource[] {
+function collectToolAllowlistSources(cfg: AurotroneConfig): ToolAllowlistSource[] {
   const sources: ToolAllowlistSource[] = [];
   collectToolPolicySources(cfg.tools, "tools", sources);
   for (const { entry: agent, source } of listAgentEntriesWithSource(cfg)) {
@@ -102,7 +102,7 @@ function collectToolOwners(registry: PluginManifestRegistry): Map<string, string
   return owners;
 }
 
-function collectConfiguredMcpServerNames(cfg: OConfig): string[] {
+function collectConfiguredMcpServerNames(cfg: AurotroneConfig): string[] {
   return Object.entries(asOptionalRecord(cfg.mcp?.servers) ?? {})
     .filter(([, value]) => hasRecord(value) && value.enabled !== false)
     .map(([name]) => name.trim())
@@ -157,7 +157,7 @@ function buildEffectiveSandboxToolPolicy(params: {
 }
 
 function collectActiveSandboxToolPolicies(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   serverNames: readonly string[],
 ): ActiveSandboxToolPolicy[] {
   const out = new Map<string, ActiveSandboxToolPolicy>();
@@ -281,7 +281,7 @@ function profileToolPolicyBlocksMcp(policy: unknown, serverNames: readonly strin
 }
 
 function nonSandboxToolPoliciesBlockMcp(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   serverNames: readonly string[];
   agent?: Record<string, unknown>;
 }): boolean {
@@ -330,7 +330,7 @@ function formatMcpServerSummary(serverNames: readonly string[]): string {
   return `${serverNames.length} MCP ${noun}${listed ? ` (${listed}${suffix})` : ""}`;
 }
 
-function collectSandboxMcpAllowlistWarnings(cfg: OConfig): string[] {
+function collectSandboxMcpAllowlistWarnings(cfg: AurotroneConfig): string[] {
   const serverNames = collectConfiguredMcpServerNames(cfg);
   if (serverNames.length === 0) {
     return [];
@@ -364,7 +364,7 @@ function addIssue(issues: Map<string, Set<string>>, key: string, sourceLabel: st
 }
 
 export function collectPluginToolAllowlistWarnings(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
 }): string[] {
   if (params.cfg.plugins?.enabled === false) {

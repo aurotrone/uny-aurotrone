@@ -4,13 +4,13 @@ import {
   AcpxRuntime as UpstreamRuntime,
   createFileSessionStore,
   decodeAcpxRuntimeHandleState,
-} from "@aurotrone/acpx-cli/runtime";
+} from "acpx/runtime";
 import {
   createPluginStateKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
-import type { PluginDoctorStateMigrationContext } from "o/plugin-sdk/runtime-doctor-migrations";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import type { PluginDoctorStateMigrationContext } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it } from "vitest";
 import { fixtureSession, ownerRuntimeOptions } from "./runtime-process.test-support.js";
 import { AcpxRuntime } from "./runtime.js";
@@ -90,7 +90,7 @@ async function fixture(
   const claim: Claim = {
     agentId: target.agentId,
     sessionKey: target.sessionKey,
-    binding: { sessionId: "o-session", lifecycleRevision: "revision" },
+    binding: { sessionId: "aurotrone-session", lifecycleRevision: "revision" },
     meta: {
       backend: "acpx",
       agent: target.agent,
@@ -157,7 +157,7 @@ async function fixture(
     runtime: (legacyKeys?: string[]) =>
       new AcpxRuntime({
         ...runtimeOptions,
-        oLegacyBareSessionKeys: new Set(legacyKeys),
+        aurotroneLegacyBareSessionKeys: new Set(legacyKeys),
       }),
     async expectPublished() {
       const resource = resolveAcpxSessionResource(claim);

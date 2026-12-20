@@ -7,15 +7,15 @@ import type {
   WebPushDetailLevel,
   WebPushNotificationCategory,
 } from "../../packages/gateway-protocol/src/schema/push.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createCronExecutionId } from "../cron/run-id.js";
 import { sanitizeExecApprovalDisplayText } from "../infra/exec-approval-text-sanitize.js";
 import { normalizeWebPushDisplayLabel } from "../infra/push-web-preferences.js";
 import { redactToolPayloadText } from "../logging/redact.js";
 import { formatFencedCodeBlock } from "../shared/markdown-code.js";
-import { isTranscriptOnlyOAssistantMessage } from "../shared/transcript-only-o-assistant.js";
+import { isTranscriptOnlyAurotroneAssistantMessage } from "../shared/transcript-only-aurotrone-assistant.js";
 import { APPROVALS_SCOPE, QUESTIONS_SCOPE } from "./method-scopes.js";
-import type { OwnerAttention } from "./o-id/owner-attention.js";
+import type { OwnerAttention } from "./aurotrone-id/owner-attention.js";
 import { isNamedOperatorRoleEnforcementEnabled } from "./operator-role-enforcement.js";
 import { ADMIN_SCOPE, READ_SCOPE } from "./operator-scopes.js";
 import type { GatewayBroadcastOpts } from "./server-broadcast-types.js";
@@ -29,7 +29,7 @@ type NotificationCategory = WebPushNotificationCategory;
 type NotificationDetailLevel = WebPushDetailLevel;
 
 type NotificationRecipientAccess = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   client: GatewayClient;
   sessionAccess: () => {
     sharing: ReturnType<typeof prepareProjectedSessionSharing>;
@@ -171,7 +171,7 @@ export function resolveEventNotificationIntent(
       body: ordinaryBody ?? "An agent has a question for you.",
       identifiedBody: ordinaryBody ?? "Has a question for you.",
       labelsSession: true,
-      tag: `o-question-${id}`,
+      tag: `aurotrone-question-${id}`,
       ...(questionId ? { path: `ask/${encodeURIComponent(questionId)}` } : {}),
       requiredScopes: [READ_SCOPE, QUESTIONS_SCOPE],
       urgency: "normal",
@@ -199,7 +199,7 @@ export function resolveEventNotificationIntent(
     value.yielded !== true &&
     ((isRecord(value.message) && value.message.role === "assistant") ||
       opts?.notificationRun?.replied === true) &&
-    !isTranscriptOnlyOAssistantMessage(value.message)
+    !isTranscriptOnlyAurotroneAssistantMessage(value.message)
   ) {
     const sessionKey = normalizeOptionalString(value.sessionKey);
     const run = opts?.notificationRun;
@@ -215,7 +215,7 @@ export function resolveEventNotificationIntent(
       body,
       identifiedBody: "Finished its response.",
       labelsSession: true,
-      tag: `o-agent-finished-${runId}`,
+      tag: `aurotrone-agent-finished-${runId}`,
       requiredScopes: [READ_SCOPE],
       urgency: "normal",
       ...routing,
@@ -253,7 +253,7 @@ export function resolveEventNotificationIntent(
         query.set("run", runId);
       }
     }
-    const body = "Check Automations in O.";
+    const body = "Check Automations in Aurotrone.";
     return {
       category: "scheduled-task-failed",
       title: "Automation failed",
@@ -265,7 +265,7 @@ export function resolveEventNotificationIntent(
           : agentId || jobName
             ? `An automation run failed. ${body}`
             : body,
-      tag: `o-cron-failed-${jobTag}`,
+      tag: `aurotrone-cron-failed-${jobTag}`,
       path: `automations${query.size ? `?${query}` : ""}`,
       requiredScopes: [READ_SCOPE],
       urgency: "high",
@@ -302,7 +302,7 @@ export function humanMentionNotificationIntent(
     body: "Someone mentioned you in a conversation.",
     ...(sessionTitle ? { identifiedTitle: sessionTitle } : {}),
     identifiedBody: `${senderLabel} mentioned you.`,
-    tag: `o-mention-${id}`,
+    tag: `aurotrone-mention-${id}`,
     ...(agentId ? { agentId } : {}),
     sessionKeys,
     requiredScopes: [READ_SCOPE],
@@ -329,14 +329,14 @@ export function approvalNotificationIntent(params: {
   const title = `Approval ${params.terminal ? "updated" : "requested"}`;
   const body = params.terminal
     ? "This approval is no longer pending."
-    : "Review this request in O.";
+    : "Review this request in Aurotrone.";
   return {
     category: "approval-requested",
     title,
     ...(params.terminal ? { identifiedTitle: title } : { labelsSession: true }),
     body,
     identifiedBody: body,
-    tag: `o-approval-${params.approvalId}`,
+    tag: `aurotrone-approval-${params.approvalId}`,
     path: `approve/${encodeURIComponent(params.approvalId)}`,
     ...(params.agentId ? { agentId: params.agentId } : {}),
     sessionKeys: params.sessionKey ? [params.sessionKey] : [],
@@ -368,7 +368,7 @@ export function approvalRequestDetail(
 const ACCESS_PAGE_PATH = "access";
 const JOIN_REQUEST_REVIEW_TITLE = "Aurotrone ID: Review join requests in Remote access";
 
-function oIdAttentionCopy(item: OwnerAttention): {
+function aurotroneIdAttentionCopy(item: OwnerAttention): {
   category: NotificationCategory;
   title: string;
   identifiedTitle?: string;
@@ -385,7 +385,7 @@ function oIdAttentionCopy(item: OwnerAttention): {
       title: "Browser sign-in waiting for approval",
       identifiedTitle: "Aurotrone ID: Review browser sign-in requests",
       identifiedBody: `${who} is asking to sign in from ${label(item.browser) ?? "a new browser"}.`,
-      path: "?oId=approve-browser",
+      path: "?aurotroneId=approve-browser",
     };
   }
   if (item.kind === "member-join") {
@@ -432,18 +432,18 @@ function oIdAttentionCopy(item: OwnerAttention): {
     category: "account-security",
     title: "Aurotrone ID remote access needs attention",
     identifiedBody: `${cause} On the computer running Aurotrone, open the Control UI and choose “Move to new keys” from the account menu.`,
-    path: "?oId=move-keys",
+    path: "?aurotroneId=move-keys",
   };
 }
 
-export function oIdAttentionIntent(params: {
+export function aurotroneIdAttentionIntent(params: {
   item: OwnerAttention;
   ownerProfileId: string | undefined;
   isOwnerCurrent: () => boolean;
   isCurrent: () => boolean;
 }): NotificationIntent {
   const { item, ownerProfileId } = params;
-  const copy = oIdAttentionCopy(item);
+  const copy = aurotroneIdAttentionCopy(item);
   const id = createHash("sha256").update(item.id).digest("base64url");
   return {
     category: copy.category,
@@ -454,7 +454,7 @@ export function oIdAttentionIntent(params: {
         ? "Aurotrone ID needs your approval."
         : "Aurotrone ID needs your attention.",
     identifiedBody: copy.identifiedBody,
-    tag: `o-id-${item.kind}-${id}`,
+    tag: `aurotrone-id-${item.kind}-${id}`,
     path: copy.path,
     accountWide: true,
     sessionKeys: [],
@@ -465,7 +465,7 @@ export function oIdAttentionIntent(params: {
         return false;
       }
       if (client.connect.device) {
-        return client.internal?.oIdPrincipal?.kind === "owner";
+        return client.internal?.aurotroneIdPrincipal?.kind === "owner";
       }
       return (
         ownerProfileId !== undefined &&

@@ -21,11 +21,11 @@ import {
   prepareWorkspaceStateDeletion,
   readWorkspaceStateSnapshot,
 } from "../agents/workspace-state-store.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
 import * as durability from "./directory-durability.js";
 import {
   recordLegacyMigrationReceipt,
@@ -48,7 +48,7 @@ const ATTESTED_AT = "2026-07-15T11:00:00.000Z";
 const COMPLETED_AT = "2026-07-15T10:01:00.000Z";
 const SEEDED_AT = "2026-07-15T10:00:00.000Z";
 type Context = ReturnType<ReturnType<typeof useWorkspaceMigrationTestFixture>["setup"]>;
-type MigrationContext = Omit<Context, "cfg"> & { cfg: OConfig };
+type MigrationContext = Omit<Context, "cfg"> & { cfg: AurotroneConfig };
 type MigrationOverrides = Partial<Parameters<typeof migrateLegacyWorkspaceState>[0]>;
 let context: Context;
 
@@ -57,17 +57,17 @@ async function write(file: string, contents: string) {
   await fsp.writeFile(file, contents, "utf8");
 }
 
-const stateDb = () => openOStateDatabase({ env: context.env }).db;
+const stateDb = () => openAurotroneStateDatabase({ env: context.env }).db;
 const workspaceIdentity = () => resolveWorkspaceStateIdentity(context.workspaceDir);
 const get = (sql: string, ...values: string[]) =>
   stateDb()
     .prepare(sql)
     .get(...values);
 
-const setupPathFor = (workspace: string) => path.join(workspace, "o-workspace-state.json");
+const setupPathFor = (workspace: string) => path.join(workspace, "aurotrone-workspace-state.json");
 const claimPathFor = (source: string) => `${source}.doctor-importing`;
 const attestation = (generated = "", timestamp = ATTESTED_AT) =>
-  `o-workspace-attestation:v1\n${timestamp}\n${generated}`;
+  `aurotrone-workspace-attestation:v1\n${timestamp}\n${generated}`;
 const setupSource = (fields: Record<string, string | number> = {}) =>
   JSON.stringify({ version: 1, ...fields });
 const SETUP_MILESTONES = {
@@ -160,7 +160,7 @@ describe("legacy workspace Doctor migration", () => {
     );
     return {
       ...target,
-      cfg: { agents: { defaults: { workspace: workspaceAlias } } } satisfies OConfig,
+      cfg: { agents: { defaults: { workspace: workspaceAlias } } } satisfies AurotroneConfig,
       workspaceDir: workspaceAlias,
     };
   }
@@ -457,7 +457,7 @@ describe("legacy workspace Doctor migration", () => {
       workspace: path.join(context.homeDir, `workspace-${id}`),
       setup: id === "alpha" ? SETUP_MILESTONES : { version: 1 },
     }));
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: {
         ownership: "explicit",
         entries: Object.fromEntries(workspaces.map(({ id, workspace }) => [id, { workspace }])),
@@ -556,7 +556,7 @@ describe("legacy workspace Doctor migration", () => {
       });
       const archives = fs.readdirSync(path.dirname(source));
       expect(archives).toHaveLength(1);
-      expect(archives[0]).toMatch(/^o-workspace-state\.json\.migrated\./);
+      expect(archives[0]).toMatch(/^aurotrone-workspace-state\.json\.migrated\./);
       expect(fs.readFileSync(path.join(path.dirname(source), archives[0]!), "utf8")).toBe(raw);
     },
   );
@@ -634,7 +634,7 @@ describe("legacy workspace Doctor migration", () => {
       if (removeBackup) {
         fs.unlinkSync(originalReceipt.archivePath!);
       }
-      const { db } = openOStateDatabase({ env });
+      const { db } = openAurotroneStateDatabase({ env });
       const readRuns = () => db.prepare("SELECT * FROM migration_runs ORDER BY id").all();
       const runs = readRuns();
 
@@ -647,7 +647,7 @@ describe("legacy workspace Doctor migration", () => {
       const identity = resolveWorkspaceStateIdentity(moved);
       const movedSource = {
         ...source,
-        sourcePath: path.join(moved, "o-workspace-state.json"),
+        sourcePath: path.join(moved, "aurotrone-workspace-state.json"),
         workspaceKey: identity.workspaceKey,
       };
       const receipt = readReceipt(movedSource, env);
@@ -709,9 +709,9 @@ describe("legacy workspace Doctor migration", () => {
         path.join(path.dirname(storedIdentity.workspacePath), "moved-workspace"),
       );
       fs.renameSync(context.workspaceDir, currentIdentity.workspacePath);
-      const { db: database } = openOStateDatabase({ env: context.env });
+      const { db: database } = openAurotroneStateDatabase({ env: context.env });
       const transact = (mutate: (db: typeof database) => void) =>
-        runOStateWriteTransaction(({ db }) => mutate(db), { env: context.env });
+        runAurotroneStateWriteTransaction(({ db }) => mutate(db), { env: context.env });
       const storedSetup = {
         version: 1,
         workspace_path: storedIdentity.workspacePath,

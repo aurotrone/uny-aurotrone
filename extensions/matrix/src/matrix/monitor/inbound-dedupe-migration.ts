@@ -4,8 +4,8 @@ import type { DatabaseSync } from "node:sqlite";
 import type {
   PluginDoctorStateMigration,
   PluginDoctorStateMigrationContext,
-} from "o/plugin-sdk/runtime-doctor-migrations";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { describeRetiredMatrixState } from "../retired-state.js";
 import { walkMatrixStateFiles } from "../state-layout-walk.js";
 
@@ -14,7 +14,7 @@ const LEGACY_MARKERS_NAMESPACE = "inbound-dedupe-migrations";
 const MATRIX_PLUGIN_ID = "matrix";
 const MIGRATION_COMPLETION_NAMESPACE = "inbound-dedupe-migration-state";
 const MIGRATION_COMPLETION_KEY = "sqlite-json-to-claimable-v1";
-const STATE_DATABASE_RELATIVE_PATH = path.join("state", "o.sqlite");
+const STATE_DATABASE_RELATIVE_PATH = path.join("state", "aurotrone.sqlite");
 
 const MATRIX_LEGACY_INBOUND_DEDUPE_FILENAME = "inbound-dedupe.json";
 
@@ -93,7 +93,7 @@ export async function collectMatrixInboundDedupeSources(
     (name, depth) =>
       ((depth === 0 || depth === 2 || depth === 4) &&
         name === MATRIX_LEGACY_INBOUND_DEDUPE_FILENAME) ||
-      (depth === 5 && name === "o.sqlite"),
+      (depth === 5 && name === "aurotrone.sqlite"),
     [0, 2, 4],
   );
   for (const entry of entries) {
@@ -180,7 +180,7 @@ function parseLegacySqliteRow(row: {
 export async function readLegacyInboundDedupeSqliteSource(
   storageRootDir: string,
 ): Promise<{ markers: LegacyInboundDedupeMarker[]; legacyRowCount: number }> {
-  const { openNodeSqliteDatabase } = await import("o/plugin-sdk/sqlite-worker-runtime");
+  const { openNodeSqliteDatabase } = await import("aurotrone/plugin-sdk/sqlite-worker-runtime");
   const databasePath = path.join(storageRootDir, STATE_DATABASE_RELATIVE_PATH);
   const db = openNodeSqliteDatabase(databasePath, { readOnly: true });
   try {
@@ -208,7 +208,7 @@ export async function readLegacyInboundDedupeSqliteSource(
 
 export async function retireLegacyInboundDedupeSqliteRows(storageRootDir: string): Promise<void> {
   const { openNodeSqliteDatabase, runSqliteImmediateTransactionSync } =
-    await import("o/plugin-sdk/sqlite-worker-runtime");
+    await import("aurotrone/plugin-sdk/sqlite-worker-runtime");
   const databasePath = path.join(storageRootDir, STATE_DATABASE_RELATIVE_PATH);
   const db = openNodeSqliteDatabase(databasePath);
   try {

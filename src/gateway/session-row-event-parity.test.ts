@@ -24,7 +24,7 @@ import {
 import { rpcSourceTesting } from "../sessions/session-lifecycle-admission.test-support.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { prepareGatewayRecipientProfile } from "./expected-profile.js";
 import { createGatewayConnectionState } from "./server-connection-state.js";
 import { createActiveRpcSourceForTest } from "./server-methods/rpc-source-fixtures.test-support.js";
@@ -61,7 +61,7 @@ describe("session event privacy retained boundaries", () => {
   afterEach(() => vi.restoreAllMocks());
 
   it("filters private child rows for each event recipient", async () => {
-    await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       const now = 1_000_000;
       const clock = vi.spyOn(Date, "now").mockReturnValue(now);
       const profiles = ["owner", "viewer", "other-viewer"].map((name) =>
@@ -336,7 +336,7 @@ describe("session event privacy retained boundaries", () => {
 
   it("updates ancestor membership after child grants change", async () => {
     const count = 500;
-    await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       const owner = ensureProfileForEmail("ancestor-owner@presentation.test");
       const viewers = Array.from({ length: 20 }, (value, i) =>
         ensureProfileForEmail(`ancestor-${i}@presentation.test`),
@@ -432,7 +432,7 @@ describe("session event privacy retained boundaries", () => {
     "projects %s follow-up activity through completed subagent lineage outside the selected list page",
     async (state) => {
       vi.spyOn(Date, "now").mockReturnValue(1_800_000_000_000);
-      await withOTestState(
+      await withAurotroneTestState(
         { scenario: "minimal", prepareProfileCatalog: true },
         async () => {
           const cfg = rolePolicyConfig();

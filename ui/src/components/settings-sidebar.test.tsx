@@ -589,7 +589,7 @@ describe("settings sidebar search", () => {
       renderSidebar(null);
       expect(container.querySelector<HTMLElement>(".gateway-status")).toBeNull();
       expect(
-        container.querySelector<HTMLElement>("o-settings-save-indicator") !== null,
+        container.querySelector<HTMLElement>("aurotrone-settings-save-indicator") !== null,
       ).toBe(presentation !== "sidebar");
 
       for (const kind of [
@@ -625,7 +625,7 @@ describe("settings sidebar search", () => {
       const button = container.querySelector<HTMLButtonElement>(".gateway-status__retry");
       expect(button?.hasAttribute("title")).toBe(false);
       expect(
-        (button?.closest("o-tooltip") as (HTMLElement & { content?: string }) | null)
+        (button?.closest("aurotrone-tooltip") as (HTMLElement & { content?: string }) | null)
           ?.content,
       ).toBe("connection refused?[redacted-credential]");
       expect(button?.textContent).not.toContain("in outbox");
@@ -657,8 +657,8 @@ describe("Settings agent selector", () => {
     "uses the shared selection in the %s presentation",
     async (presentation) => {
       const props = renderSidebar({ presentation });
-      expect(container.querySelectorAll("o-agent-select")).toHaveLength(1);
-      const selector = container.querySelector<AgentSelectElement>("o-agent-select")!;
+      expect(container.querySelectorAll("aurotrone-agent-select")).toHaveLength(1);
+      const selector = container.querySelector<AgentSelectElement>("aurotrone-agent-select")!;
       await selector.updateComplete;
       expect(props.agentIdentity.ensure).toHaveBeenCalledWith(["main"]);
       expect(
@@ -702,7 +702,7 @@ describe("Settings agent selector", () => {
           state: { selectedId: count ? "main" : null, scopeId: count ? "main" : null },
         },
       });
-      const selector = container.querySelector<AgentSelectElement>("o-agent-select")!;
+      const selector = container.querySelector<AgentSelectElement>("aurotrone-agent-select")!;
       await selector.updateComplete;
       expect(selector.querySelector<HTMLButtonElement>(".agent-select__trigger")?.disabled).toBe(
         true,
@@ -724,7 +724,7 @@ describe("Settings agent selector", () => {
         { id: "system", kind: "system" },
       ],
     });
-    const selector = container.querySelector<AgentSelectElement>("o-agent-select")!;
+    const selector = container.querySelector<AgentSelectElement>("aurotrone-agent-select")!;
     await selector.updateComplete;
     expect(selector.options.map((option) => option.value)).toEqual([
       "main",
@@ -755,7 +755,7 @@ describe("Settings agent selector", () => {
         { id: "notes", name: "Field Notes", creatorAgentId: "ops-west" },
       ],
     });
-    const selector = container.querySelector<AgentSelectElement>("o-agent-select")!;
+    const selector = container.querySelector<AgentSelectElement>("aurotrone-agent-select")!;
     await selector.updateComplete;
     selector.querySelector<HTMLButtonElement>(".agent-select__trigger")!.click();
     const label = t("agents.createdBy", { id: "Operations (ops-west)" });
@@ -849,7 +849,7 @@ it("follows agent owner replacement and publications without remounting", async 
     ...original,
   });
   render(props);
-  const selector = container.querySelector<AgentSelectElement>("o-agent-select")!;
+  const selector = container.querySelector<AgentSelectElement>("aurotrone-agent-select")!;
   await selector.updateComplete;
   const label = () => selector.querySelector(".agent-select__trigger")?.getAttribute("aria-label");
   const avatar = () =>
@@ -924,5 +924,5 @@ it("follows agent owner replacement and publications without remounting", async 
     ),
   });
   await waitForSolid(() => expect(label()).toContain("Research renamed"));
-  expect(container.querySelector<HTMLElement>("o-agent-select")).toBe(selector);
+  expect(container.querySelector<HTMLElement>("aurotrone-agent-select")).toBe(selector);
 });

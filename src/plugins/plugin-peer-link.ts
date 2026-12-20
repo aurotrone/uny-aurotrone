@@ -13,7 +13,7 @@ import {
   resolveServingGitReleasePrefix,
 } from "../infra/git-release-paths.js";
 import { resolveUserPath } from "../infra/home-dir.js";
-import { resolveOPackageRootSync } from "../infra/o-root.js";
+import { resolveAurotronePackageRootSync } from "../infra/aurotrone-root.js";
 import { sameFsObject } from "../infra/path-case.js";
 import { isPathInside } from "../infra/path-guards.js";
 import {
@@ -26,7 +26,7 @@ import { listManagedPluginNpmRootsForInstallRecords } from "./installed-plugin-n
 import { listNpmPackageDirs } from "./npm-package-dirs.js";
 import { safeRealpathSync } from "./path-safety.js";
 import {
-  linkOPeerDependency,
+  linkAurotronePeerDependency,
   readSafePackageManifest,
   safeRealpath,
   type PluginPeerLinkLogger,
@@ -36,31 +36,31 @@ type RelinkManagedNpmRootResult = {
   repaired: number;
 };
 
-export type OPeerLinkAuditIssue = {
+export type AurotronePeerLinkAuditIssue = {
   packageName: string;
   packageDir: string;
   reason: string;
 };
 
 type AuditManagedNpmRootResult = {
-  issues: OPeerLinkAuditIssue[];
+  issues: AurotronePeerLinkAuditIssue[];
 };
 
-type OHostDependency = {
+type AurotroneHostDependency = {
   declaration: "peerDependencies" | "dependencies" | "optionalDependencies";
   spec: string;
 };
 
-type RegisteredOHostLinkResult = {
+type RegisteredAurotroneHostLinkResult = {
   repaired: number;
-  issues: OPeerLinkAuditIssue[];
+  issues: AurotronePeerLinkAuditIssue[];
 };
 
-export function resolveOHostDependency(manifest: {
+export function resolveAurotroneHostDependency(manifest: {
   dependencies?: unknown;
   optionalDependencies?: unknown;
   peerDependencies?: unknown;
-}): OHostDependency | null {
+}): AurotroneHostDependency | null {
   for (const declaration of ["peerDependencies", "optionalDependencies", "dependencies"] as const) {
     const spec = asOptionalRecord(manifest[declaration])?.aurotrone;
     if (typeof spec === "string" && spec) {
@@ -70,13 +70,13 @@ export function resolveOHostDependency(manifest: {
   return null;
 }
 
-async function readPackageOLinkDependencies(
+async function readPackageAurotroneLinkDependencies(
   packageDir: string,
   onPackageReadError?: (error: unknown, packageDir: string) => void,
 ): Promise<Record<string, string> | undefined> {
   try {
     const manifest = await readSafePackageManifest(packageDir);
-    const dependency = manifest ? resolveOHostDependency(manifest) : null;
+    const dependency = manifest ? resolveAurotroneHostDependency(manifest) : null;
     return dependency ? { aurotrone: dependency.spec } : undefined;
   } catch (error) {
     if (!onPackageReadError) {
@@ -101,7 +101,7 @@ function managedPackageNameFromDir(params: { npmRoot: string; packageDir: string
     .join("/");
 }
 
-function resolveOHostRoot(): string | null {
+function resolveAurotroneHostRoot(): string | null {
   const embeddedRoot = getEmbeddedStandaloneRuntimeRoot();
   if (embeddedRoot) {
     return safeRealpathSync(embeddedRoot) ?? embeddedRoot;
@@ -109,14 +109,14 @@ function resolveOHostRoot(): string | null {
   const manifest = readStandaloneRuntimeManifest();
   return manifest
     ? path.resolve(path.dirname(process.execPath), manifest.runtime.path)
-    : resolveOPackageRootSync({
+    : resolveAurotronePackageRootSync({
         argv1: process.argv[1],
         moduleUrl: import.meta.url,
         cwd: process.cwd(),
       });
 }
 
-export function AurotroneHostRootsMatch(currentRoot: string, expectedRoot: string): boolean {
+export function openAuroHostRootsMatch(currentRoot: string, expectedRoot: string): boolean {
   const current = safeRealpathSync(currentRoot);
   const expected = safeRealpathSync(expectedRoot);
   if (!current || !expected) {
@@ -136,12 +136,12 @@ export function AurotroneHostRootsMatch(currentRoot: string, expectedRoot: strin
     const left = readStandaloneRuntimeManifestForRoot(current);
     const right = readStandaloneRuntimeManifestForRoot(expected);
     return Boolean(
-      left?.o.commit &&
+      left?.aurotrone.commit &&
       left.executable.sha256 &&
       left.runtime.sha256 &&
       right &&
-      left.o.commit === right.o.commit &&
-      left.o.version === right.o.version &&
+      left.aurotrone.commit === right.aurotrone.commit &&
+      left.aurotrone.version === right.aurotrone.version &&
       left.executable.sha256 === right.executable.sha256 &&
       left.runtime.sha256 === right.runtime.sha256,
     );
@@ -150,12 +150,12 @@ export function AurotroneHostRootsMatch(currentRoot: string, expectedRoot: strin
   }
 }
 
-function auditOPeerDependency(params: {
+function auditAurotronePeerDependency(params: {
   hostRoot: string;
   packageDir: string;
   npmRoot?: string;
   packageName?: string;
-}): OPeerLinkAuditIssue | null {
+}): AurotronePeerLinkAuditIssue | null {
   const packageName =
     params.packageName ??
     (params.npmRoot
@@ -164,7 +164,7 @@ function auditOPeerDependency(params: {
           packageDir: params.packageDir,
         })
       : path.basename(params.packageDir));
-  const issue = (reason: string): OPeerLinkAuditIssue => ({
+  const issue = (reason: string): AurotronePeerLinkAuditIssue => ({
     packageName,
     packageDir: params.packageDir,
     reason: isStandaloneRuntimeExecutable()
@@ -190,18 +190,18 @@ function auditOPeerDependency(params: {
     return issue(`missing ${linkPath}`);
   }
   const expectedTarget = safeRealpathSync(params.hostRoot) ?? params.hostRoot;
-  if (!AurotroneHostRootsMatch(currentTarget, expectedTarget)) {
+  if (!openAuroHostRootsMatch(currentTarget, expectedTarget)) {
     return issue(`${linkPath} points to ${currentTarget} instead of ${expectedTarget}`);
   }
   return null;
 }
 
-export function auditOPeerDependencyLinkSync(params: {
+export function auditAurotronePeerDependencyLinkSync(params: {
   packageDir: string;
   packageName?: string;
-}): OPeerLinkAuditIssue | null {
+}): AurotronePeerLinkAuditIssue | null {
   const packageName = params.packageName ?? path.basename(params.packageDir);
-  const hostRoot = resolveOHostRoot();
+  const hostRoot = resolveAurotroneHostRoot();
   if (!hostRoot) {
     return {
       packageName,
@@ -209,31 +209,31 @@ export function auditOPeerDependencyLinkSync(params: {
       reason: "could not locate aurotrone package root",
     };
   }
-  return auditOPeerDependency({
+  return auditAurotronePeerDependency({
     hostRoot,
     packageDir: params.packageDir,
     packageName,
   });
 }
 
-export async function auditOPeerDependencyLink(
-  params: Parameters<typeof auditOPeerDependencyLinkSync>[0],
-): Promise<OPeerLinkAuditIssue | null> {
-  return auditOPeerDependencyLinkSync(params);
+export async function auditAurotronePeerDependencyLink(
+  params: Parameters<typeof auditAurotronePeerDependencyLinkSync>[0],
+): Promise<AurotronePeerLinkAuditIssue | null> {
+  return auditAurotronePeerDependencyLinkSync(params);
 }
 
-export async function auditDeclaredOHostDependency(params: {
+export async function auditDeclaredAurotroneHostDependency(params: {
   packageDir: string;
   packageName?: string;
-}): Promise<OPeerLinkAuditIssue | null> {
-  const dependencies = await readPackageOLinkDependencies(params.packageDir);
+}): Promise<AurotronePeerLinkAuditIssue | null> {
+  const dependencies = await readPackageAurotroneLinkDependencies(params.packageDir);
   if (!dependencies) {
     return null;
   }
-  return await auditOPeerDependencyLink(params);
+  return await auditAurotronePeerDependencyLink(params);
 }
 
-export async function linkOPeerDependencies(params: {
+export async function linkAurotronePeerDependencies(params: {
   installedDir: string;
   peerDependencies: Record<string, string>;
   logger: PluginPeerLinkLogger;
@@ -245,7 +245,7 @@ export async function linkOPeerDependencies(params: {
     return { repaired: 0, skipped: 0 };
   }
 
-  const hostRoot = params.hostRoot ?? resolveOHostRoot();
+  const hostRoot = params.hostRoot ?? resolveAurotroneHostRoot();
   if (!hostRoot) {
     params.logger.warn?.(
       "Could not locate aurotrone package root to symlink peerDependencies; plugin may fail to resolve aurotrone at runtime.",
@@ -253,17 +253,17 @@ export async function linkOPeerDependencies(params: {
     return { repaired: 0, skipped: 1 };
   }
 
-  const result = await linkOPeerDependency({ ...params, hostRoot });
+  const result = await linkAurotronePeerDependency({ ...params, hostRoot });
   return { repaired: result === "linked" ? 1 : 0, skipped: result === "skipped" ? 1 : 0 };
 }
 
-export async function reconcileRegisteredOHostLinks(
+export async function reconcileRegisteredAurotroneHostLinks(
   params: InstalledPluginIndexStoreOptions & {
     installRecords: Record<string, PluginInstallRecord>;
     extensionsDir: string;
     mode: "audit" | "repair";
     /**
-     * Set only by Gateway startup: an O.app build is the host only when it serves.
+     * Set only by Gateway startup: an Aurotrone.app build is the host only when it serves.
      * The app's terminal command can run a newer build than an older pinned service.
      * Startup preflight has already refused a live Gateway owner (admission.live-owner).
      */
@@ -273,7 +273,7 @@ export async function reconcileRegisteredOHostLinks(
     beforePersistentApply?: () => void;
     beforePersistentEffect?: () => void | Promise<void>;
   },
-): Promise<RegisteredOHostLinkResult> {
+): Promise<RegisteredAurotroneHostLinkResult> {
   const extensionsRoot = path.resolve(params.extensionsDir);
   const extensionsRootRealPath = await safeRealpath(extensionsRoot);
   const gitEnv = params.stateDir
@@ -281,7 +281,7 @@ export async function reconcileRegisteredOHostLinks(
     : params.env;
 
   let repaired = 0;
-  const issues: OPeerLinkAuditIssue[] = [];
+  const issues: AurotronePeerLinkAuditIssue[] = [];
   for (const [pluginId, record] of Object.entries(params.installRecords).toSorted(
     ([left], [right]) => left.localeCompare(right),
   )) {
@@ -289,11 +289,11 @@ export async function reconcileRegisteredOHostLinks(
       const checkout = await resolveRegisteredGitCheckout(record, gitEnv);
       if (
         !checkout ||
-        !(await readPackageOLinkDependencies(checkout, params.onPackageReadError))
+        !(await readPackageAurotroneLinkDependencies(checkout, params.onPackageReadError))
       ) {
         continue;
       }
-      const issue = await auditOPeerDependencyLink({
+      const issue = await auditAurotronePeerDependencyLink({
         packageDir: checkout,
         packageName: pluginId,
       });
@@ -303,7 +303,7 @@ export async function reconcileRegisteredOHostLinks(
       if (params.mode !== "repair") {
         continue;
       }
-      const host = resolveOHostRoot();
+      const host = resolveAurotroneHostRoot();
       const hostRoot = host ? await safeRealpath(host) : null;
       const gitReleasePrefix = hostRoot
         ? (resolveServingGitReleasePrefix(hostRoot) ??
@@ -312,7 +312,7 @@ export async function reconcileRegisteredOHostLinks(
       if (!hostRoot || !gitReleasePrefix) {
         continue;
       }
-      const result = await linkOPeerDependency({
+      const result = await linkAurotronePeerDependency({
         installedDir: checkout,
         hostRoot,
         gitReleasePrefix,
@@ -371,14 +371,14 @@ export async function reconcileRegisteredOHostLinks(
       continue;
     }
 
-    const dependencies = await readPackageOLinkDependencies(
+    const dependencies = await readPackageAurotroneLinkDependencies(
       packageDir,
       params.onPackageReadError,
     );
     if (!dependencies) {
       continue;
     }
-    const issue = await auditOPeerDependencyLink({
+    const issue = await auditAurotronePeerDependencyLink({
       packageDir,
       packageName: pluginId,
     });
@@ -389,7 +389,7 @@ export async function reconcileRegisteredOHostLinks(
       continue;
     }
 
-    const result = await linkOPeerDependencies({
+    const result = await linkAurotronePeerDependencies({
       installedDir: packageDir,
       peerDependencies: dependencies,
       logger: params.logger ?? {},
@@ -401,7 +401,7 @@ export async function reconcileRegisteredOHostLinks(
   return { repaired, issues };
 }
 
-export async function repairInstalledOHostLinks(
+export async function repairInstalledAurotroneHostLinks(
   params: InstalledPluginIndexStoreOptions & {
     managedNpmRoots: string[];
     installRecords: Record<string, PluginInstallRecord>;
@@ -436,7 +436,7 @@ export async function repairInstalledOHostLinks(
     }
     managedRepaired += result.value.repaired;
   }
-  const registered = await reconcileRegisteredOHostLinks({
+  const registered = await reconcileRegisteredAurotroneHostLinks({
     ...params,
     mode: "repair",
     onPackageReadError: onPackageReadError
@@ -446,7 +446,7 @@ export async function repairInstalledOHostLinks(
   return { managedRepaired, registeredRepaired: registered.repaired };
 }
 
-export async function relinkOPeerDependenciesInManagedNpmRoot(
+export async function relinkAurotronePeerDependenciesInManagedNpmRoot(
   params: InstalledPluginIndexStoreOptions & {
     npmRoot: string;
     beforePersistentApply?: () => void;
@@ -459,20 +459,20 @@ export async function relinkOPeerDependenciesInManagedNpmRoot(
 }
 
 async function relinkManagedNpmRoot(
-  params: Parameters<typeof relinkOPeerDependenciesInManagedNpmRoot>[0],
+  params: Parameters<typeof relinkAurotronePeerDependenciesInManagedNpmRoot>[0],
 ): Promise<RelinkManagedNpmRootResult> {
   let repaired = 0;
   for (const packageDir of await listManagedNpmRootPackageDirs(params.npmRoot)) {
-    const AurotroneLinkDependencies = await readPackageOLinkDependencies(
+    const openAuroLinkDependencies = await readPackageAurotroneLinkDependencies(
       packageDir,
       params.onPackageReadError,
     );
-    if (!AurotroneLinkDependencies) {
+    if (!openAuroLinkDependencies) {
       continue;
     }
-    const result = await linkOPeerDependencies({
+    const result = await linkAurotronePeerDependencies({
       installedDir: packageDir,
-      peerDependencies: AurotroneLinkDependencies,
+      peerDependencies: openAuroLinkDependencies,
       logger: params.logger,
       beforePersistentApply: params.beforePersistentApply,
       beforePersistentEffect: params.beforePersistentEffect,
@@ -482,25 +482,25 @@ async function relinkManagedNpmRoot(
   return { repaired };
 }
 
-export async function auditOPeerDependenciesInManagedNpmRoot(params: {
+export async function auditAurotronePeerDependenciesInManagedNpmRoot(params: {
   npmRoot: string;
   onPackageReadError?: (error: unknown, packageDir: string) => void;
 }): Promise<AuditManagedNpmRootResult> {
-  const hostRoot = resolveOHostRoot();
+  const hostRoot = resolveAurotroneHostRoot();
   if (!hostRoot) {
     return { issues: [] };
   }
 
-  const issues: OPeerLinkAuditIssue[] = [];
+  const issues: AurotronePeerLinkAuditIssue[] = [];
   for (const packageDir of await listManagedNpmRootPackageDirs(params.npmRoot)) {
-    const AurotroneLinkDependencies = await readPackageOLinkDependencies(
+    const openAuroLinkDependencies = await readPackageAurotroneLinkDependencies(
       packageDir,
       params.onPackageReadError,
     );
-    if (!AurotroneLinkDependencies) {
+    if (!openAuroLinkDependencies) {
       continue;
     }
-    const issue = auditOPeerDependency({
+    const issue = auditAurotronePeerDependency({
       hostRoot,
       npmRoot: params.npmRoot,
       packageDir,

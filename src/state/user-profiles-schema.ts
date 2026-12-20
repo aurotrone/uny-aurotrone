@@ -4,14 +4,14 @@ import { isPostgresSqlConnection } from "../infra/sql-connection.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { stageSqliteTransactionState } from "../infra/sqlite-post-commit.js";
 import { createSqliteSchemaEnsurer } from "../infra/sqlite-schema-ensure.js";
-import { ensureStatePostgresFragment } from "./o-state-db-engine.js";
-import { ensureColumn, tableHasColumn } from "./o-state-db-schema-helpers.js";
+import { ensureStatePostgresFragment } from "./aurotrone-state-db-engine.js";
+import { ensureColumn, tableHasColumn } from "./aurotrone-state-db-schema-helpers.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-  type OStateDatabaseOptions,
-} from "./o-state-db.js";
-import { getOStateFeatureSchemaSql } from "./o-state-feature-schema.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabaseOptions,
+} from "./aurotrone-state-db.js";
+import { getAurotroneStateFeatureSchemaSql } from "./aurotrone-state-feature-schema.js";
 import { stageUserProfileEmailBindingChange } from "./user-profile-events.js";
 import {
   runUserProfileWriteTransaction,
@@ -20,7 +20,7 @@ import {
 import type { UserProfilesDatabase, UserProfileOwnerErrorCode } from "./user-profiles.types.js";
 
 const ensureUserProfileTables = createSqliteSchemaEnsurer(
-  () => getOStateFeatureSchemaSql("user_profiles"),
+  () => getAurotroneStateFeatureSchemaSql("user_profiles"),
   {
     tables: ["user_profiles", "user_profile_emails", "user_profile_identities"],
     indexes: ["idx_user_profile_emails_profile_id"],
@@ -29,7 +29,7 @@ const ensureUserProfileTables = createSqliteSchemaEnsurer(
 
 const ensureUserProfileIdentityIndexes = createSqliteSchemaEnsurer(
   () => {
-    const schema = getOStateFeatureSchemaSql("user_profile_identities", {
+    const schema = getAurotroneStateFeatureSchemaSql("user_profile_identities", {
       endMarker: "ON user_profile_identities(authorization_id);",
     });
     return schema.slice(schema.indexOf("CREATE INDEX"));
@@ -94,7 +94,7 @@ function rememberEnsuredSchema(database: EngineConnection, cache: WeakSet<Engine
 
 export function ensureUserProfilesSchema(
   options: UserProfileMutationOptions,
-  database = openOStateDatabase(options),
+  database = openAurotroneStateDatabase(options),
 ): void {
   if (ensuredDatabases.has(database.db)) {
     return;
@@ -150,8 +150,8 @@ export function ensureUserProfilesSchema(
 }
 
 export function ensureUserProfileRoleSchema(
-  options: OStateDatabaseOptions,
-  database = openOStateDatabase(options),
+  options: AurotroneStateDatabaseOptions,
+  database = openAurotroneStateDatabase(options),
 ): void {
   if (tableHasColumn(database.db, "user_profiles", "role")) {
     return;
@@ -160,7 +160,7 @@ export function ensureUserProfileRoleSchema(
   if (tableHasColumn(database.db, "user_profiles", "role")) {
     return;
   }
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     ({ db }) => ensureColumn(db, "user_profiles", "role TEXT"),
     options,
     { operationLabel: "user-profiles.role.schema.ensure" },

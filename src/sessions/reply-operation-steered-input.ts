@@ -8,7 +8,7 @@ type SteeredInputState = {
 };
 
 const steeredInputByOperation = resolveGlobalSingleton(
-  Symbol.for("o.replyOperationSteeredUserInput"),
+  Symbol.for("aurotrone.replyOperationSteeredUserInput"),
   () => new WeakMap<object, SteeredInputState>(),
 );
 

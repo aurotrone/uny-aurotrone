@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { setRuntimeConfigSnapshot } from "../../../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { readVisibleSessionTranscriptMessageEntries } from "../../../plugin-sdk/session-transcript-runtime.js";
 import {
   cleanupPluginLoaderFixturesForTest,
@@ -13,7 +13,7 @@ import { clearPluginMetadataLifecycleCaches } from "../../../plugins/plugin-meta
 import { createColdPluginFixture } from "../../../plugins/test-helpers/cold-plugin-fixtures.js";
 import { withEnvAsync } from "../../../test-utils/env.js";
 import { createTestGatewayScheduler } from "../../../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { prepareSystemAgentRunAdmission } from "../../admitted-run-context.js";
 import { setSessionMcpRuntimeScheduler } from "../../agent-bundle-mcp-manager-api.js";
 import { resetPreparedModelRuntimeSnapshotsForTest } from "../../prepared-model-runtime.test-support.js";
@@ -38,7 +38,7 @@ it.each([false, true])(
     const scheduler = createTestGatewayScheduler();
     onTestFinished(() => scheduler.stop());
     await setSessionMcpRuntimeScheduler(scheduler);
-    await withOTestState({ label: "borrowed-finalization" }, async (state) => {
+    await withAurotroneTestState({ label: "borrowed-finalization" }, async (state) => {
       const pluginId = "borrowed-finalization-provider";
       const bundled = state.path("bundled");
       const rootDir = path.join(bundled, pluginId);
@@ -53,7 +53,7 @@ it.each([false, true])(
         agentId: "main",
         sessionId: "private-review",
         sessionKey: "agent:main:private-review",
-        storePath: path.join(state.agentDir(), "o-agent.sqlite"),
+        storePath: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
       };
       const manager = SessionManager.inMemory(state.workspaceDir);
       const answer = "The review evidence has been saved.";
@@ -105,7 +105,7 @@ it.each([false, true])(
     wrapStreamFn: () => globalThis[${JSON.stringify(bridgeKey)}].stream });
 } };`,
       );
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         agents: {
           entries: { main: { agentDir: state.agentDir(), workspace: state.workspaceDir } },
           defaults: { workspace: state.workspaceDir, model: "anthropic/fixture-model" },

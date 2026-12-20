@@ -172,7 +172,7 @@ export async function cleanScratch(params: {
         const runtime = resolveGlobalSingleton<{
           pool?: WorkerTaskPool<ScratchTreeRequest, FsSafeCopyReply>;
         }>(
-          Symbol.for("o.scratchCleanupTrees"),
+          Symbol.for("aurotrone.scratchCleanupTrees"),
           () => ({}),
           async (owned) => {
             const pool = owned.pool;

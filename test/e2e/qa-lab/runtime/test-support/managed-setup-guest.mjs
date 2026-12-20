@@ -7,7 +7,7 @@ import { constants } from "node:os";
 import { dirname } from "node:path";
 import { createInterface } from "node:readline";
 
-const socketPath = "/run/o-managed-setup.sock";
+const socketPath = "/run/aurotrone-managed-setup.sock";
 const cleanEnvironment = {
   PATH: "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
   HOME: "/home/worker",

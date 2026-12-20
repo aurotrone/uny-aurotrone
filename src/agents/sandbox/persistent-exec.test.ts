@@ -10,12 +10,12 @@ import { replaceSessionEntry } from "../../config/sessions/session-accessor.sqli
 import { deleteCronJobRowInDatabase } from "../../cron/store/row-codec.js";
 import { withSettledLocalWorkspaceProjectionPath } from "../../gateway/worker-environments/local-workspace-settlement.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { closeOAgentDatabasesAsync } from "../../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  runOStateWriteTransaction,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  runAurotroneStateWriteTransaction,
+} from "../../state/aurotrone-state-db.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
@@ -75,9 +75,9 @@ vi.mock("../../gateway/worker-environments/local-workspace-settlement.js", () =>
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeOAgentDatabasesAsync();
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneAgentDatabasesAsync();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     vi.restoreAllMocks();
     vi.resetAllMocks();
     vi.unstubAllEnvs();
@@ -111,7 +111,7 @@ function replaceProcessOwner(record: SandboxPersistentExecRecord, foreign = fals
 }
 
 async function fixture() {
-  const root = tempDirs.make("o-persistent-exec-");
+  const root = tempDirs.make("aurotrone-persistent-exec-");
   vi.stubEnv("AUROTRONE_STATE_DIR", root);
   const registry = {
     ...registryEntry,
@@ -301,7 +301,7 @@ it.each(["stop", "exit", "retirement", "checkpoint retry", "resume retry"] as co
     await fs.writeFile(path.join(repo, "source.txt"), "original\n");
     await requireGit(repo, ["add", "."]);
     await requireGit(repo, ["commit", "--quiet", "-m", "base"]);
-    await requireGit(repo, ["worktree", "add", "--quiet", "-b", "o/guest", canonical]);
+    await requireGit(repo, ["worktree", "add", "--quiet", "-b", "aurotrone/guest", canonical]);
     const sessionKey = "agent:main:watcher";
     const worktree = {
       id: "00000000-0000-4000-8000-000000000001",
@@ -309,7 +309,7 @@ it.each(["stop", "exit", "retirement", "checkpoint retry", "resume retry"] as co
       repoFingerprint: "fixture",
       repoRoot: repo,
       path: canonical,
-      branch: "o/guest",
+      branch: "aurotrone/guest",
       baseRef: "main",
       ownerKind: "session" as const,
       ownerId: sessionKey,
@@ -477,7 +477,7 @@ it("observes reservations from a later recovery lifecycle", async () => {
 
 it("recovers removed-job custody even when orphan discovery fails", async () => {
   replaceProcessOwner(await f.seedCustody("running"));
-  runOStateWriteTransaction(({ db }) => {
+  runAurotroneStateWriteTransaction(({ db }) => {
     deleteCronJobRowInDatabase(db, f.input.source.storeKey, f.job.id);
   });
   vi.mocked(listDockerPersistentExecContainers).mockRejectedValueOnce(

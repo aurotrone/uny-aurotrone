@@ -1,10 +1,10 @@
 import { constants as fsConstants } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { resolveOCliInvocation } from "../../cli-invocation.mjs";
+import { resolveAurotroneCliInvocation } from "../../cli-invocation.mjs";
 import { SUPPORTED_NODE_VERSIONS } from "../../node-version.mjs";
 import type { GatewayDaemonRuntime } from "../commands/daemon-runtime.js";
-import { resolveBrewOPath } from "../infra/brew.js";
+import { resolveBrewAurotronePath } from "../infra/brew.js";
 import {
   GIT_RELEASE_LAUNCHER,
   resolveGitReleaseEntrypointForLauncher,
@@ -56,7 +56,7 @@ const canAccessEntrypoint = (candidate: string) =>
   );
 
 function buildNodeInstallEntrypointCandidates(root: string): string[] {
-  return ["o.mjs", "dist/entry.js", "dist/entry.mjs"].map((entry) => path.join(root, entry));
+  return ["aurotrone.mjs", "dist/entry.js", "dist/entry.mjs"].map((entry) => path.join(root, entry));
 }
 
 export function resolveNodeServiceEntrypoint(argv1 = process.argv[1]): Promise<string> {
@@ -78,9 +78,9 @@ async function resolveCliEntrypointPathForService(
   const normalized = path.resolve(argv1);
   const resolvedPath = await fs.realpath(normalized).catch(() => normalized);
   if (resolvedPath.includes(`${path.sep}.pnpm${path.sep}`)) {
-    const { resolveOPackageRoot } = await import("../infra/o-root.js");
+    const { resolveAurotronePackageRoot } = await import("../infra/aurotrone-root.js");
     const { resolvePnpmGlobalInstallOwner } = await import("../infra/update-global.js");
-    const packageRoot = await resolveOPackageRoot({ argv1: normalized });
+    const packageRoot = await resolveAurotronePackageRoot({ argv1: normalized });
     const owner = packageRoot ? await resolvePnpmGlobalInstallOwner(packageRoot) : null;
     if (
       packageRoot &&
@@ -178,7 +178,7 @@ function resolveRepoRootForDev(): string {
   return parts.slice(0, srcIndex).join(path.sep);
 }
 
-export async function resolveOWrapperPath(
+export async function resolveAurotroneWrapperPath(
   inputPath: string | undefined,
 ): Promise<string | undefined> {
   const trimmed = inputPath?.trim();
@@ -212,7 +212,7 @@ async function resolveCliProgramArguments(params: {
   runtimePath?: string;
   wrapperPath?: string;
 }): Promise<GatewayProgramArgs> {
-  const wrapperPath = await resolveOWrapperPath(params.wrapperPath);
+  const wrapperPath = await resolveAurotroneWrapperPath(params.wrapperPath);
   if (wrapperPath) {
     return { programArguments: [wrapperPath, ...params.args] };
   }
@@ -227,7 +227,7 @@ async function resolveCliProgramArguments(params: {
   const runtimePath = params.runtimePath;
 
   if (params.runtime === "standalone") {
-    const invocation = resolveOCliInvocation({
+    const invocation = resolveAurotroneCliInvocation({
       execPath: runtimePath,
       entryPath: null,
       args: params.args,
@@ -277,7 +277,7 @@ async function resolveCliProgramArguments(params: {
       ...resolveRuntimeArgs(params.runtime),
       typeof params.cliEntrypoint === "object"
         ? cliEntrypointPath
-        : ((await resolveBrewOPath(cliEntrypointPath)) ?? cliEntrypointPath),
+        : ((await resolveBrewAurotronePath(cliEntrypointPath)) ?? cliEntrypointPath),
       ...params.args,
     ],
   };

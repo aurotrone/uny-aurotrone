@@ -6,11 +6,11 @@ import {
   readMcpOAuthStatusesInDatabase,
 } from "../agents/mcp-oauth-store.kernel.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
-import type { OStateReadCommand } from "./o-state-read.types.js";
+import type { AurotroneStateReadCommand } from "./aurotrone-state-read.types.js";
 
 export function readMcpOAuthStateCommand(
   db: EngineConnection,
-  command: Extract<OStateReadCommand, { type: `mcpOAuth.${string}` }>,
+  command: Extract<AurotroneStateReadCommand, { type: `mcpOAuth.${string}` }>,
 ) {
   if (command.type === "mcpOAuth.statuses") {
     return { type: command.type, value: readMcpOAuthStatusesInDatabase(db, command.input) };

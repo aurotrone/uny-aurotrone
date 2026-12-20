@@ -16,7 +16,7 @@ const composerPickerDismissals = new WeakMap<
   Document,
   { owners: Set<symbol>; dispose: () => void }
 >();
-const CHAT_COMPOSER_DISMISS_INVOCATIONS_EVENT = "o-composer-dismiss-invocations";
+const CHAT_COMPOSER_DISMISS_INVOCATIONS_EVENT = "aurotrone-composer-dismiss-invocations";
 type InvocationMenu = { element: HTMLElement; getTextarea: () => HTMLTextAreaElement | null };
 const invocationMenus = new WeakMap<Document, Set<InvocationMenu>>();
 let nextPickerId = 0;

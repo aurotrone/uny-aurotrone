@@ -1,8 +1,8 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { getFreePort } from "../test-utils/ports.js";
 import { createGatewayKernel } from "./server-kernel.js";
 import type { GatewayServerOptions } from "./server-public.js";
@@ -10,10 +10,10 @@ import { KERNEL_TEST_ENV } from "./test-helpers.env.js";
 
 export async function createKernelFixture(
   label: string,
-  options: Parameters<typeof createOTestState>[0] & { port?: number; token?: string } = {},
+  options: Parameters<typeof createAurotroneTestState>[0] & { port?: number; token?: string } = {},
 ) {
   const { port = await getFreePort(), token = `${label}-token`, ...stateOptions } = options;
-  const state = await createOTestState({
+  const state = await createAurotroneTestState({
     label,
     ...stateOptions,
     env: { ...KERNEL_TEST_ENV, ...stateOptions.env },
@@ -28,7 +28,7 @@ export async function createKernelFixture(
     state,
     port,
     serverOptions,
-    async configure(config: OConfig = {}) {
+    async configure(config: AurotroneConfig = {}) {
       await state.writeConfig({
         ...config,
         gateway: {
@@ -47,7 +47,7 @@ export async function createKernelFixture(
 
 export async function closeKernelFixture(
   kernel: Awaited<ReturnType<typeof createGatewayKernel>> | undefined,
-  state: OTestState,
+  state: AurotroneTestState,
   beforeCleanup?: () => unknown,
 ) {
   try {

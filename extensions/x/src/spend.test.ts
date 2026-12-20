@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { PluginStateKeyedStore } from "o/plugin-sdk/plugin-state-runtime";
+import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveXCostLimits, type XCostLimits } from "./cost-limits.js";
 import { openXSpend, XBudgetExceededError } from "./spend.js";

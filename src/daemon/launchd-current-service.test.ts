@@ -7,19 +7,19 @@ import {
 describe("isCurrentProcessLaunchdServiceLabel", () => {
   it("falls back to Aurotrone service markers when XPC_SERVICE_NAME is inherited", () => {
     expect(
-      isCurrentProcessLaunchdServiceLabel("ai.o.gateway", {
+      isCurrentProcessLaunchdServiceLabel("ai.aurotrone.gateway", {
         XPC_SERVICE_NAME: "0",
         AUROTRONE_SERVICE_MARKER: "aurotrone",
         AUROTRONE_SERVICE_KIND: "gateway",
-        AUROTRONE_LAUNCHD_LABEL: "ai.o.gateway",
+        AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.gateway",
       }),
     ).toBe(true);
   });
 
   it("does not treat the configured label alone as current service identity", () => {
     expect(
-      isCurrentProcessLaunchdServiceLabel("ai.o.gateway", {
-        AUROTRONE_LAUNCHD_LABEL: "ai.o.gateway",
+      isCurrentProcessLaunchdServiceLabel("ai.aurotrone.gateway", {
+        AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.gateway",
       }),
     ).toBe(false);
   });
@@ -51,7 +51,7 @@ describe("launchd membership with unavailable process evidence", () => {
   ])("keeps partial ancestry conservative: $pids", async ({ pids, inside }) => {
     probe.mockResolvedValue({ state: "running", runtime: { pid: 4242 } });
     ancestors.mockReturnValue(new Set(pids));
-    const inspection = isCurrentProcessInsideLaunchdService("ai.o.gateway");
+    const inspection = isCurrentProcessInsideLaunchdService("ai.aurotrone.gateway");
     if (inside === undefined) {
       await expect(inspection).rejects.toMatchObject({ reason: "service-ancestry-unverified" });
     } else {
@@ -63,7 +63,7 @@ describe("launchd membership with unavailable process evidence", () => {
     async (result) => {
       probe.mockResolvedValue(result);
       await expect(
-        isCurrentProcessInsideLaunchdService("ai.o.gateway"),
+        isCurrentProcessInsideLaunchdService("ai.aurotrone.gateway"),
       ).rejects.toMatchObject({
         reason: "service-membership-unverified",
       });

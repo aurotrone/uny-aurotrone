@@ -3,7 +3,7 @@ import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createPluginRuntimeStore } from "../plugin-sdk/runtime-store.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { runPluginRegisterSyncInRegistry } from "./loader-module-runtime.js";
@@ -21,7 +21,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const logger = { info() {}, warn() {}, error() {} };
 const createContext = (): MigrationProviderContext => ({
   config: {},
-  stateDir: tempDirs.make("o-migration-"),
+  stateDir: tempDirs.make("aurotrone-migration-"),
   logger,
 });
 const writeJson = (root: string, file: string, value: unknown) =>
@@ -235,7 +235,7 @@ describe("migration provider runtime", () => {
     "enforces %s owner policy %s before executing a public artifact",
     async (origin, policy) => {
       const allowed = policy === "enabled";
-      const scanDir = tempDirs.make("o-migration-artifact-");
+      const scanDir = tempDirs.make("aurotrone-migration-artifact-");
       const rootDir = path.join(scanDir, "fixture-dir");
       const executedPath = path.join(scanDir, "artifact-executed");
       const manifest = {
@@ -250,7 +250,7 @@ describe("migration provider runtime", () => {
         type: "module",
         aurotrone: { extensions: ["./index.js"] },
       });
-      writeJson(rootDir, "o.plugin.json", manifest);
+      writeJson(rootDir, "aurotrone.plugin.json", manifest);
       fs.writeFileSync(
         path.join(rootDir, "index.js"),
         'throw new Error("Heavy plugin runtime loaded");',
@@ -309,7 +309,7 @@ describe("migration provider runtime", () => {
     const provider = createMigrationProvider("fixture-import");
     const loaded = createOwnedMigrationRegistry(pluginId, provider);
     mockInspection(createEmptyPluginRegistry(), loaded);
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       plugins: { entries: { [pluginId]: { enabled: true }, disabled: { enabled: false } } },
     };
     if (origin === "external") {

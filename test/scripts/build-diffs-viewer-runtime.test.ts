@@ -35,7 +35,7 @@ describe("build diffs viewer runtime", () => {
       }),
     ).toEqual({
       path: "pierre-diffs-parse-decorations-side-effect",
-      namespace: "o-diffs-empty-side-effect",
+      namespace: "aurotrone-diffs-empty-side-effect",
       sideEffects: true,
     });
     expect(

@@ -59,7 +59,7 @@ describe("worker deploy build plugin", () => {
       expect.arrayContaining([
         fs.realpathSync(path.resolve("node_modules/@aurotrone/fs-safe/package.json")),
         path.resolve("pnpm-lock.yaml"),
-        path.resolve("extensions/code-mode-quickjs/o.plugin.json"),
+        path.resolve("extensions/code-mode-quickjs/aurotrone.plugin.json"),
         fs.realpathSync(
           path.resolve("extensions/code-mode-quickjs/node_modules/quickjs-wasi/quickjs.wasm"),
         ),
@@ -91,11 +91,11 @@ describe("worker deploy build plugin", () => {
     expect(code).toContain(loaderLine);
     const withComment = code.replace(loaderLine, `    // Fixture comment.\n${loaderLine}`);
     const plugin = createWorkerDeployBuildPlugin();
-    const transform = (source: string, meta?: { oStandaloneSource: boolean }) =>
+    const transform = (source: string, meta?: { aurotroneStandaloneSource: boolean }) =>
       plugin.transform.handler.call({ error: fail, meta }, source, executor);
     const emitted = transform(code);
     expect(emitted).toContain('new URL("./worker-chunk-quickjs.wasm", import.meta.url)');
-    expect(transform(code, { oStandaloneSource: true })).toContain(
+    expect(transform(code, { aurotroneStandaloneSource: true })).toContain(
       "WebAssembly.compile(Buffer.from(",
     );
     expect(transform(withComment)).toBe(emitted);
@@ -142,7 +142,7 @@ describe("worker deploy build plugin", () => {
       if (!config) {
         throw new Error("Worker deploy build config is missing");
       }
-      const root = fixtureDirs.make("o-worker-complete-graph-");
+      const root = fixtureDirs.make("aurotrone-worker-complete-graph-");
       preparedDist = path.join(root, "dist");
       const entrySource = path.resolve("src/worker/worker-deploy-entry.ts");
       const highlightSource = fs.realpathSync(
@@ -212,11 +212,11 @@ export { explainShellCommand } from "../infra/command-explainer/extract.js";
 export { planShellAuthorization } from "../infra/exec-authorization-plan.js";
 export { commitExecAuthorizationLocked } from "../infra/exec-approvals-authorization.js";
 export { updateExecApprovals, readExecApprovalsSnapshot } from "../infra/exec-approvals-store.js";
-export { closeOStateDatabaseAsync } from "../state/o-state-db.js";
-export { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+export { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+export { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 export { readStableSqliteFileGeneration } from "../infra/sqlite-file-generation.js";
-export { readODatabaseQuarantineFailure } from "../state/o-quarantine-store.js";
-export { seedODatabaseQuarantine } from "../state/o-quarantine-store.test-support.js";
+export { readAurotroneDatabaseQuarantineFailure } from "../state/aurotrone-quarantine-store.js";
+export { seedAurotroneDatabaseQuarantine } from "../state/aurotrone-quarantine-store.test-support.js";
 export { readSecretStoreExecEnvironment } from "../secrets/store/secret-store.js";
 export { createSessionTranscriptHistoryPool } from "../config/sessions/session-transcript-read-pools.js";
 export { rejectUnsafeExecControlShellCommand } from "../infra/exec-control-command-guard.js";
@@ -294,7 +294,7 @@ export { clearToolSearchCatalog, createToolSearchCatalogRef } from "../agents/to
     });
 
     it("loads the prewarmed turn without thousands of module requests", async () => {
-      const root = tempDirs.make("o-worker-loader-");
+      const root = tempDirs.make("aurotrone-worker-loader-");
       const result = await runNodeScript(
         [
           "--input-type=module",
@@ -331,7 +331,7 @@ console.log("first-turn module loads: " + loads);
 
       beforeAll(() =>
         relocatedLifetime.run(async () => {
-          const root = relocatedLifetime.createTempDir("o-worker-relocated-");
+          const root = relocatedLifetime.createTempDir("aurotrone-worker-relocated-");
           preparedRelocated = path.join(root, "bundle");
           fs.mkdirSync(preparedRelocated, { recursive: true });
           await tar.extract({ file: preparedArchive, cwd: preparedRelocated });
@@ -339,7 +339,7 @@ console.log("first-turn module loads: " + loads);
       );
 
       it("persists logs through the file worker in a relocated archive", async () => {
-        const root = tempDirs.make("o-worker-file-log-");
+        const root = tempDirs.make("aurotrone-worker-file-log-");
         const result = await relocatedLifetime.track(
           runNodeScript(
             [
@@ -377,7 +377,7 @@ console.log("relocated file log persisted");
       });
 
       it("denies workspace exec without the Gateway approval transport", async () => {
-        const root = tempDirs.make("o-worker-exec-permission-");
+        const root = tempDirs.make("aurotrone-worker-exec-permission-");
         expect(fs.existsSync(path.join(preparedRelocated, "session-transcript.worker.mjs"))).toBe(
           true,
         );
@@ -391,7 +391,7 @@ import assert from "node:assert/strict";
 import { pathToFileURL } from "node:url";
 const entry = process.argv[1];
 process.argv = [process.execPath, entry, "--internal-worker-prewarm"];
-const { createWorkerPlacementTools, closeOStateDatabaseAsync } = await import(pathToFileURL(entry).href);
+const { createWorkerPlacementTools, closeAurotroneStateDatabaseAsync } = await import(pathToFileURL(entry).href);
 try {
   const exec = createWorkerPlacementTools({
     policy: {
@@ -411,7 +411,7 @@ try {
   assert.equal(result.details?.approvalReviewOutcome, "denied");
   console.log("relocated worker exec permission denied without Gateway approval transport");
 } finally {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
 }
 `,
               path.join(preparedRelocated, "worker.mjs"),
@@ -436,7 +436,7 @@ try {
       "reads local credentials and commits authorization through SQLite workers in a relocated archive",
       ({ signal }) =>
         fixtureLifetime.run(async () => {
-          const root = fixtureLifetime.createTempDir("o-worker-exec-authorization-");
+          const root = fixtureLifetime.createTempDir("aurotrone-worker-exec-authorization-");
           const relocated = path.join(root, "dist", "worker");
           fs.mkdirSync(relocated, { recursive: true });
           await tar.extract({ file: preparedArchive, cwd: relocated });
@@ -468,11 +468,11 @@ const {
   readExecApprovalsSnapshot,
   readSecretStoreExecEnvironment,
   createSessionTranscriptHistoryPool,
-  closeOStateDatabaseAsync,
-  resolveOStateSqlitePath,
+  closeAurotroneStateDatabaseAsync,
+  resolveAurotroneStateSqlitePath,
   readStableSqliteFileGeneration,
-  seedODatabaseQuarantine,
-  readODatabaseQuarantineFailure,
+  seedAurotroneDatabaseQuarantine,
+  readAurotroneDatabaseQuarantineFailure,
 } = await import(pathToFileURL(entry).href);
 const match = { id: "portable-exec", pattern: process.execPath };
 const command = "portable exec authorization";
@@ -493,7 +493,7 @@ try {
     assert.equal(reply.ok, true);
     assert.equal(reply.value.target.path, storePath);
   } finally {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
   }
   const assertCurrent = await commitExecAuthorizationLocked({
     agentId: "main", matches: [match], command, resolvedPath: process.execPath,
@@ -501,24 +501,24 @@ try {
   });
   assertCurrent();
   console.log("relocated exec authorization committed");
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   const stored = readExecApprovalsSnapshot().file.agents.main.allowlist[0];
   assert.equal(stored.lastUsedCommand, command);
   assert.equal(stored.lastResolvedPath, process.execPath);
   assert.ok(stored.lastUsedAt > 0);
-  await closeOStateDatabaseAsync();
-  const statePath = resolveOStateSqlitePath();
-  seedODatabaseQuarantine({
+  await closeAurotroneStateDatabaseAsync();
+  const statePath = resolveAurotroneStateSqlitePath();
+  seedAurotroneDatabaseQuarantine({
     kind: "state", path: statePath, reason: "portable integrity failure",
     generation: readStableSqliteFileGeneration(statePath),
   });
-  assert.equal(readODatabaseQuarantineFailure("state", statePath)?.name, "SqliteIntegrityError");
+  assert.equal(readAurotroneDatabaseQuarantineFailure("state", statePath)?.name, "SqliteIntegrityError");
   await assert.rejects(
     updateExecApprovals({ update: { kind: "replace", file: { version: 1, defaults: { security: "deny", ask: "off" } } } }),
     /quarantined after integrity verification failed/,
   );
 } finally {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
 }
 console.log("relocated exec authorization persisted");
 `,
@@ -546,7 +546,7 @@ console.log("relocated exec authorization persisted");
       { timeout: 180_000 },
       async (fault, { signal }) =>
         fixtureLifetime.run(async () => {
-          const root = fixtureLifetime.createTempDir("o-worker-native-refusal-");
+          const root = fixtureLifetime.createTempDir("aurotrone-worker-native-refusal-");
           const relocated = path.join(root, "bundle");
           fs.mkdirSync(relocated);
           await tar.extract({ file: preparedArchive, cwd: relocated });
@@ -612,7 +612,7 @@ console.log("archive-owned native credentials refused " + fault);
       "keeps activated plugin facades lazy and config-aware in a relocated archive",
       ({ signal }) =>
         fixtureLifetime.run(async () => {
-          const root = fixtureLifetime.createTempDir("o-worker-facade-");
+          const root = fixtureLifetime.createTempDir("aurotrone-worker-facade-");
           const packageRoot = path.join(root, "pkg");
           const relocated = path.join(packageRoot, "dist/worker");
           const bundledRoot = path.join(packageRoot, "dist/extensions");
@@ -634,7 +634,7 @@ console.log("archive-owned native credentials refused " + fault);
             }),
           );
           fs.writeFileSync(
-            path.join(pluginRoot, "o.plugin.json"),
+            path.join(pluginRoot, "aurotrone.plugin.json"),
             JSON.stringify({
               id: "worker-facade-owner",
               enabledByDefault: true,
@@ -771,7 +771,7 @@ console.log("relocated worker facade activation follows the shared config snapsh
     );
 
     it("delivers image operations and file reads and edits from a relocated archive", async () => {
-      const root = tempDirs.make("o-worker-images-");
+      const root = tempDirs.make("aurotrone-worker-images-");
       const relocated = path.join(root, "bundle");
       fs.mkdirSync(relocated);
       await tar.extract({ file: preparedArchive, cwd: relocated });
@@ -883,7 +883,7 @@ console.log("relocated computer observations, image operations, and file reads a
     }, 180_000);
 
     it("keeps worker bootstrap, shell analysis, and Windows child spawning portable", async () => {
-      const root = tempDirs.make("o-worker-portable-");
+      const root = tempDirs.make("aurotrone-worker-portable-");
       fs.cpSync(preparedDist, path.join(root, "dist"), { recursive: true });
       const result = await promisify(execFile)(
         process.execPath,
@@ -953,7 +953,7 @@ console.log("portable worker highlighting and shell analysis passed");
     });
 
     it("preserves WebSocket, desktop, and lazy transcription in relocated worker output", async () => {
-      const root = tempDirs.make("o-worker-websocket-");
+      const root = tempDirs.make("aurotrone-worker-websocket-");
       const output = path.join(root, "output");
       const relocated = path.join(root, "relocated");
       fs.cpSync(preparedDist, output, { recursive: true });
@@ -1048,7 +1048,7 @@ console.log("relocated worker WebSocket and transcription passed");
       }
     });
     it("executes QuickJS cells and tool calls with plugin policy in a relocated archive", async () => {
-      const root = tempDirs.make("o-worker-quickjs-");
+      const root = tempDirs.make("aurotrone-worker-quickjs-");
       const relocated = path.join(root, "bundle");
       fs.mkdirSync(relocated);
       await tar.extract({ file: preparedArchive, cwd: relocated });
@@ -1138,7 +1138,7 @@ try {
       throw new Error("Browser runtime source was not transformed");
     }
 
-    const root = tempDirs.make("o-worker-browser-composition-");
+    const root = tempDirs.make("aurotrone-worker-browser-composition-");
     const outputPath = path.join(root, "src/worker/browser.mjs");
     const runtimePath = path.join(root, "extensions/browser/runtime-api.js");
     const eventsPath = path.join(root, "events.txt");

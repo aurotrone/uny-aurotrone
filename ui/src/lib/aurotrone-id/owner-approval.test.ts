@@ -17,11 +17,11 @@ import {
   verifyOwnerStatement,
   type MailboxMessage,
   type SignedStatement,
-} from "../../../../packages/o-id-protocol/src/index.ts";
+} from "../../../../packages/aurotrone-id-protocol/src/index.ts";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
 import { gatewayRequestError } from "../../test-helpers/gateway-errors.test-support.ts";
 import { createOwnerApproval, type OwnerApproval } from "./owner-approval.ts";
-import type { OIdPeopleLink, OIdRecoveryUse } from "./types.ts";
+import type { AurotroneIdPeopleLink, AurotroneIdRecoveryUse } from "./types.ts";
 
 const held = vi.hoisted(() => ({ d: undefined as unknown, w: undefined as unknown }));
 // mock-isolation: the signed-in account and device key come from fixtures instead of browser storage.
@@ -31,7 +31,7 @@ vi.mock("./device-key.ts", () => ({
 }));
 // mock-isolation: the signed-in account and device key come from fixtures instead of browser storage.
 vi.mock("./account.ts", () => ({
-  AurotroneIdAccount: () => ({ sub: "owner", idToken: "test-account-token" }),
+  openAuroIdAccount: () => ({ sub: "owner", idToken: "test-account-token" }),
 }));
 let owner: OwnerApproval;
 beforeEach(() => {
@@ -122,7 +122,7 @@ async function setup(
       account_id: "owner",
       email: null,
       display_name: null,
-      reported_by: "o-id",
+      reported_by: "aurotrone-id",
     },
     location_hint: null,
     received_at: ts,
@@ -151,11 +151,11 @@ async function setup(
   const operations: string[] = [];
   let submitted: SignedStatement<"MembershipChange"> | undefined;
   let handoff: unknown;
-  let members: NonNullable<OIdPeopleLink["members"]> =
+  let members: NonNullable<AurotroneIdPeopleLink["members"]> =
     invalid === "member"
       ? []
       : [{ accountId: "alice", displayName: "Alice", email: "alice@example.test" }];
-  const recoveryUses: OIdRecoveryUse[] = [];
+  const recoveryUses: AurotroneIdRecoveryUse[] = [];
   const mockClient = {
     connected: true,
     request: vi.fn(async (_method: string, params: Record<string, unknown>) => {
@@ -293,7 +293,7 @@ async function setup(
       wake?.();
       await vi.waitFor(() =>
         expect(mockClient.request).toHaveBeenCalledWith(
-          "oId.authority",
+          "aurotroneId.authority",
           expect.objectContaining({ operation: "receive", after: cursor }),
           expect.anything(),
         ),
@@ -503,7 +503,7 @@ describe("local original-D SAS approval", () => {
     "classifies reused peer keys by current admission, not retained kit history: %s",
     async (admission) => {
       const f = await setup();
-      const use: OIdRecoveryUse = {
+      const use: AurotroneIdRecoveryUse = {
         seq: 9,
         accountId: "member-mira",
         memberName: "Mira Example",
@@ -642,7 +642,7 @@ describe("owner approval across transport failures", () => {
       const result = await original(...args);
       const submitted = f.read().submitted;
       if (args[1].operation === "context" && submitted?.body.target.op === "add_owner_device") {
-        const link = (result as { link: OIdPeopleLink }).link;
+        const link = (result as { link: AurotroneIdPeopleLink }).link;
         const cert = submitted.body.target.cert;
         link.ownerDevices = [
           ...(link.ownerDevices ?? []),

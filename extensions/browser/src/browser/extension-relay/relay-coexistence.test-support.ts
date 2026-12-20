@@ -1,10 +1,10 @@
 import { once } from "node:events";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { setRuntimeConfigSnapshot } from "o/plugin-sdk/runtime-config-snapshot";
-import { acquireTestPortBlock, withEnvAsync, withTempDir } from "o/plugin-sdk/test-env";
-import { rawDataToString } from "o/plugin-sdk/webhook-ingress";
-import { WebSocket } from "o/plugin-sdk/websocket-runtime";
+import { setRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { acquireTestPortBlock, withEnvAsync, withTempDir } from "aurotrone/plugin-sdk/test-env";
+import { rawDataToString } from "aurotrone/plugin-sdk/webhook-ingress";
+import { WebSocket } from "aurotrone/plugin-sdk/websocket-runtime";
 import { relayTestKey } from "../../../chrome-extension/relay-key.test-support.js";
 import { stopBrowserControlService } from "../../control-service.js";
 import { runExtensionRelayDaemon } from "../relay-daemon.js";

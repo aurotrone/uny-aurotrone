@@ -1,10 +1,10 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
-import type { OStateDatabaseSchemaMigration } from "o/plugin-sdk/doctor-repair-runtime";
-import type { OConfig } from "o/plugin-sdk/plugin-entry";
-import { normalizeAgentId } from "o/plugin-sdk/routing";
-import type { PluginDoctorStateMigration } from "o/plugin-sdk/runtime-doctor-migrations";
-import { asOptionalRecord, readNonBlankString } from "o/plugin-sdk/string-coerce-runtime";
+import type { AurotroneStateDatabaseSchemaMigration } from "aurotrone/plugin-sdk/doctor-repair-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/plugin-entry";
+import { normalizeAgentId } from "aurotrone/plugin-sdk/routing";
+import type { PluginDoctorStateMigration } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+import { asOptionalRecord, readNonBlankString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveVoiceCallStorePath } from "./src/store-path.js";
 import { stateMigrations as retiredStateMigrations } from "./state-retention-api.js";
 
@@ -85,7 +85,7 @@ export const legacyConfigRules = VOICE_CALL_IDS.flatMap((id) =>
   })),
 );
 
-export function normalizeCompatibilityConfig({ cfg }: { cfg: OConfig }) {
+export function normalizeCompatibilityConfig({ cfg }: { cfg: AurotroneConfig }) {
   const config = structuredClone(cfg);
   let repaired = false;
   for (const id of VOICE_CALL_IDS) {
@@ -112,7 +112,7 @@ type PluginDoctorStateMigrationParams = Parameters<
   PluginDoctorStateMigration["detectLegacyState"]
 >[0];
 
-export function resolveSessionStoreAgentIds(params: { cfg: OConfig }): string[] {
+export function resolveSessionStoreAgentIds(params: { cfg: AurotroneConfig }): string[] {
   const agentIds = new Set<string>();
   for (const pluginId of VOICE_CALL_IDS) {
     const entry = params.cfg.plugins?.entries?.[pluginId];
@@ -182,7 +182,7 @@ const schemaMigrationDescriptions = {
   "operator-approvals-system-agent": "operator approvals -> Aurotrone system changes",
   "session-watch-cursor-provenance-v4": "session watch cursors -> provenance column",
   "strict-tables-v3": "tables -> SQLite STRICT typing",
-} satisfies Record<OStateDatabaseSchemaMigration["kind"], string>;
+} satisfies Record<AurotroneStateDatabaseSchemaMigration["kind"], string>;
 
 export const stateMigrations: PluginDoctorStateMigration[] = [
   ...retiredStateMigrations,
@@ -190,7 +190,7 @@ export const stateMigrations: PluginDoctorStateMigration[] = [
     id: "voice-call-sqlite-schema",
     label: "Voice Call SQLite schema",
     collectBackupResources(params) {
-      const database = path.join(resolveVoiceCallStorePath(params), "state", "o.sqlite");
+      const database = path.join(resolveVoiceCallStorePath(params), "state", "aurotrone.sqlite");
       return existsSync(database) ? [{ path: database, kind: "sqlite" }] : [];
     },
     async detectLegacyState(params) {
@@ -198,9 +198,9 @@ export const stateMigrations: PluginDoctorStateMigration[] = [
       if (!existsSync(storePath)) {
         return null;
       }
-      const { detectOStateDatabaseSchemaMigrations } =
-        await import("o/plugin-sdk/doctor-repair-runtime");
-      const schemaMigrations = detectOStateDatabaseSchemaMigrations({
+      const { detectAurotroneStateDatabaseSchemaMigrations } =
+        await import("aurotrone/plugin-sdk/doctor-repair-runtime");
+      const schemaMigrations = detectAurotroneStateDatabaseSchemaMigrations({
         env: resolveVoiceCallStateDatabaseEnv(params),
       });
       if (schemaMigrations.length === 0) {
@@ -220,14 +220,14 @@ export const stateMigrations: PluginDoctorStateMigration[] = [
       if (!existsSync(storePath)) {
         return { changes, warnings };
       }
-      const { detectOStateDatabaseSchemaMigrations, repairOStateDatabaseSchema } =
-        await import("o/plugin-sdk/doctor-repair-runtime");
+      const { detectAurotroneStateDatabaseSchemaMigrations, repairAurotroneStateDatabaseSchema } =
+        await import("aurotrone/plugin-sdk/doctor-repair-runtime");
       const stateDatabaseEnv = resolveVoiceCallStateDatabaseEnv(params);
-      const schemaMigrations = detectOStateDatabaseSchemaMigrations({
+      const schemaMigrations = detectAurotroneStateDatabaseSchemaMigrations({
         env: stateDatabaseEnv,
       });
       if (schemaMigrations.length > 0) {
-        const repaired = repairOStateDatabaseSchema({ env: stateDatabaseEnv });
+        const repaired = repairAurotroneStateDatabaseSchema({ env: stateDatabaseEnv });
         warnings.push(...repaired.warnings);
         if (repaired.warnings.length > 0) {
           return { changes, warnings };

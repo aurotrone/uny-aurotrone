@@ -1,13 +1,13 @@
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import { createAssistantMessageEventStream } from "o/plugin-sdk/llm";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import { createAssistantMessageEventStream } from "aurotrone/plugin-sdk/llm";
 import { afterEach, expect, it, vi } from "vitest";
 import { wrapLmstudioInferencePreload } from "./stream.js";
 import { listedModel, streamModel } from "./stream.test-support.js";
 
 const loads = vi.hoisted(() => [] as Array<{ timeoutMs: number; body: unknown }>);
 
-vi.mock("o/plugin-sdk/provider-transport-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/provider-transport-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/provider-transport-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-transport-runtime")>()),
   buildGuardedModelFetch:
     (_model: unknown, timeoutMs: number) => async (url: string, init?: RequestInit) => {
       if (url.endsWith("/load")) {
@@ -36,7 +36,7 @@ it.each([
   "routes instances: load=$needsLoad replace=$replacePayload failure=$failure seconds=$timeoutSeconds ms=$timeoutMs",
   async ({ needsLoad, replacePayload: replace, failure, timeoutSeconds, timeoutMs }) => {
     const key = "qwen3.5-0.8b";
-    const instanceId = "o-long-context";
+    const instanceId = "aurotrone-long-context";
     let discoveryUnavailable = false;
     const loaded_instances = [
       { id: key, config: { context_length: 4096 } },

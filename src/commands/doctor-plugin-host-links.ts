@@ -16,9 +16,9 @@ import {
 import { listManagedPluginNpmRootsForInstallRecords } from "../plugins/installed-plugin-npm-roots.js";
 import { listManagedPluginNpmRootsSync } from "../plugins/npm-project-roots.js";
 import {
-  auditOPeerDependenciesInManagedNpmRoot,
-  reconcileRegisteredOHostLinks,
-  repairInstalledOHostLinks,
+  auditAurotronePeerDependenciesInManagedNpmRoot,
+  reconcileRegisteredAurotroneHostLinks,
+  repairInstalledAurotroneHostLinks,
 } from "../plugins/plugin-peer-link.js";
 import { shortenHomePath } from "../utils.js";
 import type { DoctorPrompter } from "./doctor-prompter.js";
@@ -82,7 +82,7 @@ function resolveHostLinkNpmRoots(
   });
 }
 
-export async function listPluginOHostLinkIssues(
+export async function listPluginAurotroneHostLinkIssues(
   params: InstalledPluginIndexRecordStoreOptions,
 ) {
   const installRecords = await loadHostLinkInstallRecords(params);
@@ -94,13 +94,13 @@ export async function listPluginOHostLinkIssues(
     };
   const audits = await Promise.all(
     resolveHostLinkNpmRoots(params, installRecords).map((npmRoot) =>
-      auditOPeerDependenciesInManagedNpmRoot({
+      auditAurotronePeerDependenciesInManagedNpmRoot({
         npmRoot,
         onPackageReadError: recordReadFailure(packageReadFailures),
       }),
     ),
   );
-  const registeredAudit = await reconcileRegisteredOHostLinks({
+  const registeredAudit = await reconcileRegisteredAurotroneHostLinks({
     installRecords: installRecords ?? {},
     extensionsDir: resolveRegisteredPluginExtensionsRoot(params),
     env: params.env,
@@ -115,11 +115,11 @@ export async function listPluginOHostLinkIssues(
   };
 }
 
-export async function maybeRepairPluginOHostLinks(
+export async function maybeRepairPluginAurotroneHostLinks(
   params: PluginHostLinkDoctorParams,
 ): Promise<boolean> {
   if (!params.prompter.shouldRepair) {
-    const audit = await listPluginOHostLinkIssues(params);
+    const audit = await listPluginAurotroneHostLinkIssues(params);
     const reportLinks = (
       issues: readonly { packageName: string; reason: string }[],
       label: string,
@@ -169,7 +169,7 @@ export async function maybeRepairPluginOHostLinks(
     info() {},
     warn: (message: string) => warnings.push(`- ${message}`),
   };
-  const repair = await repairInstalledOHostLinks({
+  const repair = await repairInstalledAurotroneHostLinks({
     managedNpmRoots: npmRoots,
     installRecords: installRecords ?? {},
     extensionsDir: resolveRegisteredPluginExtensionsRoot(params),

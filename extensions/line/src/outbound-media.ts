@@ -1,17 +1,17 @@
 import type { messagingApi } from "@line/bot-sdk";
 import {
   resolveGatewayPublicOrigin,
-  type OConfig,
-} from "o/plugin-sdk/config-contracts";
-import { getFileExtension, mimeTypeFromFilePath } from "o/plugin-sdk/media-mime";
-import type { OutboundMediaLoadOptions } from "o/plugin-sdk/outbound-media";
-import { resolvePinnedHostnameWithPolicy, type SsrFPolicy } from "o/plugin-sdk/ssrf-runtime";
+  type AurotroneConfig,
+} from "aurotrone/plugin-sdk/config-contracts";
+import { getFileExtension, mimeTypeFromFilePath } from "aurotrone/plugin-sdk/media-mime";
+import type { OutboundMediaLoadOptions } from "aurotrone/plugin-sdk/outbound-media";
+import { resolvePinnedHostnameWithPolicy, type SsrFPolicy } from "aurotrone/plugin-sdk/ssrf-runtime";
 import { resolveLineAccount } from "./accounts.js";
 import { isHttpsUrl, isLocalLineMediaSource } from "./media-url.js";
 import type { LineOutboundMediaKind } from "./types.js";
 
 type ResolveLineOutboundMediaOpts = {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   accountId?: string;
   mediaAccess?: OutboundMediaLoadOptions["mediaAccess"];
   mediaKind?: LineOutboundMediaKind;

@@ -54,8 +54,8 @@ const progressError = (cell: Cell) => cell.querySelector('[data-test-id="session
 const progressCard = (cell: Cell) => cell.querySelector('[data-progress-card-placement="board"]');
 const retryProgress = (cell: Cell) => progressError(cell)?.querySelector("button")?.click();
 const accessDenied = "Select a session you can access or change sharing for this session.";
-const progressTag = "o-session-progress-widget";
-const reportTag = "o-report-widget";
+const progressTag = "aurotrone-session-progress-widget";
+const reportTag = "aurotrone-report-widget";
 async function waitForText(cell: Cell, selector: string, text: string) {
   await vi.waitFor(
     () => expect(cell.querySelector(selector)?.textContent).toContain(text),

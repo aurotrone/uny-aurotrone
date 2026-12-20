@@ -3,13 +3,13 @@ import { createHash } from "node:crypto";
 import { once } from "node:events";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { fetchWithSsrFGuard } from "o/plugin-sdk/ssrf-runtime";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { downloadModel, readModelArtifact, resolveModelFiles, verifyModel } from "./artifacts.js";
 import type { ModelPreset } from "./catalog.js";
 
-vi.mock("o/plugin-sdk/ssrf-runtime", () => ({ fetchWithSsrFGuard: vi.fn() }));
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({ fetchWithSsrFGuard: vi.fn() }));
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const bytes = Buffer.from("synthetic model artifact");
 const file = {

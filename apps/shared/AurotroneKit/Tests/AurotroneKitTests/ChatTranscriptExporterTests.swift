@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @Suite("ChatTranscriptExporter")
 struct ChatTranscriptExporterTests {
@@ -35,23 +35,23 @@ struct ChatTranscriptExporterTests {
             "role": "system",
             "content": [],
             "timestamp": 1000,
-            "__o": {"kind": "compaction", "id": "compact-1", "tokensBefore": 25000, "tokensAfter": 12500}
+            "__aurotrone": {"kind": "compaction", "id": "compact-1", "tokensBefore": 25000, "tokensAfter": 12500}
           },
           {
             "role": "system",
             "content": [],
             "timestamp": 2000,
-            "__o": {"kind": "reset", "id": "reset-1"}
+            "__aurotrone": {"kind": "reset", "id": "reset-1"}
           },
           {
             "role": "system",
             "content": [{"type": "text", "text": "Unknown marker body"}],
             "timestamp": 3000,
-            "__o": {"kind": "future-marker", "id": "future-1"}
+            "__aurotrone": {"kind": "future-marker", "id": "future-1"}
           }
         ]
         """#.utf8)
-        let messages = try JSONDecoder().decode([OChatMessage].self, from: wire)
+        let messages = try JSONDecoder().decode([AurotroneChatMessage].self, from: wire)
 
         let markdown = ChatTranscriptExporter.markdown(
             sessionTitle: "System events",
@@ -109,10 +109,10 @@ struct ChatTranscriptExporterTests {
                 </final>
                 """,
                 timestamp: 1000),
-            OChatMessage(
+            AurotroneChatMessage(
                 role: "user",
                 content: [
-                    OChatMessageContent(type: "attachment", mimeType: "text/plain", fileName: "résumé.txt"),
+                    AurotroneChatMessageContent(type: "attachment", mimeType: "text/plain", fileName: "résumé.txt"),
                 ],
                 timestamp: 2000),
             self.message(role: "assistant", text: "   ", timestamp: 3000),
@@ -152,20 +152,20 @@ struct ChatTranscriptExporterTests {
         "FILE", "ATTACHMENT", "IMAGE", "AuDiO", "ViDeO",
     ])
     func `classifies gateway media and historical file attachments consistently`(type: String) {
-        let content = OChatMessageContent(type: type)
+        let content = AurotroneChatMessageContent(type: type)
 
         #expect(content.isInlineAttachment)
     }
 
     @Test(arguments: ["text", "canvas", "toolCall", "tool_result"])
     func `does not classify unrelated content as an attachment`(type: String) {
-        let content = OChatMessageContent(type: type, mimeType: "image/png", fileName: "not-an-attachment.png")
+        let content = AurotroneChatMessageContent(type: type, mimeType: "image/png", fileName: "not-an-attachment.png")
 
         #expect(!content.isInlineAttachment)
     }
 
     @Test func `does not classify content without a type as an attachment`() {
-        let content = OChatMessageContent(type: nil, mimeType: "image/png", fileName: "not-an-attachment.png")
+        let content = AurotroneChatMessageContent(type: nil, mimeType: "image/png", fileName: "not-an-attachment.png")
 
         #expect(!content.isInlineAttachment)
     }
@@ -175,10 +175,10 @@ struct ChatTranscriptExporterTests {
         let isAudio = type.lowercased() == "audio"
         let isVideo = type.lowercased() == "video"
         let filename = isAudio ? "voice-note.m4a" : isVideo ? "clip.mp4" : "photo.png"
-        let message = OChatMessage(
+        let message = AurotroneChatMessage(
             role: role,
             content: [
-                OChatMessageContent(
+                AurotroneChatMessageContent(
                     type: type,
                     mimeType: isAudio ? "audio/mp4" : isVideo ? "video/mp4" : "image/png",
                     fileName: filename),
@@ -204,11 +204,11 @@ struct ChatTranscriptExporterTests {
     func `preserves canonical media alongside message text`(type: String) {
         let isAudio = type.lowercased() == "audio"
         let filename = isAudio ? "voice-note.m4a" : "photo.png"
-        let message = OChatMessage(
+        let message = AurotroneChatMessage(
             role: "user",
             content: [
-                OChatMessageContent(type: "text", text: "Here is the attachment."),
-                OChatMessageContent(
+                AurotroneChatMessageContent(type: "text", text: "Here is the attachment."),
+                AurotroneChatMessageContent(
                     type: type,
                     mimeType: isAudio ? "audio/mp4" : "image/png",
                     fileName: filename),
@@ -234,10 +234,10 @@ struct ChatTranscriptExporterTests {
 
     @Test(arguments: ["canvas", "toolCall", "tool_result"])
     func `does not export non-attachment content as media`(type: String) {
-        let message = OChatMessage(
+        let message = AurotroneChatMessage(
             role: "assistant",
             content: [
-                OChatMessageContent(type: type, mimeType: "image/png", fileName: "not-an-attachment.png"),
+                AurotroneChatMessageContent(type: type, mimeType: "image/png", fileName: "not-an-attachment.png"),
             ],
             timestamp: 0)
 
@@ -249,20 +249,20 @@ struct ChatTranscriptExporterTests {
 
     @MainActor
     @Test func `exports the selected session title for the main alias`() {
-        let model = OChatViewModel(
+        let model = AurotroneChatViewModel(
             sessionKey: "main",
             transport: TestChatTransport(historyResponses: []))
         defer { model.detachTransport() }
         model.messages = [self.message(role: "user", text: "Keep this line.", timestamp: 0)]
         let body = "\n\n### User — 1970-01-01T00:00:00Z\n\nKeep this line.\n"
 
-        model.sessions = [OChatSessionEntry(key: "agent:main:main", displayName: "A")]
+        model.sessions = [AurotroneChatSessionEntry(key: "agent:main:main", displayName: "A")]
         #expect(model.exportTranscriptMarkdown() == "# A" + body)
 
-        model.sessions.append(OChatSessionEntry(key: "main", displayName: "Review / Friday"))
+        model.sessions.append(AurotroneChatSessionEntry(key: "main", displayName: "Review / Friday"))
         #expect(model.exportTranscriptMarkdown() == "# Review / Friday" + body)
 
-        model.sessions = [OChatSessionEntry(key: "agent:other:other", displayName: "Unrelated")]
+        model.sessions = [AurotroneChatSessionEntry(key: "agent:other:other", displayName: "Unrelated")]
         #expect(model.exportTranscriptMarkdown() == "# main" + body)
     }
 
@@ -299,12 +299,7 @@ struct ChatTranscriptExporterTests {
                 messages: []) == "# agent:main\n")
     }
 
-    private func message(role: String, text: String, timestamp: Double) -> OChatMessage {
-        OChatMessage(
-            role: role,
-            content: [
-                OChatMessageContent(type: "text", text: text),
-            ],
-            timestamp: timestamp)
+    private func message(role: String, text: String, timestamp: Double) -> AurotroneChatMessage {
+        testChatText(role: role, text: text, at: timestamp)
     }
 }

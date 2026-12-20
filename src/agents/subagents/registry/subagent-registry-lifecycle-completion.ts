@@ -5,7 +5,7 @@ import {
 } from "../../../infra/agent-events.js";
 import { prepareSubagentTerminalState } from "../../../sessions/subagent-terminal-state.js";
 import { createLazyImportLoader } from "../../../shared/lazy-promise.js";
-import { captureOStateWorkerContext } from "../../../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
 import { peekSwarmStructuredOutput } from "../../tools/structured-output-tool.js";
 import { subagentTerminalTransition } from "../completion/subagent-terminal-transition.js";
 import { clearPublishedSwarmCollectorOutput } from "../swarm/swarm-collector.js";
@@ -36,7 +36,7 @@ export async function completeSubagentRunAttempt(
   completeParams: SubagentCompletionRequest,
 ): Promise<void> {
   const params = context.options;
-  const stateContext = captureOStateWorkerContext();
+  const stateContext = captureAurotroneStateWorkerContext();
   const selectedOwner = completeParams.expectedEntry
     ? getCurrentSubagentRunOwner(params.runs, completeParams.expectedEntry)
     : params.runs.get(completeParams.runId);

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @Suite("ChatSubagentWait")
 struct ChatSubagentWaitTests {
@@ -8,9 +8,9 @@ struct ChatSubagentWaitTests {
         _ key: String,
         running: Bool = false,
         helperRunning: Bool? = nil,
-        parent: String? = nil) -> OChatSessionEntry
+        parent: String? = nil) -> AurotroneChatSessionEntry
     {
-        var entry = OChatSessionEntry(key: key)
+        var entry = AurotroneChatSessionEntry(key: key)
         entry.hasActiveRun = running
         entry.hasActiveSubagentRun = helperRunning
         entry.parentSessionKey = parent

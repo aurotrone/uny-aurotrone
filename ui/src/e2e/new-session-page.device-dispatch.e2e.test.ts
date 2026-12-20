@@ -96,7 +96,7 @@ async function rememberDestination(
 ) {
   const url = new URL(suite.server.baseUrl);
   const gatewayUrl = `${url.protocol === "https:" ? "wss:" : "ws:"}//${url.host}`;
-  const storageKey = `o.new-session.preferences.v1:${gatewayOriginScope(gatewayUrl)}`;
+  const storageKey = `aurotrone.new-session.preferences.v1:${gatewayOriginScope(gatewayUrl)}`;
   await page.addInitScript(
     ({ key, workspace, where, agent, worktree }) => {
       localStorage.setItem(
@@ -602,7 +602,7 @@ suite.define(() => {
       await page.locator('[data-value="device:paired-runner"]').click();
       await pollAttribute(where, "data-device-id").toBe("paired-runner");
       await captureDeviceRuntimeUiProof(suite, page, "01-main-agent-paired-node-selected.png");
-      const agentPicker = page.locator(".new-session-page__select--agent o-agent-select");
+      const agentPicker = page.locator(".new-session-page__select--agent aurotrone-agent-select");
       await agentPicker.locator(".agent-select__trigger").click();
       await agentPicker.getByRole("option", { name: "research", exact: true }).click();
       await pollText(agentPicker.locator(".agent-select__label")).toBe("research");

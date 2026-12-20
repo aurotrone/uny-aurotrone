@@ -1,5 +1,5 @@
 import type { RepositoryGitHubPublicationRow } from "../state/github-publication-read.types.js";
-import { executeExistingOStateRead } from "../state/o-state-db-readonly.js";
+import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
 import { matchesRepositoryGitHubPublicationInput } from "./github-repository-publication.kernel.js";
 import type {
   RepositoryGitHubPublicationPendingQuery,
@@ -11,7 +11,7 @@ export { repositoryGitHubPublicationDigest } from "./github-repository-publicati
 export async function readPendingRepositoryGitHubPublication(
   input: RepositoryGitHubPublicationPendingQuery,
 ): Promise<RepositoryGitHubPublicationStatusRow | undefined> {
-  const result = await executeExistingOStateRead(
+  const result = await executeExistingAurotroneStateRead(
     {},
     { type: "githubPublications.personalPending", input: { ...input } },
     { current: true },

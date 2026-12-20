@@ -5,14 +5,14 @@ import { afterEach, expect, it, vi } from "vitest";
 import { withinTest } from "../../test/helpers/promise.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { runSqliteIntegrityOperationInWorker } from "../infra/sqlite-integrity-operation.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./o-agent-db-contract.js";
-import { AGENT_DATABASE_MAINTENANCE_LEASE as lease } from "./o-agent-db-lease.js";
-import { withAgentDatabaseMaintenanceLease } from "./o-agent-db-maintenance-lease.js";
-import { ensureOAgentDatabaseSchemaSteps } from "./o-agent-db-schema.js";
-import { seedLegacyAgentFixture } from "./o-agent-db.test-support.js";
-import { openOStateDatabase } from "./o-state-db.js";
-import { leaseHeartbeatState } from "./o-state-lease-heartbeat-shared.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./aurotrone-agent-db-contract.js";
+import { AGENT_DATABASE_MAINTENANCE_LEASE as lease } from "./aurotrone-agent-db-lease.js";
+import { withAgentDatabaseMaintenanceLease } from "./aurotrone-agent-db-maintenance-lease.js";
+import { ensureAurotroneAgentDatabaseSchemaSteps } from "./aurotrone-agent-db-schema.js";
+import { seedLegacyAgentFixture } from "./aurotrone-agent-db.test-support.js";
+import { openAurotroneStateDatabase } from "./aurotrone-state-db.js";
+import { leaseHeartbeatState } from "./aurotrone-state-lease-heartbeat-shared.js";
 
 const heartbeat = vi.hoisted(() => ({
   now: 0,
@@ -38,7 +38,7 @@ vi.mock("node:worker_threads", async (importOriginal) => {
         }
         const completion = new Int32Array(new SharedArrayBuffer(Int32Array.BYTES_PER_ELEMENT));
         super(
-          new URL("./o-agent-db-leasehold-heartbeat.test-support.mjs", import.meta.url),
+          new URL("./aurotrone-agent-db-leasehold-heartbeat.test-support.mjs", import.meta.url),
           {
             ...options,
             workerData: {
@@ -79,9 +79,9 @@ function advanceDuringCommit() {
 it.for(["commit", "owner replaced", "grant replaced", "rollback"] as const)(
   "agent maintenance %s after the state fence outlasts the lease",
   (outcome, { signal }) =>
-    withOTestState({ label: "agent-leasehold" }, async (state) => {
-      const shared = openOStateDatabase({ env: state.env });
-      const pathname = path.join(state.agentDir("keeper"), "o-agent.sqlite");
+    withAurotroneTestState({ label: "agent-leasehold" }, async (state) => {
+      const shared = openAurotroneStateDatabase({ env: state.env });
+      const pathname = path.join(state.agentDir("keeper"), "aurotrone-agent.sqlite");
       fs.mkdirSync(path.dirname(pathname), { recursive: true });
       using database = openNodeSqliteDatabase(pathname);
       seedLegacyAgentFixture(database);
@@ -123,7 +123,7 @@ it.for(["commit", "owner replaced", "grant replaced", "rollback"] as const)(
             maintenance.signal.addEventListener("abort", () => resolve(), { once: true });
           });
           const failure: unknown = await runSqliteIntegrityOperationInWorker(
-            ensureOAgentDatabaseSchemaSteps(database, {
+            ensureAurotroneAgentDatabaseSchemaSteps(database, {
               agentId: "keeper",
               path: pathname,
               env: state.env,

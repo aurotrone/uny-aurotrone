@@ -4,9 +4,9 @@ import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { withLiveStateReads } from "./artifact-preserving-state-reads.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./o-agent-db-contract.js";
-import { createAgentSchemaInspectionWorker } from "./o-agent-schema-inspection-worker.js";
-import { inspectAgentSchemaInPlace } from "./o-database-preflight-in-place.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./aurotrone-agent-db-contract.js";
+import { createAgentSchemaInspectionWorker } from "./aurotrone-agent-schema-inspection-worker.js";
+import { inspectAgentSchemaInPlace } from "./aurotrone-database-preflight-in-place.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 

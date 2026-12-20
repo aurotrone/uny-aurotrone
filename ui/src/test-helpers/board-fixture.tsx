@@ -201,7 +201,7 @@ function BoardFixture() {
 
 const root = document.querySelector("#app");
 if (root) {
-  const host = document.createElement("o-board-fixture");
+  const host = document.createElement("aurotrone-board-fixture");
   root.append(host);
   render(BoardFixture, host);
 }

@@ -58,7 +58,7 @@ export function renderNewSessionLink(params: {
   return params.showTooltip === false ? (
     link
   ) : (
-    <o-tooltip
+    <aurotrone-tooltip
       prop:content={
         params.disabledReason ??
         (params.showShortcut ? undefined : (params.tooltip ?? params.label))
@@ -71,7 +71,7 @@ export function renderNewSessionLink(params: {
         </span>
       </Show>
       {link}
-    </o-tooltip>
+    </aurotrone-tooltip>
   );
 }
 

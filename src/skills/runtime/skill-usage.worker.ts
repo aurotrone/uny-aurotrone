@@ -1,5 +1,5 @@
 import { retryBusyWorkerBegin } from "../../infra/sqlite-worker-admission-retry.js";
-import { runOStateWriteTransaction } from "../../state/o-state-db.js";
+import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
 import type { WorkerOperationHandlers } from "../../state/worker-operation-registry.js";
 import {
   readSkillUsageInDatabase,
@@ -17,7 +17,7 @@ export const skillUsageOperations = {
       database,
       (current) => recordSkillUsageInDatabase(current, input),
       (operation, busyTimeoutMs) =>
-        runOStateWriteTransaction(operation, options, { busyTimeoutMs }),
+        runAurotroneStateWriteTransaction(operation, options, { busyTimeoutMs }),
     );
   },
 } satisfies WorkerOperationHandlers;

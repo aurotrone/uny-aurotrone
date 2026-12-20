@@ -3,7 +3,7 @@ import { usePreparedModelRuntimeHarness } from "./prepared-model-runtime.test-ha
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { withinTest } from "../../test/helpers/promise.js";
 import type { ModelDefinitionConfig, ModelProviderConfig } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { loadPreparedGatewayModelCatalogSnapshot } from "../gateway/server-model-catalog.js";
 import { refreshModelRuntimeAfterHotReload } from "../gateway/server-reload-model-runtime-scope.js";
 import * as gatewayResourceProfile from "../infra/gateway-resource-profile.js";
@@ -33,7 +33,7 @@ const fixture = usePreparedModelRuntimeHarness();
 const { mocks } = fixture;
 const catalogWorker = mocks.runPreparedModelCatalogWorker;
 const gatewayOptions = { gatewayLifecycle: true, catalogMode: "static" as const };
-const proConfig: OConfig = { agents: { entries: { pro: {} } } };
+const proConfig: AurotroneConfig = { agents: { entries: { pro: {} } } };
 
 function entry(provider: string, id: string, name: string, extra: Partial<ModelCatalogEntry> = {}) {
   return { provider, id, name, ...extra };
@@ -53,9 +53,9 @@ function containsEntries(
 }
 
 function agentConfig(
-  entries: NonNullable<OConfig["agents"]>["entries"],
-  defaults?: NonNullable<OConfig["agents"]>["defaults"],
-): OConfig {
+  entries: NonNullable<AurotroneConfig["agents"]>["entries"],
+  defaults?: NonNullable<AurotroneConfig["agents"]>["defaults"],
+): AurotroneConfig {
   return { agents: { entries, ...(defaults && { defaults }) } };
 }
 
@@ -63,7 +63,7 @@ function withProvider(
   provider: string,
   value: ModelProviderConfig,
   config = proConfig,
-): OConfig {
+): AurotroneConfig {
   return { ...config, models: { providers: { [provider]: value } } };
 }
 
@@ -77,7 +77,7 @@ function attachAuth(
   return catalog;
 }
 
-function published(config: OConfig) {
+function published(config: AurotroneConfig) {
   return getPreparedModelRuntimeSnapshot(ownerInput(config))!;
 }
 
@@ -125,15 +125,15 @@ function modelDefinition(id: string) {
   } satisfies ModelDefinitionConfig;
 }
 
-function ownerInput(config: OConfig, agentId = "pro") {
+function ownerInput(config: AurotroneConfig, agentId = "pro") {
   return { config, agentId, agentDir: fixture.state.agentDir(agentId) };
 }
 
-function hotReload(config: OConfig, agentIds?: ReadonlySet<string>) {
+function hotReload(config: AurotroneConfig, agentIds?: ReadonlySet<string>) {
   return refreshModelRuntimeAfterHotReload({ config, agentIds, pluginMetadataSnapshot: undefined });
 }
 
-function gatewayCatalog(config: OConfig) {
+function gatewayCatalog(config: AurotroneConfig) {
   return loadPreparedGatewayModelCatalogSnapshot({ agentId: "pro", getConfig: () => config });
 }
 
@@ -155,7 +155,7 @@ function serveCatalog(catalog: ModelCatalogSnapshot) {
   });
 }
 
-async function prepareCatalogOwner(config: OConfig, catalog: ModelCatalogSnapshot) {
+async function prepareCatalogOwner(config: AurotroneConfig, catalog: ModelCatalogSnapshot) {
   mocks.configuredAgentIds = ["pro"];
   serveCatalog(catalog);
   await refreshPreparedModelRuntimeSnapshots(config, {
@@ -524,7 +524,7 @@ describe("prepared model runtime scoped refresh", () => {
     const credential = { type: "api_key" as const, key: "discovered-provider-key" };
     mocks.preparedAuthStore = apiKeyStore(provider, credential.key);
     mocks.authStorage.getAll.mockReturnValue({ [provider]: credential });
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       ...proConfig,
       plugins: { entries: { fixture: { enabled: true } } },
     };
@@ -549,7 +549,7 @@ describe("prepared model runtime scoped refresh", () => {
     let currentConfig = config;
     for (const alias of ["First alias", "Second alias"]) {
       mocks.mutationListener?.({ affectsInheritedStores: true, profileSetChanged: false });
-      const nextConfig: OConfig = {
+      const nextConfig: AurotroneConfig = {
         meta: { lastTouchedVersion: alias },
         plugins: { entries: { fixture: { enabled: true, config: {} } } },
         ...agentConfig(config.agents?.entries, {
@@ -626,7 +626,7 @@ describe("prepared model runtime scoped refresh", () => {
       mocks.authStorage.getAll.mockReturnValue({
         demo: { type: "api_key", key: "startup-synthetic-credential" },
       });
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         ...proConfig,
         gateway: { controlUi: { enabled: controlUi } },
       };
@@ -682,7 +682,7 @@ describe("prepared model runtime scoped refresh", () => {
         await refreshPreparedModelRuntimeSnapshots(config, gatewayOptions);
         await published(config).loadFullModelCatalog!({ refresh: true });
         serveCatalog(makeCatalog());
-        const nextConfig: OConfig =
+        const nextConfig: AurotroneConfig =
           change === "endpoint"
             ? withProvider(
                 "demo",
@@ -872,7 +872,7 @@ describe("prepared model runtime scoped refresh", () => {
       rejectionScope: "catalog" as const,
     });
     const nativeProvider = { baseUrl, models: [], agentRuntime: { id: runtime } };
-    const nativeConfig = (defaults: NonNullable<OConfig["agents"]>["defaults"]) =>
+    const nativeConfig = (defaults: NonNullable<AurotroneConfig["agents"]>["defaults"]) =>
       withProvider("demo", nativeProvider, agentConfig({ pro: {} }, defaults));
     const { resolveNativeModelPrimary } =
       await vi.importActual<typeof import("./agent-scope.js")>("./agent-scope.js");

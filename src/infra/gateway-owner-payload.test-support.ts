@@ -1,8 +1,8 @@
-import type { OTestState } from "../test-utils/o-test-state.js";
+import type { AurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import type { LockPayload, readGatewayLockProcessNamespace } from "./gateway-lock-payload.js";
 
 export function gatewayOwnerPayload(
-  state: Pick<OTestState, "configPath" | "stateDir">,
+  state: Pick<AurotroneTestState, "configPath" | "stateDir">,
   readNamespace: typeof readGatewayLockProcessNamespace,
 ): LockPayload {
   return {

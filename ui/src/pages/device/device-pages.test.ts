@@ -23,8 +23,8 @@ type Snapshot = NativeDeviceSettingsSnapshot;
 type Capability = NativeDeviceSettingsCapability;
 type MacSnapshot = ReturnType<typeof createNativeDeviceSettingsSnapshot>;
 type CookieSync = MacSnapshot["browser"]["cookieSync"];
-const deviceTag = "o-device-page";
-const permissionsTag = "o-device-permissions-page";
+const deviceTag = "aurotrone-device-page";
+const permissionsTag = "aurotrone-device-permissions-page";
 const hostingTitle = "Keep Aurotrone running when the app is closed";
 const unmounts = new WeakMap<HTMLElement, () => void>();
 

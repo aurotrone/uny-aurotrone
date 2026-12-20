@@ -3,7 +3,7 @@ import path from "node:path";
 import type { AcpRuntimeTurnAttachment as AcpInlineImageAttachment } from "@aurotrone/acp-core/runtime/types";
 import { resolveNonNegativeIntegerOption } from "@aurotrone/normalization-core/number-coercion";
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { privateFileStore } from "../../../infra/private-file-store.js";
 import { getSandboxBackendCapabilities } from "../../sandbox/backend.js";
 import { resolveSandboxConfigForAgent } from "../../sandbox/config.js";
@@ -67,7 +67,7 @@ type PreparedSubagentAttachment = {
 };
 
 function resolveSubagentAttachmentRequest(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   attachments?: SubagentInlineAttachment[];
 }) {
   const requestedAttachments = params.attachments ?? [];
@@ -203,7 +203,7 @@ function prepareSubagentAttachments(params: {
 }
 
 export function resolveAcpSessionsSpawnImageAttachments(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   attachments?: SubagentInlineAttachment[];
 }):
   | { status: "ok"; attachments: AcpInlineImageAttachment[] }
@@ -234,7 +234,7 @@ export function resolveAcpSessionsSpawnImageAttachments(params: {
 
 export async function materializeSubagentAttachments(params: {
   assertActive?: () => void;
-  config: OConfig;
+  config: AurotroneConfig;
   childSessionKey: string;
   targetAgentId: string;
   sandboxed: boolean;

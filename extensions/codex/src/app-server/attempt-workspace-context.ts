@@ -2,16 +2,16 @@ import path from "node:path";
 import {
   resolveAgentWorkspaceMemoryRouting,
   shouldIncludeAgentHarnessRuntimeContext,
-} from "o/plugin-sdk/agent-harness-attempt-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-attempt-runtime";
 import {
   buildAgentWorkspaceInstructionSnapshot,
   buildBootstrapContextForFiles,
   prepareAgentWorkspaceContext,
   embeddedAgentLog,
   type EmbeddedContextFile,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { resolveBootstrapFilesForPreparation } from "o/plugin-sdk/codex-mcp-projection";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { resolveBootstrapFilesForPreparation } from "aurotrone/plugin-sdk/codex-mcp-projection";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { CodexRunAttemptParams } from "./attempt-params.js";
 import { isMessageOnlyCodexSourceReply } from "./dynamic-tool-profile.js";
 import { flattenCodexDynamicToolFunctions, type CodexDynamicToolSpec } from "./protocol.js";
@@ -88,16 +88,16 @@ export async function buildCodexWorkspaceBootstrapContext(params: {
   );
   const executionWorkspace = params.executionWorkspace ?? params.resolvedWorkspace;
   const inheritsAgentWorkspace = executionWorkspace !== params.resolvedWorkspace;
-  const injectOContext = shouldIncludeAgentHarnessRuntimeContext(params.params);
-  const restrictedProjectDocNeedsOCarrier =
+  const injectAurotroneContext = shouldIncludeAgentHarnessRuntimeContext(params.params);
+  const restrictedProjectDocNeedsAurotroneCarrier =
     params.params.pluginHarnessToolPolicyRestricted === true &&
     !params.params.disableTools &&
     !isMessageOnlyCodexSourceReply(params.params) &&
     params.params.bootstrapContextMode !== "lightweight";
   const includeAgentWorkspaceInstructions =
-    injectOContext &&
+    injectAurotroneContext &&
     !params.ringZeroActive &&
-    (inheritsAgentWorkspace || restrictedProjectDocNeedsOCarrier);
+    (inheritsAgentWorkspace || restrictedProjectDocNeedsAurotroneCarrier);
   try {
     const promptWorkspace = inheritsAgentWorkspace
       ? params.resolvedWorkspace
@@ -129,7 +129,7 @@ export async function buildCodexWorkspaceBootstrapContext(params: {
       memoryToolRouted,
       onMemoryPreparationError: (error) =>
         embeddedAgentLog.warn("failed to prepare codex memory recall instructions", { error }),
-      memoryTools: injectOContext
+      memoryTools: injectAurotroneContext
         ? {
             toolNames: [...availableToolNames, ...params.nativeFileTools],
             citationsMode: params.params.config?.memory?.citations,
@@ -151,7 +151,7 @@ export async function buildCodexWorkspaceBootstrapContext(params: {
     const threadDeveloperInstructionFiles = includeAgentWorkspaceInstructions
       ? instructionSnapshot.files
       : [];
-    const personaFiles = injectOContext ? prepared.personaFiles : [];
+    const personaFiles = injectAurotroneContext ? prepared.personaFiles : [];
     return {
       bootstrapFiles,
       contextFiles,
@@ -168,16 +168,16 @@ export async function buildCodexWorkspaceBootstrapContext(params: {
         ? instructionSnapshot.instructions || params.agentWorkspaceDeveloperInstructions || ""
         : undefined,
       sessionProjectGuidance:
-        injectOContext && availableToolNames.has("session_project")
+        injectAurotroneContext && availableToolNames.has("session_project")
           ? await params.params.prepareSessionProjectGuidance?.()
           : undefined,
-      sharedPersonaInstructions: injectOContext
+      sharedPersonaInstructions: injectAurotroneContext
         ? prepared.sharedPersonaInstructions
         : undefined,
-      personalPersonaInstructions: injectOContext
+      personalPersonaInstructions: injectAurotroneContext
         ? prepared.personalPersonaInstructions
         : undefined,
-      memoryInstructions: injectOContext
+      memoryInstructions: injectAurotroneContext
         ? renderCodexWorkspaceMemoryInstructions({
             files: memoryReferenceFiles,
             toolNames: memoryToolNames,

@@ -9,7 +9,7 @@ import {
 } from "../../config/sessions/session-accessor.js";
 import { createUserTurnTranscriptRecorder } from "../../sessions/user-turn-transcript.js";
 import { createTestUserTurnTranscriptTarget } from "../../sessions/user-turn-transcript.test-support.js";
-import { closeOAgentDatabasesAsync } from "../../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
 import { log as embeddedAgentLog } from "../embedded-agent-runner/logger.js";
 import {
   PreparedQuestionAnswerRefusedError,
@@ -133,7 +133,7 @@ describe("gateway harness questions", () => {
   const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
     afterEach(async () => {
       for (const dir of tempDirs.dirs) {
-        await closeOAgentDatabasesAsync(dir);
+        await closeAurotroneAgentDatabasesAsync(dir);
       }
       cleanup();
     }),

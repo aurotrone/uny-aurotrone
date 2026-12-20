@@ -10,7 +10,7 @@ import { resolveSessionStoreCompatibilityAgentId } from "../config/legacy.defaul
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { listKnownSessionStoreAgentIdsAsync } from "../config/sessions/targets-runtime.js";
 import { listConfiguredSessionStoreAgentIds } from "../config/sessions/targets.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveCronJobEffectiveAgentId } from "../cron/agent-id.js";
 import { redactCronCommandSummaryForExternalDelivery } from "../cron/command-output-summary.js";
 import { isCronExecutionIdle } from "../cron/execution-idle.js";
@@ -94,7 +94,7 @@ import {
 export function buildGatewayCronService(params: {
   scheduler: GatewayScheduler;
   storePath: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   deps: CliDeps;
   broadcast: (event: string, payload: unknown, opts?: { dropIfSlow?: boolean }) => void;
   env?: NodeJS.ProcessEnv;
@@ -284,7 +284,7 @@ export function buildGatewayCronService(params: {
     prepareStoreKey: () => cron.prepareStoreKey(),
     isStopped: () => stopped,
   });
-  const readHeartbeatSummary = (cfg: OConfig) => heartbeatSummary.read(cfg);
+  const readHeartbeatSummary = (cfg: AurotroneConfig) => heartbeatSummary.read(cfg);
   const legacyMonitorJobs = new Map<string, CronJob>();
   let legacyProjectionClosed = false;
   let legacyProjectionRevision = 0;
@@ -311,14 +311,14 @@ export function buildGatewayCronService(params: {
   const readAgentDatabaseAdmissionRefusal = bindAgentDatabaseAdmissionRefusalReader({ env });
   const cron = new CronService({
     env,
-    retiringOIdLineage: () =>
-      params.resolveGatewayContext?.()?.oIdService?.retiringScheduleLineage(),
-    resumeOIdSuspension: async () => {
+    retiringAurotroneIdLineage: () =>
+      params.resolveGatewayContext?.()?.aurotroneIdService?.retiringScheduleLineage(),
+    resumeAurotroneIdSuspension: async () => {
       const context = params.resolveGatewayContext?.();
       if (params.resolveGatewayContext && !context) {
         throw new Error("Gateway scheduler context is unavailable during reset recovery");
       }
-      await context?.oIdService?.resumeResetSuspension();
+      await context?.aurotroneIdService?.resumeResetSuspension();
     },
     onProvisionedJobsReloaded: async () => {
       await Promise.all([
@@ -541,7 +541,7 @@ export function buildGatewayCronService(params: {
       getFileLogLevel(),
     ),
     stopSuspendedWatcher: async (job) => {
-      if (cron.getJob(job.id)?.AurotroneIdSuspension) {
+      if (cron.getJob(job.id)?.openAuroIdSuspension) {
         cancelDisabledExitWatcher(job);
         if (job.schedule.kind === "stream") {
           await routeStreamWatcherMutation(job.id, "updated");
@@ -759,8 +759,8 @@ export function buildGatewayCronService(params: {
       );
     }
   };
-  const reauthorize = cron.reauthorizeOIdJobs.bind(cron);
-  cron.reauthorizeOIdJobs = async (jobs, assertCurrent) => {
+  const reauthorize = cron.reauthorizeAurotroneIdJobs.bind(cron);
+  cron.reauthorizeAurotroneIdJobs = async (jobs, assertCurrent) => {
     const result = await reauthorize(jobs, assertCurrent);
     for (const { id, enabled } of result.restored) {
       if (enabled && cron.getJob(id)?.schedule.kind === "stream") {

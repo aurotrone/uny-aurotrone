@@ -11,7 +11,7 @@ const temp = useAutoCleanupTempDirTracker(afterAll);
 const read = (file: string) => fs.readFile(file, "utf8");
 let directory: string;
 beforeAll(async () => {
-  directory = temp.make("o-command-settlement-");
+  directory = temp.make("aurotrone-command-settlement-");
   const owner = stripNodeTypeScriptTypes(await read("src/process/exec-termination.ts")).replace(
     /from "(\.\.?\/[^"\n]+)"/g,
     'from "./dependencies.mjs"',

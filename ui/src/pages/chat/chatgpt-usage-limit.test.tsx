@@ -30,7 +30,7 @@ it("copies the partner-guideline admin request only when clicked and offers a ma
   expect(writeText).not.toHaveBeenCalled();
   const copy = view.getByRole("button", { name: "Copy request for admin" });
   const request =
-    "I’ve reached the limit for using my ChatGPT plan in O. Could you increase our workspace’s usage limits so I can continue?\n\nGo to admin.openai.com → Workspace → Usage limits. Thank you!";
+    "I’ve reached the limit for using my ChatGPT plan in Aurotrone. Could you increase our workspace’s usage limits so I can continue?\n\nGo to admin.openai.com → Workspace → Usage limits. Thank you!";
   expect(view.queryByRole("link", { name: "Manage usage" })).toBeNull();
   copy.click();
   await vi.waitFor(() => expect(copy.hasAttribute("disabled")).toBe(true));

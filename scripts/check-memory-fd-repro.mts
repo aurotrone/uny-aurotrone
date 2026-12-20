@@ -688,7 +688,7 @@ async function main() {
     throw new Error("lsof is required for memory FD repro instrumentation");
   }
 
-  const rootDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-memory-fd-repro-"));
+  const rootDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-memory-fd-repro-"));
   const homeDir = path.join(rootDir, "home");
   const workspaceDir = path.join(rootDir, "workspace");
   const logPath = path.join(options.outputDir, "gateway.log");
@@ -728,7 +728,7 @@ async function main() {
     completion = runManagedCommand({
       bin: process.execPath,
       args: [
-        path.resolve("o.mjs"),
+        path.resolve("aurotrone.mjs"),
         "gateway",
         "run",
         "--port",

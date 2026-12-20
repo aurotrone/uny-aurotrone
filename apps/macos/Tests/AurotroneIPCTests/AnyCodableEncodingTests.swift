@@ -1,5 +1,5 @@
 import Foundation
-import OProtocol
+import AurotroneProtocol
 import Testing
 @testable import Aurotrone
 
@@ -11,7 +11,7 @@ struct AnyCodableEncodingTests {
             "null": NSNull(),
         ]
 
-        let data = try JSONEncoder().encode(OProtocol.AnyCodable(payload))
+        let data = try JSONEncoder().encode(AurotroneProtocol.AnyCodable(payload))
         let obj = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
 
         #expect(obj["tags"] as? [String] == ["node", "ios"])
@@ -24,7 +24,7 @@ struct AnyCodableEncodingTests {
             "items": [1, "two", NSNull(), ["ok": true]],
         ]
 
-        let data = try JSONEncoder().encode(OProtocol.AnyCodable(payload))
+        let data = try JSONEncoder().encode(AurotroneProtocol.AnyCodable(payload))
         let obj = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
 
         let items = try #require(obj["items"] as? [Any])

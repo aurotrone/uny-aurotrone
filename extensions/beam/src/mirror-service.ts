@@ -1,7 +1,7 @@
-import { getGatewayRequestAuthorityV1 } from "o/plugin-sdk/gateway-request-authority";
-import type { OPluginApi, OPluginServiceV2 } from "o/plugin-sdk/plugin-entry";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { getGatewayRequestAuthorityV1 } from "aurotrone/plugin-sdk/gateway-request-authority";
+import type { AurotronePluginApi, AurotronePluginServiceV2 } from "aurotrone/plugin-sdk/plugin-entry";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { MIRROR_CONFIG_PATH, MIRROR_TOKEN_PATH, parseBeamMirrorConfig } from "./mirror-config.js";
 import type { BeamMirrorEnrollment, MirrorPublicationStoreValue } from "./mirror-publication.js";
 import { createBeamMirrorRunner } from "./mirror.js";
@@ -10,7 +10,7 @@ function createBeamMirrorService(params: {
   runtime: PluginRuntime;
   resolveExecutable: () => Promise<string>;
   onRunner?: (runner: ReturnType<typeof createBeamMirrorRunner> | undefined) => void;
-}): OPluginServiceV2 {
+}): AurotronePluginServiceV2 {
   return {
     id: "beam-mirror",
     apiVersion: 2,
@@ -84,7 +84,7 @@ function isEnrollmentSource(value: unknown): value is BeamMirrorEnrollment {
 }
 
 export function registerBeamMirror(
-  api: OPluginApi,
+  api: AurotronePluginApi,
   resolveExecutable: () => Promise<string>,
 ) {
   let active: ReturnType<typeof createBeamMirrorRunner> | undefined;

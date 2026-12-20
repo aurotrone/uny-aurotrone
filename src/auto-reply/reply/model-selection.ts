@@ -45,7 +45,7 @@ import {
   sessionModelOverrideChangesApplied,
 } from "../../config/sessions/session-snapshot-merge.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { admitOperatorTurnModel } from "../../gateway/operator-admission.js";
 import { isDiagnosticFlagEnabled } from "../../infra/diagnostic-flags.js";
 import { shouldPreserveUnavailableSessionAuthProfileOverride } from "../../sessions/auth-profile-preservation.js";
@@ -116,7 +116,7 @@ const sessionPersistenceRuntimeLoader = createLazyImportLoader(
 );
 
 export function resolveTurnModelSelection(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   defaultProvider: string;
   aliasIndex: ModelAliasIndex;
@@ -151,9 +151,9 @@ export function resolveTurnModelSelection(params: {
 }
 
 export async function createModelSelectionState(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
-  agentCfg: NonNullable<NonNullable<OConfig["agents"]>["defaults"]> | undefined;
+  agentCfg: NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]> | undefined;
   sessionEntry?: SessionEntry;
   sessionStore?: Record<string, SessionEntry>;
   sessionKey?: string;

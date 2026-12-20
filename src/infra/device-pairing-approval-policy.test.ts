@@ -6,7 +6,7 @@ import { approveBootstrapDevicePairing, approveDevicePairing } from "./device-pa
 import { withDevicePairingLock } from "./device-pairing-lock.js";
 import { getPairedDevice, listDevicePairing, requestDevicePairing } from "./device-pairing.js";
 
-const roots = createSuiteTempRootTracker({ prefix: "o-pairing-approval-policy-" });
+const roots = createSuiteTempRootTracker({ prefix: "aurotrone-pairing-approval-policy-" });
 const operator = { deviceId: "browser", role: "operator", scopes: ["operator.read"] };
 const caller = { callerScopes: operator.scopes };
 const profile = { roles: [operator.role], scopes: operator.scopes };

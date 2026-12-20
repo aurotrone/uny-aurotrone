@@ -6,8 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getSubCliEntriesCore } from "./subcli-descriptors.js";
 
 const mocks = vi.hoisted(() => ({ resolvePackageRoot: vi.fn<() => string>() }));
-vi.mock("../../infra/o-root.js", () => ({
-  resolveOPackageRootSync: mocks.resolvePackageRoot,
+vi.mock("../../infra/aurotrone-root.js", () => ({
+  resolveAurotronePackageRootSync: mocks.resolvePackageRoot,
 }));
 
 describe("private-qa-cli", () => {
@@ -22,7 +22,7 @@ describe("private-qa-cli", () => {
   }
 
   beforeEach(() => {
-    root = fs.mkdtempSync(path.join(os.tmpdir(), "o-private-qa-"));
+    root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-private-qa-"));
     mocks.resolvePackageRoot.mockReturnValue(root);
     vi.stubEnv("AUROTRONE_ENABLE_PRIVATE_QA_CLI", "1");
     fs.writeFileSync(path.join(root, "package.json"), '{"name":"aurotrone","type":"module"}');

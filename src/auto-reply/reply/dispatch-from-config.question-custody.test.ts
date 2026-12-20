@@ -10,7 +10,7 @@ import {
 } from "../../agents/harness/host-private-capabilities.js";
 import { clearAgentHarnesses } from "../../agents/harness/registry.js";
 import { resolveReplyCompletion } from "../../agents/reply-completion.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { onDiagnosticEvent, type DiagnosticEventPayload } from "../../infra/diagnostic-events.js";
 import { EmbeddedQuestionBroker } from "../../infra/embedded-question-broker.js";
 import { testing as controllerTesting } from "../../sessions/session-controller.test-support.js";
@@ -491,7 +491,7 @@ const telegramContext = {
 
 const REJECTED_MODEL = "openai/REJECTED_PRIVATE_TOKEN";
 const SESSION_KEY = "agent:main:session";
-const cfg: OConfig = {
+const cfg: AurotroneConfig = {
   diagnostics: { enabled: true, otel: { enabled: true, traces: true, captureContent: true } },
   messages: { visibleReplies: "automatic" },
 };

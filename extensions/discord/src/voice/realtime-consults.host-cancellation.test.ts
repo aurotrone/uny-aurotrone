@@ -1,4 +1,4 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { defineDiscordVoiceTests } from "./voice-test-harness.test-support.js";
 
 type AgentResult = { payloads: Array<{ text: string }> };
@@ -45,7 +45,7 @@ defineDiscordVoiceTests(
             {
               itemId: `item-${callId}`,
               callId,
-              name: "o_agent_consult",
+              name: "aurotrone_agent_consult",
               args: { question: "shared question" },
             },
             source.session,

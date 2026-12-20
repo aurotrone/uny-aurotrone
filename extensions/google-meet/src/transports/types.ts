@@ -1,7 +1,7 @@
 import type {
   MeetingPlatformAdapter,
   MeetingRealtimeAudioEngineHealth,
-} from "o/plugin-sdk/meeting-runtime";
+} from "aurotrone/plugin-sdk/meeting-runtime";
 import type {
   GoogleMeetConfig,
   GoogleMeetMode,

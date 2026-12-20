@@ -8,7 +8,7 @@ import { root as fsSafeRoot } from "@aurotrone/fs-safe/root";
 import { describe, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement, createDeferred } from "../../../test/helpers/promise.js";
 import { createNestedGitEnv } from "../../../test/helpers/temp-repo.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { withDiagnosticsTimelineObserver } from "../../infra/diagnostics-timeline.js";
 import { hasErrnoCode } from "../../infra/errno.js";
 import { withEnvAsync } from "../../test-utils/env.js";
@@ -30,7 +30,7 @@ import { syncWorkspaceSkills } from "./workspace-skill-sync.runtime.js";
 const isolatedConfig = {
   plugins: { allow: ["skill-workshop"] },
   skills: { load: { watch: false } },
-} satisfies OConfig;
+} satisfies AurotroneConfig;
 
 function sourceOptions(workspace: string) {
   return {
@@ -50,7 +50,7 @@ const exists = (file: string) =>
     () => false,
   );
 
-const fixture = useLoadingFixture("o-skills-sync-suite-");
+const fixture = useLoadingFixture("aurotrone-skills-sync-suite-");
 const newDir = (label?: string) => fixture.createDir(label);
 
 function sync(
@@ -118,7 +118,7 @@ async function linkSkill(target: string, link: string) {
   await fs.symlink(target, link, process.platform === "win32" ? "junction" : "dir");
 }
 
-function pluginConfig(root: string): OConfig {
+function pluginConfig(root: string): AurotroneConfig {
   return {
     plugins: {
       allow: ["skill-sync-fixture"],
@@ -455,7 +455,7 @@ describe("syncWorkspaceSkills", () => {
             beta: { agentDir: path.join(secondWorkspace, "agent"), workspace: agentWorkspace },
           },
         },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
       const roots = [
         { agentId: "alpha", workspace: firstWorkspace },
         { agentId: "beta", workspace: secondWorkspace },

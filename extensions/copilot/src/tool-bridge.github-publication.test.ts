@@ -1,5 +1,5 @@
-import { createAgentHarnessHostCapabilitiesForTest } from "o/plugin-sdk/plugin-test-runtime";
-import { withTempDir } from "o/plugin-sdk/test-env";
+import { createAgentHarnessHostCapabilitiesForTest } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { withTempDir } from "aurotrone/plugin-sdk/test-env";
 import { describe, expect, it } from "vitest";
 import { createCopilotToolBridge } from "./tool-bridge.test-support.js";
 
@@ -10,7 +10,7 @@ describe("Copilot GitHub publication tools", () => {
   ] as const)(
     "filters host-prepared GitHub tools for the $profile profile",
     async ({ profile, expected }) => {
-      await withTempDir("o-copilot-github-tools-", async (workspaceDir) => {
+      await withTempDir("aurotrone-copilot-github-tools-", async (workspaceDir) => {
         const attempt: Parameters<typeof createAgentHarnessHostCapabilitiesForTest>[0]["attempt"] =
           {
             agentId: "main",

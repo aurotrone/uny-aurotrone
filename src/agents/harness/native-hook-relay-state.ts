@@ -4,7 +4,7 @@ import type { NativeHookRelaySharedState } from "./native-hook-relay-contexts.js
 export const MAX_NATIVE_HOOK_RELAY_INVOCATIONS = 200;
 
 export const nativeHookRelayState = resolveGlobalSingleton<NativeHookRelaySharedState>(
-  Symbol.for("o.nativeHookRelay.state"),
+  Symbol.for("aurotrone.nativeHookRelay.state"),
   () => ({
     relays: new Map(),
     relayBridges: new Map(),

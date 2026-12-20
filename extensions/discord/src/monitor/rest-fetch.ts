@@ -1,20 +1,20 @@
 import { randomUUID } from "node:crypto";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import {
   createHttp1Agent,
   createHttp1EnvHttpProxyAgent,
   createHttp1ProxyAgent,
   resolveEnvHttpProxyAgentOptions,
   wrapFetchWithAbortSignal,
-} from "o/plugin-sdk/fetch-runtime";
+} from "aurotrone/plugin-sdk/fetch-runtime";
 import {
   captureHttpExchangeAsync,
   resolveEffectiveDebugProxyUrl,
-} from "o/plugin-sdk/proxy-capture";
-import { resolveRequestUrl } from "o/plugin-sdk/request-url";
-import { danger } from "o/plugin-sdk/runtime-env";
-import type { RuntimeEnv } from "o/plugin-sdk/runtime-env";
-import { fetchWithRuntimeDispatcher } from "o/plugin-sdk/runtime-fetch";
+} from "aurotrone/plugin-sdk/proxy-capture";
+import { resolveRequestUrl } from "aurotrone/plugin-sdk/request-url";
+import { danger } from "aurotrone/plugin-sdk/runtime-env";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+import { fetchWithRuntimeDispatcher } from "aurotrone/plugin-sdk/runtime-fetch";
 import type { Dispatcher } from "undici";
 import { createDiscordDnsLookup } from "../network-config.js";
 import { withValidatedDiscordProxy } from "../proxy-fetch.js";

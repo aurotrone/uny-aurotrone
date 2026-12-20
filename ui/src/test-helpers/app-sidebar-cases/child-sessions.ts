@@ -125,7 +125,7 @@ describe("AppSidebar agent chip", () => {
     }
     expect(sidebar.querySelector('[aria-label="Done"]')).toBeNull();
     expect(childRows[0]?.querySelector(".session-glyph--running")).not.toBeNull();
-    expect(childRows[0]?.querySelector("o-elapsed-time")).toBeNull();
+    expect(childRows[0]?.querySelector("aurotrone-elapsed-time")).toBeNull();
 
     harness.list.mockResolvedValue(
       listResult(
@@ -176,7 +176,7 @@ describe("AppSidebar agent chip", () => {
               stateChangedAtMs: 2,
               workspaceResultConflict: {
                 paths: ["src/local.ts", "src/other.ts"],
-                stagedResultRef: "refs/o/worker-results/claim-child",
+                stagedResultRef: "refs/aurotrone/worker-results/claim-child",
               },
             },
           }),

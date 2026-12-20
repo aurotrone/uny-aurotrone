@@ -55,15 +55,15 @@ describe("buildUserAgent", () => {
   it("reflects the runtime version", () => {
     vi.mocked(getMSTeamsRuntime).mockReturnValue({ version: "1.2.3" } as never);
     const ua = buildUserAgent();
-    expect(ua).toMatch(/O\/1\.2\.3$/);
+    expect(ua).toMatch(/Aurotrone\/1\.2\.3$/);
   });
 
-  it("returns O/unknown when runtime is not initialized", () => {
+  it("returns Aurotrone/unknown when runtime is not initialized", () => {
     vi.mocked(getMSTeamsRuntime).mockImplementation(() => {
       throw new Error("MSTeams runtime not initialized");
     });
     const ua = buildUserAgent();
-    expect(ua).toMatch(/O\/unknown$/);
+    expect(ua).toMatch(/Aurotrone\/unknown$/);
     expect(ua).toMatch(/^teams\.ts\[apps\]\//);
   });
 

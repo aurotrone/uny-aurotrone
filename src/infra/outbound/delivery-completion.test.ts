@@ -11,9 +11,9 @@ import * as sessionActors from "../../config/sessions/session-actor.js";
 import { recordSessionParticipantInWorker } from "../../config/sessions/session-sharing-store.async.js";
 import type { InternalSessionEntry } from "../../config/sessions/types.js";
 import { runOutsideStoreWriterContext } from "../../shared/store-writer-queue.js";
-import { disposeOAgentDatabaseByPath } from "../../state/o-agent-db-disposal.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
-import * as agentExecution from "../../state/o-agent-execution.js";
+import { disposeAurotroneAgentDatabaseByPath } from "../../state/aurotrone-agent-db-disposal.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import * as agentExecution from "../../state/aurotrone-agent-execution.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { resolveDeliveryQueueStateEnv } from "../delivery-queue-state-context.js";
 import { classifyGatewayStorageFailure } from "../sqlite-error-diagnostics.js";
@@ -38,10 +38,10 @@ type PendingUpdate = Partial<
 function observeActorCommands(
   hooks: { beforeCommand?: () => void; beforeCommit?: () => void } = {},
 ) {
-  const capture = agentExecution.captureOAgentDatabaseExecutionAsync;
+  const capture = agentExecution.captureAurotroneAgentDatabaseExecutionAsync;
   const createAdmission = workerAdmission.createSqliteWorkerOperationAdmission;
   const commands: string[] = [];
-  vi.spyOn(agentExecution, "captureOAgentDatabaseExecutionAsync").mockImplementation(
+  vi.spyOn(agentExecution, "captureAurotroneAgentDatabaseExecutionAsync").mockImplementation(
     async (...args) => {
       const owner = await capture(...args);
       const runExisting = owner.runExisting.bind(owner);
@@ -121,7 +121,7 @@ describe("pending-final delivery completion", () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     resetSystemEventsForTest();
-    tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-delivery-completion-"));
+    tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-delivery-completion-"));
     storePath = path.join(tmpDir, "sessions.json");
     completion.storePath = storePath;
     await replaceSessionEntry(sessionScope(), {
@@ -181,7 +181,7 @@ describe("pending-final delivery completion", () => {
   it("settles incognito custody on its retained memory owner", async () => {
     const incognitoKey = "agent:main:dashboard:incognito-delivery";
     const env = { AUROTRONE_STATE_DIR: tmpDir };
-    const nativePath = resolveIncognitoOAgentSqlitePath({ agentId: "main", env });
+    const nativePath = resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env });
     const scope = { sessionKey: incognitoKey, storePath: nativePath, env };
     const nativeCompletion = { ...completion, sessionKey: incognitoKey, storePath: nativePath };
     try {
@@ -198,7 +198,7 @@ describe("pending-final delivery completion", () => {
       }
       await expect(fs.stat(nativePath)).rejects.toMatchObject({ code: "ENOENT" });
     } finally {
-      await disposeOAgentDatabaseByPath(nativePath);
+      await disposeAurotroneAgentDatabaseByPath(nativePath);
     }
   });
 

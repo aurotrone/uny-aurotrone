@@ -6,7 +6,7 @@ import { withEnvAsync } from "../test-utils/env.js";
 import { resolveBrewExecutable, resolveBrewPathDirs } from "./brew.js";
 
 const withBrewDir = (run: (tmp: string) => Promise<void>) =>
-  withTestDir({ prefix: "o-brew-" }, run);
+  withTestDir({ prefix: "aurotrone-brew-" }, run);
 
 describe("brew helpers", () => {
   async function writeExecutable(filePath: string) {

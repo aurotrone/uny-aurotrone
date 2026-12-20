@@ -1,6 +1,6 @@
 import { tryResolveConfiguredAgentWorkspaceDir } from "../../agents/agent-scope-config.js";
 import { modelKey, type ModelRef } from "../../agents/model-ref-shared.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { loadManifestMetadataSnapshot } from "../../plugins/manifest-contract-eligibility.js";
 import { resolvePluginProviderRegistryCore } from "../../plugins/providers.runtime.js";
 import { withPluginRuntimeGenerationScope } from "../../plugins/runtime/generation-scope.js";
@@ -8,7 +8,7 @@ import { getPluginRuntimeGenerationRegistry } from "../../plugins/runtime/genera
 
 export function withModelCommandProviderRuntime<T>(
   params: {
-    runtimeConfig: OConfig;
+    runtimeConfig: AurotroneConfig;
     selectModelRefs: () => readonly (ModelRef | undefined)[];
   },
   run: (providerRegistryAvailable: boolean) => T,

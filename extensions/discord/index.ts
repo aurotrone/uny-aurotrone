@@ -1,8 +1,8 @@
 import {
   defineBundledChannelEntry,
   loadBundledEntryExportSync,
-  type OPluginApi,
-} from "o/plugin-sdk/channel-entry-contract";
+  type AurotronePluginApi,
+} from "aurotrone/plugin-sdk/channel-entry-contract";
 import { registerDiscordSubagentHooks } from "./subagent-hooks-api.js";
 
 export default defineBundledChannelEntry({
@@ -23,14 +23,14 @@ export default defineBundledChannelEntry({
     exportName: "inspectDiscordReadOnlyAccount",
   },
   registerFull(api) {
-    loadBundledEntryExportSync<(api: OPluginApi) => void>(import.meta.url, {
+    loadBundledEntryExportSync<(api: AurotronePluginApi) => void>(import.meta.url, {
       specifier: "./activities-api.js",
       exportName: "registerDiscordActivities",
     })(api);
     registerDiscordSubagentHooks(api);
   },
   registerCapabilities(api) {
-    loadBundledEntryExportSync<(api: OPluginApi) => void>(import.meta.url, {
+    loadBundledEntryExportSync<(api: AurotronePluginApi) => void>(import.meta.url, {
       specifier: "./transcripts-source-api.js",
       exportName: "registerDiscordTranscriptSourceProvider",
     })(api);

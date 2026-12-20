@@ -5,9 +5,9 @@ import os from "node:os";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { extractErrorCode } from "o/plugin-sdk/error-runtime";
-import { fetchWithSsrFGuard } from "o/plugin-sdk/ssrf-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
+import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { runQaGatewayCliCommand, type QaGatewayChildCommand } from "./gateway-child-command.js";
 import { QaGatewayChildLifecycle } from "./gateway-child-lifecycle.js";
 import { prepareQaGatewayChild, type QaGatewayChildParams } from "./gateway-child-setup.js";
@@ -115,7 +115,7 @@ function sha(root: string) {
 }
 
 async function targetCommand(root: string, profileDir?: string): Promise<QaGatewayChildCommand> {
-  for (const entry of ["o.mjs", "dist/index.mjs", "dist/index.js"]) {
+  for (const entry of ["aurotrone.mjs", "dist/index.mjs", "dist/index.js"]) {
     try {
       await fs.access(path.join(root, entry));
     } catch {
@@ -139,7 +139,7 @@ async function targetCommand(root: string, profileDir?: string): Promise<QaGatew
       usePackagedPlugins: true,
     };
   }
-  throw new Error("target has no built CLI entry: dist/index.js, dist/index.mjs or o.mjs");
+  throw new Error("target has no built CLI entry: dist/index.js, dist/index.mjs or aurotrone.mjs");
 }
 
 async function readProviderTimings(file: string, after: number): Promise<ProviderTiming[]> {

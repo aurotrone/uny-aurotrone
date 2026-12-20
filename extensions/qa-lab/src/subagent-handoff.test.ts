@@ -1,5 +1,5 @@
-import { wrapPromptDataBlock } from "o/plugin-sdk/qa-runtime";
-import { extractToolPayload as extractQaToolPayload } from "o/plugin-sdk/tool-payload";
+import { wrapPromptDataBlock } from "aurotrone/plugin-sdk/qa-runtime";
+import { extractToolPayload as extractQaToolPayload } from "aurotrone/plugin-sdk/tool-payload";
 import { expect, it } from "vitest";
 import { nestedToolActivityFixture } from "../test/nested-tool-activity-fixture.js";
 import { runLoadedScenarioFlow } from "./scenario-flow-runner.test-support.js";
@@ -51,7 +51,7 @@ async function runHandoff({
     : "Workspace check.";
   const reply = {
     role: "assistant",
-    __o: { id: "report", runId: "requester-run" },
+    __aurotrone: { id: "report", runId: "requester-run" },
     content: `Delegated task:\n- Check the fixture.\nResult:\n- ${result}\nEvidence:\n- ${evidence}`,
   };
   const secondResult = hasFault("answer only in second child");
@@ -84,7 +84,7 @@ async function runHandoff({
           type: "custom_message",
           id: "runtime-context",
           parentId: barrier ? "barrier" : delivery.id,
-          customType: "o.runtime-context",
+          customType: "aurotrone.runtime-context",
           content: "Runtime context for the completed child.",
           display: false,
         },
@@ -92,13 +92,13 @@ async function runHandoff({
           type: "custom",
           id: "cache-ttl",
           parentId: "runtime-context",
-          customType: "o.cache-ttl",
+          customType: "aurotrone.cache-ttl",
         },
         {
           type: "custom",
           id: "system-prompt",
           parentId: "cache-ttl",
-          customType: "o.system-prompt",
+          customType: "aurotrone.system-prompt",
         },
       ]
     : [];
@@ -171,9 +171,9 @@ async function runHandoff({
       waitForAgentHistory: forRequester(
         async (select: (history: { messages: unknown[] }) => Promise<string | undefined>) => {
           const visible = hasFault("unrelated public reply")
-            ? { ...reply, __o: { id: "another-report", runId: "another-run" } }
+            ? { ...reply, __aurotrone: { id: "another-report", runId: "another-run" } }
             : hasFault("projected reply ID")
-              ? { ...reply, __o: { id: "projected-report", runId: "requester-run" } }
+              ? { ...reply, __aurotrone: { id: "projected-report", runId: "requester-run" } }
               : reply;
           const selected = await select({ messages: [visible] });
           if (!selected) {
@@ -212,7 +212,7 @@ it.each([
 it("credits a settled result across custom transcript entries", async () => {
   const barrier = {
     type: "custom_message",
-    customType: "o.system-update",
+    customType: "aurotrone.system-update",
     details: { kind: "runtime-context", turnScoped: true },
     display: false,
   };
@@ -231,7 +231,7 @@ it.each([
   },
   {
     type: "custom_message",
-    customType: "o.system-update",
+    customType: "aurotrone.system-update",
     details: { kind: "prompt-update" },
   },
   { type: "reset", firstKeptEntryId: "request" },

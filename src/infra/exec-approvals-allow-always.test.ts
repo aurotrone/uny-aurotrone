@@ -404,12 +404,12 @@ it("rejects startup shell inline payloads for persistence and inline-chain fallb
     return;
   }
   const f = fixture(true);
-  const tool = f.exe("o-ok");
+  const tool = f.exe("aurotrone-ok");
   f.exe("yash");
   for (const command of [
-    'bash --login -c "o-ok && o-ok"',
-    'bash -i -c "o-ok && o-ok"',
-    'bash -lc "o-ok && o-ok"',
+    'bash --login -c "aurotrone-ok && aurotrone-ok"',
+    'bash -i -c "aurotrone-ok && aurotrone-ok"',
+    'bash -lc "aurotrone-ok && aurotrone-ok"',
     "bash --login -c '$0 \"$1\"' " + tool + " marker",
     "bash -i -c '$0 \"$1\"' " + tool + " marker",
     "bash -lc '$0 \"$1\"' " + tool + " marker",

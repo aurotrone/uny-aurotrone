@@ -11,9 +11,9 @@ import {
   assertExistingDatabaseIdentity,
   readDatabasePathIdentitySync,
 } from "../infra/sqlite-worker-identity.js";
-import { closeOStateDatabaseByPathAsync } from "../state/o-state-db-cache.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import * as stateContext from "../state/o-state-worker-context.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db-cache.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import * as stateContext from "../state/aurotrone-state-worker-context.js";
 import { restoreMocksAndEnvs } from "../test-utils/mock-cleanup.js";
 import { warmGatewayDatabasePageCache } from "./server-database-page-cache.js";
 
@@ -54,7 +54,7 @@ it.each([
     .mockReturnValue(pressure === "before");
   const stateDir = dirs.make("gateway-page-cache-");
   vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-  const statePath = resolveOStateSqlitePath();
+  const statePath = resolveAurotroneStateSqlitePath();
   const firstPath = path.join(stateDir, "first.sqlite");
   const agentPaths = [firstPath, path.join(stateDir, "second.sqlite")];
   mkdirSync(path.dirname(statePath), { recursive: true });
@@ -75,7 +75,7 @@ it.each([
     renameSync(firstPath, path.join(stateDir, "original.sqlite"));
     writeFileSync(firstPath, "");
   }
-  const stateAdmission = vi.spyOn(stateContext, "captureOStateReadContext");
+  const stateAdmission = vi.spyOn(stateContext, "captureAurotroneStateReadContext");
   const read = vi.mocked(runSqliteReadOnlyOperation);
   read.mockReset();
   read.mockImplementation(async (_pathname, command) => {
@@ -143,6 +143,6 @@ it.each([
     );
     expect(log.warn).toHaveBeenCalledTimes(firstAgent === "replaced" ? 1 : 0);
   } finally {
-    await closeOStateDatabaseByPathAsync(statePath);
+    await closeAurotroneStateDatabaseByPathAsync(statePath);
   }
 });

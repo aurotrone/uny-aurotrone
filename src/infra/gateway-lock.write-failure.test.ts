@@ -29,7 +29,7 @@ it.skipIf(process.platform === "win32")(
   "acquires a writable database on a filesystem that rejects chmod",
   async () => {
     const stateDir = roots.make("chmod-unsupported");
-    const databasePath = path.join(stateDir, "state", "o.sqlite");
+    const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
     const options = {
       env: { AUROTRONE_STATE_DIR: stateDir },
       listenerMode: "supervised" as const,

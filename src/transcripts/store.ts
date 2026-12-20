@@ -12,13 +12,13 @@ import {
   getSqliteDatabaseAdmissionIdentityForPath,
   readSqliteDatabaseWriteTokenForPath,
 } from "../infra/sqlite-database-admission.js";
-import type { OStateDatabaseOptions } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import {
-  withOStateLeaseAsync,
-  type OStateAsyncLeaseContext,
-} from "../state/o-state-lease.js";
-import type { OStateWorkerOperations } from "../state/o-state-worker-contract.js";
+  withAurotroneStateLeaseAsync,
+  type AurotroneStateAsyncLeaseContext,
+} from "../state/aurotrone-state-lease.js";
+import type { AurotroneStateWorkerOperations } from "../state/aurotrone-state-worker-contract.js";
 import {
   isCaseSensitiveDirectory,
   legacyTranscriptSessionSelector,
@@ -81,7 +81,7 @@ export class TranscriptsStore {
   constructor(
     private readonly exportRootDir: string,
     private readonly databaseOptions: Pick<
-      OStateDatabaseOptions,
+      AurotroneStateDatabaseOptions,
       "env" | "path" | "readOnly"
     > = {},
   ) {}
@@ -92,7 +92,7 @@ export class TranscriptsStore {
 
   private async readWorker<Key extends keyof TranscriptReadRequests>(
     type: Key,
-    request: OStateWorkerOperations[Key]["input"],
+    request: AurotroneStateWorkerOperations[Key]["input"],
   ): Promise<TranscriptReadRequests[Key]["output"]> {
     return createTranscriptStoreOperation(this.databaseOptions).read(type, request);
   }
@@ -154,7 +154,7 @@ export class TranscriptsStore {
     exportedHashes: Readonly<Record<string, string>>,
     removedExports: ReadonlySet<string>,
     operation: TranscriptStoreOperation,
-    lease?: OStateAsyncLeaseContext,
+    lease?: AurotroneStateAsyncLeaseContext,
   ): Promise<void> {
     const input = {
       session: { sessionId: session.sessionId, startedAt: session.startedAt },
@@ -172,7 +172,7 @@ export class TranscriptsStore {
     session: TranscriptSessionDescriptor,
     sessionDir: string,
     operation: TranscriptStoreOperation,
-    lease?: OStateAsyncLeaseContext,
+    lease?: AurotroneStateAsyncLeaseContext,
   ): Promise<void> {
     let entries;
     try {
@@ -293,7 +293,7 @@ export class TranscriptsStore {
   summaryScope(session: TranscriptSessionDescriptor): string {
     return JSON.stringify([
       path.resolve(
-        this.databaseOptions.path ?? resolveOStateSqlitePath(this.databaseOptions.env),
+        this.databaseOptions.path ?? resolveAurotroneStateSqlitePath(this.databaseOptions.env),
       ),
       session.sessionId,
       session.startedAt,
@@ -597,7 +597,7 @@ export class TranscriptsStore {
     if (operation.databaseOptions.readOnly) {
       throw new Error("State lease acquisition requires writable storage");
     }
-    return await withOStateLeaseAsync(
+    return await withAurotroneStateLeaseAsync(
       {
         scope: "meeting-transcript.export",
         key: transcriptSessionExportKey(session),

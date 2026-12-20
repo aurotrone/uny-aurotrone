@@ -27,12 +27,12 @@ export function agentReaderFloor(
 
 export const AUROTRONE_STATE_SCHEMA_VERSION = 42;
 
-export type OSchemaVersions = {
+export type AurotroneSchemaVersions = {
   state: number;
   agent: number;
 };
 
-export function parseOSchemaVersions(value: unknown): OSchemaVersions | undefined {
+export function parseAurotroneSchemaVersions(value: unknown): AurotroneSchemaVersions | undefined {
   if (!isRecord(value)) {
     return undefined;
   }
@@ -50,9 +50,9 @@ export function parseOSchemaVersions(value: unknown): OSchemaVersions | undefine
   return { state, agent };
 }
 
-export function parsePackageOSchemaVersions(
+export function parsePackageAurotroneSchemaVersions(
   packageJson: unknown,
-): OSchemaVersions | undefined {
+): AurotroneSchemaVersions | undefined {
   if (!isRecord(packageJson)) {
     return undefined;
   }
@@ -61,9 +61,9 @@ export function parsePackageOSchemaVersions(
     if (!isRecord(aurotrone)) {
       return undefined;
     }
-    const schemaVersions = o.schemaVersions;
+    const schemaVersions = aurotrone.schemaVersions;
     if (schemaVersions !== undefined) {
-      return parseOSchemaVersions(schemaVersions);
+      return parseAurotroneSchemaVersions(schemaVersions);
     }
   }
   if (packageJson.name !== "aurotrone" || typeof packageJson.version !== "string") {

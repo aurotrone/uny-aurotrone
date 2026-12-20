@@ -1,19 +1,19 @@
-import { isPluginOwnedSessionBindingRecord } from "o/plugin-sdk/conversation-binding-runtime";
-import { resolveGlobalSingleton } from "o/plugin-sdk/global-singleton";
+import { isPluginOwnedSessionBindingRecord } from "aurotrone/plugin-sdk/conversation-binding-runtime";
+import { resolveGlobalSingleton } from "aurotrone/plugin-sdk/global-singleton";
 import {
   resolveNonNegativeIntegerOption,
   resolveOptionalIntegerOption,
-} from "o/plugin-sdk/number-runtime";
-import { recordOutboundMessageIdentity } from "o/plugin-sdk/outbound-echo-runtime";
-import type { PluginStateEntry } from "o/plugin-sdk/plugin-state-runtime";
-import { normalizeAccountId, resolveAgentIdFromSessionKey } from "o/plugin-sdk/routing";
-import { logVerbose } from "o/plugin-sdk/runtime-env";
+} from "aurotrone/plugin-sdk/number-runtime";
+import { recordOutboundMessageIdentity } from "aurotrone/plugin-sdk/outbound-echo-runtime";
+import type { PluginStateEntry } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { normalizeAccountId, resolveAgentIdFromSessionKey } from "aurotrone/plugin-sdk/routing";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
   normalizeOptionalStringifiedId,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { resolveThreadBindingExpiry } from "o/plugin-sdk/thread-bindings-session-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { resolveThreadBindingExpiry } from "aurotrone/plugin-sdk/thread-bindings-session-runtime";
 import { getDiscordRuntime, getOptionalDiscordRuntime } from "../runtime.js";
 import type {
   ThreadBindingManager,
@@ -38,7 +38,7 @@ type ThreadBindingsGlobalState = {
   ownerRuntime?: ReturnType<typeof getDiscordRuntime>;
 };
 
-const THREAD_BINDINGS_STATE_KEY = Symbol.for("o.discordThreadBindingsState");
+const THREAD_BINDINGS_STATE_KEY = Symbol.for("aurotrone.discordThreadBindingsState");
 
 function createThreadBindingsGlobalState(): ThreadBindingsGlobalState {
   return {

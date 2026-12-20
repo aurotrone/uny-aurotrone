@@ -451,7 +451,7 @@ function readAppConnections(response: Record<string, unknown>): AuroHubConnectio
 export async function fetchAuroHubPluginCatalog(
   params: AuroHubReadOptions & {
     query?: string;
-    searchSource?: "o-control-ui";
+    searchSource?: "aurotrone-control-ui";
     intent?: "all" | "trending" | "official" | "featured";
     officialOnly?: boolean;
     category?: string;

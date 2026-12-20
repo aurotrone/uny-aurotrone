@@ -76,7 +76,7 @@ struct ChatYouTubeVideo: Hashable {
     }
 }
 
-extension OChatCanvasPreview {
+extension AurotroneChatCanvasPreview {
     var youTubeVideo: ChatYouTubeVideo? {
         guard self.kind == "canvas", self.surface == "assistant_message", self.render == "url", self.mcpApp == nil
         else { return nil }
@@ -92,8 +92,8 @@ extension OChatCanvasPreview {
     }
 }
 
-extension OChatMessage {
-    func presentingYouTubeEmbeds(restoredFromCache: Bool) -> OChatMessage {
+extension AurotroneChatMessage {
+    func presentingYouTubeEmbeds(restoredFromCache: Bool) -> AurotroneChatMessage {
         guard !restoredFromCache, self.role == "assistant", self.sourceMetadata?.catalogSource != true
         else { return self }
         let projected = ChatMarkdownPreprocessor.projectYouTubeEmbeds(self.content)
@@ -105,7 +105,7 @@ extension OChatMessage {
 }
 
 extension ChatMarkdownPreprocessor {
-    static func projectYouTubeEmbeds(_ content: [OChatMessageContent]) -> [OChatMessageContent] {
+    static func projectYouTubeEmbeds(_ content: [AurotroneChatMessageContent]) -> [AurotroneChatMessageContent] {
         guard content.contains(where: { $0.text?.localizedCaseInsensitiveContains("[embed") == true })
         else { return content }
         let structured = content.indices
@@ -116,10 +116,10 @@ extension ChatMarkdownPreprocessor {
         for text in content.compactMap({ $0.type == "text" ? $0.text : nil }) {
             _ = self.stripYouTubeTags(in: text) { video, _ in requested.insert(video.watch) }
         }
-        let parts = content.map { item -> [OChatMessageContent] in
+        let parts = content.map { item -> [AurotroneChatMessageContent] in
             guard item.type == "text", let text = item.text,
                   text.localizedCaseInsensitiveContains("[embed") else { return [item] }
-            var previews: [OChatMessageContent] = []
+            var previews: [AurotroneChatMessageContent] = []
             let stripped = self.stripYouTubeTags(in: text) { video, title in
                 let sameVideo = structured.filter { content[$0].preview?.youTubeVideo?.cover == video.cover }
                 let unused = sameVideo.filter { !usedPreviews.contains($0) }
@@ -135,9 +135,9 @@ extension ChatMarkdownPreprocessor {
                     return
                 }
                 guard emitted.insert(video.watch).inserted else { return }
-                previews.append(OChatMessageContent(
+                previews.append(AurotroneChatMessageContent(
                     type: "canvas",
-                    preview: OChatCanvasPreview(
+                    preview: AurotroneChatCanvasPreview(
                         kind: "canvas",
                         surface: "assistant_message",
                         render: "url",

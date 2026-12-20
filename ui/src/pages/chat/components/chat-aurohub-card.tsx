@@ -39,7 +39,7 @@ export function ChatAuroHubCard(props: ChatAuroHubCardProps) {
     }
   }
   return (
-    <o-chat-aurohub-card class="chat-aurohub-install">
+    <aurotrone-chat-aurohub-card class="chat-aurohub-install">
       <ChatLazyBoundary
         fallback={
           <Show when={props.recommendation}>
@@ -82,6 +82,6 @@ export function ChatAuroHubCard(props: ChatAuroHubCardProps) {
       >
         <CardBody {...props} onOpenListing={openListing} />
       </ChatLazyBoundary>
-    </o-chat-aurohub-card>
+    </aurotrone-chat-aurohub-card>
   );
 }

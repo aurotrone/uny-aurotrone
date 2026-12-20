@@ -10,7 +10,7 @@ import {
   readSessionIdentityEvidenceBatch,
   replaceSessionEntrySync,
 } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { runWithSqliteDatabaseAdmissionTurn } from "../infra/sqlite-database-admission-turn.js";
 import type { WorkerTaskPool } from "../infra/worker-task-pool.js";
 import type {
@@ -19,15 +19,15 @@ import type {
 } from "../infra/worker-task-pool.types.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  closeOAgentDatabasesAsync,
-} from "../state/o-agent-db-lifecycle.js";
-import * as registry from "../state/o-agent-db-registry-listing.js";
-import { drainAgentDatabaseResources } from "../state/o-agent-db-resources.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
-import { runOAgentWriteAdmission } from "../state/o-agent-write-admission.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  closeAurotroneAgentDatabasesAsync,
+} from "../state/aurotrone-agent-db-lifecycle.js";
+import * as registry from "../state/aurotrone-agent-db-registry-listing.js";
+import { drainAgentDatabaseResources } from "../state/aurotrone-agent-db-resources.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { runAurotroneAgentWriteAdmission } from "../state/aurotrone-agent-write-admission.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { withMockedPlatform } from "../test-utils/vitest-spies.js";
 import { createWorkerPlacementSessionEvidenceResolver as createResolver } from "./server-worker-placement-session-evidence.js";
 import { createWorkerSessionPlacementStore } from "./worker-environments/placement-store.js";
@@ -91,7 +91,7 @@ async function placement(
   sessionKey = `agent:${agentId}:${sessionId}`,
 ) {
   return await createWorkerSessionPlacementStore({
-    database: openOStateDatabase(),
+    database: openAurotroneStateDatabase(),
   }).startDispatch({ sessionId, sessionKey, agentId });
 }
 
@@ -119,8 +119,8 @@ function pauseRead(phase: "registry" | "inventory") {
     return resume.promise;
   };
   if (phase === "registry") {
-    const prepare = registry.prepareOAgentDatabaseRegistrySnapshotRead;
-    vi.spyOn(registry, "prepareOAgentDatabaseRegistrySnapshotRead").mockImplementationOnce(
+    const prepare = registry.prepareAurotroneAgentDatabaseRegistrySnapshotRead;
+    vi.spyOn(registry, "prepareAurotroneAgentDatabaseRegistrySnapshotRead").mockImplementationOnce(
       (...args) => {
         const prepared = prepare(...args);
         return {
@@ -156,14 +156,14 @@ async function resolveEvidence(subject: Awaited<ReturnType<typeof placement>>) {
   return (await createResolver([subject]))(subject);
 }
 
-function withState<T>(run: Parameters<typeof withOTestState<T>>[1]): Promise<T> {
-  return withOTestState({ scenario: "minimal" }, (state) => {
+function withState<T>(run: Parameters<typeof withAurotroneTestState<T>>[1]): Promise<T> {
+  return withAurotroneTestState({ scenario: "minimal" }, (state) => {
     setRuntimeConfigSnapshot({});
     return run(state);
   });
 }
 
-async function configuredPlacement(cfg: OConfig) {
+async function configuredPlacement(cfg: AurotroneConfig) {
   setRuntimeConfigSnapshot(cfg, cfg);
   return placement();
 }
@@ -189,9 +189,9 @@ it.for(["discovery", "identity"] as const)(
     withState(async () => {
       const subject = await placement();
       await writeMemorySession(subject);
-      const database = openOAgentDatabase({ agentId: "main" });
+      const database = openAurotroneAgentDatabase({ agentId: "main" });
       const databasePath = database.path;
-      await closeOAgentDatabasesAsync();
+      await closeAurotroneAgentDatabasesAsync();
       const entered = createDeferredCore();
       const release = createDeferredCore();
       const controller = new AbortController();
@@ -209,7 +209,7 @@ it.for(["discovery", "identity"] as const)(
         await withinTest(entered.promise, signal);
       } else {
         onReply("session-target-inventory", async () => {
-          writer = runOAgentWriteAdmission(
+          writer = runAurotroneAgentWriteAdmission(
             { agentId: "main", path: databasePath },
             holdWriter,
           );
@@ -239,13 +239,13 @@ it.each(["path", "root", "agent"] as const)(
     withState(async () => {
       const subject = await placement();
       writeSession(subject);
-      const database = openOAgentDatabase({ agentId: "main" });
+      const database = openAurotroneAgentDatabase({ agentId: "main" });
       const gate = pauseRead("inventory");
       await withDiscoveryPause(subject, gate, async (pending) => {
         if (selection === "path") {
-          await closeOAgentDatabaseByPathAsync(database.path, "main");
+          await closeAurotroneAgentDatabaseByPathAsync(database.path, "main");
         } else if (selection === "root") {
-          await closeOAgentDatabasesAsync(path.dirname(database.path));
+          await closeAurotroneAgentDatabasesAsync(path.dirname(database.path));
         } else {
           await drainAgentDatabaseResources({ agentId: "main" }, async () => {});
         }
@@ -262,7 +262,7 @@ it.each([false, true])(
     withState(async (state) => {
       const store = state.statePath("custom", "shared.json");
       const subject = await configuredPlacement({ session: { store } });
-      openOAgentDatabase({
+      openAurotroneAgentDatabase({
         agentId: "other",
         path: state.statePath("custom", "shared.sqlite"),
       });
@@ -271,7 +271,7 @@ it.each([false, true])(
         const suffix = state.statePath("custom", "shared.main.2.sqlite");
         writeSession({ ...subject, storePath: suffix });
         if (close) {
-          await closeOAgentDatabaseByPathAsync(suffix, "main");
+          await closeAurotroneAgentDatabaseByPathAsync(suffix, "main");
         }
         gate.resume();
         expect(await (await pending)(subject)).toBe(close ? "unknown" : "current");
@@ -282,7 +282,7 @@ it.each([false, true])(
 it("captures config, state directory and placement identity before discovery yields", () =>
   withState(async (state) => {
     const store = "captured.sqlite";
-    const cfg: OConfig = { session: { store } };
+    const cfg: AurotroneConfig = { session: { store } };
     const subject = await configuredPlacement(cfg);
     writeSession({ ...subject, storePath: state.statePath(store) });
     const gate = pauseRead("registry");
@@ -313,7 +313,7 @@ it.each(["evidence write", "settlement write", "alias retarget"] as const)(
     withState(async (state) => {
       const physical = state.statePath("physical.sqlite");
       const alias = state.statePath("alias.sqlite");
-      openOAgentDatabase({ agentId: "main", path: physical });
+      openAurotroneAgentDatabase({ agentId: "main", path: physical });
       fs.symlinkSync(physical, alias);
       const subject = await configuredPlacement({ session: { store: alias } });
       writeSession({ ...sessionIdentity("anchor"), storePath: physical });
@@ -370,7 +370,7 @@ it("transfers a Windows-normalized environment through inventory and evidence wo
     const normalized = withMockedPlatform("win32", () =>
       configEnv.cloneEnvWithPlatformSemantics({
         ...otherEnv,
-        O_State_Dir: AUROTRONE_STATE_DIR,
+        Aurotrone_State_Dir: AUROTRONE_STATE_DIR,
       }),
     );
     expect(() => structuredClone(normalized)).toThrow();
@@ -405,8 +405,8 @@ it("reads memory evidence after an in-process write completes during disk work",
 it("keeps the fixed physical owner and current precedence across canonical and malformed legacy rows", () =>
   withState(async (state) => {
     const store = state.statePath("shared.sqlite");
-    const database = openOAgentDatabase({ agentId: "main", path: store });
-    const cfg: OConfig = {
+    const database = openAurotroneAgentDatabase({ agentId: "main", path: store });
+    const cfg: AurotroneConfig = {
       agents: { entries: { ops: {} } },
       session: { store },
     };

@@ -4,12 +4,12 @@ import { afterEach, expect, it } from "vitest";
 import { isToolAllowed, resolveSandboxToolPolicyForAgent } from "../agents/sandbox/tool-policy.js";
 import { readConfigFileSnapshot } from "../config/config.js";
 import { findLegacyConfigIssues } from "../config/legacy.js";
-import { writeOConfig } from "../config/test-helpers.js";
-import type { OConfig } from "../config/types.o.js";
+import { writeAurotroneConfig } from "../config/test-helpers.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { readPersistedInstalledPluginIndexInstallRecordsAsync } from "../plugins/installed-plugin-index-records.js";
 import { seedInstalledPluginIndex } from "../plugins/test-helpers/installed-plugin-index.js";
 import { stageBundledPluginSourceRoot } from "../plugins/test-helpers/vitest-plugin-host-graph.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { getFreePort } from "../test-utils/ports.js";
 import {
@@ -18,7 +18,7 @@ import {
 } from "./doctor-config-flow.test-support.js";
 import { withDoctorConfigPreflightHome } from "./doctor-config-preflight.test-support.js";
 
-afterEach(() => closeOStateDatabaseForTest());
+afterEach(() => closeAurotroneStateDatabaseForTest());
 
 function withMigrationHome(run: (home: string) => Promise<void>, env: NodeJS.ProcessEnv = {}) {
   return withDoctorConfigPreflightHome((home) =>
@@ -42,7 +42,7 @@ async function runDoctor(configPath: string, repair?: boolean) {
 }
 
 async function writeFixture(home: string, config: unknown) {
-  const configPath = await writeOConfig(home, config);
+  const configPath = await writeAurotroneConfig(home, config);
   return { configPath, original: await fs.readFile(configPath, "utf8") };
 }
 
@@ -377,7 +377,7 @@ it.each([
       const tools = sandbox
         ? { sandbox: { tools: { allow: ["read", "message"], alsoAllow: [extra] } } }
         : { profile: "minimal" as const, allow: ["session_status", "exec"], alsoAllow: [extra] };
-      const raw: OConfig = {
+      const raw: AurotroneConfig = {
         gateway: { mode: "local", port: await getFreePort() },
         plugins: { enabled: false },
         tools: sandbox ? { sandbox: { tools: { alsoAllow: ["exec"] } } } : { alsoAllow: ["exec"] },
@@ -462,7 +462,7 @@ it.each<[string, NodeJS.ProcessEnv?]>([
           { config: { plugins: { enabled: false } } },
         );
       }
-      const configPath = await writeOConfig(home, {
+      const configPath = await writeAurotroneConfig(home, {
         ...(legacy
           ? { agents: { list: [{ id: "main", name: "Operator" }, { id: "helper" }] } }
           : {}),

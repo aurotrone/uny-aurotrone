@@ -35,8 +35,8 @@ function getChatRequestIdentityKey(identity: DeviceIdentity): Buffer {
     hkdfSync(
       "sha256",
       deriveCanonicalEd25519PrivateKeyRaw(identity.privateKeyPem),
-      "o.device-identity",
-      "o.chat.request.v1",
+      "aurotrone.device-identity",
+      "aurotrone.chat.request.v1",
       32,
     ),
   );

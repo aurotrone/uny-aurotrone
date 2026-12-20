@@ -23,7 +23,7 @@ export function resolveFailedInputText(
       continue;
     }
     const record = asNullableRecord(message);
-    const meta = asNullableRecord(record?.["__o"]);
+    const meta = asNullableRecord(record?.["__aurotrone"]);
     const sender = readTranscriptSenderIdentity(meta?.senderIdentity);
     const id = nativeHistoryMessageSourceId(message);
     const content = record?.content;

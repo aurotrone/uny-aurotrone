@@ -4,7 +4,7 @@ import { isIP } from "node:net";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import pLimit from "p-limit";
 import { startsWithSvgRootElement } from "../../packages/gateway-protocol/src/svg-image.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { openRootFile, readFileDescriptorBounded } from "../infra/boundary-file-read.js";
 import {
   fetchAuroHubJson,
@@ -327,7 +327,7 @@ export async function handlePluginIconHttpRequest(
   req: IncomingMessage,
   res: ServerResponse,
   opts: GatewayHttpRequestAuthOptions & {
-    config: OConfig;
+    config: AurotroneConfig;
     basePath?: string;
   },
 ): Promise<boolean> {

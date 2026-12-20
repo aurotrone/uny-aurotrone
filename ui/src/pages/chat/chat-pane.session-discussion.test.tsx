@@ -74,7 +74,7 @@ function createDiscussionPanelHarness(
         sourceGeneration: pane.connectionGeneration,
       });
       flush();
-      await container.querySelector("o-session-discussion")?.updateComplete;
+      await container.querySelector("aurotrone-session-discussion")?.updateComplete;
     },
     unmount() {
       view.unmount();
@@ -238,7 +238,7 @@ describe("chat pane session discussion", () => {
     expect(state.sidebarLayout.columns[0]?.panels[0]?.slot).toBe("discussion");
     expect(container.querySelector('[data-panel-slot="discussion"]')).not.toBeNull();
     expect(discussionRequests()).toHaveLength(1);
-    expect(container.querySelector("o-session-discussion")).toBeNull();
+    expect(container.querySelector("aurotrone-session-discussion")).toBeNull();
     expect(container.querySelector("a.session-link")).toBeNull();
     expect(container.querySelector(".callout.danger")).toBeNull();
     expect(pane.resolveSessionDiscussionAction()).toBeNull();

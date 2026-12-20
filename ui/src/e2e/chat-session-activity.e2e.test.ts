@@ -32,7 +32,7 @@ function delivery(
     ...turn("assistant", content, 1000 + seq),
     provenance: { ...provenance, sourceSessionKey: sessionKey },
     senderSession: { sessionKey, agentId: "main", ...(label ? { label } : {}) },
-    __o: {
+    __aurotrone: {
       id: "delivery-" + seq,
       seq,
       ...(provenance.kind === "inter_session" ? { runId: "run-" + seq } : {}),
@@ -114,7 +114,7 @@ suite.define(() => {
               {
                 ...turn("assistant", answerText, labeled ? 4000 : 3000),
                 phase: "final_answer",
-                __o: { id: "answer", seq: labels.length + 2, runId: "answer-run" },
+                __aurotrone: { id: "answer", seq: labels.length + 2, runId: "answer-run" },
               },
             ],
           );

@@ -5,7 +5,7 @@ import {
   getConfigResolutionFacts,
 } from "../config/resolution-facts.js";
 import type { GatewayAuthConfig, GatewayTailscaleConfig } from "../config/types.gateway.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   resolveGatewayPasswordSecretRefValue,
   resolveGatewayTokenSecretRefValue,
@@ -50,7 +50,7 @@ function findActiveGatewaySharedSecret(auth: ResolvedGatewayAuth): string {
 }
 
 function warnHooksTokenReuseGatewayAuth(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   auth: ResolvedGatewayAuth;
   warn?: (message: string) => void;
 }): void {
@@ -65,7 +65,7 @@ function warnHooksTokenReuseGatewayAuth(params: {
 }
 
 function hasGatewayTokenCandidate(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   authOverride?: GatewayAuthConfig;
 }): boolean {
@@ -84,7 +84,7 @@ function hasGatewayTokenCandidate(params: {
 }
 
 export async function ensureGatewayStartupAuth(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   authOverride?: GatewayAuthConfig;
   tailscaleOverride?: GatewayTailscaleConfig;
@@ -92,7 +92,7 @@ export async function ensureGatewayStartupAuth(params: {
   persist?: boolean;
   baseHash?: string;
 }): Promise<{
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   auth: ResolvedGatewayAuth;
   generatedToken?: string;
   persistedGeneratedToken: boolean;
@@ -187,7 +187,7 @@ export async function ensureGatewayStartupAuth(params: {
   }
 
   const generatedToken = crypto.randomBytes(24).toString("hex");
-  const nextCfg: OConfig = {
+  const nextCfg: AurotroneConfig = {
     ...params.cfg,
     gateway: {
       ...params.cfg.gateway,

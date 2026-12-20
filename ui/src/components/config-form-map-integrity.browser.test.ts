@@ -235,7 +235,7 @@ describe("config form map integrity", () => {
       expect(keyInput.value).toBe("primary");
 
       const draft = expectElement(
-        container.querySelector("o-config-form-collection-draft"),
+        container.querySelector("aurotrone-config-form-collection-draft"),
         "map draft",
       );
       clickButton(container, "Add");

@@ -14,7 +14,7 @@ const identity = (file) => {
 
 function admitActivation(root, generation) {
   const key = createHash("sha256").update(root).digest("hex").slice(0, 24);
-  const control = path.join(path.dirname(root), `.o.package-activation-${key}.control`);
+  const control = path.join(path.dirname(root), `.aurotrone.package-activation-${key}.control`);
   const journal = path.join(control, "operation.sqlite");
   const directory = fs.lstatSync(control, { bigint: true, throwIfNoEntry: false });
   if (!directory) {

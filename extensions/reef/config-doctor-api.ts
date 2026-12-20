@@ -1,7 +1,7 @@
-import type { ChannelDoctorLegacyConfigRule } from "o/plugin-sdk/channel-contract";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { defineStrayPluginEntryConfigMigration } from "o/plugin-sdk/runtime-doctor-migrations";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import type { ChannelDoctorLegacyConfigRule } from "aurotrone/plugin-sdk/channel-contract";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { defineStrayPluginEntryConfigMigration } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { ReefChannelConfigSchema } from "./src/config-schema.js";
 
 function hasRetiredReefPolicyConfig(value: unknown): boolean {
@@ -24,8 +24,8 @@ export const legacyConfigRules: ChannelDoctorLegacyConfigRule[] = [
   reefStrayEntryConfigMigration.legacyConfigRule,
 ];
 
-export function normalizeCompatibilityConfig({ cfg }: { cfg: OConfig }): {
-  config: OConfig;
+export function normalizeCompatibilityConfig({ cfg }: { cfg: AurotroneConfig }): {
+  config: AurotroneConfig;
   changes: string[];
 } {
   const reef = cfg.channels?.reef;

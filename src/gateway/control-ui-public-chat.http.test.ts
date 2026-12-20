@@ -48,7 +48,7 @@ function server(mode: "token" | "password" = "token") {
   const root = dirs.make("chat-deeplink-");
   fs.writeFileSync(
     path.join(root, "index.html"),
-    "<html><head></head><body><o-app></o-app></body></html>",
+    "<html><head></head><body><aurotrone-app></aurotrone-app></body></html>",
   );
   const created = createTestGatewayServer({
     resolvedAuth: { ...AUTH_TOKEN, mode, password: "test-password" },
@@ -138,8 +138,8 @@ describe("canonical anonymous HTTP entry", () => {
       fallbackAgentId: "main",
       basePath: "/control",
     });
-    expect(target.options.search).toContain("__oSessionKey=");
-    expect(target.options.search).toContain("__oComposerFocus=1");
+    expect(target.options.search).toContain("__aurotroneSessionKey=");
+    expect(target.options.search).toContain("__aurotroneComposerFocus=1");
     const instance = server();
     const response = await sendRequest(instance, {
       path: target.options.pathname + (target.options.search ?? ""),
@@ -147,16 +147,16 @@ describe("canonical anonymous HTTP entry", () => {
       remoteAddress: "192.168.1.25",
     });
     expect(response.res.statusCode).toBe(200);
-    expect(response.getBody()).toContain("<o-app>");
+    expect(response.getBody()).toContain("<aurotrone-app>");
     expect(resolveSession).not.toHaveBeenCalled();
     expect(reader).not.toHaveBeenCalled();
 
     const returnPath = target.options.pathname + (target.options.search ?? "");
-    const entry = `/control/__o__/session-entry?${new URLSearchParams({ path: returnPath })}`;
+    const entry = `/control/__aurotrone__/session-entry?${new URLSearchParams({ path: returnPath })}`;
     expect((await request(instance, entry + "&probe=1")).res.statusCode).toBe(401);
     const app = await request(instance, entry);
     expect(app.res.statusCode).toBe(200);
-    expect(app.getBody()).toContain("<o-app>");
+    expect(app.getBody()).toContain("<aurotrone-app>");
     expect(app.getBody()).toContain(JSON.stringify(returnPath));
     expect(resolveSession).not.toHaveBeenCalled();
     expect(reader).not.toHaveBeenCalled();
@@ -180,17 +180,17 @@ describe("canonical anonymous HTTP entry", () => {
       remoteAddress: "192.168.1.25",
     });
     expect(local.res.statusCode).toBe(200);
-    expect(local.getBody()).toContain("<o-app>");
+    expect(local.getBody()).toContain("<aurotrone-app>");
     expect(resolveSession).not.toHaveBeenCalled();
     const privateChat = await request(instance, requestPath);
     expect(privateChat.res.statusCode).toBe(404);
     expect(privateChat.getBody()).toContain('data-gateway-path="/control"');
     expect(privateChat.getBody()).not.toContain("Published answer");
-    const entry = `/control/__o__/session-entry?${new URLSearchParams({ path: requestPath })}`;
+    const entry = `/control/__aurotrone__/session-entry?${new URLSearchParams({ path: requestPath })}`;
     expect((await request(instance, `${entry}&probe=1`)).res.statusCode).toBe(401);
     const app = await request(instance, entry);
     expect(app.res.statusCode).toBe(200);
-    expect(app.getBody()).toContain("<o-app>");
+    expect(app.getBody()).toContain("<aurotrone-app>");
     expect(reader).not.toHaveBeenCalled();
   });
 
@@ -211,11 +211,11 @@ describe("canonical anonymous HTTP entry", () => {
     expect(privateChat.res.statusCode).toBe(404);
     expect(privateChat.getBody()).toContain('data-gateway-path="/control"');
     expect(privateChat.getBody()).not.toContain("Published answer");
-    const entry = `/control/__o__/session-entry?${new URLSearchParams({ path: recoveryPath })}`;
+    const entry = `/control/__aurotrone__/session-entry?${new URLSearchParams({ path: recoveryPath })}`;
     expect((await request(instance, `${entry}&probe=1`)).res.statusCode).toBe(401);
     const app = await request(instance, entry);
     expect(app.res.statusCode).toBe(200);
-    expect(app.getBody()).toContain("<o-app>");
+    expect(app.getBody()).toContain("<aurotrone-app>");
     expect(app.getBody()).toContain(JSON.stringify(recoveryPath));
     const nonSecureApp = await sendRequest(instance, {
       path: recoveryPath,
@@ -223,7 +223,7 @@ describe("canonical anonymous HTTP entry", () => {
       remoteAddress: "192.168.1.25",
     });
     expect(nonSecureApp.res.statusCode).toBe(200);
-    expect(nonSecureApp.getBody()).toContain("<o-app>");
+    expect(nonSecureApp.getBody()).toContain("<aurotrone-app>");
     expect(reader).not.toHaveBeenCalled();
   });
 
@@ -247,12 +247,12 @@ describe("canonical anonymous HTTP entry", () => {
       });
       expect(response.res.statusCode).toBe(404);
       expect(response.getBody()).toContain('data-gateway-path="/control"');
-      expect(response.getBody()).not.toContain("<o-app>");
-      const entry = `/control/__o__/session-entry?path=${encodeURIComponent(route)}`;
+      expect(response.getBody()).not.toContain("<aurotrone-app>");
+      const entry = `/control/__aurotrone__/session-entry?path=${encodeURIComponent(route)}`;
       expect((await request(instance, `${entry}&probe=1`)).res.statusCode).toBe(401);
       const app = await request(instance, entry);
       expect(app.res.statusCode).toBe(200);
-      expect(app.getBody()).toContain("<o-app>");
+      expect(app.getBody()).toContain("<aurotrone-app>");
       expect(app.getBody()).toContain(`history.replaceState(null,"","${route}"+location.hash)`);
     },
   );
@@ -274,7 +274,7 @@ describe("canonical anonymous HTTP entry", () => {
     const message = await request(instance, messagePath);
     expect(message.res.statusCode).toBe(200);
     expect(message.getBody()).toContain(encodeURIComponent(messagePath));
-    const entry = `/control/__o__/session-entry?${new URLSearchParams({ path: messagePath })}`;
+    const entry = `/control/__aurotrone__/session-entry?${new URLSearchParams({ path: messagePath })}`;
     const app = await request(instance, entry);
     expect(app.getBody()).toContain(JSON.stringify(messagePath));
   });
@@ -282,7 +282,7 @@ describe("canonical anonymous HTTP entry", () => {
   it("serves a bounded reader, ignores forged identity, and probes only the protected entry", async () => {
     const response = await request(server(), route, {
       "cf-access-authenticated-user-email": "forged@example.test",
-      "x-o-scopes": "operator.admin",
+      "x-aurotrone-scopes": "operator.admin",
     });
     expect(response.res.statusCode).toBe(200);
     expect(response.getBody()).toContain("Published answer");
@@ -293,10 +293,10 @@ describe("canonical anonymous HTTP entry", () => {
       'name="twitter:image:alt" content="Public launch notes · Aurotrone public session"',
     );
     expect(response.getBody()).toContain(
-      "/__o__/session-entry?path=%2Fcontrol%2Fchat%2Fmain%2Flaunch-",
+      "/__aurotrone__/session-entry?path=%2Fcontrol%2Fchat%2Fmain%2Flaunch-",
     );
     expect(response.getBody()).not.toMatch(
-      /o-app|new WebSocket|sessions.list|bootstrap-config/,
+      /aurotrone-app|new WebSocket|sessions.list|bootstrap-config/,
     );
     expect(resolveSession).toHaveBeenCalledWith(
       expect.objectContaining({ client: null, publicOnly: true }),

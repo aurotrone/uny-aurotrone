@@ -156,7 +156,7 @@ type AuroHubTemplateManifestSummary = {
   agent: { id: string; name?: string; description?: string };
   workspace: { bootstrapFiles: string[]; fileCount: number };
   packages: { skillCount: number; pluginCount: number };
-  profiles?: { count: number; hasO: boolean };
+  profiles?: { count: number; hasAurotrone: boolean };
   extensions?: { count: number };
   mcpServerCount: number;
   cronJobCount: number;

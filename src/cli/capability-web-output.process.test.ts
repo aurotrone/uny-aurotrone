@@ -19,7 +19,7 @@ describe.skipIf(process.platform === "win32")("web CLI failure output completion
     ["infer", "fetch", "--url", "https://example.invalid/failure"],
     ["capability", "search", "--query", "failure"],
   ])("drains %s web %s JSON before its failure exit", async (alias, action, flag, input) => {
-    const root = tempDirs.make("o-web-output-");
+    const root = tempDirs.make("aurotrone-web-output-");
     const pluginDir = path.join(root, "plugin");
     const workspace = path.join(root, "workspace");
     const tmp = path.join(root, "tmp");

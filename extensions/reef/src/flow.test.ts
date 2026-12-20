@@ -1,5 +1,5 @@
-import { PluginStateOperationInvalidatedError } from "o/plugin-sdk/plugin-state-runtime";
-import { createPluginRuntimeMock } from "o/plugin-sdk/plugin-test-runtime";
+import { PluginStateOperationInvalidatedError } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   canonicalBytes,

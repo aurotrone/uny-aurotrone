@@ -8,66 +8,66 @@ import { runSqliteReadOperationSync } from "../infra/sqlite-schema-facts.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { runInDetachedAsyncContext } from "../shared/detached-async-context.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
-import type { OAgentDatabaseOptions } from "./o-agent-db-contract.js";
+import type { AurotroneAgentDatabaseOptions } from "./aurotrone-agent-db-contract.js";
 import {
-  createOAgentDatabaseClaim,
-  isOAgentDatabasePathCurrent,
-  findOAgentDatabaseIdentity,
-} from "./o-agent-db-identity.js";
+  createAurotroneAgentDatabaseClaim,
+  isAurotroneAgentDatabasePathCurrent,
+  findAurotroneAgentDatabaseIdentity,
+} from "./aurotrone-agent-db-identity.js";
 import {
-  openOAgentDatabaseReadOnly,
-  readOAgentDatabase,
-  readOAgentDatabaseSnapshot,
-  withFreshOAgentDatabaseReadOnly,
-  type OAgentDatabaseReadOnlyResult,
-  type OAgentReadOnlyDatabase,
-  type OAgentReadOnlyDatabaseHandle,
-} from "./o-agent-db-readonly-open.js";
-import { registerOAgentDatabaseSyncResource } from "./o-agent-db-resources.js";
-import { assertAgentDatabaseTerminalOpenAllowed } from "./o-agent-db-terminal.js";
+  openAurotroneAgentDatabaseReadOnly,
+  readAurotroneAgentDatabase,
+  readAurotroneAgentDatabaseSnapshot,
+  withFreshAurotroneAgentDatabaseReadOnly,
+  type AurotroneAgentDatabaseReadOnlyResult,
+  type AurotroneAgentReadOnlyDatabase,
+  type AurotroneAgentReadOnlyDatabaseHandle,
+} from "./aurotrone-agent-db-readonly-open.js";
+import { registerAurotroneAgentDatabaseSyncResource } from "./aurotrone-agent-db-resources.js";
+import { assertAgentDatabaseTerminalOpenAllowed } from "./aurotrone-agent-db-terminal.js";
 import {
-  adoptOAgentDatabaseValidation,
-  getOAgentDatabaseValidation,
-  type OAgentDatabaseReadValidation,
-} from "./o-agent-db-validation-cache.js";
-import { describeAgentDatabaseValidationMismatch } from "./o-agent-db-validation-facts.js";
-import { observeODatabaseMaintenanceResource } from "./o-state-db-async-lifecycle.js";
+  adoptAurotroneAgentDatabaseValidation,
+  getAurotroneAgentDatabaseValidation,
+  type AurotroneAgentDatabaseReadValidation,
+} from "./aurotrone-agent-db-validation-cache.js";
+import { describeAgentDatabaseValidationMismatch } from "./aurotrone-agent-db-validation-facts.js";
+import { observeAurotroneDatabaseMaintenanceResource } from "./aurotrone-state-db-async-lifecycle.js";
 
-export type OAgentDatabaseReadOnlyBehavior = {
+export type AurotroneAgentDatabaseReadOnlyBehavior = {
   allowExtension?: boolean;
   snapshot?: boolean;
 };
 
-type ReadTarget = OAgentDatabaseOptions & { agentId: string; path: string };
+type ReadTarget = AurotroneAgentDatabaseOptions & { agentId: string; path: string };
 type ReadScopeTarget = {
   agentId: string;
   path: string;
-  validation?: OAgentDatabaseReadValidation;
+  validation?: AurotroneAgentDatabaseReadValidation;
   assertSourceCurrent?: () => void;
 };
-type SnapshotHold = { database?: OAgentReadOnlyDatabaseHandle; end?: () => void };
+type SnapshotHold = { database?: AurotroneAgentReadOnlyDatabaseHandle; end?: () => void };
 const readOnlyScope = resolveGlobalSingleton(
-  Symbol.for("o.agentDatabaseReadOnlyScopeStorage"),
+  Symbol.for("aurotrone.agentDatabaseReadOnlyScopeStorage"),
   () =>
     new AsyncLocalStorage<{
-      scope: OAgentDatabaseReadOnlyScope;
+      scope: AurotroneAgentDatabaseReadOnlyScope;
       target: ReadScopeTarget;
     }>(),
 );
 const log = createSubsystemLogger("state/agent-db");
 type ReadOnlyScopes = {
-  paths: Map<string, OAgentDatabaseReadOnlyScope>;
-  active: Set<OAgentDatabaseReadOnlyScope>;
+  paths: Map<string, AurotroneAgentDatabaseReadOnlyScope>;
+  active: Set<AurotroneAgentDatabaseReadOnlyScope>;
   unregisterExit?: () => void;
 };
 const retainedScopes = resolveGlobalSingleton<ReadOnlyScopes>(
-  Symbol.for("o.agentDatabaseReadOnlyScopes"),
+  Symbol.for("aurotrone.agentDatabaseReadOnlyScopes"),
   () => ({ paths: new Map(), active: new Set() }),
 );
 
-export class OAgentDatabaseReadOnlyScope {
-  private database?: OAgentReadOnlyDatabaseHandle;
-  private retainedValidation?: OAgentDatabaseReadValidation;
+export class AurotroneAgentDatabaseReadOnlyScope {
+  private database?: AurotroneAgentReadOnlyDatabaseHandle;
+  private retainedValidation?: AurotroneAgentDatabaseReadValidation;
   private target?: ReadScopeTarget;
   private idleTimer?: ReturnType<typeof setTimeout>;
   private unregisterResource?: () => void;
@@ -86,7 +86,7 @@ export class OAgentDatabaseReadOnlyScope {
   ): void {
     if (
       this.database &&
-      findOAgentDatabaseIdentity(this.database)?.identity === databaseIdentity
+      findAurotroneAgentDatabaseIdentity(this.database)?.identity === databaseIdentity
     ) {
       invalidate(this.database.db);
     }
@@ -191,15 +191,15 @@ export class OAgentDatabaseReadOnlyScope {
     }
   }
 
-  private acquire(options: OAgentDatabaseOptions) {
-    const finish = (database: OAgentReadOnlyDatabaseHandle) => {
+  private acquire(options: AurotroneAgentDatabaseOptions) {
+    const finish = (database: AurotroneAgentReadOnlyDatabaseHandle) => {
       const requestedAgentId = normalizeAgentId(options.agentId);
       if (database.agentId !== requestedAgentId) {
         throw new Error(
           `Aurotrone agent database ${database.path} belongs to agent ${database.agentId}; requested agent ${requestedAgentId}.`,
         );
       }
-      observeODatabaseMaintenanceResource(this.unregisterResource);
+      observeAurotroneDatabaseMaintenanceResource(this.unregisterResource);
       this.touch();
       return { found: true, database } as const;
     };
@@ -207,7 +207,7 @@ export class OAgentDatabaseReadOnlyScope {
       this.database &&
       ((this.retainedValidation &&
         Atomics.load(new Int32Array(this.retainedValidation.valid), 0) !== 1) ||
-        !isOAgentDatabasePathCurrent(this.database))
+        !isAurotroneAgentDatabasePathCurrent(this.database))
     ) {
       this.discardConnection();
     }
@@ -215,7 +215,7 @@ export class OAgentDatabaseReadOnlyScope {
       assertAgentDatabaseTerminalOpenAllowed(this.database.path);
     }
     if (!this.database) {
-      const opened = openOAgentDatabaseReadOnly(options);
+      const opened = openAurotroneAgentDatabaseReadOnly(options);
       if (!opened.found) {
         this.discardConnection();
         return opened;
@@ -223,7 +223,7 @@ export class OAgentDatabaseReadOnlyScope {
       this.database = opened.database;
       this.target = { ...this.target, agentId: this.database.agentId, path: this.database.path };
       try {
-        this.unregisterResource = registerOAgentDatabaseSyncResource({
+        this.unregisterResource = registerAurotroneAgentDatabaseSyncResource({
           agentId: this.target.agentId,
           path: this.target.path,
           revoke: () => this.close(),
@@ -245,16 +245,16 @@ export class OAgentDatabaseReadOnlyScope {
     }
     const database = this.database;
     const validation = this.requestTarget()?.validation;
-    if (validation && !adoptOAgentDatabaseValidation(database, validation)) {
+    if (validation && !adoptAurotroneAgentDatabaseValidation(database, validation)) {
       throw new Error(
         `Session reader validation does not match its current physical owner: ${describeAgentDatabaseValidationMismatch(database, validation)}`,
       );
     }
-    this.retainedValidation ??= getOAgentDatabaseValidation(database);
+    this.retainedValidation ??= getAurotroneAgentDatabaseValidation(database);
     return finish(database);
   }
 
-  private releaseBorrow(database: OAgentReadOnlyDatabaseHandle): void {
+  private releaseBorrow(database: AurotroneAgentReadOnlyDatabaseHandle): void {
     if (this.database !== database) {
       return;
     }
@@ -274,11 +274,11 @@ export class OAgentDatabaseReadOnlyScope {
     }
   }
 
-  retain(options: OAgentDatabaseOptions) {
+  retain(options: AurotroneAgentDatabaseOptions) {
     this.requestTarget()?.assertSourceCurrent?.();
     const opened =
       this.database?.db.isOpen && this.database.db.isTransaction
-        ? openOAgentDatabaseReadOnly(options)
+        ? openAurotroneAgentDatabaseReadOnly(options)
         : this.acquire(options);
     if (!opened.found) {
       return opened;
@@ -291,7 +291,7 @@ export class OAgentDatabaseReadOnlyScope {
     return {
       found: true,
       database,
-      claim: createOAgentDatabaseClaim(database, () => {
+      claim: createAurotroneAgentDatabaseClaim(database, () => {
         if (shared) {
           this.releaseBorrow(database);
         } else {
@@ -302,10 +302,10 @@ export class OAgentDatabaseReadOnlyScope {
   }
 
   read<T>(
-    operation: (database: OAgentReadOnlyDatabase) => T,
-    options: OAgentDatabaseOptions,
-    behavior: OAgentDatabaseReadOnlyBehavior = {},
-  ): OAgentDatabaseReadOnlyResult<T> {
+    operation: (database: AurotroneAgentReadOnlyDatabase) => T,
+    options: AurotroneAgentDatabaseOptions,
+    behavior: AurotroneAgentDatabaseReadOnlyBehavior = {},
+  ): AurotroneAgentDatabaseReadOnlyResult<T> {
     this.requestTarget()?.assertSourceCurrent?.();
     const hold = this.snapshotHold;
     if (
@@ -313,7 +313,7 @@ export class OAgentDatabaseReadOnlyScope {
       this.database.db.isTransaction &&
       hold?.database !== this.database
     ) {
-      return withFreshOAgentDatabaseReadOnly(operation, options, behavior);
+      return withFreshAurotroneAgentDatabaseReadOnly(operation, options, behavior);
     }
     const opened = this.acquire(options);
     if (!opened.found) {
@@ -329,9 +329,9 @@ export class OAgentDatabaseReadOnlyScope {
         this.borrowers++;
       }
       return behavior.snapshot
-        ? readOAgentDatabaseSnapshot(database, operation)
+        ? readAurotroneAgentDatabaseSnapshot(database, operation)
         : runSqliteReadOperationSync(database.db, () =>
-            readOAgentDatabase(database, operation),
+            readAurotroneAgentDatabase(database, operation),
           );
     } catch (error) {
       if (hold?.database === database) {
@@ -347,17 +347,17 @@ export class OAgentDatabaseReadOnlyScope {
   }
 }
 
-function cachedScope(options: ReadTarget): OAgentDatabaseReadOnlyScope {
+function cachedScope(options: ReadTarget): AurotroneAgentDatabaseReadOnlyScope {
   let scope = retainedScopes.paths.get(options.path);
   if (!scope) {
-    scope = new OAgentDatabaseReadOnlyScope(true);
+    scope = new AurotroneAgentDatabaseReadOnlyScope(true);
     scope.run(options, () => {});
     retainedScopes.paths.set(options.path, scope);
   }
   return scope;
 }
 
-export function invalidateOAgentReadOnlyProjections(
+export function invalidateAurotroneAgentReadOnlyProjections(
   databaseIdentity: string,
   invalidate: (database: EngineConnection) => void,
 ): void {
@@ -366,39 +366,39 @@ export function invalidateOAgentReadOnlyProjections(
   }
 }
 
-export function closeIdleOAgentDatabaseReadOnly(pathname: string): void {
+export function closeIdleAurotroneAgentDatabaseReadOnly(pathname: string): void {
   retainedScopes.paths.get(pathname)?.closeIfIdle();
 }
 
-export function getMatchingOAgentDatabaseReadOnlyScope(
+export function getMatchingAurotroneAgentDatabaseReadOnlyScope(
   agentId: string,
   pathname: string,
-): OAgentDatabaseReadOnlyScope | undefined {
+): AurotroneAgentDatabaseReadOnlyScope | undefined {
   const scope = readOnlyScope.getStore()?.scope;
   return scope?.matches(agentId, pathname) ? scope : undefined;
 }
 
-export function retainCachedOAgentDatabaseReadOnly(options: ReadTarget) {
+export function retainCachedAurotroneAgentDatabaseReadOnly(options: ReadTarget) {
   return (
-    getMatchingOAgentDatabaseReadOnlyScope(options.agentId, options.path) ??
+    getMatchingAurotroneAgentDatabaseReadOnlyScope(options.agentId, options.path) ??
     cachedScope(options)
   ).retain(options);
 }
 
-export function runInScopedOAgentReadSnapshot<T>(operation: () => Promise<T>): Promise<T> {
+export function runInScopedAurotroneAgentReadSnapshot<T>(operation: () => Promise<T>): Promise<T> {
   return readOnlyScope.getStore()?.scope.runInSnapshot(operation) ?? operation();
 }
 
-export function withScopedOAgentDatabaseReadOnly<T>(
-  operation: (database: OAgentReadOnlyDatabase) => T,
+export function withScopedAurotroneAgentDatabaseReadOnly<T>(
+  operation: (database: AurotroneAgentReadOnlyDatabase) => T,
   options: ReadTarget,
-  behavior: OAgentDatabaseReadOnlyBehavior = {},
-): OAgentDatabaseReadOnlyResult<T> {
+  behavior: AurotroneAgentDatabaseReadOnlyBehavior = {},
+): AurotroneAgentDatabaseReadOnlyResult<T> {
   if (behavior.allowExtension) {
-    return withFreshOAgentDatabaseReadOnly(operation, options, behavior);
+    return withFreshAurotroneAgentDatabaseReadOnly(operation, options, behavior);
   }
   return (
-    getMatchingOAgentDatabaseReadOnlyScope(options.agentId, options.path) ??
+    getMatchingAurotroneAgentDatabaseReadOnlyScope(options.agentId, options.path) ??
     cachedScope(options)
   ).read(operation, options, behavior);
 }

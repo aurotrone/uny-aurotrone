@@ -1,24 +1,24 @@
 import { expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { baseUrlTextInput, defineTokenCredential } from "./setup-credential.js";
 
 type DemoConfig = { token?: unknown; tokenFile?: string; baseUrl?: string };
 
 const context = (config: DemoConfig) => ({
-  cfg: { channels: { demo: config } } as OConfig,
+  cfg: { channels: { demo: config } } as AurotroneConfig,
   accountId: "default",
   credentialValues: {},
 });
-function resolveDemoAccount({ cfg }: { cfg: OConfig }) {
+function resolveDemoAccount({ cfg }: { cfg: AurotroneConfig }) {
   const config = (cfg.channels?.demo ?? {}) as DemoConfig;
   return { config, token: typeof config.token === "string" ? config.token : undefined };
 }
 
 function patchDemoConfig(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   patch: Record<string, unknown>;
   clearFields?: string[];
-}): OConfig {
+}): AurotroneConfig {
   const { cfg, patch, clearFields = [] } = params;
   const current = { ...((cfg.channels?.demo ?? {}) as Record<string, unknown>) };
   clearFields.forEach((field) => delete current[field]);

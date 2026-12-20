@@ -68,7 +68,7 @@ async function openLibraryAction(page: Page, name: "Create skill" | "Import skil
 }
 
 async function expectLibraryDialogOpen(page: Page) {
-  const dialog = page.locator("o-modal-dialog dialog");
+  const dialog = page.locator("aurotrone-modal-dialog dialog");
   await dialog.evaluate(async (element) => {
     await Promise.allSettled(element.getAnimations().map((animation) => animation.finished));
     await new Promise<void>((resolve) => {
@@ -83,7 +83,7 @@ async function expectSkillNameValidation(page: Page) {
   const input = page.getByLabel("Skill name", { exact: true });
   await input.hover();
   await page
-    .locator("o-tooltip[open] .tooltip-content")
+    .locator("aurotrone-tooltip[open] .tooltip-content")
     .getByText("Use 1–63 lowercase letters, digits, or hyphens; start with a letter or digit.", {
       exact: true,
     })
@@ -249,7 +249,7 @@ suite.define(() => {
       await page.getByRole("button", { name: "Close", exact: true }).click();
       await answerConfirmModal(page, "Discard your unsaved skill changes?", "Discard");
       await openLibraryAction(page, "Import skill");
-      const importer = page.locator("o-modal-dialog");
+      const importer = page.locator("aurotrone-modal-dialog");
       await importer.getByLabel("Skill name", { exact: true }).waitFor();
       expect(await importer.getByLabel("Skill name", { exact: true }).inputValue()).toBe("");
       expect(await importer.getByRole("alert").allTextContents()).toEqual([]);
@@ -280,7 +280,7 @@ suite.define(() => {
       await importer.getByRole("button", { name: "Close", exact: true }).click();
       await openLibraryAction(page, "Create skill");
       expect(await page.getByLabel("SKILL.md", { exact: true }).inputValue()).toBe("");
-      expect(await page.locator("o-modal-dialog").getByRole("alert").count()).toBe(0);
+      expect(await page.locator("aurotrone-modal-dialog").getByRole("alert").count()).toBe(0);
       await page.getByRole("button", { name: "Close", exact: true }).click();
       await page.getByRole("button", { name: /release-notes Draft concise/u }).click();
       await expect
@@ -392,7 +392,7 @@ suite.define(() => {
       await fileChooser.setFiles(selectedFiles);
       await page.getByText("2 files · SKILL.md, notes.txt", { exact: true }).waitFor();
       const importSkill = page
-        .locator("o-modal-dialog")
+        .locator("aurotrone-modal-dialog")
         .getByRole("button", { name: "Import skill", exact: true });
       await page.getByRole("button", { name: "Clear", exact: true }).click();
       expect(await importSkill.isDisabled()).toBe(true);
@@ -427,7 +427,7 @@ suite.define(() => {
       expect(await page.getByRole("button", { name: "Save skill", exact: true }).count()).toBe(0);
       expect(await page.getByLabel("Executable supporting file").count()).toBe(0);
       await page.getByRole("button", { name: "Close", exact: true }).click();
-      await page.locator("o-modal-dialog").waitFor({ state: "detached" });
+      await page.locator("aurotrone-modal-dialog").waitFor({ state: "detached" });
       await page.getByRole("button", { name: /support-triage Turn a support report/u }).click();
       await page
         .getByText(`Team · revision ${team.entry.revision.slice(0, 8)}`, { exact: true })
@@ -474,7 +474,7 @@ suite.define(() => {
       expect(await gateway.getRequests("skills.library.upload")).toHaveLength(0);
       await gateway.deferNext("skills.library.upload");
       await page
-        .locator("o-modal-dialog")
+        .locator("aurotrone-modal-dialog")
         .getByRole("button", { name: "Import skill", exact: true })
         .click();
       await gateway.waitForRequest("skills.library.upload");

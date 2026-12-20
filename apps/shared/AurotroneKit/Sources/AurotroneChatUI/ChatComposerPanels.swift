@@ -3,9 +3,9 @@ import SwiftUI
 /// Connects the composer to its floating panels: reports the composer's frame, closes the panels when the
 /// draft is focused or typed into, and gives focus back after a pick. A no-op off the phone.
 struct ChatComposerPanelBridge: ViewModifier {
-    let composer: OChatComposer
+    let composer: AurotroneChatComposer
     #if os(iOS)
-    @Environment(\.AurotroneChatComposerPanels) private var panels
+    @Environment(\.openAuroChatComposerPanels) private var panels
     #endif
 
     func body(content: Content) -> some View {
@@ -32,7 +32,7 @@ struct ChatComposerPanelBridge: ViewModifier {
 /// Closes the panels when something takes the space above the composer, such as an approval card.
 struct ChatComposerPanelsYield: ViewModifier {
     #if os(iOS)
-    @Environment(\.AurotroneChatComposerPanels) private var panels
+    @Environment(\.openAuroChatComposerPanels) private var panels
     #endif
 
     func body(content: Content) -> some View {
@@ -126,27 +126,27 @@ final class ChatComposerPanelController {
 }
 
 extension EnvironmentValues {
-    @Entry var AurotroneChatComposerPanels: ChatComposerPanelController?
+    @Entry var openAuroChatComposerPanels: ChatComposerPanelController?
 }
 
 extension View {
     /// Presents the phone composer's model picker sheet and floats its effort bar over this chat.
-    public func AurotroneChatComposerPanels(viewModel: OChatViewModel) -> some View {
+    public func openAuroChatComposerPanels(viewModel: AurotroneChatViewModel) -> some View {
         self.modifier(ChatComposerPanelHost(viewModel: viewModel))
     }
 }
 
 /// Hosts the composer's panels: the model picker as a system sheet and the effort bar above the composer.
 struct ChatComposerPanelHost: ViewModifier {
-    let viewModel: OChatViewModel
+    let viewModel: AurotroneChatViewModel
 
     @State private var controller = ChatComposerPanelController()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.AurotroneToastPresenter) private var toastPresenter
+    @Environment(\.openAuroToastPresenter) private var toastPresenter
 
     func body(content: Content) -> some View {
         content
-            .environment(\.AurotroneChatComposerPanels, self.controller)
+            .environment(\.openAuroChatComposerPanels, self.controller)
             .overlay {
                 GeometryReader { proxy in
                     if self.controller.panel == .effort, let composer = self.controller.composerFrame {
@@ -170,7 +170,7 @@ struct ChatComposerPanelHost: ViewModifier {
                             self.viewModel.composerModelAvailabilityMessage != nil,
                         onPick: { self.controller.dismiss() },
                         onClose: { self.controller.dismiss() })
-                        .AurotroneSheetHeaderEdge()
+                        .openAuroSheetHeaderEdge()
                         // A tap outside or a swipe sets the binding only once the sheet is gone.
                         .background(SheetWillDismissReporter { self.controller.pickerWillLeave() })
                 })
@@ -235,7 +235,7 @@ struct ChatComposerPanelButton<Label: View>: View {
     let panel: ChatComposerPanel
     let isFocused: Bool
     @ViewBuilder let label: () -> Label
-    @Environment(\.AurotroneChatComposerPanels) private var panels
+    @Environment(\.openAuroChatComposerPanels) private var panels
     @AccessibilityFocusState private var hasVoiceOverFocus: Bool
 
     var body: some View {
@@ -264,7 +264,7 @@ struct ChatComposerPanelButton<Label: View>: View {
 struct ChatComposerPanelExpansion<Content: View>: View {
     let isFocused: Bool
     @ViewBuilder let content: (_ expanded: Bool) -> Content
-    @Environment(\.AurotroneChatComposerPanels) private var panels
+    @Environment(\.openAuroChatComposerPanels) private var panels
 
     var body: some View {
         self.content(self.isFocused || self.panels?.panel != nil)

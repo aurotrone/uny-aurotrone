@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
 import { dedupeByKey } from "../shared/dedupe-by-key.js";
 import type {
@@ -55,7 +55,7 @@ export function resolveLogicalModelCatalogEntryState(params: {
 }
 
 type LogicalModelCatalogParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   catalog: ModelCatalogEntry[];
   defaultProvider: string;
   defaultModel?: string | ModelRef;

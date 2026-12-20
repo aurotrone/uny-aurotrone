@@ -38,11 +38,11 @@ type VoiceChange = {
 };
 
 const sessions = resolveGlobalMap<string, VoiceSession>(
-  Symbol.for("o.talkVoiceSelections"),
+  Symbol.for("aurotrone.talkVoiceSelections"),
   "close-and-restart",
 );
 const changes = resolveGlobalMap<string, VoiceChange>(
-  Symbol.for("o.talkVoiceChanges"),
+  Symbol.for("aurotrone.talkVoiceChanges"),
   (pending) => {
     for (const change of pending.values()) {
       cancelChange(change, new Error("Gateway closed during voice change"));

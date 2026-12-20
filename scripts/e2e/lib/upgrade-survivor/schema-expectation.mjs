@@ -42,12 +42,12 @@ function readContentVersion(database, kind, published) {
 }
 
 function readSchemas(stateDir) {
-  const paths = [{ kind: "state", relative: "state/o.sqlite" }];
+  const paths = [{ kind: "state", relative: "state/aurotrone.sqlite" }];
   const agentsDir = path.join(stateDir, "agents");
   if (fs.existsSync(agentsDir)) {
     for (const agent of fs.readdirSync(agentsDir, { withFileTypes: true })) {
       if (agent.isDirectory()) {
-        const relative = `agents/${agent.name}/agent/o-agent.sqlite`;
+        const relative = `agents/${agent.name}/agent/aurotrone-agent.sqlite`;
         if (fs.existsSync(path.join(stateDir, relative))) {
           paths.push({ kind: "agent", relative });
         }
@@ -118,10 +118,10 @@ function prepareDoctorWitness(snapshotFile, captureFile) {
   const snapshot = readJson(snapshotFile);
   assert.equal(snapshot.baselineVersion, "2026.9.2", "schema witness requires the tagged baseline");
   assert(/^[a-f0-9]{40}$/u.test(snapshot.sourceSha), "schema witness requires the selected source");
-  const databasePath = path.join(snapshot.stateDir, "state/o.sqlite");
+  const databasePath = path.join(snapshot.stateDir, "state/aurotrone.sqlite");
   const observation = observeDeferredSchema(databasePath);
   const baselinePublishedVersion = snapshot.databases.find(
-    (database) => database.relative === "state/o.sqlite",
+    (database) => database.relative === "state/aurotrone.sqlite",
   )?.userVersion;
   const { userVersion, metadataVersion, contentVersion } = observation.schema;
   const status =
@@ -154,7 +154,7 @@ function assertDoctorWitness(captureFile, exitCode, reportFile, proofFile) {
   const capture = readJson(captureFile);
   const proof = {
     status: capture.status,
-    relativePath: "state/o.sqlite",
+    relativePath: "state/aurotrone.sqlite",
     baselineVersion: capture.baselineVersion,
     candidateVersion: capture.candidateVersion,
     candidateSha256: capture.candidateSha256,
@@ -332,14 +332,14 @@ function readSeededAgents(stateDir, configFile, artifactRoot) {
     const runtimeDir = path.join(agentRoot, "agent");
     if (fs.existsSync(runtimeDir)) {
       for (const entry of fs.readdirSync(runtimeDir, { withFileTypes: true })) {
-        if (!entry.name.startsWith("o-agent.sqlite")) {
+        if (!entry.name.startsWith("aurotrone-agent.sqlite")) {
           continue;
         }
         assert(entry.isFile(), `non-file baseline SQLite specimen: ${entry.name}`);
         files.push({ relative: `agents/${agentId}/agent/${entry.name}`, kind: "sqlite-runtime" });
       }
     }
-    const databaseRelative = `agents/${agentId}/agent/o-agent.sqlite`;
+    const databaseRelative = `agents/${agentId}/agent/aurotrone-agent.sqlite`;
     return {
       agentId,
       databaseRelative,
@@ -484,14 +484,14 @@ function prepare(baselineVersion, candidateTarball, stateDir, snapshotFile, conf
   for (const kind of ["state", "agent"]) {
     assert(
       Number.isInteger(manifest.aurotrone?.schemaVersions?.[kind]) &&
-        manifest.o.schemaVersions[kind] >= 0,
+        manifest.aurotrone.schemaVersions[kind] >= 0,
       `candidate package is missing its ${kind} schema version`,
     );
   }
   const snapshot = {
     baselineVersion,
     candidateVersion: manifest.version,
-    candidateSchemaVersions: manifest.o.schemaVersions,
+    candidateSchemaVersions: manifest.aurotrone.schemaVersions,
     candidateSha256: hashFile(candidateTarball.replace(/^file:/u, ""), 1024 * 1024),
     sourceSha: process.env.AUROTRONE_DOCKER_E2E_SELECTED_SHA ?? null,
     stateDir,

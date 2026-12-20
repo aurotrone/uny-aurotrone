@@ -15,9 +15,9 @@ import * as hostMemory from "../infra/host-memory.js";
 import { loadAndActivateRootPluginRegistry } from "../plugins/loader.js";
 import { clearActivePluginRegistry } from "../plugins/runtime.js";
 import {
-  type OTestState,
-  withOTestState,
-} from "../test-utils/o-test-state.js";
+  type AurotroneTestState,
+  withAurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { prepareSystemAgentRunAdmission } from "./admitted-run-context.js";
 import { runEmbeddedAgent } from "./embedded-agent-runner.js";
 import { cacheRunnerConfig, providerResponse } from "./embedded-agent-runner.wire.test-support.js";
@@ -46,7 +46,7 @@ const maxTokens = 731;
 const minute = 60_000;
 const beforeMidnight = Date.parse("2026-12-16T23:50:00Z");
 
-function idleConfig(state: OTestState, promptHook = "") {
+function idleConfig(state: AurotroneTestState, promptHook = "") {
   const pluginId = "idle-proof";
   const plugin = writeTempPlugin({
     dir: state.path("plugins"),
@@ -90,7 +90,7 @@ it.for(["valid", "malformed", "restored-cold", "restored-warm", "code-mode", "re
   "uses only warm forks for a %s idle checkpoint and commits only accepted work after expiry",
   { timeout: 180_000 },
   async (reply, { signal }) => {
-    await withOTestState(
+    await withAurotroneTestState(
       {
         label: "idle-prefix",
         env: { ANTHROPIC_API_KEY: undefined, ANTHROPIC_AUTH_TOKEN: undefined },
@@ -111,7 +111,7 @@ it.for(["valid", "malformed", "restored-cold", "restored-warm", "code-mode", "re
           agentId: "main",
           sessionId,
           sessionKey,
-          storePath: path.join(state.agentDir(), "o-agent.sqlite"),
+          storePath: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
         });
         const key = promptCacheKeepWarmCandidateKey(target.agentId, sessionKey);
         const host = getAiTransportHost();
@@ -358,7 +358,7 @@ it(
   "uses the foreground replacement in the overflow checkpoint before retrying",
   { timeout: 120_000 },
   async ({ signal }) => {
-    await withOTestState(
+    await withAurotroneTestState(
       {
         label: "overflow-hook",
         env: { ANTHROPIC_API_KEY: undefined, ANTHROPIC_AUTH_TOKEN: undefined },

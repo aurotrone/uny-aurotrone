@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../runtime-api.js";
+import type { AurotroneConfig } from "../runtime-api.js";
 import { resolveMattermostGroupRequireMention } from "./group-mentions.js";
 
 describe("resolveMattermostGroupRequireMention", () => {
   it("defaults to requiring mention when no override is configured", () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       channels: {
         mattermost: {},
       },
@@ -15,7 +15,7 @@ describe("resolveMattermostGroupRequireMention", () => {
   });
 
   it("lets groups config beat chatmode and chatmode beat the final default", () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       channels: {
         mattermost: {
           chatmode: "onmessage",
@@ -35,7 +35,7 @@ describe("resolveMattermostGroupRequireMention", () => {
   });
 
   it("prefers an explicit runtime override when provided", () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       channels: {
         mattermost: {
           chatmode: "oncall",

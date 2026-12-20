@@ -9,7 +9,7 @@ import { resolveSqliteDatabaseFilePath } from "../../infra/sqlite-database-admis
 import { createUpdateRun, finishUpdateRun } from "../../infra/update-run-ledger.js";
 import * as childCommands from "../../process/exec-runner.js";
 import { defaultRuntime } from "../../runtime.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/o-state-db-contract.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-state-db-contract.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { createCommandResult as processResult } from "../../test-utils/npm-spec-install-test-helpers.js";
 import { expectNoCalls } from "../daemon-cli/lifecycle-assertions.test-support.js";
@@ -136,7 +136,7 @@ export async function expectMigratedPackageFinalization(
   }
   let candidateRow: unknown;
   const oldRuntimeOpens: string[] = [];
-  const databasePath = path.join(env.AUROTRONE_STATE_DIR, "state", "o.sqlite");
+  const databasePath = path.join(env.AUROTRONE_STATE_DIR, "state", "aurotrone.sqlite");
   const readCandidateRow = () => readMigratedUpdateRunRow(databasePath, run.runId);
   if (completion) {
     complete.mockImplementation(async (...args) => {

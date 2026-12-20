@@ -1,7 +1,7 @@
-import "o/plugin-sdk/compiled-subprocess-testing";
-import type { SpeechSynthesisRequest } from "o/plugin-sdk/speech-core";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { withServer } from "o/plugin-sdk/test-env";
+import "aurotrone/plugin-sdk/compiled-subprocess-testing";
+import type { SpeechSynthesisRequest } from "aurotrone/plugin-sdk/speech-core";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildOpenAISpeechProvider } from "./speech-provider.js";
 
@@ -22,8 +22,8 @@ vi.mock("./model-profiles/speech.generated.js", async (importOriginal) => {
 });
 
 // mock-isolation: keep speech request assertions off real network and SSRF state.
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
   fetchWithSsrFGuard: async (params: { url: string; init?: RequestInit }) => ({
     response: await globalThis.fetch(params.url, params.init),
     release: vi.fn(async () => {}),

@@ -1,7 +1,7 @@
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { clearBundledDiscoveryModeMemo } from "../plugins/bundled-discovery-state.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
 import { loadPluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.js";
@@ -12,14 +12,14 @@ import {
 import { mkdirSafeDir } from "../plugins/test-helpers/fs-fixtures.js";
 import { freezeJsonSnapshot } from "../shared/immutable-data.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { withEnv } from "../test-utils/env.js";
 import { resolveProviderAuthLookupMaps } from "./provider-env-vars.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(() => {
     clearPluginMetadataLifecycleCaches();
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     cleanup();
   }),
 );
@@ -73,7 +73,7 @@ describe("provider auth prepared manifest snapshot", () => {
         { env: processEnv },
       );
       clearBundledDiscoveryModeMemo();
-      const config: OConfig = freezeJsonSnapshot({
+      const config: AurotroneConfig = freezeJsonSnapshot({
         plugins: { allow: ["unrelated-owner"] },
       });
       const metadataSnapshot = loadPluginMetadataSnapshot({

@@ -1,18 +1,18 @@
-import { createApproverRestrictedNativeApprovalCapabilityFromForwardingRoutesAsync } from "o/plugin-sdk/approval-delivery-runtime";
-import { createLazyChannelApprovalNativeRuntimeAdapterAsync } from "o/plugin-sdk/approval-handler-adapter-runtime";
-import { shouldSuppressLocalNativeExecApprovalPrompt } from "o/plugin-sdk/approval-native-runtime";
-import { buildApprovalReactionPendingContentForRequest } from "o/plugin-sdk/approval-reaction-runtime";
+import { createApproverRestrictedNativeApprovalCapabilityFromForwardingRoutesAsync } from "aurotrone/plugin-sdk/approval-delivery-runtime";
+import { createLazyChannelApprovalNativeRuntimeAdapterAsync } from "aurotrone/plugin-sdk/approval-handler-adapter-runtime";
+import { shouldSuppressLocalNativeExecApprovalPrompt } from "aurotrone/plugin-sdk/approval-native-runtime";
+import { buildApprovalReactionPendingContentForRequest } from "aurotrone/plugin-sdk/approval-reaction-runtime";
 import type {
   ChannelApprovalCapability,
   ChannelOutboundPayloadHint,
-} from "o/plugin-sdk/channel-contract";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { ReplyPayload } from "o/plugin-sdk/reply-runtime";
-import { parseAgentSessionKey } from "o/plugin-sdk/routing";
+} from "aurotrone/plugin-sdk/channel-contract";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
+import { parseAgentSessionKey } from "aurotrone/plugin-sdk/routing";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   listSignalAccountIds,
   resolveDefaultSignalAccountId,
@@ -22,7 +22,7 @@ import { getSignalApprovalApprovers, signalApprovalAuth } from "./approval-auth.
 import { normalizeSignalMessagingTarget } from "./normalize.js";
 
 function isSignalApprovalTransportEnabled(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
 }): boolean {
   return resolveSignalAccount({ cfg: params.cfg, accountId: params.accountId }).enabled;
@@ -75,7 +75,7 @@ const signalApproval = createApproverRestrictedNativeApprovalCapabilityFromForwa
 const signalApprovalRouting = signalApproval.routing;
 
 export function isSignalNativeApprovalHandlerConfigured(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
 }): boolean {
   return signalApprovalRouting.isNativeApprovalHandlerConfigured(params);
@@ -91,7 +91,7 @@ function resolveSignalSessionTargetFromSessionKey(sessionKey?: string | null): s
 }
 
 export function shouldSuppressLocalSignalExecApprovalPrompt(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   payload: ReplyPayload;
   hint?: ChannelOutboundPayloadHint;

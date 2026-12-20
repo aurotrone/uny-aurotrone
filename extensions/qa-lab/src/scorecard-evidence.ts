@@ -1,5 +1,5 @@
 import fs from "node:fs/promises";
-import { normalizeSortedUniqueTrimmedStringList } from "o/plugin-sdk/string-coerce-runtime";
+import { normalizeSortedUniqueTrimmedStringList } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveQaEvidenceContainment } from "./evidence-summary-schema.js";
 import {
   attachQaEvidenceScorecard,

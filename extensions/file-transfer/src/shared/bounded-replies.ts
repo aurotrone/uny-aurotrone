@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export const BOUNDED_UNARY_FILE_BYTES = 2 * 1024 * 1024;
 export const BOUNDED_LINUX_PATH_BYTES = 4095;

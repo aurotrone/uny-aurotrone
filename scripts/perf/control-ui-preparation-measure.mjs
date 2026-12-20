@@ -39,7 +39,7 @@ const clean = () =>
   );
 clean();
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
-const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "o-ui-preparation-measure-"));
+const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-ui-preparation-measure-"));
 const sourceRoot = path.join(temporary, "source");
 const uiRoot = path.join(sourceRoot, "ui");
 const uiDist = path.join(temporary, "ui-output");

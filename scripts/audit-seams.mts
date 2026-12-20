@@ -400,7 +400,7 @@ async function buildMissingPackages(staticLeakClusters: ReadonlySet<string>) {
       decision: classification.decision,
       decisionReason: classification.reason,
       packageName:
-        pkg.name ?? (relativePackagePath === "ui/package.json" ? "o-control-ui" : null),
+        pkg.name ?? (relativePackagePath === "ui/package.json" ? "aurotrone-control-ui" : null),
       packagePath: relativePackagePath,
       npmSpec: redactNpmSpec(pkg.aurotrone?.install?.npmSpec),
       private: pkg.private === true,

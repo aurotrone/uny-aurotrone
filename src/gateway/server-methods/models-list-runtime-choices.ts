@@ -18,12 +18,12 @@ import { resolveLogicalModelCatalogEntryState } from "../../agents/model-catalog
 import type { ModelCatalogEntry } from "../../agents/model-catalog.types.js";
 import type { AgentRuntimePolicyScope } from "../../agents/model-runtime-policy.js";
 import { resolveCompatibleAgentRuntimeForProvider } from "../../agents/session-runtime-compat.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 
 type CatalogDecisions = ReturnType<typeof createModelCatalogDecisions>;
 
 type PickerRuntimeProjectionInput = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   entry: ModelCatalogEntry;
   variants: readonly ModelCatalogEntry[];
   decisions: Pick<

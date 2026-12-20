@@ -17,7 +17,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 function routePreloads(html: string, route: "chat" | "new"): string[] {
   const template = new RegExp(
-    `<template data-o-route-preloads="${route}">([\\s\\S]*?)</template>`,
+    `<template data-aurotrone-route-preloads="${route}">([\\s\\S]*?)</template>`,
     "u",
   ).exec(html);
   expect(template).not.toBeNull();
@@ -135,7 +135,7 @@ it.each([false, true])(
       expect(after).toHaveLength(route === "chat" ? 3 : 2);
       expect(before.length).toBeGreaterThan(after.length);
       const routeHints = new RegExp(
-        `<template data-o-route-preloads="${route}">([\\s\\S]*?)</template>`,
+        `<template data-aurotrone-route-preloads="${route}">([\\s\\S]*?)</template>`,
         "u",
       ).exec(isolated.html)?.[1];
       const hints = routeHints?.match(/<link[^>]*>/gu) ?? [];
@@ -292,7 +292,7 @@ it("prioritizes signing and route dependencies over unevaluated interaction hint
   expect(linkFor(chunkFor(commonDependency).fileName)).not.toContain("fetchpriority");
   expect(linkFor(signerChunk)).not.toContain("fetchpriority");
   expect(html).not.toContain(chunkFor(signingFallback).fileName);
-  expect(html.split('<template data-o-route-preloads="chat">')[0]).not.toContain(
+  expect(html.split('<template data-aurotrone-route-preloads="chat">')[0]).not.toContain(
     signerChunk,
   );
   expect(html).not.toContain(chunkFor(entries.creator).fileName);

@@ -2,10 +2,10 @@ import Foundation
 
 /// Keeps trimmed history while reading, but never across an authoritative deletion.
 struct ChatReaderHistorySnapshot: Equatable {
-    let messages: [OChatMessage]
+    let messages: [AurotroneChatMessage]
     let deletionRevision: UInt64
 
-    func presentation(current: [OChatMessage], deletionRevision: UInt64) -> [OChatMessage] {
+    func presentation(current: [AurotroneChatMessage], deletionRevision: UInt64) -> [AurotroneChatMessage] {
         guard self.deletionRevision == deletionRevision,
               let first = current.first,
               let overlap = self.messages.firstIndex(where: { $0.id == first.id }), overlap > 0,

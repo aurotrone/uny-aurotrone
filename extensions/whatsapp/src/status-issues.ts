@@ -1,10 +1,10 @@
 import type {
   ChannelAccountSnapshot,
   ChannelStatusIssue,
-} from "o/plugin-sdk/channel-contract";
-import { formatCliCommand } from "o/plugin-sdk/cli-runtime";
-import { collectIssuesForEnabledAccounts, isRecord } from "o/plugin-sdk/status-helpers";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/channel-contract";
+import { formatCliCommand } from "aurotrone/plugin-sdk/cli-runtime";
+import { collectIssuesForEnabledAccounts, isRecord } from "aurotrone/plugin-sdk/status-helpers";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { isWhatsApp5xx } from "./session-errors.js";
 
 const RECENT_DISCONNECT_WARNING_WINDOW_MS = 15 * 60 * 1000;

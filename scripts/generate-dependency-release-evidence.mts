@@ -467,7 +467,7 @@ export async function generateDependencyReleaseEvidence({
     await appendFile(
       githubStepSummary,
       renderDependencyEvidenceStepSummary({
-        evidenceArtifactName: `o-release-dependency-evidence-${releaseRef}`,
+        evidenceArtifactName: `aurotrone-release-dependency-evidence-${releaseRef}`,
         baseRef: dependencyChangeBaseRef,
         counts,
       }),

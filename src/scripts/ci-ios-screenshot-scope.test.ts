@@ -7,14 +7,14 @@ describe("shouldRunIosScreenshots", () => {
   it("conservatively routes screenshot-pipeline owners to release capture", () => {
     for (const changedPath of [
       "apps/ios/Sources/RootTabs.swift",
-      "apps/ios/UITests/OSnapshotUITests.swift",
+      "apps/ios/UITests/AurotroneSnapshotUITests.swift",
       "apps/ios/WatchApp/Sources/WatchVoiceControls.swift",
       "apps/ios/project.yml",
       "apps/ios/Tests/Info.plist",
       "apps/ios/Resources/Localizable.xcstrings",
       "apps/ios/fastlane/Fastfile",
-      "apps/shared/OKit/Sources/OChatUI/ChatView.swift",
-      "apps/shared/OKit/Tests/OKitTests/ChatPasteboardTests.swift",
+      "apps/shared/AurotroneKit/Sources/AurotroneChatUI/ChatView.swift",
+      "apps/shared/AurotroneKit/Tests/AurotroneKitTests/ChatPasteboardTests.swift",
       "apps/swabble/Sources/SwabbleKit/WakeWordGate.swift",
       "scripts/ios-screenshots.sh",
       "scripts/ios-screenshot-evidence.mjs",
@@ -31,7 +31,7 @@ describe("shouldRunIosScreenshots", () => {
     }
 
     for (const changedPath of [
-      "apps/android/app/src/main/java/ai/o/app/MainActivity.kt",
+      "apps/android/app/src/main/java/ai/aurotrone/app/MainActivity.kt",
       "docs/ci.md",
       "ui/src/pages/activity/activity-page.tsx",
     ]) {

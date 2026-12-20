@@ -12,23 +12,23 @@ import { browserSignOutUrl, signedInIssuer } from "./browser-sign-out.ts";
 import {
   AUROTRONE_ID_CALLBACK_KEY_PREFIX,
   AUROTRONE_ID_CALLBACK_PATH,
-  type OIdCallbackMessage,
+  type AurotroneIdCallbackMessage,
 } from "./callback-contract.ts";
-import type { OIdSignedIn } from "./types.ts";
+import type { AurotroneIdSignedIn } from "./types.ts";
 
-const STORAGE_KEY = "o.oId.account";
-const SIGN_OUT_KEY = "o.oId.signedOut";
-const RETURN_KEY = "o.oId.returnBase";
-const ISSUER_KEY = "o.oId.issuer";
+const STORAGE_KEY = "aurotrone.aurotroneId.account";
+const SIGN_OUT_KEY = "aurotrone.aurotroneId.signedOut";
+const RETURN_KEY = "aurotrone.aurotroneId.returnBase";
+const ISSUER_KEY = "aurotrone.aurotroneId.issuer";
 const SIGN_IN_TIMEOUT_MS = 10 * 60_000;
 
 const nextSignOutEpoch = () => `${Date.now()}:${Math.random()}`;
 
-function readStored(): OIdSignedIn | null {
+function readStored(): AurotroneIdSignedIn | null {
   try {
     const raw = getSafeLocalStorage()?.getItem(STORAGE_KEY);
     // SAFETY: idToken and exp are checked below before the value is used.
-    const value = raw ? (JSON.parse(raw) as OIdSignedIn) : null;
+    const value = raw ? (JSON.parse(raw) as AurotroneIdSignedIn) : null;
     return value && typeof value.idToken === "string" && value.exp * 1000 > Date.now() + 60_000
       ? value
       : null;
@@ -39,10 +39,10 @@ function readStored(): OIdSignedIn | null {
 
 let currentAccount = readStored();
 let accountEpoch = getSafeLocalStorage()?.getItem(SIGN_OUT_KEY);
-const [account, setAccount] = createSignal<OIdSignedIn | null>(currentAccount);
-const accountListeners = new Set<(value: OIdSignedIn | null) => void>();
+const [account, setAccount] = createSignal<AurotroneIdSignedIn | null>(currentAccount);
+const accountListeners = new Set<(value: AurotroneIdSignedIn | null) => void>();
 
-function publishAccount(value: OIdSignedIn | null): void {
+function publishAccount(value: AurotroneIdSignedIn | null): void {
   currentAccount = value;
   accountEpoch = getSafeLocalStorage()?.getItem(SIGN_OUT_KEY);
   setAccount(value);
@@ -56,23 +56,23 @@ listen(window, "storage", (event) => {
   }
 });
 
-if (new URL(window.location.href).searchParams.get("o_id_signed_out") === "1") {
+if (new URL(window.location.href).searchParams.get("aurotrone_id_signed_out") === "1") {
   getSafeLocalStorage()?.removeItem(STORAGE_KEY);
   getSafeLocalStorage()?.setItem(SIGN_OUT_KEY, nextSignOutEpoch());
   publishAccount(null);
   const clean = new URL(window.location.href);
-  clean.searchParams.delete("o_id_signed_out");
+  clean.searchParams.delete("aurotrone_id_signed_out");
   window.history.replaceState(null, "", clean.href);
 }
 
-export function subscribeOIdAccount(listener: (value: OIdSignedIn | null) => void) {
+export function subscribeAurotroneIdAccount(listener: (value: AurotroneIdSignedIn | null) => void) {
   accountListeners.add(listener);
   return () => {
     accountListeners.delete(listener);
   };
 }
 
-export function AurotroneIdAccount(): OIdSignedIn | null {
+export function openAuroIdAccount(): AurotroneIdSignedIn | null {
   account();
   const current = currentAccount;
   if (getSafeLocalStorage()?.getItem(SIGN_OUT_KEY) !== accountEpoch) {
@@ -84,7 +84,7 @@ export function AurotroneIdAccount(): OIdSignedIn | null {
   return current;
 }
 
-export function signOutOfOId(): void {
+export function signOutOfAurotroneId(): void {
   const signedIn = currentAccount;
   const returnTo = getSafeLocalStorage()?.getItem(RETURN_KEY) ?? `${window.location.origin}/`;
   const issuer = getSafeLocalStorage()?.getItem(ISSUER_KEY);
@@ -109,18 +109,18 @@ export function signOutOfOId(): void {
   }
 }
 
-function keep(signedIn: OIdSignedIn): void {
+function keep(signedIn: AurotroneIdSignedIn): void {
   getSafeLocalStorage()?.setItem(STORAGE_KEY, JSON.stringify(signedIn));
   publishAccount(signedIn);
 }
 
-function AurotroneIdRedirectUri(basePath: string): string {
+function openAuroIdRedirectUri(basePath: string): string {
   return `${window.location.origin}${basePath.replace(/\/+$/, "")}${AUROTRONE_ID_CALLBACK_PATH}`;
 }
 
-function awaitCallback(state: string): Promise<OIdCallbackMessage> {
+function awaitCallback(state: string): Promise<AurotroneIdCallbackMessage> {
   const key = `${AUROTRONE_ID_CALLBACK_KEY_PREFIX}${state}`;
-  return new Promise<OIdCallbackMessage>((resolve, reject) => {
+  return new Promise<AurotroneIdCallbackMessage>((resolve, reject) => {
     let stopListening = () => {};
     const stop = () => {
       window.clearTimeout(timer);
@@ -134,7 +134,7 @@ function awaitCallback(state: string): Promise<OIdCallbackMessage> {
       stop();
       try {
         // SAFETY: this key is written only by the sign-in callback page with this message shape.
-        resolve(JSON.parse(event.newValue) as OIdCallbackMessage);
+        resolve(JSON.parse(event.newValue) as AurotroneIdCallbackMessage);
       } catch (error) {
         reject(error instanceof Error ? error : new Error(String(error)));
       }
@@ -155,17 +155,17 @@ function centeredPopupFeatures(size: { width: number; height: number }): string 
   return `popup,width=${width},height=${height},left=${left},top=${top}`;
 }
 
-export async function signInWithOId(params: {
+export async function signInWithAurotroneId(params: {
   client: GatewayBrowserClient;
   basePath: string;
-}): Promise<OIdSignedIn> {
+}): Promise<AurotroneIdSignedIn> {
   const signOutGeneration = getSafeLocalStorage()?.getItem(SIGN_OUT_KEY);
   const assertCurrent = () => {
     if (getSafeLocalStorage()?.getItem(SIGN_OUT_KEY) !== signOutGeneration) {
       throw new Error("You signed out while sign-in was in progress. Start again.");
     }
   };
-  const nativeHandler = webKitHostWindow()?.webkit?.messageHandlers?.oIdSignIn;
+  const nativeHandler = webKitHostWindow()?.webkit?.messageHandlers?.aurotroneIdSignIn;
   const nativeSignIn = nativeHandler?.postMessage.bind(nativeHandler);
   const popup = nativeSignIn
     ? null
@@ -174,12 +174,12 @@ export async function signInWithOId(params: {
       });
   try {
     const started = await params.client.request<{ authorizationUrl: string; state: string }>(
-      "oId.authority",
-      { action: "account_begin", redirectUri: AurotroneIdRedirectUri(params.basePath) },
+      "aurotroneId.authority",
+      { action: "account_begin", redirectUri: openAuroIdRedirectUri(params.basePath) },
     );
     assertCurrent();
     getSafeLocalStorage()?.setItem(ISSUER_KEY, new URL(started.authorizationUrl).origin);
-    let returned: OIdCallbackMessage;
+    let returned: AurotroneIdCallbackMessage;
     if (nativeSignIn) {
       returned = await nativeSignIn({ authorizationUrl: started.authorizationUrl });
     } else {
@@ -195,9 +195,9 @@ export async function signInWithOId(params: {
       throw new Error("Sign-in did not finish. Try again.");
     }
     const done = await params.client.request<{
-      account: Omit<OIdSignedIn, "idToken">;
+      account: Omit<AurotroneIdSignedIn, "idToken">;
       idToken: string;
-    }>("oId.authority", {
+    }>("aurotroneId.authority", {
       action: "account_complete",
       state: started.state,
       code: returned.code,
@@ -216,12 +216,12 @@ export async function signInWithOId(params: {
   }
 }
 
-export function readOIdSignOutGeneration(): string | null | undefined {
+export function readAurotroneIdSignOutGeneration(): string | null | undefined {
   return getSafeLocalStorage()?.getItem(SIGN_OUT_KEY);
 }
 
-export function keepOIdDeviceSignIn(
-  signedIn: OIdSignedIn,
+export function keepAurotroneIdDeviceSignIn(
+  signedIn: AurotroneIdSignedIn,
   issuerOrigin: string,
   basePath: string,
 ): void {
@@ -233,11 +233,11 @@ export function keepOIdDeviceSignIn(
   keep(signedIn);
 }
 
-export function guardOIdAccount(signedIn: OIdSignedIn): () => void {
+export function guardAurotroneIdAccount(signedIn: AurotroneIdSignedIn): () => void {
   const epoch = getSafeLocalStorage()?.getItem(SIGN_OUT_KEY);
   return () => {
     if (
-      AurotroneIdAccount()?.idToken !== signedIn.idToken ||
+      openAuroIdAccount()?.idToken !== signedIn.idToken ||
       readStored()?.idToken !== signedIn.idToken ||
       getSafeLocalStorage()?.getItem(SIGN_OUT_KEY) !== epoch
     ) {
@@ -246,13 +246,13 @@ export function guardOIdAccount(signedIn: OIdSignedIn): () => void {
   };
 }
 
-export async function requestOIdLinkCode(
+export async function requestAurotroneIdLinkCode(
   client: GatewayBrowserClient,
-  signedIn: OIdSignedIn,
+  signedIn: AurotroneIdSignedIn,
 ): Promise<string> {
-  const assertCurrent = guardOIdAccount(signedIn);
+  const assertCurrent = guardAurotroneIdAccount(signedIn);
   assertCurrent();
-  const result = await client.request<{ code: string }>("oId.authority", {
+  const result = await client.request<{ code: string }>("aurotroneId.authority", {
     action: "account_link_code",
     idToken: signedIn.idToken,
   });

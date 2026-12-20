@@ -3,8 +3,8 @@ import type { DecisionReceiptV1 } from "../../packages/gateway-protocol/src/inde
 import { resolveStateDir } from "../config/paths.js";
 import type { GatewayScheduler } from "../infra/gateway-scheduler.js";
 import { hasSqliteWorkerOutcomeUnknown } from "../infra/sqlite-worker-contract.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import type {
   AgentRunFinishedAuditEventInput,
   AgentRunStartedAuditEventInput,
@@ -89,13 +89,13 @@ export function createAuditEventWriter(options: {
     type: Key;
     input: AuditWriterOperations[Key]["input"];
   }): Promise<AuditWriterOperations[Key]["output"] | undefined> => {
-    const context = captureOStateWorkerContext(database);
-    const { runOStateWorkerOperation } =
-      await import("../state/o-state-worker-store.js");
+    const context = captureAurotroneStateWorkerContext(database);
+    const { runAurotroneStateWorkerOperation } =
+      await import("../state/aurotrone-state-worker-store.js");
     if (shutdownExpired) {
       return undefined;
     }
-    const result = await runOStateWorkerOperation<
+    const result = await runAurotroneStateWorkerOperation<
       AuditWriterOperations[Key]["output"] | undefined
     >(context, (scope) => (shutdownExpired ? Promise.resolve(undefined) : scope.execute(command)), {
       existingOnly: true,
@@ -103,7 +103,7 @@ export function createAuditEventWriter(options: {
     if (result !== undefined || shutdownExpired || command.type === "audit.writer.prune") {
       return result;
     }
-    return runOStateWorkerOperation<AuditWriterOperations[Key]["output"] | undefined>(
+    return runAurotroneStateWorkerOperation<AuditWriterOperations[Key]["output"] | undefined>(
       context,
       (scope) => (shutdownExpired ? Promise.resolve(undefined) : scope.execute(command)),
     );

@@ -668,7 +668,7 @@ export function CloudWorkerEnvironments(props: { machines: () => JSX.Element }) 
                   message={
                     <>
                       {t("cloudWorkersPage.environments.empty")}{" "}
-                      <DocsLink url="https://docs.o.ai/gateway/cloud-workers">
+                      <DocsLink url="https://docs.aurotrone.ai/gateway/cloud-workers">
                         {t("cloudWorkersPage.environments.docs")}
                       </DocsLink>
                     </>

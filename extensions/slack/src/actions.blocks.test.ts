@@ -2,8 +2,8 @@ import {
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "o/plugin-sdk/channel-test-helpers";
-import type { MarkdownTableMode } from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { MarkdownTableMode } from "aurotrone/plugin-sdk/config-contracts";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { handleSlackAction, slackActionRuntime } from "./action-runtime.js";
 import { createSlackEditTestClient, createSlackSendTestClient } from "./blocks.test-helpers.js";
@@ -173,7 +173,7 @@ describe("Slack edits", () => {
     );
     expect(result.details).toEqual({ ok: true });
     expect(result.content).toEqual([{ type: "text", text: '{"ok":true}' }]);
-    expect(Reflect.get(result, Symbol.for("o.messageAction.appliedMutation"))).toMatchObject(
+    expect(Reflect.get(result, Symbol.for("aurotrone.messageAction.appliedMutation"))).toMatchObject(
       {
         channelId: "C123",
         messageId: "171234.567",

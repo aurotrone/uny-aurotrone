@@ -42,14 +42,14 @@ it("keeps tool output cold until selected and retains its native view across upd
     expect(view.container.querySelector(".chat-tool-output__text")?.textContent).toBe("hello"),
   );
   expect(imports.output).toBe(1);
-  const host = view.container.querySelector("o-chat-tool-output");
+  const host = view.container.querySelector("aurotrone-chat-tool-output");
   const details = view.container.querySelector("details")!;
   details.open = true;
   setContent({ ...output, card: { ...output.card, outputText: "updated" } });
   await waitForSolid(() =>
     expect(view.container.querySelector(".chat-tool-output__text")?.textContent).toBe("updated"),
   );
-  expect(view.container.querySelector("o-chat-tool-output")).toBe(host);
+  expect(view.container.querySelector("aurotrone-chat-tool-output")).toBe(host);
   expect(view.container.querySelector("details")).toBe(details);
   expect(details.open).toBe(true);
 });

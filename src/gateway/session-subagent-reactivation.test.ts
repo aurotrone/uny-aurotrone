@@ -3,7 +3,7 @@ import * as acpMetadata from "../acp/runtime/session-meta-readonly.js";
 import { upsertAcpSessionMeta } from "../acp/runtime/session-meta-write.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 
 const latestRun = vi.fn();
 const liveRun = vi.fn();
@@ -79,7 +79,7 @@ beforeEach(() => {
 });
 
 it("skips ACP reads without an ended run and observes newly written ACP metadata", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { scenario: "minimal", label: "subagent-reactivation-acp" },
     async (state) => {
       const cfg = { agents: { ownership: "explicit" as const, entries: { main: {} } } };

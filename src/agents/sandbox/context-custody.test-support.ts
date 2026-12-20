@@ -1,13 +1,13 @@
 import type { AgentSandboxConfig } from "../../config/types.agents-shared.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveSandboxContext } from "./context.js";
 import { resolvePreparedSandboxRuntimeStatus } from "./runtime-status.js";
 export { acquireSandboxGatewayOwner as acquireOwner } from "./registry.test-support.js";
 
 export function createConfig(
   sandbox: AgentSandboxConfig,
-  config: OConfig = {},
-): OConfig {
+  config: AurotroneConfig = {},
+): AurotroneConfig {
   return {
     ...config,
     agents: {
@@ -24,7 +24,7 @@ export function createConfig(
   };
 }
 
-export function prepareContext(config: OConfig, sessionKey: string, workspaceDir: string) {
+export function prepareContext(config: AurotroneConfig, sessionKey: string, workspaceDir: string) {
   return resolveSandboxContext({
     config,
     sessionKey,

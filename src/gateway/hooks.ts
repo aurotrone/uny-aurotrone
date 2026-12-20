@@ -19,7 +19,7 @@ import {
   resolvePersistedSessionStoreOwnerForKey,
 } from "../config/sessions/session-store-owner.js";
 import type { HookSessionMode } from "../config/types.hooks.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { setGatewayCredentialEnvKeys } from "../infra/host-env-security.js";
 import { DEFAULT_WEBHOOK_MAX_BODY_BYTES, readJsonBodyWithLimit } from "../infra/http-body.js";
 import {
@@ -84,7 +84,7 @@ export function publishHooksTokenEnvKey(hooksConfig: HooksConfigResolved | null)
   );
 }
 
-export function resolveHooksConfig(cfg: OConfig): HooksConfigResolved | null {
+export function resolveHooksConfig(cfg: AurotroneConfig): HooksConfigResolved | null {
   if (cfg.hooks?.enabled !== true) {
     return null;
   }
@@ -211,7 +211,7 @@ export function extractHookToken(req: IncomingMessage): string | undefined {
       return token;
     }
   }
-  return normalizeOptionalString(req.headers["x-o-token"]);
+  return normalizeOptionalString(req.headers["x-aurotrone-token"]);
 }
 
 export async function readJsonBody(
@@ -460,7 +460,7 @@ export function resolveHookIdempotencyKey(params: {
       MAX_HOOK_IDEMPOTENCY_KEY_LENGTH,
     ) ||
     normalizeBoundedOptionalString(
-      params.headers?.["x-o-idempotency-key"],
+      params.headers?.["x-aurotrone-idempotency-key"],
       MAX_HOOK_IDEMPOTENCY_KEY_LENGTH,
     ) ||
     normalizeBoundedOptionalString(params.payload.idempotencyKey, MAX_HOOK_IDEMPOTENCY_KEY_LENGTH)

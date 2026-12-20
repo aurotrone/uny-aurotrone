@@ -251,7 +251,7 @@ suite.define(() => {
         };
         await dismissHovercard();
         expect(await rail.getAttribute("aria-label")).toBe("People");
-        const header = page.locator("o-app-sidebar:visible .sidebar-panel-header");
+        const header = page.locator("aurotrone-app-sidebar:visible .sidebar-panel-header");
         const usersTitle = header.locator(".sidebar-panel-header__title");
         await usersTitle.getByText("People", { exact: true }).waitFor();
         const titleStyle = (title: typeof usersTitle) =>
@@ -267,7 +267,7 @@ suite.define(() => {
           await page.locator(".sidebar-online__filter-toggle").click();
           await page.locator("#sidebar-people-presence").click();
           await page
-            .locator(`o-select-picker:has(#sidebar-people-presence) [data-value="${value}"]`)
+            .locator(`aurotrone-select-picker:has(#sidebar-people-presence) [data-value="${value}"]`)
             .click();
         };
         await choosePresence("all");

@@ -1,5 +1,5 @@
-import { createChannelIngressQueueForTests } from "o/plugin-sdk/channel-ingress-test-runtime";
-import { createOTestState } from "o/plugin-sdk/test-state";
+import { createChannelIngressQueueForTests } from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
+import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { createTwitchIngress } from "./twitch-ingress.js";
 import type { TwitchChatMessage } from "./types.js";
 
@@ -16,7 +16,7 @@ export function createTwitchIngressTestMessage(id: string): TwitchChatMessage {
 export async function withTwitchIngressTestQueue<T>(
   run: (queue: Queue, createIngress: CreateIngress) => Promise<T>,
 ): Promise<T> {
-  const state = await createOTestState({ layout: "state-only", prefix: "twitch-ingress-" });
+  const state = await createAurotroneTestState({ layout: "state-only", prefix: "twitch-ingress-" });
   const ingresses: ReturnType<CreateIngress>[] = [];
   let outcome: { ok: true; value: T } | { ok: false; error: unknown };
   try {

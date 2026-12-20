@@ -1,8 +1,8 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { writeJsonWithoutCharset } from "o/plugin-sdk/http-response-runtime";
-import { createPluginRuntimeStore } from "o/plugin-sdk/runtime-store";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { writeJsonWithoutCharset } from "aurotrone/plugin-sdk/http-response-runtime";
+import { createPluginRuntimeStore } from "aurotrone/plugin-sdk/runtime-store";
 import {
   WEBHOOK_RATE_LIMIT_DEFAULTS,
   createAuthRateLimiter,
@@ -12,20 +12,20 @@ import {
   readRequestBodyWithLimit,
   resolveRequestClientIp,
   requestBodyErrorToText,
-} from "o/plugin-sdk/webhook-ingress";
-import { sendHttpRequestRejection } from "o/plugin-sdk/webhook-request-guards";
+} from "aurotrone/plugin-sdk/webhook-ingress";
+import { sendHttpRequestRejection } from "aurotrone/plugin-sdk/webhook-request-guards";
 import {
   canonicalizeWebhookRouteKey,
   registerPluginHttpRoute,
   registerWebhookTarget,
   resolveSingleWebhookTarget,
-} from "o/plugin-sdk/webhook-targets";
+} from "aurotrone/plugin-sdk/webhook-targets";
 import { extractNextcloudTalkHeaders, verifyNextcloudTalkSignature } from "./signature.js";
 import type { NextcloudTalkWebhookTarget } from "./types.js";
 import { NextcloudTalkWebhookPayloadError } from "./webhook-spool-state.js";
 
 const PREAUTH_WEBHOOK_MAX_BODY_BYTES = 64 * 1024;
-const NEXTCLOUD_TALK_WEBHOOK_ACCEPTED_HEADER = "x-o-delivery-accepted";
+const NEXTCLOUD_TALK_WEBHOOK_ACCEPTED_HEADER = "x-aurotrone-delivery-accepted";
 const NEXTCLOUD_TALK_WEBHOOK_ACCEPTED_VALUE = "durable";
 const PREAUTH_WEBHOOK_BODY_TIMEOUT_MS = 5_000;
 const PREAUTH_WEBHOOK_MAX_IN_FLIGHT = 64;

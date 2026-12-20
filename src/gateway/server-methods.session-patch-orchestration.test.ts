@@ -3,10 +3,10 @@ import { createTestCheckpoint, createEnteredGate } from "../agents/entered-gate.
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { loadSessionEntry, upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
 import { applySessionEntryCanonicalReplacements } from "../config/sessions/session-accessor.sqlite-replacement-projection.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { chatRef } from "../sessions/chat-ref.js";
 import { captureSelfSnooze } from "../sessions/session-self-snooze.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { gatewayHandlerRequest } from "./request-frame.test-support.js";
 import { sessionMutationHandlers } from "./server-methods/sessions-mutations.js";
 import * as patchEffects from "./server-methods/sessions-patch-effects.js";
@@ -44,13 +44,13 @@ const expectOutcomes = (respond: ReturnType<typeof vi.fn>, outcomes: unknown[]) 
   expect(respond.mock.calls[0]).toEqual([true, { outcomes }, undefined]);
 
 async function checkAliasConflict(batch: boolean, signal: AbortSignal, requestCanonical = false) {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const prefix = batch ? "session-alias-race" : "session-single-alias-race";
     const siblings = batch ? ["agent:main:alias-race-before", "agent:main:alias-race-after"] : [];
     const cfg = {
       session: { mainKey: "work" },
       agents: { entries: { main: {} } },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     setRuntimeConfigSnapshot(cfg);
     const canonicalKey = "agent:main:work";
     const conflictingAlias = "agent:main:main";
@@ -154,7 +154,7 @@ describe("sessions.patchMany orchestration", () => {
   it.each(["deadline", "wake"])(
     "a sidebar %s supersedes self-snooze at commit, not publication",
     async (action) => {
-      await withOTestState({ scenario: "minimal" }, async () => {
+      await withAurotroneTestState({ scenario: "minimal" }, async () => {
         setRuntimeConfigSnapshot({});
         const key = "agent:main:dashboard:sidebar-snooze";
         const target = { agentId: "main", sessionKey: key, sessionId: "generation", storePath: "" };
@@ -192,7 +192,7 @@ describe("sessions.patchMany orchestration", () => {
   );
 
   it("settling one agent snooze does not revoke a later intent", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       const key = "agent:main:dashboard:agent-snooze";
       await seedEntry(key, "original-transcript");
@@ -228,7 +228,7 @@ describe("sessions.patchMany orchestration", () => {
   });
 
   it("preserves request-order outcomes while isolating expected-identity failures", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       for (let index = 0; index < 3; index += 1) {
         await seedEntry(`agent:main:batch-${index}`, `session-${index}`, `revision-${index}`);
@@ -276,7 +276,7 @@ describe("sessions.patchMany orchestration", () => {
       name: "isolates archive preparation authorization per target in input order",
     },
   ])("$name", async ({ archived }) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       const prefix = archived ? "archive-auth" : "label-race";
       const failedIndex = archived ? 1 : 0;
@@ -363,7 +363,7 @@ describe("sessions.patchMany orchestration", () => {
   });
 
   it("converts an unexpected target exception into an ordered isolated failure", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       for (let index = 0; index < 3; index += 1) {
         await seedEntry(`agent:main:throw-${index}`, `session-throw-${index}`);

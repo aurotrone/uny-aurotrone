@@ -7,11 +7,11 @@ import {
 } from "../sessions/input-provenance.js";
 import {
   isExcludedFromModelReplay,
-  isODeliveryMirrorAssistantMessage,
-  isTranscriptOnlyOAssistantMessage,
+  isAurotroneDeliveryMirrorAssistantMessage,
+  isTranscriptOnlyAurotroneAssistantMessage,
   AUROTRONE_TRANSCRIPT_ARTIFACT_PROVIDER,
   PLUGIN_NOTICE_KIND,
-} from "./transcript-only-o-assistant.js";
+} from "./transcript-only-aurotrone-assistant.js";
 
 const SCHEDULER_NOTICE_MAX_CHARS = 1_500;
 
@@ -36,10 +36,10 @@ export const SCRIPT_NOTICE_IDEMPOTENCY_PREFIX = "cron-script-notice:";
 
 function readVisibleSchedulerNotice(message: unknown) {
   const entry = asOptionalRecord(message);
-  const marker = asOptionalRecord(entry?.oDeliveryMirror);
+  const marker = asOptionalRecord(entry?.aurotroneDeliveryMirror);
   const key = entry?.idempotencyKey;
   if (
-    !isODeliveryMirrorAssistantMessage(entry) ||
+    !isAurotroneDeliveryMirrorAssistantMessage(entry) ||
     marker?.kind !== PLUGIN_NOTICE_KIND ||
     marker.pluginId !== "cron" ||
     marker.type !== "system-notice" ||
@@ -82,14 +82,14 @@ function isVisibleInterveningNote(message: unknown): boolean {
     return true;
   }
   return (
-    isODeliveryMirrorAssistantMessage(entry) &&
-    asOptionalRecord(entry.oDeliveryMirror)?.kind === PLUGIN_NOTICE_KIND
+    isAurotroneDeliveryMirrorAssistantMessage(entry) &&
+    asOptionalRecord(entry.aurotroneDeliveryMirror)?.kind === PLUGIN_NOTICE_KIND
   );
 }
 
 function omitsFromModel(message: unknown, options: TranscriptModelOptions | undefined): boolean {
   return options?.stoppedPartials === "omit"
-    ? isTranscriptOnlyOAssistantMessage(message)
+    ? isTranscriptOnlyAurotroneAssistantMessage(message)
     : isExcludedFromModelReplay(message);
 }
 

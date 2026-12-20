@@ -190,7 +190,7 @@ export function createSqliteSnapshotStagingTokenSync(
     try {
       directory = createPrivateSqliteTempDirectorySync(
         root,
-        allowLegacyWorker ? `o-sqlite-readonly-${process.pid}-` : prefix,
+        allowLegacyWorker ? `aurotrone-sqlite-readonly-${process.pid}-` : prefix,
       );
     } catch (error) {
       throw sqliteSnapshotStagingError(root, error, true);

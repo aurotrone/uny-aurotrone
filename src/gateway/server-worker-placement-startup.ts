@@ -3,7 +3,7 @@ import { resolveConfiguredGitHubToolIdentity } from "../agents/github-tool-ident
 import type { SessionPlacementAdmissionProvider } from "../agents/session-placement-admission.js";
 import { installSessionPlacementAdmissionProvider } from "../agents/session-placement-admission.js";
 import { getRuntimeConfig } from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import type { GatewayScheduler } from "../infra/gateway-scheduler.js";
 import {
@@ -85,7 +85,7 @@ export type GatewayWorkerPlacementRuntimeParams = {
   hasDesktopSession?: (environmentId: string, ownerEpoch: number) => boolean;
   placements: WorkerSessionPlacementStore;
   initialPlacements: readonly WorkerSessionPlacementRecord[];
-  getCommittedRuntimeConfig: () => OConfig;
+  getCommittedRuntimeConfig: () => AurotroneConfig;
   environments: WorkerEnvironmentService;
   gatewayNamespace: string;
   nodeWorkerBundleRetention?: NodeWorkerBundleRetention;
@@ -100,7 +100,7 @@ export type GatewayWorkerPlacementRuntimeParams = {
 export function createGatewayGitHubPublicationRuntime(params: {
   placements: WorkerSessionPlacementStore;
   environments?: Pick<WorkerEnvironmentService, "get" | "startTunnel" | "ensureRetainedRunning">;
-  getCommittedRuntimeConfig: () => OConfig;
+  getCommittedRuntimeConfig: () => AurotroneConfig;
   warn: (message: string) => void;
 }) {
   return createGitHubPublicationRuntime({

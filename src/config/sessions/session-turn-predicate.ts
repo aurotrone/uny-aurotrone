@@ -3,7 +3,7 @@ import {
   resolveTerminalAssistantTranscriptRunId,
 } from "../../sessions/transcript-events.js";
 import { extractAssistantPhaseText } from "../../shared/chat-message-content.js";
-import type { OAgentDatabase } from "../../state/o-agent-db-contract.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
 import {
   findAssistantTranscriptEventInDatabase,
   readTranscriptEventMessage,
@@ -16,7 +16,7 @@ import { resolveSessionWorkStartError } from "./session-work-start.js";
 import type { InternalSessionEntry as SessionEntry } from "./types.js";
 
 export function sessionTurnPredicateMatches(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   resolved: ResolvedTranscriptScope,
   predicate: SessionTranscriptTurnMessageAppend["predicate"],
 ): boolean {

@@ -45,8 +45,8 @@ vi.mock("../config/config.js", async (importOriginal) => {
 import { GIT_BACKUP_PUSH_CREDENTIAL_WARNING } from "./backup-git.js";
 import { backupDisableCommand, backupEnableCommand } from "./backup-schedule.js";
 
-const BACKUP_CRON_JOB_NAME = "o-backup-scheduled";
-const { makeStorePath } = createCronStoreHarness({ prefix: "o-backup-lookup-" });
+const BACKUP_CRON_JOB_NAME = "aurotrone-backup-scheduled";
+const { makeStorePath } = createCronStoreHarness({ prefix: "aurotrone-backup-lookup-" });
 
 const roots: string[] = [];
 
@@ -59,7 +59,7 @@ async function runCli(args: string[]) {
 }
 
 async function pushReadyRepository(): Promise<string> {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "o-backup-schedule-test-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-backup-schedule-test-"));
   roots.push(root);
   execFileSync("git", ["-C", root, "init"], { stdio: "ignore" });
   execFileSync("git", ["-C", root, "remote", "add", "origin", "git@example.invalid:backups.git"], {
@@ -165,7 +165,7 @@ describe("scheduled backups", () => {
     const runtime = createTestRuntime();
 
     await backupEnableCommand(runtime, {
-      repository: "/tmp/o-backups",
+      repository: "/tmp/aurotrone-backups",
       agent: "Ops Team",
     });
 
@@ -207,7 +207,7 @@ describe("scheduled backups", () => {
         "0",
       ]);
       const spec = expectDefined(persisted, "persisted offsite schedule");
-      expect(spec.declarationKey).toBe("o-backup-offsite-scheduled");
+      expect(spec.declarationKey).toBe("aurotrone-backup-offsite-scheduled");
       expect(spec.payload).toEqual({
         kind: "command",
         argv: [
@@ -267,7 +267,7 @@ describe("scheduled backups", () => {
             sessionTarget: "isolated",
             wakeMode: "now",
             state: {},
-            declarationKey: "o-backup-scheduled",
+            declarationKey: "aurotrone-backup-scheduled",
             schedule: { kind: "every", everyMs: 86_400_000 },
             payload: {
               kind: "command",
@@ -308,7 +308,7 @@ describe("scheduled backups", () => {
       enabled: true,
       createdAtMs: 1,
       updatedAtMs: 1,
-      declarationKey: "o-backup-scheduled",
+      declarationKey: "aurotrone-backup-scheduled",
       schedule: { kind: "every", everyMs: 60_000 },
       payload: { kind: "command", argv: ["aurotrone", "backup", "git", "create"] },
       sessionTarget: "isolated",
@@ -317,7 +317,7 @@ describe("scheduled backups", () => {
     };
     const jobs = [
       base,
-      { ...base, id: "offsite-job", declarationKey: "o-backup-offsite-scheduled" },
+      { ...base, id: "offsite-job", declarationKey: "aurotrone-backup-offsite-scheduled" },
       { ...base, id: "unmanaged-job", declarationKey: undefined },
     ];
     gatewayRpc.call.mockImplementation(async (method: string) => {
@@ -351,15 +351,15 @@ describe("scheduled backups", () => {
     { options: { repository: "/backups", keepDaily: "7" }, message: "require --to" },
     { options: { to: "missing" }, message: 'Storage location "missing" is not configured' },
     {
-      options: { repository: "/tmp/o-backups", agent: "nope-agent" },
+      options: { repository: "/tmp/aurotrone-backups", agent: "nope-agent" },
       message: 'Unknown agent id "nope-agent". Run aurotrone agents list to see configured agents.',
     },
     {
-      options: { repository: "/tmp/o-backups", agent: "   " },
+      options: { repository: "/tmp/aurotrone-backups", agent: "   " },
       message: "--agent must not be blank",
     },
     {
-      options: { repository: "/tmp/o-backups", every: "   " },
+      options: { repository: "/tmp/aurotrone-backups", every: "   " },
       message: "Invalid duration (empty)",
     },
   ])("rejects invalid schedule options $options", async ({ options, message }) => {
@@ -518,7 +518,7 @@ describe("scheduled backups", () => {
 
   it("refuses a pushed schedule when the repository has no origin remote", async () => {
     const runtime = createTestRuntime();
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "o-backup-schedule-test-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-backup-schedule-test-"));
     roots.push(root);
     execFileSync("git", ["-C", root, "init"], { stdio: "ignore" });
     await expect(backupEnableCommand(runtime, { repository: root, push: true })).rejects.toThrow(

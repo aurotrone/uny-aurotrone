@@ -7,7 +7,7 @@ final class CanvasFileWatcher: @unchecked Sendable {
     }
 
     private let url: URL
-    private let queue = DispatchQueue(label: "ai.o.canvaswatcher")
+    private let queue = DispatchQueue(label: "ai.aurotrone.canvaswatcher")
     private let queueKey = DispatchSpecificKey<UInt8>()
     private let watcher: CoalescingFSEventsWatcher
     private let onChange: () -> Void

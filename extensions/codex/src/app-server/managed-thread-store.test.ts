@@ -1,6 +1,6 @@
-import { embeddedAgentLog } from "o/plugin-sdk/agent-harness-registration";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { PluginStateEntry } from "o/plugin-sdk/plugin-state-runtime";
+import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-registration";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { PluginStateEntry } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   CODEX_MANAGED_THREAD_MAX_ENTRIES,

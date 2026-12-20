@@ -1,7 +1,7 @@
 import type { AdmittedRunOperatorAuthority } from "../../agents/admitted-run-context.js";
 import type { ChatType } from "../../channels/chat-type.js";
 import type { PrepareAssistantTranscriptMessage } from "../../config/sessions/transcript-assistant-delivery.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { TtsAutoMode } from "../../config/types.tts.js";
 import type { ExtractedFileImage } from "../../media-understanding/extracted-file-images.js";
 import type { PluginHookReplyDispatchContext } from "../../plugins/hook-types.js";
@@ -62,7 +62,7 @@ export type AcpDispatchDeliveryState = {
 
 export type AcpDispatchDeliveryParams = {
   preparedTtsPreferences: PreparedTtsPreferences;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId?: string;
   ctx: FinalizedMsgContext;
   dispatcher: ReplyDispatcher;

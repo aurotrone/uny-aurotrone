@@ -1,15 +1,15 @@
-import { resolveExpiresAtMsFromDurationSeconds } from "o/plugin-sdk/number-runtime";
+import { resolveExpiresAtMsFromDurationSeconds } from "aurotrone/plugin-sdk/number-runtime";
 import {
   createProviderHttpError,
   readProviderJsonResponse,
-} from "o/plugin-sdk/provider-http";
+} from "aurotrone/plugin-sdk/provider-http";
 import {
   createOAuthRefreshError,
   createOAuthRefreshResponseError,
   readOAuthRefreshErrorReason,
-} from "o/plugin-sdk/provider-oauth-runtime";
-import { fetchWithSsrFGuard } from "o/plugin-sdk/ssrf-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-oauth-runtime";
+import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   MSTEAMS_DEFAULT_DELEGATED_SCOPES,
   MSTEAMS_DEFAULT_TOKEN_FETCH_TIMEOUT_MS,

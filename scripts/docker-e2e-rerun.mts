@@ -8,7 +8,7 @@ import { shellEscapeBackslash as shellQuote } from "../src/shared/shell-quote.ts
 import { readDockerE2eJsonArtifact } from "./lib/docker-e2e-json-artifacts.mts";
 import { groupBy } from "./lib/group-by.mts";
 
-const DEFAULT_WORKFLOW = "o-live-and-e2e-checks-reusable.yml";
+const DEFAULT_WORKFLOW = "aurotrone-live-and-e2e-checks-reusable.yml";
 
 const REUSE_INPUT_KEYS = [
   "bareImage",
@@ -428,7 +428,7 @@ function safePathSegment(value: string): string {
 
 function defaultOutputDir(input: string): string {
   return fs.mkdtempSync(
-    path.join(os.tmpdir(), `o-docker-e2e-rerun-${safePathSegment(input)}-`),
+    path.join(os.tmpdir(), `aurotrone-docker-e2e-rerun-${safePathSegment(input)}-`),
   );
 }
 

@@ -15,11 +15,11 @@ import { getUpdateRun } from "../infra/update-run-ledger.js";
 import { writePersistedInstalledPluginIndex } from "../plugins/installed-plugin-index-store-write.js";
 import { createIndex } from "../plugins/manifest-registry-installed.test-helpers.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { claimOStateOwnership } from "../state/o-state-ownership-operations.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { claimAurotroneStateOwnership } from "../state/aurotrone-state-ownership-operations.js";
 import { resolveTestNodeExecPath } from "../test-utils/node-process.js";
 import { writeFixtureJson } from "./cli-fixtures.test-support.js";
 import { formatCliProcessFailure, runCliProcessChild } from "./cli-process-child.test-helpers.js";
@@ -92,7 +92,7 @@ async function snapshotTree(root: string, includeLogs = false): Promise<string[]
       ((relativePath === logDirectory && dirent.isDirectory()) ||
         (path.dirname(relativePath) === logDirectory &&
           dirent.isFile() &&
-          /^o-\d{4}-\d{2}-\d{2}\.log$/u.test(dirent.name)))
+          /^aurotrone-\d{4}-\d{2}-\d{2}\.log$/u.test(dirent.name)))
     ) {
       continue;
     }
@@ -121,7 +121,7 @@ function runUpdateProcess(
 ) {
   return runCliProcessChild({
     nodeExecutable,
-    nodeArgs: [...(preload ? ["--import", preload] : []), path.resolve("o.mjs"), ...args],
+    nodeArgs: [...(preload ? ["--import", preload] : []), path.resolve("aurotrone.mjs"), ...args],
     env: {
       ...process.env,
       ...clearedChildEnv,
@@ -168,7 +168,7 @@ async function expectImmutableRefusal(
 
 describe("update process state", () => {
   it("completes startup plugin maintenance on a fresh default configuration", async () => {
-    const { root } = await createStateFixture("o-startup-plugin-maintenance-");
+    const { root } = await createStateFixture("aurotrone-startup-plugin-maintenance-");
     const result = await runUpdateProcess(root, [
       "update",
       "plugins",
@@ -184,7 +184,7 @@ describe("update process state", () => {
   });
 
   it("keeps registry timeout status byte-identical, including file logs", async () => {
-    const { root } = await createStateFixture("o-status-timeout-");
+    const { root } = await createStateFixture("aurotrone-status-timeout-");
     const preload = path.join(root, "registry.mjs");
     await fs.writeFile(
       preload,
@@ -207,7 +207,7 @@ describe("update process state", () => {
   });
 
   it("allows cleanup after an admitted updater dies without finishing its ledger", async () => {
-    const root = tempDirs.make("o-cleanup-orphan-");
+    const root = tempDirs.make("aurotrone-cleanup-orphan-");
     const configPath = path.join(root, "config", "aurotrone.json");
     const env = {
       PATH: process.env.PATH,
@@ -261,18 +261,18 @@ process.stdin.resume();
   it.each([true, false])(
     "keeps cleanup preview/refusal byte-identical (dryRun=%s)",
     async (dryRun) => {
-      const root = tempDirs.make("o-cleanup-process-");
+      const root = tempDirs.make("aurotrone-cleanup-process-");
       const config = path.join(root, "config", "aurotrone.json");
       const runs = path.join(root, "state", "session-sqlite-migration-runs");
       const cache = path.join(root, "cache");
       const temporary = path.join(root, "tmp");
-      const logs = tempDirs.make("o-cleanup-logs-");
+      const logs = tempDirs.make("aurotrone-cleanup-logs-");
       const loggingPreload = path.join(logs, "logging.mjs");
       await fs.writeFile(
         loggingPreload,
         `if (!process.versions.bun) await import(${JSON.stringify(pathToFileURL(path.resolve("scripts/tsx.mjs")).href)});
 const { setLoggerOverride } = await import(${JSON.stringify(pathToFileURL(path.resolve("src/logging/logger.ts")).href)});
-setLoggerOverride({ file: ${JSON.stringify(path.join(logs, "o.log"))} });
+setLoggerOverride({ file: ${JSON.stringify(path.join(logs, "aurotrone.log"))} });
 `,
       );
       await fs.mkdir(runs, { recursive: true });
@@ -295,7 +295,7 @@ setLoggerOverride({ file: ${JSON.stringify(path.join(logs, "o.log"))} });
 
   it("resolves bridge manifests only for installable bundled plugins during startup maintenance", async () => {
     const { root, stateDir } = await createStateFixture(
-      "o-plugin-maintenance-bridges-",
+      "aurotrone-plugin-maintenance-bridges-",
       JSON.stringify({ plugins: { enabled: false } }),
     );
     const index = createIndex(path.join(root, "previous-install"));
@@ -327,7 +327,7 @@ setLoggerOverride({ file: ${JSON.stringify(path.join(logs, "o.log"))} });
   });
 
   it("keeps installer implementations out of fresh startup plugin maintenance", async () => {
-    const { root } = await createStateFixture("o-plugin-maintenance-imports-");
+    const { root } = await createStateFixture("aurotrone-plugin-maintenance-imports-");
     const maintenance = "src/update/plugins.ts";
     const owners = [
       maintenance,
@@ -401,20 +401,20 @@ setLoggerOverride({ file: ${JSON.stringify(path.join(logs, "o.log"))} });
     "keeps malformed previews artifact-free (DB=$initialized, JSON=$json, channel=$channel)",
     async ({ initialized, json, channel }) => {
       const { root, stateDir } = await createStateFixture(
-        "o-update-malformed-",
+        "aurotrone-update-malformed-",
         "{ definitely-not-json\n",
       );
       await fs.mkdir(path.join(root, "cache"));
       await fs.mkdir(path.join(root, "tmp"));
       if (initialized) {
-        openOStateDatabase({ env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } });
-        await closeOStateDatabaseAsync();
+        openAurotroneStateDatabase({ env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } });
+        await closeAurotroneStateDatabaseAsync();
       }
       const preload = path.join(root, "observe.mjs");
       await fs.writeFile(
         preload,
         `import { channel } from "node:diagnostics_channel";
-channel("o.database.statement").subscribe(() => process.stderr.write("DATABASE_INSPECTION\\n"));
+channel("aurotrone.database.statement").subscribe(() => process.stderr.write("DATABASE_INSPECTION\\n"));
 // The launcher probes SQLite capabilities in memory before loading configuration.
 channel("sqlite.db.query").subscribe(({ database }) => {
   if (database.location()) process.stderr.write("DATABASE_INSPECTION\\n");
@@ -463,10 +463,10 @@ channel("sqlite.db.query").subscribe(({ database }) => {
   );
 
   it("previews the refusal the real update would hit for a malformed agent store", async () => {
-    const { root, stateDir } = await createStateFixture("o-update-malformed-agent-");
+    const { root, stateDir } = await createStateFixture("aurotrone-update-malformed-agent-");
     await fs.mkdir(path.join(root, "cache"));
     await fs.mkdir(path.join(root, "tmp"));
-    const beta = path.join(stateDir, "agents", "beta", "agent", "o-agent.sqlite");
+    const beta = path.join(stateDir, "agents", "beta", "agent", "aurotrone-agent.sqlite");
     await fs.mkdir(path.dirname(beta), { recursive: true });
     {
       using db = new DatabaseSync(beta);
@@ -491,10 +491,10 @@ channel("sqlite.db.query").subscribe(({ database }) => {
     ["update", ["update", "--yes", "--no-restart", "--timeout", "1", "--json"]],
     ["dry-run", ["update", "--dry-run", "--no-restart", "--timeout", "1", "--json"]],
   ])("names a malformed shared state database on %s", async (_name, args) => {
-    const { root, stateDir } = await createStateFixture("o-update-malformed-state-");
+    const { root, stateDir } = await createStateFixture("aurotrone-update-malformed-state-");
     await fs.mkdir(path.join(root, "cache"));
     await fs.mkdir(path.join(root, "tmp"));
-    const state = path.join(stateDir, "state", "o.sqlite");
+    const state = path.join(stateDir, "state", "aurotrone.sqlite");
     await fs.mkdir(path.dirname(state), { recursive: true });
     {
       using db = new DatabaseSync(state);
@@ -510,14 +510,14 @@ channel("sqlite.db.query").subscribe(({ database }) => {
     });
     const output = `${result.stdout}\n${result.stderr}`;
     expect(output, output).toContain(state);
-    expect(output).toMatch(/o doctor/u);
+    expect(output).toMatch(/aurotrone doctor/u);
     expect(output).toContain("malformed");
     expect(await snapshotTree(path.dirname(state), true)).toEqual(before);
   });
 
   it("keeps migration-pending config and state immutable during preview", async () => {
     const { root, stateDir } = await createStateFixture(
-      "o-update-migration-pending-",
+      "aurotrone-update-migration-pending-",
       '{ "heartbeat": { "model": "anthropic/claude-3-5-haiku-20241022", "every": "30m" } }\n',
     );
     await fs.mkdir(path.join(root, "cache"));
@@ -539,7 +539,7 @@ channel("sqlite.db.query").subscribe(({ database }) => {
     "describes Doctor migrations but refuses without staged candidate identity (unknownPlugin=%s)",
     async (unknownPlugin) => {
       const { root, stateDir } = await createStateFixture(
-        "o-update-migration-plan-",
+        "aurotrone-update-migration-plan-",
         unknownPlugin ? '{ "plugins": { "entries": { "candidate": {} } } }\n' : "{}\n",
       );
       const execPath = path.join(stateDir, "exec-approvals.json");
@@ -579,7 +579,7 @@ channel("sqlite.db.query").subscribe(({ database }) => {
       });
       const stateDatabase = {
         kind: "sqlite",
-        path: path.join(stateDir, "state", "o.sqlite"),
+        path: path.join(stateDir, "state", "aurotrone.sqlite"),
       } as const;
       for (const [id, source] of [
         ["tui-last-session", [{ kind: "path", path: tuiPath }]],
@@ -619,7 +619,7 @@ channel("sqlite.db.query").subscribe(({ database }) => {
 
   it("preserves snapshot path bytes and rejects blank snapshot paths", async () => {
     const { root, stateDir } = await createStateFixture(
-      "o-update-migration-plan-paths-",
+      "aurotrone-update-migration-plan-paths-",
       "{}\n",
       " copied state ",
     );
@@ -641,7 +641,7 @@ channel("sqlite.db.query").subscribe(({ database }) => {
 
   it("refuses configured session stores outside the copied state snapshot", async () => {
     const { root, configPath, stateDir } = await createStateFixture(
-      "o-update-migration-plan-session-root-",
+      "aurotrone-update-migration-plan-session-root-",
     );
     const externalStore = path.join(root, "external", "sessions.json");
     await writeFixture(externalStore, {});
@@ -691,7 +691,7 @@ channel("sqlite.db.query").subscribe(({ database }) => {
   });
 
   it("rejects caller-supplied snapshot identity without touching the copy", async () => {
-    const { root } = await createStateFixture("o-update-migration-plan-identity-");
+    const { root } = await createStateFixture("aurotrone-update-migration-plan-identity-");
     const before = await snapshotTree(root);
 
     const result = await runMigrationPlan(root, undefined, [
@@ -706,7 +706,7 @@ channel("sqlite.db.query").subscribe(({ database }) => {
   });
 
   it("refuses a copied state path that is not a directory", async () => {
-    const { root } = await createStateFixture("o-update-migration-plan-unbound-");
+    const { root } = await createStateFixture("aurotrone-update-migration-plan-unbound-");
     const stateDir = path.join(root, "copied-state-file");
     await fs.writeFile(stateDir, "not a state directory\n");
     const before = await snapshotTree(root);
@@ -726,7 +726,7 @@ channel("sqlite.db.query").subscribe(({ database }) => {
   it.each(["update", "repair"])(
     "keeps rejected %s arguments from touching legacy state",
     async (command) => {
-      const root = tempDirs.make("o-update-legacy-state-");
+      const root = tempDirs.make("aurotrone-update-legacy-state-");
       const configPath = path.join(root, "config", "aurotrone.json");
       const sessionsDir = path.join(root, "state", "sessions");
       const sessionId = "legacy-会議-session";
@@ -760,12 +760,12 @@ channel("sqlite.db.query").subscribe(({ database }) => {
   );
 
   it("keeps an orphaned SQLite journal immutable when a managed handoff is refused", async () => {
-    const root = tempDirs.make("o-update-refused-handoff-");
+    const root = tempDirs.make("aurotrone-update-refused-handoff-");
     const configPath = path.join(root, "config", "aurotrone.json");
     const stateDir = path.join(root, "state");
     const metaPath = path.join(root, "handoff.json");
     await writeFixture(configPath, { gateway: { mode: "local" } });
-    await writeFixture(path.join(stateDir, "state", "o.sqlite-journal"), "orphan journal\n");
+    await writeFixture(path.join(stateDir, "state", "aurotrone.sqlite-journal"), "orphan journal\n");
     await writeFixture(metaPath, { version: 1, meta: { root: path.join(root, "wrong-install") } });
     const before = await snapshotTree(root);
 
@@ -779,7 +779,7 @@ channel("sqlite.db.query").subscribe(({ database }) => {
   it.each(["update", "repair", "cleanup"])(
     "fences the mutable %s path before observation or action",
     async (command) => {
-      const root = tempDirs.make("o-update-owned-state-");
+      const root = tempDirs.make("aurotrone-update-owned-state-");
       const configPath = path.join(root, "config", "aurotrone.json");
       const stateDir = path.join(root, "state");
       await writeFixture(configPath, { gateway: { mode: "local" } });
@@ -791,9 +791,9 @@ channel("sqlite.db.query").subscribe(({ database }) => {
         AUROTRONE_STATE_DIR: stateDir,
         AUROTRONE_SUPERVISOR_MODE: "external",
       };
-      claimOStateOwnership("gateway-supervisor", { env: externalEnv });
-      openOStateDatabase({ env: externalEnv });
-      closeOStateDatabaseForTest();
+      claimAurotroneStateOwnership("gateway-supervisor", { env: externalEnv });
+      openAurotroneStateDatabase({ env: externalEnv });
+      closeAurotroneStateDatabaseForTest();
       const before = await snapshotTree(root);
 
       const refused = await runUpdateProcess(
@@ -827,14 +827,14 @@ it.each([
 ])(
   "exits the $entry node worker with held-open stdin (signal=$signal, plugin=$plugin)",
   async (scenario) => {
-    const root = tempDirs.make("o-worker-exit-");
+    const root = tempDirs.make("aurotrone-worker-exit-");
     const stateDir = path.join(root, "state");
     const configPath = path.join(root, "aurotrone.json");
     const marker = path.join(root, "plugin-child-closed");
     const pluginDir = path.join(root, "worker-plugin");
     if (scenario.plugin) {
       await fs.mkdir(pluginDir);
-      await writeFixtureJson(path.join(pluginDir, "o.plugin.json"), {
+      await writeFixtureJson(path.join(pluginDir, "aurotrone.plugin.json"), {
         id: "worker-exit-fixture",
         configSchema: { type: "object", properties: {} },
       });
@@ -883,7 +883,7 @@ it.each([
     delete env.VITEST_WORKER_ID;
     const result = await runCliProcessChild({
       nodeArgs: [
-        path.resolve(scenario.entry === "cli" ? "o.mjs" : "dist/mac-node-worker.js"),
+        path.resolve(scenario.entry === "cli" ? "aurotrone.mjs" : "dist/mac-node-worker.js"),
         "node",
         "worker",
       ],

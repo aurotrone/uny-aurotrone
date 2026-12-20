@@ -8,7 +8,7 @@ import { clearAgentRunContext } from "../../infra/agent-run-registry.js";
 import { NODE_WORKER_SANDBOX_EXEC_VERSION } from "../../infra/node-runner-inventory.js";
 import { withPluginRuntimeGatewayContextResolver } from "../../plugins/runtime/gateway-request-scope.js";
 import { restoreAndClearMocks } from "../../test-utils/mock-cleanup.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import type { NodeWorkerSupervisorNodeProof } from "../node-registry-private.js";
 import { createChatRunState } from "../server-chat-state.js";
 import { gatewayConnect } from "../server/client-fixtures.test-support.js";
@@ -61,7 +61,7 @@ async function withDemandFixture(
     service: DispatchService;
   }) => Promise<void>,
 ) {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     setRuntimeConfigSnapshot({});
     // Aurotrone device placements consume no worker slot; demand accounting covers plugin
     // harnesses that declare slot use.

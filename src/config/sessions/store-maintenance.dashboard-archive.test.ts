@@ -71,7 +71,7 @@ it.each([
   const key = "agent:main:dashboard:stale";
   const store = { [key]: entry(Date.now() - ageDays * DAY_MS) };
   await applyFileBackedSessionStoreMaintenance({
-    storePath: "/tmp/o-sessions/sessions.json",
+    storePath: "/tmp/aurotrone-sessions/sessions.json",
     store,
     maintenanceConfig: resolveMaintenanceConfigFromInput({
       mode,

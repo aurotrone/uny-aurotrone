@@ -1,4 +1,4 @@
-import { oversizedJsonResponse } from "o/plugin-sdk/test-fixtures";
+import { oversizedJsonResponse } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { detectZaiEndpoint, type ZaiEndpointId } from "./detect.js";
 

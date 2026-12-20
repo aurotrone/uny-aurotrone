@@ -11,7 +11,7 @@ import { createSubsystemLogger } from "../logging/subsystem.js";
 import { collectConfigRuntimeEnvVars } from "./config-env-vars.js";
 import { ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS_ENV } from "./future-version-guard.js";
 import { resolveStateDir } from "./paths.js";
-import type { OConfig } from "./types.js";
+import type { AurotroneConfig } from "./types.js";
 
 const MAX_STATE_DIR_DOTENV_BYTES = 1024 * 1024;
 const log = createSubsystemLogger("config/dotenv");
@@ -100,7 +100,7 @@ type DurableServiceEnvVarSources = {
 
 export function collectDurableServiceEnvVarSources(params: {
   env: Record<string, string | undefined>;
-  config?: OConfig;
+  config?: AurotroneConfig;
 }): DurableServiceEnvVarSources {
   const stateDirDotEnvEnvironment = readStateDirDotEnvFromStateDir(
     resolveStateDir(params.env),
@@ -118,7 +118,7 @@ export function collectDurableServiceEnvVarSources(params: {
 
 export function collectDurableServiceEnvVars(params: {
   env: Record<string, string | undefined>;
-  config?: OConfig;
+  config?: AurotroneConfig;
 }): Record<string, string> {
   return collectDurableServiceEnvVarSources(params).durableEnvironment;
 }

@@ -181,7 +181,7 @@ export function prepareToolSearchCatalogExecutionTool(
   if (entry.source !== "aurotrone") {
     return entry.tool;
   }
-  // SAFETY: Only O-owned catalog tools reach this point.
+  // SAFETY: Only Aurotrone-owned catalog tools reach this point.
   const tool = entry.tool as AnyAgentTool;
   if (
     !options.validateInput &&

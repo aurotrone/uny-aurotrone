@@ -11,7 +11,7 @@ import { resetSessionEntryLifecycle } from "../../config/sessions/session-access
 import { buildSessionCreationStamp } from "../../config/sessions/session-entry-provenance.js";
 import { createSessionResetBoundaryId } from "../../config/sessions/session-reset-boundary-event.js";
 import { composeSessionSourceAssertion } from "../../config/sessions/session-source-authority.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { assertAgentRunLifecycleGenerationCurrent } from "../../infra/agent-events.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { resolveSendPolicy } from "../../sessions/send-policy.js";
@@ -68,7 +68,7 @@ export type AgentSessionPersistParams = {
   assertAdmissionCurrent?: () => void;
   onSessionCommitted?: (entry: SessionEntry) => void;
   request: AgentRunRequest;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   storePath: string;
   storeKeys?: string[];
   entry?: SessionEntry;

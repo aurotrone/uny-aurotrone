@@ -239,7 +239,7 @@ function findLocalRunId(gateway: QaGatewayChild) {
   if (!stateDir) {
     throw new Error("QA Gateway did not expose its isolated state directory");
   }
-  const database = new DatabaseSync(path.join(stateDir, "state", "o.sqlite"), {
+  const database = new DatabaseSync(path.join(stateDir, "state", "aurotrone.sqlite"), {
     readOnly: true,
   });
   try {
@@ -270,7 +270,7 @@ function inspectExecutionIdentityStorage(gateway: QaGatewayChild) {
   if (!stateDir) {
     throw new Error("QA Gateway did not expose its isolated state directory");
   }
-  const database = new DatabaseSync(path.join(stateDir, "state", "o.sqlite"), {
+  const database = new DatabaseSync(path.join(stateDir, "state", "aurotrone.sqlite"), {
     readOnly: true,
   });
   try {
@@ -296,7 +296,7 @@ function inspectPersistedSessionCreator(gateway: QaGatewayChild, sessionKey: str
     throw new Error("QA Gateway did not expose the session creator database owner");
   }
   const database = new DatabaseSync(
-    path.join(stateDir, "agents", agentId, "agent", "o-agent.sqlite"),
+    path.join(stateDir, "agents", agentId, "agent", "aurotrone-agent.sqlite"),
     { readOnly: true },
   );
   try {
@@ -346,7 +346,7 @@ function findRunExecutions(gateway: QaGatewayChild, runId: string) {
   if (!stateDir) {
     throw new Error("QA Gateway did not expose its isolated state directory");
   }
-  const database = new DatabaseSync(path.join(stateDir, "state", "o.sqlite"), {
+  const database = new DatabaseSync(path.join(stateDir, "state", "aurotrone.sqlite"), {
     readOnly: true,
   });
   try {

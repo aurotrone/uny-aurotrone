@@ -434,7 +434,7 @@ describe("ModelRegistry", () => {
 
   it("keeps authored provider models available when the plugin catalog database is corrupt", () => {
     const modelsPath = writeRoot({ custom });
-    writeFileSync(join(dirname(modelsPath), "o-agent.sqlite"), "not a SQLite database");
+    writeFileSync(join(dirname(modelsPath), "aurotrone-agent.sqlite"), "not a SQLite database");
 
     const registry = createRegistry(modelsPath);
 
@@ -633,7 +633,7 @@ describe("ModelRegistry", () => {
     if (process.platform !== "win32") {
       expect(statSync(dirname(catalogPath)).mode & 0o777).toBe(0o755);
     }
-    expect(existsSync(join(agentDir, "o-agent.sqlite"))).toBe(false);
+    expect(existsSync(join(agentDir, "aurotrone-agent.sqlite"))).toBe(false);
     rmSync(catalogPath);
     registry.getAll();
     registry.getAvailable();

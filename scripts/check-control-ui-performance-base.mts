@@ -86,7 +86,7 @@ async function main(): Promise<void> {
   );
 
   const temporaryRoot = fs.mkdtempSync(
-    path.join(fs.realpathSync(os.tmpdir()), "o-ui-performance-base-"),
+    path.join(fs.realpathSync(os.tmpdir()), "aurotrone-ui-performance-base-"),
   );
   try {
     const baseRoot = path.join(temporaryRoot, "source");

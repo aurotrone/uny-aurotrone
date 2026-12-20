@@ -41,7 +41,7 @@ export function ChatRunFailureNotice(props: {
 }) {
   const waiting = () => (props.description ? props.waiting : undefined);
   return (
-    <o-chat-run-failure-notice style={{ display: "contents" }}>
+    <aurotrone-chat-run-failure-notice style={{ display: "contents" }}>
       <div
         class={["chat-run-failure", { "chat-run-failure--card": Boolean(props.description) }]}
         role="status"
@@ -149,6 +149,6 @@ export function ChatRunFailureNotice(props: {
           )}
         </Show>
       </div>
-    </o-chat-run-failure-notice>
+    </aurotrone-chat-run-failure-notice>
   );
 }

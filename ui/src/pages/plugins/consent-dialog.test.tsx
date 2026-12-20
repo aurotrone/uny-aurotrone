@@ -267,7 +267,7 @@ describe("renderPluginConsentDialog", () => {
 
     expect(confirm?.disabled).toBe(false);
     expect(confirm?.getAttribute("aria-disabled")).toBe("true");
-    const tooltip = confirm?.closest("o-tooltip") as
+    const tooltip = confirm?.closest("aurotrone-tooltip") as
       | (HTMLElement & { content?: string; updateComplete: Promise<unknown> })
       | null;
     await tooltip?.updateComplete;

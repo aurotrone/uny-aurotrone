@@ -19,7 +19,7 @@ type RoutingDeps = Partial<Parameters<typeof createCronRegressionState>[0]>;
 function routingFixture(overrides: Partial<CronJob> = {}, deps: RoutingDeps = {}) {
   const send = vi.fn(async () => undefined);
   const state = createCronRegressionState({
-    storePath: "/tmp/o-cron-failure-alert-account-routing.json",
+    storePath: "/tmp/aurotrone-cron-failure-alert-account-routing.json",
     cronConfig: { failureAlert: { enabled: true, after: 1 } },
     sendCronFailureAlert: send,
     runIsolatedAgentJob: vi.fn(async () => ({ status: "ok" as const })),

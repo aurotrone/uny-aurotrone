@@ -443,9 +443,9 @@ describe("AppSidebar viewer presence", () => {
       );
       await vi.dynamicImportSettled();
       await vi.waitFor(() =>
-        expect(document.querySelector("o-elapsed-time")?.textContent).toBeTruthy(),
+        expect(document.querySelector("aurotrone-elapsed-time")?.textContent).toBeTruthy(),
       );
-      const elapsed = document.querySelector("o-elapsed-time")!;
+      const elapsed = document.querySelector("aurotrone-elapsed-time")!;
       const cardIntervals = scheduleInterval.mock.results
         .filter((result) => result.type === "return")
         .map((result) => result.value);
@@ -611,7 +611,7 @@ describe("AppSidebar viewer presence", () => {
     await settleLitElement(sidebar);
 
     const sessionFacepile = sidebar.querySelector<HTMLElement>(
-      '[data-session-key="agent:main:work"] o-viewer-facepile',
+      '[data-session-key="agent:main:work"] aurotrone-viewer-facepile',
     );
     await (sessionFacepile as { updateComplete?: Promise<unknown> } | null)?.updateComplete;
     expect(
@@ -625,7 +625,7 @@ describe("AppSidebar viewer presence", () => {
     expect(sessionFacepile?.querySelector(".viewer-avatar--overflow")?.textContent).toContain("+4");
     expect(sessionFacepile?.querySelector('[data-viewer-id="alice"] img')).not.toBeNull();
     expect(
-      [...(sessionFacepile?.querySelectorAll("o-tooltip") ?? [])].map(
+      [...(sessionFacepile?.querySelectorAll("aurotrone-tooltip") ?? [])].map(
         (tooltip) => (tooltip as HTMLElement & { content?: string }).content,
       ),
     ).toEqual(["Alice", "Person", "Carol\nDave\nErin\nFrank"]);
@@ -636,11 +636,11 @@ describe("AppSidebar viewer presence", () => {
     );
     expect(identityCard?.querySelector('[data-viewer-id="00-self"]')).not.toBeNull();
 
-    const avatar = identityCard?.querySelector<HTMLImageElement>("o-viewer-avatar img");
+    const avatar = identityCard?.querySelector<HTMLImageElement>("aurotrone-viewer-avatar img");
     expect(avatar?.getAttribute("src")).toBe("/api/users/00-self/avatar?v=1");
     const footer = sidebar.querySelector(".sidebar-footer-bar");
-    expect(footer?.querySelector("o-viewer-facepile")).toBeNull();
-    expect(footer?.querySelector("o-sidebar-build-chip")).toBeNull();
+    expect(footer?.querySelector("aurotrone-viewer-facepile")).toBeNull();
+    expect(footer?.querySelector("aurotrone-sidebar-build-chip")).toBeNull();
     gatewayHarness.gateway.updateSelfUser?.({
       name: "Augusta Ada",
       avatarUrl: "/api/users/00-self/avatar?v=4",

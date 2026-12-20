@@ -7,21 +7,21 @@ import {
 } from "../../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import { resolveSqliteTargetFromSessionStorePath } from "../../config/sessions/session-sqlite-target.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import * as nodeSqlite from "../../infra/node-sqlite.js";
-import { unregisterOAgentDatabase } from "../../state/o-agent-db-registry.js";
+import { unregisterAurotroneAgentDatabase } from "../../state/aurotrone-agent-db-registry.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  isOAgentDatabaseOpen,
-} from "../../state/o-agent-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  isAurotroneAgentDatabaseOpen,
+} from "../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { prepareAgentRequestPreflight } from "./agent-request-preflight.js";
 import { prepareAgentRequestRouting } from "./agent-request-routing.js";
 import { createAgentTurnIo } from "./io.js";
 
 async function route(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   request: Parameters<typeof prepareAgentRequestRouting>[0]["request"],
 ) {
   const respond = vi.fn();
@@ -50,8 +50,8 @@ async function route(
 }
 
 it("preserves exact, padded, case-insensitive, omitted and blank agent selectors", async () => {
-  await withOTestState({ label: "agent-selector-routing" }, async (state) => {
-    const cfg: OConfig = {
+  await withAurotroneTestState({ label: "agent-selector-routing" }, async (state) => {
+    const cfg: AurotroneConfig = {
       agents: {
         ownership: "explicit",
         defaults: { systemAgent: { agentId: "main" } },
@@ -95,9 +95,9 @@ it.each([
 ])(
   "routes $caller session IDs (createSessionIfMissing=$createSessionIfMissing)",
   async ({ caller, createSessionIfMissing }) => {
-    await withOTestState({ label: "session-id-routing" }, async (state) => {
+    await withAurotroneTestState({ label: "session-id-routing" }, async (state) => {
       const storePath = state.statePath("sessions.json");
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents:
           caller === "creation"
             ? { entries: { main: {} } }
@@ -134,9 +134,9 @@ it.each([
             { sessionId: `${agentId}-session`, updatedAt: 1 },
           );
           const target = resolveSqliteTargetFromSessionStorePath(storePath, { agentId });
-          await closeOAgentDatabaseByPathAsync(target.path);
-          unregisterOAgentDatabase({ agentId, path: target.path });
-          expect(isOAgentDatabaseOpen(target.path)).toBe(false);
+          await closeAurotroneAgentDatabaseByPathAsync(target.path);
+          unregisterAurotroneAgentDatabase({ agentId, path: target.path });
+          expect(isAurotroneAgentDatabaseOpen(target.path)).toBe(false);
         }
         const openDatabase = vi.spyOn(nodeSqlite, "openNodeSqliteDatabase");
         if (caller === "Gateway") {

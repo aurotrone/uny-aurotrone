@@ -47,7 +47,7 @@ it.each([false, true])(
         dependencies: { "eager-native": "1.0.0" },
         aurotrone: { extensions: ["./index.cjs"] },
       },
-      "o.plugin.json": {
+      "aurotrone.plugin.json": {
         id: PROVIDER_ID,
         providers: [PROVIDER_ID],
         modelCatalog: { discovery: { [PROVIDER_ID]: "runtime" } },

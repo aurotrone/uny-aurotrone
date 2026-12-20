@@ -52,7 +52,7 @@ export function registerSessionOwnershipAvatarTests() {
     const chip = (name: string) =>
       sidebar.querySelector(`[data-session-key="agent:main:${name}"] .session-owner-chip`);
     const image = (name: string) =>
-      sidebar.querySelector(`[data-session-key="agent:main:${name}"] o-viewer-avatar img`);
+      sidebar.querySelector(`[data-session-key="agent:main:${name}"] aurotrone-viewer-avatar img`);
     await waitForFast(() => {
       expect(image("ada")).not.toBeNull();
       expect(image("bob")).not.toBeNull();

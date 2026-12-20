@@ -6,14 +6,14 @@ import { createDeferred } from "../../../test/helpers/promise.js";
 import * as sqlite from "../../infra/node-sqlite.js";
 import * as integrity from "../../infra/sqlite-integrity-worker.js";
 import * as logging from "../../logging/logger.js";
-import { closeCachedOAgentDatabase } from "../../state/o-agent-db-lifecycle.js";
+import { closeCachedAurotroneAgentDatabase } from "../../state/aurotrone-agent-db-lifecycle.js";
 import {
-  closeOAgentDatabaseByPath,
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
+  closeAurotroneAgentDatabaseByPath,
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
 import {
   appendTranscriptMessage,
   cleanupSessionLifecycleArtifactsCore,
@@ -49,9 +49,9 @@ afterEach(async () => {
   archiveHook.afterMaterialize = undefined;
   await logging.flushLogger();
   logging.resetLogger();
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
   cleanup();
 });
 
@@ -60,13 +60,13 @@ function fixture() {
   const storePath = path.join(root, "agents", "main", "sessions", "sessions.json");
   const scope = { storePath, sessionKey: "agent:main:cleanup-admission-target" };
   replaceSessionEntrySync(scope, { sessionId: "retained", updatedAt: 1 });
-  const database = openOAgentDatabase({ agentId: "main" });
+  const database = openAurotroneAgentDatabase({ agentId: "main" });
   const databaseOptions = {
     agentId: "main",
     path: database.path,
     env: { AUROTRONE_STATE_DIR: root },
   };
-  closeOAgentDatabaseByPath(database.path);
+  closeAurotroneAgentDatabaseByPath(database.path);
   invalidateAdmission(database.path);
   const target = { canonicalKey: scope.sessionKey, storeKeys: [scope.sessionKey] };
   const deleteEntry = (options: Partial<Parameters<typeof deleteSessionEntryLifecycle>[0]> = {}) =>
@@ -149,14 +149,14 @@ it.each(["cold", "warm"] as const)(
       const scope = { agentId, storePath, sessionKey: `agent:${agentId}:ordinary` };
       const entry = { sessionId: `${agentId}-retained`, updatedAt: 1 };
       replaceSessionEntrySync(scope, entry);
-      return { scope, entry, path: openOAgentDatabase({ agentId }).path };
+      return { scope, entry, path: openAurotroneAgentDatabase({ agentId }).path };
     });
     const paths = new Set(fleet.map((store) => store.path));
     const opened = vi.spyOn(sqlite, "openNodeSqliteDatabase");
     const inspected = vi.spyOn(integrity, "assertSqliteIntegrityInWorker");
     if (admission === "cold") {
-      await closeOAgentDatabasesAsync();
-      closeOAgentDatabasesForTest();
+      await closeAurotroneAgentDatabasesAsync();
+      closeAurotroneAgentDatabasesForTest();
     }
     opened.mockClear();
     inspected.mockClear();
@@ -182,7 +182,7 @@ it.each(["cold", "warm"] as const)(
 
 it("retains canonical repair refusal during warm cleanup with no matching artifacts", async () => {
   const f = fixture();
-  const database = openOAgentDatabase(f.databaseOptions);
+  const database = openAurotroneAgentDatabase(f.databaseOptions);
   database.db
     .prepare("UPDATE session_nodes SET entry_json = ? WHERE session_key = ?")
     .run("{", f.scope.sessionKey);
@@ -223,7 +223,7 @@ it("keeps historical preparation asynchronous after materialization evicts its p
   const admission = observeColdAdmission(f.databaseOptions.path);
   archiveHook.afterMaterialize = () => {
     archiveHook.afterMaterialize = undefined;
-    closeCachedOAgentDatabase(openOAgentDatabase(f.databaseOptions));
+    closeCachedAurotroneAgentDatabase(openAurotroneAgentDatabase(f.databaseOptions));
     invalidateAdmission(f.databaseOptions.path);
     admission.armHistoricalCheck();
   };

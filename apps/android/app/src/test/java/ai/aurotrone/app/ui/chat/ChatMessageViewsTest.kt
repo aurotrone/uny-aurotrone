@@ -1,14 +1,14 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
-import ai.o.app.chat.ChatMessage
-import ai.o.app.chat.ChatMessageContent
-import ai.o.app.chat.ChatOutboxAttachment
-import ai.o.app.chat.ChatOutboxItem
-import ai.o.app.chat.ChatOutboxStatus
-import ai.o.app.chat.parseChatMessageContent
-import ai.o.app.gateway.GatewayLoadedImage
-import ai.o.app.ui.design.AuroDesignTheme
-import ai.o.app.ui.design.AuroTheme
+import ai.aurotrone.app.chat.ChatMessage
+import ai.aurotrone.app.chat.ChatMessageContent
+import ai.aurotrone.app.chat.ChatOutboxAttachment
+import ai.aurotrone.app.chat.ChatOutboxItem
+import ai.aurotrone.app.chat.ChatOutboxStatus
+import ai.aurotrone.app.chat.parseChatMessageContent
+import ai.aurotrone.app.gateway.GatewayLoadedImage
+import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import android.content.Intent
 import android.graphics.Rect
 import android.provider.Settings

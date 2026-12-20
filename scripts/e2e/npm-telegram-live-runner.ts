@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import type { QaProviderMode } from "../../extensions/qa-lab/src/run-config.ts";
 import type { QaSuiteRoundTripProbe } from "../../extensions/qa-lab/src/suite-round-trip.ts";
 import { normalizeCsvOrLooseStringList } from "../../packages/normalization-core/src/string-normalization.ts";
@@ -46,19 +46,19 @@ function resolvePackageTelegramOutputDir(env: NodeJS.ProcessEnv, repoRoot: strin
 const DEFAULT_RTT_CHECK_ID = "channel-canary";
 const LEGACY_CONFIG_CUTOFF = "2026.7.2-beta.4";
 
-type HistoricalPackageConfig = OConfig & {
+type HistoricalPackageConfig = AurotroneConfig & {
   agents?: {
     list?: Array<
-      NonNullable<NonNullable<OConfig["agents"]>["entries"]>[string] & { id: string }
+      NonNullable<NonNullable<AurotroneConfig["agents"]>["entries"]>[string] & { id: string }
     >;
   };
 };
 
-function projectLegacyPackageQaConfig(cfg: OConfig): HistoricalPackageConfig {
+function projectLegacyPackageQaConfig(cfg: AurotroneConfig): HistoricalPackageConfig {
   const { entries, ...agents } = cfg.agents ?? {};
   const { modelPolicy: _modelPolicy, ...legacyDefaults } = agents.defaults ?? {};
   const memory:
-    | (NonNullable<OConfig["memory"]> & { backend?: unknown; qmd?: unknown })
+    | (NonNullable<AurotroneConfig["memory"]> & { backend?: unknown; qmd?: unknown })
     | undefined = cfg.memory;
   const legacyMemoryKeys: Array<"backend" | "citations" | "qmd"> = ["backend", "citations", "qmd"];
 
@@ -160,7 +160,7 @@ function createRoundTripProbe(
       senderId: "primary",
       senderName: "QA RTT Driver",
     },
-    textPrefix: "@o Telegram RTT check. Reply exactly: ",
+    textPrefix: "@aurotrone Telegram RTT check. Reply exactly: ",
     chainReplies: true,
   };
 }
@@ -190,7 +190,7 @@ async function shouldFailPackageTelegramRun(
   return (await readQaSuiteFailedOrSkippedScenarioCountFromFile(result.summaryPath)) > 0;
 }
 
-async function resolveTrustedOCommand(
+async function resolveTrustedAurotroneCommand(
   rawCommand: string,
   env: NodeJS.ProcessEnv = process.env,
 ) {
@@ -198,7 +198,7 @@ async function resolveTrustedOCommand(
     throw new Error("AUROTRONE_NPM_TELEGRAM_SUT_COMMAND must be an absolute path.");
   }
   const commandName = path.basename(rawCommand);
-  if (commandName !== "aurotrone" && commandName !== "o.cmd") {
+  if (commandName !== "aurotrone" && commandName !== "aurotrone.cmd") {
     throw new Error(
       `AUROTRONE_NPM_TELEGRAM_SUT_COMMAND must point to aurotrone; got: ${commandName}`,
     );
@@ -230,11 +230,11 @@ async function main() {
     import("../../extensions/qa-lab/src/live-transports/telegram/scenario-selection.ts"),
     import("../../extensions/qa-lab/src/providers/index.ts"),
   ]);
-  const rawSutOCommand = process.env.AUROTRONE_NPM_TELEGRAM_SUT_COMMAND?.trim();
-  if (!rawSutOCommand) {
+  const rawSutAurotroneCommand = process.env.AUROTRONE_NPM_TELEGRAM_SUT_COMMAND?.trim();
+  if (!rawSutAurotroneCommand) {
     throw new Error("Missing AUROTRONE_NPM_TELEGRAM_SUT_COMMAND.");
   }
-  const sutOCommand = await resolveTrustedOCommand(rawSutOCommand);
+  const sutAurotroneCommand = await resolveTrustedAurotroneCommand(rawSutAurotroneCommand);
   const mutateConfig = resolvePackageConfigMutation();
 
   const repoRoot = path.resolve(process.env.AUROTRONE_NPM_TELEGRAM_REPO_ROOT ?? process.cwd());
@@ -258,7 +258,7 @@ async function main() {
     failFast: true,
     repoRoot,
     outputDir,
-    sutOCommand,
+    sutAurotroneCommand,
     providerMode,
     primaryModel,
     alternateModel: process.env.AUROTRONE_NPM_TELEGRAM_ALT_MODEL,
@@ -313,6 +313,6 @@ export const testing = {
   createRoundTripProbe,
   prioritizeRoundTripProbeScenario,
   resolveRttOptions,
-  resolveTrustedOCommand,
+  resolveTrustedAurotroneCommand,
   shouldFailPackageTelegramRun,
 };

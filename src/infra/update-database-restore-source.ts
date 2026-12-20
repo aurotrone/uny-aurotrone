@@ -3,9 +3,9 @@ import {
   INSTALLED_PLUGIN_INDEX_STATE_KEY,
   readPluginMetadataStateRowsInDatabase,
 } from "../plugins/plugin-metadata-state.kernel.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
-import type { DB } from "../state/o-state-db.generated.js";
-import { getOStateFeatureSchemaSql } from "../state/o-state-feature-schema.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
+import { getAurotroneStateFeatureSchemaSql } from "../state/aurotrone-state-feature-schema.js";
 import { DEFERRED_PLUGIN_MIGRATION_RUN_PREFIX } from "./deferred-plugin-migrations.contract.js";
 import { sha256File } from "./directory-durability.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "./kysely-sync.js";
@@ -32,7 +32,7 @@ import {
 } from "./update-run-recovery-store.js";
 import { updateRunLedgerSchema } from "./update-run-write.js";
 
-const cohortStorageSchema = getOStateFeatureSchemaSql("config_machine_state");
+const cohortStorageSchema = getAurotroneStateFeatureSchemaSql("config_machine_state");
 
 export async function prepareUpdateDatabaseRestoreSourceInProcess(params: {
   baseline: UpdateDatabaseBackup["databases"][number];

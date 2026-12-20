@@ -12,7 +12,7 @@ import {
   type PluginInstallFailureResult,
   type PluginInstallLogger,
 } from "./install-types.js";
-import { validateOPackageInstallCompatibility } from "./package-compat.js";
+import { validateAurotronePackageInstallCompatibility } from "./package-compat.js";
 
 export function isNpmPackageNotFoundMessage(error: string): boolean {
   const normalized = error.trim();
@@ -132,10 +132,10 @@ export function validateNpmResolutionCompatibility(params: {
   expectedPluginId?: string;
   resolution: NpmSpecResolution;
 }): PluginInstallFailureResult | null {
-  return validateOPackageInstallCompatibility({
+  return validateAurotronePackageInstallCompatibility({
     currentHostVersion: params.runtime.resolveCompatibilityHostVersion(),
     pluginId: params.expectedPluginId ?? params.resolution.name ?? params.parsedSpec.name,
-    packageMetadata: params.resolution.packageO,
+    packageMetadata: params.resolution.packageAurotrone,
   });
 }
 

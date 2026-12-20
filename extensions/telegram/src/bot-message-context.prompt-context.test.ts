@@ -1,20 +1,20 @@
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import type { Message, Update } from "grammy/types";
-import type { OConfig, TelegramAccountConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig, TelegramAccountConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   registerSessionBindingAdapter,
   unregisterSessionBindingAdapter,
   type SessionBindingAdapter,
   type SessionBindingRecord,
-} from "o/plugin-sdk/conversation-runtime";
+} from "aurotrone/plugin-sdk/conversation-runtime";
 import {
   getSessionEntry,
   resolveAmbientTranscriptWatermarkKey,
   updateAmbientTranscriptWatermark,
   upsertSessionEntry,
-} from "o/plugin-sdk/session-store-runtime";
-import { appendSessionTranscriptMessageByIdentity } from "o/plugin-sdk/session-transcript-runtime";
+} from "aurotrone/plugin-sdk/session-store-runtime";
+import { appendSessionTranscriptMessageByIdentity } from "aurotrone/plugin-sdk/session-transcript-runtime";
 import { describe, expect, it } from "vitest";
 import { createTelegramMessageContextRuntime } from "./bot-handlers.message-context.js";
 import { buildTelegramMessageContextForTest } from "./bot-message-context.test-harness.js";
@@ -76,7 +76,7 @@ function chatWindow(
   ];
 }
 
-function config(storePath = createStorePath()): OConfig {
+function config(storePath = createStorePath()): AurotroneConfig {
   return {
     session: { store: storePath },
     channels: { telegram: { dmPolicy: "open", allowFrom: ["*"] } },
@@ -253,10 +253,10 @@ describe("Telegram prompt composition", () => {
       message: {
         role: "assistant",
         content: [{ type: "text", text: "Time for your weigh-in." }],
-        api: "o-transcript-artifact",
+        api: "aurotrone-transcript-artifact",
         provider: "aurotrone",
         model: "delivery-mirror",
-        oDeliveryMirror: { kind: "cron-direct-delivery-context" },
+        aurotroneDeliveryMirror: { kind: "cron-direct-delivery-context" },
         usage: {
           input: 0,
           output: 0,
@@ -308,7 +308,7 @@ describe("Telegram prompt composition", () => {
       totalTokens: 0,
       cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
     };
-    const topicConfig = (): OConfig => ({
+    const topicConfig = (): AurotroneConfig => ({
       session: { store: createStorePath() },
       messages: { groupChat: { unmentionedInbound: "user_request" } },
       channels: {
@@ -376,17 +376,17 @@ describe("Telegram prompt composition", () => {
         message: {
           role: "assistant",
           content: [{ type: "text", text: `${label} cron announcement` }],
-          api: "o-transcript-artifact",
+          api: "aurotrone-transcript-artifact",
           provider: "aurotrone",
           model: "delivery-mirror",
-          oDeliveryMirror: { kind: "cron-direct-delivery-context" },
+          aurotroneDeliveryMirror: { kind: "cron-direct-delivery-context" },
           usage,
           stopReason: "stop",
           timestamp: startMs + 3_000,
         },
       });
     }
-    async function deliverTopicMessage(cfg: OConfig, current: object) {
+    async function deliverTopicMessage(cfg: AurotroneConfig, current: object) {
       const bot = await createBot(true, true, cfg);
       await deliverTelegramUpdate(bot, { update_id: 1, message: current });
       expect(harness.replySpy).toHaveBeenCalledOnce();
@@ -511,7 +511,7 @@ describe("Telegram prompt composition", () => {
     await runtime.recordMessageForReplyChain(message(10, "older DM"));
     const latestReply = {
       ...message(11, "latest DM", { from: telegramBotInfoForTest }),
-      o_prompt_context_timestamp_ms: 1_700_000_011_000,
+      aurotrone_prompt_context_timestamp_ms: 1_700_000_011_000,
     };
     await runtime.recordMessageForReplyChain(latestReply);
     const current = message(12, "continue");
@@ -794,7 +794,7 @@ describe("Telegram registered topic recovery", () => {
         date: now,
         entities: [],
       };
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         session: { store: storePath },
         bindings: [{ agentId: "main", match: { channel: "telegram", accountId } }],
         messages: {

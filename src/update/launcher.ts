@@ -54,7 +54,7 @@ for (let i = 0; i < args.length; i++) {
 }
 const gatewayRun = !containerTarget && !informational && positionals[0] === "gateway" &&
   (positionals.length === 1 || (positionals.length === 2 && positionals[1] === "run"));
-globalThis[Symbol.for("o.gitReleaseLauncher")] = fileURLToPath(import.meta.url);
+globalThis[Symbol.for("aurotrone.gitReleaseLauncher")] = fileURLToPath(import.meta.url);
 const linked = (target) => path.resolve(prefix, target);
 function readTrial() {
   try { return JSON.parse(fs.readFileSync(trialFile, "utf8")); }
@@ -164,7 +164,7 @@ if (!gatewayRun) {
   }
   function stopChild(timeoutMs) {
     if (!child) return;
-    if (child.connected) child.send({ type: "o.stop" }, () => {});
+    if (child.connected) child.send({ type: "aurotrone.stop" }, () => {});
     killTimer ??= setTimeout(forceKill, timeoutMs);
   }
   function shutdown() {
@@ -259,17 +259,17 @@ if (!gatewayRun) {
     });
     child.on("message", (message) => {
       if (stopping || budgetExpired) return;
-      if (message?.type === "o.usage-error") {
+      if (message?.type === "aurotrone.usage-error") {
         usageExitCode = message.exitCode;
         return;
       }
-      if (message?.type !== "o.ready" && message?.type !== "o.trial") return;
+      if (message?.type !== "aurotrone.ready" && message?.type !== "aurotrone.trial") return;
       const current = readChildTrial();
       if (current?.phase === "trial" && Date.now() >= deadline) {
         expireBudget();
         return;
       }
-      if (message.type === "o.trial") {
+      if (message.type === "aurotrone.trial") {
         // One stage mark, not a heartbeat: later marks cannot extend this deadline.
         if (message.phase === "trial" && current?.phase === "trial" && Date.now() + postUpgradeBudget < deadline) {
           deadline = Date.now() + postUpgradeBudget;
@@ -287,7 +287,7 @@ if (!gatewayRun) {
         writeTrial(current);
         clearTimeout(budgetTimer);
       }
-      if (child?.connected) child.send({ type: "o.trial", trial: current }, () => {});
+      if (child?.connected) child.send({ type: "aurotrone.trial", trial: current }, () => {});
     });
     child.on("error", (error) => console.error("aurotrone: Gateway child failed: " + error.message));
     child.once("exit", (code, signal) => {
@@ -352,7 +352,7 @@ export async function isManagedReleaseLauncher(
   env: NodeJS.ProcessEnv,
 ): Promise<boolean> {
   const { hasReleaseUpdateOwner, resolvePrefix } = await import("./store.js");
-  const launcher = path.resolve(resolvePrefix(env), "o-launcher.mjs");
+  const launcher = path.resolve(resolvePrefix(env), "aurotrone-launcher.mjs");
   if (entry !== launcher || !(await hasReleaseUpdateOwner(env))) {
     return false;
   }
@@ -370,7 +370,7 @@ export async function isManagedReleaseLauncher(
 }
 
 export async function writeLauncher(prefix: string): Promise<string> {
-  const launcher = path.resolve(prefix, "o-launcher.mjs");
+  const launcher = path.resolve(prefix, "aurotrone-launcher.mjs");
   const current = await fs.readFile(launcher, "utf8").catch(ignoreMissingPath);
   const format = current?.match(/^\/\/ Aurotrone launcher format: (\d+)$/m);
   if (current !== LAUNCHER_SOURCE && (!format || Number(format[1]) <= LAUNCHER_FORMAT)) {

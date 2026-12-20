@@ -67,7 +67,7 @@ To reduce that, Aurotrone treats the auth profile store as a **token sink**:
   re-authentication instead of falling back to external CLI token material.
   Codex CLI bootstrap is narrower still: it can only seed an empty
   `openai:default`-style profile before Aurotrone owns OAuth for that
-  provider; after that, O-owned refreshes stay the source of truth
+  provider; after that, Aurotrone-owned refreshes stay the source of truth
 - status/startup paths scope external CLI discovery to the provider set
   already configured, so an unrelated CLI login store is not checked for a
   single-provider setup
@@ -77,9 +77,9 @@ To reduce that, Aurotrone treats the auth profile store as a **token sink**:
 Credentials use a shared read-through base, while each agent owns its local
 credential overrides and auth-routing state:
 
-- Shared credentials: `~/.aurotrone/state/o.sqlite`
+- Shared credentials: `~/.aurotrone/state/aurotrone.sqlite`
 - Agent-local credentials and state:
-  `~/.aurotrone/agents/<agentId>/agent/o-agent.sqlite`
+  `~/.aurotrone/agents/<agentId>/agent/aurotrone-agent.sqlite`
 - Agent credential rows: `auth_profile_store`
 - Agent order, last-good, cooldown, and usage rows: `auth_profile_state`
 
@@ -141,7 +141,7 @@ reuse when it is available.
 
 <Warning>
 Anthropic's public Claude Code docs say direct Claude Code use stays within
-Claude subscription limits, and Anthropic staff told us O-style Claude
+Claude subscription limits, and Anthropic staff told us Aurotrone-style Claude
 CLI usage is allowed again. Aurotrone therefore treats Claude CLI reuse and
 `claude -p` usage as sanctioned for this integration unless Anthropic
 publishes a new policy.

@@ -4,8 +4,8 @@ import {
   publicationSessionParticipationSchema,
   sessionParticipationTargetSchema,
 } from "../config/sessions/session-participation-source.js";
-import { operatorRecoveryPrincipalSchema } from "../gateway/o-id/tunnel-principal-schema.js";
-import type { OIdTunnelPrincipal } from "../gateway/o-id/tunnel-principal.js";
+import { operatorRecoveryPrincipalSchema } from "../gateway/aurotrone-id/tunnel-principal-schema.js";
+import type { AurotroneIdTunnelPrincipal } from "../gateway/aurotrone-id/tunnel-principal.js";
 import { freezeJsonSnapshot } from "../shared/immutable-data.js";
 
 const participationSchema = z.strictObject({
@@ -21,8 +21,8 @@ const requesterSchema = z
       z.strictObject({ kind: z.literal("system") }),
     ]),
     scopes: z.array(z.string().min(1)),
-    authenticationSource: z.enum(["o-id-member", "non-member"]).optional(),
-    oIdPrincipal: operatorRecoveryPrincipalSchema.optional(),
+    authenticationSource: z.enum(["aurotrone-id-member", "non-member"]).optional(),
+    aurotroneIdPrincipal: operatorRecoveryPrincipalSchema.optional(),
     grant: z
       .strictObject({
         pluginId: z.string().min(1).max(128),
@@ -39,14 +39,14 @@ const requesterSchema = z
   })
   .refine((value) => value.actor.kind !== "system" || value.grant === null)
   .refine((value) =>
-    value.authenticationSource === "o-id-member"
-      ? value.oIdPrincipal?.kind === "member"
-      : value.authenticationSource !== "non-member" || value.oIdPrincipal?.kind !== "member",
+    value.authenticationSource === "aurotrone-id-member"
+      ? value.aurotroneIdPrincipal?.kind === "member"
+      : value.authenticationSource !== "non-member" || value.aurotroneIdPrincipal?.kind !== "member",
   )
   .refine(
     (value) =>
-      !value.oIdPrincipal ||
-      (value.actor.kind === "operator" && value.oIdPrincipal.kind !== "node"),
+      !value.aurotroneIdPrincipal ||
+      (value.actor.kind === "operator" && value.aurotroneIdPrincipal.kind !== "node"),
   )
   .refine(
     (value) =>
@@ -73,10 +73,10 @@ export type GitHubPublicationParticipation = Readonly<{
 export type GitHubPublicationRequesterSnapshot = Readonly<
   Omit<
     RequesterData,
-    "actor" | "scopes" | "oIdPrincipal" | "grant" | "origin" | "participation"
+    "actor" | "scopes" | "aurotroneIdPrincipal" | "grant" | "origin" | "participation"
   > & {
     actor: Readonly<RequesterData["actor"]>;
-    oIdPrincipal?: OIdTunnelPrincipal;
+    aurotroneIdPrincipal?: AurotroneIdTunnelPrincipal;
     scopes: readonly string[];
     grant: Readonly<
       Omit<NonNullable<RequesterData["grant"]>, "aliasBindingIds"> & {
@@ -122,7 +122,7 @@ export function deriveGitHubPublicationTaskId(
   const bytes = createHash("sha256")
     .update(
       JSON.stringify([
-        "o-github-publication-task",
+        "aurotrone-github-publication-task",
         origin.agentId,
         origin.sessionKey,
         origin.sessionId,
@@ -146,10 +146,10 @@ function immutableRequester(
     actor: Object.freeze(value.actor),
     scopes: Object.freeze([...new Set(value.scopes)].toSorted()),
     ...(value.authenticationSource ? { authenticationSource: value.authenticationSource } : {}),
-    ...(value.oIdPrincipal
+    ...(value.aurotroneIdPrincipal
       ? {
-          oIdPrincipal: freezeJsonSnapshot(
-            operatorRecoveryPrincipalSchema.parse(value.oIdPrincipal),
+          aurotroneIdPrincipal: freezeJsonSnapshot(
+            operatorRecoveryPrincipalSchema.parse(value.aurotroneIdPrincipal),
           ),
         }
       : {}),
@@ -194,12 +194,12 @@ export function matchesGitHubPublicationRequester(
     encodeGitHubPublicationRequester(original) ===
     encodeGitHubPublicationRequester({
       ...current,
-      oIdPrincipal: original.oIdPrincipal ? current.oIdPrincipal : undefined,
+      aurotroneIdPrincipal: original.aurotroneIdPrincipal ? current.aurotroneIdPrincipal : undefined,
       authenticationSource: original.authenticationSource
         ? current.authenticationSource
         : undefined,
       grant:
-        !original.oIdPrincipal && current.oIdPrincipal && current.grant === null
+        !original.aurotroneIdPrincipal && current.aurotroneIdPrincipal && current.grant === null
           ? original.grant
           : current.grant && original.grant
             ? { ...current.grant, aliasBindingIds: original.grant.aliasBindingIds }

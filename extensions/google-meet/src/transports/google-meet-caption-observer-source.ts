@@ -15,15 +15,15 @@ export const GOOGLE_MEET_CAPTION_OBSERVER_SOURCE = `
   const captionState = (() => {
     if (!captureCaptions) return undefined;
     const w = window;
-    if (!inCall && !w.__oMeetCaptions) return undefined;
+    if (!inCall && !w.__aurotroneMeetCaptions) return undefined;
     // A reused tab starts a fresh logical transcript for each Aurotrone session.
     // Status refreshes omit the id, so they preserve the active page-owned buffer.
-    if (!w.__oMeetCaptions || (captionSessionId && w.__oMeetCaptions.sessionId !== captionSessionId)) {
-      if (w.__oMeetCaptions?.settleTimer !== undefined) {
-        clearTimeout(w.__oMeetCaptions.settleTimer);
+    if (!w.__aurotroneMeetCaptions || (captionSessionId && w.__aurotroneMeetCaptions.sessionId !== captionSessionId)) {
+      if (w.__aurotroneMeetCaptions?.settleTimer !== undefined) {
+        clearTimeout(w.__aurotroneMeetCaptions.settleTimer);
       }
-      w.__oMeetCaptions?.observer?.disconnect?.();
-      w.__oMeetCaptions = {
+      w.__aurotroneMeetCaptions?.observer?.disconnect?.();
+      w.__aurotroneMeetCaptions = {
         sessionId: captionSessionId,
         // Epochs cross document lifetimes in the runtime transcript cursor.
         // Strong UUIDs keep a reloaded page distinct from its prior buffer.
@@ -42,7 +42,7 @@ export const GOOGLE_MEET_CAPTION_OBSERVER_SOURCE = `
         visible: []
       };
     }
-    return w.__oMeetCaptions;
+    return w.__aurotroneMeetCaptions;
   })();
   const normalizeCaption = (speaker, captionText) => {
     const clean = String(captionText || "").replace(/\\s+/g, " ").trim();
@@ -105,7 +105,7 @@ export const GOOGLE_MEET_CAPTION_OBSERVER_SOURCE = `
       if (captionState.visible.length > 0 && captionState.settleTimer === undefined) {
         const pendingState = captionState;
         pendingState.settleTimer = setTimeout(() => {
-          if (window.__oMeetCaptions !== pendingState) return;
+          if (window.__aurotroneMeetCaptions !== pendingState) return;
           commitLines(pendingState, pendingState.visible);
           pendingState.visible = [];
           pendingState.settleTimer = undefined;

@@ -11,8 +11,8 @@ import {
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { getSqliteWorkerCronDefaultStoreKey } from "../infra/sqlite-worker-state-context.js";
 import type { ConfigMachineStateDatabase } from "./config-machine-state-row.js";
-import { tableExists } from "./o-state-db-schema-helpers.js";
-import type { DB } from "./o-state-db.generated.js";
+import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
+import type { DB } from "./aurotrone-state-db.generated.js";
 
 const CRON_DEFAULT_STORE_KEY_STATE_KEY = "cron.defaultStoreKey";
 export const CRON_DEFAULT_STORE_IDENTITY_SCHEMA_VERSION = 34;

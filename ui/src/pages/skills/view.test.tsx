@@ -200,8 +200,8 @@ describe("renderSkills", () => {
   it("preserves Unicode matches, raw detail targets and retained groups", async () => {
     const { container, render } = createView();
     const report = skillReport([
-      createSkill({ skillKey: "inst", name: "Installed Skill", source: "o-managed" }),
-      createSkill({ skillKey: "ws", name: "Workspace Skill", source: "o-workspace" }),
+      createSkill({ skillKey: "inst", name: "Installed Skill", source: "aurotrone-managed" }),
+      createSkill({ skillKey: "ws", name: "Workspace Skill", source: "aurotrone-workspace" }),
       createSkill({ skillKey: "Cafe\u0301-key", name: "Cafe\u0301", bundled: true }),
     ]);
     const onDetailOpen = vi.fn();
@@ -721,7 +721,7 @@ describe("renderSkills", () => {
         securityStatus: "suspicious",
         securityPassed: false,
         securityAuditUrl:
-          "https://aurohub.ai/o/skills/agentreceipt/security-audit?version=1.2.3",
+          "https://aurohub.ai/aurotrone/skills/agentreceipt/security-audit?version=1.2.3",
       }),
       "aurotrone",
     );

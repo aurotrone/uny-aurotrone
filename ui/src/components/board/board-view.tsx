@@ -303,7 +303,7 @@ function BoardViewContent(props: BoardViewProps, host: BoardViewElement) {
 }
 
 export const BoardView = defineSolidBridge<BoardViewProps, BoardViewMethods>(
-  "o-board-view",
+  "aurotrone-board-view",
   BoardViewContent,
   {
     properties: {
@@ -335,7 +335,7 @@ export const BoardView = defineSolidBridge<BoardViewProps, BoardViewMethods>(
 
 declare global {
   interface HTMLElementTagNameMap {
-    "o-board-view": BoardViewElement;
+    "aurotrone-board-view": BoardViewElement;
   }
 }
 
@@ -346,7 +346,7 @@ type BoardViewAttributes = SolidJSX.HTMLAttributes<BoardViewElement> & {
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "o-board-view": BoardViewAttributes;
+      "aurotrone-board-view": BoardViewAttributes;
     }
   }
 }

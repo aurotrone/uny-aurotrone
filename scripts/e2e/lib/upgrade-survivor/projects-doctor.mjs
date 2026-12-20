@@ -14,11 +14,11 @@ const BASELINE_CHUNKS = {
   "project-registry-D_ymI9b-.mjs":
     "89ba1a94f0238ff7e5c9ca7d4b42bc2dcb7c666c042c67a3fb79a44a832713f5",
   "kysely-sync-CrjZjQJR.mjs": "529a18c25ace3d1e8d40a630f5ffb30857aa0684d54ae39f4f2518424ceae13b",
-  "o-state-db-DoQEJuhr.mjs":
+  "aurotrone-state-db-DoQEJuhr.mjs":
     "d3a52e65d0bca8993cbb6d48ae5d51e475e3aced8c7b9e15da77733f4fc8abcf",
-  "o-state-db-m8z7pMTn.mjs":
+  "aurotrone-state-db-m8z7pMTn.mjs":
     "0efee81689942591023d3d68bc67cdab21a86c38bafc7bb275f03d4d62d3ce10",
-  "o-state-db-cache-BXmHZWzx.mjs":
+  "aurotrone-state-db-cache-BXmHZWzx.mjs":
     "6e8c7fe9bb935220a23b2193b0132f2e3686b64941aebd233493464fb06a72a1",
 };
 const STAGES = new Set([
@@ -65,7 +65,7 @@ function context() {
     stateDir,
     configPath,
     tempRoots,
-    databasePath: path.join(stateDir, "state", "o.sqlite"),
+    databasePath: path.join(stateDir, "state", "aurotrone.sqlite"),
     manifestPath: path.join(artifacts, "projects-inventory.json"),
   };
 }
@@ -124,11 +124,11 @@ async function artifactPreservingReader(ctx, stage, packageRoot) {
     ),
   );
   assert.equal(
-    fs.realpathSync(path.join(packageRoot, "o.mjs")),
+    fs.realpathSync(path.join(packageRoot, "aurotrone.mjs")),
     identity.cli,
     "Snapshot package differs from the verified installed CLI",
   );
-  const symbol = "withExistingOStateDatabaseArtifactPreservingReadOnly";
+  const symbol = "withExistingAurotroneStateDatabaseArtifactPreservingReadOnly";
   const { createNativeTypeScriptParser } = await import("../../../lib/native-typescript.mts");
   const parser = createNativeTypeScriptParser({ cwd: packageRoot });
   let binding;
@@ -136,7 +136,7 @@ async function artifactPreservingReader(ctx, stage, packageRoot) {
     binding = await resolveWorkerCellFunctionBinding(
       identity,
       packageRoot,
-      "o-state-db-readonly",
+      "aurotrone-state-db-readonly",
       symbol,
       parser,
     );
@@ -266,7 +266,7 @@ async function seed(ctx, packageRoot) {
     updated_at_ms: 1789430400000,
   };
   const load = (file) => import(pathToFileURL(path.join(packageRoot, "dist", file)).href);
-  const state = await load("o-state-db-m8z7pMTn.mjs");
+  const state = await load("aurotrone-state-db-m8z7pMTn.mjs");
   const { n: listProjectRegistry } = await load("project-registry-D_ymI9b-.mjs");
   const { i: getNodeSqliteKysely, n: executeSqliteQuerySync } = await load(
     "kysely-sync-CrjZjQJR.mjs",
@@ -280,7 +280,7 @@ async function seed(ctx, packageRoot) {
       "Expected only the configured workspace before fixture insertion",
     );
     assert.equal(initial[0].source, "workspace");
-    state.runOStateWriteTransaction(
+    state.runAurotroneStateWriteTransaction(
       ({ db }) => {
         executeSqliteQuerySync(db, getNodeSqliteKysely(db).insertInto("projects").values(row));
       },
@@ -300,10 +300,10 @@ async function seed(ctx, packageRoot) {
     );
     assert.equal(inventory.find((project) => project.source === "workspace")?.repoRoot, workspace);
   } finally {
-    state.closeOStateDatabaseByPath(ctx.databasePath);
+    state.closeAurotroneStateDatabaseByPath(ctx.databasePath);
   }
   assert.equal(
-    state.isOStateDatabaseOpen(ctx.databasePath),
+    state.isAurotroneStateDatabaseOpen(ctx.databasePath),
     false,
     "Published fixture writer did not close",
   );

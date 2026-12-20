@@ -20,7 +20,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const listenersAt = (addresses: string[], overrides: Partial<PortListener> = {}) =>
   addresses.map((address) => ({
     pid: 4242,
-    commandLine: "o-gateway",
+    commandLine: "aurotrone-gateway",
     address,
     ...overrides,
   }));
@@ -52,11 +52,11 @@ describe("ports-format", () => {
     [
       {
         command: "socat",
-        commandLine: "socat -lpo TCP-LISTEN:18789,fork TCP:127.0.0.1:18789",
+        commandLine: "socat -lpaurotrone TCP-LISTEN:18789,fork TCP:127.0.0.1:18789",
       },
       "non_gateway",
     ],
-    [{ command: "o-search" }, "unknown"],
+    [{ command: "aurotrone-search" }, "unknown"],
     [{ commandLine: "python -m http.server 18789" }, "unknown"],
     [{ commandLine: 'node "/tmp/ssh workspace/dist/index.js" logs --follow' }, "unknown"],
     [{ commandLine: "node /tmp/app.js --cache /tmp/ssh" }, "unknown"],
@@ -86,7 +86,7 @@ describe("ports-format", () => {
     expect(
       buildPortHints(
         [
-          { commandLine: "o-gateway" },
+          { commandLine: "aurotrone-gateway" },
           { commandLine: "ssh -N -L 18789:127.0.0.1:18789" },
           { commandLine: "python -m http.server 18789" },
         ],

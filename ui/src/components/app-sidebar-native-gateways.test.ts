@@ -20,7 +20,7 @@ import "./app-sidebar.tsx";
 setupSidebarTest();
 afterEach(() => {
   clearNativeGatewayTestState();
-  document.documentElement.classList.remove("o-native-macos");
+  document.documentElement.classList.remove("aurotrone-native-macos");
 });
 
 const query = (root: ParentNode, selector: string) => root.querySelector<HTMLElement>(selector);
@@ -75,7 +75,7 @@ it("closes the session menu on Gateway changes after moves and context replaceme
 });
 
 it("lists native gateways and dispatches switching, window, primary, and settings actions", async () => {
-  document.documentElement.classList.add("o-native-macos");
+  document.documentElement.classList.add("aurotrone-native-macos");
   const postMessage = setNativeGatewayTestState("remote")!;
   const [local, remote] = nativeGatewaysCapability()!.snapshot!.gateways;
   const snapshot = {
@@ -130,7 +130,7 @@ it("lists native gateways and dispatches switching, window, primary, and setting
 });
 
 it("keeps an open gateway submenu in place while the identity menu rebuilds", async () => {
-  document.documentElement.classList.add("o-native-macos");
+  document.documentElement.classList.add("aurotrone-native-macos");
   setNativeGatewayTestState("remote");
   const { sidebar, open } = await mountNative();
   const menu = await open(true);

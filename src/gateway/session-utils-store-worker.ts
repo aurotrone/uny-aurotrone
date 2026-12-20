@@ -24,7 +24,7 @@ import { isConfiguredSessionStoreAgentId } from "../config/sessions/targets-conf
 import type { SessionEntry } from "../config/sessions/types.js";
 import { isIncognitoSessionKey, parseAgentSessionKey } from "../routing/session-key.js";
 import { isArtifactPreservingStateRead } from "../state/artifact-preserving-state-reads.js";
-import { prepareOAgentDatabaseExecution } from "../state/o-agent-execution.js";
+import { prepareAurotroneAgentDatabaseExecution } from "../state/aurotrone-agent-execution.js";
 import { resolveSessionStoreIdentity } from "./session-store-key.js";
 import type { GatewaySessionStoreDiscoveryCache } from "./session-utils-store-candidates.js";
 import { SessionStoreUnavailableError } from "./session-utils-store-error.js";
@@ -87,7 +87,7 @@ export async function resolveGatewaySessionStoreTargetInWorker(
         },
         params.cfg,
       ));
-    await prepareOAgentDatabaseExecution(
+    await prepareAurotroneAgentDatabaseExecution(
       {
         agentId: prepared.target.readSource?.agentId ?? prepared.target.agentId,
         path,

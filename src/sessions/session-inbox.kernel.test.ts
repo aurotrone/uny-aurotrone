@@ -1,13 +1,13 @@
 import { DatabaseSync } from "node:sqlite";
 import { expect, it } from "vitest";
-import { getOStateFeatureSchemaSql } from "../state/o-state-feature-schema.js";
+import { getAurotroneStateFeatureSchemaSql } from "../state/aurotrone-state-feature-schema.js";
 import { listOpenSessionInboxRowsInDatabase } from "./session-inbox.kernel.js";
 
 it("lists only open inbox rows for the target in FIFO order", () => {
   using db = new DatabaseSync(":memory:");
   expect(listOpenSessionInboxRowsInDatabase(db, "agent:main:main")).toEqual([]);
 
-  db.exec(getOStateFeatureSchemaSql("session_inbox"));
+  db.exec(getAurotroneStateFeatureSchemaSql("session_inbox"));
   db.exec(`
     INSERT INTO session_inbox
       (target_agent_id, target_session_key, kind, idempotency_key,

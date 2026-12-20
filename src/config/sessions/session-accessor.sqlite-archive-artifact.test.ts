@@ -17,7 +17,7 @@ afterEach(() => vi.restoreAllMocks());
 function archiveInput() {
   const bytes = Buffer.from("retained transcript\n");
   return {
-    archiveDirectory: tempDirs.make("o-archive-publication-"),
+    archiveDirectory: tempDirs.make("aurotrone-archive-publication-"),
     archiveName: "session.jsonl",
     bytes,
     sha256: createHash("sha256").update(bytes).digest("hex"),

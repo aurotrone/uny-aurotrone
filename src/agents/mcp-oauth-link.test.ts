@@ -1,6 +1,6 @@
 import { RegistrationRejectedError } from "@modelcontextprotocol/client";
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { startOperatorMcpOAuthLink } from "./mcp-oauth-link.js";
 import {
   createMcpOAuthSignInError,
@@ -55,7 +55,7 @@ describe("shared MCP sign-in links", () => {
         },
       },
     },
-  ] satisfies OConfig[])(
+  ] satisfies AurotroneConfig[])(
     "rejects servers without a shared OAuth connection: %j",
     async (cfg) => {
       await expect(startOperatorMcpOAuthLink({ cfg, serverName: "docs" })).rejects.toThrow(

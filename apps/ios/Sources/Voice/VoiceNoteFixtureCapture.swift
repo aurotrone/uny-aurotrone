@@ -1,11 +1,11 @@
 #if DEBUG
 import AVFAudio
 import Foundation
-import OChatUI
+import AurotroneChatUI
 
 /// UI-test fixture for a simulator whose Mac has no audio input, where every real recording fails to
 /// start. It keeps the real microphone permission request and writes silence as the m4a a recording
-/// would make. `--o-voice-note-fixture` picks it, in screenshot mode only.
+/// would make. `--aurotrone-voice-note-fixture` picks it, in screenshot mode only.
 @MainActor
 final class VoiceNoteFixtureCapture: VoiceNoteAudioCapture {
     private var recording: (url: URL, startedAt: Date)?

@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type * as GatewayCallModule from "../gateway/call.js";
 import { handleGatewayRequest } from "../gateway/server-methods.js";
 import type { GatewayRequestOptions } from "../gateway/server-methods/types.js";
@@ -16,13 +16,13 @@ import {
   shareCoreWithWorkshopPluginForTest,
 } from "../skills/test-support/workshop-plugin.test-support.js";
 import { historicalWorkshopChangesSchema } from "../skills/test-support/workshop-schema.test-support.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { cleanupSessionStateForTest } from "../test-utils/session-state-cleanup.js";
 import { withConsoleLogsRoutedToStderrForJson } from "./json-output-mode.js";
 import { buildProgram } from "./program/build-program.js";
@@ -103,7 +103,7 @@ function archiveRestoreArgs(archived: string, format: "text" | "json"): string[]
   return archived.slice(prefix.length).trimEnd().split(" ");
 }
 
-async function dispatch(config: OConfig, method: string, params: unknown) {
+async function dispatch(config: AurotroneConfig, method: string, params: unknown) {
   let payload: unknown;
   let failure: unknown;
   let replied = false;
@@ -148,8 +148,8 @@ async function claimState(
   return lock;
 }
 
-async function fixture(run: (state: OTestState, config: OConfig) => Promise<void>) {
-  await withOTestState(
+async function fixture(run: (state: AurotroneTestState, config: AurotroneConfig) => Promise<void>) {
+  await withAurotroneTestState(
     {
       label: "workshop-cli-contract",
       env: {
@@ -161,7 +161,7 @@ async function fixture(run: (state: OTestState, config: OConfig) => Promise<void
       },
     },
     async (state) => {
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         gateway: { mode: "local" },
         agents: {
           ownership: "explicit",
@@ -198,7 +198,7 @@ async function fixture(run: (state: OTestState, config: OConfig) => Promise<void
       const seedLock = await claimState();
       try {
         seedLock.run(() =>
-          runOStateWriteTransaction(({ db }) => {
+          runAurotroneStateWriteTransaction(({ db }) => {
             db.exec(historicalWorkshopChangesSchema);
             db.prepare(`INSERT INTO skill_workshop_changes
             (cursor_id, change_id, agent_id, skill_name, action, actor, summary, version_id, created_at_ms)
@@ -230,11 +230,11 @@ async function fixture(run: (state: OTestState, config: OConfig) => Promise<void
   );
 }
 
-async function persistedChanges(state: OTestState) {
+async function persistedChanges(state: AurotroneTestState) {
   await closeSkillsWatchers(true);
   await cleanupSessionStateForTest({ stateDir: state.stateDir, rootPath: state.root });
   await closeStateDatabaseForTest();
-  const database = new DatabaseSync(state.statePath("state", "o.sqlite"));
+  const database = new DatabaseSync(state.statePath("state", "aurotrone.sqlite"));
   try {
     database.exec("PRAGMA locking_mode=EXCLUSIVE; BEGIN EXCLUSIVE");
     return database
@@ -259,7 +259,7 @@ afterEach(() => {
 describe("aurotrone skills workshop persisted CLI contract", () => {
   it.each([undefined, "remote"])("lists skills from the selected Gateway: %s", async (agentId) => {
     await fixture(async (state, config) => {
-      const gatewayConfig: OConfig = {
+      const gatewayConfig: AurotroneConfig = {
         ...config,
         agents: { entries: { remote: { agentDir: state.agentDir("writer") } } },
       };

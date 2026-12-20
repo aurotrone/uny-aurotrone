@@ -185,7 +185,7 @@ const outputPath = process.env.GITHUB_OUTPUT;
 const packageJson = JSON.parse(readFileSync("package.json", "utf8"));
 const packageScripts = packageJson.scripts ?? {};
 const hasPackageScript = (name) => typeof packageScripts[name] === "string";
-const isCanonicalRepository = process.env.AUROTRONE_CI_REPOSITORY === "o/o";
+const isCanonicalRepository = process.env.AUROTRONE_CI_REPOSITORY === "aurotrone/aurotrone";
 const changedPaths = (() => {
   if (exactMainQualification) {
     return null;
@@ -468,7 +468,7 @@ const runAndroidAccessNative =
   !compatibilityTarget &&
   (!frozenTarget ||
     existsSync(
-      "apps/android/app/src/androidTest/java/ai/o/app/gateway/CloudflareAccessNativeTest.kt",
+      "apps/android/app/src/androidTest/java/ai/aurotrone/app/gateway/CloudflareAccessNativeTest.kt",
     ));
 let runWindows =
   !ordinaryPullRequest &&
@@ -539,7 +539,7 @@ const runNativeI18n =
 const targetWorkflow = existsSync(".github/workflows/ci.yml")
   ? readFileSync(".github/workflows/ci.yml", "utf8")
   : "";
-const supportsOKitTests = targetWorkflow.includes("okit-tests-contract-v1");
+const supportsAurotroneKitTests = targetWorkflow.includes("aurotronekit-tests-contract-v1");
 const supportsCurrentAndroidCi = targetWorkflow.includes("android-ci-contract-v2");
 const supportsDockerSeedE2e = targetWorkflow.includes("docker-seed-e2e-contract-v1");
 const supportsPublishedDriverUpdate = targetWorkflow.includes(
@@ -1114,7 +1114,7 @@ const selectedBuildOwner = [
   "test/scripts/dist-artifact-ownership.test.ts",
   "test/scripts/write-plugin-sdk-entry-dts.test.ts",
   "test/scripts/write-unified-entry-dts.test.ts",
-  "test/scripts/check-o-package-tarball.test.ts",
+  "test/scripts/check-aurotrone-package-tarball.test.ts",
 ].some(selectedOwnerTest);
 const runBrowserNativeHost =
   runNodeFull &&
@@ -1192,7 +1192,7 @@ const postgresConformancePaths = [
   "pnpm-lock.yaml",
   ".github/actions/postgres-conformance/**",
   "**/*.postgres.test.ts",
-  "src/state/o-agent-*",
+  "src/state/aurotrone-agent-*",
   "src/config/sessions/**",
   "src/agents/harness/context-engine-turn-outbox*",
   ...(isPostgresConformanceTestTarget && ordinaryPullRequest && !releaseGate && !fullUiPullRequest
@@ -1218,11 +1218,11 @@ const postgresConformancePaths = [
   "src/plugins/doctor-*.ts",
   "src/plugins/manifest-backup-resources.ts",
   "src/state/*worker*.ts",
-  "src/state/o-state-ownership.ts",
-  "src/state/o-agent-db-registry-listing.ts",
+  "src/state/aurotrone-state-ownership.ts",
+  "src/state/aurotrone-agent-db-registry-listing.ts",
   "src/infra/sqlite-worker-*.ts",
-  "src/state/o-state-db*",
-  "src/state/o-state-feature-schema-ensure.ts",
+  "src/state/aurotrone-state-db*",
+  "src/state/aurotrone-state-feature-schema-ensure.ts",
   "src/state/user-profiles-schema.ts",
   "src/snapshot/**",
   "src/infra/backup-*.ts",
@@ -1235,15 +1235,15 @@ const postgresConformancePaths = [
   "src/infra/device-auth-store*.ts",
   "src/cli/update-cli/**",
   "src/commands/backup*.ts",
-  "src/state/o-state-snapshot-sanitizer.ts",
+  "src/state/aurotrone-state-snapshot-sanitizer.ts",
   "scripts/generate-postgres-schema.mts",
   "scripts/lib/postgres-schema-catalog.mts",
   "scripts/lib/postgres-schema-triggers.mts",
   "scripts/lib/postgres-agent-conformance.mts",
-  "src/state/o-agent-schema.sql",
+  "src/state/aurotrone-agent-schema.sql",
   "test/scripts/generate-postgres-schema.test.ts",
   "src/state/*schema*",
-  "src/state/o-state-db-contract.ts",
+  "src/state/aurotrone-state-db-contract.ts",
   "src/state/postgres-schema.generated/**",
   "src/cron/store/runtime-authority-store.ts",
   "src/cron/store/row-codec.ts",
@@ -1323,18 +1323,18 @@ const runPostgresConformance =
               )),
         ))));
 const schemaReaderFloorPaths = [
-  "src/state/o-agent-schema.sql",
-  "src/state/o-state-schema.sql",
-  "src/state/o-schema-versions.ts",
-  "src/state/o-agent-db-engine.ts",
-  "src/state/o-agent-member-access-schema.ts",
-  "src/state/o-state-db-engine.ts",
+  "src/state/aurotrone-agent-schema.sql",
+  "src/state/aurotrone-state-schema.sql",
+  "src/state/aurotrone-schema-versions.ts",
+  "src/state/aurotrone-agent-db-engine.ts",
+  "src/state/aurotrone-agent-member-access-schema.ts",
+  "src/state/aurotrone-state-db-engine.ts",
   "src/state/postgres-schema.generated/**",
-  "src/state/o-agent-db-schema-compatibility.ts",
-  "src/state/o-agent-db-additive-columns.ts",
-  "src/state/o-state-schema-compatibility.ts",
-  "src/state/o-state-db-additive-columns.ts",
-  "src/state/o-state-db-contract.ts",
+  "src/state/aurotrone-agent-db-schema-compatibility.ts",
+  "src/state/aurotrone-agent-db-additive-columns.ts",
+  "src/state/aurotrone-state-schema-compatibility.ts",
+  "src/state/aurotrone-state-db-additive-columns.ts",
+  "src/state/aurotrone-state-db-contract.ts",
   "src/infra/sqlite-additive-column.ts",
   "src/infra/sqlite-schema-catalog*.ts",
   "src/infra/sqlite-schema-contract*.ts",
@@ -1354,16 +1354,16 @@ const schemaReaderFloorPaths = [
   "src/infra/database-engine/port-descriptor.ts",
   "src/infra/database-engine/agent-port-descriptor.ts",
   "src/infra/database-engine/agent-port-floor.ts",
-  "src/state/o-agent-postgres-migrations.ts",
-  "src/state/o-agent-db-session-migrations.ts",
+  "src/state/aurotrone-agent-postgres-migrations.ts",
+  "src/state/aurotrone-agent-db-session-migrations.ts",
   "src/infra/state-migrations.agent-database-plan.ts",
   "src/state/state-upgrade-databases.ts",
-  "src/state/o-agent-schema-history.ts",
-  "src/state/o-agent-db-metadata.ts",
-  "src/state/o-agent-db-metadata-write.ts",
-  "src/state/o-agent-db-schema-helpers.ts",
-  "src/state/o-agent-db-schema.ts",
-  "src/state/o-state-schema-publication.ts",
+  "src/state/aurotrone-agent-schema-history.ts",
+  "src/state/aurotrone-agent-db-metadata.ts",
+  "src/state/aurotrone-agent-db-metadata-write.ts",
+  "src/state/aurotrone-agent-db-schema-helpers.ts",
+  "src/state/aurotrone-agent-db-schema.ts",
+  "src/state/aurotrone-state-schema-publication.ts",
 ];
 const runSchemaReaderFloor =
   existsSync("scripts/check-schema-reader-floor.mts") &&
@@ -1376,7 +1376,7 @@ const runSchemaReaderFloor =
 const runBuildArtifacts =
   runBuiltSourceVerifiers ||
   publishedDriverUpdate ||
-  (runMacosSwift && existsSync("apps/macos/Sources/O/NativeExecPolicyOwner.swift")) ||
+  (runMacosSwift && existsSync("apps/macos/Sources/Aurotrone/NativeExecPolicyOwner.swift")) ||
   (runNodeFull &&
     (changedScopeHasBuildImpact ||
       runSqliteSessionLifecycle ||
@@ -1764,7 +1764,7 @@ const nodeTestShards = targetNodeTestShards
         [
           "test/e2e/qa-lab/runtime/agent-sandboxed-exec-behavior.e2e.test.ts",
           "test/e2e/qa-lab/runtime/managed-workspace-conflict-recovery.e2e.test.ts",
-          "test/e2e/qa-lab/runtime/o-sandbox-workspace-isolation.e2e.test.ts",
+          "test/e2e/qa-lab/runtime/aurotrone-sandbox-workspace-isolation.e2e.test.ts",
         ],
         (plan) => plan.configs?.includes("test/vitest/vitest.e2e.config.ts") ?? false,
       ),
@@ -2251,7 +2251,7 @@ const manifest = {
   ),
   run_macos_swift: runMacosSwift,
   run_mlx_native_proof: runMlxNativeProof,
-  run_okit_tests: runMacos && !deferMacosSwift && supportsOKitTests,
+  run_aurotronekit_tests: runMacos && !deferMacosSwift && supportsAurotroneKitTests,
   run_ios_build: runIosBuild,
   run_ios_voice_cleanup_tests: iosSimulatorSelection.voice.selected,
   run_ios_lifecycle_tests: iosSimulatorSelection.lifecycle.selected,

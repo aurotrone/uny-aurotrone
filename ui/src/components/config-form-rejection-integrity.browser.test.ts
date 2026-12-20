@@ -82,7 +82,7 @@ describe("config form rejection integrity", () => {
       `second auto-default ${testCase.kind}`,
     );
     const draft = expectElement(
-      collection.querySelector("o-config-form-collection-draft"),
+      collection.querySelector("aurotrone-config-form-collection-draft"),
       `second auto-default ${testCase.kind} draft`,
     );
     flush();
@@ -139,7 +139,7 @@ describe("config form rejection integrity", () => {
 
       renderValue();
       const draft = expectElement(
-        container.querySelector<HTMLElement>("o-config-form-structured-draft"),
+        container.querySelector<HTMLElement>("aurotrone-config-form-structured-draft"),
         "optional object draft",
       );
       flush();
@@ -160,7 +160,7 @@ describe("config form rejection integrity", () => {
       });
       if (accepted) {
         expect(currentValue).toEqual({ connection: { host: "gateway.local", port: 18789 } });
-        expect(container.querySelector("o-config-form-structured-draft")).toBeNull();
+        expect(container.querySelector("aurotrone-config-form-structured-draft")).toBeNull();
       } else {
         flush();
         expect(field(draft, "Host").value).toBe("gateway.local");
@@ -201,7 +201,7 @@ describe("config form rejection integrity", () => {
 
     renderValue();
     const draft = expectElement(
-      container.querySelector<HTMLElement>("o-config-form-structured-draft"),
+      container.querySelector<HTMLElement>("aurotrone-config-form-structured-draft"),
       "large-minimum array draft",
     );
     flush();

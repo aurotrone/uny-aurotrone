@@ -7,8 +7,8 @@ import * as fsSafe from "../infra/fs-safe.js";
 import * as eventStore from "../memory-host-sdk/event-store.js";
 import { resetPluginStateStoreForTests } from "../plugin-state/plugin-state-store.js";
 import { clearMemoryPluginState } from "../plugins/memory-state.test-fixtures.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db-cache.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { listMemoryHostPublicArtifacts } from "./memory-host-core.js";
 import {
   memoryHostEventExportOwnerContent,
@@ -27,12 +27,12 @@ const workspaceConfig = (workspace: string) => ({ agents: { entries: { main: { w
 const sha256 = (content: string) => createHash("sha256").update(content).digest("hex");
 
 describe("memory host event export recovery", () => {
-  let state: Awaited<ReturnType<typeof createOTestState>>;
+  let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
   let workspaceDir: string;
   let cfg: ReturnType<typeof workspaceConfig>;
   const event = recallEvent("first");
   beforeEach(async () => {
-    state = await createOTestState({ layout: "state-only", prefix: "memory-host-export-" });
+    state = await createAurotroneTestState({ layout: "state-only", prefix: "memory-host-export-" });
     workspaceDir = state.workspaceDir;
     cfg = workspaceConfig(workspaceDir);
   });
@@ -61,7 +61,7 @@ describe("memory host event export recovery", () => {
       ownerPath,
       `${JSON.stringify({
         schemaVersion: inodeOwned ? 4 : 3,
-        kind: "o-memory-host-events-export",
+        kind: "aurotrone-memory-host-events-export",
         stateHash,
         workspaceHash,
         pendingContentSha256: sha256(expectedContent),
@@ -75,7 +75,7 @@ describe("memory host event export recovery", () => {
   afterEach(async () => {
     await state.cleanup();
     clearMemoryPluginState();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     resetPluginStateStoreForTests();
     vi.unstubAllEnvs();
     vi.restoreAllMocks();

@@ -334,7 +334,7 @@ export function createLiveGatewayEvidence(agentIds: string[], turnsPerSession: n
           "agents",
           agentId,
           "agent",
-          "o-agent.sqlite",
+          "aurotrone-agent.sqlite",
         );
         need(existsSync(databasePath), "Owned live transcript database missing");
         const database = new DatabaseSync(databasePath, { readOnly: true });

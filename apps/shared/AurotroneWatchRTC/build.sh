@@ -73,11 +73,11 @@ for rtc_arch in "$@"; do
     cargo "+$rtc_toolchain" build --locked --release \
     --manifest-path "$rtc_root/Cargo.toml" --target-dir "$rtc_output/target" \
     --target "$rtc_target" -Z build-std=std,panic_unwind -j "${CARGO_BUILD_JOBS:-4}"
-  rtc_archive="$rtc_output/target/$rtc_target/release/libo_watch_rtc.a"
+  rtc_archive="$rtc_output/target/$rtc_target/release/libaurotrone_watch_rtc.a"
   if [[ -n "$rtc_cached_archive" ]]; then
     cp "$rtc_archive" "$rtc_cached_archive"
     shasum -a 256 "$rtc_cached_archive" | cut -d ' ' -f 1 > "$rtc_cached_archive.sha256"
   fi
   rtc_archives+=("$rtc_archive")
 done
-xcrun lipo -create "${rtc_archives[@]}" -output "$rtc_output/libo_watch_rtc.a"
+xcrun lipo -create "${rtc_archives[@]}" -output "$rtc_output/libaurotrone_watch_rtc.a"

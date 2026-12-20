@@ -52,7 +52,7 @@ suite.define(() => {
       expect(response?.status()).toBe(200);
       await gateway.waitForRequest("agent.identity.get");
       await expect.poll(() => avatarRequestCount).toBe(1);
-      const picker = page.locator(".settings-sidebar__agent o-agent-select");
+      const picker = page.locator(".settings-sidebar__agent aurotrone-agent-select");
       const avatar = picker.locator(".agent-select__trigger .agent-select__avatar");
       const fallback = avatar.locator(".identity-avatar__fallback");
       const face = avatar.locator(".identity-avatar__agent-face");

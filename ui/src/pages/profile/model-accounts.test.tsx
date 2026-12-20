@@ -33,7 +33,7 @@ const ui = {
   submit: '.wizard-step__form button[type="submit"]',
   password: 'input[type="password"]',
   alert: '[role="alert"]',
-  host: "o-model-accounts",
+  host: "aurotrone-model-accounts",
 };
 
 const connected: UsersAuthConnectStatusResult = {

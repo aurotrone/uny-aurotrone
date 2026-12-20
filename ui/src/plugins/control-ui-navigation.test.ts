@@ -30,7 +30,7 @@ const registrations =
     value: { id, label: id, page: { id: "boards" }, ...value },
   });
 const contribution = (key: string) =>
-  Object.assign(document.createElement("o-plugin-contributions"), {
+  Object.assign(document.createElement("aurotrone-plugin-contributions"), {
     kind: "navigation",
     navigationKey: `example/${key}`,
   });

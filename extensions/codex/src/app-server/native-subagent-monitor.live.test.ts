@@ -2,9 +2,9 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createAgentHarnessCompletionScopeForTest } from "o/plugin-sdk/plugin-test-runtime";
-import { withTempDir } from "o/plugin-sdk/test-env";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createAgentHarnessCompletionScopeForTest } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { withTempDir } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   interruptCodexTurnAndWaitBestEffort,
@@ -90,7 +90,7 @@ describeLive("codex native subagent monitor live", () => {
     if (!apiKey) {
       throw new Error("OPENAI_API_KEY is required for this live test");
     }
-    await withTempDir("o-codex-native-followup-", async (root) => {
+    await withTempDir("aurotrone-codex-native-followup-", async (root) => {
       const workspace = path.join(root, "workspace");
       await fs.mkdir(workspace, { recursive: true });
       const client = await createIsolatedCodexAppServerClient(
@@ -247,7 +247,7 @@ describeLive("codex native subagent monitor live", () => {
     if (!apiKey) {
       throw new Error("OPENAI_API_KEY is required for this live test");
     }
-    await withTempDir("o-codex-native-reused-stop-", async (root) => {
+    await withTempDir("aurotrone-codex-native-reused-stop-", async (root) => {
       const workspace = path.join(root, "workspace");
       await fs.mkdir(workspace, { recursive: true });
       const client = await createIsolatedCodexAppServerClient(
@@ -530,7 +530,7 @@ describeLive("codex native subagent monitor live", () => {
     if (!apiKey) {
       throw new Error("OPENAI_API_KEY is required for this live test");
     }
-    await withTempDir("o-codex-native-subagent-", async (root) => {
+    await withTempDir("aurotrone-codex-native-subagent-", async (root) => {
       traceNativeLive("detached-scenario-start");
       let client: CodexAppServerClient | undefined;
       try {

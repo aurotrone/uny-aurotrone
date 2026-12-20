@@ -10,9 +10,9 @@ import {
 import { DoctorMaintenanceRefusalError } from "../../infra/update-doctor-result.js";
 import type { RuntimeEnv } from "../../runtime.js";
 import { isAgentDatabaseCorruptionRefusal } from "../../state/agent-database-admission.js";
-import { ODatabaseSchemaPreflightError } from "../../state/o-database-preflight.messages.js";
-import type { ODatabaseSchemaPreflight } from "../../state/o-database-preflight.types.js";
-import { isOStateWriteContentionError } from "../../state/o-state-ownership.js";
+import { AurotroneDatabaseSchemaPreflightError } from "../../state/aurotrone-database-preflight.messages.js";
+import type { AurotroneDatabaseSchemaPreflight } from "../../state/aurotrone-database-preflight.types.js";
+import { isAurotroneStateWriteContentionError } from "../../state/aurotrone-state-ownership.js";
 import { readOwnGatewayServiceCommand } from "../run-main-service-installation.js";
 
 const ACTIVATION_CONTENTION_RETRY_MS = 5_000;
@@ -29,14 +29,14 @@ function isTransientStateContention(error: unknown): boolean {
   }
   return causes.some(
     (cause) =>
-      isOStateWriteContentionError(cause) ||
+      isAurotroneStateWriteContentionError(cause) ||
       (cause instanceof DoctorMaintenanceRefusalError &&
         cause.refusal.kind === "deferred" &&
         cause.refusal.reason === "agent-database-in-use"),
   );
 }
 
-function assertRepairable(schemas: ODatabaseSchemaPreflight): void {
+function assertRepairable(schemas: AurotroneDatabaseSchemaPreflight): void {
   const problems = [
     ...schemas.indeterminate.map((entry) => `${entry.path}: ${entry.reason}`),
     ...(schemas.agentRefusals ?? [])
@@ -68,7 +68,7 @@ export async function prepareSystemdGatewayActivation(params: {
     // build supports (a rolled-back update trial) and refuses the rest itself.
     const initial = await prepareDoctorDatabasePreflight({ skipCorruptAgentStores: true }).catch(
       (error: unknown) => {
-        if (error instanceof ODatabaseSchemaPreflightError) {
+        if (error instanceof AurotroneDatabaseSchemaPreflightError) {
           return undefined;
         }
         throw error;
@@ -146,11 +146,11 @@ export async function prepareSystemdGatewayActivation(params: {
         if (discovery) {
           discovery.versionMigrations = prepared.versionMigrations;
         }
-        const { prepareOStateDatabaseSchema } =
-          await import("../../state/o-state-db.js");
+        const { prepareAurotroneStateDatabaseSchema } =
+          await import("../../state/aurotrone-state-db.js");
         const { migrateLegacyMediaPersistence } =
           await import("../../infra/state-migrations.media-persistence.js");
-        report(await prepareOStateDatabaseSchema({ env: process.env }, "doctor"));
+        report(await prepareAurotroneStateDatabaseSchema({ env: process.env }, "doctor"));
         report(
           await migrateLegacyMediaPersistence({ env: process.env, preparedDiscovery: discovery }),
         );

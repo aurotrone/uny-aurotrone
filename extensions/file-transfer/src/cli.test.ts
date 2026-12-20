@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import { Command } from "commander";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { readConfigFileSnapshotForWrite } from "o/plugin-sdk/config-mutation";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { readConfigFileSnapshotForWrite } from "aurotrone/plugin-sdk/config-mutation";
 import { afterEach, expect, it, vi } from "vitest";
 
 const { mutateConfigMock, prompterMock, readSnapshotMock } = vi.hoisted(() => ({
@@ -16,12 +16,12 @@ const { mutateConfigMock, prompterMock, readSnapshotMock } = vi.hoisted(() => ({
   readSnapshotMock: vi.fn<typeof readConfigFileSnapshotForWrite>(),
 }));
 // mock-isolation: Migration assertions must not read or write the operator's config.
-vi.mock("o/plugin-sdk/config-mutation", () => ({
+vi.mock("aurotrone/plugin-sdk/config-mutation", () => ({
   mutateConfigFile: mutateConfigMock,
   readConfigFileSnapshotForWrite: readSnapshotMock,
 }));
 // mock-isolation: Migration decisions use the fixture prompter, never an interactive terminal.
-vi.mock("o/plugin-sdk/setup-runtime", () => ({ createClackPrompter: () => prompterMock }));
+vi.mock("aurotrone/plugin-sdk/setup-runtime", () => ({ createClackPrompter: () => prompterMock }));
 
 import { registerFileTransferCli } from "./cli.js";
 
@@ -34,7 +34,7 @@ function prepare({
   action = "",
   confirmed = true,
 } = {}) {
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     ...(remote ? { gateway: { mode: "remote" as const } } : {}),
     plugins: {
       entries: {

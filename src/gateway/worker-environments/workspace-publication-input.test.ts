@@ -25,7 +25,7 @@ const temporary = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => vi.restoreAllMocks());
 const baseCommit = "a".repeat(40);
 const currentManifestRef = "sha256:" + "b".repeat(64);
-const candidate = (name: string) => "refs/o/worker-result-candidates/" + name;
+const candidate = (name: string) => "refs/aurotrone/worker-result-candidates/" + name;
 const digest = (content: string | Uint8Array) =>
   "sha256:" + createHash("sha256").update(content).digest("hex");
 const blobId = (content: Buffer) =>
@@ -234,7 +234,7 @@ it.each(["metadata-only", "mixed"] as const)(
     const commit = await gitRaw(root, ["cat-file", "commit", newRef]);
     const separator = commit.indexOf("\n\n");
     expect(commit.slice(0, separator)).toMatch(
-      /^tree [a-f0-9]{40}\nauthor Aurotrone <o@localhost> 0 \+0000\ncommitter Aurotrone <o@localhost> 0 \+0000$/u,
+      /^tree [a-f0-9]{40}\nauthor Aurotrone <aurotrone@localhost> 0 \+0000\ncommitter Aurotrone <aurotrone@localhost> 0 \+0000$/u,
     );
     expect(commit.slice(separator + 2)).toBe(
       [

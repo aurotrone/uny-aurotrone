@@ -45,7 +45,7 @@ const artifactBytes = 96 * 1024 * 1024;
 const git = (cwd: string, ...args: string[]) => requireGit(cwd, args);
 const repo = path.join(fixture, "repo");
 const checkout = path.join(fixture, "checkout");
-const gitOperations = channel("o.git.operation");
+const gitOperations = channel("aurotrone.git.operation");
 
 try {
   setRuntimeConfigSnapshot({ worktreeAcceleration: false });
@@ -66,7 +66,7 @@ try {
   }
   await git(repo, "add", ".");
   await git(repo, "commit", "--quiet", "-m", "Synthetic baseline");
-  await git(repo, "worktree", "add", "--quiet", "-b", "o/fixture", checkout);
+  await git(repo, "worktree", "add", "--quiet", "-b", "aurotrone/fixture", checkout);
 
   const owner: LocalWorkspaceOwner = {
     agentId: "main",
@@ -80,7 +80,7 @@ try {
       repoFingerprint: (await managedWorktrees.resolveRepositoryIdentity(checkout)).fingerprint,
       repoRoot: repo,
       path: checkout,
-      branch: "o/fixture",
+      branch: "aurotrone/fixture",
       baseRef: "main",
       ownerKind: "session",
       ownerId: "agent:main:dashboard:removal-benchmark",

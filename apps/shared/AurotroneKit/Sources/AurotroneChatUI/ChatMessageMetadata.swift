@@ -16,10 +16,10 @@ extension ChatTranscriptRow {
         activeRunIDs: Set<String>,
         runWorking: Bool,
         runDurations: [String: Double] = [:],
-        isMessageVisible: (OChatMessage) -> Bool) -> [UUID: ChatMessageMetadata]
+        isMessageVisible: (AurotroneChatMessage) -> Bool) -> [UUID: ChatMessageMetadata]
     {
         var result: [UUID: ChatMessageMetadata] = [:]
-        var group: [OChatMessage] = []
+        var group: [AurotroneChatMessage] = []
         func flush(isTrailing: Bool = false) {
             defer { group.removeAll(keepingCapacity: true) }
             guard let first = group.first, let last = group.last(where: isMessageVisible) else { return }
@@ -59,7 +59,7 @@ extension ChatTranscriptRow {
         return result
     }
 
-    private static func sharesFooter(_ first: OChatMessage, _ next: OChatMessage) -> Bool {
+    private static func sharesFooter(_ first: AurotroneChatMessage, _ next: AurotroneChatMessage) -> Bool {
         let role = first.role.lowercased()
         guard next.turnBoundary != true,
               role == next.role.lowercased(),
@@ -69,7 +69,7 @@ extension ChatTranscriptRow {
         if role == "user" {
             return (first.steerTargetRunID ?? first.workRunID) == (next.steerTargetRunID ?? next.workRunID)
         }
-        func kind(_ message: OChatMessage) -> String {
+        func kind(_ message: AurotroneChatMessage) -> String {
             message.workPhase ?? (message.hasRecommendation || ChatMessageVisibleText.hasVisibleText(in: message) ||
                 message.content.contains { $0.isInlineAttachment || $0.preview?.isInlinePreview == true }
                 ? "reply" : "activity")
@@ -181,7 +181,7 @@ struct ChatMessageFooter: View {
                     Image(systemName: "info.circle")
                 }
             }
-            .font(OChatTypography.caption2)
+            .font(AurotroneChatTypography.caption2)
             .monospacedDigit()
             .foregroundStyle(.secondary)
             .lineLimit(1)
@@ -248,7 +248,7 @@ private struct ChatMessageFooterDetails: View {
                         Text(exactTime)
                     }
                 }
-                .font(OChatTypography.caption)
+                .font(AurotroneChatTypography.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .textSelection(.enabled)
@@ -294,7 +294,7 @@ private struct ChatMessageFooterDetails: View {
                     value
                 }
             }
-            .font(OChatTypography.captionSemiBold)
+            .font(AurotroneChatTypography.captionSemiBold)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(String(localized: "Prompt budget"))
             .accessibilityValue(Self.budgetAccessibilityValue(context, pressure: pressure))
@@ -311,7 +311,7 @@ private struct ChatMessageFooterDetails: View {
                 .monospacedDigit()
                 .multilineTextAlignment(.trailing)
         }
-        .font(OChatTypography.footnote)
+        .font(AurotroneChatTypography.footnote)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(String(localized: "This reply"))
         .accessibilityValue(facts.joined(separator: ", "))
@@ -349,7 +349,7 @@ private struct ChatContextUsageRow: View {
                 .monospacedDigit()
                 .foregroundStyle(.secondary)
         }
-        .font(OChatTypography.footnote)
+        .font(AurotroneChatTypography.footnote)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(self.row.component.title)
         .accessibilityValue(String(format: String(localized: "%@ tokens"), self.row.tokens.formatted()))
@@ -404,8 +404,8 @@ extension ChatMessageUsagePresentation.Pressure {
     fileprivate var tint: Color {
         switch self {
         case .normal: .primary
-        case .warning: OChatTheme.warning
-        case .danger: OChatTheme.danger
+        case .warning: AurotroneChatTheme.warning
+        case .danger: AurotroneChatTheme.danger
         }
     }
 }

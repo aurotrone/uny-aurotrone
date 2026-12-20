@@ -9,7 +9,7 @@ import type { PluginLifecycleRuntimeApply } from "../../plugins/lifecycle.js";
 import { createColdPluginFixture } from "../../plugins/test-helpers/cold-plugin-fixtures.js";
 import { seedInstalledPluginIndex } from "../../plugins/test-helpers/installed-plugin-index.js";
 import { withEnvAsync } from "../../test-utils/env.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { pluginMutationHandlers } from "./plugins-mutations.js";
 
@@ -32,7 +32,7 @@ it.each([
   "$method preserves root include config under $mode ($kind)",
   async ({ mode, kind, method }) => {
     const reload = method === "plugins.reload";
-    await withOTestState(
+    await withAurotroneTestState(
       {
         label: "readonly-plugin-reload",
         env: { AUROTRONE_CONFIG_READONLY: undefined, AUROTRONE_NIX_MODE: undefined },

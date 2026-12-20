@@ -19,7 +19,7 @@ import { createIndex } from "./manifest-registry-installed.test-helpers.js";
 import { clearPluginMetadataLifecycleCaches } from "./plugin-metadata-lifecycle.js";
 import { usePluginTempDir } from "./test-helpers/fs-fixtures.js";
 
-const makeTempDir = usePluginTempDir(afterEach, "o-installed-manifest-registry", () => {
+const makeTempDir = usePluginTempDir(afterEach, "aurotrone-installed-manifest-registry", () => {
   clearPluginMetadataLifecycleCaches();
 });
 
@@ -41,7 +41,7 @@ describe("loadPluginManifestRegistryForInstalledIndex", () => {
       version: "1.0.0",
       aurotrone: { extensions: ["./one.cjs", "./two.cjs"] },
     });
-    writeJson(packageDir, "o.plugin.json", { id: "pack", configSchema: { type: "object" } });
+    writeJson(packageDir, "aurotrone.plugin.json", { id: "pack", configSchema: { type: "object" } });
     for (const entry of ["one", "two"]) {
       fs.writeFileSync(
         path.join(packageDir, `${entry}.cjs`),

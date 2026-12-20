@@ -6,7 +6,7 @@ import { zstdCompressSync, zstdDecompressSync } from "node:zlib";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { resolveSqliteTranscriptArchiveDirectory } from "../config/sessions/session-accessor.sqlite-scope.js";
-import { runWithAgentDatabaseMaintenanceAuthority } from "../state/o-agent-db-lease.js";
+import { runWithAgentDatabaseMaintenanceAuthority } from "../state/aurotrone-agent-db-lease.js";
 import { requireNodeSqlite } from "./node-sqlite.js";
 import { recoverTranscriptArchivePublication } from "./state-migrations.transcript-archive-publication.js";
 import {

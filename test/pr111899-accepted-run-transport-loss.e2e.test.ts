@@ -79,7 +79,7 @@ it(
   "keeps the accepted run id in the stderr hint and the shared JSON failure envelope after transport close",
   { timeout: 120_000 },
   async () => {
-    const fixture = await createFixture("o-pr111899-proof-", "pr111899-proof-token");
+    const fixture = await createFixture("aurotrone-pr111899-proof-", "pr111899-proof-token");
     const { stateDir, configPath } = fixture;
     let providerServer: ReturnType<typeof createServer> | undefined;
     let gateway: Awaited<ReturnType<typeof startGatewayWithClient>> | undefined;

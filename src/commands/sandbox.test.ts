@@ -36,12 +36,12 @@ const runtimeFields = {
 };
 
 function createContainer(overrides: Partial<SandboxContainerInfo> = {}): SandboxContainerInfo {
-  const containerName = overrides.containerName ?? "o-sandbox-test";
+  const containerName = overrides.containerName ?? "aurotrone-sandbox-test";
   return {
     containerName,
     backendId: "docker",
     runtimeLabel: containerName,
-    image: "o/sandbox:latest",
+    image: "aurotrone/sandbox:latest",
     configLabelKind: "Image",
     ...runtimeFields,
     ...overrides,
@@ -50,8 +50,8 @@ function createContainer(overrides: Partial<SandboxContainerInfo> = {}): Sandbox
 
 function createBrowser(overrides: Partial<SandboxBrowserInfo>): SandboxBrowserInfo {
   return {
-    containerName: "o-browser-test",
-    image: "o/browser:latest",
+    containerName: "aurotrone-browser-test",
+    image: "aurotrone/browser:latest",
     ...runtimeFields,
     cdpPort: 9222,
     noVncPort: 5900,
@@ -108,8 +108,8 @@ describe("sandboxListCommand", () => {
         "Idle:    0s",
         "Age:     unknown",
         "Idle:    unknown",
-        `${browser ? "o/browser" : "o/sandbox"}:latest ✓`,
-        `${browser ? "o/browser" : "o/sandbox"}:latest ⚠️  mismatch`,
+        `${browser ? "aurotrone/browser" : "aurotrone/sandbox"}:latest ✓`,
+        `${browser ? "aurotrone/browser" : "aurotrone/sandbox"}:latest ⚠️  mismatch`,
         "Total: 2 (1 running)",
         "1 runtime(s) with config mismatch detected.",
         `sandbox recreate --all${browser ? " --browser" : ""}' to update all runtimes.`,

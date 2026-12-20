@@ -1,12 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { listAgentIds, resolveAgentDir } from "../agents/agent-scope.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveUserPath } from "../utils.js";
 export { parseEnvValue as parseEnvAssignmentValue } from "./shared.js";
 
 export function listAgentModelsJsonPaths(
-  config: OConfig,
+  config: AurotroneConfig,
   stateDir: string,
   env: NodeJS.ProcessEnv = process.env,
 ): string[] {

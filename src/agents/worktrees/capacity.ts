@@ -9,9 +9,9 @@ import { hasErrnoCode } from "../../infra/errors.js";
 import { readGatewayLockProcessNamespace } from "../../infra/gateway-lock-payload.js";
 import { runGitWorkerOperation, type GitWorkerOperationOptions } from "../../infra/git-worker.js";
 import { getFileLockProcessStartTime } from "../../shared/pid-alive.js";
-import { releaseOStateLeaseBestEffort } from "../../state/o-state-lease-storage.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../../state/o-state-worker-context.types.js";
+import { releaseAurotroneStateLeaseBestEffort } from "../../state/aurotrone-state-lease-storage.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
 import { WORKTREE_CAPACITY_RESERVATION_SCOPE, worktreeDiskReserve } from "./capacity-contract.js";
 import { reserveWorktreeCapacity, releaseWorktreeCapacity } from "./capacity-store.js";
 import type { GitWorktreeOperations } from "./git-worktree-operations.js";
@@ -22,7 +22,7 @@ import type { WorktreeLeaseSet, WorktreeWorkerAuthority } from "./types.js";
 export { WORKTREE_CAPACITY_RESERVATION_SCOPE } from "./capacity-contract.js";
 export const WORKTREE_SETUP_HEADROOM_BYTES = 4 * 1024 ** 3;
 
-type CapacityRelease = { context: OStateWorkerContext; retry: () => Promise<void> };
+type CapacityRelease = { context: AurotroneStateWorkerContext; retry: () => Promise<void> };
 const pendingCapacityReleases = new Set<CapacityRelease>();
 
 export async function retryWorktreeCapacityReleases(env: NodeJS.ProcessEnv): Promise<unknown[]> {
@@ -30,7 +30,7 @@ export async function retryWorktreeCapacityReleases(env: NodeJS.ProcessEnv): Pro
     return [];
   }
   const failures: unknown[] = [];
-  const current = captureOStateWorkerContext({ env }).admission;
+  const current = captureAurotroneStateWorkerContext({ env }).admission;
   for (const cleanup of pendingCapacityReleases) {
     const original = cleanup.context.admission;
     if (
@@ -102,7 +102,7 @@ export function createWorktreeDiskAdmission(params: {
     }
     return (releasing ??= (async () => {
       try {
-        await releaseOStateLeaseBestEffort(
+        await releaseAurotroneStateLeaseBestEffort(
           {
             scope: WORKTREE_CAPACITY_RESERVATION_SCOPE,
             key,

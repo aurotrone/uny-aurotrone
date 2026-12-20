@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { shouldRejectHardlinkedPluginFiles } from "../../plugins/hardlink-policy.js";
 import type { SkillEntry } from "../types.js";
 import { resolveBundledSkillsDir } from "./bundled-dir.js";
@@ -24,7 +24,7 @@ export async function readWorkspaceSkillSources(
   request: WorkspaceSkillSourceRequest,
   batch?: SkillSourceReadBatch,
 ): Promise<WorkspaceSkillSources> {
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     skills: {
       limits: request.limits,
       load: { allowSymlinkTargets: request.sourcePlan.allowSymlinkTargets },
@@ -73,7 +73,7 @@ export async function readWorkspaceSkillSources(
 
 function readBundledSkillEntries(
   skillName: string,
-  opts?: { config?: OConfig; bundledSkillsDir?: string },
+  opts?: { config?: AurotroneConfig; bundledSkillsDir?: string },
 ): SkillEntry[] {
   const normalizedName = skillName.trim().toLowerCase();
   if (!/^[a-z0-9][a-z0-9-]*$/u.test(normalizedName)) {
@@ -87,14 +87,14 @@ function readBundledSkillEntries(
   const limits = resolveSkillDiscoveryLimits(opts?.config);
   const loaded = loadSingleSkillDirectory({
     skillDir: path.join(rootRealPath, normalizedName),
-    source: "o-bundled",
+    source: "aurotrone-bundled",
     rootRealPath,
     maxBytes: limits.maxSkillFileBytes,
     rejectHardlinks: shouldRejectHardlinkedPluginFiles({
       origin: "bundled",
       rootDir: rootRealPath,
     }),
-    onDiagnostic: (diagnostic) => warnInvalidSkill("o-bundled", diagnostic),
+    onDiagnostic: (diagnostic) => warnInvalidSkill("aurotrone-bundled", diagnostic),
   });
   if (!loaded || loaded.skill.name.trim().toLowerCase() !== normalizedName) {
     return [];

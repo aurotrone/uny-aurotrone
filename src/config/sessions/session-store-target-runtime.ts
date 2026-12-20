@@ -1,7 +1,7 @@
 import { resolveIdentityPathViaExistingAncestor } from "../../infra/path-existence.js";
 import { isArtifactPreservingStateRead } from "../../state/artifact-preserving-state-reads.js";
-import type { AgentDatabaseRegistryChange } from "../../state/o-agent-db-contract.js";
-import { prepareOAgentDatabaseRegistrySnapshotRead } from "../../state/o-agent-db-registry-listing.js";
+import type { AgentDatabaseRegistryChange } from "../../state/aurotrone-agent-db-contract.js";
+import { prepareAurotroneAgentDatabaseRegistrySnapshotRead } from "../../state/aurotrone-agent-db-registry-listing.js";
 import type { SessionStoreWorkerReadScope } from "./session-entry-read-runtime.types.js";
 import { resolveUnsuffixedSqliteTargetFromSessionStorePath } from "./session-sqlite-target-paths.js";
 import type { SessionStoreRegistryRead } from "./session-sqlite-target.js";
@@ -36,9 +36,9 @@ type PreparedInventory = DeepReadonly<
 >;
 export function prepareSessionStoreTargetInventoryRead(
   request: Omit<SessionStoreTargetInventoryRequest, "registeredDatabases">,
-  unchangedBy?: Parameters<typeof prepareOAgentDatabaseRegistrySnapshotRead>[1],
+  unchangedBy?: Parameters<typeof prepareAurotroneAgentDatabaseRegistrySnapshotRead>[1],
   registeredDatabases?: SessionStoreRegistryRead,
-  registry = prepareOAgentDatabaseRegistrySnapshotRead({ env: request.env }, unchangedBy),
+  registry = prepareAurotroneAgentDatabaseRegistrySnapshotRead({ env: request.env }, unchangedBy),
   pointRead?: true,
 ) {
   const { candidates, ...prepared } = request;
@@ -102,7 +102,7 @@ export async function withSessionStoreTarget<T>(
     ...request,
     ...(isArtifactPreservingStateRead("agent") ? { preserveSourceArtifacts: true as const } : {}),
   };
-  const registry = prepareOAgentDatabaseRegistrySnapshotRead({ env: request.env });
+  const registry = prepareAurotroneAgentDatabaseRegistrySnapshotRead({ env: request.env });
   return withSessionHistoryWorkerReadCandidates(
     candidates,
     async (discovery) => {

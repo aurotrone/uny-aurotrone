@@ -1,30 +1,30 @@
 import { AllowedMentionsTypes, type APIAllowedMentions } from "discord-api-types/v10";
-import { resolveAgentConfig, resolveHumanDelayConfig } from "o/plugin-sdk/agent-runtime";
+import { resolveAgentConfig, resolveHumanDelayConfig } from "aurotrone/plugin-sdk/agent-runtime";
 import {
   dispatchChannelInboundTurn,
   getGroupThreadDeliverySession,
   readAgentRunTerminalOutcome,
-} from "o/plugin-sdk/channel-inbound";
+} from "aurotrone/plugin-sdk/channel-inbound";
 import {
   bindIngressLifecycleToReplyOptions,
   type LivePreviewDeliveryResult,
   resolveChannelMessageSourceReplyDeliveryMode,
   resolveTranscriptBackedChannelFinalText,
-} from "o/plugin-sdk/channel-outbound";
-import { getAgentScopedMediaLocalRoots } from "o/plugin-sdk/media-runtime";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import { getAgentScopedMediaLocalRoots } from "aurotrone/plugin-sdk/media-runtime";
 import {
   getReplyPayloadTtsSupplement,
   isReplyPayloadNonTerminalToolErrorWarning,
   resolveSendableOutboundReplyParts,
-} from "o/plugin-sdk/reply-payload";
-import { isReplyPayloadStatusNotice } from "o/plugin-sdk/reply-reference";
+} from "aurotrone/plugin-sdk/reply-payload";
+import { isReplyPayloadStatusNotice } from "aurotrone/plugin-sdk/reply-reference";
 import type {
   GetReplyOptions,
   ReplyDispatchRuntimeInfo,
   ReplyPayload,
-} from "o/plugin-sdk/reply-runtime";
-import { danger, logVerbose, sleepWithAbort } from "o/plugin-sdk/runtime-env";
-import { getSessionEntryAsync, resolveStorePath } from "o/plugin-sdk/session-store-runtime";
+} from "aurotrone/plugin-sdk/reply-runtime";
+import { danger, logVerbose, sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
+import { getSessionEntryAsync, resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
 import { beginDiscordActiveTurnThreadRoute } from "../active-turn-thread-route.js";
 import { chunkDiscordTextWithMode } from "../chunk.js";
 import { withDiscordReactionTracking } from "../internal/reaction-tracking.js";

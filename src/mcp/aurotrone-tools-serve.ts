@@ -15,45 +15,45 @@ import { createSystemAgentTool } from "../agents/tools/system-agent-tool.js";
 import { captureRuntimeConfigAsyncReader, getRuntimeConfig } from "../config/config.js";
 import { readCurrentConfigForPolicyCheckAsync } from "../config/io.runtime.js";
 import { resolveConfigPath } from "../config/paths.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { operatorRefusalText } from "../gateway/operator-refusal.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { logWarn } from "../logger.js";
 import { routeLogsToStderr } from "../logging/console.js";
 import {
   AUROTRONE_TOOLS_MCP_AGENT_SESSION_KEY_ENV,
-  resolveToolsMcpAgentSessionKey as resolveOToolsMcpAgentSessionKey,
+  resolveToolsMcpAgentSessionKey as resolveAurotroneToolsMcpAgentSessionKey,
   resolveToolsMcpAgentId,
   resolveToolsMcpSessionContext,
 } from "./agent-session-env.js";
 import {
-  resolveOToolsMcpSystemAgentApproval,
-  resolveOToolsMcpSystemAgentSurface,
-  resolveOToolsMcpToolSelection,
-} from "./o-tools-serve-config.js";
+  resolveAurotroneToolsMcpSystemAgentApproval,
+  resolveAurotroneToolsMcpSystemAgentSurface,
+  resolveAurotroneToolsMcpToolSelection,
+} from "./aurotrone-tools-serve-config.js";
 import { connectToolsMcpServerToStdio, createToolsMcpServer } from "./tools-stdio-server.js";
 
 export {
   AUROTRONE_TOOLS_MCP_SYSTEM_AGENT_SURFACE_ENV,
   AUROTRONE_TOOLS_MCP_TOOLS_ENV,
-} from "./o-tools-serve-config.js";
+} from "./aurotrone-tools-serve-config.js";
 
 export { AUROTRONE_TOOLS_MCP_AGENT_SESSION_KEY_ENV } from "./agent-session-env.js";
 
-export async function resolveOToolsForMcp(
+export async function resolveAurotroneToolsForMcp(
   params: {
     agentId?: string;
-    config?: OConfig;
+    config?: AurotroneConfig;
   } = {},
 ): Promise<AnyAgentTool[]> {
-  const selection = resolveOToolsMcpToolSelection();
-  const agentSessionKey = resolveOToolsMcpAgentSessionKey();
+  const selection = resolveAurotroneToolsMcpToolSelection();
+  const agentSessionKey = resolveAurotroneToolsMcpAgentSessionKey();
   const tools = selection.map((tool) => {
     if (tool === "aurotrone") {
       return createSystemAgentTool({
         agentId: params.agentId,
-        surface: resolveOToolsMcpSystemAgentSurface(),
-        ...resolveOToolsMcpSystemAgentApproval(),
+        surface: resolveAurotroneToolsMcpSystemAgentSurface(),
+        ...resolveAurotroneToolsMcpSystemAgentApproval(),
       });
     }
     if (!agentSessionKey) {
@@ -94,7 +94,7 @@ export async function resolveOToolsForMcp(
 
 async function filterToolsByPolicy(
   tools: AnyAgentTool[],
-  params: { agentSessionKey: string; agentId?: string; config: OConfig },
+  params: { agentSessionKey: string; agentId?: string; config: AurotroneConfig },
 ): Promise<AnyAgentTool[]> {
   const { agentSessionKey, agentId, config } = params;
   const effective = resolveEffectiveToolPolicy({ config, agentId, sessionKey: agentSessionKey });
@@ -131,14 +131,14 @@ async function filterToolsByPolicy(
   );
 }
 
-async function serveOToolsMcp(): Promise<void> {
+async function serveAurotroneToolsMcp(): Promise<void> {
   routeLogsToStderr();
   const { selectStandaloneProcessDatabaseEngine } =
     await import("../commands/config-preflight-snapshot.js");
   await selectStandaloneProcessDatabaseEngine();
   const server = createToolsMcpServer({
-    name: "o-tools",
-    tools: await resolveOToolsForMcp({
+    name: "aurotrone-tools",
+    tools: await resolveAurotroneToolsForMcp({
       agentId: resolveToolsMcpAgentId(),
       config: await captureRuntimeConfigAsyncReader()(),
     }),
@@ -147,8 +147,8 @@ async function serveOToolsMcp(): Promise<void> {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
-  serveOToolsMcp().catch((err: unknown) => {
-    process.stderr.write(`o-tools-serve: ${formatErrorMessage(err)}\n`);
+  serveAurotroneToolsMcp().catch((err: unknown) => {
+    process.stderr.write(`aurotrone-tools-serve: ${formatErrorMessage(err)}\n`);
     process.exitCode = 1;
   });
 }

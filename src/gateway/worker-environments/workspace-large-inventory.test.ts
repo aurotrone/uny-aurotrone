@@ -133,7 +133,7 @@ async function stageHistoricalResult(
   ]);
   chunks.push(
     Buffer.from(
-      `commit ${ref}\nauthor Aurotrone <o@localhost> 0 +0000\ncommitter Aurotrone <o@localhost> 0 +0000\ndata ${message.byteLength}\n`,
+      `commit ${ref}\nauthor Aurotrone <aurotrone@localhost> 0 +0000\ncommitter Aurotrone <aurotrone@localhost> 0 +0000\ndata ${message.byteLength}\n`,
     ),
     message,
     Buffer.from("\ndeleteall\n"),

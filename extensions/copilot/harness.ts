@@ -12,12 +12,12 @@ import {
   type AgentHarnessCompactParams,
   type AgentHarnessCompactResult,
   type AgentHarnessResetParams,
-} from "o/plugin-sdk/agent-harness-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   isActiveTurnTainted,
   withAssistantTurnTaint,
-} from "o/plugin-sdk/agent-harness-tool-runtime";
-import { KeyedAsyncQueue } from "o/plugin-sdk/keyed-async-queue";
+} from "aurotrone/plugin-sdk/agent-harness-tool-runtime";
+import { KeyedAsyncQueue } from "aurotrone/plugin-sdk/keyed-async-queue";
 import type { CopilotAttemptParams } from "./src/attempt-types.js";
 import { sessionAuthFields, sessionAuthMatches } from "./src/auth-bridge.js";
 import { createCopilotByokProxy } from "./src/byok-proxy.js";
@@ -195,23 +195,23 @@ export function createCopilotAgentHarness(
         }
         throw error;
       }
-      const oSessionId =
+      const aurotroneSessionId =
         params.sessionPersistence === "detached" ? undefined : params.sessionId;
 
       const currentCompatKey = computeSessionCompatKey(params);
       const currentCompactKey = computeAttemptCompactKey(params);
-      const resumableBinding = oSessionId
-        ? await bindingQueue.enqueue(oSessionId, async () => {
+      const resumableBinding = aurotroneSessionId
+        ? await bindingQueue.enqueue(aurotroneSessionId, async () => {
             const replayBlocked =
-              (await hasPendingDeferredCompactionCleanup(oSessionId)) ||
-              resetBlockedStoredSessions.has(oSessionId);
+              (await hasPendingDeferredCompactionCleanup(aurotroneSessionId)) ||
+              resetBlockedStoredSessions.has(aurotroneSessionId);
             if (replayBlocked) {
               return undefined;
             }
-            const tracked = trackedSessions.get(oSessionId);
+            const tracked = trackedSessions.get(aurotroneSessionId);
             const stored = tracked
               ? undefined
-              : await lookupStoredBinding(options?.sessionStore, oSessionId);
+              : await lookupStoredBinding(options?.sessionStore, aurotroneSessionId);
             const binding = tracked ?? stored;
             return binding?.compatKey === currentCompatKey ? binding : undefined;
           })
@@ -237,9 +237,9 @@ export function createCopilotAgentHarness(
         pool,
         ...(operation === "settled-tool-finalization" ? { operation } : {}),
         onSessionEstablished:
-          operation === "attempt" && oSessionId
+          operation === "attempt" && aurotroneSessionId
             ? ({ compactionSessionConfig, sdkSessionId, pooledClient, sessionConfig }) =>
-                bindingQueue.enqueue(oSessionId, async () => {
+                bindingQueue.enqueue(aurotroneSessionId, async () => {
                   const tracked: TrackedSession = {
                     sdkSessionId,
                     client: pooledClient.client,
@@ -250,80 +250,80 @@ export function createCopilotAgentHarness(
                     sessionConfig: compactionSessionConfig ?? sessionConfig,
                     ...sessionAuthFields(poolAcquire.auth),
                   };
-                  await registerStoredBinding(options?.sessionStore, oSessionId, tracked);
-                  trackedSessions.set(oSessionId, tracked);
-                  resetBlockedStoredSessions.delete(oSessionId);
+                  await registerStoredBinding(options?.sessionStore, aurotroneSessionId, tracked);
+                  trackedSessions.set(aurotroneSessionId, tracked);
+                  resetBlockedStoredSessions.delete(aurotroneSessionId);
                 })
             : undefined,
-        onDeferredCompaction: oSessionId
+        onDeferredCompaction: aurotroneSessionId
           ? ({ abort, cleanup, sdkSessionId }) =>
-              bindingQueue.enqueue(oSessionId, async () => {
-                const trackedBinding = trackedSessions.get(oSessionId);
+              bindingQueue.enqueue(aurotroneSessionId, async () => {
+                const trackedBinding = trackedSessions.get(aurotroneSessionId);
                 const storedBinding = await lookupStoredBinding(
                   options?.sessionStore,
-                  oSessionId,
+                  aurotroneSessionId,
                 );
                 const ownsTrackedSession = trackedBinding?.sdkSessionId === sdkSessionId;
                 const ownsStoredSession = storedBinding?.sdkSessionId === sdkSessionId;
                 if (!ownsTrackedSession && !ownsStoredSession) {
                   return;
                 }
-                resetBlockedStoredSessions.add(oSessionId);
+                resetBlockedStoredSessions.add(aurotroneSessionId);
                 const bindingCleanup = cleanup.then((outcome) =>
-                  bindingQueue.enqueue(oSessionId, async () => {
-                    const currentTracked = trackedSessions.get(oSessionId);
+                  bindingQueue.enqueue(aurotroneSessionId, async () => {
+                    const currentTracked = trackedSessions.get(aurotroneSessionId);
                     const currentStored = await lookupStoredBinding(
                       options?.sessionStore,
-                      oSessionId,
+                      aurotroneSessionId,
                     );
                     const stillOwnsTrackedSession = currentTracked?.sdkSessionId === sdkSessionId;
                     const stillOwnsStoredSession = currentStored?.sdkSessionId === sdkSessionId;
                     if (outcome === "completed") {
                       if (stillOwnsTrackedSession || stillOwnsStoredSession) {
-                        resetBlockedStoredSessions.delete(oSessionId);
+                        resetBlockedStoredSessions.delete(aurotroneSessionId);
                       }
                       return outcome;
                     }
                     if (stillOwnsTrackedSession) {
-                      trackedSessions.delete(oSessionId);
+                      trackedSessions.delete(aurotroneSessionId);
                     }
                     if (stillOwnsStoredSession) {
-                      await deleteStoredBinding(options?.sessionStore, oSessionId);
+                      await deleteStoredBinding(options?.sessionStore, aurotroneSessionId);
                     }
                     if (stillOwnsTrackedSession || stillOwnsStoredSession) {
-                      resetBlockedStoredSessions.add(oSessionId);
+                      resetBlockedStoredSessions.add(aurotroneSessionId);
                     }
                     return outcome;
                   }),
                 );
                 const cleanups =
-                  deferredCompactionCleanups.get(oSessionId) ??
+                  deferredCompactionCleanups.get(aurotroneSessionId) ??
                   new Map<Promise<DeferredCompactionCleanupOutcome>, DeferredCompactionCleanup>();
                 cleanups.set(bindingCleanup, { abort, sdkSessionId });
-                deferredCompactionCleanups.set(oSessionId, cleanups);
+                deferredCompactionCleanups.set(aurotroneSessionId, cleanups);
                 void bindingCleanup.then(
-                  () => removeDeferredCompactionCleanup(oSessionId, bindingCleanup),
-                  () => removeDeferredCompactionCleanup(oSessionId, bindingCleanup),
+                  () => removeDeferredCompactionCleanup(aurotroneSessionId, bindingCleanup),
+                  () => removeDeferredCompactionCleanup(aurotroneSessionId, bindingCleanup),
                 );
               })
           : undefined,
       });
-      if (operation === "attempt" && oSessionId) {
+      if (operation === "attempt" && aurotroneSessionId) {
         const attemptResult = result as AgentHarnessAttemptResult & {
           journalValidated?: boolean;
           sdkSessionId?: string;
         };
         const sdkSessionId = attemptResult.sdkSessionId;
-        await bindingQueue.enqueue(oSessionId, async () => {
-          const trackedSession = trackedSessions.get(oSessionId);
+        await bindingQueue.enqueue(aurotroneSessionId, async () => {
+          const trackedSession = trackedSessions.get(aurotroneSessionId);
           if (sdkSessionId && trackedSession?.sdkSessionId === sdkSessionId) {
             const { journalVersion: _journalVersion, ...baseTracked } = trackedSession;
             const nextTracked: TrackedSession = {
               ...baseTracked,
               ...(attemptResult.journalValidated ? { journalVersion: 1 } : {}),
             };
-            await registerStoredBinding(options?.sessionStore, oSessionId, nextTracked);
-            trackedSessions.set(oSessionId, nextTracked);
+            await registerStoredBinding(options?.sessionStore, aurotroneSessionId, nextTracked);
+            trackedSessions.set(aurotroneSessionId, nextTracked);
           }
         });
       }
@@ -443,32 +443,32 @@ export function createCopilotAgentHarness(
         if (disposed) {
           return;
         }
-        const oSessionId = params.sessionId;
-        if (!oSessionId) {
+        const aurotroneSessionId = params.sessionId;
+        if (!aurotroneSessionId) {
           return;
         }
-        const { tracked, stored } = await bindingQueue.enqueue(oSessionId, async () => {
-          const binding = await lookupStoredBinding(options?.sessionStore, oSessionId);
-          resetBlockedStoredSessions.add(oSessionId);
-          return { tracked: trackedSessions.get(oSessionId), stored: binding };
+        const { tracked, stored } = await bindingQueue.enqueue(aurotroneSessionId, async () => {
+          const binding = await lookupStoredBinding(options?.sessionStore, aurotroneSessionId);
+          resetBlockedStoredSessions.add(aurotroneSessionId);
+          return { tracked: trackedSessions.get(aurotroneSessionId), stored: binding };
         });
-        await abortDeferredCompactionCleanups(oSessionId);
-        await bindingQueue.enqueue(oSessionId, async () => {
-          const currentStored = await lookupStoredBinding(options?.sessionStore, oSessionId);
+        await abortDeferredCompactionCleanups(aurotroneSessionId);
+        await bindingQueue.enqueue(aurotroneSessionId, async () => {
+          const currentStored = await lookupStoredBinding(options?.sessionStore, aurotroneSessionId);
           const stillOwnsStoredSession =
             stored !== undefined && currentStored?.sdkSessionId === stored.sdkSessionId;
           if (stillOwnsStoredSession) {
-            if (await deleteStoredBinding(options?.sessionStore, oSessionId)) {
-              resetBlockedStoredSessions.delete(oSessionId);
+            if (await deleteStoredBinding(options?.sessionStore, aurotroneSessionId)) {
+              resetBlockedStoredSessions.delete(aurotroneSessionId);
             }
           } else {
-            resetBlockedStoredSessions.delete(oSessionId);
+            resetBlockedStoredSessions.delete(aurotroneSessionId);
           }
           if (
             tracked &&
-            trackedSessions.get(oSessionId)?.sdkSessionId === tracked.sdkSessionId
+            trackedSessions.get(aurotroneSessionId)?.sdkSessionId === tracked.sdkSessionId
           ) {
-            trackedSessions.delete(oSessionId);
+            trackedSessions.delete(aurotroneSessionId);
           }
         });
         if (!tracked) {
@@ -499,8 +499,8 @@ export function createCopilotAgentHarness(
           );
         }
         hostCapabilities.assertActive();
-        const oSessionId = params.sessionId;
-        if (!oSessionId) {
+        const aurotroneSessionId = params.sessionId;
+        if (!aurotroneSessionId) {
           return {
             ok: false,
             compacted: false,
@@ -508,13 +508,13 @@ export function createCopilotAgentHarness(
           };
         }
         if (
-          await bindingQueue.enqueue(oSessionId, () =>
-            hasPendingDeferredCompactionCleanup(oSessionId),
+          await bindingQueue.enqueue(aurotroneSessionId, () =>
+            hasPendingDeferredCompactionCleanup(aurotroneSessionId),
           )
         ) {
           return failedCompaction("background-compaction-pending");
         }
-        const tracked = trackedSessions.get(oSessionId);
+        const tracked = trackedSessions.get(aurotroneSessionId);
         const currentCompactKey = computeCompactRequestKey(params);
         const { resolvePoolAcquire } = await import("./src/attempt.js");
         let resolvedPoolAcquire: ReturnType<typeof resolvePoolAcquire> | undefined;
@@ -593,13 +593,13 @@ export function createCopilotAgentHarness(
         } catch (err) {
           const rawError = err instanceof Error ? err.message : String(err);
           if (isStaleSdkSessionError(err)) {
-            await bindingQueue.enqueue(oSessionId, async () => {
+            await bindingQueue.enqueue(aurotroneSessionId, async () => {
               if (
-                trackedSessions.get(oSessionId)?.sdkSessionId ===
+                trackedSessions.get(aurotroneSessionId)?.sdkSessionId ===
                 compatibleTracked.sdkSessionId
               ) {
-                await deleteStoredBinding(options?.sessionStore, oSessionId);
-                trackedSessions.delete(oSessionId);
+                await deleteStoredBinding(options?.sessionStore, aurotroneSessionId);
+                trackedSessions.delete(aurotroneSessionId);
               }
             });
             return failedCompaction("stale_thread_binding", rawError);

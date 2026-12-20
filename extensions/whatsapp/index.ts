@@ -1,11 +1,11 @@
 import {
   defineBundledChannelEntry,
   loadBundledEntryExportSync,
-} from "o/plugin-sdk/channel-entry-contract";
-import type { OPluginApi } from "o/plugin-sdk/channel-entry-contract";
+} from "aurotrone/plugin-sdk/channel-entry-contract";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/channel-entry-contract";
 
-function registerWhatsAppAgentTools(api: OPluginApi): void {
-  const registerTool = loadBundledEntryExportSync<(api: OPluginApi) => void>(
+function registerWhatsAppAgentTools(api: AurotronePluginApi): void {
+  const registerTool = loadBundledEntryExportSync<(api: AurotronePluginApi) => void>(
     import.meta.url,
     {
       specifier: "./agent-tools-api.js",

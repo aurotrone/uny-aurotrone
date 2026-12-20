@@ -1,8 +1,8 @@
 import {
   clearLiveCatalogCacheForTests,
   type LiveModelCatalogFetchGuard,
-} from "o/plugin-sdk/provider-catalog-live-runtime";
-import { forceFullGc } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import { forceFullGc } from "aurotrone/plugin-sdk/test-env";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveOpenAICodexModelsEndpoint } from "./base-url.js";
 import { buildOpenAIProvider } from "./openai-provider.js";

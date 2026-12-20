@@ -1,4 +1,4 @@
-import OChatUI
+import AurotroneChatUI
 import Testing
 @testable import Aurotrone
 

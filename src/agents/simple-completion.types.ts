@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { Model } from "../llm/types.js";
 import type { AuthProfileStore } from "./auth-profiles/types.js";
 import type { ResolvedProviderAuth } from "./model-auth.js";
@@ -6,7 +6,7 @@ import type { PreparedModelRuntimeSnapshot } from "./prepared-model-runtime.js";
 import type { SimpleCompletionModelResolver } from "./simple-completion-scope.js";
 
 export type PrepareModelWithCredentialsParams = {
-  cfg: OConfig | undefined;
+  cfg: AurotroneConfig | undefined;
   agentId?: string;
   provider: string;
   modelId: string;
@@ -62,7 +62,7 @@ export type PreparedSimpleCompletionModelForAgent =
     });
 
 export type PrepareSimpleCompletionModelForAgentParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   agentDir?: string;
   modelRef?: string;

@@ -1,4 +1,4 @@
-import { toErrorObject } from "o/plugin-sdk/error-runtime";
+import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
 import {
   CodexAppServerUnsafeSubscriptionError,
   retireUnsafeCodexTurnClientBestEffort,

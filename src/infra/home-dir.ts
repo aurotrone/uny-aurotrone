@@ -11,7 +11,7 @@ import { tryProcessCwd } from "./safe-cwd.js";
 export { resolveEffectiveHomeDir, resolveOsHomeDir };
 
 function getUserPathBaseDirectory() {
-  return resolveGlobalSingleton(Symbol.for("o.userPathBaseDirectory"), () => {
+  return resolveGlobalSingleton(Symbol.for("aurotrone.userPathBaseDirectory"), () => {
     const { AsyncLocalStorage } = process.getBuiltinModule("async_hooks");
     return new AsyncLocalStorage<string>();
   });

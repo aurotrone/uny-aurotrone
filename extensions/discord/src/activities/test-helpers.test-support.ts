@@ -1,11 +1,11 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
 import type {
   PluginStateEntry,
   PluginStateKeyedStore,
-} from "o/plugin-sdk/plugin-state-runtime";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeMock } from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { vi } from "vitest";
 import { registerDiscordActivities } from "./register.js";
 import { DiscordActivitiesRuntime, getDiscordActivitiesRuntime } from "./runtime.js";
@@ -58,7 +58,7 @@ export function createMemoryKeyedStore<T>(): PluginStateKeyedStore<T, 2> {
 
 export function createActivityTestConfig(
   activities: { clientSecret?: string; applicationId?: string } = {},
-): OConfig {
+): AurotroneConfig {
   return {
     channels: {
       discord: {
@@ -86,8 +86,8 @@ export function createRegisteredActivityFixture(
   vendorAssetPath = "/synthetic-missing-discord-activity-sdk.mjs",
   runtimeConfig = cfg,
 ) {
-  const routes: Array<Parameters<OPluginApi["registerHttpRoute"]>[0]> = [];
-  const presenters: Array<Parameters<OPluginApi["registerWidgetPresenter"]>[0]> = [];
+  const routes: Array<Parameters<AurotronePluginApi["registerHttpRoute"]>[0]> = [];
+  const presenters: Array<Parameters<AurotronePluginApi["registerWidgetPresenter"]>[0]> = [];
   const resolvePath = vi.fn(() => vendorAssetPath);
   registerDiscordActivities(
     createTestPluginApi({

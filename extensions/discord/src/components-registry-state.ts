@@ -1,6 +1,6 @@
-import { createAsyncLock } from "o/plugin-sdk/async-lock-runtime";
-import { resolveGlobalSingleton } from "o/plugin-sdk/global-singleton";
-import type { PluginStateKeyedStore } from "o/plugin-sdk/plugin-state-runtime";
+import { createAsyncLock } from "aurotrone/plugin-sdk/async-lock-runtime";
+import { resolveGlobalSingleton } from "aurotrone/plugin-sdk/global-singleton";
+import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import type { DiscordComponentEntry, DiscordModalEntry } from "./components.js";
 
 export type PersistedDiscordRegistryEntry<T extends { id: string }> = {
@@ -14,7 +14,7 @@ export type DiscordRegistryStore<T extends { id: string }> = Pick<
 >;
 
 export const discordComponentRegistryState = resolveGlobalSingleton(
-  Symbol.for("o.discord.componentRegistryState"),
+  Symbol.for("aurotrone.discord.componentRegistryState"),
   () => ({
     withRegistryLock: createAsyncLock(),
     componentEntries: new Map<string, DiscordComponentEntry>(),

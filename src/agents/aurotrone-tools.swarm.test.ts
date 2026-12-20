@@ -1,13 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 import { setEmbeddedMode } from "../infra/embedded-mode.js";
 import { applyToolAvailabilityDescriptions } from "./agent-tools.deferred-followup.js";
-import { createOCodingTools } from "./agent-tools.js";
-import { createOTools } from "./o-tools.js";
+import { createAurotroneCodingTools } from "./agent-tools.js";
+import { createAurotroneTools } from "./aurotrone-tools.js";
 
-vi.mock("./o-plugin-tools.js", () => ({ resolveOPluginToolsForOptions: () => [] }));
-function createSwarmTools(options: NonNullable<Parameters<typeof createOTools>[0]>) {
+vi.mock("./aurotrone-plugin-tools.js", () => ({ resolveAurotronePluginToolsForOptions: () => [] }));
+function createSwarmTools(options: NonNullable<Parameters<typeof createAurotroneTools>[0]>) {
   const config = options.config ?? {};
-  return createOTools({
+  return createAurotroneTools({
     disableMessageTool: true,
     disablePluginTools: true,
     wrapBeforeToolCallHook: false,
@@ -15,8 +15,8 @@ function createSwarmTools(options: NonNullable<Parameters<typeof createOTools>[0
     config: { ...config, agents: config.agents ?? { entries: { main: {} } } },
   });
 }
-function collectorTools(options: NonNullable<Parameters<typeof createOCodingTools>[0]>) {
-  return createOCodingTools({
+function collectorTools(options: NonNullable<Parameters<typeof createAurotroneCodingTools>[0]>) {
+  return createAurotroneCodingTools({
     sessionKey: "agent:worker:main",
     runId: "collector-run",
     swarmCollector: true,
@@ -30,7 +30,7 @@ describe("Swarm registration", () => {
     { profile: "coding", wait: true },
     { profile: "messaging", wait: false },
   ] as const)("keeps default Swarm within the $profile tool profile", ({ profile, wait }) => {
-    const tools = createOCodingTools({
+    const tools = createAurotroneCodingTools({
       sessionKey: "agent:main:main",
       config: { agents: { entries: { main: {} } }, tools: { profile } },
     });

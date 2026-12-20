@@ -42,7 +42,7 @@ import { RETAINED_PLUGIN_STATE_NAMESPACE_PREFIX } from "../plugin-state/plugin-s
 import * as pluginStateWorker from "../plugin-state/plugin-state-worker-client.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { withPluginRuntimeRegistryScope } from "../plugins/runtime/gateway-request-scope.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { createGatewayCronTargetResolver } from "./server-cron-targets.js";
 import {
   installRequesterCronAuthorityTestHooks,
@@ -648,7 +648,7 @@ it.each([
         expect(turns.pop()).toEqual([]);
       } else if (mode === "interrupted edit") {
         const edit = () => cron.update(job.id, { state: { lastError: "updated" } });
-        const { db } = openOStateDatabase();
+        const { db } = openAurotroneStateDatabase();
         db.exec(`CREATE TRIGGER reject_notice_discard BEFORE DELETE ON plugin_state_entries
           WHEN OLD.plugin_id = 'core:cron-deferred-notices'
           BEGIN SELECT RAISE(ABORT, 'notice delete busy'); END`);
@@ -694,7 +694,7 @@ it.each([
     }
     if (mode === "failed recovery") {
       const before = await noticeStore(job.id).entries();
-      const { db } = openOStateDatabase();
+      const { db } = openAurotroneStateDatabase();
       db.exec(`CREATE TRIGGER reject_notice_move BEFORE UPDATE OF value_json ON plugin_state_entries
         WHEN OLD.plugin_id = 'core:cron-deferred-notices'
         BEGIN SELECT RAISE(ABORT, 'notice write busy'); END`);

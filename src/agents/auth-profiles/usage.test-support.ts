@@ -6,7 +6,7 @@ type AuthProfileUsageTestApi = {
 
 function getTestApi(): AuthProfileUsageTestApi {
   return (globalThis as Record<PropertyKey, unknown>)[
-    Symbol.for("o.authProfileUsageTestApi")
+    Symbol.for("aurotrone.authProfileUsageTestApi")
   ] as AuthProfileUsageTestApi;
 }
 

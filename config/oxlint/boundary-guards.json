@@ -4,15 +4,15 @@
   "jsPlugins": ["../../scripts/oxlint-boundary-guards.mjs"],
   "categories": { "correctness": "off" },
   "rules": {
-    "o-boundaries/no-recursive-readdir": "error",
-    "o-boundaries/no-forced-process-exit": "error",
-    "o-boundaries/no-operator-permission-read": "error",
-    "o-boundaries/no-bundled-channel-bare-context-builder": "error",
-    "o-boundaries/no-operator-refusal-construction": "error",
-    "o-boundaries/no-turn-authority-derivation": "error",
-    "o-boundaries/no-raw-window-open-call": "error",
-    "o-boundaries/no-register-http-handler-call": "error",
-    "o-boundaries/no-widen-then-assert": "error",
-    "o-boundaries/no-chained-type-assertions": "error"
+    "aurotrone-boundaries/no-recursive-readdir": "error",
+    "aurotrone-boundaries/no-forced-process-exit": "error",
+    "aurotrone-boundaries/no-operator-permission-read": "error",
+    "aurotrone-boundaries/no-bundled-channel-bare-context-builder": "error",
+    "aurotrone-boundaries/no-operator-refusal-construction": "error",
+    "aurotrone-boundaries/no-turn-authority-derivation": "error",
+    "aurotrone-boundaries/no-raw-window-open-call": "error",
+    "aurotrone-boundaries/no-register-http-handler-call": "error",
+    "aurotrone-boundaries/no-widen-then-assert": "error",
+    "aurotrone-boundaries/no-chained-type-assertions": "error"
   }
 }

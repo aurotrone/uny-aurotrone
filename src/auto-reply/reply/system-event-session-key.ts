@@ -1,6 +1,6 @@
 import type { SystemEvent } from "../../infra/system-events.js";
 
-const REPLY_SYSTEM_EVENT_CONTEXT = Symbol("o.reply.systemEventContext");
+const REPLY_SYSTEM_EVENT_CONTEXT = Symbol("aurotrone.reply.systemEventContext");
 
 type ReplySystemEventContext = {
   sessionKey: string;

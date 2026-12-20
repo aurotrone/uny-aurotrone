@@ -3,8 +3,8 @@ import type {
   GatewayControlUiIngressV2,
   GatewayIngressMessage,
   GatewayIngressSocketV1,
-} from "o/plugin-sdk/gateway-ingress";
-import type { PluginServiceSchedulerV1 } from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/gateway-ingress";
+import type { PluginServiceSchedulerV1 } from "aurotrone/plugin-sdk/plugin-entry";
 import { isRetiredBindingError } from "./grant-bindings.js";
 import { UiRequestBody } from "./ui-tunnel-body.js";
 import {

@@ -13,7 +13,7 @@ import {
   startOpenAiResponsesModelServer,
 } from "./helpers/openai-responses-model-fixture.js";
 import { writeOpenAiResponsesText } from "./helpers/openai-responses-sse.js";
-import { createOTestInstance } from "./helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
 
 it(
   "applies opt-in PR attribution to new agent sessions without GitHub coauthor identity",
@@ -43,7 +43,7 @@ it(
       toolProfile: "minimal",
     });
     const profile = "pr-attribution-" + randomUUID();
-    const instance = await createOTestInstance({
+    const instance = await createAurotroneTestInstance({
       name: profile,
       config: modelConfig,
       env: {
@@ -120,7 +120,7 @@ it(
             entries: { "github.prAttribution.enabled": true },
           }),
         ).toMatchObject({ status: "ok" });
-        expect(await run("enabled")).toContain("🦞 Made with [Aurotrone](https://o.ai)");
+        expect(await run("enabled")).toContain("🦞 Made with [Aurotrone](https://aurotrone.ai)");
         expect(
           await client.request("users.prefs.set", {
             entries: { "github.prAttribution.enabled": false },

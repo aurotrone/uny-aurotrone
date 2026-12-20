@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import {
   reportDoctorHealthFinding,
   showDoctorHealthSummary,
@@ -13,7 +13,7 @@ import {
   readGatewayRecentCrashesAsync,
 } from "../infra/gateway-boot-lifecycle.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import { checkGatewayHealth, collectGatewayHealthFindings } from "./doctor-gateway-health.js";
 
 const mocks = vi.hoisted(() => ({
@@ -32,7 +32,7 @@ vi.mock("../../packages/terminal-core/src/note.js", () => ({ note: mocks.note })
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
     cleanup();
@@ -52,7 +52,7 @@ function expectFinding(findings: readonly HealthFinding[], finding: Partial<Heal
 }
 
 beforeEach(async () => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("o-doctor-replacement-"));
+  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-doctor-replacement-"));
   mocks.callGateway.mockReset().mockResolvedValue({});
   mocks.buildGatewayProbeConnectionDetails
     .mockReset()
@@ -86,7 +86,7 @@ describe("Doctor installation replacement diagnostics", () => {
       for (let index = 0; index < count; index++) {
         await beginGatewayBootLifecycle(process.env, detectedAtMs + index);
       }
-      const cfg: OConfig = remote
+      const cfg: AurotroneConfig = remote
         ? { gateway: { mode: "remote", remote: { url: "wss://gateway.example" } } }
         : {};
       if (remote) {
@@ -199,7 +199,7 @@ describe("Doctor installation replacement diagnostics", () => {
   it.each(["normal", "lint"])(
     "does not attribute local history to remote %s checks",
     async (mode) => {
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         gateway: { mode: "remote", remote: { url: "wss://gateway.example" } },
       };
       if (mode === "lint") {

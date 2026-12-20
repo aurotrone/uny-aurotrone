@@ -253,7 +253,7 @@ export function readCodexToolResponse(rawPayload: JsonValue): unknown {
 
 export function readNativeHookRelayApprovalMode(rawPayload: JsonValue): "report" | undefined {
   const payload = isJsonObject(rawPayload) ? rawPayload : {};
-  return payload.o_approval_mode === "report" ? "report" : undefined;
+  return payload.aurotrone_approval_mode === "report" ? "report" : undefined;
 }
 
 export function resolveNativeHookToolName(

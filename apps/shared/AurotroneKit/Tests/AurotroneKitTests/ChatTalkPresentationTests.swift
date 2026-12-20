@@ -1,19 +1,19 @@
 import XCTest
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @MainActor
 final class ChatTalkPresentationTests: XCTestCase {
     private func control(
-        _ phase: OChatTalkPhase?,
+        _ phase: AurotroneChatTalkPhase?,
         muted: Bool = false,
         heard: String = "",
         listening: Bool = false,
         speaking: Bool = false,
-        settings: Bool = true) -> OChatTalkControl
+        settings: Bool = true) -> AurotroneChatTalkControl
     {
         var openSettings: (@MainActor () -> Void)?
         if settings { openSettings = {} }
-        return OChatTalkControl(
+        return AurotroneChatTalkControl(
             isEnabled: true,
             isListening: listening,
             isSpeaking: speaking,
@@ -27,7 +27,7 @@ final class ChatTalkPresentationTests: XCTestCase {
             toggle: { _ in })
     }
 
-    private func presentation(_ control: OChatTalkControl) -> ChatTalkPresentation {
+    private func presentation(_ control: AurotroneChatTalkControl) -> ChatTalkPresentation {
         ChatTalkPresentation(control: control)
     }
 

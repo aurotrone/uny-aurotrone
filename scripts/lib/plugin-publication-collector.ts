@@ -30,7 +30,7 @@ export type PluginPackageJson = {
     };
     build?: {
       bundledDist?: boolean;
-      oVersion?: string;
+      aurotroneVersion?: string;
       pluginSdkVersion?: string;
     };
     release?: {
@@ -92,7 +92,7 @@ function collectRequiredLatestDependencies(packageJson: PluginPackageJson): {
   if (!Array.isArray(configured)) {
     return {
       dependencies: [],
-      errors: ["o.release.requireLatestDependencies must be an array of package names."],
+      errors: ["aurotrone.release.requireLatestDependencies must be an array of package names."],
     };
   }
 
@@ -107,14 +107,14 @@ function collectRequiredLatestDependencies(packageJson: PluginPackageJson): {
   for (const value of configured) {
     if (typeof value !== "string" || !value.trim()) {
       errors.push(
-        "o.release.requireLatestDependencies must contain only non-empty package names.",
+        "aurotrone.release.requireLatestDependencies must contain only non-empty package names.",
       );
       continue;
     }
     const packageName = value.trim();
     if (seen.has(packageName)) {
       errors.push(
-        `o.release.requireLatestDependencies must not contain duplicate package names; found "${packageName}".`,
+        `aurotrone.release.requireLatestDependencies must not contain duplicate package names; found "${packageName}".`,
       );
       continue;
     }
@@ -123,7 +123,7 @@ function collectRequiredLatestDependencies(packageJson: PluginPackageJson): {
     const version = runtimeDependencies[packageName];
     if (typeof version !== "string" || !version.trim()) {
       errors.push(
-        `o.release.requireLatestDependencies must reference package.json dependencies or optionalDependencies; "${packageName}" is not a runtime dependency.`,
+        `aurotrone.release.requireLatestDependencies must reference package.json dependencies or optionalDependencies; "${packageName}" is not a runtime dependency.`,
       );
       continue;
     }
@@ -197,13 +197,13 @@ export function collectPublishablePluginPackageErrors(
     errors.push("Alpha releases are retired; use a beta prerelease instead.");
   }
   if (!Array.isArray(extensions) || extensions.length === 0) {
-    errors.push("o.extensions must contain at least one entry.");
+    errors.push("aurotrone.extensions must contain at least one entry.");
   }
   if (extensions.some((entry) => typeof entry !== "string" || !entry.trim())) {
-    errors.push("o.extensions must contain only non-empty strings.");
+    errors.push("aurotrone.extensions must contain only non-empty strings.");
   }
   if (!installNpmSpec) {
-    errors.push("o.install.npmSpec must be a non-empty string for publishable plugins.");
+    errors.push("aurotrone.install.npmSpec must be a non-empty string for publishable plugins.");
   }
   errors.push(...requiredLatestDependencies.errors);
   errors.push(

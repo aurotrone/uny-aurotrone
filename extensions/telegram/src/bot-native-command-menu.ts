@@ -1,14 +1,14 @@
 import { createHash } from "node:crypto";
 import type { Bot } from "grammy";
 import type { LanguageCode } from "grammy/types";
-import { pruneMapToMaxSize } from "o/plugin-sdk/collection-runtime";
-import type { RuntimeEnv } from "o/plugin-sdk/runtime-env";
+import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
 import {
   asOptionalObjectRecord,
   normalizeOptionalString,
   readStringField,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { truncateCodePoints } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { truncateCodePoints } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { withTelegramApiErrorLogging } from "./api-logging.js";
 import {
   getProcessKnownTelegramMenuLocales,

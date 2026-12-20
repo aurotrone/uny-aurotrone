@@ -1,5 +1,5 @@
-import { rawDataToString } from "o/plugin-sdk/webhook-ingress";
-import type { WebSocket } from "o/plugin-sdk/websocket-runtime";
+import { rawDataToString } from "aurotrone/plugin-sdk/webhook-ingress";
+import type { WebSocket } from "aurotrone/plugin-sdk/websocket-runtime";
 import { parseStrictJsonObject } from "../../../chrome-extension/modules/strict-json.js";
 import { randomRelayId } from "./auth-v2-crypto.js";
 import {

@@ -6,25 +6,25 @@ import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
-import { withAgentDatabaseMaintenanceLease } from "./o-agent-db-maintenance-lease.js";
-import { persistAgentSchemaMetadata } from "./o-agent-db-metadata-write.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
+import { withAgentDatabaseMaintenanceLease } from "./aurotrone-agent-db-maintenance-lease.js";
+import { persistAgentSchemaMetadata } from "./aurotrone-agent-db-metadata-write.js";
 import {
-  closeOAgentDatabasesForTest,
-  ensureOAgentDatabaseSchema,
+  closeAurotroneAgentDatabasesForTest,
+  ensureAurotroneAgentDatabaseSchema,
   AUROTRONE_AGENT_SCHEMA_VERSION,
-  openOAgentDatabase,
-} from "./o-agent-db.js";
-import { removeCanonicalValidationFromHistoricalAgentFixture } from "./o-agent-db.test-support.js";
-import { LEGACY_PARTICIPANTS_SCHEMA } from "./o-agent-schema-history.js";
-import { restoreEmptyV21StorageForHistoricalFixture } from "./o-agent-schema-v21.test-support.js";
+  openAurotroneAgentDatabase,
+} from "./aurotrone-agent-db.js";
+import { removeCanonicalValidationFromHistoricalAgentFixture } from "./aurotrone-agent-db.test-support.js";
+import { LEGACY_PARTICIPANTS_SCHEMA } from "./aurotrone-agent-schema-history.js";
+import { restoreEmptyV21StorageForHistoricalFixture } from "./aurotrone-agent-schema-v21.test-support.js";
 
 const sessionKey = "agent:main:participant-migration";
 
 async function historicalStore(
-  state: OTestState,
+  state: AurotroneTestState,
   entry?: { sessionId: string; updatedAt: number },
   version = 17,
 ) {
@@ -32,7 +32,7 @@ async function historicalStore(
     await captureRuntimeConfigAsyncReader()();
     await upsertSessionEntryCore({ agentId: "main", env: state.env, sessionKey }, entry);
   }
-  const initial = openOAgentDatabase({ agentId: "main", env: state.env });
+  const initial = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
   const native = requireNativeSqliteDatabase(initial.db);
   restoreEmptyV21StorageForHistoricalFixture(native);
   removeCanonicalValidationFromHistoricalAgentFixture(native);
@@ -46,7 +46,7 @@ function migrate(
   env: NodeJS.ProcessEnv,
 ) {
   return withAgentDatabaseMaintenanceLease({ env }, async () =>
-    ensureOAgentDatabaseSchema(database, { agentId: "main", path, env }),
+    ensureAurotroneAgentDatabaseSchema(database, { agentId: "main", path, env }),
   );
 }
 function expectHealthy(database: ReturnType<typeof openNodeSqliteDatabase>) {
@@ -56,15 +56,15 @@ function expectHealthy(database: ReturnType<typeof openNodeSqliteDatabase>) {
 
 describe("participant identity migration", () => {
   it("upgrades v17 during standalone import finalization", async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const { path: databasePath } = await historicalStore(state);
-      closeOAgentDatabasesForTest();
+      closeAurotroneAgentDatabasesForTest();
       const result = await compactDoctorSessionSqliteTarget(
         { agentId: "main", storePath: databasePath },
         { env: state.env, operation: "import-finalize" },
       );
       expect(result.skipped).toBe(false);
-      const reopened = openOAgentDatabase({ agentId: "main", env: state.env });
+      const reopened = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
       expect(reopened.db.prepare("PRAGMA user_version").get()?.user_version).toBe(
         AUROTRONE_AGENT_SCHEMA_VERSION,
       );
@@ -72,7 +72,7 @@ describe("participant identity migration", () => {
   });
 
   it("repairs a v17 canonical index without quarantining the original database", async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const { db, path: databasePath } = await historicalStore(state);
       db.exec(`
         INSERT INTO cache_entries (scope, key, value_json, expires_at, updated_at)
@@ -87,7 +87,7 @@ describe("participant identity migration", () => {
         PRAGMA writable_schema = OFF;`);
       const schemaVersion = db.prepare("PRAGMA schema_version").get()?.schema_version;
       db.exec(`PRAGMA schema_version = ${Number(schemaVersion) + 1};`);
-      closeOAgentDatabasesForTest();
+      closeAurotroneAgentDatabasesForTest();
       const result = await recoverDoctorSessionSqliteTargets({
         env: state.env,
         targets: [{ agentId: "main", storePath: databasePath }],
@@ -116,7 +116,7 @@ describe("participant identity migration", () => {
   it.each(["rollback", "unknown-column", "marker-mismatch"] as const)(
     "handles %s atomically",
     async (scenario) => {
-      await withOTestState({ scenario: "minimal" }, async (state) => {
+      await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
         const entry = { sessionId: "migration-session", updatedAt: 123 };
         const { db, path: databasePath } = await historicalStore(state, entry);
         db.exec(LEGACY_PARTICIPANTS_SCHEMA);
@@ -129,7 +129,7 @@ describe("participant identity migration", () => {
         if (scenario === "marker-mismatch") {
           db.exec("UPDATE schema_meta SET schema_version = 16;");
         }
-        closeOAgentDatabasesForTest();
+        closeAurotroneAgentDatabasesForTest();
         using database = openNodeSqliteDatabase(databasePath);
         const before = database.prepare("SELECT name, sql FROM sqlite_schema ORDER BY name").all();
         const exec = database.exec.bind(database);
@@ -145,7 +145,7 @@ describe("participant identity migration", () => {
             scenario === "rollback"
               ? /injected/
               : scenario === "marker-mismatch"
-                ? `Agent schema markers disagree for ${databasePath}; stop the Gateway and preserve the state directory. Restore a verified backup into a fresh directory with aurotrone backup restore <archive.tar.gz> --target <fresh-directory>, or see https://docs.o.ai/cli/update/repair-and-recovery#agent-schema-markers-disagree.`
+                ? `Agent schema markers disagree for ${databasePath}; stop the Gateway and preserve the state directory. Restore a verified backup into a fresh directory with aurotrone backup restore <archive.tar.gz> --target <fresh-directory>, or see https://docs.aurotrone.ai/cli/update/repair-and-recovery#agent-schema-markers-disagree.`
                 : /column definitions differ for session_participants/,
           );
           expect(
@@ -184,12 +184,12 @@ describe("participant identity migration", () => {
   it.each([17])(
     "refuses a v%s identity migration outside stopped-writer maintenance",
     async (version) => {
-      await withOTestState({ scenario: "minimal" }, async (state) => {
+      await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
         const { path: databasePath } = await historicalStore(state, undefined, version);
-        closeOAgentDatabasesForTest();
+        closeAurotroneAgentDatabasesForTest();
         using database = openNodeSqliteDatabase(databasePath);
         expect(() =>
-          ensureOAgentDatabaseSchema(database, {
+          ensureAurotroneAgentDatabaseSchema(database, {
             agentId: "main",
             path: databasePath,
             env: state.env,
@@ -200,7 +200,7 @@ describe("participant identity migration", () => {
     },
   );
   it("preserves supported non-profile observations and explicit unknown legacy identities", async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const entry = { sessionId: "legacy-kinds", updatedAt: 1 };
       const { db, path: databasePath } = await historicalStore(state, entry);
       db.exec(LEGACY_PARTICIPANTS_SCHEMA);
@@ -242,7 +242,7 @@ describe("participant identity migration", () => {
           kind.source,
         );
       }
-      closeOAgentDatabasesForTest();
+      closeAurotroneAgentDatabasesForTest();
       using database = openNodeSqliteDatabase(databasePath);
       await migrate(database, databasePath, state.env);
       for (const kind of kinds) {
@@ -266,7 +266,7 @@ describe("participant identity migration", () => {
   it.each(["original", "source", "count", "null-count"] as const)(
     "preserves membership but not unproved profile times from the %s shape",
     async (shape) => {
-      await withOTestState({ scenario: "minimal" }, async (state) => {
+      await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
         const entry = { sessionId: "migration-session", updatedAt: 123 };
         const { db, path: databasePath } = await historicalStore(state, entry);
         db.exec(`
@@ -291,7 +291,7 @@ describe("participant identity migration", () => {
         const originalEntry = db
           .prepare("SELECT entry_json FROM session_nodes WHERE session_key = ?")
           .get(sessionKey);
-        closeOAgentDatabasesForTest();
+        closeAurotroneAgentDatabasesForTest();
         using database = openNodeSqliteDatabase(databasePath);
         await migrate(database, databasePath, state.env);
         const rows = database.prepare("SELECT * FROM session_participants").all();
@@ -319,7 +319,7 @@ describe("participant identity migration", () => {
             .get(sessionKey),
         ).toEqual(originalEntry);
         expectHealthy(database);
-        ensureOAgentDatabaseSchema(database, {
+        ensureAurotroneAgentDatabaseSchema(database, {
           agentId: "main",
           path: databasePath,
           env: state.env,

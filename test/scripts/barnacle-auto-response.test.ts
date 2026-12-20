@@ -337,7 +337,7 @@ describe("barnacle-auto-response", () => {
           body: "Fixes #127931",
         },
         ["r: skill"],
-        labelEvent("r: skill", "o-barnacle[bot]", "Bot"),
+        labelEvent("r: skill", "aurotrone-barnacle[bot]", "Bot"),
       ),
       [
         file("skills/weather-helper/SKILL.md", "added"),
@@ -349,7 +349,7 @@ describe("barnacle-auto-response", () => {
   });
 
   it("does not duplicate the close for its own skill label event", async () => {
-    const calls = await runBarnacle(labeledContext("r: skill", "o-barnacle[bot]", "Bot"), [
+    const calls = await runBarnacle(labeledContext("r: skill", "aurotrone-barnacle[bot]", "Bot"), [
       file("skills/weather-helper/SKILL.md", "added"),
     ]);
     expectNoActions(calls, ["createComment", "update"]);
@@ -397,7 +397,7 @@ describe("barnacle-auto-response", () => {
       "User",
       "reader",
       teamMembers,
-      ["spam-ping", "https://o.ai/discord?from=github-o-maintainer-warning"],
+      ["spam-ping", "https://aurotrone.ai/discord?from=github-aurotrone-maintainer-warning"],
     ],
     ["combined reply", pings, "User", "reader", [], ["spam-ping", "Not available"]],
     ["bot comment", pings, "Bot", "automation", [], []],
@@ -423,8 +423,8 @@ describe("barnacle-auto-response", () => {
 
   it("does not close automation PRs for the active PR limit", async () => {
     for (const [ref, login] of [
-      ["aurosweeper/o-o-73880", "app/o-aurosweeper"],
-      ["clownfish/ghcrawl-156993-autonomous-smoke", "app/o-clownfish"],
+      ["aurosweeper/aurotrone-aurotrone-73880", "app/aurotrone-aurosweeper"],
+      ["clownfish/ghcrawl-156993-autonomous-smoke", "app/aurotrone-clownfish"],
     ]) {
       for (const head of [{ head: { ref } }, { headRefName: ref }]) {
         const calls = await runBarnacle(
@@ -512,7 +512,7 @@ describe("barnacle-auto-response", () => {
       barnacleContext(
         {},
         [PROOF_SUFFICIENT_LABEL, candidateLabels.needsPrContext],
-        labelEvent("status: ready for maintainer look", "o-aurosweeper[bot]", "Bot"),
+        labelEvent("status: ready for maintainer look", "aurotrone-aurosweeper[bot]", "Bot"),
       ),
       [file("src/gateway/server.ts")],
     );
@@ -524,7 +524,7 @@ describe("barnacle-auto-response", () => {
 
   it("does not let Barnacle veto AuroSweeper's sufficient proof label add", async () => {
     const calls = await runBarnacle(
-      labeledContext(PROOF_SUFFICIENT_LABEL, "o-aurosweeper[bot]", "Bot"),
+      labeledContext(PROOF_SUFFICIENT_LABEL, "aurotrone-aurosweeper[bot]", "Bot"),
       [file("src/gateway/server.ts")],
     );
     expectNoActions(calls, ["removeLabel", "addLabels", "update"]);
@@ -532,17 +532,17 @@ describe("barnacle-auto-response", () => {
 
   it("actions manually applied candidate labels", async () => {
     const calls = await runBarnacle(labeledContext(candidateLabels.externalPluginCandidate), [
-      file("extensions/example/o.plugin.json"),
+      file("extensions/example/aurotrone.plugin.json"),
     ]);
     expectClosed(calls, 123, "AuroHub");
   });
 
   it("routes support replies through the registered placement without changing support guidance", async () => {
     const calls = await runBarnacle(labeledContext("r: support"), []);
-    expectClosed(calls, 123, "https://o.ai/discord?from=github-o-support-reply");
+    expectClosed(calls, 123, "https://aurotrone.ai/discord?from=github-aurotrone-support-reply");
     expect(calls.createComment[0]?.body).toContain("ask in #help or #users-helping-users");
     expect(calls.createComment[0]?.body).toContain(
-      "https://docs.o.ai/help/faq-first-run#i-am-stuck-fastest-way-to-get-unstuck",
+      "https://docs.aurotrone.ai/help/faq-first-run#i-am-stuck-fastest-way-to-get-unstuck",
     );
   });
 
@@ -556,8 +556,8 @@ describe("barnacle-auto-response", () => {
 
   it("keeps bot-applied candidate labels passive", async () => {
     const calls = await runBarnacle(
-      labeledContext(candidateLabels.externalPluginCandidate, "o-bot[bot]", "Bot"),
-      [file("extensions/example/o.plugin.json")],
+      labeledContext(candidateLabels.externalPluginCandidate, "aurotrone-bot[bot]", "Bot"),
+      [file("extensions/example/aurotrone.plugin.json")],
     );
     expectNoActions(calls, ["createComment", "update"]);
   });

@@ -6,7 +6,7 @@ AUROTRONE_PARALLELS_WINDOWS_API=1
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TODAY="$(date +%F)"
 CLEAN_SNAPSHOT="windows-11-clean-os-${TODAY}"
-BASELINE_SNAPSHOT="pre-o-native-e2e-${TODAY}"
+BASELINE_SNAPSHOT="pre-aurotrone-native-e2e-${TODAY}"
 GUEST_PROFILE=""
 GUEST_PROFILE_PS=""
 GUEST_ARCH=""
@@ -15,7 +15,7 @@ VC_RUNTIME_CHECK='if exist "%WINDIR%\System32\vcruntime140.dll" (exit /b 0) else
 WINDOWS_REBOOT_REQUIRED=0
 WINDOWS_REBOOT_STARTED=0
 SNAPSHOT=""
-SECURE_STAGE_DIR="C:/ProgramData/OPrerequisiteInstallers"
+SECURE_STAGE_DIR="C:/ProgramData/AurotronePrerequisiteInstallers"
 COMMAND="help"
 if [[ "${AUROTRONE_PARALLELS_WINDOWS_LIBRARY_ONLY:-0}" != "1" ]]; then
   COMMAND="${1:-help}"
@@ -300,7 +300,7 @@ for snapshot_id, item in data.items():
         raise SystemExit(0)
 prefixes = {
     "clean": "windows-11-clean-os-",
-    "e2e": "pre-o-native-e2e-",
+    "e2e": "pre-aurotrone-native-e2e-",
 }
 prefix = prefixes.get(requested.lower())
 if prefix:
@@ -382,12 +382,12 @@ inventory() {
 clean_state_script() {
   cat <<'PS'
 $dirty = [System.Collections.Generic.List[string]]::new()
-if (Get-Command o.cmd -ErrorAction SilentlyContinue) { $dirty.Add('o.cmd on PATH') }
+if (Get-Command aurotrone.cmd -ErrorAction SilentlyContinue) { $dirty.Add('aurotrone.cmd on PATH') }
 if (Test-Path (Join-Path $env:USERPROFILE '.aurotrone')) { $dirty.Add('Aurotrone CLI state directory exists') }
-if (Test-Path (Join-Path $env:APPDATA 'OTray')) { $dirty.Add('OTray AppData exists') }
-if (Test-Path (Join-Path $env:APPDATA 'OTray-Dev')) { $dirty.Add('OTray-Dev AppData exists') }
-if (Test-Path (Join-Path $env:LOCALAPPDATA 'OTray')) { $dirty.Add('Aurotrone Companion install/state directory exists') }
-if (Test-Path (Join-Path $env:LOCALAPPDATA 'OTray-Dev')) { $dirty.Add('Aurotrone Companion dev install/state directory exists') }
+if (Test-Path (Join-Path $env:APPDATA 'AurotroneTray')) { $dirty.Add('AurotroneTray AppData exists') }
+if (Test-Path (Join-Path $env:APPDATA 'AurotroneTray-Dev')) { $dirty.Add('AurotroneTray-Dev AppData exists') }
+if (Test-Path (Join-Path $env:LOCALAPPDATA 'AurotroneTray')) { $dirty.Add('Aurotrone Companion install/state directory exists') }
+if (Test-Path (Join-Path $env:LOCALAPPDATA 'AurotroneTray-Dev')) { $dirty.Add('Aurotrone Companion dev install/state directory exists') }
 if (Get-AppxPackage -Name '*Aurotrone*' -ErrorAction SilentlyContinue) { $dirty.Add('Aurotrone app package installed') }
 if (Get-Process -Name '*Aurotrone*' -ErrorAction SilentlyContinue) { $dirty.Add('Aurotrone process running') }
 $uninstallRoots = @(
@@ -501,13 +501,13 @@ ensure_wsl_package() {
   run_bounded 720 prlctl exec "$VM_NAME" curl.exe -fL --connect-timeout 20 --max-time 600 "$url" -o "$wsl_msi" || die "WSL download transport exceeded 12 minutes"
   signature="$(guest_system_ps "\$signature = Get-AuthenticodeSignature '${wsl_msi}'; if (\$signature.Status -eq 'Valid' -and \$signature.SignerCertificate.Subject -match 'Microsoft Corporation') { 'Valid' } else { \$signature.Status.ToString() + ': ' + \$signature.SignerCertificate.Subject }" | tr -d '\r' | tail -n 1)"
   [[ "$signature" == "Valid" ]] || die "WSL MSI signature was not valid Microsoft code: $signature"
-  run_windows_installer msiexec.exe /i 'C:\ProgramData\OPrerequisiteInstallers\WSL.msi' /qn /norestart '/L*v' 'C:\Windows\Temp\o-wsl-install.log'
+  run_windows_installer msiexec.exe /i 'C:\ProgramData\AurotronePrerequisiteInstallers\WSL.msi' /qn /norestart '/L*v' 'C:\Windows\Temp\aurotrone-wsl-install.log'
   finish_installer_reboot
 
 
   wait_for_check WSL 'wsl.exe --version'
   ensure_wsl_default_version
-  guest_system_ps "Remove-Item -LiteralPath '${wsl_msi}','C:/Windows/Temp/o-wsl-install.log' -Force -ErrorAction SilentlyContinue"
+  guest_system_ps "Remove-Item -LiteralPath '${wsl_msi}','C:/Windows/Temp/aurotrone-wsl-install.log' -Force -ErrorAction SilentlyContinue"
 }
 
 resolve_winget_manifest() {
@@ -551,14 +551,14 @@ winget_download() {
   manifest_fact="$(resolve_winget_manifest "$package_id")"
   version="${manifest_fact%%|*}"
   WINGET_EXPECTED_HASH="${manifest_fact#*|}"
-  local download_dir="${GUEST_PROFILE//\//\\}\\Downloads\\OPrereqs"
-  guest_user_ps "if (Test-Path -LiteralPath '${GUEST_PROFILE_PS}/Downloads/OPrereqs') { Remove-Item -LiteralPath '${GUEST_PROFILE_PS}/Downloads/OPrereqs' -Recurse -Force }"
+  local download_dir="${GUEST_PROFILE//\//\\}\\Downloads\\AurotronePrereqs"
+  guest_user_ps "if (Test-Path -LiteralPath '${GUEST_PROFILE_PS}/Downloads/AurotronePrereqs') { Remove-Item -LiteralPath '${GUEST_PROFILE_PS}/Downloads/AurotronePrereqs' -Recurse -Force }"
   guest_user_cmd "if not exist \"${download_dir}\" mkdir \"${download_dir}\" & winget.exe download --source winget --id ${package_id} -e --version \"${version}\" --scope machine --download-directory \"${download_dir}\" --accept-source-agreements --accept-package-agreements --disable-interactivity"
 }
 
 downloaded_installer() {
   local pattern="$1"
-  guest_user_ps "Get-ChildItem -LiteralPath '${GUEST_PROFILE_PS}/Downloads/OPrereqs' -File | Where-Object { \$_.Name -like '${pattern}' } | Sort-Object LastWriteTime -Descending | Select-Object -First 1 -ExpandProperty FullName" | tr -d '\r' | tail -n 1
+  guest_user_ps "Get-ChildItem -LiteralPath '${GUEST_PROFILE_PS}/Downloads/AurotronePrereqs' -File | Where-Object { \$_.Name -like '${pattern}' } | Sort-Object LastWriteTime -Descending | Select-Object -First 1 -ExpandProperty FullName" | tr -d '\r' | tail -n 1
 }
 
 stage_installer() {
@@ -663,7 +663,7 @@ ensure_vc_runtime() {
 }
 
 cleanup_installers() {
-  guest_user_ps "if (Test-Path -LiteralPath '${GUEST_PROFILE_PS}/Downloads/OPrereqs') { Remove-Item -LiteralPath '${GUEST_PROFILE_PS}/Downloads/OPrereqs' -Recurse -Force }"
+  guest_user_ps "if (Test-Path -LiteralPath '${GUEST_PROFILE_PS}/Downloads/AurotronePrereqs') { Remove-Item -LiteralPath '${GUEST_PROFILE_PS}/Downloads/AurotronePrereqs' -Recurse -Force }"
   guest_system_ps "if (Test-Path -LiteralPath '${SECURE_STAGE_DIR}') { Remove-Item -LiteralPath '${SECURE_STAGE_DIR}' -Recurse -Force }"
 }
 

@@ -2,13 +2,13 @@ import { fileURLToPath } from "node:url";
 import type { JSONRPCMessage } from "@modelcontextprotocol/client";
 import { expect, it } from "vitest";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
-import { OStdioClientTransport } from "../agents/mcp-stdio-transport.js";
+import { AurotroneStdioClientTransport } from "../agents/mcp-stdio-transport.js";
 
 const repository = fileURLToPath(new URL("../../", import.meta.url));
 const bridge = fileURLToPath(new URL("./loopback-stdio-bridge.ts", import.meta.url));
 
 it("answers a request the Gateway cannot receive", { timeout: 20_000 }, async ({ signal }) => {
-  const transport = new OStdioClientTransport({
+  const transport = new AurotroneStdioClientTransport({
     command: process.execPath,
     args: ["--import", "./scripts/tsx.mjs", bridge, "http://127.0.0.1:9/mcp"],
     cwd: repository,

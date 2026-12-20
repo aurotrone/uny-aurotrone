@@ -1,17 +1,17 @@
 import { formatErrorMessage } from "../infra/errors.js";
-import { OStateOwnershipError } from "../infra/sqlite-lifecycle-errors.js";
+import { AurotroneStateOwnershipError } from "../infra/sqlite-lifecycle-errors.js";
 import { deferSqlitePostCommitPublication } from "../infra/sqlite-post-commit.js";
 import { findStartupMaintenanceRequiredError } from "../infra/startup-maintenance-required.js";
 import {
-  executeExistingOStateRead,
-  getActiveOStateDatabaseReadSnapshotAsync,
-  withExistingOStateDatabaseReadOnly,
-} from "../state/o-state-db-readonly.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
-import { runOStateWorkerOperation } from "../state/o-state-worker-store.js";
+  executeExistingAurotroneStateRead,
+  getActiveAurotroneStateDatabaseReadSnapshotAsync,
+  withExistingAurotroneStateDatabaseReadOnly,
+} from "../state/aurotrone-state-db-readonly.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
 import {
   prepareConfigHealthPatch,
   readConfigHealthReceipt,
@@ -28,9 +28,9 @@ import { setBoundedConfigIoWarningEntry } from "./io.state.js";
 
 const loggedHealthWriteFailures = new Map<string, string>();
 const healthSnapshots = new WeakMap<
-  OStateWorkerContext["admission"],
+  AurotroneStateWorkerContext["admission"],
   Map<
-    OStateWorkerContext["databaseEngineSelection"],
+    AurotroneStateWorkerContext["databaseEngineSelection"],
     { receipt: object; snapshot: ConfigHealthSnapshot }
   >
 >();
@@ -49,7 +49,7 @@ function resolveConfigHealthStateEnv(deps: ConfigHealthStateDeps): NodeJS.Proces
 }
 
 function handleHealthReadFailure(error: unknown): ConfigHealthState {
-  if (error instanceof OStateOwnershipError) {
+  if (error instanceof AurotroneStateOwnershipError) {
     throw error;
   }
   return {};
@@ -60,7 +60,7 @@ function handleHealthWriteFailure(
   databasePath: string,
   error: unknown,
 ): void {
-  if (error instanceof OStateOwnershipError || findStartupMaintenanceRequiredError(error)) {
+  if (error instanceof AurotroneStateOwnershipError || findStartupMaintenanceRequiredError(error)) {
     throw error;
   }
   const message = formatErrorMessage(error);
@@ -74,7 +74,7 @@ function handleHealthWriteFailure(
 export function readConfigHealthStateFromStore(deps: ConfigHealthStateDeps): ConfigHealthState {
   try {
     return (
-      withExistingOStateDatabaseReadOnly(({ db }) => readConfigHealthStateInDatabase(db), {
+      withExistingAurotroneStateDatabaseReadOnly(({ db }) => readConfigHealthStateInDatabase(db), {
         env: resolveConfigHealthStateEnv(deps),
       }) ?? {}
     );
@@ -89,14 +89,14 @@ export function patchConfigHealthEntryToStore(
   changes: ConfigHealthEntryChanges,
 ): void {
   const env = resolveConfigHealthStateEnv(deps);
-  const databasePath = resolveOStateSqlitePath(env);
+  const databasePath = resolveAurotroneStateSqlitePath(env);
   try {
     const patch = prepareConfigHealthPatch(changes);
     if (Object.keys(patch).length === 0) {
       return;
     }
     const updatedAtMs = Date.now();
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       ({ db }) => {
         writeConfigHealthPatchInDatabase(db, configPath, patch, updatedAtMs);
         const publish = () => {
@@ -132,12 +132,12 @@ export function captureConfigHealthStateStore(
   assertAdmissionCurrent?: () => void,
 ): ConfigHealthStateStore {
   const env = resolveConfigHealthStateEnv(deps);
-  const databasePath = resolveOStateSqlitePath(env);
+  const databasePath = resolveAurotroneStateSqlitePath(env);
   let captured:
-    | { context: ReturnType<typeof captureOStateWorkerContext> }
+    | { context: ReturnType<typeof captureAurotroneStateWorkerContext> }
     | { error: unknown };
   try {
-    captured = { context: captureOStateWorkerContext({ path: databasePath, env }) };
+    captured = { context: captureAurotroneStateWorkerContext({ path: databasePath, env }) };
   } catch (error) {
     captured = { error };
   }
@@ -160,7 +160,7 @@ export function captureConfigHealthStateStore(
         const options = { path: databasePath, env: context.environment };
         const sharedOwner = !context.maintenanceScope && !context.existingSchemaPath;
         const readSource = sharedOwner
-          ? await getActiveOStateDatabaseReadSnapshotAsync(options)
+          ? await getActiveAurotroneStateDatabaseReadSnapshotAsync(options)
           : undefined;
         const receipt =
           sharedOwner &&
@@ -175,7 +175,7 @@ export function captureConfigHealthStateStore(
         if (receipt && cached?.receipt === receipt) {
           return cached.snapshot;
         }
-        const reply = await executeExistingOStateRead(
+        const reply = await executeExistingAurotroneStateRead(
           options,
           { type: "config.health.read", input: undefined },
           { context: captured.context, snapshotPreparation: "awaited" },
@@ -205,7 +205,7 @@ export function captureConfigHealthStateStore(
         const prior = previous.basis?.[configPath];
         const expected = previous.basis === null ? undefined : (prior ?? null);
         const updatedAtMs = Date.now();
-        const applied = await runOStateWorkerOperation(
+        const applied = await runAurotroneStateWorkerOperation(
           captured.context,
           (scope) =>
             scope.execute({
@@ -221,7 +221,7 @@ export function captureConfigHealthStateStore(
         return { status: expected === undefined ? "unavailable" : "conflict" };
       } catch (error) {
         if (
-          error instanceof OStateOwnershipError ||
+          error instanceof AurotroneStateOwnershipError ||
           findStartupMaintenanceRequiredError(error)
         ) {
           throw error;

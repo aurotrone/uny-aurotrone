@@ -8,14 +8,14 @@ import {
 } from "../../agents/model-auth-availability.test-support.js";
 import { getPreparedModelRuntimeAuthMaterializations } from "../../agents/prepared-model-runtime-auth.js";
 import { createCatalogAttemptReporter } from "../../agents/prepared-model-runtime.publication-events.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { WITHOUT_OPENAI_ENV_AUTH } from "../test-helpers.env.js";
 import { createChatMetadataOwner } from "./chat-metadata-runtime.test-support.js";
 import { prepareModelsListResult } from "./models-list-result.js";
 import { listModels } from "./models-list-result.openai-routes.test-support.js";
 
 it("publishes only explicit access metadata for the selected account, model and runtime", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     {
       layout: "state-only",
       prefix: "access-catalog-",
@@ -84,7 +84,7 @@ it("publishes only explicit access metadata for the selected account, model and 
 });
 
 it("publishes configured-key access without borrowing a saved account's grants", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     {
       layout: "state-only",
       prefix: "direct-access-catalog-",
@@ -150,7 +150,7 @@ it("publishes configured-key access without borrowing a saved account's grants",
 });
 
 it("keeps a prepared list's access grants in step with refresh failures and recovery", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     {
       layout: "state-only",
       prefix: "access-refresh-catalog-",

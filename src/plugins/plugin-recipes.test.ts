@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { afterAll, afterEach, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { setGatewayPluginMetadataSnapshot } from "./current-plugin-metadata-snapshot.js";
 import { clearCurrentPluginMetadataSnapshot } from "./current-plugin-metadata-state.js";
 import {
@@ -32,7 +32,7 @@ it("lists active plugins' recipes from the host's published inventory only", () 
       dir: path.join(root, id),
       body: `require("node:fs").writeFileSync(${JSON.stringify(executed)}, "ran");`,
     });
-    const file = path.join(written.dir, "o.plugin.json");
+    const file = path.join(written.dir, "aurotrone.plugin.json");
     const current = JSON.parse(fs.readFileSync(file, "utf-8")) as Record<string, unknown>;
     fs.writeFileSync(file, JSON.stringify({ ...current, ...manifest }));
     return written;
@@ -50,7 +50,7 @@ it("lists active plugins' recipes from the host's published inventory only", () 
     plugin("notes-memory", { kind: "memory", recipes: [recipe("memory")] }),
     plugin("notes-bad", { recipes: [{ kind: "Bad kind", version: 1, id: "bad", spec: {} }] }),
   ];
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     plugins: {
       load: { paths: plugins.map((entry) => entry.file) },
       deny: ["notes-denied"],
@@ -80,7 +80,7 @@ it("includes recipes enabled by default on the current platform", () => {
     filename: "index.js",
     body: "throw new Error('metadata only')",
   });
-  const file = path.join(dir, "o.plugin.json");
+  const file = path.join(dir, "aurotrone.plugin.json");
   const recipe = { kind: "knowledge.scribe", id: "daily", version: 1, spec: {} };
   fs.writeFileSync(
     file,
@@ -119,7 +119,7 @@ it("keeps plugin metadata when a recipe is too deeply nested to serialize", () =
   const root = makePluginLoaderTempDir();
   const nested = "[".repeat(10_000) + "0" + "]".repeat(10_000);
   fs.writeFileSync(
-    path.join(root, "o.plugin.json"),
+    path.join(root, "aurotrone.plugin.json"),
     `{"id":"notes","name":"Notes","configSchema":{},"recipes":[{"kind":"notes.daily","id":"summary","version":1,"spec":{"items":${nested}}}]}`,
   );
   const loaded = loadPluginManifest(root);

@@ -8,14 +8,14 @@ import { mockLinuxMountInfo } from "../plugins/test-helpers/linux-mountinfo.js";
 import {
   AUROTRONE_AGENT_SCHEMA_VERSION,
   AUROTRONE_STATE_SCHEMA_VERSION,
-} from "../state/o-schema-versions.js";
+} from "../state/aurotrone-schema-versions.js";
 import { checkRelease } from "./check-release.js";
 
 let root: string;
 let configPath: string;
 
 beforeEach(async () => {
-  root = await fs.mkdtemp(path.join(os.tmpdir(), "o-check-release-"));
+  root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-check-release-"));
   configPath = path.join(root, "aurotrone.json");
   for (const name of ["AUROTRONE_STATE_DIR", "AUROTRONE_HOME", "HOME", "USERPROFILE"]) {
     vi.stubEnv(name, root);
@@ -51,7 +51,7 @@ it.each([
         }),
       );
     }
-    const file = path.join(root, "state", "o.sqlite");
+    const file = path.join(root, "state", "aurotrone.sqlite");
     const db = openNodeSqliteDatabase(file);
     db.exec(`PRAGMA journal_mode = ${journalMode}`);
     db.exec("PRAGMA user_version=1");
@@ -70,8 +70,8 @@ it.each([
       expect(
         filesAfter.filter(
           ({ relativePath }) =>
-            relativePath !== "state/o.sqlite-wal" &&
-            relativePath !== "state/o.sqlite-shm",
+            relativePath !== "state/aurotrone.sqlite-wal" &&
+            relativePath !== "state/aurotrone.sqlite-shm",
         ),
       ).toEqual(filesBefore);
     } else {
@@ -121,7 +121,7 @@ it.each(["state", "agent"] as const)(
     const dir =
       kind === "state" ? path.join(root, "state") : path.join(root, "agents", "main", "agent");
     await fs.mkdir(dir, { recursive: true });
-    const file = path.join(dir, kind === "state" ? "o.sqlite" : "o-agent.sqlite");
+    const file = path.join(dir, kind === "state" ? "aurotrone.sqlite" : "aurotrone-agent.sqlite");
     const db = openNodeSqliteDatabase(file);
     db.exec(
       `PRAGMA user_version=${(kind === "state" ? AUROTRONE_STATE_SCHEMA_VERSION : AUROTRONE_AGENT_SCHEMA_VERSION) + 1}`,

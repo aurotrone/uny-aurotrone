@@ -1,7 +1,7 @@
 import type { SpawnOptions } from "node:child_process";
 import { EventEmitter } from "node:events";
 import { Writable } from "node:stream";
-import { withEnvAsync } from "o/plugin-sdk/test-env";
+import { withEnvAsync } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { startFaceTimeAudioPump } from "../src/audio-pump.js";
 
@@ -81,7 +81,7 @@ describe("FaceTime native audio bridge", () => {
     await pump.suppressionReady();
     expect(pump.processOutputSuppressed()).toBe(true);
     const route = pump.routeReady();
-    processes[0]?.stderr.emit("data", "facetime-audio-capture: verified O-Mic input");
+    processes[0]?.stderr.emit("data", "facetime-audio-capture: verified Aurotrone-Mic input");
     processes[0]?.stderr.emit("data", " route\n");
     await route;
     processes[0]?.stdout.emit("data", Buffer.from([1, 2]));
@@ -110,7 +110,7 @@ describe("FaceTime native audio bridge", () => {
     pump.writeOutputAudio(audio, { itemId: "greeting" });
     const outputIndex = spawn.mock.calls.findIndex((call) => call[0].endsWith("sox"));
     expect(outputIndex).toBeGreaterThanOrEqual(0);
-    expect(spawn.mock.calls[outputIndex]?.[1]).toContain("O-Feed");
+    expect(spawn.mock.calls[outputIndex]?.[1]).toContain("Aurotrone-Feed");
     expect(processFor("sox")?.writes).toEqual([audio]);
     expect(processes[0]?.writes).toEqual([]);
     pump.finishOutputAudio();

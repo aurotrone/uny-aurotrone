@@ -99,7 +99,7 @@ vi.mock("../secrets/provider-env-vars.js", () => ({
 }));
 
 const resolve = (providers: string[], env: NodeJS.ProcessEnv = {}) =>
-  resolveProviderAuths({ providers, env, config: {}, agentDir: "/tmp/o-agent" });
+  resolveProviderAuths({ providers, env, config: {}, agentDir: "/tmp/aurotrone-agent" });
 function seed(profiles: AuthProfileStore["profiles"], orders: Record<string, string[]>) {
   const store = { version: 1, profiles };
   hasSource.mockReturnValue(true);
@@ -159,7 +159,7 @@ describe("provider usage auth boundary", () => {
         providers: ["zai"],
         env: { ZAI_API_KEY: "direct-key" },
         config: {},
-        agentDir: "/tmp/o-agent",
+        agentDir: "/tmp/aurotrone-agent",
         getStore,
       }),
     ).resolves.toEqual([{ provider: "zai", token: "scoped-key" }]);
@@ -200,7 +200,7 @@ describe("provider usage auth boundary", () => {
       cfg: {},
       store,
       profileId: "anthropic:admin",
-      agentDir: "/tmp/o-agent",
+      agentDir: "/tmp/aurotrone-agent",
     });
   });
 
@@ -339,7 +339,7 @@ describe("provider usage auth boundary", () => {
         providers: ["anthropic"],
         env: {},
         config,
-        agentDir: "/tmp/o-agent",
+        agentDir: "/tmp/aurotrone-agent",
       });
 
     it.each([
@@ -390,7 +390,7 @@ describe("provider usage auth boundary", () => {
           providers: ["anthropic"],
           env: { ANTHROPIC_API_KEY: "sk-ant-api03-inference" },
           config: {},
-          agentDir: "/tmp/o-agent",
+          agentDir: "/tmp/aurotrone-agent",
         }),
       ).toEqual([]);
       expect(
@@ -404,7 +404,7 @@ describe("provider usage auth boundary", () => {
           providers: ["minimax", "openai"],
           env: {},
           config: claudeCliRuntime,
-          agentDir: "/tmp/o-agent",
+          agentDir: "/tmp/aurotrone-agent",
         }),
       ).toEqual([]);
       expect(resolvePlugin).not.toHaveBeenCalled();

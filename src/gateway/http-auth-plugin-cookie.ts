@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { getRuntimeConfig } from "../config/io.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { sha256Base64Url } from "../infra/crypto-digest.js";
 import { GatewayOperatorAccessUnavailableError } from "../infra/operator-authority-error.js";
 import { captureGatewayAuthPolicy } from "./auth-policy.js";
@@ -23,7 +23,7 @@ import {
   readGatewayIngressTransport,
   prepareGatewayIngressAttribution,
 } from "./ingress-attribution.js";
-import { prepareDeviceTokenBindingLookup } from "./o-id/device-token-binding.js";
+import { prepareDeviceTokenBindingLookup } from "./aurotrone-id/device-token-binding.js";
 import { matchesVerifiedIdentity } from "./operator-identity-scopes.js";
 import { normalizeOperatorScopeList } from "./operator-scopes.js";
 import {
@@ -48,7 +48,7 @@ type ControlUiPluginCookieRequestParams = {
 
 export function resolveControlUiPluginAuthCookieGeneration(
   authGeneration: string | undefined,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): string | undefined {
   return authGeneration
     ? sha256Base64Url(`${authGeneration}\0${captureGatewayAuthPolicy(cfg, null).generation}`)
@@ -61,7 +61,7 @@ function readControlUiPluginCookieRequest(
 ) {
   const ingress = getRemoteControlUiIngressContext(req);
   assertRemoteControlUiIngressCurrent(ingress);
-  if (readGatewayIngressTransport(req)?.kind === "o-id-tunnel") {
+  if (readGatewayIngressTransport(req)?.kind === "aurotrone-id-tunnel") {
     return null;
   }
   const selected = selectGatewayHttpAuthorization(req);
@@ -237,7 +237,7 @@ export function authorizeControlUiPluginCookieRequest(
         ok: true as const,
         profile: {
           authenticatedUserProfile: principal.authenticatedUserProfile,
-          oIdPrincipal: principal.oIdPrincipal,
+          aurotroneIdPrincipal: principal.aurotroneIdPrincipal,
           operatorRolePolicy: principal.operatorRolePolicy,
           operatorRoleActor: principal.operatorRoleActor,
           operatorAccessAuthority: principal.operatorAccessAuthority,

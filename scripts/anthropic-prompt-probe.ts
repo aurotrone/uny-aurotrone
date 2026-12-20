@@ -483,7 +483,7 @@ async function runDirectPrompt(
     }
   });
   const operation = (async (): Promise<PromptResult> => {
-    const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-direct-prompt-probe-"));
+    const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-direct-prompt-probe-"));
     let proxy: Awaited<ReturnType<typeof startAnthropicProxy>> | undefined;
     try {
       cancellation.signal.throwIfAborted();
@@ -589,7 +589,7 @@ async function startGatewayProcess(params: {
   const parentSignalController = createPromptProbeParentSignalController();
   const child = spawn(
     NODE_BIN,
-    ["o.mjs", "gateway", "--port", String(params.port), "--bind", "loopback", "--force"],
+    ["aurotrone.mjs", "gateway", "--port", String(params.port), "--bind", "loopback", "--force"],
     {
       cwd: process.cwd(),
       env: {
@@ -815,7 +815,7 @@ async function runGatewayPrompt(prompt: string): Promise<PromptResult> {
     import("../src/gateway/call.js"),
     import("../src/gateway/test-helpers.agent-results.js"),
   ]);
-  const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-gateway-prompt-probe-"));
+  const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-gateway-prompt-probe-"));
   const stateDir = path.join(tmpDir, "state");
   const agentDir = path.join(stateDir, "agents", "main", "agent");
   const bundledPluginsDir = path.join(tmpDir, "bundled-plugins-empty");

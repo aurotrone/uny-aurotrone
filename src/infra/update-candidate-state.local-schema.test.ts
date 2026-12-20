@@ -4,7 +4,7 @@ import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { withDaemonRuntimePinStore } from "../daemon/runtime-pin-store.js";
 import { runCommandBuffered } from "../process/exec.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/o-agent-db-contract.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
 import { CLIENT_CREDENTIAL_SCHEMA_SQL } from "./client-credential-schema.js";
 import { openNodeSqliteDatabase } from "./node-sqlite.js";
 import { runtimeProcessEntrypoints } from "./runtime-process-entrypoints.js";
@@ -48,8 +48,8 @@ it.each(["legacy", "daemon-aware", "local-aware", "legacy-alias", "local-aware-a
       await fs.symlink(physical, stateDir, "junction");
     }
     const targetStateDir = path.join(root, "snapshot");
-    const shared = path.join(stateDir, "state", "o.sqlite");
-    const agent = path.join(stateDir, "agents", "main", "agent", "o-agent.sqlite");
+    const shared = path.join(stateDir, "state", "aurotrone.sqlite");
+    const agent = path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite");
     const local = path.join(stateDir, "control", "services.sqlite");
     const client = path.join(stateDir, "client", "credentials.sqlite");
     const workboard = path.join(stateDir, "plugins", "workboard", "workboard.sqlite");
@@ -147,7 +147,7 @@ it("discovers absent shared state without creating a staging directory", async (
     }),
   );
   expect(discovery.sharedVersion).toEqual({
-    path: path.join(stateDir, "state", "o.sqlite"),
+    path: path.join(stateDir, "state", "aurotrone.sqlite"),
     userVersion: null,
   });
   await expect(fs.stat(stagingRoot)).rejects.toMatchObject({ code: "ENOENT" });
@@ -158,8 +158,8 @@ it.each([true, false])(
   async (hasDiscoveryRecord) => {
     const root = await fs.realpath(dirs.make("update-stripped-schema-plan-"));
     const stateDir = path.join(root, "source");
-    const shared = path.join(stateDir, "state", "o.sqlite");
-    const main = path.join(stateDir, "agents", "main", "agent", "o-agent.sqlite");
+    const shared = path.join(stateDir, "state", "aurotrone.sqlite");
+    const main = path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite");
     const workboard = path.join(stateDir, "plugins", "workboard", "workboard.sqlite");
     for (const [file, version] of [
       [shared, 7],
@@ -208,10 +208,10 @@ it.each([true, false])(
 it("legacy replies still expose wrong-schema agents to the released 2026.11.3 verifier", async () => {
   const root = await fs.realpath(dirs.make("update-legacy-agent-schemas-"));
   const stateDir = path.join(root, "source");
-  const shared = path.join(stateDir, "state", "o.sqlite");
-  const main = path.join(stateDir, "agents", "main", "agent", "o-agent.sqlite");
-  const override = path.join(root, "override-agent", "o-agent.sqlite");
-  const registered = path.join(root, "registered", "o-agent.sqlite");
+  const shared = path.join(stateDir, "state", "aurotrone.sqlite");
+  const main = path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite");
+  const override = path.join(root, "override-agent", "aurotrone-agent.sqlite");
+  const registered = path.join(root, "registered", "aurotrone-agent.sqlite");
   const workboard = path.join(stateDir, "plugins", "workboard", "workboard.sqlite");
   for (const [file, version] of [
     [shared, 7],

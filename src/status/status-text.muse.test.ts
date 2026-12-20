@@ -16,7 +16,7 @@ import { AuthStorage, ModelRegistry } from "../agents/sessions/index.js";
 import type { ThinkLevel } from "../auto-reply/thinking.shared.js";
 import { formatSqliteSessionFileMarker } from "../config/sessions/legacy-sqlite-marker.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import {
   normalizeSupportDiagnosticErrorCode,
   redactSupportDiagnosticLine,
@@ -25,7 +25,7 @@ import {
 import { loadPluginRegistryHandle } from "../plugins/loader.js";
 import { getPluginInstance } from "../plugins/plugin-instance-scope.js";
 import { disposePluginRegistryInstances } from "../plugins/runtime.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { buildStatusText } from "./status-text.js";
 
 const requireHost = createRequire(import.meta.url);
@@ -166,11 +166,11 @@ async function describeMuseAttemptFailure(
 it("uses the same accepted Muse profile default for status and the bound MSP session", async ({
   signal,
 }) => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const binaryPath = fileURLToPath(
       new URL("../../extensions/muse/src/test-support/fake-muse.mjs", import.meta.url),
     );
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       plugins: {
         enabled: true,
         allow: ["meta", "muse"],
@@ -220,7 +220,7 @@ it("uses the same accepted Muse profile default for status and the bound MSP ses
         policy: registration.provider,
       });
       expect(preparedModelProfile.modelProfile.resolved).toMatchObject({
-        profileId: "o/meta-muse-spark-1-3",
+        profileId: "aurotrone/meta-muse-spark-1-3",
         selection: { source: "model" },
       });
       const input = {

@@ -67,9 +67,9 @@ import {
 } from "./manifest.js";
 import {
   buildSnapshotValidator,
-  createOSnapshotCopy,
+  createAurotroneSnapshotCopy,
   normalizeSnapshotIdentity,
-} from "./o-snapshot-copy.js";
+} from "./aurotrone-snapshot-copy.js";
 import { assertFreshRestoreTarget, assertNoSqliteSidecarsSync } from "./restore-paths.js";
 import {
   SNAPSHOT_MANIFEST_FILENAME,
@@ -271,7 +271,7 @@ class LocalSqliteSnapshotProvider {
       applyPrivateModeSync(stagingDir, SNAPSHOT_DIRECTORY_MODE);
       await assertPrivateStagingDirectory(stagingIdentity, stagingDir);
       await assertDirectoryIdentity(trustedRepositoryPath, repositoryIdentity);
-      const result = await createOSnapshotCopy({
+      const result = await createAurotroneSnapshotCopy({
         database: { path: sourcePath, identity },
         targetPath: artifactPath,
       });

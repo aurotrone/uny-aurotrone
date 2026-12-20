@@ -6,7 +6,7 @@ import type {
 } from "../../packages/gateway-protocol/src/schema/sessions-catalog.js";
 import { makeZeroUsageSnapshot } from "../agents/usage.js";
 import { catalogDisplayFacts, catalogItemTextPrefix } from "../chat/session-catalog-display.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { AgentMessage } from "../plugin-sdk/agent-core.js";
 import { withSessionTranscriptWrite } from "../plugin-sdk/session-transcript-lock-runtime.js";
 
@@ -24,7 +24,7 @@ type SessionCatalogHistory = {
 const SESSION_CATALOG_HISTORY_IMPORT_PAGE_LIMIT = 50;
 
 type ImportedCatalogMessage = Extract<AgentMessage, { role: "user" | "assistant" }> & {
-  __o: Record<string, unknown>;
+  __aurotrone: Record<string, unknown>;
 };
 
 function importedSessionCatalogMessage(params: {
@@ -43,7 +43,7 @@ function importedSessionCatalogMessage(params: {
       role: "user",
       content: text,
       timestamp,
-      __o: {
+      __aurotrone: {
         mirrorOrigin: `${params.catalogId}-catalog-import`,
         catalogDisplay: catalogDisplayFacts(params.item),
       },
@@ -56,7 +56,7 @@ function importedSessionCatalogMessage(params: {
       params.catalogId,
       params.item.model ?? "native-history",
     ),
-    __o: { catalogDisplay: catalogDisplayFacts(params.item) },
+    __aurotrone: { catalogDisplay: catalogDisplayFacts(params.item) },
   };
 }
 
@@ -188,7 +188,7 @@ export async function importSessionCatalogHistory(params: {
   sessionKey: string;
   agentId: string;
   cwd?: string;
-  config: OConfig;
+  config: AurotroneConfig;
   continuationNotice?: string;
   commitGuard?: () => void;
 }): Promise<void> {
@@ -245,7 +245,7 @@ export async function preserveSessionCatalogHistory(params: {
   sessionId: string;
   sessionKey: string;
   agentId: string;
-  config: OConfig;
+  config: AurotroneConfig;
   notice: string;
   commitGuard?: () => void;
 }): Promise<{ importedItems: number }> {

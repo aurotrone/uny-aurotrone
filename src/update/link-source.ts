@@ -1,6 +1,6 @@
 export const LINK_SOURCE = String.raw`
 function switchLink(target) {
-  const temporary = path.join(prefix, ".o.release-link-" + process.pid + "-" + Date.now());
+  const temporary = path.join(prefix, ".aurotrone.release-link-" + process.pid + "-" + Date.now());
   const old = fs.lstatSync(slot, { throwIfNoEntry: false }) ? fs.readlinkSync(slot) : null;
   fs.symlinkSync(linked(target), temporary, "junction");
   if (process.platform === "win32") fs.rmSync(slot, { force: true });
@@ -16,7 +16,7 @@ function switchLink(target) {
 }
 function finishSwitch() {
   if (fs.lstatSync(slot, { throwIfNoEntry: false })) return;
-  const waiting = fs.readdirSync(prefix).filter((name) => name.startsWith(".o.release-link-"))
+  const waiting = fs.readdirSync(prefix).filter((name) => name.startsWith(".aurotrone.release-link-"))
     .map((name) => path.join(prefix, name))
     .sort((a, b) => fs.lstatSync(b).mtimeMs - fs.lstatSync(a).mtimeMs)[0];
   if (waiting) fs.renameSync(waiting, slot);

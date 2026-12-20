@@ -5,7 +5,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   resetGatewayRestartStateForInProcessRestart,
   setGatewayRestartPolicy,
@@ -26,7 +26,7 @@ import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
 } from "../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { captureGatewayAuthPolicy } from "./auth-policy.js";
 import { installWatcherMock } from "./config-reload.watcher.test-support.js";
 import { prepareGatewayOperatorRunAuthority } from "./operator-run-authority.js";
@@ -73,7 +73,7 @@ afterEach(() => {
 });
 
 function createReloader(
-  initialConfig: OConfig,
+  initialConfig: AurotroneConfig,
   context: ReturnType<typeof createGatewayTestContext>,
   clock: ReturnType<typeof createGatewaySchedulerClock>,
   clients: ReturnType<typeof createOperatorWsClient>[],
@@ -104,7 +104,7 @@ function createReloader(
       ...overrides,
     }),
   );
-  const write = (candidate: OConfig, revision: number) => {
+  const write = (candidate: AurotroneConfig, revision: number) => {
     const listener = fixture.ref.current;
     assert(listener);
     return publishConfigWrite(
@@ -161,12 +161,12 @@ it.each(LIVE_ROLE_EDITS)(
   "commits %s edits without retiring permitted source work (scopes %j)",
   async (edit, scopes) => {
     const profileState = { scenario: "minimal", prepareProfileCatalog: true } as const;
-    await withOTestState(profileState, async () => {
+    await withAurotroneTestState(profileState, async () => {
       const clock = createGatewaySchedulerClock(Date.now());
       const profile = ensureProfileForEmail("reload-model-reader@example.test");
       using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
       const roleName = "reader.modelPolicy.allow";
-      const initialConfig: OConfig = {
+      const initialConfig: AurotroneConfig = {
         agents: {
           entries: { main: {} },
           defaults: { model: { primary: "fixture/a", fallbacks: ["fixture/b"] } },
@@ -305,9 +305,9 @@ it.each(LIVE_ROLE_EDITS)(
 it.each(["scopes", "access policy"] as const)(
   "reloads roles without retiring unaffected work when %s change",
   async (revocation) => {
-    await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       const clock = createGatewaySchedulerClock(Date.now());
-      const initialConfig: OConfig = {
+      const initialConfig: AurotroneConfig = {
         agents: { entries: { main: {} } },
         gateway: {
           roles: {

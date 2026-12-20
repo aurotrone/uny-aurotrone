@@ -2,8 +2,8 @@ import {
   getProviderHttpMocks,
   installProviderHttpMockCleanup,
   requireFirstPostJsonRecordRequest,
-} from "o/plugin-sdk/provider-http-test-mocks";
-import type { SpeechSynthesisRequest } from "o/plugin-sdk/speech-core";
+} from "aurotrone/plugin-sdk/provider-http-test-mocks";
+import type { SpeechSynthesisRequest } from "aurotrone/plugin-sdk/speech-core";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { createSpeechDirectivePolicy } from "../test-support/speech-directive-policy.test-support.js";
 
@@ -20,9 +20,9 @@ vi.mock("./model-profiles/speech.generated.js", async (importOriginal) => {
 });
 
 const transcode = vi.hoisted(() =>
-  vi.fn<typeof import("o/plugin-sdk/media-runtime").transcodeAudioBufferToOpus>(),
+  vi.fn<typeof import("aurotrone/plugin-sdk/media-runtime").transcodeAudioBufferToOpus>(),
 );
-vi.mock("o/plugin-sdk/media-runtime", async () => ({
+vi.mock("aurotrone/plugin-sdk/media-runtime", async () => ({
   canonicalizeBase64: (await import("@aurotrone/media-core/base64")).canonicalizeBase64,
   transcodeAudioBufferToOpus: transcode,
 }));
@@ -160,7 +160,7 @@ afterEach(() => {
   profileFormat.mockReset();
 });
 afterAll(() => {
-  vi.doUnmock("o/plugin-sdk/media-runtime");
+  vi.doUnmock("aurotrone/plugin-sdk/media-runtime");
   vi.doUnmock("./model-profiles/speech.generated.js");
   vi.resetModules();
 });
@@ -529,8 +529,8 @@ it("propagates HTTP failures unchanged and releases the response", async () => {
 
 it("redacts the active request credential from speech errors", async () => {
   const credential = "fixture-google-speech-credential";
-  const actual = await vi.importActual<typeof import("o/plugin-sdk/provider-http")>(
-    "o/plugin-sdk/provider-http",
+  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/provider-http")>(
+    "aurotrone/plugin-sdk/provider-http",
   );
   await assertOkOrThrowProviderErrorMock.withImplementation(
     actual.assertOkOrThrowProviderError,

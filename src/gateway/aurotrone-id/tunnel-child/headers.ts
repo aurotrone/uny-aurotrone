@@ -3,7 +3,7 @@ import {
   INGRESS_HEADERS,
   stripClientHeaders,
   type HeaderPair,
-} from "../../../../packages/o-id-protocol/src/index.js";
+} from "../../../../packages/aurotrone-id-protocol/src/index.js";
 import { TUNNEL_CHANNEL_ID_HEADER } from "../tunnel-ipc.js";
 
 export type IngressFacts = {

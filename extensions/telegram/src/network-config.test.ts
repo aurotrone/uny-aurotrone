@@ -5,16 +5,16 @@ vi.mock("node:dns", async (importOriginal) => ({
   getDefaultResultOrder: () => "verbatim",
 }));
 
-vi.mock("o/plugin-sdk/runtime-env", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/runtime-env")>()),
+vi.mock("aurotrone/plugin-sdk/runtime-env", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-env")>()),
   isWSL2Sync: vi.fn(() => false),
 }));
 
-let isWSL2Sync: typeof import("o/plugin-sdk/runtime-env").isWSL2Sync;
+let isWSL2Sync: typeof import("aurotrone/plugin-sdk/runtime-env").isWSL2Sync;
 let resolveTelegramAutoSelectFamilyDecision: typeof import("./network-config.js").resolveTelegramAutoSelectFamilyDecision;
 
 async function loadModule() {
-  const { isWSL2Sync: loadedIsWSL2Sync } = await import("o/plugin-sdk/runtime-env");
+  const { isWSL2Sync: loadedIsWSL2Sync } = await import("aurotrone/plugin-sdk/runtime-env");
   isWSL2Sync = loadedIsWSL2Sync;
   ({ resolveTelegramAutoSelectFamilyDecision } = await import("./network-config.js"));
 }
@@ -25,7 +25,7 @@ beforeAll(async () => {
 });
 
 afterAll(() => {
-  vi.doUnmock("o/plugin-sdk/runtime-env");
+  vi.doUnmock("aurotrone/plugin-sdk/runtime-env");
   vi.resetModules();
 });
 

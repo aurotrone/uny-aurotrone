@@ -18,7 +18,7 @@ export function deriveMemoryFlushId(params: {
   const bytes = crypto
     .createHash("sha256")
     .update(
-      `o-memory-flush\0${params.sourceSessionId}\0${params.sourceLifecycleRevision ?? ""}\0${params.compactionCount}`,
+      `aurotrone-memory-flush\0${params.sourceSessionId}\0${params.sourceLifecycleRevision ?? ""}\0${params.compactionCount}`,
     )
     .digest()
     .subarray(0, 16);

@@ -1,11 +1,11 @@
 import { listAgentEntries } from "../agents/agent-roster.js";
 import { getRuntimeConfigCapture } from "../config/runtime-config-capture-state.js";
-import type { ConfigFileSnapshot, OConfig } from "../config/types.o.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.aurotrone.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import { shortenHomePath } from "../utils.js";
 import { isReservedSystemAgentId } from "./agent-id.js";
 
-export function describeSystemAgentConfigConflict(config: OConfig): string | undefined {
+export function describeSystemAgentConfigConflict(config: AurotroneConfig): string | undefined {
   const sourceConfig = getRuntimeConfigCapture(config)?.source ?? config;
   const reservedAgent = listAgentEntries(sourceConfig).find((entry) =>
     isReservedSystemAgentId(entry.id),
@@ -22,8 +22,8 @@ export function describeSystemAgentConfigConflict(config: OConfig): string | und
 }
 
 export function requireValidSystemAgentSetupSnapshot(snapshot: ConfigFileSnapshot): {
-  sourceConfig: OConfig;
-  runtimeConfig: OConfig;
+  sourceConfig: AurotroneConfig;
+  runtimeConfig: AurotroneConfig;
 } {
   if (snapshot.exists && !snapshot.valid) {
     const issue = snapshot.issues?.[0];

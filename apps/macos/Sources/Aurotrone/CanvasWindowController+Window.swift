@@ -1,5 +1,5 @@
 import AppKit
-import OIPC
+import AurotroneIPC
 
 extension CanvasWindowController {
     // MARK: - Window

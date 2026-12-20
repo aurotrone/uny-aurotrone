@@ -69,7 +69,7 @@ command pack, or a Codex skill bundle and use it immediately.
 
 ## What Aurotrone maps from bundles
 
-Not every bundle feature runs in O. Here is what works and what is
+Not every bundle feature runs in Aurotrone. Here is what works and what is
 detected but not wired.
 
 ### Supported now
@@ -79,7 +79,7 @@ detected but not wired.
 | Skill content            | Bundle skill roots load as normal Aurotrone skills                                                 | All formats    |
 | Commands                 | `commands/` and `.cursor/commands/` treated as skill roots                                        | Claude, Cursor |
 | Agents and output styles | Claude `agents/` and `output-styles/` treated as skill roots                                      | Claude         |
-| Hook packs               | O-style `HOOK.md` + `handler.ts` layouts                                                   | Claude, Codex  |
+| Hook packs               | Aurotrone-style `HOOK.md` + `handler.ts` layouts                                                   | Claude, Codex  |
 | MCP tools                | Bundle MCP config merged into embedded Aurotrone settings; supported stdio and HTTP servers loaded | All formats    |
 | Env contract             | `PLUGIN_ROOT` and `PLUGIN_DATA` env vars plus placeholder expansion for stdio MCP servers         | Agent Plugins  |
 | LSP servers              | Claude `.lsp.json` and manifest-declared `lspServers` merged into embedded Aurotrone LSP defaults  | Claude         |
@@ -379,7 +379,7 @@ Aurotrone registers bundle MCP tools with provider-safe names in the form
 
     Optional content: `skills/`, `hooks/`, `.mcp.json`, `.app.json`
 
-    Codex bundles fit Aurotrone best when they use skill roots and O-style
+    Codex bundles fit Aurotrone best when they use skill roots and Aurotrone-style
     hook-pack directories (`HOOK.md` + `handler.ts`).
 
   </Accordion>
@@ -422,7 +422,7 @@ Aurotrone registers bundle MCP tools with provider-safe names in the form
 
 Aurotrone checks for native plugin format first:
 
-1. `o.plugin.json` or a valid `package.json` with `o.extensions` - treated as a **native plugin**
+1. `aurotrone.plugin.json` or a valid `package.json` with `aurotrone.extensions` - treated as a **native plugin**
 2. Client-specific bundle markers (`.codex-plugin/`, `.cursor-plugin/`, `.claude-plugin/`) - treated as a **bundle** in that format
 3. A root `plugin.json` - treated as an **Agent Plugins bundle**
 4. Default manifestless Claude layout (`skills/`, `commands/`, `.mcp.json`, ...) - treated as a **Claude bundle**
@@ -434,9 +434,9 @@ bundle markers, Aurotrone uses the native path. This prevents dual-format
 packages from being partially installed as bundles.
 
 A package that ships a client-specific bundle marker and an
-`o.plugin.json` without `o.extensions` has no native runtime
+`aurotrone.plugin.json` without `aurotrone.extensions` has no native runtime
 entry, so it loads as a bundle. The plugin id still comes from the bundle
-manifest. When the `id` in `o.plugin.json` matches that plugin id,
+manifest. When the `id` in `aurotrone.plugin.json` matches that plugin id,
 Aurotrone shows its `name` as the plugin's display name.
 
 ## Runtime dependencies and cleanup
@@ -444,7 +444,7 @@ Aurotrone shows its `name` as the plugin's display name.
 - Third-party compatible bundles do not get startup `npm install` repair. They
   should be installed through `aurotrone plugins install` and ship everything
   they need in the installed plugin directory.
-- O-owned bundled plugins are either shipped lightweight in core or
+- Aurotrone-owned bundled plugins are either shipped lightweight in core or
   downloadable through the plugin installer. Gateway startup never runs a
   package manager for them.
 - `aurotrone doctor --fix` removes stale local bundled-plugin install records

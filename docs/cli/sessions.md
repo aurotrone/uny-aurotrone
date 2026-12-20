@@ -102,8 +102,8 @@ Model IDs can contain slashes.
 {
   "path": null,
   "stores": [
-    { "agentId": "main", "path": "/home/user/.aurotrone/agents/main/agent/o-agent.sqlite" },
-    { "agentId": "work", "path": "/home/user/.aurotrone/agents/work/agent/o-agent.sqlite" }
+    { "agentId": "main", "path": "/home/user/.aurotrone/agents/main/agent/aurotrone-agent.sqlite" },
+    { "agentId": "work", "path": "/home/user/.aurotrone/agents/work/agent/aurotrone-agent.sqlite" }
   ],
   "allAgents": true,
   "count": 2,
@@ -472,7 +472,7 @@ connection or use `--store <path>` to explicitly select a local store.
 
 When the selected store's parent directory is named `agent`, transcript artifacts
 live in the sibling `sessions` directory. This also applies to custom paths:
-`/backup/agent/sessions.json` selects `/backup/agent/o-agent.sqlite`, whose
+`/backup/agent/sessions.json` selects `/backup/agent/aurotrone-agent.sqlite`, whose
 archives live in `/backup/sessions`. Cleanup measures and prunes that same artifact
 directory whether you select the legacy path or the SQLite file.
 
@@ -501,7 +501,7 @@ check filesystem permissions and retry after resolving the deletion failure.
   "stores": [
     {
       "agentId": "main",
-      "storePath": "/home/user/.aurotrone/agents/main/agent/o-agent.sqlite",
+      "storePath": "/home/user/.aurotrone/agents/main/agent/aurotrone-agent.sqlite",
       "beforeCount": 120,
       "afterCount": 80,
       "missing": 0,
@@ -511,7 +511,7 @@ check filesystem permissions and retry after resolving the deletion failure.
     },
     {
       "agentId": "work",
-      "storePath": "/home/user/.aurotrone/agents/work/agent/o-agent.sqlite",
+      "storePath": "/home/user/.aurotrone/agents/work/agent/aurotrone-agent.sqlite",
       "beforeCount": 18,
       "afterCount": 18,
       "missing": 0,
@@ -540,9 +540,9 @@ agent ID to match your copy:
 
 ```bash
 (
-  export AUROTRONE_STATE_DIR="$HOME/o-state-copy"
+  export AUROTRONE_STATE_DIR="$HOME/aurotrone-state-copy"
   export AUROTRONE_CONFIG_PATH="$AUROTRONE_STATE_DIR/aurotrone.json"
-  copied_db="$AUROTRONE_STATE_DIR/agents/main/agent/o-agent.sqlite"
+  copied_db="$AUROTRONE_STATE_DIR/agents/main/agent/aurotrone-agent.sqlite"
 
   aurotrone sessions cleanup --store "$copied_db" --dry-run --json
 )
@@ -552,9 +552,9 @@ Review the preview, then apply cleanup and compact the copied database:
 
 ```bash
 (
-  export AUROTRONE_STATE_DIR="$HOME/o-state-copy"
+  export AUROTRONE_STATE_DIR="$HOME/aurotrone-state-copy"
   export AUROTRONE_CONFIG_PATH="$AUROTRONE_STATE_DIR/aurotrone.json"
-  copied_db="$AUROTRONE_STATE_DIR/agents/main/agent/o-agent.sqlite"
+  copied_db="$AUROTRONE_STATE_DIR/agents/main/agent/aurotrone-agent.sqlite"
 
   aurotrone sessions cleanup --store "$copied_db" --enforce --json
   aurotrone doctor --session-sqlite compact --session-sqlite-agent main --session-sqlite-store "$copied_db" --json

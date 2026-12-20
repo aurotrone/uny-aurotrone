@@ -1,8 +1,8 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.PersonalSessionPinAccess
-import ai.o.app.chat.ChatSessionAgentStatus
-import ai.o.app.chat.ChatSessionEntry
+import ai.aurotrone.app.PersonalSessionPinAccess
+import ai.aurotrone.app.chat.ChatSessionAgentStatus
+import ai.aurotrone.app.chat.ChatSessionEntry
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Test

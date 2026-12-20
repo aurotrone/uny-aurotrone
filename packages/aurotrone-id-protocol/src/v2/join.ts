@@ -74,7 +74,7 @@ export function joinSigningContext(request: JoinRequest): BrowserDeviceContext {
     generation: request.generation,
     role: request.target.role,
     purpose: "enroll",
-    payload: utf8("o/join/v2\0" + canonicalize(request)),
+    payload: utf8("aurotrone/join/v2\0" + canonicalize(request)),
   };
 }
 export async function proveJoin(
@@ -128,7 +128,7 @@ export async function memberScopeDigest(role: string) {
     throw new Error("Invalid Aurotrone ID member role");
   }
   return bytesToBase64url(
-    await sha256(utf8("o/member-scope/v2\0" + canonicalize({ role }))),
+    await sha256(utf8("aurotrone/member-scope/v2\0" + canonicalize({ role }))),
   );
 }
 export async function nodeKeyId(keys: BrowserDeviceKeys) {
@@ -137,7 +137,7 @@ export async function nodeKeyId(keys: BrowserDeviceKeys) {
   }
   return bytesToBase64url(
     await sha256(
-      utf8("o/node-key/v2\0" + canonicalize({ profile: "Ed25519+ML-DSA-87", keys })),
+      utf8("aurotrone/node-key/v2\0" + canonicalize({ profile: "Ed25519+ML-DSA-87", keys })),
     ),
   );
 }
@@ -146,6 +146,6 @@ export async function nodeScopeDigest(description: NodeDescription) {
     throw new Error("Invalid node description");
   }
   return bytesToBase64url(
-    await sha256(utf8("o/node-scope/v2\0" + canonicalize(description))),
+    await sha256(utf8("aurotrone/node-scope/v2\0" + canonicalize(description))),
   );
 }

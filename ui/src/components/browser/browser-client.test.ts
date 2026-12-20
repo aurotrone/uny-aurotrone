@@ -214,7 +214,7 @@ describe("fetchBrowserScreenshotDataUrl", () => {
 
     await expect(
       fetchBrowserScreenshotDataUrl({
-        resourceBasePath: "/o",
+        resourceBasePath: "/aurotrone",
         authToken: null,
         path: "/tmp/missing.png",
       }),
@@ -243,12 +243,12 @@ describe("fetchBrowserScreenshotDataUrl", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     const request = fetchBrowserScreenshotDataUrl({
-      resourceBasePath: "/o",
+      resourceBasePath: "/aurotrone",
       authToken: null,
       path: "/tmp/browser shot.png",
     });
     const [url, init] = fetchMock.mock.calls[0] ?? [];
-    expect(url).toBe("/o/__o__/assistant-media?source=%2Ftmp%2Fbrowser+shot.png");
+    expect(url).toBe("/aurotrone/__aurotrone__/assistant-media?source=%2Ftmp%2Fbrowser+shot.png");
     expect(init?.signal?.aborted).toBe(false);
 
     const outcome = request.catch((error: unknown) => error);
@@ -289,7 +289,7 @@ describe("fetchBrowserScreenshotDataUrl", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     const request = fetchBrowserScreenshotDataUrl({
-      resourceBasePath: "/o",
+      resourceBasePath: "/aurotrone",
       authToken: null,
       path: "/tmp/browser shot.png",
     });
@@ -326,7 +326,7 @@ describe("fetchBrowserScreenshotDataUrl", () => {
 
       await expect(
         fetchBrowserScreenshotDataUrl({
-          resourceBasePath: "/o",
+          resourceBasePath: "/aurotrone",
           authToken: null,
           path: "/tmp/screenshot.png",
         }),
@@ -351,7 +351,7 @@ describe("fetchBrowserScreenshotDataUrl", () => {
 
     await expect(
       fetchBrowserScreenshotDataUrl({
-        resourceBasePath: "/o",
+        resourceBasePath: "/aurotrone",
         authToken: null,
         path: "/tmp/missing.png",
       }),

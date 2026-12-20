@@ -1,16 +1,16 @@
 import { once } from "node:events";
 import type { IncomingMessage } from "node:http";
 import net from "node:net";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { MAX_TIMER_TIMEOUT_MS } from "o/plugin-sdk/number-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
 import type {
   RealtimeTranscriptionSession,
   RealtimeTranscriptionSessionCreateRequest,
-} from "o/plugin-sdk/realtime-transcription";
-import * as realtimeVoiceSdk from "o/plugin-sdk/realtime-voice";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
-import { rawDataToString } from "o/plugin-sdk/webhook-ingress";
-import { WebSocket } from "o/plugin-sdk/websocket-runtime";
+} from "aurotrone/plugin-sdk/realtime-transcription";
+import * as realtimeVoiceSdk from "aurotrone/plugin-sdk/realtime-voice";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import { rawDataToString } from "aurotrone/plugin-sdk/webhook-ingress";
+import { WebSocket } from "aurotrone/plugin-sdk/websocket-runtime";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { MediaStreamHandler, type MediaStreamConfig } from "./media-stream.js";
 import {

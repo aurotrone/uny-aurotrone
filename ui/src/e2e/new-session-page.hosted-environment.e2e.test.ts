@@ -74,7 +74,7 @@ suite.define(() => {
   it("pairs the hosted environment with its runtime and preserves local draft intent on return", () =>
     withPage(desktop, async (page) => {
       const gateway = await installMockGateway(page, {
-        workspace: "/home/peter/o",
+        workspace: "/home/peter/aurotrone",
         workspaceGit: true,
         featureMethods: [
           "chat.metadata",
@@ -137,7 +137,7 @@ suite.define(() => {
   it("keeps loading and unavailable hosted choices honest on mobile", () =>
     withPage(mobile, async (page) => {
       const gateway = await installMockGateway(page, {
-        workspace: "/home/peter/o",
+        workspace: "/home/peter/aurotrone",
         deferredMethods: ["models.list"],
         methodResponses: responses,
       });
@@ -160,7 +160,7 @@ suite.define(() => {
     withPage(mobile, async (page) => {
       const label = "OpenAI (Agents API) · Research and analysis workspace";
       await installMockGateway(page, {
-        workspace: "/home/peter/o",
+        workspace: "/home/peter/aurotrone",
         workspaceGit: true,
         methodResponses: { ...responses, "models.list": { models: models(true, label) } },
       });

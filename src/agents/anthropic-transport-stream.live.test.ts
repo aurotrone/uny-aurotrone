@@ -1,7 +1,7 @@
 import http from "node:http";
 import { streamAnthropic } from "@aurotrone/ai/internal/anthropic";
 import { createAnthropicMessagesTransportStreamFn } from "@aurotrone/ai/transports";
-import type { Model } from "o/plugin-sdk/llm";
+import type { Model } from "aurotrone/plugin-sdk/llm";
 import { describe, expect, it } from "vitest";
 import { isTruthyEnvValue } from "../infra/env.js";
 import { isLiveTestEnabled } from "./live-test-helpers.js";

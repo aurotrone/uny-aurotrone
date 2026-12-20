@@ -9,7 +9,7 @@ import { visitDirectoryTreeStrictSync } from "../infra/directory-walk.js";
 import { hasErrnoCode, ignoreMissingPath } from "../infra/errno.js";
 import { resolveGitReleasePrefix, servingGitReleaseSlot } from "../infra/git-release-paths.js";
 import { readJsonIfExists } from "../infra/json-files.js";
-import { resolveOPackageRootSync } from "../infra/o-root.js";
+import { resolveAurotronePackageRootSync } from "../infra/aurotrone-root.js";
 import { collectPackageReleases } from "../infra/package-release-retention.js";
 import { readPackageReleaseSlotSync } from "../infra/package-release-slot-path.js";
 import {
@@ -203,7 +203,7 @@ export async function acquireUpdateLock(
   };
   try {
     const held = await acquireFileLock(file, {
-      managerKey: "o.update.prepare",
+      managerKey: "aurotrone.update.prepare",
       lockPath: file,
       payload: () => lock,
       retry: { retries: 0 },
@@ -249,7 +249,7 @@ export async function switchLink(target: string, prefix = resolvePrefix()): Prom
   const slot = path.join(prefix, "aurotrone");
   const current = await fs.lstat(slot).catch(ignoreMissingPath);
   if (!current) {
-    const temporary = path.join(prefix, `.o.release-link-${process.pid}-${randomUUID()}`);
+    const temporary = path.join(prefix, `.aurotrone.release-link-${process.pid}-${randomUUID()}`);
     await fs.symlink(path.resolve(prefix, target), temporary, "junction");
     await fs.rename(temporary, slot);
     await syncDirectoryIfSupported(prefix);
@@ -274,7 +274,7 @@ export async function collectReleases(
   const trial = await readTrial(prefix);
   const { env, keep = [], reclaimSurplus } = options;
   const targets = trial ? [trial.target, trial.previous].map((p) => path.resolve(prefix, p)) : [];
-  const updater = reclaimSurplus && resolveOPackageRootSync({ moduleUrl: import.meta.url });
+  const updater = reclaimSurplus && resolveAurotronePackageRootSync({ moduleUrl: import.meta.url });
   return collectPackageReleases({
     prefix,
     env,

@@ -105,7 +105,7 @@ function fixture(ephemeral = false, env: NodeJS.ProcessEnv = {}) {
     workspace.exec({
       ...identity,
       ...extra,
-      argv: ["o-internal-workspace-process"],
+      argv: ["aurotrone-internal-workspace-process"],
       process: { action, processId: "preview-server" },
     });
   const ready = async (signal: AbortSignal) => {
@@ -215,7 +215,7 @@ it("rejects an unavailable app while preserving an already running server", asyn
     workspace.exec({
       ...start,
       process: { action: "start", processId: "missing-app" },
-      argv: ["o-nonexistent-preview-command"],
+      argv: ["aurotrone-nonexistent-preview-command"],
     }),
   ).rejects.toThrow("executable is unavailable");
   expect(workspace.processes.hasActiveWork()).toBe(true);

@@ -9,7 +9,7 @@ import corePackages from "./lib/npm-core-release-packages.json" with { type: "js
 import { validateBundledPackageDependencyAlignment } from "./package-source-dependencies.mjs";
 import { PREPUBLISH_PLUGIN_REGISTRY_MANIFEST } from "./prepublish-plugin-registry-artifact.mjs";
 
-const CANDIDATE_TARBALL = "o-current.tgz";
+const CANDIDATE_TARBALL = "aurotrone-current.tgz";
 const CANDIDATE_METADATA = "package-candidate.json";
 const CORE_DEPENDENCIES = corePackages.flatMap((entry) => (entry.dependency ? [entry.name] : []));
 
@@ -42,7 +42,7 @@ export function createSelfContainedCandidatePackage({ packageDir, registryDir, o
   const registry = registryDir
     ? readJson(path.join(registryDir, PREPUBLISH_PLUGIN_REGISTRY_MANIFEST))
     : { packages: [] };
-  const stageDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-self-contained-"));
+  const stageDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-self-contained-"));
   const bundled = [];
   try {
     execFileSync("tar", ["-xzf", sourceTarball, "-C", stageDir]);

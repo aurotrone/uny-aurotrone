@@ -8,7 +8,7 @@ import {
   recordNotifyOnExitRemoval,
 } from "../../agents/bash-process-registry.js";
 import { createProcessSessionFixture } from "../../agents/bash-process-registry.test-helpers.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   drainSystemEventEntries,
   enqueueSystemEventEntry,
@@ -75,7 +75,7 @@ function fixture(alias = "!poll") {
     allowDuplicate: true,
   });
   recordNotifyOnExitRemoval(process, expectDefined(receipt, "completion receipt"));
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: { entries: { main: {} } },
     commands: { bash: true, text: true },
   };

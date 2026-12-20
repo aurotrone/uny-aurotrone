@@ -15,7 +15,7 @@ import {
 } from "../test-utils/gateway-scheduler-clock.js";
 import { createNodeReapprovalCoordinator } from "./node-reapproval-coordinator.js";
 
-const tempDirs = createSuiteTempRootTracker({ prefix: "o-node-reapproval-" });
+const tempDirs = createSuiteTempRootTracker({ prefix: "aurotrone-node-reapproval-" });
 const limit = { maxAttempts: 2, windowMs: 60_000, lockoutMs: 60_000 };
 const nodeInput = (surface = "screen") => ({
   nodeId: "node-1",

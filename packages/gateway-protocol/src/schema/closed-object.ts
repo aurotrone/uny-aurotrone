@@ -1,6 +1,6 @@
 import { Type, type TProperties } from "typebox";
 
-const identityKey = "~oClosedObjectIdentity";
+const identityKey = "~aurotroneClosedObjectIdentity";
 
 export function closedObject<Properties extends TProperties>(properties: Properties) {
   const schema = Type.Object(properties, { additionalProperties: false });

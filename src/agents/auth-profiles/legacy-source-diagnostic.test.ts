@@ -18,7 +18,7 @@ import {
 import { closeAuthProfileReadPool, writePersistedAuthProfileStoreRaw } from "./sqlite.js";
 
 async function withProfileDir(run: (dir: string) => Promise<void>): Promise<void> {
-  await withTestDir({ prefix: "o-auth-migration-" }, async (dir) => {
+  await withTestDir({ prefix: "aurotrone-auth-migration-" }, async (dir) => {
     try {
       await run(dir);
     } finally {

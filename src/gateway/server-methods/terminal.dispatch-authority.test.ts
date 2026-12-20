@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GATEWAY_CLIENT_CAPS } from "../../../packages/gateway-protocol/src/client-info.js";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { createTestCheckpoint } from "../../agents/entered-gate.test-support.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../../plugins/runtime.js";
 import { NodeRegistry } from "../node-registry.js";
@@ -41,7 +41,7 @@ describe.each(["codex.terminal.start.v1", "anthropic.claude.terminal.resume.v1"]
         makeClient("conn-node", "node-1", frames, { commands: [command] }),
         { pairingGeneration: "generation-a" },
       );
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         agents: { entries: { main: {} } },
         gateway: {
           terminal: { enabled: true },
@@ -178,7 +178,7 @@ it.each([
       }
     });
     registerNodeSession(registry, nodeClient, { pairingGeneration: "generation-a" });
-    let config: OConfig = {
+    let config: AurotroneConfig = {
       agents: { entries: { main: {} } },
       gateway: {
         terminal: { enabled: true },

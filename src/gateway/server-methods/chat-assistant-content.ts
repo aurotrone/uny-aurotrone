@@ -53,7 +53,7 @@ async function buildPairingQrAssistantContentBlock(
     renderQrTerminal(qr.setupCode, { small: true }),
   ]);
   return {
-    type: "o_pairing_qr",
+    type: "aurotrone_pairing_qr",
     image_url: imageUrl,
     terminalText,
     alt: "Aurotrone pairing QR code",
@@ -190,9 +190,9 @@ export async function buildAssistantReplyContentFromInputs(
     const statusNotice = isReplyPayloadStatusNotice(payload);
     const statusNoticeFields = statusNotice
       ? {
-          oStatusNotice: true,
+          aurotroneStatusNotice: true,
           ...(getReplyPayloadMetadata(payload)?.modelFallbackNotice
-            ? { oFallback: true }
+            ? { aurotroneFallback: true }
             : {}),
         }
       : {};

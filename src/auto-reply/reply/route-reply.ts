@@ -8,7 +8,7 @@ import { getLoadedChannelPlugin, normalizeChannelId } from "../../channels/plugi
 import { normalizeChatChannelId } from "../../channels/registry.js";
 import { runAdmittingGatewayDelivery } from "../../channels/turn/admitting-gateway-delivery.js";
 import { getOwnedSessionTranscriptWriterFence } from "../../config/sessions/transcript-write-context.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import {
   isOutboundDeliveryError,
@@ -74,7 +74,7 @@ type RouteReplyParams = {
   currentMessageId?: string;
   implicitReply?: GetReplyOptions["queuedOriginReply"];
   replyDelivery?: ReplyDeliveryContext;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   abortSignal?: AbortSignal;
   mirror?: boolean;
   isGroup?: boolean;

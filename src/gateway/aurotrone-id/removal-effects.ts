@@ -13,21 +13,21 @@ import { createSyntheticPluginRuntimeClient } from "../server-plugin-runtime-cli
 import { invalidateGatewayPolicyClient } from "../server/ws-policy-close.js";
 import type { GatewayWsClient } from "../server/ws-types.js";
 import { removeNodePairings, reconcileNodePairings } from "./node-pairing.js";
-import type { OIdConnectionCloseCause, OIdEffects } from "./service.js";
+import type { AurotroneIdConnectionCloseCause, AurotroneIdEffects } from "./service.js";
 import {
-  oIdTunnelConnectionsOf,
-  setOIdRunOwnerConnections,
+  aurotroneIdTunnelConnectionsOf,
+  setAurotroneIdRunOwnerConnections,
 } from "./tunnel-connections.js";
 
 type EffectsLogger = { warn: (message: string) => void };
 
 const CLOSE_POLICIES: Record<
-  OIdConnectionCloseCause,
+  AurotroneIdConnectionCloseCause,
   { reason: string; code: number; message: string }
 > = {
-  removed: { reason: "o-id-removed", code: 1008, message: "removed from this auro" },
+  removed: { reason: "aurotrone-id-removed", code: 1008, message: "removed from this auro" },
   "signed-out": {
-    reason: "o-id-signed-out",
+    reason: "aurotrone-id-signed-out",
     code: 1008,
     message: "signed out of Aurotrone ID",
   },
@@ -44,13 +44,13 @@ function runOwnerConnections(): Set<string> {
   return owners;
 }
 
-export function createOIdRemovalEffects(params: {
+export function createAurotroneIdRemovalEffects(params: {
   clients: () => Iterable<GatewayWsClient>;
   context: () => GatewayRequestContext;
   log: EffectsLogger;
-}): OIdEffects {
+}): AurotroneIdEffects {
   const byConnection = new Map<string, GatewayWsClient>();
-  setOIdRunOwnerConnections(runOwnerConnections);
+  setAurotroneIdRunOwnerConnections(runOwnerConnections);
   const clearRemovedNodes = async (deviceIds: readonly string[]) => {
     const context = params.context();
     for (const deviceId of deviceIds) {
@@ -84,13 +84,13 @@ export function createOIdRemovalEffects(params: {
     captureConnections(peerKeys) {
       const ids = new Set<string>();
       for (const client of params.clients()) {
-        const peerKey = client.internal?.oIdPeerKey;
+        const peerKey = client.internal?.aurotroneIdPeerKey;
         if (peerKey && peerKeys.includes(peerKey)) {
           ids.add(client.connId);
           byConnection.set(client.connId, client);
         }
       }
-      for (const id of oIdTunnelConnectionsOf(peerKeys)) {
+      for (const id of aurotroneIdTunnelConnectionsOf(peerKeys)) {
         ids.add(id);
       }
       return [...ids];
@@ -118,7 +118,7 @@ export function createOIdRemovalEffects(params: {
           );
           cancelled += 1;
         } catch (error) {
-          params.log.warn(`o-id: could not cancel run ${runId}: ${String(error)}`);
+          params.log.warn(`aurotrone-id: could not cancel run ${runId}: ${String(error)}`);
         }
       }
       return cancelled;
@@ -143,10 +143,10 @@ export function createOIdRemovalEffects(params: {
           if (result.ok || result.reason === "unknown-device-or-role") {
             revoked.push(token);
           } else {
-            params.log.warn(`o-id: could not revoke a device token (${result.reason})`);
+            params.log.warn(`aurotrone-id: could not revoke a device token (${result.reason})`);
           }
         } catch (error) {
-          params.log.warn(`o-id: could not revoke a device token: ${String(error)}`);
+          params.log.warn(`aurotrone-id: could not revoke a device token: ${String(error)}`);
         }
       }
       return revoked;

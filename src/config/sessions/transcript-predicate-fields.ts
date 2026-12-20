@@ -22,7 +22,7 @@ const eventTypes = new Set([
   "custom_message",
   "custom",
 ]);
-const customTypes = new Set(["o.runtime-context", "o.cache-ttl"]);
+const customTypes = new Set(["aurotrone.runtime-context", "aurotrone.cache-ttl"]);
 const messageRoles = new Set(["user", "assistant", "toolResult", "system"]);
 
 function discriminator(token: JsonPredicateToken | undefined, values: ReadonlySet<string>) {

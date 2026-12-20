@@ -6,7 +6,7 @@ export function ConnectCommand(props: { command: string; variant?: "inline" | "h
   const copyLabel = () => t("connection.help.copyCommand");
   let copyButton: HTMLButtonElement;
   return (
-    <o-tooltip prop:content={copyLabel()}>
+    <aurotrone-tooltip prop:content={copyLabel()}>
       <div
         class={["login-gate__command", { "login-gate__command--hero": props.variant === "hero" }]}
         role="button"
@@ -33,6 +33,6 @@ export function ConnectCommand(props: { command: string; variant?: "inline" | "h
           idleLabel={copyLabel()}
         />
       </div>
-    </o-tooltip>
+    </aurotrone-tooltip>
   );
 }

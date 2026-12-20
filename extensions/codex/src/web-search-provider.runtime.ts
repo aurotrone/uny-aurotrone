@@ -5,8 +5,8 @@ import {
   type SearchConfigRecord,
   type WebSearchProviderToolExecutionContext,
   wrapWebContent,
-} from "o/plugin-sdk/provider-web-search";
-import type { WebSearchProviderPlugin } from "o/plugin-sdk/provider-web-search-contract";
+} from "aurotrone/plugin-sdk/provider-web-search";
+import type { WebSearchProviderPlugin } from "aurotrone/plugin-sdk/provider-web-search-contract";
 import {
   runBoundedCodexAppServerTurn,
   type CodexBoundedTurnOptions,

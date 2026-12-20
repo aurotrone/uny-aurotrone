@@ -4,8 +4,8 @@ import { zstdDecompressSync } from "node:zlib";
 import {
   resolveRuntimeWorkerArgv,
   resolveRuntimeWorkerUrl,
-} from "o/plugin-sdk/process-runtime";
-import { createFixtureLifetime, runCliProcessChild } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/process-runtime";
+import { createFixtureLifetime, runCliProcessChild } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import { identityRepeatedTurnEntrypoint } from "./agent-run-identity-runtime.test-support.js";
 import * as bundledPluginStaging from "./bundled-plugin-staging.js";
@@ -80,7 +80,7 @@ it(
         })),
       );
       const contexts = query(
-        path.join(stateDir, "state", "o.sqlite"),
+        path.join(stateDir, "state", "aurotrone.sqlite"),
         "SELECT run_id, execution_id, context_id FROM execution_identity_contexts",
       );
       expect(contexts.map((row) => row.run_id)).toEqual([sessionId, sessionId]);
@@ -89,7 +89,7 @@ it(
         expect(new Set(contexts.map((row) => row[field])).size).toBe(2);
       }
       const rows = query(
-        path.join(stateDir, "agents", "qa", "agent", "o-agent.sqlite"),
+        path.join(stateDir, "agents", "qa", "agent", "aurotrone-agent.sqlite"),
         "SELECT event_json, event_zstd FROM transcript_events WHERE session_id = ? ORDER BY seq",
         sessionId,
       ) as Array<{ event_json: string | null; event_zstd: Uint8Array }>;

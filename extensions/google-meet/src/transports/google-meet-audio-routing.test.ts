@@ -1,6 +1,6 @@
 import { runInNewContext } from "node:vm";
 import { JSDOM } from "jsdom";
-import { MeetingPlatformAdapter } from "o/plugin-sdk/meeting-runtime";
+import { MeetingPlatformAdapter } from "aurotrone/plugin-sdk/meeting-runtime";
 import { assert, expect, it, vi } from "vitest";
 import { meetStatusScript } from "./google-meet-page-scripts.js";
 import { GOOGLE_MEET_PLATFORM_ADAPTER } from "./google-meet-platform-adapter.js";
@@ -177,8 +177,8 @@ it.each([
     URL,
     location: { href },
     window: {
-      __oMeetAudioSession: owns ? "session-1" : "session-2",
-      __oMeetPlayback: { early: true },
+      __aurotroneMeetAudioSession: owns ? "session-1" : "session-2",
+      __aurotroneMeetPlayback: { early: true },
     },
     document: {
       querySelectorAll: () => [

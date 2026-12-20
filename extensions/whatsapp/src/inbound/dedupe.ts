@@ -6,7 +6,7 @@ import {
   jidEncode,
   jidNormalizedUser,
 } from "baileys";
-import { createDedupeCache } from "o/plugin-sdk/dedupe-runtime";
+import { createDedupeCache } from "aurotrone/plugin-sdk/dedupe-runtime";
 
 const RECENT_OUTBOUND_MESSAGE_TTL_MS = 20 * 60_000;
 const RECENT_OUTBOUND_MESSAGE_MAX = 5000;

@@ -457,7 +457,7 @@ function PluginSessionSummaryContent(props: PluginSessionSummaryProps) {
 }
 
 export const PluginSessionSummary = defineSolidBridge<PluginSessionSummaryProps>(
-  "o-plugin-session-summary",
+  "aurotrone-plugin-session-summary",
   PluginSessionSummaryContent,
   {
     properties: {
@@ -472,6 +472,6 @@ export const PluginSessionSummary = defineSolidBridge<PluginSessionSummaryProps>
 
 declare global {
   interface HTMLElementTagNameMap {
-    "o-plugin-session-summary": SolidBridgeElement<PluginSessionSummaryProps>;
+    "aurotrone-plugin-session-summary": SolidBridgeElement<PluginSessionSummaryProps>;
   }
 }

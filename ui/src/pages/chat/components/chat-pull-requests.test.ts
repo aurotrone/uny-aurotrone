@@ -38,7 +38,7 @@ function published(requestId: string, url = pullRequest().url) {
     requestId,
     status: "published" as const,
     url,
-    repository: "o/o",
+    repository: "aurotrone/aurotrone",
     branch: pullRequest().branch,
     headCommit: "a".repeat(40),
   };
@@ -85,7 +85,7 @@ describe("ChatPullRequests", () => {
       "Couldn’t refresh pull request status. If you have a pull request link, check GitHub for the latest.",
     );
     expect(warning?.getAttribute("aria-label")).not.toContain("rate limit");
-    expect(text(".chat-pr__number")).toBe("o/o#103469");
+    expect(text(".chat-pr__number")).toBe("aurotrone/aurotrone#103469");
   });
 
   it.each(["merged", "older receipt", "recovery"] as const)(
@@ -121,11 +121,11 @@ describe("ChatPullRequests", () => {
         }),
       });
       expect(container.querySelectorAll(".chat-pr")).toHaveLength(1);
-      expect(text(".chat-pr__number")).toBe("o/o#103469");
+      expect(text(".chat-pr__number")).toBe("aurotrone/aurotrone#103469");
       if (kind === "merged") {
         expect(query(".chat-pr")?.getAttribute("data-state")).toBe("merged");
-        expect(query("o-chat-ci-automation")).toBeNull();
-        expect(query(".chat-pr__diff, o-chat-ci-details, .chat-pr__warning")).toBeNull();
+        expect(query("aurotrone-chat-ci-automation")).toBeNull();
+        expect(query(".chat-pr__diff, aurotrone-chat-ci-details, .chat-pr__warning")).toBeNull();
         expect(query(".chat-pr__publication-outcome, .chat-pr__create")).toBeNull();
         expect(container.querySelector<HTMLButtonElement>(".chat-pr__dismiss")?.disabled).toBe(
           false,
@@ -241,7 +241,7 @@ describe("ChatPullRequests", () => {
     draw({
       result: {
         ...published("publication-1", "https://github.com/aurotrone/aurotrone/pull/125200"),
-        branch: "o/ui-fix",
+        branch: "aurotrone/ui-fix",
         publisher: { source: "personal", accountId: 2, login: "alice-tools" },
       },
     });
@@ -364,7 +364,7 @@ describe("dismissed pull request storage", () => {
   });
 
   it("ignores malformed stored payloads", () => {
-    localStorage.setItem("o.chat.dismissedPullRequests", "not json");
+    localStorage.setItem("aurotrone.chat.dismissedPullRequests", "not json");
     expect(listDismissedChatPullRequests("agent:main:main").size).toBe(0);
   });
 });
@@ -440,7 +440,7 @@ describe("CI job details", () => {
       request,
       props,
       get element() {
-        return container.querySelector<ChatCiDetailsElement>("o-chat-ci-details")!;
+        return container.querySelector<ChatCiDetailsElement>("aurotrone-chat-ci-details")!;
       },
       disclosure,
       disconnect() {

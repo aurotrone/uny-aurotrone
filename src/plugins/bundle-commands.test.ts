@@ -63,7 +63,7 @@ function markdown(body: string, ...frontmatter: string[]) {
 }
 
 function loadCommands(skills?: string[]) {
-  const workspaceDir = tempDirs.make("o-bundle-commands-workspace-");
+  const workspaceDir = tempDirs.make("aurotrone-bundle-commands-workspace-");
   return buildWorkspaceSkillCommandSpecs(workspaceDir, {
     entries: [],
     agentId: "main",
@@ -76,7 +76,7 @@ function loadCommands(skills?: string[]) {
 
 describe("Claude bundle command discovery", () => {
   it("loads enabled Claude bundle markdown commands and honors invocation policy", async () => {
-    const homeDir = tempDirs.make("o-bundle-commands-home-");
+    const homeDir = tempDirs.make("aurotrone-bundle-commands-home-");
     await withEnvAsync(
       {
         HOME: homeDir,
@@ -179,7 +179,7 @@ describe("Claude bundle command discovery", () => {
   });
 
   it("warns and skips oversized bundle commands without dropping siblings", async () => {
-    const homeDir = tempDirs.make("o-bundle-commands-oversized-");
+    const homeDir = tempDirs.make("aurotrone-bundle-commands-oversized-");
     const pluginRoot = writeCommands(homeDir, {
       "commands/normal.md": markdown(
         "This is a normal command.",

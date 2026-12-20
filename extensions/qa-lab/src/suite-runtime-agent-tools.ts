@@ -3,8 +3,8 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { Client } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
-import { canAccess } from "o/plugin-sdk/path-existence-runtime";
-import { extractToolPayload as extractQaToolPayload } from "o/plugin-sdk/tool-payload";
+import { canAccess } from "aurotrone/plugin-sdk/path-existence-runtime";
+import { extractToolPayload as extractQaToolPayload } from "aurotrone/plugin-sdk/tool-payload";
 import {
   appendQaChildOutputTail,
   createQaChildOutputTail,
@@ -97,7 +97,7 @@ async function callPluginToolsMcp(params: {
     appendQaChildOutputTail(stderrTail, chunk);
   });
   const client = new Client(
-    { name: "o-qa-suite", version: "0.0.0" },
+    { name: "aurotrone-qa-suite", version: "0.0.0" },
     { versionNegotiation: { mode: "legacy" } },
   );
   try {

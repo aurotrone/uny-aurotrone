@@ -4,11 +4,11 @@ import { afterAll, afterEach, beforeAll, expect, test, vi } from "vitest";
 import { awaitGateBeforeSettlement as awaitGate } from "../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { StateDatabaseReadAdmissionInvalidatedError as RetiredContextError } from "../state/o-state-db-async-lifecycle.js";
-import { closeOStateDatabaseByPathAsync } from "../state/o-state-db-cache.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import * as stateWorker from "../state/o-state-worker-store.js";
+import { StateDatabaseReadAdmissionInvalidatedError as RetiredContextError } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db-cache.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import * as stateWorker from "../state/aurotrone-state-worker-store.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
@@ -24,7 +24,7 @@ import { sqliteWorkerOwnerProbe as probe } from "./sqlite-worker-owner-probe.tes
 
 const payload = { url: "wss://join.example.invalid", bootstrapToken: "synthetic-join-bootstrap" };
 let baseDir: string;
-let database: ReturnType<typeof openOStateDatabase>;
+let database: ReturnType<typeof openAurotroneStateDatabase>;
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterAll(async () => {
     await closeStateDatabaseForTest();
@@ -33,7 +33,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
 );
 
 function captureContext(directory = baseDir) {
-  return captureOStateWorkerContext({
+  return captureAurotroneStateWorkerContext({
     env: { ...process.env, AUROTRONE_STATE_DIR: directory },
   });
 }
@@ -75,7 +75,7 @@ function storedCodes() {
 
 beforeAll(() => {
   baseDir = tempDirs.make("join-code-worker-");
-  database = openOStateDatabase({ env: { ...process.env, AUROTRONE_STATE_DIR: baseDir } });
+  database = openAurotroneStateDatabase({ env: { ...process.env, AUROTRONE_STATE_DIR: baseDir } });
 });
 
 afterEach(() => vi.restoreAllMocks());
@@ -124,8 +124,8 @@ test("keeps the captured store and paired-node authority while a join waits", as
   const context = captureContext();
   const entered = createDeferredCore();
   const release = createDeferredCore();
-  const original = stateWorker.runOStateWorkerOperation;
-  vi.spyOn(stateWorker, "runOStateWorkerOperation").mockImplementationOnce(
+  const original = stateWorker.runAurotroneStateWorkerOperation;
+  vi.spyOn(stateWorker, "runAurotroneStateWorkerOperation").mockImplementationOnce(
     async (...args) => {
       entered.resolve();
       await release.promise;
@@ -142,7 +142,7 @@ test("keeps the captured store and paired-node authority while a join waits", as
       const shortcode = await registration;
       expect(storedCodes()).toContainEqual({ shortcode });
       await expect(redeem({ shortcode, context })).resolves.toEqual(payload);
-      expect(existsSync(path.join(otherRoot, "state", "o.sqlite"))).toBe(false);
+      expect(existsSync(path.join(otherRoot, "state", "aurotrone.sqlite"))).toBe(false);
       expect(published()).toEqual(binding);
     } finally {
       release.resolve();
@@ -190,7 +190,7 @@ test.each(["register", "redeem"] as const)(
 
 test("database close joins accepted burn delivery and refuses its retired context", async () => {
   const closeRoot = tempDirs.make("join-code-close-");
-  const closingDatabase = openOStateDatabase({
+  const closingDatabase = openAurotroneStateDatabase({
     env: { ...process.env, AUROTRONE_STATE_DIR: closeRoot },
   });
   const context = captureContext(closeRoot);
@@ -207,7 +207,7 @@ test("database close joins accepted burn delivery and refuses its retired contex
   let closing: Promise<boolean> | undefined;
   try {
     await awaitGate(committed.promise, redemption, "Burn did not commit");
-    closing = closeOStateDatabaseByPathAsync(closingDatabase.path).then((result) => {
+    closing = closeAurotroneStateDatabaseByPathAsync(closingDatabase.path).then((result) => {
       order.push("closed");
       return result;
     });

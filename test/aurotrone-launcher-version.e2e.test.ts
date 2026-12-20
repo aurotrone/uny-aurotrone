@@ -2,14 +2,14 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, it } from "vitest";
-import { stageLauncherFixture } from "./helpers/o-launcher-fixture.js";
+import { stageLauncherFixture } from "./helpers/aurotrone-launcher-fixture.js";
 import { useAutoCleanupTempDirTracker } from "./helpers/temp-dir.js";
 
 const roots = useAutoCleanupTempDirTracker(afterEach);
 it.each(["checkout", "complete", "fail"] as const)(
   "reports build provenance without loading runtime: %s",
   async (mode) => {
-    const fixtureRoot = roots.make("o-launcher-version-");
+    const fixtureRoot = roots.make("aurotrone-launcher-version-");
     const write = (name: string, value: string) =>
       fs.writeFile(path.join(fixtureRoot, name), value);
     await stageLauncherFixture(fixtureRoot);
@@ -19,13 +19,13 @@ it.each(["checkout", "complete", "fail"] as const)(
       "throw new Error('version fast path must not load the runtime entry');\n",
     );
     if (mode !== "checkout") {
-      await write(".o-lifecycle-pending", "pending\n");
+      await write(".aurotrone-lifecycle-pending", "pending\n");
       await fs.mkdir(path.join(fixtureRoot, "dist", "infra"), { recursive: true });
       await write(
         "dist/infra/package-lifecycle.js",
         mode === "fail"
           ? 'export async function completePendingPackageLifecycle() { throw new Error("fixture postinstall failed"); }\n'
-          : 'import fs from "node:fs/promises"; export async function completePendingPackageLifecycle({ packageRoot }) { await fs.rm(new URL(".o-lifecycle-pending", `file://${packageRoot}/`)); }\n',
+          : 'import fs from "node:fs/promises"; export async function completePendingPackageLifecycle({ packageRoot }) { await fs.rm(new URL(".aurotrone-lifecycle-pending", `file://${packageRoot}/`)); }\n',
       );
     }
 
@@ -40,7 +40,7 @@ it.each(["checkout", "complete", "fail"] as const)(
 
     const result = spawnSync(
       process.execPath,
-      [path.join(fixtureRoot, "o.mjs"), "--version"],
+      [path.join(fixtureRoot, "aurotrone.mjs"), "--version"],
       {
         cwd: fixtureRoot,
         env: {
@@ -57,7 +57,7 @@ it.each(["checkout", "complete", "fail"] as const)(
       status: failed ? 1 : 0,
       stdout: failed ? "" : "Aurotrone 2026.8.1 (1234567)\n",
     });
-    const marker = path.join(fixtureRoot, ".o-lifecycle-pending");
+    const marker = path.join(fixtureRoot, ".aurotrone-lifecycle-pending");
     if (failed) {
       expect(result.stderr).toContain("package lifecycle is incomplete");
       expect(result.stderr).toContain("fixture postinstall failed");

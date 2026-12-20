@@ -136,4 +136,4 @@ it("stamps the occurrence's parent only through cron run preparation", async () 
   expect(cronSession.sessionEntry.communication).toEqual({ receive: "never" });
 });
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-cron-lineage-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-cron-lineage-");

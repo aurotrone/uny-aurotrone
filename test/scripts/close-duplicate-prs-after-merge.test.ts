@@ -6,7 +6,7 @@ import {
   runDuplicateCloseWorkflow,
 } from "../../scripts/close-duplicate-prs-after-merge.mjs";
 
-const repo = "o/o";
+const repo = "aurotrone/aurotrone";
 const diff = (hunk: string) => `diff --git a/a.ts b/a.ts\n${hunk}`;
 const pr = (number: number, body = "") => ({
   number,

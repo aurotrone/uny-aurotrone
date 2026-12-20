@@ -1,9 +1,9 @@
 import {
   verifyChannelMessageAdapterCapabilityProofs,
   type ChannelMessageSendResult,
-} from "o/plugin-sdk/channel-outbound";
+} from "aurotrone/plugin-sdk/channel-outbound";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../runtime-api.js";
+import type { AurotroneConfig } from "../runtime-api.js";
 
 const mocks = vi.hoisted(() => ({ sendMessageMatrix: vi.fn() }));
 
@@ -32,7 +32,7 @@ const cfg = {
       accessToken: "resolved-token",
     },
   },
-} as OConfig;
+} as AurotroneConfig;
 
 const sendContext = { cfg, to: "room:!room:example", accountId: "default" };
 function lastMatrixSendOptions() {
@@ -193,7 +193,7 @@ describe("matrix channel message adapter", () => {
       {
         text: "caption",
         mediaUrl: "file:///tmp/cat.png",
-        mediaLocalRoots: ["/tmp/o"],
+        mediaLocalRoots: ["/tmp/aurotrone"],
         audioAsVoice: true,
       },
       { parts: [{ kind: "voice" }] },
@@ -246,7 +246,7 @@ describe("matrix channel message adapter", () => {
       blocks: [{ type: "buttons" as const, buttons: [{ label: "Low", value: "/think low" }] }],
     };
     const extraContent = {
-      "com.o.presentation": { ...presentation, version: 1, type: "message.presentation" },
+      "com.aurotrone.presentation": { ...presentation, version: 1, type: "message.presentation" },
     };
     const rendered = await outbound.renderPresentation({
       payload: { text: "fallback", presentation },

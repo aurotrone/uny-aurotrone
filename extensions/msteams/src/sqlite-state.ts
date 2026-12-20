@@ -1,7 +1,7 @@
 import path from "node:path";
-import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "o/plugin-sdk/account-id";
-import { KeyedAsyncQueue } from "o/plugin-sdk/keyed-async-queue";
-import { sha256Hex } from "o/plugin-sdk/node-crypto-runtime";
+import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
+import { KeyedAsyncQueue } from "aurotrone/plugin-sdk/keyed-async-queue";
+import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
 import { getMSTeamsRuntime } from "./runtime.js";
 
 export function resolveMSTeamsAccountStateNamespace(

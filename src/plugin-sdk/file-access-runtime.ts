@@ -69,7 +69,7 @@ export {
   readObservationSnapshot,
   ObservationSampleCloseError,
 } from "../infra/fs-observation-snapshot.js";
-export { resolvePreferredOTmpDir } from "../infra/tmp-o-dir.js";
+export { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
 export { readFileRangeAsync } from "../config/sessions/file-range.js";
 export { createStagedInputPathMatcher } from "../media/staged-inputs.js";
 export {

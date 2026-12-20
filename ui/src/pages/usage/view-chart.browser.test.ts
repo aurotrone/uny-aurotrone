@@ -101,7 +101,7 @@ it("keeps token segments proportional and legend markers round beside form style
     CostBreakdownCompact({ totals, mode: "tokens" }),
   ]);
   await Promise.all(
-    [...container.querySelectorAll("o-tooltip")].map((tooltip) => tooltip.updateComplete),
+    [...container.querySelectorAll("aurotrone-tooltip")].map((tooltip) => tooltip.updateComplete),
   );
   const segments = [...container.querySelectorAll<HTMLElement>(".daily-bar .cost-segment")];
   expect(segments).toHaveLength(3);

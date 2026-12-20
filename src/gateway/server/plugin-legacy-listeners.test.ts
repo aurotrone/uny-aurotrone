@@ -368,7 +368,7 @@ describe("legacy channel webhook ports", () => {
           ...signedBody,
           headers: {
             ...signedHeaders,
-            "x-o-legacy-listener": JSON.stringify(endpoint(2)),
+            "x-aurotrone-legacy-listener": JSON.stringify(endpoint(2)),
           },
         }),
       );
@@ -387,12 +387,12 @@ describe("legacy channel webhook ports", () => {
     ["protected namespace", "/api/channels/telegram", 401, 403, undefined],
     [
       "capability rewrite",
-      "/__o__/cap/vendor/webhook",
+      "/__aurotrone__/cap/vendor/webhook",
       200,
       200,
       "rewritten sibling: /webhook?oc_cap=vendor",
     ],
-    ["incomplete capability", "/__o__/cap/vendor", 400, 400, undefined],
+    ["incomplete capability", "/__aurotrone__/cap/vendor", 400, 400, undefined],
   ] as const)(
     "preserves %s on the legacy port and the primary listener's policy",
     async (_name, path, primaryStatus, forwardedPrimaryStatus, primaryBody) => {

@@ -49,8 +49,8 @@ registerEnglishCatalog(registerApprovalsEnglish);
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "o-approval-countdown": HTMLAttributes<HTMLElement>;
-      "o-sidebar-approval-row": HTMLAttributes<HTMLElement>;
+      "aurotrone-approval-countdown": HTMLAttributes<HTMLElement>;
+      "aurotrone-sidebar-approval-row": HTMLAttributes<HTMLElement>;
     }
   }
 }
@@ -204,7 +204,7 @@ export function SidebarApprovalRow(props: SidebarApprovalRowProps) {
   const reviewOnlyMessage = () => t("execApproval.reviewOnly");
   const grantError = () => !canGrant() && props.error === reviewOnlyMessage();
   return (
-    <o-sidebar-approval-row style={{ display: "contents" }}>
+    <aurotrone-sidebar-approval-row style={{ display: "contents" }}>
       <article
         class="sidebar-approval-row sidebar-issues-panel__details--warning"
         data-attention-kind="pendingApproval"
@@ -235,7 +235,7 @@ export function SidebarApprovalRow(props: SidebarApprovalRowProps) {
                 {sessionTitle()}
               </span>
             )}
-            <o-approval-countdown
+            <aurotrone-approval-countdown
               style={{ display: "contents" }}
               class={[
                 "sidebar-approval-row__timer",
@@ -246,7 +246,7 @@ export function SidebarApprovalRow(props: SidebarApprovalRowProps) {
               title={expiryLabel()}
             >
               {formatCountdown(approval().expiresAtMs, nowMs())}
-            </o-approval-countdown>
+            </aurotrone-approval-countdown>
           </div>
           <div class="sidebar-approval-row__command mono" title={approval().request.command}>
             <span aria-hidden="true">$ </span>
@@ -337,7 +337,7 @@ export function SidebarApprovalRow(props: SidebarApprovalRowProps) {
           ) : undefined}
         </div>
       </article>
-    </o-sidebar-approval-row>
+    </aurotrone-sidebar-approval-row>
   );
 }
 
@@ -664,7 +664,7 @@ function ExecApprovalCardContent(
       when={props.variant === "modal"}
       fallback={<div class="exec-approval-actions">{actions()}</div>}
     >
-      <o-modal-actions class="exec-approval-actions">{actions()}</o-modal-actions>
+      <aurotrone-modal-actions class="exec-approval-actions">{actions()}</aurotrone-modal-actions>
     </Show>
   );
   return (
@@ -777,7 +777,7 @@ const decisionLifetimes = new WeakMap<
 >();
 
 export const ExecApprovalCard = defineSolidBridge<{ props?: ExecApprovalCardProps }>(
-  "o-exec-approval-card",
+  "aurotrone-exec-approval-card",
   (props, host) => {
     const application = useOptionalApplication();
     host.style.display = "contents";

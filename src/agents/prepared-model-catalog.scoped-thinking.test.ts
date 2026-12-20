@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { createPluginMetadataSnapshot } from "../config/plugin-auto-enable.test-helpers.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { noteCommittedSharedAuthStoreOwnership } from "./auth-profiles/path-resolve.js";
 import { createEmptyPreparedModelRuntimeFixture } from "./embedded-agent-runner/model.fixture.test-support.js";
 import { resolveLegacyInheritedAuthDir } from "./legacy-inherited-auth-dir.js";
@@ -63,7 +63,7 @@ function catalog(entries: ModelCatalogEntry[]): ModelCatalogSnapshot {
   return { entries, routeVariants: entries };
 }
 
-function owner(config: OConfig, entries: ModelCatalogEntry[]): PreparedModelRuntimeSnapshot {
+function owner(config: AurotroneConfig, entries: ModelCatalogEntry[]): PreparedModelRuntimeSnapshot {
   return {
     inheritedAuthDir: resolveLegacyInheritedAuthDir(config),
     ...createEmptyPreparedModelRuntimeFixture({
@@ -104,7 +104,7 @@ const entry = {
 const inputRoute = { api: entry.api, baseUrl: entry.baseUrl };
 
 async function readThinking(
-  config: OConfig,
+  config: AurotroneConfig,
   options: Omit<
     Parameters<typeof import("./prepared-model-catalog.js").loadProviderScopedThinkingCatalog>[0],
     "config" | "provider" | "model"
@@ -143,7 +143,7 @@ function nativeEntry(overrides: Partial<ModelCatalogEntry> = {}): ModelCatalogEn
   };
 }
 
-function accountConfig(apiKey: string): OConfig {
+function accountConfig(apiKey: string): AurotroneConfig {
   return { models: { providers: { acme: { baseUrl: entry.baseUrl, apiKey, models: [] } } } };
 }
 
@@ -193,7 +193,7 @@ it.each([
   { name: "route-free native observation", replacementKey: "fixture-account-b", native: true },
 ])("retains admitted capabilities across $name", async ({ replacementKey, native }) => {
   const config = accountConfig("fixture-account-a");
-  const replaced: OConfig = {
+  const replaced: AurotroneConfig = {
     ...accountConfig(replacementKey),
     skills: { entries: { marker: { enabled: false } } },
   };
@@ -359,7 +359,7 @@ it.each([
 ])(
   "prewarms the default native catalog with the first turn's selection (runtime=$runtime)",
   async ({ runtime, acquired }) => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: {
         defaults: {
           model: `${entry.provider}/${entry.id}`,
@@ -379,7 +379,7 @@ it.each([
 
 it.each<{
   name: string;
-  config: OConfig;
+  config: AurotroneConfig;
   authModes: PreparedModelRuntimeSnapshot["authModes"];
   acquired: boolean;
 }>([

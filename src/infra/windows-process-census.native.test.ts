@@ -4,7 +4,7 @@ import path from "node:path";
 import { Worker } from "node:worker_threads";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { inspectOtherOProcesses } from "./o-process-census.js";
+import { inspectOtherAurotroneProcesses } from "./aurotrone-process-census.js";
 import { readWindowsProcessCensus } from "./windows-process-census.js";
 
 const temp = useAutoCleanupTempDirTracker(afterEach);
@@ -13,7 +13,7 @@ it.runIf(process.platform === "win32")(
   "observes a retained-cwd descendant, excludes its custody, and proves its exit",
   { timeout: 30_000 },
   async ({ signal }) => {
-    const retained = temp.make("o-handoff-census retained 工作-");
+    const retained = temp.make("aurotrone-handoff-census retained 工作-");
     const source =
       "process.on('message', () => process.exit(0)); process.on('disconnect', () => process.exit(1)); process.send('ready');";
     const child = spawn(process.execPath, ["--eval", source], {
@@ -65,7 +65,7 @@ it.runIf(process.platform === "win32")(
       );
       const [workerObserved] = await once(worker, "message", { signal });
       expect(workerObserved).toEqual(observed);
-      const census = inspectOtherOProcesses({
+      const census = inspectOtherAurotroneProcesses({
         runId: "absent-fixture-run",
         artifactPaths: [retained],
       });

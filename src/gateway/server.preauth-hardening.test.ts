@@ -296,7 +296,7 @@ describe("gateway pre-auth hardening", () => {
     try {
       await withTempConfig({
         cfg: { gateway: { trustedProxies: ["127.0.0.1"] } },
-        prefix: "o-preauth-proxy-",
+        prefix: "aurotrone-preauth-proxy-",
         run: async () =>
           withGateway(async (harness) => {
             const firstWs = await harness.openWs();

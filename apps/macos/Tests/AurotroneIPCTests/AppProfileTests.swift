@@ -2,7 +2,7 @@ import Darwin
 import Foundation
 import Testing
 @testable import Aurotrone
-@testable import OKit
+@testable import AurotroneKit
 
 @Suite(.serialized)
 struct AppProfileTests {
@@ -14,11 +14,11 @@ struct AppProfileTests {
             let profile = AppProfile(environment: raw.map { ["AUROTRONE_PROFILE": $0] } ?? [:])
             #expect(profile.name == nil)
             #expect(profile.validationError == nil)
-            #expect(profile.gatewayLaunchAgentLabel == "ai.o.gateway")
+            #expect(profile.gatewayLaunchAgentLabel == "ai.aurotrone.gateway")
             #expect(profile.defaultsSuiteName == nil)
-            #expect(profile.keychainService(base: "ai.o.test") == "ai.o.test")
+            #expect(profile.keychainService(base: "ai.aurotrone.test") == "ai.aurotrone.test")
             #expect(GatewayTLSStore.resolvedKeychainService(suffix: profile.keychainServiceSuffix) ==
-                "ai.o.tls-pinning")
+                "ai.aurotrone.tls-pinning")
             #expect(profile.stateDirectoryURL(homeDirectory: URL(fileURLWithPath: "/Users/test")).path ==
                 "/Users/test/.aurotrone")
             #expect(profile.cliRootArguments.isEmpty)
@@ -28,11 +28,11 @@ struct AppProfileTests {
     @Test func `current profile scopes credential service identities`() {
         let suffix = AppProfile.current.name.map { ".profile.\($0)" } ?? ""
         #if DEBUG
-        #expect(MacGatewayProfileStore.service == "ai.o.gateway-profiles.debug\(suffix)")
-        #expect(GatewayActivationBindingKeyStore.service == "ai.o.onboarding-route-binding.debug\(suffix)")
+        #expect(MacGatewayProfileStore.service == "ai.aurotrone.gateway-profiles.debug\(suffix)")
+        #expect(GatewayActivationBindingKeyStore.service == "ai.aurotrone.onboarding-route-binding.debug\(suffix)")
         #else
-        #expect(MacGatewayProfileStore.service == "ai.o.gateway-profiles\(suffix)")
-        #expect(GatewayActivationBindingKeyStore.service == "ai.o.onboarding-route-binding\(suffix)")
+        #expect(MacGatewayProfileStore.service == "ai.aurotrone.gateway-profiles\(suffix)")
+        #expect(GatewayActivationBindingKeyStore.service == "ai.aurotrone.onboarding-route-binding\(suffix)")
         #endif
     }
 
@@ -40,9 +40,9 @@ struct AppProfileTests {
         let profile = AppProfile(environment: ["AUROTRONE_PROFILE": "work_2"])
         #expect(profile.name == "work_2")
         #expect(profile.validationError == nil)
-        #expect(profile.gatewayLaunchAgentLabel == "ai.o.work_2")
-        #expect(profile.defaultsSuiteName == "ai.o.mac.profile.work_2")
-        #expect(profile.keychainService(base: "ai.o.test") == "ai.o.test.profile.work_2")
+        #expect(profile.gatewayLaunchAgentLabel == "ai.aurotrone.work_2")
+        #expect(profile.defaultsSuiteName == "ai.aurotrone.mac.profile.work_2")
+        #expect(profile.keychainService(base: "ai.aurotrone.test") == "ai.aurotrone.test.profile.work_2")
         #expect(profile.stateDirectoryURL(homeDirectory: URL(fileURLWithPath: "/Users/test")).path ==
             "/Users/test/.aurotrone-work_2")
         #expect(profile.stateDirectoryURL(homeDirectory: URL(fileURLWithPath: "/Users/test")) !=
@@ -50,16 +50,16 @@ struct AppProfileTests {
             .stateDirectoryURL(homeDirectory: URL(fileURLWithPath: "/Users/test")))
         #expect(profile.cliRootArguments == ["--profile", "work_2"])
         #expect(GatewayTLSStore.resolvedKeychainService(suffix: profile.keychainServiceSuffix) ==
-            "ai.o.tls-pinning.profile.work_2")
+            "ai.aurotrone.tls-pinning.profile.work_2")
         #expect(CommandResolver.nodeHostWorkerCommand(
             prefix: ["/usr/bin/node", "/repo/scripts/run-node.mjs"],
             profile: profile) == [
             "/usr/bin/node", "/repo/scripts/run-node.mjs", "--profile", "work_2", "node", "worker",
         ])
         #expect(CommandResolver.nodeHostWorkerCommand(
-            prefix: ["/opt/o"],
+            prefix: ["/opt/aurotrone"],
             profile: profile) == [
-            "/opt/o", "--profile", "work_2", "node", "worker",
+            "/opt/aurotrone", "--profile", "work_2", "node", "worker",
         ])
     }
 
@@ -70,7 +70,7 @@ struct AppProfileTests {
         for profileName in [nil, "work_2"] as [String?] {
             let profile = AppProfile(environment: profileName.map { ["AUROTRONE_PROFILE": $0] } ?? [:])
             let profileArguments = profileName.map { ["--profile", $0] } ?? []
-            for prefix in [["/usr/bin/node", "/repo/scripts/run-node.mjs"], ["/opt/o"]] {
+            for prefix in [["/usr/bin/node", "/repo/scripts/run-node.mjs"], ["/opt/aurotrone"]] {
                 for (enabled, expectedFlags) in choices {
                     #expect(CommandResolver.nodeHostWorkerCommand(
                         prefix: prefix,
@@ -124,8 +124,8 @@ struct AppProfileTests {
         try FileManager.default.createDirectory(at: agents, withIntermediateDirectories: true)
         let serviceEnv = home.appendingPathComponent(".aurotrone-p1402/service-env", isDirectory: true)
         try FileManager.default.createDirectory(at: serviceEnv, withIntermediateDirectories: true)
-        let wrapper = serviceEnv.appendingPathComponent("ai.o.p1402-env-wrapper.sh")
-        let environment = serviceEnv.appendingPathComponent("ai.o.p1402.env")
+        let wrapper = serviceEnv.appendingPathComponent("ai.aurotrone.p1402-env-wrapper.sh")
+        let environment = serviceEnv.appendingPathComponent("ai.aurotrone.p1402.env")
         try Data("#!/bin/sh\n".utf8).write(to: wrapper)
         try Data("""
         export AUROTRONE_SERVICE_MARKER='aurotrone'
@@ -136,12 +136,12 @@ struct AppProfileTests {
             fromPropertyList: [
                 "ProgramArguments": [
                     "/bin/sh", wrapper.path, environment.path,
-                    "node", "o.mjs", "gateway", "--port", "55636",
+                    "node", "aurotrone.mjs", "gateway", "--port", "55636",
                 ],
             ],
             format: .xml,
             options: 0)
-        try data.write(to: agents.appendingPathComponent("ai.o.p1402.plist"))
+        try data.write(to: agents.appendingPathComponent("ai.aurotrone.p1402.plist"))
 
         let reservation = ProfileGatewayPortReservation.acquire(
             profile: AppProfile(environment: ["AUROTRONE_PROFILE": "p2380"]),
@@ -242,7 +242,7 @@ struct AppProfileTests {
         let first = ExecApprovalsStore.socketPath(stateDirectoryURL: longState, profileActive: true)
         let second = ExecApprovalsStore.socketPath(stateDirectoryURL: longState, profileActive: true)
         #expect(first == second)
-        #expect(first.hasPrefix("/tmp/o-\(geteuid())/exec-approvals-"))
+        #expect(first.hasPrefix("/tmp/aurotrone-\(geteuid())/exec-approvals-"))
         #expect(first.utf8.count < MemoryLayout.size(ofValue: sockaddr_un().sun_path))
         #expect(ExecApprovalsStore.socketPath(stateDirectoryURL: longState, profileActive: false)
             .hasPrefix(longState.path))

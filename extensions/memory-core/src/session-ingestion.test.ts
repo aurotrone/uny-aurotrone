@@ -37,7 +37,7 @@ function corpusSource(
 }
 
 async function createArchive() {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "o-session-ingestion-"));
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-session-ingestion-"));
   tempDirs.push(dir);
   const archiveFile = path.join(dir, "archive.jsonl");
   const source = foreignSessionIngestionSource("main", archiveFile);

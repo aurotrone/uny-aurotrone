@@ -103,7 +103,7 @@ export const { formatWindowsTaskSupervisorChildArgument } =
 export const GATEWAY_PORT = 18789;
 export const SUCCESS_RESPONSE = { code: 0, stdout: "", stderr: "" } as const;
 export const INSTALLED_GATEWAY_COMMAND_LINE =
-  '"C:\\Program Files\\nodejs\\node.exe" "C:\\Users\\aarav\\AppData\\Roaming\\npm\\node_modules\\aurotrone\\dist\\index.js" gateway --port 18789';
+  '"C:\\Program Files\\nodejs\\node.exe" "C:\\Users\\aurotrone\\AppData\\Roaming\\npm\\node_modules\\aurotrone\\dist\\index.js" gateway --port 18789';
 export const GATEWAY_OWNER: GatewayOwnerLeaseIdentity = {
   owner: "gateway-owner-1",
   pid: 4242,
@@ -230,7 +230,7 @@ export async function withPreparedGatewayTask(
   run: (context: { env: Record<string, string>; stdout: PassThrough }) => Promise<void>,
   launcherSuffix = "",
 ) {
-  await withWindowsEnv("o-win-stop-", async ({ env }) => {
+  await withWindowsEnv("aurotrone-win-stop-", async ({ env }) => {
     await writeGatewayScript(env, GATEWAY_PORT);
     if (launcherSuffix) {
       const scriptPath = resolveTaskScriptPath(env);

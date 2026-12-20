@@ -20,15 +20,15 @@ import {
   completionModel,
   completionModelDefinition,
 } from "../agents/simple-completion.test-support.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { summarizeText } from "../plugin-sdk/speech-core.js";
 import { resetPluginLoaderTestStateForTest } from "../plugins/loader.test-fixtures.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
 import { withPluginRuntimeGenerationScope } from "../plugins/runtime/generation-scope.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { resolveTtsConfig } from "./tts-settings.js";
 
 const provider = "tts-selected";
@@ -51,11 +51,11 @@ type FixtureOptions = {
 
 async function withSummaryFixture(
   options: FixtureOptions,
-  run: (cfg: OConfig, state: OTestState, requests: string[]) => Promise<void>,
+  run: (cfg: AurotroneConfig, state: AurotroneTestState, requests: string[]) => Promise<void>,
 ) {
   const modelProvider = options.bareDefault ? "openai" : provider;
   const pluginId = modelProvider;
-  await withOTestState({ label: "tts-summary-selection" }, async (state) => {
+  await withAurotroneTestState({ label: "tts-summary-selection" }, async (state) => {
     const requests: string[] = [];
     const server = createServer((request, response) => {
       let body = "";
@@ -96,7 +96,7 @@ async function withSummaryFixture(
           maxTokens: 4_096,
         }),
       );
-      await state.writeJson("provider/o.plugin.json", {
+      await state.writeJson("provider/aurotrone.plugin.json", {
         id: pluginId,
         providers: [modelProvider],
         modelSupport: { modelPrefixes: ["entry", "fast"] },
@@ -128,7 +128,7 @@ module.exports = {
 };
 `,
       );
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: {
           defaults: {
             workspace: state.workspaceDir,
@@ -189,7 +189,7 @@ module.exports = {
   });
 }
 
-function summaryRequest(cfg: OConfig) {
+function summaryRequest(cfg: AurotroneConfig) {
   return {
     cfg,
     config: resolveTtsConfig(cfg),
@@ -332,12 +332,12 @@ it.each([
   name: string;
   model: string;
   override?: boolean;
-  plugins?: OConfig["plugins"];
+  plugins?: AurotroneConfig["plugins"];
   rejected?: boolean;
 }>)(
   "respects the cold summary catalog for $name",
   async ({ model: expectedModel, override, plugins, rejected }) => {
-    await withOTestState(
+    await withAurotroneTestState(
       {
         label: "tts-cold-static-catalog",
         env: {
@@ -382,7 +382,7 @@ it.each([
               signal: request.signal,
             });
           });
-          const cfg: OConfig = {
+          const cfg: AurotroneConfig = {
             agents: {
               defaults: {
                 workspace: state.workspaceDir,

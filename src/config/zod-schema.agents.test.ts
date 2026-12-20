@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { AgentsSchema } from "./zod-schema.agents.js";
-import { OSchema } from "./zod-schema.js";
+import { AurotroneSchema } from "./zod-schema.js";
 
 describe("model profile selection", () => {
-  it.each(["auto", "o/base", "vendor.example/profile-2.0"])(
+  it.each(["auto", "aurotrone/base", "vendor.example/profile-2.0"])(
     "preserves %s at both config scopes",
     (modelProfile) => {
       const agents = { defaults: { modelProfile }, entries: { main: { modelProfile } } };
@@ -12,7 +12,7 @@ describe("model profile selection", () => {
     },
   );
 
-  it.each(["", "Auto", " base ", "aurotrone", "/base", "o/base/extra", "../base", false])(
+  it.each(["", "Auto", " base ", "aurotrone", "/base", "aurotrone/base/extra", "../base", false])(
     "rejects noncanonical profile selection %j at either scope",
     (modelProfile) => {
       for (const agents of [
@@ -94,7 +94,7 @@ describe("delegated persistent change approval", () => {
         tools: { aurotrone },
         agents: { entries: { main: { tools: { aurotrone } } } },
       };
-      const result = OSchema.safeParse(config);
+      const result = AurotroneSchema.safeParse(config);
       expect(result.success).toBe(true);
       if (result.success) {
         expect(result.data.tools?.aurotrone).toEqual(aurotrone);
@@ -105,7 +105,7 @@ describe("delegated persistent change approval", () => {
 
   it.each(["true", 1, null])("rejects non-boolean authorization %j", (autoApproveChanges) => {
     const tools = { aurotrone: { autoApproveChanges } };
-    expect(OSchema.safeParse({ tools }).success).toBe(false);
+    expect(AurotroneSchema.safeParse({ tools }).success).toBe(false);
     expect(AgentsSchema.safeParse({ entries: { main: { tools } } }).success).toBe(false);
   });
 });
@@ -175,7 +175,7 @@ describe("agent roster ownership", () => {
 
 describe("explicit ambient agent targets", () => {
   it("rejects an unknown explicit target", () => {
-    const result = OSchema.safeParse({
+    const result = AurotroneSchema.safeParse({
       agents: { defaults: { systemAgent: { agentId: "missing" } }, entries: { main: {} } },
     });
     expect(result.success).toBe(false);
@@ -186,7 +186,7 @@ describe("explicit ambient agent targets", () => {
 
   it("accepts configured system-agent, compatibility, and Talk targets", () => {
     expect(
-      OSchema.safeParse({
+      AurotroneSchema.safeParse({
         agents: {
           defaults: {
             systemAgent: { agentId: "ops" },
@@ -228,7 +228,7 @@ describe("agent GitHub sandbox identity", () => {
   });
 
   it("rejects a global sandbox identity opt-in", () => {
-    const result = OSchema.safeParse({
+    const result = AurotroneSchema.safeParse({
       tools: { github: { profileId, allowInSandbox: true } },
     });
     expect(result.success).toBe(false);

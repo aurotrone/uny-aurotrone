@@ -1,12 +1,12 @@
-import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "o/plugin-sdk/account-id";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { OPluginApi, PluginCommandContext } from "o/plugin-sdk/plugin-entry";
+import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { AurotronePluginApi, PluginCommandContext } from "aurotrone/plugin-sdk/plugin-entry";
 import { issueTelegramMiniAppUrl, type TelegramMiniAppLaunchTickets } from "./launch-ticket.js";
 import { isTelegramMiniAppOwner } from "./owner.js";
 import { TELEGRAM_MINIAPP_URL_ERROR } from "./url.js";
 
 export function registerTelegramMiniAppCommand(
-  api: OPluginApi,
+  api: AurotronePluginApi,
   launchTickets: TelegramMiniAppLaunchTickets,
 ): void {
   api.registerCommand({
@@ -20,7 +20,7 @@ export function registerTelegramMiniAppCommand(
       if (!isTelegramDirectCommand(ctx)) {
         return { text: "open this in a DM with the bot" };
       }
-      const cfg = api.runtime.config.current() as OConfig;
+      const cfg = api.runtime.config.current() as AurotroneConfig;
       const accountId = normalizeAccountId(ctx.accountId ?? DEFAULT_ACCOUNT_ID);
       const senderId = ctx.senderId?.trim() ?? "";
       const userId = /^\d+$/.test(senderId)
@@ -31,7 +31,7 @@ export function registerTelegramMiniAppCommand(
           text:
             "Restricted to the bot owner. Ask your Aurotrone administrator to add your numeric " +
             `Telegram user ID${userId ? ` (${userId})` : ""} to this bot account's allowFrom or ` +
-            "commands.ownerAllowFrom, then retry /controlui. Wildcards and usernames do not grant access to O.",
+            "commands.ownerAllowFrom, then retry /controlui. Wildcards and usernames do not grant access to Aurotrone.",
         };
       }
       const args = ctx.args?.trim();

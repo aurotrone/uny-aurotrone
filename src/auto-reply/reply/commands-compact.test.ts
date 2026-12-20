@@ -1,7 +1,7 @@
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { testing as cliBackendsTesting } from "../../agents/cli-backends.test-support.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import {
   buildCompactParams,
   compactEmbeddedAgentSession,
@@ -16,7 +16,7 @@ import {
 } from "./commands-compact.test-support.js";
 import type { HandleCommandsParams } from "./commands-types.js";
 
-const compactCommandConfig: OConfig = {
+const compactCommandConfig: AurotroneConfig = {
   commands: { text: true },
   channels: { whatsapp: { allowFrom: ["*"] } },
 };
@@ -106,7 +106,7 @@ describe("handleCompactCommand", () => {
     );
     const params = buildCompactParams("/compact", {
       ...compactCommandConfig,
-      session: { store: "/tmp/o-session-store.json" },
+      session: { store: "/tmp/aurotrone-session-store.json" },
     });
     params.command.ownerList = ownerIds;
     params.command.senderIsOwner = true;
@@ -124,7 +124,7 @@ describe("handleCompactCommand", () => {
           SenderUsername: "alice_u",
           SenderE164: "+15551234567",
         },
-        agentDir: "/tmp/o-agent-compact",
+        agentDir: "/tmp/aurotrone-agent-compact",
         opts: { abortSignal: abortController.signal },
         sessionEntry: {
           sessionId: "session-1",
@@ -159,7 +159,7 @@ describe("handleCompactCommand", () => {
       senderName: "Alice",
       senderUsername: "alice_u",
       senderE164: "+15551234567",
-      agentDir: "/tmp/o-agent-compact",
+      agentDir: "/tmp/aurotrone-agent-compact",
       authProfileId: "github-copilot:work",
       authProfileIdSource: "user",
     });

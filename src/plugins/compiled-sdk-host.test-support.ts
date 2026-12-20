@@ -52,7 +52,7 @@ export function prepareCompiledSdkHost(
   const copiedFiles = [...files].filter((file) => !file.startsWith("dist/node_modules/"));
   const directories = new Set(copiedFiles.map((file) => path.dirname(file)));
   return (makeTempDir: (prefix: string) => string) => {
-    const hostRoot = makeTempDir("o-sdk-host-");
+    const hostRoot = makeTempDir("aurotrone-sdk-host-");
     if (options.mode === "link") {
       fs.symlinkSync(sourceDist, path.join(hostRoot, "dist"), "junction");
     }

@@ -8,7 +8,7 @@ import { waitForDead } from "../../test/helpers/process-wait.js";
 import { withinTest } from "../../test/helpers/promise.js";
 import { runNodeScript } from "../../test/helpers/run-node-script.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { seedInstalledPluginIndex } from "../plugins/test-helpers/installed-plugin-index.js";
 import { killPidIfAlive } from "../test-utils/process-tree.js";
 
@@ -27,7 +27,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanupDirs) =>
 );
 
 async function writeHarnessPlugin(stateDir: string, workspace?: string): Promise<void> {
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     plugins: {
       allow: ["exec-proof"],
       entries: { "exec-proof": { enabled: true } },
@@ -56,7 +56,7 @@ async function writeHarnessPlugin(stateDir: string, workspace?: string): Promise
   await writeJson(path.join(stateDir, "aurotrone.json"), config);
   const pluginDir = path.join(stateDir, "extensions", "exec-proof");
   await fs.mkdir(pluginDir, { recursive: true });
-  await writeJson(path.join(pluginDir, "o.plugin.json"), {
+  await writeJson(path.join(pluginDir, "aurotrone.plugin.json"), {
     id: "exec-proof",
     name: "Agent exec proof harness",
     activation: { onStartup: false, onAgentHarnesses: ["exec-proof"] },
@@ -177,7 +177,7 @@ function runBuiltScript(stateDir: string, source: string) {
 it.skipIf(process.platform === "win32")(
   "reclaims CLI transport descendants when the run times out",
   async ({ signal, onTestFinished }) => {
-    const root = tempDirs.make("o-agent-exec-auth-timeout-");
+    const root = tempDirs.make("aurotrone-agent-exec-auth-timeout-");
     const binDir = path.join(root, "bin");
     const processPath = path.join(root, "processes.jsonl");
     const stopPath = path.join(root, "stop");
@@ -233,7 +233,7 @@ if (process.argv[2] === "--version") {
     const controller = new AbortController();
     const operation = runNodeScript(
       [
-        path.join(repoRoot, "o.mjs"),
+        path.join(repoRoot, "aurotrone.mjs"),
         "agent",
         "exec",
         "probe",
@@ -293,7 +293,7 @@ if (process.argv[2] === "--version") {
 );
 
 it("runs an operator-installed harness without retaining run state", async () => {
-  const stateDir = tempDirs.make("o-agent-exec-plugin-e2e-");
+  const stateDir = tempDirs.make("aurotrone-agent-exec-plugin-e2e-");
   await writeHarnessPlugin(stateDir);
   const { stdout, stderr } = await runCli(stateDir, "prove plugin discovery");
 
@@ -315,7 +315,7 @@ it("runs an operator-installed harness without retaining run state", async () =>
 });
 
 it("exits naturally after a one-shot ingress turn with workspace skills", async () => {
-  const stateDir = tempDirs.make("o-agent-ingress-one-shot-");
+  const stateDir = tempDirs.make("aurotrone-agent-ingress-one-shot-");
   const workspace = path.join(stateDir, "workspace");
   const skillDir = path.join(workspace, "skills", "exit-proof");
   const outputPath = path.join(stateDir, "ingress-result.json");
@@ -328,7 +328,7 @@ it("exits naturally after a one-shot ingress turn with workspace skills", async 
   await writeHarnessPlugin(stateDir, workspace);
   const source = `
       import fs from "node:fs";
-      import { agentCommandFromIngress } from "o/plugin-sdk/agent-runtime";
+      import { agentCommandFromIngress } from "aurotrone/plugin-sdk/agent-runtime";
       const result = await agentCommandFromIngress({
         agentId: "main",
         sessionId: "ingress-one-shot-session",

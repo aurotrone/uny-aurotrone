@@ -262,7 +262,7 @@ async function isGatewayServiceSourceCheckoutRoot(candidate: string): Promise<bo
   );
 }
 
-async function resolveOPackageRoot(entrypoint: string, checkDeadline?: () => void) {
+async function resolveAurotronePackageRoot(entrypoint: string, checkDeadline?: () => void) {
   let current = path.dirname(path.resolve(entrypoint));
   for (let depth = 0; depth < 8; depth += 1) {
     const name = await readPackageName(current);
@@ -288,7 +288,7 @@ export async function resolveGatewayServicePackage(
   const entrypointReal = await tryRealpath(entrypoint);
   checkDeadline?.();
   const packageRoot = entrypointReal
-    ? await resolveOPackageRoot(entrypointReal, checkDeadline)
+    ? await resolveAurotronePackageRoot(entrypointReal, checkDeadline)
     : undefined;
   checkDeadline?.();
   const packageRootReal = await tryRealpath(packageRoot);

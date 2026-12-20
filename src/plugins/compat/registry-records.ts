@@ -98,9 +98,9 @@ export const PLUGIN_COMPAT_RECORDS = defineCompatRecords([
       "Await prepareSkillCommandsForAgents or prepareSkillCommandsForWorkspace. Synchronous list methods retain their array results through 2026-12-31; removal ships in the first January 2027 stable release without an SDK major.",
     docsPath: "/plugins/sdk-migration/how-to-migrate#await-skill-command-discovery",
     surfaces: [
-      "o/plugin-sdk/skill-commands-runtime.listSkillCommandsForAgents",
-      "o/plugin-sdk/skill-commands-runtime.listSkillCommandsForWorkspace",
-      "o/plugin-sdk/command-auth-native.listSkillCommandsForAgents",
+      "aurotrone/plugin-sdk/skill-commands-runtime.listSkillCommandsForAgents",
+      "aurotrone/plugin-sdk/skill-commands-runtime.listSkillCommandsForWorkspace",
+      "aurotrone/plugin-sdk/command-auth-native.listSkillCommandsForAgents",
     ],
     diagnostics: [
       "TypeScript @deprecated annotations and one runtime warning per plugin and capability family",
@@ -116,9 +116,9 @@ export const PLUGIN_COMPAT_RECORDS = defineCompatRecords([
       "Await resolveTtsPrefsPathAsync(config) for the machine-owned path. For prompt hints, await the public api.runtime.tts.buildSystemPromptHintAsync method. Bundled plugins can also await private prepareTtsPreferences and pass preparedTtsPreferences to the supported synchronous hint overload. The unprepared synchronous hint and preference-path calls remain compatible through 2026-12-31; removal ships in the first January 2027 stable release.",
     docsPath: "/plugins/sdk-migration/async-transcript-and-tts",
     surfaces: [
-      "o/plugin-sdk/agent-runtime resolveTtsPrefsPath",
-      "o/plugin-sdk/tts-runtime resolveTtsPrefsPath",
-      "o/plugin-sdk/tts-runtime buildTtsSystemPromptHint",
+      "aurotrone/plugin-sdk/agent-runtime resolveTtsPrefsPath",
+      "aurotrone/plugin-sdk/tts-runtime resolveTtsPrefsPath",
+      "aurotrone/plugin-sdk/tts-runtime buildTtsSystemPromptHint",
     ],
     diagnostics: [
       "Bounded DEP_PLUGIN_SDK warning for legacy path resolution and unprepared synchronous hint calls; prepared hints remain silent",
@@ -132,7 +132,7 @@ export const PLUGIN_COMPAT_RECORDS = defineCompatRecords([
     replacement:
       "Await prepareWatchedSessionsHarnessContext with an assertCurrent callback bound to the current host capability. The released buildWatchedSessionsHarnessContext retains its synchronous string-or-undefined result through 2026-12-31; removal ships in the first January 2027 stable release without an SDK major.",
     docsPath: "/plugins/sdk-migration/compatibility-policy#watched-session-harness-context",
-    surfaces: ["o/plugin-sdk/agent-harness-runtime.buildWatchedSessionsHarnessContext"],
+    surfaces: ["aurotrone/plugin-sdk/agent-harness-runtime.buildWatchedSessionsHarnessContext"],
     diagnostics: [
       "TypeScript @deprecated annotation and migration documentation; bounded capability-family warnings on legacy preparation",
     ],
@@ -150,8 +150,8 @@ export const PLUGIN_COMPAT_RECORDS = defineCompatRecords([
       "Use readRuntimeConfig for the already prepared runtime snapshot. At a cold preparation boundary, await captureRuntimeConfigAsyncReader()() first or use its returned config. The released getRuntimeConfig keeps its synchronous cold-load behavior through 2026-12-31; removal ships in the first January 2027 stable release.",
     docsPath: "/plugins/sdk-migration/how-to-migrate#read-prepared-runtime-config",
     surfaces: [
-      "o/plugin-sdk/runtime-config-snapshot.getRuntimeConfig",
-      "o/plugin-sdk/memory-core-host-runtime-core.getRuntimeConfig",
+      "aurotrone/plugin-sdk/runtime-config-snapshot.getRuntimeConfig",
+      "aurotrone/plugin-sdk/memory-core-host-runtime-core.getRuntimeConfig",
     ],
     diagnostics: [
       "TypeScript @deprecated annotation and one DEP_SESSION_PERSISTENCE warning per plugin and runtime-config family per process on legacy use",
@@ -169,7 +169,7 @@ export const PLUGIN_COMPAT_RECORDS = defineCompatRecords([
       "Read the agent's model with `resolveDefaultModelForAgent` (or `runtime.modelConfig.resolveDefaultModelForAgent`), which returns undefined when no model is configured; write provider/model refs instead of relying on a bare-id provider",
     docsPath: "/plugins/sdk-migration/compatibility-policy#implicit-default-model",
     surfaces: [
-      "o/plugin-sdk/agent-runtime.DEFAULT_PROVIDER",
+      "aurotrone/plugin-sdk/agent-runtime.DEFAULT_PROVIDER",
       "PluginRuntime.agent.defaults",
     ],
     diagnostics: ["TypeScript @deprecated annotation and shipped Plugin SDK surface check"],
@@ -181,7 +181,7 @@ export const PLUGIN_COMPAT_RECORDS = defineCompatRecords([
     replacement:
       "Register a plugin-owned `session-header` accessory that renders its own content; the host no longer supplies session conversation-link metadata",
     docsPath: "/plugins/sdk-migration/compatibility-policy#session-header-link-helper",
-    surfaces: ["o/plugin-sdk/control-ui.createSessionHeaderLink"],
+    surfaces: ["aurotrone/plugin-sdk/control-ui.createSessionHeaderLink"],
     diagnostics: ["TypeScript @deprecated annotation and shipped Plugin SDK surface check"],
   }),
   sdkCompatRecord("gateway-placement-sync-results", {
@@ -277,7 +277,7 @@ export const PLUGIN_COMPAT_RECORDS = defineCompatRecords([
     replacement:
       "Await context.acquireManagedWorkspaceAsync(request) and release the returned lease in finally. Retain synchronous acquisition for supported external plugins through 2026-12-31; removal ships in the first January 2027 stable release.",
     docsPath: "/plugins/sdk-migration/how-to-migrate#managed-node-workspace-acquisition",
-    surfaces: ["OPluginNodeHostCommandContext.acquireManagedWorkspace"],
+    surfaces: ["AurotronePluginNodeHostCommandContext.acquireManagedWorkspace"],
     diagnostics: [
       "TypeScript @deprecated annotation and bounded capability-family warning on legacy workspace acquisition",
     ],
@@ -335,8 +335,8 @@ export const PLUGIN_COMPAT_RECORDS = defineCompatRecords([
       "provider plugins via `api.registerProvider(...)`; host/runtime code registers against its lifecycle-owned `ApiRegistry`",
     docsPath: "/plugins/sdk-migration#process-global-api-provider-publication",
     surfaces: [
-      "o/plugin-sdk/llm registerApiProvider",
-      "o/plugin-sdk/llm unregisterApiProviders",
+      "aurotrone/plugin-sdk/llm registerApiProvider",
+      "aurotrone/plugin-sdk/llm unregisterApiProviders",
     ],
     diagnostics: ["plugin SDK compatibility registry and migration guide"],
   }),
@@ -367,14 +367,14 @@ export const PLUGIN_COMPAT_RECORDS = defineCompatRecords([
     surfaces: [
       'api.on("skill_proposal_evaluate", ...)',
       'api.on("skill_proposal_changed", ...)',
-      "o/plugin-sdk/plugin-entry.PluginHookSkillProposalEvaluateEvent",
-      "o/plugin-sdk/plugin-entry.PluginHookSkillProposalEvaluateResult",
-      "o/plugin-sdk/plugin-entry.PluginHookSkillProposalEvaluationOutcome",
-      "o/plugin-sdk/plugin-entry.PluginHookSkillProposalChangedEvent",
-      "o/plugin-sdk/plugin-entry.PluginHookSkillProposalKind",
-      "o/plugin-sdk/plugin-entry.PluginHookSkillEvaluationFinding",
-      "o/plugin-sdk/plugin-entry.PluginHookSkillBundleFile",
-      "o/plugin-sdk/plugin-entry.PluginHookSkillBundleSnapshot",
+      "aurotrone/plugin-sdk/plugin-entry.PluginHookSkillProposalEvaluateEvent",
+      "aurotrone/plugin-sdk/plugin-entry.PluginHookSkillProposalEvaluateResult",
+      "aurotrone/plugin-sdk/plugin-entry.PluginHookSkillProposalEvaluationOutcome",
+      "aurotrone/plugin-sdk/plugin-entry.PluginHookSkillProposalChangedEvent",
+      "aurotrone/plugin-sdk/plugin-entry.PluginHookSkillProposalKind",
+      "aurotrone/plugin-sdk/plugin-entry.PluginHookSkillEvaluationFinding",
+      "aurotrone/plugin-sdk/plugin-entry.PluginHookSkillBundleFile",
+      "aurotrone/plugin-sdk/plugin-entry.PluginHookSkillBundleSnapshot",
       "PluginHookSkillChangedEvent.proposal",
     ],
     diagnostics: ["plugin compatibility registry and migration guide"],
@@ -393,7 +393,7 @@ export const PLUGIN_COMPAT_RECORDS = defineCompatRecords([
     surfaces: [
       "api.registerMemoryEmbeddingProvider(...)",
       "contracts.memoryEmbeddingProviders",
-      "o/plugin-sdk/memory-core-host-engine-embeddings registerMemoryEmbeddingProvider",
+      "aurotrone/plugin-sdk/memory-core-host-engine-embeddings registerMemoryEmbeddingProvider",
       "plugin compatibility registry and migration guide",
     ],
     diagnostics: ["plugin compatibility registry and migration guide"],
@@ -407,11 +407,11 @@ export const PLUGIN_COMPAT_RECORDS = defineCompatRecords([
       "`resolveSessionAgentIdsStrict` and `resolveSessionAgentIdStrict` with an explicit agent, agent-scoped session key, prepared fallback, or persisted owner; keep the aliases until a published-plugin artifact sweep confirms that no supported plugin still imports them",
     docsPath: "/plugins/compatibility#session-agent-resolution-aliases",
     surfaces: [
-      "o/plugin-sdk/agent-scope-runtime resolveSessionAgentIds and resolveSessionAgentId",
-      "o/plugin-sdk/agent-runtime session-agent resolver aliases",
-      "o/plugin-sdk/agent-harness-runtime session-agent resolver aliases",
-      "o/plugin-sdk/memory-core-host-runtime-core session-agent resolver alias",
-      "o/plugin-sdk/memory-host-core session-agent resolver alias",
+      "aurotrone/plugin-sdk/agent-scope-runtime resolveSessionAgentIds and resolveSessionAgentId",
+      "aurotrone/plugin-sdk/agent-runtime session-agent resolver aliases",
+      "aurotrone/plugin-sdk/agent-harness-runtime session-agent resolver aliases",
+      "aurotrone/plugin-sdk/memory-core-host-runtime-core session-agent resolver alias",
+      "aurotrone/plugin-sdk/memory-host-core session-agent resolver alias",
     ],
     diagnostics: ["TypeScript deprecated SDK alias annotations", "plugin compatibility registry"],
   }),
@@ -424,7 +424,7 @@ export const PLUGIN_COMPAT_RECORDS = defineCompatRecords([
       "options object `{ controlToolsAvailable }`; keep accepting the legacy string until a published-plugin artifact sweep confirms that no supported caller still passes it",
     docsPath: "/plugins/sdk-migration/removed-surfaces#credential-prompt-builder",
     surfaces: [
-      "o/plugin-sdk/agent-harness-runtime buildCredentialSafetyPrompt string argument",
+      "aurotrone/plugin-sdk/agent-harness-runtime buildCredentialSafetyPrompt string argument",
     ],
     diagnostics: ["JSDoc parameter deprecation", "plugin compatibility registry"],
   }),
@@ -470,7 +470,7 @@ export const PLUGIN_COMPAT_RECORDS = defineCompatRecords([
     surfaces: [
       "createCapturedPluginRegistration",
       "capturePluginRegistration",
-      "OPluginApi",
+      "AurotronePluginApi",
     ],
     diagnostics: ["runtime registration capture contract check"],
   },
@@ -519,10 +519,10 @@ export const PLUGIN_COMPAT_RECORDS = defineCompatRecords([
       "`MsgContext.ChannelPromptContext`, `MsgContext.ChannelStructuredContext`, `ChannelStructuredContextEntry`, `SupplementalContextFacts.channelStructuredContext`, and `buildChannelMetadata`; retain the aliases until migration of published plugin readers is verified and explicit breaking-release approval is granted",
     docsPath: "/plugins/compatibility",
     surfaces: [
-      "o/plugin-sdk reply-runtime MsgContext.UntrustedContext and UntrustedStructuredContext",
-      "o/plugin-sdk reply-runtime UntrustedStructuredContextEntry",
-      "o/plugin-sdk channel-inbound SupplementalContextFacts.untrustedContext",
-      "o/plugin-sdk security-runtime buildUntrustedChannelMetadata",
+      "aurotrone/plugin-sdk reply-runtime MsgContext.UntrustedContext and UntrustedStructuredContext",
+      "aurotrone/plugin-sdk reply-runtime UntrustedStructuredContextEntry",
+      "aurotrone/plugin-sdk channel-inbound SupplementalContextFacts.untrustedContext",
+      "aurotrone/plugin-sdk security-runtime buildUntrustedChannelMetadata",
     ],
     diagnostics: ["TypeScript deprecated SDK alias annotations"],
   }),
@@ -533,17 +533,17 @@ export const PLUGIN_COMPAT_RECORDS = defineCompatRecords([
     docsPath: "/plugins/sdk-migration",
     surfaces: [
       "ChannelMessagingAdapter.parseExplicitTarget",
-      "o/plugin-sdk/channel-route ChannelRouteExplicitTarget",
-      "o/plugin-sdk/channel-route ChannelRouteExplicitTargetParser",
-      "o/plugin-sdk/channel-route resolveChannelRouteTargetWithParser",
+      "aurotrone/plugin-sdk/channel-route ChannelRouteExplicitTarget",
+      "aurotrone/plugin-sdk/channel-route ChannelRouteExplicitTargetParser",
+      "aurotrone/plugin-sdk/channel-route resolveChannelRouteTargetWithParser",
     ],
     diagnostics: ["plugin SDK compatibility warning"],
   }),
   sdkCompatRecord("channel-messaging-targets-subpath", {
     status: "removed",
-    replacement: "`o/plugin-sdk/channel-targets`",
+    replacement: "`aurotrone/plugin-sdk/channel-targets`",
     docsPath: "/plugins/sdk-migration",
-    surfaces: ["o/plugin-sdk/messaging-targets"],
+    surfaces: ["aurotrone/plugin-sdk/messaging-targets"],
     diagnostics: ["plugin SDK compatibility warning"],
   }),
   {
@@ -573,8 +573,8 @@ export const PLUGIN_COMPAT_RECORDS = defineCompatRecords([
     docsPath: "/plugins/sdk-runtime",
     surfaces: [
       "api.runtime.agent.runEmbeddedPiAgent",
-      "o/extension-api runEmbeddedPiAgent",
-      "o/plugin-sdk/agent-harness-runtime EmbeddedPi* aliases",
+      "aurotrone/extension-api runEmbeddedPiAgent",
+      "aurotrone/plugin-sdk/agent-harness-runtime EmbeddedPi* aliases",
     ],
     diagnostics: ["plugin SDK compatibility registry"],
   },
@@ -588,12 +588,12 @@ export const PLUGIN_COMPAT_RECORDS = defineCompatRecords([
       "Use plugin-owned schemas with buildChannelConfigSchema from channel-config-schema. Replace the legacy setup helpers with createChannelDmPolicy from channel-dm-policy and promptResolvedAllowFrom from setup-runtime. Retain all six exports until the minimum supported published packages no longer import them.",
     docsPath: "/plugins/sdk-migration#published-channel-setup-compatibility",
     surfaces: [
-      "o/plugin-sdk/bundled-channel-config-schema SlackConfigSchema",
-      "o/plugin-sdk/bundled-channel-config-schema DiscordConfigSchema",
-      "o/plugin-sdk/bundled-channel-config-schema SignalConfigSchema",
-      "o/plugin-sdk/bundled-channel-config-schema MSTeamsConfigSchema",
-      "o/plugin-sdk/setup-runtime createLegacyCompatChannelDmPolicy",
-      "o/plugin-sdk/setup-runtime promptLegacyChannelAllowFromForAccount",
+      "aurotrone/plugin-sdk/bundled-channel-config-schema SlackConfigSchema",
+      "aurotrone/plugin-sdk/bundled-channel-config-schema DiscordConfigSchema",
+      "aurotrone/plugin-sdk/bundled-channel-config-schema SignalConfigSchema",
+      "aurotrone/plugin-sdk/bundled-channel-config-schema MSTeamsConfigSchema",
+      "aurotrone/plugin-sdk/setup-runtime createLegacyCompatChannelDmPolicy",
+      "aurotrone/plugin-sdk/setup-runtime promptLegacyChannelAllowFromForAccount",
     ],
     diagnostics: [
       "Source deprecation annotations and shipped channel compatibility tests. No runtime import warning.",

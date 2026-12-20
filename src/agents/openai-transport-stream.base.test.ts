@@ -153,7 +153,7 @@ describe("openai transport stream", () => {
 
     const thinkingBlock = output.content[0] as {
       thinkingSignature?: string;
-      oReasoningReplay?: unknown;
+      aurotroneReasoningReplay?: unknown;
     };
     const replayItem: unknown = JSON.parse(thinkingBlock.thinkingSignature ?? "{}");
     expect(replayItem).toMatchObject({
@@ -161,8 +161,8 @@ describe("openai transport stream", () => {
       id: "rs_123",
       encrypted_content: "ciphertext",
     });
-    expect(replayItem).not.toHaveProperty("__o_replay");
-    expect(thinkingBlock.oReasoningReplay).toEqual(replayMetadata);
+    expect(replayItem).not.toHaveProperty("__aurotrone_replay");
+    expect(thinkingBlock.aurotroneReasoningReplay).toEqual(replayMetadata);
   });
 
   it.each([
@@ -207,7 +207,7 @@ describe("openai transport stream", () => {
     expectRecordFields(headers, {
       originator: "aurotrone",
       version: "2026.3.22",
-      "User-Agent": "o/2026.3.22",
+      "User-Agent": "aurotrone/2026.3.22",
     });
     expect(headers.Accept).toBeUndefined();
     expect(headers.accept).toBeUndefined();

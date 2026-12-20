@@ -1,7 +1,7 @@
 /* @vitest-environment jsdom */
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
-import { startOIdFeatureLifetime } from "../../lib/o-id/feature-lifetime.ts";
+import { startAurotroneIdFeatureLifetime } from "../../lib/aurotrone-id/feature-lifetime.ts";
 import * as toast from "../../lib/toast.ts";
 import { cleanupSolid } from "../../test-helpers/mount-solid.ts";
 import { showUnlinkDialog } from "./unlink-dialog.tsx";
@@ -18,7 +18,7 @@ const preview = {
 
 let endFeature = () => {};
 beforeEach(() => {
-  endFeature = startOIdFeatureLifetime();
+  endFeature = startAurotroneIdFeatureLifetime();
 });
 afterEach(() => {
   endFeature();
@@ -32,7 +32,7 @@ function client(answer: (action: string, auroId: string | undefined) => unknown)
     actions.push(params.auroId ? `${params.action}:${params.auroId}` : params.action);
     return answer(params.action, params.auroId);
   });
-  // SAFETY: the dialog only calls request("oId.authority", ...).
+  // SAFETY: the dialog only calls request("aurotroneId.authority", ...).
   return { client: { request } as unknown as GatewayBrowserClient, actions };
 }
 
@@ -55,9 +55,9 @@ it("shows the live counts, the address and the retired name before unlinking", a
   );
   const result = showUnlinkDialog({ client: gateway, hostname: preview.hostname });
   await vi.waitFor(() =>
-    expect(document.querySelector("[data-testid=o-id-unlink-warning]")).not.toBeNull(),
+    expect(document.querySelector("[data-testid=aurotrone-id-unlink-warning]")).not.toBeNull(),
   );
-  const items = [...document.querySelectorAll("[data-testid=o-id-unlink-warning] li")].map(
+  const items = [...document.querySelectorAll("[data-testid=aurotrone-id-unlink-warning] li")].map(
     (item) => item.textContent,
   );
   expect(items).toEqual([
@@ -114,7 +114,7 @@ it("explains how to get a fresh preview when the link changes before unlinking",
   });
   const stale = showUnlinkDialog({ client: gateway, hostname: preview.hostname });
   await vi.waitFor(() =>
-    expect(document.querySelector("[data-testid=o-id-unlink-warning]")).not.toBeNull(),
+    expect(document.querySelector("[data-testid=aurotrone-id-unlink-warning]")).not.toBeNull(),
   );
   currentPreview = { ...preview, auro_id: "d".repeat(32) };
   await click("Unlink");

@@ -83,7 +83,7 @@ export function DebugOverlayWidget(props: {
     <div class="debug-overlay__widget">
       <GatewayCpuVital status={props.status} history={props.history} />
       <GatewayMemoryVital status={props.status} history={props.history} />
-      <o-sparkline
+      <aurotrone-sparkline
         class="gateway-vital gateway-vital--ping"
         data-degraded={props.status.pingMs > 250 ? "" : undefined}
         title={t("debug.overlay.pingDescription")}
@@ -108,7 +108,7 @@ function Status(props: {
         <div class="gateway-vitals debug-overlay__disks">
           <For each={props.status.disks ?? []} keyed={(disk) => disk.path}>
             {(disk) => (
-              <o-sparkline
+              <aurotrone-sparkline
                 class="gateway-vital gateway-vital--disk"
                 title={disk().path}
                 prop:label={`${t("debug.overlay.disk")} ${disk().path}`}

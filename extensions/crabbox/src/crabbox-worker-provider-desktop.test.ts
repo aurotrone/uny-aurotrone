@@ -1,6 +1,6 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { WorkerProviderError } from "o/plugin-sdk/plugin-entry";
-import type { WorkerProfile, WorkerProvider } from "o/plugin-sdk/plugin-entry";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { WorkerProviderError } from "aurotrone/plugin-sdk/plugin-entry";
+import type { WorkerProfile, WorkerProvider } from "aurotrone/plugin-sdk/plugin-entry";
 import { expect, it, vi } from "vitest";
 import { createNodeBootstrapFixture } from "./crabbox-worker-node-enrollment.test-support.js";
 import { commandResult, nodeEnrollmentFixture } from "./crabbox-worker-provider.test-support.js";
@@ -79,7 +79,7 @@ it.each([
       ...(target === "macos"
         ? {
             username: "aurotrone",
-            passwordFilePath: `/var/db/crabbox/o-workers/${LEASE_ID}/vnc.password`,
+            passwordFilePath: `/var/db/crabbox/aurotrone-workers/${LEASE_ID}/vnc.password`,
           }
         : { passwordFilePath: String.raw`C:\ProgramData\crabbox\vnc.password` }),
       apps: [{ id: "browser", cdpPort: 9222 }, { id: "terminal" }],
@@ -115,7 +115,7 @@ it.each([
       if (argv[1] === "config" && argv[2] === "show") {
         return commandResult({ stdout: JSON.stringify(config) });
       }
-      if (argv[1] === "run" && String(options.input).includes("o-worker-browser")) {
+      if (argv[1] === "run" && String(options.input).includes("aurotrone-worker-browser")) {
         setupOrder.push("desktop");
         setupStarted.resolve();
         await setupComplete.promise;
@@ -148,8 +148,8 @@ it.each([
       port: 5900,
       passwordFilePath: "/var/lib/crabbox/vnc.password",
       apps: [
-        { id: "browser", executablePath: "/usr/local/bin/o-worker-browser", cdpPort: 9222 },
-        { id: "terminal", executablePath: "/usr/local/bin/o-worker-terminal" },
+        { id: "browser", executablePath: "/usr/local/bin/aurotrone-worker-browser", cdpPort: 9222 },
+        { id: "terminal", executablePath: "/usr/local/bin/aurotrone-worker-terminal" },
       ],
     },
   });
@@ -169,7 +169,7 @@ it.each(["desktop setup", "enrollment preparation", "enrollment completion"] as 
       if (
         failurePoint === "desktop setup" &&
         argv[1] === "run" &&
-        String(options.input).includes("o-worker-browser")
+        String(options.input).includes("aurotrone-worker-browser")
       ) {
         return commandResult({ code: 9, stderr: "desktop setup failed" });
       }
@@ -184,7 +184,7 @@ it.each(["desktop setup", "enrollment preparation", "enrollment completion"] as 
         return {
           mode: "resume" as const,
           deviceId: "device-bound",
-          oVersion: "2026.8.1",
+          aurotroneVersion: "2026.8.1",
           nodeBootstrap: createNodeBootstrapFixture(),
           displayName: "Bound worker",
           waitForDeviceId: async () => {

@@ -353,7 +353,7 @@ describe("new capture through native private transport", () => {
         requireWorkspaceResultGit(artifact, [
           "for-each-ref",
           "--format=%(refname)",
-          "refs/o/",
+          "refs/aurotrone/",
         ]);
       const beforeRefs = await refs();
       await fs.writeFile(path.join(f.remote, "captured.txt"), "synthetic current disk bytes\n");

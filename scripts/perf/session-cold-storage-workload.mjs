@@ -18,9 +18,9 @@ export async function prepareColdStorageWorkload({
   );
   const { acquireGatewayStateOwner } = await load("src/infra/gateway-state-owner.ts");
   const { readGatewayLockProcessNamespace } = await load("src/infra/gateway-lock-payload.ts");
-  const { resolveOStateSqlitePath } = await load("src/state/o-state-db.paths.ts");
+  const { resolveAurotroneStateSqlitePath } = await load("src/state/aurotrone-state-db.paths.ts");
   const lease = acquireGatewayStateOwner({
-    databasePath: resolveOStateSqlitePath(options.env),
+    databasePath: resolveAurotroneStateSqlitePath(options.env),
     payload: {
       pid: process.pid,
       role: "gateway",
@@ -31,21 +31,21 @@ export async function prepareColdStorageWorkload({
   });
   if (operation === "state-read") {
     try {
-      const { openOStateDatabase } = await load("src/state/o-state-db.ts");
-      const { retainOStateDatabaseForIdle } = await load(
-        "src/state/o-state-db-cache.ts",
+      const { openAurotroneStateDatabase } = await load("src/state/aurotrone-state-db.ts");
+      const { retainAurotroneStateDatabaseForIdle } = await load(
+        "src/state/aurotrone-state-db-cache.ts",
       );
-      const { executeExistingOStateRead } = await load(
-        "src/state/o-state-db-readonly.ts",
+      const { executeExistingAurotroneStateRead } = await load(
+        "src/state/aurotrone-state-db-readonly.ts",
       );
-      const database = openOStateDatabase({ env: options.env });
-      const releaseIdle = retainOStateDatabaseForIdle(database);
+      const database = openAurotroneStateDatabase({ env: options.env });
+      const releaseIdle = retainAurotroneStateDatabaseForIdle(database);
       return {
         prepareMeasurement: () => lease.run(() => lease.assertCurrent()),
         async cycle() {
           assert(database.db.isOpen, "The measured read must retain its cached native handle");
           assert.deepEqual(
-            await executeExistingOStateRead(
+            await executeExistingAurotroneStateRead(
               { path: database.path, env: options.env },
               { type: "backup.runs" },
             ),
@@ -63,8 +63,8 @@ export async function prepareColdStorageWorkload({
       throw error;
     }
   }
-  const { openOAgentDatabase, runOAgentWriteTransaction } = await load(
-    "src/state/o-agent-db.ts",
+  const { openAurotroneAgentDatabase, runAurotroneAgentWriteTransaction } = await load(
+    "src/state/aurotrone-agent-db.ts",
   );
   if (operation === "page-prune") {
     try {
@@ -74,8 +74,8 @@ export async function prepareColdStorageWorkload({
         databasePath,
         iterations,
         lease,
-        openOAgentDatabase,
-        runOAgentWriteTransaction,
+        openAurotroneAgentDatabase,
+        runAurotroneAgentWriteTransaction,
       });
     } catch (error) {
       lease.release();
@@ -125,11 +125,11 @@ export async function prepareColdStorageWorkload({
   try {
     for (let index = 0; index < count; index++) {
       const target = resolveSqliteTranscriptScope(scope(index));
-      runOAgentWriteTransaction((database) => {
+      runAurotroneAgentWriteTransaction((database) => {
         replaceSqliteTranscriptEventsInTransaction(database, target, events(index));
       }, options);
     }
-    runOAgentWriteTransaction(({ db }) => {
+    runAurotroneAgentWriteTransaction(({ db }) => {
       // sqlite-allow-raw -- Synthetic fixture age, outside all measured operations.
       db.exec("UPDATE session_windows SET updated_at=1, transcript_updated_at=1");
     }, options);
@@ -156,7 +156,7 @@ export async function prepareColdStorageWorkload({
               await restoreSessionColdTranscript(scope(restored++));
             },
       verify() {
-        const inventory = readSessionColdStorageInventory(openOAgentDatabase(options));
+        const inventory = readSessionColdStorageInventory(openAurotroneAgentDatabase(options));
         assert.equal(inventory.coldTranscripts, count - restored);
         for (let index = 0; index < restored; index++) {
           assert.deepEqual(loadTranscriptEventsSync(scope(index)), events(index));
@@ -176,12 +176,12 @@ async function preparePagePruningWorkload({
   databasePath,
   iterations,
   lease,
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
 }) {
   assert.equal(iterations, 1, "Page pruning measures one prepared pass per window");
   const { ensureSessionTranscriptArchiveSchema } = await load(
-    "src/state/o-agent-session-transcript-archive-schema.ts",
+    "src/state/aurotrone-agent-session-transcript-archive-schema.ts",
   );
   const { resolveRegisteredSqliteTranscriptArchiveName } = await load(
     "src/config/sessions/session-accessor.sqlite-archive-artifact.ts",
@@ -202,7 +202,7 @@ async function preparePagePruningWorkload({
   const content = Buffer.alloc(256 * 1024, "synthetic retained history\n");
   const digest = createHash("sha256").update(content).digest("hex");
   const databaseOptions = { ...options, path: databasePath };
-  const database = () => openOAgentDatabase(databaseOptions);
+  const database = () => openAurotroneAgentDatabase(databaseOptions);
   const rowCount = () =>
     database().db.prepare("SELECT count(*) AS n FROM session_transcript_archives").get().n;
   const pragma = (name) => Object.values(database().db.prepare(`PRAGMA ${name}`).get())[0];
@@ -214,7 +214,7 @@ async function preparePagePruningWorkload({
   return {
     warmupIterations: 3,
     prepareWindow() {
-      runOAgentWriteTransaction((current) => {
+      runAurotroneAgentWriteTransaction((current) => {
         ensureSessionTranscriptArchiveSchema(current.db);
         assert.equal(
           current.db.prepare("SELECT count(*) AS n FROM session_transcript_archives").get().n,

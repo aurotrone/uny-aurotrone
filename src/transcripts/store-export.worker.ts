@@ -5,12 +5,12 @@ import { isSqliteCorruptionError } from "../infra/sqlite-error-diagnostics.js";
 import { throwSqliteLifecycleErrors } from "../infra/sqlite-lifecycle-errors.js";
 import { admitSqliteSchema } from "../infra/sqlite-schema-facts.js";
 import type { WorkerTaskChannel } from "../infra/worker-task-server.js";
-import { invalidateOStateRuntimeIntegrity } from "../state/o-state-db-integrity-admission.js";
+import { invalidateAurotroneStateRuntimeIntegrity } from "../state/aurotrone-state-db-integrity-admission.js";
 import {
   assertStateReadSchema,
-  openOStateReadConnection,
-} from "../state/o-state-db-read-connection.js";
-import type { OStateReadRequest } from "../state/o-state-read.types.js";
+  openAurotroneStateReadConnection,
+} from "../state/aurotrone-state-db-read-connection.js";
+import type { AurotroneStateReadRequest } from "../state/aurotrone-state-read.types.js";
 import type {
   TranscriptExportChunk,
   TranscriptExportCommand,
@@ -53,12 +53,12 @@ function* iterateArtifact(
 }
 
 export async function streamTranscriptExportInWorker(
-  input: OStateReadRequest,
+  input: AurotroneStateReadRequest,
   command: TranscriptExportCommand,
   channel: WorkerTaskChannel,
   onAdmitted: () => void,
 ): Promise<TranscriptExportResult> {
-  const connection = openOStateReadConnection(
+  const connection = openAurotroneStateReadConnection(
     input.databasePath,
     input.location,
     input.expectedIdentity,
@@ -126,7 +126,7 @@ export async function streamTranscriptExportInWorker(
       };
     } else {
       if (!isPostgresSqlConnection(db) && isSqliteCorruptionError(error)) {
-        invalidateOStateRuntimeIntegrity(db);
+        invalidateAurotroneStateRuntimeIntegrity(db);
       }
       errors.push(error);
     }

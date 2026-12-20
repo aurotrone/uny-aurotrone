@@ -5,7 +5,7 @@ import {
   resolveSessionStorePathCore,
 } from "../../config/sessions/paths.js";
 import { resolveSessionKey } from "../../config/sessions/session-key.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { captureSessionTarget } from "../../sessions/session-controller.lifecycle.js";
 import {
   bindSessionControllerSource,
@@ -44,7 +44,7 @@ import {
 } from "./reply-source-binding.types.js";
 import { readChannelSourceTurnId } from "./source-turn-id.js";
 
-const sourcePreparationRetry = Symbol("o.replySourcePreparationRetry");
+const sourcePreparationRetry = Symbol("aurotrone.replySourcePreparationRetry");
 type ReplySourcePreparationRetry = <T>(work: () => Promise<T>) => Promise<T>;
 type SourceWithPreparationRetry = SessionControllerInput & {
   [sourcePreparationRetry]?: ReplySourcePreparationRetry;
@@ -98,7 +98,7 @@ export function releaseReplyInputLane(options: InternalGetReplyOptions | undefin
 
 export async function prepareReplySourceInput(
   ctx: MsgContext,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   options: InternalGetReplyOptions | undefined,
 ): Promise<{ options: InternalGetReplyOptions; input?: SessionControllerInput; created: boolean }> {
   const prepared = { ...options };

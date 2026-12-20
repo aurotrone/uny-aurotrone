@@ -73,7 +73,7 @@ previously used `0660` for shared reports. Review excerpts before sharing them.
 
 ## Extra workspace folders
 
-Older installs may have created `~/o`. Each agent uses one resolved workspace; keeping extra directories does not merge their persona or memory files into the active workspace.
+Older installs may have created `~/aurotrone`. Each agent uses one resolved workspace; keeping extra directories does not merge their persona or memory files into the active workspace.
 
 <Note>
 Keep each agent's workspace path explicit when retaining older directories. Before switching back to an older workspace, stop the Gateway, configure the intended path, run [`aurotrone doctor --fix`](/cli/doctor) to migrate retired setup state, and restart. Doctor also discovers legacy setup files in a still-configured `agents.defaults.workspace` root even when no agent currently uses that root directly. Archive unused folders only after verifying which files you want to retain.
@@ -98,7 +98,7 @@ Standard files Aurotrone expects inside the workspace:
   <Accordion title="IDENTITY.md - name, vibe, emoji">
     The agent's name, vibe, and emoji. Created/updated during the bootstrap ritual. Template: [IDENTITY.md](/reference/templates/IDENTITY).
 
-    Fields are parsed as `- Label: value` lines (labels are case-insensitive); empty fields and placeholder text such as `(pick something you like)` are ignored. For avatars, use a workspace-relative path like `avatars/o.png`, an `http(s)` URL, or a data URI. `Theme`, `Creature`, and `Vibe` all feed the same identity value when `aurotrone agents set-identity` reads this file, preferred in that order. The CLI writes identity to agent config; Gateway identity updates may write `Name`, `Theme`, `Emoji`, and `Avatar` back into this file. `Creature` and `Vibe` are read-only inputs.
+    Fields are parsed as `- Label: value` lines (labels are case-insensitive); empty fields and placeholder text such as `(pick something you like)` are ignored. For avatars, use a workspace-relative path like `avatars/aurotrone.png`, an `http(s)` URL, or a data URI. `Theme`, `Creature`, and `Vibe` all feed the same identity value when `aurotrone agents set-identity` reads this file, preferred in that order. The CLI writes identity to agent config; Gateway identity updates may write `Name`, `Theme`, `Emoji`, and `Avatar` back into this file. `Creature` and `Vibe` are read-only inputs.
 
   </Accordion>
   <Accordion title="AGENTS.md Tools section - local tool conventions">
@@ -132,8 +132,8 @@ The workspace document editor and `agents.files.set` accept up to 2 MiB of UTF-8
 These live under `~/.aurotrone/` and should NOT be committed to the workspace repo:
 
 - `~/.aurotrone/aurotrone.json` (config)
-- `~/.aurotrone/state/o.sqlite` (shared workspace setup state and attestations)
-- `~/.aurotrone/agents/<agentId>/agent/o-agent.sqlite` (model auth profiles, routing state, standing intents, session rows, transcripts, memory index state, and other per-agent runtime durability)
+- `~/.aurotrone/state/aurotrone.sqlite` (shared workspace setup state and attestations)
+- `~/.aurotrone/agents/<agentId>/agent/aurotrone-agent.sqlite` (model auth profiles, routing state, standing intents, session rows, transcripts, memory index state, and other per-agent runtime durability)
 - `~/.aurotrone/agents/<agentId>/agent/codex-home/` (per-agent Codex runtime account, config, skills, plugins, and native thread state)
 - `~/.aurotrone/credentials/` (channel/provider state plus legacy OAuth import data)
 - `~/.aurotrone/agents/<agentId>/sessions/` (legacy migration sources and archive/support artifacts)
@@ -141,7 +141,7 @@ These live under `~/.aurotrone/` and should NOT be committed to the workspace re
 
 If you need to migrate sessions or config, copy them separately and keep them out of version control.
 
-Older Aurotrone releases wrote `o-workspace-state.json` and `.attested`
+Older Aurotrone releases wrote `aurotrone-workspace-state.json` and `.attested`
 workspace sidecars. Current
 runtime uses only the shared SQLite database for that state. If Doctor reports
 one of these files, run `aurotrone doctor --fix`; Doctor imports valid legacy
@@ -198,7 +198,7 @@ Run these steps on the machine where the Gateway runs (that is where the workspa
       <Tab title="GitHub CLI (gh)">
         ```bash
         gh auth login
-        gh repo create o-workspace --private --source . --remote origin --push
+        gh repo create aurotrone-workspace --private --source . --remote origin --push
         ```
       </Tab>
       <Tab title="GitLab web UI">
@@ -261,7 +261,7 @@ Suggested `.gitignore` starter:
     Run `aurotrone agents list` and confirm that the intended agent points to the cloned path before starting the Gateway. Moving an existing workspace does not require rerunning onboarding.
   </Step>
   <Step title="Copy sessions (optional)">
-    If you need sessions, copy `~/.aurotrone/agents/<agentId>/agent/o-agent.sqlite`
+    If you need sessions, copy `~/.aurotrone/agents/<agentId>/agent/aurotrone-agent.sqlite`
     from the old machine separately. Copy `~/.aurotrone/agents/<agentId>/sessions/`
     only when you also need legacy migration inputs or archive/support artifacts.
   </Step>

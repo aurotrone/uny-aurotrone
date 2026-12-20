@@ -1,5 +1,5 @@
-import { registerAgentHarnessCompletion } from "o/plugin-sdk/agent-harness-completion";
-import { embeddedAgentLog, formatErrorMessage } from "o/plugin-sdk/agent-harness-runtime";
+import { registerAgentHarnessCompletion } from "aurotrone/plugin-sdk/agent-harness-completion";
+import { embeddedAgentLog, formatErrorMessage } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   codexNativeSubagentRunId,
   readCodexNativeSubagentRunId,

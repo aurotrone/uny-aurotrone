@@ -47,7 +47,7 @@ suite.define(() => {
           )
           .click();
         await expect.poll(() => new URL(page.url()).pathname).toBe(controlUiSessionPath(key));
-        const pane = page.locator(`o-chat-pane[data-mcp-app-owner-key*="${key}"]`);
+        const pane = page.locator(`aurotrone-chat-pane[data-mcp-app-owner-key*="${key}"]`);
         await pane.getByText(draft, { exact: false }).waitFor();
         await pane.locator(".chat-header-session-menu__trigger").click();
         const versions = pane.locator('button[data-value="submenu:versions"]');
@@ -101,7 +101,7 @@ suite.define(() => {
         await expect
           .poll(() => new URL(page.url()).pathname)
           .toBe(controlUiSessionPath(previousKey));
-        const activePane = page.locator("o-chat-pane.chat-pane-cache__pane--active");
+        const activePane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active");
         const composer = activePane.locator(".agent-chat__composer-combobox textarea");
         await composer.waitFor();
         expect(await pane.getAttribute("inert")).not.toBeNull();

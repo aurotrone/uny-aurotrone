@@ -1,19 +1,19 @@
 import {
   createAgentToolResultMiddlewareRunner,
   type AgentToolResultMiddlewareEvent as ToolEvent,
-  type OAgentToolResult,
-} from "o/plugin-sdk/agent-harness";
-import { capturePluginRegistration } from "o/plugin-sdk/plugin-test-runtime";
+  type AurotroneAgentToolResult,
+} from "aurotrone/plugin-sdk/agent-harness";
+import { capturePluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 type Reducer = (event: {
   toolName: string;
   details: Record<string, unknown>;
-}) => Promise<Partial<OAgentToolResult> | void>;
+}) => Promise<Partial<AurotroneAgentToolResult> | void>;
 const { toolResultHandler } = vi.hoisted(() => ({ toolResultHandler: vi.fn<Reducer>() }));
 // mock-isolation: Exercise the real middleware without loading external TokenJuice reducers.
 vi.mock("./runtime-api.js", () => ({
-  createTokenjuiceOEmbeddedExtension:
+  createTokenjuiceAurotroneEmbeddedExtension:
     () => (api: { on: (event: string, handler: unknown) => void }) =>
       api.on("tool_result", toolResultHandler),
 }));
@@ -21,16 +21,16 @@ vi.mock("./runtime-api.js", () => ({
 vi.mock("tokenjuice", () => ({ clearRuleCache: vi.fn() }));
 import { clearRuleCache } from "tokenjuice";
 import plugin from "./index.js";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 import { createTokenjuiceAgentToolResultMiddleware } from "./tool-result-middleware.js";
 
-const compacted: OAgentToolResult["content"] = [{ type: "text", text: "compacted" }];
+const compacted: AurotroneAgentToolResult["content"] = [{ type: "text", text: "compacted" }];
 const completed = { status: "completed", exitCode: 0 };
 function toolEvent(toolName: string, details: unknown, text = "file contents\n"): ToolEvent {
   return {
     toolCallId: "tool-call-tokenjuice",
     toolName,
-    args: { command: "cat /tmp/out.txt", workdir: "/tmp/o-tokenjuice-test" },
+    args: { command: "cat /tmp/out.txt", workdir: "/tmp/aurotrone-tokenjuice-test" },
     result: { content: [{ type: "text", text }], details },
     isError: false,
   };

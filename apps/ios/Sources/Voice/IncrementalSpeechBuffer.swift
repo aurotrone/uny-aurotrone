@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 
 struct IncrementalSpeechBuffer {
     private static let softBoundaryMinChars = 72

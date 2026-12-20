@@ -162,7 +162,7 @@ export function readRunFailureNotice(
   message: unknown,
   options?: { audience: "desktop" },
 ): RunFailureNotice | undefined {
-  const notice = asOptionalRecord(asOptionalRecord(message)?.oRunError);
+  const notice = asOptionalRecord(asOptionalRecord(message)?.aurotroneRunError);
   if (
     typeof notice?.runId !== "string" ||
     !notice.runId.trim() ||

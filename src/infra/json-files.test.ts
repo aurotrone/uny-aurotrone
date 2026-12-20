@@ -31,7 +31,7 @@ describe("json file helpers", () => {
     { content: "{not-json}", expected: null },
     { content: undefined, expected: null },
   ])("reads only JSON objects synchronously from $content", async ({ content, expected }) => {
-    await withTestDir({ prefix: "o-json-files-" }, async (base) => {
+    await withTestDir({ prefix: "aurotrone-json-files-" }, async (base) => {
       const filePath = path.join(base, "object.json");
       if (content !== undefined) {
         await fsPromises.writeFile(filePath, content);
@@ -65,13 +65,13 @@ describe("json file helpers", () => {
       expected: null,
     },
   ])("$name", async ({ setup, expected }) => {
-    await withTestDir({ prefix: "o-json-files-" }, async (base) => {
+    await withTestDir({ prefix: "aurotrone-json-files-" }, async (base) => {
       await expect(readJsonFile(await setup(base))).resolves.toEqual(expected);
     });
   });
 
   it("reads durable json strictly while allowing missing files", async () => {
-    await withTestDir({ prefix: "o-json-files-" }, async (base) => {
+    await withTestDir({ prefix: "aurotrone-json-files-" }, async (base) => {
       const validPath = path.join(base, "valid.json");
       const invalidPath = path.join(base, "invalid.json");
       const missingPath = path.join(base, "missing.json");
@@ -92,7 +92,7 @@ describe("json file helpers", () => {
   });
 
   it("writes json atomically with pretty formatting and optional trailing newline", async () => {
-    await withTestDir({ prefix: "o-json-files-" }, async (base) => {
+    await withTestDir({ prefix: "aurotrone-json-files-" }, async (base) => {
       const filePath = path.join(base, "nested", "config.json");
 
       await writeJsonAtomic(
@@ -111,7 +111,7 @@ describe("json file helpers", () => {
     { input: "hello", expected: "hello\n" },
     { input: "hello\n", expected: "hello\n" },
   ])("writes text atomically for %j", async ({ input, expected }) => {
-    await withTestDir({ prefix: "o-json-files-" }, async (base) => {
+    await withTestDir({ prefix: "aurotrone-json-files-" }, async (base) => {
       const filePath = path.join(base, "nested", "note.txt");
       await writeTextAtomic(filePath, input, { trailingNewline: true });
       await expect(fsPromises.readFile(filePath, "utf8")).resolves.toBe(expected);
@@ -119,7 +119,7 @@ describe("json file helpers", () => {
   });
 
   it("can skip durable fsync work for hot state writes", async () => {
-    await withTestDir({ prefix: "o-json-files-" }, async (base) => {
+    await withTestDir({ prefix: "aurotrone-json-files-" }, async (base) => {
       const filePath = path.join(base, "state.json");
 
       const sync = vi.fn();
@@ -142,7 +142,7 @@ describe("json file helpers", () => {
   });
 
   it("preserves text when Windows rename reports EPERM", async () => {
-    await withTestDir({ prefix: "o-json-files-" }, async (base) => {
+    await withTestDir({ prefix: "aurotrone-json-files-" }, async (base) => {
       const filePath = path.join(base, "state.json");
       await fsPromises.writeFile(filePath, "old", "utf8");
 
@@ -158,7 +158,7 @@ describe("json file helpers", () => {
   });
 
   it("stages the atomic temp with a caller-provided prefix (#56827)", async () => {
-    await withTestDir({ prefix: "o-json-files-" }, async (base) => {
+    await withTestDir({ prefix: "aurotrone-json-files-" }, async (base) => {
       const filePath = path.join(base, "sessions.json");
       const renameSpy = vi.spyOn(fsPromises, "rename");
 
@@ -178,7 +178,7 @@ describe("json file helpers", () => {
   });
 
   it("keeps empty stage prefixes as the default and ignores unrelated options", async () => {
-    await withTestDir({ prefix: "o-json-files-" }, async (base) => {
+    await withTestDir({ prefix: "aurotrone-json-files-" }, async (base) => {
       const filePath = path.join(base, "note.txt");
       const options = {
         tempPrefix: "",
@@ -196,7 +196,7 @@ describe("json file helpers", () => {
   });
 
   it("preserves the destination when the pre-publication hook rejects", async () => {
-    await withTestDir({ prefix: "o-json-files-" }, async (base) => {
+    await withTestDir({ prefix: "aurotrone-json-files-" }, async (base) => {
       const filePath = path.join(base, "note.txt");
       const refusal = new Error("publication refused");
       await fsPromises.writeFile(filePath, "old");
@@ -216,7 +216,7 @@ describe("json file helpers", () => {
   });
 
   it("refuses Windows copy fallback through symlink destinations", async () => {
-    await withTestDir({ prefix: "o-json-files-" }, async (base) => {
+    await withTestDir({ prefix: "aurotrone-json-files-" }, async (base) => {
       const filePath = path.join(base, "state.json");
       const outsidePath = path.join(base, "outside.json");
       await fsPromises.writeFile(outsidePath, "outside", "utf8");

@@ -8,15 +8,15 @@ import { registerAgentWorkspaceAccess } from "../agents/workspace-access.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import * as sessions from "../config/sessions/session-accessor.js";
 import { addSessionMember, removeSessionMember } from "../config/sessions/session-sharing-store.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as sessionDiff from "../sessions/session-diff.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { prepareGatewayRecipientProfile } from "./expected-profile.js";
 import { gatewayRequest } from "./request-frame.test-support.js";
 import { createSessionMessageSubscriberRegistry } from "./server-chat-state.js";
@@ -60,14 +60,14 @@ const createdActor = (client: ReturnType<typeof roleClient>) => ({
 function withScopedReader(
   label: string,
   run: (fixture: {
-    state: OTestState;
+    state: AurotroneTestState;
     reader: ReturnType<typeof roleClient>;
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     context: ReturnType<typeof createDirectChatContext>;
   }) => Promise<void>,
-  options: { role?: Parameters<typeof roleClient>[0]; cfg?: OConfig } = {},
+  options: { role?: Parameters<typeof roleClient>[0]; cfg?: AurotroneConfig } = {},
 ) {
-  return withOTestState(profileState, async (state) => {
+  return withAurotroneTestState(profileState, async (state) => {
     const reader = roleClient(options.role ?? "view", label);
     reader.connect.scopes = ["operator.sessions.read"];
     using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
@@ -631,7 +631,7 @@ describe("narrow session read owners", () => {
 
   it("separates a trusted solo operator from its sharing exemption", async () => {
     const method = "sessions.files.get";
-    await withOTestState(profileState, async () => {
+    await withAurotroneTestState(profileState, async () => {
       setRuntimeConfigSnapshot({});
       const client = sharingPolicyClient({
         user: GATEWAY_OWNER_PROFILE_ID,
@@ -865,7 +865,7 @@ describe("narrow session read owners", () => {
     ["sessions.files.get", "solo"],
     ["sessions.files.get", "internal"],
   ] as const)("%s keeps missing-row access for %s callers", async (method, identity) => {
-    await withOTestState(profileState, async () => {
+    await withAurotroneTestState(profileState, async () => {
       const cfg = identity === "narrow" ? rolePolicyConfig() : {};
       setRuntimeConfigSnapshot(cfg);
       const client =

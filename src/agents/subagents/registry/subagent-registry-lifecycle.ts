@@ -9,8 +9,8 @@ import {
   runWithGatewayIndependentRootWorkContinuation,
 } from "../../../process/gateway-work-admission.js";
 import { createDeferredCore } from "../../../shared/deferred.js";
-import { captureOStateWorkerContext } from "../../../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../../../state/o-state-worker-context.types.js";
+import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.types.js";
 import type { AcceptedSessionSpawn } from "../../accepted-session-spawn.js";
 import { withoutGatewayToolCallerIdentity } from "../../tools/gateway-caller-context.js";
 import {
@@ -292,7 +292,7 @@ export class SubagentLifecycleController {
   scheduleResume = (
     entry: SubagentRunRecord,
     delayMs: number,
-    stateContext?: OStateWorkerContext,
+    stateContext?: AurotroneStateWorkerContext,
   ) => scheduleResumeSubagentRun(this, entry, delayMs, undefined, stateContext);
 
   clearRuntimeState = () => {
@@ -452,7 +452,7 @@ export class SubagentLifecycleController {
   resumeAfterDrain = (
     runId: string,
     entry: SubagentRunRecord,
-    stateContext: OStateWorkerContext,
+    stateContext: AurotroneStateWorkerContext,
   ) => resumeSubagentAfterDrain(this, runId, entry, stateContext);
 
   markRequesterSettleWakeRestored = (entry: SubagentRunRecord): void => {
@@ -514,7 +514,7 @@ export class SubagentLifecycleController {
 
   private prepareRequesterInitialTransfer(
     assertCurrent?: () => void,
-    stateContext = captureOStateWorkerContext(),
+    stateContext = captureAurotroneStateWorkerContext(),
   ): RequesterInitialTransfer {
     return async (params) => {
       const identities = params.entries.map(getSubagentRunRuntimeKey);
@@ -546,7 +546,7 @@ export class SubagentLifecycleController {
     requesterAgentId?: string;
     requesterTurnRunId: string;
     assertCurrent?: () => void;
-    stateContext?: OStateWorkerContext;
+    stateContext?: AurotroneStateWorkerContext;
     preparedAuthority?: PreparedRequesterCronAuthority | null;
   }) => {
     const ownsPreparation = args.preparedAuthority === undefined;
@@ -581,7 +581,7 @@ export class SubagentLifecycleController {
       acceptedSessionSpawns: readonly AcceptedSessionSpawn[];
       progressPresentation?: ProgressContinuationState;
       assertCurrent?: () => void;
-      stateContext?: OStateWorkerContext;
+      stateContext?: AurotroneStateWorkerContext;
     },
     source: "live" | "restore" = "live",
   ) =>

@@ -12,7 +12,7 @@ import type { StorageRegistry } from "./provider.js";
 import type { StorageBackend, StorageProvider } from "./types.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const markerKey = "o-storage.json";
+const markerKey = "aurotrone-storage.json";
 const unavailable = { state: "unavailable" };
 const passphrase = "example-storage-passphrase-not-real";
 
@@ -123,7 +123,7 @@ it("rejects out-of-prefix listings before filtering invalid keys", async () => {
 });
 
 it.each(["uninitialized", "missing"])("refuses a %s root", async (root) => {
-  const parent = tempDirs.make("o-storage-location-");
+  const parent = tempDirs.make("aurotrone-storage-location-");
   const params = filesystemParams(root === "missing" ? path.join(parent, root) : parent);
   const open = root === "missing" ? initStorageLocation : openStorageLocation;
   await expect(open(params)).rejects.toMatchObject({
@@ -164,7 +164,7 @@ it.each([openStorageLocation, initStorageLocation])("sanitizes %s failures", asy
 });
 
 it("initializes idempotently with the same key and reports a wrong passphrase", async () => {
-  const directory = tempDirs.make("o-storage-location-");
+  const directory = tempDirs.make("aurotrone-storage-location-");
   const env = { STORAGE_KEY: passphrase };
   const params = {
     ...filesystemParams(directory, {

@@ -1,11 +1,11 @@
-import type { OToolsOptions } from "./o-tools.types.js";
+import type { AurotroneToolsOptions } from "./aurotrone-tools.types.js";
 import { resolveEffectiveSessionReadOnly } from "./session-permission-exec-mode.js";
 import { subagentAttachmentRootForRun } from "./subagents/subagent-attachment-paths.js";
-import { resolveOToolsFsPolicy, type ToolFsPolicy } from "./tool-fs-policy.js";
+import { resolveAurotroneToolsFsPolicy, type ToolFsPolicy } from "./tool-fs-policy.js";
 
-export function resolveCapturedOToolsFsPolicy(
+export function resolveCapturedAurotroneToolsFsPolicy(
   options: Pick<
-    OToolsOptions,
+    AurotroneToolsOptions,
     | "fsPolicy"
     | "config"
     | "sessionPermissionPolicy"
@@ -18,7 +18,7 @@ export function resolveCapturedOToolsFsPolicy(
   const participationCeiling = options.pluginExecutionAuthority?.participationCeiling;
   const policy =
     options.fsPolicy ??
-    resolveOToolsFsPolicy({
+    resolveAurotroneToolsFsPolicy({
       cfg: options.config,
       agentId: sessionAgentId,
       sessionPermissionPolicy: options.sessionPermissionPolicy,

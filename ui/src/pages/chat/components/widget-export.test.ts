@@ -7,7 +7,7 @@ const PNG_DATA_URL = "data:image/png;base64,aW1hZ2U=";
 
 function createWidgetFrame(): HTMLIFrameElement {
   const frame = document.createElement("iframe");
-  frame.src = "/__o__/canvas/documents/cv_export/index.html";
+  frame.src = "/__aurotrone__/canvas/documents/cv_export/index.html";
   return document.body.appendChild(frame);
 }
 

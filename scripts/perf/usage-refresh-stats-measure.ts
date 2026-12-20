@@ -102,8 +102,8 @@ const sourceSha256 = createHash("sha256").update(source).digest("hex");
 process.env.AUROTRONE_STATE_DIR = root;
 process.env.AUROTRONE_HOME = path.join(root, "home");
 process.env.AUROTRONE_CONFIG_PATH = path.join(root, "aurotrone.json");
-const { openOAgentDatabase, closeOAgentDatabasesAsync } =
-  await import("../../src/state/o-agent-db.js");
+const { openAurotroneAgentDatabase, closeAurotroneAgentDatabasesAsync } =
+  await import("../../src/state/aurotrone-agent-db.js");
 const { openNodeSqliteDatabase } = await import("../../src/infra/node-sqlite.js");
 const { admitSqliteSchema } = await import("../../src/infra/sqlite-schema-facts.js");
 const { prepareTranscriptPayload } =
@@ -113,17 +113,17 @@ const { readTranscriptStatsBatchFromDatabase } =
 const { createUsageCostCollectionAccess } =
   await import("../../src/infra/session-cost-usage-refresh-inputs.worker.js");
 const { executeUsageCostWorker } = await import("../../src/infra/session-cost-usage-worker.js");
-const { OAgentDatabaseReadOnlyScope } =
-  await import("../../src/state/o-agent-db-readonly-scope.js");
-const { withOAgentDatabaseReadOnly } =
-  await import("../../src/state/o-agent-db-readonly.js");
+const { AurotroneAgentDatabaseReadOnlyScope } =
+  await import("../../src/state/aurotrone-agent-db-readonly-scope.js");
+const { withAurotroneAgentDatabaseReadOnly } =
+  await import("../../src/state/aurotrone-agent-db-readonly.js");
 
 const sessionId = (index: number) => `synthetic-usage-${String(index).padStart(5, "0")}`;
 type TranscriptShape = { events: number; maxSeq: number; bytes: number; lastBytes: number };
 if (values.prepare) {
   assert(!existsSync(root), "Refusing to replace an existing fixture directory");
   mkdirSync(root, { recursive: true });
-  const opened = openOAgentDatabase({ agentId: "main", env: process.env });
+  const opened = openAurotroneAgentDatabase({ agentId: "main", env: process.env });
   const db = opened.db;
   const now = 1_793_528_460_000;
   const node = db.prepare(
@@ -258,7 +258,7 @@ if (values.prepare) {
   db.exec("COMMIT");
   db.exec("PRAGMA wal_checkpoint(TRUNCATE)");
   const manifest = {
-    format: "o-usage-refresh-stats-v1",
+    format: "aurotrone-usage-refresh-stats-v1",
     databasePath: opened.path,
     sessions,
     eventsPerSession: events,
@@ -270,7 +270,7 @@ if (values.prepare) {
     databaseBytes: statSync(opened.path).size,
   };
   writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, { flag: "wx" });
-  await closeOAgentDatabasesAsync();
+  await closeAurotroneAgentDatabasesAsync();
   console.log(
     JSON.stringify({ prepared: { ...manifest, shapes: undefined, largeSessions, largeEvents } }),
   );
@@ -285,7 +285,7 @@ if (values.prepare) {
     totalUtf8Bytes: number;
     shapes: TranscriptShape[];
   } = JSON.parse(readFileSync(manifestPath, "utf8"));
-  assert.equal(fixture.format, "o-usage-refresh-stats-v1");
+  assert.equal(fixture.format, "aurotrone-usage-refresh-stats-v1");
   if (values["seed-summary"]) {
     const { formatSqliteSessionFileMarker } =
       await import("../../src/config/sessions/legacy-sqlite-marker.js");
@@ -299,7 +299,7 @@ if (values.prepare) {
       await import("../../src/infra/session-cost-usage-rollup-codec.js");
     const { USAGE_COST_QUARTER_SCOPE } =
       await import("../../src/infra/session-cost-usage-quarters.js");
-    const opened = openOAgentDatabase({ agentId: "main", env: process.env });
+    const opened = openAurotroneAgentDatabase({ agentId: "main", env: process.env });
     const insert = opened.db
       .prepare(`INSERT INTO cache_entries(scope,key,value_json,blob,updated_at)
       VALUES(?,?,?,?,?) ON CONFLICT(scope,key) DO UPDATE SET
@@ -384,7 +384,7 @@ if (values.prepare) {
       }
     }
     opened.db.exec("COMMIT; PRAGMA wal_checkpoint(TRUNCATE)");
-    await closeOAgentDatabasesAsync();
+    await closeAurotroneAgentDatabasesAsync();
     console.log(JSON.stringify({ seededSummaries: fixture.sessions }));
     process.exit(0);
   }
@@ -404,10 +404,10 @@ if (values.prepare) {
     db.exec("PRAGMA cache_size=-2048; PRAGMA mmap_size=0");
     admitSqliteSchema(db);
     const database = { agentId: "main", path: fixture.databasePath };
-    const scope = new OAgentDatabaseReadOnlyScope();
+    const scope = new AurotroneAgentDatabaseReadOnlyScope();
     if (values.scenario !== "stats") {
       scope.run(database, () => {
-        const opened = withOAgentDatabaseReadOnly(
+        const opened = withAurotroneAgentDatabaseReadOnly(
           (handle) => handle.db.exec("PRAGMA cache_size=-2048; PRAGMA mmap_size=0"),
           { ...database, env: process.env },
         );

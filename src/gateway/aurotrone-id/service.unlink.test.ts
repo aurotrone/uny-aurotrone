@@ -5,8 +5,8 @@ import {
   PENDING_REDEMPTION_TTL_SECONDS,
   verifyAuroUnlink,
   type SignedStatement,
-} from "../../../packages/o-id-protocol/src/index.js";
-import { createOIdAuthority } from "./authority.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
+import { createAurotroneIdAuthority } from "./authority.js";
 import { applyMailboxMessage, createMailboxSink } from "./mailbox-reader.js";
 import {
   linkedAuro,
@@ -14,8 +14,8 @@ import {
   ownerInvite,
   redemptionMail,
   serviceFor,
-} from "./o-id.test-support.js";
-import { createOIdService } from "./service.js";
+} from "./aurotrone-id.test-support.js";
+import { createAurotroneIdService } from "./service.js";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -83,8 +83,8 @@ describe("local reset impact", () => {
   it("refuses remote requests and does not initialize cold storage", async () => {
     const store = memoryStore();
     const read = vi.spyOn(store, "read");
-    const authority = createOIdAuthority(store);
-    const service = createOIdService({
+    const authority = createAurotroneIdAuthority(store);
+    const service = createAurotroneIdService({
       getConfig: () => config,
       getStateDir: () => {
         throw new Error("unexpected state access");
@@ -242,7 +242,7 @@ describe("unlink", () => {
       });
       await service.stop();
       up = true;
-      const restarted = serviceFor(createOIdAuthority(auro.store), config, auro.stateDir);
+      const restarted = serviceFor(createAurotroneIdAuthority(auro.store), config, auro.stateDir);
       await restarted.service.reconcileRuntimePolicy();
       await vi.waitFor(async () => {
         expect((await auro.store.read())?.pending_unlinks).toBeUndefined();
@@ -508,7 +508,7 @@ describe("unlink", () => {
       await service.stop();
       const relinked = await linkedAuro();
       await relinked.store.write({ ...relinked.authority.current()!, pending_unlinks: pending });
-      const next = serviceFor(createOIdAuthority(relinked.store), { enabled: true });
+      const next = serviceFor(createAurotroneIdAuthority(relinked.store), { enabled: true });
       expect(await next.service.linkSummary()).toMatchObject({
         linked: true,
         pendingUnlinks: [{ hostname: "studio-k7x2q.auros.example.test" }],
@@ -527,7 +527,7 @@ describe("unlink", () => {
       ...record,
       binding: { ...record.binding!, body: { ...record.binding!.body, binding_seq: 2 } },
     });
-    const moved = serviceFor(createOIdAuthority(auro.store), config, auro.stateDir);
+    const moved = serviceFor(createAurotroneIdAuthority(auro.store), config, auro.stateDir);
     try {
       expect(await moved.service.unlink.run("local_operator", auro.auroId)).toMatchObject({
         ok: false,

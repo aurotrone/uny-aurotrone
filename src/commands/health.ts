@@ -7,7 +7,7 @@ import { probeGatewayStatus } from "../cli/daemon-cli/probe.js";
 import { DEFAULT_RESTART_HEALTH_TIMEOUT_MS } from "../cli/daemon-cli/restart-health.constants.js";
 import { withProgress } from "../cli/progress.js";
 import { createConfigReadError, isConfigReadFailure } from "../config/io.invalid-config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   buildGatewayConnectionDetails,
   buildGatewayProbeConnectionDetails,
@@ -56,7 +56,7 @@ function isGatewayHealthAuthUnavailableError(error: unknown): boolean {
 
 export async function emitReachableGatewayAuthDiagnostic(params: {
   error: unknown;
-  config: OConfig;
+  config: AurotroneConfig;
   runtime: RuntimeEnv;
   timeoutMs?: number;
   token?: string;
@@ -145,7 +145,7 @@ export async function healthCommand(
     json?: boolean;
     timeoutMs?: number;
     verbose?: boolean;
-    config?: OConfig;
+    config?: AurotroneConfig;
     token?: string;
     password?: string;
     ignoreEnvUrlOverride?: boolean;
@@ -438,7 +438,7 @@ export async function healthCommandNonExiting(
   });
 }
 
-export async function readNonObservingHealthConfig(): Promise<OConfig> {
+export async function readNonObservingHealthConfig(): Promise<AurotroneConfig> {
   const { readConfigFileSnapshot } = await import("../config/config.js");
   const snapshot = await readConfigFileSnapshot({
     observe: false,

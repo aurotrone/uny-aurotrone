@@ -7,7 +7,7 @@ import { isGatewayRestartUnavailableError } from "../../../../packages/gateway-p
 import { completionRequiresMessageToolDelivery } from "../../../auto-reply/reply/completion-delivery-policy.js";
 import { matchesPersistedClientRunId } from "../../../config/sessions/terminal-status.js";
 import type { SessionEntry } from "../../../config/sessions/types.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import type { PreparedSessionRun } from "../../../gateway/in-process-session-run.js";
 import { sourceDeliveryTargetsMatch } from "../../../infra/outbound/source-delivery-plan.js";
 import { deriveSessionChatTypeFromKey } from "../../../sessions/session-chat-type-shared.js";
@@ -373,7 +373,7 @@ function buildRequesterCompletionDeliveryResult(
 export function planDirectAnnounceDelivery(
   params: SubagentAnnounceDirectParams,
   facts: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     sourceToolId: string;
     canonicalRequesterSessionKey: string;
     requesterEntry: SessionEntry | undefined;

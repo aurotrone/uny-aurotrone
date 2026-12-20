@@ -1,7 +1,7 @@
 import { vi } from "vitest";
 import { awaitGateBeforeSettlement, withinTest } from "../../test/helpers/promise.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import * as stateReads from "./o-state-db-readonly.js";
+import * as stateReads from "./aurotrone-state-db-readonly.js";
 
 export function waitForPublicationGate(
   signal: AbortSignal,
@@ -21,7 +21,7 @@ export function waitForPublicationGate(
 export function holdStateRead(type?: string) {
   const ready = createDeferredCore();
   const release = createDeferredCore();
-  const read = stateReads.executeExistingOStateRead;
+  const read = stateReads.executeExistingAurotroneStateRead;
   const delayed: typeof read = async (options, command, readOptions) => {
     const result = await read(options, command, readOptions);
     if (!type || command.type === type) {
@@ -30,7 +30,7 @@ export function holdStateRead(type?: string) {
     }
     return result;
   };
-  const spy = vi.spyOn(stateReads, "executeExistingOStateRead");
+  const spy = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
   if (type) {
     spy.mockImplementation(delayed);
   } else {
@@ -57,7 +57,7 @@ export function publicationRowDefaults(requestId: string) {
     execution_id: null,
     push_repository: "example/repository",
     repository: "example/repository",
-    branch: "o/worker-proof",
+    branch: "aurotrone/worker-proof",
     base_branch: "main",
     source_head_commit: "b".repeat(40),
     source_index_tree: "c".repeat(40),

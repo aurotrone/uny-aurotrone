@@ -11,7 +11,7 @@ import {
   setSessionMemberAccess,
 } from "../config/sessions/session-sharing-store.native.js";
 import { prepareSessionSourceAuthority } from "../config/sessions/session-source-authority.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createGatewayMethodRegistry } from "./methods/registry.js";
 import { resolveSandboxedSessionCreation } from "./operator-session-run.js";
 import { createDirectChatContext } from "./server-chat.agent-events.test-helpers.js";
@@ -21,7 +21,7 @@ import { resolveSessionMutationAuthorizationAsync } from "./session-sharing-auth
 import { roleClient, rolePolicyConfig } from "./session-sharing.test-utils.js";
 
 it("admits only bounded methods for a send invitation with read scope", async () => {
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     const cfg = rolePolicyConfig();
     const guestRole = cfg.gateway!.roles!.definitions.invited!;
     guestRole.sessions.maxInvitedAccess = "send";
@@ -217,7 +217,7 @@ it("admits only bounded methods for a send invitation with read scope", async ()
 });
 
 it("preserves invitation levels in prepared writer assertions without granting suggestion turns", async () => {
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     const cfg = rolePolicyConfig();
     const role = cfg.gateway!.roles!.definitions.invited!;
     role.scopes = ["operator.sessions.read"];
@@ -275,7 +275,7 @@ it("preserves invitation levels in prepared writer assertions without granting s
 });
 
 it("uses the owner's sandbox for opted-in participation but still requires it for own sessions", async () => {
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     const cfg = rolePolicyConfig();
     const role = cfg.gateway!.roles!.definitions.invited!;
     role.sessions.maxInvitedAccess = "send";

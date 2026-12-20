@@ -19,7 +19,7 @@ import { resolveSharedMainAuthAgentDir } from "../../../agents/auth-profiles/sha
 import { updateAuthProfileStoreWithLock } from "../../../agents/auth-profiles/store-runtime.js";
 import type { AuthProfileStore, OAuthCredential } from "../../../agents/auth-profiles/types.js";
 import { resolveStateDir } from "../../../config/paths.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { hasErrnoCode } from "../../../infra/errno.js";
 import { shortenHomePath } from "../../../utils.js";
 import { resolveLegacyAuthProfilesPath as resolveAuthStorePath } from "../../doctor-auth-legacy-paths.js";
@@ -59,7 +59,7 @@ function hasLegacyOAuthSidecarRef(raw: Record<string, unknown> | null, profileId
 }
 
 async function collectCandidateAgentDirs(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: NodeJS.ProcessEnv,
 ): Promise<{ dirs: string[]; warnings: string[] }> {
   const dirs = new Set<string>();
@@ -115,7 +115,7 @@ function shouldRemoveLocalOAuthShadow(params: {
 }
 
 export async function scanStaleOAuthProfileShadows(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   now?: number;
 }): Promise<{ hits: StaleOAuthProfileShadow[]; warnings: string[] }> {
@@ -218,7 +218,7 @@ export function collectStaleOAuthProfileShadowWarnings(params: {
 }
 
 export async function repairStaleOAuthProfileShadows(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
 }): Promise<{ changes: string[]; warnings: string[] }> {
   const env = params.env ?? process.env;

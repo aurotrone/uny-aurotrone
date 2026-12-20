@@ -1,18 +1,18 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement, createDeferred } from "../../test/helpers/promise.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { enablePluginWithCapabilityConsent } from "./enable.js";
 import * as records from "./installed-plugin-index-records.js";
 import { withPluginLifecycleLease } from "./plugin-lifecycle-lease.js";
 
 afterEach(async () => {
   vi.restoreAllMocks();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
 });
 
 it.each([false, true])("rechecks the caller after pending storage reads (revoked: %s)", (revoked) =>
-  withOTestState(
+  withAurotroneTestState(
     {
       label: "auto-capability-authority",
       env: {
@@ -28,7 +28,7 @@ it.each([false, true])("rechecks the caller after pending storage reads (revoked
         aurotrone: { extensions: ["./index.js"] },
       });
       await state.writeText("extensions/codex/index.js", "export {};");
-      await state.writeJson("extensions/codex/o.plugin.json", {
+      await state.writeJson("extensions/codex/aurotrone.plugin.json", {
         id: "codex",
         configSchema: { type: "object" },
         contracts: { tools: ["fixture.tool"] },

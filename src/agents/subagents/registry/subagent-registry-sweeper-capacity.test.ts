@@ -1,9 +1,9 @@
 import { expect, it, vi } from "vitest";
 import { setRuntimeConfigSnapshot } from "../../../config/config.js";
 import { createOwnedWorkerTaskPool } from "../../../infra/worker-task-pool.js";
-import * as stateReads from "../../../state/o-state-db-readonly.js";
-import * as stateWorker from "../../../state/o-state-worker-store.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import * as stateReads from "../../../state/aurotrone-state-db-readonly.js";
+import * as stateWorker from "../../../state/aurotrone-state-worker-store.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { compactSubagentRunForMemory } from "./subagent-registry-memory.js";
 import { saveSubagentRegistryToSqlite } from "./subagent-registry-state.fixture.test-support.js";
 import {
@@ -11,9 +11,9 @@ import {
   createSubagentSweeperHarness,
 } from "./subagent-registry-sweeper.test-support.js";
 
-vi.mock("../../../state/o-state-read-pool.js", async (importOriginal) => {
+vi.mock("../../../state/aurotrone-state-read-pool.js", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("../../../state/o-state-read-pool.js")>();
+    await importOriginal<typeof import("../../../state/aurotrone-state-read-pool.js")>();
   return {
     ...actual,
     createStateReadPool: (...args: Parameters<typeof actual.createStateReadPool>) =>
@@ -29,7 +29,7 @@ vi.mock("../../../state/o-state-read-pool.js", async (importOriginal) => {
 });
 
 it("archives consecutive groups of 108 large retained tasks without killing its reader", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     setRuntimeConfigSnapshot({});
     const rows = new Map(
       Array.from({ length: 108 }, (_, index) => {
@@ -52,7 +52,7 @@ it("archives consecutive groups of 108 large retained tasks without killing its 
     );
     const runs = new Map([...rows].map(([id, row]) => [id, compactSubagentRunForMemory(row)]));
     const harness = createSubagentSweeperHarness(runs.get("archive-0")!, runs);
-    vi.mocked(stateWorker.runOStateWorkerOperation).mockRestore();
+    vi.mocked(stateWorker.runAurotroneStateWorkerOperation).mockRestore();
     harness.callGateway.mockResolvedValue({});
     for (let pass = 0; pass < 2; pass++) {
       saveSubagentRegistryToSqlite(rows);
@@ -62,7 +62,7 @@ it("archives consecutive groups of 108 large retained tasks without killing its 
       await harness.sweeper.runTick();
       expect(harness.warn.mock.calls).toEqual([]);
       expect(runs.size).toBe(0);
-      const durable = await stateReads.executeExistingOStateRead(
+      const durable = await stateReads.executeExistingAurotroneStateRead(
         { env: state.env },
         {
           type: "subagents.runs",

@@ -60,8 +60,8 @@ fi
 `;
 
   const systemOwnershipGuard = `${renderSystemLaunchDaemonOwnershipShellProbe(label)}
-if [ -n "$o_system_launchd_conflict" ]; then
-  printf '[%s] aurotrone restart blocked source=handoff mode=${mode} reason=%s interactive=0\n' "$(date -u +%FT%TZ)" "$o_system_launchd_detail" >&2
+if [ -n "$aurotrone_system_launchd_conflict" ]; then
+  printf '[%s] aurotrone restart blocked source=handoff mode=${mode} reason=%s interactive=0\n' "$(date -u +%FT%TZ)" "$aurotrone_system_launchd_detail" >&2
   exit 78
 fi
 `;
@@ -182,7 +182,7 @@ function scheduleDetachedLaunchdHandoff(params: {
       [
         "-c",
         buildLaunchdRestartScript(params.mode, restartLogEnv, label),
-        "o-launchd-restart-handoff",
+        "aurotrone-launchd-restart-handoff",
         `${domain}/${label}`,
         domain,
         plistPath,

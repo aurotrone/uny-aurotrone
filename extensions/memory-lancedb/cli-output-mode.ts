@@ -1,4 +1,4 @@
-import { getRootOptionAwareCommandPath } from "o/plugin-sdk/cli-argv";
+import { getRootOptionAwareCommandPath } from "aurotrone/plugin-sdk/cli-argv";
 
 export function isMemoryMachineOutput(params: { argv: readonly string[] }): boolean {
   const [, command] = getRootOptionAwareCommandPath(params.argv, 2);

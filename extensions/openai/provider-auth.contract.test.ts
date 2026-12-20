@@ -1,4 +1,4 @@
-import { describeOpenAICodexProviderAuthContract } from "o/plugin-sdk/provider-test-contracts";
+import { describeOpenAICodexProviderAuthContract } from "aurotrone/plugin-sdk/provider-test-contracts";
 import { describe, expect, it, vi } from "vitest";
 import { OPENAI_CODEX_DEFAULT_MODEL } from "./default-models.js";
 import { resolveModelAuthPolicy } from "./provider-policy-api.js";

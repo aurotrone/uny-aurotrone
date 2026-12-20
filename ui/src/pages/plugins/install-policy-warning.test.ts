@@ -7,7 +7,7 @@ describe("readPluginInstallPolicyWarning", () => {
     const error = gatewayRequestError("INVALID_REQUEST", "Install requires approval", {
       details: {
         installPolicyCode: "install_policy_warning_acknowledgement_required",
-        targetName: " o-kitchen-sink-fixture ",
+        targetName: " aurotrone-kitchen-sink-fixture ",
         targetType: "plugin",
         requestMode: "install",
         reason: " AuroScan found issues to review. ",
@@ -26,7 +26,7 @@ describe("readPluginInstallPolicyWarning", () => {
 
     expect(readPluginInstallPolicyWarning(error)).toEqual({
       installPolicyCode: "install_policy_warning_acknowledgement_required",
-      targetName: "o-kitchen-sink-fixture",
+      targetName: "aurotrone-kitchen-sink-fixture",
       targetType: "plugin",
       requestMode: "install",
       reason: "AuroScan found issues to review.",

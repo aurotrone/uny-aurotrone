@@ -1,20 +1,20 @@
 import { Buffer } from "node:buffer";
 import { createHash } from "node:crypto";
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import type { ModelRequestHeaders } from "o/plugin-sdk/llm";
-import type { ProviderWrapStreamFnContext } from "o/plugin-sdk/plugin-entry";
-import { buildProviderStreamFamilyHooks } from "o/plugin-sdk/provider-stream-family";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import type { ModelRequestHeaders } from "aurotrone/plugin-sdk/llm";
+import type { ProviderWrapStreamFnContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { buildProviderStreamFamilyHooks } from "aurotrone/plugin-sdk/provider-stream-family";
 import {
   createAnthropicThinkingPrefillPayloadWrapper,
   createOpenAIHostedWebSearchWrapper,
   wrapProviderPayloadHook,
-} from "o/plugin-sdk/provider-stream-shared";
-import { createSubsystemLogger } from "o/plugin-sdk/runtime-env";
+} from "aurotrone/plugin-sdk/provider-stream-shared";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
 import {
   asOptionalRecord as readRecord,
   normalizeFastMode,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { containsAsciiControlCharacter } from "o/plugin-sdk/string-normalization-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { containsAsciiControlCharacter } from "aurotrone/plugin-sdk/string-normalization-runtime";
 import {
   bridgeOpenCodeProxySession,
   restoreAuroRouterResponseModel,

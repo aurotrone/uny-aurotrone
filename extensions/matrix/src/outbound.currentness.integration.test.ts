@@ -1,9 +1,9 @@
 import type http from "node:http";
 import { MatrixClient as MatrixJsClient, MatrixEvent } from "matrix-js-sdk/lib/matrix.js";
-import type { ChannelOutboundContext } from "o/plugin-sdk/channel-contract";
-import { toErrorObject } from "o/plugin-sdk/error-runtime";
-import { createPluginRuntimeMock } from "o/plugin-sdk/plugin-test-runtime";
-import { withServer } from "o/plugin-sdk/test-env";
+import type { ChannelOutboundContext } from "aurotrone/plugin-sdk/channel-contract";
+import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createAsyncGate as createPause } from "../../test-support/async-gate.test-support.js";
 import { matrixPlugin } from "./channel.js";

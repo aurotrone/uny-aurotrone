@@ -9,7 +9,7 @@ import {
 } from "../config/config.js";
 import { createConfigIO } from "../config/io.factory.js";
 import { transformConfigFileWithRetry } from "../config/mutate.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { composeConfigWriteAssertions } from "../config/write-authority.js";
 import { withConfigWriteLock } from "../config/write-lock.js";
 import { parseAuroHubPluginSpec } from "../infra/aurohub-spec.js";
@@ -87,7 +87,7 @@ export type PreparedPluginUninstall = {
   channelIds: string[] | undefined;
   mcpOAuthEndpoints: PluginMcpOAuthEndpoint[];
   plan: Extract<ReturnType<typeof planPluginUninstall>, { ok: true }>;
-  planForConfig: (config: OConfig) => ReturnType<typeof planPluginUninstall>;
+  planForConfig: (config: AurotroneConfig) => ReturnType<typeof planPluginUninstall>;
 };
 
 type PluginUninstallOutcome = Pick<
@@ -213,7 +213,7 @@ export async function preparePluginUninstall(
     (id) => plugins.find((entry) => entry.id === id)?.source ?? [],
   );
   const extensionsDir = resolveDefaultPluginExtensionsDir(cli ? undefined : env);
-  const planForConfig = (source: OConfig) =>
+  const planForConfig = (source: AurotroneConfig) =>
     planPluginUninstall(
       recordPluginPackageUninstallPlan(
         {

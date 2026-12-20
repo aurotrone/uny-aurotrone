@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import path from "node:path";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { Value } from "typebox/value";
 import { afterAll, expect, it, vi, type Mock } from "vitest";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
@@ -12,7 +12,7 @@ import { registerSessionsSpawnAccessProgramTests } from "./sessions-spawn-tool.a
 import type { createSessionsSpawnTool as SpawnToolFactory } from "./sessions-spawn-tool.js";
 
 const requireRecord = createRequireRecord("record", "expected-label");
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-spawn-guidance-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-spawn-guidance-");
 
 export function registerSessionsSpawnInputTests({
   createTool,

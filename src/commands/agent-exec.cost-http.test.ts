@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withServer } from "o/plugin-sdk/test-env";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import "../test-utils/prepare-compiled-subprocesses.js";
@@ -11,8 +11,8 @@ import {
   getRuntimeConfigSourceSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/io.js";
-import { closeOAgentDatabasesAsync } from "../state/o-agent-db-lifecycle.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db-lifecycle.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { agentExecCommand } from "./agent-exec.js";
 import { createTestRuntime } from "./test-runtime-config-helpers.js";
@@ -20,8 +20,8 @@ import { createTestRuntime } from "./test-runtime-config-helpers.js";
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     clearRuntimeConfigSnapshot();
-    await closeOAgentDatabasesAsync();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneAgentDatabasesAsync();
+    await closeAurotroneStateDatabaseAsync();
     cleanup();
   }),
 );
@@ -29,7 +29,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
 it.each(["pinned", "ambient", "snapshot", "override"] as const)(
   "distinguishes unpriced, free, and paid runs from %s config in exec JSON",
   async (mode) => {
-    const root = tempDirs.make("o-agent-exec-cost-http-");
+    const root = tempDirs.make("aurotrone-agent-exec-cost-http-");
     const configPath = path.join(root, "aurotrone.json");
     const model = "cost-fixture/test-model";
     await withServer(

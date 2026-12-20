@@ -5,7 +5,7 @@ import path from "node:path";
 import { PerformanceObserver } from "node:perf_hooks";
 import { setImmediate as nextTurn } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
 import type { RegistrySnapshot } from "../../extensions/knowledge/src/store-registry.js";
 import { storesRevision } from "../../extensions/knowledge/src/store-revisions.js";
 import { parsePolicy } from "../../extensions/knowledge/src/stores-config.js";
@@ -31,7 +31,7 @@ assert(Number.isSafeInteger(iterations) && iterations >= 5 && iterations % 5 ===
 assert(global.gc, "Run with --expose-gc");
 
 const stores = new Stores(
-  { runtime: {} as OPluginApi["runtime"] },
+  { runtime: {} as AurotronePluginApi["runtime"] },
   parsePolicy(undefined),
   () => {},
 );

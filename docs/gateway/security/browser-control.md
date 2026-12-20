@@ -22,7 +22,7 @@ Enabling browser control gives the model a real browser. If that profile already
 - If Chrome MCP cannot identify an empty text box or a field showing password bullets, the snapshot stops. An empty text box could be a password input. Retry while the password is hidden so Aurotrone can mark the input before you reveal it. When the input is known but only bullets are available, Aurotrone hides names and descriptions across the capture. You can still use element refs.
 - If a field lookup fails, Aurotrone treats the value reported by the browser as sensitive. This can also hide an unrelated label that repeats the value.
 - On large forms, a snapshot can reach its comparison limit. Aurotrone hides any labels and descriptions it could not finish checking, including names in element refs. You can still act on the refs. Each snapshot starts with a fresh limit.
-- Snapshots mark observed password inputs with an empty `data-o-password` attribute so they stay masked if revealed. The page can block, see, remove, or copy the marker. A clone with the marker is masked too. A revealed password can still be readable if the page prevents marking, reveals it before inspection, or replaces the input without the marker. Masking reduces accidental exposure. Keep using a dedicated profile.
+- Snapshots mark observed password inputs with an empty `data-aurotrone-password` attribute so they stay masked if revealed. The page can block, see, remove, or copy the marker. A clone with the marker is masked too. A revealed password can still be readable if the page prevents marking, reveals it before inspection, or replaces the input without the marker. Masking reduces accidental exposure. Keep using a dedicated profile.
 - For remote gateways, "browser control" is equivalent to "operator access" to whatever that profile can reach.
 - Keep Gateway and node hosts tailnet-only; avoid exposing browser control ports to LAN or public internet.
 - Disable browser proxy routing when not needed (`gateway.nodes.browser.mode="off"`).
@@ -58,7 +58,7 @@ Enabling browser control gives the model a real browser. If that profile already
 Browser control is loopback-only; access flows through the Gateway's auth or node pairing.
 
 - The standalone loopback browser HTTP API uses **shared-secret auth only**:
-  gateway token bearer auth, `x-o-password`, or HTTP Basic auth with the
+  gateway token bearer auth, `x-aurotrone-password`, or HTTP Basic auth with the
   configured gateway password.
 - Tailscale Serve identity headers and `gateway.auth.mode: "trusted-proxy"` do
   **not** authenticate this API.
@@ -97,7 +97,7 @@ independently authorized native harness execution keeps its own authority.
 Any explicit `browser.ssrfPolicy`, including `{}`, disables this automatic
 exception. Restricted or sandboxed agents, remote browser targets, externally
 managed profiles, and browsers reached through a tunnel do not qualify. A live
-O-owned process is required; a loopback CDP address alone is insufficient.
+Aurotrone-owned process is required; a loopback CDP address alone is insufficient.
 Playwright is also required.
 
 The exception lasts for one tool invocation. Aurotrone checks its authority again

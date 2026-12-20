@@ -161,7 +161,7 @@ class LockTests(unittest.TestCase):
             shutil.copyfile(ROOT/'scripts'/'lib'/name,library/name)
         shutil.copyfile(ROOT/'scripts'/'windows-cmd-helpers.mjs',
                         self.sources.parent/'windows-cmd-helpers.mjs')
-        self.ref = 'refs/o/pr-operation-locks/42'
+        self.ref = 'refs/aurotrone/pr-operation-locks/42'
 
     def git(self, *args, **kwargs):
         return subprocess.check_output([GIT, '-C', str(self.repo), *args], text=True, env=self.env,
@@ -190,7 +190,7 @@ class LockTests(unittest.TestCase):
         return p
 
     def supervise_anchor(self, body, handoff='valid'):
-        anchor = self.root/'o-pr-anchor-v3.fixture'
+        anchor = self.root/'aurotrone-pr-anchor-v3.fixture'
         anchor.mkdir(mode=0o700)
         shutil.copytree(self.sources.parent, anchor/'scripts')
         script = anchor/'scripts'/'pr'
@@ -256,7 +256,7 @@ class LockTests(unittest.TestCase):
                 self.complete(self.supervise('acquire_pr_operation_lock 42'), 0)
                 self.assertFalse(intercepted.exists())
                 self.assertFalse(self.exists())
-                self.assertFalse(list(self.root.glob('o-pr-lock-release-*')))
+                self.assertFalse(list(self.root.glob('aurotrone-pr-lock-release-*')))
 
     def test_anchor_cleanup_after_clean_completion_preserves_dependency_target(self):
         p, anchor, outside = self.supervise_anchor('acquire_pr_operation_lock 42')
@@ -334,7 +334,7 @@ class LockTests(unittest.TestCase):
         self.assertTrue(self.exists()); old=self.git('rev-parse',self.ref)
         successor=self.git('hash-object','-w','--stdin',input='successor fixture\n')
         self.git('update-ref',self.ref,successor,old)
-        released=self.shell('PR_OPERATION_LOCK_REF=refs/o/pr-operation-locks/42; PR_OPERATION_LOCK_OWNER_OID="$3"; release_pr_operation_lock',old)
+        released=self.shell('PR_OPERATION_LOCK_REF=refs/aurotrone/pr-operation-locks/42; PR_OPERATION_LOCK_OWNER_OID="$3"; release_pr_operation_lock',old)
         self.assertEqual(released.returncode,0,released.stderr)
         self.assertEqual(self.git('rev-parse',self.ref),successor)
         r=self.shell('recover_pr_operation_lock 42 "$3" --confirmed-no-running-tools',old)
@@ -349,11 +349,11 @@ class LockTests(unittest.TestCase):
 
         body = 'acquire_pr_operation_lock 42\nrm -rf -- "'+str(self.sources)+'"'
         if sys.platform == 'darwin':
-            body += '\nfor provider in "$TMPDIR"/o-pr-lock-release-*/darwin-process-identity.py; do python3 -I -B "$provider" identity "$$"; done'
+            body += '\nfor provider in "$TMPDIR"/aurotrone-pr-lock-release-*/darwin-process-identity.py; do python3 -I -B "$provider" identity "$$"; done'
         self.complete(self.supervise(body, sandbox=sys.platform == 'darwin'),0)
         self.assertFalse(self.sources.exists())
         self.assertFalse(self.exists())
-        self.assertFalse(list(self.root.glob('o-pr-lock-release-*')))
+        self.assertFalse(list(self.root.glob('aurotrone-pr-lock-release-*')))
 
     def test_absent_completion_marker_does_not_release(self):
         p = self.supervise('acquire_pr_operation_lock 42\ntrap - EXIT\nexit 0')

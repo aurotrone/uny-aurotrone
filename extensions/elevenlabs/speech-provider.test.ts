@@ -1,12 +1,12 @@
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
 import { afterAll, afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { createSpeechDirectivePolicy } from "../test-support/speech-directive-policy.test-support.js";
 import { isValidElevenLabsVoiceId } from "./shared.js";
 import { buildElevenLabsSpeechProvider } from "./speech-provider-factory.js";
 
 const fetchMock = vi.hoisted(() =>
-  vi.fn<typeof import("o/plugin-sdk/ssrf-runtime").fetchWithSsrFGuard>(),
+  vi.fn<typeof import("aurotrone/plugin-sdk/ssrf-runtime").fetchWithSsrFGuard>(),
 );
 
 vi.mock("./config-api.js", () => ({
@@ -14,8 +14,8 @@ vi.mock("./config-api.js", () => ({
 }));
 
 // mock-isolation: Synthesis uses fixture-owned transport and never performs external requests.
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
   fetchWithSsrFGuard: fetchMock,
 }));
 
@@ -54,7 +54,7 @@ describe("elevenlabs speech provider", () => {
   });
 
   afterAll(() => {
-    vi.doUnmock("o/plugin-sdk/ssrf-runtime");
+    vi.doUnmock("aurotrone/plugin-sdk/ssrf-runtime");
     vi.resetModules();
   });
 

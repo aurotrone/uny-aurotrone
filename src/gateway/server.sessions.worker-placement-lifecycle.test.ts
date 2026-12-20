@@ -1,7 +1,7 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { beginSessionEffect } from "../sessions/session-controller.lifecycle.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { disposeSessionReadContexts } from "./server-methods/sessions-read-cache.test-support.js";
 import {
@@ -112,7 +112,7 @@ async function seededWorkerHarness(
 ) {
   const session = await seedSession(REQUEST.sessionKey, REQUEST.sessionId, false, overrides);
   const { placementStore } = await loadTrackedWorkerEnvironmentStartupState();
-  const harness = await createHarness(openOStateDatabase(), placementStore, options);
+  const harness = await createHarness(openAurotroneStateDatabase(), placementStore, options);
   return { ...session, placementStore, harness };
 }
 

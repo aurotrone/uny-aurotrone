@@ -6,7 +6,7 @@ import {
   type OnboardingRecommendationsRecord,
   type OnboardingRecommendationsStore,
 } from "../state/onboarding-recommendations.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   acknowledgeOnboardRecommendationsCommand,
   onboardRecommendationsCommand,
@@ -77,7 +77,7 @@ describe("onboard recommendations read selection", () => {
   ])(
     "rejects invalid selector '$agent' without changing the default offer",
     async ({ agent, error, kind }) => {
-      await withOTestState({ label: "recommendation-agent-selection" }, async (state) => {
+      await withAurotroneTestState({ label: "recommendation-agent-selection" }, async (state) => {
         await state.writeConfig({
           agents: { entries: { writer: { workspace: state.workspaceDir } } },
         });

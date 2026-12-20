@@ -792,7 +792,7 @@ describe("embedded desktop panel presentation", () => {
 
   it("keeps a hidden embedded mount dormant even when the standalone dock was open", async () => {
     localStorage.setItem(
-      "o.desktopPanel",
+      "aurotrone.desktopPanel",
       JSON.stringify({ open: true, dock: "right", height: 420, width: 560 }),
     );
     const request = vi.fn(async () => ({ environments: [desktopEnvironment] }));

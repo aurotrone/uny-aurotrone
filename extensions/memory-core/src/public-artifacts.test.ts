@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
-import { resetPluginStateStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterAll, afterEach, expect, it, vi } from "vitest";
 import plugin from "../index.js";
 
@@ -13,7 +13,7 @@ afterEach(() => {
   resetPluginStateStoreForTests();
   vi.unstubAllEnvs();
 });
-const registerMemoryCapability = vi.fn<OPluginApi["registerMemoryCapability"]>();
+const registerMemoryCapability = vi.fn<AurotronePluginApi["registerMemoryCapability"]>();
 plugin.register(createTestPluginApi({ id: "memory-core", registerMemoryCapability }));
 const publicArtifacts = registerMemoryCapability.mock.calls[0]?.[0].publicArtifacts;
 assert(publicArtifacts, "expected memory-core to register public artifacts");

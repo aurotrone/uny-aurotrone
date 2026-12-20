@@ -7,7 +7,7 @@ export type ResponsesRequestLifecycle = {
   settle(): Promise<void>;
 };
 
-const lifecycleKey = Symbol("o.responsesRequestLifecycle");
+const lifecycleKey = Symbol("aurotrone.responsesRequestLifecycle");
 
 export const responsesRequestLifecycle = {
   set(options: object, lifecycle: ResponsesRequestLifecycle): void {

@@ -1,8 +1,8 @@
 import {
   buildMentionRegexes,
   normalizeMentionText,
-} from "o/plugin-sdk/channel-mention-gating";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/channel-mention-gating";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { getMentionIdentities, getSelfIdentity, identitiesOverlap } from "../identity.js";
 import type { AdmittedWebInboundMessage } from "../inbound/types.js";
 import { normalizeWhatsAppIngressPhone } from "../phone-identity.js";
@@ -15,7 +15,7 @@ export type MentionConfig = {
 };
 
 export function buildMentionConfig(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId?: string,
   options?: Parameters<typeof buildMentionRegexes>[2],
 ): MentionConfig {

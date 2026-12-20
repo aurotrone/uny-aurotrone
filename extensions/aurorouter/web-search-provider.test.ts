@@ -1,9 +1,9 @@
 import { once } from "node:events";
 import { createServer } from "node:http";
 import { buffer } from "node:stream/consumers";
-import { createCapturedPluginRegistration } from "o/plugin-sdk/plugin-test-runtime";
-import * as authRuntime from "o/plugin-sdk/provider-auth-runtime";
-import { acquireTestPortBlock, useIsolatedStateGuard } from "o/plugin-sdk/test-env";
+import { createCapturedPluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import * as authRuntime from "aurotrone/plugin-sdk/provider-auth-runtime";
+import { acquireTestPortBlock, useIsolatedStateGuard } from "aurotrone/plugin-sdk/test-env";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import plugin from "./index.js";
 

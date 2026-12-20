@@ -4,11 +4,11 @@ import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import * as configModule from "../../../config/config.js";
 import { hashConfigRaw } from "../../../config/io.read-helpers.js";
-import * as temporaryState from "../../../infra/tmp-o-dir.js";
+import * as temporaryState from "../../../infra/tmp-aurotrone-dir.js";
 import { captureUpdateDoctorConfigWrites } from "../../../infra/update-doctor-result.js";
 import { resolveManagedUpdateLeaseDatabasePath } from "../../../infra/update-managed-service-handoff-lease.js";
 import { withEnvAsync } from "../../../test-utils/env.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import {
   assertInstalledPluginIdRecoveryCurrent,
   recoverInstalledPluginConfigIds,
@@ -27,7 +27,7 @@ const recoveryState = {
 it.each(["repaired", "not-repaired", "different-root", "record-drift"] as const)(
   "keeps the commit fence after %s",
   (scenario) =>
-    withOTestState(recoveryState, async (state) => {
+    withAurotroneTestState(recoveryState, async (state) => {
       const cfg = {
         plugins: { entries: { qqbot: { enabled: false, config: { authored: true } } } },
       };
@@ -40,7 +40,7 @@ it.each(["repaired", "not-repaired", "different-root", "record-drift"] as const)
       });
       const result = await recoverInstalledPluginConfigIds(planned.config, state.env, {
         previousRecovery: planned.recovery,
-        repairedPluginIds: scenario === "not-repaired" ? [] : ["o-qqbot"],
+        repairedPluginIds: scenario === "not-repaired" ? [] : ["aurotrone-qqbot"],
         records: scenario === "record-drift" ? {} : repaired.records,
       });
       expect(result.config).toEqual(planned.config);
@@ -52,7 +52,7 @@ it.each(["repaired", "not-repaired", "different-root", "record-drift"] as const)
         return;
       }
       await expect(validate()).resolves.toBeUndefined();
-      await fs.appendFile(path.join(repaired.root, "o.plugin.json"), "\n");
+      await fs.appendFile(path.join(repaired.root, "aurotrone.plugin.json"), "\n");
       await expect(validate()).rejects.toThrow("Plugin ownership changed");
     }),
 );
@@ -65,7 +65,7 @@ vi.mock("../../../plugins/official-external-plugin-catalog.js", async (importOri
     resolveOfficialExternalPluginLegacyIds: (
       entry: Parameters<typeof actual.resolveOfficialExternalPluginLegacyIds>[0],
     ) =>
-      actual.resolveOfficialExternalPluginId(entry) === "o-qqbot"
+      actual.resolveOfficialExternalPluginId(entry) === "aurotrone-qqbot"
         ? ["qqbot"]
         : actual.resolveOfficialExternalPluginLegacyIds(entry),
   };
@@ -73,11 +73,11 @@ vi.mock("../../../plugins/official-external-plugin-catalog.js", async (importOri
 
 let handoffRoot: string;
 beforeEach(async () => {
-  handoffRoot = await fs.mkdtemp(path.join(os.tmpdir(), "o-plugin-id-recovery-"));
+  handoffRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-plugin-id-recovery-"));
   await fs.chmod(handoffRoot, 0o700);
   const databasePath = path.join(handoffRoot, "managed-update-handoffs.sqlite");
   await fs.writeFile(databasePath, "", { mode: 0o600 });
-  vi.spyOn(temporaryState, "resolvePreferredOTmpDir").mockReturnValue(handoffRoot);
+  vi.spyOn(temporaryState, "resolvePreferredAurotroneTmpDir").mockReturnValue(handoffRoot);
   expect(resolveManagedUpdateLeaseDatabasePath()).toBe(databasePath);
 });
 afterEach(async () => {
@@ -98,7 +98,7 @@ it.each([
   const { prepareDoctorContext } = await import("../../doctor-config-flow.test-support.js");
   const { runWriteConfigHealth } =
     await import("../../../flows/doctor-health-contribution-runners.config.js");
-  await withOTestState(
+  await withAurotroneTestState(
     {
       ...recoveryState,
       env: {
@@ -142,7 +142,7 @@ it.each([
           if (scenario === "include-drift") {
             await fs.appendFile(leaf, "\n");
           } else if (scenario === "owner-drift") {
-            await fs.appendFile(path.join(owner.root, "o.plugin.json"), "\n");
+            await fs.appendFile(path.join(owner.root, "aurotrone.plugin.json"), "\n");
           }
         }
         return result;
@@ -181,9 +181,9 @@ it.each([
         }
         expect(await readJson(leaf)).toEqual({
           ...plugins,
-          entries: { "o-qqbot": plugins.entries.qqbot },
-          allow: ["o-qqbot"],
-          deny: ["o-qqbot"],
+          entries: { "aurotrone-qqbot": plugins.entries.qqbot },
+          allow: ["aurotrone-qqbot"],
+          deny: ["aurotrone-qqbot"],
         });
         await expectFile(leaf + ".bak", leafRaw);
         expect(ctx.configResultWriteCommitted).toBe(true);
@@ -205,7 +205,7 @@ it("persists the early disabled alias after Doctor repairs the same owner", asyn
   const { runInitialConfigWriteHealth } =
     await import("../../../flows/doctor-health-contribution-runners.config.js");
   const installRepair = await import("./missing-configured-plugin-install.js");
-  await withOTestState(recoveryState, async (state) => {
+  await withAurotroneTestState(recoveryState, async (state) => {
     const cfg = {
       gateway: { mode: "local" as const },
       plugins: { enabled: false, entries: { qqbot: { enabled: false } } },
@@ -221,16 +221,16 @@ it("persists the early disabled alias after Doctor repairs the same owner", asyn
     let repairRan = false;
     vi.spyOn(installRepair, "repairMissingConfiguredPluginInstalls").mockImplementation(
       async ({ cfg: candidate }) => {
-        if (!candidate.plugins?.entries?.["o-qqbot"]) {
+        if (!candidate.plugins?.entries?.["aurotrone-qqbot"]) {
           return unchanged();
         }
         repairRan = true;
-        expect(candidate.plugins?.entries?.["o-qqbot"]?.enabled).toBe(false);
+        expect(candidate.plugins?.entries?.["aurotrone-qqbot"]?.enabled).toBe(false);
         const owner = await seedRecoveryOwner(state, candidate, { version: "2.0.3" });
         return {
           ...unchanged(),
           records: owner.records,
-          repairedPluginIds: ["o-qqbot"],
+          repairedPluginIds: ["aurotrone-qqbot"],
           pluginInventoryChanged: true,
         };
       },
@@ -239,7 +239,7 @@ it("persists the early disabled alias after Doctor repairs the same owner", asyn
     expect(repairRan).toBe(true);
     await runInitialConfigWriteHealth(ctx);
     const saved = await readJson(state.configPath);
-    expect(saved.plugins.entries).toEqual({ "o-qqbot": { enabled: false } });
+    expect(saved.plugins.entries).toEqual({ "aurotrone-qqbot": { enabled: false } });
     expect(ctx.configResultWriteCommitted).toBe(true);
   });
 });

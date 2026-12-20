@@ -10,7 +10,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 it.skipIf(process.platform !== "linux")(
   "disables agent and descendant cores without changing Gateway helper limits or argv0",
   async () => {
-    const directory = tempDirs.make("o-core-limit-");
+    const directory = tempDirs.make("aurotrone-core-limit-");
     const source = `
       import { readFileSync } from "node:fs";
       ${await serviceChildHostTransportPrelude(directory)}

@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 import * as runtimeConfig from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withPluginRuntimeGatewayRequestScope } from "../plugins/runtime/gateway-request-scope.js";
 import type { GatewayRequestContext } from "./server-methods/types.js";
 import { TerminalSessionManager } from "./terminal/session-manager.js";
@@ -25,7 +25,7 @@ it("preserves exact-session terminal controls while applying configured executio
   const inScope = <T>(run: () => T) =>
     withPluginRuntimeGatewayRequestScope({ context, isWebchatConnect: () => false }, run);
 
-  const cfg: OConfig = { tools: { allow: ["terminal"], exec: { mode: "deny" } } };
+  const cfg: AurotroneConfig = { tools: { allow: ["terminal"], exec: { mode: "deny" } } };
   runtimeConfig.setRuntimeConfigSnapshot(cfg);
   try {
     const result = await inScope(() =>

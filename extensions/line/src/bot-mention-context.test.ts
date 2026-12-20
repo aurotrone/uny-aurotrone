@@ -1,8 +1,8 @@
 import type { webhook } from "@line/bot-sdk";
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { withTempHome } from "o/plugin-sdk/test-env";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { withTempHome } from "aurotrone/plugin-sdk/test-env";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ResolvedLineAccount } from "./types.js";
 
@@ -137,7 +137,7 @@ describe("LINE admission facts on the dispatched turn", () => {
           groups: { "*": { requireMention: testCase.requireMention ?? true } },
         },
       };
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         channels: {
           line: account.config,
           defaults: { implicitMentions: { quotedBot: testCase.quotedBot } },

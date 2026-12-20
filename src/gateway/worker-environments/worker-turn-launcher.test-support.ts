@@ -16,19 +16,19 @@ import {
 } from "../../config/sessions/session-accessor.sqlite-scope.js";
 import { resetAgentEventsForTest } from "../../infra/agent-events.js";
 import { waitForSessionRunEnd } from "../../sessions/session-controller.native-runtime.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseByPathAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  type OStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseByPathAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  type AurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { createCommandResult } from "../../test-utils/npm-spec-install-test-helpers.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import type { WorkerComputerLaunchDescriptor } from "../../worker/launch-descriptor.js";
 import { resolveGatewaySessionStoreTargetInWorker } from "../session-utils-store-worker.js";
 import { resolveCanonicalSessionEntryFromStoreKeys } from "../session-utils-store.js";
@@ -84,20 +84,20 @@ export const reconcileUnchangedLocalWorkspace: WorkerTunnelHandle["reconcileWork
   };
 };
 
-let testState: OTestState;
-export let database: OStateDatabase;
+let testState: AurotroneTestState;
+export let database: AurotroneStateDatabase;
 export let root: string;
 export let placements: WorkerSessionPlacementStore;
 export let sessionFile: string;
 export let sessionTarget: WorkerSessionPlacementIdentity & { storePath: string };
 
 export async function setupWorkerTurnLauncherTest(): Promise<void> {
-  testState = await createOTestState({
+  testState = await createAurotroneTestState({
     label: "worker-turn",
     layout: "state-only",
   });
   root = testState.root;
-  database = openOStateDatabase({ env: testState.env });
+  database = openAurotroneStateDatabase({ env: testState.env });
   placements = createWorkerSessionPlacementStore({ database });
   sessionTarget = {
     agentId: "main",
@@ -127,11 +127,11 @@ export async function cleanupWorkerTurnLauncherTest(
   await waitForSessionRunEnd(SESSION_ID, null);
   clearRuntimeConfigSnapshot();
   if (options.reuseReadWorkers) {
-    await closeOStateDatabaseByPathAsync(database.path);
+    await closeAurotroneStateDatabaseByPathAsync(database.path);
   } else {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
   }
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   resetAgentEventsForTest();
   await testState.cleanup();
 }
@@ -229,14 +229,14 @@ export function workerTurnEnvironments(
 }
 
 export function readWorkerTurnTranscriptStorageRows() {
-  const transcriptDatabase = openOAgentDatabase(
+  const transcriptDatabase = openAurotroneAgentDatabase(
     toDatabaseOptions(resolveSqliteReadScope(sessionTarget)),
   );
   return readTranscriptStorageRows(transcriptDatabase, sessionTarget.sessionId);
 }
 
 export async function dispatchInitialWorkerPlacement(params: {
-  database: OStateDatabase;
+  database: AurotroneStateDatabase;
   placements: WorkerSessionPlacementStore;
   identity: WorkerSessionPlacementDispatchIdentity;
   workspace: string;
@@ -360,7 +360,7 @@ export function browserEnvironment(): WorkerTurnEnvironmentRecord {
       apps: [
         {
           id: "browser",
-          executablePath: "/usr/local/bin/o-worker-browser",
+          executablePath: "/usr/local/bin/aurotrone-worker-browser",
           cdpPort: 9222,
         },
       ],

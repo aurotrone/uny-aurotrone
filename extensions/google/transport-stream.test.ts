@@ -4,10 +4,10 @@ import os from "node:os";
 import path from "node:path";
 import { gzipSync } from "node:zlib";
 import { expectDefined } from "@aurotrone/normalization-core";
-import { toErrorObject as toLintErrorObject } from "o/plugin-sdk/error-runtime";
-import type { Model, ProviderContext } from "o/plugin-sdk/llm";
-import { onLlmRequestActivity } from "o/plugin-sdk/provider-stream-shared";
-import { withProviderAcceptanceObserver } from "o/plugin-sdk/provider-transport-runtime";
+import { toErrorObject as toLintErrorObject } from "aurotrone/plugin-sdk/error-runtime";
+import type { Model, ProviderContext } from "aurotrone/plugin-sdk/llm";
+import { onLlmRequestActivity } from "aurotrone/plugin-sdk/provider-stream-shared";
+import { withProviderAcceptanceObserver } from "aurotrone/plugin-sdk/provider-transport-runtime";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { listenOnLoopback } from "../test-support/hanging-loopback-server.js";
 import { resetGoogleVertexAdcState } from "./google-oauth.test-support.js";
@@ -31,7 +31,7 @@ const {
   };
 });
 
-vi.mock("o/plugin-sdk/provider-transport-runtime", async (importOriginal) => ({
+vi.mock("aurotrone/plugin-sdk/provider-transport-runtime", async (importOriginal) => ({
   ...(await importOriginal()),
   buildGuardedModelFetch: buildGuardedModelFetchMock,
 }));
@@ -46,7 +46,7 @@ let createGoogleVertexTransportStreamFn: typeof import("./transport-stream.js").
 let resolveGoogleVertexAuthorizedUserHeaders: typeof import("./vertex-adc.js").resolveGoogleVertexAuthorizedUserHeaders;
 
 const MODEL_PROVIDER_REQUEST_TRANSPORT_SYMBOL = Symbol.for(
-  "o.modelProviderRequestTransport",
+  "aurotrone.modelProviderRequestTransport",
 );
 
 function attachModelProviderRequestTransport<TModel extends object>(
@@ -155,7 +155,7 @@ async function useGoogleAuthorizedUserCredentials(
   refreshToken: string,
   quotaProjectId?: string,
 ) {
-  const tempDir = await mkdtemp(path.join(os.tmpdir(), `o-google-vertex-${label}-`));
+  const tempDir = await mkdtemp(path.join(os.tmpdir(), `aurotrone-google-vertex-${label}-`));
   const credentialsPath = path.join(tempDir, "application_default_credentials.json");
   await writeFile(
     credentialsPath,
@@ -173,7 +173,7 @@ async function useGoogleAuthorizedUserCredentials(
 }
 
 async function useGoogleAuthLibraryCredentials(label: string, token?: string): Promise<void> {
-  const tempDir = await mkdtemp(path.join(os.tmpdir(), `o-google-vertex-${label}-`));
+  const tempDir = await mkdtemp(path.join(os.tmpdir(), `aurotrone-google-vertex-${label}-`));
   vi.stubEnv("GOOGLE_APPLICATION_CREDENTIALS", "");
   vi.stubEnv("CLOUDSDK_CONFIG", "");
   vi.stubEnv("HOME", path.join(tempDir, "home"));
@@ -455,7 +455,7 @@ describe("google transport stream", () => {
   });
 
   afterAll(() => {
-    vi.doUnmock("o/plugin-sdk/provider-transport-runtime");
+    vi.doUnmock("aurotrone/plugin-sdk/provider-transport-runtime");
     vi.doUnmock("google-auth-library");
     vi.resetModules();
   });
@@ -538,14 +538,14 @@ describe("google transport stream", () => {
       },
     },
     {
-      name: "Gemini 3 automatic thinking",
+      name: "Gemini 3 legacy adaptive degrades to MEDIUM",
       id: "gemini-3.1-pro-preview",
       reasoning: "adaptive",
       maxTokens: 64,
       cap: 8192,
       expected: {
         maxOutputTokens: 64,
-        thinkingConfig: { includeThoughts: true },
+        thinkingConfig: { includeThoughts: true, thinkingLevel: "MEDIUM" },
       },
     },
     {
@@ -2100,7 +2100,7 @@ describe("google transport stream", () => {
   );
 
   it("never refreshes stale home ADC when the selected Cloud SDK directory has no credentials", async () => {
-    const tempDir = await mkdtemp(path.join(os.tmpdir(), "o-google-vertex-stale-home-"));
+    const tempDir = await mkdtemp(path.join(os.tmpdir(), "aurotrone-google-vertex-stale-home-"));
     const homeCredentialsDir = path.join(tempDir, "home", ".config", "gcloud");
     await mkdir(homeCredentialsDir, { recursive: true });
     await writeFile(
@@ -2131,7 +2131,7 @@ describe("google transport stream", () => {
   });
 
   it("bounds Google Vertex ADC files before google-auth-library reads them", async () => {
-    const tempDir = await mkdtemp(path.join(os.tmpdir(), "o-google-vertex-adc-file-"));
+    const tempDir = await mkdtemp(path.join(os.tmpdir(), "aurotrone-google-vertex-adc-file-"));
     const credentialsPath = path.join(tempDir, "application_default_credentials.json");
     const credentials = {
       type: "service_account",
@@ -2252,7 +2252,7 @@ describe("google transport stream", () => {
         );
       } else if (credentialType === "service_account") {
         const tempDir = await mkdtemp(
-          path.join(os.tmpdir(), "o-google-vertex-quota-service-"),
+          path.join(os.tmpdir(), "aurotrone-google-vertex-quota-service-"),
         );
         const credentialsPath = path.join(tempDir, "application_default_credentials.json");
         await writeFile(
@@ -2268,7 +2268,7 @@ describe("google transport stream", () => {
         googleAuthGetAccessTokenMock.mockResolvedValueOnce("fixture-vertex-token");
       } else {
         const tempDir = await mkdtemp(
-          path.join(os.tmpdir(), "o-google-vertex-quota-metadata-"),
+          path.join(os.tmpdir(), "aurotrone-google-vertex-quota-metadata-"),
         );
         vi.stubEnv("GOOGLE_APPLICATION_CREDENTIALS", "");
         vi.stubEnv("HOME", path.join(tempDir, "home"));
@@ -2396,7 +2396,7 @@ describe("google transport stream", () => {
   });
 
   it("refreshes authorized_user ADC from the Windows APPDATA fallback for Google Vertex requests", async () => {
-    const tempDir = await mkdtemp(path.join(os.tmpdir(), "o-google-vertex-appdata-adc-"));
+    const tempDir = await mkdtemp(path.join(os.tmpdir(), "aurotrone-google-vertex-appdata-adc-"));
     const homeDir = path.join(tempDir, "home");
     const appDataDir = path.join(tempDir, "AppData", "Roaming");
     const fallbackDir = path.join(appDataDir, "gcloud");
@@ -2442,7 +2442,7 @@ describe("google transport stream", () => {
     {
       name: "treats the Google transport alias as the same route for signature replay",
       modelId: "gemini-3.1-pro-preview",
-      api: "o-google-generative-ai-transport",
+      api: "aurotrone-google-generative-ai-transport",
       signature: "Y2FsbF9zaWdfYWxpYXNfMQ==",
       messages: [
         googleToolCallAssistantTurn({ thoughtSignature: "Y2FsbF9zaWdfYWxpYXNfMQ==" }),
@@ -2490,8 +2490,8 @@ describe("google transport stream", () => {
         id: "gemini-3.1-pro-preview",
         name: "Gemini 3.1 Pro Preview",
       }),
-      api: "o-google-generative-ai-transport",
-    } as Model<"o-google-generative-ai-transport">;
+      api: "aurotrone-google-generative-ai-transport",
+    } as Model<"aurotrone-google-generative-ai-transport">;
 
     const params = buildGoogleGenerativeAiParams(model, {
       messages: [

@@ -11,8 +11,8 @@ import {
   type ResetRequest,
   type ResetEvidence,
   type IrohEndpointKey,
-} from "../../../packages/o-id-protocol/src/index.js";
-import { matchesOIdJob } from "../../cron/service/o-id-impact.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
+import { matchesAurotroneIdJob } from "../../cron/service/aurotrone-id-impact.js";
 import type {
   ClientTrust,
   DeliveryHead as Head,
@@ -69,7 +69,7 @@ function impact(trust: ClientTrust, source: ResetSource, cron: ResetScheduler, i
   const listing = source.publication?.inputs(trust.binding);
   const { auroId, generation } = trust.binding;
   const lineage = { v: 2, auroId, generation } as const;
-  const counts = cron.AurotroneIdResetImpact?.(lineage);
+  const counts = cron.openAuroIdResetImpact?.(lineage);
   const jobs = cron.getLoadedJobs?.();
   const storeKey = cron.getStoreKey?.();
   requireCurrent(
@@ -78,11 +78,11 @@ function impact(trust: ClientTrust, source: ResetSource, cron: ResetScheduler, i
       counts &&
       jobs &&
       storeKey &&
-      cron.suspendOIdJobs &&
+      cron.suspendAurotroneIdJobs &&
       cron.prepareStoreKey,
   );
   const affected = jobs
-    .filter((job) => matchesOIdJob(job, lineage))
+    .filter((job) => matchesAurotroneIdJob(job, lineage))
     .map(({ id, updatedAtMs, enabled }) => ({ id, updatedAtMs, enabled }));
   const { inviteIds, approvalIds, sessionIds } = inputs;
   requireCurrent(

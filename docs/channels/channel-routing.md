@@ -189,7 +189,7 @@ Example:
 Runtime session rows and transcripts live in each agent's SQLite database under
 the state directory (default `~/.aurotrone`):
 
-- `~/.aurotrone/agents/<agentId>/agent/o-agent.sqlite`
+- `~/.aurotrone/agents/<agentId>/agent/aurotrone-agent.sqlite`
 
 Older installs may have legacy transcript JSONL files and a `sessions.json` row
 store under `~/.aurotrone/agents/<agentId>/sessions/`. To import that history into
@@ -208,7 +208,7 @@ migration input or an explicit offline-maintenance target.
 Gateway session discovery can include on-disk stores under the default `agents/`
 root and templated `session.store` roots that use the
 `agents/<agentId>/sessions/sessions.json` layout. It recognizes the corresponding
-`agent/o-agent.sqlite` database without requiring a legacy `sessions.json`
+`agent/aurotrone-agent.sqlite` database without requiring a legacy `sessions.json`
 file. Discovered store files must be regular files within the resolved agent
 root; symlinked store files and out-of-root paths are ignored.
 

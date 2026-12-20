@@ -2,8 +2,8 @@ import { BroadcastChannel } from "node:worker_threads";
 import { DEFAULT_CRON_MAX_CONCURRENT_RUNS } from "../../config/cron-limits.js";
 import { deferSqlitePostCommitPublication } from "../../infra/sqlite-post-commit.js";
 import { getSqliteWorkerStateContext } from "../../infra/sqlite-worker-state-context.js";
-import type { OStateDatabase } from "../../state/o-state-db-contract.js";
-import { runOStateWriteTransaction } from "../../state/o-state-db.js";
+import type { AurotroneStateDatabase } from "../../state/aurotrone-state-db-contract.js";
+import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
 import { tryResolveCronJobEffectiveAgentId } from "../agent-id.js";
 import { resolveCronJobConfigRevision } from "../config-revision.js";
 import {
@@ -91,7 +91,7 @@ function emptyResult(): CronSchedulerResult {
   };
 }
 
-function readJobs(database: OStateDatabase, storeKey: string): CronJob[] {
+function readJobs(database: AurotroneStateDatabase, storeKey: string): CronJob[] {
   return loadedCronStoreFromRows(
     loadCronRows(database.db, storeKey, undefined, { includeGrantDefinitionProjection: true }),
   ).store.jobs;
@@ -116,7 +116,7 @@ function waitsForStartupBatch(actor: SchedulerActor, job: CronJob): boolean {
 }
 
 export function settleCronStartupBatchInWorker(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   storeKey: string,
   nowMs: number,
 ): CronSchedulerResult {
@@ -135,7 +135,7 @@ export function settleCronStartupBatchInWorker(
   const state: CronJobPolicyContext = {
     deps: { nowMs: () => nowMs, log: createCronMutationLogger(result.logs) },
   };
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     ({ db }) => {
       const jobs = loadedCronStoreFromRows(
         loadCronRows(db, storeKey, new Set(batch.overflow.keys())),
@@ -275,7 +275,7 @@ function isAgentWork(job: CronJob): boolean {
 }
 
 function boundedCatchup(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   actor: SchedulerActor,
   storeKey: string,
   snapshot: CronSchedulerSnapshot,
@@ -299,7 +299,7 @@ function boundedCatchup(
     config.startupDeferredMissedAgentJobDelayMs ??
       DEFAULT_STARTUP_DEFERRED_MISSED_AGENT_JOB_DELAY_MS,
   );
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     ({ db }) => {
       const active = listActiveCronRunReceiptJobIdsInDatabase(db, storeKey);
       const skipped = new Set(options?.skipJobIds);
@@ -441,7 +441,7 @@ function boundedCatchup(
 }
 
 export function runCronSchedulerInWorker(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   command: {
     [Type in "cron.schedulerStart" | "cron.schedulerTick" | "cron.schedulerRefresh"]: {
       type: Type;

@@ -8,10 +8,10 @@ import {
 } from "../../infra/database-engine/mixed-agent.conformance.test-support.js";
 import * as workerAdmission from "../../infra/sqlite-worker-operation-admission.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../../state/o-state-db.js";
-import { acquireOStateLeaseInTransaction } from "../../state/o-state-lease-store.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../../state/aurotrone-state-db.js";
+import { acquireAurotroneStateLeaseInTransaction } from "../../state/aurotrone-state-lease-store.js";
 import {
   WORKTREE_CAPACITY_RESERVATION_SCOPE,
   WORKTREE_MUTATION_LEASE_SCOPE,
@@ -51,14 +51,14 @@ describe.skipIf(!mixedAgentConnection)("PostgreSQL worktree capacity reservation
   it("admits and renews only the current owner capacity reservation", () =>
     withEngineStoreAdmission(() => {
       const options = { env: process.env };
-      const database = openOStateDatabase(options);
+      const database = openAurotroneStateDatabase(options);
       const lease = {
         scope: WORKTREE_MUTATION_LEASE_SCOPE,
         key: "capacity-test",
         owner: "mutation-owner",
       };
-      runOStateWriteTransaction(
-        ({ db }) => acquireOStateLeaseInTransaction(db, lease, 60_000),
+      runAurotroneStateWriteTransaction(
+        ({ db }) => acquireAurotroneStateLeaseInTransaction(db, lease, 60_000),
         { ...options, database },
       );
       const input = {

@@ -8,12 +8,12 @@ import {
   openEngineStore,
   withEngineStoreAdmission,
   type EngineConnection,
-} from "o/plugin-sdk/database-engine-worker-runtime";
+} from "aurotrone/plugin-sdk/database-engine-worker-runtime";
 import {
   encodeMemoryEmbedding,
   isPostgresSqlConnection,
-} from "o/plugin-sdk/memory-core-host-engine-storage";
-import { openNodeSqliteDatabase } from "o/plugin-sdk/sqlite-worker-runtime";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import { openNodeSqliteDatabase } from "aurotrone/plugin-sdk/sqlite-worker-runtime";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { recordMemorySessionTombstonesInDatabase } from "../memory-session-tombstones.js";
 import { MemoryIndexDatabase } from "./manager-database-context.js";
@@ -30,7 +30,7 @@ import { readMemoryDatabaseFacts } from "./manager-retrieval-read.js";
 import { memoryTextSearchSchema } from "./manager-search-schema.js";
 import type { MemorySourceIndexReplacement } from "./manager-source-index-kernel.js";
 
-const configured: unknown = getEnvironmentData("o.test.workboard.connection");
+const configured: unknown = getEnvironmentData("aurotrone.test.workboard.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const state = {
   vector: { enabled: true, available: true },
@@ -179,7 +179,7 @@ describe.skipIf(!connection)("PostgreSQL memory publication worker", () => {
   const keyword = (term: string) =>
     pg()
       .prepare(
-        "SELECT path FROM memory_index_chunks WHERE o_search @@ plainto_tsquery('simple', ?) ORDER BY path",
+        "SELECT path FROM memory_index_chunks WHERE aurotrone_search @@ plainto_tsquery('simple', ?) ORDER BY path",
       )
       .all(term);
 
@@ -721,7 +721,7 @@ describe.skipIf(!connection)("PostgreSQL memory publication worker", () => {
   it("retains cache sizing without refreshing index facts across bindings, rollback, and other writers", () =>
     admitted(() => {
       const statements: string[] = [];
-      const observations = channel("o.database.statement");
+      const observations = channel("aurotrone.database.statement");
       const listener = (message: unknown) => {
         const event = message as { engine: string; sql: string };
         if (event.engine === "postgres") {
@@ -826,7 +826,7 @@ describe.skipIf(!connection)("PostgreSQL memory publication worker", () => {
   it("reuses exact cache counts across capacity writes and bounded prune batches", () =>
     admitted(() => {
       let counts = 0;
-      const observations = channel("o.database.statement");
+      const observations = channel("aurotrone.database.statement");
       const listener = (message: unknown) => {
         const event = message as { engine: string; sql: string };
         if (
@@ -1030,7 +1030,7 @@ describe.skipIf(!connection)("PostgreSQL memory publication worker", () => {
           statements.push(event.sql);
         }
       };
-      const observations = channel("o.database.statement");
+      const observations = channel("aurotrone.database.statement");
       observations.subscribe(listener);
       try {
         backend.execute({

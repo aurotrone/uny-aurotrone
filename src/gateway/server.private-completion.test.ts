@@ -46,13 +46,13 @@ import { markReplyOperationExecutionStarted } from "../sessions/session-controll
 import { classifySessionStateActor } from "../sessions/session-state-events.js";
 import { subagentCompletionForOutcome } from "../shared/subagent-completion.js";
 import {
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
 import {
   ensureSessionInputCompletionsSchema,
   ensureSessionPendingInputsSchema,
-} from "../state/o-agent-pending-inputs-schema.js";
+} from "../state/aurotrone-agent-pending-inputs-schema.js";
 import { setAbortedAgentDedupeEntries } from "./agent-turn/agent-dedupe.js";
 import { waitForChatAbortControllerRemoval } from "./chat-abort-lifecycle-internal.js";
 import * as chatAbort from "./chat-abort.js";
@@ -137,7 +137,7 @@ describe("private subagent completion processing receipts", () => {
     )?.[1];
   };
   const scope = () => ({ agentId: "main", sessionKey, sessionId, storePath });
-  const database = () => openOAgentDatabase(toDatabaseOptions(resolveSqliteScope(scope())));
+  const database = () => openAurotroneAgentDatabase(toDatabaseOptions(resolveSqliteScope(scope())));
   const rows = (table: "session_input_completions" | "session_pending_inputs") =>
     database().db.prepare(`SELECT * FROM ${table} WHERE session_id = ?`).all(sessionId);
   const completions = () => rows("session_input_completions");
@@ -199,7 +199,7 @@ describe("private subagent completion processing receipts", () => {
   async function restart() {
     const previousDedupe = kernel.gatewayRequestContext.dedupe;
     await harness.close();
-    closeOAgentDatabasesForTest();
+    closeAurotroneAgentDatabasesForTest();
     await start();
     await prepareGatewayReplyRuntimeForTest({ force: true });
     expect(kernel.gatewayRequestContext.dedupe).not.toBe(previousDedupe);
@@ -243,7 +243,7 @@ describe("private subagent completion processing receipts", () => {
       const { ws } = await harness.openClient({
         browserOrigin: "http://private-completion.test",
         client: {
-          id: "o-control-ui",
+          id: "aurotrone-control-ui",
           version: "test",
           platform: "test",
           mode: "webchat",

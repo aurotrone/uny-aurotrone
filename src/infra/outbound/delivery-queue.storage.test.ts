@@ -3,9 +3,9 @@ import { assert, describe, expect, it, vi } from "vitest";
 import { trackSqliteStatementExecutions } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { chatRef } from "../../sessions/chat-ref.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../../state/aurotrone-state-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import {
   updateDeliveryQueueEntryInDatabase,
@@ -52,7 +52,7 @@ describe("delivery-queue storage", () => {
   const enqueueTextDelivery = (params: Partial<Parameters<typeof enqueueDelivery>[0]> = {}) =>
     enqueueDelivery(textDelivery(params), tmpDir());
   const openDb = () =>
-    openOStateDatabase({ env: { ...process.env, AUROTRONE_STATE_DIR: tmpDir() } });
+    openAurotroneStateDatabase({ env: { ...process.env, AUROTRONE_STATE_DIR: tmpDir() } });
   const enqueueStable = (id: string, params: Parameters<typeof textDelivery>[0]) =>
     enqueueDeliveryOnce(textDelivery(params), id, tmpDir());
   async function rejectLostClaims(id: string, operations: (() => Promise<unknown>)[]) {
@@ -66,7 +66,7 @@ describe("delivery-queue storage", () => {
   it("refreshes empty recovery facts after worker and native writes without publishing rollback", async () => {
     const stateDir = tmpDir();
     const options = { env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } };
-    const database = openOStateDatabase(options);
+    const database = openAurotroneStateDatabase(options);
     const read = () => loadUnfinishedDeliveries(stateDir);
     expect(await read()).toEqual([]);
     expect(await read()).toEqual([]);
@@ -78,7 +78,7 @@ describe("delivery-queue storage", () => {
     expect(await read()).toEqual([]);
     expect(await read()).toEqual([]);
     expect(() =>
-      runOStateWriteTransaction(
+      runAurotroneStateWriteTransaction(
         () => {
           upsertDeliveryQueueEntryInDatabase(
             { queueName: OUTBOUND_DELIVERY_QUEUE_NAME, entry },
@@ -210,7 +210,7 @@ describe("delivery-queue storage", () => {
           : null,
     );
     try {
-      const { spoolPaths } = runOStateWriteTransaction(
+      const { spoolPaths } = runAurotroneStateWriteTransaction(
         (database) =>
           ackDeliveryInDatabase(database, id, stateDir, {
             expectedPlatformSendAttemptId: secondAttemptId,
@@ -323,7 +323,7 @@ describe("delivery-queue storage", () => {
 
     const compiledQueries: string[] = [];
     const postgres = {
-      [Symbol.for("o.postgres-sync-connection")]: true,
+      [Symbol.for("aurotrone.postgres-sync-connection")]: true,
       anchor,
       advisoryLockKey: 1n,
       mutationRevision: 0,
@@ -504,7 +504,7 @@ describe("delivery-queue storage", () => {
           : null,
     );
     try {
-      runOStateWriteTransaction((db) => ackDeliveryInDatabase(db, id, stateDir), {
+      runAurotroneStateWriteTransaction((db) => ackDeliveryInDatabase(db, id, stateDir), {
         env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
         database,
       });

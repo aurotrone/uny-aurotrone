@@ -1,6 +1,6 @@
 import type { Bot } from "grammy";
 import type { InputRichMessage, ReplyParameters } from "grammy/types";
-import type { MarkdownTableMode } from "o/plugin-sdk/config-contracts";
+import type { MarkdownTableMode } from "aurotrone/plugin-sdk/config-contracts";
 import {
   inputRichBlocksToPlainText,
   normalizeInputRichBlocks,

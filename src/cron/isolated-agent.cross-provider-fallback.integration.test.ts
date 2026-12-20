@@ -10,12 +10,12 @@ import { clearRuntimeAuthProfileStoreSnapshots } from "../agents/auth-profiles/r
 import { persistAuthProfileBatch } from "../agents/auth-profiles/upsert-with-lock.js";
 import { resetPreparedModelRuntimeSnapshotsForTest } from "../agents/prepared-model-runtime.test-support.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import "../agents/ai-transport-runtime-host.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import {
   apiKeyProfile,
   completedSse,
@@ -30,8 +30,8 @@ import { loadCronJobsStore, saveCronJobsStore } from "./store.js";
 import type { CronStoredJob } from "./types.js";
 
 type Fixture = {
-  state: OTestState;
-  cfg: OConfig;
+  state: AurotroneTestState;
+  cfg: AurotroneConfig;
   hits: { primary: string[]; backup: string[] };
   setPrimary: (mode: "quota" | "ok") => void;
   run: (job: CronStoredJob) => ReturnType<typeof runCronIsolatedAgentTurn>;
@@ -39,7 +39,7 @@ type Fixture = {
 };
 
 function withFallbackFixture(run: (fixture: Fixture) => Promise<void>) {
-  return withOTestState(
+  return withAurotroneTestState(
     { label: "cron-cross-provider-fallback", env: { OPENAI_API_KEY: undefined } },
     async (state) => {
       installPrivateUpdateHandoffStore(state.root);
@@ -62,7 +62,7 @@ function withFallbackFixture(run: (fixture: Fixture) => Promise<void>) {
         res.writeHead(200, { "content-type": "text/event-stream" });
         res.end(completedSse("gpt-4.1", "served by backup provider"));
       });
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         plugins: { allow: ["openai"], slots: { memory: "none" } },
         skills: { load: { watch: false } },
         tools: { deny: ["*"] },

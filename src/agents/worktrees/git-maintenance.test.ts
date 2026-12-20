@@ -9,16 +9,16 @@ import {
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import type { AgentSandboxConfig } from "../../config/types.agents-shared.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import * as containerEnvironment from "../../infra/container-environment.js";
 import * as gitExec from "../../infra/git-exec.js";
 import { cleanScratch, closeScratchCleanupCursor } from "../../infra/scratch-cleanup.js";
 import { SqliteWorkerError } from "../../infra/sqlite-worker-contract.js";
 import * as projectCheckout from "../../projects/project-checkout.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../../state/aurotrone-state-db.js";
 import { resolveSandboxConfigForAgent } from "../sandbox/config.js";
 import { translateSandboxMountSources } from "../sandbox/docker-mount-source.js";
 import { resolveSandboxWorkspaceLayoutPaths } from "../sandbox/shared.js";
@@ -32,8 +32,8 @@ import { makeWorktreeRecord, useManagedWorktreeTestRepository } from "./service.
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterAll(async () => {
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     cleanup();
   }),
 );
@@ -65,7 +65,7 @@ it.skipIf(process.platform !== "linux")("inherits Linux resource limits for Git"
   expect(inheritedLimits).toHaveLength(2);
   const result = await runBoundedPackGit(
     directory,
-    ["-c", "alias.aurotrone-probe=!cat /proc/self/limits", "o-probe"],
+    ["-c", "alias.aurotrone-probe=!cat /proc/self/limits", "aurotrone-probe"],
     { timeoutMs: 10_000 },
   );
   expect(result.code).toBe(0);
@@ -479,7 +479,7 @@ it("keeps packs intact until a source is eligible for maintenance", async () => 
   using clock = vi.spyOn(performance, "now");
   clock.mockReturnValue(0);
   const automatic = new WorktreeGcProgress();
-  let current: OConfig = config;
+  let current: AurotroneConfig = config;
   const maintain = createWorktreeGitMaintenance(env, () => current);
   await maintain({ automatic: true, progress: automatic });
 
@@ -531,7 +531,7 @@ it("respects nested read-only mounts on custom binds for required sandboxes even
   const writable = await initRepo(path.join(root, "writable"));
   const readOnly = await initRepo(path.join(root, "read-only"));
   const workspace = await initRepo(tempDirs.make("worktree-required-workspace-"));
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: {
       entries: {
         main: {
@@ -606,7 +606,7 @@ it("defers maintenance for unmapped writable Docker binds in a containerized Gat
   const sibling = await initRepo(path.join(workspace, "sibling"));
   const configured = await initRepo(path.join(workspace, "configured"));
   const unrelated = await initRepo(tempDirs.make("worktree-container-unrelated-"));
-  const agent = (sandbox: AgentSandboxConfig): OConfig => ({
+  const agent = (sandbox: AgentSandboxConfig): AurotroneConfig => ({
     agents: {
       entries: {
         main: { workspace, sandbox: { mode: "all", workspaceAccess: "rw", ...sandbox } },
@@ -623,7 +623,7 @@ it("defers maintenance for unmapped writable Docker binds in a containerized Gat
       tmpfs: ["/data"],
     },
   });
-  const remoteOnly: OConfig = {
+  const remoteOnly: AurotroneConfig = {
     agents: {
       entries: {
         remote: {
@@ -633,7 +633,7 @@ it("defers maintenance for unmapped writable Docker binds in a containerized Gat
       },
     },
   };
-  const classify = (repoRoot: string, config: OConfig) =>
+  const classify = (repoRoot: string, config: AurotroneConfig) =>
     isSandboxWritableWorktreeSource({ repoRoot }, config, env);
   const dockerHostBind = agent({ docker: { binds: ["/srv/team/app:/app:rw"] } });
   expect(await classify(unrelated, dockerHostBind)).toBe(false);
@@ -722,7 +722,7 @@ it("includes effective browser mounts and separate Git metadata in background el
   const agent = (
     sandbox: AgentSandboxConfig,
     browserTool: "allow" | "deny" = "allow",
-  ): OConfig => ({
+  ): AurotroneConfig => ({
     tools: { sandbox: { tools: browserTool === "allow" ? { alsoAllow: ["browser"] } : {} } },
     agents: {
       entries: {
@@ -735,7 +735,7 @@ it("includes effective browser mounts and separate Git metadata in background el
     binds: [`${project}:/project:${mode}`],
     ...extra,
   });
-  const classify = (repoRoot: string, config: OConfig) =>
+  const classify = (repoRoot: string, config: AurotroneConfig) =>
     isSandboxWritableWorktreeSource({ repoRoot }, config, env);
 
   expect(await classify(project, agent({ browser: browser("rw") }))).toBe("writable");
@@ -1016,7 +1016,7 @@ it("drains a 600-pack burst during hourly throttling only when eligible packs ar
     repo,
     "-c",
     'alias.aurotrone-test-index-burst=!for pack in .git/objects/pack/pack-*.pack; do git index-pack "$pack" || exit; done',
-    "o-test-index-burst",
+    "aurotrone-test-index-burst",
   );
   const packNames = async () =>
     (await fs.readdir(directory)).filter((name) => name.endsWith(".pack")).toSorted();

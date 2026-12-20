@@ -6,7 +6,7 @@ import {
   waitForSessionTranscriptProjection,
 } from "../config/sessions/session-accessor.js";
 import { replaceTranscriptEvents } from "../config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
 import * as chatDisplayProjection from "./chat-display-projection.core.js";
 import { readChatHistoryPageKernel } from "./chat-history-page-kernel.js";
 import { prepareChatHistoryResponsePage } from "./chat-history-response-page.js";
@@ -127,7 +127,7 @@ it("applies the head byte budget before loading an older malformed row", async (
       messageEvent("newest", { role: "assistant", content: newestText }, "older"),
     ]);
     await waitForSessionTranscriptProjection(readScope);
-    const { db } = openOAgentDatabase({ agentId: readScope.agentId, env: state.env });
+    const { db } = openAurotroneAgentDatabase({ agentId: readScope.agentId, env: state.env });
     expect(
       db
         .prepare(
@@ -146,7 +146,7 @@ it("applies the head byte budget before loading an older malformed row", async (
 
     expect(tail.readPage.totalMessages).toBe(2);
     expect(tail.rawMessages).toMatchObject([
-      { content: newestText, __o: { id: "newest", seq: 2 } },
+      { content: newestText, __aurotrone: { id: "newest", seq: 2 } },
     ]);
     expectMessageIds(tail.projected, ["newest"]);
   });
@@ -192,7 +192,7 @@ it("keeps a sparse tail below its first snapshot when messages append between pa
       expect(tail.rawPageMessages).toBe(101);
       expect(tail.readPage.totalMessages).toBe(101);
       expect(tail.projected).toMatchObject([
-        { role: "user", content: "Original question", __o: { id: "row-1", seq: 1 } },
+        { role: "user", content: "Original question", __aurotrone: { id: "row-1", seq: 1 } },
       ]);
     } finally {
       recentSpy.mockRestore();
@@ -281,7 +281,7 @@ it("does not serialize transcript batches when the extended sparse byte guard is
       expect(tail.readPage.messages.length).toBeLessThan(events.length);
       expect(tail.rawPageMessages).toBe(events.length);
       expect(tail.projected).toHaveLength(events.length);
-      expect(tail.projected.at(-1)).toMatchObject({ __o: { id: "row-399", seq: 400 } });
+      expect(tail.projected.at(-1)).toMatchObject({ __aurotrone: { id: "row-399", seq: 400 } });
       const serializedRows = stringify.mock.calls.reduce(
         (count, [value]) =>
           count + (Array.isArray(value) && asOptionalRecord(value[0])?.role ? value.length : 0),

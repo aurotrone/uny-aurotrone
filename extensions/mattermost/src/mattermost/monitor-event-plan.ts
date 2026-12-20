@@ -1,5 +1,5 @@
-import type { BuildChannelInboundEventContextParams } from "o/plugin-sdk/channel-inbound";
-import type { ResolvedChannelMessageIngress } from "o/plugin-sdk/channel-ingress-runtime";
+import type { BuildChannelInboundEventContextParams } from "aurotrone/plugin-sdk/channel-inbound";
+import type { ResolvedChannelMessageIngress } from "aurotrone/plugin-sdk/channel-ingress-runtime";
 import { resolveMattermostReplyToMode } from "./accounts.js";
 import type { MattermostChannel } from "./client.js";
 import { resolveMattermostTrustedChatKind, type MattermostCommandTurn } from "./monitor-auth.js";

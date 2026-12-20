@@ -1,10 +1,10 @@
-import "o/plugin-sdk/compiled-subprocess-testing";
+import "aurotrone/plugin-sdk/compiled-subprocess-testing";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 describe("memory-lancedb startup imports", () => {
   afterEach(() => {
-    vi.doUnmock("o/plugin-sdk/agent-runtime");
-    vi.doUnmock("o/plugin-sdk/channel-actions");
+    vi.doUnmock("aurotrone/plugin-sdk/agent-runtime");
+    vi.doUnmock("aurotrone/plugin-sdk/channel-actions");
     vi.resetModules();
   });
 
@@ -14,8 +14,8 @@ describe("memory-lancedb startup imports", () => {
       broadImports += 1;
       throw new Error("Memory startup must use focused SDK entrypoints");
     };
-    vi.doMock("o/plugin-sdk/agent-runtime", rejectBroadImport);
-    vi.doMock("o/plugin-sdk/channel-actions", rejectBroadImport);
+    vi.doMock("aurotrone/plugin-sdk/agent-runtime", rejectBroadImport);
+    vi.doMock("aurotrone/plugin-sdk/channel-actions", rejectBroadImport);
 
     const pluginModule = await import("./index.js");
 

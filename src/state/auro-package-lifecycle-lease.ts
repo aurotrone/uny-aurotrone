@@ -3,13 +3,13 @@ import {
   auroPackageLifecycleLeaseKey,
   type AuroPackageLifecycleArtifact,
 } from "./auro-package-lifecycle-lease-key.js";
-import type { OStateDatabaseOptions } from "./o-state-db.js";
-import { OStateLeaseError } from "./o-state-lease-error.js";
+import type { AurotroneStateDatabaseOptions } from "./aurotrone-state-db.js";
+import { AurotroneStateLeaseError } from "./aurotrone-state-lease-error.js";
 import {
-  withOStateLeaseAsync,
-  type OStateAsyncLeaseContext,
-} from "./o-state-lease.js";
-import { captureOStateWorkerContext } from "./o-state-worker-context.js";
+  withAurotroneStateLeaseAsync,
+  type AurotroneStateAsyncLeaseContext,
+} from "./aurotrone-state-lease.js";
+import { captureAurotroneStateWorkerContext } from "./aurotrone-state-worker-context.js";
 
 export type AuroPackageLifecycleLeaseIdentity = {
   scope: typeof AURO_PACKAGE_LIFECYCLE_LEASE_SCOPE;
@@ -24,7 +24,7 @@ export type AuroPackageLifecycleLease = {
   release: () => Promise<void> | void;
 };
 
-type AuroPackageLifecycleLeaseOptions = OStateDatabaseOptions & {
+type AuroPackageLifecycleLeaseOptions = AurotroneStateDatabaseOptions & {
   required?: boolean;
 };
 
@@ -73,7 +73,7 @@ export async function acquireAuroPackageLifecycleLease(
   } catch (error) {
     if (
       options.required ||
-      (error instanceof OStateLeaseError && error.code === "AUROTRONE_STATE_LEASE_HELD")
+      (error instanceof AurotroneStateLeaseError && error.code === "AUROTRONE_STATE_LEASE_HELD")
     ) {
       throw error;
     }
@@ -84,16 +84,16 @@ export async function acquireAuroPackageLifecycleLease(
 export function withAuroPackageLifecycleLease<T>(
   artifact: AuroPackageLifecycleArtifact,
   operation: (
-    lease: OStateAsyncLeaseContext,
+    lease: AurotroneStateAsyncLeaseContext,
     identity: AuroPackageLifecycleLeaseIdentity,
   ) => Promise<T>,
-  options: OStateDatabaseOptions & { signal?: AbortSignal } = {},
+  options: AurotroneStateDatabaseOptions & { signal?: AbortSignal } = {},
 ): Promise<T> {
-  const context = captureOStateWorkerContext({
+  const context = captureAurotroneStateWorkerContext({
     env: options.env,
     path: options.database?.path ?? options.path,
   });
-  return withOStateLeaseAsync(
+  return withAurotroneStateLeaseAsync(
     {
       scope: AURO_PACKAGE_LIFECYCLE_LEASE_SCOPE,
       key: auroPackageLifecycleLeaseKey(artifact),

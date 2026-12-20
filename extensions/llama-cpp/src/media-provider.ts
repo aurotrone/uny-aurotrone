@@ -1,4 +1,4 @@
-import type { MediaUnderstandingProvider } from "o/plugin-sdk/media-understanding";
+import type { MediaUnderstandingProvider } from "aurotrone/plugin-sdk/media-understanding";
 import { LLAMA_CPP_PROVIDER_ID } from "./defaults.js";
 
 export function createLlamaCppMediaProvider(): MediaUnderstandingProvider {

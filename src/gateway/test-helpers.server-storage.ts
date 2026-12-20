@@ -3,24 +3,24 @@ import path from "node:path";
 import { memorySessionActorOwners } from "../config/sessions/session-actor-memory-owner.js";
 import { isPathInside } from "../infra/path-guards.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../state/o-agent-db.js";
-import { drainOAgentWriteQueuesForTest } from "../state/o-agent-write-admission.test-support.js";
-import { closeOStateDatabaseByPathAsync } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../state/aurotrone-agent-db.js";
+import { drainAurotroneAgentWriteQueuesForTest } from "../state/aurotrone-agent-write-admission.test-support.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 
 export async function closeGatewayTestHomeDatabases(home: string): Promise<void> {
-  await drainOAgentWriteQueuesForTest();
+  await drainAurotroneAgentWriteQueuesForTest();
   for (const owner of memorySessionActorOwners.list()) {
     if (isPathInside(home, owner.path)) {
       memorySessionActorOwners.closeDatabase(owner);
     }
   }
-  await closeOAgentDatabasesAsync(home);
-  closeOAgentDatabasesForTest(home);
-  await closeOStateDatabaseByPathAsync(
-    resolveOStateSqlitePath({ AUROTRONE_STATE_DIR: path.join(home, ".aurotrone") }),
+  await closeAurotroneAgentDatabasesAsync(home);
+  closeAurotroneAgentDatabasesForTest(home);
+  await closeAurotroneStateDatabaseByPathAsync(
+    resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: path.join(home, ".aurotrone") }),
   );
 }
 

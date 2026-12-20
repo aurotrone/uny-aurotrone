@@ -1,6 +1,6 @@
 import type { AgentRuntimeRestrictionErrorDetails } from "../../../../packages/gateway-protocol/src/index.js";
 import { hasRememberedNativeRuntimeConsent } from "../../../../src/config/native-runtime-consent.js";
-import type { OConfig } from "../../../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
 import { hasOperatorAdminAccess } from "../../app/operator-access.ts";
 import { showConfirmDialog } from "../../components/confirm-dialog.ts";
 import { t } from "../../i18n/index.ts";
@@ -50,7 +50,7 @@ export async function confirmNativeRuntimePermissionRecovery(
   if (!scope || !agentId) {
     return null;
   }
-  const snapshot = await scope.client.request<{ hash: string; config: OConfig }>(
+  const snapshot = await scope.client.request<{ hash: string; config: AurotroneConfig }>(
     "config.get",
     {},
   );

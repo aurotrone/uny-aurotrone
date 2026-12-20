@@ -1,4 +1,4 @@
-import { MeetingPlatformAdapter } from "o/plugin-sdk/meeting-runtime";
+import { MeetingPlatformAdapter } from "aurotrone/plugin-sdk/meeting-runtime";
 import {
   DEFAULT_GOOGLE_MEET_AUDIO_INPUT_COMMAND,
   DEFAULT_GOOGLE_MEET_AUDIO_OUTPUT_COMMAND,

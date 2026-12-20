@@ -1,19 +1,19 @@
-import type { ChannelOutboundContext } from "o/plugin-sdk/channel-contract";
+import type { ChannelOutboundContext } from "aurotrone/plugin-sdk/channel-contract";
 import {
   createMessageReceiptFromOutboundResults,
   createReplyToFanout,
   type MessageReceipt,
-} from "o/plugin-sdk/channel-outbound";
-import { formatCliCommand } from "o/plugin-sdk/cli-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { PlatformMessageNotDispatchedError } from "o/plugin-sdk/error-runtime";
-import { resolveMarkdownTableMode } from "o/plugin-sdk/markdown-table-runtime";
-import type { OutboundMediaAccess } from "o/plugin-sdk/media-runtime";
-import { loadOutboundMediaFromUrl } from "o/plugin-sdk/outbound-media";
-import { requireRuntimeConfig } from "o/plugin-sdk/plugin-config-runtime";
-import { normalizePollInput, type PollInput } from "o/plugin-sdk/poll-runtime";
-import { resolveChunkMode, resolveTextChunkLimit } from "o/plugin-sdk/reply-chunking";
-import { getChildLogger } from "o/plugin-sdk/runtime-env";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import { formatCliCommand } from "aurotrone/plugin-sdk/cli-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
+import { resolveMarkdownTableMode } from "aurotrone/plugin-sdk/markdown-table-runtime";
+import type { OutboundMediaAccess } from "aurotrone/plugin-sdk/media-runtime";
+import { loadOutboundMediaFromUrl } from "aurotrone/plugin-sdk/outbound-media";
+import { requireRuntimeConfig } from "aurotrone/plugin-sdk/plugin-config-runtime";
+import { normalizePollInput, type PollInput } from "aurotrone/plugin-sdk/poll-runtime";
+import { resolveChunkMode, resolveTextChunkLimit } from "aurotrone/plugin-sdk/reply-chunking";
+import { getChildLogger } from "aurotrone/plugin-sdk/runtime-env";
 import {
   resolveDefaultWhatsAppAccountId,
   resolveWhatsAppAccount,
@@ -44,7 +44,7 @@ const OUTBOUND_LISTENER_WAIT_MS = 10_000;
 const OUTBOUND_LISTENER_POLL_MS = 100;
 
 async function requireOutboundActiveWebListener(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string;
   waitForReconnect?: boolean;
 }): Promise<{
@@ -106,7 +106,7 @@ export async function sendMessageWhatsApp(
   body: string,
   options: {
     verbose: boolean;
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     mediaUrl?: string;
     mediaUrls?: readonly string[];
     fileName?: string;
@@ -312,7 +312,7 @@ export async function sendMessageWhatsApp(
 export async function sendTypingWhatsApp(
   to: string,
   options: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string;
   },
 ): Promise<void> {
@@ -337,7 +337,7 @@ export async function sendReactionWhatsApp(
     fromMe?: boolean;
     participant?: string;
     accountId?: string;
-    cfg: OConfig;
+    cfg: AurotroneConfig;
   },
 ): Promise<void> {
   const cfg = requireRuntimeConfig(options.cfg, "WhatsApp reaction");
@@ -357,7 +357,7 @@ export async function sendReactionWhatsApp(
 export async function sendPollWhatsApp(
   to: string,
   poll: PollInput,
-  options: { verbose: boolean; accountId?: string; cfg: OConfig },
+  options: { verbose: boolean; accountId?: string; cfg: AurotroneConfig },
 ): Promise<{ messageId: string; toJid: string }> {
   const cfg = requireRuntimeConfig(options.cfg, "WhatsApp poll");
   const { listener: active, accountId } = await requireOutboundActiveWebListener({

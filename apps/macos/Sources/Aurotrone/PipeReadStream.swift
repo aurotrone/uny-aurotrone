@@ -13,7 +13,7 @@ final class PipeReadStream: @unchecked Sendable {
     init(
         handle: FileHandle,
         maximumChunkBytes: Int = 64 * 1024,
-        queue: DispatchQueue = DispatchQueue(label: "ai.o.pipe.read"),
+        queue: DispatchQueue = DispatchQueue(label: "ai.aurotrone.pipe.read"),
         onData: @escaping @Sendable (Data) -> Void,
         onClose: @escaping @Sendable () -> Void = {}) throws
     {

@@ -61,7 +61,7 @@ import {
 } from "./gateway.js";
 
 const tempDirs = createTrackedTempDirs();
-const createTempDir = () => tempDirs.make("o-gateway-tls-test-");
+const createTempDir = () => tempDirs.make("aurotrone-gateway-tls-test-");
 const fingerprint = normalizeTlsFingerprint(new X509Certificate(CERT_PEM).fingerprint256);
 const limit = 64 * 1024;
 const posix = process.platform !== "win32";

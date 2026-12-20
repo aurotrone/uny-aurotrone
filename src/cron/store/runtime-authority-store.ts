@@ -7,8 +7,8 @@ import {
   sqliteStringSet,
 } from "../../infra/kysely-sync.js";
 import type { EngineConnection } from "../../infra/sql-connection.js";
-import { tableExists } from "../../state/o-state-db-schema-helpers.js";
-import type { DB as OStateKyselyDatabase } from "../../state/o-state-db.generated.js";
+import { tableExists } from "../../state/aurotrone-state-db-schema-helpers.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../../state/aurotrone-state-db.generated.js";
 import { normalizeCronRuntimeAuthority } from "../runtime-authority.js";
 import { normalizeCronScheduledToolPolicy } from "../scheduled-tool-policy.js";
 import { cronJobUsesToolRuntime } from "../tools-allow.js";
@@ -18,11 +18,11 @@ export const CRON_RUNTIME_AUTHORITY_TABLE = "cron_job_runtime_authorities";
 const CRON_RUNTIME_AUTHORITY_FINGERPRINT_VERSION = 1;
 
 type CronAuthorityDatabase = Pick<
-  OStateKyselyDatabase,
+  AurotroneStateKyselyDatabase,
   "cron_job_runtime_authorities" | "cron_jobs"
 >;
 type CronRuntimeAuthorityRow = Selectable<
-  OStateKyselyDatabase["cron_job_runtime_authorities"]
+  AurotroneStateKyselyDatabase["cron_job_runtime_authorities"]
 >;
 
 type CronRuntimeAuthorityLoadResult = {

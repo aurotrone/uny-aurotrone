@@ -21,7 +21,7 @@ import {
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
 import { readSessionMembersInWorker } from "../../config/sessions/session-sharing-store.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { registerInternalHook, unregisterInternalHook } from "../../hooks/internal-hooks.js";
 import { createReplyOperation } from "../../sessions/session-controller.js";
 import {
@@ -30,9 +30,9 @@ import {
 } from "../../sessions/session-controller.lifecycle.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import { dispatchGatewayMethodInProcess } from "../server-plugins.js";
@@ -95,7 +95,7 @@ function seedEntry(
   return upsertSessionEntryCore({ agentId: "main", env, sessionKey }, { updatedAt: 1, ...entry });
 }
 
-function handoffConfig(): OConfig {
+function handoffConfig(): AurotroneConfig {
   return { agents: { entries: { main: {}, research: { identity: { name: "Research" } } } } };
 }
 
@@ -156,7 +156,7 @@ beforeEach(() => {
 async function invoke(
   request: Record<string, unknown>,
   requestClient: GatewayClient = client("profile-viewer"),
-  cfg: OConfig = handoffConfig(),
+  cfg: AurotroneConfig = handoffConfig(),
   authorizationOverride?: SessionMutationAuthorization,
 ) {
   const requestContext = context(cfg);
@@ -203,8 +203,8 @@ describe("sessions.patch", () => {
         });
         expect(saved.details).toEqual({ ok: true, sessionKey, defaultPresentation: "expanded" });
         await flushPendingSessionsChangedEvents(requestContext);
-        const database = openOAgentDatabase({ agentId: "main", env: state.env });
-        expect(await closeOAgentDatabaseByPathAsync(database.path)).toBe(true);
+        const database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
+        expect(await closeAurotroneAgentDatabaseByPathAsync(database.path)).toBe(true);
         expect(loadSessionEntry(scope)).toMatchObject({
           boardFace: "dashboard",
           boardPresentation: "expanded",
@@ -470,7 +470,7 @@ describe("sessions.patch", () => {
       withSessionMutationState(async (state) => {
         const sessionKey = "agent:main:permission-update";
         const sessionId = "session-permission-update";
-        const cfg: OConfig = {
+        const cfg: AurotroneConfig = {
           agents: { defaults: { model: { primary: "openai/gpt-6-astra" } } },
         };
         const requestContext = context(cfg);
@@ -567,7 +567,7 @@ describe("sessions.patch", () => {
             ...(index === 1 ? { contextWindow: "extended" } : {}),
           });
         }
-        const cfg: OConfig = {
+        const cfg: AurotroneConfig = {
           agents: { defaults: { model: { primary: "openai/gpt-6-astra" } } },
         };
         const requestContext = context(cfg);
@@ -666,7 +666,7 @@ describe("sessions.patch", () => {
         agents: "*" as const,
         scopes: ["operator.write" as const],
       };
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         gateway: { roles: { default: "member", definitions: { member } } },
       };
       const requestContext = context(cfg);
@@ -725,7 +725,7 @@ describe("sessions.assignOwner", () => {
         });
         const cfg = {
           agents: { ownership: "explicit", entries: { main: {}, research: {} } },
-        } as OConfig;
+        } as AurotroneConfig;
         const target = await resolveSessionSharingTargetAsync({ cfg, sessionKey, agentId: "main" });
         if (!target) {
           throw new Error("expected lifecycle assignment target");
@@ -912,7 +912,7 @@ describe("sessions.assignOwner", () => {
         createdActor: creator,
       };
       await seedEntry(state.env, sessionKey, { ...entry, visibility: "draft" });
-      const cfg: OConfig = { agents: { entries: { main: {}, research: {} } } };
+      const cfg: AurotroneConfig = { agents: { entries: { main: {}, research: {} } } };
       const request = { key: sessionKey, owner: researchAgent() };
       const humanRequest = { ...request, owner: { type: "human", id: "profile-next" } };
       const reject = async (

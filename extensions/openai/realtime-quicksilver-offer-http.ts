@@ -1,12 +1,12 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   isRequestBodyLimitError,
   requestBodyErrorToText,
   resolveAcceptedBrowserOrigin,
   sendHttpRequestRejection,
-} from "o/plugin-sdk/webhook-request-guards";
+} from "aurotrone/plugin-sdk/webhook-request-guards";
 
 export function createResponseDeliveryWaiter(res: ServerResponse, onDelivered: () => void) {
   const { promise: result, resolve } = createDeferred<boolean>();
@@ -43,7 +43,7 @@ export function respondRealtimeOffer(
 export function applyRealtimeOfferCorsHeaders(
   req: IncomingMessage,
   res: ServerResponse,
-  cfg: OConfig | undefined,
+  cfg: AurotroneConfig | undefined,
 ): boolean {
   if (!req.headers.origin) {
     return true;

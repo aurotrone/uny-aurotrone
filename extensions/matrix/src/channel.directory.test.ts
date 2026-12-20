@@ -1,5 +1,5 @@
-import { createRuntimeEnv } from "o/plugin-sdk/plugin-test-runtime";
-import { withEnv } from "o/plugin-sdk/test-env";
+import { createRuntimeEnv } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { withEnv } from "aurotrone/plugin-sdk/test-env";
 import { beforeEach, describe, expect, it } from "vitest";
 import { matrixPlugin } from "./channel.js";
 import { resolveMatrixAccount } from "./matrix/accounts.js";

@@ -16,7 +16,7 @@ import {
   createPersonalThemeToolCaller,
   withPersonalToolTurn,
 } from "../../auto-reply/reply/personal-tool-turn.test-support.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db-cache.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db-cache.js";
 import * as userPreferences from "../../state/user-preferences.js";
 import {
   getUserPreferences,
@@ -27,9 +27,9 @@ import { linkEmail } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import { forbidMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import type { AgentRuntimeIdentity } from "../agent-runtime-identity-token.js";
 import { gatewayConnect, gatewayProfile } from "../server/client-fixtures.test-support.js";
 import { themeHandlers } from "./themes.js";
@@ -43,14 +43,14 @@ import type {
 const { pluginThemes } = vi.hoisted(() => ({ pluginThemes: [] as ThemeCatalogEntry[] }));
 vi.mock("../../plugins/theme-catalog.js", () => ({ listPluginThemes: () => pluginThemes }));
 
-let state: OTestState;
+let state: AurotroneTestState;
 let requesterId: string;
 let otherId: string;
 let profileCatalog: Awaited<ReturnType<typeof prepareUserProfileCatalog>>;
 
 beforeEach(async () => {
   pluginThemes.length = 0;
-  state = await createOTestState({ layout: "state-only", prefix: "themes-rpc-" });
+  state = await createAurotroneTestState({ layout: "state-only", prefix: "themes-rpc-" });
   requesterId = ensureProfileForEmail("requester@example.test").id;
   otherId = ensureProfileForEmail("other@example.test").id;
   profileCatalog = await prepareUserProfileCatalog();
@@ -266,7 +266,7 @@ it("imports and applies in one durable profile mutation, preserving other prefer
     application: "saved",
   });
   expectImportBroadcast(options, "xenovessel");
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   preferences({
     "ui.accent": "#aabbcc",
     "ui.fontFamily": "serif",

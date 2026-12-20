@@ -1,7 +1,7 @@
 import { expectDefined } from "@aurotrone/normalization-core";
-import { createMessageReceiptFromOutboundResults } from "o/plugin-sdk/channel-outbound";
+import { createMessageReceiptFromOutboundResults } from "aurotrone/plugin-sdk/channel-outbound";
 import { describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../api.js";
+import type { AurotroneConfig } from "../api.js";
 import { lineOutboundAdapter } from "./outbound.js";
 import { recordLineQuoteToken } from "./quote-tokens.js";
 
@@ -12,7 +12,7 @@ vi.mock("./send.js", async (importOriginal) => ({
   pushMessageLine: mediaSend,
 }));
 
-const cfg = { channels: { line: {} } } as OConfig;
+const cfg = { channels: { line: {} } } as AurotroneConfig;
 
 function sentMediaOptions(): { mediaUrl?: string; quoteToken?: string } {
   return expectDefined(mediaSend.mock.calls[0], "media send")[2];

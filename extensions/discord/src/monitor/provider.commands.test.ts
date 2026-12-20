@@ -1,14 +1,14 @@
-import * as commandAuthNative from "o/plugin-sdk/command-auth-native";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { NativeCommandSpec } from "o/plugin-sdk/native-command-registry";
-import { createPluginCommandRuntime } from "o/plugin-sdk/plugin-command-runtime";
-import { registerPluginCommand } from "o/plugin-sdk/plugin-runtime";
+import * as commandAuthNative from "aurotrone/plugin-sdk/command-auth-native";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { NativeCommandSpec } from "aurotrone/plugin-sdk/native-command-registry";
+import { createPluginCommandRuntime } from "aurotrone/plugin-sdk/plugin-command-runtime";
+import { registerPluginCommand } from "aurotrone/plugin-sdk/plugin-runtime";
 import {
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createRuntimeSpies } from "../../../test-support/runtime-spies.js";
 import { discordSetupPlugin } from "../channel.setup.js";
@@ -118,7 +118,7 @@ it("deduplicates provider-renamed primary specs before Discord cap planning", as
     createTestRegistry([{ pluginId: "discord", plugin: discordSetupPlugin, source: "test" }]),
   );
   const voiceSkill = { ...skill("voice"), description: "Skill voice" };
-  const config: OConfig = { commands: { native: true, nativeSkills: true } };
+  const config: AurotroneConfig = { commands: { native: true, nativeSkills: true } };
   const primary = (commands: SkillCommands) =>
     commandAuthNative.listNativeCommandSpecsForConfig(config, {
       provider: "discord",

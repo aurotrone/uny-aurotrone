@@ -10,11 +10,11 @@ import {
   writePersistedAuthProfileStoreRaw,
 } from "../../src/agents/auth-profiles/sqlite.js";
 import { openNodeSqliteDatabase } from "../../src/infra/node-sqlite.js";
-import { closeOAgentDatabasesForTest } from "../../src/state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../../src/state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../../src/state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../../src/state/aurotrone-state-db.js";
 import { stageLiveAuthProfiles } from "./stage-live-auth-profiles.js";
 import { createTempDirTracker } from "./temp-dir.js";
 
@@ -22,8 +22,8 @@ const tempDirs = createTempDirTracker();
 const agentDir = (stateDir: string) => path.join(stateDir, "agents", "main", "agent");
 
 function stagingFixture(sql: string) {
-  const stateDir = tempDirs.make("o-live-auth-source-");
-  const target = tempDirs.make("o-live-auth-target-");
+  const stateDir = tempDirs.make("aurotrone-live-auth-source-");
+  const target = tempDirs.make("aurotrone-live-auth-target-");
   const source = agentDir(stateDir);
   runAuthProfileWriteTransaction(
     source,
@@ -46,8 +46,8 @@ function stagingFixture(sql: string) {
     },
     { stateDir },
   );
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
   const database = openNodeSqliteDatabase(resolveAuthProfileDatabasePath(source));
   database.exec(sql);
   database.close();
@@ -55,9 +55,9 @@ function stagingFixture(sql: string) {
 }
 
 afterEach(async () => {
-  closeOAgentDatabasesForTest();
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
   tempDirs.cleanup();
 });
 

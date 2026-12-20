@@ -2,12 +2,12 @@ import {
   M_POLL_KIND_DISCLOSED,
   type PollKind as MatrixPollKind,
 } from "matrix-js-sdk/lib/@types/polls.js";
-import { normalizePollInput, type PollInput } from "o/plugin-sdk/poll-runtime";
+import { normalizePollInput, type PollInput } from "aurotrone/plugin-sdk/poll-runtime";
 import {
   asFiniteNumber,
   isRecord,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 const M_POLL_START = "m.poll.start" as const;
 const M_POLL_RESPONSE = "m.poll.response" as const;

@@ -1,7 +1,7 @@
 import { isPostgresSqlConnection, type EngineConnection } from "../infra/sql-connection.js";
 import { createSqliteSchemaEnsurer } from "../infra/sqlite-schema-ensure.js";
 import { extractSqliteTableSchema } from "../infra/sqlite-schema-sql.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "./o-agent-schema.js";
+import { AUROTRONE_AGENT_SCHEMA_SQL } from "./aurotrone-agent-schema.js";
 
 export const SESSION_TRANSCRIPT_ARCHIVES_TABLE = "session_transcript_archives";
 export const SESSION_TRANSCRIPT_COLD_CLEANUP_MARKS_TABLE = "session_transcript_cold_cleanup_marks";

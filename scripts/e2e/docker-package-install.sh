@@ -9,16 +9,16 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
 
 
-IMAGE_NAME="o-package-install-bare:$$"
-MUSL_IMAGE_NAME="o-package-install-musl:$$"
+IMAGE_NAME="aurotrone-package-install-bare:$$"
+MUSL_IMAGE_NAME="aurotrone-package-install-musl:$$"
 PACKAGE_TGZ="$(docker_e2e_prepare_package_tgz docker-package-install "${AUROTRONE_CURRENT_PACKAGE_TGZ:-}")"
 IDENTITY_PATH="${AUROTRONE_DOCKER_ARTIFACT_IDENTITY_PATH:-$ROOT_DIR/.artifacts/docker-tests/docker-package-install-identities.json}"
-NPM_PROOF_CONTAINER="o-package-npm-proof-$$"
-PNPM_PROOF_CONTAINER="o-package-pnpm-proof-$$"
-BUN_PROOF_CONTAINER="o-package-bun-proof-$$"
-MUSL_PROOF_CONTAINER="o-package-musl-proof-$$"
+NPM_PROOF_CONTAINER="aurotrone-package-npm-proof-$$"
+PNPM_PROOF_CONTAINER="aurotrone-package-pnpm-proof-$$"
+BUN_PROOF_CONTAINER="aurotrone-package-bun-proof-$$"
+MUSL_PROOF_CONTAINER="aurotrone-package-musl-proof-$$"
 DOCKER_RUN_TIMEOUT="${AUROTRONE_DOCKER_PACKAGE_INSTALL_RUN_TIMEOUT:-120s}"
-PACKAGE_HARNESS_DIR="$(mktemp -d "${TMPDIR:-/tmp}/o-package-harness.XXXXXX")"
+PACKAGE_HARNESS_DIR="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-package-harness.XXXXXX")"
 docker_e2e_package_mount_args "$PACKAGE_TGZ"
 
 cleanup() {
@@ -58,17 +58,17 @@ DOCKER_COMMAND_TIMEOUT="$DOCKER_RUN_TIMEOUT" docker_e2e_docker_run_cmd run -d \
   "$IMAGE_NAME" \
   bash -lc '
     set -euo pipefail
-    npm install -g /tmp/o-current.tgz --no-fund --no-audit
-    node /tmp/verify-fs-safe-native.mjs --package-root /usr/local/lib/node_modules/o --mode require
-    test "$(command -v aurotrone)" = "/usr/local/bin/o"
+    npm install -g /tmp/aurotrone-current.tgz --no-fund --no-audit
+    node /tmp/verify-fs-safe-native.mjs --package-root /usr/local/lib/node_modules/aurotrone --mode require
+    test "$(command -v aurotrone)" = "/usr/local/bin/aurotrone"
     # Root installed the global package; a non-root user must still be able to
     # run it. A same-user install can never catch an installed tree that ends
     # up owner-only readable, which is how sudo-install breakage ships.
-    runuser -u appuser -- aurotrone --version > /tmp/o-version
-    runuser -u appuser -- aurotrone --help > /tmp/o-help
-    test -s /tmp/o-help
-    chmod 644 /tmp/o-version /tmp/o-help
-    touch /tmp/o-proof-ready
+    runuser -u appuser -- aurotrone --version > /tmp/aurotrone-version
+    runuser -u appuser -- aurotrone --help > /tmp/aurotrone-help
+    test -s /tmp/aurotrone-help
+    chmod 644 /tmp/aurotrone-version /tmp/aurotrone-help
+    touch /tmp/aurotrone-proof-ready
     exec sleep infinity
   ' >/dev/null
 
@@ -86,19 +86,19 @@ DOCKER_COMMAND_TIMEOUT="$DOCKER_RUN_TIMEOUT" docker_e2e_docker_run_cmd run -d \
     # pnpm stores global executables in the bin subdirectory of PNPM_HOME.
     export PATH="$PNPM_HOME/bin:$PATH"
     corepack prepare "$1" --activate
-    pnpm add --global o@file:/tmp/o-current.tgz
-    test "$(command -v aurotrone)" = "$PNPM_HOME/bin/o"
+    pnpm add --global aurotrone@file:/tmp/aurotrone-current.tgz
+    test "$(command -v aurotrone)" = "$PNPM_HOME/bin/aurotrone"
     pnpm list --global --json > /tmp/pnpm-packages.json
-    package_root="$(node -p "require(\"/tmp/pnpm-packages.json\")[0].dependencies.o.path")"
+    package_root="$(node -p "require(\"/tmp/pnpm-packages.json\")[0].dependencies.aurotrone.path")"
     test -f "$package_root/package.json"
     # Tarball builds require their dependency path, relative to the install group.
-    artifact_build="$(node -p "const path = require(\"node:path\"); \"o@file:\" + path.relative(path.resolve(process.argv[1], \"../..\"), \"/tmp/o-current.tgz\")" "$package_root")"
+    artifact_build="$(node -p "const path = require(\"node:path\"); \"aurotrone@file:\" + path.relative(path.resolve(process.argv[1], \"../..\"), \"/tmp/aurotrone-current.tgz\")" "$package_root")"
     pnpm approve-builds --global "$artifact_build"
     node /tmp/verify-fs-safe-native.mjs --package-root "$package_root" --mode require
-    printf "%s\n" "$package_root" > /tmp/o-package-root
-    aurotrone --version > /tmp/o-version
-    aurotrone --help > /tmp/o-help
-    test -s /tmp/o-help
+    printf "%s\n" "$package_root" > /tmp/aurotrone-package-root
+    aurotrone --version > /tmp/aurotrone-version
+    aurotrone --help > /tmp/aurotrone-help
+    test -s /tmp/aurotrone-help
     # A source install must follow checkout rebuilds without rewriting its package files.
     (
       export PNPM_HOME=/tmp/pnpm-source-link-home
@@ -108,8 +108,8 @@ DOCKER_COMMAND_TIMEOUT="$DOCKER_RUN_TIMEOUT" docker_e2e_docker_run_cmd run -d \
       node - "$1" <<"SOURCE_LINK"
 const fs = require("node:fs");
 fs.writeFileSync("package.json", JSON.stringify({
-  name: "o-source-link-fixture", version: "1.0.0", packageManager: process.argv[2],
-  bin: { "o-source-link-fixture": "cli.cjs" },
+  name: "aurotrone-source-link-fixture", version: "1.0.0", packageManager: process.argv[2],
+  bin: { "aurotrone-source-link-fixture": "cli.cjs" },
 }));
 fs.writeFileSync("pnpm-workspace.yaml", "packages: []\n");
 fs.writeFileSync("pnpm-lock.yaml", "lockfileVersion: 9.0\n");
@@ -117,17 +117,17 @@ fs.writeFileSync("cli.cjs", "#!/usr/bin/env node\nconsole.log(1);\n", { mode: 0o
 SOURCE_LINK
       pnpm install
       for file in package.json pnpm-workspace.yaml pnpm-lock.yaml; do cp "$file" "$file.before"; done
-      pnpm add --global "o-source-link-fixture@link:$PWD"
-      test "$(o-source-link-fixture)" = 1
+      pnpm add --global "aurotrone-source-link-fixture@link:$PWD"
+      test "$(aurotrone-source-link-fixture)" = 1
       node <<"SOURCE_LINK"
 const fs = require("node:fs");
 fs.writeFileSync("cli-next.cjs", "#!/usr/bin/env node\nconsole.log(2);\n", { mode: 0o755 });
 fs.renameSync("cli-next.cjs", "cli.cjs");
 SOURCE_LINK
-      test "$(o-source-link-fixture)" = 2
+      test "$(aurotrone-source-link-fixture)" = 2
       for file in package.json pnpm-workspace.yaml pnpm-lock.yaml; do cmp "$file" "$file.before"; done
     )
-    touch /tmp/o-proof-ready
+    touch /tmp/aurotrone-proof-ready
     exec sleep infinity
   ' -- "$(node -p "require('$ROOT_DIR/package.json').packageManager")" >/dev/null
 
@@ -144,10 +144,10 @@ DOCKER_COMMAND_TIMEOUT="$DOCKER_RUN_TIMEOUT" docker_e2e_docker_run_cmd run -d \
     cd /repo
     BUN_BIN=/tmp/bun-runtime/bin/bun \
       AUROTRONE_BUN_GLOBAL_SMOKE_HOST_BUILD=0 \
-      AUROTRONE_BUN_GLOBAL_SMOKE_PACKAGE_TGZ=/tmp/o-current.tgz \
-      AUROTRONE_BUN_GLOBAL_SMOKE_PROOF_PATH=/tmp/o-bun-proof.json \
+      AUROTRONE_BUN_GLOBAL_SMOKE_PACKAGE_TGZ=/tmp/aurotrone-current.tgz \
+      AUROTRONE_BUN_GLOBAL_SMOKE_PROOF_PATH=/tmp/aurotrone-bun-proof.json \
       bash scripts/e2e/bun-global-install-smoke.sh
-    touch /tmp/o-proof-ready
+    touch /tmp/aurotrone-proof-ready
     exec sleep infinity
   ' >/dev/null
 
@@ -159,9 +159,9 @@ DOCKER_COMMAND_TIMEOUT="$DOCKER_RUN_TIMEOUT" docker_e2e_docker_run_cmd run -d \
   "$MUSL_IMAGE_NAME" \
   sh -lc '
     set -eu
-    npm install -g /tmp/o-current.tgz --no-fund --no-audit
-    node /tmp/verify-fs-safe-native.mjs --package-root /usr/local/lib/node_modules/o --mode require
-    touch /tmp/o-proof-ready
+    npm install -g /tmp/aurotrone-current.tgz --no-fund --no-audit
+    node /tmp/verify-fs-safe-native.mjs --package-root /usr/local/lib/node_modules/aurotrone --mode require
+    touch /tmp/aurotrone-proof-ready
     exec sleep infinity
   ' >/dev/null
 

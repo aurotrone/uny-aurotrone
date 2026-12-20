@@ -1,6 +1,6 @@
 import { getEnvironmentData, setEnvironmentData } from "node:worker_threads";
 
-const key = "o.test.sqliteWorkerFault";
+const key = "aurotrone.test.sqliteWorkerFault";
 const { entry, enabled: buffer, rules } = getEnvironmentData(key);
 setEnvironmentData(key, undefined);
 if (process.versions.bun) {

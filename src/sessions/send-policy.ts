@@ -5,7 +5,7 @@ import {
 import { normalizeChatType } from "../channels/chat-type.js";
 import { getBootstrapChannelPlugin } from "../channels/plugins/bootstrap-registry.js";
 import type { SessionChatType, SessionEntry } from "../config/sessions.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { sessionDeliveryChannel } from "../utils/delivery-context.read.js";
 import {
   deriveSessionChatTypeFromKey,
@@ -63,7 +63,7 @@ function deriveChatTypeFromKey(normalizedKey: string): SessionChatType | undefin
 }
 
 export function resolveSendPolicy(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   entry?: SessionEntry;
   sessionKey?: string;
   channel?: string;

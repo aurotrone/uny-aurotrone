@@ -1,4 +1,4 @@
-package ai.o.app.voice
+package ai.aurotrone.app.voice
 
 internal enum class PushToTalkRecognitionCandidate {
   RawAudioSegmented,

@@ -17,13 +17,13 @@ import {
   replaceSessionEntry,
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { recordAgentProvenance } from "../../state/agent-provenance.js";
 import {
-  listORegisteredAgentDatabases,
-  resolveOAgentSqlitePath,
-} from "../../state/o-agent-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+  listAurotroneRegisteredAgentDatabases,
+  resolveAurotroneAgentSqlitePath,
+} from "../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { gatewayProfile } from "../server/client-fixtures.test-support.js";
 import { createSessionGoalFixture } from "../session-goal.test-support.js";
 import { closeSessionSqliteDatabasesForTest } from "../session-utils.test-support.js";
@@ -105,11 +105,11 @@ async function expectInvalidRead(
 }
 
 function registeredDatabases() {
-  return listORegisteredAgentDatabases({ env: { AUROTRONE_STATE_DIR: requireStateDir() } });
+  return listAurotroneRegisteredAgentDatabases({ env: { AUROTRONE_STATE_DIR: requireStateDir() } });
 }
 
 function agentDatabasePath(agentId: string) {
-  return resolveOAgentSqlitePath({
+  return resolveAurotroneAgentSqlitePath({
     agentId,
     env: { AUROTRONE_STATE_DIR: requireStateDir() },
   });
@@ -187,7 +187,7 @@ test("agents.list includes system rows only when negotiated", async () => {
   expect(result.agents.map((agent) => agent.id)).toEqual(["main", "aurotrone"]);
 });
 
-function avatarRosterConfig(agents: string[]): OConfig {
+function avatarRosterConfig(agents: string[]): AurotroneConfig {
   return {
     agents: {
       ownership: "explicit",
@@ -543,8 +543,8 @@ test("sessions history reads a configured ACP owner without an explicit agent id
 });
 
 test("searches rich displayed fields before selecting a page across visible agent stores", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
-    const config: OConfig = {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    const config: AurotroneConfig = {
       agents: {
         entries: {
           main: {},

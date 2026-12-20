@@ -9,7 +9,7 @@ import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
 import { execa, type Options as ExecaOptions } from "execa";
 import { withNodeRuntimePath } from "../../node-runtime-env.mjs";
 import { runWithMainThreadTask } from "../infra/main-thread-stall.js";
-import { ensureOExecMarkerOnProcess } from "../infra/o-exec-env.js";
+import { ensureAurotroneExecMarkerOnProcess } from "../infra/aurotrone-exec-env.js";
 import { mergeProcessEnv } from "../infra/process-env.js";
 import { assertAppContainerSpawnSupported } from "../infra/windows-appcontainer-spawn.js";
 import { getFileLockProcessStartTime, getProcessInstanceStartTime } from "../shared/pid-alive.js";
@@ -852,5 +852,5 @@ export function resolveCommandEnv(params: {
     resolvedEnv.NPM_CONFIG_FUND ??= "false";
     resolvedEnv.npm_config_fund ??= "false";
   }
-  return ensureOExecMarkerOnProcess(resolvedEnv);
+  return ensureAurotroneExecMarkerOnProcess(resolvedEnv);
 }

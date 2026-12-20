@@ -105,7 +105,7 @@ suite.define(() => {
         expect(await editor.getByRole("textbox").inputValue()).toBe(comment);
         const highlight = () =>
           page.evaluate(() =>
-            Array.from(CSS.highlights.get("o-comment") ?? [], (highlighted) => {
+            Array.from(CSS.highlights.get("aurotrone-comment") ?? [], (highlighted) => {
               const range = document.createRange();
               range.setStart(highlighted.startContainer, highlighted.startOffset);
               range.setEnd(highlighted.endContainer, highlighted.endOffset);

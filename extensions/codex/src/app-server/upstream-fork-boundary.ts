@@ -1,9 +1,9 @@
-import type { AgentHarnessSessionForkFailureCode } from "o/plugin-sdk/agent-harness-runtime";
+import type { AgentHarnessSessionForkFailureCode } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   readVisibleSessionTranscriptMessageEntries,
   type SessionTranscriptMessageEntry,
-} from "o/plugin-sdk/session-transcript-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { CodexSessionCatalogControl } from "../session-catalog-types.js";
 import { assertCodexThreadAcceptsDirectInput } from "./protocol-validators.js";
 import type { CodexThread, CodexTurn } from "./protocol.js";
@@ -232,7 +232,7 @@ export async function resolveCodexUpstreamForkBoundary(params: {
       if (isOriginal(entry)) {
         return false;
       }
-      const meta = "__o" in entry.message ? entry.message["__o"] : undefined;
+      const meta = "__aurotrone" in entry.message ? entry.message["__aurotrone"] : undefined;
       const blocked = isRecord(meta) ? meta.beforeAgentRunBlocked : undefined;
       return !(
         entry !== target &&

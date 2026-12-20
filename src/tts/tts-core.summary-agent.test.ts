@@ -3,7 +3,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createSpeechPolicy } from "./speech-provider.test-support.js";
 import { summarizeText } from "./tts-core.js";
 import type { ResolvedTtsConfig } from "./tts-types.js";
@@ -50,7 +50,7 @@ describe("TTS summary model in a multi-agent setup", () => {
           work: { model: "anthropic/claude-opus-4-1" },
         },
       },
-    } as OConfig;
+    } as AurotroneConfig;
     setRuntimeConfigSnapshot(cfg);
 
     const result = await summarizeText({

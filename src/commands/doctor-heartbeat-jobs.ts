@@ -7,7 +7,7 @@ import { rowToCronJob } from "../cron/store/row-codec.js";
 import type { CronJobReadRow } from "../cron/store/schema.js";
 import { CronStoreSelectionRequiredError } from "../cron/store/selection-error.js";
 import type { CronStoredJob } from "../cron/types.js";
-import { withExistingOStateDatabaseArtifactPreservingReadOnlyAsync } from "../state/o-state-db-readonly.js";
+import { withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync } from "../state/aurotrone-state-db-readonly.js";
 
 const LegacyHeartbeatPayloadSchema = z
   .object({
@@ -70,7 +70,7 @@ export async function readDoctorHeartbeatCutoverReceipt(
   env: NodeJS.ProcessEnv,
 ) {
   try {
-    return await withExistingOStateDatabaseArtifactPreservingReadOnlyAsync(
+    return await withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync(
       ({ db }) =>
         readDefaultProactiveJobReceiptInDatabase(
           db,

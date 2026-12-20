@@ -21,7 +21,7 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { resolveGatewayStartupTiming } from "../commands/gateway-startup-timing.js";
 import * as configModule from "../config/config.js";
 import { materializeRuntimeConfig } from "../config/materialize.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isDisposableEntrypoint } from "../daemon/durable-service-entrypoint.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { withMockedPlatform } from "../test-utils/vitest-spies.js";
@@ -31,7 +31,7 @@ import { applySystemAgentSetup } from "./setup-apply.js";
 
 const mocks = getSetupApplyMocks();
 const testTempDirs = useAutoCleanupTempDirTracker(afterEach);
-const workspace = "/tmp/o-workspace";
+const workspace = "/tmp/aurotrone-workspace";
 const firstTeam = { name: "coordinator", team: true };
 const hashChanged = "config changed while AI access was being tested";
 const workspaceChanged = "Another onboarding run owns a different workspace";
@@ -73,12 +73,12 @@ function startAbsent() {
   start({ agents: { entries: { main: {} } } }, null, {});
   mocks.state.commitPreviousHash = null;
 }
-function agentConfig(agentDir: string): OConfig {
+function agentConfig(agentDir: string): AurotroneConfig {
   return { agents: { defaults: { model: "openai/gpt-5.5" }, entries: { main: { agentDir } } } };
 }
 function persistedReads(
   initial: ReturnType<typeof snapshot>,
-  materialize: (config: OConfig) => OConfig,
+  materialize: (config: AurotroneConfig) => AurotroneConfig,
 ) {
   const persisted = () => {
     const config = mocks.state.persistedConfig ?? initial.sourceConfig;
@@ -135,7 +135,7 @@ describe("applySystemAgentSetup transaction boundaries", () => {
           researcher: { workspace: path.join(workspace, "researcher") },
         },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     start(config);
     await reject(
       { workspace, teamCoordinatorId: "coordinator", assertCommitPreconditions: () => {} },
@@ -170,10 +170,10 @@ describe("applySystemAgentSetup transaction boundaries", () => {
   });
 
   it("preserves a configured workspace with existing state and no authored roster", async () => {
-    const stateDir = testTempDirs.make("o-setup-state-");
+    const stateDir = testTempDirs.make("aurotrone-setup-state-");
     await fs.mkdir(path.join(stateDir, "agents", "main", "sessions"), { recursive: true });
     await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
-      const sourceConfig: OConfig = {
+      const sourceConfig: AurotroneConfig = {
         agents: {
           defaults: {
             model: { primary: "openai/gpt-5.5" },
@@ -181,7 +181,7 @@ describe("applySystemAgentSetup transaction boundaries", () => {
           },
         },
       };
-      const runtimeConfig: OConfig = {
+      const runtimeConfig: AurotroneConfig = {
         agents: { ...agentConfig("/agents/main").agents, defaults: sourceConfig.agents?.defaults },
       };
       start(structuredClone(runtimeConfig), "probe", sourceConfig);
@@ -208,7 +208,7 @@ describe("applySystemAgentSetup transaction boundaries", () => {
   });
 
   it("rejects the reserved user agent id case-insensitively", async () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { ...mainAgentModelConfig().agents, entries: { Aurotrone: {} } },
     };
     mocks.state.initialSnapshot = snapshot("reserved", config);
@@ -298,7 +298,7 @@ describe("applySystemAgentSetup transaction boundaries", () => {
         bind: "loopback",
         auth: { mode: "token", token: "initial-token" },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const concurrent = {
       ...initial,
       logging: { level: "debug" },
@@ -308,7 +308,7 @@ describe("applySystemAgentSetup transaction boundaries", () => {
         bind: "lan",
         auth: { mode: "token" as const, token: "concurrent-token" },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const initialSnapshot = start(initial, "hash-1");
     const concurrentSnapshot = snapshot("hash-2", concurrent);
     const persisted = () => snapshot("persisted", mocks.state.persistedConfig ?? concurrent);
@@ -375,7 +375,7 @@ describe("applySystemAgentSetup transaction boundaries", () => {
           },
         },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const initialSnapshot = snapshot(
       "probe",
       sourceConfig,
@@ -501,7 +501,7 @@ describe("applySystemAgentSetup transaction boundaries", () => {
   );
 
   it("npx skipped service installation prints a runnable foreground command", async () => {
-    const root = testTempDirs.make("o-setup-entrypoint-");
+    const root = testTempDirs.make("aurotrone-setup-entrypoint-");
     const entrypoint = path.join(
       root,
       ".npm",
@@ -509,7 +509,7 @@ describe("applySystemAgentSetup transaction boundaries", () => {
       "testhash",
       "node_modules",
       "aurotrone",
-      "o.mjs",
+      "aurotrone.mjs",
     );
     await fs.mkdir(path.dirname(entrypoint), { recursive: true });
     await fs.writeFile(entrypoint, "");
@@ -525,7 +525,7 @@ describe("applySystemAgentSetup transaction boundaries", () => {
     const result = await apply({ surface: "cli", installDaemon: false });
 
     expect(result.lines).toContain(
-      `Gateway: service installation skipped. Run \`npx o@${VERSION} gateway run\` to start it in the foreground.`,
+      `Gateway: service installation skipped. Run \`npx aurotrone@${VERSION} gateway run\` to start it in the foreground.`,
     );
   });
 
@@ -556,7 +556,7 @@ describe("applySystemAgentSetup transaction boundaries", () => {
       trustedProxy: { userHeader: "x-forwarded-user" },
       password: { source: "env" as const, provider: "default", id: "SETUP_TEST_PASSWORD" },
     };
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       ...mainAgentModelConfig(),
       gateway: {
         auth,

@@ -2,7 +2,7 @@
 summary: "Run Aurotrone as a stdio MCP server so an MCP client can read and send channel conversations"
 title: "Run Aurotrone as an MCP server"
 read_when:
-  - Connecting Codex, Claude Code, or another MCP client to O-backed channels
+  - Connecting Codex, Claude Code, or another MCP client to Aurotrone-backed channels
   - Running `aurotrone mcp serve`
   - Debugging bridge events, Claude notifications, or missing conversations
 ---
@@ -18,11 +18,11 @@ This is the `aurotrone mcp serve` path.
 
 Use `aurotrone mcp serve` when:
 
-- Codex, Claude Code, or another MCP client should talk directly to O-backed channel conversations
+- Codex, Claude Code, or another MCP client should talk directly to Aurotrone-backed channel conversations
 - you already have a local or remote Aurotrone Gateway with routed sessions
 - you want one MCP server that works across Aurotrone's channel backends instead of running separate per-channel bridges
 
-Use [`aurotrone acp`](/cli/acp) instead when Aurotrone should host the coding runtime itself and keep the agent session inside O.
+Use [`aurotrone acp`](/cli/acp) instead when Aurotrone should host the coding runtime itself and keep the agent session inside Aurotrone.
 
 ### How it works
 
@@ -135,7 +135,7 @@ This gives MCP clients one place to:
     Reads recent transcript messages for one session-backed conversation. `limit` defaults to 20, max 200.
   </Accordion>
   <Accordion title="attachments_fetch">
-    Extracts non-text message content blocks and stored media metadata from one transcript message. Looks up `message_id` directly through the Gateway, so the message does not need to appear in the recent history window. Persisted entries use `{ "type": "o_media", "media": { ... } }`, where `media` can include `url`, `contentType`, `kind`, `fileName`, dimensions, duration, or size. This is a metadata view, not a standalone durable attachment blob store.
+    Extracts non-text message content blocks and stored media metadata from one transcript message. Looks up `message_id` directly through the Gateway, so the message does not need to appear in the recent history window. Persisted entries use `{ "type": "aurotrone_media", "media": { ... } }`, where `media` can include `url`, `contentType`, `kind`, `fileName`, dimensions, duration, or size. This is a metadata view, not a standalone durable attachment blob store.
   </Accordion>
   <Accordion title="events_poll">
     Reads queued live events since a numeric cursor. `limit` max 200. If the requested cursor predates retained queue history, the result also includes `gap.requested_after_cursor` and `gap.oldest_available_cursor`.

@@ -3,7 +3,7 @@ import Foundation
 
 // periphery:ignore:parameters uid,uuid - Darwin consumes both positions through the imported C ABI.
 @_silgen_name("mbr_uid_to_uuid")
-private func AurotroneMbrUIDToUUID(
+private func openAuroMbrUIDToUUID(
     _ uid: uid_t,
     _ uuid: UnsafeMutablePointer<UInt8>) -> Int32
 
@@ -433,7 +433,7 @@ enum ExecApprovalsSocketPathGuard {
         for trustedUID in [uid_t(0), geteuid()] {
             var trustedUUID = [UInt8](repeating: 0, count: 16)
             let result = trustedUUID.withUnsafeMutableBufferPointer { buffer in
-                AurotroneMbrUIDToUUID(trustedUID, buffer.baseAddress!)
+                openAuroMbrUIDToUUID(trustedUID, buffer.baseAddress!)
             }
             guard result == 0 else {
                 throw ExecApprovalsSocketPathGuardError.parentACLReadFailed(

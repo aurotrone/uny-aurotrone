@@ -523,7 +523,7 @@ export function TemplatesCatalogDialog(props: TemplatesDialogProps) {
     />
   );
   return (
-    <o-templates-catalog-dialog>
+    <aurotrone-templates-catalog-dialog>
       <Show
         when={props.initialPackageName || view().consentWarning}
         fallback={
@@ -544,7 +544,7 @@ export function TemplatesCatalogDialog(props: TemplatesDialogProps) {
           <ModalDialog
             label={t("templatesCatalog.review")}
             open
-            style={{ "--o-modal-width": "960px" }}
+            style={{ "--aurotrone-modal-width": "960px" }}
             onModal-cancel={(event: Event) => {
               if (model.applying) {
                 event.preventDefault();
@@ -573,6 +573,6 @@ export function TemplatesCatalogDialog(props: TemplatesDialogProps) {
           />
         )}
       </Show>
-    </o-templates-catalog-dialog>
+    </aurotrone-templates-catalog-dialog>
   );
 }

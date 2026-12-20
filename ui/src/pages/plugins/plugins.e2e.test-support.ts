@@ -90,7 +90,7 @@ const lobsterPlugin = {
   state: "not-installed",
   featured: true,
   order: 50,
-  install: { source: "aurohub", packageName: "@aurotrone/lobster-plugin" },
+  install: { source: "aurohub", packageName: "@aurotrone/lobster" },
 } satisfies PluginCatalogItem;
 
 const remoteIconPlugin = {
@@ -178,7 +178,7 @@ const installResult = {
 
 const installPolicyWarning = {
   installPolicyCode: "install_policy_warning_acknowledgement_required",
-  targetName: "@aurotrone/lobster-plugin",
+  targetName: "@aurotrone/lobster",
   targetType: "plugin",
   requestMode: "install",
   reason: "AuroScan found issues to review.",
@@ -252,7 +252,7 @@ const lobsterInspection = {
     installed: false,
     enabled: false,
   },
-  source: { kind: "npm", packageName: "@aurotrone/lobster-plugin" },
+  source: { kind: "npm", packageName: "@aurotrone/lobster" },
 } satisfies PluginsInspectResult;
 
 const calendarInspection = {
@@ -308,7 +308,7 @@ const matrixDetail = {
     verification: {
       tier: "source-linked",
       summary: "Validated package structure and linked release source.",
-      sourceRepo: "o/o",
+      sourceRepo: "aurotrone/aurotrone",
       sourceCommit: "abc123",
       sourcePath: "extensions/matrix",
       scanStatus: "clean",
@@ -316,7 +316,7 @@ const matrixDetail = {
     security: {
       status: "clean",
       verdict: "benign",
-      auditUrl: "https://aurohub.ai/o/plugins/matrix/security-audit",
+      auditUrl: "https://aurohub.ai/aurotrone/plugins/matrix/security-audit",
       summary: "Capabilities match the stated purpose.",
       guidance: "Review the access token before enabling.",
       checkedAt: 1_780_000_000_000,
@@ -460,7 +460,7 @@ function configSnapshot(isWorkboardEnabled: boolean) {
     config,
     hash: isWorkboardEnabled ? "plugins-config-enabled" : "plugins-config-disabled",
     issues: [],
-    path: "/tmp/o-e2e/aurotrone.json",
+    path: "/tmp/aurotrone-e2e/aurotrone.json",
     raw: JSON.stringify(config, null, 2),
     resolved: config,
     sourceConfig: config,

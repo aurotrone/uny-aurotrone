@@ -1,24 +1,24 @@
 import type { APIEmbed, APIMessageTopLevelComponent } from "discord-api-types/v10";
-import { createChannelPartialDeliveryError } from "o/plugin-sdk/channel-inbound";
-import { PlatformMessageNotDispatchedError } from "o/plugin-sdk/error-runtime";
-import { renderPresentationForDelivery } from "o/plugin-sdk/interactive-runtime";
+import { createChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
+import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
+import { renderPresentationForDelivery } from "aurotrone/plugin-sdk/interactive-runtime";
 import {
   buildOutboundMediaLoadOptions,
   type OutboundMediaAccess,
-} from "o/plugin-sdk/media-runtime";
-import { resolveOutboundMediaAccessForConfig } from "o/plugin-sdk/outbound-media";
-import { resolveChunkMode, resolveTextChunkLimit } from "o/plugin-sdk/reply-chunking";
-import type { ReplyPayload } from "o/plugin-sdk/reply-dispatch-runtime";
+} from "aurotrone/plugin-sdk/media-runtime";
+import { resolveOutboundMediaAccessForConfig } from "aurotrone/plugin-sdk/outbound-media";
+import { resolveChunkMode, resolveTextChunkLimit } from "aurotrone/plugin-sdk/reply-chunking";
+import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-dispatch-runtime";
 import {
   appendReplyMediaFailures,
   hasOutboundReplyContent,
   type ReplyMediaFailure,
   resolveSendableOutboundReplyParts,
   resolveTextChunksWithFallback,
-} from "o/plugin-sdk/reply-payload";
-import { logVerbose } from "o/plugin-sdk/runtime-env";
-import { chunkItems } from "o/plugin-sdk/text-chunking";
-import { loadWebMedia } from "o/plugin-sdk/web-media";
+} from "aurotrone/plugin-sdk/reply-payload";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+import { chunkItems } from "aurotrone/plugin-sdk/text-chunking";
+import { loadWebMedia } from "aurotrone/plugin-sdk/web-media";
 import { resolveDiscordMaxLinesPerMessage } from "../accounts.js";
 import { chunkDiscordTextWithMode } from "../chunk.js";
 import { registerDiscordComponentEntries } from "../components-registry.js";

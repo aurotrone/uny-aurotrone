@@ -5,10 +5,10 @@ import {
 } from "../../test/helpers/sqlite-statement-execution-counter.js";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "./o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "./aurotrone-state-db.js";
 import { readUserProfileVersion } from "./user-profile-events.js";
 import { readUserProfileSnapshotSync } from "./user-profile-list-item.test-support.js";
 import {
@@ -26,12 +26,12 @@ import {
 } from "./user-profiles.js";
 import { useUserStateFixture } from "./user-state.test-support.js";
 
-const stateOptions = useUserStateFixture("o-user-profiles-owner-");
+const stateOptions = useUserStateFixture("aurotrone-user-profiles-owner-");
 
 function fixture() {
   const options = stateOptions();
   const owner = ensureGatewayOwnerProfile("Local Owner", options);
-  const db = openOStateDatabase(options).db;
+  const db = openAurotroneStateDatabase(options).db;
   const reject = (
     operation: () => unknown,
     code: "merge" | "role" | "repair-required" = "merge",
@@ -64,7 +64,7 @@ describe("gateway owner profiles", () => {
       const owner = ensureGatewayOwnerProfile("Local Owner", options);
       setDisplayName(owner.id, "Saved Owner", options);
     }
-    const { db } = openOStateDatabase(options);
+    const { db } = openAurotroneStateDatabase(options);
     const reads = observeSqliteReadSql(requireNodeSqlite().StatementSync.prototype);
     const exec = vi.spyOn(db, "exec");
     const ownerReads = () => reads.queries.filter((query) => /from "user_profiles"/i.test(query));
@@ -173,12 +173,12 @@ describe("gateway owner profiles", () => {
     const { options, owner } = fixture();
     expect(ensureGatewayOwnerProfile("Host Renamed", options)).toEqual(owner);
     setDisplayName(owner.id, "User Chosen", options);
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     ensureGatewayOwnerProfile("Host Renamed", options);
     expect(readUserProfileSnapshotSync(options).profiles).toEqual([
       expect.objectContaining({ id: "gateway-owner", emails: [], displayName: "User Chosen" }),
     ]);
-    const reopened = openOStateDatabase(options).db;
+    const reopened = openAurotroneStateDatabase(options).db;
     reopened.prepare("DELETE FROM user_profile_identities WHERE provider = 'gateway.local'").run();
     expect(ensureGatewayOwnerProfile(null, options).id).toBe(owner.id);
   });
@@ -188,7 +188,7 @@ describe("gateway owner profiles", () => {
     ensureProfileForEmail("person@example.test", options);
     const version = readUserProfileVersion();
     expect(() =>
-      runOStateWriteTransaction(() => {
+      runAurotroneStateWriteTransaction(() => {
         ensureGatewayOwnerProfile("Local Owner", options);
         expect(readUserProfileVersion()).toBe(version);
         throw new Error("rollback owner");
@@ -200,7 +200,7 @@ describe("gateway owner profiles", () => {
         (profile) => profile.id === "gateway-owner",
       ),
     ).toBe(false);
-    runOStateWriteTransaction(() => {
+    runAurotroneStateWriteTransaction(() => {
       ensureGatewayOwnerProfile("Local Owner", options);
       expect(readUserProfileVersion()).toBe(version);
     }, options);

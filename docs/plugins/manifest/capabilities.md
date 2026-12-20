@@ -145,7 +145,7 @@ The grant applies only to the approved install. A workspace plugin, a load path 
 
 ### Code Mode executors
 
-`contracts.codeModeExecutors` declares the executor supplied by the plugin's `code-mode-executor-api` artifact, which exports `codeModeExecutor` using the `o/plugin-sdk/code-mode-executor-runtime` contract. Plugins currently implement `quickjs`; core owns `node`. A selected bundled executor stays available when plugins are globally disabled or an allowlist omits it, but not when its owner is denied or disabled. External executors follow the full plugin policy. See [Code Mode executors](/tools/code-mode/executors).
+`contracts.codeModeExecutors` declares the executor supplied by the plugin's `code-mode-executor-api` artifact, which exports `codeModeExecutor` using the `aurotrone/plugin-sdk/code-mode-executor-runtime` contract. Plugins currently implement `quickjs`; core owns `node`. A selected bundled executor stays available when plugins are globally disabled or an allowlist omits it, but not when its owner is denied or disabled. External executors follow the full plugin policy. See [Code Mode executors](/tools/code-mode/executors).
 
 ## Decision models reference
 

@@ -1,23 +1,23 @@
 import { DatabaseSync, StatementSync } from "node:sqlite";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { inspectConversationBindingAsync } from "o/plugin-sdk/conversation-binding-inspection-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { inspectConversationBindingAsync } from "aurotrone/plugin-sdk/conversation-binding-inspection-runtime";
 import {
   registerSessionBindingAdapter as registerAdapter,
   type SessionBindingAdapter,
   type SessionBindingRecord,
   testing as sessionBindingTesting,
-} from "o/plugin-sdk/conversation-runtime";
-import { resetPluginStateStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
+} from "aurotrone/plugin-sdk/conversation-runtime";
+import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
 import {
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "o/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { matrixPlugin } from "../channel.js";
 import { installMatrixTestRuntime } from "../test-runtime.js";
@@ -29,8 +29,8 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
     resetPluginStateStoreForTests({ closeDatabase: false });
     resetPluginRuntimeStateForTest();
     sessionBindingTesting.resetSessionBindingAdaptersForTests();
-    const resetDatabase = openOStateDatabase();
-    await closeOStateDatabaseAsync();
+    const resetDatabase = openAurotroneStateDatabase();
+    await closeAurotroneStateDatabaseAsync();
     expect(resetDatabase.db.isOpen).toBe(false);
     cleanup();
     vi.unstubAllEnvs();
@@ -43,7 +43,7 @@ if (!prepareOwners) {
 }
 type RouteParams = Parameters<NonNullable<typeof prepareOwners>>[0][number];
 async function resolveOwner(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   accountId: string,
   conversation: RouteParams["conversation"],
 ) {
@@ -137,7 +137,7 @@ const cases: Case[] = [
 describe.each(["per-user", "per-room"] as const)(
   "registered Matrix route owner with DM scope %s",
   (sessionScope) => {
-    let cfg: OConfig;
+    let cfg: AurotroneConfig;
     beforeEach(async () => {
       const stateDir = tempDirs.make("matrix-route-owner-");
       vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
@@ -245,7 +245,7 @@ describe.each(["per-user", "per-room"] as const)(
   },
 );
 
-type MatrixConfig = NonNullable<OConfig["channels"]>["matrix"];
+type MatrixConfig = NonNullable<AurotroneConfig["channels"]>["matrix"];
 type InactiveCase = [string, string, MatrixConfig, Owner?, boolean?];
 describe("inactive Matrix account scopes", () => {
   beforeEach(() => {
@@ -277,7 +277,7 @@ describe("inactive Matrix account scopes", () => {
       if (emptyEnv) {
         vi.stubEnv("MATRIX_RETIRED_HOMESERVER", "");
       }
-      const cfg: OConfig = { channels: { matrix } };
+      const cfg: AurotroneConfig = { channels: { matrix } };
       installMatrixTestRuntime({ cfg });
 
       expect(await resolveOwner(cfg, accountId, channel("!room:example.org"))).toEqual(expected);

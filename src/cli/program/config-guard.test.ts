@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { note } from "../../../packages/terminal-core/src/note.js";
 import { createPluginPackagingConfigIssues } from "../../commands/test-runtime-config-helpers.js";
 import type { ConfigSnapshotReadMeasure } from "../../config/io.js";
-import type { ConfigValidationIssue, OConfig } from "../../config/types.js";
+import type { ConfigValidationIssue, AurotroneConfig } from "../../config/types.js";
 import {
   StateDatabaseAdmissionPendingError,
   StateDatabaseOfflineMaintenanceError,
@@ -20,7 +20,7 @@ import {
 } from "../../plugins/plugin-cache.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
 import { ExitError } from "../../runtime.js";
-import { withExistingOStateSchema } from "../../state/o-state-db-schema-policy.js";
+import { withExistingAurotroneStateSchema } from "../../state/aurotrone-state-db-schema-policy.js";
 import { captureEnv, deleteTestEnvValue, setTestEnvValue } from "../../test-utils/env.js";
 import { formatCliCommand } from "../command-format.js";
 import { ensureConfigReady, testApi } from "./config-guard.js";
@@ -64,7 +64,7 @@ vi.mock("../terminal-interactivity.js", async (importOriginal) => ({
 // mock-isolation: Consent and retry tests must not initialize Doctor migrations or state admission.
 vi.mock("../../commands/doctor.js", () => ({ doctorCommand: recoveryMocks.runDoctor }));
 
-function makeSnapshot(config?: OConfig) {
+function makeSnapshot(config?: AurotroneConfig) {
   return {
     exists: false,
     valid: true,
@@ -148,12 +148,12 @@ describe("ensureConfigReady", () => {
     recoveryMocks.isInteractive.mockReset().mockReturnValue(false);
     recoveryMocks.runDoctor.mockReset().mockResolvedValue(undefined);
     resetConfigGuardStateForTests();
-    home = fs.mkdtempSync(path.join(os.tmpdir(), "o-config-guard-"));
+    home = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-config-guard-"));
     setTestEnvValue("AUROTRONE_HOME", home);
     for (const key of resetEnv) {
       deleteTestEnvValue(key);
     }
-    statePath = path.join(home, ".aurotrone", "state", "o.sqlite");
+    statePath = path.join(home, ".aurotrone", "state", "aurotrone.sqlite");
     readSnapshotMock.mockResolvedValue(makeSnapshot());
     preflightMock.mockImplementation(async () => preflightResult());
   });
@@ -202,7 +202,7 @@ describe("ensureConfigReady", () => {
     });
     throwOnExit();
     recoveryMocks.isInteractive.mockReturnValue(true);
-    const result = withExistingOStateSchema({ path: statePath }, () => guard(command));
+    const result = withExistingAurotroneStateSchema({ path: statePath }, () => guard(command));
     if (valid) {
       await result;
       expect(publishConfigMock).toHaveBeenCalledWith(config, config);
@@ -375,7 +375,7 @@ describe("ensureConfigReady", () => {
 
   it("rejects changed state selectors before config or migration work", async () => {
     await expect(
-      withExistingOStateSchema({ path: statePath }, async () => {
+      withExistingAurotroneStateSchema({ path: statePath }, async () => {
         setTestEnvValue("AUROTRONE_STATE_DIR", path.join(path.dirname(statePath), "other"));
         await guard("node run", { runtime: makeRuntime() });
       }),

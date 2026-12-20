@@ -3,7 +3,7 @@ import { loadSessionEntry, replaceSessionEntrySync } from "../config/sessions/se
 import { getSessionRowSelectionMetrics } from "../infra/gateway-work-metrics.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { prepareGatewayRecipientProfile } from "./expected-profile.js";
 import { listSessions, requestContext } from "./server-methods/sessions-read-cache.test-support.js";
 import { retainSessionListForegroundWork } from "./session-projection-work.js";
@@ -13,7 +13,7 @@ import { roleClient, rolePolicyConfig } from "./session-sharing.test-utils.js";
 afterEach(() => vi.restoreAllMocks());
 
 it("retains a frequently read sidebar baseline beyond 32 views and evicts the cold view", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     vi.spyOn(Date, "now").mockReturnValue(1_800_000_000_000);
     const context = requestContext(rolePolicyConfig());
     const client = roleClient("view", "retention-reader");

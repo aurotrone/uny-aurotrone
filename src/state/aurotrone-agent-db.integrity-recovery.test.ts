@@ -4,17 +4,17 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import "../test-utils/prepare-compiled-subprocesses.js";
-import { invalidateOAgentDatabaseIntegrityBeforeMutation } from "./o-agent-db-lease.js";
-import { recordOAgentDatabaseOpenFailure } from "./o-agent-db-lifecycle.js";
-import { openOAgentDatabaseReadOnly } from "./o-agent-db-readonly.js";
-import * as agentDb from "./o-agent-db.js";
-import { createCurrentOAgentDatabaseFixtures } from "./o-agent-db.test-support.js";
-import { createODatabaseMaintenanceScope } from "./o-state-db-async-lifecycle.js";
+import { invalidateAurotroneAgentDatabaseIntegrityBeforeMutation } from "./aurotrone-agent-db-lease.js";
+import { recordAurotroneAgentDatabaseOpenFailure } from "./aurotrone-agent-db-lifecycle.js";
+import { openAurotroneAgentDatabaseReadOnly } from "./aurotrone-agent-db-readonly.js";
+import * as agentDb from "./aurotrone-agent-db.js";
+import { createCurrentAurotroneAgentDatabaseFixtures } from "./aurotrone-agent-db.test-support.js";
+import { createAurotroneDatabaseMaintenanceScope } from "./aurotrone-state-db-async-lifecycle.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterEach(async () => {
-    await agentDb.closeOAgentDatabasesAsync();
-    agentDb.closeOAgentDatabasesForTest();
+    await agentDb.closeAurotroneAgentDatabasesAsync();
+    agentDb.closeAurotroneAgentDatabasesForTest();
     await closeStateDatabaseForTest();
     cleanup();
   });
@@ -25,8 +25,8 @@ it.each(["writable", "readonly", "async"] as const)(
   async (admission) => {
     const env = { AUROTRONE_STATE_DIR: tempDirs.make("agent-integrity-recovery-") };
     const options = { agentId: "worker-1", env };
-    const databasePath = agentDb.resolveOAgentSqlitePath(options);
-    createCurrentOAgentDatabaseFixtures(
+    const databasePath = agentDb.resolveAurotroneAgentSqlitePath(options);
+    createCurrentAurotroneAgentDatabaseFixtures(
       path.join(env.AUROTRONE_STATE_DIR, "template.sqlite"),
       [{ path: databasePath, agentId: options.agentId }],
     );
@@ -48,30 +48,30 @@ it.each(["writable", "readonly", "async"] as const)(
       ]);
     }
 
-    invalidateOAgentDatabaseIntegrityBeforeMutation(databasePath);
-    const maintenance = createODatabaseMaintenanceScope({ sqliteIntegrityCheck: "full" });
-    expect(() => maintenance.run(() => agentDb.openOAgentDatabase(options))).toThrow(
+    invalidateAurotroneAgentDatabaseIntegrityBeforeMutation(databasePath);
+    const maintenance = createAurotroneDatabaseMaintenanceScope({ sqliteIntegrityCheck: "full" });
+    expect(() => maintenance.run(() => agentDb.openAurotroneAgentDatabase(options))).toThrow(
       /foreign_key_check failed.*session_windows row 1 references session_nodes \(foreign key 1\)/iu,
     );
     await maintenance.close();
     if (admission === "readonly") {
       const failure = new Error("foreign_key_check failed before external repair");
       failure.name = "SqliteIntegrityError";
-      recordOAgentDatabaseOpenFailure(databasePath, failure);
+      recordAurotroneAgentDatabaseOpenFailure(databasePath, failure);
       using changed = new DatabaseSync(databasePath);
       changed.prepare("UPDATE session_windows SET updated_at = 2").run();
     }
     const open = async () => {
       if (admission === "readonly") {
-        const result = openOAgentDatabaseReadOnly(options);
+        const result = openAurotroneAgentDatabaseReadOnly(options);
         expect(result.found).toBe(true);
         if (result.found) {
           result.database.close();
         }
       } else if (admission === "async") {
-        await agentDb.withOAgentDatabaseAsync(options, () => undefined);
+        await agentDb.withAurotroneAgentDatabaseAsync(options, () => undefined);
       } else {
-        agentDb.openOAgentDatabase(options);
+        agentDb.openAurotroneAgentDatabase(options);
       }
     };
     await expect(open()).rejects.toThrow("foreign_key_check failed");

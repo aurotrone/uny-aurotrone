@@ -3,11 +3,11 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import {
-  resolveONpmResumeRun,
-  runONpmResumeGh,
-  validateONpmResumeRun,
-} from "../../scripts/o-npm-resume-run.mts";
-import type { ONpmResumeValidationInput } from "../../scripts/o-npm-resume-run.mts";
+  resolveAurotroneNpmResumeRun,
+  runAurotroneNpmResumeGh,
+  validateAurotroneNpmResumeRun,
+} from "../../scripts/aurotrone-npm-resume-run.mts";
+import type { AurotroneNpmResumeValidationInput } from "../../scripts/aurotrone-npm-resume-run.mts";
 import { createScriptTestHarness } from "./test-helpers.js";
 
 const { createTempDir } = createScriptTestHarness();
@@ -16,26 +16,26 @@ const SHA = "a".repeat(40);
 const TAG_OBJECT_SHA = "b".repeat(40);
 const BRANCH = `release-publish/${SHA.slice(0, 12)}-123`;
 const URL = "https://github.com/aurotrone/aurotrone/actions/runs/456";
-const WORKFLOW = ".github/workflows/o-npm-release.yml";
-const REPOSITORY = "o/o";
+const WORKFLOW = ".github/workflows/aurotrone-npm-release.yml";
+const REPOSITORY = "aurotrone/aurotrone";
 const RUN_API = `repos/${REPOSITORY}/actions/runs/456`;
 const object = (sha = SHA, type = "commit") => ({ object: { sha, type } });
 const identityError = "untrusted workflow identity";
 const tagError = "not bound to a real";
 const refError = "untrusted workflow ref";
 const approvalError = "lacks successful parent release approval";
-const runFixture = (run: ONpmResumeValidationInput["run"]) =>
+const runFixture = (run: AurotroneNpmResumeValidationInput["run"]) =>
   fixture({ run: { ...fixture().run, ...run } });
 
 function fixture(
-  overrides: Partial<ONpmResumeValidationInput> = {},
-): ONpmResumeValidationInput {
+  overrides: Partial<AurotroneNpmResumeValidationInput> = {},
+): AurotroneNpmResumeValidationInput {
   return {
     canonicalWorkflowId: 101,
     compareStatus: "identical",
     jobs: [
       { conclusion: "success", name: "validate_publish_request" },
-      { conclusion: "success", name: "publish_o_npm" },
+      { conclusion: "success", name: "publish_aurotrone_npm" },
     ],
     run: {
       id: 456,
@@ -61,15 +61,15 @@ describe("aurotrone npm resume run identity", () => {
   function publicationRun(
     overrides: Record<string, unknown> = {},
     publish = true,
-    jobs?: ONpmResumeValidationInput["jobs"],
+    jobs?: AurotroneNpmResumeValidationInput["jobs"],
     annotated = false,
   ) {
     const input = fixture();
     const responses = new Map<string, unknown>();
     const api = (path: string, value: unknown) =>
-      responses.set(`api repos/o/o/${path} --method GET`, value);
+      responses.set(`api repos/aurotrone/aurotrone/${path} --method GET`, value);
     api("actions/runs/456/attempts/1", { ...input.run, ...overrides });
-    api("actions/workflows/o-npm-release.yml", { id: 101 });
+    api("actions/workflows/aurotrone-npm-release.yml", { id: 101 });
     api(`git/ref/tags/${BRANCH}`, annotated ? input.tagRef : object());
     if (annotated) {
       api(`git/tags/${TAG_OBJECT_SHA}`, input.tag);
@@ -77,11 +77,11 @@ describe("aurotrone npm resume run identity", () => {
     }
     const publishJobs = input.jobs.map((job) =>
       Object.assign(job, {
-        conclusion: job.name === "publish_o_npm" && !publish ? "skipped" : "success",
+        conclusion: job.name === "publish_aurotrone_npm" && !publish ? "skipped" : "success",
       }),
     );
     responses.set(
-      "run view 456 --repo o/o --attempt 1 --json jobs --jq .jobs",
+      "run view 456 --repo aurotrone/aurotrone --attempt 1 --json jobs --jq .jobs",
       jobs ?? publishJobs,
     );
     return vi.fn((args: string[]) => {
@@ -94,7 +94,7 @@ describe("aurotrone npm resume run identity", () => {
   }
 
   function recover(publication = publicationEvidence(), runGh = publicationRun(), runId = "") {
-    return resolveONpmResumeRun({ repo: REPOSITORY, runGh, runId, publication });
+    return resolveAurotroneNpmResumeRun({ repo: REPOSITORY, runGh, runId, publication });
   }
 
   it.each([false, true])("readback recovery with extra failure: %s", (otherFailure) => {
@@ -102,7 +102,7 @@ describe("aurotrone npm resume run identity", () => {
       { conclusion: "success", name: "validate_publish_request", steps: [] },
       {
         conclusion: "failure",
-        name: "publish_o_npm",
+        name: "publish_aurotrone_npm",
         steps: [
           { conclusion: "success", name: "Publish" },
           { conclusion: "failure", name: "Verify extended-stable registry readback" },
@@ -113,7 +113,7 @@ describe("aurotrone npm resume run identity", () => {
     const runGh = publicationRun({ conclusion: "failure" }, true, jobs);
     if (otherFailure) {
       expect(() =>
-        validateONpmResumeRun({ ...runFixture({ conclusion: "failure" }), jobs }),
+        validateAurotroneNpmResumeRun({ ...runFixture({ conclusion: "failure" }), jobs }),
       ).toThrow("untrusted workflow identity");
     } else {
       expect(recover(publicationEvidence(), runGh)).toMatchObject({
@@ -177,7 +177,7 @@ describe("aurotrone npm resume run identity", () => {
       }
       return "result";
     });
-    const lookup = () => runONpmResumeGh(["api", RUN_API], { execFileSyncImpl });
+    const lookup = () => runAurotroneNpmResumeGh(["api", RUN_API], { execFileSyncImpl });
     if (timeout) {
       expect(lookup).toThrow(error);
     } else {
@@ -191,13 +191,13 @@ describe("aurotrone npm resume run identity", () => {
     });
   });
 
-  it.each<[string, ONpmResumeValidationInput["run"]]>([
+  it.each<[string, AurotroneNpmResumeValidationInput["run"]]>([
     ["branch", { head_branch: "main" }],
     ["workflow", { workflow_id: 999 }],
     ["event", { event: "push" }],
     ["path", { path: ".github/workflows/ci.yml" }],
   ])("rejects an untrusted %s", (_label, run) => {
-    expect(() => validateONpmResumeRun(runFixture(run))).toThrow(identityError);
+    expect(() => validateAurotroneNpmResumeRun(runFixture(run))).toThrow(identityError);
   });
   it.each([
     ["branch ref", { trustedWorkflowFullRef: `refs/heads/${BRANCH}` }, refError],
@@ -213,7 +213,7 @@ describe("aurotrone npm resume run identity", () => {
       approvalError,
     ],
   ])("rejects an untrusted %s", (_label, overrides, message) => {
-    expect(() => validateONpmResumeRun(fixture(overrides))).toThrow(message);
+    expect(() => validateAurotroneNpmResumeRun(fixture(overrides))).toThrow(message);
   });
 
   it.each([true, false])("loads the immutable publisher with an annotated tag: %s", (annotated) => {
@@ -231,7 +231,7 @@ describe("aurotrone npm resume run identity", () => {
 
 function publicationEvidence(invocationId = `${URL}/attempts/1`) {
   const statement = {
-    subject: [{ name: "pkg:npm/o@2026.9.5", digest: { sha512: "d".repeat(128) } }],
+    subject: [{ name: "pkg:npm/aurotrone@2026.9.5", digest: { sha512: "d".repeat(128) } }],
     predicate: {
       buildDefinition: {
         externalParameters: {
@@ -271,10 +271,10 @@ it.each(["", "45361787378"])("prints recovery for core run %j", (acceptedRun) =>
   const root = createTempDir("release-resume-command-");
   const inputs = {
     tag: "v2026.9.5",
-    publish_o_npm: "true",
+    publish_aurotrone_npm: "true",
     retired_line_publication_reason: "Owner's reason: `false` and $(touch injected)\nsecond line",
     prepared_plugins: acceptedRun ? "" : JSON.stringify({ receipt: "approved" }),
-    o_npm_resume_run_id: "",
+    aurotrone_npm_resume_run_id: "",
   };
   const event = join(root, "event.json");
   const summary = join(root, "summary.md");
@@ -309,14 +309,14 @@ it.each(["", "45361787378"])("prints recovery for core run %j", (acceptedRun) =>
     expect(pending.status, pending.stderr).toBe(1);
     expect(existsSync(join(root, "args"))).toBe(false);
   }
-  const resumed = shell(`npm() { [[ "$*" == *"o@2026.9.5 version" ]]; }; ${gh}; ${command}`);
+  const resumed = shell(`npm() { [[ "$*" == *"aurotrone@2026.9.5 version" ]]; }; ${gh}; ${command}`);
   expect(resumed.status, resumed.stderr).toBe(0);
   expect(JSON.parse(readFileSync(join(root, "inputs.json"), "utf8"))).toEqual({
     ...inputs,
-    o_npm_resume_run_id: acceptedRun,
+    aurotrone_npm_resume_run_id: acceptedRun,
   });
   expect(readFileSync(join(root, "args"), "utf8").trim().split("\n")).toEqual(
-    `workflow run o-release-publish.yml --repo ${REPOSITORY} --ref ${BRANCH} --json`.split(
+    `workflow run aurotrone-release-publish.yml --repo ${REPOSITORY} --ref ${BRANCH} --json`.split(
       " ",
     ),
   );
@@ -328,7 +328,7 @@ it("refuses to fall back to a new core publisher while a pinned resume is not vi
     "bash",
     [
       "-c",
-      'source "$1"; npm() { return 1; }; resolve_o_npm_publish_state',
+      'source "$1"; npm() { return 1; }; resolve_aurotrone_npm_publish_state',
       "fixture",
       resolve("scripts/lib/release-publish-children.sh"),
     ],

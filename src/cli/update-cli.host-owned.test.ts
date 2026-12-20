@@ -22,11 +22,11 @@ it.each([
 ])(
   "refuses registered host-owned %j before subprocesses, services, or state admission",
   async (...args) => {
-    const root = tempDirs.make("o-host-update-cli-");
+    const root = tempDirs.make("aurotrone-host-update-cli-");
     vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
     vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(root, "state", "aurotrone.json"));
     const installOwner = createMacosAppInstallOwner();
-    await writeFixtureJson(path.join(root, "o-install-owner.json"), installOwner);
+    await writeFixtureJson(path.join(root, "aurotrone-install-owner.json"), installOwner);
     vi.spyOn(shared, "resolveUpdateRoot").mockResolvedValue(root);
     const subprocess = vi
       .spyOn(exec, "runCommandWithTimeout")
@@ -45,7 +45,7 @@ it.each([
       reason: "host-owned-install",
       installKind: "host",
       installOwner,
-      message: "Managed by O.app. Update O.app to update this Gateway.",
+      message: "Managed by Aurotrone.app. Update Aurotrone.app to update this Gateway.",
       steps: [],
     });
     expect(subprocess).not.toHaveBeenCalled();

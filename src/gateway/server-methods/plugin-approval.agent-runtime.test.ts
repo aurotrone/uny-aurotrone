@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi, type TestContext } from "vitest";
 import type { PluginApprovalRequestPayload } from "../../infra/plugin-approvals.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import type { AgentRuntimeIdentity } from "../agent-runtime-identity-token.js";
 import type { ExecApprovalManager } from "../exec-approval-manager.js";
 import {
@@ -257,7 +257,7 @@ describe("plugin approval signed agent runtime", () => {
         turnSourceThreadId: "thread-1",
       });
       expect(
-        openOStateDatabase(options)
+        openAurotroneStateDatabase(options)
           .db.prepare(
             "SELECT approval_id, source_context_id, source_execution_id FROM operator_approval_execution_identities WHERE approval_id = ?",
           )
@@ -310,7 +310,7 @@ describe("plugin approval signed agent runtime", () => {
 
       const { pending, id: approvalId } = await requestApproval(fixture, opts);
       expect(
-        openOStateDatabase(options)
+        openAurotroneStateDatabase(options)
           .db.prepare(
             "SELECT name FROM sqlite_schema WHERE type = 'table' AND name = 'operator_approval_execution_identities'",
           )

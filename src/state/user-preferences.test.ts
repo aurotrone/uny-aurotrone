@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { ensureAgentProvenanceSchema } from "./agent-provenance.schema.js";
-import { tableExists } from "./o-state-db-schema-helpers.js";
-import { openOStateDatabase } from "./o-state-db.js";
-import * as stateWorker from "./o-state-worker-store.js";
+import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
+import { openAurotroneStateDatabase } from "./aurotrone-state-db.js";
+import * as stateWorker from "./aurotrone-state-worker-store.js";
 import {
   getCanonicalUserPreferences,
   getUserPreferenceValues,
@@ -14,7 +14,7 @@ import { getUserPreferences, setUserPreferences } from "./user-preferences.test-
 import { ensureProfileForEmail } from "./user-profiles.js";
 import { fillUserPreferences, useUserStateFixture } from "./user-state.test-support.js";
 
-const stateOptions = useUserStateFixture("o-user-prefs-");
+const stateOptions = useUserStateFixture("aurotrone-user-prefs-");
 
 const success = { ok: true, value: undefined };
 const conflict = { ok: false, error: { code: "conflict" } };
@@ -31,7 +31,7 @@ function preferences(options = stateOptions(), profileId = "profile-a") {
 
 function openWithoutFeatureSchemas() {
   const options = stateOptions();
-  const { db } = openOStateDatabase(options);
+  const { db } = openAurotroneStateDatabase(options);
   db.exec("DROP TABLE IF EXISTS user_preferences; DROP TABLE IF EXISTS agent_provenance;");
   return { db, options };
 }
@@ -103,7 +103,7 @@ describe("user preferences", () => {
     setUserPreferences(first, { push: { enabled: true }, other: "excluded" }, options);
     setUserPreferences("second", { push: false }, options);
     setUserPreferences("excluded", { push: true }, options);
-    const native = vi.spyOn(openOStateDatabase(options).db, "prepare");
+    const native = vi.spyOn(openAurotroneStateDatabase(options).db, "prepare");
     const initial = await getUserPreferenceValues([first, "second", "missing"], "push", options);
     expect(initial.values).toEqual(
       new Map<string, unknown>([
@@ -120,7 +120,7 @@ describe("user preferences", () => {
     expect(updated.values).toEqual(new Map([[first, { enabled: false }]]));
     const reply = createDeferred<undefined>();
     const broker = vi
-      .spyOn(stateWorker, "runOStateWorkerOperation")
+      .spyOn(stateWorker, "runAurotroneStateWorkerOperation")
       .mockReturnValueOnce(reply.promise);
     const pending = setCanonicalUserPreferences(first, { push: "worker" }, options);
     try {
@@ -166,7 +166,7 @@ describe("user preferences", () => {
   it("rolls back removals and earlier preferences on ABORT", () => {
     const { options, set } = preferences();
     expect(set({ existing: "original", removed: true })).toMatchObject({ ok: true });
-    const { db } = openOStateDatabase(options);
+    const { db } = openAurotroneStateDatabase(options);
     const rows = () =>
       db.prepare("SELECT * FROM user_preferences ORDER BY profile_id, pref_key").all();
     const before = rows();
@@ -210,7 +210,7 @@ describe("user preferences", () => {
     const { options, set, get } = preferences();
     const original = { retained: { nested: { a: 1, b: 2 }, list: [1, 2] }, removed: true };
     expect(set(original).ok).toBe(true);
-    const { db } = openOStateDatabase(options);
+    const { db } = openAurotroneStateDatabase(options);
     const rows = () => db.prepare("SELECT * FROM user_preferences ORDER BY pref_key").all();
     const before = rows();
     db.exec(`CREATE TRIGGER reject_any_insert BEFORE INSERT ON user_preferences
@@ -277,7 +277,7 @@ describe("user preferences", () => {
           { ...options, trustedProxyGitCoauthor: true },
         ),
       ).toMatchObject({ ok: true });
-      mergeUserPreferences(openOStateDatabase(options).db, "source", "target");
+      mergeUserPreferences(openAurotroneStateDatabase(options).db, "source", "target");
       expect(Object.keys(target.get())).toHaveLength(129);
       expect(target.get(["source-a", "source-b"])).toEqual(
         count === 127 ? { "source-a": true } : {},

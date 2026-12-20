@@ -1,6 +1,6 @@
-package ai.o.app.node
+package ai.aurotrone.app.node
 
-import ai.o.app.gateway.InvokeResult
+import ai.aurotrone.app.gateway.InvokeResult
 import android.Manifest
 import android.content.ContentProvider
 import android.content.ContentResolver
@@ -271,7 +271,7 @@ class PhotosHandlerTest : NodeHandlerRobolectricTest() {
     return PhotosHandler(appContext())
   }
 
-  private fun onlyPhoto(result: ai.o.app.gateway.InvokeResult) =
+  private fun onlyPhoto(result: ai.aurotrone.app.gateway.InvokeResult) =
     Json
       .parseToJsonElement(result.payloadJson ?: error("missing photo payload: ${result.error?.message}"))
       .jsonObject

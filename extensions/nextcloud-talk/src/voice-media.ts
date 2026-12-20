@@ -1,6 +1,6 @@
 import { constants, promises as fs } from "node:fs";
 import path from "node:path";
-import type { SavedMedia } from "o/plugin-sdk/media-store";
+import type { SavedMedia } from "aurotrone/plugin-sdk/media-store";
 
 const BOX_HEADER_BYTES = 8;
 const LARGE_BOX_HEADER_BYTES = 16;

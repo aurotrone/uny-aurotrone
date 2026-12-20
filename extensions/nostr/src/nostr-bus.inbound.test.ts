@@ -2,12 +2,12 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import {
-  closeOStateDatabaseForTest,
+  closeAurotroneStateDatabaseForTest,
   createChannelIngressQueueForTests,
-} from "o/plugin-sdk/channel-ingress-test-runtime";
-import * as guardPolicy from "o/plugin-sdk/direct-dm-guard-policy";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { withinTest } from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
+import * as guardPolicy from "aurotrone/plugin-sdk/direct-dm-guard-policy";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PluginRuntime } from "../runtime-api.js";
 import { startNostrBus } from "./nostr-bus.js";
@@ -141,7 +141,7 @@ async function startBus(
 
 describe("startNostrBus inbound guards", () => {
   beforeEach(async () => {
-    const created = await fs.mkdtemp(path.join(os.tmpdir(), "o-nostr-ingress-"));
+    const created = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-nostr-ingress-"));
     stateDir = await fs.realpath(created);
     ingressQueue = createChannelIngressQueueForTests<Record<string, unknown>>({
       channelId: "nostr",
@@ -161,7 +161,7 @@ describe("startNostrBus inbound guards", () => {
       activeBus = undefined;
       mocks.handlers = [];
       vi.useRealTimers();
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       await fs.rm(stateDir, { recursive: true, force: true });
     }
   });

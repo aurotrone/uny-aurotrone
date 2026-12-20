@@ -11,7 +11,7 @@ const provider = "amazon-bedrock";
 const api = "bedrock-converse-stream";
 const modelId = "global.amazon.ergo-1.0";
 const params = { canonicalModelId: "amazon.ergo-1.0" };
-const profileId = "o/amazon-bedrock-ergo";
+const profileId = "aurotrone/amazon-bedrock-ergo";
 const identity = { provider, modelId, wireModelId: modelId };
 const route = { ...identity, runtime: "aurotrone" };
 const medium = { requestedLevel: "medium", level: "medium", supported: true };
@@ -69,11 +69,11 @@ it("attributes the same medium to cold and registered Ergo routes", () => {
     expect(resolved.profileId).toBe(profileId);
     expect(resolved.context.classes).toContain("aurotrone:amazon-bedrock-ergo");
     expect(resolved.selection.source).toBe("class");
-    expect(resolved.ancestry.map((entry) => entry.profileId)).toEqual(["o/base", profileId]);
+    expect(resolved.ancestry.map((entry) => entry.profileId)).toEqual(["aurotrone/base", profileId]);
     expect(resolved.common?.behavior?.chat?.defaults?.reasoning).toEqual({ level: "medium" });
     expect(resolved.origins["/behavior/chat/defaults/reasoning/level"]).toMatchObject({
       profileId,
-      packIdentity: "o/built-in",
+      packIdentity: "aurotrone/built-in",
       inherited: false,
     });
   }
@@ -168,5 +168,5 @@ it("waits for reasoning support before promoting an opaque backing's effort at s
     policy: plugin,
     previous: preparedModelProfile,
   });
-  expect(stale.modelProfile.resolved.profileId).toBe("o/base");
+  expect(stale.modelProfile.resolved.profileId).toBe("aurotrone/base");
 });

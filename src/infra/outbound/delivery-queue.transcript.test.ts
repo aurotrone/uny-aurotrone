@@ -14,11 +14,11 @@ import { readTranscriptEventMessage } from "../../config/sessions/session-access
 import { chatRef } from "../../sessions/chat-ref.js";
 import * as confirmedVisibleMessage from "../../sessions/confirmed-visible-message.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../../state/aurotrone-agent-db.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { recoverPendingDeliveries } from "./delivery-queue-recovery.js";
 import {
   enqueueDeliveryOnce,
@@ -40,8 +40,8 @@ vi.mock("./channel-resolution.js", () => ({
 }));
 
 async function closeConversationAgentDatabases() {
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
 }
 function expectMockMessageContaining(mock: { mock: { calls: unknown[][] } }, expected: string) {
   expect(mock.mock.calls.map((call) => String(call[0])).join("\n")).toContain(expected);
@@ -102,7 +102,7 @@ describe("delivery-queue confirmed transcript recovery", () => {
   ] as const)(
     "recovers %s transcript with original subset identity (previously committed: %s)",
     async (state, previouslyCommitted) => {
-      await withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+      await withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
         const id = `transcript-recovery-${state}`;
         const payload = { text: "Accepted normalized result" };
         const scope = await createConversationRecoveryFixture(

@@ -1,7 +1,7 @@
 #if os(iOS)
 import UIKit
 
-public enum OIOSBrand {
+public enum AurotroneIOSBrand {
     public static let canvas = adaptive((247, 246, 245), (27, 27, 26))
     public static let raisedSurface = adaptive((251, 250, 250), (43, 43, 41))
     public static let mutedSurface = adaptive((239, 238, 237), (35, 35, 34))

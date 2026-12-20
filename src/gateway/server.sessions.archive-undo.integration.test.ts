@@ -2,7 +2,7 @@ import { assert, expect, test, vi } from "vitest";
 import type { WebSocket } from "ws";
 import { closeGatewayTestWebSocket } from "../../test/helpers/gateway-websocket.js";
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
-import { withFreshOAgentDatabaseReadOnly } from "../state/o-agent-db-readonly-open.js";
+import { withFreshAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly-open.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import type { OperatorScope } from "./operator-scopes.js";
 import {
@@ -19,7 +19,7 @@ installGatewayTestHooks({ scope: "suite" });
 
 const key = (name: string) => `agent:main:${name}`;
 function row(name: string) {
-  const result = withFreshOAgentDatabaseReadOnly(
+  const result = withFreshAurotroneAgentDatabaseReadOnly(
     ({ db }) => db.prepare("SELECT * FROM session_nodes WHERE session_key = ?").get(key(name)),
     { agentId: "main" },
   );
@@ -46,7 +46,7 @@ test("guarded Archive Undo restores only the committed shared pin and refuses su
       const ws = await openWs(port, TRUSTED_BROWSER_HEADERS);
       sockets.push(ws);
       const hello = await connectReq(ws, {
-        client: { id: "o-macos", mode: "ui", platform: "macOS", version: "1.0.0" },
+        client: { id: "aurotrone-macos", mode: "ui", platform: "macOS", version: "1.0.0" },
         skipDefaultAuth: true,
         prePairDevice: true,
         scopes,

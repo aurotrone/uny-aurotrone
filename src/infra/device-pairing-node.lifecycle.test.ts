@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { closeOStateDatabaseByPathAsync } from "../state/o-state-db-cache.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db-cache.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { approveDevicePairing } from "./device-pairing-approval.js";
 import {
   approveNodePairing,
@@ -20,7 +20,7 @@ import {
   updatePairedDeviceMetadata,
 } from "./device-pairing.js";
 
-const state = usePairingState("o-node-pairing-lifecycle-");
+const state = usePairingState("aurotrone-node-pairing-lifecycle-");
 let baseDir: string;
 beforeEach(() => {
   baseDir = state.baseDir;
@@ -47,8 +47,8 @@ function approve(requestId: string, callerScopes = ["operator.pairing", "operato
 }
 
 function reopen() {
-  const database = openOStateDatabase({ env: state.env });
-  return closeOStateDatabaseByPathAsync(database.path);
+  const database = openAurotroneStateDatabase({ env: state.env });
+  return closeAurotroneStateDatabaseByPathAsync(database.path);
 }
 
 test.each(["initial", "reapproval"])(
@@ -61,7 +61,7 @@ test.each(["initial", "reapproval"])(
     }
     const age = agingClock();
     const { request } = await requestSurface({ platform: "android" });
-    const database = openOStateDatabase({ env: state.env });
+    const database = openAurotroneStateDatabase({ env: state.env });
     age();
     const expectedPending = { requestId: request.requestId, caps: ["voiceWake"] };
 
@@ -73,7 +73,7 @@ test.each(["initial", "reapproval"])(
       .toMatchObject(expectedPending);
     expect.soft((await listNodePairing(baseDir)).pending).toEqual([request]);
     await updatePairedDeviceMetadata("node-1", { displayName: "Still connected" }, baseDir);
-    expect(await closeOStateDatabaseByPathAsync(database.path)).toBe(true);
+    expect(await closeAurotroneStateDatabaseByPathAsync(database.path)).toBe(true);
     expect
       .soft((await getPairedDevice("node-1", baseDir))?.pendingNodeSurface)
       .toMatchObject(expectedPending);

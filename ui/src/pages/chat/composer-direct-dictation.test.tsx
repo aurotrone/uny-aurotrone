@@ -179,7 +179,7 @@ describe("DirectDictationControl", () => {
 
     expect(microphone).not.toBeNull();
     expect(
-      (microphone?.closest("o-tooltip") as (HTMLElement & { content?: string }) | null)
+      (microphone?.closest("aurotrone-tooltip") as (HTMLElement & { content?: string }) | null)
         ?.content,
     ).toBe("Dictate");
     expect(captureSelection).toHaveBeenCalledOnce();

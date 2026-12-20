@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
-import { racePromiseWithAbortSignal } from "o/plugin-sdk/time-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { racePromiseWithAbortSignal } from "aurotrone/plugin-sdk/time-runtime";
 import { afterEach, expect, it, vi, type TestContext } from "vitest";
 import type { CodexAppServerClient } from "./client.js";
 import { createCodexNativeTestState } from "./native-app-server.test-support.js";
@@ -55,7 +55,7 @@ const fileInstructions = "Synthetic policy resend file instructions.";
 async function createPolicyResendHarness(context: TestContext, authored = false) {
   const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
     context.onTestFinished(async () => {
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       cleanup();
     }),
   );
@@ -121,7 +121,7 @@ async function createPolicyResendHarness(context: TestContext, authored = false)
   let run = 0;
   async function runCold(
     trigger: NativeTriggers,
-    options: { compactFirst?: boolean; profileId?: "o/base" | "o/gpt-5" } = {},
+    options: { compactFirst?: boolean; profileId?: "aurotrone/base" | "aurotrone/gpt-5" } = {},
   ) {
     run += 1;
     const client = await createIsolatedCodexAppServerClient({
@@ -249,8 +249,8 @@ it.for([false, true])(
   { timeout: 60_000 },
   async (authored, context) => {
     const { captures, runCold, threadIds } = await createPolicyResendHarness(context, authored);
-    const gpt = "o/gpt-5";
-    const base = "o/base";
+    const gpt = "aurotrone/gpt-5";
+    const base = "aurotrone/base";
     const profiles = [gpt, gpt, base, base, gpt] as const;
     const handoffs: number[] = [];
     for (const [i, profileId] of profiles.entries()) {

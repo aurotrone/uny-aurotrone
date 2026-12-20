@@ -2,7 +2,7 @@ import { isDeepStrictEqual } from "node:util";
 import { getAtPath, parseConfigSetPath } from "../cli/config-cli-path.js";
 import { hashConfigRaw } from "../config/io.read-helpers.js";
 import { ConfigWritePostCommitError } from "../config/io.write-errors.js";
-import type { ConfigFileSnapshot, OConfig } from "../config/types.o.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.aurotrone.js";
 import { coerceSecretRef } from "../config/types.secrets.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { normalizeAgentId } from "../routing/session-key.js";
@@ -108,7 +108,7 @@ export async function resolveChannelSetupState() {
 }
 
 export function formatChannelDocsUrl(docsPath: string): string {
-  return `https://docs.o.ai${docsPath.startsWith("/") ? docsPath : `/${docsPath}`}`;
+  return `https://docs.aurotrone.ai${docsPath.startsWith("/") ? docsPath : `/${docsPath}`}`;
 }
 
 export function formatConfigValidationLine(snapshot: ConfigFileSnapshot): string {
@@ -433,7 +433,7 @@ export async function executeSetup(
   const requestedModel = operation.model?.trim();
   if (requestedModel && requestedModel !== setupModel) {
     throw new Error(
-      `Aurotrone setup will preserve the verified ${modelRole} model ${setupModel}. Staging, live-testing, and saving a different inference route is \`aurotrone onboard\` on the machine running O.`,
+      `Aurotrone setup will preserve the verified ${modelRole} model ${setupModel}. Staging, live-testing, and saving a different inference route is \`aurotrone onboard\` on the machine running Aurotrone.`,
     );
   }
   if (!opts.approved) {
@@ -451,7 +451,7 @@ export async function executeSetup(
     );
   }
   return await applyPersistentOperation({
-    auditOperation: "o.setup",
+    auditOperation: "aurotrone.setup",
     operation,
     runtime,
     opts,
@@ -522,7 +522,7 @@ export async function executeSetDefaultModel(
       const { mutateConfigFile } = await import("../config/config.js");
       const { createSystemAgentModelSelectionUpdater } = await import("./setup-model-selection.js");
       const targetAgentId = operation.agentId;
-      const projectRoute = (config: OConfig) => projectInferenceRoute(config, targetAgentId);
+      const projectRoute = (config: AurotroneConfig) => projectInferenceRoute(config, targetAgentId);
       const selectModel = await createSystemAgentModelSelectionUpdater({
         model: operation.model,
         ...(targetAgentId ? { targetAgentId } : {}),

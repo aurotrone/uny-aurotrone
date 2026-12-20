@@ -6,15 +6,15 @@ import { readTranscriptEventRows } from "../../config/sessions/session-accessor.
 import { readTranscriptGenerationInTransaction } from "../../config/sessions/session-accessor.sqlite-transcript-state.js";
 import { rewriteTranscriptEventRowsExact } from "../../config/sessions/session-accessor.sqlite-transcript-write.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { sessionScope } from "./session-manager-fixtures.test-support.js";
 import { SessionManager } from "./session-manager.js";
 
 it("refreshes same-generation model sizes after a native rewrite and append", async () => {
-  await withOTestState({ label: "model-context-rewrite-sizes" }, async (state) => {
+  await withAurotroneTestState({ label: "model-context-rewrite-sizes" }, async (state) => {
     const scope = sessionScope(state.statePath("transcript.sqlite"), "model-context-rewrite-sizes");
     await upsertSessionEntryCore(scope, { sessionId: scope.sessionId, updatedAt: 1 });
     const source = SessionManager.open(scope);
@@ -26,7 +26,7 @@ it("refreshes same-generation model sizes after a native rewrite and append", as
     const before = await read();
     const detached = before.buildSessionContext();
     const detachedBytes = JSON.stringify(detached);
-    const database = openOAgentDatabase({ agentId: scope.agentId, path: scope.storePath });
+    const database = openAurotroneAgentDatabase({ agentId: scope.agentId, path: scope.storePath });
     const generation = readTranscriptGenerationInTransaction(database, scope.sessionId)!;
     const rows = readTranscriptEventRows(database, scope.sessionId).flatMap((row) => {
       const event = asOptionalRecord(JSON.parse(row.eventJson));
@@ -38,7 +38,7 @@ it("refreshes same-generation model sizes after a native rewrite and append", as
               expectedEventJson: row.eventJson,
               event: {
                 ...event,
-                message: { ...message, __o: { steerTargetRunId: "r".repeat(512) } },
+                message: { ...message, __aurotrone: { steerTargetRunId: "r".repeat(512) } },
               },
             },
           ]
@@ -49,7 +49,7 @@ it("refreshes same-generation model sizes after a native rewrite and append", as
     ).toEqual({ generation });
     source.appendMessage(makeUserMessage(`successor: ${"x".repeat(256)}`, 12));
     const warm = (await read()).buildSessionContext();
-    await closeOAgentDatabaseByPathAsync(scope.storePath, scope.agentId);
+    await closeAurotroneAgentDatabaseByPathAsync(scope.storePath, scope.agentId);
     const reopened = (await read()).buildSessionContext();
     expect(JSON.stringify(warm)).toBe(JSON.stringify(reopened));
     expect(warm.messages.length).toBeLessThan(detached.messages.length);

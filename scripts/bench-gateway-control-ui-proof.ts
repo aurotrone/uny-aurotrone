@@ -75,7 +75,7 @@ async function main() {
     runtime && parent,
     "Usage: node --import ./scripts/tsx.mjs scripts/bench-gateway-control-ui-proof.ts <gateway-runtime> <delegated-cgroup-parent>",
   );
-  const root = mkdtempSync(path.join(tmpdir(), "o-control-ui-proof-"));
+  const root = mkdtempSync(path.join(tmpdir(), "aurotrone-control-ui-proof-"));
   const fixtureFile = path.join(root, "fixture.cjs");
   writeFileSync(fixtureFile, fixture);
   const receipts: unknown[] = [];

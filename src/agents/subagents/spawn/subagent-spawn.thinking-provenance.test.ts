@@ -1,6 +1,6 @@
 import os from "node:os";
 import { beforeAll, beforeEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { installAcceptedSubagentGatewayMock } from "../../test-helpers/subagent-gateway.js";
 import {
   createConfigOverride,
@@ -30,7 +30,7 @@ beforeAll(async () => {
   ({ resetSubagentRegistryForTests, spawnSubagentDirect } = await loadSubagentSpawnModuleForTest({
     ...hoisted,
     getRuntimeConfig: () => configOverride,
-    resolveAgentConfig: (cfg: OConfig, agentId: string) => cfg.agents?.entries?.[agentId],
+    resolveAgentConfig: (cfg: AurotroneConfig, agentId: string) => cfg.agents?.entries?.[agentId],
     sessionStorePath: "/tmp/subagent-thinking-provenance-session-store.json",
   }));
 });

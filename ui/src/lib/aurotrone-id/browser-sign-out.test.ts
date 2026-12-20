@@ -6,8 +6,8 @@ import { browserSignOutUrl } from "./browser-sign-out.ts";
 // mock-isolation: toasts are observed without mounting the shell.
 vi.mock("../toast.ts", () => ({ showToast: vi.fn() }));
 
-const ACCOUNT = "o.oId.account";
-const EPOCH = "o.oId.signedOut";
+const ACCOUNT = "aurotrone.aurotroneId.account";
+const EPOCH = "aurotrone.aurotroneId.signedOut";
 const token = `header.${btoa(JSON.stringify({ iss: "https://id.example.test/api/auth" }))}.signature`;
 const signedIn = {
   sub: "test",
@@ -95,7 +95,7 @@ it.each([
     });
     // SAFETY: the sign-in failure only exercises the Gateway request method.
     const client = { request } as unknown as GatewayBrowserClient;
-    await expect(account.signInWithOId({ client, basePath: "" })).rejects.toThrow(
+    await expect(account.signInWithAurotroneId({ client, basePath: "" })).rejects.toThrow(
       "synthetic authority failure",
     );
     expect(request).toHaveBeenCalledTimes(1);
@@ -106,15 +106,15 @@ it.each([
 it("local sign-out immediately clears the account and navigates to safe issuer confirmation", async () => {
   const { account, storage, assign } = await browser();
   const observed = vi.fn();
-  account.subscribeOIdAccount(observed);
-  account.signOutOfOId();
-  expect(account.AurotroneIdAccount()).toBeNull();
+  account.subscribeAurotroneIdAccount(observed);
+  account.signOutOfAurotroneId();
+  expect(account.openAuroIdAccount()).toBeNull();
   expect(storage.getItem(ACCOUNT)).toBeNull();
   expect(observed).toHaveBeenLastCalledWith(null);
   const target = new URL(assign.mock.calls[0]![0]);
   expect(target.origin + target.pathname).toBe("https://id.example.test/logout");
   expect(target.searchParams.get("return_to")).toBe(
-    "http://localhost:18790/?o_id_signed_out=1",
+    "http://localhost:18790/?aurotrone_id_signed_out=1",
   );
 });
 
@@ -127,17 +127,17 @@ it("another tab's sign-out clears the projection and fences an in-flight popup",
         begin = resolve;
       }),
   );
-  const pending = account.signInWithOId({
+  const pending = account.signInWithAurotroneId({
     client: { request } as unknown as GatewayBrowserClient,
     basePath: "",
   });
   storage.removeItem(ACCOUNT);
   storage.setItem(EPOCH, "other-tab-signout");
-  expect(account.AurotroneIdAccount()).toBeNull();
+  expect(account.openAuroIdAccount()).toBeNull();
   documentWindow.dispatchEvent(
     new StorageEvent("storage", { key: EPOCH, newValue: "other-tab-signout" }),
   );
-  expect(account.AurotroneIdAccount()).toBeNull();
+  expect(account.openAuroIdAccount()).toBeNull();
   begin({ authorizationUrl: "https://id.example.test/api/auth/oauth2/authorize", state: "state" });
   await expect(pending).rejects.toThrow("signed out while sign-in was in progress");
   expect(popup.close).toHaveBeenCalled();
@@ -153,7 +153,7 @@ it("builds logout without secret/query/fragment passthrough and refuses insecure
     ),
   );
   expect(url.searchParams.get("return_to")).toBe(
-    "http://localhost:18790/?o_id_signed_out=1",
+    "http://localhost:18790/?aurotrone_id_signed_out=1",
   );
   expect(() => browserSignOutUrl("http://id.example.test", "http://localhost/")).toThrow(
     "invalid issuer",
@@ -165,8 +165,8 @@ it("clears local account even with malformed issuer metadata and no secure-conte
   vi.stubGlobal("crypto", {});
   storage.setItem(ACCOUNT, JSON.stringify({ ...signedIn, idToken: "malformed" }));
   documentWindow.dispatchEvent(new StorageEvent("storage", { key: ACCOUNT }));
-  expect(() => account.signOutOfOId()).not.toThrow();
-  expect(account.AurotroneIdAccount()).toBeNull();
+  expect(() => account.signOutOfAurotroneId()).not.toThrow();
+  expect(account.openAuroIdAccount()).toBeNull();
   expect(storage.getItem(ACCOUNT)).toBeNull();
   expect(storage.getItem(EPOCH)).toBeTruthy();
   expect(assign).not.toHaveBeenCalled();
@@ -188,7 +188,7 @@ it.each([false, true])(
       return { state: "native-state", code: "native-code", error: null };
     });
     Object.assign(documentWindow, {
-      webkit: { messageHandlers: { oIdSignIn: { postMessage } } },
+      webkit: { messageHandlers: { aurotroneIdSignIn: { postMessage } } },
     });
     const open = vi.spyOn(window, "open");
     const request = vi.fn(async (_method: string, params: { action: string }) =>
@@ -200,7 +200,7 @@ it.each([false, true])(
     Object.assign(documentWindow, { setTimeout, clearTimeout });
     try {
       const pending = account
-        .signInWithOId({
+        .signInWithAurotroneId({
           client: { request } as unknown as GatewayBrowserClient,
           basePath: "",
         })
@@ -215,13 +215,13 @@ it.each([false, true])(
       expect(open).not.toHaveBeenCalled();
       if (cancelled) {
         expect(result).toEqual({ error: "Sign-in was cancelled." });
-        expect(account.AurotroneIdAccount()).toBeNull();
+        expect(account.openAuroIdAccount()).toBeNull();
         expect(request).toHaveBeenCalledTimes(1);
       } else {
         expect(result).toEqual({ value: signedIn });
-        expect(account.AurotroneIdAccount()).toEqual(signedIn);
+        expect(account.openAuroIdAccount()).toEqual(signedIn);
         expect(JSON.parse(storage.getItem(ACCOUNT)!)).toEqual(signedIn);
-        expect(request).toHaveBeenLastCalledWith("oId.authority", {
+        expect(request).toHaveBeenLastCalledWith("aurotroneId.authority", {
           action: "account_complete",
           state: "native-state",
           code: "native-code",
@@ -243,13 +243,13 @@ it("rejects retained and delayed Make reachable link-code requests after another
       }),
   );
   const client = { request } as unknown as GatewayBrowserClient;
-  const pending = account.requestOIdLinkCode(client, signedIn);
+  const pending = account.requestAurotroneIdLinkCode(client, signedIn);
   expect(request).toHaveBeenCalledTimes(1);
   storage.removeItem(ACCOUNT);
   storage.setItem(EPOCH, "another-tab-logged-out");
   release({ code: "unused-synthetic-enrollment-code" });
   await expect(pending).rejects.toThrow("signed out while linking");
-  await expect(account.requestOIdLinkCode(client, signedIn)).rejects.toThrow(
+  await expect(account.requestAurotroneIdLinkCode(client, signedIn)).rejects.toThrow(
     "signed out while linking",
   );
   expect(request).toHaveBeenCalledTimes(1);

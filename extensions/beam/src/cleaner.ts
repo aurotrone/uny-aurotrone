@@ -1,4 +1,4 @@
-import { runCommandBuffered } from "o/plugin-sdk/process-runtime";
+import { runCommandBuffered } from "aurotrone/plugin-sdk/process-runtime";
 import { parseBeamPacket, type BeamPacket } from "../packet-contract/packet-v2.generated.js";
 import { BEAM_MAX_BODY_BYTES, type BeamSourceModel, type BeamTranscriptItem } from "./types.js";
 

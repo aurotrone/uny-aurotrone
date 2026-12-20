@@ -565,7 +565,7 @@ describe("gateway concurrency benchmark script", () => {
       await live.captureHistories(rpc);
       const agentDir = path.join(root, "state", "agents", "main", "agent");
       await mkdir(agentDir, { recursive: true });
-      const database = new DatabaseSync(path.join(agentDir, "o-agent.sqlite"));
+      const database = new DatabaseSync(path.join(agentDir, "aurotrone-agent.sqlite"));
       try {
         database.exec(
           "CREATE TABLE transcript_events (session_id TEXT, seq INTEGER, event_json TEXT)",
@@ -659,7 +659,7 @@ describe("gateway concurrency benchmark script", () => {
                       details: {
                         status: "completed",
                         exitCode: 0,
-                        aggregated: "o-draft-proof\n",
+                        aggregated: "aurotrone-draft-proof\n",
                       },
                     },
                   },
@@ -723,7 +723,7 @@ describe("gateway concurrency benchmark script", () => {
           toolCallId: runId,
           isError: false,
           result: {
-            details: { status: "completed", exitCode: 0, aggregated: "o-draft-proof" },
+            details: { status: "completed", exitCode: 0, aggregated: "aurotrone-draft-proof" },
           },
         },
       },
@@ -877,7 +877,7 @@ describe("gateway concurrency benchmark script", () => {
           "<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>\nan incomplete carrier",
           "ordinary prefix\n<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>\ncontext\n<<<END_AUROTRONE_INTERNAL_CONTEXT>>>",
           "Aurotrone runtime context:\nan incomplete carrier",
-          "ordinary prefix\nO runtime context:\ncontext\nEnd Aurotrone runtime context.",
+          "ordinary prefix\nAurotrone runtime context:\ncontext\nEnd Aurotrone runtime context.",
           "Aurotrone runtime context:\ncontext\nEnd Aurotrone runtime context.\nordinary suffix",
         ]) {
           const facts = summarizeMockInferenceRequest({
@@ -1282,7 +1282,7 @@ describe("gateway concurrency benchmark script", () => {
   );
 
   it("rejects incomplete timelines and counts load spans by emission time", async () => {
-    await withTempDir("o-concurrency-timeline-", async (root) => {
+    await withTempDir("aurotrone-concurrency-timeline-", async (root) => {
       const file = `${root}/timeline.jsonl`;
       expect(() => testing.readDiagnosticsTimelineSpans(file)).toThrow();
       await writeFile(file, "");
@@ -1290,7 +1290,7 @@ describe("gateway concurrency benchmark script", () => {
       await writeFile(file, '{"type":"span.end","name":"plugins.metadata.scan"');
       expect(() => testing.readDiagnosticsTimelineSpans(file)).toThrow();
       const spans = [999, 1_000, 1_500, 2_000, 2_001].map((timestamp) => ({
-        schemaVersion: "o.diagnostics.v1",
+        schemaVersion: "aurotrone.diagnostics.v1",
         type: "span.end",
         name: "plugins.metadata.scan",
         durationMs: 10,

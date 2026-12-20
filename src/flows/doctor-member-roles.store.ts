@@ -1,17 +1,17 @@
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { operatorRoleSubject } from "../gateway/operator-role-enforcement.js";
 import { resolveOperatorRoleSelection } from "../gateway/operator-role-policy.js";
 import { prepareCorePluginStateReplacement } from "../plugin-state/plugin-state-store.js";
-import { executeExistingOStateRead } from "../state/o-state-db-readonly.js";
-import { readOIdUserProfiles } from "../state/user-profile-o-id.js";
+import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
+import { readAurotroneIdUserProfiles } from "../state/user-profile-aurotrone-id.js";
 
 export async function readDoctorMemberRoles(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env?: NodeJS.ProcessEnv,
 ): Promise<Map<string, string>> {
   const rows = await prepareCorePluginStateReplacement<unknown>({
-    ownerId: "core:o-id",
+    ownerId: "core:aurotrone-id",
     namespace: "auro",
     retention: "retained",
     env,
@@ -57,8 +57,8 @@ export async function readDoctorMemberRoles(
       members.set(accountId, member.role);
     }
   }
-  const profiles = await readOIdUserProfiles([...members.keys()], { env });
-  const snapshot = await executeExistingOStateRead(
+  const profiles = await readAurotroneIdUserProfiles([...members.keys()], { env });
+  const snapshot = await executeExistingAurotroneStateRead(
     { env },
     { type: "userProfiles.catalog" },
   );

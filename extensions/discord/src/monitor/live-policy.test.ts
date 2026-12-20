@@ -1,10 +1,10 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   clearRuntimeConfigSnapshot,
   createRuntimeConfigReader,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDiscordLivePolicyReader } from "./live-policy.js";
 import type { resolveDiscordAllowlistConfig } from "./provider.allowlist.js";
@@ -17,15 +17,15 @@ vi.mock("./provider.allowlist.js", () => ({
 }));
 
 type ResolvedAllowlist = Awaited<ReturnType<typeof resolveDiscordAllowlistConfig>>;
-type DiscordConfig = NonNullable<NonNullable<OConfig["channels"]>["discord"]>;
-const publish = (cfg: OConfig) => setRuntimeConfigSnapshot(cfg, cfg);
-const config = (allowFrom: string[], overrides: DiscordConfig = {}): OConfig => ({
+type DiscordConfig = NonNullable<NonNullable<AurotroneConfig["channels"]>["discord"]>;
+const publish = (cfg: AurotroneConfig) => setRuntimeConfigSnapshot(cfg, cfg);
+const config = (allowFrom: string[], overrides: DiscordConfig = {}): AurotroneConfig => ({
   channels: {
     discord: { token: "synthetic-token", allowFrom, dmPolicy: "allowlist", ...overrides },
   },
 });
 const reader = (
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   options: Partial<Parameters<typeof createDiscordLivePolicyReader>[0]> = {},
 ) => createDiscordLivePolicyReader({ cfg, accountId: "default", ...options });
 

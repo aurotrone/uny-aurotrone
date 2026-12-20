@@ -25,7 +25,7 @@ assert.ok(
 const phases = values.phase ? [values.phase] : ["snapshot", "retention", "doctor"];
 assert.ok(phases.every((phase) => ["snapshot", "retention", "doctor"].includes(phase)));
 const repo = fileURLToPath(new URL("../../", import.meta.url));
-const root = fs.realpathSync(fs.mkdtempSync(path.join(tmpdir(), "o-update-io-")));
+const root = fs.realpathSync(fs.mkdtempSync(path.join(tmpdir(), "aurotrone-update-io-")));
 fs.writeFileSync(path.join(root, "package.json"), '{"type":"module"}');
 for (const name of ["home", "state", "cache"]) {
   fs.mkdirSync(path.join(root, name));
@@ -47,19 +47,19 @@ try {
 }
 
 async function measure() {
-  const { openOStateDatabase, closeOStateDatabaseAsync } =
-    await import("../../src/state/o-state-db.js");
-  const template = openOStateDatabase();
+  const { openAurotroneStateDatabase, closeAurotroneStateDatabaseAsync } =
+    await import("../../src/state/aurotrone-state-db.js");
+  const template = openAurotroneStateDatabase();
   const templatePath = template.path;
-  const { borrowOAgentDatabase } = await import("../../src/state/o-agent-db.js");
-  const { closeOAgentDatabasesAsync } =
-    await import("../../src/state/o-agent-db-lifecycle.js");
+  const { borrowAurotroneAgentDatabase } = await import("../../src/state/aurotrone-agent-db.js");
+  const { closeAurotroneAgentDatabasesAsync } =
+    await import("../../src/state/aurotrone-agent-db-lifecycle.js");
   for (const agentId of ["bench-a", "bench-b"]) {
-    const borrowed = borrowOAgentDatabase({ agentId });
+    const borrowed = borrowAurotroneAgentDatabase({ agentId });
     borrowed.release();
   }
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
   const { buildUpdateRehearsalPathEnv } = await import("../../src/infra/update-rehearsal-paths.js");
   const env = {
     ...process.env,
@@ -97,7 +97,7 @@ async function measure() {
             "agents",
             index === 1 ? "bench-a" : "bench-b",
             "agent",
-            "o-agent.sqlite",
+            "aurotrone-agent.sqlite",
           );
     using database = new DatabaseSync(file);
     database.exec("PRAGMA journal_mode=DELETE; CREATE TABLE synthetic_payload(value BLOB); BEGIN");
@@ -114,7 +114,7 @@ async function measure() {
   fs.mkdirSync(path.join(runtime, "extensions", "synthetic"), { recursive: true });
   fs.writeFileSync(path.join(runtime, "package.json"), '{"name":"synthetic-runtime"}');
   fs.writeFileSync(
-    path.join(runtime, "extensions", "synthetic", "o.plugin.json"),
+    path.join(runtime, "extensions", "synthetic", "aurotrone.plugin.json"),
     '{"id":"synthetic","configSchema":{"type":"object","properties":{}}}',
   );
   const payload = Buffer.alloc(1024 * 1024, 42);

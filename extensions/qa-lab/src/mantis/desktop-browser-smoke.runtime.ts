@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { pathExists } from "o/plugin-sdk/security-runtime";
-import { normalizeOptionalString as trimToValue } from "o/plugin-sdk/string-coerce-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { pathExists } from "aurotrone/plugin-sdk/security-runtime";
+import { normalizeOptionalString as trimToValue } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { ensureRepoBoundDirectory, resolveTimestampedQaOutputDir } from "../cli-paths.js";
 import {
   copyCrabboxArtifacts,
@@ -40,7 +40,7 @@ type MantisDesktopBrowserSmokeSummary = MantisCrabboxReportSummary & {
   remoteOutputDir: string;
 };
 
-const DEFAULT_BROWSER_URL = "https://o.ai";
+const DEFAULT_BROWSER_URL = "https://aurotrone.ai";
 const BROWSER_PROFILE_ARCHIVE_ENV = "AUROTRONE_MANTIS_BROWSER_PROFILE_TGZ_B64";
 const BROWSER_PROFILE_DIR_ENV = "AUROTRONE_MANTIS_BROWSER_PROFILE_DIR";
 const DEFAULT_VIDEO_DURATION_SECONDS = 10;
@@ -127,7 +127,7 @@ export async function runMantisDesktopBrowserSmoke(
     1,
     Math.floor(opts.videoDurationSeconds ?? DEFAULT_VIDEO_DURATION_SECONDS),
   );
-  const remoteOutputDir = `/tmp/o-mantis-desktop-${startedAt
+  const remoteOutputDir = `/tmp/aurotrone-mantis-desktop-${startedAt
     .toISOString()
     .replace(/[^0-9A-Za-z]/gu, "-")}`;
   const summary: MantisDesktopBrowserSmokeSummary = {
@@ -176,7 +176,7 @@ mkdir -p "$profile"
 profile_restored=false
 profile_archive_b64="\${${profileArchiveEnv}:-}"
 if [ -n "$profile_archive_b64" ]; then
-  profile_archive="$profile/o-mantis-browser-profile.tgz"
+  profile_archive="$profile/aurotrone-mantis-browser-profile.tgz"
   printf '%s' "$profile_archive_b64" | base64 -d >"$profile_archive"
   tar -xzf "$profile_archive" -C "$profile"
   rm -f "$profile_archive"

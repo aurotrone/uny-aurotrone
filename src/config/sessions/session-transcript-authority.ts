@@ -20,8 +20,8 @@ import {
 import { advanceSessionTranscriptUpdateVersion } from "../../sessions/transcript-events.js";
 import { isSessionTranscriptTerminalModel } from "../../sessions/transcript-terminal-model.js";
 import { resolveGlobalSingleton } from "../../shared/global-singleton.js";
-import { findOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import { findAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import {
   readPreparedSessionEntryPublicationSource,
   preparedSharingChanges,
@@ -37,11 +37,11 @@ import type {
 import type { TranscriptEntryAnchor } from "./transcript-entry-anchor.js";
 
 const staged = resolveGlobalSingleton(
-  Symbol.for("o.transcriptAuthorityStaged"),
+  Symbol.for("aurotrone.transcriptAuthorityStaged"),
   () => new WeakMap<EngineConnection, Map<string, SessionTranscriptAuthorityReceipt>>(),
 );
 const prepared = resolveGlobalSingleton(
-  Symbol.for("o.transcriptAuthorityChanges"),
+  Symbol.for("aurotrone.transcriptAuthorityChanges"),
   () =>
     new WeakMap<
       object,
@@ -154,14 +154,14 @@ function receiptChanges(
 }
 
 function publishTranscriptFact(
-  database: Pick<OAgentDatabase, "db" | "path"> & { agentId?: string },
+  database: Pick<AurotroneAgentDatabase, "db" | "path"> & { agentId?: string },
   sessionKey: string,
   fact: SqliteCommittedFact<SessionTranscriptAuthority>,
 ): void {
   if (database.db.isTransaction && !hasSqlitePostCommitScope(database.db)) {
     return;
   }
-  const source = findOAgentDatabaseIdentity(database);
+  const source = findAurotroneAgentDatabaseIdentity(database);
   if (!source) {
     return;
   }
@@ -210,7 +210,7 @@ function publishTranscriptFact(
 }
 
 export function publishSessionTranscriptAuthority(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   context: SessionTranscriptAuthority,
 ): void {
   const previous = staged.get(database.db)?.get(context.sessionKey)?.facts.get(context.sessionKey);
@@ -244,14 +244,14 @@ export function publishSessionTranscriptAuthority(
 }
 
 export function publishIndeterminateTranscriptAppend(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   sessionKey: string,
 ): void {
   publishTranscriptFact(database, sessionKey, { kind: "unknown" });
 }
 
 export function publishForwardTranscriptAppendFromActor(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   actor: NonNullable<ReturnType<typeof readSessionActorTransactionState>>,
   sessionId: string,
   sessionKey: string,
@@ -279,7 +279,7 @@ export function publishForwardTranscriptAppendFromActor(
 }
 
 export function publishUnchangedSessionTranscriptAuthority(
-  database: Pick<OAgentDatabase, "db" | "path"> & { agentId?: string },
+  database: Pick<AurotroneAgentDatabase, "db" | "path"> & { agentId?: string },
   sessionKey: string,
 ): void {
   publishTranscriptFact(database, sessionKey, { kind: "unchanged" });

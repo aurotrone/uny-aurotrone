@@ -1,7 +1,7 @@
-package ai.o.app
+package ai.aurotrone.app
 
-import ai.o.app.gateway.ErrorShape
-import ai.o.app.gateway.GatewayRequestRejected
+import ai.aurotrone.app.gateway.ErrorShape
+import ai.aurotrone.app.gateway.GatewayRequestRejected
 import android.content.Context
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Deferred
@@ -422,7 +422,7 @@ class SessionCatalogRuntimeTest {
 
   private suspend fun createGateway(): NodeRuntimeGatewayTestFixture {
     val app = RuntimeEnvironment.getApplication()
-    val prefs = app.getSharedPreferences("o.node.session.catalog.test.${UUID.randomUUID()}", Context.MODE_PRIVATE)
+    val prefs = app.getSharedPreferences("aurotrone.node.session.catalog.test.${UUID.randomUUID()}", Context.MODE_PRIVATE)
     val runtime = NodeRuntime(app, SecurePrefs(app, securePrefsOverride = prefs))
     val gateway = NodeRuntimeGatewayTestFixture(runtime)
     try {

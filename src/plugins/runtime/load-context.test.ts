@@ -4,7 +4,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { freezeJsonSnapshot } from "../../shared/immutable-data.js";
 import { createPluginCache, withPluginCache } from "../plugin-cache.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugin-metadata-lifecycle.js";
@@ -27,7 +27,7 @@ const metadataSnapshot = {
 };
 const { manifestRegistry } = metadataSnapshot;
 const config = { plugins: {} };
-const env = { HOME: "/tmp/o-home" };
+const env = { HOME: "/tmp/aurotrone-home" };
 const resolvePluginMetadataSnapshotMock = vi.hoisted(() => vi.fn(() => metadataSnapshot));
 const resolveConfigWidePluginMetadataSnapshotMock = vi.hoisted(() => vi.fn(() => metadataSnapshot));
 
@@ -124,7 +124,7 @@ describe("resolvePluginRuntimeLoadContext", () => {
   it("keeps private load facts out of diagnostics while preserving registry copies", () => {
     const configSentinel = "synthetic-private-config-sentinel";
     const envSentinel = "synthetic-private-env-sentinel";
-    const privateConfig: OConfig = {
+    const privateConfig: AurotroneConfig = {
       plugins: { entries: { demo: { config: { sentinel: configSentinel } } } },
     };
     const privateEnv = { ...env, PRIVATE_CONTEXT_TEST: envSentinel };
@@ -172,7 +172,7 @@ describe("resolvePluginRuntimeLoadContext", () => {
       Array.from({ length: 200 }, (_, i) => [`agent-${i}`, { name: `${i}` }]),
     );
     const fleetConfig = freezeJsonSnapshot({ agents: { entries } });
-    const fleetEnv = { HOME: "/tmp/o-activation-fleet" };
+    const fleetEnv = { HOME: "/tmp/aurotrone-activation-fleet" };
     const context = resolvePluginRuntimeLoadContext({ config: fleetConfig, env: fleetEnv });
     const registry = createEmptyPluginRegistry();
     const keys = vi.spyOn(Object, "keys");

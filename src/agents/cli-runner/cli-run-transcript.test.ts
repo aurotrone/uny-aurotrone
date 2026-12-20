@@ -2,7 +2,7 @@ import path from "node:path";
 import { afterAll, afterEach, expect, it, onTestFinished } from "vitest";
 import { loadTranscriptEvents } from "../../config/sessions/session-accessor.js";
 import { applyAssistantDeliveryDirectives } from "../../config/sessions/transcript-assistant-delivery.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { sanitizeChatHistoryMessages } from "../../gateway/chat-display-projection.sanitize.js";
 import type { AssistantMessage } from "../../llm/types.js";
 import { upsertSessionEntry } from "../../plugin-sdk/session-store-runtime.js";
@@ -27,7 +27,7 @@ import {
 } from "./cli-run-transcript.js";
 import { loadCliSessionContextEngineMessages } from "./session-history.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-cli-coordination-transcript-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-cli-coordination-transcript-");
 afterEach(() => resetGlobalHookRunner());
 
 function sourcePricing(provider: string, id: string, cost: Record<string, unknown>) {
@@ -35,7 +35,7 @@ function sourcePricing(provider: string, id: string, cost: Record<string, unknow
     models: {
       providers: { [provider]: { baseUrl: "https://cli.invalid", models: [{ id, cost }] } },
     },
-  } as unknown as OConfig;
+  } as unknown as AurotroneConfig;
 }
 
 async function transcriptFixture(name: string) {
@@ -46,7 +46,7 @@ async function transcriptFixture(name: string) {
     agentId: "main",
     sessionId,
     sessionKey,
-    storePath: path.join(root, "agents", "main", "agent", "o-agent.sqlite"),
+    storePath: path.join(root, "agents", "main", "agent", "aurotrone-agent.sqlite"),
   };
   await upsertSessionEntry({ ...target, entry: { sessionId, updatedAt: Date.now() } });
   const runParams = {
@@ -122,7 +122,7 @@ it("saves missing narration outside model context and gives transcript hooks eac
       ...expectedDraft,
       endTurn: false,
       excludeFromContext: true,
-      oStreamFallback: { source: "segment", replacementText: "Reading the file." },
+      aurotroneStreamFallback: { source: "segment", replacementText: "Reading the file." },
     },
     expectedFinal,
   ]);
@@ -348,7 +348,7 @@ it.each([
     expect(updates[0]?.message).toMatchObject({
       content: [{ type: "text", text: sourceText }],
       idempotencyKey: result.idempotencyKey,
-      oDelivery: { mediaUrls: ["./artifact.json"] },
+      aurotroneDelivery: { mediaUrls: ["./artifact.json"] },
     });
     const messages = await transcriptMessages(target);
     expect(messages).toHaveLength(1);
@@ -358,14 +358,14 @@ it.each([
     expect(messages[0]).toMatchObject({ stopReason });
     if (yielded && stopReason === "stop") {
       expect(messages[0]).toMatchObject({
-        oStreamFallback: {
+        aurotroneStreamFallback: {
           replacementText: sourceText,
           source: "segment",
           itemId: "cli-media-run",
         },
       });
     } else {
-      expect(messages[0]).not.toHaveProperty("oStreamFallback");
+      expect(messages[0]).not.toHaveProperty("aurotroneStreamFallback");
     }
     expect(sanitizeChatHistoryMessages(messages)).toMatchObject([
       { content: [{ type: "text", text: "Artifacts ready" }] },

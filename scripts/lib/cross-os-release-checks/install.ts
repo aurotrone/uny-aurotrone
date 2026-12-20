@@ -79,7 +79,7 @@ export async function prepareCandidate(params: {
   const packResult = await runCommand(
     process.execPath,
     [
-      join(params.sourceDir, "scripts", "package-o-for-docker.mjs"),
+      join(params.sourceDir, "scripts", "package-aurotrone-for-docker.mjs"),
       "--skip-build",
       "--output-dir",
       packDir,
@@ -93,7 +93,7 @@ export async function prepareCandidate(params: {
   const packedCandidate = resolvePackDestinationTarball(
     packResult.stdout.trim().split(/\r?\n/u).findLast(Boolean),
     packDir,
-    "package-o-for-docker",
+    "package-aurotrone-for-docker",
   );
   writeFileSync(
     packJsonPath,
@@ -470,7 +470,7 @@ export function shouldRunWindowsInstalledBrowserOverrideImportSmoke(platform = p
 }
 
 export function buildInstalledBrowserOverrideImportProbeScript(
-  runtimeModuleSpecifier = "o/plugin-sdk/plugin-runtime",
+  runtimeModuleSpecifier = "aurotrone/plugin-sdk/plugin-runtime",
 ) {
   return `
 import { existsSync } from "node:fs";
@@ -706,7 +706,7 @@ function installedPackageRoot(prefixDir: string, platform = process.platform) {
 }
 
 export function installedEntryPath(prefixDir: string) {
-  return join(installedPackageRoot(prefixDir), "o.mjs");
+  return join(installedPackageRoot(prefixDir), "aurotrone.mjs");
 }
 
 function npmShimPath(prefixDir: string) {

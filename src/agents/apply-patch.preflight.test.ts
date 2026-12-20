@@ -12,7 +12,7 @@ const caseInsensitiveTemp = existsSync(os.tmpdir().toUpperCase());
 
 let dir: string;
 beforeEach(() => {
-  dir = tempDirs.make("o-patch-preflight-");
+  dir = tempDirs.make("aurotrone-patch-preflight-");
 });
 
 const patch = (...hunks: string[]) => ["*** Begin Patch", ...hunks, "*** End Patch"].join("\n");
@@ -82,7 +82,7 @@ describe("applyPatch preflight", () => {
     "keeps earlier files when the %s destination is occupied (workspaceOnly=%s)",
     async (operation, workspaceOnly) => {
       const move = operation === "move";
-      const root = tempDirs.make("o-patch-conflict-");
+      const root = tempDirs.make("aurotrone-patch-conflict-");
       const initial: Record<string, string> = {
         "old.md": "original\n",
         "guide.md": "keep\n",
@@ -151,7 +151,7 @@ describe("applyPatch preflight", () => {
   it.runIf(process.platform !== "win32")(
     "replaces an outside symlink that the same patch deletes first",
     async () => {
-      const outsideDir = await fs.realpath(tempDirs.make("o-patch-outside-"));
+      const outsideDir = await fs.realpath(tempDirs.make("aurotrone-patch-outside-"));
       const { target: outsideTarget, link } = await symlink(dir, outsideDir);
       const result = await execute(
         dir,
@@ -204,7 +204,7 @@ describe("applyPatch preflight", () => {
   ])(
     "replaces an outside symlink with $name on a case-insensitive volume",
     async ({ hunks, created }) => {
-      const outsideDir = await fs.realpath(tempDirs.make("o-patch-outside-"));
+      const outsideDir = await fs.realpath(tempDirs.make("aurotrone-patch-outside-"));
       await symlink(dir, outsideDir);
       await fs.symlink(outsideDir, path.join(dir, "d"));
 
@@ -366,7 +366,7 @@ describe("applyPatch preflight", () => {
   it.runIf(process.platform !== "win32")(
     "replaces an outside directory symlink that the same patch deletes first",
     async () => {
-      const outsideDir = await fs.realpath(tempDirs.make("o-patch-outside-"));
+      const outsideDir = await fs.realpath(tempDirs.make("aurotrone-patch-outside-"));
       await fs.writeFile(path.join(outsideDir, "x.txt"), "keep\n", "utf8");
       await fs.symlink(outsideDir, path.join(dir, "d"));
 
@@ -389,7 +389,7 @@ describe("applyPatch preflight", () => {
   it.runIf(process.platform !== "win32")(
     "rejects an outside symlink update before an unrelated delete runs",
     async () => {
-      const outsideDir = await fs.realpath(tempDirs.make("o-patch-outside-"));
+      const outsideDir = await fs.realpath(tempDirs.make("aurotrone-patch-outside-"));
       await symlink(dir, outsideDir);
       await fs.writeFile(path.join(dir, "unrelated.txt"), "keep\n", "utf8");
       const input = patch("*** Delete File: unrelated.txt", update("link.txt", "keep", "changed"));

@@ -18,7 +18,7 @@ async function configureComposerPet(
   mode: BrowserLobsterPet["mode"] = "offline",
   runOutcome: BrowserLobsterPet["runOutcome"] = "ok",
 ) {
-  const composerPet = page.locator(".new-session-page__composer o-lobster-pet");
+  const composerPet = page.locator(".new-session-page__composer aurotrone-lobster-pet");
   await composerPet.evaluate(
     async (element, fixture) => {
       const pet = Object.assign(element as BrowserLobsterPet, fixture);
@@ -31,7 +31,7 @@ async function configureComposerPet(
 async function advancePet(ms: number, fast = false) {
   await page.clock[fast ? "fastForward" : "runFor"](ms);
   await page.evaluate(
-    () => (document.querySelector("o-lobster-pet") as BrowserLobsterPet).updateComplete,
+    () => (document.querySelector("aurotrone-lobster-pet") as BrowserLobsterPet).updateComplete,
   );
 }
 
@@ -48,7 +48,7 @@ suite.define(() => {
       models: [{ id: "demo", name: "Demo model", provider: "openai" }],
     });
     await page.goto(`${suite.server.baseUrl}new`);
-    await page.waitForFunction(() => Boolean(customElements.get("o-lobster-pet")));
+    await page.waitForFunction(() => Boolean(customElements.get("aurotrone-lobster-pet")));
     const loadedAt = await page.evaluate(() => Date.now());
     await page.clock.pauseAt(loadedAt + 1_000);
   });
@@ -59,7 +59,7 @@ suite.define(() => {
     for (const seed of [0, 42, 77, 1234]) {
       await configureComposerPet(seed);
       await page.clock.runFor(1600);
-      const shape = await page.locator("o-lobster-pet").evaluate((pet) => {
+      const shape = await page.locator("aurotrone-lobster-pet").evaluate((pet) => {
         for (const animation of pet.getAnimations({ subtree: true })) {
           animation.pause();
           animation.currentTime = Number(animation.effect?.getTiming().delay) || 0;
@@ -82,8 +82,8 @@ suite.define(() => {
 
   it("uses the composer ledge and floor, then clears the floor as soon as typing starts", async () => {
     await configureComposerPet(108);
-    expect(await page.locator("o-app-sidebar o-lobster-pet").count()).toBe(0);
-    const pet = page.locator(".new-session-page__composer o-lobster-pet");
+    expect(await page.locator("aurotrone-app-sidebar aurotrone-lobster-pet").count()).toBe(0);
+    const pet = page.locator(".new-session-page__composer aurotrone-lobster-pet");
     await expect.poll(() => pet.getAttribute("data-scene-ready")).not.toBeNull();
     await page.clock.runFor(1500);
     for (let frame = 0; frame < 30 && (await pet.getAttribute("data-spot")) !== "floor"; frame++) {
@@ -192,7 +192,7 @@ suite.define(() => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await configureComposerPet(42);
     await page.clock.runFor(1500);
-    const pet = page.locator("o-lobster-pet");
+    const pet = page.locator("aurotrone-lobster-pet");
     const motion = await pet.evaluate(
       (element) =>
         element

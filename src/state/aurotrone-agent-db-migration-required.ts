@@ -1,6 +1,6 @@
 import { StartupMaintenanceRequiredError } from "../infra/startup-maintenance-required.js";
 
-export class OAgentDatabaseMediaMigrationRequiredError extends StartupMaintenanceRequiredError {
+export class AurotroneAgentDatabaseMediaMigrationRequiredError extends StartupMaintenanceRequiredError {
   constructor(
     readonly pathname: string,
     readonly schemaVersion: number,
@@ -9,6 +9,6 @@ export class OAgentDatabaseMediaMigrationRequiredError extends StartupMaintenanc
       "agent-media",
       `Aurotrone agent database ${pathname} uses schema version ${schemaVersion}; run aurotrone doctor --fix to migrate persisted media before using it.`,
     );
-    this.name = "OAgentDatabaseMediaMigrationRequiredError";
+    this.name = "AurotroneAgentDatabaseMediaMigrationRequiredError";
   }
 }

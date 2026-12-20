@@ -14,7 +14,7 @@ and mode-gated callbacks. Part of the
 
 ## `defineChannelPluginEntry`
 
-**Import:** `o/plugin-sdk/channel-core`
+**Import:** `aurotrone/plugin-sdk/channel-core`
 
 Wraps `definePluginEntry` with channel-specific wiring: it automatically
 calls `api.registerChannel({ plugin })`, exposes an optional root-help CLI
@@ -22,7 +22,7 @@ metadata interface, and gates capability and full-runtime callbacks on registrat
 mode.
 
 ```typescript
-import { defineChannelPluginEntry } from "o/plugin-sdk/channel-core";
+import { defineChannelPluginEntry } from "aurotrone/plugin-sdk/channel-core";
 
 export default defineChannelPluginEntry({
   id: "my-channel",
@@ -48,11 +48,11 @@ export default defineChannelPluginEntry({
 | `name`                 | `string`                                                         | Yes      | -                   |
 | `description`          | `string`                                                         | Yes      | -                   |
 | `plugin`               | `ChannelPlugin`                                                  | Yes      | -                   |
-| `configSchema`         | `OPluginConfigSchema \| () => OPluginConfigSchema` | No       | Empty object schema |
+| `configSchema`         | `AurotronePluginConfigSchema \| () => AurotronePluginConfigSchema` | No       | Empty object schema |
 | `setRuntime`           | `(runtime: PluginRuntime) => void`                               | No       | -                   |
-| `registerCliMetadata`  | `(api: OPluginApi) => void`                               | No       | -                   |
-| `registerFull`         | `(api: OPluginApi) => void`                               | No       | -                   |
-| `registerCapabilities` | `(api: OPluginApi) => void`                               | No       | -                   |
+| `registerCliMetadata`  | `(api: AurotronePluginApi) => void`                               | No       | -                   |
+| `registerFull`         | `(api: AurotronePluginApi) => void`                               | No       | -                   |
+| `registerCapabilities` | `(api: AurotronePluginApi) => void`                               | No       | -                   |
 
 Callbacks run per registration mode (full table under
 [Registration mode](/plugins/sdk-entrypoints/registration-mode#registration-mode)):
@@ -96,7 +96,7 @@ CLI registration:
   `machineOutput({ argv, stdoutIsTTY })` resolver for JSON, JSONL, or other
   machine-readable stdout modes that are not selected solely by `--json`.
   Parse command tokens with `getRootOptionAwareCommandPath` from
-  `o/plugin-sdk/cli-argv`. Keep the descriptor in a lightweight
+  `aurotrone/plugin-sdk/cli-argv`. Keep the descriptor in a lightweight
   plugin-local module and reuse it from both `cli-metadata.ts` and full
   registration; do not import runtime barrels to construct metadata.
   Meeting runtime shells accept that descriptor through `cli.descriptor`.

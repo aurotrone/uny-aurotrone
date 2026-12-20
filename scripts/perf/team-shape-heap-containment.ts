@@ -35,7 +35,7 @@ export function requireDedicatedHeapBoundary(): void {
       receipt.measurementPid !== process.ppid ||
       !("unit" in receipt) ||
       typeof receipt.unit !== "string" ||
-      !/^o-check-[0-9a-f-]{36}\.scope$/u.test(receipt.unit) ||
+      !/^aurotrone-check-[0-9a-f-]{36}\.scope$/u.test(receipt.unit) ||
       !("maxBytes" in receipt) ||
       typeof receipt.maxBytes !== "number" ||
       !Number.isSafeInteger(receipt.maxBytes) ||

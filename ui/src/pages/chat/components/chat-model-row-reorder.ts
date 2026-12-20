@@ -51,7 +51,7 @@ export function createChatModelRowReorder(options: {
         }
         setDragSource({ model: model(), scope });
         event.dataTransfer.effectAllowed = "move";
-        event.dataTransfer.setData("application/x-o-model-row", "move");
+        event.dataTransfer.setData("application/x-aurotrone-model-row", "move");
       },
       onDragEnd: end,
       onDragOver(event) {

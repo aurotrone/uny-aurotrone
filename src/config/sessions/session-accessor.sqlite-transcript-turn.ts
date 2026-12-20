@@ -4,16 +4,16 @@ import { observeDiagnosticsTimelinePhases } from "../../infra/diagnostics-timeli
 import { throwSqliteLifecycleErrors } from "../../infra/sqlite-lifecycle-errors.js";
 import { stageSqliteTransactionState } from "../../infra/sqlite-post-commit.js";
 import { IncognitoSessionMissingError } from "../../state/incognito-session-error.js";
-import { readOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
-import { withOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
-import { supportsOAgentDatabaseExecution } from "../../state/o-agent-execution.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { supportsAurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution.js";
 import type {
   SessionTranscriptWriteScope,
   SessionTranscriptTurnWriteContext,
   SessionTranscriptTurnMessageAppend,
 } from "./session-accessor.sqlite-contract.js";
-import { runSqliteSessionDeletionTransaction as runOAgentWriteTransaction } from "./session-accessor.sqlite-deletion.js";
+import { runSqliteSessionDeletionTransaction as runAurotroneAgentWriteTransaction } from "./session-accessor.sqlite-deletion.js";
 import type { ResolvedSessionEntryRow } from "./session-accessor.sqlite-entry-store.js";
 import { prepareSessionIdentityPublication } from "./session-accessor.sqlite-identity.js";
 import { resolveSessionPendingInputAppend } from "./session-accessor.sqlite-pending-inputs.js";
@@ -181,7 +181,7 @@ async function appendPreparedSessionTranscriptTurn(
     !options.ownerSource?.nativeSource &&
     !options.ownerSource?.hasOpaqueCheck &&
     (isMainThread || (inputActor && inputActor.actor.target.database.kind === "memory")) &&
-    (inputActor || supportsOAgentDatabaseExecution(toDatabaseOptions(resolved))) &&
+    (inputActor || supportsAurotroneAgentDatabaseExecution(toDatabaseOptions(resolved))) &&
     options.messages.every((message) => {
       const guard: SessionSourceAssertion | undefined =
         message.workerPreparation?.beforeFreshMessageCommit;
@@ -250,7 +250,7 @@ async function appendPreparedSessionTranscriptTurn(
       options.keyFormat === "agent-qualified"
         ? () => {
             options.assertCurrent?.();
-            const current = withOAgentDatabaseReadOnly(
+            const current = withAurotroneAgentDatabaseReadOnly(
               (database) =>
                 readWithCanonicalSessionAdmission(database, () => {
                   restoreEntry = readEntry(database);
@@ -278,7 +278,7 @@ async function appendPreparedSessionTranscriptTurn(
     resolved,
     async () => {
       options.assertCurrent?.();
-      const preparedDatabase = openOAgentDatabase(toDatabaseOptions(resolved));
+      const preparedDatabase = openAurotroneAgentDatabase(toDatabaseOptions(resolved));
       const preparedEntry = readEntry(preparedDatabase);
       if (!resolveExpectedEntry(preparedEntry)) {
         return sqliteSessionTranscriptTurnRebound(preparedEntry, options.sessionFile);
@@ -290,8 +290,8 @@ async function appendPreparedSessionTranscriptTurn(
       const preparingAsync = messages.some(
         (append) => append.workerPreparation?.prepareMessageAfterIdempotencyCheckAsync,
       );
-      const database = openOAgentDatabase(toDatabaseOptions(resolved));
-      const identity = preparingAsync ? readOAgentDatabaseIdentity(database) : undefined;
+      const database = openAurotroneAgentDatabase(toDatabaseOptions(resolved));
+      const identity = preparingAsync ? readAurotroneAgentDatabaseIdentity(database) : undefined;
       const version = preparingAsync
         ? readTranscriptContextVersionInTransaction(database, resolved.sessionId)
         : undefined;
@@ -304,7 +304,7 @@ async function appendPreparedSessionTranscriptTurn(
           continue;
         }
         asyncMessages.add(append);
-        const current = openOAgentDatabase(toDatabaseOptions(resolved));
+        const current = openAurotroneAgentDatabase(toDatabaseOptions(resolved));
         const key = readMessageIdempotencyKey(append.message);
         const existing =
           key && append.idempotencyLookup !== "caller-checked"
@@ -333,10 +333,10 @@ async function appendPreparedSessionTranscriptTurn(
       const { commit } = createSessionTranscriptTurnKernel(resolved, options);
       const failures: unknown[] = [];
       let completion: Promise<void> | undefined;
-      const publish = runOAgentWriteTransaction(
+      const publish = runAurotroneAgentWriteTransaction(
         (transactionDb) => {
           const currentIdentity = identity
-            ? readOAgentDatabaseIdentity(transactionDb)
+            ? readAurotroneAgentDatabaseIdentity(transactionDb)
             : undefined;
           const transactionVersion = identity
             ? readTranscriptContextVersionInTransaction(transactionDb, resolved.sessionId)
@@ -383,7 +383,7 @@ async function appendPreparedSessionTranscriptTurn(
             throw new Error("Transcript completion requires managed commit settlement");
           }
           if (options.onCommittedSource && !result.rejectedReason && result.sessionEntry) {
-            const committedIdentity = readOAgentDatabaseIdentity(transactionDb);
+            const committedIdentity = readAurotroneAgentDatabaseIdentity(transactionDb);
             const source = {
               agentId: transactionDb.agentId,
               path: transactionDb.path,

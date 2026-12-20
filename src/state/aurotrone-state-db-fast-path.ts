@@ -16,30 +16,30 @@ import { prepareSqliteReadOnlyLocation } from "../infra/sqlite-snapshot-source.j
 import { runSqliteDeferredTransactionSync } from "../infra/sqlite-transaction.js";
 import { hasLegacyCronRunLogs } from "../infra/state-legacy-cron-presence.js";
 import { hasUpdateDoctorMigrationCapture } from "../infra/update-doctor-migration-context.js";
-import { readAgentDatabaseLeaseProvenance } from "./o-agent-db-lease-provenance.js";
+import { readAgentDatabaseLeaseProvenance } from "./aurotrone-agent-db-lease-provenance.js";
 import {
   getStateRuntimeSchemaAdmission,
   publishStateRuntimeSchemaAdmission,
-} from "./o-state-db-admission.js";
-import type { OStateIntegrityAdmission } from "./o-state-db-async-lifecycle.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./o-state-db-contract.js";
-import { hasHistoricalImageReserveSnapshots } from "./o-state-db-image-snapshot-migration.js";
-import { assertOStateRuntimeIntegrity } from "./o-state-db-integrity-admission.js";
-import { assertOStateDatabaseForMaintenance } from "./o-state-db-maintenance.js";
-import { OStateDatabaseSchemaMigrationRequiredError } from "./o-state-db-schema-migration-required.js";
-import { assertCanonicalStateSchemaShape } from "./o-state-db-schema-repair.js";
+} from "./aurotrone-state-db-admission.js";
+import type { AurotroneStateIntegrityAdmission } from "./aurotrone-state-db-async-lifecycle.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
+import { hasHistoricalImageReserveSnapshots } from "./aurotrone-state-db-image-snapshot-migration.js";
+import { assertAurotroneStateRuntimeIntegrity } from "./aurotrone-state-db-integrity-admission.js";
+import { assertAurotroneStateDatabaseForMaintenance } from "./aurotrone-state-db-maintenance.js";
+import { AurotroneStateDatabaseSchemaMigrationRequiredError } from "./aurotrone-state-db-schema-migration-required.js";
+import { assertCanonicalStateSchemaShape } from "./aurotrone-state-db-schema-repair.js";
 import {
   admitStateSchemaFacts,
   assertSupportedStateSchemaVersion,
   readStateSchemaContentVersion,
-} from "./o-state-db-schema-version.js";
+} from "./aurotrone-state-db-schema-version.js";
 import {
   findMissingLazyStateStartupColumn,
   STATE_RUNTIME_SCHEMA_COMPATIBILITY,
-} from "./o-state-schema-compatibility.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "./o-state-schema.js";
+} from "./aurotrone-state-schema-compatibility.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "./aurotrone-state-schema.js";
 
-export async function needsOStateDatabaseSchemaRepair(
+export async function needsAurotroneStateDatabaseSchemaRepair(
   pathname: string,
   scope: "automatic" | "doctor" = "automatic",
   integrityCheck?: "quick" | "full",
@@ -114,7 +114,7 @@ export function assertCurrentStateRuntimeSchema(
     ]);
   }
   assertCanonicalStateSchemaShape(database, pathname);
-  assertOStateDatabaseForMaintenance(database, { pathname }, readTable);
+  assertAurotroneStateDatabaseForMaintenance(database, { pathname }, readTable);
   assertSqliteSchemaContains(
     database,
     pathname,
@@ -126,14 +126,14 @@ export function assertCurrentStateRuntimeSchema(
 
 export function assertNoLegacyStateRuntimeRepair(database: DatabaseSync, pathname: string): void {
   if (hasLegacyCronRunLogs(database)) {
-    throw new OStateDatabaseSchemaMigrationRequiredError("legacy-cron-run-logs", pathname);
+    throw new AurotroneStateDatabaseSchemaMigrationRequiredError("legacy-cron-run-logs", pathname);
   }
 }
 
-export function isOStateSchemaFastPathEligible(
+export function isAurotroneStateSchemaFastPathEligible(
   database: DatabaseSync,
   pathname: string,
-  integrity?: OStateIntegrityAdmission,
+  integrity?: AurotroneStateIntegrityAdmission,
 ): boolean {
   const admitted = getStateRuntimeSchemaAdmission(database);
   if (admitted) {
@@ -162,7 +162,7 @@ export function isOStateSchemaFastPathEligible(
           Boolean(owner.stateDatabaseProvenance) &&
           owner.stateDatabaseProvenance === readAgentDatabaseLeaseProvenance(pathname);
         if (!liveGatewayOwner) {
-          publishIntegrity = assertOStateRuntimeIntegrity(
+          publishIntegrity = assertAurotroneStateRuntimeIntegrity(
             database,
             { schemaVersion, userVersion },
             integrity,

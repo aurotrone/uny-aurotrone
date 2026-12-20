@@ -1,8 +1,8 @@
-import { formatErrorMessage, toErrorObject } from "o/plugin-sdk/error-runtime";
-import type { RuntimeEnv } from "o/plugin-sdk/runtime";
-import type { WizardPrompter } from "o/plugin-sdk/setup";
-import { fetchWithSsrFGuard } from "o/plugin-sdk/ssrf-runtime";
-import { raceWithTimeout } from "o/plugin-sdk/time-runtime";
+import { formatErrorMessage, toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime";
+import type { WizardPrompter } from "aurotrone/plugin-sdk/setup";
+import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
 import { buildOllamaBaseUrlSsrFPolicy, resolveOllamaApiBase } from "./provider-models.js";
 import { normalizeOllamaModelName } from "./setup-model-selection.js";
 import { readOllamaNdjsonLines } from "./stream-ndjson.js";

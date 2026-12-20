@@ -4,12 +4,12 @@ import path from "node:path";
 import { expect, it, vi } from "vitest";
 import { stateMigrations } from "./doctor-contract-api.js";
 
-vi.mock("o/plugin-sdk/session-store-runtime", () => {
+vi.mock("aurotrone/plugin-sdk/session-store-runtime", () => {
   throw new Error("legacy file detection must not load the session runtime");
 });
 
 it("detects Teams feedback files without loading session storage", async () => {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "o-msteams-doctor-cold-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-msteams-doctor-cold-"));
   const stateDir = path.join(root, "state");
   const openStore = vi.fn(() => {
     throw new Error("detection must not open plugin state");

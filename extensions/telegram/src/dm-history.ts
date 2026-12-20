@@ -1,5 +1,5 @@
-import type { TelegramAccountConfig } from "o/plugin-sdk/config-contracts";
-import { resolvePromptHistoryLimit } from "o/plugin-sdk/number-runtime";
+import type { TelegramAccountConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { resolvePromptHistoryLimit } from "aurotrone/plugin-sdk/number-runtime";
 
 const DEFAULT_TELEGRAM_DM_HISTORY_LIMIT = 10;
 

@@ -8,7 +8,7 @@ export type SparklineSample = {
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "o-sparkline": HTMLAttributes<HTMLElement> & {
+      "aurotrone-sparkline": HTMLAttributes<HTMLElement> & {
         "prop:label": string;
         "prop:sub"?: string;
         "prop:samples": readonly SparklineSample[];

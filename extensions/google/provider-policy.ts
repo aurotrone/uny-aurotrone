@@ -1,20 +1,21 @@
 import type {
   ProviderDefaultThinkingPolicyContext,
   ProviderThinkingProfile,
-} from "o/plugin-sdk/core";
+} from "aurotrone/plugin-sdk/core";
 import type {
   ModelProviderConfig,
   ProviderFastModePolicyContext,
-} from "o/plugin-sdk/provider-model-types";
+} from "aurotrone/plugin-sdk/provider-model-types";
 import {
+  isGoogleGemini25ThinkingBudgetModel,
   isGoogleGemini3ProModel,
   isGoogleThinkingLevelModel,
-} from "o/plugin-sdk/provider-thinking-runtime";
+} from "aurotrone/plugin-sdk/provider-thinking-runtime";
 import {
   normalizeFastMode,
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   normalizeAntigravityModelId,
   normalizeGoogleModelId,
@@ -169,12 +170,13 @@ export function resolveGoogleThinkingProfile({
     return undefined;
   }
 
+  const isGemini25ThinkingBudgetModel = isGoogleGemini25ThinkingBudgetModel(normalizedModelId);
   const levels: ProviderThinkingProfile["levels"] = [
     { id: "off" },
     ...(isGoogleGemini3ProModel(normalizedModelId) ? [] : [{ id: "minimal" as const }]),
     { id: "low" },
     { id: "medium" },
-    { id: "adaptive" },
+    ...(isGemini25ThinkingBudgetModel ? [{ id: "adaptive" as const }] : []),
     { id: "high" },
     ...(isGeminiThinkingLevelModel && effectiveThinkingLevelMap?.xhigh === "xhigh"
       ? [{ id: "xhigh" as const }]

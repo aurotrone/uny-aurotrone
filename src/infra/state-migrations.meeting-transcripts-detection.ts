@@ -2,10 +2,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { isArtifactPreservingStateRead } from "../state/artifact-preserving-state-reads.js";
-import { isStatePostgres } from "../state/o-state-db-engine.js";
-import { withExistingOStateDatabaseArtifactPreservingReadOnlyAsync } from "../state/o-state-db-readonly.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { isStatePostgres } from "../state/aurotrone-state-db-engine.js";
+import { withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync } from "../state/aurotrone-state-db-readonly.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import {
   TRANSCRIPT_EXPORT_FILE_NAMES,
   TRANSCRIPT_PATH_SEGMENT_MAX_BYTES,
@@ -238,14 +238,14 @@ export async function readMeetingTranscriptMigrationDetectionState(params: {
       hasOversizedSessionSlugs,
     };
   };
-  const databasePath = resolveOStateSqlitePath(params.env);
+  const databasePath = resolveAurotroneStateSqlitePath(params.env);
   if (
     isStatePostgres() ||
     params.artifactPreservingReadOnly ||
     isArtifactPreservingStateRead("shared", databasePath)
   ) {
     return (
-      (await withExistingOStateDatabaseArtifactPreservingReadOnlyAsync(read, {
+      (await withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync(read, {
         env: params.env,
       })) ?? empty()
     );

@@ -18,7 +18,7 @@ import {
   composeSessionSourceAssertion,
   type SessionSourceAssertion,
 } from "../config/sessions/session-source-authority.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { runGitReadOperation } from "../infra/git-read-cache.js";
 import { parseProjectGitUrl } from "../projects/project-git-url.js";
@@ -48,7 +48,7 @@ import { withGatewaySessionEntryReadOnly } from "./session-utils-read-lifetime.j
 import type { GatewaySessionEntryRead } from "./session-utils-store.js";
 
 export async function resolvePullRequestProjectSource(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   source: { host: string; repository: string; requester: ProjectRequester },
 ): Promise<ProjectRegistryRecord | undefined> {
   const matches = (project: ProjectRegistryRecord) =>
@@ -95,7 +95,7 @@ export function selectSessionWorktreeProjectSource(
 }
 
 export async function resolveSessionProjectSkillRoot(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   projectId: string;
   targetAgentId: string;
   requester: ProjectRequester;
@@ -134,7 +134,7 @@ export async function resolveSessionProjectSkillRoot(params: {
 }
 
 export async function resolveSessionProjectCheckoutOptions(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   projectId: string;
   targetAgentId: string;
   requester: ProjectRequester;

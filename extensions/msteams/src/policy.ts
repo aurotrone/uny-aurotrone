@@ -1,4 +1,4 @@
-import { resolveScopeToolsPolicy } from "o/plugin-sdk/channel-policy";
+import { resolveScopeToolsPolicy } from "aurotrone/plugin-sdk/channel-policy";
 import type {
   ChannelGroupContext,
   GroupToolPolicyConfig,

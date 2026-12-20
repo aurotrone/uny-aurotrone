@@ -13,12 +13,12 @@
 
 .app-toast-lane--top-right > .app-toast {
   padding-block: 12px;
-  border-radius: min(16px, calc(16px * var(--o-corner-radius-scale)));
+  border-radius: min(16px, calc(16px * var(--aurotrone-corner-radius-scale)));
 }
 
 @supports (corner-shape: squircle) {
   .app-toast-lane--top-right > .app-toast {
-    border-radius: min(24px, calc(24px * var(--o-corner-radius-scale)));
+    border-radius: min(24px, calc(24px * var(--aurotrone-corner-radius-scale)));
     corner-shape: squircle;
   }
 }

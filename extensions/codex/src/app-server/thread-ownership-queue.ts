@@ -1,8 +1,8 @@
-import { resolveGlobalSingleton } from "o/plugin-sdk/global-singleton";
-import { KeyedAsyncQueue } from "o/plugin-sdk/keyed-async-queue";
+import { resolveGlobalSingleton } from "aurotrone/plugin-sdk/global-singleton";
+import { KeyedAsyncQueue } from "aurotrone/plugin-sdk/keyed-async-queue";
 
 const nativeThreadOwners = resolveGlobalSingleton(
-  Symbol.for("o.codexNativeThreadOwners"),
+  Symbol.for("aurotrone.codexNativeThreadOwners"),
   () => new KeyedAsyncQueue(),
 );
 

@@ -29,8 +29,8 @@ const scratch = () => temp.make("isolated-");
 const image = "a".repeat(64);
 const file = "test/example.test.ts";
 const config = "test/vitest/example.config.ts";
-const name = "o-vitest-fixture";
-const label = "io.o.vitest-isolated";
+const name = "aurotrone-vitest-fixture";
+const label = "io.aurotrone.vitest-isolated";
 const selector = "--isolated-image";
 function write(root: string, relative: string, content = "fixture") {
   fs.mkdirSync(path.dirname(path.join(root, relative)), { recursive: true });
@@ -71,9 +71,9 @@ const bindMount = (Source: string, Destination: string) => ({
   RW: true,
 });
 const environment = [
-  "PATH=/opt/o-vitest:/usr/local/bin:/usr/bin:/bin",
+  "PATH=/opt/aurotrone-vitest:/usr/local/bin:/usr/bin:/bin",
   "HOME=/tmp/home",
-  "TMPDIR=/workspace/.o/tmp",
+  "TMPDIR=/workspace/.aurotrone/tmp",
   "LANG=C.UTF-8",
   "LC_ALL=C.UTF-8",
   "CI=1",
@@ -89,7 +89,7 @@ const environment = [
 ];
 const bunEnvironment = [
   "AUROTRONE_VITEST_RUNTIME=bun",
-  "AUROTRONE_BUN_PATH=/opt/o-vitest/bun",
+  "AUROTRONE_BUN_PATH=/opt/aurotrone-vitest/bun",
 ];
 function containerInspection(
   status = "exited",
@@ -107,7 +107,7 @@ function containerInspection(
     Mounts: [
       bindMount("/owned/source", "/workspace"),
       ...(runtime === "bun"
-        ? [{ ...bindMount("/owned/bun", "/opt/o-vitest/bun"), RW: false }]
+        ? [{ ...bindMount("/owned/bun", "/opt/aurotrone-vitest/bun"), RW: false }]
         : []),
     ],
     State: { Running: status === "running", Status: status, ExitCode: exit },
@@ -132,7 +132,7 @@ describe("isolated Vitest admission", () => {
       exe: process.execPath,
     });
     if (process.env.container === "podman") {
-      expect(process.execPath).toBe("/opt/o-vitest/" + runtime);
+      expect(process.execPath).toBe("/opt/aurotrone-vitest/" + runtime);
       const interfaces = fs
         .readdirSync("/sys/class/net", { withFileTypes: true })
         .filter((entry) => entry.isSymbolicLink())
@@ -258,7 +258,7 @@ describe("isolated Vitest admission", () => {
     const selected = "ui/src/selected.e2e.test.ts";
     const pluginFile = "extensions/example/browser/nested/new.e2e.test.tsx";
     const ignored = "ui/src/ignored.e2e.test.ts";
-    const privateFile = "ui/src/.o/private.e2e.test.ts";
+    const privateFile = "ui/src/.aurotrone/private.e2e.test.ts";
     git(["init", "-q"]);
     write(root, ".gitignore", ignored + "\n");
     for (const target of [selected, uiConfig, uiFile, "ui/src/vendor/skip.e2e.test.ts"]) {
@@ -354,9 +354,9 @@ describe("isolated Vitest admission", () => {
           "--unsetenv-all",
         ]),
       );
-      expect(args).toContain("--entrypoint=/opt/o-vitest/node");
-      expect(args.filter((arg) => arg.includes("dst=/opt/o-vitest/bun,"))).toEqual(
-        runtime === "bun" ? ["type=bind,src=/owned/bun,dst=/opt/o-vitest/bun,ro"] : [],
+      expect(args).toContain("--entrypoint=/opt/aurotrone-vitest/node");
+      expect(args.filter((arg) => arg.includes("dst=/opt/aurotrone-vitest/bun,"))).toEqual(
+        runtime === "bun" ? ["type=bind,src=/owned/bun,dst=/opt/aurotrone-vitest/bun,ro"] : [],
       );
       expect(args.flatMap((arg, i) => (arg === "--env" ? [args[i + 1]] : []))).toEqual([
         ...environment,
@@ -399,7 +399,7 @@ describe("isolated Vitest admission", () => {
     type Inspection = ReturnType<typeof containerInspection>;
     const mounts = [
       "/owned/source:/workspace:rw",
-      ...(runtime === "bun" ? ["/owned/bun:/opt/o-vitest/bun:ro"] : []),
+      ...(runtime === "bun" ? ["/owned/bun:/opt/aurotrone-vitest/bun:ro"] : []),
     ];
     const inspected = () => containerInspection("exited", 0, name, runtime);
     const checked = (value: Inspection) => verifyContainer(value, name, mounts, runtime);
@@ -431,10 +431,10 @@ describe("isolated working-tree source", () => {
     const snapshot = scratch();
     const outside = scratch();
     if (kind === "symlink") {
-      fs.symlinkSync(outside, path.join(snapshot, ".o"), "dir");
+      fs.symlinkSync(outside, path.join(snapshot, ".aurotrone"), "dir");
     } else {
       prepareScratch(snapshot);
-      for (const relative of [".o", ".o/tmp"]) {
+      for (const relative of [".aurotrone", ".aurotrone/tmp"]) {
         const directory = path.join(snapshot, relative);
         expect(fs.realpathSync(directory)).toBe(directory);
         if (process.platform !== "win32") {
@@ -450,7 +450,7 @@ describe("isolated working-tree source", () => {
   it("copies current staged-path bytes, preserves deletions, excludes private state and does not copy untracked files", () => {
     const source = sourceFixture();
     const tracked = [file, "new.test.ts", "deleted.test.ts"];
-    const privateFiles = [".git/config", ".o/private", ".env", "dist/old.js"];
+    const privateFiles = [".git/config", ".aurotrone/private", ".env", "dist/old.js"];
     for (const item of [file, "new.test.ts", "untracked.test.ts", ...privateFiles]) {
       source.write(item, item === file ? "working tree, not HEAD" : "private");
     }

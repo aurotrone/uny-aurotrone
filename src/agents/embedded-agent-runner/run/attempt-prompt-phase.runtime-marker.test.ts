@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
-import { closeOAgentDatabasesForTest } from "../../../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../../../state/aurotrone-agent-db.js";
 import { createSandboxTestContext } from "../../sandbox/test-fixtures.js";
 import { guardSessionManager } from "../../session-tool-result-guard-wrapper.js";
 import {
@@ -24,7 +24,7 @@ import { createFixture, mocks } from "./attempt-prompt-phase.test-support.js";
 registerAgentSessionLoopTestLifecycle();
 
 afterEach(() => {
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
   vi.unstubAllEnvs();
   clearEmbeddedSessionPromptStates(["phase-runtime-marker"]);
 });
@@ -82,7 +82,7 @@ it("retains runtime-only input without attributing it to a human through the rea
   };
   input.preparedStreamRuntime.promptActiveSession = (prompt, options) =>
     session.prompt(prompt, options);
-  const workspaceDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-prompt-workspace-"));
+  const workspaceDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-prompt-workspace-"));
   onTestFinished(() => fs.rm(workspaceDir, { recursive: true, force: true }));
   await fs.writeFile(path.join(workspaceDir, "pnpm-lock.yaml"), "lockfileVersion: '9.0'\n");
   input.setup.sandbox = createSandboxTestContext({

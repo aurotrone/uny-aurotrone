@@ -15,7 +15,7 @@ import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../plug
 import { captureSessionTarget } from "../sessions/session-controller.lifecycle.js";
 import { captureSessionControllerStop, stopSession } from "../sessions/session-controller.stop.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { getSessionRepositoryWorkspaceStore } from "../state/session-repository-workspaces.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
@@ -115,7 +115,7 @@ test.each(["allowed", "policy", "source", "stop"] as const)(
     vi.spyOn(oauth, "requestCurrentGitHubOAuthRefresh").mockResolvedValue(undefined);
     const origin = path.join(dir, "origin");
     const { baseCommit, base } = await createRepositoryPolicySource(origin);
-    const database = openOStateDatabase();
+    const database = openAurotroneStateDatabase();
     const placements = createWorkerSessionPlacementStore({ database });
     const repositories = getSessionRepositoryWorkspaceStore();
     const entry = () => loadSessionEntry({ agentId: "main", sessionKey: key, storePath });

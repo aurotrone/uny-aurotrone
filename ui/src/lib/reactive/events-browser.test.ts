@@ -24,10 +24,10 @@ describe("browser projections", () => {
     expect(projection.read().get("synthetic-red")?.name).toBe("Red");
     expect(changed).toHaveBeenCalledOnce();
     localStorage.setItem(
-      "o.control.lobsterdex.v1",
+      "aurotrone.control.lobsterdex.v1",
       JSON.stringify({ "synthetic-blue": { name: "Blue" } }),
     );
-    const storageEvent = new StorageEvent("storage", { key: "o.control.lobsterdex.v1" });
+    const storageEvent = new StorageEvent("storage", { key: "aurotrone.control.lobsterdex.v1" });
     Object.defineProperty(storageEvent, "storageArea", { value: localStorage });
     window.dispatchEvent(storageEvent);
     expect(changed).toHaveBeenCalledTimes(2);

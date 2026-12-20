@@ -2,8 +2,8 @@ import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
-import { resolveTestNodeExecPath } from "o/plugin-sdk/test-fixtures";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { resolveTestNodeExecPath } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it } from "vitest";
 
 const temporary = useAutoCleanupTempDirTracker(afterEach);

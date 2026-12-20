@@ -33,7 +33,7 @@ import {
 import { runReleaseToolingGh } from "./release-tooling-identity.mjs";
 
 const WORKFLOW = ".github/workflows/full-release-artifacts.yml";
-const SCHEMA = "o.full-release-artifact-receipt/v1";
+const SCHEMA = "aurotrone.full-release-artifact-receipt/v1";
 const MAX_ARCHIVE_BYTES = 1024 * 1024;
 const MAX_RECEIPT_BYTES = 256 * 1024;
 const WAIT_MINUTES = 350;
@@ -608,7 +608,7 @@ async function reusePublicationArtifacts(env) {
   );
   const root = evidence.manifest;
   requireValue(
-    evidence.schema === "o.release-validation-evidence/v4" &&
+    evidence.schema === "aurotrone.release-validation-evidence/v4" &&
       evidence.valid === true &&
       evidence.directRoot === true &&
       evidence.current?.conclusion === "success" &&
@@ -1170,7 +1170,7 @@ async function effectiveNpmPreparationAttempt(request, runId, runAttempt) {
   requireValue(BigInt(runAttempt) <= 100n, "Artifact producer attempt history exceeds its limit.");
   const successfulAttempts = [];
   for (let attempt = 1; attempt <= Number(runAttempt); attempt += 1) {
-    const name = `o-npm-package-descriptor-${runId}-${attempt}`;
+    const name = `aurotrone-npm-package-descriptor-${runId}-${attempt}`;
     if (!findArtifact(request, runId, name)) {
       continue;
     }
@@ -1251,7 +1251,7 @@ async function waitForArtifact(request, env) {
       : await effectiveNpmPreparationAttempt(request, runId, runAttempt)
     : undefined;
   const name = raw
-    ? `o-npm-package-descriptor-${runId}-${rawAttempt}`
+    ? `aurotrone-npm-package-descriptor-${runId}-${rawAttempt}`
     : `full-release-artifact-receipt-${runId}-${runAttempt}`;
   const deadline = Date.now() + WAIT_MINUTES * 60_000;
   let terminalGraceMs;

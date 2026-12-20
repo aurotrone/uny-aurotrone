@@ -1,10 +1,10 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createPluginStateKeyedStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createPluginStateKeyedStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import type { CodexAppServerStartOptions } from "./app-server/config-contracts.js";
 import type { CodexThread, CodexThreadListParams } from "./app-server/protocol.js";
@@ -74,7 +74,7 @@ const storedRows = async (state: ReturnType<typeof catalogState>) =>
   (await state.entries()).flatMap((entry) => (entry.value.kind === "row" ? [entry.value.row] : []));
 const closeState = async (index: CodexCatalogIndex) => {
   await index.close();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
 };
 function rolloutReads() {
   const open = vi.spyOn(fs, "open");
@@ -313,7 +313,7 @@ it("keeps the persisted selected rollout eligible while older files and a native
 });
 
 it("serves a restart from SQLite before reconciling only the changed rollout", async () => {
-  const root = path.join(tempDirs.make("o-resident-restart-"), "sessions");
+  const root = path.join(tempDirs.make("aurotrone-resident-restart-"), "sessions");
   const native = ["changed", "untouched"].map((id) =>
     thread(id, { name: null, originator: "codex_cli_rs", preview: `Original ${id}` }),
   );
@@ -374,7 +374,7 @@ it("serves a restart from SQLite before reconciling only the changed rollout", a
 });
 
 it("refreshes an offline native rename after returning the persisted list without reading unchanged rollouts", async () => {
-  const root = path.join(tempDirs.make("o-resident-offline-title-"), "sessions");
+  const root = path.join(tempDirs.make("aurotrone-resident-offline-title-"), "sessions");
   const native = thread("renamed", {
     originator: "codex_cli_rs",
     name: "Previous title",
@@ -452,7 +452,7 @@ it("drains title, status, and archive changes to SQLite before closing", async (
   expect(harness.writes).toEqual([]);
   await first.close();
   await harness.client.closeAndWait();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   const persisted = await storedRows(f.openState());
   expect(persisted.find((row) => row.threadId === "archived")?.archived).toBe(true);
   const durable = {
@@ -516,7 +516,7 @@ it("invalidates saved completeness when an admitted deletion fails during shutdo
   await closing;
   await harness.client.closeAndWait();
   const savedAfterShutdown = await f.openState().entries();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
 
   expect(savedAfterShutdown.some((entry) => entry.key === "complete")).toBe(false);
   await f.expectRecovered(f.current.id);
@@ -548,7 +548,7 @@ it("persists archives received before saved snapshot restoration", async () => {
   await restoring.initialize();
   await restoring.close();
   await harness.client.closeAndWait();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
 
   f.readNative.mockClear();
   const recovered = f.createIndex();

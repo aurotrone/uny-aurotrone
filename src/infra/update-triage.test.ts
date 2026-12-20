@@ -11,7 +11,7 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import * as exec from "../process/exec.js";
 import { isPidAlive } from "../shared/pid-alive.js";
 import { createCommandResult } from "../test-utils/npm-spec-install-test-helpers.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { UPDATE_RUN_ID_ENV } from "./update-control-plane-sentinel.js";
 import { prepareUpdateFailureTriage, runUpdateFailureTriage } from "./update-triage.js";
 
@@ -24,7 +24,7 @@ beforeAll(async () => {
 afterAll(() => receipts?.close());
 
 async function createInstalledTriage(params: { hang?: boolean; promptPath?: string } = {}) {
-  const root = await fs.realpath(tempDirs.make("o-triage-child-"));
+  const root = await fs.realpath(tempDirs.make("aurotrone-triage-child-"));
   const receiptPath = path.join(root, "receipt.json");
   const promptPath = params.promptPath ?? path.join(root, "triage-prompt.md");
   await fs.mkdir(path.join(root, "dist"));
@@ -62,7 +62,7 @@ describe("update triage child lifecycle", () => {
   it.each(["abort", "owner closure"] as const)(
     "does not start prepared interactive triage after %s during cwd validation",
     async (closure) => {
-      await withOTestState({ layout: "split" }, async (state) => {
+      await withAurotroneTestState({ layout: "split" }, async (state) => {
         const triage = await import("../commands/triage.js");
         const handoff = vi.spyOn(triage, "triageCommand").mockResolvedValue();
         const runtime = { log: vi.fn(), error: vi.fn(), exit: vi.fn() };

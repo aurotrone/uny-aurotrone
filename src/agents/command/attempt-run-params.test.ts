@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createTestPreparedRunAdmission } from "../admitted-run-context.test-support.js";
 import { prepareCandidateModelProfile } from "../model-profile-selection.js";
 import { makeRunAgentAttemptParams } from "./attempt-execution.cli.test-support.js";
@@ -96,9 +96,9 @@ it("selects the target session profile for internal command deliveries only", ()
 it.each([false, true])(
   "carries the selected common prompt into CLI command parameters (main auto=%s)",
   (automatic) => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: {
-        defaults: { modelProfile: "o/gpt-5" },
+        defaults: { modelProfile: "aurotrone/gpt-5" },
         entries: { main: { modelProfile: automatic ? "auto" : undefined } },
       },
     };
@@ -122,7 +122,7 @@ it.each([false, true])(
     });
     params.preparedModelProfile = selected;
     expect(selected.modelProfile.resolved.profileId).toBe(
-      automatic ? "o/base" : "o/gpt-5",
+      automatic ? "aurotrone/base" : "aurotrone/gpt-5",
     );
     const common = buildCommonCommandRunParams(params, {
       disableTools: false,

@@ -8,8 +8,8 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$ROOT_DIR/scripts/lib/docker-build.sh"
 source "$ROOT_DIR/scripts/lib/docker-e2e-container.sh"
-IMAGE_NAME="${AUROTRONE_INSTALL_E2E_IMAGE:-o-install-e2e:local}"
-INSTALL_URL="${AUROTRONE_INSTALL_URL:-https://o.bot/install.sh}"
+IMAGE_NAME="${AUROTRONE_INSTALL_E2E_IMAGE:-aurotrone-install-e2e:local}"
+INSTALL_URL="${AUROTRONE_INSTALL_URL:-https://aurotrone.bot/install.sh}"
 DOCKER_COMMAND_TIMEOUT="${DOCKER_COMMAND_TIMEOUT:-${AUROTRONE_INSTALL_E2E_DOCKER_TIMEOUT:-2700s}}"
 PROFILE_FILE="${AUROTRONE_INSTALL_E2E_PROFILE_FILE:-${AUROTRONE_PROFILE_FILE:-${AUROTRONE_TESTBOX_PROFILE_FILE:-$HOME/.aurotrone-testbox-live.profile}}}"
 

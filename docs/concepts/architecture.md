@@ -16,7 +16,7 @@ title: "Gateway architecture"
   declare `role: node` with explicit caps/commands.
 - One Gateway per host. It is the only place that opens a WhatsApp session.
 - The **hosted widget surface** is served by the Gateway HTTP server under:
-  - `/__o__/canvas/` (hosted widget documents)
+  - `/__aurotrone__/canvas/` (hosted widget documents)
 
   It uses the same port as the Gateway (default `18789`).
 

@@ -5,10 +5,10 @@ import { expect, it, vi } from "vitest";
 import { findSourceImportBackedges } from "../../test/helpers/source-import-closure.js";
 import { SQLITE_WORKER_PREPARE_COMMAND } from "../infra/sqlite-worker-contract.js";
 import { runWithSqliteWorkerStateContext } from "../infra/sqlite-worker-state-context.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
-import { closeOStateDatabaseAsync, openOStateDatabase } from "./o-state-db.js";
-import { captureOStateWorkerContext } from "./o-state-worker-context.js";
-import { openExistingSqliteWorkerBackend } from "./o-state.worker.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { closeAurotroneStateDatabaseAsync, openAurotroneStateDatabase } from "./aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "./aurotrone-state-worker-context.js";
+import { openExistingSqliteWorkerBackend } from "./aurotrone-state.worker.js";
 
 // mock-isolation: Throw on import to detect eager loading of unrelated secret commands.
 vi.mock("../secrets/store/secret-store.worker.js", () => {
@@ -24,10 +24,10 @@ vi.mock("../infra/update-run-dispatch.worker.js", () => {
 });
 
 it("prepares cold and warm plugin handlers and rejects missing exports before database access", async () => {
-  await withOTestState({ label: "plugin-operation-preparation" }, async () => {
-    const databasePath = openOStateDatabase().path;
-    await closeOStateDatabaseAsync();
-    const context = captureOStateWorkerContext();
+  await withAurotroneTestState({ label: "plugin-operation-preparation" }, async () => {
+    const databasePath = openAurotroneStateDatabase().path;
+    await closeAurotroneStateDatabaseAsync();
+    const context = captureAurotroneStateWorkerContext();
     const backend = runWithSqliteWorkerStateContext(context, () =>
       openExistingSqliteWorkerBackend(undefined, {
         databasePath,
@@ -83,10 +83,10 @@ it.each([
 ] as const)(
   "prepares cold %s without application commands or database access",
   async (commandType) => {
-    await withOTestState({ label: "state-lazy-preparation" }, async () => {
-      const databasePath = openOStateDatabase().path;
-      await closeOStateDatabaseAsync();
-      const context = captureOStateWorkerContext();
+    await withAurotroneTestState({ label: "state-lazy-preparation" }, async () => {
+      const databasePath = openAurotroneStateDatabase().path;
+      await closeAurotroneStateDatabaseAsync();
+      const context = captureAurotroneStateWorkerContext();
       const backend = runWithSqliteWorkerStateContext(context, () =>
         openExistingSqliteWorkerBackend(undefined, {
           databasePath,
@@ -108,7 +108,7 @@ it.each([
 
 it("keeps agent database execution independent of the host SQLite broker", () => {
   expect(
-    findSourceImportBackedges("src/state/o-agent-execution.worker.ts", [
+    findSourceImportBackedges("src/state/aurotrone-agent-execution.worker.ts", [
       "src/infra/sqlite-worker-broker.ts",
     ]),
   ).toEqual([]);
@@ -116,8 +116,8 @@ it("keeps agent database execution independent of the host SQLite broker", () =>
 
 it("keeps the shared writer independent of ordinary agent lease management", () => {
   expect(
-    findSourceImportBackedges("src/state/o-state.worker.ts", [
-      "src/state/o-agent-db-lease.ts",
+    findSourceImportBackedges("src/state/aurotrone-state.worker.ts", [
+      "src/state/aurotrone-agent-db-lease.ts",
     ]),
   ).toEqual([]);
 });
@@ -126,8 +126,8 @@ it("keeps shared-state and session-upstream workers independent of host runtime 
   expect(
     findSourceImportBackedges(
       [
-        "src/state/o-state.worker.ts",
-        "src/state/o-state-read-handlers.ts",
+        "src/state/aurotrone-state.worker.ts",
+        "src/state/aurotrone-state-read-handlers.ts",
         "src/sessions/session-upstream-links.worker.ts",
         "src/infra/update-run-dispatch.worker.ts",
       ],
@@ -158,10 +158,10 @@ it.each([
 ] as const)(
   "prepares cold $type without unrelated commands or creating a database",
   async (command) => {
-    await withOTestState({ label: "plugin-state-lazy-preparation" }, async () => {
-      const databasePath = openOStateDatabase().path;
-      await closeOStateDatabaseAsync();
-      const context = captureOStateWorkerContext();
+    await withAurotroneTestState({ label: "plugin-state-lazy-preparation" }, async () => {
+      const databasePath = openAurotroneStateDatabase().path;
+      await closeAurotroneStateDatabaseAsync();
+      const context = captureAurotroneStateWorkerContext();
       const backend = runWithSqliteWorkerStateContext(context, () =>
         openExistingSqliteWorkerBackend(undefined, {
           databasePath,

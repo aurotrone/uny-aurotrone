@@ -3,7 +3,7 @@ import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { addSessionMember } from "../../config/sessions/session-sharing-store.native.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { prepareGatewayRecipientProfile } from "../expected-profile.js";
 import { seedRow } from "../session-row-projection.read-fixture.test-support.js";
 import * as sharingRead from "../session-sharing-read.js";
@@ -14,7 +14,7 @@ import { callSessionSharingHandler } from "./sessions-sharing.test-support.js";
 afterEach(() => vi.restoreAllMocks());
 
 it("rechecks invited membership in retained sessions.list after child and parent removal", async () => {
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     const cfg = rolePolicyConfig();
     setRuntimeConfigSnapshot(cfg);
     const owner = ensureProfileForEmail("owner@handler-revocation.test");

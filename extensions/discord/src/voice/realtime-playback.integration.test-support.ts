@@ -3,7 +3,7 @@ import {
   type RealtimeVoiceBridgeCallbacks,
   type RealtimeVoiceBridgeSession,
   type TalkEvent,
-} from "o/plugin-sdk/realtime-voice";
+} from "aurotrone/plugin-sdk/realtime-voice";
 import { vi } from "vitest";
 import { DiscordAudioTransport } from "./audio-transport.js";
 import { getDiscordAudioTestWorker } from "./audio-worker.test-support.js";

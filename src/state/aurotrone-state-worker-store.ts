@@ -2,37 +2,37 @@ import type { DatabasePathIdentity } from "../infra/sqlite-worker-identity.js";
 import type { SqliteWorkerStateContext } from "../infra/sqlite-worker-state-context.js";
 import { runPluginSharedStateWork } from "../plugins/plugin-shared-state-admission.js";
 import {
-  getOStateDatabaseTerminalFailureAsync,
-  recordOStateDatabaseOpenFailure,
-  AurotroneStateDatabaseCache,
-} from "./o-state-db-cache.js";
-import { findOStateDatabaseFailure } from "./o-state-db-failure.js";
-import type { ODatabaseMaintenanceScope } from "./o-state-maintenance-context.js";
-import type { OStateWorkerContext } from "./o-state-worker-context.types.js";
+  getAurotroneStateDatabaseTerminalFailureAsync,
+  recordAurotroneStateDatabaseOpenFailure,
+  openAuroStateDatabaseCache,
+} from "./aurotrone-state-db-cache.js";
+import { findAurotroneStateDatabaseFailure } from "./aurotrone-state-db-failure.js";
+import type { AurotroneDatabaseMaintenanceScope } from "./aurotrone-state-maintenance-context.js";
+import type { AurotroneStateWorkerContext } from "./aurotrone-state-worker-context.types.js";
 import type {
-  OStateWorkerOperations,
-  OStateWorkerOperationOptions as OperationOptions,
-} from "./o-state-worker-contract.js";
-import { hydrateOStateWorkerError } from "./o-state-worker-error.js";
+  AurotroneStateWorkerOperations,
+  AurotroneStateWorkerOperationOptions as OperationOptions,
+} from "./aurotrone-state-worker-contract.js";
+import { hydrateAurotroneStateWorkerError } from "./aurotrone-state-worker-error.js";
 import {
-  retainOStateWorkerLease,
-  type OStateWorkerLease,
-} from "./o-state-worker-lease.js";
+  retainAurotroneStateWorkerLease,
+  type AurotroneStateWorkerLease,
+} from "./aurotrone-state-worker-lease.js";
 import {
   runWithCapturedWorkerContext,
-  runWithOStateWorkerStore,
-} from "./o-state-worker-operation.js";
-import { getOStateWorkerOwner as owner } from "./o-state-worker-owner.js";
-import type { DomainScope } from "./o-state-worker-store.types.js";
+  runWithAurotroneStateWorkerStore,
+} from "./aurotrone-state-worker-operation.js";
+import { getAurotroneStateWorkerOwner as owner } from "./aurotrone-state-worker-owner.js";
+import type { DomainScope } from "./aurotrone-state-worker-store.types.js";
 
-export type { OStateWorkerLease } from "./o-state-worker-lease.js";
+export type { AurotroneStateWorkerLease } from "./aurotrone-state-worker-lease.js";
 
-export function openOStateWorkerCleanupStore(
+export function openAurotroneStateWorkerCleanupStore(
   databasePath: string,
   context: SqliteWorkerStateContext,
   assertOwned: () => void,
   identity: DatabasePathIdentity,
-  maintenanceScope?: ODatabaseMaintenanceScope,
+  maintenanceScope?: AurotroneDatabaseMaintenanceScope,
   options?: { waitForAcceptedOperations?: boolean },
 ) {
   return owner().openCleanup(
@@ -45,21 +45,21 @@ export function openOStateWorkerCleanupStore(
   );
 }
 
-export async function executeOStateWorker<Key extends keyof OStateWorkerOperations>(
-  context: OStateWorkerContext,
-  command: { type: Key; input: OStateWorkerOperations[Key]["input"] },
-): Promise<OStateWorkerOperations[Key]["output"]> {
-  const result = await runOStateWorkerOperation(context, (scope) => scope.execute(command));
+export async function executeAurotroneStateWorker<Key extends keyof AurotroneStateWorkerOperations>(
+  context: AurotroneStateWorkerContext,
+  command: { type: Key; input: AurotroneStateWorkerOperations[Key]["input"] },
+): Promise<AurotroneStateWorkerOperations[Key]["output"]> {
+  const result = await runAurotroneStateWorkerOperation(context, (scope) => scope.execute(command));
   context.admission.assertCurrent();
   return result;
 }
 
-export function createOStateWorkerLease(
-  context: OStateWorkerContext,
+export function createAurotroneStateWorkerLease(
+  context: AurotroneStateWorkerContext,
   finalize?: (scope: DomainScope) => Promise<void>,
   onNativeLost?: () => void,
-): OStateWorkerLease {
-  return retainOStateWorkerLease(
+): AurotroneStateWorkerLease {
+  return retainAurotroneStateWorkerLease(
     context,
     {
       open: (captured) => owner().open(captured),
@@ -70,18 +70,18 @@ export function createOStateWorkerLease(
   );
 }
 
-export function runOStateWorkerOperation<T>(
-  context: OStateWorkerContext,
+export function runAurotroneStateWorkerOperation<T>(
+  context: AurotroneStateWorkerContext,
   operation: (scope: DomainScope) => Promise<T>,
   options?: OperationOptions & { existingOnly?: false },
 ): Promise<T>;
-export function runOStateWorkerOperation<T>(
-  context: OStateWorkerContext,
+export function runAurotroneStateWorkerOperation<T>(
+  context: AurotroneStateWorkerContext,
   operation: (scope: DomainScope) => Promise<T>,
   options: OperationOptions & { existingOnly: boolean },
 ): Promise<T | undefined>;
-export async function runOStateWorkerOperation<T>(
-  context: OStateWorkerContext,
+export async function runAurotroneStateWorkerOperation<T>(
+  context: AurotroneStateWorkerContext,
   operation: (scope: DomainScope) => Promise<T>,
   options?: OperationOptions,
 ): Promise<T | undefined> {
@@ -91,7 +91,7 @@ export async function runOStateWorkerOperation<T>(
         options?.signal?.throwIfAborted();
         context.admission.assertCurrent();
         options?.assertCurrent?.();
-        const failure = await getOStateDatabaseTerminalFailureAsync(
+        const failure = await getAurotroneStateDatabaseTerminalFailureAsync(
           context,
           options?.signal,
         );
@@ -114,7 +114,7 @@ export async function runOStateWorkerOperation<T>(
           options?.signal?.throwIfAborted();
           context.admission.assertCurrent();
           options?.assertCurrent?.();
-          return await runWithOStateWorkerStore(
+          return await runWithAurotroneStateWorkerStore(
             store,
             context,
             operation,
@@ -126,11 +126,11 @@ export async function runOStateWorkerOperation<T>(
           void releaseOperation();
         }
       } catch (error) {
-        const hydrated = hydrateOStateWorkerError(error);
-        const failure = findOStateDatabaseFailure(hydrated, context.admission.databasePath);
+        const hydrated = hydrateAurotroneStateWorkerError(error);
+        const failure = findAurotroneStateDatabaseFailure(hydrated, context.admission.databasePath);
         if (
           failure &&
-          !AurotroneStateDatabaseCache.getOStateDatabaseRecordedFailure(
+          !openAuroStateDatabaseCache.getAurotroneStateDatabaseRecordedFailure(
             context.admission.databasePath,
           )
         ) {
@@ -139,7 +139,7 @@ export async function runOStateWorkerOperation<T>(
           } catch {
             throw hydrated;
           }
-          recordOStateDatabaseOpenFailure(context.admission.databasePath, failure);
+          recordAurotroneStateDatabaseOpenFailure(context.admission.databasePath, failure);
         }
         throw hydrated;
       }

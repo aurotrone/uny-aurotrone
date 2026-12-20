@@ -66,8 +66,8 @@ export async function initializeNodeWorkerGitWorkspace(params: {
   if (actual !== params.baseCommit) {
     throw new Error("workspace transfer Git base does not match the prepared objects");
   }
-  await git(["update-ref", "refs/heads/o-worker", params.baseCommit]);
-  await git(["symbolic-ref", "HEAD", "refs/heads/o-worker"]);
+  await git(["update-ref", "refs/heads/aurotrone-worker", params.baseCommit]);
+  await git(["symbolic-ref", "HEAD", "refs/heads/aurotrone-worker"]);
   await git(["read-tree", params.baseCommit]);
   const index = await git(["ls-files", "--stage", "-z"], {
     maxOutputBytes: MAX_WORKSPACE_MANIFEST_BYTES,

@@ -11,18 +11,18 @@ import { loadStatePortDescriptor } from "../infra/database-engine/state-port-des
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { PostgresSyncConnection } from "../infra/postgres-sync/connection.js";
 import { retireSqliteDatabaseAdmissionForPath } from "../infra/sqlite-database-admission.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./o-schema-versions.js";
-import { openExistingStatePostgresConnection } from "./o-state-db-engine.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-schema-versions.js";
+import { openExistingStatePostgresConnection } from "./aurotrone-state-db-engine.js";
 import {
-  closeOStateDatabaseForTest,
-  runOStateWriteTransaction,
-} from "./o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  runAurotroneStateWriteTransaction,
+} from "./aurotrone-state-db.js";
 import {
   cleanupPostgresStateFixture,
   installPostgresStateFixture,
-} from "./o-state-db.postgres-fixture.test-support.js";
+} from "./aurotrone-state-db.postgres-fixture.test-support.js";
 
-const configured: unknown = getEnvironmentData("o.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const schemaPrefix = "state_bootstrap_deferral";
@@ -80,7 +80,7 @@ describe.skipIf(!connection)("PostgreSQL shared state bootstrap deferral upgrade
     "opens schema $version with column=$column and drift=$drift",
     async ({ version, column, retain, drift }) => {
       const directory = tempDirs.make("state-bootstrap-deferral-");
-      const pathname = path.join(directory, "state", "o.sqlite");
+      const pathname = path.join(directory, "state", "aurotrone.sqlite");
       fs.mkdirSync(path.dirname(pathname));
       const env = {
         ...process.env,
@@ -137,7 +137,7 @@ describe.skipIf(!connection)("PostgreSQL shared state bootstrap deferral upgrade
         ${column ? `UPDATE ${store}.workspace_setup_state SET bootstrap_deferred = 1;` : ""}
         ${
           drift
-            ? `UPDATE ${store}.o_schema_meta
+            ? `UPDATE ${store}.aurotrone_schema_meta
           SET ddl_hash = NULL, fingerprint = NULL, server_major = NULL;`
             : ""
         }
@@ -146,12 +146,12 @@ describe.skipIf(!connection)("PostgreSQL shared state bootstrap deferral upgrade
         const metadata = async () =>
           (
             await client.query(
-              `SELECT version::int, ddl_hash, fingerprint FROM ${store}.o_schema_meta`,
+              `SELECT version::int, ddl_hash, fingerprint FROM ${store}.aurotrone_schema_meta`,
             )
           ).rows[0];
         const openWriter = () =>
           withEngineStoreAdmission(() =>
-            runOStateWriteTransaction(
+            runAurotroneStateWriteTransaction(
               ({ db }) =>
                 db
                   .prepare(
@@ -209,12 +209,12 @@ describe.skipIf(!connection)("PostgreSQL shared state bootstrap deferral upgrade
           ddl_hash: expect.stringMatching(/^[a-f0-9]{64}$/u),
           fingerprint: expect.stringMatching(/^[a-f0-9]{64}$/u),
         });
-        closeOStateDatabaseForTest();
+        closeAurotroneStateDatabaseForTest();
         retireSqliteDatabaseAdmissionForPath(pathname);
         expect(openWriter()).toHaveLength(1);
         expect(await metadata()).toEqual(sealed);
       } finally {
-        closeOStateDatabaseForTest();
+        closeAurotroneStateDatabaseForTest();
         await cleanupPostgresStateFixture(client, pathname, namespace);
       }
     },

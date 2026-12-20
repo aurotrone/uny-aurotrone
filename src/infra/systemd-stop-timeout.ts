@@ -27,7 +27,7 @@ export async function readSystemdStopTimeout(
   const cgroupUnit = leafUnit?.endsWith(".service") ? leafUnit : undefined;
   if (
     !cgroupUnit &&
-    detectRespawnSupervisor(env, "linux", { includeLinuxOGatewayServiceMarker: true }) !==
+    detectRespawnSupervisor(env, "linux", { includeLinuxAurotroneGatewayServiceMarker: true }) !==
       "systemd"
   ) {
     return null;

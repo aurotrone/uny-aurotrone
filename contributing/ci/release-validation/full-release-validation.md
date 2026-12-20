@@ -92,7 +92,7 @@ For exact proof on moving branches, use the helper rather than `gh workflow run 
 ```bash
 PUBLISHER_SHA="<recorded-full-trusted-main-ancestor-sha>"
 VALIDATION_SHA="<full-release-candidate-sha>"
-PUBLICATION_SELECTION='{"route":"normal","npmDistTag":"latest","publishAurotroneNpm":true,"pluginPublishScope":"all-publishable","plugins":[]}'
+PUBLICATION_SELECTION='{"route":"normal","npmDistTag":"latest","publishOpenauroNpm":true,"pluginPublishScope":"all-publishable","plugins":[]}'
 pnpm ci:full-release \
   --sha "$VALIDATION_SHA" \
   --target-ref release/YYYY.M.PATCH \

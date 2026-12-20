@@ -1,6 +1,6 @@
 import AppKit
 import Foundation
-import OKit
+import AurotroneKit
 import Security
 import UserNotifications
 
@@ -49,7 +49,7 @@ struct NotificationManager {
         title: String,
         body: String,
         sound: String?,
-        priority: ONotificationPriority? = nil,
+        priority: AurotroneNotificationPriority? = nil,
         identifier: String = UUID().uuidString,
         requestPermission: Bool = true,
         isCurrent: () -> Bool = { true }) async -> SendResult

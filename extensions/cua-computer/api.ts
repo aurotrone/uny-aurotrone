@@ -2,7 +2,7 @@ import {
   getHealthCheck,
   registerHealthCheck as registerPluginHealthCheck,
   type HealthCheck,
-} from "o/plugin-sdk/health";
+} from "aurotrone/plugin-sdk/health";
 import { verifyInstalledCuaDriverArtifacts } from "./src/driver-artifacts.js";
 
 export const CUA_DRIVER_ARTIFACT_CHECK_ID = "cua-computer/driver-artifacts";

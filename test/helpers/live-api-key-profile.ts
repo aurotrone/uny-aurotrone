@@ -1,8 +1,8 @@
 import type { ModelsAuthSetApiKeyResult } from "../../packages/gateway-protocol/src/schema/models-auth.js";
-import type { OTestInstance } from "./o-test-instance.js";
+import type { AurotroneTestInstance } from "./aurotrone-test-instance.js";
 
 export async function storeLiveApiKeyProfile(
-  instance: Pick<OTestInstance, "url" | "gatewayToken">,
+  instance: Pick<AurotroneTestInstance, "url" | "gatewayToken">,
   params: { provider: string; apiKey: string | undefined; agentId: string },
 ): Promise<string> {
   if (!params.apiKey?.trim()) {

@@ -4,7 +4,7 @@ import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { expectDefined } from "@aurotrone/normalization-core";
-import { materializeRequesterScopedMcpToolsForHarnessRun as requesterTools } from "o/plugin-sdk/agent-harness-runtime";
+import { materializeRequesterScopedMcpToolsForHarnessRun as requesterTools } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   afterAll,
   afterEach,
@@ -1195,7 +1195,7 @@ describe("session MCP runtime", () => {
     expectToolNames(catalog, ["structured-1", "structured-2"]);
     expect(
       catalog.policyTools
-        ?.filter((tool) => tool.excludedFromOCatalog)
+        ?.filter((tool) => tool.excludedFromAurotroneCatalog)
         .map((tool) => tool.toolName),
     ).toEqual(["task_only-1", "task_only-2"]);
     await expect(runtime.callTool("paged", "structured-1", {})).rejects.toThrow(
@@ -1816,7 +1816,7 @@ describe("requester-scoped MCP connection resolution", () => {
             tools: [catalogTool(serverName, "send", safe)],
             policyTools: [
               catalogTool(serverName, "send", safe),
-              { ...catalogTool(serverName, "delete", safe), excludedFromOCatalog: true },
+              { ...catalogTool(serverName, "delete", safe), excludedFromAurotroneCatalog: true },
             ],
           }),
         };

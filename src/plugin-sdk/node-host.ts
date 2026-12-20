@@ -10,8 +10,8 @@ export {
 } from "../node-host/pty-command.js";
 export { validateClaudeSessionId } from "../node-host/invoke-agent-cli-claude-params.js";
 export type {
-  OPluginNodeHostCommandIo,
-  OPluginNodeWorkspaceLease,
+  AurotronePluginNodeHostCommandIo,
+  AurotronePluginNodeWorkspaceLease,
 } from "../plugins/types.node-host.js";
 
 export function resolveNodeHostExecutable(

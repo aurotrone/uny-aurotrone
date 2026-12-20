@@ -77,12 +77,12 @@ const selectBundled = (root: string) => {
 
 describe("provider policy generations", () => {
   it.each([false, true])("reuses completed private registry policies (missing=%s)", (missing) => {
-    const bundled = tempDirs.make("o-policy-private-");
+    const bundled = tempDirs.make("aurotrone-policy-private-");
     const root = path.join(bundled, "policy-fixture");
     const write = policyFiles(root, "commonjs", missing ? undefined : "private-model");
     write("index.js", 'module.exports = { id: "policy-fixture", register() {} };');
     write(
-      "o.plugin.json",
+      "aurotrone.plugin.json",
       JSON.stringify({
         id: "policy-fixture",
         configSchema: { type: "object", additionalProperties: false },
@@ -137,7 +137,7 @@ describe("provider policy generations", () => {
   });
 
   it("reuses bundled policy libraries across registry selection and retirement", () => {
-    const root = tempDirs.make("o-policy-generation-");
+    const root = tempDirs.make("aurotrone-policy-generation-");
     const firstCache = createPluginCache();
     const { registry: first, record: firstRecord } = withCache(firstCache, () =>
       preparePolicy(path.join(root, "first"), "first"),
@@ -173,7 +173,7 @@ describe("provider policy generations", () => {
   });
 
   it("reads the current managed policy when a registry view changes owners", async () => {
-    const root = tempDirs.make("o-policy-owner-");
+    const root = tempDirs.make("aurotrone-policy-owner-");
     const first = preparePolicy(path.join(root, "first"), "first", "global");
     const missing = preparePolicy(path.join(root, "missing"), undefined, "global");
     const next = preparePolicy(path.join(root, "next"), "next", "global");
@@ -191,7 +191,7 @@ describe("provider policy generations", () => {
 
   it("keeps default account lookup independent of a quiesced policy when models inherit the provider URL", () => {
     const { registry, record } = preparePolicy(
-      tempDirs.make("o-policy-account-"),
+      tempDirs.make("aurotrone-policy-account-"),
       "first",
       "global",
     );
@@ -211,7 +211,7 @@ describe("provider policy generations", () => {
   });
 
   it("does not retain an absent policy while an unpublished registry is assembled", () => {
-    const root = tempDirs.make("o-policy-registration-");
+    const root = tempDirs.make("aurotrone-policy-registration-");
     selectBundled(root);
     const registry = createEmptyPluginRegistry();
     withCache(createPluginCache(), () =>
@@ -228,7 +228,7 @@ describe("provider policy generations", () => {
   });
 
   it("keeps bundled environment selection in the cache identity", () => {
-    const root = tempDirs.make("o-policy-environment-");
+    const root = tempDirs.make("aurotrone-policy-environment-");
     for (const marker of ["first", "second"]) {
       const pluginRoot = path.join(root, marker, "policy-fixture");
       policyFiles(pluginRoot, "commonjs", marker);

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { expect, vi, type Mock } from "vitest";
 import type { ExtensionRelayBridge } from "../src/browser/extension-relay/relay-bridge.js";
 import { createRelayClient } from "../src/browser/extension-relay/relay-runtime.test-support.js";

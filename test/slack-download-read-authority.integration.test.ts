@@ -11,7 +11,7 @@ import { createMessageTool } from "../src/agents/tools/message-tool-execution.js
 import { dispatchChannelMessageAction } from "../src/channels/plugins/message-action-dispatch.js";
 import type { ChannelMessageActionContext } from "../src/channels/plugins/types.core.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../src/config/config.js";
-import type { OConfig } from "../src/config/types.js";
+import type { AurotroneConfig } from "../src/config/types.js";
 import type { GatewayRequestContext, RespondFn } from "../src/gateway/server-methods/types.js";
 import type { DedupeEntry } from "../src/gateway/server-shared.js";
 import { withServer } from "../src/plugin-sdk/test-helpers/http-test-server.js";
@@ -19,7 +19,7 @@ import { createPluginRegistry } from "../src/plugins/registry.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../src/plugins/runtime.js";
 import type { PluginRuntime } from "../src/plugins/runtime/types.js";
 import { createPluginRecord } from "../src/plugins/status.test-fixtures.js";
-import { withOTestState } from "../src/test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../src/test-utils/aurotrone-test-state.js";
 import { observeFsSafeRootMoves } from "./helpers/fs-safe-root.test-support.js";
 import { createSolidPngBuffer } from "./helpers/image-fixtures.js";
 import { createDeferred, withTestTimeout } from "./helpers/promise.js";
@@ -208,7 +208,7 @@ async function withDownloadFixture(
     binaryRequests: () => RequestRecord[];
   }) => Promise<void>,
 ) {
-  await withOTestState(
+  await withAurotroneTestState(
     { layout: "state-only", prefix: "slack-download-proof-" },
     async (state) => {
       const run = createOriginatingRun(options.currentProvider ?? "slack", CURRENT_CHANNEL);
@@ -236,7 +236,7 @@ async function withDownloadFixture(
           channels: [options.currentOnly ? CURRENT_CHANNEL : TARGET_CHANNEL],
           ...options.file,
         };
-        const cfg: OConfig = {
+        const cfg: AurotroneConfig = {
           agents: {
             defaults: { imageMaxDimensionPx: 600 },
             entries: { main: { workspace: state.workspaceDir } },

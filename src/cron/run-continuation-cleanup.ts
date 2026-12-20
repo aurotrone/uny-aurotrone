@@ -15,8 +15,8 @@ import {
   runSessionMutation,
 } from "../sessions/session-controller.lifecycle.js";
 import { parseCronRunScopeSuffix } from "../sessions/session-key-utils.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
 import { prepareCronDescendantDeletion } from "./isolated-agent/run-subagent-registry.runtime.js";
 
 function canRemoveCronRunContinuation(marker: SessionEntry["cronRunContinuation"]): boolean {
@@ -38,14 +38,14 @@ function canRemoveCronRunContinuation(marker: SessionEntry["cronRunContinuation"
 export async function removeCronRunContinuationSessionIfIdle(
   sessionKey: string,
   settledDeliveryId?: string,
-  queueContext?: OStateWorkerContext,
+  queueContext?: AurotroneStateWorkerContext,
   capturedStorePath?: string,
 ): Promise<void> {
   const { baseSessionKey, runId } = parseCronRunScopeSuffix(sessionKey);
   if (!baseSessionKey || !runId || hasPendingGeneratedMediaTaskForSessionKey(sessionKey)) {
     return;
   }
-  const context = queueContext ?? captureOStateWorkerContext();
+  const context = queueContext ?? captureAurotroneStateWorkerContext();
   const assertCurrent = () => assertSubagentReadContext(context);
   const agentId = resolveAgentIdFromSessionKey(sessionKey);
   const storePath =

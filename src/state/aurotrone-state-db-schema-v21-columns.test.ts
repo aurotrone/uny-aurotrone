@@ -8,20 +8,20 @@ import {
   deriveMeetingTranscriptSessionColumns,
   deriveMeetingTranscriptSummaryColumns,
 } from "../transcripts/store-columns.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION as SCHEMA_VERSION } from "./o-state-db-contract.js";
-import { expectRow, readRow } from "./o-state-db-fixtures.test-support.js";
-import { migratePredicateColumnsV21 } from "./o-state-db-schema-v21-columns.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION as SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
+import { expectRow, readRow } from "./aurotrone-state-db-fixtures.test-support.js";
+import { migratePredicateColumnsV21 } from "./aurotrone-state-db-schema-v21-columns.js";
 import {
-  closeOStateDatabaseAsync as closeState,
-  openOStateDatabase as openState,
-  repairOStateDatabaseSchema as repairSchema,
-} from "./o-state-db.js";
-import { resolveOStateSqlitePath as resolveStatePath } from "./o-state-db.paths.js";
+  closeAurotroneStateDatabaseAsync as closeState,
+  openAurotroneStateDatabase as openState,
+  repairAurotroneStateDatabaseSchema as repairSchema,
+} from "./aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath as resolveStatePath } from "./aurotrone-state-db.paths.js";
 import {
   addPreCutoverClientCredentialTablesForTest,
   restorePreTemplateStateIdentifiersForTest,
   withStateMigrationBackupForTest,
-} from "./o-state-schema.test-support.js";
+} from "./aurotrone-state-schema.test-support.js";
 
 const sessionColumns = [
   "source_account_id",

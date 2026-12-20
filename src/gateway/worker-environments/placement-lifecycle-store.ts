@@ -1,8 +1,8 @@
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import type { SqliteWorkerCommand } from "../../infra/sqlite-worker-contract.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
-import { executeOStateWorker } from "../../state/o-state-worker-store.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { executeAurotroneStateWorker } from "../../state/aurotrone-state-worker-store.js";
 import type { WorkerOperations } from "../../state/worker-operation-registry.js";
 import type { PreparedEnvironmentSelection } from "./environment-record.js";
 import {
@@ -50,7 +50,7 @@ export function createPlacementLifecycleWorkerOps(runtime: {
   now?: () => number;
   onRetired: (sessionId: string) => void;
 }) {
-  const context = captureOStateWorkerContext({ path: runtime.path });
+  const context = captureAurotroneStateWorkerContext({ path: runtime.path });
   const owner = placementAuthorityOwnerFor(context.admission.identity);
   const executeDurable = (
     command: SqliteWorkerCommand<Operations>,
@@ -225,7 +225,7 @@ export function createPlacementLifecycleWorkerOps(runtime: {
   };
   return {
     async clearLocalTurnClaimsAfterRestartAsync(): Promise<number> {
-      const placements = await executeOStateWorker(context, {
+      const placements = await executeAurotroneStateWorker(context, {
         type: "workerPlacements.clearLocalTurnClaims",
         input: { nowMs: runtime.now?.() },
       });

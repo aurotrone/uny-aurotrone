@@ -1,17 +1,17 @@
-import type { ProviderWrapStreamFnContext } from "o/plugin-sdk/plugin-entry";
-import { readConfiguredProviderCatalogEntries } from "o/plugin-sdk/provider-catalog-shared";
-import { defineSingleProviderPluginEntry } from "o/plugin-sdk/provider-entry";
-import { resolveProviderRequestHeaders } from "o/plugin-sdk/provider-http";
-import { buildProviderReplayFamilyHooks } from "o/plugin-sdk/provider-model-shared";
-import { normalizeOptionalLowercaseString } from "o/plugin-sdk/string-coerce-runtime";
+import type { ProviderWrapStreamFnContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { readConfiguredProviderCatalogEntries } from "aurotrone/plugin-sdk/provider-catalog-shared";
+import { defineSingleProviderPluginEntry } from "aurotrone/plugin-sdk/provider-entry";
+import { resolveProviderRequestHeaders } from "aurotrone/plugin-sdk/provider-http";
+import { buildProviderReplayFamilyHooks } from "aurotrone/plugin-sdk/provider-model-shared";
+import { normalizeOptionalLowercaseString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { createRequestyOAuthAuthMethod } from "./oauth.js";
 import { applyRequestyConfig, REQUESTY_DEFAULT_MODEL_REF } from "./onboard.js";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 import { REQUESTY_LIVE_MODEL_DISCOVERY } from "./provider-catalog.js";
 import { isRequestyAnthropicModel, REQUESTY_PROVIDER_ID } from "./provider-models.js";
 
 const REQUESTY_ATTRIBUTION_HEADERS = {
-  "HTTP-Referer": "https://o.ai",
+  "HTTP-Referer": "https://aurotrone.ai",
   "X-Title": "Aurotrone",
 } as const;
 

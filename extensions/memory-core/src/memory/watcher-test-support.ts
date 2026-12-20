@@ -4,7 +4,7 @@ import type {
   WatchHealth,
   WatchOptions,
   WatchSubscription,
-} from "o/plugin-sdk/file-access-runtime";
+} from "aurotrone/plugin-sdk/file-access-runtime";
 import { vi } from "vitest";
 
 export function createMemoryObservationHarness() {

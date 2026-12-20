@@ -1,11 +1,11 @@
 import fs from "node:fs";
 import { expect, it, vi } from "vitest";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resetPluginLoaderTestStateForTest } from "../../plugins/loader.test-fixtures.js";
 import { clearPluginMetadataLifecycleCaches } from "../../plugins/plugin-metadata-lifecycle.js";
 import { createColdPluginFixture } from "../../plugins/test-helpers/cold-plugin-fixtures.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { prepareSystemAgentRunAdmission } from "../admitted-run-context.js";
 import { configFor, modelDefinition } from "../model-auth.fixtures.test-support.js";
 import { resetPreparedModelRuntimeSnapshotsForTest } from "../prepared-model-runtime.test-support.js";
@@ -17,7 +17,7 @@ const loop = vi.hoisted(() => vi.fn<(typeof import("./run-loop.js"))["runPrepare
 // mock-isolation: stop before provider inference; plugin selection and ownership remain real.
 vi.mock("./run-loop.js", () => ({ runPreparedEmbeddedLoop: loop }));
 
-const evaluationKey = "__oInferencePluginEvaluations";
+const evaluationKey = "__aurotroneInferencePluginEvaluations";
 
 it.each([
   ["modelRun", { modelRun: true }, true, true, false],
@@ -28,7 +28,7 @@ it.each([
 ] as const)(
   "prepares only the required plugin owners for %s inference",
   async (name, raw, disableTools, isolated, ambient) => {
-    const state = await createOTestState({
+    const state = await createAurotroneTestState({
       label: "inference-plugin-scope",
       env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
     });
@@ -58,7 +58,7 @@ it.each([
         );
         return fixture;
       });
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         ...configFor("selected-provider", "http://127.0.0.1:9/v1", {
           api: "openai-completions",
           apiKey: "synthetic-inference-key",

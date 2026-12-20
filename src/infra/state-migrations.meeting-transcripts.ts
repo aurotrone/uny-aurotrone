@@ -4,9 +4,9 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
 import { ensureMeetingTranscriptsSchema } from "../transcripts/sqlite-schema.js";
 import {
   safeTranscriptPathSegment,
@@ -59,7 +59,7 @@ function finishPendingMigration(params: {
   env: NodeJS.ProcessEnv;
   stateDir: string;
 }): void {
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     ({ db: database }) => {
       const db = migrationDb(database);
       executeSqliteQuerySync(
@@ -135,7 +135,7 @@ function readPendingImportRuns(params: {
   stateDir: string;
   sourceRoot: string;
 }): PendingImportRun[] {
-  const database = openOStateDatabase({
+  const database = openAurotroneStateDatabase({
     env: { ...params.env, AUROTRONE_STATE_DIR: params.stateDir },
   });
   const db = migrationDb(database.db);
@@ -364,7 +364,7 @@ export async function migrateLegacyMeetingTranscripts(params: {
       await validateMeetingTranscriptRoot(detected.sourceDir, { allowMissing: true });
       const databaseOptions = { env: { ...env, AUROTRONE_STATE_DIR: params.stateDir } };
       ensureMeetingTranscriptsSchema(databaseOptions);
-      const repaired = runOStateWriteTransaction(
+      const repaired = runAurotroneStateWriteTransaction(
         ({ db: database }) => {
           const db = migrationDb(database);
           const rows = executeSqliteQuerySync(
@@ -463,7 +463,7 @@ export async function migrateLegacyMeetingTranscripts(params: {
         );
       }
       for (const snapshot of snapshots) {
-        const database = openOStateDatabase(databaseOptions);
+        const database = openAurotroneStateDatabase(databaseOptions);
         const existing = executeSqliteQueryTakeFirstSync(
           database.db,
           migrationDb(database.db)

@@ -5,12 +5,12 @@ import {
   readAgentConfigEntry,
   resolveEffectiveAgentDir,
 } from "../agents/agent-scope-config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { LEGACY_IMPLICIT_AGENT_ID } from "../routing/session-key.js";
 import { isPathInsideWithRealpath } from "./scan-paths.js";
 
 export function listAgentStorePaths(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   stateDir: string;
   env: NodeJS.ProcessEnv;
 }) {

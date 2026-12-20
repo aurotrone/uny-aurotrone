@@ -30,7 +30,7 @@ import { createMockPluginRegistry } from "../../../plugins/hooks.test-helpers.js
 import { withSessionTurn } from "../../../sessions/session-controller.admission.js";
 import * as lifecycle from "../../../sessions/session-controller.lifecycle.js";
 import { trackAsyncWork } from "../../../shared/async-work-scope.js";
-import { resolveOAgentSqlitePath } from "../../../state/o-agent-db.paths.js";
+import { resolveAurotroneAgentSqlitePath } from "../../../state/aurotrone-agent-db.paths.js";
 import { withEnvAsync } from "../../../test-utils/env.js";
 import { observeMainThreadSql } from "../../../test-utils/main-thread-sql-spies.test-support.js";
 import { prepareAgentRunTerminalReply } from "../../agent-run-terminal-reply.js";
@@ -40,7 +40,7 @@ import {
   registerTestEmbeddedRun as attachRun,
   createEmbeddedRunHandle,
 } from "../../embedded-agent-runner/runs.test-support.js";
-import { createOToolsAsync } from "../../o-tools.js";
+import { createAurotroneToolsAsync } from "../../aurotrone-tools.js";
 import { loadAgentRuntimePluginRegistryHandle } from "../../runtime-plugins.js";
 import * as records from "../../subagent-test-fixtures.test-helpers.js";
 import {
@@ -112,7 +112,7 @@ function registration(runId: string, sessionKey: string, task = "original") {
   });
 }
 async function subagentsTool(config = getRuntimeConfig(), agentSessionKey = "agent:main:main") {
-  const tools = await createOToolsAsync({
+  const tools = await createAurotroneToolsAsync({
     config,
     agentSessionKey,
     workspaceDir: fixture.stateDir,
@@ -234,8 +234,8 @@ it("keeps the child's streamed partial when its parent cancels it through subage
       expect.arrayContaining([
         expect.objectContaining({
           message: expect.objectContaining({
-            oDisplayContent: [{ type: "text", text }],
-            oAbort: { aborted: true, origin: "rpc", runId },
+            aurotroneDisplayContent: [{ type: "text", text }],
+            aurotroneAbort: { aborted: true, origin: "rpc", runId },
           }),
         }),
       ]),
@@ -392,7 +392,7 @@ it.each([
     const missingStore = kind === "queued without child store";
     const queued = kind === "queued" || missingStore;
     const registryOnly = kind === "unattached";
-    const missingPath = resolveOAgentSqlitePath({ agentId: "missing" });
+    const missingPath = resolveAurotroneAgentSqlitePath({ agentId: "missing" });
     const key = (id: string) =>
       `agent:${missingStore && id === runId ? "missing" : "main"}:subagent:${id}`;
     const capacityOwner = `${runId}-capacity`;

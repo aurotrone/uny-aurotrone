@@ -27,7 +27,7 @@ it.skipIf(skipBrokerTests).for(["cancel before grant", "timeout", "broker death"
     const receipts = await openFixtureReceiptChannel();
     onTestFinished(() => receipts.close());
     const host = createSpawnBrokerHost();
-    const marker = path.join(tempDirs.make("o-broker-handoff-"), "pid");
+    const marker = path.join(tempDirs.make("aurotrone-broker-handoff-"), "pid");
     let pid: number | undefined = undefined;
     let stoppedBroker: number | undefined;
     let closeOutcome: Promise<unknown> | undefined = undefined;

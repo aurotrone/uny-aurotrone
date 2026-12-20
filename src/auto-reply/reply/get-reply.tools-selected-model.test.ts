@@ -1,14 +1,14 @@
 import path from "node:path";
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import { createContext as createGatewayTestContext } from "../../gateway/server-plugin-in-process-dispatch.test-support.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../../plugins/runtime.js";
 import { withPluginRuntimeGatewayContextResolver } from "../../plugins/runtime/gateway-request-scope.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { createSessionConversationTestRegistry } from "../../test-utils/session-conversation-registry.js";
 import {
   createReplyRuntimeMocks,
@@ -38,7 +38,7 @@ vi.mock("../../agents/tools-effective-inventory.js", async (importOriginal) => {
 
 const runtime = createReplyRuntimeMocks();
 installReplyRuntimeMocks(runtime);
-let state: OTestState;
+let state: AurotroneTestState;
 let getReplyFromConfig: typeof import("./get-reply.js").getReplyFromConfig;
 
 beforeAll(async () => {
@@ -47,7 +47,7 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
-  state = await createOTestState({
+  state = await createAurotroneTestState({
     label: "native-tools-selection",
     env: { AUROTRONE_TEST_FAST: "1" },
   });
@@ -176,7 +176,7 @@ it.each<ToolsCase>([
   }) => {
     const sessionKey = "agent:main:telegram:123";
     const storePath = path.join(state.sessionsDir("main"), "sessions.json");
-    const cfg: OConfig = markCompleteReplyConfig({
+    const cfg: AurotroneConfig = markCompleteReplyConfig({
       session: { store: storePath },
       commands: { text: true, allowFrom: { "*": ["123"] } },
       channels: channelModel

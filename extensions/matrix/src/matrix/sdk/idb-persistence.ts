@@ -1,10 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { IDBFactory, indexedDB as fakeIndexedDB } from "fake-indexeddb";
-import { isStringArray } from "o/plugin-sdk/collection-input-runtime";
-import { toErrorObject } from "o/plugin-sdk/error-runtime";
-import { KeyedAsyncQueue } from "o/plugin-sdk/keyed-async-queue";
-import { asOptionalObjectRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { isStringArray } from "aurotrone/plugin-sdk/collection-input-runtime";
+import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
+import { KeyedAsyncQueue } from "aurotrone/plugin-sdk/keyed-async-queue";
+import { asOptionalObjectRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { getMatrixRuntime } from "../../runtime.js";
 import {
   readMatrixIdbSnapshotJson,

@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { WebSearchProviderToolExecutionContext } from "../plugins/web-provider-types.js";
 import { resolveAgentDir } from "./agent-scope.js";
 import type { AuthProfileStore } from "./auth-profiles/types.js";
@@ -20,7 +20,7 @@ export type ModelAwareToolContext = {
 };
 
 export function resolveWebSearchToolContext(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string,
   options?: ModelAwareToolContext,
 ): { agentDir: string; modelSelection: WebSearchProviderToolExecutionContext["modelSelection"] } {

@@ -3,7 +3,7 @@ import path from "node:path";
 import { setImmediate } from "node:timers/promises";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { hasErrnoCode } from "../../infra/errno.js";
 import { spawnCommand } from "../../process/exec.js";
 import { createEnteredGate } from "../entered-gate.test-support.js";
@@ -25,7 +25,7 @@ function sandboxConfig(workspaceRoot: string, scope?: "session") {
     scope,
     workspaceAccess: "rw",
     ssh: { target: "unused", workspaceRoot },
-  } satisfies NonNullable<NonNullable<OConfig["agents"]>["defaults"]>["sandbox"];
+  } satisfies NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>["sandbox"];
   return resolveSandboxConfigForAgent({ agents: { defaults: { sandbox } } }, "test");
 }
 
@@ -185,7 +185,7 @@ describe("remote skills refresh", () => {
         runs.push(run(other.backend));
         await setImmediate();
         expect(other.session.runCommand.mock.calls[0]?.[0].remoteCommand).toEqual(
-          shared ? undefined : expect.stringContaining("o-sandbox-clear"),
+          shared ? undefined : expect.stringContaining("aurotrone-sandbox-clear"),
         );
         upload.release();
         await Promise.all(runs);

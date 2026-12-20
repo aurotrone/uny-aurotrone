@@ -14,7 +14,7 @@ test("prepares chat metadata for healthy agents while reporting a refused agent"
   recordAgentDatabaseAdmissions([
     {
       agentId: "cleaner",
-      paths: ["/synthetic/cleaner/o-agent.sqlite"],
+      paths: ["/synthetic/cleaner/aurotrone-agent.sqlite"],
       embeddedOwnerId: "main",
       code: "agent-database-ownership-mismatch",
       reason,

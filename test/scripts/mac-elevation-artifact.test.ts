@@ -81,7 +81,7 @@ describe.skipIf(process.platform !== "darwin")(
   () => {
     it("rejects all borrowers of a failed native preparation", ({ mac }) =>
       mac.lifetime.run(async () => {
-        const root = mac.createTempDir("o-native-preparation-failure-");
+        const root = mac.createTempDir("aurotrone-native-preparation-failure-");
         const tool = vi.spyOn(mac, "run").mockResolvedValueOnce({
           status: 1,
           signal: null,
@@ -229,7 +229,7 @@ describe.skipIf(process.platform !== "darwin")(
     );
 
     artifact.for([
-      ["Contents/MacOS/O", false],
+      ["Contents/MacOS/Aurotrone", false],
       [`${runtimeRoot}/${addon}`, true],
     ] as const)(
       "rejects generic raw-fat64 signatures at %s",
@@ -505,7 +505,7 @@ describe.skipIf(process.platform !== "darwin")(
       },
     );
 
-    artifact.for(["lib/node_modules/o/o.mjs"])(
+    artifact.for(["lib/node_modules/aurotrone/aurotrone.mjs"])(
       "rejects an incomplete runtime missing %s",
       async (relative, harness) => {
         await rm(harness.at(`${runtimeRoot}/${relative}`));
@@ -539,7 +539,7 @@ describe.skipIf(process.platform !== "darwin")(
         await write(bun, harness.binaries.universal, 0o755);
         await runMacFixtureTool(
           "/usr/bin/plutil",
-          ["-remove", "ORuntimeBuildID", harness.at("Contents/Info.plist")],
+          ["-remove", "AurotroneRuntimeBuildID", harness.at("Contents/Info.plist")],
           harness.home,
           mac,
         );
@@ -659,7 +659,7 @@ describe.skipIf(process.platform !== "darwin")(
         "mlx",
         1,
         "MLX helper must be signed without app entitlements:",
-        "/Contents/MacOS/o-mlx-tts",
+        "/Contents/MacOS/aurotrone-mlx-tts",
       ],
       [
         "cdhash-arm64",

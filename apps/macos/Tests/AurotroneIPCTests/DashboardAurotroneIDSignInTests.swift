@@ -8,7 +8,7 @@ import WebKit
 /// This proves the native return channel, not the live issuer or the full Control UI menu.
 @Suite(.serialized, .testWaitLimit)
 @MainActor
-struct DashboardOIDSignInTests {
+struct DashboardAurotroneIDSignInTests {
     @Test(arguments: ["code", "denial", "wrong-state"])
     func `returns the issuer callback to the requesting dashboard document`(_ outcome: String) async throws {
         _ = AppKitTestSupport.application
@@ -37,14 +37,14 @@ struct DashboardOIDSignInTests {
         try await TestWait.state("issuer document") { !webView.isLoading && webView.url?.host != nil }
         // The login shares cookies with this app, not its privileged scripts or device bridge.
         #expect(webView.configuration.websiteDataStore === controller.webView.configuration.websiteDataStore)
-        #expect(try await webView.evaluateJavaScript("typeof window.webkit?.messageHandlers?.oDeviceSettings")
+        #expect(try await webView.evaluateJavaScript("typeof window.webkit?.messageHandlers?.aurotroneDeviceSettings")
             as? String == "undefined")
-        #expect(try await webView.evaluateJavaScript("typeof window.webkit?.messageHandlers?.ONativeGatewayAuth")
+        #expect(try await webView.evaluateJavaScript("typeof window.webkit?.messageHandlers?.AurotroneNativeGatewayAuth")
             as? String == "undefined")
         if outcome == "code" {
             _ = try await webView.evaluateJavaScript("document.getElementById('continue').click(); true")
         } else {
-            var callback = URLComponents(url: dashboard.url("/control/o-id/callback"), resolvingAgainstBaseURL: false)!
+            var callback = URLComponents(url: dashboard.url("/control/aurotrone-id/callback"), resolvingAgainstBaseURL: false)!
             callback.queryItems = [
                 .init(name: "state", value: outcome == "wrong-state" ? "another-attempt" : "fixture-state"),
                 .init(name: "error", value: "access_denied"),
@@ -97,7 +97,7 @@ struct DashboardOIDSignInTests {
             var url = URLComponents(url: authorization, resolvingAgainstBaseURL: false)!
             url.queryItems = [
                 .init(name: "state", value: "fixture-state"),
-                .init(name: "redirect_uri", value: server.url("/outside/o-id/callback").absoluteString),
+                .init(name: "redirect_uri", value: server.url("/outside/aurotrone-id/callback").absoluteString),
             ]
             authorization = try #require(url.url)
         }
@@ -109,7 +109,7 @@ struct DashboardOIDSignInTests {
             return await new Promise(resolve => {
               window.finishSignInTest = resolve;
               const frame = document.createElement('iframe');
-              frame.srcdoc = '<script>window.webkit.messageHandlers.oIdSignIn.postMessage(' +
+              frame.srcdoc = '<script>window.webkit.messageHandlers.aurotroneIdSignIn.postMessage(' +
                 JSON.stringify({authorizationUrl: authorization}) +
                 ').then(() => parent.finishSignInTest(false), () => parent.finishSignInTest(true));</script>';
               document.body.append(frame);
@@ -134,14 +134,14 @@ struct DashboardOIDSignInTests {
         var url = URLComponents(url: issuer.url("/authorize"), resolvingAgainstBaseURL: false)!
         url.queryItems = [
             .init(name: "state", value: "fixture-state"),
-            .init(name: "redirect_uri", value: dashboard.url("/control/o-id/callback").absoluteString),
+            .init(name: "redirect_uri", value: dashboard.url("/control/aurotrone-id/callback").absoluteString),
         ]
         return url.url!
     }
 
     private static func begin(_ controller: DashboardWindowController, authorization: URL) async throws {
         let available = try await controller.webView.callAsyncJavaScript("""
-        const handler = window.webkit?.messageHandlers?.oIdSignIn;
+        const handler = window.webkit?.messageHandlers?.aurotroneIdSignIn;
         if (!handler) return false;
         window.signInTestReply = null;
         handler.postMessage({authorizationUrl: authorization}).then(

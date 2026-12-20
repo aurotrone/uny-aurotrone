@@ -20,10 +20,10 @@ import { SQLITE_IDLE_HANDLE_TTL_MS } from "../../infra/sqlite-handle-lifecycle.j
 import * as workerAdmission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
 import { withSessionTurn } from "../../sessions/session-controller.admission.js";
-import { closeCachedOAgentDatabase } from "../../state/o-agent-db-lifecycle.js";
-import * as agentDatabase from "../../state/o-agent-db.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { closeCachedAurotroneAgentDatabase } from "../../state/aurotrone-agent-db-lifecycle.js";
+import * as agentDatabase from "../../state/aurotrone-agent-db.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   captureWorkerTurnTranscriptSource as captureSource,
   prepareWorkerTurnTranscriptSource as prepareSource,
@@ -117,11 +117,11 @@ async function duringPublication(
 }
 
 it("refuses a changed selected actor window without host SQL", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     setRuntimeConfigSnapshot({});
     const owner = memorySessionActorOwners.get({
       agentId: "main",
-      path: resolveIncognitoOAgentSqlitePath({ agentId: "main", env: state.env }),
+      path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env: state.env }),
     });
     const target = {
       ...transcriptTarget(owner.path, "worker-target", "original"),
@@ -165,15 +165,15 @@ it("refuses a changed selected actor window without host SQL", async () => {
 });
 
 it("preadmits cloud transcript guards and retains their worker source through turn settlement", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const options = { agentId: "main", env: state.env };
-    const storePath = agentDatabase.resolveOAgentSqlitePath(options);
+    const storePath = agentDatabase.resolveAurotroneAgentSqlitePath(options);
     const target = transcriptTarget(storePath, "cloud-admission", "cloud-lifecycle");
     try {
       await seedTranscript(target);
-      const database = agentDatabase.openOAgentDatabase(options);
+      const database = agentDatabase.openAurotroneAgentDatabase(options);
       database.db.exec("CREATE TABLE cloud_admission_fixture(value TEXT)");
-      closeCachedOAgentDatabase(database);
+      closeCachedAurotroneAgentDatabase(database);
       const turn = turnFor(target);
       const authority = placementAuthority("Cloud turn ended");
       vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
@@ -212,7 +212,7 @@ it("preadmits cloud transcript guards and retains their worker source through tu
 });
 
 it("retains a logical-store worker transcript and refuses writer changes without host SQL", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const target = {
       ...transcriptTarget(
         path.join(state.sessionsDir(), "sessions.json"),
@@ -309,7 +309,7 @@ it("retains a logical-store worker transcript and refuses writer changes without
 });
 
 it("retains logical turn admission with the worker's prepared transcript source", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const target = transcriptTarget(
       path.join(state.sessionsDir(), "sessions.json"),
       "worker-logical-admission",
@@ -334,9 +334,9 @@ it("retains logical turn admission with the worker's prepared transcript source"
 });
 
 it("refuses cloud execution when placement authority is revoked during preparation", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const target = transcriptTarget(
-      agentDatabase.resolveOAgentSqlitePath({ agentId: "main", env: state.env }),
+      agentDatabase.resolveAurotroneAgentSqlitePath({ agentId: "main", env: state.env }),
       "cloud-revocation",
     );
     await seedTranscript(target);

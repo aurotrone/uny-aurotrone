@@ -1,7 +1,7 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { parseStrictPositiveInteger } from "o/plugin-sdk/number-runtime";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
 import { resolveTelegramAccount } from "../accounts.js";
 import { parseTelegramTarget } from "../targets.js";
 import { buildTelegramConversationId } from "../topic-conversation.js";
@@ -34,12 +34,12 @@ import {
 const notesFrom = (warnings: readonly string[]) =>
   warnings.length ? { notes: formatTelegramWidgetCheckWarnings(warnings) } : {};
 
-type WidgetPresenter = Parameters<OPluginApi["registerWidgetPresenter"]>[0];
+type WidgetPresenter = Parameters<AurotronePluginApi["registerWidgetPresenter"]>[0];
 type WidgetPresenterContext = Parameters<WidgetPresenter["availability"]>[0];
 type WidgetPresentResult = Awaited<ReturnType<WidgetPresenter["present"]>>;
 
 type TelegramWidgetRoute = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
   to: string;
   chatId: string;
@@ -58,7 +58,7 @@ const presentationError = (message: string) => ({
 
 function resolveTelegramWidgetRoute(
   context: WidgetPresenterContext,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): TelegramWidgetRoute | undefined {
   if (context.messageChannel !== "telegram") {
     return undefined;
@@ -218,9 +218,9 @@ async function presentTelegramWidget(
   };
 }
 
-export function registerTelegramWidgetPresenter(api: OPluginApi): void {
-  // SAFETY: the plugin runtime's current config is the Gateway's validated OConfig.
-  const currentConfig = () => api.runtime.config.current() as OConfig;
+export function registerTelegramWidgetPresenter(api: AurotronePluginApi): void {
+  // SAFETY: the plugin runtime's current config is the Gateway's validated AurotroneConfig.
+  const currentConfig = () => api.runtime.config.current() as AurotroneConfig;
   api.registerWidgetPresenter({
     target: "current_channel",
     description: "Send a Telegram message widget in the current private chat",

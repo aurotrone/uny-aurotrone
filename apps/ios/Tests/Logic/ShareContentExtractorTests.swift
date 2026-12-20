@@ -109,7 +109,7 @@ struct ShareContentExtractorTests {
                 image,
                 self.dataProvider(type: .movie),
                 self.dataProvider(type: .fileURL),
-                self.dataProvider(type: UTType(exportedAs: "ai.o.tests.unknown")),
+                self.dataProvider(type: UTType(exportedAs: "ai.aurotrone.tests.unknown")),
             ]),
         ])
 

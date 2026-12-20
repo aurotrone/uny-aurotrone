@@ -1,7 +1,7 @@
 import {
   createPluginRegistryFixture,
   registerTestPlugin,
-} from "o/plugin-sdk/plugin-test-contracts";
+} from "aurotrone/plugin-sdk/plugin-test-contracts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement } from "../../../test/helpers/promise.js";
 import type { AdmittedRunOperatorAuthority } from "../../agents/admitted-run-context.js";
@@ -15,7 +15,7 @@ import { withGatewayToolCallerIdentity } from "../../agents/tools/gateway-caller
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
 import type { GatewayOperatorRoleDefinition } from "../../config/types.gateway.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   runWithPluginSessionWorkAuthority,
   type PluginSessionWorkAuthority,
@@ -34,7 +34,7 @@ import { createDeferredCore } from "../../shared/deferred.js";
 import * as profileReader from "../../state/user-profile-list.js";
 import { setUserProfileRole } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { clearActivePluginRegistry, setActivePluginRegistry } from "../runtime.js";
 import { createPluginRecord } from "../status.test-fixtures.js";
 import {
@@ -62,7 +62,7 @@ vi.mock("../../agents/simple-completion-runtime.js", () => ({
 }));
 vi.mock("../../agents/isolated-completion.js", () => ({ runIsolatedCompletion: mocks.isolated }));
 
-const cfg: OConfig = {
+const cfg: AurotroneConfig = {
   agents: { entries: { main: {} }, defaults: { model: "test-provider/allowed" } },
 };
 const selection = { provider: "test-provider", modelId: "allowed", agentDir: "/tmp/model-policy" };
@@ -456,7 +456,7 @@ describe("operator model policy on plugin completions", () => {
   it.each(["restricted model", "cancelled request", "replaced caller"] as const)(
     "preserves the original scoped requester during profile preparation: %s",
     async (scenario) => {
-      await withOTestState({ scenario: "minimal" }, async () => {
+      await withAurotroneTestState({ scenario: "minimal" }, async () => {
         const profile = ensureProfileForEmail("completion-reader@example.test");
         setUserProfileRole(profile.id, "reader");
         const context = createContext();
@@ -758,7 +758,7 @@ describe("operator model policy on plugin completions", () => {
 it.each(["key only", "explicit override", "Stop"] as const)(
   "binds a registered plugin completion to the selected session (%s)",
   async (scenario) => {
-    await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       const pluginId = "knowledge";
       const sessionKey = "agent:work:selection";
       const config = {

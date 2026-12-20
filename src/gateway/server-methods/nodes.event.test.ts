@@ -569,11 +569,11 @@ it("preserves app presence on Accessibility revocation and replaces system activ
 });
 
 it.each([
-  { source: "app", clientId: "o-macos", platform: "darwin", accepted: true },
-  { source: "app", clientId: "o-macos", platform: "macOS 26.0.1", accepted: true },
-  { source: "system", clientId: "o-macos", platform: "darwin", accepted: false },
+  { source: "app", clientId: "aurotrone-macos", platform: "darwin", accepted: true },
+  { source: "app", clientId: "aurotrone-macos", platform: "macOS 26.0.1", accepted: true },
+  { source: "system", clientId: "aurotrone-macos", platform: "darwin", accepted: false },
   { source: "app", clientId: "node-host", platform: "darwin", accepted: false },
-  { source: "app", clientId: "o-macos", platform: "linux", accepted: false },
+  { source: "app", clientId: "aurotrone-macos", platform: "linux", accepted: false },
 ])(
   "accepts only native Mac app activity without Accessibility ($source, $clientId, $platform)",
   async ({ source, clientId, platform, accepted }) => {

@@ -2,7 +2,7 @@ import path from "node:path";
 import { constants, DatabaseSync } from "node:sqlite";
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "../state/o-agent-schema.js";
+import { AUROTRONE_AGENT_SCHEMA_SQL } from "../state/aurotrone-agent-schema.js";
 import {
   repairCanonicalSqliteIndexes,
   verifyAndRepairCanonicalSqliteIndexSteps,
@@ -105,7 +105,7 @@ function traceSqlExecutions(
 
 describe("repairCanonicalSqliteIndexes", () => {
   it("inspects one committed index snapshot and releases it before later repair writes", () => {
-    const filename = path.join(tempDirs.make("o-index-snapshot-"), "state.sqlite");
+    const filename = path.join(tempDirs.make("aurotrone-index-snapshot-"), "state.sqlite");
     const writer = new DatabaseSync(filename);
     writer.exec(`PRAGMA journal_mode=WAL; ${CANONICAL_SCHEMA}`);
     const reader = new DatabaseSync(filename);
@@ -325,7 +325,7 @@ describe("repairCanonicalSqliteIndexes", () => {
     expect(
       db
         .prepare(
-          "SELECT name FROM sqlite_schema WHERE type = 'index' AND name LIKE 'o_probe_%'",
+          "SELECT name FROM sqlite_schema WHERE type = 'index' AND name LIKE 'aurotrone_probe_%'",
         )
         .all(),
     ).toEqual([]);

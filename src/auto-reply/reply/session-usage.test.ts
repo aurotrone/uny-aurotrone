@@ -13,39 +13,39 @@ import {
   type InternalSessionEntry as SessionEntry,
 } from "../../config/sessions/types.js";
 import type { ModelDefinitionConfig } from "../../config/types.models.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveModelCostConfig } from "../../model-catalog/usage-pricing.js";
 import { createReplyOperation } from "../../sessions/session-controller.operation.js";
 import { runOutsideStoreWriterContext } from "../../shared/store-writer-queue.js";
 import {
-  closeOAgentDatabasesAsync,
-  getOAgentDatabaseIfOpen,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  getAurotroneAgentDatabaseIfOpen,
+} from "../../state/aurotrone-agent-db.js";
 import {
-  resolveIncognitoOAgentSqlitePath,
-  resolveOAgentSqlitePath,
-} from "../../state/o-agent-db.paths.js";
+  resolveIncognitoAurotroneAgentSqlitePath,
+  resolveAurotroneAgentSqlitePath,
+} from "../../state/aurotrone-agent-db.paths.js";
 import { estimateAggregateUsageCostAsync } from "../../utils/usage-format.js";
 import { withAgentTurnCompletion } from "./agent-runner-completion.js";
 import { prepareSessionUsageUpdate } from "./session-usage.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeOAgentDatabasesAsync();
+    await closeAurotroneAgentDatabasesAsync();
     cleanup();
   }),
 );
 
 describe("session actor usage accounting", () => {
   type UsageUpdate = Omit<Parameters<typeof prepareSessionUsageUpdate>[0], "estimatedCostUsd"> & {
-    cfg?: OConfig;
+    cfg?: AurotroneConfig;
     agentDir?: string;
   };
   async function usageSession(seed: Partial<SessionEntry> = {}, sessionKey = "agent:main:main") {
-    const root = tempDirs.make("o-usage-");
+    const root = tempDirs.make("aurotrone-usage-");
     const env = { AUROTRONE_STATE_DIR: root };
     const storePath = seed.incognito
-      ? resolveIncognitoOAgentSqlitePath({ agentId: "main", env })
+      ? resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env })
       : path.join(root, "agents", "main", "sessions", "sessions.json");
     const scope = { agentId: "main", storePath, sessionKey, ...(seed.incognito ? { env } : {}) };
     await replaceSessionEntry(scope, { sessionId: "s1", updatedAt: 1, ...seed });
@@ -156,7 +156,7 @@ describe("session actor usage accounting", () => {
     provider: string,
     id: string,
     cost: ModelDefinitionConfig["cost"],
-  ): OConfig {
+  ): AurotroneConfig {
     return {
       models: {
         providers: {
@@ -236,10 +236,10 @@ describe("session actor usage accounting", () => {
 
       expect(session.read()).toMatchObject({ incognito: true, inputTokens: 120, outputTokens: 8 });
       expect(memorySessionActorOwners.read(database)).toBe(memory);
-      expect(getOAgentDatabaseIfOpen(database)).toBeUndefined();
+      expect(getAurotroneAgentDatabaseIfOpen(database)).toBeUndefined();
       expect(existsSync(scope.storePath)).toBe(false);
       expect(
-        existsSync(resolveOAgentSqlitePath({ agentId: scope.agentId, env: scope.env })),
+        existsSync(resolveAurotroneAgentSqlitePath({ agentId: scope.agentId, env: scope.env })),
       ).toBe(false);
     } finally {
       memorySessionActorOwners.closeDatabase(database);
@@ -488,7 +488,7 @@ describe("session actor usage accounting", () => {
   it("snapshots run billing totals without accumulating or inflating last-call context", async () => {
     const session = await usageSession();
 
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { ownership: "explicit", entries: { main: {}, other: {} } },
       ...pricingConfig("openai", "gpt-5.4", {
         input: 1.25,
@@ -501,7 +501,7 @@ describe("session actor usage accounting", () => {
     for (let commit = 0; commit < 2; commit += 1) {
       await session.update({
         cfg,
-        agentDir: "/tmp/o-main-agent",
+        agentDir: "/tmp/aurotrone-main-agent",
         usage: { input: 2_000, output: 500, cacheRead: 1_000, cacheWrite: 200 },
         lastCallUsage: { input: 800, output: 200, cacheRead: 300, cacheWrite: 50 },
         providerUsed: "openai",

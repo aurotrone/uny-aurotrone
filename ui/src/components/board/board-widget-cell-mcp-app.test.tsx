@@ -28,7 +28,7 @@ vi.mock("../mcp-app-view.tsx", async () => {
   return {
     McpAppView: (
       props: Parameters<typeof import("../mcp-app-view.tsx").McpAppView>[0] & {
-        "onAurotrone-mcp-app-view-expired"?: (event: Event) => void;
+        "onOpenauro-mcp-app-view-expired"?: (event: Event) => void;
       },
     ) => {
       if (mcpLoad.fail) {
@@ -43,8 +43,8 @@ vi.mock("../mcp-app-view.tsx", async () => {
           prop:fillContainer={props.fillContainer}
           prop:surface={props.surface}
           title={props.title}
-          onAurotrone-mcp-app-view-expired={(event: Event) =>
-            props["onAurotrone-mcp-app-view-expired"]?.(event)
+          onOpenauro-mcp-app-view-expired={(event: Event) =>
+            props["onOpenauro-mcp-app-view-expired"]?.(event)
           }
         />
       );
@@ -65,7 +65,7 @@ if (!customElements.get("mcp-app-view")) {
   customElements.define("mcp-app-view", TestMcpAppView);
 }
 
-type BoardWidgetCell = HTMLElementTagNameMap["o-board-widget-cell"];
+type BoardWidgetCell = HTMLElementTagNameMap["aurotrone-board-widget-cell"];
 
 function widget(overrides: Partial<BoardWidget> = {}): BoardWidget {
   return boardWidget({
@@ -462,7 +462,7 @@ describe("board MCP App cell lifecycle", () => {
     const view = app(cell)!;
     const teardown = vi.spyOn(view, "teardown").mockImplementation(() => retired.promise);
     view.dispatchEvent(
-      new CustomEvent("o-mcp-app-view-expired", { bubbles: true, composed: true }),
+      new CustomEvent("aurotrone-mcp-app-view-expired", { bubbles: true, composed: true }),
     );
     await settle(cell);
     expect(teardown).toHaveBeenCalled();

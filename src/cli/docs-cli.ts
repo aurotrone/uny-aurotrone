@@ -11,7 +11,7 @@ import { formatCliCommand } from "./command-format.js";
 import { formatDocsHelp } from "./help-format.js";
 import { parseStrictPositiveIntOption } from "./program/helpers.js";
 
-const SEARCH_API = "https://docs.o.ai/api/search";
+const SEARCH_API = "https://docs.aurotrone.ai/api/search";
 const SEARCH_TIMEOUT_MS = 30_000;
 const DOCS_SEARCH_RESPONSE_MAX_BYTES = 8 * 1024 * 1024;
 
@@ -88,19 +88,19 @@ export function registerDocsCli(program: Command) {
           if (json) {
             writeRuntimeJson(defaultRuntime, {
               query: null,
-              url: "https://docs.o.ai/",
+              url: "https://docs.aurotrone.ai/",
               results: [],
             });
             return;
           }
-          const docs = formatDocsLink("/", "docs.o.ai");
+          const docs = formatDocsLink("/", "docs.aurotrone.ai");
           if (isRich()) {
             defaultRuntime.log(`${theme.muted("Docs:")} ${docs}`);
             defaultRuntime.log(
               `${theme.muted("Search:")} ${formatCliCommand('aurotrone docs "your query"')}`,
             );
           } else {
-            defaultRuntime.log("Docs: https://docs.o.ai/");
+            defaultRuntime.log("Docs: https://docs.aurotrone.ai/");
             defaultRuntime.log(`Search: ${formatCliCommand('aurotrone docs "your query"')}`);
           }
           return;

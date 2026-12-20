@@ -7,10 +7,10 @@ import { resolveStateDir } from "../config/paths.js";
 import { isTruthyEnvValue } from "../infra/env.js";
 import { ignoreMissingPath } from "../infra/errno.js";
 import {
-  compareOReleaseVersions,
+  compareAurotroneReleaseVersions,
   compareSemverStrings,
 } from "../infra/npm-registry-spec.js";
-import { resolveOPackageRoot } from "../infra/o-root.js";
+import { resolveAurotronePackageRoot } from "../infra/aurotrone-root.js";
 import { resolveEffectiveUpdateChannel, type UpdateChannel } from "../infra/update-channels.js";
 import {
   resolveNpmChannelTag,
@@ -60,13 +60,13 @@ export async function pruneNodeRuntimeReleases(
   const versions = new Map(
     names.flatMap((name) => {
       const version = RELEASE_NAME.exec(name)?.[1];
-      return version && compareOReleaseVersions(version, VERSION) !== null
+      return version && compareAurotroneReleaseVersions(version, VERSION) !== null
         ? [[name, version] as const]
         : [];
     }),
   );
   const newer = (left: string, right: string) =>
-    (compareOReleaseVersions(left, right) ?? 0) > 0;
+    (compareAurotroneReleaseVersions(left, right) ?? 0) > 0;
   const selected = [...inUse].flatMap((name) => versions.get(name ?? "") ?? []);
   const baseline = selected.reduce(
     (max, version) => (newer(version, max) ? version : max),
@@ -75,7 +75,7 @@ export async function pruneNodeRuntimeReleases(
   const retained = new Set(
     [...new Set(versions.values())]
       .filter((version) => !newer(version, baseline))
-      .toSorted((left, right) => compareOReleaseVersions(right, left) ?? 0)
+      .toSorted((left, right) => compareAurotroneReleaseVersions(right, left) ?? 0)
       .slice(0, 2),
   );
   const removed: string[] = [];
@@ -251,7 +251,7 @@ export function startNodeHostAutoUpdate(params: {
     if (!isNodeHostLauncherChild()) {
       return;
     }
-    const root = await resolveOPackageRoot({
+    const root = await resolveAurotronePackageRoot({
       moduleUrl: import.meta.url,
       argv1: process.argv[1],
     });

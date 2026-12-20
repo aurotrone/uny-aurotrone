@@ -1,7 +1,7 @@
-package ai.o.app.gateway
+package ai.aurotrone.app.gateway
 
-import ai.o.app.NotificationNodeEventOutbox
-import ai.o.app.PendingNotificationNodeEvent
+import ai.aurotrone.app.NotificationNodeEventOutbox
+import ai.aurotrone.app.PendingNotificationNodeEvent
 import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
@@ -3218,7 +3218,7 @@ class GatewaySessionReconnectTest {
           permissions = emptyMap(),
           client =
             GatewayClientInfo(
-              id = "o-android-test",
+              id = "aurotrone-android-test",
               displayName = "Android Test",
               version = "1.0.0-test",
               platform = "android",

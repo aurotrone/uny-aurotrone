@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { MediaPlaceholderTextFact } from "o/plugin-sdk/channel-inbound";
+import type { MediaPlaceholderTextFact } from "aurotrone/plugin-sdk/channel-inbound";
 
 export const IMESSAGE_REPLY_CACHE_NAMESPACE = "imessage.reply-cache";
 export const IMESSAGE_REPLY_CACHE_MAX_ENTRIES = 2000;

@@ -10,7 +10,7 @@ import { bindStoreSearch } from "./search.js";
 import type { TextQuery } from "./text-contract.js";
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
-const configured = getEnvironmentData("o.test.workboard.connection");
+const configured = getEnvironmentData("aurotrone.test.workboard.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const schema: StoreSchema = {
   id: "search",
@@ -46,7 +46,7 @@ type Note = {
   model: string;
   source: string;
   embedding: Uint8Array | null;
-  o_search: unknown;
+  aurotrone_search: unknown;
 };
 type SearchDB = { notes: Note; notes_vec: { id: string; embedding: unknown } };
 type VectorRow = { id: string; distance: number };
@@ -103,7 +103,7 @@ function searchFixture(db: PostgresSyncConnection) {
     const rank = fullText.rank(index, query);
     const picked = k
       .selectFrom("notes")
-      .select(["id", "text", "o_search", rank.value.as("rank")])
+      .select(["id", "text", "aurotrone_search", rank.value.as("rank")])
       .where(fullText.match(index, query))
       .orderBy(rank.value, rank.order)
       .orderBy("id")
@@ -410,7 +410,7 @@ FOR EACH STATEMENT EXECUTE FUNCTION reject_projection_delete();`);
     ["binary projection", "ALTER TABLE notes_vec DROP COLUMN embedding_bits"],
     [
       "text configuration",
-      "ALTER TEXT SEARCH CONFIGURATION o_simple_unaccent ALTER MAPPING FOR word WITH pg_catalog.simple",
+      "ALTER TEXT SEARCH CONFIGURATION aurotrone_simple_unaccent ALTER MAPPING FOR word WITH pg_catalog.simple",
     ],
   ])("rejects %s drift when the admitted store reopens", async (_name, change) => {
     await fixture(({ db, open, invalidate }) => {

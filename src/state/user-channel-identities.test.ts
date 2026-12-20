@@ -5,14 +5,14 @@ import type { GatewayConfig } from "../config/types.gateway.js";
 import * as operationAdmission from "../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../infra/sqlite-worker-owner-probe.test-support.js";
 import { withEnvAsync } from "../test-utils/env.js";
-import * as stateReads from "./o-state-db-readonly.js";
-import { tableExists } from "./o-state-db-schema-helpers.js";
+import * as stateReads from "./aurotrone-state-db-readonly.js";
+import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "./o-state-db.js";
-import { captureOStateWorkerContext } from "./o-state-worker-context.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "./aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "./aurotrone-state-worker-context.js";
 import {
   linkUserChannelIdentity,
   resolveUserChannelIdentity,
@@ -59,7 +59,7 @@ import type { UserChannelIdentity } from "./user-profiles.types.js";
 import { useUserStateFixture } from "./user-state.test-support.js";
 
 const releases: (() => void)[] = [];
-const stateOptions = useUserStateFixture("o-channel-identities-", () => {
+const stateOptions = useUserStateFixture("aurotrone-channel-identities-", () => {
   for (const release of releases.splice(0)) {
     release();
   }
@@ -87,7 +87,7 @@ function expectCurrent(expected: boolean, ...guards: ({ isCurrent(): boolean } |
 
 function expectRollback(run: () => void) {
   expect(() =>
-    runOStateWriteTransaction(() => {
+    runAurotroneStateWriteTransaction(() => {
       run();
       throw new Error("rollback");
     }, options),
@@ -99,7 +99,7 @@ const identity: UserChannelIdentity = {
   senderId: "100000000000000001",
 };
 it("retains profile observers when a config reload republishes unchanged channel policy", async () => {
-  const policyOptions = stateOptions("state/o.sqlite");
+  const policyOptions = stateOptions("state/aurotrone.sqlite");
   await withEnvAsync({ AUROTRONE_STATE_DIR: dirname(dirname(policyOptions.path)) }, async () => {
     const profile = ensureProfileForEmail("policy@example.test", policyOptions);
     await changeCanonicalUserChannelIdentity("link", profile.id, identity, policyOptions);
@@ -146,9 +146,9 @@ it.each(["email binding", "stale role reply"] as const)(
     const channel = await prepareUserChannelIdentityAuthority(identity, options);
     expectCurrent(true, selection, admin, rolePolicy, channel);
 
-    const execute = stateReads.executeExistingOStateRead;
+    const execute = stateReads.executeExistingAurotroneStateRead;
     if (change === "stale role reply") {
-      vi.spyOn(stateReads, "executeExistingOStateRead").mockImplementationOnce(
+      vi.spyOn(stateReads, "executeExistingAurotroneStateRead").mockImplementationOnce(
         async (...args) => {
           await setRole(source.id, "member");
           const reply = await execute(...args);
@@ -190,7 +190,7 @@ it("does not create state or identity tables while resolving absent links", asyn
   expect(await listCanonicalUserChannelIdentities("absent", options)).toEqual([]);
   expect(resolveUserChannelIdentity(identity, options)).toBeUndefined();
   expect(existsSync(options.path)).toBe(false);
-  const { db } = openOStateDatabase(options);
+  const { db } = openAurotroneStateDatabase(options);
   expect(await prepareUserProfileRolePolicyAuthority("absent", options)).toBeUndefined();
   expect(resolveUserChannelIdentity(identity, options)).toBeUndefined();
   expect(await listCanonicalUserChannelIdentities("absent", options)).toEqual([]);
@@ -201,7 +201,7 @@ it("does not create state or identity tables while resolving absent links", asyn
 it("releases an expired commit fence before retrying a channel identity change", async () => {
   const profile = ensureProfileForEmail("owner@example.test", options);
   linkUserChannelIdentity(profile.id, identity, options);
-  const context = captureOStateWorkerContext(options);
+  const context = captureAurotroneStateWorkerContext(options);
   const authority = await captureUserProfileAuthorityRead(
     context.admission,
     userChannelIdentitySubject(identity),
@@ -343,7 +343,7 @@ it("revokes the exact prepared binding before worker commit acknowledgement", as
 
     mutation = "rollback";
     const beforeRollback = getUserProfileDisplay(ada.id, options);
-    runOStateWriteTransaction(({ db: fixtureDb }) => {
+    runAurotroneStateWriteTransaction(({ db: fixtureDb }) => {
       fixtureDb.exec(`
           CREATE TABLE profile_rollback (
             id INTEGER PRIMARY KEY,
@@ -364,7 +364,7 @@ it("revokes the exact prepared binding before worker commit acknowledgement", as
       expect(afterRollback?.role).toBe("admin");
       expect(afterRollback?.isCurrent()).toBe(true);
     } finally {
-      runOStateWriteTransaction(({ db: fixtureDb }) => {
+      runAurotroneStateWriteTransaction(({ db: fixtureDb }) => {
         fixtureDb.exec("DROP TRIGGER profile_rollback_at_commit; DROP TABLE profile_rollback;");
       }, options);
     }
@@ -401,7 +401,7 @@ it("revokes the exact prepared binding before worker commit acknowledgement", as
     await Promise.allSettled([pendingRole, pendingSelection]);
   }
   const latest = await prepareUserChannelIdentityAuthority(identity, options);
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   expect(latest?.isCurrent()).toBe(false);
   const reopened = await prepareUserChannelIdentityAuthority(identity, options);
   expect(reopened?.isCurrent()).toBe(true);
@@ -432,7 +432,7 @@ it.each([false, true])(
       linkEmail("ada@example.test", grace.id, options);
     }
     const profileId = merged ? grace.id : ada.id;
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     expect(resolveUserChannelIdentity(identity, options)).toMatchObject({
       profileId,
       role: merged ? "member" : "admin",
@@ -485,7 +485,7 @@ it("reads current roles and only canonical login identities, including the curre
   const profile = sync(123, "old-login");
   linkUserChannelIdentity(profile.id, identity, options);
   setUserProfileRole(profile.id, "admin", options);
-  const { db } = openOStateDatabase(options);
+  const { db } = openAurotroneStateDatabase(options);
   db.prepare(
     "INSERT INTO user_profile_emails (email, profile_id, created_at) VALUES (?, ?, 1)",
   ).run("old-login@github", profile.id);

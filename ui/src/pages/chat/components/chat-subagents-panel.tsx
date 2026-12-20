@@ -55,7 +55,7 @@ export type ChatSubagentsPanel = SolidBridgeElement<Props>;
 let panelSequence = 0;
 
 export const ChatSubagentsPanel = defineSolidBridge<Props>(
-  "o-chat-subagents-panel",
+  "aurotrone-chat-subagents-panel",
   (props, host) => {
     const [finishedOpen, setFinishedOpen] = createSignal(true);
     const finishedId = `chat-subagents-finished-${++panelSequence}`;
@@ -623,7 +623,7 @@ export const ChatSubagentsPanel = defineSolidBridge<Props>(
               return () => owner.inspect(null);
             });
             return (
-              <o-chat-pane
+              <aurotrone-chat-pane
                 class="chat-subagents__detail-pane"
                 prop:paneId={props.paneId}
                 prop:presentationId={identity}
@@ -681,6 +681,6 @@ export const ChatSubagentsPanel = defineSolidBridge<Props>(
 
 declare global {
   interface HTMLElementTagNameMap {
-    "o-chat-subagents-panel": ChatSubagentsPanel;
+    "aurotrone-chat-subagents-panel": ChatSubagentsPanel;
   }
 }

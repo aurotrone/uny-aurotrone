@@ -3,7 +3,7 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { closeReadResources, createStateReadPool } from "../state/o-state-read-pool.js";
+import { closeReadResources, createStateReadPool } from "../state/aurotrone-state-read-pool.js";
 import { initializeGatewayResourceProfile } from "./gateway-resource-profile.js";
 import { resolveRuntimeProcessEntrypointUrl } from "./runtime-process-url.js";
 import {
@@ -57,7 +57,7 @@ it("never hosts a core worker when native SQLite close is unqualified", () => {
 
 it("rotates an unqualified reader by physical worker exit while a shared host stays up", async () => {
   initializeGatewayResourceProfile({ profile: "lean" });
-  const root = tempDirs.make("o-shared-host-unqualified-");
+  const root = tempDirs.make("aurotrone-shared-host-unqualified-");
   mkdirSync(root, { recursive: true });
   const file = path.join(root, "state.sqlite");
   const seed = new DatabaseSync(file);

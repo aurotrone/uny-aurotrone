@@ -1,5 +1,5 @@
 import type { EventEmitter } from "node:events";
-import { createSubsystemLogger } from "o/plugin-sdk/logging-core";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/logging-core";
 import {
   assertBrowserNavigationAllowed,
   type BrowserNavigationPolicyOptions,

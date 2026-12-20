@@ -64,8 +64,8 @@ it("stages image and PDF originals for the remote-exec local run without retaini
   const outputFiles = {
     "remote-edits.txt": "worker edit",
     "report.txt": "Read both attachments",
-    "o-inbound-project/report.txt": "user project output",
-    "o-inbound-12345678-1234-4234-8234-123456789ab-/report.txt": "user project output",
+    "aurotrone-inbound-project/report.txt": "user project output",
+    "aurotrone-inbound-12345678-1234-4234-8234-123456789ab-/report.txt": "user project output",
   };
   let workerManifestPaths: string[] = [];
   let acceptedManifestPaths: string[] = [];

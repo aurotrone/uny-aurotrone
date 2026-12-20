@@ -1,5 +1,5 @@
-import { runWithLocalStateOwner } from "o/plugin-sdk/cli-state-owner";
-import type { MemoryCliSearchOutcome } from "o/plugin-sdk/memory-core-host-engine-storage";
+import { runWithLocalStateOwner } from "aurotrone/plugin-sdk/cli-state-owner";
+import type { MemoryCliSearchOutcome } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 import { renderMemorySearch } from "./cli-search-output.js";
 import type { MemorySearchCommandOptions } from "./cli.types.js";
 import type { MemoryCoreRuntimeHost } from "./memory/runtime-host.js";

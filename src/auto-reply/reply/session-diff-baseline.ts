@@ -2,7 +2,7 @@ import { normalizeOptionalString } from "@aurotrone/normalization-core/string-co
 import { captureAgentWorkspaceReadiness } from "../../agents/workspace-readiness.js";
 import { isSessionWorkStartInvalidatedError } from "../../config/sessions/lifecycle.js";
 import type { InternalSessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { logVerbose } from "../../globals.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import {
@@ -12,7 +12,7 @@ import {
 import type { SessionInitResult } from "./session-init.types.js";
 
 type ReplySessionDiffBaselineParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   workspaceDir: string;
   sessionState: Pick<

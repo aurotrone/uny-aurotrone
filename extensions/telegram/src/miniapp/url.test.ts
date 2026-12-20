@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it, vi } from "vitest";
 import { resolveTelegramMiniAppUrls, TELEGRAM_MINIAPP_URL_ERROR } from "./url.js";
 
@@ -11,14 +11,14 @@ describe("resolveTelegramMiniAppUrls", () => {
     const cfg = {
       gateway: {
         tailscale: { mode: "serve" },
-        controlUi: { basePath: "/o/" },
+        controlUi: { basePath: "/aurotrone/" },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
 
     await expect(resolveTelegramMiniAppUrls({ cfg, runCommand })).resolves.toEqual({
-      pageUrl: "https://host.tailnet.ts.net/__o_tg_miniapp/",
-      controlUiUrl: "https://host.tailnet.ts.net/o",
-      gatewayUrl: "wss://host.tailnet.ts.net/o",
+      pageUrl: "https://host.tailnet.ts.net/__aurotrone_tg_miniapp/",
+      controlUiUrl: "https://host.tailnet.ts.net/aurotrone",
+      gatewayUrl: "wss://host.tailnet.ts.net/aurotrone",
     });
     expect(runCommand).toHaveBeenCalledWith(["tailscale", "status", "--json"], {
       timeoutMs: 5000,
@@ -29,18 +29,18 @@ describe("resolveTelegramMiniAppUrls", () => {
     "prefers an admitted HTTPS public origin with allowedOrigins=%j",
     async (allowedOrigins) => {
       for (const mode of ["off", "serve"] as const) {
-        const cfg: OConfig = {
+        const cfg: AurotroneConfig = {
           gateway: {
             publicOrigin: " https://gateway.example:8443/ ",
             tailscale: { mode },
-            controlUi: { basePath: "/o/", allowedOrigins },
+            controlUi: { basePath: "/aurotrone/", allowedOrigins },
           },
         };
         const runCommand = vi.fn(async () => ({ code: 1, stdout: "" }));
         await expect(resolveTelegramMiniAppUrls({ cfg, runCommand })).resolves.toEqual({
-          pageUrl: "https://gateway.example:8443/__o_tg_miniapp/",
-          controlUiUrl: "https://gateway.example:8443/o",
-          gatewayUrl: "wss://gateway.example:8443/o",
+          pageUrl: "https://gateway.example:8443/__aurotrone_tg_miniapp/",
+          controlUiUrl: "https://gateway.example:8443/aurotrone",
+          gatewayUrl: "wss://gateway.example:8443/aurotrone",
         });
         expect(runCommand).not.toHaveBeenCalled();
       }
@@ -68,7 +68,7 @@ describe("resolveTelegramMiniAppUrls", () => {
         }),
       }),
     ).resolves.toEqual({
-      pageUrl: "https://host.tailnet.ts.net/__o_tg_miniapp/",
+      pageUrl: "https://host.tailnet.ts.net/__aurotrone_tg_miniapp/",
       controlUiUrl: "https://host.tailnet.ts.net",
       gatewayUrl: "wss://host.tailnet.ts.net",
     });

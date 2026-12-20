@@ -1,4 +1,4 @@
-import { dispatchGatewayMethod } from "o/plugin-sdk/gateway-method-runtime";
+import { dispatchGatewayMethod } from "aurotrone/plugin-sdk/gateway-method-runtime";
 import { beforeEach, expect, it, vi } from "vitest";
 import {
   createPersonWorkSessions,
@@ -6,7 +6,7 @@ import {
   listWorkSessions,
 } from "./work-sessions.js";
 
-vi.mock("o/plugin-sdk/gateway-method-runtime", () => ({ dispatchGatewayMethod: vi.fn() }));
+vi.mock("aurotrone/plugin-sdk/gateway-method-runtime", () => ({ dispatchGatewayMethod: vi.fn() }));
 const dispatch = vi.mocked(dispatchGatewayMethod);
 beforeEach(() => dispatch.mockReset());
 const respond = (payload: unknown) => dispatch.mockResolvedValueOnce({ ok: true, payload });

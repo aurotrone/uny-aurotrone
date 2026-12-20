@@ -19,7 +19,7 @@ import { BOARD_VIEW_TICKET_TTL_MS, createBoardViewTicket } from "./board-view-ti
 import { createRemoteControlUiIngressTestContext } from "./remote-control-ui.test-support.js";
 import type { GatewayRequestContext } from "./server-methods/types.js";
 
-const stateDir = mkdtempSync(path.join(tmpdir(), "o-board-http-"));
+const stateDir = mkdtempSync(path.join(tmpdir(), "aurotrone-board-http-"));
 const store = createTestBoardStore({ stateDir });
 const mainSession = { sessionKey: "agent:main:main", agentId: "main" };
 const nowMs = 1_800_000_000_000;
@@ -106,7 +106,7 @@ async function ticketFor(
 
 function request(name: string, init: { method?: string; ticket?: string }) {
   const query = init.ticket ? `?bt=${encodeURIComponent(init.ticket)}` : "";
-  const url = `${baseUrl}/__o__/board/agent%3Amain%3Amain/${name}/index.html${query}`;
+  const url = `${baseUrl}/__aurotrone__/board/agent%3Amain%3Amain/${name}/index.html${query}`;
   return fetch(url, { method: init.method });
 }
 
@@ -133,7 +133,7 @@ describe("board widget HTTP", () => {
       const ticket = await ticketFor("global-status", target);
       const read = (owner: string) =>
         fetch(
-          `${baseUrl}/__o__/board/agent%3A${owner}%3Aglobal/global-status/index.html?bt=${encodeURIComponent(ticket)}`,
+          `${baseUrl}/__aurotrone__/board/agent%3A${owner}%3Aglobal/global-status/index.html?bt=${encodeURIComponent(ticket)}`,
         );
       const response = await read(agentId);
       expect(response.status).toBe(200);

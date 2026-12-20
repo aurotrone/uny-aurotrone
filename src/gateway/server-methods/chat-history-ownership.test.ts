@@ -9,8 +9,8 @@ import {
   deleteSessionEntryLifecycle,
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
-import { closeOAgentDatabasesAsync } from "../../state/o-agent-db.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
 import { performGatewaySessionReset } from "../session-reset-service.js";
 import {
   expectHistoryError,
@@ -73,7 +73,7 @@ it.each(["retained", " global ", " unknown "])(
     await withHistoryState(async (state) => {
       const cfg = {
         agents: { ownership: "explicit", entries: { research: {} } },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
       await state.writeConfig(cfg);
       setRuntimeConfigSnapshot(cfg);
       const scope = await seed(
@@ -89,9 +89,9 @@ it.each(["retained", " global ", " unknown "])(
         target: { canonicalKey: scope.sessionKey, storeKeys: [scope.sessionKey] },
         archiveTranscript: false,
       });
-      await closeOAgentDatabasesAsync();
+      await closeAurotroneAgentDatabasesAsync();
       const database = new DatabaseSync(
-        path.join(state.agentDir("research"), "o-agent.sqlite"),
+        path.join(state.agentDir("research"), "aurotrone-agent.sqlite"),
       );
       try {
         database.exec("PRAGMA foreign_keys = ON; BEGIN; PRAGMA defer_foreign_keys = ON");
@@ -130,7 +130,7 @@ it("keeps stored sentinel conversations separate from main and qualified keys in
     const cfg = {
       session: { scope: "per-sender" },
       agents: { ownership: "explicit", entries: { ops: {}, research: {} } },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     await state.writeConfig(cfg);
     setRuntimeConfigSnapshot(cfg);
     const rows = ["global", "unknown"].flatMap((sentinel) => [
@@ -171,7 +171,7 @@ it("keeps stored sentinel conversations separate from main and qualified keys in
         sessionId,
         messages: [
           expect.objectContaining({
-            __o: expect.objectContaining({ id: messageId }),
+            __aurotrone: expect.objectContaining({ id: messageId }),
             content: `Message for ${sessionKey}`,
           }),
         ],

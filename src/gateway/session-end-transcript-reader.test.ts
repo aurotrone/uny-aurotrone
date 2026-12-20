@@ -22,7 +22,7 @@ describe("reset-boundary ended transcript reader", () => {
     const messageCount = 10_000;
     const messages = Array.from({ length: messageCount }, (_, index) => ({
       content: `message ${index}`,
-      __o: { id: `prior-${index}` },
+      __aurotrone: { id: `prior-${index}` },
     }));
     mocks.readSessionMessagesAroundIdWithStatsAsync.mockResolvedValue({
       found: true,

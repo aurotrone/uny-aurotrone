@@ -8,7 +8,7 @@ import { parseArgs, promisify } from "node:util";
 import { chromium, type Browser, type Page } from "playwright";
 import { isRecord } from "../../packages/normalization-core/src/record-coerce.ts";
 import { resolveSandboxHostPort } from "../../src/agents/sandbox-host.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import { findGatewayPidsOnPortSync } from "../../src/infra/restart-stale-pids.js";
 import { createControlUiE2eArtifactDir } from "../../ui/src/test-helpers/control-ui-e2e-artifacts.ts";
 import { waitForControlUiGatewayReady } from "../../ui/src/test-helpers/control-ui-e2e-readiness.ts";
@@ -134,7 +134,7 @@ function installFlakyNetworkProbe() {
     const pill = visible(".gateway-status");
     const pane = document.querySelector(".chat-pane-cache__pane--active") ?? document;
     const state: UiSample = {
-      phase: window.oControlUi?.snapshot().gatewayPhase ?? null,
+      phase: window.aurotroneControlUi?.snapshot().gatewayPhase ?? null,
       pill:
         [...(pill?.classList ?? [])]
           .find((name) => name.startsWith("gateway-status--") && name !== "gateway-status--row")
@@ -276,7 +276,7 @@ try {
     ...(uiRoot ? { uiRoot } : {}),
     admission,
   });
-  const config: OConfig = JSON.parse(await readFile(fixture.configPath, "utf8"));
+  const config: AurotroneConfig = JSON.parse(await readFile(fixture.configPath, "utf8"));
   const agentName = config.agents?.entries?.main?.identity?.name;
   if (!agentName) {
     throw new Error("Fixture lost its synthetic agent identity");
@@ -510,7 +510,7 @@ try {
       network({ refuse: true });
       link.resetAll();
       await page.waitForFunction(
-        () => window.oControlUi?.snapshot().gatewayPhase !== "connected",
+        () => window.aurotroneControlUi?.snapshot().gatewayPhase !== "connected",
         undefined,
         { timeout: 30_000 },
       );

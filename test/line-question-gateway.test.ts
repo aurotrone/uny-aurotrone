@@ -1,14 +1,14 @@
 import { createHmac } from "node:crypto";
 import { createJiti } from "jiti";
-import type { OConfig, PluginRuntime } from "o/plugin-sdk/core";
-import { createPluginRuntimeStore } from "o/plugin-sdk/runtime-store";
-import { createMockIncomingRequest, createMockServerResponse } from "o/plugin-sdk/test-env";
+import type { AurotroneConfig, PluginRuntime } from "aurotrone/plugin-sdk/core";
+import { createPluginRuntimeStore } from "aurotrone/plugin-sdk/runtime-store";
+import { createMockIncomingRequest, createMockServerResponse } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import * as linePublicApi from "../extensions/line/api.js";
 import lineEntry from "../extensions/line/index.js";
 import * as questionOwner from "../src/agents/harness/gateway-question.js";
 import {
-  closeOStateDatabaseForTest,
+  closeAurotroneStateDatabaseForTest,
   createChannelIngressQueueForTests,
 } from "../src/plugin-sdk/channel-ingress-test-runtime.js";
 import { createPluginRuntimeMock } from "../src/plugin-sdk/test-helpers/plugin-runtime-mock.js";
@@ -33,7 +33,7 @@ vi.mock("../src/agents/tools/in-process-gateway.js", async (importOriginal) => (
   getInProcessGatewayToolContext: () => ({ localEmbedded: false }),
   bindAgentToolGatewayRequest: () => boundary.callGateway,
 }));
-vi.mock("o/plugin-sdk/conversation-runtime", async () => ({
+vi.mock("aurotrone/plugin-sdk/conversation-runtime", async () => ({
   resolvePairingIdLabel: (await import("../src/pairing/pairing-labels.js")).resolvePairingIdLabel,
   readChannelAllowFromStore: async (
     ...args: Parameters<typeof import("../src/pairing/pairing-store.js").readChannelAllowFromStore>
@@ -90,7 +90,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
   runtimeStore.clearRuntime();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   tempDirs.cleanup();
 });
 
@@ -245,7 +245,7 @@ it.each(scenarios)(
       }),
     );
 
-    const stateDir = tempDirs.make("o-line-question-");
+    const stateDir = tempDirs.make("aurotrone-line-question-");
     const openQueue: PluginRuntime["state"]["openChannelIngressQueue"] = (options) =>
       createChannelIngressQueueForTests({
         ...options,
@@ -262,7 +262,7 @@ it.each(scenarios)(
     const plugin = lineEntry.loadChannelPlugin({ createLoaderForTest: createEntryLoader });
     expect(plugin).toBe(linePublicApi.linePlugin);
     runtimeStore.setRuntime(runtime);
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       channels: {
         line: {
           channelAccessToken: "fixture-token",
@@ -314,7 +314,7 @@ it.each(scenarios)(
       const res = createMockServerResponse();
       await route.handler(req, res);
       expect(res.statusCode).toBe(200);
-      expect(res.getHeader("x-o-delivery-accepted")).toBe("durable");
+      expect(res.getHeader("x-aurotrone-delivery-accepted")).toBe("durable");
       await vi.waitFor(
         async () => {
           if (testCase.policy === "pairing") {

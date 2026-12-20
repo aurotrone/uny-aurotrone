@@ -113,7 +113,7 @@ function applySubagentOutputPage(
       continue;
     }
     if (completedCollectorTurn) {
-      const metadata = asOptionalObjectRecord(record["__o"]);
+      const metadata = asOptionalObjectRecord(record["__aurotrone"]);
       const timestamp =
         asFiniteNumber(metadata?.recordTimestampMs) ?? asFiniteNumber(record.timestamp);
       if (

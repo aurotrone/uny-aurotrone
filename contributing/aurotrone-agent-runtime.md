@@ -73,4 +73,4 @@ Legacy `auth-profiles.json` files are no longer read at runtime;
 
 - [Aurotrone agent runtime architecture](agent-runtime-architecture.md)
 - [Testing](help/testing.md)
-- [Getting Started](https://docs.aurotrone.eu.cc/start/getting-started)
+- [Getting Started](https://docs.aurotrone.ai/start/getting-started)

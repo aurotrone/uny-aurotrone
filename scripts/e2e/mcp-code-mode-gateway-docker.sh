@@ -11,15 +11,15 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
 source "$ROOT_DIR/scripts/e2e/lib/prepublish-plugin-registry.sh"
 
-IMAGE_NAME="$(docker_e2e_resolve_image "o-mcp-code-mode-gateway-e2e" AUROTRONE_IMAGE)"
+IMAGE_NAME="$(docker_e2e_resolve_image "aurotrone-mcp-code-mode-gateway-e2e" AUROTRONE_IMAGE)"
 PORT="$(docker_e2e_read_tcp_port_env AUROTRONE_MCP_CODE_MODE_GATEWAY_PORT 18789)"
 MOCK_PORT="$(docker_e2e_read_tcp_port_env AUROTRONE_MCP_CODE_MODE_MOCK_PORT 44082)"
 CLIENT_TIMEOUT_MS="$(docker_e2e_read_positive_int_env AUROTRONE_MCP_CODE_MODE_CLIENT_TIMEOUT_MS 300000)"
 CLIENT_BODY_MAX_BYTES="$(docker_e2e_read_positive_int_env AUROTRONE_MCP_CODE_MODE_CLIENT_BODY_MAX_BYTES 1048576)"
 TOKEN="mcp-code-mode-e2e-$(date +%s)-$$"
-CONTAINER_NAME="o-mcp-code-mode-e2e-$$"
+CONTAINER_NAME="aurotrone-mcp-code-mode-e2e-$$"
 
-CLIENT_LOG="$(mktemp -t o-mcp-code-mode-client-log.XXXXXX)"
+CLIENT_LOG="$(mktemp -t aurotrone-mcp-code-mode-client-log.XXXXXX)"
 
 trap 'docker_e2e_cleanup_container_run "$CONTAINER_NAME" "$CLIENT_LOG"' EXIT
 
@@ -27,7 +27,7 @@ docker_e2e_build_or_reuse "$IMAGE_NAME" mcp-code-mode-gateway
 AUROTRONE_TEST_STATE_SCRIPT_B64="$(docker_e2e_test_state_shell_b64 mcp-code-mode-gateway empty)"
 AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DOCKER_ARGS=()
 if [ -n "${AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR:-}" ]; then
-  o_prepublish_plugin_registry_configure_docker_args "$AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR"
+  aurotrone_prepublish_plugin_registry_configure_docker_args "$AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR"
 fi
 
 echo "Running in-container deterministic Gateway code-mode MCP API-file smoke..."

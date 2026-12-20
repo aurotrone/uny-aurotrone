@@ -1,4 +1,4 @@
-import { getRuntimeConfig, type OConfig } from "../../config/config.js";
+import { getRuntimeConfig, type AurotroneConfig } from "../../config/config.js";
 import { startGitOperationTiming } from "../../infra/git-operation-timing.js";
 import { runGitReadOperation } from "../../infra/git-read-cache.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
@@ -137,7 +137,7 @@ const log = createSubsystemLogger("agents/worktrees");
 
 type ServiceOptions = {
   env?: NodeJS.ProcessEnv;
-  getConfig?: () => OConfig;
+  getConfig?: () => AurotroneConfig;
 };
 
 type WorktreeCreation =

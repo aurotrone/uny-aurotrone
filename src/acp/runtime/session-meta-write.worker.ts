@@ -11,7 +11,7 @@ import {
   deferSqliteWorkerCommitReceipt,
   requestSqliteWorkerOperationAdmission,
 } from "../../infra/sqlite-worker-operation-admission.js";
-import type { OStateDatabase } from "../../state/o-state-db.js";
+import type { AurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import type {
   WorkerOperationHandlers,
   WorkerWriteOperationContext,
@@ -45,7 +45,7 @@ export const acpSessionOperations = {
 } satisfies WorkerOperationHandlers<WorkerWriteOperationContext>;
 
 function readControlledAcpSessionMutation(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   control: AcpSessionControlConstraint,
 ) {
   const { entry, row } = readAcpSessionControlInWorker(database, control);
@@ -123,7 +123,7 @@ function prepareAcpSessionMutationInWorker(
   );
 }
 
-function consumeSources(database: OStateDatabase, input: AcpSessionMutationCommit) {
+function consumeSources(database: AurotroneStateDatabase, input: AcpSessionMutationCommit) {
   const current = readMutationSource(input, "legacy source consumption");
   for (const source of current.sources) {
     if (legacyAcpMigrationBindingMatches(source, current.entry)) {

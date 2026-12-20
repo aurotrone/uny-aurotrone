@@ -30,7 +30,7 @@ export const maintenanceDefaults = {
 
 export function gatewayCommand(home: string, root = process.cwd()) {
   return {
-    programArguments: [process.execPath, path.join(root, "o.mjs"), "gateway"],
+    programArguments: [process.execPath, path.join(root, "aurotrone.mjs"), "gateway"],
     environment: { HOME: home },
   };
 }

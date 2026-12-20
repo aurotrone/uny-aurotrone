@@ -3,14 +3,14 @@ import { readFileSync } from "node:fs";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import { Kysely } from "kysely";
 import type { Client } from "pg";
-import { OPostgresDialect } from "../../src/infra/sql-query-compiler.js";
-import type { DB as AgentSchema } from "../../src/state/o-agent-db.generated.js";
+import { AurotronePostgresDialect } from "../../src/infra/sql-query-compiler.js";
+import type { DB as AgentSchema } from "../../src/state/aurotrone-agent-db.generated.js";
 
 export async function checkAgentPostgresBehavior(client: Client): Promise<void> {
   const sqlite = new DatabaseSync(":memory:");
   sqlite.exec("PRAGMA foreign_keys = ON");
   sqlite.exec(
-    readFileSync(new URL("../../src/state/o-agent-schema.sql", import.meta.url), "utf8"),
+    readFileSync(new URL("../../src/state/aurotrone-agent-schema.sql", import.meta.url), "utf8"),
   );
   const pgSql = (sql: string) => {
     let n = 0;
@@ -75,7 +75,7 @@ export async function checkAgentPostgresBehavior(client: Client): Promise<void> 
   };
   try {
     const queue = new Kysely<Pick<AgentSchema, "context_engine_turn_outbox">>({
-      dialect: new OPostgresDialect({
+      dialect: new AurotronePostgresDialect({
         pool: async () => {
           throw new Error("Compile-only conformance query");
         },
@@ -398,7 +398,7 @@ export async function checkAgentPostgresBehavior(client: Client): Promise<void> 
     const navigationCalls = async () =>
       (
         await client.query<{ calls: number }>(
-          "SELECT coalesce(sum(calls), 0)::integer AS calls FROM pg_stat_xact_user_functions WHERE funcid = 'o_transcript_navigation_check(text)'::regprocedure",
+          "SELECT coalesce(sum(calls), 0)::integer AS calls FROM pg_stat_xact_user_functions WHERE funcid = 'aurotrone_transcript_navigation_check(text)'::regprocedure",
         )
       ).rows[0]!.calls;
     await execute(navigationSql, [++seq, null]);

@@ -1,13 +1,13 @@
 #if os(macOS)
 import Foundation
-import struct OKit.GatewayResponseError
-import OProtocol
+import struct AurotroneKit.GatewayResponseError
+import AurotroneProtocol
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
-private actor ArchiveUndoQueryTransport: OChatSidebarTransport {
+private actor ArchiveUndoQueryTransport: AurotroneChatSidebarTransport {
     struct Pending: Sendable {
-        let request: OChatGatewayRequest
+        let request: AurotroneChatGatewayRequest
         let reply: CheckedContinuation<Data, any Error>
     }
 
@@ -15,11 +15,11 @@ private actor ArchiveUndoQueryTransport: OChatSidebarTransport {
     private var waiting: CheckedContinuation<Pending, Never>?
     private(set) var requestCount = 0
 
-    func acquireSidebarRequest() async throws -> @Sendable (OChatGatewayRequest) async throws -> Data {
+    func acquireSidebarRequest() async throws -> @Sendable (AurotroneChatGatewayRequest) async throws -> Data {
         { try await self.send($0) }
     }
 
-    private func send(_ request: OChatGatewayRequest) async throws -> Data {
+    private func send(_ request: AurotroneChatGatewayRequest) async throws -> Data {
         self.requestCount += 1
         return try await withCheckedThrowingContinuation { reply in
             let call = Pending(request: request, reply: reply)
@@ -42,7 +42,7 @@ private actor ArchiveUndoQueryTransport: OChatSidebarTransport {
         nil
     }
 
-    func requestHistory(sessionKey _: String) async throws -> OChatHistoryPayload {
+    func requestHistory(sessionKey _: String) async throws -> AurotroneChatHistoryPayload {
         throw CancellationError()
     }
 
@@ -50,7 +50,7 @@ private actor ArchiveUndoQueryTransport: OChatSidebarTransport {
         true
     }
 
-    nonisolated func events() -> AsyncStream<OChatTransportEvent> {
+    nonisolated func events() -> AsyncStream<AurotroneChatTransportEvent> {
         AsyncStream { $0.finish() }
     }
 
@@ -59,7 +59,7 @@ private actor ArchiveUndoQueryTransport: OChatSidebarTransport {
         message _: String,
         thinking _: String,
         idempotencyKey _: String,
-        attachments _: [OChatAttachmentPayload]) async throws -> OChatSendResponse
+        attachments _: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
     {
         throw CancellationError()
     }
@@ -67,8 +67,8 @@ private actor ArchiveUndoQueryTransport: OChatSidebarTransport {
 
 @MainActor
 struct ChatSessionSidebarArchiveUndoTests {
-    func row(_ key: String = "thread", pinned: Bool = true) throws -> OChatSessionEntry {
-        try JSONDecoder().decode(OChatSessionEntry.self, from: JSONSerialization.data(withJSONObject: [
+    func row(_ key: String = "thread", pinned: Bool = true) throws -> AurotroneChatSessionEntry {
+        try JSONDecoder().decode(AurotroneChatSessionEntry.self, from: JSONSerialization.data(withJSONObject: [
             "key": "agent:research:\(key)", "agentId": "research", "sessionId": "original-\(key)", "pinned": pinned,
             "updatedAt": 10,
         ]))
@@ -77,7 +77,7 @@ struct ChatSessionSidebarArchiveUndoTests {
     func connection(
         capabilities: [String] = [],
         current: @escaping () -> Bool = { true },
-        request: @escaping (OChatGatewayRequest) async throws -> Data) throws -> OSessionMenuConnection
+        request: @escaping (AurotroneChatGatewayRequest) async throws -> Data) throws -> AurotroneSessionMenuConnection
     {
         var features = ["methods": ["sessions.patch", "sessions.patchMany", "sessions.delete"]]
         if !capabilities.isEmpty { features["capabilities"] = capabilities }
@@ -96,7 +96,7 @@ struct ChatSessionSidebarArchiveUndoTests {
             openWindow: { _ in })
     }
 
-    func acknowledgement(_ row: OChatSessionEntry, archived: Bool, token: String? = nil) throws -> Data {
+    func acknowledgement(_ row: AurotroneChatSessionEntry, archived: Bool, token: String? = nil) throws -> Data {
         var entry: [String: Any] = ["sessionId": row.sessionId!, "updatedAt": archived ? 20 : 30]
         if archived {
             entry["archivedAt"] = 20
@@ -108,7 +108,7 @@ struct ChatSessionSidebarArchiveUndoTests {
         return try JSONSerialization.data(withJSONObject: reply)
     }
 
-    private func undo(_ batch: ChatSessionSidebarBatch, owner: OChatSessionSidebarData?) async {
+    private func undo(_ batch: ChatSessionSidebarBatch, owner: AurotroneChatSessionSidebarData?) async {
         guard let displayed = batch.archiveUndo, let receipt = batch.takeArchiveUndo(id: displayed.id) else {
             Issue.record("Missing Archive Undo receipt")
             return
@@ -116,18 +116,18 @@ struct ChatSessionSidebarArchiveUndoTests {
         await batch.undoArchive(receipt, owner: owner)
     }
 
-    private func page(_ rows: [OChatSessionEntry]) throws -> Data {
+    private func page(_ rows: [AurotroneChatSessionEntry]) throws -> Data {
         struct Page: Encodable {
-            let sessions: [OChatSessionEntry]
+            let sessions: [AurotroneChatSessionEntry]
             let hasMore = false
         }
         return try JSONEncoder().encode(Page(sessions: rows))
     }
 
     private func load(
-        _ owner: OChatSessionSidebarData,
+        _ owner: AurotroneChatSessionSidebarData,
         transport: ArchiveUndoQueryTransport,
-        rows: [OChatSessionEntry]) async throws
+        rows: [AurotroneChatSessionEntry]) async throws
     {
         let response = try self.page(rows)
         let task = Task { await owner.load() }
@@ -143,7 +143,7 @@ struct ChatSessionSidebarArchiveUndoTests {
     {
         let batch = ChatSessionSidebarBatch()
         let rows = try (0..<(multiple ? 3 : 1)).map { try self.row("thread-\($0)", pinned: false) }
-        let owner = OChatSessionSidebarData()
+        let owner = AurotroneChatSessionSidebarData()
         let transport = ArchiveUndoQueryTransport()
         owner.configureQueries(transport: transport, query: .init(agentID: "research"))
         try await self.load(owner, transport: transport, rows: rows)
@@ -201,7 +201,7 @@ struct ChatSessionSidebarArchiveUndoTests {
         }
         if let failedKey {
             let failed = try #require(rows.first { $0.key == failedKey })
-            #expect(batch.errors[OChatSessionSidebarData.identity(failed)] == "Restore failed")
+            #expect(batch.errors[AurotroneChatSessionSidebarData.identity(failed)] == "Restore failed")
         }
     }
 
@@ -211,7 +211,7 @@ struct ChatSessionSidebarArchiveUndoTests {
         var other = try self.row("other", pinned: false)
         other.key = "agent:other:thread"
         other.agentId = "other"
-        let owner = OChatSessionSidebarData()
+        let owner = AurotroneChatSessionSidebarData()
         let transport = ArchiveUndoQueryTransport()
         owner.configureQueries(transport: transport, query: .init(agentID: "research"))
         try await self.load(owner, transport: transport, rows: [row])
@@ -233,9 +233,9 @@ struct ChatSessionSidebarArchiveUndoTests {
     {
         let batch = ChatSessionSidebarBatch()
         let row = try self.row(pinned: pinned)
-        let owner = OChatSessionSidebarData()
+        let owner = AurotroneChatSessionSidebarData()
         owner.receive([row], read: owner.beginRead())
-        var requests: [OChatGatewayRequest] = []
+        var requests: [AurotroneChatGatewayRequest] = []
         let connection = try self.connection { request in
             #expect(batch.archiveUndo == nil)
             requests.append(request)
@@ -263,7 +263,7 @@ struct ChatSessionSidebarArchiveUndoTests {
     @Test func `replacement identity remains untouched and restore failure stays visible`() async throws {
         let batch = ChatSessionSidebarBatch()
         let row = try self.row()
-        let owner = OChatSessionSidebarData()
+        let owner = AurotroneChatSessionSidebarData()
         let transport = ArchiveUndoQueryTransport()
         owner.configureQueries(transport: transport, query: .init(agentID: "research"))
         try await self.load(owner, transport: transport, rows: [row])
@@ -284,7 +284,7 @@ struct ChatSessionSidebarArchiveUndoTests {
         await self.undo(batch, owner: owner)
         #expect(owner.row(key: row.key, agentID: "research") == replacement)
         #expect(owner.rows(at: Date(timeIntervalSince1970: 100)) == [replacement])
-        #expect(batch.errors[OChatSessionSidebarData.identity(row)] == "Session changed before patch.")
+        #expect(batch.errors[AurotroneChatSessionSidebarData.identity(row)] == "Session changed before patch.")
         #expect(batch.archiveRecoveries.isEmpty)
         #expect(batch.archiveUndo == nil)
     }
@@ -296,7 +296,7 @@ struct ChatSessionSidebarArchiveUndoTests {
         _ outcome: RestoreOutcome) async throws
     {
         let batch = ChatSessionSidebarBatch(), row = try self.row()
-        var calls: [OChatGatewayRequest] = []
+        var calls: [AurotroneChatGatewayRequest] = []
         var current = true
         let connection = try self.connection(
             capabilities: ["personal-session-pins", "session-archive-undo-v1"],
@@ -305,7 +305,7 @@ struct ChatSessionSidebarArchiveUndoTests {
                 if outcome == .notDispatched, request.params["expectedArchivedAt"] != nil {
                     current = false
                     batch.reset()
-                    throw OChatTransportSendError.notDispatched // Lease guard, before the socket call.
+                    throw AurotroneChatTransportSendError.notDispatched // Lease guard, before the socket call.
                 }
                 calls.append(request)
                 if request.params["requestArchiveUndo"]?.value as? Bool == true {
@@ -371,7 +371,7 @@ struct ChatSessionSidebarArchiveUndoTests {
             #expect(batch.restoreNotices == [.unconfirmed])
             #expect(batch.errors.isEmpty && batch.notices.isEmpty && batch.archiveRecoveries.isEmpty)
         } else if outcome == .restored { #expect(batch.errors.isEmpty && batch.restoreNotices.isEmpty) } else {
-            let message = try #require(batch.errors[OChatSessionSidebarData.identity(row)])
+            let message = try #require(batch.errors[AurotroneChatSessionSidebarData.identity(row)])
             #expect(message.contains("Threads… → Archived"))
         }
     }
@@ -456,7 +456,7 @@ struct ChatSessionSidebarArchiveUndoTests {
         batch.reset(clearConnection: false)
         await self.undo(batch, owner: nil)
         #expect(restoredKeys == Set([rows[0].key, rows[2].key]))
-        #expect(batch.errors[OChatSessionSidebarData.identity(rows[2])] == "Changed \(rows[2].key)")
+        #expect(batch.errors[AurotroneChatSessionSidebarData.identity(rows[2])] == "Changed \(rows[2].key)")
     }
 
     @Test func `undo lifetime pauses for interaction and a newer receipt replaces its deadline`() throws {
@@ -505,7 +505,7 @@ struct ChatSessionSidebarArchiveUndoTests {
                         domain: "Gateway", code: 1, userInfo: [NSLocalizedDescriptionKey: "Changed captured thread"])
                 }
                 if row.key == rows.last?.key {
-                    #expect(batch.errors[OChatSessionSidebarData.identity(rows[0])] == "Changed captured thread")
+                    #expect(batch.errors[AurotroneChatSessionSidebarData.identity(rows[0])] == "Changed captured thread")
                     batch.reset(clearConnection: false)
                 }
                 return try self.acknowledgement(row, archived: false)
@@ -522,7 +522,7 @@ struct ChatSessionSidebarArchiveUndoTests {
         }
         _ = await batch.run(.archived(true), rows: rows, mainKey: "main", connection: connection)
         if failurePhase != "archive" { await self.undo(batch, owner: nil) }
-        #expect(batch.errors[OChatSessionSidebarData.identity(rows[0])] == "Changed captured thread")
+        #expect(batch.errors[AurotroneChatSessionSidebarData.identity(rows[0])] == "Changed captured thread")
     }
 
     @Test func `pending archives survive query changes and only gate the same incarnation`() async throws {
@@ -612,13 +612,13 @@ struct ChatSessionSidebarArchiveUndoTests {
                 started?.resume()
             }
         }
-        var firstTask: Task<[OChatSessionEntry], Never>?
+        var firstTask: Task<[AurotroneChatSessionEntry], Never>?
         await withCheckedContinuation { started = $0
             firstTask = Task { await batch.run(.archived(true), rows: [first], mainKey: "main", connection: connection)
             }
         }
         batch.reset(clearConnection: false)
-        var secondTask: Task<[OChatSessionEntry], Never>?
+        var secondTask: Task<[AurotroneChatSessionEntry], Never>?
         await withCheckedContinuation { started = $0
             secondTask = Task { await batch.run(
                 .category("Research"),
@@ -630,14 +630,14 @@ struct ChatSessionSidebarArchiveUndoTests {
             "key": first.key, "ok": false, "error": ["code": "INVALID_REQUEST", "message": "First archive failed"],
         ]]]))
         _ = await firstTask?.value
-        #expect(batch.errors[OChatSessionSidebarData.identity(first)] == "First archive failed")
+        #expect(batch.errors[AurotroneChatSessionSidebarData.identity(first)] == "First archive failed")
         var outcome: [String: Any] = ["key": second.key, "ok": !secondFails]
         if secondFails { outcome["error"] = ["code": "INVALID_REQUEST", "message": "Second operation failed"] }
         try replies[second.key]?.resume(returning: JSONSerialization.data(withJSONObject: ["outcomes": [outcome]]))
         _ = await secondTask?.value
-        #expect(batch.errors[OChatSessionSidebarData.identity(first)] == "First archive failed")
+        #expect(batch.errors[AurotroneChatSessionSidebarData.identity(first)] == "First archive failed")
         #expect(batch
-            .errors[OChatSessionSidebarData.identity(second)] == (secondFails ? "Second operation failed" : nil))
+            .errors[AurotroneChatSessionSidebarData.identity(second)] == (secondFails ? "Second operation failed" : nil))
     }
 
     @Test func `successful undo preserves a concurrent single archive failure`() async throws {
@@ -681,10 +681,10 @@ struct ChatSessionSidebarArchiveUndoTests {
         singleReply?.resume(throwing: NSError(
             domain: "Gateway", code: 1, userInfo: [NSLocalizedDescriptionKey: "Single archive failed"]))
         _ = await singleTask?.value
-        #expect(batch.errors[OChatSessionSidebarData.identity(single)] == "Single archive failed")
+        #expect(batch.errors[AurotroneChatSessionSidebarData.identity(single)] == "Single archive failed")
         try undoReply?.resume(returning: self.acknowledgement(rows[0], archived: false))
         await undoTask?.value
-        #expect(batch.errors[OChatSessionSidebarData.identity(single)] == "Single archive failed")
+        #expect(batch.errors[AurotroneChatSessionSidebarData.identity(single)] == "Single archive failed")
     }
 
     @Test func `overlapping single archive failures both remain visible`() async throws {
@@ -739,16 +739,16 @@ struct ChatSessionSidebarArchiveUndoTests {
             }])
         }
         _ = await batch.run(.archived(true), rows: rows, mainKey: "main", connection: connection)
-        var deleteTask: Task<[OChatSessionEntry], Never>?
+        var deleteTask: Task<[AurotroneChatSessionEntry], Never>?
         await withCheckedContinuation { started = $0
             deleteTask = Task { await batch.run(.delete, rows: [deleted], mainKey: "main", connection: connection) }
         }
         await self.undo(batch, owner: nil)
-        #expect(batch.errors[OChatSessionSidebarData.identity(rows[0])] == "Restore failed")
+        #expect(batch.errors[AurotroneChatSessionSidebarData.identity(rows[0])] == "Restore failed")
         deleteReply?.resume(returning: Data(
             #"{"ok":true,"key":"agent:research:delete","deleted":true,"archived":[]}"#.utf8))
         _ = await deleteTask?.value
-        #expect(batch.errors[OChatSessionSidebarData.identity(rows[0])] == "Restore failed")
+        #expect(batch.errors[AurotroneChatSessionSidebarData.identity(rows[0])] == "Restore failed")
     }
 }
 #endif

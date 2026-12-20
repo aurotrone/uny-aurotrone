@@ -32,8 +32,8 @@ export function createSetupMotion() {
           for (const child of body.children) {
             const parts = child instanceof HTMLFormElement ? child.children : [child];
             for (const part of parts) {
-              if (part instanceof HTMLElement && part.localName !== "o-modal-actions") {
-                enter(part, "o-id-setup__enter");
+              if (part instanceof HTMLElement && part.localName !== "aurotrone-modal-actions") {
+                enter(part, "aurotrone-id-setup__enter");
               }
             }
           }

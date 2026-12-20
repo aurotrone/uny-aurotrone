@@ -1,5 +1,5 @@
-import { normalizeProviderId } from "o/plugin-sdk/model-ref-parse";
-import type { ProviderDefaultThinkingPolicyContext } from "o/plugin-sdk/plugin-entry";
+import { normalizeProviderId } from "aurotrone/plugin-sdk/model-ref-parse";
+import type { ProviderDefaultThinkingPolicyContext } from "aurotrone/plugin-sdk/plugin-entry";
 import { resolveBedrockThinkingProfile } from "./thinking-policy.js";
 
 export { resolveModelProfileClasses } from "./bedrock-options.js";

@@ -12,26 +12,26 @@ import type { PreparedSqliteReadOnlyLocation } from "../infra/sqlite-readonly-lo
 import { readDatabasePathIdentitySync } from "../infra/sqlite-worker-identity.js";
 import { AsyncWorkScope, getAsyncWorkSignal, trackAsyncWork } from "../shared/async-work-scope.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import type { OStateDatabaseAsyncResource } from "./o-state-db-async-lifecycle.js";
-import { isStateDatabaseReadAdmissionInvalidatedError } from "./o-state-db-async-lifecycle.js";
+import type { AurotroneStateDatabaseAsyncResource } from "./aurotrone-state-db-async-lifecycle.js";
+import { isStateDatabaseReadAdmissionInvalidatedError } from "./aurotrone-state-db-async-lifecycle.js";
 import {
-  executeExistingOStateRead as executeRead,
+  executeExistingAurotroneStateRead as executeRead,
   withArtifactPreservingStateReads as preservingArtifacts,
-  withOStateDatabaseReadSnapshot as withSnapshot,
-} from "./o-state-db-readonly.js";
+  withAurotroneStateDatabaseReadSnapshot as withSnapshot,
+} from "./aurotrone-state-db-readonly.js";
 import {
   observeAsyncFixture,
   retainFixturePreparation,
-} from "./o-state-db-readonly.test-support.js";
+} from "./aurotrone-state-db-readonly.test-support.js";
 import type {
-  OStateReadAuthority,
-  OStateReadLocation,
-  OStateReadOutcome,
-} from "./o-state-read.types.js";
-import type { OStateWorkerContext } from "./o-state-worker-context.types.js";
+  AurotroneStateReadAuthority,
+  AurotroneStateReadLocation,
+  AurotroneStateReadOutcome,
+} from "./aurotrone-state-read.types.js";
+import type { AurotroneStateWorkerContext } from "./aurotrone-state-worker-context.types.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const readResult: OStateReadOutcome = {
+const readResult: AurotroneStateReadOutcome = {
   value: { ok: true, type: "backup.runs", sourceAdmitted: true, runs: [] },
 };
 
@@ -41,14 +41,14 @@ const mocks = vi.hoisted(() => ({
   source: "",
   sourceIdentity: { key: "", canonicalPath: "" },
   directory: "/synthetic/state/snapshot",
-  resources: new Set<OStateDatabaseAsyncResource>(),
+  resources: new Set<AurotroneStateDatabaseAsyncResource>(),
   removed: [] as string[],
   events: [] as string[],
   prepare: vi.fn<Prepare>(),
   removeAsync: vi.fn<(file: string) => Promise<void>>(),
   close: vi.fn<() => Promise<void>>(),
   read: vi.fn<Read>(),
-  admission: (databasePath: string): OStateWorkerContext["admission"] => ({
+  admission: (databasePath: string): AurotroneStateWorkerContext["admission"] => ({
     coordinationKey: databasePath,
     databasePath,
     identity: mocks.sourceIdentity,
@@ -61,9 +61,9 @@ const mocks = vi.hoisted(() => ({
 }));
 type Prepare = typeof import("../infra/sqlite-snapshot-source.js").prepareSqliteReadOnlyLocation;
 type Read = (
-  source: OStateReadLocation,
-  authority: OStateReadAuthority,
-) => Promise<OStateReadOutcome>;
+  source: AurotroneStateReadLocation,
+  authority: AurotroneStateReadAuthority,
+) => Promise<AurotroneStateReadOutcome>;
 
 vi.mock("../shared/global-singleton.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../shared/global-singleton.js")>();
@@ -72,7 +72,7 @@ vi.mock("../shared/global-singleton.js", async (importOriginal) => {
     resolveGlobalSingleton: (...args: Parameters<typeof actual.resolveGlobalSingleton>) => {
       const [key, ...rest] = args;
       return actual.resolveGlobalSingleton(
-        key === Symbol.for("o.sqliteSnapshotCleanup") ? mocks.cleanupKey : key,
+        key === Symbol.for("aurotrone.sqliteSnapshotCleanup") ? mocks.cleanupKey : key,
         ...rest,
       );
     },
@@ -110,27 +110,27 @@ vi.mock("../infra/process-exit-cleanup.js", () => ({
 }));
 vi.mock("../logging/logger.js", () => ({ getChildLogger: () => ({ warn: vi.fn() }) }));
 // mock-isolation: admit only the synthetic source without opening the real SQLite cache.
-vi.mock("./o-state-db-cache.js", () => ({
-  captureOStateDatabaseReadAdmission: mocks.admission,
-  registerOStateDatabaseAsyncResource: (resource: OStateDatabaseAsyncResource) => {
+vi.mock("./aurotrone-state-db-cache.js", () => ({
+  captureAurotroneStateDatabaseReadAdmission: mocks.admission,
+  registerAurotroneStateDatabaseAsyncResource: (resource: AurotroneStateDatabaseAsyncResource) => {
     mocks.resources.add(resource);
     return () => mocks.resources.delete(resource);
   },
-  borrowOStateDatabaseForAsyncRead: () => undefined,
-  retainOStateDatabaseForIndependentRead: () => undefined,
-  AurotroneStateDatabaseCache: {
-    getCachedOStateDatabase: () => undefined,
-    assertOStateDatabaseOpenAllowed() {},
-    assertOStateDatabaseFreshOpenAllowedAtPath() {},
+  borrowAurotroneStateDatabaseForAsyncRead: () => undefined,
+  retainAurotroneStateDatabaseForIndependentRead: () => undefined,
+  openAuroStateDatabaseCache: {
+    getCachedAurotroneStateDatabase: () => undefined,
+    assertAurotroneStateDatabaseOpenAllowed() {},
+    assertAurotroneStateDatabaseFreshOpenAllowedAtPath() {},
   },
 }));
 // mock-isolation: supply synthetic worker authority without acquiring real database state.
-vi.mock("./o-state-worker-context.js", () => ({
-  captureOStateReadWorkerContext: ({
+vi.mock("./aurotrone-state-worker-context.js", () => ({
+  captureAurotroneStateReadWorkerContext: ({
     path,
   }: {
     path: string;
-  }): OStateWorkerContext => ({
+  }): AurotroneStateWorkerContext => ({
     admission: mocks.admission(path),
     environment: { AUROTRONE_STATE_DIR: "/synthetic/state" },
   }),
@@ -157,17 +157,17 @@ vi.mock("../infra/node-sqlite.js", () => ({
   openNodeSqliteDatabase: mocks.forbidden,
   requireNodeSqlite: mocks.forbidden,
 }));
-vi.mock("./o-state-db-read-connection.js", () => ({
-  openOStateReadOnlyLocation: mocks.forbidden,
-  withOStateReadOnlyLocation: mocks.forbidden,
+vi.mock("./aurotrone-state-db-read-connection.js", () => ({
+  openAurotroneStateReadOnlyLocation: mocks.forbidden,
+  withAurotroneStateReadOnlyLocation: mocks.forbidden,
 }));
 // mock-isolation: Synchronous schema admission or reads must fail in async signal-custody tests.
-vi.mock("./o-state-db-schema-version.js", () => ({
+vi.mock("./aurotrone-state-db-schema-version.js", () => ({
   admitStateSchemaFacts: mocks.forbidden,
   assertSupportedStateSchemaVersion: mocks.forbidden,
 }));
-vi.mock("./o-state-read-worker.js", async () => {
-  const { createReadWorkerFixture } = await import("./o-state-db-readonly.test-support.js");
+vi.mock("./aurotrone-state-read-worker.js", async () => {
+  const { createReadWorkerFixture } = await import("./aurotrone-state-db-readonly.test-support.js");
   return createReadWorkerFixture(mocks.read, mocks.close);
 });
 
@@ -178,7 +178,7 @@ afterAll(async () => {
 });
 
 beforeEach(() => {
-  mocks.source = join(tempDirs.make("o-signal-custody-source-"), "source.sqlite");
+  mocks.source = join(tempDirs.make("aurotrone-signal-custody-source-"), "source.sqlite");
   fs.writeFileSync(mocks.source, "Controlled source identity; this fixture never opens SQLite.");
   mocks.sourceIdentity = readDatabasePathIdentitySync(mocks.source);
   mocks.removed.length = 0;

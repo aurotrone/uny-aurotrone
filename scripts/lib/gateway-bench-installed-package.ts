@@ -92,7 +92,7 @@ export async function prepareInstalledPackage(input: z.infer<typeof installedPac
   assert.equal(await hashFile(input.tarball), input.candidate.sha256, "Package tarball changed");
   const installRoot = await fs.realpath(input.installRoot);
   const packageRoot = path.join(installRoot, "node_modules", "aurotrone");
-  const entry = path.join(packageRoot, "o.mjs");
+  const entry = path.join(packageRoot, "aurotrone.mjs");
   const buildInfo = JSON.parse(
     await fs.readFile(path.join(packageRoot, "dist", "build-info.json"), "utf8"),
   );
@@ -150,9 +150,9 @@ async function readDependencyLock(target: PreparedPackage) {
   const aurotrone = z
     .object({ version: z.string(), resolved: z.string(), integrity: z.string() })
     .passthrough()
-    .parse(lock.packages["node_modules/o"]);
-  assert.equal(o.version, target.input.candidate.version);
-  for (const reference of [root.dependencies.aurotrone, o.resolved]) {
+    .parse(lock.packages["node_modules/aurotrone"]);
+  assert.equal(aurotrone.version, target.input.candidate.version);
+  for (const reference of [root.dependencies.aurotrone, aurotrone.resolved]) {
     assert.ok(
       reference.startsWith("file:"),
       "Expected the installed package's local tarball reference",
@@ -163,14 +163,14 @@ async function readDependencyLock(target: PreparedPackage) {
     );
   }
   assert.equal(
-    o.integrity,
+    aurotrone.integrity,
     `sha512-${Buffer.from(await hashFile(target.input.tarball, "sha512"), "hex").toString("base64")}`,
     "Installed package lock integrity differs from the verified tarball",
   );
   const verifiedPackageIdentity = {
     rootReference: root.dependencies.aurotrone,
-    resolved: o.resolved,
-    integrity: o.integrity,
+    resolved: aurotrone.resolved,
+    integrity: aurotrone.integrity,
   };
   return {
     sha256: createHash("sha256").update(bytes).digest("hex"),
@@ -183,7 +183,7 @@ async function readDependencyLock(target: PreparedPackage) {
           ...root,
           dependencies: { ...root.dependencies, aurotrone: "<verified-package-tarball>" },
         },
-        "node_modules/o": {
+        "node_modules/aurotrone": {
           ...aurotrone,
           resolved: "<verified-package-tarball>",
           integrity: "<verified-package-integrity>",

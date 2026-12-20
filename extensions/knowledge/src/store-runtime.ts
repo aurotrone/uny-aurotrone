@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import type { Worker } from "node:worker_threads";
-import { createDeferred, runInDetachedAsyncContext } from "o/plugin-sdk/concurrency-runtime";
+import { createDeferred, runInDetachedAsyncContext } from "aurotrone/plugin-sdk/concurrency-runtime";
 import type { StoreConfig } from "./real-vault.js";
 import { KnowledgeRestartError } from "./restart-error.js";
 import { StorageClient } from "./storage-client.js";

@@ -5,27 +5,27 @@ import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-syn
 import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
 import { SQLITE_IDLE_HANDLE_TTL_MS } from "../infra/sqlite-handle-lifecycle.js";
 import { observeMainThreadReads } from "../test-utils/main-thread-sql-spies.test-support.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { stateNativeProcessEntrypoints } from "./native-process-runtime.test-support.js";
-import type { DB as OStateKyselyDatabase } from "./o-state-db.generated.js";
+import type { DB as AurotroneStateKyselyDatabase } from "./aurotrone-state-db.generated.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "./o-state-db.js";
-import { stateLeaseProcessExitRuntimeEntrypoint } from "./o-state-lease-runtime.test-support.js";
-import { prepareOStateLeaseVerification } from "./o-state-lease-storage.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "./aurotrone-state-db.js";
+import { stateLeaseProcessExitRuntimeEntrypoint } from "./aurotrone-state-lease-runtime.test-support.js";
+import { prepareAurotroneStateLeaseVerification } from "./aurotrone-state-lease-storage.js";
 import {
-  acquireOStateLeaseInTransaction,
-  readOStateLease,
-  releaseOStateLeaseInTransaction,
-} from "./o-state-lease-store.js";
-import { withOStateLease, type OStateLeaseContext } from "./o-state-lease.js";
-import { captureOStateWorkerContext } from "./o-state-worker-context.js";
+  acquireAurotroneStateLeaseInTransaction,
+  readAurotroneStateLease,
+  releaseAurotroneStateLeaseInTransaction,
+} from "./aurotrone-state-lease-store.js";
+import { withAurotroneStateLease, type AurotroneStateLeaseContext } from "./aurotrone-state-lease.js";
+import { captureAurotroneStateWorkerContext } from "./aurotrone-state-worker-context.js";
 
-type LeaseDatabase = Pick<OStateKyselyDatabase, "state_leases">;
+type LeaseDatabase = Pick<AurotroneStateKyselyDatabase, "state_leases">;
 
-afterEach(closeOStateDatabaseForTest);
+afterEach(closeAurotroneStateDatabaseForTest);
 
 function leaseOptions(key: string, env?: NodeJS.ProcessEnv) {
   return {
@@ -63,7 +63,7 @@ it.each([
 ] as const)(
   "reclaims only settled ownership after $termination with $heartbeat renewal (process-bound: $processBound)",
   ({ heartbeat, termination, processBound }) =>
-    withOTestState({ label: "core-state-lease-process-exit" }, async (state) => {
+    withAurotroneTestState({ label: "core-state-lease-process-exit" }, async (state) => {
       const childUrl = resolveRuntimeWorkerUrl(stateLeaseProcessExitRuntimeEntrypoint);
 
       const { code, signal, stdout, stderr } = await runChild([
@@ -78,7 +78,7 @@ it.each([
       );
 
       const operation = vi.fn(async () => {});
-      const acquisition = withOStateLease(
+      const acquisition = withAurotroneStateLease(
         leaseOptions("process-exit", state.env),
         operation,
       );
@@ -95,26 +95,26 @@ it.each([
 it(
   "keeps exit-cleanup diagnostics off JSON stdout",
   () =>
-    withOTestState({ label: "core-state-lease-exit-stdout" }, async (state) => {
+    withAurotroneTestState({ label: "core-state-lease-exit-stdout" }, async (state) => {
       const leaseModuleUrl = resolveRuntimeWorkerUrl(stateNativeProcessEntrypoints.stateLease);
       const childScript = await state.writeText(
         "lease-exit-stdout-child.mjs",
         `
-          import { withOStateLease } from ${JSON.stringify(leaseModuleUrl.href)};
-          import { closeOStateDatabaseForTest, openOStateDatabase } from ${JSON.stringify(resolveRuntimeWorkerUrl(stateNativeProcessEntrypoints.stateDatabase).href)};
+          import { withAurotroneStateLease } from ${JSON.stringify(leaseModuleUrl.href)};
+          import { closeAurotroneStateDatabaseForTest, openAurotroneStateDatabase } from ${JSON.stringify(resolveRuntimeWorkerUrl(stateNativeProcessEntrypoints.stateDatabase).href)};
           import { loggingState } from ${JSON.stringify(resolveRuntimeWorkerUrl(stateNativeProcessEntrypoints.loggingState).href)};
           const stateDir = process.argv[2];
           const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
           // Simulate --json console routing being active for the command.
           loggingState.forceConsoleToStderr = true;
-          await withOStateLease({
+          await withAurotroneStateLease({
             scope: "core:test", key: "exit-stdout", leaseMs: 300_000, waitMs: 0,
             database: { scope: "shared", options: { env } },
           }, async () => {
             // Recreate the pending-migration condition for the exit-time reopen.
-            const { db } = openOStateDatabase({ env });
+            const { db } = openAurotroneStateDatabase({ env });
             db.exec("DROP INDEX idx_worker_session_placements_environment; PRAGMA user_version = 0;");
-            closeOStateDatabaseForTest();
+            closeAurotroneStateDatabaseForTest();
             // Flush the piped JSON envelope before restoring routing and exiting.
             await new Promise((resolve) => {
               process.stdout.write(JSON.stringify({ ok: true }) + "\\n", resolve);
@@ -139,10 +139,10 @@ it(
 );
 
 it("rechecks exact ownership inside the caller's write transaction", () =>
-  withOTestState({ label: "core-state-lease" }, async () => {
+  withAurotroneTestState({ label: "core-state-lease" }, async () => {
     await expect(
-      withOStateLease(leaseOptions("credential-write"), async (lease) => {
-        runOStateWriteTransaction(({ db }) => {
+      withAurotroneStateLease(leaseOptions("credential-write"), async (lease) => {
+        runAurotroneStateWriteTransaction(({ db }) => {
           lease.assertOwnedInTransaction(db);
           executeSqliteQuerySync(
             db,
@@ -161,8 +161,8 @@ it("rechecks exact ownership inside the caller's write transaction", () =>
   }));
 
 it("retains verified Gateway lease facts until their writer epoch changes", () =>
-  withOTestState({ label: "lease-owner-facts" }, async (state) => {
-    const database = openOStateDatabase({ env: state.env });
+  withAurotroneTestState({ label: "lease-owner-facts" }, async (state) => {
+    const database = openAurotroneStateDatabase({ env: state.env });
     const owner = acquireGatewayStateOwner({
       databasePath: database.path,
       payload: {
@@ -172,9 +172,9 @@ it("retains verified Gateway lease facts until their writer epoch changes", () =
         role: "gateway",
       },
     });
-    let retired: OStateLeaseContext | undefined;
+    let retired: AurotroneStateLeaseContext | undefined;
     try {
-      await withOStateLease(
+      await withAurotroneStateLease(
         { ...leaseOptions("facts", state.env), leaseMs: 60_000 },
         async (lease, identity) => {
           retired = lease;
@@ -183,11 +183,11 @@ it("retains verified Gateway lease facts until their writer epoch changes", () =
             lease.assertOwned();
             lease.assertOwned();
             reads.expectIdle();
-            runOStateWriteTransaction(
+            runAurotroneStateWriteTransaction(
               ({ db }) => {
                 const sibling = { ...identity, key: "sibling" };
-                acquireOStateLeaseInTransaction(db, sibling, 60_000);
-                releaseOStateLeaseInTransaction(db, sibling);
+                acquireAurotroneStateLeaseInTransaction(db, sibling, 60_000);
+                releaseAurotroneStateLeaseInTransaction(db, sibling);
               },
               { env: state.env },
             );
@@ -196,7 +196,7 @@ it("retains verified Gateway lease facts until their writer epoch changes", () =
             reads.expectIdle();
             for (const mutation of ["replace", "delete", "shorten"] as const) {
               const { db } = database;
-              const original = readOStateLease(db, identity)!;
+              const original = readAurotroneStateLease(db, identity)!;
               if (mutation === "delete") {
                 db.prepare("DELETE FROM state_leases WHERE scope=? AND lease_key=?").run(
                   identity.scope,
@@ -241,7 +241,7 @@ it("retains verified Gateway lease facts until their writer epoch changes", () =
               );
               lease.assertOwned();
             }
-            runOStateWriteTransaction(
+            runAurotroneStateWriteTransaction(
               ({ db }) => {
                 db.prepare("UPDATE state_leases SET updated_at=updated_at WHERE scope=?").run(
                   identity.scope,
@@ -264,7 +264,7 @@ it("retains verified Gateway lease facts until their writer epoch changes", () =
       );
       expect(() => retired!.assertOwned()).toThrow();
       await expect(
-        withOStateLease(
+        withAurotroneStateLease(
           { ...leaseOptions("closed-handle", state.env), leaseMs: 60_000 },
           async (lease) => {
             lease.assertOwned();
@@ -274,7 +274,7 @@ it("retains verified Gateway lease facts until their writer epoch changes", () =
         ),
       ).rejects.toMatchObject({ code: "AUROTRONE_STATE_LEASE_STORAGE_FAILED" });
       await expect(
-        withOStateLease(
+        withAurotroneStateLease(
           { ...leaseOptions("owner-close", state.env), leaseMs: 60_000 },
           async (lease) => {
             lease.assertOwned();
@@ -289,12 +289,12 @@ it("retains verified Gateway lease facts until their writer epoch changes", () =
   }));
 
 it("keeps a verified lease handle through idle expiry until its owner releases it", () =>
-  withOTestState({ label: "lease-idle-retention" }, async (state) => {
+  withAurotroneTestState({ label: "lease-idle-retention" }, async (state) => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     let owner: ReturnType<typeof acquireGatewayStateOwner> | undefined;
-    let verification: Awaited<ReturnType<typeof prepareOStateLeaseVerification>>;
+    let verification: Awaited<ReturnType<typeof prepareAurotroneStateLeaseVerification>>;
     try {
-      const database = openOStateDatabase({ env: state.env });
+      const database = openAurotroneStateDatabase({ env: state.env });
       owner = acquireGatewayStateOwner({
         databasePath: database.path,
         payload: {
@@ -305,12 +305,12 @@ it("keeps a verified lease handle through idle expiry until its owner releases i
         },
       });
       const identity = { scope: "synthetic", key: "idle", owner: "held", leaseLabel: "idle lease" };
-      runOStateWriteTransaction(
-        ({ db }) => acquireOStateLeaseInTransaction(db, identity, 60_000),
+      runAurotroneStateWriteTransaction(
+        ({ db }) => acquireAurotroneStateLeaseInTransaction(db, identity, 60_000),
         { database },
       );
-      const context = captureOStateWorkerContext({ env: state.env });
-      verification = await prepareOStateLeaseVerification(
+      const context = captureAurotroneStateWorkerContext({ env: state.env });
+      verification = await prepareAurotroneStateLeaseVerification(
         { context, identity: context.admission.identity, database },
         identity,
       );
@@ -334,11 +334,11 @@ it("keeps a verified lease handle through idle expiry until its owner releases i
   }));
 
 it("records expiry and timer lateness when the native owner cannot run its heartbeat", () =>
-  withOTestState({ label: "lease-starvation" }, async ({ env }) => {
-    const { db } = openOStateDatabase({ env });
+  withAurotroneTestState({ label: "lease-starvation" }, async ({ env }) => {
+    const { db } = openAurotroneStateDatabase({ env });
     let entered = false;
     const clock = vi.spyOn(Date, "now");
-    const lost = await withOStateLease(
+    const lost = await withAurotroneStateLease(
       {
         scope: "synthetic",
         key: "stall",
@@ -348,7 +348,7 @@ it("records expiry and timer lateness when the native owner cannot run its heart
       },
       async (lease) => {
         entered = true;
-        const row = readOStateLease(db, { scope: "synthetic", key: "stall" });
+        const row = readAurotroneStateLease(db, { scope: "synthetic", key: "stall" });
         if (!row || row.expiresAt === null) {
           throw new Error("Expected acquired lease");
         }

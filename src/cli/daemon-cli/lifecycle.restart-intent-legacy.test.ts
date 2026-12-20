@@ -12,12 +12,12 @@ import {
   type LockPayload,
 } from "../../infra/gateway-lock-payload.js";
 import { resolveGatewayLockPaths } from "../../infra/gateway-lock.js";
-import { resolveOPackageRoot } from "../../infra/o-root.js";
+import { resolveAurotronePackageRoot } from "../../infra/aurotrone-root.js";
 import { getFileLockProcessStartTime } from "../../shared/pid-alive.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { beforeIntentWriteAdmission } from "./lifecycle.restart-intent.test-support.js";
 import {
   createGatewayServiceRunArgs,
@@ -42,20 +42,20 @@ vi.mock("./lifecycle-audit.js", () => ({
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const { runServiceRestart } = await import("./lifecycle-core.js");
-const packageRoot = await resolveOPackageRoot({ moduleUrl: import.meta.url });
+const packageRoot = await resolveAurotronePackageRoot({ moduleUrl: import.meta.url });
 if (!packageRoot) {
   throw new Error("Legacy restart fixture requires this checkout's package root");
 }
 
 type LegacyLock = LockPayload & { stateDir: string; ownerId: string; port: number };
 const children: Array<{ child: ChildProcess; exited: Promise<unknown> }> = [];
-const query = (sql: string) => openOStateDatabase().db.prepare(sql);
+const query = (sql: string) => openAurotroneStateDatabase().db.prepare(sql);
 const running = (pid = process.pid) => ({ status: "running" as const, pid });
 
 async function spawnServingChild(): Promise<LegacyLock> {
   const child = spawn(
     process.execPath,
-    ["-e", "process.title='o-gateway';process.send('ready');setInterval(()=>{},1000)"],
+    ["-e", "process.title='aurotrone-gateway';process.send('ready');setInterval(()=>{},1000)"],
     { stdio: ["ignore", "ignore", "ignore", "ipc"] },
   );
   children.push({ child, exited: once(child, "exit") });
@@ -154,13 +154,13 @@ describe.skipIf(process.platform !== "linux" && process.platform !== "darwin")(
       resetLifecycleRuntimeLogs();
       lifecycleTestRuntime.error.mockClear();
       resetLifecycleServiceMocks();
-      const stateDir = tempDirs.make("o-legacy-restart-");
+      const stateDir = tempDirs.make("aurotrone-legacy-restart-");
       vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
       vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(stateDir, "aurotrone.json"));
       vi.stubEnv("AUROTRONE_PROFILE", "default");
       vi.stubEnv("AUROTRONE_SYSTEMD_UNIT", "");
       vi.stubEnv("AUROTRONE_LAUNCHD_LABEL", "");
-      openOStateDatabase();
+      openAurotroneStateDatabase();
       service.readCommand.mockResolvedValue({
         programArguments: [process.execPath, path.join(packageRoot, "dist", "index.js"), "gateway"],
         environment: { AUROTRONE_STATE_DIR: stateDir },
@@ -175,7 +175,7 @@ describe.skipIf(process.platform !== "linux" && process.platform !== "darwin")(
         }
       }
       await Promise.all(children.splice(0).map(({ exited }) => exited));
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       vi.useRealTimers();
       vi.restoreAllMocks();
       vi.unstubAllEnvs();
@@ -193,18 +193,18 @@ describe.skipIf(process.platform !== "linux" && process.platform !== "darwin")(
         delete lock.startTime;
       },
       "foreign install root": () => {
-        const root = tempDirs.make("o-foreign-install-");
+        const root = tempDirs.make("aurotrone-foreign-install-");
         fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({ name: "aurotrone" }));
-        fs.writeFileSync(path.join(root, "o.mjs"), "");
+        fs.writeFileSync(path.join(root, "aurotrone.mjs"), "");
         service.readCommand.mockResolvedValue({
-          programArguments: [process.execPath, path.join(root, "o.mjs"), "gateway"],
+          programArguments: [process.execPath, path.join(root, "aurotrone.mjs"), "gateway"],
         });
       },
       "unrelated native main pid": async () => {
         service.readRuntime.mockResolvedValue(running((await spawnServingChild()).pid));
       },
       "different state directory": (lock) => {
-        lock.stateDir = tempDirs.make("o-foreign-state-");
+        lock.stateDir = tempDirs.make("aurotrone-foreign-state-");
       },
       "different config path": (lock) => {
         lock.configPath = path.join(lock.stateDir, "another.json");

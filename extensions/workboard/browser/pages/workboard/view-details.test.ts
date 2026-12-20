@@ -344,8 +344,8 @@ describe("WorkboardView", () => {
     const addListener = vi.spyOn(document, "addEventListener");
     renderView();
     const status = expectDefined(
-      container.querySelector<HTMLElement>("o-workboard-session-status"),
-      "o-workboard-session-status",
+      container.querySelector<HTMLElement>("aurotrone-workboard-session-status"),
+      "aurotrone-workboard-session-status",
     );
     expect(status.textContent).toContain("Queued");
     expect(container.querySelector(".workboard-card__session-marker")).toBeNull();

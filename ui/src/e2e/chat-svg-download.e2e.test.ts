@@ -29,7 +29,7 @@ suite.define(() => {
           const filename = restored ? `${"a".repeat(130)}.svg` : svgFilename;
           const source = `/workspace/${filename}`;
           const bytes = svgBytes;
-          await page.route("**/__o__/assistant-media?**", async (route) => {
+          await page.route("**/__aurotrone__/assistant-media?**", async (route) => {
             const url = new URL(route.request().url());
             expect(url.searchParams.get("source")).toBe(source);
             await route.fulfill(
@@ -41,7 +41,7 @@ suite.define(() => {
           const reply = {
             role: "assistant",
             timestamp: Date.now(),
-            __o: { id: "svg-reply", seq: 1 },
+            __aurotrone: { id: "svg-reply", seq: 1 },
             content: [
               {
                 type: "attachment",
@@ -74,7 +74,7 @@ suite.define(() => {
             await page.reload();
           }
           await page.getByRole("button", { name: `Open image ${filename}`, exact: true }).click();
-          const lightbox = page.locator("o-image-lightbox");
+          const lightbox = page.locator("aurotrone-image-lightbox");
           await lightbox.getByRole("dialog").waitFor();
           await expect
             .poll(() =>
@@ -122,7 +122,7 @@ suite.define(() => {
 
   it("downloads failed-preview inline SVG as .svg without executing scripts", async () => {
     await suite.withPage({ viewport: { width: 1440, height: 900 } }, async ({ page }) => {
-      await page.route("**/__o__/assistant-media?**", async (route) => {
+      await page.route("**/__aurotrone__/assistant-media?**", async (route) => {
         const url = new URL(route.request().url());
         await route.fulfill(
           url.searchParams.get("meta") === "1"
@@ -137,7 +137,7 @@ suite.define(() => {
           {
             role: "assistant",
             timestamp: Date.now(),
-            __o: { id: "svg-inline-reply", seq: 1 },
+            __aurotrone: { id: "svg-inline-reply", seq: 1 },
             content: [
               {
                 type: "image",

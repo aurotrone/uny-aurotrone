@@ -687,8 +687,8 @@ export function SkillWorkshopPage() {
     };
   });
   return (
-    <o-skill-workshop-page>
+    <aurotrone-skill-workshop-page>
       <SkillWorkshopView view={view} reads={{ listRequest, list, viewerRequest, viewer }} />
-    </o-skill-workshop-page>
+    </aurotrone-skill-workshop-page>
   );
 }

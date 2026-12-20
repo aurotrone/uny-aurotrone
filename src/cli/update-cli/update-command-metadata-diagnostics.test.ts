@@ -12,7 +12,7 @@ import * as ledger from "../../infra/update-run-ledger.js";
 import type { UpdateRunResult } from "../../infra/update-runner-types.js";
 import * as exec from "../../process/exec.js";
 import { defaultRuntime } from "../../runtime.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { createCommandResult } from "../../test-utils/npm-spec-install-test-helpers.js";
 import * as installationIdentity from "../../update/installation-identity.js";
 import { expectGitMetadataPreview } from "../update-cli-invocation.test-support.js";
@@ -125,7 +125,7 @@ it.each([
   const env = { ...process.env, NPM_CONFIG_REGISTRY: "https://registry.example.test/" };
   const override = entry.name.includes("override");
   if (override) {
-    vi.stubEnv("AUROTRONE_UPDATE_PACKAGE_SPEC", "o@latest");
+    vi.stubEnv("AUROTRONE_UPDATE_PACKAGE_SPEC", "aurotrone@latest");
   }
   vi.mocked(updateGlobal.createGlobalInstallEnv).mockResolvedValue(env);
   const requests: string[] = [];
@@ -196,7 +196,7 @@ it.each([
       const version = beta ? "2026.9.5-beta.1" : "2026.9.4";
       expect(result).toMatchObject({
         targetVersion: version,
-        packageInstallSpec: `o@${version}`,
+        packageInstallSpec: `aurotrone@${version}`,
         packageRuntimeTarget: { version, nodeEngine: beta ? ">=24.0.0" : ">=22.0.0" },
         packageTargetSchemaVersions: { state: beta ? 18 : 17, agent: 19 },
       });
@@ -226,7 +226,7 @@ it.each([
   { kind: "metadata", diagnosticWriteFails: false, metadata: "stack" },
   { kind: "metadata", diagnosticWriteFails: false, metadata: "message" },
 ] as const)("reports sanitized unexpected exceptions: %j", async (entry) => {
-  openOStateDatabase();
+  openAurotroneStateDatabase();
   let error: Error;
   let privateValues: string[];
   if (entry.kind === "graph") {
@@ -443,7 +443,7 @@ it("includes database schema and invalid config refusals in JSON dry-run failure
     version: "2026.9.3",
     schemaVersions: { state: 1, agent: 1 },
   });
-  openOStateDatabase();
+  openAurotroneStateDatabase();
   await updateCommand({ dryRun: true, json: true, restart: false, tag: "v2026.9.3" });
   expect(vi.mocked(defaultRuntime.writeJson).mock.lastCall?.[0]).toMatchObject({
     notes: expect.arrayContaining([expect.stringContaining("has schema")]),

@@ -144,7 +144,7 @@ func TestCodexTranslatorStripsInputWrapperEcho(t *testing.T) {
 		systemPrompt: "Translate from English to German.",
 		thinking:     "high",
 		runPrompt: func(context.Context, codexPromptRequest) (string, error) {
-			return "<o_docs_i18n_input>\nÜbersetzt\n</o_docs_i18n_input>", nil
+			return "<aurotrone_docs_i18n_input>\nÜbersetzt\n</aurotrone_docs_i18n_input>", nil
 		},
 	}
 
@@ -166,7 +166,7 @@ func TestRunCodexExecPromptUsesOutputLastMessage(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("EXPECTED_CODEX_HOME_BASE", filepath.Join(cacheDir, "o-docs-i18n"))
+	t.Setenv("EXPECTED_CODEX_HOME_BASE", filepath.Join(cacheDir, "aurotrone-docs-i18n"))
 	fakeCodex := filepath.Join(dir, "codex")
 	if err := os.WriteFile(fakeCodex, []byte(`#!/bin/sh
 set -eu
@@ -209,10 +209,10 @@ case "$input" in
     ;;
 esac
 case "$input" in
-  *'<o_docs_i18n_input>
+  *'<aurotrone_docs_i18n_input>
 Hello
   world
-</o_docs_i18n_input>') ;;
+</aurotrone_docs_i18n_input>') ;;
   *)
     echo "translation input must reach stdin unchanged inside its wrapper" >&2
     exit 1
@@ -282,7 +282,7 @@ printf 'translated from codex\n' > "$out"
 	if got != "translated from codex" {
 		t.Fatalf("unexpected output %q", got)
 	}
-	entries, err := os.ReadDir(filepath.Join(cacheDir, "o-docs-i18n"))
+	entries, err := os.ReadDir(filepath.Join(cacheDir, "aurotrone-docs-i18n"))
 	if err != nil {
 		t.Fatal(err)
 	}

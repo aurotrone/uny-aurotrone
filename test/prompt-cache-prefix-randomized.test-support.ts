@@ -155,7 +155,7 @@ export function webFetchDirectoryChange(previous: WireRequest, current: WireRequ
       system:
         count === 1
           ? normalized.replace(
-              `${documentationCheck}the docs index https://docs.o.ai/llms.txt.`,
+              `${documentationCheck}the docs index https://docs.aurotrone.ai/llms.txt.`,
               `${documentationCheck}the local docs.`,
             )
           : normalized,
@@ -332,7 +332,7 @@ export function usePrefixRandomizedJourney(defaultSeeds: string) {
     const journey = process.env.AUROTRONE_PREFIX_RANDOM_JOURNEY
       ? (process.env.AUROTRONE_PREFIX_RANDOM_JOURNEY.split(",") as TurnKind[])
       : randomJourney(seed);
-    const fixture = await createFixture(`o-prefix-random-${api}-${seed}-`, TOKEN, "1");
+    const fixture = await createFixture(`aurotrone-prefix-random-${api}-${seed}-`, TOKEN, "1");
     const TARGET = `agent:main:prefix-randomized-target-${seed}`;
     const SENDER = `agent:main:prefix-randomized-sender-${seed}`;
     const target: Array<{ step: number; kind: TurnKind; request: WireRequest; model: string }> = [];

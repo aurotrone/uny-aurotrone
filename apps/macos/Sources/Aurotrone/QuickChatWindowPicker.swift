@@ -108,7 +108,7 @@ final class QuickChatWindowPicker {
             _ = await PermissionManager.ensure([.screenRecording], interactive: true)
         })
     {
-        let logging = LoggingService(subsystem: "ai.o.quickchat-picker")
+        let logging = LoggingService(subsystem: "ai.aurotrone.quickchat-picker")
         let feedbackClient: any AutomationFeedbackClient = NoopAutomationFeedbackClient()
         let applications = applicationService ?? ApplicationService(feedbackClient: feedbackClient)
 

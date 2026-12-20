@@ -22,7 +22,7 @@ import {
 } from "../../infra/deferred-plugin-migrations.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
 import { openNodeSqliteDatabase } from "../../infra/node-sqlite.js";
-import * as temporaryState from "../../infra/tmp-o-dir.js";
+import * as temporaryState from "../../infra/tmp-aurotrone-dir.js";
 import {
   POST_CORE_UPDATE_INSTALL_RECORDS_PATH_ENV,
   POST_CORE_UPDATE_REQUESTED_CHANNEL_ENV,
@@ -37,12 +37,12 @@ import * as pluginRegistryRefresh from "../../plugins/registry-refresh.js";
 import * as updateCohort from "../../plugins/update-cohort.js";
 import * as commandExec from "../../process/exec.js";
 import { defaultRuntime } from "../../runtime.js";
-import { withExistingOStateDatabaseReadOnly } from "../../state/o-state-db-readonly.js";
-import type { DB as OStateDatabase } from "../../state/o-state-db.generated.js";
+import { withExistingAurotroneStateDatabaseReadOnly } from "../../state/aurotrone-state-db-readonly.js";
+import type { DB as AurotroneStateDatabase } from "../../state/aurotrone-state-db.generated.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import {
   persistRequestedUpdateChannel,
@@ -59,8 +59,8 @@ import { resumePostCoreUpdate } from "./update-command-resume.js";
 const dirs = createTempDirTracker();
 const channelDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(async () => {
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
   vi.restoreAllMocks();
   dirs.cleanup();
 });
@@ -92,7 +92,7 @@ it("preserves deferred Canvas inputs through update preparation and a channel wr
         validationExcludedPaths: [["canvasHost"]],
       };
       await recordDeferredPluginMigrations({ pending: [pending] });
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
 
       const before = await readUpdateChannelConfig(false);
       expect(before.configSnapshot.valid).toBe(true);
@@ -171,7 +171,7 @@ it.each([
     if (flow === "prepare") {
       await fs.writeFile(path.join(home, "handoff.json"), '{"completionOwner":"parent"}\n');
     }
-    vi.spyOn(temporaryState, "resolvePreferredOTmpDir").mockReturnValue(control);
+    vi.spyOn(temporaryState, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
     await withEnvAsync(
       {
         HOME: home,
@@ -217,11 +217,11 @@ it.each([
         }).readConfigFileSnapshotForWrite();
         expect(prepared.snapshot.valid).toBe(true);
         const observations = () =>
-          withExistingOStateDatabaseReadOnly(
+          withExistingAurotroneStateDatabaseReadOnly(
             ({ db }) => {
               const queries =
                 getNodeSqliteKysely<
-                  Pick<OStateDatabase, "config_health_entries" | "diagnostic_events">
+                  Pick<AurotroneStateDatabase, "config_health_entries" | "diagnostic_events">
                 >(db);
               return {
                 health: executeSqliteQuerySync(
@@ -525,7 +525,7 @@ it.each([
     const configPath = path.join(stateDir, "aurotrone.json");
     const control = path.join(home, "control");
     await fs.mkdir(control);
-    vi.spyOn(temporaryState, "resolvePreferredOTmpDir").mockReturnValue(control);
+    vi.spyOn(temporaryState, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
     const env = {
       ...process.env,
       HOME: home,

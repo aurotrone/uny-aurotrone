@@ -12,15 +12,15 @@ import {
   requestDevicePairing,
   getPairedDevice,
 } from "../infra/device-pairing.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import { markGatewayIngressTransport } from "./ingress-attribution.js";
-import { setDeviceTokenBindingOwner } from "./o-id/device-token-binding.js";
-import { removeNodePairings, reconcileNodePairings } from "./o-id/node-pairing.js";
+import { setDeviceTokenBindingOwner } from "./aurotrone-id/device-token-binding.js";
+import { removeNodePairings, reconcileNodePairings } from "./aurotrone-id/node-pairing.js";
 import {
-  setOIdTunnelPrincipalLookup,
-  setOIdNodeDescriptionLookup,
-  setOIdTunnelPrincipalResolver,
-} from "./o-id/tunnel-principal.js";
+  setAurotroneIdTunnelPrincipalLookup,
+  setAurotroneIdNodeDescriptionLookup,
+  setAurotroneIdTunnelPrincipalResolver,
+} from "./aurotrone-id/tunnel-principal.js";
 import { useAuthIdentityFixture } from "./server.auth.identity-fixture.test-support.js";
 import { NODE_CLIENT, openWs } from "./server.auth.test-helpers.js";
 import {
@@ -80,7 +80,7 @@ beforeAll(async () => {
       if (typeof peerKey === "string") {
         delete req.headers[header];
         markGatewayIngressTransport(req, {
-          kind: "o-id-tunnel",
+          kind: "aurotrone-id-tunnel",
           peerKey,
           clientIp: "fd69:726f:6800::1",
         });
@@ -96,9 +96,9 @@ beforeAll(async () => {
     },
   });
   started = await createGatewaySuiteHarness();
-  setOIdTunnelPrincipalResolver(async (key) => peers.get(key));
-  setOIdTunnelPrincipalLookup((key) => peers.get(key));
-  setOIdNodeDescriptionLookup((key) => (peers.has(key) ? description : undefined));
+  setAurotroneIdTunnelPrincipalResolver(async (key) => peers.get(key));
+  setAurotroneIdTunnelPrincipalLookup((key) => peers.get(key));
+  setAurotroneIdNodeDescriptionLookup((key) => (peers.has(key) ? description : undefined));
   const bindings = new Map<string, string>();
   setDeviceTokenBindingOwner({
     lookup: (deviceId, role) => bindings.get(`${deviceId}:${role}`),
@@ -115,9 +115,9 @@ beforeAll(async () => {
 });
 afterAll(async () => {
   setDeviceTokenBindingOwner(undefined);
-  setOIdNodeDescriptionLookup(undefined);
-  setOIdTunnelPrincipalLookup(undefined);
-  setOIdTunnelPrincipalResolver(undefined);
+  setAurotroneIdNodeDescriptionLookup(undefined);
+  setAurotroneIdTunnelPrincipalLookup(undefined);
+  setAurotroneIdTunnelPrincipalResolver(undefined);
   await started?.close();
   vi.restoreAllMocks();
 });
@@ -156,11 +156,11 @@ test("approves the reviewed subset, prompts for additions, and never re-pairs af
   const deviceId = loadOrCreateDeviceIdentity({ path }).deviceId;
   const paired = await getPairedDevice(deviceId);
   expect(paired).toMatchObject({
-    approvedVia: "o-id-node",
+    approvedVia: "aurotrone-id-node",
     roles: ["node"],
     approvedScopes: [],
     nodeSurface: { commands: ["system.run"], caps: ["approved"] },
-    tokens: { node: { approval: { approvedVia: "o-id-node", peerKey: peer } } },
+    tokens: { node: { approval: { approvedVia: "aurotrone-id-node", peerKey: peer } } },
   });
   expect((await listNodePairing()).pending.filter((node) => node.nodeId === deviceId)).toEqual([]);
   expect(
@@ -174,7 +174,7 @@ test("approves the reviewed subset, prompts for additions, and never re-pairs af
   expect(pending?.silent).not.toBe(true);
   expect((await getPairedDevice(deviceId))?.nodeSurface?.commands).toEqual(["system.run"]);
   await removePairedDeviceRole({ deviceId });
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   expect((await connect(peer, path)).ok).toBe(false);
   expect(
     (await listDevicePairing()).pending.find((request) => request.deviceId === deviceId)?.silent,
@@ -243,7 +243,7 @@ test("keeps removal manual when the first tunnel connection used an existing pai
   expect((await connect(peer, path)).ok).toBe(true);
   expect((await getPairedDevice(identity.deviceId))?.tokens?.node?.approval?.peerKey).toBe(peer);
   await removePairedDeviceRole({ deviceId: identity.deviceId });
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   expect((await connect(peer, path)).ok).toBe(false);
   expect(await getPairedDevice(identity.deviceId)).toBeNull();
   expect(
@@ -267,12 +267,12 @@ test("pairs once per owner-approved listing after removal, never again under tha
   const listedSeq = relist(peer);
   expect((await connect(peer, path)).ok).toBe(true);
   expect(await getPairedDevice(deviceId)).toMatchObject({
-    approvedVia: "o-id-node",
+    approvedVia: "aurotrone-id-node",
     tokens: { node: { approval: { peerKey: peer, authority: { listedSeq } } } },
   });
   expect((await connect(peer, identityPath("ocid-node-relisted-second"))).ok).toBe(false);
   await removePairedDeviceRole({ deviceId });
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   expect((await connect(peer, path)).ok).toBe(false);
   expect(await getPairedDevice(deviceId)).toBeNull();
 });
@@ -323,7 +323,7 @@ test("does not approve merged operator requests or stale principals", async () =
   const revokedPeer = nodePeer();
   const revokedPath = identityPath("ocid-node-revoked");
   const revokedIdentity = loadOrCreateDeviceIdentity({ path: revokedPath });
-  setOIdNodeDescriptionLookup((key) => {
+  setAurotroneIdNodeDescriptionLookup((key) => {
     if (key === revokedPeer) {
       queueMicrotask(() => peers.delete(key));
     }
@@ -333,7 +333,7 @@ test("does not approve merged operator requests or stale principals", async () =
     expect((await connect(revokedPeer, revokedPath)).ok).toBe(false);
     expect(await getPairedDevice(revokedIdentity.deviceId)).toBeNull();
   } finally {
-    setOIdNodeDescriptionLookup((key) => (peers.has(key) ? description : undefined));
+    setAurotroneIdNodeDescriptionLookup((key) => (peers.has(key) ? description : undefined));
   }
   expect(ssh).not.toHaveBeenCalled();
 });

@@ -40,7 +40,7 @@ Optional variables accepted by `scripts/docker/setup.sh` (and, for the gateway c
 | `OTEL_SEMCONV_STABILITY_OPT_IN`                 | Opt in to latest experimental GenAI semantic attributes                                                                             |
 | `AUROTRONE_OTEL_PRELOADED`                       | Skip starting a second OpenTelemetry SDK when one is preloaded                                                                      |
 
-After changing `.env` or Compose environment settings, run `docker compose up -d o-gateway` to recreate the gateway with the new values. `docker compose restart` does not apply environment changes.
+After changing `.env` or Compose environment settings, run `docker compose up -d aurotrone-gateway` to recreate the gateway with the new values. `docker compose restart` does not apply environment changes.
 
 The official image ships no Homebrew. During onboarding, Aurotrone hides brew-only skill dependency installers in a Linux container without `brew`; provide those dependencies through a custom image or install manually. Use `AUROTRONE_IMAGE_APT_PACKAGES` for Debian-packaged dependencies and `AUROTRONE_IMAGE_PIP_PACKAGES` for Python dependencies (runs `python3 -m pip install --break-system-packages` at build time, so pin versions and use only indexes you trust).
 
@@ -62,7 +62,7 @@ AUROTRONE_NO_AUTO_UPDATE=1
 AUROHUB_DISABLE_TELEMETRY=1
 ```
 
-Apply the new environment to the Gateway with `docker compose up -d o-gateway`.
+Apply the new environment to the Gateway with `docker compose up -d aurotrone-gateway`.
 A plain `docker compose restart` does not pick up changes to `.env`. For custom
 containers, pass the variables in the environment of the processes that need them.
 See [Telemetry controls](/gateway/telemetry#telemetry-controls) for what each switch disables.

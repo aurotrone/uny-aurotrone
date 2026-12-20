@@ -1,9 +1,9 @@
 import { executeSqliteQueryTakeFirstSync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
 import type { EngineConnection } from "../../infra/sql-connection.js";
 import { runSqliteReadSnapshotSync } from "../../infra/sqlite-transaction.js";
-import type { OAgentDatabase } from "../../state/o-agent-db-contract.js";
-import { readOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
-import type { DB } from "../../state/o-agent-db.generated.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import type { DB } from "../../state/aurotrone-agent-db.generated.js";
 import { readSessionColdTranscript } from "./session-cold-storage-state.js";
 import type { SessionStoreReadCustody } from "./session-store-read-candidates.js";
 import type { SessionColdMetadataWorkerResult } from "./session-transcript-inventory.types.js";
@@ -61,7 +61,7 @@ export function readSessionColdStorageInventory(database?: { db: EngineConnectio
 }
 
 export function readSessionColdMetadataInDatabase(
-  database: Pick<OAgentDatabase, "db" | "path">,
+  database: Pick<AurotroneAgentDatabase, "db" | "path">,
   sessionId: string,
   readCustody?: readonly SessionStoreReadCustody[],
 ): SessionColdMetadataWorkerResult {
@@ -69,7 +69,7 @@ export function readSessionColdMetadataInDatabase(
   if (!archive) {
     return { kind: "cold-metadata", archive: undefined };
   }
-  const identity = readOAgentDatabaseIdentity(database);
+  const identity = readAurotroneAgentDatabaseIdentity(database);
   const readIdentity = {
     key: `file:${identity.identity}`,
     canonicalPath: identity.canonicalPath,

@@ -9,7 +9,7 @@ import path from "node:path";
 import { setImmediate as yieldToLoop } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import { SerializedGatewayFrame } from "../../src/gateway/serialized-json.js";
 import type { GatewayWsClient } from "../../src/gateway/server/ws-types.js";
 import { parseStrictIntegerOption } from "../lib/strict-integer-option.ts";
@@ -193,12 +193,12 @@ const { createSessionRowProjection } = await import("../../src/gateway/session-r
 const { replaceSessionEntrySync } = await import("../../src/config/sessions/session-accessor.js");
 const { writeSessionEntry } =
   await import("../../src/config/sessions/session-accessor.sqlite-entry-store.js");
-const { runOAgentWriteTransaction } = await import("../../src/state/o-agent-db.js");
+const { runAurotroneAgentWriteTransaction } = await import("../../src/state/aurotrone-agent-db.js");
 const { ensureProfileForEmail } = await import("../../src/state/user-profiles.js");
 const { setUserProfileRole } = await import("../../src/state/user-profile-writes.worker.js");
 const { createTestGatewayScheduler } =
   await import("../../src/test-utils/gateway-scheduler-clock.js");
-const { withOTestState } = await import("../../src/test-utils/o-test-state.js");
+const { withAurotroneTestState } = await import("../../src/test-utils/aurotrone-test-state.js");
 const { buildGatewaySessionSnapshot } = await import("../../src/gateway/session-event-payload.js");
 
 const { withPreparedEventRow } = await import("../../src/gateway/session-event-prepared-row.js");
@@ -224,8 +224,8 @@ if (corpusPath) {
   writeFileSync(corpusPath, "");
 }
 try {
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
-    const cfg: OConfig = {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    const cfg: AurotroneConfig = {
       agents: { entries: { main: {} } },
       gateway: {
         roles: {
@@ -291,7 +291,7 @@ try {
     );
     const childCount = Math.min(64, sessionCount - ancestorDepth - 1);
     if (values.sessions) {
-      runOAgentWriteTransaction(
+      runAurotroneAgentWriteTransaction(
         (database) => {
           for (let index = 0; index < sessionCount - ancestorDepth - 1; index++) {
             writeSessionEntry(database, `agent:main:subagent:field-order-${index}`, {
@@ -427,7 +427,7 @@ try {
               minProtocol: 1,
               maxProtocol: 1,
               client: {
-                id: "o-control-ui",
+                id: "aurotrone-control-ui",
                 version: "benchmark",
                 platform: "benchmark",
                 mode: "webchat",

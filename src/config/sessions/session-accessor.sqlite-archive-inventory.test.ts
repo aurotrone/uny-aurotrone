@@ -4,7 +4,7 @@ import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { clearNodeSqliteKyselyCacheForDatabase } from "../../infra/kysely-sync.js";
-import { ensureSessionTranscriptArchiveSchema } from "../../state/o-agent-session-transcript-archive-schema.js";
+import { ensureSessionTranscriptArchiveSchema } from "../../state/aurotrone-agent-session-transcript-archive-schema.js";
 import {
   listTranscriptArchiveIdentitiesFromDatabase,
   listTranscriptArchivesFromDatabase,
@@ -97,7 +97,7 @@ describe("SQLite archive inventory", () => {
   );
 
   it.runIf(fs.existsSync("/proc/self/io"))("lists usage identities without reading blobs", () => {
-    const file = path.join(tempDirs.make("o-archive-inventory-"), "agent.sqlite");
+    const file = path.join(tempDirs.make("aurotrone-archive-inventory-"), "agent.sqlite");
     const writer = new DatabaseSync(file);
     ensureSessionTranscriptArchiveSchema(writer);
     const names = Array.from({ length: 64 }, (_, index) => `s${index}.jsonl.deleted.zst`);

@@ -63,7 +63,7 @@ export function installOutboxBrowserStorage(): void {
   );
   onTestFinished(async () => {
     try {
-      const request = factory.deleteDatabase("o-control-ui");
+      const request = factory.deleteDatabase("aurotrone-control-ui");
       await new Promise<void>((resolve, reject) => {
         request.onsuccess = () => resolve();
         request.addEventListener("error", () =>

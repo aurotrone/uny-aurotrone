@@ -71,7 +71,7 @@ function uploadedRef(root, platform, plan, planPath) {
   if (!/^20\d{2}\.[1-9]\d?\.[1-9]\d*$/.test(version) || !Number.isSafeInteger(build) || build < 1) {
     throw new Error("Saved release plan has an invalid store identity.");
   }
-  const ref = `refs/o/mobile-releases/${platform}/${version}-${build}`;
+  const ref = `refs/aurotrone/mobile-releases/${platform}/${version}-${build}`;
   const row = git(root, "ls-remote", "--refs", "origin", ref).split(/\s+/);
   if (row[0] !== plan.sourceSha || row[1] !== ref) {
     throw new Error(
@@ -194,7 +194,7 @@ function testflightNonUploadOutcome(root, plan, sourceSha) {
     throw new Error("The TestFlight plan is missing its external-group and build preflight.");
   }
   const refs = new Map(
-    git(root, "ls-remote", "--refs", "origin", "refs/o/mobile-releases/ios/*")
+    git(root, "ls-remote", "--refs", "origin", "refs/aurotrone/mobile-releases/ios/*")
       .split("\n")
       .filter(Boolean)
       .map((row) => {
@@ -203,7 +203,7 @@ function testflightNonUploadOutcome(root, plan, sourceSha) {
       }),
   );
   const sameSourceBuilds = facts.builds.filter((build) => {
-    const ref = `refs/o/mobile-releases/ios/${build.shortVersion}-${build.buildNumber}`;
+    const ref = `refs/aurotrone/mobile-releases/ios/${build.shortVersion}-${build.buildNumber}`;
     return refs.get(ref) === sourceSha;
   });
   for (const build of sameSourceBuilds) {
@@ -255,7 +255,7 @@ function testflightNonUploadOutcome(root, plan, sourceSha) {
     );
   }
   for (const build of facts.builds) {
-    if (!refs.has(`refs/o/mobile-releases/ios/${build.shortVersion}-${build.buildNumber}`)) {
+    if (!refs.has(`refs/aurotrone/mobile-releases/ios/${build.shortVersion}-${build.buildNumber}`)) {
       throw new Error(
         `TestFlight build ${build.shortVersion} (${build.buildNumber}) has no recorded source. Reconcile that upload before creating another build.`,
       );
@@ -279,12 +279,12 @@ async function prepareAndUpload(root, platform, recovery, releaseArgs, destinati
       process.env.GITHUB_EVENT_NAME === "schedule";
     if (
       !eventAllowed ||
-      process.env.GITHUB_REPOSITORY !== "o/o" ||
+      process.env.GITHUB_REPOSITORY !== "aurotrone/aurotrone" ||
       process.env.GITHUB_REF !== "refs/heads/main" ||
       sourceSha !== process.env.GITHUB_SHA
     ) {
       throw new Error(
-        "CI releases require the exact workflow_dispatch or schedule commit on o/o main.",
+        "CI releases require the exact workflow_dispatch or schedule commit on aurotrone/aurotrone main.",
       );
     }
   } else if (git(root, "branch", "--show-current") !== "main") {

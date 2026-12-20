@@ -1,4 +1,4 @@
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
 import type { ApplicationEvent, EventDefinition } from "./protocol.js";
 
 export type SubscriptionBinding = {
@@ -39,7 +39,7 @@ export type QueuedEvent = {
 
 export type McpEventsRuntime = {
   state: Pick<
-    OPluginApi["runtime"]["state"],
+    AurotronePluginApi["runtime"]["state"],
     "openKeyedStore" | "openChannelIngressQueue" | "openChannelIngressDrain"
   >;
 };

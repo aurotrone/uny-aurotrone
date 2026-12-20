@@ -12,16 +12,16 @@ import {
   replaceSessionEntry,
 } from "../../../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../../../config/sessions/types.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { LegacyContextEngine } from "../../../context-engine/legacy.js";
 import { resolveContextEngine } from "../../../context-engine/registry.js";
 import { callGateway } from "../../../gateway/call.js";
 import { throwCollectedErrors } from "../../../infra/error-graph-internal.js";
 import { flushLogger, resetLogger } from "../../../logging/logger.js";
 import { getActiveGatewayRootWorkCount } from "../../../process/gateway-work-admission.js";
-import { closeOAgentDatabasesAsync } from "../../../state/o-agent-db.js";
-import * as stateWorker from "../../../state/o-state-worker-store.js";
-import type { DomainScope } from "../../../state/o-state-worker-store.types.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../../state/aurotrone-agent-db.js";
+import * as stateWorker from "../../../state/aurotrone-state-worker-store.js";
+import type { DomainScope } from "../../../state/aurotrone-state-worker-store.types.js";
 import { captureEnv, setTestEnvValue, withEnvAsync } from "../../../test-utils/env.js";
 import {
   cleanupSessionStateForTest,
@@ -59,10 +59,10 @@ vi.mock("../../runtime-plugins.js", async () => {
 });
 vi.mock("../announce/subagent-announce.js", { spy: true });
 vi.mock("../announce/subagent-announce.requester-settle-wake.js", { spy: true });
-vi.mock("../../../state/o-state-worker-store.js", { spy: true });
+vi.mock("../../../state/aurotrone-state-worker-store.js", { spy: true });
 
-export const { runOStateWorkerOperation: runSubagentStateWorkerOperation } =
-  await vi.importActual<typeof stateWorker>("../../../state/o-state-worker-store.js");
+export const { runAurotroneStateWorkerOperation: runSubagentStateWorkerOperation } =
+  await vi.importActual<typeof stateWorker>("../../../state/aurotrone-state-worker-store.js");
 
 export function useSubagentControlFixture(options: { reuseStateDir?: boolean } = {}) {
   const env = captureEnv(["AUROTRONE_STATE_DIR", "AUROTRONE_CONFIG_PATH"]);
@@ -72,7 +72,7 @@ export function useSubagentControlFixture(options: { reuseStateDir?: boolean } =
   let schedulerWork: ReturnType<typeof observeSwarmSchedulerWork>;
   const settle = (keepObserving = true) =>
     settleSubagentRegistryPersistenceWork(() => settleRootWork(keepObserving));
-  const worker = vi.mocked(stateWorker.runOStateWorkerOperation);
+  const worker = vi.mocked(stateWorker.runAurotroneStateWorkerOperation);
   const gateway = vi.mocked(callGateway);
   const announce = vi.mocked(runSubagentAnnounceFlow);
   const capture = vi.mocked(captureSubagentCompletionReply);
@@ -88,12 +88,12 @@ export function useSubagentControlFixture(options: { reuseStateDir?: boolean } =
     caseState = "active";
     if (!options.reuseStateDir || !stateDir) {
       stateDir = await realpath(
-        await mkdtemp(path.join(os.tmpdir(), "o-ancestor-retirement-")),
+        await mkdtemp(path.join(os.tmpdir(), "aurotrone-ancestor-retirement-")),
       );
     }
     setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
     setTestEnvValue("AUROTRONE_CONFIG_PATH", path.join(stateDir, "aurotrone.json"));
-    const config: OConfig = { agents: { defaults: { workspace: stateDir } } };
+    const config: AurotroneConfig = { agents: { defaults: { workspace: stateDir } } };
     await writeFile(path.join(stateDir, "aurotrone.json"), JSON.stringify(config));
     clearRuntimeConfigSnapshot();
     setRuntimeConfigSnapshot(config);
@@ -268,11 +268,11 @@ export function useSubagentControlFixture(options: { reuseStateDir?: boolean } =
 export function useSubagentControlSessionStores() {
   const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
     afterAll(async () => {
-      await closeOAgentDatabasesAsync(tempRoot);
+      await closeAurotroneAgentDatabasesAsync(tempRoot);
       cleanup();
     }),
   );
-  const tempRoot = tempDirs.make("o-subagent-control-");
+  const tempRoot = tempDirs.make("aurotrone-subagent-control-");
   let tempStoreIndex = 0;
 
   function nextSessionStorePath(label: string) {
@@ -280,10 +280,10 @@ export function useSubagentControlSessionStores() {
     return path.join(tempRoot, `${tempStoreIndex}-${label}.json`);
   }
 
-  function cfgWithSessionStore(storePath = nextSessionStorePath("sessions")): OConfig {
+  function cfgWithSessionStore(storePath = nextSessionStorePath("sessions")): AurotroneConfig {
     return {
       session: { store: storePath },
-    } as OConfig;
+    } as AurotroneConfig;
   }
 
   async function writeSessionStoreFixture(label: string, store: Record<string, unknown>) {

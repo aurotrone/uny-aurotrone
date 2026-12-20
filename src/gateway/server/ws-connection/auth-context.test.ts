@@ -26,14 +26,14 @@ it.each(["member", "removed"])(
         ? {
             ok: true,
             method: "trusted-proxy" as const,
-            oId: {
+            aurotroneId: {
               kind: "member" as const,
               peerKey: "iroh:test",
               accountId: "viewer",
               role: "viewer" as const,
             },
           }
-        : { ok: false, reason: "o_id_not_admitted" };
+        : { ok: false, reason: "aurotrone_id_not_admitted" };
     const verifyBootstrapToken = createVerifyBootstrapToken({ ok: true });
     const verifyDeviceToken = createVerifyDeviceToken({ ok: true });
     const result = await resolveDeviceTokenDecision({

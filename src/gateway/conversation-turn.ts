@@ -12,7 +12,7 @@ import {
   type ConversationRecord,
 } from "../config/sessions/conversation-registry.js";
 import { resolveConversationRouteFingerprint } from "../config/sessions/conversation-route-fingerprint.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveOutboundChannelPlugin } from "../infra/outbound/channel-resolution.js";
 import {
   ConversationDeliveryRejectedError,
@@ -99,8 +99,8 @@ function resultForCompletedOperation(
 }
 
 export async function runGatewayConversationTurn(params: {
-  config: OConfig;
-  readCurrentConfig?: () => OConfig;
+  config: AurotroneConfig;
+  readCurrentConfig?: () => AurotroneConfig;
   agentId: string;
   senderIsOwner: boolean;
   sourceSessionKey?: string;

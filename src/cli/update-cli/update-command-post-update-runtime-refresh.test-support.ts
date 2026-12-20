@@ -74,7 +74,7 @@ export function registerCurrentCoreRuntimeRefreshTests(
       if (mode === "absent") {
         params.preManagedServiceStop!.serviceUpdateVerdict = { kind: "absent" };
       }
-      const restartCommand = "sudo systemctl restart o-production.service";
+      const restartCommand = "sudo systemctl restart aurotrone-production.service";
       if (mode === "operator-restart") {
         params.preManagedServiceStop!.serviceMutationAllowed = false;
         params.preManagedServiceStop!.serviceMutationSkipMessage = `System-scope Gateway requires an operator restart. Run: ${restartCommand}`;
@@ -170,7 +170,7 @@ export function registerServiceStartRefusalFinalizationTests({
         mocks.readServiceState.mockRejectedValueOnce(
           new ServiceStartRefusalError({
             reason: "masked",
-            message: "Run `systemctl --user unmask o-gateway.service`, then retry.",
+            message: "Run `systemctl --user unmask aurotrone-gateway.service`, then retry.",
           }),
         );
         const actual = await vi.importActual<typeof serviceOperations>(

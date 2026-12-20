@@ -8,7 +8,7 @@ read_when:
   - You are deciding how to structure your plugin's internal imports
 ---
 
-Which `o/plugin-sdk/*` subpath to import from, and how to organize a
+Which `aurotrone/plugin-sdk/*` subpath to import from, and how to organize a
 plugin's own public and internal barrels. Part of the
 [Plugin SDK overview](/plugins/sdk-overview).
 
@@ -22,18 +22,18 @@ replacement contracts.
 Always import from a specific subpath:
 
 ```typescript
-import { defineChannelPluginEntry } from "o/plugin-sdk/channel-core";
-import { definePluginEntry } from "o/plugin-sdk/plugin-entry";
+import { defineChannelPluginEntry } from "aurotrone/plugin-sdk/channel-core";
+import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
 ```
 
 Each subpath is a small, self-contained module. This keeps startup fast and
 prevents circular dependency issues. For channel-specific entry/build helpers,
-prefer `o/plugin-sdk/channel-core`; keep `o/plugin-sdk/core` for
+prefer `aurotrone/plugin-sdk/channel-core`; keep `aurotrone/plugin-sdk/core` for
 the broader umbrella surface and shared helpers such as
 `buildChannelConfigSchema`.
 
 For channel config, publish the channel-owned JSON Schema through
-`o.plugin.json#channelConfigs`. The `plugin-sdk/channel-config-schema`
+`aurotrone.plugin.json#channelConfigs`. The `plugin-sdk/channel-config-schema`
 subpath is for shared schema primitives and the generic builder. For example,
 `buildChannelAccountSchemaParts` includes a shared `groupDmShape`; compose it
 locally when a channel needs a different group identifier validator. Aurotrone's
@@ -43,7 +43,7 @@ plugins.
 
 <Warning>
   Do not import provider- or channel-branded convenience interfaces (for example
-  `o/plugin-sdk/slack`, `.../discord`, `.../signal`, `.../whatsapp`).
+  `aurotrone/plugin-sdk/slack`, `.../discord`, `.../signal`, `.../whatsapp`).
   Bundled plugins compose generic SDK subpaths inside their own `api.ts` /
   `runtime-api.ts` barrels; core consumers should either use those plugin-local
   barrels or add a narrow generic SDK contract when a need is truly
@@ -54,7 +54,7 @@ map when they have tracked owner usage. They exist for bundled-plugin
 maintenance only and are not recommended import paths for new third-party
 plugins.
 
-`o/plugin-sdk/discord` and `o/plugin-sdk/telegram-account` were
+`aurotrone/plugin-sdk/discord` and `aurotrone/plugin-sdk/telegram-account` were
 removed with explicit SDK-owner approval on October 2, 2026. Use injected runtime
 helpers and generic channel SDK subpaths; see the
 [migration mappings](/plugins/sdk-migration/import-paths#removed-command-and-channel-facades)
@@ -62,7 +62,7 @@ before upgrading plugins that still import these facades.
 </Warning>
 
 For provider discovery that only needs credential values, use
-`o/plugin-sdk/secret-input` for `readProviderEnvValue`,
+`aurotrone/plugin-sdk/secret-input` for `readProviderEnvValue`,
 `resolveNonEnvSecretRefApiKeyMarker`, and SecretRef coercion/normalization.
 These helpers do not load profile stores, provider transports, or web-search
 execution. Use `provider-web-search-config-contract` to read plugin-owned
@@ -70,7 +70,7 @@ web-search config. Keep full auth and search runtime imports in execution paths.
 
 ## Subpath reference
 
-`o/plugin-sdk/gateway-ingress` defines the optional service-owned
+`aurotrone/plugin-sdk/gateway-ingress` defines the optional service-owned
 [remote Control UI ingress](/plugins/sdk-gateway-ingress) capability. The host
 admits browser devices through its existing HTTP and WebSocket owners.
 
@@ -104,7 +104,7 @@ my-plugin/
 ```
 
 <Warning>
-  Never import your own plugin through `o/plugin-sdk/<your-plugin>`
+  Never import your own plugin through `aurotrone/plugin-sdk/<your-plugin>`
   from production code. Route internal imports through `./api.ts` or
   `./runtime-api.ts`. The SDK path is the external contract only.
 </Warning>
@@ -129,8 +129,8 @@ subpath yet. Bundled examples:
   plus onboarding/config helpers.
 
 <Warning>
-  Extension production code should also avoid `o/plugin-sdk/<other-plugin>`
+  Extension production code should also avoid `aurotrone/plugin-sdk/<other-plugin>`
   imports. If a helper is truly shared, promote it to a neutral SDK subpath
-  such as `o/plugin-sdk/speech`, `.../provider-model-shared`, or another
+  such as `aurotrone/plugin-sdk/speech`, `.../provider-model-shared`, or another
   capability-oriented surface instead of making two plugins depend on each other.
 </Warning>

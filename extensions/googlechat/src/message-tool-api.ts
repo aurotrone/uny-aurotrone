@@ -1,5 +1,5 @@
-import type { ChannelMessageActionAdapter } from "o/plugin-sdk/channel-contract";
-import { extractToolSend } from "o/plugin-sdk/tool-send";
+import type { ChannelMessageActionAdapter } from "aurotrone/plugin-sdk/channel-contract";
+import { extractToolSend } from "aurotrone/plugin-sdk/tool-send";
 import { inspectGoogleChatAccount, listGoogleChatAccountIds } from "./accounts.js";
 
 export const googlechatMessageActions = {

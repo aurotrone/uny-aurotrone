@@ -6,7 +6,7 @@ import { ANTHROPIC_MESSAGES_API, DEFAULT_API, DEFAULT_GPT5_API } from "./shared.
 
 const hoisted = vi.hoisted(() => ({ fetchWithSsrFGuard: vi.fn() }));
 
-vi.mock("o/plugin-sdk/ssrf-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({
   fetchWithSsrFGuard: hoisted.fetchWithSsrFGuard,
 }));
 

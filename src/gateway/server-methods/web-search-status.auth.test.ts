@@ -4,7 +4,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { WebSearchStatusResultSchema } from "../../../packages/gateway-protocol/src/schema/web-search.js";
 import { listProfilesForProvider } from "../../agents/auth-profiles/profile-list.js";
 import type { AuthProfileStore } from "../../agents/auth-profiles/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createWebSearchTestProvider } from "../../test-utils/web-provider-runtime.test-helpers.js";
 import { gatewayConnect } from "../server/client-fixtures.test-support.js";
 import { callAgentHandler } from "./agents-mutate.test-support.js";
@@ -82,7 +82,7 @@ vi.mock("./users-profile-access.js", () => ({
 }));
 import { webSearchHandlers } from "./web-search.js";
 
-const readStatus = async (config: OConfig) => {
+const readStatus = async (config: AurotroneConfig) => {
   const respond = await callAgentHandler(
     webSearchHandlers["webSearch.status"]!,
     "webSearch.status",

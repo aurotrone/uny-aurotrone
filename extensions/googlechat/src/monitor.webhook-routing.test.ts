@@ -4,9 +4,9 @@ import { expectDefined } from "@aurotrone/normalization-core";
 import {
   createEmptyPluginRegistry,
   setActivePluginRegistry,
-} from "o/plugin-sdk/plugin-test-runtime";
-import type { PluginRuntime } from "o/plugin-sdk/runtime-store";
-import { createMockServerResponse } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
+import { createMockServerResponse } from "aurotrone/plugin-sdk/test-env";
 import { afterAll, afterEach, expect, it, vi } from "vitest";
 import type { ResolvedGoogleChatAccount } from "./accounts.js";
 import { verifyGoogleChatRequest } from "./auth.js";

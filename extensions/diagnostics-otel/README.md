@@ -1,6 +1,6 @@
 # @aurotrone/diagnostics-otel
 
-Official OpenTelemetry diagnostics exporter for O.
+Official OpenTelemetry diagnostics exporter for Aurotrone.
 
 This plugin exports Aurotrone Gateway traces, metrics, and logs to an OTLP collector for observability stacks such as Grafana, Datadog, Honeycomb, New Relic, Tempo, and compatible collectors. It can also write diagnostic log records as stdout JSONL for container log pipelines.
 
@@ -18,7 +18,7 @@ Enable the plugin, set `diagnostics.otel.enabled` to `true`, and set the collect
 
 The full config surface, metric names, span names, and collector examples live in the docs:
 
-- https://docs.o.ai/gateway/opentelemetry
+- https://docs.aurotrone.ai/gateway/opentelemetry
 
 ## Package
 

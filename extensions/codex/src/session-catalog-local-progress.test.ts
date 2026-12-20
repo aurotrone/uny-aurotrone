@@ -1,4 +1,4 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { beforeAll, expect, it, vi } from "vitest";
 import { catalogFactory, catalogProvider } from "./session-catalog-resident.test-support.js";
 import { commandRpcMocks, config, idleThread } from "./session-catalog.test-helpers.js";

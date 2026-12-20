@@ -1,12 +1,12 @@
 import type {
   AgentHarnessSideQuestionParamsV2,
   NativeHookRelayEvent,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { buildAgentHookContextChannelFields } from "o/plugin-sdk/agent-harness-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { buildAgentHookContextChannelFields } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   registerNativeHookRelayForBundledRuntime,
   type NativeHookRelayCommandPlan,
-} from "o/plugin-sdk/native-hook-relay-runtime";
+} from "aurotrone/plugin-sdk/native-hook-relay-runtime";
 import { requireCodexThreadForkSettings } from "./client-fork-settings.js";
 import type { CodexAppServerClient } from "./client.js";
 import type { CodexAppServerRuntimeOptions } from "./config.js";

@@ -5,10 +5,10 @@ import {
   readAgentRosterProperty,
   tryResolveLegacyCompatibilityAgentId,
 } from "../agents/agent-scope-config.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type { SecurityAuditFinding } from "./audit.types.js";
 
-export function collectAgentRosterFindings(cfg: OConfig): SecurityAuditFinding[] {
+export function collectAgentRosterFindings(cfg: AurotroneConfig): SecurityAuditFinding[] {
   const agents = listAgentEntries(cfg);
   if (agents.length === 0 && !hasAgentRosterProperty(cfg)) {
     return [];

@@ -1,4 +1,4 @@
-import { fetchWithSsrFGuard } from "o/plugin-sdk/ssrf-runtime";
+import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
 
 const DISCORD_PUBLIC_API_BASE = "https://discord.com/api/v10";
 

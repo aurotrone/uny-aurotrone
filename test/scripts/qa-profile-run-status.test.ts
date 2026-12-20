@@ -43,7 +43,7 @@ const killed = { ...completion, exitCode: 137, timedOut: true, timeoutOutcome: "
 const unknownOutcome = { exitCode: null, timedOut: null, timeoutOutcome: null };
 
 function fixture(layout: "named" | "direct" = "named") {
-  const root = tempDirs.make("o-qa-profile-status-");
+  const root = tempDirs.make("aurotrone-qa-profile-status-");
   const originals = new Map<string, Buffer>();
   const put = (file: string, text: string) => {
     fs.mkdirSync(path.dirname(file), { recursive: true });

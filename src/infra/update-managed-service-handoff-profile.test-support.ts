@@ -2,7 +2,7 @@ import { watch } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import type { GatewayOperatorRoleDefinition } from "../config/types.gateway.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { linkUserChannelIdentity } from "../state/user-channel-identities.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
@@ -27,7 +27,7 @@ export async function prepareManagedServiceProfileRequester(
     sessions: { others: "write" },
     accessPolicyPlugin: "test-handoff-policy",
   };
-  const profileConfig: OConfig = {
+  const profileConfig: AurotroneConfig = {
     gateway: { roles: { default: "admin", definitions: { admin } } },
   };
   await fs.writeFile(env.AUROTRONE_CONFIG_PATH, JSON.stringify(profileConfig));

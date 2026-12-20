@@ -1,4 +1,4 @@
-import type { MessagePresentationButton } from "o/plugin-sdk/interactive-runtime";
+import type { MessagePresentationButton } from "aurotrone/plugin-sdk/interactive-runtime";
 import { describe, expect, it } from "vitest";
 import { parseTelegramApprovalCallbackData } from "./approval-callback-data.js";
 import { buildTelegramPresentationButtons, resolveTelegramInlineButtons } from "./button-types.js";

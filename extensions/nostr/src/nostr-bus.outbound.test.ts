@@ -3,18 +3,18 @@ import os from "node:os";
 import path from "node:path";
 import { getPublicKey, SimplePool } from "nostr-tools";
 import { decrypt } from "nostr-tools/nip04";
-import type { ChannelOutboundContext } from "o/plugin-sdk/channel-contract";
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
+import type { ChannelOutboundContext } from "aurotrone/plugin-sdk/channel-contract";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
 import {
-  closeOStateDatabaseForTest,
+  closeAurotroneStateDatabaseForTest,
   createChannelIngressQueueForTests,
-} from "o/plugin-sdk/channel-ingress-test-runtime";
+} from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
 import {
   createPluginRuntimeMock,
   createStartAccountContext,
-} from "o/plugin-sdk/channel-test-helpers";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { awaitGateBeforeSettlement } from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/channel-test-helpers";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { awaitGateBeforeSettlement } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 import { nostrPlugin } from "./channel.js";
 import { getActiveNostrBuses } from "./gateway.js";
@@ -31,11 +31,11 @@ import {
 } from "./test-fixtures.js";
 
 type EffectAuthority = ReturnType<
-  typeof import("o/plugin-sdk/fetch-runtime").captureEffectAuthority
+  typeof import("aurotrone/plugin-sdk/fetch-runtime").captureEffectAuthority
 >;
 const effectInput = vi.hoisted(() => ({ current: undefined as EffectAuthority | undefined }));
-vi.mock("o/plugin-sdk/fetch-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/fetch-runtime")>();
+vi.mock("aurotrone/plugin-sdk/fetch-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/fetch-runtime")>();
   return {
     ...actual,
     captureEffectAuthority: () => effectInput.current ?? actual.captureEffectAuthority(),
@@ -109,7 +109,7 @@ async function startRegisteredAccount(urls: string[]) {
 
 describe("Nostr outbound relay failover", () => {
   beforeEach(async () => {
-    const created = await fs.mkdtemp(path.join(os.tmpdir(), "o-nostr-outbound-"));
+    const created = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-nostr-outbound-"));
     stateDir = await fs.realpath(created);
     stops = [];
     relays = [];
@@ -154,7 +154,7 @@ describe("Nostr outbound relay failover", () => {
         expect(entry.errors).toEqual([]);
       }
     } finally {
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       await fs.rm(stateDir, { recursive: true, force: true });
     }
   });

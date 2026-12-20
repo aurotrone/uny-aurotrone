@@ -1,4 +1,4 @@
-import type { ChannelGroupContext } from "o/plugin-sdk/channel-contract";
+import type { ChannelGroupContext } from "aurotrone/plugin-sdk/channel-contract";
 import {
   resolveScopeKeyCaseInsensitive,
   resolveScopeRequireMention,
@@ -6,7 +6,7 @@ import {
   type GroupToolPolicyBySenderConfig,
   type GroupToolPolicyConfig,
   type ScopeTree,
-} from "o/plugin-sdk/channel-policy";
+} from "aurotrone/plugin-sdk/channel-policy";
 import type { IrcChannelConfig } from "./types.js";
 
 const definedToolsBySenderCache = new WeakMap<object, GroupToolPolicyBySenderConfig>();

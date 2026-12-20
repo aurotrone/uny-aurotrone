@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import type { QaRunnerCliRegistration } from "o/plugin-sdk/qa-runner-runtime";
+import type { QaRunnerCliRegistration } from "aurotrone/plugin-sdk/qa-runner-runtime";
 import {
   assertQaGatewayCredentialLeaseQuarantine,
   shouldRetainQaGatewayCredentialLease,
@@ -79,7 +79,7 @@ function renderTelegramQaInboundText(
   botUsername: string,
 ) {
   const commandName = input.nativeCommand?.name.trim().toLowerCase();
-  const renderedText = input.text.replaceAll("@o", `@${botUsername}`);
+  const renderedText = input.text.replaceAll("@aurotrone", `@${botUsername}`);
   const commandToken = renderedText.match(/^\S+/u)?.[0];
   return commandName && commandToken?.toLowerCase() === `/${commandName}`
     ? `/${commandName}@${botUsername}${renderedText.slice(commandToken.length)}`
@@ -90,7 +90,7 @@ export async function createTelegramQaTransportAdapter(
   context: FactoryContext,
 ): Promise<AdapterDefinition> {
   const options = context.adapterOptions ?? {};
-  const { buildQaTarget, parseQaTarget } = await import("o/plugin-sdk/qa-channel-protocol");
+  const { buildQaTarget, parseQaTarget } = await import("aurotrone/plugin-sdk/qa-channel-protocol");
   const privateDescriptor = readTelegramPrivateProductionDescriptor(options.credentialFile);
   const privateProduction = privateDescriptor !== undefined;
   const skillRuntime = privateProduction

@@ -1,12 +1,12 @@
-package ai.o.app
+package ai.aurotrone.app
 
-import ai.o.app.chat.ToolDisplayConfig
-import ai.o.app.i18n.NativeStringResources
-import ai.o.app.i18n.notifyNativeLocaleChanged
-import ai.o.app.wear.GoogleWearMessageSender
-import ai.o.app.wear.GoogleWearPeerResolver
-import ai.o.app.wear.WearProxyBridge
-import ai.o.app.wear.WearRealtimeChannelRegistry
+import ai.aurotrone.app.chat.ToolDisplayConfig
+import ai.aurotrone.app.i18n.NativeStringResources
+import ai.aurotrone.app.i18n.notifyNativeLocaleChanged
+import ai.aurotrone.app.wear.GoogleWearMessageSender
+import ai.aurotrone.app.wear.GoogleWearPeerResolver
+import ai.aurotrone.app.wear.WearProxyBridge
+import ai.aurotrone.app.wear.WearRealtimeChannelRegistry
 import android.app.Application
 import android.content.res.Configuration
 import android.os.StrictMode

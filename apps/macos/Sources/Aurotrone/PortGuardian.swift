@@ -396,7 +396,7 @@ actor PortGuardian {
         hostsLocalGateway: Bool = false) async -> [PortReport]
     {
         guard mode != .unconfigured else { return [] }
-        let root = OConfigFile.loadDict()
+        let root = AurotroneConfigFile.loadDict()
         var ports: [(port: Int, mode: AppState.ConnectionMode)] = []
         if mode == .remote, GatewayRemoteConfig.resolveTransport(root: root) == .ssh {
             let tunnelPort = activeTunnelPort.map(Int.init) ?? RemotePortTunnel.localPort(root: root)
@@ -566,7 +566,7 @@ actor PortGuardian {
     }
 
     private nonisolated static func openRecordStore() throws -> PortGuardianRecordStore {
-        if let application = self.legacyOAppProcess() {
+        if let application = self.legacyAurotroneAppProcess() {
             throw PortGuardianStoreError(
                 "Quit older Aurotrone app copies (pid \(application.processIdentifier), " +
                     "\(application.bundleIdentifier ?? "unknown")) before opening the SQLite PortGuardian ledger")
@@ -588,7 +588,7 @@ actor PortGuardian {
     }
 
     private nonisolated static func requirePostSpawnCompatibility() throws {
-        if let application = self.legacyOAppProcess() {
+        if let application = self.legacyAurotroneAppProcess() {
             throw PortGuardianStoreError(
                 "Older Aurotrone app (pid \(application.processIdentifier), " +
                     "\(application.bundleIdentifier ?? "unknown")) appeared after tunnel preflight; " +
@@ -638,7 +638,7 @@ actor PortGuardian {
 
     /// Old app builds can create the JSON ledger after startup. The signed marker
     /// distinguishes those writers without blocking aligned copies.
-    private nonisolated static func legacyOAppProcess() -> NSRunningApplication? {
+    private nonisolated static func legacyAurotroneAppProcess() -> NSRunningApplication? {
         let currentPID = ProcessInfo.processInfo.processIdentifier
         return NSWorkspace.shared.runningApplications.first { application in
             guard application.processIdentifier != currentPID else { return false }
@@ -673,7 +673,7 @@ actor PortGuardian {
               let signedHash = (information as NSDictionary)[kSecCodeInfoUnique] as? Data,
               self.codeDirectoryHashesMatch(running: runningHash, signed: signedHash),
               let securedInfo = (information as NSDictionary)[kSecCodeInfoPList] as? NSDictionary,
-              let version = securedInfo["OPortGuardianStorageVersion"] as? NSNumber
+              let version = securedInfo["AurotronePortGuardianStorageVersion"] as? NSNumber
         else { return nil }
         return version.intValue
     }
@@ -688,7 +688,7 @@ actor PortGuardian {
         storageVersion: Int?) -> Bool
     {
         guard let bundleIdentifier,
-              bundleIdentifier == "ai.o.mac" || bundleIdentifier.hasPrefix("ai.o.mac.")
+              bundleIdentifier == "ai.aurotrone.mac" || bundleIdentifier.hasPrefix("ai.aurotrone.mac.")
         else { return false }
         return (storageVersion ?? 0) < self.portGuardianStorageVersion
     }

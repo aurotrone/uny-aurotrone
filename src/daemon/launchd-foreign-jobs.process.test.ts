@@ -50,12 +50,12 @@ const hasGuiLaunchd =
 it.skipIf(!hasGuiLaunchd).each(["interpreter", "direct"] as const)(
   "detects, reports and fixes only the scratch lifecycle job using native launchd (%s)",
   async (mode) => {
-    const prefix = `ai.o.test.w15.${process.pid}.${randomUUID()}`;
+    const prefix = `ai.aurotrone.test.w15.${process.pid}.${randomUUID()}`;
     const lifecycleLabel = `${prefix}.restart`;
     const observerLabel = `${prefix}.observer`;
     const labels = [lifecycleLabel, `${prefix}.managed`, observerLabel];
     const domain = `gui/${process.getuid?.()}`;
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "o-w15-native-"));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-w15-native-"));
     const created: string[] = [];
     const mutations: string[] = [];
     const native = (args: string[]) => {
@@ -98,7 +98,7 @@ it.skipIf(!hasGuiLaunchd).each(["interpreter", "direct"] as const)(
       expect(cli).toMatch(/^[A-Za-z0-9_./-]+$/);
       await fs.writeFile(
         script,
-        `#!/bin/bash\no_bin=${cli}\n"$o_bin" gateway restart\nfor attempt in 1 2; do\n  "$o_bin" gateway status\n  /bin/sleep 1\ndone\n`,
+        `#!/bin/bash\naurotrone_bin=${cli}\n"$aurotrone_bin" gateway restart\nfor attempt in 1 2; do\n  "$aurotrone_bin" gateway status\n  /bin/sleep 1\ndone\n`,
         { mode: 0o700 },
       );
       const lifecycleCommand = mode === "direct" ? [script] : ["/bin/bash", script];

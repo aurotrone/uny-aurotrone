@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import { capturePluginRegistration } from "o/plugin-sdk/plugin-test-runtime";
-import * as providerHttp from "o/plugin-sdk/provider-http-test-mocks";
-import type * as Video from "o/plugin-sdk/video-generation";
+import { capturePluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import * as providerHttp from "aurotrone/plugin-sdk/provider-http-test-mocks";
+import type * as Video from "aurotrone/plugin-sdk/video-generation";
 import { expect, it, vi } from "vitest";
 import plugin from "./index.js";
 

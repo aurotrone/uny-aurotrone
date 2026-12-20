@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import { AsyncContext } from "../shared/async-context.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
@@ -112,7 +112,7 @@ export function waitForAgentDatabaseWriteAdmission(
 export function waitForAgentInputAdmission(
   agentId: string,
   options: (
-    | { cfg: OConfig; storePath?: string }
+    | { cfg: AurotroneConfig; storePath?: string }
     | { cfg?: undefined; storePath: string }
   ) & {
     sessionKey?: string;

@@ -2,7 +2,7 @@ import type { IncomingMessage } from "node:http";
 import net from "node:net";
 import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
 import { resolveControlUiAllowedOrigins } from "../config/gateway-control-ui-origins.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { normalizeLowercaseStringSet } from "../shared/normalized-string-set.js";
 import { getHeader } from "./http-header-value.js";
 import {
@@ -16,7 +16,7 @@ import {
   normalizeHostHeader,
   resolveHostName,
 } from "./net.js";
-import { isOIdAuroOrigin } from "./o-id/auro-origin.js";
+import { isAurotroneIdAuroOrigin } from "./aurotrone-id/auro-origin.js";
 import type {
   GatewayWsBrowserOrigin,
   RemoteControlUiIngressContext,
@@ -24,10 +24,10 @@ import type {
 
 export function checkGatewayWsBrowserOrigin(
   origin: GatewayWsBrowserOrigin,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): OriginCheckResult {
-  if (origin.oIdTunnel === true && isOIdAuroOrigin(origin.origin)) {
-    return { ok: true, matchedBy: "o-id-auro" };
+  if (origin.aurotroneIdTunnel === true && isAurotroneIdAuroOrigin(origin.origin)) {
+    return { ok: true, matchedBy: "aurotrone-id-auro" };
   }
   return checkBrowserOrigin({
     ...origin,
@@ -45,7 +45,7 @@ type OriginCheckResult =
         | "host-header-fallback"
         | "private-same-origin"
         | "local-loopback"
-        | "o-id-auro";
+        | "aurotrone-id-auro";
     }
   | { ok: false; reason: string };
 
@@ -60,7 +60,7 @@ export type BrowserOriginPolicy = {
 
 export function resolveBrowserOriginPolicy(params: {
   req: IncomingMessage;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
 }): BrowserOriginPolicy {
   return {
     remoteControlUiIngress: getRemoteControlUiIngressContext(params.req),
@@ -161,7 +161,7 @@ export function checkBrowserOrigin(params: {
 
 export function resolveAcceptedBrowserOrigin(params: {
   req: IncomingMessage;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
 }): string | undefined {
   const policy = resolveBrowserOriginPolicy(params);
   const origin = policy.origin?.trim();

@@ -2,7 +2,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { testing as cliBackendsTesting } from "../agents/cli-backends.test-support.js";
 import type { CliBackendPlugin } from "../plugins/cli-backend.types.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 import { validateConfigObjectRawWithPlugins } from "./validation.js";
 
 const unsupportedBackend = {
@@ -21,7 +21,7 @@ const unsupportedBackend = {
 afterEach(() => cliBackendsTesting.resetDepsForTest());
 
 function validate(
-  config: OConfig,
+  config: AurotroneConfig,
   backends: readonly CliBackendPlugin[] = [unsupportedBackend],
   pluginMetadataSnapshot = createPluginMetadataSnapshotFixture(),
 ) {
@@ -40,8 +40,8 @@ function validate(
 }
 
 const withDefaults = (
-  defaults: NonNullable<NonNullable<OConfig["agents"]>["defaults"]>,
-  entries: NonNullable<OConfig["agents"]>["entries"] | false = { worker: {} },
+  defaults: NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>,
+  entries: NonNullable<AurotroneConfig["agents"]>["entries"] | false = { worker: {} },
 ) => ({ agents: { defaults, ...(entries ? { entries } : {}) } });
 const metadata = (
   plugin: NonNullable<Parameters<typeof createPluginMetadataSnapshotFixture>[0]>["plugins"][number],

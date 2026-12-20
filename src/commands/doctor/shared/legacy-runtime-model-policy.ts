@@ -7,7 +7,7 @@ import {
   materializeModelPolicyAllowlist,
 } from "../../../config/model-policy-allowlist-migration.js";
 import { parseModelPolicyWildcardRef } from "../../../config/model-policy-ref.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import type { DoctorMaintenancePending } from "../../doctor-maintenance-pending.js";
 import type { DoctorPrompter } from "../../doctor-prompter.js";
 import { isRecord } from "./legacy-config-record-shared.js";
@@ -89,7 +89,7 @@ function wildcardOffer(
   return { before, after: [...after] };
 }
 
-function collectModelAllowlistWildcardOffers(cfg: OConfig): ModelAllowlistWildcardOffer[] {
+function collectModelAllowlistWildcardOffers(cfg: AurotroneConfig): ModelAllowlistWildcardOffer[] {
   const modelKeys = new Set(
     Object.keys(cfg.agents?.defaults?.models ?? {})
       .map((key) => key.trim())
@@ -113,9 +113,9 @@ function collectModelAllowlistWildcardOffers(cfg: OConfig): ModelAllowlistWildca
 }
 
 function applyModelAllowlistWildcardOffers(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   offers: readonly ModelAllowlistWildcardOffer[],
-): OConfig {
+): AurotroneConfig {
   const agents = { ...cfg.agents };
   for (const { agentId, after } of offers) {
     if (agentId === undefined) {
@@ -135,7 +135,7 @@ function applyModelAllowlistWildcardOffers(
 }
 
 function collectPromptableModelAllowlistWildcardOffers(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   prompter: Pick<DoctorPrompter, "repairMode">;
 }) {
   const { repairMode } = params.prompter;
@@ -145,16 +145,16 @@ function collectPromptableModelAllowlistWildcardOffers(params: {
 }
 
 export function checkModelAllowlistWildcardsPending(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   prompter: Pick<DoctorPrompter, "repairMode">;
 }): DoctorMaintenancePending {
   return collectPromptableModelAllowlistWildcardOffers(params).length > 0 ? "work" : "none";
 }
 
 export async function maybeOfferModelAllowlistWildcards(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   prompter: DoctorPrompter;
-}): Promise<{ config: OConfig; changes: string[] }> {
+}): Promise<{ config: AurotroneConfig; changes: string[] }> {
   const unchanged = { config: params.cfg, changes: [] };
   const offers = collectPromptableModelAllowlistWildcardOffers(params);
   if (offers.length === 0) {

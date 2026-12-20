@@ -2,16 +2,16 @@ import {
   deferSqliteWorkerCommitReceipt,
   requestSqliteWorkerOperationAdmission,
 } from "../../infra/sqlite-worker-operation-admission.js";
-import { requireOStateDatabaseIdentity } from "../../state/o-state-db-cache.js";
+import { requireAurotroneStateDatabaseIdentity } from "../../state/aurotrone-state-db-cache.js";
 import {
-  runOStateWriteTransaction,
-  type OStateDatabase,
-} from "../../state/o-state-db.js";
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import type {
   WorkerOperationContext,
   WorkerOperationHandlers,
 } from "../../state/worker-operation-registry.js";
-import type { LegacyOIdMemberRoleImport } from "../o-id/member-source-role-import.js";
+import type { LegacyAurotroneIdMemberRoleImport } from "../aurotrone-id/member-source-role-import.js";
 import { importLegacyEnvironmentMemberSources } from "./member-source-role-import.worker.js";
 import { readWorkerPlacementsInDatabase } from "./placement-row-codec.js";
 import { createWorkerEnvironmentCommitAdmission } from "./store-commit-authority.js";
@@ -33,10 +33,10 @@ type Input<Name extends Method> = {
 } & (Name extends keyof WorkerEnvironmentMutationMethods
   ? { input: WorkerEnvironmentMutationInput<Name> }
   : Name extends "importLegacyMemberSources"
-    ? { input: LegacyOIdMemberRoleImport }
+    ? { input: LegacyAurotroneIdMemberRoleImport }
     : unknown);
 type MutationContext = {
-  db: OStateDatabase["db"];
+  db: AurotroneStateDatabase["db"];
   store: ReturnType<typeof createWorkerEnvironmentStoreKernel>;
   now: () => number;
   touch: (id: string) => void;
@@ -51,7 +51,7 @@ function mutation<Name extends Method, Result>(
     if (name === "importLegacyMemberSources") {
       requestSqliteWorkerOperationAdmission({ stage: "transaction", facts: undefined });
     }
-    return runOStateWriteTransaction(
+    return runAurotroneStateWriteTransaction(
       (transactionDatabase) => {
         const { db } = transactionDatabase;
         const now = () => input.nowMs ?? Date.now();
@@ -74,7 +74,7 @@ function mutation<Name extends Method, Result>(
           changed,
           publication: createWorkerEnvironmentReceipt(
             {
-              identity: requireOStateDatabaseIdentity({ db }).key,
+              identity: requireAurotroneStateDatabaseIdentity({ db }).key,
               incarnation: input.publicationIncarnation,
             },
             facts,

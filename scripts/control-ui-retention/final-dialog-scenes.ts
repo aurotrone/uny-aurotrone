@@ -20,7 +20,7 @@ import { baseScenario, type Scene } from "../control-ui-parity/scenarios.ts";
 const chat = {
   route: "chat",
   path: `/chat?session=${sessionKey}`,
-  ready: "o-chat-pane",
+  ready: "aurotrone-chat-pane",
 } as const;
 const plugin = {
   route: "plugin-settings",
@@ -31,7 +31,7 @@ const board = { route: "workboard", path: "/workboard", ready: ".workboard-card"
 const agentMemory = {
   route: "agents",
   path: "/settings/agents/main/memory",
-  ready: "o-agent-memory-panel",
+  ready: "aurotrone-agent-memory-panel",
 } as const;
 const skill = {
   name: "Calendar guide",
@@ -271,7 +271,7 @@ export const finalDialogScenes: Scene[] = [
     scenario: pluginScenario,
     prepare: async (page) => {
       await page.getByRole("button", { name: /Calendar guide/u }).click();
-      const modal = page.locator("o-file-preview-modal");
+      const modal = page.locator("aurotrone-file-preview-modal");
       await modal.locator('[data-path="SKILL.md"][aria-current="true"]').waitFor();
       await modal.getByRole("link", { name: "Configuration", exact: true }).click();
       await modal.locator('[data-path="references/config.md"][aria-current="true"]').waitFor();
@@ -356,7 +356,7 @@ export const finalDialogScenes: Scene[] = [
     prepare: async (page) => {
       await page.evaluate(
         (id) =>
-          window.oControlUi!.navigate("templates", {
+          window.aurotroneControlUi!.navigate("templates", {
             pathname: "/templates",
             search: `?draft=${id}&agent=main`,
             hash: "",
@@ -640,7 +640,7 @@ export const finalDialogScenes: Scene[] = [
         .locator('.chat-inline-approval [data-approval-id="retention-full-approval"]')
         .waitFor();
       await page.evaluate(() => window.dispatchEvent(new CustomEvent("aurotrone:approvals-open")));
-      const modal = page.locator("o-exec-approval o-modal-dialog");
+      const modal = page.locator("aurotrone-exec-approval aurotrone-modal-dialog");
       await modal.locator(".exec-approval-modal-stack").waitFor();
       await modal.getByText("echo synthetic full approval", { exact: true }).waitFor();
     },

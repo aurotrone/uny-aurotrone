@@ -1,13 +1,13 @@
 import { expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   captureActivePluginRegistrySnapshot,
   restoreActivePluginRegistrySnapshot,
   setActivePluginRegistry,
 } from "../plugins/runtime.js";
 import { createOutboundTestPlugin, createTestRegistry } from "../test-utils/channel-plugins.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { resolveCronDeliveryPlan } from "./delivery-plan.js";
 import { dispatchCronDelivery } from "./isolated-agent/delivery-dispatch.js";
 import { makeBaseParams } from "./isolated-agent/delivery-dispatch.test-fixtures.js";
@@ -46,8 +46,8 @@ it.each([
     replacementStart?: string,
     paused?: boolean | "before-due",
   ) =>
-    withOTestState(
-      { layout: "state-only", prefix: "o-cron-manual-delivery-" },
+    withAurotroneTestState(
+      { layout: "state-only", prefix: "aurotrone-cron-manual-delivery-" },
       async (state) => {
         const registry = captureActivePluginRegistrySnapshot();
         const sendText = vi.fn(async () => ({ channel: "telegram", messageId: "fresh-result" }));
@@ -60,7 +60,7 @@ it.each([
         );
         let now = clearTime ? Date.parse("2026-03-18T02:00:00Z") : Date.now() - FOUR_HOURS_MS;
         let idle = !clearTime;
-        const cfg: OConfig = {
+        const cfg: AurotroneConfig = {
           agents: { entries: { main: { workspace: state.workspaceDir } } },
         };
         await state.writeConfig(cfg);

@@ -79,7 +79,7 @@ export function isOpenAIResponsesApi(api: string | null | undefined): boolean {
 }
 
 function isPlatformResponsesApi(api: string | undefined): boolean {
-  return api === "openai-responses" || api === "o-openai-responses-transport";
+  return api === "openai-responses" || api === "aurotrone-openai-responses-transport";
 }
 
 export function resolveOpenAIResponsesProfileCachePolicy(
@@ -147,12 +147,12 @@ function resolveOpenAIResponsesPayloadCapabilities(model: OpenAIResponsesPayload
       (isOpenAIProvider && platformResponses) ||
       (isOpenAIProvider &&
         (api === "openai-chatgpt-responses" ||
-          api === "o-openai-chatgpt-responses-transport") &&
+          api === "aurotrone-openai-chatgpt-responses-transport") &&
         endpointClass === "openai"),
     allowsResponsesStore:
       supportsResponsesStoreField &&
       api !== "openai-chatgpt-responses" &&
-      api !== "o-openai-chatgpt-responses-transport" &&
+      api !== "aurotrone-openai-chatgpt-responses-transport" &&
       provider !== undefined &&
       OPENAI_RESPONSES_PROVIDERS.has(provider) &&
       usesKnownNativeOpenAIEndpoint,

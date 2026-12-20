@@ -2,7 +2,7 @@ import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/
 import { shouldHandleTextCommands } from "../auto-reply/commands-text-routing.js";
 import { isRestartEnabled } from "../config/commands.flags.js";
 import { resolveNativeCommandsEnabled } from "../config/commands.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { classifyAgentToolSource } from "../plugins/tool-metadata.js";
 import { describeSystemAgentConfigConflict } from "../system-agent/setup-config-snapshot.js";
 import type { PreparedTtsPreferences } from "../tts/tts-preferences.js";
@@ -14,7 +14,7 @@ import { buildAgentSystemPrompt, buildAgentSystemPromptParts } from "./system-pr
 import { resolveEffectiveToolFsWorkspaceOnly } from "./tool-fs-policy.js";
 
 type ConfiguredAgentSystemPromptParams = Parameters<typeof buildAgentSystemPrompt>[0] & {
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentId?: string;
   prepareSessionProjectGuidance?: () => Promise<string | undefined>;
   preparedTtsPreferences?: PreparedTtsPreferences;
@@ -83,7 +83,7 @@ async function resolveConfiguredRenderParams(
   }
   return {
     ...renderParams,
-    AurotroneSetupIssue: describeSystemAgentConfigConflict(config),
+    openAuroSetupIssue: describeSystemAgentConfigConflict(config),
     restartCommandsEnabled: isRestartEnabled(config),
     reasoningCommandsEnabled:
       shouldHandleTextCommands({ cfg: config, surface: channel }) ||

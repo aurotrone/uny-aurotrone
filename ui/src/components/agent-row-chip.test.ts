@@ -64,7 +64,7 @@ it("updates a mounted chip when the identity owner publishes", async () => {
     () => createComponent(AgentRowChip, { agentId: "research" }),
     true,
   );
-  const chip = container.querySelector("o-agent-row-chip");
+  const chip = container.querySelector("aurotrone-agent-row-chip");
   expect(container.querySelector(".agent-row-chip__name")?.textContent).toBe("research");
   await identities!.ensure(["research"]);
   await waitForSolid(() => {
@@ -73,7 +73,7 @@ it("updates a mounted chip when the identity owner publishes", async () => {
       dataset: { avatar: "🧪" },
     });
   });
-  expect(container.querySelector("o-agent-row-chip")).toBe(chip);
+  expect(container.querySelector("aurotrone-agent-row-chip")).toBe(chip);
 });
 
 it("leaves retained chip DOM untouched when only the parent's loading state changes", () => {

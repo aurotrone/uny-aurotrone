@@ -5,7 +5,7 @@ import {
 } from "../agents/auth-profiles/order.js";
 import { resolveEnvApiKey, resolveUsableCustomProviderApiKey } from "../agents/model-auth.js";
 import { resolveProviderDisplayName } from "../agents/provider-display-name.js";
-import { getRuntimeConfig, type OConfig } from "../config/config.js";
+import { getRuntimeConfig, type AurotroneConfig } from "../config/config.js";
 import {
   listProviderUsagePluginDescriptors,
   resolveProviderUsageSnapshotWithPlugin,
@@ -37,7 +37,7 @@ export async function loadProviderUsageSummary(
     authStore?: AuthProfileStore;
     agentDir?: string;
     workspaceDir?: string;
-    config?: OConfig;
+    config?: AurotroneConfig;
     env?: NodeJS.ProcessEnv;
   } = {},
 ): Promise<UsageSummary> {

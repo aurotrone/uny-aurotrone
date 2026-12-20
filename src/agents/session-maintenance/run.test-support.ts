@@ -9,8 +9,8 @@ import { getAgentEventLifecycleGeneration } from "../../infra/agent-events.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import { withPluginRuntimeGatewayRequestScope } from "../../plugins/runtime/gateway-request-scope.js";
 import type { ReplyOperation } from "../../sessions/session-controller.contracts.js";
-import { closeOAgentDatabaseByPathAsync } from "../../state/o-agent-db-lifecycle.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
+import { closeAurotroneAgentDatabaseByPathAsync } from "../../state/aurotrone-agent-db-lifecycle.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { scheduleSessionMaintenance } from "./run.js";
 
 export const memory = {
@@ -22,11 +22,11 @@ beforeEach(() => {
 });
 
 export async function setup(env: NodeJS.ProcessEnv, sessionId: string) {
-  const database = openOAgentDatabase({ agentId: "main", env });
+  const database = openAurotroneAgentDatabase({ agentId: "main", env });
   const sessionKey = `agent:main:${sessionId}`;
   const entry = { sessionId, lifecycleRevision: "initial", updatedAt: 1 };
   writeSessionEntry(database, sessionKey, entry);
-  await closeOAgentDatabaseByPathAsync(database.path);
+  await closeAurotroneAgentDatabaseByPathAsync(database.path);
   const scope = { agentId: "main", sessionKey, sessionId, storePath: database.path };
   const input = {
     prepared: { cfg: {}, sessionKey, storePath: database.path, timeoutMs: 60_000 },

@@ -1,5 +1,5 @@
 import { readSessionEntriesFromStoreInWorker } from "../config/sessions/session-entry-read-runtime.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { MentionSharingTarget } from "./human-mention-policy.js";
 import { formatMentionSessionTitle } from "./mention-inbox-presentation.js";
 import { mentionTargetKey, type StoredMention } from "./mention-inbox-projection.js";
@@ -16,7 +16,7 @@ type PreparedTarget = {
 };
 
 export function createMentionTargetCache(params: {
-  getRuntimeConfig: () => OConfig;
+  getRuntimeConfig: () => AurotroneConfig;
   readItems: () => Iterable<StoredMention>;
 }) {
   const connectedTargets = new Map<string, PreparedTarget>();

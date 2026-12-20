@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { createDeferred, withinTest } from "../../../../test/helpers/promise.js";
 import { resolveStateDir } from "../../../config/paths.js";
 import { replaceSessionEntry } from "../../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import * as agentEvents from "../../../infra/agent-events.js";
 import {
   rotateAgentEventLifecycleGeneration,
@@ -19,7 +19,7 @@ import {
 } from "../../../process/gateway-work-admission.js";
 import { chatRef } from "../../../sessions/chat-ref.js";
 import { AsyncWorkScope } from "../../../shared/async-work-scope.js";
-import * as databaseLifecycle from "../../../state/o-state-db-cache.js";
+import * as databaseLifecycle from "../../../state/aurotrone-state-db-cache.js";
 import { AGENT_RUN_TERMINAL_RETRY_GRACE_MS } from "../../agent-run-terminal-outcome.js";
 import { runSpawnPipeline } from "../../spawn-pipeline.js";
 import { bindLateExecCompletion } from "./subagent-late-exec-completion.js";
@@ -138,7 +138,7 @@ it.each(["main", "research"] as const)(
           entries: { main: {}, research: {} },
           defaults: { sessionStore: { agentId: configuredStoreOwner } },
         },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
       f.options.getRuntimeConfig = () => cfg;
       f.registration.childSessionKey = "global";
       f.registration.childAgentId = "research";
@@ -555,7 +555,7 @@ it.each(["abort", "drain", "replacement", "database retirement"] as const)(
             row.killIntent = undefined;
           });
         } else {
-          await databaseLifecycle.closeOStateDatabaseAsync();
+          await databaseLifecycle.closeAurotroneStateDatabaseAsync();
         }
         if (retirement === "replacement") {
           await settlement;

@@ -25,8 +25,8 @@ async function fixture({
 }) {
   const root = await fs.realpath(dirs.make("update-backup-space-"));
   const stateDir = path.join(root, "state");
-  const shared = path.join(stateDir, "state/o.sqlite");
-  const agent = path.join(stateDir, "agents/main/agent/o-agent.sqlite");
+  const shared = path.join(stateDir, "state/aurotrone.sqlite");
+  const agent = path.join(stateDir, "agents/main/agent/aurotrone-agent.sqlite");
   const backupRoot = path.join(root, "backup");
   const stagingRoot = path.join(root, "scratch");
   const directory = `${backupRoot}.databases`;

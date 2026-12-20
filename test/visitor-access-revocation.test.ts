@@ -13,19 +13,19 @@ import { createRuntimeTestRegistry } from "../src/plugins/registry-runtime.test-
 import { withPluginRuntimeGatewayRequestScope } from "../src/plugins/runtime/gateway-request-scope.js";
 import { createPluginRuntime } from "../src/plugins/runtime/index.js";
 import { createPluginRecord } from "../src/plugins/status.test-helpers.js";
-import { closeOStateDatabaseForTest } from "../src/state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../src/state/aurotrone-state-db.js";
 import {
   linkEmail,
   mergeProfiles,
   syncGitHubIdentity,
 } from "../src/state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../src/state/user-profiles.js";
-import { withOTestState } from "../src/test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../src/test-utils/aurotrone-test-state.js";
 
 afterEach(() => {
   closeVisitorFixtures();
   vi.restoreAllMocks();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
 });
 
 it.each([
@@ -35,7 +35,7 @@ it.each([
   ["numeric profile merge", "provider dispatch"],
 ] as const)("refuses a %s before %s", async (mutation, boundary) => {
   const committing = boundary === "grant commit";
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     vi.spyOn(Date, "now").mockReturnValue(NOW);
     const gateway = await createFixture("operator.read");
     const registry = createRequestGatewayMethodRegistry();

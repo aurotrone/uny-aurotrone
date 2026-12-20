@@ -12,12 +12,12 @@ import {
 import { acquireGatewayTestClient } from "../../test/helpers/gateway-client.js";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../test/helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../test/helpers/aurotrone-test-instance.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { runQaGatewayTestFixture } from "../../test/helpers/qa-gateway-test-lifetime.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { buildOpenAiResponsesTestModel } from "./test-openai-responses-model.js";
 
 const PROVIDERS = ["route-proof-stable", "route-proof-dynamic"] as const;
@@ -46,7 +46,7 @@ async function writeProviderProbe(pluginDir: string, signal: AbortSignal) {
     aurotrone: { extensions: ["./index.js"] },
     peerDependencies: { aurotrone: ">=2026.1.1" },
   });
-  await write("o.plugin.json", {
+  await write("aurotrone.plugin.json", {
     id: PLUGIN_ID,
     providers: PROVIDERS,
     activation: { onStartup: true },
@@ -55,7 +55,7 @@ async function writeProviderProbe(pluginDir: string, signal: AbortSignal) {
   await write(
     "index.js",
     `
-const counts = globalThis[Symbol.for("o.test.routeModelCounts")] ??= {};
+const counts = globalThis[Symbol.for("aurotrone.test.routeModelCounts")] ??= {};
 function resolve(ctx, phase) {
   const key = ctx.provider + "/" + ctx.modelId;
   const count = counts[key] ??= { resolve: 0, prepare: 0 };
@@ -131,7 +131,7 @@ it(
         },
       );
     });
-    let instance: OTestInstance | undefined;
+    let instance: AurotroneTestInstance | undefined;
     let client: Awaited<ReturnType<typeof acquireGatewayTestClient>> | undefined;
     let providerListening = false;
     await runQaGatewayTestFixture(
@@ -150,7 +150,7 @@ it(
         if (!address || typeof address === "string") {
           throw new Error("Synthetic provider has no port");
         }
-        instance = await createOTestInstance({
+        instance = await createAurotroneTestInstance({
           name: "route-model-reuse",
           cwd: repoRoot,
           signal,
@@ -219,7 +219,7 @@ it(
             slots: { memory: "none" },
           },
           tools: { profile: "minimal" },
-        } satisfies OConfig;
+        } satisfies AurotroneConfig;
         await gateway.state.writeConfig(cfg);
         signal.throwIfAborted();
         await gateway.state.writeAuthProfiles(

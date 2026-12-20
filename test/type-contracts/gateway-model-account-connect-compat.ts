@@ -1,6 +1,6 @@
-import type { GatewayRequestHandlerOptions as CoreHandler } from "o/plugin-sdk/core";
-import type { GatewayRequestHandlerOptions as RuntimeHandler } from "o/plugin-sdk/gateway-runtime";
-import type { getPluginRuntimeGatewayRequestScope } from "o/plugin-sdk/plugin-runtime";
+import type { GatewayRequestHandlerOptions as CoreHandler } from "aurotrone/plugin-sdk/core";
+import type { GatewayRequestHandlerOptions as RuntimeHandler } from "aurotrone/plugin-sdk/gateway-runtime";
+import type { getPluginRuntimeGatewayRequestScope } from "aurotrone/plugin-sdk/plugin-runtime";
 import { expectTypeOf } from "vitest";
 import type {
   UsersAuthConnectStatusResult,

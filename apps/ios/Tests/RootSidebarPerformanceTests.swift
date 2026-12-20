@@ -1,5 +1,5 @@
 import Observation
-import OChatUI
+import AurotroneChatUI
 import Testing
 import UIKit
 @testable import Aurotrone
@@ -18,7 +18,7 @@ struct RootSidebarPerformanceTests {
         func roster(_ keys: [String]) throws -> ChatSessionRosterSnapshot {
             let data = try JSONSerialization.data(withJSONObject: keys.map { ["key": $0] })
             return try ChatSessionRosterSnapshot(
-                sessions: JSONDecoder().decode([OChatSessionEntry].self, from: data), isCached: false)
+                sessions: JSONDecoder().decode([AurotroneChatSessionEntry].self, from: data), isCached: false)
         }
         let first = try roster(["agent:one:main", "agent:two:main"])
         model.applyRoster(first)
@@ -38,14 +38,14 @@ struct RootSidebarPerformanceTests {
     }
 
     @Test func `font cache follows content size changes and restores prior metrics`() throws {
-        defer { OType.installUIKitAppearance() }
+        defer { AurotroneType.installUIKitAppearance() }
         let window = UIWindow()
         let navigationBar = UINavigationBar()
         window.addSubview(navigationBar)
         func titleFont(_ category: UIContentSizeCategory) throws -> UIFont {
             var font: UIFont?
             UITraitCollection(preferredContentSizeCategory: category).performAsCurrent {
-                OType.refreshUIKitAppearance(in: [window])
+                AurotroneType.refreshUIKitAppearance(in: [window])
                 font = navigationBar.titleTextAttributes?[.font] as? UIFont
             }
             return try #require(font)

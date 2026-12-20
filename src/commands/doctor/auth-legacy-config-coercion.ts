@@ -9,7 +9,7 @@ import {
 } from "../../agents/auth-profiles/legacy-flat-credential.js";
 import type { AuthProfileCredential, AuthProfileStore } from "../../agents/auth-profiles/types.js";
 import { splitTrailingAuthProfile } from "../../agents/model-ref-profile.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { coerceSecretRef } from "../../config/types.secrets.js";
 import { isBlockedObjectKey } from "../../infra/prototype-keys.js";
 
@@ -33,7 +33,7 @@ function extractProviderFromModelRef(modelRef: string): string | undefined {
 }
 
 function collectLegacyConfigAuthProfileProviderHints(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): ReadonlyMap<string, string | null> {
   const hints = new Map<string, string | null>();
   const addHint = (profileId: string, provider: string): void => {
@@ -159,7 +159,7 @@ function inferLegacyConfigAuthProfileMode(
   return undefined;
 }
 
-export function coerceLegacyConfigAuthProfileStore(cfg: OConfig): AuthProfileStore | null {
+export function coerceLegacyConfigAuthProfileStore(cfg: AurotroneConfig): AuthProfileStore | null {
   const cfgRecord: Record<string, unknown> = cfg;
   const auth = isRecord(cfgRecord.auth) ? cfgRecord.auth : null;
   const profiles = auth && isRecord(auth.profiles) ? auth.profiles : null;

@@ -15,7 +15,7 @@ import {
   getRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/io.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { getDatabaseEngineSelection } from "../infra/database-engine/context.js";
 import { resetDatabaseEngineSelectionForTest } from "../infra/database-engine/context.test-support.js";
 import { withEnvAsync } from "../test-utils/env.js";
@@ -45,8 +45,8 @@ function successResult(text = "done") {
 }
 
 async function writeSeed(
-  body: string | OConfig,
-  root = tempDirs.make("o-agent-exec-"),
+  body: string | AurotroneConfig,
+  root = tempDirs.make("aurotrone-agent-exec-"),
 ) {
   const config = path.join(root, "aurotrone.json");
   await fs.writeFile(config, typeof body === "string" ? body : JSON.stringify(body));
@@ -138,8 +138,8 @@ describe("agent exec command composition", () => {
   it.each(["ambient", "pinned", "temporary", "isolated"])(
     "selects run storage before agent execution (%s)",
     async (mode) => {
-      const root = tempDirs.make("o-agent-exec-storage-");
-      const base: OConfig = {
+      const root = tempDirs.make("aurotrone-agent-exec-storage-");
+      const base: AurotroneConfig = {
         database: {
           families: { state: { engine: "postgres" }, agent: { engine: "postgres" } },
           postgres: {
@@ -182,7 +182,7 @@ describe("agent exec command composition", () => {
   it.each(["ambient", "pinned"])(
     "overlays the %s config for one run without replacing inherited settings",
     async (mode) => {
-      const root = tempDirs.make("o-agent-exec-override-");
+      const root = tempDirs.make("aurotrone-agent-exec-override-");
       const alpha = { model: "custom/model-a", workspace: "/original", skills: ["one"] };
       const openai = {
         baseUrl: "https://example.invalid",
@@ -197,7 +197,7 @@ describe("agent exec command composition", () => {
         },
         models: { providers: { openai } },
         tools: { deny: ["browser"], codeMode },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
       const original = JSON.stringify(base);
       const configPath = await writeSeed(original, root);
       if (mode === "ambient") {
@@ -366,13 +366,13 @@ describe("agent exec command composition", () => {
   });
 
   it("keeps operator-installed plugins hidden under --isolated", async () => {
-    const operatorStateDir = tempDirs.make("o-agent-exec-plugin-isolated-");
+    const operatorStateDir = tempDirs.make("aurotrone-agent-exec-plugin-isolated-");
     await withEnvAsync({ AUROTRONE_STATE_DIR: operatorStateDir }, async () => {
       await runSuccessfulExec({ isolated: true }, async () => {
         const { resolveDefaultPluginExtensionsDir } = await import("../plugins/install-paths.js");
         const extensionsDir = resolveDefaultPluginExtensionsDir();
         expect(extensionsDir).not.toBe(path.join(operatorStateDir, "extensions"));
-        expect(path.basename(path.dirname(extensionsDir))).toMatch(/^o-agent-exec-/u);
+        expect(path.basename(path.dirname(extensionsDir))).toMatch(/^aurotrone-agent-exec-/u);
       });
     });
   });
@@ -489,11 +489,11 @@ describe("agent exec command composition", () => {
 
 describe("agent exec base config resolution", () => {
   it.each(["ambient", "pinned"])("loads %s config without opening state", async (mode) => {
-    const root = tempDirs.make("o-agent-exec-config-only-");
+    const root = tempDirs.make("aurotrone-agent-exec-config-only-");
     const config = await writeSeed({ plugins: { enabled: false } }, root);
     await withEnvAsync({ AUROTRONE_STATE_DIR: root, AUROTRONE_CONFIG_PATH: config }, async () => {
       await resolveExecBaseConfig(mode === "pinned" ? { config } : {});
-      await expect(fs.stat(path.join(root, "state", "o.sqlite"))).rejects.toMatchObject({
+      await expect(fs.stat(path.join(root, "state", "aurotrone.sqlite"))).rejects.toMatchObject({
         code: "ENOENT",
       });
     });
@@ -526,7 +526,7 @@ describe("agent exec base config resolution", () => {
   });
 
   it("rejects a missing or invalid pinned config instead of falling back", async () => {
-    const missing = path.join(tempDirs.make("o-agent-exec-seed-"), "absent.json");
+    const missing = path.join(tempDirs.make("aurotrone-agent-exec-seed-"), "absent.json");
     await expect(resolveExecBaseConfig({ config: missing })).rejects.toThrow(
       "--config file not found",
     );

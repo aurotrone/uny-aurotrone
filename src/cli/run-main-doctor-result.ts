@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { resolveOCliInvocation } from "../../cli-invocation.mjs";
+import { resolveAurotroneCliInvocation } from "../../cli-invocation.mjs";
 import { scrubDoctorErrorMessage } from "../flows/doctor-error-message.js";
-import { resolveOPackageRoot } from "../infra/o-root.js";
+import { resolveAurotronePackageRoot } from "../infra/aurotrone-root.js";
 import {
   consumeUpdatePostInstallDoctorResult,
   createUpdatePostInstallDoctorResultPath,
@@ -22,7 +22,7 @@ export async function tryRunDoctorResultBridge(argv: string[]): Promise<boolean>
   if (process.env[UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH_ENV]?.trim() !== "-") {
     return false;
   }
-  const root = await resolveOPackageRoot({
+  const root = await resolveAurotronePackageRoot({
     moduleUrl: import.meta.url,
     argv1: argv[1],
     cwd: process.cwd(),
@@ -46,7 +46,7 @@ export async function tryRunDoctorResultBridge(argv: string[]): Promise<boolean>
   let exitCode = 1;
   let failed = false;
   try {
-    const invocation = resolveOCliInvocation({ entryPath: argv[1], args: argv.slice(2) });
+    const invocation = resolveAurotroneCliInvocation({ entryPath: argv[1], args: argv.slice(2) });
     worker = runUpdateDoctorProcess(
       { root, runId: randomUUID(), onProcessSettlement: (step) => (settlement = step) },
       [invocation.command, ...invocation.args],

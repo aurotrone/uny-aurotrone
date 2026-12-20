@@ -9,7 +9,7 @@ export type SandboxInputStager = (params: {
   assertCurrent: () => void;
 }) => Promise<string>;
 
-const INPUT_STAGER = Symbol.for("o.sandboxInputStager");
+const INPUT_STAGER = Symbol.for("aurotrone.sandboxInputStager");
 type InputStagingBridge = SandboxFsBridge & { [INPUT_STAGER]?: SandboxInputStager };
 
 export function bindSandboxInputStager(bridge: SandboxFsBridge, stage: SandboxInputStager): void {

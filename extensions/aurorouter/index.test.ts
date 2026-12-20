@@ -1,9 +1,9 @@
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import { createAssistantMessageEventStream, streamSimple } from "o/plugin-sdk/llm";
-import { registerSingleProviderPlugin } from "o/plugin-sdk/plugin-test-runtime";
-import { clearLiveCatalogCacheForTests } from "o/plugin-sdk/provider-catalog-live-runtime";
-import type { ProviderCatalogContext } from "o/plugin-sdk/provider-catalog-shared";
-import { omitNullRequestHeaders } from "o/plugin-sdk/provider-request-headers";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import { createAssistantMessageEventStream, streamSimple } from "aurotrone/plugin-sdk/llm";
+import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { clearLiveCatalogCacheForTests } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import type { ProviderCatalogContext } from "aurotrone/plugin-sdk/provider-catalog-shared";
+import { omitNullRequestHeaders } from "aurotrone/plugin-sdk/provider-request-headers";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const providerAuthRuntimeMocks = vi.hoisted(() => ({
@@ -14,7 +14,7 @@ const providerAuthRuntimeMocks = vi.hoisted(() => ({
       : false,
 }));
 
-vi.mock("o/plugin-sdk/provider-auth-runtime", () => providerAuthRuntimeMocks);
+vi.mock("aurotrone/plugin-sdk/provider-auth-runtime", () => providerAuthRuntimeMocks);
 
 import plugin from "./index.js";
 
@@ -403,12 +403,12 @@ describe("AuroRouter plugin", () => {
         requestId: `${longRunId}:model:1`,
         sessionId: `session-${"x".repeat(300)}`,
       },
-      { "x-aurorouter-client": "managed-o", "X-AuroRouter-Project-Id": "fakeco" },
+      { "x-aurorouter-client": "managed-aurotrone", "X-AuroRouter-Project-Id": "fakeco" },
     );
     const second = captureHeaders("main", { requestId: `${longRunId}:model:2` });
     const third = captureHeaders("main", { requestId: "turn-😀:model:3" });
     expect(first).toMatchObject({
-      "x-aurorouter-client": "managed-o",
+      "x-aurorouter-client": "managed-aurotrone",
       "X-AuroRouter-Agent-Id": "main",
       "X-AuroRouter-Project-Id": "fakeco",
       Authorization: "Bearer runtime-proxy-key",
@@ -541,7 +541,7 @@ describe("AuroRouter plugin", () => {
       id: "openai/gpt-5.5",
       provider: "aurorouter",
       api: "openai-responses",
-      baseUrl: "https://aurorouter.o.ai/v1",
+      baseUrl: "https://aurorouter.aurotrone.ai/v1",
     });
     expect(providerAuthRuntimeMocks.resolveApiKeyForProvider).toHaveBeenCalledWith(SCOPED_AUTH);
     providerAuthRuntimeMocks.resolveApiKeyForProvider.mockResolvedValue(undefined);
@@ -577,9 +577,9 @@ describe("AuroRouter plugin", () => {
       );
       expect(await prepare()).toMatchObject({
         input: ["text"],
-        [Symbol.for("o.internal.endpoint-input.v1")]: {
+        [Symbol.for("aurotrone.internal.endpoint-input.v1")]: {
           api: "openai-responses",
-          baseUrl: "https://aurorouter.o.ai/v1",
+          baseUrl: "https://aurorouter.aurotrone.ai/v1",
           modalities: input,
         },
       });
@@ -612,7 +612,7 @@ describe("AuroRouter plugin", () => {
       } as never);
       expect(other).toBeUndefined();
       expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
-        "https://aurorouter.o.ai/v1/catalog",
+        "https://aurorouter.aurotrone.ai/v1/catalog",
         "https://other.example/v1/catalog",
       ]);
     } finally {

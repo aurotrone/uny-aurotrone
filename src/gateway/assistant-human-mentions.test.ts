@@ -4,7 +4,7 @@ import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { withPluginRuntimeGatewayRequestScope } from "../plugins/runtime/gateway-request-scope.js";
 import { createPluginRuntime } from "../plugins/runtime/index.js";
 import { createPluginRecord } from "../plugins/status.test-helpers.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { setDisplayName } from "../state/user-profile-writes.worker.js";
 import { injectAssistantMessageWithHumanMentions } from "./assistant-human-mentions.js";
 import { SESSION_ID, SESSION_KEY, withMentionInbox } from "./mention-inbox.test-support.js";
@@ -73,7 +73,7 @@ it("records one Inbox mention and involvement for a Gateway-authored assistant m
       "chat",
       expect.objectContaining({
         message: expect.objectContaining({
-          __o: { humanMentions: [{ profileId: f.bob.id, start: 9, end: 13 }] },
+          __aurotrone: { humanMentions: [{ profileId: f.bob.id, start: 9, end: 13 }] },
         }),
       }),
       expect.anything(),
@@ -82,7 +82,7 @@ it("records one Inbox mention and involvement for a Gateway-authored assistant m
       {
         role: "assistant",
         content: [{ type: "text", text }],
-        __o: { humanMentions: [{ profileId: f.bob.id, start: 9, end: 13 }] },
+        __aurotrone: { humanMentions: [{ profileId: f.bob.id, start: 9, end: 13 }] },
       },
     ]);
     const items = await f.items();
@@ -196,7 +196,7 @@ function pageSender(f: Fixture) {
 it("reports a rejected Inbox write and recovers the committed page notification", () =>
   withMentionInbox(async (f) => {
     const notify = pageSender(f);
-    const { db } = openOStateDatabase();
+    const { db } = openAurotroneStateDatabase();
     db.exec(`CREATE TRIGGER reject_page BEFORE INSERT ON config_machine_state
       WHEN NEW.state_key LIKE 'notifications.mentions.%'
       BEGIN SELECT RAISE(ABORT, 'synthetic mention write failure'); END`);
@@ -240,7 +240,7 @@ it("normalizes the page notification and its mention range together", () =>
     expect(await assistantRows()).toMatchObject([
       {
         content: [{ type: "text", text }],
-        __o: { humanMentions: [{ profileId: f.bob.id, start: 0, end: 5 }] },
+        __aurotrone: { humanMentions: [{ profileId: f.bob.id, start: 0, end: 5 }] },
       },
     ]);
     expect(await f.items()).toMatchObject([{ excerpt: text }]);

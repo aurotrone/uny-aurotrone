@@ -14,9 +14,9 @@ import { resetLogger, setLoggerOverride } from "../logging/logger.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { getFreePort } from "../test-utils/ports.js";
 import { GatewayClient } from "./client.js";
 import { startGatewayServer } from "./server.js";
@@ -24,7 +24,7 @@ import { startGatewayServer } from "./server.js";
 const TOKEN = "labs-hot-reload-synthetic-token";
 const PLUGIN_ID = "labs-browser-fixture";
 const RFB_VERSION = "RFB 003.008\n";
-let state: OTestState | undefined;
+let state: AurotroneTestState | undefined;
 let server: Awaited<ReturnType<typeof startGatewayServer>> | undefined;
 let client: GatewayClient | undefined;
 let rfbServer: net.Server | undefined;
@@ -66,7 +66,7 @@ afterEach(async () => {
 });
 
 it("hot-applies Labs and the native UI opt-out through config.patch without restarting", async () => {
-  state = await createOTestState({
+  state = await createAurotroneTestState({
     label: "labs-hot-reload",
     env: {
       AUROTRONE_GATEWAY_TOKEN: undefined,
@@ -106,7 +106,7 @@ it("hot-applies Labs and the native UI opt-out through config.patch without rest
     type: "commonjs",
     aurotrone: { extensions: ["./index.js"] },
   });
-  await state.writeJson(`fixtures/${PLUGIN_ID}/o.plugin.json`, {
+  await state.writeJson(`fixtures/${PLUGIN_ID}/aurotrone.plugin.json`, {
     id: PLUGIN_ID,
     name: "Labs browser fixture",
     activation: { onStartup: true },

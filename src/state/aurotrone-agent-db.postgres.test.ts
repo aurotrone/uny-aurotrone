@@ -35,20 +35,20 @@ import { migrateHistoricalTranscriptDirectives } from "../infra/state-migrations
 import { readUpdateDatabaseGenerationsIsolated } from "../infra/update-candidate-state.js";
 import { createNonExitingRuntime } from "../runtime.js";
 import { readOpenVoiceSessions } from "../talk/client-voice-session-lookup.worker.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION as schemaVersion } from "./o-agent-db-contract.js";
-import { agentEngineSchema } from "./o-agent-db-engine.js";
-import { resolveOAgentSqlitePath } from "./o-agent-db.paths.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION as schemaVersion } from "./aurotrone-agent-db-contract.js";
+import { agentEngineSchema } from "./aurotrone-agent-db-engine.js";
+import { resolveAurotroneAgentSqlitePath } from "./aurotrone-agent-db.paths.js";
 import {
   createDatabaseOpener,
   expectAnchorOnly,
   loadOwners,
-} from "./o-agent-db.postgres.test-support.js";
+} from "./aurotrone-agent-db.postgres.test-support.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-  repairOStateDatabaseIndexesForDoctor,
-} from "./o-state-db.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+  repairAurotroneStateDatabaseIndexesForDoctor,
+} from "./aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
 
 const closeReceipts = vi.hoisted(() => vi.fn());
 vi.mock("../logging/subsystem.js", async (importOriginal) => {
@@ -62,7 +62,7 @@ vi.mock("../logging/subsystem.js", async (importOriginal) => {
   };
 });
 
-const configured: unknown = getEnvironmentData("o.test.workboard.connection");
+const configured: unknown = getEnvironmentData("aurotrone.test.workboard.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const prefix = `agenttest_${randomUUID().replaceAll("-", "").slice(0, 12)}`;
 let root: string;
@@ -85,7 +85,7 @@ async function createSession(sessionId: string, agentId = "actor", key = session
 }
 
 const closeDatabase = (databasePath: string) =>
-  admit(() => owners.closeOAgentDatabaseByPath(databasePath));
+  admit(() => owners.closeAurotroneAgentDatabaseByPath(databasePath));
 
 function exportFts(database: { db: EngineConnection }, sessionId: string) {
   return Array.from(
@@ -118,13 +118,13 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
             { agentId: "main" },
             { agentId: "actor" },
             { agentId: "migration" },
-            { agentId: "alternate", path: path.join(root, "explicit", "o-agent.sqlite") },
+            { agentId: "alternate", path: path.join(root, "explicit", "aurotrone-agent.sqlite") },
             { agentId: "wrong-owner", path: path.join(root, "wrong-owner", "agent.sqlite") },
             { agentId: "drift", path: path.join(root, "drift", "agent.sqlite") },
           ]) {
-            const database = owners.getOAgentDatabaseIfOpen(options);
+            const database = owners.getAurotroneAgentDatabaseIfOpen(options);
             if (database) {
-              owners.closeOAgentDatabaseByPath(database.path);
+              owners.closeAurotroneAgentDatabaseByPath(database.path);
             }
           }
         });
@@ -260,13 +260,13 @@ describe.skipIf(!connection)("PostgreSQL agent database owner", () => {
   it("closes default and explicit stores with paired handles and a PostgreSQL receipt", async () => {
     for (const options of [
       { agentId: "main" },
-      { agentId: "alternate", path: path.join(root, "explicit", "o-agent.sqlite") },
+      { agentId: "alternate", path: path.join(root, "explicit", "aurotrone-agent.sqlite") },
     ]) {
       const database = openDatabase(options);
       assert(isPostgresSqlConnection(database.db));
       const anchor = database.db.anchor;
       closeReceipts.mockClear();
-      expect(await owners.closeOAgentDatabaseByPathAsync(database.path)).toBe(true);
+      expect(await owners.closeAurotroneAgentDatabaseByPathAsync(database.path)).toBe(true);
       expect([database.db.isOpen, anchor.isOpen]).toEqual([false, false]);
       expect(closeReceipts).toHaveBeenCalledWith(
         `agent database clean-close receipt: postgres-closed; agent=${options.agentId}`,
@@ -279,7 +279,7 @@ describe.skipIf(!connection)("PostgreSQL agent database owner", () => {
     await createSession("readonly-reuse");
     const backend = () =>
       admit(() => {
-        const opened = owners.openOAgentDatabaseReadOnly({ agentId: "actor" });
+        const opened = owners.openAurotroneAgentDatabaseReadOnly({ agentId: "actor" });
         assert(opened.found);
         try {
           return opened.database.db.prepare("SELECT pg_backend_pid() AS pid").get()?.pid;
@@ -292,13 +292,13 @@ describe.skipIf(!connection)("PostgreSQL agent database owner", () => {
 
   it("returns idle PostgreSQL backends without revoking logical readers or active borrowers", async () => {
     await createSession("readonly-scope-release");
-    const { OAgentDatabaseReadOnlyScope } =
-      await import("./o-agent-db-readonly-scope.js");
+    const { AurotroneAgentDatabaseReadOnlyScope } =
+      await import("./aurotrone-agent-db-readonly-scope.js");
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     try {
       admit(() => {
         for (const cached of [false, true]) {
-          const scope = new OAgentDatabaseReadOnlyScope(cached);
+          const scope = new AurotroneAgentDatabaseReadOnlyScope(cached);
           const options = { agentId: "actor" };
           try {
             const first = scope.retain(options);
@@ -313,7 +313,7 @@ describe.skipIf(!connection)("PostgreSQL agent database owner", () => {
             expect(scope.hasRetainedConnection).toBe(true);
             const reused = scope.read(({ db: reusedDb }) => reusedDb, options);
             expect(reused).toEqual({ found: true, value: db });
-            const other = owners.openOAgentDatabaseReadOnly(options);
+            const other = owners.openAurotroneAgentDatabaseReadOnly(options);
             assert(other.found);
             try {
               vi.advanceTimersByTime(30 * 60_000);
@@ -340,11 +340,11 @@ describe.skipIf(!connection)("PostgreSQL agent database owner", () => {
     for (const agentId of agents) {
       await createSession("bounded-readers", agentId);
     }
-    const { OAgentDatabaseReadOnlyScope } =
-      await import("./o-agent-db-readonly-scope.js");
+    const { AurotroneAgentDatabaseReadOnlyScope } =
+      await import("./aurotrone-agent-db-readonly-scope.js");
     const scopes = agents.map((agentId) => ({
       agentId,
-      scope: new OAgentDatabaseReadOnlyScope(),
+      scope: new AurotroneAgentDatabaseReadOnlyScope(),
     }));
     const databases: EngineConnection[] = [];
     const pids: unknown[] = [];
@@ -377,7 +377,7 @@ describe.skipIf(!connection)("PostgreSQL agent database owner", () => {
       expect(scopes.every(({ scope }) => scope.hasRetainedConnection)).toBe(true);
       const statements: unknown[] = [];
       const observer = (event: unknown) => statements.push(event);
-      const observations = channel("o.database.statement");
+      const observations = channel("aurotrone.database.statement");
       observations.subscribe(observer);
       try {
         admit(() => {
@@ -412,12 +412,12 @@ describe.skipIf(!connection)("PostgreSQL agent database owner", () => {
       expect(
         db
           .prepare(`SELECT id, text FROM memory_index_chunks
-            WHERE o_search @@ plainto_tsquery('o_simple_unaccent', 'cafe')`)
+            WHERE aurotrone_search @@ plainto_tsquery('aurotrone_simple_unaccent', 'cafe')`)
           .all(),
       ).toEqual([{ id: "migration-memory", text: "café optional memory" }]);
     };
     const options = { agentId: target.agentId };
-    const databasePath = resolveOAgentSqlitePath(options);
+    const databasePath = resolveAurotroneAgentSqlitePath(options);
     fs.mkdirSync(path.dirname(databasePath), { recursive: true });
     const migration = agentEngineSchema.postgresMigrations!.find((step) => step.version === 28)!;
     const facts = admit(() => {
@@ -491,9 +491,9 @@ describe.skipIf(!connection)("PostgreSQL agent database owner", () => {
         `SELECT session_id, event_id, parent_id FROM "${facts.namespace}".transcript_event_identities ORDER BY seq`,
       );
       retireAdmission(databasePath);
-      admit(() => openOStateDatabase());
-      await closeOStateDatabaseAsync();
-      const paths = [resolveOStateSqlitePath(), databasePath];
+      admit(() => openAurotroneStateDatabase());
+      await closeAurotroneStateDatabaseAsync();
+      const paths = [resolveAurotroneStateSqlitePath(), databasePath];
       const databaseGenerations = await readUpdateDatabaseGenerationsIsolated(paths);
       const anchors = paths.map((file) => fs.readFileSync(file));
       resetDatabaseEngineSelectionForTest();
@@ -507,7 +507,7 @@ describe.skipIf(!connection)("PostgreSQL agent database owner", () => {
       assert(maintenance);
       try {
         await maintenance.run(async () => {
-          await repairOStateDatabaseIndexesForDoctor();
+          await repairAurotroneStateDatabaseIndexesForDoctor();
           await prepareDoctorDatabaseMigrations({
             env: process.env,
             databasePaths: [databasePath],
@@ -546,7 +546,7 @@ describe.skipIf(!connection)("PostgreSQL agent database owner", () => {
         ).toEqual({ schema_version: schemaVersion });
         expect(
           upgraded.get(
-            "SELECT version, fingerprint, ddl_hash, server_major FROM o_schema_meta",
+            "SELECT version, fingerprint, ddl_hash, server_major FROM aurotrone_schema_meta",
           ),
         ).toEqual({
           version: schemaVersion,
@@ -561,7 +561,7 @@ describe.skipIf(!connection)("PostgreSQL agent database owner", () => {
       const navigationFunction = await queryRows(
         `SELECT p.proisstrict, p.proconfig FROM pg_proc p
           JOIN pg_namespace n ON n.oid = p.pronamespace
-          WHERE n.nspname = $1 AND p.proname = 'o_transcript_navigation_check'`,
+          WHERE n.nspname = $1 AND p.proname = 'aurotrone_transcript_navigation_check'`,
         [facts.namespace],
       );
       expect(navigationFunction).toEqual([
@@ -581,13 +581,13 @@ describe.skipIf(!connection)("PostgreSQL agent database owner", () => {
         hits: [expect.objectContaining({ messageId: "migration-user" })],
       });
       closeDatabase(databasePath);
-      await owners.closeOAgentDatabaseByPathAsync(databasePath);
+      await owners.closeAurotroneAgentDatabaseByPathAsync(databasePath);
       retireAdmission(databasePath);
       const reopened = openDatabase(options);
       admit(() => assertMemorySearch(reopened.db));
     } finally {
       closeDatabase(databasePath);
-      await owners.closeOAgentDatabaseByPathAsync(databasePath);
+      await owners.closeAurotroneAgentDatabaseByPathAsync(databasePath);
     }
   });
 
@@ -662,7 +662,7 @@ describe.skipIf(!connection)("PostgreSQL agent database owner", () => {
         provider: "aurotrone",
         model: "automation-result",
         excludeFromContext: true,
-        oModelPlacement: "pending",
+        aurotroneModelPlacement: "pending",
       },
     });
     const pendingFacts = await queryRows<(typeof activeFacts)[number]>(
@@ -678,7 +678,7 @@ describe.skipIf(!connection)("PostgreSQL agent database owner", () => {
     );
     expect(JSON.parse(pendingFacts[0]!.dependency_navigation_json)).toMatchObject({
       type: "message",
-      message: { excludeFromContext: true, oModelPlacement: "pending", content: [] },
+      message: { excludeFromContext: true, aurotroneModelPlacement: "pending", content: [] },
     });
     let store = openContextEngineTurnOutboxWorkerStore({ agentId: "actor", path: database.path });
     const filter = { engineId: "postgres-fixture" };
@@ -748,14 +748,14 @@ describe.skipIf(!connection)("PostgreSQL agent database owner", () => {
       timestamp: index,
     }));
     let statements = 0;
-    const observation = channel("o.database.statement");
+    const observation = channel("aurotrone.database.statement");
     const observe = (value: unknown) => {
       if (isRecord(value) && value.engine === "postgres") {
         statements += 1;
       }
     };
     admit(() =>
-      owners.runOAgentWriteTransaction(({ db }) => {
+      owners.runAurotroneAgentWriteTransaction(({ db }) => {
         const insert = owners.createSessionTranscriptFtsInserter(db, sessionId);
         observation.subscribe(observe);
         try {
@@ -829,7 +829,7 @@ describe.skipIf(!connection)("PostgreSQL agent database owner", () => {
         sessionKey: "agent:actor:fts-chronology",
       };
       using database = openDatabase(options);
-      owners.runOAgentWriteTransaction((writer) => {
+      owners.runAurotroneAgentWriteTransaction((writer) => {
         expect(
           owners.appendTranscriptEventsInTransaction(writer, target, events, {
             scheduleProjectionReconcile: false,

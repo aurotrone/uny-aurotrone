@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { beforeEach, describe, expect, it } from "vitest";
 import { FakeSocket, flush, sendHello, wireExtension } from "./relay-bridge.test-support.js";
 import {

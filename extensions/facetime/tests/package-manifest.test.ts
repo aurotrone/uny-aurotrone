@@ -3,7 +3,7 @@ import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it } from "vitest";
 import { resolveNpmJsonEntries } from "../../../scripts/lib/npm-json-output.mts";
 import { resolveNpmRunner } from "../../../scripts/npm-runner.mts";
@@ -22,7 +22,7 @@ it("packs the complete source runtime without native binaries or test fixtures",
   const files = packs[0]!.files.map((file) => file.path);
   const excluded = /(?:\.test\.ts$|\.dylib$|^native\/|^helper\/)/u;
   expect(files.filter((file) => excluded.test(file))).toEqual([]);
-  const staged = tempDirs.make("o-facetime-source-package-");
+  const staged = tempDirs.make("aurotrone-facetime-source-package-");
   for (const file of files) {
     const target = join(staged, file);
     mkdirSync(dirname(target), { recursive: true });
@@ -40,20 +40,20 @@ it("packs the complete source runtime without native binaries or test fixtures",
 });
 
 it("declares an installed-native Apple Silicon plugin at the current host contract", () => {
-  const [pkg, plugin] = ["package.json", "o.plugin.json"].map(readManifest);
+  const [pkg, plugin] = ["package.json", "aurotrone.plugin.json"].map(readManifest);
   const props = plugin.configSchema.properties;
   const { version: hostVersion, aurotrone } = pkg;
   expect(hostVersion).toMatch(/^\d{4}\.\d{1,2}\.\d{1,2}(?:-beta\.\d+)?$/u);
   expect(pkg).toMatchObject({ license: "MIT", os: ["darwin"], cpu: ["arm64"] });
   for (const [actual, expected] of [
-    [o.extensions, ["./index.ts"]],
-    [o.runtimeExtensions, undefined],
+    [aurotrone.extensions, ["./index.ts"]],
+    [aurotrone.runtimeExtensions, undefined],
     [pkg.devDependencies.aurotrone, "workspace:*"],
     [pkg.private, undefined],
     [pkg.peerDependencies.aurotrone, `>=${hostVersion}`],
-    [o.compat.pluginApi, `>=${hostVersion}`],
-    [o.build, { bundledDist: false, oVersion: hostVersion }],
-    [o.release, { publishToAuroHub: true, publishToNpm: true }],
+    [aurotrone.compat.pluginApi, `>=${hostVersion}`],
+    [aurotrone.build, { bundledDist: false, aurotroneVersion: hostVersion }],
+    [aurotrone.release, { publishToAuroHub: true, publishToNpm: true }],
     [plugin.enabledByDefault, false],
     [plugin.skills, ["./skills"]],
     [plugin.contracts.tools, ["facetime_call"]],
@@ -64,7 +64,7 @@ it("declares an installed-native Apple Silicon plugin at the current host contra
   ]) {
     expect(actual).toEqual(expected);
   }
-  expect(o.install).toEqual({
+  expect(aurotrone.install).toEqual({
     aurohubSpec: "aurohub:@aurotrone/facetime",
     npmSpec: "@aurotrone/facetime",
     defaultChoice: "npm",

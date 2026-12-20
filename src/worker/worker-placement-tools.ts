@@ -3,12 +3,12 @@ import type { ExecToolDefaults } from "../agents/bash-tools.exec-types.js";
 import { createCoreCodingTools } from "../agents/core-coding-tools.js";
 import type { PreparedGitHubToolEnvironment } from "../agents/github-tool-identity.types.js";
 import { projectEffectiveExecPolicy } from "../agents/session-permission-exec-mode.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { SkillSnapshot } from "../skills/types.js";
 import type { WorkerLaunchPlan, WorkerToolAuthority } from "./launch-descriptor.js";
 import type { NodeExecutionContext } from "./node-execution-context.js";
 
-export const WORKER_TOOL_CONFIG = { plugins: { enabled: false } } satisfies OConfig;
+export const WORKER_TOOL_CONFIG = { plugins: { enabled: false } } satisfies AurotroneConfig;
 
 export function createWorkerPlacementTools(params: {
   policy: WorkerToolSurface["policy"];

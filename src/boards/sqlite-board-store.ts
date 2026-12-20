@@ -27,12 +27,12 @@ import {
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { assertAgentDatabaseReadAdmitted } from "../state/agent-database-admission.js";
 import { IncognitoSessionMissingError } from "../state/incognito-session-error.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.js";
-import { openOAgentSqliteWorkerStoreV2 } from "../state/o-agent-worker-store.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.js";
+import { openAurotroneAgentSqliteWorkerStoreV2 } from "../state/aurotrone-agent-worker-store.js";
 import {
-  runOAgentBoardReadAdmission,
-  runOAgentWriteAdmission,
-} from "../state/o-agent-write-admission.js";
+  runAurotroneAgentBoardReadAdmission,
+  runAurotroneAgentWriteAdmission,
+} from "../state/aurotrone-agent-write-admission.js";
 import { BoardValidationError } from "./board-layout.js";
 import { hasUnknownBoardWriteOutcome, restoreBoardError } from "./board-store-errors.js";
 import type {
@@ -129,11 +129,11 @@ export class SqliteBoardStore implements BoardStore {
     const databaseOptions = {
       agentId: resolved.agentId,
       env,
-      path: resolveOAgentSqlitePath({ ...resolved, env }),
+      path: resolveAurotroneAgentSqlitePath({ ...resolved, env }),
     };
     const assertCurrent = () => resolved.assertCurrent?.();
     assertCurrent();
-    return runOAgentWriteAdmission(
+    return runAurotroneAgentWriteAdmission(
       databaseOptions,
       async (identity, assertDatabaseCurrent) => {
         const source = await withSessionHistoryWorkerDatabase(
@@ -170,7 +170,7 @@ export class SqliteBoardStore implements BoardStore {
           await prepare();
         }
         assertPreparedCurrent();
-        const publication = await openOAgentSqliteWorkerStoreV2<BoardWriteOperations>(
+        const publication = await openAurotroneAgentSqliteWorkerStoreV2<BoardWriteOperations>(
           databaseOptions,
           { version: 2, assertCurrent: assertPreparedCurrent },
           {
@@ -274,7 +274,7 @@ export class SqliteBoardStore implements BoardStore {
       agentId: resolved.agentId,
       sessionKey: resolved.sessionKey,
       env,
-      path: resolveOAgentSqlitePath({ ...resolved, env }),
+      path: resolveAurotroneAgentSqlitePath({ ...resolved, env }),
     };
     const runInCallerContext = AsyncLocalStorage.snapshot();
     const accept = (value: Value | undefined) => {
@@ -290,7 +290,7 @@ export class SqliteBoardStore implements BoardStore {
     };
     const identity = readDatabasePathIdentitySync(captured.path);
     if (!identity.key.startsWith("file:")) {
-      const result = await runOAgentBoardReadAdmission(captured, async () =>
+      const result = await runAurotroneAgentBoardReadAdmission(captured, async () =>
         accept(undefined),
       );
       return await result.value;
@@ -298,7 +298,7 @@ export class SqliteBoardStore implements BoardStore {
     const result = await withSessionHistoryWorkerDatabase(
       { ...captured, path: identity.canonicalPath, requestedPaths: [captured.path] },
       (reader) =>
-        runOAgentBoardReadAdmission(
+        runAurotroneAgentBoardReadAdmission(
           captured,
           async () => {
             resolved.assertCurrent?.();

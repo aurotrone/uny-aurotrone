@@ -87,7 +87,7 @@ export function McpServersForm(props: {
           </div>
         )}
       </Show>
-      <o-modal-actions class="mcp-server-form__actions">
+      <aurotrone-modal-actions class="mcp-server-form__actions">
         <button
           type="button"
           class="btn btn--sm"
@@ -104,7 +104,7 @@ export function McpServersForm(props: {
         >
           {props.busy ? t("mcpServers.adding") : t("mcpServers.add")}
         </button>
-      </o-modal-actions>
+      </aurotrone-modal-actions>
     </form>
   );
 }

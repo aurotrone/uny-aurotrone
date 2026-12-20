@@ -22,7 +22,7 @@ it.runIf(process.env.AUROTRONE_TEST_TOOL_CACHE_IMAGE)(
     const workspace = tempDirs.make("sandbox-tool-cache-");
     const docker = resolveSandboxDependencyStore(resolveSandboxConfigForAgent().docker);
     const { argv, env } = buildSandboxCreateArgs({
-      name: `o-tool-cache-${process.pid}`,
+      name: `aurotrone-tool-cache-${process.pid}`,
       cfg: docker,
       scopeKey: "tool-cache-proof",
     });
@@ -68,9 +68,9 @@ it.runIf(process.env.AUROTRONE_TEST_TOOL_CACHE_IMAGE)(
         "package.json",
       ]);
       expect(run(["exec", id, "npm", "config", "get", "cache"])).toBe(
-        "/tmp/o-deps/cache/npm",
+        "/tmp/aurotrone-deps/cache/npm",
       );
-      expect(run(["exec", id, "df", "-k", "/tmp/o-deps"])).toMatch(/4194304/);
+      expect(run(["exec", id, "df", "-k", "/tmp/aurotrone-deps"])).toMatch(/4194304/);
       await fs.writeFile(path.join(workspace, "user.bin"), "");
       await fs.truncate(path.join(workspace, "user.bin"), MAX_RECONCILIATION_FILE_BYTES + 1);
       const oversized = await capture();

@@ -87,7 +87,7 @@ struct ChatPullRequestPillFace: View {
             let font = UIFont(name: "Inter-Regular", size: self.labelSize) ?? .systemFont(ofSize: self.labelSize)
             ChatPRCapCenteredText(capHeight: font.capHeight) {
                 Text(verbatim: self.pill.label)
-                    .font(OChatTypography.body(size: 15, weight: .medium, relativeTo: .subheadline))
+                    .font(AurotroneChatTypography.body(size: 15, weight: .medium, relativeTo: .subheadline))
                     .monospacedDigit().foregroundStyle(.primary).fixedSize()
             }
             if let mark = self.pill.checkMark { ChatPRCheckMark(kind: mark, inPill: true) }

@@ -1,8 +1,8 @@
 import path from "node:path";
-import { resetPluginStateStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
-import { patchSessionEntry, upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
-import { createOTestState } from "o/plugin-sdk/test-state";
+import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { patchSessionEntry, upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   createNativeSubagentAssignmentStore,
@@ -25,10 +25,10 @@ import {
 import { createCodexSqliteTestBindingStateStore as createSqliteState } from "./session-binding.sqlite.test-helpers.js";
 import { createCodexTestBindingStateStore as createStateStore } from "./session-binding.test-helpers.js";
 
-const fixtures: Awaited<ReturnType<typeof createOTestState>>[] = [];
+const fixtures: Awaited<ReturnType<typeof createAurotroneTestState>>[] = [];
 const superseded = "Codex session generation is no longer current";
 async function createStateFixture(prefix: string) {
-  const fixture = await createOTestState({ prefix, layout: "state-only", applyEnv: false });
+  const fixture = await createAurotroneTestState({ prefix, layout: "state-only", applyEnv: false });
   fixtures.push(fixture);
   return fixture;
 }
@@ -66,7 +66,7 @@ async function createAuthorityFixture(name: string, previousSessionId?: string) 
 
 afterEach(async () => {
   vi.useRealTimers();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   resetPluginStateStoreForTests();
   for (const fixture of fixtures.splice(0)) {
     await fixture.cleanup();

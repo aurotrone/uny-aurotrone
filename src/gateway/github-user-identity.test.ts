@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { SecretSurfaceUnavailableError } from "../secrets/runtime-degraded-state.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { onUserProfilesChanged } from "../state/user-profile-events.js";
 import { getUserProfileListItem } from "../state/user-profile-list-item.test-support.js";
 import { getUserProfileDisplay, prepareUserProfileCatalog } from "../state/user-profile-list.js";
@@ -15,7 +15,7 @@ import {
   syncGitHubIdentity,
 } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForTailscaleIdentity } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { buildAuthenticatedPresenceUser } from "./authenticated-presence-user.js";
 import type { ControlUiGitHubError } from "./github-public-api.js";
 import { createAuthenticatedGitHubIdentitySync } from "./github-user-identity.js";
@@ -126,12 +126,12 @@ beforeEach(() => {
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
 });
 
 describe("authenticated GitHub identity sync", () => {
   it("adopts trusted Enterprise GitHub account metadata through the canonical profile worker and preserves a chosen name", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const params: Parameters<typeof createAuthenticatedGitHubIdentitySync>[0] = {
         authResult: { ok: true, method: "trusted-proxy", user: "github:ghe.example.test:101" },
         config: { gateway: { github: { host: "ghe.example.test" } } },
@@ -175,7 +175,7 @@ describe("authenticated GitHub identity sync", () => {
   });
 
   it("verifies public Access identity without using the Enterprise repository credential", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({
         gateway: {
           github: { host: "ghe.example.test", apiBaseUrl: "https://ghe.example.test/api/v3" },
@@ -226,7 +226,7 @@ describe("authenticated GitHub identity sync", () => {
   ])(
     "preserves $provider display fallback $expected without extra requests",
     async ({ provider, name, initial, expected, stored }) => {
-      await withOTestState({ scenario: "minimal" }, async () => {
+      await withAurotroneTestState({ scenario: "minimal" }, async () => {
         const fetchMock = vi.spyOn(globalThis, "fetch");
         if (provider === "access") {
           fetchMock.mockResolvedValueOnce(
@@ -255,7 +255,7 @@ describe("authenticated GitHub identity sync", () => {
   );
 
   it("rejects a malformed public GitHub account id", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       vi.spyOn(globalThis, "fetch").mockResolvedValue(githubResponse({ id: "583231" }));
       await expect(tailscaleSync("octocat", "Octo Cat")?.()).rejects.toMatchObject({
         statusCode: 502,
@@ -264,7 +264,7 @@ describe("authenticated GitHub identity sync", () => {
   });
 
   it("deduplicates concurrent sync and preserves a custom edit during the lookup", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const profile = ensureProfileForTailscaleIdentity({ login: "ada@github" });
       setDisplayName(profile.id, "Ada");
       using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
@@ -287,7 +287,7 @@ describe("authenticated GitHub identity sync", () => {
   });
 
   it("reuses only the exact verified login binding during a GitHub outage", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const fetchMock = vi
         .spyOn(globalThis, "fetch")
         .mockResolvedValueOnce(githubResponse({ id: 583231, login: "Ada" }))
@@ -312,7 +312,7 @@ describe("authenticated GitHub identity sync", () => {
   });
 
   it("activates only the standard required-header Cloudflare Access contract", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       expect(cloudflareSync({})).toBeTypeOf("function");
       expect(cloudflareSync({ userHeader: "x-forwarded-user" })).toBeUndefined();
       expect(cloudflareSync({ requiredHeaders: ["x-forwarded-proto"] })).toBeUndefined();
@@ -327,7 +327,7 @@ describe("authenticated GitHub identity sync", () => {
     { name: "non-root issuer", issuer: "https://team.cloudflareaccess.com/path" },
     { name: "hostile suffix", issuer: "https://team.cloudflareaccess.com.evil.test" },
   ])("rejects a $name before network access", async ({ assertion, issuer }) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const fetchMock = vi.spyOn(globalThis, "fetch");
       const sync = cloudflareSync({
         assertion: assertion ?? accessAssertion(issuer),
@@ -348,7 +348,7 @@ describe("authenticated GitHub identity sync", () => {
       }),
     },
   ])("fails safely for a $name", async ({ access }) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const profile = ensureProfileForTailscaleIdentity({ login: "ada@passkey" });
       vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(access);
       const sync = cloudflareSync({});
@@ -358,7 +358,7 @@ describe("authenticated GitHub identity sync", () => {
   });
 
   it("rejects a GitHub account-id mismatch without erasing prior identity", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const clock = vi.spyOn(Date, "now").mockReturnValue(1_800_000_000_000);
       setRuntimeConfigSnapshot({
         gateway: { controlUi: { github: { token: "configured-service-token" } } },
@@ -366,7 +366,7 @@ describe("authenticated GitHub identity sync", () => {
       const initialFetch = vi
         .spyOn(globalThis, "fetch")
         .mockResolvedValueOnce(githubResponse(accessIdentity()))
-        .mockResolvedValueOnce(githubResponse({ id: 58493, login: "aarav" }));
+        .mockResolvedValueOnce(githubResponse({ id: 58493, login: "aurotrone" }));
       const first = await cloudflareSync({})?.();
       expect(initialFetch.mock.calls[0]?.[1]?.redirect).toBe("manual");
       clock.mockReturnValue(1_800_000_000_000 + 15 * 60_000);
@@ -376,7 +376,7 @@ describe("authenticated GitHub identity sync", () => {
 
       await expect(cloudflareSync({})?.()).rejects.toThrow();
       expect(getUserProfileListItem(first!.profileId).githubIdentity).toMatchObject({
-        login: "aarav",
+        login: "aurotrone",
       });
     });
   });
@@ -395,10 +395,10 @@ describe("authenticated GitHub identity sync", () => {
   ])(
     "fails closed for a $name",
     async ({ githubStatus, accessAccountId, principal, otherProfile, seedCache }) => {
-      await withOTestState({ scenario: "minimal" }, async () => {
+      await withAurotroneTestState({ scenario: "minimal" }, async () => {
         if (seedCache !== false) {
           syncGitHubIdentity({
-            identity: { accountId: 58493, login: "aarav" },
+            identity: { accountId: 58493, login: "aurotrone" },
             authenticationAlias: { kind: "email", email: "ada@example.com" },
           });
         }
@@ -425,13 +425,13 @@ describe("authenticated GitHub identity sync", () => {
   );
 
   it("redacts the Access assertion from network failures and retries on the same connection", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const assertion = accessAssertion("https://team.cloudflareaccess.com");
       const fetchMock = vi
         .spyOn(globalThis, "fetch")
         .mockRejectedValueOnce(new Error(`network rejected ${assertion}`))
         .mockResolvedValueOnce(githubResponse(accessIdentity()))
-        .mockResolvedValueOnce(githubResponse({ id: 58493, login: "aarav" }));
+        .mockResolvedValueOnce(githubResponse({ id: 58493, login: "aurotrone" }));
       const sync = cloudflareSync({ assertion });
 
       const error = await sync?.().catch((failure: unknown) => failure);
@@ -445,7 +445,7 @@ describe("authenticated GitHub identity sync", () => {
 
 describe("GitHub public identity metadata cache", () => {
   it("deduplicates concurrent metadata without caching Access verification or local profiles", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const gate = createDeferred();
       const metadataStarted = createDeferred();
       const metadata = vi.fn<typeof fetch>().mockImplementation(async () => {
@@ -481,7 +481,7 @@ describe("GitHub public identity metadata cache", () => {
   });
 
   it("renews unchanged metadata without changing profiles and publishes a real rename", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const clock = vi.spyOn(Date, "now").mockReturnValue(1_800_000_000_000);
       const metadata = vi
         .fn<typeof fetch>()
@@ -527,7 +527,7 @@ describe("GitHub public identity metadata cache", () => {
   });
 
   it("separates account and credential keys and rejects unavailable configured credentials", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const access = { id: 101, email: "ada@example.test" };
       const metadata = vi
         .fn<typeof fetch>()
@@ -561,7 +561,7 @@ describe("GitHub public identity metadata cache", () => {
   });
 
   it("never reuses an anonymous ETag for an authenticated refresh", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const clock = vi.spyOn(Date, "now").mockReturnValue(1_800_000_000_000);
       setRuntimeConfigSnapshot({ gateway: { controlUi: { github: { token: "service-token" } } } });
       const metadata = vi
@@ -590,7 +590,7 @@ describe("GitHub public identity metadata cache", () => {
   });
 
   it("rechecks live Access and local role revocation on HTTP metadata cache hits", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const clock = vi.spyOn(Date, "now").mockReturnValue(1_800_000_000_000);
       const access = { id: 101, email: "ada@example.test" };
       const metadata = vi
@@ -635,7 +635,7 @@ describe("GitHub public identity metadata cache", () => {
   });
 
   it("uses only an exact durable binding during expired metadata quota cooldown", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const clock = vi.spyOn(Date, "now").mockReturnValue(1_800_000_000_000);
       const access = { id: 101, email: "ada@example.test" };
       const metadata = vi
@@ -656,7 +656,7 @@ describe("GitHub public identity metadata cache", () => {
   });
 
   it("reverifies mutable Tailscale logins when an account name is reassigned", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const transport = vi
         .spyOn(globalThis, "fetch")
         .mockResolvedValueOnce(jsonResponse({ id: 101, login: "ada" }))

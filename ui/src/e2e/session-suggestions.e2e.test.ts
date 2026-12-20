@@ -107,7 +107,7 @@ function ownerMessage(content: string, metadata: Record<string, unknown> = {}) {
   return {
     role: "user",
     content,
-    __o: {
+    __aurotrone: {
       senderId: "owner",
       senderName: "Owner",
       senderIdentity: { type: "profile", id: "owner" },

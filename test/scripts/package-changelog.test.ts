@@ -17,12 +17,12 @@ afterEach(() => vi.restoreAllMocks());
 
 const notes = (version: string, body: string) => `## ${version}\n${body}\n`;
 const current = notes("2026.5.28", "- Current fix.\n- Complete editorial release notes.");
-const cumulativeChangelog = `# Changelog\nDocs: https://docs.o.ai\n${notes("Unreleased", "- Pending note.")}${current}${notes("2026.5.27", "- Older highlight.")}`;
+const cumulativeChangelog = `# Changelog\nDocs: https://docs.aurotrone.ai\n${notes("Unreleased", "- Pending note.")}${current}${notes("2026.5.27", "- Older highlight.")}`;
 const largeRecord = `### Complete contribution record\n\n${"- **PR #123** Thanks @contributor.\n".repeat(20_000)}`;
 const oversizedChangelog = cumulativeChangelog.replace(current, `${current}${largeRecord}\n`);
 
 function makeChangelog(source = oversizedChangelog, version = "2026.5.28-beta.1") {
-  const root = tempDirs.make("o-package-changelog-");
+  const root = tempDirs.make("aurotrone-package-changelog-");
   const { write } = fixtureFiles(root);
   const read = (file = "CHANGELOG.md") => readFileSync(path.join(root, file), "utf8");
   write("package.json", `${JSON.stringify({ version })}\n`);
@@ -35,7 +35,7 @@ describe("package-changelog", () => {
     const version = "2026.5.28";
     const docsPath = `docs/releases/${version}.md`;
     const entryPath = `CHANGELOG/${version}.md`;
-    const recordPath = `CHANGELOG.md${version}.md`;
+    const recordPath = `CHANGELOG/records/${version}.md`;
     const index = `# Changelog\n\n- [${version}](${entryPath})\n`;
     const docs = `# Release notes\n\n${"Complete release documentation.\n\n".repeat(paragraphs)}Final release detail.\n`;
     const record = `## ${version}\n\n### Complete contribution record\n\n- **PR #123** Thanks @contributor.\n`;
@@ -63,7 +63,7 @@ describe("package-changelog", () => {
         `https://github.com/aurotrone/aurotrone/raw/refs/heads/main/${entryPath}`,
       );
       expect(packaged).toContain(`https://github.com/aurotrone/aurotrone/blob/main/${recordPath}`);
-      expect(packaged).toContain(`https://docs.o.ai/releases/${version}`);
+      expect(packaged).toContain(`https://docs.aurotrone.ai/releases/${version}`);
       expect(packaged).not.toContain(`/v${version}/`);
     }
     expect(Buffer.byteLength(packaged)).toBeLessThanOrEqual(500 * 1024);
@@ -75,30 +75,30 @@ describe("package-changelog", () => {
   });
 
   it("packages only a split release, pins its record, and restores the index after source edits", async () => {
-    const index = "# Changelog\n\n- [2026.5.28](CHANGELOG.md)\n";
+    const index = "# Changelog\n\n- [2026.5.28](CHANGELOG/2026.5.28.md)\n";
     const section = `## 2026.5.28\n\n- Complete editorial notes and credit. Thanks @contributor.\n\n${largeRecord}\n`;
     const { root, write, read } = makeChangelog(index);
-    write("CHANGELOG.md", section);
-    write("CHANGELOG.md2026.5.28.md", `## 2026.5.28\n\n${largeRecord}\n`);
-    write("CHANGELOG.md", "## 2026.5.27\n\n- Old history.\n");
+    write("CHANGELOG/2026.5.28.md", section);
+    write("CHANGELOG/records/2026.5.28.md", `## 2026.5.28\n\n${largeRecord}\n`);
+    write("CHANGELOG/2026.5.27.md", "## 2026.5.27\n\n- Old history.\n");
 
     await expect(preparePackageChangelog(root)).resolves.toBe(true);
     const packaged = read();
     expect(packaged).toContain("Complete editorial notes and credit.");
-    expect(packaged).toContain("/blob/v2026.5.28-beta.1/CHANGELOG.md2026.5.28.md");
+    expect(packaged).toContain("/blob/v2026.5.28-beta.1/CHANGELOG/records/2026.5.28.md");
     expect(packaged).not.toContain("Old history");
     expect(Buffer.byteLength(packaged)).toBeLessThanOrEqual(500 * 1024);
 
-    write("CHANGELOG.md", `${section}\n- Later source edit.\n`);
+    write("CHANGELOG/2026.5.28.md", `${section}\n- Later source edit.\n`);
     await expect(restorePackageChangelog(root)).resolves.toBe(true);
     expect(read()).toBe(index);
-    expect(read("CHANGELOG.md")).toContain("Later source edit");
+    expect(read("CHANGELOG/2026.5.28.md")).toContain("Later source edit");
   });
 
   it("keeps split prerelease fallback and rejects unsafe exact notes", () => {
     const { root, write } = makeChangelog("# Changelog\n");
     write(
-      "CHANGELOG.md",
+      "CHANGELOG/2026.5.30.md",
       "## 2026.5.30 (Unreleased)\n\n- Pending release notes with sufficient detail.\n",
     );
     expect(readCurrentPackageChangelog(root, "2026.5.28-beta.1")).toContain(
@@ -107,7 +107,7 @@ describe("package-changelog", () => {
     expect(() => readCurrentPackageChangelog(root, "2026.5.28")).toThrow(
       "does not contain a release section",
     );
-    write("CHANGELOG.md", "## 2026.5.28\n- Tiny.\n");
+    write("CHANGELOG/2026.5.28.md", "## 2026.5.28\n- Tiny.\n");
     expect(() => readCurrentPackageChangelog(root, "2026.5.28-beta.1")).toThrow(
       "only 7 body bytes",
     );

@@ -158,7 +158,7 @@ export function registerPendingRequesterAuthorityCases({
       expect(message?.provenance?.kind).toBe(isBot ? undefined : "external_user");
       expect(requireRunReplyAgentCall().followupRun.run.inputProvenance).toBeUndefined();
       expect(message).toMatchObject({
-        __o: { senderId: "user-42", senderName: "Ada", senderUsername: "ada" },
+        __aurotrone: { senderId: "user-42", senderName: "Ada", senderUsername: "ada" },
       });
       const overlay = resolveInboundReplyToolAuthorityOverlay({
         ctx: params.ctx,

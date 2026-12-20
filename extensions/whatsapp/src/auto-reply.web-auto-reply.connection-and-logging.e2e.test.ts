@@ -7,12 +7,12 @@ import { setTimeout as waitForLogTick } from "node:timers/promises";
 import {
   createPluginRuntimeMock,
   formatEnvelopeTimestamp,
-} from "o/plugin-sdk/channel-test-helpers";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { extractErrorCode, toErrorObject } from "o/plugin-sdk/error-runtime";
-import { getChildLogger, setLoggerOverride } from "o/plugin-sdk/runtime-env";
-import { enqueueSystemEvent, peekSystemEvents } from "o/plugin-sdk/system-event-runtime";
-import { resetSystemEventsForTest, withinTest } from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { extractErrorCode, toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
+import { getChildLogger, setLoggerOverride } from "aurotrone/plugin-sdk/runtime-env";
+import { enqueueSystemEvent, peekSystemEvents } from "aurotrone/plugin-sdk/system-event-runtime";
+import { resetSystemEventsForTest, withinTest } from "aurotrone/plugin-sdk/test-fixtures";
 import { beforeAll, expect, it, vi } from "vitest";
 import { getActiveWebListener } from "./active-listener.js";
 import { WhatsAppAuthUnstableError, resolveWebCredsPath } from "./auth-store.js";
@@ -62,7 +62,7 @@ const deliveryQueueMocks = vi.hoisted(() => ({
   drainPendingDeliveries: vi.fn(async (_opts: DrainPendingDeliveriesCall) => undefined),
 }));
 
-vi.mock("o/plugin-sdk/delivery-queue-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/delivery-queue-runtime", () => ({
   drainPendingDeliveries: deliveryQueueMocks.drainPendingDeliveries,
 }));
 
@@ -641,7 +641,7 @@ it("passes live debounce config to the listener", async () => {
   setLoadConfigMock({
     messages: { inbound: { debounceMs: 250 } },
     channels: { whatsapp: { accounts: { work: { authDir: "/tmp/work" } } } },
-  } as OConfig);
+  } as AurotroneConfig);
   const options = await openOnce({ accountId: "work" }, async () => ({ text: "ok" }));
 
   resetLoadConfigMock();
@@ -664,7 +664,7 @@ it("raises the process listener budget before opening the web listener", async (
 });
 
 it("logs outbound delivery metadata without reply content", async ({ signal }) => {
-  const logPath = `/tmp/o-log-test-${crypto.randomUUID()}.log`;
+  const logPath = `/tmp/aurotrone-log-test-${crypto.randomUUID()}.log`;
   setLoggerOverride({ level: "trace", file: logPath });
   const spies = createWebInboundDeliverySpies();
   const msg = createTestWebInboundMessage({

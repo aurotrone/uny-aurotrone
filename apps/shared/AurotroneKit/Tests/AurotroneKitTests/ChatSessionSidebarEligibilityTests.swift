@@ -1,7 +1,7 @@
 #if os(macOS)
 import Foundation
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 struct ChatSessionSidebarEligibilityTests {
     @Test(arguments: [
@@ -20,12 +20,12 @@ struct ChatSessionSidebarEligibilityTests {
         (#"{"key":"main","archived":true,"hasActiveRun":true}"#, true),
     ])
     func `sidebar delete resolves run facts and protects lifecycle roots`(wire: String, expected: Bool) throws {
-        let session = try JSONDecoder().decode(OChatSessionEntry.self, from: Data(wire.utf8))
+        let session = try JSONDecoder().decode(AurotroneChatSessionEntry.self, from: Data(wire.utf8))
         #expect(ChatSessionSidebarEligibility.canDelete([session], mainSessionKey: "agent:ops:primary") == expected)
     }
 
     @Test func `delete protects an archived main in mixed selections but allows entirely archived selections`() throws {
-        let rows = try JSONDecoder().decode([OChatSessionEntry].self, from: Data(
+        let rows = try JSONDecoder().decode([AurotroneChatSessionEntry].self, from: Data(
             #"[{"key":"main","archived":true},{"key":"agent:ops:task"}]"#.utf8))
         #expect(!ChatSessionSidebarEligibility.canDelete(rows, mainSessionKey: "agent:ops:main"))
         var archived = rows
@@ -50,7 +50,7 @@ struct ChatSessionSidebarEligibilityTests {
         isChild: Bool,
         expected: Bool) throws
     {
-        let session = try JSONDecoder().decode(OChatSessionEntry.self, from: Data(wire.utf8))
+        let session = try JSONDecoder().decode(AurotroneChatSessionEntry.self, from: Data(wire.utf8))
         #expect(ChatSessionSidebarEligibility.canPin(session, isChild: isChild) == expected)
     }
 
@@ -71,12 +71,12 @@ struct ChatSessionSidebarEligibilityTests {
     func `sidebar archive allows gateway draining and restore while protecting canonical roots`(
         wire: String, expected: Bool) throws
     {
-        let session = try JSONDecoder().decode(OChatSessionEntry.self, from: Data(wire.utf8))
+        let session = try JSONDecoder().decode(AurotroneChatSessionEntry.self, from: Data(wire.utf8))
         #expect(ChatSessionSidebarEligibility.canArchive(session, mainSessionKey: "agent:ops:main") == expected)
     }
 
     @Test func `sidebar archive protects the configured main name across agents`() throws {
-        let session = try JSONDecoder().decode(OChatSessionEntry.self, from: Data(
+        let session = try JSONDecoder().decode(AurotroneChatSessionEntry.self, from: Data(
             #"{"key":"agent:other:primary","sessionId":"session-main"}"#.utf8))
         #expect(!ChatSessionSidebarEligibility.canArchive(session, mainSessionKey: "agent:ops:primary"))
     }

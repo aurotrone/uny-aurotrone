@@ -23,5 +23,5 @@ Image and music downloads reject JSON, text, and empty responses with a fal down
 error instead of returning a corrupt asset. If this happens, check fal's service
 status and retry generation.
 
-See the [fal guide](https://docs.o.ai/providers/fal) for image, video, and
+See the [fal guide](https://docs.aurotrone.ai/providers/fal) for image, video, and
 music setup, supported inputs, and model-specific controls.

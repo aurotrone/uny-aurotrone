@@ -40,7 +40,7 @@ suite.define(() => {
       });
       await page.goto(controlUiSessionUrl(suite.server.baseUrl, row.key));
       await gateway.waitForRequest("sessions.messages.subscribe", { match: { key: row.key } });
-      const pane = page.locator("o-chat-pane.chat-pane-cache__pane--active");
+      const pane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active");
       await pane.waitFor();
       await pane
         .getByText("Scoped workspace", { exact: true })

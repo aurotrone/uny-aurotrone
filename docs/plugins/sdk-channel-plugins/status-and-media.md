@@ -47,7 +47,7 @@ uses the shared typing keepalive/cleanup lifecycle. Add
 ## Media source params
 
 Resolve account media limits with `resolveChannelMediaMaxBytes(...)` from
-`o/plugin-sdk/account-helpers`. Pass the already-merged account's
+`aurotrone/plugin-sdk/account-helpers`. Pass the already-merged account's
 `mediaMaxMb` through `resolveChannelLimitMb`; the helper applies the agent
 default only when the account/channel limit is absent. Its optional byte result
 must reach the actual media loader, capped by any transport ceiling. Preserve
@@ -72,7 +72,7 @@ or inline buffer, and caller-owned files are staged before Gateway dispatch.
 
 Channels that must expose a temporary public URL for a platform-side media
 fetch can use `createHostedOutboundMediaStore(...)` from
-`o/plugin-sdk/outbound-media` with plugin state stores. Keep platform
+`aurotrone/plugin-sdk/outbound-media` with plugin state stores. Keep platform
 route binding and token authentication in the channel plugin. For namespaced
 capability query parameters, `resolveHostedOutboundMediaRequest(req, res, prefix)`
 returns `false` for unrelated requests, `true` after rejecting ambiguous tokens
@@ -86,7 +86,7 @@ Host `mediaAccess` also carries the operator's
 shared outbound loaders deny those hosts on remote downloads. Forward the host
 `mediaAccess` unchanged. On plugin-owned send paths that hold config but no
 host `mediaAccess`, such as inbound reply delivery, pass
-`resolveOutboundMediaAccessForConfig(cfg)` from `o/plugin-sdk/outbound-media`.
+`resolveOutboundMediaAccessForConfig(cfg)` from `aurotrone/plugin-sdk/outbound-media`.
 
 `prepareUrl({ mediaAccess })` forwards host-authorized local media access to
 the shared outbound loader. Hosted media capacity defaults to
@@ -101,11 +101,11 @@ so invalid tokens and `HEAD` requests do not hydrate stored media chunks.
 
 Inbound attachments use ordered facts, not parallel `Media*` fields. Normalize
 channel records with `toInboundMediaFacts(...)` from
-`o/plugin-sdk/channel-inbound` and pass them as `media` when building the
+`aurotrone/plugin-sdk/channel-inbound` and pass them as `media` when building the
 inbound context. When a plugin must authorize local media reads, import
 `getAgentScopedMediaLocalRoots(...)` or
 `getAgentScopedMediaLocalRootsForSources(...)` from the focused
-`o/plugin-sdk/media-local-roots` subpath. Agent-scoped roots do not grant
+`aurotrone/plugin-sdk/media-local-roots` subpath. Agent-scoped roots do not grant
 the shared sandbox parent. To send a file generated in the active sandbox, pass
 its authoritative session workspace as the third argument to
 `getAgentScopedMediaLocalRoots(...)` or as `sessionWorkspaceDir` to the sources

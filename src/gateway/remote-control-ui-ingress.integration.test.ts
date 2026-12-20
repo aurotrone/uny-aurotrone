@@ -7,7 +7,7 @@ import { WebSocket, WebSocketServer } from "ws";
 import { awaitGateBeforeSettlement } from "../../test/helpers/promise.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { loadOrCreateDeviceIdentity } from "../infra/device-identity.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { saveMediaBuffer } from "../media/store.js";
@@ -26,14 +26,14 @@ import {
 } from "../state/user-profile-writes.js";
 import { withEnv } from "../test-utils/env.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
 import type { ResolvedGatewayAuth } from "./auth.js";
 import { createSandboxHostHttpRequestHandler } from "./mcp-app-sandbox-http.js";
-import { MEMBER_ROLE_PRESETS } from "./o-id/member-role-presets.test-support.js";
-import { setOIdTunnelPrincipalLookup } from "./o-id/tunnel-principal.js";
+import { MEMBER_ROLE_PRESETS } from "./aurotrone-id/member-role-presets.test-support.js";
+import { setAurotroneIdTunnelPrincipalLookup } from "./aurotrone-id/tunnel-principal.js";
 import * as operatorRunAuthority from "./operator-run-authority.js";
 import { restoreGatewayOperatorSource } from "./operator-run-recovery.js";
 import { defineIdMemberPluginHttpTests } from "./remote-control-ui-ingress-http.test-support.js";
@@ -78,8 +78,8 @@ import { createGatewayWsTestRequestContext } from "./server/ws-connection.test-h
 import { bindSessionRowProjection } from "./session-row-projection-access.js";
 import { createSessionRowProjection, type SessionRowProjection } from "./session-row-projection.js";
 
-vi.mock("o/plugin-sdk/websocket-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/websocket-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/websocket-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/websocket-runtime")>()),
   WebSocket: (await import("./remote-control-ui-mcp-relay.test-support.js")).McpRelayTestSocket,
 }));
 
@@ -96,10 +96,10 @@ const SCOPES = ["operator.read", "operator.write"] as const;
 const OWNER_SESSION_KEY = "agent:main:ingress-owner-chat";
 
 describe("remote Control UI ingress production composition", () => {
-  let state: OTestState;
+  let state: AurotroneTestState;
   let ingress: GatewayControlUiIngressV2 | undefined;
   let factory: GatewayControlUiIngressFactoryV2;
-  let config: OConfig;
+  let config: AurotroneConfig;
   let auth: ResolvedGatewayAuth;
   let gatewayContext: GatewayRequestContext;
   let projection: SessionRowProjection | undefined;
@@ -156,7 +156,7 @@ describe("remote Control UI ingress production composition", () => {
   const openOptions = { ...principalOptions, ...presentationOptions };
 
   beforeAll(async () => {
-    state = await createOTestState({
+    state = await createAurotroneTestState({
       prefix: "ingress-",
       layout: "state-only",
     });
@@ -168,7 +168,7 @@ describe("remote Control UI ingress production composition", () => {
     );
     await fs.writeFile(path.join(state.workspaceDir, "favicon.png"), PNG_BYTES);
     const assistantMedia = await state.writeText("media/ingress-chat.txt", "Ingress chat media\n");
-    assistantMediaPath = `/auro/__o__/assistant-media?source=${encodeURIComponent(assistantMedia)}`;
+    assistantMediaPath = `/auro/__aurotrone__/assistant-media?source=${encodeURIComponent(assistantMedia)}`;
     config = {
       agents: {
         defaults: { workspace: state.workspaceDir },
@@ -193,7 +193,7 @@ describe("remote Control UI ingress production composition", () => {
       imageBase64: PNG_BYTES.toString("base64"),
     });
     assert(background.status === "ok" && background.asset, "Missing fixture background");
-    backgroundPath = `/auro/__o__/users/background/${background.asset.assetId}`;
+    backgroundPath = `/auro/__aurotrone__/users/background/${background.asset.assetId}`;
     const channelAvatar = await saveMediaBuffer(PNG_BYTES, "image/png", "inbound");
     await upsertSessionEntryCore(
       { agentId: "main", sessionKey: OWNER_SESSION_KEY },
@@ -404,7 +404,7 @@ describe("remote Control UI ingress production composition", () => {
     ).response;
   }
 
-  async function configure(nextConfig: OConfig, nextAuth: ResolvedGatewayAuth) {
+  async function configure(nextConfig: AurotroneConfig, nextAuth: ResolvedGatewayAuth) {
     config = nextConfig;
     auth = nextAuth;
     setRuntimeConfigSnapshot(config, config);
@@ -414,7 +414,7 @@ describe("remote Control UI ingress production composition", () => {
 
   const configureAuth = (
     nextAuth: ResolvedGatewayAuth,
-    roles?: NonNullable<OConfig["gateway"]>["roles"],
+    roles?: NonNullable<AurotroneConfig["gateway"]>["roles"],
   ) => configure({ ...config, gateway: { ...config.gateway, roles, auth: nextAuth } }, nextAuth);
 
   const personOptions = (profileId: string) => ({
@@ -427,8 +427,8 @@ describe("remote Control UI ingress production composition", () => {
     const imagePaths = [
       "/auro/avatar/main",
       "/auro/api/users/gateway-owner/avatar",
-      `/auro/__o__/workspace-icon/${iconKey}`,
-      `/auro/__o__/channel-avatar/${iconKey}`,
+      `/auro/__aurotrone__/workspace-icon/${iconKey}`,
+      `/auro/__aurotrone__/channel-avatar/${iconKey}`,
       backgroundPath,
     ];
     const directOrigin = `http://127.0.0.1:${listener.claim.port}`;
@@ -457,15 +457,15 @@ describe("remote Control UI ingress production composition", () => {
       pathAndQuery: configPath,
       headers: [
         ["authorization", "Basic cHJvb2Y6cHJvb2Y="],
-        ["x-o-gateway-authorization", `Bearer ${SHARED_TOKEN}`],
+        ["x-aurotrone-gateway-authorization", `Bearer ${SHARED_TOKEN}`],
       ],
       signal: grantLifetime.signal,
     });
     expect(credentialed.response.status).toBe(401);
-    expect(credentialed.response.headers.has("X-O-Gateway-Authorization-Accepted")).toBe(
+    expect(credentialed.response.headers.has("X-Aurotrone-Gateway-Authorization-Accepted")).toBe(
       false,
     );
-    expect(credentialed.response.headers.get("X-O-Gateway-Authorization-Rejected")).toBe(
+    expect(credentialed.response.headers.get("X-Aurotrone-Gateway-Authorization-Rejected")).toBe(
       "v1",
     );
     for (const pathname of [configPath, imagePaths[2]!]) {
@@ -486,8 +486,8 @@ describe("remote Control UI ingress production composition", () => {
     const document = await readRemote("/auro/");
     expect(document.status).toBe(200);
     const body = await document.text();
-    expect(body).toContain('data-o-remote-ingress="true"');
-    expect(body).toContain('data-o-control-ui-base-path="/auro"');
+    expect(body).toContain('data-aurotrone-remote-ingress="true"');
+    expect(body).toContain('data-aurotrone-control-ui-base-path="/auro"');
     expect(document.headers.get("content-security-policy")).toContain(
       `frame-ancestors ${FRAME_ANCESTORS.join(" ")}`,
     );
@@ -752,7 +752,7 @@ describe("remote Control UI ingress production composition", () => {
         }
         await expectStatus(readRemote(`/auro/api/users/${person.id}/avatar`, ui), 200);
         const iconPath = (owner: { id: string }) =>
-          `/auro/__o__/workspace-icon/${encodeURIComponent(`agent:main:ingress-${owner.id}`)}`;
+          `/auro/__aurotrone__/workspace-icon/${encodeURIComponent(`agent:main:ingress-${owner.id}`)}`;
         await expectStatus(readRemote(iconPath(person), ui), 200);
         await expectStatus(readRemote(iconPath(isAdmin ? reader : admin), ui), isAdmin ? 200 : 403);
       } finally {
@@ -828,13 +828,13 @@ describe("remote Control UI ingress production composition", () => {
             "tunnel",
           ),
         ).toMatchObject({ ok: true });
-        setOIdTunnelPrincipalLookup((key) => auro.authority.currentPeer(key));
+        setAurotroneIdTunnelPrincipalLookup((key) => auro.authority.currentPeer(key));
         const source = await auro.authority.resolvePeer(peerKey);
         assert(source, "Missing signed ID member");
         const principal = captureGatewayIngressPersonPrincipal({
           connect: gatewayConnect(["operator.read"]),
           authenticatedUserProfile: gatewayProfile(profile.id),
-          internal: { authenticatedOperator: true, oIdPrincipal: source },
+          internal: { authenticatedOperator: true, aurotroneIdPrincipal: source },
         });
         const options = {
           ...personOptions(profile.id),
@@ -932,7 +932,7 @@ describe("remote Control UI ingress production composition", () => {
                 "tunnel",
               ),
             ).toMatchObject({ ok: true });
-            setOIdTunnelPrincipalLookup((key) => auro.authority.currentPeer(key));
+            setAurotroneIdTunnelPrincipalLookup((key) => auro.authority.currentPeer(key));
             await expect(binding.request("voicewake.get", {})).rejects.toThrow();
             await expect(restore()).rejects.toThrow();
             await expect(readRemote("/auro/control-ui-config.json", ui)).rejects.toThrow();
@@ -946,7 +946,7 @@ describe("remote Control UI ingress production composition", () => {
         }
       }
     } finally {
-      setOIdTunnelPrincipalLookup(undefined);
+      setAurotroneIdTunnelPrincipalLookup(undefined);
       await release();
     }
   });

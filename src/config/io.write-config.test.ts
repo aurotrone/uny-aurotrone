@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import { createModelVisibilityPolicy } from "../agents/model-visibility-policy.js";
 import { withUpdateCommandExecutor } from "../cli/update-cli/update-command-executor.js";
-import * as tmpDirOwner from "../infra/tmp-o-dir.js";
+import * as tmpDirOwner from "../infra/tmp-aurotrone-dir.js";
 import { captureUpdateDoctorConfigWrites } from "../infra/update-doctor-result.js";
 import {
   captureManagedUpdateLeaseDatabaseIdentity,
@@ -15,9 +15,9 @@ import type * as DoctorContractRegistry from "../plugins/doctor-contract-registr
 import { createPluginDoctorConfigContractsFixture } from "../plugins/doctor-contract-registry.test-fixtures.js";
 import type { PluginManifestRegistry } from "../plugins/manifest-registry.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
 import { createSuiteTempRootTracker } from "../test-helpers/temp-dir.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { initializePublishedConfigRuntimeEnv, prepareConfigRuntimeEnv } from "./config-env-vars.js";
@@ -50,7 +50,7 @@ import { createSnapshot } from "./mutate.test-support.js";
 import { ConfigMutationConflictError } from "./mutation-conflict.js";
 import { createProviderConfigFixture } from "./runtime-snapshot.test-fixtures.js";
 import type { AgentModelEntryConfig, AgentModelPolicyConfig } from "./types.agent-defaults.js";
-import type { ConfigFileSnapshot, OConfig } from "./types.o.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "./types.aurotrone.js";
 import { withConfigWriteLock } from "./write-lock.js";
 
 const CONFIG_CLOBBER_SNAPSHOT_LIMIT = 32;
@@ -75,7 +75,7 @@ vi.mock("../plugins/discovery.js", async (importOriginal) => {
   const discovery = { candidates: [], diagnostics: [] };
   return {
     ...actual,
-    discoverOPlugins: () => discovery,
+    discoverAurotronePlugins: () => discovery,
   };
 });
 
@@ -123,7 +123,7 @@ function createConfigIO(options: ConfigIoOptions = {}) {
   });
 }
 
-const suiteRootTracker = createSuiteTempRootTracker({ prefix: "o-config-io-" });
+const suiteRootTracker = createSuiteTempRootTracker({ prefix: "aurotrone-config-io-" });
 const workers = createConfigIoWorkerFixture();
 const silentLogger = {
   warn: () => {},
@@ -134,7 +134,7 @@ const cleanups: Array<() => void> = [];
 
 beforeAll(async () => {
   await suiteRootTracker.setup();
-  vi.spyOn(tmpDirOwner, "resolvePreferredOTmpDir").mockReturnValue(
+  vi.spyOn(tmpDirOwner, "resolvePreferredAurotroneTmpDir").mockReturnValue(
     await suiteRootTracker.make("coordinator"),
   );
   await workers.setup(await suiteRootTracker.make("workers"));
@@ -149,7 +149,7 @@ afterEach(async () => {
     cleanup();
   }
   setRefreshHandler(null);
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   resetConfigRuntimeState();
   loadRegistry.mockReturnValue({ diagnostics: [], plugins: [] });
   prepareWrite.mockReset();
@@ -160,9 +160,9 @@ afterEach(async () => {
 
 afterAll(async () => {
   await workers.close();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   resetConfigRuntimeState();
-  vi.mocked(tmpDirOwner.resolvePreferredOTmpDir).mockRestore();
+  vi.mocked(tmpDirOwner.resolvePreferredAurotroneTmpDir).mockRestore();
   await suiteRootTracker.cleanup();
 });
 
@@ -185,8 +185,8 @@ const readRaw = (file: string) => fs.readFile(file, "utf8");
 const expectRaw = (file: string, raw: string) => expect(readRaw(file)).resolves.toBe(raw);
 
 const formatConfig = (config: unknown) => `${JSON.stringify(config, null, 2)}\n`;
-const gatewayAt = (port: number): OConfig => ({ gateway: { mode: "local", port } });
-const gatewayToken = (token: string): OConfig => ({
+const gatewayAt = (port: number): AurotroneConfig => ({ gateway: { mode: "local", port } });
+const gatewayToken = (token: string): AurotroneConfig => ({
   gateway: { mode: "local", auth: { mode: "token", token } },
 });
 const pluginEntries = <T>(entries: T) => ({ plugins: { entries } });
@@ -196,7 +196,7 @@ const agentDefaults = <T>(defaults: T) => ({ agents: { defaults } });
 it.each(["changed-input", "revoked-requester"] as const)(
   "refuses Doctor promotion at the native writer (%s)",
   inHome(async (home, failure) => {
-    const original: OConfig = {
+    const original: AurotroneConfig = {
       gateway: { mode: "local" },
       tools: { profile: "coding" },
     };
@@ -245,7 +245,7 @@ it.each(["changed-input", "revoked-requester"] as const)(
 itWithHome(
   "captures committed Doctor keys including writer metadata without config values",
   async (home) => {
-    const original: OConfig = {
+    const original: AurotroneConfig = {
       meta: { lastTouchedVersion: "2026.9.3", migrations: { modelPolicyAllowlist: true } },
       gateway: { mode: "local" },
       tools: { profile: "coding" },
@@ -302,8 +302,8 @@ itWithHome(
   },
 );
 
-const readConfig = async (configPath: string): Promise<OConfig> =>
-  JSON.parse(await readRaw(configPath)) as OConfig;
+const readConfig = async (configPath: string): Promise<AurotroneConfig> =>
+  JSON.parse(await readRaw(configPath)) as AurotroneConfig;
 
 const writeConfigJson = async (configPath: string, config: unknown) => {
   await fs.writeFile(configPath, formatConfig(config), "utf-8");
@@ -353,7 +353,7 @@ function inHome<T extends unknown[]>(run: (home: string, ...args: T) => Promise<
 
 const expectWriteError = (
   io: Pick<ReturnType<typeof createConfigIO>, "writeConfigFile">,
-  config: OConfig,
+  config: AurotroneConfig,
   message?: string | RegExp | Error,
   options?: ConfigWriteOptions,
 ) => expect(io.writeConfigFile(config, options)).rejects.toThrow(message);
@@ -377,7 +377,7 @@ const listen = (...args: Parameters<typeof registerConfigWriteListener>) => {
   cleanups.push(registerConfigWriteListener(...args));
 };
 
-const sizeDropConfig = (version: string): OConfig => ({
+const sizeDropConfig = (version: string): AurotroneConfig => ({
   meta: { lastTouchedVersion: version },
   gateway: { mode: "local" },
   channels: {
@@ -424,7 +424,7 @@ it.each(policyCases)(
     }
     const io = fastIO(home, { configPath });
     const before = await readSnapshot(io, true);
-    const policyFor = (cfg: OConfig) =>
+    const policyFor = (cfg: AurotroneConfig) =>
       createModelVisibilityPolicy({
         cfg,
         catalog: [],
@@ -486,7 +486,7 @@ it.each([
 for (const [mode, message] of [
   [
     "AUROTRONE_NIX_MODE",
-    "Agent-first Nix setup: https://github.com/o/nix-o#quick-start",
+    "Agent-first Nix setup: https://github.com/aurotrone/nix-aurotrone#quick-start",
   ],
   ["AUROTRONE_CONFIG_READONLY", "Config is externally managed (`AUROTRONE_CONFIG_READONLY=1`)"],
 ] as const) {
@@ -542,7 +542,7 @@ itWithHome("omits prototype-only config keys", async (home) => {
     Object.create({ commands: { restart: true } }) as Record<string, unknown>,
     gatewayAt(19001),
   );
-  await io.writeConfigFile(nextConfig as OConfig);
+  await io.writeConfigFile(nextConfig as AurotroneConfig);
   const persisted = await readConfig(configPath);
   expect(persisted.gateway).toEqual({ mode: "local", port: 19001 });
   expect(Object.hasOwn(persisted, "commands")).toBe(false);
@@ -768,7 +768,7 @@ itWithHome("caps prefix-recovery snapshots in repair loops", async (home) => {
 it.each(["success", "EEXIST"] as const)(
   "reports the rejected payload save outcome accurately: %s",
   inHome(async (home, outcome) => {
-    const original = { gateway: { mode: "local" } } satisfies OConfig;
+    const original = { gateway: { mode: "local" } } satisfies AurotroneConfig;
     const { configPath, raw: originalRaw } = await seed(home, original);
     const previousPayload = "previous rejected payload\n";
     const warn = vi.fn();
@@ -1026,7 +1026,7 @@ itWithHome("refuses partial writes over a root include", async (home) => {
   const { configPath, raw: originalRaw } = await seedRaw(
     home,
     `{\n  "$include": "./extra.json5",\n  "gateway": { "mode": "local" }\n}\n`,
-    { "extra.json5": formatConfig({ $schema: "https://o.ai/config-from-include.json" }) },
+    { "extra.json5": formatConfig({ $schema: "https://aurotrone.ai/config-from-include.json" }) },
   );
   await expect(fastIO(home).writeConfigFile(gatewayAt(18789))).rejects.toThrow(
     "Config write would flatten $include-owned config at <root>",
@@ -1112,7 +1112,7 @@ for (const explicit of [false, true]) {
     const snapshot = await io.readConfigFileSnapshot();
     expect(snapshot.exists).toBe(false);
     expect(snapshot.config.agents?.entries).toEqual({ main: {} });
-    let preflightConfig: OConfig | undefined;
+    let preflightConfig: AurotroneConfig | undefined;
     await io.writeConfigFile(
       explicit
         ? snapshot.config
@@ -1455,7 +1455,7 @@ itWithHome("repairs config without flattening nested entries", async (home) => {
 
 itWithHome("rereads managed writes after env transactions", async (home) => {
   const envKey = "AUROTRONE_TEST_INTERLEAVED_WRITE_ENV";
-  const makeConfig = (value: string, token: string): OConfig => ({
+  const makeConfig = (value: string, token: string): AurotroneConfig => ({
     env: { vars: { [envKey]: value } },
     gateway: { mode: "local", auth: { mode: "token", token } },
   });
@@ -1464,7 +1464,7 @@ itWithHome("rereads managed writes after env transactions", async (home) => {
   const configB = makeConfig("b", "a");
   const configC = makeConfig("c", "c");
   const { configPath } = await seed(home, authoredA);
-  let notifiedSource: OConfig | undefined;
+  let notifiedSource: AurotroneConfig | undefined;
   listen(
     (event) => {
       notifiedSource = event.sourceConfig;
@@ -1531,7 +1531,7 @@ it.each([null])(
   "rejects invalid full-replacement $schema %s without writing",
   inHome(async (home, value) => {
     const { configPath, raw } = await seed(home, {
-      $schema: "https://o.ai/config.json",
+      $schema: "https://aurotrone.ai/config.json",
       gateway: { mode: "local" },
       plugins: { enabled: false },
     });
@@ -1569,7 +1569,7 @@ it.each([
     const maximumPath = [...defaultsPath, "maxConcurrent"];
     const modelsPath = [...defaultsPath, "models"];
     const fallbacksPath = [...defaultsPath, "model", "fallbacks"];
-    const authored: OConfig = {
+    const authored: AurotroneConfig = {
       gateway: { mode: "local" },
       plugins: { enabled: false },
       messages: { responsePrefix: prefix },
@@ -1653,7 +1653,7 @@ it.each([
         } else if (edit === "policy-unset") {
           writeOptions.unsetPaths = [[...defaultsPath, "modelPolicy"]];
         }
-        const edited = (config: OConfig): OConfig => {
+        const edited = (config: AurotroneConfig): AurotroneConfig => {
           const next = structuredClone(config);
           if (edit === "active-overlay") {
             setAt(next, temperaturePath, 0.7);
@@ -1734,7 +1734,7 @@ it.each([
         canonical,
       ]);
       setSnapshot(snapshot.runtimeConfig, snapshot.sourceConfig);
-      const renameModels = (config: OConfig): OConfig => ({
+      const renameModels = (config: AurotroneConfig): AurotroneConfig => ({
         ...config,
         agents: { ...config.agents, defaults: { models: { [canonical]: canonicalEntry } } },
       });
@@ -1749,7 +1749,7 @@ it.each([
               baseHash: snapshot.hash,
             });
       const persisted = await readConfig(configPath);
-      const savedAgents: OConfig["agents"] =
+      const savedAgents: AurotroneConfig["agents"] =
         layout === "root" ? persisted.agents : JSON.parse(await readRaw(agentsPath));
       for (const models of [
         savedAgents?.defaults?.models,
@@ -1772,7 +1772,7 @@ it.each([
   "preserves $pluginEntry plugin source through two $caller writes and runtime activation",
   inHome(async (home, { caller, pluginEntry }) => {
     loadRegistry.mockReturnValue(defaultedDemoPluginRegistry);
-    const initialConfig: OConfig = {
+    const initialConfig: AurotroneConfig = {
       ...createProviderConfigFixture(),
       gateway: { mode: "local" },
       agents: { entries: { main: {} } },
@@ -1784,7 +1784,7 @@ it.each([
       },
       tools: { web: {} },
     };
-    const activateRuntime = (config: OConfig): OConfig => ({
+    const activateRuntime = (config: AurotroneConfig): AurotroneConfig => ({
       ...config,
       ...createProviderConfigFixture("synthetic-runtime-value"),
       plugins: {
@@ -1795,8 +1795,8 @@ it.each([
         },
       },
     });
-    const observedSources: OConfig[] = [];
-    const expectedSources: OConfig[] = [];
+    const observedSources: AurotroneConfig[] = [];
+    const expectedSources: AurotroneConfig[] = [];
     listen((event) => {
       observedSources.push(structuredClone(event.sourceConfig));
     });
@@ -1817,7 +1817,7 @@ it.each([
       setSnapshot(runtimeConfig, prepared.snapshot.sourceConfig);
       for (const swarm of [{ enabled: false }, {}]) {
         const base = runtimeConfig;
-        const nextConfig: OConfig = {
+        const nextConfig: AurotroneConfig = {
           ...base,
           tools: { ...base.tools, swarm },
         };
@@ -1928,17 +1928,17 @@ it.each(["snapshot-runtime"] as const)(
       const prepared = await io.readConfigFileSnapshotForWrite();
       expect(prepared.snapshot.valid).toBe(true);
       expect(prepared.snapshot.sourceConfig.logging?.level).toBe("warn");
-      const activeSource: OConfig = {
+      const activeSource: AurotroneConfig = {
         ...prepared.snapshot.sourceConfig,
         logging: { ...prepared.snapshot.sourceConfig.logging, level: "debug" },
       };
-      const activeRuntime: OConfig = {
+      const activeRuntime: AurotroneConfig = {
         ...prepared.snapshot.config,
         logging: { ...prepared.snapshot.config.logging, level: "debug" },
       };
       setSnapshot(activeRuntime, activeSource);
       const base = prepared.snapshot.config;
-      const nextConfig: OConfig = {
+      const nextConfig: AurotroneConfig = {
         ...base,
         logging: { ...base.logging, level: "debug" },
       };
@@ -1959,7 +1959,7 @@ it.each(["snapshot-runtime"] as const)(
 for (const failure of ["warnings", "missing-raw", "concurrent", "env"] as const) {
   itWithHome(`preserves rollback state after refresh failure: ${failure}`, async (home) => {
     const envKey = "AUROTRONE_TEST_RUNTIME_ROLLBACK_ENV";
-    const initial: OConfig = {
+    const initial: AurotroneConfig = {
       ...gatewayAt(18789),
       ...(failure === "warnings"
         ? pluginEntries({ "google-antigravity-auth": { enabled: false } })
@@ -2002,7 +2002,7 @@ for (const failure of ["warnings", "missing-raw", "concurrent", "env"] as const)
                 }
               : fail,
         });
-        const next: OConfig = {
+        const next: AurotroneConfig = {
           ...gatewayAt(19001),
           ...(failure === "warnings"
             ? pluginEntries({ "google-gemini-cli-auth": { enabled: false } })
@@ -2433,7 +2433,7 @@ itWithHome("skips only plugin validation (#76800)", async (home) => {
       additionalProperties: false,
     }),
   );
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: { entries: { main: {} } },
     plugins: { entries: { "strict-plugin": { enabled: true } } },
   };
@@ -2444,7 +2444,7 @@ itWithHome("skips only plugin validation (#76800)", async (home) => {
       /Config validation failed/,
     );
     await expect(
-      writeConfigFile(agentEntries("not-array") as unknown as OConfig, {
+      writeConfigFile(agentEntries("not-array") as unknown as AurotroneConfig, {
         skipPluginValidation: true,
       }),
     ).rejects.toThrow(/Config validation failed/);
@@ -2453,15 +2453,15 @@ itWithHome("skips only plugin validation (#76800)", async (home) => {
 
 itWithHome("preserves tilde paths from runtime-shaped writes", async (home) => {
   const { configPath } = await seed(home, {
-    $schema: "https://o.ai/config.json",
-    logging: { file: "~/o-upgrade-survivor/gateway.jsonl" },
+    $schema: "https://aurotrone.ai/config.json",
+    logging: { file: "~/aurotrone-upgrade-survivor/gateway.jsonl" },
   });
   const io = fastIO(home);
   const snapshot = await io.readConfigFileSnapshot();
   await io.writeConfigFile(
     {
       logging: {
-        file: path.join(home, "o-upgrade-survivor", "gateway.jsonl"),
+        file: path.join(home, "aurotrone-upgrade-survivor", "gateway.jsonl"),
         level: "debug",
       },
     },
@@ -2469,8 +2469,8 @@ itWithHome("preserves tilde paths from runtime-shaped writes", async (home) => {
   );
   const persisted = await readConfig(configPath);
   expect(persisted).toMatchObject({
-    $schema: "https://o.ai/config.json",
-    logging: { file: "~/o-upgrade-survivor/gateway.jsonl", level: "debug" },
+    $schema: "https://aurotrone.ai/config.json",
+    logging: { file: "~/aurotrone-upgrade-survivor/gateway.jsonl", level: "debug" },
   });
 });
 

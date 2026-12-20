@@ -1,5 +1,5 @@
-import type { MemoryPluginCapability } from "o/plugin-sdk/memory-host-core";
-import { SILENT_REPLY_TOKEN } from "o/plugin-sdk/reply-runtime";
+import type { MemoryPluginCapability } from "aurotrone/plugin-sdk/memory-host-core";
+import { SILENT_REPLY_TOKEN } from "aurotrone/plugin-sdk/reply-runtime";
 
 type MemoryProviderFlushPlanResolver = NonNullable<
   MemoryPluginCapability["providerFlushPlanResolver"]

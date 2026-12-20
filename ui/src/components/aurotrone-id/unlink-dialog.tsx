@@ -1,19 +1,19 @@
 import "../../styles/exec-approval-card.css";
 import { createSignal, onSettled, Show } from "solid-js";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
-import { registerOIdDialogsEnglish } from "../../i18n/locales/en-o-id-dialogs.ts";
-import { registerOIdEnglish } from "../../i18n/locales/en-o-id.ts";
-import { AurotroneIdFeatureSignal } from "../../lib/o-id/feature-lifetime.ts";
-import { AurotroneIdUiError, type OIdUiError } from "../../lib/o-id/ui-error.ts";
+import { registerAurotroneIdDialogsEnglish } from "../../i18n/locales/en-aurotrone-id-dialogs.ts";
+import { registerAurotroneIdEnglish } from "../../i18n/locales/en-aurotrone-id.ts";
+import { openAuroIdFeatureSignal } from "../../lib/aurotrone-id/feature-lifetime.ts";
+import { openAuroIdUiError, type AurotroneIdUiError } from "../../lib/aurotrone-id/ui-error.ts";
 import { registerEnglishCatalog, t } from "../../lib/reactive/i18n.ts";
 import { listen } from "../../lib/reactive/listener.ts";
 import { showToast } from "../../lib/toast.ts";
 import { withPromiseModalHost } from "../promise-modal-host.ts";
 import { auroNameFromHostname } from "./auro-name.ts";
-import { OIdErrorMessage } from "./error-message.tsx";
+import { AurotroneIdErrorMessage } from "./error-message.tsx";
 
-registerEnglishCatalog(registerOIdDialogsEnglish);
-registerEnglishCatalog(registerOIdEnglish);
+registerEnglishCatalog(registerAurotroneIdDialogsEnglish);
+registerEnglishCatalog(registerAurotroneIdEnglish);
 
 export type UnlinkPreview = {
   auro_id: string;
@@ -33,15 +33,15 @@ type UnlinkResult = {
 };
 
 export function unlinkLosesAccess(preview: Pick<UnlinkPreview, "people" | "devices">): string {
-  return t("oId.unlinkLosesAccess", {
+  return t("aurotroneId.unlinkLosesAccess", {
     people:
       preview.people === 1
-        ? t("oId.unlinkPeopleOne")
-        : t("oId.unlinkPeopleMany", { count: String(preview.people) }),
+        ? t("aurotroneId.unlinkPeopleOne")
+        : t("aurotroneId.unlinkPeopleMany", { count: String(preview.people) }),
     devices:
       preview.devices === 1
-        ? t("oId.unlinkDevicesOne")
-        : t("oId.unlinkDevicesMany", { count: String(preview.devices) }),
+        ? t("aurotroneId.unlinkDevicesOne")
+        : t("aurotroneId.unlinkDevicesMany", { count: String(preview.devices) }),
   });
 }
 
@@ -49,7 +49,7 @@ export function showUnlinkDialog(params: {
   client: GatewayBrowserClient;
   hostname: string;
 }): Promise<boolean> {
-  const feature = AurotroneIdFeatureSignal();
+  const feature = openAuroIdFeatureSignal();
   if (feature.aborted) {
     return Promise.resolve(false);
   }
@@ -57,7 +57,7 @@ export function showUnlinkDialog(params: {
     modal.render(() => {
       const [preview, setPreview] = createSignal<UnlinkPreview | null>(null);
       const [busy, setBusy] = createSignal(true);
-      const [error, setError] = createSignal<OIdUiError | null>(null);
+      const [error, setError] = createSignal<AurotroneIdUiError | null>(null);
       let unlinking = false;
       onSettled(() => {
         const stopFeature = listen(
@@ -71,7 +71,7 @@ export function showUnlinkDialog(params: {
           { once: true },
         );
         params.client
-          .request<UnlinkPreview>("oId.authority", { action: "unlink_preview" })
+          .request<UnlinkPreview>("aurotroneId.authority", { action: "unlink_preview" })
           .then(
             (result) => {
               if (!modal.settled) {
@@ -80,7 +80,7 @@ export function showUnlinkDialog(params: {
             },
             (cause: unknown) => {
               if (!modal.settled) {
-                setError(AurotroneIdUiError(cause, "setup"));
+                setError(openAuroIdUiError(cause, "setup"));
               }
             },
           )
@@ -94,25 +94,25 @@ export function showUnlinkDialog(params: {
         setError(null);
         let result: UnlinkResult;
         try {
-          result = await params.client.request<UnlinkResult>("oId.authority", {
+          result = await params.client.request<UnlinkResult>("aurotroneId.authority", {
             action: "unlink",
             auroId,
           });
         } catch (cause) {
-          setError(AurotroneIdUiError(cause, "unlink"));
+          setError(openAuroIdUiError(cause, "unlink"));
           return;
         } finally {
           unlinking = false;
           setBusy(false);
         }
-        const done = t("oId.unlinkDone", { host: result.hostname });
+        const done = t("aurotroneId.unlinkDone", { host: result.hostname });
         const description =
           result.followUpError !== undefined
-            ? t("oId.unlinkFollowUpFailed")
+            ? t("aurotroneId.unlinkFollowUpFailed")
             : result.discovery === "pending"
-              ? t("oId.unlinkPending")
+              ? t("aurotroneId.unlinkPending")
               : result.discovery === "refused"
-                ? t("oId.unlinkRefused")
+                ? t("aurotroneId.unlinkRefused")
                 : undefined;
         showToast(
           description === undefined
@@ -120,7 +120,7 @@ export function showUnlinkDialog(params: {
                 severity: "success",
                 message: done,
                 ...(result.discovery === "local_only"
-                  ? { description: t("oId.unlinkLocalOnly") }
+                  ? { description: t("aurotroneId.unlinkLocalOnly") }
                   : {}),
               }
             : {
@@ -143,40 +143,40 @@ export function showUnlinkDialog(params: {
 
       const host = () => preview()?.hostname ?? params.hostname;
       return (
-        <o-modal-dialog label={t("oId.unlinkFromOId")} onModal-cancel={close}>
-          <div class="exec-approval-card o-id-unlink">
-            <h2>{t("oId.unlinkTitle", { host: host() })}</h2>
+        <aurotrone-modal-dialog label={t("aurotroneId.unlinkFromAurotroneId")} onModal-cancel={close}>
+          <div class="exec-approval-card aurotrone-id-unlink">
+            <h2>{t("aurotroneId.unlinkTitle", { host: host() })}</h2>
             <Show
               when={preview()}
               fallback={
                 <Show when={!error()}>
                   <p class="muted" role="status">
-                    {t("oId.unlinkLoading")}
+                    {t("aurotroneId.unlinkLoading")}
                   </p>
                 </Show>
               }
             >
               {(current) => (
-                <ul class="o-id-unlink__warning" data-testid="o-id-unlink-warning">
+                <ul class="aurotrone-id-unlink__warning" data-testid="aurotrone-id-unlink-warning">
                   <li>{unlinkLosesAccess(current())}</li>
-                  <li>{t("oId.unlinkAddressStops", { host: current().hostname })}</li>
+                  <li>{t("aurotroneId.unlinkAddressStops", { host: current().hostname })}</li>
                   <li>
-                    {t("oId.unlinkNameRetired", {
+                    {t("aurotroneId.unlinkNameRetired", {
                       name: auroNameFromHostname(current().hostname),
                     })}
                   </li>
-                  <li>{t("oId.unlinkLocalStays")}</li>
+                  <li>{t("aurotroneId.unlinkLocalStays")}</li>
                 </ul>
               )}
             </Show>
             <Show when={error()}>
               {(current) => (
                 <div class="callout danger" role="alert">
-                  <OIdErrorMessage error={current()} />
+                  <AurotroneIdErrorMessage error={current()} />
                 </div>
               )}
             </Show>
-            <o-modal-actions class="exec-approval-actions">
+            <aurotrone-modal-actions class="exec-approval-actions">
               <button type="button" class="btn" disabled={busy() && unlinking} onClick={close}>
                 {t("common.cancel")}
               </button>
@@ -191,11 +191,11 @@ export function showUnlinkDialog(params: {
                   }
                 }}
               >
-                {t("oId.unlinkConfirm")}
+                {t("aurotroneId.unlinkConfirm")}
               </button>
-            </o-modal-actions>
+            </aurotrone-modal-actions>
           </div>
-        </o-modal-dialog>
+        </aurotrone-modal-dialog>
       );
     });
   });

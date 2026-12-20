@@ -7,8 +7,8 @@ import {
   readSessionProgressCard,
   writeSessionProgressCard,
 } from "../../session-cards/progress-card-store.js";
-import { ensureOAgentBoardSchemaInTransaction } from "../../state/o-agent-board-schema.js";
-import { ensureSessionParticipantsSchema } from "../../state/o-agent-session-participants-schema.js";
+import { ensureAurotroneAgentBoardSchemaInTransaction } from "../../state/aurotrone-agent-board-schema.js";
+import { ensureSessionParticipantsSchema } from "../../state/aurotrone-agent-session-participants-schema.js";
 import { createLegacyMainSessionHandoff } from "./legacy-main-session-migration.handoff-fixture.test-support.js";
 import {
   readClaim,
@@ -53,7 +53,7 @@ function createNodeHandoff(existingCanonical = false) {
     });
   const seedArtifacts = (target: ClaimTarget, label: "source" | "destination") =>
     withDatabase(target, ({ db }) => {
-      ensureOAgentBoardSchemaInTransaction(db);
+      ensureAurotroneAgentBoardSchemaInTransaction(db);
       ensureSessionParticipantsSchema(db);
       const fromSource = label === "source";
       const html = Buffer.from(`<p>${label} board: café 🦞</p>`);
@@ -194,7 +194,7 @@ describe("legacy main session node artifact handoff", () => {
       let mutationError: unknown;
       let copiedArtifacts: ReturnType<typeof f.artifacts> | undefined;
       let changedArtifacts: ReturnType<typeof f.artifacts> | undefined;
-      const diagnostics = channel("o.session.write");
+      const diagnostics = channel("aurotrone.session.write");
       const onPlanningComplete = (message: unknown) => {
         if (
           injected ||

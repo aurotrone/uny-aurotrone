@@ -1,10 +1,10 @@
 import ConcurrencyExtras
 import Foundation
-import OKit
+import AurotroneKit
 import SwiftUI
 import Testing
 @testable import Aurotrone
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @Suite(.serialized)
 @MainActor
@@ -125,7 +125,7 @@ extension WebChatManagerTests {
         defer { defaults.removePersistentDomain(forName: suite) }
         do {
             let transport = MacGatewayChatTransport(connection: gateway, defaultGlobalAgentID: "research")
-            let commands = OChatWindowCommands()
+            let commands = AurotroneChatWindowCommands()
             _ = try await gateway.acquireServerLease()
             var deliveries = await gateway.subscribe().makeAsyncIterator()
             let delivery = try #require(await deliveries.next())
@@ -134,13 +134,13 @@ extension WebChatManagerTests {
                 commands, connection: gateway, target: target, delivery: delivery)
             let connection = try #require(commands.sessionMenuActions.connection)
             #expect(connection.allows("sessions.patch"))
-            let vm = OChatViewModel(
+            let vm = AurotroneChatViewModel(
                 sessionKey: "agent:research:launch",
                 transport: transport,
                 modelPickerStore: ChatModelPickerStore(defaults: defaults))
             defer { vm.detachTransport() }
             let row = try JSONDecoder().decode(
-                OChatSessionEntry.self,
+                AurotroneChatSessionEntry.self,
                 from: Data(#"""
                 {"key":"agent:research:launch","sessionId":"launch-id","label":"Launch plan","pinned":true,\#
                 "hiddenFromInvolvingMe":false,"worktree":{"id":"copy"},"owner":{"actor":{"type":"human","id":"ada"}}}
@@ -199,7 +199,7 @@ extension WebChatManagerTests {
             #expect(connection.link(row, true)?
                 .absoluteString == "https://menu.example.test/control/share/chat/research/~key/launch")
             #expect(try await vm.sidebarMarkdown(session: row, connection: connection).contains("Ready to launch"))
-            try await connection.request(OChatGatewayRequests.sessionMenu(
+            try await connection.request(AurotroneChatGatewayRequests.sessionMenu(
                 "sessions.patch", session: row, fields: ["icon": .init("rocket")]))
             #expect(methods.value.contains("sessions.patch"))
             #expect(methods.value.contains("worktrees.list") == local)

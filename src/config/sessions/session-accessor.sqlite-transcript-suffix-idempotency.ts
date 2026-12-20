@@ -8,7 +8,7 @@ import {
 } from "../../infra/database-engine/json-values.js";
 import { executeSqliteQuerySync } from "../../infra/kysely-sync.js";
 import { scanJsonObjectFields } from "../../state/json-predicate-fields.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import type { TranscriptEvent } from "./session-accessor.sqlite-contract.js";
 import {
   readTranscriptEventId,
@@ -24,7 +24,7 @@ export type IncrementalSuffixIdempotencyMutation = {
 };
 
 export function prepareIncrementalSuffixIdempotencyMutation(params: {
-  database: OAgentDatabase;
+  database: AurotroneAgentDatabase;
   expectedRows: readonly SqliteTranscriptStorageRow[];
   next: readonly TranscriptEvent[];
   resolved: ResolvedTranscriptScope;

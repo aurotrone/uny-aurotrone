@@ -57,8 +57,8 @@ Keep secrets such as `.env` outside the session worktree. Ignore rules alone do 
 Captures from a Git-backed worker follow Git's standard ignore rules (`.gitignore`, `.git/info/exclude`, and global excludes):
 
 - **Captured:** tracked files, staged inputs, `.worktreeinclude` inputs, previously captured paths, and ordinary `.artifacts/` reports and screenshots referenced by saved messages.
-- **Left on the worker:** other ignored files, including new `dist/` and `.cache/o-bun/` outputs.
-- **Always excluded at the checkout root:** `.cache/vitest/`, `.cache/o/bun/`, `.cache/ms-playwright/`, `.local/share/pnpm/store/`, `artifacts/task-environment/local/share/pnpm/store/`, `.artifacts/vitest-workers/`, and `.artifacts/dist-artifacts.lock/`.
+- **Left on the worker:** other ignored files, including new `dist/` and `.cache/aurotrone-bun/` outputs.
+- **Always excluded at the checkout root:** `.cache/vitest/`, `.cache/aurotrone/bun/`, `.cache/ms-playwright/`, `.local/share/pnpm/store/`, `artifacts/task-environment/local/share/pnpm/store/`, `.artifacts/vitest-workers/`, and `.artifacts/dist-artifacts.lock/`.
 
 Plain workspaces use filesystem capture. Local managed sandboxes keep more authored files; see [workspace access](/gateway/sandboxing/workspace-access). Workspace manifests, compressed or decoded, are limited to 64 MiB.
 
@@ -76,7 +76,7 @@ Each turn receives private, read-only copies of its selected skills. They are ex
 
 Chat final events and `agent.wait` completion mean the reply is done. Workspace reconciliation continues in the background, and the next turn waits for it. Follow the session placement state to see when the workspace settles.
 
-Before applying a result, the Gateway stages it as a Git ref under `refs/o/worker-results/`, so the changes are recoverable if the Gateway stops during the apply. Results retain regular files, executable bits, symlinks, additions, changes, and deletions. Empty directories and other directory modes are not retained.
+Before applying a result, the Gateway stages it as a Git ref under `refs/aurotrone/worker-results/`, so the changes are recoverable if the Gateway stops during the apply. Results retain regular files, executable bits, symlinks, additions, changes, and deletions. Empty directories and other directory modes are not retained.
 
 - **Gateway-source sessions** apply changes to their managed worktree for normal review and commit.
 - **Repository-only sessions** keep changes on the node and in an accepted checkpoint on the Gateway.
@@ -275,7 +275,7 @@ A moved or deleted remote branch does not change the pinned commit, but losing a
 
 If the node disconnects while a tool is running, that call fails and the turn continues on the Gateway. The command is not run again, and later tool calls on the device fail until it reconnects. If the node is offline when a turn starts, the turn stops with "The device runner is offline"; send another message once it reconnects.
 
-Deletion proceeds only after safe reclaim succeeds; a failed reclaim retains the session and reports an error. For a Gateway-source session, deletion snapshots the managed worktree under `refs/o/snapshots/` first. For a repository-only session, it deletes the retained checkpoints.
+Deletion proceeds only after safe reclaim succeeds; a failed reclaim retains the session and reports an error. For a Gateway-source session, deletion snapshots the managed worktree under `refs/aurotrone/snapshots/` first. For a repository-only session, it deletes the retained checkpoints.
 
 Repository checkpoint history stays until session deletion; the managed-worktree seven-day idle cleanup and thirty-day snapshot expiry do not apply. Back up the [state database and repository artifacts](/reference/database-schemas#cloud-repository-workspaces) together.
 

@@ -57,7 +57,7 @@ it("omits attachment anchors for unsafe transcript URLs", async () => {
   await waitForSolid(() => expect(view.textContent).toContain("unsafe.pdf"));
   expect(
     view.querySelector(
-      ".chat-assistant-attachments a, o-chat-audio-player, o-chat-video-player, audio, video, iframe, table",
+      ".chat-assistant-attachments a, aurotrone-chat-audio-player, aurotrone-chat-video-player, audio, video, iframe, table",
     ),
   ).toBeNull();
 });
@@ -67,7 +67,7 @@ it("renders transcript video URLs with encoded extensions as cards", async () =>
 
   await renderMessage(
     createUserMessage("", {
-      __o: { media: [{ url: mediaUrl, contentType: "video/mp4" }] },
+      __aurotrone: { media: [{ url: mediaUrl, contentType: "video/mp4" }] },
     }),
     "user",
   );
@@ -77,7 +77,7 @@ it("renders transcript video URLs with encoded extensions as cards", async () =>
       view.querySelector(".chat-assistant-attachment-card__download")?.getAttribute("href"),
     ).toBe(mediaUrl),
   );
-  expect(view.querySelector("video, o-chat-video-player")).toBeNull();
+  expect(view.querySelector("video, aurotrone-chat-video-player")).toBeNull();
 });
 
 it("deduplicates one SVG represented by structured and persisted media facts", async () => {
@@ -85,7 +85,7 @@ it("deduplicates one SVG represented by structured and persisted media facts", a
   const media = { path: source, contentType: "image/svg+xml", sizeBytes: 300_000 };
   await renderMessage(
     createAssistantMessage([{ type: "image_url", image_url: { url: source } }], {
-      __o: { media: [media] },
+      __aurotrone: { media: [media] },
     }),
   );
 

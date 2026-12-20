@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { acquireGatewayLock } from "./gateway-lock.js";
 import { resolveGatewayStateOwnerPath } from "./gateway-state-owner.js";
 import { withLegacyMigrationStateLock } from "./state-migrations.lock.js";
@@ -10,13 +10,13 @@ import { withLegacyMigrationStateLock } from "./state-migrations.lock.js";
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterEach(() => {
     vi.restoreAllMocks();
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     cleanup();
   });
 });
 
 function migrationOptions() {
-  const stateDir = tempDirs.make("o-state-migration-lock-");
+  const stateDir = tempDirs.make("aurotrone-state-migration-lock-");
   return {
     env: {
       ...process.env,
@@ -41,7 +41,7 @@ it.each([
 ])("reports %s acquisition failure without inventing an owner", async (code, message, guidance) => {
   const options = migrationOptions();
   expect(fs.readdirSync(options.stateDir)).toEqual([]);
-  const databasePath = path.join(options.stateDir, "state", "o.sqlite");
+  const databasePath = path.join(options.stateDir, "state", "aurotrone.sqlite");
   const ownerPath = resolveGatewayStateOwnerPath(databasePath);
   const open = fs.openSync;
   vi.spyOn(fs, "openSync").mockImplementation((file, flags, mode) => {

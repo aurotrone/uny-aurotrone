@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createCanonicalAgentConfigFixture } from "../test-utils/config-roster.js";
 import { checkTouchedTextModelRefs as checkTouchedTextModelRefsRaw } from "./config-model-validation.js";
 
@@ -22,7 +22,7 @@ const checkTouchedTextModelRefs = ({
   });
 
 type ResolverInput = {
-  config: OConfig;
+  config: AurotroneConfig;
   ref: {
     path: string;
     value: string;
@@ -85,7 +85,7 @@ describe("config model validation", () => {
   });
 
   it("revalidates default and per-agent fallbacks when the default provider changes", async () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: {
         defaults: {
           model: {
@@ -133,7 +133,7 @@ describe("config model validation", () => {
   });
 
   it("validates touched fallback and per-agent model refs", async () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: {
         ownership: "explicit",
         defaults: {
@@ -228,7 +228,7 @@ describe("config model validation", () => {
   });
 
   it("does not revalidate unchanged refs under an ancestor merge", async () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: {
         defaults: {
           model: { primary: "openai/gpt-5.4-mini" },
@@ -340,7 +340,7 @@ describe("config model validation", () => {
   });
 });
 
-function modelConfig(model: { primary?: string; fallbacks?: string[] }): OConfig {
+function modelConfig(model: { primary?: string; fallbacks?: string[] }): AurotroneConfig {
   return { agents: { defaults: { model } } };
 }
 

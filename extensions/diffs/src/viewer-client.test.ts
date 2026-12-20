@@ -6,7 +6,7 @@ import { expectDefined } from "@aurotrone/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { DiffViewerPayload } from "./types.js";
 
-const disableAutoStartKey = Symbol.for("o.diffs.disableAutoStart");
+const disableAutoStartKey = Symbol.for("aurotrone.diffs.disableAutoStart");
 (globalThis as typeof globalThis & Record<symbol, unknown>)[disableAutoStartKey] = true;
 
 const VIEWER_CLIENT_SRC = readFileSync(
@@ -50,8 +50,8 @@ const viewerPayload: DiffViewerPayload = {
 function addCard(payload = JSON.stringify(viewerPayload)) {
   document.body.insertAdjacentHTML(
     "beforeend",
-    `<section class="oc-diff-card"><div data-o-diff-host></div>
-      <script type="application/json" data-o-diff-payload>${payload}</script></section>`,
+    `<section class="oc-diff-card"><div data-aurotrone-diff-host></div>
+      <script type="application/json" data-aurotrone-diff-payload>${payload}</script></section>`,
   );
 }
 

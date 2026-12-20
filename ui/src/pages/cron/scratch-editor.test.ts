@@ -47,7 +47,7 @@ async function mount(request: (method: string, params?: unknown) => Promise<unkn
     }),
   );
   await settle();
-  const editor = view.container.querySelector<HTMLElement>("o-cron-scratch-editor")!;
+  const editor = view.container.querySelector<HTMLElement>("aurotrone-cron-scratch-editor")!;
   return {
     editor,
     gateway,

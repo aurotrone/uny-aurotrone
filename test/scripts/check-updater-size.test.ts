@@ -8,7 +8,7 @@ import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const budgetPath = "config/updater-size-budget.txt";
-const gitIdentity = ["-c", "user.name=Aurotrone", "-c", "user.email=test@o.local"];
+const gitIdentity = ["-c", "user.name=Aurotrone", "-c", "user.email=test@aurotrone.local"];
 beforeEach(() => vi.stubEnv("GITHUB_ACTIONS", ""));
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -19,7 +19,7 @@ const lines = (count: number, prefix = "line") =>
   Array.from({ length: count }, (_, index) => `${prefix} ${index}\n`).join("");
 
 function createRepo(runLines: number, budget = 6000) {
-  const root = tempDirs.make("o-updater-size-");
+  const root = tempDirs.make("aurotrone-updater-size-");
   const git = (...args: string[]) =>
     execFileSync("git", [...gitIdentity, ...args], { cwd: root }).toString();
   const write = (file: string, source: string) => {
@@ -107,9 +107,9 @@ it("reports independent deltas and ignores unrelated untracked entries", () => {
   write("src/update/run.ts", lines(4900));
   write("src/infra/feature.ts", lines(250));
   fs.mkdirSync(path.join(root, "ui/src"), { recursive: true });
-  fs.symlinkSync(tempDirs.make("o-updater-size-link-"), path.join(root, "ui/src/linked"));
+  fs.symlinkSync(tempDirs.make("aurotrone-updater-size-link-"), path.join(root, "ui/src/linked"));
   fs.symlinkSync(
-    tempDirs.make("o-updater-size-link-"),
+    tempDirs.make("aurotrone-updater-size-link-"),
     path.join(root, "src/update/linked"),
   );
   expect(check()).toBe(4903);

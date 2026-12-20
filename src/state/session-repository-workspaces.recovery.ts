@@ -6,7 +6,7 @@ import {
   getNodeSqliteKysely,
 } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
-import type { DB } from "./o-state-db.generated.js";
+import type { DB } from "./aurotrone-state-db.generated.js";
 import { repositoryWorkspacePublication } from "./session-repository-workspaces.receipts.js";
 
 export type RepositoryWorkspaceRecovery = Selectable<DB["session_repository_workspaces"]>;

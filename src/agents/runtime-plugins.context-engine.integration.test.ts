@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
 import { afterAll, afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resetContextEngineRuntimeQuarantineForTests } from "../context-engine/registry.test-support.js";
 import { drainSystemEvents } from "../infra/system-events.js";
 import { loadAndActivateRootPluginRegistry, loadPluginRegistryHandle } from "../plugins/loader.js";
@@ -26,16 +26,16 @@ import { loadAgentRuntimePluginRegistryHandle } from "./runtime-plugins.js";
 import { getSandboxBackendFactory } from "./sandbox/backend.js";
 
 const SANDBOX_PROBE_ID = "scoped-load-probe";
-const configFor = (plugin: ReturnType<typeof writePlugin>): OConfig => ({
+const configFor = (plugin: ReturnType<typeof writePlugin>): AurotroneConfig => ({
   plugins: {
     allow: [plugin.id],
     load: { paths: [plugin.file] },
     slots: { memory: "none", contextEngine: plugin.id },
   },
 });
-const preparedHandle = (config: OConfig, workspaceDir: string) =>
+const preparedHandle = (config: AurotroneConfig, workspaceDir: string) =>
   loadAgentRuntimePluginRegistryHandle({ basePluginIds: [], config, workspaceDir });
-const turnLease = (config: OConfig, name: string) =>
+const turnLease = (config: AurotroneConfig, name: string) =>
   createContextEngineLogicalTurnLease({
     identity: { runId: `${name}-turn`, sessionId: `${name}-session` },
     config,
@@ -94,7 +94,7 @@ it.each([false, true])(
     if (api.registrationMode !== "full") {
       return;
     }
-    const { registerSandboxBackend } = require("o/plugin-sdk/sandbox");
+    const { registerSandboxBackend } = require("aurotrone/plugin-sdk/sandbox");
     api.lifecycle.onDispose(registerSandboxBackend(${JSON.stringify(SANDBOX_PROBE_ID)}, async () => {
       throw new Error("sandbox probe backend should not run");
     }));

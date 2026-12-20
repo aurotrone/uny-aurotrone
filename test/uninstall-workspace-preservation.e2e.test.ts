@@ -8,12 +8,12 @@ import { runBuiltCli } from "./cli-json-stdout.test-support.js";
 import { useAutoCleanupTempDirTracker } from "./helpers/temp-dir.js";
 
 const homes = useAutoCleanupTempDirTracker(afterEach);
-const markerHeader = "o-workspace-attestation:v1\n2026-07-15T11:00:00.000Z\n";
+const markerHeader = "aurotrone-workspace-attestation:v1\n2026-07-15T11:00:00.000Z\n";
 
 async function createFixture() {
-  const home = await fs.realpath(homes.make("o-uninstall-workspaces-"));
+  const home = await fs.realpath(homes.make("aurotrone-uninstall-workspaces-"));
   const state = path.join(home, "state");
-  const config = path.join(state, "workspace-settings", "o.json");
+  const config = path.join(state, "workspace-settings", "aurotrone.json");
   const neighbor = path.join(path.dirname(config), "MEMORY.md");
   const main = path.join(state, "workspace-main");
   const support = path.join(state, "workspace-support");
@@ -82,7 +82,7 @@ async function expectMissing(file: string) {
 it("built reset previews newer schemas in the config-selected state without removing data", async () => {
   const fixture = await createFixture();
   const selectedState = path.join(fixture.home, "selected-state");
-  const databasePath = path.join(selectedState, "state", "o.sqlite");
+  const databasePath = path.join(selectedState, "state", "aurotrone.sqlite");
   await fs.mkdir(path.dirname(databasePath), { recursive: true });
   {
     using db = new DatabaseSync(databasePath);
@@ -151,13 +151,13 @@ it.for([
     const selectedState = path.join(fixture.state, "retired-state.bin");
     await fs.writeFile(selectedState, "Remove ordinary selected state");
     const settings = path.dirname(fixture.config);
-    let config = layout === "custom" ? path.join(custom, "o.json") : fixture.config;
+    let config = layout === "custom" ? path.join(custom, "aurotrone.json") : fixture.config;
     let credentials: string | undefined;
     let credentialsAlias: string | undefined;
     if (layout === "oauth" || layout === "include-oauth") {
       credentials = path.join(settings, "credentials");
       await fs.mkdir(credentials);
-      config = path.join(credentials, "o.json");
+      config = path.join(credentials, "aurotrone.json");
       await fs.writeFile(path.join(credentials, "retired-token"), "Remove selected credentials");
       fixture.env.AUROTRONE_OAUTH_DIR = credentials;
     } else if (layout === "include-oauth-alias") {
@@ -199,7 +199,7 @@ it.for([
         }
         throw error;
       }
-      config = path.join(link, "o.json");
+      config = path.join(link, "aurotrone.json");
       if (layout === "config-alias-oauth") {
         credentials = outside;
         fixture.env.AUROTRONE_OAUTH_DIR = credentials;
@@ -368,7 +368,7 @@ it("built uninstall preserves discovered link targets and removes only identity-
   await fs.rm(fixture.support, { recursive: true });
   const external = path.join(fixture.home, "external-workspace");
   const externalNotes = path.join(external, "MEMORY.md");
-  const externalState = path.join(external, "o-workspace-state.json");
+  const externalState = path.join(external, "aurotrone-workspace-state.json");
   const externalMarker = `${external}.attested`;
   await fs.mkdir(external);
   await fs.writeFile(externalNotes, "External workspace notes");

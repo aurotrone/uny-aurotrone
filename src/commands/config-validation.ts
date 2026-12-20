@@ -4,7 +4,7 @@ import { isJsonOutputModeActive } from "../cli/json-output-mode.js";
 import { exitCliAfterOutput } from "../cli/one-shot-exit.js";
 import {
   type ConfigFileSnapshot,
-  type OConfig,
+  type AurotroneConfig,
   readConfigFileSnapshot,
   readConfigFileSnapshotForWrite,
 } from "../config/config.js";
@@ -47,7 +47,7 @@ export async function requireValidConfigForWrite(runtime: RuntimeEnv) {
 }
 
 export async function withCommandPluginMetadata<T>(
-  params: { config: OConfig; workspaceDir?: string; snapshot?: PluginMetadataSnapshot },
+  params: { config: AurotroneConfig; workspaceDir?: string; snapshot?: PluginMetadataSnapshot },
   run: () => T,
 ): Promise<Awaited<T>> {
   const [
@@ -96,6 +96,6 @@ async function validateConfigFileSnapshot(
 export async function requireValidConfig(
   runtime: RuntimeEnv,
   opts?: ConfigValidationOptions,
-): Promise<OConfig | null> {
+): Promise<AurotroneConfig | null> {
   return (await requireValidConfigFileSnapshot(runtime, opts))?.config ?? null;
 }

@@ -256,7 +256,7 @@ try {
         const commit = await workerWorkspaceResultStaging.stageWorkerWorkspaceResult({
           root,
           stagingRoot: path.join(temporaryRoot, "after"),
-          stagedResultRef: `refs/o/worker-results/io-proof-${shape.afterTree}`,
+          stagedResultRef: `refs/aurotrone/worker-results/io-proof-${shape.afterTree}`,
           baseManifestRef: baseRef,
           baseManifestRaw: baseRaw,
           currentManifestRef: current.manifestRef,

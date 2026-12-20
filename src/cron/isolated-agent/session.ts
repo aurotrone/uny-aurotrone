@@ -27,7 +27,7 @@ import {
   readSessionEntrySummariesInWorker,
 } from "../../config/sessions/session-entry-read-runtime.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { parseAgentSessionKey } from "../../routing/session-key.js";
 import { parseCronRunScopeSuffix } from "../../sessions/session-key-utils.js";
 import { resolveCarriedCronModelSelection } from "./session-carried-model.js";
@@ -136,7 +136,7 @@ export function loadCronSessionEntryLatest(
 }
 
 type CronSessionParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionKey: string;
   sourceSessionKey?: string;
   permissionSourceSessionKey?: string;

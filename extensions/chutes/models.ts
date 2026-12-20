@@ -1,16 +1,16 @@
-import { withTrustedEnvProxyGuardedFetchMode } from "o/plugin-sdk/fetch-runtime";
-import { buildLiveModelProviderConfig } from "o/plugin-sdk/provider-catalog-live-runtime";
-import { buildManifestModelProviderConfig } from "o/plugin-sdk/provider-catalog-shared";
-import type { ModelDefinitionConfig } from "o/plugin-sdk/provider-model-shared";
+import { withTrustedEnvProxyGuardedFetchMode } from "aurotrone/plugin-sdk/fetch-runtime";
+import { buildLiveModelProviderConfig } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import { buildManifestModelProviderConfig } from "aurotrone/plugin-sdk/provider-catalog-shared";
+import type { ModelDefinitionConfig } from "aurotrone/plugin-sdk/provider-model-shared";
 import {
   fetchWithSsrFGuard,
   ssrfPolicyFromHttpBaseUrlAllowedHostname,
-} from "o/plugin-sdk/ssrf-runtime";
+} from "aurotrone/plugin-sdk/ssrf-runtime";
 import {
   asPositiveSafeInteger,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
-import manifest from "./o.plugin.json" with { type: "json" };
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 import { normalizeChutesModelPricing } from "./pricing-api.js";
 
 const CHUTES_MANIFEST_CATALOG = manifest.modelCatalog.providers.chutes;

@@ -1,5 +1,5 @@
-import { defineChannelSetupContract } from "o/plugin-sdk/channel-setup";
-import { createLazyRuntimeNamedExport } from "o/plugin-sdk/lazy-runtime";
+import { defineChannelSetupContract } from "aurotrone/plugin-sdk/channel-setup";
+import { createLazyRuntimeNamedExport } from "aurotrone/plugin-sdk/lazy-runtime";
 import {
   DEFAULT_ACCOUNT_ID,
   normalizeAccountId,
@@ -7,7 +7,7 @@ import {
   setSetupChannelEnabled,
   type ChannelSetupAdapter,
   type ChannelSetupWizardAdapter,
-} from "o/plugin-sdk/setup";
+} from "aurotrone/plugin-sdk/setup";
 import { applyMatrixSetupAccountConfig, validateMatrixSetupInput } from "./setup-config.js";
 import {
   namedAccountPromotionKeys,

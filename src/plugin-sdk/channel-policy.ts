@@ -13,7 +13,7 @@ import type { ChannelSecurityAdapter } from "../channels/plugins/types.adapters.
 import type { ChannelSecurityDmPolicy } from "../channels/plugins/types.core.js";
 import { collectProviderDangerousNameMatchingScopes } from "../config/dangerous-name-matching.js";
 import type { GroupPolicy } from "../config/types.base.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createScopedDmSecurityResolver } from "./channel-config-helpers.js";
 export type {
   GroupToolPolicyBySenderConfig,
@@ -88,7 +88,7 @@ type SenderGroupAccessDecision = {
   reason: "allowed" | "disabled" | "empty_allowlist" | "sender_not_allowlisted";
 };
 
-/** @deprecated Use `resolveChannelMessageIngress` from `o/plugin-sdk/channel-ingress-runtime`. */
+/** @deprecated Use `resolveChannelMessageIngress` from `aurotrone/plugin-sdk/channel-ingress-runtime`. */
 export function resolveSenderScopedGroupPolicy(params: {
   groupPolicy: GroupPolicy;
   groupAllowFrom: string[];
@@ -99,7 +99,7 @@ export function resolveSenderScopedGroupPolicy(params: {
   return params.groupAllowFrom.length > 0 ? "allowlist" : "open";
 }
 
-/** @deprecated Use route descriptors with `resolveChannelMessageIngress` from `o/plugin-sdk/channel-ingress-runtime`. */
+/** @deprecated Use route descriptors with `resolveChannelMessageIngress` from `aurotrone/plugin-sdk/channel-ingress-runtime`. */
 export function evaluateGroupRouteAccessForPolicy(params: {
   groupPolicy: GroupPolicy;
   routeAllowlistConfigured: boolean;
@@ -123,7 +123,7 @@ export function evaluateGroupRouteAccessForPolicy(params: {
   return { allowed: true, groupPolicy: params.groupPolicy, reason: "allowed" };
 }
 
-/** @deprecated Use `resolveChannelMessageIngress` from `o/plugin-sdk/channel-ingress-runtime`. */
+/** @deprecated Use `resolveChannelMessageIngress` from `aurotrone/plugin-sdk/channel-ingress-runtime`. */
 export function evaluateSenderGroupAccessForPolicy(params: {
   groupPolicy: GroupPolicy;
   providerMissingFallbackApplied?: boolean;
@@ -294,7 +294,7 @@ export function createDangerousNameMatchingMutableAllowlistWarningCollector(para
     dangerousFlagPath: string;
   }) => ChannelMutableAllowlistCandidate[];
 }) {
-  return ({ cfg }: { cfg: OConfig }): string[] => {
+  return ({ cfg }: { cfg: AurotroneConfig }): string[] => {
     const hits: ChannelMutableAllowlistHit[] = [];
     for (const scope of collectProviderDangerousNameMatchingScopes(cfg, params.channel)) {
       if (scope.dangerousNameMatchingEnabled) {
@@ -334,7 +334,7 @@ export function createRestrictSendersChannelSecurity<
   groupAllowFromPath: string;
   mentionGated?: boolean;
   findingTitle?: string;
-  providerConfigPresent?: (cfg: OConfig) => boolean;
+  providerConfigPresent?: (cfg: AurotroneConfig) => boolean;
   resolveFallbackAccountId?: (account: ResolvedAccount) => string | null | undefined;
   defaultDmPolicy?: string;
   allowFromPathSuffix?: string;

@@ -1,5 +1,5 @@
 import { retryAsync, sleepWithAbort } from "@aurotrone/retry";
-import type { SsrFPolicy } from "./o-runtime-network.js";
+import type { SsrFPolicy } from "./aurotrone-runtime-network.js";
 import { postJson } from "./post-json.js";
 import type { RemoteEmbeddingRequestAuth } from "./remote-http.js";
 

@@ -1,10 +1,10 @@
 import type { ResolveMentionPatternPolicyParams } from "../../channels/mention-pattern-policy.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 
 export type BuildMentionRegexesOptions = Omit<ResolveMentionPatternPolicyParams, "cfg" | "agentId">;
 
 export type BuildMentionRegexes = (
-  cfg: OConfig | undefined,
+  cfg: AurotroneConfig | undefined,
   agentId?: string,
   options?: BuildMentionRegexesOptions,
 ) => RegExp[];

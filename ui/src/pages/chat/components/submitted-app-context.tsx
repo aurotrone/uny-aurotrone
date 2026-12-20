@@ -11,7 +11,7 @@ registerMcpAppEnglish();
 export function SubmittedAppContext(props: { message: unknown }) {
   const items = createMemo(() =>
     readChatAppContext(
-      asNullableRecord(asNullableRecord(props.message)?.["__o"])?.appContext,
+      asNullableRecord(asNullableRecord(props.message)?.["__aurotrone"])?.appContext,
     ),
   );
   return (

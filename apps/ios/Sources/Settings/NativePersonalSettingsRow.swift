@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 import SwiftUI
 
 /// Appears only when the admitted operator route advertises personal files for a shared Gateway.
@@ -89,7 +89,7 @@ private struct NativePersonalInstructionsScreen: View {
                 Section {
                     SettingsDescriptionRow(
                         .verbatim(self.agentName),
-                        description: "Instructions this agent uses for you in this shared O.") {}
+                        description: "Instructions this agent uses for you in this shared Aurotrone.") {}
                 }
                 if self.file != nil {
                     Section {
@@ -110,7 +110,7 @@ private struct NativePersonalInstructionsScreen: View {
                     Section {
                         Text(error)
                             .font(SettingsType.description)
-                            .foregroundStyle(OBrand.danger)
+                            .foregroundStyle(AurotroneBrand.danger)
                         Button {
                             Task { await self.load() }
                         } label: {
@@ -138,7 +138,7 @@ private struct NativePersonalInstructionsScreen: View {
                     Task { await self.save() }
                 } label: {
                     Text("Save")
-                        .font(OType.body)
+                        .font(AurotroneType.body)
                 }
                 .disabled(!self.current || self.busy || self.file == nil ||
                     self.file?.content == self.draft || self.draft.utf16.count > 4000)

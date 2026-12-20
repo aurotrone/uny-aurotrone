@@ -8,7 +8,7 @@ import {
   type AssistantMessage,
   type AssistantMessageEvent,
   type AssistantMessageEventStream,
-} from "o/plugin-sdk/llm";
+} from "aurotrone/plugin-sdk/llm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { notifyProviderStreamOpened } from "../../../../packages/ai/src/transports/transport-stream-shared.js";
 import { createDeferred } from "../../../../test/helpers/promise.js";

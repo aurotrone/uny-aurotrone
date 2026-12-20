@@ -59,21 +59,21 @@ const k3Profiles = [
   {
     modelId: "k3",
     input: "k3[1m]",
-    profileId: "o/kimi-k3",
+    profileId: "aurotrone/kimi-k3",
     contextWindow: 1048576,
     enabledOnly: false,
   },
   {
     modelId: "k3-256k",
     input: "k3-256k",
-    profileId: "o/kimi-k3-256k",
+    profileId: "aurotrone/kimi-k3-256k",
     contextWindow: 262144,
     enabledOnly: false,
   },
   ...["k3.1-pro", "k3.1-pro-highspeed"].map((id) => ({
     modelId: id,
     input: id,
-    profileId: "o/kimi-k3-1-pro",
+    profileId: "aurotrone/kimi-k3-1-pro",
     contextWindow: 1048576,
     enabledOnly: true,
   })),
@@ -97,16 +97,16 @@ it.each([
   { provider: "kimi-coding", modelId: "k3", runtime: "native-fixture" },
 ])("leaves $provider/$modelId on $runtime outside the K3 profile", (route) => {
   const prepared = prepareCandidateModelProfile({ ...route, wireModelId: route.modelId });
-  expect(prepared.modelProfile.resolved.profileId).toBe("o/base");
+  expect(prepared.modelProfile.resolved.profileId).toBe("aurotrone/base");
 });
 
 function prepareColdKimiCatalog() {
-  const root = tempDirs.make("o-kimi-profile-");
+  const root = tempDirs.make("aurotrone-kimi-profile-");
   const bundled = path.join(root, "bundled");
   const plugin = path.join(bundled, "kimi-coding");
   const source = path.resolve(import.meta.dirname, "../../../extensions/kimi-coding");
   fs.mkdirSync(plugin, { recursive: true });
-  for (const file of ["o.plugin.json", "package.json"]) {
+  for (const file of ["aurotrone.plugin.json", "package.json"]) {
     fs.copyFileSync(path.join(source, file), path.join(plugin, file));
   }
   const activationKey = `kimi-cold-runtime:${root}`;
@@ -154,10 +154,10 @@ it.each(["kimi-for-coding", "kimi-for-coding-highspeed"])(
     expect(row.compat ?? {}).not.toHaveProperty("defaultThinkingLevel");
     expect(hasProfileDefaultOrigin(row.compat)).toBe(false);
     const prepared = prepareCandidateModelProfile(route);
-    const profileId = "o/kimi-coding";
+    const profileId = "aurotrone/kimi-coding";
     const resolved = prepared.modelProfile.resolved;
     expect(resolved.profileId).toBe(profileId);
-    expect(resolved.ancestry.map((r) => r.profileId)).toEqual(["o/base", profileId]);
+    expect(resolved.ancestry.map((r) => r.profileId)).toEqual(["aurotrone/base", profileId]);
     expect(resolved.origins["/behavior/chat/defaults/reasoning/level"]).toMatchObject({
       profileId,
       inherited: false,
@@ -176,7 +176,7 @@ it.each(["kimi-for-coding", "kimi-for-coding-highspeed"])(
       expect(
         prepareCandidateModelProfile({ ...route, ...other, previous: prepared }).modelProfile
           .resolved.profileId,
-      ).toBe("o/base");
+      ).toBe("aurotrone/base");
     }
     expect(Reflect.has(globalThis, activationKey)).toBe(false);
     const owner = await registerKimi(source);
@@ -262,10 +262,10 @@ it.each(k3Profiles)("respects configured levels over cold $modelId defaults", (l
   const { resolved } = authored.modelProfile;
   expect(resolved.profileId).toBe(profileId);
   expect(resolved.selection.source).toBe("model");
-  expect(resolved.ancestry.map((item) => item.profileId)).toEqual(["o/base", profileId]);
+  expect(resolved.ancestry.map((item) => item.profileId)).toEqual(["aurotrone/base", profileId]);
   expect(resolved.origins["/behavior/chat/defaults/reasoning/level"]).toMatchObject({
     profileId,
-    packIdentity: "o/built-in",
+    packIdentity: "aurotrone/built-in",
     inherited: false,
   });
   const cold = resolveThinkingSelectionCore({ ...target, cfg: {}, preparedModelProfile: authored });

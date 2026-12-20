@@ -12,7 +12,7 @@ import { resolveSessionPermissionCoreToolPolicy } from "../agents/session-permis
 import { resolveEffectiveToolFsWorkspaceOnly } from "../agents/tool-fs-policy.js";
 import { getRuntimeConfig } from "../config/io.js";
 import { captureSessionEntryMetadataRead } from "../config/sessions/session-entry-source-authority.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { FsSafeError } from "../infra/fs-safe.js";
 import { getAgentScopedMediaLocalRoots, getDefaultMediaLocalRoots } from "../media/local-roots.js";
 import { isIncognitoSessionKey } from "../routing/session-key.js";
@@ -24,9 +24,9 @@ import { applyHttpOperatorRoleScopeCeiling, resolveHttpProfile } from "./http-au
 import type { AuthorizedControlUiReadRequest } from "./http-auth-utils.js";
 import { authorizeOperatorScopesForMethod } from "./method-scopes.js";
 import {
-  isOIdTunnelPrincipalCurrent,
-  prepareOIdTunnelPrincipal,
-} from "./o-id/tunnel-principal.js";
+  isAurotroneIdTunnelPrincipalCurrent,
+  prepareAurotroneIdTunnelPrincipal,
+} from "./aurotrone-id/tunnel-principal.js";
 import { isNamedOperatorRoleEnforcementEnabled } from "./operator-role-enforcement.js";
 import {
   preparePairedDeviceAccess,
@@ -93,7 +93,7 @@ export function assertAssistantMediaPolicyCurrent(
 
 type AssistantMediaReader = Pick<
   AuthorizedControlUiReadRequest,
-  "authMethod" | "operatorScopes" | "oIdPrincipal"
+  "authMethod" | "operatorScopes" | "aurotroneIdPrincipal"
 > & {
   profileId?: string;
   pairedDeviceAccess?: PairedDeviceAccessReference;
@@ -101,14 +101,14 @@ type AssistantMediaReader = Pick<
 
 function resolveAssistantMediaReaderAuth(
   reader: AssistantMediaReader,
-  config: OConfig,
+  config: AurotroneConfig,
   messageRead: boolean,
 ): AuthorizedControlUiReadRequest | undefined {
   try {
     if (
-      (reader.oIdPrincipal &&
-        !isOIdTunnelPrincipalCurrent(reader.oIdPrincipal)) ||
-      (reader.oIdPrincipal?.kind === "member" && !reader.profileId)
+      (reader.aurotroneIdPrincipal &&
+        !isAurotroneIdTunnelPrincipalCurrent(reader.aurotroneIdPrincipal)) ||
+      (reader.aurotroneIdPrincipal?.kind === "member" && !reader.profileId)
     ) {
       return undefined;
     }
@@ -116,7 +116,7 @@ function resolveAssistantMediaReaderAuth(
       ? resolveHttpProfile(
           captureResidentUserProfileAccess(reader.profileId).assertCurrent().id,
           config,
-          reader.oIdPrincipal,
+          reader.aurotroneIdPrincipal,
         )
       : undefined;
     const operatorScopes = applyHttpOperatorRoleScopeCeiling(reader.operatorScopes, currentProfile);
@@ -135,7 +135,7 @@ function resolveAssistantMediaReaderAuth(
 }
 
 type AssistantMediaPolicyParams = {
-  config: OConfig;
+  config: AurotroneConfig;
   auth?: ResolvedGatewayAuth;
   sessionKey?: string;
   messageId?: string;
@@ -267,7 +267,7 @@ function resolvePreparedAssistantMediaPolicy(
           authMethod: params.requestAuth.authMethod,
           operatorScopes: params.requestAuth.operatorScopes,
           pairedDeviceAccess: params.requestAuth.pairedDeviceAccess,
-          oIdPrincipal: params.requestAuth.oIdPrincipal,
+          aurotroneIdPrincipal: params.requestAuth.aurotroneIdPrincipal,
           ...(params.requestAuth.authenticatedUserProfile
             ? { profileId: params.requestAuth.authenticatedUserProfile.profileId }
             : {}),
@@ -411,7 +411,7 @@ export async function resolveAssistantMediaPolicy(params: AssistantMediaPolicyPa
       try {
         if (
           reader.profileId !== grant.person.profileId ||
-          resolveHttpProfile(grant.person.profileId, params.config, reader.oIdPrincipal)
+          resolveHttpProfile(grant.person.profileId, params.config, reader.aurotroneIdPrincipal)
             .authenticatedUserProfile.profileId !== grant.person.profileId
         ) {
           return undefined;
@@ -421,9 +421,9 @@ export async function resolveAssistantMediaPolicy(params: AssistantMediaPolicyPa
       }
     }
   }
-  if (params.reader?.oIdPrincipal) {
+  if (params.reader?.aurotroneIdPrincipal) {
     try {
-      await prepareOIdTunnelPrincipal(params.reader.oIdPrincipal);
+      await prepareAurotroneIdTunnelPrincipal(params.reader.aurotroneIdPrincipal);
     } catch {
       return undefined;
     }

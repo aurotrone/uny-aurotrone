@@ -2,7 +2,7 @@ import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { captureActiveEmbeddedRunParticipation } from "../agents/embedded-agent-runner/run-state.js";
 import { sessionCreatorProfileId } from "../config/sessions/session-entry-provenance.js";
 import { captureSessionEntryView } from "../config/sessions/session-entry-view.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { validateAgentRunDelegatedAuthority } from "../infra/agent-run-registry.js";
 import {
   getResidentUserProfileDisplay,
@@ -17,7 +17,7 @@ import { prepareSessionMutationFacts } from "./session-sharing-preparation.js";
 
 export async function prepareExecApprovalParticipation(
   identity: AgentRuntimeIdentity | undefined,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   options?: { creatorOnly?: true },
 ): Promise<ExecApprovalRecord["participation"]> {
   const captured = identity && captureActiveEmbeddedRunParticipation(identity);

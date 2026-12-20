@@ -1,5 +1,5 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { createReplyReferencePlanner } from "o/plugin-sdk/reply-reference";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { createReplyReferencePlanner } from "aurotrone/plugin-sdk/reply-reference";
 import type { ChannelType, Client, DiscordMessageDispatchData } from "../internal/discord.js";
 import type { DiscordChannelConfigResolved } from "./allow-list.js";
 import type { DiscordSnapshotMessage } from "./message-forwarded.js";
@@ -76,6 +76,6 @@ export type MaybeCreateDiscordAutoThreadParams = {
   channelDescription?: string;
   baseText: string;
   combinedBody: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
 };

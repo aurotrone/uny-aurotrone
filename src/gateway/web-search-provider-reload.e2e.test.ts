@@ -6,7 +6,7 @@ import {
   writeOpenAiResponsesText,
 } from "../../test/helpers/openai-responses-sse.js";
 import { clearRuntimeConfigSnapshot } from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { listLoadedRuntimePluginIds } from "../plugins/active-runtime-registry.js";
 import { getActivePluginRegistry } from "../plugins/runtime.js";
 import { setTestEnvValue } from "../test-utils/env.js";
@@ -96,14 +96,14 @@ it(
   { timeout: 120_000 },
   async () => {
     const { envSnapshot, tempHome, workspaceDir } = await setupGatewayTempHome({
-      prefix: "o-gw-web-search-reload-",
+      prefix: "aurotrone-gw-web-search-reload-",
     });
     const token = nextGatewayId("web-search-reload-token");
     for (const id of [PINNED, SWITCHED]) {
       const dir = path.join(workspaceDir, ".aurotrone", "extensions", id);
       await fs.mkdir(dir, { recursive: true });
       await fs.writeFile(
-        path.join(dir, "o.plugin.json"),
+        path.join(dir, "aurotrone.plugin.json"),
         JSON.stringify({
           id,
           activation: { onStartup: false },
@@ -143,7 +143,7 @@ it(
     try {
       const configPath = await createGatewayConfigPath(tempHome);
       const mockProvider = buildMockOpenAiResponsesProvider(openaiBaseUrl);
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: {
           defaults: {
             workspace: workspaceDir,

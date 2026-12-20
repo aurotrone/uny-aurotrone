@@ -85,7 +85,7 @@ const withPage = (run: (fixture: { page: Page }) => Promise<void>) =>
     run,
   );
 const refreshButton = (page: Page) =>
-  page.locator("o-usage-page").getByRole("button", { name: "Refresh", exact: true });
+  page.locator("aurotrone-usage-page").getByRole("button", { name: "Refresh", exact: true });
 
 function installUsage(page: Page, usage: unknown, responses: Record<string, unknown> = {}) {
   return installMockGateway(page, {
@@ -196,7 +196,7 @@ suite.define(() => {
       });
 
       expect((await page.goto(`${suite.server.baseUrl}usage`))?.status()).toBe(200);
-      const agentScope = page.locator(".agent-scope-control o-agent-select");
+      const agentScope = page.locator(".agent-scope-control aurotrone-agent-select");
       await agentScope.locator(".agent-select__trigger").click();
       await agentScope
         .locator(".agent-select__option[data-agent-option]")
@@ -269,7 +269,7 @@ suite.define(() => {
       const gateway = await installUsage(page, sessionsUsage());
 
       expect((await page.goto(`${suite.server.baseUrl}chat`))?.status()).toBe(200);
-      const sidebar = page.locator("o-app-sidebar");
+      const sidebar = page.locator("aurotrone-app-sidebar");
       await sidebar.locator(".sidebar-identity-card").click();
       await sidebar.locator('.sidebar-identity-menu [data-value="command:usage"]').click();
       await expect.poll(() => new URL(page.url()).pathname).toBe("/usage");

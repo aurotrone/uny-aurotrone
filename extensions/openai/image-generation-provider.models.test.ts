@@ -1,8 +1,8 @@
-import "o/plugin-sdk/image-generation";
-import "o/plugin-sdk/media-generation-runtime";
-import "o/plugin-sdk/provider-http";
+import "aurotrone/plugin-sdk/image-generation";
+import "aurotrone/plugin-sdk/media-generation-runtime";
+import "aurotrone/plugin-sdk/provider-http";
 import { expectDefined } from "@aurotrone/normalization-core";
-import { generateImage } from "o/plugin-sdk/image-generation-runtime";
+import { generateImage } from "aurotrone/plugin-sdk/image-generation-runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { buildOpenAIImageGenerationProvider } from "./image-generation-provider.js";
 
@@ -10,12 +10,12 @@ const { postJsonRequest, postMultipartRequest } = vi.hoisted(() => ({
   postJsonRequest: vi.fn(),
   postMultipartRequest: vi.fn(),
 }));
-vi.mock("o/plugin-sdk/provider-auth-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/provider-auth-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/provider-auth-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-auth-runtime")>()),
   resolveApiKeyForProvider: async () => ({ apiKey: "image-fixture-key", mode: "api-key" }),
 }));
-vi.mock("o/plugin-sdk/provider-http", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/provider-http")>()),
+vi.mock("aurotrone/plugin-sdk/provider-http", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-http")>()),
   postJsonRequest,
   postMultipartRequest,
 }));

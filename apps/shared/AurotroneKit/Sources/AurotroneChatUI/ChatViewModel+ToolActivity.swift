@@ -1,13 +1,13 @@
 import Foundation
-import OKit
+import AurotroneKit
 
-public typealias OChatToolActivityHandler = @MainActor @Sendable (
+public typealias AurotroneChatToolActivityHandler = @MainActor @Sendable (
     _ id: String,
     _ name: String,
     _ isActive: Bool,
     _ sessionKey: String) -> Void
 
-extension OChatViewModel {
+extension AurotroneChatViewModel {
     func clearStreamingActivity() {
         self.cliAssistantStream = nil
         self.runStartup = nil
@@ -43,7 +43,7 @@ extension OChatViewModel {
     }
     #endif
 
-    public var pendingToolCalls: [OChatPendingToolCall] {
+    public var pendingToolCalls: [AurotroneChatPendingToolCall] {
         self.toolActivities.filter { !$0.isComplete }
     }
 
@@ -52,17 +52,17 @@ extension OChatViewModel {
     }
 
     static func applyActivityItem(
-        _ evt: OAgentEventPayload,
-        to calls: inout [String: OChatPendingToolCall])
+        _ evt: AurotroneAgentEventPayload,
+        to calls: inout [String: AurotroneChatPendingToolCall])
     {
         guard evt.data["kind"]?.value as? String != "preamble",
               let activity = try? GatewayPayloadDecoding.decode(
-                  AnyCodable(evt.data), as: OAgentActivityItem.self),
+                  AnyCodable(evt.data), as: AurotroneAgentActivityItem.self),
               activity.kind != "answer_candidate",
               activity.suppressChannelProgress != true
         else { return }
         let toolCallId = activity.toolCallId ?? activity.itemId
-        var pending = calls[toolCallId] ?? OChatPendingToolCall(
+        var pending = calls[toolCallId] ?? AurotroneChatPendingToolCall(
             toolCallId: toolCallId,
             name: activity.name ?? activity.title,
             args: nil,
@@ -75,7 +75,7 @@ extension OChatViewModel {
         calls[toolCallId] = pending
     }
 
-    func applyToolEvent(_ evt: OAgentEventPayload, to calls: inout [String: OChatPendingToolCall]) {
+    func applyToolEvent(_ evt: AurotroneAgentEventPayload, to calls: inout [String: AurotroneChatPendingToolCall]) {
         guard let phase = evt.data["phase"]?.value as? String else { return }
         guard let name = evt.data["name"]?.value as? String else { return }
         guard let toolCallId = evt.data["toolCallId"]?.value as? String else { return }
@@ -97,7 +97,7 @@ extension OChatViewModel {
         if phase == "start" {
             self.updateActiveSessionRunWithoutChatSnapshot(false)
             let args = evt.data["args"]
-            calls[toolCallId] = OChatPendingToolCall(
+            calls[toolCallId] = AurotroneChatPendingToolCall(
                 toolCallId: toolCallId,
                 name: name,
                 args: args,
@@ -136,7 +136,7 @@ extension OChatViewModel {
     }
 
     #if os(iOS)
-    func restoreToolActivities(from events: [OAgentEventPayload]) {
+    func restoreToolActivities(from events: [AurotroneAgentEventPayload]) {
         // Apply the final snapshot state once: completed historical calls must not restart Live Activities.
         var calls = self.turnToolCallsById
         for event in events
@@ -161,7 +161,7 @@ extension OChatViewModel {
     #endif
 
     func prepareToolActivities(
-        from previous: [String: OChatPendingToolCall]) -> [OChatPendingToolCall]
+        from previous: [String: AurotroneChatPendingToolCall]) -> [AurotroneChatPendingToolCall]
     {
         let priorActive = previous.filter { !$0.value.isComplete && $0.value.activity?.isVisible != false }
         let currentActive = self.turnToolCallsById.filter {

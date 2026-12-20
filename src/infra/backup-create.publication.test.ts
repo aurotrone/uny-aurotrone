@@ -129,7 +129,7 @@ it("records failed scratch cleanup without failing the published backup", async 
       log,
     });
     const [scratch] = await fs.readdir(scratchRoot);
-    expect(scratch).toMatch(/^o-backup-/u);
+    expect(scratch).toMatch(/^aurotrone-backup-/u);
     const warning = expect.stringContaining(path.join(scratchRoot, scratch!));
     expect(result.warnings).toEqual(expect.arrayContaining([warning]));
     expect(log).toHaveBeenCalledWith(warning);
@@ -150,7 +150,7 @@ it.each(["EPERM", "EXDEV"])("fails closed without hard-link support (%s)", async
   const publicationSpy = vi
     .spyOn(directoryDurability, "publishFileExclusive")
     .mockRejectedValue(Object.assign(new Error("hard links unsupported"), { code }));
-  await withBackupFixture({ prefix: "o-backup-no-hardlinks-" }, async (state) => {
+  await withBackupFixture({ prefix: "aurotrone-backup-no-hardlinks-" }, async (state) => {
     const outputDir = state.path("backups");
     await fs.mkdir(outputDir, { recursive: true });
 

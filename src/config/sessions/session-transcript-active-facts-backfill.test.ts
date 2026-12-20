@@ -8,13 +8,13 @@ import {
   sqliteSessionIdWriteScope,
 } from "../../infra/sqlite-database-admission.js";
 import {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
-import * as workerStores from "../../state/o-agent-worker-store.js";
-import { runOAgentWorkerWrite } from "../../state/o-agent-write-admission.js";
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
+import * as workerStores from "../../state/aurotrone-agent-worker-store.js";
+import { runAurotroneAgentWorkerWrite } from "../../state/aurotrone-agent-write-admission.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
-import { withOTestState as withState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState as withState } from "../../test-utils/aurotrone-test-state.js";
 import { readRecentSessionTranscriptActiveEvents } from "./session-accessor.sqlite-active-events.js";
 import { writeSessionEntry } from "./session-accessor.sqlite-entry-store.js";
 import { updateSqliteTranscriptEventJsonInTransaction } from "./session-accessor.sqlite-transcript-rewrite.js";
@@ -42,13 +42,13 @@ import { createTranscriptPayloadUpdater, prepareTranscriptPayload } from "./tran
 
 function fixture(env: NodeJS.ProcessEnv) {
   const scope = { agentId: "main", env, sessionId: "backfill", sessionKey: "agent:main:backfill" };
-  const db = () => requireNativeSqliteDatabase(openOAgentDatabase(scope).db);
+  const db = () => requireNativeSqliteDatabase(openAurotroneAgentDatabase(scope).db);
   const sessionToken = () =>
     readSqliteDatabaseScopedWriteToken(db(), [sqliteSessionIdWriteScope(scope.sessionId)]);
   const databaseToken = () =>
-    readSqliteDatabaseWriteTokenForPath(openOAgentDatabase(scope).path);
-  const write = <T>(run: Parameters<typeof runOAgentWriteTransaction<T>>[0]) =>
-    runOAgentWriteTransaction(run, scope);
+    readSqliteDatabaseWriteTokenForPath(openAurotroneAgentDatabase(scope).path);
+  const write = <T>(run: Parameters<typeof runAurotroneAgentWriteTransaction<T>>[0]) =>
+    runAurotroneAgentWriteTransaction(run, scope);
   const batch = (afterPosition = -1) =>
     write(({ db: database }) => backfill(database, { sessionId: scope.sessionId, afterPosition }));
   const drain = (afterPosition = -1) => {
@@ -118,10 +118,10 @@ it("fills historical active facts exactly and resumes without rereading covered 
     expect(first.rowsFilled).toBeGreaterThan(0);
     expect(first.rowsFilled).toBeLessThanOrEqual(16);
     expect(first.done).toBe(false);
-    const openStore = workerStores.openOAgentSqliteWorkerStoreV2;
+    const openStore = workerStores.openAurotroneAgentSqliteWorkerStoreV2;
     let chargedMs = 27_000;
     const open = vi
-      .spyOn(workerStores, "openOAgentSqliteWorkerStoreV2")
+      .spyOn(workerStores, "openAurotroneAgentSqliteWorkerStoreV2")
       .mockImplementation((options, authority, publication) =>
         openStore(options, authority, {
           ...publication,
@@ -209,13 +209,13 @@ it("finishes covered probes without reserving the writer ahead of a queued actor
       );
     }
     const reservations: unknown[] = [];
-    const diagnostic = channel("o.agent-database.reservation");
+    const diagnostic = channel("aurotrone.agent-database.reservation");
     const observe = (value: unknown) => reservations.push(value);
     const assertCurrent = () => signal.throwIfAborted();
     const authority = { assertCurrent, authorize: assertCurrent };
     const actor = await createSessionActorFactory({
       ...f.scope,
-      path: openOAgentDatabase(f.scope).path,
+      path: openAurotroneAgentDatabase(f.scope).path,
     }).acquire(
       { database: { kind: "file" }, sessionKey: "agent:main:covered-a" },
       { assertCurrent, assertReadable: assertCurrent },
@@ -234,7 +234,7 @@ it("finishes covered probes without reserving the writer ahead of a queued actor
       diagnostic.subscribe(observe);
       expect((await resume.runBatch()).complete).toBe(false);
       expect(reservations).toEqual([]);
-      held = runOAgentWorkerWrite(f.scope, enteredGate.wait);
+      held = runAurotroneAgentWorkerWrite(f.scope, enteredGate.wait);
       await withinTest(enteredGate.entered, signal);
       append = actor.appendTranscriptEvent(
         {
@@ -393,14 +393,14 @@ it("uses current payloads after interleaved rewrites and appends and never resur
 it("does not backfill cold navigation and resumes from canonical payloads after restoration", () =>
   withState({ label: "active-facts-cold", scenario: "minimal" }, async (state) => {
     const f = await createSessionColdStorageFixture(
-      state.statePath("agents", "main", "agent", "o-agent.sqlite"),
+      state.statePath("agents", "main", "agent", "aurotrone-agent.sqlite"),
     );
     const batch = (afterPosition = -1) =>
-      runOAgentWriteTransaction(
+      runAurotroneAgentWriteTransaction(
         ({ db }) => backfill(db, { sessionId: historicalId, afterPosition }),
         f.options,
       );
-    runOAgentWriteTransaction(
+    runAurotroneAgentWriteTransaction(
       ({ db }) =>
         db
           .prepare("DELETE FROM session_transcript_active_event_facts WHERE session_id = ?")

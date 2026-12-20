@@ -1,4 +1,4 @@
-import { saveResponseMedia } from "o/plugin-sdk/media-runtime";
+import { saveResponseMedia } from "aurotrone/plugin-sdk/media-runtime";
 import { resolveMSTeamsMediaKind } from "./html.js";
 import type { MSTeamsInboundMedia } from "./types.js";
 

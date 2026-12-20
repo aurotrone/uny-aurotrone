@@ -12,12 +12,12 @@ describe("native launcher publication", () => {
       await withTestDir({ prefix: "native-launcher-publication-" }, async (base) => {
         const { params, native, packageRoot, candidate, binDir } =
           await createNativePackageSwapFixture(base);
-        const entry = path.join(candidate, "o.mjs");
+        const entry = path.join(candidate, "aurotrone.mjs");
         await fs.writeFile(entry, 'console.log("candidate");\n');
         const target = path.relative(
           native.binDir,
           scenario === "missing target"
-            ? path.join(base, ".aurotrone-update-native-removed", "o.mjs")
+            ? path.join(base, ".aurotrone-update-native-removed", "aurotrone.mjs")
             : entry,
         );
         const formats =
@@ -25,8 +25,8 @@ describe("native launcher publication", () => {
             ? [["aurotrone", `exec node "${entry}" "$@"`]]
             : [
                 ["aurotrone", `exec node "$basedir_abs/${target}" "$@"`],
-                ["o.cmd", `"node" "%~dp0\\${target.replaceAll("/", "\\")}" %*`],
-                ["o.ps1", `& "node" "$basedir/${target}" $args`],
+                ["aurotrone.cmd", `"node" "%~dp0\\${target.replaceAll("/", "\\")}" %*`],
+                ["aurotrone.ps1", `& "node" "$basedir/${target}" $args`],
               ];
         for (const [name, content] of formats) {
           await fs.writeFile(
@@ -55,7 +55,7 @@ describe("native launcher publication", () => {
         } else {
           expect(result.step.warnings).toBeUndefined();
         }
-        expect(await fs.readFile(path.join(packageRoot, "o.mjs"), "utf8")).toContain(
+        expect(await fs.readFile(path.join(packageRoot, "aurotrone.mjs"), "utf8")).toContain(
           "candidate",
         );
       });

@@ -28,7 +28,7 @@ const unavailableMentionsCapability = {
 const emptySidebarAttentionStore = {
   entries: [],
   hasFailedAutomation: false,
-  refreshOId: () => undefined,
+  refreshAurotroneId: () => undefined,
   activate: () => unavailableMentionsCapability,
   dismiss: () => undefined,
   isAutomationResultRead: () => true,

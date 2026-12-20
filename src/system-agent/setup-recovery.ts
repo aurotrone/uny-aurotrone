@@ -3,7 +3,7 @@ import { listAgentEntries, resolveAgentWorkspaceDir } from "../agents/agent-scop
 import { resolveSystemAgentOnboardingTarget } from "../commands/onboard-agent-target.js";
 import { hasResolvedRosterBeforeMigrations } from "../config/agent-roster-provenance.js";
 import { readConfigFileSnapshot, withConfigMutationExclusive } from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import {
   completeLocalOnboarding,
@@ -15,7 +15,7 @@ import { resolveUserPath } from "../utils.js";
 type SetupConfigSnapshot = Awaited<ReturnType<typeof readConfigFileSnapshot>>;
 
 export async function matchesLocalSetupWorkspace(
-  config: OConfig,
+  config: AurotroneConfig,
   workspace: string,
   teamCoordinatorId?: string,
 ): Promise<boolean> {
@@ -115,7 +115,7 @@ export async function loadLocalSetupRecovery(requestedWorkspace?: string) {
       teamCoordinatorId = candidateId;
     }
   }
-  const assertOwner = (sourceConfig: OConfig) => {
+  const assertOwner = (sourceConfig: AurotroneConfig) => {
     if (
       pending &&
       sourceConfig.wizard?.securityAcknowledgedAt?.trim() !== pending.securityAcknowledgedAt

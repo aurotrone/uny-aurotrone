@@ -5,7 +5,7 @@ export type JsonObject = Record<string, unknown>;
 
 export type ExternalPluginCompatibility = {
   pluginApiRange?: string;
-  builtWithOVersion?: string;
+  builtWithAurotroneVersion?: string;
   pluginSdkVersion?: string;
   minGatewayVersion?: string;
 };
@@ -21,8 +21,8 @@ export type ExternalCodePluginValidationResult = {
 };
 
 export const EXTERNAL_CODE_PLUGIN_REQUIRED_FIELD_PATHS = [
-  "o.compat.pluginApi",
-  "o.build.oVersion",
+  "aurotrone.compat.pluginApi",
+  "aurotrone.build.aurotroneVersion",
 ] as const;
 
 export {
@@ -33,19 +33,19 @@ export {
 export { PLUGIN_CATEGORY_SLUGS, validatePluginCategories } from "./categories.js";
 export type { PluginCategorySlug, PluginCategoriesValidationResult } from "./categories.js";
 
-function readOBlock(packageJson: unknown) {
+function readAurotroneBlock(packageJson: unknown) {
   const root = isRecord(packageJson) ? packageJson : undefined;
   const aurotrone = isRecord(root?.aurotrone) ? root.aurotrone : undefined;
-  const compat = isRecord(aurotrone?.compat) ? o.compat : undefined;
-  const build = isRecord(aurotrone?.build) ? o.build : undefined;
-  const install = isRecord(aurotrone?.install) ? o.install : undefined;
+  const compat = isRecord(aurotrone?.compat) ? aurotrone.compat : undefined;
+  const build = isRecord(aurotrone?.build) ? aurotrone.build : undefined;
+  const install = isRecord(aurotrone?.install) ? aurotrone.install : undefined;
   return { root, aurotrone, compat, build, install };
 }
 
 export function normalizeExternalPluginCompatibility(
   packageJson: unknown,
 ): ExternalPluginCompatibility | undefined {
-  const { root, compat, build, install } = readOBlock(packageJson);
+  const { root, compat, build, install } = readAurotroneBlock(packageJson);
   const version = normalizeOptionalString(root?.version);
   const minHostVersion = normalizeOptionalString(install?.minHostVersion);
   const compatibility: ExternalPluginCompatibility = {};
@@ -53,7 +53,7 @@ export function normalizeExternalPluginCompatibility(
   const fields = [
     ["pluginApiRange", normalizeOptionalString(compat?.pluginApi)],
     ["minGatewayVersion", normalizeOptionalString(compat?.minGatewayVersion) ?? minHostVersion],
-    ["builtWithOVersion", normalizeOptionalString(build?.oVersion) ?? version],
+    ["builtWithAurotroneVersion", normalizeOptionalString(build?.aurotroneVersion) ?? version],
     ["pluginSdkVersion", normalizeOptionalString(build?.pluginSdkVersion)],
   ] as const;
   for (const [key, value] of fields) {
@@ -66,13 +66,13 @@ export function normalizeExternalPluginCompatibility(
 }
 
 export function listMissingExternalCodePluginFieldPaths(packageJson: unknown): string[] {
-  const { compat, build } = readOBlock(packageJson);
+  const { compat, build } = readAurotroneBlock(packageJson);
   const missing: string[] = [];
   if (!normalizeOptionalString(compat?.pluginApi)) {
-    missing.push("o.compat.pluginApi");
+    missing.push("aurotrone.compat.pluginApi");
   }
-  if (!normalizeOptionalString(build?.oVersion)) {
-    missing.push("o.build.oVersion");
+  if (!normalizeOptionalString(build?.aurotroneVersion)) {
+    missing.push("aurotrone.build.aurotroneVersion");
   }
   return missing;
 }

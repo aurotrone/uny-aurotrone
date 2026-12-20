@@ -112,7 +112,7 @@ suite.define(() => {
               },
             },
           );
-          await page.route("**/__o__/**", (route) => {
+          await page.route("**/__aurotrone__/**", (route) => {
             const asset = fixture.assets.get(new URL(route.request().url()).pathname);
             return asset ? route.fulfill(asset) : route.fallback();
           });

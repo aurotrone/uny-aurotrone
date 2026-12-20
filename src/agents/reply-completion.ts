@@ -3,7 +3,7 @@ import { normalizeChatType } from "../channels/chat-type.js";
 import type { InboundEventKind } from "../channels/inbound-event/kind.js";
 import type { SessionEntry } from "../config/sessions/types.js";
 import { resolveSilentReplySettings } from "../config/silent-reply.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isSubagentSessionKey } from "../routing/session-key.js";
 import {
   isExecCompletionInputProvenance,
@@ -55,7 +55,7 @@ export function createMissingReplyNotice(text = MISSING_REPLY_NOTICE_TEXT): Repl
   );
 }
 
-const EMPTY_REPLY_CONFIG: OConfig = {};
+const EMPTY_REPLY_CONFIG: AurotroneConfig = {};
 
 export function resolveCompletionInputReplyExpectation(
   sourceTool: string,
@@ -71,7 +71,7 @@ export function resolveCompletionInputReplyExpectation(
 }
 
 export function resolveCommandReplyExpectation(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionKey?: string;
   sessionEntry?: Pick<SessionEntry, "chatType" | "spawnDepth" | "spawnedBy">;
   messageChannel?: string;
@@ -155,7 +155,7 @@ export function resolveReplyExpectation(params: {
   scheduledAutomation?: boolean;
   trigger?: EmbeddedRunTrigger;
   inputProvenance?: InputProvenance;
-  config?: OConfig;
+  config?: AurotroneConfig;
   sessionKey?: string;
   sessionEntry?: Pick<SessionEntry, "chatType">;
   messageChannel?: string;

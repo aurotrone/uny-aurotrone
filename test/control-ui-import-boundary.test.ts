@@ -21,7 +21,7 @@ it("keeps Control UI runtime imports off the state database", () => {
       !nodeDrivenBrowserFiles.includes(file),
   );
   const forbidden = files.filter((file) =>
-    /^src\/state\/o-state-(?:db.*|schema)\.ts$/u.test(file),
+    /^src\/state\/aurotrone-state-(?:db.*|schema)\.ts$/u.test(file),
   );
 
   expect(entries.length).toBeGreaterThan(0);

@@ -7,10 +7,10 @@ final class AdaptiveLayoutUITests: XCTestCase {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launchArguments = [
-            "--o-initial-destination", "chat",
-            "--o-screenshot-mode",
-            "--o-ui-test-readiness",
-            "--o-appearance", "light",
+            "--aurotrone-initial-destination", "chat",
+            "--aurotrone-screenshot-mode",
+            "--aurotrone-ui-test-readiness",
+            "--aurotrone-appearance", "light",
         ]
         app.launch()
         defer { app.terminate() }
@@ -88,9 +88,9 @@ final class AdaptiveLayoutUITests: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
         let app = XCUIApplication()
         app.launchArguments = [
-            "--o-initial-destination", "chat",
-            "--o-appearance", "light",
-            "--o-ui-test-readiness",
+            "--aurotrone-initial-destination", "chat",
+            "--aurotrone-appearance", "light",
+            "--aurotrone-ui-test-readiness",
             "-onboarding.completed", "YES",
             "-gateway.preferredStableID", "adaptive-offline",
             "-onboarding.quickSetupDismissed", "YES",
@@ -135,9 +135,9 @@ final class AdaptiveLayoutUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = [
             "-sidebar.pinnedPages", "sessions",
-            "--o-initial-destination", "chat",
-            "--o-appearance", "light",
-            "--o-ui-test-readiness",
+            "--aurotrone-initial-destination", "chat",
+            "--aurotrone-appearance", "light",
+            "--aurotrone-ui-test-readiness",
             "-onboarding.completed", "YES",
             "-gateway.preferredStableID", "adaptive-offline",
             "-onboarding.quickSetupDismissed", "YES",
@@ -190,10 +190,10 @@ final class AdaptiveLayoutUITests: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
         let app = XCUIApplication()
         app.launchArguments = [
-            "--o-initial-destination", "chat",
-            "--o-screenshot-mode",
-            "--o-ui-test-readiness",
-            "--o-appearance", "light",
+            "--aurotrone-initial-destination", "chat",
+            "--aurotrone-screenshot-mode",
+            "--aurotrone-ui-test-readiness",
+            "--aurotrone-appearance", "light",
         ]
         app.launch()
         app.activate()
@@ -259,10 +259,10 @@ final class AdaptiveLayoutUITests: XCTestCase {
         XCUIDevice.shared.orientation = .landscapeLeft
         let app = XCUIApplication()
         app.launchArguments = [
-            "--o-initial-destination", "chat",
-            "--o-screenshot-mode", "--o-ui-test-readiness",
-            "--o-sidebar-visibility", "hidden",
-            "--o-hold-initial-chat-run", "--o-streaming-layout-fixture",
+            "--aurotrone-initial-destination", "chat",
+            "--aurotrone-screenshot-mode", "--aurotrone-ui-test-readiness",
+            "--aurotrone-sidebar-visibility", "hidden",
+            "--aurotrone-hold-initial-chat-run", "--aurotrone-streaming-layout-fixture",
         ]
         app.launch()
         defer {
@@ -387,11 +387,11 @@ final class AdaptiveLayoutUITests: XCTestCase {
     private func launchColumnFixture(contentSize: String? = nil) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = [
-            "--o-initial-destination", "chat",
-            "--o-screenshot-mode",
-            "--o-ui-test-readiness",
-            "--o-appearance", "light",
-            "--o-long-chat-fixture",
+            "--aurotrone-initial-destination", "chat",
+            "--aurotrone-screenshot-mode",
+            "--aurotrone-ui-test-readiness",
+            "--aurotrone-appearance", "light",
+            "--aurotrone-long-chat-fixture",
         ] + (contentSize.map { ["-UIPreferredContentSizeCategoryName", $0] } ?? [])
         app.launch()
         app.activate()

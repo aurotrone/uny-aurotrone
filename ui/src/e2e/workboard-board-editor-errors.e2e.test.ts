@@ -104,11 +104,11 @@ suite.define(() => {
           await errors.first().waitFor();
           const dialog = page.getByRole("dialog", { name: "Edit board", exact: true });
           const actionToast = dialog.locator(
-            "o-toast-host .app-toast-lane--top-center [role=alert][data-active=true]",
+            "aurotrone-toast-host .app-toast-lane--top-center [role=alert][data-active=true]",
           );
           expect(await actionToast.textContent()).toContain("Board name is reserved");
           expect(await errors.count()).toBe(1);
-          expect(await page.locator("o-toast-host").count()).toBe(1);
+          expect(await page.locator("aurotrone-toast-host").count()).toBe(1);
           expect(await name.inputValue()).toBe("Reserved name");
           expect(await form.getByRole("button", { name: "Save", exact: true }).isEnabled()).toBe(
             true,
@@ -162,7 +162,7 @@ suite.define(() => {
         await persistent.waitFor();
         const retry = surface.getByRole("button", { name: "Retry", exact: true });
         expect(await retry.isVisible()).toBe(true);
-        expect(await page.locator("o-toast-host [role=alert]").count()).toBe(0);
+        expect(await page.locator("aurotrone-toast-host [role=alert]").count()).toBe(0);
         await capture(
           page,
           surface,
@@ -190,7 +190,7 @@ suite.define(() => {
           message: "Board refresh unavailable",
         });
         const arrival = page
-          .locator("o-toast-host .app-toast-lane--top-right")
+          .locator("aurotrone-toast-host .app-toast-lane--top-right")
           .getByRole("alert")
           .filter({ hasText: "Board refresh unavailable" });
         await arrival.waitFor();

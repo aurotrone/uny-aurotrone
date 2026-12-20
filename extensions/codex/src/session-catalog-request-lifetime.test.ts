@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { performance } from "node:perf_hooks";
 import { setImmediate as nextTurn } from "node:timers/promises";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import * as diagnosticRuntime from "o/plugin-sdk/diagnostic-runtime";
-import type { DiagnosticEventPayload } from "o/plugin-sdk/diagnostic-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { resetLogger, setLoggerOverride } from "o/plugin-sdk/runtime-env";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import * as diagnosticRuntime from "aurotrone/plugin-sdk/diagnostic-runtime";
+import type { DiagnosticEventPayload } from "aurotrone/plugin-sdk/diagnostic-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { resetLogger, setLoggerOverride } from "aurotrone/plugin-sdk/runtime-env";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CodexAppServerClient } from "./app-server/client.js";
 import { threadStartResult } from "./app-server/codex-app-server.test-fixtures.js";
@@ -70,7 +70,7 @@ async function createCatalogHarness(agentDir: string) {
     transports.push(transport);
     return transport.client;
   });
-  let config: OConfig = {
+  let config: AurotroneConfig = {
     agents: {
       entries: {
         main: { agentDir, workspace: agentDir },
@@ -242,7 +242,7 @@ describe("resident catalog hydration request lifetime", () => {
   let h: Awaited<ReturnType<typeof createCatalogHarness>>;
 
   beforeEach(async () => {
-    h = await createCatalogHarness(tempDirs.make("o-catalog-lifetime-"));
+    h = await createCatalogHarness(tempDirs.make("aurotrone-catalog-lifetime-"));
   });
 
   afterEach(async () => h.close());

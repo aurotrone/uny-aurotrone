@@ -327,13 +327,13 @@ textarea.device-allowlist__input.settings-input {
 
   .settings-row.device-policy__action,
   .device-policy__fields .settings-row:has(.settings-toggle),
-  o-devices-page .settings-row:has(> .settings-row__control > .settings-row__value) {
+  aurotrone-devices-page .settings-row:has(> .settings-row__control > .settings-row__value) {
     flex-wrap: nowrap;
   }
 
   .settings-row.device-policy__action > .settings-row__control,
   .device-policy__fields .settings-row:has(.settings-toggle) > .settings-row__control,
-  o-devices-page .settings-row > .settings-row__control:has(> .settings-row__value) {
+  aurotrone-devices-page .settings-row > .settings-row__control:has(> .settings-row__value) {
     flex: none;
     width: auto;
   }

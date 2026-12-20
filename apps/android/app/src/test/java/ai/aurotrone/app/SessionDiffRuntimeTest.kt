@@ -1,6 +1,6 @@
-package ai.o.app
+package ai.aurotrone.app
 
-import ai.o.app.gateway.GatewayEndpoint
+import ai.aurotrone.app.gateway.GatewayEndpoint
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.jsonPrimitive
@@ -107,7 +107,7 @@ class SessionDiffRuntimeTest {
 
   private suspend fun createGateway(): NodeRuntimeGatewayTestFixture {
     val app = RuntimeEnvironment.getApplication()
-    val prefs = app.getSharedPreferences("o.diff.test.${UUID.randomUUID()}", android.content.Context.MODE_PRIVATE)
+    val prefs = app.getSharedPreferences("aurotrone.diff.test.${UUID.randomUUID()}", android.content.Context.MODE_PRIVATE)
     val runtime = NodeRuntime(app, SecurePrefs(app, securePrefsOverride = prefs))
     return NodeRuntimeGatewayTestFixture(runtime).also {
       gatewayForCleanup = it

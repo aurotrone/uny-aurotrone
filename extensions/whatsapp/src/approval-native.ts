@@ -1,14 +1,14 @@
-import { createApproverRestrictedNativeApprovalCapabilityFromForwardingRoutesAsync } from "o/plugin-sdk/approval-delivery-runtime";
-import { createLazyChannelApprovalNativeRuntimeAdapterAsync } from "o/plugin-sdk/approval-handler-adapter-runtime";
-import type { ChannelApprovalKind } from "o/plugin-sdk/approval-handler-runtime";
-import { buildApprovalReactionPromptPayloadForRequest } from "o/plugin-sdk/approval-reaction-runtime";
-import { buildTypedApprovalPresentation } from "o/plugin-sdk/approval-reply-runtime";
+import { createApproverRestrictedNativeApprovalCapabilityFromForwardingRoutesAsync } from "aurotrone/plugin-sdk/approval-delivery-runtime";
+import { createLazyChannelApprovalNativeRuntimeAdapterAsync } from "aurotrone/plugin-sdk/approval-handler-adapter-runtime";
+import type { ChannelApprovalKind } from "aurotrone/plugin-sdk/approval-handler-runtime";
+import { buildApprovalReactionPromptPayloadForRequest } from "aurotrone/plugin-sdk/approval-reaction-runtime";
+import { buildTypedApprovalPresentation } from "aurotrone/plugin-sdk/approval-reply-runtime";
 import type {
   ExecApprovalRequest,
   PluginApprovalRequest,
-} from "o/plugin-sdk/approval-runtime";
-import type { ChannelApprovalCapability } from "o/plugin-sdk/channel-contract";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/approval-runtime";
+import type { ChannelApprovalCapability } from "aurotrone/plugin-sdk/channel-contract";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   listWhatsAppAccountIds,
   resolveDefaultWhatsAppAccountId,
@@ -18,7 +18,7 @@ import { getWhatsAppApprovalApprovers, whatsappApprovalAuth } from "./approval-a
 import { isWhatsAppGroupJid, normalizeWhatsAppMessagingTarget } from "./normalize-target.js";
 
 function isWhatsAppApprovalTransportEnabled(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
 }): boolean {
   return resolveWhatsAppAccount({ cfg: params.cfg, accountId: params.accountId }).enabled;

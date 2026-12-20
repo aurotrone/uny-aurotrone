@@ -123,9 +123,9 @@ describe("runtime context prompt submission", () => {
     const message = buildRuntimeContextCustomMessage(text, fragments)!;
     expect(message).toMatchObject({
       role: "custom",
-      customType: "o.runtime-context",
+      customType: "aurotrone.runtime-context",
       display: false,
-      details: { source: "o-runtime-context", runtimeContextCarrier: true, fragments },
+      details: { source: "aurotrone-runtime-context", runtimeContextCarrier: true, fragments },
     });
     expect(message.content).toBe(text);
     expect(message.content).not.toContain(INTERNAL_RUNTIME_CONTEXT_BEGIN);

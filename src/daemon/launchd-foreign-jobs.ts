@@ -86,13 +86,13 @@ function lifecycleInvocation(
   }
   if (["node", "bun"].includes(path.basename(words[0] ?? ""))) {
     words = words.slice(1);
-    if (path.basename(words[0] ?? "") !== "o.mjs") {
+    if (path.basename(words[0] ?? "") !== "aurotrone.mjs") {
       return undefined;
     }
   }
   if (
     !path.isAbsolute(words[0] ?? "") ||
-    !["aurotrone", "o.mjs"].includes(path.basename(words[0] ?? ""))
+    !["aurotrone", "aurotrone.mjs"].includes(path.basename(words[0] ?? ""))
   ) {
     return undefined;
   }
@@ -106,7 +106,7 @@ function lifecycleInvocation(
     : undefined;
 }
 
-const SCRIPT_HELPER_NAME = /(?:o_|AUROTRONE_)[A-Za-z0-9_]*/;
+const SCRIPT_HELPER_NAME = /(?:aurotrone_|AUROTRONE_)[A-Za-z0-9_]*/;
 const SCRIPT_LITERAL_EXEC = String.raw`/(?:[A-Za-z0-9_.-]+/)*aurotrone(?:\.mjs)?`;
 const SCRIPT_HELPER_REF = String.raw`\$(?:${SCRIPT_HELPER_NAME.source}|\{${SCRIPT_HELPER_NAME.source}\})`;
 const SCRIPT_LINE_END = String.raw`$(?![\s\S])`;
@@ -263,7 +263,7 @@ async function inspectJob(
   const programScript =
     !isShell &&
     (shellEnvironmentDiagnostic ||
-      !["aurotrone", "o.mjs", "node", "bun", "env"].includes(programName))
+      !["aurotrone", "aurotrone.mjs", "node", "bun", "env"].includes(programName))
       ? await readOwnedText(program)
       : undefined;
   let isShellScript = programScript !== undefined && hasShellShebang(programScript);

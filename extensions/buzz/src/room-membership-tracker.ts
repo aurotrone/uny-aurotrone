@@ -1,7 +1,7 @@
 import type { Event, Filter, Relay } from "nostr-tools";
-import { createAsyncLock } from "o/plugin-sdk/async-lock-runtime";
-import { pruneMapToMaxSize } from "o/plugin-sdk/collection-runtime";
-import { sleepWithAbort } from "o/plugin-sdk/runtime-env";
+import { createAsyncLock } from "aurotrone/plugin-sdk/async-lock-runtime";
+import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
+import { sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
 import { isNewerBuzzRevision } from "./event-order.js";
 import { BUZZ_INBOUND_MESSAGE_KINDS, isBuzzInboundMessageKind } from "./message-event.js";
 import {

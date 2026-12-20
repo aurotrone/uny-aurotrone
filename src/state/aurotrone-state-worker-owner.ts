@@ -22,25 +22,25 @@ import { runInDetachedAsyncContext } from "../shared/detached-async-context.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import { notifyListeners } from "../shared/listeners.js";
 import {
-  publishOStateDatabaseWorkerAdmission,
-  assertPublishedOStateDatabaseLifecycle,
-  registerOStateDatabaseAsyncResource,
-  registerOStateDatabaseLifecycleListener,
-} from "./o-state-db-cache.js";
-import type { ODatabaseMaintenanceScope } from "./o-state-maintenance-context.js";
-import type { OStateWorkerContext } from "./o-state-worker-context.types.js";
+  publishAurotroneStateDatabaseWorkerAdmission,
+  assertPublishedAurotroneStateDatabaseLifecycle,
+  registerAurotroneStateDatabaseAsyncResource,
+  registerAurotroneStateDatabaseLifecycleListener,
+} from "./aurotrone-state-db-cache.js";
+import type { AurotroneDatabaseMaintenanceScope } from "./aurotrone-state-maintenance-context.js";
+import type { AurotroneStateWorkerContext } from "./aurotrone-state-worker-context.types.js";
 import type {
-  OStateWorkerCleanupOperations,
-  OStateWorkerOperations,
-  OStateWorkerOperationOptions as OperationOptions,
-} from "./o-state-worker-contract.js";
-import { createStateWorkerMemoryPressureSubscription } from "./o-state-worker-memory-pressure.js";
+  AurotroneStateWorkerCleanupOperations,
+  AurotroneStateWorkerOperations,
+  AurotroneStateWorkerOperationOptions as OperationOptions,
+} from "./aurotrone-state-worker-contract.js";
+import { createStateWorkerMemoryPressureSubscription } from "./aurotrone-state-worker-memory-pressure.js";
 import {
-  assertOStateWorkerActorPath,
-  assertOStateWorkerSchemaContext,
-  captureOStateWorkerOpeningGuard,
-} from "./o-state-worker-operation.js";
-import type { Entry, IdleTimer, Store } from "./o-state-worker-store.types.js";
+  assertAurotroneStateWorkerActorPath,
+  assertAurotroneStateWorkerSchemaContext,
+  captureAurotroneStateWorkerOpeningGuard,
+} from "./aurotrone-state-worker-operation.js";
+import type { Entry, IdleTimer, Store } from "./aurotrone-state-worker-store.types.js";
 
 const log = createSubsystemLogger("state/worker");
 
@@ -242,8 +242,8 @@ function createSharedStateWorkerOwner() {
       throw new AggregateError(errors, "Failed to close shared-state SQLite workers");
     }
   }
-  registerOStateDatabaseAsyncResource({ phase: "after-resources", close });
-  registerOStateDatabaseLifecycleListener((event) => {
+  registerAurotroneStateDatabaseAsyncResource({ phase: "after-resources", close });
+  registerAurotroneStateDatabaseLifecycleListener((event) => {
     if (event.kind !== "opened") {
       if (!event.identity) {
         return;
@@ -282,7 +282,7 @@ function createSharedStateWorkerOwner() {
       context: SqliteWorkerStateContext,
       assertOwned: () => void,
       identity: DatabasePathIdentity,
-      maintenanceScope?: ODatabaseMaintenanceScope,
+      maintenanceScope?: AurotroneDatabaseMaintenanceScope,
       waitForAcceptedOperations = false,
     ) {
       const expectedIdentity = { ...identity };
@@ -335,7 +335,7 @@ function createSharedStateWorkerOwner() {
           assertCurrent();
         }
       }
-      return openSharedStateSqliteWorkerStore<OStateWorkerCleanupOperations>(
+      return openSharedStateSqliteWorkerStore<AurotroneStateWorkerCleanupOperations>(
         {
           ...captureRuntimeWorkerSource(moduleUrl),
           databasePath,
@@ -356,7 +356,7 @@ function createSharedStateWorkerOwner() {
       );
     },
     async open(
-      context: OStateWorkerContext,
+      context: AurotroneStateWorkerContext,
       options: Omit<OperationOptions, "createAdmission"> = {},
     ): Promise<Store | undefined> {
       const { existingOnly = false, assertCurrent, signal } = options;
@@ -369,7 +369,7 @@ function createSharedStateWorkerOwner() {
         assertCurrent?.();
       };
       assertAdmission();
-      assertOStateWorkerSchemaContext(context);
+      assertAurotroneStateWorkerSchemaContext(context);
       for (const candidate of new Set([...stores, ...retiring.keys()])) {
         if (!matches(candidate, admission.identity)) {
           continue;
@@ -435,11 +435,11 @@ function createSharedStateWorkerOwner() {
       );
       const ownsOpening = !entry;
       if (!entry) {
-        const openingGuard = captureOStateWorkerOpeningGuard(context);
+        const openingGuard = captureAurotroneStateWorkerOpeningGuard(context);
         const nativeLostListeners = new Set<() => void>();
         const open = () =>
           openingGuard.run(() =>
-            openSharedStateSqliteWorkerStore<OStateWorkerOperations>(
+            openSharedStateSqliteWorkerStore<AurotroneStateWorkerOperations>(
               {
                 ...source,
                 databasePath: admission.databasePath,
@@ -521,7 +521,7 @@ function createSharedStateWorkerOwner() {
       try {
         if (!entry.bound) {
           const actor = getSqliteWorkerActorIdentity(store);
-          publishOStateDatabaseWorkerAdmission(
+          publishAurotroneStateDatabaseWorkerAdmission(
             entry.context.admission,
             actor.identity,
             actor.createdIdentity,
@@ -535,7 +535,7 @@ function createSharedStateWorkerOwner() {
         return retireAfterFailure(entry, error, "binding");
       }
       if (entry.actor) {
-        assertOStateWorkerActorPath(entry.actor);
+        assertAurotroneStateWorkerActorPath(entry.actor);
       }
       stores.delete(entry);
       stores.add(entry);
@@ -544,10 +544,10 @@ function createSharedStateWorkerOwner() {
   };
 }
 
-export function getOStateWorkerOwner() {
-  assertPublishedOStateDatabaseLifecycle();
+export function getAurotroneStateWorkerOwner() {
+  assertPublishedAurotroneStateDatabaseLifecycle();
   return resolveGlobalSingleton(
-    Symbol.for("o.sharedStateWorkerOwner"),
+    Symbol.for("aurotrone.sharedStateWorkerOwner"),
     createSharedStateWorkerOwner,
   );
 }

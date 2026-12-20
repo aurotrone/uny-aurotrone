@@ -1,7 +1,7 @@
 import Foundation
-import OKit
+import AurotroneKit
 
-extension OChatViewModel {
+extension AurotroneChatViewModel {
     struct HistoryRequest {
         var deltaCursor: String?
         var cursorGeneration: UInt64
@@ -10,7 +10,7 @@ extension OChatViewModel {
         var session: SessionSnapshot
         var pendingRunIDs: Set<String>
         var outboxReceiptIDs: [String] = []
-        let visibleMessages: [OChatMessage]
+        let visibleMessages: [AurotroneChatMessage]
         var historyMutationGeneration: UInt64
         var progressCardGeneration: UInt64
         var runOwnershipGeneration: UInt64
@@ -37,7 +37,7 @@ extension OChatViewModel {
                 latestUserTurn: self.latestUserTurn)
         }
 
-        func changedMessageIDs(in messages: [OChatMessage]) -> [UUID] {
+        func changedMessageIDs(in messages: [AurotroneChatMessage]) -> [UUID] {
             guard self.visibleMessages != messages else { return [] }
             let positions = Dictionary(uniqueKeysWithValues: self.visibleMessages.indices.lazy.map {
                 (self.visibleMessages[$0].id, $0)
@@ -75,7 +75,7 @@ extension OChatViewModel {
         var timestamp: Double?
     }
 
-    func invalidateHistoryAfterTransportEvent(_ evt: OChatTransportEvent) {
+    func invalidateHistoryAfterTransportEvent(_ evt: AurotroneChatTransportEvent) {
         // Route recovery retires run ownership, not an unconfirmed submitted bubble.
         let localUserEchoIDs = self.historyRouteLocalUserEchoIDs
             .union(self.pendingLocalUserEchoMessageIDsByRunID.values)
@@ -100,7 +100,7 @@ extension OChatViewModel {
     func refreshHistoryOnOpen(
         request: HistoryRequest,
         preservingHeldHistory: Bool,
-        openingPage: OChatOpeningPage?) async -> RunHistoryRefreshResult
+        openingPage: AurotroneChatOpeningPage?) async -> RunHistoryRefreshResult
     {
         let policy = HistoryRefreshPolicy(
             preservingOptimisticLocalMessages: preservingHeldHistory,
@@ -124,9 +124,9 @@ extension OChatViewModel {
         request original: HistoryRequest,
         policy: HistoryRefreshPolicy,
         requireCurrentInvalidation: Bool = false,
-        openingPage: OChatOpeningPage? = nil,
+        openingPage: AurotroneChatOpeningPage? = nil,
         canonicalRead: (@MainActor @Sendable () async throws
-            -> (payload: OChatHistoryPayload, messages: [OChatMessage]))? = nil) async
+            -> (payload: AurotroneChatHistoryPayload, messages: [AurotroneChatMessage]))? = nil) async
         -> RunHistoryRefreshResult
     {
         var request = original
@@ -230,16 +230,16 @@ extension OChatViewModel {
 
     private struct LoadedHistory {
         let request: HistoryRequest
-        let payload: OChatHistoryPayload
-        let messages: [OChatMessage]?
+        let payload: AurotroneChatHistoryPayload
+        let messages: [AurotroneChatMessage]?
         let replacingCanonicalHistory: Bool
     }
 
     private func readCanonicalHistory(
         request: HistoryRequest,
         canonicalRead: (@MainActor @Sendable () async throws
-            -> (payload: OChatHistoryPayload, messages: [OChatMessage]))?) async throws
-        -> (payload: OChatHistoryPayload, messages: [OChatMessage]?)
+            -> (payload: AurotroneChatHistoryPayload, messages: [AurotroneChatMessage]))?) async throws
+        -> (payload: AurotroneChatHistoryPayload, messages: [AurotroneChatMessage]?)
     {
         if let canonicalRead {
             let canonical = try await canonicalRead()
@@ -252,21 +252,21 @@ extension OChatViewModel {
 
     private func loadStableHistory(
         request initial: HistoryRequest,
-        openingPage: OChatOpeningPage?,
+        openingPage: AurotroneChatOpeningPage?,
         canonicalRead: (@MainActor @Sendable () async throws
-            -> (payload: OChatHistoryPayload, messages: [OChatMessage]))?) async throws
+            -> (payload: AurotroneChatHistoryPayload, messages: [AurotroneChatMessage]))?) async throws
         -> LoadedHistory?
     {
         var request = initial
         var firstPage = openingPage
         while !Task.isCancelled, !self.isTransportDetached, self.canApplyHistory(request) {
             request.deltaCursor = self.historyDeltaCursor
-            var payload: OChatHistoryPayload
-            var decodedMessages: [OChatMessage]?
+            var payload: AurotroneChatHistoryPayload
+            var decodedMessages: [AurotroneChatMessage]?
             var malformedCursorPayload = false
             let page = firstPage
             firstPage = nil
-            let openingSnapshot: OChatHistoryPayload?
+            let openingSnapshot: AurotroneChatHistoryPayload?
             if canonicalRead == nil, let page, request.deltaCursor == nil {
                 openingSnapshot = await page()
                 guard !Task.isCancelled, !self.isTransportDetached,
@@ -345,9 +345,9 @@ extension OChatViewModel {
         request initial: HistoryRequest,
         policy: HistoryRefreshPolicy,
         invalidationRequest: HistoryRequest?,
-        openingPage: OChatOpeningPage?,
+        openingPage: AurotroneChatOpeningPage?,
         canonicalRead: (@MainActor @Sendable () async throws
-            -> (payload: OChatHistoryPayload, messages: [OChatMessage]))?) async
+            -> (payload: AurotroneChatHistoryPayload, messages: [AurotroneChatMessage]))?) async
         -> RunHistoryRefreshResult
     {
         do {

@@ -1,5 +1,5 @@
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { ConfigFileSnapshot, ConfigValidationIssue } from "./types.o.js";
+import type { ConfigFileSnapshot, ConfigValidationIssue } from "./types.aurotrone.js";
 
 const PLUGIN_ENTRY_PATH_PREFIX = "plugins.entries.";
 const PLUGIN_POLICY_PATHS = new Set(["plugins.allow", "plugins.deny"]);

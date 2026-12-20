@@ -1,20 +1,20 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import type { GatewayRequestHandlerOptions } from "o/plugin-sdk/gateway-runtime";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
+import type { GatewayRequestHandlerOptions } from "aurotrone/plugin-sdk/gateway-runtime";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   createPluginStateRuntimeStoresForTests,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeMock } from "o/plugin-sdk/plugin-test-runtime";
-import * as authRuntime from "o/plugin-sdk/provider-auth-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import * as authRuntime from "aurotrone/plugin-sdk/provider-auth-runtime";
 import {
   jsonResponse,
   mockPinnedHostnameResolution,
   requestUrl,
-} from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import plugin from "./index.js";
 
@@ -82,7 +82,7 @@ async function fixture(
       },
     };
   };
-  const register = vi.fn<OPluginApi["registerGatewayMethod"]>();
+  const register = vi.fn<AurotronePluginApi["registerGatewayMethod"]>();
   const api = createTestPluginApi({
     id: "google",
     runtime,

@@ -293,7 +293,7 @@ export function ProgressDetailsRefresh(props: {
   const pending = () => props.action?.state === "pending";
   return (
     <Show when={props.action || props.reserved}>
-      <o-tooltip
+      <aurotrone-tooltip
         prop:placement="top"
         prop:disabled={props.disabled || props.hideTooltip || false}
       >
@@ -326,7 +326,7 @@ export function ProgressDetailsRefresh(props: {
             hideTooltip={props.desktopDetails}
           />
         </span>
-      </o-tooltip>
+      </aurotrone-tooltip>
     </Show>
   );
 }

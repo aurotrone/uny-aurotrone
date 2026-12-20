@@ -3,16 +3,16 @@ import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { escapeHtml } from "../shared/html-escape.js";
-import { AurotroneMascotStyles, renderOMascot } from "../shared/o-mascot.js";
-import { AurotroneWordmarkTextSvg } from "../shared/o-wordmark.js";
+import { openAuroMascotStyles, renderAurotroneMascot } from "../shared/aurotrone-mascot.js";
+import { openAuroWordmarkTextSvg } from "../shared/aurotrone-wordmark.js";
 import { openLocalFile, type BrowserOpenOptions } from "./browser-open.js";
-import { resolvePreferredOTmpDir } from "./tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "./tmp-aurotrone-dir.js";
 import {
   createPrivateWindowsDirectory,
   createPrivateWindowsFile,
 } from "./windows-private-directory.js";
 
-const HANDOFF_DIR_PREFIX = "o-browser-handoff-";
+const HANDOFF_DIR_PREFIX = "aurotrone-browser-handoff-";
 const HANDOFF_FILE_NAME = "handoff.html";
 
 const HANDOFF_STYLES = `:root{color-scheme:light;--bg:#f8f8f8;--text:#353535;--text-strong:#202020;--muted:#5e5e5e;--accent:#bd4531;--mascot-ground:radial-gradient(closest-side,rgb(32 32 32/.16),rgb(32 32 32/.06) 60%,transparent);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px;line-height:1.55;letter-spacing:-.01em;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
@@ -27,7 +27,7 @@ h1{position:relative;margin:0;color:var(--text-strong);font-size:22px;font-weigh
 p{margin:6px 0 0;color:var(--muted);font-size:14px;line-height:21px;text-wrap:pretty}
 a{color:var(--muted);text-underline-offset:3px}a:hover{color:var(--text-strong)}a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 @media(max-width:768px),(max-width:932px) and (max-height:500px) and (orientation:landscape){.content{padding:0 4px}.body{top:36%;left:24px;right:24px;width:auto;transform:none}h1{font-size:20px;line-height:26px}}
-${AurotroneMascotStyles({
+${openAuroMascotStyles({
   busy: ".mascot",
   error: ".mascot[data-pose=error]",
   phone:
@@ -38,10 +38,10 @@ const HANDOFF_CLEANUP_DELAY_MS = 10 * 60 * 1000;
 
 async function createHandoffDirectory(): Promise<string> {
   if (process.platform !== "win32") {
-    return await fs.mkdtemp(path.join(resolvePreferredOTmpDir(), HANDOFF_DIR_PREFIX));
+    return await fs.mkdtemp(path.join(resolvePreferredAurotroneTmpDir(), HANDOFF_DIR_PREFIX));
   }
   const directory = path.join(
-    resolvePreferredOTmpDir(),
+    resolvePreferredAurotroneTmpDir(),
     `${HANDOFF_DIR_PREFIX}${randomUUID()}`,
   );
   createPrivateWindowsDirectory(directory);
@@ -99,9 +99,9 @@ export async function openUrlPrivately(
         `<style>${HANDOFF_STYLES}</style>`,
         "</head>",
         "<body>",
-        `<div class="shell"><div class="content"><header class="topbar">${AurotroneWordmarkTextSvg}</header>`,
+        `<div class="shell"><div class="content"><header class="topbar">${openAuroWordmarkTextSvg}</header>`,
         '<main><div class="body">',
-        `<h1>${renderOMascot("o-handoff-mascot-shell")}Opening Aurotrone</h1>`,
+        `<h1>${renderAurotroneMascot("aurotrone-handoff-mascot-shell")}Opening Aurotrone</h1>`,
         `<p>If nothing happens, <a href="${href}">continue to Aurotrone</a>.</p>`,
         "</div></main></div></div>",
         `<script>location.replace(${JSON.stringify(normalizedTargetUrl).replaceAll("<", "\\u003c")});</script>`,

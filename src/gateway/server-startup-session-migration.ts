@@ -7,22 +7,22 @@ import {
   runSessionStartupMigration,
   type SessionStartupMigrationLogger,
 } from "../config/sessions/startup-migration-runtime.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { GatewayScheduler } from "../infra/gateway-scheduler.js";
 import { getSqliteDatabaseAdmissionSourceForPath } from "../infra/sqlite-database-admission.js";
 import { assertExistingDatabaseIdentity } from "../infra/sqlite-worker-identity.js";
 import { getCommandLaneSnapshot } from "../process/command-queue.js";
 import { CommandLane } from "../process/lanes.js";
 import { captureAgentDatabaseAdmission } from "../state/agent-database-admission.js";
-import type { OAgentDatabaseOptions } from "../state/o-agent-db-contract.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.paths.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { captureOStateReadContext } from "../state/o-state-worker-context.js";
+import type { AurotroneAgentDatabaseOptions } from "../state/aurotrone-agent-db-contract.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { captureAurotroneStateReadContext } from "../state/aurotrone-state-worker-context.js";
 import { scheduleGatewayIdleTask } from "./server-idle-task.js";
 import { measureStartup, type GatewayStartupTrace } from "./server-startup-trace.js";
 
 export type PreparedStartupSessionDatabase = {
-  database: OAgentDatabaseOptions & { path: string };
+  database: AurotroneAgentDatabaseOptions & { path: string };
   assertCurrent: () => void;
   backfillSource: Pick<
     Parameters<typeof createSessionTranscriptFactsBackfill>[0],
@@ -98,7 +98,7 @@ export function createGatewaySessionFactsBackfillScheduler(params: {
 }
 
 export async function prepareGatewayStartupSessions(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   agentIds?: ReadonlySet<string>;
   assertCurrent?: () => void;
@@ -110,13 +110,13 @@ export async function prepareGatewayStartupSessions(params: {
     handoffDatabase: async (database) => {
       params.assertCurrent?.();
       const source = getSqliteDatabaseAdmissionSourceForPath(
-        resolveOAgentSqlitePath(database),
+        resolveAurotroneAgentSqlitePath(database),
       );
       if (!source) {
         throw new Error("Startup session database admission was not retained");
       }
       const identity = { ...source.identity, canonicalPath: source.canonicalPath };
-      const state = captureOStateReadContext(resolveOStateSqlitePath(database.env));
+      const state = captureAurotroneStateReadContext(resolveAurotroneStateSqlitePath(database.env));
       const assertAdmitted = captureAgentDatabaseAdmission(database.agentId, { env: database.env });
       const assertCurrent = () => {
         state.admission.assertCurrent();

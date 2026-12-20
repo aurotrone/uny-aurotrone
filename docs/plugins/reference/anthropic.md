@@ -7,8 +7,8 @@ title: "Anthropic plugin reference"
 
 <!-- Generated file. Do not edit by hand.
 Run `pnpm plugins:inventory:gen` to rebuild it. Hand-written text survives only
-between the o-plugin-reference:manual-start and
-o-plugin-reference:manual-end comment markers. -->
+between the aurotrone-plugin-reference:manual-start and
+aurotrone-plugin-reference:manual-end comment markers. -->
 
 Anthropic models, Claude CLI, and native Claude session catalog.
 
@@ -22,13 +22,13 @@ Anthropic models, Claude CLI, and native Claude session catalog.
 - Providers: `anthropic`
 - Contracts: `mediaUnderstandingProviders`, `usageProviders`
 
-<!-- o-plugin-reference:manual-start -->
+<!-- aurotrone-plugin-reference:manual-start -->
 
 node commands: anthropic.claude.sessions.list.v1,
 anthropic.claude.sessions.read.v1; contracts: mediaUnderstandingProviders,
 usageProviders
 
-<!-- o-plugin-reference:manual-end -->
+<!-- aurotrone-plugin-reference:manual-end -->
 
 ## Related docs
 

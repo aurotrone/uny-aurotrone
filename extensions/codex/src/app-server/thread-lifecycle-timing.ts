@@ -1,6 +1,6 @@
-import { embeddedAgentLog } from "o/plugin-sdk/agent-harness-runtime";
-import type { AgentHarnessSessionRuntimeParamsV1 } from "o/plugin-sdk/codex-mcp-projection";
-import { createStageTimingTracker, formatStageTimings } from "o/plugin-sdk/time-runtime";
+import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { AgentHarnessSessionRuntimeParamsV1 } from "aurotrone/plugin-sdk/codex-mcp-projection";
+import { createStageTimingTracker, formatStageTimings } from "aurotrone/plugin-sdk/time-runtime";
 import type { CodexAppServerContextEngineBinding } from "./session-binding-record-codec.js";
 
 export type CodexThreadLifecycleTimingTracker = ReturnType<

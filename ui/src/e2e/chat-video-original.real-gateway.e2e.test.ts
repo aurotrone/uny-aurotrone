@@ -10,9 +10,9 @@ import { expect, it } from "vitest";
 import { reserveTestPortListener } from "../../../src/test-utils/port-claims.ts";
 import { writeOpenAiResponsesText } from "../../../test/helpers/openai-responses-sse.ts";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../../test/helpers/o-test-instance.ts";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../../test/helpers/aurotrone-test-instance.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { pairControlUiPage } from "../test-helpers/control-ui-browser-pairing.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.ts";
@@ -24,7 +24,7 @@ const sessionKey = "agent:main:video-original-proof";
 const prompt = "Show the two review clips.";
 const caption = "Two clips from the field review.";
 const firstName = "orchard.mov";
-let instance: OTestInstance;
+let instance: AurotroneTestInstance;
 const { resources, getClient } = createChatGatewayFixture(() => instance);
 const suite = createControlUiE2eSuite({
   name: "Selected video link with a real Gateway",
@@ -65,7 +65,7 @@ const suite = createControlUiE2eSuite({
         provider.claim.release,
       );
     try {
-      instance = await createOTestInstance({
+      instance = await createAurotroneTestInstance({
         name: "video-original-proof",
         entrypoint: ["dist/index.js"],
         env: { AUROTRONE_TEST_MINIMAL_GATEWAY: undefined, VITEST: undefined },
@@ -169,7 +169,7 @@ suite.define(() => {
             await replyBubble
               .getByRole("button", { name: "Expand " + firstName + " in the media overlay" })
               .click();
-            const viewer = page.locator("o-image-lightbox");
+            const viewer = page.locator("aurotrone-image-lightbox");
             const player = viewer.locator("video");
             await expectBrowser(player).toHaveJSProperty("duration", 4);
             await viewer.getByRole("button", { name: "Next", exact: true }).click();

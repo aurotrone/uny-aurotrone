@@ -2,21 +2,21 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { readAgentDatabaseCorruption } from "../state/agent-database-admission.js";
-import * as registryListing from "../state/o-agent-db-registry-listing.js";
+import * as registryListing from "../state/aurotrone-agent-db-registry-listing.js";
 import {
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { requireNodeSqlite } from "./node-sqlite.js";
 import { revokeSqliteDatabaseAdmissionsForPath } from "./sqlite-database-admission.js";
 import * as snapshotSource from "./sqlite-snapshot-source.js";
@@ -25,14 +25,14 @@ import { describeRecordedDataAtRisk } from "./update-run-data-at-risk.js";
 import { createUpdateRun, getUpdateRun, recordUpdateRunStep } from "./update-run-ledger.js";
 import { updateRunStepsFromResultStep } from "./update-run-step.js";
 
-let state: OTestState;
+let state: AurotroneTestState;
 beforeEach(async () => {
-  state = await createOTestState({ label: "update-data-at-risk" });
+  state = await createAurotroneTestState({ label: "update-data-at-risk" });
 });
 afterEach(async () => {
   vi.restoreAllMocks();
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
   await state.cleanup();
 });
 
@@ -40,9 +40,9 @@ const verify = () =>
   verifyUpdateStateConsistency({ env: process.env, formatCommand: (command) => command });
 
 function setStateUserVersion(version: number) {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   const { DatabaseSync } = requireNodeSqlite();
-  const databasePath = resolveOStateSqlitePath(process.env);
+  const databasePath = resolveAurotroneStateSqlitePath(process.env);
   revokeSqliteDatabaseAdmissionsForPath(databasePath);
   const database = new DatabaseSync(databasePath);
   try {
@@ -53,10 +53,10 @@ function setStateUserVersion(version: number) {
 }
 
 it("reads current state in place beside an open write transaction", async () => {
-  openOStateDatabase();
+  openAurotroneStateDatabase();
   const copies = vi.spyOn(snapshotSource, "prepareSqliteReadOnlyLocation");
   const { DatabaseSync } = requireNodeSqlite();
-  const writer = new DatabaseSync(resolveOStateSqlitePath(process.env));
+  const writer = new DatabaseSync(resolveAurotroneStateSqlitePath(process.env));
   try {
     writer.exec("BEGIN IMMEDIATE");
 
@@ -69,7 +69,7 @@ it("reads current state in place beside an open write transaction", async () => 
 });
 
 it("refuses state written at a newer schema than this build supports", async () => {
-  openOStateDatabase();
+  openAurotroneStateDatabase();
   setStateUserVersion(AUROTRONE_STATE_SCHEMA_VERSION + 1);
 
   const verdict = await verify();
@@ -80,7 +80,7 @@ it("refuses state written at a newer schema than this build supports", async () 
 });
 
 it("refuses state whose migration to this build did not finish", async () => {
-  openOStateDatabase();
+  openAurotroneStateDatabase();
   setStateUserVersion(AUROTRONE_STATE_SCHEMA_VERSION - 1);
 
   const verdict = await verify();
@@ -93,9 +93,9 @@ it("refuses state whose migration to this build did not finish", async () => {
 });
 
 it("refuses while an interrupted state restore is still on disk", async () => {
-  openOStateDatabase();
-  closeOStateDatabaseForTest();
-  const directory = path.dirname(resolveOStateSqlitePath(process.env));
+  openAurotroneStateDatabase();
+  closeAurotroneStateDatabaseForTest();
+  const directory = path.dirname(resolveAurotroneStateSqlitePath(process.env));
   await fs.mkdir(path.join(directory, ".aurotrone-restore-interrupted"));
 
   const verdict = await verify();
@@ -108,7 +108,7 @@ it("refuses while an interrupted state restore is still on disk", async () => {
 });
 
 it("resolves a mark that records live Doctor writers only after Doctor held the state", async () => {
-  openOStateDatabase();
+  openAurotroneStateDatabase();
   const check = (writersExcluded?: true) =>
     verifyUpdateStateConsistency({
       env: process.env,
@@ -124,15 +124,15 @@ it("resolves a mark that records live Doctor writers only after Doctor held the 
 it.each(["shared", "agent"] as const)(
   "refuses when the marked update's database rollback left a migrated %s database behind",
   async (store) => {
-    openOStateDatabase();
+    openAurotroneStateDatabase();
     const storePath =
       store === "shared"
-        ? resolveOStateSqlitePath(process.env)
-        : openOAgentDatabase({
+        ? resolveAurotroneStateSqlitePath(process.env)
+        : openAurotroneAgentDatabase({
             agentId: "external",
-            path: state.path("external-store", "o-agent.sqlite"),
+            path: state.path("external-store", "aurotrone-agent.sqlite"),
           }).path;
-    closeOAgentDatabasesForTest();
+    closeAurotroneAgentDatabasesForTest();
     const leftover = `${storePath}.migrated-run-1`;
     const directory = path.dirname(leftover);
     await fs.mkdir(directory, { recursive: true });
@@ -169,11 +169,11 @@ it.each([
 ] as const)(
   "keeps an unfinished migration and agent leftovers both in view (registry $registry, leftover $leftover)",
   async ({ registry, leftover }) => {
-    const agentPath = openOAgentDatabase({
+    const agentPath = openAurotroneAgentDatabase({
       agentId: "external",
-      path: state.path("external-store", "o-agent.sqlite"),
+      path: state.path("external-store", "aurotrone-agent.sqlite"),
     }).path;
-    closeOAgentDatabasesForTest();
+    closeAurotroneAgentDatabasesForTest();
     setStateUserVersion(AUROTRONE_STATE_SCHEMA_VERSION - 1);
     if (leftover) {
       await fs.writeFile(`${agentPath}.migrated-run-1`, "migrated state");
@@ -205,12 +205,12 @@ it.each([
 );
 
 it("reports an agent rollback leftover even when that agent database cannot be read", async () => {
-  openOStateDatabase();
-  const agentPath = openOAgentDatabase({
+  openAurotroneStateDatabase();
+  const agentPath = openAurotroneAgentDatabase({
     agentId: "external",
-    path: state.path("external-store", "o-agent.sqlite"),
+    path: state.path("external-store", "aurotrone-agent.sqlite"),
   }).path;
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
   await fs.writeFile(agentPath, "not a sqlite database".repeat(256));
   await fs.writeFile(`${agentPath}.migrated-run-1`, "migrated state");
 
@@ -229,12 +229,12 @@ it("reports an agent rollback leftover even when that agent database cannot be r
 it.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
   "treats a rollback leftover path it cannot inspect as unchecked, not absent",
   async () => {
-    openOStateDatabase();
-    const agentPath = openOAgentDatabase({
+    openAurotroneStateDatabase();
+    const agentPath = openAurotroneAgentDatabase({
       agentId: "external",
-      path: state.path("external-store", "o-agent.sqlite"),
+      path: state.path("external-store", "aurotrone-agent.sqlite"),
     }).path;
-    closeOAgentDatabasesForTest();
+    closeAurotroneAgentDatabasesForTest();
     await fs.chmod(path.dirname(agentPath), 0o000);
     try {
       const verdict = await verifyUpdateStateConsistency({
@@ -252,12 +252,12 @@ it.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
 );
 
 it("does not defer an unfinished migration while another database cannot be read", async () => {
-  const agentPath = openOAgentDatabase({
+  const agentPath = openAurotroneAgentDatabase({
     agentId: "external",
-    path: state.path("external-store", "o-agent.sqlite"),
+    path: state.path("external-store", "aurotrone-agent.sqlite"),
   }).path;
-  closeOAgentDatabasesForTest();
-  openOStateDatabase();
+  closeAurotroneAgentDatabasesForTest();
+  openAurotroneStateDatabase();
   setStateUserVersion(AUROTRONE_STATE_SCHEMA_VERSION - 1);
   await fs.writeFile(agentPath, "not a sqlite database".repeat(256));
 
@@ -270,9 +270,9 @@ it("does not defer an unfinished migration while another database cannot be read
 });
 
 it("reports a corrupt agent store as unverifiable without recording a Gateway refusal", async () => {
-  openOStateDatabase();
-  const agentPath = openOAgentDatabase({ agentId: "beta" }).path;
-  closeOAgentDatabasesForTest();
+  openAurotroneStateDatabase();
+  const agentPath = openAurotroneAgentDatabase({ agentId: "beta" }).path;
+  closeAurotroneAgentDatabasesForTest();
   await fs.writeFile(agentPath, "not a sqlite database".repeat(256));
 
   const verdict = await verify();
@@ -283,7 +283,7 @@ it("reports a corrupt agent store as unverifiable without recording a Gateway re
 });
 
 it("keeps a completed rollback's retained files out of the check after compaction", async () => {
-  openOStateDatabase();
+  openAurotroneStateDatabase();
   const run = createUpdateRun({ trigger: "cli" });
   for (const step of updateRunStepsFromResultStep({
     name: "database rollback",
@@ -298,7 +298,7 @@ it("keeps a completed rollback's retained files out of the check after compactio
   const compacted = getUpdateRun(run.runId)!;
   expect(compacted.steps.some(({ step }) => step === "database rollback")).toBe(false);
   await fs.writeFile(
-    `${resolveOStateSqlitePath(process.env)}.migrated-${run.runId}`,
+    `${resolveAurotroneStateSqlitePath(process.env)}.migrated-${run.runId}`,
     "kept for manual recovery",
   );
 
@@ -314,9 +314,9 @@ it("keeps a completed rollback's retained files out of the check after compactio
 it.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
   "reports an unlistable state directory as unverifiable, not as an interrupted restore",
   async () => {
-    openOStateDatabase();
-    closeOStateDatabaseForTest();
-    const directory = path.dirname(resolveOStateSqlitePath(process.env));
+    openAurotroneStateDatabase();
+    closeAurotroneStateDatabaseForTest();
+    const directory = path.dirname(resolveAurotroneStateSqlitePath(process.env));
     await fs.chmod(directory, 0o300);
     try {
       const verdict = await verify();
@@ -330,7 +330,7 @@ it.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
 );
 
 it("reports unreadable state as unverifiable instead of consistent", async () => {
-  const databasePath = resolveOStateSqlitePath(process.env);
+  const databasePath = resolveAurotroneStateSqlitePath(process.env);
   await fs.mkdir(path.dirname(databasePath), { recursive: true });
   await fs.writeFile(databasePath, "not a sqlite database".repeat(256));
 

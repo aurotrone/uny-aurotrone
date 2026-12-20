@@ -1,13 +1,13 @@
 import { once } from "node:events";
 import type { RequestListener } from "node:http";
 import { createServer } from "node:https";
-import { PROXY_FIXTURE_CERTIFICATE, PROXY_FIXTURE_KEY } from "o/plugin-sdk/test-env";
+import { PROXY_FIXTURE_CERTIFICATE, PROXY_FIXTURE_KEY } from "aurotrone/plugin-sdk/test-env";
 import { chromium, type Browser } from "playwright";
 import { afterAll, beforeAll, expect, it, onTestFinished } from "vitest";
 import { renderTelegramMiniAppPage } from "../src/miniapp/page.js";
 
 const viewer = "https://gateway.example/portal";
-const portalUrl = "https://preview.example/app?o_portal=fixture";
+const portalUrl = "https://preview.example/app?aurotrone_portal=fixture";
 let browser: Browser;
 
 beforeAll(async () => {
@@ -119,7 +119,7 @@ it.each(modes)("keeps Portal recovery usable on a phone: %s", async (mode) => {
     expect(await page.getByText(/\/controlui portal/).isVisible()).toBe(true);
     expect(await open.isVisible()).toBe(true);
     expect((await open.boundingBox())?.height).toBeGreaterThanOrEqual(44);
-    expect(await page.locator("details").textContent()).not.toContain("o_portal");
+    expect(await page.locator("details").textContent()).not.toContain("aurotrone_portal");
     if (mode === "healthy" || immediate) {
       await button.tap();
       expect(await button.textContent()).toBe("Saved");
@@ -157,7 +157,7 @@ async function serveHttps(handler: RequestListener) {
 
 it("releases the stalled frame's HTTP cache entry before opening the same Portal", async () => {
   // Playwright routing disables the HTTP cache. Use two real, same-site HTTPS origins instead.
-  const path = "/app?view=front&o_portal=fixture";
+  const path = "/app?view=front&aurotrone_portal=fixture";
   const requests: string[] = [];
   let cancelled = false;
   const app = await serveHttps((req, res) => {

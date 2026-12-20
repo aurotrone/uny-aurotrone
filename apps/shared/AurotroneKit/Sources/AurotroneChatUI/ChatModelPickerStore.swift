@@ -1,16 +1,16 @@
 import Foundation
-import OKit
+import AurotroneKit
 
 public struct ChatModelProviderSection: Identifiable, Sendable, Equatable {
     public let id: String
     public let displayName: String
-    public let models: [OChatModelChoice]
+    public let models: [AurotroneChatModelChoice]
     public let isDefaultProvider: Bool
 }
 
 public struct ChatModelPickerSections: Sendable, Equatable {
-    public let pinned: [OChatModelChoice]
-    public let recent: [OChatModelChoice]
+    public let pinned: [AurotroneChatModelChoice]
+    public let recent: [AurotroneChatModelChoice]
     public let providers: [ChatModelProviderSection]
 }
 
@@ -19,18 +19,18 @@ public struct ChatModelPickerSections: Sendable, Equatable {
 public struct ChatModelPickerCatalog: Sendable, Equatable {
     public static let maxRecents = 5
 
-    public let favorites: [OChatModelChoice]
-    public let recents: [OChatModelChoice]
+    public let favorites: [AurotroneChatModelChoice]
+    public let recents: [AurotroneChatModelChoice]
     public let providers: [ChatModelProviderSection]
 
     /// The provider that serves a choice, for its mark and secondary text.
-    public func provider(for choice: OChatModelChoice) -> ChatModelProviderSection? {
+    public func provider(for choice: AurotroneChatModelChoice) -> ChatModelProviderSection? {
         self.providers.first { $0.models.contains { $0.selectionID == choice.selectionID } }
     }
 
     /// Flat results across every provider, in picker order. A query matches a model's name, its id or its
     /// provider's name.
-    public func search(_ query: String) -> [OChatModelChoice] {
+    public func search(_ query: String) -> [AurotroneChatModelChoice] {
         let query = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty else { return [] }
         return self.providers.flatMap { provider in
@@ -38,7 +38,7 @@ public struct ChatModelPickerCatalog: Sendable, Equatable {
                 provider.id.localizedStandardContains(query)
             return provider.models.filter { model in
                 providerMatches || model.modelID.localizedStandardContains(query) ||
-                    OChatViewModel.shortModelLabel(
+                    AurotroneChatViewModel.shortModelLabel(
                         name: model.name,
                         provider: model.provider,
                         modelID: model.modelID).localizedStandardContains(query)
@@ -49,8 +49,8 @@ public struct ChatModelPickerCatalog: Sendable, Equatable {
 
 @MainActor
 public final class ChatModelPickerStore {
-    private static let favoritesKey = "o.chat.modelFavorites"
-    private static let recentsKey = "o.chat.modelRecents"
+    private static let favoritesKey = "aurotrone.chat.modelFavorites"
+    private static let recentsKey = "aurotrone.chat.modelRecents"
     private static let maxRecents = 5
 
     private let defaults: UserDefaults
@@ -79,7 +79,7 @@ public final class ChatModelPickerStore {
     }
 
     public func recordRecent(_ selectionID: String) {
-        guard !selectionID.isEmpty, selectionID != OChatViewModel.defaultModelSelectionID else { return }
+        guard !selectionID.isEmpty, selectionID != AurotroneChatViewModel.defaultModelSelectionID else { return }
         self.recents = self.defaults.stringArray(forKey: Self.recentsKey) ?? []
         self.recents.removeAll { $0 == selectionID }
         self.recents.insert(selectionID, at: 0)
@@ -88,7 +88,7 @@ public final class ChatModelPickerStore {
     }
 
     public static func sections(
-        choices: [OChatModelChoice],
+        choices: [AurotroneChatModelChoice],
         favorites: [String],
         recents: [String],
         defaultProvider: String? = nil) -> ChatModelPickerSections
@@ -104,22 +104,22 @@ public final class ChatModelPickerStore {
             providers: self.providerSections(remaining, defaultProvider: defaultProvider))
     }
 
-    static func choicesByID(_ choices: [OChatModelChoice]) -> [String: OChatModelChoice] {
+    static func choicesByID(_ choices: [AurotroneChatModelChoice]) -> [String: AurotroneChatModelChoice] {
         Dictionary(choices.lazy.map { ($0.selectionID, $0) }, uniquingKeysWith: { first, _ in first })
     }
 
     private static func pinnedAndRecent(
-        choices: [OChatModelChoice],
+        choices: [AurotroneChatModelChoice],
         favorites: [String],
         recents: [String],
-        included: inout Set<String>) -> (pinned: [OChatModelChoice], recent: [OChatModelChoice])
+        included: inout Set<String>) -> (pinned: [AurotroneChatModelChoice], recent: [AurotroneChatModelChoice])
     {
         let choicesByID = self.choicesByID(choices)
-        let pinned = favorites.compactMap { selectionID -> OChatModelChoice? in
+        let pinned = favorites.compactMap { selectionID -> AurotroneChatModelChoice? in
             guard included.insert(selectionID).inserted else { return nil }
             return choicesByID[selectionID]
         }
-        let recent = recents.compactMap { selectionID -> OChatModelChoice? in
+        let recent = recents.compactMap { selectionID -> AurotroneChatModelChoice? in
             guard included.insert(selectionID).inserted else { return nil }
             return choicesByID[selectionID]
         }
@@ -148,7 +148,7 @@ public final class ChatModelPickerStore {
     /// With one provider the root already lists its models with the check, so Recent leaves the current one
     /// out. Models that cannot be used right now are left out of Recent. The stored recents are not changed.
     public static func catalog(
-        choices: [OChatModelChoice],
+        choices: [AurotroneChatModelChoice],
         favorites: [String],
         recents: [String],
         current: String? = nil,
@@ -174,7 +174,7 @@ public final class ChatModelPickerStore {
 
     /// Models grouped by provider in catalog order; the default provider first, then by name.
     private static func providerSections(
-        _ models: [OChatModelChoice],
+        _ models: [AurotroneChatModelChoice],
         defaultProvider: String?) -> [ChatModelProviderSection]
     {
         let normalizedDefaultProvider = self.normalizedProviderIfPresent(defaultProvider)
@@ -203,7 +203,7 @@ public final class ChatModelPickerStore {
     }
 
     static func isDefaultModel(
-        _ choice: OChatModelChoice,
+        _ choice: AurotroneChatModelChoice,
         defaultProvider: String?,
         defaultModel: String?) -> Bool
     {
@@ -231,7 +231,7 @@ public final class ChatModelPickerStore {
         provider?.trimmedNonEmpty?.lowercased()
     }
 
-    private static func effectiveProvider(_ choice: OChatModelChoice) -> String {
+    private static func effectiveProvider(_ choice: AurotroneChatModelChoice) -> String {
         let metadataProvider = self.normalizedProvider(choice.provider)
         if metadataProvider != "other" {
             return metadataProvider

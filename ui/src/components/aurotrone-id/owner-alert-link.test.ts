@@ -6,7 +6,7 @@ import { bindOwnerAlertLink } from "./owner-alert-link.ts";
 
 const opened = vi.hoisted(() => vi.fn(async (..._args: unknown[]) => {}));
 // mock-isolation: the Inbox action's dialogs are owned and tested by open-browser-approval.
-vi.mock("../../lib/o-id/open-browser-approval.ts", () => ({ openOwnerInboxAction: opened }));
+vi.mock("../../lib/aurotrone-id/open-browser-approval.ts", () => ({ openOwnerInboxAction: opened }));
 
 function inbox() {
   const listeners = new Set<() => void>();
@@ -16,7 +16,7 @@ function inbox() {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
-    refreshOId: vi.fn(),
+    refreshAurotroneId: vi.fn(),
   };
   const context = {
     sidebarAttention: attention,
@@ -32,14 +32,14 @@ function inbox() {
 const browserRow = {
   type: "attention",
   category: "system",
-  kind: "AurotroneIdBrowserRequest",
+  kind: "openAuroIdBrowserRequest",
   severity: "warning",
   icon: "monitor",
   requiresAction: true,
   dismissal: null,
   signature: "browser",
   label: "Browser request from Josh",
-  action: { kind: "AurotroneIdBrowserApproval", remote: true, label: "Approve new device" },
+  action: { kind: "openAuroIdBrowserApproval", remote: true, label: "Approve new device" },
 } as SidebarInboxEntry;
 
 describe("Aurotrone ID owner alert links", () => {
@@ -49,7 +49,7 @@ describe("Aurotrone ID owner alert links", () => {
   });
 
   it("drops the link and opens its Inbox row's action once the row is listed", async () => {
-    window.history.replaceState(null, "", "/chat?session=main&oId=approve-browser");
+    window.history.replaceState(null, "", "/chat?session=main&aurotroneId=approve-browser");
     const { context, list, listeners } = inbox();
 
     bindOwnerAlertLink(context);
@@ -66,13 +66,13 @@ describe("Aurotrone ID owner alert links", () => {
   });
 
   it("opens nothing for an unknown link or a connection without the row", () => {
-    window.history.replaceState(null, "", "/?oId=approve-everything");
+    window.history.replaceState(null, "", "/?aurotroneId=approve-everything");
     const unknown = inbox();
     bindOwnerAlertLink(unknown.context);
     expect(window.location.search).toBe("");
     expect(unknown.listeners.size).toBe(0);
 
-    window.history.replaceState(null, "", "/?oId=move-keys");
+    window.history.replaceState(null, "", "/?aurotroneId=move-keys");
     const member = inbox();
     const unbind = bindOwnerAlertLink(member.context);
     member.list(browserRow);

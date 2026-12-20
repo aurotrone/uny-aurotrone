@@ -1,4 +1,4 @@
-import { logVerbose } from "o/plugin-sdk/runtime-env";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
 
 export function createPersistenceFailureReporter(cache: "reply-cache" | "echo-cache") {
   let reported = false;

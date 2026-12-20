@@ -1,12 +1,12 @@
 import { createLlmRuntime } from "@aurotrone/ai";
-import { Agent, type StreamFn } from "o/plugin-sdk/agent-core";
+import { Agent, type StreamFn } from "aurotrone/plugin-sdk/agent-core";
 import {
   type Context,
   type Model,
   type SimpleStreamOptions,
   streamSimple,
-} from "o/plugin-sdk/llm";
-import { withServer } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/llm";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { describe, expect, it } from "vitest";
 import {
   resolveSupportedThinkingLevelFromProfile,
@@ -219,7 +219,7 @@ describe("OpenAI thinking contract", () => {
         thinkingLevel,
         thinkingExplicit,
       });
-      expect(payload).not.toHaveProperty("oThinkingExplicit");
+      expect(payload).not.toHaveProperty("aurotroneThinkingExplicit");
       expect(payload.chat_template_kwargs).toMatchObject({ enable_thinking: enabled });
       if (expectedEffort) {
         expect(payload.chat_template_kwargs).toMatchObject({ reasoning_effort: expectedEffort });
@@ -301,7 +301,7 @@ describe("OpenAI thinking contract", () => {
         mode: "standalone",
       });
       expect(completions).not.toHaveProperty("chat_template_kwargs.reasoning_effort");
-      expect(completions).not.toHaveProperty("oThinkingExplicit");
+      expect(completions).not.toHaveProperty("aurotroneThinkingExplicit");
     },
   );
 
@@ -493,11 +493,11 @@ async function captureHttpProviderPayload(params: {
         providerStream(requestModel, context, {
           ...options,
           ...(params.thinkingExplicit !== undefined
-            ? { oThinkingExplicit: params.thinkingExplicit }
+            ? { aurotroneThinkingExplicit: params.thinkingExplicit }
             : {}),
           apiKey: "synthetic-test-key",
           ...(params.reasoningSummary ? { reasoningSummary: params.reasoningSummary } : {}),
-        } as SimpleStreamOptions & { oThinkingExplicit?: boolean });
+        } as SimpleStreamOptions & { aurotroneThinkingExplicit?: boolean });
       const wrapped = { streamFn };
       if (params.provider) {
         applyExtraParamsToAgent(

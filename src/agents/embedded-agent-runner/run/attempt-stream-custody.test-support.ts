@@ -10,8 +10,8 @@ import { createDiagnosticTraceContext } from "../../../infra/diagnostic-trace-co
 import { createDiagnosticEmbeddedRunOwner } from "../../../logging/diagnostic-run-activity.js";
 import type { SessionControllerWatchdogAttempt } from "../../../sessions/session-controller.watchdog.js";
 import { createStageTimingTracker } from "../../../shared/stage-timing.js";
-import { resolveOAgentSqlitePath } from "../../../state/o-agent-db.paths.js";
-import { runOAgentWorkerWrite } from "../../../state/o-agent-write-admission.js";
+import { resolveAurotroneAgentSqlitePath } from "../../../state/aurotrone-agent-db.paths.js";
+import { runAurotroneAgentWorkerWrite } from "../../../state/aurotrone-agent-write-admission.js";
 import type { StreamFn } from "../../runtime/index.js";
 import {
   createAssistant,
@@ -178,10 +178,10 @@ export async function createStreamCustodyFixture(
         throw new Error("Fixture manager lost its durable target");
       }
       const database = toDatabaseOptions(resolveSqliteReadScope(target));
-      expect(resolveOAgentSqlitePath(database)).toBe(
-        resolveOAgentSqlitePath(toDatabaseOptions(resolveSqliteReadScope(managerTarget))),
+      expect(resolveAurotroneAgentSqlitePath(database)).toBe(
+        resolveAurotroneAgentSqlitePath(toDatabaseOptions(resolveSqliteReadScope(managerTarget))),
       );
-      const work = runOAgentWorkerWrite(database, async () => {
+      const work = runAurotroneAgentWorkerWrite(database, async () => {
         entered.resolve();
         await release.promise;
       });

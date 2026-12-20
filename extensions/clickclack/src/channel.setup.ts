@@ -1,4 +1,4 @@
-import type { ChannelPlugin } from "o/plugin-sdk/channel-core";
+import type { ChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
 import { clickClackConfigAdapter, clickClackMeta, clickClackSecurity } from "./channel-config.js";
 import { clickClackConfigSchema } from "./config-schema.js";
 import { clickClackSetupContract } from "./setup-core.js";

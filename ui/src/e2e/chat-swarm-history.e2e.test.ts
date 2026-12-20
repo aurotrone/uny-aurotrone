@@ -43,7 +43,7 @@ suite.define(() => {
       const researchMessage = (content: string) => ({
         role: "assistant",
         content,
-        __o: { id: "research-launch", runId: "research-run" },
+        __aurotrone: { id: "research-launch", runId: "research-run" },
         activity: [
           {
             itemId: "research-spawn",
@@ -74,9 +74,9 @@ suite.define(() => {
         },
       });
       await page.goto(controlUiSessionUrl(suite.server.baseUrl, parentKey));
-      const cells = page.locator("o-chat-page .chat-split-view__cell");
+      const cells = page.locator("aurotrone-chat-page .chat-split-view__cell");
       await expect.poll(() => cells.count()).toBe(2);
-      const research = cells.first().locator('o-chat-pane[aria-hidden="false"]');
+      const research = cells.first().locator('aurotrone-chat-pane[aria-hidden="false"]');
       const details = await openChatDetails(research);
       const group = details.locator('[data-details-group="subagents"]');
       const summary = group.locator(":scope > summary");

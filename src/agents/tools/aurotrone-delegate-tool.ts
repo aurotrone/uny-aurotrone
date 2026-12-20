@@ -23,7 +23,7 @@ import { withPreparedExecDefaults } from "../exec-defaults.preparation.js";
 import { hasUnrestrictedGatewayExecution } from "../execution-authority.js";
 import { readMcpConnectAction, type McpConnectAction } from "../mcp-connect-action.js";
 import { startOperatorMcpOAuthLink } from "../mcp-oauth-link.js";
-import type { OToolsOptions } from "../o-tools.types.js";
+import type { AurotroneToolsOptions } from "../aurotrone-tools.types.js";
 import { runOutsidePreparedModelRuntimePluginGenerationScope } from "../prepared-model-runtime-generation-scope.js";
 import type { PreparedToolConstruction } from "../tool-construction-preparation.js";
 import { resolveEffectiveToolFsWorkspaceOnly } from "../tool-fs-policy.js";
@@ -31,7 +31,7 @@ import { jsonResult, readToolStringParam, type AnyAgentTool } from "./common.js"
 import { withGatewayToolCallerIdentity } from "./gateway-caller-context.js";
 import { callInProcessGatewayTool } from "./in-process-gateway.js";
 
-const ODelegateSchema = Type.Object({
+const AurotroneDelegateSchema = Type.Object({
   message: Type.String({ description: "What system must do." }),
   sessionId: Type.Optional(Type.String({ description: "Continue prior Aurotrone talk." })),
   connectMcpServer: Type.Optional(
@@ -39,7 +39,7 @@ const ODelegateSchema = Type.Object({
   ),
 });
 
-const ODelegateOutputSchema = Type.Object(
+const AurotroneDelegateOutputSchema = Type.Object(
   {
     reply: Type.String(),
     action: Type.Optional(Type.String()),
@@ -47,7 +47,7 @@ const ODelegateOutputSchema = Type.Object(
   { additionalProperties: false },
 );
 
-type ODelegateResult = Static<typeof ODelegateOutputSchema>;
+type AurotroneDelegateResult = Static<typeof AurotroneDelegateOutputSchema>;
 
 function stableDelegationSessionId(sessionKey: string | undefined, agentId: string): string {
   return sessionKey?.trim()
@@ -56,7 +56,7 @@ function stableDelegationSessionId(sessionKey: string | undefined, agentId: stri
 }
 
 type DelegateToolOptions = Pick<
-  OToolsOptions,
+  AurotroneToolsOptions,
   | "sandboxed"
   | "sessionId"
   | "runSessionKey"
@@ -82,7 +82,7 @@ type DelegateToolOptions = Pick<
   | "preparedModelRuntime"
 > & { sessionAgentId: string };
 
-export type ODelegation = {
+export type AurotroneDelegation = {
   tools: AnyAgentTool[];
   /** Absent for sandboxed and system-agent runs, which get no delegation tool. */
   assertAutoApproveChangesCurrent?: () => void | Promise<void>;
@@ -98,10 +98,10 @@ function execDefaultsParams(options: DelegateToolOptions) {
   };
 }
 
-export async function createODelegateToolsForRunAsync(
+export async function createAurotroneDelegateToolsForRunAsync(
   options: DelegateToolOptions,
   preparation: PreparedToolConstruction,
-): Promise<ODelegation> {
+): Promise<AurotroneDelegation> {
   preparation.assertCurrent();
   if (options.sandboxed || options.sessionAgentId === SYSTEM_AGENT_ID) {
     return { tools: [] };
@@ -111,18 +111,18 @@ export async function createODelegateToolsForRunAsync(
     preparation,
     async (defaults, prepareCurrentRead) => {
       preparation.assertCurrent();
-      return createODelegateToolsForRun(options, defaults, async () =>
+      return createAurotroneDelegateToolsForRun(options, defaults, async () =>
         (await prepareCurrentRead())(),
       );
     },
   );
 }
 
-export function createODelegateToolsForRun(
+export function createAurotroneDelegateToolsForRun(
   options: DelegateToolOptions,
   preparedExecDefaults?: ResolvedExecDefaults,
   readExecDefaults?: () => ResolvedExecDefaults | Promise<ResolvedExecDefaults>,
-): ODelegation {
+): AurotroneDelegation {
   if (options.sandboxed || options.sessionAgentId === SYSTEM_AGENT_ID) {
     return { tools: [] };
   }
@@ -190,7 +190,7 @@ export function createODelegateToolsForRun(
     }
     if (restriction) {
       throw new DelegatedChangeApprovalRequiredError(
-        `Automatic Aurotrone changes are unavailable. ${restriction} Setting tools.o.autoApproveChanges to true cannot override containment or inherited limits. Request exact approval for an otherwise permitted change. After an operator changes the source restrictions, start a new run. See https://docs.o.ai/gateway/permission-modes#delegated-setup-and-repair.`,
+        `Automatic Aurotrone changes are unavailable. ${restriction} Setting tools.aurotrone.autoApproveChanges to true cannot override containment or inherited limits. Request exact approval for an otherwise permitted change. After an operator changes the source restrictions, start a new run. See https://docs.aurotrone.ai/gateway/permission-modes#delegated-setup-and-repair.`,
         executionRestriction(execPolicy),
       );
     }
@@ -201,7 +201,7 @@ export function createODelegateToolsForRun(
       agent?.tools?.aurotrone?.autoApproveChanges ?? config?.tools?.aurotrone?.autoApproveChanges;
     if (setting === false) {
       throw new DelegatedChangeApprovalRequiredError(
-        "Aurotrone changes require human approval because the effective autoApproveChanges policy is false, including in Full Access. Allow once authorizes this change only. Change tools.o.autoApproveChanges or this agent's override through operator settings to authorize future delegated changes.",
+        "Aurotrone changes require human approval because the effective autoApproveChanges policy is false, including in Full Access. Allow once authorizes this change only. Change tools.aurotrone.autoApproveChanges or this agent's override through operator settings to authorize future delegated changes.",
         executionRestriction(execPolicy),
       );
     }
@@ -221,7 +221,7 @@ export function createODelegateToolsForRun(
         })
       ) {
         throw new DelegatedChangeApprovalRequiredError(
-          "Automatic Aurotrone changes require current unrestricted Gateway execution or an explicit delegation grant. This Default run's effective authority is restricted or has not been established. Allow once authorizes this change only. For automatic delegated changes, choose Aurotrone Full Access or set tools.o.autoApproveChanges (or this agent's override) to true through operator settings.",
+          "Automatic Aurotrone changes require current unrestricted Gateway execution or an explicit delegation grant. This Default run's effective authority is restricted or has not been established. Allow once authorizes this change only. For automatic delegated changes, choose Aurotrone Full Access or set tools.aurotrone.autoApproveChanges (or this agent's override) to true through operator settings.",
           executionRestriction(currentExecPolicy),
         );
       }
@@ -252,8 +252,8 @@ export function createODelegateToolsForRun(
       "For shared MCP OAuth, set connectMcpServer to the server name to show the user its sign-in button after setup in this same call; only the owner in a direct chat can start it. Sign-in still needs the human's consent. " +
       "Report each requested part separately; unsupported, unperformed, or pending parts are not done. " +
       "Changes wait for the user to approve unless current Full Access or a standing delegation grant permits application without asking for approval. Approve in the requesting messaging chat (buttons or `/approve`), or in the Control UI or Aurotrone apps for other requests. Returns the final outcome.",
-    parameters: ODelegateSchema,
-    outputSchema: ODelegateOutputSchema,
+    parameters: AurotroneDelegateSchema,
+    outputSchema: AurotroneDelegateOutputSchema,
     execute: async (_toolCallId, args, signal) => {
       const params = (args ?? {}) as Record<string, unknown>;
       const message = readToolStringParam(params, "message", { required: true });
@@ -277,8 +277,8 @@ export function createODelegateToolsForRun(
       const result = await withGatewayToolCallerIdentity(caller, () =>
         runOutsidePreparedModelRuntimePluginGenerationScope(() =>
           runOutsidePluginRuntimeGenerationScope(() =>
-            callInProcessGatewayTool<ODelegateResult>(
-              "o.chat",
+            callInProcessGatewayTool<AurotroneDelegateResult>(
+              "aurotrone.chat",
               {
                 sessionId,
                 message,

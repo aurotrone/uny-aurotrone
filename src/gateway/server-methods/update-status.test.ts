@@ -29,9 +29,9 @@ let {
   tryBeginGatewaySuspendAdmission,
 } = await import("../../process/gateway-work-admission.js");
 let { createDeferredCore } = await import("../../shared/deferred.js");
-let { openOStateDatabase } = await import("../../state/o-state-db.js");
-let { claimOStateOwnership } =
-  await import("../../state/o-state-ownership-operations.js");
+let { openAurotroneStateDatabase } = await import("../../state/aurotrone-state-db.js");
+let { claimAurotroneStateOwnership } =
+  await import("../../state/aurotrone-state-ownership-operations.js");
 let { createTestGatewayScheduler } = await import("../../test-utils/gateway-scheduler-clock.js");
 let { observeMainThreadSql } =
   await import("../../test-utils/main-thread-sql-spies.test-support.js");
@@ -65,9 +65,9 @@ async function importUpdateFixtureModules() {
     tryBeginGatewaySuspendAdmission,
   } = await import("../../process/gateway-work-admission.js"));
   ({ createDeferredCore } = await import("../../shared/deferred.js"));
-  ({ openOStateDatabase } = await import("../../state/o-state-db.js"));
-  ({ claimOStateOwnership } =
-    await import("../../state/o-state-ownership-operations.js"));
+  ({ openAurotroneStateDatabase } = await import("../../state/aurotrone-state-db.js"));
+  ({ claimAurotroneStateOwnership } =
+    await import("../../state/aurotrone-state-ownership-operations.js"));
   ({ createTestGatewayScheduler } = await import("../../test-utils/gateway-scheduler-clock.js"));
   ({ observeMainThreadSql } =
     await import("../../test-utils/main-thread-sql-spies.test-support.js"));
@@ -190,7 +190,7 @@ function announceCampaign(version = "2026.9.6") {
 beforeEach(async () => {
   await resetUpdateFixtureModules();
   await importUpdateFixtureModules();
-  home = await createTempHomeEnv("o-update-status-");
+  home = await createTempHomeEnv("aurotrone-update-status-");
   lifecycle = createGatewayUpdateLifecycle(createTestGatewayScheduler());
   owner = new UpdateCampaignController(lifecycle.scheduler);
   lifecycle.campaign = owner;
@@ -436,7 +436,7 @@ it.each(
     ...(kind === "expired legacy" ? { before: { version: "2026.9.2" } } : {}),
   });
   if (kind === "refused") {
-    claimOStateOwnership("test-supervisor", {
+    claimAurotroneStateOwnership("test-supervisor", {
       env: { ...process.env, AUROTRONE_SUPERVISOR_MODE: "external" },
     });
     vi.stubEnv("AUROTRONE_SUPERVISOR_MODE", "");
@@ -537,7 +537,7 @@ it("watches a valid active update when newer terminal history is malformed", asy
     status: "succeeded",
   });
   clock.mockRestore();
-  const { db } = openOStateDatabase();
+  const { db } = openAurotroneStateDatabase();
   db.prepare("UPDATE update_runs SET origin_json = ? WHERE run_id = ?").run(
     "not-json",
     latest.runId,

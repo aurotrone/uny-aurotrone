@@ -112,7 +112,7 @@ async function inspectPostgres(
           }
           observeVersion(result, metadata.version);
           const stored = await client.query<{ metadata: unknown }>(
-            `SELECT to_jsonb(meta) AS metadata FROM ${quote(engine.namespace)}.o_schema_meta AS meta`,
+            `SELECT to_jsonb(meta) AS metadata FROM ${quote(engine.namespace)}.aurotrone_schema_meta AS meta`,
           );
           inspectSearchMetadata(result, stored.rows[0]?.metadata);
           if (result.family === "agent" && !result.extensions.includes("vector")) {

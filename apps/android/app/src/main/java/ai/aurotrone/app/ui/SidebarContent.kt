@@ -1,31 +1,31 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.GatewayAgentSummary
-import ai.o.app.GatewayConnectionDisplay
-import ai.o.app.MainViewModel
-import ai.o.app.PersonalSessionPinAccess
-import ai.o.app.R
-import ai.o.app.SessionCatalog
-import ai.o.app.SessionCatalogEntry
-import ai.o.app.SessionCatalogState
-import ai.o.app.chat.ChatSessionEntry
-import ai.o.app.chat.ChatSessionPatch
-import ai.o.app.chat.SIDEBAR_SESSION_PAGE_SIZE
-import ai.o.app.chat.SIDEBAR_SESSION_SEE_LESS_THRESHOLD
-import ai.o.app.chat.SessionSnooze
-import ai.o.app.chat.isSessionRunActive
-import ai.o.app.chat.normalizeSidebarSectionOrder
-import ai.o.app.defaultSidebarPageOrder
-import ai.o.app.defaultSidebarVisiblePages
-import ai.o.app.i18n.nativeString
-import ai.o.app.i18n.resolveNativeText
-import ai.o.app.operatorScopesAllowWrite
-import ai.o.app.sanitizeSidebarPageOrder
-import ai.o.app.ui.design.AuroColors
-import ai.o.app.ui.design.AuroIcons
-import ai.o.app.ui.design.AuroTheme
-import ai.o.app.ui.design.OMascot
-import ai.o.app.ui.design.ProviderBrandIcon
+import ai.aurotrone.app.GatewayAgentSummary
+import ai.aurotrone.app.GatewayConnectionDisplay
+import ai.aurotrone.app.MainViewModel
+import ai.aurotrone.app.PersonalSessionPinAccess
+import ai.aurotrone.app.R
+import ai.aurotrone.app.SessionCatalog
+import ai.aurotrone.app.SessionCatalogEntry
+import ai.aurotrone.app.SessionCatalogState
+import ai.aurotrone.app.chat.ChatSessionEntry
+import ai.aurotrone.app.chat.ChatSessionPatch
+import ai.aurotrone.app.chat.SIDEBAR_SESSION_PAGE_SIZE
+import ai.aurotrone.app.chat.SIDEBAR_SESSION_SEE_LESS_THRESHOLD
+import ai.aurotrone.app.chat.SessionSnooze
+import ai.aurotrone.app.chat.isSessionRunActive
+import ai.aurotrone.app.chat.normalizeSidebarSectionOrder
+import ai.aurotrone.app.defaultSidebarPageOrder
+import ai.aurotrone.app.defaultSidebarVisiblePages
+import ai.aurotrone.app.i18n.nativeString
+import ai.aurotrone.app.i18n.resolveNativeText
+import ai.aurotrone.app.operatorScopesAllowWrite
+import ai.aurotrone.app.sanitizeSidebarPageOrder
+import ai.aurotrone.app.ui.design.AuroColors
+import ai.aurotrone.app.ui.design.AuroIcons
+import ai.aurotrone.app.ui.design.AuroTheme
+import ai.aurotrone.app.ui.design.AurotroneMascot
+import ai.aurotrone.app.ui.design.ProviderBrandIcon
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -561,7 +561,7 @@ internal fun sidebarSectionWindow(
 }
 
 @Composable
-internal fun OSidebar(
+internal fun AurotroneSidebar(
   viewModel: MainViewModel,
   agents: List<GatewayAgentSummary>,
   selectedAgentId: String?,
@@ -870,7 +870,7 @@ internal fun OSidebar(
           modifier = Modifier.weight(1f),
         )
       } else {
-        OMascot(modifier = Modifier.size(28.dp))
+        AurotroneMascot(modifier = Modifier.size(28.dp))
         Text(
           text = "Aurotrone",
           modifier = Modifier.weight(1f),

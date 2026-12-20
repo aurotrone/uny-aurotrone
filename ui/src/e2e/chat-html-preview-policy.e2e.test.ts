@@ -85,7 +85,7 @@ suite.define(() => {
             );
             await page.goto(suite.server.baseUrl + "chat");
             await gateway.waitForRequest("sessions.messages.subscribe");
-            const preview = page.locator("o-chat-html-preview");
+            const preview = page.locator("aurotrone-chat-html-preview");
             for (const [index, mode] of (["strict", "scripts", "strict"] as const).entries()) {
               const rejection = page.waitForEvent("pageerror", {
                 predicate: (error) =>

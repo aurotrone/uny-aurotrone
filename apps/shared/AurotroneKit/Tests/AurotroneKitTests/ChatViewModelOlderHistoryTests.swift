@@ -1,8 +1,8 @@
 import Foundation
-import OKit
+import AurotroneKit
 import os
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 private actor OlderHistoryCursorLog {
     private(set) var cursors: [String] = []
@@ -42,23 +42,23 @@ private func historyRow(_ text: String, id: String? = nil, seq: Int, timestamp: 
         "role": "assistant",
         "content": [["type": "text", "text": text]],
         "timestamp": timestamp ?? Double(seq * 1000),
-        "__o": metadata,
+        "__aurotrone": metadata,
     ])
 }
 
 private func historyQuestion(_ text: String, seq: Int) -> AnyCodable {
     AnyCodable([
         "role": "user", "content": [["type": "text", "text": text]],
-        "timestamp": seq * 1000, "__o": ["id": "m\(seq)", "seq": seq],
+        "timestamp": seq * 1000, "__aurotrone": ["id": "m\(seq)", "seq": seq],
     ])
 }
 
 private func historyPage(
     _ messages: [AnyCodable],
     olderCursor: String? = nil,
-    hasMore: Bool? = nil) -> OChatHistoryPayload
+    hasMore: Bool? = nil) -> AurotroneChatHistoryPayload
 {
-    OChatHistoryPayload(
+    AurotroneChatHistoryPayload(
         sessionKey: "main",
         sessionId: "sess-main",
         messages: messages,
@@ -71,10 +71,10 @@ struct ChatViewModelOlderHistoryTests {
     /// `newest` answers newest-page reads in order (the last one repeats); `older` answers cursor reads.
     @MainActor
     private func fixture(
-        newest: [OChatHistoryPayload],
-        older: [String: OChatHistoryPayload],
+        newest: [AurotroneChatHistoryPayload],
+        older: [String: AurotroneChatHistoryPayload],
         gate: OlderHistoryGate? = nil,
-        cache: OChatSQLiteTranscriptCache? = nil) -> (OlderHistoryCursorLog, OChatViewModel)
+        cache: AurotroneChatSQLiteTranscriptCache? = nil) -> (OlderHistoryCursorLog, AurotroneChatViewModel)
     {
         let log = OlderHistoryCursorLog()
         let transport = TestChatTransport(historyResponses: [], historyCursorHook: { _, cursor in
@@ -87,11 +87,11 @@ struct ChatViewModelOlderHistoryTests {
             guard let page = older[cursor] else { throw URLError(.badServerResponse) }
             return page
         })
-        return (log, OChatViewModel(sessionKey: "main", transport: transport, transcriptCache: cache))
+        return (log, AurotroneChatViewModel(sessionKey: "main", transport: transport, transcriptCache: cache))
     }
 
     @MainActor
-    private static func texts(_ model: OChatViewModel) -> [String] {
+    private static func texts(_ model: AurotroneChatViewModel) -> [String] {
         model.messages.flatMap { $0.content.compactMap(\.text) }
     }
 
@@ -113,7 +113,7 @@ struct ChatViewModelOlderHistoryTests {
     private func checkProvisionalRecall(change: PageChange, latestIsQuestion: Bool) async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let databases = try OClientDatabases(directoryURL: directory)
+        let databases = try AurotroneClientDatabases(directoryURL: directory)
         defer { try? databases.close() }
         let cache = databases.store(gatewayID: "gateway")
         let older = [historyQuestion("A", seq: 1), historyQuestion("B", seq: 2), historyQuestion("C", seq: 3)]
@@ -128,7 +128,7 @@ struct ChatViewModelOlderHistoryTests {
         case .evictB: confirmed += (4...103).map { historyQuestion("extra \($0)", seq: $0) }
         }
         await cache.storeHistoryPage(
-            OChatViewModel.decodeMessages(older),
+            AurotroneChatViewModel.decodeMessages(older),
             sessionKey: "main",
             agentID: nil,
             cursor: "page",
@@ -185,14 +185,14 @@ struct ChatViewModelOlderHistoryTests {
     func `revalidating an earlier page keeps prompt order and a clean second open`(repetitions: Int) async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let databases = try OClientDatabases(directoryURL: directory)
+        let databases = try AurotroneClientDatabases(directoryURL: directory)
         let cache = databases.store(gatewayID: "gateway")
         let links = String(repeating: "https://example.org/apps/chat/old/page/01/part/2 ", count: repetitions)
         let prefix = (1...49).map { historyRow(links, id: "m\($0)", seq: $0) }
         let older = prefix + [historyQuestion("old?", seq: 50), historyQuestion("deleted?", seq: 51)]
         let newest = [historyPage([historyQuestion("latest?", seq: 52)], olderCursor: "page")]
         await cache.storeHistoryPage(
-            OChatViewModel.decodeMessages(older),
+            AurotroneChatViewModel.decodeMessages(older),
             sessionKey: "main",
             agentID: nil,
             cursor: "page",
@@ -225,7 +225,7 @@ struct ChatViewModelOlderHistoryTests {
         reader.detachTransport()
         try databases.close()
 
-        let reopened = try OClientDatabases(directoryURL: directory)
+        let reopened = try AurotroneClientDatabases(directoryURL: directory)
         defer { try? reopened.close() }
         let (_, returning) = self.fixture(newest: newest, older: [:], cache: reopened.store(gatewayID: "gateway"))
         defer { returning.detachTransport() }
@@ -249,7 +249,7 @@ struct ChatViewModelOlderHistoryTests {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
         let newest = [historyPage([historyRow("latest", id: "m3", seq: 3)], olderCursor: "before-m3")]
-        let databases = try OClientDatabases(directoryURL: directory)
+        let databases = try AurotroneClientDatabases(directoryURL: directory)
         let (_, warm) = self.fixture(newest: newest, older: ["before-m3": historyPage([
             historyRow("before edit", id: "m1", seq: 1),
             historyRow("remove me", id: "m2", seq: 2),
@@ -259,7 +259,7 @@ struct ChatViewModelOlderHistoryTests {
         warm.detachTransport()
         try databases.close()
 
-        let reopened = try OClientDatabases(directoryURL: directory)
+        let reopened = try AurotroneClientDatabases(directoryURL: directory)
         let cache = reopened.store(gatewayID: "gateway")
         let gate = OlderHistoryGate()
         let (log, reader) = self.fixture(newest: newest, older: ["before-m3": historyPage([
@@ -291,14 +291,14 @@ struct ChatViewModelOlderHistoryTests {
         let embed = #"[embed url="https://youtu.be/AbCdEfGhI_1" /]"#
         let newest = [historyPage([historyRow("latest", id: "m3", seq: 3)], olderCursor: "before-m3")]
         let older = ["before-m3": historyPage([historyRow(embed, id: "m1", seq: 1)])]
-        let databases = try OClientDatabases(directoryURL: directory)
+        let databases = try AurotroneClientDatabases(directoryURL: directory)
         let (_, warm) = self.fixture(newest: newest, older: older, cache: databases.store(gatewayID: "gateway"))
         #expect(await warm.refreshHistoryAfterRun().applied)
         #expect(await warm.loadOlderHistory())
         warm.detachTransport()
         try databases.close()
 
-        let reopened = try OClientDatabases(directoryURL: directory)
+        let reopened = try AurotroneClientDatabases(directoryURL: directory)
         let gate = OlderHistoryGate()
         let (_, reader) = self.fixture(
             newest: newest,
@@ -332,22 +332,22 @@ struct ChatViewModelOlderHistoryTests {
     func `cached full message retry ignores restored activity but not edits or removal`(result: String) async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let databases = try OClientDatabases(directoryURL: directory)
+        let databases = try AurotroneClientDatabases(directoryURL: directory)
         defer { try? databases.close() }
         let cache = databases.store(gatewayID: "gateway")
         func reply(_ text: String) -> AnyCodable {
             AnyCodable([
                 "role": "assistant", "content": [["type": "text", "text": text]], "timestamp": 1000,
-                "__o": ["id": "m1", "seq": 1, "truncated": true] as [String: Any],
+                "__aurotrone": ["id": "m1", "seq": 1, "truncated": true] as [String: Any],
             ] as [String: Any])
         }
-        let activity = try JSONDecoder().decode([OChatHistoryActivity].self, from: Data("""
+        let activity = try JSONDecoder().decode([AurotroneChatHistoryActivity].self, from: Data("""
         [{"messageId":"m1","items":[{"itemId":"tool","kind":"tool","phase":"end","title":"Read","status":"ok"}]}]
         """.utf8))
-        let cached = await OChatViewModel.decodeMessages([reply("original")], activity: activity)
+        let cached = await AurotroneChatViewModel.decodeMessages([reply("original")], activity: activity)
         #expect(cached.first?.activity?.count == 1)
         await cache.storeHistoryPage(cached, sessionKey: "main", agentID: nil, cursor: "page", depth: 0)
-        let confirmed = OChatHistoryPayload(
+        let confirmed = AurotroneChatHistoryPayload(
             sessionKey: "main", sessionId: "sess-main", messages: result == "removed" ? [] : [reply(result)],
             thinkingLevel: "off", activity: activity, hasMore: false)
         let log = OlderHistoryCursorLog()
@@ -357,7 +357,7 @@ struct ChatViewModelOlderHistoryTests {
             if await log.cursors.count == 1 { throw URLError(.timedOut) }
             return confirmed
         })
-        let reader = OChatViewModel(sessionKey: "main", transport: transport, transcriptCache: cache)
+        let reader = AurotroneChatViewModel(sessionKey: "main", transport: transport, transcriptCache: cache)
         defer { reader.detachTransport() }
         #expect(await reader.refreshHistoryAfterRun().applied)
         #expect(await reader.loadOlderHistory())
@@ -375,11 +375,11 @@ struct ChatViewModelOlderHistoryTests {
     func `confirmed history never restores a deleted cached prefix after retry`(partial: Bool) async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let databases = try OClientDatabases(directoryURL: directory)
+        let databases = try AurotroneClientDatabases(directoryURL: directory)
         defer { try? databases.close() }
         let cache = databases.store(gatewayID: "gateway")
         let kept = historyRow("kept", id: "m2", seq: 2)
-        let cached = await OChatViewModel.decodeMessages([historyRow("expired", id: "m1", seq: 1), kept])
+        let cached = await AurotroneChatViewModel.decodeMessages([historyRow("expired", id: "m1", seq: 1), kept])
         await cache.storeHistoryPage(cached, sessionKey: "main", agentID: nil, cursor: "page", depth: 0)
         let log = OlderHistoryCursorLog()
         let transport = TestChatTransport(historyResponses: [], historyCursorHook: { _, cursor in
@@ -388,7 +388,7 @@ struct ChatViewModelOlderHistoryTests {
             if await log.cursors.count == 1 { throw URLError(.timedOut) }
             return partial ? historyPage([kept], olderCursor: "more") : historyPage([])
         })
-        let reader = OChatViewModel(sessionKey: "main", transport: transport, transcriptCache: cache)
+        let reader = AurotroneChatViewModel(sessionKey: "main", transport: transport, transcriptCache: cache)
         defer { reader.detachTransport() }
         #expect(await reader.refreshHistoryAfterRun().applied)
         #expect(await reader.loadOlderHistory())
@@ -413,7 +413,7 @@ struct ChatViewModelOlderHistoryTests {
             "role": "user",
             "content": [["type": "text", "text": "Question"]],
             "timestamp": 1000,
-            "__o": ["id": "m1", "seq": 1, "idempotencyKey": "turn:user"],
+            "__aurotrone": ["id": "m1", "seq": 1, "idempotencyKey": "turn:user"],
         ])
         let (_, model) = self.fixture(
             newest: [historyPage([historyRow("Latest", id: "m3", seq: 3)], olderCursor: "before-m3")],
@@ -441,7 +441,7 @@ struct ChatViewModelOlderHistoryTests {
                     [
                         historyRow("one", id: "m1", seq: 1),
                         historyRow("two", seq: 2),
-                        // Overlap with the loaded page: by `__o.id`, else by `__o.seq`.
+                        // Overlap with the loaded page: by `__aurotrone.id`, else by `__aurotrone.seq`.
                         historyRow("three", id: "m3", seq: 3),
                         historyRow("four", seq: 4),
                     ],
@@ -462,16 +462,16 @@ struct ChatViewModelOlderHistoryTests {
 
     @Test @MainActor
     func `paged history keeps row identities across empty delta and repeated out of order delivery`() async throws {
-        let initial = OChatHistoryPayload(
+        let initial = AurotroneChatHistoryPayload(
             sessionKey: "main",
             sessionId: "sess-main",
             messages: [historyRow("two", id: "m2", seq: 2)],
             thinkingLevel: nil,
             deltaCursor: "c0",
             olderCursor: "older")
-        let empty = OChatHistoryPayload(
+        let empty = AurotroneChatHistoryPayload(
             sessionKey: "main", sessionId: nil, messages: [], thinkingLevel: nil, kind: "delta", deltaCursor: "c1")
-        let catchUp = OChatHistoryPayload(
+        let catchUp = AurotroneChatHistoryPayload(
             sessionKey: "main",
             sessionId: nil,
             messages: [
@@ -493,7 +493,7 @@ struct ChatViewModelOlderHistoryTests {
         #expect(model.messages.map(\.id) == ids)
         #expect(model.historyDeltaCursor == "c1")
 
-        let live = OChatMessage(
+        let live = AurotroneChatMessage(
             role: "assistant", content: [.init(type: "text", text: "four")], timestamp: 4000)
         for _ in 0..<2 {
             model.handleTransportEvent(.sessionMessage(.init(
@@ -513,7 +513,7 @@ struct ChatViewModelOlderHistoryTests {
     @Test(arguments: [false, true], [false, true]) @MainActor
     func `an appended delta cannot borrow a loaded row identity`(prepend: Bool, live: Bool) async {
         let echo = historyRow("echo", seq: 1, timestamp: 1000)
-        let initial = OChatHistoryPayload(
+        let initial = AurotroneChatHistoryPayload(
             sessionKey: "main",
             sessionId: "sess-main",
             messages: prepend ? [historyRow("later", seq: 2)] : [echo],
@@ -521,7 +521,7 @@ struct ChatViewModelOlderHistoryTests {
             deltaCursor: "c0",
             olderCursor: prepend ? "older" : nil)
         let appended = historyRow("echo", seq: 3, timestamp: 1000)
-        let delta = OChatHistoryPayload(
+        let delta = AurotroneChatHistoryPayload(
             sessionKey: "main",
             sessionId: nil,
             messages: [AnyCodable(["message": appended.value])],
@@ -533,7 +533,7 @@ struct ChatViewModelOlderHistoryTests {
         #expect(await model.refreshHistoryAfterRun().applied)
         if prepend { #expect(await model.loadOlderHistory()) }
         let ids = model.messages.map(\.id)
-        let preview = OChatMessage(
+        let preview = AurotroneChatMessage(
             role: "assistant", content: [.init(type: "text", text: "echo")], timestamp: 1000)
         if live { model.appendMessage(preview) }
 
@@ -571,7 +571,7 @@ struct ChatViewModelOlderHistoryTests {
             "content": [["type": "text", "text": "canonical"]],
             "timestamp": 2000,
             "idempotencyKey": "send-1",
-            "__o": ["id": "canonical", "seq": 2],
+            "__aurotrone": ["id": "canonical", "seq": 2],
         ])
         let former = historyRow("former source", id: "former", seq: 1)
         let prefix = sharedSource ? [former] : []
@@ -583,7 +583,7 @@ struct ChatViewModelOlderHistoryTests {
             ])
         defer { model.detachTransport() }
         #expect(await model.refreshHistoryAfterRun().applied)
-        let alias = OChatMessage(
+        let alias = AurotroneChatMessage(
             role: "user",
             content: [.init(type: "text", text: "optimistic")],
             timestamp: nil,
@@ -601,7 +601,7 @@ struct ChatViewModelOlderHistoryTests {
 
     @Test @MainActor
     func `editing an earlier question cannot consume the next local message`() async throws {
-        func page(_ text: String) -> OChatHistoryPayload {
+        func page(_ text: String) -> AurotroneChatHistoryPayload {
             let question = AnyCodable([
                 "role": "user", "timestamp": 1000, "content": text, "idempotencyKey": "first:user",
             ])
@@ -610,7 +610,7 @@ struct ChatViewModelOlderHistoryTests {
         let (_, model) = self.fixture(newest: [page("original"), page("retry")], older: [:])
         defer { model.detachTransport() }
         #expect(await model.refreshHistoryAfterRun().applied)
-        let local = OChatMessage(
+        let local = AurotroneChatMessage(
             role: "user", content: [.init(type: "text", text: "retry")], timestamp: 3000, idempotencyKey: "next:user")
         model.appendMessage(local)
         let ids = model.messages.map(\.id)
@@ -656,7 +656,7 @@ struct ChatViewModelOlderHistoryTests {
 
     @Test @MainActor
     func `a reset with a cached page waits for the reader before replacing the window`() async throws {
-        let reset = OChatHistoryPayload(
+        let reset = AurotroneChatHistoryPayload(
             sessionKey: "main", sessionId: "sess-main", messages: [], thinkingLevel: "off", windowReset: true)
         try await self.checkCachedPage(reset, prepended: false, texts: ["new window"])
     }
@@ -669,17 +669,17 @@ struct ChatViewModelOlderHistoryTests {
 
     @MainActor
     private func checkCachedPage(
-        _ response: OChatHistoryPayload?,
+        _ response: AurotroneChatHistoryPayload?,
         prepended: Bool,
         texts: [String],
         revisions: UInt64 = 1) async throws
     {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let databases = try OClientDatabases(directoryURL: directory)
+        let databases = try AurotroneClientDatabases(directoryURL: directory)
         defer { try? databases.close() }
         let cache = databases.store(gatewayID: "gateway")
-        let cached = await OChatViewModel.decodeMessages([historyRow("old", id: "m1", seq: 1)])
+        let cached = await AurotroneChatViewModel.decodeMessages([historyRow("old", id: "m1", seq: 1)])
         await cache.storeHistoryPage(cached, sessionKey: "main", agentID: nil, cursor: "page", depth: 0)
         let (_, model) = self.fixture(
             newest: [
@@ -803,7 +803,7 @@ struct ChatViewModelOlderHistoryTests {
     @Test(arguments: [false, true]) @MainActor
     func `a complete replacement retires the old reader prefix`(hasMore: Bool) async {
         let shared = historyRow("shared", id: "m2", seq: 2)
-        let expired = OChatHistoryPayload(
+        let expired = AurotroneChatHistoryPayload(
             sessionKey: "main", sessionId: "sess-main", messages: [], thinkingLevel: "off", windowReset: true)
         let (_, reader) = self.fixture(
             newest: [
@@ -886,11 +886,11 @@ struct ChatViewModelOlderHistoryTests {
     func `the next older page keeps cached rows confirmed by a refresh`(latest: [Int]) async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let databases = try OClientDatabases(directoryURL: directory)
+        let databases = try AurotroneClientDatabases(directoryURL: directory)
         defer { try? databases.close() }
         let cache = databases.store(gatewayID: "gateway")
         let rows = (1...4).map { historyRow("row \($0)", id: "m\($0)", seq: $0) }
-        let cached = await OChatViewModel.decodeMessages(Array(rows.prefix(2)))
+        let cached = await AurotroneChatViewModel.decodeMessages(Array(rows.prefix(2)))
         await cache.storeHistoryPage(cached, sessionKey: "main", agentID: nil, cursor: "page", depth: 0)
         let refreshed = latest.map { rows[$0 - 1] }
         let log = OlderHistoryCursorLog()
@@ -903,7 +903,7 @@ struct ChatViewModelOlderHistoryTests {
             if await log.cursors.count == 1 { throw URLError(.timedOut) }
             return historyPage([historyRow("older", id: "m0", seq: 0)])
         })
-        let reader = OChatViewModel(sessionKey: "main", transport: transport, transcriptCache: cache)
+        let reader = AurotroneChatViewModel(sessionKey: "main", transport: transport, transcriptCache: cache)
         defer { reader.detachTransport() }
         #expect(await reader.refreshHistoryAfterRun().applied)
         #expect(await reader.loadOlderHistory())
@@ -944,12 +944,12 @@ struct ChatViewModelOlderHistoryTests {
     func `discarding a chat preserves an accepted correction for offline history`() async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let databases = try OClientDatabases(directoryURL: directory)
+        let databases = try AurotroneClientDatabases(directoryURL: directory)
         let cache = databases.store(gatewayID: "gateway")
         let newest = historyPage([historyRow("latest", id: "m3", seq: 3)], olderCursor: "before-m3")
         let original = [historyRow("old", id: "m1", seq: 1), historyRow("deleted", id: "m2", seq: 2)]
         await cache.storeHistoryPage(
-            OChatViewModel.decodeMessages(original),
+            AurotroneChatViewModel.decodeMessages(original),
             sessionKey: "main",
             agentID: "alpha",
             cursor: "before-m3",
@@ -960,10 +960,10 @@ struct ChatViewModelOlderHistoryTests {
             guard cursor != nil else { return newest }
             return historyPage([AnyCodable([
                 "role": "assistant", "content": [["type": "text", "text": "corrected"]],
-                "idempotencyKey": "send-1", "__o": ["id": "m1", "seq": 1],
+                "idempotencyKey": "send-1", "__aurotrone": ["id": "m1", "seq": 1],
             ])])
         })
-        let reader = OChatViewModel(
+        let reader = AurotroneChatViewModel(
             sessionKey: "main", transport: transport, activeAgentId: "alpha", transcriptCache: cache, outbox: outbox)
         try #require(await reader.refreshHistoryAfterRun().applied)
         await outbox.holdNextLoad()
@@ -971,7 +971,7 @@ struct ChatViewModelOlderHistoryTests {
         await outbox.waitUntilSnapshotCaptured()
         #expect(Self.texts(reader) == ["corrected", "latest"])
         reader.detachTransport()
-        let other = OChatViewModel(
+        let other = AurotroneChatViewModel(
             sessionKey: "main", transport: transport, activeAgentId: "beta", transcriptCache: cache)
         other.inheritTranscriptPresentation(from: reader)
         #expect(other.messages.isEmpty)
@@ -982,13 +982,13 @@ struct ChatViewModelOlderHistoryTests {
         other.detachTransport()
         try databases.close()
 
-        let reopened = try OClientDatabases(directoryURL: directory)
+        let reopened = try AurotroneClientDatabases(directoryURL: directory)
         defer { try? reopened.close() }
         let offline = TestChatTransport(historyResponses: [], historyCursorHook: { _, cursor in
             guard cursor == nil else { throw URLError(.notConnectedToInternet) }
             return newest
         })
-        let returning = OChatViewModel(
+        let returning = AurotroneChatViewModel(
             sessionKey: "main",
             transport: offline,
             activeAgentId: "alpha",
@@ -1014,7 +1014,7 @@ struct ChatViewModelOlderHistoryTests {
             #expect(Task.isCancelled)
             return historyPage([historyRow("one", id: "m1", seq: 1)])
         })
-        let model = OChatViewModel(sessionKey: "main", transport: transport)
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         try #require(await model.refreshHistoryAfterRun().applied)
         let read = Task { await model.loadOlderHistory() }
         await started.wait()
@@ -1050,7 +1050,7 @@ struct ChatViewModelOlderHistoryTests {
     }
 
     @MainActor
-    private func loadAfterPreview(_ reader: OChatViewModel, reply: OlderHistoryGate) async throws -> Bool {
+    private func loadAfterPreview(_ reader: AurotroneChatViewModel, reply: OlderHistoryGate) async throws -> Bool {
         let load = Task { await reader.loadOlderHistory() }
         let deadline = ContinuousClock.now + .seconds(2)
         while reader.messages.count == 1, ContinuousClock.now < deadline {
@@ -1065,12 +1065,12 @@ struct ChatViewModelOlderHistoryTests {
     func `discarding an invalid cached page waits for the reader`(reset: Bool) async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let databases = try OClientDatabases(directoryURL: directory)
+        let databases = try AurotroneClientDatabases(directoryURL: directory)
         defer { try? databases.close() }
         let cache = databases.store(gatewayID: "gateway")
-        let cached = await OChatViewModel.decodeMessages([historyRow("cached", seq: 1)])
+        let cached = await AurotroneChatViewModel.decodeMessages([historyRow("cached", seq: 1)])
         await cache.storeHistoryPage(cached, sessionKey: "main", agentID: nil, cursor: "page", depth: 0)
-        let invalid = OChatHistoryPayload(
+        let invalid = AurotroneChatHistoryPayload(
             sessionKey: "main",
             sessionId: "sess-main",
             messages: [],
@@ -1121,10 +1121,10 @@ struct ChatViewModelOlderHistoryTests {
     func `removing a provisional page continues to the next visible row`(overlap: Bool) async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let databases = try OClientDatabases(directoryURL: directory)
+        let databases = try AurotroneClientDatabases(directoryURL: directory)
         defer { try? databases.close() }
         let cache = databases.store(gatewayID: "gateway")
-        let cached = await OChatViewModel.decodeMessages([historyRow("expired", seq: 2)])
+        let cached = await AurotroneChatViewModel.decodeMessages([historyRow("expired", seq: 2)])
         await cache.storeHistoryPage(cached, sessionKey: "main", agentID: nil, cursor: "first", depth: 0)
         let latest = historyRow("latest", seq: 3)
         let reply = OlderHistoryGate()

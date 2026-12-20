@@ -10,7 +10,7 @@ import { isGatewayProtocolResponseError } from "../../packages/gateway-client/sr
 import { GATEWAY_STARTUP_ADMISSION_WAIT_MS } from "../../packages/gateway-protocol/src/startup-unavailable.ts";
 import { isRecord } from "../../packages/normalization-core/src/record-coerce.ts";
 import { connectRestartClient } from "../../test/gateway-restart.test-support.ts";
-import { createOTestInstance } from "../../test/helpers/o-test-instance.ts";
+import { createAurotroneTestInstance } from "../../test/helpers/aurotrone-test-instance.ts";
 import { BASE_GATEWAY_BENCH_CONFIG } from "../lib/gateway-bench-runtime.ts";
 import { runManagedCommand } from "../lib/managed-child-process.mts";
 import { startRestartStressProvider } from "./team-shape-restart-provider.ts";
@@ -82,7 +82,7 @@ export async function runRestartStress(argv: string[]) {
   const histories: Record<string, unknown> = {};
   const errors: string[] = [];
   const activity = new Map<string, number>();
-  const workspace = await mkdtemp(path.join(tmpdir(), "o-restart-workspaces-"));
+  const workspace = await mkdtemp(path.join(tmpdir(), "aurotrone-restart-workspaces-"));
   const entries: Record<string, unknown> = {};
   const effects: Record<string, string[]> = {};
   let settlement: StressSettlement | undefined;
@@ -148,9 +148,9 @@ export async function runRestartStress(argv: string[]) {
           process.execPath,
         ]
       : undefined;
-  let instance: Awaited<ReturnType<typeof createOTestInstance>>;
+  let instance: Awaited<ReturnType<typeof createAurotroneTestInstance>>;
   try {
-    instance = await createOTestInstance({
+    instance = await createAurotroneTestInstance({
       name: "restart-stress",
       gatewayToken: "synthetic-restart-stress-token",
       cwd: candidate,

@@ -8,7 +8,7 @@ import { formatErrorMessage } from "../src/infra/errors.ts";
 import { readCurrentGitCommit, resolveBuildIdentityEnvironment } from "./lib/build-identity.mts";
 import { readPositiveEnvInt } from "./lib/numeric-options.mjs";
 import { writePackageDistInventoryForPublish } from "./lib/package-dist-inventory.ts";
-import { restorePrepackArtifacts } from "./o-postpack.mjs";
+import { restorePrepackArtifacts } from "./aurotrone-postpack.mjs";
 import { preparePackageChangelog } from "./package-changelog.mjs";
 import { preparePackageDocsMap } from "./package-docs-map.mjs";
 import { preparePackageManifest } from "./package-manifest.mjs";
@@ -30,7 +30,7 @@ const OCM_WORKSPACE_DIRS_ENV = "AUROTRONE_OCM_WORKSPACE_DEPENDENCY_DIRS";
 const OCM_ADAPTER_BASENAME = "ocm-npm-workspace-deps.mts";
 const NPM_COMMAND_ENV = "npm_command";
 const SELF_CONTAINED_SOURCE_PACK_COMMAND =
-  "node scripts/package-o-for-docker.mjs --allow-unreleased-changelog";
+  "node scripts/package-aurotrone-for-docker.mjs --allow-unreleased-changelog";
 
 type PreparedFileReader = {
   existsSync: typeof existsSync;

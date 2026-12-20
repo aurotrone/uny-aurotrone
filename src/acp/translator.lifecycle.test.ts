@@ -19,7 +19,7 @@ import {
 
 type RequestHandler = (method: string, params?: Record<string, unknown>) => Promise<unknown>;
 const sessionKey = "agent:main:work";
-const cwd = "/tmp/o";
+const cwd = "/tmp/aurotrone";
 const parentSessionKey = "agent:main:main";
 function row(key: string, fields: Partial<GatewaySessionRow> = {}): GatewaySessionRow {
   return { key, kind: "direct", updatedAt: 1_710_000_000_000, ...fields };

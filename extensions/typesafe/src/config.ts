@@ -1,4 +1,4 @@
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
 import { Type } from "typebox";
 
 const LOCAL_BASE_URL_PATTERN =
@@ -27,7 +27,7 @@ export const ConfigSchema = Type.Object(
   { additionalProperties: false },
 );
 
-type RuntimeSnapshot = ReturnType<OPluginApi["runtime"]["config"]["current"]>;
+type RuntimeSnapshot = ReturnType<AurotronePluginApi["runtime"]["config"]["current"]>;
 type ModelProviderConfig = NonNullable<NonNullable<RuntimeSnapshot["models"]>["providers"]>[string];
 export type RuntimeConfig = {
   apiKey?: string;

@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { resolveGlobalSingleton } from "o/plugin-sdk/global-singleton";
-import type { PluginStateKeyedStore } from "o/plugin-sdk/plugin-state-runtime";
-import { logVerbose } from "o/plugin-sdk/runtime-env";
-import { resolveStorePath } from "o/plugin-sdk/session-store-paths";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { resolveGlobalSingleton } from "aurotrone/plugin-sdk/global-singleton";
+import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-paths";
 import { resolveTelegramAccountOwnerAgentId } from "./account-owner.js";
 import { getTelegramRuntime } from "./runtime.js";
 
@@ -11,7 +11,7 @@ const TTL_MS = 24 * 60 * 60 * 1000;
 const TELEGRAM_SENT_MESSAGE_CACHE_NAMESPACE = "telegram.sent-messages";
 const TELEGRAM_SENT_MESSAGE_CACHE_MAX_ENTRIES = 10_000;
 const CLEANUP_INTERVAL_MS = 60 * 60 * 1000;
-const TELEGRAM_SENT_MESSAGES_STATE_KEY = Symbol.for("o.telegramSentMessagesState");
+const TELEGRAM_SENT_MESSAGES_STATE_KEY = Symbol.for("aurotrone.telegramSentMessagesState");
 
 type PersistedSentMessage = {
   scopeKey: string;
@@ -20,7 +20,7 @@ type PersistedSentMessage = {
   timestamp: number;
 };
 
-type SentMessageConfig = Pick<OConfig, "agents" | "bindings" | "channels" | "session">;
+type SentMessageConfig = Pick<AurotroneConfig, "agents" | "bindings" | "channels" | "session">;
 type SentMessageStore = Map<string, Map<string, number>>;
 type SentMessagePersistentStore = PluginStateKeyedStore<PersistedSentMessage>;
 

@@ -19,8 +19,8 @@ const suite = createControlUiE2eSuite({
 
 const NATIVE_UPDATE_DECLINED_EVENT = "aurotrone:native-update-declined";
 const updateCard = (page: Page) =>
-  page.locator('o-sidebar-update-card[data-attention-kind="updateAvailable"]');
-const updateDialog = (page: Page) => page.locator("o-modal-dialog");
+  page.locator('aurotrone-sidebar-update-card[data-attention-kind="updateAvailable"]');
+const updateDialog = (page: Page) => page.locator("aurotrone-modal-dialog");
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const text = (root: Page | Locator, value: string) => root.getByText(value, { exact: true });
 const failureText = "⚠️ Aurotrone couldn't finish updating.";
@@ -92,7 +92,7 @@ suite.define(() => {
         false,
       );
 
-      const tooltipHost = updateIssue.locator("o-tooltip");
+      const tooltipHost = updateIssue.locator("aurotrone-tooltip");
       const tooltip = tooltipHost.locator(".tooltip-surface[popover]");
       await tooltipHost.evaluate((element) => {
         element.addEventListener(
@@ -137,13 +137,13 @@ suite.define(() => {
       expect(await report.textContent()).not.toContain("Package install did not verify on disk.");
       expect(await dialog.textContent()).toContain("Package install did not verify on disk.");
       expect(await gateway.getRequests("update.run")).toHaveLength(1);
-      expect(await gateway.getRequests("o.chat")).toHaveLength(0);
+      expect(await gateway.getRequests("aurotrone.chat")).toHaveLength(0);
       await gateway.setMethodResponse("update.status", { activeRun: null, lastRun: run });
       await dialog.getByRole("button", { name: "Review update", exact: true }).click();
       await page.waitForURL("**/settings/updates");
-      await page.locator("o-config-page").waitFor();
+      await page.locator("aurotrone-config-page").waitFor();
       expect(await dialog.count()).toBe(0);
-      expect(await page.locator(".sidebar-rail o-sidebar-attention").count()).toBe(1);
+      expect(await page.locator(".sidebar-rail aurotrone-sidebar-attention").count()).toBe(1);
       await page
         .locator(".updates-timeline > .updates-event .updates-event__title", {
           hasText: "Couldn’t update to",
@@ -171,7 +171,7 @@ suite.define(() => {
       await button(page, "Updating…").waitFor();
       expect(await gateway.getRequests("update.run")).toHaveLength(1);
       await page
-        .locator("o-modal-dialog o-modal-actions")
+        .locator("aurotrone-modal-dialog aurotrone-modal-actions")
         .getByRole("button", { name: "Close", exact: true })
         .click();
       const updateIssue = await openUpdateIssue(page);
@@ -270,10 +270,10 @@ suite.define(() => {
       await context.addInitScript(() => {
         const messages: unknown[] = [];
         Object.assign(window, {
-          AurotroneUpdateMessages: messages,
+          openAuroUpdateMessages: messages,
           webkit: {
             messageHandlers: {
-              oUpdate: { postMessage: (message: unknown) => messages.push(message) },
+              aurotroneUpdate: { postMessage: (message: unknown) => messages.push(message) },
             },
           },
         });
@@ -290,7 +290,7 @@ suite.define(() => {
               finishedAtMs: Date.now(),
             });
       const gateway = await installMockGateway(page, {
-        featureMethods: ["o.chat", "update.run"],
+        featureMethods: ["aurotrone.chat", "update.run"],
         methodResponses: {
           ...runResponses(run, {
             ok: true,
@@ -308,7 +308,7 @@ suite.define(() => {
         if (run) {
           await button(page, "Retry update").click();
         }
-        expect(await page.locator("o-modal-dialog").getAttribute("label")).toBe(
+        expect(await page.locator("aurotrone-modal-dialog").getAttribute("label")).toBe(
           "Update Mac app and restart?",
         );
         expect(await gateway.getRequests("update.run")).toHaveLength(0);
@@ -316,14 +316,14 @@ suite.define(() => {
         expect(
           await page.evaluate(
             () =>
-              (window as unknown as { AurotroneUpdateMessages: unknown[] }).AurotroneUpdateMessages,
+              (window as unknown as { openAuroUpdateMessages: unknown[] }).openAuroUpdateMessages,
           ),
         ).toEqual([{ type: "start-update" }]);
         expect(await gateway.getRequests("update.run")).toHaveLength(0);
 
         await page.keyboard.press("Control+Shift+,");
         await page.locator(".shell--settings").waitFor();
-        expect(await page.locator(".sidebar-rail o-sidebar-attention").count()).toBe(1);
+        expect(await page.locator(".sidebar-rail aurotrone-sidebar-attention").count()).toBe(1);
         await page.evaluate(
           (eventName) => window.dispatchEvent(new CustomEvent(eventName)),
           NATIVE_UPDATE_DECLINED_EVENT,
@@ -333,7 +333,7 @@ suite.define(() => {
       } catch (error) {
         await withTimeout(
           page.evaluate(() => {
-            const modal = document.querySelector("o-modal-dialog");
+            const modal = document.querySelector("aurotrone-modal-dialog");
             const buttons = [...(modal?.querySelectorAll("button") ?? [])];
             const confirm = buttons.find(
               (element) => element.textContent?.trim() === "Update Mac app and restart",

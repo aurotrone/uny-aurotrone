@@ -47,7 +47,7 @@ const pythonProbe = (executable: string, version: string) => ({
 });
 
 it.each([true, false])("checks the installed binary (created=%s)", async (createsBinary) => {
-  await withTestDir({ prefix: "o-dependency-probe-" }, async (root) => {
+  await withTestDir({ prefix: "aurotrone-dependency-probe-" }, async (root) => {
     const binDir = path.join(root, "bin");
     await writeExecutable(path.join(binDir, "brew"));
     await withEnvAsync({ PATH: binDir, XDG_CONFIG_HOME: path.join(root, "config") }, () =>
@@ -95,7 +95,7 @@ const inheritedPythonControls = {
 };
 
 async function checkPython(versions: readonly string[]) {
-  await withTestDir({ prefix: "o-gcloud-python-" }, async (root) => {
+  await withTestDir({ prefix: "aurotrone-gcloud-python-" }, async (root) => {
     const python = path.join(root, "Python Runtime", "python-real");
     if (versions.length) {
       await writeExecutable(python);

@@ -7,7 +7,7 @@ import {
   type AgentAvatarResolution,
   resolvePublicAgentAvatarSource,
 } from "../agents/identity-avatar.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   hasAvatarUriScheme,
   isAvatarDataUrl,
@@ -77,7 +77,7 @@ function resolveSameOriginAvatarUrl(
 }
 
 export async function prepareGatewayAssistantAvatar(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   identity: GatewayAssistantIdentity;
   readBody: boolean;
 }): Promise<PreparedGatewayAssistantAvatarProjection> {
@@ -119,7 +119,7 @@ export async function prepareGatewayAssistantAvatar(params: {
 }
 
 export async function resolveGatewayAssistantAvatar(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   identity: GatewayAssistantIdentity;
   httpBasePath?: string;
 }): Promise<{ avatar: string; resolution: AgentAvatarResolution | null }> {

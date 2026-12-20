@@ -31,7 +31,7 @@ import {
   openFixtureReceiptChannel,
   type FixtureReceiptChannel,
 } from "../helpers/fixture-receipts.js";
-import { launcherFixtureModules } from "../helpers/o-launcher-fixture.js";
+import { launcherFixtureModules } from "../helpers/aurotrone-launcher-fixture.js";
 import { isProcessAlive, waitForDead } from "../helpers/process-wait.js";
 import { awaitGateBeforeSettlement, createDeferred, withinTest } from "../helpers/promise.js";
 import { runQaGatewayFixture } from "../helpers/qa-gateway-cleanup.js";
@@ -161,7 +161,7 @@ it.for([false, true])(
           expect(result.stderr).toContain("writable checkout");
         }
         expect(result.stderr).toContain("installed `aurotrone` command");
-        expect(result.stderr).toContain("node o.mjs");
+        expect(result.stderr).toContain("node aurotrone.mjs");
         expect(existsSync(path.join(artifacts, "run-node-build.lock"))).toBe(false);
         expect(existsSync(dist)).toBe(false);
       } finally {
@@ -201,7 +201,7 @@ import { registerSourceRunnerServiceFixture } from ${JSON.stringify(sourceRunner
 registerSourceRunnerServiceFixture(${JSON.stringify(sourceRoot)});
 const { runNodeMain } = await import(${JSON.stringify(implementationUrl)});
 childProcess.spawn = (_command, args) => {
-  if (!args.includes("o.mjs")) throw new Error("prebuilt fixture unexpectedly requested a build");
+  if (!args.includes("aurotrone.mjs")) throw new Error("prebuilt fixture unexpectedly requested a build");
   const child = new EventEmitter();
   queueMicrotask(() => {
     process.stdout.write("fixture child completed successfully\\n");
@@ -345,7 +345,7 @@ fs.appendFileSync(${JSON.stringify(invocationsPath)}, JSON.stringify(process.arg
 // Let a regressed watcher finish after recording its doctor or restart invocation.
 if (fs.existsSync(${JSON.stringify(childPidPath)})) process.exit(0);
 childProcess.spawn = (command, args, options) => {
-    if (!args.includes("o.mjs")) throw new Error("prebuilt fixture unexpectedly requested a build");
+    if (!args.includes("aurotrone.mjs")) throw new Error("prebuilt fixture unexpectedly requested a build");
     const child = spawn(command, [...${JSON.stringify(nodeArgs)}, ...args], options);
     fs.writeFileSync(${JSON.stringify(launcherPidPath)}, String(child.pid));
     sendReceipt(${JSON.stringify(launcherPidPath)}, "ready");
@@ -385,7 +385,7 @@ else process.exit(outcome);
         HOME: path.join(fixtureRoot, "home"),
         AUROTRONE_HOME: path.join(fixtureRoot, "home"),
         AUROTRONE_STATE_DIR: path.join(fixtureRoot, "state"),
-        AUROTRONE_CONFIG_PATH: path.join(fixtureRoot, "state/o.json"),
+        AUROTRONE_CONFIG_PATH: path.join(fixtureRoot, "state/aurotrone.json"),
         AUROTRONE_RUNNER_LOG: "0",
         AUROTRONE_GATEWAY_WATCH_AUTO_DOCTOR: "1",
         NODE_COMPILE_CACHE: path.join(fixtureRoot, "compile-cache"),
@@ -466,7 +466,7 @@ else process.exit(outcome);
 it.runIf(process.platform !== "win32").for(["runner", "watch"] as const)(
   "preserves native %s signal loss while a private-pipe worker survives",
   async (mode, { signal }) => {
-    const root = mkdtempSync(path.join(path.dirname(tmpdir()), "o-native-signal-"));
+    const root = mkdtempSync(path.join(path.dirname(tmpdir()), "aurotrone-native-signal-"));
     const checkout = path.join(root, "checkout");
     const sourceRoot = process.cwd();
     const hook = fileURLToPath(new URL("./fixtures/native-runner-signals.mjs", import.meta.url));
@@ -477,13 +477,13 @@ it.runIf(process.platform !== "win32").for(["runner", "watch"] as const)(
       path.join(root, "receipts.mjs"),
       `${fixtureReceiptClientSource(receipts.endpoint)}\nexport { sendReceipt };\n`,
     );
-    writeFileSync(path.join(checkout, "package.json"), '{"name":"o-signal-fixture"}');
+    writeFileSync(path.join(checkout, "package.json"), '{"name":"aurotrone-signal-fixture"}');
     writeFileSync(path.join(checkout, "src/index.ts"), "export {};\n");
     const env: NodeJS.ProcessEnv = {
       ...process.env,
       HOME: path.join(root, "home"),
       AUROTRONE_STATE_DIR: path.join(root, "state"),
-      AUROTRONE_CONFIG_PATH: path.join(root, "state/o.json"),
+      AUROTRONE_CONFIG_PATH: path.join(root, "state/aurotrone.json"),
       AUROTRONE_FORCE_BUILD: "1",
       AUROTRONE_RUNNER_LOG: "0",
       AUROTRONE_TEST_NATIVE_RUNNER_ROOT: root,

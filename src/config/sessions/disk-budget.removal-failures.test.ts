@@ -5,9 +5,9 @@ import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { writeTextAtomic } from "../../infra/json-files.js";
 import { saveLegacySessionStore } from "../../infra/state-migrations.legacy-session-store.js";
-import { createODatabaseMaintenanceScope } from "../../state/o-state-db-async-lifecycle.js";
+import { createAurotroneDatabaseMaintenanceScope } from "../../state/aurotrone-state-db-async-lifecycle.js";
 import { withTestDir } from "../../test-helpers/temp-dir.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { runSessionsCleanup } from "./cleanup-service.js";
 import { removeFileIfExists } from "./disk-budget-files.js";
 import {
@@ -48,7 +48,7 @@ async function expectArtifacts(files: { file: string; size: number }[]) {
 }
 const budget = (highWaterBytes: number) => ({ maxDiskBytes: highWaterBytes + 1, highWaterBytes });
 const withStoreDir = (run: (dir: string, storePath: string) => Promise<void>) =>
-  withTestDir({ prefix: "o-removal-failure-" }, (dir) =>
+  withTestDir({ prefix: "aurotrone-removal-failure-" }, (dir) =>
     run(dir, path.join(dir, "sessions.json")),
   );
 afterEach(() => vi.restoreAllMocks());
@@ -69,10 +69,10 @@ function rejectRemoval(
 }
 
 it("retains an artifact when offline maintenance custody is revoked during inspection", async () => {
-  await withOTestState({ label: "cleanup-revoked-owner" }, async (state) => {
+  await withAurotroneTestState({ label: "cleanup-revoked-owner" }, async (state) => {
     const file = await state.writeText("orphan.jsonl", "retained");
     let current = true;
-    const scope = createODatabaseMaintenanceScope({
+    const scope = createAurotroneDatabaseMaintenanceScope({
       assertOwnerCurrent: () => {
         if (!current) {
           throw new Error("maintenance owner revoked");
@@ -319,7 +319,7 @@ it("keeps newly persisted prompt bytes counted while continuing to the next vict
 });
 
 it("reports only successful orphan removals in the applied cleanup-service summary", async () => {
-  await withOTestState({ label: "cleanup-removal-failure" }, async (state) => {
+  await withAurotroneTestState({ label: "cleanup-removal-failure" }, async (state) => {
     const cfg = { session: { maintenance: { maxDiskBytes: false, pruneAfter: "1d" } } } as const;
     await state.writeConfig(cfg);
     const storePath = path.join(state.sessionsDir(), "sessions.json");

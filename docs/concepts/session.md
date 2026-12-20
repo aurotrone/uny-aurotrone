@@ -223,7 +223,7 @@ context, and replies to the source room remain unchanged.
 
 ## Incognito sessions
 
-Incognito sessions are available only from the Control UI's **New thread** screen. Turn on **Incognito** before starting the thread to keep its session entry, transcript, and compaction state in process memory instead of on disk. The thread expires 24 hours after creation or when the Gateway restarts, whichever comes first. Finishing a turn does not close the thread, and activity does not extend its lifetime. Expiry stops active work and deletes the session and transcript without an archive. Incognito does not run Aurotrone's automatic memory flush, and does not create a transcript archive when you reset or delete it. Codex-backed runs also start their harness thread in ephemeral mode, so Codex writes no rollout or local session-state files; other model providers use HTTP APIs and keep no local provider transcript in O.
+Incognito sessions are available only from the Control UI's **New thread** screen. Turn on **Incognito** before starting the thread to keep its session entry, transcript, and compaction state in process memory instead of on disk. The thread expires 24 hours after creation or when the Gateway restarts, whichever comes first. Finishing a turn does not close the thread, and activity does not extend its lifetime. Expiry stops active work and deletes the session and transcript without an archive. Incognito does not run Aurotrone's automatic memory flush, and does not create a transcript archive when you reset or delete it. Codex-backed runs also start their harness thread in ephemeral mode, so Codex writes no rollout or local session-state files; other model providers use HTTP APIs and keep no local provider transcript in Aurotrone.
 
 Incognito agent turns use the same in-memory session owner from command preparation through execution, so the first turn can produce a reply without switching to the durable session store.
 
@@ -256,7 +256,7 @@ This setting does not change session keys, DM scope, routing, delivery, or
 `tools.sessions.visibility`. Shared workspace memory in `MEMORY.md` and
 `memory/*.md` also keeps its existing behavior. The current memory provider
 must support protected private transcript recall; context engines such as
-Lossless Aurotrone remain independent and can run alongside it. See
+Lossless Auro remain independent and can run alongside it. See
 [Active Memory](/concepts/active-memory#remember-across-conversations) for setup
 and runtime details.
 
@@ -362,7 +362,7 @@ post-update checks.
 
 ## Where state lives
 
-- **Runtime session rows and transcripts:** `~/.aurotrone/agents/<agentId>/agent/o-agent.sqlite` by default
+- **Runtime session rows and transcripts:** `~/.aurotrone/agents/<agentId>/agent/aurotrone-agent.sqlite` by default
 - **Archived transcript files:** `~/.aurotrone/agents/<agentId>/sessions/`
 - **Legacy row migration source:** `~/.aurotrone/agents/<agentId>/sessions/sessions.json`
 

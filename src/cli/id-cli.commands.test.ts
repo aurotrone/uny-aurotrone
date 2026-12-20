@@ -9,7 +9,7 @@ import {
   ROOT_EPOCH,
   type RebindPreparation,
   type SignedStatement,
-} from "../../packages/o-id-protocol/src/index.js";
+} from "../../packages/aurotrone-id-protocol/src/index.js";
 import { authorizeOperatorScopesForMethod } from "../gateway/method-scopes.js";
 import { ExpectedCliError } from "./expected-cli-error.js";
 import { callGatewayFromCli } from "./gateway-rpc.js";
@@ -76,10 +76,10 @@ beforeEach(() => {
       if (!authorization.allowed) {
         throw new Error(`missing scope: ${authorization.missingScope}`);
       }
-      if (method === "oId.status") {
+      if (method === "aurotroneId.status") {
         return { status: { state: "on" }, link: { linked: true } };
       }
-      if (method === "oId.people") {
+      if (method === "aurotroneId.people") {
         if (readFailure) {
           throw readFailure;
         }
@@ -199,7 +199,7 @@ describe("registered id commands", () => {
       expect(commits).toHaveLength(1);
       expect(process.exitCode).toBe(2);
       expect(
-        vi.mocked(callGatewayFromCli).mock.calls.some(([method]) => method === "oId.people"),
+        vi.mocked(callGatewayFromCli).mock.calls.some(([method]) => method === "aurotroneId.people"),
       ).toBe(false);
       if (json) {
         expect(JSON.parse(output)).toEqual({

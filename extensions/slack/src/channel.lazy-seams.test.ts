@@ -1,6 +1,6 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createRuntimeEnv } from "o/plugin-sdk/plugin-test-runtime";
-import type { resolveTargetsWithOptionalToken } from "o/plugin-sdk/target-resolver-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createRuntimeEnv } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import type { resolveTargetsWithOptionalToken } from "aurotrone/plugin-sdk/target-resolver-runtime";
 import { beforeEach, expect, it, vi } from "vitest";
 import { slackPlugin } from "./channel.js";
 
@@ -10,12 +10,12 @@ const mocks = vi.hoisted(() => ({
   summary: vi.fn(),
 }));
 vi.mock("./scopes.js", () => ({ fetchSlackScopes: mocks.scopes }));
-vi.mock("o/plugin-sdk/target-resolver-runtime", async (orig) => ({
-  ...(await orig<typeof import("o/plugin-sdk/target-resolver-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/target-resolver-runtime", async (orig) => ({
+  ...(await orig<typeof import("aurotrone/plugin-sdk/target-resolver-runtime")>()),
   resolveTargetsWithOptionalToken: mocks.targets,
 }));
-vi.mock("o/plugin-sdk/extension-shared", async (orig) => ({
-  ...(await orig<typeof import("o/plugin-sdk/extension-shared")>()),
+vi.mock("aurotrone/plugin-sdk/extension-shared", async (orig) => ({
+  ...(await orig<typeof import("aurotrone/plugin-sdk/extension-shared")>()),
   buildPassiveProbedChannelStatusSummary: mocks.summary,
 }));
 
@@ -24,7 +24,7 @@ beforeEach(() => {
 });
 
 function accountContext(tokens: { botToken?: string; userToken?: string }) {
-  const cfg: OConfig = { channels: { slack: tokens } };
+  const cfg: AurotroneConfig = { channels: { slack: tokens } };
   return { cfg, account: slackPlugin.config.resolveAccount(cfg, "default") };
 }
 

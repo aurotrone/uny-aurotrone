@@ -12,7 +12,7 @@ import {
 } from "../agents/auth-profiles/runtime-snapshots.js";
 import { writePersistedAuthProfileStoreRaw } from "../agents/auth-profiles/sqlite.js";
 import { createEnteredGate } from "../agents/entered-gate.test-support.js";
-import type { ConfigFileSnapshot, OConfig } from "../config/types.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.js";
 import { refResolutionError } from "../secrets/resolve-errors.js";
 import { associateSecretResolutionErrorOwners } from "../secrets/runtime-degraded-state.js";
 import {
@@ -132,13 +132,13 @@ async function activateDeferred(
   ).resolves.toBe(snapshot);
 }
 
-function providerConfig(refId?: string): OConfig {
+function providerConfig(refId?: string): AurotroneConfig {
   const apiKey = refId ? { source: "env" as const, provider: "default", id: refId } : "fixture";
   const openai = { apiKey, models: [], baseUrl: "https://api.openai.com/v1" };
   return gatewayTokenConfig({ models: { providers: { openai } } });
 }
 
-function gatewayTokenConfig(config: OConfig): OConfig {
+function gatewayTokenConfig(config: AurotroneConfig): AurotroneConfig {
   return {
     ...config,
     gateway: {
@@ -152,10 +152,10 @@ function gatewayTokenConfig(config: OConfig): OConfig {
   };
 }
 
-function buildSnapshot(config: OConfig): ConfigFileSnapshot {
+function buildSnapshot(config: AurotroneConfig): ConfigFileSnapshot {
   const raw = `${JSON.stringify(config, null, 2)}\n`;
   return buildTestConfigSnapshot({
-    path: "/tmp/o-startup-secrets-test.json",
+    path: "/tmp/aurotrone-startup-secrets-test.json",
     exists: true,
     raw,
     parsed: config,
@@ -166,7 +166,7 @@ function buildSnapshot(config: OConfig): ConfigFileSnapshot {
   });
 }
 
-function withGatewayToken(config: OConfig, token = RESOLVED_GATEWAY_TOKEN) {
+function withGatewayToken(config: AurotroneConfig, token = RESOLVED_GATEWAY_TOKEN) {
   const auth = { ...config.gateway?.auth, token };
   return preparedSnapshot(config, { config: { ...config, gateway: { ...config.gateway, auth } } });
 }
@@ -220,7 +220,7 @@ function capabilityOwner(overrides: Partial<SecretOwner> = {}) {
   });
 }
 
-function degradedSnapshot(config: OConfig, owner = providerOwner()) {
+function degradedSnapshot(config: AurotroneConfig, owner = providerOwner()) {
   return preparedSnapshot(config, { degradedOwners: [owner] });
 }
 
@@ -258,12 +258,12 @@ function expectMissingRefWarning(
 function activatorOptions() {
   return {
     logSecrets: mockLogSecretsForTest(),
-    emitStateEvent: vi.fn<(code: string, message: string, cfg: OConfig) => void>(),
+    emitStateEvent: vi.fn<(code: string, message: string, cfg: AurotroneConfig) => void>(),
   };
 }
 
 function installIsolatedStartupFastPathEnv() {
-  const root = autoCleanupTempDirs.make("o-startup-fast-path-env-");
+  const root = autoCleanupTempDirs.make("aurotrone-startup-fast-path-env-");
   const env = captureEnv([
     "AUROTRONE_HOME",
     "AUROTRONE_STATE_DIR",
@@ -297,13 +297,13 @@ function installGatewayStartupSecretsRuntimeMock(state: GatewayStartupSecretsRun
       preflightActiveSecretsRuntimeSnapshotRefresh: async ({
         sourceConfig,
       }: {
-        sourceConfig: OConfig;
+        sourceConfig: AurotroneConfig;
       }) => await runtimeState.prepareRuntimeSecretsSnapshot({ config: sourceConfig }),
       refreshActiveSecretsRuntimeSnapshotForConfig: async ({
         sourceConfig,
         preflightResult,
       }: {
-        sourceConfig: OConfig;
+        sourceConfig: AurotroneConfig;
         preflightResult?: unknown;
       }) => {
         const snapshot =
@@ -341,7 +341,7 @@ function cleanupGatewayStartupSecretsRuntimeMock(): void {
   delete runtimeMockGlobal["__gatewayStartupSecretsRuntimeMock"];
 }
 
-async function activateImportedStartupConfig(config: OConfig, env?: NodeJS.ProcessEnv) {
+async function activateImportedStartupConfig(config: AurotroneConfig, env?: NodeJS.ProcessEnv) {
   const { createRuntimeSecretsActivator: createActivator } =
     await import("./server-startup-config.js");
   return await createActivator(activatorOptions())(gatewayTokenConfig(config), {
@@ -529,7 +529,7 @@ it.each(["same source", "secrets changed", "credentials changed", "admission clo
       | undefined;
     const publish = vi.fn();
     let readStarted = false;
-    const agentDir = autoCleanupTempDirs.make("o-lock-auth-");
+    const agentDir = autoCleanupTempDirs.make("aurotrone-lock-auth-");
     let sourceCurrent = false;
     let admissionCurrent = true;
     try {
@@ -637,7 +637,7 @@ it.each(["gateway", "provider"] as const)(
           PRIVATE_MISSING_STARTUP_REF: undefined,
         },
         async () => {
-          const config: OConfig =
+          const config: AurotroneConfig =
             ownerKind === "gateway"
               ? {
                   gateway: {
@@ -690,7 +690,7 @@ it.each(["gateway", "provider"] as const)(
 );
 
 it("publishes one provider outage diagnostic with its affected owner list", async () => {
-  const sourceConfig: OConfig = {};
+  const sourceConfig: AurotroneConfig = {};
   const providerFailures = [{ source: "exec" as const, provider: "vault" }];
   const degradedOwners = [
     providerOwner({
@@ -991,9 +991,9 @@ it("prepares startup again when the preflight source cannot be reused", async ()
 
 it("activates reference-free startup without caller SQL or a runtime import", async () => {
   vi.resetModules();
-  const agentDir = autoCleanupTempDirs.make("o-startup-fast-path-");
+  const agentDir = autoCleanupTempDirs.make("aurotrone-startup-fast-path-");
   const isolatedEnv = installIsolatedStartupFastPathEnv();
-  const startupConfig: OConfig = { agents: { entries: { default: { agentDir } } } };
+  const startupConfig: AurotroneConfig = { agents: { entries: { default: { agentDir } } } };
   const mock = mockImportedRuntime();
   let sql: ReturnType<typeof observeHostDataSql> | undefined;
   let closeStateDatabase: (() => Promise<void>) | undefined;
@@ -1006,8 +1006,8 @@ it("activates reference-free startup without caller SQL or a runtime import", as
     const { getRuntimeConfigSnapshotRefreshHandler } =
       await import("../config/runtime-snapshot.js");
     const { writeConfigMachineState } = await import("../state/config-machine-state-write.js");
-    closeStateDatabase = (await import("../state/o-state-db.js"))
-      .closeOStateDatabaseAsync;
+    closeStateDatabase = (await import("../state/aurotrone-state-db.js"))
+      .closeAurotroneStateDatabaseAsync;
     writeConfigMachineState("auth.sharedStore", { location: "legacy-main" });
     sql = observeHostDataSql();
     const result = await activateImportedStartupConfig(startupConfig);
@@ -1039,7 +1039,7 @@ it("activates reference-free startup without caller SQL or a runtime import", as
 });
 
 it("grafts live auth stores onto one-shot config-write snapshots", async () => {
-  const agentDir = "/tmp/o-managed-write-auth-store";
+  const agentDir = "/tmp/aurotrone-managed-write-auth-store";
   const store = authStore("live-auth-store-key");
   const credential = store.profiles["openai:default"];
   setRuntimeAuthProfileStoreSnapshot(store, agentDir);
@@ -1074,7 +1074,7 @@ it("grafts live auth stores onto one-shot config-write snapshots", async () => {
 
 it("keeps the full secrets runtime path when auth profile files are present", async () => {
   vi.resetModules();
-  const agentDir = autoCleanupTempDirs.make("o-startup-auth-store-");
+  const agentDir = autoCleanupTempDirs.make("aurotrone-startup-auth-store-");
   const mock = mockImportedRuntime(async ({ config }) => {
     const revisions = await import("../agents/auth-profiles/runtime-snapshots.js");
     return {
@@ -1096,7 +1096,7 @@ it("keeps the full secrets runtime path when auth profile files are present", as
 });
 
 it("uses the activation env when publishing persisted startup auth", async () => {
-  const root = autoCleanupTempDirs.make("o-startup-activation-env-auth-");
+  const root = autoCleanupTempDirs.make("aurotrone-startup-activation-env-auth-");
   const processHome = path.join(root, "process-home");
   const activationHome = path.join(root, "activation-home");
   const activationAgentDir = path.join(activationHome, "configured-agent");

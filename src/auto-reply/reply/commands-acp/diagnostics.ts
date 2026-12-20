@@ -11,7 +11,7 @@ import {
   listAcpSessionEntries,
   readAcpSessionEntryAsync,
 } from "../../../acp/runtime/session-meta.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { listSessionBindingsBySessionsAsync } from "../../../infra/outbound/session-binding-service.js";
 import { canAccess } from "../../../infra/path-existence.js";
 import { resolveBundledPluginInstallCommandHint } from "../../../plugins/bundled-sources.js";
@@ -26,7 +26,7 @@ import {
 } from "./shared.js";
 import { resolveAcpTargetSessionKey } from "./targets.js";
 
-async function resolveAcpInstallCommandHint(cfg: OConfig): Promise<string> {
+async function resolveAcpInstallCommandHint(cfg: AurotroneConfig): Promise<string> {
   const configured = normalizeOptionalString(cfg.acp?.runtime?.installCommand);
   if (configured) {
     return configured;

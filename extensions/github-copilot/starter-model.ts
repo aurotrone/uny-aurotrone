@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { DEFAULT_COPILOT_MODEL } from "./model-metadata.js";
 import { fetchCopilotModelCatalog, PROVIDER_ID, selectCopilotStarterModel } from "./models.js";
 import { resolveCopilotRuntimeAuth } from "./runtime-auth.js";
@@ -10,7 +10,7 @@ export async function resolveCopilotStarterModel(params: {
   githubToken: string;
   env?: NodeJS.ProcessEnv;
   githubDomain?: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
 }): Promise<string> {
   const auth = await resolveCopilotRuntimeAuth({
     githubToken: params.githubToken,

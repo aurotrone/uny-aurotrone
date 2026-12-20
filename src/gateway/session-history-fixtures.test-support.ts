@@ -8,7 +8,7 @@ export const assistantTextMessage = (text: string, seq: number) =>
 export const userTextMessage = (text: string, seq: number) => sequencedText("user", text, seq);
 
 function sequencedText<Role extends "assistant" | "user">(role: Role, text: string, seq: number) {
-  return { role, content: textContent(text), __o: { seq } };
+  return { role, content: textContent(text), __aurotrone: { seq } };
 }
 
 export function messageToolCall(id: string, message: string, args: Record<string, unknown> = {}) {
@@ -78,7 +78,7 @@ export const hasGatewayHistoryMessageToolMirror = (message: unknown) =>
   Boolean(
     message &&
     typeof message === "object" &&
-    (message as { oMessageToolMirror?: unknown }).oMessageToolMirror,
+    (message as { aurotroneMessageToolMirror?: unknown }).aurotroneMessageToolMirror,
   );
 
 export function collectHistoryTextValues(historyMessages: unknown[]) {

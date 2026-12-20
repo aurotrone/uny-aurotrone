@@ -197,7 +197,7 @@ describe("prepare entrypoint", () => {
     mkdirSync(scripts);
     mkdirSync(join(root, "src/state"), { recursive: true });
     mkdirSync(join(root, "git-hooks"));
-    writeFileSync(join(root, "src/state/o-state-schema.sql"), "");
+    writeFileSync(join(root, "src/state/aurotrone-state-schema.sql"), "");
     writeFileSync(join(scripts, "native-protocol-inputs.json"), "{}");
     for (const file of [
       "scripts/prepare-git-hooks.mjs",

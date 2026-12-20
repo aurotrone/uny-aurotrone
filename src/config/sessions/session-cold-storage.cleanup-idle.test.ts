@@ -6,15 +6,15 @@ import { createTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import * as snapshots from "../../infra/sqlite-transaction.js";
 import { WorkerTaskError } from "../../infra/worker-task-pool.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseByPathAsync,
-} from "../../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseByPathAsync,
+} from "../../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import { replaceSessionEntrySync } from "./session-accessor.js";
 import * as archiveWorkers from "./session-accessor.sqlite-archive.js";
@@ -39,7 +39,7 @@ import { prepareColdTranscriptPayload } from "./transcript-payload.js";
 
 const tempDirs = createTempDirTracker();
 const databasePaths: string[] = [];
-const sharedDatabasePath = resolveOStateSqlitePath();
+const sharedDatabasePath = resolveAurotroneStateSqlitePath();
 const header = '{"type":"session","id":"synthetic","version":3}';
 const leftover = '{"type":"message","message":{"role":"user","content":"leftover"}}';
 const SIX_HOURS_MS = 6 * 60 * 60 * 1000;
@@ -49,20 +49,20 @@ afterEach(async () => {
   for (const databasePath of databasePaths.splice(0)) {
     await waitForSessionTranscriptIndexReconcile({ agentId: "main", path: databasePath });
   }
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseByPathAsync(sharedDatabasePath);
-  closeOAgentDatabasesForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseByPathAsync(sharedDatabasePath);
+  closeAurotroneAgentDatabasesForTest();
   tempDirs.cleanup();
 });
 
 afterAll(async () => {
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
 });
 
 async function createFixture(prefix: string) {
-  const root = tempDirs.make(`o-cold-cleanup-idle-${prefix}-`);
-  const storePath = path.join(root, "agents", "main", "agent", "o-agent.sqlite");
+  const root = tempDirs.make(`aurotrone-cold-cleanup-idle-${prefix}-`);
+  const storePath = path.join(root, "agents", "main", "agent", "aurotrone-agent.sqlite");
   databasePaths.push(storePath);
   const fixture = await createSessionColdStorageFixture(storePath);
   const config = maintenanceConfig(storePath);
@@ -75,8 +75,8 @@ async function createFixture(prefix: string) {
 }
 
 it("skips preparation for recent and clean archived chats but picks up newly eligible history", async () => {
-  const root = tempDirs.make("o-cold-recent-");
-  const storePath = path.join(root, "agents", "main", "agent", "o-agent.sqlite");
+  const root = tempDirs.make("aurotrone-cold-recent-");
+  const storePath = path.join(root, "agents", "main", "agent", "aurotrone-agent.sqlite");
   databasePaths.push(storePath);
   const { options } = await createSessionColdStorageFixture(storePath);
   const config = maintenanceConfig(storePath);
@@ -102,8 +102,8 @@ it("skips preparation for recent and clean archived chats but picks up newly eli
 it.each(["overloaded", "timeout"] as const)(
   "falls back to archive preparation on idle reader %s but still rejects a draining store",
   async (code) => {
-    const root = tempDirs.make("o-cold-busy-reader-");
-    const storePath = path.join(root, "agents", "main", "agent", "o-agent.sqlite");
+    const root = tempDirs.make("aurotrone-cold-busy-reader-");
+    const storePath = path.join(root, "agents", "main", "agent", "aurotrone-agent.sqlite");
     databasePaths.push(storePath);
     await createSessionColdStorageFixture(storePath);
     const config = maintenanceConfig(storePath);
@@ -135,7 +135,7 @@ function archiveIds(prefix: string, count: number) {
 }
 
 function seedFileArchives(fixture: Fixture, ids: readonly string[], archivedAt = 1) {
-  runOAgentWriteTransaction(({ db }) => {
+  runAurotroneAgentWriteTransaction(({ db }) => {
     const window = db.prepare(
       "INSERT INTO session_windows(session_id,session_key,created_at,updated_at) VALUES(?,?,1,1)",
     );
@@ -155,7 +155,7 @@ function seedFileArchives(fixture: Fixture, ids: readonly string[], archivedAt =
 }
 
 function addCleanupLeftover(fixture: Fixture, sessionId: string) {
-  runOAgentWriteTransaction(({ db }) => {
+  runAurotroneAgentWriteTransaction(({ db }) => {
     const navigation = prepareColdTranscriptPayload(db, leftover).navigation_json;
     expect(navigation).not.toBeNull();
     db.prepare(
@@ -272,7 +272,7 @@ describe("cold cleanup discovery after a clean pass", () => {
     const fixture = await createFixture("upgraded");
     seedFileArchives(fixture, archiveIds("upgraded", 3));
     fixture.database().exec("DROP TABLE session_transcript_cold_cleanup_marks");
-    await closeOAgentDatabasesAsync();
+    await closeAurotroneAgentDatabasesAsync();
     const observed = observeCleanupDiscovery();
     const marks = () =>
       fixture

@@ -1,5 +1,5 @@
-import type { ChannelOutboundAdapter } from "o/plugin-sdk/channel-contract";
-import { chunkTextForOutbound } from "o/plugin-sdk/text-chunking";
+import type { ChannelOutboundAdapter } from "aurotrone/plugin-sdk/channel-contract";
+import { chunkTextForOutbound } from "aurotrone/plugin-sdk/text-chunking";
 import { MSTEAMS_PRESENTATION_CAPABILITIES } from "./presentation.js";
 
 const MSTEAMS_TEXT_CHUNK_LIMIT = 4000;

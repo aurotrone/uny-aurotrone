@@ -1,7 +1,7 @@
 import {
   resolveAckReaction,
   shouldAckReaction as shouldAckReactionGate,
-} from "o/plugin-sdk/channel-feedback";
+} from "aurotrone/plugin-sdk/channel-feedback";
 import {
   projectChannelCommandText,
   buildMentionRegexes,
@@ -15,37 +15,37 @@ import {
   resolveEnvelopeFormatOptions,
   resolveUnmentionedGroupInboundPolicy,
   toInboundMediaFactsWithMetadata,
-} from "o/plugin-sdk/channel-inbound";
-import { resolveChannelMessageSourceReplyDeliveryMode } from "o/plugin-sdk/channel-outbound";
-import { hasControlCommand } from "o/plugin-sdk/command-detection";
-import { isAbortRequestText } from "o/plugin-sdk/command-primitives-runtime";
+} from "aurotrone/plugin-sdk/channel-inbound";
+import { resolveChannelMessageSourceReplyDeliveryMode } from "aurotrone/plugin-sdk/channel-outbound";
+import { hasControlCommand } from "aurotrone/plugin-sdk/command-detection";
+import { isAbortRequestText } from "aurotrone/plugin-sdk/command-primitives-runtime";
 import {
   normalizeCommandBody,
   shouldHandleTextCommands,
-} from "o/plugin-sdk/command-surface";
-import { resolveChannelContextVisibilityMode } from "o/plugin-sdk/context-visibility-runtime";
+} from "aurotrone/plugin-sdk/command-surface";
+import { resolveChannelContextVisibilityMode } from "aurotrone/plugin-sdk/context-visibility-runtime";
 import {
   ensureConfiguredBindingRouteReady,
   resolveConversationLabel,
-} from "o/plugin-sdk/conversation-runtime";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
+} from "aurotrone/plugin-sdk/conversation-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import {
   buildHistoryContextFromEntries,
   buildInboundHistoryFromEntries,
   type HistoryEntry,
-} from "o/plugin-sdk/reply-history";
-import type { FinalizedMsgContext } from "o/plugin-sdk/reply-runtime";
-import { resolveInboundLastRouteSessionKey } from "o/plugin-sdk/routing";
-import { logVerbose, shouldLogVerbose } from "o/plugin-sdk/runtime-env";
-import { resolvePinnedMainDmOwnerFromAllowlist } from "o/plugin-sdk/security-runtime";
-import { getSessionEntryAsync, resolveStorePath } from "o/plugin-sdk/session-store-runtime";
+} from "aurotrone/plugin-sdk/reply-history";
+import type { FinalizedMsgContext } from "aurotrone/plugin-sdk/reply-runtime";
+import { resolveInboundLastRouteSessionKey } from "aurotrone/plugin-sdk/routing";
+import { logVerbose, shouldLogVerbose } from "aurotrone/plugin-sdk/runtime-env";
+import { resolvePinnedMainDmOwnerFromAllowlist } from "aurotrone/plugin-sdk/security-runtime";
+import { getSessionEntryAsync, resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
 import {
   asOptionalRecord as asRecord,
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { normalizeStringEntriesLower } from "o/plugin-sdk/string-normalization-runtime";
-import { enqueueRoutedSystemEvent } from "o/plugin-sdk/system-event-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { normalizeStringEntriesLower } from "aurotrone/plugin-sdk/string-normalization-runtime";
+import { enqueueRoutedSystemEvent } from "aurotrone/plugin-sdk/system-event-runtime";
 import type { ResolvedSlackAccount } from "../../accounts.js";
 import { reactSlackMessage } from "../../actions.js";
 import { normalizeSlackAppContextEntities, isSlackAppContext } from "../../agent-context.js";
@@ -107,7 +107,7 @@ const SLACK_USER_MENTION_RE = /<@([^>|]+)(?:\|[^>]+)?>/g;
 const SLACK_SUBTEAM_MENTION_RE = /<!subteam\^([^>|]+)(?:\|[^>]+)?>/g;
 const SLACK_SUBTEAM_MENTION_MARKER = "<!subteam^";
 const SLACK_CHANNEL_ACCESS_DOCS_URL =
-  "https://docs.o.ai/channels/slack#access-control-and-routing";
+  "https://docs.aurotrone.ai/channels/slack#access-control-and-routing";
 
 function hasSlackAssistantThreadMetadata(
   context: Omit<SlackAssistantThreadContext, "updatedAt"> | undefined,

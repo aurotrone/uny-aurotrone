@@ -19,7 +19,7 @@ import {
   closeDatabases,
   execSql,
 } from "./database-preflight-fixtures.test-support.js";
-import { closeOStateDatabaseForTest } from "./o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "./aurotrone-state-db.js";
 
 vi.mock("node:child_process", async (importOriginal) => {
   const actual = await importOriginal<typeof import("node:child_process")>();
@@ -39,13 +39,13 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
   });
 });
 beforeEach(() => {
-  vi.stubEnv("XDG_CACHE_HOME", tempDirs.make("o-preflight-lifecycle-cache-"));
+  vi.stubEnv("XDG_CACHE_HOME", tempDirs.make("aurotrone-preflight-lifecycle-cache-"));
 });
 
 function createPreflightState(stateDir: string) {
   const fixture = databaseFixture(stateDir);
   const statePath = fs.realpathSync.native(fixture.state().path);
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   return { ...fixture, statePath };
 }
 
@@ -64,7 +64,7 @@ it.each([
 ])(
   "joins all $source children and closes their readers before $outcome settlement (owner=$owner)",
   async ({ source, outcome, owner }) => {
-    const root = tempDirs.make("o-preflight-reader-lifecycle-");
+    const root = tempDirs.make("aurotrone-preflight-reader-lifecycle-");
     const initialized = databaseFixture(path.join(root, "initialized"));
     const paths = ["first", "second", "queued"].map((id) => initialized.agent(id).path);
     closeDatabases();
@@ -301,8 +301,8 @@ it.each([
 );
 
 function createSnapshotCandidates() {
-  const { inspect } = createPreflightState(tempDirs.make("o-preflight-lifecycle-state-"));
-  const directory = tempDirs.make("o-preflight-lifecycle-agents-");
+  const { inspect } = createPreflightState(tempDirs.make("aurotrone-preflight-lifecycle-state-"));
+  const directory = tempDirs.make("aurotrone-preflight-lifecycle-agents-");
   const paths = [0, 1, 2].map((index) => path.join(directory, `agent-${index}.sqlite`));
 
   for (const pathname of paths) {

@@ -24,7 +24,7 @@ function runBash(
 
 describe("Docker E2E observability", () => {
   it("prints the bounded heartbeat log before signal cleanup", () => {
-    const tempDir = tempDirs.make("o-heartbeat-signal-log-");
+    const tempDir = tempDirs.make("aurotrone-heartbeat-signal-log-");
     const result = runBash(
       `
 set -euo pipefail
@@ -50,7 +50,7 @@ run_logged_print_heartbeat signal-proof 30 bash -c 'printf "old log head%0256dre
   ] as const)(
     "preserves redirected Codex run diagnostics on exit %i (%s, long=%s)",
     (status, signal, long) => {
-      const tempDir = tempDirs.make("o-codex-run-cleanup-");
+      const tempDir = tempDirs.make("aurotrone-codex-run-cleanup-");
       const script = readFileSync("scripts/e2e/codex-npm-plugin-live-docker.sh", "utf8");
       const cleanupSetup = script.slice(
         script.indexOf('run_log=""'),

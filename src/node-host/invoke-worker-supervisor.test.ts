@@ -242,7 +242,7 @@ describe("node-host worker supervisor commands", () => {
     if (method === "launch") {
       expect(supervisor.launch.mock.calls[0]?.[1]).toEqual({
         kind: "websocket",
-        url: "wss://gateway.example/tenant/__o__/worker",
+        url: "wss://gateway.example/tenant/__aurotrone__/worker",
       });
     }
     if (method === "cancel") {
@@ -290,7 +290,7 @@ describe("node-host worker supervisor commands", () => {
   it.each([
     {
       name: "relative executable",
-      descriptor: { id: "terminal", executablePath: "o-worker-terminal" },
+      descriptor: { id: "terminal", executablePath: "aurotrone-worker-terminal" },
     },
     {
       name: "NUL argument",
@@ -405,7 +405,7 @@ setInterval(() => {}, 1000);
   it("dispatches bundle installation before a colliding plugin command", async () => {
     const build = {
       bundleHash: "a".repeat(64),
-      oVersion: "2026.8.1",
+      aurotroneVersion: "2026.8.1",
       protocolFeatures: [],
     };
     const input = {
@@ -611,7 +611,7 @@ setInterval(() => {}, 1000);
 
     expect(supervisor.launch.mock.calls[0]?.[1]).toEqual({
       kind: "websocket",
-      url: "wss://gateway.example/tenant/__o__/worker",
+      url: "wss://gateway.example/tenant/__aurotrone__/worker",
       tlsFingerprint: "aa".repeat(32),
       cloudflareAccess: {
         clientId: "cf-worker-id",
@@ -947,7 +947,7 @@ setInterval(() => {}, 1000);
         environmentId: "environment-1",
         sessionId: "session-1",
         generation: 4,
-        argv: ["o-internal-workspace-transfer"],
+        argv: ["aurotrone-internal-workspace-transfer"],
       }),
       workspace,
     });
@@ -984,7 +984,7 @@ setInterval(() => {}, 1000);
         environmentId: "environment-1",
         sessionId: "session-1",
         generation: 4,
-        argv: ["o-internal-workspace-transfer"],
+        argv: ["aurotrone-internal-workspace-transfer"],
       }),
       workspace,
     });

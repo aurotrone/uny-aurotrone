@@ -4,7 +4,7 @@ import { generateStoredDeviceIdentity } from "../../src/infra/device-identity-st
 import { approveDevicePairing } from "../../src/infra/device-pairing-approval.ts";
 import { requestDevicePairing } from "../../src/infra/device-pairing.ts";
 import { publicKeyRawBase64UrlFromEd25519Pem } from "../../src/infra/ed25519-signature.ts";
-import { closeOStateDatabaseByPathAsync } from "../../src/state/o-state-db-cache.ts";
+import { closeAurotroneStateDatabaseByPathAsync } from "../../src/state/aurotrone-state-db-cache.ts";
 
 export const telegramQaObserverScopes = ["operator.read", "operator.write"];
 
@@ -12,7 +12,7 @@ export async function prepareTelegramQaDevice(scratch: string) {
   const identity = generateStoredDeviceIdentity();
   const publicKey = publicKeyRawBase64UrlFromEd25519Pem(identity.publicKeyPem);
   const seed = await mkdtemp(path.join(scratch, ".pairing-"));
-  const databasePath = path.join(seed, "state", "o.sqlite");
+  const databasePath = path.join(seed, "state", "aurotrone.sqlite");
   try {
     const pending = await requestDevicePairing(
       {
@@ -40,11 +40,11 @@ export async function prepareTelegramQaDevice(scratch: string) {
     ) {
       throw new Error("Synthetic QA observer pairing was not approved exactly");
     }
-    await closeOStateDatabaseByPathAsync(databasePath);
+    await closeAurotroneStateDatabaseByPathAsync(databasePath);
     await copyFile(databasePath, path.join(scratch, "candidate-pairing.sqlite"));
     return identity;
   } finally {
-    await closeOStateDatabaseByPathAsync(databasePath);
+    await closeAurotroneStateDatabaseByPathAsync(databasePath);
     await rm(seed, { recursive: true, force: true });
   }
 }

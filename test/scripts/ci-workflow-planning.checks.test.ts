@@ -140,7 +140,7 @@ describe("ci workflow guards", () => {
         const step = requiredWorkflowStep(action.runs.steps, name);
         expect(
           evaluateWorkflowCondition(step.if, {
-            repository: "o/o",
+            repository: "aurotrone/aurotrone",
             eventName: "workflow_dispatch",
             runAttempt: current,
             inputs: { mode: "restore-run", "artifact-attempt": attempt },
@@ -213,7 +213,7 @@ describe("ci workflow guards", () => {
       ...common,
       runnerProfile: "github" as const,
       scopeEnv: {
-        AUROTRONE_CI_HEAD_REPOSITORY: "contributor/o",
+        AUROTRONE_CI_HEAD_REPOSITORY: "contributor/aurotrone",
         AUROTRONE_CI_AUTHOR_ASSOCIATION: "NONE",
       },
     };
@@ -245,7 +245,7 @@ describe("ci workflow guards", () => {
       for (const runAttempt of [1, 2]) {
         expect(
           evaluateWorkflow(producer["runs-on"], {
-            headRepository: "o/o",
+            headRepository: "aurotrone/aurotrone",
             authorAssociation,
             runnerBackend: "hybrid",
             runAttempt,
@@ -497,7 +497,7 @@ describe("ci workflow guards", () => {
       { runnerEnvironment: "self-hosted" as const },
       { failed: true },
       { cancelled: true },
-      { repository: "contributor/o" },
+      { repository: "contributor/aurotrone" },
       { ref: "refs/heads/feature" },
       { releaseGate: true },
       { preflightOutputs: { ...sdkContext.preflightOutputs, frozen_target: "true" } },
@@ -553,7 +553,7 @@ describe("ci workflow guards", () => {
       { eventName: "pull_request" as const },
       { failed: true },
       { cancelled: true },
-      { repository: "contributor/o" },
+      { repository: "contributor/aurotrone" },
       { ref: "refs/heads/feature" },
       { releaseGate: true },
       { matrix: { group: "boundaries" } },
@@ -1849,7 +1849,7 @@ describe("ci workflow guards", () => {
     },
     { label: "fast-only hint without corpus coverage", nodeFastOnly: true, nodeTestShards: [] },
     { label: "Node not admitted", runNode: false, startupRow: false },
-    { label: "different repository", repository: "fixture/o" },
+    { label: "different repository", repository: "fixture/aurotrone" },
     { label: "release merge", eventName: "workflow_dispatch", releaseGate: true },
     {
       label: "frozen target",
@@ -1985,7 +1985,7 @@ describe("ci workflow guards", () => {
     {
       label: "noncanonical PR",
       eventName: "pull_request",
-      repository: "fixture/o",
+      repository: "fixture/aurotrone",
       expectedFiles: startupCorpusTestFiles,
     },
     {
@@ -2028,7 +2028,7 @@ describe("ci workflow guards", () => {
       expectedFiles: startupCorpusTestFiles,
     },
   ])("executes the manifest-selected startup fallback: $label", (scenario) => {
-    const repository = scenario.repository ?? "o/o";
+    const repository = scenario.repository ?? "aurotrone/aurotrone";
     const frozenTarget = scenario.frozenTarget ?? false;
     const releaseGate = scenario.releaseGate ?? false;
     const selectionCapability = scenario.selectionCapability ?? true;
@@ -2262,7 +2262,7 @@ describe("ci workflow guards", () => {
     expect(checksFastRun.run).toContain("pnpm check:coercion-helpers");
     expect(checksFastRun.run).toContain("bun-launcher)");
     expect(checksFastRun.run).toContain(
-      "AUROTRONE_E2E_SKIP_BUILD=1 AUROTRONE_TEST_BUN_LAUNCHER=1 pnpm test test/o-launcher.e2e.test.ts",
+      "AUROTRONE_E2E_SKIP_BUILD=1 AUROTRONE_TEST_BUN_LAUNCHER=1 pnpm test test/aurotrone-launcher.e2e.test.ts",
     );
     expect(checksFastRun.run).toContain(
       "if [[ -f src/plugins/plugin-module-generation.bun.test.ts ]]; then",
@@ -2425,7 +2425,7 @@ describe("ci workflow guards", () => {
   ])(
     "selects changed-path-facts owner tests and preserves legacy task execution for $label",
     ({ changedPath, taskOverride, fullStatic }) => {
-      const root = tempDirs.make("o-fast-ci-routing-");
+      const root = tempDirs.make("aurotrone-fast-ci-routing-");
       installCollectChecks(root);
       const changedPaths = [changedPath];
       const scopeEnv = Object.fromEntries(

@@ -1,5 +1,5 @@
 import { listRouteBindings } from "../config/bindings.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { logWarn } from "../logger.js";
 import { hasActivePluginClaimOwner } from "../plugins/hook-runner-global.js";
@@ -9,7 +9,7 @@ import { getChannelPlugin } from "./plugins/registry.js";
 import type { TelegramPostingRestriction } from "./telegram-posting-restrictions.types.js";
 
 export async function captureTelegramPostingRestrictions(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string,
 ): Promise<TelegramPostingRestriction[] | undefined> {
   const own = new Set<string>();

@@ -9,7 +9,7 @@ import { resolveCommandProcessSignal } from "../process/exec-spawn.js";
 import { hasErrnoCode, ignoreMissingPath as ignoreMissingUpdateCandidateFile } from "./errno.js";
 import { formatErrorMessage } from "./errors.js";
 import { withUserPathBaseDirectory } from "./home-dir.js";
-import { resolveOPackageRoot } from "./o-root.js";
+import { resolveAurotronePackageRoot } from "./aurotrone-root.js";
 import { resolveIdentityPathViaExistingAncestorSync } from "./path-existence.js";
 import { isPathInside } from "./path-guards.js";
 import { runtimeProcessEntrypoints } from "./runtime-process-entrypoints.js";
@@ -97,7 +97,7 @@ async function runWithRetainedUpdateRuntime<T>(
           if (prepared) {
             return undefined;
           }
-          const root = await resolveOPackageRoot({ moduleUrl });
+          const root = await resolveAurotronePackageRoot({ moduleUrl });
           if (!root) {
             throw new Error("Cannot retain the running updater's package root");
           }
@@ -155,7 +155,7 @@ async function runWithRetainedUpdateRuntime<T>(
             try {
               const parentStat = await fs.stat(parent);
               if (sourceStat.dev === parentStat.dev) {
-                directory = await fs.mkdtemp(path.join(parent, "o-update-runtime-"));
+                directory = await fs.mkdtemp(path.join(parent, "aurotrone-update-runtime-"));
                 unregister = registerRetainedUpdateRuntime(directory);
               }
             } catch (error) {
@@ -178,7 +178,7 @@ async function runWithRetainedUpdateRuntime<T>(
               );
             }
             assertCurrent();
-            directory = await fs.mkdtemp(path.join(temporary, "o-update-runtime-"));
+            directory = await fs.mkdtemp(path.join(temporary, "aurotrone-update-runtime-"));
             unregister = registerRetainedUpdateRuntime(directory);
           }
           const privateRoot = await fs.realpath(directory);

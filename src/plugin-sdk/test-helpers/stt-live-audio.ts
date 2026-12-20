@@ -11,7 +11,7 @@ export function normalizeTranscriptForMatch(value: string): string {
 
 export const AUROTRONE_LIVE_TRANSCRIPT_MARKER_RE = /open(?:auro|cl|flaw|clar|core)/;
 
-export function expectOLiveTranscriptMarker(value: string): void {
+export function expectAurotroneLiveTranscriptMarker(value: string): void {
   expect(normalizeTranscriptForMatch(value)).toMatch(AUROTRONE_LIVE_TRANSCRIPT_MARKER_RE);
 }
 

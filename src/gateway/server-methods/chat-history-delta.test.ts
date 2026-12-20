@@ -12,7 +12,7 @@ import {
 import { readTranscriptDisplayDelta } from "../../config/sessions/session-accessor.sqlite-history-events.test-support.js";
 import { replaceTranscriptEvents } from "../../config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
 import { recordGatewaySessionRunFailure } from "../../sessions/session-run-error.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { chatHistoryActivityBytes } from "../chat-history-budget.js";
 import { buildGatewaySessionSnapshot } from "../session-event-payload.js";
 import { projectSessionMessagePayload } from "../session-transcript-message.js";
@@ -68,13 +68,13 @@ function mirror(sourceAssistantMessageId?: string) {
     ...textMessage("assistant", mirrorText),
     provider: "aurotrone",
     model: "delivery-mirror",
-    oDeliveryMirror: {
+    aurotroneDeliveryMirror: {
       kind: "channel-final",
       ...(sourceAssistantMessageId ? { sourceAssistantMessageId } : {}),
     },
   };
 }
-const historyIds = (...ids: string[]) => ids.map((id) => ({ __o: { id } }));
+const historyIds = (...ids: string[]) => ids.map((id) => ({ __aurotrone: { id } }));
 const activity = (messageId: string, ...items: Record<string, unknown>[]) => ({ messageId, items });
 const processDetails = (
   status: string,
@@ -96,7 +96,7 @@ function expectUnknownRead(entries: Awaited<ReturnType<typeof readTail>>["activi
 
 let storePath: string;
 it.aroundEach((runTest) =>
-  withOTestState({ layout: "state-only", label: "chat-history-delta" }, async (state) => {
+  withAurotroneTestState({ layout: "state-only", label: "chat-history-delta" }, async (state) => {
     storePath = path.join(state.sessionsDir(), "sessions.json");
     await runTest();
   }),
@@ -135,7 +135,11 @@ function budgetContent(content: string) {
   ];
 }
 
-async function readContents(contents: string[], requestedMaxBytes?: number) {
+async function readContents(
+  contents: string[],
+  requestedMaxBytes?: number,
+  omitSessionSnapshot = false,
+) {
   const byteLimit = Math.min(requestedMaxBytes ?? maxBytes, maxBytes);
   const { scope, cursor } = await createTranscript();
   for (const [index, content] of contents.entries()) {
@@ -148,7 +152,7 @@ async function readContents(contents: string[], requestedMaxBytes?: number) {
         toolCallId: `call-${index}`,
         content: budgetContent(content),
         providerReplay: { private: "PRIVATE_REPLAY" },
-        __o: { upstreamUserText: "PRIVATE_UPSTREAM" },
+        __aurotrone: { upstreamUserText: "PRIVATE_UPSTREAM" },
       },
     });
   }
@@ -169,6 +173,7 @@ async function readContents(contents: string[], requestedMaxBytes?: number) {
     agentId: "main",
     cursor,
     maxBytes: requestedMaxBytes,
+    omitSessionSnapshot,
     scope,
     sessionKey,
     sessionSnapshot: {
@@ -222,7 +227,7 @@ it("projects a poll call and nested result together", async () => {
 
 it.each([false, true])("keeps placeholders until a real result arrives (%s)", async (resolved) => {
   const { scope, cursor } = await createTranscript();
-  const missing = { oSyntheticMissingToolResult: true, reason: "missing_tool_result" };
+  const missing = { aurotroneSyntheticMissingToolResult: true, reason: "missing_tool_result" };
   await appendMessage(scope, processCall("poll"), "call");
   await appendMessage(scope, processResult("poll", missing, true, "aborted"), "missing");
   if (resolved) {
@@ -246,7 +251,7 @@ it.each([true, false])("preserves reused call IDs (explicit run ownership: %s)",
     ["failed-run", true],
     ["quiet-run", false],
   ] as const) {
-    const ownership = scoped ? { __o: { runId } } : {};
+    const ownership = scoped ? { __aurotrone: { runId } } : {};
     const result = processResult(
       "same",
       processDetails(failed ? "failed" : "completed", "output"),
@@ -369,10 +374,28 @@ it.each([
     expect(serialized).not.toContain("PRIVATE_UPSTREAM");
   },
 );
+it.each(["short", "large"] as const)(
+  "accounts for compact %s message bytes without dropping content",
+  async (size) => {
+    const content = size === "large" ? '漢字 "\\\n'.repeat(4_000) : "short";
+    const result = await readContents([content, "tail"], undefined, true);
+    assert(result.kind === "delta");
+    const bytes = Buffer.byteLength(JSON.stringify(result.messages), "utf8");
+    expect(result.messagesBytes).toBe(bytes);
+    expect(result.messages).toHaveLength(2);
+    expect(result.messages[0]).not.toHaveProperty("session");
+    expect(JSON.stringify(result.messages)).toContain(
+      JSON.stringify(content.slice(0, 20)).slice(1, -1),
+    );
+    expect(await readContents([content, "tail"], bytes + result.activityBytes - 1, true)).toEqual({
+      kind: "reset",
+    });
+  },
+);
 const assistant = {
   role: "assistant",
   provider: "openai",
-  __o: { runId: "run-recovery" },
+  __aurotrone: { runId: "run-recovery" },
 };
 const failedAssistant = {
   ...assistant,
@@ -453,7 +476,7 @@ it.each([
       message: { role: "custom", ...report },
       historyDelta: true,
     });
-    expect(payload?.message).toHaveProperty("oRunError", {
+    expect(payload?.message).toHaveProperty("aurotroneRunError", {
       runId: oldShape,
       summary: content,
       summaryAsTitle: true,
@@ -473,7 +496,7 @@ it.each([
   const delta = await readDelta(scope, cursor);
   const runIds = code ? ["pre-pr", "published", "current"] : ["pre-pr", "published"];
   const expected = runIds.map((runId) => ({
-    oRunError: { runId, summary: content, summaryAsTitle: true, cause, presentation },
+    aurotroneRunError: { runId, summary: content, summaryAsTitle: true, cause, presentation },
   }));
   expect(page.messages.slice(1)).toMatchObject(expected);
   expect(delta.messages.slice(1).map((envelope) => envelope.message)).toMatchObject(expected);
@@ -525,10 +548,10 @@ it("preserves typed recovery without replacing the title of older rewritten rece
   const page = await readTail(scope);
   const delta = await readDelta(scope, cursor);
   expect(
-    page.messages.slice(1).map((message) => asOptionalRecord(message)?.oRunError),
+    page.messages.slice(1).map((message) => asOptionalRecord(message)?.aurotroneRunError),
   ).toEqual(expected);
   expect(
-    delta.messages.slice(1).map((entry) => asOptionalRecord(entry.message)?.oRunError),
+    delta.messages.slice(1).map((entry) => asOptionalRecord(entry.message)?.aurotroneRunError),
   ).toEqual(expected);
   expect(JSON.stringify(page.messages)).not.toContain("PRIVATE_DIAGNOSTIC");
   expect(JSON.stringify(delta.messages)).not.toContain("PRIVATE_DIAGNOSTIC");
@@ -584,7 +607,7 @@ it("projects saved-login guidance without a provider cause from old and new term
     page.messages.slice(1),
     delta.messages.slice(1).map((row) => row.message),
   ]) {
-    expect(messages.map((message) => asOptionalRecord(message)?.oRunError)).toEqual(
+    expect(messages.map((message) => asOptionalRecord(message)?.aurotroneRunError)).toEqual(
       expected,
     );
     expect(JSON.stringify(messages)).not.toContain("PRIVATE_LOGIN_DIAGNOSTIC");
@@ -603,7 +626,7 @@ it("delivers committed failure notices once across cursor refresh", async () => 
       display: true,
     },
     { customType: "private-report", content: "PRIVATE_REPORT", display: false },
-    { customType: "o.runtime-context", content: "PRIVATE_CONTEXT", display: true },
+    { customType: "aurotrone.runtime-context", content: "PRIVATE_CONTEXT", display: true },
   ]) {
     await expect(
       appendSessionTranscriptReport(scope, {
@@ -625,7 +648,7 @@ it("delivers committed failure notices once across cursor refresh", async () => 
           customType: "run-failed-before-reply",
           content: "This turn ended before a reply: The request timed out.",
           timestamp: expect.any(Number),
-          __o: { seq: 2, transcriptPosition: { rawSeq: 2 } },
+          __aurotrone: { seq: 2, transcriptPosition: { rawSeq: 2 } },
         },
       },
       { messageId: "follow-up", messageSeq: 3 },
@@ -655,17 +678,27 @@ it.each([false, true])("reconciles keyed commentary (tool=%s)", async (withTool)
     role: "assistant",
     content: [commentary, ...(withTool ? [call] : [])],
     stopReason: withTool ? "toolUse" : "stop",
-    __o: { runId: "run-commentary" },
+    __aurotrone: { runId: "run-commentary" },
   };
   await appendMessage(scope, savedMessage, "commentary-and-tool");
 
   expect(await readResponse(scope, cursor)).toEqual({ kind: "reset" });
+  expect(
+    await readChatHistoryDelta({
+      agentId: "main",
+      cursor,
+      scope,
+      sessionKey,
+      sessionSnapshot,
+      omitSessionSnapshot: true,
+    }),
+  ).toEqual({ kind: "reset" });
   const refreshed = await readTail(scope);
   expect(refreshed.messages).toMatchObject([
     {
       role: "assistant",
       content: [{ type: "text", text: commentary.text }],
-      oStreamFallback: { source: "segment", itemId: "commentary-1" },
+      aurotroneStreamFallback: { source: "segment", itemId: "commentary-1" },
     },
     ...(withTool ? [{ role: "assistant", content: [call] }] : []),
   ]);
@@ -686,11 +719,11 @@ it("enriches reply previews on refresh, then resumes the cursor", async () => {
   const initial = await readTail(scope);
   assert(initial.deltaCursor, "Expected original transcript cursor");
   for (const message of [
-    { role: "user", content: "User reply", __o: { replyToId: "original" } },
+    { role: "user", content: "User reply", __aurotrone: { replyToId: "original" } },
     {
       role: "assistant",
       content: "Assistant reply",
-      oDelivery: { replyToId: "original" },
+      aurotroneDelivery: { replyToId: "original" },
     },
   ]) {
     await appendTranscriptMessage(scope, { message });
@@ -699,11 +732,11 @@ it("enriches reply previews on refresh, then resumes the cursor", async () => {
   const page = await readTail(scope, undefined, 2);
   expect(page.messages).toHaveLength(2);
   for (const message of page.messages) {
-    expect(message).toHaveProperty("__o.replyToMessage", {
+    expect(message).toHaveProperty("__aurotrone.replyToMessage", {
       ok: true,
       message: expect.objectContaining({
         content: `${originalText.slice(0, 500)}\n...(truncated)...`,
-        __o: expect.objectContaining({ id: "original", truncated: true }),
+        __aurotrone: expect.objectContaining({ id: "original", truncated: true }),
       }),
     });
   }
@@ -712,7 +745,7 @@ it("enriches reply previews on refresh, then resumes the cursor", async () => {
 });
 it("restores hidden activity when delivery arrives after a silent snapshot", async () => {
   const { scope } = await createTranscript();
-  const run = { __o: { runId: "check" } };
+  const run = { __aurotrone: { runId: "check" } };
   await appendMessage(scope, { ...processCall("poll"), ...run, stopReason: "toolUse" }, "call");
   await appendMessage(scope, {
     ...run,
@@ -722,7 +755,7 @@ it("restores hidden activity when delivery arrives after a silent snapshot", asy
   });
   const silent = await readTail(scope);
   assert(silent.deltaCursor);
-  expect(silent.messages[0]).toHaveProperty("__o.silentTurnActivity", true);
+  expect(silent.messages[0]).toHaveProperty("__aurotrone.silentTurnActivity", true);
   const delivery = {
     ...textMessage("assistant", mirrorText),
     ...run,
@@ -735,7 +768,7 @@ it("restores hidden activity when delivery arrives after a silent snapshot", asy
   expect(live.requiresHistoryReset).toBe(true);
   const refreshed = await readTail(scope);
   expect(refreshed.messages).toMatchObject(historyIds("call", "delivered"));
-  expect(refreshed.messages[0]).not.toHaveProperty("__o.silentTurnActivity");
+  expect(refreshed.messages[0]).not.toHaveProperty("__aurotrone.silentTurnActivity");
 });
 
 it.each([
@@ -757,7 +790,7 @@ it.each([
           ? [{ type: "image", source: { type: "url", url: "https://example.test/chart.png" } }]
           : []),
       ],
-      ...(legacyIdentity ? { __o: { mirrorIdentity: "legacy-answer" } } : {}),
+      ...(legacyIdentity ? { __aurotrone: { mirrorIdentity: "legacy-answer" } } : {}),
     };
     await appendMessage(scope, answer, "source");
     const firstAnswer = linked && !media ? await readDelta(scope, cursor) : undefined;
@@ -798,7 +831,7 @@ it.each([undefined, 0])("keeps recovery refreshes authoritative (offset=%s)", as
   await appendMessage(scope, { role: "user", content: "next turn" }, "next-user");
   await appendMessage(
     scope,
-    { ...recoveredAssistant, __o: { runId: "run-next" } },
+    { ...recoveredAssistant, __aurotrone: { runId: "run-next" } },
     "next-answer",
   );
   expect(await readDelta(scope, recovered.deltaCursor)).toMatchObject({

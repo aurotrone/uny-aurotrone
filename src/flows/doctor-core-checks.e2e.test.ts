@@ -2,7 +2,7 @@ import { promises as fs } from "node:fs";
 import { join } from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { CORE_HEALTH_CHECKS } from "./doctor-core-checks.js";
 
 const runtime = { log() {}, error() {}, exit() {} };
@@ -10,7 +10,7 @@ const runtime = { log() {}, error() {}, exit() {} };
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 
 it("detects and repairs a real unavailable workspace skill", async () => {
-  const tmp = dirs.make("o-health-skills-");
+  const tmp = dirs.make("aurotrone-health-skills-");
   const skillDir = join(tmp, "skills", "missing-tool");
   await fs.mkdir(skillDir, { recursive: true });
   await fs.writeFile(
@@ -18,14 +18,14 @@ it("detects and repairs a real unavailable workspace skill", async () => {
     `---
 name: missing-tool
 description: Missing tool
-metadata: '{"aurotrone":{"requires":{"bins":["o-test-missing-skill-bin"]}}}'
+metadata: '{"aurotrone":{"requires":{"bins":["aurotrone-test-missing-skill-bin"]}}}'
 ---
 
 # Missing tool
 `,
     "utf-8",
   );
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: { defaults: { workspace: tmp, skills: ["missing-tool"] } },
   };
   const check = CORE_HEALTH_CHECKS.find((entry) => entry.id === "core/doctor/skills-readiness")!;

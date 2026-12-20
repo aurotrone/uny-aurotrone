@@ -28,7 +28,7 @@ import {
   type RestartSentinelPayload,
   writeRestartSentinel,
 } from "../../infra/restart-sentinel.js";
-import { scheduleGatewayRestart, triggerORestart } from "../../infra/restart.js";
+import { scheduleGatewayRestart, triggerAurotroneRestart } from "../../infra/restart.js";
 import { formatFastModeConfirmation } from "../../shared/fast-mode.js";
 import { resolveUsageCostArgument } from "../commands-registry.data.js";
 import { normalizeCommandBody } from "../commands-registry.js";
@@ -486,7 +486,7 @@ export const handleRestartCommand: CommandHandler = defineGatewayControlCommand(
       await clearSentinel();
       return nonOwner;
     }
-    const restartMethod = triggerORestart();
+    const restartMethod = triggerAurotroneRestart();
     if (!restartMethod.ok) {
       await clearSentinel();
       const detail = restartMethod.detail ? ` Details: ${restartMethod.detail}` : "";

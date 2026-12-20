@@ -1,15 +1,15 @@
 import { vi } from "vitest";
 
-vi.mock("o/plugin-sdk/exec-approvals-runtime", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/exec-approvals-runtime", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("o/plugin-sdk/exec-approvals-runtime")>();
+    await importOriginal<typeof import("aurotrone/plugin-sdk/exec-approvals-runtime")>();
   const nodeFs = await import("node:fs");
   const nodePath = await import("node:path");
   const displayPath = () => {
     const stateDir = process.env.AUROTRONE_STATE_DIR?.trim();
     return stateDir
-      ? nodePath.join(stateDir, "state", "o.sqlite#exec_approvals_config")
-      : "~/.aurotrone/state/o.sqlite#exec_approvals_config";
+      ? nodePath.join(stateDir, "state", "aurotrone.sqlite#exec_approvals_config")
+      : "~/.aurotrone/state/aurotrone.sqlite#exec_approvals_config";
   };
   return {
     ...actual,

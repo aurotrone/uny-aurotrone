@@ -5,9 +5,9 @@ const lookupFn = vi.hoisted(() => async (_hostname: string, options?: { all?: bo
   return options?.all === true ? [result] : result;
 });
 
-vi.mock("o/plugin-sdk/security-runtime", async () => {
-  const actual = await vi.importActual<typeof import("o/plugin-sdk/security-runtime")>(
-    "o/plugin-sdk/security-runtime",
+vi.mock("aurotrone/plugin-sdk/security-runtime", async () => {
+  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/security-runtime")>(
+    "aurotrone/plugin-sdk/security-runtime",
   );
   return {
     ...actual,

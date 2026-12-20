@@ -2,7 +2,7 @@ import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import { notifyListeners } from "../shared/listeners.js";
 
 const DIAGNOSTIC_EVENT_LISTENER_PRESENCE_KEY = Symbol.for(
-  "o.diagnosticEventListenerPresence.v1",
+  "aurotrone.diagnosticEventListenerPresence.v1",
 );
 
 type DiagnosticEventInterestCounts = {

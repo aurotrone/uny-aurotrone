@@ -6,9 +6,9 @@ import { ensureSandboxWorkspaceForSession } from "../../agents/sandbox/context.j
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { getMediaDir, saveMediaBuffer } from "../../media/store.js";
-import type { OTestState } from "../../test-utils/o-test-state.js";
+import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createWorkerSessionPlacementStore } from "../worker-environments/placement-store.js";
 import { buildAssistantReplyContent } from "./chat-assistant-content.js";
 import {
@@ -27,7 +27,7 @@ import { seedWebchatReplyMediaScope } from "./chat-reply-media.test-support.js";
 const TEST_SESSION_KEY = "agent:main:webchat:direct:user";
 
 describe("WebChat reply media workspace ownership", () => {
-  let testState: OTestState;
+  let testState: AurotroneTestState;
   const getState = useMediaState();
   beforeEach(() => {
     testState = getState();
@@ -35,7 +35,7 @@ describe("WebChat reply media workspace ownership", () => {
 
   function createMediaTestContext(params: { allowRead: boolean }) {
     const workspaceDir = testState.statePath("workspace");
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       tools: params.allowRead ? { allow: ["read"] } : { fs: { workspaceOnly: true } },
       agents: {
         entries: {
@@ -50,7 +50,7 @@ describe("WebChat reply media workspace ownership", () => {
     return { cfg, workspaceDir };
   }
 
-  async function seedScope(cfg: OConfig, entry: Partial<SessionEntry>) {
+  async function seedScope(cfg: AurotroneConfig, entry: Partial<SessionEntry>) {
     const scope = await seedWebchatReplyMediaScope({
       cfg,
       agentId: "main",

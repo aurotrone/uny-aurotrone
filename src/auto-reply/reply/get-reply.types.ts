@@ -10,7 +10,7 @@ import type {
 import type { SessionEntryCreationCommit } from "../../config/sessions/session-entry-creation.types.js";
 import type { PrepareAssistantTranscriptMessage } from "../../config/sessions/transcript-assistant-delivery.js";
 import type { SessionEntry, SessionToolOverrides } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { CronCreatorAuthorityCapability } from "../../gateway/cron-creator-authority-grant.types.js";
 import type { DashboardMessageReadAdmission } from "../../gateway/message-action-turn-capability.js";
 import type { ExecRequestOwner } from "../../infra/exec-request-context.js";
@@ -18,7 +18,7 @@ import type { ExtractedFileImage } from "../../media-understanding/extracted-fil
 import type { PluginCommandReplyOptions } from "../../plugins/plugin-command-dispatch-contract.js";
 import type { ReplyOperation } from "../../sessions/session-controller.contracts.js";
 import type { ToolGrantOptions } from "../../shared/tool-grant.js";
-import type { AgentDatabaseRequestExecutionSource } from "../../state/o-agent-execution-admission-contract.js";
+import type { AgentDatabaseRequestExecutionSource } from "../../state/aurotrone-agent-execution-admission-contract.js";
 import type { PreparedTtsPreferences } from "../../tts/tts-preferences.js";
 import { getCommandOwnerAuthority } from "../command-owner-authority.js";
 import type { GetReplyOptions } from "../get-reply-options.types.js";
@@ -82,7 +82,7 @@ type InternalReplySessionOptions = {
   operatorAuthority?: AdmittedRunOperatorAuthority;
   assertChannelAuthority?: () => void;
   extractedFileImages?: ExtractedFileImage[];
-  getProviderLoginConfig?: () => OConfig;
+  getProviderLoginConfig?: () => AurotroneConfig;
   replyConversation?: PreparedReplyConversation;
   preparedTtsPreferences?: PreparedTtsPreferences;
   prepareAssistantTranscriptMessage?: PrepareAssistantTranscriptMessage;
@@ -177,7 +177,7 @@ export function shouldBridgePreambleEvents(opts: InternalGetReplyOptions | undef
 type ReplyResolver<Options extends GetReplyOptions> = (
   ctx: MsgContext,
   opts?: Options,
-  configOverride?: OConfig,
+  configOverride?: AurotroneConfig,
 ) => Promise<ReplyPayload | ReplyPayload[] | undefined>;
 
 export type GetReplyFromConfig = ReplyResolver<GetReplyOptions>;

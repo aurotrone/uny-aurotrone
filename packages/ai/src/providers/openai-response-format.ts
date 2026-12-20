@@ -1,7 +1,7 @@
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import type { ResponseFormatTextConfig } from "openai/resources/responses/responses.js";
 
-const JSON_SCHEMA_RESPONSE_FORMAT_NAME = "o_response";
+const JSON_SCHEMA_RESPONSE_FORMAT_NAME = "aurotrone_response";
 const OLLAMA_CLOUD_ORIGIN = "https://ollama.com";
 
 export function lacksOpenAIJsonSchemaSupport(rawModelId: string | undefined): boolean {

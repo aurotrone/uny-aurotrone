@@ -1,7 +1,7 @@
 import AppKit
 import Foundation
 import Observation
-import OKit
+import AurotroneKit
 import WebKit
 
 @MainActor
@@ -34,9 +34,9 @@ final class DashboardDeviceSettingsMessageHandler: NSObject, WKScriptMessageHand
         let center = NotificationCenter.default
         for name in [
             NSApplication.didBecomeActiveNotification,
-            .oPermissionsChanged,
-            .oDeviceSettingsChanged,
-            .oCLIInstalled,
+            .aurotronePermissionsChanged,
+            .aurotroneDeviceSettingsChanged,
+            .aurotroneCLIInstalled,
             UserDefaults.didChangeNotification,
         ] {
             self.observers.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in

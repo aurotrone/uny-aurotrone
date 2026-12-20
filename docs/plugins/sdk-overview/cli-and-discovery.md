@@ -42,7 +42,7 @@ own trust.
 
 The executable CLI owns uncached plugin registries acquired for help and command
 metadata, along with provider callbacks borrowed through
-`o/plugin-sdk/provider-catalog-runtime` during registration, actions, or
+`aurotrone/plugin-sdk/provider-catalog-runtime` during registration, actions, or
 cleanup. It releases those resources after the invocation's actual work
 settles, even when a cleanup warning has already reported a timeout. Forced
 process exit can still interrupt asynchronous disposal. Caller-owned programs
@@ -71,7 +71,7 @@ import {
   getNodesTheme,
   nodesCallOpts,
   runNodesCommand,
-} from "o/plugin-sdk/node-cli-runtime";
+} from "aurotrone/plugin-sdk/node-cli-runtime";
 ```
 
 If you want a plugin command to stay lazy-loaded in the normal root CLI path,
@@ -109,7 +109,7 @@ stderr. The resolver must be synchronous, pure, and dependency-light: inspect
 only the supplied raw argv and stdout TTY state. Reuse the same resolver in
 lightweight CLI metadata and full registration so discovery and execution do
 not disagree. Use `getRootOptionAwareCommandPath` from
-`o/plugin-sdk/cli-argv` when the resolver needs command-path tokens; it
+`aurotrone/plugin-sdk/cli-argv` when the resolver needs command-path tokens; it
 accepts supported root options before or after the command root. `machineOutput`
 is root metadata; nested descriptors cannot use it because their owning root
 must already be active before they are visible.
@@ -198,7 +198,7 @@ AI CLI backend such as `claude-cli` or `my-cli`.
 - Backends that can disable all native tools for a specific run may declare
   `nativeToolMode: "selectable"`. Restricted calls pass an exact
   `ctx.toolAvailability.native` list plus standard
-  `ctx.toolAvailability.Aurotrone` names. Declare
+  `ctx.toolAvailability.openAuro` names. Declare
   `toolAvailabilityEnforcement: "execution-args"` and enforce the contract in
   final fresh/resume argv, or declare `"prepare-execution"`, enforce it in
   staged policy, and return `toolAvailabilityEnforced: true`. Aurotrone disables

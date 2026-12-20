@@ -503,7 +503,7 @@ describe("processGatewayAllowlist", () => {
       });
       enforcedCommandMock.mockReturnValue({ ok: true, command: enforcedCommand });
       const approvedCwd = fs.realpathSync(
-        fs.mkdtempSync(path.join(os.tmpdir(), "o-gateway-cwd-approved-")),
+        fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-gateway-cwd-approved-")),
       );
       const movedCwd = `${approvedCwd}-moved`;
       try {
@@ -1279,7 +1279,7 @@ describe("processGatewayAllowlist", () => {
   });
 
   it("re-prompts durable detached gateway script approvals and rejects changed bytes", async () => {
-    const workdir = fs.mkdtempSync(path.join(os.tmpdir(), "o-gateway-script-binding-"));
+    const workdir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-gateway-script-binding-"));
     const script = path.join(workdir, "script.sh");
     const command = "sh script.sh";
     try {
@@ -1317,7 +1317,7 @@ describe("processGatewayAllowlist", () => {
     () => {
       const command = "/bin/bash -lc ./report.sh";
       async function withLoginShellScript(run: (workdir: string, script: string) => Promise<void>) {
-        const workdir = fs.mkdtempSync(path.join(os.tmpdir(), "o-gateway-login-script-"));
+        const workdir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-gateway-login-script-"));
         const script = path.join(workdir, "report.sh");
         try {
           fs.writeFileSync(script, "#!/bin/sh\necho report\n", { mode: 0o755 });

@@ -8,7 +8,7 @@ import type { AnyAgentTool } from "../agents/tools/common.js";
 import { getGatewayToolCallerIdentity } from "../agents/tools/gateway-caller-context.js";
 import { composePreparedOnlySessionSource } from "../config/sessions/session-source-authority.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { dispatchGatewayMethodInProcess } from "./server-plugin-in-process-dispatch.js";
 import { createContext } from "./server-plugin-in-process-dispatch.test-support.js";
 
@@ -25,7 +25,7 @@ describe("in-process agent caller lifetime", () => {
   });
 
   it("keeps configured MCP calls of an accepted agent turn independent of the launching tool call", async () => {
-    await withOTestState({ label: "agent-mcp-handoff" }, async () => {
+    await withAurotroneTestState({ label: "agent-mcp-handoff" }, async () => {
       const context = createContext();
       const release = createDeferredCore();
       const serverRequest = vi.fn(async () => "fixture result");
@@ -80,7 +80,7 @@ describe("in-process agent caller lifetime", () => {
   it.each(["host", "admission"] as const)(
     "detaches an accepted agent turn from the caller's %s lifetime",
     async (owner) => {
-      await withOTestState({ label: "agent-caller-handoff" }, async (state) => {
+      await withAurotroneTestState({ label: "agent-caller-handoff" }, async (state) => {
         const context = createContext();
         const host = await createAdmittedHostCapabilityTestFixture({
           runId: `caller-${owner}`,

@@ -226,7 +226,7 @@ suite.define(() => {
     async ({ locale, direction, title }) => {
       const page = await newChatPage(suite);
       await page.addInitScript((value) => {
-        localStorage.setItem("o.i18n.locale", value);
+        localStorage.setItem("aurotrone.i18n.locale", value);
       }, locale);
       const sessions = chatSessionListResponse();
       const firstSession = expectDefined(sessions.sessions[0], "first chat session fixture");
@@ -385,7 +385,7 @@ suite.define(() => {
     await previewToggle.click();
     await closeSidebarMenu(page);
     await busyRow.locator(".sidebar-recent-session__subtitle").waitFor();
-    const sidebar = page.locator("o-app-sidebar");
+    const sidebar = page.locator("aurotrone-app-sidebar");
     expect(await sidebar.getByRole("img", { name: "Dashboard available" }).count()).toBe(0);
     expect(await sidebar.getByRole("img", { name: "Automation attached" }).count()).toBe(0);
     const ordinaryBadge = busyRow.locator(".session-row-badge--incognito .session-css-icon");
@@ -530,13 +530,13 @@ suite.define(() => {
     await page.goto(controlUiSessionUrl(suite.server.baseUrl, "agent:main:session-a"));
     const documentMarker = await page.evaluate(() => {
       const marker = crypto.randomUUID();
-      (window as Window & { __oAvatarTestDocument?: string })[
-        "__oAvatarTestDocument"
+      (window as Window & { __aurotroneAvatarTestDocument?: string })[
+        "__aurotroneAvatarTestDocument"
       ] = marker;
       return marker;
     });
     const avatar = page.locator(
-      'o-chat-pane[aria-hidden="false"] .chat-group.assistant img.chat-avatar',
+      'aurotrone-chat-pane[aria-hidden="false"] .chat-group.assistant img.chat-avatar',
     );
     await avatar.waitFor({ state: "visible" });
     await expect.poll(() => avatar.getAttribute("src")).toMatch(/^blob:/);
@@ -554,8 +554,8 @@ suite.define(() => {
     expect(
       await page.evaluate(
         () =>
-          (window as Window & { __oAvatarTestDocument?: string })[
-            "__oAvatarTestDocument"
+          (window as Window & { __aurotroneAvatarTestDocument?: string })[
+            "__aurotroneAvatarTestDocument"
           ],
       ),
     ).toBe(documentMarker);

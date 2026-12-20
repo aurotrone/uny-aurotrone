@@ -81,7 +81,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 // mock-isolation: The driver fixture owns synthetic Talk sessions, consult callbacks, and observations; no host runtime is started.
-vi.mock("o/plugin-sdk/realtime-voice", () => ({
+vi.mock("aurotrone/plugin-sdk/realtime-voice", () => ({
   REALTIME_VOICE_AGENT_CONSULT_TOOL_POLICIES: ["safe-read-only", "owner", "none"],
   isRealtimeVoiceAgentConsultToolPolicy: (value: unknown) =>
     value === "safe-read-only" || value === "owner" || value === "none",
@@ -109,7 +109,7 @@ vi.mock("o/plugin-sdk/realtime-voice", () => ({
       endTurn: vi.fn(() => ({ ok: false })),
     };
   }),
-  REALTIME_VOICE_AGENT_CONSULT_TOOL_NAME: "o_agent_consult",
+  REALTIME_VOICE_AGENT_CONSULT_TOOL_NAME: "aurotrone_agent_consult",
   REALTIME_VOICE_AUDIO_FORMAT_PCM16_24KHZ: "pcm16-24khz",
   recordTalkObservabilityEvent: vi.fn(),
   recordRealtimeVoiceTranscript: vi.fn((transcript, role, text, maxEntries = 40) => {
@@ -121,18 +121,18 @@ vi.mock("o/plugin-sdk/realtime-voice", () => ({
   resolveConfiguredRealtimeVoiceProviderAsync: mocks.resolveProvider,
   resolveRealtimeVoiceAgentConsultTools: vi.fn(
     (policy: string, customTools: Array<{ name: string }> = []) => [
-      ...(policy === "none" ? [] : [{ name: "o_agent_consult" }]),
+      ...(policy === "none" ? [] : [{ name: "aurotrone_agent_consult" }]),
       ...customTools,
     ],
   ),
   resolveRealtimeVoiceAgentConsultToolsAllow: vi.fn(() => []),
 }));
 
-vi.mock("o/plugin-sdk/realtime-bootstrap-context", () => ({
+vi.mock("aurotrone/plugin-sdk/realtime-bootstrap-context", () => ({
   resolveRealtimeVoiceAgentContextInstructions: mocks.resolveAgentContext,
 }));
 
-vi.mock("o/plugin-sdk/agent-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/agent-runtime", () => ({
   resolveDefaultAgentId: mocks.resolveDefaultAgentId,
 }));
 

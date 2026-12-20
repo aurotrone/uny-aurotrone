@@ -16,7 +16,7 @@ import {
   type InternalSessionTranscriptUpdate,
   type SessionTranscriptUpdate,
 } from "../sessions/transcript-events.js";
-import { runOAgentWriteTransaction } from "../state/o-agent-db.js";
+import { runAurotroneAgentWriteTransaction } from "../state/aurotrone-agent-db.js";
 import { useSessionStoreTempDirs } from "../test-utils/session-state-cleanup.js";
 import {
   readCodexSessionTranscriptEventsBeforeAdmission,
@@ -27,7 +27,7 @@ import {
   readSessionTranscriptVisibleMessageDelta,
 } from "./session-transcript-runtime.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-sdk-transcript-mirror-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-sdk-transcript-mirror-");
 
 let storePath: string;
 
@@ -120,7 +120,7 @@ it("rechecks idempotency and publishes only committed visible sequences", async 
   await runExclusiveSqliteSessionWrite(
     resolvedScope,
     async () => {
-      runOAgentWriteTransaction((database) => {
+      runAurotroneAgentWriteTransaction((database) => {
         database.db
           .prepare(
             "UPDATE session_transcript_index_state SET needs_rebuild = 1 WHERE session_id = ?",

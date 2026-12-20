@@ -71,7 +71,7 @@ The Control UI is an **admin surface** (chat, config, exec approvals). Do not ex
 An identity-aware HTTPS host can provide automatic login for direct dashboard links while
 keeping the Gateway's existing token and device authentication. After an initial connection
 fails because authentication is missing, the Control UI makes one same-origin request to
-`GET /.well-known/o/browser-bootstrap` (under the Control UI base path, if configured).
+`GET /.well-known/aurotrone/browser-bootstrap` (under the Control UI base path, if configured).
 Existing credentials are tried first. Explicit credentials, remote Gateway selections,
 pairing failures, and rejected credentials do not trigger this recovery.
 

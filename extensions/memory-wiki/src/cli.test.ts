@@ -3,8 +3,8 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { Command } from "commander";
-import { AsyncWorkScope } from "o/plugin-sdk/concurrency-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import { AsyncWorkScope } from "aurotrone/plugin-sdk/concurrency-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ChatGptImportResult, ChatGptRollbackResult } from "./chatgpt-import.js";
 import { registerWikiCli } from "./cli.js";
@@ -24,12 +24,12 @@ const afterCompileHook = vi.hoisted<{ run?: () => Promise<void> }>(() => ({}));
 const afterMoveHook = vi.hoisted(() => ({ run: undefined as RootMoveHooks["afterMove"] }));
 
 // mock-isolation: Capture CLI requests without connecting to an operator Gateway.
-vi.mock("o/plugin-sdk/gateway-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/gateway-runtime", () => ({
   callGatewayFromCli: gatewayCall,
 }));
 
-vi.mock("o/plugin-sdk/security-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/security-runtime")>();
+vi.mock("aurotrone/plugin-sdk/security-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/security-runtime")>();
   const { observeRootMoves } = await import("./guarded-root.test-support.js");
   return {
     ...actual,
@@ -120,7 +120,7 @@ describe("memory-wiki cli", () => {
 
   function createProgram(
     config: ResolvedMemoryWikiConfig,
-    appConfig?: OConfig,
+    appConfig?: AurotroneConfig,
     positional = false,
     writeErr: (text: string) => void = () => {},
   ) {
@@ -152,7 +152,7 @@ describe("memory-wiki cli", () => {
   async function runWiki(
     config: ResolvedMemoryWikiConfig,
     args: string[],
-    appConfig?: OConfig,
+    appConfig?: AurotroneConfig,
     positional = false,
   ): Promise<string> {
     stdoutWrite.mockClear();

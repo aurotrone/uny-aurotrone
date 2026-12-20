@@ -5,7 +5,7 @@ import {
   readErrorName,
 } from "@aurotrone/normalization-core/error-coercion";
 import pLimit from "p-limit";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   isWebPushQuietHours,
   normalizeWebPushDisplayLabel,
@@ -70,7 +70,7 @@ export function readNotificationSessionLabel(
 }
 
 export function createWebPushNotificationDestination(
-  getRuntimeConfig: () => OConfig,
+  getRuntimeConfig: () => AurotroneConfig,
   viewers?: Pick<SessionViewerPresenceDeclarations, "isViewedOnDevice">,
   getSessionRowProjection?: () => Pick<SessionRowProjection, "readCapabilityEntry"> | undefined,
 ): NotificationDestination {
@@ -160,7 +160,7 @@ export function createWebPushNotificationDestination(
                 preferences: (typeof targets)[number]["preferences"];
                 sessionLabel?: string;
                 subscription: BoundWebPushSubscription;
-                viaOId: boolean;
+                viaAurotroneId: boolean;
               }> = [];
               for (const target of targets) {
                 if (recipient && target.userProfileId !== recipientProfileId) {
@@ -212,7 +212,7 @@ export function createWebPushNotificationDestination(
                   preferences,
                   sessionLabel: sessionLabel?.value,
                   subscription: target.subscription,
-                  viaOId: Boolean(target.principal),
+                  viaAurotroneId: Boolean(target.principal),
                 });
               }
               if (
@@ -249,7 +249,7 @@ export function createWebPushNotificationDestination(
                     preferences,
                     sessionLabel: label,
                     subscription,
-                    viaOId,
+                    viaAurotroneId,
                   } of recipients) {
                     const copy = renderNotificationCopy(
                       intent,
@@ -261,7 +261,7 @@ export function createWebPushNotificationDestination(
                     const title = `${prefix}${copy.title}`;
                     const body = copy.body;
                     const icon = preferences.detailLevel === "private" ? undefined : agentIcon;
-                    const url = resolveControlUiWebPushUrl(cfg, path, viaOId);
+                    const url = resolveControlUiWebPushUrl(cfg, path, viaAurotroneId);
                     const key = JSON.stringify({ title, body, icon, url });
                     const group = groups.get(key) ?? {
                       title,

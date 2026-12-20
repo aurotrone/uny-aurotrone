@@ -1,6 +1,6 @@
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { ok, type Result } from "@aurotrone/normalization-core/result";
-import type { OAgentDatabase } from "../../state/o-agent-db-contract.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
 import type {
   SessionTranscriptWriteScope,
   TranscriptAppendRefusal,
@@ -49,7 +49,7 @@ import { collectSessionEntryLookupKeys } from "./store-entry.js";
 import { withOwnedSessionTranscriptWriterFence } from "./transcript-write-context.js";
 
 export function replaceSessionWithBranchedTranscriptInTransaction(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   scope: SessionTranscriptWriteScope,
   branch: { sessionId: string; events: TranscriptEvent[] },
   expectedLifecycleRevision: SessionTranscriptWriteScope["expectedLifecycleRevision"],
@@ -105,7 +105,7 @@ export function appendTranscriptEventSnapshotSync(
     cursor?: TranscriptAppendCursor;
   },
   view?: TranscriptWriteViewGuard,
-  transaction?: OAgentDatabase,
+  transaction?: AurotroneAgentDatabase,
 ): Result<TranscriptWriteSnapshot<TranscriptEventAppendResult>, TranscriptAppendRefusal> {
   assertNonMessageTranscriptEvent(event);
   return runTranscriptWriteSnapshotSync<TranscriptEventAppendResult>(
@@ -169,7 +169,7 @@ export function appendTranscriptMessageSnapshotSync<TMessage>(
     onProjectionReconcileNeeded?: () => void;
   },
   view?: TranscriptWriteViewGuard,
-  transaction?: OAgentDatabase,
+  transaction?: AurotroneAgentDatabase,
 ): Result<TranscriptMessageWriteSnapshot<TMessage>, TranscriptAppendRefusal> {
   const snapshot = runTranscriptWriteSnapshotSync(
     scope,

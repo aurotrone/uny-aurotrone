@@ -1,4 +1,4 @@
-import { asOptionalRecord as record } from "o/plugin-sdk/string-coerce-runtime";
+import { asOptionalRecord as record } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { fetchXService } from "./fetch.js";
 
 export type XGitHubPermission = "push" | "maintain" | "admin";
@@ -128,7 +128,7 @@ export function createXGitHubReader(options: { token: string }) {
     }
     let body: unknown;
     try {
-      const { readResponseWithLimit } = await import("o/plugin-sdk/response-limit-runtime");
+      const { readResponseWithLimit } = await import("aurotrone/plugin-sdk/response-limit-runtime");
       const bytes = await readResponseWithLimit(response, 2_000_000, {
         signal: requestSignal,
         timeoutMs: 30_000,

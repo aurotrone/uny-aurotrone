@@ -1,5 +1,5 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { SsrFBlockedError, type LookupFn } from "o/plugin-sdk/security-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { SsrFBlockedError, type LookupFn } from "aurotrone/plugin-sdk/security-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   assertBrowserFramesAllowed,

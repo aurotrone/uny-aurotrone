@@ -1,6 +1,6 @@
 import type { AgentMessage } from "../../../packages/agent-core/src/types.js";
 
-const STEERING_MESSAGE_IDENTITY = Symbol.for("o.steeringMessageIdentity");
+const STEERING_MESSAGE_IDENTITY = Symbol.for("aurotrone.steeringMessageIdentity");
 const steeringMessagePersistenceFailureListeners = new Map<string, Set<(error: unknown) => void>>();
 
 export function setSteeringMessageIdentity(

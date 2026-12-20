@@ -24,7 +24,7 @@ export function isNativeWebChromeHost(): boolean {
 export function isNativeMacWebChromeHost(): boolean {
   return (
     isNativeWebChromeHost() &&
-    document.documentElement.classList.contains("o-native-macos") &&
+    document.documentElement.classList.contains("aurotrone-native-macos") &&
     !isNativeEmbedHost()
   );
 }

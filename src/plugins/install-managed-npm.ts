@@ -14,8 +14,8 @@ import { resolveNpmCommand } from "../infra/npm-command.js";
 import {
   listMissingRequiredPlatformPackages,
   readManagedNpmRootInstalledDependency,
-  readOManagedNpmRootOverrides,
-  repairManagedNpmRootOPeer,
+  readAurotroneManagedNpmRootOverrides,
+  repairManagedNpmRootAurotronePeer,
   syncManagedNpmRootPeerDependencies,
   upsertManagedNpmRootDependency,
   type ManagedNpmRootInstalledDependency,
@@ -25,7 +25,7 @@ import {
   createSafeNpmInstallArgs,
   createSafeNpmInstallEnv,
 } from "../infra/safe-package-install.js";
-import { resolvePreferredOTmpDir } from "../infra/tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
 import { runCommandWithTimeout } from "../process/exec.js";
 import { resolveUserPath } from "../utils.js";
 import { installPluginFromInstalledPackageDir } from "./install-installed-package.js";
@@ -46,7 +46,7 @@ import { preflightPluginNpmInstallPolicy } from "./install-security-scan.js";
 import {
   defaultLogger,
   ensureInstallTargetAvailableForMode,
-  formatUnresolvedOPeerLinkError,
+  formatUnresolvedAurotronePeerLinkError,
   loadPluginInstallRuntime,
   readOptionalPackageManifest,
   runInstallSourceScan,
@@ -63,8 +63,8 @@ import type {
 } from "./install-types.js";
 import { isOfficialCatalogLookupPluginIdReplacement } from "./official-external-install-records.js";
 import {
-  auditDeclaredOHostDependency,
-  relinkOPeerDependenciesInManagedNpmRoot,
+  auditDeclaredAurotroneHostDependency,
+  relinkAurotronePeerDependenciesInManagedNpmRoot,
 } from "./plugin-peer-link.js";
 import {
   buildManagedPluginDependencyStatus,
@@ -207,23 +207,23 @@ export async function installPluginFromManagedNpmRoot(
       return { ok: false, error: error instanceof Error ? error.message : String(error) };
     }
     logger.info?.(terminalText`Installing ${params.displaySpec} into ${npmRoot}…`);
-    const repairOPeer = async (phase: "" | " after npm install") => {
+    const repairAurotronePeer = async (phase: "" | " after npm install") => {
       if (params.packageName === "aurotrone") {
         return;
       }
-      const repairedOPeer = await repairManagedNpmRootOPeer({
+      const repairedAurotronePeer = await repairManagedNpmRootAurotronePeer({
         npmRoot,
         timeoutMs,
         workTimeoutMs,
         signal: params.signal,
         logger,
       });
-      if (repairedOPeer) {
+      if (repairedAurotronePeer) {
         logger.info?.(terminalText`Repaired stale aurotrone peer dependency in ${npmRoot}${phase}`);
       }
     };
-    await repairOPeer("");
-    const managedOverrides = await readOManagedNpmRootOverrides();
+    await repairAurotronePeer("");
+    const managedOverrides = await readAurotroneManagedNpmRootOverrides();
     const quarantineForRecovery = async (
       cause: NonNullable<typeof recovery>["cause"],
     ): Promise<Extract<InstallPluginResult, { ok: false }> | null> => {
@@ -393,8 +393,8 @@ export async function installPluginFromManagedNpmRoot(
           ),
         );
         freshCache = await tempWorkspace({
-          rootDir: resolvePreferredOTmpDir(),
-          prefix: "o-npm-cache-",
+          rootDir: resolvePreferredAurotroneTmpDir(),
+          prefix: "aurotrone-npm-cache-",
         });
         install = await runCommandWithTimeout(npmInstallArgs, {
           ...npmInstallOptions,
@@ -441,9 +441,9 @@ export async function installPluginFromManagedNpmRoot(
         };
       }
     }
-    await repairOPeer(" after npm install");
+    await repairAurotronePeer(" after npm install");
     try {
-      await relinkOPeerDependenciesInManagedNpmRoot({
+      await relinkAurotronePeerDependenciesInManagedNpmRoot({
         npmRoot,
         logger,
       });
@@ -453,10 +453,10 @@ export async function installPluginFromManagedNpmRoot(
         error: `Failed to repair aurotrone peer links after npm install: ${String(error)}`,
       };
     }
-    if (await auditDeclaredOHostDependency({ packageDir: installRoot })) {
+    if (await auditDeclaredAurotroneHostDependency({ packageDir: installRoot })) {
       return {
         ok: false,
-        error: formatUnresolvedOPeerLinkError(params.packageName),
+        error: formatUnresolvedAurotronePeerLinkError(params.packageName),
       };
     }
 

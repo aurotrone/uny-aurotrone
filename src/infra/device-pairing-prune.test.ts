@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
-import { closeOStateDatabaseByPathAsync } from "../state/o-state-db-cache.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db-cache.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { createSuiteTempRootTracker } from "../test-helpers/temp-dir.js";
 import { approveBootstrapDevicePairing, approveDevicePairing } from "./device-pairing-approval.js";
 import { mutatePairedDevice } from "./device-pairing-fixtures.test-support.js";
@@ -12,7 +12,7 @@ import {
   requestDevicePairing,
 } from "./device-pairing.js";
 
-const suiteRootTracker = createSuiteTempRootTracker({ prefix: "o-device-pairing-prune-" });
+const suiteRootTracker = createSuiteTempRootTracker({ prefix: "aurotrone-device-pairing-prune-" });
 type PairedDeviceApprovalKind = NonNullable<
   Parameters<typeof approveDevicePairing>[1]["approvedVia"]
 >;
@@ -27,8 +27,8 @@ async function makeBaseDir(): Promise<string> {
 
 async function cleanupSuite(): Promise<void> {
   for (const baseDir of suiteStateDirs) {
-    await closeOStateDatabaseByPathAsync(
-      resolveOStateSqlitePath({ AUROTRONE_STATE_DIR: baseDir }),
+    await closeAurotroneStateDatabaseByPathAsync(
+      resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: baseDir }),
     );
   }
   suiteStateDirs.length = 0;
@@ -177,11 +177,11 @@ describe("pruneSupersededSilentPairedDevices", () => {
   });
 
   const persistentUiClients = [
-    ["o-control-ui", "Aurotrone Web UI"],
+    ["aurotrone-control-ui", "Aurotrone Web UI"],
     ["webchat-ui", "Aurotrone Web UI"],
-    ["o-browser-copilot", "Aurotrone Web UI"],
-    ["o-macos", "Shared workstation"],
-    ["o-linux", undefined],
+    ["aurotrone-browser-copilot", "Aurotrone Web UI"],
+    ["aurotrone-macos", "Shared workstation"],
+    ["aurotrone-linux", undefined],
   ] as const;
   test.each(persistentUiClients)(
     "keeps distinct %s identities that share client metadata",
@@ -213,11 +213,11 @@ describe("pruneSupersededSilentPairedDevices", () => {
       clientMode: "ui",
       displayName: "Aurotrone Web UI",
     } as const;
-    await pairDevice({ ...metadata, deviceId: "profile-a", clientId: "o-control-ui" });
+    await pairDevice({ ...metadata, deviceId: "profile-a", clientId: "aurotrone-control-ui" });
     const anchor = await pairDevice({
       ...metadata,
       deviceId: "profile-b",
-      clientId: "O-Control-UI",
+      clientId: "Aurotrone-Control-UI",
     });
 
     const removed = await pruneSupersededSilentPairedDevices(agedPruneParams(baseDir, anchor));

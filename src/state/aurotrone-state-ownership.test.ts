@@ -18,8 +18,8 @@ import {
   retireSqliteDatabaseAdmissionForPath,
 } from "../infra/sqlite-database-admission.js";
 import {
-  OStateOwnershipError,
-  OStateOwnershipMetadataError,
+  AurotroneStateOwnershipError,
+  AurotroneStateOwnershipMetadataError,
 } from "../infra/sqlite-lifecycle-errors.js";
 import * as sqliteReadonlyLocation from "../infra/sqlite-snapshot-source.js";
 import { sqliteWorkerPreloadEnv } from "../infra/sqlite-worker-preload.test-support.js";
@@ -32,27 +32,27 @@ import {
   withArtifactPreservingStateReads,
   withLiveStateReads,
 } from "./artifact-preserving-state-reads.js";
-import { createDanglingSkillWorkshopReviewIndex } from "./o-state-db-corruption.test-support.js";
-import { openDoctorStateSchemaReadAdmission } from "./o-state-db-doctor-schema.js";
+import { createDanglingSkillWorkshopReviewIndex } from "./aurotrone-state-db-corruption.test-support.js";
+import { openDoctorStateSchemaReadAdmission } from "./aurotrone-state-db-doctor-schema.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openExistingOStateDatabaseReadOnly,
-  openOStateDatabase,
-  repairOStateDatabaseSchema,
-  prepareOStateDatabaseSchema,
-  runOStateWriteTransaction,
-  withOStateStartupMigrationCheckpointDatabase,
-} from "./o-state-db.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
-import { claimOStateOwnership } from "./o-state-ownership-operations.js";
-import { assertOStateWriteAllowedAtPath } from "./o-state-ownership-preflight.js";
-import * as ownershipWorker from "./o-state-ownership-worker.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openExistingAurotroneStateDatabaseReadOnly,
+  openAurotroneStateDatabase,
+  repairAurotroneStateDatabaseSchema,
+  prepareAurotroneStateDatabaseSchema,
+  runAurotroneStateWriteTransaction,
+  withAurotroneStateStartupMigrationCheckpointDatabase,
+} from "./aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
+import { claimAurotroneStateOwnership } from "./aurotrone-state-ownership-operations.js";
+import { assertAurotroneStateWriteAllowedAtPath } from "./aurotrone-state-ownership-preflight.js";
+import * as ownershipWorker from "./aurotrone-state-ownership-worker.js";
 import {
-  inspectOStateOwnershipAtPath,
+  inspectAurotroneStateOwnershipAtPath,
   STATE_SUPERVISION_KEY,
-} from "./o-state-ownership.js";
-import { findOpenFixtureFiles } from "./o-state-ownership.test-support.js";
+} from "./aurotrone-state-ownership.js";
+import { findOpenFixtureFiles } from "./aurotrone-state-ownership.test-support.js";
 
 const heartbeatExits: Promise<void>[] = [];
 beforeEach(() => {
@@ -71,8 +71,8 @@ beforeEach(() => {
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterEach(async () => {
     try {
-      await closeOStateDatabaseAsync();
-      closeOStateDatabaseForTest();
+      await closeAurotroneStateDatabaseAsync();
+      closeAurotroneStateDatabaseForTest();
       for (const directory of tempDirs.dirs) {
         retireFixtureAdmissions(directory);
       }
@@ -100,7 +100,7 @@ function retireFixtureAdmissions(root: string): void {
 
 function createEnv(external = false): NodeJS.ProcessEnv {
   return {
-    AUROTRONE_STATE_DIR: tempDirs.make("o-state-ownership-"),
+    AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-state-ownership-"),
     ...(external ? { AUROTRONE_SUPERVISOR_MODE: "external" } : {}),
   };
 }
@@ -113,9 +113,9 @@ function withoutExternalMarker(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
 
 function claimFixture(managerId = "gateway-supervisor") {
   const externalEnv = createEnv(true);
-  const ownership = claimOStateOwnership(managerId, { env: externalEnv });
-  const databasePath = openOStateDatabase({ env: externalEnv }).path;
-  closeOStateDatabaseForTest();
+  const ownership = claimAurotroneStateOwnership(managerId, { env: externalEnv });
+  const databasePath = openAurotroneStateDatabase({ env: externalEnv }).path;
+  closeAurotroneStateDatabaseForTest();
   return { databasePath, externalEnv, ownership, unmarkedEnv: withoutExternalMarker(externalEnv) };
 }
 
@@ -151,11 +151,11 @@ describe("external shared-state ownership", () => {
     "reads startup maintenance ownership without copying (external=%s)",
     async (external) => {
       const env = createEnv(external);
-      const databasePath = openOStateDatabase({ env }).path;
+      const databasePath = openAurotroneStateDatabase({ env }).path;
       if (external) {
-        claimOStateOwnership("startup-maintenance", { env });
+        claimAurotroneStateOwnership("startup-maintenance", { env });
       }
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       await withLiveStateReads(() =>
         withDoctorSqliteMaintenanceLock({
           env,
@@ -168,13 +168,13 @@ describe("external shared-state ownership", () => {
               sqliteReadonlyLocation,
               "prepareSqliteReadOnlyLocationSync",
             );
-            const admission = assertOStateWriteAllowedAtPath({
+            const admission = assertAurotroneStateWriteAllowedAtPath({
               databasePath,
               env: withoutExternalMarker(env),
               openStateSchemaReadAdmission: openDoctorStateSchemaReadAdmission,
             });
             if (external) {
-              await expect(admission).rejects.toThrow(OStateOwnershipError);
+              await expect(admission).rejects.toThrow(AurotroneStateOwnershipError);
             } else {
               await expect(admission).resolves.toBeUndefined();
             }
@@ -187,20 +187,20 @@ describe("external shared-state ownership", () => {
   );
 
   it("returns unowned for a missing path without creating its state tree", async () => {
-    const rootDir = tempDirs.make("o-state-ownership-missing-");
+    const rootDir = tempDirs.make("aurotrone-state-ownership-missing-");
     const missingStateDir = path.join(rootDir, "missing-state");
-    const databasePath = path.join(missingStateDir, "state", "o.sqlite");
+    const databasePath = path.join(missingStateDir, "state", "aurotrone.sqlite");
 
     expect(fs.existsSync(missingStateDir)).toBe(false);
-    expect(inspectOStateOwnershipAtPath(databasePath)).toBeNull();
+    expect(inspectAurotroneStateOwnershipAtPath(databasePath)).toBeNull();
     expect(fs.existsSync(missingStateDir)).toBe(false);
-    await assertOStateWriteAllowedAtPath({ databasePath });
+    await assertAurotroneStateWriteAllowedAtPath({ databasePath });
     expect(fs.existsSync(missingStateDir)).toBe(false);
   });
 
   it("rejects canceled ownership admission before orphan recovery or staging", async () => {
     const env = createEnv();
-    const databasePath = resolveOStateSqlitePath(env);
+    const databasePath = resolveAurotroneStateSqlitePath(env);
     fs.mkdirSync(path.dirname(databasePath), { recursive: true });
     fs.writeFileSync(`${databasePath}-wal`, Buffer.alloc(64, 1));
     const before = snapshotSqliteFamily(databasePath);
@@ -210,7 +210,7 @@ describe("external shared-state ownership", () => {
     const snapshot = vi.spyOn(sqliteReadonlyLocation, "prepareSqliteReadOnlyLocation");
     try {
       const options = { databasePath, env, signal: controller.signal };
-      await expect(assertOStateWriteAllowedAtPath(options)).rejects.toBe(reason);
+      await expect(assertAurotroneStateWriteAllowedAtPath(options)).rejects.toBe(reason);
       expect(snapshot).not.toHaveBeenCalled();
       assert.deepStrictEqual(snapshotSqliteFamily(databasePath), before);
     } finally {
@@ -223,8 +223,8 @@ describe("external shared-state ownership", () => {
     { mode: "external preview", external: true, recoverOrphanedSidecars: false },
   ])("cleans an adopted snapshot when $mode ownership admission stops", async (scenario) => {
     const env = createEnv(scenario.external);
-    const databasePath = openOStateDatabase({ env }).path;
-    closeOStateDatabaseForTest();
+    const databasePath = openAurotroneStateDatabase({ env }).path;
+    closeAurotroneStateDatabaseForTest();
     const before = snapshotSqliteFamily(databasePath);
     const controller = new AbortController();
     const reason = new Error("ownership admission stopped after snapshot");
@@ -245,7 +245,7 @@ describe("external shared-state ownership", () => {
         openStateSchemaReadAdmission: () => () => {},
         signal: controller.signal,
       };
-      await expect(assertOStateWriteAllowedAtPath(options)).rejects.toBe(reason);
+      await expect(assertAurotroneStateWriteAllowedAtPath(options)).rejects.toBe(reason);
       expect(prepared).toBeDefined();
       expect(fs.existsSync(path.dirname(prepared!.location))).toBe(false);
       assert.deepStrictEqual(snapshotSqliteFamily(databasePath), before);
@@ -290,10 +290,10 @@ describe("external shared-state ownership", () => {
       database.exec("BEGIN IMMEDIATE;");
       try {
         await withEnvAsync(sqliteWorkerPreloadEnv(preload), async () => {
-          const read = () => assertOStateWriteAllowedAtPath({ databasePath, env: {} });
+          const read = () => assertAurotroneStateWriteAllowedAtPath({ databasePath, env: {} });
           const admission = live ? withLiveStateReads(read) : read();
           if (external) {
-            await expect(admission).rejects.toThrow(OStateOwnershipError);
+            await expect(admission).rejects.toThrow(AurotroneStateOwnershipError);
           } else {
             await expect(admission).resolves.toBeUndefined();
           }
@@ -325,9 +325,9 @@ describe("external shared-state ownership", () => {
       await broker?.ready();
       const spawn = broker && vi.spyOn(broker, "spawnExeca");
       const admission = runWithSpawnBroker(broker, () =>
-        assertOStateWriteAllowedAtPath({ databasePath }),
+        assertAurotroneStateWriteAllowedAtPath({ databasePath }),
       );
-      await expect(admission).rejects.toBeInstanceOf(OStateOwnershipMetadataError);
+      await expect(admission).rejects.toBeInstanceOf(AurotroneStateOwnershipMetadataError);
       await expect(admission).rejects.toThrow("reserved value is not valid JSON");
       expect(
         database.prepare("SELECT value_json FROM config_machine_state").get()?.value_json,
@@ -350,9 +350,9 @@ describe("external shared-state ownership", () => {
     );
     const controller = new AbortController();
     const reason = new Error("ownership worker stopped");
-    const run = ownershipWorker.inspectOStateOwnershipWithWorker;
+    const run = ownershipWorker.inspectAurotroneStateOwnershipWithWorker;
     const worker = vi
-      .spyOn(ownershipWorker, "inspectOStateOwnershipWithWorker")
+      .spyOn(ownershipWorker, "inspectAurotroneStateOwnershipWithWorker")
       .mockImplementationOnce(async (pathname, signal) => {
         const result = await run(pathname, signal);
         controller.abort(reason);
@@ -360,7 +360,7 @@ describe("external shared-state ownership", () => {
       });
     try {
       await expect(
-        assertOStateWriteAllowedAtPath({ databasePath, signal: controller.signal }),
+        assertAurotroneStateWriteAllowedAtPath({ databasePath, signal: controller.signal }),
       ).rejects.toBe(reason);
       expect(worker).toHaveBeenCalledWith(databasePath, controller.signal);
     } finally {
@@ -371,7 +371,7 @@ describe("external shared-state ownership", () => {
 
   it("refuses unauthorized Doctor admission before staging a public snapshot", async () => {
     const fixture = claimFixture();
-    const home = tempDirs.make("o-state-ownership-doctor-");
+    const home = tempDirs.make("aurotrone-state-ownership-doctor-");
     const snapshotStaging = vi.spyOn(sqliteReadonlyLocation, "prepareSqliteReadOnlyLocationSync");
     const runPreflight = async (env: NodeJS.ProcessEnv) =>
       await withEnvAsync(
@@ -391,7 +391,7 @@ describe("external shared-state ownership", () => {
           }),
       );
     try {
-      await expect(runPreflight(fixture.unmarkedEnv)).rejects.toThrow(OStateOwnershipError);
+      await expect(runPreflight(fixture.unmarkedEnv)).rejects.toThrow(AurotroneStateOwnershipError);
       expect(snapshotStaging).not.toHaveBeenCalled();
       await expect(runPreflight(fixture.externalEnv)).resolves.toBeDefined();
     } finally {
@@ -401,8 +401,8 @@ describe("external shared-state ownership", () => {
 
   it("reads ownership from a WAL when the SHM index is absent", () => {
     const env = createEnv(true);
-    const databasePath = openOStateDatabase({ env }).path;
-    closeOStateDatabaseForTest();
+    const databasePath = openAurotroneStateDatabase({ env }).path;
+    closeAurotroneStateDatabaseForTest();
     const { DatabaseSync } = requireNodeSqlite();
     const writer = new DatabaseSync(databasePath);
     try {
@@ -419,13 +419,13 @@ describe("external shared-state ownership", () => {
         )
         .run(STATE_SUPERVISION_KEY, JSON.stringify(ownership), ownership.claimedAt);
 
-      const copyDir = tempDirs.make("o-state-ownership-wal-only-");
-      const copyPath = path.join(copyDir, "o.sqlite");
+      const copyDir = tempDirs.make("aurotrone-state-ownership-wal-only-");
+      const copyPath = path.join(copyDir, "aurotrone.sqlite");
       fs.copyFileSync(databasePath, copyPath);
       fs.copyFileSync(`${databasePath}-wal`, `${copyPath}-wal`);
       expect(fs.existsSync(`${copyPath}-shm`)).toBe(false);
 
-      expect(inspectOStateOwnershipAtPath(copyPath)).toEqual(ownership);
+      expect(inspectAurotroneStateOwnershipAtPath(copyPath)).toEqual(ownership);
     } finally {
       writer.close();
     }
@@ -433,8 +433,8 @@ describe("external shared-state ownership", () => {
 
   it("rejects unmarked WAL ownership without modifying the SQLite family", async () => {
     const env = createEnv(true);
-    const databasePath = openOStateDatabase({ env }).path;
-    closeOStateDatabaseForTest();
+    const databasePath = openAurotroneStateDatabase({ env }).path;
+    closeAurotroneStateDatabaseForTest();
     const { DatabaseSync } = requireNodeSqlite();
     const writer = new DatabaseSync(databasePath);
     const ownership = {
@@ -443,8 +443,8 @@ describe("external shared-state ownership", () => {
       managerId: "wal-only-manager",
       claimedAt: 1,
     } as const;
-    const copyDir = tempDirs.make("o-state-ownership-wal-rejection-");
-    const copyPath = path.join(copyDir, "o.sqlite");
+    const copyDir = tempDirs.make("aurotrone-state-ownership-wal-rejection-");
+    const copyPath = path.join(copyDir, "aurotrone.sqlite");
     try {
       writer.exec("PRAGMA journal_mode = WAL; PRAGMA wal_autocheckpoint = 0;");
       writer
@@ -461,18 +461,18 @@ describe("external shared-state ownership", () => {
     expect(fs.existsSync(`${copyPath}-shm`)).toBe(false);
     const before = snapshotSqliteFamily(copyPath);
     await expect(
-      assertOStateWriteAllowedAtPath({
+      assertAurotroneStateWriteAllowedAtPath({
         databasePath: copyPath,
         env: withoutExternalMarker(env),
       }),
-    ).rejects.toThrow(OStateOwnershipError);
+    ).rejects.toThrow(AurotroneStateOwnershipError);
     assert.deepStrictEqual(snapshotSqliteFamily(copyPath), before);
   });
 
   it("keeps its snapshot stable when a WAL appears after capture", () => {
     const env = createEnv(true);
-    const databasePath = openOStateDatabase({ env }).path;
-    closeOStateDatabaseForTest();
+    const databasePath = openAurotroneStateDatabase({ env }).path;
+    closeAurotroneStateDatabaseForTest();
     const ownership = {
       version: 1,
       mode: "external",
@@ -499,9 +499,9 @@ describe("external shared-state ownership", () => {
       });
 
     try {
-      expect(inspectOStateOwnershipAtPath(databasePath)).toBeNull();
+      expect(inspectAurotroneStateOwnershipAtPath(databasePath)).toBeNull();
       expect(injected).toBe(true);
-      expect(inspectOStateOwnershipAtPath(databasePath)).toEqual(ownership);
+      expect(inspectAurotroneStateOwnershipAtPath(databasePath)).toEqual(ownership);
     } finally {
       snapshot.mockRestore();
       writer?.close();
@@ -510,8 +510,8 @@ describe("external shared-state ownership", () => {
 
   it("does not expose rolled-back ownership from a rollback-journal race", () => {
     const env = createEnv();
-    const databasePath = openOStateDatabase({ env }).path;
-    closeOStateDatabaseForTest();
+    const databasePath = openAurotroneStateDatabase({ env }).path;
+    closeAurotroneStateDatabaseForTest();
     const { DatabaseSync, StatementSync } = requireNodeSqlite();
     const writer = new DatabaseSync(databasePath);
     writer.exec(
@@ -595,7 +595,7 @@ describe("external shared-state ownership", () => {
     });
 
     try {
-      const inspected = inspectOStateOwnershipAtPath(databasePath);
+      const inspected = inspectAurotroneStateOwnershipAtPath(databasePath);
       expect(transactionStarted).toBe(true);
       expect(transientOwnershipObserved).toBe(true);
       expect(inspected).toEqual(baselineOwnership);
@@ -622,7 +622,7 @@ describe("external shared-state ownership", () => {
       fs.chmodSync(stateDir, 0o500);
     }
     try {
-      expect(inspectOStateOwnershipAtPath(fixture.databasePath)).toEqual(fixture.ownership);
+      expect(inspectAurotroneStateOwnershipAtPath(fixture.databasePath)).toEqual(fixture.ownership);
     } finally {
       if (process.platform !== "win32") {
         fs.chmodSync(stateDir, 0o700);
@@ -635,28 +635,28 @@ describe("external shared-state ownership", () => {
 
   it("requires the external marker and makes claims idempotent only for one manager", () => {
     const env = createEnv();
-    expect(() => claimOStateOwnership("gateway-supervisor", { env })).toThrow(
+    expect(() => claimAurotroneStateOwnership("gateway-supervisor", { env })).toThrow(
       /AUROTRONE_SUPERVISOR_MODE=external/u,
     );
     const externalEnv = { ...env, AUROTRONE_SUPERVISOR_MODE: "external" };
-    const first = claimOStateOwnership("gateway-supervisor", { env: externalEnv });
-    expect(claimOStateOwnership("gateway-supervisor", { env: externalEnv })).toEqual(first);
+    const first = claimAurotroneStateOwnership("gateway-supervisor", { env: externalEnv });
+    expect(claimAurotroneStateOwnership("gateway-supervisor", { env: externalEnv })).toEqual(first);
     expect(
-      inspectOStateOwnershipAtPath(openOStateDatabase({ env: externalEnv }).path),
+      inspectAurotroneStateOwnershipAtPath(openAurotroneStateDatabase({ env: externalEnv }).path),
     ).toEqual(first);
-    expect(() => claimOStateOwnership("replacement-manager", { env: externalEnv })).toThrow(
+    expect(() => claimAurotroneStateOwnership("replacement-manager", { env: externalEnv })).toThrow(
       /already claimed by external manager gateway-supervisor/u,
     );
   });
 
   it("refuses unmarked writable opens before changing the SQLite family", () => {
     const fixture = claimFixture();
-    const pending = openOStateDatabase({ env: fixture.externalEnv });
+    const pending = openAurotroneStateDatabase({ env: fixture.externalEnv });
     pending.db.exec(`
       ALTER TABLE worktrees DROP COLUMN run_end_cleanup_json;
       DROP INDEX idx_task_runs_runtime_run;
     `);
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     if (process.platform !== "win32") {
       fs.chmodSync(fixture.databasePath, 0o666);
     }
@@ -665,15 +665,15 @@ describe("external shared-state ownership", () => {
     }
     const before = snapshotSqliteFamily(fixture.databasePath);
 
-    expect(() => openOStateDatabase({ env: fixture.unmarkedEnv })).toThrow(
-      OStateOwnershipError,
+    expect(() => openAurotroneStateDatabase({ env: fixture.unmarkedEnv })).toThrow(
+      AurotroneStateOwnershipError,
     );
 
     assert.deepStrictEqual(snapshotSqliteFamily(fixture.databasePath), before);
     for (const suffix of ["-wal", "-shm", "-journal"]) {
       expect(fs.existsSync(`${fixture.databasePath}${suffix}`)).toBe(false);
     }
-    const repaired = openOStateDatabase({ env: fixture.externalEnv });
+    const repaired = openAurotroneStateDatabase({ env: fixture.externalEnv });
     expect(repaired.db.isOpen).toBe(true);
     expect(repaired.db.prepare("PRAGMA table_info(worktrees)").all()).toEqual(
       expect.arrayContaining([expect.objectContaining({ name: "run_end_cleanup_json" })]),
@@ -693,8 +693,8 @@ describe("external shared-state ownership", () => {
     "fences a claim after schema preparation ($reader, dangling: $dangling)",
     async ({ reader, dangling }) => {
       const env = createEnv();
-      const databasePath = openOStateDatabase({ env }).path;
-      closeOStateDatabaseForTest();
+      const databasePath = openAurotroneStateDatabase({ env }).path;
+      closeAurotroneStateDatabaseForTest();
       const { DatabaseSync } = requireNodeSqlite();
       if (dangling) {
         createDanglingSkillWorkshopReviewIndex(databasePath);
@@ -735,12 +735,12 @@ describe("external shared-state ownership", () => {
 
       try {
         if (reader === "Doctor async") {
-          await expect(prepareOStateDatabaseSchema({ env }, "doctor")).rejects.toThrow(
-            OStateOwnershipError,
+          await expect(prepareAurotroneStateDatabaseSchema({ env }, "doctor")).rejects.toThrow(
+            AurotroneStateOwnershipError,
           );
         } else {
-          expect(() => repairOStateDatabaseSchema({ env })).toThrow(
-            OStateOwnershipError,
+          expect(() => repairAurotroneStateDatabaseSchema({ env })).toThrow(
+            AurotroneStateOwnershipError,
           );
         }
       } finally {
@@ -760,9 +760,9 @@ describe("external shared-state ownership", () => {
 
   it("fences a claim made during a canonical current-schema cold open", () => {
     const env = createEnv();
-    const { path: databasePath, db: seeded } = openOStateDatabase({ env });
+    const { path: databasePath, db: seeded } = openAurotroneStateDatabase({ env });
     const databaseLocation = requireNativeSqliteDatabase(seeded).location();
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     retireFixtureAdmissions(databasePath);
     fs.renameSync(databasePath, `${databasePath}.seed`);
     fs.copyFileSync(`${databasePath}.seed`, databasePath);
@@ -785,7 +785,7 @@ describe("external shared-state ownership", () => {
       originalExec.call(this, sql);
       if (!claimInjected && validating.has(this) && sql === "COMMIT") {
         claimInjected = true;
-        claimOStateOwnership("race-manager", {
+        claimAurotroneStateOwnership("race-manager", {
           path: databasePath,
           env: { ...env, AUROTRONE_SUPERVISOR_MODE: "external" },
         });
@@ -793,7 +793,7 @@ describe("external shared-state ownership", () => {
     });
 
     try {
-      expect(() => openOStateDatabase({ env })).toThrow(OStateOwnershipError);
+      expect(() => openAurotroneStateDatabase({ env })).toThrow(AurotroneStateOwnershipError);
     } finally {
       exec.mockRestore();
     }
@@ -803,55 +803,55 @@ describe("external shared-state ownership", () => {
   it("reuses admitted ownership and fences cached handles after the owner commits a claim", () => {
     const externalEnv = createEnv(true);
     const unmarkedEnv = withoutExternalMarker(externalEnv);
-    const opened = openOStateDatabase({ env: unmarkedEnv });
+    const opened = openAurotroneStateDatabase({ env: unmarkedEnv });
     const reads = observeSqliteReadSql(requireNodeSqlite().StatementSync.prototype);
     try {
-      expect(openOStateDatabase({ env: unmarkedEnv })).toBe(opened);
-      expect(openOStateDatabase({ env: unmarkedEnv, database: opened })).toBe(opened);
-      runOStateWriteTransaction(() => undefined, { env: unmarkedEnv, database: opened });
+      expect(openAurotroneStateDatabase({ env: unmarkedEnv })).toBe(opened);
+      expect(openAurotroneStateDatabase({ env: unmarkedEnv, database: opened })).toBe(opened);
+      runAurotroneStateWriteTransaction(() => undefined, { env: unmarkedEnv, database: opened });
       expect(reads.queries.filter((sql) => /FROM config_machine_state/u.test(sql))).toEqual([]);
     } finally {
       reads.restore();
     }
 
-    const ownership = claimOStateOwnership("late-supervisor", { env: externalEnv });
+    const ownership = claimAurotroneStateOwnership("late-supervisor", { env: externalEnv });
     const write = vi.fn();
-    expect(() => openOStateDatabase({ env: unmarkedEnv })).toThrow(
-      OStateOwnershipError,
+    expect(() => openAurotroneStateDatabase({ env: unmarkedEnv })).toThrow(
+      AurotroneStateOwnershipError,
     );
-    expect(() => openOStateDatabase({ env: unmarkedEnv, database: opened })).toThrow(
-      OStateOwnershipError,
+    expect(() => openAurotroneStateDatabase({ env: unmarkedEnv, database: opened })).toThrow(
+      AurotroneStateOwnershipError,
     );
-    expect(() => runOStateWriteTransaction(write, { env: unmarkedEnv })).toThrow(
-      OStateOwnershipError,
+    expect(() => runAurotroneStateWriteTransaction(write, { env: unmarkedEnv })).toThrow(
+      AurotroneStateOwnershipError,
     );
     expect(() =>
-      runOStateWriteTransaction(write, {
+      runAurotroneStateWriteTransaction(write, {
         env: unmarkedEnv,
         database: opened,
       }),
-    ).toThrow(OStateOwnershipError);
+    ).toThrow(AurotroneStateOwnershipError);
     expect(write).not.toHaveBeenCalled();
-    expect(openOStateDatabase({ env: externalEnv })).toBe(opened);
-    expect(inspectOStateOwnershipAtPath(opened.path)).toEqual(ownership);
+    expect(openAurotroneStateDatabase({ env: externalEnv })).toBe(opened);
+    expect(inspectAurotroneStateOwnershipAtPath(opened.path)).toEqual(ownership);
   });
 
   it("reports checkpoint failure and lets the same durable claim retry", () => {
     const env = createEnv(true);
-    const database = openOStateDatabase({ env });
+    const database = openAurotroneStateDatabase({ env });
     const checkpoint = vi.spyOn(database.walMaintenance, "checkpoint").mockReturnValueOnce(false);
 
-    expect(() => claimOStateOwnership("gateway-supervisor", { env })).toThrow(
+    expect(() => claimAurotroneStateOwnership("gateway-supervisor", { env })).toThrow(
       /ownership was committed.*checkpoint failed/iu,
     );
     checkpoint.mockRestore();
-    const ownership = claimOStateOwnership("gateway-supervisor", { env });
-    expect(inspectOStateOwnershipAtPath(database.path)).toEqual(ownership);
+    const ownership = claimAurotroneStateOwnership("gateway-supervisor", { env });
+    expect(inspectAurotroneStateOwnershipAtPath(database.path)).toEqual(ownership);
   });
 
   it("fails closed when unmarked and lets an external claim repair malformed metadata", async () => {
     const env = createEnv(true);
-    const database = openOStateDatabase({ env });
+    const database = openAurotroneStateDatabase({ env });
     database.db
       .prepare(
         "INSERT INTO config_machine_state (state_key, value_json, updated_at_ms) VALUES (?, ?, ?)",
@@ -862,27 +862,27 @@ describe("external shared-state ownership", () => {
     assert.equal(owners.length, 1);
     const [owner] = owners;
     assert(owner);
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     retireSqliteDatabaseAdmissionForPath(database.path);
     assert.throws(() => fs.fstatSync(owner.descriptor), { code: "EBADF" });
     fs.copyFileSync(database.path, `${database.path}.startup`);
     fs.renameSync(`${database.path}.startup`, database.path);
 
-    expect(() => openOStateDatabase({ env: withoutExternalMarker(env) })).toThrow(
-      OStateOwnershipMetadataError,
+    expect(() => openAurotroneStateDatabase({ env: withoutExternalMarker(env) })).toThrow(
+      AurotroneStateOwnershipMetadataError,
     );
-    expect(() => openOStateDatabase({ env })).toThrow(OStateOwnershipMetadataError);
-    const ownership = claimOStateOwnership("gateway-supervisor", { env });
-    expect(inspectOStateOwnershipAtPath(database.path)).toEqual(ownership);
+    expect(() => openAurotroneStateDatabase({ env })).toThrow(AurotroneStateOwnershipMetadataError);
+    const ownership = claimAurotroneStateOwnership("gateway-supervisor", { env });
+    expect(inspectAurotroneStateOwnershipAtPath(database.path)).toEqual(ownership);
     expect(
-      openOStateDatabase({ env }).db.prepare("PRAGMA table_info(worktrees)").all(),
+      openAurotroneStateDatabase({ env }).db.prepare("PRAGMA table_info(worktrees)").all(),
     ).toEqual(expect.arrayContaining([expect.objectContaining({ name: "run_end_cleanup_json" })]));
   });
 
   it("does not repair malformed ownership before blocking schema drift", () => {
     const env = createEnv(true);
-    const database = openOStateDatabase({ env });
+    const database = openAurotroneStateDatabase({ env });
     const malformed = '{"version":1,"mode":"external"}';
     database.db
       .prepare(
@@ -893,9 +893,9 @@ describe("external shared-state ownership", () => {
       "ALTER TABLE worktrees ADD COLUMN unexpected_claim_column TEXT DEFAULT 'legacy';",
     );
     const databasePath = database.path;
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
 
-    expect(() => claimOStateOwnership("gateway-supervisor", { env })).toThrow(
+    expect(() => claimAurotroneStateOwnership("gateway-supervisor", { env })).toThrow(
       /column definitions differ for worktrees/u,
     );
     const { DatabaseSync } = requireNodeSqlite();
@@ -917,19 +917,19 @@ describe("external shared-state ownership", () => {
       fs.chmodSync(fixture.databasePath, 0o666);
     }
     const before = snapshotSqliteFamily(fixture.databasePath);
-    expect(() => repairOStateDatabaseSchema({ env: fixture.unmarkedEnv })).toThrow(
-      OStateOwnershipError,
+    expect(() => repairAurotroneStateDatabaseSchema({ env: fixture.unmarkedEnv })).toThrow(
+      AurotroneStateOwnershipError,
     );
-    await expect(prepareOStateDatabaseSchema({ env: fixture.unmarkedEnv })).rejects.toThrow(
-      OStateOwnershipError,
+    await expect(prepareAurotroneStateDatabaseSchema({ env: fixture.unmarkedEnv })).rejects.toThrow(
+      AurotroneStateOwnershipError,
     );
     expect(() =>
-      withOStateStartupMigrationCheckpointDatabase(() => undefined, {
+      withAurotroneStateStartupMigrationCheckpointDatabase(() => undefined, {
         env: fixture.unmarkedEnv,
       }),
-    ).toThrow(OStateOwnershipError);
+    ).toThrow(AurotroneStateOwnershipError);
     await expect(runDoctorStateSqliteCompact({ env: fixture.unmarkedEnv })).rejects.toThrow(
-      OStateOwnershipError,
+      AurotroneStateOwnershipError,
     );
     const healthDeps = {
       env: fixture.unmarkedEnv,
@@ -946,7 +946,7 @@ describe("external shared-state ownership", () => {
       patchConfigHealthEntryToStore(healthDeps, "/tmp/aurotrone.json", {
         lastObservedSuspiciousSignature: "test",
       }),
-    ).toThrow(OStateOwnershipError);
+    ).toThrow(AurotroneStateOwnershipError);
     const afterWrite = snapshotSqliteFamily(fixture.databasePath);
     expect(afterWrite.entries).toEqual(before.entries);
     assert.deepStrictEqual(afterWrite, before);
@@ -954,7 +954,7 @@ describe("external shared-state ownership", () => {
 
   it("allows read-only access without the external marker", async () => {
     const fixture = claimFixture();
-    const database = await openExistingOStateDatabaseReadOnly({ env: fixture.unmarkedEnv });
+    const database = await openExistingAurotroneStateDatabaseReadOnly({ env: fixture.unmarkedEnv });
     expect(database?.db.isOpen).toBe(true);
     database?.walMaintenance.close();
   });

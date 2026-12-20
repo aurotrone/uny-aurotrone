@@ -1,14 +1,14 @@
 import {
   validateJsonSchemaValue,
   type JsonSchemaObject,
-} from "o/plugin-sdk/json-schema-runtime";
+} from "aurotrone/plugin-sdk/json-schema-runtime";
 import {
   sessionCatalogPaging,
   type SessionCatalogSession,
   type SessionCatalogSourceProfileRelation,
   type SessionCatalogTranscriptItem,
-} from "o/plugin-sdk/session-catalog";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/session-catalog";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 const shortString = { type: "string", minLength: 1, maxLength: 512 };
 const label = { type: "string", minLength: 1, maxLength: 200 };

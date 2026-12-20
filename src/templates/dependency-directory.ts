@@ -10,7 +10,7 @@ import {
   type ReadResult,
   walkDirectory,
 } from "../infra/fs-safe.js";
-import { resolvePreferredOTmpDir } from "../infra/tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
 import { digestTemplateBytes, digestTemplateValue } from "./digest.js";
 import { isSafeTemplateRelativePath, portableTemplatePathKey } from "./schema-portability.js";
 import {
@@ -153,8 +153,8 @@ export async function materializeTemplateDependencyDirectory(params: {
     throw new Error("Bundled dependency changed after review; create a fresh Add plan.");
   }
   const temporary = await tempWorkspace({
-    rootDir: resolvePreferredOTmpDir(),
-    prefix: "o-template-dependency-",
+    rootDir: resolvePreferredAurotroneTmpDir(),
+    prefix: "aurotrone-template-dependency-",
   });
   try {
     const directory = temporary.path("package");

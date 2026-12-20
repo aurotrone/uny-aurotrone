@@ -196,7 +196,7 @@ function expectAppended(outcome: ReturnType<Fixture["mutate"]>, event: object) {
 
 const correlation = (steerTargetRunId: string) => ({
   ...question,
-  message: { ...question.message, __o: { steerTargetRunId } },
+  message: { ...question.message, __aurotrone: { steerTargetRunId } },
 });
 
 it("keeps settled append bodies in receipts and storage without evicting navigation", () =>
@@ -213,7 +213,7 @@ it("keeps settled append bodies in receipts and storage without evicting navigat
       id: `large-metadata-${index}`,
       parentId: index === 0 ? "answer" : `large-metadata-${index - 1}`,
       timestamp: "2026-01-01T00:00:03Z",
-      customType: "o.cache-ttl",
+      customType: "aurotrone.cache-ttl",
       data: { snapshot: "synthetic".repeat(180_000) },
     }));
     for (const [index, event] of events.entries()) {

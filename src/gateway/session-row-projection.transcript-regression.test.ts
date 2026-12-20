@@ -5,7 +5,7 @@ import * as transcripts from "../config/sessions/session-accessor.js";
 import * as activeEvents from "../config/sessions/session-accessor.sqlite-active-events.js";
 import { MAX_SESSION_ROW_FACTS_KEYS } from "../config/sessions/session-transcript-worker.types.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { sessionByKeyReadHandlers } from "./server-methods/sessions-read-by-key.js";
 import { requestContext } from "./server-methods/sessions-read-cache.test-support.js";
 import { retainSessionListForegroundWork } from "./session-projection-work.js";
@@ -17,7 +17,7 @@ import * as rowInputs from "./session-utils-row.js";
 afterEach(() => vi.restoreAllMocks());
 
 it("serves describe during a 2,048-session drain without transcript reads in row materialization", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const cfg = { agents: { entries: { main: {} } } };
     setRuntimeConfigSnapshot(cfg);
     const count = seedSessionRowProjectionTranscriptFixture();

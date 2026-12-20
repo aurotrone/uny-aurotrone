@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import type { ReplyPayload } from "o/plugin-sdk/reply-runtime";
+import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
 import { expect, vi } from "vitest";
 import { createTestDraftStream } from "./draft-stream.test-helpers.js";
 import {

@@ -1,5 +1,5 @@
 import { tryResolveConfiguredAgentWorkspaceDir } from "../agents/agent-scope.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { countPendingDeliveryQueueEntriesReadOnly } from "../infra/delivery-queue-sqlite.js";
 import {
   LEGACY_OUTBOUND_DELIVERY_QUEUE_NAME,
@@ -9,7 +9,7 @@ import {
 import { withLegacyMigrationStateLock } from "../infra/state-migrations.lock.js";
 import type { MigrationMessages } from "../infra/state-migrations.types.js";
 import { hasRetainedPluginRuntimeCloseError } from "../plugins/runtime-close-error.js";
-import { getODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
 
 async function hasPendingLegacyDeliveryQueueEntries(stateEnv: NodeJS.ProcessEnv) {
   return (
@@ -36,7 +36,7 @@ export async function hasDoctorDeliveryQueueWork(params: {
 }
 
 export async function migrateDoctorDeliveryQueues(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   stateDir: string;
   env: NodeJS.ProcessEnv;
 }): Promise<MigrationMessages> {
@@ -94,7 +94,7 @@ export async function migrateDoctorDeliveryQueues(params: {
           workspaceDir,
           env,
         });
-        const maintenance = getODatabaseMaintenanceScope();
+        const maintenance = getAurotroneDatabaseMaintenanceScope();
         if (!maintenance) {
           throw new Error("Outbound migration requires its maintenance resource owner");
         }

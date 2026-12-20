@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ChannelPlugin } from "../channels/plugins/types.public.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type { DmScope } from "../config/types.base.js";
 import { createChannelTestPluginBase } from "../test-utils/channel-plugins.js";
 import { collectChannelSecurityFindingsCore } from "./audit-channel.js";
@@ -244,9 +244,9 @@ describe("security audit channel dm policy", () => {
       cfg: {
         session: { dmScope: "main" },
         bindings: [1, 2].map((n) =>
-          dmBinding(`__o_audit_unmatched_dm_${n}__`, "per-channel-peer"),
+          dmBinding(`__aurotrone_audit_unmatched_dm_${n}__`, "per-channel-peer"),
         ),
-      } satisfies OConfig,
+      } satisfies AurotroneConfig,
       plugins: [createDmPlugin({ default: openAccount() })],
     },
     {
@@ -260,7 +260,7 @@ describe("security audit channel dm policy", () => {
       cfg: {
         session: { dmScope: "per-account-channel-peer" },
         bindings: [dmBinding("bound-a", "main", "*"), dmBinding("bound-b", "main", " WORK ")],
-      } satisfies OConfig,
+      } satisfies AurotroneConfig,
       plugins: [createDmPlugin({ work: openAccount() })],
     },
   ])("audits collision topology for $name", async ({ cfg, plugins, expected }) => {

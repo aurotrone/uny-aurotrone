@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   readDeferredPluginMigrationReceipt,
   readDeferredPluginMigrations,
@@ -6,8 +6,8 @@ import {
   recordDeferredPluginMigrations,
   type DeferredPluginMigration,
 } from "../infra/deferred-plugin-migrations.js";
-import { isArtifactPreservingStateRead } from "../state/o-state-db-readonly.js";
-import { captureOStateReadContext } from "../state/o-state-worker-context.js";
+import { isArtifactPreservingStateRead } from "../state/aurotrone-state-db-readonly.js";
+import { captureAurotroneStateReadContext } from "../state/aurotrone-state-worker-context.js";
 import {
   resolveInstalledPluginIndexStateDatabaseOptions,
   resolveInstalledPluginIndexStorePath,
@@ -17,14 +17,14 @@ import {
 const readiness = new WeakMap<
   object,
   Map<
-    ReturnType<typeof captureOStateReadContext>["databaseEngineSelection"],
+    ReturnType<typeof captureAurotroneStateReadContext>["databaseEngineSelection"],
     readonly DeferredPluginMigration[]
   >
 >();
 
 function selectReadiness(options: InstalledPluginIndexStoreOptions) {
   const path = resolveInstalledPluginIndexStorePath(options);
-  const context = captureOStateReadContext(path);
+  const context = captureAurotroneStateReadContext(path);
   const artifactPreservingReadOnly =
     options.artifactPreservingReadOnly === true || isArtifactPreservingStateRead();
   const database = {
@@ -69,7 +69,7 @@ export function readPluginStateMigrationReadiness(
 }
 
 export async function confirmPluginStateMigrationReadiness(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   signal: AbortSignal;
   warn: (message: string) => void;

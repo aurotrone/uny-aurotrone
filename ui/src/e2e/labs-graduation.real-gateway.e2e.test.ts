@@ -10,9 +10,9 @@ import {
 } from "../../../test/helpers/openai-responses-model-fixture.ts";
 import { writeOpenAiResponsesText } from "../../../test/helpers/openai-responses-sse.ts";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../../test/helpers/o-test-instance.ts";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../../test/helpers/aurotrone-test-instance.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { createControlUiE2eArtifactDir } from "../test-helpers/control-ui-e2e-artifacts.ts";
 import { evaluateControlUiContext } from "../test-helpers/control-ui-e2e-context.ts";
@@ -23,7 +23,7 @@ import { assertServedUi } from "./chat-lifecycle.test-support.ts";
 import { connectChatGateway } from "./chat-real-gateway.test-support.ts";
 import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts";
 
-let instance: OTestInstance;
+let instance: AurotroneTestInstance;
 const captures: string[][] = [];
 const catalogRequests: string[] = [];
 const suite = createControlUiE2eSuite({
@@ -109,7 +109,7 @@ const suite = createControlUiE2eSuite({
         () => catalog.claim.release(),
       );
     try {
-      instance = await createOTestInstance({
+      instance = await createAurotroneTestInstance({
         name: "labs-graduation",
         entrypoint: ["dist/index.js"],
         env: {
@@ -184,7 +184,7 @@ suite.define(() => {
           await page.goto(labs.href);
           await waitForControlUiGatewayReady(page);
           await page.getByRole("switch", { name: "Decision assistance", exact: true }).waitFor();
-          const labsSurface = page.locator("o-labs-page .settings-section");
+          const labsSurface = page.locator("aurotrone-labs-page .settings-section");
           const labsFrame = await takeControlUiScreenshotFrame(page, labsSurface, [labsSurface], {
             elements: [labsSurface],
             animations: "disabled",

@@ -300,7 +300,7 @@ function SessionAttribution(props: SessionHovercardInput) {
               when={remaining().length > 0}
               fallback={<span class="session-hovercard__attribution-others">{otherLabel()}</span>}
             >
-              <o-tooltip
+              <aurotrone-tooltip
                 class="session-hovercard__participants-tooltip"
                 prop:describe={false}
                 open-on-click
@@ -327,7 +327,7 @@ function SessionAttribution(props: SessionHovercardInput) {
                   count={otherCount()}
                   routing={props.personActivity}
                 />
-              </o-tooltip>
+              </aurotrone-tooltip>
             </Show>
           </Show>
         </span>

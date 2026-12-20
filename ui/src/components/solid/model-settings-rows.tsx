@@ -26,7 +26,7 @@ function HelpTitle(params: {
     <span class="model-providers__label-with-help">
       <span>{params.title}</span>
       <span class="settings-section__docs">
-        <o-tooltip open-on-click>
+        <aurotrone-tooltip open-on-click>
           <button
             id={params.triggerId}
             type="button"
@@ -43,7 +43,7 @@ function HelpTitle(params: {
           <div slot="content" class="settings-section__help-panel">
             <For each={params.paragraphs}>{(text) => <p>{text}</p>}</For>
           </div>
-        </o-tooltip>
+        </aurotrone-tooltip>
       </span>
     </span>
   );
@@ -124,7 +124,7 @@ function speedOptions(model: ModelCatalogEntry | undefined, value: string | unde
     .filter((option) => !option.disabled || option.value === value);
 }
 
-const INHERIT_FALLBACK = "__o_inherit_fallback__";
+const INHERIT_FALLBACK = "__aurotrone_inherit_fallback__";
 export type FallbackSetting = {
   fallbacks: string[];
   options: (ModelPickerOption & { model?: string })[];

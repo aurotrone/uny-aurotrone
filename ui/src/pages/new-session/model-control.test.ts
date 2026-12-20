@@ -89,7 +89,7 @@ it.each([
   "restores the %s from stored last-used preferences",
   async (_label, stored, sibling, expected) => {
     const gatewayUrl = "ws://namespaced-upgrade.example";
-    const storageKey = `o.new-session.preferences.v1:${gatewayUrl}`;
+    const storageKey = `aurotrone.new-session.preferences.v1:${gatewayUrl}`;
     localStorage.setItem(
       storageKey,
       JSON.stringify({
@@ -971,7 +971,7 @@ describe("runtime choices", () => {
       expect(loadNewSessionPreference(gatewayUrl, "main")?.agentRuntime).toBeUndefined();
     } finally {
       control.reset();
-      localStorage.removeItem(`o.new-session.preferences.v1:${gatewayUrl}`);
+      localStorage.removeItem(`aurotrone.new-session.preferences.v1:${gatewayUrl}`);
     }
   });
 

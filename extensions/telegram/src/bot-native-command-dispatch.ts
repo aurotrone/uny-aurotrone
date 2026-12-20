@@ -1,13 +1,13 @@
 import type { Bot, Context } from "grammy";
 import type {
   ChannelGroupPolicy,
-  OConfig,
+  AurotroneConfig,
   TelegramAccountConfig,
-} from "o/plugin-sdk/config-contracts";
-import { readChannelAllowFromStore } from "o/plugin-sdk/conversation-runtime";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import { readRuntimeConfig as getRuntimeConfig } from "o/plugin-sdk/runtime-config-snapshot";
-import { logVerbose, type RuntimeEnv } from "o/plugin-sdk/runtime-env";
+} from "aurotrone/plugin-sdk/config-contracts";
+import { readChannelAllowFromStore } from "aurotrone/plugin-sdk/conversation-runtime";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { readRuntimeConfig as getRuntimeConfig } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { logVerbose, type RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
 import { resolveTelegramDmAllow } from "./access-groups.js";
 import { resolveTelegramAccount } from "./accounts.js";
 import { withTelegramApiErrorLogging } from "./api-logging.js";
@@ -79,7 +79,7 @@ export type TelegramCommandExecutorParams = {
   runtime: RuntimeEnv;
   accountId: string;
   mediaMaxBytes?: number;
-  resolveGroupPolicy: (chatId: string | number, cfg: OConfig) => ChannelGroupPolicy;
+  resolveGroupPolicy: (chatId: string | number, cfg: AurotroneConfig) => ChannelGroupPolicy;
   resolveTelegramGroupConfig: TelegramGroupConfigResolver;
   opts: Pick<
     TelegramBotOptions,
@@ -99,7 +99,7 @@ type TelegramCommandAuthResult = NonNullable<
 
 export type TelegramCommandDispatch = TelegramCommandExecutorParams &
   TelegramCommandAuthResult & {
-    runtimeCfg: OConfig;
+    runtimeCfg: AurotroneConfig;
     runtimeTelegramCfg: TelegramAccountConfig;
     nativeCommandRuntime: TelegramNativeCommandRuntime;
     deliveryOptions: DeliveryBaseOptions;
@@ -143,7 +143,7 @@ async function resolveTelegramCommandAuth(params: {
   botUser: Context["me"];
   msg: NonNullable<Context["message"]>;
   bot: Bot;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
   telegramCfg: TelegramAccountConfig;
   allowFrom?: Array<string | number>;

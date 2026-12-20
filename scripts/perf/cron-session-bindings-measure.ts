@@ -7,7 +7,7 @@ import { PerformanceObserver } from "node:perf_hooks";
 import { setImmediate as nextTurn } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import type { CronStoredJob } from "../../src/cron/types.js";
 import { startCollectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sampling.ts";
 
@@ -23,7 +23,7 @@ assert(values.mode === "timing" || values.mode === "allocation");
 assert(global.gc, "--expose-gc required");
 const { resolveCronJobSessionBindings }: typeof import("../../src/cron/job-session-bindings.js") =
   await import(pathToFileURL(values.owner).href);
-const contexts: { cfg: OConfig; defaultAgentId: string }[] = [
+const contexts: { cfg: AurotroneConfig; defaultAgentId: string }[] = [
   { cfg: { session: { mainKey: "home" } }, defaultAgentId: "ops" },
   { cfg: { session: { mainKey: "inbox" } }, defaultAgentId: "research" },
 ];

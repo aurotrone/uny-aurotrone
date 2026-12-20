@@ -11,20 +11,20 @@ import { withSqliteWorkerOperationAdmission } from "../../infra/sqlite-worker-op
 import { onSessionLifecycleEvent } from "../../sessions/session-lifecycle-events.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  deferOAgentPostCommitPublication,
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  deferAurotroneAgentPostCommitPublication,
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { linkEmail } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import {
   assignSessionOwner,
@@ -53,16 +53,16 @@ const remote = (id: string, domain = "workspace"): SessionParticipantIdentity =>
   id,
 });
 
-let state: OTestState;
+let state: AurotroneTestState;
 it.aroundEach(async (run) => {
   try {
-    await withOTestState({ scenario: "minimal" }, async (currentState) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (currentState) => {
       state = currentState;
       setRuntimeConfigSnapshot({});
       await run();
     });
   } finally {
-    closeOAgentDatabasesForTest();
+    closeAurotroneAgentDatabasesForTest();
     vi.useRealTimers();
   }
 });
@@ -89,7 +89,7 @@ const aggregate = (
 ) => ({ identity, contributionCount, firstPromptedAt, lastPromptedAt });
 
 function trackReads<Key extends string>(
-  database: ReturnType<typeof openOAgentDatabase>,
+  database: ReturnType<typeof openAurotroneAgentDatabase>,
   key: Key,
   matches: (sql: string) => boolean,
 ) {
@@ -102,7 +102,7 @@ function trackReads<Key extends string>(
 }
 
 function participantWorker(
-  database: ReturnType<typeof openOAgentDatabase>,
+  database: ReturnType<typeof openAurotroneAgentDatabase>,
   scope: SessionAccessScope,
 ) {
   const backend = bindSqliteWorkerBackend(undefined, {
@@ -132,7 +132,7 @@ describe("SQLite session participants", () => {
       const scope = await makeSession("changed");
       contribute(scope, remote("before"), 1);
       listSessionEntriesCore({ ...scope, projection: "list" });
-      const database = openOAgentDatabase(scope);
+      const database = openAurotroneAgentDatabase(scope);
       let published: ReturnType<typeof readPreparedSessionEntryChange>;
       const unsubscribe = sessionChanges.subscribeProjection((change) => {
         if ("sessionKey" in change && change.sessionKey === scope.sessionKey) {
@@ -193,7 +193,7 @@ describe("SQLite session participants", () => {
         if (kind === "participant") {
           contribute(scope, profile(label), time);
         } else if (external) {
-          const database = openNodeSqliteDatabase(openOAgentDatabase(scope).path);
+          const database = openNodeSqliteDatabase(openAurotroneAgentDatabase(scope).path);
           try {
             database
               .prepare(
@@ -205,7 +205,7 @@ describe("SQLite session participants", () => {
           }
           vi.runOnlyPendingTimers();
         } else {
-          runOAgentWriteTransaction((database) => {
+          runAurotroneAgentWriteTransaction((database) => {
             writeSessionEntry(database, scope.sessionKey, {
               sessionId: "reentrant",
               updatedAt: time,
@@ -222,8 +222,8 @@ describe("SQLite session participants", () => {
             }
           : { label: "c", updatedAt: 30 };
       let observed: ReturnType<typeof read>;
-      runOAgentWriteTransaction((database) => {
-        deferOAgentPostCommitPublication(database, () => {
+      runAurotroneAgentWriteTransaction((database) => {
+        deferAurotroneAgentPostCommitPublication(database, () => {
           write("c", 30, kind === "external-entry");
           observed = read();
         });
@@ -237,12 +237,12 @@ describe("SQLite session participants", () => {
   it("reinstalls participant tracking after first-use schema rollback and immediate retry", async () => {
     const target = await makeSession("target");
     const sibling = await makeSession("sibling");
-    const database = openOAgentDatabase(target);
+    const database = openAurotroneAgentDatabase(target);
     database.db.exec("DROP TABLE session_participants");
     const read = () => listSessionEntriesCore({ ...target, projection: "list" });
     read();
     expect(() =>
-      runOAgentWriteTransaction(() => {
+      runAurotroneAgentWriteTransaction(() => {
         contribute(target, profile("a"), 10);
         throw new Error("rollback schema");
       }, target),
@@ -272,7 +272,7 @@ describe("SQLite session participants", () => {
       for (const entryScope of [target, sibling]) {
         contribute(entryScope, profile("a"), 10);
       }
-      const database = openOAgentDatabase(target);
+      const database = openAurotroneAgentDatabase(target);
       const read = () => listSessionEntriesCore({ ...target, projection: "list" });
       read();
       const mutate = (db: DatabaseSync) => {
@@ -295,7 +295,7 @@ describe("SQLite session participants", () => {
         }
         vi.runOnlyPendingTimers();
       }
-      runOAgentWriteTransaction((db) => {
+      runAurotroneAgentWriteTransaction((db) => {
         if (mutation.endsWith("before")) {
           mutate(requireNativeSqliteDatabase(db.db));
         }
@@ -321,7 +321,7 @@ describe("SQLite session participants", () => {
     const read = () => listSessionEntriesCore({ ...scope, projection: "list" });
     const before = read();
     const participantsBefore = readParticipants(scope);
-    const database = openOAgentDatabase(scope);
+    const database = openAurotroneAgentDatabase(scope);
     const rows = database.db.prepare(
       "SELECT * FROM session_participants ORDER BY actor_id, identity_namespace",
     );
@@ -329,7 +329,7 @@ describe("SQLite session participants", () => {
     database.db.exec("BEGIN");
     try {
       expect(() => contribute(scope, profile("b"), 20)).toThrow(
-        "must use runOAgentWriteTransaction",
+        "must use runAurotroneAgentWriteTransaction",
       );
       expect(rows.all()).toEqual(rowsBefore);
     } finally {
@@ -347,7 +347,7 @@ describe("SQLite session participants", () => {
         (row) => row.sessionKey === scope.sessionKey,
       )?.entry;
     const before = listSessionEntriesCore({ ...scope, projection: "list" });
-    const database = openOAgentDatabase(scope);
+    const database = openAurotroneAgentDatabase(scope);
     const observed: Array<{ inTransaction: boolean; entry: ReturnType<typeof read> }> = [];
     const unsubscribe = onSessionLifecycleEvent((event) => {
       if (
@@ -360,16 +360,16 @@ describe("SQLite session participants", () => {
     });
     try {
       expect(() =>
-        runOAgentWriteTransaction(() => {
+        runAurotroneAgentWriteTransaction(() => {
           contribute(scope, profile("a"), 20);
           expect(observed).toEqual([]);
           throw new Error("rollback participant");
         }, scope),
       ).toThrow("rollback participant");
       expect(observed).toEqual([]);
-      runOAgentWriteTransaction(() => {
+      runAurotroneAgentWriteTransaction(() => {
         expect(() =>
-          runOAgentWriteTransaction(() => {
+          runAurotroneAgentWriteTransaction(() => {
             contribute(scope, profile("b"), 20);
             throw new Error("rollback participant");
           }, scope),
@@ -378,9 +378,9 @@ describe("SQLite session participants", () => {
       expect(listSessionEntriesCore({ ...scope, projection: "list" })).toEqual(before);
       expect(readParticipants(scope)).toHaveLength(1);
       expect(observed).toEqual([]);
-      runOAgentWriteTransaction(() => {
+      runAurotroneAgentWriteTransaction(() => {
         contribute(scope, profile("a"), 30);
-        runOAgentWriteTransaction(() => {
+        runAurotroneAgentWriteTransaction(() => {
           contribute(scope, profile("b"), 40);
         }, scope);
         expect(observed).toEqual([]);
@@ -410,7 +410,7 @@ describe("SQLite session participants", () => {
       const scope = await makeSession("projection-error");
       contribute(scope, profile("a"), 10);
       listSessionEntriesCore({ ...scope, projection: "list" });
-      const database = openOAgentDatabase(scope);
+      const database = openAurotroneAgentDatabase(scope);
       database.db
         .prepare("UPDATE session_participants SET identity_namespace = ?")
         .run('{"type":"profile","extra":true}');
@@ -444,8 +444,8 @@ describe("SQLite session participants", () => {
     async (selected) => {
       const scope = { agentId: "main", env: state.env };
       const sessionKey = "agent:main:target";
-      const database = openOAgentDatabase(scope);
-      runOAgentWriteTransaction((db) => {
+      const database = openAurotroneAgentDatabase(scope);
+      runAurotroneAgentWriteTransaction((db) => {
         for (let index = 0; index < 32; index++) {
           writeSessionEntry(db, `agent:main:sibling-${index}`, {
             sessionId: `sibling-${index}`,
@@ -503,8 +503,8 @@ describe("SQLite session participants", () => {
     }
     contribute(scope, { type: "agent", id: "same-id" }, 40);
     contribute(scope, remote("same-id", "other-workspace"), 40);
-    await closeOAgentDatabasesAsync();
-    closeOAgentDatabasesForTest();
+    await closeAurotroneAgentDatabasesAsync();
+    closeAurotroneAgentDatabasesForTest();
     const records = readParticipants(scope) ?? [];
     expect(records).toHaveLength(4);
     expect(records).toEqual(
@@ -523,7 +523,7 @@ describe("SQLite session participants", () => {
     contribute(scope, remote("second"), 20);
     listSessionParticipantsReadOnly(scope);
     listSessionEntriesCore({ ...scope, projection: "list" });
-    const database = openOAgentDatabase(scope);
+    const database = openAurotroneAgentDatabase(scope);
     await using worker = participantWorker(database, scope);
     const record = (promptedAt: number) =>
       worker.record({ identity: remote("second"), promptedAt });
@@ -571,7 +571,7 @@ describe("SQLite session participants", () => {
       }
       linkEmail("old@example.test", current.id, { env: state.env });
       linkEmail("other@example.test", current.id, { env: state.env });
-      const database = openOAgentDatabase(scope);
+      const database = openAurotroneAgentDatabase(scope);
       {
         await using worker = participantWorker(database, scope);
         const params = { identity: profile(current.id), promptedAt: 40 };
@@ -628,7 +628,7 @@ describe("SQLite session participants", () => {
 
   it("keeps the admission bound, unknown first time, reset history, and deletion ownership", async () => {
     const scope = await makeSession("bounded");
-    const database = openOAgentDatabase(scope);
+    const database = openAurotroneAgentDatabase(scope);
     expect(loadSessionEntry(scope)).toMatchObject({ sessionId: "bounded" });
     database.db.exec("DROP TABLE session_participants");
     expect(loadSessionEntry(scope)).toMatchObject({ sessionId: "bounded" });
@@ -692,14 +692,14 @@ describe("SQLite session participants", () => {
     contribute(first, profile("shared"), 10);
     contribute(first, profile("shared"), 30);
     contribute(second, profile("shared"), 40);
-    const database = openOAgentDatabase(canonical);
+    const database = openAurotroneAgentDatabase(canonical);
     database.db
       .prepare("UPDATE session_participants SET first_prompted_at = NULL WHERE session_key = ?")
       .run(second.sessionKey);
     using reads = trackReads(database, "participants", (sql) =>
       sql.includes('from "session_participants"'),
     );
-    runOAgentWriteTransaction(() => {
+    runAurotroneAgentWriteTransaction(() => {
       for (const keys of [
         [canonical.sessionKey, first.sessionKey, second.sessionKey],
         [first.sessionKey],
@@ -722,8 +722,8 @@ describe("SQLite session participants", () => {
       contribute(targetScope, remote(`profile-${index}`), 20);
     }
     contribute(sourceScope, profile("profile-0"), 30);
-    const source = openOAgentDatabase({ agentId: "source", env: state.env });
-    const target = openOAgentDatabase({ agentId: "main", env: state.env });
+    const source = openAurotroneAgentDatabase({ agentId: "source", env: state.env });
+    const target = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
     for (let attempt = 0; attempt < 2; attempt++) {
       copySessionNodeArtifactsForRepair(
         source,

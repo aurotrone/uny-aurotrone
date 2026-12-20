@@ -1,4 +1,4 @@
-import { createMessageReceiptFromOutboundResults } from "o/plugin-sdk/channel-outbound";
+import { createMessageReceiptFromOutboundResults } from "aurotrone/plugin-sdk/channel-outbound";
 import { afterEach, type MockInstance, vi } from "vitest";
 import type { PluginRuntime } from "../api.js";
 import * as send from "./send.js";

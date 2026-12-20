@@ -1,4 +1,4 @@
-import type { ProviderAuthMethod } from "o/plugin-sdk/plugin-entry";
+import type { ProviderAuthMethod } from "aurotrone/plugin-sdk/plugin-entry";
 import { LLAMA_CPP_SERVER, type LlamaServerIdentity } from "./defaults.js";
 
 export function createLlamaServerAuthMethod(server: LlamaServerIdentity): ProviderAuthMethod {

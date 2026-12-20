@@ -1,9 +1,9 @@
 export const SCHEMA_READER_FLOOR_SQL_FILES = {
-  agent: "src/state/o-agent-schema.sql",
-  state: "src/state/o-state-schema.sql",
+  agent: "src/state/aurotrone-agent-schema.sql",
+  state: "src/state/aurotrone-state-schema.sql",
 };
 
-export const SCHEMA_READER_FLOOR_VERSION_FILE = "src/state/o-schema-versions.ts";
+export const SCHEMA_READER_FLOOR_VERSION_FILE = "src/state/aurotrone-schema-versions.ts";
 
 export const SCHEMA_READER_FLOOR_GUARD_FILES = [
   "src/infra/sqlite-additive-column.ts",
@@ -21,13 +21,13 @@ export const SCHEMA_READER_FLOOR_GUARD_FILES = [
   "src/infra/database-engine/agent-port-floor.ts",
   "src/infra/state-migrations.agent-database-plan.ts",
   "src/state/state-upgrade-databases.ts",
-  "src/state/o-agent-db-metadata.ts",
-  "src/state/o-agent-db-engine.ts",
-  "src/state/o-state-db-engine.ts",
-  "src/state/o-agent-db-metadata-write.ts",
-  "src/state/o-agent-db-schema-helpers.ts",
-  "src/state/o-agent-db-schema.ts",
-  "src/state/o-state-schema-publication.ts",
+  "src/state/aurotrone-agent-db-metadata.ts",
+  "src/state/aurotrone-agent-db-engine.ts",
+  "src/state/aurotrone-state-db-engine.ts",
+  "src/state/aurotrone-agent-db-metadata-write.ts",
+  "src/state/aurotrone-agent-db-schema-helpers.ts",
+  "src/state/aurotrone-agent-db-schema.ts",
+  "src/state/aurotrone-state-schema-publication.ts",
   "scripts/check-schema-reader-floor.mts",
   "scripts/lib/schema-reader-floor.mts",
   "scripts/lib/schema-reader-floor-files.mjs",
@@ -39,33 +39,33 @@ export const SCHEMA_READER_FLOOR_GUARD_FILES = [
 
 export const SCHEMA_READER_FLOOR_ALLOWLIST_FILES = {
   agent: [
-    "src/state/o-agent-db-schema-compatibility.ts",
-    "src/state/o-agent-db-additive-columns.ts",
+    "src/state/aurotrone-agent-db-schema-compatibility.ts",
+    "src/state/aurotrone-agent-db-additive-columns.ts",
   ],
   state: [
-    "src/state/o-state-schema-compatibility.ts",
-    "src/state/o-state-db-additive-columns.ts",
-    "src/state/o-state-db-contract.ts",
+    "src/state/aurotrone-state-schema-compatibility.ts",
+    "src/state/aurotrone-state-db-additive-columns.ts",
+    "src/state/aurotrone-state-db-contract.ts",
   ],
 };
 
 export const SCHEMA_READER_FLOOR_ENGINE_FILES = {
-  agent: "src/state/o-agent-db-engine.ts",
-  state: "src/state/o-state-db-engine.ts",
+  agent: "src/state/aurotrone-agent-db-engine.ts",
+  state: "src/state/aurotrone-state-db-engine.ts",
 };
 
 export const SCHEMA_READER_FLOOR_STEP_FILES = {
   agent: [
-    "src/state/o-schema-versions.ts",
-    "src/state/o-agent-postgres-migrations.ts",
+    "src/state/aurotrone-schema-versions.ts",
+    "src/state/aurotrone-agent-postgres-migrations.ts",
   ],
   state: [],
 };
 
 const SCHEMA_READER_FLOOR_CONTENT_FILES = [
-  "src/state/o-agent-schema-history.ts",
+  "src/state/aurotrone-agent-schema-history.ts",
   "src/infra/database-engine/agent-port-descriptor.ts",
-  "src/state/o-agent-db-session-migrations.ts",
+  "src/state/aurotrone-agent-db-session-migrations.ts",
 ];
 
 export const SCHEMA_READER_FLOOR_PATHS = [

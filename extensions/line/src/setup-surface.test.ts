@@ -1,11 +1,11 @@
-import { createStartAccountContext } from "o/plugin-sdk/channel-test-helpers";
+import { createStartAccountContext } from "aurotrone/plugin-sdk/channel-test-helpers";
 import {
   createPluginSetupWizardConfigure,
   createTestWizardPrompter,
   runSetupWizardConfigure,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
-import type { OConfig, ResolvedLineAccount } from "../api.js";
+import type { AurotroneConfig, ResolvedLineAccount } from "../api.js";
 import { linePlugin } from "./channel.js";
 import { lineGatewayAdapter } from "./gateway.js";
 import { stubLineApiFetch } from "./probe.test-support.js";
@@ -28,7 +28,7 @@ const credentials = (token = "token", secret = "secret") => ({
   channelAccessToken: token,
   channelSecret: secret,
 });
-const lineConfig = (line: NonNullable<OConfig["channels"]>["line"]): OConfig => ({
+const lineConfig = (line: NonNullable<AurotroneConfig["channels"]>["line"]): AurotroneConfig => ({
   channels: { line },
 });
 const identity = { userId: "U123", displayName: "Aurotrone" };

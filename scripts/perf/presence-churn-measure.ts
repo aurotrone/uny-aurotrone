@@ -527,21 +527,21 @@ try {
             }
           : [
               {
-                id: "o-macos",
+                id: "aurotrone-macos",
                 platform: "darwin",
                 mode: "ui",
                 deviceFamily: "Mac",
                 modelIdentifier: "Mac16,9",
               },
               {
-                id: "o-ios",
+                id: "aurotrone-ios",
                 platform: "ios",
                 mode: "ui",
                 deviceFamily: "iPhone",
                 modelIdentifier: "iPhone17,1",
               },
               {
-                id: "o-android",
+                id: "aurotrone-android",
                 platform: "android",
                 mode: "ui",
                 deviceFamily: "Android",
@@ -550,7 +550,7 @@ try {
             ][(index - 2) % 3]
         : undefined;
     const identity = {
-      id: "o-control-ui",
+      id: "aurotrone-control-ui",
       version: "dev",
       platform: "web",
       mode: "webchat",

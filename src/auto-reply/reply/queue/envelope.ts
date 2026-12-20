@@ -151,7 +151,7 @@ export function buildCollectTranscriptInput(
       const block = renderCollectItemPrompt(item, index, sourceText);
       const sourceOffset = offset + 2 + buildCollectItemPrefix(item, index).length;
       const sourceEnd = sourceText.trimEnd().length;
-      for (const mention of message?.["__o"]?.humanMentions ?? []) {
+      for (const mention of message?.["__aurotrone"]?.humanMentions ?? []) {
         if (mention.end <= sourceEnd) {
           mentions.push({
             ...mention,

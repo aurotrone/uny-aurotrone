@@ -1,5 +1,5 @@
-import { streamSimple, type Model } from "o/plugin-sdk/llm";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { streamSimple, type Model } from "aurotrone/plugin-sdk/llm";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { describe, expect, it } from "vitest";
 import { XAI_BASE_URL } from "./model-definitions.js";
 import { resolveFastModeSupport } from "./provider-policy-api.js";

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { CliBackendTurnInterrupt } from "o/plugin-sdk/cli-backend";
+import type { CliBackendTurnInterrupt } from "aurotrone/plugin-sdk/cli-backend";
 import { afterEach, expect, it } from "vitest";
 import {
   collectClaudeCli,
@@ -12,7 +12,7 @@ import {
 } from "./cli-runtime.test-support.js";
 import { executeClaudeCli } from "./cli.runtime.js";
 
-const harness = createCliTestHarness("o-claude-yield-");
+const harness = createCliTestHarness("aurotrone-claude-yield-");
 afterEach(() => harness.cleanup());
 
 const fixture = String.raw`

@@ -1,4 +1,4 @@
-import { runOAgentWriteTransaction } from "../../state/o-agent-db.js";
+import { runAurotroneAgentWriteTransaction } from "../../state/aurotrone-agent-db.js";
 import type { SessionAccessScope } from "./session-accessor.sqlite-contract.js";
 import { replaceSessionEntryInDatabase } from "./session-accessor.sqlite-entry-mutation.js";
 import { prepareSessionIdentityPublication } from "./session-accessor.sqlite-identity.js";
@@ -9,7 +9,7 @@ import type { InternalSessionEntry as SessionEntry } from "./types.js";
 export function replaceSessionEntrySync(scope: SessionAccessScope, entry: SessionEntry): void {
   const resolved = resolveSqliteScope(scope);
   assertCanonicalSessionKeyWrite(resolved.sessionKey, resolved.agentId);
-  const publish = runOAgentWriteTransaction(
+  const publish = runAurotroneAgentWriteTransaction(
     (database) => {
       const { previous, current } = replaceSessionEntryInDatabase(
         database,

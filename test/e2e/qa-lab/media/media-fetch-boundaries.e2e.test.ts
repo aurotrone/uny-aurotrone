@@ -77,7 +77,7 @@ describe("media guarded fetch product boundaries", () => {
   });
 
   it("rejects private targets before the network or media store is reached", async () => {
-    const stateDir = tempDirs.make("o-media-private-fetch-");
+    const stateDir = tempDirs.make("aurotrone-media-private-fetch-");
 
     await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
       const error = await saveRemoteMedia({
@@ -97,7 +97,7 @@ describe("media guarded fetch product boundaries", () => {
   });
 
   it("revalidates redirect targets and strips sensitive cross-origin headers", async () => {
-    const stateDir = tempDirs.make("o-media-safe-redirect-");
+    const stateDir = tempDirs.make("aurotrone-media-safe-redirect-");
     const redirect = (subdir: string, allowedOrigins: string[]) =>
       saveRemoteMedia({
         url: `${sourceOrigin}/redirect`,

@@ -2,13 +2,13 @@ import type {
   AuthorityEvent,
   Channel,
   SignedStatement,
-} from "../../../packages/o-id-protocol/src/index.js";
-import type { GatewayOIdConfig } from "../../config/types.gateway.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
+import type { GatewayAurotroneIdConfig } from "../../config/types.gateway.js";
 import type { AuthorityRefusal } from "./authority-result.js";
-import type { OIdAuthority } from "./authority.js";
+import type { AurotroneIdAuthority } from "./authority.js";
 import type { createPendingUnlinkSender } from "./pending-unlink.js";
 import type { createServiceGatewayKey } from "./service-gateway-key.js";
-import type { OIdStatus } from "./service-status.js";
+import type { AurotroneIdStatus } from "./service-status.js";
 import { pendingUnlinkHosts, type UnlinkPreview } from "./unlink-operations.js";
 
 export type UnlinkResult<Removal = unknown> = {
@@ -30,11 +30,11 @@ const localOnly = () =>
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 export function createServiceUnlink<Removal>(deps: {
-  getConfig: () => GatewayOIdConfig | undefined;
-  getAuthority: () => Promise<OIdAuthority>;
+  getConfig: () => GatewayAurotroneIdConfig | undefined;
+  getAuthority: () => Promise<AurotroneIdAuthority>;
   gatewayKey: ReturnType<typeof createServiceGatewayKey>;
   applyEvents: (events: AuthorityEvent[]) => Promise<Removal | undefined>;
-  restartRemoteAccess: () => Promise<OIdStatus>;
+  restartRemoteAccess: () => Promise<AurotroneIdStatus>;
   enabled: () => boolean;
   log: { info: (message: string) => void; warn: (message: string) => void };
 }) {
@@ -62,7 +62,7 @@ export function createServiceUnlink<Removal>(deps: {
   return {
     resume: (): void => {
       void sendPending().catch((error: unknown) =>
-        deps.log.warn(`o-id: pending unlink failed: ${message(error)}`),
+        deps.log.warn(`aurotrone-id: pending unlink failed: ${message(error)}`),
       );
     },
 

@@ -1,4 +1,4 @@
-import { resolveToolsBySender } from "o/plugin-sdk/channel-policy";
+import { resolveToolsBySender } from "aurotrone/plugin-sdk/channel-policy";
 import { describe, expect, it } from "vitest";
 import { legacyConfigRules, normalizeCompatibilityConfig } from "../doctor-contract-api.js";
 import { resolveFaceTimeConfig, validateFaceTimeConfig } from "../src/config.js";

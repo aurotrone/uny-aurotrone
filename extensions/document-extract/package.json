@@ -5,7 +5,7 @@
   "description": "Aurotrone local document extraction plugin",
   "type": "module",
   "dependencies": {
-    "@aurotrone/pdf": "0.3.4"
+    "auropdf": "0.3.4"
   },
   "devDependencies": {
     "@aurotrone/plugin-sdk": "workspace:*"

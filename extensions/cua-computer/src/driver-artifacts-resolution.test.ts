@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
 import { afterEach, expect, it, vi } from "vitest";
 import pluginManifest from "../package.json" with { type: "json" };
 

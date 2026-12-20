@@ -1,4 +1,4 @@
-export const SYNOLOGY_HOSTED_MEDIA_TOKEN_PARAM_PREFIX = "__o_synology_media_token";
+export const SYNOLOGY_HOSTED_MEDIA_TOKEN_PARAM_PREFIX = "__aurotrone_synology_media_token";
 
 function normalizeExactPath(path: string): string {
   const trimmed = path.trim();

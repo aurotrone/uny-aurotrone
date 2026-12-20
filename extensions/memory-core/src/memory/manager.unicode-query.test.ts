@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/memory-core-host-engine-foundation";
-import { resetPluginStateStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
+import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
 import {
-  closeOAgentDatabasesForTest,
-  closeOStateDatabaseAsync,
-} from "o/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+  closeAurotroneAgentDatabasesForTest,
+  closeAurotroneStateDatabaseAsync,
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { createMemorySearchTool } from "../tools.js";
 import { runInMemoryTestBackgroundContext } from "./background-context.test-support.js";
@@ -19,8 +19,8 @@ const hasTrigram = hasTrigramTokenizerForTests();
 const temporaryRoots = useAutoCleanupTempDirTracker((cleanup) =>
   afterAll(async () => {
     await closeAllMemorySearchManagers();
-    closeOAgentDatabasesForTest();
-    await closeOStateDatabaseAsync();
+    closeAurotroneAgentDatabasesForTest();
+    await closeAurotroneStateDatabaseAsync();
     resetPluginStateStoreForTests();
     cleanup();
   }),
@@ -33,7 +33,7 @@ describe("memory manager Unicode query round trip", () => {
       if (tokenizer === "trigram" && !hasTrigram) {
         context.skip("SQLite does not provide the optional trigram tokenizer");
       }
-      const workspace = temporaryRoots.make("o-memory-unicode-");
+      const workspace = temporaryRoots.make("aurotrone-memory-unicode-");
       const storedText = "München fe\u0301";
       const note = path.join(workspace, "memory", "travel.md");
       await fs.mkdir(path.dirname(note));
@@ -49,7 +49,7 @@ describe("memory manager Unicode query round trip", () => {
           },
         },
         agents: { defaults: { workspace }, entries: { main: {} } },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
       const result = await getMemorySearchManager({
         cfg,
         agentId: "main",

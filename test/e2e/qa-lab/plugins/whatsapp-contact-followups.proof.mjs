@@ -168,7 +168,7 @@ const config = {
   messages: { inbound: { debounceMs: 0, byChannel: { whatsapp: 0 } } },
   plugins: { entries: { whatsapp: { enabled: true } } },
 };
-writeFileSync(root + "/o.json", JSON.stringify(config), { mode: 0o600 });
+writeFileSync(root + "/aurotrone.json", JSON.stringify(config), { mode: 0o600 });
 await new Promise((done) => {
   portProbe.close(done);
 });
@@ -179,7 +179,7 @@ const gw = spawn(
     env: {
       ...process.env,
       AUROTRONE_STATE_DIR: root,
-      AUROTRONE_CONFIG_PATH: root + "/o.json",
+      AUROTRONE_CONFIG_PATH: root + "/aurotrone.json",
       AUROTRONE_GATEWAY_PORT: String(port),
       AUROTRONE_WHATSAPP_WEB_SOCKET_URL: manifest.endpoints.baileysWebSocketUrl,
       AUROTRONE_RUN_NODE_SKIP_DTS_BUILD: "1",

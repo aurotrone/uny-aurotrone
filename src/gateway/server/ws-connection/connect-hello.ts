@@ -22,7 +22,7 @@ import { gatewaySubsystems } from "../../../infra/gateway-subsystems.js";
 import { NODE_MCP_ELICITATION_CAPABILITY } from "../../../infra/node-commands.js";
 import { commitPresence } from "../../../infra/system-presence.js";
 import { getGatewaySuspendAdmissionPhase } from "../../../process/gateway-work-admission.js";
-import { isOIdEnabled } from "../../../shared/o-id-policy.js";
+import { isAurotroneIdEnabled } from "../../../shared/aurotrone-id-policy.js";
 import { hasMultipleResidentSessionSharingIdentities } from "../../../state/user-profile-list.js";
 import {
   resolveRuntimeServiceBuildId,
@@ -50,7 +50,7 @@ import { projectHealthSummary } from "../../health/presentation.js";
 import { getRemoteControlUiIngressContext } from "../../ingress-attribution.js";
 import { ADMIN_SCOPE } from "../../method-scopes.js";
 import { scheduleNodeConnectionNotification } from "../../node-connection-notifications.js";
-import { resolveOIdAuroOrigin } from "../../o-id/auro-origin.js";
+import { resolveAurotroneIdAuroOrigin } from "../../aurotrone-id/auro-origin.js";
 import {
   resolveGatewayOperatorRoleActor,
   resolveOperatorRolePolicy,
@@ -177,9 +177,9 @@ export async function sendGatewayHello(
     ? { origin: ingress.publicOrigin, basePath: controlUiBasePath }
     : resolveControlUiLinkLocation(context.configSnapshot);
   const auroOrigin =
-    context.handler.ingressAttribution.kind === "o-id-tunnel" &&
+    context.handler.ingressAttribution.kind === "aurotrone-id-tunnel" &&
     context.configSnapshot.gateway?.controlUi?.enabled !== false
-      ? resolveOIdAuroOrigin()
+      ? resolveAurotroneIdAuroOrigin()
       : undefined;
   const controlUiBuildSource = context.configSnapshot.gateway?.controlUi?.root
     ? ("configured" as const)
@@ -221,12 +221,12 @@ export async function sendGatewayHello(
     features: projectHelloFeatures(context.helloFeatureCatalogRevision, {
       methods: gatewayMethods.filter(
         (method) =>
-          isOIdEnabled(context.configSnapshot.gateway?.oId) ||
-          !method.startsWith("oId."),
+          isAurotroneIdEnabled(context.configSnapshot.gateway?.aurotroneId) ||
+          !method.startsWith("aurotroneId."),
       ),
-      events: isOIdEnabled(context.configSnapshot.gateway?.oId)
+      events: isAurotroneIdEnabled(context.configSnapshot.gateway?.aurotroneId)
         ? events
-        : events.filter((event) => !event.startsWith("oId.")),
+        : events.filter((event) => !event.startsWith("aurotroneId.")),
       capabilities: [
         GATEWAY_SERVER_CAPS.AGENT_SESSION_ID_CREATE,
         SYSTEM_RUN_EXECUTION_CONTEXT_CAPABILITY,
@@ -280,6 +280,9 @@ export async function sendGatewayHello(
         GATEWAY_SERVER_CAPS.NODE_WORKER_STATUS_WAIT,
         GATEWAY_SERVER_CAPS.NODE_WORKER_REQUESTER_PROCESS_STOP,
         GATEWAY_SERVER_CAPS.NODE_WORKER_SANDBOX_EXEC,
+        ...(activityClient?.presenceDeferred !== undefined
+          ? [GATEWAY_SERVER_CAPS.PRESENCE_ON_DEMAND]
+          : []),
         GATEWAY_SERVER_CAPS.PROFILE_BINDING,
         GATEWAY_SERVER_CAPS.PUBLISHED_MODEL_CATALOG,
         GATEWAY_SERVER_CAPS.SKILL_PLUGIN_CATALOG_NAMES,

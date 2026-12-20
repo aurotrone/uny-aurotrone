@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { encodeOStateWorkerError } from "../state/o-state-worker-error.js";
+import { encodeAurotroneStateWorkerError } from "../state/aurotrone-state-worker-error.js";
 import { classifyRetiredSqliteSnapshotRemovalError } from "./sqlite-lifecycle-errors.js";
 import { deferSqliteSnapshotCleanupAfterRead } from "./sqlite-readonly-location-cleanup.js";
 import { decodeSqliteSnapshotStagingError } from "./sqlite-snapshot-staging-error.js";
@@ -13,7 +13,7 @@ it.each([false, true])(
       syscall: "rmdir",
     });
     const error = retired ? classifyRetiredSqliteSnapshotRemovalError(directory, busy) : busy;
-    const payload = encodeOStateWorkerError(error, { includeOrdinary: true });
+    const payload = encodeAurotroneStateWorkerError(error, { includeOrdinary: true });
     const decoded = decodeSqliteSnapshotStagingError(payload);
     expect(deferSqliteSnapshotCleanupAfterRead(decoded, directory)).toBe(retired);
   },

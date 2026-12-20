@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { configureExecutionDecisionWorkSink } from "../../audit/execution-decision-work.js";
 import type { ExecutionDecisionWork } from "../../audit/execution-decision-work.types.js";
 import { configureExecutionIdentityAdmissionSink } from "../../audit/execution-identity-admission.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { CliBackendPlugin } from "../../plugins/cli-backend.types.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import {
@@ -39,7 +39,7 @@ import {
 
 const auditConfig = {
   logging: { audit: { executionIdentity: true } },
-} satisfies OConfig;
+} satisfies AurotroneConfig;
 
 type AuthorityLoss = "close" | "replace";
 type Producer = "normal" | "side-question";
@@ -240,7 +240,7 @@ describe("CLI context-window ownership", () => {
     setCliRunnerPrepareTestDeps({
       isWorkspaceBootstrapPending: async () => false,
       resolveBootstrapContextForRun: async () => ({ bootstrapFiles: [], contextFiles: [] }),
-      resolveOReferencePaths: async () => ({ docsPath: null, sourcePath: null }),
+      resolveAurotroneReferencePaths: async () => ({ docsPath: null, sourcePath: null }),
       prepareClaudeCliSkillsPlugin: async () => ({ args: [], cleanup: async () => {} }),
       loadManifestModelCatalog: () => [],
     });

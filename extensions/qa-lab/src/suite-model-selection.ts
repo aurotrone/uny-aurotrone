@@ -64,8 +64,8 @@ export async function resolveQaEfficiencyBenchmarkModels(
     let comparable =
       (id === "openai" || id === "codex") && providers[provider]?.auth !== "native-command";
     if (comparable) {
-      const { isQaOCodexRouteComparable } = await import("o/plugin-sdk/qa-runtime");
-      comparable = await isQaOCodexRouteComparable(
+      const { isQaAurotroneCodexRouteComparable } = await import("aurotrone/plugin-sdk/qa-runtime");
+      comparable = await isQaAurotroneCodexRouteComparable(
         { models: { providers } },
         provider,
         model,

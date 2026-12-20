@@ -9,7 +9,7 @@ import { writeFixtureFiles } from "./z0632-fixtures.test-support.js";
 const { createTempDir } = createScriptTestHarness();
 
 function makeRepo(files: Record<string, string>) {
-  const repoRoot = createTempDir("o-test-env-mutations-");
+  const repoRoot = createTempDir("aurotrone-test-env-mutations-");
   writeFixtureFiles(repoRoot, files);
   return repoRoot;
 }
@@ -33,7 +33,7 @@ process.env.NOT_AUROTRONE = "ignored";
     "scripts/mcp-code-mode-gateway-e2e.ts":
       '\nprocess.env.AUROTRONE_CONFIG_PATH = "script-harness";\n',
     "src/agents/auth-profiles/oauth-test-utils.ts": '\nprocess.env.AUROTRONE_AGENT_DIR = "agent";\n',
-    "src/test-utils/o-test-state.ts":
+    "src/test-utils/aurotrone-test-state.ts":
       '\nprocess.env.HOME = "allowed";\ndelete process.env.AUROTRONE_STATE_DIR;\n',
   });
   const report = collectTestEnvMutationReport({ repoRoot });
@@ -45,7 +45,7 @@ process.env.NOT_AUROTRONE = "ignored";
 it("caps active and allowed sections independently", () => {
   const repoRoot = makeRepo({
     "src/z.test.ts": 'vi.stubEnv("HOME", "z");\ndelete process.env.HOME;\n',
-    "src/test-utils/o-test-state.ts":
+    "src/test-utils/aurotrone-test-state.ts":
       'process.env.HOME = "allowed";\ndelete process.env.HOME;\n',
   });
   const report = collectTestEnvMutationReport({ repoRoot });
@@ -54,6 +54,6 @@ it("caps active and allowed sections independently", () => {
   expect(output.match(/^\.\.\. 1 more finding/gmu)).toHaveLength(2);
   expect(output).toContain('- src/z.test.ts (2)\n  L1 HOME vi.stubEnv: vi.stubEnv("HOME", "z");');
   expect(output).toContain(
-    '- src/test-utils/o-test-state.ts (2)\n  L1 HOME assign process.env: process.env.HOME = "allowed";',
+    '- src/test-utils/aurotrone-test-state.ts (2)\n  L1 HOME assign process.env: process.env.HOME = "allowed";',
   );
 });

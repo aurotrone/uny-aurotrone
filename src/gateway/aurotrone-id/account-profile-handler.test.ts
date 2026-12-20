@@ -4,16 +4,16 @@ import type { GatewayRequestHandlerOptions } from "../server-methods/types.js";
 import { createContext } from "../server-plugin-in-process-dispatch.test-support.js";
 import { gatewayConnect } from "../server/client-fixtures.test-support.js";
 import { readStoredAuro } from "./auro-store.js";
-import { linkedAuro, serviceFor } from "./o-id.test-support.js";
-import { createOIdService } from "./service.js";
+import { linkedAuro, serviceFor } from "./aurotrone-id.test-support.js";
+import { createAurotroneIdService } from "./service.js";
 
 const issuer = vi.hoisted(() => ({ nonce: "", invalidNonce: false }));
 vi.mock("./account-sign-in.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("./account-sign-in.js")>();
   return {
     ...actual,
-    createOIdSignIn: () =>
-      actual.createOIdSignIn({
+    createAurotroneIdSignIn: () =>
+      actual.createAurotroneIdSignIn({
         fetchImpl: async (input) => {
           const url =
             typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
@@ -41,7 +41,7 @@ vi.mock("./account-sign-in.js", async (importOriginal) => {
   };
 });
 
-const { oIdHandlers } = await import("../server-methods/o-id.js");
+const { aurotroneIdHandlers } = await import("../server-methods/aurotrone-id.js");
 
 describe("verified account profile RPC boundary", () => {
   it.each([false, true])(
@@ -53,14 +53,14 @@ describe("verified account profile RPC boundary", () => {
       const { service } = serviceFor(auro.authority);
       const call = async (params: Record<string, unknown>) => {
         const respond = vi.fn();
-        await oIdHandlers["oId.authority"]!({
+        await aurotroneIdHandlers["aurotroneId.authority"]!({
           params,
           client: { internal: { isLocalClient: true } },
           context: {
-            oIdService: service,
+            aurotroneIdService: service,
             getRuntimeConfig: () => ({
               gateway: {
-                oId: {
+                aurotroneId: {
                   enabled: true,
                   issuerUrl: "https://issuer.example.test",
                   clientId: "control-ui",
@@ -75,7 +75,7 @@ describe("verified account profile RPC boundary", () => {
       try {
         const begin = await call({
           action: "account_begin",
-          redirectUri: "http://127.0.0.1:18789/o-id/callback",
+          redirectUri: "http://127.0.0.1:18789/aurotrone-id/callback",
         });
         const pending = begin.mock.calls[0]![1] as { authorizationUrl: string; state: string };
         issuer.nonce = new URL(pending.authorizationUrl).searchParams.get("nonce")!;
@@ -115,11 +115,11 @@ it.each([undefined, false])(
     };
     for (const action of ["publish", "submit", "register_invite", "account_begin", "device_mail"]) {
       const respond = vi.fn();
-      await oIdHandlers["oId.authority"]!({
+      await aurotroneIdHandlers["aurotroneId.authority"]!({
         params: { action },
         context: {
-          oIdService: service,
-          getRuntimeConfig: () => ({ gateway: { oId: { enabled } } }),
+          aurotroneIdService: service,
+          getRuntimeConfig: () => ({ gateway: { aurotroneId: { enabled } } }),
         },
         respond,
       } as unknown as GatewayRequestHandlerOptions);
@@ -149,13 +149,13 @@ setupTest(
       loaderDomain: "example.test",
       relayUrl: "https://relay.example.test",
     };
-    const service = createOIdService({
+    const service = createAurotroneIdService({
       getConfig: () => settings,
       getStateDir: () => state.stateDir,
       getGatewayServer: () => undefined,
       log: { warn: vi.fn(), info: vi.fn() },
     });
-    const context = createContext([], () => ({ gateway: { oId: settings } }));
+    const context = createContext([], () => ({ gateway: { aurotroneId: settings } }));
     const local = new AbortController();
     const call = async (
       params: Record<string, unknown>,
@@ -163,8 +163,8 @@ setupTest(
       tunnel = false,
     ) => {
       const respond = vi.fn();
-      const method = "oId.authority";
-      await oIdHandlers[method]!({
+      const method = "aurotroneId.authority";
+      await aurotroneIdHandlers[method]!({
         req: { id: "local", type: "req", method, params },
         params,
         client: {
@@ -172,10 +172,10 @@ setupTest(
           connectionSignal,
           internal: {
             isLocalClient: true,
-            ...(tunnel ? { oIdPeerKey: `iroh:${"a".repeat(64)}` } : {}),
+            ...(tunnel ? { aurotroneIdPeerKey: `iroh:${"a".repeat(64)}` } : {}),
           },
         },
-        context: { ...context, oIdService: service },
+        context: { ...context, aurotroneIdService: service },
         isWebchatConnect: () => false,
         respond,
       });
@@ -186,7 +186,7 @@ setupTest(
       expect((await call(start))[0]).toBe(false);
       const [, pending] = await call({
         action: "account_begin",
-        redirectUri: "http://127.0.0.1:18789/o-id/callback",
+        redirectUri: "http://127.0.0.1:18789/aurotrone-id/callback",
       });
       issuer.nonce = new URL(pending.authorizationUrl).searchParams.get("nonce")!;
       expect(

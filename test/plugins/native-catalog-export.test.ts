@@ -3,7 +3,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../src/config/runtime-snapshot.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import { createPluginServiceCatalogExports } from "../../src/plugins/service-catalog-exports.js";
 import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 import {
@@ -21,7 +21,7 @@ it.each(["claude", "pi"] as const)(
   "grants and reads the exact %s source beyond the first search page",
   async (id) => {
     const source = await createNativeExportFixture(tempDirs.make("catalog-export-"), id);
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { entries: { main: {} } },
       plugins: { entries: { beam: { enabled: true, config: { mirror: { catalogs: [id] } } } } },
     };

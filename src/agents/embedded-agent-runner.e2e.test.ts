@@ -26,17 +26,17 @@ const resolveStoredSessionKeyForSessionIdMock = vi.fn();
 const resolveModelAsyncMock = vi.fn(async (provider: string, modelId: string) =>
   createResolvedEmbeddedRunnerModel(provider, modelId),
 );
-const ensureOModelsJsonMock = vi.fn(async () => ({ wrote: false }));
+const ensureAurotroneModelsJsonMock = vi.fn(async () => ({ wrote: false }));
 const loggerWarnMock = vi.fn();
 let refreshRuntimeAuthOnFirstPromptError = false;
 let setRuntimeConfigSnapshot: typeof import("../config/config.js").setRuntimeConfigSnapshot;
 
-vi.mock("o/plugin-sdk/llm", async () => {
+vi.mock("aurotrone/plugin-sdk/llm", async () => {
   const unexpectedInference = () => {
     throw new Error("Unexpected provider inference outside the mocked embedded attempt");
   };
   return {
-    ...(await vi.importActual<typeof import("o/plugin-sdk/llm")>("o/plugin-sdk/llm")),
+    ...(await vi.importActual<typeof import("aurotrone/plugin-sdk/llm")>("aurotrone/plugin-sdk/llm")),
     complete: unexpectedInference,
     completeSimple: unexpectedInference,
     streamSimple: unexpectedInference,
@@ -106,8 +106,8 @@ const installRunEmbeddedMocks = () => {
     };
   });
   vi.doMock("./models-config.js", () => ({
-    ensureOModelsJson: (...args: Parameters<typeof ensureOModelsJsonMock>) =>
-      ensureOModelsJsonMock(...args),
+    ensureAurotroneModelsJson: (...args: Parameters<typeof ensureAurotroneModelsJsonMock>) =>
+      ensureAurotroneModelsJsonMock(...args),
   }));
 };
 
@@ -142,7 +142,7 @@ beforeAll(async () => {
   runEmbeddedAgent = wrapRunWithTestPreparedAdmission(
     (await import("./embedded-agent-runner/run.js")).runEmbeddedAgent,
   );
-  e2eWorkspace = await createEmbeddedAgentRunnerTestWorkspace("o-embedded-agent-");
+  e2eWorkspace = await createEmbeddedAgentRunnerTestWorkspace("aurotrone-embedded-agent-");
   ({ upsertSessionEntryCore } = await import("../config/sessions/session-accessor.js"));
   ({ resolveAgentRunSessionTarget } = await import("./run-session-target.js"));
   ({ agentDir, workspaceDir } = e2eWorkspace);
@@ -166,8 +166,8 @@ beforeEach(() => {
   resolveModelAsyncMock.mockImplementation(async (provider: string, modelId: string) =>
     createResolvedEmbeddedRunnerModel(provider, modelId),
   );
-  ensureOModelsJsonMock.mockReset();
-  ensureOModelsJsonMock.mockResolvedValue({ wrote: false });
+  ensureAurotroneModelsJsonMock.mockReset();
+  ensureAurotroneModelsJsonMock.mockResolvedValue({ wrote: false });
   loggerWarnMock.mockReset();
   refreshRuntimeAuthOnFirstPromptError = false;
   runEmbeddedAttemptMock.mockImplementation(async () => {
@@ -454,7 +454,7 @@ describe("runEmbeddedAgent", () => {
     await runNativeSession("locked-codex-native-policy", { prompt });
 
     expect(resolveModelAsyncMock).not.toHaveBeenCalled();
-    expect(ensureOModelsJsonMock).toHaveBeenCalledTimes(1);
+    expect(ensureAurotroneModelsJsonMock).toHaveBeenCalledTimes(1);
     const attempt = firstRunEmbeddedAttemptParams();
     expect(attempt).toMatchObject({
       agentHarnessId: "codex",

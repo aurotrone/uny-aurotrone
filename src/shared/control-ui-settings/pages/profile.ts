@@ -8,7 +8,7 @@ export const PROFILE_SETTINGS = defineSettingsPage({
     "profile.displayName": { label: "Display name" },
     "profile.discord": { label: "Discord account" },
     "profile.channelAccounts": { label: "Channel accounts" },
-    "profile.oId": { label: "Aurotrone ID" },
+    "profile.aurotroneId": { label: "Aurotrone ID" },
     "profile.modelAccounts.*": { label: "Saved accounts" },
     "profile.github.mine": { label: "My GitHub" },
     "profile.github.shared": { label: "Shared agent account" },

@@ -2,7 +2,7 @@ import { isPromiseLike } from "@aurotrone/normalization-core/promise-like";
 import type { PluginHookName, PluginHookRegistration } from "./hook-types.js";
 import { isPluginReloadingError } from "./plugin-replacement-retry.js";
 
-export const HOOK_REPLACED: unique symbol = Symbol("o.hookReplaced");
+export const HOOK_REPLACED: unique symbol = Symbol("aurotrone.hookReplaced");
 
 export class HookDispatchSelection<K extends PluginHookName> {
   private readonly replaced = new Set<string>();

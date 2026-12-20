@@ -1,4 +1,4 @@
-import { isIncognitoSessionKey } from "o/plugin-sdk/session-key-runtime";
+import { isIncognitoSessionKey } from "aurotrone/plugin-sdk/session-key-runtime";
 
 export function canResolveScheduledConfiguredMcpCreatorAuthority(params: {
   trigger?: string;

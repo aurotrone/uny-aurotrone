@@ -3,7 +3,7 @@ import {
   createCronRegressionState,
   createDueIsolatedJob,
 } from "../../../test/helpers/cron/service-regression-fixtures.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { unadmittedScheduledOccurrence } from "../scheduled-occurrence.js";
 import { loadCronStore, saveCronStore } from "../store.js";
 import type { CronEvent, CronStoredJob } from "../types.js";
@@ -15,7 +15,7 @@ import { run } from "./ops-run.js";
 const PARENT_KEY = "agent:main:dashboard:parent";
 
 it.each([false, true])("handles a missing parent (command=%s)", async (command) => {
-  await withOTestState({ label: "cron-parent-pause" }, async (fixture) => {
+  await withAurotroneTestState({ label: "cron-parent-pause" }, async (fixture) => {
     const now = Date.now();
     const storePath = fixture.statePath("cron", "jobs.json");
     const job: CronStoredJob = {

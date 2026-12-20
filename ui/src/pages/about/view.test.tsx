@@ -70,13 +70,13 @@ it("renders the identity, links, license, and Aurod's active wave", () => {
     container.querySelectorAll<HTMLAnchorElement>("nav a.settings-row--nav"),
   );
   expect(links.map((link) => link.getAttribute("href"))).toEqual([
-    "https://community.o.ai/",
-    "https://docs.o.ai",
-    "https://docs.o.ai/releases",
-    "https://o.ai",
+    "https://community.aurotrone.ai/",
+    "https://docs.aurotrone.ai",
+    "https://docs.aurotrone.ai/releases",
+    "https://aurotrone.ai",
     "https://github.com/aurotrone/aurotrone",
-    "https://o.ai/discord?from=o-app-community",
-    "https://x.com/o",
+    "https://aurotrone.ai/discord?from=aurotrone-app-community",
+    "https://x.com/aurotrone",
   ]);
   for (const link of links) {
     expect(link.getAttribute("target")).toBe("_blank");

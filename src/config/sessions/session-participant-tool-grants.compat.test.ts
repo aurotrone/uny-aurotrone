@@ -6,7 +6,7 @@ import {
 } from "./session-accessor.js";
 import { useTempSessionsFixture } from "./test-helpers.js";
 
-const fixture = useTempSessionsFixture("o-participant-tool-grants-compat-");
+const fixture = useTempSessionsFixture("aurotrone-participant-tool-grants-compat-");
 
 it("loads and writes a session whose saved entry carries participant tool grants", async () => {
   const scope = { sessionKey: "agent:main:grant-reader", storePath: fixture.storePath() };

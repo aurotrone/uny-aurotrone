@@ -1,1 +1,1 @@
-export { renderQrPngDataUrl } from "o/plugin-sdk/media-runtime";
+export { renderQrPngDataUrl } from "aurotrone/plugin-sdk/media-runtime";

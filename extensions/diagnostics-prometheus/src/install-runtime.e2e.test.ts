@@ -7,10 +7,10 @@ import { promisify } from "node:util";
 import {
   resolveRuntimeWorkerArgv,
   resolveRuntimeWorkerUrl,
-} from "o/plugin-sdk/process-runtime";
-import { resolvePreferredOTmpDir, tempWorkspace } from "o/plugin-sdk/temp-path";
-import { acquireTestPortBlock, stopChildProcess } from "o/plugin-sdk/test-env";
-import { awaitGateBeforeSettlement, withinTest } from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/process-runtime";
+import { resolvePreferredAurotroneTmpDir, tempWorkspace } from "aurotrone/plugin-sdk/temp-path";
+import { acquireTestPortBlock, stopChildProcess } from "aurotrone/plugin-sdk/test-env";
+import { awaitGateBeforeSettlement, withinTest } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, expect, it } from "vitest";
 import manifest from "../package.json" with { type: "json" };
 import { packagingEntrypoints } from "./install-runtime-entrypoints.test-support.mts";
@@ -114,7 +114,7 @@ async function packPlugin(outputDir: string) {
     "--pack-destination",
     outputDir,
   ]);
-  const tarballPath = path.join(outputDir, `o-${pluginId}-${pluginVersion}.tgz`);
+  const tarballPath = path.join(outputDir, `aurotrone-${pluginId}-${pluginVersion}.tgz`);
   const entries = await execFileAsync("tar", ["-tzf", tarballPath], {
     maxBuffer: 2 * 1024 * 1024,
     timeout: 60_000,
@@ -172,8 +172,8 @@ async function waitForGateway(child: ChildProcess, logPath: string, port: number
 
 it("installs trusted Prometheus metrics with scoped HTTP access", async ({ signal }) => {
   const workspace = await tempWorkspace({
-    rootDir: resolvePreferredOTmpDir(),
-    prefix: "o-prometheus-install-",
+    rootDir: resolvePreferredAurotroneTmpDir(),
+    prefix: "aurotrone-prometheus-install-",
   });
   cleanups.push(() => workspace.cleanup());
   const root = workspace.dir;
@@ -224,7 +224,7 @@ it("installs trusted Prometheus metrics with scoped HTTP access", async ({ signa
   await execFileAsync(
     process.execPath,
     [
-      "o.mjs",
+      "aurotrone.mjs",
       "plugins",
       "install",
       `npm:${packageName}@${pluginVersion}`,
@@ -234,7 +234,7 @@ it("installs trusted Prometheus metrics with scoped HTTP access", async ({ signa
   );
 
   const { child: gateway, closeLog } = await spawnLogged(
-    ["o.mjs", "gateway", "run", "--bind", "loopback", "--port", String(gatewayPort)],
+    ["aurotrone.mjs", "gateway", "run", "--bind", "loopback", "--port", String(gatewayPort)],
     gatewayLog,
     env,
   );
@@ -252,7 +252,7 @@ it("installs trusted Prometheus metrics with scoped HTTP access", async ({ signa
   expect(authenticated.status).toBe(200);
   expect(authenticated.headers.get("content-type")).toContain("text/plain");
   expect(await authenticated.text()).toContain(
-    'o_telemetry_exporter_total{exporter="diagnostics-prometheus",reason="configured",signal="metrics",status="started"} 1',
+    'aurotrone_telemetry_exporter_total{exporter="diagnostics-prometheus",reason="configured",signal="metrics",status="started"} 1',
   );
   const restrictedHeaders = {
     "x-forwarded-for": "203.0.113.25",
@@ -284,16 +284,16 @@ it("installs trusted Prometheus metrics with scoped HTTP access", async ({ signa
     expect(response.status).toBe(200);
     const lines = (await response.text())
       .split("\n")
-      .filter((line) => line.startsWith("o_gateway_event_loop_"));
+      .filter((line) => line.startsWith("aurotrone_gateway_event_loop_"));
     const value = (name: string) => {
       const metric = lines.find((line) => line.startsWith(`${name} `));
       return Number(metric?.split(" ").at(-1));
     };
     return {
       lines,
-      count: value("o_gateway_event_loop_delay_max_seconds_count"),
-      sum: value("o_gateway_event_loop_delay_max_seconds_sum"),
-      observed: value("o_gateway_event_loop_observed_seconds_total"),
+      count: value("aurotrone_gateway_event_loop_delay_max_seconds_count"),
+      sum: value("aurotrone_gateway_event_loop_delay_max_seconds_sum"),
+      observed: value("aurotrone_gateway_event_loop_observed_seconds_total"),
     };
   };
   const waitForExportedWindow = async (afterCount: number) => {

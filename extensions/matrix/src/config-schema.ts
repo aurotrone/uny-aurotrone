@@ -11,10 +11,10 @@ import {
   GroupPolicySchema,
   MarkdownConfigSchema,
   MentionPatternsPolicySchema,
-} from "o/plugin-sdk/channel-config-schema";
-import { createChannelConfigUiHints } from "o/plugin-sdk/channel-config-ui-hints";
-import type { ChannelConfigUiHint } from "o/plugin-sdk/channel-core";
-import { buildSecretInputSchema } from "o/plugin-sdk/secret-input";
+} from "aurotrone/plugin-sdk/channel-config-schema";
+import { createChannelConfigUiHints } from "aurotrone/plugin-sdk/channel-config-ui-hints";
+import type { ChannelConfigUiHint } from "aurotrone/plugin-sdk/channel-core";
+import { buildSecretInputSchema } from "aurotrone/plugin-sdk/secret-input";
 import { z } from "zod";
 
 const matrixChannelConfigUiHints = {

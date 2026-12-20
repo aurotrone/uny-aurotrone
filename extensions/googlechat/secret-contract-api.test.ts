@@ -1,4 +1,4 @@
-import { runDirectImportSmoke } from "o/plugin-sdk/test-fixtures";
+import { runDirectImportSmoke } from "aurotrone/plugin-sdk/test-fixtures";
 import { describe, expect, it } from "vitest";
 
 describe("googlechat secret contract import boundary", () => {

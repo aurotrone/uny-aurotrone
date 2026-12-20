@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import type * as UI from "o/plugin-sdk/control-ui";
+import type * as UI from "aurotrone/plugin-sdk/control-ui";
 import { expect, it, onTestFinished, vi } from "vitest";
 import plugin from "./control-ui.js";
 
@@ -174,7 +174,7 @@ it("keeps pairing actions together while respecting the caller's ceiling", async
   click("Pair with code");
   expect(body()).not.toContain("Full role access");
   const dialog = document.querySelector(".mcp-connected-apps__dialog")!;
-  const actions = () => dialog.querySelector("o-modal-actions")!;
+  const actions = () => dialog.querySelector("aurotrone-modal-actions")!;
   const labels = () => [...actions().querySelectorAll("button")].map((node) => node.textContent);
   expect(actions()).not.toBeNull();
   expect(labels()).toEqual(["Cancel", "Create pairing code"]);

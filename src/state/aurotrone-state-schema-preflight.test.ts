@@ -3,21 +3,21 @@ import { trackSqliteStatementExecutions } from "../../test/helpers/sqlite-statem
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { runSqliteReadOperationSync } from "../infra/sqlite-schema-facts.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./o-state-db-contract.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "./o-state-db.js";
-import { inspectStateDatabaseSchema } from "./o-state-schema-preflight.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "./aurotrone-state-db.js";
+import { inspectStateDatabaseSchema } from "./aurotrone-state-schema-preflight.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
 });
 
 it("reuses admitted headers while observing writes and retaining explicit verification", () => {
   const env = { AUROTRONE_STATE_DIR: tempDirs.make("state-header-admission-") };
-  const state = openOStateDatabase({ env });
+  const state = openAurotroneStateDatabase({ env });
   const database = requireNativeSqliteDatabase(state.db);
   const inspect = (verifyCurrentSchemaShape = false) =>
     runSqliteReadOperationSync(database, () =>

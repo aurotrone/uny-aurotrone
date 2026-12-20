@@ -121,9 +121,9 @@ export function toolingDependencyOptions(checkout, consumer, { tsx = false } = {
     const commonDir = realpathSync(common.stdout.trim());
     let requested = process.env.AUROTRONE_PR_TOOLING_ROOT;
     if (!requested) {
-      const config = git(canonical, ["config", "--path", "--get", "o.pr.toolingRoot"]);
+      const config = git(canonical, ["config", "--path", "--get", "aurotrone.pr.toolingRoot"]);
       if (config.status !== 0 && config.status !== 1) {
-        throw new Error("Cannot read o.pr.toolingRoot.");
+        throw new Error("Cannot read aurotrone.pr.toolingRoot.");
       }
       requested = config.stdout.trim();
     }
@@ -346,7 +346,7 @@ export function toolingDependencyOptions(checkout, consumer, { tsx = false } = {
         }
         root = chosen;
         if (requested && !process.env.AUROTRONE_PR_TOOLING_ROOT) {
-          const selected = git(canonical, ["config", "o.pr.toolingRoot", root]);
+          const selected = git(canonical, ["config", "aurotrone.pr.toolingRoot", root]);
           if (selected.status !== 0) {
             console.error(
               `Warning: matching tooling is ready, but its selection was not saved: ${selected.stderr}`,

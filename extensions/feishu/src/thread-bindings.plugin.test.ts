@@ -3,16 +3,16 @@ import {
   createEmptyPluginRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "o/plugin-sdk/channel-test-helpers";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   getSessionBindingService,
   resolveRuntimeConversationBindingRoute,
-} from "o/plugin-sdk/conversation-binding-runtime";
-import { resolvePluginConversationBindingApproval } from "o/plugin-sdk/conversation-runtime";
-import { createInteractiveConversationBindingHelpers } from "o/plugin-sdk/plugin-runtime";
-import { resolveAgentRoute } from "o/plugin-sdk/routing";
-import { withStateDirEnv } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/conversation-binding-runtime";
+import { resolvePluginConversationBindingApproval } from "aurotrone/plugin-sdk/conversation-runtime";
+import { createInteractiveConversationBindingHelpers } from "aurotrone/plugin-sdk/plugin-runtime";
+import { resolveAgentRoute } from "aurotrone/plugin-sdk/routing";
+import { withStateDirEnv } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { createFeishuThreadBindingManager } from "./thread-bindings.js";
 
@@ -29,7 +29,7 @@ it("approves, routes, and detaches an opaque Feishu plugin target without invent
     const cfg = {
       agents: { entries: { alpha: {}, beta: {} } },
       bindings: [{ agentId: "alpha", match: { channel: "feishu" } }],
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const manager = createFeishuThreadBindingManager({ cfg, accountId: "default" });
     const owner = { pluginId: "fixture-runtime", pluginRoot: tempRoot };
     const conversation = {

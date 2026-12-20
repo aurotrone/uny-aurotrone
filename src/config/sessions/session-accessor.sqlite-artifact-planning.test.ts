@@ -10,19 +10,19 @@ import { SQLITE_BYTE_PAGE_ROWS } from "../../infra/sqlite-byte-page.js";
 import { runSqliteDeferredTransactionSync } from "../../infra/sqlite-transaction.js";
 import { beginSessionEffect } from "../../sessions/session-controller.lifecycle.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-  type OAgentDatabase,
-} from "../../state/o-agent-db.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
-import { SQLITE_SESSION_WRITER_QUEUES } from "../../state/o-agent-write-admission-state.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+  type AurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { SQLITE_SESSION_WRITER_QUEUES } from "../../state/aurotrone-agent-write-admission-state.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { cleanupSessionLifecycleArtifactsCore } from "./session-accessor.sqlite-artifact-cleanup.js";
 import { writeSessionEntry as writeRow } from "./session-accessor.sqlite-entry-store.js";
 import { loadSessionEntryReadOnly as readEntry } from "./session-accessor.sqlite-entry.js";
@@ -35,8 +35,8 @@ import { promptReport } from "./system-prompt-report.test-support.js";
 import { prepareColdTranscriptPayload, prepareTranscriptPayload } from "./transcript-payload.js";
 import type { SessionEntry } from "./types.js";
 
-let state: OTestState;
-let database: OAgentDatabase;
+let state: AurotroneTestState;
+let database: AurotroneAgentDatabase;
 let storePath: string;
 let options: { agentId: string; path: string; env: NodeJS.ProcessEnv };
 const sessionKey = "agent:main:artifact-plan-victim";
@@ -51,12 +51,12 @@ const cleanupInput = () => ({
 });
 const planInput = () => ({ ...cleanupInput(), archiveDirectory: state.sessionsDir() });
 const writeEntry = (key: string, value: SessionEntry) =>
-  runOAgentWriteTransaction((db) => writeRow(db, key, value), options);
+  runAurotroneAgentWriteTransaction((db) => writeRow(db, key, value), options);
 
 beforeEach(async () => {
-  state = await createOTestState({ prefix: "artifact-planning-", layout: "state-only" });
+  state = await createAurotroneTestState({ prefix: "artifact-planning-", layout: "state-only" });
   storePath = path.join(state.sessionsDir(), "sessions.json");
-  database = openOAgentDatabase({ agentId: "main", env: state.env });
+  database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
   options = { agentId: "main", path: database.path, env: state.env };
   writeEntry(sessionKey, entry);
   await replaceTranscriptEvents({ storePath, sessionKey, sessionId }, [event]);
@@ -64,7 +64,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   vi.restoreAllMocks();
-  await closeOAgentDatabasesAsync();
+  await closeAurotroneAgentDatabasesAsync();
   await state.cleanup();
 });
 
@@ -141,7 +141,7 @@ it("skips unused candidate reads and observes a later matching entry", () => {
 
 it("keeps every matching session when cleanup exceeds one page of keys", () => {
   const keys = Array.from({ length: SQLITE_BYTE_PAGE_ROWS + 1 }, (_, i) => `agent:main:bulk-${i}`);
-  runOAgentWriteTransaction((transaction) => {
+  runAurotroneAgentWriteTransaction((transaction) => {
     for (const [index, key] of keys.entries()) {
       writeRow(transaction, key, { sessionId: `bulk-${index}`, updatedAt: 1 });
     }
@@ -182,7 +182,7 @@ it("hydrates only old scoped candidates while protecting out-of-scope history re
     ...survivorReferences,
     delivery: { kind: "none" as const },
   };
-  runOAgentWriteTransaction((transaction) => {
+  runAurotroneAgentWriteTransaction((transaction) => {
     writeRow(transaction, sessionKey, expectedEntry);
     for (const [key, id, updatedAt, references] of [
       ["agent:main:survivor", "survivor", 1, survivorReferences],
@@ -250,7 +250,7 @@ it.each(["admitted", "revoked", "referenced"] as const)(
       (error: unknown) => ({ error }),
     );
     let admission: Awaited<ReturnType<typeof beginSessionEffect>> | undefined;
-    let closing: ReturnType<typeof closeOAgentDatabaseByPathAsync> | undefined;
+    let closing: ReturnType<typeof closeAurotroneAgentDatabaseByPathAsync> | undefined;
     let following: Promise<void> | undefined;
     try {
       await awaitGateBeforeSettlement(
@@ -265,7 +265,7 @@ it.each(["admitted", "revoked", "referenced"] as const)(
           assertAllowed: () => {},
         });
       } else if (outcome === "revoked") {
-        closing = closeOAgentDatabaseByPathAsync(options.path);
+        closing = closeAurotroneAgentDatabaseByPathAsync(options.path);
       } else if (outcome === "referenced") {
         writeEntry("agent:main:survivor", {
           sessionId: "survivor",
@@ -323,7 +323,7 @@ it.each(["admitted", "revoked", "referenced"] as const)(
 
 it("leaves a missing lifecycle store absent", async () => {
   const absent = { agentId: "missing", env: state.env };
-  const databasePath = resolveOAgentSqlitePath(absent);
+  const databasePath = resolveAurotroneAgentSqlitePath(absent);
   expect(fs.existsSync(databasePath)).toBe(false);
   await expect(
     cleanupSessionLifecycleArtifactsCore({
@@ -346,7 +346,7 @@ it("pages orphan marker reads while protecting fresh and retained history", () =
     { length: 129 },
     (_, index) => `history-${String(index).padStart(3, "0")}`,
   );
-  runOAgentWriteTransaction((transaction) => {
+  runAurotroneAgentWriteTransaction((transaction) => {
     writeRow(transaction, sessionKey, { ...entry, previousSessionId: ids.at(-2) });
     const window = transaction.db.prepare(
       "INSERT INTO session_windows (session_id, session_key, created_at, updated_at) VALUES (?, ?, 1, 1)",
@@ -429,7 +429,7 @@ it("pages orphan marker reads while protecting fresh and retained history", () =
   ) =>
     registerFunction(name, { ...functionOptions, varargs: true }, (...args: unknown[]) => {
       const value = fn(...args);
-      if (name === "o_transcript_payload_decode" && typeof value === "string") {
+      if (name === "aurotrone_transcript_payload_decode" && typeof value === "string") {
         largestDecodedBodyBytes = Math.max(largestDecodedBodyBytes, Buffer.byteLength(value));
       }
       return value as never;
@@ -453,7 +453,7 @@ it("pages orphan marker reads while protecting fresh and retained history", () =
     expect(reads.counts.transcriptSelection).toBe(2);
     expect(largestDecodedBodyBytes).toBeLessThan(1_024);
 
-    runOAgentWriteTransaction((transaction) => {
+    runAurotroneAgentWriteTransaction((transaction) => {
       transaction.db
         .prepare(
           "INSERT INTO transcript_events (session_id, seq, event_json, created_at) VALUES (?, 1, ?, ?)",

@@ -48,7 +48,7 @@ const suite = createControlUiE2eSuite({
 });
 suite.define(() => {
   it.each([
-    ["Linear", "ch_QG9wZW5jbGF3L2xpbmVhcg", "/ui/plugins/o/linear", false],
+    ["Linear", "ch_QG9wZW5jbGF3L2xpbmVhcg", "/ui/plugins/aurotrone/linear", false],
     ["Matrix", "ch_bWF0cml4", "/ui/plugins/ch_bWF0cml4", true],
   ] as const)("reloads %s catalog links from %s", async (name, id, pathname, inferMount) => {
     await suite.withPage(
@@ -92,7 +92,7 @@ suite.define(() => {
         await page.goto(origin + "/ui/plugins/" + id + "?probe=1#catalog");
         if (inferMount) {
           await page.waitForFunction(
-            () => window.oControlUi?.snapshot().routeReady === true,
+            () => window.aurotroneControlUi?.snapshot().routeReady === true,
           );
           expect(
             await page.evaluate(

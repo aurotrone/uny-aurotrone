@@ -29,9 +29,9 @@ import type { AgentEventRuntimePayload } from "../infra/agent-events.js";
 import { getAgentRunContext } from "../infra/agent-run-registry.js";
 import { captureAgentRunTerminalPersistence } from "../infra/agent-run-terminal-writes.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import {
   createAgentEventTestHarness,
   type AgentEventTestHarnessOptions,
@@ -46,9 +46,9 @@ import { createSyntheticPluginRuntimeClient } from "./server-plugin-runtime-clie
 import { createSessionLifecyclePersistenceOwner } from "./session-lifecycle-persistence-owner.js";
 import { persistGatewaySessionLifecycleEvent } from "./session-lifecycle-state.js";
 
-let state: OTestState;
+let state: AurotroneTestState;
 beforeAll(async () => {
-  state = await createOTestState({ scenario: "minimal", label: "lifecycle-source" });
+  state = await createAurotroneTestState({ scenario: "minimal", label: "lifecycle-source" });
 });
 afterAll(async () => state?.cleanup());
 beforeEach(async () => {

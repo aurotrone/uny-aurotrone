@@ -2,11 +2,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
 import { captureEnv, setTestEnvValue } from "../test-utils/env.js";
 import {
   detectLegacyWorkspaceState,
@@ -17,8 +17,8 @@ export function useWorkspaceMigrationTestFixture() {
   let envSnapshot: ReturnType<typeof captureEnv> | undefined;
   const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
     afterEach(async () => {
-      await closeOStateDatabaseAsync();
-      closeOStateDatabaseForTest();
+      await closeAurotroneStateDatabaseAsync();
+      closeAurotroneStateDatabaseForTest();
       envSnapshot?.restore();
       envSnapshot = undefined;
       cleanup();
@@ -26,7 +26,7 @@ export function useWorkspaceMigrationTestFixture() {
   });
 
   function setup() {
-    const homeDir = tempDirs.make("o-workspace-migration-home-");
+    const homeDir = tempDirs.make("aurotrone-workspace-migration-home-");
     const stateDir = path.join(homeDir, ".aurotrone");
     const workspaceDir = path.join(homeDir, "workspace");
     fs.mkdirSync(workspaceDir, { recursive: true });
@@ -35,7 +35,7 @@ export function useWorkspaceMigrationTestFixture() {
     setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
     const cfg = {
       agents: { defaults: { workspace: workspaceDir } },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     return {
       cfg,
       env: { ...process.env, HOME: homeDir, AUROTRONE_STATE_DIR: stateDir },
@@ -46,7 +46,7 @@ export function useWorkspaceMigrationTestFixture() {
   }
 
   function detect(context: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     env: NodeJS.ProcessEnv;
     homeDir: string;
     stateDir: string;

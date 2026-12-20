@@ -63,7 +63,7 @@ suite.define(() => {
               content: summary,
               timestamp: 2,
               customType: "run-failed-before-reply",
-              oRunError: { runId: "failed-example-run", summary },
+              aurotroneRunError: { runId: "failed-example-run", summary },
             },
           ],
           featureMethods: [
@@ -81,7 +81,7 @@ suite.define(() => {
             },
           },
         });
-        await page.route("**/__o__/plugins/control-ui/ui-fixture/*/index.js", (route) =>
+        await page.route("**/__aurotrone__/plugins/control-ui/ui-fixture/*/index.js", (route) =>
           route.fulfill({ status: 200, contentType: "text/javascript", body: plugin }),
         );
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, sessionKey));

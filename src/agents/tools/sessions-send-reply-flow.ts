@@ -3,7 +3,7 @@ import { isGatewayProtocolResponseError } from "../../../packages/gateway-client
 import { getRuntimeConfig } from "../../config/config.js";
 import { runWithoutOwnedSessionTranscriptWrites } from "../../config/sessions/transcript-write-context-store.js";
 import type { SessionAcpMeta, SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveGatewaySessionStoreTargetInWorker } from "../../gateway/session-utils-store-worker.js";
 import type { GatewaySessionStoreTargetWithStore } from "../../gateway/session-utils-store.types.js";
 import { formatErrorMessage } from "../../infra/errors.js";
@@ -296,7 +296,7 @@ export async function finishSessionsSendReply(params: {
   requesterTurnRunId?: string;
   replyContext: SessionsSendReplyContext;
   targetSession: GatewaySessionStoreTargetWithStore;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   requesterAgentId: string;
   workerMessageOwner?: string;
   promptedAt: number;

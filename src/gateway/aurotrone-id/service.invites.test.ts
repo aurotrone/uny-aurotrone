@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { bytesToBase64url } from "../../../packages/o-id-protocol/src/index.js";
+import { bytesToBase64url } from "../../../packages/aurotrone-id-protocol/src/index.js";
 import { applyMailboxMessage } from "./mailbox-reader.js";
 import {
   linkedAuro,
@@ -7,7 +7,7 @@ import {
   redemptionMail,
   serviceFor,
   type LinkedAuro,
-} from "./o-id.test-support.js";
+} from "./aurotrone-id.test-support.js";
 
 async function redeem(auro: LinkedAuro, invite: Awaited<ReturnType<typeof ownerInvite>>) {
   const mail = await redemptionMail({

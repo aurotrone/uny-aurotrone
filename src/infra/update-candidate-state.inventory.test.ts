@@ -5,13 +5,13 @@ import { expectBytesEqual } from "../../test/helpers/file-snapshots.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { resolveCronStoreSelectionInDatabase } from "../cron/store/paths.js";
 import { runCommandBuffered } from "../process/exec.js";
-import { AGENT_FTS_SCHEMAS } from "../state/o-agent-fts-schema.js";
-import { closeOStateDatabaseByPath } from "../state/o-state-db-cache.js";
+import { AGENT_FTS_SCHEMAS } from "../state/aurotrone-agent-fts-schema.js";
+import { closeAurotroneStateDatabaseByPath } from "../state/aurotrone-state-db-cache.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { withStateMigrationBackupForTest } from "../state/o-state-schema.test-support.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { withStateMigrationBackupForTest } from "../state/aurotrone-state-schema.test-support.js";
 import { openNodeSqliteDatabase } from "./node-sqlite.js";
 import { runtimeProcessEntrypoints } from "./runtime-process-entrypoints.js";
 import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "./runtime-worker-url.js";
@@ -47,14 +47,14 @@ async function resizeFile(file: string, size: number, flag: "w" | "a") {
 
 describe("snapshot inventory", () => {
   const dirs = useAutoCleanupTempDirTracker(afterEach);
-  afterEach(() => closeOStateDatabaseForTest());
+  afterEach(() => closeAurotroneStateDatabaseForTest());
 
   it("queues retained custom shared-state roots for exact capture with plugins disabled", async () => {
     const root = dirs.make("candidate-shared-roots-");
     const stateDir = path.join(root, "selected");
     const external = path.join(root, "external");
     for (const parent of [path.join(stateDir, "voice-calls"), external]) {
-      const file = path.join(parent, "state", "o.sqlite");
+      const file = path.join(parent, "state", "aurotrone.sqlite");
       await fs.mkdir(path.dirname(file), { recursive: true });
       await fs.writeFile(file, "");
     }
@@ -74,13 +74,13 @@ describe("snapshot inventory", () => {
       },
       { includeUnconfiguredAgents: false },
     );
-    const shared = path.join(stateDir, "state", "o.sqlite");
+    const shared = path.join(stateDir, "state", "aurotrone.sqlite");
     expect(discovered.get(shared)).toEqual({ spellings: [shared], owners: [{ role: "global" }] });
     for (const parent of [path.join(stateDir, "voice-calls"), external]) {
-      const file = path.join(parent, "state", "o.sqlite");
+      const file = path.join(parent, "state", "aurotrone.sqlite");
       expect(discovered.get(file)).toEqual({ spellings: [file] });
     }
-    expect(discovered.has(path.join(root, "retained-calls", "state", "o.sqlite"))).toBe(
+    expect(discovered.has(path.join(root, "retained-calls", "state", "aurotrone.sqlite"))).toBe(
       false,
     );
   });
@@ -119,9 +119,9 @@ describe("snapshot inventory", () => {
       await fs.symlink(initial.directory, locator, "junction");
     }
     const env = { HOME: root, AUROTRONE_STATE_DIR: stateDir, AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" };
-    const shared = path.join(stateDir, "state", "o.sqlite");
+    const shared = path.join(stateDir, "state", "aurotrone.sqlite");
     const setRecord = (installPath: string) => {
-      const db = openOStateDatabase({ env }).db;
+      const db = openAurotroneStateDatabase({ env }).db;
       db.prepare(
         "INSERT INTO config_machine_state (state_key, value_json, updated_at_ms) VALUES (?, ?, 1) ON CONFLICT(state_key) DO UPDATE SET value_json = excluded.value_json",
       ).run(
@@ -135,7 +135,7 @@ describe("snapshot inventory", () => {
           },
         }),
       );
-      closeOStateDatabaseByPath(shared);
+      closeAurotroneStateDatabaseByPath(shared);
     };
     setRecord(change === "locator symlink" ? locator : initial.directory);
     let databaseInventory: string[] = [];
@@ -234,13 +234,13 @@ describe("snapshot inventory", () => {
         "PRAGMA user_version = 3; CREATE TABLE evidence(value BLOB); INSERT INTO evidence VALUES (zeroblob(16777216));",
       );
       agentDb.close();
-      const registry = openOStateDatabase({ env }).db;
+      const registry = openAurotroneStateDatabase({ env }).db;
       registry
         .prepare(
           "INSERT INTO agent_databases (agent_id, path, schema_version, last_seen_at) VALUES (?, ?, 3, 0)",
         )
         .run("late", external);
-      closeOStateDatabaseByPath(shared);
+      closeAurotroneStateDatabaseByPath(shared);
       largerCopyPath = path.join(
         resolveUpdateCandidateStatePath(stateDir, targetStateDir, path.dirname(external)),
         path.basename(external),
@@ -281,7 +281,7 @@ describe("snapshot inventory", () => {
 describe("snapshot legacy cron identity", () => {
   const dirs = useAutoCleanupTempDirTracker(afterEach);
   afterEach(() => {
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     vi.unstubAllEnvs();
   });
 
@@ -294,8 +294,8 @@ describe("snapshot legacy cron identity", () => {
       const stateDir = path.join(root, "source");
       const targetStateDir = path.join(root, "rehearsal");
       const env = { AUROTRONE_STATE_DIR: stateDir };
-      const source = openOStateDatabase({ env }).path;
-      closeOStateDatabaseForTest();
+      const source = openAurotroneStateDatabase({ env }).path;
+      closeAurotroneStateDatabaseForTest();
       const configDir = path.join(root, "config");
       const storeKey = path.join(
         selector === "moved"
@@ -352,7 +352,7 @@ describe("snapshot legacy cron identity", () => {
       const copiedEnv = { AUROTRONE_STATE_DIR: targetStateDir };
       const selection = await withStateMigrationBackupForTest({ env: copiedEnv }, () =>
         resolveCronStoreSelectionInDatabase(
-          openOStateDatabase({ env: copiedEnv }).db,
+          openAurotroneStateDatabase({ env: copiedEnv }).db,
           undefined,
           copiedEnv,
         ),
@@ -367,7 +367,7 @@ describe("snapshot execution approvals", () => {
   const dirs = useAutoCleanupTempDirTracker((cleanup) => {
     afterEach(() => {
       vi.restoreAllMocks();
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       cleanup();
     });
   });
@@ -399,10 +399,10 @@ describe("snapshot execution approvals", () => {
         defaults: { security: "deny" as const },
         agents: {},
       };
-      const db = openOStateDatabase({ env }).db;
+      const db = openAurotroneStateDatabase({ env }).db;
       writeExecApprovalsConfigRow({ db, file: canonical });
       const canonicalBefore = readExecApprovalsConfigRow(db)?.raw_json;
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       const sourcePath = path.join(source, `exec-approvals.json${suffix}`);
       const raw = JSON.stringify({ version: 1, defaults: { security: "full" }, agents: {} });
       await fs.writeFile(sourcePath, raw);
@@ -418,7 +418,7 @@ describe("snapshot execution approvals", () => {
       expect(result.warnings.join(" ")).toContain("Conflicting legacy exec approvals remain");
       expect(result.changes).toEqual([]);
       expect(await fs.readFile(sourcePath, "utf8")).toBe(raw);
-      expect(readExecApprovalsConfigRow(openOStateDatabase({ env }).db)?.raw_json).toBe(
+      expect(readExecApprovalsConfigRow(openAurotroneStateDatabase({ env }).db)?.raw_json).toBe(
         canonicalBefore,
       );
     },
@@ -461,11 +461,11 @@ describe("snapshot execution approvals", () => {
         expect(imported.warnings).toEqual([]);
         expect(imported.changes.length).toBeGreaterThan(0);
         writeExecApprovalsConfigRow({
-          db: openOStateDatabase({ env }).db,
+          db: openAurotroneStateDatabase({ env }).db,
           file: { version: 1, defaults: { security: "deny" }, agents: {} },
         });
       }
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       if (!interrupted) {
         await fs.writeFile(sourcePath, raw);
       }
@@ -504,7 +504,7 @@ describe("snapshot FTS integrity", () => {
     const root = tempDirs.make("candidate-fts-");
     const stateDir = path.join(root, "source");
     const targetStateDir = path.join(root, "rehearsal");
-    const relative = path.join("agents", "main", "agent", "o-agent.sqlite");
+    const relative = path.join("agents", "main", "agent", "aurotrone-agent.sqlite");
     const source = path.join(stateDir, relative);
     await fs.mkdir(path.dirname(source), { recursive: true });
     await fs.mkdir(targetStateDir);

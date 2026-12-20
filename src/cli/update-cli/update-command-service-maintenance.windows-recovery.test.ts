@@ -93,7 +93,7 @@ it.each([
         });
         expect(String(failure)).toContain("Rerun aurotrone update");
         expect(String(failure)).not.toContain("Config migration has not started");
-        expect(String(failure)).toContain("npm i -g 'o@<target>' --allow-scripts=aurotrone");
+        expect(String(failure)).toContain("npm i -g 'aurotrone@<target>' --allow-scripts=aurotrone");
         expect(String(failure)).toContain("aurotrone doctor --fix");
         expect(String(failure)).toContain("aurotrone gateway restart");
       } else {

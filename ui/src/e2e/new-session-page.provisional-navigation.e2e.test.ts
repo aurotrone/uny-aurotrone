@@ -35,14 +35,14 @@ suite.define(() => {
       await expect
         .poll(() => page.locator(".chat-thread").textContent())
         .toContain("private pending draft");
-      const display = await page.locator("o-chat-page").evaluateHandle((element) => {
+      const display = await page.locator("aurotrone-chat-page").evaluateHandle((element) => {
         let mountedPane = false;
         const observer = new MutationObserver((changes) => {
           for (const change of changes) {
             for (const node of change.addedNodes) {
               if (
                 node instanceof Element &&
-                (node.matches("o-chat-pane") || node.querySelector("o-chat-pane"))
+                (node.matches("aurotrone-chat-pane") || node.querySelector("aurotrone-chat-pane"))
               ) {
                 mountedPane = true;
               }
@@ -65,18 +65,18 @@ suite.define(() => {
       );
       const observed = await display.evaluate((value) => value.read());
       expect(observed.mountedPane).toBe(false);
-      expect(await page.locator("o-chat-pane").count()).toBe(0);
+      expect(await page.locator("aurotrone-chat-pane").count()).toBe(0);
       expect(observed.text).not.toContain("private pending draft");
       expect(await gateway.getRequests("chat.startup")).toHaveLength(0);
       expect(await gateway.getRequests("sessions.messages.subscribe")).toHaveLength(0);
       const settings = await page.evaluate(() =>
         Object.keys(localStorage)
-          .filter((key) => key.startsWith("o.control.settings.v1"))
+          .filter((key) => key.startsWith("aurotrone.control.settings.v1"))
           .map((key) => localStorage.getItem(key)),
       );
       expect(settings.join("\n")).not.toContain(params.key);
       releaseRoute();
-      await expect.poll(() => page.locator("o-about-page").count()).toBe(1);
+      await expect.poll(() => page.locator("aurotrone-about-page").count()).toBe(1);
       const targetUrl = page.url();
       await gateway.resolveDeferred("sessions.create", {
         key: params.key,
@@ -87,7 +87,7 @@ suite.define(() => {
       expect(narration.params).toMatchObject({ key: params.key, mode: "narration" });
       expect(page.url()).toBe(targetUrl);
       expect((await display.evaluate((value) => value.read())).mountedPane).toBe(false);
-      expect(await page.locator("o-chat-pane").count()).toBe(0);
+      expect(await page.locator("aurotrone-chat-pane").count()).toBe(0);
       await display.evaluate((value) => value.stop());
       expect(await gateway.getRequests("chat.startup")).toHaveLength(0);
       expect(await gateway.getRequests("sessions.messages.subscribe")).toHaveLength(1);

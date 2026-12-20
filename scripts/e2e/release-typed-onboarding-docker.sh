@@ -11,13 +11,13 @@ source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
 source "$ROOT_DIR/scripts/e2e/lib/prepublish-plugin-registry.sh"
 source "$ROOT_DIR/scripts/lib/frozen-target-compat.sh"
 
-o_resolve_frozen_typed_onboarding_contract "$TARGET_ROOT_DIR" "$ROOT_DIR"
+aurotrone_resolve_frozen_typed_onboarding_contract "$TARGET_ROOT_DIR" "$ROOT_DIR"
 SCENARIO_PATH="$AUROTRONE_FROZEN_TARGET_TYPED_ONBOARDING_SCENARIO_PATH"
 ONBOARD_ASSERTIONS="$AUROTRONE_FROZEN_TARGET_TYPED_ONBOARDING_ASSERTIONS_PATH"
 ONBOARD_ASSERTION_FILES="$AUROTRONE_FROZEN_TARGET_TYPED_ONBOARDING_ASSERTION_FILES_PATH"
 ONBOARD_MOCK_OPENAI_CONFIG="$AUROTRONE_FROZEN_TARGET_TYPED_ONBOARDING_MOCK_CONFIG_PATH"
 
-IMAGE_NAME="$(docker_e2e_resolve_image "o-release-typed-onboarding-e2e" AUROTRONE_RELEASE_TYPED_ONBOARDING_E2E_IMAGE)"
+IMAGE_NAME="$(docker_e2e_resolve_image "aurotrone-release-typed-onboarding-e2e" AUROTRONE_RELEASE_TYPED_ONBOARDING_E2E_IMAGE)"
 SKIP_BUILD="${AUROTRONE_RELEASE_TYPED_ONBOARDING_E2E_SKIP_BUILD:-0}"
 AUTO_PREPUBLISH_PLUGIN_REGISTRY_ROOT=""
 run_log=""
@@ -36,7 +36,7 @@ PACKAGE_TGZ="$(docker_e2e_prepare_package_tgz release-typed-onboarding "${AUROTR
 if [ -z "${AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR:-}" ] && [ -z "${AUROTRONE_CURRENT_PACKAGE_TGZ:-}" ]; then
 
   AUTO_PREPUBLISH_PLUGIN_REGISTRY_ROOT="$(
-    mktemp -d "${TMPDIR:-/tmp}/o-typed-onboarding-plugin-registry.XXXXXX"
+    mktemp -d "${TMPDIR:-/tmp}/aurotrone-typed-onboarding-plugin-registry.XXXXXX"
   )"
   AUROTRONE_DOCKER_ALL_LANES=release-typed-onboarding \
     AUROTRONE_DOCKER_ALL_LOG_DIR="$AUTO_PREPUBLISH_PLUGIN_REGISTRY_ROOT" \

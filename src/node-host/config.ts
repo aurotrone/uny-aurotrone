@@ -4,7 +4,7 @@ import path from "node:path";
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
 import { resolveStateDir } from "../config/paths.js";
 import { logInfo } from "../logger.js";
-import { executeExistingOStateRead } from "../state/o-state-db-readonly.js";
+import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
 import {
   normalizeGatewayConfig,
   normalizeNodeHostCommands,
@@ -13,7 +13,7 @@ import {
   type NodeHostGatewayConfig,
 } from "./config-shared.js";
 import { NodeWorkerJournalWorker } from "./node-worker-journal-worker.js";
-import type { SavedNodeHostOIdTarget } from "./o-id-target.js";
+import type { SavedNodeHostAurotroneIdTarget } from "./aurotrone-id-target.js";
 
 export type { NodeHostConfig, NodeHostGatewayConfig } from "./config-shared.js";
 
@@ -51,7 +51,7 @@ export async function loadNodeHostConfig(
 ): Promise<NodeHostConfig | null> {
   const selectedEnv = { ...env, AUROTRONE_STATE_DIR: resolveStateDir(env) };
   assertNodeHostLegacyStateMigrated(selectedEnv);
-  const reply = await executeExistingOStateRead(
+  const reply = await executeExistingAurotroneStateRead(
     { env: selectedEnv },
     {
       type: NODE_HOST_CONFIG_KEY,
@@ -118,17 +118,17 @@ export async function configureNodeHost(params: {
   return config;
 }
 
-export async function refreshNodeHostOIdTarget(params: {
+export async function refreshNodeHostAurotroneIdTarget(params: {
   nodeId: string;
-  expected: SavedNodeHostOIdTarget;
-  target: SavedNodeHostOIdTarget;
+  expected: SavedNodeHostAurotroneIdTarget;
+  target: SavedNodeHostAurotroneIdTarget;
   env?: NodeJS.ProcessEnv;
-}): Promise<SavedNodeHostOIdTarget> {
+}): Promise<SavedNodeHostAurotroneIdTarget> {
   const env = params.env ?? process.env;
   assertNodeHostLegacyStateMigrated(env);
   const worker = new NodeWorkerJournalWorker({ env });
   const result = await worker.execute({
-    type: "nodeWorker.refreshOIdTarget",
+    type: "nodeWorker.refreshAurotroneIdTarget",
     input: [
       {
         nodeId: params.nodeId,

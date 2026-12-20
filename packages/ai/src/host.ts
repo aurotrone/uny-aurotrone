@@ -267,7 +267,7 @@ type AiTransportHostState = {
   pendingRegistrations: PendingCustomApiRegistration[];
 };
 
-const HOST_STATE_KEY = Symbol.for("o.ai.transportHost");
+const HOST_STATE_KEY = Symbol.for("aurotrone.ai.transportHost");
 
 function resolveAiTransportHostState(): AiTransportHostState {
   // SAFETY: globalThis is an object; this view only accesses our symbol-owned state.

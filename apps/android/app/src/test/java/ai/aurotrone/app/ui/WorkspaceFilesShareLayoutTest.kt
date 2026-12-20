@@ -1,15 +1,15 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.GatewayConnectionDisplay
-import ai.o.app.GatewayWireTestServer
-import ai.o.app.MainViewModel
-import ai.o.app.NodeApp
-import ai.o.app.NodeRuntime
-import ai.o.app.SecurePrefs
-import ai.o.app.bindNodeRuntimeTestFixture
-import ai.o.app.closeNodeRuntimeTestFixture
-import ai.o.app.gateway.ErrorShape
-import ai.o.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.GatewayConnectionDisplay
+import ai.aurotrone.app.GatewayWireTestServer
+import ai.aurotrone.app.MainViewModel
+import ai.aurotrone.app.NodeApp
+import ai.aurotrone.app.NodeRuntime
+import ai.aurotrone.app.SecurePrefs
+import ai.aurotrone.app.bindNodeRuntimeTestFixture
+import ai.aurotrone.app.closeNodeRuntimeTestFixture
+import ai.aurotrone.app.gateway.ErrorShape
+import ai.aurotrone.app.ui.design.AuroDesignTheme
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Context

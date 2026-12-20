@@ -17,9 +17,9 @@ import type { SessionEntry } from "../../config/sessions/types.js";
 import { createWorkerSessionPlacementStore } from "../../gateway/worker-environments/placement-store.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { createEnteredGate } from "../entered-gate.test-support.js";
@@ -130,7 +130,7 @@ afterEach(() => {
 });
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     cleanup();
   }),
 );
@@ -138,7 +138,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
 function placementStore(prefix: string) {
   const env = { ...process.env, AUROTRONE_STATE_DIR: tempDirs.make(prefix) };
   const store = createWorkerSessionPlacementStore({
-    database: openOStateDatabase({ env }),
+    database: openAurotroneStateDatabase({ env }),
   });
   mocks.placementService.mockReturnValue(store);
   return store;

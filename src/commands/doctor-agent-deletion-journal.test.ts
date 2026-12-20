@@ -7,7 +7,7 @@ import {
   createApiKeyCredential,
   createAuthProfileStoreFixture,
 } from "../agents/auth-profiles/credential-fixtures.test-support.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import {
   captureSqliteDatabaseAdmissions,
@@ -21,22 +21,22 @@ import {
   readAgentDeletionJournalStatusInDatabase,
 } from "../state/agent-deletion-journal.read.js";
 import {
-  claimOAgentDatabaseLease,
-  releaseOAgentDatabaseLease,
-} from "../state/o-agent-db-lease.js";
-import { unregisterOAgentDatabase } from "../state/o-agent-db-registry.js";
+  claimAurotroneAgentDatabaseLease,
+  releaseAurotroneAgentDatabaseLease,
+} from "../state/aurotrone-agent-db-lease.js";
+import { unregisterAurotroneAgentDatabase } from "../state/aurotrone-agent-db-registry.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../state/o-agent-db.js";
-import { INCOGNITO_AGENT_SQLITE_BASENAME } from "../state/o-agent-db.paths.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../state/aurotrone-agent-db.js";
+import { INCOGNITO_AGENT_SQLITE_BASENAME } from "../state/aurotrone-agent-db.paths.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { beginAgentDeletionJournal } from "../test-utils/agent-deletion-journal.js";
 import { repairDoctorAgentDeletionJournal } from "./doctor-agent-deletion-journal.js";
 import { maybeMigrateAuthProfileJsonStoresToSqlite } from "./doctor-auth-flat-profiles.js";
@@ -87,7 +87,7 @@ function makeState(prefix: string, canonical = true) {
   return { stateDir, env };
 }
 
-function configFor(workspace?: string): OConfig {
+function configFor(workspace?: string): AurotroneConfig {
   return {
     agents: { entries: { main: workspace ? { workspace } : {} } },
     plugins: { enabled: false },
@@ -96,10 +96,10 @@ function configFor(workspace?: string): OConfig {
 
 afterEach(async () => {
   try {
-    await closeOAgentDatabasesAsync();
-    closeOAgentDatabasesForTest();
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneAgentDatabasesAsync();
+    closeAurotroneAgentDatabasesForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     const roots = [...tempDirs.dirs].map((dir) => `${fs.realpathSync(dir)}${path.sep}`);
     for (const { location } of captureSqliteDatabaseAdmissions()) {
       if (roots.some((root) => location.startsWith(root))) {
@@ -155,15 +155,15 @@ it.each([
     };
     beginAgentDeletionJournal(entry, { env });
     if (externalPath) {
-      unregisterOAgentDatabase({ agentId, path: externalPath, env });
+      unregisterAurotroneAgentDatabase({ agentId, path: externalPath, env });
     }
     beginAgentDeletionJournal(
       { ...entry, agentId: "valid", operationId: "valid-deletion" },
       { env },
     );
-    const state = openOStateDatabase({ env });
+    const state = openAurotroneStateDatabase({ env });
     if (complete) {
-      runOStateWriteTransaction(
+      runAurotroneStateWriteTransaction(
         (database) => completeAgentDeletionJournalInDatabase(database, agentId, entry.operationId),
         { env },
       );
@@ -220,7 +220,7 @@ it.each([
     }
     expect(journalRow(state.db, "valid")).toEqual(valid);
     expect(
-      runOStateWriteTransaction(
+      runAurotroneStateWriteTransaction(
         (database) => completeAgentDeletionJournalInDatabase(database, "valid", "valid-deletion"),
         { env },
       ),
@@ -267,8 +267,8 @@ it.each([
     using lock = new DatabaseSync(lockPath);
     lock.exec("CREATE TABLE coordination (id INTEGER)");
     fs.copyFileSync(lockPath, path.join(path.dirname(stores[0]!), "capture.sqlite"));
-    closeOStateDatabaseForTest();
-    const statePath = resolveOStateSqlitePath(env);
+    closeAurotroneStateDatabaseForTest();
+    const statePath = resolveAurotroneStateSqlitePath(env);
     const db = new DatabaseSync(statePath);
     db.exec("DROP TABLE agent_deletion_journal");
     const lostState =
@@ -335,12 +335,12 @@ it.each([
     expect(repaired.changes.join("\n")).toContain("recorded a Doctor receipt");
     expect(repaired.warnings.join("\n")).toMatch(/agents add '?main'?/);
     expect(repaired.warnings.join("\n")).toContain("--non-interactive");
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     const next = await prepareDoctorDatabasePreflight();
     expect(next.agentDatabaseMigrationDiscovery?.discovery.targets).toEqual([]);
     expect(next.pendingMigrations?.filter((entry) => entry.kind === "agent") ?? []).toEqual([]);
     expect((await repairJournal(next, env)).changes).toEqual([]);
-    const state = openOStateDatabase({ env });
+    const state = openAurotroneStateDatabase({ env });
     const row = reconstructionRow(state.db);
     expect(row?.report_json).toEqual(
       expect.stringContaining("Reconstructed the missing agent deletion journal"),
@@ -358,8 +358,8 @@ it.each([
     );
     expect(report.held).toHaveLength(2);
     for (const [index, agentId] of ["main", "retired"].entries()) {
-      const leaseId = claimOAgentDatabaseLease({ agentId, env, path: stores[index]! });
-      releaseOAgentDatabaseLease(leaseId, { env }, "read-only");
+      const leaseId = claimAurotroneAgentDatabaseLease({ agentId, env, path: stores[index]! });
+      releaseAurotroneAgentDatabaseLease(leaseId, { env }, "read-only");
     }
     expect(readFiles(stores)).toEqual(bytes);
   },
@@ -370,18 +370,18 @@ it("keeps deletion history unavailable when only canonical SQLite sidecars survi
   const agentDir = path.join(stateDir, "agents", "retired", "agent");
   fs.mkdirSync(agentDir, { recursive: true });
   const sidecars = ["-wal", "-shm", "-journal"].map((suffix) =>
-    path.join(agentDir, `o-agent.sqlite${suffix}`),
+    path.join(agentDir, `aurotrone-agent.sqlite${suffix}`),
   );
   for (const sidecar of sidecars) {
     fs.writeFileSync(sidecar, "preserved SQLite family fragment");
   }
   const bytes = readFiles(sidecars);
-  const state = openOStateDatabase({ env });
+  const state = openAurotroneStateDatabase({ env });
   const preflight = await prepareDoctorDatabasePreflight({ cfg: { plugins: { enabled: false } } });
   const repaired = await repairJournal(preflight, env);
   expect(repaired.changes).toEqual([]);
   expect(repaired.warnings.join("\n")).toContain("recovery inventory is incomplete");
-  const databasePath = path.join(agentDir, "o-agent.sqlite");
+  const databasePath = path.join(agentDir, "aurotrone-agent.sqlite");
   expect(preflight.agentDatabaseMigrationDiscovery?.discovery.failures).toContainEqual({
     path: databasePath,
     reason: expect.stringContaining("without a regular main database"),
@@ -414,13 +414,13 @@ it.each([
       "retired",
       env,
       location === "renamed-canonical"
-        ? path.join(stateDir, "agents", "old-name", "agent", "o-agent.sqlite")
+        ? path.join(stateDir, "agents", "old-name", "agent", "aurotrone-agent.sqlite")
         : usesCustomDirectory
-          ? path.join(customAgentDirectory, "o-agent.sqlite")
+          ? path.join(customAgentDirectory, "aurotrone-agent.sqlite")
           : undefined,
     );
     if (location === "unregistered") {
-      unregisterOAgentDatabase({ agentId: "retired", path: retiredPath, env });
+      unregisterAurotroneAgentDatabase({ agentId: "retired", path: retiredPath, env });
     }
     const customDirectory = tempDirs.make("doctor-held-non-agent-parent-");
     const customDatabase = legacyDatabase(
@@ -452,13 +452,13 @@ it.each([
       cfg.agents = { ownership: "explicit", entries: { retired: {}, secondary: {} } };
       const secondDir = path.join(stateDir, "agents", "secondary", "agent");
       fs.mkdirSync(secondDir, { recursive: true });
-      const secondDatabase = path.join(secondDir, "o-agent.sqlite");
+      const secondDatabase = path.join(secondDir, "aurotrone-agent.sqlite");
       fs.linkSync(retiredPath, secondDatabase);
       const secondAuth = path.join(secondDir, "auth-profiles.json");
       const secondCatalog = path.join(secondDir, "models.json");
       const profileId = "openai-codex:default";
       const ref = {
-        source: "o-credentials",
+        source: "aurotrone-credentials",
         provider: "openai-codex",
         id: "0123456789abcdef0123456789abcdef",
       };
@@ -475,19 +475,19 @@ it.each([
     const configPath = path.join(stateDir, "aurotrone.json");
     vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
     writeJson(configPath, cfg);
-    closeOStateDatabaseForTest();
-    const statePath = resolveOStateSqlitePath(env);
+    closeAurotroneStateDatabaseForTest();
+    const statePath = resolveAurotroneStateSqlitePath(env);
     const database = new DatabaseSync(statePath);
     database.exec("DROP TABLE agent_deletion_journal");
     database.close();
     const protectedPaths = [retiredPath, customDatabase, catalogPath, authPath, ...aliasArtifacts];
     const bytes = readFiles(protectedPaths);
-    const mainPath = path.join(stateDir, "agents", "main", "agent", "o-agent.sqlite");
+    const mainPath = path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite");
     expect(fs.existsSync(mainPath)).toBe(false);
     const initial = await prepareDoctorDatabasePreflight();
     const reconstruction = await repairJournal(initial, env);
     expect(reconstruction.changes.join("\n")).toContain("recorded a Doctor receipt");
-    const databaseState = openOStateDatabase({ env });
+    const databaseState = openAurotroneStateDatabase({ env });
     expect(
       databaseState.db.prepare("SELECT count(*) AS count FROM agent_deletion_journal").get(),
     ).toEqual({
@@ -522,7 +522,7 @@ it.each([
       },
     };
     for (let pass = 0; pass < 2; pass += 1) {
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       const next = await prepareDoctorDatabasePreflight();
       expect((await repairJournal(next, env)).changes).toEqual([]);
       const repairPaths = listAuthProfileRepairCandidates(cfg, env).map(
@@ -558,12 +558,12 @@ it.each([
         scannedStores: 0,
         changes: [],
       });
-      const leaseId = claimOAgentDatabaseLease({
+      const leaseId = claimAurotroneAgentDatabaseLease({
         agentId: "retired",
         path: retiredPath,
         env,
       });
-      releaseOAgentDatabaseLease(leaseId, { env }, "read-only");
+      releaseAurotroneAgentDatabaseLease(leaseId, { env }, "read-only");
       expect(readFiles(protectedPaths)).toEqual(bytes);
     }
   },

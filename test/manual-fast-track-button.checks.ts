@@ -6,7 +6,7 @@ import { afterEach, expect, it } from "vitest";
 import {
   readyArtifactName,
   validateReleaseButtonInputs,
-} from "../scripts/o-release-ready.mjs";
+} from "../scripts/aurotrone-release-ready.mjs";
 import { preparedNpmArtifactName } from "../scripts/plugin-npm-prepared-release.mjs";
 import { useAutoCleanupTempDirTracker } from "./helpers/temp-dir.js";
 
@@ -26,7 +26,7 @@ it("replays the executable prepared button with its original receipt identity, w
   const write = (path: string, content: string) => writeFileSync(join(scripts, path), content);
   const sourceSha = "a".repeat(40);
   const toolingSha = "b".repeat(40);
-  const repository = "o/o";
+  const repository = "aurotrone/aurotrone";
   const ref = `release-publish/${toolingSha.slice(0, 12)}-123`;
   const tooling = { ref, fullRef: `refs/tags/${ref}`, sha: toolingSha };
   const exception = JSON.stringify({
@@ -49,7 +49,7 @@ it("replays the executable prepared button with its original receipt identity, w
   const npm = descriptor("npm");
   npm.artifactName = preparedNpmArtifactName(sourceSha, npm);
   const ready = {
-    schema: "o.release-ready/v1",
+    schema: "aurotrone.release-ready/v1",
     repository,
     sourceSha,
     tooling,
@@ -65,20 +65,20 @@ it("replays the executable prepared button with its original receipt identity, w
   };
   const preparedArtifact = {
     ...npm,
-    workflowPath: ".github/workflows/o-release-prepare.yml",
+    workflowPath: ".github/workflows/aurotrone-release-prepare.yml",
     artifactName: readyArtifactName(sourceSha, 300, 1),
   };
   const producer = {
     repository,
     runId: 700,
     runAttempt: 1,
-    workflowPath: ".github/workflows/o-release-publish.yml",
+    workflowPath: ".github/workflows/aurotrone-release-publish.yml",
     workflowEvent: "workflow_dispatch",
     workflowHeadBranch: ref,
     workflowSha: toolingSha,
   };
   const request = {
-    schema: "o.release-dispatch/v1",
+    schema: "aurotrone.release-dispatch/v1",
     repository,
     workflowPath: producer.workflowPath,
     workflowEvent: "workflow_dispatch",
@@ -92,11 +92,11 @@ it("replays the executable prepared button with its original receipt identity, w
     tooling,
     preparedArtifact,
     inputs: { ...ready.inputs, prepared_plugins: JSON.stringify(ready.plugins) },
-    oNpmResumeRunId: null,
+    aurotroneNpmResumeRunId: null,
   };
   copyFileSync(
-    resolve("scripts/o-release-ready.mjs"),
-    join(scripts, "o-release-ready.mjs"),
+    resolve("scripts/aurotrone-release-ready.mjs"),
+    join(scripts, "aurotrone-release-ready.mjs"),
   );
   for (const name of ["record-shared", "release-version"]) {
     write(`lib/${name}.mjs`, `export * from ${moduleUrl(`lib/${name}.mjs`)};`);
@@ -148,7 +148,7 @@ it("replays the executable prepared button with its original receipt identity, w
   const run = (args: string[]) =>
     spawnSync(
       process.execPath,
-      [join(scripts, "o-release-ready.mjs"), ...args, "--output", join(root, "output")],
+      [join(scripts, "aurotrone-release-ready.mjs"), ...args, "--output", join(root, "output")],
       {
         cwd: root,
         encoding: "utf8",

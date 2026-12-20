@@ -1,14 +1,14 @@
 import { createMemo, createSignal, For, onSettled, Show } from "solid-js";
-import { DEFAULT_NODE_INVITE_LIFETIME_SECONDS } from "../../../../packages/o-id-protocol/src/index.ts";
-import { openMemberKit } from "../../lib/o-id/member-kit.ts";
+import { DEFAULT_NODE_INVITE_LIFETIME_SECONDS } from "../../../../packages/aurotrone-id-protocol/src/index.ts";
+import { openMemberKit } from "../../lib/aurotrone-id/member-kit.ts";
 import {
   changeMembership,
   type Membership,
   type MembershipDevice,
   type MembershipInvite,
   type MembershipMutation,
-} from "../../lib/o-id/membership.ts";
-import { isNativeMembershipDashboard } from "../../lib/o-id/signed-membership.ts";
+} from "../../lib/aurotrone-id/membership.ts";
+import { isNativeMembershipDashboard } from "../../lib/aurotrone-id/signed-membership.ts";
 import { createTimeout } from "../../lib/reactive/timers.ts";
 import type { AccessHost, AccessRequest } from "./access-host.ts";
 import type { AccessParams } from "./access-location.ts";

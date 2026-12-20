@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
 import type { DiscordMessagePreflightContext } from "./message-handler.preflight.types.js";
 import { createNoopThreadBindingManager } from "./thread-bindings.js";
 
@@ -11,7 +11,7 @@ export async function createBaseDiscordMessageContext(
 ): Promise<DiscordMessagePreflightContext> {
   const storePath =
     options?.storePath ??
-    path.join(await fs.mkdtemp(path.join(os.tmpdir(), "o-discord-")), "sessions.json");
+    path.join(await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-discord-")), "sessions.json");
   return {
     cfg: { messages: { ackReaction: "👀" }, session: { store: storePath } },
     discordConfig: {},

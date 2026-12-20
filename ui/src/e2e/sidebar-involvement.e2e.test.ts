@@ -78,7 +78,7 @@ suite.define(() => {
         });
         await page.goto(suite.server.baseUrl + "chat");
         await chooseSidebarOwner(page, "all");
-        const sidebar = page.locator("o-app-sidebar");
+        const sidebar = page.locator("aurotrone-app-sidebar");
         const row = (key: string) => sidebar.locator(`[data-session-key="` + key + `"]`);
         await row(unrelatedKey).waitFor();
         const toggle = sidebar.locator(`[data-child-session-toggle="` + sharedKey + `"]`);

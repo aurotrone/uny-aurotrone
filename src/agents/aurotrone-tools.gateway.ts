@@ -1,10 +1,10 @@
-import type { OToolsOptions } from "./o-tools.types.js";
+import type { AurotroneToolsOptions } from "./aurotrone-tools.types.js";
 import type { AnyAgentTool } from "./tools/common.js";
 import { createGatewayTool } from "./tools/gateway-tool.js";
 import {
-  createODelegateToolsForRun,
-  type ODelegation,
-} from "./tools/o-delegate-tool.js";
+  createAurotroneDelegateToolsForRun,
+  type AurotroneDelegation,
+} from "./tools/aurotrone-delegate-tool.js";
 import { createPersonalInstructionsTool } from "./tools/personal-instructions-tool.js";
 import { createPluginsTool } from "./tools/plugins-tool.js";
 import { createPresenceTool } from "./tools/presence-tool.js";
@@ -12,15 +12,15 @@ import { createPresenceTool } from "./tools/presence-tool.js";
 export function createHostedGatewayTools(
   embedded: boolean,
   sessionAgentId: string,
-  options?: OToolsOptions,
-  preparedDelegation?: ODelegation,
+  options?: AurotroneToolsOptions,
+  preparedDelegation?: AurotroneDelegation,
   personalInstructionsEnabled = false,
 ): AnyAgentTool[] {
   if (embedded) {
     return [];
   }
   const delegation =
-    preparedDelegation ?? createODelegateToolsForRun({ ...options, sessionAgentId });
+    preparedDelegation ?? createAurotroneDelegateToolsForRun({ ...options, sessionAgentId });
   return [
     createPresenceTool({ runId: options?.runId }),
     createGatewayTool({

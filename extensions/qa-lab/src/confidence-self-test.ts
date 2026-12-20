@@ -60,7 +60,7 @@ function syntheticRuntimeCell(
 
 function syntheticToolCall(overrides: Partial<RuntimeParityToolCall> = {}): RuntimeParityToolCall {
   return {
-    tool: "o.synthetic",
+    tool: "aurotrone.synthetic",
     argsHash: "args-a",
     resultHash: "result-a",
     ...overrides,
@@ -104,7 +104,7 @@ function syntheticPromptReport({
       schemaChars: 40,
       entries: [
         {
-          name: "o.synthetic",
+          name: "aurotrone.synthetic",
           summaryChars: 12,
           summaryHash: toolDescriptionHash,
           schemaChars: 18,

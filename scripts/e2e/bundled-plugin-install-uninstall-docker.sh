@@ -8,7 +8,7 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
 source "$ROOT_DIR/scripts/lib/frozen-target-compat.sh"
-IMAGE_NAME="$(docker_e2e_resolve_image "o-bundled-plugin-install-uninstall-e2e" AUROTRONE_BUNDLED_PLUGIN_INSTALL_UNINSTALL_E2E_IMAGE)"
+IMAGE_NAME="$(docker_e2e_resolve_image "aurotrone-bundled-plugin-install-uninstall-e2e" AUROTRONE_BUNDLED_PLUGIN_INSTALL_UNINSTALL_E2E_IMAGE)"
 LIST_TIMEOUT_MS="$(
   docker_e2e_read_positive_int_env AUROTRONE_BUNDLED_PLUGIN_LIST_TIMEOUT_MS 30000
 )"
@@ -68,10 +68,10 @@ DOCKER_ENV_ARGS=(
   -e "AUROTRONE_TEST_STATE_SCRIPT_B64=$AUROTRONE_TEST_STATE_SCRIPT_B64"
 )
 capability_status=0
-o_resolve_frozen_plugin_harness_capabilities \
+aurotrone_resolve_frozen_plugin_harness_capabilities \
   "${AUROTRONE_DOCKER_E2E_REPO_ROOT:-$ROOT_DIR}" || capability_status=$?
 [ "$capability_status" -eq 0 ] || exit "$capability_status"
-o_append_frozen_plugin_harness_docker_env
+aurotrone_append_frozen_plugin_harness_docker_env
 for env_name in \
   AUROTRONE_BUNDLED_PLUGIN_SWEEP_TOTAL \
   AUROTRONE_BUNDLED_PLUGIN_SWEEP_INDEX \
@@ -88,7 +88,7 @@ for env_name in \
 done
 
 echo "Running bundled plugin install/uninstall Docker E2E..."
-RUN_LOG="$(mktemp "${TMPDIR:-/tmp}/o-bundled-plugin-install-uninstall.XXXXXX")"
+RUN_LOG="$(mktemp "${TMPDIR:-/tmp}/aurotrone-bundled-plugin-install-uninstall.XXXXXX")"
 cleanup() {
   rm -f "$RUN_LOG"
 }

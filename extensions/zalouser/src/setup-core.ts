@@ -1,11 +1,11 @@
-import { defineChannelSetupContract } from "o/plugin-sdk/channel-setup";
+import { defineChannelSetupContract } from "aurotrone/plugin-sdk/channel-setup";
 import {
   createDelegatedSetupWizardProxy,
   createPatchedAccountSetupAdapter,
   createSetupTranslator,
   type ChannelSetupAdapter,
   type ChannelSetupWizard,
-} from "o/plugin-sdk/setup-runtime";
+} from "aurotrone/plugin-sdk/setup-runtime";
 
 const t = createSetupTranslator();
 

@@ -2,8 +2,8 @@
   display: contents;
 }
 
-o-tooltip,
-o-tooltip-provider {
+aurotrone-tooltip,
+aurotrone-tooltip-provider {
   display: contents;
 }
 
@@ -15,16 +15,16 @@ o-tooltip-provider {
   inset: auto;
   --oc-overlay-distance: 8px;
   --oc-overlay-enter-scale: 0.9;
-  max-width: var(--o-tooltip-max-width, min(260px, calc(100vw - 16px)));
+  max-width: var(--aurotrone-tooltip-max-width, min(260px, calc(100vw - 16px)));
   max-height: min(420px, calc(100dvh - 16px));
   overflow: auto;
   border: 1px solid transparent;
-  border-radius: var(--o-tooltip-border-radius, var(--radius-tooltip));
+  border-radius: var(--aurotrone-tooltip-border-radius, var(--radius-tooltip));
   corner-shape: superellipse(1.5);
-  padding: var(--o-tooltip-padding, 5px 7px);
-  background: var(--o-tooltip-background-color, var(--menu-surface));
+  padding: var(--aurotrone-tooltip-padding, 5px 7px);
+  background: var(--aurotrone-tooltip-background-color, var(--menu-surface));
   color: var(--text);
-  box-shadow: var(--o-tooltip-shadow, var(--menu-shadow));
+  box-shadow: var(--aurotrone-tooltip-shadow, var(--menu-shadow));
   backdrop-filter: var(--menu-backdrop);
   font-family: var(--font-body);
   font-size: 11px;
@@ -38,16 +38,16 @@ o-tooltip-provider {
 
 .tooltip-surface[data-phase="opening"] {
   animation: oc-overlay-enter
-    var(--o-tooltip-popup-show-duration, var(--control-ui-transition-fast)) ease;
+    var(--aurotrone-tooltip-popup-show-duration, var(--control-ui-transition-fast)) ease;
 }
 
 .tooltip-surface[data-phase="closing"] {
   animation: oc-overlay-exit
-    var(--o-tooltip-popup-hide-duration, var(--control-ui-transition-fast)) ease forwards;
+    var(--aurotrone-tooltip-popup-hide-duration, var(--control-ui-transition-fast)) ease forwards;
 }
 
 :host(.sidebar-hover-tooltip) .tooltip-surface[data-phase="opening"] {
-  animation: var(--o-tooltip-open-animation);
+  animation: var(--aurotrone-tooltip-open-animation);
 }
 
 .tooltip-content {
@@ -64,8 +64,8 @@ o-tooltip-provider {
 
 @media (prefers-reduced-motion: reduce) {
   .tooltip-surface {
-    --o-tooltip-popup-show-duration: 0ms;
-    --o-tooltip-popup-hide-duration: 0ms;
+    --aurotrone-tooltip-popup-show-duration: 0ms;
+    --aurotrone-tooltip-popup-hide-duration: 0ms;
   }
 
   .tooltip-surface[data-phase="opening"],
@@ -75,7 +75,7 @@ o-tooltip-provider {
   }
 }
 
-@keyframes o-tooltip-hover-card-in {
+@keyframes aurotrone-tooltip-hover-card-in {
   from {
     opacity: 0;
     transform: scale(0.95);

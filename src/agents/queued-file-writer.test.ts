@@ -20,7 +20,7 @@ beforeEach(() => {
 
 describe("getQueuedFileWriter", () => {
   it("writes queued lines in order with restrictive permissions", async () => {
-    const tmpDir = tempDirs.make("o-queued-writer-");
+    const tmpDir = tempDirs.make("aurotrone-queued-writer-");
     const filePath = path.join(tmpDir, "trace.jsonl");
     const writer = getQueuedFileWriter(new Map(), filePath);
 
@@ -33,7 +33,7 @@ describe("getQueuedFileWriter", () => {
   });
 
   it("refuses to append through a symlink", async () => {
-    const tmpDir = tempDirs.make("o-queued-writer-");
+    const tmpDir = tempDirs.make("aurotrone-queued-writer-");
     const targetPath = path.join(tmpDir, "target.txt");
     const filePath = path.join(tmpDir, "trace.jsonl");
     fs.writeFileSync(targetPath, "before\n", "utf8");
@@ -51,7 +51,7 @@ describe("getQueuedFileWriter", () => {
   });
 
   it("refuses to append through a symlinked parent directory", async () => {
-    const tmpDir = tempDirs.make("o-queued-writer-");
+    const tmpDir = tempDirs.make("aurotrone-queued-writer-");
     const targetDir = path.join(tmpDir, "target");
     const linkDir = path.join(tmpDir, "link");
     fs.mkdirSync(targetDir);
@@ -66,7 +66,7 @@ describe("getQueuedFileWriter", () => {
   });
 
   it("reports failed directory preparation once without rejecting diagnostic writes", async () => {
-    const tmpDir = tempDirs.make("o-queued-writer-");
+    const tmpDir = tempDirs.make("aurotrone-queued-writer-");
     const blockedDir = path.join(tmpDir, "not-a-directory");
     fs.writeFileSync(blockedDir, "unchanged", "utf8");
     const filePath = path.join(blockedDir, "trace.jsonl");

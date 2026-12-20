@@ -1,10 +1,10 @@
 import { afterAll, afterEach, beforeAll, beforeEach, it, vi } from "vitest";
-import * as stateRead from "../state/o-state-db-readonly.js";
+import * as stateRead from "../state/aurotrone-state-db-readonly.js";
 import {
-  createOTestState,
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import * as namespaceOwner from "./plugin-state-namespace-owner.js";
 import {
   createPluginStateKeyedStore,
@@ -17,7 +17,7 @@ import { clearPluginStateStoreForTests } from "./plugin-state-store.test-helpers
 export function observePluginStateReads(onLoaded?: () => void | Promise<void>) {
   const reads = vi.fn<() => void>();
   const ensureNamespace = namespaceOwner.ensurePluginStateNamespace;
-  const executeRead = stateRead.executeExistingOStateRead;
+  const executeRead = stateRead.executeExistingAurotroneStateRead;
   vi.spyOn(namespaceOwner, "ensurePluginStateNamespace").mockImplementation(
     (identity, scope, load) =>
       ensureNamespace(identity, scope, async (maxBytes) => {
@@ -27,7 +27,7 @@ export function observePluginStateReads(onLoaded?: () => void | Promise<void>) {
         return rows;
       }),
   );
-  vi.spyOn(stateRead, "executeExistingOStateRead").mockImplementation((...args) => {
+  vi.spyOn(stateRead, "executeExistingAurotroneStateRead").mockImplementation((...args) => {
     reads();
     return executeRead(...args);
   });
@@ -58,17 +58,17 @@ export function syncKeyedStore<T>(
 }
 
 export function stateTest(label: string, applyEnv = true) {
-  return it.extend<{ state: OTestState }>({
+  return it.extend<{ state: AurotroneTestState }>({
     state: async ({ task }, use) => {
-      await withOTestState({ label: `${label}-${task.id}`, applyEnv }, use);
+      await withAurotroneTestState({ label: `${label}-${task.id}`, applyEnv }, use);
     },
   });
 }
 
 export function useState(label: string, clear = true, closeBetween = false) {
-  let state: OTestState;
+  let state: AurotroneTestState;
   beforeAll(async () => {
-    state = await createOTestState({ label });
+    state = await createAurotroneTestState({ label });
   });
   beforeEach(() => {
     state.applyEnv();

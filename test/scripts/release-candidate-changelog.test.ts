@@ -16,11 +16,11 @@ import { fixtureGit } from "./release-publish.test-support.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const checker = resolve("scripts/check-changelog-attributions.mts");
 const version = "2026.8.1";
-const clean = "- Fixes: keep replies threaded. Thanks @aarav.";
+const clean = "- Fixes: keep replies threaded. Thanks @aurotrone.";
 const bad = "- Fixes: keep replies threaded. Thanks @codex.";
 
 function createFixture(selectedVersion = version, split = true) {
-  const root = tempDirs.make("o-selected-changelog-");
+  const root = tempDirs.make("aurotrone-selected-changelog-");
   const git = fixtureGit(root, "Release Fixture", "release-fixture@example.com", true);
   const write = (path: string, content: string) => {
     mkdirSync(dirname(join(root, path)), { recursive: true });
@@ -35,14 +35,14 @@ function createFixture(selectedVersion = version, split = true) {
   const historical = "## 2026.7.1\n\n" + bad + "\n";
   const writeSelected = (notes = clean, credit = clean, mirror = false, auditedTarget = seed) => {
     const frozen = record(credit, auditedTarget);
-    const marker = mirror ? "<!-- o-docs-mirror-v1 -->\n\n" : "";
+    const marker = mirror ? "<!-- aurotrone-docs-mirror-v1 -->\n\n" : "";
     const contribution = mirror ? "" : frozen.slice(frozen.indexOf("### Complete"));
     const section = `## ${selectedVersion}\n\n${marker}${notes}\n\n${contribution}`;
     if (split) {
       write("CHANGELOG.md", "# Changelog\n\n<!-- aurotrone:split-changelog -->\n");
-      write("CHANGELOG.md", historical);
+      write("CHANGELOG/2026.7.1.md", historical);
       write("CHANGELOG/" + selectedVersion + ".md", section);
-      write("CHANGELOG.md" + selectedVersion + ".md", frozen);
+      write("CHANGELOG/records/" + selectedVersion + ".md", frozen);
     } else {
       write("CHANGELOG.md", "# Changelog\n\n" + section + "\n" + historical);
     }
@@ -57,7 +57,7 @@ function createFixture(selectedVersion = version, split = true) {
   const validate = (tag = "v" + selectedVersion, target = targetSha) => {
     const cwd = vi.spyOn(process, "cwd").mockReturnValue(root);
     try {
-      const input = { rootDir: root, repository: "o/o", tag, targetSha: target };
+      const input = { rootDir: root, repository: "aurotrone/aurotrone", tag, targetSha: target };
       return validateCandidateChangelog(input);
     } finally {
       cwd.mockRestore();
@@ -141,7 +141,7 @@ describe("candidate publication changelog scope", () => {
     }
     f.writeSelected(clean, clean, false, audited);
     const target = f.commit();
-    const shallow = tempDirs.make("o-publisher-notes-");
+    const shallow = tempDirs.make("aurotrone-publisher-notes-");
     const git = fixtureGit(shallow, "Release Fixture", "release-fixture@example.com", true);
     f.git("config", "uploadpack.allowFilter", "true");
     git("init", "-q", "--initial-branch=main");
@@ -263,7 +263,7 @@ describe("candidate publication changelog scope", () => {
     expect(() => checkFinalReleaseNotes({ ...input, targetSha: candidate })).toThrow(
       "changes still need a decision",
     );
-    const record = "CHANGELOG.md" + version + ".md";
+    const record = "CHANGELOG/records/" + version + ".md";
     f.write(
       record,
       f
@@ -272,9 +272,9 @@ describe("candidate publication changelog scope", () => {
     );
     const refreshed = f.commit();
     expect(() => checkFinalReleaseNotes({ ...input, targetSha: refreshed })).not.toThrow();
-    f.write("CHANGELOG.md", "## 2026.7.1\n\n- Rewritten history.\n");
+    f.write("CHANGELOG/2026.7.1.md", "## 2026.7.1\n\n- Rewritten history.\n");
     expect(() => checkFinalReleaseNotes({ ...input, targetSha: f.commit() })).toThrow(
-      "Unexpected release changelog delta after the notes audit: CHANGELOG.md",
+      "Unexpected release changelog delta after the notes audit: CHANGELOG/2026.7.1.md",
     );
   });
 
@@ -286,7 +286,7 @@ describe("candidate publication changelog scope", () => {
     const lint = spawnSync(process.execPath, [checker], { cwd: f.root, encoding: "utf8" });
     expect(lint.status, lint.stderr).toBe(1);
     expect(lint.stderr).toContain(
-      split ? "CHANGELOG.md:3 uses Thanks @codex" : "uses Thanks @codex",
+      split ? "CHANGELOG/2026.7.1.md:3 uses Thanks @codex" : "uses Thanks @codex",
     );
   });
 
@@ -304,7 +304,7 @@ describe("candidate publication changelog scope", () => {
     f.writeSelected(clean, bad, true);
     const target = f.commit();
     expect(() => f.validate(undefined, target)).toThrow(
-      `CHANGELOG.md${version}.md:9 uses Thanks @codex`,
+      `CHANGELOG/records/${version}.md:9 uses Thanks @codex`,
     );
   });
 
@@ -345,7 +345,7 @@ describe("candidate publication changelog scope", () => {
 
 describe("fixes the previous stable shipped", () => {
   function lines() {
-    const root = tempDirs.make("o-dropped-fixes-");
+    const root = tempDirs.make("aurotrone-dropped-fixes-");
     const git = fixtureGit(root, "Release Fixture", "release-fixture@example.com", true);
     const commit = (file: string, text: string, subject: string) => {
       mkdirSync(dirname(join(root, file)), { recursive: true });
@@ -417,7 +417,7 @@ describe("fixes the previous stable shipped", () => {
 
   it("checks both sides of a carry range and fetches only for shallow history", () => {
     const f = lines();
-    const shallow = tempDirs.make("o-shallow-carry-");
+    const shallow = tempDirs.make("aurotrone-shallow-carry-");
     f.git(
       "clone",
       "--no-tags",
@@ -432,12 +432,12 @@ describe("fixes the previous stable shipped", () => {
       .git("rev-list", "--left-right", "--count", "v2026.8.1..." + f.target)
       .trim()
       .split("\t");
-    const bin = tempDirs.make("o-shallow-carry-gh-");
+    const bin = tempDirs.make("aurotrone-shallow-carry-gh-");
     writeFileSync(join(bin, "gh"), "#!/bin/sh\nprintf '%s\n' \"$MOCK_COMPARISON\"\n", {
       mode: 0o700,
     });
     vi.stubEnv("PATH", bin + delimiter + process.env.PATH);
-    vi.stubEnv("GITHUB_REPOSITORY", "o/o");
+    vi.stubEnv("GITHUB_REPOSITORY", "aurotrone/aurotrone");
     const comparison = {
       ahead_by: Number(ahead),
       behind_by: Number(behind),

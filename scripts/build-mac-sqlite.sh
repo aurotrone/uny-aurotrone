@@ -22,7 +22,7 @@ CACHE_DIR="$ROOT_DIR/apps/macos/.build/sqlite/$VERSION"
 ARCHIVE="${URL##*/}"
 SOURCE_DIR="${ARCHIVE%.zip}"
 mkdir -p "$CACHE_DIR"
-WORK="$(mktemp -d "${TMPDIR:-/tmp}/o-sqlite.XXXXXX")"
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-sqlite.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 
 actual=""

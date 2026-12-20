@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import type { PluginRuntime } from "../plugins/runtime/types.js";
-import type { OPluginApi } from "../plugins/types.js";
+import type { AurotronePluginApi } from "../plugins/types.js";
 import {
   createChannelPluginBase,
   createChatChannelPlugin,
@@ -33,9 +33,9 @@ function createChannelPlugin(id: string): ChannelPlugin {
 function createEntry() {
   const hooks = {
     setRuntime: vi.fn<(runtime: PluginRuntime) => void>(),
-    registerCliMetadata: vi.fn<(api: OPluginApi) => void>(),
-    registerCapabilities: vi.fn<(api: OPluginApi) => void>(),
-    registerFull: vi.fn<(api: OPluginApi) => void>(),
+    registerCliMetadata: vi.fn<(api: AurotronePluginApi) => void>(),
+    registerCapabilities: vi.fn<(api: AurotronePluginApi) => void>(),
+    registerFull: vi.fn<(api: AurotronePluginApi) => void>(),
   };
   const entry = defineChannelPluginEntry({
     id: "runtime-test",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { OSchema } from "./zod-schema.js";
+import { AurotroneSchema } from "./zod-schema.js";
 
 const passphrase = { source: "env", provider: "default", id: "STORAGE_PASSPHRASE" };
 function location(overrides: Record<string, unknown> = {}, name = "archive") {
@@ -8,7 +8,7 @@ function location(overrides: Record<string, unknown> = {}, name = "archive") {
       locations: {
         [name]: {
           provider: "filesystem",
-          settings: { path: "/mnt/archive/o" },
+          settings: { path: "/mnt/archive/aurotrone" },
           encryption: { passphrase },
           ...overrides,
         },
@@ -17,7 +17,7 @@ function location(overrides: Record<string, unknown> = {}, name = "archive") {
   };
 }
 
-describe("OSchema storage config", () => {
+describe("AurotroneSchema storage config", () => {
   it.each([{ passphrase }, "none"])(
     "preserves encryption and nested SecretRefs: %j",
     (encryption) => {
@@ -31,7 +31,7 @@ describe("OSchema storage config", () => {
           auth: [{ secretAccessKey: { source: "env", provider: "default", id: "STORAGE_SECRET" } }],
         },
       });
-      expect(OSchema.parse(config).storage).toEqual(config.storage);
+      expect(AurotroneSchema.parse(config).storage).toEqual(config.storage);
     },
   );
 
@@ -55,7 +55,7 @@ describe("OSchema storage config", () => {
       issue: { message: "Storage location settings must be bounded finite JSON" },
     },
   ])("rejects invalid storage configuration %#", ({ config, issue }) => {
-    const result = OSchema.safeParse(config);
+    const result = AurotroneSchema.safeParse(config);
     expect(result.success).toBe(false);
     if (!result.success) {
       expect(result.error.issues[0]).toMatchObject(issue);

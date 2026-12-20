@@ -1,5 +1,5 @@
 import type { LookupAddress } from "node:dns";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { afterEach, expect, it, vi } from "vitest";
 import { MatrixClient } from "../extensions/matrix/test-api.js";
 import { withChannelReadAuthority } from "../src/shared/channel-read-authority.js";

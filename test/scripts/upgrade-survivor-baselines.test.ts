@@ -32,7 +32,7 @@ let bin: string;
 let output: string;
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 beforeEach(() => {
-  root = tempDirs.make("o-upgrade-baselines-");
+  root = tempDirs.make("aurotrone-upgrade-baselines-");
   writeFileSync(path.join(root, "package.json"), '{"type":"module"}\n');
   bin = path.join(root, "bin");
   output = path.join(root, "output");
@@ -160,7 +160,7 @@ const args = process.argv.slice(2);
 if (args[0] === "release") {
   console.log(JSON.stringify(releases.slice(0, Number(args[args.indexOf("--limit") + 1]))));
 } else {
-  assert.deepEqual(args, ["api", "--paginate", "--slurp", "repos/o/o/releases?per_page=100"]);
+  assert.deepEqual(args, ["api", "--paginate", "--slurp", "repos/aurotrone/aurotrone/releases?per_page=100"]);
   const pages = [releases.slice(0, 100), releases.slice(100)].map(page => page.map(release => ({
     tag_name: release.tagName, published_at: release.publishedAt, prerelease: release.isPrerelease,
   })));
@@ -175,11 +175,11 @@ if (process.env.FAIL_API === "true") process.exit(75);
           {
             RELEASE_FIXTURE: file,
             FAIL_API: String(failApi),
-            FALLBACK_BASELINE: "o@2026.6.1",
+            FALLBACK_BASELINE: "aurotrone@2026.6.1",
             REQUESTED_BASELINES: "all-since-2026.6.1",
             CANDIDATE_VERSION: "2026.10.1",
             CANDIDATE_PUBLISHED: "false",
-            GITHUB_REPOSITORY: "o/o",
+            GITHUB_REPOSITORY: "aurotrone/aurotrone",
             RUNNER_TEMP: root,
           },
           root,
@@ -197,7 +197,7 @@ if (process.env.FAIL_API === "true") process.exit(75);
           )
           .map((release) => release.tagName.slice(1));
         expect(readFileSync(output, "utf8")).toBe(
-          `baselines=${expected.map((version) => `o@${version}`).join(" ")}\nbaseline_scope=all-scenarios\nbaseline=o@2026.6.1\n`,
+          `baselines=${expected.map((version) => `aurotrone@${version}`).join(" ")}\nbaseline_scope=all-scenarios\nbaseline=aurotrone@2026.6.1\n`,
         );
       }
     },
@@ -222,7 +222,7 @@ if (process.env.FAIL_API === "true") process.exit(75);
       on: { workflow_dispatch: { inputs: { baselines: { default: string } } } };
     };
     const inputs = packageWorkflow.on.workflow_call.inputs;
-    const release = readWorkflow(".github/workflows/o-release-checks.yml") as {
+    const release = readWorkflow(".github/workflows/aurotrone-release-checks.yml") as {
       jobs: {
         package_acceptance_release_checks: {
           with: { published_upgrade_survivor_baselines: string };
@@ -286,7 +286,7 @@ console.log(JSON.stringify(process.argv[4] === "dist-tags"
         PACKAGE_ACCEPTANCE_PACKAGE_SPEC: "",
         RUN_RELEASE_SOAK: "false",
         GITHUB_OUTPUT: profileOutput,
-        GITHUB_REPOSITORY: "o/o",
+        GITHUB_REPOSITORY: "aurotrone/aurotrone",
         FIXTURE_NPM_CALLS: calls,
       });
       const selected = readOutputs(profileOutput);
@@ -304,10 +304,10 @@ console.log(JSON.stringify(process.argv[4] === "dist-tags"
     });
     const expanded = entrypoint === "update-migration" || standaloneSelectors.has(entrypoint);
     const expectedBaselines = expanded
-      ? "o@2026.9.2 o@2026.9.1 o@2026.8.35"
-      : `o@${entrypoint === "minimum" ? "2026.6.1" : "2026.7.1-2"}`;
+      ? "aurotrone@2026.9.2 aurotrone@2026.9.1 aurotrone@2026.8.35"
+      : `aurotrone@${entrypoint === "minimum" ? "2026.6.1" : "2026.7.1-2"}`;
     expect(readFileSync(output, "utf8")).toBe(
-      `baselines=${expectedBaselines}\nbaseline_scope=${expanded ? "legacy-operator-state" : "all-scenarios"}\nbaseline=o@2026.7.1-2\n`,
+      `baselines=${expectedBaselines}\nbaseline_scope=${expanded ? "legacy-operator-state" : "all-scenarios"}\nbaseline=aurotrone@2026.7.1-2\n`,
     );
     if (expanded) {
       const selected = readOutputs(output);
@@ -334,10 +334,10 @@ console.log(JSON.stringify(process.argv[4] === "dist-tags"
           group.published_upgrade_survivor_scenarios,
         ]),
       ).toEqual([
-        ["o@2026.9.2", "legacy-operator-state"],
-        ["o@2026.9.1", "legacy-operator-state"],
-        ["o@2026.8.35", "legacy-operator-state"],
-        ["o@2026.7.1-2", "plugin-deps-cleanup"],
+        ["aurotrone@2026.9.2", "legacy-operator-state"],
+        ["aurotrone@2026.9.1", "legacy-operator-state"],
+        ["aurotrone@2026.8.35", "legacy-operator-state"],
+        ["aurotrone@2026.7.1-2", "plugin-deps-cleanup"],
       ]);
     }
     expect(readJsonLines(calls)).toEqual([
@@ -421,13 +421,13 @@ console.log(JSON.stringify(process.argv[4] === "dist-tags"
       { versions: yearVersions("6.3 6.2") },
     ),
   ])("resolves $name", ({ expected, ...fixture }) => {
-    expect(resolveFixture(fixture)).toEqual(expected.map((version) => `o@${version}`));
+    expect(resolveFixture(fixture)).toEqual(expected.map((version) => `aurotrone@${version}`));
   });
 
   it.each<BaselineFixture & { error: string }>([
     ...[
       { requested: "2026.5.31" },
-      { fallback: "o@2026.5.31-beta.1" },
+      { fallback: "aurotrone@2026.5.31-beta.1" },
       { requested: "all-since-2026.5.31" },
     ].map((args) => ({
       args,

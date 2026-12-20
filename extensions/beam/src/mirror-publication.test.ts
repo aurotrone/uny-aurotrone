@@ -3,10 +3,10 @@ import { buffer } from "node:stream/consumers";
 import {
   createPluginStateKeyedStoreV2ForTests,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
-import { withServer } from "o/plugin-sdk/test-env";
-import { createOTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
+import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
   beamMirrorTestFixture,
@@ -44,7 +44,7 @@ const raw = Buffer.from("synthetic reviewed packet"),
   id = "a".repeat(32);
 const digest = (body: Buffer) => "sha256:" + createHash("sha256").update(body).digest("hex");
 const head = { publicationId: "publication-1", revision: '"revision-1"', sha256: digest(raw) };
-let state: Awaited<ReturnType<typeof createOTestState>>;
+let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
 const scheduleStore = (authority: { assertCurrent(): void }) =>
   createPluginStateKeyedStoreV2ForTests<string>(
     "beam",
@@ -125,10 +125,10 @@ const open = (
 beforeEach(async () => {
   vi.resetAllMocks();
   resetPluginStateStoreForTests();
-  state = await createOTestState({ label: "beam-mirror-enrollment" });
+  state = await createAurotroneTestState({ label: "beam-mirror-enrollment" });
 });
 afterEach(async () => {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   resetPluginStateStoreForTests();
   await state.cleanup();
 });

@@ -156,14 +156,14 @@ function clientFrame(
 }
 
 beforeAll(async () => {
-  seedDir = seedDirs.make("o-egress-websocket-seed-");
+  seedDir = seedDirs.make("aurotrone-egress-websocket-seed-");
   const ca = await ensureSecretEgressProxyCa(seedDir);
   leaf = await generateLocalProxyLeaf({ certDir: seedDir, ca, hostname: "localhost" });
 });
 afterAll(() => seedDirs.cleanup());
 
 beforeEach(async () => {
-  caDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-egress-websocket-"));
+  caDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-egress-websocket-"));
   for (const file of ["root-ca.pem", "root-ca-key.pem", "leaf-key.pem"]) {
     fs.copyFileSync(path.join(seedDir, file), path.join(caDir, file));
   }

@@ -1,5 +1,5 @@
 import path from "node:path";
-import * as agentHarnessToolRuntime from "o/plugin-sdk/agent-harness-tool-runtime";
+import * as agentHarnessToolRuntime from "aurotrone/plugin-sdk/agent-harness-tool-runtime";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { settleReplyDispatcher } from "../../auto-reply/dispatch-dispatcher.js";
@@ -35,7 +35,7 @@ import { buildTestCtx } from "../../auto-reply/reply/test-ctx.js";
 import type { MsgContext } from "../../auto-reply/templating.js";
 import type { GetReplyOptions, ReplyPayload } from "../../auto-reply/types.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
-import type { OTestState } from "../../test-utils/o-test-state.js";
+import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import type { FailoverReason } from "../failover/signal.js";
 import type { AgentHarnessHostCapabilities } from "../harness/host-capability-types.js";
 import { registerAgentHarness } from "../harness/registry.js";
@@ -90,16 +90,16 @@ function runAdmittedAttempt(
 beforeAll(globalBeforeAll0);
 
 describe("prepared harness source delivery", () => {
-  let state: OTestState;
+  let state: AurotroneTestState;
   let restoreSynthesis: (() => void) | undefined;
   async function loadSourceDeliveryHarness(agentId = "main") {
     vi.doUnmock("../tools/ask-user-tool.js");
     vi.doMock("../../auto-reply/reply-payload.js", () => replyPayloadRuntime);
     const loaded = await loadRunOverflowCompactionHarness();
-    const { createOTestState } = await import("../../test-utils/o-test-state.js");
-    state = await createOTestState({ label: "prepared-source-delivery" });
-    const { openOAgentDatabase } = await import("../../state/o-agent-db.js");
-    openOAgentDatabase({ agentId });
+    const { createAurotroneTestState } = await import("../../test-utils/aurotrone-test-state.js");
+    state = await createAurotroneTestState({ label: "prepared-source-delivery" });
+    const { openAurotroneAgentDatabase } = await import("../../state/aurotrone-agent-db.js");
+    openAurotroneAgentDatabase({ agentId });
     const { setRuntimeConfigSnapshot } = await import("../../config/runtime-snapshot.js");
     setRuntimeConfigSnapshot({});
     const storePath = path.join(state.sessionsDir(agentId), "sessions.json");

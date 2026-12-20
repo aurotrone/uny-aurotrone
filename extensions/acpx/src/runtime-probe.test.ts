@@ -1,4 +1,4 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { AcpRuntimeTurnResult } from "../runtime-api.js";
 import { renderAgentCommand, type AcpxAgentCommand } from "./command-line.js";
@@ -24,7 +24,7 @@ function makeProbeRuntime(
   leases: ReturnType<typeof makeLeaseStore>,
   cleanup?: AcpxProcessSystemFixture,
   command: AcpxAgentCommand = CODEX_ACP_WRAPPER_COMMAND,
-  wrapperRoot = "/tmp/o/acpx",
+  wrapperRoot = "/tmp/aurotrone/acpx",
 ) {
   return makeLeasedRuntime(makeEmptySessionStore(), leases, cleanup, command, wrapperRoot);
 }
@@ -184,8 +184,8 @@ describe("AcpxRuntime diagnostic probes", () => {
       leaseId: "lease-live",
       gatewayInstanceId: "gateway-test",
       sessionKey: "agent:codex:acp:live",
-      wrapperRoot: "/tmp/o/acpx",
-      wrapperPath: "/tmp/o/acpx/codex-acp-wrapper.mjs",
+      wrapperRoot: "/tmp/aurotrone/acpx",
+      wrapperPath: "/tmp/aurotrone/acpx/codex-acp-wrapper.mjs",
       rootPid: 700,
       commandHash: "hash-live",
       startedAt: 1,

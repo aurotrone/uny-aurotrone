@@ -5,7 +5,7 @@ import type { SessionEventReceipt } from "../auto-reply/reply/session-event-cont
 import type { captureSessionEventTargetForHost } from "../auto-reply/reply/session-event-handoff.js";
 import type { DurableMessageBatchSendResult } from "../channels/message/runtime.js";
 import type { CliDeps } from "../cli/deps.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type { SessionEntry } from "../config/sessions/types.js";
 import { normalizeLegacySessionEntryDelivery } from "../infra/state-migrations.legacy-session-store.js";
 import { resolveAgentIdFromSessionKey } from "../routing/session-key.js";
@@ -21,7 +21,7 @@ export const buildSessionLookup = (
   sessionKey: string,
   entry: Partial<SessionEntry> & { lastChannel?: string; lastTo?: string } = {},
 ): Awaited<ReturnType<typeof loadSessionEntryTypeAsync>> => ({
-  cfg: { session: { mainKey: "main" } } as OConfig,
+  cfg: { session: { mainKey: "main" } } as AurotroneConfig,
   agentId: resolveAgentIdFromSessionKey(sessionKey, "main"),
   storePath: "/tmp/sessions.json",
   store: {},
@@ -89,7 +89,7 @@ const runtimeMocks = vi.hoisted(() => ({
   })),
   resolveSessionAgentId: vi.fn(() => "main"),
   resolveSessionModelRef: vi.fn(
-    (_cfg: OConfig, entry?: { model?: string; modelProvider?: string }) => ({
+    (_cfg: AurotroneConfig, entry?: { model?: string; modelProvider?: string }) => ({
       provider: entry?.modelProvider ?? "test-provider",
       model: entry?.model ?? "default-model",
     }),

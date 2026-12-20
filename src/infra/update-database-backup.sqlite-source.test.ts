@@ -13,7 +13,7 @@ it.each([false, true])(
   async (stopped) => {
     const root = await fs.realpath(dirs.make("migration-sqlite-source-"));
     const stateDir = path.join(root, "state");
-    const shared = path.join(stateDir, "state/o.sqlite");
+    const shared = path.join(stateDir, "state/aurotrone.sqlite");
     const backupRoot = path.join(root, "retained");
     const directory = `${backupRoot}.databases`;
     const stagingRoot = path.join(root, "scratch");
@@ -27,7 +27,7 @@ it.each([false, true])(
     const input = { backupRoot, stateDir, config: {}, env: {}, stagingRoot };
     const inspectionPlan = await discoverUpdateStateSchemaInspectionInProcess(input);
     source.exec(
-      "CREATE TABLE o_engine_anchor(store_id TEXT, engine TEXT, schema TEXT); INSERT INTO o_engine_anchor VALUES ('11111111-1111-4111-8111-111111111111','postgres','retained_namespace');",
+      "CREATE TABLE aurotrone_engine_anchor(store_id TEXT, engine TEXT, schema TEXT); INSERT INTO aurotrone_engine_anchor VALUES ('11111111-1111-4111-8111-111111111111','postgres','retained_namespace');",
     );
     await expect(
       createUpdateDatabaseBackupInProcess({

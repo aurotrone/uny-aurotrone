@@ -41,7 +41,7 @@ export type GatewayEvent = {
   stateVersion?: unknown;
 };
 
-export type OTransport = {
+export type AurotroneTransport = {
   request<T = unknown>(
     method: string,
     params?: unknown,
@@ -51,7 +51,7 @@ export type OTransport = {
   close?(): Promise<void> | void;
 };
 
-export type ConnectableOTransport = OTransport & {
+export type ConnectableAurotroneTransport = AurotroneTransport & {
   connect(): Promise<void>;
 };
 
@@ -220,7 +220,7 @@ export type RunResult = {
   raw?: unknown;
 };
 
-export type OEventType =
+export type AurotroneEventType =
   | "run.created"
   | "run.queued"
   | "run.started"
@@ -249,11 +249,11 @@ export type OEventType =
   | "git.pr"
   | "raw";
 
-export type OEvent<TData = unknown> = {
+export type AurotroneEvent<TData = unknown> = {
   version: 1;
   id: string;
   ts: number;
-  type: OEventType;
+  type: AurotroneEventType;
   runId?: string;
   sessionId?: string;
   sessionKey?: string;

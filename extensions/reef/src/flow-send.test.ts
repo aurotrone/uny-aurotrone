@@ -1,4 +1,4 @@
-import { PluginStateOperationInvalidatedError } from "o/plugin-sdk/plugin-state-runtime";
+import { PluginStateOperationInvalidatedError } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { effectiveGuardPolicyVersion, generateIdentity } from "../protocol/index.js";
 import { MemoryReplayStore } from "../protocol/memory-stores.test-support.js";

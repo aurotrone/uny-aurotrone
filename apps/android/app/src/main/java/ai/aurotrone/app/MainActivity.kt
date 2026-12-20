@@ -1,8 +1,8 @@
-package ai.o.app
+package ai.aurotrone.app
 
-import ai.o.app.i18n.nativeString
-import ai.o.app.ui.OTheme
-import ai.o.app.ui.RootScreen
+import ai.aurotrone.app.i18n.nativeString
+import ai.aurotrone.app.ui.AurotroneTheme
+import ai.aurotrone.app.ui.RootScreen
 import android.content.Intent
 import android.os.Bundle
 import android.view.WindowManager
@@ -75,13 +75,13 @@ class MainActivity : AppCompatActivity() {
 
       val currentViewModel = activeViewModel
       if (currentViewModel == null) {
-        OTheme {
+        AurotroneTheme {
           StartupSurface()
         }
       } else {
         val appearanceThemeMode by currentViewModel.appearanceThemeMode.collectAsState()
         val appearanceTextScale by currentViewModel.appearanceTextScale.collectAsState()
-        OTheme(themeMode = appearanceThemeMode, textScale = appearanceTextScale) {
+        AurotroneTheme(themeMode = appearanceThemeMode, textScale = appearanceTextScale) {
           RootScreen(viewModel = currentViewModel)
         }
       }

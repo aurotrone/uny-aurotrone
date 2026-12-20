@@ -1,13 +1,13 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { existsSync } from "node:fs";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { RuntimeLogger } from "o/plugin-sdk/plugin-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { RuntimeLogger } from "aurotrone/plugin-sdk/plugin-runtime";
 import type {
   RealtimeVoiceAudioChunkMetadata,
   RealtimeVoicePlaybackItem,
-} from "o/plugin-sdk/realtime-voice";
-import { sleepWithAbort } from "o/plugin-sdk/runtime-env";
+} from "aurotrone/plugin-sdk/realtime-voice";
+import { sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
 
 const CAFFEINATE_COMMAND = "/usr/bin/caffeinate";
 const CAPTURE_CLOSE_SAFE_FRAME = Buffer.from([4, 0, 0, 0, 4, 0, 0, 0, 0]);
@@ -20,8 +20,8 @@ const SOX_COMMAND =
     "/opt/homebrew/bin/sox",
     "/usr/local/bin/sox",
   ].find((path): path is string => Boolean(path && existsSync(path))) ?? "sox";
-export const FACETIME_FEED_DEVICE_NAME = "O-Feed";
-export const FACETIME_MIC_DEVICE_NAME = "O-Mic";
+export const FACETIME_FEED_DEVICE_NAME = "Aurotrone-Feed";
+export const FACETIME_MIC_DEVICE_NAME = "Aurotrone-Mic";
 const MAX_PLAYBACK_BUFFERED_BYTES = 2 * 1024 * 1024;
 
 type AudioProcess =
@@ -344,7 +344,7 @@ export function startFaceTimeAudioPump(params: {
         captureSuppressionActive = true;
         captureReady.settle();
       }
-      if (line.includes("verified O-Mic input route")) {
+      if (line.includes("verified Aurotrone-Mic input route")) {
         routeReady.settle();
       }
       const fatal = line.match(/facetime-audio-capture: fatal(?:-safety-retained)?:\s*(.*)$/u);

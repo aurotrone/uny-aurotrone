@@ -10,7 +10,7 @@ it.runIf(process.env.AUROTRONE_BROWSER_SNAPSHOT_E2E === "1")(
   "masks only the captured anchor after URL deduplication, not identical display text",
   async () => {
     await withChromiumPage(
-      tempDirs.make("o-cdp-links-"),
+      tempDirs.make("aurotrone-cdp-links-"),
       `<input type="password" value="RiverSpruce">
        <span id="secret" hidden>RiverSpruce</span>
        <a href="https://example.test/public">River ↗</a>

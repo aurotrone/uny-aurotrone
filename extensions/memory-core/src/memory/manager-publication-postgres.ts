@@ -2,14 +2,14 @@ import { randomUUID } from "node:crypto";
 import type {
   EngineConnection,
   SearchSchema,
-} from "o/plugin-sdk/database-engine-worker-runtime";
+} from "aurotrone/plugin-sdk/database-engine-worker-runtime";
 import {
   DatabaseSearchCapabilityUnavailableError,
   isPostgresSqlConnection,
   MEMORY_INDEX_DERIVED_TABLES,
   MEMORY_INDEX_STATE_TABLE,
-} from "o/plugin-sdk/memory-core-host-engine-storage";
-import { readOAgentDatabaseIdentity } from "o/plugin-sdk/sqlite-runtime";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import { readAurotroneAgentDatabaseIdentity } from "aurotrone/plugin-sdk/sqlite-runtime";
 import {
   bindSqliteWorkerDatabase,
   executeSqliteQuerySync,
@@ -17,7 +17,7 @@ import {
   readSqliteDatabaseScopedWriteToken,
   readSqliteDatabaseWriteRevision,
   tableExists,
-} from "o/plugin-sdk/sqlite-worker-runtime";
+} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
 import { advanceMemoryIndexRevision } from "../memory-index-revision.worker.js";
 import { hasMemorySessionTombstone } from "../memory-session-tombstones.js";
 import { MemoryIndexRevisionConflictError } from "./manager-db-kernel.js";
@@ -359,7 +359,7 @@ export function bindPostgresMemoryPublication(
             engine: "postgres",
             hasIndex: true,
             ftsAvailable: command.input.ftsEnabled,
-            identity: readOAgentDatabaseIdentity({ db }),
+            identity: readAurotroneAgentDatabaseIdentity({ db }),
             facts,
           },
         },

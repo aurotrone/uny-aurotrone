@@ -121,7 +121,7 @@ export async function runProviderRoundtrip(client: Client, directory: string) {
     {
       using db = openNodeSqliteDatabase(restoredPath);
       assert.deepEqual(
-        { ...db.prepare("SELECT * FROM o_engine_anchor").get() },
+        { ...db.prepare("SELECT * FROM aurotrone_engine_anchor").get() },
         { engine: "postgres", store_id: storeId, schema: restored.namespace },
       );
     }

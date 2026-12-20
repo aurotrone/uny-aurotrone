@@ -1,5 +1,5 @@
 import type { ApiClientOptions } from "grammy";
-import { captureEffectAuthority, responseWithRelease } from "o/plugin-sdk/fetch-runtime";
+import { captureEffectAuthority, responseWithRelease } from "aurotrone/plugin-sdk/fetch-runtime";
 import { extractTelegramApiMethod } from "./api-root.js";
 import type { TelegramTransport } from "./fetch.js";
 import {

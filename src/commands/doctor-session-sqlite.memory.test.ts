@@ -13,7 +13,7 @@ import {
 import { createSqliteSchemaAssetsPlugin } from "../../scripts/lib/sqlite-schema-assets.mts";
 import { createStateSchemaInlinePlugin } from "../../scripts/lib/state-schema-inline-plugin.mts";
 import { resolveTestNodeExecPath } from "../test-utils/node-process.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { sqliteImportMemorySupportUrl } from "./doctor-session-sqlite.memory.test-support.js";
 
 const execFileAsync = promisify(execFile);
@@ -66,7 +66,7 @@ afterAll(() => {
 it.each(["batch", "public"])(
   "imports %s transcripts and completes branch projections under a 256 MiB heap",
   async (scenario) => {
-    await withOTestState({ applyEnv: false, label: "import-memory" }, async (state) => {
+    await withAurotroneTestState({ applyEnv: false, label: "import-memory" }, async (state) => {
       const { stdout } = await execFileAsync(
         resolveTestNodeExecPath(),
         ["--max-old-space-size=256", childPath, state.stateDir, scenario],

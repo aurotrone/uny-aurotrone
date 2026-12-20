@@ -7,8 +7,8 @@ export function isOriginalVisibleUserInput(message: PersistedUserTurnMessage) {
     message.display !== false &&
     message.excludeFromContext !== true &&
     (!message.provenance || message.provenance.kind === "external_user") &&
-    message["__o"]?.lateMedia !== true &&
-    message["__o"]?.beforeAgentRunBlocked === undefined
+    message["__aurotrone"]?.lateMedia !== true &&
+    message["__aurotrone"]?.beforeAgentRunBlocked === undefined
   );
 }
 
@@ -29,7 +29,7 @@ type Target = Parameters<typeof chatRef>[0];
 type Intent = Target & { physicalStorePath?: string };
 
 const pending = resolveGlobalSet<Intent>(
-  Symbol.for("o.pendingSelfSnoozes"),
+  Symbol.for("aurotrone.pendingSelfSnoozes"),
   "close-and-restart",
 );
 

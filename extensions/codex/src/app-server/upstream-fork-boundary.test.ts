@@ -1,4 +1,4 @@
-import type { SessionTranscriptMessageEntry } from "o/plugin-sdk/session-transcript-runtime";
+import type { SessionTranscriptMessageEntry } from "aurotrone/plugin-sdk/session-transcript-runtime";
 import { describe, expect, it, vi } from "vitest";
 import type { CodexThreadItem, CodexTurn } from "./protocol.js";
 import {
@@ -10,7 +10,7 @@ import { attachCodexMirrorIdentity, attachUpstreamUserText } from "./upstream-pr
 
 const transcriptMocks = vi.hoisted(() => ({ readVisibleEntries: vi.fn() }));
 
-vi.mock("o/plugin-sdk/session-transcript-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/session-transcript-runtime", () => ({
   readVisibleSessionTranscriptMessageEntries: transcriptMocks.readVisibleEntries,
 }));
 

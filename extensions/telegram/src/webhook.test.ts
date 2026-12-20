@@ -3,25 +3,25 @@ import os from "node:os";
 import nodePath from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import type { Api } from "grammy";
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
 import {
-  closeOStateDatabaseForTest,
+  closeAurotroneStateDatabaseForTest,
   createChannelIngressQueueForTests as createChannelIngressQueue,
-} from "o/plugin-sdk/channel-ingress-test-runtime";
-import { DEFAULT_INGRESS_ADOPTION_STALL_MS } from "o/plugin-sdk/channel-outbound";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
+} from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
+import { DEFAULT_INGRESS_ADOPTION_STALL_MS } from "aurotrone/plugin-sdk/channel-outbound";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
 import {
   onDiagnosticEvent,
   waitForDiagnosticEventsDrained,
-} from "o/plugin-sdk/diagnostic-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+} from "aurotrone/plugin-sdk/diagnostic-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
-import { importFreshModule } from "o/plugin-sdk/test-fixtures";
-import { WEBHOOK_RATE_LIMIT_DEFAULTS } from "o/plugin-sdk/webhook-ingress";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { importFreshModule } from "aurotrone/plugin-sdk/test-fixtures";
+import { WEBHOOK_RATE_LIMIT_DEFAULTS } from "aurotrone/plugin-sdk/webhook-ingress";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildTelegramApprovalCallbackData } from "./approval-callback-data.js";
 import {
@@ -72,12 +72,12 @@ import { registerTelegramWebhookRegistrationTests } from "./test-support/webhook
 const legacyListenerForRequest = vi.hoisted(() =>
   vi.fn((): { port: number; host?: string } | undefined => undefined),
 );
-vi.mock("o/plugin-sdk/runtime-env", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/runtime-env")>()),
+vi.mock("aurotrone/plugin-sdk/runtime-env", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-env")>()),
   computeBackoff: () => 0,
 }));
-vi.mock("o/plugin-sdk/webhook-ingress", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/webhook-ingress")>()),
+vi.mock("aurotrone/plugin-sdk/webhook-ingress", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/webhook-ingress")>()),
   getWebhookLegacyListener: legacyListenerForRequest,
 }));
 
@@ -91,7 +91,7 @@ const webhookBotInfo = vi.hoisted(() => ({
   id: 123,
   is_bot: true as const,
   first_name: "Aurotrone",
-  username: "o_bot",
+  username: "aurotrone_bot",
   has_topics_enabled: false,
 }));
 const createWebhookBot = vi.hoisted(() => () => ({
@@ -206,7 +206,7 @@ async function expectAccepted(response: Response) {
 async function responseResult(response: Response) {
   return {
     status: response.status,
-    accepted: response.headers.get("x-o-delivery-accepted"),
+    accepted: response.headers.get("x-aurotrone-delivery-accepted"),
     body: await response.text(),
   };
 }
@@ -255,8 +255,8 @@ function spoolUpdate(update: unknown, laneKey?: string) {
   return writeTelegramSpooledUpdate({ ...requireWebhookQueueScope(), update, laneKey });
 }
 async function closeStateDatabase() {
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
 }
 function postUpdate(endpoint: number | string, update: unknown, secret = TELEGRAM_SECRET) {
   return postWebhookJson({
@@ -342,7 +342,7 @@ afterAll(() => gateway.close());
 beforeEach(async () => {
   gateway.resetRegistry();
   resetTelegramWebhookMocks();
-  webhookStateDir = await fs.mkdtemp(nodePath.join(os.tmpdir(), "o-telegram-webhook-"));
+  webhookStateDir = await fs.mkdtemp(nodePath.join(os.tmpdir(), "aurotrone-telegram-webhook-"));
   installTelegramIngressQueueRuntime(() => webhookStateDir ?? os.tmpdir());
   await webhookQueue().listPending();
 });
@@ -1120,7 +1120,7 @@ describe("startTelegramWebhook", () => {
 
       expect({
         status: response.status,
-        accepted: response.headers.get("x-o-delivery-accepted"),
+        accepted: response.headers.get("x-aurotrone-delivery-accepted"),
       }).toEqual({ status: 500, accepted: null });
       expect(answerCallbackQuerySpy).not.toHaveBeenCalled();
       expect(handleUpdateSpy).not.toHaveBeenCalled();

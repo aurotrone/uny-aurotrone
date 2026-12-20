@@ -1,4 +1,4 @@
-import { calculateCost, type Usage } from "o/plugin-sdk/llm";
+import { calculateCost, type Usage } from "aurotrone/plugin-sdk/llm";
 import { describe, expect, it } from "vitest";
 import { buildAnthropicProvider } from "./register.runtime.js";
 

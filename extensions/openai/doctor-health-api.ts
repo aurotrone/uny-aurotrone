@@ -1,4 +1,4 @@
-import type { HealthCheck } from "o/plugin-sdk/health";
+import type { HealthCheck } from "aurotrone/plugin-sdk/health";
 import { OPENAI_DAYBREAK_MODEL_IDS } from "./model-route-contract.js";
 
 function isDeprecatedDaybreakRef(value: string): boolean {
@@ -14,7 +14,7 @@ export const daybreakAliasHealthCheck: HealthCheck = {
   description: "Find deprecated Daybreak aliases without choosing replacement models.",
   async detect({ cfg, env }) {
     const { inspectDoctorModelReferences } =
-      await import("o/plugin-sdk/doctor-repair-runtime");
+      await import("aurotrone/plugin-sdk/doctor-repair-runtime");
     const inventory = await inspectDoctorModelReferences({
       cfg,
       env,
@@ -35,7 +35,7 @@ export const daybreakAliasHealthCheck: HealthCheck = {
               checkId: "openai/daybreak-alias-retirement",
               severity: "warning" as const,
               source: "openai",
-              message: `Daybreak Blue/Red aliases are deprecated (${paths.join(", ")}). No automatic replacement was made. Check which specific model ID and Access program your account supports. Run aurotrone doctor --fix --replace-model with a JSON mapping containing from, to and accessProgram. See https://docs.o.ai/cli/doctor/running#daybreak-alias-migration for an example.`,
+              message: `Daybreak Blue/Red aliases are deprecated (${paths.join(", ")}). No automatic replacement was made. Check which specific model ID and Access program your account supports. Run aurotrone doctor --fix --replace-model with a JSON mapping containing from, to and accessProgram. See https://docs.aurotrone.ai/cli/doctor/running#daybreak-alias-migration for an example.`,
             },
           ]
         : []),

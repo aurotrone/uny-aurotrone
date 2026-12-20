@@ -1,9 +1,9 @@
 import path from "node:path";
-import type { ArchiveExtractLimits } from "o/plugin-sdk/archive";
+import type { ArchiveExtractLimits } from "aurotrone/plugin-sdk/archive";
 import { resolveLlamaCppDataDir } from "./defaults.js";
 
 export const CUSTOM_LLAMA_SERVER_GUIDE =
-  "https://docs.o.ai/plugins/llama-cpp#use-your-own-llama-server-build";
+  "https://docs.aurotrone.ai/plugins/llama-cpp#use-your-own-llama-server-build";
 
 export const LLAMA_SERVER_RELEASE = "b12774";
 export const LLAMA_SERVER_BUILD = 12_774;

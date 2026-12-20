@@ -234,7 +234,7 @@ describe("package runtime compatibility guidance", () => {
       if (runtime.ok) {
         throw new Error("Expected runtime refusal");
       }
-      expect(runtime.failureFacts?.[0]?.message).toContain(`Required: o@${version}`);
+      expect(runtime.failureFacts?.[0]?.message).toContain(`Required: aurotrone@${version}`);
       const report = await prepareUpdateFailureReport(
         createUpdateRunRecordFixture("runtime-refusal", {
           reason: "node-runtime-preflight-failed",
@@ -248,7 +248,7 @@ describe("package runtime compatibility guidance", () => {
         }),
       );
       expect(report.body).not.toContain("private-customer");
-      expect(report.body).toContain(`Target package: o@${publicVersion}`);
+      expect(report.body).toContain(`Target package: aurotrone@${publicVersion}`);
       expect(report.body).toContain(
         `Required runtime: ${nodeEngine === "invalid" ? "[redacted-requirement]" : nodeEngine ? `Node ${nodeEngine}` : "a working Node runtime"}`,
       );
@@ -288,7 +288,7 @@ describe("package runtime compatibility guidance", () => {
         },
       });
       const prefix = command === "volta install node@24.22.1" ? "volta run --node 24.22.1 " : "";
-      const sourceEntry = path.join(sourceRoot ?? "/fixture", "o.mjs");
+      const sourceEntry = path.join(sourceRoot ?? "/fixture", "aurotrone.mjs");
       const cli = `node ${process.platform === "win32" ? quotePowerShellArg(sourceEntry) : quoteCliArg(sourceEntry)}`;
       expect(result).toMatchObject({ ok: false, failureFacts: runtimeFailure });
       expect(result.recoverySteps?.[1]).toEqual({
@@ -366,7 +366,7 @@ describe("package runtime compatibility guidance", () => {
   });
 
   it("detects a version manager behind the selected runtime symlink", async () => {
-    await withTempDir("o-node-manager-", async (root) => {
+    await withTempDir("aurotrone-node-manager-", async (root) => {
       const node = path.join(root, ".fnm", "node-versions", "v22.18.0", "bin", "node");
       await fs.mkdir(path.dirname(node), { recursive: true });
       await fs.writeFile(node, "fixture");
@@ -470,7 +470,7 @@ describe("package runtime compatibility guidance", () => {
   );
 
   it("checks installed package engines when registry target metadata is absent", async () => {
-    await withTempDir("o-runtime-target-", async (root) => {
+    await withTempDir("aurotrone-runtime-target-", async (root) => {
       await fs.writeFile(
         path.join(root, "package.json"),
         JSON.stringify({ version: "2027.1.0", engines: { node: ">=90.0.0" } }),
@@ -496,7 +496,7 @@ describe("package runtime compatibility guidance", () => {
     }
     expect(result.error).toContain(`Node ${node} at ${process.execPath}`);
     expect(result.error).toContain(`Update install root: ${path.resolve("/fixture/cli")}`);
-    expect(result.error).toContain(path.resolve("/fixture/cli/o.mjs"));
+    expect(result.error).toContain(path.resolve("/fixture/cli/aurotrone.mjs"));
     expect(result.error).toContain(`Gateway install root: ${path.resolve("/fixture")}`);
     expect(result.error).toContain("differs from");
     expect(result.error).toContain("Failing check node-runtime");
@@ -508,7 +508,7 @@ describe("package runtime compatibility guidance", () => {
           check: "node-runtime",
           code: "node-runtime-preflight",
           affectedKey: "engines.node",
-          message: `Required: o@2026.9.3 Node ${engine}; detected: Node ${node} at [redacted-path]`,
+          message: `Required: aurotrone@2026.9.3 Node ${engine}; detected: Node ${node} at [redacted-path]`,
         }),
       ]),
       error: expect.stringContaining(
@@ -538,7 +538,7 @@ describe("package runtime compatibility guidance", () => {
       ok: false,
       failureFacts: runtimeFailure,
       error: expect.stringContaining(
-        `Required: o@2027.1.0 Node ${engine}; detected: Node ${node} at ${process.execPath}`,
+        `Required: aurotrone@2027.1.0 Node ${engine}; detected: Node ${node} at ${process.execPath}`,
       ),
     });
     if (result.ok) {

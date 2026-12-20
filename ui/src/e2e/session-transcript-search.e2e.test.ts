@@ -96,7 +96,7 @@ async function resolveDeferredAndDrain(
 ): Promise<void> {
   await browserPage.evaluate(
     async ({ targetMethod, responsePayload }) => {
-      const gateway = (window as MockGatewayWindow).oControlUiE2eGateway;
+      const gateway = (window as MockGatewayWindow).aurotroneControlUiE2eGateway;
       if (!gateway) {
         throw new Error("Mock Gateway is not installed");
       }

@@ -1,6 +1,6 @@
 import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
 import type { AgentProfileV2PromptSource } from "agentprofiles";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolvePluginConfigObject } from "../plugins/config-state.js";
 import { GPT5_MODEL_PROFILE } from "./model-profiles/gpt-5.generated.js";
 import { isGpt5ModelId } from "./model-selection-profile-classes.js";
@@ -48,7 +48,7 @@ export function normalizeGpt5PromptOverlayMode(value: unknown): Gpt5PromptOverla
 
 /** @deprecated OpenAI/Codex provider-owned prompt overlay helper; do not use from third-party plugins. */
 export function resolveGpt5PromptOverlayMode(
-  config?: OConfig,
+  config?: AurotroneConfig,
   legacyPluginConfig?: Record<string, unknown>,
   params?: { providerId?: string },
 ): Gpt5PromptOverlayMode {
@@ -66,7 +66,7 @@ export function resolveGpt5PromptOverlayMode(
 
 /** @deprecated OpenAI/Codex provider-owned prompt overlay helper; do not use from third-party plugins. */
 export function resolveGpt5SystemPromptContribution(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   providerId?: string;
   modelId?: string;
   legacyPluginConfig?: Record<string, unknown>;

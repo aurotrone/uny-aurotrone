@@ -10,17 +10,17 @@ import {
 } from "../../infra/runtime-worker-url.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  closeOAgentDatabases,
-} from "../../state/o-agent-db-lifecycle.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  closeAurotroneAgentDatabases,
+} from "../../state/aurotrone-agent-db-lifecycle.js";
 import {
-  hasOAgentCanonicalValidation,
-  invalidateOAgentDatabaseValidation,
-} from "../../state/o-agent-db-validation-cache.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
-import { runOAgentWriteAdmission } from "../../state/o-agent-write-admission.js";
+  hasAurotroneAgentCanonicalValidation,
+  invalidateAurotroneAgentDatabaseValidation,
+} from "../../state/aurotrone-agent-db-validation-cache.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { runAurotroneAgentWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { sessionNativeProcessEntrypoints } from "./native-process-runtime.test-support.js";
 import * as archiveWorker from "./session-accessor.sqlite-archive.js";
 import { withSqliteCanonicalValidationWorker } from "./session-accessor.sqlite-reclamation-worker.js";
@@ -45,7 +45,7 @@ function observeWorker(
 
 function seedPendingRows(count: number, textBytes = 0, agentId = "main") {
   const options = { agentId };
-  const database = openOAgentDatabase(options);
+  const database = openAurotroneAgentDatabase(options);
   const insert = database.db.prepare(`
     INSERT INTO session_nodes (session_key, current_session_id, entry_json, entry_valid, updated_at)
     VALUES (?, ?, ?, 1, 1)
@@ -72,14 +72,14 @@ function seedPendingRows(count: number, textBytes = 0, agentId = "main") {
 }
 
 it("refuses replacement schema drift before reusing a warm canonical readiness receipt", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const { options, database } = seedPendingRows(0);
-    expect(hasOAgentCanonicalValidation(database)).toBe(true);
+    expect(hasAurotroneAgentCanonicalValidation(database)).toBe(true);
     expect(hasPendingCanonicalSessionValidation(database)).toBe(false);
     await certifySessionCanonicalValidationPending(options);
     const replacement = `${database.path}.replacement`;
     await backup(requireNativeSqliteDatabase(database.db), replacement);
-    await closeOAgentDatabaseByPathAsync(database.path);
+    await closeAurotroneAgentDatabaseByPathAsync(database.path);
     {
       using peer = new DatabaseSync(replacement);
       peer.exec(
@@ -96,7 +96,7 @@ it("refuses replacement schema drift before reusing a warm canonical readiness r
 it.each(["unchanged", "pending edit", "replacement", "revoked", "unregistered"] as const)(
   "admits only changed or revoked populated stores after a process restart (%s)",
   async (change) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const agentIds = ["main", "worker-a", "worker-b"];
       for (const agentId of agentIds) {
         const { options } = seedPendingRows(3, 0, agentId);
@@ -104,7 +104,7 @@ it.each(["unchanged", "pending edit", "replacement", "revoked", "unregistered"] 
           certifySessionCanonicalValidationPending(options, withWorker),
         );
       }
-      const database = openOAgentDatabase({ agentId: "main" });
+      const database = openAurotroneAgentDatabase({ agentId: "main" });
       const copiedPath = state.statePath("replacement.sqlite");
       if (change === "replacement") {
         database.db.prepare("VACUUM INTO ?").run(copiedPath);
@@ -113,7 +113,7 @@ it.each(["unchanged", "pending edit", "replacement", "revoked", "unregistered"] 
         markCanonicalSessionValidationPending(database);
         database.db.exec("UPDATE session_nodes SET parent_session_key = 'agent:main:changed'");
       }
-      closeOAgentDatabases(state.stateDir);
+      closeAurotroneAgentDatabases(state.stateDir);
       if (change === "replacement") {
         renameSync(copiedPath, database.path);
       }
@@ -134,12 +134,12 @@ it.each(["unchanged", "pending edit", "replacement", "revoked", "unregistered"] 
           "--input-type=module",
           "--eval",
           `import { certifySessionCanonicalValidationPending } from ${JSON.stringify(readiness)};
-           import { unregisterOAgentDatabases } from ${JSON.stringify(registry)};
-           import { invalidateOAgentDatabaseValidation } from ${JSON.stringify(validation)};
+           import { unregisterAurotroneAgentDatabases } from ${JSON.stringify(registry)};
+           import { invalidateAurotroneAgentDatabaseValidation } from ${JSON.stringify(validation)};
            if (${JSON.stringify(change)} === "revoked") {
-             invalidateOAgentDatabaseValidation(${JSON.stringify(database.path)});
+             invalidateAurotroneAgentDatabaseValidation(${JSON.stringify(database.path)});
            } else if (${JSON.stringify(change)} === "unregistered") {
-             unregisterOAgentDatabases({ agentId: "main" });
+             unregisterAurotroneAgentDatabases({ agentId: "main" });
            }
            let workers = 0;
          const observed = new Error("canonical worker requested");
@@ -164,7 +164,7 @@ it.each(["unchanged", "pending edit", "replacement", "revoked", "unregistered"] 
 );
 
 it("drains a large backlog in one retained worker while admitting foreground writes between batches", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const { options, database } = seedPendingRows(260, 16 * 1024);
     const before = database.db
       .prepare("SELECT session_key, entry_json FROM session_nodes ORDER BY session_key")
@@ -177,7 +177,7 @@ it("drains a large backlog in one retained worker while admitting foreground wri
           return;
         }
         events.push("batch");
-        foreground ??= runOAgentWriteAdmission(options, () => {
+        foreground ??= runAurotroneAgentWriteAdmission(options, () => {
           events.push("foreground");
         });
       });
@@ -200,11 +200,11 @@ it("drains a large backlog in one retained worker while admitting foreground wri
 it.each(["row changed", "receipt revoked", "startup revoked"] as const)(
   "retains validation authority when %s during worker admission",
   async (change) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const { options, database } = seedPendingRows(1);
       if (change === "startup revoked") {
-        invalidateOAgentDatabaseValidation(database.path, "a maintenance write");
-        expect(hasOAgentCanonicalValidation(database)).toBe(false);
+        invalidateAurotroneAgentDatabaseValidation(database.path, "a maintenance write");
+        expect(hasAurotroneAgentCanonicalValidation(database)).toBe(false);
       }
       let changed = false;
       let markerRetainedAfterFirstBatch = false;
@@ -223,7 +223,7 @@ it.each(["row changed", "receipt revoked", "startup revoked"] as const)(
             if (change === "row changed") {
               markerRetainedAfterFirstBatch = hasPendingCanonicalSessionValidation(database);
             } else if (change === "receipt revoked") {
-              invalidateOAgentDatabaseValidation(database.path, "a maintenance write");
+              invalidateAurotroneAgentDatabaseValidation(database.path, "a maintenance write");
             }
           }
         });
@@ -255,7 +255,7 @@ it.each(["row changed", "receipt revoked", "startup revoked"] as const)(
           parent_session_key: "agent:main:changed",
         });
       } else {
-        expect(hasOAgentCanonicalValidation(database)).toBe(false);
+        expect(hasAurotroneAgentCanonicalValidation(database)).toBe(false);
       }
     });
   },
@@ -264,7 +264,7 @@ it.each(["row changed", "receipt revoked", "startup revoked"] as const)(
 it.each([false, true])(
   "fully validates a copied populated store whose pending table is clean (invalid row: %s)",
   async (invalid) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const { options, database } = seedPendingRows(130);
       await certifySessionCanonicalValidationPending(options);
       const copiedPath = state.statePath("copied-agent.sqlite");
@@ -277,17 +277,17 @@ it.each([false, true])(
         imported.exec("DELETE FROM session_canonical_validation_pending");
       }
       const copiedOptions = { ...options, path: copiedPath };
-      const copied = openOAgentDatabase(copiedOptions);
+      const copied = openAurotroneAgentDatabase(copiedOptions);
       expect(hasPendingCanonicalSessionValidation(copied)).toBe(false);
-      expect(hasOAgentCanonicalValidation(copied)).toBe(false);
+      expect(hasAurotroneAgentCanonicalValidation(copied)).toBe(false);
       const result = certifySessionCanonicalValidationPending(copiedOptions);
       if (invalid) {
         await expect(result).rejects.toThrow("invalid persisted session row");
-        expect(hasOAgentCanonicalValidation(copied)).toBe(false);
+        expect(hasAurotroneAgentCanonicalValidation(copied)).toBe(false);
         expect(hasPendingCanonicalSessionValidation(copied)).toBe(true);
       } else {
         await result;
-        expect(hasOAgentCanonicalValidation(copied)).toBe(true);
+        expect(hasAurotroneAgentCanonicalValidation(copied)).toBe(true);
         expect(hasPendingCanonicalSessionValidation(copied)).toBe(false);
       }
     });
@@ -295,7 +295,7 @@ it.each([false, true])(
 );
 
 it("forces a fresh worker to revalidate a canonical receipt revoked by its parent", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const { options, database } = seedPendingRows(1);
     await withSqliteCanonicalValidationWorker((withWorker) =>
       certifySessionCanonicalValidationPending(options, withWorker),
@@ -304,7 +304,7 @@ it("forces a fresh worker to revalidate a canonical receipt revoked by its paren
       UPDATE session_nodes SET parent_session_key = 'agent:main:changed';
       DELETE FROM session_canonical_validation_pending;
     `);
-    invalidateOAgentDatabaseValidation(database.path, "a maintenance write");
+    invalidateAurotroneAgentDatabaseValidation(database.path, "a maintenance write");
     await expect(
       withSqliteCanonicalValidationWorker((withWorker) =>
         certifySessionCanonicalValidationPending(options, withWorker),
@@ -315,7 +315,7 @@ it("forces a fresh worker to revalidate a canonical receipt revoked by its paren
 });
 
 it("shares active runtime certification without retaining success or failure", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const { options, database } = seedPendingRows(1);
     const entered = createDeferredCore();
     let holdNext = false;

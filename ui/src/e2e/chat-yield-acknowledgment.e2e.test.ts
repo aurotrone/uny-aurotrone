@@ -127,7 +127,7 @@ function scenarioData(scenario: Scenario, now: number) {
         task: `Review ${row.label}.`,
       }),
       timestamp: now - 590_000 + index * 10,
-      __o: { id: `spawn-call-${index}`, seq: 2 + index * 2, runId },
+      __aurotrone: { id: `spawn-call-${index}`, seq: 2 + index * 2, runId },
     },
     {
       role: "toolResult",
@@ -135,7 +135,7 @@ function scenarioData(scenario: Scenario, now: number) {
       toolName: "sessions_spawn",
       content: textContent(JSON.stringify({ status: "accepted", childSessionKey: row.key })),
       timestamp: now - 590_000 + index * 10 + 5,
-      __o: { id: `spawn-result-${index}`, seq: 3 + index * 2, runId },
+      __aurotrone: { id: `spawn-result-${index}`, seq: 3 + index * 2, runId },
     },
   ]);
   const history = [
@@ -143,14 +143,14 @@ function scenarioData(scenario: Scenario, now: number) {
       role: "user",
       content: REQUEST,
       timestamp: now - 600_000,
-      __o: { id: "request", seq: 1, idempotencyKey: `${runId}:user` },
+      __aurotrone: { id: "request", seq: 1, idempotencyKey: `${runId}:user` },
     },
     ...spawns,
     {
       ...recordedToolCall("handoff", "sessions_yield", { acknowledgment, message: PRIVATE }),
       stopReason: "toolUse",
       timestamp: yieldedAt - 1_000,
-      __o: { id: "yield-call", seq: 20, runId },
+      __aurotrone: { id: "yield-call", seq: 20, runId },
     },
     {
       role: "toolResult",
@@ -161,7 +161,7 @@ function scenarioData(scenario: Scenario, now: number) {
         ...(resumed ? textContent("The session will resume when its children finish.") : []),
       ],
       timestamp: yieldedAt,
-      __o: { id: "yield-result", seq: 21, runId },
+      __aurotrone: { id: "yield-result", seq: 21, runId },
     },
     ...(resumed
       ? [
@@ -170,7 +170,7 @@ function scenarioData(scenario: Scenario, now: number) {
             content: ANSWER,
             stopReason: "stop",
             timestamp: now - 1_000,
-            __o: { id: "answer", seq: 23, runId: "parent-resumed-run" },
+            __aurotrone: { id: "answer", seq: 23, runId: "parent-resumed-run" },
           },
         ]
       : []),

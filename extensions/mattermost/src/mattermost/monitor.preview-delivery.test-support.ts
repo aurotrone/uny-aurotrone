@@ -1,10 +1,10 @@
-import { projectAgentToolActivity } from "o/plugin-sdk/agent-harness-runtime";
-import { createChannelPartialDeliveryError } from "o/plugin-sdk/channel-inbound";
-import { createMessageReceiptFromOutboundResults } from "o/plugin-sdk/channel-outbound";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { PluginRuntime } from "o/plugin-sdk/runtime-store";
+import { projectAgentToolActivity } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
+import { createMessageReceiptFromOutboundResults } from "aurotrone/plugin-sdk/channel-outbound";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
 import { expect, it, vi, type Mock } from "vitest";
-import type { OConfig, ReplyPayload } from "./runtime-api.js";
+import type { AurotroneConfig, ReplyPayload } from "./runtime-api.js";
 
 type DraftStream = ReturnType<typeof import("./draft-stream.js").createMattermostDraftStream>;
 
@@ -32,9 +32,9 @@ function createFinalDraft<T extends Partial<Omit<DraftStream, "deleteCurrentMess
 }
 
 export function registerMattermostPreviewDeliveryTests(harness: {
-  testConfig: OConfig;
+  testConfig: AurotroneConfig;
   createRuntimeCore: (
-    config: OConfig,
+    config: AurotroneConfig,
     route?: undefined,
     options?: {
       chunkMarkdownTextWithMode?: PluginRuntime["channel"]["text"]["chunkMarkdownTextWithMode"];
@@ -44,7 +44,7 @@ export function registerMattermostPreviewDeliveryTests(harness: {
   ) => unknown;
   receivePost: (
     post: { id: string; message: string; rootId?: string },
-    config: OConfig,
+    config: AurotroneConfig,
   ) => Promise<unknown>;
   mockState: {
     runtimeCore: unknown;
@@ -61,10 +61,10 @@ export function registerMattermostPreviewDeliveryTests(harness: {
   const { testConfig, createRuntimeCore, receivePost, mockState } = harness;
   const withStreaming = (
     streaming: NonNullable<
-      NonNullable<NonNullable<OConfig["channels"]>["mattermost"]>["streaming"]
+      NonNullable<NonNullable<AurotroneConfig["channels"]>["mattermost"]>["streaming"]
     >,
     responsePrefix?: string,
-  ): OConfig => ({
+  ): AurotroneConfig => ({
     channels: { mattermost: { ...testConfig.channels?.mattermost, streaming, responsePrefix } },
   });
   const dispatcher = () =>

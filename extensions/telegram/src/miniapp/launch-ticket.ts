@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
-import { pruneMapToMaxSize } from "o/plugin-sdk/collection-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { resolveTelegramMiniAppUrls } from "./url.js";
 
 const LAUNCH_TICKET_TTL_MS = 5 * 60_000;
@@ -22,7 +22,7 @@ export type TelegramMiniAppLaunchTickets = {
 };
 
 export async function issueTelegramMiniAppUrl(
-  params: LaunchTarget & { cfg: OConfig; issue: TelegramMiniAppLaunchTickets["issue"] },
+  params: LaunchTarget & { cfg: AurotroneConfig; issue: TelegramMiniAppLaunchTickets["issue"] },
 ): Promise<string | undefined> {
   const { cfg, issue, accountId, userId, portalId } = params;
   const urls = await resolveTelegramMiniAppUrls({ cfg }).catch(() => undefined);

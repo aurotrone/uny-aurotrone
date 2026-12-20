@@ -15,7 +15,7 @@ import {
 const DAY_MS = 24 * 60 * 60 * 1000;
 const chatKey = "agent:main:dashboard:00000000-0000-4000-8000-000000000001";
 const otherKey = "agent:main:dashboard:00000000-0000-4000-8000-000000000002";
-const storePath = "/tmp/o-sessions/automation-parent-maintenance.json";
+const storePath = "/tmp/aurotrone-sessions/automation-parent-maintenance.json";
 
 type Maintenance = NonNullable<
   Parameters<typeof applyFileBackedSessionStoreMaintenance>[0]["maintenanceConfig"]

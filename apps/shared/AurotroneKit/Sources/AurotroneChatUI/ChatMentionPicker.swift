@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 import SwiftUI
 
 /// Someone picked in the composer's "@" list, by profile and by the name inserted for them.
@@ -9,9 +9,9 @@ struct ChatMentionPick: Equatable, Sendable {
 
     /// UTF-16 spans of each picked "@Name" in the text being sent, in order. A pick whose name was
     /// edited away names nobody; "@Name" typed by hand without a pick stays text.
-    static func mentions(in text: String, picks: [ChatMentionPick]) -> [OChatHumanMention] {
+    static func mentions(in text: String, picks: [ChatMentionPick]) -> [AurotroneChatHumanMention] {
         let units = Array(text.utf16)
-        var found: [OChatHumanMention] = []
+        var found: [AurotroneChatHumanMention] = []
         var taken: [Range<Int>] = []
         for pick in picks {
             let token = Array(("@" + pick.name).utf16)
@@ -23,7 +23,7 @@ struct ChatMentionPick: Equatable, Sendable {
                    start == 0 || !Self.isWordUnit(units[start - 1])
                 {
                     taken.append(range)
-                    found.append(OChatHumanMention(
+                    found.append(AurotroneChatHumanMention(
                         profileId: pick.profileID,
                         start: range.lowerBound,
                         end: range.upperBound))
@@ -42,7 +42,7 @@ struct ChatMentionPick: Equatable, Sendable {
 }
 
 /// Someone the Gateway lets you mention in this chat (`users.mentionable`).
-public struct OChatMentionCandidate: Identifiable, Equatable, Sendable, Decodable {
+public struct AurotroneChatMentionCandidate: Identifiable, Equatable, Sendable, Decodable {
     public let profileId: String
     public let displayName: String
     public var id: String {
@@ -52,7 +52,7 @@ public struct OChatMentionCandidate: Identifiable, Equatable, Sendable, Decodabl
 
 /// The "@" list above the composer: typing "@" and a name at the end of the message lists the people
 /// you can mention; picking one inserts their name. Names only: nothing about access shows here.
-extension OChatViewModel {
+extension AurotroneChatViewModel {
     /// The "@query" being typed at the end of the composer, if any.
     var composerMentionQuery: String? {
         guard self.gatewayHasMultiplePeople, let at = self.input.lastIndex(of: "@") else { return nil }
@@ -85,15 +85,15 @@ extension OChatViewModel {
                   lease.supports("users.mentionable") else { return }
             var params = ["sessionKey": AnyCodable(session.key), "query": AnyCodable(query)]
             if let agentID = session.deliveryAgentID { params["agentId"] = AnyCodable(agentID) }
-            struct Result: Decodable { let users: [OChatMentionCandidate] }
-            let request = OChatGatewayRequest(method: "users.mentionable", params: params, timeoutMs: 10000)
+            struct Result: Decodable { let users: [AurotroneChatMentionCandidate] }
+            let request = AurotroneChatGatewayRequest(method: "users.mentionable", params: params, timeoutMs: 10000)
             guard let result = try? await lease.request(request, as: Result.self), !Task.isCancelled else { return }
             presence?.mentionCandidates = result.users.filter { $0.profileId != presence?.viewerProfileID }
         }
     }
 
     /// Replaces the "@query" with "@Name " and remembers who was picked.
-    public func pickMention(_ candidate: OChatMentionCandidate) {
+    public func pickMention(_ candidate: AurotroneChatMentionCandidate) {
         guard let query = self.composerMentionQuery else { return }
         self.input = String(self.input.dropLast(query.count + 1)) + "@" + candidate.displayName + " "
         self.sessionPresence.mentionPicks.append(ChatMentionPick(
@@ -110,7 +110,7 @@ extension OChatViewModel {
 #if os(iOS)
 /// The list of people to mention, above the composer.
 struct ChatMentionPickerList: View {
-    let viewModel: OChatViewModel
+    let viewModel: AurotroneChatViewModel
     /// How far down the screen the card ends, from the top of the screen.
     @State private var spaceAbove: CGFloat = .infinity
     /// Edges with more people past them; only those fade.
@@ -142,7 +142,7 @@ struct ChatMentionPickerList: View {
     }
 
     @ViewBuilder
-    private func list(_ candidates: [OChatMentionCandidate]) -> some View {
+    private func list(_ candidates: [AurotroneChatMentionCandidate]) -> some View {
         if !candidates.isEmpty {
             let shown = Array(candidates.prefix(5))
             ScrollView { self.rows(shown) }
@@ -182,14 +182,14 @@ struct ChatMentionPickerList: View {
         }
     }
 
-    private func rows(_ candidates: [OChatMentionCandidate]) -> some View {
+    private func rows(_ candidates: [AurotroneChatMentionCandidate]) -> some View {
         VStack(spacing: 0) {
             ForEach(candidates) { candidate in
                 Button { self.viewModel.pickMention(candidate) } label: {
                     HStack(spacing: 10) {
-                        OChatPersonInitials(
+                        AurotroneChatPersonInitials(
                             name: candidate.displayName,
-                            hue: OChatParticipantColors.hue(for: candidate.profileId),
+                            hue: AurotroneChatParticipantColors.hue(for: candidate.profileId),
                             size: 28)
                         Text(verbatim: candidate.displayName).lineLimit(1)
                         Spacer(minLength: 0)

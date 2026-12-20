@@ -3,8 +3,8 @@ import { hasSqliteWorkerOutcomeUnknown } from "../../../infra/sqlite-worker-cont
 import { retryAfterPluginReplacement } from "../../../plugins/plugin-replacement-retry.js";
 import { withPluginRuntimeRegistryScope } from "../../../plugins/runtime/gateway-request-scope.js";
 import { parseAgentSessionKey } from "../../../routing/session-key.js";
-import { captureOStateWorkerContext } from "../../../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../../../state/o-state-worker-context.types.js";
+import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.types.js";
 import { removeInternalSessionEffectsSession } from "../../internal-session-effects.js";
 import {
   SUBAGENT_ENDED_OUTCOME_KILLED,
@@ -44,7 +44,7 @@ type ContextCleanupPhase = "registry" | "resolve" | "authority" | "notify" | "di
 
 async function stampSubagentCleanup(
   field: "contextEngineCleanupCompletedAt" | "endedHookEmittedAt",
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   readCurrent: () => SubagentRunRecord,
 ): Promise<void> {
   let entry = readCurrent();
@@ -177,7 +177,7 @@ export function createSubagentRegistryContextCleanup(config: {
     options?: { isCurrent?: () => boolean },
   ): Promise<boolean> {
     let entry = observedEntry;
-    const stateContext = captureOStateWorkerContext();
+    const stateContext = captureAurotroneStateWorkerContext();
     const isCurrent = () => {
       assertSubagentRegistryWriteSourceCurrent(stateContext);
       const current = getCurrentSubagentRunOwner(subagentRuns, observedEntry);
@@ -244,7 +244,7 @@ export function createSubagentRegistryContextCleanup(config: {
       return;
     }
     try {
-      const stateContext = captureOStateWorkerContext();
+      const stateContext = captureAurotroneStateWorkerContext();
       const assertCurrent = () => {
         assertSubagentRegistryWriteSourceCurrent(stateContext);
         const current = getCurrentSubagentRunOwner(subagentRuns, params.entry);

@@ -128,7 +128,7 @@ export function readCacheTtlCheckpoint(
     if (entry?.type === "reset") {
       return undefined;
     }
-    if (entry?.type !== "custom" || entry.customType !== "o.cache-ttl") {
+    if (entry?.type !== "custom" || entry.customType !== "aurotrone.cache-ttl") {
       continue;
     }
     const data = entry.data;

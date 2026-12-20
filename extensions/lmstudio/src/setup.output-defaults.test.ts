@@ -1,9 +1,9 @@
 import {
   createNonExitingRuntimeEnv,
   createQueuedWizardPrompter,
-} from "o/plugin-sdk/plugin-test-runtime";
-import type { OConfig } from "o/plugin-sdk/provider-auth";
-import type { ModelDefinitionConfig } from "o/plugin-sdk/provider-model-shared";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/provider-auth";
+import type { ModelDefinitionConfig } from "aurotrone/plugin-sdk/provider-model-shared";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   configureLmstudioNonInteractive,
@@ -51,7 +51,7 @@ it.each([
               maxTokens: modelCap,
             },
           ];
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       models: {
         providers: {
           lmstudio: {

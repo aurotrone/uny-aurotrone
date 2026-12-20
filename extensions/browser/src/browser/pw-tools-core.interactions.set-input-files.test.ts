@@ -10,12 +10,12 @@ const resolvePaths = vi.fn<typeof import("./paths.js").resolveStrictExistingUplo
 // mock-isolation: Upload cases supply canonical paths without reading host upload directories.
 vi.mock("./paths.js", () => ({ resolveStrictExistingUploadPaths: resolvePaths }));
 vi.mock("node:fs/promises", () => ({ default: { readFile, stat } }));
-vi.mock("o/plugin-sdk/media-mime", () => ({ detectMime }));
+vi.mock("aurotrone/plugin-sdk/media-mime", () => ({ detectMime }));
 const { setFileChooserFilesViaPlaywright, setInputFilesViaPlaywright } =
   await import("./pw-tools-core.interactions.content.js");
 const session = harness.getPwToolsCoreSessionMocks();
-const canonical = "/private/tmp/o/uploads/a.txt";
-const paths = ["/tmp/o/uploads/a.txt"];
+const canonical = "/private/tmp/aurotrone/uploads/a.txt";
+const paths = ["/tmp/aurotrone/uploads/a.txt"];
 const target = { cdpPolicy: {}, cdpUrl: "http://127.0.0.1:18792", targetId: "T1" };
 const remote = { cdpPolicy: {}, cdpUrl: "https://browser.example/cdp", ssrfPolicy: {} };
 const extension = {
@@ -71,7 +71,7 @@ it("uses an octet-stream payload when mime detection has no answer", async () =>
 it("checks aggregate payload size before reading any files", async () => {
   const largeFile = fileStats(30 * 1024 * 1024);
   stat.mockResolvedValueOnce(largeFile).mockResolvedValueOnce(largeFile);
-  const requested = ["one.txt", "two.txt"].map((name) => `/tmp/o/uploads/${name}`);
+  const requested = ["one.txt", "two.txt"].map((name) => `/tmp/aurotrone/uploads/${name}`);
   resolvePaths.mockResolvedValueOnce({
     ok: true,
     paths: requested.map((file) => `/private${file}`),

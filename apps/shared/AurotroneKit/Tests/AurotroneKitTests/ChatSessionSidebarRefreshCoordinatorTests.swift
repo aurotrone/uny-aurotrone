@@ -1,5 +1,5 @@
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @MainActor
 struct ChatSessionSidebarRefreshCoordinatorTests {
@@ -30,7 +30,7 @@ struct ChatSessionSidebarRefreshCoordinatorTests {
     }
 
     @Test func `debounce bursts and canceled waits cannot suppress a replacement load`() async throws {
-        let coordinator = OChatSessionRefreshCoordinator()
+        let coordinator = AurotroneChatSessionRefreshCoordinator()
         let clock = Clock()
         var loads = 0
         for _ in 0..<20 {

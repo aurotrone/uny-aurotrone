@@ -1,5 +1,5 @@
 import type { WebClient } from "@slack/web-api";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { fetchSlackChannelListPage, type SlackConversationListType } from "./cursor-pages.js";
 import { enrichSlackWebApiError } from "./errors.js";
 

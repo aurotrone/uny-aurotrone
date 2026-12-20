@@ -172,7 +172,7 @@ it.each([false, true])(
         model: "automation-result",
         content: [{ type: "text", text: "Background accepted" }],
         excludeFromContext: true,
-        oModelPlacement: "pending",
+        aurotroneModelPlacement: "pending",
       },
     };
     const older = message("older", "pending", "old".repeat(400));
@@ -222,7 +222,7 @@ it.each(["none", "fits", "crowds"] as const)(
       id,
       parentId,
       timestamp,
-      customType: "o.system-prompt",
+      customType: "aurotrone.system-prompt",
       data: { prefix: "p".repeat(4096), restart: false },
     });
     const bytes = (event: unknown) => Buffer.byteLength(JSON.stringify(event)) + 1;
@@ -247,7 +247,7 @@ it.each(["none", "fits", "crowds"] as const)(
         model: "automation-result",
         content: [{ type: "text", text: "" }],
         excludeFromContext: true,
-        oModelPlacement: "pending",
+        aurotroneModelPlacement: "pending",
       },
     };
     const pendingBytes =

@@ -60,7 +60,7 @@ function mockSecurity(root: Partial<Security> | null, ancestor: Partial<Security
 let tempDir: string;
 const admitRoot = async () => assertTrustedStagingRoot(await fs.lstat(tempDir), tempDir);
 beforeEach(() => {
-  tempDir = tempDirs.make("o-snapshot-windows-acl-");
+  tempDir = tempDirs.make("aurotrone-snapshot-windows-acl-");
   vi.spyOn(process, "platform", "get").mockReturnValue("win32");
 });
 

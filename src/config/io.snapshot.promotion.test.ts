@@ -4,12 +4,12 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
-import * as stateReads from "../state/o-state-db-readonly.js";
+import * as stateReads from "../state/aurotrone-state-db-readonly.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
-import * as worker from "../state/o-state-worker-store.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
+import * as worker from "../state/aurotrone-state-worker-store.js";
 import { createConfigIO } from "./io.factory.js";
 import { readConfigHealthStateFromStore } from "./io.health-state.js";
 import * as healthOwner from "./io.health-state.js";
@@ -34,14 +34,14 @@ import {
 import { normalizeConfigIoDeps } from "./io.read-helpers.js";
 import { createSnapshot } from "./mutate.test-support.js";
 import { withTempHomeConfig } from "./test-helpers.js";
-import type { ConfigFileSnapshot, OConfig } from "./types.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "./types.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     vi.restoreAllMocks();
     clearPluginMetadataLifecycleCaches();
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     cleanup();
   }),
 );
@@ -58,7 +58,7 @@ async function promoteCurrent(io: ReturnType<typeof createConfigIO>) {
   await expectPromotion(io, snapshot);
   return snapshot;
 }
-const grownConfig = (config: OConfig, count = 400): OConfig => ({
+const grownConfig = (config: AurotroneConfig, count = 400): AurotroneConfig => ({
   ...config,
   gateway: {
     mode: "local",
@@ -78,7 +78,7 @@ const verboseConfig = () => ({
 
 describe("config observe recovery promotion", () => {
   it("keeps a newer last-known-good observation when a rolled-back write restores its baseline", async () => {
-    const home = tempDirs.make("o-config-lgg-rollback-newer-");
+    const home = tempDirs.make("aurotrone-config-lgg-rollback-newer-");
     const warn = vi.fn();
     const error = vi.fn();
     const deps = normalizeConfigIoDeps({ env: {}, homedir: () => home, logger: { warn, error } });
@@ -131,7 +131,7 @@ describe("last-known-good promotion after accepted writes", () => {
   }
 
   function acceptedWriteFixture() {
-    const root = tempDirs.make("o-config-lgg-accepted-write-");
+    const root = tempDirs.make("aurotrone-config-lgg-accepted-write-");
     const configPath = path.join(root, ".aurotrone", "aurotrone.json");
     fs.mkdirSync(path.dirname(configPath), { recursive: true });
     const env = createRecoveryConfigEnv(root, configPath, root);
@@ -259,7 +259,7 @@ describe("last-known-good promotion after accepted writes", () => {
             const failure =
               fault === "read failure" && fs.readFileSync(configPath, "utf8") !== before.raw
                 ? vi
-                    .spyOn(stateReads, "getActiveOStateDatabaseReadSnapshotAsync")
+                    .spyOn(stateReads, "getActiveAurotroneStateDatabaseReadSnapshotAsync")
                     .mockRejectedValueOnce(new Error("synthetic health read failure"))
                 : undefined;
             try {
@@ -269,8 +269,8 @@ describe("last-known-good promotion after accepted writes", () => {
             }
           },
           async updateAfterFileCommit(...updateArgs) {
-            const execute = worker.runOStateWorkerOperation;
-            const failure = vi.spyOn(worker, "runOStateWorkerOperation").mockImplementation(
+            const execute = worker.runAurotroneStateWorkerOperation;
+            const failure = vi.spyOn(worker, "runAurotroneStateWorkerOperation").mockImplementation(
               new Proxy(execute, {
                 async apply(target, receiver, operationArgs) {
                   if (fault === "lost reply") {

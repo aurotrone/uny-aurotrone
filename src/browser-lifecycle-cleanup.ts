@@ -1,17 +1,17 @@
 import { normalizeUniqueStringEntries } from "@aurotrone/normalization-core/string-normalization";
 import type { SessionEntryCurrentPreparation } from "./config/sessions/session-entry-current.types.js";
-import type { OConfig } from "./config/types.o.js";
+import type { AurotroneConfig } from "./config/types.aurotrone.js";
 import { runBestEffortCleanup } from "./infra/non-fatal-cleanup.js";
 import { closeTrackedBrowserTabsForSessions } from "./plugin-sdk/browser-maintenance.js";
 import { parseAgentSessionKey } from "./routing/session-key.js";
 
-function isBrowserCleanupDisabled(cfg: OConfig | undefined): boolean {
+function isBrowserCleanupDisabled(cfg: AurotroneConfig | undefined): boolean {
   return cfg?.browser?.enabled === false || cfg?.plugins?.entries?.browser?.enabled === false;
 }
 
 export async function cleanupBrowserSessionsForLifecycleEnd(
   params: SessionEntryCurrentPreparation & {
-    cfg?: OConfig;
+    cfg?: AurotroneConfig;
     sessionKeys: string[];
     isCurrent?: () => boolean;
     onWarn?: (message: string) => void;

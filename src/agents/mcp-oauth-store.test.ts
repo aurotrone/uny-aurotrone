@@ -1,15 +1,15 @@
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { withTempHome as withBaseTempHome } from "o/plugin-sdk/test-env";
+import { withTempHome as withBaseTempHome } from "aurotrone/plugin-sdk/test-env";
 import { expect, it } from "vitest";
 import * as workerAdmission from "../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../infra/sqlite-worker-owner-probe.test-support.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import {
   consumeOAuthState,
   deleteMcpOAuthPendingAuthorizationsByPrefix,
@@ -25,8 +25,8 @@ function withTempHome(run: () => Promise<void>) {
     try {
       await run();
     } finally {
-      await closeOStateDatabaseAsync();
-      closeOStateDatabaseForTest();
+      await closeAurotroneStateDatabaseAsync();
+      closeAurotroneStateDatabaseForTest();
     }
   });
 }
@@ -44,7 +44,7 @@ function consumePending(storeKey: string, state: string) {
 }
 
 function row(sql: string, ...params: string[]) {
-  return openOStateDatabase()
+  return openAurotroneStateDatabase()
     .db.prepare(sql)
     .get(...params);
 }
@@ -121,7 +121,7 @@ it("lazily creates durable exact-state correlation without changing schema versi
 
 it("uses exact state lookup and clears one requester prefix", () =>
   withTempHome(async () => {
-    const database = openOStateDatabase().db;
+    const database = openAurotroneStateDatabase().db;
     await writePending("schema-install", "schema-install-state");
     expect(await consumePending("schema-install", "schema-install-state")).toBe(true);
     const insertPending = database.prepare(
@@ -149,7 +149,7 @@ it("uses exact state lookup and clears one requester prefix", () =>
     await writePending("other-r-requester", "other-state");
     await deleteMcpOAuthPendingAuthorizationsByPrefix(
       "server-r-",
-      captureOStateWorkerContext(),
+      captureAurotroneStateWorkerContext(),
     );
 
     expect(await readPending("requester-a-state")).toBeUndefined();

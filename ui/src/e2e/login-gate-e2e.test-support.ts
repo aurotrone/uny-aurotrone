@@ -11,7 +11,7 @@ import {
   startCopiedProductionControlUiE2eServer,
 } from "../test-helpers/control-ui-e2e.ts";
 
-const RECORDED_GATEWAY_REQUESTS_KEY = "o.control-ui-e2e.phone-recovery-requests";
+const RECORDED_GATEWAY_REQUESTS_KEY = "aurotrone.control-ui-e2e.phone-recovery-requests";
 
 type ObservedAssetLink = {
   elementId: string | null;
@@ -136,7 +136,7 @@ export function phoneProofIdentity(): Pick<
 }
 
 export async function startPhoneProofServer(buildId: string, productionRoot?: string) {
-  const buildDir = await mkdtemp(path.join(os.tmpdir(), "o-login-gate-e2e-"));
+  const buildDir = await mkdtemp(path.join(os.tmpdir(), "aurotrone-login-gate-e2e-"));
   try {
     const server = productionRoot
       ? await startCopiedProductionControlUiE2eServer(productionRoot, buildDir, buildId)
@@ -221,10 +221,10 @@ export async function observeInstalledArtifact(page: Page): Promise<InstalledArt
     };
     return {
       bodyDisplay: getComputedStyle(document.body).display,
-      buildId: document.documentElement.getAttribute("data-o-control-ui-build-id"),
-      font: observeLink('link[id^="o-typeface-"]'),
+      buildId: document.documentElement.getAttribute("data-aurotrone-control-ui-build-id"),
+      font: observeLink('link[id^="aurotrone-typeface-"]'),
       icon: observeLink('link[rel="icon"][type="image/svg+xml"]'),
-      theme: observeLink("#o-theme-palette-absolutely"),
+      theme: observeLink("#aurotrone-theme-palette-absolutely"),
     };
   });
 }
@@ -239,7 +239,7 @@ export async function observeGatewayRequests(page: Page): Promise<ObservedGatewa
 export async function resetPhoneRecoveryRequestObserver(page: Page): Promise<void> {
   await page.evaluate((key) => {
     sessionStorage.setItem(key, "[]");
-    sessionStorage.setItem("o.control-ui-e2e.build-rejection-loads", "0");
+    sessionStorage.setItem("aurotrone.control-ui-e2e.build-rejection-loads", "0");
   }, RECORDED_GATEWAY_REQUESTS_KEY);
 }
 
@@ -265,12 +265,12 @@ export async function installPhoneRecoveryRequestObserver(
 ): Promise<void> {
   await page.addInitScript(
     ({ gatewayUrl, requestLedgerKey }) => {
-      const key = "o.control-ui-e2e.build-rejection-loads";
+      const key = "aurotrone.control-ui-e2e.build-rejection-loads";
       const count = Number.parseInt(sessionStorage.getItem(key) ?? "0", 10);
       const documentOrdinal = count + 1;
       sessionStorage.setItem(key, String(documentOrdinal));
       localStorage.setItem(
-        `o.control.settings.v1:${gatewayUrl}`,
+        `aurotrone.control.settings.v1:${gatewayUrl}`,
         JSON.stringify({ gatewayUrl, theme: "absolutely", themeMode: "dark" }),
       );
       const instrumentedPrototypes = new WeakSet<object>();
@@ -356,10 +356,10 @@ export async function renderLoginGate(
 }
 
 async function mountLoginGate(page: Page, lastError: string | null): Promise<void> {
-  await page.waitForFunction(() => window.oControlUi?.snapshot().booted === true);
+  await page.waitForFunction(() => window.aurotroneControlUi?.snapshot().booted === true);
   await page.evaluate(async (failureMessage) => {
-    await customElements.whenDefined("o-login-gate");
-    const gate = document.querySelector("o-login-gate") as
+    await customElements.whenDefined("aurotrone-login-gate");
+    const gate = document.querySelector("aurotrone-login-gate") as
       | (HTMLElement & { props: Record<string, unknown>; updateComplete: Promise<unknown> })
       | null;
     if (!gate) {

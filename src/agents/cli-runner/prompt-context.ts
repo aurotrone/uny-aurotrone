@@ -406,17 +406,17 @@ export async function prepareCliPromptSources(params: {
   skipSkills: boolean;
   moduleUrl: string;
 }): Promise<{
-  AurotroneReferences: Awaited<
-    ReturnType<typeof import("../docs-path.js").resolveOReferencePaths>
+  openAuroReferences: Awaited<
+    ReturnType<typeof import("../docs-path.js").resolveAurotroneReferencePaths>
   >;
   preparedSkills: Awaited<ReturnType<typeof resolveCliSkillsPrompt>>;
 }> {
   const { run, workspaceDir, cwd, agentId } = params;
-  const [AurotroneReferences, preparedSkills] = await settleCurrentReadPreparations([
+  const [openAuroReferences, preparedSkills] = await settleCurrentReadPreparations([
     params.skipTurnPreparation
       ? { docsPath: null, sourcePath: null }
-      : import("../docs-path.js").then(({ resolveOReferencePaths }) =>
-          resolveOReferencePaths({
+      : import("../docs-path.js").then(({ resolveAurotroneReferencePaths }) =>
+          resolveAurotroneReferencePaths({
             workspaceDir,
             argv1: process.argv[1],
             cwd,
@@ -434,5 +434,5 @@ export async function prepareCliPromptSources(params: {
           sessionKey: run.sessionKey?.trim() || run.sessionId,
         }),
   ] as const);
-  return { AurotroneReferences, preparedSkills };
+  return { openAuroReferences, preparedSkills };
 }

@@ -12,8 +12,8 @@ import {
 } from "../../shared/chat-message-content.js";
 import {
   CRON_DIRECT_DELIVERY_CONTEXT_KIND,
-  isTranscriptOnlyOAssistantMessage,
-} from "../../shared/transcript-only-o-assistant.js";
+  isTranscriptOnlyAurotroneAssistantMessage,
+} from "../../shared/transcript-only-aurotrone-assistant.js";
 import type { TranscriptEvent } from "./session-accessor.sqlite-contract.js";
 import type {
   SessionTranscriptBoundedMessageTailOptions,
@@ -25,9 +25,9 @@ import {
 } from "./session-accessor.sqlite-visible-cursor.js";
 
 function readPreferredUpstreamUserText(message: {
-  __o?: unknown;
+  __aurotrone?: unknown;
 }): string | null | undefined {
-  const meta = asOptionalObjectRecord(message["__o"]);
+  const meta = asOptionalObjectRecord(message["__aurotrone"]);
   if (typeof meta?.upstreamUserText === "string") {
     return meta.upstreamUserText.trim();
   }
@@ -84,7 +84,7 @@ function extractRecentConversationText(
   ) {
     return undefined;
   }
-  const deliveryMirror = message.oDeliveryMirror;
+  const deliveryMirror = message.aurotroneDeliveryMirror;
   const includeCronDirectDeliveryContext =
     options.includeCronDirectDeliveryContext === true &&
     deliveryMirror !== null &&
@@ -93,7 +93,7 @@ function extractRecentConversationText(
     "kind" in deliveryMirror &&
     deliveryMirror.kind === CRON_DIRECT_DELIVERY_CONTEXT_KIND;
   const transcriptOnlyAssistant =
-    message.role === "assistant" && isTranscriptOnlyOAssistantMessage(message);
+    message.role === "assistant" && isTranscriptOnlyAurotroneAssistantMessage(message);
   const deliveryOnly =
     transcriptOnlyAssistant &&
     (includeCronDirectDeliveryContext ||
@@ -129,7 +129,7 @@ function extractRecentConversationText(
       : {}),
   };
   if (options.includeTurnIdentity) {
-    const metadata = asOptionalRecord(message["__o"]);
+    const metadata = asOptionalRecord(message["__aurotrone"]);
     if (typeof metadata?.runId === "string" && metadata.runId.trim()) {
       entry.runId = metadata.runId;
     }
@@ -153,8 +153,8 @@ function extractRecentConversationText(
         (message.stopReason === "stop" &&
           !message.errorMessage &&
           resolveAssistantMessagePhase(message) !== "commentary" &&
-          message.oStreamFallback === undefined &&
-          message.oAsyncDelivery === undefined &&
+          message.aurotroneStreamFallback === undefined &&
+          message.aurotroneAsyncDelivery === undefined &&
           (metadata?.mirrorOrigin === undefined || metadata.runTerminal === true)))
     ) {
       entry.isCompletedAnswer = true;

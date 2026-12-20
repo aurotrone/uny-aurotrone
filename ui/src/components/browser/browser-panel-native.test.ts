@@ -25,7 +25,7 @@ type Native = ReturnType<typeof fakeNativeBrowser>;
 type Controller = ReturnType<typeof controllerFixture>["controller"];
 const address = (panel: HTMLElement) => panel.querySelector<HTMLInputElement>(".bp-url");
 const tabIds = (controller: Controller) => controller.tabs.map((tab) => tab.id);
-function toggle(panel: HTMLElementTagNameMap["o-browser-panel"], url: string) {
+function toggle(panel: HTMLElementTagNameMap["aurotrone-browser-panel"], url: string) {
   panel.handleToggleRequest(
     new CustomEvent("aurotrone:browser-panel-toggle", {
       detail: { open: true, url, native: true },
@@ -375,7 +375,7 @@ describe("native Browser panel ownership", () => {
 
   it("opens and presents a user link through the actual panel when the old preference is off", async () => {
     const native = fakeNativeBrowser();
-    const panel = document.createElement("o-browser-panel");
+    const panel = document.createElement("aurotrone-browser-panel");
     panel.available = true;
     panel.remoteAvailable = false;
     mountSolid(() => panel);

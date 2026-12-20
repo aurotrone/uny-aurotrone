@@ -1,7 +1,7 @@
 import type { DatabaseSync } from "node:sqlite";
 import { expect, it } from "vitest";
-import { AGENT_COLD_ARCHIVE_CHUNKS_SCHEMA_VERSION as target } from "./o-agent-db-contract.js";
-import { assertOMigrationWitnessPreserved } from "./o-migration-witness.js";
+import { AGENT_COLD_ARCHIVE_CHUNKS_SCHEMA_VERSION as target } from "./aurotrone-agent-db-contract.js";
+import { assertAurotroneMigrationWitnessPreserved } from "./aurotrone-migration-witness.js";
 import {
   agentWitness,
   expectVersion,
@@ -61,7 +61,7 @@ it.each([
     await withSource("cold-chunks.sqlite", async ({ database, migrate }) => {
       const witness = agentWitness(database);
       await migrate(outcome);
-      expect(assertOMigrationWitnessPreserved(witness, agentWitness(database))).toEqual({
+      expect(assertAurotroneMigrationWitnessPreserved(witness, agentWitness(database))).toEqual({
         warnings: [],
       });
       expectVersion(database, outcome === "rollback" ? sourceVersion : target);
@@ -83,12 +83,12 @@ it.each([
         VALUES ('cold', 0, 'chunk.jsonl.zst', ?, 1, 1, 1, 7, 3, X'0011FF')`)
         .run("b".repeat(64));
       expect(() =>
-        assertOMigrationWitnessPreserved(witness, agentWitness(database)),
+        assertAurotroneMigrationWitnessPreserved(witness, agentWitness(database)),
       ).toThrow("Migration added unclassified database content");
       const withChunk = agentWitness(database);
       database.exec(`UPDATE ${table} SET archive_blob = X'FF1100'`);
       expect(() =>
-        assertOMigrationWitnessPreserved(withChunk, agentWitness(database)),
+        assertAurotroneMigrationWitnessPreserved(withChunk, agentWitness(database)),
       ).toThrow(`Migration changed or lost retained database content: ${table}`);
       database.exec("DELETE FROM session_transcript_cold_archives WHERE session_id = 'cold'");
       expect(rows(database, `SELECT * FROM ${table}`)).toEqual([]);

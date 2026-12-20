@@ -65,7 +65,7 @@ it("keeps a pending question out of the message stream", () => {
 
 it("keeps a terminal question between the surrounding transcript turns", () => {
   const result = items(prompt("answered"), false, [
-    message("user", "First prompt", 900, { __o: { idempotencyKey: "run-question:user" } }),
+    message("user", "First prompt", 900, { __aurotrone: { idempotencyKey: "run-question:user" } }),
     message("assistant", "First reply", 1_300),
     message("user", "Next prompt", 2_000),
   ]);

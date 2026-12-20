@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { hasPendingSessionTranscriptArchives } from "./session-accessor.sqlite-archive-store-kernel.js";
 import { assertSessionCreationLabelAvailable } from "./session-accessor.sqlite-creation-read.js";
 import { sqliteSessionEntriesEqual } from "./session-accessor.sqlite-entry-equality.js";
@@ -30,7 +30,7 @@ import type { SessionMaintenancePreservationSnapshot } from "./store-maintenance
 import type { SessionEntry } from "./types.js";
 
 export function commitSessionEntryReplacementsInDatabase(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   input: SessionEntryReplacementCommit,
   beforeReplacements: () => void,
   refreshCandidates?: (sessionKeys: readonly string[]) => SessionMaintenancePreservationSnapshot,

@@ -234,7 +234,7 @@ export function dashboardHtmlMarkerStatus(html: string): {
   title: boolean;
 } {
   const title = html.includes("<title>Aurotrone Control</title>");
-  const app = /<o-app(?:\s|>)/u.test(html);
+  const app = /<aurotrone-app(?:\s|>)/u.test(html);
   return { app, ready: title && app, title };
 }
 

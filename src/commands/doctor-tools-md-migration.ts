@@ -10,7 +10,7 @@ import { resolveBootstrapMaxChars } from "../agents/embedded-agent-helpers/boots
 import { DEFAULT_AGENTS_FILENAME, DEFAULT_TOOLS_FILENAME } from "../agents/workspace.js";
 import { formatCliCommand } from "../cli/command-format.js";
 import { resolveStateDir } from "../config/paths.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { HealthFinding } from "../flows/health-checks.js";
 import { publishFileNoClobber, syncDirectoryIfSupported } from "../infra/directory-durability.js";
 import { formatErrorMessage as errorMessage } from "../infra/errors.js";
@@ -124,7 +124,7 @@ type ToolsMdMigrationWorkspaceTarget = {
 };
 
 function resolveToolsMdMigrationWorkspaceTargets(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): ToolsMdMigrationWorkspaceTarget[] {
   const targets = new Map<string, ToolsMdMigrationWorkspaceTarget>();
   for (const agentId of listAgentIds(cfg)) {
@@ -341,7 +341,7 @@ function ensureLocalNotesHeading(content: string): string {
 }
 
 export async function collectToolsMdMigrationFindings(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): Promise<readonly HealthFinding[]> {
   const MIGRATION_FINDING_DEFAULTS = {
     checkId: "core/doctor/tools-md-migration",
@@ -394,7 +394,7 @@ export async function collectToolsMdMigrationFindings(
 }
 
 export async function checkToolsMdMigrationPending(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): Promise<DoctorMaintenancePending> {
   for (const target of resolveToolsMdMigrationWorkspaceTargets(cfg)) {
     if (await readToolsMd(target.workspaceDir)) {
@@ -405,7 +405,7 @@ export async function checkToolsMdMigrationPending(
 }
 
 export async function maybeMigrateToolsMd(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   shouldRepair: boolean;
   env?: NodeJS.ProcessEnv;
 }): Promise<ToolsMdMigrationResult> {

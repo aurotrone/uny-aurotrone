@@ -1,5 +1,5 @@
 import type { StateLeaseProcessOwner } from "../../infra/state-lease-process-owner.js";
-import type { OStateLeaseIdentity } from "../../state/o-state-lease.types.js";
+import type { AurotroneStateLeaseIdentity } from "../../state/aurotrone-state-lease.types.js";
 import type { GitWorktreeOperations } from "./git-worktree-operations.js";
 import type { ManagedWorktreeRecord, WorktreeRegistryPredicate } from "./types.js";
 
@@ -32,6 +32,6 @@ export type WorktreeCapacityResult =
   | { admitted: false; message: string; reservationKey?: string };
 
 export type WorktreeCapacityWorkerInput = WorktreeCapacityRequest & {
-  leases: readonly OStateLeaseIdentity[];
+  leases: readonly AurotroneStateLeaseIdentity[];
   predicates?: readonly WorktreeRegistryPredicate[];
 };

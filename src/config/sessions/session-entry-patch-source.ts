@@ -9,12 +9,12 @@ import {
 } from "../../infra/sqlite-worker-identity.js";
 import { assertAgentSessionWriteAdmission } from "../../sessions/session-agent-work-admission.js";
 import {
-  getOAgentDatabaseIfOpen,
-  resolveOAgentSqlitePath,
-  type OAgentDatabase,
-} from "../../state/o-agent-db.js";
-import type { OAgentDatabaseExecution } from "../../state/o-agent-execution-contract.js";
-import { supportsOAgentDatabaseExecution } from "../../state/o-agent-execution.js";
+  getAurotroneAgentDatabaseIfOpen,
+  resolveAurotroneAgentSqlitePath,
+  type AurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
+import type { AurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution-contract.js";
+import { supportsAurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution.js";
 import type { SqliteLifecycleTargetSnapshot } from "./session-accessor.sqlite-entry-equality.js";
 import { toDatabaseOptions, type ResolvedSqliteScope } from "./session-accessor.sqlite-scope.js";
 import type {
@@ -34,7 +34,7 @@ import type { InternalSessionEntry as SessionEntry } from "./types.js";
 export type SqliteSessionEntryPatchOptions = SessionEntryPatchOptions & {
   signal?: AbortSignal;
   result?: "none";
-  retainedExecution?: OAgentDatabaseExecution;
+  retainedExecution?: AurotroneAgentDatabaseExecution;
   workerGuard?: SessionEntryPatchGuard;
   prepareIf?: { kind: "live-model-switch-pending" };
   shouldCommit?: () => boolean;
@@ -55,7 +55,7 @@ export type SqliteSessionEntrySnapshotPatchParams = {
   options: SqliteSessionEntryPatchOptions;
   selection: SessionEntryPatchSelection;
   readSnapshot: (
-    database: OAgentDatabase,
+    database: AurotroneAgentDatabase,
     includeWindowFacts?: true,
   ) => SqliteLifecycleTargetSnapshot;
   resolved: ResolvedSqliteScope;
@@ -71,8 +71,8 @@ export function captureSessionEntryPatchSource(params: SqliteSessionEntrySnapsho
   const resolved = { ...scope };
   const databaseOptions = toDatabaseOptions(resolved);
   assertAgentSessionWriteAdmission(databaseOptions, resolved.agentId);
-  const databasePath = resolveOAgentSqlitePath(databaseOptions);
-  const useWorker = isMainThread && supportsOAgentDatabaseExecution(databaseOptions);
+  const databasePath = resolveAurotroneAgentSqlitePath(databaseOptions);
+  const useWorker = isMainThread && supportsAurotroneAgentDatabaseExecution(databaseOptions);
   const admitted =
     useWorker && typeof captured?.databaseIdentity !== "string"
       ? getSqliteDatabaseAdmissionSourceForPath(databasePath)
@@ -106,13 +106,13 @@ export function captureSessionEntryPatchSource(params: SqliteSessionEntrySnapsho
   ) {
     throw new Error("Transaction-local entry authority differs from its writer");
   }
-  const assertCapturedSource = (database?: OAgentDatabase) => {
+  const assertCapturedSource = (database?: AurotroneAgentDatabase) => {
     if (!captured) {
       return;
     }
     assertCapturedSessionEntryReadSource(
       captured,
-      database ?? getOAgentDatabaseIfOpen(databaseOptions),
+      database ?? getAurotroneAgentDatabaseIfOpen(databaseOptions),
     );
   };
   const assertCurrent = () => {

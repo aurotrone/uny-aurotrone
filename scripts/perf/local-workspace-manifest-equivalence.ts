@@ -11,7 +11,7 @@ assert.ok(["prepare", "run", "compare"].includes(mode ?? "") && scratchArgument)
 const scratch = path.resolve(scratchArgument);
 process.env.DEVELOPER_DIR = "/Applications/Xcode.app/Contents/Developer";
 const baseCommit = "a".repeat(40);
-const staged = "media/inbound/o-staged-12345678-1234-4234-8234-123456789abc";
+const staged = "media/inbound/aurotrone-staged-12345678-1234-4234-8234-123456789abc";
 const marker = "# Raw task inputs remain private; copy outputs into the project to publish.\n*\n";
 const initial = {
   ".gitignore": "private.txt\n",
@@ -205,13 +205,13 @@ if (mode === "prepare") {
       "candidate must use current source",
     );
   }
-  const { openOStateDatabase, closeOStateDatabaseAsync } =
-    await import("../../src/state/o-state-db.js");
+  const { openAurotroneStateDatabase, closeAurotroneStateDatabaseAsync } =
+    await import("../../src/state/aurotrone-state-db.js");
   const { withLocalWorkspaceStore } =
     await import("../../src/gateway/worker-environments/local-workspace-store.js");
   const { drainGlobalSingletonLifecycleState } =
     await import("../../src/shared/global-singleton.js");
-  openOStateDatabase({ env });
+  openAurotroneStateDatabase({ env });
   const outputs: unknown[] = [];
   try {
     for (const fixture of fixtures) {
@@ -348,7 +348,7 @@ if (mode === "prepare") {
     await fs.writeFile(path.join(scratch, `${label}.json`), JSON.stringify(outputs, null, 2));
     console.log(JSON.stringify({ label, verified: outputs.length }));
   } finally {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     await drainGlobalSingletonLifecycleState();
   }
 }

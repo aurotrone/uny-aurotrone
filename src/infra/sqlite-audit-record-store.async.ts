@@ -1,11 +1,11 @@
-import { executeExistingOStateRead } from "../state/o-state-db-readonly.js";
-import type { OStateDatabaseOptions } from "../state/o-state-db.js";
-import type { OStateReadCommand } from "../state/o-state-read.types.js";
+import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
+import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
+import type { AurotroneStateReadCommand } from "../state/aurotrone-state-read.types.js";
 import {
-  captureOStateReadWorkerContext,
-  captureOStateWorkerContext,
-} from "../state/o-state-worker-context.js";
-import { runOStateWorkerOperation } from "../state/o-state-worker-store.js";
+  captureAurotroneStateReadWorkerContext,
+  captureAurotroneStateWorkerContext,
+} from "../state/aurotrone-state-worker-context.js";
+import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
 import {
   prepareSqliteAuditRecord,
   type SequencedSqliteAuditRecordEntry,
@@ -13,21 +13,21 @@ import {
 import { createSqliteWorkerWriteAdmission } from "./sqlite-worker-store.js";
 
 export function createSqliteAuditRecordReader<T>(
-  options: Pick<OStateDatabaseOptions, "path" | "env"> & {
+  options: Pick<AurotroneStateDatabaseOptions, "path" | "env"> & {
     scope: string;
     assertCurrent?: () => void;
   },
 ) {
-  const context = captureOStateReadWorkerContext(options);
+  const context = captureAurotroneStateReadWorkerContext(options);
   const source = { path: context.admission.databasePath, env: context.environment };
   const scope = options.scope;
   const assertCurrent = () => {
     context.admission.assertCurrent();
     options.assertCurrent?.();
   };
-  const read = async <Command extends OStateReadCommand>(command: Command) => {
+  const read = async <Command extends AurotroneStateReadCommand>(command: Command) => {
     assertCurrent();
-    const result = await executeExistingOStateRead(source, command, { context });
+    const result = await executeExistingAurotroneStateRead(source, command, { context });
     assertCurrent();
     return result;
   };
@@ -67,13 +67,13 @@ export function createSqliteAuditRecordReader<T>(
 }
 
 export function createSqliteAuditRecordWriter<T>(
-  options: Pick<OStateDatabaseOptions, "path" | "env"> & {
+  options: Pick<AurotroneStateDatabaseOptions, "path" | "env"> & {
     scope: string;
     maxEntries: number;
     assertCurrent?: () => void;
   },
 ) {
-  const context = captureOStateWorkerContext(options);
+  const context = captureAurotroneStateWorkerContext(options);
   const scope = {
     scope: options.scope,
     maxEntries: Math.max(1, Math.floor(options.maxEntries)),
@@ -95,7 +95,7 @@ export function createSqliteAuditRecordWriter<T>(
         ...scope,
         record: prepareSqliteAuditRecord(scope.scope, { key, value, createdAt }),
       };
-      await runOStateWorkerOperation(
+      await runAurotroneStateWorkerOperation(
         context,
         (store) => store.execute({ type: "diagnostic.register", input }),
         admission,
@@ -114,7 +114,7 @@ export function createSqliteAuditRecordWriter<T>(
         record:
           value === null ? null : prepareSqliteAuditRecord(scope.scope, { key, value, createdAt }),
       };
-      return await runOStateWorkerOperation(
+      return await runAurotroneStateWorkerOperation(
         context,
         (store) => store.execute({ type: "diagnostic.compareAndSet", input }),
         admission,

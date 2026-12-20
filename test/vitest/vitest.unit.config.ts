@@ -142,7 +142,7 @@ export function createUnitVitestConfigWithOptions(
       runner: nonIsolatedRunnerPath,
       setupFiles: [
         ...new Set(
-          [...(sharedTest.setupFiles ?? []), "test/setup-o-runtime.ts"].map(
+          [...(sharedTest.setupFiles ?? []), "test/setup-aurotrone-runtime.ts"].map(
             resolveRepoRootPath,
           ),
         ),

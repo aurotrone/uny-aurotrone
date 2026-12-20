@@ -45,7 +45,7 @@ export function createTuiPtyVitestConfig(env?: Record<string, string | undefined
       reporters: ["verbose", ...(configEnv.GITHUB_ACTIONS === "true" ? ["github-actions"] : [])],
       setupFiles: [
         ...new Set(
-          [...(baseTest.setupFiles ?? []), "test/setup-o-runtime.ts"].map(
+          [...(baseTest.setupFiles ?? []), "test/setup-aurotrone-runtime.ts"].map(
             resolveRepoRootPath,
           ),
         ),

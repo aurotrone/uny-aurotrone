@@ -12,7 +12,7 @@ import {
   type ComputerUseProvider,
 } from "./computer-use-registration.js";
 import { trackCompletion } from "./plugin-instance.test-support.js";
-import type { OPluginNodeHostCommand } from "./types.js";
+import type { AurotronePluginNodeHostCommand } from "./types.js";
 
 function capabilityDescriptor(
   actions: ReturnType<ComputerUseProvider["capabilities"]>["actions"] = ["screenshot"],
@@ -32,7 +32,7 @@ function registerProvider(
   openExecution: ComputerUseProvider["openExecution"],
   overrides: Partial<ComputerUseProvider> = {},
 ) {
-  const commands: OPluginNodeHostCommand[] = [];
+  const commands: AurotronePluginNodeHostCommand[] = [];
   registerComputerUseProvider(
     { registerNodeHostCommand: (command) => commands.push(command) },
     {

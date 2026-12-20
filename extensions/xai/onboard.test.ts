@@ -1,8 +1,8 @@
 import {
   resolveAgentModelPrimaryValue,
   type ModelProviderConfig,
-} from "o/plugin-sdk/provider-onboard";
-import { createLegacyProviderConfig } from "o/plugin-sdk/provider-test-contracts";
+} from "aurotrone/plugin-sdk/provider-onboard";
+import { createLegacyProviderConfig } from "aurotrone/plugin-sdk/provider-test-contracts";
 import { describe, expect, it } from "vitest";
 import {
   applyXaiConfig,

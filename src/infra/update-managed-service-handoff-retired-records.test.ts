@@ -6,7 +6,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createManagedHandoffLeaseStore } from "./update-managed-service-handoff-lease.js";
 
 const fixture = vi.hoisted(() => ({ root: "" }));
-vi.mock("./tmp-o-dir.js", () => ({ resolvePreferredOTmpDir: () => fixture.root }));
+vi.mock("./tmp-aurotrone-dir.js", () => ({ resolvePreferredAurotroneTmpDir: () => fixture.root }));
 
 let store: ReturnType<typeof createManagedHandoffLeaseStore>;
 let unrelatedConfig: string;

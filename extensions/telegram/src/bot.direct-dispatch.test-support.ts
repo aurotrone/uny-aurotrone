@@ -1,11 +1,11 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { vi } from "vitest";
 
 type TelegramDispatch = typeof import("./bot-message-dispatch.js").dispatchTelegramMessage;
 type TelegramDispatchParams = Parameters<TelegramDispatch>[0];
 
 export function createDirectDispatchContext(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): TelegramDispatchParams["context"] {
   const msg = {
     chat: { id: 123, type: "private" },
@@ -26,7 +26,7 @@ export function createDirectDispatchContext(
       SessionKey: "agent:default:telegram:direct:123",
     } as TelegramDispatchParams["context"]["ctxPayload"],
     turn: {
-      storePath: "/tmp/o/telegram-sessions.json",
+      storePath: "/tmp/aurotrone/telegram-sessions.json",
       recordInboundSession: vi.fn(async () => undefined),
       record: { onRecordError: vi.fn() },
     } as TelegramDispatchParams["context"]["turn"],

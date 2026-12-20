@@ -37,7 +37,7 @@ const scenarios = [
 for (const scenario of scenarios) {
   it(`releases inherited artifact ownership after ${scenario.name}`, async ({ signal }) => {
     await fixture.run(async () => {
-      const root = fs.realpathSync(fixture.createTempDir("o-build-all-ownership-"));
+      const root = fs.realpathSync(fixture.createTempDir("aurotrone-build-all-ownership-"));
       fs.writeFileSync(path.join(root, "package.json"), '{"private":true,"type":"module"}\n');
       fs.writeFileSync(path.join(root, "pnpm-workspace.yaml"), "packages: []\n");
       const settled = path.join(root, "workload-settled.json");

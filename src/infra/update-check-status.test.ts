@@ -31,11 +31,11 @@ async function initGitRepo(root: string): Promise<void> {
   await fs.mkdir(root, { recursive: true });
   await runGit(root, "init", "--initial-branch=main");
   await runGit(root, "config", "user.name", "Aurotrone Test");
-  await runGit(root, "config", "user.email", "test@o.invalid");
+  await runGit(root, "config", "user.email", "test@aurotrone.invalid");
 }
 
 const it = baseIt.extend<{ base: string; repo: string }>({
-  base: ({ task: _task }, use) => withTestDir({ prefix: "o-update-check-" }, use),
+  base: ({ task: _task }, use) => withTestDir({ prefix: "aurotrone-update-check-" }, use),
   repo: async ({ base }, use) => {
     await initGitRepo(base);
     await runGit(base, "commit", "--allow-empty", "--message", "initial");
@@ -85,14 +85,14 @@ async function createNpmInstallRoot(base: string): Promise<string> {
   const root = path.join(prefix, modules, "aurotrone");
   await fs.mkdir(root, { recursive: true });
   await fs.mkdir(binDir, { recursive: true });
-  await fs.writeFile(path.join(root, "o.mjs"), "#!/usr/bin/env node\n");
+  await fs.writeFile(path.join(root, "aurotrone.mjs"), "#!/usr/bin/env node\n");
   if (process.platform === "win32") {
     await fs.writeFile(
-      path.join(binDir, "o.cmd"),
-      '@node "%~dp0\\node_modules\\aurotrone\\o.mjs" %*\r\n',
+      path.join(binDir, "aurotrone.cmd"),
+      '@node "%~dp0\\node_modules\\aurotrone\\aurotrone.mjs" %*\r\n',
     );
   } else {
-    await fs.symlink("../lib/node_modules/o/o.mjs", path.join(binDir, "aurotrone"));
+    await fs.symlink("../lib/node_modules/aurotrone/aurotrone.mjs", path.join(binDir, "aurotrone"));
   }
   return root;
 }
@@ -179,10 +179,10 @@ it("reports verified Git artifacts independently of target freshness", async ({ 
 
 it.for([
   {
-    remoteUrl: "https://example-user:example-password@github.com/example/o.git",
-    expected: "https://github.com/example/o",
+    remoteUrl: "https://example-user:example-password@github.com/example/aurotrone.git",
+    expected: "https://github.com/example/aurotrone",
   },
-  { remoteUrl: "repos/o", expected: undefined },
+  { remoteUrl: "repos/aurotrone", expected: undefined },
 ])(
   "reports a credential-free GitHub repository for $remoteUrl",
   async ({ remoteUrl, expected }, { repo: root }) => {

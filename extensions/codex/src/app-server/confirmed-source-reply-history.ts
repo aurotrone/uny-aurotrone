@@ -1,13 +1,13 @@
 import {
-  isTranscriptOnlyOAssistantMessage,
+  isTranscriptOnlyAurotroneAssistantMessage,
   type AgentMessage,
-} from "o/plugin-sdk/agent-harness-runtime";
-import type { ToolCall } from "o/plugin-sdk/llm";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { ToolCall } from "aurotrone/plugin-sdk/llm";
 import {
   asOptionalRecord,
   normalizeOptionalString,
   readStringValue,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 type Turn = { receipts: Map<string, string>; rendered: Set<string> };
 
@@ -26,7 +26,7 @@ export function confirmedSourceReplyTexts(messages: readonly AgentMessage[]): Ma
     if (message.role !== "assistant") {
       continue;
     }
-    const receipt = asOptionalRecord(Reflect.get(message, "oDeliveryMirror"));
+    const receipt = asOptionalRecord(Reflect.get(message, "aurotroneDeliveryMirror"));
     if (receipt?.kind !== "message-tool-source-reply" || receipt.final !== true) {
       continue;
     }
@@ -56,7 +56,7 @@ export function confirmedSourceReplyTexts(messages: readonly AgentMessage[]): Ma
       turn &&
       message.role === "assistant" &&
       message.provider !== "aurotrone" &&
-      !isTranscriptOnlyOAssistantMessage(message)
+      !isTranscriptOnlyAurotroneAssistantMessage(message)
     ) {
       for (const part of message.content) {
         if (part.type === "text") {

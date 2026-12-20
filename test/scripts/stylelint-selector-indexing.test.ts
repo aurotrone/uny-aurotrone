@@ -4,7 +4,7 @@ import stylelint from "stylelint";
 import { describe, expect, it } from "vitest";
 import plugin from "../../config/stylelint-selector-indexing.mjs";
 
-const ruleName = "o/no-unindexed-selector-list";
+const ruleName = "aurotrone/no-unindexed-selector-list";
 const file = "ui/src/styles/selector-indexing-test.css";
 const legacyId = createHash("sha256").update('[":is(.old-a,.old-b)"]').digest("hex");
 

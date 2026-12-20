@@ -202,13 +202,13 @@ export async function buildExportSessionReply(params: HandleCommandsParams): Pro
   const html = replacements.reduce((currentHtml, [name, value]) => {
     let replaced = false;
     const placeholder = new RegExp(
-      `(<(?:script|style)\\b(?=[^>]*\\bdata-o-export-placeholder="${name}")[^>]*>)(</(?:script|style)>)`,
+      `(<(?:script|style)\\b(?=[^>]*\\bdata-aurotrone-export-placeholder="${name}")[^>]*>)(</(?:script|style)>)`,
     );
     const next = currentHtml.replace(
       placeholder,
       (_match: string, openTag: string, closeTag: string) => {
         replaced = true;
-        const finalOpenTag = openTag.replace(/\sdata-o-export-placeholder="[^"]*"/, "");
+        const finalOpenTag = openTag.replace(/\sdata-aurotrone-export-placeholder="[^"]*"/, "");
         return `${finalOpenTag}${value}${closeTag}`;
       },
     );
@@ -219,7 +219,7 @@ export async function buildExportSessionReply(params: HandleCommandsParams): Pro
   }, template);
 
   const timestamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
-  const defaultFileName = `o-session-${entry.sessionId.slice(0, 8)}-${timestamp}.html`;
+  const defaultFileName = `aurotrone-session-${entry.sessionId.slice(0, 8)}-${timestamp}.html`;
   let displayPath: string;
   try {
     const workspaceRoot = await root(params.workspaceDir, { mkdir: true, mode: 0o600 });

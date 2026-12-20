@@ -26,7 +26,7 @@ function journalPage(line: string, cursor: string) {
   return { stdout: `${line}\n-- cursor: s=${cursor}`, code: 0, truncated: false };
 }
 
-const logFile = "/tmp/o.log";
+const logFile = "/tmp/aurotrone.log";
 function logPage(lines: string[], cursor?: number, extra = {}) {
   return { file: logFile, lines, ...(cursor === undefined ? {} : { cursor }), ...extra };
 }
@@ -137,7 +137,7 @@ it.each([
   await withEnvAsync({ TZ: "America/New_York" }, async () => {
     await withTty(process.stdout, async () => {
       callGatewayFromCli.mockResolvedValueOnce({
-        file: "/tmp/o.log",
+        file: "/tmp/aurotrone.log",
         lines: ["2025-01-01T12:00:00.000Z", undefined, "", "invalid-date"].map((timestamp) =>
           JSON.stringify({
             time: timestamp,
@@ -148,7 +148,7 @@ it.each([
       });
       const { stdout } = await run(["--no-color", ...args]);
       expect(stdout.trim().split("\n")).toEqual([
-        "Log file: /tmp/o.log",
+        "Log file: /tmp/aurotrone.log",
         `${time} info gateway message`,
         "info gateway message",
         "info gateway message",
@@ -205,7 +205,7 @@ it.each([
       );
       const { stdout } = await run(["--no-color", ...args]);
       expect(stdout.trim().split("\n")).toEqual([
-        "Log file: /tmp/o.log",
+        "Log file: /tmp/aurotrone.log",
         `${time} info`,
         '{"unrecognized":true}',
         `${time} warn ${singleObject}`,
@@ -230,12 +230,12 @@ it.each([
         0: `⇄ res ✗ connect id=${esc}[2K${esc}[1A${esc}]0;owned\u0007ok`,
       });
       callGatewayFromCli.mockResolvedValueOnce({
-        file: `/tmp/${esc}[2Jo.log`,
+        file: `/tmp/${esc}[2Jaurotrone.log`,
         lines: [parsed, `${esc}[2Kraw${esc}]52;c;QQ==\u0007 line\u0085`],
       });
       const { stdout } = await run(args);
       expect(hasTerminalControl(stdout.replaceAll("\n", ""))).toBe(false);
-      expectText(stdout, ["Log file: /tmp/o.log", "ok", "raw line"], [esc]);
+      expectText(stdout, ["Log file: /tmp/aurotrone.log", "ok", "raw line"], [esc]);
     });
   },
 );
@@ -260,7 +260,7 @@ it.each([
         ]),
       );
       const { stdout } = await run(args);
-      expect(stdout.trim().split("\n")).toEqual(["Log file: /tmp/o.log", line]);
+      expect(stdout.trim().split("\n")).toEqual(["Log file: /tmp/aurotrone.log", line]);
     });
   },
 );
@@ -276,7 +276,7 @@ it("renders terminal control bytes in journal fallback source metadata inertly",
   });
   const { stdout } = await run(["--plain", "--no-color"]);
   expect(hasTerminalControl(stdout.replaceAll("\n", ""))).toBe(false);
-  expectText(stdout, ["Log source: journal", "Service Unit: o.service", "line"]);
+  expectText(stdout, ["Log source: journal", "Service Unit: aurotrone.service", "line"]);
 });
 
 it("rejects combining --local-time with --utc", async () => {
@@ -351,7 +351,7 @@ it("switches back to Gateway logs.tail after temporary journal fallback", async 
   expectText(stdout, [
     "journal bridge line",
     "journal while probing",
-    "Log file: /tmp/o.log",
+    "Log file: /tmp/aurotrone.log",
     "rpc recovered line",
   ]);
 });
@@ -418,9 +418,9 @@ it("prints source changes when Gateway RPC falls back to journal and recovers", 
   expectJournalArgs(2, ["--since=2026-06-01 00:00:03.000 UTC"]);
   const secondJournalArgs = execFileUtf8Tail.mock.calls[1]?.[1] as string[];
   expect(secondJournalArgs).not.toContain("--after-cursor=s=abc");
-  expect(stdout.match(/Log file: \/tmp\/o\.log/g)).toHaveLength(2);
+  expect(stdout.match(/Log file: \/tmp\/aurotrone\.log/g)).toHaveLength(2);
   expectText(stdout, [
-    "Log source: journalctl --user --boot --user-unit=o-gateway.service _PID=2557",
+    "Log source: journalctl --user --boot --user-unit=aurotrone-gateway.service _PID=2557",
     "initial rpc line",
   ]);
   expect(stdout.match(/overlap line/g)).toHaveLength(2);
@@ -450,7 +450,7 @@ it("keeps journal cursor across repeated fallback before Gateway recovery", asyn
   expectJournalArgs(1, [
     "--user",
     "--boot",
-    "--user-unit=o-gateway.service",
+    "--user-unit=aurotrone-gateway.service",
     "_PID=2557",
     "--output=cat",
     "--show-cursor",
@@ -466,9 +466,9 @@ it("keeps journal cursor across repeated fallback before Gateway recovery", asyn
       "first journal bridge line",
       "second journal bridge line",
       "rpc recovered line",
-      "Log source: journalctl --user --boot --user-unit=o-gateway.service _PID=2557",
+      "Log source: journalctl --user --boot --user-unit=aurotrone-gateway.service _PID=2557",
       "Service PID: 2557",
-      "Service Unit: o-gateway.service",
+      "Service Unit: aurotrone-gateway.service",
       "Authorization: Bearer",
     ],
     ["sk-abcdefghijklmnopqrstuvwxyz"],

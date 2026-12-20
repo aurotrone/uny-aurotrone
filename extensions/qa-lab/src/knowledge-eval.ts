@@ -5,7 +5,7 @@ import path from "node:path";
 import {
   fetchWithSsrFGuard,
   ssrfPolicyFromHttpBaseUrlAllowedOrigin,
-} from "o/plugin-sdk/ssrf-runtime";
+} from "aurotrone/plugin-sdk/ssrf-runtime";
 import { z } from "zod";
 import { resolveQaCommandOutputDir } from "./cli-report.js";
 import { captureQaEvidenceSourceIdentity } from "./evidence-environment.js";
@@ -247,7 +247,7 @@ async function observe(
       gateway.baseUrl + "/v1",
       gateway.token,
       { model: "aurotrone", seed, messages: [{ role: "user", content: message }] },
-      { "x-o-session-key": key },
+      { "x-aurotrone-session-key": key },
     );
   const teaching = await newChat();
   await turn(teaching, fixture.correction);

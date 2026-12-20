@@ -224,7 +224,7 @@ it.each(["identity", "revision"] as const)(
           role: "assistant",
           content: text,
           stopReason: "stop",
-          __o: { runId: nextRunId },
+          __aurotrone: { runId: nextRunId },
         },
       },
     );
@@ -411,7 +411,7 @@ it("delivers a result once after the former synchronous wait window, through the
         role: "assistant",
         content: text,
         stopReason: "stop",
-        __o: { runId: nextRunId },
+        __aurotrone: { runId: nextRunId },
       },
     },
   );

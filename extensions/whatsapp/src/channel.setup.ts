@@ -1,4 +1,4 @@
-import type { ChannelPlugin } from "o/plugin-sdk/core";
+import type { ChannelPlugin } from "aurotrone/plugin-sdk/core";
 import type { ResolvedWhatsAppAccount } from "./accounts.js";
 import { createWhatsAppPluginBase } from "./shared.js";
 

@@ -1,18 +1,18 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.GatewayConnectionDisplay
-import ai.o.app.MainViewModel
-import ai.o.app.NodeApp
-import ai.o.app.NodeRuntime
-import ai.o.app.NodeRuntimeMode
-import ai.o.app.SecurePrefs
-import ai.o.app.SessionCatalog
-import ai.o.app.SessionCatalogEntry
-import ai.o.app.SessionCatalogHost
-import ai.o.app.SessionCatalogState
-import ai.o.app.chat.ChatSessionEntry
-import ai.o.app.closeNodeRuntimeTestFixture
-import ai.o.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.GatewayConnectionDisplay
+import ai.aurotrone.app.MainViewModel
+import ai.aurotrone.app.NodeApp
+import ai.aurotrone.app.NodeRuntime
+import ai.aurotrone.app.NodeRuntimeMode
+import ai.aurotrone.app.SecurePrefs
+import ai.aurotrone.app.SessionCatalog
+import ai.aurotrone.app.SessionCatalogEntry
+import ai.aurotrone.app.SessionCatalogHost
+import ai.aurotrone.app.SessionCatalogState
+import ai.aurotrone.app.chat.ChatSessionEntry
+import ai.aurotrone.app.closeNodeRuntimeTestFixture
+import ai.aurotrone.app.ui.design.AuroDesignTheme
 import android.content.Context
 import android.provider.Settings
 import androidx.compose.runtime.mutableStateOf
@@ -323,7 +323,7 @@ class SidebarCatalogGroupingTest {
       ReflectionHelpers.getField<MutableStateFlow<NodeRuntime?>>(viewModel, "runtimeRef").value = runtime
       composeRule.setContent {
         AuroDesignTheme {
-          OSidebar(
+          AurotroneSidebar(
             viewModel = viewModel,
             agents = emptyList(),
             selectedAgentId = "main",
@@ -419,7 +419,7 @@ class SidebarCatalogGroupingTest {
       ReflectionHelpers.getField<MutableStateFlow<NodeRuntime?>>(viewModel, "runtimeRef").value = runtime
       composeRule.setContent {
         AuroDesignTheme {
-          OSidebar(
+          AurotroneSidebar(
             viewModel = viewModel,
             agents = emptyList(),
             selectedAgentId = "main",
@@ -508,7 +508,7 @@ class SidebarCatalogGroupingTest {
       ReflectionHelpers.getField<MutableStateFlow<NodeRuntime?>>(viewModel, "runtimeRef").value = runtime
       composeRule.setContent {
         AuroDesignTheme {
-          OSidebar(
+          AurotroneSidebar(
             viewModel = viewModel,
             agents = emptyList(),
             selectedAgentId = "main",

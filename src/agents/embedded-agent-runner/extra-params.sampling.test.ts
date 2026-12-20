@@ -1,7 +1,7 @@
-import type { StreamFn } from "o/plugin-sdk/agent-core";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createLlmStreamSimpleMock } from "../../../test/helpers/agents/llm-stream-simple-mock.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { Model } from "../../llm/types.js";
 import { makeProviderModelFixture } from "../test-helpers/provider-model-fixture.js";
 import { applyExtraParamsToAgent, resolveExtraParams } from "./extra-params.js";
@@ -35,13 +35,13 @@ function modelConfig(
   ref: string,
   params: Record<string, unknown>,
   defaults?: Record<string, unknown>,
-): OConfig {
+): AurotroneConfig {
   return { agents: { defaults: { params: defaults, models: { [ref]: { params } } } } };
 }
 
 function sample(
   override?: Record<string, unknown>,
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
   options?: NonNullable<Parameters<StreamFn>[2]> & { topP?: number },
   provider = "openai",
   id = "gpt-5.4",

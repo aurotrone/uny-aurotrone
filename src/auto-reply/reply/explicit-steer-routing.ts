@@ -4,7 +4,7 @@ import {
   resolveExplicitSessionStorePathForScope,
   resolveSessionStorePathCore,
 } from "../../config/sessions/paths.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   getSessionControllerOperation,
   captureReplyMessageInjectionTarget,
@@ -53,7 +53,7 @@ export function isExplicitSteerCommandTurn(ctx: MsgContext): boolean {
 }
 
 export function resolveActiveExplicitSteerSessionKey(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   ctx: MsgContext;
   sessionKey?: string;
   commandBody?: string;

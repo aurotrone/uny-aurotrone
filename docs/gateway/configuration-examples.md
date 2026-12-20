@@ -101,7 +101,7 @@ This example leaves `agents.defaults.timeoutSeconds` unset, so each model attemp
   // Logging
   logging: {
     level: "info",
-    file: "~/.aurotrone/logs/o.log",
+    file: "~/.aurotrone/logs/aurotrone.log",
     consoleLevel: "info",
     consoleStyle: "pretty",
   },
@@ -187,7 +187,7 @@ This example leaves `agents.defaults.timeoutSeconds` unset, so each model attemp
       allowFrom: ["123456789012345678"],
       guilds: {
         "123456789012345678": {
-          slug: "friends-of-o",
+          slug: "friends-of-aurotrone",
           requireMention: false,
           channels: {
             general: { enabled: true },
@@ -262,7 +262,7 @@ This example leaves `agents.defaults.timeoutSeconds` unset, so each model attemp
         scope: "session", // preferred over legacy perSession: true
         workspaceRoot: "~/.aurotrone/sandboxes",
         docker: {
-          image: "o-sandbox:trixie-slim",
+          image: "aurotrone-sandbox:trixie-slim",
           workdir: "/workspace",
           readOnlyRoot: true,
           tmpfs: ["/tmp", "/var/tmp", "/run"],
@@ -284,7 +284,7 @@ This example leaves `agents.defaults.timeoutSeconds` unset, so each model attemp
         },
         // inherits defaults.skills -> github, weather
         groupChat: {
-          mentionPatterns: ["@o", "aurotrone"],
+          mentionPatterns: ["@aurotrone", "aurotrone"],
         },
         thinkingDefault: "high", // per-agent thinking override
         reasoningDefault: "on", // per-agent reasoning visibility
@@ -410,7 +410,7 @@ This example leaves `agents.defaults.timeoutSeconds` unset, so each model attemp
       },
     ],
     gmail: {
-      account: "o@gmail.com",
+      account: "aurotrone@gmail.com",
       label: "INBOX",
       topic: "projects/<project-id>/topics/gog-gmail-watch",
       subscription: "gog-gmail-watch-push",
@@ -429,7 +429,7 @@ This example leaves `agents.defaults.timeoutSeconds` unset, so each model attemp
     mode: "local",
     port: 18789,
     bind: "loopback",
-    controlUi: { enabled: true, basePath: "/o" },
+    controlUi: { enabled: true, basePath: "/aurotrone" },
     auth: {
       mode: "token",
       token: "gateway-token",
@@ -652,7 +652,7 @@ Only enable direct mutable name/email/nick matching with each channel's `dangero
 {
   agents: {
     defaults: {
-      workspace: "~/work-o",
+      workspace: "~/work-aurotrone",
       elevatedDefault: "off",
     },
     entries: {

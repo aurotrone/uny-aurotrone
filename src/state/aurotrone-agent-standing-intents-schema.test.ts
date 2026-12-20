@@ -7,10 +7,10 @@ import {
 import { MEMORY_INDEX_CHUNK_RECALL_METADATA_TABLE } from "../../packages/memory-host-sdk/src/host/memory-schema-recall.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./o-agent-db-contract.js";
-import { ensureOAgentDatabaseSchema } from "./o-agent-db-schema.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "./o-agent-schema.js";
-import { ensureOAgentStandingIntentsSchema } from "./o-agent-standing-intents-schema.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./aurotrone-agent-db-contract.js";
+import { ensureAurotroneAgentDatabaseSchema } from "./aurotrone-agent-db-schema.js";
+import { AUROTRONE_AGENT_SCHEMA_SQL } from "./aurotrone-agent-schema.js";
+import { ensureAurotroneAgentStandingIntentsSchema } from "./aurotrone-agent-standing-intents-schema.js";
 
 type Database = ReturnType<typeof openNodeSqliteDatabase>;
 
@@ -31,7 +31,7 @@ function removeSchemaSection(startTable: string, endTable: string): string {
 
 function expectAccepted(db: Database, databasePath: string) {
   expect(() =>
-    ensureOAgentDatabaseSchema(db, { agentId: "main", path: databasePath }),
+    ensureAurotroneAgentDatabaseSchema(db, { agentId: "main", path: databasePath }),
   ).not.toThrow();
   expect(db.prepare("PRAGMA user_version").get()).toEqual({
     user_version: AUROTRONE_AGENT_SCHEMA_VERSION,
@@ -58,8 +58,8 @@ function schemaWithoutStandingIntentCreator(): string {
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function withDatabase(schema: string, run: (db: Database, databasePath: string) => void) {
-  const tempDir = tempDirs.make("o-memory-schema-");
-  const databasePath = path.join(tempDir, "o-agent.sqlite");
+  const tempDir = tempDirs.make("aurotrone-memory-schema-");
+  const databasePath = path.join(tempDir, "aurotrone-agent.sqlite");
   using db = openNodeSqliteDatabase(databasePath);
   db.exec(schema);
   db.exec(`PRAGMA user_version = ${AUROTRONE_AGENT_SCHEMA_VERSION};`);
@@ -84,8 +84,8 @@ it.each(["tables", "creator"] as const)("lazily repairs missing %s idempotently"
         expect(columnNames(db, "standing_intents")).not.toContain("creator_sender");
       }
 
-      ensureOAgentStandingIntentsSchema(db);
-      ensureOAgentStandingIntentsSchema(db);
+      ensureAurotroneAgentStandingIntentsSchema(db);
+      ensureAurotroneAgentStandingIntentsSchema(db);
 
       expect(
         db

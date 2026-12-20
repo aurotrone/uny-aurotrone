@@ -77,8 +77,8 @@ def supervise(root, script, scenario):
         "bb22": {"openshell.ai/managed-by": "openshell", "openshell.ai/sandbox-namespace": namespace},
         "cc33": {"openshell.ai/managed-by": "openshell", "openshell.ai/sandbox-namespace": namespace + "-other"},
         "dd44": {"openshell.ai/managed-by": "unrelated", "openshell.ai/sandbox-namespace": namespace},
-        "ee55": {"o.ai/openshell-e2e-gateway": namespace},
-        "ff66": {"o.ai/openshell-e2e-gateway": namespace + "-other"},
+        "ee55": {"aurotrone.ai/openshell-e2e-gateway": namespace},
+        "ff66": {"aurotrone.ai/openshell-e2e-gateway": namespace + "-other"},
     }
     networks = {namespace, namespace + "-other", "another-network"}
     bin_dir = root / "bin"

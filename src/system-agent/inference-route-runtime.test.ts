@@ -19,7 +19,7 @@ import { runSystemAgentWithInference } from "../commands/system-agent-with-infer
 import { mutateConfigFile, readConfigFileSnapshot } from "../config/config.js";
 import * as configModule from "../config/config.js";
 import { cloneConfigWithResolutionFacts } from "../config/resolution-facts.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { buildCatalogModel } from "../plugin-sdk/provider-catalog.test-support.js";
 import { createNonExitingRuntime } from "../runtime.js";
 import { getActiveSecretsRuntimeConfigSnapshot } from "../secrets/runtime-state.js";
@@ -93,7 +93,7 @@ async function configuredRoute(
 }
 
 function directAuth(
-  route: { runConfig: OConfig | undefined; agentDir?: string },
+  route: { runConfig: AurotroneConfig | undefined; agentDir?: string },
   store: AuthProfileStore = { version: 1, profiles: {} },
   allowAuthProfileFallback = false,
 ) {
@@ -131,7 +131,7 @@ async function readRuntime() {
   return snapshot.runtimeConfig ?? snapshot.config;
 }
 
-const saveConfig = (config: OConfig) => fs.writeFile(configPath, JSON.stringify(config));
+const saveConfig = (config: AurotroneConfig) => fs.writeFile(configPath, JSON.stringify(config));
 
 async function activate() {
   const snapshot = await readSnapshot();
@@ -160,11 +160,11 @@ function storeKey(value: string) {
 }
 
 beforeEach(async () => {
-  temp = await createTempHomeEnv("o-setup-runtime-");
+  temp = await createTempHomeEnv("aurotrone-setup-runtime-");
   configPath = path.join(temp.home, ".aurotrone", "aurotrone.json");
   vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
   vi.stubEnv("AUROTRONE_SECRET_SENTINELS", "1");
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     plugins: { enabled: false },
     agents: {
       defaults: { model: "fixture/test-model" },
@@ -524,7 +524,7 @@ it.each(["only the provider key", "an unrelated broken skill key"])(
       const cfg = (await readSnapshot()).sourceConfig;
       cfg.skills = {
         entries: { weather: { apiKey: { ...secretRef, id: "MISSING_SKILL_KEY" } } },
-      } as OConfig["skills"];
+      } as AurotroneConfig["skills"];
       await saveConfig(cfg);
     }
     clearSecretsRuntimeSnapshot();
@@ -536,7 +536,7 @@ it.each(["only the provider key", "an unrelated broken skill key"])(
 
     expect(error).not.toHaveBeenCalled();
     expect(vi.mocked(runSystemAgent)).toHaveBeenCalledTimes(1);
-    const saved = JSON.parse(await fs.readFile(configPath, "utf8")) as OConfig;
+    const saved = JSON.parse(await fs.readFile(configPath, "utf8")) as AurotroneConfig;
     expect(saved.models?.providers?.fixture?.apiKey).toEqual(secretRef);
   },
 );
@@ -616,6 +616,6 @@ it("standalone setup still verifies the SecretRef key after a session config wri
   await expect(verifySetupInference({ runtime: createNonExitingRuntime() })).resolves.toMatchObject(
     { ok: true, modelRef: "fixture/test-model" },
   );
-  const saved = JSON.parse(await fs.readFile(configPath, "utf8")) as OConfig;
+  const saved = JSON.parse(await fs.readFile(configPath, "utf8")) as AurotroneConfig;
   expect(saved.models?.providers?.fixture?.apiKey).toEqual(secretRef);
 });

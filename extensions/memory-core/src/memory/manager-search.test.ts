@@ -240,8 +240,8 @@ describe("searchKeywordWithFallback statement reuse", () => {
         expect
           .soft(registerFunction.mock.calls.map(([name]) => name).toSorted())
           .toEqual([
-            "o_memory_exact_path_specificity",
-            "o_memory_normalized_contains",
+            "aurotrone_memory_exact_path_specificity",
+            "aurotrone_memory_normalized_contains",
           ]);
         const searchSql = prepare.mock.calls
           .map(([sql]) => sql)

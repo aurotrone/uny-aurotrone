@@ -126,7 +126,7 @@ it("records ordered persistence metadata on its socket without message bodies or
       sessionKey,
       state: "final",
       runId: "inject-message-1",
-      message: { content: "unrecorded text", __o: { id: "message-1", seq: 4 } },
+      message: { content: "unrecorded text", __aurotrone: { id: "message-1", seq: 4 } },
     },
   });
   tracker.setPhase("versions-open");

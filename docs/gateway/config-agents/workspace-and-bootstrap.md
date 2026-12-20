@@ -64,7 +64,7 @@ Optional repository root shown in the system prompt's Runtime line. If unset, Au
 
 ```json5
 {
-  agents: { defaults: { repoRoot: "~/path/to/o" } },
+  agents: { defaults: { repoRoot: "~/path/to/aurotrone" } },
 }
 ```
 
@@ -176,8 +176,8 @@ read only for bootstrap and is not exposed to workspace file tools. See
 {
   agents: {
     entries: {
-      work: { sharedUserDir: "~/o-user" },
-      home: { sharedUserDir: "~/o-user" },
+      work: { sharedUserDir: "~/aurotrone-user" },
+      home: { sharedUserDir: "~/aurotrone-user" },
     },
   },
 }

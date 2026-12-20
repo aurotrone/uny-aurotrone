@@ -128,7 +128,7 @@ const sessionDesignPortalHtml = `<!doctype html>
 
 export function createSessionDesignPortalFixturePlugin(): Plugin {
   return {
-    name: "o-session-design-portal-fixture",
+    name: "aurotrone-session-design-portal-fixture",
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         if (req.url?.split("?", 1)[0] !== SESSION_DESIGN_PORTAL_PATH) {
@@ -216,7 +216,7 @@ export function createSessionDesignDesktopFixturePlugin(): Plugin {
     }
   }
   return {
-    name: "o-session-design-desktop-fixture",
+    name: "aurotrone-session-design-desktop-fixture",
     configureServer(server) {
       const http = server.httpServer;
       if (!http) {
@@ -690,7 +690,7 @@ export function createSessionDesignFileFixturePlugin(
     return record;
   };
   return {
-    name: "o-session-design-file-bytes",
+    name: "aurotrone-session-design-file-bytes",
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const url = new URL(req.url ?? "/", "http://session-design.invalid");
@@ -1022,13 +1022,13 @@ export function createSessionDesignScenario(
       role: "user",
       content: question,
       timestamp: at - 3 * minute,
-      __o: { id: "design-question", seq: 1 },
+      __aurotrone: { id: "design-question", seq: 1 },
     },
     {
       role: "assistant",
       content: answer,
       timestamp: at - 2 * minute,
-      __o: { id: "design-answer", seq: 2 },
+      __aurotrone: { id: "design-answer", seq: 2 },
     },
   ];
   const mainMessages = history(
@@ -1942,8 +1942,8 @@ function installSessionDesign(
   sandbox: SessionDesignSandbox,
   previewMaxBytes: number,
 ): void {
-  const gateway = (window as Window & { oControlUiE2eGateway?: ControlUiMockGateway })
-    .oControlUiE2eGateway;
+  const gateway = (window as Window & { aurotroneControlUiE2eGateway?: ControlUiMockGateway })
+    .aurotroneControlUiE2eGateway;
   if (!gateway) {
     throw new Error("Session design fixtures require the mock Gateway");
   }
@@ -2062,7 +2062,7 @@ function installSessionDesign(
   });
   const publicUrl = new URL(portalPath, window.location.origin);
   const port = Number(publicUrl.port || (publicUrl.protocol === "https:" ? 443 : 80));
-  const tokenQuery = "o_portal=session-design-local";
+  const tokenQuery = "aurotrone_portal=session-design-local";
   const portal: PortalListResult = {
     portals: [
       {

@@ -4,7 +4,7 @@ export function browserSignOutUrl(issuer: string, returnTo: string): string {
     throw new Error("Aurotrone ID sign-out is unavailable: invalid issuer.");
   }
   const target = new URL(returnTo);
-  target.search = "o_id_signed_out=1";
+  target.search = "aurotrone_id_signed_out=1";
   target.hash = "";
   const url = new URL("/logout", origin);
   url.searchParams.set("return_to", target.href);

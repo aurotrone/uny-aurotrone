@@ -1,7 +1,7 @@
 #if os(macOS)
 import AppKit
 import Observation
-import OProtocol
+import AurotroneProtocol
 import SwiftUI
 
 /// Per-window interaction owner; transport subscriptions remain connection-wide.
@@ -25,12 +25,12 @@ final class ChatHoverPresentation {
         !self.menus.isEmpty
     }
 
-    static func agentID(for session: OChatSessionEntry, selected: String?) -> String? {
+    static func agentID(for session: AurotroneChatSessionEntry, selected: String?) -> String? {
         // session-progress-hovercard.runtime.ts:277 takes the key's owner before the sidebar's selected scope.
-        OChatSessionKey.agentID(from: session.key) ?? session.agentId ?? selected
+        AurotroneChatSessionKey.agentID(from: session.key) ?? session.agentId ?? selected
     }
 
-    static func window(_ viewModel: OChatViewModel) -> ChatHoverPresentation {
+    static func window(_ viewModel: AurotroneChatViewModel) -> ChatHoverPresentation {
         if let value = self.windows.object(forKey: viewModel) { return value }
         let value = ChatHoverPresentation()
         self.windows.setObject(value, forKey: viewModel)
@@ -89,25 +89,25 @@ final class ChatHoverPresentation {
 }
 
 struct ChatSessionSidebarHoverCard: ViewModifier {
-    let session: OChatSessionEntry
+    let session: AurotroneChatSessionEntry
     let error: String?
     let hovered: Bool
     let focused: Bool
     let rowHasFocus: Bool
-    let viewModel: OChatViewModel
+    let viewModel: AurotroneChatViewModel
     let restoreFocus: () -> Void
     @State private var id = UUID()
     @State private var cardHovered = false
     @State private var cardFocused = false
     @State private var closeDelay = 100
-    @State private var watch: (OChatSidebarHoverFacts, UUID)?
+    @State private var watch: (AurotroneChatSidebarHoverFacts, UUID)?
 
     private var presentation: ChatHoverPresentation {
         ChatHoverPresentation.window(self.viewModel)
     }
 
-    private var source: OChatSidebarHoverFacts? {
-        (self.viewModel.transport as? any OChatSidebarHoverTransport)?.sidebarHoverFacts
+    private var source: AurotroneChatSidebarHoverFacts? {
+        (self.viewModel.transport as? any AurotroneChatSidebarHoverTransport)?.sidebarHoverFacts
     }
 
     private var agentID: String? {
@@ -130,11 +130,11 @@ struct ChatSessionSidebarHoverCard: ViewModifier {
                     agentID: self.agentID,
                     source: self.source,
                     channelAvatar: {
-                        await (self.viewModel.transport as? any OChatSidebarHoverTransport)?
+                        await (self.viewModel.transport as? any AurotroneChatSidebarHoverTransport)?
                             .sidebarHoverChannelAvatar(session: self.session, sessionAgentID: self.agentID)
                     },
                     agentAvatar: { id, url in
-                        await (self.viewModel.transport as? any OChatSidebarHoverTransport)?
+                        await (self.viewModel.transport as? any AurotroneChatSidebarHoverTransport)?
                             .sidebarHoverAgentAvatar(
                                 session: self.session, sessionAgentID: self.agentID, agentID: id, advertised: url)
                     },
@@ -218,14 +218,14 @@ struct ChatSessionSidebarHoverCard: ViewModifier {
 }
 
 struct ChatSidebarPullRequestMenu<Content: View>: View {
-    let session: OChatSessionEntry
-    let viewModel: OChatViewModel
+    let session: AurotroneChatSessionEntry
+    let viewModel: AurotroneChatViewModel
     @State private var menuID = UUID()
     @State private var appearances = 0
     @ViewBuilder let content: () -> Content
-    @State private var watch: (OChatSidebarHoverFacts, UUID)?
-    private var source: OChatSidebarHoverFacts? {
-        (self.viewModel.transport as? any OChatSidebarHoverTransport)?.sidebarHoverFacts
+    @State private var watch: (AurotroneChatSidebarHoverFacts, UUID)?
+    private var source: AurotroneChatSidebarHoverFacts? {
+        (self.viewModel.transport as? any AurotroneChatSidebarHoverTransport)?.sidebarHoverFacts
     }
 
     private var agentID: String? {
@@ -259,10 +259,10 @@ struct ChatSidebarPullRequestMenu<Content: View>: View {
 }
 
 private struct ChatSessionHoverCard: View {
-    let session: OChatSessionEntry
+    let session: AurotroneChatSessionEntry
     let error: String?
     let agentID: String?
-    let source: OChatSidebarHoverFacts?
+    let source: AurotroneChatSidebarHoverFacts?
     let channelAvatar: () async -> Data?
     let agentAvatar: (String, String) async -> Data?
     let keyboardOpened: Bool
@@ -270,8 +270,8 @@ private struct ChatSessionHoverCard: View {
     let exit: () -> Void
     @Binding var focused: Bool
     @State private var keyboardEngaged = false
-    @Environment(\.AurotroneSidebarPeople) private var people
-    @Environment(\.AurotroneSidebarPeopleActions) private var actions
+    @Environment(\.openAuroSidebarPeople) private var people
+    @Environment(\.openAuroSidebarPeopleActions) private var actions
     @FocusState private var focus: String?
 
     var body: some View {
@@ -290,9 +290,9 @@ private struct ChatSessionHoverCard: View {
                             String(format: String(localized: "Linked to %@"), channel.label),
                             systemImage: "link") }
                         HStack(spacing: 5) {
-                            OSessionColorStripe(color: self.session.color).frame(width: 3)
+                            AurotroneSessionColorStripe(color: self.session.color).frame(width: 3)
                             Text(verbatim: copy.title)
-                                .font(OChatTypography.body(size: 13, weight: .semibold, relativeTo: .body))
+                                .font(AurotroneChatTypography.body(size: 13, weight: .semibold, relativeTo: .body))
                         }
                         if let channel {
                             ForEach(channel.details, id: \.self) { Text(verbatim: $0).foregroundStyle(.secondary) }
@@ -329,7 +329,7 @@ private struct ChatSessionHoverCard: View {
                     Text(verbatim: preview).lineLimit(2)
                 }
                 if let error = copy.error { Divider()
-                    Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(OChatTheme.danger)
+                    Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(AurotroneChatTheme.danger)
                 }
                 if let markdown = copy.notepad {
                     Divider()
@@ -338,7 +338,7 @@ private struct ChatSessionHoverCard: View {
                         text: markdown,
                         context: .assistant,
                         variant: .compact,
-                        textColor: OChatTheme.assistantText)
+                        textColor: AurotroneChatTheme.assistantText)
                 }
                 if channel != nil, attribution != nil {
                     Divider()
@@ -347,7 +347,7 @@ private struct ChatSessionHoverCard: View {
                 }
             }.padding(14)
         }
-        .font(OChatTypography.caption)
+        .font(AurotroneChatTypography.caption)
         .frame(width: 340).frame(maxHeight: 480)
         .onKeyPress(phases: .down) { _ in self.keyboardEngaged = true
             return .ignored
@@ -425,7 +425,7 @@ private struct ChatSessionHoverCard: View {
         }
     }
 
-    @ViewBuilder private func pullRequests(_ snapshot: OSessionPullRequestSnapshot) -> some View {
+    @ViewBuilder private func pullRequests(_ snapshot: AurotroneSessionPullRequestSnapshot) -> some View {
         if let pr = snapshot.pullRequests.first, let url = URL(string: pr.url) {
             Link(destination: url) {
                 HStack {
@@ -465,8 +465,8 @@ private struct ChatSessionHoverCard: View {
 
     private func diff(_ additions: Int?, _ deletions: Int?) -> some View {
         HStack(spacing: 4) {
-            if let additions { Text(verbatim: "+\(additions.formatted())").foregroundStyle(OChatTheme.success) }
-            if let deletions { Text(verbatim: "−\(deletions.formatted())").foregroundStyle(OChatTheme.danger) }
+            if let additions { Text(verbatim: "+\(additions.formatted())").foregroundStyle(AurotroneChatTheme.success) }
+            if let deletions { Text(verbatim: "−\(deletions.formatted())").foregroundStyle(AurotroneChatTheme.danger) }
         }.monospacedDigit()
     }
 }

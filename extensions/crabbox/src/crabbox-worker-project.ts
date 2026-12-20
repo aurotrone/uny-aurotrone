@@ -1,5 +1,5 @@
-import type { WorkerProvider } from "o/plugin-sdk/plugin-entry";
-import type { SecretRef } from "o/plugin-sdk/secret-ref-runtime";
+import type { WorkerProvider } from "aurotrone/plugin-sdk/plugin-entry";
+import type { SecretRef } from "aurotrone/plugin-sdk/secret-ref-runtime";
 import { crabboxCommandOutput, leaseRunArgs, runCrabboxCommand } from "./crabbox-worker-command.js";
 import type { createCrabboxWorkerLeaseLifecycle } from "./crabbox-worker-lease-lifecycle.js";
 import { createCrabboxNodeRuntimeSetup } from "./crabbox-worker-node-enrollment.js";

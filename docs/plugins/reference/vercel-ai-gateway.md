@@ -1,5 +1,5 @@
 ---
-summary: "Adds Vercel AI Gateway model provider support to O."
+summary: "Adds Vercel AI Gateway model provider support to Aurotrone."
 read_when:
   - You are installing, configuring, or auditing the vercel-ai-gateway plugin
 title: "Vercel AI Gateway plugin reference"
@@ -7,10 +7,10 @@ title: "Vercel AI Gateway plugin reference"
 
 <!-- Generated file. Do not edit by hand.
 Run `pnpm plugins:inventory:gen` to rebuild it. Hand-written text survives only
-between the o-plugin-reference:manual-start and
-o-plugin-reference:manual-end comment markers. -->
+between the aurotrone-plugin-reference:manual-start and
+aurotrone-plugin-reference:manual-end comment markers. -->
 
-Adds Vercel AI Gateway model provider support to O.
+Adds Vercel AI Gateway model provider support to Aurotrone.
 
 ## Distribution
 

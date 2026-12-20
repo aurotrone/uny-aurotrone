@@ -8,7 +8,7 @@ import type { CronService } from "../service.js";
 import { createCronServiceWithStateForTest } from "../service.test-harness.js";
 import { saveCronStore } from "../store.js";
 
-const fixtures = setupCronRegressionFixtures({ prefix: "cron-o-id-resume-" });
+const fixtures = setupCronRegressionFixtures({ prefix: "cron-aurotrone-id-resume-" });
 
 it("replays a pending reset suspension when the same stopped scheduler restarts", async () => {
   const { storePath } = fixtures.makeStorePath();
@@ -17,7 +17,7 @@ it("replays a pending reset suspension when the same stopped scheduler restarts"
   const lineage = { v: 2 as const, auroId: "auro", generation: "g1" };
   const holder: { cron?: CronService } = {};
   const resume = vi.fn(async () => {
-    await holder.cron?.suspendOIdJobs(lineage, () => {});
+    await holder.cron?.suspendAurotroneIdJobs(lineage, () => {});
   });
   const { cron } = createCronServiceWithStateForTest({
     scheduler,
@@ -26,7 +26,7 @@ it("replays a pending reset suspension when the same stopped scheduler restarts"
     log: noopLogger,
     enqueueSystemEvent: vi.fn(),
     runIsolatedAgentJob: vi.fn(async () => ({ status: "ok" as const })),
-    resumeOIdSuspension: resume,
+    resumeAurotroneIdSuspension: resume,
   });
   holder.cron = cron;
   try {

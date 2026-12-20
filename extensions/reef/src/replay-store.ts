@@ -1,9 +1,9 @@
 import { createHash, randomUUID } from "node:crypto";
 import { gcm } from "@noble/ciphers/aes.js";
 import { concatBytes, randomBytes } from "@noble/hashes/utils.js";
-import { createAsyncLock } from "o/plugin-sdk/async-lock-runtime";
-import type { PluginRuntime } from "o/plugin-sdk/core";
-import type { PluginStateKeyedStore } from "o/plugin-sdk/plugin-state-runtime";
+import { createAsyncLock } from "aurotrone/plugin-sdk/async-lock-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
+import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import { canonicalBytes } from "../protocol/canonical.js";
 import { base64, decodeUtf8, fromBase64 } from "../protocol/encoding.js";
 import {

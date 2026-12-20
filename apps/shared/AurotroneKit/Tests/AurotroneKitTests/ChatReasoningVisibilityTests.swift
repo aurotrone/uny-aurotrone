@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @MainActor
 struct ChatReasoningVisibilityTests {
@@ -9,23 +9,23 @@ struct ChatReasoningVisibilityTests {
     }
 
     private func row(_ level: String?, key: String = "main", updatedAt: Int = 1) throws
-        -> OChatSessionEntry
+        -> AurotroneChatSessionEntry
     {
         let field = level.map { ",\"reasoningLevel\":\"\($0)\"" } ?? ""
         return try self.decode("{\"key\":\"\(key)\",\"updatedAt\":\(updatedAt)\(field)}")
     }
 
-    private func history(_ level: String?) throws -> OChatHistoryPayload {
+    private func history(_ level: String?) throws -> AurotroneChatHistoryPayload {
         let field = level.map { ",\"reasoningLevel\":\"\($0)\"" } ?? ""
         return try self.decode("""
         {"sessionKey":"main","messages":[],"sessionInfo":{"key":"main","hasActiveRun":false\(field)}}
         """)
     }
 
-    private func model(sidebar: Bool = false, responses: [OChatSessionsListResponse] = [])
-        -> OChatViewModel
+    private func model(sidebar: Bool = false, responses: [AurotroneChatSessionsListResponse] = [])
+        -> AurotroneChatViewModel
     {
-        let viewModel = OChatViewModel(
+        let viewModel = AurotroneChatViewModel(
             sessionKey: "main",
             transport: TestChatTransport(historyResponses: [], sessionsResponses: responses))
         if sidebar { viewModel.enableSidebarData() }
@@ -81,8 +81,8 @@ struct ChatReasoningVisibilityTests {
 
     @Test(arguments: [false, true])
     func `roster eviction preserves reasoning but a complete unknown row clears it`(sidebar: Bool) async throws {
-        let omitted: OChatSessionsListResponse = try self.decode(#"{"sessions":[{"key":"other"}]}"#)
-        let unknown: OChatSessionsListResponse = try self.decode(#"{"sessions":[{"key":"main"}]}"#)
+        let omitted: AurotroneChatSessionsListResponse = try self.decode(#"{"sessions":[{"key":"other"}]}"#)
+        let unknown: AurotroneChatSessionsListResponse = try self.decode(#"{"sessions":[{"key":"main"}]}"#)
         let viewModel = self.model(sidebar: sidebar, responses: [omitted, unknown, omitted])
         defer { viewModel.detachTransport() }
         viewModel.sessions = try [self.row("on")]
@@ -120,24 +120,24 @@ struct ChatReasoningVisibilityTests {
         defer { viewModel.detachTransport() }
         viewModel.sessions = try [self.row("on")]
         if !listed { viewModel.sessions = [] }
-        let patch: OChatSessionsChangedEvent = try self.decode("""
+        let patch: AurotroneChatSessionsChangedEvent = try self.decode("""
         {"sessionKey":"main","reason":"patch","session":{"key":"main","reasoningLevel":"off"}}
         """)
         viewModel.handleTransportEvent(.sessionsChanged(patch))
         #expect(!viewModel.currentSessionReasoningVisible)
 
-        let lifecycle: OChatSessionsChangedEvent = try self.decode("""
+        let lifecycle: AurotroneChatSessionsChangedEvent = try self.decode("""
         {"sessionKey":"main","reason":"run-progress","phase":"start","runId":"run-1",
          "session":{"key":"main","updatedAt":2,"reasoningLevel":"on"}}
         """)
         viewModel.handleTransportEvent(.sessionsChanged(lifecycle))
         #expect(viewModel.currentSessionReasoningVisible)
-        let partial: OChatSessionsChangedEvent = try self.decode("""
+        let partial: AurotroneChatSessionsChangedEvent = try self.decode("""
         {"sessionKey":"main","reason":"patch","session":{"key":"main"}}
         """)
         viewModel.handleTransportEvent(.sessionsChanged(partial))
         #expect(viewModel.currentSessionReasoningVisible)
-        let foreign: OChatSessionsChangedEvent = try self.decode("""
+        let foreign: AurotroneChatSessionsChangedEvent = try self.decode("""
         {"sessionKey":"other","reason":"patch","session":{"key":"other","reasoningLevel":"off"}}
         """)
         viewModel.handleTransportEvent(.sessionsChanged(foreign))
@@ -151,20 +151,20 @@ struct ChatReasoningVisibilityTests {
         let viewModel = self.model(sidebar: sidebar)
         defer { viewModel.detachTransport() }
         viewModel.sessions = try [self.row("off")]
-        let on: OChatSessionsChangedEvent = try self.decode("""
+        let on: AurotroneChatSessionsChangedEvent = try self.decode("""
         {"sessionKey":"main","reason":"run-progress","phase":"start","runId":"run-1",
          "session":{"key":"main","updatedAt":2,"reasoningLevel":"on"}}
         """)
         viewModel.handleTransportEvent(.sessionsChanged(on))
         #expect(viewModel.currentSessionReasoningVisible)
-        let partial: OChatSessionsChangedEvent = try self.decode("""
+        let partial: AurotroneChatSessionsChangedEvent = try self.decode("""
         {"sessionKey":"main","reason":"run-progress","phase":"end","runId":"run-1",
          "session":{"key":"main","updatedAt":3,"hasActiveRun":false}}
         """)
         viewModel.handleTransportEvent(.sessionsChanged(partial))
         #expect(viewModel.currentSessionReasoningVisible)
         if evicted { viewModel.sessions = [] }
-        let stale: OChatSessionsChangedEvent = try self.decode("""
+        let stale: AurotroneChatSessionsChangedEvent = try self.decode("""
         {"sessionKey":"main","reason":"run-progress","phase":"start","runId":"older-run",
          "session":{"key":"main","updatedAt":1,"reasoningLevel":"off"}}
         """)
@@ -182,7 +182,7 @@ struct ChatReasoningVisibilityTests {
         """)]
         viewModel.sessions = []
         for runID in ["older", "current"] {
-            let terminal: OChatSessionsChangedEvent = try self.decode("""
+            let terminal: AurotroneChatSessionsChangedEvent = try self.decode("""
             {"sessionKey":"main","reason":"run-progress","phase":"end","runId":"\(runID)",
              "session":{"key":"main","updatedAt":4,"reasoningLevel":"on","hasActiveRun":false}}
             """)

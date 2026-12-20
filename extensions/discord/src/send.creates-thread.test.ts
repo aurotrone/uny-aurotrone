@@ -4,7 +4,7 @@ import { hasDiscordMessageCreateAmbiguity } from "./retry.js";
 import { registerSendAssetsAndRetriesTests } from "./send.assets-and-retries.test-support.js";
 import { makeDiscordRest, requestBody, requestPath } from "./send.test-harness.js";
 
-vi.mock("o/plugin-sdk/web-media", async () => {
+vi.mock("aurotrone/plugin-sdk/web-media", async () => {
   const { discordWebMediaMockFactory } = await import("./send.test-harness.js");
   return discordWebMediaMockFactory();
 });
@@ -77,7 +77,7 @@ afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
 });
-afterAll(() => vi.doUnmock("o/plugin-sdk/web-media"));
+afterAll(() => vi.doUnmock("aurotrone/plugin-sdk/web-media"));
 registerSendAssetsAndRetriesTests(() => send);
 
 it.each([false, true])("keeps chunked replies in one thread (explicit=%s)", async (explicit) => {

@@ -5,12 +5,12 @@ import { setTimeout as delay } from "node:timers/promises";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement, withinTest } from "../../test/helpers/promise.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { resolvePluginArtifactDeclaredSurface } from "./capability-artifact.js";
 import { resolvePluginCapabilityConsent } from "./capability-consent.js";
 import { computeDeclaredSurfaceHash } from "./declared-surface-hash.js";
@@ -22,7 +22,7 @@ import { resolveInstalledPluginIndexPolicyHash } from "./installed-plugin-index.
 import { withPluginLifecycleLease } from "./plugin-lifecycle-lease.js";
 import { pluginProcessRuntimeEntrypoints } from "./process-runtime.test-support.js";
 
-afterEach(closeOStateDatabaseForTest);
+afterEach(closeAurotroneStateDatabaseForTest);
 
 function pathRecord(id: string) {
   const sourcePath = `/tmp/${id}`;
@@ -81,7 +81,7 @@ describe("plugin install record commit rollback", () => {
   ])(
     "preserves consent at config commit (pending: $pendingRecords, legacy: $legacy)",
     async ({ pendingRecords, legacy }) => {
-      await withOTestState({ label: "plugin-consent-commit" }, async (state) => {
+      await withAurotroneTestState({ label: "plugin-consent-commit" }, async (state) => {
         const pluginId = "consent-commit";
         const installPath = state.statePath("extensions", pluginId);
         const writeJson = (name: string, value: unknown) =>
@@ -97,7 +97,7 @@ describe("plugin install record commit rollback", () => {
           configSchema: { type: "object" },
           contracts: { tools: ["read"] },
         };
-        await writeJson("o.plugin.json", manifest);
+        await writeJson("aurotrone.plugin.json", manifest);
         const config = { plugins: { entries: { [pluginId]: { enabled: legacy } } } };
         await state.writeConfig(config);
         await withEnvAsync(state.env, async () => {
@@ -107,7 +107,7 @@ describe("plugin install record commit rollback", () => {
             oldRecord.acceptedSurface = acceptedSurface;
             oldRecord.acceptedSurfaceHash = computeDeclaredSurfaceHash(acceptedSurface);
           }
-          const withRecord = (source: OConfig, record: PluginInstallRecord = oldRecord) => ({
+          const withRecord = (source: AurotroneConfig, record: PluginInstallRecord = oldRecord) => ({
             ...source,
             plugins: { ...source.plugins, installs: { [pluginId]: record } },
           });
@@ -120,7 +120,7 @@ describe("plugin install record commit rollback", () => {
           const enabled = await enablePluginWithCapabilityConsent(config, pluginId);
           expect(enabled.enabled).toBe(true);
           const beforeCommit = vi.fn();
-          const commit = (sourceConfig: OConfig) =>
+          const commit = (sourceConfig: AurotroneConfig) =>
             commitConfigWithPendingPluginInstalls({ sourceConfig, writeOptions: { beforeCommit } });
           if (legacy) {
             await commit(
@@ -133,7 +133,7 @@ describe("plugin install record commit rollback", () => {
             return;
           }
           await withPluginLifecycleLease({}, async (lease) => {
-            await writeJson("o.plugin.json", {
+            await writeJson("aurotrone.plugin.json", {
               ...manifest,
               contracts: { tools: ["read", "write"] },
             });
@@ -170,7 +170,7 @@ describe("plugin install record commit rollback", () => {
     signal,
     onTestFinished,
   }) => {
-    const run = withOTestState({ label: "plugin-record-failing-commits" }, async (state) => {
+    const run = withAurotroneTestState({ label: "plugin-record-failing-commits" }, async (state) => {
       const commitModuleUrl = resolveRuntimeWorkerUrl(
         pluginProcessRuntimeEntrypoints.installRecordCommit,
       ).href;
@@ -257,9 +257,9 @@ describe("plugin install record commit rollback", () => {
 it.each([false, true])(
   "returns committed source separately from authored configuration (pending records: %s)",
   async (pending) => {
-    await withOTestState({ label: "committed-plugin-config" }, async (state) => {
+    await withAurotroneTestState({ label: "committed-plugin-config" }, async (state) => {
       await state.writeConfig({ gateway: { mode: "local" } });
-      const nextConfig: OConfig = { gateway: { mode: "local" } };
+      const nextConfig: AurotroneConfig = { gateway: { mode: "local" } };
       if (pending) {
         nextConfig.plugins = { installs: { fixture: { source: "npm", spec: "fixture@1.0.0" } } };
       }

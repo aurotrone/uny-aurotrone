@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { finalizeInboundContextForSdk } from "../auto-reply/reply/inbound-context.js";
 import type { FinalizedMsgContext } from "../auto-reply/templating.js";
 import type { ChannelPlugin } from "../channels/plugins/types.public.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type { DiagnosticTraceContext } from "../infra/diagnostic-trace-context.js";
 import { setActivePluginRegistry } from "../plugins/runtime.js";
 import { createChannelTestPluginBase, createTestRegistry } from "../test-utils/channel-plugins.js";
@@ -348,7 +348,7 @@ it.each([
     { transcript: undefined, isGroup: true, groupId: "demo-chat:chat:456" },
   ],
 ] as const)("maps the internal %s payload", (_name, project, expected) => {
-  const cfg: OConfig = {};
+  const cfg: AurotroneConfig = {};
   const result = project(makeCanonicalInbound({ Transcript: undefined }), cfg);
   expect(result).toMatchObject(expected);
   expect(result.cfg).toBe(cfg);

@@ -1,7 +1,7 @@
 import {
   defineBundledChannelEntry,
   loadBundledEntryExportSync,
-} from "o/plugin-sdk/channel-entry-contract";
+} from "aurotrone/plugin-sdk/channel-entry-contract";
 import type { registerXAllowlistMethods } from "./admin-api.js";
 import type { createXGitHubService } from "./verified-github-api.js";
 import type { registerXWorkOriginGuidance } from "./work-origin-api.js";

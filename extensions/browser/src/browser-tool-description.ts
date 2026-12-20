@@ -1,5 +1,5 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { DecisionRuntimeV2 } from "o/plugin-sdk/decisions";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { DecisionRuntimeV2 } from "aurotrone/plugin-sdk/decisions";
 import { parseBrowserTabToolBinding } from "./browser-tool-binding.js";
 import {
   BrowserToolOutputSchema,
@@ -21,7 +21,7 @@ export function createBrowserToolDefinition(
         decisions?: DecisionRuntimeV2;
       }
     | undefined,
-  getConfig: () => OConfig | undefined,
+  getConfig: () => AurotroneConfig | undefined,
 ) {
   const binding =
     opts?.runToolBinding === undefined
@@ -54,7 +54,7 @@ export function createBrowserToolDefinition(
     `Control the browser via Aurotrone's browser control server. Available actions: ${capabilities.actions.join(", ")}.`,
     ...(actions.has("profiles")
       ? [
-          "Browser choice: omit profile to use the configured default (normally the isolated O-managed `aurotrone` browser).",
+          "Browser choice: omit profile to use the configured default (normally the isolated Aurotrone-managed `aurotrone` browser).",
           "When existing logins/cookies matter, use action=profiles to inspect selected-route profiles and read-only nodeRoutes candidates. Attach/permission failures are route-local: follow the browser-automation skill to verify authorized alternatives before login/permission handoff. Never silently reroute actions or assume accounts match. Do not assume a profile name.",
         ]
       : []),

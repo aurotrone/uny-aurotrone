@@ -4,9 +4,9 @@ import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseByPathAsync,
-} from "../../state/o-state-db-cache.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseByPathAsync,
+} from "../../state/aurotrone-state-db-cache.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
 import {
   deleteNativeHookRelayBridgeRecordIfOwned,
@@ -23,13 +23,13 @@ let secondaryStateDbPath = "";
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     vi.restoreAllMocks();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     cleanup();
   }),
 );
 
 beforeEach(() => {
-  testRoot = tempDirs.make("o-native-hook-relay-store-");
+  testRoot = tempDirs.make("aurotrone-native-hook-relay-store-");
   primaryStateDbPath = path.join(testRoot, "primary.sqlite");
   secondaryStateDbPath = path.join(testRoot, "secondary.sqlite");
 });
@@ -108,7 +108,7 @@ describe("native hook relay store", () => {
     expect(await read(replacement.relayId)).toBeUndefined();
     expect(await renew(replacement)).toBe(true);
     expect(await read(replacement.relayId)).toStrictEqual(replacement);
-    await closeOStateDatabaseByPathAsync(primaryStateDbPath);
+    await closeAurotroneStateDatabaseByPathAsync(primaryStateDbPath);
     sql.expectIdle();
     expect(close).not.toHaveBeenCalled();
   });

@@ -6,9 +6,9 @@ import path from "node:path";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import { withEnvAsync, withTempDir } from "o/plugin-sdk/test-env";
-import { WebSocket } from "o/plugin-sdk/websocket-runtime";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { withEnvAsync, withTempDir } from "aurotrone/plugin-sdk/test-env";
+import { WebSocket } from "aurotrone/plugin-sdk/websocket-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { parsePairingString } from "../../../chrome-extension/modules/relay-core.js";
 import { relayTestKey } from "../../../chrome-extension/relay-key.test-support.js";
@@ -31,8 +31,8 @@ import {
 } from "./relay-http.test-support.js";
 
 const gatewayClientIps = vi.hoisted(() => new WeakMap<object, string>());
-vi.mock("o/plugin-sdk/webhook-ingress", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/webhook-ingress")>();
+vi.mock("aurotrone/plugin-sdk/webhook-ingress", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/webhook-ingress")>();
   return {
     ...actual,
     resolveRequestClientIp: (...args: Parameters<typeof actual.resolveRequestClientIp>) =>
@@ -93,7 +93,7 @@ describe("local Gateway extension relay wakeup", { concurrent: false }, () => {
     { name: "disabled Browser", enabled: false, driver: "extension" as const },
     { name: "no extension profiles", enabled: true, driver: "aurotrone" as const },
   ])("leaves the relay key absent with $name", async ({ enabled, driver }) =>
-    withTempDir("o-relay-service-", async (dir) => {
+    withTempDir("aurotrone-relay-service-", async (dir) => {
       const stateDir = await fs.realpath(dir);
       const credentials = path.join(stateDir, "credentials");
       const config = {
@@ -129,7 +129,7 @@ describe("local Gateway extension relay wakeup", { concurrent: false }, () => {
   ] as const)(
     "authenticates Gateway ingress: waiting=%s standalone=%s malformed=%s legacy=%s saturated=%s",
     async (waiting, standalone, malformed, legacy, saturatedSource) =>
-      withTempDir("o-gateway-relay-wakeup-", async (dir) => {
+      withTempDir("aurotrone-gateway-relay-wakeup-", async (dir) => {
         const stateDir = await fs.realpath(dir);
         const credentials = path.join(stateDir, "credentials");
         const secretPath = path.join(credentials, "browser-extension-relay.secret");
@@ -205,7 +205,7 @@ describe("local Gateway extension relay wakeup", { concurrent: false }, () => {
               }
 
               const protocols = legacy
-                ? ["o-extension-relay", `o-extension-token.${RELAY_KEY}`]
+                ? ["aurotrone-extension-relay", `aurotrone-extension-token.${RELAY_KEY}`]
                 : BROWSER_RELAY_EXTENSION_SUBPROTOCOL;
               if (saturatedSource) {
                 saturationSockets = await Promise.all(
@@ -278,13 +278,13 @@ describe("local Gateway extension relay wakeup", { concurrent: false }, () => {
               assert(relay.ownership === "owned", "Expected owned relay");
 
               const cdpUrl = new URL(chromeProfile().profile.cdpUrl);
-              expect(cdpUrl.username).toBe("o-internal");
+              expect(cdpUrl.username).toBe("aurotrone-internal");
               expect(cdpUrl.password === relay.internalToken).toBe(true);
               expect(getBrowserControlState()?.extensionRelays?.get("chrome")).toBe(relay);
               expect(extension.readyState).toBe(WebSocket.OPEN);
 
               const authorization = Buffer.from(
-                `o-internal:${relay.internalToken}`,
+                `aurotrone-internal:${relay.internalToken}`,
               ).toString("base64");
               const response = await fetch(`http://127.0.0.1:${pairing.relayPort}/json/version`, {
                 headers: { Authorization: `Basic ${authorization}` },

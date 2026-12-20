@@ -220,7 +220,7 @@ it("binds finite initialization metadata and refuses foreign, changed or oversiz
 
 function dependencyFixture() {
   const prefix = fs.realpathSync(dirs.make("installed-contract-native-"));
-  const root = path.join(prefix, "node_modules/o");
+  const root = path.join(prefix, "node_modules/aurotrone");
   const modules = path.join(root, "node_modules");
   const packageAt = (relative: string, manifest: Record<string, unknown>) => {
     const directory = path.join(root, relative);

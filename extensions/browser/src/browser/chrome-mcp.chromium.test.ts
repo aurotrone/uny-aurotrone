@@ -204,13 +204,13 @@ describe.runIf(process.env.AUROTRONE_BROWSER_MCP_E2E === "1")(
             },
           }),
         ).rejects.toThrow("Child denied");
-        expect(await password.getAttribute("data-o-password")).toBeNull();
+        expect(await password.getAttribute("data-aurotrone-password")).toBeNull();
         const admitted = await takeChromeMcpSnapshot({
           ...target,
           assertCurrentUrlAllowed: async () => {},
         });
         expect(JSON.stringify(admitted)).not.toContain("SECRET-PIN");
-        expect(await password.getAttribute("data-o-password")).toBe("");
+        expect(await password.getAttribute("data-aurotrone-password")).toBe("");
       });
     }, 30_000);
 
@@ -258,7 +258,7 @@ describe.runIf(process.env.AUROTRONE_BROWSER_MCP_E2E === "1")(
         const target = { profileName, profile, targetId: tab!.targetId, timeoutMs: 10_000 };
         const screenshot = await takeChromeMcpLabeledScreenshot(target);
         expect(screenshot.labels).toBeGreaterThan(0);
-        expect(await page.locator("[data-o-password]").count()).toBe(0);
+        expect(await page.locator("[data-aurotrone-password]").count()).toBe(0);
         const capture = () => takeChromeMcpSnapshot(target);
         await page.getByLabel("PIN", { exact: true }).evaluate((element) => {
           Object.defineProperty(element, "value", { get: () => "decoy" });
@@ -351,7 +351,7 @@ describe.runIf(process.env.AUROTRONE_BROWSER_MCP_E2E === "1")(
           await expect(capture()).rejects.toThrow(/retry.*before revealing/i);
           await unresolved.evaluate((input) => Reflect.deleteProperty(input, "nodeType"));
           expect(JSON.stringify(await capture())).not.toContain("SECRET-PIN");
-          expect(await unresolved.getAttribute("data-o-password")).toBe("");
+          expect(await unresolved.getAttribute("data-aurotrone-password")).toBe("");
           await unresolved.fill("SECRET-PIN");
           await unresolved.evaluate((input) => input.setAttribute("type", "text"));
           await page.locator("button").evaluate((button) => {

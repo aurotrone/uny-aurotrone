@@ -30,7 +30,7 @@ async function startUpstream(body: string) {
 }
 
 it("pins registry upstreams and preserves Codex availability", async ({ signal }) => {
-  const root = tempDirs.make("o-missing-plugin-proxy-");
+  const root = tempDirs.make("aurotrone-missing-plugin-proxy-");
   const upstream = await startUpstream("upstream");
   const decoy = await startUpstream("decoy");
   const portFile = path.join(root, "ports.json");
@@ -56,7 +56,7 @@ process.send(JSON.parse(readFileSync(process.argv[3], "utf8")));`,
         AUROTRONE_UPGRADE_SURVIVOR_RUNTIME_ROOT: root,
         AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT: root,
         AUROTRONE_STATE_DIR: path.join(root, "state"),
-        AUROTRONE_CONFIG_PATH: path.join(root, "o.json"),
+        AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
       },
       stdio: ["ignore", "ignore", "ignore", "ipc"],
     },
@@ -78,7 +78,7 @@ process.send(JSON.parse(readFileSync(process.argv[3], "utf8")));`,
   expect(decoy.requests).toEqual([]);
   expect(upstream.requests).toEqual(["/probe?package=fixture", "/probe?package=fixture"]);
 
-  const codexPath = "/@o%2Fcodex";
+  const codexPath = "/@aurotrone%2Fcodex";
   const blocked = await fetch(`${endpoints.npm}${codexPath}`);
   expect(blocked.status).toBe(404);
   await blocked.body?.cancel();

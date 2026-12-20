@@ -5,7 +5,7 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { pathToFileURL } from "node:url";
 import { prepareAgentSessionStoreDeletionSafety } from "../agents/agent-delete-session-store-safety.targets.js";
-import { enableOCompileCache } from "../entry.compile-cache.js";
+import { enableAurotroneCompileCache } from "../entry.compile-cache.js";
 import { listDirectoryTreeStrictSync } from "./directory-walk.js";
 import { resolvePrivateSqliteSnapshotStagingRoot } from "./sqlite-private-directory.js";
 import {
@@ -21,7 +21,7 @@ const installRoot = path.join(root, "installed");
 fs.mkdirSync(installRoot);
 fs.writeFileSync(path.join(installRoot, "package.json"), '{"version":"2026.9.6"}');
 process.env.NODE_COMPILE_CACHE = path.join(root, "native-cache");
-enableOCompileCache({
+enableAurotroneCompileCache({
   currentFile: path.join(installRoot, "dist", "entry.js"),
   installRoot,
 });

@@ -1,16 +1,16 @@
 import {
   defineChannelSetupContract,
   type ChannelSetupAdapter,
-} from "o/plugin-sdk/channel-setup";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { DEFAULT_ACCOUNT_ID } from "o/plugin-sdk/routing";
+} from "aurotrone/plugin-sdk/channel-setup";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/routing";
 import {
   createSetupTranslator,
   createStandardChannelSetupStatus,
   patchTopLevelChannelConfigSection,
   splitSetupEntries,
-} from "o/plugin-sdk/setup";
-import { uniqueStrings } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/setup";
+import { uniqueStrings } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { DEFAULT_RELAYS } from "./default-relays.js";
 import { NOSTR_PRIVATE_KEY_ENV_VAR, validatePrivateKey } from "./private-key.js";
 
@@ -46,7 +46,7 @@ export function parseRelayUrls(raw: string): { relays: string[]; error?: string 
 }
 
 export function createNostrSetupAdapter(params: {
-  resolveAccountId: (cfg: OConfig, accountId?: string | null) => string;
+  resolveAccountId: (cfg: AurotroneConfig, accountId?: string | null) => string;
 }): ChannelSetupAdapter<NostrSetupInput> {
   return {
     resolveAccountId: ({ cfg, accountId }) => params.resolveAccountId(cfg, accountId),
@@ -114,7 +114,7 @@ export function createNostrSetupContract(adapter: ChannelSetupAdapter<NostrSetup
 }
 
 export function createNostrSetupStatus(
-  resolveAccount: (params: { cfg: OConfig; accountId?: string | null }) => {
+  resolveAccount: (params: { cfg: AurotroneConfig; accountId?: string | null }) => {
     configured: boolean;
     relays: string[];
   },

@@ -5,9 +5,9 @@ import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { createWizardPrompter } from "../../test/helpers/wizard-prompter.js";
 import { promptAuthConfig } from "../commands/configure.gateway-auth.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createNonExitingRuntime } from "../runtime.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import type { WizardSelectParams } from "../wizard/prompts.js";
 import { installPluginFromArchive, installPluginFromNpmSpec } from "./install.js";
@@ -48,7 +48,7 @@ afterEach(async () => {
   install.mockReset();
   modelPicker.mockReset();
   resetPluginLoaderTestStateForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   cleanupTrackedTempDirs(tempDirs);
 });
 
@@ -118,11 +118,11 @@ it.each([
         npm_config_cache: path.join(root, "npm-cache"),
       },
       async () => {
-        const config: OConfig = {
+        const config: AurotroneConfig = {
           gateway: { mode: "local" },
           plugins: { entries: { [pluginId]: { enabled: true } } },
         };
-        const archivePath = path.join(root, `o-${pluginId}-provider-1.0.0.tgz`);
+        const archivePath = path.join(root, `aurotrone-${pluginId}-provider-1.0.0.tgz`);
         const installOptions = {
           expectedPluginId: pluginId,
           config,

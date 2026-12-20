@@ -13,14 +13,14 @@ import {
 import { withSessionEntryReadOnlyInWorker } from "../config/sessions/session-entry-read-runtime.js";
 import { findTranscriptEvent } from "../config/sessions/session-transcript-match.js";
 import type { SessionTranscriptAssistantMessage } from "../config/sessions/transcript.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { ASSISTANT_DISPLAY_CONTENT_FIELD } from "../shared/assistant-display-content.js";
 import {
   AUTOMATION_RESULT_MODEL,
   AUROTRONE_TRANSCRIPT_ARTIFACT_API,
   AUROTRONE_TRANSCRIPT_ARTIFACT_PROVIDER,
   type SUBAGENT_COMPLETION_RESULT_KIND,
-} from "../shared/transcript-only-o-assistant.js";
+} from "../shared/transcript-only-aurotrone-assistant.js";
 import { isSessionControllerWorkActive } from "./session-controller.lifecycle-observation.js";
 import { captureSessionTarget, runSessionMutation } from "./session-controller.lifecycle.js";
 
@@ -42,7 +42,7 @@ export async function commitBackgroundResultToSession(params: {
   idempotencyKey: string;
   provenance?: BackgroundSessionResultProvenance;
   displayOnly?: true;
-  config: OConfig;
+  config: AurotroneConfig;
   signal?: AbortSignal;
   assertCurrent?: () => void;
 }): Promise<BackgroundSessionResultCommit> {
@@ -131,13 +131,13 @@ export async function commitBackgroundResultToSession(params: {
             ...(params.displayOnly
               ? { excludeFromContext: true }
               : isSessionControllerWorkActive(storePath, [sessionKey, sessionId], params.agentId)
-                ? { excludeFromContext: true, oModelPlacement: "pending" as const }
+                ? { excludeFromContext: true, aurotroneModelPlacement: "pending" as const }
                 : {}),
-            ...(params.provenance ? { oAutomation: params.provenance } : {}),
+            ...(params.provenance ? { aurotroneAutomation: params.provenance } : {}),
           } satisfies SessionTranscriptAssistantMessage & {
             idempotencyKey: string;
-            oAutomation?: BackgroundSessionResultProvenance;
-            oModelPlacement?: "pending";
+            aurotroneAutomation?: BackgroundSessionResultProvenance;
+            aurotroneModelPlacement?: "pending";
           };
           owner.assertCurrent();
           params.assertCurrent?.();
@@ -156,7 +156,7 @@ export async function commitBackgroundResultToSession(params: {
                   ? {
                       ...priorMessage,
                       content: message.content,
-                      ...(params.provenance ? { oAutomation: params.provenance } : {}),
+                      ...(params.provenance ? { aurotroneAutomation: params.provenance } : {}),
                     }
                   : message,
                 idempotencyLookup: "scan",

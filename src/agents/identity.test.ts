@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import {
   resolveAckReaction,
   resolveResponsePrefix,
@@ -7,7 +7,7 @@ import {
   resolveHumanDelayConfig,
 } from "./identity.js";
 
-const ackConfig: OConfig = {
+const ackConfig: AurotroneConfig = {
   messages: { ackReaction: "👀" },
   agents: { entries: { main: { identity: { emoji: "✅" } } } },
   channels: {
@@ -18,7 +18,7 @@ it.each([
   [ackConfig, { channel: "slack", accountId: "missing" }, "eyes"],
   [{ agents: { entries: { main: { identity: { emoji: "🔥" } } } } }, { channel: "discord" }, "🔥"],
   [{}, undefined, "👀"],
-] satisfies [OConfig, { channel: string; accountId?: string } | undefined, string][])(
+] satisfies [AurotroneConfig, { channel: string; accountId?: string } | undefined, string][])(
   "resolves ack reaction %#",
   (config, options, expected) => {
     expect(resolveAckReaction(config, "main", options)).toBe(expected);
@@ -28,7 +28,7 @@ it.each([
 function prefixConfig(
   responsePrefix?: string,
   accounts?: Record<string, { responsePrefix?: string }>,
-): OConfig {
+): AurotroneConfig {
   return {
     agents: { entries: { main: { identity: { name: "MyBot" } } } },
     channels: { whatsapp: { responsePrefix, accounts } },
@@ -39,7 +39,7 @@ it("keeps the global prefix for a configured custom channel", () => {
   const cfg = {
     messages: { responsePrefix: "[Bot] " },
     channels: { custom: { enabled: true } },
-  } as OConfig;
+  } as AurotroneConfig;
   expect(resolveResponsePrefix(cfg, "main", { channel: "custom" })).toBe("[Bot] ");
 });
 
@@ -67,7 +67,7 @@ it.each([
     },
     { mode: "custom", minMs: 400, maxMs: 1800 },
   ],
-] satisfies [OConfig, ReturnType<typeof resolveHumanDelayConfig>][])(
+] satisfies [AurotroneConfig, ReturnType<typeof resolveHumanDelayConfig>][])(
   "resolves human delay %#",
   (config, expected) => {
     expect(resolveHumanDelayConfig(config, "main")).toEqual(expected);

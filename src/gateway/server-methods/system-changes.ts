@@ -615,8 +615,8 @@ export async function listSystemChanges(
 }
 
 export const systemChangesHandlers: GatewayRequestHandlers = {
-  "o.changes.list": defineValidatedGatewayHandler(
-    "o.changes.list",
+  "aurotrone.changes.list": defineValidatedGatewayHandler(
+    "aurotrone.changes.list",
     validateSystemChangesListParams,
     async (options) => {
       const { params, respond } = options;

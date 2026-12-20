@@ -1,8 +1,8 @@
-import { enqueueKeyedTask } from "o/plugin-sdk/keyed-async-queue";
+import { enqueueKeyedTask } from "aurotrone/plugin-sdk/keyed-async-queue";
 import {
   normalizeOptionalString,
   normalizeUniqueTrimmedStringList,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { inspectMatrixDirectRoomEvidence } from "./direct-room.js";
 import type { MatrixClient } from "./sdk.js";
 import { EventType, type MatrixDirectAccountData } from "./send/types.js";

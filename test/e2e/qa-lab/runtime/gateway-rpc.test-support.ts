@@ -19,7 +19,7 @@ export async function withRpcGateway(
   },
   run: (client: Started["client"], workspace: string) => Promise<void>,
 ) {
-  const stateDir = path.join(home, ".o");
+  const stateDir = path.join(home, ".aurotrone");
   const workspace = path.join(home, "workspace");
   const bundledPlugins = path.join(home, "empty-bundled-plugins");
   await Promise.all(
@@ -47,7 +47,7 @@ export async function withRpcGateway(
             ...options.config?.(workspace),
             gateway: { auth: { mode: "token", token } },
           },
-          configPath: path.join(stateDir, "o.json"),
+          configPath: path.join(stateDir, "aurotrone.json"),
           token,
           clientDisplayName: `${options.name}-reader`,
         });

@@ -20,7 +20,7 @@ import {
   publishSqliteReadOperationFacts,
 } from "../../infra/sqlite-schema-facts.js";
 import { normalizeAgentId, parseAgentSessionKey } from "../../routing/session-key.js";
-import type { DB as OStateKyselyDatabase } from "../../state/o-state-db.generated.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../../state/aurotrone-state-db.generated.js";
 import type {
   AcpSessionsTable,
   AcpSessionRow,
@@ -28,7 +28,7 @@ import type {
   AcpSessionReadInput,
 } from "./session-meta-read.types.js";
 
-type AcpSessionMetaDatabase = Pick<OStateKyselyDatabase, "acp_sessions">;
+type AcpSessionMetaDatabase = Pick<AurotroneStateKyselyDatabase, "acp_sessions">;
 
 const MAX_RETAINED_ACP_SESSION_ROWS = 128;
 type AcpMetadataReceipt = Map<string, AcpSessionRow | undefined>;

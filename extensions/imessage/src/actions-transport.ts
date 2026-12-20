@@ -1,7 +1,7 @@
 import {
   captureChannelReadAuthority,
   captureEffectAuthority,
-} from "o/plugin-sdk/fetch-runtime";
+} from "aurotrone/plugin-sdk/fetch-runtime";
 import { runIMessageCliJsonCommand } from "./cli-output.js";
 import { createIMessageRpcClient } from "./client.js";
 

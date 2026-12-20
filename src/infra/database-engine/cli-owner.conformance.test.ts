@@ -13,13 +13,13 @@ import { createConfigIO } from "../../config/io.factory.js";
 import { captureRuntimeConfigAsyncReader } from "../../config/io.runtime.js";
 import { configWritePostCommitRollback } from "../../config/io.types.js";
 import { resetConfigRuntimeState } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.js";
+import type { AurotroneConfig } from "../../config/types.js";
 import { runWithLocalStateOwner } from "../../plugin-sdk/cli-state-owner.js";
 import { registerPluginCliCommandsFromValidatedConfig } from "../../plugins/cli.js";
 import {
-  closeOStateDatabaseByPathAsync,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseByPathAsync,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { openNodeSqliteDatabase } from "../node-sqlite.js";
 import { dropPostgresTestSchemas } from "../postgres-sync/schema-cleanup.test-support.js";
@@ -29,21 +29,21 @@ import { getDatabaseEngineSelection, withDatabaseEngineSelection } from "./conte
 import { resetDatabaseEngineSelectionForTest } from "./context.test-support.js";
 import { getPostgresPhysicalFacts } from "./physical-facts.js";
 
-const configured: unknown = getEnvironmentData("o.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const directories = useAutoCleanupTempDirTracker(afterEach);
 
 function readAnchor(pathname: string) {
   using anchor = openNodeSqliteDatabase(pathname, { readOnly: true });
   return {
-    identity: anchor.prepare("SELECT store_id, engine, schema FROM o_engine_anchor").all(),
+    identity: anchor.prepare("SELECT store_id, engine, schema FROM aurotrone_engine_anchor").all(),
     tables: anchor
       .prepare("SELECT name FROM sqlite_schema WHERE type = 'table' ORDER BY name")
       .all(),
   };
 }
 
-function withDsn(database: OConfig["database"], id: string): OConfig["database"] {
+function withDsn(database: AurotroneConfig["database"], id: string): AurotroneConfig["database"] {
   return {
     ...database,
     postgres: {
@@ -57,9 +57,9 @@ async function configWriteFixture(dsn = "AUROTRONE_CONFIG_WRITE_TEST_DSN") {
   const root = directories.make("config-write-postgres-");
   const foreignRoot = directories.make("config-write-foreign-");
   const configPath = path.join(root, "aurotrone.json");
-  const databasePath = path.join(root, "state", "o.sqlite");
+  const databasePath = path.join(root, "state", "aurotrone.sqlite");
   const schemaPrefix = `config_write_${randomUUID().replaceAll("-", "").slice(0, 12)}`;
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     gateway: { mode: "local" },
     plugins: { enabled: false },
     database: withDsn({ engine: "postgres", postgres: { schemaPrefix } }, dsn),
@@ -85,9 +85,9 @@ async function configWriteFixture(dsn = "AUROTRONE_CONFIG_WRITE_TEST_DSN") {
     (await client.query<T>(sql, values)).rows;
   const close = async () => {
     try {
-      await closeOStateDatabaseByPathAsync(databasePath);
-      await closeOStateDatabaseByPathAsync(
-        path.join(foreignRoot, "state", "o.sqlite"),
+      await closeAurotroneStateDatabaseByPathAsync(databasePath);
+      await closeAurotroneStateDatabaseByPathAsync(
+        path.join(foreignRoot, "state", "aurotrone.sqlite"),
       );
       await dropPostgresTestSchemas(client, schemaPrefix);
     } finally {
@@ -110,9 +110,9 @@ async function configWriteFixture(dsn = "AUROTRONE_CONFIG_WRITE_TEST_DSN") {
   const openState = async () =>
     withDatabaseEngineSelection(await resolveDatabaseEngineSelection(config, env), async () => {
       const namespace = withEngineStoreAdmission(
-        () => getPostgresPhysicalFacts(openOStateDatabase({ env }).db)?.namespace,
+        () => getPostgresPhysicalFacts(openAurotroneStateDatabase({ env }).db)?.namespace,
       );
-      await closeOStateDatabaseByPathAsync(databasePath);
+      await closeAurotroneStateDatabaseByPathAsync(databasePath);
       return namespace;
     });
   return {
@@ -151,7 +151,7 @@ it.skipIf(!connection).each([false, true])(
           });
           expect(getDatabaseEngineSelection()).toBeUndefined();
           const anchor = readAnchor(f.databasePath);
-          expect(anchor.tables).toEqual([{ name: "o_engine_anchor" }]);
+          expect(anchor.tables).toEqual([{ name: "aurotrone_engine_anchor" }]);
           const namespace = anchor.identity[0]?.schema;
           assert(typeof namespace === "string");
           const metadata = await f.rows<{ value_json: string }>(
@@ -196,7 +196,7 @@ it.skipIf(!connection).each([false, true])(
           expect(await journal()).toMatchObject([{ rawHash: first.persistedHash }]);
           expect(readAnchor(f.databasePath)).toEqual(anchor);
           await expect(
-            fs.stat(path.join(f.foreignRoot, "state", "o.sqlite")),
+            fs.stat(path.join(f.foreignRoot, "state", "aurotrone.sqlite")),
           ).rejects.toMatchObject({ code: "ENOENT" });
           expect(f.warn).not.toHaveBeenCalled();
         },
@@ -240,7 +240,7 @@ it.skipIf(!connection)(
         ...written.persistedConfig,
         database: withDsn(f.config.database, "AUROTRONE_CONFIG_WRITE_REPAIRED_DSN"),
       });
-      expect(readAnchor(f.databasePath).tables).toEqual([{ name: "o_engine_anchor" }]);
+      expect(readAnchor(f.databasePath).tables).toEqual([{ name: "aurotrone_engine_anchor" }]);
     });
   },
 );
@@ -337,7 +337,7 @@ it.skipIf(!connection)(
     const loaded = await runWithLocalStateOwner(operation);
     expect(loaded.database?.engine).toBe("postgres");
     expect(getDatabaseEngineSelection()).toBeUndefined();
-    await closeOStateDatabaseByPathAsync(databasePath);
+    await closeAurotroneStateDatabaseByPathAsync(databasePath);
 
     const health = await rows<{ last_known_good_json: string }>(
       `SELECT last_known_good_json FROM "${namespace}".config_health_entries WHERE config_path = $1`,

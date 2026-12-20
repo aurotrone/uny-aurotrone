@@ -4,13 +4,13 @@ import http from "node:http";
 import https from "node:https";
 import os from "node:os";
 import path from "node:path";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   PROXY_FIXTURE_CERTIFICATE,
   PROXY_FIXTURE_KEY,
   PROXY_FIXTURE_SERVER_CERTIFICATE,
-} from "o/plugin-sdk/test-env";
-import { WebSocketServer } from "o/plugin-sdk/websocket-runtime";
+} from "aurotrone/plugin-sdk/test-env";
+import { WebSocketServer } from "aurotrone/plugin-sdk/websocket-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { rawDataToText } from "./client-websocket.test-support.js";
 import { CodexAppServerClient } from "./client.js";
@@ -261,7 +261,7 @@ describe("Codex app-server websocket transport", () => {
 
   it("can speak JSON-RPC over the canonical unix control socket", async () => {
     const tempRoot = process.platform === "darwin" ? "/tmp" : os.tmpdir();
-    const tempDir = await mkdtemp(path.join(tempRoot, "o-codex-unix-"));
+    const tempDir = await mkdtemp(path.join(tempRoot, "aurotrone-codex-unix-"));
     tempDirs.push(tempDir);
     const socketPath = path.join(tempDir, "app-server.sock");
     const httpServer = http.createServer();

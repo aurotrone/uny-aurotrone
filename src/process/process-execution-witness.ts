@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 
-const execution = resolveGlobalSingleton(Symbol.for("o.processExecutionWitness"), () => ({
+const execution = resolveGlobalSingleton(Symbol.for("aurotrone.processExecutionWitness"), () => ({
   generation: {},
   active: 0,
   unknown: false,

@@ -43,7 +43,7 @@ import {
 import { resolveEnvironmentValue } from "./process-env.js";
 import { runtimeProcessEntrypoints } from "./runtime-process-entrypoints.js";
 import { resolveRuntimeWorkerUrl } from "./runtime-worker-url.js";
-import { resolvePreferredOTmpDir } from "./tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "./tmp-aurotrone-dir.js";
 import { createWorkerMutationAuthority } from "./worker-mutation-authority.js";
 import {
   WorkerTaskError,
@@ -73,7 +73,7 @@ const MAX_PENDING_OPERATIONS = 128;
 const WORKER_PHASE_TIMEOUT_MS = 30 * 60_000;
 let reportedMissingWorkspaceGitBroker = false;
 const log = createSubsystemLogger("git/worker");
-const operationDiagnostics = channel("o.git.operation");
+const operationDiagnostics = channel("aurotrone.git.operation");
 const SPAWN_OPERATIONS = {
   "github.profile-token": "github.identity",
   "github.profile-stage": "github.identity",
@@ -133,7 +133,7 @@ const SPAWN_OPERATIONS = {
 
 function runtime(): GitWorkerRuntime {
   return resolveGlobalSingleton<GitWorkerRuntime>(
-    Symbol.for("o.gitOperations"),
+    Symbol.for("aurotrone.gitOperations"),
     () => ({ pending: new Set() }),
     (state) => {
       state.closing ??= (async () => {
@@ -561,10 +561,10 @@ async function executeOperation(
         const directory = await fs.mkdtemp(
           workspace
             ? path.join(
-                resolvePreferredOTmpDir(),
-                workspace === "apply" ? "o-no-git-" : `o-workspace-${workspace}-`,
+                resolvePreferredAurotroneTmpDir(),
+                workspace === "apply" ? "aurotrone-no-git-" : `aurotrone-workspace-${workspace}-`,
               )
-            : path.join(os.tmpdir(), "o-git-operation-"),
+            : path.join(os.tmpdir(), "aurotrone-git-operation-"),
         );
         temporaryDirectories.add(directory);
         result = directory;

@@ -1,4 +1,4 @@
-import type { RuntimeEnv } from "o/plugin-sdk/runtime";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime";
 import { expect, it, vi } from "vitest";
 import { useTlonMonitorFixture } from "./monitor.test-harness.js";
 

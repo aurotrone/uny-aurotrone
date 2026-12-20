@@ -10,7 +10,7 @@ export type SnapshotLoaderModule = Pick<
 >;
 export type MetadataPolicyReaders = Pick<
   typeof import("./manifest-metadata-scan.js"),
-  "listOPluginManifestMetadata"
+  "listAurotronePluginManifestMetadata"
 > &
   Pick<typeof import("../secrets/provider-env-vars.js"), "listKnownProviderAuthEnvVarNamesCore">;
 
@@ -22,7 +22,7 @@ type SnapshotReaderSlot = Partial<
 >;
 
 const readerLifetime = resolveGlobalSingleton(
-  Symbol.for("o.pluginMetadataSnapshotReaderCustody"),
+  Symbol.for("aurotrone.pluginMetadataSnapshotReaderCustody"),
   () => ({ owners: 0 }),
 );
 const readerKeys = [
@@ -31,12 +31,12 @@ const readerKeys = [
   "findSnapshotModelDisplayName",
   "resolvePluginMetadataSnapshot",
   "loadPluginMetadataSnapshot",
-  "listOPluginManifestMetadata",
+  "listAurotronePluginManifestMetadata",
   "listKnownProviderAuthEnvVarNamesCore",
 ] as const satisfies readonly (keyof SnapshotReaderSlot)[];
 
 export const snapshotReaderSlot = resolveGlobalSingleton<SnapshotReaderSlot>(
-  Symbol.for("o.pluginMetadataSnapshotReaders"),
+  Symbol.for("aurotrone.pluginMetadataSnapshotReaders"),
   () => ({}),
   (readers) => {
     if (!readerLifetime.owners) {

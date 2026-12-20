@@ -21,7 +21,7 @@ describe("AgentRuntimePlan tool diagnostics legacy fallback", () => {
       provider: "openai",
       modelId: "gpt-5.4",
       modelApi: "openai-responses",
-      workspaceDir: "/tmp/o-runtime-plan-tools",
+      workspaceDir: "/tmp/aurotrone-runtime-plan-tools",
     });
 
     expect(mocks.logProviderToolSchemaDiagnostics).toHaveBeenCalledTimes(1);
@@ -29,7 +29,7 @@ describe("AgentRuntimePlan tool diagnostics legacy fallback", () => {
       tools,
       provider: "openai",
       config: undefined,
-      workspaceDir: "/tmp/o-runtime-plan-tools",
+      workspaceDir: "/tmp/aurotrone-runtime-plan-tools",
       env: process.env,
       modelId: "gpt-5.4",
       modelApi: "openai-responses",

@@ -44,7 +44,7 @@ const load = (relative) => import(pathToFileURL(path.join(checkout, relative)).h
 const source = [
   "src/config/sessions/session-entry-patch-source.ts",
   "src/config/sessions/session-accessor.sqlite-replacement-worker.ts",
-  "src/state/o-agent-execution.worker.ts",
+  "src/state/aurotrone-agent-execution.worker.ts",
 ]
   .map((name) => fs.readFileSync(path.join(checkout, name), "utf8"))
   .join("\n");
@@ -55,18 +55,18 @@ applyLoggingConfig({
   consoleLevel: "silent",
 });
 const {
-  openOAgentDatabase,
-  closeOAgentDatabasesAsync,
-  runOAgentWriteTransaction,
-} = await load("src/state/o-agent-db.ts");
-const { openOStateDatabase, closeOStateDatabaseAsync } = await load(
-  "src/state/o-state-db.ts",
+  openAurotroneAgentDatabase,
+  closeAurotroneAgentDatabasesAsync,
+  runAurotroneAgentWriteTransaction,
+} = await load("src/state/aurotrone-agent-db.ts");
+const { openAurotroneStateDatabase, closeAurotroneStateDatabaseAsync } = await load(
+  "src/state/aurotrone-state-db.ts",
 );
 const { writeSessionEntry } = await load(
   "src/config/sessions/session-accessor.sqlite-entry-store.ts",
 );
-const { captureOAgentDatabaseExecution: captureExecution } = await load(
-  "src/state/o-agent-execution.ts",
+const { captureAurotroneAgentDatabaseExecution: captureExecution } = await load(
+  "src/state/aurotrone-agent-execution.ts",
 );
 const { createSqliteWorkerOperationAdmission } = await load(
   "src/infra/sqlite-worker-operation-admission.ts",
@@ -454,7 +454,7 @@ const inspector = new Session();
 let counter;
 let firstUse;
 try {
-  const state = openOStateDatabase({ env });
+  const state = openAurotroneStateDatabase({ env });
   statePath = state.path;
   if (values["worker-facts"]) {
     stateSchemaVersion = state.db.prepare("PRAGMA user_version").get().user_version;
@@ -462,9 +462,9 @@ try {
   for (let agent = 0; agent < agents; agent++) {
     const agentId = `synthetic-${agent}`;
     const options = { agentId, env };
-    const seeded = openOAgentDatabase(options);
+    const seeded = openAurotroneAgentDatabase(options);
     paths.add(seeded.path);
-    runOAgentWriteTransaction((database) => {
+    runAurotroneAgentWriteTransaction((database) => {
       for (let i = 0; i < sessionsPerAgent; i++) {
         writeSessionEntry(database, `agent:${agentId}:session-${i}`, {
           sessionId: `${agentId}-${i}`,
@@ -473,7 +473,7 @@ try {
       }
     }, options);
   }
-  await closeOAgentDatabasesAsync();
+  await closeAurotroneAgentDatabasesAsync();
   if (values.mode === "count") {
     counter = await countAdmissionWork();
   }
@@ -618,8 +618,8 @@ try {
   for (const execution of retained) {
     await execution.release();
   }
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
   await flushLogger();
   fs.rmSync(root, { recursive: true, force: true });
 }

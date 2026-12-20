@@ -3,7 +3,7 @@ import { sleepWithAbort } from "@aurotrone/retry";
 import { sendDurableMessageBatchCore } from "../channels/message/runtime.js";
 import { getChannelPlugin, normalizeChannelId } from "../channels/plugins/index.js";
 import type { CliDeps } from "../cli/deps.types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   captureDeliveryQueueStateContext,
   type DeliveryQueueStateContext,
@@ -65,13 +65,13 @@ type RestartSentinelNoticeRoute = {
 };
 
 type GatewayLifecycleNotice = RestartSentinelNoticeRoute & {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   message: string;
   sessionKey?: string;
 };
 
 export async function resolveGatewayLifecycleNoticeRoute(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   deliveryContext?: DeliveryContext;
   threadId?: string;
 }): Promise<RestartSentinelNoticeRoute | undefined> {
@@ -256,7 +256,7 @@ async function enqueueRestartSentinelNoticeClaimed(
 
 async function drainFailedRestartSentinelNotice(
   params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     queueId: string;
     sessionKey: string;
     summary: string;

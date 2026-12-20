@@ -1,10 +1,10 @@
-import type { WorkerDesktopEndpoint } from "o/plugin-sdk/plugin-entry";
-import { shellEscapeBackslash as quote } from "o/plugin-sdk/string-normalization-runtime";
+import type { WorkerDesktopEndpoint } from "aurotrone/plugin-sdk/plugin-entry";
+import { shellEscapeBackslash as quote } from "aurotrone/plugin-sdk/string-normalization-runtime";
 import { assertCrabboxLeaseId } from "./crabbox-worker-profile.js";
 
-export const CRABBOX_MACOS_APP_PATH = "/Applications/OCloudWorker.app";
+export const CRABBOX_MACOS_APP_PATH = "/Applications/AurotroneCloudWorker.app";
 const CRABBOX_MACOS_HOST_VERSION = 1;
-const MACOS_DESKTOP_ROOT = "/var/db/crabbox/o-workers";
+const MACOS_DESKTOP_ROOT = "/var/db/crabbox/aurotrone-workers";
 const MACOS_CDP_PORT = 9222;
 
 export function crabboxMacosDesktopDirectory(leaseId: string): string {
@@ -35,7 +35,7 @@ worker_user=$(/usr/bin/id -un)
 worker_home=$(/usr/bin/dscl . -read "/Users/$worker_user" NFSHomeDirectory | sed 's/^NFSHomeDirectory: //')
 worker_tmp=$(/usr/bin/getconf DARWIN_USER_TEMP_DIR)
 case "$worker_home:$worker_tmp" in /*:/*) ;; *) echo 'The worker account home or temporary directory is unavailable' >&2; exit 1 ;; esac
-exec /usr/bin/sudo -n -- /bin/launchctl asuser "$worker_uid" /usr/bin/sudo -n -u "#$worker_uid" -- /usr/bin/env -i HOME="$worker_home" USER="$worker_user" LOGNAME="$worker_user" PATH="$PATH" TMPDIR="$worker_tmp" LC_ALL=C /bin/sh -c 'cd -- "$1"; shift; exec "$@"' o-gui "$PWD" "$@"`;
+exec /usr/bin/sudo -n -- /bin/launchctl asuser "$worker_uid" /usr/bin/sudo -n -u "#$worker_uid" -- /usr/bin/env -i HOME="$worker_home" USER="$worker_user" LOGNAME="$worker_user" PATH="$PATH" TMPDIR="$worker_tmp" LC_ALL=C /bin/sh -c 'cd -- "$1"; shift; exec "$@"' aurotrone-gui "$PWD" "$@"`;
 }
 
 function browserLauncher(root: string, sshUser: string): string {
@@ -43,7 +43,7 @@ function browserLauncher(root: string, sshUser: string): string {
 set -euo pipefail
 [ "$#" -eq 0 ] || { echo 'Cloud browser launcher does not accept arguments' >&2; exit 64; }
 ${requireGuiAccount(sshUser)}
-exec /bin/bash -c ${quote(createCrabboxMacosGuiLaunchScript())} o-gui /usr/bin/lockf -k -t 25 ${quote(`${root}/browser-profile/.launch.lock`)} /bin/bash <<'CRABBOX_BROWSER_LOCKED'
+exec /bin/bash -c ${quote(createCrabboxMacosGuiLaunchScript())} aurotrone-gui /usr/bin/lockf -k -t 25 ${quote(`${root}/browser-profile/.launch.lock`)} /bin/bash <<'CRABBOX_BROWSER_LOCKED'
 set -euo pipefail
 profile=${quote(`${root}/browser-profile`)}
 browser='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
@@ -85,7 +85,7 @@ function terminalLauncher(sshUser: string): string {
 set -euo pipefail
 [ "$#" -eq 0 ] || { echo 'Cloud terminal launcher does not accept arguments' >&2; exit 64; }
 ${requireGuiAccount(sshUser)}
-exec /bin/bash -c ${quote(createCrabboxMacosGuiLaunchScript())} o-gui /usr/bin/open -a /System/Applications/Utilities/Terminal.app`;
+exec /bin/bash -c ${quote(createCrabboxMacosGuiLaunchScript())} aurotrone-gui /usr/bin/open -a /System/Applications/Utilities/Terminal.app`;
 }
 
 export function createCrabboxMacosDesktopSetup(
@@ -103,15 +103,15 @@ umask 077
 ${requireGuiAccount(sshUser)}
 app=${quote(CRABBOX_MACOS_APP_PATH)}
 plist="$app/Contents/Info.plist"
-[ -x "$app/Contents/MacOS/O" ] && [ -x "$app/Contents/Resources/cua-driver" ] || { echo 'Install the signed Aurotrone Cloud Worker app with its bundled CUA driver in the worker image' >&2; exit 1; }
+[ -x "$app/Contents/MacOS/Aurotrone" ] && [ -x "$app/Contents/Resources/cua-driver" ] || { echo 'Install the signed Aurotrone Cloud Worker app with its bundled CUA driver in the worker image' >&2; exit 1; }
 /usr/bin/codesign --verify --deep --strict "$app" || { echo 'The macOS worker app signature is invalid; replace the image app' >&2; exit 1; }
 signature=$(/usr/bin/codesign -dv --verbose=4 "$app" 2>&1)
 grep -q '^Authority=Developer ID Application:' <<<"$signature" || { echo 'The macOS worker app needs a Developer ID Application signature' >&2; exit 1; }
 grep -Eq '^TeamIdentifier=[A-Z0-9]{10}$' <<<"$signature" || { echo 'The macOS worker app signing team is missing' >&2; exit 1; }
 [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$plist")" = Aurotrone ] || { echo 'The worker app executable identity is invalid' >&2; exit 1; }
 bundle_id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$plist")
-[ "$bundle_id" = ai.o.cloud-worker ] || { echo 'The desktop requires the separate Aurotrone Cloud Worker app identity' >&2; exit 1; }
-[ "$(/usr/libexec/PlistBuddy -c 'Print :OCloudWorkerHostVersion' "$plist")" = ${CRABBOX_MACOS_HOST_VERSION} ] || { echo 'Update the signed Aurotrone Cloud Worker app in the worker image for cloud desktop support' >&2; exit 1; }
+[ "$bundle_id" = ai.aurotrone.cloud-worker ] || { echo 'The desktop requires the separate Aurotrone Cloud Worker app identity' >&2; exit 1; }
+[ "$(/usr/libexec/PlistBuddy -c 'Print :AurotroneCloudWorkerHostVersion' "$plist")" = ${CRABBOX_MACOS_HOST_VERSION} ] || { echo 'Update the signed Aurotrone Cloud Worker app in the worker image for cloud desktop support' >&2; exit 1; }
 worker_group=$(/usr/bin/id -gn)
 worker_root=${quote(root)}
 sudo -n -- /usr/bin/install -d -o root -g wheel -m 0755 ${quote(MACOS_DESKTOP_ROOT)}

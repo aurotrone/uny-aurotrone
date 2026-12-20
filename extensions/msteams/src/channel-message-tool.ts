@@ -1,7 +1,7 @@
 import type {
   ChannelMessageActionAdapter,
   ChannelMessageToolDiscovery,
-} from "o/plugin-sdk/channel-contract";
+} from "aurotrone/plugin-sdk/channel-contract";
 import { Type } from "typebox";
 import type { ChannelMessageActionName } from "../runtime-api.js";
 import { resolveMSTeamsAccount } from "./accounts.js";

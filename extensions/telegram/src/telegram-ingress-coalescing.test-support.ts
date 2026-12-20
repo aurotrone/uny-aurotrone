@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { assert, vi } from "vitest";
 import {
   holdTelegramMediaTimeouts,
@@ -27,46 +27,46 @@ export function createBotApiTransport() {
   return { fetch: fetchImpl, sourceFetch: fetchImpl, close: async () => {} };
 }
 
-let runtimeConfig: OConfig;
+let runtimeConfig: AurotroneConfig;
 let sessionStateDir: string;
 
-export function configureTelegramModuleMocks(stateDir: string, cfg: OConfig): void {
+export function configureTelegramModuleMocks(stateDir: string, cfg: AurotroneConfig): void {
   runtimeConfig = cfg;
   sessionStateDir = stateDir;
 }
 
-vi.mock("o/plugin-sdk/channel-outbound", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/channel-outbound")>()),
+vi.mock("aurotrone/plugin-sdk/channel-outbound", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/channel-outbound")>()),
   deliverStructuredInboundReplyWithMessageSendContext: async () => ({
     status: "unsupported",
     reason: "missing_outbound_handler",
   }),
 }));
 
-vi.mock("o/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/runtime-config-snapshot")>()),
+vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")>()),
   readRuntimeConfig: () => runtimeConfig,
 }));
 
-vi.mock("o/plugin-sdk/session-store-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/session-store-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/session-store-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/session-store-runtime")>()),
   resolveStorePath: (storePath?: string) =>
     storePath ?? path.join(sessionStateDir, "sessions.json"),
 }));
 
-vi.mock("o/plugin-sdk/conversation-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/conversation-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/conversation-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/conversation-runtime")>()),
   readChannelAllowFromStore: async () => [],
   upsertChannelPairingRequest: async () => ({ code: "PAIRCODE", created: true }),
 }));
 
-vi.mock("o/plugin-sdk/system-event-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/system-event-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/system-event-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/system-event-runtime")>()),
   enqueueRoutedSystemEvent: () => false,
 }));
 
-vi.mock("o/plugin-sdk/models-provider-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/models-provider-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/models-provider-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/models-provider-runtime")>()),
   buildPreparedModelsProviderData: async () => ({
     byProvider: new Map<string, Set<string>>(),
     providers: [],
@@ -76,8 +76,8 @@ vi.mock("o/plugin-sdk/models-provider-runtime", async (importOriginal) => ({
   }),
 }));
 
-vi.mock("o/plugin-sdk/skill-commands-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/skill-commands-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/skill-commands-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/skill-commands-runtime")>()),
   prepareSkillCommandsForAgents: async () => [],
 }));
 

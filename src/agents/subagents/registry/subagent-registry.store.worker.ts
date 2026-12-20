@@ -8,7 +8,7 @@ import {
 } from "../../../infra/sqlite-worker-operation-admission.js";
 import { createSubsystemLogger } from "../../../logging/subsystem.js";
 import { recordSessionStateEventsInDatabase } from "../../../sessions/session-state-events.kernel.js";
-import type { OStateReadCommand } from "../../../state/o-state-read.types.js";
+import type { AurotroneStateReadCommand } from "../../../state/aurotrone-state-read.types.js";
 import type { WorkerWriteOperationContext } from "../../../state/worker-operation-registry.js";
 import { writeSubagentRunValuesInDatabase } from "./subagent-registry.store.kernel.js";
 import {
@@ -40,7 +40,7 @@ type SubagentRunsReadResult =
 
 export function readSubagentRunsInWorker(
   db: EngineConnection,
-  command: Extract<OStateReadCommand, { type: "subagents.runs" }>,
+  command: Extract<AurotroneStateReadCommand, { type: "subagents.runs" }>,
 ): SubagentRunsReadResult {
   if (command.scope.kind === "maintenance") {
     return {

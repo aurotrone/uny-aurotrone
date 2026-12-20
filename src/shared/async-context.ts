@@ -4,7 +4,7 @@ import { resolveGlobalSingleton } from "./global-singleton.js";
 type Context = Readonly<Record<symbol, unknown>>;
 
 const context = resolveGlobalSingleton(
-  Symbol.for("o.asyncContext"),
+  Symbol.for("aurotrone.asyncContext"),
   () => new AsyncLocalStorage<Context | undefined>(),
 );
 

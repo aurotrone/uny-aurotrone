@@ -9,7 +9,7 @@ assert.deepEqual(image.Config.Entrypoint, [
   "node",
   "/app/docker-entrypoint.mjs",
 ]);
-assert.deepEqual(image.Config.Cmd, ["node", "o.mjs", "gateway"]);
+assert.deepEqual(image.Config.Cmd, ["node", "aurotrone.mjs", "gateway"]);
 assert.equal(image.Config.User, "node");
 assert.equal(image.Config.WorkingDir, "/app");
 if (containerPath) {

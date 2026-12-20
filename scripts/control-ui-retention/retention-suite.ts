@@ -207,11 +207,11 @@ async function navigate(page: Page, routeId: RouteId, destinationPath: string) {
     await settleRetention(page);
     return;
   }
-  await page.waitForFunction(() => window.oControlUi !== undefined);
+  await page.waitForFunction(() => window.aurotroneControlUi !== undefined);
   await page.evaluate(
     ({ route, destination }) => {
       const url = new URL(destination, location.href);
-      window.oControlUi!.navigate(route, {
+      window.aurotroneControlUi!.navigate(route, {
         pathname: url.pathname,
         search: url.search,
         hash: url.hash,
@@ -400,7 +400,7 @@ if (filter.test("session-switch")) {
               role: "assistant",
               content: `Retention session ${index}`,
               timestamp: 1_800_000_000_000,
-              __o: { id: `retention-${index}`, seq: 1 },
+              __aurotrone: { id: `retention-${index}`, seq: 1 },
             },
           ],
         },
@@ -482,7 +482,7 @@ if (filter.test("reconnect")) {
         await gateway.closeLatest(1012, "Synthetic retention reconnect");
         await gateway.waitForRequest("connect", { after: before });
         await page.waitForFunction(
-          () => window.oControlUi?.snapshot().gatewayPhase === "connected",
+          () => window.aurotroneControlUi?.snapshot().gatewayPhase === "connected",
         );
         if (cycle === 1 || cycle === 5 || cycle === 10) {
           await sample(cycle);

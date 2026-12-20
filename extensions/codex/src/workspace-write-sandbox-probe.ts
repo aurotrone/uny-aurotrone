@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { coerceErrorMessage } from "o/plugin-sdk/error-runtime";
-import type { OConfig } from "o/plugin-sdk/health";
-import { runUtf8CommandWithTimeout } from "o/plugin-sdk/process-runtime";
-import { resolvePreferredOTmpDir } from "o/plugin-sdk/temp-path";
+import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/health";
+import { runUtf8CommandWithTimeout } from "aurotrone/plugin-sdk/process-runtime";
+import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
 import {
   isCodexAppServerProxyLaunch,
   resolveCodexPrivateLauncher,
@@ -42,7 +42,7 @@ function renderCommand(argv: string[]): string {
 }
 
 export async function probeCodexWorkspaceWriteSandbox(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   pluginRoot: string;
   localAgentIds?: readonly string[];
@@ -87,7 +87,7 @@ export async function probeCodexWorkspaceWriteSandbox(params: {
     const argv = [invocation.command, ...invocation.argv];
     command = renderCommand(argv);
     const root = await fs.mkdtemp(
-      path.join(resolvePreferredOTmpDir(), "o-codex-sandbox-probe-"),
+      path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-codex-sandbox-probe-"),
     );
     try {
       const codexHome = path.join(root, "codex-home");

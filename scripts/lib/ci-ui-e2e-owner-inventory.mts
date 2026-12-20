@@ -2084,8 +2084,8 @@ const ownerWatches: readonly UiE2eOwnerWatch[] = [
     ["ui/src/pages/chat/chat-pane.ts"],
   ),
   {
-    testFile: "ui/src/lib/o-id/onepassword-save.retention.e2e.test.ts",
-    ownerRoots: ["ui/src/lib/o-id/onepassword-save.ts"],
+    testFile: "ui/src/lib/aurotrone-id/onepassword-save.retention.e2e.test.ts",
+    ownerRoots: ["ui/src/lib/aurotrone-id/onepassword-save.ts"],
     watchGlobs: [],
   },
 ];

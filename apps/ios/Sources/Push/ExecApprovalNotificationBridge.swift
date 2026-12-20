@@ -1,6 +1,6 @@
 import Foundation
-import OKit
-import OProtocol
+import AurotroneKit
+import AurotroneProtocol
 @preconcurrency import UserNotifications
 
 struct ApprovalNotificationPrompt: Codable, Equatable, Hashable {
@@ -56,16 +56,16 @@ enum ApprovalNotificationBridge {
         kind: .exec,
         requestedKind: "exec.approval.requested",
         resolvedKind: "exec.approval.resolved",
-        categoryIdentifier: "o.exec-approval",
-        reviewActionIdentifier: "o.exec-approval.review",
+        categoryIdentifier: "aurotrone.exec-approval",
+        reviewActionIdentifier: "aurotrone.exec-approval.review",
         encodedRequestPrefix: "exec.approval-v2.",
         legacyRequestPrefix: "exec.approval.")
     static let plugin = ApprovalNotificationConfiguration(
         kind: .plugin,
         requestedKind: "plugin.approval.requested",
         resolvedKind: "plugin.approval.resolved",
-        categoryIdentifier: "o.plugin-approval",
-        reviewActionIdentifier: "o.plugin-approval.review",
+        categoryIdentifier: "aurotrone.plugin-approval",
+        reviewActionIdentifier: "aurotrone.plugin-approval.review",
         encodedRequestPrefix: "plugin.approval-v2.",
         legacyRequestPrefix: "plugin.approval.")
     private static let configurations = [ApprovalNotificationBridge.exec, ApprovalNotificationBridge.plugin]
@@ -181,7 +181,7 @@ enum ApprovalNotificationBridge {
         event: KeyPath<ApprovalNotificationConfiguration, String>,
         matching: (ApprovalNotificationConfiguration) -> Bool = { _ in true }) -> ApprovalNotificationPrompt?
     {
-        guard let payload = AurotronePayload(userInfo: userInfo),
+        guard let payload = openAuroPayload(userInfo: userInfo),
               let kind = (payload["kind"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
               let configuration = self.configurations.first(where: { matching($0) && $0[keyPath: event] == kind }),
               let approvalId = ExecApprovalIdentifier.exact(payload["approvalId"] as? String)
@@ -218,7 +218,7 @@ enum ApprovalNotificationBridge {
             "\(ownerComponent).\(approvalComponent)"
     }
 
-    private static func AurotronePayload(userInfo: [AnyHashable: Any]) -> [String: Any]? {
+    private static func openAuroPayload(userInfo: [AnyHashable: Any]) -> [String: Any]? {
         if let payload = userInfo["aurotrone"] as? [String: Any] {
             return payload
         }

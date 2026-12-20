@@ -38,7 +38,7 @@ describe("sandbox fs bridge anchored ops", () => {
     },
   });
   beforeEach(async () => {
-    workspaceDir = path.join(dirs.make("o-fs-bridge-anchored-"), "workspace");
+    workspaceDir = path.join(dirs.make("aurotrone-fs-bridge-anchored-"), "workspace");
     await fs.mkdir(path.join(workspaceDir, "nested"), { recursive: true });
     await fs.writeFile(path.join(workspaceDir, "from.txt"), "hello");
     bridge = createSandboxFsBridge({
@@ -47,14 +47,14 @@ describe("sandbox fs bridge anchored ops", () => {
   });
 
   it("protects Aurotrone ID keys under a mapped workspace", async () => {
-    const filePath = "o-id/gateway-v2.key";
-    await fs.mkdir(path.join(workspaceDir, "o-id"));
+    const filePath = "aurotrone-id/gateway-v2.key";
+    await fs.mkdir(path.join(workspaceDir, "aurotrone-id"));
     await fs.writeFile(path.join(workspaceDir, filePath), "fixture");
-    await expect(bridge.readFile({ filePath })).rejects.toThrow(/O ID identity key/);
+    await expect(bridge.readFile({ filePath })).rejects.toThrow(/Aurotrone ID identity key/);
     await expect(bridge.writeFile({ filePath, data: "changed" })).rejects.toThrow(
-      /O ID identity key/,
+      /Aurotrone ID identity key/,
     );
-    await expect(bridge.remove({ filePath })).rejects.toThrow(/O ID identity key/);
+    await expect(bridge.remove({ filePath })).rejects.toThrow(/Aurotrone ID identity key/);
   });
 
   it.each([

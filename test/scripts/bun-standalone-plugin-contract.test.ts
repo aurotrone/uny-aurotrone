@@ -24,7 +24,7 @@ function fixture() {
     },
   });
   const plugin = (directory: string, id: string, entry = "./index.ts", setupEntry?: string) => {
-    write(`dist/extensions/${directory}/o.plugin.json`, { id });
+    write(`dist/extensions/${directory}/aurotrone.plugin.json`, { id });
     write(`dist/extensions/${directory}/package.json`, {
       aurotrone: { extensions: [entry], ...(setupEntry ? { setupEntry } : {}) },
     });
@@ -117,8 +117,8 @@ describe("standalone compiled plugin contract", () => {
     expect(createStandalonePluginContract({ runtimeRoot: root, plugins, embeddedPaths })).toEqual({
       schemaVersion: 1,
       sdk: {
-        "o/plugin-sdk/core": { source: "dist/plugin-sdk/core.js", entry: "/image/core.mjs" },
-        "o/plugin-sdk/runtime-env": {
+        "aurotrone/plugin-sdk/core": { source: "dist/plugin-sdk/core.js", entry: "/image/core.mjs" },
+        "aurotrone/plugin-sdk/runtime-env": {
           source: "dist/plugin-sdk/runtime-env.js",
           entry: "/image/runtime-env.mjs",
         },

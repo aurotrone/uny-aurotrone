@@ -20,16 +20,16 @@ import {
   replaceSessionEntrySync,
 } from "../../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import * as gitWorker from "../../infra/git-worker.js";
 import { registerProjectRegistry } from "../../projects/project-registry.js";
 import { registerClonedProjectRegistry } from "../../projects/project-registry.test-support.js";
 import { onSessionIdentityMutation } from "../../sessions/session-lifecycle-events.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { bumpGatewayAccessRevision } from "../gateway-access-revision.js";
 import * as projectGitHubSearch from "../project-github-search.js";
 import {
@@ -90,7 +90,7 @@ function nativeSearchConfig(host: string) {
 }
 
 function searchRemote(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   query: string,
   handlers = registeredProjectsHandlers,
   lifetime?: Parameters<typeof invoke>[8],
@@ -133,10 +133,10 @@ type ListOptions = {
   profileId?: string;
   handlers?: Parameters<typeof invoke>[5];
   projection?: SessionRowProjection;
-  getConfig?: () => OConfig;
+  getConfig?: () => AurotroneConfig;
 };
 
-function listProjects(cfg: OConfig = {}, options: ListOptions = {}) {
+function listProjects(cfg: AurotroneConfig = {}, options: ListOptions = {}) {
   return invoke(
     "projects.list",
     options.observed ? { includeObserved: true } : {},
@@ -268,11 +268,11 @@ test.each(["registered", "cloned"] as const)(
               originUrl: "https://github.com/aurotrone/aurotrone.git",
             })
           : await registerProjectRegistry({ path: outside });
-      mockRepositoryVisibility({ "o/o": "public" });
+      mockRepositoryVisibility({ "aurotrone/aurotrone": "public" });
       using gitReads = vi
         .spyOn(worktreeGit, "runGit")
         .mockRejectedValue(new Error("Git is stalled"));
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: { entries: { main: { workspace, sandbox: { mode: "off" } } } },
       };
       for (const scopes of [
@@ -360,7 +360,7 @@ test("projects.list refuses a default repository from a replaced config during r
       projects: { defaultRepository: { url: "https://ghe.example.test/acme/private-repo.git" } },
     },
   };
-  let current: OConfig = original;
+  let current: AurotroneConfig = original;
   using _ = vi
     .spyOn(await import("../../projects/project-registry.js"), "listProjectRegistry")
     .mockImplementation(async () => {
@@ -456,7 +456,7 @@ test("projects.list exposes safe repository identity at read scope and checkout 
       "https://github.com/aurotrone/aurotroneorg.git",
     );
     await registerProjectRegistry({ path: privateRepo, name: "Org private" });
-    mockRepositoryVisibility({ "o/o": "public", "o/oorg": "private" });
+    mockRepositoryVisibility({ "aurotrone/aurotrone": "public", "aurotrone/aurotroneorg": "private" });
     const cfg = projectConfig("/workspace/alpha");
 
     const readResult = await listProjects(cfg, { scopes: ["operator.sessions.read"] });
@@ -470,7 +470,7 @@ test("projects.list exposes safe repository identity at read scope and checkout 
         id: "registered",
         displayName: "Registered",
         source: "registered",
-        repositoryIdentity: "o/o",
+        repositoryIdentity: "aurotrone/aurotrone",
       },
     ]);
     expect(readResult.payload).not.toHaveProperty("observedProjects");
@@ -495,13 +495,13 @@ test("projects.list exposes safe repository identity at read scope and checkout 
               id: "org-private",
               repoRoot: privateRepo,
               originUrl: "https://github.com/aurotrone/aurotroneorg.git",
-              repositoryIdentity: "o/oorg",
+              repositoryIdentity: "aurotrone/aurotroneorg",
             },
             {
               id: "registered",
               repoRoot: repo,
               originUrl: "https://github.com/aurotrone/aurotrone.git",
-              repositoryIdentity: "o/o",
+              repositoryIdentity: "aurotrone/aurotrone",
             },
           ],
         },
@@ -563,7 +563,7 @@ test("project responses redact credentials and URL suffixes from registered orig
 });
 
 test("registered projects.list serves current session metadata without broad reads or display refresh", async () => {
-  const state = await createOTestState({ layout: "state-only", prefix: "projects-worker-" });
+  const state = await createAurotroneTestState({ layout: "state-only", prefix: "projects-worker-" });
   let projection: SessionRowProjection | undefined;
   try {
     const repo = await initializeRepository(state.root);
@@ -574,7 +574,7 @@ test("registered projects.list serves current session metadata without broad rea
       createdActor: { type: "human", source: "profile", id: profile.id },
     } as const;
     seedProjectSession("project-worker", repo, { ...session, updatedAt: 20 });
-    const database = openOAgentDatabase({ agentId: "main" });
+    const database = openAurotroneAgentDatabase({ agentId: "main" });
     const prototype: StatementSync = Object.getPrototypeOf(database.db.prepare("SELECT 1"));
     const observer = observeSqliteReadSql(prototype);
     const rowQueries = () => observer.queries.filter((sql) => /session_nodes/i.test(sql));
@@ -797,7 +797,7 @@ test("projects.add returns an existing project for the same canonical remote", a
     const repo = await initializeRepository(
       state.root,
       "existing",
-      "git@github.com:O/O.git",
+      "git@github.com:Aurotrone/Aurotrone.git",
     );
     const existing = await registerProjectRegistry({ path: repo, name: "Existing" });
 
@@ -837,7 +837,7 @@ test.each([
           makeWorktreeRecord(repo, reference, {
             repoFingerprint: fingerprint,
             path: path.join(state.stateDir, "worktrees", fingerprint, reference),
-            branch: `o/${reference}`,
+            branch: `aurotrone/${reference}`,
             baseRef: "main",
             ownerId: "agent:main:session",
           }),
@@ -868,7 +868,7 @@ test("projects.remove preserves a cloned checkout while a duplicate registry row
       "Shared managed",
     );
     const now = Date.now();
-    openOStateDatabase()
+    openAurotroneStateDatabase()
       .db.prepare(
         `INSERT INTO projects
           (id, display_name, repo_root, origin_url, source, created_at_ms, updated_at_ms)

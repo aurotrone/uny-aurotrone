@@ -5,18 +5,18 @@ import os from "node:os";
 import path from "node:path";
 import { Agent, fetch as fetchWithDispatcher } from "undici";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/types.js";
+import type { AurotroneConfig } from "../../config/types.js";
 import { ensureDevicePairSetupBootstrapToken } from "../../infra/device-bootstrap.js";
 import { decodePairingSetupCode } from "../../pairing/setup-code.js";
 import { loadBundledPluginPublicArtifactModuleSync } from "../../plugins/public-surface-loader.js";
 import * as processExec from "../../process/exec.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  type OStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  type AurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import {
   classifyWorkerBootstrapArtifactTransferPath,
   WORKER_BOOTSTRAP_ARTIFACT_TRANSFER_PATH,
@@ -52,8 +52,8 @@ function downloadRequest(descriptor: { token: string; sha256: string }) {
 
 function createConfig(
   pluginPublicUrl?: string,
-  gateway: OConfig["gateway"] = {},
-): OConfig {
+  gateway: AurotroneConfig["gateway"] = {},
+): AurotroneConfig {
   return {
     gateway: {
       bind: "loopback",
@@ -73,7 +73,7 @@ function createConfig(
 
 describe("worker node enrollment", () => {
   let root: string;
-  let database: OStateDatabase;
+  let database: AurotroneStateDatabase;
   let store: WorkerEnvironmentStore;
   let transfer: ReturnType<typeof createWorkerBootstrapArtifactTransferService>;
   let managers: ReturnType<typeof createWorkerNodeEnrollmentManager>[];
@@ -83,7 +83,7 @@ describe("worker node enrollment", () => {
     tarballPath: path.join(root, "node-runtime.tgz"),
     tarballSha256: "a".repeat(64),
     tarballBytes: 1,
-    oVersion: "2026.8.1",
+    aurotroneVersion: "2026.8.1",
     buildId: "gateway-source-build",
     enabledPluginIds: ["runtime-plugin"],
   });
@@ -142,9 +142,9 @@ describe("worker node enrollment", () => {
   };
 
   beforeEach(async () => {
-    root = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), "o-node-enrollment-"));
+    root = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), "aurotrone-node-enrollment-"));
     vi.stubEnv("AUROTRONE_STATE_DIR", root);
-    database = openOStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+    database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
     store = await createWorkerEnvironmentStore({ database, now: () => 1_000 });
     transfer = createWorkerBootstrapArtifactTransferService();
     managers = [];
@@ -158,8 +158,8 @@ describe("worker node enrollment", () => {
     }
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     await fs.rm(root, { recursive: true, force: true });
   });
 
@@ -613,7 +613,7 @@ describe("worker node enrollment", () => {
       })),
     ),
   )("resolves $endpoint ($mode)", async ({ endpoint, mode }) => {
-    let config: OConfig;
+    let config: AurotroneConfig;
     let expectedUrl: string;
     let expectedFingerprint: string | undefined;
     if (endpoint === "public origin") {
@@ -661,10 +661,10 @@ describe("worker node enrollment", () => {
       expect(enrollment.deviceId).toBe("existing-node");
     }
     expect(enrollment.nodeBootstrap).toMatchObject({
-      url: `${new URL(expectedUrl.replace(/^wss:/u, "https:")).origin}/__o__/worker-bootstrap/artifacts/${artifact().tarballSha256}`,
+      url: `${new URL(expectedUrl.replace(/^wss:/u, "https:")).origin}/__aurotrone__/worker-bootstrap/artifacts/${artifact().tarballSha256}`,
       sha256: artifact().tarballSha256,
       bytes: 1,
-      oVersion: "2026.8.1",
+      aurotroneVersion: "2026.8.1",
       enabledPluginIds: ["runtime-plugin"],
     });
     expect(enrollment.nodeBootstrap.tlsFingerprint).toBe(expectedFingerprint);

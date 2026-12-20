@@ -6,8 +6,8 @@ import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { setImmediate } from "node:timers/promises";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { hasNodeErrorCode } from "o/plugin-sdk/path-existence-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { hasNodeErrorCode } from "aurotrone/plugin-sdk/path-existence-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   captureMirrorBaseline,
@@ -201,7 +201,7 @@ describe("replaceDirectoryContents", () => {
       const result = replaceDirectoryContents(mirror);
       await expect(result).rejects.toThrow('OpenShell mirror conflict at "report"');
       const copies = (await fs.readdir(fixtureRoot)).filter((name) =>
-        name.startsWith("o-openshell-conflict-"),
+        name.startsWith("aurotrone-openshell-conflict-"),
       );
       expect(copies).toHaveLength(1);
       const saved = path.join(fixtureRoot, copies[0]!, "sandbox-version");

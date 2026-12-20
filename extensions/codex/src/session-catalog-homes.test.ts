@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createPluginRuntimeMock } from "o/plugin-sdk/plugin-test-runtime";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createWebSocketPeer } from "./app-server/client-websocket.test-support.js";
 import { CodexAppServerClient } from "./app-server/client.js";
@@ -22,11 +22,11 @@ import {
 import { MAX_HOST_COUNT } from "./session-catalog-parsing.js";
 
 const ownerConfig = (
-  entries: NonNullable<NonNullable<OConfig["agents"]>["entries"]>,
-): OConfig => ({ agents: { ownership: "explicit", entries } });
+  entries: NonNullable<NonNullable<AurotroneConfig["agents"]>["entries"]>,
+): AurotroneConfig => ({ agents: { ownership: "explicit", entries } });
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const runtimeOptions = resolveCodexSupervisionAppServerRuntimeOptions;
-function catalogOptions(getRuntimeConfig: () => OConfig, home: string) {
+function catalogOptions(getRuntimeConfig: () => AurotroneConfig, home: string) {
   return {
     config: getRuntimeConfig(),
     getRuntimeConfig,
@@ -184,7 +184,7 @@ describe("Codex catalog home discovery", () => {
 
   it("stops shared fleet discovery at the existing host limit", async () => {
     const root = tempDirs.make("codex-catalog-limit-");
-    const entries: NonNullable<NonNullable<OConfig["agents"]>["entries"]> = {};
+    const entries: NonNullable<NonNullable<AurotroneConfig["agents"]>["entries"]> = {};
     for (let index = 0; index < MAX_HOST_COUNT; index++) {
       const id = `agent-${String(index).padStart(3, "0")}`;
       const agentDir = path.join(root, id);
@@ -284,7 +284,7 @@ it("preserves a discovered home across a roster add but never serves a replaced 
 });
 
 it("hydrates recorded originators through the protocol and serves excluded rows from memory", async () => {
-  const home = await fs.realpath(tempDirs.make("o-catalog-originator-peer-"));
+  const home = await fs.realpath(tempDirs.make("aurotrone-catalog-originator-peer-"));
   const sessionsRoot = path.join(home, "sessions");
   await fs.mkdir(sessionsRoot);
   const pages = Array.from({ length: 20 }, (_, index) => ({
@@ -325,7 +325,7 @@ it("hydrates recorded originators through the protocol and serves excluded rows 
   });
 
   try {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { entries: { main: { agentDir: path.join(home, "agent") } } },
     };
     control = createCodexSessionCatalogControl({

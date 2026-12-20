@@ -1,12 +1,12 @@
 import { installDiscordIngressTestRuntime } from "../test-support/ingress-runtime.js";
 
 installDiscordIngressTestRuntime();
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createInternalTestClient } from "../internal/test-builders.test-support.js";
 import type { DiscordIngressLifecycle } from "./ingress.js";
@@ -344,7 +344,7 @@ describe("createDiscordMessageHandler queue behavior", () => {
       return null;
     });
     const handler = createDiscordMessageDispatcher(params);
-    const publish = (inbound: NonNullable<OConfig["messages"]>["inbound"]) => {
+    const publish = (inbound: NonNullable<AurotroneConfig["messages"]>["inbound"]) => {
       const cfg = { ...params.cfg, messages: { inbound } };
       setRuntimeConfigSnapshot(cfg, cfg);
     };

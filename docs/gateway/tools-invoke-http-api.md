@@ -36,17 +36,17 @@ Treat this endpoint as a **full operator-access** surface for the gateway instan
 
 - HTTP bearer auth here is not a narrow per-user scope model.
 - A valid Gateway token/password for this endpoint should be treated like an owner/operator credential.
-- For shared-secret auth modes (`token` and `password`), the endpoint restores the normal full operator defaults even if the caller sends a narrower `x-o-scopes` header.
+- For shared-secret auth modes (`token` and `password`), the endpoint restores the normal full operator defaults even if the caller sends a narrower `x-aurotrone-scopes` header.
 - Shared-secret auth admits each request as the Gateway owner, with the same grant as a Control UI turn signed in with that token: owner-only tools and GitHub PR actions. A device token or a trusted-proxy identity gets only its own scopes; an owner-only tool it lacks is refused with `404 Tool not available`.
-- Trusted identity-bearing HTTP modes (trusted proxy auth, or `gateway.auth.mode="none"` on a private ingress) honor `x-o-scopes` when present and otherwise fall back to the normal operator default scope set.
+- Trusted identity-bearing HTTP modes (trusted proxy auth, or `gateway.auth.mode="none"` on a private ingress) honor `x-aurotrone-scopes` when present and otherwise fall back to the normal operator default scope set.
 - Keep this endpoint on loopback/tailnet/private ingress only; do not expose it directly to the public internet.
 
 Auth matrix:
 
 | Auth mode                                                                               | Behavior                                                                                                                                                                                                                                                                                                                            |
 | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `token` or `password` + `Authorization: Bearer ...`                                     | Proves possession of the shared gateway operator secret. Ignores narrower `x-o-scopes`. Restores the full default operator scope set: `operator.admin`, `operator.approvals`, `operator.pairing`, `operator.questions`, `operator.read`, `operator.talk.secrets`, `operator.write`. Admits the request as the Gateway owner. |
-| Trusted identity-bearing HTTP (trusted proxy auth, or `mode="none"` on private ingress) | Authenticates an outer trusted identity or deployment boundary. Honors `x-o-scopes` when present. Falls back to the normal operator default scope set when the header is absent. Only loses owner semantics when the caller explicitly narrows scopes and omits `operator.admin`.                                            |
+| `token` or `password` + `Authorization: Bearer ...`                                     | Proves possession of the shared gateway operator secret. Ignores narrower `x-aurotrone-scopes`. Restores the full default operator scope set: `operator.admin`, `operator.approvals`, `operator.pairing`, `operator.questions`, `operator.read`, `operator.talk.secrets`, `operator.write`. Admits the request as the Gateway owner. |
+| Trusted identity-bearing HTTP (trusted proxy auth, or `mode="none"` on private ingress) | Authenticates an outer trusted identity or deployment boundary. Honors `x-aurotrone-scopes` when present. Falls back to the normal operator default scope set when the header is absent. Only loses owner semantics when the caller explicitly narrows scopes and omits `operator.admin`.                                            |
 
 ## Request body
 
@@ -134,10 +134,10 @@ Customize the general deny list via `gateway.tools`:
 
 To help group policies resolve context, you can optionally set:
 
-- `x-o-message-channel: <channel>` (example: `slack`, `telegram`)
-- `x-o-account-id: <accountId>` (when multiple accounts exist)
-- `x-o-message-to: <target>` (delivery target for message-tool policy)
-- `x-o-thread-id: <threadId>` (thread context for message-tool policy)
+- `x-aurotrone-message-channel: <channel>` (example: `slack`, `telegram`)
+- `x-aurotrone-account-id: <accountId>` (when multiple accounts exist)
+- `x-aurotrone-message-to: <target>` (delivery target for message-tool policy)
+- `x-aurotrone-thread-id: <threadId>` (thread context for message-tool policy)
 
 ## Responses
 

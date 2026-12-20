@@ -16,7 +16,7 @@ it.each([
 ] as const)(
   "flushes cron %s output before exit",
   (_name, args, exitCode, kind) => {
-    const root = tempDirs.make("o-cron-output-");
+    const root = tempDirs.make("aurotrone-cron-output-");
     const moduleUrl = (relative: string) =>
       new URL(relative, resolveRuntimeWorkerUrl(doctorOutputEntrypoints.oneShotExit)).href;
     const status = exitCode === 0 ? "ok" : "error";

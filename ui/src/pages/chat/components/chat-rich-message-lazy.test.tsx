@@ -45,7 +45,7 @@ it("renders rich history and retires a superseded message", async () => {
   const question = {
     role: "assistant",
     content: "Choose an audience.",
-    oAsyncDelivery: {
+    aurotroneAsyncDelivery: {
       itemId: "initial-question",
       questions: [{ title: "Which audience?", options: ["Engineers", "Everyone"] }],
     },

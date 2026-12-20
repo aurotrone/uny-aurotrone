@@ -18,17 +18,17 @@ import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-
 import { resolveRuntimeProcessEntrypointUrl } from "../../infra/runtime-process-url.js";
 import * as sqliteWorkerStore from "../../infra/sqlite-worker-store.js";
 import * as workerCpu from "../../infra/worker-cpu.js";
-import { closeOAgentDatabaseByPathAsync } from "../../state/o-agent-db-lifecycle.js";
-import { retainCachedOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly-scope.js";
-import type { DB } from "../../state/o-agent-db.generated.js";
-import { runOAgentWriteTransaction } from "../../state/o-agent-db.js";
-import * as agentExecution from "../../state/o-agent-execution.js";
-import * as agentWorkerStore from "../../state/o-agent-worker-store.js";
-import { runOAgentWorkerWrite } from "../../state/o-agent-write-admission.js";
+import { closeAurotroneAgentDatabaseByPathAsync } from "../../state/aurotrone-agent-db-lifecycle.js";
+import { retainCachedAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly-scope.js";
+import type { DB } from "../../state/aurotrone-agent-db.generated.js";
+import { runAurotroneAgentWriteTransaction } from "../../state/aurotrone-agent-db.js";
+import * as agentExecution from "../../state/aurotrone-agent-execution.js";
+import * as agentWorkerStore from "../../state/aurotrone-agent-worker-store.js";
+import { runAurotroneAgentWorkerWrite } from "../../state/aurotrone-agent-write-admission.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { replaceSqliteTranscriptEventsInTransaction } from "./session-accessor.sqlite-transcript-store.js";
 import { replaceTranscriptEvents } from "./session-accessor.sqlite-transcript-write.test-support.js";
 import { captureSessionStoreReadCandidate } from "./session-store-read-candidates.js";
@@ -61,7 +61,7 @@ function transcriptMessage(id: string, content: string, timestamp = 1) {
 }
 
 async function searchFixture(
-  state: OTestState,
+  state: AurotroneTestState,
   name: string,
   messageId: string,
   content: string,
@@ -85,14 +85,14 @@ async function searchFixture(
 }
 
 it("reenters the cold projection writer and keeps search independent of foreground readers", async (context) => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const { storePath, database, request } = await searchFixture(
       state,
       "cold-search",
       "cold-needle",
       "Cold search needle",
     );
-    await closeOAgentDatabaseByPathAsync(storePath, "main");
+    await closeAurotroneAgentDatabaseByPathAsync(storePath, "main");
     const release = createDeferred();
     const readers = [historyLane, sessionStoreLane].map((lane) => {
       const reader = retainSessionHistoryWorkerDatabase(database, lane);
@@ -124,13 +124,13 @@ it("reenters the cold projection writer and keeps search independent of foregrou
       release.resolve();
       await Promise.allSettled([...readers.map(({ work }) => work), ...(search ? [search] : [])]);
       readers.forEach(({ reader }) => reader.release());
-      await closeOAgentDatabaseByPathAsync(storePath, "main");
+      await closeAurotroneAgentDatabaseByPathAsync(storePath, "main");
     }
   });
 });
 
 it("keeps a warmed search reader through discovery and retires it through its captured alias", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const directory = fs.realpathSync(state.stateDir);
     const storePath = path.join(directory, "discovery.main.sqlite");
     const aliasDirectory = path.join(directory, "discovery-alias");
@@ -175,7 +175,7 @@ it("keeps a warmed search reader through discovery and retires it through its ca
       } finally {
         hostSql.restore();
       }
-      await closeOAgentDatabaseByPathAsync(aliasPath, "main");
+      await closeAurotroneAgentDatabaseByPathAsync(aliasPath, "main");
       await expect(search()).rejects.toThrow("revoked");
     } finally {
       reader.release();
@@ -184,10 +184,10 @@ it("keeps a warmed search reader through discovery and retires it through its ca
 });
 
 it("reuses completed readiness after idle writer eviction and observes a later transcript write", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const seed = (name: string, count: number) => {
       const database = { agentId: "main", path: state.statePath(`${name}.sqlite`), env: state.env };
-      runOAgentWriteTransaction((connection) => {
+      runAurotroneAgentWriteTransaction((connection) => {
         for (let index = 0; index < count; index++) {
           const sessionId = `session-${index}`;
           replaceSqliteTranscriptEventsInTransaction(
@@ -219,7 +219,7 @@ it("reuses completed readiness after idle writer eviction and observes a later t
     const primary = seed("search-retirement", 129);
     const peers = Array.from({ length: 4 }, (_, index) => seed(`search-peer-${index}`, 1));
     for (const { database } of [primary, ...peers]) {
-      await closeOAgentDatabaseByPathAsync(database.path, database.agentId);
+      await closeAurotroneAgentDatabaseByPathAsync(database.path, database.agentId);
     }
     const reader = retainSessionHistoryWorkerDatabase(primary.database);
     const openWriter = vi.spyOn(sqliteWorkerStore, "openAgentDatabaseSqliteWorkerStore");
@@ -253,7 +253,7 @@ it("reuses completed readiness after idle writer eviction and observes a later t
         closeWriter.mockRestore();
       }
 
-      runOAgentWriteTransaction((connection) => {
+      runAurotroneAgentWriteTransaction((connection) => {
         replaceSqliteTranscriptEventsInTransaction(
           connection,
           { ...primary.database, sessionKey: "agent:main:session-0", sessionId: "session-0" },
@@ -283,7 +283,7 @@ it("reuses completed readiness after idle writer eviction and observes a later t
 });
 
 it("keeps scoped search bytes while disk SQL executes outside the caller thread", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const storePath = path.join(state.stateDir, "search.sqlite");
     const scope = { agentId: "main", env: state.env, storePath };
     for (const sessionKey of ["agent:main:selected", "agent:main:excluded"]) {
@@ -326,7 +326,7 @@ it("keeps scoped search bytes while disk SQL executes outside the caller thread"
     } finally {
       hostSql.restore();
     }
-    runOAgentWriteTransaction(
+    runAurotroneAgentWriteTransaction(
       ({ db }) => {
         executeSqliteQuerySync(
           db,
@@ -349,7 +349,7 @@ it("keeps scoped search bytes while disk SQL executes outside the caller thread"
           .mockRejectedValueOnce(new Error("projection writer unavailable")),
       () =>
         vi
-          .spyOn(agentExecution, "captureOAgentDatabaseExecutionAsync")
+          .spyOn(agentExecution, "captureAurotroneAgentDatabaseExecutionAsync")
           .mockRejectedValueOnce(new Error("projection writer admission unavailable")),
     ]) {
       const unavailableStatus = makeUnavailable();
@@ -392,7 +392,7 @@ it("keeps scoped search bytes while disk SQL executes outside the caller thread"
 it.for([false, true])(
   "confirms a bounded search traversal only for unchanged hits (concurrent write: %s)",
   async (writeDuringSearch, { signal }) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const { database, request, sessionKey } = await searchFixture(
         state,
         "zz-bounded",
@@ -402,7 +402,7 @@ it.for([false, true])(
       expect(await projectionWriter.readSessionTranscriptIndexStatus(database)).toBe(false);
       const before = await searchSessionTranscripts(request, database);
       expect(before).toMatchObject({ hits: [{ messageId: "indexed" }], indexing: false });
-      runOAgentWriteTransaction(({ db }) => seedScanBacklog(db, sessionKey), database);
+      runAurotroneAgentWriteTransaction(({ db }) => seedScanBacklog(db, sessionKey), database);
       // Keep the preflight deadline under test control while the real worker finishes the scan.
       const timeout = AbortSignal.timeout.bind(AbortSignal);
       const deadline = vi
@@ -413,7 +413,7 @@ it.for([false, true])(
         .mockImplementationOnce(async (maintain) => {
           const batch = await maintain();
           if (writeDuringSearch) {
-            runOAgentWriteTransaction(({ db }) => {
+            runAurotroneAgentWriteTransaction(({ db }) => {
               executeSqliteQuerySync(
                 db,
                 getNodeSqliteKysely<DB>(db)
@@ -444,7 +444,7 @@ it.for([false, true])(
 );
 
 it("returns committed search hits with unconfirmed completeness while the writer is busy", async (test) => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const { database, request } = await searchFixture(
       state,
       "search-cancellation",
@@ -453,7 +453,7 @@ it("returns committed search hits with unconfirmed completeness while the writer
     );
     expect(await projectionWriter.readSessionTranscriptIndexStatus(database)).toBe(false);
     const committed = await searchSessionTranscripts(request, database);
-    runOAgentWriteTransaction(({ db }) => {
+    runAurotroneAgentWriteTransaction(({ db }) => {
       executeSqliteQuerySync(
         db,
         getNodeSqliteKysely<DB>(db)
@@ -464,7 +464,7 @@ it("returns committed search hits with unconfirmed completeness while the writer
     }, database);
     const releaseWriter = createDeferred();
     const writerEntered = createDeferred();
-    const writer = runOAgentWorkerWrite(database, async () => {
+    const writer = runAurotroneAgentWorkerWrite(database, async () => {
       writerEntered.resolve();
       await releaseWriter.promise;
     });
@@ -497,7 +497,7 @@ describe("search reader concurrency", () => {
     "retires surplus workers without revoking retained readers or interrupting active reads",
     (context) =>
       lifetime.run(() =>
-        withOTestState({ scenario: "minimal" }, async (state) => {
+        withAurotroneTestState({ scenario: "minimal" }, async (state) => {
           const { storePath, database, request } = await searchFixture(
             state,
             "surplus-history",
@@ -575,7 +575,7 @@ describe("search reader concurrency", () => {
               if (ownedLane) {
                 clearDatabaseWorkerIdleRetirement(ownedLane);
               }
-              await closeOAgentDatabaseByPathAsync(storePath, "main");
+              await closeAurotroneAgentDatabaseByPathAsync(storePath, "main");
               const failures = closed.flatMap((result) =>
                 result.status === "rejected" ? [result.reason] : [],
               );
@@ -591,9 +591,9 @@ describe("search reader concurrency", () => {
 });
 
 it("keeps a one-shot CLI search open while its sibling endpoint retires", async ({ signal }) => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const { database, request } = await searchFixture(state, "shared", "match", "Shared needle");
-    await closeOAgentDatabaseByPathAsync(database.path, database.agentId);
+    await closeAurotroneAgentDatabaseByPathAsync(database.path, database.agentId);
     using _ = vi
       .spyOn(processRole, "getDatabaseProcessRole")
       .mockReturnValue(resolveCliDatabaseProcessRole(["node", "aurotrone", "agent", "--local"]));
@@ -647,12 +647,12 @@ it("keeps a one-shot CLI search open while its sibling endpoint retires", async 
 it.each(["cache pressure", "a sibling error"])(
   "retains a transcript claim through %s",
   async (cause) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const { database } = await searchFixture(state, "oldest", "match", "Retained needle");
-      await closeOAgentDatabaseByPathAsync(database.path, database.agentId);
+      await closeAurotroneAgentDatabaseByPathAsync(database.path, database.agentId);
       const borrow = async (store = database) => {
         const result = await withHistoryDatabase(store, "borrow", () => {
-          const opened = retainCachedOAgentDatabaseReadOnly(store);
+          const opened = retainCachedAurotroneAgentDatabaseReadOnly(store);
           if (!opened.found) {
             throw new Error("Expected a readable transcript database");
           }
@@ -692,11 +692,11 @@ it.each(["cache pressure", "a sibling error"])(
 it.for([false, true])(
   "keeps both cold operations in cache custody (delayed read: %s)",
   async (read, { signal }) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const { database } = await searchFixture(state, "overlap", "match", "Concurrent needle");
-      await closeOAgentDatabaseByPathAsync(database.path, database.agentId);
+      await closeAurotroneAgentDatabaseByPathAsync(database.path, database.agentId);
       const borrow = () => {
-        const opened = retainCachedOAgentDatabaseReadOnly(database);
+        const opened = retainCachedAurotroneAgentDatabaseReadOnly(database);
         if (!opened.found) {
           throw new Error("Expected a readable transcript database");
         }
@@ -737,14 +737,14 @@ it.for([false, true])(
 it("keeps a lean lane's read open while an idle sibling lane of the shared host retires", async ({
   signal,
 }) => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const { database, request } = await searchFixture(
       state,
       "hosted-lanes",
       "hosted-needle",
       "Hosted lane needle",
     );
-    await closeOAgentDatabaseByPathAsync(database.path, "main");
+    await closeAurotroneAgentDatabaseByPathAsync(database.path, "main");
     initializeGatewayResourceProfile({ profile: "lean" });
     const reading = createSessionTranscriptHistoryPool(1);
     const sibling = createSessionTranscriptHistoryPool(1);
@@ -795,32 +795,32 @@ it("keeps a lean lane's read open while an idle sibling lane of the shared host 
 });
 
 it("releases a projection status execution when canceled during async capture", async (test) => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const fixture = await searchFixture(
       state,
       "capture-cancel",
       "retained-message",
       "Retained needle",
     );
-    await closeOAgentDatabaseByPathAsync(fixture.storePath, "main");
+    await closeAurotroneAgentDatabaseByPathAsync(fixture.storePath, "main");
     const database = {
       ...fixture.database,
       path: state.statePath("capture-cancel-unadmitted.sqlite"),
     };
     await fs.promises.copyFile(fixture.storePath, database.path);
-    const capture = agentExecution.captureOAgentDatabaseExecutionAsync;
+    const capture = agentExecution.captureAurotroneAgentDatabaseExecutionAsync;
     const entered = createDeferred();
     const continueCapture = createDeferred();
     let execution: Awaited<ReturnType<typeof capture>> | undefined;
     const held = vi
-      .spyOn(agentExecution, "captureOAgentDatabaseExecutionAsync")
+      .spyOn(agentExecution, "captureAurotroneAgentDatabaseExecutionAsync")
       .mockImplementationOnce(async (...args) => {
         execution = await capture(...args);
         entered.resolve();
         await continueCapture.promise;
         return execution;
       });
-    const openStore = vi.spyOn(agentWorkerStore, "openOAgentSqliteWorkerStore");
+    const openStore = vi.spyOn(agentWorkerStore, "openAurotroneAgentSqliteWorkerStore");
     const controller = new AbortController();
     const refusal = new Error("Synthetic status capture canceled");
     const pending = projectionWriter.readSessionTranscriptIndexStatus(
@@ -863,7 +863,7 @@ it("releases a projection status execution when canceled during async capture", 
 });
 
 it("deduplicates and batches cold archive authorization checks across unique session keys", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const storePath = state.statePath("cold-batch.sqlite");
     const fixture = await searchFixture(
       state,
@@ -873,7 +873,7 @@ it("deduplicates and batches cold archive authorization checks across unique ses
       storePath,
     );
     const database = fixture.database;
-    runOAgentWriteTransaction(({ db }) => {
+    runAurotroneAgentWriteTransaction(({ db }) => {
       const insertNode = db.prepare(
         `INSERT INTO session_nodes (
           session_key, current_session_id, entry_json, updated_at

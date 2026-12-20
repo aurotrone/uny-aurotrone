@@ -4,37 +4,37 @@ import path from "node:path";
 import { expect, it, vi } from "vitest";
 import { prepareDoctorDatabasePreflight } from "../commands/doctor-database-preflight.js";
 import * as nocow from "../commands/doctor-sqlite-nocow.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import {
   createEvent,
   createLegacyDatabaseFixture,
 } from "../infra/state-migrations.media-persistence.test-support.js";
 import { readAgentDeletionRecoveryHolds } from "../state/agent-deletion-journal-recovery.kernel.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/o-agent-db-contract.js";
-import { closeOAgentDatabasesAsync } from "../state/o-agent-db-lifecycle.js";
-import { unregisterOAgentDatabase } from "../state/o-agent-db-registry.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
+import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db-lifecycle.js";
+import { unregisterAurotroneAgentDatabase } from "../state/aurotrone-agent-db-registry.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
 import { beginAgentDeletionJournal } from "../test-utils/agent-deletion-journal.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { runDoctorHealthFlow } from "./doctor-health.js";
 
 const { mocks, createDoctorRuntime, createDoctorConfig } =
   await import("./doctor-health.test-support.js");
 const repairOptions = { repair: true, nonInteractive: true };
 function execState(sql: string, env: NodeJS.ProcessEnv) {
-  runOStateWriteTransaction((database) => database.db.exec(sql), { env });
+  runAurotroneStateWriteTransaction((database) => database.db.exec(sql), { env });
 }
 
 it("refreshes supplied missing-history discovery after maintenance admits a newer configured store", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
-    const before: OConfig = { agents: { entries: { main: {} } } };
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    const before: AurotroneConfig = { agents: { entries: { main: {} } } };
     await state.writeConfig(before);
     const legacy = { env: state.env, eventsBySession: {}, schemaVersion: 19 };
     const mainPath = createLegacyDatabaseFixture(legacy);
@@ -42,16 +42,16 @@ it("refreshes supplied missing-history discovery after maintenance admits a newe
     const latePath = createLegacyDatabaseFixture({
       agentId: "late",
       ...legacy,
-      path: path.join(lateDir, "o-agent.sqlite"),
+      path: path.join(lateDir, "aurotrone-agent.sqlite"),
     });
-    unregisterOAgentDatabase({ agentId: "late", path: latePath, env: state.env });
+    unregisterAurotroneAgentDatabase({ agentId: "late", path: latePath, env: state.env });
     execState("DROP TABLE agent_deletion_journal", state.env);
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     const prepared = await prepareDoctorDatabasePreflight({ cfg: before });
     const targets = prepared.agentDatabaseMigrationDiscovery?.discovery.unverifiedTargets;
     expect(targets?.map((target) => target.path)).toEqual([mainPath]);
 
-    const after: OConfig = {
+    const after: AurotroneConfig = {
       agents: { ownership: "explicit", entries: { main: {}, late: { agentDir: lateDir } } },
     };
     await state.writeConfig(after);
@@ -95,20 +95,20 @@ it("refreshes supplied missing-history discovery after maintenance admits a newe
     } finally {
       loadConfig.mockRestore();
       mocks.emulateNativeInstall = true;
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
     }
   });
 });
 
 it("keeps a newly quarantined pending deletion out of update reclamation", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { scenario: "external-service", env: { AUROTRONE_UPDATE_IN_PROGRESS: "1" } },
     async (state) => {
       const cfg = createDoctorConfig(state);
       await state.writeConfig(cfg);
-      const agentPath = openOAgentDatabase({ agentId: "main", env: state.env }).path;
-      await closeOAgentDatabasesAsync(state.stateDir);
-      await closeOStateDatabaseAsync();
+      const agentPath = openAurotroneAgentDatabase({ agentId: "main", env: state.env }).path;
+      await closeAurotroneAgentDatabasesAsync(state.stateDir);
+      await closeAurotroneStateDatabaseAsync();
       {
         using agent = openNodeSqliteDatabase(agentPath);
         agent.exec("PRAGMA auto_vacuum=NONE; VACUUM;");
@@ -130,7 +130,7 @@ it("keeps a newly quarantined pending deletion out of update reclamation", async
         "UPDATE agent_deletion_journal SET cleanup_paths_json = '[' WHERE agent_id = 'main'",
         state.env,
       );
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       const bytes = fs.readFileSync(agentPath);
       const inode = fs.statSync(agentPath).ino;
       mocks.config.mockReturnValue(cfg);
@@ -141,7 +141,7 @@ it("keeps a newly quarantined pending deletion out of update reclamation", async
       await runDoctorHealthFlow(runtime, repairOptions);
 
       expect(runtime.exit).not.toHaveBeenCalled();
-      expect(readAgentDeletionRecoveryHolds(openOStateDatabase({ env: state.env }))).toEqual(
+      expect(readAgentDeletionRecoveryHolds(openAurotroneStateDatabase({ env: state.env }))).toEqual(
         [{ agentId: "main", path: agentPath }],
       );
       expect(runtime.log.mock.calls.flat().join("\n")).toContain(agentPath);
@@ -152,7 +152,7 @@ it("keeps a newly quarantined pending deletion out of update reclamation", async
 });
 
 it("retries deferred missing-history ownership once config flow saves the migrated roster", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const event = createEvent({
       id: "kept",
       parentId: null,
@@ -165,9 +165,9 @@ it("retries deferred missing-history ownership once config flow saves the migrat
       schemaVersion: 19,
     });
     execState("DROP TABLE agent_deletion_journal", state.env);
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     await state.writeConfig({ agents: { list: [{ id: "main", default: true }] } });
-    const after: OConfig = { agents: { entries: { main: {} } } };
+    const after: AurotroneConfig = { agents: { entries: { main: {} } } };
     mocks.config.mockReturnValue(after);
     fs.writeFileSync(state.path("package.json"), '{"name":"aurotrone"}');
     mocks.packageRoot.mockReturnValue(state.root);
@@ -190,7 +190,7 @@ it("retries deferred missing-history ownership once config flow saves the migrat
       const output = runtime.log.mock.calls.flat().join("\n");
       expect(output).toContain("Reconstructed the missing agent deletion journal");
       expect(output).not.toContain("ownership configuration could not be verified");
-      expect(readAgentDeletionRecoveryHolds(openOStateDatabase({ env: state.env }))).toEqual(
+      expect(readAgentDeletionRecoveryHolds(openAurotroneStateDatabase({ env: state.env }))).toEqual(
         [],
       );
       {
@@ -204,7 +204,7 @@ it("retries deferred missing-history ownership once config flow saves the migrat
       loadConfig.mockRestore();
       inspectNoCow.mockRestore();
       mocks.emulateNativeInstall = true;
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
     }
   });
 });

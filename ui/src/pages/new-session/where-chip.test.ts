@@ -42,7 +42,7 @@ function fields(container: ParentNode) {
 function hoverDetails(row: Element | null | undefined) {
   return Array.from(
     row
-      ?.closest("o-tooltip")
+      ?.closest("aurotrone-tooltip")
       ?.querySelectorAll('[slot="content"] > div, [slot="content"] > span') ?? [],
     (detail) => detail.textContent?.trim(),
   ).join(" · ");
@@ -50,7 +50,7 @@ function hoverDetails(row: Element | null | undefined) {
 
 function capacityCaption(row: Element | null | undefined) {
   return row
-    ?.closest("o-tooltip")
+    ?.closest("aurotrone-tooltip")
     ?.querySelector(".new-session-page__capacity-caption")
     ?.textContent?.trim();
 }
@@ -302,7 +302,7 @@ describe("Where chip", () => {
     expect(container.querySelector("#new-session-where-trigger")?.getAttribute("aria-label")).toBe(
       "Where: aws, Windows (WSL2) · Tiny Windows",
     );
-    expect(container.querySelector("o-select-picker")).toBeNull();
+    expect(container.querySelector("aurotrone-select-picker")).toBeNull();
   });
 
   it("renders granted cloud profiles for writers while Connect and setup remain admin-only", async () => {
@@ -346,7 +346,7 @@ describe("Where chip", () => {
           headlessReconnectCommand: "aurotrone node restart",
         },
       ],
-      /o update.*aurotrone node restart/i,
+      /aurotrone update.*aurotrone node restart/i,
     ],
   ])("disables automatic selection with actionable remediation for %j", async (issues, reason) => {
     const container = await renderPicker(false, undefined, {

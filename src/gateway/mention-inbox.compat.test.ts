@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
 import {
   withMentionInbox as withInbox,
   readMentionInbox as read,
@@ -37,7 +37,7 @@ describe("deprecated Mention Inbox signatures", () => {
         f.broadcast.mockClear();
         f.push.mockClear();
         const transaction = () =>
-          runOStateWriteTransaction(() => {
+          runAurotroneStateWriteTransaction(() => {
             f.inbox.recordCommittedInput({
               sourceId: "nested-record",
               committedSource: {

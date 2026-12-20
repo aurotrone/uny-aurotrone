@@ -31,7 +31,7 @@ import * as watcherModule from "../gateway/update-run-watcher.js";
 import * as windowsBoot from "../gateway/windows-boot-plugin-command.js";
 import * as resourceProfile from "../infra/gateway-resource-profile.js";
 import * as hostMemory from "../infra/host-memory.js";
-import * as rootModule from "../infra/o-root.js";
+import * as rootModule from "../infra/aurotrone-root.js";
 import { PACKAGE_RELEASE_MIN_AGE_MS } from "../infra/package-release-retention.js";
 import { createGatewayUpdateLifecycle } from "../infra/update-check-lifecycle.js";
 import type * as UpdateInstallStatus from "../infra/update-install-status.js";
@@ -56,10 +56,10 @@ import { tryBeginGatewayRootWorkAdmission } from "../process/gateway-work-admiss
 import { AsyncWorkScope, trackAsyncWork } from "../shared/async-work-scope.js";
 import { getFileLockProcessStartTime } from "../shared/pid-alive.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
@@ -173,8 +173,8 @@ function trialFor(runId: string, phase: Trial["phase"]): Trial {
     v: 2,
     runId,
     phase,
-    target: "releases/new/o",
-    previous: "releases/old/o",
+    target: "releases/new/aurotrone",
+    previous: "releases/old/aurotrone",
     version: VERSION,
     attempts: 1,
     createdAt: Date.now(),
@@ -208,8 +208,8 @@ afterEach(async () => {
       await lifecycle.scheduler.stop();
     }
   }
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
   vi.unstubAllEnvs();
   notices.length = 0;
   vi.restoreAllMocks();
@@ -230,7 +230,7 @@ async function bootReady(): Promise<void> {
 it.skipIf(process.platform === "win32").each(["checkout", "release"] as const)(
   "attaches a stuck installer Git wrapper at committed readiness from a %s, outside the service PATH",
   async (previous) => {
-    const state = await fs.realpath(await useState("o-wrapper-readiness-"));
+    const state = await fs.realpath(await useState("aurotrone-wrapper-readiness-"));
     const home = path.join(state, "home");
     const checkout = path.join(home, "checkout");
     const bin = path.join(home, ".local", "bin");
@@ -284,7 +284,7 @@ it.skipIf(process.platform === "win32").each(["checkout", "release"] as const)(
     await announceReady(null);
 
     const contents = await fs.readFile(wrapper, "utf8");
-    expect(contents).toContain(path.join(prefix, "o-launcher.mjs"));
+    expect(contents).toContain(path.join(prefix, "aurotrone-launcher.mjs"));
     const child = spawn("/bin/bash", [wrapper, "--version"], {
       env: { ...process.env, PATH: servicePath },
       stdio: ["ignore", "pipe", "pipe"],
@@ -301,7 +301,7 @@ it.skipIf(process.platform === "win32").each(["checkout", "release"] as const)(
 it.each([undefined, "offline", "pending", "trial", "restoring"] as const)(
   "converges plugins on a ready boot without update history, deferring active trials (%s)",
   async (phase) => {
-    await useState("o-boot-plugins-");
+    await useState("aurotrone-boot-plugins-");
     if (phase === "offline") {
       vi.mocked(runCommandWithTimeout).mockResolvedValueOnce({
         stdout: "",
@@ -316,8 +316,8 @@ it.each([undefined, "offline", "pending", "trial", "restoring"] as const)(
         v: 2,
         runId: "pending-update",
         phase,
-        target: "releases/new/o",
-        previous: "releases/old/o",
+        target: "releases/new/aurotrone",
+        previous: "releases/old/aurotrone",
         version: VERSION,
         attempts: 0,
         createdAt: Date.now(),
@@ -349,7 +349,7 @@ it.each([undefined, "offline", "pending", "trial", "restoring"] as const)(
 it.each(["timestamps", "gitCommit", "npmSelector", "aurohubSelector"] as const)(
   "reloads a boot-maintained plugin only when its artifact changes (%s)",
   async (change) => {
-    const state = await useState("o-boot-plugin-identity-");
+    const state = await useState("aurotrone-boot-plugin-identity-");
     const source =
       change === "npmSelector"
         ? {
@@ -425,7 +425,7 @@ it.each(["timestamps", "gitCommit", "npmSelector", "aurohubSelector"] as const)(
 it.each(["queued", "uncertain", "partial"] as const)(
   "settles plugin activation without reinstalling (%s)",
   async (outcome) => {
-    await useState("o-boot-plugin-retry-");
+    await useState("aurotrone-boot-plugin-retry-");
     const prior = await writes.createUpdateRunAsync({ trigger: "cli" });
     await writes.finishUpdateRunAsync(prior.runId, { status: "succeeded" });
     await writes.recordUpdateRunStepAsync(prior.runId, { step: "plugins", status: "failed" });
@@ -494,8 +494,8 @@ it.each(["queued", "uncertain", "partial"] as const)(
 it.each([false, true])(
   "reports plugin repair advisories when history is absent or settled (settled=%s)",
   async (settled) => {
-    await useState("o-boot-plugin-advice-");
-    openOStateDatabase({ env: process.env });
+    await useState("aurotrone-boot-plugin-advice-");
+    openAurotroneStateDatabase({ env: process.env });
     let before: UpdateRunRecord | undefined;
     if (settled) {
       const run = await writes.createUpdateRunAsync({ trigger: "cli" });
@@ -541,7 +541,7 @@ it.each([false, true])(
 );
 
 it("logs consent advice when boot maintenance has no update history", async () => {
-  await useState("o-boot-plugin-consent-");
+  await useState("aurotrone-boot-plugin-consent-");
   vi.mocked(runCommandWithTimeout).mockResolvedValueOnce({
     stdout: JSON.stringify(
       createPostCorePluginUpdateResult({
@@ -625,9 +625,9 @@ it.each([
 ] as const)(
   "settles a %s activation run at readiness (already settled: %s)",
   async (status, reported) => {
-    await useState("o-trial-");
+    await useState("aurotrone-trial-");
     const options = { env: process.env };
-    openOStateDatabase(options);
+    openAurotroneStateDatabase(options);
     const releaseAdmission: NonNullable<UpdateRunRecord["origin"]["releaseAdmission"]> = {
       owner: "candidate",
       candidateVersion: VERSION,
@@ -715,9 +715,9 @@ it.each([
 );
 
 it("keeps the launcher's restart window when an earlier trial settles hours later", async () => {
-  await useState("o-trial-");
+  await useState("aurotrone-trial-");
   const options = { env: process.env };
-  openOStateDatabase(options);
+  openAurotroneStateDatabase(options);
   const run = await writes.createUpdateRunAsync({ trigger: "cli" }, options);
   const at = Date.now() - 2 * 60 * 60 * 1000;
   const settled = await settleTrialHistory({
@@ -732,9 +732,9 @@ it("keeps the launcher's restart window when an earlier trial settles hours late
 });
 
 it("leaves an unmeasured restart start unknown", async () => {
-  await useState("o-trial-");
+  await useState("aurotrone-trial-");
   const options = { env: process.env };
-  openOStateDatabase(options);
+  openAurotroneStateDatabase(options);
   const run = await writes.createUpdateRunAsync({ trigger: "cli" }, options);
   await writes.recordUpdateRunPhaseAsync(run.runId, "activating", undefined, options);
   const at = Date.now() - 60_000;
@@ -748,9 +748,9 @@ it("leaves an unmeasured restart start unknown", async () => {
 });
 
 it("measures restart downtime from the Gateway fence when the launcher reports none", async () => {
-  await useState("o-trial-");
+  await useState("aurotrone-trial-");
   const options = { env: process.env };
-  openOStateDatabase(options);
+  openAurotroneStateDatabase(options);
   const run = await writes.createUpdateRunAsync({ trigger: "cli" }, options);
   const at = Date.now();
   await recordUpdateRestartFence(run.runId, at - 40_000);
@@ -768,14 +768,14 @@ it("measures restart downtime from the Gateway fence when the launcher reports n
 it.each(["acknowledgement", "disconnect"] as const)(
   "sends core readiness before startup finish, then settles after delayed launcher %s",
   async (event) => {
-    await useState("o-trial-ipc-");
+    await useState("aurotrone-trial-ipc-");
     vi.stubEnv("AUROTRONE_LAUNCHER_IPC", "1");
-    openOStateDatabase({ env: process.env });
+    openAurotroneStateDatabase({ env: process.env });
     const run = await writes.createUpdateRunAsync({ trigger: "cli" });
     const trial = await createTrialPending({
       runId: run.runId,
-      target: "releases/new/o",
-      previous: "releases/old/o",
+      target: "releases/new/aurotrone",
+      previous: "releases/old/aurotrone",
       version: VERSION,
     });
     await writeTrial({ ...trial, phase: "trial" });
@@ -794,7 +794,7 @@ it.each(["acknowledgement", "disconnect"] as const)(
     Object.defineProperty(process, "send", {
       configurable: true,
       value: vi.fn((message: { type: string }) => {
-        if (message.type === "o.ready") {
+        if (message.type === "aurotrone.ready") {
           sent.resolve();
         }
         return true;
@@ -824,7 +824,7 @@ it.each(["acknowledgement", "disconnect"] as const)(
       };
       await writeTrial(committed);
       if (event === "acknowledgement") {
-        process.emit("message", { type: "o.trial", trial: committed });
+        process.emit("message", { type: "aurotrone.trial", trial: committed });
       } else {
         process.emit("disconnect");
       }
@@ -865,8 +865,8 @@ it.each(["acknowledgement", "disconnect"] as const)(
 it.each(["pending", "trial", "restoring"] as const)(
   "leaves a %s trial running after its preparer exits",
   async (phase) => {
-    await useState("o-trial-");
-    openOStateDatabase({ env: process.env });
+    await useState("aurotrone-trial-");
+    openAurotroneStateDatabase({ env: process.env });
     const run = await writes.createUpdateRunAsync({ trigger: "cli" });
     await writeTrial(trialFor(run.runId, phase));
     await seedDeadPreparationLock(run.runId);
@@ -880,8 +880,8 @@ it.each(["pending", "trial", "restoring"] as const)(
 it.for([{ overlap: true }, { overlap: false }])(
   "runs boot plugin maintenance across a readiness retry (overlap: $overlap)",
   async ({ overlap }, { signal }) => {
-    await useState("o-trial-notice-");
-    openOStateDatabase({ env: process.env });
+    await useState("aurotrone-trial-notice-");
+    openAurotroneStateDatabase({ env: process.env });
     const run = await writes.createUpdateRunAsync({ trigger: "control-ui" });
     await writes.recordUpdateRunStepAsync(run.runId, {
       step: "notice:ack",
@@ -935,9 +935,9 @@ it.for([{ overlap: true }, { overlap: false }])(
 it.each([true, false])(
   "sends the outcome to a requester that received the start notice (acknowledged=%s)",
   async (acknowledged) => {
-    await useState("o-trial-");
+    await useState("aurotrone-trial-");
     const options = { env: process.env };
-    openOStateDatabase(options);
+    openAurotroneStateDatabase(options);
     const run = await writes.createUpdateRunAsync(
       { trigger: "chat", origin: { sessionKey: "agent:main:telegram:dm:1" } },
       options,
@@ -953,8 +953,8 @@ it.each([true, false])(
       v: 2,
       runId: run.runId,
       phase: "rolled-back",
-      target: "releases/new/o",
-      previous: "releases/old/o",
+      target: "releases/new/aurotrone",
+      previous: "releases/old/aurotrone",
       version: VERSION,
       attempts: 2,
       createdAt: Date.now(),
@@ -970,9 +970,9 @@ it.each([true, false])(
 it.each(["dead", "reused-pid", "same-pid", "own-live", "live"] as const)(
   "settles interrupted preparation at Gateway start without taking a live lock (%s)",
   async (ownerState) => {
-    await useState("o-trial-");
+    await useState("aurotrone-trial-");
     const options = { env: process.env };
-    openOStateDatabase(options);
+    openAurotroneStateDatabase(options);
     const run = await writes.createUpdateRunAsync(
       { trigger: ownerState === "live" ? "cli" : "control-ui" },
       options,
@@ -1029,8 +1029,8 @@ it.each(["dead", "reused-pid", "same-pid", "own-live", "live"] as const)(
 );
 
 it("preserves a new preparer while settling a previously observed dead run", async () => {
-  await useState("o-trial-");
-  openOStateDatabase({ env: process.env });
+  await useState("aurotrone-trial-");
+  openAurotroneStateDatabase({ env: process.env });
   const stale = await writes.createUpdateRunAsync({ trigger: "cli" });
   const successor = await writes.createUpdateRunAsync({ trigger: "cli" });
   await seedDeadPreparationLock(stale.runId);
@@ -1058,9 +1058,9 @@ it("preserves a new preparer while settling a previously observed dead run", asy
 it.each([undefined, true, false])(
   "settles at ready and reports boot plugin maintenance without inherited consent (%s)",
   async (acceptCapabilities) => {
-    await useState("o-trial-plugins-");
+    await useState("aurotrone-trial-plugins-");
     const options = { env: process.env };
-    openOStateDatabase(options);
+    openAurotroneStateDatabase(options);
     const run = await writes.createUpdateRunAsync({ trigger: "control-ui" }, options);
     await writes.recordUpdateRunStepAsync(run.runId, {
       step: "notice:ack",
@@ -1096,8 +1096,8 @@ it.each([undefined, true, false])(
       runId: run.runId,
       phase: "committed",
       reported: acceptCapabilities === undefined,
-      target: "releases/new/o",
-      previous: "releases/old/o",
+      target: "releases/new/aurotrone",
+      previous: "releases/old/aurotrone",
       version: VERSION,
       attempts: 1,
       createdAt: Date.now(),
@@ -1160,7 +1160,7 @@ it.each([undefined, true, false])(
       expect(commandOptions).toMatchObject({ timeoutMs: 10 * 60_000, killProcessTree: true });
       await createTrialPending({
         runId: "next-run",
-        target: "releases/next/o",
+        target: "releases/next/aurotrone",
         previous: trial.target,
         version: VERSION,
       });
@@ -1226,7 +1226,7 @@ it.each([undefined, true, false])(
 );
 
 it("settles a lean boot trial while a turn defers plugin maintenance", async ({ signal }) => {
-  await useState("o-lean-boot-");
+  await useState("aurotrone-lean-boot-");
   vi.spyOn(resourceProfile, "getResourceProfile").mockReturnValue("lean");
   vi.spyOn(hostMemory, "isMemoryPressureHigh").mockReturnValue(false);
   const actualWatcher = await vi.importActual<typeof watcherModule>(
@@ -1251,7 +1251,7 @@ it("settles a lean boot trial while a turn defers plugin maintenance", async ({ 
   const turn = tryBeginGatewayRootWorkAdmission("test:first-turn");
   try {
     expect(turn).not.toBeNull();
-    openOStateDatabase({ env: process.env });
+    openAurotroneStateDatabase({ env: process.env });
     const run = await writes.createUpdateRunAsync({ trigger: "control-ui" });
     await writeTrial({
       ...trialFor(run.runId, "committed"),
@@ -1281,14 +1281,14 @@ it("settles a lean boot trial while a turn defers plugin maintenance", async ({ 
 });
 
 it("finishes a ready update before plugin work can be aborted", async ({ signal }) => {
-  const state = await useState("o-trial-stop-");
+  const state = await useState("aurotrone-trial-stop-");
   const release = path.join(state, "release");
   await fs.mkdir(release);
   const installer = `if (process.platform === "win32") process.stdin.destroy();
 require("node:fs").writeFileSync("maintenance-ready", "ready");
 setInterval(() => {}, 60_000);`;
   await fs.writeFile(
-    path.join(release, "o.mjs"),
+    path.join(release, "aurotrone.mjs"),
     `import { spawn } from "node:child_process";
 if (process.platform === "win32") process.stdin.resume();
 spawn(process.execPath, ["-e", ${JSON.stringify(installer)}], { stdio: "inherit" });`,
@@ -1297,7 +1297,7 @@ spawn(process.execPath, ["-e", ${JSON.stringify(installer)}], { stdio: "inherit"
   const actualWatcher = await vi.importActual<typeof watcherModule>(
     "../gateway/update-run-watcher.js",
   );
-  vi.spyOn(rootModule, "resolveOPackageRoot").mockResolvedValue(release);
+  vi.spyOn(rootModule, "resolveAurotronePackageRoot").mockResolvedValue(release);
   vi.spyOn(watcherModule, "wakeUpdateRunWatcher").mockImplementation(
     actualWatcher.wakeUpdateRunWatcher,
   );
@@ -1314,7 +1314,7 @@ spawn(process.execPath, ["-e", ${JSON.stringify(installer)}], { stdio: "inherit"
     broadcast: vi.fn(),
     log: { warn: vi.fn() },
   });
-  openOStateDatabase({ env: process.env });
+  openAurotroneStateDatabase({ env: process.env });
   const run = await writes.createUpdateRunAsync({ trigger: "control-ui" });
   const ready = fs.watch(release, { signal })[Symbol.asyncIterator]();
   const entered = ready.next();
@@ -1351,7 +1351,7 @@ spawn(process.execPath, ["-e", ${JSON.stringify(installer)}], { stdio: "inherit"
 
 it("collects obsolete paths after ready but keeps same-version selected and trial paths", async () => {
   const state = await fs.realpath(
-    await fs.mkdtemp(path.join(os.tmpdir(), "o-ready-retention-")),
+    await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-ready-retention-")),
   );
   directories.push(state);
   vi.stubEnv("AUROTRONE_STATE_DIR", state);
@@ -1362,7 +1362,7 @@ it("collects obsolete paths after ready but keeps same-version selected and tria
     await fs.mkdir(path.join(staging.releaseRoot, "dist"), { recursive: true });
     await fs.writeFile(path.join(staging.releaseRoot, "package.json"), manifest);
     await fs.writeFile(
-      path.join(staging.releaseRoot, "o.mjs"),
+      path.join(staging.releaseRoot, "aurotrone.mjs"),
       `export const version = ${JSON.stringify(VERSION)};\n`,
     );
     await fs.writeFile(
@@ -1377,7 +1377,7 @@ it("collects obsolete paths after ready but keeps same-version selected and tria
   const previous = await publish("previous");
   const selected = await publish("selected");
   await switchLink(path.relative(prefix, previous), prefix);
-  openOStateDatabase();
+  openAurotroneStateDatabase();
   const run = await writes.createUpdateRunAsync({ trigger: "cli" });
   const pending = await createTrialPending(
     {
@@ -1432,7 +1432,7 @@ it.each([
 ])(
   "checks the owed service definition at readiness with $service (run already finished: $finished)",
   async ({ finished, owed }) => {
-    const state = await fs.realpath(await useState("o-owed-service-"));
+    const state = await fs.realpath(await useState("aurotrone-owed-service-"));
     vi.spyOn(os, "userInfo").mockReturnValue({ ...os.userInfo(), homedir: state });
     for (const key of [
       "AUROTRONE_HOME",
@@ -1454,7 +1454,7 @@ it.each([
     await switchLink(path.relative(prefix, release), prefix);
     const entry = owed
       ? path.join(other, "dist", "index.js")
-      : path.join(prefix, "o-launcher.mjs");
+      : path.join(prefix, "aurotrone-launcher.mjs");
     const command = { programArguments: [process.execPath, entry, "gateway", "run"] };
     vi.spyOn(daemonService, "resolveGatewayService").mockReturnValue(
       createMockGatewayService({
@@ -1467,7 +1467,7 @@ it.each([
         readRuntime: vi.fn(async () => ({ status: "running" as const, pid: process.pid })),
       }),
     );
-    vi.spyOn(rootModule, "resolveOPackageRoot").mockResolvedValue(release);
+    vi.spyOn(rootModule, "resolveAurotronePackageRoot").mockResolvedValue(release);
     const earlier = await writes.createUpdateRunAsync({ trigger: "cli" });
     await writes.finishUpdateRunAsync(earlier.runId, { status: "succeeded" });
     const denied = "Scheduled Task definition upgrade failed: ERROR: Access is denied.";

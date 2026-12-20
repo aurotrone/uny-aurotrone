@@ -5,7 +5,7 @@ import { createTestOperatorAuthority } from "../agents/admitted-run-context.test
 import { modelDefinition } from "../agents/model-auth.fixtures.test-support.js";
 import { prepareOperatorModelPolicy } from "../agents/operator-model-policy.js";
 import { loadSessionEntry } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as runs from "../infra/agent-run-registry.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { withPluginRuntimeGenerationScope } from "../plugins/runtime/generation-scope.js";
@@ -34,9 +34,9 @@ const createModelMetadata = () =>
 
 const makeModel = (id: string) => modelDefinition(id, { reasoning: false, maxTokens: 1024 });
 async function modelConfig(
-  defaults: NonNullable<NonNullable<OConfig["agents"]>["defaults"]>,
-  providers: NonNullable<NonNullable<OConfig["models"]>["providers"]>,
-): Promise<OConfig> {
+  defaults: NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>,
+  providers: NonNullable<NonNullable<AurotroneConfig["models"]>["providers"]>,
+): Promise<AurotroneConfig> {
   const base = (await sessions.getGatewayConfigModule()).getRuntimeConfig();
   return {
     ...base,
@@ -45,7 +45,7 @@ async function modelConfig(
   };
 }
 const operatorAuthority = (
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   profileId: string,
   policy: Parameters<typeof prepareOperatorModelPolicy>[0]["policy"],
 ) =>

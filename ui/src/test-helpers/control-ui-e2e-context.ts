@@ -3,8 +3,8 @@ import type { ApplicationContext } from "../app/context.ts";
 
 export async function getControlUiContextHandle(page: Page): Promise<JSHandle<ApplicationContext>> {
   return page.evaluateHandle(() => {
-    const root = document.querySelector("o-app");
-    const target = root?.querySelector("o-app-shell") ?? root?.firstElementChild;
+    const root = document.querySelector("aurotrone-app");
+    const target = root?.querySelector("aurotrone-app-shell") ?? root?.firstElementChild;
     if (!target) {
       throw new Error("Control UI context consumer is unavailable");
     }
@@ -16,7 +16,7 @@ export async function getControlUiContextHandle(page: Page): Promise<JSHandle<Ap
           composed: true,
         }),
         {
-          context: "o.application",
+          context: "aurotrone.application",
           contextTarget: target,
           subscribe: false,
           callback: (context: ApplicationContext) => {

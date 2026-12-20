@@ -6,8 +6,8 @@ import {
   patchTopLevelChannelConfigSection,
   type ChannelSetupDmPolicy,
   type ChannelSetupWizard,
-  type OConfig,
-} from "o/plugin-sdk/setup";
+  type AurotroneConfig,
+} from "aurotrone/plugin-sdk/setup";
 import { resolveDefaultZaloAccountId, resolveZaloAccount } from "./accounts.js";
 
 const t = createSetupTranslator();
@@ -28,10 +28,10 @@ export async function noteZaloTokenHelp(
 }
 
 export async function promptZaloAllowFrom(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   prompter: Parameters<NonNullable<ChannelSetupDmPolicy["promptAllowFrom"]>>[0]["prompter"];
   accountId?: string;
-}): Promise<OConfig> {
+}): Promise<AurotroneConfig> {
   const { cfg, prompter } = params;
   const accountId = params.accountId ?? resolveDefaultZaloAccountId(cfg);
   const resolved = resolveZaloAccount({ cfg, accountId });

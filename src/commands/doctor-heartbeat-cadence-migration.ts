@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { listAgentIds } from "../agents/agent-scope-config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   createDefaultProactiveJob,
   DEFAULT_PROACTIVE_PROMPT,
@@ -25,8 +25,8 @@ import type { CronStoredJob as CronJob } from "../cron/types.js";
 import type { HealthFinding } from "../flows/health-checks.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { prepareProviderModelPolicySurfaces } from "../plugins/provider-model-routes.js";
-import { withExistingOStateDatabaseArtifactPreservingReadOnlyAsync } from "../state/o-state-db-readonly.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
+import { withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync } from "../state/aurotrone-state-db-readonly.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
 import { decodeDoctorHeartbeatJobRows, type DoctorCronJob } from "./doctor-heartbeat-jobs.js";
 import {
   resolveLegacyHeartbeatAgents,
@@ -72,7 +72,7 @@ function isPendingLegacyHeartbeatRetry(job: DoctorCronJob): job is CronJob & {
   );
 }
 
-function legacyAlertsEnabled(cfg: OConfig, target: string, accountId?: string): boolean {
+function legacyAlertsEnabled(cfg: AurotroneConfig, target: string, accountId?: string): boolean {
   const channels =
     target !== "owner" && target !== "last" && target !== "none"
       ? [target]
@@ -114,7 +114,7 @@ function migrateActiveHours(heartbeat: ReturnType<typeof resolveLegacyHeartbeatC
 }
 
 function convertMonitor(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string,
   previous: DoctorCronJob | undefined,
   nowMs: number,
@@ -224,14 +224,14 @@ function convertMonitor(
 }
 
 export async function ensureHeartbeatMonitorJobs(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   storePath: string,
   env: NodeJS.ProcessEnv = process.env,
   legacyFileAgentIds: readonly string[] = [],
 ): Promise<Map<string, CronJob>> {
   validateLegacyHeartbeatConfig(cfg);
   await prepareProviderModelPolicySurfaces();
-  const inspected = await withExistingOStateDatabaseArtifactPreservingReadOnlyAsync(
+  const inspected = await withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync(
     ({ db }) => {
       const storeKey = resolveCronStoreKeyInDatabase(db, storePath, env);
       const loaded = decodeDoctorHeartbeatJobRows(loadCronRows(db, storeKey));
@@ -275,7 +275,7 @@ export async function ensureHeartbeatMonitorJobs(
     }
     return conversions;
   });
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     (database) => {
       const { db } = database;
       const storeKey = resolveCronStoreKeyInDatabase(db, storePath, env);
@@ -401,7 +401,7 @@ export async function ensureHeartbeatMonitorJobs(
 }
 
 export async function hasPendingHeartbeatCadenceMigration(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<boolean> {
   const storePath = resolveCronJobsStorePathFromConfig(cfg, env);
@@ -411,7 +411,7 @@ export async function hasPendingHeartbeatCadenceMigration(
       .map((agent) => agent.agentId),
   );
   return (
-    (await withExistingOStateDatabaseArtifactPreservingReadOnlyAsync(
+    (await withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync(
       ({ db }) => {
         const storeKey = resolveCronStoreKeyInDatabase(db, storePath, env);
         const rows = loadCronRows(db, storeKey);
@@ -453,7 +453,7 @@ export async function hasPendingHeartbeatCadenceMigration(
 }
 
 export async function collectHeartbeatCadenceMigrationFindings(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<readonly HealthFinding[]> {
   const storePath = resolveCronJobsStorePathFromConfig(cfg, env);

@@ -1,4 +1,4 @@
-import type { PluginServiceSchedulerV1 } from "o/plugin-sdk/plugin-entry";
+import type { PluginServiceSchedulerV1 } from "aurotrone/plugin-sdk/plugin-entry";
 import { isRetryableReefRelayFailure } from "./transport.js";
 
 const REEF_RECONCILE_INTERVAL_MS = 30_000;

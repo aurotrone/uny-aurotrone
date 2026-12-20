@@ -200,7 +200,7 @@ it.each([
   "observes a package watcher restart without failing --no-restart (%s, %s)",
   async (mode, state, version, buildId) => {
     const verified = state === "ready" || state === "retained-identity";
-    gatewayFixture({}, { commandLine: "o-gateway" });
+    gatewayFixture({}, { commandLine: "aurotrone-gateway" });
     rpc.mockImplementation(
       state === "starting"
         ? async () => {
@@ -244,7 +244,7 @@ it.each([
 it.each(["transient-timeout", "mixed"])(
   "records collection and channel probe warnings after core verification (%s)",
   async (kind) => {
-    gatewayFixture({}, { commandLine: "o-gateway" });
+    gatewayFixture({}, { commandLine: "aurotrone-gateway" });
     const timeout = "health collection timed out after 7000ms";
     const failed = { ok: false, timedOut: true, error: timeout };
     let probes = 0;
@@ -585,7 +585,7 @@ it.each(["unchanged", "readiness-at-deadline", "readyz-error"] as const)(
   "checks final native and HTTP readiness: %s",
   async (transition) => {
     const serving = { version: "2026.9.1", buildId: "candidate-build", bootId: "boot-a" };
-    gatewayFixture({ server: serving }, { commandLine: "o-gateway" });
+    gatewayFixture({ server: serving }, { commandLine: "aurotrone-gateway" });
     const reached = createDeferred();
     const release = createDeferred();
     await listen((req, res) => {
@@ -726,7 +726,7 @@ const changedPlugins = () => ({
 async function gitReleaseRestart() {
   const trial = await gitTrial();
   const identity = { ...candidate, bootId: "candidate-boot" };
-  const service = gatewayFixture({ server: identity }, { commandLine: "o-gateway" });
+  const service = gatewayFixture({ server: identity }, { commandLine: "aurotrone-gateway" });
   await listen();
   vi.spyOn(await import("../../utils/sleep.js"), "sleep").mockImplementation(restart.sleep);
   const incumbent = { ...restart.ownerLease(running.pid), port: gatewayPort };
@@ -749,7 +749,7 @@ async function gitReleaseRestart() {
     });
   const serve = (pid: number) => {
     vi.mocked(service.readRuntime).mockResolvedValue({ status: "running", pid });
-    busyPort("o-gateway", 0, pid);
+    busyPort("aurotrone-gateway", 0, pid);
     rpc.mockImplementation(healthResponse(candidate.version, candidate.buildId));
   };
   return { service, incumbent, successor, onVerified, verify, trial, serve };

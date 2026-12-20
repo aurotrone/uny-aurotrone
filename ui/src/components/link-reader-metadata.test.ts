@@ -70,8 +70,8 @@ async function rehover(anchor: HTMLAnchorElement, delay = 120) {
   await vi.advanceTimersByTimeAsync(delay);
   await hover(anchor);
 }
-async function openPanel(props: Partial<HTMLElementTagNameMap["o-link-reader-panel"]>) {
-  const panel = Object.assign(document.createElement("o-link-reader-panel"), {
+async function openPanel(props: Partial<HTMLElementTagNameMap["aurotrone-link-reader-panel"]>) {
+  const panel = Object.assign(document.createElement("aurotrone-link-reader-panel"), {
     available: true,
     readers: [reader],
     ...props,

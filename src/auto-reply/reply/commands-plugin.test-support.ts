@@ -1,6 +1,6 @@
 import { expectDefined } from "@aurotrone/normalization-core";
 import { loadSessionEntry } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createUserTurnTranscriptRecorder } from "../../sessions/user-turn-transcript.js";
 import { getCommandOwnerAuthority } from "../command-owner-authority.js";
 import type { MsgContext } from "../templating.js";
@@ -58,7 +58,7 @@ export function createPluginCommandInvocation(params: HandleCommandsParams, tool
 }
 
 export function createPersistedPluginCommandParams(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   inbound: MsgContext,
   { workspaceDir }: { workspaceDir: string },
   sessionKey: string,

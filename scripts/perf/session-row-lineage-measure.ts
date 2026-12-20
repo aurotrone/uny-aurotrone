@@ -7,7 +7,7 @@ import { loadavg } from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import type { InternalSessionEntry } from "../../src/config/sessions/types.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import type { RelatedRows, Row } from "../../src/gateway/session-row-projection-record.js";
 import { parseStrictIntegerOption } from "../lib/strict-integer-option.ts";
 
@@ -106,7 +106,7 @@ try {
       maxTokens: 8192,
     }));
     const modelCatalog = models.map((model) => ({ ...model, provider: "fixture" }));
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { entries: { main: {} } },
       session: { scope },
       models: { providers: { fixture: { baseUrl: "https://fixture.invalid", models } } },

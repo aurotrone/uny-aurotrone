@@ -1,17 +1,17 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withTempHome } from "o/plugin-sdk/test-env";
+import { withTempHome } from "aurotrone/plugin-sdk/test-env";
 import { describe, expect, it } from "vitest";
 import {
-  closeOAgentDatabaseByPathAsync as closeDatabase,
-  closeOAgentDatabasesAsync,
-} from "../../state/o-agent-db-lifecycle.js";
+  closeAurotroneAgentDatabaseByPathAsync as closeDatabase,
+  closeAurotroneAgentDatabasesAsync,
+} from "../../state/aurotrone-agent-db-lifecycle.js";
 import {
-  registerOAgentDatabase,
-  unregisterOAgentDatabase,
-} from "../../state/o-agent-db-registry.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
-import type { OConfig } from "../config.js";
+  registerAurotroneAgentDatabase,
+  unregisterAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db-registry.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import type { AurotroneConfig } from "../config.js";
 import { resolveSessionStorePathCore } from "./paths.js";
 import {
   listSessionEntriesReadOnly as listEntries,
@@ -27,16 +27,16 @@ async function withSessionStoreHome<T>(fn: (home: string) => Promise<T>): Promis
     try {
       return await fn(home);
     } finally {
-      await closeOAgentDatabasesAsync(home);
+      await closeAurotroneAgentDatabasesAsync(home);
     }
   });
 }
 
 function fixedStoreConfig(
   store: string,
-  entries: NonNullable<OConfig["agents"]>["entries"] = { main: {}, ops: {} },
+  entries: NonNullable<AurotroneConfig["agents"]>["entries"] = { main: {}, ops: {} },
   owner = "main",
-): OConfig {
+): AurotroneConfig {
   return {
     session: { store },
     agents: {
@@ -68,7 +68,7 @@ function fixedStoreFixture(home: string, name: string) {
     scope,
     env: scope().env,
     register: (agentId: string, databasePath: string) =>
-      registerOAgentDatabase({ agentId, path: databasePath, env: scope().env }),
+      registerAurotroneAgentDatabase({ agentId, path: databasePath, env: scope().env }),
     write: (agentId: string, updatedAt = 1, model?: string, defaultAgentId = "main") =>
       replaceSessionEntry(
         { ...scope(agentId, defaultAgentId), sessionKey: `agent:${agentId}:main` },
@@ -88,7 +88,7 @@ const withFixedStore = (
 describe("resolveSessionStoreTargets", () => {
   it("includes configured ACP harness stores for all-agent session views", async () => {
     await withTempHome(async () => {
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         session: {
           store: "~/.aurotrone/agents/{agentId}/sessions/sessions.json",
         },
@@ -164,7 +164,7 @@ describe("resolveSessionStoreTargets", () => {
       await write("worker");
       const occupiedPath = resolveTarget(storePath, scope("worker")).path;
       await closeDatabase(occupiedPath);
-      registerOAgentDatabase({ agentId: "ops", env, path: occupiedPath });
+      registerAurotroneAgentDatabase({ agentId: "ops", env, path: occupiedPath });
 
       expect(
         resolveTarget(storePath, {
@@ -212,7 +212,7 @@ describe("resolveSessionStoreTargets", () => {
         { agentId: "main", env, storePath, sessionKey: "main" },
         { sessionId: "main-session", updatedAt: 1 },
       );
-      unregisterOAgentDatabase({ agentId: "main", env, path: databasePath });
+      unregisterAurotroneAgentDatabase({ agentId: "main", env, path: databasePath });
 
       expect(existingTargets(cfg, "ops", { env })).toEqual([]);
       expect(existingTargets(cfg, "main", { env })).toEqual(targets(storePath, "main"));
@@ -236,7 +236,7 @@ describe("resolveSessionStoreTargets", () => {
       const { env } = storeScope(home, "");
       const storePath = path.join(home, ".aurotrone", "agents", "main", "sessions", "sessions.json");
       const databasePath = resolveTarget(storePath).path;
-      registerOAgentDatabase({ agentId: "ops", env, path: databasePath });
+      registerAurotroneAgentDatabase({ agentId: "ops", env, path: databasePath });
       const cfg = fixedStoreConfig(storePath);
 
       expect(selectStores(cfg, { allAgents: true }, { env })).toEqual(targets(storePath, "main"));
@@ -246,7 +246,7 @@ describe("resolveSessionStoreTargets", () => {
   it("fails closed when the ownership registry cannot be read", async () => {
     await withTempHome(async (home) => {
       const { env } = storeScope(home, "");
-      const registryPath = resolveOStateSqlitePath(env);
+      const registryPath = resolveAurotroneStateSqlitePath(env);
       await fs.mkdir(path.dirname(registryPath), { recursive: true });
       await fs.writeFile(registryPath, "not a sqlite database", "utf-8");
       const cfg = fixedStoreConfig(path.join(home, "ops.json"));
@@ -288,7 +288,7 @@ describe("resolveSessionStoreTargets", () => {
 
   it("allows an explicit store path with an explicit fleet agent", () => {
     const storePath = path.resolve("/tmp/explicit-fleet-sessions.json");
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { ownership: "explicit", entries: { Ops: {}, research: {} } },
     };
 
@@ -304,7 +304,7 @@ describe("resolveSessionStoreTargets", () => {
   });
 
   it("accepts case-insensitive legacy main paths but rejects aliases", () => {
-    const cfg: OConfig = { agents: { entries: { ops: {} } } };
+    const cfg: AurotroneConfig = { agents: { entries: { ops: {} } } };
     const mainPath = path.resolve("/tmp/agents/Main/sessions/sessions.json");
 
     expect(selectStores(cfg, { store: mainPath })).toEqual(targets(mainPath, "main"));
@@ -315,7 +315,7 @@ describe("resolveSessionStoreTargets", () => {
   });
 
   it("rejects unknown agent ids", () => {
-    const cfg: OConfig = { agents: { entries: { main: {}, work: {} } } };
+    const cfg: AurotroneConfig = { agents: { entries: { main: {}, work: {} } } };
 
     expect(() => selectStores(cfg, { agent: "ghost" })).toThrow(/Unknown agent id/);
   });

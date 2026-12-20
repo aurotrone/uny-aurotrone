@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
-import type { Connection, Endpoint } from "../../crates/o-iroh-node/index.js";
-import { NodeTunnelConnection } from "./o-id-connection.js";
+import type { Connection, Endpoint } from "../../crates/aurotrone-iroh-node/index.js";
+import { NodeTunnelConnection } from "./aurotrone-id-connection.js";
 
 const sessions: NodeTunnelConnection[] = [];
 afterEach(async () => {

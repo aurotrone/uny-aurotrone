@@ -1,7 +1,7 @@
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { WorkerProviderError } from "o/plugin-sdk/plugin-entry";
-import { resolvePreferredOTmpDir } from "o/plugin-sdk/temp-path";
+import { WorkerProviderError } from "aurotrone/plugin-sdk/plugin-entry";
+import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
 
 export async function withCrabboxWorkerEnvProfile<Result>(
   values: Record<string, string> | undefined,
@@ -23,7 +23,7 @@ export async function withCrabboxWorkerEnvProfile<Result>(
           return `${name}="${value.replaceAll("\\", "\\\\").replaceAll('"', '\\"')}"`;
         })
         .join("\n");
-      directory = await mkdtemp(join(resolvePreferredOTmpDir(), "o-crabbox-env-"));
+      directory = await mkdtemp(join(resolvePreferredAurotroneTmpDir(), "aurotrone-crabbox-env-"));
       profilePath = join(directory, "setup.env");
       await writeFile(profilePath, `${profile}\n`, { mode: 0o600, flag: "wx" });
     }

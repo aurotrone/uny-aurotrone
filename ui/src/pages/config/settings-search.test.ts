@@ -79,7 +79,7 @@ it.each(["backup", "storage locations"])("finds Backups in Session settings by %
   );
 });
 it("keeps target metadata cold and loads Settings English when search opens", async () => {
-  const testApiKey = Symbol.for("o.i18nManagerTestApi");
+  const testApiKey = Symbol.for("aurotrone.i18nManagerTestApi");
   const previousTestApi = Object.getOwnPropertyDescriptor(globalThis, testApiKey);
   vi.resetModules();
   const runtime = await import("../../i18n/index.ts");
@@ -326,7 +326,7 @@ it("keeps the ID schema out of ordinary settings and search until enabled", () =
       gateway: {
         type: "object",
         properties: {
-          oId: {
+          aurotroneId: {
             type: "object",
             title: "Aurotrone ID",
             properties: { enabled: { type: "boolean", title: "Aurotrone ID remote access" } },
@@ -338,9 +338,9 @@ it("keeps the ID schema out of ordinary settings and search until enabled", () =
   };
   const params = { query: "Aurotrone ID", schema, value: {}, uiHints: {} };
   expect(findSettingsSearchBlocks(params)).toEqual([]);
-  expect(findSettingsSearchBlocks({ ...params, oIdEnabled: true }).length).toBeGreaterThan(
+  expect(findSettingsSearchBlocks({ ...params, aurotroneIdEnabled: true }).length).toBeGreaterThan(
     0,
   );
-  expect(findSettingsSearchBlocks({ ...params, oIdEnabled: false })).toEqual([]);
-  expect(schema.properties.gateway.properties).toHaveProperty("oId");
+  expect(findSettingsSearchBlocks({ ...params, aurotroneIdEnabled: false })).toEqual([]);
+  expect(schema.properties.gateway.properties).toHaveProperty("aurotroneId");
 });

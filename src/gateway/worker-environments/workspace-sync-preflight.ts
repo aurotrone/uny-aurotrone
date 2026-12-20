@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { resolvePreferredOTmpDir } from "../../infra/tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../../infra/tmp-aurotrone-dir.js";
 import { workspaceInventoryError } from "./workspace-inventory-error.js";
 import {
   createWorkspaceGitTransferList,
@@ -24,7 +24,7 @@ export async function preflightWorkerWorkspace(params: {
   const timeoutSignal = AbortSignal.timeout(timeoutMs);
   const signal = params.signal ? AbortSignal.any([params.signal, timeoutSignal]) : timeoutSignal;
   const temporaryDirectory = await fs.mkdtemp(
-    path.join(resolvePreferredOTmpDir(), "o-worker-workspace-preflight-"),
+    path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-worker-workspace-preflight-"),
   );
   try {
     const canonicalRoot = await fs.realpath(params.localPath);

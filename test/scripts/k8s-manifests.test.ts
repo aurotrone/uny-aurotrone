@@ -34,17 +34,17 @@ const pod = mapping(deployment.getIn(["spec", "template", "spec"]));
 const gateway = named(pod.get("containers"), "gateway");
 const env = (name: string) => named(gateway.get("env"), name);
 
-it.skipIf(process.platform === "win32").each([null, "o.json", "AGENTS.md"])(
+it.skipIf(process.platform === "win32").each([null, "aurotrone.json", "AGENTS.md"])(
   "reports config seeding status with missing source %s",
   (missing) => {
-    const root = tempDirs.make("o-k8s-seed-");
+    const root = tempDirs.make("aurotrone-k8s-seed-");
     const home = path.join(root, "state");
     const config = path.join(root, "config");
     const volume = path.join(root, "volume");
     for (const dir of [home, config, volume]) {
       mkdirSync(dir);
     }
-    for (const name of ["o.json", "AGENTS.md"]) {
+    for (const name of ["aurotrone.json", "AGENTS.md"]) {
       if (name !== missing) {
         writeFileSync(path.join(config, name), name);
       }
@@ -56,7 +56,7 @@ it.skipIf(process.platform === "win32").each([null, "o.json", "AGENTS.md"])(
     const result = spawnSync("sh", [
       "-c",
       String(command.items[2])
-        .replaceAll("/home/node/.o", home)
+        .replaceAll("/home/node/.aurotrone", home)
         .replaceAll("/config", config)
         .replaceAll("/tmp-volume", volume),
     ]);
@@ -66,7 +66,7 @@ it.skipIf(process.platform === "win32").each([null, "o.json", "AGENTS.md"])(
       expect(result.status).not.toBe(0);
     } else {
       expect(result.status).toBe(0);
-      expect(readFileSync(path.join(home, "o.json"), "utf8")).toBe("o.json");
+      expect(readFileSync(path.join(home, "aurotrone.json"), "utf8")).toBe("aurotrone.json");
       expect(readFileSync(path.join(home, "workspace", "AGENTS.md"), "utf8")).toBe("AGENTS.md");
     }
   },
@@ -107,39 +107,39 @@ it("keeps credentials secret-backed and state writable under the read-only gatew
     "AUROTRONE_GATEWAY_TOKEN",
   );
   expect(env("AUROTRONE_GATEWAY_TOKEN").getIn(["valueFrom", "secretKeyRef", "name"])).toBe(
-    "o-secrets",
+    "aurotrone-secrets",
   );
-  const home = named(gateway.get("volumeMounts"), "o-home");
-  expect(home.get("mountPath")).toBe("/home/node/.o");
+  const home = named(gateway.get("volumeMounts"), "aurotrone-home");
+  expect(home.get("mountPath")).toBe("/home/node/.aurotrone");
   expect(home.get("mountPath")).toBe(env("AUROTRONE_CONFIG_DIR").get("value"));
   expect(home.get("readOnly")).not.toBe(true);
   expect(env("HOME").get("value")).toBe("/home/node");
-  expect(env("XDG_CACHE_HOME").get("value")).toBe("/home/node/.o/.cache");
+  expect(env("XDG_CACHE_HOME").get("value")).toBe("/home/node/.aurotrone/.cache");
   const claim = read("pvc").getIn(["metadata", "name"]);
   expect(claim).toEqual(expect.any(String));
   expect(
-    named(pod.get("volumes"), "o-home").getIn(["persistentVolumeClaim", "claimName"]),
+    named(pod.get("volumes"), "aurotrone-home").getIn(["persistentVolumeClaim", "claimName"]),
   ).toBe(claim);
   const config = read("configmap");
   expect(config.getIn(["metadata", "name"])).toEqual(expect.any(String));
   expect(named(pod.get("volumes"), "config").getIn(["configMap", "name"])).toBe(
     config.getIn(["metadata", "name"]),
   );
-  expect(JSON.parse(String(config.getIn(["data", "o.json"])))).toMatchObject({
+  expect(JSON.parse(String(config.getIn(["data", "aurotrone.json"])))).toMatchObject({
     gateway: { mode: "local", port: 18789, auth: { mode: "token" } },
-    agents: { defaults: { workspace: "~/.o/workspace" } },
+    agents: { defaults: { workspace: "~/.aurotrone/workspace" } },
   });
 });
 
 it.skipIf(process.platform === "win32")(
   "admits workspaces through the initialized /tmp mount",
   () => {
-    const root = tempDirs.make("o-k8s-tmp-");
+    const root = tempDirs.make("aurotrone-k8s-tmp-");
     const volume = path.join(root, "volume");
     const home = path.join(root, "state");
     mkdirSync(volume);
     mkdirSync(path.join(home, "workspace"), { recursive: true });
-    writeFileSync(path.join(home, "o.json"), "{}");
+    writeFileSync(path.join(home, "aurotrone.json"), "{}");
     writeFileSync(path.join(home, "workspace", "AGENTS.md"), "fixture");
     chmodSync(volume, 0o2777);
     mkdirSync(path.join(volume, "aurotrone"), { mode: 0o700 });
@@ -158,7 +158,7 @@ it.skipIf(process.platform === "win32")(
     execFileSync("sh", [
       "-c",
       String(command.items[2])
-        .replaceAll("/home/node/.o", home)
+        .replaceAll("/home/node/.aurotrone", home)
         .replaceAll("/tmp-volume", volume),
     ]);
     const tmp = named(gateway.get("volumeMounts"), "tmp-volume");

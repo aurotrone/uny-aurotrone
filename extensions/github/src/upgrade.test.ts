@@ -1,13 +1,13 @@
 import {
   normalizePluginsConfig,
   resolveEffectiveEnableState,
-} from "o/plugin-sdk/plugin-config-runtime";
-import type { OConfig } from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/plugin-config-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import { describe, expect, it } from "vitest";
-import githubManifest from "../o.plugin.json" with { type: "json" };
+import githubManifest from "../aurotrone.plugin.json" with { type: "json" };
 import { collectGitHubUpgradeWarnings } from "./upgrade.js";
 
-function evaluate(config: OConfig) {
+function evaluate(config: AurotroneConfig) {
   const policy = normalizePluginsConfig(config.plugins);
   return {
     warnings: collectGitHubUpgradeWarnings(policy),
@@ -26,7 +26,7 @@ describe("GitHub preview upgrade policy", () => {
     expect(evaluate({})).toEqual({ warnings: [], activation: { enabled: true } });
   });
   it("explains recovery without expanding an existing allowlist", () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       plugins: { allow: ["telegram"], entries: { github: { enabled: true } } },
     };
     const before = structuredClone(config);

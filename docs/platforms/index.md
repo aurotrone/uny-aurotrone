@@ -58,8 +58,8 @@ Use one of these (all supported):
 
 The service target depends on OS:
 
-- macOS: LaunchAgent (`ai.o.gateway`, or `ai.aurotrone.<profile>` for a named profile)
-- Linux/WSL2: systemd user service (`o-gateway[-<profile>].service`)
+- macOS: LaunchAgent (`ai.aurotrone.gateway`, or `ai.aurotrone.<profile>` for a named profile)
+- Linux/WSL2: systemd user service (`aurotrone-gateway[-<profile>].service`)
 - Native Windows: Scheduled Task (`Aurotrone Gateway` or `Aurotrone Gateway (<profile>)`), with a per-user Startup-folder login item fallback if task creation is denied
 
 ## Related

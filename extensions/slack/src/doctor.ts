@@ -1,11 +1,11 @@
-import type { ChannelDoctorAdapter } from "o/plugin-sdk/channel-contract";
+import type { ChannelDoctorAdapter } from "aurotrone/plugin-sdk/channel-contract";
 import {
   buildMutableAllowEntryDetector,
   collectStandardAllowlistLists,
   createDangerousNameMatchingMutableAllowlistWarningCollector,
-} from "o/plugin-sdk/channel-policy";
-import type { GroupPolicy, OConfig } from "o/plugin-sdk/config-contracts";
-import { asObjectRecord } from "o/plugin-sdk/runtime-doctor-migrations";
+} from "aurotrone/plugin-sdk/channel-policy";
+import type { GroupPolicy, AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { asObjectRecord } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
 import { inspectSlackAccount } from "./account-inspect.js";
 import { listSlackAccountIds, mergeSlackAccountConfig } from "./accounts.js";
 import {
@@ -92,7 +92,7 @@ function looksLikeSlackChannelNameKey(channelKey: string): boolean {
   );
 }
 
-function collectSlackNameKeyedChannelWarnings({ cfg }: { cfg: OConfig }): string[] {
+function collectSlackNameKeyedChannelWarnings({ cfg }: { cfg: AurotroneConfig }): string[] {
   const warnings = new Set<string>();
   const slackCfg = asObjectRecord(asObjectRecord(cfg.channels)?.slack);
   const providerChannels = asObjectRecord(slackCfg?.channels);
@@ -179,7 +179,7 @@ function collectSlackNameKeyedChannelWarnings({ cfg }: { cfg: OConfig }): string
 }
 
 async function collectSlackUserIdentityWarnings(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
 }): Promise<string[]> {
   const warnings: string[] = [];

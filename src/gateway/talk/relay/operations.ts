@@ -583,7 +583,7 @@ export function prepareTalkRealtimeRelayAgentControl(
         type: "tool.progress",
         turnId,
         payload: {
-          name: "o_agent_control",
+          name: "aurotrone_agent_control",
           phase: finalResult.mode,
           result: finalResult,
         },

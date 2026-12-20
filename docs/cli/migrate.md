@@ -267,7 +267,7 @@ aurotrone doctor
 
 ## Plugin contract
 
-Migration sources are plugins. A plugin declares its provider ids in `o.plugin.json`:
+Migration sources are plugins. A plugin declares its provider ids in `aurotrone.plugin.json`:
 
 ```json
 {
@@ -279,7 +279,7 @@ Migration sources are plugins. A plugin declares its provider ids in `o.plugin.j
 
 At runtime the plugin calls `api.registerMigrationProvider(...)`. The provider implements `detect`, `plan`, and `apply`. Core owns CLI orchestration, backup policy, prompts, JSON output, and conflict preflight. Core passes the reviewed plan into `apply(ctx, plan)`, and providers may rebuild the plan only when that argument is absent for compatibility. Migration items may set `applyPhase: "after-promotion"` for external activation effects that onboarding must defer until staged local data is durably published. Those providers must declare `deferredApply: { retrySafe: true }` and make each deferred effect safe to replay after an interrupted process. Onboarding rejects undeclared deferred effects. An already-completed effect should return a non-mutating item with `deferredCompletion: true` so recovery can record it as complete. Standalone `aurotrone migrate` still applies the complete plan through its normal backup-backed flow.
 
-Provider plugins can use `o/plugin-sdk/migration` for item construction and summary counts, plus `o/plugin-sdk/migration-runtime` for conflict-aware file copies, archive-only report copies, cached config-runtime wrappers, and migration reports.
+Provider plugins can use `aurotrone/plugin-sdk/migration` for item construction and summary counts, plus `aurotrone/plugin-sdk/migration-runtime` for conflict-aware file copies, archive-only report copies, cached config-runtime wrappers, and migration reports.
 
 In JSON mode, an apply that finishes with item errors or conflicts writes one complete migration report and exits with code `1`. Inspect `summary` and `items` to identify partial results.
 

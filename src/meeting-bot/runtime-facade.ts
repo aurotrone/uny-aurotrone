@@ -139,7 +139,7 @@ export function createMeetingRuntimeFacade<
         speakViaTransport: async () => undefined,
         durableTranscripts: {
           config: params.fullConfig.transcripts,
-          oConfig: params.fullConfig,
+          aurotroneConfig: params.fullConfig,
           ...options.messages.durableTranscripts,
         },
       });

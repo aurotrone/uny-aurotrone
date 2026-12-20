@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { fetchWithSsrFGuard } from "../../api.js";
 import type { WebhookContext } from "../types.js";
@@ -227,7 +227,7 @@ describe("TelnyxProvider Media Streaming (PCMU)", () => {
 
     const body = JSON.parse(requireFetchRequest().init?.body as string) as Record<string, unknown>;
     expect(body).toMatchObject({
-      command_id: "o-answer-call-1",
+      command_id: "aurotrone-answer-call-1",
       stream_url: "wss://example.test/voice/stream/realtime/token-xyz",
       stream_codec: "PCMU",
       stream_bidirectional_target_legs: "self",

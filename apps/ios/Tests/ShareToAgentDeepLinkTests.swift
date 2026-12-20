@@ -1,10 +1,10 @@
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
 
 @Suite(.serialized) struct ShareToAgentDeepLinkTests {
     @Test func `build message ignores retired default instruction`() throws {
-        let defaults = try #require(UserDefaults(suiteName: OAppGroup.identifier))
+        let defaults = try #require(UserDefaults(suiteName: AurotroneAppGroup.identifier))
         let previous = defaults.object(forKey: "share.defaultInstruction")
         defaults.set("Use the stale saved instruction.", forKey: "share.defaultInstruction")
         defer {
@@ -25,7 +25,7 @@ import Testing
     }
 
     @Test func `app group identifier uses canonical open auro group`() {
-        #expect(OAppGroup.canonicalIdentifier == "group.ai.ofoundation.app.shared")
+        #expect(AurotroneAppGroup.canonicalIdentifier == "group.ai.aurotronefoundation.app.shared")
     }
 
     @Test func `build message includes shared fields`() throws {

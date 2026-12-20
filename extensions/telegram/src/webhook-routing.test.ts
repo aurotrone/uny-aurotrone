@@ -1,4 +1,4 @@
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
 import { describe, expect, it, vi } from "vitest";
 import { telegramReservedGatewayPaths } from "./test-support/webhook-fixtures.js";
 import { startTelegramWebhook } from "./webhook.js";

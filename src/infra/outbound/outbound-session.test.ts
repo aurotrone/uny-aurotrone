@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
 import { setActivePluginRegistry } from "../../plugins/runtime.js";
 import {
@@ -35,7 +35,7 @@ vi.mock("../../config/sessions/session-entry-read-runtime.js", () => ({
     mocks.loadSessionEntryReadOnly(params),
 }));
 
-const perChannelPeerCfg: OConfig = { session: { dmScope: "per-channel-peer" } };
+const perChannelPeerCfg: AurotroneConfig = { session: { dmScope: "per-channel-peer" } };
 type ResolveParams = Parameters<typeof resolveOutboundSessionRoute>[0];
 const resolveRoute = (params: Omit<ResolveParams, "cfg" | "agentId"> & Partial<ResolveParams>) =>
   resolveOutboundSessionRoute({ cfg: perChannelPeerCfg, agentId: "main", ...params });
@@ -159,7 +159,7 @@ describe("resolveOutboundSessionRoute", () => {
               session: { [scopeKey]: bindingScope },
             },
           ],
-        } as OConfig,
+        } as AurotroneConfig,
         channel: "bound-channel",
         target: id,
         plugin: routePlugin(
@@ -196,12 +196,12 @@ describe("resolveOutboundSessionRoute", () => {
     ["fallbackchat", "user:U123", undefined, "direct", "u123", "fallbackchat:U123", "user:U123"],
     ["guildchat", "456", "channel", "channel", "456", "guildchat:channel:456", "channel:456"],
     [
-      "o-weixin",
+      "aurotrone-weixin",
       "wxid_abc123@im.wechat",
       "user",
       "direct",
       "wxid_abc123@im.wechat",
-      "o-weixin:wxid_abc123@im.wechat",
+      "aurotrone-weixin:wxid_abc123@im.wechat",
       "user:wxid_abc123@im.wechat",
     ],
   ] as const)(
@@ -273,7 +273,7 @@ describe("ensureOutboundSessionEntry", () => {
 
   it("does not persist an identifier-only target as a group title", async () => {
     const route = await resolveRoute({
-      cfg: { session: { groupScope: "per-group" } } as OConfig,
+      cfg: { session: { groupScope: "per-group" } } as AurotroneConfig,
       channel: "telegram",
       plugin: telegramRoutePlugin,
       target: "-1001234567890:topic:42",

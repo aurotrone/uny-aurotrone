@@ -22,10 +22,10 @@ Running `aurotrone` with no subcommand routes based on config state:
 - Config exists but fails validation: starts classic onboarding, which reports the issues and directs you to `aurotrone doctor`.
 - Config exists and is valid: opens the normal agent TUI. A reachable
   configured Gateway whose default agent has a model goes directly to that UI
-  without onboarding or O. Use `/o` inside the TUI, or run
+  without onboarding or Aurotrone. Use `/aurotrone` inside the TUI, or run
   `aurotrone setup` directly, to reach Aurotrone later.
 
-Running `aurotrone setup` first live-tests the configured default model. A passing turn starts O. An interactive failure opens guided inference setup and hands off to Aurotrone after a candidate passes. Except for [local error explanations](#explain-an-error-without-a-model), one-shot, JSON, and other noninteractive requests fail with instructions to run [`aurotrone onboard`](/cli/onboard) when inference is unavailable. `aurotrone --help` and `aurotrone --version` keep their normal fast paths.
+Running `aurotrone setup` first live-tests the configured default model. A passing turn starts Aurotrone. An interactive failure opens guided inference setup and hands off to Aurotrone after a candidate passes. Except for [local error explanations](#explain-an-error-without-a-model), one-shot, JSON, and other noninteractive requests fail with instructions to run [`aurotrone onboard`](/cli/onboard) when inference is unavailable. `aurotrone --help` and `aurotrone --version` keep their normal fast paths.
 
 If inference plugin loading or owner verification fails, the error includes the underlying cause after applying Aurotrone's error redaction. One-shot text and JSON output retain that detail alongside onboarding guidance.
 
@@ -109,7 +109,7 @@ open search wizard
 import memory
 plugins list
 plugins search slack
-plugin install o-codex-app-server
+plugin install aurotrone-codex-app-server
 talk to work agent
 talk to agent for ~/path/to/work
 audit
@@ -139,7 +139,7 @@ follow the requesting run's effective [session permission policy](/gateway/permi
 Inferred and explicit Full Access apply permitted proposals automatically by
 default. Inference accounts for effective tool access and policy; settings for a
 disabled `exec` tool cannot grant authority. Configure
-[`tools.o.autoApproveChanges`](/gateway/config-tools/built-in-tools#tools.aurotrone)
+[`tools.aurotrone.autoApproveChanges`](/gateway/config-tools/built-in-tools#tools.aurotrone)
 globally or per agent: `false` requires human approval unless the operator selects Full access for this session;
 `true` grants standing delegated administration. That grant, or an explicit Full
 Access selection, can authorize changes that enable host code execution even when
@@ -188,7 +188,7 @@ are not automatically removed. Check `aurotrone agents list` before retrying fro
 an active run; an agent whose creation already completed is not removed when its
 requesting run ends.
 
-Doctor repairs are unavailable inside Aurotrone because they can rewrite the provider, authentication, or default-agent inference route powering the session. Exit Aurotrone and run `aurotrone doctor --fix` in a terminal. Read-only `doctor` remains available inside O.
+Doctor repairs are unavailable inside Aurotrone because they can rewrite the provider, authentication, or default-agent inference route powering the session. Exit Aurotrone and run `aurotrone doctor --fix` in a terminal. Read-only `doctor` remains available inside Aurotrone.
 
 New agents inherit the live-verified default inference route. The agent ids `aurotrone` and `crestodian` are reserved for the system agent and cannot be created as normal agents. The retired id remains blocked so an old config cannot claim it.
 
@@ -245,7 +245,7 @@ The host resolves approval and decline phrases from a fixed list, such as "yes",
 The Ask Aurotrone page can show recent applied system-agent operations, Doctor
 migrations, Settings and CLI config writes, manual edits to `aurotrone.json`,
 and role assignments. The config journal detects external edits while the
-Gateway is watching, during an O-owned write, or at the next startup
+Gateway is watching, during an Aurotrone-owned write, or at the next startup
 after an offline edit.
 
 A committed `users.setRole` change is listed as an operation with source
@@ -339,17 +339,17 @@ The macOS app skips this ladder entirely when it reaches a configured Gateway
 whose default agent already has a configured model; it opens the normal agent
 UI.
 For a fresh or incomplete Gateway, the app drives the inference ladder through
-the `o.setup.detect` and `o.setup.activate` Gateway methods:
+the `aurotrone.setup.detect` and `aurotrone.setup.activate` Gateway methods:
 detect lists every candidate backend it finds, activate live-tests one
 candidate (a real "reply with OK" completion), and only persists the model,
-credential, and provider/runtime state needed for that route after the test passes. Workspace and Gateway defaults remain for O. A failing candidate
+credential, and provider/runtime state needed for that route after the test passes. Workspace and Gateway defaults remain for Aurotrone. A failing candidate
 never changes config; the app automatically walks down the ladder and finally
 offers a manual key/token step populated from the Gateway's active
 text-inference provider plugins. The selected provider owns its starter model
 and config, and the credential is verified the same way before it is saved.
 While detection still probes local tools and services, the app and the Control
 UI list the provider sign-in and key/token choices that
-`o.setup.options` reads from config and plugin manifests, so you can
+`aurotrone.setup.options` reads from config and plugin manifests, so you can
 start one right away. Results that arrive later add detected candidates without
 moving focus, changing your selection, or interrupting a sign-in or test you
 already started.
@@ -434,11 +434,11 @@ talk to work agent
 switch to main agent
 ```
 
-`aurotrone tui`, `aurotrone chat`, and `aurotrone terminal` open the normal agent TUI directly; they do not start O. After switching into the normal TUI, `/o` returns to Aurotrone, optionally with a follow-up request:
+`aurotrone tui`, `aurotrone chat`, and `aurotrone terminal` open the normal agent TUI directly; they do not start Aurotrone. After switching into the normal TUI, `/aurotrone` returns to Aurotrone, optionally with a follow-up request:
 
 ```text
-/o
-/o restart gateway
+/aurotrone
+/aurotrone restart gateway
 ```
 
 ## Message rescue mode
@@ -449,14 +449,14 @@ This is an emergency command handler based on fixed rules, not the conversationa
 Aurotrone agent. It does not bootstrap a fresh setup or relax the inference
 gate for Aurotrone chat.
 
-Supported command: `/o <request>`. Rescue accepts the exact typed command grammar only — natural language is rejected with a hint, never guessed into an operation, and no model is ever consulted.
+Supported command: `/aurotrone <request>`. Rescue accepts the exact typed command grammar only — natural language is rejected with a hint, never guessed into an operation, and no model is ever consulted.
 
 ```text
-You, in a trusted owner DM: /o status
+You, in a trusted owner DM: /aurotrone status
 Aurotrone: Aurotrone rescue mode. Gateway reachable: no. Config valid: no.
-You: /o restart gateway
-Aurotrone: Plan: restart the Gateway. Reply /o yes to apply.
-You: /o yes
+You: /aurotrone restart gateway
+Aurotrone: Plan: restart the Gateway. Reply /aurotrone yes to apply.
+You: /aurotrone yes
 Aurotrone: Applied. Audit entry written.
 ```
 
@@ -464,7 +464,7 @@ Agent creation can also be queued locally or via rescue:
 
 ```text
 create agent work workspace ~/path/to/work model openai/gpt-6-astra
-/o create agent work workspace ~/path/to/work
+/aurotrone create agent work workspace ~/path/to/work
 ```
 
 Agent creation may name only the current live-verified default model. Omit the
@@ -503,7 +503,7 @@ Remote rescue is covered by the Docker lane:
 pnpm test:docker:system-agent-rescue
 ```
 
-An opt-in live channel command-surface smoke checks `/o status` plus a persistent approval roundtrip through the rescue handler:
+An opt-in live channel command-surface smoke checks `/aurotrone status` plus a persistent approval roundtrip through the rescue handler:
 
 ```bash
 pnpm test:live:system-agent-rescue-channel

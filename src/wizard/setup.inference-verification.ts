@@ -18,7 +18,7 @@ import type { OnboardOptions } from "../commands/onboard-types.js";
 import { applyImplicitAgentRosterDefaults } from "../config/implicit-agent-roster.js";
 import { materializeRuntimeConfig } from "../config/materialize.js";
 import { applyMergePatch, createMergePatch } from "../config/merge-patch.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withConsoleSubsystemsSuppressed } from "../logging/console.js";
 import type { RuntimeEnv } from "../runtime.js";
 import {
@@ -39,8 +39,8 @@ import { runSetupModelAuthStep, type SetupModelAuthCandidate } from "./setup.mod
 import { readSetupConfigAuthority } from "./setup.shared.js";
 
 export async function completeSetupModelAuth(params: {
-  config: OConfig;
-  baseConfig: OConfig;
+  config: AurotroneConfig;
+  baseConfig: AurotroneConfig;
   stagedCandidate?: SetupModelAuthCandidate;
   opts: OnboardOptions;
   prompter: WizardPrompter;
@@ -50,7 +50,7 @@ export async function completeSetupModelAuth(params: {
   importedInferenceVerified: boolean;
   configTarget: SetupInferenceConfigTarget;
   assertCurrent?: () => void;
-}): Promise<{ config: OConfig; verified: boolean; persisted: boolean }> {
+}): Promise<{ config: AurotroneConfig; verified: boolean; persisted: boolean }> {
   const { stagedCandidate, opts, baseConfig } = params;
   const replacementTarget = resolveOnboardingSetupTarget(baseConfig);
   let replacesCredential = false;
@@ -93,7 +93,7 @@ export async function completeSetupModelAuth(params: {
     if (!verification.verified && verification.attempted && stagedCandidate) {
       const inversePatch = createMergePatch(stagedCandidate.config, baseConfig);
       // SAFETY: The inverse patch comes from typed configs and restores their model/auth fields.
-      config = applyMergePatch(config, inversePatch) as OConfig;
+      config = applyMergePatch(config, inversePatch) as AurotroneConfig;
     } else if (!verification.verified && stagedCandidate) {
       await stagedCandidate.persistAuthProfiles();
     }
@@ -104,8 +104,8 @@ export async function completeSetupModelAuth(params: {
 }
 
 export async function offerLiveModelVerification(params: {
-  config: OConfig;
-  baseConfig?: OConfig;
+  config: AurotroneConfig;
+  baseConfig?: AurotroneConfig;
   initialCandidate?: SetupModelAuthCandidate;
   opts: OnboardOptions;
   prompter: WizardPrompter;
@@ -116,7 +116,7 @@ export async function offerLiveModelVerification(params: {
   required?: boolean;
   assertCurrent?: () => void;
 }): Promise<{
-  config: OConfig;
+  config: AurotroneConfig;
   attempted: boolean;
   persisted: boolean;
   verified: boolean;
@@ -131,7 +131,7 @@ export async function offerLiveModelVerification(params: {
             params.stateDir ? { ...process.env, AUROTRONE_STATE_DIR: params.stateDir } : undefined,
           )
         ).assertCurrent);
-  const requiresCandidateVerification = (config: OConfig) => {
+  const requiresCandidateVerification = (config: AurotroneConfig) => {
     const provider = resolveDefaultModelForAgent({ cfg: config })?.provider;
     return (
       params.opts.nonInteractive !== true &&
@@ -177,7 +177,7 @@ export async function offerLiveModelVerification(params: {
     let result: Awaited<ReturnType<typeof inference.verifySetupInferenceConfig>>;
     try {
       // SAFETY: Canonical roster migration preserves typed config; this runtime view is never persisted.
-      let config = applyImplicitAgentRosterDefaults(candidate.config) as OConfig;
+      let config = applyImplicitAgentRosterDefaults(candidate.config) as AurotroneConfig;
       const agentId = resolveAmbientOwnerAgentId(config);
       if (candidate.authProfiles.length > 0) {
         const { saveSetupCredential, selectSetupCredential } =
@@ -213,7 +213,7 @@ export async function offerLiveModelVerification(params: {
         );
         candidate.authProfiles = [];
         // SAFETY: Canonical roster migration preserves this typed config; this view is not persisted.
-        config = applyImplicitAgentRosterDefaults(candidate.config) as OConfig;
+        config = applyImplicitAgentRosterDefaults(candidate.config) as AurotroneConfig;
       }
       const profileId = splitTrailingAuthProfile(
         resolveAgentEffectiveModelPrimary(config, agentId) ?? "",
@@ -307,7 +307,7 @@ export async function offerLiveModelVerification(params: {
         return { config: params.config, attempted: true, persisted: false, verified: false };
       }
       const binding = verifiedBinding;
-      const revalidateCredential = async (config: OConfig) => {
+      const revalidateCredential = async (config: AurotroneConfig) => {
         if (!savedProfile?.credential.setup?.replacement || !binding) {
           return;
         }
@@ -346,7 +346,7 @@ export async function offerLiveModelVerification(params: {
         }
         await revalidateCredential(candidate.config);
       }
-      const projectRoute = (config: OConfig) =>
+      const projectRoute = (config: AurotroneConfig) =>
         projectInferenceRoute(materializeRuntimeConfig(config), undefined, {}, config);
       const config = await commitSetupInferenceActivation({
         config: candidate.config,

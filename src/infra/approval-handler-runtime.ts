@@ -3,7 +3,7 @@ import type {
   ChannelApprovalNativeAdapter,
   ChannelApprovalNativeAdapterAsync,
 } from "../channels/plugins/types.adapters.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { warnPluginSdkDeprecation } from "../plugins/sdk-deprecation.js";
 import { canChannelEnforcePluginReviewerPolicy } from "./approval-channel-policy-support.js";
@@ -233,7 +233,7 @@ export function createChannelApprovalNativeRuntimeAdapterAsync<
 type ChannelApprovalHandlerRuntimeSpec<TRequest extends ApprovalRequest> = {
   label: string;
   clientDisplayName: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   gatewayUrl?: string;
   eventKinds?: readonly ChannelApprovalKind[];
   channel?: string;
@@ -324,7 +324,7 @@ type ChannelApprovalHandlerAdapterAsync<
     "isConfigured" | "shouldHandle" | "nativeAdapter"
   > & {
     nativeAdapter?: ChannelApprovalNativeAdapter | ChannelApprovalNativeAdapterAsync | null;
-    getRequestConfig?: (request: ApprovalRequest) => OConfig;
+    getRequestConfig?: (request: ApprovalRequest) => AurotroneConfig;
     isConfigured: () => boolean | Promise<boolean>;
     shouldHandle: (request: TRequest) => boolean | Promise<boolean>;
   };
@@ -411,7 +411,7 @@ export async function createChannelApprovalHandlerFromCapability(params: {
   clientDisplayName: string;
   channel: string;
   channelLabel: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   gatewayUrl?: string;
   context?: unknown;

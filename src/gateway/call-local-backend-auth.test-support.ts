@@ -1,5 +1,5 @@
 import { expect, it, type Mock } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type { DeviceIdentity } from "../infra/device-identity.js";
 import type { DeviceAuthEntry } from "../shared/device-auth.js";
 import { GATEWAY_CLIENT_MODES, GATEWAY_CLIENT_NAMES } from "../utils/message-channel.js";
@@ -10,10 +10,10 @@ type DeviceAuthLookupMock = Mock<(...args: unknown[]) => DeviceAuthEntry | null>
 
 export function registerGatewayCallLocalBackendAuthTests(fixture: {
   callGateway: typeof CallGateway;
-  setGatewayConfig: (gateway: NonNullable<OConfig["gateway"]>) => void;
+  setGatewayConfig: (gateway: NonNullable<AurotroneConfig["gateway"]>) => void;
   setGatewayNetworkDefaults: () => void;
   setLocalLoopbackGatewayConfig: () => void;
-  getRuntimeConfig: () => OConfig;
+  getRuntimeConfig: () => AurotroneConfig;
   getClientOptions: () => GatewayClientOptions | null;
   getDeviceIdentity: () => DeviceIdentity;
   loadOrCreateDeviceIdentityMock: Mock;

@@ -9,7 +9,7 @@ import type { AnyChannelPlugin as ChannelPlugin } from "../channels/plugins/type
 import { createConfigIO, replaceConfigFile } from "../config/config.js";
 import { collectIncludePathsRecursive } from "../config/includes-scan.js";
 import { resolveConfigPath, resolveOAuthDir, resolveStateDir } from "../config/paths.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { hasErrnoCode } from "../infra/errno.js";
 import { runExec } from "../process/exec.js";
 import { listAgentStorePaths } from "./agent-store-paths.js";
@@ -225,7 +225,7 @@ async function applyPermissionFix(
 }
 
 async function applySecurityFixConfigMutations(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   stateDir: string;
   channelPlugins?: ChannelPlugin[];
@@ -276,7 +276,7 @@ async function collectSecurityPermissionTargets(params: {
   env: NodeJS.ProcessEnv;
   stateDir: string;
   configPath: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   includePaths?: readonly string[];
 }): Promise<SecurityPermissionTarget[]> {
   const targets: SecurityPermissionTarget[] = [

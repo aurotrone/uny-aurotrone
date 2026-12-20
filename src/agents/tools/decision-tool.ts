@@ -4,7 +4,7 @@ import { listAvailableManifestContractPlugins } from "../../plugins/manifest-con
 import { getPluginRegistryForContext } from "../../plugins/runtime/gateway-request-scope.js";
 import { resolveDecisionModelSetting } from "../decision-model-setting.js";
 import { splitTrailingAuthProfile } from "../model-ref-profile.js";
-import type { OToolsOptions } from "../o-tools.types.js";
+import type { AurotroneToolsOptions } from "../aurotrone-tools.types.js";
 import type { AnyAgentTool } from "./common.js";
 import {
   capabilityGuidance,
@@ -16,7 +16,7 @@ import { DecisionEvaluateInput, DecisionEvaluateOutput } from "./decision-tool-s
 
 export function createDecisionTool(
   agentId: string,
-  options?: Pick<OToolsOptions, "config" | "preparedModelRuntime">,
+  options?: Pick<AurotroneToolsOptions, "config" | "preparedModelRuntime">,
 ): AnyAgentTool | null {
   const config = options?.config ?? getRuntimeConfig();
   const selected = resolveDecisionModelSetting(config, agentId);

@@ -1,5 +1,5 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { formatErrorMessage } from "o/plugin-sdk/ssrf-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/ssrf-runtime";
 import type { DiscordVoiceIngressContext } from "./ingress.js";
 import type { DiscordVoiceAudioReceipt, DiscordVoiceSegmentOutcome } from "./recording-types.js";
 import type { VoiceRealtimeSpeakerTurn } from "./session.js";

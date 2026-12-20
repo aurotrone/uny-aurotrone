@@ -20,7 +20,7 @@ const writeLegacy = (profiles: unknown) =>
   fs.writeFile(path.join(agentDir, "auth.json"), JSON.stringify(profiles));
 
 beforeEach(async () => {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "o-auth-source-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-auth-source-"));
   const stateDir = path.join(root, "state");
   agentDir = path.join(root, "agent");
   await fs.mkdir(agentDir, { recursive: true });

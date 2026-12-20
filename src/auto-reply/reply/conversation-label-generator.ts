@@ -16,7 +16,7 @@ import {
   resolveAutomaticUtilityRuntimeOverride,
   resolveUtilityModelSelectionForAgent,
 } from "../../agents/utility-model.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createDedupeCache } from "../../infra/dedupe.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 
@@ -36,7 +36,7 @@ type ConversationLabelAttempt = {
 export type ConversationLabelParams = {
   userMessage: string;
   prompt: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId?: string;
   agentDir?: string;
   agentHarnessRuntimeOverride?: string;

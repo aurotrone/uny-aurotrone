@@ -1,8 +1,8 @@
 import type { APIAttachment, APIMessage, APIUser } from "discord-api-types/v10";
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { registerSessionBindingAdapter } from "o/plugin-sdk/conversation-runtime";
-import type { SessionBindingRecord } from "o/plugin-sdk/conversation-runtime";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { registerSessionBindingAdapter } from "aurotrone/plugin-sdk/conversation-runtime";
+import type { SessionBindingRecord } from "aurotrone/plugin-sdk/conversation-runtime";
 import { onTestFinished } from "vitest";
 import { ChannelType, Message, MessageType } from "../internal/discord.js";
 import { createInternalTestClient } from "../internal/test-builders.test-support.js";
@@ -10,11 +10,11 @@ import type { preflightDiscordMessage } from "./message-handler.preflight.js";
 import { createNoopThreadBindingManager, type ThreadBindingManager } from "./thread-bindings.js";
 type PreflightArgs = Parameters<typeof preflightDiscordMessage>[0];
 
-export type DiscordConfig = NonNullable<OConfig["channels"]>["discord"];
+export type DiscordConfig = NonNullable<AurotroneConfig["channels"]>["discord"];
 export type DiscordMessageEvent = import("./listeners.js").DiscordMessageEvent;
 export type DiscordClient = import("../internal/discord.js").Client;
 
-export const DEFAULT_PREFLIGHT_CFG: OConfig = {
+export const DEFAULT_PREFLIGHT_CFG: AurotroneConfig = {
   session: { mainKey: "main", scope: "per-sender" },
 };
 
@@ -121,8 +121,8 @@ export function createDiscordPreflightArgs(
     buildContext: buildChannelInboundEventContext,
     accountId: "default",
     token: "token",
-    runtime: {} as import("o/plugin-sdk/runtime-env").RuntimeEnv,
-    botUserId: params.botUserId ?? "o-bot",
+    runtime: {} as import("aurotrone/plugin-sdk/runtime-env").RuntimeEnv,
+    botUserId: params.botUserId ?? "aurotrone-bot",
     guildHistories: new Map(),
     historyLimit: 0,
     mediaMaxBytes: 1_000_000,

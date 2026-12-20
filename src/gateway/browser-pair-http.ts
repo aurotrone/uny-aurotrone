@@ -2,7 +2,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { formatCliCommand } from "../cli/command-format.js";
 import { normalizeProfileName } from "../cli/profile-utils.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   deriveDeviceIdFromPublicKey,
   normalizeDevicePublicKeyBase64Url,
@@ -19,7 +19,7 @@ import {
   formatBrowserPairCode,
   type BrowserPairAction,
 } from "../shared/browser-pair.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import {
   AUTH_RATE_LIMIT_SCOPE_BROWSER_PAIR,
   AUTH_RATE_LIMIT_SCOPE_BROWSER_PAIR_COLLECT,
@@ -89,7 +89,7 @@ export async function handleBrowserPairHttpRequest(params: {
   req: IncomingMessage;
   res: ServerResponse;
   action: BrowserPairAction;
-  config: OConfig;
+  config: AurotroneConfig;
   clientIp: string | undefined;
   rateLimiter?: AuthRateLimiter;
 }): Promise<boolean> {
@@ -133,7 +133,7 @@ export async function handleBrowserPairHttpRequest(params: {
         sendJson(res, 400, { error: "invalid_request" });
         return;
       }
-      const context = captureOStateWorkerContext();
+      const context = captureAurotroneStateWorkerContext();
       if (action === "start") {
         if (params.config.gateway?.roles?.default) {
           sendJson(res, 409, {

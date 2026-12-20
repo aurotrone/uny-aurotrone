@@ -81,7 +81,7 @@ const RESPONSE_CASES: ResponseCase[] = [
   },
   {
     path: "/root-disappeared",
-    root: { kind: "resolved", path: "/o-test/missing-control-ui-root" },
+    root: { kind: "resolved", path: "/aurotrone-test/missing-control-ui-root" },
     body: "Web app assets not found. Build them with `pnpm ui:build` (auto-installs UI deps), or run `pnpm ui:dev` during development.",
   },
 ];

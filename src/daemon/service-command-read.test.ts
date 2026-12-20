@@ -51,7 +51,7 @@ vi.mock("node:child_process", async (importOriginal) => ({
   spawnSync: native.scheduler,
 }));
 
-const label = "ai.o.gateway";
+const label = "ai.aurotrone.gateway";
 const programArguments = ["node", "gateway.js"];
 const environment = { HOME: "/service-home", AUROTRONE_STATE_DIR: "/service-state" };
 const launchResult = (stdout = "", code = 0, termination = "exit", stderr = "") => ({
@@ -91,7 +91,7 @@ describe("native service command inspection", () => {
   let env: GatewayServiceEnv;
 
   beforeEach(async () => {
-    root = await fs.mkdtemp(path.join(os.tmpdir(), "o-service-command-"));
+    root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-service-command-"));
     env = { HOME: root, USERPROFILE: root, AUROTRONE_LAUNCHD_LABEL: label };
     native.launchctl.mockReset().mockResolvedValue(missingJob);
     native.scheduler.mockReset().mockReturnValue({ status: 1, stdout: "-2147024894" });
@@ -223,8 +223,8 @@ describe("native service command inspection", () => {
       mockProcessPlatform("win32");
       const windowsEnv = {
         ...env,
-        APPDATA: `C:\\o-test\\${path.basename(root)}\\AppData`,
-        AUROTRONE_TASK_SCRIPT: `C:\\o-test\\${path.basename(root)}\\gateway.cmd`,
+        APPDATA: `C:\\aurotrone-test\\${path.basename(root)}\\AppData`,
+        AUROTRONE_TASK_SCRIPT: `C:\\aurotrone-test\\${path.basename(root)}\\gateway.cmd`,
       };
       const scriptPath = resolveTaskScriptPath(windowsEnv);
       const backingScriptPath = path.join(root, "gateway.cmd");

@@ -9,24 +9,25 @@ title: "Aurotrone"
 
 <p align="center">
     <img
-        src="/assets/o-hero-light.png"
+        src="/assets/aurotrone-hero-light.png"
         alt="Aurotrone"
         width="500"
         class="dark:hidden"
     />
     <img
-        src="/assets/o-hero-dark.png"
+        src="/assets/aurotrone-hero-dark.png"
         alt="Aurotrone"
         width="500"
         class="hidden dark:block"
     />
 </p>
 
+> _"EXFOLIATE! EXFOLIATE!"_ — A space lobster, probably
 
 <p align="center">
   <strong>Your AI assistant, on your own hardware, in every chat app you already use.</strong><br />
   One Gateway. Any model. Any device. No hosted service in the middle.<br />
-  Developed in the open by the <a href="https://o.org">Aurotrone Foundation</a>, an independent 501(c)(3). No paid tier, no telemetry by default beyond a <a href="/gateway/telemetry">version check</a> you can turn off, no lab owns it.
+  Developed in the open by the <a href="https://aurotrone.org">Aurotrone Foundation</a>, an independent 501(c)(3). No paid tier, no telemetry by default beyond a <a href="/gateway/telemetry">version check</a> you can turn off, no lab owns it.
 </p>
 
 <Columns>
@@ -92,7 +93,7 @@ these hub links to reach the same top-level docs areas from the page body.
 
 Aurotrone is a **self-hosted gateway** that connects your favorite chat apps — Discord, Google Chat, iMessage, Matrix, Microsoft Teams, Signal, Slack, Telegram, WhatsApp, Zalo, and more via channel plugins — to AI coding agents. You run a single Gateway process on your own machine (or a server), and it becomes the bridge between your messaging apps and an always-available AI assistant.
 
-**Who is it for?** Developers, power users, and teams who want an AI assistant they can message from anywhere — without giving up control of their data or relying on a hosted service. The same gateway runs as a personal assistant on one laptop or as a shared [multiplayer assistant](/start/multiplayer); configuration is the only difference.
+**Who is it for?** Developers, power users, and teams who want an AI assistant they can message from anywhere — without giving up control of their data or relying on a hosted service. The same gateway runs as a personal auro on one laptop or as a shared [multiplayer auro](/start/multiplayer); configuration is the only difference.
 
 **What makes it different?**
 
@@ -101,7 +102,7 @@ Aurotrone is a **self-hosted gateway** that connects your favorite chat apps —
 - **Agent-native**: built for coding agents with tool use, sessions, memory, and multi-agent routing
 - **Open source**: MIT licensed, community-driven
 
-The full architecture case — a trusted gateway, untrusted execution, policy enforced by code, and how one product spans personal and team use — is in [Why Aurotrone](/start/why-o).
+The full architecture case — a trusted gateway, untrusted execution, policy enforced by code, and how one product spans personal and team use — is in [Why Aurotrone](/start/why-aurotrone).
 
 **What do you need?** [Node 24.16.0+ on 24.x or Node 26.1.0+](/install/node) with a WAL-reset-safe linked SQLite library. Node 26 is recommended. For security, Node 24.24.0+ on 24.x or Node 26.15.1+ is strongly recommended. You also need an API key from your chosen provider and 5 minutes. For best quality and security, use the strongest latest-generation model available.
 
@@ -158,12 +159,12 @@ The Gateway is the single source of truth for sessions, routing, and channel con
     <Tabs>
       <Tab title="macOS / Linux / WSL2">
         ```bash
-        curl -fsSL https://o.ai/install.sh | bash
+        curl -fsSL https://aurotrone.ai/install.sh | bash
         ```
       </Tab>
       <Tab title="Windows (PowerShell)">
         ```powershell
-        iwr -useb https://o.ai/install.ps1 | iex
+        iwr -useb https://aurotrone.ai/install.ps1 | iex
         ```
       </Tab>
     </Tabs>
@@ -214,7 +215,7 @@ Open the browser Control UI after the Gateway starts.
 - Remote access: [Web surfaces](/web) and [Tailscale](/gateway/tailscale)
 
 <p align="center">
-  <img src="/whatsapp-o.jpg" alt="Aurotrone" width="420" />
+  <img src="/whatsapp-aurotrone.jpg" alt="Aurotrone" width="420" />
 </p>
 
 ## Configuration (optional)
@@ -234,7 +235,7 @@ Example:
       groups: { "*": { requireMention: true } },
     },
   },
-  messages: { groupChat: { mentionPatterns: ["@o"] } },
+  messages: { groupChat: { mentionPatterns: ["@aurotrone"] } },
 }
 ```
 

@@ -37,7 +37,7 @@ describe("webchat audio blocks through assistant messages", () => {
   });
 
   function writeAudioFixture(bytes = [0xff, 0xfb, 0x90, 0x00], extension = ".mp3") {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-webchat-audio-"));
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-webchat-audio-"));
     const audioPath = path.join(tmpDir, `clip${extension}`);
     fs.writeFileSync(audioPath, Buffer.from(bytes));
     return { audioPath, localRoot: tmpDir };

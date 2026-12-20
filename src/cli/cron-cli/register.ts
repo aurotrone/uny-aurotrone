@@ -33,7 +33,7 @@ export function registerCronCli(program: Command) {
     .addHelpText(
       "after",
       () =>
-        `\n${theme.muted("Docs:")} ${formatDocsLink("/cli/cron", "docs.o.ai/cli/cron")}\n${theme.muted("Upgrade tip:")} run \`aurotrone doctor --fix\` to normalize legacy automation storage.\n`,
+        `\n${theme.muted("Docs:")} ${formatDocsLink("/cli/cron", "docs.aurotrone.ai/cli/cron")}\n${theme.muted("Upgrade tip:")} run \`aurotrone doctor --fix\` to normalize legacy automation storage.\n`,
     );
 
   addGatewayClientOptions(cron);

@@ -1,7 +1,7 @@
 import type { Mock } from "vitest";
 import "../test-utils/prepare-compiled-subprocesses.js";
 import { vi } from "vitest";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { createTestConfigSnapshot } from "./test-runtime-config-helpers.js";
 
 type UnknownMock = Mock<(...args: unknown[]) => unknown>;
@@ -11,14 +11,14 @@ type ReadConfigSnapshot =
 
 type StatusScanSharedMocks = {
   resolveConfigPath: ResolveConfigPathMock;
-  resolveGatewayPort: Mock<(cfg?: OConfig) => number>;
+  resolveGatewayPort: Mock<(cfg?: AurotroneConfig) => number>;
   hasConfiguredChannels: UnknownMock;
   hasConfiguredChannelsForReadOnlyScopeAsync: UnknownMock;
   readConfigFileSnapshotWithPluginMetadata: Mock<ReadConfigSnapshot>;
   resolveCommandSecretRefsViaGateway: UnknownMock;
   getUpdateCheckResult: UnknownMock;
   getAgentLocalStatuses: Mock<
-    (cfg: OConfig) => Promise<{ defaultId: string | null; agents: unknown[] }>
+    (cfg: AurotroneConfig) => Promise<{ defaultId: string | null; agents: unknown[] }>
   >;
   getStatusSummary: UnknownMock;
   getMemorySearchManager: UnknownMock;
@@ -32,8 +32,8 @@ type StatusScanSharedMocks = {
 
 export function createStatusScanSharedMocks(configPathLabel: string): StatusScanSharedMocks {
   return {
-    resolveConfigPath: vi.fn(() => `/tmp/o-${configPathLabel}-missing-${process.pid}.json`),
-    resolveGatewayPort: vi.fn((cfg?: OConfig) => cfg?.gateway?.port ?? 18789),
+    resolveConfigPath: vi.fn(() => `/tmp/aurotrone-${configPathLabel}-missing-${process.pid}.json`),
+    resolveGatewayPort: vi.fn((cfg?: AurotroneConfig) => cfg?.gateway?.port ?? 18789),
     hasConfiguredChannels: vi.fn(),
     hasConfiguredChannelsForReadOnlyScopeAsync: vi.fn(),
     readConfigFileSnapshotWithPluginMetadata: vi.fn<ReadConfigSnapshot>(),
@@ -146,7 +146,7 @@ function createStatusAgentLocalModuleMock(
   mocks: Pick<StatusScanSharedMocks, "getAgentLocalStatuses">,
 ): {
   collectStatusLocalSnapshot: (
-    cfg: OConfig,
+    cfg: AurotroneConfig,
   ) => Promise<{ defaultId: string | null; publish: () => unknown; sessionStores: undefined }>;
 } {
   return {
@@ -211,12 +211,12 @@ export async function loadStatusScanModuleForTest(
   // mock-isolation: Status scans drive channel presence from the test mocks, not saved plugin state.
   vi.doMock("../plugins/channel-plugin-ids.js", () => ({
     hasConfiguredChannelsForReadOnlyScopeAsync: async (params: {
-      config: OConfig;
+      config: AurotroneConfig;
       env?: NodeJS.ProcessEnv;
       includePersistedAuthState?: boolean;
     }) => mocks.hasConfiguredChannelsForReadOnlyScopeAsync(params),
     listConfiguredChannelIdsForReadOnlyScope: (params: {
-      config: OConfig;
+      config: AurotroneConfig;
       env?: NodeJS.ProcessEnv;
       includePersistedAuthState?: boolean;
     }) =>
@@ -304,14 +304,14 @@ export async function loadStatusScanModuleForTest(
   return await import("./status.scan.js");
 }
 
-export function createStatusScanConfig<T extends object = OConfig>(
+export function createStatusScanConfig<T extends object = AurotroneConfig>(
   overrides: T = {} as T,
-): OConfig & T {
+): AurotroneConfig & T {
   return {
     session: {},
     gateway: {},
     ...overrides,
-  } as OConfig & T;
+  } as AurotroneConfig & T;
 }
 
 export function createStatusSummary(
@@ -366,7 +366,7 @@ function createStatusGatewayProbeFailure() {
   };
 }
 
-export function createStatusMemorySearchConfig(): OConfig {
+export function createStatusMemorySearchConfig(): AurotroneConfig {
   return createStatusScanConfig({
     memory: {
       search: {
@@ -392,8 +392,8 @@ export function applyStatusScanDefaults(
   mocks: StatusScanSharedMocks,
   options: {
     hasConfiguredChannels?: boolean;
-    sourceConfig?: OConfig;
-    resolvedConfig?: OConfig;
+    sourceConfig?: AurotroneConfig;
+    resolvedConfig?: AurotroneConfig;
     summary?: ReturnType<typeof createStatusSummary>;
     memoryManager?: ReturnType<typeof createStatusMemorySearchManager>;
   } = {},
@@ -404,7 +404,7 @@ export function applyStatusScanDefaults(
   mocks.hasConfiguredChannels.mockReturnValue(options.hasConfiguredChannels ?? false);
   mocks.hasConfiguredChannelsForReadOnlyScopeAsync.mockImplementation((rawParams: unknown) => {
     const params = rawParams as {
-      config: OConfig;
+      config: AurotroneConfig;
       env?: NodeJS.ProcessEnv;
       includePersistedAuthState?: boolean;
     };

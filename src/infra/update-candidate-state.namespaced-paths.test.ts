@@ -3,12 +3,12 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it } from "vitest";
-import { closeOStateDatabaseByPath } from "../state/o-state-db-cache.js";
-import { readStateSchemaContentVersion } from "../state/o-state-db-schema-version.js";
+import { closeAurotroneStateDatabaseByPath } from "../state/aurotrone-state-db-cache.js";
+import { readStateSchemaContentVersion } from "../state/aurotrone-state-db-schema-version.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { CLIENT_CREDENTIAL_SCHEMA_VERSION } from "./client-credential-schema.js";
 import { openNodeSqliteDatabase } from "./node-sqlite.js";
 import { readSqliteUserVersion } from "./sqlite-user-version.js";
@@ -21,7 +21,7 @@ beforeEach(async () => {
   root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "candidate-state-paths-")));
 });
 afterEach(async () => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   await fs.rm(root, { recursive: true, force: true });
 });
 
@@ -38,7 +38,7 @@ async function createDatabase(file: string): Promise<void> {
 }
 
 function registerDatabases(stateDir: string, registrations: [string, string][]): void {
-  const registry = openOStateDatabase({ env: { AUROTRONE_STATE_DIR: stateDir } }).db;
+  const registry = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: stateDir } }).db;
   try {
     const insert = registry.prepare(
       "INSERT INTO agent_databases (agent_id, path, schema_version, last_seen_at) VALUES (?, ?, 3, 0)",
@@ -47,12 +47,12 @@ function registerDatabases(stateDir: string, registrations: [string, string][]):
       insert.run(...registration);
     }
   } finally {
-    closeOStateDatabaseByPath(path.join(stateDir, "state", "o.sqlite"));
+    closeAurotroneStateDatabaseByPath(path.join(stateDir, "state", "aurotrone.sqlite"));
   }
 }
 
 function readRegisteredPath(stateDir: string, agentId: string): string {
-  const registry = openNodeSqliteDatabase(path.join(stateDir, "state", "o.sqlite"));
+  const registry = openNodeSqliteDatabase(path.join(stateDir, "state", "aurotrone.sqlite"));
   try {
     const row = registry
       .prepare("SELECT path FROM agent_databases WHERE agent_id = ?")
@@ -89,7 +89,7 @@ it.skipIf(process.platform !== "win32")(
   async () => {
     const source = path.join(root, "source");
     const target = path.join(root, "copy");
-    const external = path.join(root, "external", "o-agent.sqlite");
+    const external = path.join(root, "external", "aurotrone-agent.sqlite");
     await createDatabase(external);
     const namespacedExternal = `\\\\?\\${external}`;
     registerDatabases(source, [["external", namespacedExternal]]);
@@ -110,10 +110,10 @@ it.skipIf(process.platform !== "win32")(
   async () => {
     const source = path.join(root, "source");
     const target = path.join(root, "copy");
-    const canonical = path.join(source, "agents", "main", "agent", "o-agent.sqlite");
+    const canonical = path.join(source, "agents", "main", "agent", "aurotrone-agent.sqlite");
     await createDatabase(canonical);
     const noncanonical =
-      source + path.sep + ["agents", "main", ".", "agent", "o-agent.sqlite"].join(path.sep);
+      source + path.sep + ["agents", "main", ".", "agent", "aurotrone-agent.sqlite"].join(path.sep);
     registerDatabases(source, [["main", noncanonical]]);
     await runSnapshotWorker({
       stateDir: source,
@@ -133,10 +133,10 @@ it.skipIf(process.platform !== "win32")(
     const plainState = path.join(root, "source");
     const namespacedState = `\\\\?\\${plainState}`;
     const target = path.join(root, "copy");
-    const canonical = path.join(plainState, "agents", "main", "agent", "o-agent.sqlite");
+    const canonical = path.join(plainState, "agents", "main", "agent", "aurotrone-agent.sqlite");
     await createDatabase(canonical);
     registerDatabases(plainState, [
-      ["main", path.join("agents", "main", "agent", "o-agent.sqlite")],
+      ["main", path.join("agents", "main", "agent", "aurotrone-agent.sqlite")],
     ]);
     const inspected = await readUpdateStateSchemaVersions({
       stateDir: namespacedState,
@@ -145,7 +145,7 @@ it.skipIf(process.platform !== "win32")(
     const namespacedDb =
       namespacedState +
       path.sep +
-      ["agents", "main", "agent", "o-agent.sqlite"].join(path.sep);
+      ["agents", "main", "agent", "aurotrone-agent.sqlite"].join(path.sep);
     expect(inspected.map((entry) => entry.path)).toContain(namespacedDb);
     expect(inspected.map((entry) => entry.path)).not.toContain(canonical);
     const versions = await runSnapshotWorker({
@@ -165,12 +165,12 @@ it.skipIf(process.platform !== "win32")(
   async () => {
     const source = path.join(root, "source");
     const target = path.join(root, "copy");
-    const canonical = path.join(source, "agents", "main", "agent", "o-agent.sqlite");
+    const canonical = path.join(source, "agents", "main", "agent", "aurotrone-agent.sqlite");
     await createDatabase(canonical);
     const namespaced = `\\\\?\\${canonical}`;
-    const shared = path.join(source, "state", "o.sqlite");
+    const shared = path.join(source, "state", "aurotrone.sqlite");
     registerDatabases(source, [
-      ["main", path.join("agents", "main", "agent", "o-agent.sqlite")],
+      ["main", path.join("agents", "main", "agent", "aurotrone-agent.sqlite")],
       ["main", namespaced],
     ]);
     const sharedDb = openNodeSqliteDatabase(shared, { readOnly: true });
@@ -215,7 +215,7 @@ it.skipIf(process.platform !== "win32")(
     expect(versions).toEqual(inspected);
     const rebound = readRegisteredPath(target, "main");
     expect(path.isAbsolute(rebound)).toBe(false);
-    expect(rebound.split(/[\\/]/)).toEqual(["agents", "main", "agent", "o-agent.sqlite"]);
+    expect(rebound.split(/[\\/]/)).toEqual(["agents", "main", "agent", "aurotrone-agent.sqlite"]);
     expectPreservedEvidence(path.join(target, rebound));
   },
 );

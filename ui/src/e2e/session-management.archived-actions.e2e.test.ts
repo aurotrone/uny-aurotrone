@@ -146,7 +146,7 @@ suite.define(() => {
           role,
           content: index === 0 ? messageText : "Action proof response.",
           timestamp: baseTime + index,
-          __o: { id: `archive-action-${role}`, seq: index + 1 },
+          __aurotrone: { id: `archive-action-${role}`, seq: index + 1 },
         })),
         mainSessionKey: "agent:main:main",
         methodResponses: {
@@ -162,7 +162,7 @@ suite.define(() => {
       });
 
       await page.goto(support.controlUiSessionUrl(suite.server.baseUrl, sessionKey));
-      const activePane = page.locator("o-chat-pane.chat-pane-cache__pane--active");
+      const activePane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active");
       const transcript = activePane.locator(".chat-thread");
       const userBubble = activePane.locator(".chat-group.user .chat-bubble", {
         hasText: messageText,
@@ -307,7 +307,7 @@ suite.define(() => {
       });
 
       await page.goto(`${suite.server.baseUrl}chat?session=${encodeURIComponent(archived.key)}`);
-      const activePane = page.locator("o-chat-pane.chat-pane-cache__pane--active");
+      const activePane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active");
 
       const selectedRow = ui.sessionRows(page)(archived.key);
       await ui.visible(selectedRow, 10_000);

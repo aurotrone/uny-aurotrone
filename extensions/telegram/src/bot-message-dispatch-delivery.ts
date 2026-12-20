@@ -1,7 +1,7 @@
 import {
   getGroupThreadDeliverySession,
   isChannelPartialDeliveryError,
-} from "o/plugin-sdk/channel-inbound";
+} from "aurotrone/plugin-sdk/channel-inbound";
 import {
   createStructuredOutboundPayloadPlan,
   deliverStructuredInboundReplyWithMessageSendContext,
@@ -10,17 +10,17 @@ import {
   resolveTranscriptBackedChannelFinalText,
   selectLongerFinalText,
   type LivePreviewDeliveryResult,
-} from "o/plugin-sdk/channel-outbound";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { getAgentScopedMediaLocalRoots } from "o/plugin-sdk/media-runtime";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { getAgentScopedMediaLocalRoots } from "aurotrone/plugin-sdk/media-runtime";
 import {
   copyReplyPayloadMetadata,
   hasReplyPayloadFinalDeliveryCapture,
   type ReplyPayload,
-} from "o/plugin-sdk/reply-payload";
-import { isSingleUseReplyToMode } from "o/plugin-sdk/reply-reference";
-import { logVerbose } from "o/plugin-sdk/runtime-env";
-import { loadWebMedia } from "o/plugin-sdk/web-media";
+} from "aurotrone/plugin-sdk/reply-payload";
+import { isSingleUseReplyToMode } from "aurotrone/plugin-sdk/reply-reference";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+import { loadWebMedia } from "aurotrone/plugin-sdk/web-media";
 import {
   resetLaneState,
   rotateAnswerLaneAfterQueuedBlocksSettle,
@@ -91,7 +91,7 @@ function resolvePromptContextSource(
   ...payloads: ReplyPayload[]
 ): TelegramPromptContextSource | undefined {
   const finalPayload = final
-    ? projectPayloadForDelivery(turn, { text: final.text }, final.oDelivery)
+    ? projectPayloadForDelivery(turn, { text: final.text }, final.aurotroneDelivery)
     : undefined;
   const finalSignature = finalPayload ? promptContextDeliverySignature(finalPayload) : undefined;
   if (!final?.messageId || !finalSignature) {
@@ -411,7 +411,7 @@ function recoverFinalPayload(
   const projected = projectPayloadForDelivery(
     turn,
     applyTextToPayload(payload, text),
-    final?.oDelivery,
+    final?.aurotroneDelivery,
   );
   return projected
     ? copyTelegramDroppedControlFallback(

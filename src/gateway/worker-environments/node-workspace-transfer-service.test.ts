@@ -266,7 +266,7 @@ describe("node workspace transfer service", () => {
         isAuthorized: () => true,
       });
       const httpOrigin = gatewayUrl.replace(/^ws/u, "http");
-      const manifestPath = `/__o__/worker-transfer/v1/environments/environment-1/snapshots/${prepared.snapshot.manifestRef.slice(7)}/manifest`;
+      const manifestPath = `/__aurotrone__/worker-transfer/v1/environments/environment-1/snapshots/${prepared.snapshot.manifestRef.slice(7)}/manifest`;
       const crossEnvironment = await fetch(
         `${httpOrigin}${manifestPath.replace("environment-1", "environment-2")}`,
         { headers: { authorization: `Bearer ${prepared.token}` } },
@@ -289,7 +289,7 @@ describe("node workspace transfer service", () => {
         environmentId: "environment-1",
         sessionId: "session-1",
         generation: 2,
-        argv: ["o-internal-workspace-transfer"],
+        argv: ["aurotrone-internal-workspace-transfer"],
         transfer: {
           direction: "download",
           token: prepared.token,
@@ -403,7 +403,7 @@ describe("node workspace transfer service", () => {
             environmentId: "environment-1",
             sessionId: "session-1",
             generation: 2,
-            argv: ["o-internal-workspace-transfer"],
+            argv: ["aurotrone-internal-workspace-transfer"],
             transfer: {
               direction: "upload",
               token,
@@ -431,7 +431,7 @@ describe("node workspace transfer service", () => {
         persistenceRetry.release();
       }
       await upload;
-      const reconciliationUrl = `${httpOrigin}/__o__/worker-transfer/v1/environments/environment-1/reconciliations/${prepared.snapshot.manifestRef.slice(7)}`;
+      const reconciliationUrl = `${httpOrigin}/__aurotrone__/worker-transfer/v1/environments/environment-1/reconciliations/${prepared.snapshot.manifestRef.slice(7)}`;
       const replay = await fetch(reconciliationUrl, {
         method: "POST",
         headers: { authorization: `Bearer ${uploadToken}`, "content-length": "0" },

@@ -14,21 +14,21 @@ process.env.AUROTRONE_STATE_DIR = fixtureRoot;
 process.env.AUROTRONE_CONFIG_PATH = path.join(fixtureRoot, "aurotrone.json");
 if (
   JSON.parse(fs.readFileSync(path.join(fixtureRoot, "team-shape-summary.json"), "utf8")).format !==
-  "o-team-shape-v1"
+  "aurotrone-team-shape-v1"
 ) {
   throw new Error("Only an offline synthetic team-shape fixture is accepted");
 }
 const load = (relative: string) => import(pathToFileURL(path.join(sourceRoot, relative)).href);
-const { openOStateDatabase, closeOStateDatabaseAsync } = (await load(
-  "src/state/o-state-db.ts",
-)) as typeof import("../../src/state/o-state-db.js");
+const { openAurotroneStateDatabase, closeAurotroneStateDatabaseAsync } = (await load(
+  "src/state/aurotrone-state-db.ts",
+)) as typeof import("../../src/state/aurotrone-state-db.js");
 const { gatewayBootOperations } = (await load(
   "src/infra/gateway-boot-lifecycle.worker.ts",
 )) as typeof import("../../src/infra/gateway-boot-lifecycle.worker.js");
 const { deleteConfigMachineState } = (await load(
   "src/state/config-machine-state-write.ts",
 )) as typeof import("../../src/state/config-machine-state-write.js");
-const database = openOStateDatabase({ env: process.env });
+const database = openAurotroneStateDatabase({ env: process.env });
 const context = {
   open: () => database,
   stateOptions: () => ({ env: process.env, path: database.path }),
@@ -144,7 +144,7 @@ syncBuiltinESMExports();
 const historyRow = database.db
   .prepare("SELECT value_json FROM config_machine_state WHERE state_key='gateway.crashes'")
   .get();
-await closeOStateDatabaseAsync();
+await closeAurotroneStateDatabaseAsync();
 fs.writeFileSync(
   output,
   JSON.stringify(

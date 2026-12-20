@@ -1,5 +1,5 @@
-import { ensureRecord } from "o/plugin-sdk/collection-input-runtime";
-import type { WebFetchProviderPlugin } from "o/plugin-sdk/provider-web-fetch-contract";
+import { ensureRecord } from "aurotrone/plugin-sdk/collection-input-runtime";
+import type { WebFetchProviderPlugin } from "aurotrone/plugin-sdk/provider-web-fetch-contract";
 
 export const FIRECRAWL_WEB_FETCH_PROVIDER_SHARED = {
   id: "firecrawl",

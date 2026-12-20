@@ -27,8 +27,8 @@ const BADGE = {
   error: { text: "!", color: "#B91C1C" },
 };
 const RELAY_ENSURE_MIN_INTERVAL_MS = 60_000;
-const RELAY_WATCHDOG_ALARM = "o-relay-watchdog";
-const RELAY_OPENING_DEADLINE_ALARM = "o-relay-opening-deadline";
+const RELAY_WATCHDOG_ALARM = "aurotrone-relay-watchdog";
+const RELAY_OPENING_DEADLINE_ALARM = "aurotrone-relay-opening-deadline";
 const RELAY_AUTH_TIMEOUT_MS = 10_000;
 
 /** @type {WebSocket|null} */
@@ -146,7 +146,7 @@ async function focusWindowForTab(tab) {
   }
 }
 
-async function removeTabFromOGroup(tabId) {
+async function removeTabFromAurotroneGroup(tabId) {
   try {
     await chrome.tabs.ungroup([tabId]);
   } catch {}
@@ -548,8 +548,8 @@ const handlePopupMessage = createPopupMessageHandler({
   connectRelay,
   setBadge,
   detachDebugger,
-  removeTabFromOGroup,
-  addTabToOGroup: (tabId) => tabAccessPolicy.addTabToGroup(tabId),
+  removeTabFromAurotroneGroup,
+  addTabToAurotroneGroup: (tabId) => tabAccessPolicy.addTabToGroup(tabId),
   scheduleTabsSync,
   pauseTab,
 });
@@ -568,7 +568,7 @@ registerTabAccessEvents({
   scheduleTabsSync,
   detachDebugger,
   pauseTab,
-  removeTabFromOGroup,
+  removeTabFromAurotroneGroup,
   runAccessMutation,
 });
 

@@ -60,7 +60,7 @@ it("refreshes an open defaults dialog without replacing its focused folder contr
       "Testvorgaben für „Example“",
     );
     expect(mode()?.getAttribute("aria-label")).toBe("Umgebung: Aktueller Checkout");
-    expect(document.body.querySelector("o-modal-dialog")).toBe(modal);
+    expect(document.body.querySelector("aurotrone-modal-dialog")).toBe(modal);
     expect(document.activeElement).toBe(folder);
   });
   modal

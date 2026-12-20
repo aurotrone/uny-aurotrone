@@ -93,7 +93,7 @@ suite.define(() => {
         await cold.press("Tab");
         await cold.pressSequentially("@Al");
         heldModule.release();
-        const palette = page.locator("o-command-palette");
+        const palette = page.locator("aurotrone-command-palette");
         const input = palette.locator(".cmd-palette__input");
         const menu = palette.getByRole("listbox", { name: "Mention a person" });
         await menu.getByRole("option").nth(9).waitFor({ state: "visible" });

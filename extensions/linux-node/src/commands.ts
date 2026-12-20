@@ -1,17 +1,17 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { clamp } from "o/plugin-sdk/number-runtime";
+import { clamp } from "aurotrone/plugin-sdk/number-runtime";
 import type {
-  OPluginNodeHostCommand,
-  OPluginNodeHostCommandAvailabilityContext,
-} from "o/plugin-sdk/plugin-entry";
-import { runCommandWithTimeout, type SpawnResult } from "o/plugin-sdk/process-runtime";
+  AurotronePluginNodeHostCommand,
+  AurotronePluginNodeHostCommandAvailabilityContext,
+} from "aurotrone/plugin-sdk/plugin-entry";
+import { runCommandWithTimeout, type SpawnResult } from "aurotrone/plugin-sdk/process-runtime";
 import {
   asFiniteNumber as readFiniteNumber,
   safeParseJsonRecord,
   truncateUtf16Safe,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { resolvePreferredOTmpDir, withTempWorkspace } from "o/plugin-sdk/temp-path";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { resolvePreferredAurotroneTmpDir, withTempWorkspace } from "aurotrone/plugin-sdk/temp-path";
 import {
   resolveLinuxNodePluginConfigFromHost,
   type ResolvedLinuxNodePluginConfig,
@@ -39,7 +39,7 @@ function assertToolResult(result: SpawnResult, code: string): void {
 }
 
 function isCapabilityEnabledForHost(
-  context: OPluginNodeHostCommandAvailabilityContext,
+  context: AurotronePluginNodeHostCommandAvailabilityContext,
   capability: keyof ResolvedLinuxNodePluginConfig,
 ): boolean {
   return resolveLinuxNodePluginConfigFromHost(context.config)?.[capability].enabled === true;
@@ -196,14 +196,14 @@ async function listLinuxVideoDevices(ffmpeg: string): Promise<VideoDevice[]> {
 
 async function withTempFile<T>(suffix: string, run: (filePath: string) => Promise<T>): Promise<T> {
   return await withTempWorkspace(
-    { rootDir: resolvePreferredOTmpDir(), prefix: "o-linux-node-" },
+    { rootDir: resolvePreferredAurotroneTmpDir(), prefix: "aurotrone-linux-node-" },
     async ({ dir }) => await run(path.join(dir, `capture${suffix}`)),
   );
 }
 
 export function createLinuxNodeCommands(
   config: ResolvedLinuxNodePluginConfig,
-): OPluginNodeHostCommand[] {
+): AurotronePluginNodeHostCommand[] {
   const platform = process.platform;
   const env = process.env;
   const findWhereAmI = (searchEnv = env) =>
@@ -227,7 +227,7 @@ export function createLinuxNodeCommands(
   };
   const isAvailable =
     (capability: keyof ResolvedLinuxNodePluginConfig, tool: "ffmpeg" | "notify-send") =>
-    (context: OPluginNodeHostCommandAvailabilityContext) =>
+    (context: AurotronePluginNodeHostCommandAvailabilityContext) =>
       platform === "linux" &&
       isCapabilityEnabledForHost(context, capability) &&
       resolveExecutable(tool, context.env) !== null;

@@ -8,14 +8,14 @@ import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "../infra/runt
 import { buildCatalogModel, catalogFixture } from "../plugin-sdk/provider-catalog.test-support.js";
 import { pluginProcessRuntimeEntrypoints } from "../plugins/process-runtime.test-support.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { cleanupStartupPluginSourceCaptures } from "./startup-plugin-source-captures.js";
 
 it("keeps an inspected native image outside Doctor's disposable database snapshot", () =>
-  withOTestState(
+  withAurotroneTestState(
     {
       label: "doctor-native-capture",
       env: {
@@ -51,7 +51,7 @@ it("keeps an inspected native image outside Doctor's disposable database snapsho
         version: "1.0.0",
         aurotrone: { extensions: ["./index.cjs"] },
       });
-      writeJson("o.plugin.json", {
+      writeJson("aurotrone.plugin.json", {
         id: "native-capture-proof",
         contracts: { tools: ["capture_probe"] },
         configSchema: { type: "object", additionalProperties: false },
@@ -91,8 +91,8 @@ module.exports = { id: "native-capture-proof", register(api) {
         },
         memory: { search: { enabled: false } },
       });
-      const { path: databasePath } = openOStateDatabase();
-      await closeOStateDatabaseAsync();
+      const { path: databasePath } = openAurotroneStateDatabase();
+      await closeAurotroneStateDatabaseAsync();
       const before = fs.readFileSync(databasePath);
       const entry = resolveRuntimeWorkerUrl(
         pluginProcessRuntimeEntrypoints.doctorLintNativeCapture,

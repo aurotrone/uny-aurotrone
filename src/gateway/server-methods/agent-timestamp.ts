@@ -1,5 +1,5 @@
 import { readSenderArrival, resolveUserTimezone } from "../../agents/date-time.js";
-import type { OConfig } from "../../config/types.js";
+import type { AurotroneConfig } from "../../config/types.js";
 import { formatZonedTimestamp } from "../../infra/format-time/format-datetime.ts";
 import type { PersistedUserTurnMessage } from "../../sessions/user-turn-input.types.js";
 
@@ -37,7 +37,7 @@ export function injectTimestamp(message: string, opts?: TimestampInjectionOption
 }
 
 export function timestampOptsFromConfig(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   userMessage?: PersistedUserTurnMessage,
 ): TimestampInjectionOptions {
   const arrival = readSenderArrival(userMessage);

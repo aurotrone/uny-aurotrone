@@ -56,7 +56,7 @@ export type SandboxDockerConfig = Omit<SandboxDockerSettings, RequiredDockerConf
     };
   };
 
-export const SANDBOX_DEFAULT_TOOL_ALLOW = Symbol.for("o.sandbox.defaultToolAllow");
+export const SANDBOX_DEFAULT_TOOL_ALLOW = Symbol.for("aurotrone.sandbox.defaultToolAllow");
 
 export type SandboxToolPolicy = {
   [SANDBOX_DEFAULT_TOOL_ALLOW]?: readonly string[];

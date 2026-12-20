@@ -10,7 +10,7 @@ type ScopedToolExecutionValidator = {
 };
 
 const executionValidators = resolveGlobalSingleton(
-  Symbol.for("o.toolExecutionValidationContext"),
+  Symbol.for("aurotrone.toolExecutionValidationContext"),
   () => new AsyncLocalStorage<ScopedToolExecutionValidator>(),
 );
 

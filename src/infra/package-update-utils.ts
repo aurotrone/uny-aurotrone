@@ -1,10 +1,10 @@
 import { readRootJsonObjectSync } from "@aurotrone/fs-safe/json";
 import { valid as validSemver } from "semver";
-import { compareOReleaseVersions } from "./npm-registry-spec.js";
+import { compareAurotroneReleaseVersions } from "./npm-registry-spec.js";
 import { compareValidSemver } from "./semver.js";
 
 export function comparePackageUpdateVersions(left: string, right: string): number {
-  const releaseCmp = compareOReleaseVersions(left, right);
+  const releaseCmp = compareAurotroneReleaseVersions(left, right);
   if (releaseCmp !== null) {
     return releaseCmp;
   }

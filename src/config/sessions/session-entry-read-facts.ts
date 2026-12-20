@@ -7,7 +7,7 @@ import {
 } from "../../infra/sqlite-database-admission.js";
 import { runWithAsyncStore } from "../../shared/async-store.js";
 import { resolveGlobalSingleton } from "../../shared/global-singleton.js";
-import type { AgentDatabaseGenerationClaim } from "../../state/o-agent-execution-admission-contract.js";
+import type { AgentDatabaseGenerationClaim } from "../../state/aurotrone-agent-execution-admission-contract.js";
 import { resolveTimestamp } from "./lifecycle-timestamps.js";
 import { resolveSqliteSessionKey } from "./session-accessor.sqlite-scope-helpers.js";
 import type { SessionEntryReadScope } from "./session-accessor.types.js";
@@ -49,7 +49,7 @@ type WriterReadContext = {
   parent?: WriterReadContext;
 };
 const writerReads = resolveGlobalSingleton(
-  Symbol.for("o.sessionEntryWriterReads"),
+  Symbol.for("aurotrone.sessionEntryWriterReads"),
   () => new AsyncLocalStorage<WriterReadContext>(),
 );
 

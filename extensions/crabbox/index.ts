@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
-import { definePluginEntry } from "o/plugin-sdk/plugin-entry";
-import { registerSandboxBackend } from "o/plugin-sdk/sandbox";
+import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
+import { registerSandboxBackend } from "aurotrone/plugin-sdk/sandbox";
 import { registerConsole } from "./src/console/register.js";
 import {
   CRABBOX_SANDBOX_BACKEND_ID,
@@ -11,12 +11,12 @@ import {
 import { resolveCrabboxSandboxConfig } from "./src/crabbox-sandbox-config.js";
 import { mintCrabboxSandboxLeaseId } from "./src/crabbox-sandbox-lease.js";
 import { createCrabboxTool } from "./src/crabbox-tool.js";
-import { resolveORoot } from "./src/crabbox-worker-profile.js";
+import { resolveAurotroneRoot } from "./src/crabbox-worker-profile.js";
 import { createCrabboxWorkerProvider } from "./src/crabbox-worker-provider.js";
 import { resolveCrabboxWarmImagePolicy } from "./src/crabbox-worker-warm-image-policy.js";
 
 const workerWallpaperPath = fileURLToPath(
-  new URL("./assets/o-worker-wallpaper.png", import.meta.url),
+  new URL("./assets/aurotrone-worker-wallpaper.png", import.meta.url),
 );
 
 export default definePluginEntry({
@@ -70,7 +70,7 @@ export default definePluginEntry({
     );
     const provider = createCrabboxWorkerProvider({
       state: api.runtime.state,
-      oRoot: resolveORoot(api.rootDir),
+      aurotroneRoot: resolveAurotroneRoot(api.rootDir),
       wallpaperPath: workerWallpaperPath,
       warn: (message) => api.logger.warn(message),
       info: (message) => api.logger.info(message),
@@ -91,7 +91,7 @@ export default definePluginEntry({
     const sandboxConfig = resolveCrabboxSandboxConfig(api.pluginConfig);
     if (sandboxConfig && api.registrationMode === "full") {
       const backendDependencies = {
-        oRoot: resolveORoot(api.rootDir),
+        aurotroneRoot: resolveAurotroneRoot(api.rootDir),
         pluginConfig: sandboxConfig,
       };
       const unregister = registerSandboxBackend(CRABBOX_SANDBOX_BACKEND_ID, {

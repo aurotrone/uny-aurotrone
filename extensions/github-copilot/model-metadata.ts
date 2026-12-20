@@ -1,8 +1,8 @@
-import { supportsClaudeAdaptiveThinking } from "o/plugin-sdk/claude-model-runtime";
-import { buildManifestModelProviderConfig } from "o/plugin-sdk/provider-model-metadata";
-import type { ModelDefinitionConfig } from "o/plugin-sdk/provider-model-shared";
-import { normalizeOptionalLowercaseString } from "o/plugin-sdk/string-coerce-runtime";
-import manifest from "./o.plugin.json" with { type: "json" };
+import { supportsClaudeAdaptiveThinking } from "aurotrone/plugin-sdk/claude-model-runtime";
+import { buildManifestModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-metadata";
+import type { ModelDefinitionConfig } from "aurotrone/plugin-sdk/provider-model-shared";
+import { normalizeOptionalLowercaseString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 
 type CopilotRuntimeApi = "anthropic-messages" | "openai-completions" | "openai-responses";
 export const DEFAULT_COPILOT_MODEL = "github-copilot/claude-sonnet-5";

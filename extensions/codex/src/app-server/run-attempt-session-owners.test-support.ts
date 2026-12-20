@@ -1,15 +1,15 @@
-import { resetPluginStateStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
+import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
 import {
   deleteSessionEntry,
   resolveStorePath,
   patchSessionEntry,
-} from "o/plugin-sdk/session-store-runtime";
+} from "aurotrone/plugin-sdk/session-store-runtime";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  closeOStateDatabaseAsync,
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  closeAurotroneStateDatabaseAsync,
   withSessionHistoryBudgetSweepsForTest,
-} from "o/plugin-sdk/sqlite-runtime-testing";
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 
 const seededSessionOwnersForTest: Array<Parameters<typeof deleteSessionEntry>[0]> = [];
 
@@ -54,8 +54,8 @@ export async function cleanupRunSessionOwnersForTest({
 }
 
 export async function closeRunSessionOwnerDatabasesForTest(): Promise<void> {
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
+  await closeAurotroneStateDatabaseAsync();
   resetPluginStateStoreForTests();
 }

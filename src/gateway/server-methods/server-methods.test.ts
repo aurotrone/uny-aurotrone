@@ -12,7 +12,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { registerLegacyContextEngine } from "../../context-engine/legacy.registration.js";
 import {
   registerContextEngineForOwner,
@@ -210,7 +210,7 @@ function ttsSupplementHistoryMessage(
   text = "Audio reply",
 ): ChatHistoryTestMessage {
   return assistantAudioAttachmentHistoryMessage(text, timestamp, {
-    oTtsSupplement: marker,
+    aurotroneTtsSupplement: marker,
   });
 }
 
@@ -222,7 +222,7 @@ function projectedTtsSupplementHistoryMessage(
   return assistantAudioAttachmentHistoryMessage(
     text,
     timestamp,
-    { oTtsSupplement: marker },
+    { aurotroneTtsSupplement: marker },
     false,
   );
 }
@@ -403,7 +403,7 @@ describe("augmentChatHistoryWithCanvasBlocks", () => {
       view: {
         backend: "canvas",
         id: "cv_user_text",
-        url: "/__o__/canvas/documents/cv_user_text/index.html",
+        url: "/__aurotrone__/canvas/documents/cv_user_text/index.html",
         title: "User pasted preview",
         preferred_height: 240,
       },
@@ -468,7 +468,7 @@ describe("sanitizeChatHistoryMessages", () => {
   };
   const details = {
     paths: ["src/local.ts", "ui/src/app.ts"],
-    stagedResultRef: "refs/o/worker-results/claim-1",
+    stagedResultRef: "refs/aurotrone/worker-results/claim-1",
     totalCount: 3,
   };
   const prefix = "a".repeat(7);
@@ -489,7 +489,7 @@ describe("sanitizeChatHistoryMessages", () => {
       expected: [
         assistantHistoryMessage(`${prefix}\n...(truncated)...`, {
           timestamp: 1,
-          __o: { truncated: true, reason: "display-cap" },
+          __aurotrone: { truncated: true, reason: "display-cap" },
         }),
       ],
     },
@@ -515,7 +515,7 @@ describe("sanitizeChatHistoryMessages", () => {
               type: "thinking",
               thinking: "Need a tool.",
               thinkingSignature: "large-provider-payload",
-              oReasoningReplay: {
+              aurotroneReasoningReplay: {
                 v: 1,
                 source: "openai-responses",
                 provider: "openai",
@@ -587,11 +587,11 @@ describe("sanitizeChatHistoryMessages", () => {
       { includeCommentaryFallbacks: true },
     ) as Array<{
       content: Array<{ text: string }>;
-      oStreamFallback: { replacementText: string };
+      aurotroneStreamFallback: { replacementText: string };
     }>;
 
-    expect(fallback?.oStreamFallback.replacementText).toBe(fallback?.content[0]?.text);
-    expect(fallback?.oStreamFallback.replacementText).not.toBe(fullText);
+    expect(fallback?.aurotroneStreamFallback.replacementText).toBe(fallback?.content[0]?.text);
+    expect(fallback?.aurotroneStreamFallback.replacementText).not.toBe(fullText);
   });
 
   it("splits commentary from final text and tool history", () => {
@@ -622,7 +622,7 @@ describe("sanitizeChatHistoryMessages", () => {
         role: "assistant",
         content: [{ type: "text", text: "Checking the file" }],
         timestamp: 2,
-        oStreamFallback: {
+        aurotroneStreamFallback: {
           replacementText: "Checking the file",
           source: "segment",
           itemId: "msg_commentary",
@@ -858,7 +858,7 @@ describe("projectChatDisplayMessages", () => {
       ],
       expected: [
         projectedSessionsSendHistoryMessage("HEARTBEAT_OK", 2, {
-          __o: { turnBoundary: true },
+          __aurotrone: { turnBoundary: true },
         }),
       ],
     },
@@ -893,20 +893,20 @@ describe("projectChatDisplayMessages", () => {
 
   it("marks only the first visible message after each hidden heartbeat input", () => {
     const result = projectChatDisplayMessages([
-      userHistoryMessage(HEARTBEAT_PROMPT, { __o: { seq: 1 } }),
-      assistantHistoryMessage("First run started.", { __o: { seq: 2 } }),
-      assistantHistoryMessage("First run finished.", { __o: { seq: 3 } }),
-      userHistoryMessage(HEARTBEAT_PROMPT, { __o: { seq: 4 } }),
+      userHistoryMessage(HEARTBEAT_PROMPT, { __aurotrone: { seq: 1 } }),
+      assistantHistoryMessage("First run started.", { __aurotrone: { seq: 2 } }),
+      assistantHistoryMessage("First run finished.", { __aurotrone: { seq: 3 } }),
+      userHistoryMessage(HEARTBEAT_PROMPT, { __aurotrone: { seq: 4 } }),
       textHistoryMessage("system", "Compaction", {
-        __o: { kind: "compaction", seq: 5 },
+        __aurotrone: { kind: "compaction", seq: 5 },
       }),
-      assistantHistoryMessage("Second run finished.", { __o: { seq: 6 } }),
+      assistantHistoryMessage("Second run finished.", { __aurotrone: { seq: 6 } }),
     ]);
 
     expect(
       result.map((message) => ({
         text: (message.content as Array<{ text?: string }> | undefined)?.[0]?.text,
-        metadata: message["__o"],
+        metadata: message["__aurotrone"],
       })),
     ).toEqual([
       {
@@ -971,7 +971,7 @@ describe("projectChatDisplayMessages", () => {
         assistantAudioAttachmentHistoryMessage(
           `${longText.slice(0, 24)}\n...(truncated)...`,
           1,
-          { __o: { truncated: true, reason: "display-cap" } },
+          { __aurotrone: { truncated: true, reason: "display-cap" } },
           false,
         ),
       ],
@@ -998,8 +998,8 @@ describe("projectChatDisplayMessages", () => {
     {
       name: "sparse",
       message: {
-        __o: {
-          media: [{}, { path: "/tmp/o/sparse.png", contentType: "image/png" }],
+        __aurotrone: {
+          media: [{}, { path: "/tmp/aurotrone/sparse.png", contentType: "image/png" }],
         },
       },
       expectedPath: undefined,
@@ -1013,7 +1013,7 @@ describe("projectChatDisplayMessages", () => {
 
     expect(result).toHaveLength(1);
     expect(result[0]).not.toHaveProperty("MediaPath");
-    const media = (result[0]?.["__o"] as { media?: Array<{ path?: string }> })?.media;
+    const media = (result[0]?.["__aurotrone"] as { media?: Array<{ path?: string }> })?.media;
     const expectedIndex = "expectedIndex" in testCase ? (testCase.expectedIndex ?? 0) : 0;
     expect(media?.[expectedIndex]?.path).toBe(testCase.expectedPath);
   });
@@ -1038,7 +1038,7 @@ describe("dropPreSessionStartAnnouncePairs (#85648)", () => {
       role,
       content: [{ type: "text", text }],
       ...(announce ? { provenance: announceProvenance } : {}),
-      __o: { seq, ...(recordTimestampMs === undefined ? {} : { recordTimestampMs }) },
+      __aurotrone: { seq, ...(recordTimestampMs === undefined ? {} : { recordTimestampMs }) },
     };
   }
   const announceText = "[Inter-session message] sourceTool=subagent_announce";
@@ -2172,7 +2172,7 @@ describe("gateway healthHandlers.health cache freshness", () => {
     try {
       const contextEngine = await resolveContextEngine({
         plugins: { allow: ["health-test"], slots: { contextEngine: engineId } },
-      } as OConfig);
+      } as AurotroneConfig);
       await contextEngine.assemble({ sessionId: "s1", messages: [] });
 
       const { buildContextEngineHealthSummary } = await import("../health/context-engine.js");
@@ -2224,8 +2224,8 @@ describe("logs.tail", () => {
   });
 
   it("redacts sensitive CLI tokens from returned lines", async () => {
-    const tempDir = await fsPromises.mkdtemp(path.join(os.tmpdir(), "o-logs-"));
-    const file = path.join(tempDir, "o-2026-01-22.log");
+    const tempDir = await fsPromises.mkdtemp(path.join(os.tmpdir(), "aurotrone-logs-"));
+    const file = path.join(tempDir, "aurotrone-2026-01-22.log");
 
     await fsPromises.writeFile(
       file,

@@ -9,12 +9,12 @@ import "./chat-detail-panel.tsx";
 import type { SidebarContent } from "./chat-sidebar-content-types.ts";
 
 const PDF_PREVIEW_MAX_BYTES = 16 * 1024 * 1024;
-const source = "/__o__/assistant-media?mediaTicket=pdf-preview";
+const source = "/__aurotrone__/assistant-media?mediaTicket=pdf-preview";
 
 async function mountAttachment(
   overrides: Partial<Extract<SidebarContent, { kind: "attachment" }>> = {},
 ) {
-  const panel = document.createElement("o-chat-detail-panel") as HTMLElement & {
+  const panel = document.createElement("aurotrone-chat-detail-panel") as HTMLElement & {
     content: Extract<SidebarContent, { kind: "attachment" }>;
     updateComplete: Promise<unknown>;
   };
@@ -278,7 +278,7 @@ it.each(["unchanged", "changed", "failed", "identity", "oversized"] as const)(
 
     panel.content = {
       ...panel.content,
-      src: change === "unchanged" ? undefined : "/__o__/assistant-media?mediaTicket=renewed",
+      src: change === "unchanged" ? undefined : "/__aurotrone__/assistant-media?mediaTicket=renewed",
       sourceIdentity: change === "identity" ? "attachment:other" : "attachment:brief",
       sizeBytes: change === "oversized" ? PDF_PREVIEW_MAX_BYTES + 1 : undefined,
       file: change === "unchanged" ? { ...file, download: () => file.download() } : undefined,
@@ -335,7 +335,7 @@ it.each(["unchanged", "changed", "failed", "identity", "oversized"] as const)(
       fetchMock.mockReturnValueOnce(recovered.promise);
       panel.content = {
         ...panel.content,
-        src: "/__o__/assistant-media?mediaTicket=recovered",
+        src: "/__aurotrone__/assistant-media?mediaTicket=recovered",
       };
       await panel.updateComplete;
       await waitForSolid(() => {
@@ -395,11 +395,11 @@ it("keeps PDF bytes when a media notification republishes the same ticket", asyn
   expect(readerSource()).toBe(`blob:${location.origin}/original`);
   expect(urls.revokeObjectURL).not.toHaveBeenCalled();
 
-  resolvedSrc = "/__o__/assistant-media?mediaTicket=renewed";
+  resolvedSrc = "/__aurotrone__/assistant-media?mediaTicket=renewed";
   sourceChanged();
   await waitForSolid(() => expect(fetchMock).toHaveBeenCalledTimes(2));
   expect(fetchMock).toHaveBeenLastCalledWith(
-    "/__o__/assistant-media?mediaTicket=renewed",
+    "/__aurotrone__/assistant-media?mediaTicket=renewed",
     expect.objectContaining({ credentials: "same-origin", redirect: "error" }),
   );
   await waitForSolid(() => expect(readerSource()).toBe(`blob:${location.origin}/renewed`));

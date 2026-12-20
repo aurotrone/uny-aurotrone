@@ -1,6 +1,6 @@
 import Foundation
 import Observation
-import OChatUI
+import AurotroneChatUI
 import Testing
 import XCTest
 @testable import Aurotrone
@@ -11,8 +11,8 @@ struct RootSearchRankingTests {
         RootSearchPage(id: title, title: title, systemImage: "doc", kind: kind, target: .newChat)
     }
 
-    private static func session(_ key: String, label: String, updatedAt: Double) -> OChatSessionEntry {
-        OChatSessionEntry(key: key, updatedAt: updatedAt, label: label)
+    private static func session(_ key: String, label: String, updatedAt: Double) -> AurotroneChatSessionEntry {
+        AurotroneChatSessionEntry(key: key, updatedAt: updatedAt, label: label)
     }
 
     @Test func `pages rank exact then prefix then contains, alphabetical inside a rank`() {
@@ -205,7 +205,7 @@ struct RootSearchRankingTests {
             self.debounceCalls += 1
         }
 
-        func request(_ request: OChatGatewayRequest) throws -> Data {
+        func request(_ request: AurotroneChatGatewayRequest) throws -> Data {
             switch request.method {
             case "sessions.list":
                 self.archiveCalls += 1

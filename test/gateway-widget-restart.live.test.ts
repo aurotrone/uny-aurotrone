@@ -10,7 +10,7 @@ import {
 import type { BoardSnapshot } from "../packages/gateway-protocol/src/index.js";
 import { isLiveTestEnabled, logLiveProgress } from "../src/agents/live-test-helpers.js";
 import { waitForControlUiDocument } from "../src/commands/control-ui-handoff.js";
-import type { OConfig } from "../src/config/config.js";
+import type { AurotroneConfig } from "../src/config/config.js";
 import type { GatewayClient } from "../src/gateway/client.js";
 import type { SessionsListResult } from "../src/gateway/session-utils.types.js";
 import { loadOrCreateDeviceIdentity } from "../src/infra/device-identity.js";
@@ -19,7 +19,7 @@ import { createControlUiE2eArtifactDir } from "../ui/src/test-helpers/control-ui
 import { waitForControlUiGatewayReady } from "../ui/src/test-helpers/control-ui-e2e-readiness.js";
 import { controlUiSessionUrl } from "../ui/src/test-helpers/control-ui-e2e.js";
 import { acquireGatewayTestClient } from "./helpers/gateway-client.js";
-import { createOTestInstance } from "./helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
 import { runQaGatewayFixture } from "./helpers/qa-gateway-cleanup.js";
 
 const MODEL = "gpt-5.6-luna";
@@ -54,7 +54,7 @@ it.skipIf(!isLiveTestEnabled() || process.platform === "win32")(
       throw new Error("Gateway widget restart live proof requires a built checkout");
     }
     const artifactDir = createControlUiE2eArtifactDir("gateway-widget-restart");
-    const instance = await createOTestInstance({
+    const instance = await createAurotroneTestInstance({
       name: "gateway-widget-restart-live",
       env: {
         NODE_ENV: "production",
@@ -72,7 +72,7 @@ it.skipIf(!isLiveTestEnabled() || process.platform === "win32")(
     let browser: Browser | undefined;
     await runQaGatewayFixture(
       async () => {
-        const config: OConfig = {
+        const config: AurotroneConfig = {
           secrets: { providers: { default: { source: "env" } } },
           models: {
             mode: "replace",

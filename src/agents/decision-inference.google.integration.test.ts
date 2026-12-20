@@ -4,7 +4,7 @@ import { afterEach, expect, it } from "vitest";
 import { evaluateDecisionV2InRegistry } from "../decisions/runtime.js";
 import { withGuardedFetchRequestAuthority } from "../infra/net/fetch-request-authority.js";
 import { withEnvAsync } from "../test-utils/env.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { resolveDefaultAgentId } from "./agent-scope.js";
 import * as harness from "./decision-inference.test-support.js";
 import { resetPreparedModelRuntimeSnapshotsForTest } from "./prepared-model-runtime.test-support.js";
@@ -32,7 +32,7 @@ it.each([
   await harness.withDecisionServer(
     () => ({ status: 200, body: response }),
     async ({ requests, mockFetch }) => {
-      const state = await createOTestState({ applyEnv: false });
+      const state = await createAurotroneTestState({ applyEnv: false });
       const pluginRoot = fileURLToPath(new URL("../../extensions/google", import.meta.url));
       const config = harness.decisionConfig(state.root, `google/${model}`, {
         allow: ["google"],

@@ -1,11 +1,11 @@
 import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
-import type { PluginRuntime } from "o/plugin-sdk/core";
-import { preparePluginStateRead } from "o/plugin-sdk/plugin-state-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
+import { preparePluginStateRead } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import type {
   PluginStateKeyedStore,
   PluginStateSyncKeyedStore,
-} from "o/plugin-sdk/plugin-state-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-runtime";
 import {
   getClickClackDiscussionBindingStore,
   type ClickClackDiscussionBinding,

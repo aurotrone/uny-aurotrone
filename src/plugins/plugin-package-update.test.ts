@@ -1,5 +1,5 @@
 import { assert, describe, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { recordInstalledPluginIndexInstallOwner } from "./installed-plugin-index-install-owner.js";
 import type { InstalledPluginIndex, InstalledPluginIndexRecord } from "./installed-plugin-index.js";
 import {
@@ -22,7 +22,7 @@ function record(
   return recordInstalledPluginIndexInstallOwner(
     {
       pluginId,
-      manifestPath: `${rootDir}/o.plugin.json`,
+      manifestPath: `${rootDir}/aurotrone.plugin.json`,
       manifestHash: pluginId,
       source: `${rootDir}/${pluginId.split("/").at(-1)}.js`,
       rootDir,
@@ -63,7 +63,7 @@ function captureSnapshot(pluginIndex: InstalledPluginIndex, installOwners = ["pa
 
 type UpdateParams = Parameters<typeof reconcilePluginPackageUpdateConfig>[0];
 function reconcile(
-  config: OConfig,
+  config: AurotroneConfig,
   beforeIndex: InstalledPluginIndex,
   afterIndex: InstalledPluginIndex,
   options: Partial<Pick<UpdateParams, "snapshot" | "installOwnerMigrations">> = {},
@@ -123,7 +123,7 @@ describe("plugin package update policy reconciliation", () => {
         record("pack/one", nextRoot, { channels: ["shared"] }),
         record("pack/renamed", nextRoot),
       ]);
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         plugins: {
           allow: ["pack/one", "pack/two", "pack/old", "other"],
           deny: ["pack/two", "pack/old", "other-denied"],
@@ -201,22 +201,22 @@ describe("plugin package update policy reconciliation", () => {
       ...index(rootDir, [record("qqbot", rootDir, { channels: ["qqbot"] }, "qqbot")]),
       installRecords: {
         qqbot: { source: "npm", installPath: rootDir, spec: "@aurotrone/qqbot@1.9.0" },
-        "o-qqbot": {
+        "aurotrone-qqbot": {
           source: "npm",
           installPath: `${rootDir}-canonical`,
-          spec: "@tencent-connect/o-qqbot@2.0.1",
+          spec: "@tencent-connect/aurotrone-qqbot@2.0.1",
         },
       },
     };
     const after: InstalledPluginIndex = {
       ...index(`${rootDir}-canonical`, [
-        record("o-qqbot", `${rootDir}-canonical`, { channels: ["qqbot"] }, "o-qqbot"),
+        record("aurotrone-qqbot", `${rootDir}-canonical`, { channels: ["qqbot"] }, "aurotrone-qqbot"),
       ]),
       installRecords: {
-        "o-qqbot": {
+        "aurotrone-qqbot": {
           source: "npm",
           installPath: `${rootDir}-canonical`,
-          spec: "@tencent-connect/o-qqbot@2.0.3",
+          spec: "@tencent-connect/aurotrone-qqbot@2.0.3",
         },
       },
     };
@@ -235,7 +235,7 @@ describe("plugin package update policy reconciliation", () => {
       plugins: {
         load: { paths: [rootDir, `${rootDir}/qqbot.js`, "/plugins/unrelated.js"] },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const missingMigration = reconcile(config, before, after, { snapshot });
     assert(!missingMigration.ok);
     expect(missingMigration.error).toContain(
@@ -243,7 +243,7 @@ describe("plugin package update policy reconciliation", () => {
     );
     const migrated = reconcile(config, before, after, {
       snapshot,
-      installOwnerMigrations: { qqbot: "o-qqbot" },
+      installOwnerMigrations: { qqbot: "aurotrone-qqbot" },
     });
     assert(migrated.ok);
     expect(migrated.config.channels?.qqbot).toEqual(qqbotConfig);

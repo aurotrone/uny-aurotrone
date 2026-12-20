@@ -55,7 +55,7 @@ it.each([
       await session.prompt("Return the supplied synthetic reply.");
       await subscription.waitForPendingEvents();
       const reply = expectDefined(subscription.getCurrentAttemptAssistant(), "Assistant");
-      const expectedMessage = { content: contentFor(parts), oDelivery: facts };
+      const expectedMessage = { content: contentFor(parts), aurotroneDelivery: facts };
       const persisted = sessionManager
         .getEntries()
         .findLast((entry) => entry.type === "message" && entry.message.role === "assistant");
@@ -68,8 +68,8 @@ it.each([
 
       expect(streamMocks.streamSimple).toHaveBeenCalledTimes(1);
       const rawContent = contentFor(sourceParts);
-      expect.soft([raw?.content, raw?.oDelivery]).toEqual([rawContent, undefined]);
-      expect.soft([reply.content, reply.oDelivery]).toEqual([rawContent, facts]);
+      expect.soft([raw?.content, raw?.aurotroneDelivery]).toEqual([rawContent, undefined]);
+      expect.soft([reply.content, reply.aurotroneDelivery]).toEqual([rawContent, facts]);
       expect(prepareReply({ rawText: rawText(reply) }).terminalReply.disposition).toBe("visible");
       expect.soft(persisted).toMatchObject({ type: "message", message: expectedMessage });
       expect.soft(payloads).toMatchObject([{ text: parts.join("\n"), ...payload }]);

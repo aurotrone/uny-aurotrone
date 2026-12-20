@@ -1,19 +1,19 @@
 import XCTest
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 final class ChatCatalogOutputTests: XCTestCase {
     func testCatalogCutoffSurvivesCacheWithoutOfferingFullText() throws {
         let wire = Data(#"""
         [
-          {"role":"assistant","content":"Partial","__o":{"catalogSource":true,"catalogTruncated":true}},
-          {"role":"assistant","content":"[Output truncated]","__o":{"catalogSource":true}},
-          {"role":"assistant","content":"Short preview","__o":{"truncated":true}},
-          {"role":"assistant","content":"Still readable","__o":{"catalogTruncated":"true"}}
+          {"role":"assistant","content":"Partial","__aurotrone":{"catalogSource":true,"catalogTruncated":true}},
+          {"role":"assistant","content":"[Output truncated]","__aurotrone":{"catalogSource":true}},
+          {"role":"assistant","content":"Short preview","__aurotrone":{"truncated":true}},
+          {"role":"assistant","content":"Still readable","__aurotrone":{"catalogTruncated":"true"}}
         ]
         """#.utf8)
         let decoder = JSONDecoder()
-        let messages = try decoder.decode([OChatMessage].self, from: wire)
-        let cached = try decoder.decode([OChatMessage].self, from: JSONEncoder().encode(messages))
+        let messages = try decoder.decode([AurotroneChatMessage].self, from: wire)
+        let cached = try decoder.decode([AurotroneChatMessage].self, from: JSONEncoder().encode(messages))
         XCTAssertEqual(cached.map { $0.sourceMetadata?.catalogSource }, [true, true, nil, nil])
         XCTAssertEqual(cached.map { $0.sourceMetadata?.catalogTruncated }, [true, nil, nil, nil])
         XCTAssertEqual(cached.map(\.isTruncated), [false, false, true, false])
@@ -23,14 +23,14 @@ final class ChatCatalogOutputTests: XCTestCase {
         let wire = Data(#"""
         [
           {"role":"assistant","content":[{"type":"toolResult","toolCallId":"one","name":"read",
-           "content":[{"type":"text","text":"Partial"}]}],"__o":{"catalogSource":true,"catalogTruncated":true}},
+           "content":[{"type":"text","text":"Partial"}]}],"__aurotrone":{"catalogSource":true,"catalogTruncated":true}},
           {"role":"assistant","content":[{"type":"toolResult","toolCallId":"two","name":"read",
-           "content":[{"type":"text","text":"Complete"}]}],"__o":{"catalogSource":true}}
+           "content":[{"type":"text","text":"Complete"}]}],"__aurotrone":{"catalogSource":true}}
         ]
         """#.utf8)
         let decoder = JSONDecoder()
-        let messages = try decoder.decode([OChatMessage].self, from: wire)
-        let cached = try decoder.decode([OChatMessage].self, from: JSONEncoder().encode(messages))
+        let messages = try decoder.decode([AurotroneChatMessage].self, from: wire)
+        let cached = try decoder.decode([AurotroneChatMessage].self, from: JSONEncoder().encode(messages))
         let items = cached.flatMap(\.ingestedMessages).flatMap { ChatToolActivity.items(message: $0) }
         XCTAssertEqual(items.map(\.id), ["one", "two"])
         XCTAssertEqual(items.map(\.resultText), ["Partial", "Complete"])

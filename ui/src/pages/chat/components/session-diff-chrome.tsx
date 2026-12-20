@@ -141,7 +141,7 @@ export function createSessionDiffChrome(bindings: SessionDiffViewBindings) {
       <div class="session-diff__summary session-panel-rail" data-presentation="desktop">
         <div class="session-diff__tools">
           <div class="session-diff__navigation session-panel-rail__group">
-            <o-tooltip prop:content={t("chat.sessionDiff.fileTreeTooltip")}>
+            <aurotrone-tooltip prop:content={t("chat.sessionDiff.fileTreeTooltip")}>
               <button
                 type="button"
                 class="session-panel-rail__button"
@@ -151,7 +151,7 @@ export function createSessionDiffChrome(bindings: SessionDiffViewBindings) {
               >
                 <Icon name="panelLeft" />
               </button>
-            </o-tooltip>
+            </aurotrone-tooltip>
             <button
               type="button"
               class="session-panel-rail__button"
@@ -176,7 +176,7 @@ export function createSessionDiffChrome(bindings: SessionDiffViewBindings) {
             </button>
           </div>
           <div class="session-diff__actions session-panel-rail__group">
-            <o-tooltip prop:content={t("chat.sessionDiff.jumpToFile")}>
+            <aurotrone-tooltip prop:content={t("chat.sessionDiff.jumpToFile")}>
               <button
                 class="session-panel-rail__button session-diff__jump"
                 type="button"
@@ -192,14 +192,14 @@ export function createSessionDiffChrome(bindings: SessionDiffViewBindings) {
               >
                 <SessionDiffActionIcon action="jump" />
               </button>
-            </o-tooltip>
+            </aurotrone-tooltip>
             <div
               class="session-diff__secondary"
               ref={(element) => {
                 secondary = element;
               }}
             >
-              <o-tooltip prop:content={t("chat.sessionDiff.wrapLines")}>
+              <aurotrone-tooltip prop:content={t("chat.sessionDiff.wrapLines")}>
                 <button
                   type="button"
                   class="session-panel-rail__button"
@@ -209,8 +209,8 @@ export function createSessionDiffChrome(bindings: SessionDiffViewBindings) {
                 >
                   <Icon name="wrapText" />
                 </button>
-              </o-tooltip>
-              <o-tooltip
+              </aurotrone-tooltip>
+              <aurotrone-tooltip
                 prop:content={t(
                   allExpanded() ? "chat.sessionDiff.collapseAll" : "chat.sessionDiff.expandAll",
                 )}
@@ -229,8 +229,8 @@ export function createSessionDiffChrome(bindings: SessionDiffViewBindings) {
                 >
                   <SessionDiffActionIcon action={allExpanded() ? "collapse" : "expand"} />
                 </button>
-              </o-tooltip>
-              <o-tooltip prop:content={modeLabel()}>
+              </aurotrone-tooltip>
+              <aurotrone-tooltip prop:content={modeLabel()}>
                 <button
                   type="button"
                   class="session-panel-rail__button"
@@ -246,9 +246,9 @@ export function createSessionDiffChrome(bindings: SessionDiffViewBindings) {
                 >
                   <Icon name="columns2" />
                 </button>
-              </o-tooltip>
+              </aurotrone-tooltip>
             </div>
-            <o-tooltip prop:content={t("chat.sessionDiff.viewOptionsTooltip")}>
+            <aurotrone-tooltip prop:content={t("chat.sessionDiff.viewOptionsTooltip")}>
               <button
                 type="button"
                 class="session-panel-rail__button session-diff__toolbar-icon"
@@ -270,7 +270,7 @@ export function createSessionDiffChrome(bindings: SessionDiffViewBindings) {
               >
                 <Icon name="moreHorizontal" />
               </button>
-            </o-tooltip>
+            </aurotrone-tooltip>
           </div>
         </div>
         <div class="session-diff__scope-group session-panel-rail__group">
@@ -358,7 +358,7 @@ export function createSessionDiffChrome(bindings: SessionDiffViewBindings) {
             </button>
           )}
         </Show>
-        <o-tooltip prop:content={t("chat.sessionDiff.viewOptionsTooltip")}>
+        <aurotrone-tooltip prop:content={t("chat.sessionDiff.viewOptionsTooltip")}>
           <IconButton
             size={28}
             class="session-diff__toolbar-icon"
@@ -382,7 +382,7 @@ export function createSessionDiffChrome(bindings: SessionDiffViewBindings) {
               })
             }
           />
-        </o-tooltip>
+        </aurotrone-tooltip>
         <IconButton
           size={28}
           class="session-diff__refresh"

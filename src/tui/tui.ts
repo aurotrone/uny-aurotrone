@@ -14,12 +14,12 @@ import {
 } from "../agents/agent-scope.js";
 import { normalizeThinkLevel } from "../auto-reply/thinking.shared.js";
 import { formatCliCommand } from "../cli/command-format.js";
-import { captureRuntimeConfigAsyncReader, type OConfig } from "../config/config.js";
+import { captureRuntimeConfigAsyncReader, type AurotroneConfig } from "../config/config.js";
 import { tryResolveLegacyCompatibilityAgentId } from "../config/legacy.default-agent-owner.js";
 import { resolveCanonicalMainSessionKey } from "../config/sessions/main-session-key.js";
 import { resolvePersistedSessionStoreOwnerForKey } from "../config/sessions/session-store-owner.js";
 import { throwSettledAggregate } from "../infra/error-graph-internal.js";
-import { resolveCurrentOCliInvocation } from "../infra/o-cli-invocation.js";
+import { resolveCurrentAurotroneCliInvocation } from "../infra/aurotrone-cli-invocation.js";
 import { tryProcessCwd } from "../infra/safe-cwd.js";
 import { registerUncaughtExceptionHandler } from "../infra/unhandled-rejections.js";
 import { setConsoleSubsystemFilter, withConsoleSubsystemsSuppressed } from "../logging/console.js";
@@ -102,7 +102,7 @@ type RunTuiOptions = TuiOptions & {
   submitBurstWindowMs?: number;
   onSubmitBurstCaptured?: (value: string) => void;
   boundGateway?: TuiBoundGateway;
-  config?: OConfig;
+  config?: AurotroneConfig;
   title?: string;
 };
 
@@ -139,7 +139,7 @@ export function resolveTuiSessionKey(params: {
 
 export function resolveTuiSessionSelection(params: {
   raw?: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionScope: SessionScope;
   currentAgentId: string;
   sessionMainKey: string;
@@ -182,7 +182,7 @@ export function resolveTuiSessionSelection(params: {
 }
 
 export function resolveInitialTuiAgentId(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   fallbackAgentId?: string;
   initialSessionInput?: string;
   agentId?: string;
@@ -479,7 +479,7 @@ async function runTuiUnlocked(
   const config =
     opts.config ??
     (await captureRuntimeConfigAsyncReader({ skipPluginValidation: !isLocalMode })());
-  const cliInvocation = resolveCurrentOCliInvocation([]);
+  const cliInvocation = resolveCurrentAurotroneCliInvocation([]);
   const resolveUsableCwd = () => tryProcessCwd() ?? cliInvocation.cwd;
   const initialSessionInput = (opts.session ?? "").trim();
   const sessionScope = config.session?.scope ?? "per-sender";
@@ -957,7 +957,7 @@ async function runTuiUnlocked(
       return await work();
     } finally {
       if (!exitRequested) {
-        setConsoleSubsystemFilter(["__o_tui_quiet__"]);
+        setConsoleSubsystemFilter(["__aurotrone_tui_quiet__"]);
         tui.start();
         tui.setFocus(editor);
         updateHeaderAndEditor();

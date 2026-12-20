@@ -1,13 +1,13 @@
 import {
   createPluginRuntimeProcessEntrypoint,
   resolveRuntimeWorkerUrl,
-} from "o/plugin-sdk/process-runtime";
-import { logVerbose } from "o/plugin-sdk/runtime-env";
+} from "aurotrone/plugin-sdk/process-runtime";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
 import {
   openSqliteWorkerStore,
   type SqliteWorkerCommand,
   type SqliteWorkerStore,
-} from "o/plugin-sdk/sqlite-runtime";
+} from "aurotrone/plugin-sdk/sqlite-runtime";
 import type { IMessageTarget } from "./targets.js";
 
 export type IMessageChatDbOperations = {

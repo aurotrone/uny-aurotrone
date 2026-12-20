@@ -1,13 +1,13 @@
 import {
   applyAgentDefaultModelPrimary,
   resolveAgentModelPrimaryValue,
-  type OConfig,
-} from "o/plugin-sdk/provider-onboard";
+  type AurotroneConfig,
+} from "aurotrone/plugin-sdk/provider-onboard";
 
 export const GOOGLE_GEMINI_DEFAULT_MODEL = "google/gemini-4-carbon";
 
-export function applyGoogleGeminiModelDefault(cfg: OConfig): {
-  next: OConfig;
+export function applyGoogleGeminiModelDefault(cfg: AurotroneConfig): {
+  next: AurotroneConfig;
   changed: boolean;
 } {
   const currentPrimary = resolveAgentModelPrimaryValue(cfg.agents?.defaults?.model);

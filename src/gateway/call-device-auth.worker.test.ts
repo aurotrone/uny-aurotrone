@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { prepareCliGatewayStateAccess } from "../cli/gateway-rpc.runtime.js";
 import { getDatabaseEngineSelection } from "../infra/database-engine/context.js";
 import { resetDatabaseEngineSelectionForTest } from "../infra/database-engine/context.test-support.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { resolveGatewayCallDeviceAuth } from "./call-device-auth.js";
 
 afterEach(() => {
@@ -13,7 +13,7 @@ afterEach(() => {
 });
 
 it("admits call identities off the caller thread without creating them for read-only calls", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const prepare = vi.spyOn(DatabaseSync.prototype, "prepare");
     const exec = vi.spyOn(DatabaseSync.prototype, "exec");
     const target = {
@@ -38,7 +38,7 @@ it("admits call identities off the caller thread without creating them for read-
 });
 
 it("selects CLI storage only when authentication needs local device state", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     await state.writeConfig({
       database: {
         engine: "postgres",
@@ -75,7 +75,7 @@ it("selects CLI storage only when authentication needs local device state", asyn
         isImplicitLocalTarget: false,
       }),
     ).rejects.toThrow("SecretRef is unresolved");
-    await expect(fs.access(state.statePath("state", "o.sqlite"))).rejects.toMatchObject({
+    await expect(fs.access(state.statePath("state", "aurotrone.sqlite"))).rejects.toMatchObject({
       code: "ENOENT",
     });
   });

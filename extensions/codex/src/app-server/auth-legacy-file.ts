@@ -1,8 +1,8 @@
 import fsSync from "node:fs";
 import path from "node:path";
-import { AgentHarnessPreflightError } from "o/plugin-sdk/agent-harness-registration";
-import { readSecretFileSync } from "o/plugin-sdk/secret-file";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { AgentHarnessPreflightError } from "aurotrone/plugin-sdk/agent-harness-registration";
+import { readSecretFileSync } from "aurotrone/plugin-sdk/secret-file";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   CODEX_AUTH_JSON_FILENAME,
   resolveCodexAppServerFallbackApiKeyCacheKey,

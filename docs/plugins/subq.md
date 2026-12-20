@@ -27,7 +27,7 @@ and its evaluations return `unsupported-input` without contacting SubQ.
 
 This is an external plugin candidate; package publication is pending. Until a
 supporting release publishes it, use a source checkout containing
-`extensions/subq`, install its dependencies, and build O. The packaged
+`extensions/subq`, install its dependencies, and build Aurotrone. The packaged
 plugin declares Aurotrone and Plugin API `2026.10.3` or newer.
 
 After publication, install it with `aurotrone plugins install @aurotrone/subq`.

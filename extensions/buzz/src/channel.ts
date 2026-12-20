@@ -1,19 +1,19 @@
-import { describeAccountSnapshot } from "o/plugin-sdk/account-helpers";
+import { describeAccountSnapshot } from "aurotrone/plugin-sdk/account-helpers";
 import {
   buildChannelOutboundSessionRoute,
   buildThreadAwareOutboundSessionRoute,
   createChatChannelPlugin,
-} from "o/plugin-sdk/channel-core";
-import { createChannelMessageAdapterFromOutbound } from "o/plugin-sdk/channel-outbound";
+} from "aurotrone/plugin-sdk/channel-core";
+import { createChannelMessageAdapterFromOutbound } from "aurotrone/plugin-sdk/channel-outbound";
 import {
   createChannelDirectoryAdapter,
   type DirectoryConfigParams,
-} from "o/plugin-sdk/directory-runtime";
-import { parseThreadSessionSuffix } from "o/plugin-sdk/routing";
+} from "aurotrone/plugin-sdk/directory-runtime";
+import { parseThreadSessionSuffix } from "aurotrone/plugin-sdk/routing";
 import {
   createComputedAccountStatusAdapter,
   createDefaultChannelRuntimeState,
-} from "o/plugin-sdk/status-helpers";
+} from "aurotrone/plugin-sdk/status-helpers";
 import { resolveBuzzAccountConfig } from "./account-config.js";
 import { buzzSetupPlugin } from "./channel.setup.js";
 import {

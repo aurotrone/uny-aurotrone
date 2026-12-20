@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { completeSimple, type Model } from "o/plugin-sdk/llm";
-import { registerSingleProviderPlugin } from "o/plugin-sdk/plugin-test-runtime";
-import { resolveProviderRequestPolicy } from "o/plugin-sdk/provider-http";
-import { extractNonEmptyAssistantText, isLiveTestEnabled } from "o/plugin-sdk/test-live";
+import { completeSimple, type Model } from "aurotrone/plugin-sdk/llm";
+import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { resolveProviderRequestPolicy } from "aurotrone/plugin-sdk/provider-http";
+import { extractNonEmptyAssistantText, isLiveTestEnabled } from "aurotrone/plugin-sdk/test-live";
 import { describe, expect, it } from "vitest";
 import plugin from "./index.js";
 import {

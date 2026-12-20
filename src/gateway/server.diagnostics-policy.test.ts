@@ -12,7 +12,7 @@ import * as workerCpu from "../infra/worker-cpu.js";
 import * as workerMessages from "../infra/worker-message-metrics.js";
 import { logWebhookReceived } from "../logging/diagnostic.js";
 import { createGatewaySchedulerClock } from "../test-utils/gateway-scheduler-clock.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { getFreePort } from "../test-utils/ports.js";
 import { createGatewayKernel } from "./server-kernel.js";
 import { KERNEL_TEST_ENV } from "./test-helpers.env.js";
@@ -35,7 +35,7 @@ it("owns diagnostic dispatch and heartbeat across initial disable, enable, disab
   const previouslyEnabled = areDiagnosticsEnabledForProcess();
   await using cleanup = new AsyncDisposableStack();
   cleanup.defer(() => setDiagnosticsEnabledForProcess(previouslyEnabled));
-  const state = await createOTestState({
+  const state = await createAurotroneTestState({
     label: "gateway-diagnostics-policy",
     env: {
       ...KERNEL_TEST_ENV,
@@ -48,7 +48,7 @@ it("owns diagnostic dispatch and heartbeat across initial disable, enable, disab
     vi.restoreAllMocks();
   });
   let unsubscribe: (() => void) | undefined = undefined;
-  const pressure = channel("o.memory.critical");
+  const pressure = channel("aurotrone.memory.critical");
   const pressureSamples = vi.fn();
   pressure.subscribe(pressureSamples);
   using observers = new DisposableStack();

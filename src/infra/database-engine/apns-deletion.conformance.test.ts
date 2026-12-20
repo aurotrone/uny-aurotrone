@@ -3,10 +3,10 @@ import { describe, expect, it } from "vitest";
 import { trackSqliteStatementExecutions } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { sessionSqlFixture } from "../../commands/doctor-session-sqlite.sql.test-support.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-  type OStateDatabase,
-} from "../../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import {
   persistDevicePairingStoreState,
   readDevicePairingStoreSnapshotFromDatabase,
@@ -24,16 +24,16 @@ import { withEngineStoreAdmission as admit } from "./admission-scope.js";
 import { mixedAgentConnection, useMixedAgentPair } from "./mixed-agent.conformance.test-support.js";
 import { createSqlStatementObserver } from "./sql-statement-observer.test-support.js";
 
-function seed(database: OStateDatabase, nodeId: string, version: number, tombstone: number) {
+function seed(database: AurotroneStateDatabase, nodeId: string, version: number, tombstone: number) {
   const registration: ApnsRegistration = {
     nodeId,
     transport: "direct",
     token: "0123456789abcdef0123456789abcdef",
-    topic: "ai.o.ios",
+    topic: "ai.aurotrone.ios",
     environment: "sandbox",
     updatedAtMs: version,
   };
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     ({ db }) => {
       const sql = sessionSqlFixture(db);
       sql`INSERT INTO apns_registrations (node_id, transport, token, topic, environment, updated_at_ms)
@@ -45,7 +45,7 @@ function seed(database: OStateDatabase, nodeId: string, version: number, tombsto
   return registration;
 }
 
-function readTombstone(database: OStateDatabase, nodeId: string) {
+function readTombstone(database: AurotroneStateDatabase, nodeId: string) {
   return sessionSqlFixture(
     database.db,
   )`SELECT deleted_at_ms FROM apns_registration_tombstones WHERE node_id = ${nodeId}`.get();
@@ -69,7 +69,7 @@ describe.each(engines)("%s APNs deletion transaction", (engine) => {
 
   it("clears in three statements and advances tombstones for present and absent owners", () => {
     admit(() => {
-      const database = openOStateDatabase();
+      const database = openAurotroneStateDatabase();
       const nodeId = "synthetic-delete-count";
       seed(database, nodeId, 40, 80);
       const isApnsSql = (sql: string) => /\bapns_registration(?:s|_tombstones)\b/u.test(sql);
@@ -78,7 +78,7 @@ describe.each(engines)("%s APNs deletion transaction", (engine) => {
         [false, 82],
       ] as const) {
         let statements = 0;
-        const observation = channel("o.database.statement");
+        const observation = channel("aurotrone.database.statement");
         const observe = createSqlStatementObserver(isApnsSql, () => {
           statements += 1;
         });
@@ -90,7 +90,7 @@ describe.each(engines)("%s APNs deletion transaction", (engine) => {
         observation.subscribe(observe);
         try {
           expect(
-            runOStateWriteTransaction(
+            runAurotroneStateWriteTransaction(
               ({ db }) => clearApnsRegistrationFromDatabase(db, nodeId, 20),
               { database },
             ),
@@ -110,7 +110,7 @@ describe.each(engines)("%s APNs deletion transaction", (engine) => {
     "rolls back deletion and pairing state when %s exhausts the version",
     async (caller) => {
       const nodeId = `synthetic-overflow-${caller}`;
-      const database = admit(() => openOStateDatabase());
+      const database = admit(() => openAurotroneStateDatabase());
       const registration = admit(() => seed(database, nodeId, Number.MAX_SAFE_INTEGER, 17));
       persistPairing({
         [nodeId]: {

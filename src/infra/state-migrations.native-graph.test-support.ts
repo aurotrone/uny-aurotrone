@@ -16,12 +16,12 @@ export async function importStateMigrationFixtureGraph() {
   const legacySurfaces = await import("../plugins/legacy-session-surfaces.types.js");
   const pluginRuntime = await import("../plugins/runtime.js");
   const configState = await import("../state/config-machine-state.js");
-  const agentRegistry = await import("../state/o-agent-db-registry.js");
-  const agentDb = await import("../state/o-agent-db.js");
-  const stateContract = await import("../state/o-state-db-contract.js");
-  const stateDb = await import("../state/o-state-db.js");
-  const statePaths = await import("../state/o-state-db.paths.js");
-  const stateSchema = await import("../state/o-state-schema.test-support.js");
+  const agentRegistry = await import("../state/aurotrone-agent-db-registry.js");
+  const agentDb = await import("../state/aurotrone-agent-db.js");
+  const stateContract = await import("../state/aurotrone-state-db-contract.js");
+  const stateDb = await import("../state/aurotrone-state-db.js");
+  const statePaths = await import("../state/aurotrone-state-db.paths.js");
+  const stateSchema = await import("../state/aurotrone-state-schema.test-support.js");
   const channelFixtures = await import("../test-utils/channel-plugins.js");
   const databaseCleanup = await import("../test-utils/database-cleanup.js");
   const locks = await import("./state-migrations.gateway-lock.test-support.js");
@@ -56,16 +56,16 @@ export async function importStateMigrationFixtureGraph() {
     resetPluginRuntimeStateForTest: pluginRuntime.resetPluginRuntimeStateForTest,
     setActivePluginRegistry: pluginRuntime.setActivePluginRegistry,
     readConfigMachineState: configState.readConfigMachineState,
-    listORegisteredAgentDatabases: agentRegistry.listORegisteredAgentDatabases,
-    closeOAgentDatabasesAsync: agentDb.closeOAgentDatabasesAsync,
-    closeOAgentDatabasesForTest: agentDb.closeOAgentDatabasesForTest,
-    ensureOAgentDatabaseSchema: agentDb.ensureOAgentDatabaseSchema,
+    listAurotroneRegisteredAgentDatabases: agentRegistry.listAurotroneRegisteredAgentDatabases,
+    closeAurotroneAgentDatabasesAsync: agentDb.closeAurotroneAgentDatabasesAsync,
+    closeAurotroneAgentDatabasesForTest: agentDb.closeAurotroneAgentDatabasesForTest,
+    ensureAurotroneAgentDatabaseSchema: agentDb.ensureAurotroneAgentDatabaseSchema,
     AUROTRONE_AGENT_SCHEMA_VERSION: agentDb.AUROTRONE_AGENT_SCHEMA_VERSION,
-    runOAgentWriteTransaction: agentDb.runOAgentWriteTransaction,
+    runAurotroneAgentWriteTransaction: agentDb.runAurotroneAgentWriteTransaction,
     AUROTRONE_STATE_SCHEMA_VERSION: stateContract.AUROTRONE_STATE_SCHEMA_VERSION,
-    closeOStateDatabaseForTest: stateDb.closeOStateDatabaseForTest,
-    openOStateDatabase: stateDb.openOStateDatabase,
-    resolveOStateSqlitePath: statePaths.resolveOStateSqlitePath,
+    closeAurotroneStateDatabaseForTest: stateDb.closeAurotroneStateDatabaseForTest,
+    openAurotroneStateDatabase: stateDb.openAurotroneStateDatabase,
+    resolveAurotroneStateSqlitePath: statePaths.resolveAurotroneStateSqlitePath,
     withStateMigrationBackupForTest: stateSchema.withStateMigrationBackupForTest,
     createChannelTestPluginBase: channelFixtures.createChannelTestPluginBase,
     createTestRegistry: channelFixtures.createTestRegistry,
@@ -105,14 +105,14 @@ export async function rerunStateMigrationFixtureAfterRestart(
   await native.closeDatabaseTestCohorts(migrationDatabaseClosers);
   vi.resetModules();
   const [agentDb, stateDb, agentDbTest] = await Promise.all([
-    import("../state/o-agent-db.js"),
-    import("../state/o-state-db.js"),
-    import("../state/o-agent-db.test-support.js"),
+    import("../state/aurotrone-agent-db.js"),
+    import("../state/aurotrone-state-db.js"),
+    import("../state/aurotrone-agent-db.test-support.js"),
   ]);
-  migrationDatabaseClosers.add(agentDb.closeOAgentDatabasesAsync);
-  migrationDatabaseClosers.add(agentDb.closeOAgentDatabasesForTest);
-  migrationDatabaseClosers.add(stateDb.closeOStateDatabaseAsync);
-  migrationDatabaseClosers.add(stateDb.closeOStateDatabaseForTest);
+  migrationDatabaseClosers.add(agentDb.closeAurotroneAgentDatabasesAsync);
+  migrationDatabaseClosers.add(agentDb.closeAurotroneAgentDatabasesForTest);
+  migrationDatabaseClosers.add(stateDb.closeAurotroneStateDatabaseAsync);
+  migrationDatabaseClosers.add(stateDb.closeAurotroneStateDatabaseForTest);
   try {
     const migrationOwner = await import("./state-migrations.doctor.js");
     return await migrationOwner.autoMigrateLegacyState({
@@ -121,7 +121,7 @@ export async function rerunStateMigrationFixtureAfterRestart(
     });
   } finally {
     await native.closeDatabaseTestCohorts(migrationDatabaseClosers);
-    expect(agentDbTest.listOAgentDatabasesForTest()).toEqual([]);
-    expect(stateDb.isOStateDatabaseOpen()).toBe(false);
+    expect(agentDbTest.listAurotroneAgentDatabasesForTest()).toEqual([]);
+    expect(stateDb.isAurotroneStateDatabaseOpen()).toBe(false);
   }
 }

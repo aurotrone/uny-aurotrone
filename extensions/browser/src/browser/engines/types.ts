@@ -1,4 +1,4 @@
-import type { BrowserProfileConfig } from "o/plugin-sdk/config-contracts";
+import type { BrowserProfileConfig } from "aurotrone/plugin-sdk/config-contracts";
 import type { ResolvedBrowserProfile } from "../profile.types.js";
 
 export type BrowserEngineId = NonNullable<BrowserProfileConfig["engine"]>;

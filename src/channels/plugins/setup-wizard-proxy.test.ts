@@ -4,7 +4,7 @@ import {
   resolveSetupWizardGroupAllowlist as resolveAllowlist,
   runSetupWizardFinalize,
   runSetupWizardPrepare,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { assert, expect, it, vi } from "vitest";
 import {
   createAllowlistSetupWizardProxy,

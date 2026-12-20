@@ -1,7 +1,7 @@
 import { flush } from "solid-js";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { createOIdCeremony } from "../../lib/o-id/link.ts";
+import { createAurotroneIdCeremony } from "../../lib/aurotrone-id/link.ts";
 import { cleanupSolid, mountSolid } from "../../test-helpers/mount-solid.ts";
 import { RecoveryKitForm } from "./recovery-kit-form.tsx";
 import { RecoveryKitPanel } from "./recovery-kit-panel.tsx";
@@ -9,7 +9,7 @@ import { RecoveryKitPanel } from "./recovery-kit-panel.tsx";
 afterEach(cleanupSolid);
 
 it("offers the official login save only when enabled, without confirming or submitting", async () => {
-  const ceremony = createOIdCeremony();
+  const ceremony = createAurotroneIdCeremony();
   const kit = await ceremony.createKit();
   ceremony.discard();
   const details = { kit, hostname: "demo-e61zr.auros.test", owner: null, createdAt: new Date() };

@@ -1,18 +1,18 @@
 import { existsSync } from "node:fs";
 import fs from "node:fs/promises";
 import JSON5 from "json5";
-import { resolveUserPath } from "o/plugin-sdk/account-resolution";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import type { ModelProviderConfig } from "o/plugin-sdk/provider-model-shared";
-import { discoverConfigSecretTargets, SecretsConfigSchema } from "o/plugin-sdk/qa-runtime";
-import { coerceSecretRef } from "o/plugin-sdk/secret-input";
+import { resolveUserPath } from "aurotrone/plugin-sdk/account-resolution";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
+import { discoverConfigSecretTargets, SecretsConfigSchema } from "aurotrone/plugin-sdk/qa-runtime";
+import { coerceSecretRef } from "aurotrone/plugin-sdk/secret-input";
 import {
   asOptionalRecord,
   isRecord,
   normalizeOptionalString,
   normalizeUniqueStringEntries,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { QA_LIVE_PROVIDER_CONFIG_PATH_ENV, resolveQaLiveProviderConfigPath } from "./env.js";
 
 function isQaModelProviderConfig(value: unknown): value is ModelProviderConfig {
@@ -36,7 +36,7 @@ export async function readQaLiveProviderConfig(params: {
   providerIds: readonly string[];
 }): Promise<{
   providers: Record<string, ModelProviderConfig>;
-  secrets?: OConfig["secrets"];
+  secrets?: AurotroneConfig["secrets"];
 }> {
   const providerIds = normalizeUniqueStringEntries(params.providerIds);
   if (providerIds.length === 0) {

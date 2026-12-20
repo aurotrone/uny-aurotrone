@@ -1,6 +1,6 @@
 import Foundation
-import OProtocol
-@testable import OKit
+import AurotroneProtocol
+@testable import AurotroneKit
 
 @MainActor
 final class UnusedPCMStreamingAudioPlayer: PCMStreamingAudioPlaying {

@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { parseSecretRef } from "../config/types.secrets.js";
 import type { StorageLocationConfig } from "../config/types.storage.js";
 import { hasErrnoCode, isMissingPathError } from "../infra/errno.js";
@@ -26,7 +26,7 @@ import type { StorageObjectInfo } from "./types.js";
 
 export type StorageLocationParams = {
   name: string;
-  config: OConfig;
+  config: AurotroneConfig;
   registry?: StorageRegistry;
   env?: NodeJS.ProcessEnv;
   signal?: AbortSignal;
@@ -416,7 +416,7 @@ export async function probeStorageLocation(
 }
 
 export function listStorageLocations(
-  config: OConfig,
+  config: AurotroneConfig,
   registry?: StorageRegistry,
 ): Array<{ name: string; provider: string; encrypted: boolean; displayTarget?: string }> {
   return Object.entries(config.storage?.locations ?? {})

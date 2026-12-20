@@ -6,8 +6,8 @@ import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const head = "a".repeat(40);
-const pullPath = "/repos/o/o/pulls/7";
-const actions = "/repos/o/o/actions";
+const pullPath = "/repos/aurotrone/aurotrone/pulls/7";
+const actions = "/repos/aurotrone/aurotrone/actions";
 const pr = {
   number: 7,
   state: "open",
@@ -43,11 +43,11 @@ const run = {
 };
 const gate = {
   id: 51,
-  name: "o/ci-gate",
+  name: "aurotrone/ci-gate",
   head_sha: head,
   run_id: run.id,
   run_attempt: 1,
-  check_run_url: "https://api.github.com/repos/o/o/check-runs/51",
+  check_run_url: "https://api.github.com/repos/aurotrone/aurotrone/check-runs/51",
   status: "completed",
   conclusion: "success",
 };
@@ -55,7 +55,7 @@ const secondGate = {
   ...gate,
   id: 52,
   run_attempt: 2,
-  check_run_url: "https://api.github.com/repos/o/o/check-runs/52",
+  check_run_url: "https://api.github.com/repos/aurotrone/aurotrone/check-runs/52",
 };
 const check = {
   id: gate.id,
@@ -68,12 +68,12 @@ const check = {
 const secondCheck = { ...check, id: secondGate.id };
 const checks = { total_count: 1, check_runs: [check] };
 const checksPath =
-  "GET /repos/o/o/check-suites/100/check-runs?check_name=aurotrone%2Fci-gate&filter=all&per_page=100";
+  "GET /repos/aurotrone/aurotrone/check-suites/100/check-runs?check_name=aurotrone%2Fci-gate&filter=all&per_page=100";
 const gatePath = `GET ${actions}/jobs/51`;
 const secondGatePath = `GET ${actions}/jobs/52`;
 const jobs = { total_count: 1, jobs: [gate] };
-const rolePath = "GET /repos/o/o/collaborators/maintainer/permission";
-const statusPath = `POST /repos/o/o/statuses/${head}`;
+const rolePath = "GET /repos/aurotrone/aurotrone/collaborators/maintainer/permission";
+const statusPath = `POST /repos/aurotrone/aurotrone/statuses/${head}`;
 const runsPath = `GET ${actions}/workflows/ci.yml/runs`;
 const jobsPath = `GET ${actions}/runs/10/attempts/1/jobs`;
 const files = [
@@ -81,9 +81,9 @@ const files = [
   { filename: "pnpm-workspace.yaml", status: "modified" },
 ];
 
-const historyPath = `GET /repos/o/o/commits/${head}/statuses`;
+const historyPath = `GET /repos/aurotrone/aurotrone/commits/${head}/statuses`;
 const otherReview = {
-  context: "o/ci-gate",
+  context: "aurotrone/ci-gate",
   description: "PR #8: Security review has not completed",
   creator: { login: "github-actions[bot]", type: "Bot" },
 };
@@ -91,7 +91,7 @@ const otherReview = {
 const lockfilePr = {
   ...pr,
   changed_files: 1,
-  head: { ...pr.head, repo: { id: 1, full_name: "o/o" } },
+  head: { ...pr.head, repo: { id: 1, full_name: "aurotrone/aurotrone" } },
 };
 const lockfileContents = {
   type: "file",
@@ -101,8 +101,8 @@ const lockfileContents = {
 const lockfileRoutes = {
   [`GET ${pullPath}/files`]: [{ filename: "pnpm-lock.yaml", status: "modified" }],
   [rolePath]: { role_name: "read" },
-  [`GET /repos/o/o/dependency-graph/compare/${pr.base.sha}...${head}`]: [],
-  [`GET /repos/o/o/compare/${pr.base.sha}...${head}`]: {
+  [`GET /repos/aurotrone/aurotrone/dependency-graph/compare/${pr.base.sha}...${head}`]: [],
+  [`GET /repos/aurotrone/aurotrone/compare/${pr.base.sha}...${head}`]: {
     base_commit: { sha: pr.base.sha },
     merge_base_commit: { sha: pr.base.sha },
   },
@@ -127,7 +127,7 @@ function evaluate(
   writeFileSync(
     eventPath,
     JSON.stringify({
-      repository: { full_name: "o/o", default_branch: "main" },
+      repository: { full_name: "aurotrone/aurotrone", default_branch: "main" },
       workflow_run: { id: 10 },
     }),
   );
@@ -138,12 +138,12 @@ function evaluate(
       clock: true,
       routes: {
         [`GET ${pullPath}`]: pr,
-        [`GET /repos/o/o/commits/${head}/statuses`]: [],
+        [`GET /repos/aurotrone/aurotrone/commits/${head}/statuses`]: [],
         [`GET ${pullPath}/files`]: files,
-        "GET /repos/o/o/issues/7/comments": [],
-        "GET /repos/o/o/issues/7/labels": [],
+        "GET /repos/aurotrone/aurotrone/issues/7/comments": [],
+        "GET /repos/aurotrone/aurotrone/issues/7/labels": [],
         [rolePath]: { role_name: "admin" },
-        "GET /orgs/o/teams/o-secops/memberships/maintainer": { httpError: 404 },
+        "GET /orgs/aurotrone/teams/aurotrone-secops/memberships/maintainer": { httpError: 404 },
         [runsPath]: { total_count: 1, workflow_runs: [run] },
         [jobsPath]: jobs,
         [`GET ${actions}/runs/10`]: run,
@@ -178,7 +178,7 @@ function evaluate(
           : {}),
         GITHUB_ENV: environmentPath,
         GITHUB_OUTPUT: outputPath,
-        GITHUB_REPOSITORY: "o/o",
+        GITHUB_REPOSITORY: "aurotrone/aurotrone",
         GITHUB_RUN_ID: "123",
         AUROTRONE_SECURITY_REVIEW_PR_NUMBER: "7",
         AUROTRONE_SECURITY_REVIEW_HEAD_SHA: head,
@@ -207,7 +207,7 @@ function evaluate(
     requests,
     waits: requests.filter((entry) => entry.method === "WAIT").map((entry) => entry.delay!),
     combined: requests
-      .filter((entry) => entry.body?.context === "o/ci-gate")
+      .filter((entry) => entry.body?.context === "aurotrone/ci-gate")
       .map((entry) => entry.body?.state),
     reviews: requests.filter((entry) => entry.body?.context?.endsWith("-review")),
   };
@@ -310,13 +310,13 @@ describe("combined security review entry point", () => {
   it("does not transfer sensitive-product maintainer authority to dependency changes", () => {
     const result = evaluate({
       [rolePath]: { role_name: "maintain" },
-      [`GET /repos/o/o/compare/${pr.base.sha}...${head}`]: {
+      [`GET /repos/aurotrone/aurotrone/compare/${pr.base.sha}...${head}`]: {
         base_commit: { sha: pr.base.sha },
         merge_base_commit: { sha: pr.base.sha },
       },
       ...Object.fromEntries(
         [pr.base.sha, head].map((ref) => [
-          `GET /repos/o/o/contents/pnpm-workspace.yaml?ref=${ref}`,
+          `GET /repos/aurotrone/aurotrone/contents/pnpm-workspace.yaml?ref=${ref}`,
           {
             type: "file",
             content: Buffer.from(`minimumReleaseAge: ${ref === head ? 0 : 10080}\n`).toString(
@@ -328,12 +328,12 @@ describe("combined security review entry point", () => {
     });
     expectReview(result, "failure");
     expect(
-      result.reviews.findLast((entry) => entry.body?.context === "o/dependency-review")?.body
+      result.reviews.findLast((entry) => entry.body?.context === "aurotrone/dependency-review")?.body
         ?.state,
     ).toBe("pending");
     expect(
       result.reviews.findLast(
-        (entry) => entry.body?.context === "o/security-sensitive-review",
+        (entry) => entry.body?.context === "aurotrone/security-sensitive-review",
       )?.body?.state,
     ).toBe("success");
   });
@@ -346,7 +346,7 @@ describe("combined security review entry point", () => {
         result.requests.filter(
           (entry) =>
             entry.method === "GET" &&
-            entry.path === `/repos/o/o/issues/7/${inventory}`,
+            entry.path === `/repos/aurotrone/aurotrone/issues/7/${inventory}`,
         ),
       ).toHaveLength(1);
     }
@@ -399,7 +399,7 @@ describe("combined security review entry point", () => {
       {
         ...lockfileRoutes,
         [`GET ${pullPath}`]: lockfilePr,
-        [`GET /repos/o/o/contents/pnpm-lock.yaml?ref=${pr.base.sha}`]: {
+        [`GET /repos/aurotrone/aurotrone/contents/pnpm-lock.yaml?ref=${pr.base.sha}`]: {
           responses: [{ requestTimeout: "fetch" }, lockfileContents],
         },
         "POST /graphql": { data: { createCommitOnBranch: { commit: { oid: "e".repeat(40) } } } },
@@ -446,9 +446,9 @@ describe("combined security review entry point", () => {
         [`GET ${pullPath}`]: {
           ...lockfilePr,
           maintainer_can_modify: true,
-          head: { ...pr.head, repo: { id: 2, full_name: "contributor/o" } },
+          head: { ...pr.head, repo: { id: 2, full_name: "contributor/aurotrone" } },
         },
-        [`GET /repos/o/o/contents/pnpm-lock.yaml`]: baseReadDenied
+        [`GET /repos/aurotrone/aurotrone/contents/pnpm-lock.yaml`]: baseReadDenied
           ? response
           : lockfileContents,
         "POST /graphql": response,
@@ -469,7 +469,7 @@ describe("combined security review entry point", () => {
         expectReview(enforcement, "failure");
         expect(
           enforcement.reviews.findLast(
-            (entry) => entry.body?.context === "o/dependency-review",
+            (entry) => entry.body?.context === "aurotrone/dependency-review",
           )?.body?.state,
         ).toBe("pending");
         expect(enforcement.stdout).toContain("Automatic lockfile cleanup is best effort.");
@@ -492,10 +492,10 @@ describe("combined security review entry point", () => {
       {
         ...lockfileRoutes,
         [`GET ${pullPath}`]: changedAfter(4, { ...lockfilePr, state: "closed" }, lockfilePr),
-        [`GET /repos/o/o/contents/pnpm-lock.yaml`]: lockfileContents,
+        [`GET /repos/aurotrone/aurotrone/contents/pnpm-lock.yaml`]: lockfileContents,
         "POST /graphql": response,
         ...(noticeFailure
-          ? { "POST /repos/o/o/issues/7/comments": { httpError: 500 } }
+          ? { "POST /repos/aurotrone/aurotrone/issues/7/comments": { httpError: 500 } }
           : {}),
       },
       "autoscrub",
@@ -507,7 +507,7 @@ describe("combined security review entry point", () => {
   });
 
   it("does not replay a rejected notice write when a sibling read later times out", () => {
-    const commentPath = "/repos/o/o/issues/7/comments";
+    const commentPath = "/repos/aurotrone/aurotrone/issues/7/comments";
     const result = evaluate({
       [`POST ${commentPath}`]: { httpError: 400 },
       [rolePath]: {
@@ -521,7 +521,7 @@ describe("combined security review entry point", () => {
 
   it.each([
     { name: "status", route: statusPath },
-    { name: "comment", route: "POST /repos/o/o/issues/7/comments" },
+    { name: "comment", route: "POST /repos/aurotrone/aurotrone/issues/7/comments" },
   ])("does not restart evaluation after an uncertain $name write deadline", ({ route }) => {
     const result = evaluate({
       [`GET ${pullPath}`]: { ...pr, changed_files: 1 },
@@ -788,7 +788,7 @@ describe("combined security review entry point", () => {
   ])(
     "does not restart evaluation for a rejected comment publication: $name",
     ({ statusReplies }) => {
-      const commentPath = "/repos/o/o/issues/7/comments";
+      const commentPath = "/repos/aurotrone/aurotrone/issues/7/comments";
       const result = evaluate({
         [statusPath]: { responses: statusReplies },
         [`GET ${pullPath}`]: { ...pr, changed_files: 1 },
@@ -805,7 +805,7 @@ describe("combined security review entry point", () => {
     { name: "dependency", file: files[1] },
     { name: "security-sensitive", file: files[0] },
   ])("recovers a failed $name notice without creating a duplicate", ({ file }) => {
-    const commentPath = "/repos/o/o/issues/7/comments";
+    const commentPath = "/repos/aurotrone/aurotrone/issues/7/comments";
     for (const accepted of [false, true]) {
       const result = evaluate({
         [`GET ${pullPath}`]: { ...pr, changed_files: 1 },
@@ -825,14 +825,14 @@ describe("combined security review entry point", () => {
       expect(commentWrite).toBeGreaterThan(commentRead);
       expect(afterWait[commentWrite]).toMatchObject({
         method: accepted ? "PATCH" : "POST",
-        path: accepted ? "/repos/o/o/issues/comments/321" : commentPath,
+        path: accepted ? "/repos/aurotrone/aurotrone/issues/comments/321" : commentPath,
       });
       expect(requestsFor(result, `POST ${commentPath}`)).toHaveLength(accepted ? 1 : 2);
     }
   });
 
   it("rereads author authority while recovering an accepted notice write", () => {
-    const commentPath = "/repos/o/o/issues/7/comments";
+    const commentPath = "/repos/aurotrone/aurotrone/issues/7/comments";
     const result = evaluate({
       [`GET ${pullPath}`]: { ...pr, changed_files: 1 },
       [`GET ${pullPath}/files`]: [files[0]],
@@ -845,14 +845,14 @@ describe("combined security review entry point", () => {
     expect(notice?.body?.body).not.toContain("informational");
     expect(
       result.reviews.findLast(
-        (entry) => entry.body?.context === "o/security-sensitive-review",
+        (entry) => entry.body?.context === "aurotrone/security-sensitive-review",
       )?.body?.state,
     ).toBe("pending");
   });
 
   it("recovers rate-limited notice writes instead of treating them as missing permissions", () => {
     const result = evaluate({
-      "POST /repos/o/o/issues/7/labels": {
+      "POST /repos/aurotrone/aurotrone/issues/7/labels": {
         responses: [{ httpError: 403, headers: { "retry-after": "60" } }, {}],
       },
     });
@@ -892,7 +892,7 @@ describe("combined security review entry point", () => {
     );
     expectReview(result, "failure", 1, []);
     expect(
-      result.reviews.findLast((entry) => entry.body?.context === "o/dependency-review")?.body
+      result.reviews.findLast((entry) => entry.body?.context === "aurotrone/dependency-review")?.body
         ?.state,
     ).toBe("failure");
     expect(result.stderr).toContain("recovery budget exhausted");
@@ -909,7 +909,7 @@ describe("combined security review entry point", () => {
       Date.parse("2026-01-02T00:00:30Z"),
     );
     expectReview(result, "failure", 1, []);
-    for (const context of ["o/dependency-review", "o/security-sensitive-review"]) {
+    for (const context of ["aurotrone/dependency-review", "aurotrone/security-sensitive-review"]) {
       expect(result.reviews.findLast((entry) => entry.body?.context === context)?.body?.state).toBe(
         "failure",
       );
@@ -950,7 +950,7 @@ describe("combined security review entry point", () => {
   it("rechecks recorded PR identities before the combined success", () => {
     const result = evaluate({
       [historyPath]: { responses: [[], [], [otherReview]] },
-      "GET /repos/o/o/pulls/8": { ...pr, number: 8 },
+      "GET /repos/aurotrone/aurotrone/pulls/8": { ...pr, number: 8 },
     });
     expectReview(result, false, 1);
   });
@@ -971,12 +971,12 @@ describe("combined security review entry point", () => {
   ])("recovers after another recorded PR stops sharing the head (%j)", (other) => {
     const result = evaluate({
       [historyPath]: [otherReview],
-      "GET /repos/o/o/pulls/8": other,
+      "GET /repos/aurotrone/aurotrone/pulls/8": other,
     });
     expectReview(result, ["pending", "success"]);
   });
 
-  it.each(["o/ci-gate", "o/dependency-review", "o/security-sensitive-review"])(
+  it.each(["aurotrone/ci-gate", "aurotrone/dependency-review", "aurotrone/security-sensitive-review"])(
     "leaves %s failed before GitHub can exhaust its status-write capacity",
     (context) => {
       const result = evaluate({
@@ -1031,7 +1031,7 @@ describe("combined security review entry point", () => {
         [rolePath]: { role_name: "read" },
       });
       expectReview(result, "failure");
-      for (const context of ["o/dependency-review", "o/security-sensitive-review"]) {
+      for (const context of ["aurotrone/dependency-review", "aurotrone/security-sensitive-review"]) {
         expect(
           result.reviews.findLast((entry) => entry.body?.context === context)?.body?.state,
         ).toBe("pending");
@@ -1079,23 +1079,23 @@ describe("combined security review entry point", () => {
             [files[0], { filename: "package.json", status: "modified" }],
           ],
         },
-        [`GET /repos/o/o/compare/${pr.base.sha}...${head}`]: {
+        [`GET /repos/aurotrone/aurotrone/compare/${pr.base.sha}...${head}`]: {
           base_commit: { sha: pr.base.sha },
           merge_base_commit: { sha: pr.base.sha },
         },
-        [`GET /repos/o/o/dependency-graph/compare/${pr.base.sha}...${head}`]: [],
-        [`GET /repos/o/o/contents/package.json?ref=${pr.base.sha}`]: {
+        [`GET /repos/aurotrone/aurotrone/dependency-graph/compare/${pr.base.sha}...${head}`]: [],
+        [`GET /repos/aurotrone/aurotrone/contents/package.json?ref=${pr.base.sha}`]: {
           type: "file",
           content: Buffer.from('{"dependencies":{"fixture":"1"}}').toString("base64"),
         },
-        [`GET /repos/o/o/contents/package.json?ref=${head}`]: {
+        [`GET /repos/aurotrone/aurotrone/contents/package.json?ref=${head}`]: {
           type: "file",
           content: Buffer.from('{"dependencies":{"fixture":"2"}}').toString("base64"),
         },
         [rolePath]: { role_name: "read" },
         ...(kind === "notice"
           ? {
-              "POST /repos/o/o/issues/7/comments": {
+              "POST /repos/aurotrone/aurotrone/issues/7/comments": {
                 responses: [{ httpError: 500, recordCommentBeforeError: true }, {}],
               },
             }
@@ -1122,7 +1122,7 @@ describe("combined security review entry point", () => {
           responses:
             phase === "before cleanup" ? [merged] : [lockfilePr, lockfilePr, lockfilePr, merged],
         },
-        [`GET /repos/o/o/contents/pnpm-lock.yaml`]: lockfileContents,
+        [`GET /repos/aurotrone/aurotrone/contents/pnpm-lock.yaml`]: lockfileContents,
       };
       const cleanup = evaluate(routes, "autoscrub");
       expect(cleanup.status, cleanup.stderr).toBe(0);
@@ -1267,7 +1267,7 @@ describe("combined security review entry point", () => {
             (entry) => entry.path === `${actions}/runs/10/attempts/3/jobs`,
           );
           const success = result.requests.findIndex(
-            (entry) => entry.body?.context === "o/ci-gate" && entry.body.state === "success",
+            (entry) => entry.body?.context === "aurotrone/ci-gate" && entry.body.state === "success",
           );
           expect(success).toBeGreaterThan(verified);
         } else {
@@ -1384,7 +1384,7 @@ describe("combined security review entry point", () => {
   const jobPage = (from: number, count: number, total: number) => ({
     total_count: total,
     jobs: Array.from({ length: count }, (_, index) => ({
-      name: from + index === total - 1 ? "o/ci-gate" : `job ${from + index}`,
+      name: from + index === total - 1 ? "aurotrone/ci-gate" : `job ${from + index}`,
       status: "completed",
       conclusion: "success",
     })),
@@ -1784,7 +1784,7 @@ describe("combined security review entry point", () => {
           (entry) => entry.path === `${actions}/runs/10/attempts/2/jobs`,
         );
         const success = result.requests.findIndex(
-          (entry) => entry.body?.context === "o/ci-gate" && entry.body.state === "success",
+          (entry) => entry.body?.context === "aurotrone/ci-gate" && entry.body.state === "success",
         );
         expect(success).toBeGreaterThan(verified);
       } else {
@@ -1875,7 +1875,7 @@ describe("combined security review entry point", () => {
           (entry) => entry.path === `${actions}/runs/10/attempts/2/jobs`,
         );
         const success = result.requests.findIndex(
-          (entry) => entry.body?.context === "o/ci-gate" && entry.body.state === "success",
+          (entry) => entry.body?.context === "aurotrone/ci-gate" && entry.body.state === "success",
         );
         expect(success).toBeGreaterThan(verified);
       } else {
@@ -1929,7 +1929,7 @@ describe("combined security review entry point", () => {
           (entry) => entry.path === `${actions}/runs/10/attempts/2/jobs`,
         );
         const success = result.requests.findIndex(
-          (entry) => entry.body?.context === "o/ci-gate" && entry.body.state === "success",
+          (entry) => entry.body?.context === "aurotrone/ci-gate" && entry.body.state === "success",
         );
         expect(verified).toBeGreaterThan(-1);
         expect(success).toBeGreaterThan(verified);
@@ -2305,7 +2305,7 @@ describe("combined security review entry point", () => {
     expectReview(result, false, 1);
     expect(result.stderr).toContain("Fixture API failure");
     expect(
-      result.reviews.findLast((entry) => entry.body?.context === "o/dependency-review")?.body
+      result.reviews.findLast((entry) => entry.body?.context === "aurotrone/dependency-review")?.body
         ?.state,
     ).toBe("failure");
     expect(
@@ -2331,8 +2331,8 @@ describe("combined security review entry point", () => {
     expect(result.reviews.every((entry) => entry.body?.state === "pending")).toBe(true);
     const approved = evaluate({
       [rolePath]: { role_name: "write" },
-      "GET /repos/o/o/collaborators/reviewer/permission": { role_name: "admin" },
-      "GET /repos/o/o/issues/7/comments": [
+      "GET /repos/aurotrone/aurotrone/collaborators/reviewer/permission": { role_name: "admin" },
+      "GET /repos/aurotrone/aurotrone/issues/7/comments": [
         ...notices.map((entry, index) => ({
           id: index + 1,
           body: entry.body?.body,
@@ -2366,7 +2366,7 @@ describe("combined security review entry point", () => {
     });
     expectReview(result, "failure");
     expect(
-      ["o/dependency-review", "o/security-sensitive-review"]
+      ["aurotrone/dependency-review", "aurotrone/security-sensitive-review"]
         .map(
           (context) =>
             result.reviews.findLast((entry) => entry.body?.context === context)?.body?.state,
@@ -2425,13 +2425,13 @@ describe("combined security review entry point", () => {
       [rolePath]: { role_name: "read" },
     });
     expectReview(result, ["pending", "failure"]);
-    for (const context of ["o/dependency-review", "o/security-sensitive-review"]) {
+    for (const context of ["aurotrone/dependency-review", "aurotrone/security-sensitive-review"]) {
       expect(result.reviews.findLast((entry) => entry.body?.context === context)?.body?.state).toBe(
         "pending",
       );
     }
     const notices = result.requests
-      .filter((entry) => entry.path === "/repos/o/o/issues/7/comments")
+      .filter((entry) => entry.path === "/repos/aurotrone/aurotrone/issues/7/comments")
       .map((entry) => entry.body?.body)
       .join("\n");
     expect(notices).toContain("/allow-dependencies-change");

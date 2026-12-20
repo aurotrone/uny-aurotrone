@@ -11,7 +11,7 @@ function prepare(telegram: unknown, env: NodeJS.ProcessEnv = {}) {
   return prepareSecretsRuntimeSnapshot({
     config: asConfig({ channels: { telegram } }),
     env,
-    agentDirs: ["/tmp/o-agent-main"],
+    agentDirs: ["/tmp/aurotrone-agent-main"],
     loadAuthStore: () => loadAuthStoreWithProfiles({}),
   });
 }

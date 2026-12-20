@@ -2,7 +2,7 @@ import path from "node:path";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import type { Page } from "playwright";
 import { expect, it } from "vitest";
-import type { OTestInstance } from "../../../test/helpers/o-test-instance.ts";
+import type { AurotroneTestInstance } from "../../../test/helpers/aurotrone-test-instance.ts";
 import type { ModelCatalogResult, SessionsListResult } from "../api/types.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.ts";
 import { enterControlUiSession } from "../test-helpers/control-ui-session-entry.ts";
@@ -47,7 +47,7 @@ async function expectSendEnabled(page: Page) {
   await expect
     .poll(() =>
       page
-        .locator("o-chat-pane.chat-pane-cache__pane--visible .chat-send-btn--send")
+        .locator("aurotrone-chat-pane.chat-pane-cache__pane--visible .chat-send-btn--send")
         .isEnabled(),
     )
     .toBe(true);
@@ -101,7 +101,7 @@ async function expectUnselectedUltraChoice(page: Page, currentValue: "" | "off")
   await control.click();
 }
 
-let instance: OTestInstance;
+let instance: AurotroneTestInstance;
 const suite = createControlUiE2eSuite({
   name: "Model picker public thinking metadata",
   startServerBeforeBrowser: true,

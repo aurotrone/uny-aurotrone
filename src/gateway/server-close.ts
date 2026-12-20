@@ -27,7 +27,7 @@ import { finalizeActiveDebugProxyCaptures } from "../proxy-capture/runtime-clean
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
 import { drainGlobalSingletonLifecycleState } from "../shared/global-singleton.js";
 import { settlesWithin } from "../shared/settle-within.js";
-import { closeOAgentDatabasesAsync } from "../state/o-agent-db-lifecycle.js";
+import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db-lifecycle.js";
 import { clearArtifactDownloads } from "./artifact-download-grants.js";
 import {
   collectGatewayProcessMemoryUsageMb,
@@ -590,7 +590,7 @@ async function closeGatewayResources(
                   () => shutdownProcessSupervisor().catch((error: unknown) => ({ error })),
                   GRACEFUL_CANCEL_TIMEOUT_MS + 1_000,
                 );
-                await measureCloseStep("agent-databases", closeOAgentDatabasesAsync);
+                await measureCloseStep("agent-databases", closeAurotroneAgentDatabasesAsync);
                 if (supervisorFailure) {
                   throw supervisorFailure.error;
                 }

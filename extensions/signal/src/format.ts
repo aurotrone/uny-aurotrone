@@ -1,6 +1,6 @@
-import type { MarkdownTableMode } from "o/plugin-sdk/config-contracts";
-import type { ChunkMode } from "o/plugin-sdk/reply-chunking";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
+import type { MarkdownTableMode } from "aurotrone/plugin-sdk/config-contracts";
+import type { ChunkMode } from "aurotrone/plugin-sdk/reply-chunking";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   FormatCapabilityProfile,
   markdownToIR,
@@ -8,7 +8,7 @@ import {
   renderMarkdownWithAttributedRanges,
   renderMarkdownIRChunksWithinLimit,
   sliceMarkdownIR,
-} from "o/plugin-sdk/text-chunking";
+} from "aurotrone/plugin-sdk/text-chunking";
 
 export type SignalTextStyleRange = {
   start: number;

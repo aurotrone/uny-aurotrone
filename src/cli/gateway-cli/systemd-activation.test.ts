@@ -7,7 +7,7 @@ import {
   classifyAgentDatabaseFailure,
   createAgentDatabaseInspectionRefusal,
 } from "../../state/agent-database-admission.js";
-import { ODatabaseSchemaPreflightError } from "../../state/o-database-preflight.messages.js";
+import { AurotroneDatabaseSchemaPreflightError } from "../../state/aurotrone-database-preflight.messages.js";
 import { restoreMocksAndEnvs } from "../../test-utils/mock-cleanup.js";
 import { resolveGatewayStartupFailureExitCode } from "./startup-maintenance.js";
 import { prepareSystemdGatewayActivation } from "./systemd-activation.js";
@@ -42,8 +42,8 @@ vi.mock("../../infra/state-migrations.media-persistence.js", () => ({
   migrateLegacyMediaPersistence: async () => ({ changes: [], warnings: [] }),
 }));
 // mock-isolation: activation owns the outcome; Doctor and state are exercised natively.
-vi.mock("../../state/o-state-db.js", () => ({
-  prepareOStateDatabaseSchema: mocks.fullRepair,
+vi.mock("../../state/aurotrone-state-db.js", () => ({
+  prepareAurotroneStateDatabaseSchema: mocks.fullRepair,
 }));
 // mock-isolation: activation owns the outcome; Doctor and state are exercised natively.
 vi.mock("../run-main-service-installation.js", () => ({
@@ -57,7 +57,7 @@ const contention = () =>
   new DoctorMaintenanceRefusalError(
     "Doctor could not enter maintenance.",
     { kind: "deferred", reason: "coordinator-contention" },
-    { cause: new GatewayStateOwnerContentionError("/synthetic/o.sqlite") },
+    { cause: new GatewayStateOwnerContentionError("/synthetic/aurotrone.sqlite") },
   );
 const owner = (run = vi.fn(async (_callback?: () => Promise<unknown>) => undefined)) => ({
   run,
@@ -84,12 +84,12 @@ describe("prepareSystemdGatewayActivation", () => {
   it("migrates healthy stores past a corrupt agent but still stops on other refusals", async () => {
     const corrupt = classifyAgentDatabaseFailure(
       "beta",
-      "/synthetic/beta/o-agent.sqlite",
+      "/synthetic/beta/aurotrone-agent.sqlite",
       Object.assign(new Error("database disk image is malformed"), { errcode: 11 }),
     ) as AgentDatabaseAdmissionError;
     const pending = createAgentDatabaseInspectionRefusal({
       agentId: "gamma",
-      paths: ["/synthetic/gamma/o-agent.sqlite"],
+      paths: ["/synthetic/gamma/aurotrone-agent.sqlite"],
       reason: "gamma inspection timed out",
     });
     const acquired = owner(
@@ -100,7 +100,7 @@ describe("prepareSystemdGatewayActivation", () => {
     );
     mocks.begin.mockResolvedValue(acquired);
     mocks.fullRepair.mockResolvedValue({ changes: [], warnings: [] });
-    const healthy = { agentId: "main", path: "/synthetic/main/o-agent.sqlite" };
+    const healthy = { agentId: "main", path: "/synthetic/main/aurotrone-agent.sqlite" };
     mocks.preflight.mockResolvedValue({
       indeterminate: [],
       agentRefusals: [corrupt.refusal],
@@ -121,7 +121,7 @@ describe("prepareSystemdGatewayActivation", () => {
     mocks.preflight.mockResolvedValue({
       indeterminate: [],
       agentRefusals: [corrupt.refusal, pending],
-      pendingMigrations: [{ path: "/synthetic/main/o-agent.sqlite" }],
+      pendingMigrations: [{ path: "/synthetic/main/aurotrone-agent.sqlite" }],
     });
     const failure = await activate().catch((error: unknown) => error);
     expect(findStartupMaintenanceRequiredError(failure)?.message).toContain(
@@ -131,12 +131,12 @@ describe("prepareSystemdGatewayActivation", () => {
   });
 
   it("leaves a newer database schema to ordinary startup admission", async () => {
-    const newer = new ODatabaseSchemaPreflightError(
+    const newer = new AurotroneDatabaseSchemaPreflightError(
       [
         {
           kind: "agent",
           agentId: "main",
-          path: "/synthetic/main/o-agent.sqlite",
+          path: "/synthetic/main/aurotrone-agent.sqlite",
           foundVersion: 49,
           supportedVersion: 48,
         },
@@ -228,7 +228,7 @@ describe("prepareSystemdGatewayActivation", () => {
       new DoctorMaintenanceRefusalError(
         "Doctor could not enter maintenance.",
         { kind: "data-at-risk", reason: "gateway-state-unverified" },
-        { cause: new GatewayStateOwnerContentionError("/synthetic/o.sqlite") },
+        { cause: new GatewayStateOwnerContentionError("/synthetic/aurotrone.sqlite") },
       ),
     ],
   ])("parks the unit after %s", async (_name, error) => {

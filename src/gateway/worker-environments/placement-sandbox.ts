@@ -6,7 +6,7 @@ import { createSandboxFsBridge } from "../../agents/sandbox/fs-bridge.js";
 import { createPreprovisionedSshSandboxBackend } from "../../agents/sandbox/ssh-backend.js";
 import type { SandboxConfig, SandboxContext } from "../../agents/sandbox/types.js";
 import { resolveSessionSkillResourceMounts } from "../../agents/session-placement-skill-resources.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { workerInferencePlacement } from "./inference-placement.js";
 import { createNodeSandboxBackend } from "./node-sandbox-backend.js";
 import type { WorkerSessionPlacementRecord } from "./placement-record.js";
@@ -56,7 +56,7 @@ function requireRemoteWorkspaceDir(value: string, nodeCarrier: boolean): string 
 }
 
 export async function createPlacementSandbox(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   environments: PlacementSandboxEnvironmentService;
   workspaceDir: string;
   placement: ActivePlacement;

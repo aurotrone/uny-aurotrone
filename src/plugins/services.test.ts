@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PluginOrigin } from "./plugin-origin.types.js";
 import { createEmptyPluginRegistry, type PluginRegistry } from "./registry.js";
-import type { OPluginServiceContext } from "./types.js";
+import type { AurotronePluginServiceContext } from "./types.js";
 
 const mockedLogger = vi.hoisted(() => ({
   info: vi.fn<(msg: string) => void>(),
@@ -47,7 +47,7 @@ import {
 import { createPluginRecord } from "./status.test-helpers.js";
 
 type TrustedExporterInternalDiagnostics = NonNullable<
-  OPluginServiceContext["internalDiagnostics"]
+  AurotronePluginServiceContext["internalDiagnostics"]
 > & {
   reportExporterHealth?: (update: DiagnosticExporterHealthUpdate) => void;
 };
@@ -91,7 +91,7 @@ describe("startPluginServices", () => {
   });
 
   it("fences service health reporters to their owning generation", async () => {
-    const contexts: OPluginServiceContext[] = [];
+    const contexts: AurotronePluginServiceContext[] = [];
     const registry = createRegistry([
       {
         id: "service",
@@ -208,8 +208,8 @@ describe("startPluginServices", () => {
     const siblingStart = vi.fn(() => {
       expect(acquired.size).toBe(0);
     });
-    let context: OPluginServiceContext | undefined;
-    const rollback = vi.fn((ctx: OPluginServiceContext) => {
+    let context: AurotronePluginServiceContext | undefined;
+    const rollback = vi.fn((ctx: AurotronePluginServiceContext) => {
       acquired.delete("failed");
       ctx.gatewayEvents?.emit("rolled-back", {}, { scope: "operator.read" });
     });
@@ -280,7 +280,7 @@ describe("startPluginServices", () => {
   });
 
   it("rejects unsafe event names, scopes, and payloads", async () => {
-    let context: OPluginServiceContext | undefined;
+    let context: AurotronePluginServiceContext | undefined;
     const broadcastPluginEvent = vi.fn();
     await start(
       createRegistry([
@@ -414,7 +414,7 @@ describe("startPluginServices", () => {
       trusted = false,
       pluginId = serviceId,
     ) => {
-      let context: OPluginServiceContext | undefined;
+      let context: AurotronePluginServiceContext | undefined;
       const registry = createRegistry(
         [
           {
@@ -599,7 +599,7 @@ describe("startPluginServices", () => {
     const nestedRegistry = createEmptyPluginRegistry();
     const addRoute = (path: string) =>
       registerPluginHttpRoute({ path, auth: "plugin", handler: vi.fn(), throwOnFailure: true });
-    let context: OPluginServiceContext | undefined;
+    let context: AurotronePluginServiceContext | undefined;
     const registry = createRegistry([
       { id: "sibling", start: () => {}, stop: siblingStop },
       {
@@ -740,7 +740,7 @@ describe("startPluginServices", () => {
     const stop = vi.fn(() => cleanup.promise);
     const broadcastPluginEvent = vi.fn();
     const siblingStart = vi.fn();
-    let context: OPluginServiceContext | undefined;
+    let context: AurotronePluginServiceContext | undefined;
     const registry = createRegistry([
       {
         id: "failed-start-hung-stop",

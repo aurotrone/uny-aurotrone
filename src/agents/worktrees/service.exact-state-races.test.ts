@@ -8,7 +8,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { root as fsRoot, type Root } from "../../infra/fs-safe.js";
 import * as gitExec from "../../infra/git-exec.js";
 import * as commandRunner from "../../process/exec-runner.js";
-import { runOStateWriteTransaction } from "../../state/o-state-db.js";
+import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
 import { useStateDatabaseTempDirs } from "../../test-utils/state-database-temp-dirs.js";
 import { updateRegistryWorktreeInDatabase } from "./registry-run-end.worker.js";
 import * as registry from "./registry.js";
@@ -37,7 +37,7 @@ describe("exact-state retirement admission and recovery", () => {
   let stateDir: string;
   let service: ManagedWorktreeService;
   beforeEach(async () => {
-    const root = temps.make("o-exact-race-");
+    const root = temps.make("aurotrone-exact-race-");
     repo = await initializeRepository(root);
     stateDir = path.join(root, "state");
     env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
@@ -111,7 +111,7 @@ describe("exact-state retirement admission and recovery", () => {
           !injected &&
           argv[0] === "git" &&
           argv.includes("update-ref") &&
-          argv.includes(`refs/o/removals/${f.record.id}`)
+          argv.includes(`refs/aurotrone/removals/${f.record.id}`)
         ) {
           injected = true;
           if (kind === "head") {
@@ -239,7 +239,7 @@ describe("exact-state retirement admission and recovery", () => {
         expect(await readme(restored.path)).toBe("working\n");
         expect(await git(restored.path, "rev-parse", "HEAD")).toBe(f.exactState.head);
         expect(getRegistryWorktree(env, f.record.id)?.removedAt).toBeUndefined();
-        expect(await refNames(`refs/o/removals/${f.record.id}`)).toBe("");
+        expect(await refNames(`refs/aurotrone/removals/${f.record.id}`)).toBe("");
       }
     },
   );
@@ -260,7 +260,7 @@ describe("exact-state retirement admission and recovery", () => {
           moves === 2 &&
           args[0].includes("update-ref") &&
           args[0].includes("-d") &&
-          args[0].includes("refs/o/removals/" + f.record.id)
+          args[0].includes("refs/aurotrone/removals/" + f.record.id)
         ) {
           moves++;
           throw new Error("controlled native move acknowledgement loss");
@@ -289,7 +289,7 @@ describe("exact-state retirement admission and recovery", () => {
         await expect(recover()).rejects.toThrow("controlled native move acknowledgement loss");
       }
       if (phase === "move-ack") {
-        expect(await refNames("refs/o/removals/" + f.record.id)).not.toBe("");
+        expect(await refNames("refs/aurotrone/removals/" + f.record.id)).not.toBe("");
         await expect(leases.acquireWorktreeRunLease(f.record.id, { env })).rejects.toThrow(
           "Worktree removal is incomplete",
         );
@@ -310,7 +310,7 @@ describe("exact-state retirement admission and recovery", () => {
           expect({ attempted, rejected }).toEqual({ attempted: true, rejected: true });
         }
         expect(await fs.readFile(f.indexPath)).toEqual(f.index);
-        expect(await refNames("refs/o/removals/" + f.record.id)).toBe("");
+        expect(await refNames("refs/aurotrone/removals/" + f.record.id)).toBe("");
         if (phase === "move-ack") {
           admitted = await leases.acquireWorktreeRunLease(f.record.id, { env });
           expect(hasLiveWorktreeRunLease(env, f.record.id)).toBe(true);
@@ -474,7 +474,7 @@ describe("exact-state retirement admission and recovery", () => {
     async (kind) => {
       const f = await fixture();
       const result = await service.remove(f.request);
-      const receiptRef = `refs/o/restores/exact-v1/${f.record.id}`;
+      const receiptRef = `refs/aurotrone/restores/exact-v1/${f.record.id}`;
       const run = commandRunner.runCommandWithTimeout;
       if (kind === "restore-receipt") {
         await git(repo, "worktree", "remove", "--force", result.recoveryPath!);
@@ -730,7 +730,7 @@ describe("exact-state retirement admission and recovery", () => {
       const write = () => {
         attempted = true;
         try {
-          runOStateWriteTransaction(
+          runAurotroneStateWriteTransaction(
             ({ db }) =>
               updateRegistryWorktreeInDatabase(db, {
                 id: f.record.id,
@@ -810,8 +810,8 @@ describe("exact-state retirement admission and recovery", () => {
         args[0].includes("-d") &&
         args[0].includes(
           (phase === "removal-ref"
-            ? "refs/o/removals/"
-            : "refs/o/restores/exact-v1/") + f.record.id,
+            ? "refs/aurotrone/removals/"
+            : "refs/aurotrone/restores/exact-v1/") + f.record.id,
         )
       ) {
         interrupted = true;
@@ -823,7 +823,7 @@ describe("exact-state retirement admission and recovery", () => {
         phase === "receipt-cleanup-ack" &&
         args[0].includes("update-ref") &&
         args[0].includes("-d") &&
-        args[0].includes("refs/o/restores/exact-v1/" + f.record.id)
+        args[0].includes("refs/aurotrone/restores/exact-v1/" + f.record.id)
       ) {
         interrupted = true;
         throw new Error("controlled object restore interruption");
@@ -877,8 +877,8 @@ describe("exact-state retirement admission and recovery", () => {
       await fs.writeFile(path.join(f.record.path, "README.md"), restoredBytes);
     }
     expect((await service.restore({ id: f.record.id })).removedAt).toBeUndefined();
-    expect(await refNames("refs/o/restores/exact-v1/" + f.record.id)).toBe("");
-    expect(await refNames("refs/o/removals/" + f.record.id)).toBe("");
+    expect(await refNames("refs/aurotrone/restores/exact-v1/" + f.record.id)).toBe("");
+    expect(await refNames("refs/aurotrone/removals/" + f.record.id)).toBe("");
     expect(await git(f.record.path, "status", "--porcelain=v1")).toBe("MM README.md");
     expect(await fs.readFile(f.indexPath)).toEqual(f.index);
     expect(await readme(f.record.path)).toBe(restoredBytes);

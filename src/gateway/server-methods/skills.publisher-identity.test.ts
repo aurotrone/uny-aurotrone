@@ -410,7 +410,7 @@ describe("AuroHub publisher identity across skills.search and skills.detail", ()
 
   it("refuses external-source detail instead of reading a same-slug registry skill", async () => {
     const { ok, error } = await callSkillsHandler("skills.detail", {
-      slug: `skills-sh:o/skills/${SLUG}`,
+      slug: `skills-sh:aurotrone/skills/${SLUG}`,
     });
 
     expect(ok).toBe(false);

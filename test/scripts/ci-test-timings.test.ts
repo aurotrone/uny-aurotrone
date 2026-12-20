@@ -280,7 +280,7 @@ type SamplerFixture = {
 };
 
 function createSamplerFixture(fixture: SamplerFixture) {
-  const directory = realpathSync(mkdtempSync(path.join(tmpdir(), "o-ci-refit-")));
+  const directory = realpathSync(mkdtempSync(path.join(tmpdir(), "aurotrone-ci-refit-")));
   const fakeGh = path.join(directory, "gh");
   const output = path.join(directory, "timings.json");
   const capturePath = path.join(directory, "capture.json");
@@ -340,7 +340,7 @@ if (args[1] === "--help") {
   const tooling = ci && endpoint.searchParams.get("event") === "pull_request";
   const packedRelease = ci && endpoint.searchParams.get("event") === "workflow_dispatch";
   const main = ci && !tooling && !packedRelease;
-  const rows = tooling ? fixture.toolingRuns || [] : packedRelease ? fixture.packedReleaseRuns || [] : main ? endpoint.searchParams.get("event") === "push" ? fixture.pushRuns || [] : fixture.runs : endpoint.pathname.includes("/o-release-checks.yml/") ? fixture.releaseRuns || [] : [];
+  const rows = tooling ? fixture.toolingRuns || [] : packedRelease ? fixture.packedReleaseRuns || [] : main ? endpoint.searchParams.get("event") === "push" ? fixture.pushRuns || [] : fixture.runs : endpoint.pathname.includes("/aurotrone-release-checks.yml/") ? fixture.releaseRuns || [] : [];
   const selected = main && fixture.runPages ? fixture.runPages[page - 1] || [] : slice(rows);
   const suppliedPage = fixture.workflowPages?.[endpoint.pathname.split("/").at(-2)]?.[page - 1];
   console.log(JSON.stringify(args.at(-1).startsWith("[.workflow_runs") ? selected : suppliedPage ?? {total_count: rows.length, workflow_runs: selected}));
@@ -1666,7 +1666,7 @@ describe("CI timing sampler provenance", () => {
   });
 
   it("refits unchanged UI neighbors without fetching historical blobs for moved tests", () => {
-    const directory = realpathSync(mkdtempSync(path.join(tmpdir(), "o-refit-history-")));
+    const directory = realpathSync(mkdtempSync(path.join(tmpdir(), "aurotrone-refit-history-")));
     onTestFinished(() => rmSync(directory, { recursive: true, force: true }));
     const origin = path.join(directory, "origin");
     const checkout = path.join(directory, "checkout");
@@ -1841,7 +1841,7 @@ describe("CI timing sampler provenance", () => {
         releaseRuns: release ? samplerRuns([10, 11], { event: "workflow_dispatch" }) : [],
       });
       reject(fixture, "newly eligible compact measurement", false);
-      expect(fixture.requestUrls().some((url) => url.includes("/workflows/o-"))).toBe(false);
+      expect(fixture.requestUrls().some((url) => url.includes("/workflows/aurotrone-"))).toBe(false);
     },
   );
 
@@ -1990,7 +1990,7 @@ describe("CI timing sampler provenance", () => {
     const fixture = makeFixture({
       releaseRuns: releases,
       workflowPages: {
-        "o-release-checks.yml": [
+        "aurotrone-release-checks.yml": [
           { total_count: 2, workflow_runs: [releases[0]!] },
           { total_count: 3, workflow_runs: releases },
           { total_count: 3, workflow_runs: [] },
@@ -2008,7 +2008,7 @@ describe("CI timing sampler provenance", () => {
     expect((await fixture.readCapture()).runs.map((run) => run.id)).toEqual([1, 2]);
     const requests = fixture.requestUrls();
     const pages = requests
-      .filter((url) => url.includes("/o-release-checks.yml/runs?"))
+      .filter((url) => url.includes("/aurotrone-release-checks.yml/runs?"))
       .map((url) => new URL(url, "https://api.github.com").searchParams);
     expect(pages.map((params) => params.get("page"))).toEqual(["1", "2"]);
     expect(pages.map((params) => params.get("per_page"))).toEqual(["100", "100"]);
@@ -2019,7 +2019,7 @@ describe("CI timing sampler provenance", () => {
     const release = samplerRun(3, { event: "workflow_dispatch" });
     const fixture = makeFixture({
       workflowPages: {
-        "o-release-checks.yml": [
+        "aurotrone-release-checks.yml": [
           { total_count: 3, workflow_runs: [release] },
           { total_count: 4, workflow_runs: [] },
         ],

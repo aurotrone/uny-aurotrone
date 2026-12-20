@@ -1,8 +1,8 @@
 import CryptoKit
 import Darwin
 import Foundation
-import OKit
-import ONativeState
+import AurotroneKit
+import AurotroneNativeState
 import OSLog
 import Security
 
@@ -56,11 +56,11 @@ enum ExecApprovalsStore {
             .prefix(8)
             .map { String(format: "%02x", $0) }
             .joined()
-        return "/tmp/o-\(geteuid())/exec-approvals-\(digest).sock"
+        return "/tmp/aurotrone-\(geteuid())/exec-approvals-\(digest).sock"
     }
 
     private static func homeURL() -> URL {
-        guard let configured = OEnv.path("AUROTRONE_HOME") else {
+        guard let configured = AurotroneEnv.path("AUROTRONE_HOME") else {
             return FileManager().homeDirectoryForCurrentUser
         }
         return URL(
@@ -72,7 +72,7 @@ enum ExecApprovalsStore {
         if let scopedStateDirectoryURL {
             return scopedStateDirectoryURL
         }
-        guard let configured = OEnv.path("AUROTRONE_STATE_DIR") else {
+        guard let configured = AurotroneEnv.path("AUROTRONE_STATE_DIR") else {
             return AppProfile.current.stateDirectoryURL(homeDirectory: self.homeURL())
         }
         return URL(fileURLWithPath: self.expandPath(configured), isDirectory: true).standardizedFileURL
@@ -98,7 +98,7 @@ enum ExecApprovalsStore {
             updatedAtMs: Int64(Date().timeIntervalSince1970 * 1000))
         let result = try DeviceCredentialAccess.execute(root: self.stateDirURL(), operation: operation)
         guard let socket = result.socket, let path = socket.path, let token = socket.token else {
-            throw ONativeStateError("Could not acquire local execution socket credentials")
+            throw AurotroneNativeStateError("Could not acquire local execution socket credentials")
         }
         return (self.expandPath(path), token)
     }

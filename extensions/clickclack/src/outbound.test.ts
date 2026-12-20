@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { withTempDir } from "o/plugin-sdk/test-env";
+import { withTempDir } from "aurotrone/plugin-sdk/test-env";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ClickClackHttpError } from "./http-client.js";
 import {
@@ -31,7 +31,7 @@ const message = vi.hoisted(() =>
 const createClientOptions = vi.hoisted(() => vi.fn());
 const loadOutboundMediaFromUrl = vi.hoisted(() => vi.fn());
 
-vi.mock("o/plugin-sdk/outbound-media", () => ({ loadOutboundMediaFromUrl }));
+vi.mock("aurotrone/plugin-sdk/outbound-media", () => ({ loadOutboundMediaFromUrl }));
 
 vi.mock("./http-client.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./http-client.js")>()),
@@ -142,7 +142,7 @@ describe("sendClickClackText routing", () => {
       "general",
       "durable",
       expect.objectContaining({
-        nonce: "o-text:4a171ee0c18d243d8d3c510320ab1b1d317afd95b0204abec18312e57307fb24",
+        nonce: "aurotrone-text:4a171ee0c18d243d8d3c510320ab1b1d317afd95b0204abec18312e57307fb24",
       }),
     );
   });
@@ -323,7 +323,7 @@ describe("reconcileClickClackUnknownSend", () => {
     });
     expect(findMessageByNonce).toHaveBeenCalledWith({
       workspaceId: "wsp_1",
-      nonce: "o-text:4a171ee0c18d243d8d3c510320ab1b1d317afd95b0204abec18312e57307fb24",
+      nonce: "aurotrone-text:4a171ee0c18d243d8d3c510320ab1b1d317afd95b0204abec18312e57307fb24",
     });
     expect(createChannelMessage).not.toHaveBeenCalled();
     expect(createUpload).not.toHaveBeenCalled();
@@ -348,11 +348,11 @@ describe("reconcileClickClackUnknownSend", () => {
     expect(result).toEqual({ status: "not_sent" });
     expect(findUploadByNonce).toHaveBeenCalledWith({
       workspaceId: "wsp_1",
-      nonce: "o-upload:b7ec5953ddec187b357faecde36f1abf0ef8590b1cda47c199c562b9e2e24432",
+      nonce: "aurotrone-upload:b7ec5953ddec187b357faecde36f1abf0ef8590b1cda47c199c562b9e2e24432",
     });
     expect(findMessageByNonce).toHaveBeenCalledWith({
       workspaceId: "wsp_1",
-      nonce: "o-media:b7ec5953ddec187b357faecde36f1abf0ef8590b1cda47c199c562b9e2e24432",
+      nonce: "aurotrone-media:b7ec5953ddec187b357faecde36f1abf0ef8590b1cda47c199c562b9e2e24432",
     });
     expect(createChannelMessage).not.toHaveBeenCalled();
     expect(attachUpload).not.toHaveBeenCalled();

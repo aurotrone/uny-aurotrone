@@ -5,14 +5,14 @@ import { sqliteWorkerOwnerProbe } from "../../infra/sqlite-worker-owner-probe.te
 import { isSecretValueRegisteredForRedaction as isRegistered } from "../../logging/secret-redaction-registry.js";
 import { resetSecretRedactionRegistryForTest } from "../../logging/secret-redaction-registry.test-support.js";
 import {
-  closeOStateDatabaseAsync as closeDatabase,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync as closeDatabase,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { createTemplateDraft, readTemplateDraft } from "../../templates/draft.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import {
   readPersonalTemplateAuroHubToken as read,
   savePersonalTemplateAuroHubToken as save,
@@ -27,10 +27,10 @@ import {
 
 const target = { profileId: "fixture-person", baseUrl: "https://registry.example/first" };
 const scope = { kind: "team" } as const;
-let state: OTestState;
+let state: AurotroneTestState;
 
 beforeEach(async () => {
-  state = await createOTestState({ prefix: "template-credential-", applyEnv: true });
+  state = await createAurotroneTestState({ prefix: "template-credential-", applyEnv: true });
 });
 afterEach(async () => {
   vi.restoreAllMocks();
@@ -42,7 +42,7 @@ afterEach(async () => {
 it("reads a persisted identity credential only for its person and full registry URL", async () => {
   const value = randomUUID();
   const name = "aurohub-template:" + createHash("sha256").update(target.baseUrl).digest("hex");
-  openOStateDatabase()
+  openAurotroneStateDatabase()
     .db.prepare(
       "INSERT INTO secret_store_entries (scope_kind, scope_id, name, kind, value, created_at_ms, updated_at_ms) VALUES ('identity', ?, ?, 'secret', ?, 1, 1)",
     )

@@ -3,7 +3,7 @@ import SwiftUI
 import UIKit
 
 struct ChatActivityPullRequestPage: View {
-    let viewModel: OChatViewModel
+    let viewModel: AurotroneChatViewModel
     let pullRequestID: String
     var didHide: () -> Void = {}
     @Environment(\.openURL) private var openURL
@@ -30,11 +30,11 @@ struct ChatActivityPullRequestPage: View {
                                 LocalizedStringKey(
                                     "GitHub limited updates for now. These are the last details received.")
                                 : LocalizedStringKey("Couldn’t reach GitHub. These are the last details received."))
-                                .font(OChatTypography.footnote).foregroundStyle(.secondary)
+                                .font(AurotroneChatTypography.footnote).foregroundStyle(.secondary)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .fixedSize(horizontal: false, vertical: true)
                             Button { self.viewModel.retrySessionPullRequests() } label: { Text("Try again") }
-                                .font(OChatTypography.settingsSubhead).fontWeight(.semibold)
+                                .font(AurotroneChatTypography.settingsSubhead).fontWeight(.semibold)
                                 .buttonStyle(.borderless).tint(.primary).fixedSize()
                                 .accessibilityIdentifier("chat-activity-try-again")
                         }
@@ -51,7 +51,7 @@ struct ChatActivityPullRequestPage: View {
                     if entry != nil || failed || !(self.viewModel.transport is any ChatPRReaderTransport) {
                         VStack(alignment: .leading, spacing: 6) {
                             Text("Couldn’t load this pull request.")
-                                .font(OChatTypography.footnote).foregroundStyle(.secondary)
+                                .font(AurotroneChatTypography.footnote).foregroundStyle(.secondary)
                             // An overview without a PR state is cached; retrying it would do nothing.
                             if failed {
                                 Button { self.load(request) } label: { Text("Try again") }
@@ -77,7 +77,7 @@ struct ChatActivityPullRequestPage: View {
                         Text("Open on GitHub")
                             .frame(maxWidth: .infinity)
                     }
-                    .AurotroneFloatingAction()
+                    .openAuroFloatingAction()
                     .accessibilityIdentifier("chat-activity-pr-open")
                     ChatPRMoreMenu(viewModel: self.viewModel, id: self.pullRequestID, url: url, didHide: self.didHide)
                 }
@@ -122,7 +122,7 @@ private struct ChatPRChecks: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Checks").font(OChatTypography.settingsSectionHeader).foregroundStyle(.secondary)
+            Text("Checks").font(AurotroneChatTypography.settingsSectionHeader).foregroundStyle(.secondary)
                 .padding(.horizontal, 20).accessibilityAddTraits(.isHeader)
             ChatPRGroupedCard {
                 if let items, !items.isEmpty {
@@ -177,7 +177,7 @@ private struct ChatPRChecks: View {
     private func row(_ text: String, kind: ChatActivityCheckRow.Kind?, spoken: Bool = true) -> some View {
         HStack(spacing: 10) {
             if let kind { ChatPRCheckMark(kind: kind) } else { Color.clear.frame(width: 12, height: 12) }
-            Text(verbatim: text).font(OChatTypography.settingsBody)
+            Text(verbatim: text).font(AurotroneChatTypography.settingsBody)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
@@ -247,7 +247,7 @@ private struct ChatPRHeader: View {
                 Spacer(minLength: 3)
                 if let date = self.reader?.date {
                     Text(date, format: .dateTime.month(.abbreviated).day())
-                        .font(OChatTypography.footnote).foregroundStyle(.secondary).fixedSize()
+                        .font(AurotroneChatTypography.footnote).foregroundStyle(.secondary).fixedSize()
                 }
             }
             self.headline
@@ -261,7 +261,7 @@ private struct ChatPRHeader: View {
 
     @ViewBuilder private var headline: some View {
         if let title = self.pr.title, !title.isEmpty {
-            Text(verbatim: title).font(OChatTypography.body(size: 22, weight: .bold, relativeTo: .title2))
+            Text(verbatim: title).font(AurotroneChatTypography.body(size: 22, weight: .bold, relativeTo: .title2))
                 .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("chat-activity-pr-title")
         }
@@ -272,7 +272,7 @@ private struct ChatPRHeader: View {
             Text(verbatim: "\(self.pr.owner)/\(self.pr.repo)").truncationMode(.middle)
             Text(verbatim: "#\(self.pr.number)").fixedSize()
         }
-        .font(OChatTypography.footnote).foregroundStyle(.secondary).lineLimit(1)
+        .font(AurotroneChatTypography.footnote).foregroundStyle(.secondary).lineLimit(1)
         .accessibilityElement(children: .combine).accessibilityIdentifier("chat-activity-pr-identity")
     }
 
@@ -281,7 +281,7 @@ private struct ChatPRHeader: View {
             HStack(spacing: 5) {
                 ChatPRStateGlyph(state: state, size: 12)
                 Text(verbatim: ChatActivityRules.pullRequestStateLabel(state.rawValue))
-                    .font(OChatTypography.footnoteSemiBold)
+                    .font(AurotroneChatTypography.footnoteSemiBold)
             }
             .foregroundStyle(state.ink).padding(.horizontal, 8).padding(.vertical, 4)
             .background(state.ink.opacity(0.14), in: Capsule()).fixedSize()
@@ -293,7 +293,7 @@ private struct ChatPRHeader: View {
         if let author = self.pr.details?.author?.login, !author.isEmpty {
             HStack(spacing: 8) {
                 self.avatar(author, size: 24)
-                Text(verbatim: author).font(OChatTypography.callout).fontWeight(.medium)
+                Text(verbatim: author).font(AurotroneChatTypography.callout).fontWeight(.medium)
             }
             .accessibilityElement(children: .combine)
         }
@@ -303,7 +303,7 @@ private struct ChatPRHeader: View {
         ZStack {
             Circle().fill(Color.secondary.opacity(0.20))
             Text(verbatim: String(author.prefix(1)).uppercased())
-                .font(OChatTypography.avatar(size: size * 0.48)).foregroundStyle(.secondary)
+                .font(AurotroneChatTypography.avatar(size: size * 0.48)).foregroundStyle(.secondary)
             if let image = self.reader?.avatar, self.reader?.author == author {
                 Image(uiImage: image).resizable().scaledToFill()
             }
@@ -316,13 +316,13 @@ private struct ChatPRHeader: View {
             if let files = self.pr.details?.changedFiles {
                 Text(files == 1 ? "1 file" : "\(files) files").foregroundStyle(.secondary)
             }
-            OChatLineCounts(additions: self.pr.details?.additions, deletions: self.pr.details?.deletions)
+            AurotroneChatLineCounts(additions: self.pr.details?.additions, deletions: self.pr.details?.deletions)
         }
-        .font(OChatTypography.footnote).monospacedDigit().accessibilityElement(children: .combine)
+        .font(AurotroneChatTypography.footnote).monospacedDigit().accessibilityElement(children: .combine)
     }
 
     private var branchText: some View {
-        Text(verbatim: self.pr.branch).font(OChatTypography.mono(size: 13, relativeTo: .footnote))
+        Text(verbatim: self.pr.branch).font(AurotroneChatTypography.mono(size: 13, relativeTo: .footnote))
             .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier("chat-activity-pr-branch")
     }
@@ -339,7 +339,7 @@ private struct ChatPRHeader: View {
 }
 
 /// Signed checkout and pull-request counts share visible and spoken formatting.
-public struct OChatLineCounts: View {
+public struct AurotroneChatLineCounts: View {
     let additions: Int?
     let deletions: Int?
 
@@ -363,7 +363,7 @@ public struct OChatLineCounts: View {
                         n)))
             }
         }
-        .font(OChatTypography.footnote).monospacedDigit()
+        .font(AurotroneChatTypography.footnote).monospacedDigit()
     }
 }
 #endif

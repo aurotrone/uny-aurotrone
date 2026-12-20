@@ -254,7 +254,7 @@
     },
     "from": {
       "label": "Sandbox Source",
-      "help": "OpenShell sandbox source for first-time create. Defaults to o."
+      "help": "OpenShell sandbox source for first-time create. Defaults to aurotrone."
     },
     "policy": {
       "label": "Policy File",

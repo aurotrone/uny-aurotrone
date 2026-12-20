@@ -7,8 +7,8 @@ import {
   attachModelProviderRuntimePluginHandle,
   type ProviderRuntimePluginHandle,
 } from "../../../plugins/provider-hook-runtime.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
-import { prepareOModelProfiles } from "../../model-profile.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
+import { prepareAurotroneModelProfiles } from "../../model-profile.js";
 import { buildAgentRuntimePlan } from "../../runtime-plan/build.js";
 import type { StreamFn } from "../../runtime/index.js";
 import {
@@ -38,7 +38,7 @@ describe("attempt prepared cache preference", () => {
     "composes $route $retention preference without replacing the provider stream",
     async ({ route, retention }) => {
       vi.stubEnv("AUROTRONE_CACHE_RETENTION", undefined);
-      await withOTestState({ label: "attempt-cache-preference" }, async (testState) => {
+      await withAurotroneTestState({ label: "attempt-cache-preference" }, async (testState) => {
         const thinkingExplicit = retention === "long";
         let wrapperOptions: StreamOptions | undefined;
         let observed: StreamOptions | undefined;
@@ -74,7 +74,7 @@ describe("attempt prepared cache preference", () => {
           handle,
         );
         const canonicalModelId = route === "aliased" ? "gpt-6.1-canonical" : selected.id;
-        const modelProfile = prepareOModelProfiles(
+        const modelProfile = prepareAurotroneModelProfiles(
           {
             schemaVersion: 2,
             profiles: [
@@ -158,9 +158,9 @@ describe("attempt prepared cache preference", () => {
           await session.agent.streamFn!(model, { messages: [] }, { sessionId: "cache-session" })
         ).result();
         expect(providerStream).toHaveBeenCalledOnce();
-        expect(wrapperOptions).toHaveProperty("oThinkingExplicit", thinkingExplicit);
-        expect(observed).toHaveProperty("oThinkingExplicit", thinkingExplicit);
-        expect(request).not.toHaveProperty("oThinkingExplicit");
+        expect(wrapperOptions).toHaveProperty("aurotroneThinkingExplicit", thinkingExplicit);
+        expect(observed).toHaveProperty("aurotroneThinkingExplicit", thinkingExplicit);
+        expect(request).not.toHaveProperty("aurotroneThinkingExplicit");
         expect(transport.effectivePromptCacheRetention).toBeUndefined();
         expect(observed?.cacheRetention).toBeUndefined();
         expect(observed?.cacheRetentionDefault).toBe(

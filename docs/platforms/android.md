@@ -9,30 +9,30 @@ title: "Android app"
 ---
 
 <Note>
-The official Android app is available on [Google Play](https://play.google.com/store/apps/details?id=ai.o.app&hl=en_IN) and, for sideloading, as a signed standalone APK on selected [GitHub Releases](https://github.com/aurotrone/aurotrone/releases). Not every release includes the APK and checksum. See [Install outside Google Play](/platforms/android#install-outside-google-play) to find and verify both files. It is a companion node and requires a running Aurotrone Gateway. Source: [apps/android](https://github.com/aurotrone/aurotrone/tree/main/apps/android) ([build instructions](https://github.com/aurotrone/aurotrone/blob/main/apps/android/README.md)).
+The official Android app is available on [Google Play](https://play.google.com/store/apps/details?id=ai.aurotrone.app&hl=en_IN) and, for sideloading, as a signed standalone APK on selected [GitHub Releases](https://github.com/aurotrone/aurotrone/releases). Not every release includes the APK and checksum. See [Install outside Google Play](/platforms/android#install-outside-google-play) to find and verify both files. It is a companion node and requires a running Aurotrone Gateway. Source: [apps/android](https://github.com/aurotrone/aurotrone/tree/main/apps/android) ([build instructions](https://github.com/aurotrone/aurotrone/blob/main/apps/android/README.md)).
 </Note>
 
 ## Support snapshot
 
 - Role: companion node app (Android does not host the Gateway).
 - Gateway required: yes (run it on macOS, Linux, or Windows via WSL2).
-- Install: [Google Play](https://play.google.com/store/apps/details?id=ai.o.app&hl=en_IN) or `O-Android.apk` from a [GitHub Release](https://github.com/aurotrone/aurotrone/releases) that lists both required assets (see [Install outside Google Play](/platforms/android#install-outside-google-play)), [Getting Started](/start/getting-started) for the Gateway, then [Pairing](/channels/pairing).
+- Install: [Google Play](https://play.google.com/store/apps/details?id=ai.aurotrone.app&hl=en_IN) or `Aurotrone-Android.apk` from a [GitHub Release](https://github.com/aurotrone/aurotrone/releases) that lists both required assets (see [Install outside Google Play](/platforms/android#install-outside-google-play)), [Getting Started](/start/getting-started) for the Gateway, then [Pairing](/channels/pairing).
 - Gateway: [Runbook](/gateway) + [Configuration](/gateway/configuration).
   - Protocols: [Gateway protocol](/gateway/protocol) (nodes + control plane).
 - System control (launchd/systemd) lives on the Gateway host — see [Gateway](/gateway).
 
 ## Install outside Google Play
 
-Android releases are independent of Gateway releases. Selected GitHub Releases include a universal `O-Android.apk` and `O-Android-SHA256SUMS.txt`. The APK is built from the release tag, signed with the Aurotrone Android release key, and carries GitHub Actions provenance. Select a release by its listed assets, not by the latest Gateway release tag.
+Android releases are independent of Gateway releases. Selected GitHub Releases include a universal `Aurotrone-Android.apk` and `Aurotrone-Android-SHA256SUMS.txt`. The APK is built from the release tag, signed with the Aurotrone Android release key, and carries GitHub Actions provenance. Select a release by its listed assets, not by the latest Gateway release tag.
 
 List published releases that contain both required assets:
 
 ```bash
-gh api --paginate "repos/o/o/releases?per_page=50" \
+gh api --paginate "repos/aurotrone/aurotrone/releases?per_page=50" \
   --jq '.[] | select(.draft | not) | {
     tag: .tag_name,
-    apk: ([.assets[].name] | any(. == "O-Android.apk")),
-    checksum: ([.assets[].name] | any(. == "O-Android-SHA256SUMS.txt"))
+    apk: ([.assets[].name] | any(. == "Aurotrone-Android.apk")),
+    checksum: ([.assets[].name] | any(. == "Aurotrone-Android-SHA256SUMS.txt"))
   } | select(.apk and .checksum)'
 ```
 
@@ -41,13 +41,13 @@ Pick a release that lists both assets, then download and verify that exact tag b
 ```bash
 release_tag=vYYYY.M.PATCH
 gh release download "$release_tag" \
-  --repo o/o \
-  --pattern O-Android.apk \
-  --pattern O-Android-SHA256SUMS.txt
-sha256sum --check O-Android-SHA256SUMS.txt
-gh attestation verify O-Android.apk \
-  --repo o/o \
-  --signer-workflow o/o/.github/workflows/android-release.yml \
+  --repo aurotrone/aurotrone \
+  --pattern Aurotrone-Android.apk \
+  --pattern Aurotrone-Android-SHA256SUMS.txt
+sha256sum --check Aurotrone-Android-SHA256SUMS.txt
+gh attestation verify Aurotrone-Android.apk \
+  --repo aurotrone/aurotrone \
+  --signer-workflow aurotrone/aurotrone/.github/workflows/android-release.yml \
   --source-ref "refs/tags/${release_tag}" \
   --deny-self-hosted-runners
 ```
@@ -120,17 +120,17 @@ Tailscale must be installed and logged in. Managed Serve and Funnel require loop
 From the Gateway machine:
 
 ```bash
-dns-sd -B _o-gw._tcp local.
+dns-sd -B _aurotrone-gw._tcp local.
 aurotrone gateway discover --json
 ```
 
 `aurotrone gateway discover` shows `local.` plus any configured wide-area domain. See [Bonjour](/gateway/bonjour).
 
-Android NSD/mDNS discovery does not cross networks. For a Tailscale setup across networks, publish `_o-gw._tcp` records in a unicast DNS-SD zone (example `o.internal.`) and configure Tailscale split DNS for it. The discovered route still needs a secure endpoint. Example CoreDNS config: [Bonjour](/gateway/bonjour).
+Android NSD/mDNS discovery does not cross networks. For a Tailscale setup across networks, publish `_aurotrone-gw._tcp` records in a unicast DNS-SD zone (example `aurotrone.internal.`) and configure Tailscale split DNS for it. The discovered route still needs a secure endpoint. Example CoreDNS config: [Bonjour](/gateway/bonjour).
 
 ### 3. Connect from Android
 
-Create a setup code in the [Control UI](/web/control-ui) (**Devices → Connect a device**) or with `aurotrone qr`. Android **Scan QR or setup code** / **Enter setup code** rejects a join URL from [`aurotrone devices join-code`](/cli/devices#o-devices-join-code); that is for headless node hosts via [`aurotrone connect`](/cli/connect).
+Create a setup code in the [Control UI](/web/control-ui) (**Devices → Connect a device**) or with `aurotrone qr`. Android **Scan QR or setup code** / **Enter setup code** rejects a join URL from [`aurotrone devices join-code`](/cli/devices#aurotrone-devices-join-code); that is for headless node hosts via [`aurotrone connect`](/cli/connect).
 
 An explicit `--url` or `--public-url` override wins. Otherwise, setup-code URL selection uses this order:
 
@@ -264,7 +264,7 @@ Open **Overview** from the sidebar's **Pages** menu to find the **Files** card. 
 ## Settings
 
 - **Settings → Providers & Models** shows the selected agent's credential status. Use **Refresh** to recheck model availability.
-- **Settings → Aurotrone** opens a Gateway settings assistant when the operator connection has `operator.admin` and the Gateway supports `o.chat`. Secret replies use masked input and are redacted locally.
+- **Settings → Aurotrone** opens a Gateway settings assistant when the operator connection has `operator.admin` and the Gateway supports `aurotrone.chat`. Secret replies use masked input and are redacted locally.
 - **Settings → Gateway** shows connection details. Tap **Instance ID** to copy this phone's identifier.
 - On **Health**, **Chat: Not ready** means chat health is unconfirmed; the Gateway can still be **Online**.
 

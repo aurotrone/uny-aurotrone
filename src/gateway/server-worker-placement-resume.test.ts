@@ -13,7 +13,7 @@ import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
 import { withSessionTurn } from "../sessions/session-controller.admission.js";
 import { captureSessionTarget } from "../sessions/session-controller.lifecycle.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeOAgentDatabasesAsync } from "../state/o-agent-db-lifecycle.js";
+import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db-lifecycle.js";
 import { createGatewayWorkerPlacementRuntime } from "./server-worker-placement-startup.js";
 import { createRuntimeFactory } from "./server-worker-placement.test-support.js";
 import { REQUEST } from "./worker-environments/placement-dispatch-test-fixtures.js";
@@ -201,7 +201,7 @@ it.each([
     } finally {
       releaseSetup.resolve();
       await pending;
-      await closeOAgentDatabasesAsync(root);
+      await closeAurotroneAgentDatabasesAsync(root);
     }
   },
 );

@@ -1,8 +1,8 @@
-package ai.o.app
+package ai.aurotrone.app
 
-import ai.o.app.chat.ChatComposerOwner
-import ai.o.app.chat.ChatOutboxStatus
-import ai.o.app.chat.OUTBOX_RENAME_CHANGED_ERROR
+import ai.aurotrone.app.chat.ChatComposerOwner
+import ai.aurotrone.app.chat.ChatOutboxStatus
+import ai.aurotrone.app.chat.OUTBOX_RENAME_CHANGED_ERROR
 import android.content.Context
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.runBlocking

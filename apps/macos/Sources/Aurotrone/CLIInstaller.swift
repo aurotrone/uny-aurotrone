@@ -1,7 +1,7 @@
 import Foundation
 
 extension Notification.Name {
-    static let oCLIInstalled = Notification.Name("o.cli.installed")
+    static let aurotroneCLIInstalled = Notification.Name("aurotrone.cli.installed")
 }
 
 enum CLIInstallBuild {
@@ -30,7 +30,7 @@ enum CLIInstallPolicy {
     static func managedUpdateSelection() -> ManagedUpdateSelection {
         ManagedUpdateSelection(
             installPolicy: self.storedPolicy(),
-            gatewayUpdateChannel: OConfigFile.gatewayUpdateChannel())
+            gatewayUpdateChannel: AurotroneConfigFile.gatewayUpdateChannel())
     }
 
     static func permitsManagedUpdate(_ captured: ManagedUpdateSelection) -> Bool {
@@ -199,7 +199,7 @@ enum CLIInstaller {
         profile: AppProfile = .current) -> String
     {
         URL(fileURLWithPath: self.installPrefix(homeDirectory: homeDirectory, profile: profile))
-            .appendingPathComponent("bin/o")
+            .appendingPathComponent("bin/aurotrone")
             .path
     }
 
@@ -283,7 +283,7 @@ enum CLIInstaller {
             guard let runtime = try BundledRuntime.seeded() else { return .missing(location: location) }
             _ = try BundledRuntime.resolve(root: runtime.root, bundle: .main)
             let version = GatewayEnvironment.appVersionString() ?? "unknown"
-            return .ready(location: runtime.packageRoot.appendingPathComponent("o.mjs").path, version: version)
+            return .ready(location: runtime.packageRoot.appendingPathComponent("aurotrone.mjs").path, version: version)
         } catch {
             return .unusable(location: location)
         }
@@ -376,7 +376,7 @@ enum CLIInstaller {
             await statusHandler("Preparing Aurotrone…")
             do {
                 _ = try await self.prepareBundledGateway(statusHandler: statusHandler)
-                NotificationCenter.default.post(name: .oCLIInstalled, object: nil)
+                NotificationCenter.default.post(name: .aurotroneCLIInstalled, object: nil)
                 await statusHandler("Aurotrone is ready.")
                 return true
             } catch {
@@ -387,7 +387,7 @@ enum CLIInstaller {
         let prefix = Self.installPrefix()
         await statusHandler("Installing Aurotrone CLI (\(target.selector))…")
         guard let installerURL = Bundle.main.url(forResource: "install-cli", withExtension: "sh") else {
-            await statusHandler("Install failed: installer resource is missing. Reinstall O.")
+            await statusHandler("Install failed: installer resource is missing. Reinstall Aurotrone.")
             return false
         }
         let appVersion = GatewayEnvironment.appVersionString()
@@ -434,10 +434,10 @@ enum CLIInstaller {
             self.rememberValidated(managedStatus, defaults: AppDefaults.standard)
             let parsed = self.parseInstallEvents(response.stdout)
             let installedVersion = parsed.last { $0.event == "done" }?.version
-            let summary = installedVersion.map { "Installed aurotrone \($0)." } ?? "Installed o."
+            let summary = installedVersion.map { "Installed aurotrone \($0)." } ?? "Installed aurotrone."
             self.rememberInstallPolicy(target)
             await statusHandler(summary)
-            NotificationCenter.default.post(name: .oCLIInstalled, object: nil)
+            NotificationCenter.default.post(name: .aurotroneCLIInstalled, object: nil)
             return true
         }
 
@@ -454,11 +454,11 @@ enum CLIInstaller {
 
     private static func installBundledMacCLI(prefix: String) throws {
         let fileManager = FileManager.default
-        let source = Bundle.main.bundleURL.appendingPathComponent("Contents/MacOS/o-mac")
+        let source = Bundle.main.bundleURL.appendingPathComponent("Contents/MacOS/aurotrone-mac")
         guard fileManager.isExecutableFile(atPath: source.path) else {
             throw CocoaError(.fileNoSuchFile, userInfo: [NSFilePathErrorKey: source.path])
         }
-        let destination = URL(fileURLWithPath: prefix).appendingPathComponent("bin/o-mac")
+        let destination = URL(fileURLWithPath: prefix).appendingPathComponent("bin/aurotrone-mac")
         if let existing = try? fileManager.destinationOfSymbolicLink(atPath: destination.path) {
             if existing == source.path { return }
             try fileManager.removeItem(at: destination)
@@ -711,7 +711,7 @@ enum CLIInstaller {
 
         await selectVerifiedCLI(version: installedVersion)
         self.rememberInstallPolicy(.exact(targetVersion))
-        NotificationCenter.default.post(name: .oCLIInstalled, object: nil)
+        NotificationCenter.default.post(name: .aurotroneCLIInstalled, object: nil)
         await statusHandler(String(
             format: String(localized: "Aurotrone Gateway %@ is installed."), installedVersion))
         return .success(
@@ -746,7 +746,7 @@ enum CLIInstaller {
 
     private static func devCheckoutLocation(prefix: String) -> String {
         URL(fileURLWithPath: prefix)
-            .appendingPathComponent("dev/o")
+            .appendingPathComponent("dev/aurotrone")
             .path
     }
 

@@ -16,16 +16,16 @@ run_package_activation_recovery_survivor() {
   phase resolve-recovery-candidate resolve_candidate_version
   if [ "$SCENARIO" = "package-stranded-first-hop" ]; then
     mkdir -p "$RUNTIME_ROOT/stranded-target"
-    phase pack-released-stranded-target o_prepublish_plugin_registry_run_published \
-      npm pack o@2026.9.8 --pack-destination "$RUNTIME_ROOT/stranded-target" --ignore-scripts --json \
+    phase pack-released-stranded-target aurotrone_prepublish_plugin_registry_run_published \
+      npm pack aurotrone@2026.9.8 --pack-destination "$RUNTIME_ROOT/stranded-target" --ignore-scripts --json \
       >"$ARTIFACT_ROOT/stranded-target-package.json"
-    target="$RUNTIME_ROOT/stranded-target/o-2026.9.8.tgz"
+    target="$RUNTIME_ROOT/stranded-target/aurotrone-2026.9.8.tgz"
   fi
   phase capture-recovery-packages node "$fixture" setup "$ARTIFACT_ROOT" "$(package_root)" "$target" "$fault" "$AUROTRONE_CONFIG_PATH"
 
 
 
-  o_e2e_maybe_timeout "$COMMAND_TIMEOUT" env AUROTRONE_SURVIVOR_PACKAGE_FAULT="$ARTIFACT_ROOT/package-activation-fault.json" \
+  aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" env AUROTRONE_SURVIVOR_PACKAGE_FAULT="$ARTIFACT_ROOT/package-activation-fault.json" \
     NODE_OPTIONS="${NODE_OPTIONS:+$NODE_OPTIONS }--import=$PWD/scripts/e2e/lib/upgrade-survivor/package-activation-fault.mjs" \
     aurotrone update --tag "file:$target" --yes --no-restart --json \
     >"$ARTIFACT_ROOT/interrupted-update.json" 2>"$ARTIFACT_ROOT/interrupted-update.err" || result=$?
@@ -37,7 +37,7 @@ run_package_activation_recovery_survivor() {
     local absent="$RUNTIME_ROOT/candidate-must-not-be-opened.tgz"
     [ ! -e "$absent" ] || return 1
     result=0
-    o_e2e_maybe_timeout "$COMMAND_TIMEOUT" aurotrone update --tag "file:$absent" --yes --no-restart --json \
+    aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" aurotrone update --tag "file:$absent" --yes --no-restart --json \
       >"$ARTIFACT_ROOT/stranded-update.json" 2>"$ARTIFACT_ROOT/stranded-update.err" || result=$?
     phase assert-unchanged-old-first-hop node "$fixture" stranded "$ARTIFACT_ROOT" "$result"
     installed_version="$(read_installed_version)"
@@ -47,30 +47,30 @@ run_package_activation_recovery_survivor() {
     return 0
   fi
   result=0
-  o_e2e_maybe_timeout "$COMMAND_TIMEOUT" aurotrone update repair --yes --no-restart --json \
+  aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" aurotrone update repair --yes --no-restart --json \
     >"$REPAIR_JSON" 2>"$ARTIFACT_ROOT/repair.err" || result=$?
   phase assert-public-repair node "$fixture" repaired "$ARTIFACT_ROOT" "$result"
   result=0
-  o_e2e_maybe_timeout "$COMMAND_TIMEOUT" aurotrone update repair --yes --no-restart --json \
+  aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" aurotrone update repair --yes --no-restart --json \
     >"$ARTIFACT_ROOT/repeat-repair.json" 2>"$ARTIFACT_ROOT/repeat-repair.err" || result=$?
   phase assert-repeat-repair node "$fixture" repeat "$ARTIFACT_ROOT" "$result"
-  phase capture-repair-run o_e2e_maybe_timeout "$COMMAND_TIMEOUT" aurotrone update status --json \
+  phase capture-repair-run aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" aurotrone update status --json \
     >"$ARTIFACT_ROOT/repair-status.json" 2>"$ARTIFACT_ROOT/repair-status.err"
   local future="$RUNTIME_ROOT/recovery-next.tgz"
   phase pack-distinct-next-update node scripts/e2e/lib/update-first-hop-package-fixtures.mjs \
     future-tarball "${CANDIDATE_SPEC#file:}" "$future" >"$ARTIFACT_ROOT/recovery-next-package.json"
   result=0
-  o_e2e_maybe_timeout "$COMMAND_TIMEOUT" aurotrone update --tag "file:$future" --yes --no-restart --json \
+  aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" aurotrone update --tag "file:$future" --yes --no-restart --json \
     >"$ARTIFACT_ROOT/next-update.json" 2>"$ARTIFACT_ROOT/next-update.err" || result=$?
   phase assert-distinct-next-update node "$fixture" next "$ARTIFACT_ROOT" "$result" "$future"
 
   phase activate-prepared-release start_gateway
-  phase probe-prepared-release o_e2e_maybe_timeout "$COMMAND_TIMEOUT" \
+  phase probe-prepared-release aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" \
     aurotrone gateway probe --url ws://127.0.0.1:18789 --token "$GATEWAY_AUTH_TOKEN_REF" --json \
     >"$ARTIFACT_ROOT/activation-probe.json" 2>"$ARTIFACT_ROOT/activation-probe.err"
   local next_params
   next_params="$(node -p 'JSON.stringify({runId: JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).runId})' "$ARTIFACT_ROOT/next-update.json")"
-  phase capture-activation-run o_e2e_maybe_timeout "$COMMAND_TIMEOUT" \
+  phase capture-activation-run aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" \
     aurotrone gateway call update.runs.get --params "$next_params" \
     --url ws://127.0.0.1:18789 --token "$GATEWAY_AUTH_TOKEN_REF" --json \
     >"$ARTIFACT_ROOT/activation-run.json" 2>"$ARTIFACT_ROOT/activation-run.err"

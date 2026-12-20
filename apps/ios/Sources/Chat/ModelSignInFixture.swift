@@ -1,10 +1,10 @@
 import Foundation
-import OChatUI
-import OKit
-import OProtocol
+import AurotroneChatUI
+import AurotroneKit
+import AurotroneProtocol
 
 /// A local stand-in for the server's provider sign-in, for screenshots and UI tests. Launch with
-/// `--o-model-sign-in-fixture <scenario>`:
+/// `--aurotrone-model-sign-in-fixture <scenario>`:
 /// - `ordinary`, `read-only`, `empty`: five providers, one in each state, and a login of each step kind.
 /// - `signed-in`: the same five, all signed in.
 /// - `no-accounts`: nothing to sign in to. `old-server`: no native sign-in. `load-failed`: status fails.
@@ -47,8 +47,8 @@ final class ModelSignInFixture {
         ["xai"].filter { !self.signedIn.contains($0) }
     }
 
-    func context(agentID: String) -> OChatModelSignInContext {
-        OChatModelSignInContext(
+    func context(agentID: String) -> AurotroneChatModelSignInContext {
+        AurotroneChatModelSignInContext(
             agentID: agentID,
             canRemoveSignIn: self.isProviderDetail,
             canSetAPIKey: self.isProviderDetail,

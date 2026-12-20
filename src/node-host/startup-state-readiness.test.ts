@@ -19,9 +19,9 @@ import { readExecApprovalsConfigRow as approvals } from "../infra/exec-approvals
 import { loadExecApprovalsReadOnly } from "../infra/exec-approvals-store.js";
 import { readStartupMigrationWarning } from "../infra/state-migrations.messages.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
-import { withExistingOStateSchema } from "../state/o-state-db-schema-policy.js";
-import * as stateDb from "../state/o-state-db.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
+import { withExistingAurotroneStateSchema } from "../state/aurotrone-state-db-schema-policy.js";
+import * as stateDb from "../state/aurotrone-state-db.js";
 import { useStateDatabaseTempDirs } from "../test-utils/state-database-temp-dirs.js";
 
 const fixture = vi.hoisted(() => ({
@@ -62,14 +62,14 @@ const run = entrypoints[0]!.run;
 describe("node-host state readiness", () => {
   const tempDirs = useStateDatabaseTempDirs();
   afterEach(async () => {
-    await stateDb.closeOStateDatabaseAsync();
+    await stateDb.closeAurotroneStateDatabaseAsync();
     resetExecApprovalsMigrationGateForTest();
     vi.unstubAllEnvs();
   });
 
   let stateDir: string;
   let env: NodeJS.ProcessEnv;
-  const databasePath = () => path.join(stateDir, "state", "o.sqlite");
+  const databasePath = () => path.join(stateDir, "state", "aurotrone.sqlite");
   const identity = () => identityStore.loadDeviceIdentityIfPresent({ env });
   const expectAdmission = (start = run) => expect(start()).rejects.toBe(fixture.admitted);
   const expectUnprepared = () => {
@@ -82,7 +82,7 @@ describe("node-host state readiness", () => {
     fixture.prepare.mockRejectedValue(fixture.admitted);
     fixture.initializeSqlite.mockReset().mockResolvedValue();
     vi.spyOn(process.stderr, "write").mockImplementation(() => true);
-    stateDir = fs.realpathSync(tempDirs.make("o-node-readiness-"));
+    stateDir = fs.realpathSync(tempDirs.make("aurotrone-node-readiness-"));
     vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
     env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
   });
@@ -185,7 +185,7 @@ describe("node-host state readiness", () => {
       } else {
         expect(fs.readFileSync(sourcePath, "utf8")).toBe(raw);
       }
-      const { db } = stateDb.openOStateDatabase({ env });
+      const { db } = stateDb.openAurotroneStateDatabase({ env });
       expect(fixture.prepare).toHaveBeenCalledOnce();
       if (auth) {
         expect(
@@ -205,9 +205,9 @@ describe("node-host state readiness", () => {
     "admits %s state without replacing its authority",
     async (mode) => {
       if (mode === "managed") {
-        stateDb.openOStateDatabase({ env });
-        await stateDb.closeOStateDatabaseAsync();
-        await expect(withExistingOStateSchema({ path: databasePath() }, run)).rejects.toBe(
+        stateDb.openAurotroneStateDatabase({ env });
+        await stateDb.closeAurotroneStateDatabaseAsync();
+        await expect(withExistingAurotroneStateSchema({ path: databasePath() }, run)).rejects.toBe(
           fixture.admitted,
         );
       } else if (mode === "canonical") {
@@ -225,12 +225,12 @@ describe("node-host state readiness", () => {
   );
 
   async function admitManagedNode() {
-    stateDb.openOStateDatabase({ env });
-    await stateDb.closeOStateDatabaseAsync();
-    await expect(withExistingOStateSchema({ path: databasePath() }, run)).rejects.toBe(
+    stateDb.openAurotroneStateDatabase({ env });
+    await stateDb.closeAurotroneStateDatabaseAsync();
+    await expect(withExistingAurotroneStateSchema({ path: databasePath() }, run)).rejects.toBe(
       fixture.admitted,
     );
-    await stateDb.closeOStateDatabaseAsync();
+    await stateDb.closeAurotroneStateDatabaseAsync();
   }
 
   it("names the owner's Doctor repair when a managed node finds stale credential state", async () => {
@@ -238,7 +238,7 @@ describe("node-host state readiness", () => {
     fs.copyFileSync(databasePath(), `${databasePath()}.restored`);
     fs.renameSync(`${databasePath()}.restored`, databasePath());
     vi.clearAllMocks();
-    const starting = withExistingOStateSchema({ path: databasePath() }, run);
+    const starting = withExistingAurotroneStateSchema({ path: databasePath() }, run);
     await expect(starting).rejects.toThrow(ClientCredentialMigrationRequiredError);
     await expect(starting).rejects.toThrow(/run aurotrone doctor --fix with that installation/u);
     expectUnprepared();
@@ -257,7 +257,7 @@ describe("node-host state readiness", () => {
     vi.clearAllMocks();
     fixture.prepare.mockRejectedValue(fixture.admitted);
     const warn = vi.spyOn(console, "error").mockImplementation(() => {});
-    await expect(withExistingOStateSchema({ path: databasePath() }, run)).rejects.toBe(
+    await expect(withExistingAurotroneStateSchema({ path: databasePath() }, run)).rejects.toBe(
       fixture.admitted,
     );
     expect(warn).toHaveBeenCalledWith(
@@ -293,7 +293,7 @@ describe("node-host state readiness", () => {
       publicKeyPem: nativeIdentity.publicKeyPem,
       privateKeyPem: nativeIdentity.privateKeyPem,
     });
-    const { db } = stateDb.openOStateDatabase({ env });
+    const { db } = stateDb.openAurotroneStateDatabase({ env });
     expect(db.prepare("PRAGMA user_version").get()).toEqual({
       user_version: AUROTRONE_STATE_SCHEMA_VERSION,
     });
@@ -301,7 +301,7 @@ describe("node-host state readiness", () => {
   });
 
   it("refuses malformed selected Gateway state without replacing it", async () => {
-    const selectedPath = path.join(stateDir, "state", "o.sqlite");
+    const selectedPath = path.join(stateDir, "state", "aurotrone.sqlite");
     fs.mkdirSync(path.dirname(selectedPath), { recursive: true });
     fs.writeFileSync(selectedPath, "synthetic selected Gateway state sentinel");
     await expect(run()).rejects.toThrow();

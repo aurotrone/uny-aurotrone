@@ -1,19 +1,19 @@
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
 import { PassThrough } from "node:stream";
-import { CliBackendWorktreeRefusalError } from "o/plugin-sdk/cli-backend";
+import { CliBackendWorktreeRefusalError } from "aurotrone/plugin-sdk/cli-backend";
 import type {
   CliBackendExecuteContextV2,
   CliBackendInputImage,
   CliBackendLiveSessionCapability,
   CliBackendLiveSessionHandle,
   CliBackendToolPermissionResult,
-} from "o/plugin-sdk/cli-backend";
-import { runInDetachedAsyncContext } from "o/plugin-sdk/concurrency-runtime";
-import { toErrorObject } from "o/plugin-sdk/error-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { OwnedStdioCleanupError } from "o/plugin-sdk/process-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/cli-backend";
+import { runInDetachedAsyncContext } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { OwnedStdioCleanupError } from "aurotrone/plugin-sdk/process-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { createClaudeUserInput } from "./cli-input-message.js";
 import { isFailedClaudeResult } from "./cli-output.js";
 import type { ClaudeCliSecretInput } from "./cli-process.js";
@@ -222,7 +222,7 @@ async function handleRequest(
       turn &&
       !signal.aborted &&
       typeof input.tool_name === "string" &&
-      input.tool_name.startsWith("mcp__o__")
+      input.tool_name.startsWith("mcp__aurotrone__")
     ) {
       try {
         if (typeof input.cwd !== "string" || !isRecord(input.tool_input)) {
@@ -385,7 +385,7 @@ async function emitHeldInterimResult(turn: ClaudeCliTurn) {
     return;
   }
   turn.heldResult = undefined;
-  if (!turn.events.write({ ...heldResult, o_interim_result: true })) {
+  if (!turn.events.write({ ...heldResult, aurotrone_interim_result: true })) {
     await once(turn.events, "drain", { signal: turn.controller.signal });
   }
 }
@@ -398,17 +398,17 @@ function childRunKey(message: Record<string, unknown>, taskId: string) {
 
 async function acceptMessage(session: ClaudeCliSession, message: Record<string, unknown>) {
   if (message.type === "system" && message.subtype === "init") {
-    const AurotroneServer = Array.isArray(message.mcp_servers)
+    const openAuroServer = Array.isArray(message.mcp_servers)
       ? message.mcp_servers.find(
           (server): server is Record<string, unknown> =>
             isRecord(server) && server.name === "aurotrone",
         )
       : undefined;
-    if (AurotroneServer && AurotroneServer.status !== "connected") {
+    if (openAuroServer && openAuroServer.status !== "connected") {
       closeSession(
         session,
         new Error(
-          `Claude Code started without the Aurotrone MCP server (status ${String(AurotroneServer.status)}). The CLI process was retired; retry the request to start a fresh process.`,
+          `Claude Code started without the Aurotrone MCP server (status ${String(openAuroServer.status)}). The CLI process was retired; retry the request to start a fresh process.`,
         ),
       );
       return;
@@ -576,7 +576,7 @@ async function acceptMessage(session: ClaudeCliSession, message: Record<string, 
     submittedReplay || notificationReplay
       ? {
           ...message,
-          o_current_input_task:
+          aurotrone_current_input_task:
             submittedReplay ||
             (replayedTaskId !== undefined &&
               session.taskOwners.get(replayedTaskId) === turn.inputUuid),
@@ -604,7 +604,7 @@ async function acceptMessage(session: ClaudeCliSession, message: Record<string, 
       answersSubmittedInput ||
       (notifiedTaskId !== undefined && session.taskOwners.get(notifiedTaskId) === turn.inputUuid);
     if (taskNotification) {
-      projectedMessage = { ...message, o_current_input_task: currentInputTask };
+      projectedMessage = { ...message, aurotrone_current_input_task: currentInputTask };
     }
     priorInputResult = taskNotification && !currentInputTask;
     if (taskNotification && message.subtype === "success" && !failed && notifiedTaskId) {
@@ -639,7 +639,7 @@ async function acceptMessage(session: ClaudeCliSession, message: Record<string, 
     message.type === "result" && !completesTurn
       ? {
           ...projectedMessage,
-          o_interim_result: true,
+          aurotrone_interim_result: true,
           usage: priorInputResult ? undefined : message.usage,
         }
       : projectedMessage;
@@ -843,7 +843,7 @@ export async function* executeClaudeCli(
               subtype: "success",
               is_error: false,
               result: "",
-              ...(sourceReply ? { usage, o_source_reply: true } : {}),
+              ...(sourceReply ? { usage, aurotrone_source_reply: true } : {}),
             })
           ) {
             await once(turn.events, "drain", { signal: turn.controller.signal });
@@ -884,8 +884,8 @@ export async function* executeClaudeCli(
       }
       yield {
         ...record,
-        o_child_runs:
-          !record.o_interim_result && runs.length
+        aurotrone_child_runs:
+          !record.aurotrone_interim_result && runs.length
             ? { session_id: session.nativeSessionId, runs }
             : undefined,
       };

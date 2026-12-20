@@ -33,7 +33,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => vi.restoreAllMocks());
 
 it("rehashes recent files even when a same-size edit preserves the stat identity", async () => {
-  const root = await fs.realpath(tempDirs.make("o-recent-hash-memo-"));
+  const root = await fs.realpath(tempDirs.make("aurotrone-recent-hash-memo-"));
   const target = path.join(root, "same-size.txt");
   await fs.writeFile(target, "alpha");
   const unchangedStat = await fs.stat(target, { bigint: true });
@@ -83,8 +83,8 @@ function remoteCapture(
   };
 }
 async function remoteFixture(script = remoteWorkspaceManifestScript) {
-  const home = tempDirs.make("o-remote-home-");
-  const workspace = await fs.realpath(tempDirs.make("o-remote-workspace-"));
+  const home = tempDirs.make("aurotrone-remote-home-");
+  const workspace = await fs.realpath(tempDirs.make("aurotrone-remote-workspace-"));
   return {
     workspace,
     home,
@@ -94,7 +94,7 @@ async function remoteFixture(script = remoteWorkspaceManifestScript) {
 
 it("reuses content hashes only within one reconcile stat identity", async () => {
   vi.spyOn(Date, "now").mockReturnValue(Date.now() + 60_000);
-  const root = await fs.realpath(tempDirs.make("o-workspace-hash-memo-"));
+  const root = await fs.realpath(tempDirs.make("aurotrone-workspace-hash-memo-"));
   const target = path.join(root, "same-size.txt");
   await fs.writeFile(target, "alpha");
   const memo = new Map<string, string>();
@@ -132,7 +132,7 @@ it("reuses content hashes only within one reconcile stat identity", async () => 
 });
 
 it("reuses local workspace nodes within one preflight but not across fences", async () => {
-  const root = await fs.realpath(tempDirs.make("o-workspace-preflight-memo-"));
+  const root = await fs.realpath(tempDirs.make("aurotrone-workspace-preflight-memo-"));
   await fs.writeFile(path.join(root, "parent"), "base");
   const base = { ...workspaceManifest({ parent: "base" }), directories: [] };
   const current = {
@@ -239,8 +239,8 @@ it("reuses hashes only for matching stat identities in one remote reconcile", as
 });
 
 it("does not import or return recent hashes in the standalone worker memo", async () => {
-  const home = tempDirs.make("o-remote-home-");
-  const workspace = await fs.realpath(tempDirs.make("o-remote-workspace-"));
+  const home = tempDirs.make("aurotrone-remote-home-");
+  const workspace = await fs.realpath(tempDirs.make("aurotrone-remote-workspace-"));
   const target = path.join(workspace, "recent.txt");
   await fs.writeFile(target, "alpha");
   const stats = await fs.stat(target, { bigint: true });

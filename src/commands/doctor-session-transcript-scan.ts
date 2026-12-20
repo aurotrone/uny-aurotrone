@@ -1,7 +1,7 @@
 import type { DatabaseSync } from "node:sqlite";
 import { note } from "../../packages/terminal-core/src/note.js";
 import { resolveAllAgentSessionStoreTargetsSync } from "../config/sessions/targets.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import {
@@ -11,13 +11,13 @@ import {
 } from "../infra/session-sqlite-migration-readers.js";
 import { resolveSqliteInspectionSignal } from "../infra/sqlite-readonly-worker-context.js";
 import { beginUpdateDoctorHistoricalScan } from "../infra/update-doctor-scan-receipts.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { decideDoctorPendingFromLiveStores } from "./doctor-live-store-pending.js";
 import type { DoctorMaintenancePending } from "./doctor-maintenance-pending.js";
 import { ReadOnlySqliteTranscriptReader } from "./doctor-session-sqlite-transcript-readers.js";
 
 type DoctorSessionTranscriptScanParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   cleanScanIdentity?: (target: ExistingAgentDatabaseTarget) => readonly unknown[];
   selectSessionIds?: (
@@ -113,7 +113,7 @@ export async function checkDoctorSessionTranscriptsPending(
     target: ExistingAgentDatabaseTarget;
   }) => DoctorMaintenancePending,
 ): Promise<DoctorMaintenancePending> {
-  return decideDoctorPendingFromLiveStores([resolveOStateSqlitePath(params.env)], () => {
+  return decideDoctorPendingFromLiveStores([resolveAurotroneStateSqlitePath(params.env)], () => {
     const targets = listDoctorSessionTranscriptTargets(params).flatMap((candidate) => {
       const scan = params.cleanScanIdentity
         ? beginUpdateDoctorHistoricalScan(candidate.sqlitePath, params.cleanScanIdentity(candidate))

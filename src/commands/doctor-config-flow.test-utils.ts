@@ -1,6 +1,6 @@
 import type { ConfigIncludeOwnership } from "../config/includes.js";
 
-const DOCTOR_CONFIG_TEST_INPUT = Symbol.for("o.doctorConfigFlow.testInput");
+const DOCTOR_CONFIG_TEST_INPUT = Symbol.for("aurotrone.doctorConfigFlow.testInput");
 
 type DoctorConfigTestInput = {
   config: Record<string, unknown>;

@@ -10,29 +10,29 @@ import { createSessionUsageRollupData } from "../infra/session-cost-usage-rollup
 import { runSqliteIntegrityOperationSync } from "../infra/sqlite-integrity.js";
 import { normalizeSqlWhitespace } from "../infra/sqlite-schema-sql.js";
 import { resolveZstdCodec } from "../infra/zstd-codec.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./o-agent-db-contract.js";
-import { AGENT_DATABASE_MAINTENANCE_LEASE } from "./o-agent-db-lease.js";
-import { withAgentDatabaseMaintenanceLease } from "./o-agent-db-maintenance-lease.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./aurotrone-agent-db-contract.js";
+import { AGENT_DATABASE_MAINTENANCE_LEASE } from "./aurotrone-agent-db-lease.js";
+import { withAgentDatabaseMaintenanceLease } from "./aurotrone-agent-db-maintenance-lease.js";
 import {
   assertCanonicalAgentPersistenceVersion,
   readExistingAgentSchemaMeta,
-} from "./o-agent-db-schema-read.js";
+} from "./aurotrone-agent-db-schema-read.js";
 import {
-  ensureOAgentDatabaseSchema,
-  ensureOAgentDatabaseSchemaSteps,
-  ensureOAgentSchema,
-} from "./o-agent-db-schema.js";
-import { withoutAgentMemberAccess } from "./o-agent-member-access-schema.js";
-import { getOAgentMigrationSchema } from "./o-agent-schema-history.js";
+  ensureAurotroneAgentDatabaseSchema,
+  ensureAurotroneAgentDatabaseSchemaSteps,
+  ensureAurotroneAgentSchema,
+} from "./aurotrone-agent-db-schema.js";
+import { withoutAgentMemberAccess } from "./aurotrone-agent-member-access-schema.js";
+import { getAurotroneAgentMigrationSchema } from "./aurotrone-agent-schema-history.js";
 import {
-  seedOAgentSchemaV22,
+  seedAurotroneAgentSchemaV22,
   AUROTRONE_AGENT_SCHEMA_V22_SQL,
-} from "./o-agent-schema-v22.test-support.js";
-import { assertOMigrationWitnessPreserved } from "./o-migration-witness.js";
-import { createODatabaseMaintenanceScope } from "./o-state-db-async-lifecycle.js";
-import { runOStateWriteTransaction } from "./o-state-db.js";
-import { OStateLeaseError } from "./o-state-lease-error.js";
+} from "./aurotrone-agent-schema-v22.test-support.js";
+import { assertAurotroneMigrationWitnessPreserved } from "./aurotrone-migration-witness.js";
+import { createAurotroneDatabaseMaintenanceScope } from "./aurotrone-state-db-async-lifecycle.js";
+import { runAurotroneStateWriteTransaction } from "./aurotrone-state-db.js";
+import { AurotroneStateLeaseError } from "./aurotrone-state-lease-error.js";
 import {
   agentWitness,
   expectVersion,
@@ -64,7 +64,7 @@ function withHistoricalDatabase(
   }) => Promise<void>,
   encoding?: string,
 ) {
-  return withOTestState({ scenario: "minimal" }, async ({ path, env }) => {
+  return withAurotroneTestState({ scenario: "minimal" }, async ({ path, env }) => {
     const pathname = path("legacy.sqlite");
     let event: string;
     {
@@ -72,12 +72,12 @@ function withHistoricalDatabase(
       if (encoding) {
         seed.exec(`PRAGMA encoding = '${encoding}'; PRAGMA journal_mode = WAL`);
       }
-      seedOAgentSchemaV22(seed);
+      seedAurotroneAgentSchemaV22(seed);
       ({ event } = seedHistoricalData(seed));
     }
     using db = new DatabaseSync(pathname);
     const migrateFixture = () =>
-      ensureOAgentDatabaseSchema(db, { agentId: "main", path: pathname, env });
+      ensureAurotroneAgentDatabaseSchema(db, { agentId: "main", path: pathname, env });
     await run({
       db,
       pathname,
@@ -263,7 +263,7 @@ it("refuses a schema22 dependent view without changing storage", async () => {
 
 it("rolls back converted storage when the maintenance scope rejects publication", async () => {
   await withHistoricalDatabase(async ({ db, pathname, publish }) => {
-    const scope = createODatabaseMaintenanceScope();
+    const scope = createAurotroneDatabaseMaintenanceScope();
     const refusal = new Error("Recovery backup coverage is no longer current");
     let reachedPublication = false;
     try {
@@ -407,7 +407,7 @@ it("rolls every conversion back when maintenance authority is lost", async () =>
         exec(sql);
         if (sql === `PRAGMA user_version = ${AUROTRONE_AGENT_SCHEMA_VERSION}`) {
           reachedPublication = true;
-          runOStateWriteTransaction(
+          runAurotroneStateWriteTransaction(
             ({ db: shared }) => {
               shared
                 .prepare("UPDATE state_leases SET expires_at = 0 WHERE scope = ? AND lease_key = ?")
@@ -432,7 +432,7 @@ it("rolls every conversion back when maintenance authority is lost", async () =>
     expect(
       collectErrorGraphCandidates(rejection, readErrorCauses).some(
         (error) =>
-          error instanceof OStateLeaseError && error.code === "AUROTRONE_STATE_LEASE_LOST",
+          error instanceof AurotroneStateLeaseError && error.code === "AUROTRONE_STATE_LEASE_LOST",
       ),
     ).toBe(true);
     expect(reachedPublication).toBe(true);
@@ -461,7 +461,7 @@ const archiveUndoFixture = migrationFixture({
   target: 45,
   scope: ["schema_meta", "session_nodes"],
   seed(db) {
-    const predecessor = getOAgentMigrationSchema(44);
+    const predecessor = getAurotroneAgentMigrationSchema(44);
     expect(sha256Hex(normalizeSqlWhitespace(predecessor))).toBe(
       "ef335598af2f4b45f9c48d5545663d449e515da1d873d64823cc7ee189d2fce4",
     );
@@ -481,7 +481,7 @@ it("upgrades v44 under maintenance custody without issuing or rewriting existing
     expect(() => assertCanonicalAgentPersistenceVersion(db, "archive-undo.sqlite")).toThrow(
       `uses schema version 44; stop active agents and run aurotrone doctor --fix to upgrade it to schema version ${AUROTRONE_AGENT_SCHEMA_VERSION}`,
     );
-    expect(() => ensureOAgentSchema(db, "main", "archive-undo.sqlite", 45)).toThrow(
+    expect(() => ensureAurotroneAgentSchema(db, "main", "archive-undo.sqlite", 45)).toThrow(
       /stopped-writer maintenance/u,
     );
     await migrate("rollback");
@@ -505,16 +505,16 @@ it("upgrades v44 under maintenance custody without issuing or rewriting existing
     expect(nodes(db)).toEqual(
       before.map((node) => Object.assign(node, { archive_undo_marker: null })),
     );
-    expect(() => assertOMigrationWitnessPreserved(witness, agentWitness(db))).not.toThrow();
+    expect(() => assertAurotroneMigrationWitnessPreserved(witness, agentWitness(db))).not.toThrow();
     db.exec("UPDATE session_members SET access='send' WHERE identity_id='reader'");
-    expect(() => assertOMigrationWitnessPreserved(witness, agentWitness(db))).toThrow(
+    expect(() => assertAurotroneMigrationWitnessPreserved(witness, agentWitness(db))).toThrow(
       /changed or lost retained database content: session_members/u,
     );
     db.exec("UPDATE session_members SET access='suggest' WHERE identity_id='reader'");
     db.exec(
       "UPDATE session_nodes SET archive_undo_marker = 'synthetic' WHERE session_key = 'archived'",
     );
-    expect(() => assertOMigrationWitnessPreserved(witness, agentWitness(db))).toThrow(
+    expect(() => assertAurotroneMigrationWitnessPreserved(witness, agentWitness(db))).toThrow(
       /changed or lost retained database content: session_nodes/u,
     );
   });
@@ -529,7 +529,7 @@ it.each([45, 46])(
       target,
       scope: ["schema_meta"],
       seed(db) {
-        db.exec(getOAgentMigrationSchema(predecessor));
+        db.exec(getAurotroneAgentMigrationSchema(predecessor));
         seedVersion(db, predecessor);
         if (predecessor === 46) {
           db.exec(
@@ -560,10 +560,10 @@ it.each([45, 46])(
 it.each([45, 47])(
   "preserves existing trajectory bytes while migrating schema %i to the archive schema",
   async (previous) => {
-    await withOTestState({ scenario: "minimal" }, async ({ path, env }) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async ({ path, env }) => {
       const pathname = path("trajectory-archive-upgrade.sqlite");
       using db = new DatabaseSync(pathname);
-      db.exec(getOAgentMigrationSchema(previous));
+      db.exec(getAurotroneAgentMigrationSchema(previous));
       seedVersion(db, previous);
       db.exec(
         "INSERT INTO session_nodes(session_key, current_session_id, entry_json, updated_at) VALUES ('agent:main:trace', 'trace', '{}', 2)",
@@ -577,7 +577,7 @@ it.each([45, 47])(
       ).run(line);
       await withAgentDatabaseMaintenanceLease({ env }, async () => {
         runSqliteIntegrityOperationSync(
-          ensureOAgentDatabaseSchemaSteps(db, {
+          ensureAurotroneAgentDatabaseSchemaSteps(db, {
             agentId: "main",
             path: pathname,
             env,
@@ -603,10 +603,10 @@ it.each([45, 47])(
 it.each([undefined, "quick"] as const)(
   "finishes a version-only v46 upgrade without scanning unchanged session tables (check: %s)",
   async (integrityCheck) => {
-    await withOTestState({ scenario: "minimal" }, async ({ path, env }) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async ({ path, env }) => {
       const pathname = path("version-only.sqlite");
       using db = new DatabaseSync(pathname);
-      db.exec(getOAgentMigrationSchema(46));
+      db.exec(getAurotroneAgentMigrationSchema(46));
       seedVersion(db, 46);
       const entry = { sessionId: "large-0", payload: "x".repeat(1024 * 1024) };
       const insert = db.prepare(
@@ -623,7 +623,7 @@ it.each([undefined, "quick"] as const)(
         const observer = observeSqliteReadSql(requireNodeSqlite().StatementSync.prototype);
         try {
           runSqliteIntegrityOperationSync(
-            ensureOAgentDatabaseSchemaSteps(db, {
+            ensureAurotroneAgentDatabaseSchemaSteps(db, {
               agentId: "main",
               path: pathname,
               env,
@@ -677,7 +677,7 @@ it("refuses the exact divergent preview v44 without changing its marker or paylo
     target: 45,
     scope: ["schema_meta", "session_nodes"],
     seed(db) {
-      const ddl = withoutAgentMemberAccess(getOAgentMigrationSchema(45));
+      const ddl = withoutAgentMemberAccess(getAurotroneAgentMigrationSchema(45));
       expect(sha256Hex(normalizeSqlWhitespace(ddl))).toBe(
         "af09ade2b82a92d0bd0373d5e50ae040307ab02ae9c7b548467d54df5bc9aff9",
       );

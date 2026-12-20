@@ -1,16 +1,16 @@
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, expect, it, vi } from "vitest";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "./o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "./aurotrone-state-db.js";
 import {
   LEASE_CONTENTION_RETRY_MS,
   LEASE_CONTENTION_RETRY_TIMEOUT_MS,
-} from "./o-state-lease-heartbeat-shared.js";
-import * as leaseStorage from "./o-state-lease-storage.js";
-import { withOStateLease, type OStateLeaseContext } from "./o-state-lease.js";
+} from "./aurotrone-state-lease-heartbeat-shared.js";
+import * as leaseStorage from "./aurotrone-state-lease-storage.js";
+import { withAurotroneStateLease, type AurotroneStateLeaseContext } from "./aurotrone-state-lease.js";
 
 const { warn } = vi.hoisted(() => ({ warn: vi.fn() }));
 vi.mock("../logging/subsystem.js", async (importOriginal) => {
@@ -31,7 +31,7 @@ afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
   warn.mockClear();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
 });
 
 async function withNativeLeaseTest(
@@ -39,14 +39,14 @@ async function withNativeLeaseTest(
     writer: DatabaseSync;
     readExpiry: () => number;
     runLease: (
-      callback: (lease: OStateLeaseContext) => Promise<void>,
+      callback: (lease: AurotroneStateLeaseContext) => Promise<void>,
       signal?: AbortSignal,
     ) => Promise<void>;
   }) => Promise<void>,
   durationMs = leaseMs,
 ) {
-  await withOTestState({ label: "native-lease-renewal" }, async (state) => {
-    const database = openOStateDatabase({ env: state.env });
+  await withAurotroneTestState({ label: "native-lease-renewal" }, async (state) => {
+    const database = openAurotroneStateDatabase({ env: state.env });
     const writer = new DatabaseSync(database.path);
     try {
       vi.useFakeTimers();
@@ -59,7 +59,7 @@ async function withNativeLeaseTest(
               .get("core:test", "native-renewal")?.expires_at,
           ),
         runLease: (callback, signal) =>
-          withOStateLease(
+          withAurotroneStateLease(
             {
               scope: "core:test",
               key: "native-renewal",
@@ -120,7 +120,7 @@ it.each([false, true])(
 
 it("bounds a contended retry burst and leaves the regular heartbeat available", async () => {
   await withNativeLeaseTest(async ({ writer, readExpiry, runLease }) => {
-    const renew = vi.spyOn(leaseStorage, "renewOStateLease");
+    const renew = vi.spyOn(leaseStorage, "renewAurotroneStateLease");
     await runLease(async () => {
       const initialExpiry = readExpiry();
       writer.exec("PRAGMA busy_timeout = 0; BEGIN IMMEDIATE");
@@ -146,7 +146,7 @@ it("bounds a contended retry burst and leaves the regular heartbeat available", 
 
 it.each(["release", "abort"] as const)("cancels a pending retry on %s", async (ending) => {
   await withNativeLeaseTest(async ({ writer, runLease }) => {
-    const renew = vi.spyOn(leaseStorage, "renewOStateLease");
+    const renew = vi.spyOn(leaseStorage, "renewAurotroneStateLease");
     const controller = new AbortController();
     const operation = runLease(async () => {
       writer.exec("PRAGMA busy_timeout = 0; BEGIN IMMEDIATE");
@@ -200,7 +200,7 @@ it.each(["expired", "replaced"] as const)("never revives an %s owner on retry", 
 
 it("reports unexpected renewal failures once without logging their messages or retrying them", async () => {
   await withNativeLeaseTest(async ({ writer, runLease }) => {
-    const renew = vi.spyOn(leaseStorage, "renewOStateLease");
+    const renew = vi.spyOn(leaseStorage, "renewAurotroneStateLease");
     await runLease(async () => {
       writer.exec(
         "CREATE TRIGGER fail_renewal BEFORE UPDATE ON state_leases BEGIN SELECT RAISE(ABORT, 'private-renewal-content'); END",

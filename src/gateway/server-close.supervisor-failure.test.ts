@@ -4,9 +4,9 @@ import type { SqliteIntegrityDiagnostics } from "../infra/sqlite-integrity.js";
 import { PluginRuntimeCloseRetainedError } from "../plugins/runtime-close-error.js";
 import { resetGatewayWorkAdmission } from "../process/gateway-work-admission.js";
 import * as supervisor from "../process/supervisor/index.js";
-import * as schema from "../state/o-agent-db-schema-admission.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import * as schema from "../state/aurotrone-agent-db-schema-admission.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { createGatewayMetadataCloseFixture } from "./server-close.metadata.test-support.js";
 
 it("closes agent databases after a settled supervisor failure without rescanning on reopen", async () => {
@@ -14,8 +14,8 @@ it("closes agent databases after a settled supervisor failure without rescanning
   try {
     const { server } = await fixture.startServer();
     const options = { agentId: "main", env: fixture.state.env };
-    const agent = openOAgentDatabase(options);
-    const shared = openOStateDatabase(options).db;
+    const agent = openAurotroneAgentDatabase(options);
+    const shared = openAurotroneStateDatabase(options).db;
     const leases = shared.prepare("SELECT lease_id FROM agent_database_leases WHERE owner_pid = ?");
     expect(leases.all(process.pid)).not.toEqual([]);
     const failure = new PluginRuntimeCloseRetainedError(
@@ -38,7 +38,7 @@ it("closes agent databases after a settled supervisor failure without rescanning
       return yield* gate(...args);
     });
     resetGatewayWorkAdmission();
-    expect(openOAgentDatabase(options).db.isOpen).toBe(true);
+    expect(openAurotroneAgentDatabase(options).db.isOpen).toBe(true);
     expect(diagnostics).toBeDefined();
     expect(diagnostics?.integrityGateMode).toBeUndefined();
   } finally {

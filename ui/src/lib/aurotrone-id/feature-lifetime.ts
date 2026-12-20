@@ -1,6 +1,6 @@
 let current: AbortController | undefined;
 
-export function startOIdFeatureLifetime(): () => void {
+export function startAurotroneIdFeatureLifetime(): () => void {
   const lifetime = new AbortController();
   current = lifetime;
   return () => {
@@ -11,6 +11,6 @@ export function startOIdFeatureLifetime(): () => void {
   };
 }
 
-export function AurotroneIdFeatureSignal(): AbortSignal {
+export function openAuroIdFeatureSignal(): AbortSignal {
   return current?.signal ?? AbortSignal.abort();
 }

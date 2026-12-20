@@ -7,7 +7,7 @@ import type {
   ChannelOutboundTargetRef,
 } from "../../channels/plugins/types.adapters.js";
 import type { ReplyToMode } from "../../config/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { CronRunDeliveryReceipt } from "../../cron/store/run-receipt.types.js";
 import type { MessagePresentation, ReplyPayloadDeliveryPin } from "../../interactive/payload.js";
 import type { OutboundMediaAccess } from "../../media/load-options.js";
@@ -148,7 +148,7 @@ export type ChannelHandler = {
 };
 
 type OutboundChannelContext = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel: string;
   to: string;
   accountId?: string;

@@ -9,7 +9,7 @@ import {
   getSqliteDatabaseAdmission,
   publishSqliteDatabaseAdmission,
 } from "../infra/sqlite-database-admission.js";
-import type { DB as StateDatabase } from "../state/o-state-db.generated.js";
+import type { DB as StateDatabase } from "../state/aurotrone-state-db.generated.js";
 import {
   MAX_MENTION_SOURCES,
   MENTION_RETENTION_MS,

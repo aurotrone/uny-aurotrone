@@ -80,7 +80,7 @@ export function spawnWindowsJobChild(
   while (stdio.length < 3) {
     stdio.push("pipe");
   }
-  const name = `Local\\OTooling-${randomUUID()}`;
+  const name = `Local\\AurotroneTooling-${randomUUID()}`;
   let nativeJob: WindowsJob;
   try {
     nativeJob = WindowsJob.create({ name });

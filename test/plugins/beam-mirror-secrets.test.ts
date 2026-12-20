@@ -2,11 +2,11 @@ import fs from "node:fs/promises";
 import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import * as processRuntime from "o/plugin-sdk/process-runtime";
+import * as processRuntime from "aurotrone/plugin-sdk/process-runtime";
 import { afterEach, assert, expect, it, vi } from "vitest";
 import beamPlugin from "../../extensions/beam/index.js";
 import { getRuntimeConfig } from "../../src/config/io.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
@@ -72,7 +72,7 @@ afterEach(async () => {
   await Promise.all(servers.splice(0).map(closeHttpServer));
 });
 
-function configWithToken(token: unknown, endpoint = "http://127.0.0.1:19483/beam"): OConfig {
+function configWithToken(token: unknown, endpoint = "http://127.0.0.1:19483/beam"): AurotroneConfig {
   const mirror = { endpoint, catalogs: ["claude"], token };
   return {
     agents: { entries: { main: {} } },
@@ -80,7 +80,7 @@ function configWithToken(token: unknown, endpoint = "http://127.0.0.1:19483/beam
   };
 }
 
-function prepare(config: OConfig, env: NodeJS.ProcessEnv) {
+function prepare(config: AurotroneConfig, env: NodeJS.ProcessEnv) {
   return prepareSecretsRuntimeSnapshot({
     config,
     env,
@@ -90,7 +90,7 @@ function prepare(config: OConfig, env: NodeJS.ProcessEnv) {
   });
 }
 
-async function startMirror(config: OConfig, read?: SessionCatalogProvider["read"]) {
+async function startMirror(config: AurotroneConfig, read?: SessionCatalogProvider["read"]) {
   const logger = { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() };
   const builder = createRuntimeTestRegistry(createPluginRuntime());
   const packaged = process.env.BEAM_TEST_CLEANER_PLUGIN_ROOT;

@@ -4,7 +4,7 @@ import { withinTest } from "../../../test/helpers/promise.js";
 import { createEnteredGate } from "../../agents/entered-gate.test-support.js";
 import { jsonResult } from "../../agents/tools/common.js";
 import type { ChannelPlugin } from "../../channels/plugins/types.public.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import {
   loadExactSessionEntry,
   loadTranscriptEventsSync,
@@ -36,9 +36,9 @@ const MAIN_SESSION_KEY = "agent:main:main";
 const discordOrigin = { provider: "discord", from: "discord:operator" };
 
 describe("confirmed outbound route and transcript ownership", () => {
-  const sessionDirs = useSessionStoreTempDirs(afterAll, "o-mirror-order-");
+  const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-mirror-order-");
   let storePath: string;
-  let cfg: OConfig;
+  let cfg: AurotroneConfig;
   const handleAction = vi.fn();
   const sendMedia = vi.fn();
   let executionMode: "local" | "gateway" = "local";
@@ -64,7 +64,7 @@ describe("confirmed outbound route and transcript ownership", () => {
     cfg = {
       session: { store: storePath },
       channels: { testchat: { enabled: true } },
-    } as OConfig;
+    } as AurotroneConfig;
     handleAction.mockReset();
     sendMedia.mockReset();
     const plugin: ChannelPlugin = {

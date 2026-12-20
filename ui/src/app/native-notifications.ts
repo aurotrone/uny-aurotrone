@@ -57,7 +57,7 @@ function snapshotFrom(value: unknown): NativeNotificationsSnapshot | null {
 }
 
 export function createNativeNotificationsCapability() {
-  const handler = webKitHostWindow()?.webkit?.messageHandlers?.oNotifications;
+  const handler = webKitHostWindow()?.webkit?.messageHandlers?.aurotroneNotifications;
   const postMessage = handler?.postMessage.bind(handler);
   if (!postMessage) {
     return null;

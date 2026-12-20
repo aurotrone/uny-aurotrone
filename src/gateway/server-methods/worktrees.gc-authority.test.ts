@@ -6,14 +6,14 @@ import {
   materializeManagedWorktreeFixture,
   git,
 } from "../../agents/worktrees/service.test-support.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import {
   setRuntimeConfigSnapshot,
   clearRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import { acquireGatewayStateOwner } from "../../infra/gateway-state-owner.js";
 import * as commands from "../../process/exec-runner.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
@@ -40,7 +40,7 @@ it.each(["write-only", "revoked", "replaced", "authorized"] as const)(
     const stateDir = path.join(root, "state");
     vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
     const repo = await initializeManagedWorktreeTestRepository(root);
-    const databasePath = path.join(stateDir, "state/o.sqlite");
+    const databasePath = path.join(stateDir, "state/aurotrone.sqlite");
     const acquire = (ownerId: string) =>
       acquireGatewayStateOwner({
         databasePath,
@@ -53,7 +53,7 @@ it.each(["write-only", "revoked", "replaced", "authorized"] as const)(
         },
       });
     let stateOwner = acquire("original");
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       worktreeAcceleration: false,
       agents: { defaults: { workspace: repo } },
     };
@@ -85,7 +85,7 @@ it.each(["write-only", "revoked", "replaced", "authorized"] as const)(
           now: Date.now(),
         }),
       );
-      await git(repo, "branch", "o/orphan");
+      await git(repo, "branch", "aurotrone/orphan");
       const respond = vi.fn();
       const options: GatewayRequestHandlerOptions = {
         req: { type: "req", id: "gc", method: "worktrees.gc" },
@@ -100,7 +100,7 @@ it.each(["write-only", "revoked", "replaced", "authorized"] as const)(
         hasCurrentClientAuthority: () => kind !== "revoked",
       };
       if (kind === "replaced") {
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
         stateOwner.release();
         stateOwner = acquire("replacement");
       }
@@ -119,7 +119,7 @@ it.each(["write-only", "revoked", "replaced", "authorized"] as const)(
           code: kind === "write-only" ? "FORBIDDEN" : "UNAVAILABLE",
         });
         expect(effects).not.toHaveBeenCalled();
-        expect(await git(repo, "branch", "--list", "o/orphan")).toBe("o/orphan");
+        expect(await git(repo, "branch", "--list", "aurotrone/orphan")).toBe("aurotrone/orphan");
       } else {
         expect(respond.mock.lastCall?.[0]).toBe(true);
         await clock.wake();
@@ -128,13 +128,13 @@ it.each(["write-only", "revoked", "replaced", "authorized"] as const)(
         expect(
           effects.mock.calls.some(([args]) => args.includes("branch") && args.includes("-D")),
         ).toBe(true);
-        expect(await git(repo, "branch", "--list", "o/orphan")).toBe("");
-        expect(await git(repo, "branch", "--list", "o/live")).toBe("+ o/live");
+        expect(await git(repo, "branch", "--list", "aurotrone/orphan")).toBe("");
+        expect(await git(repo, "branch", "--list", "aurotrone/live")).toBe("+ aurotrone/live");
       }
     } finally {
       await maintenance.stop();
       await scheduler.stop();
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       stateOwner.release();
     }
   },

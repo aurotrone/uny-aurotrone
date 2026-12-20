@@ -1,4 +1,4 @@
-import { normalizeProviderId } from "o/plugin-sdk/model-ref-parse";
+import { normalizeProviderId } from "aurotrone/plugin-sdk/model-ref-parse";
 
 const XAI_PROVIDER_IDS = new Set(["xai", "x-ai"]);
 

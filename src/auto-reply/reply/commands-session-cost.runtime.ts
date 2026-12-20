@@ -2,7 +2,7 @@ import { resolveSessionAgentId } from "../../agents/agent-scope.js";
 import { resolveSessionStorePathCore } from "../../config/sessions/paths.js";
 import { resolveSessionStorePathForScope } from "../../config/sessions/session-store-path.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   createUsageCostPublicationDeadline,
   defaultCostUsageWindow,
@@ -15,7 +15,7 @@ import type { InternalGetReplyOptions } from "./get-reply.types.js";
 import { releaseReplyInputLane } from "./reply-source-binding.js";
 
 type SessionCostTarget = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionKey: string;
   agentId?: string;
   sessionEntry?: SessionEntry;

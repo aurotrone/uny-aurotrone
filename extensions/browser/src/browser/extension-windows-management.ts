@@ -1,4 +1,4 @@
-import { runCommandBuffered } from "o/plugin-sdk/process-runtime";
+import { runCommandBuffered } from "aurotrone/plugin-sdk/process-runtime";
 import {
   parseWindowsManagementResponse,
   WINDOWS_MANAGEMENT_LIMIT,

@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import type { OConfig } from "../../src/config/types.js";
+import type { AurotroneConfig } from "../../src/config/types.js";
 import type { UpdateStepResult } from "../../src/infra/update-step-result.js";
 import { createDoctorConfigProbe } from "./doctor-config-probe.mts";
 
@@ -160,14 +160,14 @@ if (mode === "run" && !values.execute) {
   );
   installDatabaseProcessRole("cli-oneshot");
   const {
-    openOAgentDatabase,
-    runOAgentWriteTransaction,
-    closeOAgentDatabasesAsync,
-  }: typeof import("../../src/state/o-agent-db.js") = await load(
-    "src/state/o-agent-db.ts",
+    openAurotroneAgentDatabase,
+    runAurotroneAgentWriteTransaction,
+    closeAurotroneAgentDatabasesAsync,
+  }: typeof import("../../src/state/aurotrone-agent-db.js") = await load(
+    "src/state/aurotrone-agent-db.ts",
   );
-  const { closeOStateDatabaseAsync }: typeof import("../../src/state/o-state-db.js") =
-    await load("src/state/o-state-db.ts");
+  const { closeAurotroneStateDatabaseAsync }: typeof import("../../src/state/aurotrone-state-db.js") =
+    await load("src/state/aurotrone-state-db.ts");
   try {
     if (mode === "fixture") {
       await createFixture();
@@ -175,8 +175,8 @@ if (mode === "run" && !values.execute) {
       await runDoctor();
     }
   } finally {
-    await closeOAgentDatabasesAsync();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneAgentDatabasesAsync();
+    await closeAurotroneStateDatabaseAsync();
     const {
       closeDefaultRetainedNativeWorkerSource,
     }: typeof import("../../src/infra/worker-native-lifecycle.js") = await load(
@@ -191,7 +191,7 @@ if (mode === "run" && !values.execute) {
   async function createFixture() {
     const target = Number(values.bytes);
     assert.ok(Number.isSafeInteger(target) && target > 0, "--bytes must be a positive integer");
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       gateway: {
         mode: "local",
         bind: "loopback",
@@ -234,10 +234,10 @@ if (mode === "run" && !values.execute) {
       await load("src/config/sessions/session-accessor.sqlite-transcript-store.ts");
     const now = Date.now();
     const timestamp = new Date(now).toISOString();
-    const databases = agents.map((agentId) => openOAgentDatabase({ agentId }));
+    const databases = agents.map((agentId) => openAurotroneAgentDatabase({ agentId }));
     for (const agentId of agents) {
       for (let offset = 0; offset < sessionsPerAgent; offset += 128) {
-        runOAgentWriteTransaction(
+        runAurotroneAgentWriteTransaction(
           (database) => {
             for (let i = offset; i < offset + 128; i++) {
               const sessionId = `synthetic-${agentId}-${i}`;
@@ -280,7 +280,7 @@ if (mode === "run" && !values.execute) {
         assert.ok(agentId);
         const i = Math.floor(messages / agents.length) % sessionsPerAgent;
         const text = cipher.update(Buffer.alloc(192 * 1024)).toString("base64");
-        runOAgentWriteTransaction(
+        runAurotroneAgentWriteTransaction(
           (database) =>
             appendTranscriptEventsInTransaction(
               database,
@@ -313,7 +313,7 @@ if (mode === "run" && !values.execute) {
       manifestPath,
       JSON.stringify(
         {
-          kind: "o-doctor-config-synthetic-v1",
+          kind: "aurotrone-doctor-config-synthetic-v1",
           agentCount: agents.length,
           sessionCount: agents.length * sessionsPerAgent,
           messages,
@@ -408,7 +408,7 @@ if (mode === "run" && !values.execute) {
         phase("original-capture");
         const captureStarted = performance.now();
         const captureCpu = process.cpuUsage();
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
         const driver = readUpdateRunDriver();
         assert.ok(driver);
         const captured = await captureUpdateRecoveryBaseline({
@@ -426,7 +426,7 @@ if (mode === "run" && !values.execute) {
           parentCpuMicros: process.cpuUsage(captureCpu),
         };
         phase("database-backup");
-        const config: OConfig = JSON.parse(fs.readFileSync(configPath, "utf8"));
+        const config: AurotroneConfig = JSON.parse(fs.readFileSync(configPath, "utf8"));
         const databaseBackup = await createUpdateDatabaseBackup({
           backupRoot: path.join(fixture, "retained-package"),
           stateDir: state,

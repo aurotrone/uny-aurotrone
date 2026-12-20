@@ -44,7 +44,7 @@ process.on("disconnect", () => {
 });
 process.send("ready");
 `,
-    tempDirs.make("o-node-script-output-"),
+    tempDirs.make("aurotrone-node-script-output-"),
     process.platform === "win32",
     17,
   );
@@ -55,7 +55,7 @@ process.send("ready");
 it.for(process.versions.bun ? ["node", "current"] : ["node"])(
   "builds source worker arguments for the selected %s runtime",
   async (runtime) => {
-    const script = join(tempDirs.make("o-node-script-runtime-"), "worker.ts");
+    const script = join(tempDirs.make("aurotrone-node-script-runtime-"), "worker.ts");
     writeFileSync(
       script,
       `enum Answer { value = 42 }
@@ -80,7 +80,7 @@ console.log(JSON.stringify({ answer: Answer.value, bun: Boolean(process.versions
 it.for(["at limit", "stdout overflow", "stderr overflow"])(
   "preserves independent output failure boundaries: %s",
   async (mode) => {
-    const directory = tempDirs.make("o-node-script-buffer-");
+    const directory = tempDirs.make("aurotrone-node-script-buffer-");
     const script = join(directory, "output.mjs");
     const pidFile = join(directory, "pid");
     const maxBuffer = DEFAULT_CHILD_OUTPUT_TAIL_BYTES + 1;
@@ -121,7 +121,7 @@ it.skipIf(process.platform === "win32")(
     const owner = createVitestResourceOwner(ownerRoot);
     const env = { ...process.env, TMPDIR: ownerRoot, TMP: ownerRoot, TEMP: ownerRoot };
     const fixture = createFixtureLifetime(ownerRoot);
-    const directory = fixture.createTempDir("o-node-script-uncertain-");
+    const directory = fixture.createTempDir("aurotrone-node-script-uncertain-");
     const pidFile = join(directory, "leaf.pid");
     const release = join(directory, "release");
     const input = join(directory, "input");

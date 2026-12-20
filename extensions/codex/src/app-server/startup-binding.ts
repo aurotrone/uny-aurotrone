@@ -4,14 +4,14 @@ import path from "node:path";
 import {
   embeddedAgentLog,
   type EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { pruneMapToMaxSize } from "o/plugin-sdk/collection-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
 import {
   isPathStrictlyInside,
   readFileWindowFully,
   root as openSafeFilesystemRoot,
-} from "o/plugin-sdk/file-access-runtime";
-import { floorPositiveFiniteNumber } from "o/plugin-sdk/number-runtime";
+} from "aurotrone/plugin-sdk/file-access-runtime";
+import { floorPositiveFiniteNumber } from "aurotrone/plugin-sdk/number-runtime";
 import { resolveCodexAppServerHomeDir } from "./auth-bridge.js";
 import { resolveProjectionPromptBudgetTokens } from "./context-engine-projection.js";
 import { isJsonObject, type JsonValue } from "./protocol.js";

@@ -1,4 +1,4 @@
-import "o/plugin-sdk/compiled-subprocess-testing";
+import "aurotrone/plugin-sdk/compiled-subprocess-testing";
 import { createServer, type Server } from "node:http";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { listenOnLoopback } from "../test-support/hanging-loopback-server.js";
@@ -11,14 +11,14 @@ const resolveApiKeyForProviderMock = vi.hoisted(() =>
   })),
 );
 
-vi.mock("o/plugin-sdk/provider-auth-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/provider-auth-runtime", () => ({
   resolveApiKeyForProvider: resolveApiKeyForProviderMock,
 }));
 
 async function buildTransportProofProvider() {
   vi.resetModules();
-  vi.doUnmock("o/plugin-sdk/provider-http");
-  vi.doMock("o/plugin-sdk/provider-auth-runtime", () => ({
+  vi.doUnmock("aurotrone/plugin-sdk/provider-http");
+  vi.doMock("aurotrone/plugin-sdk/provider-auth-runtime", () => ({
     resolveApiKeyForProvider: resolveApiKeyForProviderMock,
   }));
   const { buildOpenRouterMusicGenerationProvider } = await import("./music-generation-provider.js");

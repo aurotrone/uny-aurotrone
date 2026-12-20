@@ -1,27 +1,27 @@
 import { normalizeTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveExternalCliAuthScopeFromConfig } from "./external-cli-scope.js";
 
 export type ExternalCliAuthDiscovery =
   | {
       mode: "none";
       allowKeychainPrompt?: false;
-      config?: OConfig;
+      config?: AurotroneConfig;
     }
   | {
       mode: "existing";
       allowKeychainPrompt?: boolean;
-      config?: OConfig;
+      config?: AurotroneConfig;
     }
   | {
       mode: "scoped";
       allowKeychainPrompt?: boolean;
-      config?: OConfig;
+      config?: AurotroneConfig;
       providerIds?: Iterable<string>;
       profileIds?: Iterable<string>;
     };
 
-function externalCliDiscoveryNone(params?: { config?: OConfig }): ExternalCliAuthDiscovery {
+function externalCliDiscoveryNone(params?: { config?: AurotroneConfig }): ExternalCliAuthDiscovery {
   return {
     mode: "none",
     allowKeychainPrompt: false,
@@ -44,7 +44,7 @@ export function externalCliDiscoveryScoped(
 }
 
 export function externalCliDiscoveryForProviderAuth(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   provider: string;
   profileId?: string;
   preferredProfile?: string;
@@ -60,7 +60,7 @@ export function externalCliDiscoveryForProviderAuth(params: {
 }
 
 export function externalCliDiscoveryForConfigStatus(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 }): ExternalCliAuthDiscovery {
   const scope = resolveExternalCliAuthScopeFromConfig(params.cfg);
   return scope
@@ -74,7 +74,7 @@ export function externalCliDiscoveryForConfigStatus(params: {
 }
 
 export function externalCliDiscoveryForProviders(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   providers: Iterable<string>;
 }): ExternalCliAuthDiscovery {
   const providers = normalizeTrimmedStringList([...params.providers]);

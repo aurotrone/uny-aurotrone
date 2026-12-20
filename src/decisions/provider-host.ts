@@ -10,7 +10,7 @@ import {
 } from "../agents/model-fallback-stop.js";
 import { splitTrailingAuthProfile } from "../agents/model-ref-profile.js";
 import { createRuntimeConfigReader } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginEntryConfig } from "../config/types.plugins.js";
 import { getPluginInstance } from "../plugins/plugin-instance-scope.js";
 import type { PluginProviderRegistration } from "../plugins/provider-plugin.types.js";
@@ -49,7 +49,7 @@ type Batch = DecisionBatch | DecisionBatchV2;
 type Outcome = DecisionOutcome | DecisionOutcomeV2;
 
 export type DecisionProfileRoute = {
-  config: OConfig;
+  config: AurotroneConfig;
   canonicalModelId: string;
   route?: DecisionRouteFacts;
   supportsReasoning: (reasoning: DecisionReasoning) => boolean;
@@ -148,7 +148,7 @@ export class DecisionProviderHost {
     private readonly registration?: PluginProviderRegistration,
   ) {}
 
-  private generation(config: OConfig): Health {
+  private generation(config: AurotroneConfig): Health {
     const secretRevision = getActiveSecretsRuntimeSnapshotRevisionState();
     const providerConfig = config.plugins?.entries?.[this.record.id];
     if (
@@ -247,7 +247,7 @@ export class DecisionProviderHost {
     }
   }
 
-  inspect(config: OConfig) {
+  inspect(config: AurotroneConfig) {
     const health = this.generation(config);
     const instance = getPluginInstance(this.record);
     const configured = getConfiguredDecisionProviderIds(config).includes(this.provider.id);
@@ -286,7 +286,7 @@ export class DecisionProviderHost {
     submitted: Batch,
     options: Options,
     model: string,
-    config: OConfig,
+    config: AurotroneConfig,
     registry: PluginRegistry,
     version: 1 | 2,
     consumerId?: string,

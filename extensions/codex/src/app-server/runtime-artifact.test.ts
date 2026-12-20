@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import type { CodexAppServerRuntimeIdentity } from "./client.js";
 import type { CodexAppServerStartOptions as StartOptions } from "./config.js";
@@ -81,7 +81,7 @@ async function writeFixtureFiles(files: Record<string, string>, executable = fal
 }
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const makeRoot = () => tempDirs.make("o-codex-artifact-");
+const makeRoot = () => tempDirs.make("aurotrone-codex-artifact-");
 const propertyRestores: (() => void)[] = [];
 afterEach(() => {
   propertyRestores.splice(0).forEach((restore) => restore());

@@ -10,7 +10,7 @@ import {
   resetSessionEntryLifecycle,
 } from "../../config/sessions/session-accessor.js";
 import { useTempSessionsFixture } from "../../config/sessions/test-helpers.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { runSessionMutation } from "../../sessions/session-controller.lifecycle.js";
 import { withReplyDispatcher } from "../dispatch-dispatcher.js";
 import { setReplyPayloadMetadata } from "../reply-payload.js";
@@ -27,7 +27,7 @@ describe("accepted dispatch reply transcript custody", () => {
   it.for([false, true])("records the accepted reply before reset=%s", async (reset, { signal }) => {
     const storePath = fixture.storePath();
     const target = { agentId: "main", sessionKey, sessionId, storePath };
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: {
         ownership: "explicit",
         entries: { main: {} },

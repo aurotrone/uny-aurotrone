@@ -1,4 +1,4 @@
-import type { OConfig } from "../types.o.js";
+import type { AurotroneConfig } from "../types.aurotrone.js";
 import type { SessionStoreRegistryRead } from "./session-sqlite-target.js";
 import { prepareSessionStoreTargetInventory } from "./session-store-target-inventory.js";
 import { prepareSessionStoreTargetInventoryRead } from "./session-store-target-runtime.js";
@@ -6,7 +6,7 @@ import type { SessionStoreTarget } from "./targets-collision.js";
 import { listConfiguredSessionStoreAgentIds } from "./targets-configured-agents.js";
 
 export async function resolveAllAgentSessionStoreTargetsAsync(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   options: {
     env?: NodeJS.ProcessEnv;
     registeredDatabases?: SessionStoreRegistryRead;
@@ -42,7 +42,7 @@ export async function resolveAllAgentSessionStoreTargetsAsync(
 }
 
 export async function listKnownSessionStoreAgentIdsAsync(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   options: { env?: NodeJS.ProcessEnv } = {},
 ): Promise<string[]> {
   const request = prepareSessionStoreTargetInventory(
@@ -57,7 +57,7 @@ export async function listKnownSessionStoreAgentIdsAsync(
 }
 
 export async function resolveExistingAgentSessionStoreTargetsAsync(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string,
   env?: NodeJS.ProcessEnv,
 ): Promise<readonly Readonly<SessionStoreTarget>[]> {

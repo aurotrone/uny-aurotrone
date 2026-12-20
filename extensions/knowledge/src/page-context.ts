@@ -1,4 +1,4 @@
-import type { FeatureClient } from "o/plugin-sdk/feature-contract";
+import type { FeatureClient } from "aurotrone/plugin-sdk/feature-contract";
 import type { FullOutputContract } from "./contract.js";
 import type { KnowledgeLocation } from "./page-location.js";
 import type { PageState, RecentCursor } from "./page-state.js";

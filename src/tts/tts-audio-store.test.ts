@@ -9,7 +9,7 @@ import { persistTtsAudioToMediaStore } from "./tts-audio-store.js";
 
 describe("TTS audio media store", () => {
   it("saves allowlisted speech output and prunes it through media maintenance", async () => {
-    const tempHome = await createTempHomeEnv("o-tts-media-store-");
+    const tempHome = await createTempHomeEnv("aurotrone-tts-media-store-");
     try {
       const audioBuffer = Buffer.from("OggS test voice");
       const reason = new Error("Turn stopped before audio publication");

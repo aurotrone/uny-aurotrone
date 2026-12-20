@@ -12,7 +12,7 @@ import {
   upsertAcpSessionMeta,
 } from "../acp/runtime/session-meta.js";
 import type { SessionAcpMeta } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { logVerbose } from "../globals.js";
 import { parseAgentSessionKey } from "../routing/session-key.js";
 const ACP_RUNTIME_CLEANUP_TIMEOUT_MS = 15_000;
@@ -30,7 +30,7 @@ async function runAcpCleanupStep(
 }
 
 export async function closeAcpRuntimeForSession(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionKey: string;
   agentId?: string;
   fallbackSessionKeys?: Array<string | undefined>;
@@ -191,7 +191,7 @@ export async function closeAcpRuntimeForSession(params: {
   }
 }
 export async function closeChildAcpRuntimesForParent(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   parentKey: string;
   parentAgentId?: string;
   reason: "session-reset" | "session-delete";

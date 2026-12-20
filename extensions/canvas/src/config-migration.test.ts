@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import "o/plugin-sdk/compiled-subprocess-testing";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { withTempHome } from "o/plugin-sdk/test-env";
+import "aurotrone/plugin-sdk/compiled-subprocess-testing";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { withTempHome } from "aurotrone/plugin-sdk/test-env";
 import { describe, expect, it } from "vitest";
 import { migrateCanvasHostConfig } from "./config-migration.js";
 
@@ -10,7 +10,7 @@ describe("migrateCanvasHostConfig", () => {
   it("keeps only enabled from the legacy root host config", () => {
     const result = migrateCanvasHostConfig({
       canvasHost: { enabled: false, root: "~/canvas", port: 18793, liveReload: true },
-    } as OConfig);
+    } as AurotroneConfig);
 
     expect(result).toEqual({
       config: {
@@ -34,7 +34,7 @@ describe("migrateCanvasHostConfig", () => {
   });
 
   it("is idempotent for canonical or absent config", () => {
-    expect(migrateCanvasHostConfig({} as OConfig)).toBeNull();
+    expect(migrateCanvasHostConfig({} as AurotroneConfig)).toBeNull();
     expect(
       migrateCanvasHostConfig({
         plugins: { entries: { canvas: { config: { host: { enabled: true } } } } },
@@ -44,7 +44,7 @@ describe("migrateCanvasHostConfig", () => {
 
   it("moves an unresolved older root into the pending plugin setting", () => {
     const root = "${CANVAS_MIGRATION_ROOT}";
-    const result = migrateCanvasHostConfig({ canvasHost: { root } } as OConfig);
+    const result = migrateCanvasHostConfig({ canvasHost: { root } } as AurotroneConfig);
     expect(result?.config).toEqual({
       plugins: { entries: { canvas: { config: { host: { root } } } } },
     });
@@ -74,7 +74,7 @@ describe("migrateCanvasHostConfig", () => {
               },
             },
           },
-        } as OConfig);
+        } as AurotroneConfig);
         expect(result?.config.plugins?.entries?.canvas?.config?.host).toEqual({
           enabled: true,
           ...(scenario === "inherited" ? { root: legacyRoot } : {}),

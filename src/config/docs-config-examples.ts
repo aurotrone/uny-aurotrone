@@ -9,7 +9,7 @@ import {
 } from "../plugins/plugin-metadata-snapshot.js";
 import { resolveRepoBundledPluginEnv } from "./repo-bundled-plugin-env.js";
 import { validateConfigObjectRaw, validateConfigObjectRawWithPlugins } from "./validation.js";
-import { OSchemaShape } from "./zod-schema.root-shape.js";
+import { AurotroneSchemaShape } from "./zod-schema.root-shape.js";
 
 type DocsConfigFinding = {
   filePath: string;
@@ -46,7 +46,7 @@ type DocsConfigValidationContext = {
   pluginMetadataSnapshot: Pick<PluginMetadataSnapshot, "manifestRegistry">;
 };
 
-const ROOT_CONFIG_KEYS = new Set(Object.keys(OSchemaShape));
+const ROOT_CONFIG_KEYS = new Set(Object.keys(AurotroneSchemaShape));
 
 function emptyStats(filesScanned = 0): DocsConfigStats {
   return {

@@ -59,7 +59,7 @@ describe("reportEmbeddedRunSuccessfulAuthBinding", () => {
     pluginHarnessOwnsTransport: true,
     pluginHarnessOwnsAuthBootstrap: true,
   } satisfies Parameters<typeof reportEmbeddedRunSuccessfulAuthBinding>[0];
-  const agentDir = "/tmp/o-auth-success";
+  const agentDir = "/tmp/aurotrone-auth-success";
   const preparedBinding = {
     ...bindingInput,
     apiKeyInfo: {

@@ -6,7 +6,7 @@ import {
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { readSessionEntryReadOnlyInWorker } from "../config/sessions/session-entry-read-runtime.js";
 import { resolveSqliteTargetFromSessionStorePath } from "../config/sessions/session-sqlite-target.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveMainScopedEventSessionKey } from "../infra/event-session-routing.js";
 import {
   isSubagentSessionKey,
@@ -17,7 +17,7 @@ import {
 import type { HeartbeatConfig } from "./doctor-heartbeat-legacy.js";
 
 export function resolveLegacyHeartbeatSessionKey(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string,
   heartbeat?: HeartbeatConfig,
   forcedSessionKey?: string,
@@ -105,7 +105,7 @@ export function resolveLegacyHeartbeatSessionKey(
 }
 
 export async function resolveLegacyHeartbeatSession(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string,
   heartbeat?: HeartbeatConfig,
   forcedSessionKey?: string,

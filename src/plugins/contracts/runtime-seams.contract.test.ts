@@ -21,8 +21,8 @@ const originalEnv = captureEnv(["AUROTRONE_BUNDLED_PLUGINS_DIR", "AUROTRONE_STAT
 const tempDirs = createTempDirTracker();
 
 function createInstalledRuntimePluginDir(pluginId: string, marker: string) {
-  const bundledDir = tempDirs.make(`o-runtime-contract-bundled-${pluginId}-`);
-  const stateDir = tempDirs.make(`o-runtime-contract-state-${pluginId}-`);
+  const bundledDir = tempDirs.make(`aurotrone-runtime-contract-bundled-${pluginId}-`);
+  const stateDir = tempDirs.make(`aurotrone-runtime-contract-state-${pluginId}-`);
   const pluginRoot = path.join(stateDir, "extensions", pluginId);
   writeFacadeFiles(pluginRoot, {
     "runtime-api.js": `export const marker = ${JSON.stringify(marker)};\n`,
@@ -32,7 +32,7 @@ function createInstalledRuntimePluginDir(pluginId: string, marker: string) {
       type: "module",
       aurotrone: { extensions: ["./runtime-api.js"], channel: { id: pluginId } },
     },
-    "o.plugin.json": {
+    "aurotrone.plugin.json": {
       id: pluginId,
       channels: [pluginId],
       configSchema: { type: "object", additionalProperties: false, properties: {} },

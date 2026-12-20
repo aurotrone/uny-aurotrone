@@ -3,19 +3,19 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { serialize } from "node:v8";
-import type { OConfig } from "o/plugin-sdk/memory-core-host-engine-foundation";
-import { resetPluginStateStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
-import { registerEmbeddingProvider } from "o/plugin-sdk/plugin-test-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
+import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { registerEmbeddingProvider } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  closeOStateDatabaseAsync,
-} from "o/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  closeAurotroneStateDatabaseAsync,
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import "./test-runtime-mocks.js";
 import { runInMemoryTestBackgroundContext } from "./background-context.test-support.js";
@@ -59,9 +59,9 @@ describe("large memory rebuild boundary", () => {
       manager = undefined;
       const { closeAllMemorySearchManagers } = await import("./index.js");
       await closeAllMemorySearchManagers();
-      await closeOAgentDatabasesAsync();
-      closeOAgentDatabasesForTest();
-      await closeOStateDatabaseAsync();
+      await closeAurotroneAgentDatabasesAsync();
+      closeAurotroneAgentDatabasesForTest();
+      await closeAurotroneStateDatabaseAsync();
       clearRuntimeConfigSnapshot();
       resetPluginStateStoreForTests();
       vi.unstubAllEnvs();
@@ -69,7 +69,7 @@ describe("large memory rebuild boundary", () => {
     }),
   );
   async function open(cacheEnabled: boolean) {
-    const cfg: OConfig = isolateMemoryManagerTestConfig({
+    const cfg: AurotroneConfig = isolateMemoryManagerTestConfig({
       memory: {
         search: {
           provider: "openai",

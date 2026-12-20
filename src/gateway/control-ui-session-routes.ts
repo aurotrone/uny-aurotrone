@@ -11,7 +11,7 @@ import {
   publicSessionPlayerAsset,
 } from "@aurotrone/session-url-contract/public-share";
 import { resolveGatewayPublicOrigin } from "../config/gateway-public-origin.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveAssistantAgentId } from "./assistant-identity.js";
 import { respondNotFound } from "./control-ui-http-utils.js";
 import { createControlUiPublicSessionRequestGate } from "./control-ui-public-session-admission.js";
@@ -83,7 +83,7 @@ export function createControlUiSessionRoutes(options: {
       params: GatewayHttpRequestAuthOptions & {
         req: IncomingMessage;
         res: ServerResponse;
-        config: OConfig;
+        config: AurotroneConfig;
         ingress: GatewayAttributedIngress;
       },
     ): Promise<true> {

@@ -7,7 +7,7 @@ import type {
   WizardNextResult,
   WizardStartResult,
 } from "../../packages/gateway-protocol/src/index.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveDeviceIdentityForGatewayCall } from "../gateway/call-device-auth.js";
 import {
   isGatewayClientRequestError,
@@ -35,7 +35,7 @@ const GATEWAY_RESTART_IDENTITY_ERROR =
   "Inference settings were saved, but the Gateway did not provide a boot identity. Update and restart the remote Gateway, then run onboarding again.";
 
 type RemoteGatewayInferenceTarget = {
-  config: OConfig;
+  config: AurotroneConfig;
   gatewayUrl: string;
   configuredRemote?: boolean;
   token?: string;
@@ -68,7 +68,7 @@ export async function runRemoteGatewayInferenceOnboarding(
 ): Promise<void> {
   const { callGatewayCli } = await import("../gateway/call.js");
   const { runGuidedOnboarding } = await import("./onboard-guided.js");
-  const boundConfig: OConfig = {
+  const boundConfig: AurotroneConfig = {
     ...target.config,
     gateway: {
       ...target.config.gateway,
@@ -104,7 +104,7 @@ export async function runRemoteGatewayInferenceOnboarding(
 
   const detect = async (): Promise<SetupInferenceDetection> => {
     const result = await request<SystemAgentSetupDetectResult>({
-      method: "o.setup.detect",
+      method: "aurotrone.setup.detect",
       params: {},
       timeoutMs: GATEWAY_SETUP_DETECT_TIMEOUT_MS,
     });
@@ -123,7 +123,7 @@ export async function runRemoteGatewayInferenceOnboarding(
     let result: WizardNextResult | undefined;
     try {
       result = await request<WizardStartResult>({
-        method: "o.setup.activate.start",
+        method: "aurotrone.setup.activate.start",
         params: {
           sessionId,
           kind: params.kind,
@@ -210,7 +210,7 @@ export async function runRemoteGatewayInferenceOnboarding(
       let requestedDelay = retryDelayMs;
       try {
         const verification = await request<SystemAgentSetupVerifyResult>({
-          method: "o.setup.verify",
+          method: "aurotrone.setup.verify",
           params: {
             ...(params.modelTarget ? { modelTarget: params.modelTarget } : {}),
             ...(params.agentId ? { agentId: params.agentId } : {}),
@@ -290,7 +290,7 @@ export async function runRemoteGatewayInferenceOnboarding(
       const deviceIdentity = await resolveDeviceIdentityForGatewayCall();
       const sessionId = randomUUID();
       let reply = await request<SystemAgentChatResult>({
-        method: "o.chat",
+        method: "aurotrone.chat",
         deviceIdentity,
         params: { sessionId, welcomeVariant: "onboarding" },
         timeoutMs: GATEWAY_SYSTEM_AGENT_CHAT_TIMEOUT_MS,
@@ -315,7 +315,7 @@ export async function runRemoteGatewayInferenceOnboarding(
             validate: (value) => (value.trim() ? undefined : "Required"),
           });
           reply = await request<SystemAgentChatResult>({
-            method: "o.chat",
+            method: "aurotrone.chat",
             deviceIdentity,
             params: { sessionId, message },
             timeoutMs: GATEWAY_SYSTEM_AGENT_CHAT_TIMEOUT_MS,

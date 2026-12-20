@@ -804,7 +804,7 @@ gc_finalized_task() (
   if [ "$dry_run" = true ]; then
     # A dry-run does not acquire, retire, or recover a native operation lock.
     local existing
-    existing=$(pr_git for-each-ref --format='%(refname)' -- "refs/o/pr-operation-locks/$pr" 2>&1) || return 1
+    existing=$(pr_git for-each-ref --format='%(refname)' -- "refs/aurotrone/pr-operation-locks/$pr" 2>&1) || return 1
     [ -z "$existing" ] || { echo "Preserving task resources: native PR operation requires recovery or release." >&2; return 1; }
   else
     try_acquire_pr_operation_lock "$pr" || return 1
@@ -882,7 +882,7 @@ gc_orphan_pr_refs() (
     return 1
   fi
   if [ "$dry_run" = true ]; then
-    existing=$(pr_git for-each-ref --format='%(refname)' -- "refs/o/pr-operation-locks/$pr" 2>&1) || return 1
+    existing=$(pr_git for-each-ref --format='%(refname)' -- "refs/aurotrone/pr-operation-locks/$pr" 2>&1) || return 1
     [ -z "$existing" ] || { echo "Preserving orphan refs: native PR operation requires recovery or release." >&2; return 1; }
   else
     try_acquire_pr_operation_lock "$pr" || return 1

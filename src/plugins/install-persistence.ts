@@ -4,7 +4,7 @@ import { theme } from "../../packages/terminal-core/src/theme.js";
 import { readConfigFileSnapshotForWrite } from "../config/config.js";
 import { ConfigMutationConflictError } from "../config/mutation-conflict.js";
 import { ensurePluginAllowlisted } from "../config/plugins-allowlist.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { composeConfigWriteAssertions } from "../config/write-authority.js";
 import { readDeferredPluginMigrationsAsync } from "../infra/deferred-plugin-migrations.js";
@@ -17,7 +17,7 @@ import {
   resolvePluginCandidateInstallOwner,
 } from "./candidate-install-owner.js";
 import { normalizePluginId, normalizePluginsConfig } from "./config-state.js";
-import { discoverOPlugins } from "./discovery.js";
+import { discoverAurotronePlugins } from "./discovery.js";
 import { enablePluginInConfig, prepareConfigForDisabledInstall } from "./enable.js";
 import type { ConfigSnapshotForInstallPersist } from "./install-config-mutation.js";
 import {
@@ -67,7 +67,7 @@ import {
   type PluginUninstallDirectoryRemoval,
 } from "./uninstall.js";
 
-function removeInstalledPluginFromDenylist(cfg: OConfig, pluginId: string): OConfig {
+function removeInstalledPluginFromDenylist(cfg: AurotroneConfig, pluginId: string): AurotroneConfig {
   const deny = cfg.plugins?.deny;
   const policyId = normalizePluginId(pluginId);
   if (!Array.isArray(deny) || !deny.some((id) => normalizePluginId(id) === policyId)) {
@@ -88,7 +88,7 @@ function removeInstalledPluginFromDenylist(cfg: OConfig, pluginId: string): OCon
 }
 
 async function logShadowedNpmInstallWarning(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   pluginId: string;
   install: Omit<PluginInstallUpdate, "pluginId">;
   warn: (message: string, managementMessage: string) => void;
@@ -173,7 +173,7 @@ function resolveReplacedManagedInstallRemoval(params: {
               [params.pluginId]: params.previousInstall,
             },
           },
-        } as OConfig,
+        } as AurotroneConfig,
         pluginId: params.pluginId,
         deleteFiles: true,
       },
@@ -215,7 +215,7 @@ type PluginInstallPersistenceParams = {
 
 export async function persistPluginInstall(
   params: PluginInstallPersistenceParams,
-): Promise<OConfig> {
+): Promise<AurotroneConfig> {
   return await withPluginLifecycleLeaseAsync({ env: params.env }, async (lease) =>
     persistPluginInstallOwned(
       {
@@ -237,7 +237,7 @@ export async function persistPluginInstall(
 async function persistPluginInstallOwned(
   params: PluginInstallPersistenceParams,
   lease: PluginMetadataLeaseContext,
-): Promise<OConfig> {
+): Promise<AurotroneConfig> {
   let committed = false;
   let retainPublishedPayload = false;
   let sourceSnapshotCandidates: Omit<PluginSourceSnapshotDescriptor, "installedRevision">[] = [];
@@ -268,7 +268,7 @@ async function persistPluginInstallOwned(
         previousInstall,
         nextInstall: params.install,
       });
-      const installedDiscovery = discoverOPlugins({
+      const installedDiscovery = discoverAurotronePlugins({
         extraPaths: reconciledConfig.plugins?.load?.paths,
         installRecords: nextInstallRecords,
       });
@@ -423,7 +423,7 @@ async function persistPluginInstallOwned(
           })
         : undefined;
       const ownershipDiscovery = slotMetadata
-        ? discoverOPlugins({
+        ? discoverAurotronePlugins({
             extraPaths: next.plugins?.load?.paths,
             installRecords: nextInstallRecords,
           })

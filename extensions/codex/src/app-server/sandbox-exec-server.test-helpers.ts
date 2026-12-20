@@ -1,7 +1,7 @@
 import { ChildProcess } from "node:child_process";
 import { once } from "node:events";
 import { PassThrough } from "node:stream";
-import type { SandboxContext } from "o/plugin-sdk/sandbox";
+import type { SandboxContext } from "aurotrone/plugin-sdk/sandbox";
 import { vi } from "vitest";
 import type { RawData, WebSocket } from "ws";
 import type { RpcRequest, RpcResponse } from "./protocol-json.js";
@@ -36,17 +36,17 @@ export function createSandboxContext(overrides: {
     workspaceDir: "/host/workspace",
     agentWorkspaceDir: "/host/workspace",
     workspaceAccess: "rw",
-    runtimeId: "o-test-runtime",
-    runtimeLabel: "o-test-runtime",
-    containerName: "o-test-runtime",
+    runtimeId: "aurotrone-test-runtime",
+    runtimeLabel: "aurotrone-test-runtime",
+    containerName: "aurotrone-test-runtime",
     containerWorkdir: "/workspace",
     docker: { binds: [], image: "test", workdir: "/workspace", env: {}, network: "none" },
     tools: {},
     browserAllowHostControl: false,
     backend: {
       id: "docker",
-      runtimeId: "o-test-runtime",
-      runtimeLabel: "o-test-runtime",
+      runtimeId: "aurotrone-test-runtime",
+      runtimeLabel: "aurotrone-test-runtime",
       workdir: "/workspace",
       buildExecSpec:
         overrides.buildExecSpec ??

@@ -5,7 +5,7 @@ import type { SessionEntry } from "../../config/sessions/types.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import { readToolPolicyCeilingOrigin } from "./tool-policy-ceiling.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-tool-policy-ceiling-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-tool-policy-ceiling-");
 
 it("caps only with a requesting group's recorded conversation", async () => {
   const storePath = path.join(sessionDirs.make(), "sessions.json");

@@ -42,7 +42,7 @@ function normalizeCommandBaseName(token: string | undefined): string {
   return base.replace(/\.(?:cmd|exe)$/u, "");
 }
 
-function stripOPackageRunner(argv: string[]): string[] {
+function stripAurotronePackageRunner(argv: string[]): string[] {
   const commandName = normalizeCommandBaseName(argv[0]);
   if (commandName === "aurotrone") {
     return argv;
@@ -83,16 +83,16 @@ function stripOPackageRunner(argv: string[]): string[] {
   return argv;
 }
 
-function parseOChannelsLoginShellCommand(raw: string): boolean {
+function parseAurotroneChannelsLoginShellCommand(raw: string): boolean {
   const argv = splitShellArgs(raw);
   if (!argv) {
     return false;
   }
-  const oArgv = stripOPackageRunner(argv);
+  const aurotroneArgv = stripAurotronePackageRunner(argv);
   return (
-    normalizeCommandBaseName(oArgv[0]) === "aurotrone" &&
-    (oArgv[1] === "channels" || oArgv[1] === "channel") &&
-    oArgv[2] === "login"
+    normalizeCommandBaseName(aurotroneArgv[0]) === "aurotrone" &&
+    (aurotroneArgv[1] === "channels" || aurotroneArgv[1] === "channel") &&
+    aurotroneArgv[2] === "login"
   );
 }
 
@@ -150,7 +150,7 @@ export async function detectUnsafeExecControlShellCommand(
     if (isExecApprovalShellCommand(candidate)) {
       return "approve";
     }
-    if (parseOChannelsLoginShellCommand(candidate)) {
+    if (parseAurotroneChannelsLoginShellCommand(candidate)) {
       return "channel-login";
     }
   }

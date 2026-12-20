@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import type { IncomingMessage } from "node:http";
 import { createConnection } from "node:net";
 import * as Lark from "@larksuiteoapi/node-sdk";
-import { resolveRequestClientIp } from "o/plugin-sdk/webhook-ingress";
+import { resolveRequestClientIp } from "aurotrone/plugin-sdk/webhook-ingress";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveFeishuRuntimeAccount } from "./accounts.js";
 import * as client from "./client.js";
@@ -25,9 +25,9 @@ import {
 
 const webhookBodyTimeoutMs = vi.hoisted(() => ({ value: undefined as number | undefined }));
 const preAuthInFlightLimit = vi.hoisted(() => ({ value: undefined as number | undefined }));
-vi.mock("o/plugin-sdk/webhook-request-guards", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/webhook-request-guards", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("o/plugin-sdk/webhook-request-guards")>();
+    await importOriginal<typeof import("aurotrone/plugin-sdk/webhook-request-guards")>();
   return {
     ...actual,
     createWebhookInFlightLimiter: (
@@ -56,8 +56,8 @@ const legacyListener = vi.hoisted(() => ({
   value: undefined as { port: number; host?: string } | undefined,
 }));
 
-vi.mock("o/plugin-sdk/webhook-ingress", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/webhook-ingress")>()),
+vi.mock("aurotrone/plugin-sdk/webhook-ingress", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/webhook-ingress")>()),
   getWebhookLegacyListener: () => legacyListener.value,
 }));
 
@@ -157,7 +157,7 @@ async function expectText(response: Response, status: number, body: string) {
 
 function expectAccepted(response: Response, value: string | null = "durable") {
   expect(response.status).toBe(200);
-  expect(response.headers.get("x-o-delivery-accepted")).toBe(value);
+  expect(response.headers.get("x-aurotrone-delivery-accepted")).toBe(value);
 }
 
 const eventPayload = (event_type: string) => ({ schema: "2.0", header: { event_type }, event: {} });
@@ -273,8 +273,8 @@ afterEach(async () => {
 
 afterAll(() => {
   vi.doUnmock("./monitor.state.js");
-  vi.doUnmock("o/plugin-sdk/webhook-request-guards");
-  vi.doUnmock("o/plugin-sdk/webhook-ingress");
+  vi.doUnmock("aurotrone/plugin-sdk/webhook-request-guards");
+  vi.doUnmock("aurotrone/plugin-sdk/webhook-ingress");
   vi.doUnmock("./probe.js");
   vi.doUnmock("./runtime.js");
   vi.resetModules();
@@ -342,7 +342,7 @@ describe("Feishu webhook signed-request e2e", () => {
     expect(runtimes[0].log.mock.calls.flat().join(" ")).not.toContain("webhook anomaly");
     dispatchers[1].mockRejectedValueOnce(new Error("second dispatch failed"));
     const failed = await post("second-key");
-    expect(failed.headers.get("x-o-delivery-accepted")).toBeNull();
+    expect(failed.headers.get("x-aurotrone-delivery-accepted")).toBeNull();
     await expectText(failed, 500, "Internal Server Error");
     expect(runtimes[1].error).toHaveBeenCalledWith(
       expect.stringContaining("second dispatch failed"),

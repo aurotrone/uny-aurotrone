@@ -13,7 +13,7 @@ export const LABS_SETTINGS = defineSettingsPage({
     "gateway.controlUi.experimental.chatBubbles": { label: "Speech bubbles" },
     "gateway.controlUi.experimental.audioRecordings": { label: "Audio recordings" },
     "desktop.host.enabled": { label: "Desktop on the computer running Aurotrone" },
-    "gateway.oId.enabled": { label: "Aurotrone ID remote access" },
+    "gateway.aurotroneId.enabled": { label: "Aurotrone ID remote access" },
     "cloudWorkers.desktop": { label: "Cloud device desktop" },
   },
 });

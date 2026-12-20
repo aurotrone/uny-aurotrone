@@ -49,8 +49,8 @@ suite.define(() => {
           "cron.runs": { ...emptyPage, entries: [] },
           "cron.status": { enabled: true, jobs: 0, nextWakeAtMs: null },
           "skills.status": {
-            workspaceDir: "/tmp/o-e2e/workspace",
-            managedSkillsDir: "/tmp/o-e2e/skills",
+            workspaceDir: "/tmp/aurotrone-e2e/workspace",
+            managedSkillsDir: "/tmp/aurotrone-e2e/skills",
             skills: [],
           },
         },
@@ -97,7 +97,7 @@ suite.define(() => {
       );
       expect(skillStyles).toEqual(["solid", "auto", "block", "none"]);
 
-      await openRoute("chat?session=main", page.locator("o-chat-page"));
+      await openRoute("chat?session=main", page.locator("aurotrone-chat-page"));
 
       const chatMarkdownStyles = await page.evaluate(() => {
         const probe = document.createElement("div");

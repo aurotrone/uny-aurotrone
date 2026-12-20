@@ -24,10 +24,10 @@ import {
   clearGatewayAgentCliShim,
   mergeGatewayAgentCliPath,
   prepareGatewayAgentCliShim,
-} from "../../infra/o-cli-shim.js";
+} from "../../infra/aurotrone-cli-shim.js";
 import { invokeNodeWorkerSupervisorCommand } from "../../node-host/node-worker-supervisor-commands.js";
 import { NodeWorkerWorkspaceRuntime } from "../../node-host/node-worker-workspace.js";
-import type { OPluginNodeHostCommandIo } from "../../plugins/types.node-host.js";
+import type { AurotronePluginNodeHostCommandIo } from "../../plugins/types.node-host.js";
 import { assertionSucceeds } from "../../shared/assertion.js";
 import {
   NODE_WORKER_EXECUTION_ENV,
@@ -110,7 +110,7 @@ async function startPairedNodeSandbox(
       onError: (error) => controller.abort(error),
     });
     invocations.set(frame.id, { endpoint, controller });
-    const io: OPluginNodeHostCommandIo = {
+    const io: AurotronePluginNodeHostCommandIo = {
       signal: controller.signal,
       emitChunk: async () => {
         throw new Error("unexpected raw output");

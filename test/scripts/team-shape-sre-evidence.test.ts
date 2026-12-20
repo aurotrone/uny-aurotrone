@@ -73,7 +73,7 @@ it("loads real Workboard scope metadata for SRE baseline and storm fixtures", ()
   prepareSreFixturePlugins(storm);
   prepareSreFixturePlugins(storm);
   expect(storm).toEqual(baseline);
-  const standalone: import("../../src/config/types.o.js").OConfig = {
+  const standalone: import("../../src/config/types.aurotrone.js").AurotroneConfig = {
     plugins: { enabled: false },
   };
   prepareSreFixturePlugins(standalone);
@@ -122,7 +122,7 @@ describe("committed stress receipt reader", () => {
     expect(getRuntimeConfigSnapshot()).toBe(config);
     await expect(read(scope.sessionKey, scope.sessionId, "committed")).resolves.toEqual({
       ...message,
-      __o: expect.objectContaining({ id: "committed", seq: 1 }),
+      __aurotrone: expect.objectContaining({ id: "committed", seq: 1 }),
     });
     await expect(read(scope.sessionKey, scope.sessionId, "missing")).resolves.toBeUndefined();
   });
@@ -390,7 +390,7 @@ it.for([false, true])(
       expect(evidence.preparedAt).toBeGreaterThanOrEqual(evidence.initializedAt);
     }
     expect(evidence).toMatchObject({
-      format: "o-team-sre-preload-v1",
+      format: "aurotrone-team-sre-preload-v1",
       mode: "root-pileup",
       window: { start, end: start + 1000 },
       effect: { start, end: start + 1000, prepared: prepare },
@@ -498,7 +498,7 @@ it("validates attained built-in preload effects against this source and workload
     fs.writeFileSync(
       path.join(resultDir, "sre-preload.json"),
       JSON.stringify({
-        format: "o-team-sre-preload-v1",
+        format: "aurotrone-team-sre-preload-v1",
         mode,
         sourceSha256: sha256,
         initializedAt: 900,
@@ -618,7 +618,7 @@ it("separates strict event parity from optional body delivery and compares tool 
 it("rejects empty tool bodies without identifying structure even when every viewer agrees", () => {
   for (const message of [
     { role: "toolResult", content: [] },
-    { role: "custom", customType: "o.nested-tool.v1", details: { result: { content: [] } } },
+    { role: "custom", customType: "aurotrone.nested-tool.v1", details: { result: { content: [] } } },
   ]) {
     const receipts = createTeamStressFanoutReceipts(2, [], { requiresBody: () => true });
     receipts.trackForeground(["parent"], false);
@@ -652,7 +652,7 @@ it("compares whole delivered messages, including stop reasons and nested inputs"
     ],
     ["one", "two"].map((input) => ({
       role: "custom",
-      customType: "o.nested-tool.v1",
+      customType: "aurotrone.nested-tool.v1",
       details: { toolName: "read", toolCallId: "one", input, result: { content: [] } },
     })),
   ];
@@ -970,7 +970,7 @@ it("uses committed nested-tool details rather than a successful content fallback
     });
     await receipts.verifyCommittedReceipts(async () => ({
       role: "custom",
-      customType: "o.nested-tool.v1",
+      customType: "aurotrone.nested-tool.v1",
       display: false,
       details,
       content: [block],
@@ -1099,7 +1099,7 @@ it("requires nested-tool errors and coordination receipts despite successful dis
       session: {},
       message: {
         role: "custom",
-        customType: "o.nested-tool.v1",
+        customType: "aurotrone.nested-tool.v1",
         details: { toolName: "read", toolCallId: "call", ...extra },
         content: [block],
       },
@@ -1341,7 +1341,7 @@ it.each([null, "true", "false"])("rejects malformed authoritative nested isError
     session: { hasActiveRun: true },
     message: {
       role: "custom",
-      customType: "o.nested-tool.v1",
+      customType: "aurotrone.nested-tool.v1",
       details: { toolName: "read", toolCallId: "call", isError },
       content: [{ type: "toolResult", toolName: "read", toolCallId: "call", content: [] }],
     },
@@ -1357,7 +1357,7 @@ it("rejects sustained half-rate root injection while allowing bounded jitter", (
     fs.writeFileSync(
       path.join(resultDir, "sre-preload.json"),
       JSON.stringify({
-        format: "o-team-sre-preload-v1",
+        format: "aurotrone-team-sre-preload-v1",
         mode: "root-pileup",
         sourceSha256: sha256,
         initializedAt: 900,
@@ -1422,7 +1422,7 @@ it("uses nested display fallback only when the result is absent", () => {
     receipts.trackForeground(["parent"], false);
     const message = {
       role: "custom",
-      customType: "o.nested-tool.v1",
+      customType: "aurotrone.nested-tool.v1",
       content: [block],
       details: {
         toolName: "read",
@@ -1525,14 +1525,14 @@ it("fingerprints workspace build links and their runtime inputs without test cac
   write("packages/import-a/package.json", '{"name":"import-a"}');
   write("packages/import-b/package.json", '{"name":"import-b"}');
   link("examples/selected", "packages/import-a");
-  write("ui/package.json", '{"name":"o-control-ui"}');
+  write("ui/package.json", '{"name":"aurotrone-control-ui"}');
   write("ui/src/runtime.ts", "export const ui=1;");
   write("examples/ai-chat/package.json", '{"name":"@aurotrone/example-ai-chat"}');
   write("tools/solid-lint/package.json", '{"name":"@aurotrone/solid-lint"}');
-  link("node_modules/.pnpm/node_modules/o-control-ui", "ui");
+  link("node_modules/.pnpm/node_modules/aurotrone-control-ui", "ui");
   link("node_modules/.pnpm/node_modules/@aurotrone/example-ai-chat", "examples/ai-chat");
   link("node_modules/.pnpm/node_modules/@aurotrone/solid-lint", "tools/solid-lint");
-  write("o.mjs", "import './dist/entry.js';");
+  write("aurotrone.mjs", "import './dist/entry.js';");
   write("dist/entry.js", "export const gateway=1;");
   write("packages/plugin-sdk/src/core.ts", "export * from '../../../src/plugin-sdk/core.js';");
   write("src/plugin-sdk/core.ts", "export const api=1;");
@@ -1545,11 +1545,11 @@ it("fingerprints workspace build links and their runtime inputs without test cac
   );
   link("dist/extensions/codex/node_modules/.bin", "extensions/codex/node_modules/.bin");
   write(
-    "dist/extensions/node_modules/o/package.json",
+    "dist/extensions/node_modules/aurotrone/package.json",
     '{"name":"aurotrone","exports":{".":"../../../entry.js"}}',
   );
-  link("extensions/codex/node_modules/o", "");
-  link("dist/extensions/codex/node_modules/o", "dist/extensions/node_modules/o");
+  link("extensions/codex/node_modules/aurotrone", "");
+  link("dist/extensions/codex/node_modules/aurotrone", "dist/extensions/node_modules/aurotrone");
   link("dist-runtime/extensions/codex", "dist/extensions/codex");
   const bin = path.join(directory, "extensions/codex/node_modules/.bin/tool");
   if (process.platform !== "win32") {
@@ -1579,7 +1579,7 @@ it("fingerprints workspace build links and their runtime inputs without test cac
     "src/plugin-sdk/core.ts",
     "extensions/codex/node_modules/.bin/tool",
     "package.json",
-    "o.mjs",
+    "aurotrone.mjs",
     "ui/src/runtime.ts",
     "examples/ai-chat/package.json",
     "tools/solid-lint/package.json",

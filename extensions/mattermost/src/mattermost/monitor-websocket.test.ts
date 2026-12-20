@@ -1,6 +1,6 @@
 import { EventEmitter, once } from "node:events";
 import net from "node:net";
-import { WebSocketServer } from "o/plugin-sdk/websocket-runtime";
+import { WebSocketServer } from "aurotrone/plugin-sdk/websocket-runtime";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { listenOnLoopback } from "../../../test-support/hanging-loopback-server.js";
 import type { RuntimeEnv } from "../../runtime-api.js";
@@ -14,8 +14,8 @@ vi.mock("node:timers/promises", async (importOriginal) => ({
   setTimeout: async () => {},
 }));
 
-vi.mock("o/plugin-sdk/websocket-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/websocket-runtime")>();
+vi.mock("aurotrone/plugin-sdk/websocket-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/websocket-runtime")>();
   return {
     ...actual,
     WebSocket: Object.assign(
@@ -369,8 +369,8 @@ it("returns control to reconnect after a stalled handshake", async () => {
   vi.spyOn(Math, "random").mockReturnValue(0.5);
   const stalledServer = await startStalledWebSocketHandshakeServer();
 
-  const actual = await vi.importActual<typeof import("o/plugin-sdk/websocket-runtime")>(
-    "o/plugin-sdk/websocket-runtime",
+  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/websocket-runtime")>(
+    "aurotrone/plugin-sdk/websocket-runtime",
   );
   createWebSocket.mockImplementation((url, options) => {
     expect(options.handshakeTimeout).toBe(30_000);

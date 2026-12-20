@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import {
   formatMemoryCalendarDay,
   isSameMemoryCalendarDay,
@@ -24,13 +24,13 @@ it.each([
 });
 
 it("canonicalizes agents and dedupes non-adjacent symlinks without a default owner", async () => {
-  const root = tempDirs.make("o-memory-workspace-");
+  const root = tempDirs.make("aurotrone-memory-workspace-");
   const dir = path.join(root, "workspace");
   const alias = path.join(root, "alias");
   const other = path.join(root, "other");
   await fs.mkdir(dir);
   await fs.symlink(dir, alias, process.platform === "win32" ? "junction" : "dir");
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: {
       ownership: "explicit",
       entries: {

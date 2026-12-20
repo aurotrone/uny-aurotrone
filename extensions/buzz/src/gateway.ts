@@ -1,12 +1,12 @@
-import type { ChannelGatewayContextV2 } from "o/plugin-sdk/channel-contract";
-import type { PluginRuntime } from "o/plugin-sdk/channel-core";
-import { attachChannelToResult } from "o/plugin-sdk/channel-send-result";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { channelReadyPatch } from "o/plugin-sdk/gateway-runtime";
-import type { HistoryEntry } from "o/plugin-sdk/reply-history";
-import { computeBackoff, sleepWithAbort } from "o/plugin-sdk/runtime-env";
-import { racePromiseWithAbortSignal } from "o/plugin-sdk/time-runtime";
+import type { ChannelGatewayContextV2 } from "aurotrone/plugin-sdk/channel-contract";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/channel-core";
+import { attachChannelToResult } from "aurotrone/plugin-sdk/channel-send-result";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { channelReadyPatch } from "aurotrone/plugin-sdk/gateway-runtime";
+import type { HistoryEntry } from "aurotrone/plugin-sdk/reply-history";
+import { computeBackoff, sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
+import { racePromiseWithAbortSignal } from "aurotrone/plugin-sdk/time-runtime";
 import { resolveBuzzAccountConfig } from "./account-config.js";
 import { sendBuzzTextOneShot, startBuzzBus, type BuzzBus } from "./buzz-bus.js";
 import { handleBuzzInbound } from "./inbound.js";
@@ -34,7 +34,7 @@ export function getActiveBuzzBus(accountId: string): BuzzBus | undefined {
 }
 
 function resolveBuzzProfileName(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   account: ResolvedBuzzAccount;
   channelIds: string[];
 }): string {
@@ -235,7 +235,7 @@ export const buzzOutboundAdapter = {
     threadId,
     replyToId,
   }: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     to: string;
     text: string;
     accountId?: string | null;
@@ -279,7 +279,7 @@ export const buzzOutboundAdapter = {
 };
 
 export async function sendBuzzTyping(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   to: string;
   accountId?: string | null;
   threadId?: string | number | null;

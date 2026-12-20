@@ -1,7 +1,7 @@
 import { expectDefined } from "@aurotrone/normalization-core/expect";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { SessionManager } from "../../agents/sessions/session-manager.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   onInternalSessionTranscriptUpdate,
   onSessionTranscriptUpdate,
@@ -18,7 +18,7 @@ import { createRequest, createTurnMessages, SESSION_ID } from "./transcript-comm
 
 describe("worker transcript delivery mirrors", () => {
   let fixture: Awaited<ReturnType<typeof createTranscriptCommitFixture>>;
-  let cfg: OConfig;
+  let cfg: AurotroneConfig;
 
   const commit = (request: ReturnType<typeof createRequest>) =>
     fixture.committer.commit({ ...fixture.owner, request });

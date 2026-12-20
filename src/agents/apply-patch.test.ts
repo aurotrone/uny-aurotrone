@@ -14,7 +14,7 @@ import { isTrustedToolInputError } from "./tool-input-error.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 function makeDir(workspace = false) {
-  return tempDirs.make("o-patch-", workspace ? process.cwd() : undefined);
+  return tempDirs.make("aurotrone-patch-", workspace ? process.cwd() : undefined);
 }
 
 async function makeFile(content: string | Buffer, name = "source.txt", dir = makeDir()) {
@@ -385,7 +385,7 @@ describe("applyPatch", () => {
 
   it("allows deleting a symlink itself even if it points outside cwd", async () => {
     const dir = makeDir();
-    const outsideDir = tempDirs.make("o-patch-outside-", path.dirname(dir));
+    const outsideDir = tempDirs.make("aurotrone-patch-outside-", path.dirname(dir));
     const outsideTarget = path.join(outsideDir, "target.txt");
     await fs.writeFile(outsideTarget, "keep\n", "utf8");
 
@@ -405,7 +405,7 @@ describe("applyPatch", () => {
       return;
     }
     const dir = makeDir();
-    const outsideDir = tempDirs.make("o-patch-outside-", path.dirname(dir));
+    const outsideDir = tempDirs.make("aurotrone-patch-outside-", path.dirname(dir));
     const sourcePath = path.join(dir, "source.txt");
     const outsideTarget = path.join(outsideDir, "moved.txt");
     const linkDir = path.join(dir, "link");

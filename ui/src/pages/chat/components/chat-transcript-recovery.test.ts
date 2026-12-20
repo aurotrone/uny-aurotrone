@@ -29,7 +29,7 @@ type FullMessageResult = Awaited<ReturnType<SidebarFullMessageLoader>>;
 const previewMessage = {
   role: "assistant",
   content: "Preview\n...(truncated)...",
-  __o: { id: "assistant-full-1", truncated: true },
+  __aurotrone: { id: "assistant-full-1", truncated: true },
   timestamp: 1_000,
 };
 
@@ -132,9 +132,9 @@ describe("chat transcript full-message recovery", () => {
         role: "assistant",
         content: [
           { type: "text", text: markdown },
-          { type: "o_pairing_qr", terminalText: "Synthetic QR" },
+          { type: "aurotrone_pairing_qr", terminalText: "Synthetic QR" },
         ],
-        oResponsesInputReplay: { text: "Server replay only" },
+        aurotroneResponsesInputReplay: { text: "Server replay only" },
       },
     });
     await pending.promise;
@@ -227,7 +227,7 @@ describe("chat transcript full-message recovery", () => {
       ok: true,
       message: {
         role: "assistant",
-        __o: { id: "oversized-tools" },
+        __aurotrone: { id: "oversized-tools" },
         content: [
           { type: "toolCall", id: "large-result", name: "exec", arguments: { command: "check" } },
           {
@@ -247,7 +247,7 @@ describe("chat transcript full-message recovery", () => {
         {
           role: "assistant",
           content: "[chat.history omitted: message too large]",
-          __o: { id: "oversized-tools", truncated: true, reason: "oversized" },
+          __aurotrone: { id: "oversized-tools", truncated: true, reason: "oversized" },
         },
       ],
     };
@@ -403,7 +403,7 @@ describe("chat transcript full-message recovery", () => {
         message: {
           ...previewMessage,
           role: "user",
-          __o: { id: "pending:accepted-1", truncated: true },
+          __aurotrone: { id: "pending:accepted-1", truncated: true },
         },
       },
     ];
@@ -437,7 +437,7 @@ describe("chat transcript full-message recovery", () => {
         {
           ...previewMessage,
           content: "Current source body.",
-          __o: { id: "assistant-full-1" },
+          __aurotrone: { id: "assistant-full-1" },
         },
       ],
     });

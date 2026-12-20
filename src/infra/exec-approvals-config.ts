@@ -136,7 +136,7 @@ export function resolveExecApprovalsSocketPath(env: NodeJS.ProcessEnv = process.
 
 export function resolveExecApprovalsDisplayPath(env: NodeJS.ProcessEnv = process.env): string {
   const stateDir = resolveExecApprovalsStateDir(env).displayPath;
-  const locator = path.join("state", "o.sqlite#exec_approvals_config");
+  const locator = path.join("state", "aurotrone.sqlite#exec_approvals_config");
   return stateDir.startsWith("~/") ? `${stateDir}/${locator}` : path.join(stateDir, locator);
 }
 

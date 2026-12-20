@@ -1,13 +1,13 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
-import { startOIdFeatureLifetime } from "../../lib/o-id/feature-lifetime.ts";
+import { startAurotroneIdFeatureLifetime } from "../../lib/aurotrone-id/feature-lifetime.ts";
 import { showOwnerApprovalDialog } from "./owner-approval-dialog.tsx";
 import "../../styles.css";
 
 const fixture = vi.hoisted(() => ({ decide: vi.fn() }));
 // mock-isolation: this presentation proof supplies the browser-owned request, not membership authority.
-vi.mock("../../lib/o-id/owner-approval-lifetime.ts", () => ({
+vi.mock("../../lib/aurotrone-id/owner-approval-lifetime.ts", () => ({
   ownerApprovalFor: () => ({
     read: () => ({
       ready: true,
@@ -39,7 +39,7 @@ it.each([
 ] as const)("requires member-read code in the %s %s owner dialog", async (theme, width) => {
   await page.viewport(width, 900);
   document.documentElement.dataset.theme = theme;
-  const stop = startOIdFeatureLifetime();
+  const stop = startAurotroneIdFeatureLifetime();
   // SAFETY: the mocked approval owner is the only consumer of this client in this presentation proof.
   const done = showOwnerApprovalDialog({ client: {} as GatewayBrowserClient, onDevices: vi.fn() });
   try {
@@ -52,7 +52,7 @@ it.each([
       )!;
     expect(approve().disabled).toBe(true);
     expect(
-      [...document.querySelectorAll("o-modal-actions button")].map((b) =>
+      [...document.querySelectorAll("aurotrone-modal-actions button")].map((b) =>
         b.textContent?.trim(),
       ),
     ).toEqual(["Deny request", "Approve browser"]);

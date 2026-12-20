@@ -266,7 +266,7 @@ describe("basic browser routes", () => {
 
   it("reports request-local headless source for tracked local launches", async () => {
     const state = makeState({
-      cdpUrl: "http://o:relay-token@127.0.0.1:18800",
+      cdpUrl: "http://aurotrone:relay-token@127.0.0.1:18800",
     });
     trackLaunch(state, { headless: true, headlessSource: "request" });
 

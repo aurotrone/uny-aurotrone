@@ -53,7 +53,7 @@ spec:
               memory: 64Mi
               cpu: 100m
           volumeMounts:
-            - name: o-home
+            - name: aurotrone-home
               mountPath: /home/node/.aurotrone
             - name: config
               mountPath: /config
@@ -61,8 +61,8 @@ spec:
               mountPath: /tmp-volume
       containers:
         - name: gateway
-          # Bump this immutable versioned tag when upgrading O.
-          image: ghcr.io/o/o:2026.7.1-2-slim
+          # Bump this immutable versioned tag when upgrading Aurotrone.
+          image: ghcr.io/aurotrone/aurotrone:2026.7.1-2-slim
           imagePullPolicy: IfNotPresent
           command:
             - node
@@ -86,30 +86,30 @@ spec:
             - name: AUROTRONE_GATEWAY_TOKEN
               valueFrom:
                 secretKeyRef:
-                  name: o-secrets
+                  name: aurotrone-secrets
                   key: AUROTRONE_GATEWAY_TOKEN
             - name: ANTHROPIC_API_KEY
               valueFrom:
                 secretKeyRef:
-                  name: o-secrets
+                  name: aurotrone-secrets
                   key: ANTHROPIC_API_KEY
                   optional: true
             - name: OPENAI_API_KEY
               valueFrom:
                 secretKeyRef:
-                  name: o-secrets
+                  name: aurotrone-secrets
                   key: OPENAI_API_KEY
                   optional: true
             - name: GEMINI_API_KEY
               valueFrom:
                 secretKeyRef:
-                  name: o-secrets
+                  name: aurotrone-secrets
                   key: GEMINI_API_KEY
                   optional: true
             - name: OPENROUTER_API_KEY
               valueFrom:
                 secretKeyRef:
-                  name: o-secrets
+                  name: aurotrone-secrets
                   key: OPENROUTER_API_KEY
                   optional: true
           resources:
@@ -154,7 +154,7 @@ spec:
             periodSeconds: 10
             timeoutSeconds: 5
           volumeMounts:
-            - name: o-home
+            - name: aurotrone-home
               mountPath: /home/node/.aurotrone
             - name: tmp-volume
               mountPath: /tmp
@@ -169,11 +169,11 @@ spec:
               drop:
                 - ALL
       volumes:
-        - name: o-home
+        - name: aurotrone-home
           persistentVolumeClaim:
-            claimName: o-home-pvc
+            claimName: aurotrone-home-pvc
         - name: config
           configMap:
-            name: o-config
+            name: aurotrone-config
         - name: tmp-volume
           emptyDir: {}

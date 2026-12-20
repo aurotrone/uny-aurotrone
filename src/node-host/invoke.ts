@@ -49,7 +49,7 @@ import {
 import { stageTerminalUpload } from "../infra/terminal-file-upload.js";
 import { logWarn } from "../logger.js";
 import { NODE_DESKTOP_STREAM_COMMAND } from "../shared/node-desktop-stream.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import { createNodeInvokeResponder, type NodeHostClient } from "./client.js";
 import { invokeNodeWorkerComputerCommand, type NodeWorkerComputer } from "./computer-command.js";
 import { invokeNodeDesktopStream } from "./desktop-stream-command.js";
@@ -387,9 +387,9 @@ export async function handleInvoke(
       }
 
       let snapshot: ExecApprovalsSnapshot;
-      let context: ReturnType<typeof captureOStateWorkerContext>;
+      let context: ReturnType<typeof captureAurotroneStateWorkerContext>;
       try {
-        context = captureOStateWorkerContext();
+        context = captureAurotroneStateWorkerContext();
         snapshot = await readExecApprovalsSnapshotAsync(context);
         assertCurrent();
       } catch (err) {

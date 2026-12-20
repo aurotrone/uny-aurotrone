@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { repairHooksTokenReuseGatewayAuth } from "./hooks-token-reuse-repair.js";
 
 const ROTATED_HOOKS_TOKEN = "rotated-hooks-token-1234567890";
@@ -7,13 +7,13 @@ const SHARED_TOKEN = "shared-gateway-token-1234567890";
 const hooks = (token = SHARED_TOKEN, enabled = true) => ({ enabled, token });
 const envProvider = { default: { source: "env" as const } };
 
-function repair(cfg: OConfig, env: NodeJS.ProcessEnv = {}) {
+function repair(cfg: AurotroneConfig, env: NodeJS.ProcessEnv = {}) {
   return repairHooksTokenReuseGatewayAuth(cfg, env, () => ROTATED_HOOKS_TOKEN);
 }
 function authConfig(
-  auth: NonNullable<OConfig["gateway"]>["auth"],
-  secrets: OConfig["secrets"] = { providers: envProvider },
-): OConfig {
+  auth: NonNullable<AurotroneConfig["gateway"]>["auth"],
+  secrets: AurotroneConfig["secrets"] = { providers: envProvider },
+): AurotroneConfig {
   return { secrets, gateway: { auth }, hooks: hooks() };
 }
 
@@ -70,11 +70,11 @@ describe("repairHooksTokenReuseGatewayAuth", () => {
 
   it("does not rotate disabled hooks or distinct hook tokens", async () => {
     const gateway = { auth: { mode: "token" as const, token: SHARED_TOKEN } };
-    const disabled = { gateway, hooks: hooks(SHARED_TOKEN, false) } satisfies OConfig;
+    const disabled = { gateway, hooks: hooks(SHARED_TOKEN, false) } satisfies AurotroneConfig;
     const distinct = {
       gateway,
       hooks: hooks("distinct-hooks-token-1234567890"),
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
 
     await expect(repair(disabled)).resolves.toEqual({ config: disabled, changes: [] });
     await expect(repair(distinct)).resolves.toEqual({ config: distinct, changes: [] });

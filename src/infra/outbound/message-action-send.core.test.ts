@@ -12,7 +12,7 @@ import {
 } from "../../agents/embedded-agent-messaging-extraction.js";
 import { getReplyPayloadMetadata } from "../../auto-reply/reply-payload.js";
 import type { ChannelPlugin } from "../../channels/plugins/types.public.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { setActivePluginRegistry } from "../../plugins/runtime.js";
 import { createOutboundTestPlugin, createTestRegistry } from "../../test-utils/channel-plugins.js";
 import { expectPartialCall } from "../../test-utils/expect-partial-call.js";
@@ -22,11 +22,11 @@ import { OutboundDeliveryError } from "./deliver-types.js";
 import { getToolResult, runMessageAction as runAction } from "./message-action-runner.js";
 import { registerSlackTextPlugin } from "./message-action-runner.test-support.js";
 
-type SendInput = Omit<Parameters<typeof runAction>[0], "action" | "cfg"> & { cfg?: OConfig };
+type SendInput = Omit<Parameters<typeof runAction>[0], "action" | "cfg"> & { cfg?: AurotroneConfig };
 function runMessageAction({ params, ...input }: SendInput) {
   return runAction({
     action: "send",
-    cfg: { channels: { testchat: { enabled: true } } } as OConfig,
+    cfg: { channels: { testchat: { enabled: true } } } as AurotroneConfig,
     dryRun: false,
     ...input,
     params: { channel: "testchat", target: "channel:abc", ...params },
@@ -328,7 +328,7 @@ describe("runMessageAction core send routing", () => {
               ],
             }
           : {}),
-      } as OConfig,
+      } as AurotroneConfig,
       agentId: "main",
       defaultAccountId: testCase.defaultAccountId,
       gatewayOwnedDelivery: testCase.gatewayOwnedDelivery,
@@ -385,7 +385,7 @@ describe("runMessageAction core send routing", () => {
     await runMessageAction({
       cfg: {
         channels: { slack: { enabled: true, responsePrefix: "[Nexus]" } },
-      } as OConfig,
+      } as AurotroneConfig,
       params: {
         channel: "slack",
         target: "channel:OTHER",
@@ -400,7 +400,7 @@ describe("runMessageAction core send routing", () => {
   it("preserves structured speech through response prefixes when automatic TTS is off", async () => {
     const sendMedia = vi.fn().mockResolvedValue(receipt("testchat", "voice-1", "c1"));
     ttsMocks.maybeApplyTtsToPayload.mockResolvedValueOnce({
-      mediaUrl: "file:///tmp/o-voice.ogg",
+      mediaUrl: "file:///tmp/aurotrone-voice.ogg",
       audioAsVoice: true,
       spokenText: "hello there",
     });
@@ -414,7 +414,7 @@ describe("runMessageAction core send routing", () => {
       cfg: {
         channels: { testchat: { enabled: true, responsePrefix: "[Nexus]" } },
         tts: { auto: "off" },
-      } as OConfig,
+      } as AurotroneConfig,
       params: {
         message: "Visible greeting",
         voiceText: "hello there",
@@ -443,7 +443,7 @@ describe("runMessageAction core send routing", () => {
     expect(sendMedia).toHaveBeenCalledOnce();
     expect(mockFirstRecordArg(sendMedia, "send media")).toMatchObject({
       text: "",
-      mediaUrl: "file:///tmp/o-voice.ogg",
+      mediaUrl: "file:///tmp/aurotrone-voice.ogg",
       audioAsVoice: true,
     });
   });

@@ -4,7 +4,7 @@ import type { AuditRunInspectResult } from "../../packages/gateway-protocol/src/
 import type { UsersSelfResult } from "../../packages/gateway-protocol/src/schema/users.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import type { AgentWaitResult } from "../agents/run-wait.types.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createChatFixture } from "./gateway-chat-fixture.test-support.js";
 import { kernelGatewayTestStateOptions } from "./test-helpers.env.js";
 
@@ -12,9 +12,9 @@ it(
   "retains authenticated Control UI attach identity through chat.send execution and replay",
   { timeout: 90_000 },
   () =>
-    withOTestState(kernelGatewayTestStateOptions("chat-send-attach-identity"), async () => {
+    withAurotroneTestState(kernelGatewayTestStateOptions("chat-send-attach-identity"), async () => {
       const finalText = "attach-identity-provider-proof";
-      const clientIdentity = { id: "o-control-ui", mode: "webchat" } as const;
+      const clientIdentity = { id: "aurotrone-control-ui", mode: "webchat" } as const;
       const fixture = createChatFixture("attach-identity", {
         respond: async () => finalText,
         configure: (cfg) => ({
@@ -64,7 +64,7 @@ it(
             {
               role: "user",
               content: params.message,
-              __o: {
+              __aurotrone: {
                 idempotencyKey: `${runId}:user`,
                 senderIdentity: { type: "profile", id: self.profile.id },
                 transport: { clients: [clientIdentity] },
@@ -73,7 +73,7 @@ it(
             {
               role: "assistant",
               content: [{ type: "text", text: finalText }],
-              __o: { runId },
+              __aurotrone: { runId },
             },
           ]);
           expect(await client.request("chat.send", params)).toMatchObject({ runId });

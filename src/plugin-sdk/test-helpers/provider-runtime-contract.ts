@@ -230,7 +230,7 @@ export function describeGithubCopilotProviderRuntimeContract(
                 hooks: [],
                 rootDir: "/fixtures/github-copilot",
                 source: "/fixtures/github-copilot/index.js",
-                manifestPath: "/fixtures/github-copilot/o.plugin.json",
+                manifestPath: "/fixtures/github-copilot/aurotrone.plugin.json",
                 modelCatalog: normalizeModelCatalog(
                   {
                     providers: { "github-copilot": manifestCatalog },

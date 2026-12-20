@@ -85,7 +85,7 @@ server `max_connections` of at least 100. For several Gateways, add their peak b
 other clients, and PostgreSQL's reserved slots. Check `pg_stat_activity` during startup
 and bursts.
 
-An `o.postgres.pool.self-root` diagnostic means an SDK or plugin worker started
+An `aurotrone.postgres.pool.self-root` diagnostic means an SDK or plugin worker started
 its own PostgreSQL I/O services.
 
 ## Configure the engine
@@ -138,10 +138,10 @@ As an administrator, run the following, then set the role's password with your
 credential tooling:
 
 ```sql
-CREATE ROLE o_runtime LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION;
+CREATE ROLE aurotrone_runtime LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION;
 CREATE DATABASE aurotrone ENCODING 'UTF8' TEMPLATE template0;
 REVOKE ALL ON DATABASE aurotrone FROM PUBLIC;
-GRANT CONNECT, CREATE, TEMPORARY ON DATABASE aurotrone TO o_runtime;
+GRANT CONNECT, CREATE, TEMPORARY ON DATABASE aurotrone TO aurotrone_runtime;
 ```
 
 In the new `aurotrone` database, install the search extensions:
@@ -149,7 +149,7 @@ In the new `aurotrone` database, install the search extensions:
 ```sql
 CREATE EXTENSION IF NOT EXISTS unaccent WITH SCHEMA public;
 CREATE EXTENSION IF NOT EXISTS pg_trgm WITH SCHEMA public;
-GRANT USAGE ON SCHEMA public TO o_runtime;
+GRANT USAGE ON SCHEMA public TO aurotrone_runtime;
 ```
 
 For semantic or hybrid memory search, also install **pgvector 0.7 or newer**:
@@ -198,7 +198,7 @@ database that holds it.
 TLS options are DSN query parameters. For example (the password is a placeholder):
 
 ```text
-postgresql://o_runtime:<URL_ENCODED_PASSWORD>@db.example.com:5432/o?sslmode=verify-full&sslrootcert=/etc/o/postgres-ca.pem
+postgresql://aurotrone_runtime:<URL_ENCODED_PASSWORD>@db.example.com:5432/aurotrone?sslmode=verify-full&sslrootcert=/etc/aurotrone/postgres-ca.pem
 ```
 
 Use `sslmode=verify-full` for certificate and hostname verification. Omit `sslrootcert`
@@ -209,7 +209,7 @@ When PostgreSQL runs on the Gateway host, it can listen only on a Unix socket
 (`listen_addresses = ''`):
 
 ```text
-postgresql://o_runtime:<URL_ENCODED_PASSWORD>@localhost/o?host=/path/to/socket-dir&sslmode=disable
+postgresql://aurotrone_runtime:<URL_ENCODED_PASSWORD>@localhost/aurotrone?host=/path/to/socket-dir&sslmode=disable
 ```
 
 Unix sockets do not accept TLS: any other `sslmode`, or `PGSSLMODE` without
@@ -245,7 +245,7 @@ include the DSN hostname in its subject alternative names. To require encryption
 rule like this without a matching plaintext `host` rule:
 
 ```text
-hostssl aurotrone o_runtime 127.0.0.1/32 scram-sha-256
+hostssl aurotrone aurotrone_runtime 127.0.0.1/32 scram-sha-256
 ```
 
 A resolver that prints only the DSN needs `jsonOnly: false`:
@@ -256,7 +256,7 @@ A resolver that prints only the DSN needs `jsonOnly: false`:
     providers: {
       postgres: {
         source: "exec",
-        command: "/usr/local/libexec/o-postgres-dsn",
+        command: "/usr/local/libexec/aurotrone-postgres-dsn",
         jsonOnly: false,
       },
     },
@@ -467,7 +467,7 @@ that the base archive is consistent. Keep the capsule private; it includes crede
 Run this while the Gateway is up or stopped:
 
 ```bash
-aurotrone backup create --output ~/Backups/o --verify
+aurotrone backup create --output ~/Backups/aurotrone --verify
 ```
 
 With the Gateway running, each PostgreSQL store is exported from its own consistent
@@ -489,7 +489,7 @@ matching local anchors, configuration, and files for the same point, with writer
 stopped. Keep PostgreSQL's
 [recovery capacity settings](https://www.postgresql.org/docs/17/hot-standby.html#HOT-STANDBY-ADMIN),
 such as `max_locks_per_transaction`, at or above the primary's values, and verify
-promotion before reopening O.
+promotion before reopening Aurotrone.
 
 ### Restore all PostgreSQL stores
 
@@ -557,9 +557,9 @@ namespace is missing, uninitialized, or belongs to another identity.
 Capture works while the Gateway runs, including scheduled Git backups:
 
 ```bash
-aurotrone backup git init --repository ~/Backups/o-git
-aurotrone backup git create --repository ~/Backups/o-git --all --exclude-secrets
-aurotrone backup git log --repository ~/Backups/o-git
+aurotrone backup git init --repository ~/Backups/aurotrone-git
+aurotrone backup git create --repository ~/Backups/aurotrone-git --all --exclude-secrets
+aurotrone backup git log --repository ~/Backups/aurotrone-git
 ```
 
 `--all` covers configured agents, PostgreSQL plugin stores, and retained roots. Record
@@ -577,9 +577,9 @@ To recover:
 3. Restore each scope from the **same commit** to a new local target:
 
    ```bash
-   aurotrone backup git restore --repository ~/Backups/o-git --ref <commit> --global --target ./recovered/o.sqlite
-   aurotrone backup git restore --repository ~/Backups/o-git --ref <commit> --agent main --target ./recovered/main/o-agent.sqlite
-   aurotrone backup git restore --repository ~/Backups/o-git --ref <commit> --store workboard --target ./recovered/workboard.sqlite
+   aurotrone backup git restore --repository ~/Backups/aurotrone-git --ref <commit> --global --target ./recovered/aurotrone.sqlite
+   aurotrone backup git restore --repository ~/Backups/aurotrone-git --ref <commit> --agent main --target ./recovered/main/aurotrone-agent.sqlite
+   aurotrone backup git restore --repository ~/Backups/aurotrone-git --ref <commit> --store workboard --target ./recovered/workboard.sqlite
    ```
 
 4. Put the verified anchors at the installation's shared-state, agent, or plugin database
@@ -604,9 +604,9 @@ Use `aurotrone update`. Updates keep each store's engine and never fall back to 
 - Missing migrations, newer schemas, and drift refuse admission. Use a compatible binary or restore a matched backup. Never edit version metadata, lower version markers, or drop namespaces.
 - If an older build cannot open a migrated store, use a build compatible with the schema, or restore a pre-migration backup with its matching release. Check which installation the managed service selects.
 
-Release packages declare supported engines in `o.databaseEngines` in
-`package.json`, next to `o.updateAdmissionProtocol`. An absent array means
-`["sqlite"]`. PostgreSQL targets also declare `o.postgresFamilies`.
+Release packages declare supported engines in `aurotrone.databaseEngines` in
+`package.json`, next to `aurotrone.updateAdmissionProtocol`. An absent array means
+`["sqlite"]`. PostgreSQL targets also declare `aurotrone.postgresFamilies`.
 
 Older binaries cannot open a store after these PostgreSQL migrations; they need the
 pre-upgrade backup and matching build:
@@ -663,7 +663,7 @@ locks, network, and storage before retrying. Do not delete recovery state.
 
 Aurotrone inherits the server's `synchronous_commit`. The default `on` makes acknowledged
 commits durable. For higher throughput you can run
-`ALTER ROLE <o_role> SET synchronous_commit = off`; a server or operating-system
+`ALTER ROLE <aurotrone_role> SET synchronous_commit = off`; a server or operating-system
 crash can then lose recent commits, without corruption. Ports and backups always commit
 durably.
 
@@ -752,7 +752,7 @@ Doctor JSON lists every store in `databaseStores`, and store findings repeat the
 This excerpt shows an unported SQLite state store after PostgreSQL was selected:
 
 ```text
-state (~/.aurotrone/state/o.sqlite); default=postgres, override=inherit, effective=postgres; observed=sqlite (mismatch); schema=26, expected=26, pending=0; connectivity=local
+state (~/.aurotrone/state/aurotrone.sqlite); default=postgres, override=inherit, effective=postgres; observed=sqlite (mismatch); schema=26, expected=26, pending=0; connectivity=local
 ```
 
 Stop the Gateway and run `aurotrone database port --family state --to postgres`, or
@@ -792,14 +792,14 @@ have the database operator check autovacuum or run `ANALYZE` on the affected tab
 ### Observe database work
 
 The engine publishes Node.js `diagnostics_channel` events on
-`o.database.statement`, `o.database.slow_statement`, and
-`o.database.request`. Statement events are emitted in the database worker and
+`aurotrone.database.statement`, `aurotrone.database.slow_statement`, and
+`aurotrone.database.request`. Statement events are emitted in the database worker and
 request events on the host, so subscribe in each process or worker you want to measure:
 
 ```js
 import { channel } from "node:diagnostics_channel";
 
-channel("o.database.statement").subscribe((event) => {
+channel("aurotrone.database.statement").subscribe((event) => {
   // Count by event.engine, or inspect event.durationMs and event.outcome.
 });
 ```
@@ -877,9 +877,9 @@ update shows **Gateway update needs help**, see
 
 | From                                                            | Path                                                                                                                                                                                                                                         |
 | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [2026.11.5](https://www.npmjs.com/package/o/v/2026.11.5) | Ships PostgreSQL support for shared state and agent stores. Linux CI covers the upgrade on PostgreSQL 17.                                                                                                                                    |
+| [2026.11.5](https://www.npmjs.com/package/aurotrone/v/2026.11.5) | Ships PostgreSQL support for shared state and agent stores. Linux CI covers the upgrade on PostgreSQL 17.                                                                                                                                    |
 | 2026.11.1                                                       | Supports PostgreSQL for Workboard only, but its port writes `database.engine: "postgres"`. Current versions read that as `database.engine: "sqlite"` with `database.families.workboard.engine: "postgres"` and log a warning; no data moves. |
-| [2026.10.5](https://www.npmjs.com/package/o/v/2026.10.5) | No PostgreSQL support. Update the SQLite installation first, then run `aurotrone database port --to postgres`.                                                                                                                                |
+| [2026.10.5](https://www.npmjs.com/package/aurotrone/v/2026.10.5) | No PostgreSQL support. Update the SQLite installation first, then run `aurotrone database port --to postgres`.                                                                                                                                |
 
 ### Performance
 

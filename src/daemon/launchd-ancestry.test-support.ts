@@ -51,7 +51,7 @@ const launchdCallerPids = vi.hoisted(() => {
 const launchctlSpawnSync = vi.hoisted(() => vi.fn());
 export const ENV = createDefaultLaunchdEnv();
 export const DOMAIN = typeof process.getuid === "function" ? `gui/${process.getuid()}` : "gui/501";
-export const SERVICE_ID = `${DOMAIN}/ai.o.gateway`;
+export const SERVICE_ID = `${DOMAIN}/ai.aurotrone.gateway`;
 export const GUI_UNAVAILABLE = "Bootstrap failed: 125: Domain does not support specified action";
 export const EXTERNAL_PROCESS = {
   LAUNCH_JOB_LABEL: undefined,
@@ -79,7 +79,7 @@ export function setLegacyGatewayLaunchAgentPlist(
   state.files.set(
     plistPath,
     createTestLaunchAgentPlist({
-      label: "ai.o.gateway",
+      label: "ai.aurotrone.gateway",
       programArguments,
     })
       .replace("  </dict>", `${extraLines.join("\n")}\n  </dict>`)
@@ -102,15 +102,15 @@ export function setGatewayPlist(
   programArguments = defaultProgramArguments,
   environment?: Record<string, string>,
 ) {
-  return setLaunchAgentPlist(ENV, "ai.o.gateway", programArguments, environment);
+  return setLaunchAgentPlist(ENV, "ai.aurotrone.gateway", programArguments, environment);
 }
 
 export function setRemovalLaunchAgent(
   env = ENV,
-  label = "ai.o.gateway",
+  label = "ai.aurotrone.gateway",
   programArguments = [
     "/usr/bin/node",
-    path.join(state.fsRoot, "package", "o.mjs"),
+    path.join(state.fsRoot, "package", "aurotrone.mjs"),
     "gateway",
   ],
   environment: Record<string, string> = {
@@ -121,7 +121,7 @@ export function setRemovalLaunchAgent(
   const root = path.join(state.fsRoot, "package");
   fsSync.mkdirSync(root, { recursive: true });
   fsSync.writeFileSync(path.join(root, "package.json"), JSON.stringify({ name: "aurotrone" }));
-  fsSync.writeFileSync(path.join(root, "o.mjs"), "");
+  fsSync.writeFileSync(path.join(root, "aurotrone.mjs"), "");
   state.printOutput = [
     "state = running",
     "pid = 4242",
@@ -239,11 +239,11 @@ function executeLaunchctlMock(file: string, args: string[]) {
   }
   if (call[0] === "enable" || call[0] === "disable") {
     const override = call[0] === "enable" ? "enabled" : "disabled";
-    state.printDisabledOutput = `disabled services = {\n\t"ai.o.gateway" => ${override}\n}`;
+    state.printDisabledOutput = `disabled services = {\n\t"ai.aurotrone.gateway" => ${override}\n}`;
     return commandResult();
   }
   if (call[0] === "bootstrap") {
-    if (state.printDisabledOutput.includes('"ai.o.gateway" => disabled')) {
+    if (state.printDisabledOutput.includes('"ai.aurotrone.gateway" => disabled')) {
       return commandResult("", "Service is disabled", 5);
     }
     if (state.bootstrapError) {
@@ -285,7 +285,7 @@ vi.mock("../process/exec.js", async (importOriginal) => ({
 }));
 
 vi.mock("node:child_process", async () => {
-  const { mockNodeBuiltinModule } = await import("o/plugin-sdk/test-node-mocks");
+  const { mockNodeBuiltinModule } = await import("aurotrone/plugin-sdk/test-node-mocks");
   return mockNodeBuiltinModule(
     () => vi.importActual<typeof import("node:child_process")>("node:child_process"),
     { spawnSync: (...args: unknown[]) => launchctlSpawnSync(...args) },
@@ -347,9 +347,9 @@ afterEach(() => vi.unstubAllEnvs());
 
 beforeEach(() => {
   Object.assign(state, initialState, {
-    fsRoot: filesystemDirs.make("o-launchd-fs-"),
+    fsRoot: filesystemDirs.make("aurotrone-launchd-fs-"),
     resolveFsPath: state.resolveFsPath,
-    printDisabledOutput: 'disabled services = {\n\t"ai.o.gateway" => enabled\n}',
+    printDisabledOutput: 'disabled services = {\n\t"ai.aurotrone.gateway" => enabled\n}',
   });
   isPidDefinitelyDead.mockReturnValue(true);
   for (const value of Object.values(state)) {

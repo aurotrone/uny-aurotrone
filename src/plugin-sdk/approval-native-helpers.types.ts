@@ -6,7 +6,7 @@ import type { ExecApprovalRequest } from "../infra/exec-approvals.js";
 import type { PluginApprovalRequest } from "../infra/plugin-approvals.js";
 import type { SystemAgentApprovalRequest } from "../infra/system-agent-approvals.js";
 import type { ChannelApprovalCapability } from "./channel-contract.js";
-import type { OConfig } from "./config-contracts.js";
+import type { AurotroneConfig } from "./config-contracts.js";
 
 export type ApprovalRequest =
   | ExecApprovalRequest
@@ -28,7 +28,7 @@ export type ChannelApprovalForwardTarget = DeliverySuppressionInput["target"];
 
 export type ApprovalResolverParams = {
   sessionDelivery?: ApprovalRequestSessionDelivery | null;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   approvalKind?: ChannelApprovalKind;
   request: ApprovalRequest;
@@ -36,14 +36,14 @@ export type ApprovalResolverParams = {
 
 export type ChannelApprovalForwardingEligibilityParams = {
   sessionDelivery?: ApprovalRequestSessionDelivery | null;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   approvalKind: ChannelApprovalKind;
   request: ApprovalRequest;
 };
 
 export type ChannelApprovalPotentialRouteParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   approvalKind: ChannelApprovalKind;
   nativeSessionOnly?: boolean;
@@ -114,9 +114,9 @@ export type NativeApprovalForwardingFallbackSuppressorAsyncParams<
 export type NativeApprovalChannelRouteGateParams<TTarget extends NativeApprovalTarget> = {
   channel: string;
   defaultForwardingMode: ExecApprovalForwardingMode;
-  isTransportEnabled: (params: { cfg: OConfig; accountId?: string | null }) => boolean;
-  listAccountIds: (cfg: OConfig) => readonly string[];
-  resolveDefaultAccountId: (cfg: OConfig) => string;
+  isTransportEnabled: (params: { cfg: AurotroneConfig; accountId?: string | null }) => boolean;
+  listAccountIds: (cfg: AurotroneConfig) => readonly string[];
+  resolveDefaultAccountId: (cfg: AurotroneConfig) => string;
   normalizeForwardTarget: (target: NativeApprovalForwardTarget) => TTarget | null;
   resolveTurnSourceTarget: (request: ApprovalRequest) => TTarget | null;
   targetsMatch?: (left: TTarget, right: TTarget) => boolean;
@@ -125,12 +125,12 @@ export type NativeApprovalChannelRouteGateParams<TTarget extends NativeApprovalT
 export type NativeApprovalChannelRouteGates = {
   canApprovalPotentiallyRouteToChannel: (params: ChannelApprovalPotentialRouteParams) => boolean;
   canAnyApprovalPotentiallyRouteToChannel: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string | null;
     nativeSessionOnly?: boolean;
   }) => boolean;
   isNativeApprovalHandlerConfigured: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string | null;
   }) => boolean;
   isSessionApprovalEligible: (params: ChannelApprovalForwardingEligibilityParams) => boolean;

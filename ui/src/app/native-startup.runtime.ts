@@ -20,9 +20,9 @@ export async function startNativeCapabilities(
   const nativeWindow = window as Window & {
     webkit?: {
       messageHandlers?: {
-        oDeviceSettings?: { postMessage?: unknown };
-        oNotifications?: { postMessage?: unknown };
-        oGateways?: { postMessage?: unknown };
+        aurotroneDeviceSettings?: { postMessage?: unknown };
+        aurotroneNotifications?: { postMessage?: unknown };
+        aurotroneGateways?: { postMessage?: unknown };
       };
     };
   };
@@ -51,19 +51,19 @@ export async function startNativeCapabilities(
       return startCapability("conversation", () => createNativeConversationBridge(context));
     });
   }
-  if (typeof handlers?.oDeviceSettings?.postMessage === "function") {
+  if (typeof handlers?.aurotroneDeviceSettings?.postMessage === "function") {
     steps.push(async () => {
       const { createNativeDeviceSettingsCapability } = await import("./native-device-settings.ts");
       return startCapability("deviceSettings", createNativeDeviceSettingsCapability);
     });
   }
-  if (typeof handlers?.oNotifications?.postMessage === "function") {
+  if (typeof handlers?.aurotroneNotifications?.postMessage === "function") {
     steps.push(async () => {
       const { createNativeNotificationsCapability } = await import("./native-notifications.ts");
       return startCapability("notifications", createNativeNotificationsCapability);
     });
   }
-  if (typeof handlers?.oGateways?.postMessage === "function") {
+  if (typeof handlers?.aurotroneGateways?.postMessage === "function") {
     steps.push(async () => {
       const { startNativeGatewayHealthReporting } =
         await import("./native-gateway-health.runtime.ts");

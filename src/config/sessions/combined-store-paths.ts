@@ -9,16 +9,16 @@ import {
   createRetainedAgentDatabaseMatcherFromSnapshot,
 } from "../../state/agent-deletion-discovery.js";
 import { getPreparedAgentDeletionDiscovery } from "../../state/agent-deletion-journal-status.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/o-agent-db-contract.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/aurotrone-agent-db-contract.js";
 import {
-  listORegisteredAgentDatabases,
-  readOAgentDatabaseRegistryToken,
-} from "../../state/o-agent-db.js";
-import { createOAgentDatabasePathMatcher } from "../../state/o-agent-db.paths.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+  listAurotroneRegisteredAgentDatabases,
+  readAurotroneAgentDatabaseRegistryToken,
+} from "../../state/aurotrone-agent-db.js";
+import { createAurotroneAgentDatabasePathMatcher } from "../../state/aurotrone-agent-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { resolveSessionStoreCompatibilityAgentId } from "../legacy.default-agent-owner.js";
 import { resolveStateDir } from "../state-dir.js";
-import type { OConfig } from "../types.o.js";
+import type { AurotroneConfig } from "../types.aurotrone.js";
 import type { GatewaySessionStoreDiscovery } from "./combined-store.types.js";
 import { resolveSessionStorePathCore } from "./paths.js";
 import { resolveUnsuffixedSqliteTargetFromSessionStorePath } from "./session-sqlite-target-paths.js";
@@ -30,7 +30,7 @@ import {
 } from "./targets.js";
 
 const configuredAdmissionPaths = new WeakMap<
-  OConfig,
+  AurotroneConfig,
   {
     admission: ReturnType<typeof getAgentDatabaseStartupAdmission>;
     registryToken: symbol;
@@ -40,11 +40,11 @@ const configuredAdmissionPaths = new WeakMap<
 >();
 
 export function createGatewayConfiguredDatabaseMatcher(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: NodeJS.ProcessEnv,
 ) {
   const admission = getAgentDatabaseStartupAdmission();
-  const registryToken = readOAgentDatabaseRegistryToken({ env });
+  const registryToken = readAurotroneAgentDatabaseRegistryToken({ env });
   const context = JSON.stringify([
     resolveStateDir(env),
     resolveRequiredHomeDir(env),
@@ -71,7 +71,7 @@ export function createGatewayConfiguredDatabaseMatcher(
       return false;
     }
     physical ??= {
-      key: createOAgentDatabasePathMatcher().createIndex(),
+      key: createAurotroneAgentDatabasePathMatcher().createIndex(),
       paths: new Set(),
     };
     const requestedKey = physical.key(pathname);
@@ -138,7 +138,7 @@ function discoveryReadOptions(discovery?: GatewaySessionStoreDiscovery) {
 }
 
 export function gatewayDiscoveryReadOptions(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   discovery?: GatewaySessionStoreDiscovery,
 ) {
   const excluded = createGatewayRetainedStoreMatcher(cfg, discovery);
@@ -158,7 +158,7 @@ export function gatewayDiscoveryReadOptions(
 }
 
 export function resolveSharedStoreRowOwner(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   selected: SessionStoreTarget,
   sharedStorePaths: ReadonlySet<string>,
   env?: NodeJS.ProcessEnv,
@@ -177,7 +177,7 @@ export function resolveSharedStoreRowOwner(
 }
 
 export function createGatewayRetainedStoreMatcher(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   discovery?: GatewaySessionStoreDiscovery,
 ) {
   const readOptions = discoveryReadOptions(discovery);
@@ -196,12 +196,12 @@ export function createGatewayRetainedStoreMatcher(
     });
   const prepared = discovery
     ? undefined
-    : getPreparedAgentDeletionDiscovery(resolveOStateSqlitePath(env));
+    : getPreparedAgentDeletionDiscovery(resolveAurotroneStateSqlitePath(env));
   const snapshot =
     discovery?.snapshot ??
     (prepared && {
       retainedDeletions: prepared,
-      registeredAgentDatabases: listORegisteredAgentDatabases({ env }),
+      registeredAgentDatabases: listAurotroneRegisteredAgentDatabases({ env }),
     });
   if (!discovery && !snapshot && getPluginRuntimeGatewayRequestScope()) {
     throw new Error(

@@ -19,11 +19,11 @@ import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
 import { peekSystemEventEntries, resetSystemEventsForTest } from "../infra/system-events.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import {
   getFinishedSession,
   getSession,
@@ -52,21 +52,21 @@ await Promise.all([
   ),
 ]);
 
-let state: OTestState;
+let state: AurotroneTestState;
 const receipts: SessionEventReceipt[] = [];
 const completions = new Map<string, SessionEventReceipt>();
 const enqueue = sessionEventBatch.enqueueBatchedSessionEventForHost;
 let observe: MockInstance<typeof enqueue>;
 
 beforeAll(async () => {
-  state = await createOTestState({
+  state = await createAurotroneTestState({
     label: "process-notification",
     env: { AUROTRONE_TEST_FAST: "0" },
   });
   const config = completionConfig(state.workspaceDir);
   setRuntimeConfigSnapshot(config);
   await state.writeConfig(config);
-  openOStateDatabase();
+  openAurotroneStateDatabase();
 });
 
 beforeEach(() => {

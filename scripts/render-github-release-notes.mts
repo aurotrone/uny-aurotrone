@@ -17,7 +17,7 @@ import {
   validateReleaseNotesTag as validateTag,
 } from "./lib/release-notes-compaction.mjs";
 import { classifyReleaseTrain, parseReleaseVersion } from "./lib/release-version.mjs";
-import { validateActiveExtendedStableLine } from "./o-npm-extended-stable-release.mjs";
+import { validateActiveExtendedStableLine } from "./aurotrone-npm-extended-stable-release.mjs";
 
 type ShippedBaselineExclusion = {
   ref: string;

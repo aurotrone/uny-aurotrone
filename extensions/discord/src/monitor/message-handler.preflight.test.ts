@@ -5,7 +5,7 @@ import { processDiscordMessage } from "./message-handler.process.js";
 
 installDiscordIngressTestRuntime();
 import { ComponentType, MessageReferenceType } from "discord-api-types/v10";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import * as discordMessagesApi from "../internal/api.messages.js";
 import { ChannelType, MessageType } from "../internal/discord.js";
@@ -19,9 +19,9 @@ const saveRemoteMediaMock = vi.hoisted(() => vi.fn());
 vi.mock("../pluralkit.js", () => ({
   fetchPluralKitMessageInfo: (...args: unknown[]) => fetchPluralKitMessageInfoMock(...args),
 }));
-vi.mock("o/plugin-sdk/media-understanding-runtime", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/media-understanding-runtime", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("o/plugin-sdk/media-understanding-runtime")>();
+    await importOriginal<typeof import("aurotrone/plugin-sdk/media-understanding-runtime")>();
   return {
     ...actual,
     createChannelPreflightAudio: (
@@ -43,12 +43,12 @@ vi.mock("./dm-command-decision.js", () => ({
 import {
   isRecentOutboundMessageIdentity,
   recordOutboundMessageIdentity,
-} from "o/plugin-sdk/channel-outbound";
+} from "aurotrone/plugin-sdk/channel-outbound";
 import {
   testing as sessionBindingTesting,
   registerSessionBindingAdapter,
-} from "o/plugin-sdk/conversation-runtime";
-import { saveRemoteMedia } from "o/plugin-sdk/media-runtime";
+} from "aurotrone/plugin-sdk/conversation-runtime";
+import { saveRemoteMedia } from "aurotrone/plugin-sdk/media-runtime";
 import {
   createThreadBinding,
   createDiscordMessage,
@@ -63,7 +63,7 @@ import {
   type DiscordMessageEvent,
 } from "./message-handler.preflight.test-helpers.js";
 
-vi.mock("o/plugin-sdk/media-runtime", { spy: true });
+vi.mock("aurotrone/plugin-sdk/media-runtime", { spy: true });
 vi.mock("./message-handler.process.js", { spy: true });
 let preflightDiscordMessage: typeof import("./message-handler.preflight.js").preflightDiscordMessage;
 let defaultThreadBindings: import("./thread-bindings.js").ThreadBindingManager;
@@ -86,7 +86,7 @@ beforeEach(() => {
   saveRemoteMediaMock.mockImplementation(
     async (options: { fallbackContentType?: string; filePathHint?: string }) => ({
       id: "test-media",
-      path: `/tmp/o-discord-test/${options.filePathHint ?? "media"}`,
+      path: `/tmp/aurotrone-discord-test/${options.filePathHint ?? "media"}`,
       size: 5,
       contentType: options.fallbackContentType,
     }),
@@ -159,7 +159,7 @@ async function runGuildPreflight({
   cfg = DEFAULT_PREFLIGHT_CFG,
   discordConfig = {},
   client = createGuildTextClient(channelId),
-  botUserId = "o-bot",
+  botUserId = "aurotrone-bot",
   ...overrides
 }: {
   channelId: string;
@@ -195,7 +195,7 @@ async function runDmPreflight({
   channelId: string;
   message: import("../internal/discord.js").Message;
   discordConfig?: DiscordConfig;
-  cfg?: import("o/plugin-sdk/config-contracts").OConfig;
+  cfg?: import("aurotrone/plugin-sdk/config-contracts").AurotroneConfig;
   client?: DiscordClient;
 }) {
   return preflightDiscordMessage(
@@ -212,7 +212,7 @@ async function runBotReply(
   id: string,
   message: Partial<Parameters<typeof createDiscordMessage>[0]>,
   patterns?: string[],
-  botUserId = "o-bot",
+  botUserId = "aurotrone-bot",
 ) {
   const channelId = `channel-${id}`;
   return runGuildPreflight({
@@ -298,7 +298,7 @@ describe("preflightDiscordMessage", () => {
       conversation: { channel: "discord", accountId: "default", conversationId: "user:user-1" },
       metadata: {
         pluginBindingOwner: "plugin",
-        pluginId: "o-codex-app-server",
+        pluginId: "aurotrone-codex-app-server",
         pluginRoot: "/test/plugins/codex-app-server",
       },
     });
@@ -394,7 +394,7 @@ describe("preflightDiscordMessage", () => {
     expect(saveRemoteMediaMock).toHaveBeenCalledTimes(1);
     expect(preflight.preparedMedia).toEqual([
       {
-        path: "/tmp/o-discord-test/voice.ogg",
+        path: "/tmp/aurotrone-discord-test/voice.ogg",
         contentType: "audio/ogg",
         fileName: "voice.ogg",
         kind: "audio",
@@ -440,8 +440,8 @@ describe("preflightDiscordMessage", () => {
       ...DEFAULT_PREFLIGHT_CFG,
       channels: { defaults: { botLoopProtection: { maxEventsPerWindow: 1, cooldownSeconds: 60 } } },
     };
-    const message = makeMessage("m-loop-1", channelId, "chatter <@o-bot>", {
-      mentionedUsers: [{ id: "o-bot" }],
+    const message = makeMessage("m-loop-1", channelId, "chatter <@aurotrone-bot>", {
+      mentionedUsers: [{ id: "aurotrone-bot" }],
       author: { id: senderBotId, bot: true, username: "Relay" },
       timestamp: messageTimestamp,
     });
@@ -456,8 +456,8 @@ describe("preflightDiscordMessage", () => {
     expect(result).not.toBeNull();
     expect(fetchPluralKitMessageInfoMock).not.toHaveBeenCalled();
 
-    const repeatedMessage = makeMessage("m-loop-2", channelId, "more chatter <@o-bot>", {
-      mentionedUsers: [{ id: "o-bot" }],
+    const repeatedMessage = makeMessage("m-loop-2", channelId, "more chatter <@aurotrone-bot>", {
+      mentionedUsers: [{ id: "aurotrone-bot" }],
       attachments: [
         {
           id: "att-loop",
@@ -594,10 +594,10 @@ describe("preflightDiscordMessage", () => {
     const result = await runGuildPreflight({
       channelId: "c1",
       guildId: "g1",
-      message: makeMessage("proxy-456", "c1", "<@o-bot> hello", {
+      message: makeMessage("proxy-456", "c1", "<@aurotrone-bot> hello", {
         webhookId: "pluralkit-webhook-1",
         author: { id: "webhook-author", bot: true, username: "PluralKit" },
-        mentionedUsers: [{ id: "o-bot" }],
+        mentionedUsers: [{ id: "aurotrone-bot" }],
       }),
       discordConfig: { pluralkit: { enabled: true } },
       abortSignal: abortController.signal,
@@ -676,7 +676,7 @@ describe("preflightDiscordMessage", () => {
           id: "parent",
           channelId: "channel-reply-ping",
           content: "parent message",
-          author: { id: "o-bot", bot: true, username: "Aurotrone" },
+          author: { id: "aurotrone-bot", bot: true, username: "Aurotrone" },
         }),
       }),
     ).toBeNull();
@@ -692,7 +692,7 @@ describe("preflightDiscordMessage", () => {
   });
 
   it.each([
-    { content: "`example`\no", pattern: "^aurotrone$", accepted: false },
+    { content: "`example`\naurotrone", pattern: "^aurotrone$", accepted: false },
     { content: "`example` aurotrone", pattern: "(?<=`example` )aurotrone", accepted: true },
     { content: "hello `aurotrone`", pattern: "hello.*aurotrone", accepted: false },
   ])(
@@ -717,7 +717,7 @@ describe("preflightDiscordMessage", () => {
     expectedText?: string;
   }>([
     {
-      contents: ["<@o-bot> without native mention metadata", "reply ping"],
+      contents: ["<@aurotrone-bot> without native mention metadata", "reply ping"],
       mentions: [false, true],
       patterns: [],
       accepted: false,
@@ -735,7 +735,7 @@ describe("preflightDiscordMessage", () => {
       accepted: true,
       botId: "123456789012345678",
       hydrate: { content: "<@123456789012345678> take over", native: true },
-      expectedText: "prior context\n@O take over",
+      expectedText: "prior context\n@Aurotrone take over",
     },
     {
       contents: ["prior context", "<@123456789012345678> missing content"],
@@ -744,7 +744,7 @@ describe("preflightDiscordMessage", () => {
       accepted: true,
       botId: "123456789012345678",
       hydrate: { content: "aurotrone take over", native: false },
-      expectedText: "prior context\no take over",
+      expectedText: "prior context\naurotrone take over",
     },
   ])(
     "preserves mention documents through a reply batch: $contents",
@@ -753,7 +753,7 @@ describe("preflightDiscordMessage", () => {
       mentions,
       patterns,
       accepted,
-      botId = "o-bot",
+      botId = "aurotrone-bot",
       hydrate,
       expectedText,
     }) => {
@@ -849,12 +849,12 @@ describe("preflightDiscordMessage", () => {
       const guildId = "guild-bot-audio-mention";
       const message = makeMessage("m-bot-audio-mention", channelId, "", {
         type: MessageType.Reply,
-        mentionedUsers: [{ id: "o-bot" }],
+        mentionedUsers: [{ id: "aurotrone-bot" }],
         referencedMessage: createDiscordMessage({
           id: "m-audio-parent",
           channelId,
           content: "audio handoff",
-          author: { id: "o-bot", bot: true },
+          author: { id: "aurotrone-bot", bot: true },
         }),
         attachments: [VOICE_ATTACHMENT],
         author: RELAY,
@@ -885,7 +885,7 @@ describe("preflightDiscordMessage", () => {
     const result = await runBotReply("component-documents", {
       components: [
         { type: ComponentType.TextDisplay, content: "~~~\nexample" },
-        { type: ComponentType.TextDisplay, content: "hi <@o-bot>" },
+        { type: ComponentType.TextDisplay, content: "hi <@aurotrone-bot>" },
       ],
     });
     expect(expectPreflightResult(result).message.id).toBe("component-documents");
@@ -1121,8 +1121,8 @@ describe("preflightDiscordMessage", () => {
         id: "other-bot-reply",
         channelId,
         author: HUMAN,
-        content: mentioned ? "<@o-bot> please weigh in" : "following up",
-        mentionedUsers: mentioned ? [{ id: "o-bot" }] : [],
+        content: mentioned ? "<@aurotrone-bot> please weigh in" : "following up",
+        mentionedUsers: mentioned ? [{ id: "aurotrone-bot" }] : [],
         messageReference: forwarded
           ? { type: MessageReferenceType.Forward, channel_id: channelId }
           : undefined,
@@ -1167,7 +1167,7 @@ describe("preflightDiscordMessage", () => {
       if (kind === "sticker") {
         saveRemoteMediaMock.mockResolvedValueOnce({
           id: "test-sticker",
-          path: "/tmp/o-discord-test/sticker.png",
+          path: "/tmp/aurotrone-discord-test/sticker.png",
           size: 5,
           contentType: "image/png",
         });
@@ -1214,7 +1214,7 @@ describe("preflightDiscordMessage", () => {
       } else {
         expect(entries[0].media).toEqual(
           Array.from({ length: count }, (_, index) => ({
-            path: `/tmp/o-discord-test/${kind === "sticker" ? "sticker" : `history-${index}`}.png`,
+            path: `/tmp/aurotrone-discord-test/${kind === "sticker" ? "sticker" : `history-${index}`}.png`,
             contentType: "image/png",
             kind,
             messageId: "history",

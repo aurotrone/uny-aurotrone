@@ -37,7 +37,7 @@ function isPreparedCheckpoint(event: unknown, entryId: string): event is Compact
   if (!isIndexedSessionEntry(event) || event.type !== "compaction" || event.id !== entryId) {
     return false;
   }
-  const { __o: metadata } = event;
+  const { __aurotrone: metadata } = event;
   return metadata?.itemId === entryId;
 }
 

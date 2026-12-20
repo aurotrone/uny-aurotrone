@@ -1,4 +1,4 @@
-import { sleepWithAbort } from "o/plugin-sdk/runtime-env";
+import { sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
 import { describe, expect, it, vi } from "vitest";
 import {
   buildMemoryEmbeddingBatches,

@@ -1,26 +1,26 @@
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 struct ChatLiveToolRowsTests {
     /// Imported Claude CLI history can omit the run ID and separate calls with empty thinking.
     @Test func `a running Claude CLI turn leaves no command alone and shows its launch`() throws {
         /// The app ingests history first; that copies each CLI result's content into its text.
-        func imported(_ id: String, _ blocks: String) throws -> OChatMessage {
+        func imported(_ id: String, _ blocks: String) throws -> AurotroneChatMessage {
             try Self.decode(#"{"role":"assistant","provider":"claude-cli","stopReason":"toolUse","timestamp":2,"#
-                + #""__o":{"id":"\#(id)","importedFrom":"claude-cli","cliSessionId":"cli"},"#
+                + #""__aurotrone":{"id":"\#(id)","importedFrom":"claude-cli","cliSessionId":"cli"},"#
                 + #""content":[\#(blocks)]}"#).ingestedMessages[0]
         }
-        func thinking(_ id: String) throws -> OChatMessage {
+        func thinking(_ id: String) throws -> AurotroneChatMessage {
             try imported(id, #"{"type":"thinking","thinking":"","signature":"sig"}"#)
         }
-        func call(_ id: String, _ tool: String, _ arguments: String, result: String) throws -> OChatMessage {
+        func call(_ id: String, _ tool: String, _ arguments: String, result: String) throws -> AurotroneChatMessage {
             try imported(
                 id,
-                #"{"type":"toolcall","id":"\#(id)","name":"mcp__o__\#(tool)","#
+                #"{"type":"toolcall","id":"\#(id)","name":"mcp__aurotrone__\#(tool)","#
                     + #""arguments":\#(arguments)},{"type":"tool_result","tool_use_id":"\#(id)","#
-                    + #""name":"mcp__o__\#(tool)","is_error":false,"#
+                    + #""name":"mcp__aurotrone__\#(tool)","is_error":false,"#
                     + #""content":[{"type":"text","text":\#(result)}]}"#)
         }
         let input = try Self.decode(
@@ -43,7 +43,7 @@ struct ChatLiveToolRowsTests {
                 "m1", "sessions_send", #"{"sessionKey":"agent:main:subagent:lander","message":"Pick it"}"#,
                 result: #""{}""#),
         ]
-        func live(_ messages: [OChatMessage]) -> [ChatTranscriptRow] {
+        func live(_ messages: [AurotroneChatMessage]) -> [ChatTranscriptRow] {
             ChatTranscriptRow.collapseCompletedWork(
                 ChatTranscriptRow.build(from: ChatTranscriptRow.mergeToolResults(in: messages)),
                 runWorking: true,
@@ -84,8 +84,8 @@ struct ChatLiveToolRowsTests {
             "Launched iOS R3: port the reconnect fix")
     }
 
-    private static func decode(_ json: String) throws -> OChatMessage {
-        try JSONDecoder().decode(OChatMessage.self, from: Data(json.utf8))
+    private static func decode(_ json: String) throws -> AurotroneChatMessage {
+        try JSONDecoder().decode(AurotroneChatMessage.self, from: Data(json.utf8))
     }
 
     private static func work(in rows: [ChatTranscriptRow]) -> [ChatTranscriptRow.CompletedWork] {

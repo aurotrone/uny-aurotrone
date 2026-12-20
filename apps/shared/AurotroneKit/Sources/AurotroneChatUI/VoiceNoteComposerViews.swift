@@ -1,18 +1,18 @@
 import SwiftUI
 
 /// Host-provided voice-note recording state for the shared chat composer.
-public struct OChatVoiceNoteControl {
-    public var recorder: OVoiceNoteRecorder
+public struct AurotroneChatVoiceNoteControl {
+    public var recorder: AurotroneVoiceNoteRecorder
     public var isTalkActive: Bool
 
-    public init(recorder: OVoiceNoteRecorder, isTalkActive: Bool) {
+    public init(recorder: AurotroneVoiceNoteRecorder, isTalkActive: Bool) {
         self.recorder = recorder
         self.isTalkActive = isTalkActive
     }
 }
 
-struct OVoiceNoteButton: View {
-    let control: OChatVoiceNoteControl
+struct AurotroneVoiceNoteButton: View {
+    let control: AurotroneChatVoiceNoteControl
     let isComposerEnabled: Bool
     let isAttachmentInputEnabled: Bool
 
@@ -32,7 +32,7 @@ struct OVoiceNoteButton: View {
                     .controlSize(.mini)
             } else {
                 Image(systemName: "mic")
-                    .font(OChatTypography.display(size: 15, weight: .semibold, relativeTo: .subheadline))
+                    .font(AurotroneChatTypography.display(size: 15, weight: .semibold, relativeTo: .subheadline))
             }
         }
         .help("Record Voice Note")
@@ -46,14 +46,14 @@ struct OVoiceNoteButton: View {
     }
 }
 
-struct OVoiceNoteRecordingRow: View {
-    let recorder: OVoiceNoteRecorder
+struct AurotroneVoiceNoteRecordingRow: View {
+    let recorder: AurotroneVoiceNoteRecorder
     var embedded = false
 
     var body: some View {
         HStack(spacing: 10) {
             Circle()
-                .fill(OChatTheme.danger)
+                .fill(AurotroneChatTheme.danger)
                 .frame(width: 9, height: 9)
 
             // Live capture wave replaces a static "Recording" label; the level is
@@ -62,8 +62,8 @@ struct OVoiceNoteRecordingRow: View {
                 .frame(maxWidth: .infinity, minHeight: 26, maxHeight: 26)
                 .accessibilityLabel("Recording")
 
-            Text(AurotroneVoiceNoteDurationLabel(self.recorder.elapsedSeconds))
-                .font(OChatTypography.mono(size: 13, relativeTo: .footnote))
+            Text(openAuroVoiceNoteDurationLabel(self.recorder.elapsedSeconds))
+                .font(AurotroneChatTypography.mono(size: 13, relativeTo: .footnote))
                 .foregroundStyle(.secondary)
 
             Spacer(minLength: 8)
@@ -83,7 +83,7 @@ struct OVoiceNoteRecordingRow: View {
                 Image(systemName: "checkmark")
             }
             .buttonStyle(.borderedProminent)
-            .tint(OChatTheme.accent)
+            .tint(AurotroneChatTheme.accent)
             .controlSize(.small)
             .accessibilityLabel("Finish voice note")
         }
@@ -92,10 +92,10 @@ struct OVoiceNoteRecordingRow: View {
         .background {
             if !self.embedded {
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(OChatTheme.composerField)
+                    .fill(AurotroneChatTheme.composerField)
                     .overlay(
                         RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .strokeBorder(OChatTheme.composerBorder))
+                            .strokeBorder(AurotroneChatTheme.composerBorder))
             }
         }
     }

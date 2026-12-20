@@ -1,12 +1,12 @@
 import { WebClient } from "@slack/web-api";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   clearRuntimeConfigSnapshot,
   getRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { SlackActionContext } from "./action-runtime.js";
 import { handleSlackAction, slackActionRuntime } from "./action-runtime.js";
@@ -35,7 +35,7 @@ const resolveSlackConversationName = vi.fn(
 );
 const resolveSlackConversationInfo = vi.fn(
   async (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     channelId: string;
     requireFreshName?: boolean;
   }): Promise<{ type: "channel" | "group" | "dm" | "unknown"; name?: string; user?: string }> => {
@@ -66,7 +66,7 @@ const sendSlackMessage = vi.fn(
 );
 const unpinSlackMessage = vi.fn(async (..._args: unknown[]) => ({}));
 
-let cfg: OConfig;
+let cfg: AurotroneConfig;
 const threadTs = "1111111111.111111";
 const message = { channelId: "C123", messageId: "123.456" };
 const send = { action: "sendMessage", to: "channel:C123" };
@@ -81,7 +81,7 @@ function sendText(
 ) {
   return act({ ...send, ...params, content }, context);
 }
-function slackConfig(overrides?: Record<string, unknown>): OConfig {
+function slackConfig(overrides?: Record<string, unknown>): AurotroneConfig {
   return { channels: { slack: { botToken: "tok", ...overrides } } };
 }
 
@@ -171,7 +171,7 @@ it("scopes every message and pin write to the trusted current workspace", async 
     if (action === "deleteMessage") {
       expect(result.details).toEqual({ ok: true });
       expect(result.content).toEqual([{ type: "text", text: '{"ok":true}' }]);
-      expect(Reflect.get(result, Symbol.for("o.messageAction.appliedMutation"))).toEqual({
+      expect(Reflect.get(result, Symbol.for("aurotrone.messageAction.appliedMutation"))).toEqual({
         ...message,
         accountId: "default",
         teamId: "T123",
@@ -265,7 +265,7 @@ function expectSend(
   return requireRecord(call?.[2], "Slack send options");
 }
 
-function expectLastSlackSend(content: string, config: OConfig, expectedThread?: string) {
+function expectLastSlackSend(content: string, config: AurotroneConfig, expectedThread?: string) {
   expectSend(sendSlackMessage.mock.calls.length - 1, content, {
     cfg: config,
     mediaUrl: undefined,
@@ -461,7 +461,7 @@ it("downloads with a limit changed during the turn and names the key when over i
 
 it("returns non-image downloadFile results as file metadata instead of image content", async () => {
   downloadSlackFile.mockResolvedValueOnce({
-    path: "/tmp/o-media/report.pdf",
+    path: "/tmp/aurotrone-media/report.pdf",
     contentType: "application/pdf",
     placeholder: "[Slack file: report.pdf (fileId: F123)]",
     size: 1024,
@@ -488,17 +488,17 @@ it("returns non-image downloadFile results as file metadata instead of image con
   expect(result.content).toHaveLength(1);
   expect(result.content[0]).toMatchObject({
     type: "text",
-    text: expect.stringContaining("/tmp/o-media/report.pdf"),
+    text: expect.stringContaining("/tmp/aurotrone-media/report.pdf"),
   });
   const details = requireDetails(result);
   expect(details).toMatchObject({
     ok: true,
     fileId: "F123",
-    path: "/tmp/o-media/report.pdf",
+    path: "/tmp/aurotrone-media/report.pdf",
     contentType: "application/pdf",
   });
   expect(details.media).toEqual({
-    mediaUrl: "/tmp/o-media/report.pdf",
+    mediaUrl: "/tmp/aurotrone-media/report.pdf",
     outbound: false,
     contentType: "application/pdf",
   });

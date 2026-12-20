@@ -159,7 +159,7 @@ class HeldIdleCompactions {
 }
 
 export const promptCacheKeepWarmState = resolveGlobalSingleton(
-  Symbol.for("o.promptCacheKeepWarm"),
+  Symbol.for("aurotrone.promptCacheKeepWarm"),
   () => ({
     candidates: new Map<string, PromptCacheKeepWarmCandidate>(),
     providerBackoffUntil: new Map<string, number>(),

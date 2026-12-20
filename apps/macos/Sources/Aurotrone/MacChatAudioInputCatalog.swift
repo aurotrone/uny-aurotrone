@@ -1,5 +1,5 @@
 import Observation
-import OChatUI
+import AurotroneChatUI
 
 @MainActor
 @Observable
@@ -25,8 +25,8 @@ final class MacChatAudioInputCatalog {
         state.voiceWakeMicName = self.devices.first(where: { $0.uid == selectedID })?.name ?? ""
     }
 
-    var chatDevices: [OChatAudioInputDevice] {
-        self.devices.map { OChatAudioInputDevice(id: $0.uid, name: $0.name) }
+    var chatDevices: [AurotroneChatAudioInputDevice] {
+        self.devices.map { AurotroneChatAudioInputDevice(id: $0.uid, name: $0.name) }
     }
 
     private func refresh() {

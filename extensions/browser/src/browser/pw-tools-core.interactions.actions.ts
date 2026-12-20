@@ -1,5 +1,5 @@
 import { addAbortListener } from "node:events";
-import { sleepWithAbort } from "o/plugin-sdk/runtime-env";
+import { sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
 import type { Locator, Page } from "playwright-core";
 import { resolveActInteractionTimeoutMs } from "./act-policy.js";
 import type { BrowserFormField } from "./client-actions.types.js";

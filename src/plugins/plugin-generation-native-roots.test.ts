@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { createDeferredCore } from "../shared/deferred.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { retirePluginCache, withPluginCache } from "./plugin-cache.js";
 import { captureResources } from "./plugin-generation-capture.test-support.js";
 import { createPluginGenerationNativeRoots } from "./plugin-generation-native-roots.js";
@@ -26,7 +26,7 @@ it.each([
 ] as const)(
   "holds %s native bytes until a %s publication settles after preparation closes",
   (mode, outcome) =>
-    withOTestState({ label: "native-publication-custody" }, async (state) => {
+    withAurotroneTestState({ label: "native-publication-custody" }, async (state) => {
       await using resources = captureResources();
       const cache = resources.cache();
       const storage = { stateDir: state.stateDir, placement: "temporary" as const };

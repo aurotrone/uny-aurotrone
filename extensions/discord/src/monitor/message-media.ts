@@ -2,15 +2,15 @@ import { StickerFormatType, type APIAttachment, type APIStickerItem } from "disc
 import {
   formatMediaPlaceholderText,
   type ChannelInboundMediaInput,
-} from "o/plugin-sdk/channel-inbound";
-import { getFileExtension, normalizeMimeType } from "o/plugin-sdk/media-mime";
-import { saveRemoteMedia, type FetchLike } from "o/plugin-sdk/media-runtime";
-import { getChildLogger, logVerbose } from "o/plugin-sdk/runtime-env";
-import type { SsrFPolicy } from "o/plugin-sdk/ssrf-runtime";
+} from "aurotrone/plugin-sdk/channel-inbound";
+import { getFileExtension, normalizeMimeType } from "aurotrone/plugin-sdk/media-mime";
+import { saveRemoteMedia, type FetchLike } from "aurotrone/plugin-sdk/media-runtime";
+import { getChildLogger, logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+import type { SsrFPolicy } from "aurotrone/plugin-sdk/ssrf-runtime";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   getDiscordEndpointRuntime,
   resolveDiscordEndpointMediaGuard,

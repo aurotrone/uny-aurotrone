@@ -149,7 +149,7 @@ function focusedEvidence(
   producer: AuthorizedBetaFocusedProducerIdentity,
 ): AuthorizedBetaFocusedEvidence {
   return {
-    schema: "o.authorized-beta-focused-evidence.v1",
+    schema: "aurotrone.authorized-beta-focused-evidence.v1",
     mode: "authorized-beta-focused-v1",
     policySha256: digestAuthorizedBetaFocusedPolicy(policy),
     releaseTag: policy.releaseTag,
@@ -192,7 +192,7 @@ function runFocusedValidatorLogProbe(
   const producerSha = "a".repeat(40);
   const producerRef = "release-publish/aaaaaaaaaaaa-1";
   const producer: AuthorizedBetaFocusedProducerIdentity = {
-    repository: "o/o",
+    repository: "aurotrone/aurotrone",
     runId: "123",
     runAttempt: 1,
     workflowPath: ".github/workflows/authorized-beta-focused-validation.yml",
@@ -262,12 +262,12 @@ function runFocusedValidatorLogProbe(
     historicalRun(
       historical.releaseChecksRunId,
       `Aurotrone Release Checks ${historicalTitle}-release-checks`,
-      ".github/workflows/o-release-checks.yml",
+      ".github/workflows/aurotrone-release-checks.yml",
     ),
     historicalRun(
       historical.performanceRunId,
       `Aurotrone Performance ${historicalTitle}`,
-      ".github/workflows/o-performance.yml",
+      ".github/workflows/aurotrone-performance.yml",
       "failure",
     ),
     focusedRun(focused.ciRunId, "CI beta3-slack-proof-e347223a", ".github/workflows/ci.yml"),
@@ -280,7 +280,7 @@ function runFocusedValidatorLogProbe(
   ];
   const jobs = [
     createJob(historical.ciFailedJobId, historical.ciRunId, "check-lint", "failure"),
-    createJob(historical.ciAggregateJobId, historical.ciRunId, "o/ci-gate", "failure"),
+    createJob(historical.ciAggregateJobId, historical.ciRunId, "aurotrone/ci-gate", "failure"),
     createJob(
       historical.pluginFailedJobId,
       historical.pluginRunId,
@@ -340,10 +340,10 @@ function runFocusedValidatorLogProbe(
   writeFileSync(join(trustedRoot, "authorized-beta-focused-policy.json"), JSON.stringify(policy));
   writeFileSync(artifactPath, JSON.stringify(evidence));
   const apiResponses = [
-    ...runs.map((run) => [`repos/o/o/actions/runs/${run.id}`, run] as const),
-    ...jobs.map((job) => [`repos/o/o/actions/jobs/${job.id}`, job] as const),
+    ...runs.map((run) => [`repos/aurotrone/aurotrone/actions/runs/${run.id}`, run] as const),
+    ...jobs.map((job) => [`repos/aurotrone/aurotrone/actions/jobs/${job.id}`, job] as const),
     [
-      `repos/o/o/git/ref/tags/${producerRef}`,
+      `repos/aurotrone/aurotrone/git/ref/tags/${producerRef}`,
       { object: { type: "commit", sha: producerSha } },
     ] as const,
   ];
@@ -360,7 +360,7 @@ function runFocusedValidatorLogProbe(
       'if [ "$command" = api ] && [ "${route%/logs}" != "$route" ]; then',
       '  if [ "$1" = --allow-escape-sequences ]; then',
       `    printf '["api","%s","--allow-escape-sequences"]\\n' "$route" >> '${callsPath}'`,
-      `    if [ "$route" = 'repos/o/o/actions/jobs/${focused.ciTargetLogJobId}/logs' ] && [ '${outcome}' != flagged ]; then`,
+      `    if [ "$route" = 'repos/aurotrone/aurotrone/actions/jobs/${focused.ciTargetLogJobId}/logs' ] && [ '${outcome}' != flagged ]; then`,
       `      if [ '${outcome}' = legacy ]; then`,
       "        printf 'unknown flag: --allow-escape-sequences\\r\\n\\r\\nUsage: gh api <endpoint> [flags]\\r\\n' >&2",
       "      else",
@@ -518,7 +518,7 @@ function resolveFocusedProducer(
     readFileSync(
       isDockerBoundary
         ? ".github/workflows/docker-release.yml"
-        : ".github/workflows/o-release-publish.yml",
+        : ".github/workflows/aurotrone-release-publish.yml",
       "utf8",
     ),
   ) as ParsedWorkflow;
@@ -576,7 +576,7 @@ function resolveFocusedProducer(
         FOCUSED_RELEASE_EVIDENCE_RUN_ATTEMPT: "2",
         FOCUSED_RELEASE_EVIDENCE_RUN_ID: "123",
         GITHUB_OUTPUT: outputPath,
-        GITHUB_REPOSITORY: "o/o",
+        GITHUB_REPOSITORY: "aurotrone/aurotrone",
         MOCK_RUN_JSON: JSON.stringify(run),
         MOCK_TAG_JSON: JSON.stringify(tag),
         MOCK_TAG_MISSING: "false",
@@ -623,7 +623,7 @@ describe("authorized beta focused evidence", () => {
     },
     {
       name: "wrong producer workflow path",
-      options: { run: { path: ".github/workflows/o-release-publish.yml" } },
+      options: { run: { path: ".github/workflows/aurotrone-release-publish.yml" } },
     },
   ])("rejects $name before focused artifact download", ({ options }) => {
     expect(resolveFocusedProducer(options).result.status).not.toBe(0);
@@ -695,11 +695,11 @@ describe("authorized beta focused evidence", () => {
     const { calls, policy, result } = runFocusedValidatorLogProbe(outcome);
     const ciLogArgs = [
       "api",
-      `repos/o/o/actions/jobs/${policy.focusedProof.ciTargetLogJobId}/logs`,
+      `repos/aurotrone/aurotrone/actions/jobs/${policy.focusedProof.ciTargetLogJobId}/logs`,
     ];
     const pluginLogArgs = [
       "api",
-      `repos/o/o/actions/jobs/${policy.focusedProof.pluginTargetLogJobId}/logs`,
+      `repos/aurotrone/aurotrone/actions/jobs/${policy.focusedProof.pluginTargetLogJobId}/logs`,
     ];
     const flaggedCiLogArgs = [...ciLogArgs, "--allow-escape-sequences"];
     const flaggedPluginLogArgs = [...pluginLogArgs, "--allow-escape-sequences"];
@@ -851,7 +851,7 @@ describe("authorized beta focused evidence", () => {
     {
       name: "short candidate",
       policy: {
-        schema: "o.authorized-beta-focused-policy.v1",
+        schema: "aurotrone.authorized-beta-focused-policy.v1",
         mode: "authorized-beta-focused-v1",
         candidateSha: "abc",
       },
@@ -1003,7 +1003,7 @@ describe("authorized beta focused evidence", () => {
   it("accepts the exact artifact shape and rejects inventory drift", () => {
     const policy = readAuthorizedBetaFocusedPolicy();
     const producer: AuthorizedBetaFocusedProducerIdentity = {
-      repository: "o/o",
+      repository: "aurotrone/aurotrone",
       runId: "123",
       runAttempt: 1,
       workflowPath: ".github/workflows/authorized-beta-focused-validation.yml",
@@ -1052,8 +1052,8 @@ describe("authorized beta focused evidence", () => {
 
     const workflows = new Map<string, ParsedWorkflow>();
     for (const path of [
-      ".github/workflows/o-release-publish.yml",
-      ".github/workflows/o-npm-release.yml",
+      ".github/workflows/aurotrone-release-publish.yml",
+      ".github/workflows/aurotrone-npm-release.yml",
     ]) {
       const workflow = parse(readFileSync(path, "utf8")) as ParsedWorkflow;
       workflows.set(path, workflow);
@@ -1075,7 +1075,7 @@ describe("authorized beta focused evidence", () => {
       const source = readFileSync(path, "utf8");
       expect(source).toContain("Verify focused release evidence");
       expect(source).toContain("gh attestation verify");
-      const signerSha = path.endsWith("o-release-publish.yml")
+      const signerSha = path.endsWith("aurotrone-release-publish.yml")
         ? "PRODUCER_WORKFLOW_SHA"
         : "WORKFLOW_SHA";
       expect(source).toContain(`--signer-digest "\${${signerSha}}"`);
@@ -1090,8 +1090,8 @@ describe("authorized beta focused evidence", () => {
     expect(parentSource).toContain(
       "${process.env.RELEASE_VALIDATION_LABEL}: https://github.com/${process.env.RELEASE_REPO}/actions/runs/${process.env.RELEASE_VALIDATION_RUN_ID}",
     );
-    const parentWorkflow = workflows.get(".github/workflows/o-release-publish.yml");
-    const npmWorkflow = workflows.get(".github/workflows/o-npm-release.yml");
+    const parentWorkflow = workflows.get(".github/workflows/aurotrone-release-publish.yml");
+    const npmWorkflow = workflows.get(".github/workflows/aurotrone-npm-release.yml");
     if (!parentWorkflow || !npmWorkflow) {
       throw new Error("release workflows missing");
     }
@@ -1144,7 +1144,7 @@ describe("authorized beta focused evidence", () => {
     expect(publishStepNames.indexOf("Verify focused release evidence after approval")).toBeLessThan(
       publishStepNames.indexOf("Setup Node environment"),
     );
-    const npmSteps = npmWorkflow.jobs?.publish_o_npm?.steps ?? [];
+    const npmSteps = npmWorkflow.jobs?.publish_aurotrone_npm?.steps ?? [];
     const npmStepNames = npmSteps.map((step) => step.name);
     expect(npmStepNames.indexOf("Setup Node environment")).toBeLessThan(
       npmStepNames.indexOf("Verify focused release evidence"),

@@ -231,7 +231,7 @@
   margin-top: 0 !important;
 }
 
-.chat-thread-inner > o-panel-loading-skeleton,
+.chat-thread-inner > aurotrone-panel-loading-skeleton,
 .chat-thread-inner > .lazy-view-state--loading {
   animation: chat-skeleton-reveal 150ms ease-out 500ms backwards;
 }
@@ -681,7 +681,7 @@
 }
 
 .chat-group.user:not(.chat-group--peer)
-  o-chat-audio-player
+  aurotrone-chat-audio-player
   > .chat-assistant-attachment-card {
   margin-inline-start: auto;
 }

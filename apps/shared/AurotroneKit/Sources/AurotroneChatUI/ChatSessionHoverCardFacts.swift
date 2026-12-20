@@ -1,19 +1,19 @@
 #if os(macOS)
 import Foundation
 import Observation
-import struct OKit.GatewayResponseError
-import OProtocol
+import struct AurotroneKit.GatewayResponseError
+import AurotroneProtocol
 
-@MainActor public protocol OChatSidebarHoverTransport {
-    var sidebarHoverFacts: OChatSidebarHoverFacts { get }
-    func sidebarHoverChannelAvatar(session: OChatSessionEntry, sessionAgentID: String?) async -> Data?
+@MainActor public protocol AurotroneChatSidebarHoverTransport {
+    var sidebarHoverFacts: AurotroneChatSidebarHoverFacts { get }
+    func sidebarHoverChannelAvatar(session: AurotroneChatSessionEntry, sessionAgentID: String?) async -> Data?
     func sidebarHoverAgentAvatar(
-        session: OChatSessionEntry, sessionAgentID: String?, agentID: String, advertised: String) async -> Data?
+        session: AurotroneChatSessionEntry, sessionAgentID: String?, agentID: String, advertised: String) async -> Data?
 }
 
-@MainActor @Observable public final class OChatSidebarHoverFacts {
-    private typealias Target = OChatSessionTarget
-    public typealias Request = @Sendable (OChatGatewayRequest) async throws -> Data
+@MainActor @Observable public final class AurotroneChatSidebarHoverFacts {
+    private typealias Target = AurotroneChatSessionTarget
+    public typealias Request = @Sendable (AurotroneChatGatewayRequest) async throws -> Data
     public enum AvatarResult: Sendable { case image(Data), notFound, unavailable }
     public enum AvatarResource: Hashable, Sendable { case channel, agent(String) }
     private struct Avatar {
@@ -23,7 +23,7 @@ import OProtocol
     }
 
     private var avatars: [Target: [AvatarResource: Avatar]] = [:]
-    private var pulls: [String: OSessionPullRequestSnapshot] = [:]
+    private var pulls: [String: AurotroneSessionPullRequestSnapshot] = [:]
     private var cards: [Target: ProgressCard] = [:]
     private var progressNeedsReload: Set<Target> = []
     private var owners: [UUID: Target] = [:]
@@ -65,12 +65,12 @@ import OProtocol
             policy: .scopeBareKeysToSelectedAgent)
         return Target(
             sessionKey: target.sessionKey,
-            agentID: target.agentID == OChatSessionKey.agentID(from: target.sessionKey)?
+            agentID: target.agentID == AurotroneChatSessionKey.agentID(from: target.sessionKey)?
                 .lowercased() ? nil : target.agentID)
     }
 
     private static func wireKey(_ target: Target) -> String {
-        guard OChatSessionKey.agentID(from: target.sessionKey) == nil,
+        guard AurotroneChatSessionKey.agentID(from: target.sessionKey) == nil,
               let agent = target.agentID else { return target.sessionKey }
         return "agent:\(agent):\(target.sessionKey)"
     }
@@ -83,7 +83,7 @@ import OProtocol
         Set(self.owners.values)
     }
 
-    public func pullRequests(sessionKey: String, agentID: String?) -> OSessionPullRequestSnapshot? {
+    public func pullRequests(sessionKey: String, agentID: String?) -> AurotroneSessionPullRequestSnapshot? {
         self.pulls[Self.wireKey(Self.target(sessionKey: sessionKey, agentID: agentID))]
     }
 
@@ -210,7 +210,7 @@ import OProtocol
                 } catch {
                     guard generation == self.generation else { return }
                     for key in keys where self.wireKeys.contains(key) {
-                        self.pulls[key] = OSessionPullRequestSnapshot(
+                        self.pulls[key] = AurotroneSessionPullRequestSnapshot(
                             pullRequests: [], rateLimited: false, status: "unavailable").retaining(self.pulls[key])
                     }
                     self.scheduleRetry(refresh: refreshKeys)
@@ -237,7 +237,7 @@ import OProtocol
             while !Task.isCancelled, self.dirty.remove(target) != nil {
                 let outcome: Result<Data, Error>
                 do {
-                    outcome = try await .success(request(OChatGatewayRequests.progressCardGet(
+                    outcome = try await .success(request(AurotroneChatGatewayRequests.progressCardGet(
                         sessionKey: target.sessionKey, agentID: target.agentID)))
                 } catch { outcome = .failure(error) }
                 guard !Task.isCancelled else { return }
@@ -254,7 +254,7 @@ import OProtocol
                     if result.card.value is NSNull {
                         self.cards[target] = nil
                         self.progressNeedsReload.remove(target)
-                    } else if let card = try? OChatGatewayPayloadCodec.decodeProgressCard(data, agentID: nil),
+                    } else if let card = try? AurotroneChatGatewayPayloadCodec.decodeProgressCard(data, agentID: nil),
                               card.sessionkey == Self.wireKey(target)
                     {
                         self.cards[target] = card
@@ -299,7 +299,7 @@ import OProtocol
     public func receive(event: String, payload: Data) {
         guard self.request != nil else { return }
         if event == "controlUi.sessionPullRequests.changed" {
-            struct Changed: Decodable { let sessions: [String: OSessionPullRequestSnapshot] }
+            struct Changed: Decodable { let sessions: [String: AurotroneSessionPullRequestSnapshot] }
             guard let changed = try? JSONDecoder().decode(Changed.self, from: payload) else { return }
             let watched = self.wireKeys
             for (key, snapshot) in changed.sessions where watched.contains(key) {

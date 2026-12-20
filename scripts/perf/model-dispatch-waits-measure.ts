@@ -6,7 +6,7 @@ import { loadavg } from "node:os";
 import path from "node:path";
 import { finished } from "node:stream/promises";
 import { parseArgs } from "node:util";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
 import { getFreePort } from "../lib/gateway-bench-probes.ts";
 import { BASE_GATEWAY_BENCH_CONFIG, createGatewayBenchEnv } from "../lib/gateway-bench-runtime.ts";
@@ -101,7 +101,7 @@ const config = {
     },
   },
   cron: { enabled: false },
-} satisfies OConfig;
+} satisfies AurotroneConfig;
 writeFileSync(configPath, JSON.stringify(config), { mode: 0o600 });
 process.env = createGatewayBenchEnv(path.join(directory, "home"), configPath, {
   startupTrace: false,
@@ -135,7 +135,7 @@ const client = new GatewayClient({
   url: `ws://127.0.0.1:${port}`,
   token,
   origin: `http://127.0.0.1:${port}`,
-  clientName: "o-control-ui",
+  clientName: "aurotrone-control-ui",
   mode: "webchat",
   platform: "web",
   instanceId: "synthetic-dispatch-bench",

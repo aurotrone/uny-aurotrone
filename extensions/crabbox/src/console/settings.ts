@@ -1,6 +1,6 @@
 import { homedir } from "node:os";
 import { isAbsolute, resolve } from "node:path";
-import { executableFileExistsSync } from "o/plugin-sdk/path-existence-runtime";
+import { executableFileExistsSync } from "aurotrone/plugin-sdk/path-existence-runtime";
 import { resolveCrabboxBinary } from "../crabbox-binary.js";
 import { resolveManagedCrabboxBinaryPath } from "../crabbox-managed-binary.js";
 import { normalizeCoordinatorUrl, validateCoordinatorToken } from "./coordinator-auth.js";

@@ -27,7 +27,7 @@ import {
   resolveSqliteStoreScope,
   runExclusiveSqliteSessionWrite,
 } from "../config/sessions/session-accessor.sqlite-scope.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { emitAgentEvent } from "../infra/agent-events.js";
 import { withPluginRuntimeGatewayRequestScope } from "../plugins/runtime/gateway-request-scope.js";
 import * as gatewayWork from "../process/gateway-work-admission.js";
@@ -49,7 +49,7 @@ import { agentCommandMock, prepareGatewayReplyRuntimeForTest } from "./test-help
 describe("spawn input ownership transfer", () => {
   const getContext = installAuthorityProofGateway();
   const prepareAdmission = (
-    cfg: OConfig,
+    cfg: AurotroneConfig,
     runId: string,
     boundary: string,
     operatorAuthority?: Parameters<typeof prepareAgentRunAdmission>[0]["operatorAuthority"],
@@ -451,7 +451,7 @@ describe("spawn input ownership transfer", () => {
     async (boundary, { signal }) => {
       const context = getContext();
       const previousConfig = context.getRuntimeConfig();
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         ...previousConfig,
         agents: {
           ...previousConfig.agents,

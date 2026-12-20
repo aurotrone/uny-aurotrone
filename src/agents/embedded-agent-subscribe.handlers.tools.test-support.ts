@@ -1,4 +1,4 @@
-import type { AgentEvent } from "o/plugin-sdk/agent-core";
+import type { AgentEvent } from "aurotrone/plugin-sdk/agent-core";
 import { vi } from "vitest";
 import { createToolHandlerMocks } from "./agent-tool-handler-state.test-helpers.js";
 import { handleToolExecutionEnd } from "./embedded-agent-subscribe.handlers.tools.completion.js";

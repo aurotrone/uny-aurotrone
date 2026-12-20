@@ -1,16 +1,16 @@
 import {
   capturePluginRegistration,
   requireRegisteredProvider,
-} from "o/plugin-sdk/plugin-test-runtime";
-import * as providerHttp from "o/plugin-sdk/provider-http";
-import type { OConfig } from "o/plugin-sdk/runtime-config-snapshot";
-import * as ssrf from "o/plugin-sdk/ssrf-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import * as providerHttp from "aurotrone/plugin-sdk/provider-http";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import * as ssrf from "aurotrone/plugin-sdk/ssrf-runtime";
 import { afterEach, assert, expect, it, vi } from "vitest";
 import { createProxyRequestModelProviderConfig } from "../test-support/model-provider-config.test-support.js";
 import plugin from "./index.js";
 
-vi.mock("o/plugin-sdk/provider-auth-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/provider-auth-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/provider-auth-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-auth-runtime")>()),
   resolveApiKeyForProvider: async () => ({ apiKey: "synthetic-runway-key" }),
 }));
 
@@ -21,7 +21,7 @@ const provider = requireRegisteredProvider(
   "runway",
 );
 
-function generateVideo(cfg: OConfig) {
+function generateVideo(cfg: AurotroneConfig) {
   return provider.generateVideo({ provider: "runway", model: "gen4.5", prompt: "lobster", cfg });
 }
 
@@ -34,7 +34,7 @@ function privateNetworkConfig(
   };
 }
 
-async function expectBlocked(cfg: OConfig) {
+async function expectBlocked(cfg: AurotroneConfig) {
   const fetchMock = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("unguarded fetch"));
   await expect(generateVideo(cfg)).rejects.toMatchObject({ name: "SsrFBlockedError" });
   expect(fetchMock).not.toHaveBeenCalled();

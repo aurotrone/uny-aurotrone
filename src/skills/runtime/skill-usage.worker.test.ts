@@ -1,7 +1,7 @@
 import { expect, it, vi } from "vitest";
 import { holdForeignWriter } from "../../infra/sqlite-worker-shared-state-admission.test-support.js";
-import * as state from "../../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+import * as state from "../../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import { useStateDatabaseTempDirs } from "../../test-utils/state-database-temp-dirs.js";
 import { skillUsageOperations } from "./skill-usage.worker.js";
 
@@ -16,7 +16,7 @@ const event = {
 
 function setup() {
   const env = { AUROTRONE_STATE_DIR: tempDirs.make("skill-usage-") };
-  const database = state.openOStateDatabase({ env });
+  const database = state.openAurotroneStateDatabase({ env });
   const context = {
     open: () => database,
     stateOptions: () => ({ env, path: database.path }),
@@ -31,11 +31,11 @@ function setup() {
 
 it("counts the skill once when a competing writer releases after a busy BEGIN", () => {
   const { env, record, read } = setup();
-  const write = state.runOStateWriteTransaction;
-  const blocker = holdForeignWriter(captureOStateWorkerContext({ env }));
+  const write = state.runAurotroneStateWriteTransaction;
+  const blocker = holdForeignWriter(captureAurotroneStateWorkerContext({ env }));
   try {
     const attempts = vi
-      .spyOn(state, "runOStateWriteTransaction")
+      .spyOn(state, "runAurotroneStateWriteTransaction")
       .mockImplementationOnce((operation, options) => {
         try {
           return write(operation, options, { busyTimeoutMs: 0 });
@@ -53,10 +53,10 @@ it("counts the skill once when a competing writer releases after a busy BEGIN", 
 
 it("does not count the skill again if the transaction reports busy after committing", () => {
   const { record, read } = setup();
-  const write = state.runOStateWriteTransaction;
+  const write = state.runAurotroneStateWriteTransaction;
   const busy = Object.assign(new Error("ambiguous commit"), { errcode: 5 });
   const attempts = vi
-    .spyOn(state, "runOStateWriteTransaction")
+    .spyOn(state, "runAurotroneStateWriteTransaction")
     .mockImplementationOnce((...args) => {
       write(...args);
       throw busy;

@@ -4,7 +4,7 @@ import { readBoundedResponseText } from "./bounded-response.mjs";
 export function isPreparedAuroHubTrustedPublisher(publisher) {
   return (
     publisher?.provider === "github-actions" &&
-    publisher?.repository === "o/o" &&
+    publisher?.repository === "aurotrone/aurotrone" &&
     publisher?.workflowFilename === "plugin-aurohub-release.yml" &&
     publisher?.environment == null
   );

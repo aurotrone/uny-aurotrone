@@ -1,5 +1,5 @@
-import type { AuthProfileCredential } from "o/plugin-sdk/agent-runtime";
-import { isFailedOAuthRefreshFence } from "o/plugin-sdk/provider-oauth-runtime";
+import type { AuthProfileCredential } from "aurotrone/plugin-sdk/agent-runtime";
+import { isFailedOAuthRefreshFence } from "aurotrone/plugin-sdk/provider-oauth-runtime";
 import { CodexAppServerAuthProfileUnavailableError } from "./auth-profile-recovery.js";
 
 export function unresolvedCodexOAuthError(

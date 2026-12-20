@@ -41,14 +41,14 @@ export function buildGitHubHeadlessBusGuard(): string {
   return [
     `if { [ -z "\${${addressKey}:-}" ] || [ "\${${addressKey}:-}" = ${quoteCliArg(automaticAddress)} ]; }`,
     `&& [ -z "${desktopEnvironment.map((name) => `\${${name}:-}`).join("")}" ]; then`,
-    `${addressKey}="$(for o_bus_root in ${roots}; do`,
-    `if [ -S "$o_bus_root/${socketName}" ]; then printf 'unix:path=';`,
-    `printf '%s' "$o_bus_root/${socketName}" | command -p od -An -v -tx1 | command -p tr -d '[:space:]' | command -p sed 's/../%&/g'; exit; fi;`,
-    `if [ -f "$o_bus_root/${addressFileName}" ]; then`,
-    `o_bus_address=$(command -p cat "$o_bus_root/${addressFileName}" 2>/dev/null) || o_bus_address=;`,
-    `case "$o_bus_address" in ${addressPrefix}*) o_bus_address=\${o_bus_address#${addressPrefix}};`,
-    `while case "$o_bus_address" in *${quoteCliArg("\r")}|*${quoteCliArg("\n")}) true;; *) false;; esac; do o_bus_address=\${o_bus_address%?}; done;`,
-    `if [ -n "$o_bus_address" ] && [ "$o_bus_address" != ${quoteCliArg(automaticAddress)} ]; then printf '%s' "$o_bus_address"; exit; fi;; esac; fi;`,
+    `${addressKey}="$(for aurotrone_bus_root in ${roots}; do`,
+    `if [ -S "$aurotrone_bus_root/${socketName}" ]; then printf 'unix:path=';`,
+    `printf '%s' "$aurotrone_bus_root/${socketName}" | command -p od -An -v -tx1 | command -p tr -d '[:space:]' | command -p sed 's/../%&/g'; exit; fi;`,
+    `if [ -f "$aurotrone_bus_root/${addressFileName}" ]; then`,
+    `aurotrone_bus_address=$(command -p cat "$aurotrone_bus_root/${addressFileName}" 2>/dev/null) || aurotrone_bus_address=;`,
+    `case "$aurotrone_bus_address" in ${addressPrefix}*) aurotrone_bus_address=\${aurotrone_bus_address#${addressPrefix}};`,
+    `while case "$aurotrone_bus_address" in *${quoteCliArg("\r")}|*${quoteCliArg("\n")}) true;; *) false;; esac; do aurotrone_bus_address=\${aurotrone_bus_address%?}; done;`,
+    `if [ -n "$aurotrone_bus_address" ] && [ "$aurotrone_bus_address" != ${quoteCliArg(automaticAddress)} ]; then printf '%s' "$aurotrone_bus_address"; exit; fi;; esac; fi;`,
     `done; printf 'disabled:')"; export ${addressKey}; fi;`,
   ].join(" ");
 }

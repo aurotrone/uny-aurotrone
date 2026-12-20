@@ -13,7 +13,7 @@ Browser settings live in `~/.aurotrone/aurotrone.json`.
 
 With Gateway hot reload enabled, changing `browser.enabled`,
 `browser.evaluateEnabled`, or `browser.ssrfPolicy` replaces only the Browser
-control service. Pending browser operations are cancelled and O-owned
+control service. Pending browser operations are cancelled and Aurotrone-owned
 Chrome processes close before the new policy applies. The Gateway and other
 plugins keep running. Attached and remote browser processes stay open, but
 Aurotrone disconnects its control sessions. Browser control starts again on the
@@ -97,7 +97,7 @@ Periodic cleanup belongs to the Browser plugin service and continues after the
 request that first started browser control ends. Stopping or reloading that
 service cancels future sweeps and waits for active cleanup to finish.
 
-O-managed Chrome also applies a separate, best-effort cap of eight page
+Aurotrone-managed Chrome also applies a separate, best-effort cap of eight page
 tabs when opening a tab. This cap is independent of `browser.tabCleanup`;
 remote and attach-only profiles do not use it.
 
@@ -109,7 +109,7 @@ Records whose tool-facing target is the native CDP target also remain eligible
 for idle and per-session cap sweeps after restart. Chrome MCP target handles are
 process-local, so cold existing-session records wait for lifecycle cleanup
 rather than risking an idle sweep against activity that cannot be attributed
-safely after restart. This durable path can cover O-managed profiles,
+safely after restart. This durable path can cover Aurotrone-managed profiles,
 regular remote CDP profiles, and existing-session profiles with an explicit
 `cdpUrl`, provided Aurotrone can resolve both the native target and a stable
 browser identity. Before closing a durable record, Aurotrone verifies that the
@@ -212,7 +212,7 @@ main model can read the screenshot directly.
 <Accordion title="SSRF policy">
 
 - Browser navigation and open-tab requests are preflight checked. During the action and bounded post-action grace, guarded Playwright interactions (click, coordinate click, hover, drag, scroll, select, press, type, form fill, and evaluate) intercept policy-denied top-level and subframe document loads before HTTP request bytes, then best-effort re-check the final `http(s)` URL. Document interception stays on a tab after the first guarded navigation or interaction, so a top-level or subframe document the page requests between actions is checked against the configured policy and stopped when denied. Invocation-scoped exceptions are not part of that standing check. Documents from the origin the tab or frame is already on stay allowed, so a page can reload itself and follow its own links. A denied navigation that a page script requested is cancelled and the tab keeps its page; one the page did not request (address bar, reload or back) shows the browser's blocked page (`ERR_BLOCKED_BY_CLIENT`). Either way the request does not leave the browser. It lasts while the Gateway's connection to that browser is up; after a reconnect, a tab is covered again from its next guarded navigation or interaction.
-- Before each fresh O-managed Chrome launch, Aurotrone best-effort disables network prediction, suppressing Chromium's observed speculative preconnect for those denied loads. This is defense in depth, not a policy boundary: a browser reused across a control-service restart and other browser backends may not share the hardening. Playwright routing is still not a network firewall and does not intercept a popup's first request, Service Worker traffic, `fetch`/XHR and other subresource requests, or documents in tabs Aurotrone has not navigated or acted on. On browsers Aurotrone did not launch with that preference (attach-only, extension relay and existing-session profiles), a speculation-rules prefetch of a denied URL that is same-site with the current page reaches the denied server, and a later navigation to it commits the denied document from the prefetch cache without any intercepted request. Complete egress isolation requires owner-side isolation or a policy-enforcing proxy.
+- Before each fresh Aurotrone-managed Chrome launch, Aurotrone best-effort disables network prediction, suppressing Chromium's observed speculative preconnect for those denied loads. This is defense in depth, not a policy boundary: a browser reused across a control-service restart and other browser backends may not share the hardening. Playwright routing is still not a network firewall and does not intercept a popup's first request, Service Worker traffic, `fetch`/XHR and other subresource requests, or documents in tabs Aurotrone has not navigated or acted on. On browsers Aurotrone did not launch with that preference (attach-only, extension relay and existing-session profiles), a speculation-rules prefetch of a denied URL that is same-site with the current page reaches the denied server, and a later navigation to it commits the denied document from the prefetch cache without any intercepted request. Complete egress isolation requires owner-side isolation or a policy-enforcing proxy.
 - Page-wide snapshots (`snapshot` with `refs="aria"`, and the default AI snapshot) return every frame's content, so they check each frame's address as well as the tab's. A frame the policy denies fails the snapshot with a navigation-policy error instead of returning that frame's content. Under an explicit strict policy (`dangerouslyAllowPrivateNetwork: false`), frames on hostnames you have not listed in `allowedHostnames` are denied too. Selector and frame-scoped snapshots read one frame and keep their existing checks.
 - In strict SSRF mode, remote CDP endpoint discovery and `/json/version` checks (`cdpUrl`) are checked too.
 - Guarded remote CDP connections are rejected when the selected driver cannot
@@ -230,10 +230,10 @@ main model can read the screenshot directly.
   the active policy explicitly allows that authority change. Revalidating a
   returned hostname is not enough; the WebSocket transport must use the endpoint
   that passed policy validation.
-- Gateway/provider `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`, and `NO_PROXY` environment variables do not automatically proxy the O-managed browser. Managed Chrome launches direct by default so provider proxy settings do not weaken browser SSRF checks.
-- O-managed local CDP readiness checks and DevTools WebSocket connections bypass the managed network proxy for the exact launched loopback endpoint, so `aurotrone browser start` still works when an operator proxy blocks loopback egress.
+- Gateway/provider `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`, and `NO_PROXY` environment variables do not automatically proxy the Aurotrone-managed browser. Managed Chrome launches direct by default so provider proxy settings do not weaken browser SSRF checks.
+- Aurotrone-managed local CDP readiness checks and DevTools WebSocket connections bypass the managed network proxy for the exact launched loopback endpoint, so `aurotrone browser start` still works when an operator proxy blocks loopback egress.
 - To proxy the managed browser itself, pass explicit Chrome proxy flags through `browser.extraArgs`, such as `--proxy-server=...` or `--proxy-pac-url=...`. Strict SSRF mode blocks explicit browser proxy routing unless private-network browser access is intentionally enabled.
-- When `browser.ssrfPolicy` is absent, unrestricted same-host agents may open any loopback port in O-owned local Chrome. Any explicit policy, including `{}`, disables this automatic exception. See [Local preview access](/gateway/security/browser-control#local-preview-access).
+- When `browser.ssrfPolicy` is absent, unrestricted same-host agents may open any loopback port in Aurotrone-owned local Chrome. Any explicit policy, including `{}`, disables this automatic exception. See [Local preview access](/gateway/security/browser-control#local-preview-access).
 - Leave `browser.ssrfPolicy.dangerouslyAllowPrivateNetwork` unset (the default) to allow public hostname URLs while blocking direct navigation to private destinations, apart from the local preview exception above. **Default-mode redirect limitation:** Chrome MCP and raw CDP fallback do not inspect intermediate redirects. A permitted public URL can redirect to a private destination before the final-URL check rejects the result; rejection cannot undo a request already sent.
 - Setting `browser.ssrfPolicy.dangerouslyAllowPrivateNetwork: false` explicitly enables stricter checks: `http(s)` navigation requires an IP address in the URL unless the hostname is listed in `allowedHostnames`. Destination checks still apply. Strict mode also requires redirect-hop inspection, which `existing-session` (Chrome MCP) profiles cannot provide, so those profiles refuse `http(s)` navigation and tab opens before dispatch in this mode. The raw CDP fallback likewise refuses network tab creation before dispatch. Use the managed browser with driver `aurotrone` for strict navigation.
 - Set `browser.ssrfPolicy.dangerouslyAllowPrivateNetwork: true` only when private-network browser access is intentionally trusted.

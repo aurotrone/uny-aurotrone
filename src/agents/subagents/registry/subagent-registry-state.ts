@@ -2,13 +2,13 @@ import {
   emitSessionLifecycleEvent,
   type SessionLifecycleEvent,
 } from "../../../sessions/session-lifecycle-events.js";
-import { getActiveOStateDatabaseReadSnapshot } from "../../../state/o-state-db-readonly.js";
-import { resolveOStateSqlitePath } from "../../../state/o-state-db.paths.js";
+import { getActiveAurotroneStateDatabaseReadSnapshot } from "../../../state/aurotrone-state-db-readonly.js";
+import { resolveAurotroneStateSqlitePath } from "../../../state/aurotrone-state-db.paths.js";
 import {
-  captureOStateReadWorkerContext,
-  prepareOStateReadSource,
-} from "../../../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../../../state/o-state-worker-context.types.js";
+  captureAurotroneStateReadWorkerContext,
+  prepareAurotroneStateReadSource,
+} from "../../../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.types.js";
 import {
   matchesSubagentChildSessionOwner,
   resolveRecordedRequester,
@@ -211,12 +211,12 @@ export type SubagentSessionListReadView = {
 export function createSubagentSessionListReadView(options: {
   env: NodeJS.ProcessEnv;
 }): SubagentSessionListReadView {
-  const path = resolveOStateSqlitePath(options.env);
-  const source = prepareOStateReadSource({ path, env: options.env });
+  const path = resolveAurotroneStateSqlitePath(options.env);
+  const source = prepareAurotroneStateReadSource({ path, env: options.env });
   const cache = persistedSubagentSessionListRunsReadCache;
   const readPersisted = shouldReadPersistedSubagentRuns();
   const matches = () => true;
-  const prepare = (context: OStateWorkerContext) =>
+  const prepare = (context: AurotroneStateWorkerContext) =>
     prepareSubagentRunsCache(cache, readCompactSubagentRuns, context);
   return {
     snapshotIdentity() {
@@ -249,7 +249,7 @@ export function createSubagentSessionListReadView(options: {
       if (!readPersisted) {
         return;
       }
-      if (getActiveOStateDatabaseReadSnapshot({ path, env: options.env })) {
+      if (getActiveAurotroneStateDatabaseReadSnapshot({ path, env: options.env })) {
         throw new Error("Resident subagent preparation cannot adopt a private database snapshot");
       }
       await source.withCurrent(prepare);
@@ -261,13 +261,13 @@ export async function prepareSubagentSessionListReadCache(): Promise<void> {
   if (!shouldReadPersistedSubagentRuns()) {
     return;
   }
-  if (getActiveOStateDatabaseReadSnapshot()) {
+  if (getActiveAurotroneStateDatabaseReadSnapshot()) {
     throw new Error("Resident subagent preparation cannot adopt a private database snapshot");
   }
   await prepareSubagentRunsCache(
     persistedSubagentSessionListRunsReadCache,
     readCompactSubagentRuns,
-    captureOStateReadWorkerContext(),
+    captureAurotroneStateReadWorkerContext(),
   );
 }
 
@@ -294,7 +294,7 @@ export function clearSubagentRunsReadCacheForTest(): void {
 }
 
 export function consumeFreshSubagentRegistryRows<T>(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   mode: SubagentRegistryPayloadMode,
   consume: (runs: ReadonlyMap<string, SubagentRunRecord>) => T,
 ): Promise<T> {
@@ -304,7 +304,7 @@ export function consumeFreshSubagentRegistryRows<T>(
 export async function prepareSubagentRegistrationRows(
   childSessionKey: string,
   selectedRunIds: readonly string[],
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
 ): Promise<() => ReadonlyMap<string, SubagentRunRecord>> {
   const snapshot = await prepareSubagentRunsCache(
     persistedSubagentRunsReadCache,
@@ -385,7 +385,7 @@ export async function withSubagentRunReadSnapshot<S extends SubagentRunReadSelec
 export function prepareSubagentRunsSnapshotForSessions(
   inMemoryRuns: Map<string, SubagentRunRecord>,
   sessionKeys: readonly string[],
-  context?: OStateWorkerContext,
+  context?: AurotroneStateWorkerContext,
 ) {
   return prepareSubagentSessionRunReadSnapshot({
     inMemoryRuns,

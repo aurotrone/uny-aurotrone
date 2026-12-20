@@ -181,12 +181,12 @@ posixIt.each([
       'export VITEST_HOME_SOURCE_MARKER=$(cat "$HOME/profile-marker")\n',
     );
 
-    const siblingRoot = path.join(tmp, "o-test-state", `${process.pid}-7`);
+    const siblingRoot = path.join(tmp, "aurotrone-test-state", `${process.pid}-7`);
     fs.mkdirSync(siblingRoot, { recursive: true });
     const sibling = new DatabaseSync(path.join(siblingRoot, "sentinel.sqlite"));
-    const explicitPath = path.join(home, "live-state", "state", "o.sqlite");
+    const explicitPath = path.join(home, "live-state", "state", "aurotrone.sqlite");
     const receiptPath = path.join(root, "receipt.json");
-    const databaseModule = JSON.stringify(path.join(repoRoot, "src/state/o-state-db.ts"));
+    const databaseModule = JSON.stringify(path.join(repoRoot, "src/state/aurotrone-state-db.ts"));
     const setupModule = path.join(repoRoot, hermetic ? "test/setup.env.ts" : "test/setup.ts");
     const configReceiptPath = path.join(root, "config-home.json");
     const testRoot = path.join(root, "src/tui");
@@ -203,7 +203,7 @@ import os, { homedir } from "node:os";
 import { syncBuiltinESMExports } from "node:module";
 import { createJiti } from "jiti";
 import { expect, vi } from "vitest";
-import { resolveOStateSqlitePath } from ${JSON.stringify(path.join(repoRoot, "src/state/o-state-db.paths.ts"))};
+import { resolveAurotroneStateSqlitePath } from ${JSON.stringify(path.join(repoRoot, "src/state/aurotrone-state-db.paths.ts"))};
 import { withTempHomeCore } from ${JSON.stringify(path.join(repoRoot, "src/plugin-sdk/test-helpers/temp-home.ts"))};
 import { createTempHomeEnv } from ${JSON.stringify(path.join(repoRoot, "src/test-utils/temp-home.ts"))};
 const capturedDefault = os.homedir;
@@ -218,7 +218,7 @@ function assertContained(value) {
 export function assertHomeBoundary() {
   for (const value of [os.homedir(), homedir(), capturedDefault(), capturedNamed(), capturedHome]) assertContained(value);
   // The actual env:{} resolver must be contained before any database is opened.
-  const fallbackPath = resolveOStateSqlitePath({});
+  const fallbackPath = resolveAurotroneStateSqlitePath({});
   assertContained(fallbackPath);
   return fallbackPath;
 }
@@ -239,7 +239,7 @@ export async function allocateResources() {
   expect(fs.existsSync(credential)).toBe(${staged || realHome});
   if (${staged || realHome}) expect(fs.readFileSync(credential, "utf8")).toBe(${JSON.stringify(syntheticCredential)});
   ${realHome ? `expect(home).toBe(${JSON.stringify(home)});` : `assertContained(home); expect(home).not.toBe(path.join(namespace, "home"));`}
-  const cache = path.join(process.env.XDG_CACHE_HOME, "o/jiti/fixture");
+  const cache = path.join(process.env.XDG_CACHE_HOME, "aurotrone/jiti/fixture");
   const jiti = createJiti(import.meta.url, { fsCache: cache, moduleCache: false, tryNative: false });
   expect((await jiti.import(${JSON.stringify(path.join(root, "tiny.ts"))})).answer).toBe(42);
   expect(fs.readdirSync(cache).length).toBeGreaterThan(0);
@@ -259,22 +259,22 @@ export async function allocateResources() {
       path.join(testRoot, fixtureTests[0][0]),
       `import fs from "node:fs";
 import { expect, it } from "vitest";
-import { openOStateDatabase, closeOStateDatabaseForTest } from ${databaseModule};
+import { openAurotroneStateDatabase, closeAurotroneStateDatabaseForTest } from ${databaseModule};
 import { allocateResources, assertHomeBoundary, restoreHomeMocks } from "../../resources.ts";
 const resources = await allocateResources();
 it(${JSON.stringify(fixtureTests[0][1])}, () => {
   restoreHomeMocks();
   const fallbackPath = assertHomeBoundary();
-  const first = openOStateDatabase();
+  const first = openAurotroneStateDatabase();
   expect(first.db.prepare("SELECT count(*) AS count FROM sqlite_schema").get().count).toBeGreaterThan(0);
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   expect(first.db.isOpen).toBe(false);
-  const reopened = openOStateDatabase();
+  const reopened = openAurotroneStateDatabase();
   reopened.db.exec("CREATE TABLE worker_lifetime_sentinel(value TEXT); INSERT INTO worker_lifetime_sentinel VALUES ('retained')");
-  const fallback = openOStateDatabase({ env: {} });
+  const fallback = openAurotroneStateDatabase({ env: {} });
   expect(fallback.path).toBe(fallbackPath);
-  const explicit = openOStateDatabase({ env: { AUROTRONE_STATE_DIR: ${JSON.stringify(path.dirname(path.dirname(explicitPath)))} } });
-  globalThis[Symbol.for("o.stateLeakFixture")] = { reopened, fallback, explicit, resources, assertHomeBoundary, pid: process.pid };
+  const explicit = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: ${JSON.stringify(path.dirname(path.dirname(explicitPath)))} } });
+  globalThis[Symbol.for("aurotrone.stateLeakFixture")] = { reopened, fallback, explicit, resources, assertHomeBoundary, pid: process.pid };
   fs.writeFileSync(${JSON.stringify(receiptPath)}, JSON.stringify({ path: reopened.path }));
   ${failFirstFile ? `expect.fail(${JSON.stringify(counterfactualFailure)});` : ""}
 });
@@ -284,19 +284,19 @@ it(${JSON.stringify(fixtureTests[0][1])}, () => {
       path.join(testRoot, fixtureTests[1][0]),
       `import fs from "node:fs";
 import { expect, it, vi } from "vitest";
-const previous = globalThis[Symbol.for("o.stateLeakFixture")];
+const previous = globalThis[Symbol.for("aurotrone.stateLeakFixture")];
 previous.assertHomeBoundary();
 vi.restoreAllMocks();
 vi.resetModules();
 const { allocateResources, assertHomeBoundary } = await import("../../resources.ts");
 assertHomeBoundary();
-const { openOStateDatabase } = await import(${databaseModule});
+const { openAurotroneStateDatabase } = await import(${databaseModule});
 const resources = await allocateResources();
 it(${JSON.stringify(fixtureTests[1][1])}, () => {
   expect(process.pid).toBe(previous.pid);
   expect(previous).toMatchObject({ reopened: { db: { isOpen: false } }, explicit: { db: { isOpen: false } }, fallback: { db: { isOpen: false } } });
   expect(assertHomeBoundary()).toBe(previous.fallback.path);
-  const current = openOStateDatabase();
+  const current = openAurotroneStateDatabase();
   expect(current.path).toBe(previous.reopened.path);
   expect(current.db === previous.reopened.db).toBe(false);
   expect(current.db.prepare("SELECT value FROM worker_lifetime_sentinel").get().value).toBe("retained");

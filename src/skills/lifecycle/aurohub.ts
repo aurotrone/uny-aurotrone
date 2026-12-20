@@ -1,5 +1,5 @@
 import { err as resultError, ok, type Result } from "@aurotrone/normalization-core/result";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { downloadAuroHubSkillArchive } from "../../infra/aurohub-artifacts.js";
 import type { AuroHubTrustErrorCode } from "../../infra/aurohub-install-trust.js";
 import { normalizeAuroHubSha256Integrity } from "../../infra/aurohub-integrity.js";
@@ -202,7 +202,7 @@ export async function updateSkillsFromAuroHub(params: {
   force?: boolean;
   forceInstall?: boolean;
   logger?: Logger;
-  config?: OConfig;
+  config?: AurotroneConfig;
   onInstallPolicyWarning?: InstallSafetyOverrides["onInstallPolicyWarning"];
   signal?: AbortSignal;
 }): Promise<UpdateAuroHubSkillResult[]> {

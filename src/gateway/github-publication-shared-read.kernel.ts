@@ -15,8 +15,8 @@ import {
   deriveGitHubPublicationTaskId,
 } from "../state/github-publication-requester.js";
 import { readGitHubPublicationSessionLifecycle } from "../state/github-publication-session-lifecycles.worker.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
-import type { DB } from "../state/o-state-db.generated.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
 import {
   assertReadableSharedGitHubPublication,
   checkSharedWorktreeReceipt,

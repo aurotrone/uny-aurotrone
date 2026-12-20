@@ -122,12 +122,12 @@ try {
   await page.goto(controlUiSessionUrl(server.baseUrl, sessionKey));
   console.log("Chat navigation complete");
   await gateway.waitForRequest("sessions.messages.subscribe");
-  const pane = page.locator('o-chat-pane[aria-hidden="false"]');
+  const pane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
   console.log("Warming retained runs");
   await page.evaluate(
     async ({ sessionKey: targetSessionKey, retainedRunCount: targetRunCount }) => {
       // SAFETY: installMockGateway installs this fixture before navigation.
-      const fixture = (window as MockGatewayWindow).oControlUiE2eGateway;
+      const fixture = (window as MockGatewayWindow).aurotroneControlUiE2eGateway;
       if (!fixture) {
         throw new Error("Synthetic Gateway missing");
       }
@@ -214,12 +214,12 @@ try {
       mode,
     }) => {
       // SAFETY: installMockGateway installs this fixture before navigation.
-      const fixture = (window as MockGatewayWindow).oControlUiE2eGateway;
+      const fixture = (window as MockGatewayWindow).aurotroneControlUiE2eGateway;
       if (!fixture) {
         throw new Error("Synthetic Gateway missing");
       }
-      const thread = document.querySelector('o-chat-pane[aria-hidden="false"] .chat-thread');
-      const sidebar = document.querySelector("o-app-sidebar");
+      const thread = document.querySelector('aurotrone-chat-pane[aria-hidden="false"] .chat-thread');
+      const sidebar = document.querySelector("aurotrone-app-sidebar");
       if (!thread || !sidebar) {
         throw new Error("Measured surfaces are not mounted");
       }

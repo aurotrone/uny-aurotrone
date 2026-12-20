@@ -17,7 +17,7 @@ import {
   sqliteSessionIdWriteScope,
 } from "../../infra/sqlite-database-admission.js";
 import { hasUncommittedSqliteWrites } from "../../infra/sqlite-schema-facts.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { chunkItems } from "../../utils/chunk-items.js";
 import {
   getActiveTranscriptKysely,
@@ -59,7 +59,7 @@ type VerifiedPrefix = {
 const verifiedPrefixes = createSqliteQueryCache(() => new Map<string, VerifiedPrefix>());
 
 function readCompactedModelContextPageSequences(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   sessionId: string,
   prefixLength: number,
   lastSeq: number,
@@ -109,7 +109,7 @@ function readCompactedModelContextPageSequences(
 }
 
 export function readCompactedModelContextNavigation(
-  database: Pick<OAgentDatabase, "agentId" | "db" | "path">,
+  database: Pick<AurotroneAgentDatabase, "agentId" | "db" | "path">,
   resolved: ReturnType<typeof resolveSqliteTranscriptReadScope>,
   readRows: (
     after: number,
@@ -339,7 +339,7 @@ export function readCompactedModelContextNavigation(
                   jsonPathValue(
                     database.db,
                     dependency,
-                    sql.lit("$.message.oModelPlacement"),
+                    sql.lit("$.message.aurotroneModelPlacement"),
                   ),
                   "=",
                   "pending",

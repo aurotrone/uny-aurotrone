@@ -2,10 +2,10 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import {
-  closeOStateDatabaseForTest,
+  closeAurotroneStateDatabaseForTest,
   createChannelIngressQueueForTests,
-} from "o/plugin-sdk/channel-ingress-test-runtime";
-import { createDeferred as deferred } from "o/plugin-sdk/extension-shared";
+} from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
+import { createDeferred as deferred } from "aurotrone/plugin-sdk/extension-shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createIMessageDurableIngress } from "./ingress.js";
 
@@ -42,7 +42,7 @@ let queue: IMessageIngressQueue;
 let ingresses: ReturnType<typeof createIMessageDurableIngress>[];
 
 beforeEach(async () => {
-  const created = await fs.mkdtemp(path.join(os.tmpdir(), "o-imessage-ingress-"));
+  const created = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-imessage-ingress-"));
   stateDir = await fs.realpath(created);
   queue = createQueue(stateDir);
   ingresses = [];
@@ -68,7 +68,7 @@ afterEach(async () => {
   for (const ingress of ingresses.toReversed()) {
     await ingress.stop();
   }
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   await fs.rm(stateDir, { recursive: true, force: true });
   vi.restoreAllMocks();
 });
@@ -204,7 +204,7 @@ describe("iMessage durable ingress", () => {
     await interrupted.receive(event, { catchup: true });
     await interrupted.stop();
 
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     const provenances: Array<{ catchup?: boolean } | undefined> = [];
     const recoveredDispatch = vi.fn<Parameters<typeof createIMessageDurableIngress>[0]["dispatch"]>(
       async (_message, claimLifecycle, _receivedAt, provenance) => {

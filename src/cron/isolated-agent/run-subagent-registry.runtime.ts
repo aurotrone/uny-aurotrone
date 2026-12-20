@@ -9,7 +9,7 @@ import {
 } from "../../agents/subagents/registry/subagent-registry-state.js";
 import type { SubagentRunRecord } from "../../agents/subagents/registry/subagent-registry.types.js";
 import { collectSubagentSessionReadKeys } from "../../agents/subagents/registry/subagent-session-read-scope.js";
-import type { OStateWorkerContext } from "../../state/o-state-worker-context.types.js";
+import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
 
 function withCronDescendantRuns<T>(
   sessionKey: string,
@@ -45,7 +45,7 @@ export function hasUnsettledCronDescendants(sessionKey: string): Promise<boolean
 
 export async function prepareCronDescendantDeletion(
   sessionKeys: readonly string[],
-  context?: OStateWorkerContext,
+  context?: AurotroneStateWorkerContext,
 ) {
   const prepared = await prepareSubagentRunsSnapshotForSessions(subagentRuns, sessionKeys, context);
   return {

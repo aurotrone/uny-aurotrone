@@ -20,11 +20,11 @@ import { createTypingSignaler, resolveTypingMode } from "./typing-mode.js";
 import { createTypingController } from "./typing.js";
 
 it.each([
-  ["@o hello", /\bo\b/i, false, true],
-  ["<@999999> hello", /\bo\b/i, false, false],
-  ["<@123456>", /\bo\b/i, true, true],
+  ["@aurotrone hello", /\baurotrone\b/i, false, true],
+  ["<@999999> hello", /\baurotrone\b/i, false, false],
+  ["<@123456>", /\baurotrone\b/i, true, true],
   ["", /.*/i, undefined, true],
-  ["", /\bo\b/i, undefined, false],
+  ["", /\baurotrone\b/i, undefined, false],
 ] as const)("resolves mention %s with %s (explicit=%s)", (text, regex, explicit, expected) => {
   expect(
     matchesMentionWithExplicit({

@@ -1,11 +1,11 @@
 import Foundation
-import OChatUI
-import OProtocol
+import AurotroneChatUI
+import AurotroneProtocol
 import Testing
 
 struct ChatMediaArtifactLoaderTests {
     @Test func `inline media does not resolve A network source`() async throws {
-        let loaded = try await OChatMediaArtifactLoader.load(
+        let loaded = try await AurotroneChatMediaArtifactLoader.load(
             response: self.artifact(data: Data([1, 2, 3])), kind: .video, playback: .native)
         { _ in
             Issue.record("Inline media must not request a network route")
@@ -22,7 +22,7 @@ struct ChatMediaArtifactLoaderTests {
     @Test(arguments: [false, true])
     func `video uses direct stream or bounded download`(allowsStreaming: Bool) async throws {
         let url = try #require(URL(string: "https://gateway.example/media"))
-        let loaded = try await OChatMediaArtifactLoader.load(
+        let loaded = try await AurotroneChatMediaArtifactLoader.load(
             response: self.artifact(), kind: .video, playback: .native)
         { path in
             #expect(path == "/media")
@@ -52,7 +52,7 @@ struct ChatMediaArtifactLoaderTests {
     func `transcode bypasses inline bytes and probes the rendition`(status: Int) async throws {
         let url = try #require(URL(string: "https://gateway.example/media?playback=1"))
         do {
-            let loaded = try await OChatMediaArtifactLoader.load(
+            let loaded = try await AurotroneChatMediaArtifactLoader.load(
                 response: self.artifact(data: Data([1, 2, 3])), kind: .video, playback: .transcode)
             { _ in
                 (url, true, { request in
@@ -69,7 +69,7 @@ struct ChatMediaArtifactLoaderTests {
             case .data:
                 Issue.record("An unrestricted video rendition should stream")
             }
-        } catch let error as OChatMediaArtifactLoader.LoadError {
+        } catch let error as AurotroneChatMediaArtifactLoader.LoadError {
             #expect(status == 403)
             #expect(error == .requestFailed(statusCode: 403))
         }

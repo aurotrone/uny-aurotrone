@@ -1,8 +1,8 @@
-import type { OConfig } from "o/plugin-sdk/plugin-entry";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   capturePluginRegistration,
   createNonExitingRuntimeEnv,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { afterEach, assert, beforeEach, expect, it, vi } from "vitest";
 import plugin from "./index.js";
 import type { AppleFmFacts, AppleFmNative } from "./native.js";
@@ -33,7 +33,7 @@ function registeredProvider(location: { rootDir?: string; source: string } = bun
   return { provider, method, guided, setup, validate };
 }
 
-const setupContext = (config: OConfig = {}) => ({
+const setupContext = (config: AurotroneConfig = {}) => ({
   config,
   env: {},
   runtime: createNonExitingRuntimeEnv(),
@@ -60,7 +60,7 @@ it("serves configured native facts and local auth only on Mac hosts", async () =
     auth: { profiles: { "existing:default": { provider: "existing", mode: "api_key" } } },
     agents: { defaults: { model, models } },
     models: { mode: "replace", providers: { existing } },
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
   const expected = structuredClone(base);
   native.prepare.mockResolvedValue({ ...facts, modelName: "Future model", contextWindow: 16_384 });
   const { provider, setup } = registeredProvider();

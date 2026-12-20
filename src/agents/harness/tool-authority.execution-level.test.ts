@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { prepareReplyToolAuthority } from "../../auto-reply/reply/reply-tool-authority.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   createOperationalRunInstanceRef,
   prepareAgentRunAdmission,
@@ -11,7 +11,7 @@ import { withPreparedEmbeddedRunToolAuthority } from "./tool-authority.runtime.j
 it.each([{ level: "off" }, { level: "on" }, { level: "ask" }, { level: "full" }] as const)(
   "captures the admitted $level execution restrictions",
   async ({ level }) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const runId = `execution-level-${level}`;
       const bashElevated = { enabled: true, allowed: true, defaultLevel: level };
       const attempt = {

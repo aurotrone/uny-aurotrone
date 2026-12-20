@@ -205,7 +205,7 @@ describe("Anthropic cache checkpoint transport parity", () => {
       ...options,
       model: { compat: { sendSessionAffinityHeaders: true } },
       sessionId: "conversation",
-      transportApi: "o-anthropic-messages-transport",
+      transportApi: "aurotrone-anthropic-messages-transport",
     })) {
       expect(markerPaths(payload)).toEqual(
         expected === "none" ? [] : ["messages[0].content[0]", "system[0]", "tools[0]"],

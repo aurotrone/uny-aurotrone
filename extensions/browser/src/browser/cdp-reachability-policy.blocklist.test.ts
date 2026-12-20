@@ -1,4 +1,4 @@
-import type { BrowserConfig, BrowserProfileConfig } from "o/plugin-sdk/config-contracts";
+import type { BrowserConfig, BrowserProfileConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import {
   assertChromeMcpCdpTransportAllowed,

@@ -1,7 +1,7 @@
 import { expect, it, vi } from "vitest";
 import { replaceSessionEntrySync } from "../../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { startExactAuthorizationRequest } from "../server-methods.authorization.test-support.js";
 import { createHistoryReadContext } from "./chat-history.test-helpers.js";
 import { disposeSessionReadContexts } from "./sessions-read-cache.test-support.js";
@@ -11,7 +11,7 @@ import { prepareSubscriptionFixture } from "./sessions.messages-subscribe-wait.t
 it.each(["operator.read", "operator.sessions.read"])(
   "keeps %s approval subscriptions across metadata updates but rejects changed access",
   (readScope) =>
-    withOTestState({ scenario: "minimal" }, async (state) => {
+    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const { cfg, client, subscribers, runtime } = await prepareSubscriptionFixture(
         state,
         "metadata",

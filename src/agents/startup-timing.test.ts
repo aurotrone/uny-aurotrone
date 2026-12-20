@@ -16,7 +16,7 @@ afterEach(() => {
 
 describe("measureAgentStartup", () => {
   it("records the startup stage without changing the result", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "o-agent-startup-"));
+    const dir = await mkdtemp(join(tmpdir(), "aurotrone-agent-startup-"));
     tempDirs.push(dir);
     const path = join(dir, "timeline.jsonl");
     vi.stubEnv("AUROTRONE_DIAGNOSTICS", "timeline");

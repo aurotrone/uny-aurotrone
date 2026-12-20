@@ -30,7 +30,7 @@ import { loadSubagentRegistryFromSqlite } from "./subagent-registry-state.fixtur
 // mock-isolation: the local lifecycle controller is the sole registry owner; the real one starts a global sweeper.
 vi.mock("./subagent-registry.js", () => ({ resumeSubagentRun: vi.fn() }));
 
-const db = useCompletionDatabase("o-result-policy-outage-");
+const db = useCompletionDatabase("aurotrone-result-policy-outage-");
 afterEach(() => {
   publishSystemEventStoreResolver(undefined);
   clearRuntimeConfigSnapshot();

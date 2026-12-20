@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { listConfiguredMessageChannels } from "../infra/outbound/channel-selection.js";
 import {
   resolveTargetPrefixedChannel,
@@ -12,7 +12,7 @@ import { assertCanonicalCronDeliveryMode } from "./store/delivery-codec.js";
 import type { CronDelivery, CronFailureAlert, CronJobCreate, CronStoredJob } from "./types.js";
 import { normalizeHttpWebhookUrl } from "./webhook-url.js";
 
-function hasExplicitChannelConfigEntry(cfg: OConfig): boolean {
+function hasExplicitChannelConfigEntry(cfg: AurotroneConfig): boolean {
   const channels = cfg.channels;
   if (!channels || typeof channels !== "object" || Array.isArray(channels)) {
     return false;
@@ -28,7 +28,7 @@ function hasExplicitChannelConfigEntry(cfg: OConfig): boolean {
 }
 
 async function assertConfiguredAnnounceChannel(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel?: string;
   field: "delivery.channel" | "delivery.failureDestination.channel" | "failureAlert.channel";
 }) {
@@ -63,7 +63,7 @@ async function assertConfiguredAnnounceChannel(params: {
 }
 
 function assertEnabledAnnounceAccount(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel?: string;
   accountId?: string;
   field: "delivery.accountId";
@@ -112,7 +112,7 @@ function assertCompatibleAnnounceTarget(params: {
 }
 
 export async function assertValidCronAnnounceDelivery(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   delivery?: CronDelivery;
 }) {
   assertCanonicalCronDeliveryMode(params.delivery);
@@ -166,7 +166,7 @@ export async function assertValidCronAnnounceDelivery(params: {
 }
 
 export async function assertValidCronFailureAlert(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   failureAlert?: CronFailureAlert | false;
   previousWebhookTo?: string;
   delivery?: CronDelivery;
@@ -208,7 +208,7 @@ export async function assertValidCronFailureAlert(params: {
 }
 
 export async function assertValidCronCreateDelivery(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   job: CronJobCreate & Partial<Pick<CronStoredJob, "createdActor">>,
   defaultAgentId?: string,
 ) {

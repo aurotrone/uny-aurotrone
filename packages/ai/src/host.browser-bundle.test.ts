@@ -22,18 +22,18 @@ it("keeps the default transport host usable in browser bundles", async () => {
     },
     bundle: true,
     format: "iife",
-    globalName: "OAiHost",
+    globalName: "AurotroneAiHost",
     logLevel: "silent",
     platform: "browser",
     write: false,
   });
 
-  const context: { OAiHost?: BrowserHostModule } & Record<string, unknown> = {
+  const context: { AurotroneAiHost?: BrowserHostModule } & Record<string, unknown> = {
     TextDecoder,
     TextEncoder,
   };
   runInNewContext(result.outputFiles[0]?.text ?? "", context);
-  const browserHost = context.OAiHost;
+  const browserHost = context.AurotroneAiHost;
   if (!browserHost) {
     throw new Error("browser bundle did not expose its host contract");
   }

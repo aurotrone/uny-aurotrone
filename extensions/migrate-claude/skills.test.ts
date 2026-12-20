@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { createMigrationItem } from "o/plugin-sdk/migration";
+import { createMigrationItem } from "aurotrone/plugin-sdk/migration";
 import { afterEach, expect, it } from "vitest";
 import { applyGeneratedSkillItem } from "./skills.js";
 
@@ -15,7 +15,7 @@ it.each([
   { name: "malformed", original: Buffer.from([0xff, 0x41, 0x42]), valid: false },
   { name: "valid Unicode", original: Buffer.from("Review the diff 合法 😀 �\n"), valid: true },
 ])("preserves $name command bytes during import", async ({ original, valid }) => {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "o-migrate-claude-utf8-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-migrate-claude-utf8-"));
   tempDirs.push(root);
   const source = path.join(root, "review.md");
   const target = path.join(root, "skills", "review");

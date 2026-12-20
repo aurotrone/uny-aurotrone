@@ -50,7 +50,7 @@ it(
         runCommandWithTimeout(
           [
             resolveTestNodeExecPath(),
-            path.join(process.cwd(), "o.mjs"),
+            path.join(process.cwd(), "aurotrone.mjs"),
             "update",
             "preflight",
             "--json",

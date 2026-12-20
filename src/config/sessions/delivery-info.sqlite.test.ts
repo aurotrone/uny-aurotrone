@@ -1,11 +1,11 @@
 import fs from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { expect, it } from "vitest";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { normalizeSessionDeliveryState } from "../../utils/delivery-context.shared.js";
 import { setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
-import type { OConfig } from "../types.o.js";
+import type { AurotroneConfig } from "../types.aurotrone.js";
 import { extractDeliveryInfo, extractDeliveryInfoBatch } from "./delivery-info.js";
 import { replaceSessionEntry } from "./session-accessor.js";
 import { markCanonicalSessionValidationPending } from "./session-canonical-key.js";
@@ -29,7 +29,7 @@ const seed = (key: string, context: Route, agentId = "main") =>
   );
 
 it("preserves pending sibling validation when a combined delivery read fails", async () => {
-  await withOTestState({ label: "delivery-batch-sibling" }, async ({ env }) => {
+  await withAurotroneTestState({ label: "delivery-batch-sibling" }, async ({ env }) => {
     const cfg = {};
     setRuntimeConfigSnapshot(cfg);
     const keys = [sessionKey, "agent:main:delivery-other"];
@@ -37,7 +37,7 @@ it("preserves pending sibling validation when a combined delivery read fails", a
     for (const key of [...keys, sibling]) {
       await seed(key, deliveryContext);
     }
-    const database = openOAgentDatabase({ agentId: "main", env });
+    const database = openAurotroneAgentDatabase({ agentId: "main", env });
     markCanonicalSessionValidationPending(database, [sibling]);
     database.db.prepare("UPDATE session_nodes SET entry_json = ? WHERE session_key = ?").run(
       JSON.stringify({
@@ -57,7 +57,7 @@ it("preserves pending sibling validation when a combined delivery read fails", a
 });
 
 it("preserves ordered exact and folded routes across owner updates", async () => {
-  await withOTestState({ label: "delivery-batch-routes" }, async () => {
+  await withAurotroneTestState({ label: "delivery-batch-routes" }, async () => {
     const cfg = {};
     setRuntimeConfigSnapshot(cfg);
     const key = "agent:main:signal:group:AbC";
@@ -95,7 +95,7 @@ it("preserves ordered exact and folded routes across owner updates", async () =>
 it.each(["absent", "uninitialized", "corrupt"] as const)(
   "recovers delivery only when the primary is absent (%s)",
   async (kind) => {
-    await withOTestState({ label: `delivery-${kind}-primary` }, async (state) => {
+    await withAurotroneTestState({ label: `delivery-${kind}-primary` }, async (state) => {
       setRuntimeConfigSnapshot({});
       await seed(sessionKey, deliveryContext);
       const primaryPath = state.statePath("custom", "sessions.sqlite");
@@ -121,8 +121,8 @@ it.each(["absent", "uninitialized", "corrupt"] as const)(
 );
 
 it("keeps explicit delivery ownership through alias lookup and rejects conflicting keys", async () => {
-  await withOTestState({ label: "delivery-explicit-owner" }, async (state) => {
-    const cfg: OConfig = {
+  await withAurotroneTestState({ label: "delivery-explicit-owner" }, async (state) => {
+    const cfg: AurotroneConfig = {
       agents: {
         ownership: "explicit",
         defaults: { systemAgent: { agentId: "main" } },

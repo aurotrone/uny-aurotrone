@@ -75,9 +75,9 @@ export async function createInstanceConsumers(context: InstanceContext) {
         );
         context.recordMounted(
           group,
-          group.root.querySelectorAll("o-chat-aurohub-card").length,
+          group.root.querySelectorAll("aurotrone-chat-aurohub-card").length,
         );
-        rendered.push(...group.root.querySelectorAll<HTMLElement>("o-chat-aurohub-card"));
+        rendered.push(...group.root.querySelectorAll<HTMLElement>("aurotrone-chat-aurohub-card"));
         context.capture(`${label}:ready-AuroHub-cards`);
       }
       return context.result();
@@ -136,7 +136,7 @@ export async function createInstanceConsumers(context: InstanceContext) {
       context.capture("current-AuroHub-reconnected");
       retainOne[0]!();
       await wait(
-        () => a.root.querySelectorAll("o-chat-aurohub-card").length === 1,
+        () => a.root.querySelectorAll("aurotrone-chat-aurohub-card").length === 1,
         "AuroHub did not retire sibling cards",
       );
       const oneBefore = native.findRequests("plugins.catalog.get", { id: id("A") }).length;

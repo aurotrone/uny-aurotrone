@@ -6,15 +6,15 @@ resident="${2:?expected a published resident release}"
 candidate="$(realpath "${3:?expected a candidate tarball}")"
 mode="${4:?expected running, stopped, pending or failed}"
 installer="${5:-$(cd "$(dirname "$0")/.." && pwd)/install.sh}"
-unit=o-gateway.service
-if [[ $(id -un) != o-e2e || -e "$HOME/.aurotrone/aurotrone.json" ||
+unit=aurotrone-gateway.service
+if [[ $(id -un) != aurotrone-e2e || -e "$HOME/.aurotrone/aurotrone.json" ||
   $(systemctl --user show "$unit" --property=LoadState --value) != not-found ]]; then
-  echo 'Expected a fresh disposable o-e2e account with no Gateway.' >&2
+  echo 'Expected a fresh disposable aurotrone-e2e account with no Gateway.' >&2
   exit 1
 fi
 [[ "$mode" == running || "$mode" == stopped || "$mode" == pending || "$mode" == failed ]]
 export npm_config_prefix="$HOME/.local" PATH="$HOME/.local/bin:$PATH"
-auro="$HOME/.local/bin/o"
+auro="$HOME/.local/bin/aurotrone"
 trial="$HOME/.aurotrone/git-install/releases/.trial"
 expected="$(tar -xOf "$candidate" package/dist/build-info.json | jq -er .buildId)"
 field() { systemctl --user show "$unit" --property="$1" --value; }
@@ -31,7 +31,7 @@ ready
 ready
 rpc | jq -e --arg version "$resident" '.rpc.ok and .rpc.server.version == $version'
 jq -e '.phase == "committed"' "$trial"
-systemctl --user show "$unit" --property=ExecStart --value | grep -F o-launcher.mjs
+systemctl --user show "$unit" --property=ExecStart --value | grep -F aurotrone-launcher.mjs
 if [[ "$mode" == stopped ]]; then systemctl --user stop "$unit"; fi
 if [[ "$mode" == pending ]]; then
   "$auro" update --tag "${6:?expected a different pending package}" --no-restart --yes

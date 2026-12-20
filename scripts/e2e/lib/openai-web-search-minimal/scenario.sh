@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source scripts/lib/o-e2e-instance.sh
-o_e2e_eval_test_state_from_b64 "${AUROTRONE_TEST_STATE_SCRIPT_B64:?missing AUROTRONE_TEST_STATE_SCRIPT_B64}"
+source scripts/lib/aurotrone-e2e-instance.sh
+aurotrone_e2e_eval_test_state_from_b64 "${AUROTRONE_TEST_STATE_SCRIPT_B64:?missing AUROTRONE_TEST_STATE_SCRIPT_B64}"
 export AUROTRONE_SKIP_CHANNELS=1
 export AUROTRONE_SKIP_GMAIL_WATCHER=1
 export AUROTRONE_SKIP_CRON=1
@@ -16,7 +16,7 @@ MOCK_PORT="${MOCK_PORT:?missing MOCK_PORT}"
 TOKEN="${AUROTRONE_GATEWAY_TOKEN:?missing AUROTRONE_GATEWAY_TOKEN}"
 SUCCESS_MARKER="AUROTRONE_SCHEMA_E2E_OK"
 RAW_SCHEMA_ERROR="400 The following tools cannot be used with reasoning.effort 'minimal': web_search."
-scenario_tmp="$(mktemp -d "${TMPDIR:-/tmp}/o-openai-web-search-minimal.XXXXXX")"
+scenario_tmp="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-openai-web-search-minimal.XXXXXX")"
 MOCK_REQUEST_LOG="$scenario_tmp/requests.jsonl"
 GATEWAY_LOG="$scenario_tmp/gateway.log"
 MOCK_LOG="$scenario_tmp/mock.log"
@@ -33,8 +33,8 @@ mock_pid=""
 gateway_pid=""
 
 cleanup() {
-  o_e2e_terminate_gateways "${gateway_pid:-}"
-  o_e2e_stop_process "${mock_pid:-}"
+  aurotrone_e2e_terminate_gateways "${gateway_pid:-}"
+  aurotrone_e2e_stop_process "${mock_pid:-}"
   rm -rf "$scenario_tmp"
 }
 trap cleanup EXIT
@@ -52,14 +52,14 @@ dump_debug_logs() {
     "$AUROTRONE_STATE_DIR/aurotrone.json"; do
     if [ -f "$file" ]; then
       echo "--- $file ---" >&2
-      AUROTRONE_E2E_LOG_TAIL_BYTES=8192 o_e2e_print_log "$file" >&2
+      AUROTRONE_E2E_LOG_TAIL_BYTES=8192 aurotrone_e2e_print_log "$file" >&2
     fi
   done
   echo "OpenAI web_search minimal failed command: $failed_command" >&2
 }
-o_e2e_enable_failure_diagnostics
+aurotrone_e2e_enable_failure_diagnostics
 
-entry="$(o_e2e_resolve_entrypoint)"
+entry="$(aurotrone_e2e_resolve_entrypoint)"
 mkdir -p "$AUROTRONE_STATE_DIR" "$TLS_DIR"
 
 node scripts/e2e/lib/fixture.mjs openai-web-search-minimal-config
@@ -100,10 +100,10 @@ MOCK_PORT="$MOCK_PORT" \
   node scripts/e2e/lib/openai-web-search-minimal/mock-server.mjs >"$MOCK_LOG" 2>&1 &
 mock_pid="$!"
 
-o_e2e_wait_mock_openai "$MOCK_PORT" 80 400 "https://api.openai.com:$MOCK_PORT"
+aurotrone_e2e_wait_mock_openai "$MOCK_PORT" 80 400 "https://api.openai.com:$MOCK_PORT"
 
-gateway_pid="$(o_e2e_start_gateway "$entry" "$PORT" "$GATEWAY_LOG")"
-o_e2e_wait_gateway_ready "$gateway_pid" "$GATEWAY_LOG" 360 "$PORT"
+gateway_pid="$(aurotrone_e2e_start_gateway "$entry" "$PORT" "$GATEWAY_LOG")"
+aurotrone_e2e_wait_gateway_ready "$gateway_pid" "$GATEWAY_LOG" 360 "$PORT"
 node "$entry" gateway health \
   --url "ws://127.0.0.1:$PORT" \
   --token "$TOKEN" \

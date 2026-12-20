@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { vi } from "vitest";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { getPluginMetadataSnapshotCache, withPluginCache } from "../plugins/plugin-cache.js";
 import { getPluginValueInstance } from "../plugins/plugin-instance-scope.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
@@ -14,7 +14,7 @@ import {
   restoreActivePluginRegistrySnapshot,
   setActivePluginRegistry,
 } from "../plugins/runtime.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createGatewayKernel } from "./server-kernel.js";
 import type { GatewayServer, GatewayServerOptions } from "./server-public.js";
 import { startGatewayServerCore } from "./server-start.js";
@@ -24,7 +24,7 @@ import "./server-reload-managed.js";
 
 export async function createGatewayMetadataCloseFixture(label: string) {
   const original = captureActivePluginRegistrySnapshot();
-  const state = await createOTestState({ label, layout: "home", env: KERNEL_TEST_ENV });
+  const state = await createAurotroneTestState({ label, layout: "home", env: KERNEL_TEST_ENV });
   const pluginId = "metadata-fixture";
   const rootDir = state.path(pluginId);
   await fs.mkdir(rootDir);
@@ -36,7 +36,7 @@ export async function createGatewayMetadataCloseFixture(label: string) {
     type: "commonjs",
     aurotrone: { extensions: ["./index.cjs"] },
   });
-  await writeJson("o.plugin.json", {
+  await writeJson("aurotrone.plugin.json", {
     id: pluginId,
     activation: { onStartup: true },
     configSchema: { type: "object", properties: {} },
@@ -59,7 +59,7 @@ export async function createGatewayMetadataCloseFixture(label: string) {
     );
   };
   await writeCallback("captured");
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: { defaults: { workspace: state.workspaceDir } },
     plugins: {
       allow: [pluginId],
@@ -203,12 +203,12 @@ export async function createIncognitoCloseSession(
 ) {
   const { memorySessionActorOwners } =
     await import("../config/sessions/session-actor-memory-owner.js");
-  const { resolveIncognitoOAgentSqlitePath } =
-    await import("../state/o-agent-db.paths.js");
+  const { resolveIncognitoAurotroneAgentSqlitePath } =
+    await import("../state/aurotrone-agent-db.paths.js");
   const database = { agentId: "main", env: fixture.state.env };
   const owner = memorySessionActorOwners.get({
     agentId: database.agentId,
-    path: resolveIncognitoOAgentSqlitePath(database),
+    path: resolveIncognitoAurotroneAgentSqlitePath(database),
   });
   const authority = { assertCurrent() {}, authorize() {} };
   const target = { ...database, sessionKey, sessionId, storePath: owner.path };

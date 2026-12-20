@@ -5,8 +5,8 @@ import type {
   WorkboardSessionsBoardMoveResult,
   WorkboardSessionsBoardRead,
 } from "@aurotrone/workboard-contract";
-import { createDeferred } from "o/plugin-sdk/concurrency-runtime";
-import type { ControlUiHost } from "o/plugin-sdk/control-ui";
+import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
+import type { ControlUiHost } from "aurotrone/plugin-sdk/control-ui";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { sessionsPage } from "./workboard-page-sessions.test-support.ts";
 import { mountPage } from "./workboard-page.test-support.ts";
@@ -248,7 +248,7 @@ it("renders the people facet, rereads the selected view and restores it only for
 
 it("restores the destination board's saved people filter when boards change while identity is still loading", async () => {
   localStorage.setItem(
-    `o.workboard.sessions.people:${JSON.stringify(["gateway-one", "viewer", "sessions-b"])}`,
+    `aurotrone.workboard.sessions.people:${JSON.stringify(["gateway-one", "viewer", "sessions-b"])}`,
     "me",
   );
   const page = sessionsPage();

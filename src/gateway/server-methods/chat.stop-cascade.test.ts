@@ -35,7 +35,7 @@ import {
   replaceSessionEntrySync,
   waitForSessionTranscriptProjection,
 } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { registerRpcSource } from "../../sessions/session-controller.rpc-sources.js";
 import { handleChatSend } from "./chat-send-handler.js";
 import {
@@ -49,7 +49,7 @@ const fixture = useChatAbortRegistryFixture();
 
 function createGuardedStopFixture() {
   const storePath = path.join(fixture.stateDir, "shared.sqlite");
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: {
       ownership: "explicit",
       entries: { research: {}, ops: {} },
@@ -256,8 +256,8 @@ it.each(["replacement", "branch"] as const)(
         expect(events).toContainEqual(
           expect.objectContaining({
             message: expect.objectContaining({
-              oDisplayContent: [{ type: "text", text: "captured parent partial" }],
-              oAbort: expect.objectContaining({ origin: "stop-command", runId: "parent" }),
+              aurotroneDisplayContent: [{ type: "text", text: "captured parent partial" }],
+              aurotroneAbort: expect.objectContaining({ origin: "stop-command", runId: "parent" }),
             }),
           }),
         );
@@ -571,8 +571,8 @@ it.each([
         expect(events).toContainEqual(
           expect.objectContaining({
             message: expect.objectContaining({
-              oDisplayContent: [{ type: "text", text: "partial parent reply" }],
-              oAbort: expect.objectContaining({
+              aurotroneDisplayContent: [{ type: "text", text: "partial parent reply" }],
+              aurotroneAbort: expect.objectContaining({
                 aborted: true,
                 origin: "stop-command",
                 runId: "parent",

@@ -28,7 +28,7 @@ Context-engine selection, history preparation, and turn settlement remain
 Gateway-owned. Direct post-turn hooks run after the node's workspace results
 are accepted and before its placement claim is released.
 
-Provider plugins can contribute cache-aware guidance without replacing the O-owned prompt. A provider runtime can:
+Provider plugins can contribute cache-aware guidance without replacing the Aurotrone-owned prompt. A provider runtime can:
 
 - replace one of three named core sections: `interaction_style`, `tool_call_style`, `execution_bias`
 - inject a **stable prefix** above the prompt cache boundary
@@ -268,7 +268,7 @@ The runtime excerpt budget covers `memory_get`, live tool results, and post-comp
 
 ## Documentation
 
-The **Documentation** section points to local docs when available (`docs/` in a Git checkout or the bundled npm package docs), falling back to [https://docs.o.ai](https://docs.o.ai) otherwise. It also lists the Aurotrone source location: Git checkouts expose the local source root, package installs get the GitHub source URL with instructions to review source there when docs are incomplete or stale. It also tells the agent that a missing tool or failed call reflects the current session, not Aurotrone, and to check [`session_status`](/concepts/session-tool#status-and-orchestration-helpers) with `capabilities: true` and the docs index (`https://docs.o.ai/llms.txt`) before saying Aurotrone cannot do something. Each check is named only when the session can use it.
+The **Documentation** section points to local docs when available (`docs/` in a Git checkout or the bundled npm package docs), falling back to [https://docs.aurotrone.ai](https://docs.aurotrone.ai) otherwise. It also lists the Aurotrone source location: Git checkouts expose the local source root, package installs get the GitHub source URL with instructions to review source there when docs are incomplete or stale. It also tells the agent that a missing tool or failed call reflects the current session, not Aurotrone, and to check [`session_status`](/concepts/session-tool#status-and-orchestration-helpers) with `capabilities: true` and the docs index (`https://docs.aurotrone.ai/llms.txt`) before saying Aurotrone cannot do something. Each check is named only when the session can use it.
 
 Sandboxed runs receive local references only through their existing mounts, using paths inside the sandbox (such as `/workspace/docs` or `/agent/docs`). Host-only paths fall back to the public URLs; Aurotrone does not add mounts for documentation. When neither local docs nor a web tool is available, the prompt tells the model to acknowledge that it could not check the docs and mark recalled behavior as unverified.
 

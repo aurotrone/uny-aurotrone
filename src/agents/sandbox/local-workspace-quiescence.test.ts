@@ -433,12 +433,12 @@ it("fences a dedicated stream writer and requires settlement before retiring its
     receipt: { version: 1, target, attemptId, parentContainerId: id, containerId: childId },
   };
   mocks.custody.mockResolvedValue([record]);
-  mockEngine({ owned: id, [`o-stream-${attemptId}`]: childId }, () => {});
+  mockEngine({ owned: id, [`aurotrone-stream-${attemptId}`]: childId }, () => {});
   const persistCustody = vi.fn();
   const { resume, retire } = await quiesce({ persist: persistCustody });
   expect(persistCustody).toHaveBeenLastCalledWith([
     { name: entry.containerName, id },
-    { name: `o-stream-${attemptId}`, id: childId },
+    { name: `aurotrone-stream-${attemptId}`, id: childId },
   ]);
   expect(commands("pause")).toEqual([id, childId].map((runtimeId) => ["pause", runtimeId]));
   await expect(retire()).rejects.toThrow("Settle persistent streams");

@@ -5,9 +5,9 @@ import {
   writeConfigMachineStateInDatabase,
 } from "../state/config-machine-state-write.js";
 import { readConfigMachineState } from "../state/config-machine-state.js";
-import { withExistingOStateDatabaseReadOnly } from "../state/o-state-db-readonly.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
+import { withExistingAurotroneStateDatabaseReadOnly } from "../state/aurotrone-state-db-readonly.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
 import type {
   WorkerOperationHandlers,
   WorkerOperations,
@@ -26,7 +26,7 @@ export const telemetryOperations = {
     input: { endpoint: string; day: number },
     { open, stateOptions },
   ): string | null =>
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       ({ db }) => {
         const key = installationCountStateKey(input.endpoint);
         const row = readConfigMachineStateRowInDatabase(db, key);
@@ -47,9 +47,9 @@ export const telemetryOperations = {
     return state && isRecord(state) ? state : {};
   },
   "telemetry.countRecentSessions": (input: { sinceMs: number }, { stateOptions }) =>
-    withExistingOStateDatabaseReadOnly(({ db: database }) => {
+    withExistingAurotroneStateDatabaseReadOnly(({ db: database }) => {
       const db =
-        getNodeSqliteKysely<Pick<OStateKyselyDatabase, "session_state_events">>(database);
+        getNodeSqliteKysely<Pick<AurotroneStateKyselyDatabase, "session_state_events">>(database);
       const row = executeSqliteQueryTakeFirstSync(
         database,
         db
@@ -64,7 +64,7 @@ export const telemetryOperations = {
     input: { state: SuccessfulTelemetryState; updatedAtMs: number },
     { open, stateOptions },
   ) =>
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       ({ db: database }) => {
         const { state, updatedAtMs } = input;
         return updateConfigMachineStateInDatabase<SuccessfulTelemetryState>(

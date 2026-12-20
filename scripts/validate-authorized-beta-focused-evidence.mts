@@ -77,7 +77,7 @@ export type AuthorizedBetaFocusedProducerIdentity = {
 };
 
 export type AuthorizedBetaFocusedEvidence = {
-  schema: "o.authorized-beta-focused-evidence.v1";
+  schema: "aurotrone.authorized-beta-focused-evidence.v1";
   mode: "authorized-beta-focused-v1";
   policySha256: string;
   releaseTag: string;
@@ -109,7 +109,7 @@ export type AuthorizedBetaFocusedEvidence = {
 
 const SCRIPT_ROOT = dirname(fileURLToPath(import.meta.url));
 const POLICY_PATH = resolve(SCRIPT_ROOT, "authorized-beta-focused-policy.json");
-const REPOSITORY = "o/o";
+const REPOSITORY = "aurotrone/aurotrone";
 const PRODUCER_WORKFLOW = ".github/workflows/authorized-beta-focused-validation.yml";
 const SHA_PATTERN = /^[a-f0-9]{40}$/u;
 const POSITIVE_INTEGER_PATTERN = /^[1-9][0-9]*$/u;
@@ -532,7 +532,7 @@ function assertHistoricalAndFocusedEvidence(policy: AuthorizedBetaFocusedPolicy)
       conclusion: "failure",
       jobs: [
         [historical.ciFailedJobId, "check-lint"],
-        [historical.ciAggregateJobId, "o/ci-gate"],
+        [historical.ciAggregateJobId, "aurotrone/ci-gate"],
       ],
     },
     {
@@ -548,14 +548,14 @@ function assertHistoricalAndFocusedEvidence(policy: AuthorizedBetaFocusedPolicy)
     {
       runId: historical.releaseChecksRunId,
       name: `Aurotrone Release Checks ${historicalRunName}-release-checks`,
-      path: ".github/workflows/o-release-checks.yml",
+      path: ".github/workflows/aurotrone-release-checks.yml",
       conclusion: "success",
       jobs: [[historical.releaseChecksVerifierJobId, "Verify release checks"]],
     },
     {
       runId: historical.performanceRunId,
       name: `Aurotrone Performance ${historicalRunName}`,
-      path: ".github/workflows/o-performance.yml",
+      path: ".github/workflows/aurotrone-performance.yml",
       conclusion: "failure",
       jobs: [[historical.performanceFailedJobId, "Aurotrone source performance probes"]],
     },
@@ -775,7 +775,7 @@ export function validateAuthorizedBetaFocusedArtifactShape(
   expectedInventory: AuthorizedBetaFocusedEvidence["inventory"],
 ) {
   if (
-    evidence.schema !== "o.authorized-beta-focused-evidence.v1" ||
+    evidence.schema !== "aurotrone.authorized-beta-focused-evidence.v1" ||
     evidence.mode !== policy.mode ||
     evidence.policySha256 !== digestAuthorizedBetaFocusedPolicy(policy) ||
     evidence.releaseTag !== policy.releaseTag ||
@@ -829,7 +829,7 @@ async function main() {
   if (command === "create") {
     const inventory = await collectInventory(policy, candidateRoot);
     const evidence: AuthorizedBetaFocusedEvidence = {
-      schema: "o.authorized-beta-focused-evidence.v1",
+      schema: "aurotrone.authorized-beta-focused-evidence.v1",
       mode: "authorized-beta-focused-v1",
       policySha256: digestAuthorizedBetaFocusedPolicy(policy),
       releaseTag: policy.releaseTag,

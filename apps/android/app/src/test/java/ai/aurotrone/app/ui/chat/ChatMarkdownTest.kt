@@ -1,6 +1,6 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
-import ai.o.app.chat.CHAT_IMAGE_MAX_BASE64_CHARS
+import ai.aurotrone.app.chat.CHAT_IMAGE_MAX_BASE64_CHARS
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.font.FontStyle
@@ -364,14 +364,14 @@ class ChatMarkdownTest {
 
   @Test
   fun markdownLinksUseLabelTextAndDestinationUrl() {
-    val annotated = buildChatInlineMarkdown("Open [docs](https://docs.o.ai/help/testing) now")
+    val annotated = buildChatInlineMarkdown("Open [docs](https://docs.aurotrone.ai/help/testing) now")
 
     assertEquals("Open docs now", annotated.text)
     val links = annotated.getLinkAnnotations(0, annotated.length)
     assertEquals(1, links.size)
     assertEquals(5, links.single().start)
     assertEquals(9, links.single().end)
-    assertEquals("https://docs.o.ai/help/testing", (links.single().item as LinkAnnotation.Url).url)
+    assertEquals("https://docs.aurotrone.ai/help/testing", (links.single().item as LinkAnnotation.Url).url)
   }
 
   @Test

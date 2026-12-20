@@ -4,13 +4,13 @@ import { DatabaseSync } from "node:sqlite";
 import { expect, it } from "vitest";
 import { installSqliteFtsTokenizerMismatch } from "../infra/sqlite-index-corruption.test-support.js";
 import { migrateLegacyMediaPersistence } from "../infra/state-migrations.media-persistence.js";
-import { invalidateOAgentDatabaseIntegrityBeforeMutation } from "../state/o-agent-db-lease.js";
-import * as agentDb from "../state/o-agent-db.js";
+import { invalidateAurotroneAgentDatabaseIntegrityBeforeMutation } from "../state/aurotrone-agent-db-lease.js";
+import * as agentDb from "../state/aurotrone-agent-db.js";
 import {
   readPersistedQuarantineRow,
-  seedODatabaseQuarantine,
-} from "../state/o-quarantine-store.test-support.js";
-import { createODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
+  seedAurotroneDatabaseQuarantine,
+} from "../state/aurotrone-quarantine-store.test-support.js";
+import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
 import { runDoctorSessionSqlite } from "./doctor-session-sqlite.js";
 import { useDoctorSessionSqliteTestFixture } from "./doctor-session-sqlite.test-support.js";
 
@@ -20,8 +20,8 @@ it.each(["fix", "recover"])(
   "Doctor %s repairs FTS-only quarantine in place, preserving sessions and external content",
   async (mode) => {
     const { sqlitePath, store } = await createImportedStoreForCompaction();
-    await agentDb.closeOAgentDatabasesAsync();
-    invalidateOAgentDatabaseIntegrityBeforeMutation(sqlitePath);
+    await agentDb.closeAurotroneAgentDatabasesAsync();
+    invalidateAurotroneAgentDatabaseIntegrityBeforeMutation(sqlitePath);
     let transcriptRows: unknown[];
     {
       using db = new DatabaseSync(sqlitePath);
@@ -33,11 +33,11 @@ it.each(["fix", "recover"])(
     }
     installSqliteFtsTokenizerMismatch(sqlitePath, "session_transcript_fts");
     installSqliteFtsTokenizerMismatch(sqlitePath, "standing_intents_fts");
-    const open = () => agentDb.openOAgentDatabase({ agentId: "main", env: store.env });
-    const maintenance = createODatabaseMaintenanceScope({ sqliteIntegrityCheck: "full" });
-    expect(() => maintenance.run(open)).toThrow(/o doctor --fix/);
+    const open = () => agentDb.openAurotroneAgentDatabase({ agentId: "main", env: store.env });
+    const maintenance = createAurotroneDatabaseMaintenanceScope({ sqliteIntegrityCheck: "full" });
+    expect(() => maintenance.run(open)).toThrow(/aurotrone doctor --fix/);
     await maintenance.close();
-    seedODatabaseQuarantine({
+    seedAurotroneDatabaseQuarantine({
       env: store.env,
       kind: "agent",
       path: sqlitePath,

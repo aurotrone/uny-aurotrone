@@ -22,7 +22,7 @@ type CronActiveJobState = {
   emptyWaiters: Set<() => void>;
 };
 
-const CRON_ACTIVE_JOB_STATE_KEY = Symbol.for("o.cron.activeJobs");
+const CRON_ACTIVE_JOB_STATE_KEY = Symbol.for("aurotrone.cron.activeJobs");
 
 export function bindCronJobAdmittedRun(
   marker: CronActiveJobMarker | undefined,

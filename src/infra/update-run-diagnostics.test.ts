@@ -1,12 +1,12 @@
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { updateRunFixture } from "./update-run-fixture.test-support.js";
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
-afterEach(() => closeOStateDatabaseForTest());
+afterEach(() => closeAurotroneStateDatabaseForTest());
 function fixture(busyTimeoutMs?: number, trigger: "cli" | "api" = "cli") {
   const options = { env: { AUROTRONE_STATE_DIR: dirs.make("update-diagnostics-") }, busyTimeoutMs };
   return updateRunFixture(options, { trigger });
@@ -153,7 +153,7 @@ it("keeps recovery observations atomic across a busy write without revising the 
       }),
       warn,
     );
-  const writer = new DatabaseSync(resolveOStateSqlitePath(options.env));
+  const writer = new DatabaseSync(resolveAurotroneStateSqlitePath(options.env));
   try {
     writer.exec("BEGIN IMMEDIATE");
     recordPending();

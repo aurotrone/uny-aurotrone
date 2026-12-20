@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
 
 const fullValidationPath = ".github/workflows/full-release-validation.yml";
-const releaseChecksPath = ".github/workflows/o-release-checks.yml";
+const releaseChecksPath = ".github/workflows/aurotrone-release-checks.yml";
 
 type Step = { env?: Record<string, string>; name?: string; run?: string };
 type Workflow = { jobs?: Record<string, { steps?: Step[] }> };
@@ -64,8 +64,8 @@ describe("extended-stable Full Release Validation workflow", () => {
         `${targetRef} ${expectedSha}`,
         true,
       ],
-      ["release_checks", "release checks", "o-release-checks", expectedSha, true],
-      ["performance", "Aurotrone Performance", "o-performance", targetRef, false],
+      ["release_checks", "release checks", "aurotrone-release-checks", expectedSha, true],
+      ["performance", "Aurotrone Performance", "aurotrone-performance", targetRef, false],
     ] as const) {
       for (const phase of phased ? ["independent", "candidate"] : [""]) {
         const run = stepRun(

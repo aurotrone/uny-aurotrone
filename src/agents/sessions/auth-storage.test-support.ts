@@ -2,9 +2,9 @@ import fs from "node:fs/promises";
 import { vi } from "vitest";
 import type { OAuthProviderInterface } from "../../llm/utils/oauth/types.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { createOAuthRefreshCredential as createCredential } from "../auth-profiles/credential-fixtures.test-support.js";
 import { loadPersistedAuthProfileStore } from "../auth-profiles/persisted.js";
 import { writePersistedAuthProfileStoreRaw } from "../auth-profiles/sqlite.js";
@@ -19,10 +19,10 @@ export const stored = (agentDir: string, profileId: string) =>
   loadPersistedAuthProfileStore(agentDir)?.profiles[profileId];
 
 export function withAgent(
-  action: (agentDir: string, state: OTestState) => Promise<void>,
+  action: (agentDir: string, state: AurotroneTestState) => Promise<void>,
   agentId = "main",
 ) {
-  return withOTestState({ layout: "state-only", prefix: "auth-refresh-" }, async (state) => {
+  return withAurotroneTestState({ layout: "state-only", prefix: "auth-refresh-" }, async (state) => {
     const agentDir = state.agentDir(agentId);
     await fs.mkdir(agentDir, { recursive: true });
     await action(agentDir, state);

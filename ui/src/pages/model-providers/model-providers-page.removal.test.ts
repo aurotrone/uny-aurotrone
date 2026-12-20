@@ -80,14 +80,14 @@ async function removalHarness(apiKey: unknown = "__AUROTRONE_REDACTED__", withAc
     },
   );
   const restoreDialogs = installDialogPolyfill();
-  const toast = document.body.appendChild(document.createElement("o-toast-host"));
+  const toast = document.body.appendChild(document.createElement("aurotrone-toast-host"));
   const page = appendPage(harness.context);
   await waitForSolid(() => expect(harness.runtimeConfig.state.configSnapshot?.hash).toBe("before"));
   const row = await expandProvider(page, "openai");
   async function confirm() {
     row.querySelector<HTMLButtonElement>(".provider-row__remove")!.click();
     await waitForSolid(() =>
-      expect(document.body.querySelector("o-modal-actions button.danger")).not.toBeNull(),
+      expect(document.body.querySelector("aurotrone-modal-actions button.danger")).not.toBeNull(),
     );
     const { modal } = await getRenderedModalDialog(document.body);
     const copy = modal.textContent ?? "";

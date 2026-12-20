@@ -1,11 +1,11 @@
 import { resolveCompactionTimeoutMs } from "../../agents/embedded-agent-runner/compaction-safety-timeout.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { ReplyOperation } from "../../sessions/session-controller.js";
 import { SESSION_WATCHDOG_MAINTENANCE_GRACE_MS } from "../../sessions/session-controller.watchdog-state.js";
 import { formatCompactionModelRef } from "./compaction-notice.js";
 
 export function startMemoryFlushStallGuard(
-  { cfg, replyOperation }: { cfg: OConfig; replyOperation?: ReplyOperation },
+  { cfg, replyOperation }: { cfg: AurotroneConfig; replyOperation?: ReplyOperation },
   model: { provider?: string; model?: string },
   abortSignal: AbortSignal | undefined,
 ) {

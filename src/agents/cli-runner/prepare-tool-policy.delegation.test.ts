@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { intersectSessionEventToolsAllow } from "../../auto-reply/reply/session-event-target.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { exactToolGrant, type ToolGrant } from "../../shared/tool-grant.js";
 import { createClaudeMcpCliBackend } from "../cli-backends.test-support.js";
 import { cliRuntimeExecutionMetadata } from "../cli-runtime-execution.js";
@@ -15,8 +15,8 @@ type Input = Parameters<typeof resolveCliRuntimeToolPolicy>[0];
 type Tools = RunCliAgentParams["cliToolAvailability"];
 type Overrides = Partial<Omit<Input, "params">> & { params?: Partial<RunCliAgentParams> };
 const session = { sessionId: "coding", updatedAt: 1 };
-const emptyTools = { native: [], Aurotrone: [] };
-const nativeSelection = { native: ["Read"], Aurotrone: [] };
+const emptyTools = { native: [], openAuro: [] };
+const nativeSelection = { native: ["Read"], openAuro: [] };
 const base: Input = {
   params: {
     sessionId: "coding",
@@ -99,12 +99,12 @@ it.each<Overrides>([
 it("preserves an exact tool cap when replacing native tools", async () => {
   const request = makeInput(
     {
-      params: { cliToolAvailability: { native: ["Read"], Aurotrone: ["message"] } },
+      params: { cliToolAvailability: { native: ["Read"], openAuro: ["message"] } },
       projectNativeToolAuthority: () => ["read"],
     },
     workspace,
   );
-  await expectPolicy(request, { native: [], Aurotrone: ["message", "read"] });
+  await expectPolicy(request, { native: [], openAuro: ["message", "read"] });
 });
 
 it("keeps backend-enforced tool-free questions independent of the file tool policy", async () => {
@@ -144,7 +144,7 @@ const completion: Partial<RunCliAgentParams> = {
   },
 };
 it("keeps observed MCP names literal on completion instead of expanding write or adding native tools", async () => {
-  const Aurotrone = ["write", "project_lookup", "sessions_spawn"];
+  const openAuro = ["write", "project_lookup", "sessions_spawn"];
   const systemPromptReport = buildSystemPromptReport({
     source: "run",
     generatedAt: 1,
@@ -152,7 +152,7 @@ it("keeps observed MCP names literal on completion instead of expanding write or
     systemPrompt: "",
     skillsPrompt: "",
     injectedWorkspaceFiles: [],
-    tools: [...Aurotrone, "newly_listed"].map((name) => ({ name, parameters: { type: "object" } })),
+    tools: [...openAuro, "newly_listed"].map((name) => ({ name, parameters: { type: "object" } })),
   });
   const { params, runtimeToolsAllowPolicy } = await resolveCliRuntimeToolPolicy(
     makeInput({
@@ -160,12 +160,12 @@ it("keeps observed MCP names literal on completion instead of expanding write or
         ...completion,
         sessionEntry: { ...session, systemPromptReport },
         cliMcpStartup: { digest: "native", schemaHash: "source", implicit: true },
-        cliToolAvailability: { native: [], Aurotrone },
+        cliToolAvailability: { native: [], openAuro },
       },
       resolveManagedNativeTools: () => ["Shell"],
     }),
   );
-  expect(params.cliToolAvailability).toEqual({ native: [], Aurotrone });
+  expect(params.cliToolAvailability).toEqual({ native: [], openAuro });
   expect(runtimeToolsAllowPolicy).toBeUndefined();
   const { mcpGrant } = prepareCliMcpGrant(params, {
     context: { sessionKey: "agent:coder:dashboard:coding", senderIsOwner: false },
@@ -175,7 +175,7 @@ it("keeps observed MCP names literal on completion instead of expanding write or
     nativeAuthorityAllowed: false,
     projectNativeToolAuthority: undefined,
   });
-  expect(mcpGrant?.context.toolsAllow).toEqual(Aurotrone);
+  expect(mcpGrant?.context.toolsAllow).toEqual(openAuro);
 });
 function withManagedNative(overrides: Overrides, defaults = ordinary): Input {
   return makeInput(
@@ -194,7 +194,7 @@ it.each([
 ])(
   "keeps the operator's managed native tools on ordinary and completion turns: %j",
   async (overrides) => {
-    await expectPolicy(withManagedNative(overrides), { native: managedNative, Aurotrone: [] }, [
+    await expectPolicy(withManagedNative(overrides), { native: managedNative, openAuro: [] }, [
       "*",
     ]);
     const result = await resolveCliRuntimeToolPolicy(withManagedNative(overrides));
@@ -247,12 +247,12 @@ it("offers a CLI run only the names of an exact cap", async () => {
       await resolveCliRuntimeToolPolicy(
         makeInput({ params: { sessionEntry: undefined, toolsAllow } }),
       )
-    ).params.cliToolAvailability?.Aurotrone;
+    ).params.cliToolAvailability?.openAuro;
   expect(await offered(["write"])).toEqual(["write", "apply_patch"]);
   expect(await offered(exactToolGrant(["write"]))).toEqual(["write"]);
 });
 
-const sandboxConfig: OConfig = {
+const sandboxConfig: AurotroneConfig = {
   agents: { defaults: { sandbox: { mode: "all" } } },
   tools: { sandbox: { tools: { alsoAllow: ["group:web"] } } },
 };
@@ -339,7 +339,7 @@ it.each([
       makeInput(
         {
           backendId: id,
-          params: { cliToolAvailability: { native: [...nativeTools], Aurotrone: [] } },
+          params: { cliToolAvailability: { native: [...nativeTools], openAuro: [] } },
         },
         ordinary,
       ),

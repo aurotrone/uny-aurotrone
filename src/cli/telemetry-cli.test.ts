@@ -1,6 +1,6 @@
 import { Command, CommanderError } from "commander";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { registerTelemetryCli } from "./telemetry-cli.js";
 
@@ -31,11 +31,11 @@ vi.mock("../infra/telemetry.js", () => ({
 }));
 vi.mock("../runtime.js", () => ({ defaultRuntime: mocks.defaultRuntime }));
 
-const config: OConfig = {
+const config: AurotroneConfig = {
   telemetry: { enabled: true, consentedAt: "2026-08-23T00:00:00.000Z" },
 };
-const endpoint = "https://telemetry.o.ai/api/latest-version";
-const userAgent = "o/2026.8.2 (darwin; node/26.0.1; arm64; gateway)";
+const endpoint = "https://telemetry.aurotrone.ai/api/latest-version";
+const userAgent = "aurotrone/2026.8.2 (darwin; node/26.0.1; arm64; gateway)";
 const enabledStatus = {
   enabled: true,
   reason: "enabled" as const,
@@ -99,7 +99,7 @@ describe("telemetry cli", () => {
     );
     expect(mocks.runtimeLogs).toContain("Last ping: 2026-08-22T12:00:00.000Z");
     expect(mocks.runtimeLogs).toContain(
-      "Request: POST https://telemetry.o.ai/api/latest-version",
+      "Request: POST https://telemetry.aurotrone.ai/api/latest-version",
     );
   });
 
@@ -217,13 +217,13 @@ describe("telemetry cli", () => {
   ])(
     "records operator consent when turning feature statistics $command",
     async ({ command, enabled }) => {
-      const originalConfig: OConfig = {
+      const originalConfig: AurotroneConfig = {
         update: { checkOnStart: false },
         telemetry: { enabled: !enabled, consentedAt: "2025-01-01T00:00:00.000Z" },
       };
       mocks.transformConfigFileWithRetry.mockImplementationOnce(
         async (options: {
-          transform: (current: OConfig) => { nextConfig: OConfig };
+          transform: (current: AurotroneConfig) => { nextConfig: AurotroneConfig };
         }) => options.transform(originalConfig),
       );
 

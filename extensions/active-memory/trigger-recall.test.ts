@@ -1,4 +1,4 @@
-import type { MemoryCallerContext, MemorySearchHit } from "o/plugin-sdk/memory-host-search";
+import type { MemoryCallerContext, MemorySearchHit } from "aurotrone/plugin-sdk/memory-host-search";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   buildTriggerRecallContext,
@@ -17,7 +17,7 @@ const hoisted = vi.hoisted(() => ({
   managerSearch: vi.fn(),
   listTriggerCandidates: vi.fn(),
 }));
-vi.mock("o/plugin-sdk/memory-host-search", () => ({
+vi.mock("aurotrone/plugin-sdk/memory-host-search", () => ({
   getActiveMemoryProvider: (...args: unknown[]) => hoisted.open(...args),
   getActiveMemorySearchManager: (...args: unknown[]) => hoisted.getManager(...args),
 }));
@@ -511,6 +511,7 @@ describe("active-memory legacy trigger recall", () => {
       sources: ["memory"],
       signal: undefined,
       lexicalOnly: true,
+      purpose: "trigger-recall",
       activeProjectKeys: ["alpha"],
     });
     expect(hoisted.listTriggerCandidates).toHaveBeenCalledWith({ activeProjectKeys: ["alpha"] });

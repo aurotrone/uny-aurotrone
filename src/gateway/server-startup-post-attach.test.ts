@@ -12,7 +12,7 @@ import {
   withinTest,
   nextEventLoopTurn,
 } from "../../test/helpers/promise.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginHookGatewayContext } from "../plugins/hook-gateway.types.js";
 import type { PluginHookHandlerMap } from "../plugins/hook-types.js";
 import { createMockPluginRegistry } from "../plugins/hooks.test-fixtures.js";
@@ -37,12 +37,12 @@ import {
 } from "../process/gateway-work-admission.js";
 import { AsyncWorkScope, getAsyncWorkSignal } from "../shared/async-work-scope.js";
 import { createDeferredWorkTracker } from "../shared/async-work-scope.test-support.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { GatewayConnectionWork } from "./server-connection-work.js";
 import { createGatewayPluginRuntimeGeneration } from "./server-plugin-runtime-generation.js";
 import { registerGatewayStartupAdmissionTests } from "./server-startup-admission.test-support.js";
@@ -82,7 +82,7 @@ const publishedGatewayLifetimeSidecars = new Set<SidecarHandle>();
 const publishedPostReadySidecars = new Set<SidecarHandle>();
 const transferredSidecars = new Set<SidecarHandle>();
 const startupModuleRestorers: Array<() => void> = [];
-let testState: OTestState;
+let testState: AurotroneTestState;
 let fixtureStartupWork: AsyncWorkScope;
 
 function adoptSidecars(target: Set<SidecarHandle>, sidecars: ReadonlyArray<SidecarHandle>): void {
@@ -192,7 +192,7 @@ async function cleanupGatewayTestState(): Promise<void> {
   transferredSidecars.clear();
   await cleanup(() => fixtureStartupWork?.drain());
   await cleanup(() => resetGatewayWorkAdmission());
-  await cleanup(() => closeOStateDatabaseForTest());
+  await cleanup(() => closeAurotroneStateDatabaseForTest());
   await cleanup(() => {
     vi.useRealTimers();
   });
@@ -267,8 +267,8 @@ describe("startGatewayPostAttachRuntime", () => {
     vi.spyOn(process, "platform", "get").mockReturnValue("linux");
     resetGatewayWorkAdmission();
     fixtureStartupWork = new AsyncWorkScope();
-    closeOStateDatabaseForTest();
-    testState = await createOTestState({ label: "gateway-post-attach" });
+    closeAurotroneStateDatabaseForTest();
+    testState = await createAurotroneTestState({ label: "gateway-post-attach" });
     vi.stubEnv("AUROTRONE_SKIP_CHANNELS", "0");
     vi.stubEnv("AUROTRONE_SKIP_PROVIDERS", "0");
     hoisted.startPluginServices.mockReset();
@@ -497,7 +497,7 @@ describe("startGatewayPostAttachRuntime", () => {
       hooks: { internal: { enabled: false } },
       ui: { theme: "dark" },
     } as never;
-    const publishedConfigs: OConfig[] = [];
+    const publishedConfigs: AurotroneConfig[] = [];
     hoisted.refreshPreparedModelRuntimeSnapshots.mockImplementationOnce(async (getConfig) => {
       publishedConfigs.push(typeof getConfig === "function" ? await getConfig() : getConfig);
     });
@@ -1435,7 +1435,7 @@ describe("startGatewayPostAttachRuntime", () => {
         events.push("cleanup");
       }),
     };
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       hooks: {
         enabled: true,
         internal: { enabled: false },

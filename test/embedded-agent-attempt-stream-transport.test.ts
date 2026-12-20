@@ -671,7 +671,7 @@ describe("prepareEmbeddedAttemptTransport", () => {
   });
 
   it("materializes native video from the prepared session agent workspace", async () => {
-    const workspaceDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-transport-video-"));
+    const workspaceDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-transport-video-"));
     const videoPath = path.join(workspaceDir, "history.mp4");
     await fs.writeFile(videoPath, MP4);
     const { input, session, model, getProviderOptions } = createMediaTransportFixture(

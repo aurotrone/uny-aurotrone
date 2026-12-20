@@ -8,15 +8,15 @@ import { consumePendingToolMediaIntoReply } from "../../agents/embedded-agent-su
 import { parseReplyDirectives } from "../../auto-reply/reply/reply-directives.js";
 import { createReplyMediaPathNormalizer } from "../../auto-reply/reply/reply-media-paths.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createStructuredOutboundPayloadPlan } from "../../infra/outbound/payloads.js";
 import { getAgentScopedMediaLocalRoots } from "../../media/local-roots.js";
 import { saveMediaBuffer } from "../../media/store.js";
 import { drainGlobalSingletonLifecycleState } from "../../shared/global-singleton.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { createManagedOutgoingMediaBlocks as createManagedOutgoingImageBlocks } from "../managed-image-attachments.js";
 import {
   buildAssistantReplyContent as buildReplyContent,
@@ -40,12 +40,12 @@ type ReplyMediaPayloads = Parameters<
 >[0]["payloads"];
 type ReplyMediaPayload = ReplyMediaPayloads[number];
 
-let testState: OTestState;
+let testState: AurotroneTestState;
 
 beforeEach(async () => {
-  testState = await createOTestState({
+  testState = await createAurotroneTestState({
     layout: "state-only",
-    prefix: "o-webchat-reply-media-",
+    prefix: "aurotrone-webchat-reply-media-",
   });
 });
 
@@ -58,7 +58,7 @@ function createMediaTestContext() {
   const stateDir = testState.stateDir;
   const agentDir = path.join(stateDir, "agents", "main", "agent");
   const workspaceDir = path.join(stateDir, "workspace");
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     tools: { allow: ["read"] },
     agents: { entries: { main: { agentDir, workspace: workspaceDir } } },
   };
@@ -78,7 +78,7 @@ async function createAudioFile(audioPath: string): Promise<void> {
 
 const dataImageUrl = `data:image/png;base64,${PNG_BYTES.toString("base64")}`;
 
-async function normalizeReplyMedia(cfg: OConfig, payloads: ReplyMediaPayloads) {
+async function normalizeReplyMedia(cfg: AurotroneConfig, payloads: ReplyMediaPayloads) {
   const scope = await captureWebchatReplyMediaScope({
     cfg,
     sessionKey: TEST_SESSION_KEY,

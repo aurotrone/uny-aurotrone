@@ -1,10 +1,10 @@
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { resolveProviderInstallCatalogEntries } from "../../../plugins/provider-install-catalog.js";
 import { collectConfiguredOfficialProviderPluginIds } from "./configured-provider-plugin-ids.js";
 import { collectConfiguredProviderSelectionIds } from "./configured-provider-selection-ids.js";
 
 export function collectConfiguredProviderPluginIds(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
 }): string[] {
   const selectedProviderIds = collectConfiguredProviderSelectionIds(params.cfg);

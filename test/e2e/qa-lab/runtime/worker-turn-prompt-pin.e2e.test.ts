@@ -1,7 +1,7 @@
 import path from "node:path";
 import { expect, it } from "vitest";
 import { createQaGatewayChild } from "../../../../extensions/qa-lab/api.js";
-import type { OConfig } from "../../../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
 import { loadOrCreateDeviceIdentity } from "../../../../src/infra/device-identity.js";
 import { stopQaGatewayFixture } from "../../../helpers/qa-gateway-cleanup.js";
 import { runQaGatewayTestFixture } from "../../../helpers/qa-gateway-test-lifetime.js";
@@ -81,7 +81,7 @@ it.skipIf(process.platform === "win32")(
         const identity = loadOrCreateDeviceIdentity({
           env: { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "node-state") },
         });
-        const config: OConfig = {
+        const config: AurotroneConfig = {
           models: {
             providers: {
               [providerId!]: {

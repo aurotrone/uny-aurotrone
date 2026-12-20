@@ -4,7 +4,7 @@ import type {
 } from "../../../packages/gateway-protocol/src/schema/skill-library.js";
 import { executeSqliteQuerySync } from "../../infra/kysely-sync.js";
 import type { EngineConnection } from "../../infra/sql-connection.js";
-import { tableExists } from "../../state/o-state-db-schema-helpers.js";
+import { tableExists } from "../../state/aurotrone-state-db-schema-helpers.js";
 import { selectHasMultipleSessionSharingIdentities } from "../../state/user-profile-identity.read.js";
 import { SkillLibraryError } from "../skill-library-error.js";
 import type { SkillLibraryWorkerAuthority } from "./read.contract.js";

@@ -8,13 +8,13 @@ import {
 } from "../flows/doctor-health-contributions.test-support.js";
 import { listDirectoryTreeStrict } from "../infra/directory-walk.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
-import { registerOAgentDatabase } from "../state/o-agent-db-registry.js";
+import { registerAurotroneAgentDatabase } from "../state/aurotrone-agent-db-registry.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 
 const notes = vi.hoisted(() => vi.fn());
 vi.mock("../../packages/terminal-core/src/note.js", () => ({ note: notes }));
@@ -34,13 +34,13 @@ it.each([
 ])(
   "reports $autoVacuum database bloat off the host without changing stored artifacts",
   async ({ autoVacuum, remedy }) => {
-    await withOTestState({ label: "doctor-bloat-worker" }, async (state) => {
+    await withAurotroneTestState({ label: "doctor-bloat-worker" }, async (state) => {
       const contributions = resolveDoctorHealthContributions().filter(
         ({ id }) => id === "doctor:db-bloat",
       );
       expect(contributions).toHaveLength(1);
       const context = createDoctorHealthFlowContext({ env: state.env });
-      openOStateDatabase({ env: state.env });
+      openAurotroneStateDatabase({ env: state.env });
       notes.mockClear();
       await runDoctorHealthContributionList(context, contributions);
       expect(notes).not.toHaveBeenCalled();
@@ -54,7 +54,7 @@ it.each([
       } finally {
         database.close();
       }
-      registerOAgentDatabase({ agentId: "bloat", path: databasePath, env: state.env });
+      registerAurotroneAgentDatabase({ agentId: "bloat", path: databasePath, env: state.env });
       const snapshot = async () => {
         const files = (await listDirectoryTreeStrict(state.stateDir))
           .map((walkEntry) => walkEntry.relativePath)
@@ -88,7 +88,7 @@ it.each([
         expect(await snapshot()).toEqual(before);
       } finally {
         sql.restore();
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
       }
     });
   },

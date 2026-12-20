@@ -142,7 +142,7 @@ async function withControlUi(
   overrides: ServerFixture["overrides"],
   run: (probe: ReturnType<typeof probeClient>) => Promise<void>,
 ) {
-  const root = await fs.mkdtemp(nodePath.join(os.tmpdir(), "o-http-routing-"));
+  const root = await fs.mkdtemp(nodePath.join(os.tmpdir(), "aurotrone-http-routing-"));
   try {
     await fs.writeFile(nodePath.join(root, "index.html"), "<html>spa fallback</html>\n");
     await withProbeServer(
@@ -267,9 +267,9 @@ it.each(
 );
 
 it.each([
-  ["disabled shell", false, "/__o__/mcp-app"],
-  ["disabled view", false, "/__o__/mcp-app/view"],
-  ["enabled malformed child", true, "/__o__/mcp-app/other"],
+  ["disabled shell", false, "/__aurotrone__/mcp-app"],
+  ["disabled view", false, "/__aurotrone__/mcp-app/view"],
+  ["enabled malformed child", true, "/__aurotrone__/mcp-app/other"],
 ] as const)("returns 404 for the %s instead of Control UI HTML", async (_name, enabled, path) => {
   await withControlUi(
     {
@@ -375,7 +375,7 @@ describe("gateway probe endpoints", () => {
 
         for (const [path, method] of [
           ["/v1/chat/completions", "POST"],
-          ["/__o__/board/agent%3Amain%3Amain/status/index.html?bt=garbage", "GET"],
+          ["/__aurotrone__/board/agent%3Amain%3Amain/status/index.html?bt=garbage", "GET"],
         ] as const) {
           await probe.json({ path, method }, 503, {
             error: {
@@ -677,7 +677,7 @@ describe("gateway probe endpoints", () => {
       getStartupPending: () => startupPending,
       getGatewayDraining: () => gatewayDraining,
     });
-    const optIn = { "x-o-startup-boot-id": "1" };
+    const optIn = { "x-aurotrone-startup-boot-id": "1" };
     await withProbeServer(
       {
         getStartup: () => ({ ...getStartup(), uptimeMs: 1_000 }),
@@ -720,7 +720,7 @@ describe("gateway probe endpoints", () => {
         for (const overrides of [
           { path: "/startup" },
           { path: "/startupz?probe=1" },
-          { headers: { "x-o-startup-boot-id": "0" } },
+          { headers: { "x-aurotrone-startup-boot-id": "0" } },
           { headers: { ...optIn, origin: "https://gateway.example.test" } },
           { headers: { ...optIn, cookie: "fixture=1" } },
           { headers: { ...optIn, "cf-access-jwt-assertion": "test-assertion" } },

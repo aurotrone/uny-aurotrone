@@ -1,12 +1,12 @@
 import childProcess from "node:child_process";
 import { EventEmitter } from "node:events";
 import { PassThrough } from "node:stream";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   createTestPluginApi,
   createTestPluginServiceScheduler,
-} from "o/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeMock } from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ErrorCodes } from "../../../packages/gateway-protocol/src/index.js";
 import {
@@ -42,7 +42,7 @@ import {
 } from "./session-catalog.test-helpers.js";
 
 const { default: sessionSharePlugin } = await loadBundledPluginFacade<{
-  default: { register: (api: OPluginApi) => void };
+  default: { register: (api: AurotronePluginApi) => void };
 }>({ pluginId: "session-share", artifactBasename: "index.js" });
 
 function useCatalogs(...catalogs: ReturnType<typeof provider>[]) {
@@ -591,7 +591,7 @@ it("keeps a delayed source off the catalog RPC path", async () => {
           {
             nodeId: "source",
             connected,
-            commands: ["o.sessions.list.v1", "o.sessions.read.v1"],
+            commands: ["aurotrone.sessions.list.v1", "aurotrone.sessions.read.v1"],
           },
         ],
       }),
@@ -601,7 +601,7 @@ it("keeps a delayed source off the catalog RPC path", async () => {
     },
   });
   const services: Array<
-    Extract<Parameters<OPluginApi["registerService"]>[0], { apiVersion: 2 }>
+    Extract<Parameters<AurotronePluginApi["registerService"]>[0], { apiVersion: 2 }>
   > = [];
   const api = createTestPluginApi({
     runtime,

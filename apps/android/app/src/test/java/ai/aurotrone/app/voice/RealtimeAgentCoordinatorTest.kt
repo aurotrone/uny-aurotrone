@@ -1,4 +1,4 @@
-package ai.o.app.voice
+package ai.aurotrone.app.voice
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -192,7 +192,7 @@ class RealtimeAgentCoordinatorTest {
 
       val consult = calls.single { it.method == "talk.client.toolCall" }
       assertEquals(15_000L, consult.timeoutMs)
-      assertTrue(consult.params.contains("\"name\":\"o_agent_consult\""))
+      assertTrue(consult.params.contains("\"name\":\"aurotrone_agent_consult\""))
       val result = calls.single { it.method == "talk.session.submitToolResult" }
       assertTrue(result.params.contains("\"sessionId\":\"relay-1\""))
       assertTrue(result.params.contains("\"callId\":\"call-1\""))
@@ -239,7 +239,7 @@ class RealtimeAgentCoordinatorTest {
 
       coordinator.handleToolCall(
         callId = "control-1",
-        name = "o_agent_control",
+        name = "aurotrone_agent_control",
         args = Json.parseToJsonElement("""{"text":"stop","mode":"cancel"}"""),
         forced = false,
       )
@@ -800,7 +800,7 @@ class RealtimeAgentCoordinatorTest {
   private fun RealtimeAgentCoordinator.consult(
     callId: String,
     forced: Boolean = false,
-  ): Boolean = handleToolCall(callId, "o_agent_consult", null, forced)
+  ): Boolean = handleToolCall(callId, "aurotrone_agent_consult", null, forced)
 
   private fun RealtimeAgentCoordinator.complete(
     sessionKey: String?,

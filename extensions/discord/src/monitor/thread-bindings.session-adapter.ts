@@ -1,6 +1,6 @@
-import { normalizeAccountId } from "o/plugin-sdk/routing";
-import type { OConfig } from "o/plugin-sdk/runtime-config-snapshot";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import { normalizeAccountId } from "aurotrone/plugin-sdk/routing";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   createAccountScopedBindingAdapterV2,
   projectThreadBindingRecord,
@@ -10,7 +10,7 @@ import {
   warnPluginSdkDeprecation,
   type SessionBindingAdapterV2,
   type SessionBindingRecord,
-} from "o/plugin-sdk/thread-bindings-session-runtime";
+} from "aurotrone/plugin-sdk/thread-bindings-session-runtime";
 import {
   normalizeDiscordBindingChannelId,
   resolveChannelIdForBinding,
@@ -31,7 +31,7 @@ export function createThreadBindingSessionAdapter(params: {
   accountId: string;
   manager: ThreadBindingManager;
   defaults: { idleTimeoutMs: number; maxAgeMs: number };
-  resolveCurrentCfg: () => OConfig;
+  resolveCurrentCfg: () => AurotroneConfig;
   resolveCurrentToken: () => string | undefined;
   assertCurrent: () => void;
 }): SessionBindingAdapterV2 {

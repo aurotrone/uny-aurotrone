@@ -21,7 +21,7 @@ import {
 import "./control-ui-contributions.solid.tsx";
 
 const pluginView = (host: HTMLElement) =>
-  host.querySelector<HTMLElementTagNameMap["o-plugin-view"]>("o-plugin-view")!;
+  host.querySelector<HTMLElementTagNameMap["aurotrone-plugin-view"]>("aurotrone-plugin-view")!;
 
 function mountSurface(
   initial?: ControlUiReplacement<"workspace" | "composer">,
@@ -107,7 +107,7 @@ function mountSurface(
 function mountView(initial: ControlUiReplacement<"workspace" | "composer">) {
   const runtime = createRuntime(initial);
   const provider = createApplicationContextProvider(runtime.context);
-  const view = document.createElement("o-plugin-view");
+  const view = document.createElement("aurotrone-plugin-view");
   view.surface = initial.surface;
   view.props = { sessionKey: "main", agentId: "main", routeId: "chat" };
   provider.append(view);
@@ -126,7 +126,7 @@ describe("native UI built-in delegation", () => {
         container.textContent = "Synthetic workspace";
         return { update: (context) => updates.push(context) };
       });
-      let view: HTMLElementTagNameMap["o-plugin-view"];
+      let view: HTMLElementTagNameMap["aurotrone-plugin-view"];
       let refresh: () => void;
       let cleanup: () => void;
       if (mode === "native") {
@@ -457,7 +457,7 @@ describe("native UI built-in delegation", () => {
     expect(link.isConnected).toBe(false);
 
     select();
-    await vi.waitFor(() => expect(host.querySelector("o-plugin-view")).toBeNull());
+    await vi.waitFor(() => expect(host.querySelector("aurotrone-plugin-view")).toBeNull());
     await retired.updateComplete;
     expect(host.querySelector("nav")).toBe(state.navigation);
     expect(link.isConnected).toBe(true);

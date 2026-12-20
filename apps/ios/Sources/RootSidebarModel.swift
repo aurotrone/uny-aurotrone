@@ -1,20 +1,20 @@
 import Foundation
 import Observation
-import OChatUI
-import OKit
-import OProtocol
+import AurotroneChatUI
+import AurotroneKit
+import AurotroneProtocol
 
 struct ChatSessionRosterSnapshot: Sendable {
     private static let maximumPageCount = 50
     fileprivate static let maximumSessionCount = 10000
 
-    let sessions: [OChatSessionEntry]
+    let sessions: [AurotroneChatSessionEntry]
     let isCached: Bool
     let totalCount: Int?
     let isComplete: Bool
 
     init(
-        sessions: [OChatSessionEntry],
+        sessions: [AurotroneChatSessionEntry],
         isCached: Bool,
         totalCount: Int? = nil,
         isComplete: Bool = true)
@@ -37,9 +37,9 @@ struct ChatSessionRosterSnapshot: Sendable {
 
     @MainActor
     static func collect(
-        fetchPage: @MainActor (Int) async throws -> OChatSessionsListResponse) async throws -> Self
+        fetchPage: @MainActor (Int) async throws -> AurotroneChatSessionsListResponse) async throws -> Self
     {
-        var sessions: [OChatSessionEntry] = []
+        var sessions: [AurotroneChatSessionEntry] = []
         var rowIndices: [String: Int] = [:]
         var totalCount: Int?
         var offset = 0
@@ -53,7 +53,7 @@ struct ChatSessionRosterSnapshot: Sendable {
                 return Self(sessions: sessions, isCached: false, totalCount: totalCount, isComplete: false)
             }
             pageCount += 1
-            let response: OChatSessionsListResponse
+            let response: AurotroneChatSessionsListResponse
             do {
                 response = try await fetchPage(offset)
             } catch is CancellationError {
@@ -105,9 +105,9 @@ extension NodeAppModel {
         limit: Int,
         offset: Int = 0,
         search: String? = nil,
-        archived: Bool = false) async throws -> OChatSessionsListResponse
+        archived: Bool = false) async throws -> AurotroneChatSessionsListResponse
     {
-        let base = OChatGatewayRequests.sessionsList(
+        let base = AurotroneChatGatewayRequests.sessionsList(
             limit: limit,
             search: search,
             archived: archived,
@@ -117,15 +117,15 @@ extension NodeAppModel {
         var params = base.params
         params["includeDerivedTitles"] = AnyCodable(true)
         if limit > 1 { params["ifRowsRevision"] = AnyCodable("") }
-        func requestPage(_ params: [String: AnyCodable]) async throws -> OChatSessionsListResponse {
+        func requestPage(_ params: [String: AnyCodable]) async throws -> AurotroneChatSessionsListResponse {
             try await self.operatorSession.request(
                 method: base.method,
                 params: params,
                 timeoutMs: base.timeoutMs,
                 ifCurrentRoute: route,
-                as: OChatSessionsListResponse.self)
+                as: AurotroneChatSessionsListResponse.self)
         }
-        let response: Result<OChatSessionsListResponse, Error>
+        let response: Result<AurotroneChatSessionsListResponse, Error>
         do {
             do {
                 response = try await .success(requestPage(params))
@@ -224,7 +224,7 @@ final class RootSidebarModel {
 
     @ObservationIgnored lazy var familyExpansion = SidebarFamilyExpansion()
 
-    private(set) var sessions: [OChatSessionEntry] = [] {
+    private(set) var sessions: [AurotroneChatSessionEntry] = [] {
         didSet {
             self.resolvedSessionKeys = [:]
             self.cachedSessionsByKey = nil
@@ -237,9 +237,9 @@ final class RootSidebarModel {
     /// The app model that publishes this roster to the share sheet.
     @ObservationIgnored private weak var shareDestinationsOwner: NodeAppModel?
 
-    @ObservationIgnored private var cachedSessionsByKey: [String: OChatSessionEntry]?
+    @ObservationIgnored private var cachedSessionsByKey: [String: AurotroneChatSessionEntry]?
 
-    var sessionsByKey: [String: OChatSessionEntry] {
+    var sessionsByKey: [String: AurotroneChatSessionEntry] {
         let rows = self.sessions
         if let cachedSessionsByKey { return cachedSessionsByKey }
         let byKey = Dictionary(rows.lazy.map { ($0.key, $0) }, uniquingKeysWith: { first, _ in first })
@@ -247,12 +247,12 @@ final class RootSidebarModel {
         return byKey
     }
 
-    func recentSearchSessions(keys: [String]) -> [OChatSessionEntry] {
+    func recentSearchSessions(keys: [String]) -> [AurotroneChatSessionEntry] {
         guard !keys.isEmpty else { return [] }
         let rows = self.sessions
         if let cachedSessionsByKey { return keys.compactMap { cachedSessionsByKey[$0] } }
         var missing = Set(keys)
-        var found: [String: OChatSessionEntry] = [:]
+        var found: [String: AurotroneChatSessionEntry] = [:]
         for row in rows where missing.remove(row.key) != nil {
             found[row.key] = row
             if missing.isEmpty { break }
@@ -308,8 +308,8 @@ final class RootSidebarModel {
     @ObservationIgnored private var snoozeWakeTask: Task<Void, Never>?
     @ObservationIgnored private var scheduledSnoozeWake: Date?
 
-    @ObservationIgnored private let sessionRefreshCoordinator = OChatSessionRefreshCoordinator()
-    private var sessionChangesDuringLoad: [String: OChatSessionsChangedEvent] = [:]
+    @ObservationIgnored private let sessionRefreshCoordinator = AurotroneChatSessionRefreshCoordinator()
+    private var sessionChangesDuringLoad: [String: AurotroneChatSessionsChangedEvent] = [:]
     @ObservationIgnored var sessionRefreshSleep: @MainActor (Duration) async throws -> Void = { delay in
         try await Task.sleep(for: delay)
     }
@@ -333,12 +333,12 @@ final class RootSidebarModel {
     }
 
     struct SectionInputs: Equatable {
-        var sessions: [OChatSessionEntry]
+        var sessions: [AurotroneChatSessionEntry]
         var query: String
         var currentSessionKey: String
         var mainSessionKey: String
         var activeAgentID: String?
-        var groups: [OChatSessionGroup]
+        var groups: [AurotroneChatSessionGroup]
         var rosterIsComplete: Bool
         var sessionRoutingContract: String?
         var now: Date
@@ -358,7 +358,7 @@ final class RootSidebarModel {
                key: selected.key, agentID: selected.agentId, activeAgentID: inputs.activeAgentID),
            !selected.isArchived, !selected.isSnoozed(at: inputs.now),
            !ChatSessionSidebarModel.isHiddenInternalSession(selected.key),
-           !OChatSessionListVisibility.isAutomationSession(selected)
+           !AurotroneChatSessionListVisibility.isAutomationSession(selected)
         {
             projectionInputs.currentSessionKey = ""
         }
@@ -384,12 +384,12 @@ final class RootSidebarModel {
     }
 
     static func sections(
-        sessions: [OChatSessionEntry],
+        sessions: [AurotroneChatSessionEntry],
         query: String,
         currentSessionKey: String,
         mainSessionKey: String,
         activeAgentID: String?,
-        groups: [OChatSessionGroup],
+        groups: [AurotroneChatSessionGroup],
         rosterIsComplete: Bool = false,
         sessionRoutingContract: String? = nil,
         now: Date = .now,
@@ -408,7 +408,7 @@ final class RootSidebarModel {
         let projected = personalPins.map { sessions.map($0.project) } ?? sessions
         let browsingSessions = projected.filter {
             !$0.isArchived && !$0.isSnoozed(at: now) && (isSearching || $0.isPinned || $0.key == selectedSessionKey ||
-                !OChatSessionListVisibility.isAutomationSession($0))
+                !AurotroneChatSessionListVisibility.isAutomationSession($0))
         }
         return ChatSessionSidebarModel.sections(
             sessions: browsingSessions,
@@ -434,10 +434,10 @@ final class RootSidebarModel {
     private func updateSnoozeWakeDeadline() {
         // The visible clock only changes when a row crosses from snoozed to visible.
         let current = Date.now
-        var next = OChatSessionSnooze.nextWake(in: self.sessions, now: self.now)
+        var next = AurotroneChatSessionSnooze.nextWake(in: self.sessions, now: self.now)
         if let date = next, date <= current {
             self.now = current
-            next = OChatSessionSnooze.nextWake(in: self.sessions, now: current)
+            next = AurotroneChatSessionSnooze.nextWake(in: self.sessions, now: current)
         }
         let target = self.snoozeWakeUpdatesActive ? next : nil
         guard target != self.scheduledSnoozeWake else { return }
@@ -590,7 +590,7 @@ final class RootSidebarModel {
             let pins = appModel.personalSidebarPins == previousPins ? loadedPins : appModel.personalSidebarPins
             appModel.personalSidebarPins = pins
             if let owner {
-                var replacement: [OChatSessionEntry]?
+                var replacement: [AurotroneChatSessionEntry]?
                 if rosterGeneration == self.rosterGeneration,
                    case let .success(roster) = loadedRoster, !roster.isCached
                 {
@@ -690,7 +690,7 @@ final class RootSidebarModel {
         return true
     }
 
-    func pinnedRows(for owner: IOSSidebarOwner, matching keys: Set<String>) -> [OChatSessionEntry] {
+    func pinnedRows(for owner: IOSSidebarOwner, matching keys: Set<String>) -> [AurotroneChatSessionEntry] {
         guard self.liveDrawerOwner == owner, !keys.isEmpty else { return [] }
         return self.sessions.filter { keys.contains($0.key) }
     }
@@ -708,7 +708,7 @@ final class RootSidebarModel {
 
             // Visibility is best effort: serialize sends and replay on every subscription,
             // rather than caching ACKs that need their own reconnect lifecycle.
-            let request = OChatGatewayRequests.setSessionObserverVisibility(
+            let request = AurotroneChatGatewayRequests.setSessionObserverVisibility(
                 visible,
                 timeoutMs: 12000)
             _ = try? await appModel.operatorSession.request(request, ifCurrentRoute: route)
@@ -732,7 +732,7 @@ final class RootSidebarModel {
                 return current.events
             },
             subscribe: {
-                let request = OChatGatewayRequests.subscribeSessions(timeoutMs: 12000)
+                let request = AurotroneChatGatewayRequests.subscribeSessions(timeoutMs: 12000)
                 _ = try await appModel.operatorSession.request(request)
             },
             onEvent: { [weak self] frame in
@@ -823,7 +823,7 @@ final class RootSidebarModel {
     }
 
     func handleSessionEvent(_ frame: EventFrame, appModel: NodeAppModel) async -> Bool {
-        guard let event = OChatGatewayPayloadCodec.event(from: frame) else {
+        guard let event = AurotroneChatGatewayPayloadCodec.event(from: frame) else {
             if frame.event == "sessions.changed" {
                 self.scheduleSessionRefresh(appModel: appModel)
             }
@@ -887,7 +887,7 @@ final class RootSidebarModel {
 
     /// A readable event (or sessions.describe result) is not proof of membership in sessions.list.
     /// Ask the same roster for one match; only accept the exact key, never a partial event or a fuzzy hit.
-    private func reconcileMissingRow(_ change: OChatSessionsChangedEvent, appModel: NodeAppModel) async -> Bool {
+    private func reconcileMissingRow(_ change: AurotroneChatSessionsChangedEvent, appModel: NodeAppModel) async -> Bool {
         switch change.reason {
         case "create", "new", "message", "send", "patch", "chat.title", "lifecycle", "subagent-status": break
         default: return false
@@ -898,13 +898,13 @@ final class RootSidebarModel {
               let owner = self.liveDrawerOwner, owner == appModel.sidebarOwner, appModel.isOperatorGatewayConnected,
               let row = change.session, row.key == change.sessionKey, row.sessionId != nil, row.kind != nil,
               !row.isArchived, change.parentSessionKey == nil, change.spawnedBy == nil,
-              OChatSessionKey.agentID(from: row.key) == owner.agentID,
+              AurotroneChatSessionKey.agentID(from: row.key) == owner.agentID,
               change.agentId == nil || change.agentId == owner.agentID,
               !self.sessions.contains(where: { $0.key == row.key }),
               self.sessions.count + self.hiddenRunActivity.count < ChatSessionRosterSnapshot.maximumSessionCount,
               let gatewayID = appModel.chatTranscriptCacheGatewayID,
               let route = await appModel.operatorSession.currentRoute(ifGatewayID: gatewayID) else { return false }
-        let page: OChatSessionsListResponse
+        let page: AurotroneChatSessionsListResponse
         do {
             page = try await appModel.loadChatSessionRosterPage(
                 route: route, agentID: owner.agentID, limit: 1, search: row.key)
@@ -932,7 +932,7 @@ final class RootSidebarModel {
         return true
     }
 
-    private func applyEventRows(_ rows: [OChatSessionEntry]) {
+    private func applyEventRows(_ rows: [AurotroneChatSessionEntry]) {
         // A rejected digest or unchanged patch returns the same roster. Keep its snooze timer and selection.
         if !rows.isTriviallyIdentical(to: self.sessions) { self.sessions = rows }
     }

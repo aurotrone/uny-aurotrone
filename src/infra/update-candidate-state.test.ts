@@ -4,16 +4,16 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { isPathInside } from "@aurotrone/fs-safe/path";
 import { afterEach, beforeEach, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { runCommandBuffered } from "../process/exec.js";
 import { getFileLockProcessStartTime } from "../shared/pid-alive.js";
-import { withAgentDatabaseMaintenanceLease } from "../state/o-agent-db-maintenance-lease.js";
-import { closeOStateDatabaseByPathAsync } from "../state/o-state-db-cache.js";
+import { withAgentDatabaseMaintenanceLease } from "../state/aurotrone-agent-db-maintenance-lease.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db-cache.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { withTestDir } from "../test-helpers/temp-dir.js";
 import {
   generateStoredDeviceIdentity,
@@ -51,8 +51,8 @@ afterEach(async () => {
       await rehearsal.cleanup();
     }
   } finally {
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     await fs.rm(root, { recursive: true, force: true });
   }
 });
@@ -115,18 +115,18 @@ async function writeText(directory: string, file: string, text: string) {
   await fs.mkdir(path.dirname(target), { recursive: true });
   await fs.writeFile(target, text);
 }
-const pluginConfig = (paths: string[]): OConfig => ({ plugins: { load: { paths } } });
+const pluginConfig = (paths: string[]): AurotroneConfig => ({ plugins: { load: { paths } } });
 const privateEntry = (rehearsal: Awaited<ReturnType<typeof rehearse>>, index = 0) =>
   rehearsal.copied.plugins!.load!.paths![index]!;
 
 async function writePluginIndex(stateDir: string, index: object) {
-  const registry = openOStateDatabase({ env: { AUROTRONE_STATE_DIR: stateDir } }).db;
+  const registry = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: stateDir } }).db;
   registry
     .prepare(
       "INSERT INTO config_machine_state (state_key, value_json, updated_at_ms) VALUES (?, ?, ?)",
     )
     .run("plugins.installedIndex", JSON.stringify({ revision: 1, index }), 1);
-  await closeOStateDatabaseByPathAsync(path.join(stateDir, "state", "o.sqlite"));
+  await closeAurotroneStateDatabaseByPathAsync(path.join(stateDir, "state", "aurotrone.sqlite"));
 }
 
 async function runNode(args: string[]) {
@@ -136,13 +136,13 @@ async function runNode(args: string[]) {
 }
 
 async function rehearse(
-  config: OConfig,
+  config: AurotroneConfig,
   stateDir = path.join(root, "source-state"),
   candidateRoot = root,
 ) {
   const rehearsal = await prepareUpdateCandidateRehearsal({ config, stateDir, candidateRoot });
   rehearsals.push(rehearsal);
-  const copied: OConfig = JSON.parse(await fs.readFile(rehearsal.configPath, "utf8"));
+  const copied: AurotroneConfig = JSON.parse(await fs.readFile(rehearsal.configPath, "utf8"));
   return { ...rehearsal, copied };
 }
 
@@ -177,7 +177,7 @@ it.for(["alias", "checkpoint", "distinct"] as const)(
   async (layout, { skip }) => {
     const source = path.join(root, "source");
     const target = path.join(root, "copy");
-    const relative = (id: string) => path.join("agents", id, "agent", "o-agent.sqlite");
+    const relative = (id: string) => path.join("agents", id, "agent", "aurotrone-agent.sqlite");
     const original = path.join(source, relative("Demo"));
     const configured = path.join(source, relative("demo"));
     await createDatabase(original);
@@ -205,13 +205,13 @@ it.for(["alias", "checkpoint", "distinct"] as const)(
         }
       }
     }
-    const registry = openOStateDatabase({ env: { AUROTRONE_STATE_DIR: source } }).db;
+    const registry = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: source } }).db;
     registry
       .prepare(
         "INSERT INTO agent_databases (agent_id, path, schema_version, last_seen_at) VALUES (?, ?, 3, 0)",
       )
       .run("demo", configured);
-    await closeOStateDatabaseByPathAsync(path.join(source, "state", "o.sqlite"));
+    await closeAurotroneStateDatabaseByPathAsync(path.join(source, "state", "aurotrone.sqlite"));
     const config = { agents: { entries: { demo: {} } } };
     const input = { stateDir: source, targetStateDir: target, config, candidateRoot: root };
     async function snapshotWithCheckpoint() {
@@ -246,7 +246,7 @@ it.for(["alias", "checkpoint", "distinct"] as const)(
         { path: configured, userVersion: layout === "distinct" ? 4 : 3 },
       ]),
     );
-    using copied = openNodeSqliteDatabase(path.join(target, "state", "o.sqlite"));
+    using copied = openNodeSqliteDatabase(path.join(target, "state", "aurotrone.sqlite"));
     expect(
       copied.prepare("SELECT path FROM agent_databases WHERE agent_id = 'demo'").get(),
     ).toEqual({ path: relative("demo") });
@@ -265,13 +265,13 @@ it.each(["DELETE"])(
   async (journalMode) => {
     const source = path.join(root, "source");
     const target = path.join(root, "copy");
-    const shared = path.join(source, "state", "o.sqlite");
-    const canonical = path.join(source, "agents", "main", "agent", "o-agent.sqlite");
-    const external = path.join(root, "external", "o-agent.sqlite");
+    const shared = path.join(source, "state", "aurotrone.sqlite");
+    const canonical = path.join(source, "agents", "main", "agent", "aurotrone-agent.sqlite");
+    const external = path.join(root, "external", "aurotrone-agent.sqlite");
     const credentialPath = path.join(source, "client", "credentials.sqlite");
     await createDatabase(canonical);
     await createDatabase(external);
-    const registry = openOStateDatabase({ env: { AUROTRONE_STATE_DIR: source } }).db;
+    const registry = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: source } }).db;
     const identity = insertStoredDeviceIdentityIfAbsent(generateStoredDeviceIdentity(17), {
       env: { AUROTRONE_STATE_DIR: source },
     });
@@ -300,7 +300,7 @@ it.each(["DELETE"])(
         now,
         now,
       );
-    await closeOStateDatabaseByPathAsync(shared);
+    await closeAurotroneStateDatabaseByPathAsync(shared);
     const sources = [shared, canonical, external, credentialPath];
     for (const file of sources) {
       const database = openNodeSqliteDatabase(file);
@@ -342,7 +342,7 @@ it.each(["DELETE"])(
       ),
     ).resolves.toBeUndefined();
     await expectArtifactsUnchanged();
-    const copiedRegistry = openNodeSqliteDatabase(path.join(target, "state", "o.sqlite"));
+    const copiedRegistry = openNodeSqliteDatabase(path.join(target, "state", "aurotrone.sqlite"));
     expect(copiedRegistry.prepare("SELECT * FROM agent_database_leases").all()).toEqual([]);
     expect(copiedRegistry.prepare("SELECT * FROM state_leases").all()).toEqual([]);
     expect(
@@ -360,7 +360,7 @@ it.each(["DELETE"])(
     expect(rebound.path).toMatch(/^candidate-external/);
     for (const file of [
       path.join(target, rebound.path),
-      path.join(target, "agents", "main", "agent", "o-agent.sqlite"),
+      path.join(target, "agents", "main", "agent", "aurotrone-agent.sqlite"),
     ]) {
       expect(readEvidence(file)).toMatchObject({ value: "preserved" });
     }
@@ -369,7 +369,7 @@ it.each(["DELETE"])(
 
 it("retains deferred content in both inspection and rehearsal snapshots", async () => {
   const stateDir = path.join(root, "deferred");
-  const file = path.join(stateDir, "state", "o.sqlite");
+  const file = path.join(stateDir, "state", "aurotrone.sqlite");
   await createDatabase(
     file,
     `
@@ -396,14 +396,14 @@ it("keeps absent stores explicit and observes newly created databases for rollba
   const legacy = before.filter((entry) => entry.path !== daemon && entry.path !== client);
   expect(
     updateStateSchemaVersionsMatch(legacy, before, {
-      sharedPath: path.join(stateDir, "state", "o.sqlite"),
+      sharedPath: path.join(stateDir, "state", "aurotrone.sqlite"),
     }),
   ).toBe(true);
-  const main = path.join(stateDir, "agents", "main", "agent", "o-agent.sqlite");
+  const main = path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite");
   await createDatabase(main);
   const after = await readUpdateStateSchemaVersions({ stateDir, config: {} });
   expect(after.find((entry) => entry.path === main)?.userVersion).toBe(3);
-  const sharedPath = path.join(stateDir, "state", "o.sqlite");
+  const sharedPath = path.join(stateDir, "state", "aurotrone.sqlite");
   expect(updateStateSchemaVersionsMatch(before, after, { sharedPath })).toBe(false);
   const candidate = { sharedPath, candidateSchemaVersions: { state: 7, agent: 3 } };
   expect(updateStateSchemaVersionsMatch(before, after, candidate)).toBe(true);
@@ -438,12 +438,12 @@ it.runIf(process.platform !== "win32")(
   async () => {
     const source = path.join(root, "source");
     const target = path.join(root, "copy");
-    const shared = path.join(source, "state", "o.sqlite");
+    const shared = path.join(source, "state", "aurotrone.sqlite");
     const symlinkTarget = path.join(source, "external", "subdir");
     await fs.mkdir(symlinkTarget, { recursive: true });
     await fs.symlink(symlinkTarget, path.join(source, "link"), "dir");
-    const filesystemPath = path.join(source, "external", "x", "o-agent.sqlite");
-    const lexicalPath = path.join(source, "x", "o-agent.sqlite");
+    const filesystemPath = path.join(source, "external", "x", "aurotrone-agent.sqlite");
+    const lexicalPath = path.join(source, "x", "aurotrone-agent.sqlite");
     await createDatabase(
       filesystemPath,
       "UPDATE evidence SET value = 'filesystem'; PRAGMA user_version = 4;",
@@ -455,19 +455,19 @@ it.runIf(process.platform !== "win32")(
     );
     const registry = openNodeSqliteDatabase(shared);
     const insert = registry.prepare("INSERT INTO agent_databases VALUES (?, ?)");
-    insert.run("filesystem", `link${path.sep}..${path.sep}x${path.sep}o-agent.sqlite`);
+    insert.run("filesystem", `link${path.sep}..${path.sep}x${path.sep}aurotrone-agent.sqlite`);
     insert.run("lexical", lexicalPath);
     registry.close();
 
     const versions = await readUpdateStateSchemaVersions({ stateDir: source, config: {} });
     expect(versions).toContainEqual({
-      path: `${source}${path.sep}link${path.sep}..${path.sep}x${path.sep}o-agent.sqlite`,
+      path: `${source}${path.sep}link${path.sep}..${path.sep}x${path.sep}aurotrone-agent.sqlite`,
       userVersion: 4,
     });
     expect(versions).toContainEqual({ path: lexicalPath, userVersion: 3 });
     await runSnapshotWorker(source, target);
 
-    using copiedRegistry = openNodeSqliteDatabase(path.join(target, "state", "o.sqlite"));
+    using copiedRegistry = openNodeSqliteDatabase(path.join(target, "state", "aurotrone.sqlite"));
     for (const owner of ["filesystem", "lexical"]) {
       const row = copiedRegistry
         .prepare("SELECT path FROM agent_databases WHERE agent_id = ?")
@@ -489,7 +489,7 @@ it.each([
     const liveHost = path.join(root, "live-host");
     const candidateHost = path.join(root, "candidate-host");
     const dependency = path.join(root, "external-dependency");
-    await hostPackages(liveHost, candidateHost, path.join(packageDir, "node_modules/o"));
+    await hostPackages(liveHost, candidateHost, path.join(packageDir, "node_modules/aurotrone"));
     await writePackage(dependency, 'export default "preserved";', {
       name: "dependency",
       exports: "./index.js",
@@ -510,12 +510,12 @@ it.each([
         demo: { source: installSource, installPath: packageDir, version: "1.0.0" },
       },
     });
-    const shared = path.join(source, "state", "o.sqlite");
+    const shared = path.join(source, "state", "aurotrone.sqlite");
     const before = await fs.readFile(shared);
     await runSnapshotWorker(source, target);
     expect((await fs.readFile(shared)).equals(before)).toBe(true);
     expect(await fs.realpath(path.join(packageDir, "node_modules", "aurotrone"))).toBe(liveHost);
-    using copied = openNodeSqliteDatabase(path.join(target, "state", "o.sqlite"));
+    using copied = openNodeSqliteDatabase(path.join(target, "state", "aurotrone.sqlite"));
     const row = copied
       .prepare(
         "SELECT value_json FROM config_machine_state WHERE state_key = 'plugins.installedIndex'",
@@ -576,7 +576,7 @@ it.each([
       await writeText(sourcePackage, "marker", "source payload");
     }
     await writePluginIndex(source, { installRecords: {} });
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       plugins: {
         load: { paths: [entry] },
         installs: { demo: { source: "path", installPath: install, sourcePath: sourcePackage } },

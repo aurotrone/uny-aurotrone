@@ -1,25 +1,25 @@
 import type {
   ProviderAuthContext,
   ProviderAuthMethodNonInteractiveContext,
-} from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/plugin-entry";
 import {
   applyProviderAuthConfigPatch,
   normalizeOptionalSecretInput,
-} from "o/plugin-sdk/provider-auth";
+} from "aurotrone/plugin-sdk/provider-auth";
 import {
   applyAuthProfileConfig,
   buildApiKeyCredential,
   captureProviderApiKey,
   persistProviderApiKey,
-} from "o/plugin-sdk/provider-auth-api-key";
-import { resolveMergedModelProviderConfig } from "o/plugin-sdk/provider-catalog-shared";
-import type { ModelDefinitionConfig, OConfig } from "o/plugin-sdk/provider-onboard";
+} from "aurotrone/plugin-sdk/provider-auth-api-key";
+import { resolveMergedModelProviderConfig } from "aurotrone/plugin-sdk/provider-catalog-shared";
+import type { ModelDefinitionConfig, AurotroneConfig } from "aurotrone/plugin-sdk/provider-onboard";
 import {
   applyProviderDefaultModel,
   SELF_HOSTED_DEFAULT_CONTEXT_WINDOW,
   SELF_HOSTED_DEFAULT_COST,
   SELF_HOSTED_DEFAULT_MAX_TOKENS,
-} from "o/plugin-sdk/provider-setup";
+} from "aurotrone/plugin-sdk/provider-setup";
 import {
   BIFROST_BASE_URL,
   normalizeBifrostBaseUrl,
@@ -28,7 +28,7 @@ import {
 import { listBifrostModels } from "./models.js";
 import { buildBifrostConnectionConfig, applyBifrostModelConfig } from "./onboard.js";
 
-function manualModel(config: OConfig, id: string): ModelDefinitionConfig {
+function manualModel(config: AurotroneConfig, id: string): ModelDefinitionConfig {
   return (
     config.models?.providers?.bifrost?.models.find((model) => model.id === id) ?? {
       id,

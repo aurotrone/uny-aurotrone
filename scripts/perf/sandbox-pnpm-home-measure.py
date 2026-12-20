@@ -3,7 +3,7 @@
 
 Prerequisites: a disposable Docker sandbox with a writable btrfs workspace, its
 privileged fixture container exposing that workspace, GNU time, the pinned pnpm,
-and a trusted git archive of O. The sandbox must already have its normal
+and a trusted git archive of Aurotrone. The sandbox must already have its normal
 workspace-HOME store warmed by one full install. No production data is needed.
 
 Pass before/after JSON captures of resolvePreparedExecEnvironment as arrays of

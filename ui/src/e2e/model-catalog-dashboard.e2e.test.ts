@@ -117,7 +117,7 @@ suite.define(() => {
         let configGeneration = 0;
         let surfaceGeneration = 0;
         const surfaceUrl = () =>
-          `${suite.server.baseUrl}__o__/cap/synthetic-${surfaceGeneration++}`;
+          `${suite.server.baseUrl}__aurotrone__/cap/synthetic-${surfaceGeneration++}`;
         const config = () => ({ ui: { assistant: { name: `Dashboard ${configGeneration}` } } });
         const configResponse = () => ({
           raw: JSON.stringify(config()),
@@ -286,7 +286,7 @@ suite.define(() => {
             async () => {
               await page.keyboard.press("ControlOrMeta+K");
               await page
-                .locator("o-command-palette .cmd-palette__input")
+                .locator("aurotrone-command-palette .cmd-palette__input")
                 .fill("Dashboard model");
               await page.evaluate(
                 () =>
@@ -342,11 +342,11 @@ suite.define(() => {
                 () =>
                   page.evaluate(
                     (minimum) => ({
-                      ready: window.oControlUi?.snapshot().ready === true,
+                      ready: window.aurotroneControlUi?.snapshot().ready === true,
                       requests: window.catalogDashboardWork.requests.size,
                       idleCallbacks: window.catalogDashboardWork.idleCallbacks.size,
                       catalogReady:
-                        ((window as MockGatewayWindow).oControlUiE2eGateway?.findRequests(
+                        ((window as MockGatewayWindow).aurotroneControlUiE2eGateway?.findRequests(
                           "models.list",
                         ).length ?? 0) >= minimum,
                     }),

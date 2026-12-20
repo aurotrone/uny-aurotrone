@@ -13,7 +13,7 @@ import { loadBundledProviderPlugin } from "../helpers/media-generation/bundled-p
 
 const provider = "qwen-token-plan";
 const modelId = "qwen3.8-max";
-const profileId = "o/qwen-token-plan-qwen-3-8-max";
+const profileId = "aurotrone/qwen-token-plan-qwen-3-8-max";
 const route = { provider, modelId, wireModelId: modelId, runtime: "aurotrone" };
 const fallback = { requestedLevel: "xhigh", level: "xhigh", supported: true };
 
@@ -22,23 +22,23 @@ it("binds Token Plan Max separately from direct Max and inherits the base tool d
   const { resolved, codeMode, toolSearch } = prepared.modelProfile;
   expect(resolved.profileId).toBe(profileId);
   expect(resolved.selection.source).toBe("model");
-  expect(resolved.ancestry.map((entry) => entry.profileId)).toEqual(["o/base", profileId]);
+  expect(resolved.ancestry.map((entry) => entry.profileId)).toEqual(["aurotrone/base", profileId]);
   expect(resolved.common?.behavior?.chat?.defaults?.reasoning).toEqual({ level: "xhigh" });
   expect(resolved.origins["/behavior/chat/defaults/reasoning/level"]).toMatchObject({
     profileId,
-    packIdentity: "o/built-in",
+    packIdentity: "aurotrone/built-in",
     inherited: false,
   });
-  const base = { profileId: "o/base", inherited: true };
+  const base = { profileId: "aurotrone/base", inherited: true };
   expect(codeMode?.origins.enabled).toMatchObject(base);
   expect(toolSearch?.origins.searchDefaultLimit).toMatchObject(base);
   expect(prepareCandidateModelProfile({ ...route, config: {}, previous: prepared })).toBe(prepared);
   for (const [change, expected] of [
-    [{ provider: "qwen" }, "o/qwen-3-8-max"],
-    [{ provider: "bailian-token-plan" }, "o/base"],
-    [{ modelId: "qwen3.8-max-preview" }, "o/base"],
-    [{ modelId: "QWEN3.8-MAX" }, "o/base"],
-    [{ runtime: "fixture-native" }, "o/base"],
+    [{ provider: "qwen" }, "aurotrone/qwen-3-8-max"],
+    [{ provider: "bailian-token-plan" }, "aurotrone/base"],
+    [{ modelId: "qwen3.8-max-preview" }, "aurotrone/base"],
+    [{ modelId: "QWEN3.8-MAX" }, "aurotrone/base"],
+    [{ runtime: "fixture-native" }, "aurotrone/base"],
   ] as const) {
     const next = prepareCandidateModelProfile({ ...route, ...change, previous: prepared });
     expect(next.modelProfile.resolved.profileId).toBe(expected);

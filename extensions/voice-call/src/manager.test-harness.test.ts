@@ -1,12 +1,12 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import fs from "node:fs";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
-  closeOStateDatabaseAsync,
+  closeAurotroneStateDatabaseAsync,
   getTrackedWorkerLifecycleSnapshot,
-} from "o/plugin-sdk/sqlite-runtime-testing";
-import { awaitGateBeforeSettlement, withinTest } from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { awaitGateBeforeSettlement, withinTest } from "aurotrone/plugin-sdk/test-fixtures";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { createManagerHarness, markCallAnswered } from "./manager.test-harness.js";
 import type { CallRecord } from "./types.js";
@@ -76,7 +76,7 @@ it("finalizes fixture calls and releases their timers, database workers, and dir
       }
     }
     await turn;
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     for (const { storePath } of fixtures) {
       fs.rmSync(storePath, { recursive: true, force: true });
     }

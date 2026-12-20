@@ -2,8 +2,8 @@ import type { StatementSync } from "node:sqlite";
 import { expect, it, vi } from "vitest";
 import { compareValidSemver } from "../../infra/semver.js";
 import { resolveZstdCodec } from "../../infra/zstd-codec.js";
-import { runOAgentWriteTransaction } from "../../state/o-agent-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { runAurotroneAgentWriteTransaction } from "../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { withCurrentProjectionSnapshot } from "./session-accessor.sqlite-active-projection.js";
 import { clearHistoryNavigation } from "./session-accessor.sqlite-history.test-support.js";
 import { appendTranscriptEventsInTransaction } from "./session-accessor.sqlite-transcript-store.js";
@@ -15,7 +15,7 @@ import { messageEvent } from "./transcript-message.test-support.js";
 
 type Fixture = Pick<ReturnType<typeof createSessionCompoundWorkerFixture>, "database" | "scope">;
 function checkpoint(id: string, parentId: string | null, data: Record<string, unknown>) {
-  return { type: "custom", id, parentId, customType: "o.cache-ttl", data };
+  return { type: "custom", id, parentId, customType: "aurotrone.cache-ttl", data };
 }
 function frozenData(text: string) {
   return {
@@ -28,7 +28,7 @@ function append(
   { database, scope }: Fixture,
   events: Parameters<typeof appendTranscriptEventsInTransaction>[2],
 ) {
-  runOAgentWriteTransaction(
+  runAurotroneAgentWriteTransaction(
     () =>
       appendTranscriptEventsInTransaction(database, scope, events, {
         scheduleProjectionReconcile: false,
@@ -67,7 +67,7 @@ it.each([
 ])(
   "selects cache-TTL dependencies without repeated identity scans (analyzed=%s, legacy=%s)",
   async (analyzed, legacy) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const { database, scope } = createSessionCompoundWorkerFixture();
       const marker = checkpoint("checkpoint", null, {
         prunedToolResults: [{ key: "synthetic-tool", mode: "soft" }],
@@ -80,7 +80,7 @@ it.each([
           content: `synthetic-${index}`,
         }),
       );
-      runOAgentWriteTransaction(
+      runAurotroneAgentWriteTransaction(
         () => {
           appendTranscriptEventsInTransaction(
             database,
@@ -158,7 +158,7 @@ it.each([
 );
 
 it("reads the live cache-TTL prefix without decoding obsolete checkpoints", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const { database, scope } = createSessionCompoundWorkerFixture();
     const data = frozenData("synthetic cached result ".repeat(256));
     const obsolete = Array.from({ length: 64 }, (_, index) =>
@@ -223,7 +223,7 @@ it("reads the live cache-TTL prefix without decoding obsolete checkpoints", asyn
 it("hydrates a checkpoint-heavy transcript within the native worker heap limit", async ({
   signal,
 }) => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const { database, scope } = createSessionCompoundWorkerFixture();
     const obsoleteCount = 512;
     const data = frozenData("x".repeat(2 * 1024 * 1024));

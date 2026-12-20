@@ -15,7 +15,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { waitForAbortSignal } from "../../infra/abort-signal.js";
 import { setActivePluginRegistry } from "../../plugins/runtime.js";
 import {
@@ -34,9 +34,9 @@ import {
   createTestRegistry,
 } from "../../test-utils/channel-plugins.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { takeChannelLinkCode } from "../channel-link-codes.js";
 import { handleProviderOAuthCallback } from "../provider-browser-auth.js";
 import { createRequest, createResponse } from "../server-http.test-harness.js";
@@ -44,13 +44,13 @@ import { handleGatewayRequest } from "../server-methods.js";
 import { gatewayConnect, gatewayProfile } from "../server/client-fixtures.test-support.js";
 import type { GatewayClient, GatewayRequestContext } from "./types.js";
 
-let state: OTestState;
+let state: AurotroneTestState;
 let catalog: Awaited<ReturnType<typeof prepareUserProfileCatalog>>;
 let clients: Set<GatewayClient>;
 let alice: GatewayClient;
 let bob: GatewayClient;
 let context: GatewayRequestContext;
-let config: OConfig;
+let config: AurotroneConfig;
 let providerCurrent: boolean;
 type PreparedIdentityLink = NonNullable<
   Awaited<ReturnType<NonNullable<ChannelPlugin["identityLink"]>["prepare"]>>
@@ -59,7 +59,7 @@ const exchange = vi.fn<PreparedIdentityLink["exchange"]>(async () => ({
   senderId: "123456789012345678",
 }));
 const nonce = "11111111-1111-4111-8111-111111111111";
-const cookie = "o-channel-link-" + nonce + "=" + nonce;
+const cookie = "aurotrone-channel-link-" + nonce + "=" + nonce;
 const owner = (client: GatewayClient) => client.authenticatedUserProfile!.profileId;
 async function rpc(
   client: GatewayClient,
@@ -116,7 +116,7 @@ async function terminal(flow: UsersChannelIdentityResult, client = alice) {
 }
 beforeEach(async () => {
   resetGatewayWorkAdmission();
-  state = await createOTestState({ scenario: "minimal", applyEnv: true });
+  state = await createAurotroneTestState({ scenario: "minimal", applyEnv: true });
   config = {};
   setRuntimeConfigSnapshot(config);
   clients = new Set();
@@ -205,7 +205,7 @@ it("admits Discord messages by current role after browser linking without granti
   });
   const check = (changes: Partial<typeof input> = {}) =>
     ingress.resolveStable({ ...input, ...changes });
-  const policy = (roles: string[], currentRole = "maintainer"): OConfig => ({
+  const policy = (roles: string[], currentRole = "maintainer"): AurotroneConfig => ({
     channels: { discord: { accounts: { Default: { dmAllowRoles: roles } } } },
     gateway: {
       roles: {

@@ -12,7 +12,7 @@ import {
   defineTestTerminalPanelElement,
   type CreateGhosttyTerminalMock,
 } from "./terminal-panel.test-support.ts";
-import type { OTerminalPanel } from "./terminal-panel.ts";
+import type { AurotroneTerminalPanel } from "./terminal-panel.ts";
 
 export function panelFixture() {
   const create: CreateGhosttyTerminalMock = vi.fn();
@@ -30,14 +30,14 @@ export function panelFixture() {
   return {
     create,
     terminals,
-    mount: (props: Partial<OTerminalPanel>, open = true) =>
+    mount: (props: Partial<AurotroneTerminalPanel>, open = true) =>
       mountPanel(tag, { available: true, ...props }, open),
   };
 }
 
 export function queueCatalog(catalog: CatalogSessionKey, agentId = "ops") {
   sessionStorage.setItem(
-    "o.terminal.actions.v1",
+    "aurotrone.terminal.actions.v1",
     JSON.stringify([{ kind: "catalog", agentId, catalog }]),
   );
 }
@@ -77,11 +77,11 @@ export const panelButton = (panel: HTMLElement, selector = ".tabstrip-new") =>
 export const waitForPanelReady = (panel: HTMLElement) =>
   waitForFast(() => expect(panelButton(panel)?.disabled).toBe(false));
 
-export function togglePanel(panel: OTerminalPanel, detail: TerminalPanelToggleDetail) {
+export function togglePanel(panel: AurotroneTerminalPanel, detail: TerminalPanelToggleDetail) {
   panel.handleToggleRequest(new CustomEvent("aurotrone:terminal-toggle", { detail }));
 }
 
-export function mountPanel(tag: string, props: Partial<OTerminalPanel>, open = true) {
+export function mountPanel(tag: string, props: Partial<AurotroneTerminalPanel>, open = true) {
   const panel = Object.assign(createTestTerminalPanel(tag), props);
   document.body.append(panel);
   if (open && !panel.terminalPanelOpen) {

@@ -108,7 +108,7 @@ it("@aurotrone/ai packed package installs externally with public exports and sha
   if (!nodeTypesVersion) {
     throw new Error("root package is missing the @types/node version used by package checks");
   }
-  const tempDir = tempDirs.make("o-ai-consumer-");
+  const tempDir = tempDirs.make("aurotrone-ai-consumer-");
   const writeJson = (name: string, value: unknown) =>
     fs.writeFile(path.join(tempDir, name), JSON.stringify(value));
 
@@ -133,7 +133,7 @@ it("@aurotrone/ai packed package installs externally with public exports and sha
   );
   const importScript = `
       const assert = (await import("node:assert/strict")).default;
-      const runtimeKey = Symbol.for("o.ai.defaultRuntime");
+      const runtimeKey = Symbol.for("aurotrone.ai.defaultRuntime");
       assert.equal(globalThis[runtimeKey], undefined);
       const resources = await import("@aurotrone/ai/internal/session-resources");
       assert.equal(globalThis[runtimeKey], undefined);

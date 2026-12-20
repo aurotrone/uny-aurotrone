@@ -12,7 +12,7 @@ struct WebChatDocumentRouteTests {
         let route = try #require(URL(string: "https://gateway.invalid" + path + "#token=synthetic%2Btoken"))
         let url = WebChatRoute.documentURL(for: route, baseURL: base)
         let entry = try #require(URLComponents(url: url, resolvingAgainstBaseURL: false))
-        #expect(entry.path == prefix + "/__o__/session-entry")
+        #expect(entry.path == prefix + "/__aurotrone__/session-entry")
         let search = try #require(entry.percentEncodedQuery).replacingOccurrences(of: "+", with: "%20")
         #expect(URLComponents(string: "?" + search)?.queryItems == [.init(name: "path", value: path)])
         #expect(entry.percentEncodedFragment == "token=synthetic%2Btoken")
@@ -26,7 +26,7 @@ struct WebChatDocumentRouteTests {
         "https://gateway.invalid/control/chatty/main",
         "https://gateway.invalid/control/chat/",
         "https://gateway.invalid/control/chat/main?catalog=codex&host=local&thread=t1",
-        "https://gateway.invalid/control/__o__/session-entry?path=%2Fcontrol%2Fchat%2Fmain#panel=details",
+        "https://gateway.invalid/control/__aurotrone__/session-entry?path=%2Fcontrol%2Fchat%2Fmain#panel=details",
     ])
     @MainActor
     func `other documents load unchanged`(_ route: String) throws {
@@ -43,7 +43,7 @@ struct WebChatDocumentRouteTests {
         let components = try #require(URLComponents(url: url, resolvingAgainstBaseURL: false))
         let prefix = mount.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
         let expectedMount = prefix.isEmpty ? "" : "/" + prefix
-        #expect(components.path == expectedMount + "/__o__/session-entry")
+        #expect(components.path == expectedMount + "/__aurotrone__/session-entry")
         #expect(components.queryItems == [.init(name: "path", value: expectedMount + "/chat/main")])
         #expect(WebChatRoute.dashboardPath(sessionKey: "agent:main:main", agentID: "main") == "/chat/main")
     }
@@ -60,7 +60,7 @@ struct WebChatDocumentRouteTests {
         #expect(destination.percentEncodedPath == "/control/chat/main/~key/topic%2F%2B")
         #expect(destination.queryItems == [.init(name: "draft", value: draft)])
         #expect(path.contains("C%2B%2B"))
-        #expect(!path.contains("__oComposerFocus"))
+        #expect(!path.contains("__aurotroneComposerFocus"))
         #expect(destination.fragment == nil)
     }
 
@@ -80,10 +80,10 @@ struct WebChatDocumentRouteTests {
         let components = try #require(URLComponents(string: search))
         #expect(components.queryItems == [
             .init(name: "draft", value: "Keep this draft"),
-            .init(name: "__oComposerFocus", value: "1"),
+            .init(name: "__aurotroneComposerFocus", value: "1"),
         ])
         #expect(WebChatRoute.dashboardSearch(draft: nil) == nil)
-        #expect(WebChatRoute.dashboardSearch(draft: "", focusComposer: true) == "?__oComposerFocus=1")
+        #expect(WebChatRoute.dashboardSearch(draft: "", focusComposer: true) == "?__aurotroneComposerFocus=1")
     }
 
     @Test func `global aliases and qualified exact sessions retain their canonical destinations`() throws {

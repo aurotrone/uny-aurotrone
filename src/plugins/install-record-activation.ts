@@ -1,12 +1,12 @@
 import { isDeepStrictEqual } from "node:util";
 import { readConfigFileSnapshot } from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { resolveInstalledPluginIndexInstallOwner } from "./installed-plugin-index-install-owner.js";
 import { loadInstalledPluginIndexInstallRecords } from "./installed-plugin-index-records.js";
 
 export async function assertPluginConfigActivationConsent(params: {
-  nextConfig: OConfig;
+  nextConfig: AurotroneConfig;
   previousInstallRecords?: Record<string, PluginInstallRecord>;
   nextInstallRecords?: Record<string, PluginInstallRecord>;
 }): Promise<void> {
@@ -18,7 +18,7 @@ export async function assertPluginConfigActivationConsent(params: {
   const { resolvePluginCapabilityConsent } = await import("./capability-consent.js");
   const { resolvePluginControlPlaneWorkspace } = await import("./control-plane-workspace.js");
   const snapshot = await readConfigFileSnapshot();
-  const metadataForConfig = (config: OConfig) =>
+  const metadataForConfig = (config: AurotroneConfig) =>
     resolvePluginMetadataSnapshot({
       config,
       allowCurrent: false,

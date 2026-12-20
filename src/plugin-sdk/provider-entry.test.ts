@@ -2,8 +2,8 @@ import type {
   BuildOpenAICompatibleProviderCatalogParams,
   LiveModelCatalogFetchGuard,
   OpenAICompatibleModelDiscoveryOptions,
-} from "o/plugin-sdk/provider-catalog-live-runtime";
-import type { buildSingleProviderApiKeyCatalog as PublicBuildSingleProviderCatalog } from "o/plugin-sdk/provider-catalog-shared";
+} from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import type { buildSingleProviderApiKeyCatalog as PublicBuildSingleProviderCatalog } from "aurotrone/plugin-sdk/provider-catalog-shared";
 import { afterEach, assert, expect, it, vi } from "vitest";
 import type { ModelDefinitionConfig } from "../config/types.models.js";
 import { capturePluginRegistration as captureRegistration } from "../plugins/captured-registration.js";

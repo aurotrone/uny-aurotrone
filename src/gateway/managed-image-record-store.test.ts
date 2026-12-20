@@ -16,11 +16,11 @@ import {
 } from "../infra/kysely-sync.js";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import * as stateWorker from "../state/o-state-worker-store.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import * as stateWorker from "../state/aurotrone-state-worker-store.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import { interceptManagedImageMutationReplies } from "./managed-image-attachments.test-support.js";
 import {
@@ -64,7 +64,7 @@ function record(overrides: Partial<ManagedImageRecord> = {}): ManagedImageRecord
 describe("managed image record SQLite store", () => {
   let stateDir: string;
   const database = () =>
-    openOStateDatabase({
+    openAurotroneStateDatabase({
       env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
     });
   const attach = (attachment: ManagedImageRecord, messageId: string, updatedAt: string) =>
@@ -81,8 +81,8 @@ describe("managed image record SQLite store", () => {
 
   afterEach(async () => {
     vi.restoreAllMocks();
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     await fs.rm(stateDir, { recursive: true, force: true });
   });
 
@@ -96,7 +96,7 @@ describe("managed image record SQLite store", () => {
       expect(await readManagedImageRecord("missing", stateDir)).toBeNull();
       expect(await listManagedImageRecordEntries({ stateDir })).toEqual([]);
       expect(await listManagedImageOriginalMediaIds(stateDir)).toEqual([]);
-      await expect(fs.stat(path.join(stateDir, "state", "o.sqlite"))).rejects.toMatchObject({
+      await expect(fs.stat(path.join(stateDir, "state", "aurotrone.sqlite"))).rejects.toMatchObject({
         code: "ENOENT",
       });
       counters.expectIdle();
@@ -114,7 +114,7 @@ describe("managed image record SQLite store", () => {
       await insertManagedImageRecord(first, stateDir);
       expect(await claimManagedImageRecordCleanupIfCurrent(claimed, stateDir)).toBe(true);
       counters.expectIdle();
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       counters.clear();
       const readerQueues: string[] = [];
       onTestFinished(
@@ -153,7 +153,7 @@ describe("managed image record SQLite store", () => {
       ]);
       await waitForDiagnosticEventsDrained();
       expect(readerQueues).toEqual(Array(5).fill("stateRead"));
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       counters.expectIdle();
     } finally {
       counters.restore();
@@ -202,9 +202,9 @@ describe("managed image record SQLite store", () => {
     await insertManagedImageRecord(initial, stateDir);
     const entered = createDeferred();
     const release = createDeferred();
-    const run = stateWorker.runOStateWorkerOperation;
+    const run = stateWorker.runAurotroneStateWorkerOperation;
     const held = vi
-      .spyOn(stateWorker, "runOStateWorkerOperation")
+      .spyOn(stateWorker, "runAurotroneStateWorkerOperation")
       .mockImplementationOnce(async (...args) => {
         entered.resolve();
         await release.promise;

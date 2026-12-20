@@ -52,7 +52,7 @@ describe("resolveCodexCliBin", () => {
   });
 
   it("selects the Windows npm command shim from a Unicode PATH entry", async () => {
-    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-tui-codex-"));
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-tui-codex-"));
     tempDirs.push(tempDir);
     const binDir = path.join(tempDir, "Codex Å tools");
     fs.mkdirSync(binDir);
@@ -78,7 +78,7 @@ describe("resolveCodexCliBin", () => {
   });
 
   it("keeps native Windows executables and reports a missing Codex CLI", async () => {
-    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-tui-codex-native-"));
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-tui-codex-native-"));
     tempDirs.push(tempDir);
     const executablePath = path.join(tempDir, "codex.exe");
     fs.copyFileSync(process.execPath, executablePath);

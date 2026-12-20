@@ -10,7 +10,7 @@ import {
   type McpAppViewLease,
 } from "../agents/mcp-ui-resource.js";
 import { captureSessionEntryMetadataRead } from "../config/sessions/session-entry-source-authority.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isIncognitoSessionKey, resolveAgentIdFromSessionKey } from "../routing/session-key.js";
 import { resolveGlobalMap } from "../shared/global-singleton.js";
 import { getOrCreatePromise } from "../shared/lazy-promise.js";
@@ -19,7 +19,7 @@ import { readSessionTranscriptSummaryAsync } from "./session-transcript-readers.
 import { withGatewaySessionEntryReadOnly } from "./session-utils-read-lifetime.js";
 import type { GatewaySessionEntryRead } from "./session-utils.js";
 
-const MCP_APP_RESTORE_IN_FLIGHT_KEY = Symbol.for("o.mcpAppRestoreInFlight");
+const MCP_APP_RESTORE_IN_FLIGHT_KEY = Symbol.for("aurotrone.mcpAppRestoreInFlight");
 
 type ReconstructionResult = {
   runtime: SessionMcpRuntime;
@@ -27,7 +27,7 @@ type ReconstructionResult = {
 };
 
 async function reconstructMcpAppView(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId?: string;
   sessionKey: string;
   lookup: McpAppTranscriptLookup;
@@ -133,7 +133,7 @@ async function reconstructMcpAppView(params: {
 }
 
 export async function mintMcpAppViewFromTranscript(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId?: string;
   sessionKey: string;
   descriptor: BoardMcpAppDescriptor;
@@ -149,7 +149,7 @@ export async function mintMcpAppViewFromTranscript(params: {
 }
 
 export async function restoreMcpAppView(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId?: string;
   sessionKey: string;
   viewId: string;

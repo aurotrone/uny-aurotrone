@@ -1,11 +1,11 @@
-import { resolveAckReaction } from "o/plugin-sdk/agent-runtime";
+import { resolveAckReaction } from "aurotrone/plugin-sdk/agent-runtime";
 import {
   createStatusReactionController,
   logAckFailure,
   shouldAckReaction as shouldAckReactionGate,
   type StatusReactionAdapter,
-} from "o/plugin-sdk/channel-feedback";
-import { logVerbose } from "o/plugin-sdk/runtime-env";
+} from "aurotrone/plugin-sdk/channel-feedback";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
 import { createDiscordRestClient, createDiscordRuntimeAccountContext } from "../client.js";
 import type { trackAddedDiscordReaction } from "../internal/reaction-tracking.js";
 import { reactMessageDiscord, removeReactionDiscord } from "../send.js";

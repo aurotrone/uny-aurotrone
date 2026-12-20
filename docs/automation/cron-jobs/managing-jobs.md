@@ -64,7 +64,7 @@ In the Control UI, **Automations** groups jobs under **Active**, **Paused**, **H
     aurotrone automations create "0 18 * * 1-5" \
       "Summarize today's deploys as JSON." \
       --name "Deploy digest" \
-      --webhook "https://example.invalid/o/cron"
+      --webhook "https://example.invalid/aurotrone/cron"
     ```
   </Tab>
   <Tab title="Command output">

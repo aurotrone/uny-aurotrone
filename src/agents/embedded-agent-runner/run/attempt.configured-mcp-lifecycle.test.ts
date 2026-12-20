@@ -1,7 +1,7 @@
 import { setImmediate as nextTurn } from "node:timers/promises";
 import { afterEach, beforeAll, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../../../config/io.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import {
   onInternalDiagnosticEvent,
   type DiagnosticEventPayload,
@@ -60,7 +60,7 @@ it.each([false, true])(
     const finalContent = [{ type: "text" as const, text: marker }];
     const runId = `configured-mcp-${cataloged}`;
     const sessionKey = "agent:main:main";
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       tools: {
         codeMode: false,
         toolSearch: cataloged

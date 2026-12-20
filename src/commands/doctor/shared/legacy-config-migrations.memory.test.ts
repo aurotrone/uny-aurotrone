@@ -95,7 +95,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 it("keeps a selected replacement's settings while retiring a disabled bundled sibling", () => {
   const root = tempDirs.make("doctor-memory-replacement-");
   writeArtifacts(root, {
-    "o.plugin.json": {
+    "aurotrone.plugin.json": {
       id: "memory-core",
       configSchema: { type: "object", properties: { dreaming: { type: "object" } } },
     },

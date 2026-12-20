@@ -1,17 +1,17 @@
 import path from "node:path";
-import { ToolInputError } from "o/plugin-sdk/code-mode-executor-runtime";
-import { pruneMapToMaxSize } from "o/plugin-sdk/collection-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { operatorRefusalText } from "o/plugin-sdk/gateway-config-runtime";
-import { readStringParam } from "o/plugin-sdk/param-readers";
-import type { AnyAgentTool } from "o/plugin-sdk/plugin-entry";
-import { pathExists } from "o/plugin-sdk/security-runtime";
+import { ToolInputError } from "aurotrone/plugin-sdk/code-mode-executor-runtime";
+import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { operatorRefusalText } from "aurotrone/plugin-sdk/gateway-config-runtime";
+import { readStringParam } from "aurotrone/plugin-sdk/param-readers";
+import type { AnyAgentTool } from "aurotrone/plugin-sdk/plugin-entry";
+import { pathExists } from "aurotrone/plugin-sdk/security-runtime";
 import {
   canonicalizePath,
   type WorkshopChange,
-} from "o/plugin-sdk/skill-workshop-host-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { textResult } from "o/plugin-sdk/tool-results";
+} from "aurotrone/plugin-sdk/skill-workshop-host-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { textResult } from "aurotrone/plugin-sdk/tool-results";
 import { resolveSkillWorkshopConfig } from "./config.js";
 import {
   discardWorkshopDraft,
@@ -62,7 +62,7 @@ const MAX_TRACKED_RUNS = 256;
 const viewedSkillsByRun = new Map<string, Set<string>>();
 
 export type SkillWorkshopToolOptions = {
-  config: OConfig;
+  config: AurotroneConfig;
   agentId: string;
   sessionKey?: string;
   runId?: string;

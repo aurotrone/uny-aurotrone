@@ -4,7 +4,7 @@ import type { ConfigWriteOptions } from "../config/io.js";
 import { createConfigWriteSafetyRejectionError } from "../config/io.write-errors.js";
 import { getRuntimeConfigWriteApplication } from "../config/runtime-write-application.js";
 import type { RuntimeConfigWriteApplicationStatus as ApplicationStatus } from "../config/runtime-write-application.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { commitSetupInferenceActivation } from "./setup-inference-transition.js";
 
 it.each([
@@ -15,8 +15,8 @@ it.each([
 ] as const)(
   "settles $status (requireApplied=$requireApplied) as $outcome",
   async ({ status, requireApplied, outcome }) => {
-    const before: OConfig = {};
-    const candidate: OConfig = { agents: { defaults: { model: "openai/fixture" } } };
+    const before: AurotroneConfig = {};
+    const candidate: AurotroneConfig = { agents: { defaults: { model: "openai/fixture" } } };
     let current = before;
     const completion: { run?: () => Promise<boolean> } = {};
     const settle = async (options: ConfigWriteOptions, result: ApplicationStatus) => {
@@ -59,7 +59,7 @@ it.each([
 );
 
 it("keeps config safety diagnostics out of the recovery error shown to users", async () => {
-  const config: OConfig = {};
+  const config: AurotroneConfig = {};
   const recoveryError = createConfigWriteSafetyRejectionError({
     reasons: ["size-drop:3855->984"],
     rejectedPath: "/private/fixture/aurotrone.json.rejected.fixture",
@@ -90,5 +90,5 @@ it("keeps config safety diagnostics out of the recovery error shown to users", a
   expect(error).toMatchObject({
     message: `Activation failed and recovery could not complete. ${recoveryError.message}`,
   });
-  expect(error.message).not.toMatch(/\/private\/fixture\/o\.json|size-drop:/);
+  expect(error.message).not.toMatch(/\/private\/fixture\/aurotrone\.json|size-drop:/);
 });

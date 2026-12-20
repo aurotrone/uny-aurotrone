@@ -17,7 +17,7 @@ const loadPluginManifestRegistryCore = vi.hoisted(() => vi.fn());
 const loadBundledPluginManifestRegistry = vi.hoisted(() => vi.fn());
 const tryLoadActivatedBundledPluginPublicSurfaceModuleSync = vi.hoisted(() => vi.fn());
 const loadBundledPluginPublicSurfaceModuleSync = vi.hoisted(() => vi.fn());
-const resolveOPackageRootSync = vi.hoisted(() => vi.fn());
+const resolveAurotronePackageRootSync = vi.hoisted(() => vi.fn());
 
 // mock-isolation: Exercise discovery with synthetic bundled manifests, not installed plugins.
 vi.mock("../plugins/manifest-registry-build.js", () => ({ loadBundledPluginManifestRegistry }));
@@ -30,8 +30,8 @@ vi.mock("./facade-runtime.js", () => ({
 }));
 
 // mock-isolation: Resolve only the temporary package roots created by this fixture.
-vi.mock("../infra/o-root.js", () => ({
-  resolveOPackageRootSync,
+vi.mock("../infra/aurotrone-root.js", () => ({
+  resolveAurotronePackageRootSync,
 }));
 
 beforeAll(() => {
@@ -45,7 +45,7 @@ beforeEach(async () => {
   loadBundledPluginManifestRegistry.mockReset().mockReturnValue(registry([]));
   tryLoadActivatedBundledPluginPublicSurfaceModuleSync.mockReset();
   loadBundledPluginPublicSurfaceModuleSync.mockReset();
-  resolveOPackageRootSync.mockReset().mockReturnValue(null);
+  resolveAurotronePackageRootSync.mockReset().mockReturnValue(null);
   vi.stubEnv("AUROTRONE_ENABLE_PRIVATE_QA_CLI", undefined);
   vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", undefined);
   runner = await import("./qa-runner-runtime.js");
@@ -426,7 +426,7 @@ function makePrivateQaSourceRoot(prefix: string) {
   }
   fs.writeFileSync(path.join(root, ".git"), "gitdir: /tmp/mock\n");
   vi.stubEnv("AUROTRONE_ENABLE_PRIVATE_QA_CLI", "1");
-  resolveOPackageRootSync.mockReturnValue(root);
+  resolveAurotronePackageRootSync.mockReturnValue(root);
   return root;
 }
 
@@ -439,7 +439,7 @@ describe("QA runner discovery", () => {
     expectSurface("qa-lab", "runtime-api.js", sourceRoot);
   });
   it("loads bundled plugin test APIs with the private QA source tree override", async () => {
-    const sourceRoot = makePrivateQaSourceRoot("o-qa-test-api-root-");
+    const sourceRoot = makePrivateQaSourceRoot("aurotrone-qa-test-api-root-");
 
     const testApi = { marker: "matrix-test-api" };
     surface(testApi);
@@ -495,7 +495,7 @@ describe("QA runner discovery", () => {
   });
 
   it("prefers the source bundled tree for private qa discovery in repo checkouts", async () => {
-    const sourceRoot = makePrivateQaSourceRoot("o-qa-runner-root-");
+    const sourceRoot = makePrivateQaSourceRoot("aurotrone-qa-runner-root-");
 
     const entry = registration();
     loadBundledPluginManifestRegistry.mockReturnValue(
@@ -534,7 +534,7 @@ describe("QA runner discovery", () => {
     });
 
     expect(listContributions).toThrow(
-      'QA runner plugin "qa-example" exported "extra" from its QA runner surface but did not declare it in o.plugin.json',
+      'QA runner plugin "qa-example" exported "extra" from its QA runner surface but did not declare it in aurotrone.plugin.json',
     );
   });
 });

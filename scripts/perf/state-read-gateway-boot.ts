@@ -16,7 +16,7 @@ import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import {
   buildGatewayBenchChildArgs,
   createGatewayBenchEnv,
@@ -76,7 +76,7 @@ const builds = Object.fromEntries(
         buildInfo: JSON.parse(readFileSync(path.join(buildRoot, "dist/build-info.json"), "utf8")),
         ownerModules: Object.fromEntries(
           readdirSync(path.join(buildRoot, "dist"))
-            .filter((name) => /^o-state-read-worker-[\w-]+\.mjs$/.test(name))
+            .filter((name) => /^aurotrone-state-read-worker-[\w-]+\.mjs$/.test(name))
             .map((name) => [
               name,
               createHash("sha256")
@@ -193,7 +193,7 @@ for (let pair = 0; pair < pairs; pair++) {
     }
     aborted.signal.throwIfAborted();
     const configPath = path.join(state, "aurotrone.json");
-    const config: OConfig = JSON.parse(readFileSync(configPath, "utf8"));
+    const config: AurotroneConfig = JSON.parse(readFileSync(configPath, "utf8"));
     config.plugins = {
       ...config.plugins,
       enabled: true,

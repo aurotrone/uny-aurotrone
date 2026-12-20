@@ -9,7 +9,7 @@ import {
   verifyDeviceEnrollment,
   type BrowserDeviceKeys,
   type ClientRecoveryRequest,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 
 type Binding = Pick<ClientRecoveryRequest, "auroId" | "generation" | "rootPin" | "bindingDigest">;
 type Grant = Pick<ClientRecoveryRequest, "accountId" | "role" | "grantId" | "scopeDigest">;

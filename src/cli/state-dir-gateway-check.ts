@@ -1,6 +1,6 @@
 import path from "node:path";
 import { resolveConfigPath, resolveStateDir } from "../config/paths.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   resolveGatewayNativeServiceIdentityConflict,
   resolveGatewaySystemdServiceNameCandidates,
@@ -118,7 +118,7 @@ export function compareCliGatewayStateDirs(params: {
 
 export async function checkCliGatewayStateDir(params: {
   command: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
 }): Promise<CliGatewayStateDirOutcome> {
   const signal = getAsyncWorkSignal();
   const cliStateDir = resolveStateDir(process.env);

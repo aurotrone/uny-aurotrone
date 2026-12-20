@@ -11,14 +11,14 @@ import {
 } from "../config/runtime-snapshot.js";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
 import {
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
 import { cleanupManagedOutgoingMediaRecords } from "./managed-image-attachments.js";
@@ -32,9 +32,9 @@ import {
 let stateDir: string;
 const attachmentId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const agentDatabase = () =>
-  openOAgentDatabase({ agentId: "main", env: { AUROTRONE_STATE_DIR: stateDir } });
+  openAurotroneAgentDatabase({ agentId: "main", env: { AUROTRONE_STATE_DIR: stateDir } });
 const stateDatabase = () =>
-  openOStateDatabase({ env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } });
+  openAurotroneStateDatabase({ env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } });
 const records = (columns = "*", suffix = "") =>
   stateDatabase()
     .db.prepare(`SELECT ${columns} FROM managed_outgoing_image_records ${suffix}`)
@@ -79,7 +79,7 @@ function cleanup(
 
 function dropSessionNodes() {
   const databasePath = agentDatabase().path;
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
   const { DatabaseSync } = requireNodeSqlite();
   const database = new DatabaseSync(databasePath);
   database.exec("DROP TABLE session_nodes;");
@@ -92,9 +92,9 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
-  closeOAgentDatabasesForTest();
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
   clearRuntimeConfigSnapshot();
   fs.rmSync(stateDir, { recursive: true, force: true });
 });

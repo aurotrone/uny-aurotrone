@@ -4,7 +4,7 @@ import path from "node:path";
 import { createDocsMarkdown, parseAttrs, parseFrontmatter } from "./docs-markdown.mjs";
 import { changelogEntryPath } from "./release-changelog.mjs";
 
-const releaseDocsMirrorMarker = "o-docs-mirror-v1";
+const releaseDocsMirrorMarker = "aurotrone-docs-mirror-v1";
 const markdown = createDocsMarkdown({ html: false });
 const callouts = new Set(["Note", "Warning", "Tip", "Info", "Check", "Say", "Banner", "Update"]);
 const wrappers = new Set(["AccordionGroup", "Accordion", "details", ...callouts]);
@@ -12,8 +12,8 @@ const wrappers = new Set(["AccordionGroup", "Accordion", "details", ...callouts]
 export function releaseDocsNavigation(version) {
   requireVersion(version);
   return {
-    docs: `AI agents and tools can read these release notes as [plain Markdown](https://raw.githubusercontent.com/o/o/main/CHANGELOG/${version}.md).`,
-    markdown: `For formatted release notes, [read this release on the docs site](https://docs.o.ai/releases/${version}).`,
+    docs: `AI agents and tools can read these release notes as [plain Markdown](https://raw.githubusercontent.com/aurotrone/aurotrone/main/CHANGELOG/${version}.md).`,
+    markdown: `For formatted release notes, [read this release on the docs site](https://docs.aurotrone.ai/releases/${version}).`,
   };
 }
 
@@ -72,7 +72,7 @@ function docsUrl(href, source) {
     .replace(/^docs\//, "/")
     .replace(/\.mdx?$/, "")
     .replace(/\/index$/, "/");
-  const url = new URL(href, `https://docs.o.ai${route}`);
+  const url = new URL(href, `https://docs.aurotrone.ai${route}`);
   url.pathname = url.pathname.replace(/\.mdx?$/, "").replace(/\/index$/, "/");
   return url.href;
 }
@@ -404,13 +404,13 @@ export function renderReleaseDocsMirror({ rootDir, version, sources }) {
 }
 
 export function parseReleaseDocsMirror(text) {
-  if (!text.startsWith("<!-- o-docs-mirror")) {
-    if (text.includes("<!-- o-docs-mirror")) {
+  if (!text.startsWith("<!-- aurotrone-docs-mirror")) {
+    if (text.includes("<!-- aurotrone-docs-mirror")) {
       throw new Error("Docs mirror marker must be the first line");
     }
     return undefined;
   }
-  const match = /^<!-- o-docs-mirror-v1 (\{[^\n]*\}) -->\n/.exec(text);
+  const match = /^<!-- aurotrone-docs-mirror-v1 (\{[^\n]*\}) -->\n/.exec(text);
   if (!match) {
     throw new Error("Unknown or invalid docs mirror marker");
   }

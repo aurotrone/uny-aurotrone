@@ -49,7 +49,7 @@ DigitalOcean is a straightforward paid VPS path. For cheaper or free options:
     apt install -y nodejs
 
     # Install Aurotrone; run onboarding later as the non-root owner.
-    curl -fsSL https://o.ai/install.sh | bash -s -- --no-onboard
+    curl -fsSL https://aurotrone.ai/install.sh | bash -s -- --no-onboard
 
     # Create the non-root user that will own Aurotrone state and services.
     adduser aurotrone
@@ -60,7 +60,7 @@ DigitalOcean is a straightforward paid VPS path. For cheaper or free options:
     aurotrone --version
     ```
 
-    Use the root shell only for system bootstrap. Run Aurotrone commands as the non-root `aurotrone` user so state lives under `/home/o/.aurotrone/` and the Gateway installs as that user's systemd `--user` service.
+    Use the root shell only for system bootstrap. Run Aurotrone commands as the non-root `aurotrone` user so state lives under `/home/aurotrone/.aurotrone/` and the Gateway installs as that user's systemd `--user` service.
 
   </Step>
 
@@ -86,8 +86,8 @@ DigitalOcean is a straightforward paid VPS path. For cheaper or free options:
   <Step title="Verify the Gateway">
     ```bash
     aurotrone status
-    systemctl --user status o-gateway.service
-    journalctl --user -u o-gateway.service -f
+    systemctl --user status aurotrone-gateway.service
+    journalctl --user -u aurotrone-gateway.service -f
     ```
   </Step>
 
@@ -153,7 +153,7 @@ The $6 Droplet only has 1 GB RAM. To keep things smooth:
 
 ## Troubleshooting
 
-**Gateway will not start** -- Run `aurotrone doctor --non-interactive` and check logs with `journalctl --user -u o-gateway.service -n 50`.
+**Gateway will not start** -- Run `aurotrone doctor --non-interactive` and check logs with `journalctl --user -u aurotrone-gateway.service -n 50`.
 
 **Port already in use** -- Run `lsof -i :18789` to find the process, then stop it.
 

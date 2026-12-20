@@ -1,4 +1,4 @@
-import { sameGeneration } from "../../../packages/o-id-protocol/src/v2/generation.js";
+import { sameGeneration } from "../../../packages/aurotrone-id-protocol/src/v2/generation.js";
 
 export type GenerationLineage = { v: 2; auroId: string; generation: string };
 export type ScheduleLineage = { auroId: string; rootPub: string } | GenerationLineage;

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../runtime-api.js";
+import type { AurotroneConfig } from "../runtime-api.js";
 import type { ResolvedTelegramAccount } from "./accounts.js";
 import { collectTelegramSecurityAuditFindings } from "./security-audit.js";
 
@@ -7,11 +7,11 @@ const { readChannelAllowFromStoreMock } = vi.hoisted(() => ({
   readChannelAllowFromStoreMock: vi.fn(async () => [] as string[]),
 }));
 
-vi.mock("o/plugin-sdk/conversation-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/conversation-runtime", () => ({
   readChannelAllowFromStore: readChannelAllowFromStoreMock,
 }));
 
-function audit(config: ResolvedTelegramAccount["config"], commands?: OConfig["commands"]) {
+function audit(config: ResolvedTelegramAccount["config"], commands?: AurotroneConfig["commands"]) {
   const account: ResolvedTelegramAccount = {
     accountId: "default",
     enabled: true,

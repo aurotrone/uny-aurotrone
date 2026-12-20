@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-INSTALL_URL="${AUROTRONE_INSTALL_URL:-https://o.bot/install.sh}"
+INSTALL_URL="${AUROTRONE_INSTALL_URL:-https://aurotrone.bot/install.sh}"
 DEFAULT_PACKAGE="aurotrone"
 PACKAGE_NAME="${AUROTRONE_INSTALL_PACKAGE:-$DEFAULT_PACKAGE}"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"

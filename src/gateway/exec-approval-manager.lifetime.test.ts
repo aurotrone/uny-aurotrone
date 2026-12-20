@@ -16,12 +16,12 @@ import {
   tryBeginGatewayRootWorkAdmission,
 } from "../process/gateway-work-admission.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeOStateDatabaseByPathAsync } from "../state/o-state-db-cache.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import * as stateWorker from "../state/o-state-worker-store.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db-cache.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import * as stateWorker from "../state/aurotrone-state-worker-store.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { ApprovalObserverClosedError } from "./exec-approval-lifecycle.js";
 import { ExecApprovalManager } from "./exec-approval-manager.js";
 import {
@@ -100,7 +100,7 @@ describe("ExecApprovalManager lifetime", () => {
       expect(replay).toMatchObject({ outcome: "pending", records: [{ id: record.id }] });
       const isCurrent = expectDefined(replay.isCurrent, "prepared approval replay");
       expect(isCurrent()).toBe(true);
-      const context = captureOStateWorkerContext(databaseOptions);
+      const context = captureAurotroneStateWorkerContext(databaseOptions);
       const error = new Error("Synthetic cron dispatch refusal");
       const retained = prepareCronStreamMutationAdmission({
         context,
@@ -130,7 +130,7 @@ describe("ExecApprovalManager lifetime", () => {
       throw new Error("expected live approval consumption");
     }
     const consume = () =>
-      runOStateWriteTransaction((database) => {
+      runAurotroneStateWriteTransaction((database) => {
         prepared.assertCurrent();
         const result = consumeOperatorApprovalAllowOnceInDatabase({
           ...prepared.input,
@@ -144,7 +144,7 @@ describe("ExecApprovalManager lifetime", () => {
       }, databaseOptions);
 
     expect(() =>
-      runOStateWriteTransaction(() => {
+      runAurotroneStateWriteTransaction(() => {
         consume();
         throw new Error("effect refused");
       }, databaseOptions),
@@ -200,7 +200,7 @@ describe("ExecApprovalManager lifetime", () => {
   );
 
   it("settles a borrowed approval with its cron write after storage preparation waits", async () => {
-    await withOTestState({ label: "borrowed-cron-approval" }, async (state) => {
+    await withAurotroneTestState({ label: "borrowed-cron-approval" }, async (state) => {
       const scheduler = createTestGatewayScheduler("fake-timers");
       const manager = new ExecApprovalManager({
         scheduler,
@@ -424,7 +424,7 @@ describe("ExecApprovalManager lifetime", () => {
     expect(onLifecycle).toHaveBeenCalledOnce();
     expect(await read(databaseOptions, record.createdAtMs)).toEqual(before);
 
-    await closeOStateDatabaseByPathAsync(originalDatabaseOptions.path);
+    await closeAurotroneStateDatabaseByPathAsync(originalDatabaseOptions.path);
     databaseOptions.path = path.join(dir, "must-not-open", "state.sqlite");
     const resolver = { kind: "system", id: "late" } as const;
     expect({

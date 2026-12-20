@@ -2,8 +2,8 @@ import {
   assertExistingDatabaseIdentity,
   type DatabasePathIdentity,
 } from "../../infra/sqlite-worker-identity.js";
-import { captureOAgentDatabaseReadValidation } from "../../state/o-agent-db-validation-cache.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import { captureAurotroneAgentDatabaseReadValidation } from "../../state/aurotrone-agent-db-validation-cache.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import type { SessionAccessScope } from "./session-accessor.sqlite-contract.js";
 import {
   resolveSqliteScope,
@@ -22,8 +22,8 @@ export async function captureSessionStoreReadTarget(
 ) {
   const logical = resolveSqliteScope({ ...scope, storePath: undefined });
   const storePath =
-    logical.path ?? scope.storePath ?? resolveOAgentSqlitePath(toDatabaseOptions(logical));
-  const admitted = await captureOAgentDatabaseReadValidation({
+    logical.path ?? scope.storePath ?? resolveAurotroneAgentSqlitePath(toDatabaseOptions(logical));
+  const admitted = await captureAurotroneAgentDatabaseReadValidation({
     agentId: toDatabaseOptions(logical).agentId,
     path: storePath,
   });
@@ -41,7 +41,7 @@ export async function captureSessionStoreReadTarget(
     async resolve(resolved: ResolvedSqliteScope) {
       const options = {
         ...toDatabaseOptions(resolved),
-        path: resolveOAgentSqlitePath(toDatabaseOptions(resolved)),
+        path: resolveAurotroneAgentSqlitePath(toDatabaseOptions(resolved)),
       };
       const validateRead = (sources: readonly { path: string; identity: DatabasePathIdentity }[]) =>
         prepareSessionStoreCandidatesInWorker({

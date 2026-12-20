@@ -24,13 +24,13 @@ struct ChatRecentPhotoSelection: Equatable {
     }
 }
 
-extension OChatViewModel {
+extension AurotroneChatViewModel {
     /// The draft with `invocation` in front of it. A command already leading the draft is replaced, and the rest
     /// of the draft is kept as it is.
     static func draft(
         _ draft: String,
         insertingCommand invocation: String,
-        commands: [OChatCommandChoice]) -> String
+        commands: [AurotroneChatCommandChoice]) -> String
     {
         var rest = draft.drop(while: \.isWhitespace)
         let token = rest.prefix { !$0.isWhitespace }
@@ -49,7 +49,7 @@ extension OChatViewModel {
 
     /// The command that runs `skill`: the catalog's own invocation when it lists the skill, otherwise its name
     /// in the catalog's spelling.
-    func composerSkillInvocation(_ skill: OChatComposerSkill) -> String {
+    func composerSkillInvocation(_ skill: AurotroneChatComposerSkill) -> String {
         let key = Self.commandSpelling(skill.key)
         let name = Self.commandSpelling(skill.name)
         let command = self.slashCommands.first { command in
@@ -60,7 +60,7 @@ extension OChatViewModel {
 
     /// Turns an off skill on for this chat, then puts its command in front of the draft. When the change doesn't
     /// start or fails, it returns false and the draft stays as it was; the error shows where the sheet shows it.
-    func turnOnComposerSkillAndInsert(_ skill: OChatComposerSkill) async -> Bool {
+    func turnOnComposerSkillAndInsert(_ skill: AurotroneChatComposerSkill) async -> Bool {
         if !self.composerSkillEnabled(skill) {
             let session = self.currentSessionSnapshot()
             let revision = self.composerRevision(for: session.key)
@@ -78,7 +78,7 @@ extension OChatViewModel {
     }
 
     /// Puts the skill's command in front of the draft. Nothing runs until the draft is sent.
-    func insertComposerSkill(_ skill: OChatComposerSkill) {
+    func insertComposerSkill(_ skill: AurotroneChatComposerSkill) {
         self.input = Self.draft(
             self.input, insertingCommand: self.composerSkillInvocation(skill), commands: self.slashCommands)
         self.errorText = nil

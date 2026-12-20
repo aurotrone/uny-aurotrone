@@ -313,7 +313,7 @@ describe("Installed skill page", () => {
       "skills.skillCard": () => {
         cardReads++;
         return {
-          schema: "o.skills.skill-card.v1",
+          schema: "aurotrone.skills.skill-card.v1",
           skillKey: "repo-skill",
           path: "/tmp/skill/skill-card.md",
           sizeBytes: cardReads === 1 ? 12 : 24,

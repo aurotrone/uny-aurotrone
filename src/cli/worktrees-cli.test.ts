@@ -37,7 +37,7 @@ describe("worktrees cli", () => {
   it.each(["list", "create"] as const)(
     "escapes %s output but preserves raw JSON",
     async (command) => {
-      const repoRoot = await fs.realpath(tempDirs.make("o-terminal-worktree-"));
+      const repoRoot = await fs.realpath(tempDirs.make("aurotrone-terminal-worktree-"));
       const record = makeWorktreeRecord(
         command === "list" ? "/repo/café\x1b[31m\nforged" : repoRoot,
         "worktree-id",
@@ -115,7 +115,7 @@ describe("worktrees cli", () => {
       vi.stubEnv("AUROTRONE_DEBUG", debug ? "1" : "");
       const manifestError = new UnsafeWorkspaceManifestPathError();
       const refusal = new UnstagedWorkspacePathError(
-        "refs/o/worker-results/fixture",
+        "refs/aurotrone/worker-results/fixture",
         new WorkspaceStageCurrentPathError(manifestError.message, { cause: manifestError }),
       );
       const originalMessage = formatCliJsonFailure(refusal).error.message;
@@ -129,7 +129,7 @@ describe("worktrees cli", () => {
       }).join("\n");
       expect(output).toContain("Your pending changes are kept.");
       expect(output).toContain("Rename the unsupported entry");
-      expect(output).toContain("Learn more: https://docs.o.ai/concepts/managed-worktrees");
+      expect(output).toContain("Learn more: https://docs.aurotrone.ai/concepts/managed-worktrees");
       expect(formatCliJsonFailure(error).error.message).toBe(originalMessage);
     },
   );
@@ -148,7 +148,7 @@ describe("worktrees cli", () => {
     const methods = ["remove", "removeIfLossless", "restore", "create"] as const;
     const mutations = methods.map((method) => vi.spyOn(owner, method));
     for (const content of flags.includes(".") ? [undefined, "{", "{}"] : [undefined]) {
-      const file = path.join(tempDirs.make("o-exact-state-"), "request.json");
+      const file = path.join(tempDirs.make("aurotrone-exact-state-"), "request.json");
       if (content !== undefined) {
         await fs.writeFile(file, content);
       }
@@ -162,7 +162,7 @@ describe("worktrees cli", () => {
     const snapshot = "a".repeat(40);
     const result: Awaited<ReturnType<ManagedWorktreeService["recoverRemoval"]>> = {
       removed: true,
-      snapshotRef: "refs/o/snapshots/worktree-id",
+      snapshotRef: "refs/aurotrone/snapshots/worktree-id",
     };
     const recover = vi.spyOn(owner, "recoverRemoval").mockResolvedValue(result);
     const output = muteOutput();
@@ -183,7 +183,7 @@ describe("worktrees cli", () => {
         "retire-snapshot",
         "worktree-id",
         ...Object.entries({
-          "--expected-ref": "refs/o/snapshots/worktree-id",
+          "--expected-ref": "refs/aurotrone/snapshots/worktree-id",
           "--expected-oid": "a".repeat(40),
           "--removed-at": removedAt,
           "--retained-ref": "refs/heads/main",

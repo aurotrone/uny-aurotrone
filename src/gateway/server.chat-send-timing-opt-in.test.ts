@@ -1,12 +1,12 @@
 import { expect, it } from "vitest";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createBroadcastPeer } from "./server-broadcast.test-support.js";
 import { createGatewayConnectionState } from "./server-connection-state.js";
 import { createSessionRowProjection } from "./session-row-projection.js";
 
 it("delivers chat send diagnostics only to opted-in recipients with read access before numbering", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const state = createGatewayConnectionState({
       cfg: {},
       scheduler: createTestGatewayScheduler(),

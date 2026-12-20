@@ -25,7 +25,7 @@ import {
 } from "../../plugins/provider-thinking-catalog.js";
 import { readProviderRunFailurePresentation } from "../../shared/provider-run-failure-presentation.js";
 import { readRunFailureNotice } from "../../shared/run-failure-notice.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { getReplyPayloadMetadata, setReplyPayloadMetadata } from "../reply-payload.js";
 import type { TemplateContext } from "../templating.js";
 import { SILENT_REPLY_TOKEN } from "../tokens.js";
@@ -373,7 +373,7 @@ describe("executeAgentTurn: provider failures", () => {
         })),
         config: {
           agents: {
-            defaults: { modelProfile: "o/base" },
+            defaults: { modelProfile: "aurotrone/base" },
             entries: { main: { modelProfile: agentProfile } },
           },
         },
@@ -404,10 +404,10 @@ describe("executeAgentTurn: provider failures", () => {
           ({ preparedModelProfile }) => preparedModelProfile?.modelProfile.resolved.profileId,
         ),
       ).toEqual([
-        agentProfile === "auto" ? "o/openai-gpt-5" : "o/base",
-        "o/base",
+        agentProfile === "auto" ? "aurotrone/openai-gpt-5" : "aurotrone/base",
+        "aurotrone/base",
       ]);
-      expect(original.modelProfile.resolved.profileId).toBe("o/gpt-5");
+      expect(original.modelProfile.resolved.profileId).toBe("aurotrone/gpt-5");
     },
   );
 
@@ -651,7 +651,7 @@ describe("executeAgentTurn: provider failures", () => {
   ] as const)(
     "preserves selected transport facts after fallback exhaustion: %s / %s / %s",
     async (diagnostic, code, providerDiagnostic, title) => {
-      await withOTestState({ scenario: "minimal" }, async () => {
+      await withAurotroneTestState({ scenario: "minimal" }, async () => {
         setRuntimeConfigSnapshot({});
         await seed();
         const requested = { provider: "fixture", model: "requested" };
@@ -749,7 +749,7 @@ describe("executeAgentTurn: provider failures", () => {
   it.each([true, false])(
     "settles the unchanged requested route in chat and history, requested reset known: %s",
     async (requestedResetKnown) => {
-      await withOTestState({ scenario: "minimal" }, async () => {
+      await withAurotroneTestState({ scenario: "minimal" }, async () => {
         setRuntimeConfigSnapshot({});
         await seed();
         const requested = { provider: "anthropic", model: "claude" };

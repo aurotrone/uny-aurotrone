@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { createPluginManifestRecordFixture } from "../plugins/plugin-metadata.test-support.js";
 import type {
   PluginWebFetchProviderEntry,
@@ -107,25 +107,25 @@ function pluginEntries(entries: Record<string, unknown>) {
   return { plugins: { entries } };
 }
 
-function firecrawlConfig(apiKey: unknown, fetch?: Record<string, unknown>): OConfig {
+function firecrawlConfig(apiKey: unknown, fetch?: Record<string, unknown>): AurotroneConfig {
   return asConfig({
     ...pluginEntries({ firecrawl: createWebCredentialEntry("webFetch", apiKey) }),
     ...(fetch ? webTool("fetch", fetch) : {}),
   });
 }
 
-function readFetchKey(config: OConfig): unknown {
+function readFetchKey(config: AurotroneConfig): unknown {
   return (
     config.plugins?.entries?.firecrawl?.config as { webFetch?: { apiKey?: unknown } } | undefined
   )?.webFetch?.apiKey;
 }
 
-function asConfig(value: unknown): OConfig {
-  return value as OConfig;
+function asConfig(value: unknown): AurotroneConfig {
+  return value as AurotroneConfig;
 }
 
 async function runRuntimeWebTools(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   manifestRegistry?: Parameters<typeof createResolverContext>[0]["manifestRegistry"];
   allowUnavailableSecretOwners?: boolean;
@@ -147,7 +147,7 @@ async function runRuntimeWebTools(params: {
 }
 
 function activateRuntimeWebToolsResult(
-  sourceConfig: OConfig,
+  sourceConfig: AurotroneConfig,
   result: Awaited<ReturnType<typeof runRuntimeWebTools>>,
 ): void {
   activateSecretsRuntimeSnapshotState({
@@ -170,7 +170,7 @@ function activateRuntimeWebToolsResult(
 function createProviderSecretRefConfig(
   provider: ProviderUnderTest,
   envRefId: string,
-): OConfig {
+): AurotroneConfig {
   return asConfig({
     ...webTool("search", { enabled: true, provider }),
     ...pluginEntries({
@@ -181,7 +181,7 @@ function createProviderSecretRefConfig(
   });
 }
 
-function readProviderKey(config: OConfig, provider: ProviderUnderTest): unknown {
+function readProviderKey(config: AurotroneConfig, provider: ProviderUnderTest): unknown {
   const pluginConfig = config.plugins?.entries?.[providerPluginId(provider)]?.config as
     | { webSearch?: { apiKey?: unknown } }
     | undefined;
@@ -381,7 +381,7 @@ describe("runtime web tools resolution", () => {
         [pluginId]: createWebCredentialEntry("webSearch", envRef("DOTTED_PROVIDER_REF")),
       }),
     });
-    const readDottedKey = (config: OConfig) =>
+    const readDottedKey = (config: AurotroneConfig) =>
       (
         config.plugins?.entries?.[pluginId]?.config as
           | { webSearch?: { apiKey?: unknown } }

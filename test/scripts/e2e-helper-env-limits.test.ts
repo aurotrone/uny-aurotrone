@@ -28,7 +28,7 @@ type ClickClackFixturePlugin = {
 
 describe("e2e helper numeric env limits", () => {
   it("rejects oversized ClickClack fixture request bodies", async () => {
-    const tempDir = tempDirs.make("o-clickclack-fixture-");
+    const tempDir = tempDirs.make("aurotrone-clickclack-fixture-");
     const port = await getFreePort();
     const child = spawn(process.execPath, [clickclackFixturePath], {
       env: {
@@ -112,7 +112,7 @@ describe("e2e helper numeric env limits", () => {
   });
 
   it("bounds generated ClickClack plugin response bodies", async () => {
-    const tempDir = tempDirs.make("o-clickclack-plugin-");
+    const tempDir = tempDirs.make("aurotrone-clickclack-plugin-");
     const headersSent = createDeferred();
     const server = createServer((_request, response) => {
       response.writeHead(200, { "content-type": "application/json" });

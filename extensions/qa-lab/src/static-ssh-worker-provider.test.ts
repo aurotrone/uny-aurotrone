@@ -1,4 +1,4 @@
-import type { WorkerProfile } from "o/plugin-sdk/plugin-entry";
+import type { WorkerProfile } from "aurotrone/plugin-sdk/plugin-entry";
 import { describe, expect, it } from "vitest";
 import { createStaticSshWorkerProvider } from "./static-ssh-worker-provider.js";
 

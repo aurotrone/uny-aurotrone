@@ -38,7 +38,7 @@ const runEmbeddedAttemptMock =
 const fallbackMocks = createFallbackE2eMocks((params) => runEmbeddedAttemptMock(params));
 // mock-isolation: keep model config writes out of the isolated fallback workspace.
 vi.mock("./models-config.js", () => ({
-  ensureOModelsJson: vi.fn(async () => ({ wrote: false })),
+  ensureAurotroneModelsJson: vi.fn(async () => ({ wrote: false })),
 }));
 
 let runPreparedCliAgent: typeof import("./cli-runner.js").runPreparedCliAgent;

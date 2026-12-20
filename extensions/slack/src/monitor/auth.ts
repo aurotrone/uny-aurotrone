@@ -5,12 +5,12 @@ import {
   type ChannelIngressPolicyInput,
   type ChannelIngressStateInput,
   readChannelIngressStoreAllowFromForDmPolicy,
-} from "o/plugin-sdk/channel-ingress-runtime";
-import { pruneMapToMaxSize } from "o/plugin-sdk/collection-runtime";
-import { resolveCommandAuthorizationAsync } from "o/plugin-sdk/command-auth-native";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { logVerbose } from "o/plugin-sdk/runtime-env";
-import { normalizeStringEntriesLower } from "o/plugin-sdk/string-normalization-runtime";
+} from "aurotrone/plugin-sdk/channel-ingress-runtime";
+import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
+import { resolveCommandAuthorizationAsync } from "aurotrone/plugin-sdk/command-auth-native";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+import { normalizeStringEntriesLower } from "aurotrone/plugin-sdk/string-normalization-runtime";
 import { collectSlackCursorPages } from "../cursor-pages.js";
 import { buildSlackChannelIdCandidates } from "../group-policy.js";
 import { getSlackRuntime } from "../runtime.js";

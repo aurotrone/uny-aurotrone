@@ -14,7 +14,7 @@ import {
   normalizeInstalledBinaryVersion,
   npmExec,
   resolveInstalledBinaryCommandInvocation,
-} from "./o-npm-postpublish-verify.ts";
+} from "./aurotrone-npm-postpublish-verify.ts";
 import { buildCmdExeCommandLine, resolveWindowsCmdExePath } from "./windows-cmd-helpers.mjs";
 
 type InstalledPackageJson = {
@@ -27,7 +27,7 @@ type PackedPackageJson = {
   version?: string;
 };
 
-type ONpmPrepublishVerifyArgs =
+type AurotroneNpmPrepublishVerifyArgs =
   | {
       expectedVersion?: string;
       dependencyTarballPaths: string[];
@@ -41,20 +41,20 @@ type ONpmPrepublishVerifyArgs =
       tarballPath: "";
     };
 
-export function AurotroneNpmPrepublishVerifyUsage(): string {
-  return "Usage: node --import tsx scripts/o-npm-prepublish-verify.ts <tarball.tgz> [expected-version] [dependency.tgz ...]";
+export function openAuroNpmPrepublishVerifyUsage(): string {
+  return "Usage: node --import tsx scripts/aurotrone-npm-prepublish-verify.ts <tarball.tgz> [expected-version] [dependency.tgz ...]";
 }
 
-export function parseONpmPrepublishVerifyArgs(
+export function parseAurotroneNpmPrepublishVerifyArgs(
   argv: readonly string[],
-): ONpmPrepublishVerifyArgs {
+): AurotroneNpmPrepublishVerifyArgs {
   const args = argv[0] === "--" ? argv.slice(1) : argv;
   const tarballPath = args[0]?.trim() ?? "";
   if (tarballPath === "--help" || tarballPath === "-h") {
     return { dependencyTarballPaths: [], help: true, tarballPath: "" };
   }
   if (!tarballPath) {
-    throw new Error(AurotroneNpmPrepublishVerifyUsage());
+    throw new Error(openAuroNpmPrepublishVerifyUsage());
   }
   if (tarballPath.startsWith("-")) {
     throw new Error(`Unknown aurotrone npm prepublish verifier option: ${tarballPath}`);
@@ -81,7 +81,7 @@ export function usesPreparedLocalDependencyInstall(dependencyTarballCount: numbe
   return dependencyTarballCount === 1;
 }
 
-export function assertPreparedOAiDependency(params: {
+export function assertPreparedAurotroneAiDependency(params: {
   aiManifest: PackedPackageJson;
   rootManifest: PackedPackageJson;
 }): void {
@@ -113,13 +113,13 @@ function readPackedPackageJson(tarballPath: string): PackedPackageJson {
 }
 
 function main(argv = process.argv.slice(2)): void {
-  const args = parseONpmPrepublishVerifyArgs(argv);
+  const args = parseAurotroneNpmPrepublishVerifyArgs(argv);
   if (args.help) {
-    console.log(AurotroneNpmPrepublishVerifyUsage());
+    console.log(openAuroNpmPrepublishVerifyUsage());
     return;
   }
 
-  const workingDir = mkdtempSync(join(tmpdir(), "o-prepublish-"));
+  const workingDir = mkdtempSync(join(tmpdir(), "aurotrone-prepublish-"));
   const prefixDir = join(workingDir, "prefix");
   try {
     let binaryInvocation: NpmVerifyCommandInvocation;
@@ -128,7 +128,7 @@ function main(argv = process.argv.slice(2)): void {
       const aiTarballPath = realpathSync(
         expectDefined(args.dependencyTarballPaths[0], "prepared dependency tarball"),
       );
-      assertPreparedOAiDependency({
+      assertPreparedAurotroneAiDependency({
         aiManifest: readPackedPackageJson(aiTarballPath),
         rootManifest: readPackedPackageJson(args.tarballPath),
       });
@@ -153,7 +153,7 @@ function main(argv = process.argv.slice(2)): void {
         prefixDir,
         "node_modules",
         ".bin",
-        process.platform === "win32" ? "o.cmd" : "aurotrone",
+        process.platform === "win32" ? "aurotrone.cmd" : "aurotrone",
       );
       binaryInvocation =
         process.platform === "win32"
@@ -203,7 +203,7 @@ function main(argv = process.argv.slice(2)): void {
       throw new Error(`prepared tarball install failed:\n- ${errors.join("\n- ")}`);
     }
     console.log(
-      `o-npm-prepublish-verify: prepared tarball install OK (${resolvedExpectedVersion}).`,
+      `aurotrone-npm-prepublish-verify: prepared tarball install OK (${resolvedExpectedVersion}).`,
     );
   } finally {
     rmSync(workingDir, { force: true, recursive: true });
@@ -215,7 +215,7 @@ if (entrypoint !== null && import.meta.url === entrypoint) {
   try {
     main();
   } catch (error) {
-    console.error(`o-npm-prepublish-verify: ${formatErrorMessage(error)}`);
+    console.error(`aurotrone-npm-prepublish-verify: ${formatErrorMessage(error)}`);
     process.exitCode = 1;
   }
 }

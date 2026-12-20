@@ -1,6 +1,6 @@
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import type { Selectable } from "kysely";
-import type { DB as OStateDatabase } from "../state/o-state-db.generated.js";
+import type { DB as AurotroneStateDatabase } from "../state/aurotrone-state-db.generated.js";
 import type {
   NodeWorkerSupervisorIdentity,
   NodeWorkerSupervisorReceipt,
@@ -32,7 +32,7 @@ export type NodeWorkerContainerIdentity = {
   engineTarget: string;
 };
 
-export type NodeWorkerLaunchRow = Selectable<OStateDatabase["node_worker_launches"]> & {
+export type NodeWorkerLaunchRow = Selectable<AurotroneStateDatabase["node_worker_launches"]> & {
   boot_id?: string | null;
   container_json?: string | null;
   cleanup_mode?: string | null;

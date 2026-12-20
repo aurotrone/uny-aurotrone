@@ -4,8 +4,8 @@ import { DatabaseSync } from "node:sqlite";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { migrateLegacyConfig } from "../commands/doctor/shared/legacy-config-migrate.js";
-import type { OConfigWithLegacyRoster } from "../config/legacy.roster.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfigWithLegacyRoster } from "../config/legacy.roster.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { EMPTY_LEGACY_SESSION_SURFACES } from "../plugins/legacy-session-surfaces.types.js";
 import { recordCompletedLegacyAgentDirMigration } from "./state-migrations.agent-dir-receipt.js";
 import {
@@ -19,7 +19,7 @@ import { migrationStepInput } from "./state-migrations.step.test-support.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function fixture(standalone = false) {
-  const root = fs.realpathSync(tempDirs.make("o-legacy-owner-"));
+  const root = fs.realpathSync(tempDirs.make("aurotrone-legacy-owner-"));
   const stateDir = path.join(root, standalone ? ".aurotrone" : "state");
   const configPath = path.join(root, "aurotrone.json");
   fs.mkdirSync(stateDir);
@@ -49,7 +49,7 @@ it.each([false, true])(
     fs.mkdirSync(path.dirname(sourcePath), { recursive: true });
     const bytes = '{"legacy":true}\n';
     fs.writeFileSync(sourcePath, bytes);
-    const source: OConfigWithLegacyRoster = {
+    const source: AurotroneConfigWithLegacyRoster = {
       plugins: { enabled: false },
       agents: {
         defaults: {
@@ -106,7 +106,7 @@ it.each([
     const refused =
       requiredFailure || (standalone && (selection === "none" || selection === "main"));
     const { root, stateDir, configPath, env, detection } = fixture(standalone);
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: {
         ownership: "explicit",
         ...(owner ? { defaults: { systemAgent: { agentId: "main" } } } : {}),
@@ -123,7 +123,7 @@ it.each([
     const source = path.join(
       stateDir,
       "agent",
-      database ? "o-agent.sqlite" : "settings.json",
+      database ? "aurotrone-agent.sqlite" : "settings.json",
     );
     fs.mkdirSync(path.dirname(source), { recursive: true });
     fs.writeFileSync(configPath, JSON.stringify(cfg));

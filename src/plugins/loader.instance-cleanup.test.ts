@@ -8,7 +8,7 @@ import { ownPreparedPluginGeneration } from "../agents/prepared-model-runtime.pl
 import { collectErrorGraphCandidates } from "../infra/errors.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { writeFixtureJson } from "./loader-fixture-builders.test-support.js";
-import { clearPluginRegistryLoadCache, loadOPlugins } from "./loader.js";
+import { clearPluginRegistryLoadCache, loadAurotronePlugins } from "./loader.js";
 import {
   makePluginLoaderTempDir,
   resetPluginLoaderTestStateForTest,
@@ -38,7 +38,7 @@ import {
 function writeToolPlugin(params: Parameters<typeof writePlugin>[0] & { tool: string }) {
   const { tool, ...definition } = params;
   const plugin = writePlugin(definition);
-  writeFixtureJson(plugin.dir, "o.plugin.json", {
+  writeFixtureJson(plugin.dir, "aurotrone.plugin.json", {
     id: plugin.id,
     configSchema: { type: "object", properties: {} },
     contracts: { tools: [tool] },
@@ -185,7 +185,7 @@ it.each([true, false])(
         } };`,
     });
     const observed = () => JSON.parse(readFileSync(observationFile, "utf8"));
-    const registry = loadOPlugins({
+    const registry = loadAurotronePlugins({
       config: pluginConfig(plugin),
       activate,
       cache: false,
@@ -250,12 +250,12 @@ it.each([true, false])(
       cache: cached,
       activate: false,
     };
-    const registry = withPluginCache(cache, () => loadOPlugins(options));
+    const registry = withPluginCache(cache, () => loadAurotronePlugins(options));
     try {
       expect(registry.plugins[0]?.status).toBe("loaded");
       expect(process.listenerCount(event)).toBe(before + 1);
       if (cached) {
-        expect(withPluginCache(cache, () => loadOPlugins(options))).toBe(registry);
+        expect(withPluginCache(cache, () => loadAurotronePlugins(options))).toBe(registry);
       }
       withPluginCache(cache, clearPluginRegistryLoadCache);
       expect(process.listenerCount(event)).toBe(before + 1);
@@ -298,7 +298,7 @@ it("preserves an adopted published instance across cache retirement", async () =
   writeFileSync(helper, 'export const value = "captured";');
   const cache = createPluginCache();
   const registry = withPluginCache(cache, () =>
-    loadOPlugins({
+    loadAurotronePlugins({
       config: pluginConfig(plugin),
       activate: false,
     }),
@@ -348,7 +348,7 @@ it("keeps a module-scope resource open for the republished instance after the ol
   });
   const load = (cache: PluginCache) =>
     withPluginCache(cache, () =>
-      loadOPlugins({
+      loadAurotronePlugins({
         config: pluginConfig(plugin),
         activate: false,
         cache: false,
@@ -410,7 +410,7 @@ function loadListenerFixture(
   event: string,
   previousListeners: ReturnType<typeof process.listeners>,
 ) {
-  const registry = loadOPlugins({
+  const registry = loadAurotronePlugins({
     config: pluginConfig(plugin),
     cache: false,
     activate: false,
@@ -520,7 +520,7 @@ it("retires every unpublished instance when a nonactivating builder throws", asy
   try {
     expect(() =>
       withPluginCache(cache, () =>
-        loadOPlugins({
+        loadAurotronePlugins({
           config: pluginConfig(...plugins),
           cache: false,
           activate: false,
@@ -557,11 +557,11 @@ it("joins failed registration cleanup through cache retirement and preserves bot
     } };`,
   });
   const cache = createPluginCache();
-  let registry: ReturnType<typeof loadOPlugins> | undefined;
+  let registry: ReturnType<typeof loadAurotronePlugins> | undefined;
   let retirement: ReturnType<typeof retirePluginCache> | undefined;
   try {
     registry = withPluginCache(cache, () =>
-      loadOPlugins({
+      loadAurotronePlugins({
         config: pluginConfig(plugin),
         activate: false,
       }),
@@ -612,7 +612,7 @@ it.each([false, true])(
     let failure: unknown;
     instance.lifecycle.signal.addEventListener("abort", () => {
       try {
-        withPluginCache(cache, () => loadOPlugins({ onlyPluginIds: [], activate: false }));
+        withPluginCache(cache, () => loadAurotronePlugins({ onlyPluginIds: [], activate: false }));
       } catch (error) {
         failure = error;
       }
@@ -634,10 +634,10 @@ it("rejects deferred runtime loading after cache retirement completes", async ()
   });
   const cache = createPluginCache();
   const resume = createDeferredCore();
-  let registry: ReturnType<typeof loadOPlugins> | undefined;
+  let registry: ReturnType<typeof loadAurotronePlugins> | undefined;
   const loading = withPluginCache(cache, async () => {
     await resume.promise;
-    return (registry = loadOPlugins({
+    return (registry = loadAurotronePlugins({
       config: pluginConfig(plugin),
       activate: false,
     }));

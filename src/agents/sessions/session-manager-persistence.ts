@@ -27,7 +27,7 @@ import {
 } from "../../config/sessions/transcript-write-context.js";
 import { readUserTurnMentionInvitation } from "../../sessions/user-turn-transcript-admission.js";
 import { runInDetachedAsyncContext } from "../../shared/detached-async-context.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import type { AgentMessage } from "../runtime/index.js";
 import { getSessionCompactionPersistenceAsync } from "./session-compaction-persistence.js";
 import { appendSessionManagerActor } from "./session-manager-actor-append.js";
@@ -109,7 +109,7 @@ export class SessionManagerPersistence extends SessionManagerNativePersistence {
       storePath: string;
     } = {
       ...writeTarget,
-      storePath: database?.path ?? resolveOAgentSqlitePath(options),
+      storePath: database?.path ?? resolveAurotroneAgentSqlitePath(options),
     };
     const initialWriter = this.initialTranscriptWriter;
     const admission = resolveSessionTranscriptReadFence(captured);

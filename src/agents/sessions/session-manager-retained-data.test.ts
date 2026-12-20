@@ -17,9 +17,9 @@ import {
 } from "../../config/sessions/session-accessor.js";
 import { withOwnedSessionTranscriptWrites } from "../../config/sessions/transcript-write-context.js";
 import {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import { assistantText, sessionScope } from "./session-manager-fixtures.test-support.js";
 import { SessionManager } from "./session-manager.js";
@@ -58,7 +58,7 @@ async function fixture(data: unknown, prefixEntries = 0) {
     manager.removeTrailingEntries((e) => e.id === assistantId, {
       preserveTrailing: (e) => e.type === "custom",
     });
-  const database = openOAgentDatabase({
+  const database = openAurotroneAgentDatabase({
     agentId: scope.agentId,
     path: resolveSessionTranscriptDatabasePath(scope),
   });
@@ -97,7 +97,7 @@ describe("bounded cleanup retaining opaque custom data", () => {
         provider: "aurotrone",
         model: "automation-result",
         excludeFromContext: true,
-        oModelPlacement: "pending",
+        aurotroneModelPlacement: "pending",
       };
       const abortedId = await f.manager.appendMessageAsync({
         ...assistantText("interrupted"),
@@ -220,14 +220,14 @@ describe("bounded cleanup retaining opaque custom data", () => {
     const f = await fixture({ value: "x".repeat(3 * 1024 * 1024) });
     const before = f.snapshot();
     expect(() =>
-      runOAgentWriteTransaction(() => {
+      runAurotroneAgentWriteTransaction(() => {
         expect(f.remove()).toBe(1);
         expect(f.snapshot().live).toEqual(before.live);
         throw new Error("outer rollback");
       }, f.options),
     ).toThrow("outer rollback");
     expect(f.snapshot()).toEqual(before);
-    runOAgentWriteTransaction(() => {
+    runAurotroneAgentWriteTransaction(() => {
       expect(f.remove()).toBe(1);
     }, f.options);
     expect(f.manager.getEntry(f.assistantId)).toBeUndefined();

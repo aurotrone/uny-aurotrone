@@ -43,7 +43,7 @@ registerEnglishCatalog(registerRouteSubtitlesEnglish);
 const APPROVAL_HISTORY_PAGE_SIZE = 50;
 
 const APPROVAL_HISTORY_REQUIRED_SCOPE = "operator.approvals";
-const APPROVALS_DOCS_URL = "https://docs.o.ai/tools/exec-approvals";
+const APPROVALS_DOCS_URL = "https://docs.aurotrone.ai/tools/exec-approvals";
 
 function StandingGrantsEmpty(props: { loaded: boolean }) {
   return (
@@ -402,7 +402,7 @@ export function ApprovalsPage() {
   }
 
   return (
-    <o-approvals-page>
+    <aurotrone-approvals-page>
       <SettingsPageHeader
         title={t("tabs.approvals")}
         subtitle={
@@ -514,6 +514,6 @@ export function ApprovalsPage() {
           ) : null}
         </SettingsPage>
       </SettingsWorkspace>
-    </o-approvals-page>
+    </aurotrone-approvals-page>
   );
 }

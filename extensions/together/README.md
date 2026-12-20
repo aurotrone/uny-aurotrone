@@ -1,6 +1,6 @@
 # Together AI
 
-Use Together AI's hosted chat models and video generation in O. The
+Use Together AI's hosted chat models and video generation in Aurotrone. The
 plugin connects to Together's API and supplies models for agent conversations
 and the shared video generation feature.
 
@@ -23,5 +23,5 @@ Video task submission and polling use headers and proxy settings from
 `models.providers.together.request`. Generated video downloads do not inherit
 those task credentials or transport overrides.
 
-See the [Together AI guide](https://docs.o.ai/providers/together) for model
+See the [Together AI guide](https://docs.aurotrone.ai/providers/together) for model
 selection and supported video inputs.

@@ -13,15 +13,15 @@ import { createSpawnBrokerHost, type SpawnBrokerHost } from "../process/spawn-br
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeOAgentDatabaseByPathAsync } from "../state/o-agent-db.js";
-import * as stateReadWorker from "../state/o-state-read-worker.js";
+import { closeAurotroneAgentDatabaseByPathAsync } from "../state/aurotrone-agent-db.js";
+import * as stateReadWorker from "../state/aurotrone-state-read-worker.js";
 import { getSessionRepositoryWorkspaceStore } from "../state/session-repository-workspaces.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import {
-  createOTestState,
-  type OTestState,
-  withOTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+  withAurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import type {
   ControlUiSessionPullRequestCheckDetails,
   ControlUiSessionPullRequests,
@@ -56,7 +56,7 @@ import { loadGatewaySessionEntryReadOnlyAsync } from "./session-utils-store.js";
 
 const EVENT = "controlUi.sessionPullRequests.changed";
 
-let sharedState: OTestState | undefined;
+let sharedState: AurotroneTestState | undefined;
 afterAll(async () => {
   await sharedState?.cleanup();
 });
@@ -78,9 +78,9 @@ async function withFixture(
     }
   };
   if (isolated) {
-    return withOTestState({ scenario: "minimal" }, runFixture);
+    return withAurotroneTestState({ scenario: "minimal" }, runFixture);
   }
-  sharedState ??= await createOTestState({ scenario: "minimal" });
+  sharedState ??= await createAurotroneTestState({ scenario: "minimal" });
   sharedState.applyEnv();
   const work = new AsyncWorkScope();
   try {
@@ -130,7 +130,7 @@ function closedPull(number?: number) {
 
 async function withDefaultLoader(provider: typeof fetch, run: (f: Fixture) => Promise<void>) {
   try {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       vi.stubEnv("GH_TOKEN", "");
       vi.stubEnv("GITHUB_TOKEN", "");
       vi.stubGlobal("fetch", provider);
@@ -181,7 +181,7 @@ describe.skipIf(process.platform === "win32" || Boolean(process.versions.bun))(
       signal,
     }) => {
       const callerContext = new AsyncLocalStorage<string>();
-      sharedState ??= await createOTestState({ scenario: "minimal" });
+      sharedState ??= await createAurotroneTestState({ scenario: "minimal" });
       await runWithSpawnBroker(ownerBroker, () =>
         withFixture("operator.read", async (f) => {
           const target = await prepareControlUiSessionPrServiceTarget(
@@ -259,7 +259,7 @@ it.each(["incarnation", "namespace", "repository"] as const)(
           } else {
             if (change === "namespace") {
               const source = await sessionSource(key);
-              await closeOAgentDatabaseByPathAsync(source.path);
+              await closeAurotroneAgentDatabaseByPathAsync(source.path);
             }
             await f.seed(key, f.profile.id, {
               ...entry,
@@ -335,10 +335,10 @@ it.each(["unchanged", "revoked"] as const)(
       f.load.mockResolvedValue(refreshed);
       const entered = createTestCheckpoint();
       const release = createDeferredCore();
-      const captureSource = stateReadWorker.captureOStateReadSource;
+      const captureSource = stateReadWorker.captureAurotroneStateReadSource;
       let held = false;
       const transport = vi
-        .spyOn(stateReadWorker, "captureOStateReadSource")
+        .spyOn(stateReadWorker, "captureAurotroneStateReadSource")
         .mockImplementation(() => {
           const source = captureSource();
           return {
@@ -690,7 +690,7 @@ it.each([
           "The registered check-details loader was not entered",
         );
         if (mutation === "store closure") {
-          await closeOAgentDatabaseByPathAsync((await sessionSource(key)).path);
+          await closeAurotroneAgentDatabaseByPathAsync((await sessionSource(key)).path);
         } else if (mutation === "row refresh") {
           sessionChanges.emit({ agentId: "main", sessionKey: key, scope: "session-entry" });
           await projection?.ensureMaterialized();
@@ -820,7 +820,7 @@ it("checks physical source once per load while every assertion observes owner re
     const source = await sessionSource(sessionKey);
     await withControlUiSessionPrSource(source, async (assertCurrent) => {
       assertCurrent();
-      await closeOAgentDatabaseByPathAsync(source.path);
+      await closeAurotroneAgentDatabaseByPathAsync(source.path);
       expect(assertCurrent).toThrow("Session PR source changed or closed");
     });
   });
@@ -846,7 +846,7 @@ it("drops cached subscription hydration after physical database replacement", as
     ]);
     const requestsBeforeReplacement = provider.mock.calls.length;
     const source = await sessionSource(sessionKey);
-    await closeOAgentDatabaseByPathAsync(source.path);
+    await closeAurotroneAgentDatabaseByPathAsync(source.path);
     const replacementPath = `${source.path}.replacement`;
     copyFileSync(source.path, replacementPath);
     renameSync(replacementPath, source.path);
@@ -910,15 +910,15 @@ it.each(["concurrency limit", "earlier refresh", "refresh timer", "publication"]
             ? f.subscriptions.replace(f.client.connId!, keys, new Set(keys))
             : Promise.resolve();
         const source = await sessionSource(keys[0]!);
-        let retirement: ReturnType<typeof closeOAgentDatabaseByPathAsync> | undefined;
+        let retirement: ReturnType<typeof closeAurotroneAgentDatabaseByPathAsync> | undefined;
         const peer = waitingOn === "publication" ? f.addReader("publication-peer") : undefined;
         if (peer) {
           await f.subscribe(keys, peer.client);
           f.socket.send.mockImplementationOnce(() => {
-            retirement = closeOAgentDatabaseByPathAsync(source.path);
+            retirement = closeAurotroneAgentDatabaseByPathAsync(source.path);
           });
         } else {
-          await closeOAgentDatabaseByPathAsync(source.path);
+          await closeAurotroneAgentDatabaseByPathAsync(source.path);
         }
         release.resolve();
         const settled = Promise.all([f.subscriptions.pollNow(), queuedRefresh]);

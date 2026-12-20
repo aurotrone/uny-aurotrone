@@ -3,8 +3,8 @@ import SwiftUI
 
 extension ChatSessionSidebarModel {
     static func selectionTarget(
-        for session: OChatSessionEntry,
-        fallbackAgentID: String?) -> OChatSessionTarget
+        for session: AurotroneChatSessionEntry,
+        fallbackAgentID: String?) -> AurotroneChatSessionTarget
     {
         // ui/src/components/app-sidebar-session-navigation.ts:397 routes using the projected row's owner.
         .resolve(
@@ -24,13 +24,13 @@ extension ChatSessionSidebarModel {
     }
 
     static func sidebarKey(_ key: String) -> String {
-        let key = OChatSessionKey.comparisonKey(key)
+        let key = AurotroneChatSessionKey.comparisonKey(key)
         return key == "main" ? "agent:main:main" : key
     }
 
     static func sidebarTree(
-        roots: [OChatSessionEntry],
-        rows: [OChatSessionEntry],
+        roots: [AurotroneChatSessionEntry],
+        rows: [AurotroneChatSessionEntry],
         home: (keys: Set<String>, excluded: Bool),
         selectedKey: String,
         lineageRootKey: String?,
@@ -40,11 +40,11 @@ extension ChatSessionSidebarModel {
         now: Date = .now) -> [Node]
     {
         let (mainKeys, excludesMain) = home
-        func inScope(_ row: OChatSessionEntry) -> Bool {
+        func inScope(_ row: AurotroneChatSessionEntry) -> Bool {
             allowedAgentIDs.map { Self.sidebarAgentID(row).map($0.contains) == true } ?? true
         }
         let admittedRoots = roots.filter(inScope)
-        func identity(_ row: OChatSessionEntry) -> String {
+        func identity(_ row: AurotroneChatSessionEntry) -> String {
             Self.sidebarKey(row.key, agentID: Self.sidebarAgentID(row))
         }
         let mains = Set(mainKeys.map { Self.sidebarKey($0) }).union(rows.filter {
@@ -58,11 +58,11 @@ extension ChatSessionSidebarModel {
         // Gateway row admission requires agent-qualified ordinary keys; child reads exclude bare sentinels.
         // ui/src/components/app-sidebar-session-navigation-logic.ts:424 uses the same canonical-key index.
         let byKey = Dictionary(rows.map { (identity($0), $0) }, uniquingKeysWith: { _, last in last })
-        func independentlyPlaced(_ row: OChatSessionEntry) -> Bool {
+        func independentlyPlaced(_ row: AurotroneChatSessionEntry) -> Bool {
             !Self.isSidebarRun(row.key) &&
                 (row.pinned == true || ChatPayloadDecoding.trimmedNonEmptyString(row.category) != nil)
         }
-        func parent(_ row: OChatSessionEntry?, listed: String? = nil) -> String? {
+        func parent(_ row: AurotroneChatSessionEntry?, listed: String? = nil) -> String? {
             let key = ChatPayloadDecoding.trimmedNonEmptyString(row?.parentSessionKey) ??
                 ChatPayloadDecoding.trimmedNonEmptyString(row?.spawnedBy) ?? listed
             guard let key else { return nil }
@@ -87,7 +87,7 @@ extension ChatSessionSidebarModel {
                 pending.append(child)
             }
         }
-        func visible(_ row: OChatSessionEntry) -> Bool {
+        func visible(_ row: AurotroneChatSessionEntry) -> Bool {
             // app-sidebar-session-archive-visibility.ts:50 filters descendants by lifecycle, not root toggles.
             options.status.includes(row, now: now)
         }
@@ -127,7 +127,7 @@ extension ChatSessionSidebarModel {
         func matchingOwner(_ node: Node) -> [Node] {
             options.ownerID == nil || node.session.owner?.actor.id == options.ownerID ? [node] : node.children
         }
-        func build(_ row: OChatSessionEntry, ancestors: Set<String>) -> Node {
+        func build(_ row: AurotroneChatSessionEntry, ancestors: Set<String>) -> Node {
             var row = row
             row.agentId = row.agentId ?? Self.sidebarAgentID(row)
             let key = identity(row)
@@ -195,10 +195,10 @@ extension ChatSessionSidebarModel {
     }
 
     private static func sidebarChildKeys(
-        rows: [OChatSessionEntry],
-        byKey: [String: OChatSessionEntry],
+        rows: [AurotroneChatSessionEntry],
+        byKey: [String: AurotroneChatSessionEntry],
         membership: [String: Set<String>],
-        parent: (OChatSessionEntry?, String?) -> String?)
+        parent: (AurotroneChatSessionEntry?, String?) -> String?)
         -> (children: [String: [String]], parents: [String: String])
     {
         var childKeys: [String: [String]] = [:], listedParents: [String: String] = [:]
@@ -246,7 +246,7 @@ enum ChatSidebarChildMode {
 
 extension ChatSessionSidebarModel.Node {
     @MainActor var sidebarID: String {
-        OChatSessionSidebarData.identity(self.session)
+        AurotroneChatSessionSidebarData.identity(self.session)
     }
 
     func containsSelection(_ key: String, agentID: String? = nil) -> Bool {
@@ -261,7 +261,7 @@ extension ChatSessionSidebarModel.Node {
         selectedAgentID: String? = nil,
         fullyShown: Bool,
         now: Date,
-        attention: (Self) -> OChatAttentionSummary?) -> [Self]
+        attention: (Self) -> AurotroneChatAttentionSummary?) -> [Self]
     {
         // ui/src/components/app-sidebar-session-row-render.ts:155 caps positions, plus required branches.
         self.children.enumerated().filter { index, node in
@@ -284,12 +284,12 @@ extension ChatSessionSidebar {
         let loading: Bool
         let healthy: Bool
         // ui/src/components/session-lineage.ts: lifecycle facts, not live display updates, retire reads.
-        let selection: OChatSessionEntry
-        let parents: [OChatSessionEntry]
+        let selection: AurotroneChatSessionEntry
+        let parents: [AurotroneChatSessionEntry]
         let inlineParents: Set<String>
-        let homeParentsByAgent: [String: [OChatSessionEntry]]
+        let homeParentsByAgent: [String: [AurotroneChatSessionEntry]]
 
-        var homeParents: [OChatSessionEntry] {
+        var homeParents: [AurotroneChatSessionEntry] {
             self.homeParentsByAgent.keys.sorted().flatMap { self.homeParentsByAgent[$0] ?? [] }
         }
 
@@ -305,7 +305,7 @@ extension ChatSessionSidebar {
         }
     }
 
-    var selectedTreeSession: OChatSessionEntry {
+    var selectedTreeSession: AurotroneChatSessionEntry {
         var row = self.viewModel.rosterEntry(key: self.viewModel.sessionKey, agentID: self.viewModel.selectedAgentID) ??
             .init(key: self.viewModel.sessionKey)
         row.agentId = row.agentId ?? self.viewModel.selectedAgentID
@@ -339,7 +339,7 @@ extension ChatSessionSidebar {
         })
     }
 
-    private func homeLoadParents(_ home: ChatSessionSidebarModel.Node) -> [OChatSessionEntry] {
+    private func homeLoadParents(_ home: ChatSessionSidebarModel.Node) -> [AurotroneChatSessionEntry] {
         guard self.sessionStatus != .archived, !home.loadParentKeys.isEmpty
         else { return [] }
         return [home.session] + home.loadParentKeys.filter { $0 != home.id }.compactMap {
@@ -353,9 +353,9 @@ extension ChatSessionSidebar {
     {
         let model = self.viewModel
         let owner = model.sidebarData
-        var parents: [String: OChatSessionEntry] = [:]
+        var parents: [String: AurotroneChatSessionEntry] = [:]
         var inlineParents = Set<String>()
-        var homeParentsByAgent: [String: [OChatSessionEntry]] = [:]
+        var homeParentsByAgent: [String: [AurotroneChatSessionEntry]] = [:]
         func visit(_ node: ChatSessionSidebarModel.Node) {
             let expanded = self.childExpansion(node).wrappedValue
             if expanded || self.isCurrentInteractionRow(node.session) {
@@ -445,7 +445,7 @@ extension ChatSessionSidebar {
         })
     }
 
-    @ViewBuilder func childLoadState(_ row: OChatSessionEntry) -> some View {
+    @ViewBuilder func childLoadState(_ row: AurotroneChatSessionEntry) -> some View {
         let id = ChatSessionSidebarChildren.key(for: row)
         if self.sidebarChildren.loading.contains(id) { ProgressView().controlSize(.small) }
         if let error = self.sidebarChildren.errors[id] ??

@@ -209,7 +209,7 @@ export function parse(text) { return require("syntax-library").parse(text); }`;
     });
     const requireAdapter = createStandaloneRequireAdapter({ runtimeRoot: root, embeddedPaths: {} });
     runStandaloneBootstrap(requireAdapter.bootstrap, context);
-    const load = context["__oStandaloneCreateRequire"](
+    const load = context["__aurotroneStandaloneCreateRequire"](
       createRequire,
       path.join(relocated, "entry.mjs"),
     );
@@ -317,7 +317,7 @@ export function parse(text) { return require("syntax-library").parse(text); }`;
       );
       for (const parent of parents) {
         expect(
-          context["__oStandaloneNativeResolve"](
+          context["__aurotroneStandaloneNativeResolve"](
             path.join(parent, "index.js"),
             `helper/${name}`,
           ),
@@ -325,7 +325,7 @@ export function parse(text) { return require("syntax-library").parse(text); }`;
       }
       for (const parent of [...helpers, shared]) {
         expect(
-          context["__oStandaloneNativeResolve"](path.join(parent, "index.js"), `./${name}`),
+          context["__aurotroneStandaloneNativeResolve"](path.join(parent, "index.js"), `./${name}`),
         ).toBe(expected);
       }
       expect(fs.readFileSync(expected, "utf8")).toContain(
@@ -392,11 +392,11 @@ export function parse(text) { return require("syntax-library").parse(text); }`;
       const relocatedEntry = path.join(destination, scope.directory, "index.js");
       const manifest = path.join(destination, scope.directory, "package.json");
       expect(JSON.parse(fs.readFileSync(manifest, "utf8")).type).toBe(scope.type);
-      expect(context["__oStandaloneNativeResolve"](originalEntry, "./package.json")).toBe(
+      expect(context["__aurotroneStandaloneNativeResolve"](originalEntry, "./package.json")).toBe(
         manifest,
       );
-      expect(context["__oStandaloneOriginalPath"](relocatedEntry)).toBe(originalEntry);
-      const resource = context["__oStandaloneNativeResolve"](relocatedEntry, "./scope.wasm");
+      expect(context["__aurotroneStandaloneOriginalPath"](relocatedEntry)).toBe(originalEntry);
+      const resource = context["__aurotroneStandaloneNativeResolve"](relocatedEntry, "./scope.wasm");
       expect(resource).toBe(path.join(destination, scope.directory, "scope.wasm"));
       expect(fs.readFileSync(resource, "utf8")).toBe(scope.type);
     }
@@ -471,10 +471,10 @@ const bootstrap = [
   'import { createRequire } from "node:module";',
   'import.meta.require = createRequire(import.meta.url);',
   'const root = ' + JSON.stringify(root) + ';',
-  'globalThis.__oStandaloneRootUrl = pathToFileURL(root + "/").href;',
+  'globalThis.__aurotroneStandaloneRootUrl = pathToFileURL(root + "/").href;',
   'const entries = ' + JSON.stringify(embeddedPaths) + ';',
   'const commonJsEntries = new Set();',
-  'function embedded(filename) { filename = globalThis.__oStandaloneOriginalPath?.(filename) ?? filename; return Object.values(entries).includes(filename) ? filename : entries[path.relative(root, filename)]; }',
+  'function embedded(filename) { filename = globalThis.__aurotroneStandaloneOriginalPath?.(filename) ?? filename; return Object.values(entries).includes(filename) ? filename : entries[path.relative(root, filename)]; }',
   native.bootstrap.replace(finalized.bootstrapReplacement.search, finalized.bootstrapReplacement.replacement),
   requireAdapter.bootstrap,
 ].join("\n");
@@ -578,7 +578,7 @@ console.log("full-ws loaded without node_modules");
       createRequire,
       commonJsEntries: new Set(),
       embedded: (filename: string) => {
-        const original = context["__oStandaloneOriginalPath"](filename);
+        const original = context["__aurotroneStandaloneOriginalPath"](filename);
         return original === imageEntry
           ? imageEntry
           : embeddedPaths[path.relative(runtime.root, original)];
@@ -604,11 +604,11 @@ console.log("full-ws loaded without node_modules");
       "native/@fixture+fs-safe-native@1.0.0/@fixture/fs-safe-native/binding.node",
     );
     expect(
-      context["__oStandaloneNativeResolve"](nativeParent, "@fixture/fs-safe-native"),
+      context["__aurotroneStandaloneNativeResolve"](nativeParent, "@fixture/fs-safe-native"),
     ).toBe(expectedNative);
     expect(fs.readFileSync(expectedNative, "utf8")).toBe("native marker");
     for (const parent of parents) {
-      const load = context["__oStandaloneCreateRequire"](createRequire, parent);
+      const load = context["__aurotroneStandaloneCreateRequire"](createRequire, parent);
       expect(load("ws/lib/websocket.js").marker).toBe("full-ws");
     }
     expect(fs.existsSync(path.join(runtime.root, "node_modules"))).toBe(false);
@@ -659,11 +659,11 @@ console.log("full-ws loaded without node_modules");
     });
     runStandaloneBootstrap(requireAdapter.bootstrap, context);
     pruneStandaloneRuntime(planStandaloneRuntime(root, finalized.files));
-    const fromRoot = context["__oStandaloneCreateRequire"](
+    const fromRoot = context["__aurotroneStandaloneCreateRequire"](
       createRequire,
       path.join(root, "dist/entry.mjs"),
     );
-    const fromPeer = context["__oStandaloneCreateRequire"](
+    const fromPeer = context["__aurotroneStandaloneCreateRequire"](
       createRequire,
       path.join(root, "native/peer-consumer@1.0.0/peer-consumer/index.js"),
     );
@@ -722,11 +722,11 @@ console.log("full-ws loaded without node_modules");
     Object.assign(context, { embedded: () => undefined, commonJsEntries: new Set() });
     runStandaloneBootstrap(requireAdapter.bootstrap, context);
     pruneStandaloneRuntime(planStandaloneRuntime(root, finalized.files));
-    const fromA = context["__oStandaloneCreateRequire"](
+    const fromA = context["__aurotroneStandaloneCreateRequire"](
       createRequire,
       path.join(pluginA, "index.js"),
     );
-    const fromB = context["__oStandaloneCreateRequire"](
+    const fromB = context["__aurotroneStandaloneCreateRequire"](
       createRequire,
       path.join(pluginB, "index.js"),
     );
@@ -780,7 +780,7 @@ console.log("full-ws loaded without node_modules");
     runStandaloneBootstrap(requireAdapter.bootstrap, context);
     pruneStandaloneRuntime(planStandaloneRuntime(root, finalized.files));
     expect(fs.existsSync(path.join(root, "node_modules"))).toBe(false);
-    const load = context["__oStandaloneCreateRequire"](
+    const load = context["__aurotroneStandaloneCreateRequire"](
       createRequire,
       path.join(root, "dist/entry.mjs"),
     );
@@ -860,7 +860,7 @@ console.log("full-ws loaded without node_modules");
       context,
     );
     pruneStandaloneRuntime(planStandaloneRuntime(root, finalized.files));
-    const load = context["__oStandaloneCreateRequire"](createRequire, helper);
+    const load = context["__aurotroneStandaloneCreateRequire"](createRequire, helper);
     expect(load("runtime-library")).toBe("embedded");
     expect(load("esm-library")).toMatchObject({ default: "default-value", named: "named-value" });
     expect(load("metadata-only/package.json").name).toBe("metadata-only");
@@ -917,9 +917,9 @@ console.log("full-ws loaded without node_modules");
     const filename = path.join(owner, "index.js");
     const transformed = adapter.transform({ filename, contents: '() => require("native-helper")' });
     const { context } = evaluate(adapter);
-    context["__oStandaloneRootUrl"] = "file:///relocated/runtime/";
-    context["__oStandaloneNativeRequire"] = (parent: string, specifier: string) =>
-      context["__oStandaloneNativeResolve"](parent, specifier);
+    context["__aurotroneStandaloneRootUrl"] = "file:///relocated/runtime/";
+    context["__aurotroneStandaloneNativeRequire"] = (parent: string, specifier: string) =>
+      context["__aurotroneStandaloneNativeResolve"](parent, specifier);
     const load = vm.runInContext(transformed.contents, context);
     expect(load()).toBe("/relocated/runtime/native/native-helper@1.0.0/native-helper/binding.node");
     expect(adapter.transform({ filename, contents: source }).contents).toBe(source);
@@ -950,7 +950,7 @@ console.log("full-ws loaded without node_modules");
       __standaloneNativeCreateRequire: createRequire,
       commonJsEntries: new Set(),
       embedded: () => undefined,
-      __oStandaloneRootUrl: pathToFileURL(destination + "/").href,
+      __aurotroneStandaloneRootUrl: pathToFileURL(destination + "/").href,
     });
     runStandaloneBootstrap(
       createStandaloneRequireAdapter({ runtimeRoot: root, embeddedPaths: {} }).bootstrap,
@@ -991,7 +991,7 @@ console.log("full-ws loaded without node_modules");
     });
     const { context, finalized } = evaluate(adapter);
     expect(
-      context["__oStandaloneNativeResolve"](
+      context["__aurotroneStandaloneNativeResolve"](
         "/relocated/runtime/dist/entry.js",
         "native-library/lib/library.dylib",
       ),
@@ -1143,7 +1143,7 @@ console.log("full-ws loaded without node_modules");
       adapter.transform({ filename, contents: fs.readFileSync(filename, "utf8") });
     }
     const { context, finalized, root: destination } = evaluate(adapter);
-    const resolve = context["__oStandaloneNativeResolve"];
+    const resolve = context["__aurotroneStandaloneNativeResolve"];
     const resolutions: Array<[string, string, string]> = [
       [path.join(fsOwner, "dist/native.js"), "@aurotrone/fs-safe-darwin-arm64", fsNative],
       [path.join(procOwner, "dist/native.js"), "@aurotrone/proc-safe-darwin-arm64", procNative],
@@ -1180,7 +1180,7 @@ console.log("full-ws loaded without node_modules");
     expect(report.categories.dependencyLicenses?.files).toBe(1);
     expect(
       fs.readFileSync(
-        path.join(root, "native/@o+fs-safe@1.0.0/@aurotrone/fs-safe/LICENSE"),
+        path.join(root, "native/@aurotrone+fs-safe@1.0.0/@aurotrone/fs-safe/LICENSE"),
         "utf8",
       ),
     ).toBe("MIT");
@@ -1209,7 +1209,7 @@ console.log("full-ws loaded without node_modules");
       fileURLToPath,
       embedded: () => undefined,
       __standaloneNativeCreateRequire: createRequire,
-      __oStandaloneRootUrl: pathToFileURL(root + "/").href,
+      __aurotroneStandaloneRootUrl: pathToFileURL(root + "/").href,
       require: createRequire(filename),
       exports: {},
     });
@@ -1283,7 +1283,7 @@ try { exports.getLoadablePath(); } catch (error) { console.error(error.code); pr
       finalized,
       root: destination,
     } = evaluate(adapter, { [path.relative(root, path.join(native, "lib/index.js"))]: embedded });
-    context["__oStandaloneRootUrl"] = pathToFileURL(destination + "/").href;
+    context["__aurotroneStandaloneRootUrl"] = pathToFileURL(destination + "/").href;
     const values = vm.runInContext(transformed.contents, context)();
     expect(values[0]).toBe(`${destination}/native/terminal-native@1.0.0/terminal-native/lib`);
     expect(values[1]).toBe(`${values[0]}/index.js`);
@@ -1291,7 +1291,7 @@ try { exports.getLoadablePath(); } catch (error) { console.error(error.code); pr
     expect(values[3]).toBe(values[0]);
     expect(values[4]).toBe("__dirname");
     expect(
-      context["__oStandaloneNativeResolve"](
+      context["__aurotroneStandaloneNativeResolve"](
         path.join(destination, path.relative(root, owner), "index.js"),
         "terminal-native",
       ),
@@ -1325,16 +1325,16 @@ try { exports.getLoadablePath(); } catch (error) { console.error(error.code); pr
     expect(values[1]["__dirname"]).toBe(`${destination}/native/native-helper@1.0.0/native-helper`);
     expect(values[2]).toBe("bound");
     expect(
-      context["__oStandaloneNativeResolve"](`${destination}/dist/entry.js`, "native-helper"),
+      context["__aurotroneStandaloneNativeResolve"](`${destination}/dist/entry.js`, "native-helper"),
     ).toBe(`${destination}/native/native-helper@1.0.0/native-helper/binding.node`);
     expect(
-      context["__oStandaloneNativeResolve"](
+      context["__aurotroneStandaloneNativeResolve"](
         "/external/plugins/example/index.js",
         "native-helper",
       ),
     ).toBeUndefined();
     expect(
-      context["__oStandaloneNativeResolve"](
+      context["__aurotroneStandaloneNativeResolve"](
         "/external/plugins/example/index.js",
         "./binding.node",
       ),
@@ -1372,13 +1372,13 @@ try { exports.getLoadablePath(); } catch (error) { console.error(error.code); pr
       contents: "export const url = import.meta.url;",
     });
     const { context, finalized, root: destination } = evaluate(adapter);
-    const search = context["__oStandaloneNativeResolvePaths"](
+    const search = context["__aurotroneStandaloneNativeResolvePaths"](
       path.join(destination, path.relative(root, sdk), "dist/runtimeArtifacts.js"),
       platformName,
     );
     expect(search).toEqual([`${destination}/native/@microsoft+copilot-sdk-darwin-arm64@1.0.0`]);
     expect(
-      context["__oStandaloneNativeResolvePaths"]("/external/plugin/index.js", platformName),
+      context["__aurotroneStandaloneNativeResolvePaths"]("/external/plugin/index.js", platformName),
     ).toBeUndefined();
     const sources = finalized.files.map((file: { source: string }) => file.source);
     expect(sources).toContain(`${path.relative(root, runtime)}/copilot-sdk/extension.js`);

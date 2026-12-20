@@ -3,8 +3,8 @@ import Foundation
 @MainActor
 final class MacGatewaySelectionPreferences {
     static let shared = MacGatewaySelectionPreferences(defaults: AppDefaults.standard)
-    private static let profileKey = "o.webchat.lastGatewayProfileID"
-    private static let localKey = "o.webchat.lastGatewayLocal"
+    private static let profileKey = "aurotrone.webchat.lastGatewayProfileID"
+    private static let localKey = "aurotrone.webchat.lastGatewayLocal"
     private let defaults: UserDefaults
 
     init(defaults: UserDefaults) {

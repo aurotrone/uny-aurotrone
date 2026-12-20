@@ -1,10 +1,10 @@
 import { onTestFinished } from "vitest";
 import { createConfigIO } from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 
-export async function createInferenceConfigFixture(config: OConfig) {
-  const state = await createOTestState({ label: "inference-config", applyEnv: false });
+export async function createInferenceConfigFixture(config: AurotroneConfig) {
+  const state = await createAurotroneTestState({ label: "inference-config", applyEnv: false });
   onTestFinished(() => state.cleanup());
   const io = createConfigIO({
     configPath: state.configPath,
@@ -22,7 +22,7 @@ export async function createInferenceConfigFixture(config: OConfig) {
     snapshot,
     read: io.readConfigFileSnapshot,
     write: state.writeConfig,
-    preview: (candidate: OConfig) =>
+    preview: (candidate: AurotroneConfig) =>
       io.readConfigFileSnapshotFromRaw(JSON.stringify(candidate)),
   };
 }

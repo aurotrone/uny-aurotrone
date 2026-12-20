@@ -14,7 +14,7 @@ metadata:
       revision: 06ab10a7bc6aa550eddc3752d75ff329e3829fda
     - uri: https://github.com/aurotrone/aurotrone/blob/06ab10a7bc6aa550eddc3752d75ff329e3829fda/extensions/xai/tts.ts#L84
       revision: 06ab10a7bc6aa550eddc3752d75ff329e3829fda
-extends: o/base
+extends: aurotrone/base
 appliesTo:
   providers: [xai]
   runtimes: [embedded]

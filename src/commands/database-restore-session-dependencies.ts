@@ -14,13 +14,13 @@ import {
   restoreSkillLibraryRevisionInDatabase,
 } from "../skills/library/recovery.js";
 import { ensureSkillLibrarySchema } from "../skills/library/store.js";
-import { ensureSessionRepositoryWorkspaceSchema } from "../state/o-state-db-schema-additive.js";
+import { ensureSessionRepositoryWorkspaceSchema } from "../state/aurotrone-state-db-schema-additive.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { restoreRepositoryWorkspaceInDatabase } from "../state/session-repository-workspaces.recovery.js";
 import { readConfigSnapshotForEngineSelection } from "./config-preflight-snapshot.js";
 import {
@@ -47,7 +47,7 @@ export async function restoreSessionDependencies(options: { input: string; sha25
   return runWithLocalStateOwner({
     method: "database.restore-session-dependencies",
     params: {},
-    target: resolveOStateSqlitePath(process.env),
+    target: resolveAurotroneStateSqlitePath(process.env),
     onForeignOwner: "refuse",
     databaseEngine: "configured",
     runLocal: async ({ env, config, assertCurrent }) => {
@@ -77,7 +77,7 @@ export async function restoreSessionDependencies(options: { input: string; sha25
       if (input.retained) {
         assertRetainedRecoveryProfile(config, input.retained.source);
       }
-      const database = withEngineStoreAdmission(() => openOStateDatabase({ env }));
+      const database = withEngineStoreAdmission(() => openAurotroneStateDatabase({ env }));
       try {
         withEngineStoreAdmission(() => {
           ensureSkillLibrarySchema({ env, database }, assertCurrent);
@@ -102,7 +102,7 @@ export async function restoreSessionDependencies(options: { input: string; sha25
         );
         await assertSession();
         const result = withEngineStoreAdmission(() =>
-          runOStateWriteTransaction(
+          runAurotroneStateWriteTransaction(
             ({ db }) => {
               assertCurrent();
               const skill = restoreSkillLibraryRevisionInDatabase(
@@ -129,7 +129,7 @@ export async function restoreSessionDependencies(options: { input: string; sha25
         );
         return { ok: true, ...input.request, ...result };
       } finally {
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
       }
     },
   });

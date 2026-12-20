@@ -1,4 +1,4 @@
-import { sendDurableMessageBatch } from "o/plugin-sdk/channel-outbound";
+import { sendDurableMessageBatch } from "aurotrone/plugin-sdk/channel-outbound";
 import {
   addTestHook,
   createEmptyPluginRegistry,
@@ -9,9 +9,9 @@ import {
   resetGlobalHookRunner,
   setActivePluginRegistry,
   type PluginHookRegistration,
-} from "o/plugin-sdk/channel-test-helpers";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { ReplyPayload } from "o/plugin-sdk/reply-runtime";
+} from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { createSlackSendTestClient } from "./blocks.test-helpers.js";
 import * as clientDelivery from "./client-delivery.js";
@@ -26,7 +26,7 @@ vi.mock("./send.js", () => ({
 
 const { sendMessageSlack } = await vi.importActual<typeof import("./send.js")>("./send.js");
 
-const cfg: OConfig = {
+const cfg: AurotroneConfig = {
   channels: {
     slack: {
       botToken: "xoxb-test",

@@ -98,7 +98,7 @@ describeLive("OpenAI Responses HTTP continuation (real api.openai.com)", () => {
             contextWindow: 200_000,
             compat: { supportsResponsesContinuation: true },
           }),
-          [Symbol.for("o.modelProviderRequestTransport")]: { allowPrivateNetwork: true },
+          [Symbol.for("aurotrone.modelProviderRequestTransport")]: { allowPrivateNetwork: true },
         };
         const sessionId = "live-http-continuation";
         const secretCode = "QUARTZ-NEBULA-7719";

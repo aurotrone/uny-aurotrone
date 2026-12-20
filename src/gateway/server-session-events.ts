@@ -477,7 +477,7 @@ async function handleTranscriptUpdateBroadcast(
       message = stored.message;
       messageSeq = stored.seq;
       transcriptPosition = readTranscriptDisplayPosition(
-        asOptionalRecord(asOptionalRecord(message)?.["__o"])?.transcriptPosition,
+        asOptionalRecord(asOptionalRecord(message)?.["__aurotrone"])?.transcriptPosition,
       );
     } catch (error) {
       if (

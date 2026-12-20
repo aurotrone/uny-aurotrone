@@ -3,10 +3,10 @@ import {
   deferSqliteWorkerCommitReceipt,
   requestSqliteWorkerOperationAdmission,
 } from "../infra/sqlite-worker-operation-admission.js";
-import type { AgentDatabaseRegistryWorkerOperations } from "./o-agent-db-contract.js";
-import { unregisterOAgentDatabase } from "./o-agent-db-registry.js";
-import { requireOStateDatabaseIdentity } from "./o-state-db-cache.js";
-import { runOStateWriteTransaction } from "./o-state-db.js";
+import type { AgentDatabaseRegistryWorkerOperations } from "./aurotrone-agent-db-contract.js";
+import { unregisterAurotroneAgentDatabase } from "./aurotrone-agent-db-registry.js";
+import { requireAurotroneStateDatabaseIdentity } from "./aurotrone-state-db-cache.js";
+import { runAurotroneStateWriteTransaction } from "./aurotrone-state-db.js";
 import type { WorkerOperationHandlers } from "./worker-operation-registry.js";
 
 export const agentDatabaseRegistryOperations = {
@@ -15,10 +15,10 @@ export const agentDatabaseRegistryOperations = {
     { stateOptions },
   ) => {
     const options = stateOptions();
-    return runOStateWriteTransaction((database) => {
+    return runAurotroneStateWriteTransaction((database) => {
       requestSqliteWorkerOperationAdmission({ stage: "transaction", facts: undefined });
       assertDatabasePathIdentity(input.agentPath, input.identity);
-      unregisterOAgentDatabase({
+      unregisterAurotroneAgentDatabase({
         agentId: input.agentId,
         path: input.agentPath,
         env: options.env,
@@ -28,7 +28,7 @@ export const agentDatabaseRegistryOperations = {
         agentId: input.agentId,
         agentPath: input.agentPath,
         stateDatabasePath: database.path,
-        stateDatabaseIdentity: requireOStateDatabaseIdentity(database).key,
+        stateDatabaseIdentity: requireAurotroneStateDatabaseIdentity(database).key,
       };
       deferSqliteWorkerCommitReceipt(database.db, receipt);
       return receipt;

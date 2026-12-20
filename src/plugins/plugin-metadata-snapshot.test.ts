@@ -4,7 +4,7 @@ import {
   resolveProviderEndpoint,
   resolveProviderRequestPolicy,
 } from "../agents/provider-attribution.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
 import { captureEnv, setTestEnvValue } from "../test-utils/env.js";
 import { clearBundledDiscoveryModeMemo } from "./bundled-discovery-state.js";
@@ -67,7 +67,7 @@ function mockRegistrySnapshot(index: ReturnType<typeof makeIndex>, source = "pro
   });
 }
 
-function prepareRegistry(config: OConfig, source: string) {
+function prepareRegistry(config: AurotroneConfig, source: string) {
   const index = makeIndex();
   index.policyHash = resolveInstalledPluginIndexPolicyHash(config);
   mockRegistrySnapshot(index, source);
@@ -124,10 +124,10 @@ describe("plugin metadata snapshot", () => {
     const roots: string[] = [];
     const envSnapshot = captureEnv(["AUROTRONE_STATE_DIR"]);
     try {
-      setTestEnvValue("AUROTRONE_STATE_DIR", makeTempDir(roots, "o-metadata-process-"));
+      setTestEnvValue("AUROTRONE_STATE_DIR", makeTempDir(roots, "aurotrone-metadata-process-"));
       const env = {
         ...process.env,
-        AUROTRONE_STATE_DIR: makeTempDir(roots, "o-metadata-selected-"),
+        AUROTRONE_STATE_DIR: makeTempDir(roots, "aurotrone-metadata-selected-"),
       };
       const config = {};
       writeConfigMachineState("plugins.bundledDiscovery", "compat", { env });

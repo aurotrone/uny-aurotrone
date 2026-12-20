@@ -1,4 +1,4 @@
-import type { RuntimeEnv } from "o/plugin-sdk/runtime";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime";
 import { describe, expect, it, vi } from "vitest";
 import { resolveTlonCitations } from "./cites.js";
 

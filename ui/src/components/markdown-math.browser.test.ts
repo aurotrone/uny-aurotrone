@@ -7,7 +7,7 @@ import { toStreamingMarkdownParts } from "./markdown.test-support.ts";
 import { toSanitizedMarkdownHtml } from "./markdown.ts";
 import { revealInlineInScrollRegion } from "./scroll-state.ts";
 
-const leafTag = "o-markdown-math";
+const leafTag = "aurotrone-markdown-math";
 
 function mount(markdown: string, options = {}) {
   const host = document.createElement("article");

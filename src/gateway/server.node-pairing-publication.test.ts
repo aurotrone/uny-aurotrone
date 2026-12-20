@@ -10,7 +10,7 @@ import {
   withPairedDeviceRecords,
 } from "../infra/device-pairing.js";
 import { getActiveRuntimePluginRegistry } from "../plugins/active-runtime-registry.js";
-import * as stateWorker from "../state/o-state-worker-store.js";
+import * as stateWorker from "../state/aurotrone-state-worker-store.js";
 import { GATEWAY_CLIENT_MODES, GATEWAY_CLIENT_NAMES } from "../utils/message-channel.js";
 import type { GatewayClient } from "./client.js";
 import { pairDeviceIdentity } from "./device-authz.test-helpers.js";
@@ -241,9 +241,9 @@ test("delivers node commands and node requests during an unrelated pending pairi
         }
         return result;
       });
-    const original = stateWorker.runOStateWorkerOperation;
+    const original = stateWorker.runAurotroneStateWorkerOperation;
     const writer = vi
-      .spyOn(stateWorker, "runOStateWorkerOperation")
+      .spyOn(stateWorker, "runAurotroneStateWorkerOperation")
       .mockImplementationOnce(async (...args) => {
         entered.resolve();
         await release.promise;

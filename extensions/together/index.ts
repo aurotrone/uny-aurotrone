@@ -1,10 +1,10 @@
-import { resolveImageSourceUrl } from "o/plugin-sdk/image-generation";
+import { resolveImageSourceUrl } from "aurotrone/plugin-sdk/image-generation";
 import {
   downloadGeneratedVideoAsset,
   resolveGeneratedMediaMaxBytes,
-} from "o/plugin-sdk/media-generation-runtime";
-import { isProviderApiKeyConfiguredAsync } from "o/plugin-sdk/provider-auth";
-import { defineSingleProviderPluginEntry } from "o/plugin-sdk/provider-entry";
+} from "aurotrone/plugin-sdk/media-generation-runtime";
+import { isProviderApiKeyConfiguredAsync } from "aurotrone/plugin-sdk/provider-auth";
+import { defineSingleProviderPluginEntry } from "aurotrone/plugin-sdk/provider-entry";
 import {
   createProviderOperationDeadline,
   createProviderOperationTimeoutResolver,
@@ -14,15 +14,15 @@ import {
   resolveProviderOperationTimeoutMs,
   resolveProviderApiKeyHttpRequestConfig,
   sanitizeConfiguredModelProviderRequest,
-} from "o/plugin-sdk/provider-http";
-import { applyModelCompatPatch } from "o/plugin-sdk/provider-model-shared";
+} from "aurotrone/plugin-sdk/provider-http";
+import { applyModelCompatPatch } from "aurotrone/plugin-sdk/provider-model-shared";
 import {
   asSafeIntegerInRange,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { TOGETHER_BASE_URL } from "./models.js";
 import { applyTogetherConnectionConfig } from "./onboard.js";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 
 const PROVIDER_ID = "together";
 

@@ -193,7 +193,7 @@ export function ChatPdfPreview(props: {
     );
   };
   return (
-    <o-chat-pdf-preview style={{ display: "contents" }}>
+    <aurotrone-chat-pdf-preview style={{ display: "contents" }}>
       <div class="sidebar-pdf-preview" aria-label={props.label}>
         <div class="sidebar-pdf-preview__surface">
           <Show when={source()} keyed>
@@ -201,6 +201,6 @@ export function ChatPdfPreview(props: {
           </Show>
         </div>
       </div>
-    </o-chat-pdf-preview>
+    </aurotrone-chat-pdf-preview>
   );
 }

@@ -11,7 +11,7 @@ import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import { installAgentGitShim } from "./agent-git-shim-install.js";
 import { AGENT_GITHUB_SHIM } from "./agent-github-shim.js";
 import { writeTextAtomic } from "./json-files.js";
-import { resolveCurrentOCliInvocation } from "./o-cli-invocation.js";
+import { resolveCurrentAurotroneCliInvocation } from "./aurotrone-cli-invocation.js";
 import { resolveStableNodePath } from "./stable-node-path.js";
 import { SUPERVISOR_HINT_ENV_VARS } from "./supervisor-markers.js";
 
@@ -26,7 +26,7 @@ const GATEWAY_IDENTITY_ENV_KEYS = [
   "AUROTRONE_GATEWAY_TOKEN",
   "AUROTRONE_GATEWAY_PASSWORD",
 ];
-const GATEWAY_AGENT_CLI_STATE_KEY = Symbol.for("o.gatewayAgentCliShim");
+const GATEWAY_AGENT_CLI_STATE_KEY = Symbol.for("aurotrone.gatewayAgentCliShim");
 const gatewayAgentCliState = resolveGlobalSingleton(
   GATEWAY_AGENT_CLI_STATE_KEY,
   (): { binDir?: string; gitBinDir?: string; githubBinDir?: string } => ({}),
@@ -40,11 +40,11 @@ const gatewayAgentCliState = resolveGlobalSingleton(
 export async function prepareGatewayAgentCliShim(): Promise<void> {
   const env = process.env;
   const platform = process.platform;
-  const invocation = resolveCurrentOCliInvocation([]);
+  const invocation = resolveCurrentAurotroneCliInvocation([]);
   const command = await resolveStableNodePath(invocation.command);
   const profile = normalizeProfileName(env.AUROTRONE_PROFILE);
   const binDir = path.join(resolveStateDir(env), AGENT_CLI_BIN_DIR);
-  const executablePath = path.join(binDir, platform === "win32" ? "o.cmd" : "aurotrone");
+  const executablePath = path.join(binDir, platform === "win32" ? "aurotrone.cmd" : "aurotrone");
   const args = [...invocation.args, ...(profile ? ["--profile", profile] : [])];
   const context = { delayedExpansion: false };
   const render = (entries: [string, string][]) =>
@@ -104,7 +104,7 @@ exec ${[command, ...args].map(quoteCliArg).join(" ")} "$@"
     mode: 0o700,
     dirMode: 0o700,
     durable: false,
-    tempPrefix: "o-agent-cli",
+    tempPrefix: "aurotrone-agent-cli",
   });
   gatewayAgentCliState.binDir = binDir;
   if (platform !== "win32") {
@@ -124,7 +124,7 @@ exec ${[command, ...args].map(quoteCliArg).join(" ")} "$@"
         mode: 0o700,
         dirMode: 0o700,
         durable: false,
-        tempPrefix: "o-agent-github",
+        tempPrefix: "aurotrone-agent-github",
       });
     }
     gatewayAgentCliState.githubBinDir = githubBinDir;

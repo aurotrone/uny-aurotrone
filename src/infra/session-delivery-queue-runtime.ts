@@ -1,5 +1,5 @@
 import { createDeferredCore } from "../shared/deferred.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
 import { computeBackoffMs } from "./delivery-recovery.shared.js";
 import type { GatewayScheduler, GatewaySchedulerScope } from "./gateway-scheduler.js";
 import {
@@ -19,7 +19,7 @@ import {
 
 type SessionDeliveryRuntime = {
   scheduler: GatewayScheduler;
-  queueContext: OStateWorkerContext;
+  queueContext: AurotroneStateWorkerContext;
   deliver: DeliverSessionDeliveryFn;
   log: SessionDeliveryRecoveryLogger;
   onSettled?: SettleSessionDeliveryFn;
@@ -145,7 +145,7 @@ export function startSessionDeliveryRuntime(params: SessionDeliveryRuntime): () 
 
 export async function scheduleSessionDelivery(
   id: string,
-  queueContext: OStateWorkerContext,
+  queueContext: AurotroneStateWorkerContext,
 ): Promise<boolean> {
   const activeRuntime = runtime;
   if (!activeRuntime) {

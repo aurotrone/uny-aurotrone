@@ -201,7 +201,7 @@ it("retains shared host chunks imported by compiled bundled operations", () => {
       "dist/extensions/operation-fixture/state-operation-api.js":
         "export { version } from '../../shared-operation.js';",
       "dist/shared-operation.js":
-        "import { isRecord } from 'o/plugin-sdk/string-coerce-runtime'; export const version = isRecord({}) ? 'captured host chunk' : 'invalid';",
+        "import { isRecord } from 'aurotrone/plugin-sdk/string-coerce-runtime'; export const version = isRecord({}) ? 'captured host chunk' : 'invalid';",
       "dist/unrelated.js": "import 'missing-unrelated-dependency';",
     },
     "index.js",

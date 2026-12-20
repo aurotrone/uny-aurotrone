@@ -1,26 +1,26 @@
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
 @testable import Aurotrone
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @MainActor
 struct ChatGuestSuggestionTests {
     private nonisolated static let receiptJSON =
         #"{"suggestion":{"id":"s-1","sessionKey":"agent:main:weekend","agentId":"main","author":{"type":"human","id":"riley","label":"Riley"},"text":"Add a museum stop.","createdAt":1,"state":"pending"}}"#
 
-    private func invitedRow() throws -> OChatSessionEntry {
+    private func invitedRow() throws -> AurotroneChatSessionEntry {
         try JSONDecoder().decode(
-            OChatSessionEntry.self,
+            AurotroneChatSessionEntry.self,
             from: Data(
                 #"{"key":"agent:main:weekend","visibility":"shared","sharingRole":"viewer","invitedAccess":"suggest"}"#
                     .utf8))
     }
 
     private func guestChat(
-        _ row: OChatSessionEntry, store: OChatSQLiteTranscriptCache? = nil) async -> OChatViewModel
+        _ row: AurotroneChatSessionEntry, store: AurotroneChatSQLiteTranscriptCache? = nil) async -> AurotroneChatViewModel
     {
-        let model = OChatViewModel(
+        let model = AurotroneChatViewModel(
             sessionKey: row.key, transport: LocalFixtureChatTransport(fixture: .appScreenshots), outbox: store)
         model.syncComposerDraftKey()
         await model.composerDraftSync.load?.value
@@ -76,7 +76,7 @@ struct ChatGuestSuggestionTests {
     func `suggestion receipt settles only its originating draft`(_ receipt: SwitchedReceipt) async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let store = receipt == .acceptedInMemory ? nil : try OClientDatabases(directoryURL: directory)
+        let store = receipt == .acceptedInMemory ? nil : try AurotroneClientDatabases(directoryURL: directory)
             .store(gatewayID: "suggestion-fixture")
         let row = try self.invitedRow()
         let model = await self.guestChat(row, store: store)
@@ -134,7 +134,7 @@ struct ChatGuestSuggestionTests {
     func `sending recalled text leaves the underlying draft intact`(switchAway: Bool) async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let store = try OClientDatabases(directoryURL: directory).store(gatewayID: "suggestion-fixture")
+        let store = try AurotroneClientDatabases(directoryURL: directory).store(gatewayID: "suggestion-fixture")
         let row = try self.invitedRow()
         let model = await self.guestChat(row, store: store)
         defer { model.detachTransport() }

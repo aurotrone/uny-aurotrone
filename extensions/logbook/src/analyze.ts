@@ -1,5 +1,5 @@
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import { asRecord, normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import { asRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { dayKeyFor } from "./day.js";
 import { CARD_CATEGORIES } from "./prompts.js";
 import type { LogbookCard, LogbookCardDraft, LogbookDistraction } from "./types.js";

@@ -123,7 +123,7 @@ async function participantFixture(
     if (
       argv[0] !== "gh" ||
       !endpoint ||
-      !/^repos\/(?:aurotrone\/o|owner\/repository)(?:\/pulls\/\d+)?$/.test(endpoint)
+      !/^repos\/(?:aurotrone\/aurotrone|owner\/repository)(?:\/pulls\/\d+)?$/.test(endpoint)
     ) {
       return transport(argv, options);
     }
@@ -470,7 +470,7 @@ it.each(["immediate", "delayed", "other request", "other publisher"])(
       const result = await transport(argv, options);
       if (runtime.pr && argv.includes("repos/owner/repository/pulls") && argv.includes("POST")) {
         if (scenario === "other request") {
-          runtime.pr.body = `<!-- o-publication:${randomUUID()} -->`;
+          runtime.pr.body = `<!-- aurotrone-publication:${randomUUID()} -->`;
         } else if (scenario === "other publisher") {
           runtime.pr.userId = 123;
         }
@@ -564,7 +564,7 @@ it.each([
     );
     await expect(
       inspectOwnGitHubPullRequest({
-        pullRequestUrl: `https://github.com/${backend === "local" ? "o/o/pull/125200" : "owner/repository/pull/1"}`,
+        pullRequestUrl: `https://github.com/${backend === "local" ? "aurotrone/aurotrone/pull/125200" : "owner/repository/pull/1"}`,
         session: f.session,
         requester: second.requester,
         assertCurrent: second.requester.assertCurrent,

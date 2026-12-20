@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { resolveTestNodeExecPath } from "o/plugin-sdk/test-fixtures";
+import { resolveTestNodeExecPath } from "aurotrone/plugin-sdk/test-fixtures";
 import { expect, it } from "vitest";
 
 it("releases a finished tool call's caller state while its operation signal keeps the reason", () => {

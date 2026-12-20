@@ -12,9 +12,9 @@ import { writeTarball } from "./prepublish-plugin-registry.fixture.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const IDENTITY = {
-  harnessRepository: "o/o",
+  harnessRepository: "aurotrone/aurotrone",
   harnessSha: "1".repeat(40),
-  repository: "o/o",
+  repository: "aurotrone/aurotrone",
   runAttempt: "2",
   runId: "12345",
   targetSha: "2".repeat(40),
@@ -132,7 +132,7 @@ describe("install smoke candidate payload", () => {
     expect(verified).toMatchObject({
       ...IDENTITY,
       packageVersion: PACKAGE_VERSION,
-      schema: "o.install-smoke-candidate-payload/v1",
+      schema: "aurotrone.install-smoke-candidate-payload/v1",
       sourceArchiveSha256: sha256(fixture.archivePath),
     });
     expect(JSON.parse(read(fixture.payloadDir, "candidate-pack.json"))).toEqual([

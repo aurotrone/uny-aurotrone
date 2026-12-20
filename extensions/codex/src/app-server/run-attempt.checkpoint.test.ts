@@ -90,7 +90,7 @@ describe("runCodexAppServerAttempt", () => {
     ]);
     expect(messages).not.toContainEqual(
       expect.objectContaining({
-        __o: expect.objectContaining({ mirrorIdentity: expect.stringContaining("preview") }),
+        __aurotrone: expect.objectContaining({ mirrorIdentity: expect.stringContaining("preview") }),
       }),
     );
   });
@@ -118,7 +118,7 @@ describe("runCodexAppServerAttempt", () => {
     await completed(reasoning("reason-1", "Checking the boundaries."));
     expect((await readTranscriptMessagesByIdentity(params)).at(-1)).toMatchObject({
       content: [{ type: "thinking", thinking: "Checking the boundaries." }],
-      __o: { mirrorIdentity: "turn-1:reasoning:reason-1" },
+      __aurotrone: { mirrorIdentity: "turn-1:reasoning:reason-1" },
     });
     await harness.notify(itemNotification("item/started", reasoning("orphan", "")));
     await harness.notify({
@@ -161,7 +161,7 @@ describe("runCodexAppServerAttempt", () => {
     ]);
     expect(checkpoint.at(-1)).toMatchObject({
       content: [{ type: "thinking", thinking: "Checking the boundaries." }],
-      __o: { mirrorIdentity: "turn-1:reasoning:reason-2" },
+      __aurotrone: { mirrorIdentity: "turn-1:reasoning:reason-2" },
     });
     await harness.notify(
       turnCompleted({
@@ -210,7 +210,7 @@ describe("runCodexAppServerAttempt", () => {
       isError: true,
       details: { exitCode: 1 },
       content: [{ type: "text", text: output }],
-      __o: { toolOutput: { source: "provider-response", modelInput: "unverified" } },
+      __aurotrone: { toolOutput: { source: "provider-response", modelInput: "unverified" } },
     });
     await raw({
       type: "custom_tool_call",
@@ -224,7 +224,7 @@ describe("runCodexAppServerAttempt", () => {
         role: "toolResult",
         toolCallId: "nested-command",
         details: expect.objectContaining({ exitCode: 0 }),
-        __o: expect.objectContaining({
+        __aurotrone: expect.objectContaining({
           toolOutput: { source: "execution", modelInput: "unverified" },
         }),
       }),
@@ -285,7 +285,7 @@ describe("runCodexAppServerAttempt", () => {
       "toolResult",
     ]);
     expect(JSON.stringify(checkpoint[2])).toContain("Success. Updated the following files:");
-    expect(checkpoint[4]).toMatchObject({ __o: { resultContentSource: "network" } });
+    expect(checkpoint[4]).toMatchObject({ __aurotrone: { resultContentSource: "network" } });
     await harness.completeTurn({ threadId: "thread-1", turnId: "turn-1" });
     await run;
     const finalMessages = await readTranscriptMessagesByIdentity(params);

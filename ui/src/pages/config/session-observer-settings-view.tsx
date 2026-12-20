@@ -27,7 +27,7 @@ import type { SessionObserverModelSelection } from "./session-observer-settings.
 import { ConfigReadBoundary } from "./view-readiness.tsx";
 import type { ConfigProps } from "./view-types.ts";
 
-const AUTO_VALUE = "__o_observer_auto__";
+const AUTO_VALUE = "__aurotrone_observer_auto__";
 
 function resolvedModelLabel(status: ConfigProps["sessionObserverResolvedModel"]): string {
   if (!status) {

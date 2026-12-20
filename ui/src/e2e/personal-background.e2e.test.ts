@@ -24,8 +24,8 @@ const profileId = "background-demo";
 const assetId = "private-background-demo";
 const desktop = { width: 1280, height: 900 };
 const largeDesktop = { width: 1440, height: 1000 };
-const backgroundImage = "o-session-background .session-background__image";
-const chatImage = ".sidebar-region__background o-session-background img";
+const backgroundImage = "aurotrone-session-background .session-background__image";
+const chatImage = ".sidebar-region__background aurotrone-session-background img";
 const uploadSelector = "[data-background-upload]";
 const thumbnailSelector = ".settings-background-option__sample img";
 const expectCount = async (page: Page | Locator, selector: string, count: number) =>
@@ -210,7 +210,7 @@ suite.define(() => {
         new URL("../../../test/fixtures/media/roof-camera-sky.jpg", import.meta.url),
       );
       let reads = 0;
-      await page.route("**/__o__/users/background/*", (route) => {
+      await page.route("**/__aurotrone__/users/background/*", (route) => {
         reads++;
         return route.fulfill(
           reads === 1 ? { contentType: "image/jpeg", body: jpeg } : { status: 503 },
@@ -244,7 +244,7 @@ suite.define(() => {
         await expect
           .poll(() =>
             page
-              .locator('o-chat-pane[aria-hidden="false"]')
+              .locator('aurotrone-chat-pane[aria-hidden="false"]')
               .evaluate((el) => (el as HTMLElement & { sessionKey: string }).sessionKey),
           )
           .toBe(key);
@@ -285,7 +285,7 @@ suite.define(() => {
         const image = await imageFixture(page);
         const asset = imageAsset(image.jpeg);
         const reads: string[] = [];
-        await page.route("**/__o__/users/background/*", async (route) => {
+        await page.route("**/__aurotrone__/users/background/*", async (route) => {
           reads.push(route.request().url());
           await route.fulfill({
             status: 200,
@@ -333,7 +333,7 @@ suite.define(() => {
           .toBe(true);
 
         await openRoute(page, "new", "new-session");
-        await page.locator(".new-session-page o-session-background img").waitFor();
+        await page.locator(".new-session-page aurotrone-session-background img").waitFor();
         reads.length = 0;
         await page.goto(suite.server.baseUrl + "chat");
         await page.getByText("A readable conversation", { exact: true }).waitFor();
@@ -356,7 +356,7 @@ suite.define(() => {
         });
         await expectPlacement(page, "Sessions", true);
         await openRoute(page, "new", "new-session");
-        await expectCount(page, ".new-session-page o-session-background img", 0);
+        await expectCount(page, ".new-session-page aurotrone-session-background img", 0);
         await visitAppearance(page);
 
         await change(() => source(section, "none").click(), { source: { kind: "none" } });
@@ -437,7 +437,7 @@ suite.define(() => {
           },
           asset,
         );
-        await page.route("**/__o__/users/background/*", (route) =>
+        await page.route("**/__aurotrone__/users/background/*", (route) =>
           route.fulfill({ status: 200, contentType: "image/jpeg", body: image.jpeg }),
         );
         const section = await visitAppearance(page, true);

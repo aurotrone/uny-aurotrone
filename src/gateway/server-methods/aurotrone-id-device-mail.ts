@@ -1,17 +1,17 @@
 import { isDeepStrictEqual } from "node:util";
 import { ErrorCodes, errorShape } from "../../../packages/gateway-protocol/src/index.js";
-import type { DeviceMailRequest } from "../../../packages/o-id-protocol/src/index.js";
+import type { DeviceMailRequest } from "../../../packages/aurotrone-id-protocol/src/index.js";
 import {
-  resolveOIdClientChannel,
-  resolveOIdClientPeerKey,
-} from "../o-id/channel.js";
-import { relayDeviceMail } from "../o-id/device-mail-relay.js";
-import type { OIdService } from "../o-id/service.js";
+  resolveAurotroneIdClientChannel,
+  resolveAurotroneIdClientPeerKey,
+} from "../aurotrone-id/channel.js";
+import { relayDeviceMail } from "../aurotrone-id/device-mail-relay.js";
+import type { AurotroneIdService } from "../aurotrone-id/service.js";
 import type { GatewayRequestHandlerOptions } from "./types.js";
 
-export async function handleOIdDeviceMail(
+export async function handleAurotroneIdDeviceMail(
   opts: GatewayRequestHandlerOptions,
-  service: OIdService,
+  service: AurotroneIdService,
 ) {
   const deny = () =>
     opts.respond(
@@ -20,8 +20,8 @@ export async function handleOIdDeviceMail(
       errorShape(ErrorCodes.INVALID_REQUEST, "Only an active owner device can use device mail"),
     );
   const owner = await service.prepareOwnerClientCheck(
-    resolveOIdClientChannel(opts.client),
-    resolveOIdClientPeerKey(opts.client),
+    resolveAurotroneIdClientChannel(opts.client),
+    resolveAurotroneIdClientPeerKey(opts.client),
   );
   if (!owner()) {
     deny();
@@ -42,7 +42,7 @@ export async function handleOIdDeviceMail(
     opts.respond(true, { link, binding });
     return;
   }
-  const baseUrl = opts.context.getRuntimeConfig().gateway?.oId?.discoveryUrl;
+  const baseUrl = opts.context.getRuntimeConfig().gateway?.aurotroneId?.discoveryUrl;
   if (!baseUrl) {
     deny();
     return;
@@ -77,7 +77,7 @@ export async function handleOIdDeviceMail(
     const cause = error instanceof Error ? error.cause : undefined;
     const code = cause instanceof Error && "code" in cause ? cause.code : undefined;
     opts.context.logGateway.warn(
-      `o-id: device mail ${String(request.operation)} failed: ${
+      `aurotrone-id: device mail ${String(request.operation)} failed: ${
         error instanceof Error ? `${error.name}: ${error.message}` : "unknown error"
       }${typeof code === "string" ? ` (${code})` : ""}`,
     );

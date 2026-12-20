@@ -84,8 +84,8 @@ function restoreOutcome(
 }
 
 export const LAUNCHD_GATEWAY_IDENTITY_ENV = {
-  AUROTRONE_LAUNCHD_LABEL: "ai.o.gateway",
-  XPC_SERVICE_NAME: "ai.o.gateway",
+  AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.gateway",
+  XPC_SERVICE_NAME: "ai.aurotrone.gateway",
   AUROTRONE_SERVICE_MARKER: "aurotrone",
   AUROTRONE_SERVICE_KIND: "gateway",
 } as const;
@@ -119,12 +119,12 @@ export function createManagedServiceCommandFixture(params: {
   const checksServiceIdentity = kind === "launchd" && options?.recoveryChecksServiceIdentity;
   const recovery =
     kind === "systemd"
-      ? { kind, unit: "o-gateway.service" }
+      ? { kind, unit: "aurotrone-gateway.service" }
       : {
           kind,
           uid: 501,
-          label: "ai.o.gateway",
-          plistPath: path.join(root, "ai.o.gateway.plist"),
+          label: "ai.aurotrone.gateway",
+          plistPath: path.join(root, "ai.aurotrone.gateway.plist"),
         };
   return {
     serviceRecovery: recovery,
@@ -152,14 +152,14 @@ export function createManagedServiceCommandFixture(params: {
         `${update("state.guardedRestart = process.argv.slice(1)")};`,
         ...(checksServiceIdentity
           ? [
-              `const recoveryInsideService = await isCurrentProcessInsideLaunchdService("ai.o.gateway");`,
+              `const recoveryInsideService = await isCurrentProcessInsideLaunchdService("ai.aurotrone.gateway");`,
               `${update(
                 `state.recoveryInsideService = recoveryInsideService;
                 state.recoveryEnv = Object.fromEntries(["LAUNCH_JOB_LABEL", "LAUNCH_JOB_NAME", "XPC_SERVICE_NAME", "AUROTRONE_SERVICE_MARKER", "AUROTRONE_SERVICE_KIND", "AUROTRONE_LAUNCHD_LABEL"].map((key) => [key, process.env[key]]))`,
               )};`,
               `if (recoveryInsideService) {`,
               `  const { spawn } = require("node:child_process");`,
-              `  const child = spawn("/bin/sh", ["-c", ${JSON.stringify('attempts=0; while kill -0 "$1" 2>/dev/null && [ "$attempts" -lt 100 ]; do attempts=$((attempts + 1)); sleep 0.05; done; launchctl enable gui/501/ai.o.gateway; launchctl bootstrap gui/501 "$2"')}, "o-test-recovery", String(process.pid), ${JSON.stringify(path.join(root, "ai.o.gateway.plist"))}], { detached: true, stdio: "ignore" });`,
+              `  const child = spawn("/bin/sh", ["-c", ${JSON.stringify('attempts=0; while kill -0 "$1" 2>/dev/null && [ "$attempts" -lt 100 ]; do attempts=$((attempts + 1)); sleep 0.05; done; launchctl enable gui/501/ai.aurotrone.gateway; launchctl bootstrap gui/501 "$2"')}, "aurotrone-test-recovery", String(process.pid), ${JSON.stringify(path.join(root, "ai.aurotrone.gateway.plist"))}], { detached: true, stdio: "ignore" });`,
               `  ${update("state.recoveryHandoffPid = child.pid")};`,
               `  child.unref();`,
               `  console.log(JSON.stringify({ action: "restart", ok: true, result: "scheduled" }));`,
@@ -203,9 +203,9 @@ export function createManagedServiceCommandFixture(params: {
                     ["--user", "show", recovery.unit],
                   ]
                 : [
-                    ["enable", `gui/501/ai.o.gateway`],
-                    ["bootstrap", "gui/501", path.join(root, "ai.o.gateway.plist")],
-                    ["print", "gui/501/ai.o.gateway"],
+                    ["enable", `gui/501/ai.aurotrone.gateway`],
+                    ["bootstrap", "gui/501", path.join(root, "ai.aurotrone.gateway.plist")],
+                    ["print", "gui/501/ai.aurotrone.gateway"],
                   ]
               ).map(
                 (args) =>
@@ -351,7 +351,7 @@ export function registerManagedRecoveryCommandTests(
       updaterNotification: "published",
       updaterResult: failedUpdate("global update (omit optional)"),
     });
-    expect(state.recoveryEnv, log).toEqual({ AUROTRONE_LAUNCHD_LABEL: "ai.o.gateway" });
+    expect(state.recoveryEnv, log).toEqual({ AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.gateway" });
     expect(state.guardedRestart).toEqual(restartArgs);
     expect(state.recoveryInsideService, log).toBe(false);
     expect(state.restored).toBe(true);
@@ -501,7 +501,7 @@ export function registerManagedLaunchdTeardownTests(
         launchdFault,
       });
 
-      expect(commands).toEqual(["print gui/501/ai.o.gateway"]);
+      expect(commands).toEqual(["print gui/501/ai.aurotrone.gateway"]);
       expect(state).toEqual({});
       expect(sentinel).toMatchObject({
         payload: {

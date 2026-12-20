@@ -1,4 +1,4 @@
-import { openOAgentDatabase } from "o/plugin-sdk/sqlite-runtime-testing";
+import { openAurotroneAgentDatabase } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, describe, expect, it } from "vitest";
 import { resetLifecycleTestState } from "./monitor-mocks-test-support.js";
 
@@ -8,7 +8,7 @@ describe("resetLifecycleTestState", () => {
   });
 
   it("closes per-agent state databases so teardown can remove the state dir", async () => {
-    const handle = openOAgentDatabase({ agentId: "main" });
+    const handle = openAurotroneAgentDatabase({ agentId: "main" });
     expect(handle.db.isOpen).toBe(true);
 
     await resetLifecycleTestState();

@@ -2,10 +2,10 @@ import type {
   BuildChannelInboundEventContextParams,
   BuiltChannelInboundEventContext,
   ChannelInboundTurnPlan,
-} from "o/plugin-sdk/channel-inbound";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/channel-inbound";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 
-export type DiscordConfig = NonNullable<OConfig["channels"]>["discord"];
+export type DiscordConfig = NonNullable<AurotroneConfig["channels"]>["discord"];
 export type DiscordDispatchReplyFromConfig = NonNullable<
   ChannelInboundTurnPlan["dispatchReplyFromConfig"]
 >;

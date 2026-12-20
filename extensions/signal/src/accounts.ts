@@ -3,10 +3,10 @@ import {
   DEFAULT_ACCOUNT_ID,
   normalizeAccountId,
   resolveMergedAccountConfig,
-  type OConfig,
-} from "o/plugin-sdk/account-resolution";
-import type { ReplyToMode } from "o/plugin-sdk/config-contracts";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+  type AurotroneConfig,
+} from "aurotrone/plugin-sdk/account-resolution";
+import type { ReplyToMode } from "aurotrone/plugin-sdk/config-contracts";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveSignalAccountEntry } from "./account-selection.js";
 import type { SignalAccountConfig, SignalTransportConfig } from "./account-types.js";
 import {
@@ -62,7 +62,7 @@ export const listSignalAccountIds = listAccountIds;
 export const resolveDefaultSignalAccountId = resolveDefaultAccountId;
 
 export function resolveSignalAccountConfig(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   accountId: string,
 ): SignalAccountConfig {
   const channelConfig = cfg.channels?.signal;
@@ -94,12 +94,12 @@ function isSignalAccountConfigured(config: SignalAccountConfig): boolean {
   return Boolean(normalizeOptionalString(config.account) || config.transport);
 }
 
-function isSignalAccountEnabled(cfg: OConfig, config: SignalAccountConfig): boolean {
+function isSignalAccountEnabled(cfg: AurotroneConfig, config: SignalAccountConfig): boolean {
   return cfg.channels?.signal?.enabled !== false && config.enabled !== false;
 }
 
 function resolveSignalManagedNativePort(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
   accountConfig: SignalAccountConfig;
   transport: SignalTransportConfig | undefined;
@@ -239,7 +239,7 @@ export function resolveSignalTransport(
 }
 
 export function resolveSignalAccount(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
 }): ResolvedSignalAccount {
   const accountId = normalizeAccountId(
@@ -266,14 +266,14 @@ export function resolveSignalAccount(params: {
   };
 }
 
-export function listEnabledSignalAccounts(cfg: OConfig): ResolvedSignalAccount[] {
+export function listEnabledSignalAccounts(cfg: AurotroneConfig): ResolvedSignalAccount[] {
   return listSignalAccountIds(cfg)
     .map((accountId) => resolveSignalAccount({ cfg, accountId }))
     .filter((account) => account.enabled);
 }
 
 export function resolveSignalReplyToMode(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   chatType?: string | null;
 }): ReplyToMode {

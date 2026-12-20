@@ -1,7 +1,7 @@
 import http from "node:http";
 import { text } from "node:stream/consumers";
 import { createDeferred } from "../../../test/helpers/promise.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { reserveTestPortListener } from "../../test-utils/port-claims.js";
 
 export async function startPromptCacheMcpServer(signal: AbortSignal) {
@@ -81,7 +81,7 @@ export async function startPromptCacheMcpServer(signal: AbortSignal) {
           transport: "streamable-http",
         },
       },
-    } satisfies NonNullable<OConfig["mcp"]>,
+    } satisfies NonNullable<AurotroneConfig["mcp"]>,
     expireSession() {
       activeSessionId = undefined;
     },

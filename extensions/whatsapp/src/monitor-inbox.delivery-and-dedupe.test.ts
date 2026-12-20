@@ -1,7 +1,7 @@
 import { WAMessageStubType } from "baileys";
-import { observeChannelIngressQueueWrite } from "o/plugin-sdk/channel-ingress-test-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { setLoggerOverride } from "o/plugin-sdk/runtime-env";
+import { observeChannelIngressQueueWrite } from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { setLoggerOverride } from "aurotrone/plugin-sdk/runtime-env";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { registerWhatsAppApprovalReactionTarget } from "./approval-reactions.js";
 import {
@@ -33,12 +33,12 @@ const reactionStores = await vi.hoisted(async () =>
   (await import("./approval-reactions.test-support.js")).createWhatsAppReactionStores(),
 );
 // mock-isolation: Preserve real exports while collecting only this suite's reaction stores.
-vi.mock("o/plugin-sdk/approval-reaction-runtime", reactionStores.mockRuntime);
+vi.mock("aurotrone/plugin-sdk/approval-reaction-runtime", reactionStores.mockRuntime);
 
 const approvalResolver = vi.hoisted(() => vi.fn());
 const inboundLogRecords = vi.hoisted(() => vi.fn());
-vi.mock("o/plugin-sdk/logging-core", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/logging-core")>();
+vi.mock("aurotrone/plugin-sdk/logging-core", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/logging-core")>();
   return {
     ...actual,
     getChildLogger: (...args: Parameters<typeof actual.getChildLogger>) => {
@@ -48,7 +48,7 @@ vi.mock("o/plugin-sdk/logging-core", async (importOriginal) => {
     },
   };
 });
-vi.mock("o/plugin-sdk/approval-gateway-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/approval-gateway-runtime", () => ({
   resolveApprovalOverGateway: approvalResolver,
 }));
 

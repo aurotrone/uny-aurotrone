@@ -1,5 +1,5 @@
 .aurotrone-id-owner-dialog {
-  --o-modal-width: 560px;
+  --aurotrone-modal-width: 560px;
   --overlay-modal-radius: 18px;
   --overlay-modal-shadow:
     0 0 0 1px rgba(45, 45, 43, 0.08), 0 28px 64px -18px rgba(30, 30, 28, 0.34),
@@ -11,13 +11,13 @@
 }
 
 .aurotrone-id-owner-dialog--approval {
-  --o-modal-width: 452px;
+  --aurotrone-modal-width: 452px;
 }
 
 .aurotrone-id-owner-dialog .aurotrone-id-devices {
   position: relative;
   padding: 22px 24px 24px;
-  max-height: var(--o-modal-height-limit);
+  max-height: var(--aurotrone-modal-height-limit);
   font-size: calc(13.5px * var(--control-ui-text-scale, 1));
   line-height: 1.5;
   animation: none;
@@ -315,7 +315,7 @@
   color: var(--muted);
 }
 
-.aurotrone-id-devices .aurotrone-id-devices__confirmation o-modal-actions {
+.aurotrone-id-devices .aurotrone-id-devices__confirmation aurotrone-modal-actions {
   margin-top: 10px;
   flex-wrap: nowrap;
 }
@@ -382,7 +382,7 @@
   color: var(--text-strong);
 }
 
-.aurotrone-id-devices__footer o-modal-actions {
+.aurotrone-id-devices__footer aurotrone-modal-actions {
   flex: 1 1 auto;
   align-self: center;
 }
@@ -454,10 +454,10 @@
 }
 
 .aurotrone-id-owner-enter {
-  animation: o-id-owner-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: aurotrone-id-owner-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
-@keyframes o-id-owner-in {
+@keyframes aurotrone-id-owner-in {
   from {
     opacity: 0;
     transform: translateY(-3px);

@@ -1,5 +1,5 @@
 import { runProviderIsolated } from "../agents/provider-failure-isolation.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginMetadataSnapshot } from "./plugin-metadata-snapshot.types.js";
 import type { ProviderCatalogOutcome } from "./provider-catalog-outcome.js";
 import { resolveProviderPluginsForHooks } from "./provider-hook-runtime.js";
@@ -10,7 +10,7 @@ import type { ProviderAugmentModelCatalogContext, ProviderPlugin } from "./types
 
 type CatalogHookParams = {
   providerIds?: readonly string[];
-  config?: OConfig;
+  config?: AurotroneConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
   metadataSnapshot?: PluginMetadataSnapshot;

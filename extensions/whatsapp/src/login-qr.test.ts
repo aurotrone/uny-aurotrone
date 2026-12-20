@@ -1,6 +1,6 @@
 import { setImmediate as waitForNextTask, setTimeout as waitMs } from "node:timers/promises";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { MAX_TIMER_TIMEOUT_MS } from "o/plugin-sdk/number-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { WhatsAppAccountConfig } from "./account-types.js";
 import { getActiveWebListener } from "./active-listener.js";
@@ -33,13 +33,13 @@ vi.mock("./session.js", async () => {
 });
 
 const configWrites = vi.hoisted(() => ({
-  current: {} as OConfig,
-  written: [] as OConfig[],
+  current: {} as AurotroneConfig,
+  written: [] as AurotroneConfig[],
 }));
 
-vi.mock("o/plugin-sdk/config-mutation", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/config-mutation")>()),
-  mutateConfigFile: async (params: { mutate: (draft: OConfig) => unknown }) => {
+vi.mock("aurotrone/plugin-sdk/config-mutation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/config-mutation")>()),
+  mutateConfigFile: async (params: { mutate: (draft: AurotroneConfig) => unknown }) => {
     const draft = structuredClone(configWrites.current);
     await params.mutate(draft);
     configWrites.written.push(draft);
@@ -470,7 +470,7 @@ describe("login-qr", () => {
       account: { selfChatMode: false, dmPolicy: "pairing" },
     },
   ])("$name when the channel starts after a QR link", async ({ account, expected }) => {
-    const cfg: OConfig = { channels: { whatsapp: { accounts: { [accountId]: account } } } };
+    const cfg: AurotroneConfig = { channels: { whatsapp: { accounts: { [accountId]: account } } } };
     configWrites.current = cfg;
     configWrites.written = [];
     const owner = { cfg, accountId, e164: "+15551234567" };

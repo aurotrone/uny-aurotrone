@@ -8,25 +8,25 @@ import type {
   AgentDeletionJournalDisposition,
   AgentDeletionJournalPurpose,
 } from "./agent-deletion-journal.types.js";
-import { readAgentDatabasePreflightTargets } from "./o-agent-db-registry.read.js";
-import { describeDeferredStateSchemaPublication } from "./o-database-preflight.messages.js";
-import type { ODatabaseSchemaPreflight } from "./o-database-preflight.types.js";
-import { getStateSchemaVersionAdmission } from "./o-state-db-admission.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./o-state-db-contract.js";
+import { readAgentDatabasePreflightTargets } from "./aurotrone-agent-db-registry.read.js";
+import { describeDeferredStateSchemaPublication } from "./aurotrone-database-preflight.messages.js";
+import type { AurotroneDatabaseSchemaPreflight } from "./aurotrone-database-preflight.types.js";
+import { getStateSchemaVersionAdmission } from "./aurotrone-state-db-admission.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
 import {
-  assertOStateDatabaseForMaintenance,
-  AurotroneStateMigrationAssertions,
-} from "./o-state-db-maintenance.js";
-import { normalizeOStateSchemaReadError } from "./o-state-db-schema-migration-required.js";
-import { assertCanonicalStateSchemaShape } from "./o-state-db-schema-repair.js";
+  assertAurotroneStateDatabaseForMaintenance,
+  openAuroStateMigrationAssertions,
+} from "./aurotrone-state-db-maintenance.js";
+import { normalizeAurotroneStateSchemaReadError } from "./aurotrone-state-db-schema-migration-required.js";
+import { assertCanonicalStateSchemaShape } from "./aurotrone-state-db-schema-repair.js";
 import {
   assertSupportedStateSchemaVersion,
   readStateSchemaContentVersion,
   readStateSchemaMinReader,
-} from "./o-state-db-schema-version.js";
-import { inspectOStateOwnershipFromDatabase } from "./o-state-ownership.js";
-import { inspectCurrentStateStartupSchema } from "./o-state-schema-inspection.js";
-import { readStateSchemaPublicationBlocker } from "./o-state-schema-publication.js";
+} from "./aurotrone-state-db-schema-version.js";
+import { inspectAurotroneStateOwnershipFromDatabase } from "./aurotrone-state-ownership.js";
+import { inspectCurrentStateStartupSchema } from "./aurotrone-state-schema-inspection.js";
+import { readStateSchemaPublicationBlocker } from "./aurotrone-state-schema-publication.js";
 
 export type StateSchemaInspectionInput = {
   pathname: string;
@@ -40,7 +40,7 @@ export type StateSchemaInspectionInput = {
 };
 
 export type StateSchemaInspection = {
-  schemas: ODatabaseSchemaPreflight;
+  schemas: AurotroneDatabaseSchemaPreflight;
   registeredDatabases?: { agentId: string; path: string }[];
   deletionJournal?: AgentDeletionJournalDisposition;
   inspectionErrors: unknown[];
@@ -52,7 +52,7 @@ export function inspectStateDatabaseSchema(
 ): StateSchemaInspection {
   const { pathname, supportedVersion } = input;
   const runtime = input.purpose === "runtime" && supportedVersion === AUROTRONE_STATE_SCHEMA_VERSION;
-  const schemas: ODatabaseSchemaPreflight = { incompatible: [], indeterminate: [] };
+  const schemas: AurotroneDatabaseSchemaPreflight = { incompatible: [], indeterminate: [] };
   const inspection: StateSchemaInspection = { schemas, inspectionErrors: [] };
   try {
     const admittedVersion =
@@ -114,7 +114,7 @@ export function inspectStateDatabaseSchema(
       (runtime || contentVersion <= AUROTRONE_STATE_SCHEMA_VERSION)
     ) {
       assertCanonicalStateSchemaShape(database, pathname);
-      inspectOStateOwnershipFromDatabase(database, pathname);
+      inspectAurotroneStateOwnershipFromDatabase(database, pathname);
       if (migrationVersion >= AUROTRONE_STATE_SCHEMA_VERSION) {
         const { blockingIssues } = inspectCurrentStateStartupSchema(
           database,
@@ -127,14 +127,14 @@ export function inspectStateDatabaseSchema(
           );
         }
       } else {
-        AurotroneStateMigrationAssertions.get(migrationVersion)?.(database, { pathname });
+        openAuroStateMigrationAssertions.get(migrationVersion)?.(database, { pathname });
       }
     } else if (
       input.verifyCurrentSchemaShape &&
       migrationVersion >= AUROTRONE_STATE_SCHEMA_VERSION
     ) {
       try {
-        assertOStateDatabaseForMaintenance(database, {
+        assertAurotroneStateDatabaseForMaintenance(database, {
           pathname,
           schemaVersions: { userVersion: stateVersion, contentVersion: migrationVersion },
         });
@@ -170,7 +170,7 @@ export function inspectStateDatabaseSchema(
     if (input.requireStartupMigrationReadiness) {
       throw error;
     }
-    const failure = normalizeOStateSchemaReadError(error, pathname);
+    const failure = normalizeAurotroneStateSchemaReadError(error, pathname);
     inspection.inspectionErrors.push(failure);
     schemas.indeterminate.push({
       kind: "state",

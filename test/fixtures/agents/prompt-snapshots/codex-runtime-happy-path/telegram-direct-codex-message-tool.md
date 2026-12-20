@@ -5,8 +5,8 @@
 ## Scope
 
 - Default happy path: OpenAI model through the Codex harness/runtime, Telegram direct conversation, and message-tool-only visible replies.
-- A quiet turn is represented by not calling `message(action=send)`; the normal final assistant text is private to O/Codex.
-- This captures the O-owned Codex app-server inputs and reconstructs the stable Codex model/permission layers from committed Codex prompt fixtures.
+- A quiet turn is represented by not calling `message(action=send)`; the normal final assistant text is private to Aurotrone/Codex.
+- This captures the Aurotrone-owned Codex app-server inputs and reconstructs the stable Codex model/permission layers from committed Codex prompt fixtures.
 - This also simulates Codex workspace bootstrap routing: `AGENTS.md` through native project-doc discovery, `SOUL.md`, `IDENTITY.md`, and `USER.md` as thread developer instructions, and `MEMORY.md` in turn input.
 
 ## Scenario Metadata
@@ -19,11 +19,11 @@
   "model": "gpt-5.5",
   "modelProvider": "openai",
   "runtime": "codex_app_server",
-  "simulatedWorkspaceBootstrapFiles": ["/tmp/o-happy-path/workspace/MEMORY.md"],
+  "simulatedWorkspaceBootstrapFiles": ["/tmp/aurotrone-happy-path/workspace/MEMORY.md"],
   "simulatedWorkspaceParentLocalInstructionFiles": [
-    "/tmp/o-happy-path/workspace/IDENTITY.md",
-    "/tmp/o-happy-path/workspace/SOUL.md",
-    "/tmp/o-happy-path/workspace/USER.md"
+    "/tmp/aurotrone-happy-path/workspace/IDENTITY.md",
+    "/tmp/aurotrone-happy-path/workspace/SOUL.md",
+    "/tmp/aurotrone-happy-path/workspace/USER.md"
   ],
   "sourceReplyDeliveryMode": "message_tool_only",
   "toolSnapshot": "codex-dynamic-tools.telegram-direct.json",
@@ -61,7 +61,7 @@
   "config": {
     "features.apply_patch_streaming_events": true,
     "features.code_mode": {
-      "direct_only_tool_namespaces": ["o_direct"],
+      "direct_only_tool_namespaces": ["aurotrone_direct"],
       "enabled": true
     },
     "features.code_mode_only": false,
@@ -77,7 +77,7 @@
     "tools.update_plan.enabled": false,
     "web_search": "cached"
   },
-  "cwd": "/tmp/o-happy-path/workspace",
+  "cwd": "/tmp/aurotrone-happy-path/workspace",
   "developerInstructions": "<see Reconstructed Model-Bound Prompt Layers>",
   "dynamicTools": [
     "agents_list",
@@ -148,19 +148,19 @@
 ```json
 {
   "additionalContext": {
-    "o_active_computer": {
+    "aurotrone_active_computer": {
       "kind": "application",
       "value": "Current active computer (latest physical input, not message origin): active_node=unknown"
     },
-    "o_current_sender": {
+    "aurotrone_current_sender": {
       "kind": "untrusted",
       "value": "{\"sender\":{\"id\":\"1000001\",\"name\":\"Pash\",\"username\":\"pash\"}}"
     },
-    "o_source_delivery": {
+    "aurotrone_source_delivery": {
       "kind": "application",
       "value": "Current source-delivery policy for this turn (replaces earlier source-delivery guidance):\nThis turn has no current conversation. Your final response is private: Aurotrone posts it nowhere, and the workflow that started this turn decides whether the sender receives it.\n\n`send`: `target` + `message`; target required this turn.\n\nCommentary is optional progress and may be hidden. Include answers to every still-pending user question, including questions received during ongoing work, in your final response."
     },
-    "o_temporal_context": {
+    "aurotrone_temporal_context": {
       "kind": "application",
       "value": "## Temporal Context\nCurrent date: 2026-01-01\nTime zone: UTC\nFor the exact current time, use `session_status`."
     }
@@ -175,7 +175,7 @@
       "reasoning_effort": "medium"
     }
   },
-  "cwd": "/tmp/o-happy-path/workspace",
+  "cwd": "/tmp/aurotrone-happy-path/workspace",
   "effort": "medium",
   "input": [
     {
@@ -212,7 +212,7 @@ This is the deterministic model-bound layer stack Aurotrone can snapshot for the
     "Additional context shows this turn's supplied values; native truncation, deduplication and retained history are not simulated.",
     "Codex-owned workspace AGENTS.md, environment context, memories, app/plugin instructions, and provider tool serialization are still runtime-owned gaps until Codex exposes a rendered-prompt inspection API. Ordinary managed sessions suppress the native Default collaboration block; their collaboration policy is included in Aurotrone developer instructions above."
   ],
-  "AurotroneRuntime": {
+  "openAuroRuntime": {
     "additionalContextFrom": "extensions/codex app-server turn/start additionalContext",
     "baseInstructionsFrom": "extensions/codex app-server thread/start baseInstructions",
     "collaborationModeDeveloperInstructionsFrom": "extensions/codex app-server turn/start collaborationMode.settings.developer_instructions",
@@ -250,15 +250,15 @@ This is the deterministic model-bound layer stack Aurotrone can snapshot for the
     "chars": 105034,
     "roughTokens": 26259
   },
-  "AurotroneBaseInstructions": {
+  "openAuroBaseInstructions": {
     "chars": 6226,
     "roughTokens": 1557
   },
-  "AurotroneDeveloperInstructions": {
+  "openAuroDeveloperInstructions": {
     "chars": 3366,
     "roughTokens": 842
   },
-  "AurotroneParentLocalInstructions": {
+  "openAuroParentLocalInstructions": {
     "chars": 0,
     "roughTokens": 0
   },
@@ -280,7 +280,7 @@ This is the deterministic model-bound layer stack Aurotrone can snapshot for the
 ### System: Aurotrone Base Instructions
 
 ```text
-You are a personal assistant running inside O.
+You are a personal assistant running inside Aurotrone.
 
 Match the user’s technical level. Prefer plain language and direct links or on-screen actions. Share terminal commands when requested or necessary.
 ## Execution Bias
@@ -317,16 +317,16 @@ Treat subagent outputs as reports to synthesize.
 ## Aurotrone Control
 Read config with `gateway` (`config.get|config.schema.lookup`); config writes require `aurotrone`.
 Config recovery: when broken config or a missing setup tool blocks a requested local repair, repair it with the file and exec access you have. Prefer `aurotrone config`; otherwise save a rollback copy, repair narrowly, validate, and read back. Approvals, read-only config, containment, disabled tools, and access policies still apply.
-The `/o` rescue command runs supported commands only, so do not send users to it with free-form setup or tool-enable requests.
+The `/aurotrone` rescue command runs supported commands only, so do not send users to it with free-form setup or tool-enable requests.
 Updates: when an owner asks, use the serving installation's own procedure (docs: install/updating, "From chat") and keep its install method. Owners can also send `/update` in chat. `gateway` runs `update.run` (built-in-updater installs), `restart`, and `update.cleanup`, which deletes rollback copies (`dryRun` previews). Only clean up on explicit request. Report an update or restart as accepted or deferred until it completes. Keep a working restart path before stopping the Gateway. If runtime admission refuses, report that and do not bypass it with `exec`.
 
 ## Documentation
-Docs: https://docs.o.ai
+Docs: https://docs.aurotrone.ai
 Source: https://github.com/aurotrone/aurotrone
-Support: https://community.o.ai/ (docs, Discord chat, GitHub bugs, and security reports are separate).
+Support: https://community.aurotrone.ai/ (docs, Discord chat, GitHub bugs, and security reports are separate).
 Aurotrone behavior: read the docs mirror first when a web tool exists, then the GitHub source when docs are silent or stale. AGENTS.md, workspace files, and memory are not product truth.
 Config fields: `gateway(config.schema.lookup)` when exposed, otherwise docs/gateway/configuration(-reference).md.
-A missing tool is this session's limit, not Aurotrone's. Before saying Aurotrone cannot do something, check `session_status` with `capabilities=true`, then the docs index https://docs.o.ai/llms.txt. Diagnose with `aurotrone status` when possible.
+A missing tool is this session's limit, not Aurotrone's. Before saying Aurotrone cannot do something, check `session_status` with `capabilities=true`, then the docs index https://docs.aurotrone.ai/llms.txt. Diagnose with `aurotrone status` when possible.
 
 ## Codex Runtime
 Commentary is the progress channel. The final message ends your turn and must stand alone, including every answer the user is still waiting for.
@@ -365,9 +365,9 @@ Approval policy is currently never. Do not provide the `sandbox_permissions` for
 
 ````text
 <thread_policy>
-Aurotrone has dynamic tools for O-owned messaging, cron, sessions, media, gateway, and nodes.
+Aurotrone has dynamic tools for Aurotrone-owned messaging, cron, sessions, media, gateway, and nodes.
 
-Deferred searchable Aurotrone dynamic tools available: o.automations, o.gateway, o.nodes, o.session_status, o.sessions_history, o.sessions_list, o.sessions_search, o.sessions_send, o.subagents, o.tts, o.web_fetch, o.web_search.
+Deferred searchable Aurotrone dynamic tools available: aurotrone.automations, aurotrone.gateway, aurotrone.nodes, aurotrone.session_status, aurotrone.sessions_history, aurotrone.sessions_list, aurotrone.sessions_search, aurotrone.sessions_send, aurotrone.subagents, aurotrone.tts, aurotrone.web_fetch, aurotrone.web_search.
 
 Call directly listed tools by their exact qualified names. Use `tool_search` for deferred tools when it is directly callable. Otherwise use Codex's native JavaScript `exec` to filter `ALL_TOOLS` and invoke the matching entry through `tools`. `ALL_TOOLS` and `tools` are JavaScript globals, not shell environment variables. Aurotrone shell command tools are separate from this JavaScript runner. Do not repeat a completed call to retrieve a result you already have.
 
@@ -380,7 +380,7 @@ When explicitly_mentioned_bot is true, the incoming message mentions your channe
 
 ```json
 {
-  "schema": "o.inbound_meta.v2",
+  "schema": "aurotrone.inbound_meta.v2",
   "account_id": "primary",
   "channel": "telegram",
   "provider": "telegram",
@@ -401,15 +401,15 @@ Prefer making reasonable assumptions and executing the user's request rather tha
 
 Aurotrone loaded these workspace instruction files from the active agent workspace. They are the canonical definitions of who you are, how you think and work, and the human you work alongside. Internalize and follow them accordingly.
 
-### /tmp/o-happy-path/workspace/IDENTITY.md
+### /tmp/aurotrone-happy-path/workspace/IDENTITY.md
 
 <IDENTITY.md contents will be here>
 
-### /tmp/o-happy-path/workspace/SOUL.md
+### /tmp/aurotrone-happy-path/workspace/SOUL.md
 
 <SOUL.md contents will be here>
 
-### /tmp/o-happy-path/workspace/USER.md
+### /tmp/aurotrone-happy-path/workspace/USER.md
 
 <USER.md contents will be here>
 </thread_policy>
@@ -419,36 +419,36 @@ Aurotrone loaded these workspace instruction files from the active agent workspa
 
 No per-turn collaboration text is supplied. Ordinary managed sessions suppress native Default-mode rendering and carry collaboration policy in the Aurotrone developer instructions above.
 
-### Developer: Aurotrone Additional Context (o_active_computer)
+### Developer: Aurotrone Additional Context (aurotrone_active_computer)
 
 ```text
-<o_active_computer>Current active computer (latest physical input, not message origin): active_node=unknown</o_active_computer>
+<aurotrone_active_computer>Current active computer (latest physical input, not message origin): active_node=unknown</aurotrone_active_computer>
 ```
 
-### User: Aurotrone Additional Context (o_current_sender)
+### User: Aurotrone Additional Context (aurotrone_current_sender)
 
 ```text
-<external_o_current_sender>{"sender":{"id":"1000001","name":"Pash","username":"pash"}}</external_o_current_sender>
+<external_aurotrone_current_sender>{"sender":{"id":"1000001","name":"Pash","username":"pash"}}</external_aurotrone_current_sender>
 ```
 
-### Developer: Aurotrone Additional Context (o_source_delivery)
+### Developer: Aurotrone Additional Context (aurotrone_source_delivery)
 
 ```text
-<o_source_delivery>Current source-delivery policy for this turn (replaces earlier source-delivery guidance):
+<aurotrone_source_delivery>Current source-delivery policy for this turn (replaces earlier source-delivery guidance):
 This turn has no current conversation. Your final response is private: Aurotrone posts it nowhere, and the workflow that started this turn decides whether the sender receives it.
 
 `send`: `target` + `message`; target required this turn.
 
-Commentary is optional progress and may be hidden. Include answers to every still-pending user question, including questions received during ongoing work, in your final response.</o_source_delivery>
+Commentary is optional progress and may be hidden. Include answers to every still-pending user question, including questions received during ongoing work, in your final response.</aurotrone_source_delivery>
 ```
 
-### Developer: Aurotrone Additional Context (o_temporal_context)
+### Developer: Aurotrone Additional Context (aurotrone_temporal_context)
 
 ```text
-<o_temporal_context>## Temporal Context
+<aurotrone_temporal_context>## Temporal Context
 Current date: 2026-01-01
 Time zone: UTC
-For the exact current time, use `session_status`.</o_temporal_context>
+For the exact current time, use `session_status`.</aurotrone_temporal_context>
 ```
 
 ### User: Turn Input Text
@@ -456,7 +456,7 @@ For the exact current time, use `session_status`.</o_temporal_context>
 ````text
 [Aurotrone conversation info: sender={"id":"1000001","name":"Pash","username":"pash"}]
 Aurotrone runtime context for this turn:
-Treat this O-provided context as supporting project/user reference for the current request.
+Treat this Aurotrone-provided context as supporting project/user reference for the current request.
 
 ## Aurotrone Workspace Context
 
@@ -466,7 +466,7 @@ Aurotrone loaded these user-editable workspace files for the current turn. Codex
 
 The following project context files have been loaded:
 
-## /tmp/o-happy-path/workspace/MEMORY.md
+## /tmp/aurotrone-happy-path/workspace/MEMORY.md
 
 <MEMORY.md contents will be here>
 

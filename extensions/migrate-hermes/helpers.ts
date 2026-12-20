@@ -2,16 +2,16 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { parse as parseDotenv } from "dotenv";
-import { extractErrorCode, formatErrorMessage } from "o/plugin-sdk/error-runtime";
+import { extractErrorCode, formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import {
   markMigrationItemError,
   markMigrationItemSkipped,
   MIGRATION_REASON_MISSING_SOURCE_OR_TARGET,
-} from "o/plugin-sdk/migration";
-import type { MigrationItem } from "o/plugin-sdk/plugin-entry";
-import { decodeUtf8Input } from "o/plugin-sdk/runtime-doctor-migrations";
-import { appendRegularFile, readRegularFile } from "o/plugin-sdk/security-runtime";
-import { asNonArrayRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/migration";
+import type { MigrationItem } from "aurotrone/plugin-sdk/plugin-entry";
+import { decodeUtf8Input } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+import { appendRegularFile, readRegularFile } from "aurotrone/plugin-sdk/security-runtime";
+import { asNonArrayRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { parse as parseYaml } from "yaml";
 
 const HOME_SHORTHAND_RE = /^~(?=$|[\\/])/u;
@@ -23,7 +23,7 @@ export function resolveHomePath(input: string): string {
   return value ? path.resolve(value.replace(HOME_SHORTHAND_RE, () => os.homedir())) : value;
 }
 
-export { pathExists as exists } from "o/plugin-sdk/security-runtime";
+export { pathExists as exists } from "aurotrone/plugin-sdk/security-runtime";
 
 export async function isDirectory(dirPath: string): Promise<boolean> {
   const stat = await fs.stat(dirPath).catch((error: unknown) => {

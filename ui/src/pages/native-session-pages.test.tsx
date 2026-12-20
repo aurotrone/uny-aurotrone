@@ -62,7 +62,7 @@ describe("native session pages", () => {
       const headerTrait = page === "agents" ? "content--toolbar-header" : "content--hub-header";
       try {
         await waitForSolid(() => expect(content.classList.contains(headerTrait)).toBe(true));
-        const host = content.querySelector(`o-${page}-page`);
+        const host = content.querySelector(`aurotrone-${page}-page`);
         expect(host).not.toBeNull();
         expect(host?.querySelector(".content-header")).not.toBeNull();
         expect(content.classList.contains(headerTrait)).toBe(true);
@@ -73,10 +73,10 @@ describe("native session pages", () => {
           expect(host?.querySelector('[role="tablist"]')).toBeNull();
           setActivityLocation({ pathname: "/activity", search: "", hash: "" });
           await waitForSolid(() => expect(host?.querySelector(".activity-feed")).not.toBeNull());
-          expect(content.querySelector("o-activity-page")).toBe(host);
+          expect(content.querySelector("aurotrone-activity-page")).toBe(host);
         }
         setVisible(false);
-        await waitForSolid(() => expect(content.querySelector(`o-${page}-page`)).toBeNull());
+        await waitForSolid(() => expect(content.querySelector(`aurotrone-${page}-page`)).toBeNull());
         expect(content.className).toBe("content");
       } finally {
         mounted.unmount();

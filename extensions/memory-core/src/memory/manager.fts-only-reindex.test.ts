@@ -2,25 +2,25 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { OConfig } from "o/plugin-sdk/memory-core-host-engine-foundation";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
 import {
   ensureMemoryIndexSchema,
   loadSqliteVecExtension,
-} from "o/plugin-sdk/memory-core-host-engine-storage";
-import { resetPluginStateStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import { resolveOAgentSqlitePath } from "o/plugin-sdk/sqlite-runtime";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { resolveAurotroneAgentSqlitePath } from "aurotrone/plugin-sdk/sqlite-runtime";
 import {
   requireNativeSqliteDatabase,
-  closeOAgentDatabasesForTest,
-  closeOStateDatabaseAsync,
-  openOAgentDatabase,
-} from "o/plugin-sdk/sqlite-runtime-testing";
-import { captureEnv } from "o/plugin-sdk/test-env";
+  closeAurotroneAgentDatabasesForTest,
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneAgentDatabase,
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { captureEnv } from "aurotrone/plugin-sdk/test-env";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { runInMemoryTestBackgroundContext } from "./background-context.test-support.js";
 import { closeAllMemorySearchManagers, getMemorySearchManager } from "./index.js";
@@ -99,7 +99,7 @@ describe("memory manager FTS-only reindex", () => {
   let managers: MemoryIndexManager[] = [];
 
   beforeAll(async () => {
-    fixtureRoot = await fs.mkdtemp(path.join(os.tmpdir(), "o-mem-fts-only-"));
+    fixtureRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-mem-fts-only-"));
   });
 
   beforeEach(async () => {
@@ -116,7 +116,7 @@ describe("memory manager FTS-only reindex", () => {
     await fs.mkdir(path.join(workspaceDir, "memory"), { recursive: true });
     await writeMemory("Alpha topic\n\nKeep this note.");
     Reflect.set(process.env, "AUROTRONE_STATE_DIR", path.join(workspaceDir, "state"));
-    indexPath = resolveOAgentSqlitePath({ agentId: "main" });
+    indexPath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
   });
 
   afterEach(async () => {
@@ -132,8 +132,8 @@ describe("memory manager FTS-only reindex", () => {
 
   afterAll(async () => {
     await closeAllMemorySearchManagers();
-    closeOAgentDatabasesForTest();
-    await closeOStateDatabaseAsync();
+    closeAurotroneAgentDatabasesForTest();
+    await closeAurotroneStateDatabaseAsync();
     resetPluginStateStoreForTests();
     if (fixtureRoot) {
       await fs.rm(fixtureRoot, { recursive: true, force: true });
@@ -166,7 +166,7 @@ describe("memory manager FTS-only reindex", () => {
         },
       },
       agents: { defaults: { workspace: workspaceDir }, entries: { main: {} } },
-    } as OConfig;
+    } as AurotroneConfig;
     setRuntimeConfigSnapshot(cfg);
     const result = await getMemorySearchManager({
       runInBackgroundContext: runInMemoryTestBackgroundContext,
@@ -571,7 +571,7 @@ describe("memory manager FTS-only reindex", () => {
 
   it("ignores persisted vector rebuild debt after reopening an FTS-only index", async () => {
     const memoryManager = await createManager({ provider: "none" });
-    const db = openOAgentDatabase({ agentId: "main" }).db;
+    const db = openAurotroneAgentDatabase({ agentId: "main" }).db;
     db.prepare(
       `INSERT INTO memory_index_meta (key, value) VALUES ('memory_vector_rebuild_v1', '1')`,
     ).run();
@@ -617,7 +617,7 @@ describe("memory manager FTS-only reindex", () => {
   });
 
   function seedChunksWithNoMeta(model = "fts-only"): void {
-    const db = openOAgentDatabase({ agentId: "main" }).db;
+    const db = openAurotroneAgentDatabase({ agentId: "main" }).db;
     db.exec(`
       INSERT INTO memory_index_chunks (id, path, source, start_line, end_line, hash, model, text, embedding, updated_at)
         VALUES ('chunk-1', 'MEMORY.md', 'memory', 1, 3, 'hash-1', '${model}', 'Alpha topic keep note', x'', ${Date.now()});
@@ -649,7 +649,7 @@ describe("memory manager FTS-only reindex", () => {
   );
 
   it("removes chunks and FTS rows when the dirty source file is already deleted", async () => {
-    const seedDb = requireNativeSqliteDatabase(openOAgentDatabase({ agentId: "main" }).db);
+    const seedDb = requireNativeSqliteDatabase(openAurotroneAgentDatabase({ agentId: "main" }).db);
     expect(() => seedDb.loadExtension("not-a-real-extension")).toThrow(
       "extension loading is not allowed",
     );

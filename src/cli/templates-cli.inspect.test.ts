@@ -18,7 +18,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => vi.restoreAllMocks());
 
 it("rejects retired profiles with a migration diagnostic", async () => {
-  const root = tempDirs.make("o-templates-inspect-profile-");
+  const root = tempDirs.make("aurotrone-templates-inspect-profile-");
   await mkdir(join(root, "profiles"));
   await writeFile(join(root, "AURO.md"), "---\nschemaVersion: 1\nagent: { id: worker }\n---\n");
   const values: unknown[] = [];

@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
 export const POST_CORE_UPDATE_ENV = "AUROTRONE_UPDATE_POST_CORE";
 export const POST_CORE_UPDATE_CHANNEL_ENV = "AUROTRONE_UPDATE_POST_CORE_CHANNEL";
@@ -11,6 +11,6 @@ export const POST_CORE_UPDATE_SOURCE_CONFIG_PATH_ENV =
   "AUROTRONE_UPDATE_POST_CORE_SOURCE_CONFIG_PATH";
 
 export type PreUpdateConfigRestoreInput = {
-  sourceConfig: OConfig;
-  authoredConfig: OConfig;
+  sourceConfig: AurotroneConfig;
+  authoredConfig: AurotroneConfig;
 };

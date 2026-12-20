@@ -6,32 +6,32 @@ import { writeSessionEntry } from "../config/sessions/session-accessor.sqlite-en
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
 import { sqlPublicationAnchor } from "../infra/sql-connection.js";
 import { assertSqliteSchemaContains } from "../infra/sqlite-schema-contract.test-support.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
-  clearPersistedOAgentCanonicalValidation as clearReceipt,
-  hasPersistedOAgentCanonicalValidation as hasReceipt,
-  loadOAgentCanonicalValidationReceipt as loadReceipt,
-  recordOAgentCanonicalValidation as recordReceipt,
-} from "./o-agent-canonical-validation-receipt.js";
-import { openOAgentDatabaseReadOnly } from "./o-agent-db-readonly-open.js";
-import { AGENT_SCHEMA_COMPATIBILITY } from "./o-agent-db-schema-compatibility.js";
+  clearPersistedAurotroneAgentCanonicalValidation as clearReceipt,
+  hasPersistedAurotroneAgentCanonicalValidation as hasReceipt,
+  loadAurotroneAgentCanonicalValidationReceipt as loadReceipt,
+  recordAurotroneAgentCanonicalValidation as recordReceipt,
+} from "./aurotrone-agent-canonical-validation-receipt.js";
+import { openAurotroneAgentDatabaseReadOnly } from "./aurotrone-agent-db-readonly-open.js";
+import { AGENT_SCHEMA_COMPATIBILITY } from "./aurotrone-agent-db-schema-compatibility.js";
 import {
-  closeOAgentDatabaseByPath,
-  openOAgentDatabase,
-  runOAgentWriteTransaction as writeTransaction,
-} from "./o-agent-db.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "./o-agent-schema.js";
+  closeAurotroneAgentDatabaseByPath,
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction as writeTransaction,
+} from "./aurotrone-agent-db.js";
+import { AUROTRONE_AGENT_SCHEMA_SQL } from "./aurotrone-agent-schema.js";
 
 assert.equal(isMainThread, true, "Physical admission facts require the real host owner");
 for (const legacy of ["legacy-birthtime", "missing-column"] as const) {
-  await withOTestState({ scenario: "minimal" }, async ({ env }) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
     const options = { agentId: "main", env };
-    const original = openOAgentDatabase(options);
+    const original = openAurotroneAgentDatabase(options);
     if (legacy === "missing-column") {
       original.db.exec("ALTER TABLE session_key_contract DROP COLUMN canonical_ready");
-      closeOAgentDatabaseByPath(original.path);
+      closeAurotroneAgentDatabaseByPath(original.path);
     }
-    const database = openOAgentDatabase(options);
+    const database = openAurotroneAgentDatabase(options);
     const version = database.db.prepare("PRAGMA user_version").get();
     const schema = database.db.prepare("PRAGMA schema_version").get();
     if (legacy === "legacy-birthtime") {
@@ -81,11 +81,11 @@ for (const legacy of ["legacy-birthtime", "missing-column"] as const) {
     assert.deepEqual(database.db.prepare("PRAGMA user_version").get(), version);
   });
 }
-await withOTestState({ scenario: "minimal" }, async ({ env }) => {
+await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
   const options = { agentId: "main", env };
-  openOAgentDatabase(options);
+  openAurotroneAgentDatabase(options);
   writeTransaction(recordReceipt, options);
-  const opened = openOAgentDatabaseReadOnly(options);
+  const opened = openAurotroneAgentDatabaseReadOnly(options);
   assert.ok(opened.found);
   const reader = opened.database;
   const canonicalReady = reader.db

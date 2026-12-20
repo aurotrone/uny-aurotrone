@@ -4,7 +4,7 @@ import {
 } from "../agents/sandbox/config.js";
 import { resolvePreparedSandboxRuntimeStatus } from "../agents/sandbox/runtime-status.js";
 import type { InternalSessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { listProjectRegistry } from "../projects/project-registry.js";
 import { filterProjectsForRequester, type ProjectRequester } from "./project-access.js";
 
@@ -15,7 +15,7 @@ export function describeProjectMoveSandboxBackend(backend: string): string | und
 }
 
 export function describeSessionProjectSandboxBlocker(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   session: { agentId: string; sessionKey: string },
   entry: InternalSessionEntry,
 ): string | undefined {
@@ -32,7 +32,7 @@ export function describeSessionProjectSandboxBlocker(
   return undefined;
 }
 
-export async function listSessionProjects(cfg: OConfig, requester: ProjectRequester) {
+export async function listSessionProjects(cfg: AurotroneConfig, requester: ProjectRequester) {
   const registered = (await listProjectRegistry(cfg)).filter(
     (project) => project.source !== "workspace",
   );

@@ -12,22 +12,22 @@ import {
   patchSessionEntryCore,
   replaceSessionEntrySync,
 } from "../../config/sessions/session-accessor.sqlite-entry.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 
 const sandbox = vi.hoisted(() => ({ resolveSandboxContext: vi.fn() }));
 // mock-isolation: suspend provisioning at its effect guard without a sandbox backend.
 vi.mock("../../agents/sandbox/context.js", () => sandbox);
 import { createPluginRuntime } from "./index.js";
 
-let state: OTestState;
+let state: AurotroneTestState;
 beforeEach(async () => {
-  state = await createOTestState({ label: "plugin-sandbox" });
+  state = await createAurotroneTestState({ label: "plugin-sandbox" });
 });
 afterEach(async () => {
   await state.cleanup();
@@ -40,7 +40,7 @@ it.each(["custom store without global config", "concurrent rename", "revoked pol
   async (scenario) => {
     const custom = scenario === "custom store without global config";
     const revoked = scenario === "revoked policy";
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { defaults: { sandbox: { mode: "all", scope: "session", workspaceAccess: "rw" } } },
       tools: { elevated: { enabled: false }, sandbox: { tools: { allow: ["read"] } } },
       ...(custom
@@ -52,7 +52,7 @@ it.each(["custom store without global config", "concurrent rename", "revoked pol
       sessionKey: custom ? "agent:main:custom-sandbox" : "agent:main:subagent:sandbox-policy",
       storePath:
         config.session?.store ??
-        resolveOAgentSqlitePath({ agentId: "main", env: process.env }),
+        resolveAurotroneAgentSqlitePath({ agentId: "main", env: process.env }),
     };
     setRuntimeConfigSnapshot(config);
     replaceSessionEntrySync(scope, {

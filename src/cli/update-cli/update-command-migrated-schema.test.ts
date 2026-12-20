@@ -11,17 +11,17 @@ import { readUpdateDatabaseGenerations } from "../../infra/update-database-gener
 import { runUpdateSqliteMigration } from "../../infra/update-doctor-migration-context.js";
 import { createUpdateDoctorDatabaseWriteCapture } from "../../infra/update-doctor-result.js";
 import { completeAgentDeletionJournalInDatabase } from "../../state/agent-deletion-journal.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/o-agent-db-contract.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/aurotrone-agent-db-contract.js";
 import {
-  closeOAgentDatabasesForTest,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
-import { createODatabaseMaintenanceScope } from "../../state/o-state-db-async-lifecycle.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/o-state-db-contract.js";
+  closeAurotroneAgentDatabasesForTest,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
+import { createAurotroneDatabaseMaintenanceScope } from "../../state/aurotrone-state-db-async-lifecycle.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-state-db-contract.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../../state/aurotrone-state-db.js";
 import { beginAgentDeletionJournal } from "../../test-utils/agent-deletion-journal.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { execNodeEvalSync } from "../../test-utils/node-process.js";
@@ -30,8 +30,8 @@ import { updateResult } from "./update-command-maintenance-fixtures.test-support
 import { inspectActivatedUpdateState } from "./update-command-migrated.js";
 import { resolveUpdateResultNextAction } from "./update-recovery-guidance.js";
 
-vi.mock("../../state/o-schema-versions.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../../state/o-schema-versions.js")>();
+vi.mock("../../state/aurotrone-schema-versions.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../state/aurotrone-schema-versions.js")>();
   return { ...actual, AUROTRONE_STATE_SCHEMA_VERSION: actual.AUROTRONE_STATE_SCHEMA_VERSION - 1 };
 });
 
@@ -50,7 +50,7 @@ beforeAll(async () => {
 afterAll(() => runtimeFixture.cleanup());
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(async () => {
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
   await closeStateDatabaseForTest();
 });
 
@@ -60,7 +60,7 @@ async function fixture(prefix: string) {
   return {
     stateDir,
     env,
-    shared: openOStateDatabase({ env }),
+    shared: openAurotroneStateDatabase({ env }),
     result: updateResult({ root: candidateRoot, durationMs: 0 }),
   };
 }
@@ -126,15 +126,15 @@ it.each([
       using db = new DatabaseSync(pathname);
       db.exec("PRAGMA user_version = 1; CREATE TABLE synthetic_credentials(value TEXT)");
     }
-    const agentPath = path.join(stateDir, "agents", agentId, "agent", "o-agent.sqlite");
+    const agentPath = path.join(stateDir, "agents", agentId, "agent", "aurotrone-agent.sqlite");
 
-    runOAgentWriteTransaction(() => {}, { agentId, env });
-    closeOAgentDatabasesForTest();
+    runAurotroneAgentWriteTransaction(() => {}, { agentId, env });
+    closeAurotroneAgentDatabasesForTest();
     let retainedPath: string | undefined;
     let retainedBytes: Buffer | undefined;
     if (changed === "retained" || changed === "pending") {
       const agentDir = path.join(stateDir, "agents", "retired", "agent");
-      retainedPath = path.join(agentDir, "o-agent.sqlite");
+      retainedPath = path.join(agentDir, "aurotrone-agent.sqlite");
       await fs.mkdir(agentDir, { recursive: true });
       setSchema(retainedPath, AUROTRONE_AGENT_SCHEMA_VERSION - 1);
       retainedBytes = await fs.readFile(retainedPath);
@@ -150,7 +150,7 @@ it.each([
         { env },
       );
       if (changed === "retained") {
-        runOStateWriteTransaction(
+        runAurotroneStateWriteTransaction(
           (database) =>
             completeAgentDeletionJournalInDatabase(database, "retired", "delete-retired"),
           { env },
@@ -212,8 +212,8 @@ it.each([
     const stateDir = await fs.realpath(dirs.make("update-store-kind-"));
     const store = path.join(stateDir, pluginId ? "configured-store" : "voice-calls");
     const file = envKey
-      ? path.join(store, "o-agent.sqlite")
-      : path.join(store, "state", "o.sqlite");
+      ? path.join(store, "aurotrone-agent.sqlite")
+      : path.join(store, "state", "aurotrone.sqlite");
     const env = { AUROTRONE_STATE_DIR: stateDir, ...(envKey ? { [envKey]: store } : {}) };
     const config = {
       plugins: {
@@ -221,7 +221,7 @@ it.each([
         entries: { [pluginId ?? "voice-call"]: { enabled, config: pluginId ? { store } : {} } },
       },
     };
-    openOStateDatabase({ env });
+    openAurotroneStateDatabase({ env });
     if (envKey) {
       await fs.mkdir(store);
       execNodeEvalSync(`
@@ -234,7 +234,7 @@ it.each([
         reader.exec('COMMIT'); reader.close();
       `);
     } else {
-      openOStateDatabase({ env: { AUROTRONE_STATE_DIR: store } });
+      openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: store } });
     }
     await closeStateDatabaseForTest();
     const artifacts = envKey ? [file, `${file}-wal`, `${file}-shm`] : [file];
@@ -260,7 +260,7 @@ it.each([
           throw new Error(message);
         },
       })!;
-      const scope = createODatabaseMaintenanceScope({
+      const scope = createAurotroneDatabaseMaintenanceScope({
         schemaMaintenance: true,
         assertOwnerCurrent() {},
       });
@@ -302,9 +302,9 @@ it("refuses state inspection when activation leaves no known runtime root", asyn
 
 async function servingAgentStore(prefix: string) {
   const state = await fixture(prefix);
-  runOAgentWriteTransaction(() => {}, { agentId: "main", env: state.env });
-  closeOAgentDatabasesForTest();
-  const agentPath = path.join(state.stateDir, "agents", "main", "agent", "o-agent.sqlite");
+  runAurotroneAgentWriteTransaction(() => {}, { agentId: "main", env: state.env });
+  closeAurotroneAgentDatabasesForTest();
+  const agentPath = path.join(state.stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite");
   const schemaVersions = await readUpdateStateSchemaVersions({
     stateDir: state.stateDir,
     config: {},

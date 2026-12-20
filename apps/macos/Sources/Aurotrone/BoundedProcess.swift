@@ -186,7 +186,7 @@ private final class InputPipe: @unchecked Sendable {
     let reader: FileHandle
     private let writer: FileHandle
     private let data: DispatchData
-    private let queue = DispatchQueue(label: "ai.o.bounded-process.input")
+    private let queue = DispatchQueue(label: "ai.aurotrone.bounded-process.input")
     // Mutable writer state is confined to queue; DispatchIO's cleanup returns descriptor ownership.
     private var channel: DispatchIO?
     private var cancelled = false

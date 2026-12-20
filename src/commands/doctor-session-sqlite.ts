@@ -12,7 +12,7 @@ import {
   shouldFilterLegacySessionRecordsByTarget,
 } from "../config/sessions/legacy-store-inspection.js";
 import type { SessionStoreTarget as ResolvedSessionStoreTarget } from "../config/sessions/targets.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   DeferredPluginMigrationConflictError,
   readDeferredPluginMigrations,
@@ -127,7 +127,7 @@ type SessionStoreTarget = ResolvedSessionStoreTarget & { sqlitePath?: string };
 const retainedArchivePlans = new WeakMap<
   DoctorSessionSqliteReport,
   {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     env: NodeJS.ProcessEnv;
     owners: Array<{ owner: LegacyArchiveTarget; receipt: DeferredPluginSessionImport }>;
   }
@@ -734,7 +734,7 @@ async function inspectOrMigrateTarget(params: {
   referencedPaths?: ReadonlySet<string>;
   activeRun?: ActiveSessionSqliteMigrationRun;
   archiveTargets?: LegacyArchiveTarget[];
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   startup?: boolean;
   mode: Exclude<DoctorSessionSqliteMode, "restore">;

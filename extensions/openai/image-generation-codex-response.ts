@@ -1,11 +1,11 @@
-import { canonicalizeBase64 } from "o/plugin-sdk/blob-runtime";
+import { canonicalizeBase64 } from "aurotrone/plugin-sdk/blob-runtime";
 import {
   sniffImageMimeType,
   type ImageGenerationResult,
-} from "o/plugin-sdk/image-generation";
-import { readResponseWithLimit } from "o/plugin-sdk/response-limit-runtime";
-import { sanitizeTerminalText } from "o/plugin-sdk/text-chunking";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/image-generation";
+import { readResponseWithLimit } from "aurotrone/plugin-sdk/response-limit-runtime";
+import { sanitizeTerminalText } from "aurotrone/plugin-sdk/text-chunking";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { z } from "zod";
 
 const MAX_CODEX_IMAGE_SSE_BYTES = 64 * 1024 * 1024;

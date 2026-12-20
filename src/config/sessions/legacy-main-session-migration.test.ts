@@ -7,12 +7,12 @@ import {
   writeSessionProgressCard,
 } from "../../session-cards/progress-card-store.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
 import { withEnvAsync } from "../../test-utils/env.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import { migrateLegacyMainSessionKeys } from "./legacy-main-session-migration.js";
 import {
@@ -91,7 +91,7 @@ describe("legacy main session migration", () => {
     const storePath = path.join(tempDirs.make("in-place-migration-"), "sessions.sqlite");
     const fixture = storeFixture(storePath);
     seedClaim(claim("main", storePath));
-    runOAgentWriteTransaction(
+    runAurotroneAgentWriteTransaction(
       ({ db }) => {
         writeSessionProgressCard(db, "agent:main:chat", {
           markdown: "Keep working on the existing task",
@@ -111,7 +111,7 @@ describe("legacy main session migration", () => {
     expect(committed).toEqual(["agent:main:chat"]);
     expect(readClaim(claim("main", storePath))).toBeUndefined();
     expect(readClaim(claim("main", storePath, "agent:ops:chat"))).toBeDefined();
-    const migratedArtifacts = runOAgentWriteTransaction(
+    const migratedArtifacts = runAurotroneAgentWriteTransaction(
       ({ db }) => ({
         heartbeat: db.prepare("SELECT session_key, run_session_key FROM heartbeat_outcomes").get(),
         progressCard: readSessionProgressCard(db, "agent:ops:chat"),
@@ -270,7 +270,7 @@ describe("legacy main session migration", () => {
 it.each(["doctor-fix", "detect"] as const)(
   "%s reads only legacy-targeted transcripts across stores without materializing them",
   async (mode) => {
-    return withOTestState({ label: "legacy-main-targeted" }, async (state) => {
+    return withAurotroneTestState({ label: "legacy-main-targeted" }, async (state) => {
       seedSessions(state.stateDir, "ops", ["agent:ops:one", "agent:ops:two", "agent:ops:three"]);
       seedSessions(state.stateDir, "main", ["agent:main:two"]);
       const reads = recordTranscriptReads();
@@ -349,7 +349,7 @@ function recordTranscriptReads() {
 }
 
 it("rejects startup when session-store discovery fails", async () => {
-  const stateDir = tempDirs.make("o-startup-discovery-");
+  const stateDir = tempDirs.make("aurotrone-startup-discovery-");
   vi.spyOn(sessionTargets, "resolveAllAgentSessionStoreTargetsSync").mockImplementation(() => {
     throw new Error("session-store discovery failed");
   });
@@ -363,7 +363,7 @@ it("rejects startup when session-store discovery fails", async () => {
 });
 
 it("reports legacy session repairs without rewriting stored claims at startup", async () => {
-  const root = fs.realpathSync.native(tempDirs.make("o-startup-doctor-only-"));
+  const root = fs.realpathSync.native(tempDirs.make("aurotrone-startup-doctor-only-"));
   const stateDir = path.join(root, "state");
   const workspace = path.join(root, "workspace");
   fs.mkdirSync(workspace, { recursive: true });
@@ -378,7 +378,7 @@ it("reports legacy session repairs without rewriting stored claims at startup", 
     await replaceSessionEntry(worktree, {
       sessionId: "workspace-history",
       updatedAt: Date.now(),
-      worktree: { id: "legacy", branch: "o/legacy", repoRoot: workspace },
+      worktree: { id: "legacy", branch: "aurotrone/legacy", repoRoot: workspace },
     });
     const beforeLegacy = loadSessionEntry(legacy);
     const beforeWorktree = loadSessionEntry(worktree);
@@ -434,8 +434,8 @@ it("keys the startup shortcut to source layout and makes Doctor rescan", async (
 
   const restoredPath = path.join(path.dirname(stateDir), "restored-main.sqlite");
   seedClaim({ ...target("main", "agent:main:restored", restoredPath), events: [] });
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
   fs.renameSync(mainPath, `${mainPath}.before-restore`);
   fs.renameSync(restoredPath, mainPath);
   const restored = await migrate(fixture, "doctor-fix");

@@ -9,7 +9,7 @@ const marker = "private-file-marker";
 const answer = { role: "assistant", content: "NO_TOOLS" } as const;
 const progress = {
   ...makeAgentAssistantMessage({ content: [{ type: "text", text: "Running it now." }] }),
-  oStreamFallback: { source: "segment", itemId: "progress" },
+  aurotroneStreamFallback: { source: "segment", itemId: "progress" },
 };
 function check(...messages: CronHistoryMessage[]) {
   expectCronToolHistory({ messages }, "codex", "", marker);
@@ -17,9 +17,9 @@ function check(...messages: CronHistoryMessage[]) {
 
 it("ignores projected progress only when comparing the empty-cap final answer", () => {
   check(progress, answer);
-  expect(() => check({ ...answer, oStreamFallback: { source: "segment" } })).toThrow();
+  expect(() => check({ ...answer, aurotroneStreamFallback: { source: "segment" } })).toThrow();
   expect(() =>
-    check({ ...progress, oStreamFallback: { source: "final" } }, answer),
+    check({ ...progress, aurotroneStreamFallback: { source: "final" } }, answer),
   ).toThrow();
 });
 
@@ -38,7 +38,7 @@ it("still audits segment markers, tool calls and results for empty caps", () => 
     content: [],
     isError: false,
     timestamp: 1,
-    oStreamFallback: progress.oStreamFallback,
+    aurotroneStreamFallback: progress.aurotroneStreamFallback,
   };
   expect(() => check(result, answer)).toThrow();
   expect(() =>

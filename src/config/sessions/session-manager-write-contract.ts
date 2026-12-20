@@ -9,7 +9,7 @@ import type {
 import type { SqliteWorkerStore } from "../../infra/sqlite-worker-contract.js";
 import type { Message } from "../../llm/types.js";
 import type { UserTurnTranscriptAdmissionReceipt } from "../../sessions/user-turn-transcript.types.js";
-import type { OStateWorkerErrorPayload } from "../../state/o-state-worker-error.js";
+import type { AurotroneStateWorkerErrorPayload } from "../../state/aurotrone-state-worker-error.js";
 import type {
   SessionTranscriptContextVersion,
   SessionTranscriptWriteScope,
@@ -198,7 +198,7 @@ export type SessionMetadataOperations = SessionMaintenanceOperations &
         initialModelParentId?: string | null;
         reload?: Result<
           PreparedSessionTranscriptReload,
-          OStateWorkerErrorPayload | undefined
+          AurotroneStateWorkerErrorPayload | undefined
         >;
       };
     };

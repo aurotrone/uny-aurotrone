@@ -300,7 +300,7 @@ for (let attempt = 1; attempt <= modelAttempts; attempt += 1) {
   if (modelsResult?.ok) {
     modelIds = extractModelIds(modelsResult.json);
     targetModel =
-      modelIds.find((id) => id === "o/default") ?? modelIds.find((id) => id === "aurotrone");
+      modelIds.find((id) => id === "aurotrone/default") ?? modelIds.find((id) => id === "aurotrone");
     if (targetModel) {
       break;
     }

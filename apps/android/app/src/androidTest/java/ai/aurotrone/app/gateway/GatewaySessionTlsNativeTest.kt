@@ -1,10 +1,10 @@
-package ai.o.app.gateway
+package ai.aurotrone.app.gateway
 
-import ai.o.app.chat.ChatWidgetResource
-import ai.o.app.chat.ChatWidgetSurfaceUrls
-import ai.o.app.chat.ChatWidgetUrlResolver
-import ai.o.app.ui.chat.buildWidgetClient
-import ai.o.app.ui.chat.fetchWidgetDocument
+import ai.aurotrone.app.chat.ChatWidgetResource
+import ai.aurotrone.app.chat.ChatWidgetSurfaceUrls
+import ai.aurotrone.app.chat.ChatWidgetUrlResolver
+import ai.aurotrone.app.ui.chat.buildWidgetClient
+import ai.aurotrone.app.ui.chat.fetchWidgetDocument
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.CompletableDeferred
@@ -103,7 +103,7 @@ class GatewaySessionTlsNativeTest {
               val frame = Json.parseToJsonElement(text).jsonObject
               if (frame["method"]?.jsonPrimitive?.content != "connect") return
               val id = frame.getValue("id").jsonPrimitive.content
-              webSocket.send("""{"type":"res","id":"$id","ok":true,"payload":{"pluginSurfaceUrls":{"canvas":"https://localhost:${server.port}/__o__/cap/tls-test"}}}""")
+              webSocket.send("""{"type":"res","id":"$id","ok":true,"payload":{"pluginSurfaceUrls":{"canvas":"https://localhost:${server.port}/__aurotrone__/cap/tls-test"}}}""")
             }
           },
         ),
@@ -131,7 +131,7 @@ class GatewaySessionTlsNativeTest {
             caps = emptyList(),
             commands = emptyList(),
             permissions = emptyMap(),
-            client = GatewayClientInfo("o-android-test", "Android Test", "test", "android", "ui", "tls-test", "android", "test"),
+            client = GatewayClientInfo("aurotrone-android-test", "Android Test", "test", "android", "ui", "tls-test", "android", "test"),
           ),
       )
       if (case == TlsCase.MATCHING || case == TlsCase.SYSTEM_MATCHING) {
@@ -231,7 +231,7 @@ class GatewaySessionTlsNativeTest {
     requireNotNull(
       ChatWidgetUrlResolver.resolvePreferred(
         surfaces = ChatWidgetSurfaceUrls(node = null, operator = requireNotNull(session.currentCanvasHostRoute())),
-        target = "/__o__/canvas/documents/tls-test",
+        target = "/__aurotrone__/canvas/documents/tls-test",
         excluding = null,
       ),
     )

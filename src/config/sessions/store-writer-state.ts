@@ -2,7 +2,7 @@ import {
   clearStoreWriterQueuesForTest,
   type StoreWriterQueue,
 } from "../../shared/store-writer-queue.js";
-import { SQLITE_SESSION_WRITER_QUEUES } from "../../state/o-agent-write-admission-state.js";
+import { SQLITE_SESSION_WRITER_QUEUES } from "../../state/aurotrone-agent-write-admission-state.js";
 import { clearSessionSkillPromptRefCache } from "./skill-prompt-blobs.js";
 
 export const WRITER_QUEUES = new Map<string, StoreWriterQueue>();

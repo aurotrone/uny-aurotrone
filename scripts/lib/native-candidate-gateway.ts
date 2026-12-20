@@ -29,7 +29,7 @@ export async function prepareNativeCandidateGateway(options: {
   const temporaryRoot = process.platform === "darwin" ? "/private/tmp" : os.tmpdir();
   const root = path.join(
     await realpath(temporaryRoot),
-    "o-native-candidate-" + randomUUID(),
+    "aurotrone-native-candidate-" + randomUUID(),
   );
   const pkg = z
     .object({ packageManager: z.string() })

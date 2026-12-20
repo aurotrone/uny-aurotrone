@@ -28,7 +28,7 @@ import { updateSkillsFromAuroHub } from "../../skills/lifecycle/aurohub.js";
 import { prepareWorkspaceSkillEntries } from "../../skills/loading/workspace-skill-loader.js";
 import {
   collectAuroHubVerdictTargets,
-  fetchOSkillSecurityVerdicts,
+  fetchAurotroneSkillSecurityVerdicts,
 } from "../../skills/security/aurohub-verdicts.js";
 import { respondError } from "./response.js";
 import { skillsFilesHandlers } from "./skills-files.js";
@@ -59,8 +59,8 @@ export const skillsHandlers: GatewayRequestHandlers = {
       try {
         const { report } = await buildRemoteAwareWorkspaceSkillStatus(resolved);
         const targets = collectAuroHubVerdictTargets(report);
-        const items = targets.length === 0 ? [] : await fetchOSkillSecurityVerdicts(targets);
-        respond(true, { schema: "o.skills.security-verdicts.v1", items }, undefined);
+        const items = targets.length === 0 ? [] : await fetchAurotroneSkillSecurityVerdicts(targets);
+        respond(true, { schema: "aurotrone.skills.security-verdicts.v1", items }, undefined);
       } catch (error) {
         respondError(respond, ErrorCodes.UNAVAILABLE, formatErrorMessage(error));
       }
@@ -96,7 +96,7 @@ export const skillsHandlers: GatewayRequestHandlers = {
     respond(
       true,
       {
-        schema: "o.skills.skill-card.v1",
+        schema: "aurotrone.skills.skill-card.v1",
         skillKey: skill.skillKey,
         path: skill.skillCard.path,
         sizeBytes: skill.skillCard.sizeBytes,

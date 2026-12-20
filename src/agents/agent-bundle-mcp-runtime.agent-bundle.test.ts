@@ -3,7 +3,7 @@ import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
@@ -63,7 +63,7 @@ for (const event of ["SIGTERM", "SIGINT"]) process.on(event, shutdown);
 `;
 
 it("discovers an installed Agent Plugins bundle and executes its real stdio tool", async () => {
-  const stateDir = tempDirs.make("o-agent-bundle-runtime-");
+  const stateDir = tempDirs.make("aurotrone-agent-bundle-runtime-");
   const pluginId = "agent-bundle-probe";
   const pluginRoot = path.join(stateDir, "extensions", pluginId);
   const workspaceDir = path.join(stateDir, "workspace");
@@ -90,7 +90,7 @@ it("discovers an installed Agent Plugins bundle and executes its real stdio tool
     },
   });
 
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     plugins: { entries: { [pluginId]: { enabled: true } } },
   };
   const createRuntime = (sessionId: string, runtimeConfig = cfg) =>

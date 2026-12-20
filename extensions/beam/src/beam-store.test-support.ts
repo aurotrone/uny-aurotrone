@@ -1,9 +1,9 @@
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
 import type {
   PluginStateEntry,
   PluginStateOperationCommand,
   PluginStateOperationTransaction,
-} from "o/plugin-sdk/plugin-state-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-runtime";
 import { vi } from "vitest";
 import {
   executeBeamPublication,
@@ -20,8 +20,8 @@ const { guardFixtures } = vi.hoisted(() => ({
   >(),
 }));
 
-vi.mock("o/plugin-sdk/plugin-state-runtime", async (importOriginal) => {
-  const runtime = await importOriginal<typeof import("o/plugin-sdk/plugin-state-runtime")>();
+vi.mock("aurotrone/plugin-sdk/plugin-state-runtime", async (importOriginal) => {
+  const runtime = await importOriginal<typeof import("aurotrone/plugin-sdk/plugin-state-runtime")>();
   return {
     ...runtime,
     preparePluginStateGuard: (...args: Parameters<typeof runtime.preparePluginStateGuard>) =>

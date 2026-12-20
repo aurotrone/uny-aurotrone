@@ -8,7 +8,7 @@ import {
 import type { ProgressContinuationCapability } from "../../channels/progress-continuation.js";
 import type { ReplyOperation } from "../../sessions/session-controller.contracts.js";
 import { isCurrentSessionControllerOperation } from "../../sessions/session-controller.identity.js";
-import type { OStateWorkerContext } from "../../state/o-state-worker-context.types.js";
+import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
 import { getReplyPayloadMetadata, setReplyPayloadMetadata } from "../reply-payload.js";
 import type { ReplyPayload } from "../types.js";
 import type { FinalizeReplyAgentRunInput } from "./agent-runner-result.types.js";
@@ -95,7 +95,7 @@ export async function prepareWaitingStatusContinuation(params: {
   >;
   payload?: ReplyPayload;
   owner?: {
-    stateContext: OStateWorkerContext;
+    stateContext: AurotroneStateWorkerContext;
     operationKey: string;
     operationSessionId: string;
   };

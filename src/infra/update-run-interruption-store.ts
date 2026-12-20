@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import { z } from "zod";
-import { runExistingOStateWriteTransaction } from "../state/o-state-db-existing-write.js";
-import type { DB } from "../state/o-state-db.generated.js";
+import { runExistingAurotroneStateWriteTransaction } from "../state/aurotrone-state-db-existing-write.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
 import { safeParseJsonWithSchema } from "../utils/zod-parse.js";
 import { executeSqliteQueryTakeFirstSync, getNodeSqliteKysely } from "./kysely-sync.js";
 import { claimUpdateResultInTransaction } from "./update-result-claim.js";
@@ -109,7 +109,7 @@ export function persistInterruptedUpdateObservation(
   assertCurrent: (stage: "transaction" | "commit") => void,
 ): InterruptedUpdateSettlementResult {
   assertCurrent("transaction");
-  return runExistingOStateWriteTransaction(
+  return runExistingAurotroneStateWriteTransaction(
     ({ db }) => {
       const accept = (
         run: UpdateRunRecord | undefined,

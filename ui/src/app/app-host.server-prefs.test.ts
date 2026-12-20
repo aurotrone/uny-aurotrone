@@ -164,8 +164,8 @@ describe("profile preference ACK publication across browser realms", () => {
       const observed = mode === "published-read" || identical || beforeCommit;
       const scope = "ws://ack-publication";
       const pinsKey = "ui.railShortcuts";
-      const pendingKey = `o.control.serverPrefs.pending.v1:${scope}:profile:profile-a`;
-      const lastSeenKey = `o.control.serverPrefs.v1:${scope}:profile:profile-a`;
+      const pendingKey = `aurotrone.control.serverPrefs.pending.v1:${scope}:profile:profile-a`;
+      const lastSeenKey = `aurotrone.control.serverPrefs.v1:${scope}:profile:profile-a`;
       const lastSeenPins = () => JSON.parse(localStorage.getItem(lastSeenKey)!).railShortcuts;
       const a = await loadPreferenceRealm(scope);
       const serverFixture = a.server({ "profile-a": { [pinsKey]: ["route:usage"] } }, scope);

@@ -10,8 +10,8 @@ import {
 } from "../config/sessions/session-canonical-key.js";
 import { transcriptEventHeaderReadBytesSql } from "../config/sessions/session-transcript-read-bytes.js";
 import { resolveAgentIdFromSessionKey } from "../routing/session-key.js";
-import type { OAgentDatabaseReadOnlyResult } from "../state/o-agent-db-readonly-open.js";
-import { withOAgentDatabaseReadOnly } from "../state/o-agent-db-readonly.js";
+import type { AurotroneAgentDatabaseReadOnlyResult } from "../state/aurotrone-agent-db-readonly-open.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly.js";
 import { SessionMetadataUnavailableError } from "../state/session-metadata-unavailable-error.js";
 import { chunkItems } from "../utils/chunk-items.js";
 import {
@@ -208,7 +208,7 @@ export function createUsageCostCollectionAccess(params: {
   const { input, target, readStore } = params;
   const { location, operation } = input;
   const { env } = location;
-  const sourceRows = <T>(read: OAgentDatabaseReadOnlyResult<T[]>): T[] => {
+  const sourceRows = <T>(read: AurotroneAgentDatabaseReadOnlyResult<T[]>): T[] => {
     if (read.found) {
       return read.value;
     }
@@ -230,7 +230,7 @@ export function createUsageCostCollectionAccess(params: {
     const database = target(marker.agentId, marker.storePath);
     const read = async <T>(query: (queries: ReturnType<typeof transcriptStatsQueries>) => T) =>
       readStore(marker.agentId, marker.storePath, () => {
-        const opened = withOAgentDatabaseReadOnly(
+        const opened = withAurotroneAgentDatabaseReadOnly(
           ({ db }) => [query(transcriptStatsQueries(db))],
           { ...database, env },
         );
@@ -347,7 +347,7 @@ export function createUsageCostCollectionAccess(params: {
     readSqliteArchives: (agentId, storePath, archiveNames) => {
       const database = target(agentId, storePath);
       return readStore(agentId, storePath, () => {
-        const result = withOAgentDatabaseReadOnly(
+        const result = withAurotroneAgentDatabaseReadOnly(
           (opened) => listTranscriptArchiveIdentitiesFromDatabase(opened, archiveNames),
           { ...database, env },
         );
@@ -357,7 +357,7 @@ export function createUsageCostCollectionAccess(params: {
     listSqliteInstances: async (agentId, storePath) => {
       const database = target(agentId, storePath);
       return readStore(agentId, storePath, () => {
-        const result = withOAgentDatabaseReadOnly(
+        const result = withAurotroneAgentDatabaseReadOnly(
           (opened) =>
             readWithCanonicalSessionAdmission(opened, () => {
               assertCanonicalSqliteSessionKeysCurrent(opened);
@@ -520,7 +520,7 @@ export function createUsageCostCollectionAccess(params: {
       const ids = [...new Set(group.map((item) => item.marker.sessionId))];
       const rows = await readStore(marker.agentId, marker.storePath, () =>
         sourceRows(
-          withOAgentDatabaseReadOnly(
+          withAurotroneAgentDatabaseReadOnly(
             (opened) => {
               const query = liveForkHeadersQuery(opened.db);
               return everySession
@@ -559,7 +559,7 @@ export function createUsageCostCollectionAccess(params: {
       const database = target(marker.agentId, marker.storePath);
       const ids = [...new Set(group.map((item) => item.marker.sessionId))];
       const rows = await readStore(marker.agentId, marker.storePath, () => {
-        const read = withOAgentDatabaseReadOnly(
+        const read = withAurotroneAgentDatabaseReadOnly(
           (opened) => {
             const query = getSessionKysely(opened.db)
               .selectFrom("session_windows as window")

@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import type { SessionActor } from "./session-actor-contract.js";
 import { memorySessionActorRegistry } from "./session-actor-memory-registry.js";
 import {
@@ -28,7 +28,7 @@ it("reads later registrations while preserving selected owners across same-path 
   const env = { AUROTRONE_STATE_DIR: "/synthetic/session-owner-import-order" };
   const target = {
     agentId: "main",
-    path: resolveIncognitoOAgentSqlitePath({ agentId: "main", env }),
+    path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }),
   };
   const scope = {
     agentId: target.agentId,
@@ -121,11 +121,11 @@ it("matches prepared summaries and pending receipts only to their selected stora
   const { SessionManager } = await import("../../agents/sessions/session-manager.js");
   const { captureSessionModelContextView } = await import("./session-model-context-view.js");
   const { sessionModelContextMemoryOwner } = await import("./transcript-target-binding.js");
-  const { createOTestState } = await import("../../test-utils/o-test-state.js");
-  const state = await createOTestState({ scenario: "minimal" });
+  const { createAurotroneTestState } = await import("../../test-utils/aurotrone-test-state.js");
+  const state = await createAurotroneTestState({ scenario: "minimal" });
   const env = { AUROTRONE_STATE_DIR: state.stateDir };
   const agentId = "main";
-  const path = resolveIncognitoOAgentSqlitePath({ agentId, env });
+  const path = resolveIncognitoAurotroneAgentSqlitePath({ agentId, env });
   const target = {
     agentId,
     storePath: path,
@@ -237,11 +237,11 @@ it("matches prepared summaries and pending receipts only to their selected stora
       expect(held.get(key, logical.getSessionTarget())).toBe(pending);
       expect(held.get(key, reopened.getSessionTarget())).toBe(pending);
       expect(held.get(key, alternate.getSessionTarget())).toBe(independent);
-      const { openOAgentDatabase } = await import("../../state/o-agent-db.js");
+      const { openAurotroneAgentDatabase } = await import("../../state/aurotrone-agent-db.js");
       const { writeSessionEntry } = await import("./session-accessor.sqlite-entry-store.js");
       const { readSessionEntryIdentity } = await import("./session-accessor.sqlite-entry-read.js");
       const { observeSessionTranscriptDatabase } = await import("./prepared-session-store.js");
-      const db = openOAgentDatabase({ agentId, env });
+      const db = openAurotroneAgentDatabase({ agentId, env });
       writeSessionEntry(db, target.sessionKey, { sessionId: target.sessionId, updatedAt: 1 });
       const file = {
         ...target,

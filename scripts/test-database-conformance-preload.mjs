@@ -5,5 +5,5 @@ const connection = new URL(import.meta.url).searchParams.get("connection");
 if (!connection) {
   throw new Error("Database conformance preload requires a connection");
 }
-setEnvironmentData("o.test.workboard.connection", connection);
-setEnvironmentData("o.test.state.conformance.connection", connection);
+setEnvironmentData("aurotrone.test.workboard.connection", connection);
+setEnvironmentData("aurotrone.test.state.conformance.connection", connection);

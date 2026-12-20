@@ -40,34 +40,34 @@ plugin tests. They are not published `package.json` exports for third-party
 plugins, and they may import Vitest or other repo-only test dependencies.
 
 ```typescript
-import { AUTH_PROFILE_RUNTIME_CONTRACT } from "o/plugin-sdk/agent-runtime-test-contracts";
-import { expectChannelInboundContextContract } from "o/plugin-sdk/channel-contract-testing";
+import { AUTH_PROFILE_RUNTIME_CONTRACT } from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
+import { expectChannelInboundContextContract } from "aurotrone/plugin-sdk/channel-contract-testing";
 import {
   shouldAckReaction,
   removeAckReactionAfterReply,
-} from "o/plugin-sdk/channel-feedback";
-import { createStartAccountContext } from "o/plugin-sdk/channel-test-helpers";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
-import { describePluginRegistrationContract } from "o/plugin-sdk/plugin-test-contracts";
-import { registerSingleProviderPlugin } from "o/plugin-sdk/plugin-test-runtime";
-import { getProviderHttpMocks } from "o/plugin-sdk/provider-http-test-mocks";
-import { describeOpenAIProviderRuntimeContract } from "o/plugin-sdk/provider-test-contracts";
-import { withEnv, withFetchPreconnect, withServer } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/channel-feedback";
+import { createStartAccountContext } from "aurotrone/plugin-sdk/channel-test-helpers";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import { describePluginRegistrationContract } from "aurotrone/plugin-sdk/plugin-test-contracts";
+import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { getProviderHttpMocks } from "aurotrone/plugin-sdk/provider-http-test-mocks";
+import { describeOpenAIProviderRuntimeContract } from "aurotrone/plugin-sdk/provider-test-contracts";
+import { withEnv, withFetchPreconnect, withServer } from "aurotrone/plugin-sdk/test-env";
 import {
   bundledPluginRoot,
   createCliRuntimeCapture,
   runDirectImportSmoke,
   typedCases,
-} from "o/plugin-sdk/test-fixtures";
-import { isLiveTestEnabled } from "o/plugin-sdk/test-live";
-import { createRequestCaptureJsonFetch } from "o/plugin-sdk/test-media-understanding";
-import { mockNodeBuiltinModule } from "o/plugin-sdk/test-node-mocks";
-import { createOTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/test-fixtures";
+import { isLiveTestEnabled } from "aurotrone/plugin-sdk/test-live";
+import { createRequestCaptureJsonFetch } from "aurotrone/plugin-sdk/test-media-understanding";
+import { mockNodeBuiltinModule } from "aurotrone/plugin-sdk/test-node-mocks";
+import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 ```
 
 Use these focused subpaths for bundled plugin tests. The former
-`o/plugin-sdk/testing` barrel was repo-local, excluded from shipped
-packages, and has been removed. The former `o/plugin-sdk/test-utils`
+`aurotrone/plugin-sdk/testing` barrel was repo-local, excluded from shipped
+packages, and has been removed. The former `aurotrone/plugin-sdk/test-utils`
 alias was removed with it. `pnpm run lint:plugins:no-extension-test-core-imports`
 (`scripts/check-no-extension-test-core-imports.ts`) keeps extension tests on
 the focused test subpaths above.
@@ -95,7 +95,7 @@ with `resolveRuntimeWorkerThreadExecArgv` from `test-env`. This keeps source and
 built workers on the runtime owner's startup arguments.
 
 When a test or hook lazily loads a compiled-subprocess declaration, preload it
-at collection with `import "o/plugin-sdk/compiled-subprocess-testing";`.
+at collection with `import "aurotrone/plugin-sdk/compiled-subprocess-testing";`.
 This repo-local, non-production subpath has no exports and keeps worker
 preparation outside test deadlines without binding the subject before its mocks
 or module resets. Use it only in tests that already load a declaration.
@@ -141,7 +141,7 @@ or module resets. Use it only in tests that already load a declaration.
 | `mockSuccessfulDashscopeVideoTask`                                        | Install a successful DashScope-compatible video task response. Import from `plugin-sdk/provider-test-contracts`                             |
 | `getProviderHttpMocks`                                                    | Access opt-in provider HTTP/auth Vitest mocks. Import from `plugin-sdk/provider-http-test-mocks`                                            |
 | `installProviderHttpMockCleanup`                                          | Reset provider HTTP/auth mocks after each test. Import from `plugin-sdk/provider-http-test-mocks`                                           |
-| `createOTestState` / `withOTestState` / `OTestState` | Create and clean up isolated Aurotrone state, config, workspace, environment, and auth-profile fixtures. Import from `plugin-sdk/test-state` |
+| `createAurotroneTestState` / `withAurotroneTestState` / `AurotroneTestState` | Create and clean up isolated Aurotrone state, config, workspace, environment, and auth-profile fixtures. Import from `plugin-sdk/test-state` |
 | `shouldAckReaction`                                                       | Check whether a channel should add an ack reaction. Import from `plugin-sdk/channel-feedback`                                               |
 | `removeAckReactionAfterReply`                                             | Remove ack reaction after reply delivery. Import from `plugin-sdk/channel-feedback`                                                         |
 | `createTestRegistry`                                                      | Build a channel plugin registry fixture. Import from `plugin-sdk/plugin-test-runtime` or `plugin-sdk/channel-test-helpers`                  |
@@ -183,7 +183,7 @@ Core-only suites that depend on bundled Aurotrone inventory stay under
 `src/plugins/contracts` instead.
 
 For channel account-policy tests, `createAccountPolicyInheritanceCases()` from
-`o/plugin-sdk/channel-test-helpers` returns four literal inheritance rows
+`aurotrone/plugin-sdk/channel-test-helpers` returns four literal inheritance rows
 with fresh objects and arrays on each call, preserving omitted policy fields.
 Use it alongside `validateTestChannelConfig(channelId, channelConfig)`, which
 validates schema-parsed channel data through the host config boundary. Each
@@ -191,7 +191,7 @@ plugin test still owns its schema parsing, account resolver, and assertions,
 including checks that omitted account policies remain absent.
 
 For complete zero-usage inputs, `createZeroUsageFixture()` from
-`o/plugin-sdk/test-fixtures` returns fresh usage and nested cost objects
+`aurotrone/plugin-sdk/test-fixtures` returns fresh usage and nested cost objects
 without optional telemetry fields. Keep expected usage values explicit.
 
 ### Types
@@ -202,9 +202,9 @@ Focused testing subpaths also re-export types useful in test files:
 import type {
   ChannelAccountSnapshot,
   ChannelGatewayContext,
-} from "o/plugin-sdk/channel-contract";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { MockFn, PluginRuntime, RuntimeEnv } from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/channel-contract";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MockFn, PluginRuntime, RuntimeEnv } from "aurotrone/plugin-sdk/plugin-test-runtime";
 ```
 
 ## Testing target resolution
@@ -233,7 +233,7 @@ entry to declare `kind: "memory"`.
 ### Testing runtime config access
 
 Prefer the shared plugin runtime mock from
-`o/plugin-sdk/plugin-test-runtime`. Its runtime config helpers model the
+`aurotrone/plugin-sdk/plugin-test-runtime`. Its runtime config helpers model the
 current snapshot and mutation APIs.
 
 ### Unit testing a channel plugin
@@ -276,7 +276,7 @@ describe("my-channel plugin", () => {
 
 For bundled catalog tests that resolve provider endpoint capabilities, call
 `useProviderCatalogMetadata(new URL(".", import.meta.url))` from
-`o/plugin-sdk/plugin-test-runtime` at file or suite scope. It prepares
+`aurotrone/plugin-sdk/plugin-test-runtime` at file or suite scope. It prepares
 the plugin's manifest metadata once, installs and clears that snapshot around
 each test, and rejects Jiti loading during assertions. This keeps cold runtime
 discovery out of catalog test deadlines without changing provider behavior.
@@ -317,8 +317,8 @@ describe("my-provider plugin", () => {
 For code that uses `createPluginRuntimeStore`, mock the runtime in tests:
 
 ```typescript
-import { createPluginRuntimeStore } from "o/plugin-sdk/runtime-store";
-import type { PluginRuntime } from "o/plugin-sdk/runtime-store";
+import { createPluginRuntimeStore } from "aurotrone/plugin-sdk/runtime-store";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
 
 const store = createPluginRuntimeStore<PluginRuntime>({
   pluginId: "test-plugin",
@@ -396,7 +396,7 @@ import-boundary checks in CI; each can also be run standalone locally:
 
 | Command                                                        | Enforces                                                                                     |
 | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `pnpm run lint:plugins:no-monolithic-plugin-sdk-entry-imports` | Bundled plugins cannot import the monolithic `o/plugin-sdk` root barrel.              |
+| `pnpm run lint:plugins:no-monolithic-plugin-sdk-entry-imports` | Bundled plugins cannot import the monolithic `aurotrone/plugin-sdk` root barrel.              |
 | `pnpm run lint:plugins:no-extension-src-imports`               | Production extension files cannot import the repo `src/**` tree directly (`../../src/...`).  |
 | `pnpm run lint:plugins:no-extension-test-core-imports`         | Extension test files cannot import removed SDK test aliases or other core-only test helpers. |
 

@@ -42,7 +42,7 @@ Practical prompts:
 - **Web comparison:** _"Run deep research comparing the 2026 river restoration
   totals across state and federal reports, and call out any conflicting numbers."_
 - **Domain-scoped check:** _"Use deep research to summarize Aurotrone's latest
-  release notes, restricting sources to `docs.o.ai` and `github.com`."_
+  release notes, restricting sources to `docs.aurotrone.ai` and `github.com`."_
 - **Local document synthesis:** _"Run deep research over these three vendor
   proposals I'm pasting below and highlight unresolved pricing gaps."_ (When you
   supply documents, public web search stays off unless you ask to mix in web

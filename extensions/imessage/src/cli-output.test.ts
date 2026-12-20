@@ -1,9 +1,9 @@
-import { runCommandWithTimeout } from "o/plugin-sdk/process-runtime";
+import { runCommandWithTimeout } from "aurotrone/plugin-sdk/process-runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { commandResult } from "../../test-support/command-result.test-support.js";
 import { runIMessageCliJsonCommand } from "./cli-output.js";
 
-vi.mock("o/plugin-sdk/process-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/process-runtime", () => ({
   runCommandWithTimeout: vi.fn(),
 }));
 

@@ -11,12 +11,12 @@ import {
   prepareAuthProfileSourceReceipt,
   type AuthProfileMigrationSourceReceipt,
 } from "../commands/doctor-auth-migration-receipts.js";
-import type { OConfig } from "../config/types.o.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { runAuthProfileMigration } from "./doctor-auth-health.js";
 import {
   createDoctorHealthFlowContext,
@@ -26,7 +26,7 @@ import { showDoctorHealthSummary } from "./doctor-health-contribution.js";
 
 // mock-isolation: Scenario fixtures own credential state and migration outcomes; isolate filesystem writes and provider login effects proved by their owner suites.
 vi.mock("../commands/doctor-auth-legacy-oauth.js", () => ({
-  maybeRepairLegacyOAuthProfileIds: vi.fn(async (config: OConfig) => ({
+  maybeRepairLegacyOAuthProfileIds: vi.fn(async (config: AurotroneConfig) => ({
     config,
     retiredProfileCleanupPlans: [],
     findings: [],
@@ -44,9 +44,9 @@ vi.mock("../commands/doctor-model-catalog-credentials.js", () => ({
   })),
 }));
 
-let testState: OTestState;
+let testState: AurotroneTestState;
 const { recordAuthProfileMigrationImported } = (globalThis as Record<PropertyKey, unknown>)[
-  Symbol.for("o.authProfileMigrationReceiptsTestApi")
+  Symbol.for("aurotrone.authProfileMigrationReceiptsTestApi")
 ] as {
   recordAuthProfileMigrationImported: (receipt: AuthProfileMigrationSourceReceipt) => void;
 };
@@ -60,7 +60,7 @@ function makePrompter(shouldRepair: boolean) {
   };
 }
 
-function makeLegacyConfig(): OConfig {
+function makeLegacyConfig(): AurotroneConfig {
   return {
     auth: {
       profiles: {
@@ -72,7 +72,7 @@ function makeLegacyConfig(): OConfig {
   };
 }
 
-async function writeLegacyRotationState(state: OTestState): Promise<string> {
+async function writeLegacyRotationState(state: AurotroneTestState): Promise<string> {
   return await state.writeJson("agents/main/agent/auth-state.json", {
     version: 1,
     order: { "openai-codex": ["openai-codex:bravo"] },
@@ -81,7 +81,7 @@ async function writeLegacyRotationState(state: OTestState): Promise<string> {
   });
 }
 
-async function writeLegacyCredentialStore(state: OTestState): Promise<string> {
+async function writeLegacyCredentialStore(state: AurotroneTestState): Promise<string> {
   return await state.writeJson("agents/main/agent/auth-profiles.json", {
     version: 1,
     profiles: {
@@ -97,7 +97,7 @@ async function writeLegacyCredentialStore(state: OTestState): Promise<string> {
   });
 }
 
-function context(state: OTestState, shouldRepair: boolean) {
+function context(state: AurotroneTestState, shouldRepair: boolean) {
   const cfg = makeLegacyConfig();
   return createDoctorHealthFlowContext({
     cfg,
@@ -108,7 +108,7 @@ function context(state: OTestState, shouldRepair: boolean) {
   });
 }
 
-function loadMigratedStore(state: OTestState) {
+function loadMigratedStore(state: AurotroneTestState) {
   return (
     loadPersistedAuthProfileStore(state.agentDir()) ??
     loadPersistedSharedAuthProfileStore(state.env)
@@ -116,10 +116,10 @@ function loadMigratedStore(state: OTestState) {
 }
 
 aroundEach((runTest) =>
-  withOTestState(
+  withAurotroneTestState(
     {
       layout: "state-only",
-      prefix: "o-doctor-auth-import-order-",
+      prefix: "aurotrone-doctor-auth-import-order-",
       env: { AUROTRONE_AGENT_DIR: undefined },
     },
     async (current) => {
@@ -143,13 +143,13 @@ describe("interactive Doctor auth migration", () => {
       const receipt = prepareAuthProfileSourceReceipt({
         pathname: sourcePath,
         now: Date.now,
-        targetDatabasePath: path.join(state.agentDir(), "o-agent.sqlite"),
+        targetDatabasePath: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
         targetTable: "auth_profile_store",
         env: state.env,
       });
       recordAuthProfileMigrationImported(receipt);
       if (outcome === "failed") {
-        openOStateDatabase({ env: state.env })
+        openAurotroneStateDatabase({ env: state.env })
           .db.prepare("UPDATE migration_sources SET target_table = ? WHERE source_key = ?")
           .run("invalid_target", receipt.sourceKey);
       }

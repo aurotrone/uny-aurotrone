@@ -1,12 +1,12 @@
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import type { GatewayRequestHandlerOptions } from "o/plugin-sdk/gateway-runtime";
-import { registerMeetingPluginRuntime } from "o/plugin-sdk/meeting-plugin-entry";
-import { definePluginEntry, type OPluginApi } from "o/plugin-sdk/plugin-entry";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import type { GatewayRequestHandlerOptions } from "aurotrone/plugin-sdk/gateway-runtime";
+import { registerMeetingPluginRuntime } from "aurotrone/plugin-sdk/meeting-plugin-entry";
+import { definePluginEntry, type AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   asNonArrayRecord as asParamRecord,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { jsonResult as json } from "o/plugin-sdk/tool-results";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { jsonResult as json } from "aurotrone/plugin-sdk/tool-results";
 import { GOOGLE_MEET_CLI_DESCRIPTOR } from "./src/cli-output-mode.js";
 import {
   InvalidGoogleMeetRequest,
@@ -46,7 +46,7 @@ export default definePluginEntry({
   name: "Google Meet",
   description: "Join Google Meet calls through Chrome or Twilio transports",
   configSchema: googleMeetConfigSchema,
-  register(api: OPluginApi) {
+  register(api: AurotronePluginApi) {
     const config = googleMeetConfigSchema.parse(api.pluginConfig);
     const baseEnsureRuntime = registerMeetingPluginRuntime(api, config, {
       id: "google-meet",
@@ -238,7 +238,7 @@ export default definePluginEntry({
     registerGatewayMethod("googlemeet.testListen", async ({ params, client }) => {
       const trustedParams = keepTrustedToolAgentId(asParamRecord(params), client);
       const runtime = await ensureRuntime();
-      const { readPositiveIntegerParam } = await import("o/plugin-sdk/param-readers");
+      const { readPositiveIntegerParam } = await import("aurotrone/plugin-sdk/param-readers");
       return runtime.testListen({
         url: resolveMeetingInput(config, trustedParams.url),
         transport: normalizeTransport(trustedParams.transport),
@@ -260,7 +260,7 @@ export default definePluginEntry({
           const requesterSessionKey = normalizeOptionalString(toolContext.sessionKey);
           try {
             const { normalizeAgentId, parseAgentSessionKey } =
-              await import("o/plugin-sdk/routing");
+              await import("aurotrone/plugin-sdk/routing");
             const contextAgentId =
               toolContext.agentId ?? parseAgentSessionKey(requesterSessionKey)?.agentId;
             const agentId = contextAgentId ? normalizeAgentId(contextAgentId) : undefined;

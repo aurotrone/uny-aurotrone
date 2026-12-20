@@ -1,4 +1,4 @@
-import type { AssistantMessage, UserMessage } from "o/plugin-sdk/llm";
+import type { AssistantMessage, UserMessage } from "aurotrone/plugin-sdk/llm";
 import { expect, it, vi } from "vitest";
 import {
   IncognitoSessionEndedError,

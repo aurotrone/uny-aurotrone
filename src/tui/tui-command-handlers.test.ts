@@ -44,7 +44,7 @@ function selectorOf(harness: Harness): SelectableOverlay {
 function userMessage(id: string, seq: number, runId: string) {
   return {
     ...textMessage("hello", "user"),
-    __o: { id, seq, idempotencyKey: `${runId}:user` },
+    __aurotrone: { id, seq, idempotencyKey: `${runId}:user` },
   };
 }
 
@@ -250,7 +250,7 @@ describe("tui command handlers", () => {
         pendingRunId: localRunId,
         message: {
           ...textMessage("hello", "user"),
-          __o: { idempotencyKey: `${localRunId}:user` },
+          __aurotrone: { idempotencyKey: `${localRunId}:user` },
         },
       }),
     ]);
@@ -272,7 +272,7 @@ describe("tui command handlers", () => {
       expect.objectContaining({
         pending: true,
         pendingRunId: "accepted-run",
-        message: expect.objectContaining({ __o: { idempotencyKey: `${localRunId}:user` } }),
+        message: expect.objectContaining({ __aurotrone: { idempotencyKey: `${localRunId}:user` } }),
       }),
     ]);
     expect(getPendingSubmitDraft(h.state)).toEqual({ runId: "accepted-run", text: "hello" });
@@ -468,7 +468,7 @@ describe("tui command handlers", () => {
 
   it("returns to Aurotrone with an optional request", async () => {
     const h = createHarness();
-    await h.handleCommand("/o restart gateway");
+    await h.handleCommand("/aurotrone restart gateway");
     expect(h.sendChat).not.toHaveBeenCalled();
     expect(h.addSystem).toHaveBeenCalledWith("returning to Aurotrone with request: restart gateway");
     expect(h.requestExit).toHaveBeenCalledWith({
@@ -830,7 +830,7 @@ describe("tui command handlers", () => {
   it("preserves the canonical transcript when the selected session reset fails", async () => {
     const message = {
       ...textMessage("preserve failed reset", "user"),
-      __o: { id: "before-failed-reset", seq: 1 },
+      __aurotrone: { id: "before-failed-reset", seq: 1 },
     };
     const sessionProjection = createSessionProjection(
       { sessionKey: "agent:main:main", agentId: "main" },

@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import {
   findMatrixAccountEntry,
@@ -10,7 +10,7 @@ import { getMatrixScopedEnvVarNames } from "./env-vars.js";
 
 describe("matrix account selection", () => {
   it("matches the default account against normalized Matrix account keys", () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       channels: {
         matrix: {
           defaultAccount: "Team Ops",
@@ -27,7 +27,7 @@ describe("matrix account selection", () => {
   });
 
   it("finds the raw Matrix account entry by normalized account id", () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       channels: {
         matrix: {
           accounts: {
@@ -53,7 +53,7 @@ describe("matrix account selection", () => {
     "selects accounts for global/scoped tokens %j / %j",
     (globalToken, scopedToken, ids, defaultId) => {
       const keys = getMatrixScopedEnvVarNames("team-ops");
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         channels: {
           matrix: {},
         },
@@ -72,7 +72,7 @@ describe("matrix account selection", () => {
   );
 
   it("discovers default Matrix accounts backed only by global env vars", () => {
-    const cfg: OConfig = {};
+    const cfg: AurotroneConfig = {};
     const env = {
       MATRIX_HOMESERVER: "https://matrix.example.org",
       MATRIX_ACCESS_TOKEN: "default-secret",

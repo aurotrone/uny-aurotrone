@@ -534,7 +534,7 @@ export function SidebarPanel(props: SidebarPanelProps) {
                               <FileSessionMenu attachment={props.fileView?.fileAttachment} />
                             </Show>
                             <Show when={props.fileView?.onReveal}>
-                              <o-tooltip prop:content={t("chat.detailPanel.showInFiles")}>
+                              <aurotrone-tooltip prop:content={t("chat.detailPanel.showInFiles")}>
                                 <button
                                   class="btn btn--sm sidebar-file-view__action"
                                   type="button"
@@ -543,7 +543,7 @@ export function SidebarPanel(props: SidebarPanelProps) {
                                 >
                                   <Icon name="folder" />
                                 </button>
-                              </o-tooltip>
+                              </aurotrone-tooltip>
                             </Show>
                           </div>
                         </div>

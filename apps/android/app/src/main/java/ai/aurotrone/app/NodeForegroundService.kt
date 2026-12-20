@@ -1,7 +1,7 @@
-package ai.o.app
+package ai.aurotrone.app
 
-import ai.o.app.i18n.nativeLocaleChanges
-import ai.o.app.i18n.nativeString
+import ai.aurotrone.app.i18n.nativeLocaleChanges
+import ai.aurotrone.app.i18n.nativeString
 import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
@@ -59,7 +59,7 @@ class NodeForegroundService : Service() {
           } catch (err: CancellationException) {
             throw err
           } catch (err: Throwable) {
-            Log.e("ONodeService", "Failed to restore node runtime", err)
+            Log.e("AurotroneNodeService", "Failed to restore node runtime", err)
             stopSelfResult(startId)
             return@launch
           } ?: return@launch
@@ -249,7 +249,7 @@ class NodeForegroundService : Service() {
     } catch (err: RuntimeException) {
       if (serviceTypes == baseTypes) throw err
       // A sticky background restart cannot acquire while-in-use microphone permission.
-      Log.w("ONodeService", "Wake microphone service type unavailable", err)
+      Log.w("AurotroneNodeService", "Wake microphone service type unavailable", err)
       ServiceCompat.startForeground(this, NOTIFICATION_ID, notification, baseTypes)
       wakeGranted = false
     }
@@ -270,10 +270,10 @@ class NodeForegroundService : Service() {
     private const val CHANNEL_ID = "connection"
     private const val NOTIFICATION_ID = 1
 
-    private const val ACTION_STOP = "ai.o.app.action.STOP"
-    private const val ACTION_RESUME = "ai.o.app.action.RESUME"
-    private const val ACTION_SET_VOICE_CAPTURE_MODE = "ai.o.app.action.SET_VOICE_CAPTURE_MODE"
-    private const val EXTRA_VOICE_CAPTURE_MODE = "ai.o.app.extra.VOICE_CAPTURE_MODE"
+    private const val ACTION_STOP = "ai.aurotrone.app.action.STOP"
+    private const val ACTION_RESUME = "ai.aurotrone.app.action.RESUME"
+    private const val ACTION_SET_VOICE_CAPTURE_MODE = "ai.aurotrone.app.action.SET_VOICE_CAPTURE_MODE"
+    private const val EXTRA_VOICE_CAPTURE_MODE = "ai.aurotrone.app.extra.VOICE_CAPTURE_MODE"
 
     fun start(context: Context) {
       if (!(context.applicationContext as NodeApp).nodeServiceStartAllowed) return

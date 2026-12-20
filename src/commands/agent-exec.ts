@@ -109,7 +109,7 @@ export async function agentExecCommand(
   let runtimePaths: typeof import("../config/paths.js") | undefined;
   let configIo: typeof import("../config/io.js") | undefined;
   let temporaryDatabaseScope:
-    | import("../state/o-state-db-async-lifecycle.js").ODatabaseMaintenanceScope
+    | import("../state/aurotrone-state-db-async-lifecycle.js").AurotroneDatabaseMaintenanceScope
     | undefined;
   let abortSignal = signal;
   let signalBridge:
@@ -125,7 +125,7 @@ export async function agentExecCommand(
     abortSignal = AbortSignal.any([signal, signalBridge.signal]);
     const stateDir = opts.stateDir
       ? await requireDirectory(opts.stateDir, "State directory")
-      : await fs.mkdtemp(path.join(os.tmpdir(), "o-agent-exec-"));
+      : await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-agent-exec-"));
     temporaryStateDir = opts.stateDir ? undefined : stateDir;
     configIo = await import("../config/io.js");
     const previousRuntimeConfigSnapshot = configIo.getRuntimeConfigSnapshot();
@@ -215,9 +215,9 @@ export async function agentExecCommand(
     restoreEnvironment = () => applyProcessEnvKeys(Object.keys(previous), previous);
     runtimePaths.pinRuntimePaths();
     if (temporaryStateDir) {
-      const { createODatabaseMaintenanceScope } =
-        await import("../state/o-state-db-async-lifecycle.js");
-      temporaryDatabaseScope = createODatabaseMaintenanceScope();
+      const { createAurotroneDatabaseMaintenanceScope } =
+        await import("../state/aurotrone-state-db-async-lifecycle.js");
+      temporaryDatabaseScope = createAurotroneDatabaseMaintenanceScope();
     }
     const [{ resolveDatabaseEngineSelection }, { installDatabaseEngineSelection }] =
       await Promise.all([
@@ -360,21 +360,21 @@ export async function agentExecCommand(
     await waitForLocalBackgroundWork(abortSignal);
   }
   if (!cleanupError && temporaryStateDir) {
-    const { closeOAgentDatabasesAsync } =
-      await import("../state/o-agent-db-lifecycle.js");
-    await closeOAgentDatabasesAsync(temporaryStateDir).catch(recordCleanupError);
+    const { closeAurotroneAgentDatabasesAsync } =
+      await import("../state/aurotrone-agent-db-lifecycle.js");
+    await closeAurotroneAgentDatabasesAsync(temporaryStateDir).catch(recordCleanupError);
   }
   if (!cleanupError && temporaryStateDir) {
-    const [{ closeOStateDatabaseByPathAsync }, { resolveOStateSqlitePath }] =
+    const [{ closeAurotroneStateDatabaseByPathAsync }, { resolveAurotroneStateSqlitePath }] =
       await Promise.all([
-        import("../state/o-state-db-cache.js"),
-        import("../state/o-state-db.paths.js"),
+        import("../state/aurotrone-state-db-cache.js"),
+        import("../state/aurotrone-state-db.paths.js"),
       ]);
-    const temporaryStatePath = resolveOStateSqlitePath({
+    const temporaryStatePath = resolveAurotroneStateSqlitePath({
       ...process.env,
       AUROTRONE_STATE_DIR: temporaryStateDir,
     });
-    await closeOStateDatabaseByPathAsync(temporaryStatePath).catch(recordCleanupError);
+    await closeAurotroneStateDatabaseByPathAsync(temporaryStatePath).catch(recordCleanupError);
   }
   if (!cleanupError) {
     await temporaryDatabaseScope?.close().catch(recordCleanupError);

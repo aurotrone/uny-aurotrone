@@ -1,15 +1,15 @@
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import { rejectsClaudeAssistantPrefill } from "o/plugin-sdk/claude-model-runtime";
-import type { ProviderWrapStreamFnContext } from "o/plugin-sdk/plugin-entry";
-import { buildProviderStreamFamilyHooks } from "o/plugin-sdk/provider-stream-family";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import { rejectsClaudeAssistantPrefill } from "aurotrone/plugin-sdk/claude-model-runtime";
+import type { ProviderWrapStreamFnContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { buildProviderStreamFamilyHooks } from "aurotrone/plugin-sdk/provider-stream-family";
 import {
   composeProviderStreamWrappers,
   createPayloadPatchStreamWrapper,
   normalizeOpenAICompatibleReasoningReplay,
   stripTrailingAssistantPrefillMessages,
-} from "o/plugin-sdk/provider-stream-shared";
-import { createSubsystemLogger } from "o/plugin-sdk/runtime-env";
-import { asNonArrayRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-stream-shared";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
+import { asNonArrayRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { OPENROUTER_DEEPSEEK_V4_DEFAULT_THINKING_LEVEL } from "./model-profiles/deepseek-v4.generated.js";
 import { isOpenRouterDeepSeekV4ModelId, resolveOpenRouterModelFamilyId } from "./models.js";
 import {

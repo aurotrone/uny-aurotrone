@@ -95,7 +95,7 @@ describe("AppSidebar catalog terminal ownership", () => {
     await sidebar.updateComplete;
     row(sidebar)!.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
     await sidebar.updateComplete;
-    const menu = sidebar.querySelector("o-catalog-session-menu") as HTMLElement & {
+    const menu = sidebar.querySelector("aurotrone-catalog-session-menu") as HTMLElement & {
       onAction: (action: "viewer" | "terminal") => void;
       updateComplete: Promise<boolean>;
     };
@@ -153,7 +153,7 @@ async function selectCatalogDelete(
   );
   await vi.advanceTimersByTimeAsync(0);
   const item = sidebar.querySelector<HTMLButtonElement>(
-    'o-catalog-session-menu [data-value="delete"]',
+    'aurotrone-catalog-session-menu [data-value="delete"]',
   );
   item!.click();
   return waitForConfirmDialogActions();
@@ -305,7 +305,7 @@ describe("AppSidebar catalog deletion", () => {
   it("restores a failed delete without bringing back another deleted row", async () => {
     const shell = document.body.appendChild(document.createElement("div"));
     shell.className = "shell";
-    const toast = shell.appendChild(document.createElement("o-toast-host"));
+    const toast = shell.appendChild(document.createElement("aurotrone-toast-host"));
     await toast.updateComplete;
     try {
       const result = catalogList([

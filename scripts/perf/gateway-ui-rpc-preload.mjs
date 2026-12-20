@@ -77,17 +77,17 @@ function installObserver() {
     "reusedRowCount",
   ];
   for (const source of [
-    "o.gateway.rpc",
-    "o.worker.task",
-    "o.session.list",
-    "o.gateway.request.stages",
+    "aurotrone.gateway.rpc",
+    "aurotrone.worker.task",
+    "aurotrone.session.list",
+    "aurotrone.gateway.request.stages",
   ]) {
     channel(source).subscribe((raw) => {
       if (!active || !raw || typeof raw !== "object") {
         return;
       }
       const rpc = active.rpc;
-      if (source === "o.gateway.rpc" && rpc && raw.method === rpc.method) {
+      if (source === "aurotrone.gateway.rpc" && rpc && raw.method === rpc.method) {
         if (raw.phase === "received" && ++rpc.receivedCount === 1) {
           rpc.processStart = process.cpuUsage();
           rpc.threadStart = process.threadCpuUsage();

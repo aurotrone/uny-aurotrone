@@ -2,8 +2,8 @@ import type { PathLike } from "node:fs";
 import type * as FsPromises from "node:fs/promises";
 import { access, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import * as processRuntime from "o/plugin-sdk/process-runtime";
-import { withTempDir } from "o/plugin-sdk/test-env";
+import * as processRuntime from "aurotrone/plugin-sdk/process-runtime";
+import { withTempDir } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { commandResult } from "../../../test-support/command-result.test-support.js";
 import { probeCodexAppServerHandshake } from "./installed-probe.js";
@@ -60,7 +60,7 @@ it.each([portablePlatform, ...(originalPlatform === "win32" ? [] : ["darwin"])])
   "isolates environment and system-configured SQLite state during the %s handshake",
   async (platform) => {
     setPlatform(platform);
-    await withTempDir("o-installed-probe-", async (root) => {
+    await withTempDir("aurotrone-installed-probe-", async (root) => {
       const existingHome = path.join(root, "existing-codex-state");
       const observedPath = path.join(root, "observed.json");
       const command = path.join(root, "codex-fixture.cjs");

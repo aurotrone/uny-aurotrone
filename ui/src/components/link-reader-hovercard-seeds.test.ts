@@ -13,7 +13,7 @@ customElements.define(TAG, class extends LinkReaderHovercardProvider {});
 const PR_HREF = "https://github.com/aurotrone/aurotrone/pull/99815";
 const seed: ControlUiLinkReaderPreview = {
   url: PR_HREF,
-  subtitle: "o/o #99815",
+  subtitle: "aurotrone/aurotrone #99815",
   title: "Make Activity easier to scan",
   badge: { label: "Merged", tone: "accent" },
   metadata: [

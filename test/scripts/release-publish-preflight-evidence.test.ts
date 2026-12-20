@@ -25,7 +25,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const sourceTemplates = useAutoCleanupTempDirTracker(afterAll);
 let sourceTemplate: { source: string; targetSha: string } | undefined;
 const version = "2026.9.5";
-const repo = "o/o";
+const repo = "aurotrone/aurotrone";
 const api = (endpoint: string) => ["api", `repos/${repo}/${endpoint}`, "--method", "GET"];
 const sha256 = (bytes: string | Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 
@@ -300,7 +300,7 @@ function coreEvidenceFixture(sdkEntry?: string) {
     };
   });
   const rootBytes = Buffer.from(candidate.npmBytes);
-  writeArtifact("o.tgz", rootBytes);
+  writeArtifact("aurotrone.tgz", rootBytes);
   writeArtifact(
     "core-packages-SHA256SUMS",
     corePackages.map((entry) => `${entry.tarballSha256}  ${entry.tarballName}\n`).join(""),
@@ -312,7 +312,7 @@ function coreEvidenceFixture(sdkEntry?: string) {
     releaseSha: targetSha,
     packageVersion: version,
     npmDistTag: "latest",
-    tarballName: "o.tgz",
+    tarballName: "aurotrone.tgz",
     tarballSha256: sha256(rootBytes),
     corePackageTarballs: corePackages,
     dependencyTarballs: [corePackages[0]],
@@ -365,7 +365,7 @@ function coreEvidenceFixture(sdkEntry?: string) {
         id: index + 90,
         name:
           index === 0
-            ? "o-npm-preflight-v" + version
+            ? "aurotrone-npm-preflight-v" + version
             : `plugin-sdk-api-release-diff-${candidate.runId}-1`,
         expired: false,
         size_in_bytes: bytes.length,
@@ -392,7 +392,7 @@ function coreEvidenceFixture(sdkEntry?: string) {
         total_count: downloadedArtifacts.length,
       });
     }
-    if (args[1] === "repos/o/o/actions/artifacts/90") {
+    if (args[1] === "repos/aurotrone/aurotrone/actions/artifacts/90") {
       return JSON.stringify(candidate.npmArtifact);
     }
     return candidate.runGh(args);
@@ -405,7 +405,7 @@ function coreEvidenceFixture(sdkEntry?: string) {
     verify: () =>
       validatePublishPreflightNpm(
         {
-          repo: "o/o",
+          repo: "aurotrone/aurotrone",
           tag: `v${version}`,
           targetSha,
           toolingSha: candidate.p,
@@ -474,7 +474,7 @@ describe("publish preflight immutable npm evidence", () => {
       fixture.manifest.tarballName = "changed.tgz";
     }
     if (mode === "changed reused root bytes") {
-      fixture.writeArtifact("o.tgz", "changed root bytes");
+      fixture.writeArtifact("aurotrone.tgz", "changed root bytes");
     }
     await expect(fixture.verify()).rejects.toThrow(message);
   });
@@ -501,7 +501,7 @@ describe("publish preflight immutable npm evidence", () => {
               tarball:
                 mode === "foreign origin"
                   ? "https://example.invalid/package.tgz"
-                  : `https://registry.npmjs.org/o/-/o-${version}.tgz`,
+                  : `https://registry.npmjs.org/aurotrone/-/aurotrone-${version}.tgz`,
             },
           },
         },
@@ -575,7 +575,7 @@ else {
       );
       vi.stubEnv("PATH", `${bin}${delimiter}${process.env.PATH ?? ""}`);
       vi.stubEnv("AUROTRONE_GH_BIN", "");
-      const client = createPublishPreflightEvidenceClient("o/o");
+      const client = createPublishPreflightEvidenceClient("aurotrone/aurotrone");
       expect(client.loadManifest("123", 1)?.manifest).toEqual(manifests[0]);
       writeFileSync(join(directory, "90.zip"), "changed after the authenticated read");
       expect(client.loadManifest("123", 1)?.manifest).toEqual(manifests[0]);

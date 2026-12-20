@@ -1,9 +1,9 @@
 import { createHash, randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { PluginRuntime } from "o/plugin-sdk/core";
-import { createRuntimeConfigReader } from "o/plugin-sdk/runtime-config-snapshot";
-import { resolveSecretInputString } from "o/plugin-sdk/secret-input";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
+import { createRuntimeConfigReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { resolveSecretInputString } from "aurotrone/plugin-sdk/secret-input";
 import { resolveXAccount } from "./accounts.js";
 import { createXApiClient, type XApiClient, type XTokenState } from "./api.js";
 import { getXRuntime } from "./runtime.js";
@@ -22,7 +22,7 @@ export function getXTokenState(accountId: string): XTokenState {
   return clients.get(getXRuntime())?.get(accountId)?.tokenState ?? "idle";
 }
 
-export async function getXApi(accountId: string, cfg: OConfig): Promise<XApiClient> {
+export async function getXApi(accountId: string, cfg: AurotroneConfig): Promise<XApiClient> {
   const runtime = getXRuntime();
   const account = resolveXAccount(cfg, accountId);
   if (!account.enabled || !account.configured) {

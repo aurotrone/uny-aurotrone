@@ -2,7 +2,7 @@ import {
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "o/plugin-sdk/channel-test-helpers";
+} from "aurotrone/plugin-sdk/channel-test-helpers";
 import { afterEach, assert, beforeEach, describe, expect, it } from "vitest";
 import { slackSetupPlugin } from "./channel.setup.js";
 import {

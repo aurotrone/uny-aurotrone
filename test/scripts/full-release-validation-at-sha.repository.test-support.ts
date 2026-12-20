@@ -60,7 +60,7 @@ function createDispatchRepository(root: string, options: DispatchRepositoryOptio
   mkdirSync(checkout);
   execFileSync("git", ["init", "--bare", origin], { stdio: "ignore" });
   execFileSync("git", ["init", "-b", "main"], { cwd: checkout, stdio: "ignore" });
-  runGit(checkout, ["config", "user.email", "release-test@o.invalid"]);
+  runGit(checkout, ["config", "user.email", "release-test@aurotrone.invalid"]);
   runGit(checkout, ["config", "user.name", "Aurotrone Release Test"]);
   write("package.json", '{"version":"2026.7.9"}\n');
   write("CHANGELOG.md", "## 2026.8.1\n\nRelease notes for the selected candidate.\n");
@@ -100,7 +100,7 @@ console.log(JSON.stringify({ valid: true, current: { runId: "123" }, root: { run
   write(workflowPath, options.workflowSource ?? CURRENT_WORKFLOW_SOURCE);
   write("package.json", '{"version":"2026.8.1"}\n');
   write(
-    "apps/macos/Sources/O/Resources/Info.plist",
+    "apps/macos/Sources/Aurotrone/Resources/Info.plist",
     "<key>CFBundleShortVersionString</key><string>2026.8.1</string>\n" +
       "<key>CFBundleVersion</key><string>2026080100</string>\n",
   );
@@ -120,7 +120,7 @@ console.log(JSON.stringify({ valid: true, current: { runId: "123" }, root: { run
     write("config/test-mock-exports-baseline.txt", "# No grandfathered factories.\n");
     writePackage("packages/ai/package.json", "@aurotrone/ai", {});
     for (const path of [
-      ".github/workflows/o-release-prepare.yml",
+      ".github/workflows/aurotrone-release-prepare.yml",
       "scripts/lib/full-release-publication-inputs.mjs",
       "scripts/lib/release-qualification-coverage.json",
       "scripts/lib/upgrade-survivor-scenarios.json",
@@ -193,7 +193,7 @@ export function prepareDispatchRepository(root: string, options: DispatchReposit
   let template = dispatchRepositoryTemplates.get(key);
   if (!template) {
     template = createDispatchRepository(
-      repositoryTemplateDirs.make("o-release-dispatch-template-"),
+      repositoryTemplateDirs.make("aurotrone-release-dispatch-template-"),
       options,
     );
     runGit(template.origin, ["repack", "-ad"]);

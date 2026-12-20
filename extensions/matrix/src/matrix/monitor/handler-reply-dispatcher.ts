@@ -3,7 +3,7 @@ import {
   createChannelPartialDeliveryError,
   isChannelPartialDeliveryError,
   type ChannelInboundTurnPlan,
-} from "o/plugin-sdk/channel-inbound";
+} from "aurotrone/plugin-sdk/channel-inbound";
 import {
   createChannelDeliveryAccumulator,
   createPreviewMessageReceipt,
@@ -11,20 +11,20 @@ import {
   createTypingCallbacks,
   type MessageReceipt,
   type LivePreviewDeliveryResult,
-} from "o/plugin-sdk/channel-outbound";
-import { resolveOutboundMediaAccessForConfig } from "o/plugin-sdk/outbound-media";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import { resolveOutboundMediaAccessForConfig } from "aurotrone/plugin-sdk/outbound-media";
 import {
   buildTtsSupplementMediaPayload,
   getReplyPayloadTtsSupplement,
   resolveSendableOutboundReplyParts,
-} from "o/plugin-sdk/reply-payload";
-import type { ReplyPayload } from "o/plugin-sdk/reply-runtime";
-import type { RuntimeEnv } from "o/plugin-sdk/runtime";
+} from "aurotrone/plugin-sdk/reply-payload";
+import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { stripReasoningTagsFromText } from "o/plugin-sdk/text-chunking";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { stripReasoningTagsFromText } from "aurotrone/plugin-sdk/text-chunking";
 import { resolveMatrixExtraContent } from "../../outbound.js";
 import { getMatrixRuntime } from "../../runtime.js";
 import type { CoreConfig, MatrixStreamingMode, ReplyToMode } from "../../types.js";
@@ -98,7 +98,7 @@ export function createMatrixReplyDispatcher(config: {
   cfg: CoreConfig;
   prefixOptions: Omit<ReturnType<typeof createReplyPrefixOptions>, "onModelSelected">;
   humanDelay: ReturnType<
-    typeof import("o/plugin-sdk/agent-runtime").resolveHumanDelayConfig
+    typeof import("aurotrone/plugin-sdk/agent-runtime").resolveHumanDelayConfig
   >;
   typingCallbacks: ReturnType<typeof createTypingCallbacks>;
   streaming: MatrixStreamingMode;

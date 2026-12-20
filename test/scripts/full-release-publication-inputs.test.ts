@@ -6,8 +6,8 @@ import {
 } from "../../scripts/lib/full-release-publication-inputs.mjs";
 
 const baselines = {
-  upgradeBaseline: "o@2026.8.3",
-  upgradeSurvivorBaselines: ["o@2026.8.2", "o@2026.8.3"],
+  upgradeBaseline: "aurotrone@2026.8.3",
+  upgradeSurvivorBaselines: ["aurotrone@2026.8.2", "aurotrone@2026.8.3"],
 };
 
 describe("publication dispatch frozen lane inputs", () => {
@@ -33,8 +33,8 @@ describe("publication dispatch frozen lane inputs", () => {
         ADMISSION_TOOLING_ROOT: "/harness",
         ADMISSION_TOOLING_SHA: "a".repeat(40),
         ADMISSION_WORKFLOW_REF:
-          "o/o/.github/workflows/full-release-validation.yml@refs/heads/main",
-        GITHUB_REPOSITORY: "o/o",
+          "aurotrone/aurotrone/.github/workflows/full-release-validation.yml@refs/heads/main",
+        GITHUB_REPOSITORY: "aurotrone/aurotrone",
         GITHUB_RUN_ID: "123",
         GITHUB_RUN_ATTEMPT: "1",
       });
@@ -63,9 +63,9 @@ describe("publication dispatch frozen lane inputs", () => {
   });
 
   it.each([
-    { ...baselines, upgradeBaseline: "o@latest" },
+    { ...baselines, upgradeBaseline: "aurotrone@latest" },
     { ...baselines, upgradeSurvivorBaselines: [] },
-    { ...baselines, upgradeSurvivorBaselines: ["o@2026.8.3", "o@2026.8.3"] },
+    { ...baselines, upgradeSurvivorBaselines: ["aurotrone@2026.8.3", "aurotrone@2026.8.3"] },
     { ...baselines, unexpected: true },
   ])("rejects unbound or ambiguous baseline tuples", (value) => {
     expect(() =>

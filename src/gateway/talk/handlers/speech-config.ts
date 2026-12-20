@@ -5,7 +5,7 @@ import {
 } from "@aurotrone/normalization-core/string-coerce";
 import { resolveActiveTalkProviderConfig } from "../../../config/talk.js";
 import type { TalkProviderConfig } from "../../../config/types.gateway.js";
-import type { OConfig, TtsConfig, TtsProviderConfigMap } from "../../../config/types.js";
+import type { AurotroneConfig, TtsConfig, TtsProviderConfigMap } from "../../../config/types.js";
 import type { SpeechProviderPlugin } from "../../../plugins/types.js";
 import { assertSecretOwnerAvailable } from "../../../secrets/runtime-degraded-state.js";
 import { canonicalizeSpeechProviderId, getSpeechProvider } from "../../../tts/provider-registry.js";
@@ -94,9 +94,9 @@ export function resolveTalkSpeechProviderConfig(
 }
 
 export function buildTalkTtsConfig(
-  config: OConfig,
+  config: AurotroneConfig,
 ):
-  | { cfg: OConfig; provider: string; providerConfig: TalkProviderConfig }
+  | { cfg: AurotroneConfig; provider: string; providerConfig: TalkProviderConfig }
   | { error: string; reason: TalkSpeakReason } {
   const resolved = resolveActiveTalkProviderConfig(config.talk);
   const provider = canonicalizeSpeechProviderId(resolved?.provider, config);

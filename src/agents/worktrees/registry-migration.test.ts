@@ -11,9 +11,9 @@ import {
 } from "../../infra/runtime-worker-url.js";
 import { StateSchemaMutationConflictError } from "../../infra/state-database-maintenance.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { worktreeRegistryPublication } from "./registry-publication.js";
 import {
   discardLegacyRegistryWorktrees,
@@ -21,16 +21,16 @@ import {
 } from "./registry.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-afterEach(() => closeOStateDatabaseAsync());
+afterEach(() => closeAurotroneStateDatabaseAsync());
 
 function migrationFixture() {
-  const root = tempDirs.make("o-worktree-migration-owner-");
+  const root = tempDirs.make("aurotrone-worktree-migration-owner-");
   const env = {
     ...process.env,
     AUROTRONE_STATE_DIR: root,
     AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
   };
-  const { db } = openOStateDatabase({ env });
+  const { db } = openAurotroneStateDatabase({ env });
   const insert = db.prepare(`
     INSERT INTO worktrees (
       id, repo_fingerprint, repo_root, path, branch, base_ref,
@@ -42,7 +42,7 @@ function migrationFixture() {
       id,
       path.join(root, "repo"),
       path.join(root, id),
-      `o/${id}`,
+      `aurotrone/${id}`,
       id === "legacy" ? null : "[]",
     );
   }

@@ -1,12 +1,12 @@
-import { streamSimple, type SimpleStreamOptions, type Model } from "o/plugin-sdk/llm";
-import type { ProviderWrapStreamFnContext } from "o/plugin-sdk/plugin-entry";
-import { buildProviderStreamFamilyHooks } from "o/plugin-sdk/provider-stream-family";
+import { streamSimple, type SimpleStreamOptions, type Model } from "aurotrone/plugin-sdk/llm";
+import type { ProviderWrapStreamFnContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { buildProviderStreamFamilyHooks } from "aurotrone/plugin-sdk/provider-stream-family";
 import {
   createOpenAIHostedWebSearchWrapper,
   mergeTransportHeaders,
   wrapProviderPayloadHook,
-} from "o/plugin-sdk/provider-stream-shared";
-import { asOptionalRecord, normalizeFastMode } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-stream-shared";
+import { asOptionalRecord, normalizeFastMode } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { classifyOpenAIBaseUrl } from "./base-url.js";
 import { resolveNativeWebSearch } from "./native-web-search-policy.js";
 import { resolveOpenAIServiceTierPolicy } from "./service-tier-policy.js";

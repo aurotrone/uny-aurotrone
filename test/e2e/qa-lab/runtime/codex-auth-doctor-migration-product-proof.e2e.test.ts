@@ -1,10 +1,10 @@
 import fs from "node:fs/promises";
 import { afterEach, describe, expect, it } from "vitest";
-import { closeOAgentDatabasesForTest } from "../../../../src/state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../../../../src/state/aurotrone-agent-db.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../../helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../../helpers/aurotrone-test-instance.js";
 import {
   type CodexAuthMigrationShape,
   runCodexAuthDoctorMigrationProof,
@@ -26,10 +26,10 @@ const cells: MigrationCell[] = [
   },
 ];
 
-let instance: OTestInstance | undefined;
+let instance: AurotroneTestInstance | undefined;
 
 afterEach(async () => {
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
   await instance?.cleanup();
   instance = undefined;
 });
@@ -39,7 +39,7 @@ describe("Codex doctor migration product proof", () => {
     "repairs the $name legacy store into canonical per-agent SQLite",
     { timeout: 180_000 },
     async ({ name, shape }) => {
-      instance = await createOTestInstance({
+      instance = await createAurotroneTestInstance({
         name: `qa-codex-doctor-${name}`,
       });
 

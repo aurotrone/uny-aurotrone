@@ -165,7 +165,7 @@ export async function openSessionMenuSubmenu(page: Page, name: string): Promise<
 }
 
 export async function submitInputDialog(page: Page, value: string): Promise<void> {
-  const field = page.locator("o-modal-dialog input");
+  const field = page.locator("aurotrone-modal-dialog input");
   await field.waitFor({ state: "visible" });
   await field.fill(value);
   await field.press("Enter");

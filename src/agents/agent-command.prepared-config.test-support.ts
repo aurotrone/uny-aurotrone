@@ -1,5 +1,5 @@
 import { expect, it, vi, type Mock } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
 import { resolveAgentRuntimeConfig } from "./agent-runtime-config.js";
 import * as agentScope from "./agent-scope.js";
@@ -7,8 +7,8 @@ import type { prepareAgentCommandExecution } from "./command/prepare.js";
 
 export function registerAgentCommandPreparedConfigCases(params: {
   prepare: typeof prepareAgentCommandExecution;
-  getConfig: () => OConfig;
-  setAmbientConfig: (config: OConfig) => void;
+  getConfig: () => AurotroneConfig;
+  setAmbientConfig: (config: AurotroneConfig) => void;
   getMetadataSnapshot: () => PluginMetadataSnapshot;
   metadataLookups: { skillCommands: Mock; resolution: Mock };
 }) {

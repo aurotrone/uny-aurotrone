@@ -1,4 +1,4 @@
-import { PlatformMessageNotDispatchedError } from "o/plugin-sdk/error-runtime";
+import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { XBudgetExceededError } from "./spend.js";
 import { createXTestApi as createXApiClient, type XFetch } from "./test-support/api-client.js";

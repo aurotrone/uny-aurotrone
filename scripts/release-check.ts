@@ -41,11 +41,11 @@ import {
   collectInstalledPackageErrors,
   normalizeInstalledBinaryVersion,
   resolvePublishedInstallSourceVerification,
-} from "./o-npm-postpublish-verify.ts";
-import { assertPreparedOAiDependency } from "./o-npm-prepublish-verify.ts";
-import { parseNpmPackJsonOutput, type NpmPackResult } from "./o-npm-release-check.ts";
-import type * as OPrepack from "./o-prepack.ts";
-import type * as OPackage from "./package-o-for-docker.mts";
+} from "./aurotrone-npm-postpublish-verify.ts";
+import { assertPreparedAurotroneAiDependency } from "./aurotrone-npm-prepublish-verify.ts";
+import { parseNpmPackJsonOutput, type NpmPackResult } from "./aurotrone-npm-release-check.ts";
+import type * as AurotronePrepack from "./aurotrone-prepack.ts";
+import type * as AurotronePackage from "./package-aurotrone-for-docker.mts";
 import { resolvePnpmRunner } from "./pnpm-runner.mts";
 import { sparkleBuildFloorsFromShortVersion, type SparkleBuildFloors } from "./sparkle-build.ts";
 import { buildCmdExeCommandLine, resolveWindowsCmdExePath } from "./windows-cmd-helpers.mjs";
@@ -87,15 +87,15 @@ const SAFE_UNIX_SMOKE_PATH = "/usr/bin:/bin";
 const DEFAULT_RELEASE_CHECK_COMMAND_TIMEOUT_MS = 5 * 60 * 1000;
 const DEFAULT_RELEASE_CHECK_COMMAND_MAX_BUFFER_BYTES = 100 * 1024 * 1024;
 const PACKAGE_TARBALL_VERIFIER_PATH = fileURLToPath(
-  new URL("./check-o-package-tarball.mjs", import.meta.url),
+  new URL("./check-aurotrone-package-tarball.mjs", import.meta.url),
 );
 export const MAX_CRITICAL_PLUGIN_SDK_ENTRYPOINT_BYTES = 2 * 1024 * 1024;
 const CRITICAL_PLUGIN_SDK_SIZE_CHECK_SPECIFIERS = [
-  "o/plugin-sdk/core",
-  "o/plugin-sdk/provider-entry",
-  "o/plugin-sdk/runtime",
+  "aurotrone/plugin-sdk/core",
+  "aurotrone/plugin-sdk/provider-entry",
+  "aurotrone/plugin-sdk/runtime",
 ] as const;
-const CRITICAL_PLUGIN_SDK_IMPORT_SMOKE_SPECIFIERS = ["o/plugin-sdk/core"] as const;
+const CRITICAL_PLUGIN_SDK_IMPORT_SMOKE_SPECIFIERS = ["aurotrone/plugin-sdk/core"] as const;
 export const PACKED_CLI_SMOKE_COMMANDS = [
   ["--help"],
   ["onboard", "--help"],
@@ -308,20 +308,20 @@ async function packRootPackage(packDestination: string): Promise<string> {
   // Supplied-tarball tooling must not load the source packer's lifecycle or signal handlers.
   const { collectPreparedPrepackErrorsFromDisk, resolvePrepackAllowUnreleasedChangelog } =
     (await importToolingTypeScript(
-      new URL("./o-prepack.ts", import.meta.url).href,
+      new URL("./aurotrone-prepack.ts", import.meta.url).href,
       import.meta.url,
-    )) as typeof OPrepack;
+    )) as typeof AurotronePrepack;
   const errors = collectPreparedPrepackErrorsFromDisk();
   if (errors.length > 0) {
     throw new Error(
       `release-check: prepared artifact validation failed:\n- ${errors.join("\n- ")}`,
     );
   }
-  const { packOPackageForDocker } = (await importToolingTypeScript(
-    new URL("./package-o-for-docker.mts", import.meta.url).href,
+  const { packAurotronePackageForDocker } = (await importToolingTypeScript(
+    new URL("./package-aurotrone-for-docker.mts", import.meta.url).href,
     import.meta.url,
-  )) as typeof OPackage;
-  return await packOPackageForDocker(process.cwd(), packDestination, {
+  )) as typeof AurotronePackage;
+  return await packAurotronePackageForDocker(process.cwd(), packDestination, {
     allowUnreleasedChangelog: resolvePrepackAllowUnreleasedChangelog(),
   });
 }
@@ -415,13 +415,13 @@ function rootPackageRequiresLocalAiTarball(): boolean {
 
 function localPackageNameForTarball(tarballPath: string): string | undefined {
   const filename = basename(tarballPath);
-  if (/^o-ai(?:-.+)?\.tgz$/.test(filename)) {
+  if (/^aurotrone-ai(?:-.+)?\.tgz$/.test(filename)) {
     return "@aurotrone/ai";
   }
-  if (/^o-gateway-protocol(?:-.+)?\.tgz$/.test(filename)) {
+  if (/^aurotrone-gateway-protocol(?:-.+)?\.tgz$/.test(filename)) {
     return "@aurotrone/gateway-protocol";
   }
-  if (/^o-gateway-client(?:-.+)?\.tgz$/.test(filename)) {
+  if (/^aurotrone-gateway-client(?:-.+)?\.tgz$/.test(filename)) {
     return "@aurotrone/gateway-client";
   }
   return undefined;
@@ -526,7 +526,7 @@ export function resolvePackedInstalledBinaryPath(
     prefixDir,
     "node_modules",
     ".bin",
-    platform === "win32" ? "o.cmd" : "aurotrone",
+    platform === "win32" ? "aurotrone.cmd" : "aurotrone",
   );
 }
 
@@ -679,7 +679,7 @@ export function createPackedPluginSdkTypescriptSmokeProject(params: {
     join(params.consumerDir, "package.json"),
     `${JSON.stringify(
       {
-        name: "o-plugin-sdk-type-smoke",
+        name: "aurotrone-plugin-sdk-type-smoke",
         private: true,
         type: "module",
         dependencies,
@@ -832,7 +832,7 @@ function runPackedBundledPluginActivationSmoke(packageRoot: string, tmpRoot: str
   runReleaseCheckCommand(
     {
       command: process.execPath,
-      args: [join(packageRoot, "o.mjs"), ...PACKED_BUNDLED_RUNTIME_DEPS_REPAIR_ARGS],
+      args: [join(packageRoot, "aurotrone.mjs"), ...PACKED_BUNDLED_RUNTIME_DEPS_REPAIR_ARGS],
     },
     {
       cwd: packageRoot,
@@ -841,7 +841,7 @@ function runPackedBundledPluginActivationSmoke(packageRoot: string, tmpRoot: str
     },
   );
   runReleaseCheckCommand(
-    { command: process.execPath, args: [join(packageRoot, "o.mjs"), "plugins", "doctor"] },
+    { command: process.execPath, args: [join(packageRoot, "aurotrone.mjs"), "plugins", "doctor"] },
     {
       cwd: packageRoot,
       stdio: "inherit",
@@ -884,7 +884,7 @@ function runPackedCliSmoke(params: {
 }
 
 function runPackedBundledChannelEntrySmoke(tarballPath: string, packedRoot: string): void {
-  const tmpRoot = mkdtempSync(join(tmpdir(), "o-release-pack-smoke-"));
+  const tmpRoot = mkdtempSync(join(tmpdir(), "aurotrone-release-pack-smoke-"));
   try {
     const expectedVersion = (
       JSON.parse(readFileSync(resolve("package.json"), "utf8")) as {
@@ -903,7 +903,7 @@ function runPackedBundledChannelEntrySmoke(tarballPath: string, packedRoot: stri
       (localPackageTarball) => localPackageNameForTarball(localPackageTarball) === "@aurotrone/ai",
     );
     if (aiTarball) {
-      assertPreparedOAiDependency({
+      assertPreparedAurotroneAiDependency({
         aiManifest: JSON.parse(
           execFileSync("tar", ["-xOf", aiTarball, "package/package.json"], {
             encoding: "utf8",
@@ -953,7 +953,7 @@ function runPackedBundledChannelEntrySmoke(tarballPath: string, packedRoot: stri
     runReleaseCheckCommand(
       {
         command: process.execPath,
-        args: [join(packageRoot, "o.mjs"), ...PACKED_COMPLETION_SMOKE_ARGS],
+        args: [join(packageRoot, "aurotrone.mjs"), ...PACKED_COMPLETION_SMOKE_ARGS],
       },
       {
         cwd: packageRoot,
@@ -1094,7 +1094,7 @@ export function collectAppcastSparkleVersionErrors(xml: string): string[] {
   return errors;
 }
 
-// Critical functions that channel extension plugins import from o/plugin-sdk.
+// Critical functions that channel extension plugins import from aurotrone/plugin-sdk.
 // If any are missing from the compiled output, plugins crash at runtime (#27569).
 const requiredPluginSdkExports = [
   "isDangerousNameMatchingEnabled",
@@ -1172,7 +1172,7 @@ export function collectCriticalPluginSdkEntrypointSizeFindings(rootDir = process
   const errors: string[] = [];
   const violations: { file: string; title: string; message: string }[] = [];
   for (const specifier of CRITICAL_PLUGIN_SDK_SIZE_CHECK_SPECIFIERS) {
-    const subpath = specifier.slice("o/plugin-sdk/".length);
+    const subpath = specifier.slice("aurotrone/plugin-sdk/".length);
     const relativePath = `dist/plugin-sdk/${subpath}.js`;
     const filePath = resolve(rootDir, relativePath);
     if (!existsSync(filePath)) {
@@ -1220,7 +1220,7 @@ async function main() {
   );
   checkValidationErrors("skill shell script permission", collectSkillShellScriptExecutableErrors());
   checkBundledExtensionMetadata();
-  const temporaryDir = mkdtempSync(join(tmpdir(), "o-release-check-"));
+  const temporaryDir = mkdtempSync(join(tmpdir(), "aurotrone-release-check-"));
   try {
     const tarballPath = values.tarball
       ? resolve(values.tarball)

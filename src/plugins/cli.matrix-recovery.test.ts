@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { OCommand } from "../cli/program/o-command.js";
+import { AurotroneCommand } from "../cli/program/aurotrone-command.js";
 import { clearRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import {
   readDeferredPluginMigrations,
@@ -89,7 +89,7 @@ it("keeps explicit Matrix recovery reachable while a required migration is pendi
   ]);
 
   const session = createPluginCliLoadSession();
-  const program = new OCommand("aurotrone").exitOverride();
+  const program = new AurotroneCommand("aurotrone").exitOverride();
   program.command("doctor");
   program.configureOutput({ writeErr() {} });
   const output = vi.spyOn(console, "log").mockImplementation(() => {});

@@ -43,7 +43,7 @@ export function captureCliMcpStartup(
   ) {
     return undefined;
   }
-  const names = new Set(report.tools.entries.map(({ name }) => `mcp__o__${name}`));
+  const names = new Set(report.tools.entries.map(({ name }) => `mcp__aurotrone__${name}`));
   if (
     !tools.length ||
     tools.length !== names.size ||
@@ -114,7 +114,7 @@ export function readCliMcpReplay(
     cliMcpCatalogDigest(getCliSessionBinding(entry, backend)?.sessionId, report) === stamp.digest
     ? {
         cliMcpStartup: stamp,
-        cliToolAvailability: { native: [], Aurotrone: stamp.toolsAllow },
+        cliToolAvailability: { native: [], openAuro: stamp.toolsAllow },
       }
     : undefined;
 }

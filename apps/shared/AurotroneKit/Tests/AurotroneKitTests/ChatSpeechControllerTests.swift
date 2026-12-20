@@ -1,14 +1,14 @@
 import Foundation
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @MainActor
 private final class GatedClipPlayer: ChatSpeechClipPlaying {
-    var playedClips: [OChatSpeechClip] = []
+    var playedClips: [AurotroneChatSpeechClip] = []
     var stopCount = 0
     private var pending: CheckedContinuation<Bool, Never>?
 
-    func play(clip: OChatSpeechClip) async -> Bool {
+    func play(clip: AurotroneChatSpeechClip) async -> Bool {
         self.playedClips.append(clip)
         return await withCheckedContinuation { continuation in
             self.pending = continuation
@@ -41,7 +41,7 @@ private final class RecordingLocalSpeaker: ChatSpeechLocalSpeaking {
 
 @MainActor
 private struct SpeechHarness {
-    let controller: OChatSpeechController
+    let controller: AurotroneChatSpeechController
     let clipPlayer: GatedClipPlayer
     let localSpeaker: RecordingLocalSpeaker
     let creations: CreationCounts
@@ -52,14 +52,14 @@ private struct SpeechHarness {
         var local = 0
     }
 
-    init(synthesize: @escaping OChatSpeechSynthesis) {
+    init(synthesize: @escaping AurotroneChatSpeechSynthesis) {
         let clipPlayer = GatedClipPlayer()
         let localSpeaker = RecordingLocalSpeaker()
         self.clipPlayer = clipPlayer
         self.localSpeaker = localSpeaker
         let creations = CreationCounts()
         self.creations = creations
-        self.controller = OChatSpeechController(
+        self.controller = AurotroneChatSpeechController(
             synthesize: synthesize,
             makeClipPlayer: {
                 creations.clips += 1
@@ -77,8 +77,8 @@ private struct SpeechHarness {
 /// through an unstructured task, so tests must yield to it.
 @MainActor
 private func waitForPhase(
-    _ controller: OChatSpeechController,
-    _ expected: OChatSpeechController.Phase) async -> Bool
+    _ controller: AurotroneChatSpeechController,
+    _ expected: AurotroneChatSpeechController.Phase) async -> Bool
 {
     for _ in 0..<200 {
         if controller.phase == expected { return true }
@@ -88,10 +88,10 @@ private func waitForPhase(
 }
 
 @MainActor
-@Suite("OChatSpeechController")
+@Suite("AurotroneChatSpeechController")
 struct ChatSpeechControllerTests {
     @Test func `construction, stop and refused starts do not request either playback backend`() {
-        let harness = SpeechHarness { _ in OChatSpeechClip(data: Data([1])) }
+        let harness = SpeechHarness { _ in AurotroneChatSpeechClip(data: Data([1])) }
         #expect(harness.creations.clips == 0)
         #expect(harness.creations.local == 0)
         harness.controller.stop()
@@ -104,7 +104,7 @@ struct ChatSpeechControllerTests {
     }
 
     @Test func `plays gateway clip and returns to idle`() async {
-        let clip = OChatSpeechClip(
+        let clip = AurotroneChatSpeechClip(
             data: Data([9, 9, 9]),
             outputFormat: "mp3",
             mimeType: "audio/mpeg",
@@ -138,7 +138,7 @@ struct ChatSpeechControllerTests {
     }
 
     @Test func `falls back to local speech when clip is unplayable`() async {
-        let clip = OChatSpeechClip(data: Data([1]), mimeType: nil)
+        let clip = AurotroneChatSpeechClip(data: Data([1]), mimeType: nil)
         let harness = SpeechHarness { _ in clip }
         let messageID = UUID()
 
@@ -160,7 +160,7 @@ struct ChatSpeechControllerTests {
             started.continuation.yield()
             started.continuation.finish()
             for await _ in synthesis.stream {}
-            return OChatSpeechClip(data: Data([3]), mimeType: nil)
+            return AurotroneChatSpeechClip(data: Data([3]), mimeType: nil)
         }
         @MainActor final class Capture { var isActive = false }
         let capture = Capture()
@@ -183,7 +183,7 @@ struct ChatSpeechControllerTests {
     }
 
     @Test func `toggle while active stops without fallback`() async {
-        let clip = OChatSpeechClip(data: Data([5]), mimeType: nil)
+        let clip = AurotroneChatSpeechClip(data: Data([5]), mimeType: nil)
         let harness = SpeechHarness { _ in clip }
         let messageID = UUID()
 
@@ -204,7 +204,7 @@ struct ChatSpeechControllerTests {
     }
 
     @Test func `starting another message supersedes the first`() async {
-        let clip = OChatSpeechClip(data: Data([7]), mimeType: nil)
+        let clip = AurotroneChatSpeechClip(data: Data([7]), mimeType: nil)
         let harness = SpeechHarness { _ in clip }
         let first = UUID()
         let second = UUID()
@@ -225,7 +225,7 @@ struct ChatSpeechControllerTests {
 
     @Test func `blank text stays idle`() async {
         let harness = SpeechHarness { _ in
-            OChatSpeechClip(data: Data([1]), mimeType: nil)
+            AurotroneChatSpeechClip(data: Data([1]), mimeType: nil)
         }
 
         harness.controller.toggle(messageID: UUID(), text: "   \n  ", playbackAllowed: { true })
@@ -238,25 +238,25 @@ struct ChatSpeechControllerTests {
     }
 
     @Test func `identifies container hints and headerless formats`() {
-        let mp3 = OChatSpeechClip(
+        let mp3 = AurotroneChatSpeechClip(
             data: Data([1]),
             outputFormat: "mp3",
             mimeType: "audio/mpeg",
             fileExtension: ".mp3")
-        let pcm = OChatSpeechClip(
+        let pcm = AurotroneChatSpeechClip(
             data: Data([1]),
             outputFormat: "pcm",
             mimeType: "audio/pcm",
             fileExtension: ".pcm")
-        let azureRaw = OChatSpeechClip(
+        let azureRaw = AurotroneChatSpeechClip(
             data: Data([1]),
             outputFormat: "raw-8khz-8bit-mono-mulaw",
             fileExtension: ".pcm")
-        let sampledPCM = OChatSpeechClip(
+        let sampledPCM = AurotroneChatSpeechClip(
             data: Data([1]),
             outputFormat: "pcm_24000",
             fileExtension: ".pcm")
-        let rawULaw = OChatSpeechClip(
+        let rawULaw = AurotroneChatSpeechClip(
             data: Data([1]),
             outputFormat: "ulaw_8000")
 

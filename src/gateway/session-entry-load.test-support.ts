@@ -1,11 +1,11 @@
 import { getRuntimeConfig } from "../config/io.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { loadIncognitoGatewaySessionEntryReadOnly } from "./session-utils-store.js";
 
 export async function loadSessionEntryAsync(
   sessionKey: string,
   opts?: Parameters<typeof loadIncognitoGatewaySessionEntryReadOnly>[1],
-  cfg: OConfig = getRuntimeConfig(),
+  cfg: AurotroneConfig = getRuntimeConfig(),
 ) {
   const { loadGatewaySessionEntryReadOnlyInWorker } =
     await import("./session-utils-store-worker.js");

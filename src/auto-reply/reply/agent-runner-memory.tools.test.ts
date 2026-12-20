@@ -8,7 +8,7 @@ import {
   resolveMemoryFlushToolSetup,
 } from "../../agents/agent-tools.memory-flush.js";
 import type { AnyAgentTool } from "../../agents/agent-tools.types.js";
-import { resolveOPluginToolInputs } from "../../agents/o-tools.plugin-context.js";
+import { resolveAurotronePluginToolInputs } from "../../agents/aurotrone-tools.plugin-context.js";
 import { createSessionMaintenanceFollowup } from "../../agents/session-maintenance/run.js";
 import { SessionManager } from "../../agents/sessions/session-manager.js";
 import { makeAssistantMessageFixture } from "../../agents/test-helpers/assistant-message-fixtures.js";
@@ -94,7 +94,7 @@ describe("provider-owned memory flush", () => {
   let rootDir = "";
 
   beforeEach(() => {
-    rootDir = tempDirs.make("o-memory-tools-");
+    rootDir = tempDirs.make("aurotrone-memory-tools-");
     runWithModelFallbackMock.mockReset().mockImplementation(runSelectedMemoryModel);
     runEmbeddedAgentEntryMock.mockReset().mockImplementation(
       createMemoryRunEntryMockImplementation({
@@ -303,7 +303,7 @@ describe("provider-owned memory flush", () => {
         trigger: "memory",
         memoryFlushTools: params.memoryFlushTools,
       });
-      const { context } = resolveOPluginToolInputs({ options: { memoryFlush } });
+      const { context } = resolveAurotronePluginToolInputs({ options: { memoryFlush } });
       expect(context.resolveUserMessageExcerpt?.(retained)).toBe(retained);
       expect(context.resolveUserMessageExcerpt?.(pending)).toBeUndefined();
       expect(params.sessionId).not.toBe(entry.sessionId);

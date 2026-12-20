@@ -29,7 +29,7 @@ export type WorldKey = { signer: StatementSigner; pub: Ed25519PublicKey; peer: I
 
 export async function worldKey(name: string): Promise<WorldKey> {
   const seed = (suffix: string) =>
-    sha256(utf8(`o-id-protocol/v1-draft/world/${name}${suffix}`));
+    sha256(utf8(`aurotrone-id-protocol/v1-draft/world/${name}${suffix}`));
   const signer = await ed25519SignerFromSeed(await seed(""));
   const peer = await ed25519SignerFromSeed(await seed("/peer"));
   return {

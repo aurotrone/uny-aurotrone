@@ -71,7 +71,7 @@ export function MobileHostChrome(
   props: MobileHostViewProps & {
     readRegion: () => HTMLDivElement;
     readShell: () => HTMLElement;
-    readRegionView: () => HTMLElementTagNameMap["o-chat-sidebar-region"] | undefined;
+    readRegionView: () => HTMLElementTagNameMap["aurotrone-chat-sidebar-region"] | undefined;
   },
 ) {
   const detailsChild = () => Boolean(props.view.mobileHost?.destination.page);

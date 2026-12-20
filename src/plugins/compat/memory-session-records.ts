@@ -27,8 +27,8 @@ export const MEMORY_SESSION_COMPAT_RECORDS = [
       "Await loadArchivedSessionsAsync and resolveMemorySessionTargetsAsync from memory-core-host-engine-sessions. Synchronous readers retain their existing signatures and results through 2026-12-31.",
     docsPath: "/plugins/sdk-migration/compatibility-policy#memory-session-inventory-readers",
     surfaces: [
-      "o/plugin-sdk/memory-core-host-engine-sessions.loadArchivedSessions",
-      "o/plugin-sdk/memory-core-host-engine-sessions.resolveMemorySessionTargets",
+      "aurotrone/plugin-sdk/memory-core-host-engine-sessions.loadArchivedSessions",
+      "aurotrone/plugin-sdk/memory-core-host-engine-sessions.resolveMemorySessionTargets",
     ],
     diagnostics: [
       "TypeScript @deprecated annotations, migration documentation, and a runtime warning once per plugin and family",
@@ -44,7 +44,7 @@ export const MEMORY_SESSION_COMPAT_RECORDS = [
     replacement:
       "Await loadMemorySessionMetadataAsync and loadMemorySessionMetadataBatchAsync from memory-core-host-engine-sessions. Bundled ingestion uses the history worker; the synchronous metadata reader retains its signature through 2026-12-31.",
     docsPath: "/plugins/sdk-migration/compatibility-policy#memory-session-inventory-readers",
-    surfaces: ["o/plugin-sdk/memory-core-host-engine-sessions.loadMemorySessionMetadata"],
+    surfaces: ["aurotrone/plugin-sdk/memory-core-host-engine-sessions.loadMemorySessionMetadata"],
     diagnostics: [
       "TypeScript @deprecated annotations, migration documentation, and one shared DEP_PLUGIN_SDK warning per plugin and memory-session family on main-thread legacy use",
     ],

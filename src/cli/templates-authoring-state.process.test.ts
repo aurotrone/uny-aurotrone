@@ -6,9 +6,9 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { resolveGatewayLockDir } from "../config/paths.js";
 import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { cliRecoveryEntrypoints } from "./cli-entrypoint.test-support.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
@@ -81,7 +81,7 @@ describe("Template authoring process state", () => {
     "previews with stored plugin metadata without changing operator state",
     { timeout: 120_000 },
     async () => {
-      const root = tempDirs.make("o-templates-populated-state-");
+      const root = tempDirs.make("aurotrone-templates-populated-state-");
       const project = path.join(root, "project");
       const stateDir = path.join(root, "state");
       await fs.mkdir(path.join(root, "config"), { recursive: true });
@@ -100,8 +100,8 @@ describe("Template authoring process state", () => {
           },
         }),
       );
-      openOStateDatabase({ env: { AUROTRONE_STATE_DIR: stateDir } });
-      await closeOStateDatabaseAsync();
+      openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: stateDir } });
+      await closeAurotroneStateDatabaseAsync();
       await writeProject(project);
       await fs.mkdir(resolveGatewayLockDir(stateDir), { recursive: true });
       const before = await snapshotTree(root);
@@ -119,8 +119,8 @@ describe("Template authoring process state", () => {
     "leaves migration-pending operator state unchanged for templates %s",
     { timeout: 120_000 },
     async (command) => {
-      const root = tempDirs.make("o-templates-dev-state-");
-      const external = tempDirs.make("o-templates-dev-external-");
+      const root = tempDirs.make("aurotrone-templates-dev-state-");
+      const external = tempDirs.make("aurotrone-templates-dev-external-");
       const project = path.join(external, "project");
       const workspace = path.join(external, "dev-workspace");
       await fs.mkdir(path.join(root, "config"), { recursive: true });

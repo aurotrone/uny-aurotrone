@@ -1,8 +1,8 @@
 import { createHash, randomUUID } from "node:crypto";
 import { setTimeout as sleep } from "node:timers/promises";
-import { DEFAULT_ACCOUNT_ID } from "o/plugin-sdk/account-id";
-import { openNodeSqliteDatabase } from "o/plugin-sdk/sqlite-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/account-id";
+import { openNodeSqliteDatabase } from "aurotrone/plugin-sdk/sqlite-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { findMatrixStateDatabases } from "./scenario-runtime-find-files.js";
 import type { MatrixQaScenarioContext } from "./scenario-runtime-shared.js";
 

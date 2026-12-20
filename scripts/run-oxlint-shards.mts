@@ -212,7 +212,7 @@ export function createOxlintShards({
     args: [
       "--config",
       "config/oxlint/resource-safety.json",
-      "--o-focused-config",
+      "--aurotrone-focused-config",
       "--ignore-pattern=test/fixtures/oxlint-boundary-guards/**",
       ...resourceTargets,
     ],

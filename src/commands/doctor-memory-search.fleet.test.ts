@@ -4,13 +4,13 @@ import { withSuppressedNotes } from "../../packages/terminal-core/src/note.js";
 import { createDoctorHealthFlowContext } from "../flows/doctor-health-context.test-support.js";
 import { runMemorySearchHealthContribution } from "../flows/doctor-health-contribution-runners.workspace.js";
 import { createPluginCache, withPluginCache } from "../plugins/plugin-cache.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { collectMemorySearchHealthFindings } from "./doctor-memory-search.js";
 
 it.each(["health", "contribution"] as const)(
   "%s shares memory registrations across empty workspaces and preserves workspace owners",
   (phase) =>
-    withOTestState({ env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } }, async (state) => {
+    withAurotroneTestState({ env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } }, async (state) => {
       const event = `doctor-memory-registration:${state.root}`;
       const registrations: string[] = [];
       const registered = (owner: string) => registrations.push(owner);
@@ -19,7 +19,7 @@ it.each(["health", "contribution"] as const)(
         [state.path("workspace-special/.aurotrone/extensions/fleet-memory"), "workspace"],
       ] as const) {
         const relative = path.relative(state.stateDir, directory);
-        await state.writeJson(`${relative}/o.plugin.json`, {
+        await state.writeJson(`${relative}/aurotrone.plugin.json`, {
           id: "fleet-memory",
           kind: "memory",
           configSchema: { type: "object", additionalProperties: false },

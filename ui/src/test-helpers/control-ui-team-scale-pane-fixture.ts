@@ -72,8 +72,8 @@ export function prepareTeamScalePaneFixture(input: {
     const gatewayUrl = `ws://${new URL(baseUrl).host}`;
     const profile = encodeURIComponent(people.find((person) => person.self)!.id);
     Object.assign(paneChromeSettings, {
-      [`o.control.sidebarSessionOwnerFilter.v1:${gatewayUrl}:${profile}`]: "involving-me",
-      [`o.control.sidebarEmptyGroups.v1:${gatewayUrl}:user:${profile}`]: "always",
+      [`aurotrone.control.sidebarSessionOwnerFilter.v1:${gatewayUrl}:${profile}`]: "involving-me",
+      [`aurotrone.control.sidebarEmptyGroups.v1:${gatewayUrl}:user:${profile}`]: "always",
       "aurotrone:sidebar:sessions:hide-empty-groups": "false",
     });
   }

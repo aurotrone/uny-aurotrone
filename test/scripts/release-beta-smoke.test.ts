@@ -88,7 +88,7 @@ it.each([false, true])("polls until timeout or completion (completed=%s)", async
   let now = 0;
   const sleeps: number[] = [];
 
-  const polling = pollRun("o/o", "123", {
+  const polling = pollRun("aurotrone/aurotrone", "123", {
     now: () => now,
     pollIntervalMs: 400,
     readRun: () => ({

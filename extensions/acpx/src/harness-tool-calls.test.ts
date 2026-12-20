@@ -9,19 +9,19 @@ const ATTRIBUTION = {
 
 const LOOPBACK_TOOL_TITLES = new Map<string, string>(
   ["exec", "read", "edit", "workboard_list"].flatMap((name) => [
-    [`o_${name}`, name],
-    [`mcp_o_${name}`, name],
+    [`aurotrone_${name}`, name],
+    [`mcp_aurotrone_${name}`, name],
   ]),
 );
 
 type ObserveEvent = Parameters<ReturnType<typeof createAcpToolCallProjection>["observe"]>[0];
 
-function setup(oToolTitles = LOOPBACK_TOOL_TITLES) {
+function setup(aurotroneToolTitles = LOOPBACK_TOOL_TITLES) {
   const emit = vi.fn<Parameters<typeof createAcpToolCallProjection>[0]["emit"]>(async () => {});
   const projection = createAcpToolCallProjection({
     label: "Antigravity",
     emit,
-    oToolTitles,
+    aurotroneToolTitles,
   });
   const observe = (toolCallId: string, overrides: Partial<ObserveEvent> = {}) =>
     projection.observe({
@@ -147,8 +147,8 @@ describe("createAcpToolCallProjection", () => {
     ]);
   });
 
-  it("preserves non-o MCP servers, malformed envelopes, unexposed tools, and native ACP calls", async () => {
-    const { observe, rows } = setup(new Map([["mcp_o_read", "read"]]));
+  it("preserves non-aurotrone MCP servers, malformed envelopes, unexposed tools, and native ACP calls", async () => {
+    const { observe, rows } = setup(new Map([["mcp_aurotrone_read", "read"]]));
     const cases: Array<[string, Partial<ObserveEvent>, string, Record<string, unknown>]> = [
       [
         "call-foreign",
@@ -202,16 +202,16 @@ describe("createAcpToolCallProjection", () => {
     expect(rows()).toEqual(cases.flatMap(([id, , name, args]) => pair(id, name, args)));
   });
 
-  it("unwraps eager mcp_o_ titles and starts late-arriving envelopes once they resolve", async () => {
+  it("unwraps eager mcp_aurotrone_ titles and starts late-arriving envelopes once they resolve", async () => {
     const { emit, observe, rows } = setup();
 
-    await observe("call-eager", { title: "mcp_o_exec", status: "in_progress" });
+    await observe("call-eager", { title: "mcp_aurotrone_exec", status: "in_progress" });
     await observe("call-eager", {
       kind: undefined,
       rawInput: { command: "echo hi" },
       content: [{ type: "content", content: { type: "text", text: "hi" } }],
     });
-    await observe("call-unknown-eager", { title: "mcp_o_unknown", rawInput: { x: 1 } });
+    await observe("call-unknown-eager", { title: "mcp_aurotrone_unknown", rawInput: { x: 1 } });
     await observe("call-late", {
       title: "MCP Tool exec",
       status: "in_progress",
@@ -343,7 +343,7 @@ describe("createAcpToolCallProjection", () => {
     ]);
   });
   it("starts envelopes for unexposed tools immediately with the generic projection", async () => {
-    const { emit, observe } = setup(new Map([["o_read", "read"]]));
+    const { emit, observe } = setup(new Map([["aurotrone_read", "read"]]));
 
     await observe("call-unexposed-live", {
       status: "in_progress",

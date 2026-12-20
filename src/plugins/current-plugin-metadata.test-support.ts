@@ -21,7 +21,7 @@ export function makePluginMetadataIndex(pluginId = "demo"): InstalledPluginIndex
     plugins: [
       {
         pluginId,
-        manifestPath: `${rootDir}/o.plugin.json`,
+        manifestPath: `${rootDir}/aurotrone.plugin.json`,
         manifestHash: `${pluginId}-manifest`,
         rootDir,
         origin: "global",
@@ -49,7 +49,7 @@ export function makePluginMetadataManifestRegistry(pluginId = "demo"): PluginMan
     commandAliases: [{ name: `${pluginId}-command` }],
     rootDir: `/plugins/${pluginId}`,
     source: `/plugins/${pluginId}/index.js`,
-    manifestPath: `/plugins/${pluginId}/o.plugin.json`,
+    manifestPath: `/plugins/${pluginId}/aurotrone.plugin.json`,
     origin: "global",
   };
   return { plugins: [plugin], diagnostics: [] };

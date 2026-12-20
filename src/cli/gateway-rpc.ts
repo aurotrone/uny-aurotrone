@@ -1,5 +1,5 @@
 import type { Command } from "commander";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createLazyImportLoader } from "../shared/lazy-promise.js";
 import { inheritOptionFromParent } from "./command-options.js";
 import { resolveGatewayLocalPortOverride } from "./gateway-port-option.js";
@@ -65,7 +65,7 @@ export async function isImplicitLocalGatewayTargetFromCli(opts: GatewayRpcOpts):
 }
 
 export async function canFallbackToImplicitLocalGateway(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   error: unknown;
   legacyMethod?: string;
   legacyAgentId?: boolean;

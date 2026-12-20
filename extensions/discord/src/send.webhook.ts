@@ -1,13 +1,13 @@
-import { recordChannelActivity } from "o/plugin-sdk/channel-activity-runtime";
-import { recordOutboundMessageIdentity } from "o/plugin-sdk/channel-outbound";
-import type { MarkdownTableMode, OConfig } from "o/plugin-sdk/config-contracts";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import { buildTimeoutAbortSignal } from "o/plugin-sdk/extension-shared";
+import { recordChannelActivity } from "aurotrone/plugin-sdk/channel-activity-runtime";
+import { recordOutboundMessageIdentity } from "aurotrone/plugin-sdk/channel-outbound";
+import type { MarkdownTableMode, AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import { buildTimeoutAbortSignal } from "aurotrone/plugin-sdk/extension-shared";
 import {
   readProviderJsonResponse,
   readResponseTextLimited,
-} from "o/plugin-sdk/provider-http";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-http";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { chunkDiscordTextWithMode } from "./chunk.js";
 import { resolveDiscordClientAccountContext } from "./client.js";
 import { getDiscordEndpointRuntime } from "./endpoint-runtime.js";
@@ -33,7 +33,7 @@ const DISCORD_WEBHOOK_ERROR_BODY_LIMIT_BYTES = 8 * 1024;
 const DISCORD_WEBHOOK_TIMEOUT_MS = DISCORD_REST_TIMEOUT_MS;
 
 type DiscordWebhookSendOpts = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   webhookId: string;
   webhookToken: string;
   accountId?: string;

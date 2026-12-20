@@ -39,7 +39,7 @@ suite.define(() => {
             ? {
                 label: undefined,
                 displayName: undefined,
-                worktree: { repoRoot: "/demo/handbook", branch: "o/nightly" },
+                worktree: { repoRoot: "/demo/handbook", branch: "aurotrone/nightly" },
               }
             : {}),
           hasAutomation: true,
@@ -120,6 +120,6 @@ suite.define(() => {
             (params as { sessionKey?: string } | undefined)?.sessionKey === target.key,
         ),
       ).toEqual([]);
-      expect(await page.locator("o-modal-dialog dialog[open]").count()).toBe(0);
+      expect(await page.locator("aurotrone-modal-dialog dialog[open]").count()).toBe(0);
     }));
 });

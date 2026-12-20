@@ -748,7 +748,7 @@ export function MeetingsPage(props: { routeSearch?: string }) {
 
   const activeReaderTask = () => (readerTab() === "summary" ? summaryTask : readerTask);
   return (
-    <o-meetings-page>
+    <aurotrone-meetings-page>
       <TranscriptsView
         onLibraryRow={(selector, row) => {
           libraryRows.set(selector, row);
@@ -823,6 +823,6 @@ export function MeetingsPage(props: { routeSearch?: string }) {
         onReaderTab={(tab) => navigate({ tab: tab === "text" ? "transcript" : "summary" })}
         onDownload={(format) => void download(format)}
       />
-    </o-meetings-page>
+    </aurotrone-meetings-page>
   );
 }

@@ -1,44 +1,44 @@
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { AgentToolResult } from "o/plugin-sdk/agent-core";
-import { createOCodingTools, type AnyAgentTool } from "o/plugin-sdk/agent-harness";
+import type { AgentToolResult } from "aurotrone/plugin-sdk/agent-core";
+import { createAurotroneCodingTools, type AnyAgentTool } from "aurotrone/plugin-sdk/agent-harness";
 import {
   embeddedAgentLog,
   getPluginToolMeta,
   wrapToolWithBeforeToolCallHook,
-} from "o/plugin-sdk/agent-harness-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   buildContractReplyPayloads,
   createContractToolTerminalObserver,
   createOwnerBackedContractTool,
-} from "o/plugin-sdk/agent-runtime-test-contracts";
-import type { ChannelThreadingToolContext } from "o/plugin-sdk/channel-contract";
-import type { DecisionOutcome } from "o/plugin-sdk/decisions";
+} from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
+import type { ChannelThreadingToolContext } from "aurotrone/plugin-sdk/channel-contract";
+import type { DecisionOutcome } from "aurotrone/plugin-sdk/decisions";
 import {
   onInternalDiagnosticEvent,
   waitForDiagnosticEventsDrained,
   type DiagnosticEventPayload,
-} from "o/plugin-sdk/diagnostic-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { RemoteWorkspaceFileReader } from "o/plugin-sdk/file-access-runtime";
+} from "aurotrone/plugin-sdk/diagnostic-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { RemoteWorkspaceFileReader } from "aurotrone/plugin-sdk/file-access-runtime";
 import {
   initializeGlobalHookRunner,
   resetGlobalHookRunner,
-} from "o/plugin-sdk/hook-runtime";
+} from "aurotrone/plugin-sdk/hook-runtime";
 import {
   createEmptyPluginRegistry,
   createMockPluginRegistry,
   createTestRegistry,
   setActivePluginRegistry,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
   captureRuntimeConfigAsyncReader,
   clearRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
-import { withOTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { Type } from "typebox";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -117,7 +117,7 @@ function frameImageIdentity(data: string, mimeType = "image/png") {
 }
 
 function createDecisionToolForBridge(workspaceDir: string): AnyAgentTool {
-  const tool = createOCodingTools({
+  const tool = createAurotroneCodingTools({
     agentId: "main",
     sessionKey: "agent:main:decisions",
     workspaceDir,
@@ -129,7 +129,7 @@ function createDecisionToolForBridge(workspaceDir: string): AnyAgentTool {
       includeBaseCodingTools: false,
       includeShellTools: false,
       includeChannelTools: false,
-      includeOTools: true,
+      includeAurotroneTools: true,
       includePluginTools: false,
     },
   }).find((entry) => entry.name === "decision_evaluate");
@@ -269,12 +269,12 @@ afterEach(() => {
 
 describe("createCodexDynamicToolBridge", () => {
   it("keeps receipt-bearing host reads callable without bypassing exclusions", async () => {
-    await withOTestState({ layout: "split", prefix: "codex-host-read-" }, async (state) => {
+    await withAurotroneTestState({ layout: "split", prefix: "codex-host-read-" }, async (state) => {
       const source = "# Memory\n\nMaple Harbor reviews ship plans on Fridays.\n";
       const file = path.join(state.workspaceDir, "MEMORY.md");
       await writeFile(file, source);
       const observe = vi.fn(async () => "final-read-receipt");
-      const tools = createOCodingTools({
+      const tools = createAurotroneCodingTools({
         workspaceDir: state.workspaceDir,
         config: { tools: { allow: ["read"] } },
         toolBindings: {
@@ -330,7 +330,7 @@ describe("createCodexDynamicToolBridge", () => {
         },
         { status: "unavailable", reason: "credentials-unavailable" },
       ];
-      await withOTestState(
+      await withAurotroneTestState(
         { layout: "split", prefix: "codex-decisions-" },
         async (state) => {
           const tool = createDecisionToolForBridge(state.workspaceDir);
@@ -1017,7 +1017,7 @@ describe("createCodexDynamicToolBridge", () => {
   });
 
   it("keeps config out of Codex tool-result contexts", async () => {
-    const config = { session: { store: "/tmp/o-session-store.json" } };
+    const config = { session: { store: "/tmp/aurotrone-session-store.json" } };
     const registry = createEmptyPluginRegistry();
     const middlewareContexts: Record<string, unknown>[] = [];
     const middleware = vi.fn(async (eventValue: unknown, ctx: Record<string, unknown>) => {
@@ -1320,7 +1320,7 @@ it("preserves accepted child receipts when middleware strips their details", asy
     runId: "run_compacted",
     childSessionKey: "child-compacted",
     expectsCompletionMessage: false,
-    sessionUrl: "https://o.example/chat/main/work",
+    sessionUrl: "https://aurotrone.example/chat/main/work",
     label: "Review",
   };
   const onAgentToolResult = vi.fn();
@@ -1349,7 +1349,7 @@ it("preserves accepted child receipts when middleware strips their details", asy
 });
 
 it("records the hook-selected file after remote Slack upload preparation", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { layout: "state-only", prefix: "codex-remote-slack-upload-" },
     async () => {
       const workspaceDir = tempDirs.make("codex-remote-upload-");
@@ -1433,7 +1433,7 @@ describe("Codex automation tool references", () => {
     const tools = [
       createTool("automations", { execute }),
       createTool("sandbox_exec", { catalogMode: "direct-only" }),
-      ...["read", "fixture__lookup_note", "o__read", "o_direct__read", "_probe"].map(
+      ...["read", "fixture__lookup_note", "aurotrone__read", "aurotrone_direct__read", "_probe"].map(
         (name) => createTool(name),
       ),
     ];
@@ -1469,9 +1469,9 @@ describe("Codex automation tool references", () => {
     {
       label: "unknown, wrong-namespace and non-string entries",
       toolsAllow: [
-        "o__missing",
-        "o__sandbox_exec",
-        "o_direct__fixture__lookup_note",
+        "aurotrone__missing",
+        "aurotrone__sandbox_exec",
+        "aurotrone_direct__fixture__lookup_note",
         7,
         "read",
       ],
@@ -1489,7 +1489,7 @@ describe("Codex automation tool references", () => {
       registeredSpecs: [
         {
           type: "namespace",
-          name: "o_direct",
+          name: "aurotrone_direct",
           description: "Inherited declaration",
           tools: ["automations", "read"].map((name) => ({
             type: "function",
@@ -1500,8 +1500,8 @@ describe("Codex automation tool references", () => {
         },
       ],
     });
-    await call(automationArgs(["o_direct__read", "o__read"]));
-    expect(received(execute)).toEqual(automationArgs(["read", "o__read"]));
+    await call(automationArgs(["aurotrone_direct__read", "aurotrone__read"]));
+    expect(received(execute)).toEqual(automationArgs(["read", "aurotrone__read"]));
   });
 
   it.each<{ label: string; wrap: (toolsAllow: string[]) => JsonValue }>([
@@ -1523,7 +1523,7 @@ describe("Codex automation tool references", () => {
     },
   ])("resolves references without rewriting the supported $label shape", async ({ wrap }) => {
     const { call, execute } = setup();
-    const input = wrap(["o__fixture__lookup_note"]);
+    const input = wrap(["aurotrone__fixture__lookup_note"]);
     const original = structuredClone(input);
     await call(input);
     expect(received(execute)).toEqual(wrap(["fixture__lookup_note"]));
@@ -1535,18 +1535,18 @@ describe("Codex tool operator hints", () => {
   afterEach(() => vi.restoreAllMocks());
 
   it("keeps Codex apply_patch containment diagnostics operator-only", async () => {
-    await withOTestState({ layout: "split", prefix: "codex-patch-hint-" }, async (state) => {
+    await withAurotroneTestState({ layout: "split", prefix: "codex-patch-hint-" }, async (state) => {
       const root = state.workspaceDir;
       const outside = state.path("outside.txt");
       await writeFile(outside, "original\n");
-      const tools = createOCodingTools({
+      const tools = createAurotroneCodingTools({
         workspaceDir: root,
         config: { tools: { exec: { applyPatch: { workspaceOnly: true } } } },
         toolConstructionPlan: {
           includeBaseCodingTools: false,
           includeShellTools: true,
           includeChannelTools: false,
-          includeOTools: false,
+          includeAurotroneTools: false,
           includePluginTools: false,
         },
       }).filter((tool) => tool.name === "apply_patch");

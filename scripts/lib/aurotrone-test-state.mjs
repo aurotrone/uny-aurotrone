@@ -1,5 +1,5 @@
 import { runTsxCliShim } from "./tsx-cli-shim.mjs";
 
 await runTsxCliShim(import.meta.url, {
-  implementation: "./o-test-state.mts",
+  implementation: "./aurotrone-test-state.mts",
 });

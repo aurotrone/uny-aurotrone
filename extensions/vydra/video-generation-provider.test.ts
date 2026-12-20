@@ -1,8 +1,8 @@
-import * as providerHttp from "o/plugin-sdk/provider-http";
-import { expectExplicitVideoGenerationCapabilities } from "o/plugin-sdk/provider-test-contracts";
-import { jsonResponse } from "o/plugin-sdk/test-env";
-import { installPinnedHostnameTestHooks } from "o/plugin-sdk/test-media-understanding";
-import { generateVideo as generateRuntimeVideo } from "o/plugin-sdk/video-generation-runtime";
+import * as providerHttp from "aurotrone/plugin-sdk/provider-http";
+import { expectExplicitVideoGenerationCapabilities } from "aurotrone/plugin-sdk/provider-test-contracts";
+import { jsonResponse } from "aurotrone/plugin-sdk/test-env";
+import { installPinnedHostnameTestHooks } from "aurotrone/plugin-sdk/test-media-understanding";
+import { generateVideo as generateRuntimeVideo } from "aurotrone/plugin-sdk/video-generation-runtime";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import * as vydra from "./provider-test-helpers.js";
 

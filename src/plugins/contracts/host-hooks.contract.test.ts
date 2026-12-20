@@ -4,7 +4,7 @@ import { expectDefined } from "@aurotrone/normalization-core";
 import {
   createPluginRegistryFixture,
   registerTestPlugin,
-} from "o/plugin-sdk/plugin-test-contracts";
+} from "aurotrone/plugin-sdk/plugin-test-contracts";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import {
   PROTOCOL_VERSION,
@@ -68,7 +68,7 @@ import {
   getTrustedToolPolicyMatcherScope,
   runTrustedToolPolicies,
 } from "../trusted-tool-policy.js";
-import type { OPluginApi } from "../types.js";
+import type { AurotronePluginApi } from "../types.js";
 import { registerHostHookFixture } from "./host-hook-fixture.js";
 import { hostHookUiProjection } from "./test-helpers/host-hook-ui-projection.js";
 
@@ -126,7 +126,7 @@ const sharedJob = { id: "shared-job", sessionKey: "agent:main:main", kind: "moni
 function schedulerFixture(
   id: string,
   name: string,
-  cleanup?: Parameters<OPluginApi["registerSessionSchedulerJob"]>[0]["cleanup"],
+  cleanup?: Parameters<AurotronePluginApi["registerSessionSchedulerJob"]>[0]["cleanup"],
 ) {
   return registerFixture({ id, name }, (api) => {
     api.registerSessionSchedulerJob({ ...sharedJob, cleanup });
@@ -161,7 +161,7 @@ function makePolicy(
 }
 
 function sessionExtension(
-  overrides: Partial<Parameters<OPluginApi["registerSessionExtension"]>[0]> = {},
+  overrides: Partial<Parameters<AurotronePluginApi["registerSessionExtension"]>[0]> = {},
 ) {
   return { namespace: "workflow", description: "Fixture workflow state", ...overrides };
 }
@@ -206,7 +206,7 @@ type HostHookStateFixture = {
   tempConfig: { session: { store: string } } & Record<string, unknown>;
 };
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-host-hooks-scope-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-host-hooks-scope-");
 
 async function withHostHookState(
   run: (fixture: HostHookStateFixture) => Promise<void>,
@@ -1633,8 +1633,8 @@ describe("host-hook fixture plugin contract", () => {
     const config = { plugins: { entries: { [id]: { hooks: { allowConversationAccess: true } } } } };
     const root = createPluginRegistryFixture(config);
     const scoped = inspectionRegistry();
-    let rootApi!: OPluginApi;
-    let scopedApi!: OPluginApi;
+    let rootApi!: AurotronePluginApi;
+    let scopedApi!: AurotronePluginApi;
     let observing = false;
     const observations: unknown[] = [];
     const writes: boolean[] = [];
@@ -1727,7 +1727,7 @@ describe("host-hook fixture plugin contract", () => {
     const registry = inspectionRegistry();
     const config = {};
     const job = { id: "snapshot-job", sessionKey: "agent:main:main", kind: "monitor" };
-    let handle: ReturnType<OPluginApi["registerSessionSchedulerJob"]> | undefined;
+    let handle: ReturnType<AurotronePluginApi["registerSessionSchedulerJob"]> | undefined;
     registerInto({ registry, config }, { id: "snapshot-fixture" }, (api) => {
       handle = api.registerSessionSchedulerJob(job);
     });

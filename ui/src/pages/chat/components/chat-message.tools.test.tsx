@@ -128,7 +128,7 @@ describe("grouped chat rendering", () => {
       expect(positions).toEqual(positions.toSorted((a, b) => a - b));
       expect(text.match(/Worker01 finished/g)).toHaveLength(1);
     }
-    await show([{ ...result, __o: { catalogSource: true } }]);
+    await show([{ ...result, __aurotrone: { catalogSource: true } }]);
     expect(harness.view.textContent).not.toContain("finished");
     const third = { ...worker, runId: "child-three", label: "Worker03" };
     await show([
@@ -228,8 +228,8 @@ describe("grouped chat rendering", () => {
           {
             runId,
             timestamp,
-            __oToolStreamLive: true,
-            __oToolStreamResultReceived: true,
+            __aurotroneToolStreamLive: true,
+            __aurotroneToolStreamResultReceived: true,
             activity: [
               projectAgentToolActivity({
                 toolCallId: id,
@@ -313,8 +313,8 @@ describe("grouped chat rendering", () => {
     container: Element,
     expected: { docId: string; title: string; preferredHeight?: number; sessionKey?: string },
   ) {
-    expect(container.querySelectorAll("o-canvas-widget-view")).toHaveLength(1);
-    const widget = requireElement("o-canvas-widget-view", HTMLElement, container);
+    expect(container.querySelectorAll("aurotrone-canvas-widget-view")).toHaveLength(1);
+    const widget = requireElement("aurotrone-canvas-widget-view", HTMLElement, container);
     expect(widget).toMatchObject(expected);
     expect(container.querySelector(".chat-tool-card__preview-panel > iframe")).toBeNull();
     return widget;
@@ -347,8 +347,8 @@ describe("grouped chat rendering", () => {
           activity,
           toolCallId,
           timestamp: index * 10 + 1,
-          __oToolStreamLive: true,
-          __oToolStreamResultReceived: true,
+          __aurotroneToolStreamLive: true,
+          __aurotroneToolStreamResultReceived: true,
         }),
       );
     }
@@ -371,7 +371,7 @@ describe("grouped chat rendering", () => {
   it("keeps a persisted call provisional until its matching result arrives", async () => {
     const call = createAssistantMessage(
       [createToolCall("orphan", "exec", { command: "check-workspace" })],
-      { __o: { id: "orphan-call", runId: "historic-run" } },
+      { __aurotrone: { id: "orphan-call", runId: "historic-run" } },
     );
     const renderHistory = async (messages: TestMessage[]) => {
       const history = attachHistoryActivity(prepareChatHistoryFixture(messages));
@@ -421,7 +421,7 @@ describe("grouped chat rendering", () => {
       expect(chain.interruptedRunIds.has("historic-run")).toBe(disposition === "aborted");
     }
     const abort = createAssistantMessage([], {
-      oAbort: { aborted: true, origin: "rpc", runId: "historic-run" },
+      aurotroneAbort: { aborted: true, origin: "rpc", runId: "historic-run" },
       excludeFromContext: true,
     });
     await renderHistory([call, abort]);
@@ -429,7 +429,7 @@ describe("grouped chat rendering", () => {
     const operation = requireElement(".chat-tool-msg-collapse--manual", HTMLElement);
     expect(isInaccessible(getByText(operation, "interrupted"))).toBe(false);
     expect(elementText(".chat-tool-card__outcome")).toBe("No result available.");
-    await renderHistory([{ ...call, __o: { id: "next-call", runId: "next-run" } }, abort]);
+    await renderHistory([{ ...call, __aurotrone: { id: "next-call", runId: "next-run" } }, abort]);
     expect(elementText(".chat-activity-group__label")).toBe("Commands");
     expect(queryByText(harness.view, "interrupted")).toBeNull();
     expect(elementText(".chat-tool-card__outcome")).toBe("No result available.");
@@ -438,7 +438,7 @@ describe("grouped chat rendering", () => {
       abort,
       createToolResultMessage("orphan", "exec", "Workspace checked.", {
         isError: false,
-        __o: { id: "orphan-result", runId: "historic-run" },
+        __aurotrone: { id: "orphan-result", runId: "historic-run" },
       }),
     ]);
     expect(completed.activity[0]?.items[0]).toMatchObject({ phase: "end", status: "completed" });
@@ -479,7 +479,7 @@ describe("grouped chat rendering", () => {
 
     const unknown = createToolResultMessage("check", "exec", "Execution response.", {
       timestamp: 3,
-      __o: {
+      __aurotrone: {
         toolOutput: { source: "execution", modelInput: "unverified", outcome: "unknown" },
       },
     });
@@ -724,7 +724,7 @@ describe("grouped chat rendering", () => {
               ? createToolCall(id, "dispatch_action", { id: name, args })
               : createToolCall(id, name, args),
           ],
-          { __o: { id: `${id}-call`, runId } },
+          { __aurotrone: { id: `${id}-call`, runId } },
         ),
       ];
       if (dispatched) {
@@ -744,7 +744,7 @@ describe("grouped chat rendering", () => {
               startedAt: index,
               timestamp: index,
             }),
-            { __o: { id: `${id}-nested`, runId } },
+            { __aurotrone: { id: `${id}-nested`, runId } },
           ),
         );
       }
@@ -755,7 +755,7 @@ describe("grouped chat rendering", () => {
           dispatched
             ? text({ tool: { id: name }, result: { content: text(output) } })
             : text(output),
-          { isError: false, __o: { id: `${id}-result`, runId } },
+          { isError: false, __aurotrone: { id: `${id}-result`, runId } },
         ),
       );
       return rows;

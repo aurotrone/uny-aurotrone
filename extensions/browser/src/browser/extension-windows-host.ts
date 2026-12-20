@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { sha256Hex } from "o/plugin-sdk/node-crypto-runtime";
-import { resolveConfigPath, resolveStateDir } from "o/plugin-sdk/state-paths";
+import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
+import { resolveConfigPath, resolveStateDir } from "aurotrone/plugin-sdk/state-paths";
 import type { NativeHostRegistrationStatus } from "./extension-install-context.js";
 import type { ChromeStoreInstallRequest } from "./extension-install-external.js";
 import type { ChromeProduct } from "./extension-install-layout.js";
@@ -44,7 +44,7 @@ async function readWindowsNativeGeneration(
   const identity = await ops.identity();
   const root = path.win32.join(
     identity.localAppData,
-    "OTray",
+    "AurotroneTray",
     "browser-native",
     "generations",
   );
@@ -126,7 +126,7 @@ async function resolveCliPath(pluginRoot?: string): Promise<string> {
     return await fs.realpath(process.argv[1]!);
   }
   for (let cursor = path.resolve(pluginRoot); ;) {
-    const candidate = path.join(cursor, "o.mjs");
+    const candidate = path.join(cursor, "aurotrone.mjs");
     try {
       return await fs.realpath(candidate);
     } catch (error) {
@@ -176,7 +176,7 @@ async function executableFor(
           : []),
         path.win32.join(
           identity.localAppData,
-          "OTray",
+          "AurotroneTray",
           "tools",
           "browser-bootstrap",
           WINDOWS_NATIVE_EXE,

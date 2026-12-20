@@ -71,7 +71,7 @@ describe("npm trusted-publisher preflight", () => {
     const env = {
       PATH: `${bin}:${process.env.PATH}`,
       CI_GIT_OWNER: resolve(".github/actions/git-owner/owner.py"),
-      GITHUB_REPOSITORY: "o/o",
+      GITHUB_REPOSITORY: "aurotrone/aurotrone",
       GITHUB_WORKSPACE: source,
       WORKFLOW_REF: `refs/tags/${tag}`,
       WORKFLOW_REF_NAME: tag,
@@ -130,7 +130,7 @@ describe("npm trusted-publisher preflight", () => {
     expect(fetchMock.mock.calls).toMatchObject([
       [`${requestUrl}&audience=npm%3Aregistry.npmjs.org`, { headers: auth(githubRequestToken) }],
       [
-        "https://registry.npmjs.org/-/npm/v1/oidc/token/exchange/package/@o%2ffish-audio-speech",
+        "https://registry.npmjs.org/-/npm/v1/oidc/token/exchange/package/@aurotrone%2ffish-audio-speech",
         { method: "POST", headers: auth(githubOidcToken) },
       ],
     ]);

@@ -131,7 +131,7 @@ Node services keep the existing routing: a writable owned definition normally
 moves to the invoking CLI installation; Windows, overridden or nonwritable
 definitions, and `--no-restart` retain the service-root route. The selected Node
 must satisfy the target release's `engines.node` requirement. See
-[managed-service updates](/install/updating#recommended-o-update) for
+[managed-service updates](/install/updating#recommended-aurotrone-update) for
 ownership checks and older-updater limitations.
 
 ## Source-checkout servers (reference script)
@@ -282,15 +282,15 @@ target. Replace an output-root symlink with a real directory before updating or
 building a source checkout.
 
 ```bash
-ssh you@server 'cd /path/to/o && scripts/update-gateway.sh'
+ssh you@server 'cd /path/to/aurotrone && scripts/update-gateway.sh'
 ```
 
 The default stop command is `aurotrone gateway stop --force`, so non-interactive
 SSH updates can stop the service. Override both commands for custom service units:
 
 ```bash
-AUROTRONE_UPDATE_STOP_CMD='systemctl --user stop o-gateway.service' \
-AUROTRONE_UPDATE_RESTART_CMD='systemctl --user restart o-gateway.service' \
+AUROTRONE_UPDATE_STOP_CMD='systemctl --user stop aurotrone-gateway.service' \
+AUROTRONE_UPDATE_RESTART_CMD='systemctl --user restart aurotrone-gateway.service' \
   scripts/update-gateway.sh
 ```
 
@@ -321,8 +321,8 @@ is empty. Keep the same service account and profile, and stop any sibling
 Gateways sharing the checkout before rebuilding.
 
 ```bash
-mkdir -p "$HOME/o-backups" &&
-aurotrone backup create --output "$HOME/o-backups" --verify &&
+mkdir -p "$HOME/aurotrone-backups" &&
+aurotrone backup create --output "$HOME/aurotrone-backups" --verify &&
 git fetch --no-tags origin refs/heads/main &&
 target=$(git rev-parse 'FETCH_HEAD^{commit}') &&
 aurotrone gateway stop --force &&
@@ -343,7 +343,7 @@ switching Git back does not undo a database migration.
 ## Alternative: re-run the installer
 
 ```bash
-curl -fsSL https://o.ai/install.sh | bash
+curl -fsSL https://aurotrone.ai/install.sh | bash
 ```
 
 Add `--no-onboard` to skip onboarding. To force a specific install type, pass
@@ -354,21 +354,21 @@ the installer. It runs the global package install directly and can recover a
 partially updated npm install. Keep an unverified Gateway stopped while repairing it.
 
 ```bash
-curl -fsSL https://o.ai/install.sh | bash -s -- --install-method npm
+curl -fsSL https://aurotrone.ai/install.sh | bash -s -- --install-method npm
 ```
 
 Pin the recovery to a specific version or dist-tag with `--version`:
 
 ```bash
-curl -fsSL https://o.ai/install.sh | bash -s -- --install-method npm --version <version-or-dist-tag>
+curl -fsSL https://aurotrone.ai/install.sh | bash -s -- --install-method npm --version <version-or-dist-tag>
 ```
 
 ## Homebrew formula installs
 
-For `brew install o-cli`, update through Homebrew:
+For `brew install aurotrone-cli`, update through Homebrew:
 
 ```bash
-brew upgrade o-cli
+brew upgrade aurotrone-cli
 aurotrone gateway restart
 ```
 
@@ -378,14 +378,14 @@ and the update report. Stop a running Gateway before a manual upgrade to avoid
 loading files from a removed keg; back up first and run `aurotrone doctor --fix`
 before restarting.
 
-New or refreshed service definitions use Homebrew's stable `opt/o-cli`
+New or refreshed service definitions use Homebrew's stable `opt/aurotrone-cli`
 path. To repair a service still pointing at a versioned `Cellar` path, run
 `aurotrone gateway install --force` from the upgraded CLI. Global npm packages
 under the Homebrew prefix continue to use npm.
 
 ## System-package and image-based installs
 
-When your operating system owns the Aurotrone package, nothing O-managed runs
+When your operating system owns the Aurotrone package, nothing Aurotrone-managed runs
 Doctor. `aurotrone update` skips only installs it verifies as owned by pacman or
 FreeBSD pkg. It does not detect bootc or rpm-ostree images, so update those through
 the image and do not run `aurotrone update` on them. After the system replaces the
@@ -400,14 +400,14 @@ systemd does not retry: the unit stays `failed` and the Gateway stays down until
 run Doctor. The service log names the cause, for example:
 
 ```text
-Aurotrone agent database /home/user/.aurotrone/agents/main/agent/o-agent.sqlite uses schema version 24; stop active agents and run aurotrone doctor --fix to upgrade it to schema version 38 before using it.
+Aurotrone agent database /home/user/.aurotrone/agents/main/agent/aurotrone-agent.sqlite uses schema version 24; stop active agents and run aurotrone doctor --fix to upgrade it to schema version 38 before using it.
 ```
 
 After each image upgrade, check the unit and recover if it failed:
 
 ```bash
 # Is the unit failed? The log tail names the cause.
-systemctl --user status o-gateway.service
+systemctl --user status aurotrone-gateway.service
 # Migrate state and restart the Gateway.
 aurotrone doctor --fix --non-interactive
 ```
@@ -427,13 +427,13 @@ A failed unit is silent on a host nobody watches. To be notified, add an
 operator-owned drop-in; `aurotrone gateway install --force` never removes it:
 
 ```ini
-# ~/.config/systemd/user/o-gateway.service.d/10-on-failure.conf
+# ~/.config/systemd/user/aurotrone-gateway.service.d/10-on-failure.conf
 [Unit]
-OnFailure=o-gateway-failed@%n.service
+OnFailure=aurotrone-gateway-failed@%n.service
 ```
 
 ```ini
-# ~/.config/systemd/user/o-gateway-failed@.service
+# ~/.config/systemd/user/aurotrone-gateway-failed@.service
 [Unit]
 Description=Notify that %i failed
 
@@ -451,7 +451,7 @@ service, use the matching `/etc/systemd/system` paths and drop `--user`.
 Prefer `aurotrone update` for supervised installs: it can coordinate the package
 swap with the running Gateway service. When a manual installation is required,
 for example to bypass an older installed updater once, use this procedure for an
-O-managed Gateway service. Other pages link here instead of repeating it.
+Aurotrone-managed Gateway service. Other pages link here instead of repeating it.
 
 1. Create a [verified backup](/cli/update/repair-and-recovery#before-updating-create-a-verified-backup).
 2. Stop the Gateway. Package managers replace files in place, and a running
@@ -468,7 +468,7 @@ For an npm installation:
 
 ```bash
 aurotrone gateway stop
-npm i -g o@latest --allow-scripts=aurotrone
+npm i -g aurotrone@latest --allow-scripts=aurotrone
 aurotrone doctor --fix
 aurotrone gateway install --force
 aurotrone gateway start
@@ -546,7 +546,7 @@ later include the baseline-timeout fallback.
 
 The published Aurotrone 2026.9.7 and 2026.9.8 updaters can fail at `package-swap`
 with `Package publication recovery permissions are unsafe` once
-`.o.package-activation-<key>.control` exists beside the package. An earlier
+`.aurotrone.package-activation-<key>.control` exists beside the package. An earlier
 update or failed attempt leaves that receipt, so each retry fails the same way.
 These updaters hard-link its `operation.sqlite` journal into their retained runtime
 during the update and remove the extra link when that runtime is cleaned up.
@@ -592,7 +592,7 @@ that npm on your host; the same npm version rule applies to
 `--allow-scripts=aurotrone`:
 
 ```bash
-sudo /usr/bin/npm i -g o@latest --allow-scripts=aurotrone
+sudo /usr/bin/npm i -g aurotrone@latest --allow-scripts=aurotrone
 ```
 
 For a deeper check after the Gateway starts:
@@ -631,14 +631,14 @@ support also skips this repair.
 For local tarball targets on npm 12, the archive filename and every parent
 directory must be comma-free. See [Installer path requirements](/install/installer).
 
-O-managed npm update and plugin-update commands also clear npm's
+Aurotrone-managed npm update and plugin-update commands also clear npm's
 `min-release-age` supply-chain quarantine (or the older `before` config key)
 for the child npm process. This includes the `npm pack` and `npm install` that
 prepare a channel update's release. That policy exists for general protection,
 but an explicit Aurotrone update means "install the selected release now."
 
 ```bash
-pnpm add -g --allow-build=aurotrone o@latest
+pnpm add -g --allow-build=aurotrone aurotrone@latest
 ```
 
 If pnpm 11 installed Aurotrone 2026.7.1, run that manual command once. That
@@ -667,11 +667,11 @@ comma-separated group manually so its sibling packages and build policy stay
 intact.
 
 ```bash
-bun add -g --trust o@latest
+bun add -g --trust aurotrone@latest
 ```
 
 `--trust` allows Aurotrone's lifecycle scripts. The standard `aurotrone update`
-path applies the same O-only Bun trust when it owns the install.
+path applies the same Aurotrone-only Bun trust when it owns the install.
 For Bun-owned updates, package-manager checks and installs use the verified
 service Bun when updating a managed service root. Otherwise they use
 `process.execPath` when the updater runs under Bun, with bare `bun` from PATH
@@ -680,7 +680,7 @@ an explicitly selected executable. Package-manager ownership detection is
 unchanged; locating an installation under `~/.aurotrone` does not make it Bun-owned.
 On Windows, the staged updater rejects Bun installs before stopping the Gateway
 because it cannot relocate Bun's binary launchers. Follow the manual procedure
-above with `bun add -g --trust o@<resolved-target-version>` as the
+above with `bun add -g --trust aurotrone@<resolved-target-version>` as the
 install step; verify with `aurotrone update status`.
 
 ### Package lifecycle and operator state
@@ -741,16 +741,16 @@ needs attention.
 
 <AccordionGroup>
   <Accordion title="Read-only package tree">
-    After package lifecycle completion, Aurotrone treats packaged global installs as read-only at runtime, even when the global package directory is writable by the current user. Plugin package installs live in O-owned npm/git roots under the user config directory, and Gateway startup does not mutate the Aurotrone package tree.
+    After package lifecycle completion, Aurotrone treats packaged global installs as read-only at runtime, even when the global package directory is writable by the current user. Plugin package installs live in Aurotrone-owned npm/git roots under the user config directory, and Gateway startup does not mutate the Aurotrone package tree.
 
-    Some Linux npm setups install global packages under root-owned directories such as `/usr/lib/node_modules/o`. Aurotrone supports that layout because plugin install/update commands write outside that global package directory.
+    Some Linux npm setups install global packages under root-owned directories such as `/usr/lib/node_modules/aurotrone`. Aurotrone supports that layout because plugin install/update commands write outside that global package directory.
 
   </Accordion>
   <Accordion title="Hardened systemd units">
     Give Aurotrone write access to its config/state roots so explicit plugin installs, plugin updates, and doctor cleanup can persist their changes:
 
     ```ini
-    ReadWritePaths=/var/lib/o /home/o/.aurotrone /tmp
+    ReadWritePaths=/var/lib/aurotrone /home/aurotrone/.aurotrone /tmp
     ```
 
   </Accordion>

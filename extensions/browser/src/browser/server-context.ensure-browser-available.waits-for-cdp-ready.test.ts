@@ -22,8 +22,8 @@ import {
 import type { ProfileRuntimeState } from "./server-context.types.js";
 
 const chrome = {
-  launch: vi.mocked(chromeModule.launchOChrome),
-  stop: vi.mocked(chromeModule.stopOChrome),
+  launch: vi.mocked(chromeModule.launchAurotroneChrome),
+  stop: vi.mocked(chromeModule.stopAurotroneChrome),
   reachable: vi.mocked(chromeModule.isChromeReachable),
   ownsCdp: vi.mocked(chromeModule.isChromeCdpOwnedByPid),
   ready: vi.mocked(chromeModule.isChromeCdpReady),
@@ -493,10 +493,10 @@ describe("browser server-context ensureBrowserAvailable", () => {
 
     const promise = profile.ensureBrowserAvailable();
     await expect(promise).rejects.toThrow(
-      'Port 18800 is in use for profile "aurotrone" but not by o.',
+      'Port 18800 is in use for profile "aurotrone" but not by aurotrone.',
     );
     await expect(promise).rejects.toThrow(
-      "set browser.profiles.o.attachOnly=true so Aurotrone attaches without trying to manage the local process",
+      "set browser.profiles.aurotrone.attachOnly=true so Aurotrone attaches without trying to manage the local process",
     );
     await expect(promise).rejects.toThrow(
       "For Browserless Docker, set EXTERNAL to the same WebSocket endpoint Aurotrone can reach via browser.profiles.<name>.cdpUrl.",

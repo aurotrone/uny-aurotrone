@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { buildAnthropicCliBackend } from "./cli-backend.js";
 import { CLAUDE_CLI_CLEAR_ENV } from "./cli-constants.js";
@@ -71,7 +71,7 @@ function prepare(
   } = {},
 ) {
   return adapter.prepareExecution?.({
-    workspaceDir: "/tmp/o-claude-cli",
+    workspaceDir: "/tmp/aurotrone-claude-cli",
     provider: "claude-cli",
     modelId: "claude-opus-4-7",
     ...overrides,
@@ -195,7 +195,7 @@ it.each([
 
 describe("resolveClaudeCliExecutionArgs", () => {
   it("keeps slash commands enabled for compact while retaining tool restriction", () => {
-    const availability = { native: ["Read"], Aurotrone: [] as string[] };
+    const availability = { native: ["Read"], openAuro: [] as string[] };
     const compact = executionArgs({ toolAvailability: availability, controlOperation: "compact" });
     expect(compact).not.toContain("--disable-slash-commands");
     expect(compact).toContain("--tools");
@@ -204,7 +204,7 @@ describe("resolveClaudeCliExecutionArgs", () => {
   });
 
   it.each([false, true])("layers exec policy before selecting bypass (resume=%s)", (useResume) => {
-    type Exec = NonNullable<NonNullable<OConfig["tools"]>["exec"]>;
+    type Exec = NonNullable<NonNullable<AurotroneConfig["tools"]>["exec"]>;
     const cases: [Exec | undefined, Exec | undefined, boolean][] = [
       [undefined, undefined, true],
       [undefined, {}, true],
@@ -320,10 +320,10 @@ describe("resolveClaudeCliExecutionArgs", () => {
     expect(
       executionArgs({
         baseArgs: argv(
-          "-p --tools Bash,Edit --allowedTools mcp__o__* --disallowedTools",
+          "-p --tools Bash,Edit --allowedTools mcp__aurotrone__* --disallowedTools",
           "mcp__other__*",
         ),
-        toolAvailability: { native: [], Aurotrone: [] },
+        toolAvailability: { native: [], openAuro: [] },
       }),
     ).toEqual([
       ...argv("-p --setting-sources"),
@@ -381,7 +381,7 @@ describe("resolveClaudeCliExecutionArgs", () => {
         useResume: true,
         executionMode: "side-question",
         baseArgs: argv(
-          "-p --output-format stream-json --allowedTools=mcp__o__* --allowedTools",
+          "-p --output-format stream-json --allowedTools=mcp__aurotrone__* --allowedTools",
           "Read Grep --permission-mode bypassPermissions --session-id=abc --resume",
           "old-session --resume-session-at old-message",
           "--resume-session-at=old-message-equals --mcp-config /tmp/side-question-mcp.json",

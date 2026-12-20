@@ -1,6 +1,6 @@
-import { resolveDefaultAgentId } from "o/plugin-sdk/agent-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
+import { resolveDefaultAgentId } from "aurotrone/plugin-sdk/agent-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import {
   createMeetingSession,
   endMeetingVoiceCallGatewayCall,
@@ -13,13 +13,13 @@ import {
   type MeetingParticipationAttempt,
   type MeetingSessionRuntimeHandles,
   type MeetingSessionRuntimeJoinContext,
-} from "o/plugin-sdk/meeting-runtime";
-import type { PluginRuntime, RuntimeLogger } from "o/plugin-sdk/plugin-runtime";
-import { normalizeAgentId } from "o/plugin-sdk/routing";
+} from "aurotrone/plugin-sdk/meeting-runtime";
+import type { PluginRuntime, RuntimeLogger } from "aurotrone/plugin-sdk/plugin-runtime";
+import { normalizeAgentId } from "aurotrone/plugin-sdk/routing";
 import {
   asOptionalRecord,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type {
   GoogleMeetConfig,
   GoogleMeetMode,
@@ -120,7 +120,7 @@ export class GoogleMeetRuntime extends MeetingSessionRuntime<
   constructor(
     private readonly params: {
       config: GoogleMeetConfig;
-      fullConfig: OConfig;
+      fullConfig: AurotroneConfig;
       runtime: PluginRuntime;
       logger: RuntimeLogger;
     },
@@ -259,7 +259,7 @@ export class GoogleMeetRuntime extends MeetingSessionRuntime<
         await this.#speakViaTransport(session, instructions),
       durableTranscripts: {
         config: params.fullConfig.transcripts,
-        oConfig: params.fullConfig,
+        aurotroneConfig: params.fullConfig,
         providerId: "google-meet",
         providerName: "Google Meet",
       },

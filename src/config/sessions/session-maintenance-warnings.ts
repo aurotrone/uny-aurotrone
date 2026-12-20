@@ -1,7 +1,7 @@
 import { formatByteSize } from "@aurotrone/normalization-core";
 import { getAsyncWorkSignal } from "../../shared/async-work-scope.js";
-import { isIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
-import type { OConfig } from "../types.js";
+import { isIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import type { AurotroneConfig } from "../types.js";
 import { withSessionColdStorageInventory } from "./session-cold-storage-targets.js";
 import { withSessionHistoryWorkerDatabases } from "./session-transcript-worker-runtime.js";
 import { resolveMaintenanceConfigFromInput } from "./store-maintenance.js";
@@ -16,7 +16,7 @@ function formatBytes(bytes: number): string {
 }
 
 export async function readSessionMaintenanceWarnings(
-  config: OConfig,
+  config: AurotroneConfig,
   signal = getAsyncWorkSignal(),
 ) {
   const maintenance = resolveMaintenanceConfigFromInput(config.session?.maintenance);
@@ -35,7 +35,7 @@ export async function readSessionMaintenanceWarnings(
               .filter(
                 ({ database, readIdentity }) =>
                   readIdentity.key.startsWith("file:") &&
-                  !isIncognitoOAgentSqlitePath(database.path, {
+                  !isIncognitoAurotroneAgentSqlitePath(database.path, {
                     agentId: database.agentId,
                     env,
                   }),

@@ -189,11 +189,11 @@ fs.writeFileSync(
     "const record = row => append(target, JSON.stringify({at:Date.now(),pid:process.pid,ppid:process.ppid,threadId,...row})+'\\n');",
     "record({kind:'process',argv:process.argv.slice(1)});",
     "const mkdtemp = fs.mkdtempSync;",
-    "fs.mkdtempSync = function(...args) { const result=Reflect.apply(mkdtemp,this,args); if(result.includes('o-sqlite-readonly-'))record({kind:'snapshot',path:result}); return result; };",
+    "fs.mkdtempSync = function(...args) { const result=Reflect.apply(mkdtemp,this,args); if(result.includes('aurotrone-sqlite-readonly-'))record({kind:'snapshot',path:result}); return result; };",
     "const mkdtempAsync=fs.promises.mkdtemp;",
-    "fs.promises.mkdtemp=async function(...args){const result=await Reflect.apply(mkdtempAsync,this,args);if(result.includes('o-sqlite-readonly-'))record({kind:'snapshot',path:result});return result;};",
+    "fs.promises.mkdtemp=async function(...args){const result=await Reflect.apply(mkdtempAsync,this,args);if(result.includes('aurotrone-sqlite-readonly-'))record({kind:'snapshot',path:result});return result;};",
     "const rename=fs.renameSync;",
-    "fs.renameSync=function(from,to){const result=Reflect.apply(rename,this,[from,to]);if(String(to).includes('o-sqlite-readonly-')&&/database\\.sqlite(?:-wal)?$/.test(String(to)))record({kind:'publication',path:to,bytes:fs.statSync(to).size});return result;};",
+    "fs.renameSync=function(from,to){const result=Reflect.apply(rename,this,[from,to]);if(String(to).includes('aurotrone-sqlite-readonly-')&&/database\\.sqlite(?:-wal)?$/.test(String(to)))record({kind:'publication',path:to,bytes:fs.statSync(to).size});return result;};",
     "syncBuiltinESMExports();",
     "if(isMainThread&&process.argv.some(arg=>arg.endsWith('/doctor.worker.js'))){",
     "const inspector=new Session(); inspector.connect();",
@@ -395,7 +395,7 @@ try {
   });
   try {
     const response = await client.request(
-      "o.chat",
+      "aurotrone.chat",
       { sessionId: "synthetic-doctor-" + port, message: "doctor" },
       Number(values["timeout-ms"]),
     );

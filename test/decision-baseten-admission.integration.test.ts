@@ -7,7 +7,7 @@ import { trackDecisionUsage } from "../src/agents/decision-inference.test-suppor
 import { acquireAgentRunPreparedModelRuntime } from "../src/agents/prepared-model-runtime.js";
 import { closeProviderTransportDispatcherPool } from "../src/agents/provider-transport-dispatcher-pool.js";
 import { setRuntimeConfigSnapshot } from "../src/config/runtime-snapshot.js";
-import type { OConfig } from "../src/config/types.o.js";
+import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
 import { prepareDecisionProviderReload } from "../src/decisions/provider-reload.js";
 import { evaluateDecisionV2InRegistry } from "../src/decisions/runtime.js";
 import type { DecisionBatchV2 } from "../src/decisions/types-v2.js";
@@ -61,7 +61,7 @@ it.each(["allowed", "auth-reflection", "header-reflection", "abort-release"] as 
         ...(change === "header-reflection" ? { diagnostic: "synthetic-configured-secret" } : {}),
       },
       async ({ state, baseUrl, received }) => {
-        const cfg: OConfig = {
+        const cfg: AurotroneConfig = {
           diagnostics: { enabled: true },
           agents: {
             defaults: {

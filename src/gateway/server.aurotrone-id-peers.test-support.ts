@@ -3,7 +3,7 @@ import http, { type IncomingMessage } from "node:http";
 import { vi } from "vitest";
 import { markGatewayIngressTransport } from "./ingress-attribution.js";
 
-export function observeOIdPeers(peers: ReadonlyMap<string, string>) {
+export function observeAurotroneIdPeers(peers: ReadonlyMap<string, string>) {
   return vi.spyOn(http.Server.prototype, "emit").mockImplementation(function (
     this: http.Server,
     event,
@@ -14,7 +14,7 @@ export function observeOIdPeers(peers: ReadonlyMap<string, string>) {
       const peerKey = req.headers.origin ? peers.get(req.headers.origin) : undefined;
       if (peerKey) {
         markGatewayIngressTransport(req, {
-          kind: "o-id-tunnel",
+          kind: "aurotrone-id-tunnel",
           peerKey,
           clientIp: "fd7a:115c:a1e0::1",
         });

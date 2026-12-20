@@ -1,6 +1,6 @@
 import { buffer as consumeBuffer } from "node:stream/consumers";
-import { isChannelPartialDeliveryError } from "o/plugin-sdk/channel-inbound";
-import { withServer } from "o/plugin-sdk/test-env";
+import { isChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { expect, it } from "vitest";
 import type { AurotroneConfig } from "../runtime-api.js";
 import { sendMediaFeishu } from "./media.js";

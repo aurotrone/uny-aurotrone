@@ -11,23 +11,23 @@ import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js"
 import { waitForGate } from "../../agents/entered-gate.test-support.js";
 import * as sqlite from "../../infra/kysely-sync.js";
 import * as nodeSqlite from "../../infra/node-sqlite.js";
-import { OStateExternalOwnershipError } from "../../infra/sqlite-lifecycle-errors.js";
+import { AurotroneStateExternalOwnershipError } from "../../infra/sqlite-lifecycle-errors.js";
 import { createStateSchemaMigrationStep } from "../../infra/state-migrations.state-schema.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { clearODatabaseQuarantine } from "../../state/o-quarantine-store.js";
-import { seedODatabaseQuarantine } from "../../state/o-quarantine-store.test-support.js";
-import { recordOStateDatabaseOpenFailure } from "../../state/o-state-db-cache.js";
-import * as stateReads from "../../state/o-state-db-readonly.js";
-import { withExistingOStateSchema } from "../../state/o-state-db-schema-policy.js";
+import { clearAurotroneDatabaseQuarantine } from "../../state/aurotrone-quarantine-store.js";
+import { seedAurotroneDatabaseQuarantine } from "../../state/aurotrone-quarantine-store.test-support.js";
+import { recordAurotroneStateDatabaseOpenFailure } from "../../state/aurotrone-state-db-cache.js";
+import * as stateReads from "../../state/aurotrone-state-db-readonly.js";
+import { withExistingAurotroneStateSchema } from "../../state/aurotrone-state-db-schema-policy.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  closeOStateDatabaseByPathAsync,
-  openOStateDatabase,
-  registerOStateDatabaseLifecycleListener,
-  type OStateDatabase,
-} from "../../state/o-state-db.js";
-import { claimOStateOwnership } from "../../state/o-state-ownership-operations.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  closeAurotroneStateDatabaseByPathAsync,
+  openAurotroneStateDatabase,
+  registerAurotroneStateDatabaseLifecycleListener,
+  type AurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
+import { claimAurotroneStateOwnership } from "../../state/aurotrone-state-ownership-operations.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { completeWorkerNodeSetupForTest } from "./node-enrollment.test-support.js";
 import { createWorkerEnvironmentStore, type WorkerEnvironmentStore } from "./store.js";
@@ -39,9 +39,9 @@ const delivery = vi.hoisted(() => ({
   commands: [] as string[],
 }));
 // mock-isolation: Gate worker publication deterministically; the helper preserves real exports.
-vi.mock("../../state/o-state-worker-store.js", async (importOriginal) => {
+vi.mock("../../state/aurotrone-state-worker-store.js", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("../../state/o-state-worker-store.js")>();
+    await importOriginal<typeof import("../../state/aurotrone-state-worker-store.js")>();
   const { interceptWorkerExecution } = await import("./store.test-support.js");
   return interceptWorkerExecution(actual, (scope) => async (command, executeOptions) => {
     if (delivery.afterTransition || delivery.afterTouch) {
@@ -66,8 +66,8 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
     delivery.afterTransition = undefined;
     delivery.afterTouch = undefined;
     delivery.commands = [];
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     cleanup();
   }),
 );
@@ -85,8 +85,8 @@ function intentFor(environmentId: string) {
 const createIntent = (store: WorkerEnvironmentStore, environmentId: string) =>
   store.createIntent(intentFor(environmentId));
 const openDatabase = (prefix: string) =>
-  openOStateDatabase({ env: { AUROTRONE_STATE_DIR: tempDirs.make(prefix) } });
-const openStore = (database: OStateDatabase) =>
+  openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: tempDirs.make(prefix) } });
+const openStore = (database: AurotroneStateDatabase) =>
   createWorkerEnvironmentStore({ database, now: () => 1_000 });
 type Transition = Parameters<WorkerEnvironmentStore["transition"]>[0];
 const move = (
@@ -118,7 +118,7 @@ function holdResult(method: "afterTouch" | "afterTransition") {
   return { committed, publish };
 }
 
-function expectRepairedIndex(database: Pick<OStateDatabase, "db">) {
+function expectRepairedIndex(database: Pick<AurotroneStateDatabase, "db">) {
   expect(
     database.db
       .prepare("SELECT name FROM sqlite_schema WHERE name = 'idx_audit_events_time'")
@@ -137,7 +137,7 @@ it.each([
   async ({ kind, mode }) => {
     const stateDir = tempDirs.make("worker-inventory-schema-");
     const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
-    const database = openOStateDatabase({ env });
+    const database = openAurotroneStateDatabase({ env });
     const store = await createWorkerEnvironmentStore({
       database,
       ...(kind === "current" ? { now: () => 1_000 } : {}),
@@ -155,7 +155,7 @@ it.each([
     }
     if (kind === "refused") {
       await expect(
-        withExistingOStateSchema({ path: database.path }, migrate),
+        withExistingAurotroneStateSchema({ path: database.path }, migrate),
       ).rejects.toThrow(/schema repair.*owned/i);
       expect(database.db.isOpen).toBe(true);
       expect(store.list()).toEqual([]);
@@ -193,7 +193,7 @@ it.each([
       await expect(migrate()).rejects.toBe(failure);
       expect(database.db.isOpen).toBe(false);
       expect(() => store.list()).toThrow("inventory has closed");
-      const reopened = openOStateDatabase({ env });
+      const reopened = openAurotroneStateDatabase({ env });
       expectRepairedIndex(reopened);
     } finally {
       opener.mockRestore();
@@ -204,11 +204,11 @@ it.each([
 it("shares committed inventory and pairing publications across database aliases", async () => {
   const directory = tempDirs.make("worker-inventory-alias-");
   const stateDir = path.join(directory, "original");
-  const database = openOStateDatabase({ env: { AUROTRONE_STATE_DIR: stateDir } });
+  const database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: stateDir } });
   const aliasDir = path.join(directory, "alias");
   await symlink(stateDir, aliasDir, process.platform === "win32" ? "junction" : "dir");
   const aliasPath = path.join(aliasDir, path.relative(stateDir, database.path));
-  const aliasDatabase = openOStateDatabase({
+  const aliasDatabase = openAurotroneStateDatabase({
     path: aliasPath,
     env: { AUROTRONE_STATE_DIR: stateDir },
   });
@@ -230,7 +230,7 @@ it("shares committed inventory and pairing publications across database aliases"
   await alias.close();
   expect(() => alias.get(intent.environmentId)).toThrow("inventory has closed");
   expect(store.get(intent.environmentId)?.nodeDeviceId).toBe("alias-device");
-  await closeOStateDatabaseByPathAsync(aliasPath);
+  await closeAurotroneStateDatabaseByPathAsync(aliasPath);
   expect(() => store.get(intent.environmentId)).toThrow();
 });
 
@@ -239,24 +239,24 @@ it("preserves admitted inventory after a refused native open but fences terminal
   await withEnvAsync(
     { AUROTRONE_STATE_DIR: stateDir, AUROTRONE_SUPERVISOR_MODE: "external" },
     async () => {
-      claimOStateOwnership("gateway-supervisor");
-      const databasePath = openOStateDatabase().path;
-      await closeOStateDatabaseByPathAsync(databasePath);
+      claimAurotroneStateOwnership("gateway-supervisor");
+      const databasePath = openAurotroneStateDatabase().path;
+      await closeAurotroneStateDatabaseByPathAsync(databasePath);
       const store = await createWorkerEnvironmentStore();
       try {
         const intent = await createIntent(store, "admitted-environment");
         expect(() =>
-          openOStateDatabase({
+          openAurotroneStateDatabase({
             path: databasePath,
             env: { AUROTRONE_STATE_DIR: stateDir },
           }),
-        ).toThrow(OStateExternalOwnershipError);
+        ).toThrow(AurotroneStateExternalOwnershipError);
         expect(store.get(intent.environmentId)).toEqual(intent);
         const changed = await provision(store, intent.environmentId);
         expect(changed.state).toBe("provisioning");
         expect(store.get(intent.environmentId)).toEqual(changed);
 
-        recordOStateDatabaseOpenFailure(
+        recordAurotroneStateDatabaseOpenFailure(
           databasePath,
           new Error("database disk image is malformed"),
         );
@@ -274,18 +274,18 @@ it("preserves admitted inventory after a refused native open but fences terminal
 it("retires inventory when native admission discovers durable quarantine", async () => {
   const stateDir = tempDirs.make("worker-inventory-quarantine-");
   await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
-    const databasePath = openOStateDatabase().path;
-    await closeOStateDatabaseByPathAsync(databasePath);
+    const databasePath = openAurotroneStateDatabase().path;
+    await closeAurotroneStateDatabaseByPathAsync(databasePath);
     const store = await createWorkerEnvironmentStore();
     let intent: Awaited<ReturnType<typeof store.createIntent>>;
     try {
       intent = await createIntent(store, "quarantined-environment");
-      seedODatabaseQuarantine({
+      seedAurotroneDatabaseQuarantine({
         kind: "state",
         path: databasePath,
         reason: "verified corrupt index",
       });
-      expect(() => openOStateDatabase()).toThrow(
+      expect(() => openAurotroneStateDatabase()).toThrow(
         expect.objectContaining({ name: "SqliteIntegrityError" }),
       );
       expect(() => store.get(intent.environmentId)).toThrow("inventory has closed");
@@ -293,7 +293,7 @@ it("retires inventory when native admission discovers durable quarantine", async
       await store.close();
     }
 
-    expect(clearODatabaseQuarantine(databasePath)).toBe(true);
+    expect(clearAurotroneDatabaseQuarantine(databasePath)).toBe(true);
     const reopened = await createWorkerEnvironmentStore();
     try {
       expect(reopened.get(intent.environmentId)).toEqual(intent);
@@ -319,7 +319,7 @@ it("serves committed inventory and performs guarded mutations without host SQLit
   using queries = vi.spyOn(sqlite, "executeSqliteQuerySync");
   using firstRows = vi.spyOn(sqlite, "executeSqliteQueryTakeFirstSync");
   using prepare = vi.spyOn(database.db, "prepare");
-  using workerReads = vi.spyOn(stateReads, "executeExistingOStateRead");
+  using workerReads = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
   expect(await store.hasSessionAttachment("worker-a")).toBe(false);
   expect(store.list().map((row) => row.environmentId)).toEqual(["worker-a"]);
   expect(store.listForReconcile()).toEqual(store.list());
@@ -580,9 +580,9 @@ it(
       signal.throwIfAborted();
       const stateDir = tempDirs.make("worker-inventory-contention-");
       vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-      const database = openOStateDatabase();
+      const database = openAurotroneStateDatabase();
       const pathname = database.path;
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       const store = await createWorkerEnvironmentStore();
       let child: ReturnType<typeof spawn> | undefined;
       let exited: Promise<[number | null, NodeJS.Signals | null]> | undefined;
@@ -591,7 +591,7 @@ it(
         signal.throwIfAborted();
         await createIntent(store, "before-lock");
         const events: string[] = [];
-        unsubscribe = registerOStateDatabaseLifecycleListener((event) => {
+        unsubscribe = registerAurotroneStateDatabaseLifecycleListener((event) => {
           if (event.kind === "open-error" && event.path === pathname) {
             expect(event.error).toEqual(
               expect.objectContaining({ message: expect.stringContaining("offline maintenance") }),
@@ -634,17 +634,17 @@ it(
           signal,
         );
         expect(ready).toEqual({ locked: true });
-        expect(() => openOStateDatabase()).toThrow("offline maintenance");
+        expect(() => openAurotroneStateDatabase()).toThrow("offline maintenance");
         expect(child.exitCode).toBeNull();
         expect(events).toEqual(["open-error"]);
         child.send({ release: true });
         expect(await withinTest(exited, signal), stderr).toEqual([0, null]);
-        expect(openOStateDatabase().path).toBe(pathname);
+        expect(openAurotroneStateDatabase().path).toBe(pathname);
         expect(store.get("before-lock")?.state).toBe("requested");
         await provision(store, "before-lock");
         expect(store.get("before-lock")?.state).toBe("provisioning");
         expect(store.list()).toHaveLength(1);
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
         expect(() => store.list()).toThrow("inventory has closed");
       } finally {
         await fixture.verifyCleanup(() =>

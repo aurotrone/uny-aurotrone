@@ -1,18 +1,18 @@
 import fs from "node:fs";
-import { resolveAgentConfig } from "o/plugin-sdk/agent-scope-runtime";
+import { resolveAgentConfig } from "aurotrone/plugin-sdk/agent-scope-runtime";
 import {
   resolveAgentWorkspaceDir,
   resolveUserPath,
-} from "o/plugin-sdk/memory-core-host-engine-foundation";
-import { getDatabaseEngineSelection } from "o/plugin-sdk/memory-core-host-engine-storage";
-import { defaultRuntime } from "o/plugin-sdk/memory-core-host-runtime-cli";
-import { captureRuntimeConfigAsyncReader } from "o/plugin-sdk/runtime-config-snapshot";
-import { createClackPrompter } from "o/plugin-sdk/setup-runtime";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
+import { getDatabaseEngineSelection } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import { defaultRuntime } from "aurotrone/plugin-sdk/memory-core-host-runtime-cli";
+import { captureRuntimeConfigAsyncReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { createClackPrompter } from "aurotrone/plugin-sdk/setup-runtime";
 import {
-  assertOAgentDatabaseForMaintenance,
-  resolveOAgentSqlitePath,
-} from "o/plugin-sdk/sqlite-runtime";
-import { terminalText } from "o/plugin-sdk/terminal-safe-text";
+  assertAurotroneAgentDatabaseForMaintenance,
+  resolveAurotroneAgentSqlitePath,
+} from "aurotrone/plugin-sdk/sqlite-runtime";
+import { terminalText } from "aurotrone/plugin-sdk/terminal-safe-text";
 import { resolveForeignMemorySlotOwner } from "./cli-memory-slot.js";
 import { emitMemoryCoreSidecarNotice, resolveMemoryAgentIds } from "./cli-runtime-common.js";
 import type { MemoryResetCommandOptions } from "./cli.types.js";
@@ -46,7 +46,7 @@ export async function runMemoryReset(opts: MemoryResetCommandOptions): Promise<v
     }
   }
   for (const agentId of agentIds) {
-    const dbPath = resolveOAgentSqlitePath({ agentId });
+    const dbPath = resolveAurotroneAgentSqlitePath({ agentId });
     if (getDatabaseEngineSelection()?.effectiveEngines.agent === "postgres") {
       const changed = await resetPostgresMemoryDatabase({
         agentId,
@@ -70,7 +70,7 @@ export async function runMemoryReset(opts: MemoryResetCommandOptions): Promise<v
       cfg.memory?.search?.store?.vector?.extensionPath;
     const db = openMemoryDatabaseAtPath(dbPath, true);
     try {
-      assertOAgentDatabaseForMaintenance(db, { agentId, pathname: dbPath });
+      assertAurotroneAgentDatabaseForMaintenance(db, { agentId, pathname: dbPath });
       const changed = await resetMemoryDatabase({
         targetDb: db,
         dbPath,

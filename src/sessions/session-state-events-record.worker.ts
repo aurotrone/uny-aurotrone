@@ -1,7 +1,7 @@
 import { readAcpSessionControlInWorker } from "../acp/runtime/session-meta-source.worker.js";
 import { requestSessionEntryCurrentAdmission } from "../config/sessions/session-entry-current-admission.worker.js";
 import { retryBusyWorkerBegin } from "../infra/sqlite-worker-admission-retry.js";
-import type { OStateDatabase } from "../state/o-state-db.js";
+import type { AurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import type {
   WorkerOperationHandlers,
   WorkerWriteOperationContext,
@@ -31,7 +31,7 @@ export const sessionStateRecordOperations = {
         throw new Error("ACP task owner could not be verified.");
       }
     };
-    const current = (db: OStateDatabase["db"], event: SessionStateEventInput) =>
+    const current = (db: AurotroneStateDatabase["db"], event: SessionStateEventInput) =>
       (!onlyIfWatched || hasSessionStateWatchersInDatabase(db, event.sessionKey)) &&
       (!expectedUpstream || isSessionStateUpstreamCurrentInDatabase(db, expectedUpstream));
     if (!events.some((event) => current(database.db, event))) {

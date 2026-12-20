@@ -3,37 +3,37 @@ import { SqliteCoordinatorError } from "../infra/sqlite-lifecycle-errors.js";
 import { runSqliteReadOperationSync } from "../infra/sqlite-schema-facts.js";
 import { assertExistingDatabaseIdentity } from "../infra/sqlite-worker-identity.js";
 import {
-  getODatabaseMaintenanceScope,
-  observeODatabaseMaintenanceResource,
-  type ODatabaseMaintenanceScope,
-} from "./o-state-db-async-lifecycle.js";
+  getAurotroneDatabaseMaintenanceScope,
+  observeAurotroneDatabaseMaintenanceResource,
+  type AurotroneDatabaseMaintenanceScope,
+} from "./aurotrone-state-db-async-lifecycle.js";
 import {
-  captureOStateDatabaseReadAdmission,
-  AurotroneStateDatabaseCache,
-  registerOStatePathAsyncResource,
-  requireOStateDatabaseIdentity,
-} from "./o-state-db-cache.js";
-import type { OStateDatabase } from "./o-state-db-contract.js";
+  captureAurotroneStateDatabaseReadAdmission,
+  openAuroStateDatabaseCache,
+  registerAurotroneStatePathAsyncResource,
+  requireAurotroneStateDatabaseIdentity,
+} from "./aurotrone-state-db-cache.js";
+import type { AurotroneStateDatabase } from "./aurotrone-state-db-contract.js";
 import {
   assertStateReadSchema,
-  openOStateReadOnlyLocation,
-} from "./o-state-db-read-connection.js";
-import { isManagedStateTransaction } from "./o-state-db-transaction.js";
-import { allowsMaintenanceLiveAuthorityReads } from "./o-state-maintenance-context.js";
-import type { OStateReadOnlyDatabase } from "./o-state-read.types.js";
+  openAurotroneStateReadOnlyLocation,
+} from "./aurotrone-state-db-read-connection.js";
+import { isManagedStateTransaction } from "./aurotrone-state-db-transaction.js";
+import { allowsMaintenanceLiveAuthorityReads } from "./aurotrone-state-maintenance-context.js";
+import type { AurotroneStateReadOnlyDatabase } from "./aurotrone-state-read.types.js";
 
-export type ReusedOStateReadOnlyDatabase<T> = { reused: false } | { reused: true; value: T };
+export type ReusedAurotroneStateReadOnlyDatabase<T> = { reused: false } | { reused: true; value: T };
 
 const maintenanceReaders = new WeakMap<
-  ODatabaseMaintenanceScope,
-  Map<string, { read: <T>(operation: (db: OStateReadOnlyDatabase) => T) => T }>
+  AurotroneDatabaseMaintenanceScope,
+  Map<string, { read: <T>(operation: (db: AurotroneStateReadOnlyDatabase) => T) => T }>
 >();
 
-export function withMaintenanceOStateDatabaseReadOnly<T>(
-  operation: (database: OStateReadOnlyDatabase) => T,
+export function withMaintenanceAurotroneStateDatabaseReadOnly<T>(
+  operation: (database: AurotroneStateReadOnlyDatabase) => T,
   pathname: string,
-): ReusedOStateReadOnlyDatabase<T> {
-  const scope = getODatabaseMaintenanceScope();
+): ReusedAurotroneStateReadOnlyDatabase<T> {
+  const scope = getAurotroneDatabaseMaintenanceScope();
   if (!scope || !allowsMaintenanceLiveAuthorityReads(scope, pathname)) {
     return { reused: false };
   }
@@ -45,9 +45,9 @@ export function withMaintenanceOStateDatabaseReadOnly<T>(
   }
   let reader = readers.get(pathname);
   if (!reader) {
-    const admission = captureOStateDatabaseReadAdmission(pathname);
+    const admission = captureAurotroneStateDatabaseReadAdmission(pathname);
     assertExistingDatabaseIdentity(pathname, admission.identity.key, admission.identity.birthtime);
-    const connection = openOStateReadOnlyLocation(pathname, pathname);
+    const connection = openAurotroneStateReadOnlyLocation(pathname, pathname);
     let closed = false;
     const close = () => {
       if (closed) {
@@ -60,7 +60,7 @@ export function withMaintenanceOStateDatabaseReadOnly<T>(
       readers.delete(pathname);
       unregister();
     };
-    const unregister = registerOStatePathAsyncResource(admission, async () => {
+    const unregister = registerAurotroneStatePathAsyncResource(admission, async () => {
       close();
     });
     scope.own(connection, "shared-handles", close);
@@ -89,16 +89,16 @@ export function withMaintenanceOStateDatabaseReadOnly<T>(
   return { reused: true, value: reader.read(operation) };
 }
 
-export function withCachedOStateDatabaseReadOnly<T>(
-  operation: (database: OStateReadOnlyDatabase) => T,
+export function withCachedAurotroneStateDatabaseReadOnly<T>(
+  operation: (database: AurotroneStateReadOnlyDatabase) => T,
   pathname: string,
   currentAuthority: boolean,
-): ReusedOStateReadOnlyDatabase<T> {
+): ReusedAurotroneStateReadOnlyDatabase<T> {
   return (
-    AurotroneStateDatabaseCache.withCachedOStateDatabase(
+    openAuroStateDatabaseCache.withCachedAurotroneStateDatabase(
       pathname,
       { readOnly: true },
-      (opened): ReusedOStateReadOnlyDatabase<T> => {
+      (opened): ReusedAurotroneStateReadOnlyDatabase<T> => {
         if (!opened.db.isOpen) {
           return { reused: false };
         }
@@ -108,7 +108,7 @@ export function withCachedOStateDatabaseReadOnly<T>(
         }
         try {
           assertStateReadSchema(opened.db, pathname);
-          observeODatabaseMaintenanceResource(opened.db);
+          observeAurotroneDatabaseMaintenanceResource(opened.db);
           const value = operation(opened);
           if (ownedTransaction && isPromiseLike(value)) {
             throw new SqliteCoordinatorError(
@@ -117,7 +117,7 @@ export function withCachedOStateDatabaseReadOnly<T>(
           }
           return { reused: true, value };
         } catch (error) {
-          AurotroneStateDatabaseCache.evictOStateDatabaseAfterCorruption(opened, error);
+          openAuroStateDatabaseCache.evictAurotroneStateDatabaseAfterCorruption(opened, error);
           throw error;
         }
       },
@@ -126,11 +126,11 @@ export function withCachedOStateDatabaseReadOnly<T>(
 }
 
 export function canReadWarmNativeSourceIndependently(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   pathname: string,
   admittedIdentity: string,
 ): boolean {
-  const identity = requireOStateDatabaseIdentity(database);
+  const identity = requireAurotroneStateDatabaseIdentity(database);
   if (identity.key !== admittedIdentity) {
     return false;
   }

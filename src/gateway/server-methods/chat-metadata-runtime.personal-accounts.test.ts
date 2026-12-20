@@ -11,13 +11,13 @@ import {
 } from "../../agents/auth-profiles/runtime-snapshots.js";
 import { setPreparedModelFullCatalogAuth } from "../../agents/prepared-model-runtime-auth.js";
 import { materializePreparedModelCatalog } from "../../agents/prepared-model-runtime.full-catalog.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createSqliteWorkerOperationAdmission } from "../../infra/sqlite-worker-operation-admission.js";
 import { holdForeignWriter } from "../../infra/sqlite-worker-shared-state-admission.test-support.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
-import { runOStateWorkerOperation } from "../../state/o-state-worker-store.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { runAurotroneStateWorkerOperation } from "../../state/aurotrone-state-worker-store.js";
 import * as accountOperations from "../../state/user-model-account-operations.js";
 import {
   clearUserProfileAuthLink,
@@ -30,7 +30,7 @@ import {
 } from "../../state/user-profile-writes.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import { forbidMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { WITHOUT_OPENAI_ENV_AUTH } from "../test-helpers.env.js";
 import {
   connectChatMetadataAccount,
@@ -42,7 +42,7 @@ import {
 
 describe("gateway chat metadata personal accounts", () => {
   test("stops serving a retained shared list once the requester connects a personal account", async () => {
-    await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       const { harness, owner, alice, aliceScope } = await createPersonalChatMetadataFixture();
       let current = true;
       harness.setOwner({ ...owner, isCurrent: () => current });
@@ -64,7 +64,7 @@ describe("gateway chat metadata personal accounts", () => {
   test("reads a metadata account label while unrelated work occupies the state writer", async ({
     signal,
   }) => {
-    await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       const harness = createChatMetadataHarness();
       const owner = ensureProfileForEmail("startup-label@example.test");
       const authProfileId = connectChatMetadataAccount(owner.id);
@@ -76,7 +76,7 @@ describe("gateway chat metadata personal accounts", () => {
         },
         requesterProfileId: owner.id,
       };
-      const captured = captureOStateWorkerContext();
+      const captured = captureAurotroneStateWorkerContext();
       const command = {
         type: "nativeHookRelay.write" as const,
         input: {
@@ -102,10 +102,10 @@ describe("gateway chat metadata personal accounts", () => {
       };
       await harness.runtime.refresh();
       await harness.runtime.read(request);
-      await runOStateWorkerOperation(captured, (scope) => scope.execute(command), options);
+      await runAurotroneStateWorkerOperation(captured, (scope) => scope.execute(command), options);
       const foreign = holdForeignWriter(captured);
       const queued = createDeferredCore();
-      const write = runOStateWorkerOperation(
+      const write = runAurotroneStateWorkerOperation(
         captured,
         (scope) => {
           const pending = scope.execute(command);
@@ -135,7 +135,7 @@ describe("gateway chat metadata personal accounts", () => {
   });
 
   test("prepares cold, merged, missing and foreign-updated account labels without host SQL", async () => {
-    await withOTestState({ layout: "state-only", prepareProfileCatalog: true }, async () => {
+    await withAurotroneTestState({ layout: "state-only", prepareProfileCatalog: true }, async () => {
       const harness = createChatMetadataHarness();
       const owner = await ensureCanonicalUserProfileForEmail("label-owner@example.test");
       const viewer = await ensureCanonicalUserProfileForEmail("label-viewer@example.test");
@@ -171,7 +171,7 @@ describe("gateway chat metadata personal accounts", () => {
         expect(await read()).toEqual(label("Original"));
         await mergeCanonicalUserProfiles(owner.id, successor.id);
         expect(await read()).toEqual(label("Successor"));
-        const foreign = new DatabaseSync(resolveOStateSqlitePath());
+        const foreign = new DatabaseSync(resolveAurotroneStateSqlitePath());
         try {
           foreign
             .prepare("UPDATE user_profiles SET display_name = ? WHERE id = ?")
@@ -190,7 +190,7 @@ describe("gateway chat metadata personal accounts", () => {
   test.each(["requester", "display", "physical source"])(
     "refuses a changed %s while its label reply is pending",
     async (change) => {
-      await withOTestState(
+      await withAurotroneTestState(
         { layout: "state-only", prepareProfileCatalog: true },
         async () => {
           const harness = createChatMetadataHarness();
@@ -212,7 +212,7 @@ describe("gateway chat metadata personal accounts", () => {
               } else if (change === "display") {
                 await setCanonicalUserProfileDisplayName(owner.id, "After");
               } else {
-                const pathname = resolveOStateSqlitePath();
+                const pathname = resolveAurotroneStateSqlitePath();
                 const original = `${pathname}.original`;
                 renameSync(pathname, original);
                 restoreSource = () => {
@@ -257,7 +257,7 @@ describe("gateway chat metadata personal accounts", () => {
   );
 
   test("omits personal account summary reads from startup", async () => {
-    await withOTestState({ layout: "state-only", prepareProfileCatalog: true }, async () => {
+    await withAurotroneTestState({ layout: "state-only", prepareProfileCatalog: true }, async () => {
       const harness = createChatMetadataHarness();
       const owner = ensureProfileForEmail("owner@example.test");
       const authProfileId = connectChatMetadataAccount(owner.id);
@@ -284,7 +284,7 @@ describe("gateway chat metadata personal accounts", () => {
   });
 
   test("keeps persisted-session metadata separate from personal defaults and draft previews", async () => {
-    await withOTestState(
+    await withAurotroneTestState(
       {
         layout: "state-only",
         prefix: "personal-chat-metadata-",
@@ -391,7 +391,7 @@ describe("gateway chat metadata personal accounts", () => {
 });
 
 function createAuthHarnesses(authStore: AuthProfileStore, key: string) {
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     auth: { order: { acme: ["acme:primary"] } },
     agents: {
       defaults: { model: { primary: "acme/model" }, models: { "acme/model": {} } },
@@ -416,7 +416,7 @@ function createAuthHarnesses(authStore: AuthProfileStore, key: string) {
 describe("gateway chat metadata auth deadlines", () => {
   test("retains metadata on bookkeeping and reads cleared and renewed cooldowns from a full catalog", async () => {
     const clock = vi.spyOn(Date, "now").mockReturnValue(10_000);
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       auth: { order: { acme: ["acme:primary"] } },
       agents: {
         defaults: { model: { primary: "acme/model" }, models: { "acme/model": {} } },

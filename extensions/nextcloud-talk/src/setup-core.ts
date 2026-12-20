@@ -1,25 +1,25 @@
-import { createChannelDmPolicy } from "o/plugin-sdk/channel-dm-policy";
+import { createChannelDmPolicy } from "aurotrone/plugin-sdk/channel-dm-policy";
 import {
   defineChannelSetupContract,
   type ChannelSetupAdapter,
   type ChannelSetupInput,
-} from "o/plugin-sdk/channel-setup";
-import { normalizeAccountId } from "o/plugin-sdk/routing";
+} from "aurotrone/plugin-sdk/channel-setup";
+import { normalizeAccountId } from "aurotrone/plugin-sdk/routing";
 import {
   applyAccountNameToChannelSection,
   createPromptParsedAllowFromForAccount,
   patchScopedAccountConfig,
-} from "o/plugin-sdk/setup";
+} from "aurotrone/plugin-sdk/setup";
 import {
   createSetupInputPresenceValidator,
   mergeAllowFromEntries,
   createSetupTranslator,
-} from "o/plugin-sdk/setup-runtime";
-import { formatDocsLink } from "o/plugin-sdk/setup-tools";
+} from "aurotrone/plugin-sdk/setup-runtime";
+import { formatDocsLink } from "aurotrone/plugin-sdk/setup-tools";
 import {
   normalizeLowercaseStringOrEmpty,
   readNonEmptyStringPreservingWhitespace as readNonEmptyUntrimmedString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveDefaultNextcloudTalkAccountId, resolveNextcloudTalkAccount } from "./accounts.js";
 import type { CoreConfig } from "./types.js";
 

@@ -10,11 +10,11 @@ import { readSessionEntryReadOnlyInWorker } from "../../config/sessions/session-
 import * as workerAdmission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
 import {
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db.js";
-import * as stateWorker from "../../state/o-state-worker-store.js";
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
+import * as stateWorker from "../../state/aurotrone-state-worker-store.js";
 import {
   resolveLocalWorkspaceOwner,
   reuseLocalWorkspaceProjection,
@@ -100,8 +100,8 @@ it("refuses persisted foreign handoffs before transferring the row", async () =>
           ? { sessionId: randomUUID() }
           : { localWorkspaceHandoff: { ...saved.receipt, [foreign]: randomUUID() } },
       );
-      await closeOAgentDatabasesAsync();
-      await closeOStateDatabaseAsync();
+      await closeAurotroneAgentDatabasesAsync();
+      await closeAurotroneStateDatabaseAsync();
       let transfers = 0;
       const command = probe.command(stateWorker, (request, options, worker) => {
         if (request.type === "localWorkspace.mutate") {
@@ -134,7 +134,7 @@ it.each(["caller revoked at commit", "successor reassigned at commit"] as const)
       const saved = await persistCut(fixture);
       let current = true;
       if (revocation === "successor reassigned at commit") {
-        openOAgentDatabase({ agentId: fixture.scope.agentId });
+        openAurotroneAgentDatabase({ agentId: fixture.scope.agentId });
       }
       let transfers = 0;
       let commits = 0;
@@ -190,8 +190,8 @@ it.each(["caller revoked at commit", "successor reassigned at commit"] as const)
       expect(
         (await readSessionEntryReadOnlyInWorker(fixture.scope))?.localWorkspaceHandoff,
       ).toEqual(saved.receipt);
-      await closeOAgentDatabasesAsync();
-      await closeOStateDatabaseAsync();
+      await closeAurotroneAgentDatabasesAsync();
+      await closeAurotroneStateDatabaseAsync();
       await expect(
         resolveLocalWorkspaceOwner({ cfg, ...fixture.scope, assertCurrent }),
       ).rejects.toThrow(
@@ -213,8 +213,8 @@ it("keeps persisted sessions without a handoff usable after settings and ordinar
       (await readSessionEntryReadOnlyInWorker(fixture.scope))?.localWorkspaceHandoff,
     ).toBeUndefined();
     await patchSessionEntryCore(fixture.scope, () => ({ label: "Renamed", thinkingLevel: "high" }));
-    await closeOAgentDatabasesAsync();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneAgentDatabasesAsync();
+    await closeAurotroneStateDatabaseAsync();
     using owner = expectDefined(
       await resolveLocalWorkspaceOwner({ cfg, ...fixture.scope }),
       "existing owner without a handoff",

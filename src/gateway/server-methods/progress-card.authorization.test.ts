@@ -5,9 +5,9 @@ import {
   resetSessionEntryLifecycle,
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { ProgressCardStore } from "../../session-cards/progress-card-store.types.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { withRestoredMocks } from "../../test-utils/vitest-spies.js";
 import { progressCardStore } from "../progress-card-store.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
@@ -21,10 +21,10 @@ import type { GatewayRequestContext, RespondFn } from "./types.js";
 
 type Target = { sessionKey: string; agentId: string };
 const withState = (run: () => Promise<void>) =>
-  withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, run);
+  withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, run);
 
-function config(overrides: Partial<OConfig> = {}) {
-  const cfg: OConfig = {
+function config(overrides: Partial<AurotroneConfig> = {}) {
+  const cfg: AurotroneConfig = {
     ...rolePolicyConfig(),
     agents: { ownership: "explicit", entries: { main: {}, work: {} } },
     ...overrides,
@@ -33,7 +33,7 @@ function config(overrides: Partial<OConfig> = {}) {
   return cfg;
 }
 
-function cardContext(cfg: OConfig) {
+function cardContext(cfg: AurotroneConfig) {
   const broadcast = vi.fn();
   const context = {
     getRuntimeConfig: () => cfg,

@@ -12,7 +12,7 @@ const { extract } = vi.hoisted(() => ({
 vi.mock("../infra/install-source-utils.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../infra/install-source-utils.js")>()),
   withInstallWorkspace: vi.fn(async (_prefix: string, run: (dir: string) => Promise<unknown>) =>
-    run("/tmp/o-npm-pack-install-test"),
+    run("/tmp/aurotrone-npm-pack-install-test"),
   ),
   packNpmSpecToArchive: vi.fn(),
   resolveArchiveSourcePath: async (archivePath: string) => ({ ok: true, path: archivePath }),
@@ -23,7 +23,7 @@ vi.mock("../infra/install-flow.js", async (importOriginal) => ({
 }));
 
 const baseSpec = "@aurotrone/test@1.0.0";
-const baseArchivePath = "/tmp/o-test.tgz";
+const baseArchivePath = "/tmp/aurotrone-test.tgz";
 const installed = {
   ok: true as const,
   hookPackId: "audit-hooks",
@@ -53,7 +53,7 @@ describe("npm hook admission", () => {
   });
 
   it("rejects non-registry specs before packing or creating a workspace", async () => {
-    await expect(install({ spec: "file:/tmp/o.tgz" })).resolves.toEqual({
+    await expect(install({ spec: "file:/tmp/aurotrone.tgz" })).resolves.toEqual({
       ok: false,
       error: "unsupported npm spec: protocol specs are not allowed",
     });
@@ -134,7 +134,7 @@ describe("npm archive workspace lifetime", () => {
     packed();
     const failure = new Error("workspace cleanup failed");
     vi.mocked(withInstallWorkspace).mockImplementationOnce(async (_prefix, run) => {
-      await run("/tmp/o-npm-pack-install-test");
+      await run("/tmp/aurotrone-npm-pack-install-test");
       throw failure;
     });
     await expect(install()).rejects.toBe(failure);
@@ -156,7 +156,7 @@ describe("npm archive workspace lifetime", () => {
         await fs.writeFile(archivePath, "owned archive");
         return { ok: true, archivePath, metadata: { version: "1.0.0" } };
       });
-      const transactionKey = Symbol.for("o.packageDirInstallTransaction");
+      const transactionKey = Symbol.for("aurotrone.packageDirInstallTransaction");
       const transaction = { commit: vi.fn(), rollback: vi.fn() };
       const failure = {
         ok: false as const,

@@ -162,7 +162,7 @@ describe.skipIf(process.platform === "win32")("Gateway spawn broker lifetime", (
   nodeIt.each(["shutdown", "startup failure", "shutdown failure"] as const)(
     "owns the auth read child through runtime callbacks and %s",
     async (phase) => {
-      const root = tempDirs.make("o-gateway-auth-worker-");
+      const root = tempDirs.make("aurotrone-gateway-auth-worker-");
       const source = path.join(root, "source.sqlite");
       new (requireNodeSqlite().DatabaseSync)(source).close();
       const read = () =>

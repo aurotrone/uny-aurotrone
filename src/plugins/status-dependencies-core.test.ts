@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import * as hostRootResolver from "../infra/o-root.js";
+import * as hostRootResolver from "../infra/aurotrone-root.js";
 import {
   buildManagedPluginDependencyStatus,
   buildPluginDependencyStatus,
@@ -9,7 +9,7 @@ import {
 } from "./status-dependencies-core.js";
 import { usePluginTempDir } from "./test-helpers/fs-fixtures.js";
 
-const createPluginRoot = usePluginTempDir(afterEach, "o-plugin-dependency-status", () => {
+const createPluginRoot = usePluginTempDir(afterEach, "aurotrone-plugin-dependency-status", () => {
   vi.restoreAllMocks();
 });
 const required = { "required-runtime": "1.0.0" };
@@ -39,7 +39,7 @@ function createHostFixture() {
   const parent = createPluginRoot();
   const projectRoot = path.join(parent, "project");
   const rootDir = writeDependency(projectRoot, "@example/plugin");
-  const hostRoot = hostRootResolver.resolveOPackageRootSync({ moduleUrl: import.meta.url });
+  const hostRoot = hostRootResolver.resolveAurotronePackageRootSync({ moduleUrl: import.meta.url });
   if (!hostRoot) {
     throw new Error("Expected the running Aurotrone package root");
   }
@@ -188,7 +188,7 @@ describe("plugin dependency health", () => {
     (dependencies) => {
       const rootDir = createPluginRoot();
       const resolver = vi
-        .spyOn(hostRootResolver, "resolveOPackageRootSync")
+        .spyOn(hostRootResolver, "resolveAurotronePackageRootSync")
         .mockImplementation(() => {
           throw new Error("No required host needs auditing");
         });
@@ -244,7 +244,7 @@ describe("plugin dependency health", () => {
       linkHost(projectRoot, hostRoot);
     }
     if (layout === "unknown-host") {
-      vi.spyOn(hostRootResolver, "resolveOPackageRootSync").mockReturnValue(null);
+      vi.spyOn(hostRootResolver, "resolveAurotronePackageRootSync").mockReturnValue(null);
     }
     const params = { rootDir, dependencyRootDir: projectRoot, dependencies: { aurotrone: "*" } };
     expect(buildManagedPluginDependencyStatus(params).missing).toEqual(

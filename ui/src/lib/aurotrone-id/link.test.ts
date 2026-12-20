@@ -9,10 +9,10 @@ import {
   verifyOwnerStatement,
   type Ed25519PublicKey,
   type IrohEndpointKey,
-} from "../../../../packages/o-id-protocol/src/index.ts";
-import { createOIdCeremony, type OIdLinkPreparation } from "./link.ts";
+} from "../../../../packages/aurotrone-id-protocol/src/index.ts";
+import { createAurotroneIdCeremony, type AurotroneIdLinkPreparation } from "./link.ts";
 
-const prep: OIdLinkPreparation = {
+const prep: AurotroneIdLinkPreparation = {
   auro_id: "0123456789abcdef0123456789abcdef",
   hostname: "0123456789abcdef0123456789abcdef.auros.example.test",
   k_srv: formatIrohEndpointKey(randomBytes(32)) as IrohEndpointKey,
@@ -23,7 +23,7 @@ const prep: OIdLinkPreparation = {
 
 describe("Make reachable ceremony", () => {
   it("creates a kit whose root signs D1's certificate and the binding for this auro", async () => {
-    const ceremony = createOIdCeremony();
+    const ceremony = createAurotroneIdCeremony();
     const kit = await ceremony.createKit();
     expect(kit.text).toMatch(/^OCK1-/);
     expect(kit.rootFingerprint).toMatch(/^[0-9A-Z]{5}(-[0-9A-Z]{5}){3}$/);
@@ -58,7 +58,7 @@ describe("Make reachable ceremony", () => {
   });
 
   it("gives overlapping kit requests one kit, whose root signs the binding", async () => {
-    const ceremony = createOIdCeremony();
+    const ceremony = createAurotroneIdCeremony();
     const [first, second] = await Promise.all([ceremony.createKit(), ceremony.createKit()]);
     expect(second.text).toBe(first.text);
     const recovered = await deriveRootSigner(await decodeKit(second.text));
@@ -69,7 +69,7 @@ describe("Make reachable ceremony", () => {
   });
 
   it("cannot sign after the root is discarded", async () => {
-    const ceremony = createOIdCeremony();
+    const ceremony = createAurotroneIdCeremony();
     await ceremony.createKit();
     ceremony.discard();
     await expect(ceremony.sign(prep, await generateEd25519Signer(), "x")).rejects.toThrow(

@@ -72,7 +72,7 @@ suite.define(() => {
         await seedSidebarOwnerFilter(page, suite.server.baseUrl, "viewer", "involving-me");
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, selected));
         await expectBrowser(page.locator(".agent-chat__composer-combobox textarea")).toBeVisible();
-        const sidebar = page.locator("o-app-sidebar");
+        const sidebar = page.locator("aurotrone-app-sidebar");
         const sessionList = sidebar.locator(".sidebar-session-content");
         const personalRow = sessionList.locator(`[data-session-key="${personal}"]`);
         await expectBrowser(personalRow).toHaveCount(0);

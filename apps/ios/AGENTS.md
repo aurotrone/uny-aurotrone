@@ -9,9 +9,9 @@
 
 ## UI / Typography
 
-- Style text at the control, not a distant parent. Use `OType` for iOS, `OChatTypography` for shared chat, `WatchAuroType` for watch and `OActivityType` for Live Activities.
+- Style text at the control, not a distant parent. Use `AurotroneType` for iOS, `AurotroneChatTypography` for shared chat, `WatchAuroType` for watch and `AurotroneActivityType` for Live Activities.
 - Prefer explicit branded labels and placeholders. For secure overlays, name the field with `.accessibilityLabel(...)` and hide decorative text from accessibility.
-- System fonts only for SF Symbol sizing or unavoidable platform exceptions. Explain each exception. For text changes run `apps/ios/Tests/OTypographyTests.swift`.
+- System fonts only for SF Symbol sizing or unavoidable platform exceptions. Explain each exception. For text changes run `apps/ios/Tests/AurotroneTypographyTests.swift`.
 
 ## Concurrency
 
@@ -20,7 +20,7 @@
 
 ## Secrets
 
-- Hold input in `@State` until saved. Store secrets, including setup codes, only in `GenericPasswordKeychainStore` or OKit's protected device credential store. Never use `UserDefaults`, `@AppStorage`, `@SceneStorage` or plain files.
+- Hold input in `@State` until saved. Store secrets, including setup codes, only in `GenericPasswordKeychainStore` or AurotroneKit's protected device credential store. Never use `UserDefaults`, `@AppStorage`, `@SceneStorage` or plain files.
 
 ## Licenses Screen
 

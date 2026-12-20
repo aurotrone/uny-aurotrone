@@ -12,7 +12,7 @@ import {
   normalizeProviderId,
 } from "@aurotrone/model-catalog-core/provider-id";
 import { tryResolveLegacyCompatibilityAgentId } from "../config/legacy.default-agent-owner.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { hasConfiguredSecretInput } from "../config/types.secrets.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
 import type { PreparedProviderStaticCatalog } from "../plugins/provider-discovery.js";
@@ -21,7 +21,7 @@ import { resolveProviderRefOwnership } from "../plugins/providers.js";
 import { dedupeByKey } from "../shared/dedupe-by-key.js";
 import { readAgentDatabaseReadAdmissionRefusal } from "../state/agent-database-admission.js";
 import { getOrLoadAgentDeletionJournalStatus } from "../state/agent-deletion-journal-status.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { resolveAgentEntry, toAgentEntriesRecord } from "./agent-scope-config.js";
 import { listAgentIds, resolveAgentDir, resolveAgentWorkspaceDir } from "./agent-scope.js";
 import {
@@ -48,7 +48,7 @@ import type { AuthStorageData } from "./sessions/auth-storage.js";
 import { resolveEffectiveAgentRuntime } from "./thinking-runtime.js";
 
 export function collectPreparedModelRuntimeConfiguredRefs(
-  config: OConfig,
+  config: AurotroneConfig,
   agentId: string | undefined,
   runtimePluginSelections: PreparedModelRuntimeInput["runtimePluginSelections"] = [],
 ): ConfiguredModelRef[] {
@@ -80,7 +80,7 @@ export function collectPreparedModelRuntimeConfiguredRefs(
 }
 
 export function customContextProviderIds(
-  config: OConfig,
+  config: AurotroneConfig,
   metadataSnapshot?: Pick<PluginMetadataSnapshot, "manifestRegistry">,
 ): string[] {
   const declared = normalizeProviderMapKeys(config.models?.providers);
@@ -93,7 +93,7 @@ export function customContextProviderIds(
 }
 
 export function collectPreparedModelRuntimeProviderIds(
-  config: OConfig,
+  config: AurotroneConfig,
   credentials: Readonly<AuthStorageData>,
   includeCredentialProviders: boolean,
   configuredModelRefs: readonly ConfiguredModelRef[] = collectConfiguredModelRefs(config),
@@ -141,7 +141,7 @@ export function collectPreparedModelRuntimeProviderIds(
 }
 
 export function collectConfiguredProviderIdsNeedingStaticCatalog(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   configuredModelRefs?: readonly ConfiguredModelRef[];
   resolveStaticCatalogModel: (lookup: {
     provider: string;
@@ -177,7 +177,7 @@ export function collectConfiguredProviderIdsNeedingStaticCatalog(params: {
 }
 
 export function prepareConfiguredRuntimeModels(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   inlineProviderModels: readonly InlineModelEntry[];
   configuredModelRefs: readonly ModelCatalogRef[];
   metadataSnapshot: PluginMetadataSnapshot;
@@ -227,7 +227,7 @@ export function prepareConfiguredRuntimeModels(params: {
 }
 
 export function prepareRuntimeCapabilityModels(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   agentId?: string;
   candidates: readonly ModelCatalogEntry[];
   resolveRuntimeModel: (lookup: {
@@ -304,7 +304,7 @@ function findPreparedProviderStaticCatalogModel(params: {
 }
 
 export function listConfiguredOwnerInputs(
-  config: OConfig,
+  config: AurotroneConfig,
   defaultWorkspaceDir?: string,
   allowGatewaySubagentBinding?: boolean,
   preservedWorkspaceByAgentDir?: ReadonlyMap<string, ReadonlyMap<string, string>>,
@@ -312,7 +312,7 @@ export function listConfiguredOwnerInputs(
 ): PreparedModelRuntimeInput[] {
   const compatibilityAgentId = tryResolveLegacyCompatibilityAgentId(config);
   const inheritedAuthDir = resolveLegacyInheritedAuthDir(config);
-  const statePath = resolveOStateSqlitePath();
+  const statePath = resolveAurotroneStateSqlitePath();
   return listAgentIds(config)
     .filter((agentId) => {
       const deletion = getOrLoadAgentDeletionJournalStatus(statePath, agentId, () => undefined);

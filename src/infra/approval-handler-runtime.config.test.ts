@@ -1,6 +1,6 @@
 import { expect, it, onTestFinished } from "vitest";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withGatewayNativeApprovalRuntime } from "./approval-gateway-runtime-context.js";
 import type { GatewayNativeApprovalRuntime } from "./approval-gateway-runtime.types.js";
 import type { ChannelApprovalNativeRuntimeAdapterAsync } from "./approval-handler-runtime-types.js";
@@ -34,7 +34,7 @@ function createCapability(approvalKind: ChannelApprovalKind) {
   };
   return {
     native: {
-      describeDeliveryCapabilities: (_params: { cfg: OConfig }) => ({
+      describeDeliveryCapabilities: (_params: { cfg: AurotroneConfig }) => ({
         enabled: true,
         preferredSurface: "origin" as const,
         supportsOriginSurface: true,
@@ -47,7 +47,7 @@ function createCapability(approvalKind: ChannelApprovalKind) {
   };
 }
 
-function createGatewayRuntime(getRuntimeConfig: () => OConfig) {
+function createGatewayRuntime(getRuntimeConfig: () => AurotroneConfig) {
   const subscribers: Parameters<GatewayNativeApprovalRuntime["subscribe"]>[0][] = [];
   const routeCoordinator = createApprovalNativeRouteCoordinator();
   onTestFinished(() => routeCoordinator.close());
@@ -96,17 +96,17 @@ function pluginRequest(id: string): PluginApprovalRequest {
 it.for(["exec", "system-agent"] as const)(
   "uses reloaded config and pins an admitted %s request through delivery and resolution",
   async (approvalKind, { signal }) => {
-    const initial: OConfig = { gateway: { publicOrigin: "https://before.example.com" } };
-    const admitted: OConfig = { gateway: { publicOrigin: "https://admitted.example.com" } };
+    const initial: AurotroneConfig = { gateway: { publicOrigin: "https://before.example.com" } };
+    const admitted: AurotroneConfig = { gateway: { publicOrigin: "https://admitted.example.com" } };
     let current = initial;
     const gateway = createGatewayRuntime(() => current);
     const entered = createDeferred();
     const release = createDeferred();
     const delivered = createDeferred();
     const finalized = createDeferred();
-    const deliveries: Array<{ cfg: OConfig; pendingPayload: unknown }> = [];
-    const plannedConfigs: OConfig[] = [];
-    const finalizedConfigs: OConfig[] = [];
+    const deliveries: Array<{ cfg: AurotroneConfig; pendingPayload: unknown }> = [];
+    const plannedConfigs: AurotroneConfig[] = [];
+    const finalizedConfigs: AurotroneConfig[] = [];
     const capability = createCapability(approvalKind);
     const describeDelivery = capability.native.describeDeliveryCapabilities;
     capability.native.describeDeliveryCapabilities = (params) => {
@@ -177,7 +177,7 @@ it.for(["exec", "system-agent"] as const)(
 it.each(["exec", "plugin"] as const)(
   "selects the new account after %s forwarding targets hot-apply",
   async (approvalKind) => {
-    const configForAccount = (accountId: string): OConfig => ({
+    const configForAccount = (accountId: string): AurotroneConfig => ({
       approvals: {
         [approvalKind]: {
           enabled: true,
@@ -225,11 +225,11 @@ it.each(["exec", "plugin"] as const)(
 );
 
 it("keeps standalone configuration when called in another Gateway scope", async () => {
-  const cfg: OConfig = { gateway: { publicOrigin: "https://standalone.example.com" } };
+  const cfg: AurotroneConfig = { gateway: { publicOrigin: "https://standalone.example.com" } };
   const gateway = createGatewayRuntime(() => ({
     gateway: { publicOrigin: "https://unrelated.example.com" },
   }));
-  const deliveries: OConfig[] = [];
+  const deliveries: AurotroneConfig[] = [];
   const capability = createCapability("exec");
   capability.nativeRuntimeAsync.transport.deliverPending = ({ cfg: deliveredConfig }) => {
     deliveries.push(deliveredConfig);

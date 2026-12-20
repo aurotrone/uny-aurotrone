@@ -1,17 +1,17 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { redeemDevicePairingJoinCode } from "../infra/device-pairing-join-code.js";
 import { isDevicePairingJoinCode } from "../pairing/join-code.js";
 import { resolveConfiguredPairingPublicUrl } from "../pairing/setup-code.js";
-import { executeExistingOStateRead } from "../state/o-state-db-readonly.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import { AUTH_RATE_LIMIT_SCOPE_DEVICE_JOIN, type AuthRateLimiter } from "./auth-rate-limit.js";
 import { sendJson } from "./http-common.js";
 import { withSerializedRateLimitAttempt } from "./rate-limit-attempt-serialization.js";
 
 export async function isDevicePairingJoinContextPath(
   contextPath: string,
-  config: OConfig,
+  config: AurotroneConfig,
 ): Promise<boolean> {
   const endpoints = [resolveConfiguredPairingPublicUrl(config), config.gateway?.remote?.url];
   if (
@@ -21,7 +21,7 @@ export async function isDevicePairingJoinContextPath(
   ) {
     return true;
   }
-  const result = await executeExistingOStateRead(
+  const result = await executeExistingAurotroneStateRead(
     {},
     { type: "devicePairingJoin.hasContextPath", input: { contextPath, nowMs: Date.now() } },
     { current: true },
@@ -40,11 +40,11 @@ export async function handleDevicePairingJoinHttpRequest(params: {
   params.res.setHeader("Cache-Control", "no-store");
   const validRequest =
     params.req.method === "GET" && !parsed?.search && isDevicePairingJoinCode(params.shortcode);
-  let context: ReturnType<typeof captureOStateWorkerContext> | undefined;
+  let context: ReturnType<typeof captureAurotroneStateWorkerContext> | undefined;
   let captureFailure: { error: unknown } | undefined;
   if (validRequest) {
     try {
-      context = captureOStateWorkerContext();
+      context = captureAurotroneStateWorkerContext();
     } catch (error) {
       captureFailure = { error };
     }

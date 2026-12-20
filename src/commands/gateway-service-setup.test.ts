@@ -46,7 +46,7 @@ vi.mock("./daemon-install-auth-profiles-source.runtime.js", () => ({
 
 afterEach(() => vi.resetAllMocks());
 
-const writePackageFiles = (root: string, files = ["o.mjs", "dist/index.js"]) => {
+const writePackageFiles = (root: string, files = ["aurotrone.mjs", "dist/index.js"]) => {
   for (const file of files) {
     fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
     fs.writeFileSync(path.join(root, file), "");
@@ -68,7 +68,7 @@ describe("Gateway service planned from a disposable npx CLI", () => {
     );
     writePackageFiles(npxPackage);
     argv = process.argv;
-    process.argv = ["node", path.join(npxPackage, "o.mjs"), "gateway", "install"];
+    process.argv = ["node", path.join(npxPackage, "aurotrone.mjs"), "gateway", "install"];
     events.length = 0;
     stagedFiles = undefined;
     mocks.runGlobalPackageUpdateSteps.mockImplementation(
@@ -126,7 +126,7 @@ describe("Gateway service planned from a disposable npx CLI", () => {
   });
   const durableLayout = () =>
     resolveNpmGlobalPrefixLayoutFromPrefix(path.join(root, "state", "npm"));
-  const durableEntrypoint = () => path.join(durableLayout().globalRoot, "aurotrone", "o.mjs");
+  const durableEntrypoint = () => path.join(durableLayout().globalRoot, "aurotrone", "aurotrone.mjs");
   const durableRuntimeEntry = () =>
     path.join(durableLayout().globalRoot, "aurotrone", "dist", "index.js");
   const installedArguments = (gateway: GatewayService) =>
@@ -241,7 +241,7 @@ describe("Gateway service planned from a disposable npx CLI", () => {
   );
 
   it("refuses a staged copy without the entry the service will run, before the service", async () => {
-    stagedFiles = ["o.mjs"];
+    stagedFiles = ["aurotrone.mjs"];
     const gateway = service();
     const installation = await prepare(gateway);
 

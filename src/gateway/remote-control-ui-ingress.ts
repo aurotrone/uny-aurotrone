@@ -24,7 +24,7 @@ import { ensureCanonicalGatewayOwnerProfile } from "../state/user-profile-writes
 import { gatewayIngressPrincipalAuthError, gatewayPersonPrincipalAuthError } from "./auth.js";
 import { validateRemoteControlUiFrameAncestors } from "./control-ui-csp.js";
 import { filterRemoteControlUiPluginReadCookies } from "./control-ui-plugin-auth-cookie.js";
-import { oIdSubjectRolePolicy } from "./o-id/tunnel-principal.js";
+import { aurotroneIdSubjectRolePolicy } from "./aurotrone-id/tunnel-principal.js";
 import { resolveGatewayOperatorAccessAuthority } from "./operator-access-policy.js";
 import { operatorRoleSubject } from "./operator-role-enforcement.js";
 import { resolveOperatorRolePolicyForAssignment } from "./operator-role-policy.js";
@@ -51,7 +51,7 @@ const requestHeaders = new Set([
   "accept-language",
   "accept-encoding",
   "authorization",
-  "x-o-gateway-authorization",
+  "x-aurotrone-gateway-authorization",
   "content-type",
   "range",
   "if-range",
@@ -65,8 +65,8 @@ const requestHeaders = new Set([
   "service-worker",
 ]);
 const responseHeaders = new Set([
-  "x-o-gateway-authorization-accepted",
-  "x-o-gateway-authorization-rejected",
+  "x-aurotrone-gateway-authorization-accepted",
+  "x-aurotrone-gateway-authorization-rejected",
   "content-type",
   "content-length",
   "content-encoding",
@@ -273,7 +273,7 @@ export function createGatewayControlUiIngressFactory(params: {
         const initial = initialIdentity.profile;
         const emailBindingIds = prepared.emailBindingIds;
         const readRole = (current: typeof initial) =>
-          oIdSubjectRolePolicy(admission?.principal, () =>
+          aurotroneIdSubjectRolePolicy(admission?.principal, () =>
             resolveOperatorRolePolicyForAssignment(
               profileId,
               current.assignedRole,
@@ -287,7 +287,7 @@ export function createGatewayControlUiIngressFactory(params: {
           principal.kind !== "owner"
             ? resolveGatewayOperatorAccessAuthority(profileId, host.getRuntimeConfig(), {
                 requireLivePolicySet: true,
-                oIdPrincipal: admission?.principal,
+                aurotroneIdPrincipal: admission?.principal,
               })
             : undefined;
         const signal = AbortSignal.any([
@@ -340,7 +340,7 @@ export function createGatewayControlUiIngressFactory(params: {
               audienceId: options.audienceId,
               principal,
               ...(principal.kind === "delegated-person" ? { admission: principal.admission } : {}),
-              ...(admission ? { oIdPrincipal: admission.principal } : {}),
+              ...(admission ? { aurotroneIdPrincipal: admission.principal } : {}),
               ...(recoverySource ? { recoverySource } : {}),
               authenticatedUserProfile: {
                 profileId,
@@ -351,7 +351,7 @@ export function createGatewayControlUiIngressFactory(params: {
               },
               preparedSessionProfile: {
                 profileId,
-                oIdAccountIds: profile.oIdAccountIds,
+                aurotroneIdAccountIds: profile.aurotroneIdAccountIds,
                 role: profile.assignedRole,
                 githubLogin: profile.githubLogin ?? null,
                 aliases,
@@ -416,7 +416,7 @@ export function createGatewayControlUiIngressFactory(params: {
         operatorDeviceTokenIdentity: null,
         operatorRoleActor: principalSnapshot.operatorRoleActor,
         operatorAccessAuthority: principalSnapshot.operatorAccessAuthority,
-        oIdPrincipal: principalSnapshot.oIdPrincipal,
+        aurotroneIdPrincipal: principalSnapshot.aurotroneIdPrincipal,
         pluginRuntimeOwnerId: pluginId,
       };
       const client: GatewayClient = {

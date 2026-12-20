@@ -5,28 +5,28 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import { RequestClient } from "./internal/rest.js";
 
 const loadWebMediaRawMock = vi.hoisted(() => vi.fn());
-vi.mock("o/plugin-sdk/web-media", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/web-media")>()),
+vi.mock("aurotrone/plugin-sdk/web-media", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/web-media")>()),
   loadWebMediaRaw: loadWebMediaRawMock,
 }));
 
 const tempPathMocks = vi.hoisted(() => ({ rootDir: "" }));
-vi.mock("o/plugin-sdk/temp-path", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/temp-path")>()),
-  resolvePreferredOTmpDir: () => tempPathMocks.rootDir,
+vi.mock("aurotrone/plugin-sdk/temp-path", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/temp-path")>()),
+  resolvePreferredAurotroneTmpDir: () => tempPathMocks.rootDir,
 }));
 
 const mediaMocks = vi.hoisted(() => ({
   probe: vi.fn<(args: string[]) => Promise<string>>(),
   ffmpeg: vi.fn<(args: string[]) => Promise<void>>(),
 }));
-vi.mock("o/plugin-sdk/media-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/media-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/media-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/media-runtime")>()),
   runFfprobe: mediaMocks.probe,
   runFfmpeg: mediaMocks.ffmpeg,
 }));
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
   fetchWithSsrFGuard: vi.fn(async ({ init }: { init?: RequestInit }) => ({
     response:
       init?.method === "POST"
@@ -73,7 +73,7 @@ let sendVoiceMessageDiscord: typeof import("./send.voice.js").sendVoiceMessageDi
 describe("sendVoiceMessageDiscord", () => {
   beforeAll(async () => {
     tempPathMocks.rootDir = await fs.mkdtemp(
-      path.join(os.tmpdir(), "o-discord-voice-send-"),
+      path.join(os.tmpdir(), "aurotrone-discord-voice-send-"),
     );
     ({ sendVoiceMessageDiscord } = await import("./send.voice.js"));
   });
@@ -198,7 +198,7 @@ describe("sendVoiceMessageDiscord", () => {
 
   it("reads relative voice files from the trusted reader-free workspace without widening its roots", async () => {
     const fixtureRoot = await fs.realpath(
-      await fs.mkdtemp(path.join(os.tmpdir(), "o-discord-voice-")),
+      await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-discord-voice-")),
     );
     const workspaceDir = path.join(fixtureRoot, "workspace");
     await fs.mkdir(workspaceDir);
@@ -206,8 +206,8 @@ describe("sendVoiceMessageDiscord", () => {
     await fs.writeFile(path.join(fixtureRoot, "outside.ogg"), Buffer.from("OggS outside voice"));
     const mediaAccess = { localRoots: [workspaceDir], workspaceDir };
     const { loadWebMediaRaw } = await vi.importActual<
-      typeof import("o/plugin-sdk/web-media")
-    >("o/plugin-sdk/web-media");
+      typeof import("aurotrone/plugin-sdk/web-media")
+    >("aurotrone/plugin-sdk/web-media");
     loadWebMediaRawMock.mockImplementation(loadWebMediaRaw);
     const { rest, postMock } = makeVoiceRest();
 

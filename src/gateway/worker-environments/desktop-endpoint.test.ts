@@ -9,7 +9,7 @@ describe("worker desktop endpoint", () => {
   const terminal = { id: "terminal", executablePath: "/usr/bin/xfce4-terminal" };
   const browser = {
     id: "browser",
-    executablePath: "/usr/local/bin/o-worker-browser",
+    executablePath: "/usr/local/bin/aurotrone-worker-browser",
     cdpPort: 9222,
   };
 
@@ -21,7 +21,7 @@ describe("worker desktop endpoint", () => {
       'desktop app id must be "browser" or "terminal"',
     ],
     [
-      [terminal, { ...terminal, executablePath: "/usr/local/bin/o-worker-terminal" }],
+      [terminal, { ...terminal, executablePath: "/usr/local/bin/aurotrone-worker-terminal" }],
       "desktop app id terminal must be unique",
     ],
     [
@@ -35,7 +35,7 @@ describe("worker desktop endpoint", () => {
     expect(() => normalize({ apps })).toThrow(error);
   });
 
-  it.each(["/opt/o", "C:\\ProgramData\\Aurotrone"])(
+  it.each(["/opt/aurotrone", "C:\\ProgramData\\Aurotrone"])(
     "admits provider-owned desktop paths and args for %s",
     (root) => {
       const desktop: WorkerDesktopEndpoint = {

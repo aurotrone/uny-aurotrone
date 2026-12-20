@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import path from "node:path";
-import { sanitizeUntrustedFileName } from "o/plugin-sdk/security-runtime";
-import { readNonBlankString } from "o/plugin-sdk/string-coerce-runtime";
+import { sanitizeUntrustedFileName } from "aurotrone/plugin-sdk/security-runtime";
+import { readNonBlankString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { Download } from "playwright-core";
 import type { BrowserDownloadCandidate, BrowserDownloadResult } from "./download-types.js";
 import { writeExternalFileWithinOutputRoot } from "./output-files.js";

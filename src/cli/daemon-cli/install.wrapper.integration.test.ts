@@ -42,9 +42,9 @@ const service = vi.hoisted(() => ({
 }));
 const executor = vi.hoisted(() => ({ current: true }));
 
-vi.mock("../../infra/o-root.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../../infra/o-root.js")>()),
-  resolveOPackageRoot: async () => path.dirname(path.dirname(process.argv[1]!)),
+vi.mock("../../infra/aurotrone-root.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../infra/aurotrone-root.js")>()),
+  resolveAurotronePackageRoot: async () => path.dirname(path.dirname(process.argv[1]!)),
 }));
 vi.mock("../update-cli/update-command-executor.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../update-cli/update-command-executor.js")>()),
@@ -132,10 +132,10 @@ it.each([true, false])(
             ]
           : []),
       ]);
-      const launcher = path.join(root, ".aurotrone-wrapper-test/bin/o");
+      const launcher = path.join(root, ".aurotrone-wrapper-test/bin/aurotrone");
       if (verifiedPackage) {
         expect((await fs.stat(launcher)).mode & 0o111).not.toBe(0);
-        expect(await fs.readlink(path.join(root, ".aurotrone/bin/o"))).toBe(launcher);
+        expect(await fs.readlink(path.join(root, ".aurotrone/bin/aurotrone"))).toBe(launcher);
       } else {
         await expect(fs.lstat(launcher)).rejects.toMatchObject({ code: "ENOENT" });
       }
@@ -156,7 +156,7 @@ beforeEach(async () => {
   defaultRuntime.exit.mockImplementation(() => {
     throw exit;
   });
-  const home = tempDirs.make("o-install-wrapper-");
+  const home = tempDirs.make("aurotrone-install-wrapper-");
   const state = path.join(home, ".aurotrone-wrapper-test");
   for (const [key, value] of Object.entries({
     HOME: home,

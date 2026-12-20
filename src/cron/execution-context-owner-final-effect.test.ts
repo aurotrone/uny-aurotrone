@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { createOOnlyToolConstructionPlan } from "../agents/test-helpers/tool-construction-plan.js";
+import { createAurotroneOnlyToolConstructionPlan } from "../agents/test-helpers/tool-construction-plan.js";
 import { setRuntimeConfigSnapshot } from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { nodePairingHandlers } from "../gateway/server-methods/nodes.pairing.js";
 import { createContext } from "../gateway/server-plugin-in-process-dispatch.test-support.js";
 import { approveDevicePairing } from "../infra/device-pairing-approval.js";
@@ -11,14 +11,14 @@ import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 
-const { createOCodingToolsInternalAsync } = await import("../agents/agent-tools.js");
+const { createAurotroneCodingToolsInternalAsync } = await import("../agents/agent-tools.js");
 const { createAdmittedGatewayToolCallerIdentity, withGatewayToolCallerIdentity } =
   await import("../agents/tools/gateway-caller-context.js");
 const { resolveGatewayScopedTools } = await import("../gateway/tool-resolution.js");
 const { PARENT_KEY, RUN_KEY, scheduledTestJob, seedScheduledSessions, prepareScheduledTestRun } =
   await import("./execution-context-run.test-support.js");
 
-const CFG: OConfig = {
+const CFG: AurotroneConfig = {
   gateway: {
     roles: {
       default: "member",
@@ -104,7 +104,7 @@ async function approveFromScheduledRun(runtime: "embedded" | "cli", revokeDuring
     const admitted = await admission.preparedRunAdmission.admit("embedded");
     const tools =
       runtime === "embedded"
-        ? await createOCodingToolsInternalAsync({
+        ? await createAurotroneCodingToolsInternalAsync({
             config: CFG,
             agentId: "main",
             sessionKey: RUN_KEY,
@@ -113,7 +113,7 @@ async function approveFromScheduledRun(runtime: "embedded" | "cli", revokeDuring
             trigger: "cron",
             jobId: stored.id,
             operationalRunInstance: admitted.operationalRunInstance,
-            toolConstructionPlan: createOOnlyToolConstructionPlan(),
+            toolConstructionPlan: createAurotroneOnlyToolConstructionPlan(),
           })
         : (
             await resolveGatewayScopedTools({

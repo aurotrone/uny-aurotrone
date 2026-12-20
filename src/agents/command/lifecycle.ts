@@ -1,5 +1,5 @@
 import { resolveReplyFailureSummary } from "../../auto-reply/reply/agent-runner-failure-reply.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { classifyGatewayStaleInstall } from "../../gateway/stale-install.js";
 import { emitAgentEvent } from "../../infra/agent-events.js";
 import { formatErrorMessageForDisplay } from "../../infra/error-diagnostics.js";
@@ -38,7 +38,7 @@ const formatLifecycleError = (error: unknown): string => {
       );
 };
 
-export function resolveAgentRunFailureNotice(error: unknown, config?: OConfig) {
+export function resolveAgentRunFailureNotice(error: unknown, config?: AurotroneConfig) {
   const message = formatErrorMessage(error);
   const summary = resolveReplyFailureSummary({
     error,

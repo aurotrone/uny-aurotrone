@@ -70,7 +70,7 @@ export function readAskUserQuestionId(
   return typeof questionId === "string" && questionId ? questionId : undefined;
 }
 
-const PAIRING_QR_REPLY_CHANNEL_DATA_KEY = "oPairingQr";
+const PAIRING_QR_REPLY_CHANNEL_DATA_KEY = "aurotronePairingQr";
 
 type PairingQrReplyChannelData = {
   setupCode: string;
@@ -92,7 +92,7 @@ export function readPairingQrReplyChannelData(
 export const FAST_MODE_AUTO_PROGRESS_KIND = "fast-mode-auto";
 
 export function isFastModeAutoProgressPayload(payload: Pick<ReplyPayload, "channelData">): boolean {
-  return payload.channelData?.oProgressKind === FAST_MODE_AUTO_PROGRESS_KIND;
+  return payload.channelData?.aurotroneProgressKind === FAST_MODE_AUTO_PROGRESS_KIND;
 }
 
 export type ReplyDeliveryContext = {
@@ -325,7 +325,7 @@ export type ReplyPayloadMetadata = {
 };
 
 const replyPayloadMetadata = resolveGlobalSingleton(
-  Symbol.for("o.replyPayloadMetadata"),
+  Symbol.for("aurotrone.replyPayloadMetadata"),
   () => new WeakMap<object, ReplyPayloadMetadata>(),
 );
 

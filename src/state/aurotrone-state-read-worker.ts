@@ -18,39 +18,39 @@ import { getPluginExecutionFrame } from "../plugins/plugin-instance-invocation.j
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import { prepareStateReadAdmission } from "./artifact-preserving-state-reads.js";
 import {
-  registerOStateDatabaseAsyncResource,
-  registerOStateDatabaseLifecycleListener,
-} from "./o-state-db-cache.js";
+  registerAurotroneStateDatabaseAsyncResource,
+  registerAurotroneStateDatabaseLifecycleListener,
+} from "./aurotrone-state-db-cache.js";
 import {
   closeReadResources,
   createStateReadPool,
   stateReadPools,
   type ReadPool,
-} from "./o-state-read-pool.js";
-import { requestBytes } from "./o-state-read-request.js";
+} from "./aurotrone-state-read-pool.js";
+import { requestBytes } from "./aurotrone-state-read-request.js";
 import type {
-  OStateReadAuthority,
-  OStateReadCommand,
-  OStateReadLocation,
-  OStateReadOutcome,
-  OStateReadOptions,
-  OStateReadRequest,
-  OStateReadReply,
-} from "./o-state-read.types.js";
-import type { OStateWorkerContext } from "./o-state-worker-context.types.js";
+  AurotroneStateReadAuthority,
+  AurotroneStateReadCommand,
+  AurotroneStateReadLocation,
+  AurotroneStateReadOutcome,
+  AurotroneStateReadOptions,
+  AurotroneStateReadRequest,
+  AurotroneStateReadReply,
+} from "./aurotrone-state-read.types.js";
+import type { AurotroneStateWorkerContext } from "./aurotrone-state-worker-context.types.js";
 import {
-  hydrateOStateWorkerError,
-  retainOStateWorkerErrorPayload,
-} from "./o-state-worker-error.js";
+  hydrateAurotroneStateWorkerError,
+  retainAurotroneStateWorkerErrorPayload,
+} from "./aurotrone-state-worker-error.js";
 
-function decodeOStateReadReply(reply: OStateReadReply): OStateReadOutcome {
+function decodeAurotroneStateReadReply(reply: AurotroneStateReadReply): AurotroneStateReadOutcome {
   if (reply.ok) {
     return { value: reply };
   }
   const error = new Error(reply.message);
-  retainOStateWorkerErrorPayload(error, reply.error);
+  retainAurotroneStateWorkerErrorPayload(error, reply.error);
   return {
-    error: hydrateOStateWorkerError(error, { includeOrdinary: true }),
+    error: hydrateAurotroneStateWorkerError(error, { includeOrdinary: true }),
     sourceAdmitted: reply.sourceAdmitted === true,
   };
 }
@@ -98,9 +98,9 @@ async function closeReadPool(state: ReadRuntime): Promise<void> {
 }
 
 function readRuntimes() {
-  return resolveGlobalSingleton(Symbol.for("o.stateReadWorkers"), () => {
+  return resolveGlobalSingleton(Symbol.for("aurotrone.stateReadWorkers"), () => {
     const sources = new Map<RetainedNativeWorkerSource, ReadRuntime>();
-    registerOStateDatabaseAsyncResource({
+    registerAurotroneStateDatabaseAsyncResource({
       phase: "after-resources",
       async close(identity) {
         const results = await Promise.allSettled(
@@ -126,7 +126,7 @@ function readRuntimes() {
         );
       },
     });
-    registerOStateDatabaseLifecycleListener((event) => {
+    registerAurotroneStateDatabaseLifecycleListener((event) => {
       if (event.kind !== "opened" && event.identity) {
         const identity = event.identity;
         for (const state of sources.values()) {
@@ -149,7 +149,7 @@ function readRuntimes() {
   });
 }
 
-export async function retireIdleOStateReadWorkers(
+export async function retireIdleAurotroneStateReadWorkers(
   nativeSource: RetainedNativeWorkerSource,
 ): Promise<boolean> {
   const state = readRuntimes().get(nativeSource);
@@ -177,7 +177,7 @@ function readPool(state: ReadRuntime, admitted: boolean, awaitedOnly: boolean) {
   return { pool: state[key], retained };
 }
 
-export function captureOStateReadSource(): Pick<StateReadSource, "createTransport" | "own"> {
+export function captureAurotroneStateReadSource(): Pick<StateReadSource, "createTransport" | "own"> {
   const captured = captureRuntimeWorkerSource(resolveRuntimeProcessEntrypointUrl("stateRead"));
   const nativeSource = captureRetainedNativeWorkerSource({
     runtimeGeneration: captured.runtimeGeneration,
@@ -226,9 +226,9 @@ class StateReadSource {
   constructor(readonly state: ReadRuntime) {}
 
   createTransport(
-    command: OStateReadCommand,
-    onChunk?: OStateReadOptions["onChunk"],
-    onChunkAsync?: OStateReadOptions["onChunkAsync"],
+    command: AurotroneStateReadCommand,
+    onChunk?: AurotroneStateReadOptions["onChunk"],
+    onChunkAsync?: AurotroneStateReadOptions["onChunkAsync"],
     awaitedOnly = false,
   ): Pick<StateReadTransport, "startValidateFresh" | "startRead" | "startClose"> {
     return new StateReadTransport(command, this, onChunk, onChunkAsync, awaitedOnly);
@@ -266,10 +266,10 @@ class StateReadTransport {
   private chunksDrained: (() => void) | undefined;
 
   constructor(
-    private readonly capturedCommand: OStateReadCommand,
+    private readonly capturedCommand: AurotroneStateReadCommand,
     private readonly source: StateReadSource,
-    private readonly onChunk?: OStateReadOptions["onChunk"],
-    private readonly onChunkAsync?: OStateReadOptions["onChunkAsync"],
+    private readonly onChunk?: AurotroneStateReadOptions["onChunk"],
+    private readonly onChunkAsync?: AurotroneStateReadOptions["onChunkAsync"],
     private readonly awaitedOnly = false,
   ) {}
 
@@ -279,11 +279,11 @@ class StateReadTransport {
   }
 
   private startRun(
-    context: OStateWorkerContext,
+    context: AurotroneStateWorkerContext,
     location: string,
     checkFreshAdmission: boolean,
-    readCommand: OStateReadRequest["command"],
-    authority: OStateReadAuthority,
+    readCommand: AurotroneStateReadRequest["command"],
+    authority: AurotroneStateReadAuthority,
     expectedIdentity?: string,
     snapshotRoot?: string,
     postgresSnapshot?: string,
@@ -302,7 +302,7 @@ class StateReadTransport {
       ) {
         getPostgresPool();
       }
-      const request: OStateReadRequest = {
+      const request: AurotroneStateReadRequest = {
         context: {
           databaseEngineSelection: context.databaseEngineSelection,
           environment: { ...context.environment },
@@ -407,13 +407,13 @@ class StateReadTransport {
         },
       );
       this.tasks.set(task, cleanup);
-      const result = (async (): Promise<OStateReadOutcome> => {
-        let outcome: OStateReadOutcome;
+      const result = (async (): Promise<AurotroneStateReadOutcome> => {
+        let outcome: AurotroneStateReadOutcome;
         try {
           const reply = await task.result;
           cleanup.retire =
             (retireAfterRead && !releaseInPlace) || Boolean(reply.nativeCleanupFailure);
-          outcome = decodeOStateReadReply(reply);
+          outcome = decodeAurotroneStateReadReply(reply);
         } catch (error) {
           outcome = { error };
         }
@@ -447,8 +447,8 @@ class StateReadTransport {
   }
 
   async startValidateFresh(
-    context: OStateWorkerContext,
-    authority: OStateReadAuthority,
+    context: AurotroneStateWorkerContext,
+    authority: AurotroneStateReadAuthority,
   ): Promise<void> {
     const run = this.startRun(
       context,
@@ -465,9 +465,9 @@ class StateReadTransport {
     await this.closeTask(run.task);
   }
   async startRead(
-    source: OStateReadLocation,
-    authority: OStateReadAuthority,
-  ): Promise<OStateReadOutcome> {
+    source: AurotroneStateReadLocation,
+    authority: AurotroneStateReadAuthority,
+  ): Promise<AurotroneStateReadOutcome> {
     return this.startRun(
       source.context,
       source.location,

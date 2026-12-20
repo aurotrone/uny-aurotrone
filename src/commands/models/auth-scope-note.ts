@@ -1,9 +1,9 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { isNamedOperatorRoleEnforcementEnabled } from "../../gateway/operator-role-enforcement.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import type { WizardPrompter } from "../../wizard/prompts.js";
 
-export async function isSharedGatewayForCliLogin(config: OConfig): Promise<boolean> {
+export async function isSharedGatewayForCliLogin(config: AurotroneConfig): Promise<boolean> {
   const gateway = config.gateway;
   if (
     gateway?.mode === "remote" ||

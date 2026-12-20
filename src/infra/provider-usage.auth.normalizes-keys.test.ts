@@ -1,7 +1,7 @@
 import path from "node:path";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AuthProfileStore } from "../agents/auth-profiles/types.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type {
   ProviderResolveUsageAuthContext,
   ProviderResolvedUsageAuth,
@@ -80,7 +80,7 @@ vi.mock("../agents/auth-profiles/external-cli-sync.js", () => ({
 }));
 
 let clearRuntimeConfigSnapshot: typeof import("../config/config.js").clearRuntimeConfigSnapshot;
-const suiteRootTracker = createSuiteTempRootTracker({ prefix: "o-provider-auth-suite-" });
+const suiteRootTracker = createSuiteTempRootTracker({ prefix: "aurotrone-provider-auth-suite-" });
 
 describe("resolveProviderAuths key normalization", () => {
   const EMPTY_PROVIDER_ENV = {
@@ -152,7 +152,7 @@ describe("resolveProviderAuths key normalization", () => {
 
   async function resolve(
     providers: string[],
-    config: OConfig = {},
+    config: AurotroneConfig = {},
     env: NodeJS.ProcessEnv = {},
   ) {
     return withSuiteHome(async (home) =>

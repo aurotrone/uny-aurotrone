@@ -2,7 +2,7 @@ import { ServerResponse, type IncomingMessage } from "node:http";
 import {
   createPluginRegistryFixture,
   registerVirtualTestPlugin,
-} from "o/plugin-sdk/plugin-test-contracts";
+} from "aurotrone/plugin-sdk/plugin-test-contracts";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import { observeHostDataSql } from "../../test/helpers/sqlite-statement-execution-counter.js";
 import { getRuntimeConfig } from "../config/io.js";
@@ -10,7 +10,7 @@ import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { GatewayOperatorAccessUnavailableError } from "../infra/operator-authority-error.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../plugins/runtime.js";
-import * as stateReads from "../state/o-state-db-readonly.js";
+import * as stateReads from "../state/aurotrone-state-db-readonly.js";
 import {
   isUserProfileCatalogReady,
   prepareUserProfileCatalog,
@@ -18,7 +18,7 @@ import {
 import { setCanonicalUserProfileRole } from "../state/user-profile-writes.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { resolveGatewayAuthForConfig } from "./auth-resolve.js";
 import {
   resolveControlUiPluginAuthCookieGrants,
@@ -109,7 +109,7 @@ it("does not let a signed plugin cookie replace tunnel membership authentication
   await withStateConfig(async () => {
     const req = cookieRequest(issueCookie(undefined, { scopes: ["operator.admin"] }));
     markGatewayIngressTransport(req, {
-      kind: "o-id-tunnel",
+      kind: "aurotrone-id-tunnel",
       peerKey: `iroh:${"dd".repeat(32)}`,
       clientIp: "fd69:726f:6800::1",
     });
@@ -122,7 +122,7 @@ it("does not let a signed plugin cookie replace tunnel membership authentication
     ).toBeNull();
     const tunnelReq = cookieRequest("");
     markGatewayIngressTransport(tunnelReq, {
-      kind: "o-id-tunnel",
+      kind: "aurotrone-id-tunnel",
       peerKey: `iroh:${"dd".repeat(32)}`,
       clientIp: "fd69:726f:6800::1",
     });
@@ -133,7 +133,7 @@ it("does not let a signed plugin cookie replace tunnel membership authentication
 });
 
 function withStateConfig(run: () => Promise<void>, cfg: unknown = {}) {
-  return withOTestState({ scenario: "minimal" }, () => withTempConfig({ cfg, run }));
+  return withAurotroneTestState({ scenario: "minimal" }, () => withTempConfig({ cfg, run }));
 }
 
 function withRoleConfig(run: () => Promise<void>) {
@@ -426,7 +426,7 @@ it.each([
   { name: "an ended response", profiles: ["first"], response: "ended" },
   { name: "a destroyed response", profiles: ["first"], response: "destroyed" },
 ] as const)("avoids profile storage for $name", async ({ profiles, response }) => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     const profileIds = profiles.map((profile) =>
       profile ? ensureProfileForEmail(`${profile}-cookie-reader@example.test`).id : undefined,
@@ -450,7 +450,7 @@ it.each([
         res.destroy();
       }
     }
-    const reads = vi.spyOn(stateReads, "executeExistingOStateRead");
+    const reads = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
     const sql = observeHostDataSql();
     try {
       await expect(admit({ req, res, auth })).resolves.toBeNull();

@@ -6,8 +6,8 @@ import { getCommandOwnerAuthority } from "../auto-reply/command-owner-authority.
 import { prepareInternalGetReplyOptions } from "../auto-reply/reply/get-reply.types.js";
 import { withAdminIngress } from "../channels/message-access/operator-authority.test-support.js";
 import { resolvePendingInputEndCause } from "../sessions/user-turn-transcript-processing.js";
-import { closeOStateDatabaseByPathAsync } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { changeCanonicalUserChannelIdentity } from "../state/user-channel-identity-operations.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { decodeQueuedOperatorRecoverySource } from "./operator-run-recovery-source.codec.js";
@@ -29,7 +29,7 @@ it.each(["unlink", "reassign"] as const)(
       const queuedPath = path.join(state.stateDir, "queued-member.json");
       await writeFile(queuedPath, JSON.stringify(captureQueuedOperatorRecoverySource(original)));
       retire();
-      await closeOStateDatabaseByPathAsync(resolveOStateSqlitePath(state.env));
+      await closeAurotroneStateDatabaseByPathAsync(resolveAurotroneStateSqlitePath(state.env));
       const source = decodeQueuedOperatorRecoverySource(
         JSON.parse(await readFile(queuedPath, "utf8")),
       );

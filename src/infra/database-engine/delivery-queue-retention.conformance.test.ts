@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { loadDeliveryQueueEntryInDatabase as loadEntry } from "../delivery-queue-sqlite-bound.js";
 import {
   pruneExpiredDeliveryQueueTombstonesInDatabase as prune,
@@ -13,7 +13,7 @@ describe.skipIf(!mixedAgentConnection)("PostgreSQL receipt deadlines", () => {
   useMixedAgentPair("postgres", "sqlite");
   it("orders mixed receipt deadlines and preserves large bounded ages", () =>
     withEngineStoreAdmission(() => {
-      const database = openOStateDatabase();
+      const database = openAurotroneStateDatabase();
       const queueName = "retention-conformance";
       const nowMs = 4_000_000_000;
       const now = vi.spyOn(Date, "now").mockReturnValue(nowMs);

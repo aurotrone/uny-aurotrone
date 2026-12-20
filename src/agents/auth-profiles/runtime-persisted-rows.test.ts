@@ -5,7 +5,7 @@ import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js"
 import { openNodeSqliteDatabase, requireNodeSqlite } from "../../infra/node-sqlite.js";
 import { admitSqliteSchema } from "../../infra/sqlite-schema-facts.js";
 import { runSqliteImmediateTransactionSync } from "../../infra/sqlite-transaction.js";
-import { openTrackedStateDatabase } from "../../state/o-state-db-handle.js";
+import { openTrackedStateDatabase } from "../../state/aurotrone-state-db-handle.js";
 import { createApiKeyCredential as apiKey } from "./credential-fixtures.test-support.js";
 import { recordRuntimeAuthProfileStorePersistedMutation } from "./mutation-lineage.js";
 import { runtimeAuthProfileRowsCache as cache } from "./runtime-persisted-rows.js";

@@ -215,7 +215,7 @@ On the Messages Mac, open **System Settings → Privacy & Security → Automatio
 
 - Local app-managed Gateway: the Gateway or launcher process macOS identifies. The send error includes the current runtime path. A switch from Node to Bun, or the first move to `~/.aurotrone/runtime/service/bun`, needs the grant once. Use `aurotrone gateway status --deep` to inspect the service command.
 - SSH or custom wrapper: that Mac's actual SSH or wrapper launch context.
-- A grant to Terminal or O.app does not cover a background service.
+- A grant to Terminal or Aurotrone.app does not cover a background service.
 
 Then send an explicitly requested test message through the same Gateway. A Terminal-only test does not validate the service. Check queued replies before resending them manually. See [iMessage permissions](/channels/imessage/setup#requirements-and-permissions-macos) and [macOS permissions](/platforms/mac/permissions).
 

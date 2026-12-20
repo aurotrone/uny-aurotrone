@@ -1,4 +1,4 @@
-import type { StorageProvider } from "o/plugin-sdk/plugin-entry";
+import type { StorageProvider } from "aurotrone/plugin-sdk/plugin-entry";
 import { describeR2Target, validateR2Settings } from "./settings.js";
 
 export const r2StorageProvider: StorageProvider = {

@@ -19,7 +19,7 @@ export const DEMO_PLUGIN_ARCHIVE_ENTRIES = {
     version: "2026.3.22",
     aurotrone: { extensions: ["./index.js"] },
   }),
-  "o.plugin.json": JSON.stringify({ id: "demo", configSchema: { type: "object" } }),
+  "aurotrone.plugin.json": JSON.stringify({ id: "demo", configSchema: { type: "object" } }),
   "index.js": "export default { register() {} };\n",
 };
 
@@ -38,7 +38,7 @@ export function createAuroHubArchiveFactory(
 ) {
   const tempDirs = useAutoCleanupTempDirTracker(registerCleanup);
   return async function createAuroHubArchive(entries: Record<string, string>) {
-    const dir = tempDirs.make("o-aurohub-archive-");
+    const dir = tempDirs.make("aurotrone-aurohub-archive-");
     const archivePath = path.join(dir, "archive.zip");
     const zip = new JSZip();
     for (const [filePath, contents] of Object.entries(entries)) {

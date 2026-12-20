@@ -1,17 +1,17 @@
-import { resolveSessionAgentIdStrict } from "o/plugin-sdk/agent-scope-runtime";
-import { resolveDefaultAgentId } from "o/plugin-sdk/memory-host-core";
+import { resolveSessionAgentIdStrict } from "aurotrone/plugin-sdk/agent-scope-runtime";
+import { resolveDefaultAgentId } from "aurotrone/plugin-sdk/memory-host-core";
 import {
   getActiveMemoryProvider,
   isActiveMemoryProviderNative,
   type ActiveMemoryProviderResult,
   type MemoryCallerContext,
   type MemoryReference,
-} from "o/plugin-sdk/memory-host-search";
-import { asNullableRecord } from "o/plugin-sdk/string-coerce-runtime";
-import type { OConfig } from "../api.js";
+} from "aurotrone/plugin-sdk/memory-host-search";
+import { asNullableRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { AurotroneConfig } from "../api.js";
 
 type SharedMemoryCaller = {
-  appConfig?: OConfig;
+  appConfig?: AurotroneConfig;
   agentId?: string;
   agentSessionKey?: string;
   memoryContext?: MemoryCallerContext;

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import * as fixture from "../../../plugins/plugin-metadata.test-support.js";
 import { collectPluginToolAllowlistWarnings } from "./plugin-tool-allowlist-warnings.js";
 
@@ -13,15 +13,15 @@ vi.mock("../../../plugins/manifest-contract-eligibility.js", async (importOrigin
 
 const outlook = { command: "node", args: ["outlook-server.js"] };
 const sandboxTools = { alsoAllow: ["web_fetch"] };
-type Agent = NonNullable<NonNullable<OConfig["agents"]>["entries"]>[string];
+type Agent = NonNullable<NonNullable<AurotroneConfig["agents"]>["entries"]>[string];
 const sandboxAgent: Agent = {
   sandbox: { mode: "all" },
   tools: { sandbox: { tools: sandboxTools } },
 };
-function worker(overrides: Agent = {}): OConfig["agents"] {
+function worker(overrides: Agent = {}): AurotroneConfig["agents"] {
   return { entries: { worker: { ...sandboxAgent, ...overrides } } };
 }
-function mcpWarnings(cfg: OConfig) {
+function mcpWarnings(cfg: AurotroneConfig) {
   return collectPluginToolAllowlistWarnings({
     cfg: {
       agents: { defaults: { sandbox: { mode: "all" } } },
@@ -32,7 +32,7 @@ function mcpWarnings(cfg: OConfig) {
 }
 
 describe("collectPluginToolAllowlistWarnings", () => {
-  it.each<[string, OConfig]>([
+  it.each<[string, AurotroneConfig]>([
     ['tools.allow contains "*"', { tools: { allow: ["*"] } }],
     [
       'tool "firecrawl_search", owned by plugin "firecrawl"',
@@ -50,7 +50,7 @@ describe("collectPluginToolAllowlistWarnings", () => {
     ).toEqual([expect.stringContaining(warning)]);
   });
 
-  it.each<[string | null, OConfig]>([
+  it.each<[string | null, AurotroneConfig]>([
     [
       '2 MCP servers ("gmail", "outlook"), but tools.sandbox.tools.alsoAllow does not include',
       {

@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   ensureAuthProfileStoreAsync,
   loadAuthProfileStoreForRuntimeAsync,
@@ -162,7 +162,7 @@ export async function resolveCliAuthEpoch(params: {
 
 export async function resolveCliAuthBindingFingerprint(params: {
   provider: string;
-  config: OConfig;
+  config: AurotroneConfig;
   agentDir?: string;
   authProfileId?: string;
   resolvedAuth?: ResolvedProviderAuth;
@@ -212,7 +212,7 @@ export async function resolveCliAuthBindingFingerprint(params: {
 
 type CliRuntimeArtifactFingerprintParams = {
   provider: string;
-  config: OConfig;
+  config: AurotroneConfig;
   agentId?: string;
   runtimeArtifactId?: string;
   cwd?: string;
@@ -267,7 +267,7 @@ export async function resolveCliRuntimeArtifactFingerprint(
 
 export async function resolveCliRuntimeOwnerFingerprint(params: {
   provider: string;
-  config: OConfig;
+  config: AurotroneConfig;
   agentDir?: string;
   agentId?: string;
   runtimeOwnerId?: string;

@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import {
   createPluginRegistryFixture,
   registerTestPlugin,
-} from "o/plugin-sdk/plugin-test-contracts";
+} from "aurotrone/plugin-sdk/plugin-test-contracts";
 import { expect, test, vi } from "vitest";
 import type { WebSocket } from "ws";
 import type { GatewayOperatorRolesConfig } from "../config/types.gateway.js";
@@ -194,7 +194,7 @@ test("a guest's plugin RPC sees its visitor grant, owns the session it creates, 
               text: "Welcome! @Staff invited you. Please test [[audio_as_voice]] replies.",
             },
           ],
-          __o: { humanMentions: [{ profileId: staff.id, start: 9, end: 15 }] },
+          __aurotrone: { humanMentions: [{ profileId: staff.id, start: 9, end: 15 }] },
         },
       ]);
       expect((await inbox()).payload?.items).toMatchObject([

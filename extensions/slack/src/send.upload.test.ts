@@ -2,11 +2,11 @@ import type { WebClient } from "@slack/web-api";
 import {
   formatErrorMessage,
   PlatformMessageNotDispatchedError,
-} from "o/plugin-sdk/error-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { LookupFn } from "o/plugin-sdk/ssrf-runtime";
-import { withServer } from "o/plugin-sdk/test-env";
-import type { WebMediaResult } from "o/plugin-sdk/web-media";
+} from "aurotrone/plugin-sdk/error-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { LookupFn } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
+import type { WebMediaResult } from "aurotrone/plugin-sdk/web-media";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import "./blocks.test-helpers.js";
 import {
@@ -36,7 +36,7 @@ const buildTimeoutAbortSignal = vi.hoisted(() =>
 );
 const fetchWithSsrFGuard = vi.fn(
   async (
-    params: Parameters<typeof import("o/plugin-sdk/ssrf-runtime").fetchWithSsrFGuard>[0],
+    params: Parameters<typeof import("aurotrone/plugin-sdk/ssrf-runtime").fetchWithSsrFGuard>[0],
   ) => ({
     response: await fetch(params.url, { ...params.init, signal: params.signal }),
     finalUrl: params.url,
@@ -44,24 +44,24 @@ const fetchWithSsrFGuard = vi.fn(
   }),
 );
 
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
   fetchWithSsrFGuard: (...args: Parameters<typeof fetchWithSsrFGuard>) =>
     fetchWithSsrFGuard(...args),
 }));
-vi.mock("o/plugin-sdk/extension-shared", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/extension-shared")>()),
+vi.mock("aurotrone/plugin-sdk/extension-shared", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/extension-shared")>()),
   buildTimeoutAbortSignal,
 }));
-vi.mock("o/plugin-sdk/fetch-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/fetch-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/fetch-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/fetch-runtime")>()),
   withTrustedEnvProxyGuardedFetchMode: (params: Record<string, unknown>) => ({
     ...params,
     mode: "trusted_env_proxy",
   }),
 }));
-vi.mock("o/plugin-sdk/outbound-media", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/outbound-media")>()),
+vi.mock("aurotrone/plugin-sdk/outbound-media", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/outbound-media")>()),
   loadOutboundMediaFromUrl: loadOutboundMediaFromUrlMock,
 }));
 
@@ -132,8 +132,8 @@ async function useRealUploadGuard(networkFetch: typeof fetch, lookupAddress?: st
   ]) {
     vi.stubEnv(key, undefined);
   }
-  const actual = await vi.importActual<typeof import("o/plugin-sdk/ssrf-runtime")>(
-    "o/plugin-sdk/ssrf-runtime",
+  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>(
+    "aurotrone/plugin-sdk/ssrf-runtime",
   );
   const lookupFn = lookupAddress
     ? ((async () => [{ address: lookupAddress, family: 4 }]) as unknown as LookupFn)

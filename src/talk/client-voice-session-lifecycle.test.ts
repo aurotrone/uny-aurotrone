@@ -8,10 +8,10 @@ import {
   tryBeginGatewayRootWorkAdmission,
 } from "../process/gateway-work-admission.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import { captureEnv, setTestEnvValue } from "../test-utils/env.js";
 import { cleanupSessionStateForTest } from "../test-utils/session-state-cleanup.js";
 import { prepareClientVoiceSessionClose } from "./client-voice-session-lifecycle.js";
@@ -43,7 +43,7 @@ const registerRun = registerClientVoiceConsultRun;
 
 describe("client voice run lifecycle", () => {
   beforeEach(() => {
-    tempDir = tempDirs.make("o-voice-run-lifecycle-");
+    tempDir = tempDirs.make("aurotrone-voice-run-lifecycle-");
     setTestEnvValue("AUROTRONE_STATE_DIR", tempDir);
   });
 
@@ -75,8 +75,8 @@ describe("client voice run lifecycle", () => {
   );
 
   it("keeps shared-state close pending after a live consult loses read admission", async () => {
-    const database = openOStateDatabase();
-    const context = captureOStateWorkerContext();
+    const database = openAurotroneStateDatabase();
+    const context = captureAurotroneStateWorkerContext();
     const sessionKey = "agent:main:state-close";
     const runId = "state-close-consult";
     const voiceSessionId = await createVoiceSession({ sessionKey });
@@ -88,7 +88,7 @@ describe("client voice run lifecycle", () => {
     const voiceDrain = voiceClose.drain().then(() => {
       voiceDrained = true;
     });
-    const stateClose = closeOStateDatabaseAsync().then(() => {
+    const stateClose = closeAurotroneStateDatabaseAsync().then(() => {
       stateClosed = true;
     });
     try {

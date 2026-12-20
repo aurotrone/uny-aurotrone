@@ -14,7 +14,7 @@ import { openNodeSqliteDatabase } from "../../infra/node-sqlite.js";
 import * as nodeSqlite from "../../infra/node-sqlite.js";
 import { admitSqliteSchema } from "../../infra/sqlite-schema-facts.js";
 import { resolveZstdCodec } from "../../infra/zstd-codec.js";
-import { AGENT_ACTIVE_EVENT_FACTS_SCHEMA_VERSION } from "../../state/o-schema-versions.js";
+import { AGENT_ACTIVE_EVENT_FACTS_SCHEMA_VERSION } from "../../state/aurotrone-schema-versions.js";
 import {
   getMessageRangeReaders,
   parseActiveTranscriptMessageRow,
@@ -548,7 +548,7 @@ describe("transcript payload storage boundary", () => {
     try {
       createTable(database);
       const fields =
-        ',"content":[{"type":"text","text":"visible"}],"details":{"receipt":true},"__o":{"upstreamUserText":"private"},"providerReplay":{"type":"checkpoint","data":"opaque"}';
+        ',"content":[{"type":"text","text":"visible"}],"details":{"receipt":true},"__aurotrone":{"upstreamUserText":"private"},"providerReplay":{"type":"checkpoint","data":"opaque"}';
       const original = `{"type":"message","data":"${"payload ".repeat(1024)}",${envelope.replaceAll("}", `${fields}}`)}}`;
       const prepared = prepareTranscriptPayload(database, original);
       expect(prepared.event_zstd).not.toBeNull();

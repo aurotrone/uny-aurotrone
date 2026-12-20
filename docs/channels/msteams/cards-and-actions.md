@@ -72,7 +72,7 @@ No Teams-specific approval configuration is required. The existing `/approve <id
 Aurotrone sends Teams polls as Adaptive Cards (there is no native Teams poll API).
 
 - CLI: `aurotrone message poll --channel msteams --target conversation:<id> --poll-question "..." --poll-option "..." --poll-option "..."`.
-- Votes are recorded by the gateway in Aurotrone plugin-state SQLite under `state/o.sqlite`.
+- Votes are recorded by the gateway in Aurotrone plugin-state SQLite under `state/aurotrone.sqlite`.
 - For existing `msteams-polls.json` files, run `aurotrone doctor --fix` on 2026.9.5 before upgrading to latest. See [Upgrading very old versions](/install/updating#upgrading-very-old-versions).
 - The gateway must stay online to record votes.
 - Polls do not auto-post result summaries, and there is no poll-results CLI.

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { runDatabasePortTask } from "../infra/database-engine/port-command.worker.js";
 import type { PortVerification } from "../infra/database-engine/port.worker.js";
 import {
@@ -32,7 +32,7 @@ import { closeDatabasePortState } from "./doctor-database-port-state.js";
 async function verify(
   ctx: Context,
   index: number,
-  config: OConfig,
+  config: AurotroneConfig,
   original = false,
   sourcePath?: string,
   receipt?: PortVerification,
@@ -70,7 +70,7 @@ async function verify(
   );
 }
 
-export async function assertOriginal(ctx: Context, index: number, config: OConfig) {
+export async function assertOriginal(ctx: Context, index: number, config: AurotroneConfig) {
   const { target, input: store } = storeAt(ctx, index);
   ctx.target = store.original.path;
   privatePaths(ctx, [store.original.path]);
@@ -102,7 +102,7 @@ export async function assertOriginal(ctx: Context, index: number, config: OConfi
     refuse(ctx, "changed source data", "captured original SQLite image");
   }
 }
-export async function prepareStores(ctx: Context, config: OConfig, restoring: boolean) {
+export async function prepareStores(ctx: Context, config: AurotroneConfig, restoring: boolean) {
   ctx.phase = restoring ? "rollback" : "prepare stores";
   const current = manifest(ctx);
   for (const [index, target] of current.targets.entries()) {
@@ -210,10 +210,10 @@ export async function publishStores(ctx: Context) {
 
 export async function withDatabasePortConfigStateReceipt<T>(
   ctx: Context,
-  config: OConfig,
+  config: AurotroneConfig,
   run: () => Promise<T>,
 ): Promise<T> {
-  const file = path.join(ctx.stateDir, "state", "o.sqlite");
+  const file = path.join(ctx.stateDir, "state", "aurotrone.sqlite");
   if (!manifest(ctx).targets.some((target) => livePath(target) === file)) {
     return await run();
   }

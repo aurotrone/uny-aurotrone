@@ -9,20 +9,20 @@ import {
 import { acquireGatewayTestClient } from "../../test/helpers/gateway-client.js";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../test/helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../test/helpers/aurotrone-test-instance.js";
 import { runQaGatewayTestFixture } from "../../test/helpers/qa-gateway-test-lifetime.js";
 import {
   loadPersistedAuthProfileStore,
   loadPersistedAuthProfileStoreAtDatabasePath,
 } from "../agents/auth-profiles/persisted.js";
-import type { OConfig } from "../config/types.o.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { createTrackedProvider } from "./test-helpers.tracked-provider.js";
 import { buildMockOpenAiResponsesProvider } from "./test-openai-responses-model.js";
 
-function gatewayConfig(gateway: OTestInstance, modelRef: string) {
+function gatewayConfig(gateway: AurotroneTestInstance, modelRef: string) {
   return {
     gateway: {
       port: gateway.port,
@@ -40,7 +40,7 @@ function gatewayConfig(gateway: OTestInstance, modelRef: string) {
     },
     plugins: { slots: { memory: "none" } },
     tools: { profile: "minimal" },
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
 }
 
 async function withBuiltGateway(
@@ -48,19 +48,19 @@ async function withBuiltGateway(
   name: string,
   providerServer: ReturnType<typeof createTrackedProvider>,
   body: (
-    gateway: OTestInstance,
+    gateway: AurotroneTestInstance,
     signal: AbortSignal,
     connect: () => ReturnType<typeof acquireGatewayTestClient>,
   ) => Promise<void>,
 ) {
-  let gateway: OTestInstance | undefined;
+  let gateway: AurotroneTestInstance | undefined;
   let client: Awaited<ReturnType<typeof acquireGatewayTestClient>> | undefined;
   await runQaGatewayTestFixture(
     context,
     async ({ signal, verifyCleanup }) => {
       await verifyBuiltGatewayHead(process.cwd(), signal);
       signal.throwIfAborted();
-      gateway = await createOTestInstance({
+      gateway = await createAurotroneTestInstance({
         name,
         cwd: process.cwd(),
         signal,
@@ -209,7 +209,7 @@ it(
               [provider.providerId]: providerConfig,
             },
           },
-        } satisfies OConfig;
+        } satisfies AurotroneConfig;
         await gateway.state.writeConfig(cfg);
         signal.throwIfAborted();
         await gateway.state.writeJson("agents/rate/agent/settings.json", {
@@ -242,7 +242,7 @@ it(
           provider: provider.providerId,
           profileId: profileIds.auth,
         });
-        const sharedAuthPath = resolveOStateSqlitePath({
+        const sharedAuthPath = resolveAurotroneStateSqlitePath({
           AUROTRONE_STATE_DIR: gateway.state.stateDir,
         });
         const gatewayPid = gateway.child?.pid;
@@ -390,7 +390,7 @@ it(
               },
             },
           },
-        } satisfies OConfig;
+        } satisfies AurotroneConfig;
         await gateway.state.writeConfig(cfg);
         signal.throwIfAborted();
         const client = await connect();

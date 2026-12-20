@@ -1,19 +1,19 @@
 import {
   AUTH_PROFILE_RUNTIME_CONTRACT as contract,
   createAuthAliasManifestRegistry,
-} from "o/plugin-sdk/agent-runtime-test-contracts";
+} from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { configFor } from "./model-auth.fixtures.test-support.js";
 import { buildAgentRuntimeAuthPlan } from "./runtime-plan/auth.js";
 
-const workspaceDir = "/tmp/o-auth-contract";
+const workspaceDir = "/tmp/aurotrone-auth-contract";
 const authAliasMetadata = {
   plugins: createAuthAliasManifestRegistry().plugins,
 };
 
-function providerRuntimeConfig(provider: string, runtime: string): OConfig {
-  return configFor(provider, "https://api.o.test/v1", {
+function providerRuntimeConfig(provider: string, runtime: string): AurotroneConfig {
+  return configFor(provider, "https://api.aurotrone.test/v1", {
     agentRuntime: { id: runtime },
   });
 }
@@ -28,7 +28,7 @@ describe("Auth profile runtime contract - embedded Aurotrone and CLI adapter", (
     openAiCodexProfileId: legacyProfile,
   } = contract;
   type PlanOptions = {
-    config?: OConfig;
+    config?: AurotroneConfig;
     runtime?: string;
     source?: "user";
     rejected?: boolean;

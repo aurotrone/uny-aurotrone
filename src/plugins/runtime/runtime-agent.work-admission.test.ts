@@ -33,7 +33,7 @@ vi.mock("../../state/agent-deletion-journal.read.js", async (importOriginal) => 
 }));
 
 describe("plugin runtime session work admission", () => {
-  const sessionDirs = useSessionStoreTempDirs(afterAll, "o-plugin-session-admission-");
+  const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-plugin-session-admission-");
   let storePath: string;
   const sessionKey = "agent:main:voice:caller";
   const sessionId = "voice-session-id";

@@ -18,8 +18,8 @@ import {
 import { assertCodexReleasePackageContract } from "../codex-release-package-assertions.mjs";
 
 const cfg = readJson(configPath());
-const onboard = readJson("/tmp/o-onboard.json");
-const inspect = readJson("/tmp/o-codex-inspect.json");
+const onboard = readJson("/tmp/aurotrone-onboard.json");
+const inspect = readJson("/tmp/aurotrone-codex-inspect.json");
 const records = readInstallRecords();
 const codexRecord = records.codex;
 if (onboard.ok !== true || onboard.mode !== "local" || onboard.authChoice !== "openai-api-key") {
@@ -70,7 +70,7 @@ assertCodexReleasePackageContract({
   managedRoot: npmRoot,
 });
 
-const list = readJson("/tmp/o-plugins-list.json");
+const list = readJson("/tmp/aurotrone-plugins-list.json");
 const plugin = (list.plugins || []).find((entry) => entry.id === "codex");
 if (!plugin || plugin.enabled !== true || plugin.status !== "loaded") {
   throw new Error(`codex plugin was not enabled+loaded: ${JSON.stringify(plugin)}`);
@@ -99,14 +99,14 @@ if (providerRuntime && providerRuntime !== "codex") {
   throw new Error(`unexpected OpenAI provider runtime: ${providerRuntime}`);
 }
 
-const AurotroneStateDir = stateDir();
-assertNoLegacyPrimaryAuthRows(AurotroneStateDir);
-const authRaw = readCanonicalAuthProfileStoreText(AurotroneStateDir);
+const openAuroStateDir = stateDir();
+assertNoLegacyPrimaryAuthRows(openAuroStateDir);
+const authRaw = readCanonicalAuthProfileStoreText(openAuroStateDir);
 if (!authRaw) {
   throw new Error("auth profile SQLite store row was not persisted");
 }
 assertOpenAiEnvAuthProfileStore(authRaw, {
   envRefMessage: "auth profile did not persist OPENAI_API_KEY env ref",
   rawKeyMessage: "auth profile persisted the raw OpenAI test key",
-  rawKeyNeedle: "sk-o-codex-on-demand-e2e",
+  rawKeyNeedle: "sk-aurotrone-codex-on-demand-e2e",
 });

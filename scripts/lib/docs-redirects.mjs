@@ -1,6 +1,6 @@
 import path from "node:path";
 
-/** @public Consumed by o/docs build.mjs through the docs-sync support contract. */
+/** @public Consumed by aurotrone/docs build.mjs through the docs-sync support contract. */
 export function resolveRedirects({
   redirects,
   pages,

@@ -7,7 +7,7 @@ import { loadCronStore } from "../../cron/store.js";
 import { cronStoreKey } from "../../cron/store/key.js";
 import { upsertCronJobRow } from "../../cron/store/row-codec.js";
 import { runSqliteImmediateTransactionSync } from "../../infra/sqlite-transaction.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { createHistoryJob, createReadService } from "./cron-read.test-support.js";
 import { cronHandlers } from "./cron.js";
 import {
@@ -91,7 +91,7 @@ it.each(["caller closes after read", "owner transfers before read"] as const)(
       if (change === "owner transfers before read") {
         await gate.waitForEntry(invocation, "scratch read was not reached");
         {
-          using peer = new DatabaseSync(resolveOStateSqlitePath());
+          using peer = new DatabaseSync(resolveAurotroneStateSqlitePath());
           const storeKey = cronStoreKey(storePath);
           runSqliteImmediateTransactionSync(peer, () => {
             const transferred = {

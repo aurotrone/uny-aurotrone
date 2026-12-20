@@ -41,11 +41,11 @@ function searchContent(matches) {
 
 export function publishedDriverSqliteTargets(state) {
   return [
-    { role: "global", path: path.join(state, "state/o.sqlite") },
+    { role: "global", path: path.join(state, "state/aurotrone.sqlite") },
     ...["main", "second"].map((agentId) => ({
       role: "agent",
       agentId,
-      path: path.join(state, "agents", agentId, "agent/o-agent.sqlite"),
+      path: path.join(state, "agents", agentId, "agent/aurotrone-agent.sqlite"),
     })),
   ];
 }

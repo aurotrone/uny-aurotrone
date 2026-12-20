@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import type { ResolvedSlackAccount } from "./accounts.js";
 import type { SlackActionContext } from "./action-context.js";
 import {
@@ -19,7 +19,7 @@ import { slackContextTargetsMatch } from "./targets.js";
 
 export async function listSlackReadableConversations(params: {
   account: ResolvedSlackAccount;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   params: Record<string, unknown>;
   context?: SlackActionContext;
   readToken?: string;

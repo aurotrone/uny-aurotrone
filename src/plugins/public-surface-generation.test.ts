@@ -134,7 +134,7 @@ function prepare(
 
 describe("managed plugin public surfaces", () => {
   it("keeps a prepared source overlay's setup web provider under a merged environment", async () => {
-    const parent = temp.make("o-web-provider-overlay-");
+    const parent = temp.make("aurotrone-web-provider-overlay-");
     const pluginId = "overlay-web-provider";
     const bundledDir = path.join(parent, "stock");
     const stock = path.join(bundledDir, pluginId);
@@ -181,7 +181,7 @@ describe("managed plugin public surfaces", () => {
   it.each(["id", "folder", "channel"] as const)(
     "selects the unique loaded %s owner before considering lower-priority aliases",
     (tier) => {
-      const parent = fs.realpathSync(temp.make("o-public-owner-priority-"));
+      const parent = fs.realpathSync(temp.make("aurotrone-public-owner-priority-"));
       const dirName = "runtime-selected";
       const prepareOwner = (name: string, folder: string, id: string) => {
         const root = path.join(parent, name, folder);
@@ -221,7 +221,7 @@ describe("managed plugin public surfaces", () => {
   );
 
   it("resolves installed native filesystem dist APIs without losing their managed owner", () => {
-    const root = fs.realpathSync(temp.make("o-native-public-dist-"));
+    const root = fs.realpathSync(temp.make("aurotrone-native-public-dist-"));
     writeSource(root, "library");
     fs.rmSync(path.join(root, "api.ts"));
     fs.rmSync(path.join(root, "runtime-api.ts"));
@@ -238,7 +238,7 @@ describe("managed plugin public surfaces", () => {
   });
 
   it("shares installed registration state with captured APIs, refreshes a retained facade, and fences old exports", async () => {
-    const root = fs.realpathSync(temp.make("o-public-generation-"));
+    const root = fs.realpathSync(temp.make("aurotrone-public-generation-"));
     writeSource(root, "source-one");
     const first = prepare(root);
     first.publish("registered-one");
@@ -311,7 +311,7 @@ describe("managed plugin public surfaces", () => {
   it.each(["relative", "tsconfig"] as const)(
     "loads captured dependencies and %s source mappings after originals are removed",
     (mapping) => {
-      const parent = fs.realpathSync(temp.make("o-public-dependencies-"));
+      const parent = fs.realpathSync(temp.make("aurotrone-public-dependencies-"));
       const root = path.join(parent, "plugin");
       writeSource(root, "source");
       const dependency = path.join(root, "node_modules", "captured-dependency");
@@ -350,7 +350,7 @@ describe("managed plugin public surfaces", () => {
   );
 
   it("requires exact identity when package siblings have separate module instances", () => {
-    const root = fs.realpathSync(temp.make("o-public-cohort-"));
+    const root = fs.realpathSync(temp.make("aurotrone-public-cohort-"));
     writeSource(root, "source");
     const first = prepare(root, "first");
     const second = prepare(root, "second");
@@ -375,7 +375,7 @@ describe("managed plugin public surfaces", () => {
   ] as const)(
     "keeps public APIs on the registered %s graph when source and build coexist in %s (entry in %s)",
     (extension, buildDirectory, entryDirectory) => {
-      const root = fs.realpathSync(temp.make("o-public-mixed-source-"));
+      const root = fs.realpathSync(temp.make("aurotrone-public-mixed-source-"));
       writeSource(path.join(root, buildDirectory), "stale-build", "js");
       writeSource(root, "source");
       if (extension === "mts") {
@@ -406,7 +406,7 @@ describe("managed plugin public surfaces", () => {
   it.each(["disabled", "uninstalled"] as const)(
     "does not reload a %s plugin through a retained facade or runtime request",
     async (state) => {
-      const root = fs.realpathSync(temp.make("o-public-disabled-"));
+      const root = fs.realpathSync(temp.make("aurotrone-public-disabled-"));
       writeSource(root, "active");
       const active = prepare(root);
       active.publish();
@@ -434,7 +434,7 @@ describe("managed plugin public surfaces", () => {
   );
 
   it("resolves captured public entries through the original root and its canonical alias", () => {
-    const directory = fs.realpathSync(temp.make("o-public-alias-"));
+    const directory = fs.realpathSync(temp.make("aurotrone-public-alias-"));
     const root = path.join(directory, "source");
     const alias = path.join(directory, "linked");
     fs.mkdirSync(root);
@@ -456,11 +456,11 @@ describe("managed plugin public surfaces", () => {
   ] as const)(
     "keeps %s bundled inspection libraries usable while fencing %s activated runtime exports",
     async (extension, _mode, loadActivated) => {
-      const directory = fs.realpathSync(temp.make("o-public-bundled-"));
+      const directory = fs.realpathSync(temp.make("aurotrone-public-bundled-"));
       const pluginId = "bundled-surface-fixture";
       const root = path.join(directory, pluginId);
       writeSource(root, "library", extension);
-      fs.writeFileSync(path.join(root, "o.plugin.json"), JSON.stringify({ id: pluginId }));
+      fs.writeFileSync(path.join(root, "aurotrone.plugin.json"), JSON.stringify({ id: pluginId }));
       vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", directory);
       const request = { dirName: pluginId, artifactBasename: "api.js" };
       expect(

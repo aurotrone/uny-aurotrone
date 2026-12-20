@@ -299,20 +299,20 @@ describe("native OpenAI Responses WebSocket client integration", () => {
           turn += 1;
           return {
             headers: {
-              "x-o-session-id": context.sessionId ?? "",
-              "x-o-turn-id": `turn-${turn}`,
-              "x-o-turn-attempt": "1",
+              "x-aurotrone-session-id": context.sessionId ?? "",
+              "x-aurotrone-turn-id": `turn-${turn}`,
+              "x-aurotrone-turn-attempt": "1",
             },
             metadata: {
-              o_session_id: context.sessionId ?? "",
-              o_turn_id: `turn-${turn}`,
-              o_turn_attempt: "1",
-              o_transport: context.transport,
+              aurotrone_session_id: context.sessionId ?? "",
+              aurotrone_turn_id: `turn-${turn}`,
+              aurotrone_turn_attempt: "1",
+              aurotrone_transport: context.transport,
             },
             websocket: {
               headers: {
                 "x-client-request-id": context.sessionId ?? "",
-                "x-o-session-id": context.sessionId ?? "",
+                "x-aurotrone-session-id": context.sessionId ?? "",
                 "x-provider-route": "route-a",
               },
               degradeCooldownMs: 1_000,
@@ -581,7 +581,7 @@ describe("native OpenAI Responses WebSocket client integration", () => {
     expect(transport.wsOptions[0]?.headers).toMatchObject({
       "X-OpenCode-Session": "configured-session",
       "x-client-request-id": "session-1",
-      "x-o-session-id": "session-1",
+      "x-aurotrone-session-id": "session-1",
       "x-provider-route": "route-a",
     });
   });

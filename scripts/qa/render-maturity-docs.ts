@@ -206,7 +206,7 @@ function markdownSlug(value: string): string {
 }
 
 const legacySurfaceAnchors: Readonly<Record<string, readonly string[]>> = {
-  "app-sdk": ["o-app-sdk"],
+  "app-sdk": ["aurotrone-app-sdk"],
   automation: ["automation-cron-hooks-tasks-polling"],
   containers: ["docker-and-podman-hosting"],
   "community-channels": ["mattermost-line-irc-nextcloud-talk-nostr-twitch-tlon-synology-chat"],

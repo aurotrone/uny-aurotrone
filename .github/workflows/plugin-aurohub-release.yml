@@ -822,7 +822,7 @@ jobs:
       # authorization instead of a human gate; direct human dispatch binds this approval
       # to the exact child run and to the original child attempt whose parent receipt AuroHub
       # resolves for explicit-recovery finalization (aurotrone/aurohub
-      # convex/lib/AurotronePublishAuthorization.ts validateRecoveryReceipt).
+      # convex/lib/openAuroPublishAuthorization.ts validateRecoveryReceipt).
       - name: Checkout trusted release tooling
         if: needs.validate_release_publish_approval.outputs.direct_recovery == 'true' || needs.validate_release_publish_approval.outputs.parent_approval == 'receipt'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

@@ -1,6 +1,6 @@
 #if os(macOS)
 import Foundation
-import OProtocol
+import AurotroneProtocol
 
 @MainActor
 struct ChatSidebarCatalogPresentation {
@@ -33,7 +33,7 @@ struct ChatSidebarCatalogPresentation {
     }
 
     let catalogs: [Catalog]
-    let liveRows: [String: OChatSessionEntry]
+    let liveRows: [String: AurotroneChatSessionEntry]
 
     var hasVisibleRows: Bool {
         self.catalogs.contains { !$0.hosts.isEmpty }
@@ -42,12 +42,12 @@ struct ChatSidebarCatalogPresentation {
     init(
         sources: [SessionCatalog],
         requestErrors: [String: String] = [:],
-        query: OChatSidebarQuery,
+        query: AurotroneChatSidebarQuery,
         allAgents: Bool,
         now: Date = .now,
-        lookup: (String) -> OChatSessionEntry?)
+        lookup: (String) -> AurotroneChatSessionEntry?)
     {
-        var liveRows: [String: OChatSessionEntry] = [:]
+        var liveRows: [String: AurotroneChatSessionEntry] = [:]
         for key in sources.flatMap(\.hosts).flatMap(\.sessions).compactMap(\.sessionkey) {
             liveRows[key] = lookup(key)
         }
@@ -78,7 +78,7 @@ struct ChatSidebarCatalogPresentation {
         currentIsKnown: Bool) -> [ChatSessionSidebarModel.Section]
     {
         // lib/sessions/navigation.ts:253 never synthesizes an ordinary row for an unadopted catalog route.
-        let rawCatalog = !currentIsKnown && OChatSessionKey.catalogSource(currentKey) != nil ? currentKey : nil
+        let rawCatalog = !currentIsKnown && AurotroneChatSessionKey.catalogSource(currentKey) != nil ? currentKey : nil
         guard !excluding.isEmpty || rawCatalog != nil else { return sections }
         return sections.map { section in
             let nodes: [ChatSessionSidebarModel.Node]
@@ -105,16 +105,16 @@ struct ChatSidebarCatalogPresentation {
     }
 
     static func target(catalogID: String, hostID: String, row: SessionCatalogSession, agentID: String)
-        -> OChatSessionTarget
+        -> AurotroneChatSessionTarget
     {
         guard let key = row.sessionkey else {
             return self.sourceTarget(catalogID: catalogID, hostID: hostID, row: row, agentID: agentID)
         }
-        return .init(sessionKey: key, agentID: OChatSessionKey.agentID(from: key) ?? agentID)
+        return .init(sessionKey: key, agentID: AurotroneChatSessionKey.agentID(from: key) ?? agentID)
     }
 
     static func sourceTarget(catalogID: String, hostID: String, row: SessionCatalogSession, agentID: String)
-        -> OChatSessionTarget
+        -> AurotroneChatSessionTarget
     {
         let allowed =
             CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_.!~*'()")
@@ -126,12 +126,12 @@ struct ChatSidebarCatalogPresentation {
     }
 
     static func shouldLeaveDeletedSource(
-        _ source: OChatSessionTarget,
-        current: OChatSessionTarget) -> Bool
+        _ source: AurotroneChatSessionTarget,
+        current: AurotroneChatSessionTarget) -> Bool
     {
         // app-sidebar-catalog-menu.ts:155 compares source IDs even when its row has since been adopted.
-        guard let identity = OChatSessionKey.catalogSource(source.sessionKey) else { return false }
-        return source.agentID == current.agentID && identity == OChatSessionKey.catalogSource(current.sessionKey)
+        guard let identity = AurotroneChatSessionKey.catalogSource(source.sessionKey) else { return false }
+        return source.agentID == current.agentID && identity == AurotroneChatSessionKey.catalogSource(current.sessionKey)
     }
 
     static func title(_ row: SessionCatalogSession) -> String {

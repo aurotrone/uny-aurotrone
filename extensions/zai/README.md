@@ -13,4 +13,4 @@ aurotrone plugins install @aurotrone/zai-provider
 
 ## Docs
 
-See `docs/providers/zai.md` in the Aurotrone repository, or the published docs at `https://docs.o.ai/providers/zai`.
+See `docs/providers/zai.md` in the Aurotrone repository, or the published docs at `https://docs.aurotrone.ai/providers/zai`.

@@ -179,7 +179,7 @@ describe("UI worker-count measurement", () => {
   });
 
   it("keeps the pilot on read-only ordinary CI with a bounded job", () => {
-    const workflow = readWorkflow(".github/workflows/o-performance.yml");
+    const workflow = readWorkflow(".github/workflows/aurotrone-performance.yml");
     const pilot = workflow.jobs.ui_worker_pilot;
     expect(pilot["runs-on"]).toBe("ubuntu-24.04");
     expect(pilot["timeout-minutes"]).toBe(60);
@@ -218,7 +218,7 @@ describe("UI worker-count measurement", () => {
   });
 
   it("seals release evidence without scheduling the manual worker pilot", () => {
-    const workflow = readWorkflow(".github/workflows/o-performance.yml");
+    const workflow = readWorkflow(".github/workflows/aurotrone-performance.yml");
     const context = {
       eventName: "workflow_dispatch",
       inputs: {
@@ -235,7 +235,7 @@ describe("UI worker-count measurement", () => {
   it.skipIf(process.platform === "win32")(
     "records hosted setup failures and preserves an existing terminal result",
     () => {
-      const pilot = readWorkflow(".github/workflows/o-performance.yml").jobs.ui_worker_pilot;
+      const pilot = readWorkflow(".github/workflows/aurotrone-performance.yml").jobs.ui_worker_pilot;
       const finalizer = pilot.steps.find(
         (step: { name?: string }) => step.name === "Finalize pilot evidence",
       );

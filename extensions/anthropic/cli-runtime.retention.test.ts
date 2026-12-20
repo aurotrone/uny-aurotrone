@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
-import { resolveNodeRuntimeExecutable } from "o/plugin-sdk/process-runtime";
+import { resolveNodeRuntimeExecutable } from "aurotrone/plugin-sdk/process-runtime";
 import { it } from "vitest";
 
 it("collects a settled turn while its Claude CLI process stays reusable", async () => {

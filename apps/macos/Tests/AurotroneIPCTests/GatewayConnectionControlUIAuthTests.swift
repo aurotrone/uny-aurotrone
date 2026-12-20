@@ -2,7 +2,7 @@ import ConcurrencyExtras
 import Foundation
 import Testing
 @testable import Aurotrone
-@testable import OKit
+@testable import AurotroneKit
 
 private func makeControlUIAuthSession(
     issuedDeviceToken: String? = nil,
@@ -479,7 +479,7 @@ struct GatewayConnectionControlUIAuthTests {
         defer { try? FileManager.default.removeItem(at: stateDir) }
         try await DeviceIdentityStore.withStateDirectory(stateDir) {
             let identity = DeviceIdentityStore.loadOrCreate()
-            let gatewayID = "o-id-tunnel"
+            let gatewayID = "aurotrone-id-tunnel"
             if hasGrant {
                 _ = DeviceAuthStore.storeToken(
                     deviceId: identity.deviceId,
@@ -494,7 +494,7 @@ struct GatewayConnectionControlUIAuthTests {
                 config: controlUIRoute("wss://auro.invalid"),
                 routeAuthority: 1,
                 deviceAuthGatewayID: gatewayID,
-                AurotroneIDTransport: .native(session))
+                openAuroIDTransport: .native(session))
             let connection = GatewayConnection(
                 endpointProvider: { endpoint },
                 supportsSharedEndpointRecovery: false,

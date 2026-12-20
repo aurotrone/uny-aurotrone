@@ -4,13 +4,13 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import * as lancedb from "@lancedb/lancedb";
 import { expectDefined } from "@aurotrone/normalization-core";
-import { listDirectoryTreeStrict } from "o/plugin-sdk/file-access-runtime";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
+import { listDirectoryTreeStrict } from "aurotrone/plugin-sdk/file-access-runtime";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
 import type {
   PluginDoctorStateMigration,
   PluginDoctorStateMigrationContext,
-} from "o/plugin-sdk/runtime-doctor-migrations";
-import { resolveUserPath } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+import { resolveUserPath } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { readMemoryImportPage } from "./api.js";
 import {
@@ -28,7 +28,7 @@ const unusedDoctorContext = {
   },
 } as PluginDoctorStateMigrationContext;
 
-const { getDbPath, getTmpDir } = installTmpDirHarness({ prefix: "o-memory-doctor-" });
+const { getDbPath, getTmpDir } = installTmpDirHarness({ prefix: "aurotrone-memory-doctor-" });
 const entry = (text: string) => ({
   text,
   vector: [1, 0],

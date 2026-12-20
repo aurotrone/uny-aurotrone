@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { fetchWithSsrFGuard } from "o/plugin-sdk/ssrf-runtime";
+import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
 import { z } from "zod";
 import { discardIgnoredResponseBody } from "./ignored-response-body.js";
 

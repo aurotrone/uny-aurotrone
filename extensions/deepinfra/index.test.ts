@@ -1,10 +1,10 @@
-import type { Model } from "o/plugin-sdk/llm";
+import type { Model } from "aurotrone/plugin-sdk/llm";
 import {
   createCapturedPluginRegistration,
   registerSingleProviderPlugin,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { clearLiveCatalogCacheForTests } from "o/plugin-sdk/provider-catalog-live-runtime";
-import type { ProviderCatalogContext } from "o/plugin-sdk/provider-catalog-shared";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { clearLiveCatalogCacheForTests } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import type { ProviderCatalogContext } from "aurotrone/plugin-sdk/provider-catalog-shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { captureProviderRequestPayload } from "../test-support/provider-request-payload.test-support.js";
 import deepinfraPlugin from "./index.js";
@@ -18,7 +18,7 @@ const liveModel = expect.objectContaining({ id: "profile/live-model", cost });
 const catalogContext: ProviderCatalogContext = {
   config: {},
   env: {},
-  agentDir: "/tmp/o-agent",
+  agentDir: "/tmp/aurotrone-agent",
   resolveProviderApiKey: () => ({ apiKey: "profile-key" }),
   resolveProviderAuth: () => ({ apiKey: "profile-key", mode: "api_key", source: "profile" }),
 };

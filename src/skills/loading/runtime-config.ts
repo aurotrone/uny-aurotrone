@@ -1,14 +1,14 @@
 import { getRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { parseSecretRef } from "../../config/types.secrets.js";
 
-function hasConfiguredSkillApiKeyRef(config?: OConfig): boolean {
+function hasConfiguredSkillApiKeyRef(config?: AurotroneConfig): boolean {
   return Object.values(config?.skills?.entries ?? {}).some(
     (skillConfig) => parseSecretRef(skillConfig.apiKey) !== null,
   );
 }
 
-export function resolveSkillRuntimeConfig(config?: OConfig): OConfig | undefined {
+export function resolveSkillRuntimeConfig(config?: AurotroneConfig): AurotroneConfig | undefined {
   const runtimeConfig = getRuntimeConfigSnapshot();
   if (!runtimeConfig) {
     return config;

@@ -2,18 +2,18 @@ import Foundation
 import SwiftUI
 import Testing
 @testable import Aurotrone
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 struct ChatPeerAuthorsTests {
     private static func message(_ id: String, role: String = "user", sender: (String, String)? = nil) throws
-        -> OChatMessage
+        -> AurotroneChatMessage
     {
         let meta = sender.map {
-            #","__o":{"id":"\#(id)","senderIdentity":{"type":"profile","id":"\#($0.0)"},"#
+            #","__aurotrone":{"id":"\#(id)","senderIdentity":{"type":"profile","id":"\#($0.0)"},"#
                 + #""senderId":"\#($0.0)","senderName":"\#($0.1)"}"#
-        } ?? #","__o":{"id":"\#(id)"}"#
+        } ?? #","__aurotrone":{"id":"\#(id)"}"#
         let json = #"{"role":"\#(role)","content":"\#(id)"\#(meta)}"#
-        return try JSONDecoder().decode(OChatMessage.self, from: Data(json.utf8))
+        return try JSONDecoder().decode(AurotroneChatMessage.self, from: Data(json.utf8))
     }
 
     @Test func `transcript distinguishes own peer and unattributed messages`() throws {
@@ -51,14 +51,14 @@ struct ChatPeerAuthorsTests {
         #expect(gap(after: 4) == gap(after: 3))
         #expect(gap(after: 5) == gap(after: 3))
 
-        let partial = #"{"role":"user","content":"Hi","__o":{"senderIdentity":{"id":"you"}}}"#
-        let message = try JSONDecoder().decode(OChatMessage.self, from: Data(partial.utf8))
+        let partial = #"{"role":"user","content":"Hi","__aurotrone":{"senderIdentity":{"id":"you"}}}"#
+        let message = try JSONDecoder().decode(AurotroneChatMessage.self, from: Data(partial.utf8))
         #expect(ChatPeerAuthorship
             .placements(in: [.message(message)], viewerProfileID: "you")[message.presentationID] != nil)
     }
 
     @MainActor @Test func `reply and transcript preserve only recorded or local authorship`() throws {
-        let model = OChatViewModel(
+        let model = AurotroneChatViewModel(
             sessionKey: "main", transport: LocalFixtureChatTransport(fixture: .appScreenshots))
         defer { model.detachTransport() }
         model.sessionPresence.routeID = UUID()
@@ -91,7 +91,7 @@ struct ChatPeerAuthorsTests {
     }
 
     @MainActor @Test func `solo history needs a recorded viewer or positive local send evidence`() throws {
-        let model = OChatViewModel(
+        let model = AurotroneChatViewModel(
             sessionKey: "main", transport: LocalFixtureChatTransport(fixture: .appScreenshots))
         defer { model.detachTransport() }
         model.sessionPresence.routeID = UUID()
@@ -126,7 +126,7 @@ struct ChatPeerAuthorsTests {
         model.sessionPresence.routeID = UUID()
         model.sessionPresence.viewerProfileID = "alpha"
         model.applyTransportHealth(false)
-        let history = OChatHistoryPayload(
+        let history = AurotroneChatHistoryPayload(
             sessionKey: model.sessionKey, sessionId: "chat", messages: [], thinkingLevel: nil, hasMore: false)
         #expect(model.applyHistoryPayload(
             history,
@@ -148,28 +148,28 @@ struct ChatPeerAuthorsTests {
 
     @Test func `the hue matches the web's identity hue`() {
         // ui/src/lib/identity-avatar.ts on the same IDs (board 02-M1): 3, 288 and 59.
-        #expect(OChatParticipantColors.hue(for: "mock-user-obviyus") == 3)
-        #expect(OChatParticipantColors.hue(for: "mock-user-josh") == 288)
-        #expect(OChatParticipantColors.hue(for: "mock-user-mariana") == 59)
+        #expect(AurotroneChatParticipantColors.hue(for: "mock-user-obviyus") == 3)
+        #expect(AurotroneChatParticipantColors.hue(for: "mock-user-josh") == 288)
+        #expect(AurotroneChatParticipantColors.hue(for: "mock-user-mariana") == 59)
     }
 
     @Test func `initials take the first two words`() {
-        #expect(OChatParticipantColors.initials(for: "Mariana Albuquerque Fontes") == "MA")
-        #expect(OChatParticipantColors.initials(for: "obviyus") == "O")
+        #expect(AurotroneChatParticipantColors.initials(for: "Mariana Albuquerque Fontes") == "MA")
+        #expect(AurotroneChatParticipantColors.initials(for: "obviyus") == "O")
     }
 
     @Test func `bubble fill distinguishes peer viewer and unattributed messages`() {
         for scheme in [ColorScheme.light, .dark] {
-            let josh = OChatParticipantColors.hue(for: "mock-user-josh")
+            let josh = AurotroneChatParticipantColors.hue(for: "mock-user-josh")
             let peer = ChatPeerAuthor.person(ChatMessageSender(key: "profile:josh", name: "Josh"), hue: josh)
-            #expect(OChatTheme.userBubbleSurface(in: scheme, accent: nil, author: peer)
-                == OChatParticipantColors.bubble(hue: josh, scheme: scheme))
+            #expect(AurotroneChatTheme.userBubbleSurface(in: scheme, accent: nil, author: peer)
+                == AurotroneChatParticipantColors.bubble(hue: josh, scheme: scheme))
             var environment = EnvironmentValues()
             environment.colorScheme = scheme
-            let neutral = OChatTheme.userBubbleSurface(in: scheme, accent: nil, author: .unattributed)
+            let neutral = AurotroneChatTheme.userBubbleSurface(in: scheme, accent: nil, author: .unattributed)
                 .resolve(in: environment)
-            #expect(neutral == OChatTheme.assistantBubble.resolve(in: environment))
-            #expect(neutral != OChatTheme.userBubbleSurface(in: scheme, accent: nil).resolve(in: environment))
+            #expect(neutral == AurotroneChatTheme.assistantBubble.resolve(in: environment))
+            #expect(neutral != AurotroneChatTheme.userBubbleSurface(in: scheme, accent: nil).resolve(in: environment))
         }
     }
 }

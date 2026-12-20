@@ -1,4 +1,4 @@
-import { useIsolatedStateGuard } from "o/plugin-sdk/test-env";
+import { useIsolatedStateGuard } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 
 const spawnMock = vi.hoisted(() => vi.fn());
@@ -14,8 +14,8 @@ vi.mock("node:child_process", async (importOriginal) => {
     },
   };
 });
-vi.mock("o/plugin-sdk/process-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/process-runtime")>();
+vi.mock("aurotrone/plugin-sdk/process-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/process-runtime")>();
   return {
     ...actual,
     spawnTerminalPty: ptyMock,

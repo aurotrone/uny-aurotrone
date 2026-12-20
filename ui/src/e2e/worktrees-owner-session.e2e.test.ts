@@ -70,7 +70,7 @@ suite.define(() => {
         "underline",
       );
       await page.mouse.move(0, 0);
-      const surface = page.locator("o-worktrees-page");
+      const surface = page.locator("aurotrone-worktrees-page");
       const frame = await takeControlUiScreenshotFrame(page, surface, [named], {
         animations: "disabled",
         elements: [named],
@@ -106,7 +106,7 @@ suite.define(() => {
         });
         await page.goto(`${suite.server.baseUrl}worktrees`);
         await page.locator('html[data-theme-mode="dark"]').waitFor({ state: "attached" });
-        const surface = page.locator("o-worktrees-page");
+        const surface = page.locator("aurotrone-worktrees-page");
         const facts = surface.locator(".session-row__facts");
         await facts.getByRole("link", { name: sessionName, exact: true }).waitFor({
           state: "attached",

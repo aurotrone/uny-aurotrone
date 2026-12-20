@@ -57,7 +57,7 @@ it.each([
       version: "1.0.0",
       aurotrone: { extensions: ["./index.cjs"] },
     },
-    "o.plugin.json": {
+    "aurotrone.plugin.json": {
       id: pluginId,
       configSchema: { type: "object" },
       doctorContract: scenario.noMigrations

@@ -1,4 +1,4 @@
-import { AssistantMessageEventStream, type Message, type Model } from "o/plugin-sdk/llm";
+import { AssistantMessageEventStream, type Message, type Model } from "aurotrone/plugin-sdk/llm";
 import { describe, expect, it, vi } from "vitest";
 import { createResponsesAssistantOutput } from "../../packages/ai/src/providers/openai-responses-shared.js";
 import { processCompletionsStream } from "../../packages/ai/src/transports/openai-completions-stream.js";

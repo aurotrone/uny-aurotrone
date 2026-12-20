@@ -12,7 +12,7 @@ import {
 import { replaceSensitiveValuesInRaw } from "./redact-snapshot.raw.js";
 import { makeSnapshot, restoreRedactedValues } from "./redact-snapshot.test-helpers.js";
 import { buildConfigSchemaCore } from "./schema.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 
 const apiKeyConfig = (apiKey: Record<string, unknown>, provider = "default") => ({
   models: { providers: { [provider]: { apiKey } } },
@@ -132,7 +132,7 @@ describe("redactConfigSnapshot", () => {
   });
 
   it("keeps raw text when runtime materialization adds undefined safe-bin fields", () => {
-    const sourceConfig = { tools: { exec: { mode: "full" } } } satisfies OConfig;
+    const sourceConfig = { tools: { exec: { mode: "full" } } } satisfies AurotroneConfig;
     const raw = JSON.stringify(sourceConfig);
     const runtimeConfig = materializeRuntimeConfig(structuredClone(sourceConfig));
     const snapshot = { ...makeSnapshot(sourceConfig, raw), config: runtimeConfig, runtimeConfig };
@@ -398,7 +398,7 @@ describe("restoreRedactedValues", () => {
   it("warns when a write restores a truncated array", async () => {
     const incoming = { plugins: { allow: ["source"] } };
     const original = { plugins: { allow: ["source", "second"] } };
-    const warnLogs = createWarnLogCapture("o-config-redaction-array-test");
+    const warnLogs = createWarnLogCapture("aurotrone-config-redaction-array-test");
     try {
       expect(restoreRedactedValues(incoming, original)).toEqual(incoming);
       expect(await warnLogs.findText("Redacted config array key plugins.allow[]")).toContain(

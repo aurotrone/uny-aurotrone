@@ -1,10 +1,10 @@
-import { resolveAgentWorkspaceDir } from "o/plugin-sdk/agent-runtime";
-import { listAgentIds, resolveAgentDir } from "o/plugin-sdk/agent-scope-runtime";
-import { resolveEffectiveAgentRuntime } from "o/plugin-sdk/command-auth-native";
-import { loadExecApprovalsReadOnlyAsync } from "o/plugin-sdk/exec-approvals-runtime";
-import type { OConfig } from "o/plugin-sdk/health";
-import { resolveSessionModelRef } from "o/plugin-sdk/model-session-runtime";
-import type { SessionEntry } from "o/plugin-sdk/session-store-runtime";
+import { resolveAgentWorkspaceDir } from "aurotrone/plugin-sdk/agent-runtime";
+import { listAgentIds, resolveAgentDir } from "aurotrone/plugin-sdk/agent-scope-runtime";
+import { resolveEffectiveAgentRuntime } from "aurotrone/plugin-sdk/command-auth-native";
+import { loadExecApprovalsReadOnlyAsync } from "aurotrone/plugin-sdk/exec-approvals-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/health";
+import { resolveSessionModelRef } from "aurotrone/plugin-sdk/model-session-runtime";
+import type { SessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
 import { codexNetworkProxyFileSystemMode } from "./app-server/config-security.js";
 import {
   canUseCodexModelBackedApprovalsReviewerForModel,
@@ -12,7 +12,7 @@ import {
   readCodexRequirementsToml,
   resolveCodexAppServerRuntimeOptions,
   resolveCodexAppServerStartOptionsForAgent,
-  resolveOExecPolicyForCodexAppServer,
+  resolveAurotroneExecPolicyForCodexAppServer,
   type CodexAppServerStartOptions,
 } from "./app-server/config.js";
 import { isCodexAppServerProxyLaunch } from "./app-server/launch-args.js";
@@ -32,7 +32,7 @@ export type HasLocalCodexDoctorSession = (
 ) => boolean | Promise<boolean>;
 
 export async function resolveCodexDoctorStartOptions(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   pluginRoot: string;
   managedOnly?: boolean;
@@ -106,7 +106,7 @@ export async function resolveCodexDoctorStartOptions(params: {
         return false;
       }
       const permissionMode = entry?.permissionMode;
-      const execPolicy = resolveOExecPolicyForCodexAppServer({
+      const execPolicy = resolveAurotroneExecPolicyForCodexAppServer({
         config: cfg,
         agentId,
         permissionMode,

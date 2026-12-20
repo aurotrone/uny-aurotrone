@@ -15,7 +15,7 @@ export const input: ChatPendingInputsPage["items"][number] = {
     role: "user",
     content: "Keep my accepted input",
     timestamp: 100,
-    __o: { id: "pending:input-1" },
+    __aurotrone: { id: "pending:input-1" },
   },
 };
 export const page: ChatPendingInputsPage = { items: [input], total: 2, nextBefore: 2 };

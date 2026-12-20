@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { isDeepStrictEqual } from "node:util";
 import { isSessionDeliveryGenerationRevokedError } from "../../../config/sessions/session-delivery-generation.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import {
   getAgentEventLifecycleGeneration,
   isAgentEventLifecycleGenerationCurrent,
@@ -18,7 +18,7 @@ import {
 } from "../../../sessions/session-controller.lifecycle.js";
 import { isDashboardSessionKey } from "../../../sessions/session-key-utils.js";
 import { createDeferredCore } from "../../../shared/deferred.js";
-import { captureOStateWorkerContext } from "../../../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
 import { holdQueuedSwarmRun } from "../swarm/swarm-scheduler.js";
 import {
   resolveSubagentChildAgentId,
@@ -72,7 +72,7 @@ export type KillTree = KillBinding & {
 };
 
 export type KillSelection = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   runs: Iterable<SubagentRunRecord>;
   includeInteractive?: "root" | "all";
   exactRunSelection?: boolean;
@@ -101,7 +101,7 @@ export async function withSubagentKillScope<T>(
 ): Promise<T> {
   const runInScope = AsyncLocalStorage.snapshot();
   const lifecycleGeneration = getAgentEventLifecycleGeneration();
-  const stateContext = captureOStateWorkerContext();
+  const stateContext = captureAurotroneStateWorkerContext();
   let admitted = false;
   const assertCurrent = () => {
     assertSubagentRegistryWriteSourceCurrent(stateContext);

@@ -1,13 +1,13 @@
 import { createHash } from "node:crypto";
 import { createLocalJWKSet, decodeJwt, jwtVerify } from "jose";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import type { ProviderAuthContext, ProviderAuthResult } from "o/plugin-sdk/plugin-entry";
-import type { OAuthCredential } from "o/plugin-sdk/provider-auth";
-import { buildOauthProviderAuthResult } from "o/plugin-sdk/provider-auth-result";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import type { ProviderAuthContext, ProviderAuthResult } from "aurotrone/plugin-sdk/plugin-entry";
+import type { OAuthCredential } from "aurotrone/plugin-sdk/provider-auth";
+import { buildOauthProviderAuthResult } from "aurotrone/plugin-sdk/provider-auth-result";
 import {
   startProviderOAuthLoopbackCallbackServer,
   waitForOAuthRedirect,
-} from "o/plugin-sdk/provider-auth-runtime";
+} from "aurotrone/plugin-sdk/provider-auth-runtime";
 import {
   createOAuthRefreshError,
   createOAuthRefreshResponseError,
@@ -18,13 +18,13 @@ import {
   parseOAuthAuthorizationInput,
   resolveOAuthTokenExpiresAt,
   withOAuthLoginAbort,
-} from "o/plugin-sdk/provider-oauth-runtime";
-import { readResponseWithLimit } from "o/plugin-sdk/response-limit-runtime";
+} from "aurotrone/plugin-sdk/provider-oauth-runtime";
+import { readResponseWithLimit } from "aurotrone/plugin-sdk/response-limit-runtime";
 import {
   asOptionalRecord,
   isRecord,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { OPENAI_DEFAULT_MODEL } from "./default-models.js";
 import {
   createOpenAIAuthorizationCodeForm,
@@ -456,7 +456,7 @@ export async function loginTokenSharing(ctx: ProviderAuthContext): Promise<Provi
       contentType: "text/html; charset=utf-8",
       body: oauthSuccessHtml(
         sharing
-          ? "ChatGPT token sharing is connected. You can close this tab and return to O."
+          ? "ChatGPT token sharing is connected. You can close this tab and return to Aurotrone."
           : "ChatGPT sign-in succeeded. Token sharing is disabled; return to Aurotrone to choose inference access.",
       ),
     });

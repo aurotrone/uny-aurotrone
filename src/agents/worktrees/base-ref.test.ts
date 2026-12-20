@@ -19,9 +19,9 @@ import {
   recordCommandProcessFailure,
 } from "../../process/exec-result.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../../state/aurotrone-state-db.js";
 import {
   createTestCheckpoint,
   createEnteredGate,
@@ -50,7 +50,7 @@ describe("worktree default-base preparation", () => {
   let createChildCommit: (tree?: string, message?: string) => Promise<string>;
 
   beforeEach(async () => {
-    root = lookupTempDirs.make("o-worktree-branches-", await fs.realpath(os.tmpdir()));
+    root = lookupTempDirs.make("aurotrone-worktree-branches-", await fs.realpath(os.tmpdir()));
     vi.stubEnv("GIT_CONFIG_NOSYSTEM", "1");
     vi.stubEnv("GIT_CONFIG_GLOBAL", path.join(root, "global.gitconfig"));
     ({ repo, createRemote, createChildCommit } = await createWorktreeBranchGitFixture(root));
@@ -60,8 +60,8 @@ describe("worktree default-base preparation", () => {
   afterEach(async () => {
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     clearRuntimeConfigSnapshot();
     await fs.rm(root, { recursive: true, force: true });
   });
@@ -358,7 +358,7 @@ describe("worktree default-base preparation", () => {
       "-m",
       "killed",
     );
-    const killed = path.join(objects, `tmp_objdir-o-fetch-${spawnSync("true").pid}-abc123`);
+    const killed = path.join(objects, `tmp_objdir-aurotrone-fetch-${spawnSync("true").pid}-abc123`);
     await fs.mkdir(path.join(killed, "pack"), { recursive: true });
     await fs.writeFile(path.join(killed, "pack/tmp_pack_killed"), "partial");
     execFileSync(
@@ -921,7 +921,7 @@ describe("managed worktree creation groups", () => {
   }
 
   beforeEach(async () => {
-    root = tempDirs.make("o-worktree-creation-group-");
+    root = tempDirs.make("aurotrone-worktree-creation-group-");
     vi.stubEnv("GIT_CONFIG_NOSYSTEM", "1");
     vi.stubEnv("GIT_CONFIG_GLOBAL", path.join(root, "global.gitconfig"));
     repo = await initializeRepository(root);

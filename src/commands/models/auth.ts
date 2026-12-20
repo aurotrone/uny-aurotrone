@@ -12,7 +12,7 @@ import { formatCliCommand } from "../../cli/command-format.js";
 import { parseDurationMs } from "../../cli/parse-duration.js";
 import { logConfigUpdated } from "../../config/logging.js";
 import { normalizeAgentModelRefForConfig } from "../../config/model-input.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   materializeUtilityModelSeparation,
   resolveUtilityModelSeparationError,
@@ -481,7 +481,7 @@ async function pasteManualAuthCredential(
     runtime.log(modelAccess);
   }
   if (mode === "token" && provider === "anthropic") {
-    runtime.log("Anthropic setup-token auth is supported in O.");
+    runtime.log("Anthropic setup-token auth is supported in Aurotrone.");
     runtime.log("Aurotrone prefers Claude CLI reuse when it is available on the host.");
     runtime.log("Anthropic staff told us this Aurotrone path is allowed again.");
   }
@@ -605,7 +605,7 @@ export async function runModelsAuthLoginFlowForGateway(
 
 async function runModelsAuthLoginFlow(
   opts: ModelsAuthLoginFlowOptions,
-  showScopeNote: (config: OConfig) => boolean | Promise<boolean>,
+  showScopeNote: (config: AurotroneConfig) => boolean | Promise<boolean>,
   offerAccountName = false,
 ): Promise<ModelsAuthLoginFlowResult> {
   const requestedProviderId = opts.provider

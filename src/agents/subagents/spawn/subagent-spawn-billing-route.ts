@@ -1,5 +1,5 @@
 import type { ModelApi } from "../../../config/model-config-vocabulary.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { createSubsystemLogger } from "../../../logging/subsystem.js";
 import { isUserModelAuthProfileId } from "../../../state/user-model-account-id.js";
 import { AUROTRONE_AGENT_RUNTIME_ID } from "../../agent-runtime-id.js";
@@ -69,7 +69,7 @@ function describeSpawnAuth(
 type SpawnModelTransport = { api?: ModelApi; baseUrl?: string };
 
 function resolveSpawnModelTransport(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   provider: string;
   model: string;
   owner?: { modelCatalog?: { entries: readonly ModelCatalogEntry[] } };
@@ -88,7 +88,7 @@ function resolveSpawnModelTransport(params: {
 }
 
 async function resolveSpawnRuntime(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   provider: string;
   model: string;
@@ -175,7 +175,7 @@ async function evaluatePreparedSpawnAuth(params: {
 }
 
 export async function resolveSpawnBillingRoute(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   workspaceDir?: string;
   provider: string;

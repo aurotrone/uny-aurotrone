@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { collectTtsApiKeyAssignments } from "./runtime-config-collectors-tts.js";
 import { createResolverContext } from "./runtime-shared.js";
 
@@ -11,7 +11,7 @@ const TTS_KEY_REF = {
 
 function createContext() {
   return createResolverContext({
-    sourceConfig: {} as OConfig,
+    sourceConfig: {} as AurotroneConfig,
     env: {},
   });
 }

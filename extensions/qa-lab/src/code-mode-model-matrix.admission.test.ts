@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   reserveCodeModeMatrixOutputDir,
@@ -39,7 +39,7 @@ function scheduledResult(
 
 describe("Code Mode matrix paired admission", () => {
   it("records an independent tier expectation and passes it only to the auto arm", async () => {
-    const root = tempDirs.make("o-matrix-auto-expectation-");
+    const root = tempDirs.make("aurotrone-matrix-auto-expectation-");
     const observed: unknown[] = [];
     const result = await runCodeModeModelMatrix(
       matrixOptions(root, {
@@ -70,7 +70,7 @@ describe("Code Mode matrix paired admission", () => {
   it.each(["code", "auto"] as const)(
     "counterbalances the complete direct/%s schedule",
     async (mode) => {
-      const root = tempDirs.make("o-matrix-mode-order-");
+      const root = tempDirs.make("aurotrone-matrix-mode-order-");
       const started: string[] = [];
       const result = await runCodeModeModelMatrix(
         matrixOptions(root, {
@@ -99,7 +99,7 @@ describe("Code Mode matrix paired admission", () => {
   ] as const)(
     "settles the declared $mode pair before $reason stops the next wave",
     async ({ limit, reason, mode }) => {
-      const root = tempDirs.make("o-matrix-admission-");
+      const root = tempDirs.make("aurotrone-matrix-admission-");
       const schedule = path.join(root, "schedule.json");
       await fs.writeFile(
         schedule,
@@ -150,7 +150,7 @@ describe("Code Mode matrix paired admission", () => {
   ] as const)(
     "settles admitted pairs before $category stops its scope at concurrency $concurrency",
     async ({ category, concurrency }) => {
-      const root = tempDirs.make("o-matrix-provider-stop-");
+      const root = tempDirs.make("aurotrone-matrix-provider-stop-");
       const requested: string[] = [];
       const result = await runCodeModeModelMatrix(
         matrixOptions(root, {
@@ -177,7 +177,7 @@ describe("Code Mode matrix paired admission", () => {
 
 describe("Code Mode model matrix runtime and output admission", () => {
   it("stops after a wave changes built artifacts and retains its original observation", async () => {
-    const root = tempDirs.make("o-code-mode-build-drift-");
+    const root = tempDirs.make("aurotrone-code-mode-build-drift-");
     const artifact = path.join(root, "entry.js");
     await fs.writeFile(artifact, "original");
     const dispatched: string[] = [];
@@ -209,7 +209,7 @@ describe("Code Mode model matrix runtime and output admission", () => {
   });
 
   it("rejects a dirty frozen runtime before building or dispatching any model", async () => {
-    const root = tempDirs.make("o-code-mode-frozen-runtime-");
+    const root = tempDirs.make("aurotrone-code-mode-frozen-runtime-");
     const options = matrixOptions(root, {
       modes: ["direct", "code"],
       runtimeDir: root,
@@ -237,14 +237,14 @@ describe("Code Mode model matrix runtime and output admission", () => {
   });
 
   it("reserves a fresh output path without symlink traversal", async () => {
-    const repoRoot = tempDirs.make("o-code-mode-output-test-");
+    const repoRoot = tempDirs.make("aurotrone-code-mode-output-test-");
     const existing = path.join(repoRoot, "existing");
     await fs.mkdir(existing);
     await expect(reserveCodeModeMatrixOutputDir(repoRoot, existing)).rejects.toThrow(
       "must not already exist",
     );
 
-    const outside = tempDirs.make("o-code-mode-outside-test-");
+    const outside = tempDirs.make("aurotrone-code-mode-outside-test-");
     const linked = path.join(repoRoot, "linked");
     await fs.symlink(outside, linked, process.platform === "win32" ? "junction" : "dir");
     await expect(
@@ -253,7 +253,7 @@ describe("Code Mode model matrix runtime and output admission", () => {
   });
 
   it("allows only one concurrent run to reserve an output path", async () => {
-    const repoRoot = tempDirs.make("o-code-mode-reserve-test-");
+    const repoRoot = tempDirs.make("aurotrone-code-mode-reserve-test-");
     const outputDir = path.join(repoRoot, "nested", "results");
     const attempts = await Promise.allSettled([
       reserveCodeModeMatrixOutputDir(repoRoot, outputDir),

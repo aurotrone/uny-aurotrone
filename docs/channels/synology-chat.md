@@ -34,7 +34,7 @@ Details: [Plugins](/tools/plugin)
    - `https://gateway-host/webhook/synology` by default.
    - Or your custom `channels.synology-chat.webhookPath`.
    - Record that exact externally reachable HTTPS URL as `channels.synology-chat.webhookUrl` so the NAS can retrieve hosted attachments.
-4. Finish setup in O. Synology Chat appears in the same channel setup list in both flows:
+4. Finish setup in Aurotrone. Synology Chat appears in the same channel setup list in both flows:
    - Guided: `aurotrone onboard` or `aurotrone channels add`
    - Direct: `aurotrone channels add --channel synology-chat --token <token> --url <incoming-webhook-url> --webhook-url <public-outgoing-webhook-url>`
 5. Check `aurotrone channels status --probe`, then send a DM to the Synology Chat bot. Start the Gateway if it is offline; config changes follow [hot reload](/gateway/configuration/hot-reload).
@@ -46,14 +46,14 @@ Webhook auth details:
 - Accepted header forms:
   - `x-synology-token`
   - `x-webhook-token`
-  - `x-o-token`
+  - `x-aurotrone-token`
   - `Authorization: Bearer <token>`
 - Empty or missing tokens are rejected.
 - Payloads may be `application/x-www-form-urlencoded` or `application/json`; `token`, `user_id`, and `text` are required.
 
 ## Inbound durability
 
-After token, sender-policy, and rate-limit checks pass, Aurotrone removes the webhook token from the stored envelope and durably queues the event before acknowledging it. The route returns `204` only after that append succeeds; a persistence failure returns `503` so Synology Chat can retry instead of silently losing the message. The durable `204` carries `x-o-delivery-accepted: durable`; authentication, validation, and storage-error responses omit the marker, so reverse proxies can require it to distinguish durable acceptance from a generic response.
+After token, sender-policy, and rate-limit checks pass, Aurotrone removes the webhook token from the stored envelope and durably queues the event before acknowledging it. The route returns `204` only after that append succeeds; a persistence failure returns `503` so Synology Chat can retry instead of silently losing the message. The durable `204` carries `x-aurotrone-delivery-accepted: durable`; authentication, validation, and storage-error responses omit the marker, so reverse proxies can require it to distinguish durable acceptance from a generic response.
 
 Pending or retryable events survive a Gateway restart. Synology's stable `post_id` suppresses duplicate queue entries while the corresponding active or retained completion record exists. Delivery remains at least once across the queue-to-agent handoff, so a crash at that boundary can still replay a turn.
 
@@ -120,7 +120,7 @@ Synology Chat bots deliver direct messages. The numeric user ID identifies the r
 
 When Synology returns the recipient's post ID in `data.succ.user_id_post_map`, Aurotrone uses it to confirm text and attachment delivery. Split text is confirmed only when every chunk has an ID. Acknowledgments without usable recipient-matched IDs remain unconfirmed even if the message appears in Chat.
 
-For attachments, Aurotrone loads the source under its guarded outbound-media policy, freezes the resulting bytes in bounded plugin-scoped SQLite state, and gives Synology a short-lived opaque HTTPS capability on the configured webhook route. The NAS receives only this O-hosted URL, never the original remote or local media reference. Capabilities are account- and route-scoped, reusable for delayed `GET` or `HEAD` requests during their ten-minute lifetime, and expire automatically. Files are limited to 32 MB. Each account can serve at most four attachment responses concurrently and 128 MB per minute; stalled responses are closed after two minutes. Byte-range responses are not advertised.
+For attachments, Aurotrone loads the source under its guarded outbound-media policy, freezes the resulting bytes in bounded plugin-scoped SQLite state, and gives Synology a short-lived opaque HTTPS capability on the configured webhook route. The NAS receives only this Aurotrone-hosted URL, never the original remote or local media reference. Capabilities are account- and route-scoped, reusable for delayed `GET` or `HEAD` requests during their ten-minute lifetime, and expire automatically. Files are limited to 32 MB. Each account can serve at most four attachment responses concurrently and 128 MB per minute; stalled responses are closed after two minutes. Byte-range responses are not advertised.
 
 `webhookUrl` and `webhookPath` have different roles:
 
@@ -180,7 +180,7 @@ but duplicate exact paths are still rejected. Prefer explicit per-account paths.
 - Prefer `dmPolicy: "allowlist"` for production.
 - Keep `dangerouslyAllowNameMatching` off unless you explicitly need legacy username-based reply delivery.
 - Keep `dangerouslyAllowInheritedWebhookPath` off unless you explicitly accept shared-path routing risk in a multi-account setup.
-- Reverse-proxy access logs can capture attachment capability tokens. Disable query-string logging or redact `__o_synology_media_token_*` parameters, and keep application logs free of full capability URLs.
+- Reverse-proxy access logs can capture attachment capability tokens. Disable query-string logging or redact `__aurotrone_synology_media_token_*` parameters, and keep application logs free of full capability URLs.
 - Hosted attachments use `Content-Disposition: attachment`, `X-Content-Type-Options: nosniff`, and `Cache-Control: no-store`. Files declared or named as HTML, SVG, or XML are rejected. Frozen bytes that begin as a UTF-8, UTF-16, or UTF-32 markup document after an optional encoding marker, whitespace, and comments are also rejected; literal tags later in passive text or source files do not make those files active documents.
 
 ## Troubleshooting

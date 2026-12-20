@@ -16,7 +16,7 @@ import {
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import { resolveOomScoreWrappedCommand } from "./linux-oom-score-spawn.js";
 
-const spawnCounts = resolveGlobalSingleton(Symbol.for("o.childProcessSpawnCounts"), () => ({
+const spawnCounts = resolveGlobalSingleton(Symbol.for("aurotrone.childProcessSpawnCounts"), () => ({
   counts: new Map<string, Omit<DiagnosticChildProcessSpawnFields, "type" | "intervalMs">>(),
   sampledAt: performance.now(),
 }));
@@ -52,7 +52,7 @@ const GIT_OPERATIONS = [
 export type GitProcessOperation = (typeof GIT_OPERATIONS)[number];
 const gitOperations: ReadonlySet<string> = new Set(GIT_OPERATIONS);
 const gitOperation = resolveGlobalSingleton(
-  Symbol.for("o.gitSpawnOperation"),
+  Symbol.for("aurotrone.gitSpawnOperation"),
   () => new AsyncLocalStorage<GitProcessOperation | "unknown">(),
 );
 const CHILD_OPERATIONS = [
@@ -70,7 +70,7 @@ const CHILD_OPERATIONS = [
 type ChildProcessOperation = (typeof CHILD_OPERATIONS)[number];
 const childOperations: ReadonlySet<string> = new Set(CHILD_OPERATIONS);
 const childOperation = resolveGlobalSingleton(
-  Symbol.for("o.childSpawnOperation"),
+  Symbol.for("aurotrone.childSpawnOperation"),
   () => new AsyncLocalStorage<ChildProcessOperation | "unknown">(),
 );
 

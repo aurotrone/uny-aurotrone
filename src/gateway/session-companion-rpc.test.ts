@@ -9,12 +9,12 @@ import { loadSessionEntry, upsertSessionEntryCore } from "../config/sessions/ses
 import { patchSessionEntryCore } from "../config/sessions/session-accessor.sqlite-entry.js";
 import { memorySessionActorOwners } from "../config/sessions/session-actor-memory-owner.js";
 import { withSessionActorStorage } from "../config/sessions/session-actor-storage-acquisition.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
-import { resolveIncognitoOAgentSqlitePath } from "../state/o-agent-db.paths.js";
-import { runOAgentWriteAdmission } from "../state/o-agent-write-admission.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { runAurotroneAgentWriteAdmission } from "../state/aurotrone-agent-write-admission.js";
 import * as profileReader from "../state/user-profile-list.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { SessionCompanionAskError } from "./session-companion-errors.js";
 import { sessionCompanionHandlers } from "./session-companion-rpc.js";
 import type { SessionCompanionService } from "./session-companion.js";
@@ -25,7 +25,7 @@ afterEach(() => {
   for (const owner of memoryOwners.splice(0)) {
     memorySessionActorOwners.closeDatabase(owner);
   }
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
 });
 
 async function invoke(
@@ -53,7 +53,7 @@ const success = (respond: ReturnType<typeof vi.fn>, result: unknown) =>
   expect(respond).toHaveBeenCalledWith(true, result);
 
 const withProfiles = (run: () => Promise<void>) =>
-  withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     await captureRuntimeConfigAsyncReader()();
     await run();
   });
@@ -88,7 +88,7 @@ it("keeps a memory incognito source current through operator authority for durab
     const sessionKey = "agent:main:dashboard:incognito-companion-source";
     const location = {
       agentId: "main",
-      path: resolveIncognitoOAgentSqlitePath({ agentId: "main" }),
+      path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main" }),
     };
     memoryOwners.push(location);
     const created = await withSessionActorStorage(
@@ -348,7 +348,7 @@ it.each(["state", "reset"] as const)(
 );
 
 it("reads companion visibility while an unrelated writer remains admitted", async ({ signal }) => {
-  await withOTestState({ scenario: "minimal" }, async ({ env }) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
     await captureRuntimeConfigAsyncReader()();
     const owner = ensureProfileForEmail("companion-owner@example.test");
     const client = viewer("companion-reader", "reader-connection");
@@ -372,7 +372,7 @@ it("reads companion visibility while an unrelated writer remains admitted", asyn
     state.mockClear();
 
     const gate = createEnteredGate();
-    const writer = runOAgentWriteAdmission({ agentId: "main", env }, gate.wait);
+    const writer = runAurotroneAgentWriteAdmission({ agentId: "main", env }, gate.wait);
     const reads: Array<ReturnType<typeof read>> = [];
     try {
       await withinTest(gate.entered, signal);

@@ -6,7 +6,7 @@ const suite = createControlUiE2eSuite({ name: "Control UI committed-state waits"
 
 async function writeDraft({ key, value }: { key: string; value: unknown }) {
   const database = await new Promise<IDBDatabase>((resolve, reject) => {
-    const request = indexedDB.open("o-control-ui");
+    const request = indexedDB.open("aurotrone-control-ui");
     const upgrade = () => request.result.createObjectStore("composerDrafts");
     const fail = () => reject(request.error ?? new Error("IndexedDB open failed"));
     request.addEventListener("upgradeneeded", upgrade, { once: true });
@@ -31,7 +31,7 @@ suite.define(() => {
   it("rejects stale annotations when other draft fields match", () =>
     suite.withPage({}, async ({ page }) => {
       await page.route("**/committed-draft-fixture", (route) =>
-        route.fulfill({ contentType: "text/html", body: "<o-app></o-app>" }),
+        route.fulfill({ contentType: "text/html", body: "<aurotrone-app></aurotrone-app>" }),
       );
       await page.goto(`${suite.server.baseUrl}committed-draft-fixture`);
       const finalComment = "Explain the rollback checks. 🦞";

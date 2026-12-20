@@ -4,16 +4,16 @@ import path from "node:path";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { findSourceImportBackedges } from "../../test/helpers/source-import-closure.js";
-import type { DB } from "../state/o-state-db.generated.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
 import { createSuiteTempRootTracker } from "../test-helpers/temp-dir.js";
 
-const roots = createSuiteTempRootTracker({ prefix: "o-config-factory-" });
+const roots = createSuiteTempRootTracker({ prefix: "aurotrone-config-factory-" });
 beforeAll(() => roots.setup());
 beforeEach(() => vi.resetModules());
 afterEach(async () => {
   vi.doUnmock("./io.write.js");
-  const { closeOStateDatabaseForTest } = await import("../state/o-state-db.js");
-  closeOStateDatabaseForTest();
+  const { closeAurotroneStateDatabaseForTest } = await import("../state/aurotrone-state-db.js");
+  closeAurotroneStateDatabaseForTest();
 });
 afterAll(() => roots.cleanup());
 
@@ -38,10 +38,10 @@ async function fixture(absent = false) {
   const readRaw = () => fs.readFile(configPath, "utf8");
   const saved = async () => JSON.parse(await readRaw());
   const health = async () => {
-    const { openOStateDatabase } = await import("../state/o-state-db.js");
+    const { openAurotroneStateDatabase } = await import("../state/aurotrone-state-db.js");
     const { executeSqliteQueryTakeFirstSync, getNodeSqliteKysely } =
       await import("../infra/kysely-sync.js");
-    const { db } = openOStateDatabase({ env });
+    const { db } = openAurotroneStateDatabase({ env });
     return executeSqliteQueryTakeFirstSync(
       db,
       getNodeSqliteKysely<Pick<DB, "config_health_entries">>(db)

@@ -13,7 +13,7 @@ let stateDir: string;
 let workspaceDir: string;
 let commandCount: number;
 beforeEach(async () => {
-  stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-fsbridge-e2e-"));
+  stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-fsbridge-e2e-"));
   const workspacePath = path.join(stateDir, "workspace");
   await fs.mkdir(workspacePath);
   workspaceDir = await fs.realpath(workspacePath);

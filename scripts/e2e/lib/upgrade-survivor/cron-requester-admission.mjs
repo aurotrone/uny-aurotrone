@@ -52,7 +52,7 @@ function paths() {
     artifacts,
     state,
     config,
-    database: path.join(state, "state/o.sqlite"),
+    database: path.join(state, "state/aurotrone.sqlite"),
     fixture: path.join(artifacts, "cron-requester-fixture.json"),
     service: path.join(artifacts, "cron-requester-service.json"),
   };
@@ -87,7 +87,7 @@ function boundedScopes(actual, ceiling = scopes) {
 }
 async function connect(packageRoot) {
   const WebSocket = createRequire(path.join(packageRoot, "package.json"))("ws");
-  const client = { id: "o-macos", version: "1.0.0", platform: "linux", mode: "ui" };
+  const client = { id: "aurotrone-macos", version: "1.0.0", platform: "linux", mode: "ui" };
   const { publicKey, privateKey } = crypto.generateKeyPairSync("ed25519");
   const rawKey = publicKey.export({ type: "spki", format: "der" }).subarray(-32);
   const deviceId = crypto.createHash("sha256").update(rawKey).digest("hex");
@@ -406,9 +406,9 @@ function configure(p) {
 }
 async function publishedArchive(p, version) {
   assert(published[version], "Unaudited published producer");
-  const archive = path.join(p.runtime, `o-${version}.tgz`);
+  const archive = path.join(p.runtime, `aurotrone-${version}.tgz`);
   if (!fs.existsSync(archive)) {
-    const response = await fetch(`https://registry.npmjs.org/o/-/o-${version}.tgz`);
+    const response = await fetch(`https://registry.npmjs.org/aurotrone/-/aurotrone-${version}.tgz`);
     assert(response.ok && response.body, "Published archive download failed");
     await pipeline(
       Readable.fromWeb(response.body),

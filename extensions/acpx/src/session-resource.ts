@@ -1,5 +1,5 @@
-import { sha256Hex } from "o/plugin-sdk/node-crypto-runtime";
-import { normalizeAgentId, parseAgentSessionKey } from "o/plugin-sdk/routing";
+import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
+import { normalizeAgentId, parseAgentSessionKey } from "aurotrone/plugin-sdk/routing";
 import { AcpRuntimeError } from "../runtime-api.js";
 
 export function resolveAcpxSessionResource(target: {
@@ -20,5 +20,5 @@ export function resolveAcpxSessionResource(target: {
     return sessionKey;
   }
   const digest = sha256Hex(JSON.stringify([agentId, sessionKey]));
-  return `o-owner-v1-${digest}`;
+  return `aurotrone-owner-v1-${digest}`;
 }

@@ -17,7 +17,7 @@ function runShell(
 }
 
 function runOnboard(body: string, setup = "", timeout?: number) {
-  const root = tempDirs.make("o-onboard-");
+  const root = tempDirs.make("aurotrone-onboard-");
   return runShell(
     `
 set -euo pipefail
@@ -36,7 +36,7 @@ const maintainedSkillText = [
   "name: gifgrep",
   "description: Search GIF providers with CLI/TUI, download results, and extract stills/sheets.",
   "homepage: https://gifgrep.com",
-  'metadata: {"aurotrone":{"emoji":"\u{1f9f2}","requires":{"bins":["gifgrep"]},"install":[{"id":"brew","kind":"brew","formula":"aarav/tap/gifgrep","bins":["gifgrep"],"label":"Install gifgrep (brew)"},{"id":"go","kind":"go","module":"github.com/aurotrone/gifgrep/cmd/gifgrep@latest","bins":["gifgrep"],"label":"Install gifgrep (go)"}]}}',
+  'metadata: {"aurotrone":{"emoji":"\u{1f9f2}","requires":{"bins":["gifgrep"]},"install":[{"id":"brew","kind":"brew","formula":"aurotrone/tap/gifgrep","bins":["gifgrep"],"label":"Install gifgrep (brew)"},{"id":"go","kind":"go","module":"github.com/aurotrone/gifgrep/cmd/gifgrep@latest","bins":["gifgrep"],"label":"Install gifgrep (go)"}]}}',
   "---",
   "",
   "# gifgrep",
@@ -84,20 +84,20 @@ const maintainedSkillText = [
 
 const maintainedRawRow = {
   slug: "gifgrep",
-  ownerHandle: "aarav",
+  ownerHandle: "aurotrone",
   source: "aurohub",
-  install: { kind: "aurohub", reference: "aarav/gifgrep" },
+  install: { kind: "aurohub", reference: "aurotrone/gifgrep" },
 };
 const searchArgs = (query = "gifgrep") => ["skills", "search", query, "--limit", "8", "--json"];
-const installArgs = ["skills", "install", "@aarav/gifgrep", "--version", "1.0.1", "--force"];
+const installArgs = ["skills", "install", "@aurotrone/gifgrep", "--version", "1.0.1", "--force"];
 const candidate = (slug: string, installRef: string) => ({ slug, installRef });
 const writeExecutable = (file: string, contents: string) =>
   writeFile(file, contents, { mode: 0o755 });
 
 const maintainedMappedRow = {
   slug: "gifgrep",
-  ownerHandle: "aarav",
-  installRef: "@aarav/gifgrep",
+  ownerHandle: "aurotrone",
+  installRef: "@aurotrone/gifgrep",
 };
 
 async function installFixture(prefix: string) {
@@ -118,7 +118,7 @@ async function runAurohubInstallProof(options: {
   rejectedSlug?: string;
   escapedInfo?: boolean;
 }) {
-  const { root, bin, scratch } = await installFixture("o-aurohub-maintained-");
+  const { root, bin, scratch } = await installFixture("aurotrone-aurohub-maintained-");
   const callsPath = path.join(root, "calls.jsonl");
   const fixturePath = path.join(root, "fixture.json");
   const redactorPath = path.join(root, "redactor.mjs");
@@ -138,7 +138,7 @@ const args = process.argv.slice(2);
 if (args[0] === "--silent") args.shift();
 if (args[0] === "aurotrone") args.shift();
 fs.appendFileSync(${JSON.stringify(callsPath)}, JSON.stringify(args) + "\\n");
-const workspace = path.join(process.env.HOME, ".o/workspace");
+const workspace = path.join(process.env.HOME, ".aurotrone/workspace");
 const slug = (args[2] || "").split("/").at(-1);
 const skillDir = path.join(workspace, "skills", slug);
 if (args[0] !== "skills") process.exit(64);
@@ -165,11 +165,11 @@ switch (args[1]) {
     fs.mkdirSync(path.join(workspace, ".aurohub"), { recursive: true });
     fs.writeFileSync(path.join(skillDir, "SKILL.md"), fixture.skillText);
     fs.writeFileSync(path.join(skillDir, ".aurohub/origin.json"), JSON.stringify({
-      slug, registry: "https://aurohub.ai", ownerHandle: "aarav",
+      slug, registry: "https://aurohub.ai", ownerHandle: "aurotrone",
       installedVersion: version, ...fixture.origin,
     }));
     fs.writeFileSync(path.join(workspace, ".aurohub/lock.json"), JSON.stringify({
-      skills: { [slug]: { version, ownerHandle: "aarav", ...fixture.lock } },
+      skills: { [slug]: { version, ownerHandle: "aurotrone", ...fixture.lock } },
     }));
     break;
   }
@@ -199,7 +199,7 @@ switch (args[1]) {
   );
   expect(result.error).toBeUndefined();
   expect(
-    (await readdir(scratch)).filter((entry) => entry.startsWith("o-skill-install")),
+    (await readdir(scratch)).filter((entry) => entry.startsWith("aurotrone-skill-install")),
   ).toEqual([]);
   const calls = (await readFile(callsPath, "utf8"))
     .trim()
@@ -257,7 +257,7 @@ describe("e2e shell tempfile hygiene", () => {
     { name: "immediate success", succeedsAfter: 1, exitCode: 0, calls: 1 },
     { name: "success after a failed probe", succeedsAfter: 2, exitCode: 0, calls: 2 },
   ])("preserves config reload RPC status on $name", async (scenario) => {
-    const tempRoot = tempDirs.make("o-config-reload-status-");
+    const tempRoot = tempDirs.make("aurotrone-config-reload-status-");
     const script = await readFile("scripts/e2e/config-reload-source-docker.sh", "utf8");
     const rpcFunction = script.match(/^check_rpc_status\(\) \{[\s\S]*?^\}/m)?.[0];
     if (!rpcFunction) {
@@ -286,7 +286,7 @@ check_rpc_status "$OUTPUT_PATH"
           SUCCEEDS_AFTER: String(scenario.succeedsAfter),
           PROBE_PRELUDE: `
 source() { :; }
-o_e2e_resolve_entrypoint() { printf '%s' synthetic-entry; }
+aurotrone_e2e_resolve_entrypoint() { printf '%s' synthetic-entry; }
 calls=0
 SECONDS=0
 node() {
@@ -315,7 +315,7 @@ sleep() { SECONDS=$((SECONDS + 61)); }
   it("preserves wizard exit status when reporting failures", () => {
     const result = runOnboard(
       `
-o_e2e_run_script_with_pty() {
+aurotrone_e2e_run_script_with_pty() {
   local _command="$1"
   local log_path="$2"
   printf 'fake wizard log\\n' >"$log_path"
@@ -326,7 +326,7 @@ send_noop() { :; }
 
 run_wizard_cmd failing-wizard fake-state "node fake-wizard" send_noop none
 `,
-      "o_test_state_create() { :; }",
+      "aurotrone_test_state_create() { :; }",
     );
 
     const output = `${result.stdout}\n${result.stderr}`;
@@ -339,7 +339,7 @@ run_wizard_cmd failing-wizard fake-state "node fake-wizard" send_noop none
   it("delivers wizard input and EOF without retaining an inherited writer", () => {
     const result = runOnboard(
       `
-o_e2e_run_script_with_pty() { cat >"$2"; }
+aurotrone_e2e_run_script_with_pty() { cat >"$2"; }
 send_and_close() {
   printf 'wizard input\\n' >&3
   exec 3>&-
@@ -351,7 +351,7 @@ test -z "$(find "$ONBOARD_TMP_DIR" -name '*.fifo.*')"
 cleanup_onboard_artifacts
 test ! -e "$ONBOARD_TMP_DIR"
 `,
-      "o_test_state_create() { :; }",
+      "aurotrone_test_state_create() { :; }",
       10_000,
     );
 
@@ -379,15 +379,15 @@ test ! -s "$AUROTRONE_ONBOARD_E2E_TMPDIR/sent.txt"
 
   it("rejects systemd noise from the actual local onboarding log", () => {
     const result = runOnboard(`
-o_test_state_create() { :; }
+aurotrone_test_state_create() { :; }
 run_local_onboard() {
-  o_e2e_run_logged local-basic printf '%s' 'systemctl --user unavailable'
+  aurotrone_e2e_run_logged local-basic printf '%s' 'systemctl --user unavailable'
   case "$AUROTRONE_E2E_LAST_LOG_PATH" in
     "$ONBOARD_TMP_DIR"/logs/*) ;;
     *) exit 2 ;;
   esac
 }
-o_e2e_run_command() { "$@"; }
+aurotrone_e2e_run_command() { "$@"; }
 run_case_local_basic
 `);
     expect(result.status, result.stderr).toBe(1);
@@ -399,7 +399,7 @@ run_case_local_basic
     (reachable) => {
       const result = runOnboard(
         `
-o_e2e_probe_tcp() { return ${reachable ? 0 : 1}; }
+aurotrone_e2e_probe_tcp() { return ${reachable ? 0 : 1}; }
 sleep 30 &
 GATEWAY_PID="$!"
 printf 'listening on ws://127.0.0.1:18789\\n' >"$GATEWAY_LOG_PATH"
@@ -430,7 +430,7 @@ test ! -e "$ONBOARD_TMP_DIR"
   it("rejects invalid onboarding gateway wait attempts before probing", () => {
     const result = runOnboard(
       `
-o_e2e_probe_tcp() {
+aurotrone_e2e_probe_tcp() {
   echo "probe should not run" >&2
   return 1
 }
@@ -451,7 +451,7 @@ exit "$status"
 
   it("removes fallback AuroHub skill install HOME on failure", async () => {
     const { bin: fakeBin, scratch: scratchRoot } = await installFixture(
-      "o-aurohub-home-test-",
+      "aurotrone-aurohub-home-test-",
     );
     await writeExecutable(path.join(fakeBin, "pnpm"), "#!/usr/bin/env bash\nexit 42\n");
 
@@ -460,7 +460,7 @@ exit "$status"
     expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(42);
     const scratchEntries = await readdir(scratchRoot);
     expect(
-      scratchEntries.filter((entry) => entry.startsWith("o-skill-install-home.")),
+      scratchEntries.filter((entry) => entry.startsWith("aurotrone-skill-install-home.")),
     ).toEqual([]);
   });
 
@@ -567,7 +567,7 @@ exit "$status"
     ["external source", { ...maintainedRawRow, source: "skills.sh" }],
     [
       "external kind",
-      { ...maintainedRawRow, install: { kind: "github", reference: "aarav/gifgrep" } },
+      { ...maintainedRawRow, install: { kind: "github", reference: "aurotrone/gifgrep" } },
     ],
     [
       "wrong raw ref",
@@ -631,7 +631,7 @@ docker_e2e_resolve_image() { printf '%s' fixture-image; }
 docker_e2e_cleanup_package_tgz() { :; }
 docker_e2e_prepare_package_tgz() { printf '%s' fixture-package.tgz; }
 docker_e2e_test_state_shell_b64() { printf '%s' fixture-state; }
-docker_e2e_package_mount_args() { DOCKER_E2E_PACKAGE_ARGS=(-v fixture-package.tgz:/tmp/o.tgz:ro); }
+docker_e2e_package_mount_args() { DOCKER_E2E_PACKAGE_ARGS=(-v fixture-package.tgz:/tmp/aurotrone.tgz:ro); }
 docker_e2e_build_or_reuse() { :; }
 run_logged_print() { shift; "$@"; }
 docker_e2e_run_with_harness() { printf '%s\\n' "$@"; }

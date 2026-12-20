@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { BundleMcpServerConfig } from "../plugins/bundle-mcp.types.js";
 import type { SessionMcpRequesterScope } from "./agent-bundle-mcp-types.js";
 import { resolveMcpAuthProfileId } from "./mcp-auth-profile.js";
@@ -14,7 +14,7 @@ import { resolveMcpTransportConfig } from "./mcp-transport-config.js";
 export type McpEventConnectionSelector = {
   serverName: string;
   server: BundleMcpServerConfig;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentDir: string;
   requesterScope?: SessionMcpRequesterScope;
   requesterResolver: boolean;

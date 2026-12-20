@@ -5,7 +5,7 @@ import { promisify } from "node:util";
 import { expectDefined } from "@aurotrone/normalization-core/expect";
 import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { saveExecApprovals } from "../infra/exec-approvals-store.test-support.js";
 import { captureEnv } from "../test-utils/env.js";
 import { collectMinimalProfileOverrideFindings } from "./audit-extra.sync.js";
@@ -16,7 +16,7 @@ import type { SecurityAuditFinding } from "./audit.types.js";
 
 const execFileAsync = promisify(execFile);
 
-const mcporterConfig = (): OConfig => ({
+const mcporterConfig = (): AurotroneConfig => ({
   agents: {
     entries: {
       "asset-agent": {
@@ -56,7 +56,7 @@ describe("security audit exec surface findings", () => {
 
   beforeEach(async () => {
     envSnapshot = captureEnv(["AUROTRONE_HOME", "HOME", "USERPROFILE"]);
-    const tempDir = tempDirs.make("o-exec-approvals-");
+    const tempDir = tempDirs.make("aurotrone-exec-approvals-");
     await fs.mkdir(path.join(tempDir, ".aurotrone"), { recursive: true });
     process.env.AUROTRONE_HOME = tempDir;
     process.env.HOME = tempDir;
@@ -180,7 +180,7 @@ describe("security audit exec surface findings", () => {
     );
     expect(finding.remediation).toContain('tools.exec.mode="ask" or "allowlist"');
     if (legacy) {
-      expect(finding.remediation).toMatch(/o doctor --fix.*migrate.*then/i);
+      expect(finding.remediation).toMatch(/aurotrone doctor --fix.*migrate.*then/i);
     } else {
       expect(finding.remediation).not.toContain("doctor --fix");
     }
@@ -275,7 +275,7 @@ describe("security audit exec surface findings", () => {
       }),
     );
     await fs.writeFile(
-      path.join(pluginDir, "o.plugin.json"),
+      path.join(pluginDir, "aurotrone.plugin.json"),
       JSON.stringify({
         id: "audit-fixture",
         channels: ["audit-fixture", "audit-alias"],
@@ -385,7 +385,7 @@ describe("security audit exec surface findings", () => {
     expect(checkIds).not.toContain("tools.exec.agent_skill_mcp_boundary_drift");
     return requireFinding(report.findings, "tools.exec.mcporter_registry_inspection_incomplete");
   }
-  function auditConfig(config: OConfig, stateDir?: string) {
+  function auditConfig(config: AurotroneConfig, stateDir?: string) {
     return runSecurityAuditCore({
       config,
       sourceConfig: {},

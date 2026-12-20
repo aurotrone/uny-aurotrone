@@ -17,7 +17,7 @@ export function setupUserMcpServerTestHooks(): void {
       throw new Error("Codex MCP server tests require the shared extension runtime fixture");
     }
     await context.codexAttemptRuntime.start();
-    tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-80814-"));
+    tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-80814-"));
     resetCodexTestBindingStore();
   });
 

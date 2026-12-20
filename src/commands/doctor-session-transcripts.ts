@@ -12,7 +12,7 @@ import {
   hasBrokenPromptRewriteBranch,
   type TranscriptEntry,
 } from "../config/sessions/legacy-transcript-repair.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { HealthFinding, HealthRepairEffect } from "../flows/health-checks.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { isHistoricalSessionSqliteMigrationIssue } from "../infra/session-sqlite-migration-issues.js";
@@ -179,7 +179,7 @@ export function sessionTranscriptIssueToRepairEffect(
 }
 
 export async function noteSessionTranscriptHealth(options?: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   shouldRepair?: boolean;
   invocationPurpose?: LegacyStateMigrationInvocationPurpose;

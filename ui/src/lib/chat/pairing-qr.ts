@@ -6,7 +6,7 @@ export function readPairingQrContent(message: unknown): Record<string, unknown>[
   return Array.isArray(content)
     ? content.filter(
         (block): block is Record<string, unknown> =>
-          asNullableRecord(block)?.type === "o_pairing_qr",
+          asNullableRecord(block)?.type === "aurotrone_pairing_qr",
       )
     : [];
 }
@@ -17,13 +17,13 @@ export function removePairingQrContent(message: unknown): unknown {
     return message;
   }
   let result: Record<string, unknown> | undefined;
-  for (const key of ["content", "oDisplayContent"]) {
+  for (const key of ["content", "aurotroneDisplayContent"]) {
     const original = record[key];
     if (!Array.isArray(original)) {
       continue;
     }
     const content = original.filter(
-      (block) => asNullableRecord(block)?.type !== "o_pairing_qr",
+      (block) => asNullableRecord(block)?.type !== "aurotrone_pairing_qr",
     );
     if (content.length !== original.length) {
       result ??= { ...record };

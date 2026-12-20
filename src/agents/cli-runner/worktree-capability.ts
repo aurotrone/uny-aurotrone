@@ -17,7 +17,7 @@ import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { CliBackendWorktreeRefusalError } from "../../plugins/cli-backend-errors.js";
 import type { CliBackendWorktreeCapability } from "../../plugins/cli-backend.types.js";
 import { operatorScopeSatisfied } from "../../shared/operator-scope-compat.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import {
   readAdmittedRunOperatorAuthority,
   resolveAdmittedRunActiveAssertion,
@@ -217,7 +217,7 @@ export function prepareCliWorktreeCapability(params: {
               source.commonDir,
             );
             const lease = await acquireWorktreeRunLease(record.id, {
-              source: { context: captureOStateWorkerContext(), record },
+              source: { context: captureAurotroneStateWorkerContext(), record },
             });
             const bindings = new Map<string, McpWorkspaceBindingOwner>();
             let handedBack = false;

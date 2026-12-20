@@ -31,7 +31,7 @@ afterEach(() => {
 });
 
 async function imageFixture() {
-  const stateDir = tempDirs.make("o-cli-image-policy-");
+  const stateDir = tempDirs.make("aurotrone-cli-image-policy-");
   vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
   const workspaceDir = path.join(stateDir, "workspace-mail");
   const images = [
@@ -162,7 +162,7 @@ it("applies the same policy to steered structured images", async () => {
 });
 
 it("continues the turn with the unavailable-image notice when the input gate cannot load an image", async () => {
-  const stateDir = tempDirs.make("o-cli-image-degrade-");
+  const stateDir = tempDirs.make("aurotrone-cli-image-degrade-");
   vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
   const workspaceDir = path.join(stateDir, "workspace");
   await fs.mkdir(workspaceDir, { recursive: true });
@@ -215,7 +215,7 @@ it("continues the turn with the unavailable-image notice when the input gate can
 });
 
 it("continues the turn with the unavailable-image notice when fork images open the gate and an image cannot be loaded", async () => {
-  const stateDir = tempDirs.make("o-cli-image-degrade-fork-");
+  const stateDir = tempDirs.make("aurotrone-cli-image-degrade-fork-");
   vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
   const workspaceDir = path.join(stateDir, "workspace");
   await fs.mkdir(workspaceDir, { recursive: true });

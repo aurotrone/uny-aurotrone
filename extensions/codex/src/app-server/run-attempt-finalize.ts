@@ -3,9 +3,9 @@ import {
   embeddedAgentLog,
   formatErrorMessage,
   runAgentHarnessLlmOutputHook,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { createNativeSessionBindingScope } from "o/plugin-sdk/agent-harness-session-runtime";
-import { appendSessionYieldContext } from "o/plugin-sdk/session-transcript-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createNativeSessionBindingScope } from "aurotrone/plugin-sdk/agent-harness-session-runtime";
+import { appendSessionYieldContext } from "aurotrone/plugin-sdk/session-transcript-runtime";
 import { classifyCodexModelCallFailureKind } from "./attempt-diagnostics.js";
 import {
   buildCodexAppServerPromptTimeoutOutcome,

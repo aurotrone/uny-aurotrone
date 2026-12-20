@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-export const CRABBOX_GATE_CHECK_NAME = "o/crabbox-gate";
+export const CRABBOX_GATE_CHECK_NAME = "aurotrone/crabbox-gate";
 const CRABBOX_GATE_TEST_ENV = "CI=1 NODE_OPTIONS=--max-old-space-size=4096";
 
 const SHA_PATTERN = /^[0-9a-f]{40}$/u;
@@ -121,7 +121,7 @@ export function parseCrabboxGateCheckSummary(summary) {
     /^Trusted Crabbox AWS proof (run_[a-z0-9]+) \/ (cbx_[a-z0-9]+); build, check, and PR-derived tests passed for base ([0-9a-f]{40}), head ([0-9a-f]{40}), workflow ([0-9a-f]{40}), plan ([0-9a-f]{64}) \((\d+) targets\)\.$/u,
   );
   if (!match) {
-    throw new Error("o/crabbox-gate summary binding is malformed");
+    throw new Error("aurotrone/crabbox-gate summary binding is malformed");
   }
   const targetCount = Number(match[7]);
   const binding = {
@@ -134,7 +134,7 @@ export function parseCrabboxGateCheckSummary(summary) {
     workflowSha: match[5],
   };
   if (formatCrabboxGateCheckSummary(binding) !== summary) {
-    throw new Error("o/crabbox-gate summary binding is not canonical");
+    throw new Error("aurotrone/crabbox-gate summary binding is not canonical");
   }
   return binding;
 }

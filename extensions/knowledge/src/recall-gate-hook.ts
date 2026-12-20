@@ -1,4 +1,4 @@
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
 import { openPrivatePartition } from "./memory-index-hook.js";
 import {
   decide,
@@ -28,7 +28,7 @@ type GateRecord = {
 };
 
 export function registerRecallGateHook(
-  api: OPluginApi,
+  api: AurotronePluginApi,
   stores: Stores,
   policy: RecallGatePolicy,
 ): void {

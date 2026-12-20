@@ -21,7 +21,7 @@ import type { AgentMessage } from "./runtime/index.js";
 import { createZeroUsageFixture } from "./test-helpers/usage-fixtures.js";
 import { makeZeroUsageSnapshot } from "./usage.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-compaction-handler-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-compaction-handler-");
 
 function createCompactionContext(messages: AgentMessage[]): EmbeddedAgentSubscribeContext {
   const ctx = createContext(undefined);

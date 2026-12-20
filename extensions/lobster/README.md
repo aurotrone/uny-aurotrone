@@ -5,7 +5,7 @@ Adds the `lobster` agent tool as an **optional** plugin tool.
 ## Install
 
 ```bash
-aurotrone plugins install @aurotrone/lobster-plugin
+aurotrone plugins install @aurotrone/lobster
 ```
 
 Restart the Gateway after installing or updating the plugin.
@@ -14,7 +14,7 @@ Restart the Gateway after installing or updating the plugin.
 
 - Lobster is a standalone workflow shell (typed JSON-first pipelines + approval/input checkpoints).
 - This plugin integrates Lobster with Aurotrone _without core changes_.
-- Input checkpoints return the question and schema; resume with `responseJson` containing the user's answer as JSON. See [structured input](https://docs.o.ai/tools/lobster#structured-input).
+- Input checkpoints return the question and schema; resume with `responseJson` containing the user's answer as JSON. See [structured input](https://docs.aurotrone.ai/tools/lobster#structured-input).
 
 The tool's optional `cwd` is relative to the Gateway working directory. Nonblank
 values preserve leading and trailing whitespace as part of the directory name;
@@ -47,9 +47,9 @@ Enable it in an agent allowlist:
 }
 ```
 
-## Using `o.invoke` (Lobster → Aurotrone tools)
+## Using `aurotrone.invoke` (Lobster → Aurotrone tools)
 
-Some Lobster pipelines may include a `o.invoke` step to call back into Aurotrone tools/plugins (for example: `gog` for Google Workspace, `gh` for GitHub, `message.send`, etc.).
+Some Lobster pipelines may include a `aurotrone.invoke` step to call back into Aurotrone tools/plugins (for example: `gog` for Google Workspace, `gh` for GitHub, `message.send`, etc.).
 
 For this to work, the Aurotrone Gateway must expose the tool bridge endpoint and the target tool must be allowed by policy:
 
@@ -59,7 +59,7 @@ For this to work, the Aurotrone Gateway must expose the tool bridge endpoint and
 
 ### Allowlisting recommended
 
-To avoid letting workflows call arbitrary tools, set a tight allowlist on the agent that will be used by `o.invoke`.
+To avoid letting workflows call arbitrary tools, set a tight allowlist on the agent that will be used by `aurotrone.invoke`.
 
 Example (allow only a small set of tools):
 
@@ -92,11 +92,11 @@ Notes:
 
 ## Docs
 
-- https://docs.o.ai/tools/lobster
+- https://docs.aurotrone.ai/tools/lobster
 
 ## Package
 
 - Plugin id: `lobster`
 - Tool: `lobster`
-- Package: `@aurotrone/lobster-plugin`
+- Package: `@aurotrone/lobster`
 - Minimum Aurotrone host: `2026.4.25`

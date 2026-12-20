@@ -1,4 +1,4 @@
-import type { AgentMessage } from "o/plugin-sdk/agent-core";
+import type { AgentMessage } from "aurotrone/plugin-sdk/agent-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AgentContextPruningConfig } from "../../config/types.agent-defaults.js";
 import { freezeJsonSnapshot } from "../../shared/immutable-data.js";
@@ -27,7 +27,7 @@ const replayToolResultPromptProjections = (
   state: ToolResultPromptProjectionState,
 ) => projectToolResultMessages({ messages, projectionState: newState(state) }).messages;
 const NOW = 1_000_000;
-const checkpoint = (data: unknown) => [{ type: "custom", customType: "o.cache-ttl", data }];
+const checkpoint = (data: unknown) => [{ type: "custom", customType: "aurotrone.cache-ttl", data }];
 
 function assistant(content: unknown = [{ type: "text", text: "assistant" }]): AgentMessage {
   return {

@@ -1,10 +1,10 @@
-import { createMessageReceiptFromOutboundResults } from "o/plugin-sdk/channel-outbound";
-import { resolveMarkdownTableMode } from "o/plugin-sdk/markdown-table-runtime";
-import { requireRuntimeConfig } from "o/plugin-sdk/plugin-config-runtime";
-import { readProviderJsonResponse } from "o/plugin-sdk/provider-http";
-import { ssrfPolicyFromPrivateNetworkOptIn } from "o/plugin-sdk/ssrf-runtime";
-import { convertMarkdownTables } from "o/plugin-sdk/text-chunking";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+import { createMessageReceiptFromOutboundResults } from "aurotrone/plugin-sdk/channel-outbound";
+import { resolveMarkdownTableMode } from "aurotrone/plugin-sdk/markdown-table-runtime";
+import { requireRuntimeConfig } from "aurotrone/plugin-sdk/plugin-config-runtime";
+import { readProviderJsonResponse } from "aurotrone/plugin-sdk/provider-http";
+import { ssrfPolicyFromPrivateNetworkOptIn } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { convertMarkdownTables } from "aurotrone/plugin-sdk/text-chunking";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { fetchWithSsrFGuard } from "../runtime-api.js";
 import { resolveNextcloudTalkAccount } from "./accounts.js";
 import { readNextcloudTalkErrorBody } from "./guarded-response.js";

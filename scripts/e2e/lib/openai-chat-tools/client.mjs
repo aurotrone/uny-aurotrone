@@ -33,7 +33,7 @@ try {
       headers: {
         authorization: `Bearer ${token}`,
         "content-type": "application/json",
-        "x-o-model": backendModel,
+        "x-aurotrone-model": backendModel,
       },
       body: JSON.stringify({
         model: "aurotrone",

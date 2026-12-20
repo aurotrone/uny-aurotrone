@@ -1,5 +1,5 @@
 import type { WorktreesSessionOwnersResult } from "../../../packages/gateway-protocol/src/schema/worktrees.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { isIncognitoSessionKey } from "../../routing/session-key.js";
 import { resolveRequestedSessionAgentId } from "../session-request-agent.js";
 import {
@@ -18,7 +18,7 @@ export async function readWorktreeSessionOwners(
 ) {
   const projection = requireSessionRowProjection(context);
   const requestedKeys = [...new Set(keys)].filter((key) => !isIncognitoSessionKey(key));
-  const select = (cfg: OConfig) =>
+  const select = (cfg: AurotroneConfig) =>
     requestedKeys.flatMap((key) => {
       const agent = resolveRequestedSessionAgentId(cfg, key, undefined, "read");
       return agent.ok ? [{ key, agentId: agent.agentId }] : [];

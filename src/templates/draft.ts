@@ -12,7 +12,7 @@ import {
 } from "../../packages/gateway-protocol/src/index.js";
 import { isSelfContainedSvg } from "../../packages/gateway-protocol/src/svg-image.js";
 import { FsSafeError, root as fsSafeRoot } from "../infra/fs-safe.js";
-import { resolvePreferredOTmpDir } from "../infra/tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
 import { redactSensitiveText } from "../logging/redact.js";
 import {
   isImageProcessorUnavailableError,
@@ -429,7 +429,7 @@ export async function prepareTemplateDraft(params: {
     names.add(key);
   }
   const staging = await tempWorkspace({
-    rootDir: resolvePreferredOTmpDir(),
+    rootDir: resolvePreferredAurotroneTmpDir(),
     prefix: "template-draft-",
     dirMode: 0o700,
     mode: 0o600,

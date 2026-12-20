@@ -17,7 +17,7 @@ afterEach(async () => {
 
 describe("CLI Gateway state target guard", () => {
   it("refuses a model credential write when the live Gateway reports another state tree", async () => {
-    const root = tempDirs.make("o-auth-state-mismatch-");
+    const root = tempDirs.make("aurotrone-auth-state-mismatch-");
     const stateDir = path.join(root, "cli-state");
     const configPath = path.join(stateDir, "aurotrone.json");
     const gatewayStateDir = path.join(root, "gateway-state");

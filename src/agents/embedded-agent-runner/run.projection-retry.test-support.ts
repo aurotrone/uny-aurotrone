@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OTestState } from "../../test-utils/o-test-state.js";
+import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   makeAttemptResult,
   makeCompactionSuccess,
@@ -17,10 +17,10 @@ import {
   loadSharedRunIntegrationHarness,
 } from "./run.shared-integration-harness.test-support.js";
 
-let state: OTestState;
+let state: AurotroneTestState;
 let runEmbeddedAgent: Awaited<ReturnType<typeof loadSharedRunIntegrationHarness>>;
-let agentDatabase: typeof import("../../state/o-agent-db.js");
-let agentDatabaseTest: typeof import("../../state/o-agent-db.test-support.js");
+let agentDatabase: typeof import("../../state/aurotrone-agent-db.js");
+let agentDatabaseTest: typeof import("../../state/aurotrone-agent-db.test-support.js");
 let sessionAccessor: typeof import("../../config/sessions/session-accessor.js");
 let activeEvents: typeof import("../../config/sessions/session-accessor.sqlite-active-events.js");
 let sqliteScope: typeof import("../../config/sessions/session-accessor.sqlite-scope.js");
@@ -29,8 +29,8 @@ let reconcile: typeof import("../../config/sessions/session-transcript-reconcile
 describe("runEmbeddedAgent transcript projection retry", () => {
   beforeAll(async () => {
     runEmbeddedAgent = await loadSharedRunIntegrationHarness();
-    agentDatabase = await import("../../state/o-agent-db.js");
-    agentDatabaseTest = await import("../../state/o-agent-db.test-support.js");
+    agentDatabase = await import("../../state/aurotrone-agent-db.js");
+    agentDatabaseTest = await import("../../state/aurotrone-agent-db.test-support.js");
     sessionAccessor = await import("../../config/sessions/session-accessor.js");
     activeEvents = await import("../../config/sessions/session-accessor.sqlite-active-events.js");
     sqliteScope = await import("../../config/sessions/session-accessor.sqlite-scope.js");
@@ -45,7 +45,7 @@ describe("runEmbeddedAgent transcript projection retry", () => {
     await state?.cleanup();
     expect(
       agentDatabaseTest
-        .listOAgentDatabasesForTest()
+        .listAurotroneAgentDatabasesForTest()
         .filter((database) => database.path.startsWith(`${state.stateDir}${path.sep}`)),
     ).toEqual([]);
     await expect(fs.stat(state.root)).rejects.toMatchObject({ code: "ENOENT" });
@@ -90,7 +90,7 @@ describe("runEmbeddedAgent transcript projection retry", () => {
         ownedProjectionSignal = abortSignal;
         expect(
           agentDatabase
-            .openOAgentDatabase(databaseOptions)
+            .openAurotroneAgentDatabase(databaseOptions)
             .db.prepare(
               "SELECT needs_rebuild FROM session_transcript_index_state WHERE session_id = ?",
             )
@@ -115,7 +115,7 @@ describe("runEmbeddedAgent transcript projection retry", () => {
         });
       mockedCompactDirect.mockImplementationOnce(async () => {
         expect(ownedProjectionSettled).toBe(false);
-        const database = agentDatabase.openOAgentDatabase(databaseOptions);
+        const database = agentDatabase.openAurotroneAgentDatabase(databaseOptions);
         database.db
           .prepare(
             "UPDATE session_transcript_index_state SET needs_rebuild = 1 WHERE session_id = ?",
@@ -150,8 +150,8 @@ describe("runEmbeddedAgent transcript projection retry", () => {
         { ...sessionTarget, expectedWriterRunId: "run-owned-projection-retry" },
         expect.any(AbortSignal),
       );
-      await agentDatabase.closeOAgentDatabaseByPathAsync(
-        agentDatabase.resolveOAgentSqlitePath(databaseOptions),
+      await agentDatabase.closeAurotroneAgentDatabaseByPathAsync(
+        agentDatabase.resolveAurotroneAgentSqlitePath(databaseOptions),
       );
       expect(readPage().totalMessages).toBe(1);
       const cancellation = new Error("caller stopped projection work");

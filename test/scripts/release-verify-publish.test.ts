@@ -58,7 +58,7 @@ const args = process.argv.slice(2);
 if (args[0] !== "view") throw new Error("Unexpected npm mutation");
 console.log(JSON.stringify(args[2] === "dist-tags" ? {beta:${JSON.stringify(version)}} : {
   version:${JSON.stringify(version)}, "dist-tags.beta":${JSON.stringify(version)},
-  "dist.integrity":"sha512-core-fixture", "dist.tarball":"https://registry.npmjs.org/o/-/core.tgz"
+  "dist.integrity":"sha512-core-fixture", "dist.tarball":"https://registry.npmjs.org/aurotrone/-/core.tgz"
 }));
 `;
   fixtureIO.writeExecutable(join(bin, "gh"), ghScript);
@@ -156,7 +156,7 @@ it.each([true, false])("routes full publication=%s to its owning verifier", (ful
 source "$HELPER"
 node() { printf '%s\\n' "$@" > "$ARGS_LOG"; return 79; }
 plugin_npm_run_id=200
-o_npm_run_id=""
+aurotrone_npm_run_id=""
 verify_published_release
 `;
   const result = fixtureIO.runProcess("bash", ["-c", script], {
@@ -167,7 +167,7 @@ verify_published_release
     PARENT_WORKFLOW_SHA: workflowSha,
     RELEASE_TAG: `v${version}`,
     POSTPUBLISH_EVIDENCE_DIR: join(root, "evidence"),
-    GITHUB_REPOSITORY: "o/o",
+    GITHUB_REPOSITORY: "aurotrone/aurotrone",
     TARGET_SHA: sourceSha,
     CHILD_WORKFLOW_REF: "main",
     RELEASE_NPM_DIST_TAG: "beta",

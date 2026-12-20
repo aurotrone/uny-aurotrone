@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { isPidAlive } from "../shared/pid-alive.js";
-import { openOStateReadConnection } from "../state/o-state-db-read-connection.js";
+import { openAurotroneStateReadConnection } from "../state/aurotrone-state-db-read-connection.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import * as nodeSqlite from "./node-sqlite.js";
 import { SQLITE_READONLY_CHILD_ARG } from "./runtime-process-entrypoints.js";
@@ -102,7 +102,7 @@ it("reconciles a released fresh token without waiting for idle reclamation", () 
   try {
     reconcileSqliteSnapshotRetirement(owned.directory);
     expect(() =>
-      openOStateReadConnection(source, location, undefined, owned.directory),
+      openAurotroneStateReadConnection(source, location, undefined, owned.directory),
     ).toThrow("parent retired");
     expect(fs.existsSync(location)).toBe(false);
   } finally {
@@ -116,7 +116,7 @@ it("keeps snapshot bytes fenced after creator release until native reader close 
   const directory = createSqliteSnapshotStagingDirectorySync(cache);
   const location = path.join(directory, "database.sqlite");
   fs.copyFileSync(source, location);
-  const reader = openOStateReadConnection(source, location, undefined, directory);
+  const reader = openAurotroneStateReadConnection(source, location, undefined, directory);
   const close = vi.spyOn(reader.database.db, "close").mockImplementationOnce(() => {
     throw new Error("reader close did not finish");
   });

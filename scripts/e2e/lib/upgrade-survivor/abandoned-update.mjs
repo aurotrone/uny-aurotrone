@@ -17,7 +17,7 @@ const readJson = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
 const writeJson = (file, value) => fs.writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`);
 
 function withDatabase(stateDir, write, callback) {
-  const databasePath = path.join(stateDir, "state", "o.sqlite");
+  const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
   assert(fs.existsSync(databasePath), "the published Gateway must create its own state database");
   const db = new DatabaseSync(databasePath, { readOnly: !write });
   try {
@@ -128,7 +128,7 @@ function service(pidFile, logFile, output) {
     path.join(
       process.env.AUROTRONE_STATE_DIR,
       "tmp",
-      `o-${process.getuid()}`,
+      `aurotrone-${process.getuid()}`,
       "gateway.state.lock",
     ),
   );
@@ -145,7 +145,7 @@ function service(pidFile, logFile, output) {
     unitSha256: createHash("sha256")
       .update(
         fs.readFileSync(
-          path.join(process.env.HOME, ".config/systemd/user/o-gateway.service"),
+          path.join(process.env.HOME, ".config/systemd/user/aurotrone-gateway.service"),
         ),
       )
       .digest("hex"),
@@ -266,8 +266,8 @@ function recovered(stateDir, artifactRoot, postCore = false) {
     );
     assert.notDeepEqual(after.gateway, before.gateway, "full repair did not replace the Gateway");
     assert.equal(activation.length, 2, "full repair must park and restore the service once");
-    assert.equal(activation[0], "--user stop o-gateway.service");
-    assert.match(activation[1], /^--user (?:start|restart) o-gateway\.service$/u);
+    assert.equal(activation[0], "--user stop aurotrone-gateway.service");
+    assert.match(activation[1], /^--user (?:start|restart) aurotrone-gateway\.service$/u);
     assert.deepEqual(
       callers.map(({ action }) => action),
       ["stop", activation[1].split(" ")[1]],
@@ -326,7 +326,7 @@ import nodeModule from 'node:module';
 import fs from 'node:fs';
 const update = process.argv.indexOf('update');
 if (update >= 2 && process.argv[update + 1] === 'repair') {
-  const key = Symbol.for('o.e2e.repair-deadline');
+  const key = Symbol.for('aurotrone.e2e.repair-deadline');
   globalThis[key] = async params => {
     console.error('[fixture] Plugin convergence entered; waiting past its ${budgetMs}ms deadline.');
     await new Promise(resolve => setTimeout(resolve, ${budgetMs + 1_000}));
@@ -349,7 +349,7 @@ if (update >= 2 && process.argv[update + 1] === 'repair') {
     if (url !== ${JSON.stringify(plugins[0].url)}) return loaded;
     const source = typeof loaded.source === 'string' ? loaded.source : Buffer.from(loaded.source).toString('utf8');
     if (!source.includes(${JSON.stringify(marker)})) throw new Error('Plugin deadline injection target changed');
-    return { ...loaded, source: source.replace(${JSON.stringify(marker)}, ${JSON.stringify(`${marker}\n  await globalThis[Symbol.for('o.e2e.repair-deadline')](${params});`)}) };
+    return { ...loaded, source: source.replace(${JSON.stringify(marker)}, ${JSON.stringify(`${marker}\n  await globalThis[Symbol.for('aurotrone.e2e.repair-deadline')](${params});`)}) };
   }});
 }
 `,
@@ -381,7 +381,7 @@ function verifyDeadlineRecovery(stateDir, artifacts) {
     assert(!roles.includes("doctor"));
   }
   let warning;
-  readDatabase(path.join(stateDir, "state", "o.sqlite"), (db) => {
+  readDatabase(path.join(stateDir, "state", "aurotrone.sqlite"), (db) => {
     const run = db
       .prepare(
         "SELECT status, reason, steps_json FROM update_runs ORDER BY created_at_ms DESC LIMIT 1",

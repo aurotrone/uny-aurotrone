@@ -1,4 +1,4 @@
-import { validateJsonSchemaValue } from "o/plugin-sdk/json-schema-runtime";
+import { validateJsonSchemaValue } from "aurotrone/plugin-sdk/json-schema-runtime";
 import { expect, it } from "vitest";
 import { resolveUpgradeSurvivorConfigStepsForBaseline } from "../../../scripts/e2e/lib/upgrade-survivor/config-recipe.mts";
 import { DiscordChannelConfigSchema } from "../channel-config-api.js";
@@ -121,7 +121,7 @@ it("rejects numeric IDs that are not valid non-negative safe integers", () => {
 
 it.each([
   ["streaming without URL", { activity: "Live", activityType: 1 }],
-  ["URL without streaming", { activity: "Live", activityUrl: "https://twitch.tv/o" }],
+  ["URL without streaming", { activity: "Live", activityUrl: "https://twitch.tv/aurotrone" }],
   ["inverted intervals", { autoPresence: { intervalMs: 5000, minUpdateIntervalMs: 6000 } }],
 ] as const)("rejects %s", (_name, config) => {
   expect(schema.safeParse(config).success).toBe(false);

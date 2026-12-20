@@ -77,7 +77,7 @@ export function resolveMessageSenderLabel(
     return rawLabel.replace(OPAQUE_ID_LABEL_SUFFIX_RE, "").trim();
   }
   return formatSenderLabel(
-    sender === undefined ? resolveMessageSender(asOptionalRecord(m?.["__o"])) : sender,
+    sender === undefined ? resolveMessageSender(asOptionalRecord(m?.["__aurotrone"])) : sender,
   );
 }
 

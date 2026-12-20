@@ -6,15 +6,15 @@ import net from "node:net";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { parse } from "@babel/parser";
-import { withServer, withTempDir } from "o/plugin-sdk/test-env";
+import { withServer, withTempDir } from "aurotrone/plugin-sdk/test-env";
 import { expect, test } from "vitest";
 import { createQaGatewayChild, writeJson } from "../../../../extensions/qa-lab/api.js";
 import { createChannelIngressQueue } from "../../../../src/channels/message/ingress-queue.js";
 import type { ModelDefinitionConfig } from "../../../../src/config/types.models.js";
-import type { OConfig } from "../../../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../../../src/infra/kysely-sync.js";
-import type { DB } from "../../../../src/state/o-state-db.generated.js";
-import { openExistingOStateDatabaseReadOnly } from "../../../../src/state/o-state-db.js";
+import type { DB } from "../../../../src/state/aurotrone-state-db.generated.js";
+import { openExistingAurotroneStateDatabaseReadOnly } from "../../../../src/state/aurotrone-state-db.js";
 import { withinTest, withTestTimeout } from "../../../helpers/promise.js";
 import { stopQaGatewayFixture } from "../../../helpers/qa-gateway-cleanup.js";
 import { createNativeModelPickerCliFixture } from "./telegram-model-picker-native-cli-fixture.js";
@@ -116,7 +116,7 @@ function configuredModel(id: string): ModelDefinitionConfig {
   };
 }
 
-function pickerConfig(apiRoot: string, modelId: string): OConfig {
+function pickerConfig(apiRoot: string, modelId: string): AurotroneConfig {
   const modelRef = `${REPLACEMENT_PROVIDER}/${modelId}`;
   return {
     gateway: { mode: "local", bind: "loopback", auth: { mode: "token", token: "picker-token" } },
@@ -165,7 +165,7 @@ function pickerConfig(apiRoot: string, modelId: string): OConfig {
 }
 
 async function readTelegramIngressStatuses(stateDir: string, eventIds: string[]) {
-  const database = await openExistingOStateDatabaseReadOnly({
+  const database = await openExistingAurotroneStateDatabaseReadOnly({
     env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
   });
   if (!database) {
@@ -547,7 +547,7 @@ test("initializes unrestricted Telegram model browsing and reuses its prepared c
       void handleRequest(req, res);
     },
     async (apiRoot) =>
-      await withTempDir("o-telegram-model-picker-", async () => {
+      await withTempDir("aurotrone-telegram-model-picker-", async () => {
         const gatewayOwner = createQaGatewayChild();
         try {
           const repoRoot = path.resolve(import.meta.dirname, "../../../..");
@@ -722,7 +722,7 @@ test("lists native CLI-bound models through Telegram polling and provider callba
     succeed(res);
   };
 
-  await withTempDir("o-telegram-native-model-picker-", async (fixtureRoot) => {
+  await withTempDir("aurotrone-telegram-native-model-picker-", async (fixtureRoot) => {
     const { authCallsPath, nativeRequestsPath, authArgs, discoveryArgs } =
       await createNativeModelPickerCliFixture(fixtureRoot);
     await withServer(
@@ -961,11 +961,11 @@ test("recovers a replaced model catalog and drains the following Telegram callba
       void handleRequest(req, res);
     },
     async (apiRoot) =>
-      await withTempDir("o-telegram-model-picker-replacement-", async (fixtureRoot) => {
+      await withTempDir("aurotrone-telegram-model-picker-replacement-", async (fixtureRoot) => {
         const repoRoot = path.resolve(import.meta.dirname, "../../../..");
         const stateDir = path.join(fixtureRoot, "state");
-        const configPath = path.join(fixtureRoot, "o.json");
-        const replacementConfigPath = path.join(fixtureRoot, "replacement-o.json");
+        const configPath = path.join(fixtureRoot, "aurotrone.json");
+        const replacementConfigPath = path.join(fixtureRoot, "replacement-aurotrone.json");
         const initialConfig = pickerConfig(apiRoot, PREPARED_MODEL);
         const replacementConfig = pickerConfig(apiRoot, REPLACEMENT_MODEL);
         await fs.mkdir(stateDir, { recursive: true });

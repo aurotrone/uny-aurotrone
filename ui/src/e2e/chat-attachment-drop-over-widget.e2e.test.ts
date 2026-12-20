@@ -27,11 +27,11 @@ suite.define(() => {
               role: "toolResult",
               toolName: "show_widget",
               toolCallId: "drop-call",
-              __o: { id: "drop-result", seq: 1 },
+              __aurotrone: { id: "drop-result", seq: 1 },
               content: textContent(
                 JSON.stringify({
                   kind: "canvas",
-                  view: { id: docId, url: `/__o__/canvas/documents/${docId}/index.html` },
+                  view: { id: docId, url: `/__aurotrone__/canvas/documents/${docId}/index.html` },
                   presentation: {
                     target: "assistant_message",
                     title: "Synthetic preview",
@@ -44,7 +44,7 @@ suite.define(() => {
             },
             chatMessage("assistant", "Here is a synthetic preview.", {
               timestamp: 1_700_000_000_001,
-              __o: { id: "drop-reply", seq: 2 },
+              __aurotrone: { id: "drop-reply", seq: 2 },
             }),
           ]).slice(-1),
           methodResponses: {
@@ -54,7 +54,7 @@ suite.define(() => {
           },
         });
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, sessionKey));
-        const frame = page.locator(".chat-thread o-canvas-widget-view iframe").first();
+        const frame = page.locator(".chat-thread aurotrone-canvas-widget-view iframe").first();
         await frame.waitFor();
         const box = await frame.boundingBox();
         expect(box).not.toBeNull();

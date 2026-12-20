@@ -4,16 +4,16 @@ import { resolveStateDir } from "../config/state-dir.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
 import { createDeferredCore, type Deferred } from "../shared/deferred.js";
-import type { OAgentDatabaseOptions } from "../state/o-agent-db-contract.js";
-import { withOAgentDatabaseWrite } from "../state/o-agent-db-write.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.js";
-import type { AgentDatabaseRequestExecutionSource } from "../state/o-agent-execution-admission-contract.js";
-import type { AgentDatabaseOperations } from "../state/o-agent-execution-contract.js";
-import { toAgentExecutionConstraints } from "../state/o-agent-execution-scope.js";
-import { captureOAgentDatabaseExecutionAsync } from "../state/o-agent-execution.js";
-import { runOAgentWorkerWrite } from "../state/o-agent-write-admission.js";
-import { getODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../state/o-state-db-contract.js";
+import type { AurotroneAgentDatabaseOptions } from "../state/aurotrone-agent-db-contract.js";
+import { withAurotroneAgentDatabaseWrite } from "../state/aurotrone-agent-db-write.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.js";
+import type { AgentDatabaseRequestExecutionSource } from "../state/aurotrone-agent-execution-admission-contract.js";
+import type { AgentDatabaseOperations } from "../state/aurotrone-agent-execution-contract.js";
+import { toAgentExecutionConstraints } from "../state/aurotrone-agent-execution-scope.js";
+import { captureAurotroneAgentDatabaseExecutionAsync } from "../state/aurotrone-agent-execution.js";
+import { runAurotroneAgentWorkerWrite } from "../state/aurotrone-agent-write-admission.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../state/aurotrone-state-db-contract.js";
 import { racePromiseWithAbortSignal } from "./abort-signal.js";
 import {
   retireLegacySessionCostUsageCacheInDatabase,
@@ -30,13 +30,13 @@ import { createSqliteWorkerOperationAdmission } from "./sqlite-worker-operation-
 
 const activeRefreshes = new Map<string, Deferred>();
 
-function captureCacheDatabaseOptions(inputOptions: OAgentDatabaseOptions) {
+function captureCacheDatabaseOptions(inputOptions: AurotroneAgentDatabaseOptions) {
   const options = {
     ...inputOptions,
     env: cloneEnvWithPlatformSemantics(inputOptions.env ?? process.env),
   };
   options.env.AUROTRONE_STATE_DIR = resolveStateDir(options.env);
-  return { ...options, path: resolveOAgentSqlitePath(options) };
+  return { ...options, path: resolveAurotroneAgentSqlitePath(options) };
 }
 
 type CacheWriteAuthority = () => void;
@@ -71,7 +71,7 @@ function createCacheWriter(
 ) {
   const constraints = observed.key.startsWith("file:") ? toAgentExecutionConstraints(observed) : {};
   let execution = observed.key.startsWith("path:")
-    ? captureOAgentDatabaseExecutionAsync(options, constraints, "inherit")
+    ? captureAurotroneAgentDatabaseExecutionAsync(options, constraints, "inherit")
     : undefined;
   let prepared = false;
   return {
@@ -81,11 +81,11 @@ function createCacheWriter(
         return;
       }
       const source = createCacheWriteSource(authority, signal);
-      await runOAgentWorkerWrite(
+      await runAurotroneAgentWorkerWrite(
         options,
         async () => {
           source.assertCurrent();
-          const captured = await (execution ??= captureOAgentDatabaseExecutionAsync(
+          const captured = await (execution ??= captureAurotroneAgentDatabaseExecutionAsync(
             options,
             constraints,
             "inherit",
@@ -107,11 +107,11 @@ function createCacheWriter(
       signal?: AbortSignal,
     ): Promise<AgentDatabaseOperations[Key]["output"]> {
       const source = createCacheWriteSource(authority, signal);
-      return runOAgentWorkerWrite(
+      return runAurotroneAgentWorkerWrite(
         options,
         async () => {
           source.assertCurrent();
-          const captured = await (execution ??= captureOAgentDatabaseExecutionAsync(
+          const captured = await (execution ??= captureAurotroneAgentDatabaseExecutionAsync(
             options,
             constraints,
             "inherit",
@@ -151,9 +151,9 @@ export async function retireLegacySessionCostUsageCache(params: {
     env: params.env,
     ...(params.databasePath ? { path: params.databasePath } : {}),
   });
-  const maintenance = getODatabaseMaintenanceScope();
+  const maintenance = getAurotroneDatabaseMaintenanceScope();
   if (maintenance?.ownsSchemaMaintenance) {
-    await withOAgentDatabaseWrite(options, ({ db, path }) =>
+    await withAurotroneAgentDatabaseWrite(options, ({ db, path }) =>
       runSqliteImmediateTransactionSync(
         db,
         () => {

@@ -45,7 +45,7 @@ struct ConfigStoreTests {
         let notificationCenter = NotificationCenter()
         let changeCount = NotificationCount()
         let observer = notificationCenter.addObserver(
-            forName: .oConfigDidChange,
+            forName: .aurotroneConfigDidChange,
             object: nil,
             queue: nil)
         { note in changeCount.record(note) }
@@ -58,7 +58,7 @@ struct ConfigStoreTests {
                 remoteHit = true
                 // Reproduce a concurrent AppState-style publisher overlapping this save.
                 await Task.detached {
-                    NotificationCenter.default.post(name: .oConfigDidChange, object: nil)
+                    NotificationCenter.default.post(name: .aurotroneConfigDidChange, object: nil)
                 }.value
             },
             notificationCenter: notificationCenter))
@@ -91,7 +91,7 @@ struct ConfigStoreTests {
         let notificationCenter = NotificationCenter()
         let changeCount = NotificationCount()
         let observer = notificationCenter.addObserver(
-            forName: .oConfigDidChange,
+            forName: .aurotroneConfigDidChange,
             object: nil,
             queue: nil)
         { note in changeCount.record(note) }
@@ -102,7 +102,7 @@ struct ConfigStoreTests {
             saveRemote: { _ in
                 // Concurrent same-name traffic must not look like a ConfigStore announcement.
                 await Task.detached {
-                    NotificationCenter.default.post(name: .oConfigDidChange, object: nil)
+                    NotificationCenter.default.post(name: .aurotroneConfigDidChange, object: nil)
                 }.value
                 throw failure
             },
@@ -121,7 +121,7 @@ struct ConfigStoreTests {
 
     @Test func `local save does not fall back to direct write after stale gateway rejection`() async throws {
         let stateDir = FileManager().temporaryDirectory
-            .appendingPathComponent("o-state-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurotrone-state-\(UUID().uuidString)", isDirectory: true)
         let configPath = stateDir.appendingPathComponent("aurotrone.json")
         defer { try? FileManager().removeItem(at: stateDir) }
 
@@ -129,12 +129,12 @@ struct ConfigStoreTests {
             NSLocalizedDescriptionKey: "config changed since last load; re-run config.get and retry",
         ])
         try await self.withOverrides(mode: .local, .init(
-            loadLocal: { OConfigFile.loadDict() },
+            loadLocal: { AurotroneConfigFile.loadDict() },
             saveGateway: { _ in throw failure }), env: [
             "AUROTRONE_STATE_DIR": stateDir.path,
             "AUROTRONE_CONFIG_PATH": configPath.path,
         ]) {
-            OConfigFile.saveDict([
+            AurotroneConfigFile.saveDict([
                 "gateway": [
                     "mode": "local",
                     "auth": [
@@ -160,7 +160,7 @@ struct ConfigStoreTests {
 
     @Test func `gateway save timeout does not write redacted secrets to the config file`() async throws {
         let stateDir = FileManager().temporaryDirectory
-            .appendingPathComponent("o-state-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurotrone-state-\(UUID().uuidString)", isDirectory: true)
         let configPath = stateDir.appendingPathComponent("aurotrone.json")
         defer { try? FileManager().removeItem(at: stateDir) }
 
@@ -179,7 +179,7 @@ struct ConfigStoreTests {
             "AUROTRONE_STATE_DIR": stateDir.path,
             "AUROTRONE_CONFIG_PATH": configPath.path,
         ]) {
-            OConfigFile.saveDict([
+            AurotroneConfigFile.saveDict([
                 "gateway": [
                     "mode": "local",
                     "auth": ["mode": "token", "token": "test-gateway-token"], // pragma: allowlist secret

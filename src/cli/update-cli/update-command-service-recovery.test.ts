@@ -6,7 +6,7 @@ import { resolveGatewayRecoverySchemaPaths } from "./update-command-recovery-sch
 describe("migrated Gateway recovery schema ownership", () => {
   it("excludes plugin databases while retaining discovered agent databases", () => {
     const stateDir = path.resolve("test-fixtures", "recovery-state");
-    const agentPath = path.join(stateDir, "agents", "main", "agent", "o-agent.sqlite");
+    const agentPath = path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite");
     const pluginPath = path.join(stateDir, "plugins", "workboard", "workboard.sqlite");
     const inventory = new Map<string, StateDatabaseDiscovery>([
       [
@@ -23,7 +23,7 @@ describe("migrated Gateway recovery schema ownership", () => {
 
     expect(paths).toContain(agentPath);
     expect(paths).toContain(
-      path.join(stateDir, "agents", "main", "agent", "o-agent.sqlite"),
+      path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite"),
     );
     expect(paths).not.toContain(pluginPath);
   });

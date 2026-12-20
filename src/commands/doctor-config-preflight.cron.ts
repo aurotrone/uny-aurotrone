@@ -1,9 +1,9 @@
 import type { ConfigSnapshotReadMeasure } from "../config/io.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { MigrationMessages } from "../infra/state-migrations.types.js";
 
 export async function migrateRetainedStore(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   measure: ConfigSnapshotReadMeasure;
   report: (result: MigrationMessages) => void;
@@ -27,9 +27,9 @@ export async function migrateRetainedStore(params: {
 }
 
 export function withLegacyConfig(
-  config: OConfig,
-  legacyConfig: OConfig | undefined,
-): OConfig {
+  config: AurotroneConfig,
+  legacyConfig: AurotroneConfig | undefined,
+): AurotroneConfig {
   const legacyCron = legacyConfig?.cron as Record<string, unknown> | undefined;
   if (
     !legacyCron ||
@@ -44,10 +44,10 @@ export function withLegacyConfig(
       ...(Object.hasOwn(legacyCron, "store") ? { store: legacyCron.store } : {}),
       ...(Object.hasOwn(legacyCron, "webhook") ? { webhook: legacyCron.webhook } : {}),
     },
-  } as OConfig;
+  } as AurotroneConfig;
 }
 
-function retainStoreConfig(config: OConfig | undefined): OConfig | undefined {
+function retainStoreConfig(config: AurotroneConfig | undefined): AurotroneConfig | undefined {
   const cron = config?.cron as { store?: unknown; webhook?: unknown } | undefined;
   if (typeof cron?.store !== "string" || !cron.store.trim()) {
     return undefined;
@@ -57,5 +57,5 @@ function retainStoreConfig(config: OConfig | undefined): OConfig | undefined {
       store: cron.store,
       ...(Object.hasOwn(cron, "webhook") ? { webhook: cron.webhook } : {}),
     },
-  } as OConfig;
+  } as AurotroneConfig;
 }

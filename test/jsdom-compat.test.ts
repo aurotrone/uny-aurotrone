@@ -76,7 +76,7 @@ describe("jsdom native API boundary", () => {
     const target = frame.contentWindow!.frames[0]!;
     const received: Event[] = [];
     const listener = (event: Event) => received.push(event);
-    const event = new Event("o-jsdom-probe");
+    const event = new Event("aurotrone-jsdom-probe");
     try {
       target.addEventListener(event.type, listener);
       target.dispatchEvent(event);

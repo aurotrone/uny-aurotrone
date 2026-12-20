@@ -55,7 +55,7 @@ suite.define(() => {
         await canvas.waitFor();
         const glyphs =
           "\uf007 \uf07b \ue0a0 \uf013 \uf120 \uf17c \uf121 \udb80\udf44 \ue0b0 \ue0b2";
-        const output = `\x1b[?25lO ${glyphs}\r\n\x1b[1m${glyphs}\x1b[0m café naïve λ → 日本語\r\n`;
+        const output = `\x1b[?25lAurotrone ${glyphs}\r\n\x1b[1m${glyphs}\x1b[0m café naïve λ → 日本語\r\n`;
         await gateway.emitGatewayEvent("terminal.data", {
           sessionId: "font-proof",
           seq: output.length,

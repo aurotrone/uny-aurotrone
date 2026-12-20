@@ -61,7 +61,7 @@ async function observeWorkerPools() {
     modulePath: location.modulePath,
     moduleUrl: facadeUrl,
     argv1: process.argv[1],
-  }).resolveAlias("o/plugin-sdk/process-runtime");
+  }).resolveAlias("aurotrone/plugin-sdk/process-runtime");
   if (!sdkPath) {
     throw new Error("Memory worker SDK was not resolved");
   }
@@ -130,7 +130,7 @@ afterAll(async () => {
 it.each(["populated", "empty", "unrelated", "missing", "unavailable"] as const)(
   "keeps offline JSON-all %s memory presence off the caller's SQLite thread",
   async (kind) => {
-    const stateDir = tempDirs.make("o-status-memory-presence-");
+    const stateDir = tempDirs.make("aurotrone-status-memory-presence-");
     vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
     const { resolveDefaultMemoryDatabasePath } = await import("./status.scan-memory.js");
     const databasePath = resolveDefaultMemoryDatabasePath("main");

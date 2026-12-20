@@ -10,17 +10,17 @@ import {
 import { listWorkspaceStateDirs } from "../agents/workspace-state-dirs.js";
 import { readConfigFileSnapshot } from "../config/io.js";
 import { resolveStateDir } from "../config/paths.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import {
-  getActiveOStateDatabaseReadSnapshotAsync,
+  getActiveAurotroneStateDatabaseReadSnapshotAsync,
   isArtifactPreservingStateRead,
-  withOStateDatabaseReadSnapshot,
-} from "../state/o-state-db-readonly.js";
+  withAurotroneStateDatabaseReadSnapshot,
+} from "../state/aurotrone-state-db-readonly.js";
 import { shortenHomePath } from "../utils.js";
 import type { DoctorPrompter } from "./doctor-prompter.js";
 
-async function configuredWorkspaceDirs(cfg: OConfig): Promise<string[]> {
+async function configuredWorkspaceDirs(cfg: AurotroneConfig): Promise<string[]> {
   return listWorkspaceStateDirs({
     cfg,
     env: process.env,
@@ -63,7 +63,7 @@ const REBIND_MESSAGES: Record<
 };
 
 export async function collectRepointedWorkspaceAliasFindings(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): Promise<WorkspaceAliasFinding[]> {
   const workspaceDirs = await configuredWorkspaceDirs(cfg);
   const collect = () => {
@@ -83,7 +83,7 @@ export async function collectRepointedWorkspaceAliasFindings(
         checkId: WORKSPACE_ALIAS_CHECK_ID,
         severity: "warning",
         category: "fix-now",
-        docsUrl: "https://docs.o.ai/cli/doctor/state-migrations",
+        docsUrl: "https://docs.aurotrone.ai/cli/doctor/state-migrations",
         message,
         fixHint: REPAIR_HINT,
       });
@@ -93,14 +93,14 @@ export async function collectRepointedWorkspaceAliasFindings(
   if (!isArtifactPreservingStateRead()) {
     return collect();
   }
-  return withOStateDatabaseReadSnapshot(async () => {
-    await getActiveOStateDatabaseReadSnapshotAsync();
+  return withAurotroneStateDatabaseReadSnapshot(async () => {
+    await getActiveAurotroneStateDatabaseReadSnapshotAsync();
     return collect();
   });
 }
 
 async function maybeRepairRepointedWorkspaceAliases(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   prompter: DoctorPrompter;
 }): Promise<void> {
   if (!params.prompter.shouldRepair) {
@@ -166,7 +166,7 @@ async function maybeRepairRepointedWorkspaceAliases(params: {
 
 export function createWorkspaceAliasMigrationRepair(
   prompter: DoctorPrompter | undefined,
-): ((cfg: OConfig) => Promise<void>) | undefined {
+): ((cfg: AurotroneConfig) => Promise<void>) | undefined {
   if (!prompter?.shouldRepair) {
     return undefined;
   }

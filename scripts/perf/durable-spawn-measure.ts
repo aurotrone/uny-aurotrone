@@ -67,7 +67,7 @@ if (values.prepare) {
   );
   fs.mkdirSync(path.dirname(installedBroker), { recursive: true });
   fs.copyFileSync(path.join(directory, "broker.mjs"), installedBroker);
-  for (const name of ["o-agent-schema.sql", "o-state-schema.sql"]) {
+  for (const name of ["aurotrone-agent-schema.sql", "aurotrone-state-schema.sql"]) {
     fs.copyFileSync(path.join(root, "src/state", name), path.join(directory, name));
   }
   const provenance = {
@@ -131,7 +131,7 @@ function cpuTicks(pid: number) {
   };
 }
 
-const fixture = fs.mkdtempSync(path.join(os.tmpdir(), "o-spawn-owner-"));
+const fixture = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-spawn-owner-"));
 const input = Buffer.from("synthetic stdin\n");
 const environment = {
   ...process.env,

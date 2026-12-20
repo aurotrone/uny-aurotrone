@@ -12,7 +12,7 @@ Shared policy and sandbox parsing primitives for plugins. Part of the
 
 ## Tool policy vocabulary
 
-`o/plugin-sdk/agent-harness-runtime` exposes core's synchronous policy
+`aurotrone/plugin-sdk/agent-harness-runtime` exposes core's synchronous policy
 primitives through `toolPolicy`:
 
 - `toolPolicy.expandToolGroups(list?)` normalizes tool aliases, drops blank entries, expands
@@ -44,7 +44,7 @@ objects and their execution wrappers.
 
 ## Exec policy layering
 
-`o/plugin-sdk/agent-harness-runtime` exposes
+`aurotrone/plugin-sdk/agent-harness-runtime` exposes
 `execPolicy.resolveExecModePolicy({ mode?, security, ask })` to resolve an exec
 policy before projecting it into a backend's permission flags.
 
@@ -56,7 +56,7 @@ An empty or absent layer preserves the base policy.
 
 ## Sandbox bind parsing
 
-`o/plugin-sdk/agent-harness-runtime` exports
+`aurotrone/plugin-sdk/agent-harness-runtime` exports
 `splitSandboxBindSpec(spec, options?)`. It returns raw `{ host, container, options }`
 segments, or `null` when no host/container separator exists. Windows host drive
 prefixes are always preserved. Pass `{ allowWindowsContainerPath: true }` to
@@ -66,7 +66,7 @@ This helper splits text; it does not validate or authorize a mount.
 
 ## Sandbox filesystem mappings
 
-`SandboxContext`, exported by `o/plugin-sdk/agent-harness-runtime`, exposes
+`SandboxContext`, exported by `aurotrone/plugin-sdk/agent-harness-runtime`, exposes
 its filesystem bridge through `fsBridge`. That bridge accepts optional readonly
 `pathMappings`: `{ hostRoot, containerRoot }` pairs from the backend's prepared
 mounts. Include workspace, agent-workspace, and protected-resource projections.

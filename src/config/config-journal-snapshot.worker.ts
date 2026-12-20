@@ -1,4 +1,4 @@
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
 import type { WorkerOperationHandlers } from "../state/worker-operation-registry.js";
 import { upsertConfigSnapshotAuditRecordInDatabase } from "./config-journal-snapshot.kernel.js";
 import {
@@ -17,7 +17,7 @@ export const configSnapshotOperations = {
     },
     { open, stateOptions },
   ) =>
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       ({ db }) =>
         patchConfigHealthEntryInDatabase(
           db,
@@ -33,7 +33,7 @@ export const configSnapshotOperations = {
     input: Parameters<typeof upsertConfigSnapshotAuditRecordInDatabase>[1],
     { open, stateOptions },
   ) =>
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       ({ db }) => upsertConfigSnapshotAuditRecordInDatabase(db, input),
       { ...stateOptions(), database: open() },
     ),

@@ -1,7 +1,7 @@
 import AppKit
 import Foundation
 import Observation
-import OKit
+import AurotroneKit
 import OSLog
 import WebKit
 
@@ -131,7 +131,7 @@ final class DashboardManager {
             let names: [Notification.Name] = [
                 MacGatewayProfileStore.willChangePrincipalNotification,
                 MacGatewayProfileStore.didChangeNotification,
-                .oConfigDidChange,
+                .aurotroneConfigDidChange,
                 .controlChannelStateDidChange,
             ]
             self.gatewayRefreshObservers = names.map { name in
@@ -316,7 +316,7 @@ final class DashboardManager {
                 url: url,
                 connectionMode: mode,
                 configuredFingerprint: mode == .remote
-                    ? GatewayRemoteConfig.resolveTLSFingerprint(root: OConfigFile.loadDict())
+                    ? GatewayRemoteConfig.resolveTLSFingerprint(root: AurotroneConfigFile.loadDict())
                     : nil),
             routeAuthority: nil,
             revision: routeRevision)
@@ -334,7 +334,7 @@ final class DashboardManager {
                 endpoint: endpoint, mode: mode, target: .primary, token: authToken).configuration
         } catch {
             guard self.endpointGeneration == generation else { return }
-            let issue = MacOIDConnectionIssue.current(error)
+            let issue = MacAurotroneIDConnectionIssue.current(error)
             for controller in currentControllers() {
                 if let issue {
                     controller.showFailure(
@@ -1238,7 +1238,7 @@ extension DashboardManager {
             isolatesReadingTabs: configuration.operatorDataStore != nil,
             cookieRule: configuration.operatorCookieRule,
             membershipSigner: configuration.operatorCookieRule == nil ? nil :
-                MacOIDOperatorRoute.shared.membershipSigner(for: configuration.url),
+                MacAurotroneIDOperatorRoute.shared.membershipSigner(for: configuration.url),
             updater: self.updater,
             updateBridgeEnabled: primaryLocal && Self.updateBridgeEnabled(mode: configuration.mode),
             tlsParams: configuration.tlsParams,

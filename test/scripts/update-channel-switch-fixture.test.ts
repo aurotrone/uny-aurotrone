@@ -167,7 +167,7 @@ it("rejects retained runtime staging at the channel update success boundary", ()
     root,
     "packages",
     "nested",
-    "node_modules.o-update-00000000-0000-4000-8000-000000000000.tmp",
+    "node_modules.aurotrone-update-00000000-0000-4000-8000-000000000000.tmp",
   );
   mkdirSync(staging, { recursive: true });
   writeFileSync(join(staging, "previous"), "recoverable original");

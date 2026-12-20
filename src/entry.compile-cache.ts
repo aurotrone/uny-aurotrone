@@ -2,11 +2,11 @@ import module from "node:module";
 import path from "node:path";
 import process from "node:process";
 import { formatErrorStackWithMessage } from "@aurotrone/normalization-core/error-coercion";
-import { resolveOCliInvocation, resolveOCliRespawn } from "../cli-invocation.mjs";
+import { resolveAurotroneCliInvocation, resolveAurotroneCliRespawn } from "../cli-invocation.mjs";
 import {
-  enableOCompileCache as enableInstallCompileCache,
-  resolveOCompileCacheDirectory,
-  resolveOCompileCacheRespawnEnv,
+  enableAurotroneCompileCache as enableInstallCompileCache,
+  resolveAurotroneCompileCacheDirectory,
+  resolveAurotroneCompileCacheRespawnEnv,
 } from "../node-compile-cache.mjs";
 import { isForegroundGatewayRunArgv } from "./cli/gateway-run-argv.js";
 import {
@@ -32,14 +32,14 @@ function isNodeCompileCacheRequested(env: NodeJS.ProcessEnv): boolean {
   return env.NODE_COMPILE_CACHE !== undefined && env.NODE_DISABLE_COMPILE_CACHE === undefined;
 }
 
-export async function respawnWithoutOCompileCacheIfNeeded(params: {
+export async function respawnWithoutAurotroneCompileCacheIfNeeded(params: {
   currentFile: string;
   env?: NodeJS.ProcessEnv;
   prepareWriteError?: () => Promise<(message: string) => void | Promise<void>>;
 }): Promise<boolean> {
   if (!isSourceEntry(params.currentFile) && isForegroundGatewayRunArgv(process.argv)) {
-    const env = resolveOCompileCacheRespawnEnv({
-      directory: resolveOCompileCacheDirectory({
+    const env = resolveAurotroneCompileCacheRespawnEnv({
+      directory: resolveAurotroneCompileCacheDirectory({
         installRoot: resolveEntryInstallRoot(params.currentFile),
         env: params.env,
         foregroundGateway: true,
@@ -48,12 +48,12 @@ export async function respawnWithoutOCompileCacheIfNeeded(params: {
       foregroundGateway: true,
     });
     if (env) {
-      const { command, args } = resolveOCliInvocation({ entryPath: params.currentFile });
+      const { command, args } = resolveAurotroneCliInvocation({ entryPath: params.currentFile });
       if (process.platform !== "win32" && process.execve) {
         process.execve(command, [command, ...args], env);
       }
       const { runRespawnedChild } = await import("../node-runtime-recovery.mjs");
-      return runRespawnedChild(resolveOCliRespawn({ entryPath: params.currentFile, env }));
+      return runRespawnedChild(resolveAurotroneCliRespawn({ entryPath: params.currentFile, env }));
     }
   }
   const compileCacheDir = module.getCompileCacheDir?.();
@@ -82,7 +82,7 @@ export async function respawnWithoutOCompileCacheIfNeeded(params: {
   };
   delete nextEnv.NODE_COMPILE_CACHE;
   const plan = {
-    ...resolveOCliRespawn({
+    ...resolveAurotroneCliRespawn({
       entryPath: params.currentFile,
       args: argv.slice(2),
       env: nextEnv,
@@ -109,13 +109,13 @@ export async function respawnWithoutOCompileCacheIfNeeded(params: {
   return true;
 }
 
-export function enableOCompileCache(params: {
+export function enableAurotroneCompileCache(params: {
   currentFile: string;
   installRoot: string;
 }): void {
   if (!isSourceEntry(params.currentFile)) {
     enableInstallCompileCache({
-      directory: resolveOCompileCacheDirectory({
+      directory: resolveAurotroneCompileCacheDirectory({
         ...params,
         foregroundGateway: isForegroundGatewayRunArgv(process.argv),
       }),

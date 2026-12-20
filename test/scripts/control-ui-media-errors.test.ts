@@ -5,7 +5,7 @@ import {
   type MediaFetchAttempt,
 } from "../../scripts/lib/control-ui-media-errors.ts";
 
-const url = "http://127.0.0.1:9000/__o__/assistant-media/image.png";
+const url = "http://127.0.0.1:9000/__aurotrone__/assistant-media/image.png";
 const consoleError: MediaConsoleError = {
   type: "error",
   message: "Failed to load resource: resource unavailable",

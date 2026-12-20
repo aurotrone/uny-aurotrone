@@ -1,4 +1,4 @@
-import { runOAgentWriteTransaction } from "../../state/o-agent-db.js";
+import { runAurotroneAgentWriteTransaction } from "../../state/aurotrone-agent-db.js";
 import {
   prepareSessionTranscriptArchivePublishPlans,
   recordSessionTranscriptArchivePublishResults,
@@ -16,7 +16,7 @@ export function reclaimSessionArchivePublicationInTransaction(
   >,
   callbacks: SqliteSessionReclamationCallbacks,
 ): SqliteSessionReclamationResult {
-  return runOAgentWriteTransaction(
+  return runAurotroneAgentWriteTransaction(
     (database) => {
       callbacks.beforeMutation?.();
       if (plan.kind === "archive-publish-prepare") {

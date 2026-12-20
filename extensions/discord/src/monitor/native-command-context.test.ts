@@ -1,5 +1,5 @@
 import { ChannelType } from "discord-api-types/v10";
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { resolveDiscordGroupToolPolicy } from "../group-policy.js";
 import { CommandInteraction, createInteraction } from "../internal/interactions.js";

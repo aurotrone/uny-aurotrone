@@ -1,9 +1,9 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import type { PluginStateKeyedStore } from "o/plugin-sdk/plugin-state-runtime";
-import type { PluginDoctorStateMigration } from "o/plugin-sdk/runtime-doctor-migrations";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import type { PluginDoctorStateMigration } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   configureMemoryCoreState,
   DREAMING_MEMORY_BACKUP_NAMESPACE,
@@ -78,7 +78,7 @@ async function removeUnchanged(
 }
 
 async function workspaces({ config, env }: Pick<Input, "config" | "env">) {
-  const { resolveMemoryWorkspaces } = await import("o/plugin-sdk/memory-core-host-status");
+  const { resolveMemoryWorkspaces } = await import("aurotrone/plugin-sdk/memory-core-host-status");
   return resolveMemoryWorkspaces(config, { env });
 }
 async function agentTargets(agentIds: string[], env: NodeJS.ProcessEnv) {

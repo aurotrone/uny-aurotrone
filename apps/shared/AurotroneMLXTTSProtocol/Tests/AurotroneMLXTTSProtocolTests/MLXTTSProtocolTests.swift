@@ -1,5 +1,5 @@
 import Foundation
-import OMLXTTSProtocol
+import AurotroneMLXTTSProtocol
 import XCTest
 
 final class MLXTTSProtocolTests: XCTestCase {

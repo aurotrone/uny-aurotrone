@@ -5,7 +5,7 @@ import type {
 } from "../../packages/memory-host-sdk/src/host/search-manager.types.js";
 import type { ConversationRecallContext } from "../agents/conversation-recall.types.js";
 import type { MemoryCitationsMode } from "../config/types.memory.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { ContextEngine } from "../context-engine/types.js";
 import type {
   LegacyMemoryReadResult,
@@ -26,7 +26,7 @@ import type {
 } from "./memory-provider-types.js";
 
 export type ContextEngineFactoryContext = {
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentDir?: string;
   workspaceDir?: string;
 };
@@ -185,7 +185,7 @@ export type MemoryFlushToolsPlan = Partial<MemoryFlushPlanTiming> & {
 };
 
 type MemoryFlushPlanResolverParams = {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   nowMs?: number;
   contextWindowTokens?: number;
 };
@@ -209,7 +209,7 @@ type MemoryRuntimeBackendConfig = { backend: "builtin" };
 export type MemoryPluginRuntime = {
   searchForCli?(params: MemoryCliSearchParams): Promise<MemoryCliSearchResult>;
   getMemorySearchManager(params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     agentId: string;
     purpose?: "default" | "status" | "cli";
     inspectSources?: boolean;
@@ -223,11 +223,11 @@ export type MemoryPluginRuntime = {
     error?: string;
   }>;
   resolveMemoryBackendConfig(params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     agentId: string;
   }): MemoryRuntimeBackendConfig;
   authorizeSearchHits?(params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     agentId: string;
     requesterSessionKey: string | undefined;
     sandboxed: boolean;
@@ -239,7 +239,7 @@ export type MemoryPluginRuntime = {
   supportsWorkspaceMemoryReadSources?: true;
   /** @deprecated Unused: Aurotrone no longer classifies workspace memory files. */
   classifyWorkspaceMemoryPaths?(params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     agentId: string;
     workspaceDir: string;
     relativePaths: string[];
@@ -252,7 +252,7 @@ export type MemoryPluginRuntime = {
     drain(): Promise<void | { errors: readonly unknown[] }>;
     resume(): void;
   };
-  closeMemorySearchManager?(params: { cfg: OConfig; agentId: string }): Promise<void>;
+  closeMemorySearchManager?(params: { cfg: AurotroneConfig; agentId: string }): Promise<void>;
   closeAllMemorySearchManagers?(): Promise<void>;
 };
 
@@ -275,7 +275,7 @@ export type MemoryPluginPublicArtifact = {
 };
 
 export type MemoryPluginPublicArtifactsProvider = {
-  listArtifacts(params: { cfg: OConfig }): Promise<MemoryPluginPublicArtifact[]>;
+  listArtifacts(params: { cfg: AurotroneConfig }): Promise<MemoryPluginPublicArtifact[]>;
 };
 
 export type MemoryPluginCapability = {
@@ -300,7 +300,7 @@ type LearnGuidance = {
 
 type LearnSubcommandContext = {
   args: string;
-  config: OConfig;
+  config: AurotroneConfig;
   agentId: string;
   sessionKey?: string;
   assertOwnerCurrent?: () => void;

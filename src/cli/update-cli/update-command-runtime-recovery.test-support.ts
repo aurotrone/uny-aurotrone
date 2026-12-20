@@ -82,11 +82,11 @@ export function expectedRuntimeRecoverySteps(
     root
       ? {
           kind: "continue-update",
-          command: `node ${quote(path.join(root, "o.mjs"))} update${version !== undefined ? ` --tag ${version}` : ""}`,
+          command: `node ${quote(path.join(root, "aurotrone.mjs"))} update${version !== undefined ? ` --tag ${version}` : ""}`,
         }
       : instruction(
           "continue-update",
-          "Run this installation's absolute o.mjs launcher with the selected Node and the update command to recheck package and service ownership before installation.",
+          "Run this installation's absolute aurotrone.mjs launcher with the selected Node and the update command to recheck package and service ownership before installation.",
         ),
   ];
   return steps.filter((step): step is UpdateRecoveryStep => step !== undefined);

@@ -20,9 +20,9 @@ import type {
   PublicationReadOperations,
 } from "./github-publication-worker.types.js";
 import type { PublicationWorkerOperations } from "./github-publication.worker-contract.js";
-import { executeExistingOStateRead } from "./o-state-db-readonly.js";
-import type { OStateWorkerContext } from "./o-state-worker-context.types.js";
-import { runOStateWorkerOperation } from "./o-state-worker-store.js";
+import { executeExistingAurotroneStateRead } from "./aurotrone-state-db-readonly.js";
+import type { AurotroneStateWorkerContext } from "./aurotrone-state-worker-context.types.js";
+import { runAurotroneStateWorkerOperation } from "./aurotrone-state-worker-store.js";
 
 type MutationCommand = SqliteWorkerCommand<
   Pick<
@@ -39,10 +39,10 @@ type MutationCommand = SqliteWorkerCommand<
 export async function readGitHubPublicationInWorker(
   command: SqliteWorkerCommand<PublicationReadOperations>,
 ) {
-  return await executeExistingOStateRead({}, command, { current: true });
+  return await executeExistingAurotroneStateRead({}, command, { current: true });
 }
 
-export function createGitHubPublicationWorkerScope(context: OStateWorkerContext) {
+export function createGitHubPublicationWorkerScope(context: AurotroneStateWorkerContext) {
   const work = new AsyncWorkScope();
   let tail: Promise<void> = Promise.resolve();
   let closed = false;
@@ -180,7 +180,7 @@ export function createGitHubPublicationWorkerScope(context: OStateWorkerContext)
               assertCurrent();
             }
           };
-          return await runOStateWorkerOperation(
+          return await runAurotroneStateWorkerOperation(
             operationContext,
             async (scope) => {
               const outcome = await scope.execute(captured).then(

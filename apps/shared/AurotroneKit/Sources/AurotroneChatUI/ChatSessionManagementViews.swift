@@ -93,11 +93,11 @@ struct ChatSessionInspectorDetails: Equatable {
     let startedAt: Double?
     let endedAt: Double?
 
-    init(session: OChatSessionEntry) {
+    init(session: AurotroneChatSessionEntry) {
         self.title = ChatSessionSidebarModel.displayName(for: session)
         self.key = session.key
         self.kind = ChatPayloadDecoding.trimmedNonEmptyString(session.kind)
-        self.agentID = ChatPayloadDecoding.trimmedNonEmptyString(OChatSessionKey.agentID(from: session.key))
+        self.agentID = ChatPayloadDecoding.trimmedNonEmptyString(AurotroneChatSessionKey.agentID(from: session.key))
         self.group = ChatPayloadDecoding.trimmedNonEmptyString(session.category)
         self.runState = Self.runState(for: session)
         self.model = ChatPayloadDecoding.trimmedNonEmptyString(session.model)
@@ -114,7 +114,7 @@ struct ChatSessionInspectorDetails: Equatable {
         self.endedAt = session.endedAt
     }
 
-    private static func runState(for session: OChatSessionEntry) -> String? {
+    private static func runState(for session: AurotroneChatSessionEntry) -> String? {
         if ChatPayloadDecoding.trimmedNonEmptyString(session.status)?.lowercased() == "queued" {
             return String(localized: "Queued")
         }
@@ -127,26 +127,26 @@ struct ChatSessionInspectorDetails: Equatable {
 
 @MainActor
 struct ChatSessionInspectorSheet: View {
-    @Bindable var viewModel: OChatViewModel
+    @Bindable var viewModel: AurotroneChatViewModel
 
     @Environment(\.dismiss) private var dismiss
     #if os(macOS)
-    @Environment(\.AurotroneChatWindowCommands) private var windowCommands
+    @Environment(\.openAuroChatWindowCommands) private var windowCommands
     #endif
-    @State private var legacySession: OChatSessionEntry
-    private let target: OChatSessionTarget
+    @State private var legacySession: AurotroneChatSessionEntry
+    private let target: AurotroneChatSessionTarget
     private let sessionID: String?
 
-    private var canonicalSession: OChatSessionEntry? {
+    private var canonicalSession: AurotroneChatSessionEntry? {
         guard let owner = self.viewModel.sidebarData else { return self.legacySession }
         guard let row = owner.row(key: self.target.sessionKey, agentID: self.target.agentID),
               row.sessionId == self.sessionID else { return nil }
         return row
     }
 
-    private var displayedSession: OChatSessionEntry {
+    private var displayedSession: AurotroneChatSessionEntry {
         get {
-            var placeholder = OChatSessionEntry(key: self.target.sessionKey)
+            var placeholder = AurotroneChatSessionEntry(key: self.target.sessionKey)
             placeholder.agentId = self.target.agentID
             return self.canonicalSession ?? placeholder
         }
@@ -155,13 +155,13 @@ struct ChatSessionInspectorSheet: View {
         }
     }
 
-    @State private var groups: [OChatSessionGroup] = []
+    @State private var groups: [AurotroneChatSessionGroup] = []
     @State private var isMutatingGroup = false
     @State private var errorText: String?
 
-    init(viewModel: OChatViewModel, session: OChatSessionEntry) {
+    init(viewModel: AurotroneChatViewModel, session: AurotroneChatSessionEntry) {
         self.viewModel = viewModel
-        self.target = OChatSessionTarget(sessionKey: session.key, agentID: session.agentId)
+        self.target = AurotroneChatSessionTarget(sessionKey: session.key, agentID: session.agentId)
         self.sessionID = session.sessionId
         _legacySession = State(initialValue: viewModel.sidebarData == nil ? session : .init(key: session.key))
     }
@@ -195,20 +195,20 @@ struct ChatSessionInspectorSheet: View {
                 Section("Organization") {
                     Picker("Group", selection: self.groupSelection) {
                         Text("None")
-                            .font(OChatTypography.body)
+                            .font(AurotroneChatTypography.body)
                             .tag("")
                         ForEach(self.groups) { group in
                             Text(verbatim: group.name)
-                                .font(OChatTypography.body)
+                                .font(AurotroneChatTypography.body)
                                 .tag(group.name)
                         }
                     }
                     .disabled(self.isMutatingGroup)
                     Toggle("Pinned", isOn: self.pinnedBinding)
                         #if os(iOS)
-                            .tint(OChatTheme.switchOn)
+                            .tint(AurotroneChatTheme.switchOn)
                         #endif
-                        .font(OChatTypography.body)
+                        .font(AurotroneChatTypography.body)
                         #if os(macOS)
                         .disabled(self.windowCommands?.sessionMenuActions.canTogglePin(
                             self.displayedSession,
@@ -216,9 +216,9 @@ struct ChatSessionInspectorSheet: View {
                         #endif
                     Toggle("Archived", isOn: self.archivedBinding)
                         #if os(iOS)
-                            .tint(OChatTheme.switchOn)
+                            .tint(AurotroneChatTheme.switchOn)
                         #endif
-                        .font(OChatTypography.body)
+                        .font(AurotroneChatTypography.body)
                         .disabled(!ChatSessionSidebarModel.canArchiveSession(
                             self.displayedSession,
                             mainSessionKey: self.viewModel.resolvedMainSessionKey))
@@ -256,8 +256,8 @@ struct ChatSessionInspectorSheet: View {
                 if let errorText {
                     Section {
                         Text(errorText)
-                            .font(OChatTypography.caption)
-                            .foregroundStyle(OChatTheme.danger)
+                            .font(AurotroneChatTypography.caption)
+                            .foregroundStyle(AurotroneChatTheme.danger)
                     }
                 }
             }
@@ -265,7 +265,7 @@ struct ChatSessionInspectorSheet: View {
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { self.dismiss() }
-                        .font(OChatTypography.body)
+                        .font(AurotroneChatTypography.body)
                 }
             }
             // Keyed to the catalog revision so group create/rename/delete while
@@ -372,14 +372,14 @@ struct ChatSessionInspectorSheet: View {
 
 @MainActor
 struct ChatSessionGroupsSheet: View {
-    @Bindable var viewModel: OChatViewModel
+    @Bindable var viewModel: AurotroneChatViewModel
     @Environment(\.dismiss) private var dismiss
-    @State private var groups: [OChatSessionGroup] = []
+    @State private var groups: [AurotroneChatSessionGroup] = []
     @State private var newGroupName = ""
-    @State private var renameTarget: OChatSessionGroup?
+    @State private var renameTarget: AurotroneChatSessionGroup?
     @State private var renameText = ""
-    @State private var deleteTarget: OChatSessionGroup?
-    @State private var routeLease: OChatSessionGroupsRouteLease?
+    @State private var deleteTarget: AurotroneChatSessionGroup?
+    @State private var routeLease: AurotroneChatSessionGroupsRouteLease?
     @State private var isLoading = true
     @State private var isMutating = false
     @State private var errorText: String?
@@ -391,7 +391,7 @@ struct ChatSessionGroupsSheet: View {
                     ForEach(self.groups) { group in
                         HStack {
                             Text(verbatim: group.name)
-                                .font(OChatTypography.body)
+                                .font(AurotroneChatTypography.body)
                             Spacer()
                             Menu {
                                 Button("Rename…") {
@@ -412,13 +412,13 @@ struct ChatSessionGroupsSheet: View {
                     }
                     if self.groups.isEmpty, !self.isLoading {
                         Text("No groups")
-                            .font(OChatTypography.body)
+                            .font(AurotroneChatTypography.body)
                             .foregroundStyle(.secondary)
                     }
                 }
                 Section("Create Group") {
                     TextField("Group name", text: self.$newGroupName)
-                        .font(OChatTypography.body)
+                        .font(AurotroneChatTypography.body)
                         .disabled(self.isMutating)
                     Button("Add Group") {
                         guard !self.isMutating else { return }
@@ -426,7 +426,7 @@ struct ChatSessionGroupsSheet: View {
                         self.isMutating = true
                         Task { await self.createGroup(named: name) }
                     }
-                    .font(OChatTypography.body)
+                    .font(AurotroneChatTypography.body)
                     .disabled(
                         self.isMutating ||
                             self.newGroupName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -434,8 +434,8 @@ struct ChatSessionGroupsSheet: View {
                 if let errorText {
                     Section {
                         Text(errorText)
-                            .font(OChatTypography.caption)
-                            .foregroundStyle(OChatTheme.danger)
+                            .font(AurotroneChatTypography.caption)
+                            .foregroundStyle(AurotroneChatTheme.danger)
                     }
                 }
             }
@@ -444,7 +444,7 @@ struct ChatSessionGroupsSheet: View {
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { self.dismiss() }
-                        .font(OChatTypography.body)
+                        .font(AurotroneChatTypography.body)
                 }
             }
             // Keyed to the catalog revision so remote group mutations (reason
@@ -457,7 +457,7 @@ struct ChatSessionGroupsSheet: View {
                     set: { if !$0 { self.renameTarget = nil } }))
             {
                 TextField("Group name", text: self.$renameText)
-                    .font(OChatTypography.body)
+                    .font(AurotroneChatTypography.body)
                 Button("Rename") {
                     guard !self.isMutating, let target = self.renameTarget else { return }
                     let name = self.renameText
@@ -482,7 +482,7 @@ struct ChatSessionGroupsSheet: View {
                 .disabled(self.isMutating)
                 } message: {
                     Text("Threads in this group become ungrouped.")
-                        .font(OChatTypography.body)
+                        .font(AurotroneChatTypography.body)
                 }
         }
         #if os(macOS)
@@ -514,14 +514,14 @@ struct ChatSessionGroupsSheet: View {
         }
     }
 
-    private func renameGroup(_ target: OChatSessionGroup, to name: String) async {
+    private func renameGroup(_ target: AurotroneChatSessionGroup, to name: String) async {
         defer { self.renameTarget = nil }
         await self.mutateGroups { routeLease in
             try await self.viewModel.renameSessionGroup(target.name, to: name, using: routeLease)
         }
     }
 
-    private func deleteGroup(_ target: OChatSessionGroup) async {
+    private func deleteGroup(_ target: AurotroneChatSessionGroup) async {
         defer { self.deleteTarget = nil }
         await self.mutateGroups { routeLease in
             try await self.viewModel.deleteSessionGroup(target.name, using: routeLease)
@@ -529,7 +529,7 @@ struct ChatSessionGroupsSheet: View {
     }
 
     private func mutateGroups(
-        _ operation: (OChatSessionGroupsRouteLease) async throws -> [OChatSessionGroup]) async
+        _ operation: (AurotroneChatSessionGroupsRouteLease) async throws -> [AurotroneChatSessionGroup]) async
     {
         defer { self.isMutating = false }
         guard let routeLease = self.routeLease else {
@@ -548,20 +548,20 @@ struct ChatSessionGroupsSheet: View {
 @MainActor
 @Observable
 final class ChatNewSessionAgentOptions {
-    var agents: [OChatAgentChoice] = []
+    var agents: [AurotroneChatAgentChoice] = []
     var selectedAgentID = ""
     var isLoading = true
-    var routeLease: OChatNewSessionRouteLease?
+    var routeLease: AurotroneChatNewSessionRouteLease?
     var errorText: String?
     private var generation = 0
 
-    var selectedAgent: OChatAgentChoice? {
+    var selectedAgent: AurotroneChatAgentChoice? {
         self.agents.first { $0.id == self.selectedAgentID }
     }
 
     func load(
         selectedAgentID: String?,
-        acquireRoute: () async throws -> OChatNewSessionRouteLease) async
+        acquireRoute: () async throws -> AurotroneChatNewSessionRouteLease) async
     {
         self.generation &+= 1
         let generation = self.generation
@@ -603,7 +603,7 @@ final class ChatNewSessionAgentOptions {
 
 @MainActor
 struct ChatNewSessionOptionsPopover: View {
-    @Bindable var viewModel: OChatViewModel
+    @Bindable var viewModel: AurotroneChatViewModel
     let onComplete: () -> Void
 
     @State private var agentOptions = ChatNewSessionAgentOptions()
@@ -611,7 +611,7 @@ struct ChatNewSessionOptionsPopover: View {
     @State private var baseRef = ""
     @State private var isCreating = false
 
-    init(viewModel: OChatViewModel, onComplete: @escaping () -> Void) {
+    init(viewModel: AurotroneChatViewModel, onComplete: @escaping () -> Void) {
         self.viewModel = viewModel
         self.onComplete = onComplete
     }
@@ -625,21 +625,21 @@ struct ChatNewSessionOptionsPopover: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
             Text("New Thread")
-                .font(OChatTypography.headline)
+                .font(AurotroneChatTypography.headline)
 
             VStack(alignment: .leading, spacing: 8) {
                 Text("Agent")
-                    .font(OChatTypography.captionSemiBold)
+                    .font(AurotroneChatTypography.captionSemiBold)
                     .foregroundStyle(.secondary)
                 Picker(selection: self.$agentOptions.selectedAgentID) {
                     ForEach(self.agentOptions.agents) { agent in
                         Text(verbatim: agent.displayName)
-                            .font(OChatTypography.formControl)
+                            .font(AurotroneChatTypography.formControl)
                             .tag(agent.id)
                     }
                 } label: {
                     Text("Agent")
-                        .font(OChatTypography.formControl)
+                        .font(AurotroneChatTypography.formControl)
                 }
                 .labelsHidden()
                 .pickerStyle(.menu)
@@ -651,31 +651,31 @@ struct ChatNewSessionOptionsPopover: View {
             VStack(alignment: .leading, spacing: 12) {
                 Toggle(isOn: self.$usesWorktree) {
                     Text("Separate working copy")
-                        .font(OChatTypography.formControl.weight(.medium))
+                        .font(AurotroneChatTypography.formControl.weight(.medium))
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .toggleStyle(.switch)
                 #if os(iOS)
-                .tint(OChatTheme.switchOn)
+                .tint(AurotroneChatTheme.switchOn)
                 #endif
                 .disabled(self.agentOptions.isLoading || self.isCreating || self.agentOptions.selectedAgent?
                     .workspaceGit == false)
                 Text(self.agentOptions.selectedAgent?.workspaceGit == false
                     ? "This agent needs a Git repository to use a worktree."
                     : "Keep code changes isolated in a Git worktree.")
-                    .font(OChatTypography.caption)
+                    .font(AurotroneChatTypography.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(nil)
                     .fixedSize(horizontal: false, vertical: true)
                 if self.usesWorktree {
                     TextField(
                         text: self.$baseRef,
-                        prompt: Text("Repository default").font(OChatTypography.formControl))
+                        prompt: Text("Repository default").font(AurotroneChatTypography.formControl))
                     {
                         Text("Base branch or commit")
-                            .font(OChatTypography.formControl)
+                            .font(AurotroneChatTypography.formControl)
                     }
-                    .font(OChatTypography.formControl)
+                    .font(AurotroneChatTypography.formControl)
                     .textFieldStyle(.roundedBorder)
                     .disabled(self.isCreating)
                     .help("Leave empty to use the repository's default base.")
@@ -686,8 +686,8 @@ struct ChatNewSessionOptionsPopover: View {
 
             if let errorText = self.agentOptions.errorText {
                 Label(errorText, systemImage: "exclamationmark.circle")
-                    .font(OChatTypography.caption)
-                    .foregroundStyle(OChatTheme.danger)
+                    .font(AurotroneChatTypography.caption)
+                    .foregroundStyle(AurotroneChatTheme.danger)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
@@ -700,25 +700,25 @@ struct ChatNewSessionOptionsPopover: View {
                     Button {
                         Task { await self.loadOptions() }
                     } label: {
-                        Text("Retry").font(OChatTypography.formControl)
+                        Text("Retry").font(AurotroneChatTypography.formControl)
                     }
                     .disabled(self.agentOptions.isLoading)
                 }
                 Spacer()
                 Button(action: self.onComplete) {
-                    Text("Cancel").font(OChatTypography.formControl)
+                    Text("Cancel").font(AurotroneChatTypography.formControl)
                 }
                 .keyboardShortcut(.cancelAction)
                 .disabled(self.isCreating)
                 Button(action: self.createThread) {
-                    Text("Create Thread").font(OChatTypography.formControl.weight(.medium))
+                    Text("Create Thread").font(AurotroneChatTypography.formControl.weight(.medium))
                 }
                 #if os(iOS)
                 .buttonStyle(.bordered)
                     .tint(.primary)
                 #else
                     .buttonStyle(.borderedProminent)
-                    .tint(OChatTheme.accent)
+                    .tint(AurotroneChatTheme.accent)
                 #endif
                 .keyboardShortcut(.defaultAction)
                 .disabled(

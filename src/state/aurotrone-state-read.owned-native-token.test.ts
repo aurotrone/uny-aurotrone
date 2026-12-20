@@ -6,24 +6,24 @@ import { afterEach, expect, it, vi } from "vitest";
 import { openNodeSqliteDatabase, requireNodeSqlite } from "../infra/node-sqlite.js";
 import { cleanupSnapshotOperations } from "../infra/sqlite-readonly-location-cleanup.js";
 import { restoreMocksAndEnvs } from "../test-utils/mock-cleanup.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { recordBackupRunInDatabase } from "./backup-run-records.kernel.js";
 import {
-  executeExistingOStateRead,
+  executeExistingAurotroneStateRead,
   withArtifactPreservingStateReads,
-} from "./o-state-db-readonly.js";
+} from "./aurotrone-state-db-readonly.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "./o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "./aurotrone-state-db.js";
 
 afterEach(restoreMocksAndEnvs);
 
 it("moves owned-native artifact token SQL off the caller while retaining its source", async () => {
-  await withOTestState({ label: "owned-native-token" }, async (state) => {
+  await withAurotroneTestState({ label: "owned-native-token" }, async (state) => {
     vi.stubEnv("XDG_CACHE_HOME", state.path("cache"));
-    const database = openOStateDatabase({ env: state.env });
+    const database = openAurotroneStateDatabase({ env: state.env });
     const record = {
       id: "owned-native-token",
       createdAt: 1,
@@ -31,7 +31,7 @@ it("moves owned-native artifact token SQL off the caller while retaining its sou
       status: "ok",
       kind: "archive",
     } as const;
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       ({ db }) =>
         recordBackupRunInDatabase(db, {
           id: record.id,
@@ -92,7 +92,7 @@ it("moves owned-native artifact token SQL off the caller while retaining its sou
 
       expect(
         await withArtifactPreservingStateReads(() =>
-          executeExistingOStateRead({ env: state.env }, { type: "backup.runs" }),
+          executeExistingAurotroneStateRead({ env: state.env }, { type: "backup.runs" }),
         ),
       ).toEqual({ ok: true, type: "backup.runs", sourceAdmitted: true, runs: [record] });
       expect(backup).toHaveBeenCalledOnce();
@@ -110,7 +110,7 @@ it("moves owned-native artifact token SQL off the caller while retaining its sou
       expect(tokenSql).toEqual([]);
     } finally {
       vi.restoreAllMocks();
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       await cleanupSnapshotOperations();
     }
   });

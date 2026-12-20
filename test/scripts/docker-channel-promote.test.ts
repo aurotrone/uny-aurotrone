@@ -6,7 +6,7 @@ import {
   promoteDockerChannel,
 } from "../../scripts/docker-channel-promote.mjs";
 
-const images = ["ghcr.io/o/o", "docker.io/o/o"];
+const images = ["ghcr.io/aurotrone/aurotrone", "docker.io/aurotrone/aurotrone"];
 const digest = `sha256:${"1".repeat(64)}`;
 const changedDigest = `sha256:${"2".repeat(64)}`;
 
@@ -183,9 +183,9 @@ describe("Docker channel promotion", () => {
       expect(docker.mock.calls.some(([, args]) => args[2] === "create")).toBe(true);
     } else {
       expect(() => runPromotion(docker, {}, { imageTagSuffix: "-r20260820" })).toThrow(
-        "Refusing to move ghcr.io/o/o:extended-stable backward from 2026.6.34 to 2026.6.33",
+        "Refusing to move ghcr.io/aurotrone/aurotrone:extended-stable backward from 2026.6.34 to 2026.6.33",
       );
-      expect(docker.mock.calls[0]?.[1]).toContain("ghcr.io/o/o:2026.6.33-r20260820");
+      expect(docker.mock.calls[0]?.[1]).toContain("ghcr.io/aurotrone/aurotrone:2026.6.33-r20260820");
       expectNoWrites(docker);
     }
   });
@@ -236,10 +236,10 @@ describe("Docker channel promotion", () => {
       },
     });
 
-    expect(verifiedRefs).toEqual(Array(3).fill(`ghcr.io/o/o@${digest}`));
+    expect(verifiedRefs).toEqual(Array(3).fill(`ghcr.io/aurotrone/aurotrone@${digest}`));
     expect(
       docker.mock.calls.filter(([, args]) => args[2] === "create").map(([, args]) => args.at(-1)),
-    ).toEqual(Array(3).fill(`ghcr.io/o/o@${digest}`));
+    ).toEqual(Array(3).fill(`ghcr.io/aurotrone/aurotrone@${digest}`));
   });
 
   it("rejects a custom-build source label at the requested-release comparison", () => {
@@ -247,7 +247,7 @@ describe("Docker channel promotion", () => {
     const docker = createDockerMock({ candidateVersion });
 
     expect(() => runPromotion(docker)).toThrow(
-      `ghcr.io/o/o@${digest} reports version ${candidateVersion}, expected 2026.6.33`,
+      `ghcr.io/aurotrone/aurotrone@${digest} reports version ${candidateVersion}, expected 2026.6.33`,
     );
     expectNoWrites(docker);
   });

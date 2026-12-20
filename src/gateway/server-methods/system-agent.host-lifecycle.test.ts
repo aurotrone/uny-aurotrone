@@ -66,7 +66,7 @@ it.for([
     const preparationGate = createEnteredGate();
     const auditGate = createEnteredGate();
     const delegation = { agentId: "main", sessionKey: "agent:main:main" };
-    const stateDir = systemAgentTempDirs.make("o-delegated-gateway-lifecycle-");
+    const stateDir = systemAgentTempDirs.make("aurotrone-delegated-gateway-lifecycle-");
     vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
     vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(stateDir, "aurotrone.json"));
     fs.writeFileSync(path.join(stateDir, "aurotrone.json"), JSON.stringify(verifiedConfig));
@@ -146,7 +146,7 @@ it.for([
     const authority = claimAgentRunDelegatedAuthority(operationalRunInstance);
     const controller = new AbortController();
     const broadcast = vi.fn((event: string) => {
-      if (event === "o.approval.requested") {
+      if (event === "aurotrone.approval.requested") {
         approvalRequested.resolve();
       }
     });
@@ -182,7 +182,7 @@ it.for([
     const appendHistory = transcriptStoreMocks.appendTurn;
     const pendingChat = withGatewayToolCallerIdentity(identity, () =>
       handleGatewayRequest({
-        req: gatewayRequest("delegated-gateway-lifecycle", "o.chat", {
+        req: gatewayRequest("delegated-gateway-lifecycle", "aurotrone.chat", {
           sessionId: "delegate-1",
           message: `${action} Gateway.`,
           context: { page: "channels" },
@@ -199,7 +199,7 @@ it.for([
         } as GatewayClient,
         isWebchatConnect: () => false,
         context,
-        extraHandlers: { "o.chat": systemAgentHandlers["o.chat"]! },
+        extraHandlers: { "aurotrone.chat": systemAgentHandlers["aurotrone.chat"]! },
       }),
     );
     const beforeReply = (gate: Promise<unknown>, stage: string) =>
@@ -240,7 +240,7 @@ it.for([
         });
         expect(snapshot?.decision).toBeUndefined();
         expect(broadcast).toHaveBeenCalledWith(
-          "o.approval.requested",
+          "aurotrone.approval.requested",
           expect.objectContaining({ id: proposalId }),
           { dropIfSlow: true },
         );

@@ -1,4 +1,4 @@
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import {
   findLiveRegistryWorktreeByOwnerInDatabase,
   getRegistryWorktreeInDatabase,
@@ -11,7 +11,7 @@ export function getRegistryWorktree(
   env: NodeJS.ProcessEnv,
   id: string,
 ): ManagedWorktreeRecord | undefined {
-  return getRegistryWorktreeInDatabase(openOStateDatabase({ env }).db, id);
+  return getRegistryWorktreeInDatabase(openAurotroneStateDatabase({ env }).db, id);
 }
 
 export function findLiveRegistryWorktreeByOwner(
@@ -20,7 +20,7 @@ export function findLiveRegistryWorktreeByOwner(
   ownerId: string,
 ): ManagedWorktreeRecord | undefined {
   return findLiveRegistryWorktreeByOwnerInDatabase(
-    openOStateDatabase({ env }).db,
+    openAurotroneStateDatabase({ env }).db,
     ownerKind,
     ownerId,
   );
@@ -32,10 +32,10 @@ export function findLiveRegistryWorktreeByPath(
 ): ManagedWorktreeRecord | undefined {
   return worktreeReadOperations["worktrees.findLiveByPath"](
     { path: worktreePath },
-    openOStateDatabase({ env }).db,
+    openAurotroneStateDatabase({ env }).db,
   ).value;
 }
 
 export function listRegistryWorktrees(env: NodeJS.ProcessEnv): ManagedWorktreeRecord[] {
-  return listRegistryWorktreesInDatabase(openOStateDatabase({ env }).db);
+  return listRegistryWorktreesInDatabase(openAurotroneStateDatabase({ env }).db);
 }

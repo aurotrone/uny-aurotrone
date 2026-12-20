@@ -1,7 +1,7 @@
-import OKit
+import AurotroneKit
 
-public enum OChatEventText {
-    public static func assistantText(from event: OChatEventPayload) -> String? {
+public enum AurotroneChatEventText {
+    public static func assistantText(from event: AurotroneChatEventPayload) -> String? {
         self.assistantText(fromMessage: event.message)
     }
 

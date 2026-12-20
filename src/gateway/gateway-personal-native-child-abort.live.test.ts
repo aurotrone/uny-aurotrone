@@ -6,7 +6,7 @@ import net from "node:net";
 import path from "node:path";
 import { createServer } from "node:tls";
 import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { bundledPluginFileAt } from "o/plugin-sdk/test-fixtures";
+import { bundledPluginFileAt } from "aurotrone/plugin-sdk/test-fixtures";
 import { describe, expect, it } from "vitest";
 import type { NativeSubagentsSnapshot } from "../../packages/gateway-protocol/src/index.js";
 import type { ModelsListResult } from "../../packages/gateway-protocol/src/schema/model-catalog.js";
@@ -25,7 +25,7 @@ import { TEST_TLS_CERT_PEM, TEST_TLS_KEY_PEM } from "../../test/helpers/tls-fixt
 import { resolveAgentDir } from "../agents/agent-scope-config.js";
 import { isLiveTestEnabled } from "../agents/live-test-helpers.js";
 import { normalizeThinkLevel } from "../auto-reply/thinking.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { loadOrCreateDeviceIdentity } from "../infra/device-identity.js";
 import { isTruthyEnvValue } from "../infra/env.js";
 import { acquireTestPortBlock } from "../test-utils/port-claims.js";
@@ -127,7 +127,7 @@ describeLive("gateway live (personal native descendant Stop)", () => {
         const workspace = instance.state.workspaceDir;
         await createCodexHarnessWorkspace(workspace);
         const scopes: OperatorScope[] = ["operator.read", "operator.write"];
-        const config: OConfig = {
+        const config: AurotroneConfig = {
           gateway: {
             mode: "local",
             port: instance.port,

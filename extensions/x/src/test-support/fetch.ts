@@ -1,4 +1,4 @@
-import * as ssrf from "o/plugin-sdk/ssrf-runtime";
+import * as ssrf from "aurotrone/plugin-sdk/ssrf-runtime";
 import { afterAll, beforeEach, vi } from "vitest";
 
 export type XFetch = (input: string, init?: RequestInit) => Promise<Response>;
@@ -9,8 +9,8 @@ const fetchWithSsrFGuard = ssrf.fetchWithSsrFGuard;
 beforeEach(async () => {
   network.clear();
   const [ssrfRuntime, runtimeFetch] = await Promise.all([
-    import("o/plugin-sdk/ssrf-runtime"),
-    import("o/plugin-sdk/runtime-fetch"),
+    import("aurotrone/plugin-sdk/ssrf-runtime"),
+    import("aurotrone/plugin-sdk/runtime-fetch"),
   ]);
   vi.spyOn(ssrfRuntime, "fetchWithSsrFGuard").mockImplementation((params) =>
     fetchWithSsrFGuard({ ...params, fetchImpl: vi.fn(params.fetchImpl) }),

@@ -12,7 +12,7 @@ import {
   waitForDiagnosticEventsDrained,
 } from "../infra/diagnostic-events.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { prepareGatewayRecipientProfile } from "./expected-profile.js";
 import { listSessions, requestContext } from "./server-methods/sessions-read-cache.test-support.js";
 import { retainSessionListForegroundWork } from "./session-projection-work.js";
@@ -23,7 +23,7 @@ import type { SessionsListResult } from "./session-utils.types.js";
 afterEach(() => vi.restoreAllMocks());
 
 it("retains 25 readers' ten Team-scale queries and reports bounded reference cost", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const now = 1_800_000_000_000;
     vi.spyOn(Date, "now").mockReturnValue(now);
     const fixture = createControlUiTeamScaleFixture({ now });

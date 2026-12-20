@@ -17,7 +17,7 @@ import {
 } from "../../../test/helpers/promise.js";
 import { requireAcpRuntimeBackend } from "../../acp/runtime/registry.js";
 import type { ModelCompatConfig } from "../../config/types.models.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { projectInFlightRunSnapshot } from "../../gateway/chat-inflight-snapshot.js";
 import { createAgentEventTestHarness } from "../../gateway/server-chat.agent-events.test-harness.js";
 import { subscribeAgentEvents } from "../../gateway/server-chat.agent-events.test-helpers.js";
@@ -32,9 +32,9 @@ import {
   readSessionTranscriptRunId,
 } from "../../sessions/transcript-events.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { projectAgentRunAttemptTerminal } from "../agent-run-terminal-outcome.js";
 import {
   abortEmbeddedAgentRun,
@@ -64,12 +64,12 @@ afterAll(async () => {
 
 async function withNativeAttempt(
   body: (fixture: {
-    state: OTestState;
-    config: OConfig;
+    state: AurotroneTestState;
+    config: AurotroneConfig;
     native: Awaited<ReturnType<typeof registerNative>>;
     attempt: Awaited<ReturnType<typeof attemptFor>>;
   }) => Promise<void>,
-  overrides: OConfig,
+  overrides: AurotroneConfig,
   peer: Parameters<typeof registerNative>[3] = {},
   agent = "opencode",
 ) {
@@ -79,7 +79,7 @@ async function withNativeAttempt(
     // registers the real ACPX facade; unrelated checkout plugins are not peer fixtures.
     ...(agent === "vibe" ? { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } : {}),
   };
-  const work = withOTestState({ label: "acp-native-execution", env }, async (state) => {
+  const work = withAurotroneTestState({ label: "acp-native-execution", env }, async (state) => {
     const config = {
       ...overrides,
       session: { store: path.join(state.sessionsDir(), "sessions.json") },
@@ -144,7 +144,7 @@ it.each([
       },
     },
   ],
-] satisfies Array<[string, string, string, OConfig]>)(
+] satisfies Array<[string, string, string, AurotroneConfig]>)(
   "rejects %s's restricted native capabilities before effects",
   async (agent, label, tool, config) => {
     await withNativeAttempt(
@@ -185,8 +185,8 @@ it.each([
     "ask_user",
     "automations",
     "image_generate",
-  ].map((tool): [string, OConfig] => [`a deny of ${tool}`, { tools: { deny: [tool] } }]),
-] satisfies Array<[string, OConfig]>)(
+  ].map((tool): [string, AurotroneConfig] => [`a deny of ${tool}`, { tools: { deny: [tool] } }]),
+] satisfies Array<[string, AurotroneConfig]>)(
   "admits Antigravity under %s only in a contained session",
   async (_label, config) => {
     await withNativeAttempt(
@@ -214,7 +214,7 @@ it.each([
   ["grok-build", { tools: { profile: "coding", alsoAllow: ["pdf"] } }],
   ["qoder", { tools: { profile: "full" } }],
   ["antigravity", { tools: { profile: "full" } }],
-] satisfies Array<[string, OConfig]>)(
+] satisfies Array<[string, AurotroneConfig]>)(
   "admits %s's allowed native capabilities and commits its transcript",
   async (agent, config) => {
     await withNativeAttempt(
@@ -315,7 +315,7 @@ it.each(
         });
         expect(attempt.input.agentId).toBe("main");
         expect(selected.modelProfile.resolved.profileId).toBe(
-          automatic ? "o/base" : "o/gpt-5",
+          automatic ? "aurotrone/base" : "aurotrone/gpt-5",
         );
         attempt.input.runtimePlan = buildAgentRuntimePlan({
           config,
@@ -402,7 +402,7 @@ it.each(
       },
       {
         agents: {
-          defaults: { modelProfile: "o/gpt-5" },
+          defaults: { modelProfile: "aurotrone/gpt-5" },
           entries: { main: { modelProfile: automatic ? "auto" : undefined } },
         },
         // Vibe is opt-in. Exercise the same Models setting as an enabled installation.
@@ -439,7 +439,7 @@ async function verifyRestoredFallback(compaction: "default" | "disabled") {
           previous,
         });
         expect(selected.modelProfile.resolved).toMatchObject({
-          profileId: "o/gpt-5",
+          profileId: "aurotrone/gpt-5",
           context: { providerId: provider, runtime: provider, wireModelId: modelId },
         });
         if (previous && previous.modelProfile.resolved.context.providerId !== provider) {
@@ -610,7 +610,7 @@ async function verifyRestoredFallback(compaction: "default" | "disabled") {
     {
       agents: {
         defaults: {
-          modelProfile: "o/gpt-5",
+          modelProfile: "aurotrone/gpt-5",
           ...(compaction === "disabled" ? { compaction: { enabled: false } } : {}),
         },
       },
@@ -635,7 +635,7 @@ it.each(["default", "disabled"] as const)(
 it("switches ACP profile guidance across automatic compaction, cold resume and warm reuse", async () => {
   await withNativeAttempt(
     async ({ state, config, native, attempt }) => {
-      const automatic: OConfig = {
+      const automatic: AurotroneConfig = {
         ...config,
         agents: { ...config.agents, entries: { main: { modelProfile: "auto" } } },
       };
@@ -664,13 +664,14 @@ it("switches ACP profile guidance across automatic compaction, cold resume and w
             previous,
           });
           expect(selected.modelProfile.resolved.profileId).toBe(
-            cfg === config ? "o/gpt-5" : "o/base",
+            cfg === config ? "aurotrone/gpt-5" : "aurotrone/base",
           );
           if (previous) {
             expect(previous === selected).toBe(index === 2);
           }
           previous = selected;
           const events: Array<string | { stream: string; data: Record<string, unknown> }> = [];
+          const executionPhases: string[] = [];
           const rule = `Caller rule ${index}`;
           const result = await runAgentHarnessAttempt({
             ...turn.input,
@@ -686,6 +687,9 @@ it("switches ACP profile guidance across automatic compaction, cold resume and w
               harnessRuntime: provider,
               preparedModelProfile: selected,
             }),
+            onExecutionPhase: ({ phase }) => {
+              executionPhases.push(phase);
+            },
             onExecutionStarted: () => {
               events.push("start");
             },
@@ -699,6 +703,11 @@ it("switches ACP profile guidance across automatic compaction, cold resume and w
             },
           });
           expect(result.terminal.kind).toBe("ok");
+          expect(executionPhases).toEqual([
+            "context_assembled",
+            "turn_accepted",
+            "assistant_output_started",
+          ]);
           const text = result.assistantTexts.join("");
           const key = result.assistantTranscriptIdempotencyKey;
           assert(key);
@@ -741,7 +750,7 @@ it("switches ACP profile guidance across automatic compaction, cold resume and w
         transcript.filter((row) => row.role === "assistant").map((row) => row.idempotencyKey),
       ).toEqual(transcriptKeys);
     },
-    { agents: { defaults: { modelProfile: "o/gpt-5" } }, tools: { profile: "full" } },
+    { agents: { defaults: { modelProfile: "aurotrone/gpt-5" } }, tools: { profile: "full" } },
     { agentArgs: { opencode: ["--offer-compact", "--forget-config-on-load"] } },
   );
 }, 60000);
@@ -938,8 +947,8 @@ it.for([
           const require = createRequire(
             new URL("../../../extensions/acpx/package.json", import.meta.url),
           );
-          const upstream: typeof import("@aurotrone/acpx-cli/runtime") = await import(
-            pathToFileURL(require.resolve("@aurotrone/acpx-cli/runtime")).href
+          const upstream: typeof import("acpx/runtime") = await import(
+            pathToFileURL(require.resolve("acpx/runtime")).href
           );
           const upstreamEntered = createDeferred();
           const method = operation === "model" ? "setModel" : "startTurn";

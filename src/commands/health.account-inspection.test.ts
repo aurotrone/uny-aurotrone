@@ -32,7 +32,7 @@ beforeAll(async () => {
 });
 
 beforeEach(() => {
-  sessionStorePath = path.join(tempDirs.make("o-health-inspection-"), "sessions.json");
+  sessionStorePath = path.join(tempDirs.make("aurotrone-health-inspection-"), "sessions.json");
   plugins = [];
   health.setActiveDegradedPlugins([]);
   health.setActivePluginRegistry(health.createTestRegistry([]));

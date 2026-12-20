@@ -46,7 +46,7 @@ const usePlugins = (...plugins: ReturnType<typeof writePlugin>[]) =>
   mocks.metadata.mockReturnValue({ plugins });
 
 function writePlugin(params: { pluginId?: string; channelId?: string; directory?: string } = {}) {
-  const rootDir = makeTrackedTempDir("o-channel-secret-contract", tempDirs);
+  const rootDir = makeTrackedTempDir("aurotrone-channel-secret-contract", tempDirs);
   const contractDir = path.join(rootDir, params.directory ?? "");
   fs.mkdirSync(contractDir, { recursive: true });
   fs.writeFileSync(
@@ -96,7 +96,7 @@ describe("external channel secret contract api", () => {
     "loads hardlinked external channel contracts when the plugin hardlink policy allows them",
     () => {
       const record = writePlugin();
-      const outsideDir = makeTrackedTempDir("o-hardlink-outside", tempDirs);
+      const outsideDir = makeTrackedTempDir("aurotrone-hardlink-outside", tempDirs);
       fs.linkSync(
         path.join(record.rootDir, "secret-contract-api.cjs"),
         path.join(outsideDir, "secret-contract-api.cjs"),

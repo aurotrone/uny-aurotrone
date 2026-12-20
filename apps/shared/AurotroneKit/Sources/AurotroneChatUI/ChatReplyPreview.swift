@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct ChatReplyPreview: View {
-    let target: OChatReplyTarget
+    let target: AurotroneChatReplyTarget
     let onCancel: () -> Void
 
     var body: some View {
@@ -10,29 +10,29 @@ struct ChatReplyPreview: View {
             Image(systemName: "message")
                 .foregroundStyle(.secondary)
             Text(String(format: String(localized: "Replying to %@"), self.target.senderLabel))
-                .font(OChatTypography.captionSemiBold)
+                .font(AurotroneChatTypography.captionSemiBold)
                 .lineLimit(1)
             Text(preview.text + (preview.isTruncated ? "..." : ""))
-                .font(OChatTypography.caption)
+                .font(AurotroneChatTypography.caption)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
             Spacer(minLength: 4)
             Button(action: self.onCancel) {
                 Image(systemName: "xmark")
-                    .font(OChatTypography.captionSemiBold)
+                    .font(AurotroneChatTypography.captionSemiBold)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(String(localized: "Cancel reply"))
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
-        .background(OChatTheme.accent.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
+        .background(AurotroneChatTheme.accent.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
     }
 }
 
 /// The message you are replying to, as a pill above the composer: "↩ Replying to obviyus ✕". The ✕ cancels.
 struct ChatReplyPill: View {
-    let viewModel: OChatViewModel
+    let viewModel: AurotroneChatViewModel
 
     var body: some View {
         #if os(iOS)
@@ -55,12 +55,12 @@ struct ChatReplyPill: View {
                         .foregroundStyle(.secondary)
                         .accessibilityHidden(true)
                     Text(String(format: String(localized: "Replying to %@"), target.senderLabel))
-                        .font(OChatTypography.footnoteSemiBold)
+                        .font(AurotroneChatTypography.footnoteSemiBold)
                         .lineLimit(1)
                         .truncationMode(.tail)
                     if target.isExcerpt {
                         Text(verbatim: ChatReplyQuote.previewText(target.text).text)
-                            .font(OChatTypography.footnote)
+                            .font(AurotroneChatTypography.footnote)
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                     }
@@ -87,10 +87,10 @@ struct ChatReplyPill: View {
         }
     }
 
-    /// Screenshots start replying to a loaded message: `--o-reply-to <transcript message ID>`.
+    /// Screenshots start replying to a loaded message: `--aurotrone-reply-to <transcript message ID>`.
     private func openScreenshotReply() {
         let arguments = ProcessInfo.processInfo.arguments
-        guard self.viewModel.replyTarget == nil, let flag = arguments.firstIndex(of: "--o-reply-to"),
+        guard self.viewModel.replyTarget == nil, let flag = arguments.firstIndex(of: "--aurotrone-reply-to"),
               flag + 1 < arguments.count,
               let message = self.viewModel.messages.first(where: { $0.transcriptMessageID == arguments[flag + 1] })
         else { return }

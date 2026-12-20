@@ -1,5 +1,5 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { OpenAsyncKeyedStoreOptions } from "o/plugin-sdk/plugin-state-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { OpenAsyncKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { pollVote } from "./test-support/approval.js";
 import { loadFreshIMessageReplyCacheForTest } from "./test-support/runtime.js";
@@ -32,7 +32,7 @@ async function loadTargets(preservePersistentState = false) {
 const gatewayMocks = vi.hoisted(() => ({ resolve: vi.fn() }));
 
 // mock-isolation: exercise approval handling without a live gateway.
-vi.mock("o/plugin-sdk/approval-gateway-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/approval-gateway-runtime", () => ({
   resolveApprovalOverGateway: gatewayMocks.resolve,
 }));
 function requireState() {

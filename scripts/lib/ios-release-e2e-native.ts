@@ -7,7 +7,7 @@ import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import type { DevicePairSetupCodeResult } from "../../packages/gateway-protocol/src/schema/devices.js";
 import { stripInboundMetadata } from "../../src/auto-reply/reply/strip-inbound-meta.js";
 import { isGatewayTransportError } from "../../src/gateway/transport-error.js";
-import type { OTestInstance } from "../../test/helpers/o-test-instance.js";
+import type { AurotroneTestInstance } from "../../test/helpers/aurotrone-test-instance.js";
 import { applyMockOpenAiModelConfig } from "../e2e/lib/fixtures/mock-openai-config.mjs";
 import { readMockUserText } from "../e2e/lib/mock-inference-facts.js";
 import {
@@ -355,7 +355,7 @@ export async function createNativeDependencies(options: {
     deviceType: DEVICE_TYPE,
     simslim: binary ? "0.11.0" : null,
   });
-  const root = await mkdtemp(path.join(os.tmpdir(), "o-ios-release-e2e-"));
+  const root = await mkdtemp(path.join(os.tmpdir(), "aurotrone-ios-release-e2e-"));
   let disposeGateway: (() => Promise<void>) | undefined;
   const cleanup = async () => {
     await disposeGateway?.();
@@ -368,8 +368,8 @@ export async function createNativeDependencies(options: {
     const gatewayTools = options.capabilitySuite
       ? undefined
       : {
-          createOTestInstance: (await import("../../test/helpers/o-test-instance.js"))
-            .createOTestInstance,
+          createAurotroneTestInstance: (await import("../../test/helpers/aurotrone-test-instance.js"))
+            .createAurotroneTestInstance,
           callGateway: (await import("../../src/gateway/call.js")).callGateway,
         };
     let gateway: Awaited<ReturnType<typeof prepareIOSReleaseGateway>> | undefined;
@@ -403,10 +403,10 @@ export async function createNativeDependencies(options: {
       options.proof.gatewayInstallMs = performance.now() - installStarted;
       const installedGateway = gateway;
       await phase("gateway-preflight", async () => {
-        let preflight: OTestInstance | undefined;
+        let preflight: AurotroneTestInstance | undefined;
         let failure: OperationError | undefined;
         try {
-          preflight = await gatewayTools.createOTestInstance({
+          preflight = await gatewayTools.createAurotroneTestInstance({
             name: "ios-release-e2e-preflight",
             cwd: installedGateway.cwd,
             entrypoint: installedGateway.entrypoint,
@@ -449,9 +449,9 @@ export async function createNativeDependencies(options: {
     const nativeStarted = performance.now();
     const buildArgs = [
       "-project",
-      "apps/ios/O.xcodeproj",
+      "apps/ios/Aurotrone.xcodeproj",
       "-scheme",
-      "OUITests",
+      "AurotroneUITests",
       "-configuration",
       "Debug",
       "-showBuildTimingSummary",
@@ -549,7 +549,7 @@ export async function createNativeDependencies(options: {
           const fixtures = (options.proof.fixtures ??= []) as Record<string, unknown>[];
           fixtures.push(fixtureEvidence);
           let udid: string | undefined;
-          let instance: OTestInstance | undefined;
+          let instance: AurotroneTestInstance | undefined;
           let setupCode = "";
           let mockHealthUrl = "";
           let setupId: string | undefined;
@@ -678,7 +678,7 @@ export async function createNativeDependencies(options: {
                 udid = await command("simulator-create", "xcrun", [
                   "simctl",
                   "create",
-                  `o-ios-e2e-${index}`,
+                  `aurotrone-ios-e2e-${index}`,
                   DEVICE_TYPE,
                   runtime.identifier,
                 ]);
@@ -817,7 +817,7 @@ export async function createNativeDependencies(options: {
                 throw new OperationError("gateway-install", "not-found");
               }
               const installedGateway = gateway;
-              const { createOTestInstance, callGateway } = gatewayTools;
+              const { createAurotroneTestInstance, callGateway } = gatewayTools;
               const config = { gateway: { controlUi: { enabled: false } } };
               applyMockOpenAiModelConfig(config, {
                 mockPort: port,
@@ -825,7 +825,7 @@ export async function createNativeDependencies(options: {
                 utilityModelRef: "openai/ios-e2e-utility",
               });
               try {
-                instance = await createOTestInstance({
+                instance = await createAurotroneTestInstance({
                   name: `ios-release-e2e-${index}`,
                   cwd: installedGateway.cwd,
                   entrypoint: installedGateway.entrypoint,
@@ -1158,7 +1158,7 @@ export async function createNativeDependencies(options: {
                                     "-",
                                     path.join(
                                       derivedDataPath,
-                                      "Build/Products/Debug-iphonesimulator/O.app/Info.plist",
+                                      "Build/Products/Debug-iphonesimulator/Aurotrone.app/Info.plist",
                                     ),
                                   ],
                                   { timeoutMs: 5_000 },
@@ -1170,7 +1170,7 @@ export async function createNativeDependencies(options: {
                                   { timeoutMs: 5_000 },
                                 );
                                 return readFile(
-                                  path.join(container, "Library/Caches/o-gateway.log"),
+                                  path.join(container, "Library/Caches/aurotrone-gateway.log"),
                                   "utf8",
                                 );
                               })(),

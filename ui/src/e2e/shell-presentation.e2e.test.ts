@@ -28,7 +28,7 @@ suite.define(() =>
           await page.goto(`${suite.server.baseUrl}new`);
           await waitForControlUiRoute(page, { routeId: "new-session" });
           const shell = page.locator(".shell");
-          const sidebar = page.locator("o-app-sidebar");
+          const sidebar = page.locator("aurotrone-app-sidebar");
           expect(await sidebar.count()).toBe(1);
           const sidebarNode = await sidebar.elementHandle();
           if (!sidebarNode) {
@@ -38,7 +38,7 @@ suite.define(() =>
             expect(await sidebar.count()).toBe(1);
             expect(
               await page.evaluate(
-                (original) => document.querySelector("o-app-sidebar") === original,
+                (original) => document.querySelector("aurotrone-app-sidebar") === original,
                 sidebarNode,
               ),
             ).toBe(true);
@@ -47,7 +47,7 @@ suite.define(() =>
             width < 900
               ? navigationDrawerToggle(page)
               : page
-                  .locator("o-app-sidebar")
+                  .locator("aurotrone-app-sidebar")
                   .getByRole("button", { name: "Collapse sidebar", exact: true });
           await navigationToggle.click();
           const collapsedClass = width < 900 ? "shell--nav-drawer-open" : "shell--nav-collapsed";
@@ -61,7 +61,7 @@ suite.define(() =>
           await expect.poll(() => shell.getAttribute("class")).not.toContain(collapsedClass);
           await assertSidebarIdentity();
 
-          await page.evaluate(() => window.oControlUi?.navigate("chat"));
+          await page.evaluate(() => window.aurotroneControlUi?.navigate("chat"));
           await waitForControlUiRoute(page, { routeId: "chat" });
           const composer = page.locator(".agent-chat__composer-combobox textarea");
           const draft = "Keep this synthetic draft through connection recovery.";
@@ -74,11 +74,11 @@ suite.define(() =>
           await gateway.setOnline(true);
           await gateway.waitForRequest("connect", { after: connectCount });
           await page.waitForFunction(
-            () => window.oControlUi?.snapshot().gatewayPhase === "reconnecting",
+            () => window.aurotroneControlUi?.snapshot().gatewayPhase === "reconnecting",
           );
           await gateway.resolveDeferred("connect");
           await page.waitForFunction(() => {
-            const state = window.oControlUi?.snapshot();
+            const state = window.aurotroneControlUi?.snapshot();
             return state?.gatewayPhase === "connected" && state.ready;
           });
           expect(await composer.inputValue()).toBe(draft);

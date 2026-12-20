@@ -1,5 +1,5 @@
 import Foundation
-import ODiscovery
+import AurotroneDiscovery
 import Testing
 @testable import Aurotrone
 
@@ -22,7 +22,7 @@ struct GatewayDiscoveryHelpersTests {
             sshPort: sshPort,
             gatewayPort: gatewayPort,
             gatewayTls: gatewayTls,
-            cliPath: "/tmp/o",
+            cliPath: "/tmp/aurotrone",
             stableID: UUID().uuidString,
             debugID: UUID().uuidString,
             isLocal: false)

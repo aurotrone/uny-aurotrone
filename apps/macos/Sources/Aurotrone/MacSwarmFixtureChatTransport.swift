@@ -1,13 +1,13 @@
 #if DEBUG
 import Foundation
-import OChatUI
-import OProtocol
+import AurotroneChatUI
+import AurotroneProtocol
 
-struct MacSwarmFixtureChatTransport: OChatTransport {
+struct MacSwarmFixtureChatTransport: AurotroneChatTransport {
     let sessionKey = "agent:main:swarm-fixture"
 
-    func requestHistory(sessionKey: String) async throws -> OChatHistoryPayload {
-        OChatHistoryPayload(
+    func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
+        AurotroneChatHistoryPayload(
             sessionKey: sessionKey,
             sessionId: "mac-swarm-fixture",
             messages: [
@@ -20,8 +20,8 @@ struct MacSwarmFixtureChatTransport: OChatTransport {
             thinkingLevel: "medium")
     }
 
-    func listModels(agentID _: String?) async throws -> [OChatModelChoice] {
-        [OChatModelChoice(
+    func listModels(agentID _: String?) async throws -> [AurotroneChatModelChoice] {
+        [AurotroneChatModelChoice(
             modelID: "gpt-6-astra",
             name: "GPT-6 Astra",
             provider: "openai",
@@ -37,23 +37,23 @@ struct MacSwarmFixtureChatTransport: OChatTransport {
         message _: String,
         thinking _: String,
         idempotencyKey: String,
-        attachments _: [OChatAttachmentPayload]) async throws -> OChatSendResponse
+        attachments _: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
     {
         try JSONDecoder().decode(
-            OChatSendResponse.self,
+            AurotroneChatSendResponse.self,
             from: Data("{\"runId\":\"\(idempotencyKey)\",\"status\":\"ok\"}".utf8))
     }
 
     func listSessions(
         limit _: Int?,
         search _: String?,
-        archived _: Bool) async throws -> OChatSessionsListResponse
+        archived _: Bool) async throws -> AurotroneChatSessionsListResponse
     {
-        OChatSessionsListResponse(
+        AurotroneChatSessionsListResponse(
             ts: 1,
             path: nil,
             count: 1,
-            defaults: OChatSessionsDefaults(
+            defaults: AurotroneChatSessionsDefaults(
                 modelProvider: "openai",
                 model: "gpt-6-astra",
                 contextTokens: 400_000,
@@ -65,9 +65,9 @@ struct MacSwarmFixtureChatTransport: OChatTransport {
                 groupID: nil)])
     }
 
-    func listChildSessions(parentKey: String) async throws -> OChatChildSessionsResult {
+    func listChildSessions(parentKey: String) async throws -> AurotroneChatChildSessionsResult {
         let groupID = "swarm:\(parentKey):research"
-        return OChatChildSessionsResult(rows: [
+        return AurotroneChatChildSessionsResult(rows: [
             self.session(
                 key: "polling",
                 label: "National polling",
@@ -101,7 +101,7 @@ struct MacSwarmFixtureChatTransport: OChatTransport {
         true
     }
 
-    func events() -> AsyncStream<OChatTransportEvent> {
+    func events() -> AsyncStream<AurotroneChatTransportEvent> {
         AsyncStream { continuation in continuation.finish() }
     }
 
@@ -113,9 +113,9 @@ struct MacSwarmFixtureChatTransport: OChatTransport {
         status: String?,
         groupID: String?,
         parentKey: String? = nil,
-        queued: Bool = false) -> OChatSessionEntry
+        queued: Bool = false) -> AurotroneChatSessionEntry
     {
-        OChatSessionEntry(
+        AurotroneChatSessionEntry(
             key: key,
             kind: "direct",
             displayName: label,

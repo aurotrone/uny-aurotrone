@@ -1,9 +1,9 @@
-import { readManifestProviderDefaultModelRef } from "o/plugin-sdk/provider-catalog-shared";
+import { readManifestProviderDefaultModelRef } from "aurotrone/plugin-sdk/provider-catalog-shared";
 import {
   createModelCatalogPresetAppliers,
   createProviderConnectionPresetAppliers,
-} from "o/plugin-sdk/provider-onboard";
-import manifest from "./o.plugin.json" with { type: "json" };
+} from "aurotrone/plugin-sdk/provider-onboard";
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 import { buildMetaCatalogModels, META_BASE_URL } from "./provider-catalog.js";
 
 export const META_DEFAULT_MODEL_REF = readManifestProviderDefaultModelRef(manifest, "meta")!;

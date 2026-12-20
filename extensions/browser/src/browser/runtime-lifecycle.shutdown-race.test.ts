@@ -1,4 +1,4 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { RunningChrome } from "./chrome.js";
 import {
@@ -12,10 +12,10 @@ const mocks = vi.hoisted(() => ({
   disposeRelay: vi.fn(),
   handlers: new Set<(reason: unknown) => boolean>(),
   closeChromeMcpSession: vi.fn(async () => false),
-  stopOChrome: vi.fn(async (_running: RunningChrome) => {}),
+  stopAurotroneChrome: vi.fn(async (_running: RunningChrome) => {}),
 }));
-vi.mock("o/plugin-sdk/runtime-env", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/runtime-env")>()),
+vi.mock("aurotrone/plugin-sdk/runtime-env", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-env")>()),
   registerUnhandledRejectionHandler: vi.fn((handler: (reason: unknown) => boolean) => {
     mocks.handlers.add(handler);
     return () => {
@@ -35,7 +35,7 @@ vi.mock("./extension-relay/gateway-relay-route.js", () => {
 });
 
 // mock-isolation: shutdown races use synthetic Chrome handles, not native browser processes.
-vi.mock("./chrome.js", () => ({ stopOChrome: mocks.stopOChrome }));
+vi.mock("./chrome.js", () => ({ stopAurotroneChrome: mocks.stopAurotroneChrome }));
 
 // mock-isolation: simulate a removed installed chunk without importing the real MCP client.
 vi.mock("./chrome-mcp.js", () => {
@@ -53,7 +53,7 @@ vi.mock("./pw-ai-module.js", () => ({
 const { createBrowserRuntimeState, stopBrowserBridgeRuntime, stopBrowserRuntime } =
   await import("./runtime-lifecycle.js");
 const { getGatewayExtensionRelayModule } = await import("./extension-relay.runtime.js");
-const { registerUnhandledRejectionHandler } = await import("o/plugin-sdk/runtime-env");
+const { registerUnhandledRejectionHandler } = await import("aurotrone/plugin-sdk/runtime-env");
 const { getChromeMcpModule } = await import("./chrome-mcp.runtime.js");
 const {
   enqueueProfileStart,
@@ -148,8 +148,8 @@ it("closes owned Chrome and reports the profile when a browser operation never s
       onWarn: vi.fn(),
     }).catch((error: unknown) => error);
     await vi.advanceTimersByTimeAsync(10_000);
-    expect(mocks.stopOChrome).toHaveBeenCalledWith(running);
-    expect(await outcome).toMatchObject({ message: expect.stringMatching(/o.*timed out/i) });
+    expect(mocks.stopAurotroneChrome).toHaveBeenCalledWith(running);
+    expect(await outcome).toMatchObject({ message: expect.stringMatching(/aurotrone.*timed out/i) });
   } finally {
     vi.useRealTimers();
   }
@@ -214,7 +214,7 @@ it("invalidates every deferred start before draining late children and clearing 
   );
   await expect(stopping).resolves.toBeUndefined();
 
-  expect(mocks.stopOChrome.mock.calls.map(([running]) => running)).toEqual(children);
+  expect(mocks.stopAurotroneChrome.mock.calls.map(([running]) => running)).toEqual(children);
   expect(mocks.closeChromeMcpSession).not.toHaveBeenCalled();
   expect(clearState).toHaveBeenCalledTimes(1);
   expect([...mocks.handlers]).toEqual([]);

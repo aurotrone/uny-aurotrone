@@ -43,7 +43,7 @@ export function runPostgresTransactionSync<T>(
         closeReadScope = beginPostgresReadSnapshotScope(db);
       }
       if (nested) {
-        db.exec("SAVEPOINT o_tx_nested");
+        db.exec("SAVEPOINT aurotrone_tx_nested");
       } else if (!db.isTransaction) {
         db.exec(
           readOnly
@@ -64,7 +64,7 @@ export function runPostgresTransactionSync<T>(
         if (previousTimeout !== undefined) {
           db.prepare("SELECT set_config('statement_timeout', ?, true)").get(previousTimeout);
         }
-        db.exec("RELEASE SAVEPOINT o_tx_nested");
+        db.exec("RELEASE SAVEPOINT aurotrone_tx_nested");
       } else {
         const commit = () => {
           assertPostgresOperationCurrent();
@@ -86,8 +86,8 @@ export function runPostgresTransactionSync<T>(
       if (!unsafe) {
         try {
           if (nested) {
-            db.exec("ROLLBACK TO SAVEPOINT o_tx_nested");
-            db.exec("RELEASE SAVEPOINT o_tx_nested");
+            db.exec("ROLLBACK TO SAVEPOINT aurotrone_tx_nested");
+            db.exec("RELEASE SAVEPOINT aurotrone_tx_nested");
           } else if (db.isTransaction) {
             db.exec("ROLLBACK");
           }

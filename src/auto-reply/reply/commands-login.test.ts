@@ -59,7 +59,7 @@ function pinnedSession(overrides: Partial<SessionEntry>): SessionEntry {
 }
 
 function persistedLoginParams(sessionEntry: SessionEntry) {
-  return loginParams({ sessionEntry, storePath: "/tmp/o-login-sessions.json" });
+  return loginParams({ sessionEntry, storePath: "/tmp/aurotrone-login-sessions.json" });
 }
 
 function mockSessionPatch(entry: SessionEntry) {
@@ -365,7 +365,7 @@ it.each(["canonical", "same", "concurrently changed"] as const)(
         expect(patchSessionEntryMock).toHaveBeenCalledWith(
           expect.objectContaining({
             sessionKey: "agent:main:slack:channel:C123",
-            storePath: "/tmp/o-login-sessions.json",
+            storePath: "/tmp/aurotrone-login-sessions.json",
             requireWriteSuccess: true,
           }),
         );

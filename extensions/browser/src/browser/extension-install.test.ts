@@ -142,7 +142,7 @@ describe("native host registration", () => {
           if (!wroteProfile) {
             const manifestPath = path.join(
               chromium.nativeManifestDir,
-              "ai.o.browser_bootstrap.json",
+              "ai.aurotrone.browser_bootstrap.json",
             );
             const preRegistration = JSON.parse(await fs.readFile(manifestPath, "utf8")) as {
               allowed_origins: string[];
@@ -282,11 +282,11 @@ describe("native host registration", () => {
   it("refuses to overwrite or remove a foreign manifest with the same host name", async () => {
     const { value, installedId: extensionId, chrome } = await installedChromeFixture();
     await fs.mkdir(chrome.nativeManifestDir, { recursive: true, mode: 0o700 });
-    const manifestPath = path.join(chrome.nativeManifestDir, "ai.o.browser_bootstrap.json");
+    const manifestPath = path.join(chrome.nativeManifestDir, "ai.aurotrone.browser_bootstrap.json");
     await fs.writeFile(
       manifestPath,
       JSON.stringify({
-        name: "ai.o.browser_bootstrap",
+        name: "ai.aurotrone.browser_bootstrap",
         path: "/foreign/host",
         allowed_origins: [`chrome-extension://${extensionId}/`],
       }),
@@ -316,7 +316,7 @@ describe("native host registration", () => {
     await fs.mkdir(chrome.userDataDir, { recursive: true, mode: 0o700 });
     await fs.mkdir(chrome.nativeManifestDir, { recursive: true, mode: 0o700 });
     await fs.writeFile(
-      path.join(chrome.nativeManifestDir, "ai.o.browser_bootstrap.json"),
+      path.join(chrome.nativeManifestDir, "ai.aurotrone.browser_bootstrap.json"),
       JSON.stringify({ name: "foreign", path: "/foreign/host", allowed_origins: [] }),
       { mode: 0o600 },
     );

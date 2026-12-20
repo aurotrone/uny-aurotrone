@@ -698,14 +698,14 @@ it.each(["plan", "apply"] as const)(
   async (operation) => {
     const service = operation === "plan" ? planAdd : applyAdd;
     service.mockRejectedValueOnce(
-      new TemplateProjectError("project_invalid", "missing o.template"),
+      new TemplateProjectError("project_invalid", "missing aurotrone.template"),
     );
     const replies = await callAdd(operation, () => enabled, {
       source: { kind: "local", path: "/tmp/invalid-template" },
     });
     expect(replies[0]?.[2]).toMatchObject({
       code: "INVALID_REQUEST",
-      message: expect.stringMatching(/missing o.template.*templates validate/s),
+      message: expect.stringMatching(/missing aurotrone.template.*templates validate/s),
     });
   },
 );

@@ -1,6 +1,6 @@
 import path from "node:path";
 
-const NON_ISOLATED_RESPONSES_PROBE_KEY = "o.nonIsolatedResponsesProbe";
+const NON_ISOLATED_RESPONSES_PROBE_KEY = "aurotrone.nonIsolatedResponsesProbe";
 
 export function responsesProducerFixtureFiles(repoRoot: string): Record<string, string> {
   const source = (name: string) => JSON.stringify(path.join(repoRoot, "src", name));
@@ -208,7 +208,7 @@ vi.mock(${source("logging/subsystem.ts")}, () => ({
 }));
 
 it("tears down run state without expanding imports through file-owned mocks", () => {
-  expect(globalThis[Symbol.for("o.embeddedRunsTestApi")]).toBeDefined();
+  expect(globalThis[Symbol.for("aurotrone.embeddedRunsTestApi")]).toBeDefined();
 });
 `,
     "13-d-file-owned-paths.test.ts": `import { expect, it, vi } from "vitest";
@@ -218,7 +218,7 @@ vi.mock(${source("config/paths.ts")}, () => ({
 }));
 
 it("tears down run state without evaluating through a file-owned paths mock", () => {
-  expect(globalThis[Symbol.for("o.embeddedRunsTestApi")]).toBeDefined();
+  expect(globalThis[Symbol.for("aurotrone.embeddedRunsTestApi")]).toBeDefined();
 });
 `,
     "13-e-module-mock.test.ts": `import { expect, it, vi } from "vitest";

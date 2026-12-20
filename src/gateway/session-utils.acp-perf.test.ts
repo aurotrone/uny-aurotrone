@@ -6,18 +6,18 @@ import {
 import { seedCanonicalAcpSessionMeta } from "../acp/runtime/session-meta-fixture.test-support.js";
 import { buildAcpDatabaseSessionKey } from "../acp/runtime/session-meta-keys.js";
 import type { AcpSessionReadInput } from "../acp/runtime/session-meta-read.types.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { resetConfigRuntimeState, setRuntimeConfigSnapshot } from "../config/config.js";
 import type { SessionEntry } from "../config/sessions.js";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../plugins/runtime.js";
-import { closeRetainedOStateReadConnections } from "../state/o-state-db-read-connection.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { closeRetainedAurotroneStateReadConnections } from "../state/aurotrone-state-db-read-connection.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import type {
-  OStateReadReply,
-  OStateReadRequest,
-} from "../state/o-state-read.types.js";
+  AurotroneStateReadReply,
+  AurotroneStateReadRequest,
+} from "../state/aurotrone-state-read.types.js";
 import { withStateDirEnv } from "../test-helpers/state-dir-env.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
 import { createSessionRowProjection, type SessionRowProjection } from "./session-row-projection.js";
@@ -25,20 +25,20 @@ import { listProjectedSessions } from "./session-utils-list.js";
 import { writeResidentEntries } from "./session-utils.perf.test-support.js";
 
 const stateWorker = vi.hoisted(() => ({
-  read: vi.fn<(input: OStateReadRequest) => Promise<OStateReadReply>>(),
+  read: vi.fn<(input: AurotroneStateReadRequest) => Promise<AurotroneStateReadReply>>(),
 }));
 vi.mock("../infra/worker-task-server.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../infra/worker-task-server.js")>()),
   serveOwnedWorkerTasks(
-    handler: (input: OStateReadRequest) => Promise<OStateReadReply>,
+    handler: (input: AurotroneStateReadRequest) => Promise<AurotroneStateReadReply>,
   ) {
     stateWorker.read.mockImplementation(handler);
   },
 }));
-import "../state/o-state-read.worker.js";
+import "../state/aurotrone-state-read.worker.js";
 
 test("retains ACP batch bounds while clean lists and canonical metadata updates reuse resident facts", async () => {
-  await withStateDirEnv("o-perf-acp-", async ({ stateDir }) => {
+  await withStateDirEnv("aurotrone-perf-acp-", async ({ stateDir }) => {
     resetPluginRuntimeStateForTest();
     setActivePluginRegistry(createEmptyPluginRegistry());
     const cfg = {
@@ -49,7 +49,7 @@ test("retains ACP batch bounds while clean lists and canonical metadata updates 
           thinkingDefault: "off",
         },
       },
-    } as OConfig;
+    } as AurotroneConfig;
     resetConfigRuntimeState();
     setRuntimeConfigSnapshot(cfg);
 
@@ -91,7 +91,7 @@ test("retains ACP batch bounds while clean lists and canonical metadata updates 
       meta: markerMeta,
     });
 
-    const database = openOStateDatabase();
+    const database = openAurotroneStateDatabase();
     async function readMetadata(entries: AcpSessionReadInput[], expectedQueries: number) {
       const sql = observeSqliteReadSql(requireNodeSqlite().StatementSync.prototype);
       try {
@@ -111,7 +111,7 @@ test("retains ACP batch bounds while clean lists and canonical metadata updates 
         return reply.rows;
       } finally {
         sql.restore();
-        closeRetainedOStateReadConnections();
+        closeRetainedAurotroneStateReadConnections();
       }
     }
     let projection: SessionRowProjection | undefined;

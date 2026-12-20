@@ -51,7 +51,7 @@ Binary detection is best-effort across macOS/Linux/Windows. Make sure the CLI is
 
 ### Audio transcription providers
 
-<!-- o-plugin-inventory:audio-start -->
+<!-- aurotrone-plugin-inventory:audio-start -->
 
 <!-- Generated from plugin manifests. Run `pnpm plugins:inventory:gen` to rebuild. -->
 
@@ -71,7 +71,7 @@ Run `aurotrone infer audio providers` to see providers on this host.
 | `openrouter` | [openrouter](/plugins/reference/openrouter) | Included in Aurotrone                                            | `openai/whisper-large-v3-turbo` |
 | `xai`        | [xai](/plugins/reference/xai)               | Included in Aurotrone                                            | Not declared                    |
 
-<!-- o-plugin-inventory:audio-end -->
+<!-- aurotrone-plugin-inventory:audio-end -->
 
 Inspect the local selection without transcribing audio:
 

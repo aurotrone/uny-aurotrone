@@ -1,7 +1,7 @@
 import { expectTypeOf } from "vitest";
 
 type SqliteRuntime = typeof import("../../src/plugin-sdk/sqlite-runtime.js");
-type OpenWorkerStore = SqliteRuntime["openOAgentSqliteWorkerStore"];
+type OpenWorkerStore = SqliteRuntime["openAurotroneAgentSqliteWorkerStore"];
 type PublicationSource = Parameters<OpenWorkerStore>[1];
 type Execution = Extract<PublicationSource, { execution: unknown }>["execution"];
 type Source = Parameters<Execution["prepare"]>[0];

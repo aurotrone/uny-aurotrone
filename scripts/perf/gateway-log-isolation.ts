@@ -1,17 +1,17 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createOTestInstance } from "../../test/helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "../../test/helpers/aurotrone-test-instance.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 
-const production = await createOTestInstance({
+const production = await createAurotroneTestInstance({
   name: "log-production",
   config: { plugins: { enabled: false } },
   env: { VITEST: undefined, AUROTRONE_PROFILE: undefined },
 });
 await runQaGatewayFixture(
   async () => {
-    const harness = await createOTestInstance({
+    const harness = await createAurotroneTestInstance({
       name: "log-test-harness",
       config: { plugins: { enabled: false } },
       env: { AUROTRONE_PROFILE: undefined },

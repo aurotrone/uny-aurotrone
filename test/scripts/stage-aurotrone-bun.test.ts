@@ -14,7 +14,7 @@ const revision = "fixture+012345678";
 const digest = (data: Buffer) => createHash("sha256").update(data).digest("hex");
 type Arch = "arm64" | "x64";
 let compiled: Promise<Record<Arch, Buffer>> | undefined;
-const stageScript = "scripts/stage-o-bun.sh";
+const stageScript = "scripts/stage-aurotrone-bun.sh";
 
 function toolRunner(root: string, command: CommandFixture) {
   return async (bin: string, args: string[]) => {
@@ -88,7 +88,7 @@ it.runIf(["darwin", "linux"].includes(process.platform)).concurrent.for([
   "admits only pinned native payloads: %s",
   ([scenario, expectedError], { command, expect }) =>
     command.lifetime.run(async () => {
-      const root = command.createTempDir("o-bun-stage-");
+      const root = command.createTempDir("aurotrone-bun-stage-");
       const file = (name: string) => path.join(root, name);
       const write = async (name: string, data: string | Buffer, mode?: number) => {
         await mkdir(path.dirname(file(name)), { recursive: true });
@@ -116,7 +116,7 @@ it.runIf(["darwin", "linux"].includes(process.platform)).concurrent.for([
         const archiveBytes = makeStoredZip({ [executable]: binary });
         await write(`downloads/${asset}`, archiveBytes);
         await write(
-          `.cache/o-bun/${tag}/${asset}`,
+          `.cache/aurotrone-bun/${tag}/${asset}`,
           redownload ? "damaged cache" : archiveBytes,
         );
         artifacts[`${process.platform}-${arch}`] = {
@@ -132,10 +132,10 @@ it.runIf(["darwin", "linux"].includes(process.platform)).concurrent.for([
         commit: scenario === "commit" ? "f".repeat(40) : commit,
         artifacts,
       };
-      await write("scripts/lib/o-bun.json", JSON.stringify(pin));
+      await write("scripts/lib/aurotrone-bun.json", JSON.stringify(pin));
       await copyFile(stageScript, file(stageScript));
       const release = {
-        repository: "o/bun",
+        repository: "aurotrone/bun",
         tag: scenario === "release-identity" ? "different-release" : tag,
         bun: { commit: pin.commit, revision: pin.revision },
         assets: Object.entries(artifacts).map(([target, artifact]) => ({
@@ -148,8 +148,8 @@ it.runIf(["darwin", "linux"].includes(process.platform)).concurrent.for([
       const releaseBytes = Buffer.from(JSON.stringify(release));
       await write("downloads/manifest.json", releaseBytes);
       if (scenario === "cached-metadata-corruption") {
-        await write(`.cache/o-bun/${tag}/manifest.json`, "invalid cached metadata");
-        await write(`.cache/o-bun/${tag}/SHA256SUMS`, "invalid cached checksums");
+        await write(`.cache/aurotrone-bun/${tag}/manifest.json`, "invalid cached metadata");
+        await write(`.cache/aurotrone-bun/${tag}/SHA256SUMS`, "invalid cached checksums");
       }
       await write(
         "downloads/SHA256SUMS",
@@ -263,10 +263,10 @@ cp "$fixture_downloads/$name" "$output"
       expect(await run(bun, ["-p", "Bun.revision"])).toBe(commit);
       expect(JSON.parse(await readFile(file("runtime/bun-manifest.json"), "utf8")).tag).toBe(tag);
       if (scenario === "cached" || scenario === "api-fallback") {
-        const sharedCache = command.createTempDir("o-bun-shared-cache-");
-        await cp(file(".cache/o-bun"), sharedCache, { recursive: true });
+        const sharedCache = command.createTempDir("aurotrone-bun-shared-cache-");
+        await cp(file(".cache/aurotrone-bun"), sharedCache, { recursive: true });
         await write(`.ci-harness/${stageScript}`, await readFile(stageScript));
-        await write(".ci-harness/scripts/lib/o-bun.json", JSON.stringify(pin));
+        await write(".ci-harness/scripts/lib/aurotrone-bun.json", JSON.stringify(pin));
         const repeated = await command.run(
           "/bin/bash",
           [file(`.ci-harness/${stageScript}`), file("runtime"), process.platform, ...arches],

@@ -232,13 +232,13 @@ const cases = [
   {
     id: "help",
     label: "--help",
-    args: ["o.mjs", "--help"],
+    args: ["aurotrone.mjs", "--help"],
     limitMb: readPositiveNumberEnv("AUROTRONE_STARTUP_MEMORY_HELP_MB", DEFAULT_LIMITS_MB.help),
   },
   {
     id: "pluginsList",
     label: "plugins list --json",
-    args: ["o.mjs", "plugins", "list", "--json"],
+    args: ["aurotrone.mjs", "plugins", "list", "--json"],
     limitMb: readPositiveNumberEnv(
       "AUROTRONE_STARTUP_MEMORY_PLUGINS_LIST_MB",
       DEFAULT_LIMITS_MB.pluginsList,
@@ -247,7 +247,7 @@ const cases = [
   {
     id: "statusJson",
     label: "status --json",
-    args: ["o.mjs", "status", "--json"],
+    args: ["aurotrone.mjs", "status", "--json"],
     limitMb: readPositiveNumberEnv(
       "AUROTRONE_STARTUP_MEMORY_STATUS_JSON_MB",
       DEFAULT_LIMITS_MB.statusJson,
@@ -256,7 +256,7 @@ const cases = [
   {
     id: "gatewayStatus",
     label: "gateway status",
-    args: ["o.mjs", "gateway", "status"],
+    args: ["aurotrone.mjs", "gateway", "status"],
     limitMb: readPositiveNumberEnv(
       "AUROTRONE_STARTUP_MEMORY_GATEWAY_STATUS_MB",
       DEFAULT_LIMITS_MB.gatewayStatus,
@@ -481,9 +481,9 @@ function runStartupMemoryCheck(argv = process.argv.slice(2), params = {}) {
   let published = false;
   let outcome;
   try {
-    tmpHome = mkdtempSync(path.join(os.tmpdir(), "o-startup-memory-"));
+    tmpHome = mkdtempSync(path.join(os.tmpdir(), "aurotrone-startup-memory-"));
     benchEntryPath = path.join(tmpHome, "bench-entry.mjs");
-    const launcherPath = path.join(repoRoot, "o.mjs");
+    const launcherPath = path.join(repoRoot, "aurotrone.mjs");
     writeFileSync(
       benchEntryPath,
       [

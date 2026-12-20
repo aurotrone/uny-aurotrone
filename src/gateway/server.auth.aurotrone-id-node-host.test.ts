@@ -23,8 +23,8 @@ import {
   signStatement,
   ed25519SignerFromSeed,
   verifyDiscoveryRequest,
-} from "../../packages/o-id-protocol/src/index.js";
-import { buildWorld } from "../../packages/o-id-protocol/src/testing/world.js";
+} from "../../packages/aurotrone-id-protocol/src/index.js";
+import { buildWorld } from "../../packages/aurotrone-id-protocol/src/testing/world.js";
 import { writeConfigFile } from "../config/config.js";
 import { loadOrCreateDeviceIdentityAsync } from "../infra/device-identity-async.js";
 import { listDevicePairing } from "../infra/device-pairing.js";
@@ -33,18 +33,18 @@ import { resolveRuntimeWorkerArgv } from "../infra/runtime-worker-url.js";
 import { createNodeHostGatewayCandidateConnection } from "../node-host/gateway-candidate-connection.js";
 import { runNodeStreamTransport } from "../node-host/node-stream-transport.js";
 import { withNodeWorkerTransferHttpRequest } from "../node-host/node-worker-transfer-http.js";
-import type { NodeHostOIdTarget } from "../node-host/o-id-target.js";
-import { loadNodeTunnelKey, startNodeTunnelTransport } from "../node-host/o-id-transport.js";
+import type { NodeHostAurotroneIdTarget } from "../node-host/aurotrone-id-target.js";
+import { loadNodeTunnelKey, startNodeTunnelTransport } from "../node-host/aurotrone-id-transport.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
 import { createWorkerConnection } from "../worker/worker-connection.js";
-import { startOIdIngressListener } from "./o-id/ingress-listener.js";
-import { loadIrohBinding } from "./o-id/tunnel-child/addon.js";
-import type { TunnelReadyMessage } from "./o-id/tunnel-ipc.js";
+import { startAurotroneIdIngressListener } from "./aurotrone-id/ingress-listener.js";
+import { loadIrohBinding } from "./aurotrone-id/tunnel-child/addon.js";
+import type { TunnelReadyMessage } from "./aurotrone-id/tunnel-ipc.js";
 import {
-  setOIdTunnelPrincipalLookup,
-  setOIdTunnelPrincipalResolver,
-} from "./o-id/tunnel-principal.js";
-import { createTunnelSupervisor } from "./o-id/tunnel-supervisor.js";
+  setAurotroneIdTunnelPrincipalLookup,
+  setAurotroneIdTunnelPrincipalResolver,
+} from "./aurotrone-id/tunnel-principal.js";
+import { createTunnelSupervisor } from "./aurotrone-id/tunnel-supervisor.js";
 import { createGatewaySuiteHarness, installGatewayTestHooks, testState } from "./test-helpers.js";
 
 installGatewayTestHooks({ scope: "suite" });
@@ -56,7 +56,7 @@ try {
 }
 describe.skipIf(!hasBinding)("native Aurotrone ID node transport", () => {
   let harness: Awaited<ReturnType<typeof createGatewaySuiteHarness>>;
-  let ingress: Awaited<ReturnType<typeof startOIdIngressListener>>;
+  let ingress: Awaited<ReturnType<typeof startAurotroneIdIngressListener>>;
   let supervisor: ReturnType<typeof createTunnelSupervisor>;
   let transport: Awaited<ReturnType<typeof startNodeTunnelTransport>>;
   let dir: string;
@@ -73,7 +73,7 @@ describe.skipIf(!hasBinding)("native Aurotrone ID node transport", () => {
     rpcSetVersion: WORKER_RPC_SET_VERSION,
     handshake: {
       bundleHash: "a".repeat(64),
-      oVersion: "2026.11.1",
+      aurotroneVersion: "2026.11.1",
       protocolFeatures: [...WORKER_PROTOCOL_FEATURES],
     },
   };
@@ -107,7 +107,7 @@ describe.skipIf(!hasBinding)("native Aurotrone ID node transport", () => {
     });
     expect(gatewayServer).toBeDefined();
     const upstream = http.createServer((req, res) => {
-      if (req.url?.startsWith("/__o__/worker-")) {
+      if (req.url?.startsWith("/__aurotrone__/worker-")) {
         transferPaths.push(req.url);
         req.pipe(res);
       } else {
@@ -164,7 +164,7 @@ describe.skipIf(!hasBinding)("native Aurotrone ID node transport", () => {
         }),
       );
     });
-    ingress = await startOIdIngressListener({
+    ingress = await startAurotroneIdIngressListener({
       socketPath: path.join(dir, "ingress.sock"),
       gatewayServer: () => upstream,
       log: { warn: () => {} },
@@ -172,9 +172,9 @@ describe.skipIf(!hasBinding)("native Aurotrone ID node transport", () => {
     const nodeSigner = await ed25519SignerFromSeed(await loadNodeTunnelKey(dir));
     const peerKey = formatIrohEndpointKey(nodeSigner.publicKey);
     const principal = { kind: "owner" as const, peerKey };
-    setOIdTunnelPrincipalResolver(async (key) => (key === peerKey ? principal : undefined));
-    setOIdTunnelPrincipalLookup((key) => (key === peerKey ? principal : undefined));
-    const entry = resolveRuntimeProcessEntrypointUrl("oIdTunnel");
+    setAurotroneIdTunnelPrincipalResolver(async (key) => (key === peerKey ? principal : undefined));
+    setAurotroneIdTunnelPrincipalLookup((key) => (key === peerKey ? principal : undefined));
+    const entry = resolveRuntimeProcessEntrypointUrl("aurotroneIdTunnel");
     let resolveReady!: (ready: TunnelReadyMessage) => void;
     const readyPromise = new Promise<TunnelReadyMessage>((resolve) => {
       resolveReady = resolve;
@@ -230,7 +230,7 @@ describe.skipIf(!hasBinding)("native Aurotrone ID node transport", () => {
                 path: req.url!,
                 body: new Uint8Array(),
               },
-              String(req.headers["o-signature"]),
+              String(req.headers["aurotrone-signature"]),
               Math.floor(Date.now() / 1000),
             );
             expect(signature.ok).toBe(true);
@@ -261,7 +261,7 @@ describe.skipIf(!hasBinding)("native Aurotrone ID node transport", () => {
           });
         }),
     });
-    let target: NodeHostOIdTarget = {
+    let target: NodeHostAurotroneIdTarget = {
       hostname: binding.body.hostname,
       relayUrl: "http://127.0.0.1:9/",
       discoveryUrl: `http://127.0.0.1:${discovery.claim.port}`,
@@ -294,8 +294,8 @@ describe.skipIf(!hasBinding)("native Aurotrone ID node transport", () => {
     workerServer?.close();
     await supervisor?.stop();
     await ingress?.close();
-    setOIdTunnelPrincipalLookup(undefined);
-    setOIdTunnelPrincipalResolver(undefined);
+    setAurotroneIdTunnelPrincipalLookup(undefined);
+    setAurotroneIdTunnelPrincipalResolver(undefined);
     await harness?.close();
     if (dir) {
       await fs.rm(dir, { recursive: true, force: true });
@@ -359,7 +359,7 @@ describe.skipIf(!hasBinding)("native Aurotrone ID node transport", () => {
       connectParams: {
         minProtocol: PROTOCOL_VERSION,
         maxProtocol: PROTOCOL_VERSION,
-        client: { id: "o-worker", version: "2026.11.1", platform: "linux", mode: "worker" },
+        client: { id: "aurotrone-worker", version: "2026.11.1", platform: "linux", mode: "worker" },
         role: "worker",
         admission,
       },
@@ -450,8 +450,8 @@ describe.skipIf(!hasBinding)("native Aurotrone ID node transport", () => {
   test("both streaming transfer routes use the same private bridge", async () => {
     const body = Buffer.alloc(2 * 1024 * 1024 + 17, 42);
     for (const routePath of [
-      "/__o__/worker-bundle/v1/proof",
-      "/__o__/worker-transfer/v1/proof",
+      "/__aurotrone__/worker-bundle/v1/proof",
+      "/__aurotrone__/worker-transfer/v1/proof",
     ]) {
       const received = await withNodeWorkerTransferHttpRequest(
         {
@@ -475,8 +475,8 @@ describe.skipIf(!hasBinding)("native Aurotrone ID node transport", () => {
       expect(received).toEqual(body);
     }
     expect(transferPaths).toEqual([
-      "/__o__/worker-bundle/v1/proof",
-      "/__o__/worker-transfer/v1/proof",
+      "/__aurotrone__/worker-bundle/v1/proof",
+      "/__aurotrone__/worker-transfer/v1/proof",
     ]);
   });
 
@@ -491,7 +491,7 @@ describe.skipIf(!hasBinding)("native Aurotrone ID node transport", () => {
     );
     expect(status).toBe(200);
     expect(discoveryErrors).toEqual([]);
-    expect((await fs.stat(path.join(dir, "node-o-id", "endpoint.key"))).mode & 0o777).toBe(
+    expect((await fs.stat(path.join(dir, "node-aurotrone-id", "endpoint.key"))).mode & 0o777).toBe(
       0o600,
     );
   });

@@ -1,8 +1,8 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { resolveFfmpegBin } from "o/plugin-sdk/media-ffmpeg";
-import { encodePngRgba, fillPixel } from "o/plugin-sdk/media-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { resolveFfmpegBin } from "aurotrone/plugin-sdk/media-ffmpeg";
+import { encodePngRgba, fillPixel } from "aurotrone/plugin-sdk/media-runtime";
 
-export { maybeLoadShellEnvForGenerationProviders } from "o/plugin-sdk/test-live-auth";
+export { maybeLoadShellEnvForGenerationProviders } from "aurotrone/plugin-sdk/test-live-auth";
 
 export function createReferencePng(
   width: number,
@@ -18,7 +18,7 @@ export function createReferencePng(
   return encodePngRgba(buffer, width, height);
 }
 
-export function withPluginsEnabled(cfg: OConfig): OConfig {
+export function withPluginsEnabled(cfg: AurotroneConfig): AurotroneConfig {
   return { ...cfg, plugins: { ...cfg.plugins, enabled: true } };
 }
 

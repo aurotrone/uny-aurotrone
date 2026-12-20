@@ -4,15 +4,15 @@ import { createDeferred } from "../../../test/helpers/promise.js";
 import { revokeSqliteDatabaseAdmissionsForPath } from "../../infra/sqlite-database-admission.js";
 import * as admission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
-import { withOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import { observeNativeSqliteIntegrityChecks } from "./session-accessor.sqlite-native-integrity.test-support.js";
 import * as fixtures from "./session-transcript-reconcile.fixtures.test-support.js";
@@ -41,9 +41,9 @@ async function seed(root: string) {
   const { options, scope } = fixtures.reconcileScope(root, "cold");
   await fixtures.seedTranscript(scope, "seed", "cold admission fixture");
   await waitForSessionTranscriptIndexReconcile(options);
-  const database = openOAgentDatabase(options);
+  const database = openAurotroneAgentDatabase(options);
   fixtures.markRebuild(database.db);
-  await closeOAgentDatabaseByPathAsync(database.path);
+  await closeAurotroneAgentDatabaseByPathAsync(database.path);
   return {
     options: { ...options, path: database.path },
     scope: { ...scope, storePath: database.path },
@@ -51,15 +51,15 @@ async function seed(root: string) {
 }
 
 const fixture = (
-  run: (f: Awaited<ReturnType<typeof seed>>, state: OTestState) => Promise<void>,
+  run: (f: Awaited<ReturnType<typeof seed>>, state: AurotroneTestState) => Promise<void>,
 ) =>
-  withOTestState({ scenario: "minimal" }, async (state) => {
+  withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     setRuntimeConfigSnapshot({});
     await run(await seed(state.stateDir), state);
   });
 
 function expectRebuilt(options: Awaited<ReturnType<typeof seed>>["options"]) {
-  expect(withOAgentDatabaseReadOnly(({ db }) => fixtures.rebuildState(db), options)).toEqual(
+  expect(withAurotroneAgentDatabaseReadOnly(({ db }) => fixtures.rebuildState(db), options)).toEqual(
     { found: true, value: { needs_rebuild: 0 } },
   );
 }

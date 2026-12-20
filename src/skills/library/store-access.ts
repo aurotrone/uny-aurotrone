@@ -6,10 +6,10 @@ import {
   createSqliteWorkerOperationAdmission,
   type SqliteWorkerOperationAdmission,
 } from "../../infra/sqlite-worker-operation-admission.js";
-import { executeExistingOStateRead } from "../../state/o-state-db-readonly.js";
-import type { OStateDatabaseOptions } from "../../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
-import { runOStateWorkerOperation } from "../../state/o-state-worker-store.js";
+import { executeExistingAurotroneStateRead } from "../../state/aurotrone-state-db-readonly.js";
+import type { AurotroneStateDatabaseOptions } from "../../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { runAurotroneStateWorkerOperation } from "../../state/aurotrone-state-worker-store.js";
 import { captureUserProfileAuthorityRead } from "../../state/user-profile-events.js";
 import {
   hasMultipleResidentSessionSharingIdentities,
@@ -30,20 +30,20 @@ import type { SkillLibraryWorkerOperations } from "./store.worker-contract.js";
 
 export function captureSkillLibraryAccess(
   authority: SkillLibraryAuthority,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ) {
   authority.assertCurrent();
   const env = cloneEnvWithPlatformSemantics(options.env ?? process.env);
-  const context = captureOStateWorkerContext({
+  const context = captureAurotroneStateWorkerContext({
     path: options.database?.path ?? options.path,
     env,
   });
   const roles = structuredClone(authority.getConfig().gateway?.roles);
   const input: SkillLibraryWorkerAuthority = {
     roleSubject:
-      authority.getConfig().gateway?.oId?.enabled && authority.profileId
+      authority.getConfig().gateway?.aurotroneId?.enabled && authority.profileId
         ? operatorRoleSubject(readResidentUserProfileIdentity(authority.profileId))
-        : { profileId: authority.profileId, oIdMember: false },
+        : { profileId: authority.profileId, aurotroneIdMember: false },
     profileId: authority.profileId,
     namespace: authority.namespace,
     scopes: [...authority.scopes],
@@ -81,7 +81,7 @@ export function captureSkillLibraryAccess(
       const cached = cacheKey === undefined ? undefined : library.read(cacheKey);
       const reply =
         cached ??
-        (await executeExistingOStateRead(
+        (await executeExistingAurotroneStateRead(
           pinned,
           { type: "skillLibrary.read", input: commandInput },
           { context, current: true },
@@ -122,7 +122,7 @@ export function captureSkillLibraryAccess(
       let publication: Promise<void> | undefined;
       let prepared: unknown;
       try {
-        return await runOStateWorkerOperation(
+        return await runAurotroneStateWorkerOperation(
           context,
           async (scope) => {
             try {

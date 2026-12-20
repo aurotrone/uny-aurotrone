@@ -4,16 +4,16 @@ import { createSqliteWalReclamationResult } from "../infra/sqlite-wal-reclamatio
 import { createDeferredCore } from "../shared/deferred.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
 import {
-  createODatabaseMaintenanceScope,
-  createOStateDatabaseAsyncLifecycle,
-  isODatabaseMaintenanceResourceOwned,
-} from "./o-state-db-async-lifecycle.js";
+  createAurotroneDatabaseMaintenanceScope,
+  createAurotroneStateDatabaseAsyncLifecycle,
+  isAurotroneDatabaseMaintenanceResourceOwned,
+} from "./aurotrone-state-db-async-lifecycle.js";
 import {
   assertStateDatabaseBorrowersReleased,
   createStateDatabaseRetainer,
   type StateDatabaseBorrowers,
-} from "./o-state-db-borrow.js";
-import type { OStateDatabase } from "./o-state-db-contract.js";
+} from "./aurotrone-state-db-borrow.js";
+import type { AurotroneStateDatabase } from "./aurotrone-state-db-contract.js";
 
 vi.mock("node:sqlite", () => ({
   DatabaseSync: class {
@@ -26,7 +26,7 @@ vi.mock("node:sqlite", () => ({
 }));
 
 function fixture(inTransaction = false) {
-  const database: OStateDatabase = {
+  const database: AurotroneStateDatabase = {
     db: new DatabaseSync(":memory:"),
     path: "/fixture/state.sqlite",
     walMaintenance: {
@@ -38,14 +38,14 @@ function fixture(inTransaction = false) {
   };
   const borrowers = new WeakMap<DatabaseSync, StateDatabaseBorrowers>();
   Object.defineProperty(database.db, "isTransaction", { value: inTransaction });
-  const resources = createOStateDatabaseAsyncLifecycle();
+  const resources = createAurotroneStateDatabaseAsyncLifecycle();
   const operations = {
     assertOpen: vi.fn(),
     capture: () => ({ assertCurrent() {} }),
-    retire: vi.fn((source: OStateDatabase, _retireAdmission: boolean) => source.db.close()),
+    retire: vi.fn((source: AurotroneStateDatabase, _retireAdmission: boolean) => source.db.close()),
     retainFailed: vi.fn(),
     touch: vi.fn(),
-    ownRetirement(_database: OStateDatabase, close: () => Promise<void>) {
+    ownRetirement(_database: AurotroneStateDatabase, close: () => Promise<void>) {
       return resources.register({ close });
     },
   };
@@ -53,7 +53,7 @@ function fixture(inTransaction = false) {
     { borrowers, cachedDatabases: new Map([[database.path, database]]) },
     operations,
   );
-  const scope = createODatabaseMaintenanceScope();
+  const scope = createAurotroneDatabaseMaintenanceScope();
   scope.own(database.db, "shared-handles", () => database.db.close());
   const owner = () => borrowers.get(requireNativeSqliteDatabase(database.db));
   const assertBorrowed = () => {
@@ -185,7 +185,7 @@ describe("read pin custody", () => {
       const pin = retainer.borrowForRead(database.path);
       expect(pin).toBeDefined();
       expect(assertOpen).toHaveBeenCalledExactlyOnceWith(database.path, undefined, undefined);
-      expect(isODatabaseMaintenanceResourceOwned(database.db, scope)).toBe(true);
+      expect(isAurotroneDatabaseMaintenanceResourceOwned(database.db, scope)).toBe(true);
       reference?.release();
       expect(retire).not.toHaveBeenCalled();
       if (admitted) {
@@ -230,7 +230,7 @@ describe("read pin custody", () => {
       database.db.close();
       expect(() => pin?.assertCurrent()).toThrow("lost its original native owner");
       expect(() => pin?.observe()).toThrow("lost its original native owner");
-      expect(isODatabaseMaintenanceResourceOwned(database.db, scope)).toBe(true);
+      expect(isAurotroneDatabaseMaintenanceResourceOwned(database.db, scope)).toBe(true);
       pin?.release();
       pin?.release();
       expect(borrowers.get(requireNativeSqliteDatabase(database.db))?.references.size).toBe(0);
@@ -252,7 +252,7 @@ it("pins an independent transaction without exposing a native snapshot source", 
     expect(pin).not.toHaveProperty("database");
     expect(() => pin?.assertCurrent()).not.toThrow();
     expect(database.db).toMatchObject({ isTransaction: true, isOpen: true });
-    expect(isODatabaseMaintenanceResourceOwned(database.db, scope)).toBe(true);
+    expect(isAurotroneDatabaseMaintenanceResourceOwned(database.db, scope)).toBe(true);
   } finally {
     pin?.release();
     await scope.close();

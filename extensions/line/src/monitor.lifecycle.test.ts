@@ -3,13 +3,13 @@ import { IncomingMessage, type ServerResponse } from "node:http";
 import { Socket } from "node:net";
 import type { webhook } from "@line/bot-sdk";
 import { expectDefined } from "@aurotrone/normalization-core";
-import type { ChannelInboundTurnPlan } from "o/plugin-sdk/channel-inbound";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { ReplyPayload } from "o/plugin-sdk/reply-runtime";
-import type { RuntimeEnv } from "o/plugin-sdk/runtime-env";
-import { createMockIncomingRequest, withServer } from "o/plugin-sdk/test-env";
-import { WEBHOOK_IN_FLIGHT_DEFAULTS } from "o/plugin-sdk/webhook-request-guards";
+import type { ChannelInboundTurnPlan } from "aurotrone/plugin-sdk/channel-inbound";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+import { createMockIncomingRequest, withServer } from "aurotrone/plugin-sdk/test-env";
+import { WEBHOOK_IN_FLIGHT_DEFAULTS } from "aurotrone/plugin-sdk/webhook-request-guards";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createLineWebhookSpool } from "./webhook-spool.js";
 import { createEvent, withQueue } from "./webhook-spool.test-support.js";
@@ -56,17 +56,17 @@ function requireBot(index = 0) {
 // mock-isolation: Drive lifecycle with the fixture-owned bot instead of starting a LINE client.
 vi.mock("./bot.js", () => ({ createLineBot: createLineBotMock }));
 
-vi.mock("o/plugin-sdk/runtime-env", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/runtime-env", async (importOriginal) => {
   return {
-    ...(await importOriginal<typeof import("o/plugin-sdk/runtime-env")>()),
+    ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-env")>()),
     danger: (value: unknown) => String(value),
     logVerbose: vi.fn(),
   };
 });
 
-vi.mock("o/plugin-sdk/webhook-ingress", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/webhook-ingress", async (importOriginal) => {
   return {
-    ...(await importOriginal<typeof import("o/plugin-sdk/webhook-ingress")>()),
+    ...(await importOriginal<typeof import("aurotrone/plugin-sdk/webhook-ingress")>()),
     registerWebhookTargetWithPluginRoute: registerWebhookTargetWithPluginRouteMock,
   };
 });
@@ -96,7 +96,7 @@ function dispatchInbound(
     sessionKey = "line:C1",
     ...input
   }: InboundFixture,
-  cfg: OConfig = {},
+  cfg: AurotroneConfig = {},
 ) {
   const onMessage = expectDefined(
     createLineBotMock.mock.calls[0]?.[0]?.onMessage,
@@ -150,7 +150,7 @@ async function expectWebhookResponse(
 ) {
   expect({
     status: response.status,
-    marker: response.headers.get("x-o-delivery-accepted"),
+    marker: response.headers.get("x-aurotrone-delivery-accepted"),
     body: await response.json(),
   }).toEqual({ status, marker, body });
   expect(response.headers.get("content-type")).toBe("application/json");
@@ -163,8 +163,8 @@ describe("monitorLineProvider lifecycle", () => {
 
   afterAll(() => {
     vi.doUnmock("./bot.js");
-    vi.doUnmock("o/plugin-sdk/runtime-env");
-    vi.doUnmock("o/plugin-sdk/webhook-ingress");
+    vi.doUnmock("aurotrone/plugin-sdk/runtime-env");
+    vi.doUnmock("aurotrone/plugin-sdk/webhook-ingress");
     vi.doUnmock("./auto-reply-delivery.js");
     vi.resetModules();
   });
@@ -433,7 +433,7 @@ describe("monitorLineProvider lifecycle", () => {
     }
   });
 
-  it.each<[string, InboundFixture, OConfig, unknown]>([
+  it.each<[string, InboundFixture, AurotroneConfig, unknown]>([
     [
       "dispatcherOptions.humanDelay",
       { replyToken: "reply-token", agentId: "ops", sessionKey: "line:U1" },

@@ -1,8 +1,8 @@
 import Foundation
-import OChatUI
-import OIPC
-import OKit
-import OProtocol
+import AurotroneChatUI
+import AurotroneIPC
+import AurotroneKit
+import AurotroneProtocol
 import Testing
 @testable import Aurotrone
 
@@ -322,21 +322,21 @@ struct QuickChatModelTests {
         #expect(QuickChatModel.routingTarget(
             scope: "global",
             selectedAgentID: "research",
-            mainKey: "main") == OChatSessionTarget(sessionKey: "global", agentID: "research"))
+            mainKey: "main") == AurotroneChatSessionTarget(sessionKey: "global", agentID: "research"))
         #expect(QuickChatModel.routingTarget(
             scope: "per-agent",
             selectedAgentID: "research",
-            mainKey: "daily") == OChatSessionTarget(
+            mainKey: "daily") == AurotroneChatSessionTarget(
             sessionKey: "agent:research:daily",
             agentID: nil))
         #expect(QuickChatModel.routingTarget(
             override: QuickChatSessionTargetOverride(key: "agent:main:telegram:direct:42", displayName: "Chat"),
-            base: OChatSessionTarget(sessionKey: "agent:research:daily", agentID: nil)) ==
-            OChatSessionTarget(sessionKey: "agent:main:telegram:direct:42", agentID: nil))
+            base: AurotroneChatSessionTarget(sessionKey: "agent:research:daily", agentID: nil)) ==
+            AurotroneChatSessionTarget(sessionKey: "agent:main:telegram:direct:42", agentID: nil))
         #expect(QuickChatModel.routingTarget(
             override: QuickChatSessionTargetOverride(key: "global", displayName: "Global"),
-            base: OChatSessionTarget(sessionKey: "global", agentID: "research")) ==
-            OChatSessionTarget(sessionKey: "global", agentID: "research"))
+            base: AurotroneChatSessionTarget(sessionKey: "global", agentID: "research")) ==
+            AurotroneChatSessionTarget(sessionKey: "global", agentID: "research"))
     }
 
     @Test func `recent override wins over agent pin and clears back to the pin`() async {
@@ -366,7 +366,7 @@ struct QuickChatModelTests {
     @Test func `dismissed reply returns only in its own conversation`() async throws {
         let directory = try makeTempDirForTests()
         defer { try? FileManager.default.removeItem(at: directory) }
-        let databases = try OClientDatabases(directoryURL: directory)
+        let databases = try AurotroneClientDatabases(directoryURL: directory)
         defer { try? databases.close() }
         let store = databases.store(gatewayID: "test")
         var sent: [String] = []
@@ -431,10 +431,10 @@ struct QuickChatModelTests {
     @Test func `dismiss before routing keeps the draft across quit and resolves it once`() async throws {
         let directory = try makeTempDirForTests()
         defer { try? FileManager.default.removeItem(at: directory) }
-        let databases = try OClientDatabases(directoryURL: directory)
+        let databases = try AurotroneClientDatabases(directoryURL: directory)
         defer { try? databases.close() }
         let store = databases.store(gatewayID: "test")
-        let target = OChatSessionTarget(sessionKey: "agent:work:main", agentID: nil)
+        let target = AurotroneChatSessionTarget(sessionKey: "agent:work:main", agentID: nil)
         store.saveQuickChatDraft("Earlier", for: target) { _ in }
         let model = self.makeModel(draftStore: store)
         _ = model.beginPresentation()
@@ -465,7 +465,7 @@ struct QuickChatModelTests {
     func `quit saves the next edit while a send is pending for offline reopening`(screenshot: Bool) async throws {
         let directory = try makeTempDirForTests()
         defer { try? FileManager.default.removeItem(at: directory) }
-        let databases = try OClientDatabases(directoryURL: directory)
+        let databases = try AurotroneClientDatabases(directoryURL: directory)
         defer { try? databases.close() }
         let store = databases.store(gatewayID: "test")
         let latch = SendLatch()
@@ -531,10 +531,10 @@ struct QuickChatModelTests {
     }
 
     @Test func `recent conversation receives only its own message at the canonical session key`() async {
-        var sentRoute: OChatSessionTarget?
+        var sentRoute: AurotroneChatSessionTarget?
         var sentMessage: String?
         let model = self.makeModel(sendHandler: { sessionKey, agentID, message, _, _, _ in
-            sentRoute = OChatSessionTarget(sessionKey: sessionKey, agentID: agentID)
+            sentRoute = AurotroneChatSessionTarget(sessionKey: sessionKey, agentID: agentID)
             sentMessage = message
             return "started"
         })
@@ -545,12 +545,12 @@ struct QuickChatModelTests {
         model.text = "hello"
 
         #expect(await model.send())
-        #expect(sentRoute == OChatSessionTarget(sessionKey: key, agentID: nil))
+        #expect(sentRoute == AurotroneChatSessionTarget(sessionKey: key, agentID: nil))
         #expect(sentMessage == "hello")
     }
 
     @Test func `global override preserves selected global agent`() async {
-        var sentRoute: OChatSessionTarget?
+        var sentRoute: AurotroneChatSessionTarget?
         let model = self.makeModel(
             agentsProvider: {
                 Self.agentsResult(
@@ -559,7 +559,7 @@ struct QuickChatModelTests {
                     scope: "global")
             },
             sendHandler: { sessionKey, agentID, _, _, _, _ in
-                sentRoute = OChatSessionTarget(sessionKey: sessionKey, agentID: agentID)
+                sentRoute = AurotroneChatSessionTarget(sessionKey: sessionKey, agentID: agentID)
                 return "started"
             })
         await self.prepare(model)
@@ -568,7 +568,7 @@ struct QuickChatModelTests {
         model.text = "hello"
 
         #expect(await model.send())
-        #expect(sentRoute == OChatSessionTarget(sessionKey: "global", agentID: "work"))
+        #expect(sentRoute == AurotroneChatSessionTarget(sessionKey: "global", agentID: "work"))
     }
 
     @Test func `agent display parses avatar forms and monogram`() {
@@ -627,7 +627,7 @@ struct QuickChatModelTests {
         model.text = "hello"
 
         #expect(await model.send())
-        #expect(model.lastAcceptedRoute == OChatSessionTarget(
+        #expect(model.lastAcceptedRoute == AurotroneChatSessionTarget(
             sessionKey: "agent:main:main",
             agentID: nil))
     }
@@ -759,7 +759,7 @@ struct QuickChatModelTests {
         _ action: String) async throws
     {
         var sentMessages: [String] = []
-        var sentAttachments: [[OChatAttachmentPayload]] = []
+        var sentAttachments: [[AurotroneChatAttachmentPayload]] = []
         var sentKeys: [String] = []
         var sentSessions: [String] = []
         let model = self.makeModel(sendHandler: { session, _, message, _, key, attachments in
@@ -891,7 +891,7 @@ struct QuickChatModelTests {
 
     private func makeModel(
         fallbackKey: String = "agent:main:main",
-        draftStore: OChatSQLiteTranscriptCache? = nil,
+        draftStore: AurotroneChatSQLiteTranscriptCache? = nil,
         gate: @autoclosure @escaping @MainActor () -> QuickChatConnectionGate = .available,
         sendStatus: String = "ok",
         sendError: Error? = nil,

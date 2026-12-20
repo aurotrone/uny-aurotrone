@@ -5,7 +5,7 @@ import { createAgentToolResultMiddlewareRunner } from "../agents/harness/tool-re
 import { withEnv } from "../test-utils/env.js";
 import { createHookRunner } from "./hooks.js";
 import { loadInstalledPluginIndex } from "./installed-plugin-index.js";
-import { loadOPlugins } from "./loader.js";
+import { loadAurotronePlugins } from "./loader.js";
 import {
   EMPTY_PLUGIN_SCHEMA,
   makePluginLoaderTempDir,
@@ -53,7 +53,7 @@ function createSetupFailureFixture(params: {
   });
   writeFixtureJson(
     pluginDir,
-    "o.plugin.json",
+    "aurotrone.plugin.json",
     pluginManifest(params.id, [params.channelId ?? params.id]),
   );
   writeFixtureText(
@@ -71,7 +71,7 @@ const THROWING_SETUP_ENTRY_SOURCE = `module.exports = {
 };`;
 
 function loadSetupPlugins(params: { paths: string[]; ids: string[]; enabled?: boolean }) {
-  return loadOPlugins({
+  return loadAurotronePlugins({
     cache: false,
     channelPluginLoadIntent: "setup",
     config: {
@@ -126,7 +126,7 @@ function loadBuiltArtifactScenario(scenario: BuiltArtifactScenario) {
   if (scenario.packageBeforeManifest && packageManifest) {
     writeFixtureJson(pluginDir, "package.json", packageManifest);
   }
-  writeFixtureJson(pluginDir, "o.plugin.json", pluginManifest(scenario.id));
+  writeFixtureJson(pluginDir, "aurotrone.plugin.json", pluginManifest(scenario.id));
   if (!scenario.packageBeforeManifest && packageManifest) {
     writeFixtureJson(pluginDir, "package.json", packageManifest);
   }
@@ -143,7 +143,7 @@ function loadBuiltArtifactScenario(scenario: BuiltArtifactScenario) {
   }
 
   const load = () =>
-    loadOPlugins({
+    loadAurotronePlugins({
       cache: false,
       preferBuiltPluginArtifacts: true,
       ...(scenario.origin === "bundled" ? { onlyPluginIds: [scenario.id] } : {}),
@@ -174,7 +174,7 @@ async function loadSourceExternalArtifactScenario(params: {
   packageLocalBody: string;
   rootBuildBody?: string;
   runtimeOverlayBody?: string;
-  loadOptions?: Parameters<typeof loadOPlugins>[0];
+  loadOptions?: Parameters<typeof loadAurotronePlugins>[0];
   sourceSelection?: "file" | "directory" | "symlink" | "plugin-mount" | "parent-mount";
   fromInstalledIndex?: boolean;
 }) {
@@ -191,7 +191,7 @@ async function loadSourceExternalArtifactScenario(params: {
   mkdirSafe(path.join(repoRoot, ".git"));
   mkdirSafe(path.join(repoRoot, "src"));
   writeFixtureText(repoRoot, "pnpm-workspace.yaml", "packages: []\n");
-  writeFixtureJson(sourceDir, "o.plugin.json", pluginManifest(id));
+  writeFixtureJson(sourceDir, "aurotrone.plugin.json", pluginManifest(id));
   writeFixtureJson(sourceDir, "package.json", {
     aurotrone: {
       extensions: ["./index.ts"],
@@ -203,8 +203,8 @@ async function loadSourceExternalArtifactScenario(params: {
   if (params.rootBuildBody) {
     mkdirSafe(rootBuildDir);
     fs.copyFileSync(
-      path.join(sourceDir, "o.plugin.json"),
-      path.join(rootBuildDir, "o.plugin.json"),
+      path.join(sourceDir, "aurotrone.plugin.json"),
+      path.join(rootBuildDir, "aurotrone.plugin.json"),
     );
     writeFixtureJson(rootBuildDir, "package.json", {
       aurotrone: { extensions: ["./index.js"] },
@@ -264,7 +264,7 @@ async function loadSourceExternalArtifactScenario(params: {
           const manifestRegistry = index
             ? loadPluginManifestRegistryForInstalledIndex({ index, config })
             : loadPluginManifestRegistryCore({ config });
-          return loadOPlugins({
+          return loadAurotronePlugins({
             cache: false,
             preferBuiltPluginArtifacts: true,
             onlyPluginIds: [id],
@@ -281,7 +281,7 @@ async function loadSourceExternalArtifactScenario(params: {
   }
 }
 
-describe("loadOPlugins", () => {
+describe("loadAurotronePlugins", () => {
   it("setup-loads a trusted global channel plugin when the caller scopes to it", () => {
     useNoBundledPlugins();
     const marker = path.join(makePluginLoaderTempDir(), "trusted-global-channel-imported.txt");
@@ -301,7 +301,7 @@ ${channelPluginSource({
       );
       writeFixtureJson(
         globalDir,
-        "o.plugin.json",
+        "aurotrone.plugin.json",
         pluginManifest("trusted-global-channel", ["trusted-global-channel"]),
       );
       writeFixtureJson(globalDir, "package.json", {
@@ -313,7 +313,7 @@ ${channelPluginSource({
         },
       });
 
-      const scopedSetupRegistry = loadOPlugins({
+      const scopedSetupRegistry = loadAurotronePlugins({
         cache: false,
         config: {
           plugins: {
@@ -353,13 +353,13 @@ ${channelPluginSource({
   blurb: "auto-enabled load-path setup gate",
 })}`,
     });
-    writeFixtureJson(plugin.dir, "o.plugin.json", {
+    writeFixtureJson(plugin.dir, "aurotrone.plugin.json", {
       id: "auto-enabled-load-path-channel",
       configSchema: EMPTY_PLUGIN_SCHEMA,
       channels: ["auto-enabled-load-path-channel"],
     });
 
-    const scopedSetupRegistry = loadOPlugins({
+    const scopedSetupRegistry = loadAurotronePlugins({
       cache: false,
       config: {
         channels: {
@@ -553,7 +553,7 @@ ${channelPluginSource({
       expectBundledFullRuntimeLoaded,
     }: SetupEntryScenario) => {
       const built = createSetupEntryChannelPluginFixture(fixture);
-      const registry = loadOPlugins({
+      const registry = loadAurotronePlugins({
         cache: false,
         ...(loadOptions?.setupIntent ? { channelPluginLoadIntent: "setup" as const } : {}),
         config: {
@@ -1050,7 +1050,7 @@ ${channelPluginSource({
     });
     writeFixtureJson(
       pluginDir,
-      "o.plugin.json",
+      "aurotrone.plugin.json",
       pluginManifest("workspace-artifact-symlink-test"),
     );
     writeFixtureText(
@@ -1069,7 +1069,7 @@ ${channelPluginSource({
       return;
     }
 
-    const registry = loadOPlugins({
+    const registry = loadAurotronePlugins({
       cache: false,
       preferBuiltPluginArtifacts: true,
       config: {

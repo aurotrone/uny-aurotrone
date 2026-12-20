@@ -8,7 +8,7 @@ import { hasResolvedRosterBeforeMigrations } from "../config/agent-roster-proven
 import { readConfigFileSnapshot, resolveConfigSnapshotHash } from "../config/config.js";
 import { migrateLegacyMainSessionKeys } from "../config/sessions/legacy-main-session-migration.js";
 import { projectSetupConfigChanges } from "../config/source-value-projection.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 
 export type FirstOnboardingAgent = { name: string; team?: boolean };
@@ -23,10 +23,10 @@ export function validateFirstOnboardingAgentName(value: string | undefined): str
 }
 
 function mergeOnboardingCandidate(params: {
-  base: OConfig;
-  candidate: OConfig;
-  currentRuntime: OConfig;
-}): OConfig {
+  base: AurotroneConfig;
+  candidate: AurotroneConfig;
+  currentRuntime: AurotroneConfig;
+}): AurotroneConfig {
   const merged = projectSetupConfigChanges(params.currentRuntime, params.base, params.candidate);
   return {
     ...merged,
@@ -38,17 +38,17 @@ function mergeOnboardingCandidate(params: {
 }
 
 export async function ensureOnboardingAgent(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   workspace: string;
   firstAgent?: FirstOnboardingAgent;
   preserveCandidateRoster?: boolean;
-  baseConfig?: OConfig;
+  baseConfig?: AurotroneConfig;
   expectedConfigHash?: string | null;
   beforePersistentApply?: () => void;
   skipBootstrap?: true;
 }): Promise<{
-  config: OConfig;
-  configBase: OConfig;
+  config: AurotroneConfig;
+  configBase: AurotroneConfig;
   agentId: string;
   bootstrapPending: boolean;
   createdAgent: boolean;

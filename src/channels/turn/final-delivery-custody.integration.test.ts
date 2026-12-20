@@ -18,9 +18,9 @@ import { createPendingFinalFixture } from "../../infra/outbound/delivery-queue.t
 import { createStructuredOutboundPayloadPlan } from "../../infra/outbound/payloads.js";
 import { peekSystemEvents, resetSystemEventsForTest } from "../../infra/system-events.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../../state/aurotrone-agent-db.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import { dispatchRoutedChannelTurn } from "./lifecycle.js";
 import type { ChannelTurnDeliveryAdapter } from "./types.js";
@@ -53,7 +53,7 @@ vi.mock("../../config/sessions/transcript.js", async (importOriginal) => ({
 }));
 
 describe("final delivery custody end to end", () => {
-  const sessionDirs = useSessionStoreTempDirs(afterAll, "o-final-custody-e2e-");
+  const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-final-custody-e2e-");
   let storePath: string;
   const sessionKey = "agent:main:telegram:direct:chat-1";
   const route = { channel: "telegram", accountId: "default" };
@@ -249,8 +249,8 @@ describe("final delivery custody end to end", () => {
     expect(nextTurn).toHaveBeenCalledOnce();
     expectNoExtraMessage();
 
-    await closeOAgentDatabasesAsync(path.dirname(storePath));
-    closeOAgentDatabasesForTest(path.dirname(storePath));
+    await closeAurotroneAgentDatabasesAsync(path.dirname(storePath));
+    closeAurotroneAgentDatabasesForTest(path.dirname(storePath));
     await settleDurableDelivery(completion, { platformSendStarted: true });
     await freshTurn();
     expect(entry()?.pendingFinalDelivery).toEqual(recorded);

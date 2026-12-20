@@ -373,7 +373,7 @@ export function ExpandedToolCardContent(props: ToolCardContentProps) {
   const outcome = () => output().outcome;
   const sidebarAction = () => (
     <Show when={props.options.onOpenSidebar}>
-      <o-tooltip prop:content={t("chat.toolCards.openDetailsTooltip")}>
+      <aurotrone-tooltip prop:content={t("chat.toolCards.openDetailsTooltip")}>
         <button
           class="chat-tool-card__action-btn"
           type="button"
@@ -384,7 +384,7 @@ export function ExpandedToolCardContent(props: ToolCardContentProps) {
             <Icon name="panelRightOpen" />
           </span>
         </button>
-      </o-tooltip>
+      </aurotrone-tooltip>
     </Show>
   );
   return (

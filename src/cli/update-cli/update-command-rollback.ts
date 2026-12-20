@@ -6,7 +6,7 @@ import { ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS_ENV } from "../../config/future-
 import { hashConfigRaw } from "../../config/io.read-helpers.js";
 import { withConfigMutationLock } from "../../config/mutate.js";
 import { resolveStateDir } from "../../config/paths.js";
-import type { ConfigFileSnapshot } from "../../config/types.o.js";
+import type { ConfigFileSnapshot } from "../../config/types.aurotrone.js";
 import {
   restoreGatewayServiceDefinitionBackup,
   verifyGatewayServiceDefinitionBackup,
@@ -32,8 +32,8 @@ import { loadPluginCohortRecovery } from "../../infra/update-run-recovery-store.
 import { updateRunStepsFromResultStep } from "../../infra/update-run-step.js";
 import type { UpdateRunResult } from "../../infra/update-runner-types.js";
 import { hasCommandProcessCleanupError } from "../../process/exec-result.js";
-import type { OSchemaVersions } from "../../state/o-schema-versions.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import type { AurotroneSchemaVersions } from "../../state/aurotrone-schema-versions.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import type { UpdateCommandOptions } from "./shared.js";
 import { settleUpdatePluginCohortInCandidate } from "./update-command-cohort.js";
 import {
@@ -70,8 +70,8 @@ export async function rollbackFailedUpdate(params: {
   databaseBackup?: UpdateDatabaseBackup;
   rollbackBlockedReason?: "state-migrated-no-rollback" | "rollback-state-unverified";
   schemaVersions?: UpdateStateSchemaVersion[];
-  candidateSchemaVersions?: OSchemaVersions;
-  previousSchemaVersions?: OSchemaVersions;
+  candidateSchemaVersions?: AurotroneSchemaVersions;
+  previousSchemaVersions?: AurotroneSchemaVersions;
   previousVerified?: boolean;
   originalManagedServiceRuntime?: OriginalManagedServiceRuntime;
   allowGatewayRestart?: boolean;
@@ -193,7 +193,7 @@ export async function rollbackFailedUpdate(params: {
       timeoutMs: params.timeoutMs,
     });
     assertCurrent();
-    const sharedPath = resolveOStateSqlitePath(env);
+    const sharedPath = resolveAurotroneStateSqlitePath(env);
     if (
       baseline === undefined ||
       !updateStateSchemaVersionsMatch(baseline, current, {

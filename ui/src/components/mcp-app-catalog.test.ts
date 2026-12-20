@@ -33,7 +33,7 @@ vi.mock("../pages/chat/chat-pane.tsx", async () => {
   const { defineSolidBridge } = await import("../lib/solid-bridge.ts");
   const { chatPaneProperties } = await import("../pages/chat/chat-pane-inputs.ts");
   return {
-    ChatPaneView: defineSolidBridge("o-chat-pane", () => null, {
+    ChatPaneView: defineSolidBridge("aurotrone-chat-pane", () => null, {
       properties: chatPaneProperties,
     }),
   };
@@ -143,7 +143,7 @@ function mountCatalog(context: unknown, initial: Parameters<typeof McpAppCatalog
   return {
     ...mounted,
     application,
-    element: mounted.container.querySelector<HTMLElement>("o-mcp-app-catalog")!,
+    element: mounted.container.querySelector<HTMLElement>("aurotrone-mcp-app-catalog")!,
     update(next: Partial<Parameters<typeof McpAppCatalog>[0]>) {
       setProps((current) => ({ ...current, ...next }));
       flush();
@@ -256,7 +256,7 @@ describe("app launch catalog", () => {
     await waitForSolid(() => expect(element.querySelector('[role="alert"]')).not.toBeNull());
     expect(element.querySelector('[role="alert"]')?.textContent).toBe(expected);
     if (tool) {
-      expect(element.querySelector("button, o-chat-pane")).toBeNull();
+      expect(element.querySelector("button, aurotrone-chat-pane")).toBeNull();
     }
     if (tool === "tray") {
       expect(createResult).not.toHaveBeenCalled();
@@ -537,14 +537,14 @@ describe("app launch catalog", () => {
       await waitForSolid(() => expect(request).toHaveBeenCalledOnce());
       first.resolve(result);
       await waitForSolid(() =>
-        expect(container.querySelector("o-chat-pane")?.mcpAppLaunch).toMatchObject({
+        expect(container.querySelector("aurotrone-chat-pane")?.mcpAppLaunch).toMatchObject({
           sessionKey: "agent:main:one",
           entrypoint: { resourceUri: "ui://parts/library" },
         }),
       );
       publish({ ...gateway.snapshot, sessionKey: "agent:main:two" });
       flush();
-      expect(container.querySelector("o-chat-pane")).toBeNull();
+      expect(container.querySelector("aurotrone-chat-pane")).toBeNull();
       await waitForSolid(() => expect(request).toHaveBeenCalledTimes(2));
       second.resolve({
         servers: result.servers.map((server) => ({
@@ -556,7 +556,7 @@ describe("app launch catalog", () => {
         })),
       });
       await waitForSolid(() =>
-        expect(container.querySelector("o-chat-pane")?.mcpAppLaunch).toMatchObject({
+        expect(container.querySelector("aurotrone-chat-pane")?.mcpAppLaunch).toMatchObject({
           sessionKey: "agent:main:two",
           entrypoint: { resourceUri: "ui://parts/library-second" },
         }),
@@ -859,7 +859,7 @@ describe("app launch catalog", () => {
     );
     flush();
     await waitForSolid(() =>
-      expect(element.querySelector("o-chat-pane")?.mcpAppLaunch).toMatchObject({
+      expect(element.querySelector("aurotrone-chat-pane")?.mcpAppLaunch).toMatchObject({
         sessionKey: "agent:main:main",
         serverName: "parts",
         entrypoint: { resourceUri: "ui://parts/library" },

@@ -1,5 +1,5 @@
-import { truncateUtf16Safe } from "o/plugin-sdk/string-coerce-runtime";
-import type { sanitizeTerminalText } from "o/plugin-sdk/terminal-safe-text";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { sanitizeTerminalText } from "aurotrone/plugin-sdk/terminal-safe-text";
 import { isJsonObject, type JsonObject, type CodexThread } from "./app-server/protocol.js";
 import { detachCodexCatalogString } from "./session-catalog-limits.js";
 import {

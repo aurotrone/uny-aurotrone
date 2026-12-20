@@ -18,7 +18,7 @@ async function failDraftRender(page: Page, persistFailure: boolean, failInitiall
       const defineProperty = Object.defineProperty;
       Object.defineProperty = (target, key, descriptor) => {
         const isDraft =
-          target instanceof HTMLElement && target.localName === "o-new-session-page";
+          target instanceof HTMLElement && target.localName === "aurotrone-new-session-page";
         if (isDraft && key === "data" && descriptor.get) {
           const read = descriptor.get.bind(target);
           return defineProperty(target, key, {
@@ -58,7 +58,7 @@ function withDraft(
 }
 
 const openDraft = (page: Page, route = "new?agent=main") => page.goto(suite.server.baseUrl + route);
-const openChat = (page: Page) => page.locator("o-chat-page").waitFor({ state: "visible" });
+const openChat = (page: Page) => page.locator("aurotrone-chat-page").waitFor({ state: "visible" });
 const returnToDraft = async (page: Page) => {
   await page.getByRole("link", { name: "New session" }).first().click();
   await page.locator(".new-session-page__message").waitFor({ state: "visible" });
@@ -69,7 +69,7 @@ async function recoverComposer({ page, gateway, composer }: DraftFixture, persis
   let heldProbe = false;
   if (persistent) {
     await page.route("**/index.html", async (route) => {
-      if (!heldProbe && route.request().headers()["x-o-reachability-probe"] === "1") {
+      if (!heldProbe && route.request().headers()["x-aurotrone-reachability-probe"] === "1") {
         heldProbe = true;
         probe.resolve(route);
       } else {
@@ -85,14 +85,14 @@ async function recoverComposer({ page, gateway, composer }: DraftFixture, persis
     await gateway.resolveDeferred("connect");
     await gateway.waitForRequest("agents.list");
     const probeResponse = page.waitForResponse(
-      (response) => response.request().headers()["x-o-reachability-probe"] === "1",
+      (response) => response.request().headers()["x-aurotrone-reachability-probe"] === "1",
     );
     await route.continue();
     expect((await probeResponse).status()).toBe(200);
     await page.waitForFunction(() => sessionStorage.getItem("test.newSessionBoots") === "2");
     await gateway.waitForRequest("connect");
     await gateway.resolveDeferred("connect");
-    const error = page.locator("o-new-session-page .lazy-view-error");
+    const error = page.locator("aurotrone-new-session-page .lazy-view-error");
     await error.waitFor({ state: "visible", timeout: 5000 });
     await error.getByRole("button", { name: "Retry", exact: true }).click();
     await error.waitFor({ state: "visible" });
@@ -117,7 +117,7 @@ async function preserveDraft({ page, composer }: DraftFixture) {
   await openDraft(page);
   await composer.fill("Keep this unsent draft");
   await page.evaluate(() => {
-    const host = document.querySelector("o-new-session-page");
+    const host = document.querySelector("aurotrone-new-session-page");
     if (!host) {
       throw new Error("Missing New Session host");
     }
@@ -125,7 +125,7 @@ async function preserveDraft({ page, composer }: DraftFixture) {
     Reflect.set(globalThis, "failNewSessionRender", true);
     Reflect.set(host, "data", data);
   });
-  const error = page.locator("o-new-session-page .lazy-view-error");
+  const error = page.locator("aurotrone-new-session-page .lazy-view-error");
   await error.waitFor({ state: "visible" });
   await page.evaluate(() => Reflect.set(globalThis, "failNewSessionRender", false));
   await error.getByRole("button", { name: "Retry", exact: true }).click();

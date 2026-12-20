@@ -3,7 +3,7 @@ use super::*;
 #[test]
 fn health_accepts_the_service_owners_ordinary_windows_runtime_path() {
     let root =
-        std::env::temp_dir().join(format!("o-runtime-health-{}", uuid::Uuid::new_v4()));
+        std::env::temp_dir().join(format!("aurotrone-runtime-health-{}", uuid::Uuid::new_v4()));
     fs::create_dir_all(&root).unwrap();
     let bun = root.join("bun.exe");
     fs::write(&bun, "synthetic Bun").unwrap();

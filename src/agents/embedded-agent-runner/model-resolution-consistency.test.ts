@@ -175,7 +175,7 @@ function createPreparedModelRuntime(config: Record<string, unknown>) {
   return {
     agentDir: "/tmp/agents/main/agent",
     config,
-    workspaceDir: "/tmp/o-model-resolution",
+    workspaceDir: "/tmp/aurotrone-model-resolution",
     pluginRegistry: {},
     configuredRuntimeModels: [],
     findConfiguredRuntimeModel: () => undefined,

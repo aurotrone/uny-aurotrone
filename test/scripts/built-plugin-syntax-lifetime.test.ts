@@ -21,7 +21,7 @@ beforeEach(reset);
 afterEach(close);
 
 function fixture(files: Record<string, string>) {
-  const rootDir = roots.make("o-built-syntax-");
+  const rootDir = roots.make("aurotrone-built-syntax-");
   for (const [file, source] of Object.entries(files)) {
     const target = path.join(rootDir, file);
     fs.mkdirSync(path.dirname(target), { recursive: true });

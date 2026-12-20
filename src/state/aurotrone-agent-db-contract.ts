@@ -4,9 +4,9 @@ import type {
   DatabaseFileIdentity,
   DatabasePathIdentity,
 } from "../infra/sqlite-worker-identity.js";
-import type { OStateDatabaseOptions } from "./o-state-db-contract.js";
+import type { AurotroneStateDatabaseOptions } from "./aurotrone-state-db-contract.js";
 
-export { AUROTRONE_AGENT_SCHEMA_VERSION } from "./o-schema-versions.js";
+export { AUROTRONE_AGENT_SCHEMA_VERSION } from "./aurotrone-schema-versions.js";
 export const AGENT_COLD_NAVIGATION_SCHEMA_VERSION = 39;
 export const AGENT_TEXT_SEARCH_SCHEMA_VERSION = 38;
 export const AGENT_COLD_ARCHIVE_CHUNKS_SCHEMA_VERSION = 37;
@@ -28,7 +28,7 @@ export { AGENT_DATABASE_PREFLIGHT_CONCURRENCY } from "../infra/worker-pool-sizin
 export const AGENT_DATABASE_PREPARATION_CONCURRENCY = 4;
 export const TRANSCRIPT_PLANNER_LEASE_PREFIX = "transcript-planner:";
 
-export type OAgentDatabase = {
+export type AurotroneAgentDatabase = {
   agentId: string;
   db: EngineConnection;
   path: string;
@@ -49,11 +49,11 @@ export type OAgentDatabase = {
   };
 };
 
-export type OAgentDatabaseOptions = OStateDatabaseOptions & {
+export type AurotroneAgentDatabaseOptions = AurotroneStateDatabaseOptions & {
   agentId: string;
 };
 
-export type OAgentDatabaseRepairAdmission = {
+export type AurotroneAgentDatabaseRepairAdmission = {
   integrityCheck?: "quick" | "full";
   integrityTables?: readonly string[];
   expectedIdentity?: DatabaseFileIdentity;
@@ -68,7 +68,7 @@ export type AgentLeaseRowIdentity = {
   ownerStartTime: number | null;
 };
 
-export type ORegisteredAgentDatabase = {
+export type AurotroneRegisteredAgentDatabase = {
   agentId: string;
   path: string;
   schemaVersion: number;
@@ -76,13 +76,13 @@ export type ORegisteredAgentDatabase = {
   sizeBytes: number | null;
 };
 
-export type OAgentDatabaseRegistryReadResult =
-  | { status: "available"; entries: ORegisteredAgentDatabase[] }
+export type AurotroneAgentDatabaseRegistryReadResult =
+  | { status: "available"; entries: AurotroneRegisteredAgentDatabase[] }
   | { status: "unavailable" };
 
 export type AgentDatabaseRegistryChange = Readonly<{ previous: symbol; current: symbol }>;
 
-export type OAgentDatabaseRegistrationCommit = Readonly<{
+export type AurotroneAgentDatabaseRegistrationCommit = Readonly<{
   agentId: string;
   agentPath: string;
   stateDatabasePath: string;
@@ -92,16 +92,16 @@ export type OAgentDatabaseRegistrationCommit = Readonly<{
 export type AgentDatabaseRegistryWorkerOperations = {
   "agentDatabaseRegistry.remove": {
     input: { agentId: string; agentPath: string; identity: DatabasePathIdentity };
-    output: OAgentDatabaseRegistrationCommit;
+    output: AurotroneAgentDatabaseRegistrationCommit;
   };
 };
 
-export type OAgentDatabaseRegistrationObserver = {
+export type AurotroneAgentDatabaseRegistrationObserver = {
   starting?: () => void;
-  committed?: (receipt: OAgentDatabaseRegistrationCommit) => void;
+  committed?: (receipt: AurotroneAgentDatabaseRegistrationCommit) => void;
 };
 
-export type OAgentDatabaseOwnerInspection =
+export type AurotroneAgentDatabaseOwnerInspection =
   | { status: "owned"; agentId: string }
   | { status: "unowned" }
   | { status: "unreadable" };

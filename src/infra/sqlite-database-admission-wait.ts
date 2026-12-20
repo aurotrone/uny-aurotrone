@@ -10,7 +10,7 @@ type AdmissionWait = {
 };
 type AdmissionWaitScope = { wait: AdmissionWait; parent?: AdmissionWaitScope; active: boolean };
 const admissionWait = resolveGlobalSingleton(
-  Symbol.for("o.sqliteDatabaseAdmissionWait"),
+  Symbol.for("aurotrone.sqliteDatabaseAdmissionWait"),
   () => new AsyncLocalStorage<AdmissionWaitScope>(),
 );
 

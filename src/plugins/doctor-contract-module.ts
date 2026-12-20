@@ -8,7 +8,7 @@ import type {
 import type { ChannelDoctorConfigMutation } from "../channels/plugins/types.adapters.js";
 import type { LegacyConfigRule } from "../config/legacy.shared.js";
 import type { SessionAcpMeta, SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import type {
   OpenKeyedStoreOptions,
   PluginDoctorRawStateEntry,
@@ -16,7 +16,7 @@ import type {
 } from "../plugin-state/plugin-state-store.js";
 import { coerceDoctorSessionRouteStateOwners } from "./doctor-session-route-state-owner-types.js";
 import type { PluginManifestDoctorContract } from "./manifest-types.js";
-import type { OPluginCliContext } from "./plugin-registration.types.js";
+import type { AurotronePluginCliContext } from "./plugin-registration.types.js";
 
 export type PluginDoctorStateMigrationDetection = {
   preview: string[];
@@ -122,7 +122,7 @@ export type PluginDoctorChannelIngressQueueAccess = {
 
 type PluginDoctorStateMigrationInput = {
   invocationPurpose?: "startup" | "doctor";
-  config: OConfig;
+  config: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   stateDir: string;
   oauthDir: string;
@@ -131,7 +131,7 @@ type PluginDoctorStateMigrationInput = {
 };
 
 export type PluginDoctorRecoveryCliContext = Pick<
-  OPluginCliContext,
+  AurotronePluginCliContext,
   "program" | "parentPath" | "config"
 > &
   Pick<PluginDoctorStateMigrationInput, "env" | "stateDir"> & {
@@ -212,7 +212,7 @@ export type PluginDoctorContractModule = {
   providerRenames?: unknown;
   resolveSessionStoreAgentIds?: unknown;
   /**
-   * @deprecated Declare static ownership in o.plugin.json sessionRouteStateOwners.
+   * @deprecated Declare static ownership in aurotrone.plugin.json sessionRouteStateOwners.
    * Removal plan: remove the module fallback in Aurotrone 2027.1 after external plugins migrate.
    */
   sessionRouteStateOwners?: unknown;
@@ -220,11 +220,11 @@ export type PluginDoctorContractModule = {
 };
 
 export type PluginDoctorCompatibilityNormalizer = (params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 }) => ChannelDoctorConfigMutation;
 
 type PluginDoctorSessionStoreAgentIdsResolver = (params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 }) => readonly string[];
 
 function coerceLegacyConfigRules(value: unknown): LegacyConfigRule[] {

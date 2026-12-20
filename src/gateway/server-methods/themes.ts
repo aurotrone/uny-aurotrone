@@ -28,7 +28,7 @@ import {
   getGatewayToolCallerIdentity,
   resolveGatewayPersonalToolParticipant,
 } from "../../agents/tools/gateway-caller-context.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { listPluginThemes } from "../../plugins/theme-catalog.js";
 import {
   getCanonicalUserPreferences,
@@ -126,7 +126,7 @@ function selectionMode(
 
 function selection(
   entries: Record<string, unknown>,
-  config: OConfig,
+  config: AurotroneConfig,
   catalog: ThemeCatalogEntry[],
   profileId: string | undefined,
 ): ThemeSelection {

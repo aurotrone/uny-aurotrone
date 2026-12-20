@@ -4,14 +4,14 @@ import {
   sqliteStringSet,
 } from "../../infra/kysely-sync.js";
 import { resolveAgentIdFromSessionKey } from "../../routing/session-key.js";
-import type { DB } from "../../state/o-agent-db.generated.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
-import { tableExists } from "../../state/o-state-db-schema-helpers.js";
+import type { DB } from "../../state/aurotrone-agent-db.generated.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { tableExists } from "../../state/aurotrone-state-db-schema-helpers.js";
 
 type ArchiveDatabase = Pick<DB, "session_transcript_archives">;
 
 export function listTranscriptArchivesFromDatabase(
-  database: Pick<OAgentDatabase, "db" | "agentId">,
+  database: Pick<AurotroneAgentDatabase, "db" | "agentId">,
   logicalAgentId: string | undefined,
   selectors: readonly string[],
   archiveNames: readonly string[],
@@ -20,7 +20,7 @@ export function listTranscriptArchivesFromDatabase(
 }
 
 export function listTranscriptArchiveIdentitiesFromDatabase(
-  database: Pick<OAgentDatabase, "db" | "agentId">,
+  database: Pick<AurotroneAgentDatabase, "db" | "agentId">,
   archiveNames: readonly string[],
 ) {
   return readTranscriptArchiveRows(database, undefined, [], archiveNames, false).map(
@@ -29,7 +29,7 @@ export function listTranscriptArchiveIdentitiesFromDatabase(
 }
 
 function readTranscriptArchiveRows(
-  { db, agentId }: Pick<OAgentDatabase, "db" | "agentId">,
+  { db, agentId }: Pick<AurotroneAgentDatabase, "db" | "agentId">,
   logicalAgentId: string | undefined,
   selectors: readonly string[],
   archiveNames: readonly string[],

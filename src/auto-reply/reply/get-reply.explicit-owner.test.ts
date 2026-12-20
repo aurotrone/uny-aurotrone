@@ -12,13 +12,13 @@ import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import { withPluginRuntimeRegistryScope } from "../../plugins/runtime/gateway-request-scope.js";
 import { createPluginRecord } from "../../plugins/status.test-helpers.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { createReplyAgentDefaults } from "./get-reply-config.test-support.js";
 import { withFullRuntimeReplyConfig } from "./get-reply-fast-path.js";
 
-let state: OTestState | undefined;
+let state: AurotroneTestState | undefined;
 afterEach(async () => {
   await state?.cleanup();
   clearRuntimeConfigSnapshot();
@@ -27,7 +27,7 @@ afterEach(async () => {
 });
 
 async function createExplicitOwnerConfig() {
-  state = await createOTestState({
+  state = await createAurotroneTestState({
     label: "explicit-reply",
     env: { AUROTRONE_TEST_FAST: "0" },
   });

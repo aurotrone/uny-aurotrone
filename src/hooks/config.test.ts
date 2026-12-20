@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withTempDirSync } from "../test-helpers/temp-dir.js";
 import { withEnv } from "../test-utils/env.js";
 import { shouldIncludeHook } from "./config.js";
@@ -15,7 +15,7 @@ const entry: HookEntry = {
   hook: {
     name: HOOK_NAME,
     description: "Requires an environment variable",
-    source: "o-bundled",
+    source: "aurotrone-bundled",
     filePath: "/tmp/HOOK.md",
     baseDir: "/tmp",
     handlerPath: "/tmp/handler.js",
@@ -27,7 +27,7 @@ const entry: HookEntry = {
   },
 };
 
-function configWithEnv(value: string): OConfig {
+function configWithEnv(value: string): AurotroneConfig {
   return {
     hooks: {
       internal: {
@@ -39,14 +39,14 @@ function configWithEnv(value: string): OConfig {
   };
 }
 
-function evaluate(config?: OConfig) {
+function evaluate(config?: AurotroneConfig) {
   const runtimeIncluded = shouldIncludeHook({ entry, config });
   const status = buildWorkspaceHookStatus("/tmp", { entries: [entry], config }).hooks[0];
   return { runtimeIncluded, status };
 }
 
 it("includes a hook after an accepted binary is installed on unchanged PATH", () => {
-  withTempDirSync({ prefix: "o-hook-binary-" }, (binDir) => {
+  withTempDirSync({ prefix: "aurotrone-hook-binary-" }, (binDir) => {
     const binaryEntry: HookEntry = {
       ...entry,
       metadata: { events: ["command:new"], requires: { anyBins: ["fixture-hook-tool"] } },

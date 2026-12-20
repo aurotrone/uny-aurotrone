@@ -1112,7 +1112,7 @@ src/agents/execution-auth-binding.ts	1
 src/agents/failover-error.ts	2
 src/agents/fallback-skip-cache.ts	1
 src/agents/fast-mode.ts	1
-src/agents/harness/builtin-o.ts	2
+src/agents/harness/builtin-aurotrone.ts	2
 src/agents/harness/context-engine-lifecycle.ts	3
 src/agents/harness/context-engine-turn-outbox.ts	1
 src/agents/harness/gateway-question.ts	4
@@ -1231,7 +1231,7 @@ src/agents/tools/message-tool-discovery.ts	2
 src/agents/tools/message-tool-execution.ts	3
 src/agents/tools/mobile-ui-tool.ts	2
 src/agents/tools/nodes-tool.ts	1
-src/agents/tools/o-delegate-tool.ts	1
+src/agents/tools/aurotrone-delegate-tool.ts	1
 src/agents/tools/portal-tool.ts	1
 src/agents/tools/screen-tool.ts	1
 src/agents/tools/session-status-tool.ts	5
@@ -1799,7 +1799,7 @@ src/infra/net/undici-dispatcher-options.ts	3
 src/infra/net/undici-global-dispatcher.ts	2
 src/infra/node-commands.ts	1
 src/infra/npm-managed-root.ts	3
-src/infra/o-root.ts	1
+src/infra/aurotrone-root.ts	1
 src/infra/outbound/agent-delivery.ts	2
 src/infra/outbound/deliver-channel.ts	3
 src/infra/outbound/deliver-prepare.ts	1
@@ -1860,7 +1860,7 @@ src/infra/state-migrations.tui-last-session.ts	2
 src/infra/state-migrations.workspace-setup-store.ts	1
 src/infra/state-migrations.workspace-setup.ts	1
 src/infra/tailscale.ts	4
-src/infra/tmp-o-dir.ts	1
+src/infra/tmp-aurotrone-dir.ts	1
 src/infra/update-check-package-target.ts	2
 src/infra/update-global.ts	2
 src/infra/warning-filter.ts	3
@@ -1891,7 +1891,7 @@ src/logging/state.ts	6
 src/mcp/channel-bridge.ts	4
 src/mcp/channel-shared.ts	2
 src/mcp/codex-supervision-tools-serve.ts	1
-src/mcp/o-tools-serve-config.ts	1
+src/mcp/aurotrone-tools-serve-config.ts	1
 src/mcp/plugin-tools-handlers.ts	1
 src/media-understanding/entry-capabilities.ts	1
 src/media-understanding/image-model-runtime.ts	2
@@ -2140,13 +2140,13 @@ src/skills/runtime/remote-skills.ts	1
 src/snapshot/git-backup-codec.ts	7
 src/snapshot/local-repository.ts	3
 src/snapshot/manifest.ts	1
-src/state/o-agent-db-permissions.ts	1
-src/state/o-agent-db-session-migrations.ts	1
-src/state/o-state-db-delivery-queue-backfill.ts	1
-src/state/o-state-db-legacy-backfills.ts	3
-src/state/o-state-db-schema-helpers.ts	1
-src/state/o-state-db-schema-repair.ts	2
-src/state/o-state-ownership.ts	1
+src/state/aurotrone-agent-db-permissions.ts	1
+src/state/aurotrone-agent-db-session-migrations.ts	1
+src/state/aurotrone-state-db-delivery-queue-backfill.ts	1
+src/state/aurotrone-state-db-legacy-backfills.ts	3
+src/state/aurotrone-state-db-schema-helpers.ts	1
+src/state/aurotrone-state-db-schema-repair.ts	2
+src/state/aurotrone-state-ownership.ts	1
 src/system-agent/agent-turn.ts	1
 src/system-agent/greeting.ts	1
 src/system-agent/hosted-setup.runtime.ts	1

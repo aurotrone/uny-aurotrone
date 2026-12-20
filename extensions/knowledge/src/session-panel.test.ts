@@ -1,5 +1,5 @@
 /* @vitest-environment jsdom */
-import type { ControlUiHost, ControlUiPanel } from "o/plugin-sdk/control-ui";
+import type { ControlUiHost, ControlUiPanel } from "aurotrone/plugin-sdk/control-ui";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { registerSessionPanel } from "./session-panel.js";
 

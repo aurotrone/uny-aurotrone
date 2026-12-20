@@ -11,7 +11,7 @@ import { startCollectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sam
 const { values } = parseArgs({
   options: {
     root: { type: "string" },
-    source: { type: "string", default: "src/state/o-agent-execution-owner.ts" },
+    source: { type: "string", default: "src/state/aurotrone-agent-execution-owner.ts" },
     mode: { type: "string", default: "timing" },
     iterations: { type: "string", default: "1000" },
     capture: { type: "string", default: "sync" },
@@ -33,7 +33,7 @@ registerHooks({
   load(url, context, nextLoad) {
     if (
       url.startsWith("file:") &&
-      new URL(url).pathname.endsWith("/src/state/o-agent-execution-owner.ts")
+      new URL(url).pathname.endsWith("/src/state/aurotrone-agent-execution-owner.ts")
     ) {
       loaded = true;
       return { format: "module", source: stripTypeScriptTypes(source), shortCircuit: true };
@@ -48,25 +48,25 @@ applyLoggingConfig({
   consoleLevel: "silent",
 });
 const {
-  openOAgentDatabase,
-  closeOAgentDatabasesAsync,
-  runOAgentWriteTransaction,
-} = await import("../../src/state/o-agent-db.ts");
-const { closeOStateDatabaseAsync } = await import("../../src/state/o-state-db.ts");
+  openAurotroneAgentDatabase,
+  closeAurotroneAgentDatabasesAsync,
+  runAurotroneAgentWriteTransaction,
+} = await import("../../src/state/aurotrone-agent-db.ts");
+const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.ts");
 const { writeSessionEntry } =
   await import("../../src/config/sessions/session-accessor.sqlite-entry-store.ts");
-const { captureOAgentDatabaseExecution, captureOAgentDatabaseExecutionAsync } =
-  await import("../../src/state/o-agent-execution.ts");
+const { captureAurotroneAgentDatabaseExecution, captureAurotroneAgentDatabaseExecutionAsync } =
+  await import("../../src/state/aurotrone-agent-execution.ts");
 const capture =
   values.capture === "async"
-    ? captureOAgentDatabaseExecutionAsync
-    : captureOAgentDatabaseExecution;
+    ? captureAurotroneAgentDatabaseExecutionAsync
+    : captureAurotroneAgentDatabaseExecution;
 const { createSqliteWorkerOperationAdmission } =
   await import("../../src/infra/sqlite-worker-operation-admission.ts");
 assert(loaded, "Requested execution owner was not loaded");
 const options = { agentId: "synthetic", env: { AUROTRONE_STATE_DIR: root } };
-const seeded = openOAgentDatabase(options);
-runOAgentWriteTransaction((database) => {
+const seeded = openAurotroneAgentDatabase(options);
+runAurotroneAgentWriteTransaction((database) => {
   for (let i = 0; i < 5000; i++) {
     writeSessionEntry(database, `agent:synthetic:session-${i}`, {
       sessionId: `synthetic-${i}`,
@@ -74,7 +74,7 @@ runOAgentWriteTransaction((database) => {
     });
   }
 }, options);
-await closeOAgentDatabasesAsync();
+await closeAurotroneAgentDatabasesAsync();
 const requestSource = {
   assertCurrent() {},
   createAdmission(binding) {
@@ -175,8 +175,8 @@ try {
   fs.realpathSync.native = realpath;
   syncBuiltinESMExports();
   await retained?.release();
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
   await flushLogger();
   fs.rmSync(root, { recursive: true, force: true });
 }

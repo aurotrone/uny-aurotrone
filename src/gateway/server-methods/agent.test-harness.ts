@@ -318,7 +318,7 @@ export function operatorWriteGatewayClient(): AgentHandlerArgs["client"] {
       minProtocol: 1,
       maxProtocol: 1,
       client: {
-        id: "o-control-ui",
+        id: "aurotrone-control-ui",
         version: "test",
         platform: "test",
         mode: "ui",

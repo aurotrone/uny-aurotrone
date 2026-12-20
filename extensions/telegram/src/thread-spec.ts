@@ -1,4 +1,4 @@
-import { parseStrictPositiveInteger } from "o/plugin-sdk/number-runtime";
+import { parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
 import { TELEGRAM_INVALID_TOPIC_ID_MESSAGE } from "./targets.js";
 
 export type TelegramThreadSpec = {

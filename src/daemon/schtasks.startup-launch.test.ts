@@ -61,7 +61,7 @@ async function writeCmdScript(env: Record<string, string | undefined>) {
 }
 describe("Windows Startup launcher", () => {
   it.each(["cmd", "bat"])("launches an installed .%s wrapper through cmd.exe", async (ext) => {
-    await withWindowsEnv("o-win-wrapper-", async ({ env, tmpDir }) => {
+    await withWindowsEnv("aurotrone-win-wrapper-", async ({ env, tmpDir }) => {
       const wrapper = path.join(tmpDir, `aurotrone wrapper.${ext}`);
       spawn.mockImplementation((command: string) => {
         if (/\.(?:cmd|bat)$/iu.test(command)) {
@@ -89,7 +89,7 @@ describe("Windows Startup launcher", () => {
   });
 
   it.each(["spawn", "access"])("rejects %s failure without detaching", async (failure) => {
-    await withWindowsEnv("o-win-startup-", async ({ env, tmpDir }) => {
+    await withWindowsEnv("aurotrone-win-startup-", async ({ env, tmpDir }) => {
       env.AUROTRONE_STATE_DIR = path.join(tmpDir, "state & %USERPROFILE%");
       const scriptPath = await writeCmdScript(env);
       const error = Object.assign(new Error("spawn cmd ENOENT"), { code: "ENOENT" });
@@ -121,7 +121,7 @@ describe("Windows Startup launcher", () => {
   });
 
   it.each(["supervisor", "cmd"])("detaches the %s launcher only after admission", async (kind) => {
-    await withWindowsEnv("o-win-startup-", async ({ env, tmpDir }) => {
+    await withWindowsEnv("aurotrone-win-startup-", async ({ env, tmpDir }) => {
       env.AUROTRONE_STATE_DIR = path.join(tmpDir, "state & %USERPROFILE% !");
       const scriptPath = resolveTaskScriptPath(env);
       if (kind === "cmd") {
@@ -168,7 +168,7 @@ describe("Windows Startup launcher", () => {
   it.each(["generated", "customized", "customized pair"] as const)(
     "preserves a %s Windows login item on reinstall",
     async (kind) => {
-      await withWindowsEnv("o-win-legacy-", async ({ env }) => {
+      await withWindowsEnv("aurotrone-win-legacy-", async ({ env }) => {
         await writeGatewayScript(env);
         const cmd = resolveStartupEntryPath(env, "cmd");
         const scriptPath = resolveTaskScriptPath(env);
@@ -225,7 +225,7 @@ describe("Windows Startup launcher", () => {
   it.each(["stop", "restart", "reinstall", "takeover", "stopped", "rejected", "queued", "pending"])(
     "%s stops only the old Startup supervisor tree",
     async (action) => {
-      await withWindowsEnv("o-win-supervisor-stop-", async ({ env }) => {
+      await withWindowsEnv("aurotrone-win-supervisor-stop-", async ({ env }) => {
         const command = '"C:\\node.exe" "C:\\aurotrone\\dist\\index.js" gateway --port 18789';
         const scriptPath = resolveTaskScriptPath(env);
         await fs.mkdir(path.dirname(scriptPath), { recursive: true });
@@ -384,7 +384,7 @@ describe("Windows Startup launcher", () => {
   it.each(["cmd", "vbs"] as const)(
     "restores the prior .%s Startup entry and task script on a rejected spawn",
     async (extension) => {
-      await withWindowsEnv("o-win-reinstall-", async ({ env }) => {
+      await withWindowsEnv("aurotrone-win-reinstall-", async ({ env }) => {
         schtasksRegistration.response = { code: 1, stdout: "", stderr: "Task not found" };
         spawnSync.mockImplementation((_exe, args) =>
           args?.includes("-EncodedCommand")

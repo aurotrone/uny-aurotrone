@@ -93,9 +93,9 @@ it("keeps native Bash detail without asserting ambiguous MCP execution", () => {
     ).toContain("echo retained");
 
     for (const [toolCallId, name, expectedName, kind] of [
-      ["mcp-1", "mcp__o__exec", "exec", "mcp_tool_use"],
-      ["mcp-generic-1", "mcp__o__exec", "exec", "tool_use"],
-      ["mcp-gemini-1", "mcp_o_exec", "exec", "tool_use"],
+      ["mcp-1", "mcp__aurotrone__exec", "exec", "mcp_tool_use"],
+      ["mcp-generic-1", "mcp__aurotrone__exec", "exec", "tool_use"],
+      ["mcp-gemini-1", "mcp_aurotrone_exec", "exec", "tool_use"],
       ["mcp-third-party-1", "mcp_docs_exec", "mcp_docs_exec", "tool_use"],
     ] as const) {
       complete(toolCallId, name, kind, "requested command", "result with ambiguous execution");

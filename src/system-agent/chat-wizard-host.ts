@@ -306,7 +306,7 @@ export class ChatWizardHost {
   ): SystemAgentChatReply {
     if (this.options.surface === "gateway") {
       return {
-        text: "Open Settings to change your model or connect a channel. To change providers from a shell, run `aurotrone onboard` on the machine running O.",
+        text: "Open Settings to change your model or connect a channel. To change providers from a shell, run `aurotrone onboard` on the machine running Aurotrone.",
         action: "none",
       };
     }

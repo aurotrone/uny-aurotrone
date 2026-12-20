@@ -1,7 +1,7 @@
 import type {
   ModelDefinitionConfig,
   ModelProviderConfig,
-} from "o/plugin-sdk/provider-model-shared";
+} from "aurotrone/plugin-sdk/provider-model-shared";
 import { resolveLmstudioProviderAuthMode } from "./provider-auth.js";
 
 export function buildLmstudioSetupProviderConfig(params: {

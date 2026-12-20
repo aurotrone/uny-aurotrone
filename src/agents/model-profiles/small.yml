@@ -4,11 +4,11 @@ metadata:
   namespace: aurotrone
   name: small
   sources:
-    - uri: https://github.com/o/rfcs/commit/499bacec231c89d57ac8b278e8deb7ec5cc9bb1c
+    - uri: https://github.com/aurotrone/rfcs/commit/499bacec231c89d57ac8b278e8deb7ec5cc9bb1c
       revision: 499bacec231c89d57ac8b278e8deb7ec5cc9bb1c
     - uri: https://github.com/aurotrone/aurotrone/blob/b11c5018a75926e1c59ea4db7b7f03ec3fd0c0a4/src/agents/system-prompt-policy-sections.ts
       revision: b11c5018a75926e1c59ea4db7b7f03ec3fd0c0a4
-extends: o/base
+extends: aurotrone/base
 appliesTo:
   runtimes: [embedded]
   tasks: [chat]
@@ -25,7 +25,7 @@ spec:
                 Keep reads and reviews read-only. Skip unrequested external or destructive steps. Decide reversible details. Ask about consequential choices.
                 Check changing facts live when possible. Retry weak lookups differently. Flag gaps.
                 Verify each deliverable against the request, separate tested from inferred and stop. Never alter tests or verifiers to pass unless asked.
-  o.ai:
+  aurotrone.ai:
     schemaVersion: 1
     embedded:
       chat:

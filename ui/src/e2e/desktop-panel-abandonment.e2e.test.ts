@@ -44,7 +44,7 @@ suite.define(() => {
           return context.gateway.snapshot.client === original && original?.connected === true;
         }, requester);
       const rfb = await installScriptedRfbServer(page);
-      const panel = page.locator("o-desktop-panel");
+      const panel = page.locator("aurotrone-desktop-panel");
       const open = () =>
         page.evaluate((target) => {
           window.dispatchEvent(

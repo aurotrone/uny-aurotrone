@@ -4,8 +4,8 @@ import { Worker } from "node:worker_threads";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { AGENT_SCHEMA_COMPATIBILITY } from "../state/o-agent-db-schema-compatibility.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "../state/o-agent-schema.js";
+import { AGENT_SCHEMA_COMPATIBILITY } from "../state/aurotrone-agent-db-schema-compatibility.js";
+import { AUROTRONE_AGENT_SCHEMA_SQL } from "../state/aurotrone-agent-schema.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 

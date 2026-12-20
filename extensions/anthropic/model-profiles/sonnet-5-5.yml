@@ -6,7 +6,7 @@ metadata:
   sources:
     - uri: https://github.com/aurotrone/aurotrone/blob/a574cb6e8212e438c2c5fec811b51ec8f57e8b10/packages/llm-core/src/model-contracts/anthropic.ts#L56-L66
       revision: a574cb6e8212e438c2c5fec811b51ec8f57e8b10
-extends: o/base
+extends: aurotrone/base
 appliesTo:
   providers: [anthropic]
   runtimes: [embedded]

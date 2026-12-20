@@ -4,26 +4,26 @@ import { isGatewayExternallySupervised } from "../../infra/gateway-supervision.j
 import { runSqliteReadOperationSync } from "../../infra/sqlite-schema-facts.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { normalizeAgentId } from "../../routing/session-key.js";
-import { loadOAgentCanonicalValidationReceipt } from "../../state/o-agent-canonical-validation-receipt.js";
+import { loadAurotroneAgentCanonicalValidationReceipt } from "../../state/aurotrone-agent-canonical-validation-receipt.js";
 import {
-  isOAgentDatabasePathCurrent,
-  readOAgentDatabaseIdentity,
-} from "../../state/o-agent-db-identity.js";
-import { retainOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly.js";
+  isAurotroneAgentDatabasePathCurrent,
+  readAurotroneAgentDatabaseIdentity,
+} from "../../state/aurotrone-agent-db-identity.js";
+import { retainAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
 import {
-  getOAgentDatabaseValidation,
-  hasOAgentCanonicalValidation,
-  markOAgentCanonicalValidation,
-} from "../../state/o-agent-db-validation-cache.js";
+  getAurotroneAgentDatabaseValidation,
+  hasAurotroneAgentCanonicalValidation,
+  markAurotroneAgentCanonicalValidation,
+} from "../../state/aurotrone-agent-db-validation-cache.js";
 import {
-  isIncognitoOAgentSqlitePath,
-  resolveOAgentSqlitePath,
-  type OAgentDatabaseOptions,
-} from "../../state/o-agent-db.js";
+  isIncognitoAurotroneAgentSqlitePath,
+  resolveAurotroneAgentSqlitePath,
+  type AurotroneAgentDatabaseOptions,
+} from "../../state/aurotrone-agent-db.js";
 import {
-  resolveOStateDirForDatabasePath,
-  resolveOStateSqlitePath,
-} from "../../state/o-state-db.paths.js";
+  resolveAurotroneStateDirForDatabasePath,
+  resolveAurotroneStateSqlitePath,
+} from "../../state/aurotrone-state-db.paths.js";
 import {
   withSqliteReclamationWorker,
   type ClaimedReclamationWorkerUse,
@@ -38,30 +38,30 @@ const log = createSubsystemLogger("sessions/canonical-validation");
 const runtimeDrains = new Map<string, Promise<void>>();
 
 export async function certifySessionCanonicalValidationPending(
-  options: OAgentDatabaseOptions,
+  options: AurotroneAgentDatabaseOptions,
   withWorker: ClaimedReclamationWorkerUse = withSqliteReclamationWorker,
   assertCurrentOwner?: () => void,
 ): Promise<void> {
   const assertOwnerCurrent = () => assertCurrentOwner?.();
   assertOwnerCurrent();
   const sourceEnv = options.env ?? process.env;
-  const pathname = resolveOAgentSqlitePath(options);
-  if (isIncognitoOAgentSqlitePath(pathname, options)) {
+  const pathname = resolveAurotroneAgentSqlitePath(options);
+  if (isIncognitoAurotroneAgentSqlitePath(pathname, options)) {
     return;
   }
-  const native = withEngineStoreAdmission(() => retainOAgentDatabaseReadOnly(options));
+  const native = withEngineStoreAdmission(() => retainAurotroneAgentDatabaseReadOnly(options));
   if (!native.found) {
     return;
   }
   const { database, claim } = native;
   const validationOwner = { database, isCurrent: claim.isCurrent };
-  const drainKey = readOAgentDatabaseIdentity(database).incarnation;
+  const drainKey = readAurotroneAgentDatabaseIdentity(database).incarnation;
   let oversizedRows = 0;
   try {
     const initialize = withEngineStoreAdmission(() =>
       runSqliteReadOperationSync(database.db, () => {
-        loadOAgentCanonicalValidationReceipt(database);
-        return !hasOAgentCanonicalValidation(database);
+        loadAurotroneAgentCanonicalValidationReceipt(database);
+        return !hasAurotroneAgentCanonicalValidation(database);
       }),
     );
     if (!initialize) {
@@ -70,10 +70,10 @@ export async function certifySessionCanonicalValidationPending(
     let initializeCanonicalValidation = true;
     const databaseOptions = {
       agentId: normalizeAgentId(options.agentId),
-      path: readOAgentDatabaseIdentity(database).filename,
+      path: readAurotroneAgentDatabaseIdentity(database).filename,
       env: {
-        AUROTRONE_STATE_DIR: resolveOStateDirForDatabasePath(
-          options.database?.path ?? resolveOStateSqlitePath(sourceEnv),
+        AUROTRONE_STATE_DIR: resolveAurotroneStateDirForDatabasePath(
+          options.database?.path ?? resolveAurotroneStateSqlitePath(sourceEnv),
         ),
         ...(isGatewayExternallySupervised(sourceEnv)
           ? { AUROTRONE_SUPERVISOR_MODE: "external" }
@@ -143,15 +143,15 @@ export async function certifySessionCanonicalValidationPending(
             assertOwnerCurrent();
             assertReadinessCurrent();
             claim.assertCurrent();
-            const currentValidation = getOAgentDatabaseValidation(database);
+            const currentValidation = getAurotroneAgentDatabaseValidation(database);
             if (!currentValidation) {
               throw new Error("SQLite session reclamation database owner is no longer current");
             }
             oversizedRows += result.oversizedRows;
             if (!result.hasMore) {
               if (
-                !isOAgentDatabasePathCurrent(database) ||
-                !markOAgentCanonicalValidation(database)
+                !isAurotroneAgentDatabasePathCurrent(database) ||
+                !markAurotroneAgentCanonicalValidation(database)
               ) {
                 throw new Error("SQLite session reclamation database owner is no longer current");
               }
@@ -189,8 +189,8 @@ export async function certifySessionCanonicalValidationPending(
           assertReadinessCurrent();
           claim.assertCurrent();
           if (
-            !isOAgentDatabasePathCurrent(database) ||
-            !hasOAgentCanonicalValidation(database)
+            !isAurotroneAgentDatabasePathCurrent(database) ||
+            !hasAurotroneAgentCanonicalValidation(database)
           ) {
             throw new Error("SQLite session reclamation database owner is no longer current");
           }

@@ -64,7 +64,7 @@ async function writeGate(gate: string, value = "release\n", nonblocking = false)
 }
 
 async function receiverFixture(rsync: string, preloadSource: string) {
-  const root = tempDirs.make("o-workspace-receiver-");
+  const root = tempDirs.make("aurotrone-workspace-receiver-");
   const bin = path.join(root, "bin");
   await Promise.all([fs.mkdir(path.join(root, "home")), fs.mkdir(bin)]);
   const gate = path.join(root, "gate");

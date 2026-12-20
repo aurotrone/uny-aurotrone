@@ -1,5 +1,5 @@
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
-import type { PluginHookRegistration } from "o/plugin-sdk/plugin-test-runtime";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import type { PluginHookRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { describe, expect, it } from "vitest";
 import qaLabPlugin from "../../../index.js";
 import { QA_SESSION_OBSERVER_HEADER } from "../shared/session-observer-registry.js";

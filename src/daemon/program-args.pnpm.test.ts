@@ -19,7 +19,7 @@ async function writePackage(root: string, version: string) {
     path.join(root, "package.json"),
     JSON.stringify({ name: "aurotrone", version }),
   );
-  await fs.writeFile(path.join(root, "o.mjs"), 'import "./dist/index.js";\n');
+  await fs.writeFile(path.join(root, "aurotrone.mjs"), 'import "./dist/index.js";\n');
   await fs.writeFile(path.join(root, "dist", "index.js"), `export default "${version}";\n`);
 }
 
@@ -33,13 +33,13 @@ function gatewayArgs(cliEntrypoint: string, runtimePath = process.execPath) {
 }
 
 async function createPnpmInstall(nestedStore: boolean) {
-  const home = tempDirs.make("o-pnpm-task-");
+  const home = tempDirs.make("aurotrone-pnpm-task-");
   const layout = path.join(home, "pnpm", "global", "5");
   const modules = path.join(layout, "node_modules");
   const store = path.join(nestedStore ? modules : layout, ".pnpm");
   const stableRoot = path.join(modules, "aurotrone");
   const writeGeneration = async (version: string) => {
-    const root = path.join(store, `o@${version}`, "node_modules", "aurotrone");
+    const root = path.join(store, `aurotrone@${version}`, "node_modules", "aurotrone");
     await writePackage(root, version);
     return root;
   };
@@ -53,7 +53,7 @@ async function createPnpmInstall(nestedStore: boolean) {
 
 describe("pnpm Scheduled Task entrypoint", () => {
   it.each([
-    { layout: "global/5/.pnpm", nestedStore: false, entry: "o.mjs" },
+    { layout: "global/5/.pnpm", nestedStore: false, entry: "aurotrone.mjs" },
     { layout: "global/5/node_modules/.pnpm", nestedStore: true, entry: "dist/index.js" },
   ])(
     "keeps the saved launcher usable after replacement in $layout",
@@ -87,7 +87,7 @@ describe("pnpm Scheduled Task entrypoint", () => {
         const savedEntry = saved?.programArguments.at(-4);
         expect(saved?.programArguments[0]).toBe(runtimePath);
         expect(savedEntry).toBe(
-          path.win32.join(windowsHome, "pnpm/global/5/node_modules/o/dist/index.js"),
+          path.win32.join(windowsHome, "pnpm/global/5/node_modules/aurotrone/dist/index.js"),
         );
         expect(script).toContain(`"${runtimePath}" `);
         expect(script).not.toContain(".pnpm");
@@ -130,19 +130,19 @@ describe("pnpm Scheduled Task entrypoint", () => {
 });
 
 it.each([
-  { entry: "o.mjs", virtualStore: "node_modules/.pnpm" },
+  { entry: "aurotrone.mjs", virtualStore: "node_modules/.pnpm" },
   { entry: "dist/index.js", virtualStore: "node_modules/.pnpm" },
-  { entry: "o.mjs", virtualStore: ".pnpm" },
+  { entry: "aurotrone.mjs", virtualStore: ".pnpm" },
   { entry: "dist/index.js", virtualStore: ".pnpm" },
 ])(
   "keeps the persisted pnpm v11 systemd command usable after project replacement ($entry in $virtualStore)",
   async ({ entry, virtualStore }) => {
-    const home = tempDirs.make("o-pnpm-systemd-");
+    const home = tempDirs.make("aurotrone-pnpm-systemd-");
     const globalRoot = path.join(home, "global", "v11");
     const projectLink = path.join(globalRoot, "hash-a1b2");
     const writeProject = async (version: string) => {
       const project = path.join(globalRoot, `${version}-0`);
-      const root = path.join(project, virtualStore, `o@${version}/node_modules/o`);
+      const root = path.join(project, virtualStore, `aurotrone@${version}/node_modules/aurotrone`);
       await writePackage(root, version);
       await fs.mkdir(path.join(project, "node_modules"), { recursive: true });
       await fs.writeFile(
@@ -179,7 +179,7 @@ it.each([
     await expect(fs.readFile(savedEntry, "utf8")).resolves.toBe('export default "2026.10.2";\n');
     expect(savedEntry).toBe(path.join(projectLink, "node_modules", "aurotrone", "dist", "index.js"));
     const nodeEntry = node.programArguments[1]!;
-    expect(nodeEntry).toBe(path.join(projectLink, "node_modules", "aurotrone", "o.mjs"));
+    expect(nodeEntry).toBe(path.join(projectLink, "node_modules", "aurotrone", "aurotrone.mjs"));
     await expect(fs.readFile(nodeEntry, "utf8")).resolves.toBe('import "./dist/index.js";\n');
   },
 );

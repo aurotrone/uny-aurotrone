@@ -1,5 +1,5 @@
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import { requireFirstPostJsonRecordRequest } from "o/plugin-sdk/test-fixtures";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import { requireFirstPostJsonRecordRequest } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildOpenRouterSpeechProvider } from "./speech-provider.js";
 
@@ -8,8 +8,8 @@ const { assertOkOrThrowHttpErrorMock, postJsonRequestMock } = vi.hoisted(() => (
   postJsonRequestMock: vi.fn(),
 }));
 
-vi.mock("o/plugin-sdk/provider-http", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/provider-http")>()),
+vi.mock("aurotrone/plugin-sdk/provider-http", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-http")>()),
   assertOkOrThrowHttpError: assertOkOrThrowHttpErrorMock,
   postJsonRequest: postJsonRequestMock,
 }));

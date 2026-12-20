@@ -323,7 +323,7 @@ export async function prepareCliSessionHistoryReader(
       }
       messages.push({
         ...record,
-        ...(row.metadata ? { __o: JSON.parse(row.metadata) } : {}),
+        ...(row.metadata ? { __aurotrone: JSON.parse(row.metadata) } : {}),
       });
     }
     await assertCurrent();

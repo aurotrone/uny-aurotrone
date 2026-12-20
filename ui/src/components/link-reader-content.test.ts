@@ -439,7 +439,7 @@ describe("link reader document content", () => {
       ...sources.map((source, index) => "![Blocked " + index + "](" + source + ")"),
       "<script>alert(1)</script>",
       '<iframe src="https://bad.example"></iframe>',
-      "<o-agent-chat></o-agent-chat>",
+      "<aurotrone-agent-chat></aurotrone-agent-chat>",
       '[embed ref="cv_bad" /]',
       "[Unsafe :rocket:](javascript:alert(1))",
       '<span title=":rocket:">:warning:</span>',
@@ -449,7 +449,7 @@ describe("link reader document content", () => {
     const container = mount(detail(body));
     expect(
       container.querySelector(
-        "img, script, iframe, o-agent-chat, [data-file-path], [data-code], [onerror]",
+        "img, script, iframe, aurotrone-agent-chat, [data-file-path], [data-code], [onerror]",
       ),
     ).toBeNull();
     expect(container.querySelector('a[href^="javascript:"], span[title=":rocket:"]')).toBeNull();

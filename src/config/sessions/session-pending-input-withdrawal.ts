@@ -1,6 +1,6 @@
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { getAgentEventLifecycleGeneration } from "../../infra/agent-events.js";
-import { runOAgentWriteAdmission } from "../../state/o-agent-write-admission.js";
+import { runAurotroneAgentWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
 import { cloneEnvWithPlatformSemantics } from "../config-env-vars.js";
 import { resolveStateDir } from "../state-dir.js";
 import type { SessionAccessScope } from "./session-accessor.sqlite-contract.js";
@@ -173,7 +173,7 @@ async function withdrawSessionPendingInputs(
     }
   };
   return writeAdmission
-    ? runOAgentWriteAdmission(toDatabaseOptions(writeAdmission), withdraw, true)
+    ? runAurotroneAgentWriteAdmission(toDatabaseOptions(writeAdmission), withdraw, true)
     : withdraw();
 }
 

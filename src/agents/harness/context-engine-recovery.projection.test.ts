@@ -9,7 +9,7 @@ import {
   useReconcileWorkerObserver,
 } from "../../config/sessions/session-transcript-reconcile.test-support.js";
 import { createUserTurnTranscriptRecorder } from "../../sessions/user-turn-transcript.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { normalizeCompactionRecoveryTranscriptTail } from "../embedded-agent-runner/run/attempt-transcript-helpers.js";
 import { truncateOversizedToolResultsInSessionManager } from "../embedded-agent-runner/tool-result-truncation.js";
 import {
@@ -32,12 +32,12 @@ afterEach(() => vi.restoreAllMocks());
 it.each([false, true])(
   "finalizes rewritten history without publishing after cancellation (cancel=%s)",
   async (cancel) => {
-    await withOTestState({ label: "turn-recovery-projection" }, async (state) => {
+    await withAurotroneTestState({ label: "turn-recovery-projection" }, async (state) => {
       const target = {
         agentId: "main",
         sessionId: "recovery",
         sessionKey: "agent:main:recovery",
-        storePath: path.join(state.agentDir(), "o-agent.sqlite"),
+        storePath: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
         sessionEntry: undefined,
       };
       await upsertSessionEntryCore(target, { sessionId: target.sessionId, updatedAt: 1 });

@@ -1,13 +1,13 @@
 import { fileURLToPath } from "node:url";
 import { Command } from "commander";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { OPluginApi, WorkerProvider } from "o/plugin-sdk/plugin-entry";
-import { resetPluginStateStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
-import * as processRuntime from "o/plugin-sdk/process-runtime";
-import type { SpawnResult } from "o/plugin-sdk/process-runtime";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { AurotronePluginApi, WorkerProvider } from "aurotrone/plugin-sdk/plugin-entry";
+import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import * as processRuntime from "aurotrone/plugin-sdk/process-runtime";
+import type { SpawnResult } from "aurotrone/plugin-sdk/process-runtime";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import plugin from "./index.js";
 import * as managedBinary from "./src/crabbox-managed-binary.js";
@@ -35,11 +35,11 @@ const inspectResult = (id: string): SpawnResult =>
 
 function registerCrabboxGeneration() {
   const providers: WorkerProvider[] = [];
-  const lifecycles: Parameters<OPluginApi["lifecycle"]["registerRuntimeLifecycle"]>[0][] =
+  const lifecycles: Parameters<AurotronePluginApi["lifecycle"]["registerRuntimeLifecycle"]>[0][] =
     [];
-  const registrars: Parameters<OPluginApi["registerCli"]>[0][] = [];
+  const registrars: Parameters<AurotronePluginApi["registerCli"]>[0][] = [];
   const api = createTestPluginApi({
-    runtime: { state: crabboxState } as OPluginApi["runtime"],
+    runtime: { state: crabboxState } as AurotronePluginApi["runtime"],
     id: "crabbox",
     rootDir: fileURLToPath(new URL(".", import.meta.url)),
     registerCli: (registrar) => registrars.push(registrar),
@@ -80,7 +80,7 @@ afterEach(async () => {
   vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   resetPluginStateStoreForTests();
 });
 
@@ -223,7 +223,7 @@ it("retires recovered heartbeats on restart before plugin services have started"
 });
 
 it.each(["binary acquisition", "image deletion"])("joins aborted %s on stop", async (stage) => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("o-crabbox-maintenance-generation-"));
+  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-crabbox-maintenance-generation-"));
   const store = openWarmImageStore();
   store.register("expired", warmRecord({ image: warmImage("chk_expired") }));
   const started = createDeferred<AbortSignal | undefined>();

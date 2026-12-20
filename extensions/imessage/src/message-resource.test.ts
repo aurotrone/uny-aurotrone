@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { DatabaseSync, StatementSync } from "node:sqlite";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { chatContextFromIMessageTarget } from "./chat-context.js";
 import { IMessageRpcClient } from "./client.js";
@@ -24,7 +24,7 @@ beforeEach(async () => {
     await loadFreshIMessageReplyCacheForTest());
   ({ authorizeIMessageResourceReference } = await import("./message-resource.js"));
   ({ checkIMessageResourceBinding } = await import("./message-resource-db.js"));
-  tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-imessage-resource-"));
+  tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-imessage-resource-"));
   dbPath = path.join(tempDir, "chat.db");
   const binDir = path.join(tempDir, "bin");
   const libexecDir = path.join(tempDir, "libexec");
@@ -254,7 +254,7 @@ describe("iMessage provider resource binding", () => {
   it("joins reader cleanup before reply dispatch and rechecks the caller's live authority", async () => {
     await resolveIMessageCachedResourceBinding("message-guid", { accountId: "default", chatId: 1 });
     const { sendMessageIMessage } = await import("./send.js");
-    const sqlite = await import("o/plugin-sdk/sqlite-runtime");
+    const sqlite = await import("aurotrone/plugin-sdk/sqlite-runtime");
     const open = sqlite.openSqliteWorkerStore;
     const closing = createDeferred<void>();
     const release = createDeferred<void>();

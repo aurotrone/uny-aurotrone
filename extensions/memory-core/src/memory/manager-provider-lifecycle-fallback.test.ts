@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { MemoryEmbeddingProvider } from "o/plugin-sdk/memory-core-host-engine-embeddings";
+import type { MemoryEmbeddingProvider } from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
 import { describe, expect, it, vi } from "vitest";
 import { createManagerIndexFixture } from "./manager-index.test-support.js";
 import type { MemoryIndexManager } from "./manager.js";
@@ -399,7 +399,7 @@ describe("memory index", () => {
         texts.map(() => [1, 0, 0, 0]),
       ),
     };
-    Object.defineProperty(provider, Symbol.for("o.localEmbeddingRuntimeFacts"), {
+    Object.defineProperty(provider, Symbol.for("aurotrone.localEmbeddingRuntimeFacts"), {
       value: getRuntimeFacts,
     });
     fieldsOf(manager).provider = provider;

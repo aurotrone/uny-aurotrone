@@ -2,9 +2,9 @@ import { expect, it, vi } from "vitest";
 import { createCronRegressionState } from "../../test/helpers/cron/service-regression-fixtures.js";
 import { awaitGateBeforeSettlement, createDeferred } from "../../test/helpers/promise.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
 import { readCronRunHistoryPageForTests } from "./run-history.test-support.js";
 import { CronService } from "./service.js";
 import { setupCronServiceSuite } from "./service.test-harness.js";
@@ -25,7 +25,7 @@ function pendingPayload() {
 }
 
 function rejectSchedulerWrite(jobId: string) {
-  const db = openOStateDatabase().db;
+  const db = openAurotroneStateDatabase().db;
   db.exec(`
     CREATE TRIGGER reject_identity_scheduler_write
     BEFORE UPDATE ON cron_jobs
@@ -144,7 +144,7 @@ it.each(["predecessor", "pending", "late"] as const)(
         },
         triggerEval: { fired: true, stateChanged: true, state: { owner: "evaluation-2" } },
       });
-      runOStateWriteTransaction(({ db }) => {
+      runAurotroneStateWriteTransaction(({ db }) => {
         const rank = db.prepare(
           "UPDATE task_runs SET task_id = ? WHERE runtime = 'cron' AND source_id = ? AND terminal_summary = ?",
         );
@@ -160,7 +160,7 @@ it.each(["predecessor", "pending", "late"] as const)(
       if (edit === "late") {
         await cron.update(job.id, { state: { triggerState: { owner: "replacement" } } });
       }
-      const fallback = runOStateWriteTransaction(({ db }) =>
+      const fallback = runAurotroneStateWriteTransaction(({ db }) =>
         findCronRunRecoveryInDatabase({
           database: db,
           storeKey,

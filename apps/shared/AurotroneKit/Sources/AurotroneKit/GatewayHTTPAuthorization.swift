@@ -1,7 +1,7 @@
 import Foundation
 
 public enum GatewayHTTPAuthorization {
-    public static let header = "X-O-Gateway-Authorization"
+    public static let header = "X-Aurotrone-Gateway-Authorization"
 
     public static func needsDedicatedHeader(_ request: URLRequest) -> Bool {
         guard let authorization = request.value(forHTTPHeaderField: "Authorization") else { return false }

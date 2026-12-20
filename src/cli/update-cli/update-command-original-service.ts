@@ -21,7 +21,7 @@ import { createPackageIntegrityReader } from "../../infra/package-update-integri
 import { readBuiltGatewayBuildId } from "../../infra/update-git-runtime.js";
 import { updateInstallRootsMatch } from "../../infra/update-install-root.js";
 import { assertUpdateRecoveryAdmission } from "../../infra/update-run-recovery-admission.js";
-import { parsePackageOSchemaVersions } from "../../state/o-schema-versions.js";
+import { parsePackageAurotroneSchemaVersions } from "../../state/aurotrone-schema-versions.js";
 import {
   captureTargetDatabaseSchemaContext,
   checkTargetDatabaseSchemasForContexts,
@@ -77,7 +77,7 @@ async function readOriginalServiceFiles(params: {
   const targetFingerprint = await reader.launcher(realPath);
   const node = await nodeIdentity(params.nodeRunner);
   const buildId = (await readBuiltGatewayBuildId(root)) ?? undefined;
-  const schemaVersions = parsePackageOSchemaVersions(
+  const schemaVersions = parsePackageAurotroneSchemaVersions(
     await tryReadJson<unknown>(path.join(root, "package.json")),
   );
   assertCurrent();

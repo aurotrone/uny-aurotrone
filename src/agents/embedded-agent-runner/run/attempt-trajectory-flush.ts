@@ -11,7 +11,7 @@ export async function flushEmbeddedAttemptTrajectoryRecorder(params: {
 }): Promise<void> {
   await runAgentCleanupStep({
     ...params,
-    step: "o-trajectory-flush",
+    step: "aurotrone-trajectory-flush",
     getTimeoutDetails: () => params.trajectoryRecorder?.describeFlushState(),
     cleanup: async () => {
       await params.trajectoryRecorder?.flush();

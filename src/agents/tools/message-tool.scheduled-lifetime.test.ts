@@ -6,7 +6,7 @@ import type { ChannelPlugin } from "../../channels/plugins/types.public.js";
 import { createChannelPartialDeliveryError } from "../../channels/turn/delivery-result.js";
 import * as commandSecretGateway from "../../cli/command-secret-gateway.js";
 import * as runtimeConfig from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import * as activeJobs from "../../cron/active-jobs.js";
 import { prepareCronRunAdmission } from "../../cron/run-admission.js";
 import { TEST_SCHEDULED_EXECUTION } from "../../cron/scheduled-occurrence.test-support.js";
@@ -18,7 +18,7 @@ import { sendDurableMessageBatch } from "../../plugin-sdk/channel-outbound.js";
 import * as pluginRuntime from "../../plugins/runtime.js";
 import { withPluginRuntimeGatewayContextResolver } from "../../plugins/runtime/gateway-request-scope.js";
 import * as channelFixtures from "../../test-utils/channel-plugins.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { resolveConversationCapabilityProfile } from "../conversation-capability-profile.js";
 import { createTestCheckpoint } from "../entered-gate.test-support.js";
 import { createEmbeddedMessageInvocationPolicy } from "../scheduled-message-invocation.js";
@@ -83,7 +83,7 @@ it.for([
           ? "Message send aborted"
           : revokedError;
     const registry = pluginRuntime.captureActivePluginRegistrySnapshot();
-    const state = await createOTestState();
+    const state = await createAurotroneTestState();
     const source = new AbortController();
     const boundaryEntered = createTestCheckpoint();
     const releaseBoundary = createDeferred();
@@ -109,7 +109,7 @@ it.for([
     let admission: ReturnType<typeof prepareCronRunAdmission> | undefined;
     let gatewayDispatch: ReturnType<typeof vi.fn<Gateway.GatewayRequestHandler>> | undefined;
     try {
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         agents: { entries: { main: {} }, defaults: { workspace: state.workspaceDir } },
         tools: { allow: ["message"] },
         channels: {

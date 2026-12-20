@@ -1,6 +1,6 @@
 import { json } from "node:stream/consumers";
-import { completeSimple } from "o/plugin-sdk/llm";
-import { withServer } from "o/plugin-sdk/test-env";
+import { completeSimple } from "aurotrone/plugin-sdk/llm";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { assert, expect, it } from "vitest";
 import llamaCppPlugin from "../../extensions/llama-cpp/index.js";
 import { modelCatalogRowToEntry } from "../../src/agents/model-catalog-entry.js";

@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { makePluginMetadataIndex } from "./current-plugin-metadata.test-support.js";
 import { resolveInstalledPluginIndexPolicyHash } from "./installed-plugin-index-policy.js";
 import type { PluginManifestRecord, PluginManifestRegistry } from "./manifest-registry.js";
@@ -22,7 +22,7 @@ vi.mock("../channels/config-presence.js", () => ({
     ),
   listPotentialConfiguredChannelIds: channels,
   listPotentialConfiguredChannelPresenceSignals: (
-    config: OConfig,
+    config: AurotroneConfig,
     env: NodeJS.ProcessEnv,
     options?: { includePersistedAuthState?: boolean },
   ) =>
@@ -94,20 +94,20 @@ function createIndex(
 
 const indexDiagnostic = {
   level: "warn",
-  source: "/plugins/demo/o.plugin.json",
+  source: "/plugins/demo/aurotrone.plugin.json",
   message: "indexed warning",
 } as const;
 
 const manifestDiagnostic = { ...indexDiagnostic, message: "manifest warning" };
 
-function makeConfig(plugins: OConfig["plugins"] = {}): OConfig {
+function makeConfig(plugins: AurotroneConfig["plugins"] = {}): AurotroneConfig {
   return { plugins: { slots: { memory: "none" }, ...plugins } };
 }
 
 beforeEach(() => {
   channels
     .mockReset()
-    .mockImplementation((config: OConfig) => Object.keys(config.channels ?? {}));
+    .mockImplementation((config: AurotroneConfig) => Object.keys(config.channels ?? {}));
   disabledChannels.mockReset().mockReturnValue([]);
   readManifests.mockReset();
 });
@@ -143,7 +143,7 @@ it("builds owner maps and startup ids from one installed manifest registry", asy
     config: {
       channels: { telegram: { token: "configured" } },
       plugins: { slots: { memory: "none" } },
-    } as OConfig,
+    } as AurotroneConfig,
     env: {},
     index,
   });
@@ -187,7 +187,7 @@ it("projects ambient activation policy from prepared lookup metadata", async () 
   readManifests.mockReturnValue({ plugins, diagnostics: [] });
   channels.mockImplementation(
     (
-      _config: OConfig,
+      _config: AurotroneConfig,
       _env: NodeJS.ProcessEnv,
       options?: { ambientEnvTriggers?: string },
     ) => (options?.ambientEnvTriggers === "suppress" ? [] : ["telegram"]),
@@ -269,7 +269,7 @@ it("applies current activation policy without replacing the startup inventory", 
     [startupConfig, []],
     [enabledConfig, ["demo"]],
     [{ ...enabledConfig, plugins: { ...enabledConfig.plugins, deny: ["demo"] } }, []],
-  ] satisfies Array<[OConfig, string[]]>) {
+  ] satisfies Array<[AurotroneConfig, string[]]>) {
     const table = loadPluginLookUpTable({
       config,
       env: { HOME: "/home/next-boot" },

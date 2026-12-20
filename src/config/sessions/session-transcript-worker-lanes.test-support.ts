@@ -96,7 +96,7 @@ vi.mock("node:diagnostics_channel", async (importOriginal) => {
   return {
     ...actual,
     channel: (name: string | symbol) =>
-      name === "o.memory.critical" ? pressure : actual.channel(name),
+      name === "aurotrone.memory.critical" ? pressure : actual.channel(name),
   };
 });
 
@@ -180,15 +180,15 @@ vi.mock("../../infra/worker-task-pool.js", async (importOriginal) => {
   };
 });
 // mock-isolation: Observe custody without registering real database lifecycle resources.
-vi.mock("../../state/o-agent-db-resources.js", () => ({
+vi.mock("../../state/aurotrone-agent-db-resources.js", () => ({
   registerAgentDatabaseResourceReleaseHandler: () => {},
   matchesAgentDatabaseReadCandidatePath: (candidate: { path: string }, targetPath: string) =>
     candidate.path === targetPath,
-  registerOAgentDatabaseReadCandidateResource: (resource: Resource) => {
+  registerAurotroneAgentDatabaseReadCandidateResource: (resource: Resource) => {
     observed.resources.push(resource);
     return observed.unregister;
   },
-  registerOAgentDatabaseAsyncResource: (resource: Resource) => {
+  registerAurotroneAgentDatabaseAsyncResource: (resource: Resource) => {
     observed.resources.push(resource);
     return observed.unregister;
   },

@@ -115,11 +115,11 @@ it("does not replay a native failure from a status snapshot", () => {
 
 it("announces newly blocked notifications through the permission row instead of a retry toast", async () => {
   const postMessage = vi.fn();
-  vi.stubGlobal("webkit", { messageHandlers: { oNotifications: { postMessage } } });
+  vi.stubGlobal("webkit", { messageHandlers: { aurotroneNotifications: { postMessage } } });
   const bridge = expectDefined(createNativeNotificationsCapability(), "native bridge");
   const [native, setNative] = createSignal(bridge.snapshot);
   const stop = bridge.subscribe(setNative);
-  const host = document.body.appendChild(document.createElement("o-toast-host"));
+  const host = document.body.appendChild(document.createElement("aurotrone-toast-host"));
   onTestFinished(() => {
     stop();
     bridge.dispose();
@@ -199,7 +199,7 @@ it.for([
         test: null,
       },
     );
-    const host = document.body.appendChild(document.createElement("o-toast-host"));
+    const host = document.body.appendChild(document.createElement("aurotrone-toast-host"));
     onTestFinished(() => host.remove());
     type Snapshot = NonNullable<NotificationProps["nativeNotifications"]>;
     let completion = createDeferredCore<Snapshot>();

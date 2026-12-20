@@ -1,6 +1,6 @@
 import Foundation
-import OKit
-import OProtocol
+import AurotroneKit
+import AurotroneProtocol
 
 struct ConfigSnapshot: Codable {
     struct Issue: Codable {
@@ -48,7 +48,7 @@ enum ConfigStore {
             Selection(
                 revision: gateway.selectedEndpointRevision,
                 mode: AppStateStore.shared.connectionMode,
-                localURL: OPaths.configURL)
+                localURL: AurotronePaths.configURL)
         }
     }
 
@@ -131,7 +131,7 @@ enum ConfigStore {
             // An offline local document remains a local-file edit; a later
             // connection must not lend it a different document's revision token.
             origin.lease = nil
-            return Document(root: OConfigFile.loadDict(), origin: origin, hash: nil, readError: nil)
+            return Document(root: AurotroneConfigFile.loadDict(), origin: origin, hash: nil, readError: nil)
         }
     }
 
@@ -163,13 +163,13 @@ enum ConfigStore {
         #else
         let notificationCenter = NotificationCenter.default
         #endif
-        notificationCenter.post(name: .oConfigDidChange, object: nil)
+        notificationCenter.post(name: .aurotroneConfigDidChange, object: nil)
     }
 
     @MainActor
     private static func saveLocal(_ document: Document, allowGatewayAuthMutation: Bool) throws {
         guard document.origin.isCurrent else { throw self.sourceChanged() }
-        guard OConfigFile.saveDict(
+        guard AurotroneConfigFile.saveDict(
             document.root, preserveExistingKeys: true, allowGatewayAuthMutation: allowGatewayAuthMutation)
         else {
             throw NSError(domain: "ConfigStore", code: 2, userInfo: [
@@ -226,5 +226,5 @@ enum ConfigStore {
 }
 
 extension Notification.Name {
-    static let oConfigDidChange = Notification.Name("o.config.did-change")
+    static let aurotroneConfigDidChange = Notification.Name("aurotrone.config.did-change")
 }

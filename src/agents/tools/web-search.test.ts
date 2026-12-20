@@ -158,12 +158,12 @@ describe("web_search normalized output contract", () => {
     const normalized = normalize({
       error: "missing_demo_api_key",
       message: "Set DEMO_KEY in the Gateway environment.",
-      docs: "https://docs.o.ai/tools/web",
+      docs: "https://docs.aurotrone.ai/tools/web",
     });
     if (normalized.kind !== "error") {
       throw new Error("expected error branch");
     }
-    expect(normalized.docs).toBe("https://docs.o.ai/tools/web");
+    expect(normalized.docs).toBe("https://docs.aurotrone.ai/tools/web");
     const [guidance, detail] = normalized.message.split("\nProvider setup details:\n");
     expect(guidance).toMatch(/^web_search is not set up: provider "external-demo"/u);
     expect(guidance).not.toContain("EXTERNAL_UNTRUSTED_CONTENT");
@@ -242,7 +242,7 @@ it.each([
   expect(buildUnsupportedSearchFilterResponse(params, provider)).toEqual({
     error,
     message: `${label} is not supported by the ${provider} provider. Only Brave and Perplexity support ${supported}.`,
-    docs: "https://docs.o.ai/tools/web",
+    docs: "https://docs.aurotrone.ai/tools/web",
   });
 });
 

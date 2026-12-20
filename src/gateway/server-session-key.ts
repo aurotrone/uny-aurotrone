@@ -2,7 +2,7 @@ import { AgentSelectionRequiredError, resolveSoleAgentId } from "../agents/agent
 import { getRuntimeConfig } from "../config/io.js";
 import type { SessionEntry } from "../config/sessions.js";
 import type { SessionTranscriptRuntimeTarget } from "../config/sessions/session-accessor.types.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { getAgentRunContext } from "../infra/agent-run-registry.js";
 import { normalizeAgentId, parseAgentSessionKey } from "../routing/session-key.js";
 import { resolvePreferredSessionKeyForSessionIdMatches } from "../sessions/session-id-resolution.js";
@@ -11,7 +11,7 @@ import { tryResolveRunLookupAgentId } from "./session-request-agent.js";
 import type { SessionRowProjection } from "./session-row-projection.js";
 import { resolveSessionStoreIdentity } from "./session-store-key.js";
 
-function sessionKeyMatchesAgent(sessionKey: string, agentId: string, cfg: OConfig): boolean {
+function sessionKeyMatchesAgent(sessionKey: string, agentId: string, cfg: AurotroneConfig): boolean {
   const normalizedAgentId = normalizeAgentId(agentId);
   const parsed = parseAgentSessionKey(sessionKey);
   if (!parsed && sessionKey.trim().toLowerCase().startsWith("agent:")) {

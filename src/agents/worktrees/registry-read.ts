@@ -1,10 +1,10 @@
 import {
-  executeExistingOStateRead,
-  withOStateDatabaseReadSnapshot,
-} from "../../state/o-state-db-readonly.js";
-import type { RegisteredStateReadCommand } from "../../state/o-state-read-operation-registry.js";
-import { captureOStateReadWorkerContext } from "../../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../../state/o-state-worker-context.types.js";
+  executeExistingAurotroneStateRead,
+  withAurotroneStateDatabaseReadSnapshot,
+} from "../../state/aurotrone-state-db-readonly.js";
+import type { RegisteredStateReadCommand } from "../../state/aurotrone-state-read-operation-registry.js";
+import { captureAurotroneStateReadWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
 import { registryAuthorityChanged, WorktreeRecordNotFoundError } from "./errors.js";
 import type { WorktreeRegistryListOptions } from "./registry-read.kernel.js";
 import {
@@ -30,11 +30,11 @@ type WorktreeRegistrySelection = Pick<ManagedWorktreeRecord, "id" | "ownerKind" 
 export async function readWorktreeRegistryCommand<
   Command extends Extract<RegisteredStateReadCommand, { type: `worktrees.${string}` }>,
 >(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   command: Command,
   signal?: AbortSignal,
-): ReturnType<typeof executeExistingOStateRead<Command>> {
-  const reply = await executeExistingOStateRead<Command>(
+): ReturnType<typeof executeExistingAurotroneStateRead<Command>> {
+  const reply = await executeExistingAurotroneStateRead<Command>(
     { env: context.environment, path: context.admission.databasePath },
     command,
     { context, current: true, signal, preferIndependentWarmRead: true },
@@ -105,7 +105,7 @@ function predicateRevisions(predicate: WorktreeRegistryPredicate): WorktreeRegis
 }
 
 export function captureWorktreeRegistryReadGuard(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   kind:
     | "publication"
     | "binding"
@@ -157,7 +157,7 @@ export function captureWorktreeRegistryReadGuard(
 }
 
 export async function prepareWorktreeRegistryGuard(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   authority: WorktreeWorkerAuthority,
 ): Promise<() => void> {
   const predicates = authority.predicates ?? [];
@@ -179,9 +179,9 @@ export async function prepareWorktreeRegistryGuard(
   };
   assertCurrent();
   if (predicates.length > 0) {
-    const { executeOStateWorker } =
-      await import("../../state/o-state-worker-store.js");
-    await executeOStateWorker(context, {
+    const { executeAurotroneStateWorker } =
+      await import("../../state/aurotrone-state-worker-store.js");
+    await executeAurotroneStateWorker(context, {
       type: "worktrees.assertPredicates",
       input: { predicates },
     });
@@ -191,7 +191,7 @@ export async function prepareWorktreeRegistryGuard(
 }
 
 export async function readLiveRegistryWorktreeByOwner(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   ownerKind: ManagedWorktreeOwnerKind,
   ownerId: string,
 ): Promise<ManagedWorktreeRecord | undefined> {
@@ -204,7 +204,7 @@ export async function readLiveRegistryWorktreeByOwner(
 }
 
 export async function readRegistryWorktree(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   id: string,
 ): Promise<ManagedWorktreeRecord | undefined> {
   return (await readWorktreeRegistryCommand(context, { type: "worktrees.get", input: { id } }))
@@ -212,7 +212,7 @@ export async function readRegistryWorktree(
 }
 
 export async function readSessionWorktreeBinding(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   boundId: string | undefined,
   ownerId: string,
 ): Promise<ManagedWorktreeRecord | undefined> {
@@ -225,7 +225,7 @@ export async function readSessionWorktreeBinding(
 }
 
 export async function readLiveRegistryWorktreeByPath(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   path: string,
 ): Promise<ManagedWorktreeRecord | undefined> {
   return (
@@ -265,7 +265,7 @@ export function requireActiveWorktreeRecord(
 export async function readRegistryWorktrees(
   env: NodeJS.ProcessEnv,
   options: WorktreeRegistryListOptions = {},
-  context: OStateWorkerContext = captureWorktreeRunEndContext(env),
+  context: AurotroneStateWorkerContext = captureWorktreeRunEndContext(env),
 ): Promise<ManagedWorktreeRecord[]> {
   return (
     (await readWorktreeRegistryCommand(context, { type: "worktrees.list", input: { ...options } }))
@@ -318,7 +318,7 @@ export async function getRegistryWorktreeProvisionedChunk(
 }
 
 export async function readLiveWorktreeRunLeaseScopes(env: NodeJS.ProcessEnv): Promise<string[]> {
-  const reply = await executeExistingOStateRead(
+  const reply = await executeExistingAurotroneStateRead(
     { env },
     { type: "worktrees.liveRunLeaseScopes", input: undefined },
     { current: true },
@@ -327,7 +327,7 @@ export async function readLiveWorktreeRunLeaseScopes(env: NodeJS.ProcessEnv): Pr
 }
 
 export async function readWorktreeCleanupState(env: NodeJS.ProcessEnv) {
-  const reply = await executeExistingOStateRead(
+  const reply = await executeExistingAurotroneStateRead(
     { env },
     { type: "worktrees.cleanupState" },
     { current: true },
@@ -336,7 +336,7 @@ export async function readWorktreeCleanupState(env: NodeJS.ProcessEnv) {
 }
 
 export async function readExistingRegistryWorktrees(env: NodeJS.ProcessEnv, signal?: AbortSignal) {
-  const context = captureOStateReadWorkerContext({ env });
+  const context = captureAurotroneStateReadWorkerContext({ env });
   return (
     (await readWorktreeRegistryCommand(context, { type: "worktrees.list", input: {} }, signal))
       ?.value ?? []
@@ -344,14 +344,14 @@ export async function readExistingRegistryWorktrees(env: NodeJS.ProcessEnv, sign
 }
 
 export async function readExistingWorktreePaths(env: NodeJS.ProcessEnv): Promise<string[]> {
-  return withOStateDatabaseReadSnapshot(
+  return withAurotroneStateDatabaseReadSnapshot(
     async () => {
       const [live, pending] = await Promise.all([
-        executeExistingOStateRead(
+        executeExistingAurotroneStateRead(
           { env },
           { type: "worktrees.livePaths", input: undefined },
         ),
-        executeExistingOStateRead(
+        executeExistingAurotroneStateRead(
           { env },
           { type: "worktrees.pendingSlots", input: undefined },
         ),

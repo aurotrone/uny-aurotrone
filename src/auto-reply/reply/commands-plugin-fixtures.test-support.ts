@@ -23,7 +23,7 @@ export async function writeCommandPlugin(options: {
   await fs.mkdir(dir);
   const pluginFile = path.join(dir, "index.cjs");
   await fs.writeFile(
-    path.join(dir, "o.plugin.json"),
+    path.join(dir, "aurotrone.plugin.json"),
     JSON.stringify({
       id: pluginId,
       configSchema: { type: "object", additionalProperties: false, properties: {} },

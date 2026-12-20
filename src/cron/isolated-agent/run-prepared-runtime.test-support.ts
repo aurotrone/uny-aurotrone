@@ -4,22 +4,22 @@ import type {
   PreparedModelRuntimeInput,
   PreparedModelRuntimeLeaseOptions,
 } from "../../agents/prepared-model-runtime.types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
 import type { PluginRegistry } from "../../plugins/registry-types.js";
 
 type CatalogOwnerInput = {
   agentId?: string;
   agentDir?: string;
-  config: OConfig;
+  config: AurotroneConfig;
   workspaceDir?: string;
 };
 
 export async function createCronModelCatalogOwnerFixture(
   params: CatalogOwnerInput,
   deps: {
-    resolveAgentDir: (config: OConfig, agentId: string) => string;
-    resolveAgentWorkspaceDir: (config: OConfig, agentId: string) => string;
+    resolveAgentDir: (config: AurotroneConfig, agentId: string) => string;
+    resolveAgentWorkspaceDir: (config: AurotroneConfig, agentId: string) => string;
     loadModelCatalog: (params: CatalogOwnerInput) => Promise<ModelCatalogEntry[]>;
   },
 ) {

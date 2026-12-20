@@ -1,6 +1,6 @@
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import {
   getActivePluginRegistry,
@@ -37,7 +37,7 @@ const { createChannelHandler, resolveOutboundDurableFinalDeliverySupport: checkD
 const { resolveChannelTargetForDelivery, resolveOutboundSessionRouteForDelivery } =
   await import("../../cron/isolated-agent/delivery-target.runtime.js");
 
-const discordConfig = { channels: { discord: {} } } satisfies OConfig;
+const discordConfig = { channels: { discord: {} } } satisfies AurotroneConfig;
 const discordParams = { channel: "discord", cfg: discordConfig };
 const outbound = { sendText: async () => ({ messageId: "1" }) };
 
@@ -45,12 +45,12 @@ const explicitFleetDiscordConfig = {
   agents: {
     ownership: "explicit",
     entries: {
-      ops: { workspace: "/tmp/o-ops" },
-      research: { workspace: "/tmp/o-research" },
+      ops: { workspace: "/tmp/aurotrone-ops" },
+      research: { workspace: "/tmp/aurotrone-research" },
     },
   },
   ...discordConfig,
-} satisfies OConfig;
+} satisfies AurotroneConfig;
 
 const admittedOwner = {
   cfg: explicitFleetDiscordConfig,
@@ -70,7 +70,7 @@ function registry(plugin: unknown, pluginId: string, source = pluginId) {
   return createTestRegistry([{ pluginId, source, plugin }]);
 }
 
-function handler(cfg: OConfig = discordConfig, agentId?: string) {
+function handler(cfg: AurotroneConfig = discordConfig, agentId?: string) {
   return createChannelHandler({ channel: "discord", cfg, to: "recipient", agentId });
 }
 
@@ -98,7 +98,7 @@ describe("bootstrapOutboundChannelPlugin", () => {
     await expect(sender.sendText("hello")).resolves.toMatchObject({ messageId: "1" });
 
     expect(loaderMocks.resolveDiscoverableScopedChannelPluginIds).toHaveBeenCalledWith(
-      expect.objectContaining({ workspaceDir: path.resolve("/tmp/o-ops") }),
+      expect.objectContaining({ workspaceDir: path.resolve("/tmp/aurotrone-ops") }),
     );
   });
 

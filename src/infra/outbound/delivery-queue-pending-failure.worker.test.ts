@@ -8,9 +8,9 @@ import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { restoreMocksAndEnvs } from "../../test-utils/mock-cleanup.js";
 import { createQueuedDeliveryOwner } from "./deliver-queue-state.js";
 import { failPendingDelivery } from "./delivery-queue-ack.js";
@@ -53,7 +53,7 @@ describe("pending delivery failure worker", () => {
       const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
       const sql = observeHostDataSql();
       try {
-        openOStateDatabase({ env }).db.prepare("SELECT 1").get();
+        openAurotroneStateDatabase({ env }).db.prepare("SELECT 1").get();
         expect(sql.calls.some((call) => call.mock.calls.length > 0)).toBe(true);
         sql.calls.forEach((call) => call.mockClear());
         await expect(
@@ -157,7 +157,7 @@ describe("pending delivery failure worker", () => {
       await outcome;
     }
     expect(owner.custody).toBe("held");
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     expect(await loadPendingDelivery(id, stateDir)).toBeNull();
     expect(await fs.readFile(artifact, "utf8")).toBe("synthetic media");
   });

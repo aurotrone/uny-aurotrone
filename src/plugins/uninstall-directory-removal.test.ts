@@ -9,7 +9,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 describe("plugin uninstall directory removal", () => {
   it("removes dependency trees deeper than the library's default traversal budget", async () => {
-    const target = path.join(tempDirs.make("o-uninstall-deep-"), "plugin");
+    const target = path.join(tempDirs.make("aurotrone-uninstall-deep-"), "plugin");
     const nested = path.join(target, ...Array.from({ length: 66 }, () => "d"));
     await fs.mkdir(nested, { recursive: true });
     await fs.writeFile(path.join(nested, "entry.js"), "export default {};\n");
@@ -22,7 +22,7 @@ describe("plugin uninstall directory removal", () => {
   });
 
   it("retains plugin files when the operation loses authority before removal", async () => {
-    const root = tempDirs.make("o-plugin-uninstall-");
+    const root = tempDirs.make("aurotrone-plugin-uninstall-");
     const target = path.join(root, "plugin");
     await fs.mkdir(target);
     await fs.writeFile(path.join(target, "index.js"), "export default {};");
@@ -42,7 +42,7 @@ describe("plugin uninstall directory removal", () => {
     },
     { kind: "falsy", refusal: false },
   ])("stops recursive removal after a $kind authority refusal", async ({ refusal }) => {
-    const root = tempDirs.make("o-plugin-uninstall-revoked-");
+    const root = tempDirs.make("aurotrone-plugin-uninstall-revoked-");
     const target = path.join(root, "plugin");
     const files = [path.join(target, "a.js"), path.join(target, "b.js")];
     const controller = new AbortController();
@@ -68,7 +68,7 @@ describe("plugin uninstall directory removal", () => {
   });
 
   it("removes a dangling managed-target symlink", async () => {
-    const root = tempDirs.make("o-plugin-uninstall-");
+    const root = tempDirs.make("aurotrone-plugin-uninstall-");
     const target = path.join(root, "plugin");
     await fs.symlink(path.join(root, "missing-target"), target, "dir");
 

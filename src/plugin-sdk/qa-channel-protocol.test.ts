@@ -30,7 +30,7 @@ it("loads natively when the private QA SDK alias selects its source", async () =
   const entry = path.join(root, "index.mjs");
   fs.writeFileSync(
     entry,
-    'export { parseQaTarget } from "o/plugin-sdk/qa-channel-protocol";\n',
+    'export { parseQaTarget } from "aurotrone/plugin-sdk/qa-channel-protocol";\n',
   );
   const resolverUrl = new URL("../plugins/plugin-sdk-native-resolver.ts", import.meta.url).href;
   const config = JSON.parse(fs.readFileSync(path.resolve("tsconfig.json"), "utf8")) as {
@@ -45,7 +45,7 @@ it("loads natively when the private QA SDK alias selects its source", async () =
         paths: Object.fromEntries(
           Object.entries(config.compilerOptions.paths)
             .filter(
-              ([name]) => !name.startsWith("o/") && !name.startsWith("@aurotrone/plugin-sdk"),
+              ([name]) => !name.startsWith("aurotrone/") && !name.startsWith("@aurotrone/plugin-sdk"),
             )
             .map(([name, paths]) => [name, paths.map((target) => path.resolve(target))]),
         ),
@@ -55,8 +55,8 @@ it("loads natively when the private QA SDK alias selects its source", async () =
   const bootstrap = path.join(root, "bootstrap.ts");
   fs.writeFileSync(
     bootstrap,
-    `import { installOPluginSdkNativeResolver } from ${JSON.stringify(resolverUrl)};
-     installOPluginSdkNativeResolver({ pluginModulePath: ${JSON.stringify(entry)}, pluginSdkResolution: "src" });
+    `import { installAurotronePluginSdkNativeResolver } from ${JSON.stringify(resolverUrl)};
+     installAurotronePluginSdkNativeResolver({ pluginModulePath: ${JSON.stringify(entry)}, pluginSdkResolution: "src" });
      const { parseQaTarget } = await import(${JSON.stringify(pathToFileURL(entry).href)});
      console.log(JSON.stringify(parseQaTarget("thread:/v1/dm/Case%2FID/Thread")));`,
   );

@@ -1,11 +1,11 @@
 import path from "node:path";
-import { executableFileExistsSync } from "o/plugin-sdk/path-existence-runtime";
+import { executableFileExistsSync } from "aurotrone/plugin-sdk/path-existence-runtime";
 
 type CrabboxBinaryOptions = {
   cwd?: string;
   explicit?: string;
   isExecutable?: (candidate: string) => boolean;
-  oRoot?: string;
+  aurotroneRoot?: string;
   pathEnv?: string;
   platform?: NodeJS.Platform;
 };
@@ -28,10 +28,10 @@ export function findCrabboxBinary(params: CrabboxBinaryOptions): string | undefi
     const candidate = params.cwd ? path.resolve(params.cwd, params.explicit) : params.explicit;
     return isExecutable(candidate) ? params.explicit : undefined;
   }
-  if (params.oRoot) {
+  if (params.aurotroneRoot) {
     const siblingBase = path.resolve(
       params.cwd ?? ".",
-      params.oRoot,
+      params.aurotroneRoot,
       "../crabbox/bin/crabbox",
     );
     for (const candidate of binaryCandidates(siblingBase, platform)) {

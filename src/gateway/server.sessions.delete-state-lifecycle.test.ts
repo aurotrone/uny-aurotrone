@@ -28,8 +28,8 @@ import {
   onSessionIdentityMutation,
   type SessionIdentityMutation,
 } from "../sessions/session-lifecycle-events.js";
-import * as agentDb from "../state/o-agent-db.js";
-import * as stateDb from "../state/o-state-db.js";
+import * as agentDb from "../state/aurotrone-agent-db.js";
+import * as stateDb from "../state/aurotrone-state-db.js";
 import * as repositoryWorkspaces from "../state/session-repository-workspaces.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import { disposeSessionReadContexts } from "./server-methods/sessions-read-cache.test-support.js";
@@ -103,10 +103,10 @@ afterEach(async () => {
   }
   await disposeSessionReadContexts();
   vi.restoreAllMocks();
-  await agentDb.closeOAgentDatabasesAsync();
-  agentDb.closeOAgentDatabasesForTest();
-  await stateDb.closeOStateDatabaseAsync();
-  stateDb.closeOStateDatabaseForTest();
+  await agentDb.closeAurotroneAgentDatabasesAsync();
+  agentDb.closeAurotroneAgentDatabasesForTest();
+  await stateDb.closeAurotroneStateDatabaseAsync();
+  stateDb.closeAurotroneStateDatabaseForTest();
 });
 
 test.each(["sessions.reset", "sessions.delete"] as const)(
@@ -210,7 +210,7 @@ test("repository ownership survives reset and archive, then permanent deletion r
   const repository = await repositories.create({
     agentId: "main",
     sessionKey,
-    url: "https://github.com/o/fixture.git",
+    url: "https://github.com/aurotrone/fixture.git",
     runSetupScript: false,
     assertCurrent: () => {},
   });
@@ -268,7 +268,7 @@ test.each(["owner grant", "retained placeholder", "folded sibling", "malformed r
     const repository = await repositories.create({
       agentId: "main",
       sessionKey,
-      url: "https://github.com/o/fixture.git",
+      url: "https://github.com/aurotrone/fixture.git",
       assertCurrent: () => {},
     });
     const original = sessionStoreEntry("repository-cleanup-original", {

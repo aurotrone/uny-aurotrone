@@ -1,10 +1,10 @@
-import { resolveProviderHttpRequestConfigWithOriginTrust } from "o/plugin-sdk/provider-http";
+import { resolveProviderHttpRequestConfigWithOriginTrust } from "aurotrone/plugin-sdk/provider-http";
 import {
   getProviderHttpMocks,
   installProviderHttpMockCleanup,
   requireFirstPostJsonRecordRequest,
-} from "o/plugin-sdk/provider-http-test-mocks";
-import type { ModelProviderConfig } from "o/plugin-sdk/provider-model-shared";
+} from "aurotrone/plugin-sdk/provider-http-test-mocks";
+import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { buildOpenRouterImageGenerationProvider } from "./image-generation-provider.js";
 

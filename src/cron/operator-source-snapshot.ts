@@ -3,8 +3,8 @@ import {
   type AdmittedRunOperatorAuthority,
 } from "../agents/admitted-run-context.js";
 import type { SessionCreatedActor } from "../config/sessions/session-entry-provenance.js";
-import type { OConfig } from "../config/types.o.js";
-import { isSameOIdTunnelPrincipal } from "../gateway/o-id/tunnel-principal.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { isSameAurotroneIdTunnelPrincipal } from "../gateway/aurotrone-id/tunnel-principal.js";
 import { resolveCreatorSandbox } from "../gateway/operator-role-policy.js";
 import { decodeGatewayOperatorRecoverySource } from "../gateway/operator-run-recovery-source.codec.js";
 import type { CronStoredJob } from "./types.js";
@@ -16,7 +16,7 @@ export function readCronOperatorSnapshot(job: Pick<CronStoredJob, "operatorSourc
 }
 
 export function resolveCronCreatorSandbox(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   params: {
     actor?: SessionCreatedActor;
     snapshot: ReturnType<typeof readCronOperatorSnapshot>;
@@ -24,14 +24,14 @@ export function resolveCronCreatorSandbox(
   },
 ): "required" | undefined {
   const { actor, snapshot, operatorAuthority } = params;
-  const principal = snapshot?.oIdPrincipal;
+  const principal = snapshot?.aurotroneIdPrincipal;
   if (
     principal?.kind === "member" &&
     principal.authority &&
     "v" in principal.authority &&
     operatorAuthority?.originStartGrant === "operator.cron" &&
     operatorAuthority.profileId === snapshot?.profileId &&
-    isSameOIdTunnelPrincipal(principal, operatorAuthority.oIdPrincipal)
+    isSameAurotroneIdTunnelPrincipal(principal, operatorAuthority.aurotroneIdPrincipal)
   ) {
     assertAdmittedRunOperatorAuthority(operatorAuthority);
     if (operatorAuthority.rolePolicy?.sandboxRequired) {
@@ -43,5 +43,5 @@ export function resolveCronCreatorSandbox(
       ? undefined
       : resolveCreatorSandbox(cfg, { actor });
   }
-  return resolveCreatorSandbox(cfg, { actor, oIdPrincipal: principal });
+  return resolveCreatorSandbox(cfg, { actor, aurotroneIdPrincipal: principal });
 }

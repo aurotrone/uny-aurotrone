@@ -4,21 +4,21 @@ import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { managedWorktrees } from "../../agents/worktrees/service.js";
 import { makeWorktreeRecord } from "../../agents/worktrees/service.test-support.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
 import { gatewayRequest } from "../request-frame.test-support.js";
 import { handleGatewayRequest } from "../server-methods.js";
 import { gatewayConnect } from "../server/client-fixtures.test-support.js";
 import { worktreesHandlers } from "./worktrees.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-afterEach(() => closeOStateDatabaseAsync());
+afterEach(() => closeAurotroneStateDatabaseAsync());
 
 it.each([
   { inside: true, admin: false, allowed: true },
   { inside: false, admin: false, allowed: false },
   { inside: false, admin: true, allowed: true },
 ])("worktrees.create authorization: %j", async ({ inside, admin, allowed }) => {
-  const root = await fs.realpath(tempDirs.make("o-worktree-create-auth-"));
+  const root = await fs.realpath(tempDirs.make("aurotrone-worktree-create-auth-"));
   const workspace = path.join(root, "workspace");
   const repoRoot = inside ? path.join(workspace, "project") : path.join(root, "outside");
   await fs.mkdir(repoRoot, { recursive: true });

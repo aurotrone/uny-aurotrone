@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { MemoryEmbeddingProvider } from "o/plugin-sdk/memory-core-host-engine-embeddings";
-import { encodeMemoryEmbedding } from "o/plugin-sdk/memory-core-host-engine-storage";
-import { runSqliteImmediateTransactionSync } from "o/plugin-sdk/sqlite-runtime";
+import type { MemoryEmbeddingProvider } from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
+import { encodeMemoryEmbedding } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import { runSqliteImmediateTransactionSync } from "aurotrone/plugin-sdk/sqlite-runtime";
 import {
   requireNativeSqliteDatabase,
-  openOAgentDatabase,
-} from "o/plugin-sdk/sqlite-runtime-testing";
+  openAurotroneAgentDatabase,
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { describe, expect, it, vi } from "vitest";
 import * as memoryCpuWorkerRuntime from "./manager-cpu-worker-runtime.js";
 import { createManagerIndexFixture } from "./manager-index.test-support.js";
@@ -77,7 +77,7 @@ describe("memory index", () => {
     });
     const manager = await getPersistentManager(createCfg({ minScore: 0.35, vectorEnabled: false }));
     await manager.sync({ reason: "test" });
-    const db = requireNativeSqliteDatabase(openOAgentDatabase({ agentId: "main" }).db);
+    const db = requireNativeSqliteDatabase(openAurotroneAgentDatabase({ agentId: "main" }).db);
     const insert = db.prepare(
       "INSERT INTO memory_index_chunks (id, path, source, start_line, end_line, hash, model, text, embedding, updated_at) VALUES (?, 'memory/noise.md', 'memory', ?, ?, ?, 'mock-embed', ?, ?, 1)",
     );

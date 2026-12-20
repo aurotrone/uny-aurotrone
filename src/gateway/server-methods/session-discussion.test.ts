@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   areDiagnosticsEnabledForProcess,
   onTrustedInternalDiagnosticEvent,
@@ -47,16 +47,16 @@ vi.mock("../session-utils-store-lookup.js", () => ({
   },
 }));
 
-const cfg: OConfig = {};
+const cfg: AurotroneConfig = {};
 const sessionKey = "agent:main:thread";
-const storePath = "/tmp/o/sessions.sqlite";
+const storePath = "/tmp/aurotrone/sessions.sqlite";
 
 type Method = "session.discussion.info" | "session.discussion.open";
 
 async function invoke(
   method: Method = "session.discussion.open",
   params: Record<string, unknown> = { sessionKey },
-  runtimeConfig: OConfig = cfg,
+  runtimeConfig: AurotroneConfig = cfg,
 ) {
   const calls: Array<{ ok: boolean; payload?: unknown; error?: unknown }> = [];
   await sessionDiscussionHandlers[method]?.({
@@ -109,7 +109,7 @@ describe("session discussion gateway methods", () => {
   it("admits bare fixed-store keys only through their persisted owner", async () => {
     const registered = provider();
     mockSession("session-ops-global");
-    const ownedConfig: OConfig = fixedStoreOwnershipConfig("/tmp/shared-sessions.sqlite");
+    const ownedConfig: AurotroneConfig = fixedStoreOwnershipConfig("/tmp/shared-sessions.sqlite");
 
     expect(
       await invoke("session.discussion.open", { sessionKey: "global" }, ownedConfig),
@@ -119,7 +119,7 @@ describe("session discussion gateway methods", () => {
       agentId: "ops",
     });
 
-    const ownerlessConfig: OConfig = {
+    const ownerlessConfig: AurotroneConfig = {
       ...ownedConfig,
       agents: { ownership: "explicit", entries: { ops: {}, research: {} } },
     };

@@ -13,16 +13,16 @@ import { normalizeAccountId } from "../routing/account-id.js";
 import { buildConversationRef, normalizeConversationPeerId } from "../routing/conversation-ref.js";
 import { deriveSessionChatTypeFromKey } from "../sessions/session-chat-type-shared.js";
 import { migrateLegacySessionCreator } from "./creator-namespace-migration.js";
-import { STARTUP_ADDITIVE_AGENT_COLUMN_DEFINITIONS } from "./o-agent-db-additive-columns.js";
-import type { DB } from "./o-agent-db.generated.js";
-import { migrateAgentMemberAccessInTransaction } from "./o-agent-member-access-schema.js";
-import { AGENT_TRAJECTORY_ARCHIVE_SQL } from "./o-agent-trajectory-archive-schema.js";
+import { STARTUP_ADDITIVE_AGENT_COLUMN_DEFINITIONS } from "./aurotrone-agent-db-additive-columns.js";
+import type { DB } from "./aurotrone-agent-db.generated.js";
+import { migrateAgentMemberAccessInTransaction } from "./aurotrone-agent-member-access-schema.js";
+import { AGENT_TRAJECTORY_ARCHIVE_SQL } from "./aurotrone-agent-trajectory-archive-schema.js";
 import {
   AGENT_ARCHIVE_UNDO_SCHEMA_VERSION,
   AGENT_MEMBER_ACCESS_SCHEMA_VERSION,
   AGENT_TRAJECTORY_ARCHIVE_SCHEMA_VERSION,
-} from "./o-schema-versions.js";
-import { ensureColumn, tableExists } from "./o-state-db-schema-helpers.js";
+} from "./aurotrone-schema-versions.js";
+import { ensureColumn, tableExists } from "./aurotrone-state-db-schema-helpers.js";
 
 export function migrateSessionAccessVersionSteps(
   db: DatabaseSync,

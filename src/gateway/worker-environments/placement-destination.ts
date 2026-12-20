@@ -3,7 +3,7 @@ import { normalizeOptionalString } from "@aurotrone/normalization-core/string-co
 import { normalizeCloudRepo } from "../../config/cloud-worker-project-profiles.js";
 import { assertRequiredWorkerSelection } from "../../config/required-worker-profile.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { normalizeCapabilityProviderId } from "../../plugins/provider-registry-shared.js";
 import { runCommandWithTimeout } from "../../process/exec.js";
 import { DEVICE_WORKER_PROVIDER_ID } from "./device-provider-identity.js";
@@ -11,7 +11,7 @@ import type { WorkerPlacementDispatchRequest } from "./service-contract.js";
 import type { WorkerSessionWorkspace } from "./session-workspace.js";
 
 export function isPairedDeviceDestination(
-  cfg: Pick<OConfig, "cloudWorkers">,
+  cfg: Pick<AurotroneConfig, "cloudWorkers">,
   target:
     | { deviceId?: string; profileId?: string; inheritedProfile?: { providerId: string } }
     | undefined,
@@ -48,7 +48,7 @@ class CloudWorkerProjectProfileError extends Error {
 }
 
 export async function resolveProjectProfileDestination(params: {
-  cfg: Pick<OConfig, "cloudWorkers">;
+  cfg: Pick<AurotroneConfig, "cloudWorkers">;
   workspace: WorkerSessionWorkspace;
 }) {
   let originUrl = params.workspace.kind === "repository" ? params.workspace.repository.url : "";
@@ -97,7 +97,7 @@ type WorkerPlacementDestination =
     };
 
 export function resolveWorkerPlacementDestination(params: {
-  cfg: Pick<OConfig, "cloudWorkers">;
+  cfg: Pick<AurotroneConfig, "cloudWorkers">;
   profileId?: string;
   deviceId?: string;
   machineClass?: string;

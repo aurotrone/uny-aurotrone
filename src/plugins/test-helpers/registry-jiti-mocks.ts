@@ -4,7 +4,7 @@ import "../../test-utils/prepare-compiled-subprocesses.js";
 const registryJitiMocks = vi.hoisted(() => ({
   createJiti: vi.fn(),
   discoverConfiguredPluginLoadPaths: vi.fn(),
-  discoverOPlugins: vi.fn(),
+  discoverAurotronePlugins: vi.fn(),
   loadPluginManifestRegistry: vi.fn(),
   loadPluginRegistrySnapshot: vi.fn(),
 }));
@@ -13,9 +13,9 @@ vi.mock("../discovery.js", () => ({
   discoverConfiguredPluginLoadPaths: (
     ...args: Parameters<typeof registryJitiMocks.discoverConfiguredPluginLoadPaths>
   ) => registryJitiMocks.discoverConfiguredPluginLoadPaths(...args),
-  discoverOPlugins: (
-    ...args: Parameters<typeof registryJitiMocks.discoverOPlugins>
-  ) => registryJitiMocks.discoverOPlugins(...args),
+  discoverAurotronePlugins: (
+    ...args: Parameters<typeof registryJitiMocks.discoverAurotronePlugins>
+  ) => registryJitiMocks.discoverAurotronePlugins(...args),
 }));
 
 vi.mock("../manifest-registry-build.js", () => ({
@@ -54,10 +54,10 @@ vi.mock("../plugin-registry.js", async (importOriginal) => {
 export function resetRegistryJitiMocks(): void {
   registryJitiMocks.createJiti.mockReset();
   registryJitiMocks.discoverConfiguredPluginLoadPaths.mockReset();
-  registryJitiMocks.discoverOPlugins.mockReset();
+  registryJitiMocks.discoverAurotronePlugins.mockReset();
   registryJitiMocks.loadPluginManifestRegistry.mockReset();
   registryJitiMocks.loadPluginRegistrySnapshot.mockReset();
-  registryJitiMocks.discoverOPlugins.mockReturnValue({
+  registryJitiMocks.discoverAurotronePlugins.mockReturnValue({
     candidates: [],
     diagnostics: [],
   });

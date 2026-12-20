@@ -7,7 +7,7 @@ import {
   resolvePathPrefixSync,
 } from "@aurotrone/fs-safe/advanced";
 import { isNotFoundPathError, isPathInside } from "@aurotrone/fs-safe/path";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { readClientCredentialBootstrapSource } from "../infra/client-credential-migration.js";
 import { readClientCredentialReceipt } from "../infra/client-credential-readiness.js";
 import {
@@ -20,7 +20,7 @@ import { readDurableJsonFile, writeJsonAtomic } from "../infra/json-files.js";
 import { executeSqliteQueryTakeFirstSync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import type { MigrationApplyResult, MigrationPlan } from "../plugins/types.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { hashSetupMigrationConfig } from "./setup.migration-canonical.js";
 import { SetupMigrationTargetChangedError } from "./setup.migration-snapshot.js";
 
@@ -283,7 +283,7 @@ async function hasPublishedPromotionComponent(components: PromotionComponent[]):
 export async function recoverSetupMigrationPromotion(params: {
   stateDir: string;
   providerId: string;
-  readConfigFile: () => Promise<OConfig>;
+  readConfigFile: () => Promise<AurotroneConfig>;
 }): Promise<SetupMigrationPromotionResume | undefined> {
   const found = await readLatestPromotionJournal(params);
   if (!found) {
@@ -466,7 +466,7 @@ export async function assertSupportedStagedStateTree(params: {
   if (!credentials) {
     return;
   }
-  const sharedFile = readClientCredentialFileIdentity(resolveOStateSqlitePath(env));
+  const sharedFile = readClientCredentialFileIdentity(resolveAurotroneStateSqlitePath(env));
   const stored = readClientCredentialReceipt(credentials.database);
   const expectedReceipt = emptyClientCredentialReceipt(sharedFile);
   if (sharedFile && stored?.receipt.source) {

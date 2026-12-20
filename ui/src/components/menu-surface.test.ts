@@ -63,7 +63,7 @@ function observe(size: number) {
 }
 
 it("promotes itself on every connect and tracks document adoption", () => {
-  const surface = document.createElement("o-menu-surface");
+  const surface = document.createElement("aurotrone-menu-surface");
   const showPopover = vi.fn();
   surface.showPopover = showPopover;
   const otherDocument = document.implementation.createHTMLDocument();
@@ -84,7 +84,7 @@ it("promotes itself on every connect and tracks document adoption", () => {
 
 it("follows live positioned children of a zero-sized menu host", async () => {
   const check = observe(100);
-  const surface = positioned("o-menu-surface", 0, 0, 0);
+  const surface = positioned("aurotrone-menu-surface", 0, 0, 0);
   surface.showPopover = vi.fn();
   surface.append(positioned("section", 20));
   document.body.append(surface);

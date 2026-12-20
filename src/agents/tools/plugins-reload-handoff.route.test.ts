@@ -13,7 +13,7 @@ import { resetGatewayWorkAdmission } from "../../process/gateway-work-admission.
 import { withSessionControllerOwner } from "../../sessions/session-controller.context.js";
 import { captureSessionTarget } from "../../sessions/session-controller.target.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { normalizeSessionDeliveryState } from "../../utils/delivery-context.shared.js";
 import { resolveEmbeddedRunTerminal } from "../embedded-agent-runner/run/terminal-resolution.js";
 import {
@@ -107,7 +107,7 @@ it.each([
 ] as const)("selects the reload resume route: $id", async (scenario) => {
   const { caller, stored, expectedRoute } = scenario;
   const afterTurn = "afterTurn" in scenario;
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const sessionKey = "agent:main:reload-route";
     const sessionId = "reload-route-session";
     const runId = "reload-route-run";

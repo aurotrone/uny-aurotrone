@@ -64,7 +64,7 @@ async function connect(port) {
     minProtocol: PROTOCOL_VERSION,
     maxProtocol: PROTOCOL_VERSION,
     client: {
-      id: "o-control-ui",
+      id: "aurotrone-control-ui",
       displayName: "Synthetic list timing",
       version: "1",
       platform: process.platform,

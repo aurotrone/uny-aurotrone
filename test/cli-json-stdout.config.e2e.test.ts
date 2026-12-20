@@ -14,7 +14,7 @@ import { runBuiltCli } from "./cli-json-stdout.test-support.js";
 
 it.each([false, true])("reports an out-of-range config array index (json=%s)", async (json) => {
   await withCliHome(async (tempHome) => {
-    const configPath = path.join(tempHome, "o.json");
+    const configPath = path.join(tempHome, "aurotrone.json");
     await writeJson(configPath, { browser: { enabled: false, extraArgs: ["--lang=en-US"] } });
     const run = (selector: string) =>
       runBuiltCli(
@@ -54,7 +54,7 @@ it.each([
   { name: "Commander agents list", overrides: { AUROTRONE_DISABLE_ROUTE_FIRST: "1" } },
 ])("drains large invalid-config JSON for $name", async ({ overrides }) => {
   await withCliHome(async (tempHome) => {
-    const configPath = path.join(tempHome, "o.json");
+    const configPath = path.join(tempHome, "aurotrone.json");
     const agentIds = Array.from({ length: 16_384 }, (_, index) => `agent_${index}`);
     const config = JSON.stringify({
       agents: {
@@ -100,7 +100,7 @@ it.each([
   ["nodes", "canvas", "snapshot", "--json"],
 ])("reports invalid config before discovering plugin command %s", async (...args) => {
   await withCliHome(async (tempHome) => {
-    const configPath = path.join(tempHome, "o.json");
+    const configPath = path.join(tempHome, "aurotrone.json");
     const stateDir = path.join(tempHome, "state");
     await writeJson(configPath, { gateway: { port: "invalid-port" } });
 
@@ -122,15 +122,15 @@ it.each([
     });
     expect(result.stdout).toContain("gateway.port");
     expect(result.stderr).toContain("aurotrone doctor");
-    await expectMissing(path.join(stateDir, "state", "o.sqlite"));
+    await expectMissing(path.join(stateDir, "state", "aurotrone.sqlite"));
   });
 });
 
 it("prints the fallback schema when the root config is malformed", async () => {
   await withCliHome(async (home) => {
-    const configPath = path.join(home, "o.json");
+    const configPath = path.join(home, "aurotrone.json");
     const stateDir = path.join(home, "selected-state");
-    const databasePath = path.join(stateDir, "state", "o.sqlite");
+    const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
     const malformed = "{\n  gateway: { port: 18789 },\n";
     const unopened = "not a SQLite database";
     await fs.writeFile(configPath, malformed);
@@ -163,7 +163,7 @@ it("prints the fallback schema when the root config is malformed", async () => {
     });
     expect(await fs.readFile(configPath, "utf8")).toBe(malformed);
     expect(await fs.readFile(databasePath, "utf8")).toBe(unopened);
-    expect(await fs.readdir(path.dirname(databasePath))).toEqual(["o.sqlite"]);
+    expect(await fs.readdir(path.dirname(databasePath))).toEqual(["aurotrone.sqlite"]);
   });
 });
 
@@ -183,7 +183,7 @@ it.each([
 ])("does not initialize shared SQLite for $name", async (testCase) => {
   await withCliHome(async (tempHome) => {
     const stateDir = path.join(tempHome, "read-only-state");
-    const configPath = path.join(tempHome, "read-only-o.json");
+    const configPath = path.join(tempHome, "read-only-aurotrone.json");
     const config = `${JSON.stringify({
       gateway: {
         mode: "local",
@@ -193,7 +193,7 @@ it.each([
       plugins: { enabled: false },
       browser: { enabled: false },
       discovery: { mdns: { mode: "off" } },
-      logging: { file: path.join(stateDir, "o.log") },
+      logging: { file: path.join(stateDir, "aurotrone.log") },
     })}\n`;
     await fs.writeFile(configPath, config, "utf8");
     const { ino, mode, mtimeMs, ctimeMs } = await fs.stat(configPath);
@@ -225,7 +225,7 @@ it.each([
     } else {
       expect(() => JSON.parse(result.stdout)).not.toThrow();
     }
-    await expectMissing(path.join(stateDir, "state", "o.sqlite"));
+    await expectMissing(path.join(stateDir, "state", "aurotrone.sqlite"));
     expect(await fs.readFile(configPath, "utf8")).toBe(config);
     expect(await fs.stat(configPath)).toMatchObject({ ino, mode, mtimeMs, ctimeMs });
   });
@@ -259,7 +259,7 @@ it.each(
 )("reports $name as JSON without creating state", async (testCase) => {
   await withCliHome(async (tempHome) => {
     const stateDir = path.join(tempHome, "read-only-state");
-    const configPath = path.join(tempHome, "read-only-o.json");
+    const configPath = path.join(tempHome, "read-only-aurotrone.json");
     await writeJson(configPath, testCase.config, true);
 
     const result = runBuiltCli(tempHome, ["config", "get", testCase.key, "--json"], {
@@ -278,31 +278,31 @@ it.each(
       ...("issues" in testCase ? { issues: testCase.issues } : {}),
     });
     expect(result.stderr).toBe("");
-    await expectMissing(path.join(stateDir, "state", "o.sqlite"));
+    await expectMissing(path.join(stateDir, "state", "aurotrone.sqlite"));
   });
 });
 
 it.each([
-  { name: "default service", inheritedProfile: undefined, inheritedStateName: ".o" },
-  { name: "named service", inheritedProfile: "main", inheritedStateName: ".o-main" },
+  { name: "default service", inheritedProfile: undefined, inheritedStateName: ".aurotrone" },
+  { name: "named service", inheritedProfile: "main", inheritedStateName: ".aurotrone-main" },
 ])("resolves the requested profile from inherited $name state", async (inherited) => {
   await withCliHome(async (tempHome) => {
     const inheritedStateDir = path.join(tempHome, inherited.inheritedStateName);
     const result = runBuiltCli(tempHome, ["--profile", "work", "config", "file"], {
       AUROTRONE_PROFILE: inherited.inheritedProfile,
       AUROTRONE_STATE_DIR: inheritedStateDir,
-      AUROTRONE_CONFIG_PATH: path.join(inheritedStateDir, "o.json"),
+      AUROTRONE_CONFIG_PATH: path.join(inheritedStateDir, "aurotrone.json"),
     });
 
     expect(result.status, result.stderr).toBe(0);
-    expect(result.stdout.trim()).toBe(path.join(tempHome, ".o-work", "o.json"));
-    await expectMissing(path.join(tempHome, ".o-work"));
+    expect(result.stdout.trim()).toBe(path.join(tempHome, ".aurotrone-work", "aurotrone.json"));
+    await expectMissing(path.join(tempHome, ".aurotrone-work"));
   });
 });
 
 it("keeps default-profile exec approvals untouched for a scratch-state config query", async () => {
   await withCliHome(async (tempHome) => {
-    const defaultStateDir = path.join(tempHome, ".o");
+    const defaultStateDir = path.join(tempHome, ".aurotrone");
     const scratchStateDir = path.join(tempHome, "scratch-state");
     const approvalsPath = path.join(defaultStateDir, "exec-approvals.json");
     const approvals = '{"version":1,"approvals":{"demo":true}}\n';
@@ -315,12 +315,12 @@ it("keeps default-profile exec approvals untouched for a scratch-state config qu
     });
 
     expect(result.status, result.stderr).toBe(0);
-    expect(result.stdout.trim()).toBe(path.join(scratchStateDir, "o.json"));
+    expect(result.stdout.trim()).toBe(path.join(scratchStateDir, "aurotrone.json"));
     await expect(fs.readFile(approvalsPath, "utf8")).resolves.toBe(approvals);
     await expectMissing(
       `${approvalsPath}.migrated`,
       path.join(scratchStateDir, "exec-approvals.json"),
-      path.join(scratchStateDir, "state", "o.sqlite"),
+      path.join(scratchStateDir, "state", "aurotrone.sqlite"),
     );
   });
 });
@@ -343,7 +343,7 @@ it("keeps `config schema` stdout parseable at debug log level", async () => {
 
 it("gives a manual recovery path for malformed config", async () => {
   await withCliHome(async (home) => {
-    const configPath = path.join(home, "o.json");
+    const configPath = path.join(home, "aurotrone.json");
     const validate = () =>
       runBuiltCli(
         home,
@@ -370,7 +370,7 @@ it("gives a manual recovery path for malformed config", async () => {
 
 it("keeps `config validate --json` stdout parseable at debug log level", async () => {
   await withCliHome(async (tempHome) => {
-    const configPath = path.join(tempHome, "o.json");
+    const configPath = path.join(tempHome, "aurotrone.json");
     await fs.writeFile(configPath, "{}", "utf8");
     const result = runBuiltCli(tempHome, ["config", "validate", "--json"], {
       AUROTRONE_CONFIG_PATH: configPath,

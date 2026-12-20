@@ -102,7 +102,7 @@ const probe = {
     return () => readings.push(finish());
   },
 };
-const probeKey = "o.perf.worktree-lock-state";
+const probeKey = "aurotrone.perf.worktree-lock-state";
 Object.defineProperty(globalThis, Symbol.for(probeKey), { value: probe, configurable: true });
 const hook = registerHooks({
   load(url, context, next) {
@@ -167,11 +167,11 @@ try {
     retainedRuns: 0,
     transcriptBytes: transcriptMiB * 1024 ** 2,
   });
-  const { resolveOAgentSqlitePath } =
-    await import("../../src/state/o-agent-db.paths.js");
-  const { closeOAgentDatabasesAsync } = await import("../../src/state/o-agent-db.js");
-  const { closeOStateDatabaseAsync, runOStateWriteTransaction } =
-    await import("../../src/state/o-state-db.js");
+  const { resolveAurotroneAgentSqlitePath } =
+    await import("../../src/state/aurotrone-agent-db.paths.js");
+  const { closeAurotroneAgentDatabasesAsync } = await import("../../src/state/aurotrone-agent-db.js");
+  const { closeAurotroneStateDatabaseAsync, runAurotroneStateWriteTransaction } =
+    await import("../../src/state/aurotrone-state-db.js");
   const { insertRegistryWorktreeInDatabase } =
     await import("../../src/agents/worktrees/registry-run-end.worker.js");
   const { admitWorktreeRunLeaseInDatabase } =
@@ -209,7 +209,7 @@ try {
       lastActiveAt: 1,
     });
   }
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     ({ db }) => {
       for (const record of peers) {
         insertRegistryWorktreeInDatabase(db, { record });
@@ -224,10 +224,10 @@ try {
     },
     { env: process.env },
   );
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
   const agentDbBytes = (
-    await fs.stat(resolveOAgentSqlitePath({ agentId: "main", env: process.env }))
+    await fs.stat(resolveAurotroneAgentSqlitePath({ agentId: "main", env: process.env }))
   ).size;
   const bytesPerFile = 18_432;
   const payload = Buffer.alloc(bytesPerFile, "w");

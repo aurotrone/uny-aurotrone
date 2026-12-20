@@ -1,4 +1,4 @@
-import type { CronStorePartitionInventory } from "../../state/o-state-db-cron-identity-migration.js";
+import type { CronStorePartitionInventory } from "../../state/aurotrone-state-db-cron-identity-migration.js";
 
 export type CronStoreSelection =
   | { status: "ready"; storeKey: string; storePath: string }

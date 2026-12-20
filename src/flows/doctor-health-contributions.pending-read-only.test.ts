@@ -1,14 +1,14 @@
 import fs from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { databaseFixture } from "../state/database-preflight-fixtures.test-support.js";
-import { closeOAgentDatabasesAsync } from "../state/o-agent-db.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import {
   changedStoreFiles,
   listSqliteSidecars,
@@ -26,13 +26,13 @@ const checked = resolveDoctorHealthContributions()
   .map((contribution) => [contribution.id, contribution] as const);
 
 async function closeStores() {
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
 }
 
 describe("Doctor contribution pending checks", () => {
-  let state: OTestState;
-  let cfg: OConfig;
+  let state: AurotroneTestState;
+  let cfg: AurotroneConfig;
   let databases: ReturnType<typeof databaseFixture>;
 
   const context = () =>
@@ -48,9 +48,9 @@ describe("Doctor contribution pending checks", () => {
     });
 
   beforeEach(async () => {
-    state = await createOTestState({
+    state = await createAurotroneTestState({
       layout: "home",
-      prefix: "o-doctor-pending-read-only-",
+      prefix: "aurotrone-doctor-pending-read-only-",
     });
     cfg = {
       gateway: { mode: "local", auth: { mode: "token", token: "pending-read-only-test-token" } },

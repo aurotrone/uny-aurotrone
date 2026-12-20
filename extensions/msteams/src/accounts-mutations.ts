@@ -1,17 +1,17 @@
-import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "o/plugin-sdk/account-id";
-import type { MSTeamsConfig, OConfig } from "../runtime-api.js";
+import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
+import type { MSTeamsConfig, AurotroneConfig } from "../runtime-api.js";
 import { resolveMSTeamsAccountEntryKey } from "./accounts.js";
 import { hasConfiguredMSTeamsCredentials } from "./token-config.js";
 
 type MSTeamsSetupAccountConfig = NonNullable<MSTeamsConfig["accounts"]>[string];
 
 export function patchMSTeamsAccountConfig(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
   patch: MSTeamsSetupAccountConfig;
   ensureEnabled?: boolean;
   scopeDefaultToAccounts?: boolean;
-}): OConfig {
+}): AurotroneConfig {
   const accountId = normalizeAccountId(params.accountId);
   const msteams = params.cfg.channels?.msteams ?? {};
   const ensureEnabled = params.ensureEnabled ?? true;

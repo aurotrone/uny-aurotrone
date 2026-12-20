@@ -19,14 +19,14 @@ it("shows folder-git-2 by default, the selected project's icon, or GitHub for a 
   const icon = () =>
     view.container.querySelector("#new-session-project-trigger .new-session-page__target-icon")!;
 
-  expect(icon().querySelector("o-workspace-icon")).toBeNull();
+  expect(icon().querySelector("aurotrone-workspace-icon")).toBeNull();
 
   projectId.mockReturnValue("alpha");
   changed();
   flush();
   await waitForSolid(() => {
-    const projectIcon = icon().querySelector("o-workspace-icon");
-    expect(projectIcon?.routeUrl).toMatch(/\/__o__\/project-icon\/alpha$/);
+    const projectIcon = icon().querySelector("aurotrone-workspace-icon");
+    expect(projectIcon?.routeUrl).toMatch(/\/__aurotrone__\/project-icon\/alpha$/);
     expect(projectIcon?.querySelector(".workspace-icon-fallback svg")).not.toBeNull();
   });
 
@@ -37,6 +37,6 @@ it("shows folder-git-2 by default, the selected project's icon, or GitHub for a 
   });
   changed();
   flush();
-  expect(icon().querySelector("o-workspace-icon")).toBeNull();
+  expect(icon().querySelector("aurotrone-workspace-icon")).toBeNull();
   expect(icon().querySelector("svg.icon--filled")).not.toBeNull();
 });

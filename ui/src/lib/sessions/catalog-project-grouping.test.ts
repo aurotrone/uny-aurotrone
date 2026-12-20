@@ -18,7 +18,7 @@ function attributed(
 }
 
 it.each([
-  ["/work/o", "/work/o/.claude/worktrees/fix-1"],
+  ["/work/aurotrone", "/work/aurotrone/.claude/worktrees/fix-1"],
   ["C:\\Users\\dev\\aurotrone", "C:\\Users\\dev\\aurotrone\\.claude\\worktrees\\fix-1"],
 ])(
   "groups %s checkouts behind custom groups and leaves missing paths ungrouped",

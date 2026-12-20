@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 struct ChatSwarmProgressTests {
     @Test func `session rows decode Swarm identity and activity fields`() throws {
@@ -16,7 +16,7 @@ struct ChatSwarmProgressTests {
           "swarmLog": "Reading sources"
         }
         """.utf8)
-        let row = try JSONDecoder().decode(OChatSessionEntry.self, from: data)
+        let row = try JSONDecoder().decode(AurotroneChatSessionEntry.self, from: data)
         #expect(row.swarmGroupId == "swarm:agent:main:main:run-1")
         #expect(row.parentSessionKey == "agent:main:main")
         #expect(row.subagentRunState == "active")
@@ -27,19 +27,19 @@ struct ChatSwarmProgressTests {
 
     @Test func `activity notes decorate children in observation order`() {
         let groupID = "swarm:agent:main:parent:turn-1"
-        var activity = OChatSwarmActivityState()
+        var activity = AurotroneChatSwarmActivityState()
 
-        let observedPhase = activity.observe(OChatSessionsChangedEvent(
+        let observedPhase = activity.observe(AurotroneChatSessionsChangedEvent(
             sessionKey: "agent:main:parent",
             reason: "swarm-note",
             swarmGroupId: groupID,
             kind: "phase",
             text: "Research"))
-        let observedChild = activity.observe(OChatSessionsChangedEvent(
+        let observedChild = activity.observe(AurotroneChatSessionsChangedEvent(
             sessionKey: "agent:main:child",
             reason: "create",
             swarmGroupId: groupID))
-        let observedLog = activity.observe(OChatSessionsChangedEvent(
+        let observedLog = activity.observe(AurotroneChatSessionsChangedEvent(
             sessionKey: "agent:main:parent",
             reason: "swarm-note",
             swarmGroupId: groupID,
@@ -69,7 +69,7 @@ struct ChatSwarmProgressTests {
             session(key: "finished", status: "done", groupID: finishedGroup),
         ]
 
-        let groups = buildOChatSwarmGroups(sessions: sessions) { $0 == "agent:main:parent" }
+        let groups = buildAurotroneChatSwarmGroups(sessions: sessions) { $0 == "agent:main:parent" }
         #expect(groups.count == 1)
         #expect(groups.single?.id == activeGroup)
         #expect(groups.single?.running == 1)
@@ -92,10 +92,10 @@ struct ChatSwarmProgressTests {
             ],
         ]
         var call = 0
-        let result = try await OChatChildSessionPager.collect { offset in
+        let result = try await AurotroneChatChildSessionPager.collect { offset in
             let page = pages[call]
             call += 1
-            return OChatSessionsListResponse(
+            return AurotroneChatSessionsListResponse(
                 ts: 1,
                 path: nil,
                 count: page.count,
@@ -115,9 +115,9 @@ struct ChatSwarmProgressTests {
     @Test(arguments: [Int.max, nil] as [Int?])
     func `child pager bounds advancing malformed pagination without claiming completeness`(total: Int?) async throws {
         var call = 0
-        let result = try await OChatChildSessionPager.collect { offset in
+        let result = try await AurotroneChatChildSessionPager.collect { offset in
             call += 1
-            return OChatSessionsListResponse(
+            return AurotroneChatSessionsListResponse(
                 ts: 1,
                 path: nil,
                 count: 1,
@@ -144,10 +144,10 @@ struct ChatSwarmProgressTests {
             "{\"hasMore\":false\(laterTotal),\"sessions\":[{\"key\":\"one\"}]}",
         ]
         var call = 0
-        let result = try await OChatChildSessionPager.collect { _ in
+        let result = try await AurotroneChatChildSessionPager.collect { _ in
             let data = Data(pages[min(call, pages.count - 1)].utf8)
             call += 1
-            return try JSONDecoder().decode(OChatSessionsListResponse.self, from: data)
+            return try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: data)
         }
 
         #expect(Set(result.rows.map(\.key)) == ["zero", "one"])
@@ -157,9 +157,9 @@ struct ChatSwarmProgressTests {
 
     @Test func `child pager reports a complete stable multipage list`() async throws {
         var call = 0
-        let result = try await OChatChildSessionPager.collect { _ in
+        let result = try await AurotroneChatChildSessionPager.collect { _ in
             call += 1
-            return try JSONDecoder().decode(OChatSessionsListResponse.self, from: Data(
+            return try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: Data(
                 #"{"totalCount":2,"hasMore":\#(call == 1),"sessions":[{"key":"child-\#(call)"}]}"#.utf8))
         }
 
@@ -171,9 +171,9 @@ struct ChatSwarmProgressTests {
     @Test(arguments: [false, true])
     func `child pager distinguishes an empty terminal page from stalled pagination`(hasMore: Bool) async throws {
         var call = 0
-        let result = try await OChatChildSessionPager.collect { _ in
+        let result = try await AurotroneChatChildSessionPager.collect { _ in
             call += 1
-            return try JSONDecoder().decode(OChatSessionsListResponse.self, from: Data(
+            return try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: Data(
                 #"{"hasMore":\#(hasMore),"nextOffset":0,"sessions":[]}"#.utf8))
         }
 
@@ -184,25 +184,25 @@ struct ChatSwarmProgressTests {
 
     @Test func `metadata capability defaults missing Swarm support to disabled`() throws {
         let capabilities = try JSONDecoder().decode(
-            OChatMetadataCapabilities.self,
+            AurotroneChatMetadataCapabilities.self,
             from: Data("{}".utf8))
         #expect(!capabilities.swarmEnabled)
 
         #expect(throws: DecodingError.self) {
             _ = try JSONDecoder().decode(
-                OChatMetadataCapabilities.self,
+                AurotroneChatMetadataCapabilities.self,
                 from: Data(#"{"swarmEnabled":"yes"}"#.utf8))
         }
     }
 
     @Test func `Swarm events ignore other parents`() {
         let current = "agent:main:parent"
-        let ownChild = OChatSessionsChangedEvent(
+        let ownChild = AurotroneChatSessionsChangedEvent(
             sessionKey: "agent:main:child",
             parentSessionKey: current,
             reason: "create",
             swarmGroupId: "custom-group")
-        let otherPhase = OChatSessionsChangedEvent(
+        let otherPhase = AurotroneChatSessionsChangedEvent(
             sessionKey: "agent:main:other",
             reason: "swarm-note",
             swarmGroupId: "swarm:agent:main:other:turn",
@@ -219,7 +219,7 @@ struct ChatSwarmProgressTests {
         row.displayName = nil
         row.derivedTitle = "Research worker"
 
-        let group = buildOChatSwarmGroups(sessions: [row]) { $0 == "agent:main:parent" }.single
+        let group = buildAurotroneChatSwarmGroups(sessions: [row]) { $0 == "agent:main:parent" }.single
         #expect(group?.phases.single?.dots.single?.label == "Research worker")
     }
 
@@ -252,7 +252,7 @@ struct ChatSwarmProgressTests {
             self.session(key: "unrelated-\(index)", status: "running", groupID: " ")
         }
 
-        let group = buildOChatSwarmGroups(
+        let group = buildAurotroneChatSwarmGroups(
             sessions: work + [earlier] + terminal + unrelated,
             matchesParent: { $0 == "agent:main:parent" }).single
         let expectedIDs = count > 256
@@ -277,9 +277,9 @@ struct ChatSwarmProgressTests {
         status: String?,
         groupID: String,
         subagentRunState: String? = nil,
-        hasActiveRun: Bool? = nil) -> OChatSessionEntry
+        hasActiveRun: Bool? = nil) -> AurotroneChatSessionEntry
     {
-        OChatSessionEntry(
+        AurotroneChatSessionEntry(
             key: key,
             kind: "direct",
             displayName: key,

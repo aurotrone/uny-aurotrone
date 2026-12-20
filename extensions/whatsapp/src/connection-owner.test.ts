@@ -9,7 +9,7 @@ import {
 import { whatsappDoctor } from "./doctor.js";
 
 async function createAuthDir(): Promise<string> {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "o-wa-owner-"));
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-wa-owner-"));
   onTestFinished(async () => {
     await fs.rm(dir, { recursive: true, force: true });
   });

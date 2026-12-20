@@ -26,10 +26,10 @@ import {
 } from "../sessions/session-lifecycle-events.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { readOAgentDatabaseIdentity } from "../state/o-agent-db-identity.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
+import { readAurotroneAgentDatabaseIdentity } from "../state/aurotrone-agent-db-identity.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
 import { getUserPreferences, setUserPreferences } from "../state/user-preferences.test-support.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   identifiedClient,
   listSessions,
@@ -69,7 +69,7 @@ const display = { includeDerivedTitles: true, includeLastMessage: true };
 it.for(["native", "worker"] as const)(
   "publishes empty and saved history facts from the transcript owner (%s)",
   async (writer, { signal }) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot(cfg);
       const target = { agentId: "main", sessionKey: "agent:main:empty", sessionId: "empty" };
       const query = { agentId: target.agentId, key: target.sessionKey };
@@ -116,7 +116,7 @@ async function withStreamingProjection(
     release: () => void;
   }) => Promise<void>,
 ) {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot(cfg);
     const target = { agentId: "main", sessionKey: "agent:main:stream", sessionId: "stream" };
     for (const [name, parent] of [["parent"], ["stream", "parent"], ["child", "stream"]] as const) {
@@ -190,7 +190,7 @@ it("refreshes streaming previews without rematerializing unchanged rows", async 
 });
 
 it("reuses batch transcript facts across row-owner restarts", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot(cfg);
     const { target, query } = seedTranscriptRow("batch");
     const backfill = vi.spyOn(transcriptBackfill, "backfillSessionRowTranscriptFields");
@@ -214,7 +214,7 @@ it("reuses batch transcript facts across row-owner restarts", async () => {
 it("enriches a pre-assistant preview cache without changing settings or transcript rows", async ({
   signal,
 }) => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot(cfg);
     const { target, query } = seedTranscriptRow("older-preview-cache", {
       displayName: "Existing session setting",
@@ -233,7 +233,7 @@ it("enriches a pre-assistant preview cache without changing settings or transcri
     const entry = loadSessionEntry(target);
     expect(settings).toEqual({ "ui.themeMode": "dark" });
     expect(entry?.displayName).toBe("Existing session setting");
-    const database = openOAgentDatabase(
+    const database = openAurotroneAgentDatabase(
       toDatabaseOptions(resolveSqliteTranscriptReadScope(target)),
     ).db;
     const readTranscript = () =>
@@ -290,7 +290,7 @@ it("enriches a pre-assistant preview cache without changing settings or transcri
 it.for([false, true])(
   "reads an unknown assistant fact with the row and retains it across user appends (assistant: %s)",
   async (hasAssistant, { signal }) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot(cfg);
       const { target, query } = seedTranscriptRow("cold-preview");
       await appendTranscript(target, {
@@ -330,7 +330,7 @@ it.for([false, true])(
 it("keeps the latest visible assistant preview across user followups and clears replaced sessions", async ({
   signal,
 }) => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot(cfg);
     const { target, query } = seedTranscriptRow("assistant-preview");
     await appendTranscript(
@@ -529,7 +529,7 @@ it.each(["disposal", "replacement"] as const)(
 it("shows the first task after a failed title without promoting transcript text to a saved name", async ({
   signal,
 }) => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot(cfg);
     const { target, query } = seedTranscriptRow("fallback-title");
     await appendTranscript(
@@ -563,7 +563,7 @@ it("shows the first task after a failed title without promoting transcript text 
 it("retires a fallback title when session identity is invalidated before metadata arrives", async ({
   signal,
 }) => {
-  await withOTestState({ scenario: "minimal" }, async ({ root }) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async ({ root }) => {
     const storePath = path.join(root, "reset-fallback-title.sqlite");
     const config = { ...cfg, session: { store: storePath } };
     setRuntimeConfigSnapshot(config);
@@ -586,13 +586,13 @@ it("retires a fallback title when session identity is invalidated before metadat
 
     const replacement = { ...target, sessionId: "replacement-fallback" };
     const original = expectDefined(projection.capture(query), "original session row");
-    const database = openOAgentDatabase(
+    const database = openAurotroneAgentDatabase(
       toDatabaseOptions(resolveSqliteTranscriptReadScope(target)),
     );
     emitSessionIdentityMutation({
       kind: "reset",
       agentId: target.agentId,
-      databaseIdentity: readOAgentDatabaseIdentity(database).identity,
+      databaseIdentity: readAurotroneAgentDatabaseIdentity(database).identity,
       previous: { sessionId: target.sessionId, sessionKeys: [target.sessionKey] },
       current: { sessionId: replacement.sessionId, sessionKeys: [target.sessionKey] },
     });
@@ -621,7 +621,7 @@ it("retires a fallback title when session identity is invalidated before metadat
 it("eventually fills legacy titles and previews without waiting during startup or changing activity", async ({
   signal,
 }) => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot(cfg);
     const { target, query } = seedTranscriptRow("legacy");
     await appendTranscript(
@@ -685,7 +685,7 @@ it("eventually fills legacy titles and previews without waiting during startup o
 it.each([false, true])(
   "serves session lists during renewal with modelFactsChanged=%s",
   async (modelFactsChanged) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot(cfg);
       const query = { agentId: "main", key: "agent:main:catalog" };
       seedRow(query.key, {
@@ -746,7 +746,7 @@ it.each([false, true])(
 );
 
 it("updates one agent's catalog without rematerializing another agent's session", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const multiAgentConfig = { agents: { entries: { main: {}, other: {} } } };
     setRuntimeConfigSnapshot(multiAgentConfig);
     const queries = [
@@ -802,7 +802,7 @@ it("updates one agent's catalog without rematerializing another agent's session"
 });
 
 it("waits for the first catalog before admitting session reads", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot(cfg);
     const catalog = createDeferredCore<[]>();
     const admitted = vi.fn();
@@ -822,7 +822,7 @@ it("waits for the first catalog before admitting session reads", async () => {
 });
 
 it("does not adopt a background catalog after disposal", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot(cfg);
     const initial: [] = [];
     const current = createDeferredCore<[]>();
@@ -848,7 +848,7 @@ it("does not adopt a background catalog after disposal", async () => {
 it("backfills terminal fallback models and clears previews when the newest message cannot fit", async ({
   signal,
 }) => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot(cfg);
     const { target, query } = seedTranscriptRow("fallback", {
       ...derivePersistedSessionLifecyclePatch({
@@ -905,7 +905,7 @@ it("backfills terminal fallback models and clears previews when the newest messa
 it("adopts a newer catalog publication that arrives during projection renewal", async ({
   signal,
 }) => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot(cfg);
     const key = "agent:main:catalog-overlap";
     seedRow(key, {

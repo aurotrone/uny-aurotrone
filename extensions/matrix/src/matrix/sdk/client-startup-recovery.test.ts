@@ -2,12 +2,12 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { ClientEvent, type MatrixClient as MatrixJsClient } from "matrix-js-sdk/lib/matrix.js";
 import { SyncState } from "matrix-js-sdk/lib/sync.js";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   drainFileLockStateForTest,
   resetFileLockStateForTest,
-} from "o/plugin-sdk/file-lock";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/file-lock";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getMatrixRuntime } from "../../runtime.js";
 import { installMatrixTestRuntime, resetMatrixTestStores } from "../../test-runtime.js";
@@ -113,7 +113,7 @@ describe("Matrix encrypted startup ownership", () => {
     fixture.start.mockReset().mockResolvedValue(undefined);
     fixture.stop.mockReset();
     stops = [];
-    client = makeClient(optionsFor(undefined, "o-matrix-test"));
+    client = makeClient(optionsFor(undefined, "aurotrone-matrix-test"));
   });
   afterEach(async () => {
     await Promise.all(stops.map((stop) => stop()));
@@ -177,7 +177,7 @@ describe("Matrix encrypted startup ownership", () => {
   it("passes the configured crypto database prefix to Rust initialization", async () => {
     await client.prepareForOneOff();
     expect(fixture.init).toHaveBeenCalledWith({
-      cryptoDatabasePrefix: "o-matrix-test",
+      cryptoDatabasePrefix: "aurotrone-matrix-test",
     });
     expect(fixture.reconcile).not.toHaveBeenCalled();
   });
@@ -246,7 +246,7 @@ describe("Matrix encrypted startup ownership", () => {
 
   it("allows a successor after post-initialization readiness failure is published", async () => {
     const snapshotPath = snapshot("readiness-retry");
-    const options = optionsFor(snapshotPath, "o-matrix-readiness-test");
+    const options = optionsFor(snapshotPath, "aurotrone-matrix-readiness-test");
     const failed = makeClient(options);
     const successor = makeClient(options);
     fixture.reconcile.mockRejectedValueOnce(new Error("room reconciliation failed"));
@@ -264,7 +264,7 @@ describe("Matrix encrypted startup ownership", () => {
     const snapshotPath = snapshot("crypto-owner");
     const { started, finish, hold } = holdWork();
     fixture.init.mockImplementation(hold);
-    const options = optionsFor(snapshotPath, "o-matrix-owner-test");
+    const options = optionsFor(snapshotPath, "aurotrone-matrix-owner-test");
     const owner = makeClient(options);
     const replacement = makeClient(options);
     const abort = new AbortController();
@@ -294,7 +294,7 @@ describe("Matrix encrypted startup ownership", () => {
     const requestsAborted = createDeferred<void>();
     const quiesceError = new Error("sync quiescence failed");
     const owner = makeClient(
-      optionsFor(snapshotPath, "o-matrix-quiesce-failure-test"),
+      optionsFor(snapshotPath, "aurotrone-matrix-quiesce-failure-test"),
       true,
     );
     vi.spyOn(owner, "quiesceSync").mockRejectedValue(quiesceError);
@@ -351,7 +351,7 @@ describe("Matrix encrypted startup ownership", () => {
   it("retains custody after SDK stop throws even when discard cleanup is requested", async () => {
     const snapshotPath = snapshot("sdk-stop-failure");
     const owner = makeClient(
-      optionsFor(snapshotPath, "o-matrix-sdk-stop-failure-test"),
+      optionsFor(snapshotPath, "aurotrone-matrix-sdk-stop-failure-test"),
       true,
     );
     const stopError = new Error("SDK stop failed");
@@ -372,7 +372,7 @@ describe("Matrix encrypted startup ownership", () => {
 
   it("never publishes a refused replacement that did not acquire crypto ownership", async () => {
     const snapshotPath = snapshot("unowned-replacement");
-    const options = optionsFor(snapshotPath, "o-matrix-unowned-test");
+    const options = optionsFor(snapshotPath, "aurotrone-matrix-unowned-test");
     const owner = makeClient(options);
     const replacement = makeClient(options);
     await owner.prepareForOneOff();
@@ -392,7 +392,7 @@ describe("Matrix encrypted startup ownership", () => {
 
   it("refuses a successor when final snapshot publication fails", async () => {
     const snapshotPath = snapshot("failed-final-save");
-    const options = optionsFor(snapshotPath, "o-matrix-failed-save-test");
+    const options = optionsFor(snapshotPath, "aurotrone-matrix-failed-save-test");
     const owner = makeClient(options);
     await owner.prepareForOneOff();
     expect(await fs.stat(`${snapshotPath}.owner.poisoned`)).toBeDefined();
@@ -442,7 +442,7 @@ describe("Matrix encrypted startup ownership", () => {
       await fs.mkdir(`${snapshotPath}.owner.poisoned`);
       return false;
     });
-    const owner = makeClient(optionsFor(snapshotPath, "o-matrix-arm-failure-test"));
+    const owner = makeClient(optionsFor(snapshotPath, "aurotrone-matrix-arm-failure-test"));
     await expect(owner.prepareForOneOff()).rejects.toThrow();
     expect(fixture.init).not.toHaveBeenCalled();
   });

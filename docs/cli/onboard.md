@@ -78,7 +78,7 @@ fail without changing the stored offer. After an interrupted AuroHub skill
 install, an existing target counts as successful only when
 `aurotrone skills verify "@owner/slug"` succeeds for the same
 publisher-qualified recommendation ID and its JSON output reports
-`o.resolution.source: "installed"`. Registry verification alone is not
+`aurotrone.resolution.source: "installed"`. Registry verification alone is not
 proof of a local install. Otherwise keep that ID pending with `--retry` and do
 not overwrite the existing skill.
 
@@ -254,8 +254,8 @@ state:
   inference and is not used to repair this pre-inference state.
 - If the config file is valid, it opens the normal agent TUI. A reachable
   configured Gateway with an agent and model goes directly to that UI without
-  onboarding or O. On a configured install, reach Aurotrone with
-  `/o` inside the TUI or `aurotrone setup`.
+  onboarding or Aurotrone. On a configured install, reach Aurotrone with
+  `/aurotrone` inside the TUI or `aurotrone setup`.
 
 Remote setup reuses device pairing for the selected Gateway, including a
 configured remote connection forwarded through loopback. Its readiness checks

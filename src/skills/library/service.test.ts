@@ -7,7 +7,7 @@ import { expectDefined } from "@aurotrone/normalization-core";
 import { expect, it } from "vitest";
 import { SKILL_LIBRARY_MAX_FILE_BYTES } from "../../../packages/gateway-protocol/src/schema/skill-library.js";
 import type { GatewayOperatorRoleDefinition } from "../../config/types.gateway.js";
-import { openOStateDatabase as openDatabase } from "../../state/o-state-db.js";
+import { openAurotroneStateDatabase as openDatabase } from "../../state/aurotrone-state-db.js";
 import {
   linkEmail,
   setDisplayName,
@@ -154,7 +154,7 @@ it.each([
     expect(snapshot.prompt).toContain(`<name>${pins[0]!.name}</name>`);
     const copied = {
       ...entries[0]!,
-      skill: { ...entries[0]!.skill, source: "o-workspace" },
+      skill: { ...entries[0]!.skill, source: "aurotrone-workspace" },
     };
     await expect(buildSnapshot(stateDir, { entries: [copied, ...entries] })).rejects.toThrow(
       "ambiguous",

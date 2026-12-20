@@ -1,8 +1,8 @@
 import {
   createModelCatalogPresetAppliers,
   type ModelDefinitionConfig,
-  type OConfig,
-} from "o/plugin-sdk/provider-onboard";
+  type AurotroneConfig,
+} from "aurotrone/plugin-sdk/provider-onboard";
 import { BASETEN_BASE_URL, BASETEN_DEFAULT_MODEL_REF, buildStaticBasetenModels } from "./models.js";
 
 const { applyConfig } = createModelCatalogPresetAppliers<[ModelDefinitionConfig[]]>({
@@ -16,8 +16,8 @@ const { applyConfig } = createModelCatalogPresetAppliers<[ModelDefinitionConfig[
   }),
 });
 
-export const applyBasetenConfig = (cfg: OConfig) =>
+export const applyBasetenConfig = (cfg: AurotroneConfig) =>
   applyConfig(cfg, buildStaticBasetenModels());
 
-export const applyBasetenSetupConfig = (cfg: OConfig) =>
+export const applyBasetenSetupConfig = (cfg: AurotroneConfig) =>
   applyConfig(cfg, cfg.models?.mode === "replace" ? buildStaticBasetenModels() : []);

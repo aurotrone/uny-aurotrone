@@ -4,7 +4,7 @@ import path from "node:path";
 import { expect, vi } from "vitest";
 import { requireGit } from "../../agents/worktrees/git.js";
 import { runCommandWithTimeout } from "../../process/exec.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
 import { withLocalWorkspaceProjection } from "./local-workspace-projection.js";
 import { withLocalWorkspaceStore, type LocalWorkspaceStore } from "./local-workspace-store.js";
 import { readLocalWorkspaceProjection } from "./local-workspace-store.test-support.js";
@@ -36,7 +36,7 @@ const packageCaches = [
   ".local/share/pnpm/store/v11/files/10/package-content",
   "artifacts/task-environment/local/share/pnpm/store/v11/files/10/package-content",
   ".aurotrone/.pnpm-store/v11/files/10/package-content",
-  ".cache/o/bun/pinned/linux-x64/bin/bun",
+  ".cache/aurotrone/bun/pinned/linux-x64/bin/bun",
   ".cache/ms-playwright/chromium-1248/chrome-linux64/chrome",
   ".cache/bun-transpiler/compiled.pile",
 ];
@@ -147,7 +147,7 @@ export async function proveNestedGitWorkspaceRecovery(owner: LocalWorkspaceOwner
   await updateProjection(owner, { pending_ref: ref, pending_target: "canonical" });
   const config = path.join(nested, ".git/config");
   const metadata = await fs.readFile(path.join(projection, config));
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   await withLocalWorkspaceProjection(owner, (state) => state.settle());
   await expectWorkspaceFiles(canonical, { "source.txt": "pending source edit\n" });
   await missing(canonical, path.join(nested, ".git"));
@@ -189,7 +189,7 @@ export async function proveGeneratedWorkspaceExpiry(owner: LocalWorkspaceOwner) 
     owner,
     legacyManifest({ ...(await manifestFor(projection)), baseCommit: row.base_commit }),
   );
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   await fs.writeFile(path.join(projection, cache), "new cache");
   await writeWorkspaceFiles(projection, cacheFiles(packageCaches, "new cache"));
   await fs.rm(path.join(projection, ".artifacts/dist-artifacts.lock"), { recursive: true });
@@ -275,7 +275,7 @@ export async function proveGeneratedWorkspaceRecovery(owner: LocalWorkspaceOwner
   await fs.rm(path.join(projection, lock));
   await fs.rm(path.join(projection, ".artifacts/vitest-workers"), { recursive: true });
   await writeWorkspaceFiles(projection, cacheFiles(caches, "guest cache churn\n"));
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
 
   await missing(canonical, ".artifacts/vitest-worker-cache");
   await withLocalWorkspaceProjection(owner, (state) => state.settle());
@@ -314,7 +314,7 @@ export async function proveGeneratedWorkspaceRecovery(owner: LocalWorkspaceOwner
   await fs.truncate(path.join(projection, scratch), 100 * 1024 * 1024);
   await fs.writeFile(path.join(projection, "source.txt"), "edit after toolchain download\n");
   await withLocalWorkspaceProjection(owner, (state) => state.synchronize("canonical"));
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   await withLocalWorkspaceProjection(owner, (state) => state.prepare());
   await expectWorkspaceFiles(canonical, {
     "source.txt": "edit after toolchain download\n",
@@ -356,14 +356,14 @@ export async function proveGitIgnoredWorkspaceOutputs(owner: LocalWorkspaceOwner
   await writeText(
     canonical,
     ".gitignore",
-    ".env.local\ndist/tracked.txt\ndist/generated.js\n.cache/o-bun/from-gitignore\n.artifacts/\nnotes/\n.cache/user-data.json\n",
+    ".env.local\ndist/tracked.txt\ndist/generated.js\n.cache/aurotrone-bun/from-gitignore\n.artifacts/\nnotes/\n.cache/user-data.json\n",
   );
   await fs.mkdir(path.join(canonical, "dist"));
   await writeText(canonical, "dist/tracked.txt", "tracked input\n");
   await git(canonical, "add", "-f", ".gitignore", "dist/tracked.txt");
   await git(canonical, "commit", "--quiet", "-m", "tracked ignored input");
   const globalIgnore = path.join(root, "global-ignore");
-  await fs.writeFile(globalIgnore, ".cache/o-bun/global-output/\n");
+  await fs.writeFile(globalIgnore, ".cache/aurotrone-bun/global-output/\n");
   const globalConfig = path.join(root, "global-config");
   await fs.writeFile(globalConfig, `[core]\nexcludesFile = ${JSON.stringify(globalIgnore)}\n`);
   vi.stubEnv("GIT_CONFIG_GLOBAL", globalConfig);
@@ -378,9 +378,9 @@ export async function proveGitIgnoredWorkspaceOutputs(owner: LocalWorkspaceOwner
   await writeText(projection, "dist/tracked.txt", "tracked edit\n");
   const ignored = [
     "dist/generated.js",
-    ".cache/o-bun/from-gitignore",
+    ".cache/aurotrone-bun/from-gitignore",
     "dist/info-output/generated",
-    ".cache/o-bun/global-output/generated",
+    ".cache/aurotrone-bun/global-output/generated",
   ];
   for (const relative of ignored) {
     await fs.mkdir(path.dirname(path.join(projection, relative)), { recursive: true });
@@ -422,12 +422,12 @@ export async function proveLegacyGitIgnoredWorkspaceOutputs(owner: LocalWorkspac
   const canonical = owner.worktree.path;
   await fs.writeFile(
     path.join(canonical, ".gitignore"),
-    ".env.local\ndist/\n.cache/o-bun/\n",
+    ".env.local\ndist/\n.cache/aurotrone-bun/\n",
   );
   await requireGit(canonical, ["add", ".gitignore"]);
   await requireGit(canonical, ["commit", "--quiet", "-m", "ignore build outputs"]);
   const projection = await withLocalWorkspaceProjection(owner, (state) => state.prepare());
-  const outputs = ["dist/worker/main.js", ".cache/o-bun/bin/bun"];
+  const outputs = ["dist/worker/main.js", ".cache/aurotrone-bun/bin/bun"];
   for (const root of [canonical, projection]) {
     await writeWorkspaceFiles(root, cacheFiles(outputs, "previous build\n"));
   }

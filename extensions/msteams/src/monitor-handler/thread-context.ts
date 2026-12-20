@@ -1,7 +1,7 @@
-import { resolveAllowlistMatchSimple } from "o/plugin-sdk/allow-from";
-import { resolveInboundSupplementalSenderAllowed } from "o/plugin-sdk/channel-inbound";
-import { filterSupplementalContextItems } from "o/plugin-sdk/context-visibility-runtime";
-import type { ResolvedAgentRoute } from "o/plugin-sdk/routing";
+import { resolveAllowlistMatchSimple } from "aurotrone/plugin-sdk/allow-from";
+import { resolveInboundSupplementalSenderAllowed } from "aurotrone/plugin-sdk/channel-inbound";
+import { filterSupplementalContextItems } from "aurotrone/plugin-sdk/context-visibility-runtime";
+import type { ResolvedAgentRoute } from "aurotrone/plugin-sdk/routing";
 import { resolveGraphOrigin } from "../attachments/shared.js";
 import { formatUnknownError } from "../errors.js";
 import {

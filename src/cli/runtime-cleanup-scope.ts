@@ -16,7 +16,7 @@ import {
   resolveGlobalSingleton,
 } from "../shared/global-singleton.js";
 import { SKILLS_DISCOVERY_KEY } from "../skills/types.js";
-import { STATE_DATABASE_LIFECYCLE_KEY } from "../state/o-state-db-contract.js";
+import { STATE_DATABASE_LIFECYCLE_KEY } from "../state/aurotrone-state-db-contract.js";
 import { CliPluginInvocationResources } from "./plugin-invocation-resources.js";
 import {
   installCliSignalExitHandlers,
@@ -37,7 +37,7 @@ export type CliHarnessCleanup = {
 };
 
 const scope = resolveGlobalSingleton<AsyncLocalStorage<"process" | CliHarnessCleanup | undefined>>(
-  Symbol.for("o.cliRuntimeCleanup"),
+  Symbol.for("aurotrone.cliRuntimeCleanup"),
   () => new AsyncLocalStorage(),
 );
 

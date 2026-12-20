@@ -1,5 +1,5 @@
 import Foundation
-import OProtocol
+import AurotroneProtocol
 
 public enum GatewayPayloadDecoding {
     private struct Response<Value: Decodable & Sendable>: Decodable, Sendable {

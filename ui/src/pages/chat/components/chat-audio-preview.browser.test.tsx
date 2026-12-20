@@ -91,7 +91,7 @@ it.each([390, 1100])(
     const message = {
       role: "user",
       content: "Typed message",
-      __o: {
+      __aurotrone: {
         media: [
           {
             url,

@@ -2,26 +2,26 @@ import assert from "node:assert/strict";
 import os from "node:os";
 import path from "node:path";
 import { normalizeAgentId } from "../src/routing/session-key.js";
-import { resolveOAgentSqlitePath } from "../src/state/o-agent-db.paths.js";
-import { resolveOStateSqlitePath } from "../src/state/o-state-db.paths.js";
+import { resolveAurotroneAgentSqlitePath } from "../src/state/aurotrone-agent-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../src/state/aurotrone-state-db.paths.js";
 
-type Options = Parameters<typeof resolveOAgentSqlitePath>[0];
+type Options = Parameters<typeof resolveAurotroneAgentSqlitePath>[0];
 
 function baseline(options: Options): string {
   const agentId = normalizeAgentId(options.agentId);
   return path.resolve(
     options.path ??
       path.join(
-        path.dirname(path.dirname(resolveOStateSqlitePath(options.env ?? process.env))),
+        path.dirname(path.dirname(resolveAurotroneStateSqlitePath(options.env ?? process.env))),
         "agents",
         agentId,
         "agent",
-        "o-agent.sqlite",
+        "aurotrone-agent.sqlite",
       ),
   );
 }
 
-const env = { AUROTRONE_STATE_DIR: path.join(os.tmpdir(), "o-path-bench") };
+const env = { AUROTRONE_STATE_DIR: path.join(os.tmpdir(), "aurotrone-path-bench") };
 const scans = 50;
 let checksum = 0;
 
@@ -39,18 +39,18 @@ console.log(JSON.stringify({ node: process.version, platform: process.platform, 
 for (const agents of [1, 8, 512]) {
   const rows = Array.from({ length: 4428 }, (_, i) => ({ agentId: `bench-${i % agents}`, env }));
   for (const row of rows) {
-    assert.equal(resolveOAgentSqlitePath(row), baseline(row));
+    assert.equal(resolveAurotroneAgentSqlitePath(row), baseline(row));
   }
   measure(baseline, rows);
-  measure(resolveOAgentSqlitePath, rows);
+  measure(resolveAurotroneAgentSqlitePath, rows);
   const before: number[] = [];
   const after: number[] = [];
   for (let sample = 0; sample < 7; sample++) {
     if (sample % 2 === 0) {
       before.push(measure(baseline, rows));
-      after.push(measure(resolveOAgentSqlitePath, rows));
+      after.push(measure(resolveAurotroneAgentSqlitePath, rows));
     } else {
-      after.push(measure(resolveOAgentSqlitePath, rows));
+      after.push(measure(resolveAurotroneAgentSqlitePath, rows));
       before.push(measure(baseline, rows));
     }
   }

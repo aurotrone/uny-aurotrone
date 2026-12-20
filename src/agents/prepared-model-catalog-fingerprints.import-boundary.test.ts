@@ -1,10 +1,10 @@
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
 import { runNodeScript } from "../../test/helpers/run-node-script.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 
 it("loads catalog workers and request boundaries without execution preparation", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { label: "catalog-fingerprint-import", applyEnv: false },
     async (state) => {
       const entry = new URL("./prepared-model-catalog-fingerprints.ts", import.meta.url).href;

@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { createGatewayCredentialPlan } from "./credential-planner.js";
 import { trimToUndefined, type ExplicitGatewayAuth } from "./credentials.js";
 import { resolveCanonicalConfiguredSecretInputWithFallback } from "./resolve-configured-secret-input-string.js";
@@ -13,7 +13,7 @@ type GatewayCredentialDiagnostic = {
 };
 
 function createGatewayCredentialResolver(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   diagnostics: GatewayCredentialDiagnostic[];
 }) {
@@ -51,7 +51,7 @@ function withDiagnostics<T extends object>(
 }
 
 export async function resolveGatewayProbeSurfaceAuth(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   surface: "local" | "remote";
 }): Promise<{
@@ -137,7 +137,7 @@ export async function resolveGatewayProbeSurfaceAuth(params: {
 }
 
 export async function resolveGatewayInteractiveSurfaceAuth(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   explicitAuth?: ExplicitGatewayAuth;
   suppressEnvAuthFallback?: boolean;

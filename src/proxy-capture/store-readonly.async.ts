@@ -1,5 +1,5 @@
-import { executeExistingOStateRead } from "../state/o-state-db-readonly.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 
 export type AsyncDebugProxyCaptureReader = {
   getSessionEvents(sessionId: string, limit?: number): Promise<Array<Record<string, unknown>>>;
@@ -9,10 +9,10 @@ export type AsyncDebugProxyCaptureReader = {
 export function createDebugProxyCaptureReaderAsync(params: {
   env: NodeJS.ProcessEnv;
 }): AsyncDebugProxyCaptureReader {
-  const context = captureOStateWorkerContext({ env: params.env });
+  const context = captureAurotroneStateWorkerContext({ env: params.env });
   return {
     async getSessionEvents(sessionId, limit) {
-      const result = await executeExistingOStateRead(
+      const result = await executeExistingAurotroneStateRead(
         { env: context.environment, path: context.admission.databasePath },
         { type: "capture.readOnlyEvents", sessionId, limit },
         { context },
@@ -21,7 +21,7 @@ export function createDebugProxyCaptureReaderAsync(params: {
       return result?.events ?? [];
     },
     async readBlob(blobId) {
-      const result = await executeExistingOStateRead(
+      const result = await executeExistingAurotroneStateRead(
         { env: context.environment, path: context.admission.databasePath },
         { type: "capture.readOnlyBlob", blobId },
         { context },

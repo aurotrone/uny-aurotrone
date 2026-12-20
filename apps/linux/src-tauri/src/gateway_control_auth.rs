@@ -185,7 +185,7 @@ mod tests {
     #[test]
     fn accepted_shared_auth_preserves_wire_field_and_signature_despite_stored_device_grant() {
         let directory = std::env::temp_dir().join(format!(
-            "o-shared-control-auth-{}",
+            "aurotrone-shared-control-auth-{}",
             uuid::Uuid::new_v4()
         ));
         let mut store =
@@ -246,7 +246,7 @@ mod tests {
                         .unwrap(),
                 )
                 .unwrap();
-                let payload = format!("v3|{}|o-linux|ui|operator|operator.read|1800000000000|{signed_token}|shared-auth-nonce|linux|desktop", device["id"].as_str().unwrap());
+                let payload = format!("v3|{}|aurotrone-linux|ui|operator|operator.read|1800000000000|{signed_token}|shared-auth-nonce|linux|desktop", device["id"].as_str().unwrap());
                 VerifyingKey::from_bytes(&public)
                     .unwrap()
                     .verify(payload.as_bytes(), &signature)
@@ -272,7 +272,7 @@ mod tests {
     #[test]
     fn handoff_signs_exact_granted_scopes_and_current_rotated_device_token() {
         let directory =
-            std::env::temp_dir().join(format!("o-native-auth-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("aurotrone-native-auth-{}", uuid::Uuid::new_v4()));
         let mut store =
             GatewayDeviceIdentityStore::load_or_create(directory.join("identity.json")).unwrap();
         let challenge = Challenge {
@@ -304,7 +304,7 @@ mod tests {
                     .unwrap(),
             )
             .unwrap();
-            let payload = format!("v3|{}|o-linux|ui|operator|operator.read|1800000000000|{token}|fixture-nonce|linux|desktop", device["id"].as_str().unwrap());
+            let payload = format!("v3|{}|aurotrone-linux|ui|operator|operator.read|1800000000000|{token}|fixture-nonce|linux|desktop", device["id"].as_str().unwrap());
             VerifyingKey::from_bytes(&public)
                 .unwrap()
                 .verify(payload.as_bytes(), &signature)

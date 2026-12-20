@@ -8,19 +8,19 @@ import {
   replaceSessionEntry,
 } from "../../../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../../../config/sessions/types.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { makeCronJob } from "../../../cron/delivery.test-helpers.js";
 import { loadCronJobsStore, saveCronJobsStore } from "../../../cron/store.js";
 import { runInitialConfigWriteHealth } from "../../../flows/doctor-health-contribution-runners.config.js";
 import { runCodexSessionRouteHealth } from "../../../flows/doctor-health-contribution-runners.state.js";
 import type { DoctorHealthFlowContext } from "../../../flows/doctor-health-contribution-types.js";
 import { acquireGatewayStateOwner } from "../../../infra/gateway-state-owner.js";
-import { createODatabaseMaintenanceScope } from "../../../state/o-state-db-async-lifecycle.js";
-import { openOStateDatabase } from "../../../state/o-state-db.js";
+import { createAurotroneDatabaseMaintenanceScope } from "../../../state/aurotrone-state-db-async-lifecycle.js";
+import { openAurotroneStateDatabase } from "../../../state/aurotrone-state-db.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../../test-utils/aurotrone-test-state.js";
 import { createDoctorPrompter } from "../../doctor-prompter.js";
 import { createTestModelDefinition } from "../../test-runtime-config-helpers.js";
 import { maybeRepairCodexSessionRoutes } from "./codex-route-session-repair.js";
@@ -36,7 +36,7 @@ const renames: readonly ProviderRename[] = [
   { from: "ollama", to: "ollama-cloud", baseUrl: "https://ollama.com" },
 ];
 
-function sourceConfig(): OConfig {
+function sourceConfig(): AurotroneConfig {
   return {
     plugins: { enabled: false },
     agents: { entries: { main: {} } },
@@ -53,7 +53,7 @@ function sourceConfig(): OConfig {
   };
 }
 
-async function fixture(state: OTestState, cfg = sourceConfig()) {
+async function fixture(state: AurotroneTestState, cfg = sourceConfig()) {
   await state.writeConfig(cfg);
   const scope = (id: string) => ({
     storePath: path.join(state.sessionsDir(), "sessions.json"),
@@ -111,7 +111,7 @@ describe("persisted provider rename", () => {
     },
   ];
   it.each(skippedPublication)("does not rename sessions for $name", async ({ env }) => {
-    await withOTestState({ label: "provider-rename-unpublished", env }, async (state) => {
+    await withAurotroneTestState({ label: "provider-rename-unpublished", env }, async (state) => {
       const { cfg: source, readSession, writeSession, context } = await fixture(state);
       const configBefore = await fs.readFile(state.configPath);
       await writeSession("unpublished", selection("ollama", "model:cloud", "fallback:cloud"));
@@ -133,7 +133,7 @@ describe("persisted provider rename", () => {
     ...skippedPublication.map(({ name, env }) => ({ name, env, expectedProvider: "codex" })),
     { name: "published config", env: {}, expectedProvider: "openai" },
   ])("keeps saved Codex routes aligned with $name", async ({ env, expectedProvider }) => {
-    await withOTestState({ label: "codex-provider-publication", env }, async (state) => {
+    await withAurotroneTestState({ label: "codex-provider-publication", env }, async (state) => {
       const selectedModel = "example-provider/selected-model";
       const defaultModel = "example-provider/default-model";
       const { cfg, context, readConfig, readSession, writeSession } = await fixture(state, {
@@ -186,7 +186,7 @@ describe("persisted provider rename", () => {
   });
 
   it("repairs all cron partitions under the state owner, retries config-last, then leaves later local selections alone", async () => {
-    await withOTestState({ label: "provider-rename-resume" }, async (state) => {
+    await withAurotroneTestState({ label: "provider-rename-resume" }, async (state) => {
       const f = await fixture(state);
       const { cfg: source, readSession, writeSession, context, readConfig, cron } = f;
       await writeSession("resume", { modelProvider: "ollama", model: "previous" });
@@ -209,9 +209,9 @@ describe("persisted provider rename", () => {
       }
       const activeRenames = planProviderRenames(source, renames);
       const args = { renames: activeRenames, env: state.env };
-      const db = openOStateDatabase();
+      const db = openAurotroneStateDatabase();
       const owner = acquireGatewayStateOwner({ databasePath: db.path });
-      const maintenance = createODatabaseMaintenanceScope({
+      const maintenance = createAurotroneDatabaseMaintenanceScope({
         schemaMaintenance: true,
         assertOwnerCurrent: owner.assertCurrent,
         assertDatabaseAccess: owner.assertDatabaseAccess,
@@ -287,7 +287,7 @@ describe("persisted provider rename", () => {
   });
 
   it("repairs session pairs and fallback snapshots through the batch owner before a failed selection rolls back", async () => {
-    await withOTestState({ label: "provider-rename-sessions" }, async (state) => {
+    await withAurotroneTestState({ label: "provider-rename-sessions" }, async (state) => {
       const { cfg, scope, readSession, writeSession } = await fixture(
         state,
         applyProviderRenames(sourceConfig(), renames).config,

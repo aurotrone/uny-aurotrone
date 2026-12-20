@@ -5,9 +5,9 @@ import { createTestCheckpoint } from "../agents/entered-gate.test-support.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import * as sentinelStore from "./restart-sentinel.js";
 import { UpdateCampaignController } from "./update-campaign.js";
 import { createUpdateRun, finishUpdateRun, listUpdateRuns } from "./update-run-ledger.js";
@@ -51,7 +51,7 @@ function runAdmittedUpdate(runId: string, params: Partial<Parameters<AutoUpdateR
       runId,
       channel: "beta",
       mode: "npm",
-      root: "/opt/o",
+      root: "/opt/aurotrone",
       packageTargetVersion: "2.0.0-beta.1",
       timeoutMs: 1_000,
       restartDrainTimeoutMs: undefined,
@@ -88,7 +88,7 @@ function runBetaCampaign(
     version: "2.0.0-beta.1",
     tag: "beta",
     forced: false,
-    root: "/opt/o",
+    root: "/opt/aurotrone",
     log: { info: vi.fn() },
     canApply: () => true,
     onAttempt: () => {},
@@ -97,12 +97,12 @@ function runBetaCampaign(
 }
 
 describe("automatic release campaigns", () => {
-  let state: OTestState;
+  let state: AurotroneTestState;
 
   beforeEach(async () => {
-    state = await createOTestState({
+    state = await createAurotroneTestState({
       layout: "state-only",
-      prefix: "o-release-campaign-",
+      prefix: "aurotrone-release-campaign-",
       env: { AUROTRONE_PROFILE: undefined, AUROTRONE_SUPERVISOR_MODE: undefined },
     });
     prepare.mockReset();
@@ -139,7 +139,7 @@ describe("automatic release campaigns", () => {
     expect(prepare).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
         runId,
-        runningRoot: "/opt/o",
+        runningRoot: "/opt/aurotrone",
         channel: target.channel,
         tag: target.packageTargetVersion,
         ...(devTarget ? { sha: "pinned-sha" } : {}),
@@ -265,8 +265,8 @@ describe("automatic release campaigns", () => {
         v: 2,
         runId,
         phase: "rolled-back",
-        target: "releases/new/o",
-        previous: "releases/old/o",
+        target: "releases/new/aurotrone",
+        previous: "releases/old/aurotrone",
         version: "2.0.0-beta.1",
         attempts: 1,
         createdAt: Date.now(),
@@ -416,8 +416,8 @@ describe("automatic release campaigns", () => {
               ).mockImplementationOnce(fail);
             } else {
               vi.spyOn(
-                await import("../state/o-state-worker-store.js"),
-                "runOStateWorkerOperation",
+                await import("../state/aurotrone-state-worker-store.js"),
+                "runAurotroneStateWorkerOperation",
               ).mockImplementationOnce(fail);
             }
             throw original;

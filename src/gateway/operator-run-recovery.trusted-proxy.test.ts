@@ -3,9 +3,9 @@ import { Socket } from "node:net";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { captureAgentTurnPrincipal } from "./agent-turn/principal.js";
 import { captureGatewayAuthPolicy } from "./auth-policy.js";
 import { resolveGatewayAuthForConfig } from "./auth-resolve.js";
@@ -26,10 +26,10 @@ import {
 import { resolveSharedGatewaySessionGeneration } from "./server/ws-shared-generation.js";
 
 type TrustedProxyConfig = NonNullable<
-  NonNullable<NonNullable<OConfig["gateway"]>["auth"]>["trustedProxy"]
+  NonNullable<NonNullable<AurotroneConfig["gateway"]>["auth"]>["trustedProxy"]
 >;
 
-function proxyConfig(trustedProxy: Partial<TrustedProxyConfig> = {}): OConfig {
+function proxyConfig(trustedProxy: Partial<TrustedProxyConfig> = {}): AurotroneConfig {
   return {
     gateway: {
       auth: {
@@ -46,7 +46,7 @@ function proxyConfig(trustedProxy: Partial<TrustedProxyConfig> = {}): OConfig {
   };
 }
 
-function proxyGeneration(config: OConfig) {
+function proxyGeneration(config: AurotroneConfig) {
   return resolveSharedGatewaySessionGeneration(
     resolveGatewayAuthForConfig({ config }),
     config.gateway?.trustedProxies,
@@ -55,11 +55,11 @@ function proxyGeneration(config: OConfig) {
 
 function withSavedProxySource(
   run: (params: {
-    changeConfig: (next: OConfig) => void;
+    changeConfig: (next: AurotroneConfig) => void;
     restoreSaved: () => ReturnType<typeof restoreGatewayQueuedOperatorRecovery>;
   }) => Promise<void>,
 ) {
-  return withOTestState({ scenario: "minimal" }, async (state) => {
+  return withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const profile = ensureProfileForEmail("proxy-automation@example.test");
     const config = proxyConfig();
     setRuntimeConfigSnapshot(config);
@@ -104,7 +104,7 @@ function withSavedProxySource(
 
 describe("saved proxy-authenticated operator sources", () => {
   it("admits operator work after authenticating a mixed-case email allowlist", () =>
-    withOTestState({ scenario: "minimal" }, async (state) => {
+    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const config = proxyConfig({ allowUsers: ["Nick@Example.com"], allowLoopback: true });
       config.gateway!.trustedProxies = ["127.0.0.1"];
       config.gateway!.auth!.identityScopes = { "nick@example.com": ["operator.admin"] };
@@ -175,7 +175,7 @@ it.each([
 ] as const)(
   "refuses $savedFormat password-fallback starts after the credential is $change without cancelling admitted work",
   async ({ change, savedFormat }) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const config = proxyConfig();
       config.gateway!.auth!.password = "fixture-original-password";
       setRuntimeConfigSnapshot(config);

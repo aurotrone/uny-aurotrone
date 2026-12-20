@@ -1,5 +1,5 @@
 import { collectConfigRuntimeEnvVars } from "./env-vars.js";
-import type { OConfig } from "./types.js";
+import type { AurotroneConfig } from "./types.js";
 
 export const GATEWAY_CONFIG_SELECTION_ENV_KEYS: ReadonlySet<string> = new Set([
   "ANDROID_DATA",
@@ -23,10 +23,10 @@ export const GATEWAY_CONFIG_SELECTION_ENV_KEYS: ReadonlySet<string> = new Set([
 ]);
 
 export function assertGatewayConfigEnvSelectionUnchanged(
-  previousConfig: OConfig,
-  nextConfig: OConfig,
+  previousConfig: AurotroneConfig,
+  nextConfig: AurotroneConfig,
 ): void {
-  const normalize = (config: OConfig) =>
+  const normalize = (config: AurotroneConfig) =>
     new Map(
       Object.entries(collectConfigRuntimeEnvVars(config)).map(([key, value]) => [
         key.toUpperCase(),

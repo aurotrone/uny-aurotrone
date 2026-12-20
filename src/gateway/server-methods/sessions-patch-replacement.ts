@@ -13,7 +13,7 @@ import type { SessionLabelOwnerIndex } from "../../config/sessions/session-entry
 import { adoptPersistedSessionSnapshot } from "../../config/sessions/session-snapshot-merge.js";
 import { isIncognitoSessionKey } from "../../routing/session-key.js";
 import { parseSessionLabel } from "../../sessions/session-label.js";
-import type { AgentDatabaseRegistryChange } from "../../state/o-agent-db-contract.js";
+import type { AgentDatabaseRegistryChange } from "../../state/aurotrone-agent-db-contract.js";
 import { isSessionStatusModelPatchOrigin } from "../session-model-patch-origin.js";
 import { hasSessionReadAccessChanged } from "../session-sharing-policy.js";
 import type { SessionPatchCatalogResult } from "./sessions-patch-catalog-preparation.js";

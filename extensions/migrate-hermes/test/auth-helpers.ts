@@ -2,7 +2,7 @@ import {
   loadAuthProfileStoreWithoutExternalProfiles,
   saveAuthProfileStore,
   type AuthProfileStore,
-} from "o/plugin-sdk/agent-runtime";
+} from "aurotrone/plugin-sdk/agent-runtime";
 
 export function readAuthProfileStore(agentDir: string): AuthProfileStore {
   return loadAuthProfileStoreWithoutExternalProfiles(agentDir);

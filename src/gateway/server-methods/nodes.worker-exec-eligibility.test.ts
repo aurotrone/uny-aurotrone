@@ -81,7 +81,7 @@ it("scopes an outdated v6 host to Aurotrone and refreshes eligibility from curre
   devices.bindNodeTransport(transport);
   bindDeviceWorkerAvailability(environmentService, devices.resolveAvailability);
   const isPlacementCurrent = createDevicePlacementAuthority(() => transport);
-  const oRequirement = {
+  const aurotroneRequirement = {
     requiredNodeCommands: [],
     consumesWorkerSlot: false,
     sandboxExec: true as const,
@@ -129,7 +129,7 @@ it("scopes an outdated v6 host to Aurotrone and refreshes eligibility from curre
       environmentService,
       runtimeId,
       config,
-      requirement: runtimeId === "aurotrone" ? oRequirement : codexRequirement,
+      requirement: runtimeId === "aurotrone" ? aurotroneRequirement : codexRequirement,
     });
   try {
     await publish();

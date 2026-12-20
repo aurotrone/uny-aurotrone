@@ -1,6 +1,6 @@
 import fs from "node:fs";
-import type { IdentifierAuthentication } from "o/plugin-sdk/channel-ingress-runtime";
-import { validateJsonSchemaValue } from "o/plugin-sdk/json-schema-runtime";
+import type { IdentifierAuthentication } from "aurotrone/plugin-sdk/channel-ingress-runtime";
+import { validateJsonSchemaValue } from "aurotrone/plugin-sdk/json-schema-runtime";
 import { expect, it } from "vitest";
 import { resolveImapConfig } from "./config.js";
 
@@ -29,7 +29,7 @@ it("rejects invalid passwords while deferring unresolved secret references", () 
 
 it("accepts all SDK authentication strengths and rejects an unknown config minimum", () => {
   const manifest = JSON.parse(
-    fs.readFileSync(new URL("../o.plugin.json", import.meta.url), "utf8"),
+    fs.readFileSync(new URL("../aurotrone.plugin.json", import.meta.url), "utf8"),
   ) as { configSchema: Record<string, unknown> };
   const strengths = [
     "mutable",

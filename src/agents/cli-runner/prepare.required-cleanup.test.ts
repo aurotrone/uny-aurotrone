@@ -22,7 +22,7 @@ beforeEach(() => {
   setCliRunnerPrepareTestDeps({
     isWorkspaceBootstrapPending: async () => false,
     resolveBootstrapContextForRun: async () => ({ bootstrapFiles: [], contextFiles: [] }),
-    resolveOReferencePaths: async () => ({ docsPath: null, sourcePath: null }),
+    resolveAurotroneReferencePaths: async () => ({ docsPath: null, sourcePath: null }),
     loadManifestModelCatalog: () => [],
   });
   fixture = createCliRunnerPrepareFixture((params) => {

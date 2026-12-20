@@ -10,9 +10,9 @@ import { sqliteWorkerOwnerProbe } from "../../../infra/sqlite-worker-owner-probe
 import * as hookRuntime from "../../../plugins/hook-runner-global.js";
 import { createHookRunnerWithRegistry } from "../../../plugins/hooks.test-fixtures.js";
 import { createDeferredCore } from "../../../shared/deferred.js";
-import * as stateWorker from "../../../state/o-state-worker-store.js";
-import type { runOStateWorkerOperation as runWorker } from "../../../state/o-state-worker-store.js";
-import type { DomainScope } from "../../../state/o-state-worker-store.types.js";
+import * as stateWorker from "../../../state/aurotrone-state-worker-store.js";
+import type { runAurotroneStateWorkerOperation as runWorker } from "../../../state/aurotrone-state-worker-store.js";
+import type { DomainScope } from "../../../state/aurotrone-state-worker-store.types.js";
 import { loadAgentRuntimePluginRegistryHandle } from "../../runtime-plugins.js";
 import {
   runSubagentStateWorkerOperation,

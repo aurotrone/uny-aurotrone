@@ -1,4 +1,4 @@
-import { readBooleanParam } from "o/plugin-sdk/boolean-param";
+import { readBooleanParam } from "aurotrone/plugin-sdk/boolean-param";
 import {
   createActionGate,
   jsonResult,
@@ -7,17 +7,17 @@ import {
   readReactionParams,
   readStringArrayParam,
   readStringParam,
-} from "o/plugin-sdk/channel-actions";
+} from "aurotrone/plugin-sdk/channel-actions";
 import type {
   ChannelMessageActionAdapter,
   ChannelMessageActionName,
-} from "o/plugin-sdk/channel-contract";
-import { createLazyRuntimeNamedExport } from "o/plugin-sdk/lazy-runtime";
-import { canonicalizeBase64 } from "o/plugin-sdk/media-runtime";
-import { normalizePollInput } from "o/plugin-sdk/poll-runtime";
-import { createSubsystemLogger } from "o/plugin-sdk/runtime-env";
-import { normalizeOptionalLowercaseString } from "o/plugin-sdk/string-coerce-runtime";
-import { extractToolSend } from "o/plugin-sdk/tool-send";
+} from "aurotrone/plugin-sdk/channel-contract";
+import { createLazyRuntimeNamedExport } from "aurotrone/plugin-sdk/lazy-runtime";
+import { canonicalizeBase64 } from "aurotrone/plugin-sdk/media-runtime";
+import { normalizePollInput } from "aurotrone/plugin-sdk/poll-runtime";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
+import { normalizeOptionalLowercaseString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { extractToolSend } from "aurotrone/plugin-sdk/tool-send";
 import { hasExclusiveIMessageLocalDatabase, resolveIMessageAccount } from "./accounts.js";
 import { IMESSAGE_ACTION_NAMES, IMESSAGE_ACTIONS } from "./actions-contract.js";
 import { chatContextFromIMessageTarget } from "./chat-context.js";
@@ -522,7 +522,7 @@ export const imessageMessageActions: ChannelMessageActionAdapter = {
         ) {
           throw new Error(
             "iMessage reply with an attachment needs an imsg build that exposes `send-rich --file` " +
-              "(o/imsg#114). Upgrade imsg, or use action 'upload-file' (with filePath/filename) " +
+              "(aurotrone/imsg#114). Upgrade imsg, or use action 'upload-file' (with filePath/filename) " +
               "or action 'send' (with media) to deliver the file plus a separate 'reply' for any text.",
           );
         }

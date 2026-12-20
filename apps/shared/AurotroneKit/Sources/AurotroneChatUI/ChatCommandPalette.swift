@@ -3,17 +3,17 @@ import SwiftUI
 
 @MainActor
 struct ChatCommandPalette: View {
-    @Bindable var viewModel: OChatViewModel
+    @Bindable var viewModel: AurotroneChatViewModel
     let sections: [ChatSessionSidebarModel.Section]
-    let additionalAttentionRequests: [OChatAttentionRequest]
-    let preview: (OChatSessionEntry) -> String?
+    let additionalAttentionRequests: [AurotroneChatAttentionRequest]
+    let preview: (AurotroneChatSessionEntry) -> String?
     let onAction: (ChatCommandPaletteAction) -> Void
     @Environment(\.dismiss) private var dismiss
     @FocusState private var isSearchFocused: Bool
     @State private var query = ""
     @State private var selection: String?
     @State private var search = ChatCommandPaletteSearch()
-    @State private var presentedAttention: OChatAttentionPresentation?
+    @State private var presentedAttention: AurotroneChatAttentionPresentation?
 
     private var request: ChatCommandPaletteSearch.Request {
         .init(
@@ -82,7 +82,7 @@ struct ChatCommandPalette: View {
                         ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
                             if index == 0 || items[index - 1].group != item.group {
                                 Text(verbatim: item.group)
-                                    .font(OChatTypography.captionSemiBold)
+                                    .font(AurotroneChatTypography.captionSemiBold)
                                     .foregroundStyle(.secondary)
                                     .padding(.horizontal, 10)
                                     .padding(.top, 12)
@@ -106,12 +106,12 @@ struct ChatCommandPalette: View {
             }
             Divider()
             Text("↑↓ Navigate · Return Open · Escape Close")
-                .font(OChatTypography.caption)
+                .font(AurotroneChatTypography.caption)
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(12)
         }
-        .font(OChatTypography.body(size: 13, weight: .regular, relativeTo: .body))
+        .font(AurotroneChatTypography.body(size: 13, weight: .regular, relativeTo: .body))
         .frame(width: 540, height: 440)
         .onAppear { self.isSearchFocused = true }
         .onExitCommand { self.dismiss() }
@@ -152,14 +152,14 @@ struct ChatCommandPalette: View {
             .accessibilityAddTraits(isSelected ? [.isSelected] : [])
             .accessibilityIdentifier("chat-palette-\(item.id)")
             if let summary = self.attentionSummary(item, now: now) {
-                OChatAttentionBadge(
+                AurotroneChatAttentionBadge(
                     summary: summary, targetID: item.id, presentation: self.$presentedAttention)
             }
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
         .background(
-            isSelected ? OChatTheme.accent.opacity(0.12) : Color.clear,
+            isSelected ? AurotroneChatTheme.accent.opacity(0.12) : Color.clear,
             in: RoundedRectangle(cornerRadius: 8))
     }
 
@@ -176,8 +176,8 @@ struct ChatCommandPalette: View {
                     self.viewModel.healthOK, let activity = summary.activity
                 {
                     Label(activity.text, systemImage: activity.symbol)
-                        .font(OChatTypography.caption)
-                        .foregroundStyle(summary.attentionCount > 0 ? OChatTheme.warning : .secondary)
+                        .font(AurotroneChatTypography.caption)
+                        .foregroundStyle(summary.attentionCount > 0 ? AurotroneChatTheme.warning : .secondary)
                         .lineLimit(1)
                 }
             }
@@ -195,7 +195,7 @@ struct ChatCommandPalette: View {
 
     private func threadContent(_ node: ChatSessionSidebarModel.Node, now: Date) -> some View {
         let session = node.session
-        let agentID = session.agentId ?? OChatSessionKey.agentID(from: session.key) ??
+        let agentID = session.agentId ?? AurotroneChatSessionKey.agentID(from: session.key) ??
             self.viewModel.selectedAgentID ?? ""
         let agent = self.viewModel.agentChoices.first { $0.id == agentID } ?? .init(id: agentID)
         let presentation = ChatSessionRowPresentation(
@@ -212,7 +212,7 @@ struct ChatCommandPalette: View {
                     Spacer(minLength: 4)
                     if let timestamp = presentation.timestamp {
                         Text(verbatim: timestamp)
-                            .font(OChatTypography.caption)
+                            .font(AurotroneChatTypography.caption)
                             .foregroundStyle(.tertiary)
                     }
                 }
@@ -230,14 +230,14 @@ struct ChatCommandPalette: View {
                         isCurrentSession: self.viewModel.matchesCurrentSessionKey(
                             incoming: session.key, agentId: session.agentId, current: self.viewModel.sessionKey))
                 }
-                .font(OChatTypography.caption)
+                .font(AurotroneChatTypography.caption)
             }
             .lineLimit(1)
         }
     }
 
-    private func attentionSummary(_ item: ChatCommandPaletteItem, now: Date) -> OChatAttentionSummary? {
-        let sessions: [OChatSessionEntry]
+    private func attentionSummary(_ item: ChatCommandPaletteItem, now: Date) -> AurotroneChatAttentionSummary? {
+        let sessions: [AurotroneChatSessionEntry]
         let agentID: String?
         switch item {
         case let .agent(agent):

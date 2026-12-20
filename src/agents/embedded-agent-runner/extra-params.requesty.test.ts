@@ -58,7 +58,7 @@ it.each(["deepseek-v4-pro", "mimo-v2.5-pro"])(
       model,
     );
     await agent.streamFn(model, { messages: [] });
-    expect(headers).toMatchObject({ "X-Title": "Aurotrone", "HTTP-Referer": "https://o.ai" });
+    expect(headers).toMatchObject({ "X-Title": "Aurotrone", "HTTP-Referer": "https://aurotrone.ai" });
     expect(payload).toMatchObject({
       thinking: { type: "enabled" },
       reasoning_effort: "high",
@@ -126,7 +126,7 @@ it("sends provider-owned attribution for embedded and simple completions", async
     expect(requests).toHaveLength(2);
     for (const [index, { headers, body }] of requests.entries()) {
       expect(headers, index === 0 ? "embedded" : "simple").toMatchObject({
-        "http-referer": "https://o.ai",
+        "http-referer": "https://aurotrone.ai",
         "x-title": "Aurotrone",
         "x-custom": "kept",
       });

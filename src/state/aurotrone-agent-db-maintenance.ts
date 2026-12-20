@@ -15,25 +15,25 @@ import { getAgentDeletionDatabaseCleanup } from "./agent-deletion-cleanup.js";
 import {
   AGENT_MEDIA_SCHEMA_VERSION,
   AUROTRONE_AGENT_SCHEMA_VERSION,
-} from "./o-agent-db-contract.js";
-import { invalidateOAgentDatabaseIntegrityBeforeMutation } from "./o-agent-db-lease.js";
-import { assertAgentDatabaseMaintenanceAuthority } from "./o-agent-db-maintenance-authority.js";
+} from "./aurotrone-agent-db-contract.js";
+import { invalidateAurotroneAgentDatabaseIntegrityBeforeMutation } from "./aurotrone-agent-db-lease.js";
+import { assertAgentDatabaseMaintenanceAuthority } from "./aurotrone-agent-db-maintenance-authority.js";
 import {
   assertExistingAgentSchemaOwner,
-  assertOAgentSchemaContains,
+  assertAurotroneAgentSchemaContains,
   assertSupportedAgentSchemaVersion,
   readExistingAgentSchemaMeta,
-} from "./o-agent-db-schema-helpers.js";
-import { ensureOAgentDatabaseSchemaSteps } from "./o-agent-db-schema.js";
-import { AGENT_FTS_SCHEMAS } from "./o-agent-fts-schema.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "./o-agent-schema.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "./o-state-db.js";
-import type { OStateLeaseContext } from "./o-state-lease.js";
-import { getODatabaseMaintenanceScope } from "./o-state-maintenance-context.js";
+} from "./aurotrone-agent-db-schema-helpers.js";
+import { ensureAurotroneAgentDatabaseSchemaSteps } from "./aurotrone-agent-db-schema.js";
+import { AGENT_FTS_SCHEMAS } from "./aurotrone-agent-fts-schema.js";
+import { AUROTRONE_AGENT_SCHEMA_SQL } from "./aurotrone-agent-schema.js";
+import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "./aurotrone-state-db.js";
+import type { AurotroneStateLeaseContext } from "./aurotrone-state-lease.js";
+import { getAurotroneDatabaseMaintenanceScope } from "./aurotrone-state-maintenance-context.js";
 
 const agentDbLog = createSubsystemLogger("state/agent-db");
 
-export function assertOAgentDatabaseOwner(
+export function assertAurotroneAgentDatabaseOwner(
   database: DatabaseSync,
   options: { agentId: string; pathname: string },
 ): NonNullable<ReturnType<typeof readExistingAgentSchemaMeta>> {
@@ -54,11 +54,11 @@ export function assertOAgentDatabaseOwner(
   return metadata;
 }
 
-export function assertOAgentDatabaseForMaintenance(
+export function assertAurotroneAgentDatabaseForMaintenance(
   database: DatabaseSync,
   options: { agentId: string; pathname: string; allowStartupIndexRepair?: boolean },
 ): boolean {
-  const metadata = assertOAgentDatabaseOwner(database, options);
+  const metadata = assertAurotroneAgentDatabaseOwner(database, options);
 
   const userVersion = assertSupportedAgentSchemaVersion(database, options.pathname);
   if (userVersion < AUROTRONE_AGENT_SCHEMA_VERSION) {
@@ -71,7 +71,7 @@ export function assertOAgentDatabaseForMaintenance(
       `Aurotrone agent database ${options.pathname} metadata schema version ${metadata.schemaVersion ?? "invalid"} does not match ${userVersion}; run aurotrone doctor --fix before compacting it.`,
     );
   }
-  return assertOAgentSchemaContains(
+  return assertAurotroneAgentSchemaContains(
     database,
     options.pathname,
     AUROTRONE_AGENT_SCHEMA_SQL,
@@ -80,7 +80,7 @@ export function assertOAgentDatabaseForMaintenance(
   );
 }
 
-export async function migrateOAgentDatabaseForMaintenance(
+export async function migrateAurotroneAgentDatabaseForMaintenance(
   options: {
     agentId: string;
     pathname: string;
@@ -88,7 +88,7 @@ export async function migrateOAgentDatabaseForMaintenance(
     register?: boolean;
     integrityCheck?: "quick" | "full";
   },
-  maintenance: OStateLeaseContext,
+  maintenance: AurotroneStateLeaseContext,
 ): Promise<void> {
   const agentId = normalizeAgentId(options.agentId);
   const pathname = options.pathname;
@@ -100,7 +100,7 @@ export async function migrateOAgentDatabaseForMaintenance(
     cleanup?.assertCurrent();
   };
   assertOwned();
-  invalidateOAgentDatabaseIntegrityBeforeMutation(pathname);
+  invalidateAurotroneAgentDatabaseIntegrityBeforeMutation(pathname);
   const database = openNodeSqliteDatabase(pathname);
   try {
     invalidateSqliteSchemaFacts(database);
@@ -110,7 +110,7 @@ export async function migrateOAgentDatabaseForMaintenance(
     const metadata = readExistingAgentSchemaMeta(database);
     if (!metadata) {
       if (options.register) {
-        assertOAgentDatabaseForMaintenance(database, { agentId, pathname });
+        assertAurotroneAgentDatabaseForMaintenance(database, { agentId, pathname });
       }
       return;
     }
@@ -125,7 +125,7 @@ export async function migrateOAgentDatabaseForMaintenance(
       metadataVersion === userVersion;
     if (!hasCurrentVersion && !hasSupportedOlderVersion) {
       if (options.register) {
-        assertOAgentDatabaseForMaintenance(database, { agentId, pathname });
+        assertAurotroneAgentDatabaseForMaintenance(database, { agentId, pathname });
       }
       return;
     }
@@ -135,7 +135,7 @@ export async function migrateOAgentDatabaseForMaintenance(
         label: `agent ${agentId}`,
         assertCurrent: () => {
           assertOwned();
-          assertOAgentDatabaseOwner(database, { agentId, pathname });
+          assertAurotroneAgentDatabaseOwner(database, { agentId, pathname });
           assertSupportedAgentSchemaVersion(database, pathname);
         },
       });
@@ -147,13 +147,13 @@ export async function migrateOAgentDatabaseForMaintenance(
     if (userVersion === AGENT_MEDIA_SCHEMA_VERSION) {
       await repairIndexes();
     }
-    const operation = ensureOAgentDatabaseSchemaSteps(database, {
+    const operation = ensureAurotroneAgentDatabaseSchemaSteps(database, {
       agentId,
       path: pathname,
       env,
       register: options.register,
       integrityCheck:
-        options.integrityCheck ?? getODatabaseMaintenanceScope()?.sqliteIntegrityCheck,
+        options.integrityCheck ?? getAurotroneDatabaseMaintenanceScope()?.sqliteIntegrityCheck,
     });
     await runSqliteIntegrityOperationInWorker(operation, {
       busyTimeoutMs: AUROTRONE_SQLITE_BUSY_TIMEOUT_MS,
@@ -167,7 +167,7 @@ export async function migrateOAgentDatabaseForMaintenance(
       repairIntegrityError: repairIndexes,
     });
     assertOwned();
-    assertOAgentDatabaseForMaintenance(database, {
+    assertAurotroneAgentDatabaseForMaintenance(database, {
       agentId,
       pathname,
     });
@@ -179,7 +179,7 @@ export async function migrateOAgentDatabaseForMaintenance(
 
 export async function preparePendingAgentDeletionDatabasesForMaintenance(
   options: { targets: readonly { agentId: string; path: string }[]; env: NodeJS.ProcessEnv },
-  maintenance: OStateLeaseContext,
+  maintenance: AurotroneStateLeaseContext,
 ): Promise<string[]> {
   const [{ withAgentDeletion }, { listPendingAgentDeletionJournalsAsync }] = await Promise.all([
     import("../agents/agent-lifecycle-registry.js"),
@@ -206,7 +206,7 @@ export async function preparePendingAgentDeletionDatabasesForMaintenance(
         const deletion = await begin(journal, { recoveryOperationId: journal.operationId });
         for (const pathname of paths) {
           await deletion.runDatabaseCleanup({ agentId, path: pathname }, () =>
-            migrateOAgentDatabaseForMaintenance(
+            migrateAurotroneAgentDatabaseForMaintenance(
               { agentId, pathname, env, register: true },
               maintenance,
             ),

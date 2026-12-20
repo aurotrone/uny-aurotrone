@@ -300,8 +300,8 @@ try {
       },
     );
     assert.equal(result.exitCode, 0, result.output.slice(-6000));
-    entry = path.join(install, "install/global/node_modules/o/o.mjs");
-    const launcher = path.join(install, "bin/o");
+    entry = path.join(install, "install/global/node_modules/aurotrone/aurotrone.mjs");
+    const launcher = path.join(install, "bin/aurotrone");
     assert(!fs.lstatSync(launcher).isSymbolicLink(), "Bun-only install must publish a launcher");
     assert(read(launcher).startsWith("#!/bin/sh\n# Aurotrone Bun launcher\n"));
     env.PATH = `${path.dirname(launcher)}:${env.PATH}`;

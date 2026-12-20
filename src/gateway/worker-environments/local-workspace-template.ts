@@ -614,7 +614,7 @@ async function selectTemplate(params: LocalWorkspaceTemplateParams) {
         temporaryRoot: params.temporaryRoot,
         baseCommit: params.baseCommit,
         retainedCommit,
-        branch: "o-template",
+        branch: "aurotrone-template",
         signal: templateGuard.signal,
         assertCurrent: templateGuard.commitGuard,
         workerAuthority: templateGuard.workerAuthority,

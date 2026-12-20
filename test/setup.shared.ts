@@ -50,7 +50,7 @@ vi.mock("@mariozechner/clipboard", () => ({
 process.env.VITEST = "true";
 process.env.AUROTRONE_PROMPT_CACHE_ASSERT ??= "1";
 process.env.AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR ??= "1";
-(globalThis as Record<PropertyKey, unknown>)[Symbol.for("o.codexInstalledAppServer")] = {
+(globalThis as Record<PropertyKey, unknown>)[Symbol.for("aurotrone.codexInstalledAppServer")] = {
   selection: Promise.resolve(undefined),
 };
 const TEST_PROCESS_MAX_LISTENERS = 256;
@@ -62,7 +62,7 @@ type SharedTestSetupOptions = {
   loadProfileEnv?: boolean;
 };
 
-const SHARED_TEST_SETUP = Symbol.for("o.sharedTestSetup");
+const SHARED_TEST_SETUP = Symbol.for("aurotrone.sharedTestSetup");
 
 type SharedTestSetupHandle = {
   cleanup: () => void;

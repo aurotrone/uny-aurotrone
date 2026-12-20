@@ -92,7 +92,7 @@ it.skipIf(process.platform === "win32").each([
   "protects config during missing-path admission: $baseline/$scenario",
   ({ baseline, scenario, supported }) => {
     const root = tempDirs.make("survivor-unsupported-missing-path-");
-    const configPath = path.join(root, "o.json");
+    const configPath = path.join(root, "aurotrone.json");
     const original = JSON.stringify({ plugins: { allow: [], entries: {} } });
     writeFileSync(configPath, original);
     const result = runProcess(
@@ -152,8 +152,8 @@ printf 'applicability:%s seeded:%s\\n' "\${missing_load_path_applicability:-}" "
 );
 
 it.each(["source", "compiled"])("dispatches missing-path stages with the %s fixture", (loading) => {
-  const root = tempDirs.make("o-missing-load-path-dispatch-");
-  const configPath = path.join(root, "o.json");
+  const root = tempDirs.make("aurotrone-missing-load-path-dispatch-");
+  const configPath = path.join(root, "aurotrone.json");
   const paths = readUpgradeSurvivorPaths(root, {
     AUROTRONE_UPGRADE_SURVIVOR_RUNTIME_ROOT: root,
     AUROTRONE_UPGRADE_SURVIVOR_SCENARIO: "missing-load-path",
@@ -174,7 +174,7 @@ it.each(["source", "compiled"])("dispatches missing-path stages with the %s fixt
     });
 
   run("seed");
-  expect(existsSync(path.join(pluginRoot, "o.plugin.json"))).toBe(true);
+  expect(existsSync(path.join(pluginRoot, "aurotrone.plugin.json"))).toBe(true);
   const seededConfig = readFileSync(configPath, "utf8");
   let entry = path.join(pluginRoot, "index.mjs");
   if (loading === "compiled") {
@@ -267,7 +267,7 @@ AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_URL=https://candidate.example.invalid
 AUROTRONE_NPM_REGISTRY_UPSTREAM=https://published.example.invalid
 NPM_CONFIG_REGISTRY=https://candidate.example.invalid
 phase() { shift; "$@"; }
-o_e2e_fixture_plugin_command() {
+aurotrone_e2e_fixture_plugin_command() {
   test "$NPM_CONFIG_REGISTRY" = https://published.example.invalid || return 90
   printf 'install:%s\\n' "$*"
   return ${installExit}
@@ -309,7 +309,7 @@ it.skipIf(process.platform === "win32").each([
   const bin = path.join(root, "bin");
   const state = path.join(root, "state");
   const artifactRoot = path.join(root, "artifacts");
-  const configPath = path.join(state, "o.json");
+  const configPath = path.join(state, "aurotrone.json");
   const launchFile = path.join(root, "launches.jsonl");
   const readyFile = path.join(root, "ready");
   for (const directory of [bin, state, path.join(artifactRoot, "missing-load-path")]) {
@@ -370,7 +370,7 @@ setInterval(() => {}, 1000);
     [
       "-c",
       `set -Eeuo pipefail
-source scripts/lib/o-e2e-instance.sh
+source scripts/lib/aurotrone-e2e-instance.sh
 source scripts/e2e/lib/prepublish-plugin-registry.sh
 source scripts/e2e/lib/upgrade-survivor/missing-load-path.sh
 ${startGateway}
@@ -378,21 +378,21 @@ gateway_pid=""
 cleanup() {
   local result="$?"
   trap - EXIT
-  o_e2e_stop_process "$gateway_pid"
+  aurotrone_e2e_stop_process "$gateway_pid"
   exit "$result"
 }
 trap cleanup EXIT
 # Keep the real child/readiness policy, with a short test-only probe window and no host socket.
-eval "$(declare -f o_e2e_wait_gateway_ready | sed '1s/o_e2e_wait_gateway_ready/fixture_wait_gateway_ready/')"
-o_e2e_wait_gateway_ready() { fixture_wait_gateway_ready "$1" "$2" 4 "$4" "$5"; }
-o_e2e_probe_http() { [ -f "$FIXTURE_READY" ]; }
+eval "$(declare -f aurotrone_e2e_wait_gateway_ready | sed '1s/aurotrone_e2e_wait_gateway_ready/fixture_wait_gateway_ready/')"
+aurotrone_e2e_wait_gateway_ready() { fixture_wait_gateway_ready "$1" "$2" 4 "$4" "$5"; }
+aurotrone_e2e_probe_http() { [ -f "$FIXTURE_READY" ]; }
 probe_gateway_endpoint() {
   printf '{"body":{"ready":true},"status":200}\\n' >"$3"
 }
 if [ "$FIXTURE_MODE" = bad-clock ]; then node() { return 17; }; fi
 phase() { shift; "$@"; }
 check_gateway_probes() { [ -f "$FIXTURE_READY" ]; printf 'baseline-probes\\n'; }
-stop_gateway() { o_e2e_stop_process "$gateway_pid"; gateway_pid=""; printf 'baseline-stopped\\n'; }
+stop_gateway() { aurotrone_e2e_stop_process "$gateway_pid"; gateway_pid=""; printf 'baseline-stopped\\n'; }
 baseline_version=2026.9.2
 SCENARIO=base
 serving_candidate_identity=""

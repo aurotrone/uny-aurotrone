@@ -71,7 +71,7 @@ describe("openshell plugin config", () => {
 
   it("keeps the runtime json schema in sync with the manifest config schema", () => {
     const manifest = JSON.parse(
-      fsSync.readFileSync(new URL("../o.plugin.json", import.meta.url), "utf8"),
+      fsSync.readFileSync(new URL("../aurotrone.plugin.json", import.meta.url), "utf8"),
     ) as { configSchema?: unknown };
 
     expect(createOpenShellPluginConfigSchema().jsonSchema).toEqual(manifest.configSchema);

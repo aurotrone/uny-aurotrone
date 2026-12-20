@@ -1,11 +1,11 @@
-import { createStaleWhileRevalidateCache } from "o/plugin-sdk/collection-runtime";
-import { createSubsystemLogger } from "o/plugin-sdk/diagnostic-runtime";
+import { createStaleWhileRevalidateCache } from "aurotrone/plugin-sdk/collection-runtime";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/diagnostic-runtime";
 import {
   asFiniteNumber,
   isRecord,
   readNonBlankString,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { racePromiseWithAbortSignal } from "o/plugin-sdk/time-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { racePromiseWithAbortSignal } from "aurotrone/plugin-sdk/time-runtime";
 import {
   ControlUiGitHubError,
   discardResponse,

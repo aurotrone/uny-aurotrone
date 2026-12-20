@@ -3,17 +3,17 @@ import { createServer } from "node:http";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { json } from "node:stream/consumers";
-import { readMemorySearchManagerStatus } from "o/plugin-sdk/memory-core-host-engine-storage";
-import type { OConfig } from "o/plugin-sdk/memory-core-host-runtime-core";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
+import { readMemorySearchManagerStatus } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/memory-core-host-runtime-core";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
 import {
   clearEmbeddingProviders,
   registerEmbeddingProvider,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "o/plugin-sdk/sqlite-runtime-testing";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, expect, it } from "vitest";
 import ollama from "../../ollama/index.js";
 import { listenOnLoopback } from "../../test-support/hanging-loopback-server.js";
@@ -28,8 +28,8 @@ const { closeAllMemorySearchManagers, getMemorySearchManager } = await import(".
 
 async function closeManagers() {
   await closeAllMemorySearchManagers();
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
 }
 
 afterEach(async () => {
@@ -39,7 +39,7 @@ afterEach(async () => {
 });
 
 it("reports an Ollama tags outage, preserves the index, and recovers without reindexing", async () => {
-  const state = await createMemoryForgetFixture("o-ollama-digest-");
+  const state = await createMemoryForgetFixture("aurotrone-ollama-digest-");
   let tagsStatus = 200;
   let digest = "first-model-digest";
   const embeddings: string[] = [];
@@ -72,7 +72,7 @@ it("reports an Ollama tags outage, preserves the index, and recovers without rei
       path.join(state.workspaceDir, "memory", "plan.md"),
       "Zebra migration plan ships Friday.",
     );
-    const cfg: OConfig = isolateMemoryManagerTestConfig({
+    const cfg: AurotroneConfig = isolateMemoryManagerTestConfig({
       ...state.cfg,
       memory: {
         search: {

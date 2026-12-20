@@ -606,7 +606,7 @@ export type ChatContextPanelProps = {
 export type ChatContextPanel = SolidBridgeElement<ChatContextPanelProps>;
 
 export const ChatContextPanel = defineSolidBridge<ChatContextPanelProps>(
-  "o-chat-context-panel",
+  "aurotrone-chat-context-panel",
   (props) => {
     const details = createParkedProjection(
       () => (props.presented ? props.details : undefined),
@@ -649,6 +649,6 @@ export const ChatContextPanel = defineSolidBridge<ChatContextPanelProps>(
 
 declare global {
   interface HTMLElementTagNameMap {
-    "o-chat-context-panel": ChatContextPanel;
+    "aurotrone-chat-context-panel": ChatContextPanel;
   }
 }

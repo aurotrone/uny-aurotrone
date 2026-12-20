@@ -1,5 +1,5 @@
 import AppKit
-import OKit
+import AurotroneKit
 import WebKit
 
 @MainActor
@@ -12,8 +12,8 @@ private final class ControlUIWindowDragMessageHandler: NSObject, WKScriptMessage
 }
 
 extension ControlUIDocumentHost {
-    private static let windowDragMessageHandlerName = "oWindowDrag"
-    static let nativeTitlebarCSS = ":root { --o-native-titlebar-height: 52px; }"
+    private static let windowDragMessageHandlerName = "aurotroneWindowDrag"
+    static let nativeTitlebarCSS = ":root { --aurotrone-native-titlebar-height: 52px; }"
 
     func registerWindowChromeHandler() {
         let controller = self.webView.configuration.userContentController

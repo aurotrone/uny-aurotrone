@@ -40,7 +40,7 @@ const nonMaintenance = [
 ] as const;
 
 function fixture() {
-  const root = tempDirs.make("o-dialect-ratchet-");
+  const root = tempDirs.make("aurotrone-dialect-ratchet-");
   const write = (file: string, text: string) => {
     fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
     fs.writeFileSync(path.join(root, file), text);
@@ -141,7 +141,7 @@ it("preserves SQL quotation state across substitutions and reports the original 
 it("counts only SQLite-specific transaction modes across owners", () => {
   const { root, write } = fixture();
   const standardSql = [
-    "SAVEPOINT o_tx_nested;",
+    "SAVEPOINT aurotrone_tx_nested;",
     "SAVEPOINT another;",
     "RELEASE SAVEPOINT another;",
     "ROLLBACK TO SAVEPOINT another;",
@@ -167,7 +167,7 @@ it("retains SQLite JSONB debt without counting PostgreSQL catalog constructors",
   for (const owner of ["postgres-search-schema", "postgres-vector"]) {
     write(
       `src/infra/database-engine/${owner}.ts`,
-      'const sql = "SELECT o_vector(embedding, 3)";',
+      'const sql = "SELECT aurotrone_vector(embedding, 3)";',
     );
   }
   expectConstructs(root, {
@@ -278,13 +278,13 @@ it("distinguishes table column lists from custom function calls", () => {
   write(
     "packages/store/schema.sql",
     [
-      "CREATE TABLE o_items (id TEXT);",
-      "create table if not exists o_new_items (id TEXT);",
-      "INSERT INTO o_items (id) VALUES ('id');",
-      "create table children (parent TEXT references o_items (id));",
-      "CREATE INDEX item_index ON o_items (id);",
-      "SELECT o_transform(id) FROM o_items;",
-      "SELECT exists(o_check(id)) FROM o_items;",
+      "CREATE TABLE aurotrone_items (id TEXT);",
+      "create table if not exists aurotrone_new_items (id TEXT);",
+      "INSERT INTO aurotrone_items (id) VALUES ('id');",
+      "create table children (parent TEXT references aurotrone_items (id));",
+      "CREATE INDEX item_index ON aurotrone_items (id);",
+      "SELECT aurotrone_transform(id) FROM aurotrone_items;",
+      "SELECT exists(aurotrone_check(id)) FROM aurotrone_items;",
     ].join("\n"),
   );
   expectConstructs(root, { "packages/store/schema.sql": "custom-function custom-function" });
@@ -378,7 +378,7 @@ it.each([
     [["SELECT * FROM archive ORDER BY rowid", "rowid", 0], ...nonMaintenance],
     true,
   ),
-  ...ownerCases("src/state/o-state-db-schema-v31-workspace-manifests.ts", [
+  ...ownerCases("src/state/aurotrone-state-db-schema-v31-workspace-manifests.ts", [
     ["SELECT rowid FROM previous", "rowid", 0],
     ...nonMaintenance,
   ]),
@@ -413,8 +413,8 @@ it.each([
 it("excludes owned physical layouts while retaining runtime rowid and non-owner layout debt", () => {
   const { root, write, git } = fixture();
   const owners = [
-    "src/state/o-agent-schema.sql",
-    "src/state/o-state-schema.sql",
+    "src/state/aurotrone-agent-schema.sql",
+    "src/state/aurotrone-state-schema.sql",
     "packages/memory-host-sdk/src/memory-entry-origins.ts",
     "src/state/sqlite-table-layout-migration.ts",
   ];

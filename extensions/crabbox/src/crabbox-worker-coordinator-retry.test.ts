@@ -35,7 +35,7 @@ it("does not retry enrollment after remote script output", async () => {
   let attempts = 0;
   const { provision, calls } = scenario(({ argv }) => {
     if (argv[1] === "run" && ++attempts <= 2) {
-      return timeoutResult("CRABBOX_PHASE:o-bootstrap-start");
+      return timeoutResult("CRABBOX_PHASE:aurotrone-bootstrap-start");
     }
     return undefined;
   });

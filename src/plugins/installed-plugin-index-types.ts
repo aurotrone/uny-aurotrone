@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import type { PluginCompatCode } from "./compat/registry.js";
 import type { PluginCandidate, PluginDiscoveryResult } from "./discovery.types.js";
@@ -6,7 +6,7 @@ import type { PluginInstallSourceInfo } from "./install-source-info.types.js";
 import type { InstalledPluginFileSignature } from "./installed-plugin-index-hash.js";
 import type { PluginManifestRecord, PluginManifestRegistry } from "./manifest-registry.types.js";
 import type { PluginDiagnostic } from "./manifest-types.js";
-import type { OPackageBuild, PluginPackageChannel } from "./package-manifest.types.js";
+import type { AurotronePackageBuild, PluginPackageChannel } from "./package-manifest.types.js";
 import type { PluginSourceAdmissionReceipt } from "./plugin-source-admission.types.js";
 import type {
   PluginSourceSnapshotChanges,
@@ -63,7 +63,7 @@ export type InstalledPluginIndexRecord = {
   sourceSnapshotWarning?: PluginSourceSnapshotWarning;
   packageInstall?: PluginInstallSourceInfo;
   packageChannel?: InstalledPluginPackageChannelInfo;
-  packageBuild?: OPackageBuild;
+  packageBuild?: AurotronePackageBuild;
   manifestPath: string;
   manifestHash: string;
   doctorContractHash?: string;
@@ -133,7 +133,7 @@ export type InstalledPluginIndexFacts = {
 };
 
 export type LoadInstalledPluginIndexParams = {
-  config?: OConfig;
+  config?: AurotroneConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
   stateDir?: string;

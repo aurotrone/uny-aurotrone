@@ -90,7 +90,7 @@ function customEndpointModel(baseUrl: string): Model<"openai-responses"> {
       baseUrl,
       compat: { supportsResponsesContinuation: true },
     }),
-    { [Symbol.for("o.modelProviderRequestTransport")]: { allowPrivateNetwork: true } },
+    { [Symbol.for("aurotrone.modelProviderRequestTransport")]: { allowPrivateNetwork: true } },
   );
 }
 

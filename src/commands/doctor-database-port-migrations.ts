@@ -1,6 +1,6 @@
 import path from "node:path";
 import { resolveOAuthDir } from "../config/paths.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { discoverBackupDatabasePaths } from "../infra/backup-sqlite-snapshot.js";
 import { agentPortProvider } from "../infra/database-engine/agent-port.js";
 import { DatabasePortError } from "../infra/database-engine/port-command.worker.js";
@@ -66,7 +66,7 @@ function assertDatabasePortReservedIncognitoKeysRepaired(params: {
 
 export function inspectDatabasePortSources(
   ctx: Context,
-  config: OConfig,
+  config: AurotroneConfig,
   from: DatabaseEngineId,
   to: DatabaseEngineId,
 ) {
@@ -104,7 +104,7 @@ export function inspectDatabasePortSources(
 }
 
 export async function assertDatabasePortPluginMigrationsComplete(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   stateDir: string;
   to: DatabaseEngineId;

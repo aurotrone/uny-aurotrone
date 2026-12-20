@@ -6,14 +6,14 @@ import { resetConfigRuntimeState } from "../config/config.js";
 import { acquireGatewayLock } from "../infra/gateway-lock.js";
 import { runWithGatewayDetachedWorkAdmission } from "../process/gateway-work-admission.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
-import { getODatabaseMaintenanceScope } from "../state/o-state-maintenance-context.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-maintenance-context.js";
 import { runWithLocalStateOwner } from "./local-state-owner.js";
 import { waitForCliSignalExit, waitForSignalExitBarriers } from "./signal-exit-barrier.js";
 
 const roots = useAutoCleanupTempDirTracker(afterEach);
 afterEach(async () => {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   resetConfigRuntimeState();
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
@@ -22,9 +22,9 @@ afterEach(async () => {
 it.each(["missing", "zero-byte"])(
   "preserves a %s database when the local operation refuses before needing config",
   async (kind) => {
-    const root = roots.make("o-routing-refusal-");
+    const root = roots.make("aurotrone-routing-refusal-");
     const configPath = path.join(root, "aurotrone.json");
-    const databasePath = path.join(root, "state", "o.sqlite");
+    const databasePath = path.join(root, "state", "aurotrone.sqlite");
     await fs.mkdir(path.dirname(databasePath));
     await fs.writeFile(configPath, "{}");
     if (kind === "zero-byte") {
@@ -54,7 +54,7 @@ it.each(["missing", "zero-byte"])(
 it.each(["setup", "historical lock read"] as const)(
   "stops local admission when interrupted during %s",
   async (phase) => {
-    const root = roots.make("o-local-owner-interrupted-");
+    const root = roots.make("aurotrone-local-owner-interrupted-");
     const configPath = path.join(root, "aurotrone.json");
     await fs.writeFile(configPath, "{}");
     vi.stubEnv("AUROTRONE_STATE_DIR", root);
@@ -98,7 +98,7 @@ it.each(["setup", "historical lock read"] as const)(
       await expect(owner).rejects.toMatchObject({ name: "AbortError" });
       expect(acquisitions).not.toHaveBeenCalled();
       expect(runLocal).not.toHaveBeenCalled();
-      await expect(fs.stat(path.join(root, "state", "o.sqlite"))).rejects.toMatchObject({
+      await expect(fs.stat(path.join(root, "state", "aurotrone.sqlite"))).rejects.toMatchObject({
         code: "ENOENT",
       });
     } finally {
@@ -109,7 +109,7 @@ it.each(["setup", "historical lock read"] as const)(
 );
 
 it("keeps the command's databases open until detached work it admitted settles", async () => {
-  const root = roots.make("o-local-detached-work-");
+  const root = roots.make("aurotrone-local-detached-work-");
   const configPath = path.join(root, "aurotrone.json");
   await fs.writeFile(configPath, "{}");
   vi.stubEnv("AUROTRONE_STATE_DIR", root);
@@ -125,7 +125,7 @@ it("keeps the command's databases open until detached work it admitted settles",
     runLocal: async () => {
       detached = runWithGatewayDetachedWorkAdmission(async () => {
         await release.promise;
-        getODatabaseMaintenanceScope()?.assertAdmission();
+        getAurotroneDatabaseMaintenanceScope()?.assertAdmission();
       }, "test:detached-write");
       return "returned";
     },
@@ -146,7 +146,7 @@ it("keeps the command's databases open until detached work it admitted settles",
 it.each(["before", "after"] as const)(
   "never waits for Gateway work admitted %s a hosted command starts",
   async (order) => {
-    const root = roots.make("o-local-host-work-");
+    const root = roots.make("aurotrone-local-host-work-");
     const configPath = path.join(root, "aurotrone.json");
     await fs.writeFile(configPath, "{}");
     vi.stubEnv("AUROTRONE_STATE_DIR", root);

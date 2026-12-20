@@ -17,7 +17,7 @@ import {
 import { createProcessSupervisor } from "../process/supervisor/supervisor.js";
 import type { ManagedRun, ProcessSupervisor } from "../process/supervisor/types.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { killPidIfAlive } from "../test-utils/process-tree.js";
 import { createCronExitWatchers, type CronExitWatchers } from "./cron-exit-watchers.js";
 import { onExitJob } from "./cron-exit-watchers.test-support.js";
@@ -69,8 +69,8 @@ afterEach(async ({ signal }) => {
 it.skipIf(process.platform !== "linux" || Boolean(process.versions.bun))(
   "refuses a watched command for a missing human owner and rearms after reassignment",
   async ({ signal }) => {
-    await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
-      const cwd = tempDirs.make("o-cron-exit-owner-");
+    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+      const cwd = tempDirs.make("aurotrone-cron-exit-owner-");
       const marker = `${cwd}/watched`;
       const native = (nativeSupervisor = createProcessSupervisor());
       scheduler = new GatewayScheduler();
@@ -113,7 +113,7 @@ it.skipIf(process.platform !== "linux" || Boolean(process.versions.bun))(
   "confirms physical extinction of an escaped descendant before retiring cancellation",
   async ({ signal }) => {
     const { cwd, rootPath, leakPidPath, leakReadyPath } = await createLeakedPipeScope(
-      tempDirs.make("o-cron-exit-cleanup-"),
+      tempDirs.make("aurotrone-cron-exit-cleanup-"),
       receipts.endpoint,
     );
     activePidFile = leakPidPath;

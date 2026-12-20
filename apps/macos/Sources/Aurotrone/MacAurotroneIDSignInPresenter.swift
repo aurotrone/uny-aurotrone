@@ -3,8 +3,8 @@ import SwiftUI
 
 /// The Settings, dashboard recovery and menu entry points share one sign-in sheet.
 @MainActor
-final class MacOIDSignInPresenter: NSObject, NSWindowDelegate {
-    static let shared = MacOIDSignInPresenter()
+final class MacAurotroneIDSignInPresenter: NSObject, NSWindowDelegate {
+    static let shared = MacAurotroneIDSignInPresenter()
     private var window: NSWindow?
 
     func present() {
@@ -12,10 +12,10 @@ final class MacOIDSignInPresenter: NSObject, NSWindowDelegate {
             AppActivation.shared.makeKeyAndOrderFront(window: window)
             return
         }
-        let model = OnboardingOIDModel(
-            service: OnboardingOIDSignInService(),
+        let model = OnboardingAurotroneIDModel(
+            service: OnboardingAurotroneIDSignInService(),
             onJoined: { [weak self] auro in
-                try MacOIDJoinCompletion.finish(auro: auro)
+                try MacAurotroneIDJoinCompletion.finish(auro: auro)
                 self?.close()
             })
         let window = NSWindow(
@@ -23,7 +23,7 @@ final class MacOIDSignInPresenter: NSObject, NSWindowDelegate {
         window.delegate = self
         window.title = "Aurotrone ID"
         window.isReleasedWhenClosed = false
-        window.contentView = NSHostingView(rootView: OnboardingOIDView(
+        window.contentView = NSHostingView(rootView: OnboardingAurotroneIDView(
             model: model, onClose: { [weak self] in self?.close() }))
         window.center()
         self.window = window

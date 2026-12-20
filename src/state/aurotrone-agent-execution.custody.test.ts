@@ -5,10 +5,10 @@ import { awaitGateBeforeSettlement } from "../../test/helpers/promise.js";
 import { captureSessionStoreReadCandidate } from "../config/sessions/session-store-read-candidates.js";
 import { createSessionWorkerExecutionSource } from "../config/sessions/session-worker-execution-source.js";
 import * as admission from "../infra/sqlite-worker-operation-admission.js";
-import { closeOAgentDatabaseByPathAsync } from "./o-agent-db-lifecycle.js";
-import { createAgentCreationWitnessFixture } from "./o-agent-execution.creation-fixture.test-support.js";
-import { createWorkerSourceLookupGate } from "./o-agent-execution.custody.test-support.js";
-import { captureOAgentDatabaseExecution } from "./o-agent-execution.js";
+import { closeAurotroneAgentDatabaseByPathAsync } from "./aurotrone-agent-db-lifecycle.js";
+import { createAgentCreationWitnessFixture } from "./aurotrone-agent-execution.creation-fixture.test-support.js";
+import { createWorkerSourceLookupGate } from "./aurotrone-agent-execution.custody.test-support.js";
+import { captureAurotroneAgentDatabaseExecution } from "./aurotrone-agent-execution.js";
 
 const state = vi.hoisted(() => ({
   gate: undefined as ReturnType<typeof createWorkerSourceLookupGate> | undefined,
@@ -16,7 +16,7 @@ const state = vi.hoisted(() => ({
 vi.mock("node:worker_threads", async (importOriginal) => {
   const actual = await importOriginal<typeof import("node:worker_threads")>();
   const { observeWorkerSourceLookups } =
-    await import("./o-agent-execution.custody.test-support.js");
+    await import("./aurotrone-agent-execution.custody.test-support.js");
   return { ...actual, Worker: observeWorkerSourceLookups(actual.Worker, () => state.gate) };
 });
 
@@ -27,7 +27,7 @@ it.each(["retarget", "retire during lookup"] as const)(
     const alias = path.join(options.env.AUROTRONE_STATE_DIR, "selected.sqlite");
     const replacement = path.join(options.env.AUROTRONE_STATE_DIR, "replacement.sqlite");
     state.gate = createWorkerSourceLookupGate(alias);
-    const execution = captureOAgentDatabaseExecution(options);
+    const execution = captureAurotroneAgentDatabaseExecution(options);
     const base = createSessionWorkerExecutionSource(() => execution.assertCurrent(), "retired");
     await execution.prepare(base);
     fs.symlinkSync(options.path, alias);
@@ -39,7 +39,7 @@ it.each(["retarget", "retire during lookup"] as const)(
       },
     ]);
     const key = "agent:main:source-custody";
-    let closing: ReturnType<typeof closeOAgentDatabaseByPathAsync> | undefined;
+    let closing: ReturnType<typeof closeAurotroneAgentDatabaseByPathAsync> | undefined;
     let grants = 0;
     const admissions: ReturnType<typeof admission.createSqliteWorkerOperationAdmission>[] = [];
     const create = admission.createSqliteWorkerOperationAdmission;
@@ -81,7 +81,7 @@ it.each(["retarget", "retire during lookup"] as const)(
           writing,
           "Native source lookup did not begin",
         );
-        closing = closeOAgentDatabaseByPathAsync(options.path, options.agentId);
+        closing = closeAurotroneAgentDatabaseByPathAsync(options.path, options.agentId);
         expect(() => execution.assertCurrent()).toThrow();
         state.gate.release();
       }
@@ -92,7 +92,7 @@ it.each(["retarget", "retire during lookup"] as const)(
       expect(admissions[0]?.settlement).toEqual({ kind: "completed" });
       expect(admissions.every((owner) => owner.committed === undefined)).toBe(true);
       expect(fs.readFileSync(replacement, "utf8")).toBe("synthetic replacement");
-      const reader = captureOAgentDatabaseExecution(options);
+      const reader = captureAurotroneAgentDatabaseExecution(options);
       try {
         const rows = await reader.runExisting(
           createSessionWorkerExecutionSource(() => reader.assertCurrent(), "retired"),
@@ -116,7 +116,7 @@ it.each(["retarget", "retire during lookup"] as const)(
 it("pins a first-created workspace across native transaction and commit grants", async () => {
   const options = createAgentCreationWitnessFixture();
   const workspace = path.join(options.env.AUROTRONE_STATE_DIR, "created-workspace");
-  const execution = captureOAgentDatabaseExecution(options);
+  const execution = captureAurotroneAgentDatabaseExecution(options);
   const base = createSessionWorkerExecutionSource(() => execution.assertCurrent(), "retired");
   await execution.prepare(base);
   const source = {

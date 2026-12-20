@@ -14,13 +14,13 @@ import {
 } from "./helpers/openai-responses-model-fixture.js";
 import { writeOpenAiResponsesText } from "./helpers/openai-responses-sse.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "./helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "./helpers/aurotrone-test-instance.js";
 
 type CapturedRequest = { input?: unknown[] };
 
-const instances: OTestInstance[] = [];
+const instances: AurotroneTestInstance[] = [];
 const modelServers: OpenAiResponsesModelServer[] = [];
 
 afterEach(async () => {
@@ -47,7 +47,7 @@ async function setupResponsesProof(
     },
   });
   modelServers.push(server);
-  const instance = await createOTestInstance({
+  const instance = await createAurotroneTestInstance({
     name: options.name,
     config: createOpenAiResponsesModelConfig({
       baseUrl: server.baseUrl,
@@ -95,7 +95,7 @@ it(
         }
       },
     });
-    const notePath = path.join(instance.homeDir, ".o", "workspace", "note.txt");
+    const notePath = path.join(instance.homeDir, ".aurotrone", "workspace", "note.txt");
     await fs.mkdir(path.dirname(notePath), { recursive: true });
     await fs.writeFile(notePath, "done\n", "utf8");
     await instance.startGateway();

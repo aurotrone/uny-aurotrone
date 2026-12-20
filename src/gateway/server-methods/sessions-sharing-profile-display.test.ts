@@ -7,7 +7,7 @@ import {
 } from "../../config/sessions/session-accessor.js";
 import { setDisplayName as setName } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { profileSessionEntry } from "./sessions-read-cache.test-support.js";
 import {
   callSessionSharingHandler,
@@ -22,7 +22,7 @@ it.each([
   { senderName: "  Slack owner  ", label: "Slack owner" },
   { senderName: undefined, label: undefined },
 ])("presents channel owner attribution with name $senderName", ({ senderName, label }) =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     const { id } = ensureProfileForEmail("channel-id-collision@example.test");
     setName(id, "Gateway profile name");
@@ -43,7 +43,7 @@ it.each([
 );
 
 it("hydrates persisted profile attribution on every read without changing the access identity", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     const { id } = ensureProfileForEmail("sharing-owner@example.test");
     const sessionKey = "agent:main:sharing-profile-display";

@@ -129,7 +129,7 @@ async function mount(
     provider.remove();
   };
   await waitForPage(() =>
-    expect(provider.querySelector("o-connection-page")).not.toBeNull(),
+    expect(provider.querySelector("aurotrone-connection-page")).not.toBeNull(),
   );
   const state = () => ({ ...pageState(provider), calls: request?.mock.calls.length });
   const check = (expected: Partial<ReturnType<typeof state>>) =>
@@ -216,7 +216,7 @@ afterEach(async () => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   vi.useRealTimers();
-  delete document.documentElement.dataset.oRemoteIngress;
+  delete document.documentElement.dataset.aurotroneRemoteIngress;
 });
 
 it.each([
@@ -240,7 +240,7 @@ it.each([
     const { page } = await mount(gateway);
     const forget = () => findButton(page, "Forget this browser");
     const confirm = () =>
-      document.querySelector<HTMLButtonElement>("o-modal-actions button.danger");
+      document.querySelector<HTMLButtonElement>("aurotrone-modal-actions button.danger");
     const openConfirmation = async () => {
       forget()?.click();
       await waitForPage(() => expect(confirm()).not.toBeNull());
@@ -248,9 +248,9 @@ it.each([
     expect(forget()).toBeDefined();
     await openConfirmation();
     document
-      .querySelector<HTMLButtonElement>("o-modal-actions button:not(.danger)")
+      .querySelector<HTMLButtonElement>("aurotrone-modal-actions button:not(.danger)")
       ?.click();
-    await waitForPage(() => expect(document.querySelector("o-modal-actions")).toBeNull());
+    await waitForPage(() => expect(document.querySelector("aurotrone-modal-actions")).toBeNull());
     expect(gateway.forgetDeviceToken).not.toHaveBeenCalled();
     await openConfirmation();
     expect(document.querySelector(".oc-dialog__description")?.textContent).toContain(
@@ -261,7 +261,7 @@ it.each([
     }
     confirm()?.click();
     if (stale) {
-      await waitForPage(() => expect(document.querySelector("o-modal-actions")).toBeNull());
+      await waitForPage(() => expect(document.querySelector("aurotrone-modal-actions")).toBeNull());
       expect(gateway.forgetDeviceToken).not.toHaveBeenCalled();
       return;
     }
@@ -291,7 +291,7 @@ it("shares lazy-route polling with the tray and stops while hidden or disposed",
   flush();
   expect(statusReads()).toHaveLength(1);
   await vi.advanceTimersByTimeAsync(5_000);
-  const overlay = document.createElement("o-debug-overlay") as DebugOverlayElement & {
+  const overlay = document.createElement("aurotrone-debug-overlay") as DebugOverlayElement & {
     readonly updateComplete: Promise<boolean>;
   };
   provider.append(overlay);
@@ -572,7 +572,7 @@ it.each([
     const authMode = token ? "token" : "password";
     publish(current, { hello: authHello(authMode) });
     Object.assign(current.gateway.connection, {
-      gatewayUrl: "wss://gateway.example/o",
+      gatewayUrl: "wss://gateway.example/aurotrone",
       token,
       password,
     });
@@ -590,8 +590,8 @@ it.each([
     control(page, ".connection-actions button").click();
     expect(connect).toHaveBeenLastCalledWith();
     const changedUrl = change === "url";
-    const gatewayUrl = "wss://gateway.example/o";
-    const otherUrl = "wss://other-gateway.example/o";
+    const gatewayUrl = "wss://gateway.example/aurotrone";
+    const otherUrl = "wss://other-gateway.example/aurotrone";
     editInput(page, changedUrl ? "Gateway URL" : "Gateway secret", changedUrl ? otherUrl : "");
     await waitForPage(() => expect(secret().value).toBe(""));
     if (!changedUrl) {
@@ -705,7 +705,7 @@ it.each(["advertisement", "scope"] as const)(
 );
 
 it("hides ingress credentials while preserving connection errors and recovery", async () => {
-  document.documentElement.dataset.oRemoteIngress = "true";
+  document.documentElement.dataset.aurotroneRemoteIngress = "true";
   const { page } = await display({ phase: "offline", lastError: "Ingress unavailable" });
   expect(page.querySelector('[aria-label="Gateway URL"]')).toBeNull();
   expect(page.querySelector('[aria-label="Gateway secret"]')).toBeNull();

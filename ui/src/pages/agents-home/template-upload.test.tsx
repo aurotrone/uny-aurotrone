@@ -56,7 +56,7 @@ vi.mock("./templates-catalog-client.ts", async (importOriginal) => ({
 }));
 
 const plan: TemplateAddReviewPlan = {
-  schemaVersion: "o.templatesGatewayPlan.v1",
+  schemaVersion: "aurotrone.templatesGatewayPlan.v1",
   operation: "add",
   planIntegrity: "review-integrity",
   target: { agentId: "example", name: "Example briefing" },
@@ -83,7 +83,7 @@ function mountUpload(render = () => <TemplateUpload />) {
     choose: (name = "example.tgz") =>
       fireEvent.change(input, { target: { files: [new File(["archive"], name)] } }),
     button: (name: string) =>
-      within(view.container.querySelector("o-modal-dialog") ?? view.container).getByRole(
+      within(view.container.querySelector("aurotrone-modal-dialog") ?? view.container).getByRole(
         "button",
         { name },
       ) as HTMLButtonElement,
@@ -188,7 +188,7 @@ describe("TemplateUpload", () => {
     await waitFor(() =>
       expect(gateway.navigate).toHaveBeenCalledWith("chat", { pathname: "/chat/example" }),
     );
-    expect(view.container.querySelector("o-modal-dialog")).toBeNull();
+    expect(view.container.querySelector("aurotrone-modal-dialog")).toBeNull();
     expect(gateway.selectAgent).toHaveBeenCalledWith("example");
     expect(gateway.setSessionKey).toHaveBeenCalledWith("agent:example:main");
     release();
@@ -240,7 +240,7 @@ describe("TemplateUpload", () => {
     planning.resolve(plan);
     await planning.promise;
     flush();
-    expect(view.container.querySelector("o-modal-dialog")).toBeNull();
+    expect(view.container.querySelector("aurotrone-modal-dialog")).toBeNull();
     expect(gateway.apply).not.toHaveBeenCalled();
   });
 
@@ -261,7 +261,7 @@ describe("TemplateUpload", () => {
       view.button("Change file").click();
       expect(choose).toHaveBeenCalledOnce();
       expect(
-        within(view.container.querySelector("o-modal-dialog")!).queryByRole("button", {
+        within(view.container.querySelector("aurotrone-modal-dialog")!).queryByRole("button", {
           name: "Import",
         }),
       ).toBeNull();
@@ -277,7 +277,7 @@ describe("TemplateUpload", () => {
     await waitFor(() => expect(view.getByRole("alert").textContent).toContain("Connection lost"));
     expect(view.queryByRole("button", { name: "Change file" })).toBeNull();
     expect(
-      within(view.container.querySelector("o-modal-dialog")!).queryByRole("button", {
+      within(view.container.querySelector("aurotrone-modal-dialog")!).queryByRole("button", {
         name: "Import",
       }),
     ).toBeNull();

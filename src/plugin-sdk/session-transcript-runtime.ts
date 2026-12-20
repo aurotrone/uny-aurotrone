@@ -57,12 +57,12 @@ import type {
   SessionTranscriptAssistantMessage,
   SessionTranscriptUpdateMode,
 } from "../config/sessions/transcript.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { readLegacySessionTranscriptCatalogTitle } from "../gateway/session-transcript-catalog.js";
 import { warnPluginSdkDeprecation } from "../plugins/sdk-deprecation.js";
 import { normalizeAgentId, resolveAgentIdFromSessionKey } from "../routing/session-key.js";
 import type { PluginNotice } from "../shared/plugin-notice.js";
-import { PLUGIN_NOTICE_KIND } from "../shared/transcript-only-o-assistant.js";
+import { PLUGIN_NOTICE_KIND } from "../shared/transcript-only-aurotrone-assistant.js";
 import type { AgentMessage } from "./agent-core.js";
 import { projectSessionTranscriptAppendOptions } from "./session-transcript-append-options.js";
 import {
@@ -176,7 +176,7 @@ export async function readSessionTranscriptReplayGroups(
 
 export async function appendSessionYieldContext(
   params: SessionTranscriptTargetParams & {
-    config?: OConfig;
+    config?: AurotroneConfig;
     message: string;
     assertCurrent: () => void;
   },
@@ -268,7 +268,7 @@ export type SessionTranscriptStrictMessageAppendResult<TMessage> =
   | { kind: "rejected"; reason: "session-rebound" };
 
 export type SessionTranscriptAssistantMirrorAppendParams = SessionTranscriptReadParams & {
-  config?: OConfig;
+  config?: AurotroneConfig;
   deliveryMirror?: SessionTranscriptDeliveryMirror | PluginNotice;
   expectedLifecycleRevision?: string;
   expectedWriterRunId?: string;
@@ -444,7 +444,7 @@ export async function appendAssistantMirrorMessageByIdentity(
       let sourceAssistantMessageId: string | undefined;
       if (facts.existingIdempotencyKeys.has(key)) {
         const stored = facts.messagesByIdempotencyKey.get(key);
-        const marker = isRecord(stored) ? stored.oDeliveryMirror : undefined;
+        const marker = isRecord(stored) ? stored.aurotroneDeliveryMirror : undefined;
         if (isRecord(marker) && typeof marker.sourceAssistantMessageId === "string") {
           sourceAssistantMessageId = marker.sourceAssistantMessageId;
         }
@@ -482,8 +482,8 @@ export async function appendAssistantMirrorMessageByIdentity(
       }
       const correlatedMessage = {
         ...message,
-        ...(sourceRunId ? { __o: { runId: sourceRunId } } : {}),
-        oDeliveryMirror: {
+        ...(sourceRunId ? { __aurotrone: { runId: sourceRunId } } : {}),
+        aurotroneDeliveryMirror: {
           kind: "channel-final",
           ...(params.deliveryMirror.sourceMessageId !== undefined
             ? { sourceMessageId: params.deliveryMirror.sourceMessageId }
@@ -658,7 +658,7 @@ function createAssistantMirrorMessage(params: {
 }): SessionTranscriptAssistantMessage {
   const message: SessionTranscriptAssistantMessage = {
     role: "assistant",
-    oDelivery: { mediaUrls: [] },
+    aurotroneDelivery: { mediaUrls: [] },
     content: [{ type: "text", text: params.text }],
     api: "openai-responses",
     provider: "aurotrone",
@@ -668,7 +668,7 @@ function createAssistantMirrorMessage(params: {
     timestamp: Date.now(),
     ...(params.idempotencyKey ? { idempotencyKey: params.idempotencyKey } : {}),
     ...(params.deliveryMirror
-      ? { oDeliveryMirror: projectDeliveryMirrorMarker(params.deliveryMirror) }
+      ? { aurotroneDeliveryMirror: projectDeliveryMirrorMarker(params.deliveryMirror) }
       : {}),
   };
   return recordAssistantManagedMediaUrls(message, params.mediaUrls);

@@ -44,7 +44,7 @@ registerHooks({
 
 if (isMainThread) {
   if (process.env.AUROTRONE_BENCH_OPERATOR_MODEL_POLICY_COUNTS === "1") {
-    const key = "o.benchmark.operator-model-policy";
+    const key = "aurotrone.benchmark.operator-model-policy";
     const names = [
       "prepareOperatorModelPolicy",
       "restoreOperatorModelPolicySnapshot",

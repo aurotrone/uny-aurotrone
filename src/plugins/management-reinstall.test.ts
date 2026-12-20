@@ -3,22 +3,22 @@ import { assert, expect, it } from "vitest";
 import { copyBundledPluginMetadata } from "../../scripts/copy-bundled-plugin-metadata.mts";
 import { readConfigFileSnapshot } from "../config/config.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { resolvePluginInstallSourcePlan } from "./install-source-plan.js";
 import { installManagedPlugin, mutateManagedPluginEnabled } from "./management-mutations.js";
 import { uninstallManagedPlugin } from "./management-uninstall.js";
 
 const entry = "module.exports = { register() {} };\n";
 
-async function writePackage(state: OTestState, dir: string, id: string) {
+async function writePackage(state: AurotroneTestState, dir: string, id: string) {
   await state.writeJson(`${dir}/package.json`, {
     name: id,
     version: "1.0.0",
     aurotrone: { extensions: ["index.cjs"] },
   });
-  await state.writeJson(`${dir}/o.plugin.json`, {
+  await state.writeJson(`${dir}/aurotrone.plugin.json`, {
     id,
     configSchema: { type: "object" },
   });
@@ -29,7 +29,7 @@ it.each([
   { name: "installs", forced: false },
   { name: "force-installs", forced: true },
 ])("enables a plugin when the operator $name it again after uninstalling", async ({ forced }) => {
-  await withOTestState(
+  await withAurotroneTestState(
     { label: "explicit-reinstall", env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
     async (state) => {
       const id = "reinstall-fixture";
@@ -62,7 +62,7 @@ it.each([
 });
 
 it("installs a plugin omitted from the bundle without extending the allowlist", async () => {
-  await withOTestState({ label: "plugin-build-selection" }, async (state) => {
+  await withAurotroneTestState({ label: "plugin-build-selection" }, async (state) => {
     const included = "included-fixture";
     const omitted = "omitted-fixture";
     for (const id of [included, omitted]) {

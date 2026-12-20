@@ -11,12 +11,12 @@ import type {
   ResolveStableChannelMessageIngressParams,
 } from "../../channels/message-access/runtime-types.js";
 import { createHostChannelIngressRuntime } from "../../channels/message-access/runtime.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { GatewayRequestContext } from "../../gateway/server-methods/types.js";
 import type { PluginRuntime } from "../../plugins/runtime/types.js";
 import { resolveAgentRoute } from "../../routing/resolve-route.js";
 import { loadBundledPluginFacade } from "../../test-utils/bundled-plugin-public-surface.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { SILENT_REPLY_TOKEN } from "../tokens.js";
 import {
   createFollowupRun,
@@ -48,15 +48,15 @@ const x = await loadBundledPluginFacade<{
   resolveXIngress: (
     accountId: string,
     post: XPost,
-    cfg: OConfig,
+    cfg: AurotroneConfig,
     binding?: ChannelIngressContextBinding,
     publication?: Publication,
   ) => Promise<{ ingress: ResolvedChannelMessageIngress }>;
   createXPublicationPreparation: (params: {
     accountId: string;
     post: XPost;
-    cfg: OConfig;
-    readConfig: () => OConfig;
+    cfg: AurotroneConfig;
+    readConfig: () => AurotroneConfig;
     route: { agentId: string; sessionKey: string };
     assertActive: () => void;
   }) => () => Promise<(() => void) | null>;
@@ -81,8 +81,8 @@ it.each([
 ] as const)(
   "X %s renews policy or drops without model failover or a public error",
   async (scenario, modelCalls, resolutions) => {
-    await withOTestState({ label: "x-authorization-runner" }, async (testState) => {
-      const cfg: OConfig = {
+    await withAurotroneTestState({ label: "x-authorization-runner" }, async (testState) => {
+      const cfg: AurotroneConfig = {
         agents: { entries: { main: {} } },
         channels: {
           x: {

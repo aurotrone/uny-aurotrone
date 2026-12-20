@@ -17,8 +17,8 @@ import {
   runWithSessionSourceScope,
   type SessionSourceAssertion,
 } from "../config/sessions/session-source-authority.js";
-import type { OConfig } from "../config/types.o.js";
-import { snapshotTunnelPrincipal } from "../gateway/o-id/tunnel-principal.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { snapshotTunnelPrincipal } from "../gateway/aurotrone-id/tunnel-principal.js";
 import { normalizeGatewayOperatorRecoverySnapshot } from "../gateway/operator-run-recovery-source.codec.js";
 import {
   captureAgentRunDelegatedSourceAssertion,
@@ -113,7 +113,7 @@ export function readRunExecutionGrant(params: {
 export type { AdmittedRunOperatorAuthority } from "./admitted-run-operator-authority.types.js";
 
 const operatorAuthorityIssuers = resolveGlobalSingleton(
-  Symbol.for("o.admittedRunOperatorAuthority.issuers"),
+  Symbol.for("aurotrone.admittedRunOperatorAuthority.issuers"),
   () => new WeakSet<object>(),
 );
 
@@ -138,8 +138,8 @@ export function createAdmittedRunOperatorAuthority(
         profileId: source.canonicalIdentity.profileId,
       }),
     clientId: source.clientId,
-    oIdPrincipal: source.oIdPrincipal
-      ? snapshotTunnelPrincipal(source.oIdPrincipal)
+    aurotroneIdPrincipal: source.aurotroneIdPrincipal
+      ? snapshotTunnelPrincipal(source.aurotroneIdPrincipal)
       : undefined,
     device: source.device && Object.freeze({ ...source.device }),
     deviceScopeCeiling: source.deviceScopeCeiling && Object.freeze([...source.deviceScopeCeiling]),
@@ -529,7 +529,7 @@ export function retainAdmittedRunBeforeToolCallRecovery(
 }
 
 export function prepareSystemAgentRunAdmission(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   runId: string,
   agentId: string,
   boundary: string,
@@ -550,7 +550,7 @@ export function prepareSystemAgentRunAdmission(
 }
 
 export function prepareAgentRunAdmission(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   admissionSource?: AdmittedRunContext["admissionSource"];
   facts: Omit<ExecutionIdentityAdmissionFacts, "runtime">;
   operationalRunInstance: OperationalRunInstanceRef;
@@ -723,7 +723,7 @@ export async function resolvePreparedRunAdmission(params: {
 }
 
 function admitPreparedAgentRun(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   admissionSource?: AdmittedRunContext["admissionSource"];
   executionGrant?: ExecutionGrant;
   facts: ExecutionIdentityAdmissionFacts;

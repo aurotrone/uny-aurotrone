@@ -1,4 +1,4 @@
-import { escapeHtml } from "o/plugin-sdk/text-utility-runtime";
+import { escapeHtml } from "aurotrone/plugin-sdk/text-utility-runtime";
 import type { PeriodDescriptor, Person, ReportDocument, SummaryDocument } from "../types.js";
 import { REPORT_SCRIPT } from "./script.js";
 import { safeExternalUrl } from "./shared.js";

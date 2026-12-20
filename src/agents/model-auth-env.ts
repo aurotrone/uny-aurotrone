@@ -1,5 +1,5 @@
 import { normalizeProviderIdForAuth } from "@aurotrone/model-catalog-core/provider-id";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isShellEnvAppliedKey } from "../infra/shell-env.js";
 import { resolvePluginSetupProviderCore } from "../plugins/setup-registry.js";
 import { resolveLocalProviderAuthEvidence } from "../secrets/provider-auth-evidence.js";
@@ -30,7 +30,7 @@ type ProviderDirectAuthPlanningEvidence =
     };
 
 export type EnvApiKeyLookupOptions = {
-  config?: OConfig;
+  config?: AurotroneConfig;
   workspaceDir?: string;
   aliasMap?: Readonly<Record<string, string>>;
   candidateMap?: Readonly<Record<string, readonly string[]>>;

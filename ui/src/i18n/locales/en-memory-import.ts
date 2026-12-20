@@ -68,7 +68,7 @@ const enMemoryImport = {
     },
     title: "Import agent memory",
     subtitle:
-      "Review Codex consolidated memory and Claude Code auto-memory before copying it into O.",
+      "Review Codex consolidated memory and Claude Code auto-memory before copying it into Aurotrone.",
     agent: "Destination agent",
     chooseAgent: "Choose an agent",
     replaceExisting: "Replace existing files",

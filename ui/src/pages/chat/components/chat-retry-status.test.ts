@@ -10,7 +10,7 @@ beforeEach(() => {
   vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
   const container = document.body.appendChild(document.createElement("div"));
   view = mountSolid(ChatRetryStatus, { retryAt: null }, container);
-  element = container.querySelector("o-chat-retry-status")!;
+  element = container.querySelector("aurotrone-chat-retry-status")!;
 });
 afterEach(() => {
   view.dispose();

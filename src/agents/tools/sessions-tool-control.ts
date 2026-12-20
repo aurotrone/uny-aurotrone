@@ -2,7 +2,7 @@ import {
   captureExternalSessionCommitGuard,
   composeSessionSourceAssertion,
 } from "../../config/sessions/session-source-authority.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { captureOperatorToolGatewayContinuationContext } from "../../gateway/server-plugin-in-process-dispatch.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { parseAgentSessionKey } from "../../routing/session-key.js";
@@ -22,7 +22,7 @@ import { prepareSessionControlTarget } from "./sessions-control-authority.js";
 import { captureSessionControlAuthority } from "./sessions-operator-authority.js";
 
 type ControlTarget = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   key: string;
   expectedSessionId?: string;

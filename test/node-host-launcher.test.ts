@@ -10,7 +10,7 @@ import { build as esbuild } from "esbuild";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { resolveNodeProgramArguments } from "../src/daemon/program-args.js";
 import { buildSystemdUnit, parseSystemdExecStart } from "../src/daemon/systemd-unit.js";
-import { stageLauncherFixture } from "./helpers/o-launcher-fixture.js";
+import { stageLauncherFixture } from "./helpers/aurotrone-launcher-fixture.js";
 import { useAutoCleanupTempDirTracker } from "./helpers/temp-dir.js";
 
 const temporary = useAutoCleanupTempDirTracker(afterEach);
@@ -143,7 +143,7 @@ async function fixture(body = "throw new Error('the selected runtime must own th
     runProgram(
       base,
       stateDir,
-      [process.execPath, ...execArgv, path.join(base, "o.mjs"), ...args],
+      [process.execPath, ...execArgv, path.join(base, "aurotrone.mjs"), ...args],
       env,
     );
   const update = (
@@ -173,7 +173,7 @@ async function fixture(body = "throw new Error('the selected runtime must own th
     select,
     run,
     update,
-    state: path.join(stateDir, "state", "o.sqlite"),
+    state: path.join(stateDir, "state", "aurotrone.sqlite"),
     lock: path.join(runtimeDirectory, "activation.lock"),
   };
 }
@@ -223,8 +223,8 @@ it.each(["commit", "disconnect"])(
     const child = spawn(
       process.execPath,
       [
-        path.join(staged.base, "o.mjs"),
-        "--o-node-host-resume-child",
+        path.join(staged.base, "aurotrone.mjs"),
+        "--aurotrone-node-host-resume-child",
         "device-test",
         "node",
         "run",
@@ -261,12 +261,12 @@ it.each(["commit", "disconnect"])(
         exited.then(([code]) => ({ exitedBeforeHandoff: code })),
       ]);
       expect(ready, stderr).toEqual({
-        type: "o.node.resume-ready",
+        type: "aurotrone.node.resume-ready",
         deviceId: "device-test",
       });
       expect(output).toBe("");
       if (handoff === "commit") {
-        child.send({ type: "o.node.resume-commit", deviceId: "device-test" });
+        child.send({ type: "aurotrone.node.resume-commit", deviceId: "device-test" });
       } else {
         child.disconnect();
       }
@@ -371,7 +371,7 @@ report({nativeIPC: typeof process.send === 'function', length: process.env.TEST_
     "fails closed when a launcher frame exceeds its bound",
     async () => {
       const f = await fixture(`
-const channel = process[Symbol.for('o.node-host.launcher-channel')];
+const channel = process[Symbol.for('aurotrone.node-host.launcher-channel')];
 const header = Buffer.alloc(4); header.writeUInt32BE(1024 * 1024 + 1);
 channel.stream.write(header);
 channel.ref();
@@ -397,7 +397,7 @@ process.exit(0);
       runtime: "node",
       runtimePath: process.execPath,
     });
-    const definitionPath = path.join(f.root, "o-node.service");
+    const definitionPath = path.join(f.root, "aurotrone-node.service");
     await fs.writeFile(definitionPath, buildSystemdUnit(command));
     const definition = await fs.readFile(definitionPath, "utf8");
     const execStart = definition.split("\n").find((line) => line.startsWith("ExecStart="));
@@ -416,7 +416,7 @@ process.exit(0);
 
   it("rejects private managed-child arguments without supervisor IPC", async () => {
     const f = await fixture("throw new Error('private arguments must not reach the entry point');");
-    const result = await f.run({}, ["--o-node-host-managed-child", f.state, "node", "run"])
+    const result = await f.run({}, ["--aurotrone-node-host-managed-child", f.state, "node", "run"])
       .done;
     expect(result.code).not.toBe(0);
     expect(result.stderr).toContain("requires a supervisor connection");
@@ -448,7 +448,7 @@ setTimeout(async () => {
 `);
       const manifestPath = path.join(candidate.packageRoot, "package.json");
       const manifest = JSON.parse(await fs.readFile(manifestPath, "utf8"));
-      delete manifest.o.nodeLauncherTransport;
+      delete manifest.aurotrone.nodeLauncherTransport;
       await fs.writeFile(manifestPath, JSON.stringify(manifest));
       const result = await completed(
         f.update(candidate, {}, [...command, "one-use-code", "--profile", "work", "--no-color"]),
@@ -585,7 +585,7 @@ if (fs.existsSync(process.env.TEST_ATTEMPT)) {
   await restart();
   report('restart-accepted');
   const manifest = JSON.parse(fs.readFileSync(process.env.TEST_CANDIDATE_MANIFEST, 'utf8'));
-  manifest.o.schemaVersions.state += 1;
+  manifest.aurotrone.schemaVersions.state += 1;
   fs.writeFileSync(process.env.TEST_CANDIDATE_MANIFEST, JSON.stringify(manifest));
   process.exit(0);
 }
@@ -704,7 +704,7 @@ process.exit(0);
       process.platform === "win32" ? "junction" : "dir",
     );
 
-    const child = spawn(process.execPath, [path.join(releaseA, "o.mjs"), "node", "run"], {
+    const child = spawn(process.execPath, [path.join(releaseA, "aurotrone.mjs"), "node", "run"], {
       cwd: releaseA,
       env: {
         ...process.env,

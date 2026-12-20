@@ -1,4 +1,4 @@
-import { isSingleUseReplyToMode } from "o/plugin-sdk/reply-reference";
+import { isSingleUseReplyToMode } from "aurotrone/plugin-sdk/reply-reference";
 import type { SlackActionContext } from "./action-context.js";
 import { slackContextTargetsMatch } from "./targets.js";
 

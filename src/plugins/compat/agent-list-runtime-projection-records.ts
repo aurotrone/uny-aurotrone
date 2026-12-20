@@ -9,9 +9,9 @@ export const AGENT_LIST_RUNTIME_PROJECTION_COMPAT_RECORDS = [
     warningStarts: "2026-10-02",
     removeAfter: "2027-01-02",
     replacement:
-      "Canonical `cfg.agents.entries`, or `listAgentIds` / `resolveAgentConfig` from `o/plugin-sdk/agent-runtime`",
+      "Canonical `cfg.agents.entries`, or `listAgentIds` / `resolveAgentConfig` from `aurotrone/plugin-sdk/agent-runtime`",
     docsPath: "/plugins/sdk-migration/how-to-migrate#agent-roster-config",
-    surfaces: ["non-enumerable runtime OConfig.agents.list projection"],
+    surfaces: ["non-enumerable runtime AurotroneConfig.agents.list projection"],
     diagnostics: ["plugin compatibility registry and migration documentation; no runtime warnings"],
   },
 ] as const satisfies readonly PluginCompatRecord[];

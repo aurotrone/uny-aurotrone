@@ -22,7 +22,7 @@ assert(["timing", "allocation", "counts"].includes(values.mode));
 assert(global.gc, "use --expose-gc");
 let scans = 0;
 let chars = 0;
-const scanKey = Symbol.for("o.perf.token-pressure-scan");
+const scanKey = Symbol.for("aurotrone.perf.token-pressure-scan");
 Reflect.set(globalThis, scanKey, (length) => {
   scans++;
   chars += length;
@@ -38,7 +38,7 @@ const hook = registerHooks({
     if (values.mode === "counts") {
       source = source.replace(
         "let tokens = estimateStringChars(text) / charsPerToken;",
-        'globalThis[Symbol.for("o.perf.token-pressure-scan")](text.length);\n let tokens = estimateStringChars(text) / charsPerToken;',
+        'globalThis[Symbol.for("aurotrone.perf.token-pressure-scan")](text.length);\n let tokens = estimateStringChars(text) / charsPerToken;',
       );
     }
     return { format: "module", source: stripTypeScriptTypes(source), shortCircuit: true };

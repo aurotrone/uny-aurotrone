@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { resolveIncludeWriteBoundary } from "../../../config/include-write-boundary.js";
 import { INCLUDE_KEY, isInternalIncludeWriteTarget } from "../../../config/includes.js";
-import type { ConfigFileSnapshot } from "../../../config/types.o.js";
+import type { ConfigFileSnapshot } from "../../../config/types.aurotrone.js";
 import { isRootFileMissingFailure, openRootFileSync } from "../../../infra/boundary-file-read.js";
 import { isRecord } from "../../../utils.js";
 

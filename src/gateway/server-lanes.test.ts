@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { getBackgroundWorkSnapshot } from "../process/background-work.js";
 import {
   enqueueCommandInLane,
@@ -12,7 +12,7 @@ import { resetCommandQueueStateForTest } from "../process/command-queue.test-sup
 import { CommandLane } from "../process/lanes.js";
 import { applyGatewayLaneConcurrency, resolveGatewayLaneConcurrency } from "./server-lanes.js";
 
-const applyConfig = (config: OConfig, gatewayStart = false) =>
+const applyConfig = (config: AurotroneConfig, gatewayStart = false) =>
   applyGatewayLaneConcurrency(resolveGatewayLaneConcurrency(config), { gatewayStart });
 
 afterEach(async () => {

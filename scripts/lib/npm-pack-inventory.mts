@@ -178,7 +178,7 @@ function supportsPacklist(npmPackageJson: string | undefined, npmVersion: string
 }
 
 export function collectNpmPackInventory(packageRoot: string, options: NpmPackInventoryOptions) {
-  const sandboxRoot = fs.mkdtempSync(path.join(os.tmpdir(), "o-npm-pack-inventory-"));
+  const sandboxRoot = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-npm-pack-inventory-"));
   const sandbox = {
     cacheDir: path.join(sandboxRoot, "cache"),
     configDir: path.join(sandboxRoot, "config"),

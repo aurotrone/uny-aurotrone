@@ -13,7 +13,7 @@ import {
   type SessionsCleanupResult,
 } from "../config/sessions.js";
 import { resolveSqliteTargetFromSessionStorePath } from "../config/sessions/session-sqlite-target.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveGatewayMutationFallback } from "../gateway/call-mutation-fallback.js";
 import {
   buildGatewayConnectionDetails,
@@ -135,7 +135,7 @@ function renderAppliedResult(
 
 async function maybeRunGatewayCleanup(
   opts: SessionsCleanupOptions,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   signal: AbortSignal | undefined,
 ): Promise<{ delegated: true; result: SessionsCleanupResult } | { delegated: false }> {
   if (opts.store !== undefined || opts.dryRun) {

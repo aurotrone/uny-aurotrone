@@ -1,8 +1,8 @@
-import { executeExistingOStateRead } from "../../state/o-state-db-readonly.js";
+import { executeExistingAurotroneStateRead } from "../../state/aurotrone-state-db-readonly.js";
 import {
-  hydrateOStateWorkerError,
-  retainOStateWorkerErrorPayload,
-} from "../../state/o-state-worker-error.js";
+  hydrateAurotroneStateWorkerError,
+  retainAurotroneStateWorkerErrorPayload,
+} from "../../state/aurotrone-state-worker-error.js";
 import {
   emptyOutboundDeliveryQueueAdmission,
   notifyOutboundDeliveryEnqueued,
@@ -167,12 +167,12 @@ async function enqueueQueuedDelivery(
   }
   if (typeof result !== "string") {
     const error = new Error("Delivery queue publication failed");
-    retainOStateWorkerErrorPayload(error, result.error);
+    retainAurotroneStateWorkerErrorPayload(error, result.error);
     const failure = new OutboundDeliveryError(
       "Delivery queue admission rejected before publication",
       {
         cause: new PlatformMessageNotDispatchedError("Delivery was not queued or sent", {
-          cause: hydrateOStateWorkerError(error, { includeOrdinary: true }),
+          cause: hydrateAurotroneStateWorkerError(error, { includeOrdinary: true }),
         }),
         stage: "queue",
       },
@@ -365,7 +365,7 @@ async function readOutboundDeliveries(
     captured.workerContext.admission.assertCurrent();
     return [];
   }
-  const reply = await executeExistingOStateRead(
+  const reply = await executeExistingAurotroneStateRead(
     {
       path: captured.workerContext.admission.databasePath,
       env: captured.workerContext.environment,
@@ -460,7 +460,7 @@ export async function failChatDeliveries(
     path: captured.workerContext.admission.databasePath,
     env: captured.workerContext.environment,
   };
-  const idsReply = await executeExistingOStateRead(
+  const idsReply = await executeExistingAurotroneStateRead(
     readLocation,
     {
       type: "deliveryQueue.pendingSessionIds",
@@ -473,7 +473,7 @@ export async function failChatDeliveries(
   }
   const pageSize = 8;
   for (let offset = 0; offset < idsReply.ids.length; offset += pageSize) {
-    const pageReply = await executeExistingOStateRead(
+    const pageReply = await executeExistingAurotroneStateRead(
       readLocation,
       {
         type: "deliveryQueue.pendingSessionEntries",

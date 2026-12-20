@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as exec from "../process/exec.js";
 import { createCommandResult } from "../test-utils/npm-spec-install-test-helpers.js";
 import { collectTailscaleConfigWarnings } from "./doctor-tailscale.js";
@@ -28,14 +28,14 @@ function serveStatus(
   });
 }
 
-async function inspect(stdout: string | Error, gateway: OConfig["gateway"] = {}) {
+async function inspect(stdout: string | Error, gateway: AurotroneConfig["gateway"] = {}) {
   const runner = vi.spyOn(exec, "runUtf8CommandWithTimeout");
   if (stdout instanceof Error) {
     runner.mockRejectedValue(stdout);
   } else {
     runner.mockResolvedValue(createCommandResult({ stdout }));
   }
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     gateway: {
       mode: "local",
       bind: "lan",

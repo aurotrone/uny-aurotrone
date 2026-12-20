@@ -40,20 +40,20 @@ FILES = {
     "tokenizer_config.json": (1494887, "aa19994c965569c529847a4c6c92e07f1eae0fe7"),
 }
 PACKAGE = "apps/macos-mlx-tts"
-PROTOCOL = "apps/shared/OMLXTTSProtocol"
+PROTOCOL = "apps/shared/AurotroneMLXTTSProtocol"
 INPUTS = [
     f"{PACKAGE}/Package.swift",
     f"{PACKAGE}/Package.resolved",
-    f"{PACKAGE}/Sources/OMLXTTSHelper/main.swift",
-    f"{PACKAGE}/Sources/OMLXTTSRuntime/MLXTTSHelperService.swift",
-    f"{PROTOCOL}/Sources/OMLXTTSProtocol/MLXTTSProtocol.swift",
+    f"{PACKAGE}/Sources/AurotroneMLXTTSHelper/main.swift",
+    f"{PACKAGE}/Sources/AurotroneMLXTTSRuntime/MLXTTSHelperService.swift",
+    f"{PROTOCOL}/Sources/AurotroneMLXTTSProtocol/MLXTTSProtocol.swift",
 ]
 SELECTED_TESTS = {
-    "MLXTTSHelperServiceTests": f"{PACKAGE}/Tests/OMLXTTSRuntimeTests/MLXTTSHelperServiceTests.swift",
-    "MLXTTSModelConfigPreflightTests": f"{PACKAGE}/Tests/OMLXTTSRuntimeTests/MLXTTSModelConfigPreflightTests.swift",
+    "MLXTTSHelperServiceTests": f"{PACKAGE}/Tests/AurotroneMLXTTSRuntimeTests/MLXTTSHelperServiceTests.swift",
+    "MLXTTSModelConfigPreflightTests": f"{PACKAGE}/Tests/AurotroneMLXTTSRuntimeTests/MLXTTSModelConfigPreflightTests.swift",
 }
 SELECTED_INPUTS = [
-    f"{PACKAGE}/Sources/OMLXTTSRuntime/MLXTTSModelConfigPreflight.swift",
+    f"{PACKAGE}/Sources/AurotroneMLXTTSRuntime/MLXTTSModelConfigPreflight.swift",
     *SELECTED_TESTS.values(),
 ]
 TEXT = "The quiet fox waits beside the river."
@@ -352,7 +352,7 @@ def require(condition, message):
 
 def require_hosted_ci():
     require(sys.platform == "darwin" and os.environ.get("GITHUB_ACTIONS") == "true" and
-            os.environ.get("GITHUB_REPOSITORY") == "o/o" and
+            os.environ.get("GITHUB_REPOSITORY") == "aurotrone/aurotrone" and
             os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch" and
             os.environ.get("RUNNER_ENVIRONMENT") == "github-hosted",
             "platform staging requires admitted canonical manual github-hosted macOS CI")
@@ -773,7 +773,7 @@ class Proof:
         self.platform_temp = validate_platform_temp(value["temporary"])
         self.result["platformStaging"] = {
             "runnerEnvironment": os.environ["RUNNER_ENVIRONMENT"], "event": "workflow_dispatch",
-            "repository": "o/o", "category": "platform-temp", "ownerMode": "0700",
+            "repository": "aurotrone/aurotrone", "category": "platform-temp", "ownerMode": "0700",
             "hostBasis": "protected github-hosted receipt; disposable per-job VM/account",
             "ownerMatchesRunner": True, "exclusiveTaskDirectory": False, "aclIsolationProven": False,
             "frameworkResiduals": "not enumerated or removed; retired with the documented job VM",
@@ -975,12 +975,12 @@ class Proof:
         info["committedResolutionMatches"] = before == after
         if name != "fixed":
             require(before == after, f"{name}: committed resolution changed")
-        args = ["swift", "build", "--build-system", "swiftbuild", "--package-path", package, "-c", "debug", "--product", "o-mlx-tts", "--build-path", build, "--arch", "arm64", "--disable-index-store", "-Xswiftc", "-gline-tables-only"]
+        args = ["swift", "build", "--build-system", "swiftbuild", "--package-path", package, "-c", "debug", "--product", "aurotrone-mlx-tts", "--build-path", build, "--arch", "arm64", "--disable-index-store", "-Xswiftc", "-gline-tables-only"]
         started = time.monotonic()
         self.command(args, 480)
         binary_dir = Path(self.command(args + ["--show-bin-path"], 30).splitlines()[-1])
         require(binary_dir.resolve().is_relative_to(build.resolve()), "Swift bin directory escapes owned build")
-        binary = binary_dir / "o-mlx-tts"
+        binary = binary_dir / "aurotrone-mlx-tts"
         library = binary_dir / "mlx-swift_Cmlx.bundle/Contents/Resources/default.metallib"
         require(library.stat().st_size > 0, "missing MLX Metal resource")
         info.update({"buildSeconds": time.monotonic() - started, "binarySHA256": digest(binary), "metallibSHA256": digest(library)})
@@ -990,7 +990,7 @@ class Proof:
         self.command(["swiftc", "-framework", "Metal", "-framework", "CoreGraphics", probe_source, "-o", probe], 60)
         self.command([probe, library, "optional"], 30)
         if name == "fixed":
-            output = self.command(["swift", "test", "--build-system", "swiftbuild", "--package-path", package, "-c", "debug", "--build-path", build, "--arch", "arm64", "--disable-index-store", "-Xswiftc", "-gline-tables-only", "--filter", "OMLXTTSRuntimeTests\\.(MLXTTSHelperServiceTests|MLXTTSModelConfigPreflightTests)/"], 120)
+            output = self.command(["swift", "test", "--build-system", "swiftbuild", "--package-path", package, "-c", "debug", "--build-path", build, "--arch", "arm64", "--disable-index-store", "-Xswiftc", "-gline-tables-only", "--filter", "AurotroneMLXTTSRuntimeTests\\.(MLXTTSHelperServiceTests|MLXTTSModelConfigPreflightTests)/"], 120)
             info["tests"] = verify_fixed_xctests(source, output)
         require(before == {"manifest": digest(manifest), "lock": digest(lock)}, f"{name}: inputs changed during build/tests")
         return binary, library, probe
@@ -1365,14 +1365,14 @@ def main():
     parser.add_argument("--foundation-admission-only", action="store_true")
     args = parser.parse_args()
     require(not args.foundation_admission_only or args.extended, "Foundation admission-only requires extended admission")
-    require(sys.platform == "darwin" and os.environ.get("GITHUB_ACTIONS") == "true" and os.environ.get("GITHUB_REPOSITORY") == "o/o", "native MLX proof requires disposable canonical macOS CI")
+    require(sys.platform == "darwin" and os.environ.get("GITHUB_ACTIONS") == "true" and os.environ.get("GITHUB_REPOSITORY") == "aurotrone/aurotrone", "native MLX proof requires disposable canonical macOS CI")
     if args.extended:
         require_hosted_ci()
     runner_temp = Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
     proof_dir = args.proof_dir.resolve(strict=True)
     require(proof_dir.is_relative_to(runner_temp) and proof_dir != runner_temp and not args.proof_dir.is_symlink(), "proof directory is not owned runner scratch")
     budget = Budget(args.started)
-    scratch = Path(tempfile.mkdtemp(prefix="o-mlx-native-", dir=runner_temp)).resolve()
+    scratch = Path(tempfile.mkdtemp(prefix="aurotrone-mlx-native-", dir=runner_temp)).resolve()
     proof = Proof(Path.cwd().resolve(), scratch, proof_dir, budget)
     previous = signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt()))
     try:

@@ -184,7 +184,7 @@ describe("presence.query", () => {
     ]);
     const devices = result.people[0]?.devices;
     expect(devices?.find((device) => device.id === "device:desktop")).toMatchObject({
-      activity: { at: 6_000, source: "o-interaction" },
+      activity: { at: 6_000, source: "aurotrone-interaction" },
       connections: [{ id: "tab-a" }, { id: "tab-b" }],
     });
     expect(devices?.some((device) => device.id === "connection:no-device")).toBe(true);

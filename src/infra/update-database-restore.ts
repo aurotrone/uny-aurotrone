@@ -5,10 +5,10 @@ import { isDeepStrictEqual } from "node:util";
 import { z } from "zod";
 import { resolveStateDir } from "../config/paths.js";
 import { hasCommandProcessCleanupError } from "../process/exec-result.js";
-import { closeOAgentDatabaseByPathAsync } from "../state/o-agent-db-lifecycle.js";
-import { drainAgentDatabaseResources } from "../state/o-agent-db-resources.js";
-import { prepareOStateDatabaseRemoval } from "../state/o-state-db-cache.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { closeAurotroneAgentDatabaseByPathAsync } from "../state/aurotrone-agent-db-lifecycle.js";
+import { drainAgentDatabaseResources } from "../state/aurotrone-agent-db-resources.js";
+import { prepareAurotroneStateDatabaseRemoval } from "../state/aurotrone-state-db-cache.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { resolvePathViaExistingAncestorSync } from "./boundary-path.js";
 import { resolveClientCredentialStorePath } from "./client-credential-paths.js";
 import {
@@ -70,7 +70,7 @@ async function withDatabaseExclusion<T>(
   if (!owner) {
     throw new Error("Database rollback requires exclusive state ownership");
   }
-  const exclusions: Array<Awaited<ReturnType<typeof prepareOStateDatabaseRemoval>>> = [];
+  const exclusions: Array<Awaited<ReturnType<typeof prepareAurotroneStateDatabaseRemoval>>> = [];
   const assertOwned = () => {
     assertCurrent();
     owner.assertCurrent();
@@ -82,13 +82,13 @@ async function withDatabaseExclusion<T>(
     const pathname = sourcePaths[index];
     if (pathname === undefined) {
       for (const databasePath of paths) {
-        exclusions.push(await prepareOStateDatabaseRemoval(databasePath, assertCurrent));
+        exclusions.push(await prepareAurotroneStateDatabaseRemoval(databasePath, assertCurrent));
         assertOwned();
       }
       return operation(assertOwned);
     }
     return drainAgentDatabaseResources({ path: pathname }, async () => {
-      await closeOAgentDatabaseByPathAsync(pathname);
+      await closeAurotroneAgentDatabaseByPathAsync(pathname);
       assertOwned();
       return drain(index + 1);
     });
@@ -193,7 +193,7 @@ export async function restoreUpdateDatabaseBackup(params: {
           assertOwned();
         }
         const sharedPath = resolvePathViaExistingAncestorSync(
-          resolveOStateSqlitePath(params.env),
+          resolveAurotroneStateSqlitePath(params.env),
         );
         const shared = backup.databases.find((entry) => entry.path === sharedPath);
         const { prepareUpdateClientCredentialRestore } =

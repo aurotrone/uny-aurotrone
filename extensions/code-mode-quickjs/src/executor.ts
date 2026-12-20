@@ -13,17 +13,17 @@ import {
   type CodeModeWorkerPayload,
   type CodeModeWorkerResult,
   type CodeModeWorkerThreadResult,
-} from "o/plugin-sdk/code-mode-executor-runtime";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
+} from "aurotrone/plugin-sdk/code-mode-executor-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
 import {
   createPluginRuntimeProcessEntrypoint,
   resolveRuntimeWorkerUrl,
   WorkerTaskError,
   WorkerTaskPool,
   type WorkerTaskResponse,
-} from "o/plugin-sdk/process-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/process-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { Snapshot } from "quickjs-wasi";
 import type { QuickJsWorkerPayload } from "./worker-types.js";
 

@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { filterRecordsToActive } from "./active-payload-verification.js";
 
 function filter(
   records: Record<string, PluginInstallRecord>,
-  plugins: OConfig["plugins"] = { enabled: true },
+  plugins: AurotroneConfig["plugins"] = { enabled: true },
   env?: NodeJS.ProcessEnv,
 ) {
   return filterRecordsToActive({ records, cfg: { plugins }, env });

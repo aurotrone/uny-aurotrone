@@ -4,7 +4,7 @@ import { expectDefined } from "@aurotrone/normalization-core";
 import { vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import type { CliDeps } from "../cli/deps.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { resetActiveCronTaskRunsForTests } from "../cron/service/active-run-cancellation.test-support.js";
 import { resolveCronJobsStorePath, resolveDefaultCronStorePath } from "../cron/store/paths.js";
 import type { CronJobCreate } from "../cron/types.js";
@@ -156,20 +156,20 @@ vi.mock("../cron/trigger-script.js", () => ({
 import { buildGatewayCronService as buildGatewayCronServiceRuntime } from "./server-cron.js";
 import { runExit } from "./server-cron.process.test-support.js";
 
-export function createCronConfig(name: string): OConfig {
+export function createCronConfig(name: string): AurotroneConfig {
   const tmpDir = path.join(os.tmpdir(), `${name}-${Date.now()}`);
   return {
     session: { mainKey: "main" },
     cron: { store: path.join(tmpDir, "cron.json") },
     // SAFETY: the adapter above consumes legacy cron.store before runtime config is used.
-  } as OConfig;
+  } as AurotroneConfig;
 }
 
 type CronServiceOverrides = Partial<
   Omit<Parameters<typeof buildGatewayCronServiceRuntime>[0], "cfg" | "deps" | "storePath">
 >;
 
-export function loadCronService(cfg: OConfig, overrides: CronServiceOverrides = {}) {
+export function loadCronService(cfg: AurotroneConfig, overrides: CronServiceOverrides = {}) {
   loadConfigMock.mockReturnValue(cfg);
   const legacyStore = (cfg.cron as { store?: unknown } | undefined)?.store;
   const env =

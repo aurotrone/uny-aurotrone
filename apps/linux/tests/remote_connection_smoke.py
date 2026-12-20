@@ -447,7 +447,7 @@ def main():
 
     for sig in (signal.SIGTERM, signal.SIGINT):
         signal.signal(sig, interrupted)
-    with tempfile.TemporaryDirectory(prefix="o-reconnect-") as directory:
+    with tempfile.TemporaryDirectory(prefix="aurotrone-reconnect-") as directory:
         root = Path(directory)
         # Match first_run.py: inherit only private display/bus handles, not
         # operator credentials, CLI overrides or WebKit sandbox bypass flags.

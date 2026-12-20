@@ -1,10 +1,10 @@
 import type { DatabaseSync } from "node:sqlite";
-import { MEMORY_INDEX_META_TABLE } from "o/plugin-sdk/memory-core-host-engine-storage";
-import { observeHostDataSql } from "o/plugin-sdk/sqlite-runtime-testing";
+import { MEMORY_INDEX_META_TABLE } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import { observeHostDataSql } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import {
   admitSqliteSchema,
   openNodeSqliteDatabase,
-} from "o/plugin-sdk/sqlite-worker-runtime";
+} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { resolvePersistedMemoryVectorIndexState } from "./manager-vector-rebuild-state.js";
 

@@ -34,7 +34,7 @@ it("waits for agent readiness before the single chat tools request despite healt
   let readyProbes = 0;
   let ready = false;
   const scenario = readFileSync("scripts/e2e/lib/openai-chat-tools/scenario.sh", "utf8");
-  const start = scenario.indexOf('gateway_pid="$(o_e2e_start_gateway');
+  const start = scenario.indexOf('gateway_pid="$(aurotrone_e2e_start_gateway');
   const end = scenario.indexOf(
     '\nif [ "${AUROTRONE_FROZEN_TARGET_SESSION_COLD_STORAGE_MODE:-required}"',
     start,
@@ -76,8 +76,8 @@ it("waits for agent readiness before the single chat tools request despite healt
           chatRequests.push({
             authorization: request.headers.authorization,
             model:
-              typeof request.headers["x-o-model"] === "string"
-                ? request.headers["x-o-model"]
+              typeof request.headers["x-aurotrone-model"] === "string"
+                ? request.headers["x-aurotrone-model"]
                 : undefined,
             body,
           });
@@ -108,9 +108,9 @@ it("waits for agent readiness before the single chat tools request despite healt
       "-c",
       `
 set -euo pipefail
-source scripts/lib/o-e2e-instance.sh
+source scripts/lib/aurotrone-e2e-instance.sh
 # The listener belongs to this test, not a product Gateway process.
-o_e2e_start_gateway() { printf '%s' "$$"; }
+aurotrone_e2e_start_gateway() { printf '%s' "$$"; }
 sleep() { :; }
 entry="$FIXTURE_ENTRY"
 GATEWAY_LOG="$FIXTURE_GATEWAY_LOG"

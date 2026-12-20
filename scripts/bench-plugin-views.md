@@ -1,7 +1,7 @@
 # Plugin view performance
 
 Run the production renderer against immutable assets produced by the official
-plugin builder. Each plugin root contains `<plugin>/dist/o.plugin.json`
+plugin builder. Each plugin root contains `<plugin>/dist/aurotrone.plugin.json`
 and its declared `dist/control-ui/<generation>/` directory. The host build must
 contain the packaged Memory Core, Nostr and WhatsApp settings declarations.
 

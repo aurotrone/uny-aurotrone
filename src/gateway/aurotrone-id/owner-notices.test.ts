@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   DISCOVERY_SIGNATURE_HEADER,
   generateEd25519Signer,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import { createDiscoveryClient } from "./discovery-client.js";
 import { sendOwnerNotices } from "./owner-notices.js";
 

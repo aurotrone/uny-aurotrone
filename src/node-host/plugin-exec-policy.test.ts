@@ -8,7 +8,7 @@ import { requireNodeSqlite } from "../infra/node-sqlite.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../plugins/runtime.js";
 import { createPluginRecord } from "../plugins/status.test-helpers.js";
-import * as state from "../state/o-state-db.js";
+import * as state from "../state/aurotrone-state-db.js";
 import { invokeRegisteredNodeHostCommand } from "./plugin-node-host.js";
 
 beforeEach(() => {
@@ -18,8 +18,8 @@ beforeEach(() => {
   saveExecApprovals({ version: 1, defaults: { security: "full", ask: "off" } });
 });
 afterEach(async () => {
-  await state.closeOStateDatabaseAsync();
-  state.closeOStateDatabaseForTest();
+  await state.closeAurotroneStateDatabaseAsync();
+  state.closeAurotroneStateDatabaseForTest();
   config.clearRuntimeConfigSnapshot();
   resetPluginRuntimeStateForTest();
   vi.unstubAllEnvs();

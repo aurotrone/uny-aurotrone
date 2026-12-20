@@ -101,7 +101,7 @@ describe("renderModelProviders", () => {
       ["Fallback model", onFallbackChange],
     ] as const) {
       const picker = settingsRow(container, label).querySelector<HTMLElement>(
-        "o-select-picker",
+        "aurotrone-select-picker",
       )!;
       const trigger = picker.querySelector<HTMLButtonElement>(".picker-select__trigger")!;
       expect(text(trigger)).toBe("A deliberately long model name");
@@ -317,8 +317,8 @@ describe("renderModelProviders", () => {
     expect(text(thinkingRow)).toContain("Adaptive");
     expect(text(thinkingRow)).not.toContain("Default: Model policy");
     expect(text(fastRow)).not.toContain("Default: Model policy");
-    const thinkingHelp = thinkingRow.querySelector('o-tooltip [slot="content"]');
-    const fastModeHelp = fastRow.querySelector('o-tooltip [slot="content"]');
+    const thinkingHelp = thinkingRow.querySelector('aurotrone-tooltip [slot="content"]');
+    const fastModeHelp = fastRow.querySelector('aurotrone-tooltip [slot="content"]');
     expect(thinkingHelp?.textContent).toContain("model’s own effort setting");
     expect(fastModeHelp?.textContent).toContain("Unlike Auto");
     expect(thinkingRow.querySelector(".settings-segmented__btn button")).toBeNull();
@@ -375,7 +375,7 @@ describe("renderModelProviders", () => {
     const help = row.querySelector('button[aria-label="About the decision model"]');
     expect(help).not.toBeNull();
     expect(row.querySelector(".settings-row__desc")).toBeNull();
-    expect(text(row.querySelector('o-tooltip [slot="content"]'))).toBe(
+    expect(text(row.querySelector('aurotrone-tooltip [slot="content"]'))).toBe(
       "Handles structured choices and scores. Select a decision model to enable it; chat models are not used as fallback.",
     );
   });
@@ -834,7 +834,7 @@ describe("renderModelProviders", () => {
       );
       openMoreSettings(automatic);
       await updatePickers(automatic);
-      await openPicker(automatic.querySelector("o-select-picker")!);
+      await openPicker(automatic.querySelector("aurotrone-select-picker")!);
       expect(
         automatic
           .querySelector('[role="option"][data-value="opus"]')
@@ -842,7 +842,7 @@ describe("renderModelProviders", () => {
       ).toBe(true);
       const utilityPicker = automatic
         .querySelector("#model-providers-utility-model")!
-        .closest<HTMLElement>("o-select-picker")!;
+        .closest<HTMLElement>("aurotrone-select-picker")!;
       await openPicker(utilityPicker);
       const automaticOption = utilityPicker.querySelector('[role="option"][aria-selected="true"]');
       expect(text(automaticOption?.querySelector(".picker-select__label") ?? null)).toBe("Auto");
@@ -859,7 +859,7 @@ describe("renderModelProviders", () => {
       await updatePickers(disabled);
       const disabledPicker = disabled
         .querySelector("#model-providers-utility-model")!
-        .closest<HTMLElement>("o-select-picker")!;
+        .closest<HTMLElement>("aurotrone-select-picker")!;
       await openPicker(disabledPicker);
       expect(text(disabledPicker.querySelector('[role="option"][aria-selected="true"]'))).toBe(
         "Disabled",
@@ -870,7 +870,7 @@ describe("renderModelProviders", () => {
   async function utilityOption(container: HTMLElement, value: string) {
     const picker = container
       .querySelector("#model-providers-utility-model")!
-      .closest<HTMLElement>("o-select-picker")!;
+      .closest<HTMLElement>("aurotrone-select-picker")!;
     await openPicker(picker);
     const option = picker.querySelector(`[role="option"][data-value="${value}"]`);
     return {
@@ -900,7 +900,7 @@ describe("renderModelProviders", () => {
     const chosen = await utilityOption(container, "anthropic/claude-haiku-4-5");
     expect(chosen.label).toBe("Claude Haiku 4.5");
     expect(chosen.detail).toContain("Claude CLI · native");
-    expect((await utilityOption(container, "__o_automatic_utility__")).detail).not.toContain(
+    expect((await utilityOption(container, "__aurotrone_automatic_utility__")).detail).not.toContain(
       "Claude CLI",
     );
   });

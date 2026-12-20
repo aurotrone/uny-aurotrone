@@ -105,7 +105,7 @@ describe("Git update counts with incomplete ancestry", () => {
     { graph = witness, head = "H", upstream = "T", expected, shallow, raw },
   ] of Object.entries(cases)) {
     it(caseName, async () => {
-      await withTestDir({ prefix: "o-shallow-counts-" }, async (root) => {
+      await withTestDir({ prefix: "aurotrone-shallow-counts-" }, async (root) => {
         const env: NodeJS.ProcessEnv = {
           PATH: process.env.PATH,
           SystemRoot: process.env.SystemRoot,
@@ -116,9 +116,9 @@ describe("Git update counts with incomplete ancestry", () => {
           GIT_CONFIG_SYSTEM: path.join(root, "empty-gitconfig"),
           GIT_CONFIG_COUNT: "0",
           GIT_AUTHOR_NAME: "Aurotrone Test",
-          GIT_AUTHOR_EMAIL: "test@o.invalid",
+          GIT_AUTHOR_EMAIL: "test@aurotrone.invalid",
           GIT_COMMITTER_NAME: "Aurotrone Test",
-          GIT_COMMITTER_EMAIL: "test@o.invalid",
+          GIT_COMMITTER_EMAIL: "test@aurotrone.invalid",
           GIT_AUTHOR_DATE: "2001-01-01T00:00:00Z",
           GIT_COMMITTER_DATE: "2001-01-01T00:00:00Z",
           GIT_TERMINAL_PROMPT: "0",

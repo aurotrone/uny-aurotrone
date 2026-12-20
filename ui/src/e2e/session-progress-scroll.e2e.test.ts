@@ -57,7 +57,7 @@ suite.define(() => {
       await page.goto(controlUiSessionUrl(suite.server.baseUrl, parent.key));
       const pane = page.locator(".chat-pane-cache__pane--active");
       await openChatSidePanelType(pane, "Subagents");
-      const panel = pane.locator("o-chat-subagents-panel");
+      const panel = pane.locator("aurotrone-chat-subagents-panel");
       await panel.locator(`[data-session-key="${child.key}"] .subagents-desktop__open`).click();
       const card = panel.locator('[data-progress-card-placement="composer"]');
       const summary = card.locator("summary");

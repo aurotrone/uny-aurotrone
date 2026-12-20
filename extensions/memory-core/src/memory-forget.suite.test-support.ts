@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { deleteSessionEntry, upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
-import { appendSessionTranscriptMessageByIdentity } from "o/plugin-sdk/session-transcript-runtime";
-import { openOAgentDatabase } from "o/plugin-sdk/sqlite-runtime";
+import { deleteSessionEntry, upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import { appendSessionTranscriptMessageByIdentity } from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { openAurotroneAgentDatabase } from "aurotrone/plugin-sdk/sqlite-runtime";
 import { afterEach, beforeEach, vi } from "vitest";
 import {
   readMemoryCoreWorkspaceEntries,
@@ -115,7 +115,7 @@ export function memoryBackup(content: string, key = "backup") {
 }
 
 export function memoryIndexFixture(
-  db: Pick<ReturnType<typeof openOAgentDatabase>["db"], "prepare">,
+  db: Pick<ReturnType<typeof openAurotroneAgentDatabase>["db"], "prepare">,
 ) {
   return {
     chunk(

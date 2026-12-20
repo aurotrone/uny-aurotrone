@@ -16,7 +16,7 @@ describe("plugin scaffold compilation", () => {
   it.each(["tool", "provider"] as const)(
     "keeps test files out of compiled and packed %s scaffolds",
     async (type) => {
-      const projectDir = path.join(tempDirs.make("o-scaffold-compile-"), "project");
+      const projectDir = path.join(tempDirs.make("aurotrone-scaffold-compile-"), "project");
       await runPluginsInitCommand("compile-proof", { directory: projectDir, type });
       fs.writeFileSync(
         path.join(projectDir, "src/index.ts"),
@@ -52,7 +52,7 @@ describe("plugin scaffold compilation", () => {
   );
 
   it("keeps the feature scaffold browser entry in its TypeScript compilation", async () => {
-    const projectDir = path.join(tempDirs.make("o-feature-compile-"), "project");
+    const projectDir = path.join(tempDirs.make("aurotrone-feature-compile-"), "project");
     await runPluginsInitCommand("compile-proof", { directory: projectDir, type: "feature" });
     using session = createNativeTypeScriptProject({
       cwd: projectDir,

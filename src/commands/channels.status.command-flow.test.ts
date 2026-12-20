@@ -7,7 +7,7 @@ vi.mock("../cli/daemon-cli/diagnostic-readiness.js", () => ({
 }));
 import { validateChannelsStatusParams } from "../../packages/gateway-protocol/src/index.js";
 import { waitForGatewayDiagnosticReadiness } from "../cli/daemon-cli/diagnostic-readiness.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { makeMeta } from "../flows/channel-setup.test-helpers.js";
 import { GatewaySecretRefUnavailableError } from "../gateway/credentials.js";
 import { GatewayTransportError } from "../gateway/transport-error.js";
@@ -96,7 +96,7 @@ function createGatewayTransportError(message = "Gateway not reachable (ECONNREFU
 }
 
 function fallbackConfig(
-  config: OConfig & { secretResolved?: boolean },
+  config: AurotroneConfig & { secretResolved?: boolean },
   resolved = config,
   diagnostics: string[] = [],
 ) {
@@ -230,7 +230,7 @@ describe("channelsStatusCommand SecretRef fallback flow", () => {
 
     await channelsStatusCommand({ probe: false }, runtime);
 
-    expect(errors.join("\n")).toContain("Couldn't connect to O.");
+    expect(errors.join("\n")).toContain("Couldn't connect to Aurotrone.");
     expect(errors.join("\n")).not.toContain("Gateway auth unavailable");
     expect(mocks.resolveCommandConfigWithSecrets).toHaveBeenCalledOnce();
     const configResolutionRequest = mocks.resolveCommandConfigWithSecrets.mock.calls[0]?.[0];

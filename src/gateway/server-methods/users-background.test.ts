@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
 import { normalizeUserBackgroundImage } from "../../state/user-background-image.js";
 import { getUserBackground } from "../../state/user-background.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
@@ -40,7 +40,7 @@ beforeEach(async () => {
   vi.mocked(normalizeUserBackgroundImage).mockReset().mockResolvedValue(normalized);
   return () => {
     releaseProfileCatalog();
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     vi.unstubAllEnvs();
   };
 });

@@ -46,7 +46,7 @@ async function main() {
   assert(Number.isSafeInteger(iterations) && iterations > 0);
   const root = path.resolve(values["state-dir"]);
   const sessionsDir = path.join(root, "agents/main/sessions");
-  const storePath = path.join(root, "agents/main/agent/o-agent.sqlite");
+  const storePath = path.join(root, "agents/main/agent/aurotrone-agent.sqlite");
   fs.mkdirSync(path.dirname(storePath), { recursive: true });
   fs.mkdirSync(path.join(sessionsDir, "cold"), { recursive: true });
   const writeFixture = (file: string, bytes: number) => {

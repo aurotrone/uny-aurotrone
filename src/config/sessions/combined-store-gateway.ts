@@ -18,13 +18,13 @@ import {
 import { getAgentDatabaseStartupAdmission } from "../../state/agent-database-startup.js";
 import { getPreparedAgentDeletionDiscovery } from "../../state/agent-deletion-journal-status.js";
 import {
-  listORegisteredAgentDatabases,
-  readOAgentDatabaseRegistryToken,
-} from "../../state/o-agent-db.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+  listAurotroneRegisteredAgentDatabases,
+  readAurotroneAgentDatabaseRegistryToken,
+} from "../../state/aurotrone-agent-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { resolveSessionStoreCompatibilityAgentId } from "../legacy.default-agent-owner.js";
 import { resolveStateDir } from "../state-dir.js";
-import type { OConfig } from "../types.o.js";
+import type { AurotroneConfig } from "../types.aurotrone.js";
 import {
   createSessionModelSources,
   type GatewaySessionLineageReader,
@@ -82,7 +82,7 @@ function capturePhysicalStoreTargets() {
 }
 
 type PreparedConfiguredSessionStoreTargets = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   registryToken: symbol;
   deletionFacts: ReturnType<typeof getPreparedAgentDeletionDiscovery>;
   resolved: ResolvedGatewaySessionStoreTargets;
@@ -114,7 +114,7 @@ function mergeSessionEntryIntoCombined(params: {
 }
 
 export function projectGatewaySessionEntry(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   entry: SessionEntry,
   resolveSourceKey?: (key: string) => string,
 ): SessionEntry {
@@ -180,7 +180,7 @@ function mergeOpenIncognitoStores(params: {
 }
 
 export function isConfiguredGatewaySessionEntry(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   configuredAgentIds: ReadonlySet<string>,
   key: string,
   entry: SessionEntry,
@@ -202,7 +202,7 @@ export function isConfiguredGatewaySessionEntry(
 }
 
 function filterCombinedStoreToConfiguredAgents(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   configuredAgentIds: ReadonlySet<string>;
   store: Record<string, SessionEntry>;
   targetsBySessionKey: Map<string, GatewayStoredSessionTarget>;
@@ -228,14 +228,14 @@ function filterCombinedStoreToConfiguredAgents(params: {
 }
 
 function resolvePreparedConfiguredSessionStoreTargets(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   discovery?: GatewaySessionStoreDiscovery,
 ): ResolvedGatewaySessionStoreTargets {
   const readOptions = gatewayDiscoveryReadOptions(cfg, discovery);
-  const registryToken = discovery ? undefined : readOAgentDatabaseRegistryToken();
+  const registryToken = discovery ? undefined : readAurotroneAgentDatabaseRegistryToken();
   const deletionFacts = discovery
     ? undefined
-    : getPreparedAgentDeletionDiscovery(resolveOStateSqlitePath());
+    : getPreparedAgentDeletionDiscovery(resolveAurotroneStateSqlitePath());
   const cached = discovery ? undefined : preparedConfiguredSessionStoreTargets;
   if (
     cached?.cfg === cfg &&
@@ -254,7 +254,7 @@ function resolvePreparedConfiguredSessionStoreTargets(
   let sharedStoreRowOwner: ResolvedGatewaySessionStoreTargets["sharedStoreRowOwner"];
   const durableTargets = dedupeSessionStoreTargetsBySqliteTarget(
     [
-      ...(readOptions.registeredDatabases ?? listORegisteredAgentDatabases()).map(
+      ...(readOptions.registeredDatabases ?? listAurotroneRegisteredAgentDatabases()).map(
         ({ agentId, path }) => ({
           agentId,
           storePath: path,
@@ -311,7 +311,7 @@ export function listMemorySessionStoreTargets(env?: NodeJS.ProcessEnv): SessionS
 }
 
 function resolveGatewaySessionStoreTopology(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   opts: GatewaySessionStoreOptions,
 ): ResolvedGatewaySessionStoreTargets {
   const readOptions = gatewayDiscoveryReadOptions(cfg, opts.discovery);
@@ -395,7 +395,7 @@ function resolveGatewaySessionStoreTopology(
 }
 
 export function resolveGatewaySessionStoreTargets(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   opts: GatewaySessionStoreOptions = {},
 ): ResolvedGatewaySessionStoreTargets {
   const readOptions = gatewayDiscoveryReadOptions(cfg, opts.discovery);
@@ -418,7 +418,7 @@ export function resolveGatewaySessionStoreTargets(
       [
         ...resolved.durableTargets,
         ...discoveredTargets,
-        ...(readOptions.registeredDatabases ?? listORegisteredAgentDatabases())
+        ...(readOptions.registeredDatabases ?? listAurotroneRegisteredAgentDatabases())
           .filter(
             ({ path }) =>
               ![...resolved.physicalTargets.values()].some((target) => target.storePath === path),
@@ -447,7 +447,7 @@ export function resolveGatewaySessionStoreTargets(
 }
 
 export function applyGatewaySessionStoreAdmission(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   opts: GatewaySessionStoreOptions,
   resolved: ResolvedGatewaySessionStoreTargets,
 ): ResolvedGatewaySessionStoreTargets {
@@ -508,7 +508,7 @@ export type GatewayCombinedSessionStore = {
 };
 
 export function prepareCombinedSessionStore(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   opts: GatewaySessionStoreOptions,
 ): PreparedCombinedSessionStore {
   const targets = resolveGatewaySessionStoreTargets(cfg, opts);
@@ -526,7 +526,7 @@ export function prepareCombinedSessionStore(
 }
 
 export function mergeCombinedSessionStore(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   opts: GatewaySessionStoreOptions,
   prepared: PreparedCombinedSessionStore,
   readEntries: (target: SessionStoreTarget) => SessionEntrySummary[],

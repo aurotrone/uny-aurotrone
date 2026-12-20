@@ -1,16 +1,16 @@
 import path from "node:path";
-import { mapAgentHarnessMessagingMediaValues } from "o/plugin-sdk/agent-harness-tool-runtime";
+import { mapAgentHarnessMessagingMediaValues } from "aurotrone/plugin-sdk/agent-harness-tool-runtime";
 import {
   createBoundedRemoteFileReader,
   isPathStrictlyInside,
   root,
   type RemoteWorkspaceFileReader,
-} from "o/plugin-sdk/file-access-runtime";
-import { getMediaDir } from "o/plugin-sdk/media-runtime";
+} from "aurotrone/plugin-sdk/file-access-runtime";
+import { getMediaDir } from "aurotrone/plugin-sdk/media-runtime";
 import {
   normalizeMediaReferenceForComparison,
   saveMediaBuffer,
-} from "o/plugin-sdk/media-store";
+} from "aurotrone/plugin-sdk/media-store";
 import type { CodexCommandExecParams, CodexCommandExecResponse } from "./command-exec-protocol.js";
 import {
   isCodexPassThroughMediaSource,

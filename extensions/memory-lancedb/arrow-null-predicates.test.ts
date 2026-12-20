@@ -1,9 +1,9 @@
 import { spawnSync } from "node:child_process";
-import { resolveTestNodeExecPath } from "o/plugin-sdk/test-fixtures";
+import { resolveTestNodeExecPath } from "aurotrone/plugin-sdk/test-fixtures";
 import { expect, test } from "vitest";
 import { installTmpDirHarness } from "./test-helpers.js";
 
-const { getDbPath } = installTmpDirHarness({ prefix: "o-memory-codegen-" });
+const { getDbPath } = installTmpDirHarness({ prefix: "aurotrone-memory-codegen-" });
 
 test("stores and recalls memory without compiling Arrow predicates at runtime", () => {
   const fixture = `

@@ -29,7 +29,7 @@ export type ChatCommentPinsHandle = {
 const inputHandlers = new WeakMap<HTMLElement, () => void>();
 
 export const ChatCommentPins = defineSolidBridge<ChatCommentPinsProps>(
-  "o-chat-comment-pins",
+  "aurotrone-chat-comment-pins",
   (props, host) => {
     let root: HTMLElement | null = null;
     let resizeObserver: ResizeObserver | undefined;

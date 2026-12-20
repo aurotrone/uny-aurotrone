@@ -22,7 +22,7 @@ import {
   createMockConfig,
   expectSpawnedSessionLookupCalls,
   fixedStoreConfig,
-} from "./o-tools.session-status.test-support.js";
+} from "./aurotrone-tools.session-status.test-support.js";
 import { withGatewayToolCallerIdentity } from "./tools/gateway-caller-context.js";
 
 const loadSessionStoreMock = vi.fn();

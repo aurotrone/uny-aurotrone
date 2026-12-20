@@ -7,9 +7,9 @@ import { afterEach, describe, expect, it } from "vitest";
 import { runCliProcessChild } from "../../src/cli/cli-process-child.test-helpers.js";
 import { resourceWorkspaceKey } from "../../src/memory/memory-artifact-identity.js";
 import { createCorePluginStateKeyedStore } from "../../src/plugin-state/plugin-state-store.js";
-import { openOStateDatabase } from "../../src/state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../src/state/aurotrone-state-db.js";
 import { closeStateDatabaseForTest } from "../../src/test-utils/database-cleanup.js";
-import { withOTestState } from "../../src/test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../src/test-utils/aurotrone-test-state.js";
 import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
@@ -18,7 +18,7 @@ describe("Doctor JSON runtime failures", () => {
   it("reports retired quarantine without changing mapped or uninitialized history", async ({
     onTestFinished,
   }) => {
-    await withOTestState(
+    await withAurotroneTestState(
       {
         scenario: "minimal",
         env: {
@@ -47,7 +47,7 @@ describe("Doctor JSON runtime failures", () => {
             entries: { "memory-core": { enabled: true } },
           },
         });
-        openOStateDatabase({ env: state.env });
+        openAurotroneStateDatabase({ env: state.env });
         const archive = (namespace: string) =>
           createCorePluginStateKeyedStore<unknown>({
             ownerId: "core:memory-artifact-provenance",
@@ -99,7 +99,7 @@ describe("Doctor JSON runtime failures", () => {
   });
 
   it("owns JSON runtime failures before findings at the built CLI entrypoint", async () => {
-    const root = tempDirs.make("o-doctor-json-error-");
+    const root = tempDirs.make("aurotrone-doctor-json-error-");
     const entry = pathToFileURL(path.resolve("dist/entry.js"));
     const health = new URL("./plugin-sdk/health.js", entry);
     const token = "fixture-secret-1234567890";
@@ -127,7 +127,7 @@ describe("Doctor JSON runtime failures", () => {
         USERPROFILE: root,
         AUROTRONE_HOME: root,
         AUROTRONE_STATE_DIR: path.join(root, "state"),
-        AUROTRONE_CONFIG_PATH: path.join(root, "o.json"),
+        AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
         AUROTRONE_NO_RESPAWN: "1",
         NODE_DISABLE_COMPILE_CACHE: "1",
         NO_COLOR: "1",

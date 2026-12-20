@@ -1,7 +1,7 @@
 import { once } from "node:events";
 import { createServer } from "node:http";
-import { SsrFBlockedError } from "o/plugin-sdk/security-runtime";
-import { acquireTestPortBlock } from "o/plugin-sdk/test-env";
+import { SsrFBlockedError } from "aurotrone/plugin-sdk/security-runtime";
+import { acquireTestPortBlock } from "aurotrone/plugin-sdk/test-env";
 import { chromium, type Browser, type Page } from "playwright-core";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { isLiveTestEnabled } from "../../test-support.js";

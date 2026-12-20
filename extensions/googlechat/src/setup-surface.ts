@@ -1,4 +1,4 @@
-import { createChannelDmPolicy } from "o/plugin-sdk/channel-dm-policy";
+import { createChannelDmPolicy } from "aurotrone/plugin-sdk/channel-dm-policy";
 import {
   applySetupAccountConfigPatch,
   createPromptParsedAllowFromForAccount,
@@ -10,11 +10,11 @@ import {
   splitSetupEntries,
   createSetupTranslator,
   type ChannelSetupWizard,
-} from "o/plugin-sdk/setup";
+} from "aurotrone/plugin-sdk/setup";
 import {
   normalizeOptionalString,
   normalizeStringifiedOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveDefaultGoogleChatAccountId, resolveGoogleChatAccount } from "./accounts.js";
 
 const t = createSetupTranslator();

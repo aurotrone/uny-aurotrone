@@ -1,14 +1,14 @@
 import UIKit
 import XCTest
 
-extension OSnapshotUITests {
+extension AurotroneSnapshotUITests {
     /// Pages opened from the sidebar sit on the chat's own background, in dark and light.
     /// Each page is also captured scrolled, with its rows passing under the bar.
     func testSidebarPagesShareTheChatBackground() throws {
         self.continueAfterFailure = true
         let pages: [(destination: String, arguments: [String])] = [
-            ("cron", ["--o-info-populated", "--o-automations-long-list"]),
-            ("usage", ["--o-usage-fixture"]),
+            ("cron", ["--aurotrone-info-populated", "--aurotrone-automations-long-list"]),
+            ("usage", ["--aurotrone-usage-fixture"]),
             ("files", []),
             ("sessions", []),
         ]
@@ -52,7 +52,7 @@ extension OSnapshotUITests {
         self.launchApp(
             for: ScreenshotTarget(initialTab: "chat", initialDestination: "cron", name: "page-background-cron-detail"),
             appearance: appearance,
-            additionalArguments: ["--o-info-populated"])
+            additionalArguments: ["--aurotrone-info-populated"])
         let app = try XCTUnwrap(self.app)
         let row = app.buttons["automation-sweep"]
         if row.waitForExistence(timeout: 8) {

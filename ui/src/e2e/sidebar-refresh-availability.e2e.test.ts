@@ -47,7 +47,7 @@ async function checkRefreshAvailability({ page }: { page: Page }) {
     methodResponses: { [catalogMethod]: catalog("Retained sample session") },
   });
   await page.goto(`${suite.server.baseUrl}new`);
-  const sidebar = page.locator("o-app-sidebar");
+  const sidebar = page.locator("aurotrone-app-sidebar");
   const identity = page.locator(".sidebar-identity-card");
   const expectSuspending = async () => {
     await expect.poll(() => identity.getAttribute("aria-label")).toContain("Suspending…");

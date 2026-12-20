@@ -35,11 +35,11 @@ enum GatewayLaunchAgentManager {
                   GatewayLaunchAgentManager.bundledRuntimeReplacementError(
                       appManaged: true, installedRuntimePath: executable, stateDirectory: stateDirectory) == nil
             else { return false }
-            let package = stateDirectory.appendingPathComponent("git-install/o").resolvingSymlinksInPath()
+            let package = stateDirectory.appendingPathComponent("git-install/aurotrone").resolvingSymlinksInPath()
             let build = package.deletingLastPathComponent().lastPathComponent
             let releases = stateDirectory.resolvingSymlinksInPath().appendingPathComponent("git-install/releases")
-            guard !build.hasPrefix("."), package.path == releases.appendingPathComponent("\(build)/o").path,
-                  entry == package.appendingPathComponent("o.mjs").path
+            guard !build.hasPrefix("."), package.path == releases.appendingPathComponent("\(build)/aurotrone").path,
+                  entry == package.appendingPathComponent("aurotrone.mjs").path
             else { return false }
 
             struct InstallOwner: Decodable {
@@ -48,7 +48,7 @@ enum GatewayLaunchAgentManager {
                 let displayName: String
                 let updateHint: String
             }
-            let marker = package.appendingPathComponent("o-install-owner.json")
+            let marker = package.appendingPathComponent("aurotrone-install-owner.json")
             guard (try? marker.resourceValues(forKeys: [.isRegularFileKey]))?.isRegularFile == true,
                   let file = try? FileHandle(forReadingFrom: marker) else { return false }
             defer { try? file.close() }
@@ -67,7 +67,7 @@ enum GatewayLaunchAgentManager {
                     FileManager.default.contentsEqual(atPath: runtime.serviceBun.path, andPath: runtime.bun.path)),
                 let entry = GatewayLaunchAgentManager.serviceCLIEntrypoint(concrete)
             else { return false }
-            // The launcher serves a clone of a seeded package at releases/<build ID>/o.
+            // The launcher serves a clone of a seeded package at releases/<build ID>/aurotrone.
             if self.selectsRelease {
                 return entry.deletingLastPathComponent().deletingLastPathComponent().lastPathComponent ==
                     runtime.root.lastPathComponent
@@ -82,7 +82,7 @@ enum GatewayLaunchAgentManager {
     }
 
     private static let serviceCLIEntrypoints = [
-        "o.mjs", "dist/index.js", "dist/index.mjs", "dist/entry.js", "dist/entry.mjs",
+        "aurotrone.mjs", "dist/index.js", "dist/index.mjs", "dist/entry.js", "dist/entry.mjs",
     ]
 
     private static let logger = Logger(subsystem: "ai.aurotrone", category: "gateway.launchd")
@@ -100,7 +100,7 @@ enum GatewayLaunchAgentManager {
             return testingDisableLaunchAgentMarkerURL
         }
         #endif
-        return self.disableLaunchAgentMarkerURL(in: OPaths.stateDirURL)
+        return self.disableLaunchAgentMarkerURL(in: AurotronePaths.stateDirURL)
     }
 
     static func disableLaunchAgentMarkerURL(in stateDirectoryURL: URL) -> URL {
@@ -173,7 +173,7 @@ enum GatewayLaunchAgentManager {
     }
 
     private static var generatedEnvironmentDirectoryURL: URL {
-        OPaths.stateDirURL.appendingPathComponent("service-env", isDirectory: true)
+        AurotronePaths.stateDirURL.appendingPathComponent("service-env", isDirectory: true)
     }
 
     static func isLaunchAgentWriteDisabled() -> Bool {
@@ -398,7 +398,7 @@ enum GatewayLaunchAgentManager {
         installedRuntimePath: String?,
         stateDirectory: URL) -> String?
     {
-        guard appManaged else { return "Gateway service is not managed by O.app" }
+        guard appManaged else { return "Gateway service is not managed by Aurotrone.app" }
         guard let installedRuntimePath else { return "Gateway service runtime could not be inspected" }
         let directory = stateDirectory.appendingPathComponent("runtime", isDirectory: true)
         let pin = URL(fileURLWithPath: installedRuntimePath)
@@ -589,10 +589,10 @@ enum GatewayLaunchAgentManager {
 
     /// A launcher service runs its selected release; name that release through the launcher's slot.
     static func launcherSelectedPrefix(_ prefix: [String], profile: AppProfile = .current) -> [String] {
-        let launcher = profile.stateDirectoryURL().appendingPathComponent("git-install/o-launcher.mjs")
+        let launcher = profile.stateDirectoryURL().appendingPathComponent("git-install/aurotrone-launcher.mjs")
         guard let entry = prefix.last, URL(fileURLWithPath: entry).standardizedFileURL == launcher.standardizedFileURL
         else { return prefix }
-        let slot = launcher.deletingLastPathComponent().appendingPathComponent("o/o.mjs")
+        let slot = launcher.deletingLastPathComponent().appendingPathComponent("aurotrone/aurotrone.mjs")
         return prefix.dropLast() + [slot.path]
     }
 
@@ -845,7 +845,7 @@ extension GatewayLaunchAgentManager {
                   ], options: [.sortedKeys, .withoutEscapingSlashes]),
                   let restoration = String(bytes: data, encoding: .utf8)
             else {
-                return .failure("Gateway recovery requires this app's bundled installer. Reinstall O.app.")
+                return .failure("Gateway recovery requires this app's bundled installer. Reinstall Aurotrone.app.")
             }
             selectedCLI = InstalledServiceCLI(
                 prefix: runtime.cliCommand,
@@ -881,7 +881,7 @@ extension GatewayLaunchAgentManager {
             }
         } catch {
             return .failure("The Gateway service runtime could not be prepared (\(error.localizedDescription)). " +
-                "Retry, or reinstall O.app if it keeps failing.")
+                "Retry, or reinstall Aurotrone.app if it keeps failing.")
         }
         defer { prepared?.discard() }
         let invocation = await self.daemonInvocation(runtime: runtime, installedCLI: selectedCLI)
@@ -1009,7 +1009,7 @@ extension GatewayLaunchAgentManager {
         let prefix: [String] = if let cli = installedCLI?.prefix ?? runtime?.cliCommand {
             profile.localCLICommand(prefix: cli, arguments: ["gateway"])
         } else {
-            await CommandResolver.localAurotroneCommand(subcommand: "gateway", profile: profile, resolveCLI: resolveCLI)
+            await CommandResolver.localOpenauroCommand(subcommand: "gateway", profile: profile, resolveCLI: resolveCLI)
         }
         var environment = self.daemonEnvironment(runtime: runtime, installedCLI: installedCLI, profile: profile)
         if let stateDirectory {

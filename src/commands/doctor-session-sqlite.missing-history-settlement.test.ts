@@ -11,7 +11,7 @@ import {
   updateMigrationManifestTarget,
   writeSessionSqliteMigrationManifest,
 } from "../infra/session-sqlite-migration-manifest.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { seedDeferredPluginSessionSource } from "./doctor-session-sqlite.deferred-plugin.test-support.js";
 import {
   hasRetainedDoctorSessionSources,
@@ -22,7 +22,7 @@ import { retainedHistoryMove } from "./doctor-session-sqlite.recovery-fixtures.t
 import { withDoctorSqliteMaintenanceLock } from "./doctor-sqlite-maintenance-lock.js";
 
 it("settles plugin repair after a deleted session archive is removed", async () => {
-  await withOTestState({ label: "missing-history-settlement" }, async (state) => {
+  await withAurotroneTestState({ label: "missing-history-settlement" }, async (state) => {
     const { cfg, scope, storePath } = await seedDeferredPluginSessionSource(state, "default");
     const run = () =>
       runDoctorSessionSqlite({ cfg, env: state.env, allAgents: true, mode: "import" });
@@ -54,7 +54,7 @@ it("settles plugin repair after a deleted session archive is removed", async () 
 });
 
 it("settles plugin repair onto a verified survivor when an older retained original is gone", async () => {
-  await withOTestState({ label: "missing-import-original" }, async (state) => {
+  await withAurotroneTestState({ label: "missing-import-original" }, async (state) => {
     const { cfg, storePath } = await seedDeferredPluginSessionSource(state, "default");
     const run = () =>
       runDoctorSessionSqlite({ cfg, env: state.env, allAgents: true, mode: "import" });

@@ -1,5 +1,5 @@
-import { embeddedAgentLog } from "o/plugin-sdk/agent-harness-runtime";
-import { readStringField } from "o/plugin-sdk/string-coerce-runtime";
+import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { readStringField } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { isJsonObject, type CodexServerNotification, type JsonObject } from "./protocol.js";
 
 const CODEX_APP_SERVER_PENDING_STARTUP_WARNINGS_MAX = 32;

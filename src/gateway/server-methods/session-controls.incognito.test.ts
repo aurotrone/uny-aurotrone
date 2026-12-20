@@ -35,11 +35,11 @@ import { preparePluginMetadataMachineStateAsync } from "../../plugins/installed-
 import { withPluginRuntimeGatewayRequestScope } from "../../plugins/runtime/gateway-request-scope.js";
 import { tryBeginGatewayRootWorkAdmission } from "../../process/gateway-work-admission.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { closeOAgentDatabasesAsync } from "../../state/o-agent-db-lifecycle.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db-lifecycle.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { resolveApprovalSessionAudienceWithFallback } from "../approval-session-audience.js";
 import { prepareNodeClaudeSkillRuntime } from "../node-claude-skill-runtime.js";
 import { NodeRegistry } from "../node-registry.js";
@@ -135,7 +135,7 @@ beforeAll(async () => {
     agents: { ...completion.agents, entries: cfg.agents.entries },
   });
   await fs.writeFile(configPath, JSON.stringify(cfg));
-  openOStateDatabase();
+  openAurotroneStateDatabase();
 });
 beforeEach(async () => {
   vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR);
@@ -163,8 +163,8 @@ afterEach(async () => {
 });
 afterAll(async () => {
   memorySessionActorOwners.reset();
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
   vi.unstubAllEnvs();
 });
 
@@ -468,7 +468,7 @@ it.each(["actor", "native"] as const)(
     await replaceSessionEntry({ agentId, sessionKey }, entry);
     const registry = new NodeRegistry();
     const nodeClient = makeClient("skill-connection", "skill-node", [], {
-      clientId: "o-node-host",
+      clientId: "aurotrone-node-host",
       caps: [NODE_CLAUDE_SKILLS_CAPABILITY],
       commands: [NODE_AGENT_CLI_CLAUDE_RUN_COMMAND],
     });

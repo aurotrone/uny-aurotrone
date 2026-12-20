@@ -1,13 +1,13 @@
 import Foundation
 
-public enum OCalendarCommand: String, Codable, Sendable {
+public enum AurotroneCalendarCommand: String, Codable, Sendable {
     case events = "calendar.events"
     case add = "calendar.add"
 }
 
-public typealias OCalendarEventsParams = ODateRangeLimitParams
+public typealias AurotroneCalendarEventsParams = AurotroneDateRangeLimitParams
 
-public struct OCalendarAddParams: Codable, Sendable, Equatable {
+public struct AurotroneCalendarAddParams: Codable, Sendable, Equatable {
     public var title: String
     public var startISO: String
     public var endISO: String
@@ -38,7 +38,7 @@ public struct OCalendarAddParams: Codable, Sendable, Equatable {
     }
 }
 
-public struct OCalendarEventPayload: Codable, Sendable, Equatable {
+public struct AurotroneCalendarEventPayload: Codable, Sendable, Equatable {
     public var identifier: String
     public var title: String
     public var startISO: String
@@ -66,18 +66,18 @@ public struct OCalendarEventPayload: Codable, Sendable, Equatable {
     }
 }
 
-public struct OCalendarEventsPayload: Codable, Sendable, Equatable {
-    public var events: [OCalendarEventPayload]
+public struct AurotroneCalendarEventsPayload: Codable, Sendable, Equatable {
+    public var events: [AurotroneCalendarEventPayload]
 
-    public init(events: [OCalendarEventPayload]) {
+    public init(events: [AurotroneCalendarEventPayload]) {
         self.events = events
     }
 }
 
-public struct OCalendarAddPayload: Codable, Sendable, Equatable {
-    public var event: OCalendarEventPayload
+public struct AurotroneCalendarAddPayload: Codable, Sendable, Equatable {
+    public var event: AurotroneCalendarEventPayload
 
-    public init(event: OCalendarEventPayload) {
+    public init(event: AurotroneCalendarEventPayload) {
         self.event = event
     }
 }

@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createGatewayCredentialPlan } from "../gateway/credential-planner.js";
 import { GATEWAY_AUTH_SURFACE_PATHS } from "../gateway/secret-input-paths.js";
 import type { SecretDefaults } from "./runtime-shared.js";
@@ -21,7 +21,7 @@ function unconfiguredGatewayAuthSurface(): GatewayAuthSurfaceState {
 }
 
 export function evaluateGatewayAuthSurfaceStates(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   defaults?: SecretDefaults;
 }): GatewayAuthSurfaceStateMap {

@@ -1,6 +1,6 @@
 import { GATEWAY_OWNER_PROFILE_ID } from "../../../packages/gateway-protocol/src/schema/user-profile-constants.js";
 import { sessionCreatorProfileId } from "../../config/sessions/session-entry-provenance.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   resolveCronJobEffectiveAgentId,
   tryResolveCronJobEffectiveAgentId,
@@ -40,9 +40,9 @@ import {
 } from "../cron-creator-authority-grant.js";
 import type { CronCreatorAuthorityGrant } from "../cron-creator-authority-grant.types.js";
 import {
-  isOIdTunnelPrincipalCurrent,
-  type OIdTunnelPrincipal,
-} from "../o-id/tunnel-principal.js";
+  isAurotroneIdTunnelPrincipalCurrent,
+  type AurotroneIdTunnelPrincipal,
+} from "../aurotrone-id/tunnel-principal.js";
 import { readGatewayRequestAdmission } from "../operator-admission.js";
 import {
   assertHumanCronJobAccess,
@@ -55,7 +55,7 @@ import type { GatewayClient, GatewayRequestHandlerOptions } from "./types.js";
 
 export function assertCronModelJobAllowed(
   client: GatewayClient | null,
-  config: OConfig,
+  config: AurotroneConfig,
   job: Pick<CronJobCreate, "payload" | "schedule">,
   patch?: CronJobPatch,
 ): void {
@@ -145,7 +145,7 @@ export function resolveCronMutationCommitGuard(
   options?: {
     assertCurrent?: () => void;
     modelJobPolicy?: {
-      config: OConfig;
+      config: AurotroneConfig;
       jobId: string;
       patch?: CronJobPatch;
       applied?: CronJobPatch;
@@ -228,7 +228,7 @@ export type CronCallerScope = {
   kind: "agentTool";
   creatorProfileId?: string;
   personalProfileId?: string;
-  personalOwner?: OIdTunnelPrincipal["authority"];
+  personalOwner?: AurotroneIdTunnelPrincipal["authority"];
   personalRunsAllowed?: true;
   personalEditsOnly?: true;
   agentId: string;
@@ -311,9 +311,9 @@ export function readCronCallerScope(
           personalProfileId: grantProvenance.personalProfileId,
           ...(grantProvenance.personalProfileId === GATEWAY_OWNER_PROFILE_ID &&
           operator?.canonicalIdentity?.profileId === GATEWAY_OWNER_PROFILE_ID &&
-          operator.oIdPrincipal?.kind === "owner" &&
-          isOIdTunnelPrincipalCurrent(operator.oIdPrincipal)
-            ? { personalOwner: operator.oIdPrincipal.authority }
+          operator.aurotroneIdPrincipal?.kind === "owner" &&
+          isAurotroneIdTunnelPrincipalCurrent(operator.aurotroneIdPrincipal)
+            ? { personalOwner: operator.aurotroneIdPrincipal.authority }
             : {}),
           ...(operatorScopeSatisfied("operator.write", readGatewayRequestAdmission(client).scopes)
             ? { personalRunsAllowed: true as const }

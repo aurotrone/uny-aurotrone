@@ -11,7 +11,7 @@ import {
 import { resolveSessionStorePathCore } from "../config/sessions.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
 import type { InternalSessionEntry } from "../config/sessions/types.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import { withStateDirEnv } from "../test-helpers/state-dir-env.js";
 import {
   WorkerDispatchTargetChangedError,
@@ -89,7 +89,7 @@ test("skips registry reads without a worktree binding and observes a newly attac
     const target = {
       agentId: fixture.identity.agentId,
       sessionKey: fixture.identity.sessionKey,
-      storePath: resolveOAgentSqlitePath({ agentId: "main" }),
+      storePath: resolveAurotroneAgentSqlitePath({ agentId: "main" }),
     };
     for (const entry of [undefined, {}]) {
       if (entry) {
@@ -204,7 +204,7 @@ test.each([
       target: {
         agentId: fixture.identity.agentId,
         sessionKey: fixture.identity.sessionKey,
-        storePath: resolveOAgentSqlitePath({ agentId: "main" }),
+        storePath: resolveAurotroneAgentSqlitePath({ agentId: "main" }),
         worktreeId: original.id,
       },
     });

@@ -1,5 +1,5 @@
 import { resolveGatewayPublicOrigin } from "../config/gateway-public-origin.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { ResolvedGatewayAuth } from "./auth-resolve.js";
 import { normalizeControlUiBasePath } from "./control-ui-shared.js";
 import {
@@ -8,7 +8,7 @@ import {
 } from "./tailscale-published-origin.js";
 
 export function resolveControlUiIdentity(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   auth: ResolvedGatewayAuth,
 ): { url?: string; signal?: AbortSignal } | undefined {
   if (cfg.gateway?.controlUi?.enabled === false) {

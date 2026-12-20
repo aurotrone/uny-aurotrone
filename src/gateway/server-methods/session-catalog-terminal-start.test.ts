@@ -155,7 +155,7 @@ describe("sessions.catalog.startTerminal", () => {
   });
 
   it("rechecks local cwd after the provider plan resolves", async () => {
-    const cwd = await fs.mkdtemp(path.join(os.tmpdir(), "o-catalog-start-"));
+    const cwd = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-catalog-start-"));
     const { promise: planGate, resolve: releasePlan } = createDeferred();
     const startTerminalSession = vi.fn(async () => {
       await planGate;

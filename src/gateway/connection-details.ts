@@ -5,7 +5,7 @@ import { normalizeTlsFingerprint } from "../../packages/gateway-client/src/clien
 import { gatewayOriginScope } from "../../packages/gateway-client/src/gateway-origin-scope.js";
 import { resolveConfigPath, resolveGatewayPort } from "../config/paths.js";
 import type { GatewayRemoteConfig } from "../config/types.gateway.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { isLoopbackHost, isSecureWebSocketUrl } from "./net.js";
 
 export type GatewaySshRoute = {
@@ -16,7 +16,7 @@ export type GatewaySshRoute = {
 };
 
 export function resolveGatewaySshRemotePort(
-  config: OConfig,
+  config: AurotroneConfig,
   gatewayUrl = config.gateway?.remote?.url,
 ): number {
   if (config.gateway?.remote?.remotePort !== undefined) {
@@ -24,7 +24,7 @@ export function resolveGatewaySshRemotePort(
   }
   const url = gatewayUrl?.trim();
   if (url && URL.canParse(url)) {
-    const port = new URL(url.replace(/^wss?:/iu, "o-ssh:")).port;
+    const port = new URL(url.replace(/^wss?:/iu, "aurotrone-ssh:")).port;
     if (port) {
       return Number(port);
     }
@@ -33,7 +33,7 @@ export function resolveGatewaySshRemotePort(
 }
 
 export function preserveGatewaySshRemotePort(
-  config: OConfig,
+  config: AurotroneConfig,
   nextUrl: string | undefined,
   previousUrl = config.gateway?.remote?.url,
 ): Pick<GatewayRemoteConfig, "remotePort"> {
@@ -46,7 +46,7 @@ export function preserveGatewaySshRemotePort(
 }
 
 export function resolveGatewayDeviceAuthRoute(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   url: string;
   remote: boolean;
   configuredRemote?: boolean;
@@ -131,7 +131,7 @@ export const GATEWAY_PAIRING_APPROVAL_HINT =
 
 export function buildGatewayConnectionDetailsWithResolvers(
   options: {
-    config?: OConfig;
+    config?: AurotroneConfig;
     url?: string;
     configPath?: string;
     urlSource?: "cli" | "env";
@@ -140,9 +140,9 @@ export function buildGatewayConnectionDetailsWithResolvers(
     serviceTargetUrl?: string;
   } = {},
   resolvers: {
-    getRuntimeConfig?: () => OConfig;
+    getRuntimeConfig?: () => AurotroneConfig;
     resolveConfigPath?: (env: NodeJS.ProcessEnv) => string;
-    resolveGatewayPort?: (cfg?: OConfig, env?: NodeJS.ProcessEnv) => number;
+    resolveGatewayPort?: (cfg?: AurotroneConfig, env?: NodeJS.ProcessEnv) => number;
   } = {},
 ): GatewayConnectionDetails {
   const config = options.config ?? resolvers.getRuntimeConfig?.() ?? {};
@@ -208,7 +208,7 @@ export function buildGatewayConnectionDetailsWithResolvers(
           ? undefined
           : "Break-glass (trusted private networks only): set AUROTRONE_ALLOW_INSECURE_PRIVATE_WS=1",
         "Doctor: aurotrone doctor --fix",
-        "Docs: https://docs.o.ai/gateway/remote",
+        "Docs: https://docs.aurotrone.ai/gateway/remote",
       ].join("\n"),
     );
   }

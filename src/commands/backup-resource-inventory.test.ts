@@ -42,7 +42,7 @@ it.each(["plan", "inventory"] as const)(
       expect(policy.isIncluded(parent)).toBe(false);
       expect(policy.isIncluded(protectedPath)).toBe(true);
 
-      await fs.writeFile(marker, "o-private-update-capture-v1\n");
+      await fs.writeFile(marker, "aurotrone-private-update-capture-v1\n");
       expect(policy.isTraversable(parent)).toBe(false);
       expect(policy.isIncluded(protectedPath)).toBe(false);
       await fs.writeFile(marker, "incomplete");

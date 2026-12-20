@@ -27,7 +27,7 @@ function linkDependencies(root: string) {
 }
 
 function makeFixture(name: string, config?: unknown) {
-  const root = fs.realpathSync(createTempDir(`o-oxlint-${name}-`));
+  const root = fs.realpathSync(createTempDir(`aurotrone-oxlint-${name}-`));
   const write = (file: string, content: string) => writeFixture(root, file, content);
   const copy = (file: string) => write(file, fs.readFileSync(file, "utf8"));
   const json = (file: string, value: unknown) => write(file, JSON.stringify(value));
@@ -79,7 +79,7 @@ function runLint(
 function runFocused(root: string, files: string[], env: NodeJS.ProcessEnv) {
   return runTool(
     root,
-    [oxlintRunner, "--o-focused-config", "--threads=1", "--format=json", ...files],
+    [oxlintRunner, "--aurotrone-focused-config", "--threads=1", "--format=json", ...files],
     {
       env: { ...process.env, ...env },
     },
@@ -101,7 +101,7 @@ const sourceProjectOwners = [
 ];
 const sourceAugmentations = [
   "src/agents/sessions/keybindings.ts",
-  "src/cli/program/o-command.ts",
+  "src/cli/program/aurotrone-command.ts",
   "src/agents/bash-tools.exec.resolve-env-hook.test.ts",
   "src/plugin-sdk/channel-inbound.test.ts",
   "src/infra/host-env-security-policy.d.ts",
@@ -519,7 +519,7 @@ describe("oxlint config", () => {
     for (const config of invalidConfigs) {
       write(".oxlintrc.json", config);
       for (const github of [false, true]) {
-        const result = runTool(root, [oxlintRunner, "--o-focused-config", "fixture.ts"], {
+        const result = runTool(root, [oxlintRunner, "--aurotrone-focused-config", "fixture.ts"], {
           env: {
             ...process.env,
             CI: github ? "true" : "false",

@@ -1,4 +1,4 @@
-use crate::cli::OCli;
+use crate::cli::AurotroneCli;
 use serde::Deserialize;
 use std::collections::HashSet;
 
@@ -78,7 +78,7 @@ struct DevicePairingList {
     pending: Vec<DevicePendingRequest>,
 }
 
-pub fn fetch(cli: &OCli) -> Result<Vec<PendingApproval>, String> {
+pub fn fetch(cli: &AurotroneCli) -> Result<Vec<PendingApproval>, String> {
     let nodes = cli
         .json::<Vec<NodePendingRequest>, _, _>(["nodes", "pending", "--json"])
         .map_err(|error| error.to_string())?;

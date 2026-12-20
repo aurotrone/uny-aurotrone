@@ -24,7 +24,7 @@ vi.mock("node:os", async (importOriginal) => ({
 }));
 
 const { stores, databasePath, open } = useSqliteWorkerStoreFixture(
-  "o-sqlite-worker-open-refusal-",
+  "aurotrone-sqlite-worker-open-refusal-",
 );
 
 const { explicitSqliteCloseReleasesNativeResources } = await initializeSqliteRuntimeCapabilities();

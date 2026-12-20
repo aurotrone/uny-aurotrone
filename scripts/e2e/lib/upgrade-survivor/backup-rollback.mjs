@@ -206,7 +206,7 @@ function runtimeIdentity(packageRoot, entry) {
     packageRoot,
     entry,
     version: manifest.version,
-    schemaVersions: manifest.o.schemaVersions,
+    schemaVersions: manifest.aurotrone.schemaVersions,
     manifestSha256: hashFile(path.join(packageRoot, "package.json")),
     entrySha256: hashFile(entry),
   };
@@ -496,7 +496,7 @@ function verify(resultFile, candidateSchemaFile) {
     );
     assert.equal(
       preflight.schema,
-      "o.agent-schema-preflight.v1",
+      "aurotrone.agent-schema-preflight.v1",
       "invalid baseline preflight result",
     );
     assert.equal(preflight.agentId, database.agentId, "baseline preflight owner changed");

@@ -1,7 +1,7 @@
 import {
   presentationToInteractiveControlsReply,
   renderPresentationForDelivery,
-} from "o/plugin-sdk/interactive-runtime";
+} from "aurotrone/plugin-sdk/interactive-runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const sendMessageSlackMock = vi.hoisted(() => vi.fn());

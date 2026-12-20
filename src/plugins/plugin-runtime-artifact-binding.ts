@@ -1,9 +1,9 @@
 import path from "node:path";
-import { resolveOPackageRootSync } from "../infra/o-root.js";
+import { resolveAurotronePackageRootSync } from "../infra/aurotrone-root.js";
 import { isPathInside } from "../infra/path-guards.js";
 import { isPluginInPackageBundledRoots } from "./bundled-dir.js";
 import type { PluginRuntimeRecovery } from "./loader-types.js";
-import type { OPackageManifest } from "./manifest.js";
+import type { AurotronePackageManifest } from "./manifest.js";
 import { pluginCacheRealpathSync } from "./plugin-cache-files.js";
 import { getPluginInstance } from "./plugin-instance-scope.js";
 import {
@@ -13,7 +13,7 @@ import {
 } from "./plugin-runtime-artifact-selection.js";
 import type { PluginRecord } from "./registry-types.js";
 
-const RUNTIME_ARTIFACT_SELECTION = Symbol.for("o.pluginRuntimeArtifactSelection");
+const RUNTIME_ARTIFACT_SELECTION = Symbol.for("aurotrone.pluginRuntimeArtifactSelection");
 type RuntimeArtifactSelection = {
   sourcePreferred: boolean;
   sourceExternal: boolean;
@@ -30,7 +30,7 @@ type ArtifactBoundRecord = PluginRecord & {
 type RuntimeArtifactSelectionInput = {
   sourcePreferred?: boolean;
   setupSource?: string;
-  packageManifest?: OPackageManifest;
+  packageManifest?: AurotronePackageManifest;
   preferBuiltPluginArtifacts?: boolean;
   rootDir?: string;
   source?: string;
@@ -49,7 +49,7 @@ function isCanonicalDistribution(
   ) {
     return false;
   }
-  const resolvedPackageRoot = resolveOPackageRootSync({ moduleUrl: import.meta.url });
+  const resolvedPackageRoot = resolveAurotronePackageRootSync({ moduleUrl: import.meta.url });
   const packageRoot = resolvedPackageRoot && pluginCacheRealpathSync(resolvedPackageRoot, true);
   const expectedCompiledRoot = packageRoot && path.join(packageRoot, "dist", "extensions");
   const compiledRoot = expectedCompiledRoot && pluginCacheRealpathSync(expectedCompiledRoot, true);
@@ -124,7 +124,7 @@ export function hasHostDistributedToolEntry(record: PluginRecord): boolean {
   }
   const rootDir = pluginCacheRealpathSync(entry.rootDir, true);
   const source = pluginCacheRealpathSync(entry.source, true);
-  const packageRoot = resolveOPackageRootSync({ moduleUrl: import.meta.url });
+  const packageRoot = resolveAurotronePackageRootSync({ moduleUrl: import.meta.url });
   return Boolean(
     rootDir &&
     source &&

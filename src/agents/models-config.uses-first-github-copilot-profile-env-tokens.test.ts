@@ -85,7 +85,7 @@ it("keeps a non-empty existing models.json baseUrl when merge mode regenerates t
   const existing = { providers: { kilocode: { ...provider, baseUrl } } };
   const plan = await planModelsJsonForTest({
     cfg: { models: { providers: { kilocode: provider } } },
-    agentDir: "/tmp/o-agent",
+    agentDir: "/tmp/aurotrone-agent",
     env: {},
     existingRaw: `${JSON.stringify(existing, null, 2)}\n`,
     existingParsed: existing,

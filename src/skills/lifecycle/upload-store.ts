@@ -13,9 +13,9 @@ import { sha256Hex } from "../../infra/crypto-digest.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import type { SqliteWorkerStore } from "../../infra/sqlite-worker-contract.js";
 import { createSqliteWorkerWriteAdmission } from "../../infra/sqlite-worker-store.js";
-import { resolvePreferredOTmpDir } from "../../infra/tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../../infra/tmp-aurotrone-dir.js";
 import { KeyedAsyncQueue } from "../../plugin-sdk/keyed-async-queue.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import { validateRequestedSkillSlug } from "./install-paths.js";
 import { SkillUploadRequestError } from "./upload-store-error.js";
 import type { SkillUploadMetadataRow } from "./upload-store.sqlite.js";
@@ -138,12 +138,12 @@ function toSkillUploadRecord(row: SkillUploadMetadataRow, archivePath: string) {
 export const defaultSkillUploadStore = {
   async begin(params: SkillsUploadBeginParams, assertCommitAllowed?: () => void) {
     const request = { ...params };
-    const context = captureOStateWorkerContext();
+    const context = captureAurotroneStateWorkerContext();
     const root = context.admission.databasePath;
     return await uploads.enqueue(`${root}:begin`, async () => {
-      const { runOStateWorkerOperation } =
-        await import("../../state/o-state-worker-store.js");
-      return runOStateWorkerOperation(
+      const { runAurotroneStateWorkerOperation } =
+        await import("../../state/aurotrone-state-worker-store.js");
+      return runAurotroneStateWorkerOperation(
         context,
         async (scope) => {
           await cleanupExpiredUploads(scope, root);
@@ -178,11 +178,11 @@ export const defaultSkillUploadStore = {
     const uploadId = validateUploadId(params.uploadId);
     const offset = validateOffset(params.offset);
     const decoded = decodeBase64Chunk(params.dataBase64);
-    const context = captureOStateWorkerContext();
+    const context = captureAurotroneStateWorkerContext();
     const root = context.admission.databasePath;
-    const { runOStateWorkerOperation } =
-      await import("../../state/o-state-worker-store.js");
-    return runOStateWorkerOperation(
+    const { runAurotroneStateWorkerOperation } =
+      await import("../../state/aurotrone-state-worker-store.js");
+    return runAurotroneStateWorkerOperation(
       context,
       async (scope) => {
         await cleanupExpiredUploads(scope, root, uploadId);
@@ -200,13 +200,13 @@ export const defaultSkillUploadStore = {
   async commit(params: SkillsUploadCommitParams, assertCommitAllowed?: () => void) {
     const uploadId = validateUploadId(params.uploadId);
     const requestedSha = normalizeSkillUploadSha256(params.sha256);
-    const context = captureOStateWorkerContext();
+    const context = captureAurotroneStateWorkerContext();
     return await uploads.enqueue(
       `${context.admission.databasePath}:upload:${uploadId}`,
       async () => {
-        const { runOStateWorkerOperation } =
-          await import("../../state/o-state-worker-store.js");
-        const result = await runOStateWorkerOperation(
+        const { runAurotroneStateWorkerOperation } =
+          await import("../../state/aurotrone-state-worker-store.js");
+        const result = await runAurotroneStateWorkerOperation(
           context,
           (scope) =>
             scope.execute({
@@ -226,14 +226,14 @@ export const defaultSkillUploadStore = {
     action: (record: SkillUploadRecord, controls: { remove: () => Promise<void> }) => Promise<T>,
   ): Promise<T> {
     const uploadId = validateUploadId(uploadIdRaw);
-    const context = captureOStateWorkerContext();
+    const context = captureAurotroneStateWorkerContext();
     return uploads.enqueue(`${context.admission.databasePath}:upload:${uploadId}`, async () => {
-      const { runOStateWorkerOperation } =
-        await import("../../state/o-state-worker-store.js");
+      const { runAurotroneStateWorkerOperation } =
+        await import("../../state/aurotrone-state-worker-store.js");
       const { withSkillUploadInstallOwner } = await import("./upload-store-install-owner.js");
       const owner = randomUUID();
       return withSkillUploadInstallOwner(context, { uploadId, owner }, (claimStarted) =>
-        runOStateWorkerOperation(context, async (scope) => {
+        runAurotroneStateWorkerOperation(context, async (scope) => {
           claimStarted();
           const row = await scope.execute({
             type: "skillUploads.claim",
@@ -272,8 +272,8 @@ export const defaultSkillUploadStore = {
           try {
             return await withTempWorkspace(
               {
-                rootDir: resolvePreferredOTmpDir(),
-                prefix: "o-skill-upload-",
+                rootDir: resolvePreferredAurotroneTmpDir(),
+                prefix: "aurotrone-skill-upload-",
               },
               async (tmp) => {
                 const archivePath = path.join(tmp.dir, "archive.zip");
@@ -315,7 +315,7 @@ export const defaultSkillUploadStore = {
 };
 
 function uploadWriteAdmission(
-  context: ReturnType<typeof captureOStateWorkerContext>,
+  context: ReturnType<typeof captureAurotroneStateWorkerContext>,
   assertCommitAllowed?: () => void,
 ) {
   const assertCurrent = () => {

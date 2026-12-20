@@ -21,7 +21,7 @@ export {
 export { parseNonNegativeByteSize } from "../config/byte-size.js";
 export { resolveRuntimeConfigCacheKey } from "../config/config.js";
 export { getRuntimeConfig } from "./runtime-config-legacy.js";
-export type { OConfig } from "../config/config.js";
+export type { AurotroneConfig } from "../config/config.js";
 export { resolveStateDir } from "../config/paths.js";
 export { resolveCanonicalMainSessionKey } from "../config/sessions/main-session-key.js";
 export { resolveSessionTranscriptsDirForAgent } from "../config/sessions/paths.js";

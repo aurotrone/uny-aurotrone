@@ -1,20 +1,20 @@
 import Foundation
 
 enum ChatSessionSharedFacts {
-    static func decodeRows(from decoder: Decoder) throws -> [OChatSessionEntry] {
+    static func decodeRows(from decoder: Decoder) throws -> [AurotroneChatSessionEntry] {
         let page = try decoder.container(keyedBy: Key.self)
         let facts = try page.decodeIfPresent([Fact].self, forKey: Key("sharedFacts")) ?? []
         guard !facts.isEmpty else {
-            return try page.decode([OChatSessionEntry].self, forKey: Key("sessions"))
+            return try page.decode([AurotroneChatSessionEntry].self, forKey: Key("sessions"))
         }
         var rows = try page.nestedUnkeyedContainer(forKey: Key("sessions"))
-        var entries: [OChatSessionEntry] = []
+        var entries: [AurotroneChatSessionEntry] = []
         while !rows.isAtEnd {
             let rowDecoder = try rows.superDecoder()
             let row = try rowDecoder.container(keyedBy: Key.self)
             let references = try row.decodeIfPresent([Int].self, forKey: Key("sharedFacts")) ?? []
             guard !references.isEmpty else {
-                try entries.append(OChatSessionEntry(from: rowDecoder))
+                try entries.append(AurotroneChatSessionEntry(from: rowDecoder))
                 continue
             }
             var sources: [String: KeyedDecodingContainer<Key>] = [:]
@@ -28,14 +28,14 @@ enum ChatSessionSharedFacts {
                     sources[key.stringValue] = fact.container
                 }
             }
-            var entry: OChatSessionEntry
+            var entry: AurotroneChatSessionEntry
             if sources.isEmpty {
-                entry = try OChatSessionEntry(from: rowDecoder)
+                entry = try AurotroneChatSessionEntry(from: rowDecoder)
             } else {
                 for key in row.allKeys {
                     sources[key.stringValue] = row
                 }
-                entry = try OChatSessionEntry(from: RowDecoder(base: rowDecoder, sources: sources))
+                entry = try AurotroneChatSessionEntry(from: RowDecoder(base: rowDecoder, sources: sources))
             }
             for index in references {
                 for (key, apply) in facts[index].mutations where !row.contains(Key(key)) {
@@ -68,13 +68,13 @@ enum ChatSessionSharedFacts {
 
     private struct Fact: Decodable {
         let container: KeyedDecodingContainer<Key>
-        let mutations: [String: (inout OChatSessionEntry) -> Void]
+        let mutations: [String: (inout AurotroneChatSessionEntry) -> Void]
         let residualKeys: [Key]
 
         init(from decoder: Decoder) throws {
             let container = try decoder.container(keyedBy: Key.self)
-            var mutations: [String: (inout OChatSessionEntry) -> Void] = [:]
-            func add<T: Decodable>(_ name: String, _ path: WritableKeyPath<OChatSessionEntry, T?>) throws {
+            var mutations: [String: (inout AurotroneChatSessionEntry) -> Void] = [:]
+            func add<T: Decodable>(_ name: String, _ path: WritableKeyPath<AurotroneChatSessionEntry, T?>) throws {
                 let key = Key(name)
                 guard container.contains(key) else { return }
                 let value = try container.decodeNil(forKey: key) ? nil : container.decode(T.self, forKey: key)

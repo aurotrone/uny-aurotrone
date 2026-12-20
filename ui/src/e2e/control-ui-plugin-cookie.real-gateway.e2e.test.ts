@@ -10,7 +10,7 @@ import { deviceAuthTokenForWire } from "../../../src/infra/device-pairing-token-
 import { ensureDeviceToken, revokeDeviceToken } from "../../../src/infra/device-pairing-tokens.js";
 import { requestDevicePairing } from "../../../src/infra/device-pairing.js";
 import { ensureCanonicalUserProfileForEmail } from "../../../src/state/user-profile-writes.js";
-import { createOTestState } from "../../../src/test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../../src/test-utils/aurotrone-test-state.js";
 import { getFreePort } from "../../../src/test-utils/ports.js";
 import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.js";
 
@@ -28,7 +28,7 @@ const suite = createControlUiE2eSuite({
   startServerBeforeBrowser: true,
   setupTimeoutMs: 180_000,
   async startServer() {
-    const state = await createOTestState({
+    const state = await createAurotroneTestState({
       label: "personal-plugin-cookie",
       layout: "home",
       env: {
@@ -66,7 +66,7 @@ const suite = createControlUiE2eSuite({
         }),
       );
       await writeFile(
-        path.join(root, "o.plugin.json"),
+        path.join(root, "aurotrone.plugin.json"),
         JSON.stringify({
           id: pluginId,
           name: "Personal cookie proof",
@@ -120,7 +120,7 @@ const suite = createControlUiE2eSuite({
         publicKey: "synthetic-cookie-browser-key",
         role: "operator",
         scopes,
-        clientId: "o-control-ui",
+        clientId: "aurotrone-control-ui",
         clientMode: "webchat",
       });
       const approved = await approveDevicePairing(requested.request.requestId, {
@@ -217,7 +217,7 @@ suite.define(() => {
         "x-forwarded-for": "192.0.2.10",
         "x-forwarded-proto": "http",
         "x-forwarded-user": user,
-        "x-o-scopes": "",
+        "x-aurotrone-scopes": "",
       });
       await page.setExtraHTTPHeaders(proxyHeaders(users[1]!));
       const switched = await uncachedAsset();

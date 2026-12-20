@@ -7,10 +7,10 @@ plugins {
   alias(libs.plugins.kotlin.serialization)
 }
 
-val AurotroneAndroidVersionDefaults = rootProject.extra["AurotroneAndroidVersionDefaults"] as Provider<Properties>
+val openAuroAndroidVersionDefaults = rootProject.extra["openAuroAndroidVersionDefaults"] as Provider<Properties>
 
 fun requireAurotroneAndroidVersionProperty(name: String): String =
-  (providers.gradleProperty(name).orNull ?: AurotroneAndroidVersionDefaults.get().getProperty(name))?.trim()?.takeIf { it.isNotEmpty() }
+  (providers.gradleProperty(name).orNull ?: openAuroAndroidVersionDefaults.get().getProperty(name))?.trim()?.takeIf { it.isNotEmpty() }
     ?: error("Missing $name from Android runtime version metadata.")
 
 fun parseAurotroneAndroidVersionCode(
@@ -24,25 +24,25 @@ fun parseAurotroneAndroidVersionCode(
   return code
 }
 
-val AurotroneAndroidPhoneVersionCode =
+val openAuroAndroidPhoneVersionCode =
   parseAurotroneAndroidVersionCode("AUROTRONE_ANDROID_VERSION_CODE", requireAurotroneAndroidVersionProperty("AUROTRONE_ANDROID_VERSION_CODE"))
 val explicitAurotroneAndroidWearVersionCode =
   providers.gradleProperty("AUROTRONE_ANDROID_WEAR_VERSION_CODE").orNull
     ?: if (!providers.gradleProperty("AUROTRONE_ANDROID_VERSION_CODE").isPresent) {
-      AurotroneAndroidVersionDefaults.get().getProperty("AUROTRONE_ANDROID_WEAR_VERSION_CODE")
+      openAuroAndroidVersionDefaults.get().getProperty("AUROTRONE_ANDROID_WEAR_VERSION_CODE")
     } else {
       null
     }
-val AurotroneAndroidWearVersionCode =
+val openAuroAndroidWearVersionCode =
   if (explicitAurotroneAndroidWearVersionCode != null) {
     parseAurotroneAndroidVersionCode("AUROTRONE_ANDROID_WEAR_VERSION_CODE", explicitAurotroneAndroidWearVersionCode)
   } else {
-    check(AurotroneAndroidPhoneVersionCode % 100 in 1..49) {
+    check(openAuroAndroidPhoneVersionCode % 100 in 1..49) {
       "Android local build number must be 01 through 49; Wear reserves 51 through 99."
     }
-    parseAurotroneAndroidVersionCode("AUROTRONE_ANDROID_WEAR_VERSION_CODE", (AurotroneAndroidPhoneVersionCode + 50).toString())
+    parseAurotroneAndroidVersionCode("AUROTRONE_ANDROID_WEAR_VERSION_CODE", (openAuroAndroidPhoneVersionCode + 50).toString())
   }
-check(AurotroneAndroidWearVersionCode > AurotroneAndroidPhoneVersionCode) {
+check(openAuroAndroidWearVersionCode > openAuroAndroidPhoneVersionCode) {
   "Wear versionCode must be greater than the phone versionCode."
 }
 
@@ -70,7 +70,7 @@ android {
     minSdk = 31
     targetSdk = 36
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-    versionCode = AurotroneAndroidWearVersionCode
+    versionCode = openAuroAndroidWearVersionCode
     versionName = requireAurotroneAndroidVersionProperty("AUROTRONE_ANDROID_VERSION_NAME")
   }
 

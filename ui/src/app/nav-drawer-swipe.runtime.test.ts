@@ -2,7 +2,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { NavDrawerSwipeOwner } from "./nav-drawer-swipe.runtime.ts";
 
-const previousLayers = document.AurotroneModalLayers;
+const previousLayers = document.openAuroModalLayers;
 let owner: NavDrawerSwipeOwner | undefined;
 let host: HTMLElement | undefined;
 afterEach(() => {
@@ -10,13 +10,13 @@ afterEach(() => {
   vi.unstubAllGlobals();
   owner?.disconnect();
   host?.remove();
-  document.AurotroneModalLayers = previousLayers;
+  document.openAuroModalLayers = previousLayers;
 });
 
 function setupSwipe(target = "p", connecting = false) {
   vi.stubGlobal("matchMedia", () => ({ matches: true }));
   vi.stubGlobal("innerWidth", 390);
-  document.AurotroneModalLayers = new Set();
+  document.openAuroModalLayers = new Set();
   const element = document.createElement("div");
   host = element;
   element.innerHTML =
@@ -48,7 +48,7 @@ function setupSwipe(target = "p", connecting = false) {
     element.querySelector(target)!.dispatchEvent(event);
     return event;
   };
-  return { touch, open, layers: document.AurotroneModalLayers };
+  return { touch, open, layers: document.openAuroModalLayers };
 }
 
 it.each([

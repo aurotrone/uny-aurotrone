@@ -5,7 +5,7 @@ import {
 } from "@aurotrone/normalization-core/string-coerce";
 import { normalizeUniqueTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
 import { ErrorCodes, errorShape } from "../../../packages/gateway-protocol/src/index.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { ChannelApprovalKind } from "../../infra/approval-types.js";
 import type { ExecApprovalManager, ExecApprovalRecord } from "../exec-approval-manager.js";
 import {
@@ -53,7 +53,7 @@ export type ApprovalRecordLookupResult<TPayload> =
   | { ok: false; response: PendingApprovalLookupError };
 
 type ApprovalSessionAccessParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   client: GatewayClient | null;
   sessionKey?: string | null;
   agentId?: string | null;
@@ -67,8 +67,8 @@ type ApprovalSessionAccessParams = {
 
 export function approvalReaderSessionPolicy(
   client: GatewayClient | null,
-  getCfg: () => OConfig,
-): { getCfg?: () => OConfig } {
+  getCfg: () => AurotroneConfig,
+): { getCfg?: () => AurotroneConfig } {
   return client?.authenticatedUserProfile || operatorSessionCap(client, getCfg()) === "invited"
     ? { getCfg }
     : {};
@@ -152,7 +152,7 @@ export function canAccessInvitedApprovalSession(params: ApprovalSessionAccessPar
 }
 
 export function prepareProjectedApprovalSessionAccess(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   client: GatewayClient | null;
   projection?: SessionRowProjection;
 }): Parameters<typeof canAccessApprovalSession>[0]["prepared"] {
@@ -182,8 +182,8 @@ type ApprovalSessionSource = {
 
 export async function prepareApprovalSessionAccess(params: {
   client: GatewayClient | null;
-  cfg?: OConfig;
-  getCfg?: () => OConfig;
+  cfg?: AurotroneConfig;
+  getCfg?: () => AurotroneConfig;
   sources: readonly ApprovalSessionSource[];
 }) {
   const reads = new Map<string, SessionFactsRead<PreparedSessionMutationFacts>>();
@@ -274,7 +274,7 @@ export function bindApprovalReviewerDeviceIds<TPayload>(params: {
 export function isApprovalRecordVisibleToClient<TPayload>(params: {
   record: ExecApprovalRecord<TPayload>;
   client: GatewayClient | null;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   prepared?: Parameters<typeof canAccessApprovalSession>[0]["prepared"];
   sessionAccess?: Awaited<ReturnType<typeof prepareApprovalSessionAccess>>;
   resolving?: boolean;
@@ -339,9 +339,9 @@ export async function listVisiblePendingApprovalRequests<TPayload>(params: {
   manager: ExecApprovalManager<TPayload>;
   authority?: ApprovalRequestAuthority;
   client?: GatewayClient | null;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   approvalKind?: ChannelApprovalKind;
-  getCfg?: () => OConfig;
+  getCfg?: () => AurotroneConfig;
 }): Promise<
   Array<{
     approvalKind?: ChannelApprovalKind;
@@ -399,8 +399,8 @@ async function resolveApprovalRecordForState<TPayload>(
     authority?: ApprovalRequestAuthority;
     inputId: string;
     client?: GatewayClient | null;
-    cfg?: OConfig;
-    getCfg?: () => OConfig;
+    cfg?: AurotroneConfig;
+    getCfg?: () => AurotroneConfig;
     exposeAmbiguousPrefixError?: boolean;
     recordFilter?: (record: ExecApprovalRecord<TPayload>) => boolean | Promise<boolean>;
     resolving?: boolean;

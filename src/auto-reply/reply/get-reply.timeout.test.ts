@@ -6,9 +6,9 @@ import {
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import type { GetReplyOptions } from "../get-reply-options.types.js";
 import { withFullRuntimeReplyConfig } from "./get-reply-fast-path.js";
 import { getReplyFromConfig } from "./get-reply.js";
@@ -19,7 +19,7 @@ vi.mock("../../agents/embedded-agent.js", async (importOriginal) => ({
   runEmbeddedAgent: vi.fn(async () => ({ payloads: [{ text: "Done" }], meta: { durationMs: 1 } })),
 }));
 
-let state: OTestState | undefined;
+let state: AurotroneTestState | undefined;
 afterEach(async () => {
   await state?.cleanup();
   clearRuntimeConfigSnapshot();
@@ -30,7 +30,7 @@ async function runReply(
   ctx: Parameters<typeof finalizeInboundContext>[0],
   options?: GetReplyOptions,
 ) {
-  state = await createOTestState({
+  state = await createAurotroneTestState({
     label: "reply-runtime",
     env: { AUROTRONE_TEST_FAST: "0" },
   });

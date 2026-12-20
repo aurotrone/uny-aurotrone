@@ -22,7 +22,7 @@ export const PUBLICATION_LIMITS = Object.freeze({
   outputBytes: 256 * 1024,
 });
 export const FRV_WORKFLOW = ".github/workflows/full-release-validation.yml";
-export const PUBLICATION_WORKFLOW = ".github/workflows/o-release-publish.yml";
+export const PUBLICATION_WORKFLOW = ".github/workflows/aurotrone-release-publish.yml";
 export const PUBLICATION_DIAGNOSTIC = "release-postpublish-diagnostics.json";
 
 const failureCodes = [
@@ -205,7 +205,7 @@ export function parsePublicationJobs(values: unknown[], runId: string, attempt: 
 }
 
 export const PUBLICATION_CHILDREN = {
-  oNpm: { workflow: ".github/workflows/o-npm-release.yml", surface: "coreNpm" },
+  aurotroneNpm: { workflow: ".github/workflows/aurotrone-npm-release.yml", surface: "coreNpm" },
   pluginNpm: { workflow: ".github/workflows/plugin-npm-release.yml", surface: "pluginNpm" },
   pluginAuroHub: { workflow: ".github/workflows/plugin-aurohub-release.yml", surface: "auroHub" },
   pluginAuroHubBootstrap: {

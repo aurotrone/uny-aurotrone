@@ -4,8 +4,8 @@ import path from "node:path";
 import * as sqliteRuntime from "../infra/bun-sqlite-library.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { getTrackedWorkerLifecycleSnapshot } from "../infra/worker-cpu.js";
-import * as stateCache from "./o-state-db-cache.js";
-import { captureOStateReadSource } from "./o-state-read-worker.js";
+import * as stateCache from "./aurotrone-state-db-cache.js";
+import { captureAurotroneStateReadSource } from "./aurotrone-state-read-worker.js";
 
 const root = process.argv[2] ?? "";
 assert(root && process.versions.bun);
@@ -36,7 +36,7 @@ for (const location of [filename, privateLocation]) {
   );
 }
 
-const READER = "o-state-read.worker.js";
+const READER = "aurotrone-state-read.worker.js";
 const SUPERVISOR = "worker-native-lifecycle.worker.js";
 function assertLifecycle(expected: [number, number], message: string) {
   const snapshot = getTrackedWorkerLifecycleSnapshot();
@@ -60,8 +60,8 @@ function assertLifecycle(expected: [number, number], message: string) {
 }
 
 async function read(location = filename, checkFreshAdmission = false) {
-  const admission = stateCache.captureOStateDatabaseReadAdmission(filename);
-  const transport = captureOStateReadSource().createTransport({ type: "nodeHost.config" });
+  const admission = stateCache.captureAurotroneStateDatabaseReadAdmission(filename);
+  const transport = captureAurotroneStateReadSource().createTransport({ type: "nodeHost.config" });
   try {
     const outcome = await transport.startRead(
       {
@@ -85,17 +85,17 @@ try {
   await read();
   await read();
   assertLifecycle([1, 0], "successful reads reuse");
-  await stateCache.closeOStateDatabaseByPathAsync(filename);
+  await stateCache.closeAurotroneStateDatabaseByPathAsync(filename);
   assertLifecycle([1, capable ? 0 : 1], "host close joins native cleanup");
   await read();
   assertLifecycle([capable ? 1 : 2, capable ? 0 : 1], "closed reader reopens");
   await read(privateLocation);
   assertLifecycle([capable ? 1 : 2, capable ? 0 : 2], "internal close settles");
   fs.mkdirSync(path.join(root, "state"));
-  seed(path.join(root, "state", "o-quarantine.sqlite"), "PRAGMA user_version = 0");
+  seed(path.join(root, "state", "aurotrone-quarantine.sqlite"), "PRAGMA user_version = 0");
   await read(filename, true);
   assertLifecycle([capable ? 1 : 3, capable ? 0 : 3], "admission close settles");
   console.log(`Bun shared-state worker reuse and native cleanup passed (capable=${capable})`);
 } finally {
-  await stateCache.closeOStateDatabaseAsync();
+  await stateCache.closeAurotroneStateDatabaseAsync();
 }

@@ -94,13 +94,13 @@ describe("browser tool results", () => {
       await waitForSolid(() =>
         expect(view.container.querySelectorAll(".chat-tool-msg-body")).toHaveLength(2),
       );
-      expect(view.container.querySelector("o-browser-tab-card")).toBeNull();
+      expect(view.container.querySelector("aurotrone-browser-tab-card")).toBeNull();
       await waitForSolid(() =>
         expect(view.container.textContent).toContain("Inspected the requested page."),
       );
       view.update({ expanded: false });
       await waitForSolid(() =>
-        expect(view.container.querySelector("o-browser-tab-card")).toBeNull(),
+        expect(view.container.querySelector("aurotrone-browser-tab-card")).toBeNull(),
       );
     },
   );

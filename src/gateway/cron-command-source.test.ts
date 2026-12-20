@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { CronService } from "../cron/service.js";
 import type { CronJob } from "../cron/types.js";
 import {
@@ -11,13 +11,13 @@ import {
   setCanonicalUserProfileRole,
 } from "../state/user-profile-writes.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { stopWorkStartedBy } from "./chat-abort-stop-work.js";
 import { runCronCommandUnderSource } from "./cron-command-source.js";
 import {
-  setOIdTunnelPrincipalLookup,
-  type OIdTunnelPrincipal,
-} from "./o-id/tunnel-principal.js";
+  setAurotroneIdTunnelPrincipalLookup,
+  type AurotroneIdTunnelPrincipal,
+} from "./aurotrone-id/tunnel-principal.js";
 import { recoveryFixture } from "./operator-run-recovery.test-support.js";
 import { dispatchGatewayRequestInProcess } from "./server-in-process-dispatch.js";
 import { handleUsersSetRole } from "./server-methods/users-role.js";
@@ -26,7 +26,7 @@ import {
   createOperatorClient,
 } from "./server-plugin-in-process-dispatch.test-support.js";
 
-const device: OIdTunnelPrincipal = {
+const device: AurotroneIdTunnelPrincipal = {
   kind: "owner",
   peerKey: `iroh:${"de".repeat(32)}`,
   authority: { auroId: "command-auro", rootPub: "command-root", listedSeq: 1 },
@@ -34,11 +34,11 @@ const device: OIdTunnelPrincipal = {
 const silent = { debug: () => {}, info: () => {}, warn: () => {}, error: () => {} };
 
 it("refuses the next saved command when its requester now requires a sandbox", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { scenario: "minimal", prepareProfileCatalog: true },
     async ({ stateDir }) => {
       const email = "command-requester@example.test";
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         gateway: {
           auth: {
             mode: "trusted-proxy",
@@ -142,9 +142,9 @@ it("refuses the next saved command when its requester now requires a sandbox", a
 it.each(["source removal", "named-person Stop"] as const)(
   "applies %s to a real admitted Cron command",
   async (change) => {
-    await withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
       const peers = new Map([[device.peerKey, device]]);
-      const publish = () => setOIdTunnelPrincipalLookup((key) => peers.get(key));
+      const publish = () => setAurotroneIdTunnelPrincipalLookup((key) => peers.get(key));
       publish();
       const context = createContext();
       const resolveGatewayContext = () => context;
@@ -152,7 +152,7 @@ it.each(["source removal", "named-person Stop"] as const)(
       const profile = await ensureCanonicalGatewayOwnerProfile("Synthetic owner");
       const { snapshot } = await recoveryFixture(stateDir, profile.id, {
         context,
-        oIdPrincipal: device,
+        aurotroneIdPrincipal: device,
       });
       const cron = new CronService({
         storePath: path.join(stateDir, "cron", "jobs.json"),
@@ -236,17 +236,17 @@ it.each(["source removal", "named-person Stop"] as const)(
       } finally {
         fs.writeFileSync(release, "go");
         cron.stop();
-        setOIdTunnelPrincipalLookup(undefined);
+        setAurotroneIdTunnelPrincipalLookup(undefined);
       }
     });
   },
 );
 
 it("the role writer settles the selected direct Cron process tree and preserves another requester", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { scenario: "minimal", prepareProfileCatalog: true },
     async ({ stateDir }) => {
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         gateway: {
           auth: {
             mode: "trusted-proxy" as const,

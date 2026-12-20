@@ -4,7 +4,7 @@ import {
   GATEWAY_CLIENT_NAMES,
 } from "../../packages/gateway-protocol/src/client-info.js";
 import { listAgentEntries } from "../agents/agent-scope-config.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { buildGatewayConnectionDetailsWithResolvers } from "../gateway/connection-details.js";
 import { normalizeControlUiBasePath } from "../gateway/control-ui-shared.js";
 import { isLoopbackGatewayUrl } from "../gateway/net.js";
@@ -62,7 +62,7 @@ export type GatewayProbeSnapshot = {
   gatewayCallOverrides?: GatewayProbeAuth & { url: string };
 };
 
-function hasExplicitMemorySearchConfig(cfg: OConfig, agentId: string): boolean {
+function hasExplicitMemorySearchConfig(cfg: AurotroneConfig, agentId: string): boolean {
   if (cfg.memory && Object.hasOwn(cfg.memory, "search")) {
     return true;
   }
@@ -75,7 +75,7 @@ function hasExplicitMemorySearchConfig(cfg: OConfig, agentId: string): boolean {
 }
 
 export async function resolveGatewayProbeSnapshot(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   configPath: string;
   env: NodeJS.ProcessEnv;
   opts: StatusGatewayProbeBudget & {
@@ -273,16 +273,16 @@ export function buildTailscaleHttpsUrl(params: {
 }
 
 export async function resolveSharedMemoryStatusSnapshot(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentStatus: { defaultId?: string | null };
   memoryPlugin: MemoryPluginStatus;
   resolveMemoryConfig: (
-    cfg: OConfig,
+    cfg: AurotroneConfig,
     agentId: string,
   ) => { store: { databasePath: string } } | null;
-  isMemoryProviderNative?: (params: { cfg: OConfig; agentId: string }) => boolean;
+  isMemoryProviderNative?: (params: { cfg: AurotroneConfig; agentId: string }) => boolean;
   getMemoryProvider?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     agentId: string;
     purpose: "status";
     context: {
@@ -331,7 +331,7 @@ export async function resolveSharedMemoryStatusSnapshot(params: {
 
 async function resolveProviderStatusSnapshot(
   params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     getMemoryProvider?: Parameters<
       typeof resolveSharedMemoryStatusSnapshot
     >[0]["getMemoryProvider"];
@@ -368,7 +368,7 @@ async function resolveProviderStatusSnapshot(
 }
 
 async function resolveMemoryManagerStatusSnapshot(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string,
 ): Promise<MemoryStatusSnapshot | null> {
   const { getMemorySearchManager } = await import("./status.scan.deps.runtime.js");

@@ -20,8 +20,8 @@ import * as sqliteReaders from "../infra/session-sqlite-migration-readers.js";
 import { readMainDatabasePosixLocks } from "../infra/sqlite-posix-locks.test-support.js";
 import * as sqlitePrivateDirectory from "../infra/sqlite-private-directory.js";
 import * as windowsPrivateDirectory from "../infra/windows-private-directory.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
-import { runOutsideODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
+import { runOutsideAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
 import { inspectSessionSqliteRecovery } from "./doctor-session-sqlite-recovery-inventory.js";
 import { retireRecovery as retire } from "./doctor-session-sqlite.fixtures.test-support.js";
 import { runDoctorSessionSqlite } from "./doctor-session-sqlite.js";
@@ -246,7 +246,7 @@ it("refuses retirement while a peer maintenance operation holds the selected sta
     operation: "fixture import",
     run: async () => {
       await expect(
-        runOutsideODatabaseMaintenanceScope(() => retire(store, confirm, preview)),
+        runOutsideAurotroneDatabaseMaintenanceScope(() => retire(store, confirm, preview)),
       ).rejects.toThrow("without an active schema lease or maintenance scope");
     },
   });
@@ -273,7 +273,7 @@ it.each([
   } else {
     expect(move).toBeDefined();
   }
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
   const result = await retire(store);
   expect(result.totals.removedFiles).toBe(0);
   if (move) {
@@ -432,7 +432,7 @@ it("retires verified originals after remount while preserving current SQLite and
     content: "history written after the upgrade",
     timestamp: Date.now(),
   });
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
   const sqlitePath = imported.targets[0]!.sqlitePath;
   const databaseBefore = fs.readFileSync(sqlitePath);
   expectMissing(`${sqlitePath}-wal`, `${sqlitePath}-shm`);

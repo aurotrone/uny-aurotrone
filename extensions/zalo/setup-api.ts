@@ -1,4 +1,4 @@
-import { loadBundledEntryExportSync } from "o/plugin-sdk/channel-entry-contract";
+import { loadBundledEntryExportSync } from "aurotrone/plugin-sdk/channel-entry-contract";
 
 type SetupSurfaceModule = typeof import("./setup-surface.js");
 

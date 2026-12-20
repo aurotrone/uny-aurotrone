@@ -1,19 +1,19 @@
 import crypto from "node:crypto";
 import { IncomingMessage, type ServerResponse } from "node:http";
 import { Socket } from "node:net";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import type {
-  OPluginApi,
-  OPluginCommandDefinition,
+  AurotronePluginApi,
+  AurotronePluginCommandDefinition,
   PluginCommandContext,
-} from "o/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
+} from "aurotrone/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
 import {
   createMockIncomingRequest,
   postRawWebhook,
   withServer,
   withTempHome,
-} from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/test-env";
 import { beforeEach, expect, it, vi } from "vitest";
 import { registerTelegramMiniApp } from "../../miniapp-api.js";
 import {
@@ -21,10 +21,10 @@ import {
   type TelegramMiniAppLaunchTickets,
 } from "./launch-ticket.js";
 
-type OPluginHttpRouteParams = Parameters<OPluginApi["registerHttpRoute"]>[0];
+type AurotronePluginHttpRouteParams = Parameters<AurotronePluginApi["registerHttpRoute"]>[0];
 
 const issueDeviceBootstrapToken = vi.hoisted(() =>
-  vi.fn<typeof import("o/plugin-sdk/device-bootstrap").issueDeviceBootstrapToken>(
+  vi.fn<typeof import("aurotrone/plugin-sdk/device-bootstrap").issueDeviceBootstrapToken>(
     async () => ({
       token: "issued",
       expiresAtMs: Date.now() + 600_000,
@@ -33,9 +33,9 @@ const issueDeviceBootstrapToken = vi.hoisted(() =>
 );
 const { publishedUrls, resolveTelegramMiniAppUrls } = vi.hoisted(() => {
   const urls = {
-    pageUrl: "https://gateway.example/__o_tg_miniapp/",
-    controlUiUrl: "https://gateway.example/o",
-    gatewayUrl: "wss://gateway.example/o",
+    pageUrl: "https://gateway.example/__aurotrone_tg_miniapp/",
+    controlUiUrl: "https://gateway.example/aurotrone",
+    gatewayUrl: "wss://gateway.example/aurotrone",
   };
   return {
     publishedUrls: urls,
@@ -43,8 +43,8 @@ const { publishedUrls, resolveTelegramMiniAppUrls } = vi.hoisted(() => {
   };
 });
 
-vi.mock("o/plugin-sdk/device-bootstrap", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/device-bootstrap")>()),
+vi.mock("aurotrone/plugin-sdk/device-bootstrap", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/device-bootstrap")>()),
   issueDeviceBootstrapToken,
 }));
 
@@ -93,14 +93,14 @@ function createRoute(cfg = config(), currentConfig = () => cfg) {
   return registerMiniApp(cfg, currentConfig, true).route;
 }
 
-async function callRouteRequest(route: OPluginHttpRouteParams, req: IncomingMessage) {
+async function callRouteRequest(route: AurotronePluginHttpRouteParams, req: IncomingMessage) {
   const res = new MockResponse() as ServerResponse & MockResponse;
   await route.handler(req, res);
   return res;
 }
 
 function callAuth(
-  route: OPluginHttpRouteParams,
+  route: AurotronePluginHttpRouteParams,
   body: string | Record<string, unknown>,
   ip = "203.0.113.10",
   contentType = "application/json",
@@ -109,9 +109,9 @@ function callAuth(
   return callRouteRequest(route, prepareAuthRequest(req, ip, contentType));
 }
 
-function registerMiniApp(cfg: OConfig, current = () => cfg, routesOnly = false) {
-  const commands: OPluginCommandDefinition[] = [];
-  const routes: OPluginHttpRouteParams[] = [];
+function registerMiniApp(cfg: AurotroneConfig, current = () => cfg, routesOnly = false) {
+  const commands: AurotronePluginCommandDefinition[] = [];
+  const routes: AurotronePluginHttpRouteParams[] = [];
   const api = createTestPluginApi({
     config: cfg,
     registerCommand: (command) => commands.push(command),
@@ -125,7 +125,7 @@ function registerMiniApp(cfg: OConfig, current = () => cfg, routesOnly = false) 
   } else {
     registerTelegramMiniApp(api);
   }
-  const route = routes.find((entry) => entry.path === "/__o_tg_miniapp/");
+  const route = routes.find((entry) => entry.path === "/__aurotrone_tg_miniapp/");
   if (!route) {
     throw new Error("expected registered Mini App route");
   }
@@ -174,7 +174,7 @@ it("settles an early client close without leaking request-body listeners", async
 
 function prepareAuthRequest(req: IncomingMessage, ip: string, contentType = "application/json") {
   req.method = "POST";
-  req.url = "/__o_tg_miniapp/auth";
+  req.url = "/__aurotrone_tg_miniapp/auth";
   req.headers = { "content-type": contentType };
   Object.defineProperty(req.socket, "remoteAddress", { value: ip });
   return req;
@@ -201,7 +201,7 @@ it.each([
       async (url) => {
         try {
           const responsePromise = postRawWebhook({
-            url: `${url}/__o_tg_miniapp/auth`,
+            url: `${url}/__aurotrone_tg_miniapp/auth`,
             body,
             headers: { "Content-Type": "application/json", Connection: "keep-alive" },
             chunkedEncoding: framing === "chunked",
@@ -238,12 +238,12 @@ function config(
   allowFrom: string[] = ["123456"],
   botToken = BOT_TOKEN,
   accounts?: Record<string, { allowFrom: string[] }>,
-): OConfig {
+): AurotroneConfig {
   return {
     channels: { telegram: { botToken, allowFrom, accounts } },
     gateway: {
       publicOrigin: "https://gateway.example",
-      controlUi: { basePath: "/o" },
+      controlUi: { basePath: "/aurotrone" },
     },
   };
 }
@@ -273,8 +273,8 @@ function authBody(nonce: string, accountId?: string, launchTicket?: string) {
 const openPortal = {
   id: "p3000",
   publicUrl: "https://preview.example/app?mode=inspect",
-  url: "https://preview.example/app?mode=inspect&o_portal=fixture",
-  tokenQuery: "o_portal=fixture",
+  url: "https://preview.example/app?mode=inspect&aurotrone_portal=fixture",
+  tokenQuery: "aurotrone_portal=fixture",
   createdAtMs: 1,
   exposure: { kind: "non-loopback" },
 };
@@ -301,7 +301,7 @@ async function portalCommand() {
 it("opens only the ticket-bound Portal and never issues a Control UI credential", async () => {
   const { url, redeem, gatewayRequest } = await portalCommand();
   expect(url.href).toMatch(
-    /^https:\/\/gateway\.example\/__o_tg_miniapp\/portal\?accountId=ops#launchTicket=[\w-]+$/,
+    /^https:\/\/gateway\.example\/__aurotrone_tg_miniapp\/portal\?accountId=ops#launchTicket=[\w-]+$/,
   );
   gatewayRequest.mockResolvedValue({
     portals: [{ ...openPortal, id: "p4000", url: "https://other.example/" }, openPortal],
@@ -354,7 +354,7 @@ it("rejects another origin, a stripped viewer flag and URL arguments", async () 
 it("serves the page without resolving published URLs", async () => {
   const req = createMockIncomingRequest([]);
   req.method = "GET";
-  req.url = "/__o_tg_miniapp/?accountId=ops";
+  req.url = "/__aurotrone_tg_miniapp/?accountId=ops";
   const res = await callRouteRequest(createRoute({}), req);
 
   expect(res.statusCode).toBe(200);
@@ -408,8 +408,8 @@ it("recovers wildcard-only Control UI access with an explicit owner ID and rejec
   expect(res.statusCode).toBe(200);
   expect(JSON.parse(res.body)).toEqual({
     bootstrapToken: "issued",
-    controlUiUrl: "https://gateway.example/o",
-    gatewayUrl: "wss://gateway.example/o",
+    controlUiUrl: "https://gateway.example/aurotrone",
+    gatewayUrl: "wss://gateway.example/aurotrone",
   });
   expect(issueDeviceBootstrapToken.mock.calls[0]?.[0]?.profile).toEqual({
     roles: ["operator"],
@@ -491,8 +491,8 @@ it.each([
       return { token: "issued", expiresAtMs: Date.now() + 600_000 };
     });
   } else if (stage !== "body") {
-    const bootstrap = await vi.importActual<typeof import("o/plugin-sdk/device-bootstrap")>(
-      "o/plugin-sdk/device-bootstrap",
+    const bootstrap = await vi.importActual<typeof import("aurotrone/plugin-sdk/device-bootstrap")>(
+      "aurotrone/plugin-sdk/device-bootstrap",
     );
     issueDeviceBootstrapToken.mockImplementationOnce((params) =>
       withTempHome(async () => {

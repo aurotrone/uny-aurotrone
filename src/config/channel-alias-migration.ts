@@ -10,7 +10,7 @@ import {
 } from "./channel-compat-normalization.js";
 import { materializeInheritedAccountStreaming } from "./channel-doctor-helpers.js";
 import type { LegacyConfigRule } from "./legacy.shared.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 
 export type StreamingAliasMode = "off" | "partial" | "block" | "progress";
 
@@ -75,8 +75,8 @@ export function defineChannelAliasMigration<TMode extends string = StreamingAlia
 ): {
   legacyConfigRules: LegacyConfigRule[];
   hasLegacyAliases: (value: unknown) => boolean;
-  normalizeChannelConfig: (params: { cfg: OConfig; changes?: string[] }) => {
-    config: OConfig;
+  normalizeChannelConfig: (params: { cfg: AurotroneConfig; changes?: string[] }) => {
+    config: AurotroneConfig;
     changes: string[];
   };
 } {
@@ -110,7 +110,7 @@ export function defineChannelAliasMigration<TMode extends string = StreamingAlia
     resolvedNativeTransport: streaming.resolveNativeTransport?.(entry),
   });
 
-  const normalizeChannelConfig = (params: { cfg: OConfig; changes?: string[] }) => {
+  const normalizeChannelConfig = (params: { cfg: AurotroneConfig; changes?: string[] }) => {
     const changes = params.changes ?? [];
     const channels = params.cfg.channels as Record<string, unknown> | undefined;
     const entry = asObjectRecord(channels?.[spec.channelId]);
@@ -146,7 +146,7 @@ export function defineChannelAliasMigration<TMode extends string = StreamingAlia
     const config = {
       ...params.cfg,
       channels: { ...channels, [spec.channelId]: result.entry },
-    } as OConfig;
+    } as AurotroneConfig;
     return {
       config: spec.accountStreamingInheritsDefaultAccount
         ? materializeInheritedAccountStreaming({

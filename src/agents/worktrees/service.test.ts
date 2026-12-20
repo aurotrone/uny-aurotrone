@@ -14,9 +14,9 @@ import {
 import * as commandRunner from "../../process/exec-runner.js";
 import { isPidAlive } from "../../shared/pid-alive.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../../state/aurotrone-state-db.js";
 import { killPidIfAlive } from "../../test-utils/process-tree.js";
 import { InvalidWorktreeBaseRefError } from "./base-ref.js";
 import {
@@ -94,8 +94,8 @@ describe("ManagedWorktreeService", () => {
     afterEach(async () => {
       vi.restoreAllMocks();
       runLeaseTesting.resetForTest();
-      await closeOStateDatabaseAsync();
-      closeOStateDatabaseForTest();
+      await closeAurotroneStateDatabaseAsync();
+      closeAurotroneStateDatabaseForTest();
       clearRuntimeConfigSnapshot();
       cleanup();
     }),
@@ -132,7 +132,7 @@ describe("ManagedWorktreeService", () => {
   }
 
   beforeEach(async () => {
-    root = await fs.realpath(tempDirs.make("o-worktrees-"));
+    root = await fs.realpath(tempDirs.make("aurotrone-worktrees-"));
     repo = await initializeRepository(root);
     stateDir = path.join(root, "state");
     env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
@@ -377,7 +377,7 @@ exec git-upload-pack "$1"
       }),
     ).rejects.toThrow(InvalidWorktreeBaseRefError);
 
-    expect(await git(repo, "branch", "--list", "o/ambiguous-ref")).toBe("");
+    expect(await git(repo, "branch", "--list", "aurotrone/ambiguous-ref")).toBe("");
     expect(await service.list()).toEqual([]);
   });
 
@@ -392,7 +392,7 @@ exec git-upload-pack "$1"
       );
 
       expect(await git(repo, "worktree", "list", "--porcelain")).toBe(before);
-      expect(await git(repo, "branch", "--list", `o/${name}`)).toBe("");
+      expect(await git(repo, "branch", "--list", `aurotrone/${name}`)).toBe("");
       expect(await service.list()).toEqual([]);
       await expect(
         fs.readdir(path.join(env.AUROTRONE_STATE_DIR!, "worktrees")),
@@ -460,7 +460,7 @@ exec git-upload-pack "$1"
       await expect(service.create({ repoRoot: repo, name: "offline" })).rejects.toThrow(
         "Remote default branch is unavailable. Repair origin or choose an explicit worktree base ref.",
       );
-      expect(await git(repo, "branch", "--list", "o/offline")).toBe("");
+      expect(await git(repo, "branch", "--list", "aurotrone/offline")).toBe("");
     },
   );
 
@@ -523,7 +523,7 @@ exec git-upload-pack "$1"
         [30_000, 60_000],
       );
       expect(await git(repo, "worktree", "list", "--porcelain")).not.toContain("stale-remote");
-      expect(await git(repo, "branch", "--list", "o/stale-remote")).toBe("");
+      expect(await git(repo, "branch", "--list", "aurotrone/stale-remote")).toBe("");
     },
   );
 
@@ -765,7 +765,7 @@ exec git-upload-pack "$1"
       expect(existsSync(closed)).toBe(true);
 
       expect(await git(repo, "worktree", "list", "--porcelain")).not.toContain("closed-authority");
-      expect(await git(repo, "branch", "--list", "o/closed-authority")).toBe("");
+      expect(await git(repo, "branch", "--list", "aurotrone/closed-authority")).toBe("");
       expect(listRegistryWorktrees(env)).toEqual([]);
     });
 

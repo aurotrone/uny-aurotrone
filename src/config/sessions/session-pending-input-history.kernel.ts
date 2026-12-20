@@ -7,12 +7,12 @@ import {
 } from "../../infra/kysely-sync.js";
 import { getAdmittedSqliteSchemaFacts } from "../../infra/sqlite-schema-facts.js";
 import { runSqliteReadSnapshotSync } from "../../infra/sqlite-transaction.js";
-import type { DB } from "../../state/o-agent-db.generated.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import type { DB } from "../../state/aurotrone-agent-db.generated.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import {
   hasPendingInputConsumptionColumn,
   hasSessionPendingInputsSchema,
-} from "../../state/o-agent-pending-inputs-schema.js";
+} from "../../state/aurotrone-agent-pending-inputs-schema.js";
 import { getExactSessionEntryQueries } from "./session-accessor.sqlite-entry-query.js";
 import { parseReadableSessionEntryData } from "./session-accessor.sqlite-entry-read.js";
 import { getSessionKysely } from "./session-accessor.sqlite-scope.js";
@@ -34,7 +34,7 @@ function pendingInputHistoryEligibility(query: PendingInputHistoryQuery) {
 }
 
 export function readPendingInputHistoryInDatabase(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   query: PendingInputHistoryQuery,
 ): PendingInputHistorySnapshot {
   const schema = getPostgresPhysicalFacts(database.db) ?? getAdmittedSqliteSchemaFacts(database.db);
@@ -91,7 +91,7 @@ export function readPendingInputHistoryInDatabase(
 }
 
 function readPendingInputPageInDatabase(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   query: PendingInputHistoryQuery,
   hasConsumption: boolean,
 ): PendingInputHistorySnapshot {

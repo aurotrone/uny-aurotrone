@@ -1,10 +1,10 @@
-package ai.o.app.node
+package ai.aurotrone.app.node
 
-import ai.o.app.accessibility.GlobalActionName
-import ai.o.app.accessibility.MobileUiAction
-import ai.o.app.accessibility.MobileUiNode
-import ai.o.app.accessibility.MobileUiSnapshot
-import ai.o.app.accessibility.ScrollDirection
+import ai.aurotrone.app.accessibility.GlobalActionName
+import ai.aurotrone.app.accessibility.MobileUiAction
+import ai.aurotrone.app.accessibility.MobileUiNode
+import ai.aurotrone.app.accessibility.MobileUiSnapshot
+import ai.aurotrone.app.accessibility.ScrollDirection
 import android.graphics.Rect
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json

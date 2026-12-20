@@ -6,8 +6,8 @@ import {
 import { persistSessionTranscriptTurn } from "../config/sessions/session-accessor.js";
 import { replaceTranscriptEvents } from "../config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
 import { waitForSessionTranscriptProjection } from "../config/sessions/session-transcript-reconcile.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 
 export function transcriptMessage(
   id: string,
@@ -19,9 +19,9 @@ export function transcriptMessage(
 }
 
 export function useTranscriptFixture(prefix: string) {
-  let state: Awaited<ReturnType<typeof createOTestState>>;
+  let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
   beforeEach(async () => {
-    state = await createOTestState({ prefix, layout: "state-only" });
+    state = await createAurotroneTestState({ prefix, layout: "state-only" });
     setRuntimeConfigSnapshot({});
   });
   afterEach(async () => {
@@ -38,9 +38,9 @@ export function useTranscriptFixture(prefix: string) {
     path: (...parts: string[]) => state.statePath(...parts),
     scopeFor,
     database: () =>
-      openOAgentDatabase({
+      openAurotroneAgentDatabase({
         agentId: "main",
-        path: state.statePath("o-agent.sqlite"),
+        path: state.statePath("aurotrone-agent.sqlite"),
       }),
     async writeTranscript(this: void, sessionId: string, events: unknown[]) {
       const scope = scopeFor(sessionId);

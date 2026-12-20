@@ -16,7 +16,7 @@ import {
 
 const key = "ui.modelFavorites:research";
 const model = "openai/small";
-const favoritesTabKey = "o.control.modelPickerFavoritesTab.v1";
+const favoritesTabKey = "aurotrone.control.modelPickerFavoritesTab.v1";
 
 beforeAll(async () => {
   await import("./chat-model-picker-panel.tsx");

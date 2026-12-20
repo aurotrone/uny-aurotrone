@@ -6,16 +6,16 @@ import { readSessionEntryCacheValidityToken as readCacheToken } from "../config/
 import { writeSessionEntry } from "../config/sessions/session-accessor.sqlite-entry-store.js";
 import type { SessionEntry } from "../config/sessions/types.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./o-agent-db-contract.js";
-import { withAgentDatabaseMaintenanceLease } from "./o-agent-db-maintenance-lease.js";
-import { ensureOAgentDatabaseSchema as ensureSchema } from "./o-agent-db-schema.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./aurotrone-agent-db-contract.js";
+import { withAgentDatabaseMaintenanceLease } from "./aurotrone-agent-db-maintenance-lease.js";
+import { ensureAurotroneAgentDatabaseSchema as ensureSchema } from "./aurotrone-agent-db-schema.js";
 import {
-  openOAgentDatabase as openDatabase,
-  runOAgentWriteTransaction as writeTransaction,
-} from "./o-agent-db.js";
-import { AUROTRONE_AGENT_SCHEMA_V24_SQL } from "./o-agent-schema-v24.test-support.js";
-import { withoutSessionEntrySnapshotsSchema } from "./o-agent-session-snapshots-schema.js";
+  openAurotroneAgentDatabase as openDatabase,
+  runAurotroneAgentWriteTransaction as writeTransaction,
+} from "./aurotrone-agent-db.js";
+import { AUROTRONE_AGENT_SCHEMA_V24_SQL } from "./aurotrone-agent-schema-v24.test-support.js";
+import { withoutSessionEntrySnapshotsSchema } from "./aurotrone-agent-session-snapshots-schema.js";
 
 const fixtureKey = "agent:main:fixture-0";
 
@@ -102,7 +102,7 @@ function snapshotRows(database: DatabaseSync) {
 }
 
 it("migrates a copied large v23 store without losing snapshots or rewriting transcript bytes", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const sourcePath = state.path("source-v23.sqlite");
     const pathname = state.path("candidate.sqlite");
     using source = new DatabaseSync(sourcePath);
@@ -220,7 +220,7 @@ it("migrates a copied large v23 store without losing snapshots or rewriting tran
 });
 
 it("rolls back extracted snapshots and version markers when schema publication is refused", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const pathname = state.path("refused-v23.sqlite");
     using database = new DatabaseSync(pathname);
     seedV23(database, 2);

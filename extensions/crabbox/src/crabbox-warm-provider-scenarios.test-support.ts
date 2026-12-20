@@ -1,4 +1,4 @@
-import type { WorkerProfile } from "o/plugin-sdk/plugin-entry";
+import type { WorkerProfile } from "aurotrone/plugin-sdk/plugin-entry";
 import { openWarmImageStore } from "./crabbox-state.test-support.js";
 import {
   checkpointArgs,

@@ -5,7 +5,7 @@ import { expect, it, vi } from "vitest";
 import { collectNestedErrorCandidates } from "../../infra/error-graph-internal.js";
 import { SqliteWorkerError } from "../../infra/sqlite-worker-contract.js";
 import { holdForeignWriter } from "../../infra/sqlite-worker-shared-state-admission.test-support.js";
-import * as tempRoot from "../../infra/tmp-o-dir.js";
+import * as tempRoot from "../../infra/tmp-aurotrone-dir.js";
 import { createRetainedUpdateRecovery } from "../../infra/update-retained-recovery.test-support.js";
 import {
   createUpdateRun,
@@ -15,9 +15,9 @@ import {
 import * as phaseWrites from "../../infra/update-run-write.async.js";
 import { hasCommandProcessCleanupError } from "../../process/exec-result.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
-import * as stateWorker from "../../state/o-state-worker-store.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import * as stateWorker from "../../state/aurotrone-state-worker-store.js";
 import { withTestDir } from "../../test-helpers/temp-dir.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import type { UpdateCommandOptions } from "./shared.js";
@@ -69,7 +69,7 @@ export function registerExecutionPhaseReceiptTests(inputs: FixtureInputs) {
         path.join(root, "package.json"),
         JSON.stringify({ name: "aurotrone", version: gitTarget.version }),
       );
-      vi.spyOn(tempRoot, "resolvePreferredOTmpDir").mockReturnValue(control);
+      vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
       const env = { AUROTRONE_STATE_DIR: state };
       const run: Run = { runId: createUpdateRun({ trigger: "cli" }, { env }).runId, env };
       try {
@@ -230,7 +230,7 @@ export function registerExecutionPhaseReceiptTests(inputs: FixtureInputs) {
 
   it("lets the host release a native writer during the actual validating phase", async () => {
     await withPhase("validating", async (fixture) => {
-      const context = captureOStateWorkerContext({ env: fixture.run.env });
+      const context = captureAurotroneStateWorkerContext({ env: fixture.run.env });
       let foreign: ReturnType<typeof holdForeignWriter> | undefined;
       let releaseTurn: ReturnType<typeof setImmediate> | undefined;
       let releasedBeforeSettlement = false;
@@ -276,12 +276,12 @@ export function registerExecutionPhaseReceiptTests(inputs: FixtureInputs) {
     async (failure) =>
       withPhase("validating", async (fixture) => {
         const original = phaseWrites.recordUpdateRunPhaseAsync;
-        using worker = vi.spyOn(stateWorker, "runOStateWorkerOperation");
+        using worker = vi.spyOn(stateWorker, "runAurotroneStateWorkerOperation");
         using _ = vi
           .spyOn(phaseWrites, "recordUpdateRunPhaseAsync")
           .mockImplementation(async (...args) => {
             if (failure === "missing-row") {
-              openOStateDatabase({ env: fixture.run.env })
+              openAurotroneStateDatabase({ env: fixture.run.env })
                 .db.prepare("DELETE FROM update_runs WHERE run_id = ?")
                 .run(fixture.run.runId);
             } else if (failure === "recovery-required") {
@@ -334,13 +334,13 @@ export function registerExecutionPhaseReceiptTests(inputs: FixtureInputs) {
     "preserves a phase %s error before delivery",
     async (outcome) =>
       withPhase("validating", async (fixture) => {
-        const original = stateWorker.runOStateWorkerOperation;
+        const original = stateWorker.runAurotroneStateWorkerOperation;
         const originalError =
           outcome === "unknown"
             ? new SqliteWorkerError("phase acknowledgement lost", "outcome-unknown")
             : new Error("phase acknowledgement failed");
         using _ = vi
-          .spyOn(stateWorker, "runOStateWorkerOperation")
+          .spyOn(stateWorker, "runAurotroneStateWorkerOperation")
           .mockImplementation(async (...args) => {
             await original(...args);
             throw originalError;

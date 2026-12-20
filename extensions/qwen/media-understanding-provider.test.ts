@@ -1,12 +1,12 @@
 import {
   capturePluginRegistration,
   requireRegisteredProvider,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { oversizedJsonResponse } from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { oversizedJsonResponse } from "aurotrone/plugin-sdk/test-fixtures";
 import {
   createRequestCaptureJsonFetch,
   installPinnedHostnameTestHooks,
-} from "o/plugin-sdk/test-media-understanding";
+} from "aurotrone/plugin-sdk/test-media-understanding";
 import { assert, expect, it } from "vitest";
 import qwenPlugin from "./index.js";
 

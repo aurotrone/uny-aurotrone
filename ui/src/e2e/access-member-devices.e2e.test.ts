@@ -16,16 +16,16 @@ suite.define(() => {
       { viewport: { width: 1280, height: 1000 }, reducedMotion: "reduce", serviceWorkers: "block" },
       async ({ page }) => {
         const gateway = await installMockGateway(page, {
-          oIdEnabled: true,
+          aurotroneIdEnabled: true,
           operatorScopes: ["operator.admin", "operator.read", "operator.write"],
           methodResponses: {
-            "oId.status": {
+            "aurotroneId.status": {
               status: { state: "on" },
               owner: true,
               channel: "local_operator",
               link: { linked: true },
             },
-            "oId.people": { link: { linked: true } },
+            "aurotroneId.people": { link: { linked: true } },
           },
         });
         await page.goto(suite.server.baseUrl + "access");
@@ -34,7 +34,7 @@ suite.define(() => {
           const pair = await crypto.subtle.generateKey("Ed25519", false, ["sign", "verify"]);
           const raw = new Uint8Array(await crypto.subtle.exportKey("raw", pair.publicKey));
           await new Promise<void>((resolve, reject) => {
-            const open = indexedDB.open("o-id", 1);
+            const open = indexedDB.open("aurotrone-id", 1);
             open.addEventListener("upgradeneeded", () =>
               open.result.createObjectStore("owner-devices"),
             );
@@ -111,8 +111,8 @@ suite.define(() => {
           members: [member],
           invites: [],
         };
-        await gateway.setMethodResponse("oId.people", { link });
-        await gateway.emitGatewayEvent("oId.people.changed");
+        await gateway.setMethodResponse("aurotroneId.people", { link });
+        await gateway.emitGatewayEvent("aurotroneId.people.changed");
         const surface = page.locator(".ocid-access");
         const row = page.locator(".ocid-access__row--member");
         await expect
@@ -153,7 +153,7 @@ suite.define(() => {
           expect(await first.getByRole("note").textContent()).toContain(
             "3 devices will be removed: this device and 2 devices it approved, directly or indirectly.",
           );
-          expect(await gateway.getRequests("oId.authority")).toEqual([]);
+          expect(await gateway.getRequests("aurotroneId.authority")).toEqual([]);
           const confirmation = await takeControlUiScreenshotFrame(page, first, [first], {
             animations: "disabled",
             scrollTo: confirm,
@@ -168,7 +168,7 @@ suite.define(() => {
           await first.getByRole("button", { name: "Cancel", exact: true }).click();
           await confirm.waitFor({ state: "hidden" });
         }
-        await gateway.setMethodResponse("oId.authority", {
+        await gateway.setMethodResponse("aurotroneId.authority", {
           removal: { devices: 3, connectionsClosed: 2, runsCancelled: 1 },
         });
         await first.getByRole("button", { name: "Remove device", exact: true }).click();
@@ -176,31 +176,31 @@ suite.define(() => {
           .getByRole("button", { name: "Remove Chrome on Linux (11111111)", exact: true })
           .click();
         await expect
-          .poll(async () => (await gateway.getRequests("oId.authority")).length)
+          .poll(async () => (await gateway.getRequests("aurotroneId.authority")).length)
           .toBe(1);
-        expect((await gateway.getRequests("oId.authority"))[0]?.params).toMatchObject({
+        expect((await gateway.getRequests("aurotroneId.authority"))[0]?.params).toMatchObject({
           action: "submit",
           statement: { body: { seq: 5, target: { op: "revoke_device", peer_key: peers[0] } } },
         });
         await expect
           .poll(() => surface.textContent())
           .toContain("Chrome on Linux (11111111) removed · 2 connections closed · 1 task stopped");
-        await gateway.setMethodResponse("oId.people", {
+        await gateway.setMethodResponse("aurotroneId.people", {
           link: {
             ...link,
             seq: 5,
             members: [{ ...member, peerKeys: peers.slice(3), devices: devices.slice(3) }],
           },
         });
-        await gateway.emitGatewayEvent("oId.people.changed");
+        await gateway.emitGatewayEvent("aurotroneId.people.changed");
         await expect.poll(() => row.locator(".ocid-access__device").count()).toBe(1);
         expect(await row.locator(".ocid-access__device .ocid-access__title").textContent()).toBe(
           "Device (44444444)",
         );
-        await gateway.setMethodResponse("oId.people", {
+        await gateway.setMethodResponse("aurotroneId.people", {
           link: { ...link, ownerDevices: [] },
         });
-        await gateway.emitGatewayEvent("oId.people.changed");
+        await gateway.emitGatewayEvent("aurotroneId.people.changed");
         await expect
           .poll(() => row.getByRole("button", { name: "Remove device", exact: true }).count())
           .toBe(0);

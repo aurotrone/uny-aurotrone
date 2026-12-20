@@ -9,10 +9,10 @@ import {
 } from "../auto-reply/reply/session-event-target.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { writeSessionEntry } from "../config/sessions/session-accessor.sqlite-entry-store.js";
-import type { OConfig } from "../config/types.o.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createProcessSessionFixture } from "./bash-process-registry.test-helpers.js";
 import { prepareExecExitNotification } from "./bash-tools.exec-notify.js";
 import { resolvePreparedSandboxRuntimeStatus } from "./sandbox/runtime-status.js";
@@ -24,15 +24,15 @@ it.each([
 ] as const)(
   "retains requester %s's owner authority for its completion: %s",
   async (senderId, owner) => {
-    await withOTestState({ label: "exec-live-owner" }, async (state) => {
+    await withAurotroneTestState({ label: "exec-live-owner" }, async (state) => {
       const sessionKey = "agent:main:exec-owner";
       setRuntimeConfigSnapshot({
         agents: { entries: { main: {} } },
         channels: { telegram: {} },
         commands: { ownerAllowFrom: ["456"] },
       });
-      openOStateDatabase({ env: state.env });
-      const database = openOAgentDatabase({ agentId: "main", env: state.env });
+      openAurotroneStateDatabase({ env: state.env });
+      const database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
       writeSessionEntry(database, sessionKey, {
         sessionId: "exec-owner",
         updatedAt: Date.now(),
@@ -61,18 +61,18 @@ it.each([
 );
 
 it("retains the producing DM policy key for threaded exec continuations", async () => {
-  await withOTestState({ label: "exec-policy-key" }, async (state) => {
+  await withAurotroneTestState({ label: "exec-policy-key" }, async (state) => {
     const sessionKey = "agent:main:main";
     const policyKey = "agent:main:slack:default:direct:u123";
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: {
         entries: { main: {} },
         defaults: { sandbox: { mode: "non-main", scope: "agent" } },
       },
     };
     setRuntimeConfigSnapshot(cfg);
-    openOStateDatabase({ env: state.env });
-    const database = openOAgentDatabase({ agentId: "main", env: state.env });
+    openAurotroneStateDatabase({ env: state.env });
+    const database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
     writeSessionEntry(database, sessionKey, {
       sessionId: "exec-policy-key",
       updatedAt: Date.now(),

@@ -1,5 +1,5 @@
 import type { CliDeps } from "../cli/deps.types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { type InternalHookSelection, resolveInternalHookSelection } from "../hooks/configured.js";
 import {
   captureDeliveryQueueStateContext,
@@ -45,7 +45,7 @@ async function hasGatewayStartupInternalHookListeners(): Promise<boolean> {
 
 export async function startGatewaySidecars(params: {
   scheduler: GatewayScheduler;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   pluginRegistry: PluginRegistry;
   defaultWorkspaceDir: string;
   getCronService?: () => PluginServiceCronHost | null | undefined;
@@ -55,7 +55,7 @@ export async function startGatewaySidecars(params: {
   startupTrace?: GatewayStartupTrace;
   log: { warn: (message: string) => void };
   restartSentinelContext?: DeliveryQueueStateContext;
-  getModelRuntimeConfig?: () => OConfig;
+  getModelRuntimeConfig?: () => AurotroneConfig;
   pluginMetadataSnapshot?: PluginMetadataSnapshot;
   deps: CliDeps;
   startChannels: () => Promise<void>;

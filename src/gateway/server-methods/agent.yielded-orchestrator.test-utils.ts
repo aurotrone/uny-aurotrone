@@ -49,7 +49,7 @@ describe("gateway agent handler yielded orchestrator follow-ups", () => {
 
   it("settles the adopted native row when parent resume admission fails after commit", async () => {
     await withPluginSubagentTestState(
-      "o-parent-resume-postcommit-rejection-",
+      "aurotrone-parent-resume-postcommit-rejection-",
       async ({ stateDir: root }) => {
         const childSessionKey = "agent:main:subagent:postcommit-resume";
         const previousRunId = "postcommit-paused";
@@ -167,7 +167,7 @@ describe("gateway agent handler yielded orchestrator follow-ups", () => {
     "handles $sourceTool followups (resume=$resume, inputFailure=$inputFailure) to a yielded orchestrator for its $parent parent",
     async ({ requesterSessionKey, sourceTool, continuesRun, resume, inputFailure }, { signal }) => {
       await withPluginSubagentTestState(
-        "o-gateway-yield-completion-",
+        "aurotrone-gateway-yield-completion-",
         async ({ stateDir: root }) => {
           await resetSubagentRegistryForTests({ persist: false });
           const childSessionKey = "agent:main:subagent:orchestrator";
@@ -220,7 +220,7 @@ describe("gateway agent handler yielded orchestrator follow-ups", () => {
                   display: true,
                   content: result,
                   stopReason: "stop",
-                  __o: { runId },
+                  __aurotrone: { runId },
                 },
               },
             );

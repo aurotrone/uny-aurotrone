@@ -1,6 +1,6 @@
 import { createHash, createPrivateKey, createPublicKey, randomBytes, sign } from "node:crypto";
-import { GatewayControlUiIngressError } from "o/plugin-sdk/gateway-ingress";
-import { isRecord, truncateUtf16Safe } from "o/plugin-sdk/string-coerce-runtime";
+import { GatewayControlUiIngressError } from "aurotrone/plugin-sdk/gateway-ingress";
+import { isRecord, truncateUtf16Safe } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export const MAX_FRAME_BYTES = 1024 * 1024;
 const MAX_RESULT_BYTES = 512 * 1024;
@@ -44,7 +44,7 @@ export function identityFromPrivateKey(privateKey: string) {
     signChallenge: (nonce: string, relayHost: string) =>
       sign(
         null,
-        Buffer.from(`o-mcp-relay/v1\n${nonce}\n${relayHost}`, "utf8"),
+        Buffer.from(`aurotrone-mcp-relay/v1\n${nonce}\n${relayHost}`, "utf8"),
         key,
       ).toString("base64url"),
   };
@@ -56,7 +56,7 @@ function normalizePairingCode(code: string): string {
 
 export function codeHash(code: string): string {
   return createHash("sha256")
-    .update(`o-mcp-relay-pair/v1:${normalizePairingCode(code)}`)
+    .update(`aurotrone-mcp-relay-pair/v1:${normalizePairingCode(code)}`)
     .digest("base64url");
 }
 

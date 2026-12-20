@@ -31,7 +31,7 @@ function runWritePlan(args: string[], input?: string) {
     mkdir: args[4] === "1",
   });
 
-  return spawnSync("/bin/sh", ["-c", plan.script, "o-sandbox-fs", ...(plan.args ?? [])], {
+  return spawnSync("/bin/sh", ["-c", plan.script, "aurotrone-sandbox-fs", ...(plan.args ?? [])], {
     input,
     encoding: "utf8",
     stdio: ["pipe", "pipe", "pipe"],
@@ -82,7 +82,7 @@ describe("sandbox pinned mutation helper", () => {
   let workspace: string;
 
   beforeEach(async () => {
-    root = tempDirs.make("o-mutation-helper-");
+    root = tempDirs.make("aurotrone-mutation-helper-");
     workspace = path.join(root, "workspace");
     await fs.mkdir(workspace, { recursive: true });
   });

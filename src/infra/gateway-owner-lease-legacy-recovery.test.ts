@@ -4,10 +4,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import * as pidAlive from "../shared/pid-alive.js";
 import {
-  closeOStateDatabaseForTest,
-  withOStateStartupMigrationCheckpointDatabase,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseForTest,
+  withAurotroneStateStartupMigrationCheckpointDatabase,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { resolveGatewayLockPaths } from "./gateway-lock.js";
 import { readGatewayOwnerLease } from "./gateway-owner-lease.js";
 import { createGatewayOwnerLeaseFixtures } from "./gateway-owner-lease.test-support.js";
@@ -16,7 +16,7 @@ import { requireNodeSqlite } from "./node-sqlite.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 afterEach(() => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.restoreAllMocks();
 });
 
@@ -29,7 +29,7 @@ describe("legacy Gateway owner lease recovery", () => {
     "preserves a namespace-less legacy Gateway lock when its matching lease is %s",
     async (kind) => {
       const env = await seedClosedOwner({}, (stateEnv) => {
-        withOStateStartupMigrationCheckpointDatabase(
+        withAurotroneStateStartupMigrationCheckpointDatabase(
           (db) => {
             db.prepare(
               "UPDATE state_leases SET payload_json = json_remove(payload_json, '$.owner.processNamespace') WHERE scope = 'gateway-owner'",
@@ -38,7 +38,7 @@ describe("legacy Gateway owner lease recovery", () => {
           { env: stateEnv },
         );
       });
-      const databasePath = resolveOStateSqlitePath(env);
+      const databasePath = resolveAurotroneStateSqlitePath(env);
       const paths = resolveGatewayLockPaths(env);
       const payload = {
         pid: 2_147_483_647,
@@ -83,7 +83,7 @@ describe("legacy Gateway owner lease recovery", () => {
     "refuses a namespace-less legacy Gateway state lock before replacing the projection",
     async () => {
       const env = await seedClosedOwner({}, (stateEnv) => {
-        withOStateStartupMigrationCheckpointDatabase(
+        withAurotroneStateStartupMigrationCheckpointDatabase(
           (db) => {
             db.prepare(
               "UPDATE state_leases SET expires_at = ?, payload_json = json_remove(payload_json, '$.owner.processNamespace') WHERE scope = 'gateway-owner'",
@@ -130,7 +130,7 @@ describe("legacy Gateway owner lease recovery", () => {
     "handles an expired $kind legacy Gateway lease without lock files",
     async ({ pid, host, admit }) => {
       const env = await seedClosedOwner({ pid, host, expiresAt: Date.now() - 1 }, (stateEnv) => {
-        withOStateStartupMigrationCheckpointDatabase(
+        withAurotroneStateStartupMigrationCheckpointDatabase(
           (db) => {
             db.prepare(
               "UPDATE state_leases SET payload_json = json_remove(payload_json, '$.owner.processNamespace') WHERE scope = 'gateway-owner'",
@@ -168,7 +168,7 @@ describe("legacy Gateway owner lease recovery", () => {
           expect(ms).toBe(5_000);
           now = began + 95_000;
           if (renewing) {
-            withOStateStartupMigrationCheckpointDatabase(
+            withAurotroneStateStartupMigrationCheckpointDatabase(
               (db) => {
                 db.prepare(
                   "UPDATE state_leases SET heartbeat_at = ? WHERE scope = 'gateway-owner'",

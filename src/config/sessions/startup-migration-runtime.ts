@@ -6,19 +6,19 @@ import { throwSqliteLifecycleErrors } from "../../infra/sqlite-lifecycle-errors.
 import { settleCurrentReadPreparations } from "../../shared/current-read-authority.js";
 import { readAgentDatabaseAdmissionRefusal } from "../../state/agent-database-admission.js";
 import { prepareAgentDatabaseDeletionSnapshotRead } from "../../state/agent-deletion-journal.read.js";
-import { AGENT_DATABASE_PREFLIGHT_CONCURRENCY } from "../../state/o-agent-db-contract.js";
-import { agentEngineInput } from "../../state/o-agent-db-engine.js";
+import { AGENT_DATABASE_PREFLIGHT_CONCURRENCY } from "../../state/aurotrone-agent-db-contract.js";
+import { agentEngineInput } from "../../state/aurotrone-agent-db-engine.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  isOAgentDatabaseOpen,
-  openOAgentDatabase,
-  withOAgentDatabaseAsync,
-  resolveOAgentSqlitePath,
-  type OAgentDatabaseOptions,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  isAurotroneAgentDatabaseOpen,
+  openAurotroneAgentDatabase,
+  withAurotroneAgentDatabaseAsync,
+  resolveAurotroneAgentSqlitePath,
+  type AurotroneAgentDatabaseOptions,
+} from "../../state/aurotrone-agent-db.js";
 import { runTasksWithConcurrency } from "../../utils/run-with-concurrency.js";
 import { cloneEnvWithPlatformSemantics } from "../config-env-vars.js";
-import type { OConfig } from "../types.o.js";
+import type { AurotroneConfig } from "../types.aurotrone.js";
 import { gatewayDiscoveryReadOptions } from "./combined-store-paths.js";
 import { resolveSqliteReadScope, toDatabaseOptions } from "./session-accessor.sqlite-scope.js";
 import { isCanonicalSqliteSessionMainKeyCurrent } from "./session-canonical-key-read.js";
@@ -34,12 +34,12 @@ import {
 export type SessionStartupMigrationLogger = Record<"info" | "warn", (message: string) => void>;
 
 export async function runSessionStartupMigration(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   agentIds?: ReadonlySet<string>;
   assertCurrent?: () => void;
   log: SessionStartupMigrationLogger;
-  handoffDatabase?: (database: OAgentDatabaseOptions) => Promise<void>;
+  handoffDatabase?: (database: AurotroneAgentDatabaseOptions) => Promise<void>;
 }): Promise<void> {
   params.assertCurrent?.();
   const env = cloneEnvWithPlatformSemantics(params.env ?? process.env);
@@ -111,7 +111,7 @@ export async function runSessionStartupMigration(params: {
   const tasks = targets.map((target) => async () => {
     params.assertCurrent?.();
     const options = toDatabaseOptions(resolveSqliteReadScope({ ...target, env }));
-    const databasePath = resolveOAgentSqlitePath(options);
+    const databasePath = resolveAurotroneAgentSqlitePath(options);
     if (databases.has(databasePath) || !fs.existsSync(databasePath)) {
       return;
     }
@@ -126,7 +126,7 @@ export async function runSessionStartupMigration(params: {
     let handedOff = false;
     try {
       params.assertCurrent?.();
-      alreadyOpen = isOAgentDatabaseOpen(databasePath);
+      alreadyOpen = isAurotroneAgentDatabaseOpen(databasePath);
       const mainKey = params.cfg.session?.mainKey;
       try {
         if (
@@ -136,10 +136,10 @@ export async function runSessionStartupMigration(params: {
           if (agentEngineInput()) {
             withEngineStoreAdmission(() => {
               params.assertCurrent?.();
-              setCanonicalSqliteSessionMainKey(openOAgentDatabase(options), mainKey);
+              setCanonicalSqliteSessionMainKey(openAurotroneAgentDatabase(options), mainKey);
             });
           } else {
-            await withOAgentDatabaseAsync(
+            await withAurotroneAgentDatabaseAsync(
               options,
               (database) => setCanonicalSqliteSessionMainKey(database, mainKey),
               params.assertCurrent,
@@ -217,7 +217,7 @@ export async function runSessionStartupMigration(params: {
   }
   for (const databasePath of coldCloses) {
     try {
-      await closeOAgentDatabaseByPathAsync(databasePath);
+      await closeAurotroneAgentDatabaseByPathAsync(databasePath);
     } catch (error) {
       errors.add(error);
     }

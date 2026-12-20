@@ -8,8 +8,8 @@ import type {
   CodeModeWorkerPayload,
   CodeModeWorkerThreadResult,
   CodeModeWorkerResult,
-} from "o/plugin-sdk/code-mode-executor-runtime";
-import * as processRuntime from "o/plugin-sdk/process-runtime";
+} from "aurotrone/plugin-sdk/code-mode-executor-runtime";
+import * as processRuntime from "aurotrone/plugin-sdk/process-runtime";
 import type { Snapshot } from "quickjs-wasi";
 import { onTestFinished, vi } from "vitest";
 import { codeModeExecutor } from "./executor.js";

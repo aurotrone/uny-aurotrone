@@ -5,8 +5,8 @@ import { expect, it } from "vitest";
 import { postgresStoreNamespace } from "../infra/database-engine/postgres-schema.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { usePostgresTestHarness } from "../infra/postgres-sync/postgres.test-support.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { STATE_SUPERVISION_KEY } from "../state/o-state-ownership.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { STATE_SUPERVISION_KEY } from "../state/aurotrone-state-ownership.js";
 import { runStateOwnerCli, stateOwnerEnv } from "./cli-process-fixture.test-support.js";
 
 const fixture = usePostgresTestHarness("ownstat");
@@ -24,15 +24,15 @@ it.skipIf(!fixture.connection)("reports the persisted PostgreSQL ownership claim
     }),
   );
 
-  const databasePath = resolveOStateSqlitePath(env);
+  const databasePath = resolveAurotroneStateSqlitePath(env);
   const storeId = randomUUID();
   const namespace = postgresStoreNamespace(fixture.prefix, "state", storeId);
   fs.mkdirSync(path.dirname(databasePath), { recursive: true });
   {
     using anchor = openNodeSqliteDatabase(databasePath);
-    anchor.exec("CREATE TABLE o_engine_anchor (store_id TEXT, engine TEXT, schema TEXT)");
+    anchor.exec("CREATE TABLE aurotrone_engine_anchor (store_id TEXT, engine TEXT, schema TEXT)");
     anchor
-      .prepare("INSERT INTO o_engine_anchor VALUES (?, 'postgres', ?)")
+      .prepare("INSERT INTO aurotrone_engine_anchor VALUES (?, 'postgres', ?)")
       .run(storeId, namespace);
   }
   const prepared = await runStateOwnerCli(env, [

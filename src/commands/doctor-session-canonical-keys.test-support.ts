@@ -2,7 +2,7 @@ import { deriveSessionPredicateColumns } from "../config/sessions/session-predic
 import { resolveSqliteTargetFromSessionStorePath } from "../config/sessions/session-sqlite-target.js";
 import { createTranscriptEventInserter } from "../config/sessions/transcript-payload.js";
 import type { InternalSessionEntry as SessionEntry } from "../config/sessions/types.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
 import { repairCanonicalSessionKeys as repairSessionKeys } from "./doctor-session-canonical-keys.js";
 
 export async function repairCanonicalSessionKeys(params: Parameters<typeof repairSessionKeys>[0]) {
@@ -25,7 +25,7 @@ export function insertLegacySession(params: {
   sessionKey: string;
   storePath: string;
 }): void {
-  const database = openOAgentDatabase({
+  const database = openAurotroneAgentDatabase({
     agentId: params.agentId,
     env: params.env,
     path: resolveSqliteTargetFromSessionStorePath(params.storePath, {

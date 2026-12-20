@@ -458,7 +458,7 @@ export class ShellChromeOwner {
       this.cancelPendingLazyAction();
       return;
     }
-    if (this.palette.handlePendingShortcut(event) || document.AurotroneModalLayers?.size) {
+    if (this.palette.handlePendingShortcut(event) || document.openAuroModalLayers?.size) {
       return;
     }
     if (host.navDrawerOpen && isMobileNavLayout()) {
@@ -625,7 +625,7 @@ export class ShellChromeOwner {
       overlaySnapshot?.devicePairSetupOpen ||
       (host.elements.approvalOverlay?.isConnected &&
         host.elements.approvalOverlay.dialogOpen === true) ||
-      document.AurotroneModalLayers?.size ||
+      document.openAuroModalLayers?.size ||
       registryFor(document).stack.at(-1)?.open
     ) {
       return true;
@@ -661,7 +661,7 @@ export class ShellChromeOwner {
       eventType: SHELL_APPROVALS_OPEN_EVENT,
       approvalFocusOrigin:
         opener instanceof HTMLElement
-          ? { opener, pane: opener.closest("o-chat-pane") }
+          ? { opener, pane: opener.closest("aurotrone-chat-pane") }
           : undefined,
     });
   };
@@ -683,7 +683,7 @@ export class ShellChromeOwner {
     }
     const host = this.host;
     const component = shellComponentForAction(event);
-    const tagName = component ? SHELL_COMPONENT_TAGS[component] : "o-assistant-panel";
+    const tagName = component ? SHELL_COMPONENT_TAGS[component] : "aurotrone-assistant-panel";
     if (component && !this.requestedComponents.has(component)) {
       this.requestShellComponent(component);
       return;

@@ -11,7 +11,7 @@ import {
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
 } from "../../plugins/runtime.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { prepareSessionWorkerPlacementPatchValidation } from "../server-methods/sessions-shared.js";
 import type { WorkerSessionPlacementRecord } from "./placement-record.js";
 import {
@@ -185,7 +185,7 @@ it.each([
 });
 
 it("reads inherited runtime off thread and observes parent updates", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     const parent = { agentId: "main", sessionKey: "agent:main:parent-runtime" };
     const updateParent = (providerOverride: string, modelOverride: string, updatedAt: number) =>
@@ -352,7 +352,7 @@ it("sessions.patch keeps device-folder placements on runtimes with node sandbox 
     () => placement,
     folder,
   );
-  const toO = await prepareRuntimePatch(
+  const toAurotrone = await prepareRuntimePatch(
     "some-provider",
     "some-model",
     () => placement,
@@ -360,10 +360,10 @@ it("sessions.patch keeps device-folder placements on runtimes with node sandbox 
   );
   try {
     expect(toRemoteHarness.validate()).toContain("runs in a device folder");
-    expect(toO.validate()).toBeUndefined();
+    expect(toAurotrone.validate()).toBeUndefined();
   } finally {
     toRemoteHarness.release();
-    toO.release();
+    toAurotrone.release();
   }
 });
 
@@ -384,7 +384,7 @@ it("sessions.patch allows auto fallback and rechecks execution mode", async () =
 });
 
 it("sessions.patch lets an inherited child on a device select an explicit model", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     const placement = activePlacement("s9", { executionMode: "remote-exec" });
     const parentKey = "agent:main:s9-parent";
@@ -433,7 +433,7 @@ it("sessions.patch lets an inherited child on a device select an explicit model"
 });
 
 it("sessions.patch checks only the attached device when switching runtimes", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     registerHarness("device-harness", { autoSelection: { providerIds: ["device-harness"] } });
     const active = activePlacement("s10", { executionMode: "remote-exec" });

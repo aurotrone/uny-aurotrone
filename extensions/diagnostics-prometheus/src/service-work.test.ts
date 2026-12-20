@@ -5,7 +5,7 @@ import {
 } from "./service.test-helpers.js";
 
 // mock-isolation: Keep Gateway runtime initialization outside the fixture; scrape as a read-authorized operator.
-vi.mock("o/plugin-sdk/gateway-request-authority", () => ({
+vi.mock("aurotrone/plugin-sdk/gateway-request-authority", () => ({
   getGatewayRequestAuthorityV1: () => ({ scopes: ["operator.read"] }),
 }));
 
@@ -30,11 +30,11 @@ it("replaces live owner counts through idle, source retirement, and exporter res
     listener?.(next);
   };
   try {
-    expect(metrics.render()).toContain('o_sessions_active{state="running"} 3');
-    expect(metrics.render()).toContain('o_sessions_active{state="queued"} 1');
-    expect(metrics.render()).toContain('o_gateway_active_work{kind="agentRuns"} 4');
-    expect(metrics.render()).toContain('o_gateway_active_work{kind="chatRuns"} 3');
-    expect(metrics.render()).toContain('o_gateway_active_work{kind="queuedTurns"} 2');
+    expect(metrics.render()).toContain('aurotrone_sessions_active{state="running"} 3');
+    expect(metrics.render()).toContain('aurotrone_sessions_active{state="queued"} 1');
+    expect(metrics.render()).toContain('aurotrone_gateway_active_work{kind="agentRuns"} 4');
+    expect(metrics.render()).toContain('aurotrone_gateway_active_work{kind="chatRuns"} 3');
+    expect(metrics.render()).toContain('aurotrone_gateway_active_work{kind="queuedTurns"} 2');
     for (let index = 0; index < 60; index++) {
       metrics.record({ type: "session.state", state: "processing" });
     }
@@ -43,17 +43,17 @@ it("replaces live owner counts through idle, source retirement, and exporter res
       work: { agentRuns: 0, chatRuns: 0, queuedTurns: 0 },
     });
     const idle = metrics.render();
-    expect(idle).toContain('o_session_state_total{reason="none",state="processing"} 60');
-    expect(idle).toContain('o_sessions_active{state="running"} 0');
-    expect(idle).toContain('o_sessions_active{state="queued"} 0');
-    expect(idle).toContain('o_gateway_active_work{kind="agentRuns"} 0');
-    expect(idle).toContain('o_gateway_active_work{kind="chatRuns"} 0');
-    expect(idle).toContain('o_gateway_active_work{kind="queuedTurns"} 0');
-    expect(idle).toContain("# TYPE o_sessions_active gauge");
-    expect(idle).toContain("# TYPE o_gateway_active_work gauge");
+    expect(idle).toContain('aurotrone_session_state_total{reason="none",state="processing"} 60');
+    expect(idle).toContain('aurotrone_sessions_active{state="running"} 0');
+    expect(idle).toContain('aurotrone_sessions_active{state="queued"} 0');
+    expect(idle).toContain('aurotrone_gateway_active_work{kind="agentRuns"} 0');
+    expect(idle).toContain('aurotrone_gateway_active_work{kind="chatRuns"} 0');
+    expect(idle).toContain('aurotrone_gateway_active_work{kind="queuedTurns"} 0');
+    expect(idle).toContain("# TYPE aurotrone_sessions_active gauge");
+    expect(idle).toContain("# TYPE aurotrone_gateway_active_work gauge");
     publish(undefined);
-    expect(metrics.render()).not.toContain("o_sessions_active");
-    expect(metrics.render()).not.toContain("o_gateway_active_work");
+    expect(metrics.render()).not.toContain("aurotrone_sessions_active");
+    expect(metrics.render()).not.toContain("aurotrone_gateway_active_work");
 
     metrics.stop();
     expect(listener).toBeUndefined();
@@ -63,8 +63,8 @@ it("replaces live owner counts through idle, source retirement, and exporter res
     });
     expect(metrics.render()).toBe("");
     metrics.start();
-    expect(metrics.render()).toContain('o_sessions_active{state="running"} 1');
-    expect(metrics.render()).not.toContain("o_session_state_total");
+    expect(metrics.render()).toContain('aurotrone_sessions_active{state="running"} 1');
+    expect(metrics.render()).not.toContain("aurotrone_session_state_total");
   } finally {
     metrics.stop();
   }
@@ -92,7 +92,7 @@ it("scrapes fixed registry gauges and cumulative counters only while diagnostics
     collect,
   );
   try {
-    expect(disabled.render()).not.toContain("o_agent_run_registry_");
+    expect(disabled.render()).not.toContain("aurotrone_agent_run_registry_");
     expect(collect).not.toHaveBeenCalled();
   } finally {
     disabled.stop();
@@ -109,30 +109,30 @@ it("scrapes fixed registry gauges and cumulative counters only while diagnostics
       metrics
         .render()
         .split("\n")
-        .filter((line) => line.startsWith("o_agent_run_registry_"))
+        .filter((line) => line.startsWith("aurotrone_agent_run_registry_"))
         .toSorted();
     const expected = [
-      "o_agent_run_registry_contexts 2",
-      "o_agent_run_registry_claims 3",
-      "o_agent_run_registry_queued_leases 1",
-      "o_agent_run_registry_deferred_clears 1",
-      "o_agent_run_registry_oldest_deferred_clear_seconds 4.5",
-      "o_agent_run_registry_installs_total 8",
-      "o_agent_run_registry_replacements_total 1",
-      'o_agent_run_registry_removals_total{reason="clear"} 3',
-      'o_agent_run_registry_removals_total{reason="sweep"} 2',
+      "aurotrone_agent_run_registry_contexts 2",
+      "aurotrone_agent_run_registry_claims 3",
+      "aurotrone_agent_run_registry_queued_leases 1",
+      "aurotrone_agent_run_registry_deferred_clears 1",
+      "aurotrone_agent_run_registry_oldest_deferred_clear_seconds 4.5",
+      "aurotrone_agent_run_registry_installs_total 8",
+      "aurotrone_agent_run_registry_replacements_total 1",
+      'aurotrone_agent_run_registry_removals_total{reason="clear"} 3',
+      'aurotrone_agent_run_registry_removals_total{reason="sweep"} 2',
     ].toSorted();
     expect(samples()).toEqual(expected);
     expect(samples()).toEqual(expected);
     snapshot.contexts = 0;
     snapshot.clears = 5;
-    expect(samples()).toContain("o_agent_run_registry_contexts 0");
-    expect(samples()).toContain('o_agent_run_registry_removals_total{reason="clear"} 5');
+    expect(samples()).toContain("aurotrone_agent_run_registry_contexts 0");
+    expect(samples()).toContain('aurotrone_agent_run_registry_removals_total{reason="clear"} 5');
   } finally {
     metrics.stop();
   }
   expect(stop).toHaveBeenCalledOnce();
-  expect(metrics.render()).not.toContain("o_agent_run_registry_");
+  expect(metrics.render()).not.toContain("aurotrone_agent_run_registry_");
 });
 
 it("samples cleanup waits and absolute late settlements without double counting", () => {
@@ -165,25 +165,25 @@ it("samples cleanup waits and absolute late settlements without double counting"
   );
   try {
     for (const text of [metrics.render(), metrics.render()]) {
-      expect(text).toContain('o_agent_cleanup_pending{step="embedded-abort-settle"} 1');
+      expect(text).toContain('aurotrone_agent_cleanup_pending{step="embedded-abort-settle"} 1');
       expect(text).toContain(
-        'o_agent_cleanup_oldest_pending_seconds{step="embedded-abort-settle"} 12',
+        'aurotrone_agent_cleanup_oldest_pending_seconds{step="embedded-abort-settle"} 12',
       );
       expect(text).toContain(
-        'o_agent_cleanup_timeouts_total{step="embedded-abort-settle"} 4',
+        'aurotrone_agent_cleanup_timeouts_total{step="embedded-abort-settle"} 4',
       );
       expect(text).toContain(
-        'o_agent_cleanup_late_settlements_total{outcome="success",step="embedded-abort-settle"} 2',
+        'aurotrone_agent_cleanup_late_settlements_total{outcome="success",step="embedded-abort-settle"} 2',
       );
       expect(text).toContain(
-        'o_agent_cleanup_late_settlements_total{outcome="rejection",step="embedded-abort-settle"} 1',
+        'aurotrone_agent_cleanup_late_settlements_total{outcome="rejection",step="embedded-abort-settle"} 1',
       );
-      expect(text).toContain('o_agent_cleanup_waiting_sessions{reason="streaming_idle"} 1');
-      expect(text).toContain('o_agent_cleanup_waiting_messages{reason="streaming_idle"} 45');
+      expect(text).toContain('aurotrone_agent_cleanup_waiting_sessions{reason="streaming_idle"} 1');
+      expect(text).toContain('aurotrone_agent_cleanup_waiting_messages{reason="streaming_idle"} 45');
     }
     wait.messages = 0;
     expect(metrics.render()).toContain(
-      'o_agent_cleanup_waiting_messages{reason="streaming_idle"} 0',
+      'aurotrone_agent_cleanup_waiting_messages{reason="streaming_idle"} 0',
     );
   } finally {
     metrics.stop();

@@ -3,8 +3,8 @@ import {
   replaceChannelCommandSource,
   trimChannelCommandSource,
   type ChannelCommandSource,
-} from "o/plugin-sdk/channel-inbound";
-import { escapeRegExp } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/channel-inbound";
+import { escapeRegExp } from "aurotrone/plugin-sdk/text-utility-runtime";
 import type { FeishuMessageEvent } from "./event-types.js";
 import type { MentionTarget } from "./mention-target.types.js";
 import { isFeishuGroupChatType } from "./types.js";

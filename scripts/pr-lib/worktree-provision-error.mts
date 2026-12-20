@@ -1,16 +1,16 @@
 import { redactSensitiveText } from "../../src/logging/redact.js";
-import { OStateLeaseAcquisitionError } from "../../src/state/o-state-lease-error.js";
+import { AurotroneStateLeaseAcquisitionError } from "../../src/state/aurotrone-state-lease-error.js";
 import {
-  encodeOStateWorkerError,
-  hydrateOStateWorkerError,
-  retainOStateWorkerErrorPayload,
-} from "../../src/state/o-state-worker-error.js";
+  encodeAurotroneStateWorkerError,
+  hydrateAurotroneStateWorkerError,
+  retainAurotroneStateWorkerErrorPayload,
+} from "../../src/state/aurotrone-state-worker-error.js";
 
 /** Render the closed error contract, never arbitrary thrown-object properties. */
 export function formatProvisionError(error: unknown): string {
   const unavailable = "Provisioning failed; diagnostic unavailable.";
   try {
-    const graph = encodeOStateWorkerError(error, { includeOrdinary: true });
+    const graph = encodeAurotroneStateWorkerError(error, { includeOrdinary: true });
     if (!graph) {
       return typeof error === "string"
         ? redactSensitiveText(error, { mode: "tools" })
@@ -19,13 +19,13 @@ export function formatProvisionError(error: unknown): string {
     // Error fields can be replaced at runtime. The wire owner validates all
     // graph fields before JSON can invoke a hostile field's toJSON hook.
     const carrier = new Error();
-    retainOStateWorkerErrorPayload(carrier, graph);
-    const validated = hydrateOStateWorkerError(carrier, { includeOrdinary: true });
+    retainAurotroneStateWorkerErrorPayload(carrier, graph);
+    const validated = hydrateAurotroneStateWorkerError(carrier, { includeOrdinary: true });
     if (validated === carrier) {
       return unavailable;
     }
     let outcome;
-    if (error instanceof OStateLeaseAcquisitionError) {
+    if (error instanceof AurotroneStateLeaseAcquisitionError) {
       const value = error.outcome;
       const { kind } = value;
       if (kind === "store-unavailable") {
@@ -52,7 +52,7 @@ export function formatProvisionError(error: unknown): string {
     }
     return JSON.stringify(
       {
-        error: encodeOStateWorkerError(validated, { includeOrdinary: true }),
+        error: encodeAurotroneStateWorkerError(validated, { includeOrdinary: true }),
         ...(outcome === undefined ? {} : { outcome }),
       },
       (_key, value: unknown) =>

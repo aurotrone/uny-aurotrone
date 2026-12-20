@@ -1,8 +1,8 @@
-import { formatCliCommand } from "o/plugin-sdk/cli-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { logInfo } from "o/plugin-sdk/logging-core";
-import { captureRuntimeConfigAsyncReader } from "o/plugin-sdk/runtime-config-snapshot";
-import { danger, success, defaultRuntime, type RuntimeEnv } from "o/plugin-sdk/runtime-env";
+import { formatCliCommand } from "aurotrone/plugin-sdk/cli-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { logInfo } from "aurotrone/plugin-sdk/logging-core";
+import { captureRuntimeConfigAsyncReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { danger, success, defaultRuntime, type RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
 import { resolveWhatsAppAccount } from "./accounts.js";
 import { restoreCredsFromBackupIfNeeded } from "./auth-store.js";
 import { closeWaSocket, waitForWhatsAppLoginResult } from "./connection-controller.js";

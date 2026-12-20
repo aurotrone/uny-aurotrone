@@ -1,4 +1,4 @@
-import type { MeetingPlatformAdapter } from "o/plugin-sdk/meeting-runtime";
+import type { MeetingPlatformAdapter } from "aurotrone/plugin-sdk/meeting-runtime";
 
 export const SLACK_HUDDLE_JOIN_SETTLE_MS = 30_000;
 
@@ -34,7 +34,7 @@ export const slackHuddleStatusPrelude: Parameters<
   // fail closed. The page identity then rejects other workspaces.
   const channelOnlySession = Boolean(expectedIdentity && !/^slack-huddle:[TE][A-Z0-9]+:/.test(expectedIdentity));
   const headerMember = identityVerified && Boolean(firstRaw(selectors.channelHeaderInHuddle));
-  let workspaceBound = !channelOnlySession || Boolean(window.__oSlackHuddleWorkspaces?.[expectedIdentity]);
+  let workspaceBound = !channelOnlySession || Boolean(window.__aurotroneSlackHuddleWorkspaces?.[expectedIdentity]);
   // Only a session that owns this page lifetime's marker may bind; after a reload an established
   // session has no marker and fails closed rather than adopting whatever workspace is showing.
   const ownsPageMarker = Boolean(sameRecordedIdentity && priorMeeting.sessionId === sessionId &&
@@ -46,7 +46,7 @@ export const slackHuddleStatusPrelude: Parameters<
       pageTeam = new URL(location.href).pathname.match(/^\\/(?:client|huddle)\\/([TE][A-Z0-9]{8,})\\//)?.[1];
     } catch { /* An unparseable page URL cannot establish workspace membership. */ }
     if (pageTeam) {
-      (window.__oSlackHuddleWorkspaces ||= {})[expectedIdentity] = pageTeam;
+      (window.__aurotroneSlackHuddleWorkspaces ||= {})[expectedIdentity] = pageTeam;
       workspaceBound = true;
     }
   }
@@ -56,7 +56,7 @@ export const slackHuddleStatusPrelude: Parameters<
   // click: this session still owns the page marker (and is not leaving), plus the in-call membership
   // header, or the same preview with no other call live.
   const markerOwned = () => {
-    const marker = window.__oSlackHuddle;
+    const marker = window.__aurotroneSlackHuddle;
     return !marker || (marker.sessionId === sessionId && !marker.leavePending);
   };
   const authorityHolds = () => meetingIdentity(location.href) === expectedIdentity && markerOwned() &&
@@ -75,7 +75,7 @@ export const slackHuddleStatusPrelude: Parameters<
   if (canMutateSession && identityVerified && meetingOwnerConflict) adoptAudioBridgeSourcesForSession();
   if (canMutateSession && !inCall) retireOwnedAudioBridges();
   if (canMutateSession && identityVerified) {
-    window.__oSlackHuddle = {
+    window.__aurotroneSlackHuddle = {
       ...(sameRecordedIdentity && !meetingOwnerConflict ? priorMeeting : {}),
       identity: expectedIdentity,
       sessionId: sessionId || priorMeeting?.sessionId,
@@ -87,7 +87,7 @@ export const slackHuddleStatusPrelude: Parameters<
       ...(!inCall && inCallControl && (confirmation || multiDevice) ? { joinRequested: false } : {}),
     };
   } else if (canMutateSession && priorMeeting && !currentIdentity && !lobbyWaiting) {
-    delete window.__oSlackHuddle;
+    delete window.__aurotroneSlackHuddle;
   }
   const currentMicrophone = () => preview ? first(selectors.previewMicrophone) : first(selectors.microphone);
   const readMicrophone = () => {
@@ -214,8 +214,8 @@ export const slackHuddleStatusPrelude: Parameters<
     } else if (readMicrophone() === "on") {
       manualAction = manualActionFor("slack-microphone-required", "Mute the Slack huddle microphone before joining, then retry.");
     } else {
-      window.__oSlackHuddle.joinRequested = true;
-      window.__oSlackHuddle.joinRequestedAt = Date.now();
+      window.__aurotroneSlackHuddle.joinRequested = true;
+      window.__aurotroneSlackHuddle.joinRequestedAt = Date.now();
       join.click();
       clickedJoin = true;
       notes.push("Clicked Join Huddle for an active Slack huddle.");
@@ -231,7 +231,7 @@ export const slackHuddleStatusPrelude: Parameters<
   if (canMutateSession && channelOnlySession && !inCallControl && !joinSettling &&
       meetingIdentity(location.href) === expectedIdentity &&
       firstRaw(selectors.channelHeader) && !firstRaw(selectors.channelHeaderInHuddle)) {
-    delete window.__oSlackHuddleWorkspaces?.[expectedIdentity];
+    delete window.__aurotroneSlackHuddleWorkspaces?.[expectedIdentity];
   }
   if (authorityLost) {
     notes.push("Slack huddle state changed during status; later controls were left untouched.");

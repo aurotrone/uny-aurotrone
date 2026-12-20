@@ -10,7 +10,7 @@ import {
 } from "../../test-support/streaming-error-response.js";
 
 const { extractMock, fetchMock, brewMock, runMock, downloads } = vi.hoisted(() => ({
-  extractMock: vi.fn<typeof import("o/plugin-sdk/setup-tools").extractArchive>(),
+  extractMock: vi.fn<typeof import("aurotrone/plugin-sdk/setup-tools").extractArchive>(),
   fetchMock: vi.fn(),
   brewMock: vi.fn(),
   runMock: vi.fn(),
@@ -18,10 +18,10 @@ const { extractMock, fetchMock, brewMock, runMock, downloads } = vi.hoisted(() =
 }));
 
 // mock-isolation: Supply the controlled downloader without opening a real network request.
-vi.mock("o/plugin-sdk/ssrf-runtime", () => ({ fetchWithSsrFGuard: fetchMock }));
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({ fetchWithSsrFGuard: fetchMock }));
 
-vi.mock("o/plugin-sdk/setup-tools", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/setup-tools")>();
+vi.mock("aurotrone/plugin-sdk/setup-tools", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/setup-tools")>();
   return {
     ...actual,
     extractArchive: extractMock.mockImplementation(actual.extractArchive),
@@ -30,12 +30,12 @@ vi.mock("o/plugin-sdk/setup-tools", async (importOriginal) => {
 });
 
 // mock-isolation: Inspect installer commands without executing host processes.
-vi.mock("o/plugin-sdk/run-command", () => ({
+vi.mock("aurotrone/plugin-sdk/run-command", () => ({
   runPluginCommandWithTimeout: runMock,
 }));
 
-vi.mock("o/plugin-sdk/temp-path", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/temp-path")>();
+vi.mock("aurotrone/plugin-sdk/temp-path", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/temp-path")>();
   const withTempDownloadPath: typeof actual.withTempDownloadPath = (params, run) =>
     actual.withTempDownloadPath(params, async (tmpPath) => {
       downloads.push(tmpPath);
@@ -82,7 +82,7 @@ function setProcessPlatform(platform: NodeJS.Platform, arch = "x64") {
 }
 
 beforeEach(async () => {
-  workDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-signal-install-"));
+  workDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-signal-install-"));
   filePath = path.join(workDir, "signal-cli.tgz");
   extractMock.mockClear();
   for (const mock of [fetchMock, brewMock, runMock]) {

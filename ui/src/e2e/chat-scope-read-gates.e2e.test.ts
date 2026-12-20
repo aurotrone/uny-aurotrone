@@ -135,7 +135,7 @@ suite.define(() => {
       });
       await page.goto(controlUiSessionUrl(suite.server.baseUrl, row.key));
       await gateway.waitForRequest("sessions.messages.subscribe", { match: { key: row.key } });
-      await page.locator("o-chat-pane.chat-pane-cache__pane--active").waitFor();
+      await page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active").waitFor();
       await gateway.waitForRequest("sessions.github.options");
       const ownRead = await gateway.waitForRequest(subscribe);
       expect(ownRead.params).toMatchObject({ sessionKeys: [row.key] });

@@ -93,7 +93,7 @@ describe.runIf(process.env.AUROTRONE_BROWSER_MCP_E2E === "1")("Chrome MCP frame 
             if (mode === "removed iframe element") {
               await frameButton.evaluate((button) => {
                 const observer = new MutationObserver(() => {
-                  if (document.querySelector("[data-o-mcp-overlay]")) {
+                  if (document.querySelector("[data-aurotrone-mcp-overlay]")) {
                     button.remove();
                     observer.disconnect();
                   }
@@ -117,9 +117,9 @@ describe.runIf(process.env.AUROTRONE_BROWSER_MCP_E2E === "1")("Chrome MCP frame 
               expect(screenshot.labelsCount).toBe(clipToFrameRef ? 1 : crossOrigin ? 34 : 2);
               expect((await fs.stat(imagePath)).size).toBeGreaterThan(0);
             }
-            expect(await page.locator("[data-o-mcp-overlay]").count()).toBe(0);
+            expect(await page.locator("[data-aurotrone-mcp-overlay]").count()).toBe(0);
             expect(
-              await page.frameLocator("iframe").locator("[data-o-mcp-overlay]").count(),
+              await page.frameLocator("iframe").locator("[data-aurotrone-mcp-overlay]").count(),
             ).toBe(0);
           } finally {
             if (imagePath) {

@@ -125,7 +125,7 @@ export const SYSTEM_PROMPT_SECTIONS = [
     budgetBytes: 928,
   },
   {
-    id: "o_control",
+    id: "aurotrone_control",
     owner: "system-prompt-control.ts",
     region: "dynamic",
     includedWhen: "aurotrone or gateway tool, a setup issue, or an interactive channel",

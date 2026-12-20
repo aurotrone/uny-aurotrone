@@ -1,4 +1,4 @@
-import { resolveOCliInvocation } from "../../../cli-invocation.mjs";
+import { resolveAurotroneCliInvocation } from "../../../cli-invocation.mjs";
 import {
   UPDATE_IN_PROGRESS_ENV,
   UPDATE_PARENT_RUNS_POST_ACTIVATION_INSPECTIONS_ENV,
@@ -99,7 +99,7 @@ export async function runPostActivationInspections(params: {
       ]) {
         delete baseEnv[key];
       }
-      const invocation = resolveOCliInvocation({
+      const invocation = resolveAurotroneCliInvocation({
         execPath: params.nodeRunner ?? resolveNodeRunner(),
         entryPath,
         execArgv: [],

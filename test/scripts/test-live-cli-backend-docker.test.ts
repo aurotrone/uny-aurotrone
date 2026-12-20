@@ -54,7 +54,7 @@ it("validates setup early and forwards argument overrides into Docker", () => {
     "AUROTRONE_LIVE_CLI_BACKEND_ALLOW_PROVIDER_SKIP",
   ];
   const { result, capture } = runDockerFixture(
-    "o-live-cli-capture-",
+    "aurotrone-live-cli-capture-",
     Object.fromEntries(controls.map((key) => [key, "forwarded"])),
   );
   expect(result.status, result.stderr).toBe(0);
@@ -91,7 +91,7 @@ it("validates setup early and forwards argument overrides into Docker", () => {
 });
 
 it("passes only subscription credentials to a Claude subscription container", () => {
-  const { result, capture } = runDockerFixture("o-live-cli-subscription-", {
+  const { result, capture } = runDockerFixture("aurotrone-live-cli-subscription-", {
     AUROTRONE_LIVE_CLI_BACKEND_AUTH: "subscription",
     CLAUDE_CODE_OAUTH_TOKEN: "synthetic-subscription-token",
     ANTHROPIC_API_KEY: "synthetic-api-key",

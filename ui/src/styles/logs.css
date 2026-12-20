@@ -2,7 +2,7 @@ main.content:where(.content--logs-page) {
   overflow: hidden;
 }
 
-main.content:where(.content--logs-page) > o-router-outlet {
+main.content:where(.content--logs-page) > aurotrone-router-outlet {
   display: flex;
   flex-direction: column;
   margin-top: 0;
@@ -11,7 +11,7 @@ main.content:where(.content--logs-page) > o-router-outlet {
   width: 100%;
 }
 
-o-logs-page {
+aurotrone-logs-page {
   display: contents;
 }
 
@@ -263,13 +263,13 @@ main.content:where(.content--logs-page) .content-header {
     overflow: hidden;
   }
 
-  main.content.content--logs-page > o-router-outlet {
+  main.content.content--logs-page > aurotrone-router-outlet {
     display: flex;
     flex: 1 1 auto;
     height: auto;
   }
 
-  .content.content--logs-page o-logs-page {
+  .content.content--logs-page aurotrone-logs-page {
     display: contents;
   }
 

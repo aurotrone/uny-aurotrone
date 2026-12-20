@@ -16,7 +16,7 @@ type Step = {
 
 it("keeps the Bun action's staging helper and pin in its trusted sparse checkout", () => {
   const workflow = parse(
-    readFileSync(".github/workflows/o-live-and-e2e-checks-reusable.yml", "utf8"),
+    readFileSync(".github/workflows/aurotrone-live-and-e2e-checks-reusable.yml", "utf8"),
   ) as { jobs: { validate_selected_ref: { steps: Step[] } } };
   const steps = workflow.jobs.validate_selected_ref.steps;
   const requiredStep = (name: string) => {
@@ -45,8 +45,8 @@ it("keeps the Bun action's staging helper and pin in its trusted sparse checkout
   const files = [
     "package.json",
     ".github/actions/setup-test-bun/action.yml",
-    "scripts/stage-o-bun.sh",
-    "scripts/lib/o-bun.json",
+    "scripts/stage-aurotrone-bun.sh",
+    "scripts/lib/aurotrone-bun.json",
   ];
   for (const file of files) {
     mkdirSync(dirname(join(root, file)), { recursive: true });

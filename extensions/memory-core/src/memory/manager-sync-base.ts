@@ -1,26 +1,26 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import type { DatabaseSync } from "node:sqlite";
-import type { AcquireConfiguredProviderLocalService } from "o/plugin-sdk/embedding-providers";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
+import type { AcquireConfiguredProviderLocalService } from "aurotrone/plugin-sdk/embedding-providers";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import type {
   MemoryEmbeddingProvider,
   MemoryEmbeddingProviderRuntime,
-} from "o/plugin-sdk/memory-core-host-engine-embeddings";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
 import {
   createSubsystemLogger,
   resolveAgentDir,
   resolveUserPath,
-  type OConfig,
+  type AurotroneConfig,
   type ResolvedMemorySearchConfig,
-} from "o/plugin-sdk/memory-core-host-engine-foundation";
-import type { SessionTranscriptCorpusEntry } from "o/plugin-sdk/memory-core-host-engine-sessions";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
+import type { SessionTranscriptCorpusEntry } from "aurotrone/plugin-sdk/memory-core-host-engine-sessions";
 import type {
   MemorySessionSyncTarget,
   MemorySource,
   MemoryWorkspaceFiles,
   MemorySyncParams,
   MemorySyncProgressUpdate,
-} from "o/plugin-sdk/memory-core-host-engine-storage";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 import { resolveEmbeddingProviderIndexIdentity } from "./embeddings.js";
 import type { MemoryIndexDatabase } from "./manager-database-context.js";
 import type { MemoryEmbeddingCacheRetireFence } from "./manager-embedding-cache-retire.js";
@@ -185,7 +185,7 @@ export abstract class MemoryManagerSyncBase {
   protected abstract readonly runInBackgroundContext: NonNullable<
     MemoryCoreRuntimeHost["runInBackgroundContext"]
   >;
-  protected abstract readonly cfg: OConfig;
+  protected abstract readonly cfg: AurotroneConfig;
   protected abstract readonly agentId: string;
   protected abstract readonly workspaceDir: string;
   protected abstract readonly settings: ResolvedMemorySearchConfig;

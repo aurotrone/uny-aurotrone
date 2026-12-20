@@ -120,7 +120,7 @@ gateway.controlUi.experimental.composerPredictions.enabled
 gateway.controlUi.experimental.composerPredictions.model
 gateway.controlUi.sessionObserver
 gateway.nodes.ssh.*
-gateway.oId.enabled
+gateway.aurotroneId.enabled
 gateway.roles.default
 local.accent
 local.background.presentation
@@ -204,7 +204,7 @@ profile.github.agents.*
 profile.github.mine
 profile.github.shared
 profile.modelAccounts.*
-profile.oId
+profile.aurotroneId
 profile.prAttribution
 profile.usageStatistics
 providers.*

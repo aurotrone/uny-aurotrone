@@ -2,11 +2,11 @@ import { afterEach, expect, it, vi } from "vitest";
 import { trackSqliteStatementExecutions } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import {
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import { writeSessionEntry } from "./session-accessor.sqlite-entry-store.js";
 import { replaceSessionEntrySync } from "./session-accessor.sqlite-entry.js";
@@ -23,8 +23,8 @@ const retainedPrompt = "retained skill prompt ".repeat(400);
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 afterEach(() => {
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
 });
 
 function createFixture() {
@@ -33,7 +33,7 @@ function createFixture() {
     env: { ...process.env, AUROTRONE_STATE_DIR: tempDirs.make("session-provenance-") },
     sessionKey: "agent:main:provenance",
   };
-  const database = openOAgentDatabase(scope);
+  const database = openAurotroneAgentDatabase(scope);
   const entry: SessionEntry = {
     sessionId: "target",
     updatedAt: 20,
@@ -63,7 +63,7 @@ function createFixture() {
   return { scope, database, entry, transcriptScope, read, window, append };
 }
 
-function trackEntryReadProbes(database: ReturnType<typeof openOAgentDatabase>) {
+function trackEntryReadProbes(database: ReturnType<typeof openAurotroneAgentDatabase>) {
   return trackSqliteStatementExecutions(
     requireNativeSqliteDatabase(database.db),
     ["transcript", "window"],
@@ -93,7 +93,7 @@ it.each([
         updatedAt: 10,
       });
     }
-    runOAgentWriteTransaction((db) => {
+    runAurotroneAgentWriteTransaction((db) => {
       if (root === "unknown") {
         ensureTranscriptSessionRoot(db, transcriptScope, 10);
         db.db
@@ -169,7 +169,7 @@ it.each(["transcript-first", "entry-first"] as const)(
         tracker.restore();
       },
     };
-    runOAgentWriteTransaction((db) => {
+    runAurotroneAgentWriteTransaction((db) => {
       if (order === "transcript-first") {
         append();
       }
@@ -230,9 +230,9 @@ it.each([
     expect(
       JSON.parse(String(read("session_nodes", "entry_json")?.entry_json)).createdActor,
     ).toEqual(createdActor);
-    closeOAgentDatabasesForTest();
-    closeOStateDatabaseForTest();
-    const reopened = openOAgentDatabase(scope);
+    closeAurotroneAgentDatabasesForTest();
+    closeAurotroneStateDatabaseForTest();
+    const reopened = openAurotroneAgentDatabase(scope);
     replaceSessionEntrySync(scope, {
       sessionId: entry.sessionId,
       updatedAt: 30,

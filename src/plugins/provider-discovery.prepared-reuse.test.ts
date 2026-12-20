@@ -7,10 +7,10 @@ import {
   prepareImplicitProviderStaticCatalog,
   resolveImplicitProviders,
 } from "../agents/models-config.providers.implicit.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as modelCatalog from "../model-catalog/index.js";
 import { buildCatalogModel } from "../plugin-sdk/provider-catalog.test-support.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { collectForRetentionCheck } from "../test-utils/retention.js";
 import { getPluginMetadataSnapshotCache, retirePluginCache } from "./plugin-cache.js";
 import { createPluginMetadataSnapshotFixture } from "./plugin-metadata.test-support.js";
@@ -23,12 +23,12 @@ import { pluginRuntimeLoaderLogger, setPluginRuntimeLoadContext } from "./runtim
 import type { ProviderPlugin } from "./types.js";
 
 async function fixture(runtimeAuth = true, authOnly?: "collision" | "sibling") {
-  const state = await createOTestState({ label: "prepared-descriptor-reuse" });
+  const state = await createAurotroneTestState({ label: "prepared-descriptor-reuse" });
   const staticId = "descriptor-static";
   const liveId = "descriptor-live";
   const authId = authOnly === "collision" ? staticId : "descriptor-auth";
   const providerIds = [staticId, liveId, ...(authOnly === "sibling" ? [authId] : [])];
-  const config: OConfig = { plugins: { allow: providerIds } };
+  const config: AurotroneConfig = { plugins: { allow: providerIds } };
   const providerConfig = {
     api: "openai-completions" as const,
     baseUrl: "https://catalog.example.invalid/v1",
@@ -124,7 +124,7 @@ async function fixture(runtimeAuth = true, authOnly?: "collision" | "sibling") {
   };
   const bind = (
     registry = pluginRegistry,
-    inputs: { config?: OConfig; env?: NodeJS.ProcessEnv } = {},
+    inputs: { config?: AurotroneConfig; env?: NodeJS.ProcessEnv } = {},
   ) =>
     setPluginRuntimeLoadContext(registry, {
       rawConfig: inputs.config ?? config,
@@ -223,7 +223,7 @@ it.each(["registry", "config", "env", "mixed", "startup"] as const)(
     const prepare = () => prepareImplicitProviderStaticCatalog(f.params);
     let prepared = change === "startup" ? await prepare() : await f.scope(prepare);
     const registry = change === "registry" ? createEmptyPluginRegistry() : f.pluginRegistry;
-    let inputs: { config?: OConfig; env?: NodeJS.ProcessEnv } = {};
+    let inputs: { config?: AurotroneConfig; env?: NodeJS.ProcessEnv } = {};
     if (change === "registry") {
       registry.providers.push(...f.pluginRegistry.providers);
       f.bind(registry);

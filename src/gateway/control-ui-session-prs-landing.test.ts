@@ -19,7 +19,7 @@ describe("resolveBranchLanding", () => {
   let root: string;
 
   const git = (...args: string[]) =>
-    execFileAsync("git", ["-c", "user.email=test@o.ai", "-c", "user.name=Test", ...args], {
+    execFileAsync("git", ["-c", "user.email=test@aurotrone.ai", "-c", "user.name=Test", ...args], {
       cwd: root,
     });
   const sha = async (ref: string) => (await git("rev-parse", ref)).stdout.trim();
@@ -44,7 +44,7 @@ describe("resolveBranchLanding", () => {
   });
 
   beforeEach(async () => {
-    root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "o-prs-landing-")));
+    root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-prs-landing-")));
     await git("init", "--initial-branch=main", ".");
     await commitFile("a.txt", "one\n", "base");
     await git("update-ref", "refs/remotes/origin/main", "HEAD");

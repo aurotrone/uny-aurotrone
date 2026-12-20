@@ -72,13 +72,13 @@ const SENTENCES = {
   "automation-agent-admin-only":
     "Aurotrone did not start this request. Only a Control UI administrator or the configured channel owner can assign an automation to another agent. Ask one of them in chat, or use the Automations page.",
   "automation-create-agent-scope":
-    "Aurotrone did not start this request. This chat can only create automations for the agent you’re talking to. Create it on the Automations page and choose the other agent. [Learn more](https://docs.o.ai/automation/cron-jobs/troubleshooting#creating-an-automation-for-another-agent).",
+    "Aurotrone did not start this request. This chat can only create automations for the agent you’re talking to. Create it on the Automations page and choose the other agent. [Learn more](https://docs.aurotrone.ai/automation/cron-jobs/troubleshooting#creating-an-automation-for-another-agent).",
   "automation-account-missing":
     "Aurotrone did not start this request. Its pinned inference account no longer exists. Pick another account with `aurotrone automations edit <jobId> --model <provider/model>@<account>`, or remove the pin with `--model <provider/model>`.",
   "automation-owner-unrecorded":
     "Aurotrone did not start this request. The automation's human owner is not recorded. Run aurotrone doctor --fix, or ask an administrator to select an owner on the Automations page.",
   "automation-edit-chat-unrecorded":
-    "Aurotrone did not start this request. This automation isn’t linked to a chat for editing. To change its instructions or tools, open it on the Automations page and choose Edit. You can still pause, resume, reschedule or remove it here, or create a new automation in this chat. [Learn more](https://docs.o.ai/automation/cron-jobs/troubleshooting#editing-an-automation-from-chat).",
+    "Aurotrone did not start this request. This automation isn’t linked to a chat for editing. To change its instructions or tools, open it on the Automations page and choose Edit. You can still pause, resume, reschedule or remove it here, or create a new automation in this chat. [Learn more](https://docs.aurotrone.ai/automation/cron-jobs/troubleshooting#editing-an-automation-from-chat).",
   "automation-owner-catalog-unavailable":
     "Aurotrone did not start this request. The automation's human owner could not be checked because the profile catalog is not ready. Retry when the Gateway is ready.",
   "automation-owner-removed":

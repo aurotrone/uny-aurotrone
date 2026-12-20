@@ -1,5 +1,5 @@
 import type { WebClient as SlackWebClient } from "@slack/web-api";
-import { normalizeHostname } from "o/plugin-sdk/host-runtime";
+import { normalizeHostname } from "aurotrone/plugin-sdk/host-runtime";
 
 export function isGovSlackClient(client?: SlackWebClient): boolean {
   const apiUrl = client?.slackApiUrl ? URL.parse(client.slackApiUrl) : null;

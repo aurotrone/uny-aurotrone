@@ -35,14 +35,14 @@ suite.define(() => {
       content: [{ type: "text", text: answer }],
       stopReason: "stop",
       timestamp: now - 3_000,
-      __o: { id: "delivery", runId: "notification", seq: 1 },
+      __aurotrone: { id: "delivery", runId: "notification", seq: 1 },
     };
     const nativeCheck = {
       role: "assistant",
       provider: "claude-cli",
       stopReason: "toolUse",
       timestamp: now,
-      __o: {
+      __aurotrone: {
         id: "native-check",
         externalId: "native-check",
         importedFrom: "claude-cli",
@@ -59,7 +59,7 @@ suite.define(() => {
       content: [{ type: "text", text: "NO_REPLY" }],
       stopReason: "end_turn",
       timestamp: now + 1,
-      __o: {
+      __aurotrone: {
         id: "native-final",
         externalId: "native-final",
         importedFrom: "claude-cli",
@@ -114,7 +114,7 @@ suite.define(() => {
       expect(finished.messages).toEqual(
         expect.arrayContaining([
           expect.objectContaining({
-            __o: expect.objectContaining({ id: "native-check", silentTurnActivity: true }),
+            __aurotrone: expect.objectContaining({ id: "native-check", silentTurnActivity: true }),
           }),
         ]),
       );
@@ -163,12 +163,12 @@ suite.define(() => {
           content: "The workspace check is continuing.",
           stopReason: "stop",
           timestamp: timestamp - 3000,
-          __o: { id: "previous-answer", seq: 1, runId: "previous-run" },
+          __aurotrone: { id: "previous-answer", seq: 1, runId: "previous-run" },
         },
         {
           role: "system",
           timestamp: timestamp - 2000,
-          __o: {
+          __aurotrone: {
             kind: "compaction",
             id: "compact",
             seq: 2,
@@ -183,7 +183,7 @@ suite.define(() => {
           content: [
             { type: "toolCall", id: "inspect", name: "read", arguments: { path: "README.md" } },
           ],
-          __o: { id: "tool-call", seq: 3, runId },
+          __aurotrone: { id: "tool-call", seq: 3, runId },
         },
         {
           role: "toolResult",
@@ -193,7 +193,7 @@ suite.define(() => {
           content: [
             { type: "text", text: "Workspace inspection finished; continuing verification." },
           ],
-          __o: { id: "tool-result", seq: 4, runId },
+          __aurotrone: { id: "tool-result", seq: 4, runId },
         },
       ];
       const history = {
@@ -236,7 +236,7 @@ suite.define(() => {
         content: "All checks completed successfully.",
         stopReason: "stop",
         timestamp: timestamp + 1000,
-        __o: { id: "final", seq: 5, runId, runTerminal: true },
+        __aurotrone: { id: "final", seq: 5, runId, runTerminal: true },
       };
       const finishedSession = {
         ...session,

@@ -1,6 +1,6 @@
 # Color Tokens
 
-All tokens are defined in `ui/src/styles/base.css` under `:root` (dark mode default) and `:root[data-theme-mode="light"]` (light override). Values in this doc are the default assistant family; the knot (`data-theme="openknot"`/`openknot-light`) and dash (`dash`/`dash-light`) families override surface, accent, and status tokens in their own `base.css` blocks, each with its own WCAG audit comment.
+All tokens are defined in `ui/src/styles/base.css` under `:root` (dark mode default) and `:root[data-theme-mode="light"]` (light override). Values in this doc are the default auro family; the knot (`data-theme="openknot"`/`openknot-light`) and dash (`dash`/`dash-light`) families override surface, accent, and status tokens in their own `base.css` blocks, each with its own WCAG audit comment.
 
 > Contrast ratios are measured against `--bg` (`#0e1015`) in dark mode using WCAG relative luminance formula. AA requires ≥4.5:1 for normal text, ≥3:1 for large text and UI components.
 
@@ -70,7 +70,7 @@ For connections bound to an authenticated Gateway profile, the profile's `ui.acc
 
 Where defined, `-muted` (0.75 alpha) and `-subtle` (0.08 alpha) rgba siblings must stay in sync with the base hex — the base doubles as label text on its own subtle tint, and re-tinting one without the other silently drops the pair below AA. Bases stay literal hex because `widget-theme.ts` publishes them to MCP app guest documents where `color-mix()` would not resolve. See the audit comments in `base.css` for the per-theme measurements.
 
-The dark `--destructive` value is the assistant-family override (`:root[data-theme="dark"]`); the shared `:root` fallback is `#ef4444`.
+The dark `--destructive` value is the auro-family override (`:root[data-theme="dark"]`); the shared `:root` fallback is `#ef4444`.
 
 ## Border
 

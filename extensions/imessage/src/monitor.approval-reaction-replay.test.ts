@@ -1,29 +1,29 @@
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import type { IMessagePayload } from "./monitor/types.js";
 import { loadFreshIMessageReplyCacheForTest } from "./test-support/runtime.js";
 
-let closeOStateDatabaseForTest: typeof import("o/plugin-sdk/plugin-state-test-runtime").closeOStateDatabaseForTest;
+let closeAurotroneStateDatabaseForTest: typeof import("aurotrone/plugin-sdk/plugin-state-test-runtime").closeAurotroneStateDatabaseForTest;
 
 const resolveApproval = vi.hoisted(() => vi.fn());
 
 // mock-isolation: Keep Gateway approval resolution synthetic while exercising the real durable queue.
-vi.mock("o/plugin-sdk/approval-gateway-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/approval-gateway-runtime", () => ({
   resolveApprovalOverGateway: resolveApproval,
 }));
 
 vi.useRealTimers();
 
 afterEach(() => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.restoreAllMocks();
 });
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 it("replays approvals durably", { timeout: 30_000 }, async () => {
   await loadFreshIMessageReplyCacheForTest();
-  const state = await import("o/plugin-sdk/plugin-state-test-runtime");
-  closeOStateDatabaseForTest = state.closeOStateDatabaseForTest;
+  const state = await import("aurotrone/plugin-sdk/plugin-state-test-runtime");
+  closeAurotroneStateDatabaseForTest = state.closeAurotroneStateDatabaseForTest;
   const { handleIMessageApprovalReaction, registerIMessageApprovalReactionTarget } =
     await import("./approval-reactions.js");
   const { createIMessageDurableIngress } = await import("./monitor/ingress.js");
@@ -31,7 +31,7 @@ it("replays approvals durably", { timeout: 30_000 }, async () => {
   const queue = state.createChannelIngressQueueForTests<Parameters<Queue["enqueue"]>[1]>({
     channelId: "imessage",
     accountId: "default",
-    stateDir: tempDirs.make("o-imessage-ingress-replay-"),
+    stateDir: tempDirs.make("aurotrone-imessage-ingress-replay-"),
   });
   const { promise: secondAttemptGate, resolve: openSecondAttempt } = Promise.withResolvers<void>();
   resolveApproval

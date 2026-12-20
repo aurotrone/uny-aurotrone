@@ -88,7 +88,7 @@ export async function sasTranscript(parts: {
 }
 
 export async function sasCode(sharedSecret: Uint8Array, transcript: Uint8Array): Promise<string> {
-  const bytes = await hkdfSha256(sharedSecret, "", `o/sas/v1${bytesToHex(transcript)}`, 4);
+  const bytes = await hkdfSha256(sharedSecret, "", `aurotrone/sas/v1${bytesToHex(transcript)}`, 4);
   const value = new DataView(bytes.buffer).getUint32(0) % 10 ** SAS_DIGITS;
   return value.toString().padStart(SAS_DIGITS, "0");
 }
@@ -101,7 +101,7 @@ async function sealKey(
   const raw = await hkdfSha256(
     sharedSecret,
     "",
-    `o/sas-mac/v1${bytesToHex(transcript)}`,
+    `aurotrone/sas-mac/v1${bytesToHex(transcript)}`,
     32,
   );
   return subtle().importKey("raw", raw, "AES-GCM", false, [usage]);

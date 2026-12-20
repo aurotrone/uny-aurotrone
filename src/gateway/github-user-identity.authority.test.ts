@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
 import {
@@ -8,7 +8,7 @@ import {
   syncGitHubIdentity,
 } from "../state/user-profile-writes.worker.js";
 import { restoreMocksAndEnvs } from "../test-utils/mock-cleanup.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { authorizeWsControlUiGatewayConnect, resolveGatewayAuth } from "./auth.js";
 import { createAuthenticatedGitHubIdentitySync } from "./github-user-identity.js";
 import { markGatewayIngressTransport } from "./ingress-attribution.js";
@@ -26,7 +26,7 @@ import { withTempConfig } from "./test-temp-config.js";
 afterEach(restoreMocksAndEnvs);
 
 it.each(["tailscale", "onetimepin"])("gates %s privileged dispatch", async (provider) => {
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     const owner = syncGitHubIdentity({
       identity: { accountId: 9001, login: "bob" },
       authenticationAlias: { kind: "github-login", login: "bob" },
@@ -34,7 +34,7 @@ it.each(["tailscale", "onetimepin"])("gates %s privileged dispatch", async (prov
     linkEmail("bob@example.test", owner.id);
     setUserProfileRole(owner.id, "maintainer");
     using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       gateway: {
         github: { host: "ghe.example.test", apiBaseUrl: "https://ghe.example.test/api/v3" },
         controlUi: { github: { host: "ghe.example.test", token: "synthetic-enterprise-token" } },

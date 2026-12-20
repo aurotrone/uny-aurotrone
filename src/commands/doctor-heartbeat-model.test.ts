@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import * as terminalNote from "../../packages/terminal-core/src/note.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { readDefaultProactiveJobReceiptInDatabase } from "../cron/proactive-job-receipt.js";
 import { resolveCronJobsStorePathFromConfig } from "../cron/store.js";
 import { cronStoreKey } from "../cron/store/key.js";
@@ -16,13 +16,13 @@ import type { CronStoredJob } from "../cron/types.js";
 import { flushLogger, setLoggerOverride } from "../logging/logger.js";
 import { withPluginMetadataSnapshotScope } from "../plugins/current-plugin-metadata-snapshot.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
-import { withExistingOStateDatabaseReadOnly } from "../state/o-state-db-readonly.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
+import { withExistingAurotroneStateDatabaseReadOnly } from "../state/aurotrone-state-db-readonly.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
 import { ensureHeartbeatMonitorJobs } from "./doctor-heartbeat-cadence-migration.js";
 import { retireHeartbeatWithDoctor } from "./doctor-heartbeat-retirement.js";
 import { retainHeartbeatMigrationInput } from "./doctor/shared/config-migration-result.js";
@@ -31,9 +31,9 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     await flushLogger();
     setLoggerOverride(null);
-    closeOAgentDatabasesForTest();
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    closeAurotroneAgentDatabasesForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
     cleanup();
@@ -47,14 +47,14 @@ it.each([
 ])(
   "migrates heartbeat model authority (allowed=$allowed, pending=$pending)",
   async ({ allowed, pending }) => {
-    const root = tempDirs.make("o-heartbeat-model-");
+    const root = tempDirs.make("aurotrone-heartbeat-model-");
     vi.stubEnv("AUROTRONE_STATE_DIR", root);
     vi.stubEnv("HOME", path.join(root, "home"));
     const logFile = path.join(root, "doctor.log");
     setLoggerOverride({ level: "warn", consoleLevel: "silent", file: logFile });
     const note = vi.spyOn(terminalNote, "note").mockImplementation(() => {});
     const defaultModel = `openai/gpt-5.4${pending ? "@openai:subscription" : ""}`;
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: {
         defaults: {
           model: defaultModel,
@@ -74,7 +74,7 @@ it.each([
     const original = structuredClone(cfg);
     const storePath = resolveCronJobsStorePathFromConfig(cfg);
     const storeKey = cronStoreKey(storePath);
-    runOStateWriteTransaction(({ db }) => {
+    runAurotroneStateWriteTransaction(({ db }) => {
       for (const [index, id] of ["monitor", "row-only"].entries()) {
         const job: CronStoredJob = {
           id,
@@ -101,7 +101,7 @@ it.each([
       if (pending) {
         await ensureHeartbeatMonitorJobs(cfg, storePath);
         expect(
-          withExistingOStateDatabaseReadOnly(({ db }) =>
+          withExistingAurotroneStateDatabaseReadOnly(({ db }) =>
             readDefaultProactiveJobReceiptInDatabase(db, storePath, "main"),
           ),
         ).toMatchObject({ phase: "pending", convertedJobIds: ["row-only"] });
@@ -123,7 +123,7 @@ it.each([
     expect(billing.agents?.entries?.main?.heartbeat?.model).toBe(
       allowed ? "openai/gpt-4o-mini" : defaultModel,
     );
-    const jobs = withExistingOStateDatabaseReadOnly(
+    const jobs = withExistingAurotroneStateDatabaseReadOnly(
       ({ db }) => loadedCronStoreFromRows(loadCronRows(db, storeKey)).store.jobs,
     )!;
     expect(jobs.map((job) => job.id)).toEqual(["monitor", "row-only"]);

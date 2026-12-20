@@ -47,7 +47,7 @@ vi.mock("./session-store-targets.js", () => ({
 
 let runtime: ReturnType<typeof createTestRuntime>;
 let workspace: string;
-const workspaces = useSessionStoreTempDirs(afterAll, "o-export-command-");
+const workspaces = useSessionStoreTempDirs(afterAll, "aurotrone-export-command-");
 const sessionKey = "agent:main:telegram:direct:123";
 type Options = Parameters<typeof exportTrajectoryCommand>[0];
 const encode = (request: unknown) =>
@@ -82,7 +82,7 @@ beforeEach(() => {
   runtime = createTestRuntime();
   workspace = workspaces.make();
   mocks.getRuntimeConfig.mockReturnValue({});
-  mocks.resolveStorePath.mockReturnValue("/tmp/o/sessions.json");
+  mocks.resolveStorePath.mockReturnValue("/tmp/aurotrone/sessions.json");
   mocks.resolveExplicitStorePath.mockImplementation(
     (params: { storePath: string }) => params.storePath,
   );
@@ -131,10 +131,10 @@ it.each(["encoded", "configured"] as const)(
   "uses the %s session store and agent",
   async (source) => {
     const encoded = source === "encoded";
-    const template = "/tmp/o/agents/{agentId}/sessions/sessions.json";
+    const template = "/tmp/aurotrone/agents/{agentId}/sessions/sessions.json";
     const store = encoded
       ? "/tmp/encoded-store.json"
-      : "/tmp/o/agents/work/sessions/sessions.json";
+      : "/tmp/aurotrone/agents/work/sessions/sessions.json";
     mocks.getRuntimeConfig.mockReturnValue(
       encoded ? { agents: { entries: { main: {}, work: {} } } } : { session: { store: template } },
     );

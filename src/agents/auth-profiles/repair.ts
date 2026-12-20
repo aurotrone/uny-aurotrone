@@ -3,7 +3,7 @@ import {
   normalizeProviderId,
 } from "@aurotrone/model-catalog-core/provider-id";
 import type { AuthProfileConfig } from "../../config/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveAuthProfileMetadata } from "./identity.js";
 import { dedupeProfileIds, listProfilesForProvider } from "./profile-list.js";
 import type { AuthProfileIdRepairResult, AuthProfileStore } from "./types.js";
@@ -18,7 +18,7 @@ function isEmailLike(value: string): boolean {
 }
 
 export function suggestOAuthProfileIdForLegacyDefault(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   store: AuthProfileStore;
   provider: string;
   legacyProfileId: string;
@@ -76,7 +76,7 @@ export function suggestOAuthProfileIdForLegacyDefault(params: {
 }
 
 export function repairOAuthProfileIdMismatch(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   store: AuthProfileStore;
   provider: string;
   legacyProfileId?: string;
@@ -142,7 +142,7 @@ export function repairOAuthProfileIdMismatch(params: {
     return { ...order, [resolvedKey]: deduped };
   })();
 
-  const nextCfg: OConfig = {
+  const nextCfg: AurotroneConfig = {
     ...params.cfg,
     auth: {
       ...params.cfg.auth,

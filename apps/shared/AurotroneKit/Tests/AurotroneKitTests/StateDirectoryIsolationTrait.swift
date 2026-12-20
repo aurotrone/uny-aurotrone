@@ -27,7 +27,7 @@ private actor StateDirectoryTestGate {
 /// Serializes state-directory tests and pins `AUROTRONE_STATE_DIR` to a fresh
 /// per-test temp dir. Device identity/auth stores resolve that env var on every
 /// call; without the pin they fall back to the developer's real store
-/// (app group container or ~/Library/Application Support/O), so real
+/// (app group container or ~/Library/Application Support/Aurotrone), so real
 /// device tokens leak into nil-token assertions on machines that ran the app.
 /// Tests needing a custom dir (for example an unwritable path) may still set
 /// the env var themselves and restore the previous value.
@@ -46,7 +46,7 @@ struct StateDirectoryIsolationTrait: TestTrait, TestScoping {
             }
         }
         let quarantine = URL(fileURLWithPath: ProcessInfo.processInfo.environment["TMPDIR"] ?? NSTemporaryDirectory())
-            .appendingPathComponent("o-test-state-quarantine-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurotrone-test-state-quarantine-\(UUID().uuidString)", isDirectory: true)
         try? FileManager.default.createDirectory(at: quarantine, withIntermediateDirectories: true)
         return quarantine.path
     }()
@@ -61,7 +61,7 @@ struct StateDirectoryIsolationTrait: TestTrait, TestScoping {
         // launch environment, not a prior test's temp dir.
         let restorePath = Self.restoreStateDirPath
         let stateDir = URL(fileURLWithPath: ProcessInfo.processInfo.environment["TMPDIR"] ?? NSTemporaryDirectory())
-            .appendingPathComponent("o-test-state-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurotrone-test-state-\(UUID().uuidString)", isDirectory: true)
         var thrown: (any Error)?
         do {
             try FileManager.default.createDirectory(at: stateDir, withIntermediateDirectories: true)

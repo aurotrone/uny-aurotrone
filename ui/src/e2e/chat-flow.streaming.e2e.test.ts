@@ -408,7 +408,7 @@ suite.define(() => {
       page,
       ({ runId: expectedRunId }) => {
         const state = document.querySelector<HTMLElement & { state: ChatHost }>(
-          "o-chat-pane",
+          "aurotrone-chat-pane",
         )?.state;
         return state !== undefined && state.chatRunId === expectedRunId && !state.chatSending;
       },
@@ -419,7 +419,7 @@ suite.define(() => {
       page,
       ({ runId: expectedRunId }) => {
         const state = document.querySelector<HTMLElement & { state: ChatHost }>(
-          "o-chat-pane",
+          "aurotrone-chat-pane",
         )?.state;
         return (
           state !== undefined && state.chatRunId === expectedRunId && state.chatQueue.length === 0

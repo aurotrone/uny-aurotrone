@@ -1,7 +1,7 @@
 import http from "node:http";
 import { promisify } from "node:util";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { LookupFn } from "o/plugin-sdk/ssrf-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { LookupFn } from "aurotrone/plugin-sdk/ssrf-runtime";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { getMatrixScopedEnvVarNames } from "../../env-vars.js";
 import { getMatrixRuntime } from "../../runtime.js";

@@ -16,9 +16,9 @@ import {
 import { reserveTestPortListener } from "../../../src/test-utils/port-claims.ts";
 import { writeOpenAiResponsesText } from "../../../test/helpers/openai-responses-sse.ts";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../../test/helpers/o-test-instance.ts";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../../test/helpers/aurotrone-test-instance.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { evaluateControlUiContext } from "../test-helpers/control-ui-e2e-context.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.ts";
@@ -33,7 +33,7 @@ declare global {
   }
 }
 
-let instance: OTestInstance | undefined;
+let instance: AurotroneTestInstance | undefined;
 let viewerId: string;
 let otherOwnerId: string;
 const modelResponses: ServerResponse[] = [];
@@ -70,7 +70,7 @@ const suite = createControlUiE2eSuite({
         () => provider.claim.release(),
       );
     try {
-      const owner = await createOTestInstance({
+      const owner = await createAurotroneTestInstance({
         name: "control-ui-session-roster-request-rate",
         env: { VITEST: undefined, AUROTRONE_TEST_MINIMAL_GATEWAY: undefined },
         config: {
@@ -189,8 +189,8 @@ suite.define(() => {
         url.hash = "token=" + encodeURIComponent(owner.gatewayToken);
         expect((await page.goto(url.toString()))?.status()).toBe(200);
         await waitForControlUiGatewayReady(page);
-        const roster = page.locator("o-sessions-page");
-        const sidebar = page.locator("o-app-sidebar");
+        const roster = page.locator("aurotrone-sessions-page");
+        const sidebar = page.locator("aurotrone-app-sidebar");
         const selected = sidebar.locator(`[data-session-key="${key}"]`);
         await roster.getByText("Initial rate proof", { exact: true }).first().waitFor();
         const readStatus = (request: (typeof lists)[number] | undefined) => ({

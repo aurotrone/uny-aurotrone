@@ -1,6 +1,6 @@
 import path from "node:path";
 import { expect, it, vi } from "vitest";
-import { getODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
 import { resolveCommandSecretRefsViaGateway } from "./command-secret-gateway.js";
 import { useLocalStateOwnerFixture } from "./local-state-owner.fixture.test-support.js";
 import { runWithLocalStateOwner } from "./local-state-owner.js";
@@ -92,7 +92,7 @@ it("expires the offline hint before the owner finishes closing its resources", a
           },
         }),
       );
-      getODatabaseMaintenanceScope()!.own({}, "agent-resources", async () => {
+      getAurotroneDatabaseMaintenanceScope()!.own({}, "agent-resources", async () => {
         duringClose.resolve();
         await nested;
       });

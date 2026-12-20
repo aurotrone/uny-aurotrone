@@ -3,22 +3,22 @@ import { realpathSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./o-state-db-contract.js";
-import { needsOStateDatabaseSchemaRepair } from "./o-state-db-fast-path.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
+import { needsAurotroneStateDatabaseSchemaRepair } from "./aurotrone-state-db-fast-path.js";
 import {
   ensureGitHubPublicationSchema,
   ensureSecretStoreSchema,
-} from "./o-state-db-schema-additive.js";
-import * as state from "./o-state-db.js";
+} from "./aurotrone-state-db-schema-additive.js";
+import * as state from "./aurotrone-state-db.js";
 import {
   restorePreTemplateStateIdentifiersForTest,
   withStateMigrationBackupForTest,
-} from "./o-state-schema.test-support.js";
+} from "./aurotrone-state-schema.test-support.js";
 
 const dirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(() => {
     vi.restoreAllMocks();
-    state.closeOStateDatabaseForTest();
+    state.closeAurotroneStateDatabaseForTest();
     cleanup();
   }),
 );
@@ -29,8 +29,8 @@ function intercept(
   onClose?: (database: DatabaseSync) => void,
 ) {
   const env = { AUROTRONE_STATE_DIR: dirs.make("state-settlement-") };
-  const pathname = realpathSync(state.openOStateDatabase({ env }).path);
-  state.closeOStateDatabaseForTest();
+  const pathname = realpathSync(state.openAurotroneStateDatabase({ env }).path);
+  state.closeAurotroneStateDatabaseForTest();
   const selected = new Set<DatabaseSync>();
   let foreignKeys: unknown;
   // oxlint-disable-next-line typescript/unbound-method -- Forwarded with the native receiver.
@@ -96,10 +96,10 @@ it.each([
       (database) => events.push(["close", database.isOpen]),
     );
     let result:
-      | { status: "fulfilled"; database: ReturnType<typeof state.openOStateDatabase> }
+      | { status: "fulfilled"; database: ReturnType<typeof state.openAurotroneStateDatabase> }
       | { status: "rejected"; error: unknown };
     try {
-      result = { status: "fulfilled", database: state.openOStateDatabase({ env }) };
+      result = { status: "fulfilled", database: state.openAurotroneStateDatabase({ env }) };
     } catch (error) {
       result = { status: "rejected", error };
     }
@@ -135,7 +135,7 @@ it.each([false, true])("settles Doctor's disabled foreign-key connection (failur
     }
   });
 
-  const repaired = state.repairOStateDatabaseSchema({ env });
+  const repaired = state.repairAurotroneStateDatabaseSchema({ env });
   expect(repaired.warnings).toEqual(
     fails ? [expect.stringContaining("synthetic Doctor BEGIN failure")] : [],
   );
@@ -145,23 +145,23 @@ it.each([false, true])("settles Doctor's disabled foreign-key connection (failur
 
 it("detects and completes startup columns in present lazy tables", async () => {
   const env = { AUROTRONE_STATE_DIR: dirs.make("state-lazy-startup-") };
-  const opened = state.openOStateDatabase({ env });
+  const opened = state.openAurotroneStateDatabase({ env });
   ensureSecretStoreSchema(opened.db);
   const pathname = opened.path;
-  await state.closeOStateDatabaseAsync();
+  await state.closeAurotroneStateDatabaseAsync();
   {
     using database = new DatabaseSync(pathname);
     database.exec("ALTER TABLE secret_store_entries DROP COLUMN allowed_hosts");
   }
-  await expect(needsOStateDatabaseSchemaRepair(pathname)).resolves.toBe(true);
-  const repaired = state.openOStateDatabase({ env });
+  await expect(needsAurotroneStateDatabaseSchemaRepair(pathname)).resolves.toBe(true);
+  const repaired = state.openAurotroneStateDatabase({ env });
   expect(repaired.db.prepare("SELECT allowed_hosts FROM secret_store_entries").all()).toEqual([]);
   expect(
     repaired.db
       .prepare("SELECT name FROM sqlite_schema WHERE name = 'user_profile_identities'")
       .get(),
   ).toBeUndefined();
-  await expect(needsOStateDatabaseSchemaRepair(pathname)).resolves.toBe(false);
+  await expect(needsAurotroneStateDatabaseSchemaRepair(pathname)).resolves.toBe(false);
 });
 
 it.each([
@@ -171,11 +171,11 @@ it.each([
   "finishes $table column $column repair alongside a bounded version upgrade",
   async ({ table, column }) => {
     const env = { AUROTRONE_STATE_DIR: dirs.make("state-bounded-lazy-repair-") };
-    const opened = state.openOStateDatabase({ env });
+    const opened = state.openAurotroneStateDatabase({ env });
     ensureSecretStoreSchema(opened.db);
     ensureGitHubPublicationSchema(opened.db);
     const pathname = opened.path;
-    await state.closeOStateDatabaseAsync();
+    await state.closeAurotroneStateDatabaseAsync();
     {
       using database = new DatabaseSync(pathname);
       restorePreTemplateStateIdentifiersForTest(database);
@@ -185,9 +185,9 @@ it.each([
       database.exec("ALTER TABLE " + table + " DROP COLUMN " + column);
     }
     await withStateMigrationBackupForTest({ env }, () => {
-      expect(state.repairOStateDatabaseSchema({ env }).warnings).toEqual([]);
+      expect(state.repairAurotroneStateDatabaseSchema({ env }).warnings).toEqual([]);
     });
-    const repaired = state.openOStateDatabase({ env });
+    const repaired = state.openAurotroneStateDatabase({ env });
     expect(repaired.db.prepare("SELECT " + column + " FROM " + table).all()).toEqual([]);
     expect(repaired.db.prepare("PRAGMA user_version").get()?.user_version).toBe(
       AUROTRONE_STATE_SCHEMA_VERSION,

@@ -28,7 +28,7 @@ async function checkNavigation({ page }: { page: Page }, admin: boolean) {
       "plugins.controlUi.reload": catalog("workspace-default"),
     },
   });
-  await page.route("**/__o__/plugins/control-ui/ui-fixture/*/index.js", (route) =>
+  await page.route("**/__aurotrone__/plugins/control-ui/ui-fixture/*/index.js", (route) =>
     route.fulfill({
       status: 200,
       contentType: "text/javascript",
@@ -46,7 +46,7 @@ async function checkNavigation({ page }: { page: Page }, admin: boolean) {
   await expect
     .poll(() => page.evaluate(() => (window as NativePluginWindow).nativePluginProof))
     .toMatchObject({ mounts: 1, view: "second" });
-  const sidebar = page.locator("o-app-sidebar");
+  const sidebar = page.locator("aurotrone-app-sidebar");
   const pagesButton = sidebar
     .locator(".sidebar-rail")
     .getByRole("button", { name: "Pages", exact: true });
@@ -132,7 +132,7 @@ async function checkPhoneTitle({ page }: { page: Page }) {
       "plugins.controlUi.list": catalog("one"),
     },
   });
-  await page.route("**/__o__/plugins/control-ui/ui-fixture/*/index.js", (route) =>
+  await page.route("**/__aurotrone__/plugins/control-ui/ui-fixture/*/index.js", (route) =>
     route.fulfill({
       status: 200,
       contentType: "text/javascript",
@@ -164,7 +164,7 @@ suite.define(() => {
           "plugins.list": { plugins: [], diagnostics: [], mutationAllowed: true },
         },
       });
-      await page.route("**/__o__/plugins/control-ui/ui-fixture/*/index.js", (route) =>
+      await page.route("**/__aurotrone__/plugins/control-ui/ui-fixture/*/index.js", (route) =>
         route.fulfill({
           status: 200,
           contentType: "text/javascript",
@@ -213,11 +213,11 @@ suite.define(() => {
       async ({ page }) => {
         const gateway = await installMockGateway(page, {
           agentModel: null,
-          deferredMethods: ["o.setup.detect"],
+          deferredMethods: ["aurotrone.setup.detect"],
           operatorScopes: ["operator.admin"],
           featureMethods: [
             ...defaultControlUiFeatureMethods,
-            "o.setup.detect",
+            "aurotrone.setup.detect",
             "plugins.controlUi.list",
             "plugins.controlUi.report",
           ],
@@ -226,7 +226,7 @@ suite.define(() => {
             "plugins.controlUi.report": { ok: true },
           },
         });
-        await page.route("**/__o__/plugins/control-ui/ui-fixture/*/index.js", (route) =>
+        await page.route("**/__aurotrone__/plugins/control-ui/ui-fixture/*/index.js", (route) =>
           route.fulfill({
             status: 200,
             contentType: "text/javascript",

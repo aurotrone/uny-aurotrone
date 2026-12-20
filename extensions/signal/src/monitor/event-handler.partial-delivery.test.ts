@@ -1,16 +1,16 @@
-import { buildExecApprovalPendingReplyPayload } from "o/plugin-sdk/approval-reply-runtime";
-import { createChannelIngressQueueForTests } from "o/plugin-sdk/channel-ingress-test-runtime";
-import { DEFAULT_INGRESS_RETRY_MAX_ATTEMPTS } from "o/plugin-sdk/channel-outbound";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { drainPendingDeliveries } from "o/plugin-sdk/delivery-queue-runtime";
-import { PlatformMessageNotDispatchedError } from "o/plugin-sdk/error-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { buildExecApprovalPendingReplyPayload } from "aurotrone/plugin-sdk/approval-reply-runtime";
+import { createChannelIngressQueueForTests } from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
+import { DEFAULT_INGRESS_RETRY_MAX_ATTEMPTS } from "aurotrone/plugin-sdk/channel-outbound";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { drainPendingDeliveries } from "aurotrone/plugin-sdk/delivery-queue-runtime";
+import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   readQueuedDeliveryEntriesForTest,
   resetPluginRuntimeStateForTest,
-} from "o/plugin-sdk/plugin-test-runtime";
-import type { GetReplyOptions } from "o/plugin-sdk/reply-runtime";
-import { createOTestState, type OTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import type { GetReplyOptions } from "aurotrone/plugin-sdk/reply-runtime";
+import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveSignalApprovalReactionTargetWithPersistence } from "../approval-reactions.js";
 import type { SignalIngressMonitor } from "../signal-ingress.js";
@@ -22,8 +22,8 @@ const { fixture, getReplyFromConfigMock, sendMessageSignalMock } = vi.hoisted(()
   getReplyFromConfigMock: vi.fn(),
   sendMessageSignalMock: vi.fn(),
 }));
-vi.mock("o/plugin-sdk/channel-inbound", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/channel-inbound")>();
+vi.mock("aurotrone/plugin-sdk/channel-inbound", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/channel-inbound")>();
   const { signalInboundTestModule } =
     await import("./event-handler.inbound-context.test-support.js");
   const prepared = await signalInboundTestModule(
@@ -56,8 +56,8 @@ vi.mock("o/plugin-sdk/channel-inbound", async (importOriginal) => {
     },
   };
 });
-vi.mock("o/plugin-sdk/conversation-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/conversation-runtime")>();
+vi.mock("aurotrone/plugin-sdk/conversation-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/conversation-runtime")>();
   const { signalConversationTestModule } =
     await import("./event-handler.inbound-context.test-support.js");
   const prepared = signalConversationTestModule(actual, fixture.record);
@@ -85,8 +85,8 @@ async function loadRuntime() {
     import("./event-handler.js"),
     import("./event-handler.test-harness.js"),
     import("../signal-ingress.js"),
-    import("o/plugin-sdk/plugin-test-runtime"),
-    import("o/plugin-sdk/reply-runtime"),
+    import("aurotrone/plugin-sdk/plugin-test-runtime"),
+    import("aurotrone/plugin-sdk/reply-runtime"),
   ]);
   return { channel, handler, harness, ingress, plugins, replies };
 }
@@ -95,9 +95,9 @@ const { deliverReplies } = await import("../monitor.js");
 type Queue = NonNullable<Parameters<typeof runtime.ingress.startSignalIngressMonitor>[0]["queue"]>;
 
 describe("Signal durable ingress and final delivery", () => {
-  let state: OTestState;
+  let state: AurotroneTestState;
   let queue: Queue;
-  let cfg: OConfig;
+  let cfg: AurotroneConfig;
   let monitor: SignalIngressMonitor | undefined;
   const eventAt = (timestamp: number, message: string) =>
     runtime.harness.createSignalReceiveEvent({
@@ -152,9 +152,9 @@ describe("Signal durable ingress and final delivery", () => {
   beforeEach(async () => {
     fixture.prepared = false;
     fixture.record.mockReset().mockResolvedValue(undefined);
-    state = await createOTestState({
+    state = await createAurotroneTestState({
       layout: "state-only",
-      prefix: "o-signal-partial-delivery-",
+      prefix: "aurotrone-signal-partial-delivery-",
     });
     queue = createChannelIngressQueueForTests({
       channelId: "signal",

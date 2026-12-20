@@ -8,13 +8,13 @@ import {
   resolveChannelPluginRegistration,
 } from "../channels/plugins/registry.js";
 import { formatCliCommand } from "../cli/command-format.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PairingChannel } from "../pairing/pairing-store.types.js";
 import { PluginSetupPreparationRequiredError } from "../plugins/plugin-setup-module.js";
 import { normalizeAccountId } from "../routing/account-id.js";
 import { INTERNAL_MESSAGE_CHANNEL } from "../utils/message-channel-constants.js";
 
-export function createCommandOwnerChannelResolver(cfg: OConfig) {
+export function createCommandOwnerChannelResolver(cfg: AurotroneConfig) {
   let plugins: ReturnType<typeof resolveReadOnlyChannelPluginsForConfig>["plugins"] | undefined;
   return (channel: string) => {
     const loaded = resolveChannelPluginRegistration(channel, { loadedOnly: true })?.plugin;
@@ -39,7 +39,7 @@ export function createCommandOwnerChannelResolver(cfg: OConfig) {
   };
 }
 
-export function migrateLegacyCommandOwners(cfg: OConfig, changes: string[]): OConfig {
+export function migrateLegacyCommandOwners(cfg: AurotroneConfig, changes: string[]): AurotroneConfig {
   const owners = cfg.commands?.ownerAllowFrom;
   if (!Array.isArray(owners)) {
     return cfg;
@@ -66,7 +66,7 @@ export function migrateLegacyCommandOwners(cfg: OConfig, changes: string[]): OCo
   return changed ? { ...cfg, commands: { ...cfg.commands, ownerAllowFrom } } : cfg;
 }
 
-function resolveConfiguredCommandOwners(cfg: OConfig): string[] {
+function resolveConfiguredCommandOwners(cfg: AurotroneConfig): string[] {
   const owners = cfg.commands?.ownerAllowFrom;
   if (!Array.isArray(owners)) {
     return [];
@@ -76,7 +76,7 @@ function resolveConfiguredCommandOwners(cfg: OConfig): string[] {
   );
 }
 
-export function hasConfiguredCommandOwners(cfg: OConfig): boolean {
+export function hasConfiguredCommandOwners(cfg: AurotroneConfig): boolean {
   return resolveConfiguredCommandOwners(cfg).length > 0;
 }
 
@@ -104,7 +104,7 @@ export function formatCommandOwnerFromChannelSender(params: {
 }
 
 export function formatCommandOwnerHint(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   channel?: string | null;
   accountId?: string | null;
   id?: string | null;
@@ -133,7 +133,7 @@ export function formatCommandOwnerHint(params: {
   return `Ask the operator to run \`${command} '${owners}'\` in a terminal to make this sender a command owner.`;
 }
 
-export function noteCommandOwnerHealth(cfg: OConfig): void {
+export function noteCommandOwnerHealth(cfg: AurotroneConfig): void {
   if (hasConfiguredCommandOwners(cfg)) {
     return;
   }

@@ -122,7 +122,7 @@ it.each([false, true])(
       {
         ...(uncertain ? { cause: new CommandProcessCleanupError() } : {}),
         recoverySteps: [
-          { kind: "continue-update", command: "node /synthetic/o.mjs update" },
+          { kind: "continue-update", command: "node /synthetic/aurotrone.mjs update" },
         ],
       },
     );

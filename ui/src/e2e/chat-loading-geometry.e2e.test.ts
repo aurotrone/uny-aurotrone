@@ -216,7 +216,7 @@ suite.define(() => {
           await cdp.detach();
           await page.evaluate(() => {
             for (const key of Object.keys(localStorage)) {
-              if (key.startsWith("o.control.bootRecord.v1:")) {
+              if (key.startsWith("aurotrone.control.bootRecord.v1:")) {
                 localStorage.removeItem(key);
               }
             }
@@ -229,7 +229,7 @@ suite.define(() => {
             await main.request;
             const boot = await capture(
               page,
-              page.locator("#o-boot-shell .loading-skeleton__composer"),
+              page.locator("#aurotrone-boot-shell .loading-skeleton__composer"),
               directory,
               "boot",
             );
@@ -253,7 +253,7 @@ suite.define(() => {
             if (viewport.width > 768) {
               const history = page.locator(".chat-thread");
               expect.soft(await history.locator(".loading-skeleton__header").count()).toBe(0);
-              expect.soft(await history.locator("o-panel-loading-skeleton").count()).toBe(0);
+              expect.soft(await history.locator("aurotrone-panel-loading-skeleton").count()).toBe(0);
             }
             await gateway.resolveDeferred("chat.startup");
             await page.getByText(readyText, { exact: true }).waitFor();

@@ -58,7 +58,7 @@ suite.define(() =>
         await page.emulateMedia({ colorScheme: "dark" });
 
         await page.setViewportSize({ height: 720, width: 420 });
-        const card = page.locator("o-modal-dialog .oc-dialog");
+        const card = page.locator("aurotrone-modal-dialog .oc-dialog");
         const bounds = await ui.bounds(card);
         expect(bounds.x).toBeGreaterThanOrEqual(0);
         expect(ui.right(bounds)).toBeLessThanOrEqual(420);

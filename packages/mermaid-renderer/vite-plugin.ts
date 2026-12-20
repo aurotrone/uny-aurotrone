@@ -23,7 +23,7 @@ async function buildDevPeleScript(): Promise<string> {
       minify: true,
       lib: {
         entry: resolvePeleScriptEntry(),
-        name: "OPele",
+        name: "AurotronePele",
         formats: ["iife"],
       },
     },
@@ -45,7 +45,7 @@ export function peleClassicBundlePlugin(): Plugin {
   let devScript: Promise<string> | undefined;
   let appBuild = false;
   return {
-    name: "o-pele-classic-bundle",
+    name: "aurotrone-pele-classic-bundle",
     enforce: "pre",
     configResolved(config) {
       command = config.command;
@@ -106,7 +106,7 @@ export function peleClassicBundlePlugin(): Plugin {
         return [
           {
             tag: "meta",
-            attrs: { name: "o-sandbox-script-hashes", content: hashes.join(" ") },
+            attrs: { name: "aurotrone-sandbox-script-hashes", content: hashes.join(" ") },
             injectTo: "head",
           },
         ];

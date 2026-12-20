@@ -1,17 +1,17 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.GatewayAuroHubSkillSearchState
-import ai.o.app.MainViewModel
-import ai.o.app.NodeApp
-import ai.o.app.NodeRuntime
-import ai.o.app.NodeRuntimeGatewayTestFixture
-import ai.o.app.NodeRuntimeMode
-import ai.o.app.SecurePrefs
-import ai.o.app.bindNodeRuntimeTestFixture
-import ai.o.app.closeNodeRuntimeTestFixture
-import ai.o.app.gateway.ErrorShape
-import ai.o.app.gateway.GatewayRequestRejected
-import ai.o.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.GatewayAuroHubSkillSearchState
+import ai.aurotrone.app.MainViewModel
+import ai.aurotrone.app.NodeApp
+import ai.aurotrone.app.NodeRuntime
+import ai.aurotrone.app.NodeRuntimeGatewayTestFixture
+import ai.aurotrone.app.NodeRuntimeMode
+import ai.aurotrone.app.SecurePrefs
+import ai.aurotrone.app.bindNodeRuntimeTestFixture
+import ai.aurotrone.app.closeNodeRuntimeTestFixture
+import ai.aurotrone.app.gateway.ErrorShape
+import ai.aurotrone.app.gateway.GatewayRequestRejected
+import ai.aurotrone.app.ui.design.AuroDesignTheme
 import android.content.Context
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
@@ -133,7 +133,7 @@ class SkillsSettingsScreenTest {
       gateway.respond = { wire ->
         when (wire.method) {
           "skills.status" -> {
-            """{"skills":[{"skillKey":"fixture-skill","name":"Fixture skill","source":"o-managed","disabled":${!enabled.get()},"eligible":true}]}"""
+            """{"skills":[{"skillKey":"fixture-skill","name":"Fixture skill","source":"aurotrone-managed","disabled":${!enabled.get()},"eligible":true}]}"""
           }
 
           "skills.update" -> {

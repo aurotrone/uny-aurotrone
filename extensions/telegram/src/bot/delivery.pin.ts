@@ -1,7 +1,7 @@
 import type { Bot } from "grammy";
-import type { ReplyPayloadDelivery } from "o/plugin-sdk/interactive-runtime";
-import { logVerbose } from "o/plugin-sdk/runtime-env";
-import { formatErrorMessage } from "o/plugin-sdk/ssrf-runtime";
+import type { ReplyPayloadDelivery } from "aurotrone/plugin-sdk/interactive-runtime";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/ssrf-runtime";
 
 export async function maybePinFirstDeliveredMessage(params: {
   pin: ReplyPayloadDelivery["pin"];

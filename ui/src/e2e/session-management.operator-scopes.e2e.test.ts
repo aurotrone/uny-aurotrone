@@ -64,7 +64,7 @@ suite.define(() => {
           ],
         });
 
-        const activePane = page.locator("o-chat-pane.chat-pane-cache__pane--active");
+        const activePane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active");
         const historyText = activePane
           .getByRole("paragraph")
           .filter({ hasText: /^Recorded project notes remain readable\.$/u });
@@ -72,7 +72,7 @@ suite.define(() => {
         const send = activePane.locator("button.chat-send-btn--send");
         const model = activePane.locator("[data-chat-model-select]");
         const permission = activePane.locator("[data-chat-permission-select]");
-        const menu = page.locator("o-session-menu");
+        const menu = page.locator("aurotrone-session-menu");
         const rename = menu.locator('[data-value="rename"]');
         const archive = menu.locator('[data-value="toggle-archived"]');
         const fork = menu.locator('[data-value="fork"]');
@@ -232,7 +232,7 @@ suite.define(() => {
           await activePane.locator(".chat-header-session-menu__trigger").click();
           await support.openSessionMenuSubmenu(page, "Advanced");
           await forceDisabled(
-            ui.menuItem(activePane.locator("o-chat-header-session-menu"), "Icon & color"),
+            ui.menuItem(activePane.locator("aurotrone-chat-header-session-menu"), "Icon & color"),
           );
           await closeMenu();
         }
@@ -249,11 +249,11 @@ suite.define(() => {
           await unreadBadge.waitFor();
           await activePane.locator(".chat-header-session-menu__trigger").click();
           await ui
-            .menuItem(activePane.locator("o-chat-header-session-menu"), "Mark as read")
+            .menuItem(activePane.locator("aurotrone-chat-header-session-menu"), "Mark as read")
             .click();
           await activePane.locator(".chat-header-session-menu__panel").waitFor({ state: "hidden" });
           await unreadBadge.waitFor({ state: "hidden" });
-          const headerMenu = activePane.locator("o-chat-header-session-menu");
+          const headerMenu = activePane.locator("aurotrone-chat-header-session-menu");
           const openHeaderMenu = () =>
             activePane.locator(".chat-header-session-menu__trigger").click();
           await openHeaderMenu();
@@ -401,7 +401,7 @@ suite.define(() => {
       if (canDelete) {
         await expect.poll(() => deleteAll.isEnabled()).toBe(true);
         await deleteAll.click();
-        await ui.button(page.locator("o-modal-dialog").last(), "Delete").click();
+        await ui.button(page.locator("aurotrone-modal-dialog").last(), "Delete").click();
         await expect(gateway.waitForRequest("sessions.delete")).resolves.toMatchObject({
           params: { archivedOnly: true, deleteTranscript: true, key: archived.key },
         });

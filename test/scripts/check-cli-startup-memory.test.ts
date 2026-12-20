@@ -34,7 +34,7 @@ const successSpawn = (rssMb = 1) => ({
 });
 
 function reportFixture() {
-  const tempRoot = tempRoots.make("o-startup-memory-");
+  const tempRoot = tempRoots.make("aurotrone-startup-memory-");
   return {
     tempRoot,
     jsonPath: path.join(tempRoot, "startup-memory.json"),
@@ -72,7 +72,7 @@ function runStartupMemoryCheckWithHelpSamples(helpSamplesMb: number[], tempRoot:
     platform: "linux",
     spawnSync: (_command: string, args: string[], options: { env: Record<string, string> }) => {
       expect(args[0]).toMatch(/bench-entry\.mjs$/u);
-      expect(args[1]).not.toBe("o.mjs");
+      expect(args[1]).not.toBe("aurotrone.mjs");
       const home = options.env.HOME;
       if (!home) {
         throw new Error("benchmark HOME was not set");
@@ -226,7 +226,7 @@ describe("check-cli-startup-memory", () => {
       it.each(["hardlink", "dangling-symlink"] as const)(
         "rejects %s aliases before benchmarks",
         (kind) => {
-          const tempRoot = tempRoots.make("o-startup-memory-alias-");
+          const tempRoot = tempRoots.make("aurotrone-startup-memory-alias-");
           const reportsDir = path.join(tempRoot, "reports");
           const targetPath = path.join(reportsDir, "report");
           const aliasPath = path.join(reportsDir, "alias");
@@ -256,7 +256,7 @@ describe("check-cli-startup-memory", () => {
       );
 
       it("follows filesystem identity for nested mixed Unicode folds", () => {
-        const tempRoot = tempRoots.make("o-startup-memory-name-");
+        const tempRoot = tempRoots.make("aurotrone-startup-memory-name-");
         const reportsDir = path.join(tempRoot, "reports");
         mkdirSync(reportsDir);
         const jsonSuffix = ["Directory-\u00c9", "Report-\u03a3"];
@@ -283,7 +283,7 @@ describe("check-cli-startup-memory", () => {
       });
 
       it("removes reserved leaves and empty parents when admission fails", () => {
-        const tempRoot = tempRoots.make("o-startup-memory-cleanup-");
+        const tempRoot = tempRoots.make("aurotrone-startup-memory-cleanup-");
         const reportsRoot = path.join(tempRoot, "created");
         const reportPath = path.join(reportsRoot, "nested", "report");
         const run = captureReportRun(tempRoot, reportPath, reportPath);
@@ -295,7 +295,7 @@ describe("check-cli-startup-memory", () => {
       });
 
       it("rejects a symlink cycle before benchmarks", () => {
-        const tempRoot = tempRoots.make("o-startup-memory-cycle-");
+        const tempRoot = tempRoots.make("aurotrone-startup-memory-cycle-");
         const first = path.join(tempRoot, "first");
         const second = path.join(tempRoot, "second");
         const summaryPath = path.join(tempRoot, "summary.md");
@@ -463,7 +463,7 @@ describe("check-cli-startup-memory", () => {
       return;
     }
 
-    const tempRoot = tempRoots.make("o-startup-memory-test-");
+    const tempRoot = tempRoots.make("aurotrone-startup-memory-test-");
     const seenOptions: Array<{ timeout?: number; killSignal?: string }> = [];
     const timeoutError = Object.assign(new Error("spawnSync timed out"), { code: "ETIMEDOUT" });
     vi.stubEnv("GITHUB_ACTIONS", "true");
@@ -498,7 +498,7 @@ describe("check-cli-startup-memory", () => {
       return;
     }
 
-    const tempRoot = tempRoots.make("o-startup-memory-test-");
+    const tempRoot = tempRoots.make("aurotrone-startup-memory-test-");
     expect(() =>
       runCheck(reportArgs(tempRoot), {
         platform: "darwin",

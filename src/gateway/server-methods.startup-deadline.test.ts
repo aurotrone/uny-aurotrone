@@ -11,7 +11,7 @@ import {
 import type { RequestFrame } from "../../packages/gateway-protocol/src/schema/frames.js";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   createAgentDatabaseInspectionRefusal,
   recordAgentDatabaseAdmissions,
@@ -45,7 +45,7 @@ function createFixture(method: (typeof methods)[number]) {
       return startup.hasPendingAgents ? preparation.promise : undefined;
     },
   };
-  const cfg: OConfig = { agents: { ownership: "explicit", entries: { main: {} } } };
+  const cfg: AurotroneConfig = { agents: { ownership: "explicit", entries: { main: {} } } };
   const context = {
     getRuntimeConfig: () => cfg,
     logGateway: { warn: vi.fn(), info: vi.fn() },

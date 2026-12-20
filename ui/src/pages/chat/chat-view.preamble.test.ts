@@ -28,7 +28,7 @@ const user = nativeMessage("user", "Check the workspace.", 1, {
 const preamble = (text: string, timestamp: number, itemId: string, owner = runId) =>
   message("assistant", text, timestamp, {
     runId: owner,
-    oStreamFallback: { source: "segment", itemId, runId: owner, replacementText: text },
+    aurotroneStreamFallback: { source: "segment", itemId, runId: owner, replacementText: text },
   });
 const draw = (container: HTMLElement, overrides: Parameters<typeof renderChatInto>[1]) =>
   renderChatInto(container, { runActive: true, runId, streamStartedAt: 1, ...overrides });
@@ -147,7 +147,7 @@ it("announces a run preamble and its later terminal answer separately", async ()
     {
       role: "user",
       content: "Start",
-      __o: { id: "user:announcement", idempotencyKey: "run-announcement:user" },
+      __aurotrone: { id: "user:announcement", idempotencyKey: "run-announcement:user" },
     },
     "user",
     { key: "group:user:announcement", timestamp: 1 },

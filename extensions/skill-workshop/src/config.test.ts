@@ -1,8 +1,8 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { resolveSkillWorkshopConfig } from "./config.js";
 
-const workshopPluginConfig = (settings: Record<string, unknown>): OConfig => ({
+const workshopPluginConfig = (settings: Record<string, unknown>): AurotroneConfig => ({
   plugins: { entries: { "skill-workshop": { config: settings } } },
 });
 

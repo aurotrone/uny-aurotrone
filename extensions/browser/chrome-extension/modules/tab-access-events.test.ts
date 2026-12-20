@@ -54,7 +54,7 @@ function createHarness(
     attachments.delete(tabId);
   });
   const pauseTab = vi.fn(async () => undefined);
-  const removeTabFromOGroup = vi.fn(async () => undefined);
+  const removeTabFromAurotroneGroup = vi.fn(async () => undefined);
   const chromeApi = {
     debugger: {
       onEvent: chromeEvent<[source: { tabId?: number }, method: string, params: unknown]>(),
@@ -81,7 +81,7 @@ function createHarness(
     scheduleTabsSync: vi.fn(),
     detachDebugger,
     pauseTab,
-    removeTabFromOGroup,
+    removeTabFromAurotroneGroup,
     runAccessMutation: vi.fn(async (task) => await task()),
   });
   return {
@@ -92,7 +92,7 @@ function createHarness(
     groupUpdatedListener: chromeApi.tabGroups.onUpdated.emit,
     policy,
     pauseTab,
-    removeTabFromOGroup,
+    removeTabFromAurotroneGroup,
     send,
     setAccessible: (next: boolean) => {
       accessible = next;
@@ -135,13 +135,13 @@ describe("tab access event epochs", () => {
     h.debuggerDetachListener({ tabId: 7 }, "canceled_by_user");
     expect(h.policy.beginRevocation).toHaveBeenCalledWith(7);
     expect(h.pauseTab).not.toHaveBeenCalled();
-    expect(h.removeTabFromOGroup).not.toHaveBeenCalled();
+    expect(h.removeTabFromAurotroneGroup).not.toHaveBeenCalled();
 
     h.policy.mode = "all";
     ready.resolve();
     await vi.waitFor(() => expect(h.pauseTab).toHaveBeenCalledWith(7));
 
-    expect(h.removeTabFromOGroup).not.toHaveBeenCalled();
+    expect(h.removeTabFromAurotroneGroup).not.toHaveBeenCalled();
     expect(h.policy.endRevocation).toHaveBeenCalledOnce();
   });
 

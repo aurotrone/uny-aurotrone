@@ -1,7 +1,7 @@
 import Foundation
-import OKit
+import AurotroneKit
 
-extension OChatViewModel {
+extension AurotroneChatViewModel {
     #if !os(iOS) && !os(macOS)
     var hasActiveRunForComposerSettings: Bool {
         self.pendingRunCount > 0 || self.hasAdvertisedLiveRun ||
@@ -55,16 +55,16 @@ extension OChatViewModel {
         self.composerCapabilityState.ownerID == self.composerCapabilityOwnerID
     }
 
-    var composerCapabilityCatalog: OChatComposerCapabilityCatalog {
-        guard self.composerCapabilityState.phase != .loading else { return OChatComposerCapabilityCatalog() }
+    var composerCapabilityCatalog: AurotroneChatComposerCapabilityCatalog {
+        guard self.composerCapabilityState.phase != .loading else { return AurotroneChatComposerCapabilityCatalog() }
         return self.composerAddCatalog
     }
 
     /// The last read for this chat. Add can display it during a refresh, but it cannot authorize a change.
-    var composerAddCatalog: OChatComposerCapabilityCatalog {
+    var composerAddCatalog: AurotroneChatComposerCapabilityCatalog {
         self.composerCapabilityOwnerMatches
             ? self.composerCapabilityState.catalog
-            : OChatComposerCapabilityCatalog()
+            : AurotroneChatComposerCapabilityCatalog()
     }
 
     var composerCapabilityControlsAvailable: Bool {
@@ -122,7 +122,7 @@ extension OChatViewModel {
 
     private func composerCapabilityMutationDisabled(
         ownerMatches: Bool,
-        catalog: OChatComposerCapabilityCatalog) -> Bool
+        catalog: AurotroneChatComposerCapabilityCatalog) -> Bool
     {
         !ownerMatches || !catalog.sessionSettingsAvailable ||
             self.composerCapabilityState.phase != .loaded ||
@@ -137,19 +137,19 @@ extension OChatViewModel {
         self.composerCapabilityOwnerMatches ? self.composerCapabilityState.errorMessage : nil
     }
 
-    func composerSessionSettingsExpectation() -> OChatSessionSettingsExpectation? {
+    func composerSessionSettingsExpectation() -> AurotroneChatSessionSettingsExpectation? {
         guard self.composerCapabilityOwnerMatches,
               self.composerCapabilityCatalog.sessionSettingsCASAvailable,
               let entry = self.currentSessionEntry()
         else { return nil }
-        return OChatSessionSettingsExpectation(
+        return AurotroneChatSessionSettingsExpectation(
             permissionMode: entry.permissionMode,
             toolOverrides: entry.toolOverrides)
     }
 
-    func durableSessionSettingsExpectation() -> OChatSessionSettingsExpectation {
+    func durableSessionSettingsExpectation() -> AurotroneChatSessionSettingsExpectation {
         let entry = self.currentSessionEntry()
-        return OChatSessionSettingsExpectation(
+        return AurotroneChatSessionSettingsExpectation(
             permissionMode: entry?.permissionMode,
             toolOverrides: entry?.toolOverrides)
     }
@@ -201,7 +201,7 @@ extension OChatViewModel {
 
     private func composerToolOverrideMutationDisabledReason(
         ownerMatches: Bool,
-        catalog: OChatComposerCapabilityCatalog) -> String?
+        catalog: AurotroneChatComposerCapabilityCatalog) -> String?
     {
         if !ownerMatches || self.composerCapabilityState.phase == .loading {
             return String(localized: "Loading chat settings…")
@@ -235,7 +235,7 @@ extension OChatViewModel {
         return self.composerToolOverrideMutationDisabledReason
     }
 
-    func composerSkillDisabledReason(_ skill: OChatComposerSkill) -> String? {
+    func composerSkillDisabledReason(_ skill: AurotroneChatComposerSkill) -> String? {
         if !skill.baseEnabled {
             return String(localized: "Disabled in the Gateway configuration.")
         }
@@ -248,7 +248,7 @@ extension OChatViewModel {
         return self.composerToolOverrideMutationDisabledReason
     }
 
-    func composerSkillStatusMessage(_ skill: OChatComposerSkill) -> String? {
+    func composerSkillStatusMessage(_ skill: AurotroneChatComposerSkill) -> String? {
         if let disabledReason = self.composerSkillDisabledReason(skill) {
             return disabledReason
         }
@@ -268,11 +268,11 @@ extension OChatViewModel {
         self.composerCapabilityState.notice = nil
     }
 
-    var composerPermissionMode: OChatPermissionMode? {
+    var composerPermissionMode: AurotroneChatPermissionMode? {
         self.currentSessionEntry()?.permissionMode
     }
 
-    var composerToolOverrides: OChatSessionToolOverrides {
+    var composerToolOverrides: AurotroneChatSessionToolOverrides {
         self.composerCapabilitySwitches.overrides
     }
 
@@ -282,7 +282,7 @@ extension OChatViewModel {
     }
 
     private func composerCapabilitySwitches(
-        entry: OChatSessionEntry?,
+        entry: AurotroneChatSessionEntry?,
         target: ModelPatchTarget) -> ChatComposerCapabilitySwitches
     {
         let confirmed = self.confirmedCapabilityToolOverridesByTarget[target]
@@ -291,7 +291,7 @@ extension OChatViewModel {
             confirmed: confirmed)
     }
 
-    func composerAddCapabilities(entry: OChatSessionEntry?) -> ChatComposerAddCapabilities {
+    func composerAddCapabilities(entry: AurotroneChatSessionEntry?) -> ChatComposerAddCapabilities {
         let target = self.currentModelPatchTarget(entry: entry)
         let ownerID = self.composerCapabilityOwnerID(
             target: target, sessionID: self.sessionId?.trimmedNonEmpty ?? entry?.sessionId?.trimmedNonEmpty)
@@ -319,11 +319,11 @@ extension OChatViewModel {
             self.composerCapabilityCatalog.webSearchBaseEnabled && self.composerToolOverrides.webSearch != false
     }
 
-    func composerSkillEnabled(_ skill: OChatComposerSkill) -> Bool {
+    func composerSkillEnabled(_ skill: AurotroneChatComposerSkill) -> Bool {
         self.composerCapabilitySwitches.skillEnabled(skill)
     }
 
-    func composerConnectorEnabled(_ connector: OChatComposerConnector) -> Bool {
+    func composerConnectorEnabled(_ connector: AurotroneChatComposerConnector) -> Bool {
         self.composerCapabilitySwitches.connectorEnabled(connector)
     }
 
@@ -340,7 +340,7 @@ extension OChatViewModel {
         let loadGeneration = self.composerCapabilityState.loadGeneration
         if !self.composerCapabilityOwnerMatches {
             self.composerCapabilityState.addRows = nil
-            self.composerCapabilityState.catalog = OChatComposerCapabilityCatalog()
+            self.composerCapabilityState.catalog = AurotroneChatComposerCapabilityCatalog()
         }
         self.composerCapabilityState.ownerID = ownerID
         self.composerCapabilityState.phase = .loading
@@ -391,20 +391,20 @@ extension OChatViewModel {
         self.composerCapabilityState.ownerID = ""
         self.composerCapabilityState.phase = .idle
         self.composerCapabilityState.addRows = nil
-        self.composerCapabilityState.catalog = OChatComposerCapabilityCatalog()
+        self.composerCapabilityState.catalog = AurotroneChatComposerCapabilityCatalog()
         self.composerCapabilityState.isMutating = false
         self.composerCapabilityState.notice = nil
         self.composerCapabilityState.errorMessage = nil
     }
 
-    func selectComposerPermissionMode(_ mode: OChatPermissionMode?) {
+    func selectComposerPermissionMode(_ mode: AurotroneChatPermissionMode?) {
         guard self.composerCapabilityControlsAvailable,
               self.composerCapabilityCatalog.permissionMutationAvailable
         else { return }
         guard mode != .full || self.composerCapabilityCatalog.canSelectFullPermission else { return }
         guard mode != self.composerPermissionMode else { return }
         self.performComposerCapabilityPatch(
-            OChatSessionSettingsPatch(permissionMode: .some(mode)),
+            AurotroneChatSessionSettingsPatch(permissionMode: .some(mode)),
             notice: Self.permissionsNextRunNotice)
     }
 
@@ -420,7 +420,7 @@ extension OChatViewModel {
         self.patchComposerToolOverrides(next)
     }
 
-    func toggleComposerSkill(_ skill: OChatComposerSkill) {
+    func toggleComposerSkill(_ skill: AurotroneChatComposerSkill) {
         guard self.composerCapabilityControlsAvailable,
               self.composerCapabilityCatalog.toolOverrideMutationAvailable,
               skill.baseEnabled, !skill.missingDependencies,
@@ -433,7 +433,7 @@ extension OChatViewModel {
         self.patchComposerToolOverrides(next)
     }
 
-    func toggleComposerConnector(_ connector: OChatComposerConnector) {
+    func toggleComposerConnector(_ connector: AurotroneChatComposerConnector) {
         guard self.composerCapabilityControlsAvailable,
               self.composerCapabilityCatalog.toolOverrideMutationAvailable
         else { return }
@@ -469,7 +469,7 @@ extension OChatViewModel {
     func clearComposerToolOverrides() {
         guard !self.composerClearToolOverridesDisabled else { return }
         self.performComposerCapabilityPatch(
-            OChatSessionSettingsPatch(toolOverrides: .some(nil)),
+            AurotroneChatSessionSettingsPatch(toolOverrides: .some(nil)),
             notice: Self.toolOverridesClearedNextRunNotice)
     }
 
@@ -485,15 +485,15 @@ extension OChatViewModel {
         String(localized: "Tool changes apply to the next reply.")
     }
 
-    func patchComposerToolOverrides(_ overrides: OChatSessionToolOverrides) {
+    func patchComposerToolOverrides(_ overrides: AurotroneChatSessionToolOverrides) {
         let normalized = overrides.isEmpty ? nil : overrides
         self.performComposerCapabilityPatch(
-            OChatSessionSettingsPatch(toolOverrides: .some(normalized)),
+            AurotroneChatSessionSettingsPatch(toolOverrides: .some(normalized)),
             notice: Self.toolChangesNextRunNotice)
     }
 
     private func performComposerCapabilityPatch(
-        _ patch: OChatSessionSettingsPatch,
+        _ patch: AurotroneChatSessionSettingsPatch,
         notice: String?)
     {
         guard self.composerCapabilityOwnerMatches,
@@ -516,10 +516,10 @@ extension OChatViewModel {
         let originalSessionKey = self.sessionKey
         let originalOutboxScope = self.outboxBranchScope(for: self.currentSessionSnapshot())
         let ownerID = self.composerCapabilityOwnerID
-        let expectedToolOverrides: OChatSessionToolOverrides?? = patch.toolOverrides == nil
+        let expectedToolOverrides: AurotroneChatSessionToolOverrides?? = patch.toolOverrides == nil
             ? nil
             : .some(self.currentSessionEntry()?.toolOverrides)
-        let expectedPermissionMode: OChatPermissionMode?? = patch.permissionMode == nil
+        let expectedPermissionMode: AurotroneChatPermissionMode?? = patch.permissionMode == nil
             ? nil
             : .some(self.currentSessionEntry()?.permissionMode)
         let scopedPatch = patch.withExpectedSessionID(
@@ -549,17 +549,17 @@ extension OChatViewModel {
             }
             do {
                 guard let routeLease else {
-                    throw OChatTransportSendError.notDispatched
+                    throw AurotroneChatTransportSendError.notDispatched
                 }
                 guard isCurrentMutation() else { return }
                 if let outbox = self.outbox, let originalOutboxScope {
                     let parked = await outbox.parkQueuedCommands(
                         in: originalOutboxScope,
-                        lastError: OChatSQLiteTranscriptCache.outboxSettingsChangedError)
+                        lastError: AurotroneChatSQLiteTranscriptCache.outboxSettingsChangedError)
                     guard isCurrentMutation() else { return }
                     guard parked else {
                         throw NSError(
-                            domain: "OChatOutbox",
+                            domain: "AurotroneChatOutbox",
                             code: 1,
                             userInfo: [
                                 NSLocalizedDescriptionKey: String(

@@ -10,17 +10,17 @@ import {
 import { SHARED_AUTH_STORE_STATE_KEY } from "../agents/auth-profiles/path-resolve.js";
 import { writePersistedAuthProfileStoreRaw } from "../agents/auth-profiles/sqlite.js";
 import type { AuthProfileStore } from "../agents/auth-profiles/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createDoctorPrompterFixture } from "../flows/doctor-health-context.test-support.js";
 import { updateConfigMachineState } from "../state/config-machine-state-write.js";
 import {
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import type { DoctorPrompter } from "./doctor-prompter.js";
 
 const authProfileMocks = vi.hoisted(() => ({
@@ -60,7 +60,7 @@ describe("inspectAuthProfileHealth", () => {
   let tempDir: string;
   let mainDir: string;
 
-  function configForAgents(...ids: string[]): OConfig {
+  function configForAgents(...ids: string[]): AurotroneConfig {
     return {
       agents: {
         entries: Object.fromEntries(
@@ -71,7 +71,7 @@ describe("inspectAuthProfileHealth", () => {
   }
 
   beforeEach(() => {
-    tempDir = tempDirs.make("o-doctor-auth-");
+    tempDir = tempDirs.make("aurotrone-doctor-auth-");
     mainDir = path.join(tempDir, "main-agent");
     vi.spyOn(Date, "now").mockReturnValue(now);
     vi.stubEnv("AUROTRONE_STATE_DIR", tempDir);
@@ -82,7 +82,7 @@ describe("inspectAuthProfileHealth", () => {
   });
 
   afterEach(() => {
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     vi.unstubAllEnvs();
     vi.restoreAllMocks();
   });
@@ -102,14 +102,14 @@ describe("inspectAuthProfileHealth", () => {
   }
 
   function expectedAuthStorePath(agentDir: string): string {
-    return path.join(agentDir, "o-agent.sqlite");
+    return path.join(agentDir, "aurotrone-agent.sqlite");
   }
 
   function collectMainFindings() {
     return collectAuthProfileHealthFindings({ cfg: configForAgents("main") });
   }
 
-  function inspect(cfg: OConfig, prompter = createDoctorPrompterFixture()) {
+  function inspect(cfg: AurotroneConfig, prompter = createDoctorPrompterFixture()) {
     return inspectAuthProfileHealth({ cfg, prompter, allowKeychainPrompt: false });
   }
 
@@ -281,7 +281,7 @@ describe("inspectAuthProfileHealth", () => {
       {
         agents: { entries: { main: {} } },
         channels: { telegram: { enabled: true } },
-      } as OConfig,
+      } as AurotroneConfig,
       {} as DoctorPrompter,
     );
 
@@ -403,8 +403,8 @@ describe("inspectAuthProfileHealth", () => {
   });
 
   it("cannot decide the profile inspection while its own state database is unheld", async () => {
-    openOStateDatabase();
-    closeOStateDatabaseForTest();
+    openAurotroneStateDatabase();
+    closeAurotroneStateDatabaseForTest();
     const sidecars = () =>
       fs.readdirSync(path.join(tempDir, "state")).filter((name) => /-(wal|shm)$/u.test(name));
     expect(sidecars()).toEqual([]);
@@ -413,7 +413,7 @@ describe("inspectAuthProfileHealth", () => {
     await expect(
       checkAuthProfileRefreshPending({
         cfg: configForAgents("main"),
-        env: { AUROTRONE_STATE_DIR: tempDirs.make("o-doctor-auth-other-") },
+        env: { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-doctor-auth-other-") },
         inspectProfiles: true,
       }),
     ).resolves.toBe("undecidable");
@@ -426,8 +426,8 @@ describe("inspectAuthProfileHealth", () => {
     updateConfigMachineState(SHARED_AUTH_STORE_STATE_KEY, () => ({ location: "legacy-main" }), {
       env,
     });
-    openOAgentDatabase({ agentId: "main", env });
-    closeOAgentDatabasesForTest();
+    openAurotroneAgentDatabase({ agentId: "main", env });
+    closeAurotroneAgentDatabasesForTest();
     const legacyMainDir = path.join(tempDir, "agents", "main", "agent");
     const sidecars = () =>
       fs.readdirSync(legacyMainDir).filter((name) => /-(wal|shm)$/u.test(name));

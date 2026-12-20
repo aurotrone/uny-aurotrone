@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 import { sessionChanges } from "../../../sessions/session-row-changes.js";
-import * as stateReads from "../../../state/o-state-db-readonly.js";
+import * as stateReads from "../../../state/aurotrone-state-db-readonly.js";
 import { createEnteredGate } from "../../entered-gate.test-support.js";
 import { subagentRuns } from "./subagent-registry-memory.js";
 import { restoreSubagentRunsFromDisk } from "./subagent-registry-persistence.js";
@@ -61,7 +61,7 @@ export function registerSubagentRestoreCacheCases(params: {
       persistRegistryFixture(canonical);
       const gate = createEnteredGate();
       let reads = 0;
-      vi.mocked(stateReads.executeExistingOStateRead).mockImplementation(
+      vi.mocked(stateReads.executeExistingAurotroneStateRead).mockImplementation(
         async (_options, command, options) => {
           expect(command).toEqual({ type: "subagents.restore" });
           const snapshot = structuredClone(canonical);

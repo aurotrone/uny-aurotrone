@@ -1,7 +1,7 @@
 import Foundation
-import OKit
+import AurotroneKit
 
-extension OChatViewModel {
+extension AurotroneChatViewModel {
     struct HistoryRefreshPolicy: Equatable {
         var preservingOptimisticLocalMessages = true
         var syncThinkingOptions = false
@@ -10,12 +10,12 @@ extension OChatViewModel {
 
     static func decodeMessages(
         _ raw: [AnyCodable],
-        activity: [OChatHistoryActivity]? = nil) async -> [OChatMessage]
+        activity: [AurotroneChatHistoryActivity]? = nil) async -> [AurotroneChatMessage]
     {
         await self.decodeHistoryRows(raw, activity: activity, isDelta: false) ?? []
     }
 
-    static func decodeHistoryDelta(_ payload: OChatHistoryPayload) async -> [OChatMessage]? {
+    static func decodeHistoryDelta(_ payload: AurotroneChatHistoryPayload) async -> [AurotroneChatMessage]? {
         guard ChatPayloadDecoding.trimmedNonEmptyString(payload.deltaCursor) != nil,
               let envelopes = payload.messages else { return nil }
         return await Self.decodeHistoryRows(envelopes, activity: payload.activity, isDelta: true)
@@ -24,10 +24,10 @@ extension OChatViewModel {
     @concurrent
     private nonisolated static func decodeHistoryRows(
         _ raw: [AnyCodable],
-        activity: [OChatHistoryActivity]?,
-        isDelta: Bool) async -> [OChatMessage]?
+        activity: [AurotroneChatHistoryActivity]?,
+        isDelta: Bool) async -> [AurotroneChatMessage]?
     {
-        var decoded: [OChatMessage] = []
+        var decoded: [AurotroneChatMessage] = []
         decoded.reserveCapacity(raw.count)
         for item in raw {
             guard !Task.isCancelled else { return nil }
@@ -36,13 +36,13 @@ extension OChatViewModel {
                 guard let message = item.dictionaryValue?["message"],
                       // Anchored activities can precede the accepted cursor. Reload canonical order
                       // before decoding drops placement metadata that native rows cannot compose.
-                      message.dictionaryValue?["__o"]?.dictionaryValue?["transcriptPosition"]?
+                      message.dictionaryValue?["__aurotrone"]?.dictionaryValue?["transcriptPosition"]?
                           .dictionaryValue?["activity"] == nil else { return nil }
                 row = message
             } else {
                 row = item
             }
-            if let message = try? GatewayPayloadDecoding.decode(row, as: OChatMessage.self) {
+            if let message = try? GatewayPayloadDecoding.decode(row, as: AurotroneChatMessage.self) {
                 decoded.append(message)
             } else if isDelta {
                 return nil
@@ -52,7 +52,7 @@ extension OChatViewModel {
             (activity ?? []).lazy.map { ($0.messageId, $0.items) },
             uniquingKeysWith: { _, next in next })
         var seen = Set<String>()
-        var messages: [OChatMessage] = []
+        var messages: [AurotroneChatMessage] = []
         messages.reserveCapacity(decoded.count)
         for var message in decoded {
             guard !Task.isCancelled else { return nil }
@@ -67,7 +67,7 @@ extension OChatViewModel {
         return messages
     }
 
-    nonisolated static func stripInboundMetadata(from message: OChatMessage) -> OChatMessage {
+    nonisolated static func stripInboundMetadata(from message: AurotroneChatMessage) -> AurotroneChatMessage {
         guard message.role.lowercased() == "user" else {
             return message
         }
@@ -82,7 +82,7 @@ extension OChatViewModel {
         return sanitized
     }
 
-    nonisolated static func messageContentFingerprint(for message: OChatMessage) -> String {
+    nonisolated static func messageContentFingerprint(for message: AurotroneChatMessage) -> String {
         var fingerprint = ""
         for (index, item) in message.content.enumerated() {
             let type = (item.type ?? "text").trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
@@ -98,7 +98,7 @@ extension OChatViewModel {
         return fingerprint
     }
 
-    static func finalMessageContentFingerprint(for message: OChatMessage) -> String {
+    static func finalMessageContentFingerprint(for message: AurotroneChatMessage) -> String {
         message.content.map { item in
             let type = (item.type ?? "text").trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
             return [type, item.text, item.artifactId, item.url, item.openUrl]
@@ -107,7 +107,7 @@ extension OChatViewModel {
         }.joined(separator: "\\u{001E}")
     }
 
-    nonisolated static func messageIdentityKey(for message: OChatMessage) -> String? {
+    nonisolated static func messageIdentityKey(for message: AurotroneChatMessage) -> String? {
         let role = message.role.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard !role.isEmpty else { return nil }
 
@@ -129,7 +129,7 @@ extension OChatViewModel {
         return [role, timestamp, toolCallId, toolName, contentFingerprint].joined(separator: "|")
     }
 
-    static func userRefreshIdentityKey(for message: OChatMessage) -> String? {
+    static func userRefreshIdentityKey(for message: AurotroneChatMessage) -> String? {
         let role = message.role.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard role == "user" else { return nil }
 
@@ -142,7 +142,7 @@ extension OChatViewModel {
         return [role, toolCallId, toolName, contentFingerprint].joined(separator: "|")
     }
 
-    private static func isFinalAssistantMessage(_ message: OChatMessage) -> Bool {
+    private static func isFinalAssistantMessage(_ message: AurotroneChatMessage) -> Bool {
         // Like src/sessions/transcript-events.ts, exclude intermediate tool rows:
         // they carry the same run ID but cannot settle the final reply.
         self.isAssistantMessage(message) &&
@@ -154,7 +154,7 @@ extension OChatViewModel {
             }
     }
 
-    private static func finalMessageRunID(for message: OChatMessage) -> String? {
+    private static func finalMessageRunID(for message: AurotroneChatMessage) -> String? {
         guard self.isFinalAssistantMessage(message) else { return nil }
         // v2026.8.1 projected run correlation through idempotencyKey. Prefer the
         // current recorded run ID so a foreign run never matches a legacy key.
@@ -162,7 +162,7 @@ extension OChatViewModel {
             .trimmedNonEmptyString(message.idempotencyKey)
     }
 
-    static func finalMessageReconciliationKey(for message: OChatMessage) -> String? {
+    static func finalMessageReconciliationKey(for message: AurotroneChatMessage) -> String? {
         guard self.isFinalAssistantMessage(message) else { return nil }
 
         // chat.final and session.message can serialize the same final row with
@@ -183,7 +183,7 @@ extension OChatViewModel {
     }
 
     private nonisolated static func correlatedMessageIdentityKey(
-        for message: OChatMessage,
+        for message: AurotroneChatMessage,
         role: String) -> String?
     {
         if let segmentID = message.streamSegmentID {
@@ -210,8 +210,8 @@ extension OChatViewModel {
     }
 
     static func adoptingCanonicalMessage(
-        _ incoming: OChatMessage,
-        over existing: OChatMessage) -> OChatMessage
+        _ incoming: AurotroneChatMessage,
+        over existing: AurotroneChatMessage) -> AurotroneChatMessage
     {
         var adopted = incoming
         adopted.id = existing.id
@@ -261,8 +261,8 @@ extension OChatViewModel {
     }
 
     private static func preservingLocalAudioDurations(
-        in incoming: [OChatMessageContent],
-        from existing: [OChatMessageContent]) -> [OChatMessageContent]
+        in incoming: [AurotroneChatMessageContent],
+        from existing: [AurotroneChatMessageContent]) -> [AurotroneChatMessageContent]
     {
         var previous = existing.lazy.filter { $0.mediaKind == .audio }.makeIterator()
         var result = incoming
@@ -319,7 +319,7 @@ extension OChatViewModel {
 
     static func containsUserTurn(
         _ latestUserTurn: LatestUserTurn?,
-        in messages: [OChatMessage]) -> Bool
+        in messages: [AurotroneChatMessage]) -> Bool
     {
         guard let latestUserTurn else { return false }
         if let idempotencyKey = latestUserTurn.idempotencyKey {
@@ -341,8 +341,8 @@ extension OChatViewModel {
 
     static func indexAfterLatestUserTurn(
         _ latestUserTurn: LatestUserTurn?,
-        in messages: [OChatMessage])
-        -> [OChatMessage].Index
+        in messages: [AurotroneChatMessage])
+        -> [AurotroneChatMessage].Index
     {
         guard let latestUserTurn else { return messages.startIndex }
         if let idempotencyKey = latestUserTurn.idempotencyKey,
@@ -377,7 +377,7 @@ extension OChatViewModel {
 
     static func messageRange(
         after latestUserTurn: LatestUserTurn?,
-        in messages: [OChatMessage]) -> Range<[OChatMessage].Index>
+        in messages: [AurotroneChatMessage]) -> Range<[AurotroneChatMessage].Index>
     {
         let start = self.indexAfterLatestUserTurn(latestUserTurn, in: messages)
         guard latestUserTurn != nil, start < messages.endIndex else {
@@ -393,7 +393,7 @@ extension OChatViewModel {
     }
 
     func canonicalFinalMessageIndex(
-        _ message: OChatMessage,
+        _ message: AurotroneChatMessage,
         scope: RunMessageScope) -> Int?
     {
         guard let key = Self.finalMessageReconciliationKey(for: message) else { return nil }
@@ -415,7 +415,7 @@ extension OChatViewModel {
     }
 
     func adoptingProvisionalFinalMessageIDs(
-        in incoming: [OChatMessage]) -> [OChatMessage]
+        in incoming: [AurotroneChatMessage]) -> [AurotroneChatMessage]
     {
         guard !self.provisionalFinalMessagesByID.isEmpty, !incoming.isEmpty else { return incoming }
         var reconciled = incoming
@@ -468,7 +468,7 @@ extension OChatViewModel {
         }
     }
 
-    func clearProvisionalFinalMarkersAdoptedByHistory(_ incoming: [OChatMessage]) {
+    func clearProvisionalFinalMarkersAdoptedByHistory(_ incoming: [AurotroneChatMessage]) {
         let adoptedMessageIDs = Set(incoming.map(\.id))
         self.provisionalFinalMessagesByID = self.provisionalFinalMessagesByID.filter {
             !adoptedMessageIDs.contains($0.key)
@@ -488,8 +488,8 @@ extension OChatViewModel {
     }
 
     func adoptCorrelatedUserMessage(
-        incoming: OChatMessage,
-        precedingMessages: [OChatMessage] = []) -> Bool
+        incoming: AurotroneChatMessage,
+        precedingMessages: [AurotroneChatMessage] = []) -> Bool
     {
         guard incoming.role.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "user" else {
             return false
@@ -571,7 +571,7 @@ extension OChatViewModel {
         }
     }
 
-    func adoptProvisionalFinalMessage(incoming: OChatMessage) -> Bool {
+    func adoptProvisionalFinalMessage(incoming: AurotroneChatMessage) -> Bool {
         guard !self.provisionalFinalMessagesByID.isEmpty else { return false }
         let incomingRunId = Self.finalMessageRunID(for: incoming)
         let incomingKey = Self.finalMessageReconciliationKey(for: incoming)
@@ -609,12 +609,12 @@ extension OChatViewModel {
     }
 
     static func reconcileMessageIDs(
-        previous: [OChatMessage],
-        incoming: [OChatMessage]) -> [OChatMessage]
+        previous: [AurotroneChatMessage],
+        incoming: [AurotroneChatMessage]) -> [AurotroneChatMessage]
     {
         guard !previous.isEmpty, !incoming.isEmpty else { return incoming }
 
-        var previousMessagesByKey: [String: ArraySlice<OChatMessage>] = [:]
+        var previousMessagesByKey: [String: ArraySlice<AurotroneChatMessage>] = [:]
         for message in previous {
             guard let key = Self.messageIdentityKey(for: message) else { continue }
             previousMessagesByKey[key, default: []].append(message)
@@ -632,9 +632,9 @@ extension OChatViewModel {
     }
 
     static func reconcileRunRefreshMessages(
-        previous: [OChatMessage],
-        incoming: [OChatMessage],
-        pendingLocalUserEchoIDs: Set<UUID>) -> [OChatMessage]
+        previous: [AurotroneChatMessage],
+        incoming: [AurotroneChatMessage],
+        pendingLocalUserEchoIDs: Set<UUID>) -> [AurotroneChatMessage]
     {
         guard !previous.isEmpty else { return incoming }
         guard !incoming.isEmpty else { return previous }
@@ -711,8 +711,8 @@ extension OChatViewModel {
     /// goes to the end. Appending them moved unpersisted voice consult answers below every later turn.
     static func insertingRetainedMessages(
         _ retainedIDs: Set<UUID>,
-        from previous: [OChatMessage],
-        into reconciled: [OChatMessage]) -> [OChatMessage]
+        from previous: [AurotroneChatMessage],
+        into reconciled: [AurotroneChatMessage]) -> [AurotroneChatMessage]
     {
         guard !retainedIDs.isEmpty else { return reconciled }
         let anchors = Set(reconciled.lazy.map(\.id))
@@ -731,7 +731,7 @@ extension OChatViewModel {
             }
         }
         guard count > 0 else { return reconciled }
-        var result: [OChatMessage] = []
+        var result: [AurotroneChatMessage] = []
         result.reserveCapacity(reconciled.count + count)
         func appendRetained(after anchor: UUID?) {
             guard let indices = retained.removeValue(forKey: anchor) else { return }
@@ -748,9 +748,9 @@ extension OChatViewModel {
         return result
     }
 
-    static func dedupeMessages(_ messages: [OChatMessage]) -> [OChatMessage] {
+    static func dedupeMessages(_ messages: [AurotroneChatMessage]) -> [AurotroneChatMessage] {
         var seen = Set<String>(minimumCapacity: messages.count)
-        var kept: [OChatMessage] = []
+        var kept: [AurotroneChatMessage] = []
         var start = messages.startIndex
         for index in messages.indices {
             guard !Self.isFirstOccurrence(messages[index], seen: &seen) else { continue }
@@ -763,7 +763,7 @@ extension OChatViewModel {
     }
 
     private nonisolated static func isFirstOccurrence(
-        _ message: OChatMessage,
+        _ message: AurotroneChatMessage,
         seen: inout Set<String>) -> Bool
     {
         guard let key = dedupeKey(for: message) else { return true }
@@ -776,7 +776,7 @@ extension OChatViewModel {
         return first
     }
 
-    nonisolated static func dedupeKey(for message: OChatMessage) -> String? {
+    nonisolated static func dedupeKey(for message: AurotroneChatMessage) -> String? {
         if let key = correlatedMessageIdentityKey(for: message, role: message.role) { return key }
         // Retained history can have only a sequence. Scope the content key to its source
         // so equal rows survive and results projected from one carrier stay distinct.
@@ -793,7 +793,7 @@ extension OChatViewModel {
     }
 }
 
-extension OChatViewModel {
+extension AurotroneChatViewModel {
     @discardableResult
     public func resumeFromForeground() -> Task<Void, Never> {
         // Reconcile wall-clock expiry before presenting controls, even if a sleeping task has not resumed yet.
@@ -872,7 +872,7 @@ extension OChatViewModel {
         self.runOwnershipGeneration &+= 1
     }
 
-    func invalidateHistorySnapshots(after event: OChatTransportEvent? = nil) {
+    func invalidateHistorySnapshots(after event: AurotroneChatTransportEvent? = nil) {
         self.historyMutationGeneration &+= 1
         if case .routeChanged? = event { self.invalidateHistoryCursor(replacingCanonicalHistory: true) }
     }
@@ -896,7 +896,7 @@ extension OChatViewModel {
             pendingRunIDs: self.pendingRuns,
             outboxReceiptIDs: self.outboxCommandIDsByMessageID.compactMap { messageID, commandID in
                 switch self.outboxStatesByMessageID[messageID] {
-                case .sending, .confirming, .failed(reason: OChatSQLiteTranscriptCache.outboxUnconfirmedError):
+                case .sending, .confirming, .failed(reason: AurotroneChatSQLiteTranscriptCache.outboxUnconfirmedError):
                     commandID
                 default:
                     nil
@@ -918,12 +918,12 @@ extension OChatViewModel {
 
     @discardableResult
     func applyHistoryPayload(
-        _ payload: OChatHistoryPayload,
+        _ payload: AurotroneChatHistoryPayload,
         for request: HistoryRequest,
         preservingOptimisticLocalMessages: Bool,
         replacingCanonicalHistory: Bool = false,
         syncThinkingOptions: Bool = false,
-        decodedMessages: [OChatMessage]?) -> Bool
+        decodedMessages: [AurotroneChatMessage]?) -> Bool
     {
         guard self.canApplyHistory(request) else { return false }
         // A retained/cache-painted transcript is display, not evidence against a fresh empty page.
@@ -1078,7 +1078,7 @@ extension OChatViewModel {
         return true
     }
 
-    private func canonicalDeltaKeys(in messages: [OChatMessage]) -> Set<String> {
+    private func canonicalDeltaKeys(in messages: [AurotroneChatMessage]) -> Set<String> {
         let canonicalIDs = self.historyDeltaMessageIDs
         var keys = Set<String>()
         for index in messages.indices {
@@ -1090,11 +1090,11 @@ extension OChatViewModel {
     }
 
     private func retainingLocalMessages(
-        in reconciled: [OChatMessage],
+        in reconciled: [AurotroneChatMessage],
         for request: HistoryRequest,
-        canonical: [OChatMessage],
+        canonical: [AurotroneChatMessage],
         retainsAnsweredTurn: Bool,
-        unmatchedProvisionalFinalIDs: Set<UUID>) -> [OChatMessage]
+        unmatchedProvisionalFinalIDs: Set<UUID>) -> [AurotroneChatMessage]
     {
         var retainedMessageIDs = unmatchedProvisionalFinalIDs
         if retainsAnsweredTurn {
@@ -1132,7 +1132,7 @@ extension OChatViewModel {
         return nextMessages
     }
 
-    private func applyHistorySessionInfo(_ payload: OChatHistoryPayload) {
+    private func applyHistorySessionInfo(_ payload: AurotroneChatHistoryPayload) {
         let reasoningLevel = payload.sessionInfo?.reasoningLevel
         if let key = self.currentSessionEntry()?.key,
            let index = self.sessions.firstIndex(where: { $0.key == key })
@@ -1145,18 +1145,18 @@ extension OChatViewModel {
            self.matchesCurrentSessionKey(incoming: row.key, current: self.sessionKey),
            (row.updatedAt ?? 0) >= (self.retainedActiveSession?.updatedAt ?? 0)
         {
-            row.agentId = OChatSessionKey.agentID(from: row.key) ?? row.agentId
+            row.agentId = AurotroneChatSessionKey.agentID(from: row.key) ?? row.agentId
             row.reasoningLevel = reasoningLevel ?? self.retainedActiveSession?.reasoningLevel
             self.retainedActiveSession = row
         } else if let reasoningLevel {
-            var entry = self.retainedActiveSession ?? OChatSessionEntry(key: self.sessionKey)
+            var entry = self.retainedActiveSession ?? AurotroneChatSessionEntry(key: self.sessionKey)
             entry.reasoningLevel = reasoningLevel
             self.retainedActiveSession = entry
         }
     }
 
     private func provisionalFinalMessagesMissing(
-        from incoming: [OChatMessage]) -> [OChatMessage]
+        from incoming: [AurotroneChatMessage]) -> [AurotroneChatMessage]
     {
         // Adoption above assigns each canonical row at most one provisional ID.
         // Re-matching by content here could consume a second, distinct reply.

@@ -10,9 +10,9 @@ import type { GatewayClient } from "../src/gateway/client.js";
 import type { SessionsListResult } from "../src/gateway/session-utils.types.js";
 import { loadOrCreateDeviceIdentity } from "../src/infra/device-identity.js";
 import { RETAINED_PLUGIN_STATE_NAMESPACE_PREFIX } from "../src/plugin-state/plugin-state-store.kernel.js";
-import { resolveOStateSqlitePath } from "../src/state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../src/state/aurotrone-state-db.paths.js";
 import { acquireGatewayTestClient } from "./helpers/gateway-client.js";
-import { createOTestInstance } from "./helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
 import { runQaGatewayFixture } from "./helpers/qa-gateway-cleanup.js";
 
 const model = process.env.AUROTRONE_LIVE_KNOWLEDGE_RESTART_MODEL;
@@ -39,7 +39,7 @@ it.skipIf(!isLiveTestEnabled() || !model || process.platform === "win32")(
   "continues a checkpointed Memory import after a Gateway crash without another start",
   { timeout: 600_000 },
   async ({ signal }) => {
-    const instance = await createOTestInstance({
+    const instance = await createAurotroneTestInstance({
       name: "knowledge-memory-restart-live",
       signal,
       startTimeoutMs: 120_000,
@@ -56,7 +56,7 @@ it.skipIf(!isLiveTestEnabled() || !model || process.platform === "win32")(
     const base = `http://127.0.0.1:${instance.port}`;
     const selected = Object.entries(memoryFiles);
     const expected = selected.map(([file]) => file);
-    const progressDb = resolveOStateSqlitePath({
+    const progressDb = resolveAurotroneStateSqlitePath({
       AUROTRONE_STATE_DIR: instance.stateDir,
     });
     let browser: Browser | undefined;

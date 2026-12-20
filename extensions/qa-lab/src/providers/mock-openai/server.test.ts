@@ -1,5 +1,5 @@
-import { CHECKPOINT_INSTRUCTION_MARKER, CHECKPOINT_SECTIONS } from "o/plugin-sdk/qa-runtime";
-import { postRawWebhook } from "o/plugin-sdk/test-env";
+import { CHECKPOINT_INSTRUCTION_MARKER, CHECKPOINT_SECTIONS } from "aurotrone/plugin-sdk/qa-runtime";
+import { postRawWebhook } from "aurotrone/plugin-sdk/test-env";
 import { describe, expect, it } from "vitest";
 import { buildSlackProgressCommentaryRun } from "../../live-transports/slack/slack-live.scenario-fixtures.js";
 import { readQaMockRequestCursor } from "../shared/debug-request-cursor.js";
@@ -329,18 +329,18 @@ const SLACK_CHART_PROMPT = [
 const WHATSAPP_AGENT_REACT_PROMPT =
   "React to this WhatsApp message with thumbs up for QA action check WHATSAPP_QA_AGENT_REACT_TEST.";
 const WHATSAPP_GROUP_AGENT_REACT_PROMPT =
-  "oqa react to this WhatsApp group message with thumbs up for QA action check WHATSAPP_QA_GROUP_AGENT_REACT_TEST.";
+  "aurotroneqa react to this WhatsApp group message with thumbs up for QA action check WHATSAPP_QA_GROUP_AGENT_REACT_TEST.";
 const WHATSAPP_PENDING_HISTORY_QUIET_MARKER = "WHATSAPP_QA_PENDING_HISTORY_QUIET_TEST";
 const WHATSAPP_PENDING_HISTORY_CONTEXT_SENTINEL = "WHATSAPP_QA_PENDING_HISTORY_CONTEXT_ONLY_TEST";
 const WHATSAPP_PENDING_HISTORY_TRIGGER_MARKER = "WHATSAPP_QA_PENDING_HISTORY_TRIGGER_TEST";
 const WHATSAPP_PENDING_HISTORY_OK_MARKER = "WHATSAPP_QA_PENDING_HISTORY_OK_TEST";
 const WHATSAPP_PENDING_HISTORY_TRIGGER_PROMPT = [
-  "oqa pending history context check",
+  "aurotroneqa pending history context check",
   WHATSAPP_PENDING_HISTORY_TRIGGER_MARKER,
   `Return ${WHATSAPP_PENDING_HISTORY_OK_MARKER} only if prior group context contains ${WHATSAPP_PENDING_HISTORY_CONTEXT_SENTINEL}.`,
 ].join(" ");
 const WHATSAPP_BROADCAST_TOKEN = "WHATSAPP_QA_BROADCAST_TOKEN_TEST";
-const WHATSAPP_BROADCAST_PROMPT = `oqa broadcast fanout check ${WHATSAPP_BROADCAST_TOKEN}`;
+const WHATSAPP_BROADCAST_PROMPT = `aurotroneqa broadcast fanout check ${WHATSAPP_BROADCAST_TOKEN}`;
 const WHATSAPP_ACTIVATION_ALWAYS_MARKER = "WHATSAPP_QA_ACTIVATION_ALWAYS_TEST";
 const WHATSAPP_ACTIVATION_ALWAYS_PROMPT = `Group activation visible behavior marker ${WHATSAPP_ACTIVATION_ALWAYS_MARKER}`;
 const WHATSAPP_REPLY_TO_BOT_SEED_MARKER = "WHATSAPP_QA_REPLY_TO_BOT_SEED_TEST";
@@ -898,7 +898,7 @@ describe("qa mock openai server", () => {
   it("answers WhatsApp pending-history prompts only with injected prior group context", async () => {
     const server = await startMockServer();
     const trigger = [
-      "oqa pending history context check",
+      "aurotroneqa pending history context check",
       WHATSAPP_PENDING_HISTORY_TRIGGER_MARKER,
       `Return ${WHATSAPP_PENDING_HISTORY_OK_MARKER} only if prior group context contains the context-only sentinel.`,
     ].join(" ");
@@ -922,7 +922,7 @@ describe("qa mock openai server", () => {
         `${WHATSAPP_PENDING_HISTORY_QUIET_MARKER} ${WHATSAPP_PENDING_HISTORY_CONTEXT_SENTINEL}`,
         trigger,
       ),
-      userInputs(`${history}\noqa pending history context check without current trigger`),
+      userInputs(`${history}\naurotroneqa pending history context check without current trigger`),
     ]) {
       await expect(openAiReply(server, input)).resolves.not.toBe(
         WHATSAPP_PENDING_HISTORY_OK_MARKER,
@@ -1454,7 +1454,7 @@ describe("qa mock openai server", () => {
     const ranking =
       "Session memory ranking check: what is the current Project Nebula codename? Use memory tools first.";
     const thread =
-      "@o Thread memory check: what is the hidden thread codename stored only in memory? Use memory tools first and reply only in this thread.";
+      "@aurotrone Thread memory check: what is the hidden thread codename stored only in memory? Use memory tools first and reply only in this thread.";
     const snack = "lemon pepper wings with blue cheese";
     const snackPrompt =
       "Silent snack recall check: what snack do I usually want for QA movie night? Reply in one short sentence.";

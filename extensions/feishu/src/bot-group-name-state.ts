@@ -1,4 +1,4 @@
-import { createStaleWhileRevalidateCache } from "o/plugin-sdk/collection-runtime";
+import { createStaleWhileRevalidateCache } from "aurotrone/plugin-sdk/collection-runtime";
 
 export const feishuGroupNameCache = createStaleWhileRevalidateCache<{
   name?: string;

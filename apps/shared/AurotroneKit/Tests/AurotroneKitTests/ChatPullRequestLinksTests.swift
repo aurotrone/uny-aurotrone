@@ -1,7 +1,7 @@
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 struct ChatPullRequestLinksTests {
     private static let linked = ChatActivityPullRequest(
@@ -19,7 +19,7 @@ struct ChatPullRequestLinksTests {
 
     @Test func pullRequestLinksResolveToTheSheetID() {
         let expected = ChatPullRequestLink(
-            id: "o/o#210798",
+            id: "aurotrone/aurotrone#210798",
             url: URL(string: "https://github.com/aurotrone/aurotrone/pull/210798")!)
         #expect(self.resolve("https://github.com/aurotrone/aurotrone/pull/210798") == expected)
         #expect(self.resolve("https://www.github.com/aurotrone/aurotrone/pull/210798/files") == expected)
@@ -37,17 +37,17 @@ struct ChatPullRequestLinksTests {
         #expect(self.resolve("https://github.com/aurotrone/aurotrone/issues/12") == nil)
         #expect(self.resolve("https://github.com/aurotrone/aurotrone/commit/16e59b96f8cd") == nil)
         #expect(self.resolve("https://github.com/aurotrone/aurotrone") == nil)
-        #expect(self.resolve("https://example.com/o/o/pull/12") == nil)
-        #expect(self.resolve("o-file:?path=README.md") == nil)
+        #expect(self.resolve("https://example.com/aurotrone/aurotrone/pull/12") == nil)
+        #expect(self.resolve("aurotrone-file:?path=README.md") == nil)
     }
 
     @Test func unlinkedPullRequestFromSheetID() throws {
-        let pr = try #require(ChatActivityPullRequest.unlinked(id: "o/o#210798"))
+        let pr = try #require(ChatActivityPullRequest.unlinked(id: "aurotrone/aurotrone#210798"))
         #expect(pr.url == "https://github.com/aurotrone/aurotrone/pull/210798")
         #expect([pr.owner, pr.repo] == ["aurotrone", "aurotrone"])
         #expect(pr.number == 210_798)
         #expect(pr.details == nil)
-        for id in ["aurotrone#1", "o/o#0", "a/b/c#1", "o/o", "/o#1"] {
+        for id in ["aurotrone#1", "aurotrone/aurotrone#0", "a/b/c#1", "aurotrone/aurotrone", "/aurotrone#1"] {
             #expect(ChatActivityPullRequest.unlinked(id: id) == nil, "\(id)")
         }
     }
@@ -111,59 +111,59 @@ struct ChatPullRequestLinksTests {
         let suite = "ChatPullRequestLinksTests.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        let key = OPullRequestOpenTarget.defaultsKey
+        let key = AurotronePullRequestOpenTarget.defaultsKey
         // A new install and an upgrade without a saved choice both open the sheet.
-        #expect(OPullRequestOpenTarget.stored(in: defaults) == .Aurotrone)
+        #expect(AurotronePullRequestOpenTarget.stored(in: defaults) == .openAuro)
         defaults.set("aurotrone", forKey: key)
-        #expect(OPullRequestOpenTarget.stored(in: defaults) == .Aurotrone)
+        #expect(AurotronePullRequestOpenTarget.stored(in: defaults) == .openAuro)
         defaults.set("github", forKey: key)
-        #expect(OPullRequestOpenTarget.stored(in: defaults) == .gitHub)
+        #expect(AurotronePullRequestOpenTarget.stored(in: defaults) == .gitHub)
         defaults.set("safari", forKey: key)
-        #expect(OPullRequestOpenTarget.stored(in: defaults) == .Aurotrone)
+        #expect(AurotronePullRequestOpenTarget.stored(in: defaults) == .openAuro)
     }
 
     @Test func earlierChoicesMoveToGitHub() {
         // "github" was the GitHub app choice and "browser" the Browser choice; both now open GitHub.
-        #expect(OPullRequestOpenTarget(rawValue: "github") == .gitHub)
-        #expect(OPullRequestOpenTarget(rawValue: "browser") == .gitHub)
-        #expect(OPullRequestOpenTarget.gitHub.rawValue == "github")
-        #expect(OPullRequestOpenTarget.allCases == [.Aurotrone, .gitHub])
+        #expect(AurotronePullRequestOpenTarget(rawValue: "github") == .gitHub)
+        #expect(AurotronePullRequestOpenTarget(rawValue: "browser") == .gitHub)
+        #expect(AurotronePullRequestOpenTarget.gitHub.rawValue == "github")
+        #expect(AurotronePullRequestOpenTarget.allCases == [.openAuro, .gitHub])
     }
 
     @Test func pullRequestPillsDefaultToAllAndPersist() throws {
         let suite = "ChatPullRequestLinksTests.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        let key = OPullRequestPillFilter.defaultsKey
-        #expect(OPullRequestPillFilter.stored(in: defaults) == .all)
-        for filter in OPullRequestPillFilter.allCases {
+        let key = AurotronePullRequestPillFilter.defaultsKey
+        #expect(AurotronePullRequestPillFilter.stored(in: defaults) == .all)
+        for filter in AurotronePullRequestPillFilter.allCases {
             defaults.set(filter.rawValue, forKey: key)
-            #expect(OPullRequestPillFilter.stored(in: defaults) == filter)
+            #expect(AurotronePullRequestPillFilter.stored(in: defaults) == filter)
         }
         defaults.set("merged", forKey: key)
-        #expect(OPullRequestPillFilter.stored(in: defaults) == .all)
+        #expect(AurotronePullRequestPillFilter.stored(in: defaults) == .all)
     }
 
     @Test func legacyPillsSwitchMigrates() throws {
-        for (shown, expected) in [(true, OPullRequestPillFilter.all), (false, .none)] {
+        for (shown, expected) in [(true, AurotronePullRequestPillFilter.all), (false, .none)] {
             let suite = "ChatPullRequestLinksTests.\(UUID().uuidString)"
             let defaults = try #require(UserDefaults(suiteName: suite))
             defer { defaults.removePersistentDomain(forName: suite) }
-            defaults.set(shown, forKey: OPullRequestPillFilter.legacySwitchKey)
-            OPullRequestPillFilter.migrateLegacySwitch(in: defaults)
-            #expect(OPullRequestPillFilter.stored(in: defaults) == expected)
-            #expect(defaults.object(forKey: OPullRequestPillFilter.legacySwitchKey) == nil)
+            defaults.set(shown, forKey: AurotronePullRequestPillFilter.legacySwitchKey)
+            AurotronePullRequestPillFilter.migrateLegacySwitch(in: defaults)
+            #expect(AurotronePullRequestPillFilter.stored(in: defaults) == expected)
+            #expect(defaults.object(forKey: AurotronePullRequestPillFilter.legacySwitchKey) == nil)
         }
         // A choice made after the switch wins, and a device without the switch keeps the default.
         let suite = "ChatPullRequestLinksTests.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        OPullRequestPillFilter.migrateLegacySwitch(in: defaults)
-        #expect(defaults.string(forKey: OPullRequestPillFilter.defaultsKey) == nil)
-        defaults.set(false, forKey: OPullRequestPillFilter.legacySwitchKey)
-        defaults.set("open", forKey: OPullRequestPillFilter.defaultsKey)
-        OPullRequestPillFilter.migrateLegacySwitch(in: defaults)
-        #expect(OPullRequestPillFilter.stored(in: defaults) == .openAndDrafts)
+        AurotronePullRequestPillFilter.migrateLegacySwitch(in: defaults)
+        #expect(defaults.string(forKey: AurotronePullRequestPillFilter.defaultsKey) == nil)
+        defaults.set(false, forKey: AurotronePullRequestPillFilter.legacySwitchKey)
+        defaults.set("open", forKey: AurotronePullRequestPillFilter.defaultsKey)
+        AurotronePullRequestPillFilter.migrateLegacySwitch(in: defaults)
+        #expect(AurotronePullRequestPillFilter.stored(in: defaults) == .openAndDrafts)
     }
 
     @Test func pillFilterKeepsUnknownStatesAndRemembersKnownOnes() {
@@ -181,7 +181,7 @@ struct ChatPullRequestLinksTests {
             pill(.pullRequest("o/r#4"), .closed),
             pill(.pullRequest("o/r#5")),
         ]
-        func ids(_ filter: OPullRequestPillFilter, hidden: Set<String> = [],
+        func ids(_ filter: AurotronePullRequestPillFilter, hidden: Set<String> = [],
                  known: [String: ChatPullRequestState] = [:], _ list: [ChatActivityPill] = pills) -> [ChatActivityPill.Kind] {
             ChatActivityDock.visiblePills(list, hidden: hidden, filter: filter, knownStates: known).map(\.kind)
         }

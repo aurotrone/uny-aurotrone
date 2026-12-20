@@ -1,8 +1,8 @@
-package ai.o.app.wear
+package ai.aurotrone.app.wear
 
-import ai.o.wear.shared.WearProtocol
-import ai.o.wear.shared.WearRealtimeAudioFrameType
-import ai.o.wear.shared.WearRealtimeAudioFraming
+import ai.aurotrone.wear.shared.WearProtocol
+import ai.aurotrone.wear.shared.WearRealtimeAudioFrameType
+import ai.aurotrone.wear.shared.WearRealtimeAudioFraming
 import android.content.Context
 import com.google.android.gms.wearable.ChannelClient
 import com.google.android.gms.wearable.Wearable

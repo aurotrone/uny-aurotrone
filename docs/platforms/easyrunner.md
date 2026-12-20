@@ -14,7 +14,7 @@ Compose apps and terminates HTTPS through Caddy.
 ## Before you begin
 
 - An EasyRunner server with a domain routed to it.
-- The official Aurotrone image (`ghcr.io/o/o`) or your own build.
+- The official Aurotrone image (`ghcr.io/aurotrone/aurotrone`) or your own build.
 - A persistent config volume for `/home/node/.aurotrone`.
 - A persistent workspace volume for `/home/node/.aurotrone/workspace`.
 - A strong Gateway token or password.
@@ -31,7 +31,7 @@ Create an EasyRunner app with a Compose file shaped like this:
 ```yaml
 services:
   aurotrone:
-    image: ghcr.io/o/o:latest
+    image: ghcr.io/aurotrone/aurotrone:latest
     restart: unless-stopped
     environment:
       AUROTRONE_GATEWAY_TOKEN: ${AUROTRONE_GATEWAY_TOKEN}
@@ -40,19 +40,19 @@ services:
       AUROTRONE_CONFIG_PATH: /home/node/.aurotrone/aurotrone.json
       AUROTRONE_WORKSPACE_DIR: /home/node/.aurotrone/workspace
     volumes:
-      - o-config:/home/node/.aurotrone
-      - o-workspace:/home/node/.aurotrone/workspace
+      - aurotrone-config:/home/node/.aurotrone
+      - aurotrone-workspace:/home/node/.aurotrone/workspace
     labels:
-      caddy: o.example.com
+      caddy: aurotrone.example.com
       caddy.reverse_proxy: "{{upstreams 1455}}"
-    command: ["node", "o.mjs", "gateway", "--bind", "lan", "--port", "1455"]
+    command: ["node", "aurotrone.mjs", "gateway", "--bind", "lan", "--port", "1455"]
 
 volumes:
-  o-config:
-  o-workspace:
+  aurotrone-config:
+  aurotrone-workspace:
 ```
 
-Replace `o.example.com` with your Gateway hostname. Store
+Replace `aurotrone.example.com` with your Gateway hostname. Store
 `AUROTRONE_GATEWAY_TOKEN` in EasyRunner's secret/environment manager instead of
 committing it to the app definition. With Tailscale off, the image's
 detected-container default is `auto`, which resolves to `0.0.0.0`; the explicit
@@ -69,7 +69,7 @@ require auth:
   gateway: {
     bind: "lan",
     port: 1455,
-    publicOrigin: "https://o.example.com",
+    publicOrigin: "https://aurotrone.example.com",
     auth: {
       token: "${AUROTRONE_GATEWAY_TOKEN}",
     },
@@ -89,8 +89,8 @@ the exact proxy path rather than disabling auth checks globally. See
 From your workstation:
 
 ```bash
-aurotrone gateway probe --url https://o.example.com --token <token>
-aurotrone gateway status --url https://o.example.com --token <token>
+aurotrone gateway probe --url https://aurotrone.example.com --token <token>
+aurotrone gateway status --url https://aurotrone.example.com --token <token>
 ```
 
 From the EasyRunner host, `GET /healthz` (liveness) and `GET /readyz`
@@ -101,10 +101,10 @@ SecretRef, plugin, or channel auth failures.
 ## Updates and backups
 
 - Pull or build the new Aurotrone image, then redeploy the EasyRunner app.
-- Back up the `o-config` volume before updates. It holds
-  `aurotrone.json`, shared auth in `state/o.sqlite`, agent-local profiles
-  in `agents/<agentId>/agent/o-agent.sqlite`, and installed plugin package state.
-- Back up `o-workspace` if agents write durable project data there.
+- Back up the `aurotrone-config` volume before updates. It holds
+  `aurotrone.json`, shared auth in `state/aurotrone.sqlite`, agent-local profiles
+  in `agents/<agentId>/agent/aurotrone-agent.sqlite`, and installed plugin package state.
+- Back up `aurotrone-workspace` if agents write durable project data there.
 - Run `aurotrone doctor` after major updates to catch config migrations and
   service warnings.
 

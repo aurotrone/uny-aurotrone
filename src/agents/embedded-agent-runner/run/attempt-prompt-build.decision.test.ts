@@ -3,7 +3,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../../config/runtime-snapshot.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { AgentDefaultsBaseSchema } from "../../../config/zod-schema.agent-defaults-base.js";
 import type { ProviderDecisionOutcome } from "../../../decisions/provider-outcomes.js";
 import type { DecisionProviderV1 } from "../../../decisions/provider-types.js";
@@ -54,7 +54,7 @@ const result = (probabilityTrue = 0.1): ProviderDecisionOutcome => ({
     },
   },
 });
-function config(enabled = true): OConfig {
+function config(enabled = true): AurotroneConfig {
   return {
     agents: {
       defaults: AgentDefaultsBaseSchema.parse({

@@ -163,11 +163,11 @@ it("renders the quiet card with reasoning off as one summary row naming the runn
   expect(streamCalls()).toEqual([
     expect.objectContaining({
       kind: "start",
-      chunks: [planUpdate("Working"), taskUpdate("o_summary", "Bash", "in_progress")],
+      chunks: [planUpdate("Working"), taskUpdate("aurotrone_summary", "Bash", "in_progress")],
     }),
     {
       kind: "append",
-      chunks: [planUpdate("Completed"), taskUpdate("o_summary", "Completed", "complete")],
+      chunks: [planUpdate("Completed"), taskUpdate("aurotrone_summary", "Completed", "complete")],
     },
     { kind: "append", text: `\n${FINAL_REPLY_TEXT}`, chunks: [] },
     { kind: "stop" },

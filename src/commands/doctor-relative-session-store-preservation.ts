@@ -4,13 +4,13 @@ import {
   resolveSqliteCanonicalRepairLookupKeys,
 } from "../config/sessions/session-accessor.sqlite-delivery-repair.js";
 import { executeSqliteQueryTakeFirstSync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
-import type { DB } from "../state/o-agent-db.generated.js";
-import type { OAgentDatabase } from "../state/o-agent-db.js";
+import type { DB } from "../state/aurotrone-agent-db.generated.js";
+import type { AurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
 
 type PendingState = Pick<DB, "context_engine_turn_outbox">;
 
 export function readRelativeStorePreservationState(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   keys: readonly string[],
   refuse: (message: string) => never,
 ) {

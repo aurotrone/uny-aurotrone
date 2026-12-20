@@ -8,7 +8,7 @@ import { REDACTED_SENTINEL, redactConfigObject, restoreRedactedValues } from "./
 import { hasManagedRuntimeConfigWriteOwner } from "./runtime-snapshot.js";
 import { buildConfigSchemaCore } from "./schema.js";
 import type { McpServerToolFilterConfig } from "./types.mcp.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 import { validateConfigObjectWithPlugins } from "./validation.js";
 
 type ConfigMcpServers = Record<string, Record<string, unknown>>;
@@ -19,7 +19,7 @@ type McpArgvRestoreResult =
 
 type ConfigMcpSuccess = {
   path: string;
-  config: OConfig;
+  config: AurotroneConfig;
   mcpServers: ConfigMcpServers;
 };
 type ConfigMcpReadSuccess = ConfigMcpSuccess &
@@ -44,7 +44,7 @@ type McpConfigMutationHook = (mutation: McpConfigMutation) => Promise<void>;
 type McpConfigWriteAuthority = {
   assertCurrent?: () => void;
   assertCurrentAsync?: () => Promise<void>;
-  commit?: (change: { previous: OConfig; next: OConfig }) => Promise<unknown>;
+  commit?: (change: { previous: AurotroneConfig; next: AurotroneConfig }) => Promise<unknown>;
 };
 
 function normalizeToolSelectionList(value: readonly string[] | undefined): string[] | undefined {
@@ -264,7 +264,7 @@ async function mutateConfiguredMcpServer(
       error: `Config invalid after MCP ${errorLabel} (${issue.path}: ${issue.message}).`,
     };
   }
-  let committedConfig: OConfig;
+  let committedConfig: AurotroneConfig;
   if (params.commit) {
     await params.commit({ previous: snapshot.sourceConfig, next });
     committedConfig = next;

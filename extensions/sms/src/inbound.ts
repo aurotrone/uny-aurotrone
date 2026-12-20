@@ -1,7 +1,7 @@
-import type { ChannelIngressContextBinding } from "o/plugin-sdk/channel-ingress-runtime";
-import { createChannelPairingChallengeIssuer } from "o/plugin-sdk/channel-pairing";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
+import type { ChannelIngressContextBinding } from "aurotrone/plugin-sdk/channel-ingress-runtime";
+import { createChannelPairingChallengeIssuer } from "aurotrone/plugin-sdk/channel-pairing";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
 import { looksLikeSmsPhoneNumber, normalizeSmsPhoneNumber } from "./phone.js";
 import { sendSmsTextChunks } from "./send.js";
 import type { ResolvedSmsAccount, SmsInboundMessage } from "./types.js";
@@ -19,7 +19,7 @@ export type SmsChannelRuntime = Pick<
 >;
 
 export async function dispatchSmsInboundEvent(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   account: ResolvedSmsAccount;
   msg: SmsInboundMessage;
   channelRuntime: SmsChannelRuntime;

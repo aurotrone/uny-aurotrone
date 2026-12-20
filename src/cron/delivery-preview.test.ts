@@ -12,14 +12,14 @@ import {
 import { memorySessionActorOwners } from "../config/sessions/session-actor-memory-owner.js";
 import * as sessionGenerations from "../config/sessions/session-delivery-generation.js";
 import * as sessionReads from "../config/sessions/session-entry-read-runtime.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../plugins/runtime.js";
 import { recordAgentDatabaseAdmissions } from "../state/agent-database-admission.js";
 import {
-  getOAgentDatabaseIfOpen,
-  resolveOAgentSqlitePath,
-} from "../state/o-agent-db.js";
-import { resolveIncognitoOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+  getAurotroneAgentDatabaseIfOpen,
+  resolveAurotroneAgentSqlitePath,
+} from "../state/aurotrone-agent-db.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import { loadBundledPluginFacade } from "../test-utils/bundled-plugin-public-surface.js";
 import {
   createChannelTestPluginBase,
@@ -27,7 +27,7 @@ import {
   createTestRegistry,
 } from "../test-utils/channel-plugins.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   normalizeSessionDeliveryState,
   type DeliveryContext,
@@ -85,12 +85,12 @@ async function withCurrentOrigin(
     payload?: CronStoredJob["payload"];
   },
   check: (fixture: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     job: CronStoredJob;
     preview: () => ReturnType<typeof resolveCronDeliveryPreview>;
   }) => Promise<void>,
 ) {
-  await withOTestState({ layout: "home" }, async (state) => {
+  await withAurotroneTestState({ layout: "home" }, async (state) => {
     setActivePluginRegistry(
       createTestRegistry(
         ["telegram", "discord"].slice(0, options.channelCount ?? 1).map((id) => ({
@@ -105,7 +105,7 @@ async function withCurrentOrigin(
     );
     const sessionKey = `agent:main:${options.surface ?? "dashboard"}:current-origin`;
     const storePath = path.join(state.sessionsDir(), "sessions.json");
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { entries: { main: { workspace: state.workspaceDir } } },
       session: { store: storePath },
     };
@@ -158,7 +158,7 @@ it("prefers the persistent target over the creator's route", () =>
     expect(await preview()).toEqual(externalPreview("persistent-recipient"));
   }));
 
-it.each<[string, OConfig["cron"]]>([
+it.each<[string, AurotroneConfig["cron"]]>([
   ["Gateway", { delivery: { channel: "telegram", to: "default-recipient" } }],
   ["agent", { agents: { main: { delivery: { channel: "telegram", to: "default-recipient" } } } }],
 ])("routes a route-less current job to the %s default", (_layer, cron) =>
@@ -206,7 +206,7 @@ it("lists a refused agent's repair reason beside a healthy preview", () =>
   withCurrentOrigin({ source: sourceRoute }, async ({ cfg, job }) => {
     const refusal = {
       agentId: "cleaner",
-      paths: ["/synthetic/cleaner/o-agent.sqlite"],
+      paths: ["/synthetic/cleaner/aurotrone-agent.sqlite"],
       embeddedOwnerId: "main",
       code: "agent-database-ownership-mismatch" as const,
       reason: "Refused agent cleaner: its database belongs to main.",
@@ -278,8 +278,8 @@ it.each([
 
 it("resolves previews without routing history beside healthy jobs", () =>
   withCurrentOrigin({ source: sourceRoute }, async ({ job }) => {
-    const cfg: OConfig = { agents: { entries: { main: {}, missing: {} } } };
-    const databasePath = resolveOAgentSqlitePath({ agentId: "missing" });
+    const cfg: AurotroneConfig = { agents: { entries: { main: {}, missing: {} } } };
+    const databasePath = resolveAurotroneAgentSqlitePath({ agentId: "missing" });
     expect(fs.existsSync(databasePath)).toBe(false);
     const missing = currentJob("missing-current", "missing");
     const explicit = {
@@ -307,13 +307,13 @@ it("resolves previews without routing history beside healthy jobs", () =>
 
 it("records a lost metadata table beside two healthy delivery previews", () =>
   withCurrentOrigin({ source: sourceRoute }, async ({ job }) => {
-    const cfg: OConfig = { agents: { entries: { main: {}, interrupted: {} } } };
+    const cfg: AurotroneConfig = { agents: { entries: { main: {}, interrupted: {} } } };
     const interrupted = currentJob("interrupted");
     replaceSessionEntrySync(
       { agentId: "interrupted", sessionKey: interrupted.sessionKey! },
       { sessionId: "interrupted-source", updatedAt: 1 },
     );
-    const { db } = getOAgentDatabaseIfOpen({ agentId: "interrupted" })!;
+    const { db } = getAurotroneAgentDatabaseIfOpen({ agentId: "interrupted" })!;
     db.exec("DROP TABLE session_nodes");
     const previews = await resolveCronDeliveryPreviews({
       cfg,
@@ -363,7 +363,7 @@ it("shares alias reads across a preview batch and refreshes routes on the next r
         { sessionId: `other-${index}`, updatedAt: 1 },
       );
     }
-    const database = getOAgentDatabaseIfOpen({ agentId: "main" })!;
+    const database = getAurotroneAgentDatabaseIfOpen({ agentId: "main" })!;
     const reads = trackSqliteStatementExecutions(
       requireNativeSqliteDatabase(database.db),
       ["sessions"],
@@ -468,10 +468,10 @@ it("batches creating-conversation reads and refreshes the next list", () =>
 it.each(["file", "memory"] as const)(
   "releases each %s source generation once per preview",
   (storage) =>
-    withOTestState({ layout: "home" }, async (state) => {
+    withAurotroneTestState({ layout: "home" }, async (state) => {
       const memory = storage === "memory";
       const storePath = memory
-        ? resolveIncognitoOAgentSqlitePath({ agentId: "main" })
+        ? resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main" })
         : path.join(state.sessionsDir(), "sessions.json");
       const sessionKey = `agent:main:dashboard:${memory ? "incognito-" : ""}preview-release`;
       const sessionId = "preview-release";
@@ -479,7 +479,7 @@ it.each(["file", "memory"] as const)(
         { agentId: "main", storePath, sessionKey },
         { sessionId, updatedAt: 1, ...(memory ? { incognito: true } : {}) },
       );
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: { entries: { main: {} } },
         session: { store: storePath },
       };

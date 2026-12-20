@@ -97,8 +97,8 @@ function link(sidebar: Sidebar, entry: string) {
   return rail(sidebar, entry)!.querySelector<HTMLAnchorElement>("a")!;
 }
 function tooltip() {
-  return document.body.querySelector<HTMLElementTagNameMap["o-tooltip"]>(
-    ":scope > o-tooltip",
+  return document.body.querySelector<HTMLElementTagNameMap["aurotrone-tooltip"]>(
+    ":scope > aurotrone-tooltip",
   )!;
 }
 function railOrder(sidebar: Sidebar) {

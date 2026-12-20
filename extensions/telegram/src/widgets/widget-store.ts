@@ -1,6 +1,6 @@
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import type { PluginStateKeyedStore } from "o/plugin-sdk/plugin-state-runtime";
-import { createSubsystemLogger } from "o/plugin-sdk/runtime-env";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
 import { getTelegramRuntime } from "../runtime.js";
 
 const log = createSubsystemLogger("telegram/widgets");

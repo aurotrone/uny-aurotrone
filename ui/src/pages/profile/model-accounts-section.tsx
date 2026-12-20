@@ -559,7 +559,7 @@ export function ModelAccountsSection(props: StateProps & { inventory: JSX.Elemen
                   >
                     {t("profilePage.modelAccounts.connectionSettings")}
                   </button>
-                  <LearnMoreLink url="https://docs.o.ai/concepts/multi-user#per-person-model-accounts" />
+                  <LearnMoreLink url="https://docs.aurotrone.ai/concepts/multi-user#per-person-model-accounts" />
                 </>
               }
             />

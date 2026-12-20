@@ -3,8 +3,8 @@ import {
   type WorkboardBoardMetadata,
   type WorkboardOrchestrationSettings,
 } from "@aurotrone/workboard-contract";
-import { resolveOptionalIntegerOption } from "o/plugin-sdk/number-runtime";
-import { isRecord, normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import { resolveOptionalIntegerOption } from "aurotrone/plugin-sdk/number-runtime";
+import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { WorkboardBoardInput } from "./store-inputs.js";
 import {
   normalizeBoardId,

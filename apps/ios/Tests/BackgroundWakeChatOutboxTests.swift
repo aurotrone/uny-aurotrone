@@ -1,10 +1,10 @@
 import Foundation
-import OKit
-import OProtocol
+import AurotroneKit
+import AurotroneProtocol
 import Testing
 import UIKit
 @testable import Aurotrone
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 /// Local Gateway answers for chat replay and the alive beacon. Runs on the fixture's queue.
 private final class WakeChatGateway: @unchecked Sendable {
@@ -61,7 +61,7 @@ struct BackgroundWakeChatOutboxTests {
     func `throttled silent push reports new data only when it delivered chat`(queuesMessage: Bool) async throws {
         let isolation = await GatewayRegistryTestIsolation()
         defer { isolation.restore() }
-        let state = try TemporaryOState(instanceID: "wake-chat-\(UUID().uuidString)")
+        let state = try TemporaryAurotroneState(instanceID: "wake-chat-\(UUID().uuidString)")
         defer { state.restore() }
         let defaults = UserDefaults.standard
         let previousSuccess = defaults.object(forKey: Self.lastSuccessKey)
@@ -86,7 +86,7 @@ struct BackgroundWakeChatOutboxTests {
             caps: [],
             commands: [],
             permissions: [:],
-            clientId: "o-ios",
+            clientId: "aurotrone-ios",
             clientMode: "node",
             clientDisplayName: "Wake chat",
             includeDeviceIdentity: false,
@@ -130,7 +130,7 @@ struct BackgroundWakeChatOutboxTests {
         // Throttled wake: node connected and a beacon succeeded moments ago.
         appModel.isBackgrounded = true
         defaults.set(Date().timeIntervalSince1970 * 1000, forKey: Self.lastSuccessKey)
-        let delegate = OAppDelegate()
+        let delegate = AurotroneAppDelegate()
         delegate.appModel = appModel
         let result = await withCheckedContinuation { continuation in
             delegate.application(
@@ -153,7 +153,7 @@ struct BackgroundWakeChatOutboxTests {
         appModel.chatPresentation.sync(appModel: appModel)
         let viewModel = try #require(appModel.chatPresentation.viewModel)
         defer { viewModel.detachTransport() }
-        #expect(await store.enqueueCommand(OChatOutboxCommand(
+        #expect(await store.enqueueCommand(AurotroneChatOutboxCommand(
             id: UUID().uuidString,
             sessionKey: "main",
             deliverySessionKey: "agent:main:main",
@@ -235,7 +235,7 @@ extension BackgroundWakeChatOutboxTests {
         let directory = FileManager.default.temporaryDirectory
             .appendingPathComponent("wake-reconnect-\(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let databases = try OClientDatabases(directoryURL: directory)
+        let databases = try AurotroneClientDatabases(directoryURL: directory)
         defer { try? databases.close() }
         let gatewayID = "wake-reconnect-\(UUID().uuidString)"
         defer { UserDefaults.standard.removePersistentDomain(forName: gatewayID) }
@@ -244,7 +244,7 @@ extension BackgroundWakeChatOutboxTests {
         var options = GatewayWebSocketTestSupport.identityFreeOperatorConnectOptions
         options.allowStoredDeviceAuth = false
         options.deviceAuthGatewayID = gatewayID
-        let viewModel = try OChatViewModel(
+        let viewModel = try AurotroneChatViewModel(
             sessionKey: "main",
             transport: IOSGatewayChatTransport(
                 gateway: gateway, globalAgentId: "main", outboxGatewayID: gatewayID),
@@ -298,7 +298,7 @@ extension BackgroundWakeChatOutboxTests {
             #expect(result == .pending || result == .failed)
             let row = try #require(await store.loadCommands().first)
             #expect(row.id == queuedID && row.status == .failed && row.retryCount == 0)
-            #expect(row.lastError == OChatSQLiteTranscriptCache.outboxUnconfirmedError)
+            #expect(row.lastError == AurotroneChatSQLiteTranscriptCache.outboxUnconfirmedError)
             #expect(answers.sentKeys == [queuedID])
 
             // The channel still reconnects normally; probing does not replay an ambiguous send.

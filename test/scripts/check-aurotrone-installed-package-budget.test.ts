@@ -4,12 +4,12 @@ import { afterEach, expect, it } from "vitest";
 import {
   evaluateInstalledPackageBudget as evaluateBudget,
   measureInstalledPackageTree as measureTree,
-} from "../../scripts/check-o-installed-package-budget.mts";
+} from "../../scripts/check-aurotrone-installed-package-budget.mts";
 import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 function fixture(manifest?: string) {
-  const root = tempDirs.make("o-installed-budget-");
+  const root = tempDirs.make("aurotrone-installed-budget-");
   if (manifest !== undefined) {
     writeFileSync(path.join(root, "package.json"), manifest);
   }
@@ -66,7 +66,7 @@ it("counts installed paths and every regular file's bytes without following link
 
 it.each([undefined, "{", '{"version":123}'])("rejects invalid manifests (%s)", async (manifest) => {
   await expect(measureTree(fixture(manifest))).rejects.toThrow(
-    "an installed Aurotrone package root such as <prefix>/lib/node_modules/o",
+    "an installed Aurotrone package root such as <prefix>/lib/node_modules/aurotrone",
   );
 });
 

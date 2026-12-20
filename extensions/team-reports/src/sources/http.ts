@@ -1,5 +1,5 @@
-import { readErrorName } from "o/plugin-sdk/error-runtime";
-import { fetchWithSsrFGuard, type SsrFPolicy } from "o/plugin-sdk/ssrf-runtime";
+import { readErrorName } from "aurotrone/plugin-sdk/error-runtime";
+import { fetchWithSsrFGuard, type SsrFPolicy } from "aurotrone/plugin-sdk/ssrf-runtime";
 import type { z } from "zod";
 import type { SourceStatus } from "../types.js";
 

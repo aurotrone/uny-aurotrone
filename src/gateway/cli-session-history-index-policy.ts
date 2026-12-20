@@ -10,10 +10,10 @@ import {
 } from "../agents/cli-image-turn-correlation.js";
 import { stripCliSessionDriftNote } from "../agents/cli-session-drift.js";
 import { detectImageReferences } from "../agents/embedded-agent-runner/run/images.js";
-import { isOCliImageCachePath } from "../agents/embedded-agent-runner/run/images.media-refs.js";
+import { isAurotroneCliImageCachePath } from "../agents/embedded-agent-runner/run/images.media-refs.js";
 import { stripInboundMetadata } from "../auto-reply/reply/strip-inbound-meta.js";
 import { isMeaningfulMediaFact, readPersistedMediaFacts } from "../media/media-facts.js";
-import { isODeliveryMirrorAssistantMessage } from "../shared/transcript-only-o-assistant.js";
+import { isAurotroneDeliveryMirrorAssistantMessage } from "../shared/transcript-only-aurotrone-assistant.js";
 import { stripInlineDirectiveTagsForDisplay } from "../utils/directive-tags.js";
 import { isChatTurnActivity, type ChatTurnVisibility } from "./chat-turn-visibility.js";
 
@@ -31,7 +31,7 @@ function stripTrailingCliImageMentions(text: string): {
   let end = lines.length;
   while (end > 0) {
     const line = lines[end - 1]?.trim() ?? "";
-    if (!line.startsWith("@") || !isOCliImageCachePath(line.slice(1))) {
+    if (!line.startsWith("@") || !isAurotroneCliImageCachePath(line.slice(1))) {
       break;
     }
     end -= 1;
@@ -74,7 +74,7 @@ function projectCliImageCaption(text: string): string {
     !mentions.every(
       (line) =>
         line.startsWith("@") &&
-        isOCliImageCachePath(line.slice(1)) &&
+        isAurotroneCliImageCachePath(line.slice(1)) &&
         /[/\\][a-f0-9]{64}\.[a-z0-9]+$/u.test(line),
     )
   ) {
@@ -134,7 +134,7 @@ function extractComparableText(
   if (!joined) {
     return { hasCliImageMentions: false };
   }
-  const meta = asOptionalRecord(record["__o"]);
+  const meta = asOptionalRecord(record["__aurotrone"]);
   const isClaudeImport =
     imported && role === "user" && normalizeOptionalString(meta?.importedFrom) === "claude-cli";
   const stripResult = isClaudeImport
@@ -201,7 +201,7 @@ export type HistoryRow = {
 };
 export function createCliHistoryRow(message: unknown, id: number, localSeq?: number): HistoryRow {
   const record = asOptionalRecord(message);
-  const meta = asOptionalRecord(record?.["__o"]);
+  const meta = asOptionalRecord(record?.["__aurotrone"]);
   const role = record?.role === "user" || record?.role === "assistant" ? record.role : undefined;
   const comparable: ReturnType<typeof extractComparableText> =
     record && role
@@ -243,7 +243,7 @@ export function createCliHistoryRow(message: unknown, id: number, localSeq?: num
     external_key:
       localSeq !== undefined &&
       meta?.importedFrom === "claude-cli" &&
-      isODeliveryMirrorAssistantMessage(record)
+      isAurotroneDeliveryMirrorAssistantMessage(record)
         ? null
         : (resolveImportedExternalIdentityKey(meta) ?? null),
     media_key:

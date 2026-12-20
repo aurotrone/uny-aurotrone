@@ -1,8 +1,8 @@
 import AppKit
 import CryptoKit
 import Observation
-import ODiscovery
-import OKit
+import AurotroneDiscovery
+import AurotroneKit
 import SwiftUI
 
 struct RemoteGatewayProbeInput: Equatable {
@@ -119,7 +119,7 @@ enum OnboardingSystemAgentResumeStore {
                                     state.remoteTransport == .ssh
         {
             RemotePortTunnel.ports(
-                root: OConfigFile.loadDict(),
+                root: AurotroneConfigFile.loadDict(),
                 sshHost: CommandResolver.parseSSHTarget(state.remoteTarget)?.host ?? "").remote
         } else {
             18789
@@ -130,7 +130,7 @@ enum OnboardingSystemAgentResumeStore {
             remoteTransport: state.remoteTransport,
             remoteURL: state.remoteUrl,
             remoteTarget: state.remoteTarget,
-            localStateDir: OPaths.stateDirURL,
+            localStateDir: AurotronePaths.stateDirURL,
             sshRemotePort: sshRemotePort)
     }
 
@@ -140,7 +140,7 @@ enum OnboardingSystemAgentResumeStore {
         remoteTransport: AppState.RemoteTransport,
         remoteURL: String,
         remoteTarget: String,
-        localStateDir: URL = OPaths.stateDirURL,
+        localStateDir: URL = AurotronePaths.stateDirURL,
         sshRemotePort: Int = 18789) -> String?
     {
         switch connectionMode {
@@ -682,8 +682,8 @@ struct OnboardingView: View {
         nonmutating set { self.finishState.connectionCompletion = newValue.map { .browser($0) } }
     }
 
-    @State var showOID = false
-    @State var AurotroneID: OnboardingOIDModel
+    @State var showAurotroneID = false
+    @State var openAuroID: OnboardingAurotroneIDModel
     @State var showBrowserGateway = false
     @State var showConnectionEditor = false
     @State var remoteProbeState: RemoteOnboardingProbeState = .idle
@@ -727,7 +727,7 @@ struct OnboardingView: View {
         for mode: AppState.ConnectionMode,
         requiresCLIInstall: Bool,
         joinedAuro: Bool = false,
-        AurotroneIDEnabled: Bool = MacOIDFeature.isEnabled) -> [Int]
+        openAuroIDEnabled: Bool = MacAurotroneIDFeature.isEnabled) -> [Int]
     {
         // The welcome page asks where to run. A verified AI connection finishes
         // onboarding, so only flows without that handoff end on the ready page.
@@ -736,7 +736,7 @@ struct OnboardingView: View {
         if mode == .remote, joinedAuro { return [0, 9] }
         return switch mode {
         case .local:
-            (requiresCLIInstall ? [0, 2, 3] : [0, 3]) + (AurotroneIDEnabled ? [5] : [])
+            (requiresCLIInstall ? [0, 2, 3] : [0, 3]) + (openAuroIDEnabled ? [5] : [])
         case .remote:
             [0, 4, 3]
         case .unconfigured:
@@ -767,7 +767,7 @@ struct OnboardingView: View {
     }
 
     var primaryIsJoinedAuro: Bool {
-        MacOIDJoinCompletion.primaryIsJoinedAuro(
+        MacAurotroneIDJoinCompletion.primaryIsJoinedAuro(
             mode: self.state.connectionMode, remoteUrl: self.state.remoteUrl)
     }
 
@@ -924,7 +924,7 @@ struct OnboardingView: View {
         initialPage: OnboardingFirstRun.Page = .welcome,
         initialError: String? = nil,
         state: AppState = AppStateStore.shared,
-        AurotroneIDService: any OnboardingOIDService = OnboardingOIDSignInService(),
+        openAuroIDService: any OnboardingAurotroneIDService = OnboardingAurotroneIDSignInService(),
         // Nearby lists other computers; "On this Mac" already covers this Mac's own Gateway.
         discoveryModel: GatewayDiscoveryModel = GatewayDiscoveryModel(
             localDisplayName: InstanceIdentity.displayName),
@@ -947,8 +947,8 @@ struct OnboardingView: View {
         self.state = state
         let finishState = OnboardingFinishState()
         _finishState = State(initialValue: finishState)
-        _AurotroneID = State(initialValue: OnboardingOIDModel(
-            service: AurotroneIDService,
+        _openAuroID = State(initialValue: OnboardingAurotroneIDModel(
+            service: openAuroIDService,
             onNodeConnected: { finishState.connectionCompletion = .node($0) }))
         self.systemAgentDefaults = systemAgentDefaults
         let routeIdentityProvider = aiSetupRouteIdentityProvider ?? {

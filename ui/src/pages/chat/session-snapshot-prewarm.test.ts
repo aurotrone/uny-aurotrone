@@ -43,7 +43,7 @@ beforeEach(() => {
   vi.stubGlobal("localStorage", createStorageMock());
 });
 afterEach(async () => {
-  document.documentElement.removeAttribute("data-o-warm-frame");
+  document.documentElement.removeAttribute("data-aurotrone-warm-frame");
   vi.restoreAllMocks();
   await clearStoredChatSnapshots();
   vi.unstubAllGlobals();
@@ -58,9 +58,9 @@ describe("routed transcript prewarm", () => {
           new Error("Cache read failed"),
         );
       }
-      document.documentElement.setAttribute("data-o-warm-frame", "holding");
+      document.documentElement.setAttribute("data-aurotrone-warm-frame", "holding");
       await prewarmChatSnapshot(key);
-      expect(document.documentElement.hasAttribute("data-o-warm-frame")).toBe(false);
+      expect(document.documentElement.hasAttribute("data-aurotrone-warm-frame")).toBe(false);
     },
   );
 
@@ -118,7 +118,7 @@ describe("routed transcript prewarm", () => {
     });
     const read = vi.spyOn(database, "readStoredChatSnapshotRecord");
     const open = vi.spyOn(indexedDB, "open");
-    document.documentElement.setAttribute("data-o-warm-frame", "holding");
+    document.documentElement.setAttribute("data-aurotrone-warm-frame", "holding");
     const warming = prewarmChatSnapshot(key);
     try {
       expect(open).toHaveBeenCalledOnce();
@@ -132,7 +132,7 @@ describe("routed transcript prewarm", () => {
       releasePreparation.resolve();
       await warming;
     }
-    expect(document.documentElement.getAttribute("data-o-warm-frame")).toBe("holding");
+    expect(document.documentElement.getAttribute("data-aurotrone-warm-frame")).toBe("holding");
   });
 
   it("starts before consumption and reuses the matching read only once", async () => {
@@ -161,11 +161,11 @@ describe("routed transcript prewarm", () => {
     async (scope) => {
       const { open, reader } = await prewarm();
       await vi.dynamicImportSettled();
-      document.documentElement.setAttribute("data-o-warm-frame", "holding");
+      document.documentElement.setAttribute("data-aurotrone-warm-frame", "holding");
       await (scope === "clear"
         ? clearStoredChatSnapshots()
         : publishSnapshotInvalidation(scope === "session" ? { sessionKey: key } : {}));
-      expect(document.documentElement.hasAttribute("data-o-warm-frame")).toBe(false);
+      expect(document.documentElement.hasAttribute("data-aurotrone-warm-frame")).toBe(false);
       expect(open).toHaveBeenCalledOnce();
       expect(await reader.read(key)).toEqual(scope === "clear" ? null : stored);
       expect(open).toHaveBeenCalledTimes(2);

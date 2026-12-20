@@ -7,9 +7,9 @@ import {
   loadExactSessionEntryReadOnly,
   loadTranscriptEvents,
 } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   insertLegacySession,
   repairCanonicalSessionKeys,
@@ -22,8 +22,8 @@ const history = (id: string, content: string) => [
 it.each([false, true])(
   "preserves history through case-variant agent paths (foreign winner: %s)",
   async (foreignWinner) => {
-    await withOTestState({ prefix: "doctor-agent-path-alias-" }, async (state) => {
-      openOStateDatabase({ env: state.env });
+    await withAurotroneTestState({ prefix: "doctor-agent-path-alias-" }, async (state) => {
+      openAurotroneStateDatabase({ env: state.env });
       const agentPath = (id: string, ...parts: string[]) => state.statePath("agents", id, ...parts);
       const upperDirectory = agentPath("BA-EA");
       const lowerDirectory = agentPath("ba-ea");
@@ -38,7 +38,7 @@ it.each([false, true])(
       });
       const scope = scopeFor("BA-EA");
       const canonicalScope = scopeFor("ba-ea");
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: { entries: { "ba-ea": {}, ...(foreignWinner ? { main: {} } : {}) } },
       };
       setRuntimeConfigSnapshot(cfg);

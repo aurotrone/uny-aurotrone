@@ -32,7 +32,7 @@ describe("gateway hook runner methods", () => {
   const gatewayCtx = {
     port: 18789,
     config: {} as never,
-    workspaceDir: "/tmp/o-workspace",
+    workspaceDir: "/tmp/aurotrone-workspace",
     getCron: () => undefined,
   };
   const cronReconciledCtx: PluginHookCronReconciledContext = {

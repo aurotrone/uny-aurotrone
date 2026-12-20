@@ -46,7 +46,7 @@ export function resolveSystemdHandoffLauncher(params: {
   }
   const normalized = params.handoffId.trim().replace(/[^A-Za-z0-9_.:@-]+/gu, "-");
   const suffix = normalized.replace(/^-+|-+$/gu, "").slice(0, 80) || `${process.pid}-${Date.now()}`;
-  const unit = `o-${params.triage ? "triage" : "update"}-${suffix}.${params.triage ? "scope" : "service"}`;
+  const unit = `aurotrone-${params.triage ? "triage" : "update"}-${suffix}.${params.triage ? "scope" : "service"}`;
   return {
     command: systemdRun,
     unit,
@@ -58,7 +58,7 @@ export function resolveSystemdHandoffLauncher(params: {
             "--pipe",
             "--wait",
             "--service-type=exec",
-            "--slice=app-o-update.slice",
+            "--slice=app-aurotrone-update.slice",
             "--property=KillMode=control-group",
             "--property=OOMPolicy=stop",
             `--property=EnvironmentFile=${escapeGlob(params.environmentPath)}`,

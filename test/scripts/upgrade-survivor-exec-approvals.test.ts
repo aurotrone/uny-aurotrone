@@ -14,13 +14,13 @@ function fixture(legacy = false) {
   const state = join(home, "state");
   const artifactRoot = join(home, "artifacts");
   const legacyPath = join(state, "exec-approvals.json");
-  const dbPath = join(state, "state", "o.sqlite");
+  const dbPath = join(state, "state", "aurotrone.sqlite");
   const env = {
     HOME: home,
     USERPROFILE: home,
     AUROTRONE_HOME: home,
     AUROTRONE_STATE_DIR: state,
-    AUROTRONE_CONFIG_PATH: join(state, "o.json"),
+    AUROTRONE_CONFIG_PATH: join(state, "aurotrone.json"),
     AUROTRONE_TEST_WORKSPACE_DIR: join(home, "workspace"),
     AUROTRONE_UPGRADE_SURVIVOR_SCENARIO: legacy ? "legacy-operator-state" : "base",
     AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT: artifactRoot,

@@ -76,7 +76,7 @@ describe.each(parsers)("standalone artifact syntax contract: $name", ({ parse, t
           assertCodeCurrent = binding.assertCodeCurrent;
         },
         getSharedPluginCodeReloadWarning: () => codeChanged,
-        __oStandaloneCaptureOperationArtifact: (...args: unknown[]) => {
+        __aurotroneStandaloneCaptureOperationArtifact: (...args: unknown[]) => {
           captured.push(args);
           return artifact;
         },
@@ -111,7 +111,7 @@ function load(target) { return invoke(() => {
     expect(adapted.count).toBe(1);
     const loaded = vm.runInNewContext(adapted.contents, {
       invoke: (callback: () => unknown) => callback(),
-      __oStandaloneLoadPluginModule: (target: string) =>
+      __aurotroneStandaloneLoadPluginModule: (target: string) =>
         target === "embedded" ? { moduleExport: "image" } : undefined,
     });
     expect(loaded.load("embedded")).toBe("image");

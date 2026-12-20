@@ -294,7 +294,7 @@
   font-size: max(var(--field-font-size), 16px);
 }
 
-.agent-identity-editor__emoji-control > o-agent-emoji-picker {
+.agent-identity-editor__emoji-control > aurotrone-agent-emoji-picker {
   position: absolute;
   inset-inline-end: 3px;
   top: 50%;
@@ -378,8 +378,8 @@
 .md-preview-dialog__panel {
   position: relative;
   width: 100%;
-  min-height: min(76dvh, 820px, var(--o-modal-height-limit));
-  max-height: var(--o-modal-height-limit);
+  min-height: min(76dvh, 820px, var(--aurotrone-modal-height-limit));
+  max-height: var(--aurotrone-modal-height-limit);
   margin: 0;
   display: flex;
   flex-direction: column;
@@ -598,7 +598,7 @@
 
 @media (max-width: 768px) {
   .md-preview-dialog__panel {
-    min-height: var(--o-modal-height-limit);
+    min-height: var(--aurotrone-modal-height-limit);
   }
 
   .md-preview-dialog__reader {

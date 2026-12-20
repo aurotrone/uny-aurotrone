@@ -1,5 +1,5 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import type { ToolProfileId } from "../../src/config/types.tools.js";
 
 export type OpenAiResponsesModelServer = {
@@ -13,7 +13,7 @@ export function createOpenAiResponsesModelConfig(params: {
   modelId: string;
   reasoning: boolean;
   toolProfile: ToolProfileId;
-}): OConfig {
+}): AurotroneConfig {
   const modelRef = `${params.providerId}/${params.modelId}`;
   return {
     plugins: { slots: { memory: "none" } },

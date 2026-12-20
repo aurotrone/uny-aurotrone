@@ -16,14 +16,14 @@ import {
 } from "../config/sessions/session-accessor.sqlite-transcript-store.js";
 import { markCanonicalSessionValidationPending } from "../config/sessions/session-canonical-key.js";
 import { CURRENT_SESSION_VERSION } from "../config/sessions/version.js";
-import { unregisterOAgentDatabase } from "../state/o-agent-db-registry.js";
+import { unregisterAurotroneAgentDatabase } from "../state/aurotrone-agent-db-registry.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../state/o-agent-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { refreshCostUsageCacheForAgent as refreshUsage } from "./session-cost-usage-aggregation.js";
 import { createUsageCacheWrite } from "./session-cost-usage-cache.fixtures.test-support.js";
 import { writeSessionCostUsageRollupsInDatabase as writeRollups } from "./session-cost-usage-cache.kernel.js";
@@ -110,9 +110,9 @@ function storedRollup(sessionFile: string, agentId = "main") {
 }
 
 it("refuses unvalidated legacy session keys before assigning usage ownership", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
-    const database = openOAgentDatabase({ agentId: "main" });
+    const database = openAurotroneAgentDatabase({ agentId: "main" });
     database.db.exec(`
       INSERT INTO session_nodes (session_key, current_session_id, entry_json, entry_valid, updated_at)
         VALUES ('legacy', 'legacy-session', '{"sessionId":"legacy-session","updatedAt":1}', 1, 1);
@@ -120,17 +120,17 @@ it("refuses unvalidated legacy session keys before assigning usage ownership", a
         VALUES ('legacy-session', 'legacy', 1, 1, 1);
     `);
     markCanonicalSessionValidationPending(database, ["legacy"]);
-    await closeOAgentDatabasesAsync();
+    await closeAurotroneAgentDatabasesAsync();
 
     await expect(discoverAllSessions({ agentId: "main" })).rejects.toThrow("aurotrone doctor --fix");
   });
 });
 
 it("summarizes a SQLite transcript with an oversized legacy tool result", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     const agentId = "main";
-    const database = openOAgentDatabase({ agentId });
+    const database = openAurotroneAgentDatabase({ agentId });
     const scope = resolveSqliteTranscriptScope({
       agentId,
       sessionKey: "agent:main:oversized-usage",
@@ -138,7 +138,7 @@ it("summarizes a SQLite transcript with an oversized legacy tool result", async 
       storePath: database.path,
     });
     const sessionFile = formatSqliteSessionFileMarker({ ...scope, storePath: database.path });
-    runOAgentWriteTransaction(
+    runAurotroneAgentWriteTransaction(
       (owner) => {
         writeSessionEntry(owner, scope.sessionKey, { sessionId: scope.sessionId, updatedAt: 1 });
         appendTranscriptEventsInTransaction(
@@ -174,10 +174,10 @@ it("summarizes a SQLite transcript with an oversized legacy tool result", async 
 }, 30_000);
 
 it("reads recorded usage across append, rewrite, and rollup replacement without transcript scans", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const probe = await observeUsageWorkerReads(state.stateDir, []);
     await probe.run(async () => {
-      const database = openOAgentDatabase({ agentId: "main" });
+      const database = openAurotroneAgentDatabase({ agentId: "main" });
       const scope = resolveSqliteTranscriptScope({
         agentId: "main",
         sessionKey: "agent:main:usage-rewrite",
@@ -199,7 +199,7 @@ it("reads recorded usage across append, rewrite, and rollup replacement without 
       });
       await expectNoRead(probe, "transcript-stats");
       const transact = <T>(write: (owner: typeof database) => T) =>
-        runOAgentWriteTransaction(write, { agentId: scope.agentId, path: database.path });
+        runAurotroneAgentWriteTransaction(write, { agentId: scope.agentId, path: database.path });
       const append = (
         owner: typeof database,
         events: Parameters<typeof appendTranscriptEventsInTransaction>[2],
@@ -331,10 +331,10 @@ it("reads recorded usage across append, rewrite, and rollup replacement without 
 });
 
 it("reads overview freshness for SQLite transcripts in the report snapshot", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const probe = await observeUsageWorkerReads(state.stateDir, []);
     await probe.run(async () => {
-      const database = openOAgentDatabase({ agentId: "main" });
+      const database = openAurotroneAgentDatabase({ agentId: "main" });
       const scope = resolveSqliteTranscriptScope({
         agentId: "main",
         sessionKey: "agent:main:usage-overview-freshness",
@@ -343,7 +343,7 @@ it("reads overview freshness for SQLite transcripts in the report snapshot", asy
       });
       const sessionFile = formatSqliteSessionFileMarker({ ...scope, storePath: database.path });
       const transact = <T>(write: (owner: typeof database) => T) =>
-        runOAgentWriteTransaction(write, { agentId: scope.agentId, path: database.path });
+        runAurotroneAgentWriteTransaction(write, { agentId: scope.agentId, path: database.path });
       const message = (id: string, parentId: string | null, tokens: number) => ({
         ...assistantEntry(tokens, { cost: tokens, timestamp: "2026-09-18T10:00:00Z" }),
         id,
@@ -435,12 +435,12 @@ it("reads overview freshness for SQLite transcripts in the report snapshot", asy
 });
 
 it("filters refresh work before reading historical transcripts", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const { archive } = await writeArchive(state.stateDir, "excluded-archive");
     const { archive: recordedArchive } = await writeArchive(state.stateDir, "recorded-archive");
     const probe = await observeUsageWorkerReads(state.stateDir, [archive, recordedArchive]);
     await probe.run(async () => {
-      const database = openOAgentDatabase({ agentId: "main" });
+      const database = openAurotroneAgentDatabase({ agentId: "main" });
       const historical = ["uncached-history", "recorded-history"].map((sessionId) => {
         const scope = resolveSqliteTranscriptScope({
           agentId: "main",
@@ -454,7 +454,7 @@ it("filters refresh work before reading historical transcripts", async () => {
         };
       });
       const transact = <T>(write: (owner: typeof database) => T) =>
-        runOAgentWriteTransaction(write, { agentId: "main", path: database.path });
+        runAurotroneAgentWriteTransaction(write, { agentId: "main", path: database.path });
       for (const { scope } of historical) {
         transact((owner) => {
           writeSessionEntry(owner, scope.sessionKey, { sessionId: scope.sessionId, updatedAt: 1 });
@@ -544,7 +544,7 @@ it("filters refresh work before reading historical transcripts", async () => {
 });
 
 it("refreshes archives from their source and keeps the last usage of one that cannot be decoded", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const sessionsDir = await sessionsDirectory(state.stateDir);
     const header = (id: string) => ({ type: "session", version: 1, id });
     const transcripts = {
@@ -586,7 +586,7 @@ it("refreshes archives from their source and keeps the last usage of one that ca
     expect([await totalOf(healthy), await totalOf(undecodable)]).toEqual([5, 6]);
     expect(existsSync(await keyOf(healthy)) || existsSync(await keyOf(undecodable))).toBe(false);
 
-    const database = openOAgentDatabase({ agentId: "main" });
+    const database = openAurotroneAgentDatabase({ agentId: "main" });
     const legacy = JSON.parse(storedRollup(healthyKey).valueJson);
     legacy.checkpoint = { ...legacy.checkpoint, observedSize: 34 * 1024 * 1024, inode: 1 };
     const writeFacts = database.db.prepare(
@@ -635,8 +635,8 @@ it("refreshes archives from their source and keeps the last usage of one that ca
 it.each(["table-missing", "schema-missing"] as const)(
   "preserves usage rollups when source metadata is unavailable (%s)",
   async (reason) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
-      const source = openOAgentDatabase({
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+      const source = openAurotroneAgentDatabase({
         agentId: "main",
         path: state.path("usage-source.sqlite"),
       });
@@ -649,7 +649,7 @@ it.each(["table-missing", "schema-missing"] as const)(
       const sessionFile = formatSqliteSessionFileMarker({ ...scope, storePath: source.path });
       const params = { agentId: "main", storePath: source.path };
       const append = (events: Parameters<typeof appendTranscriptEventsInTransaction>[2]) =>
-        runOAgentWriteTransaction(
+        runAurotroneAgentWriteTransaction(
           (owner) =>
             appendTranscriptEventsInTransaction(owner, scope, events, {
               scheduleProjectionReconcile: false,
@@ -695,8 +695,8 @@ it.each(["table-missing", "schema-missing"] as const)(
         source.db.exec(`ALTER TABLE unavailable_usage_source RENAME TO ${table}`);
       }
       if (reason === "table-missing") {
-        await closeOAgentDatabaseByPathAsync(source.path);
-        unregisterOAgentDatabase({ agentId: "main", path: source.path });
+        await closeAurotroneAgentDatabaseByPathAsync(source.path);
+        unregisterAurotroneAgentDatabase({ agentId: "main", path: source.path });
         await fs.rm(source.path);
         expect(await refreshUsage(params)).toBe("refreshed");
         expect(readRows("main")).toEqual(before);
@@ -708,7 +708,7 @@ it.each(["table-missing", "schema-missing"] as const)(
 it.each(["zstd", "plain"] as const)(
   "inventories %s archives without reading payloads and materializes only for a summary",
   async (encoding) => {
-    const root = tempDirs.make("o-usage-worker-metadata-");
+    const root = tempDirs.make("aurotrone-usage-worker-metadata-");
     const sessionId = `metadata-${encoding}`;
     const { archive } = await writeArchive(root, sessionId, encoding);
     const { mtimeMs } = await fs.stat(archive);
@@ -727,7 +727,7 @@ it.each(["zstd", "plain"] as const)(
 );
 
 it("increments from the durable byte offset and rebuilds after truncation", async () => {
-  const root = tempDirs.make("o-usage-worker-incremental-");
+  const root = tempDirs.make("aurotrone-usage-worker-incremental-");
   const sessionsDir = await sessionsDirectory(root);
   const sessionFile = path.join(sessionsDir, "sess-incremental.jsonl");
   const line = (timestamp: string, tokens: number, content = "") =>
@@ -792,7 +792,7 @@ it("increments from the durable byte offset and rebuilds after truncation", asyn
 it.each(["", ".reset.2026-02-05T13-00-00.000Z"])(
   "keeps p95 latency exact when an append extends a quarter with stored latency (%s)",
   async (suffix) => {
-    const root = tempDirs.make("o-usage-worker-append-p95-");
+    const root = tempDirs.make("aurotrone-usage-worker-append-p95-");
     const sessionFile = path.join(await sessionsDirectory(root), `sess-append-p95.jsonl${suffix}`);
     const reply = (timestamp: string, durationMs?: number, content = "") => {
       const entry = assistantEntry(1, { timestamp, cost: 0.001, content });
@@ -829,7 +829,7 @@ it.each(["", ".reset.2026-02-05T13-00-00.000Z"])(
 );
 
 it("loads multiple session summaries and fractional model costs from one durable cache snapshot", async () => {
-  const root = tempDirs.make("o-usage-worker-selection-");
+  const root = tempDirs.make("aurotrone-usage-worker-selection-");
   const sessionsDir = await sessionsDirectory(root);
   const sessions = await writeSessions(sessionsDir, ["sess-a", "sess-b"], (index) =>
     assistantEntry(index + 1, {
@@ -878,7 +878,7 @@ it("loads multiple session summaries and fractional model costs from one durable
     const selectedRow = requireValue(readRows("main")[0], "expected a selected rollup");
     const selectedEntry = JSON.parse(selectedRow.valueJson) as Record<string, unknown>;
     expect(
-      runOAgentWriteTransaction(
+      runAurotroneAgentWriteTransaction(
         ({ db }) =>
           writeRollups(db, [
             createUsageCacheWrite(
@@ -961,7 +961,7 @@ it("defers oversized exact ranges without treating valid aggregates as corrupt",
       assistantEntry(3, { timestamp: new Date(timestamp + 2).toISOString(), cost: 0.05 }),
     ) +
     "\n";
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const sessionFile = state.path(`${agentId}.jsonl`);
     await fs.writeFile(sessionFile, records);
     await refreshUsage({ config: {}, agentId, sessionFiles: [sessionFile] });

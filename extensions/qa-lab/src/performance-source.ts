@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { QaSourceCleanupError, withQaSourceGateway } from "./performance-source-gateway.js";
 import {
   renderQaSourcePerformance,
@@ -186,7 +186,7 @@ export async function runQaSourcePerformance(options: QaSourcePerformanceOptions
       );
     if (
       !hasSourceScripts ||
-      !(await exists("o.mjs")) ||
+      !(await exists("aurotrone.mjs")) ||
       !(
         (await exists("scripts/profile-extension-memory.mts")) ||
         (await exists("scripts/profile-extension-memory.mjs"))
@@ -266,7 +266,7 @@ export async function runQaSourcePerformance(options: QaSourcePerformanceOptions
               path.join(harnessRoot, "scripts/tsx.mjs"),
               path.join(harnessRoot, "scripts/bench-cli-startup.ts"),
               "--entry",
-              path.join(targetRoot, "o.mjs"),
+              path.join(targetRoot, "aurotrone.mjs"),
               "--case",
               "gatewayHealthJsonWarmState",
               "--case",
@@ -320,7 +320,7 @@ export async function runQaSourcePerformance(options: QaSourcePerformanceOptions
         const args = [
           "--import",
           path.join(harnessRoot, "scripts/tsx.mjs"),
-          path.join(harnessRoot, "scripts/o-performance-source-summary.mts"),
+          path.join(harnessRoot, "scripts/aurotrone-performance-source-summary.mts"),
           "--source-dir",
           outputDir,
           "--output",

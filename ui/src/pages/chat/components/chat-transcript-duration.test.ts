@@ -70,7 +70,7 @@ const prompt = (runId: string, timestamp: number, target?: string) => ({
   role: "user",
   content: "Continue " + runId,
   timestamp,
-  __o: {
+  __aurotrone: {
     idempotencyKey: runId + ":user",
     ...(target ? { steerTargetRunId: target } : {}),
   },
@@ -89,7 +89,7 @@ const reply = (runId: string, timestamp: number, content = "Finished " + runId) 
   content,
   timestamp,
   runId,
-  __o: { recordTimestampMs: timestamp },
+  __aurotrone: { recordTimestampMs: timestamp },
 });
 
 it("shows no duration when zero runtime cannot label completed work", async () => {
@@ -141,9 +141,9 @@ it.each([
 it("keeps consecutive plain replies tied to their own timing facts", async () => {
   const messages = [
     prompt("first", 1_000),
-    { ...reply("first", 2_000), __o: { recordTimestampMs: 9_000 } },
+    { ...reply("first", 2_000), __aurotrone: { recordTimestampMs: 9_000 } },
     prompt("second", 10_000),
-    { ...reply("second", 11_000), __o: { recordTimestampMs: 15_000 } },
+    { ...reply("second", 11_000), __aurotrone: { recordTimestampMs: 15_000 } },
   ];
   const props = propsFor("second", messages);
   props.selectedSession = session("second", 20_000);
@@ -168,7 +168,7 @@ it("keeps consecutive plain replies tied to their own timing facts", async () =>
   rerender();
   expect(durations()).toEqual([]);
   props.selectedSession = session("unrelated", 99_000, { key: props.sessionKey });
-  props.messages = [prompt("first", 1_000), { ...reply("first", 2_000), __o: {} }];
+  props.messages = [prompt("first", 1_000), { ...reply("first", 2_000), __aurotrone: {} }];
   rerender();
   expect(durations()).toEqual([]);
   props.selectedSession = session("first", 20_000, { key: props.sessionKey });
@@ -192,7 +192,7 @@ it("keeps persisted elapsed time across lifecycle changes and history reconstruc
   const messages = [
     prompt(runId, 1_000),
     work(runId, 2_000),
-    { ...reply(runId, 508_000), __o: { recordTimestampMs: 1_656_000 } },
+    { ...reply(runId, 508_000), __aurotrone: { recordTimestampMs: 1_656_000 } },
   ];
   const props = propsFor(runId, messages);
   props.selectedSession = session(runId, 1_655_000, {
@@ -243,7 +243,7 @@ it.each([false, true])(
     const messages = [
       prompt("first", 1_000),
       work("first", 2_000),
-      ...(steer ? [] : [{ ...reply("first", 3_000), __o: { recordTimestampMs: 9_000 } }]),
+      ...(steer ? [] : [{ ...reply("first", 3_000), __aurotrone: { recordTimestampMs: 9_000 } }]),
       prompt("second", 4_000, steer ? "first" : undefined),
       work(runId, 5_000),
       reply(runId, 6_000),
@@ -278,11 +278,11 @@ it("keeps progress after accepted steers and before queued input", async () => {
     sequencedPrompt("latest-steer", 3, runId),
     {
       ...reply(runId, 4_000, "Latest assistant update"),
-      __o: { id: "latest-answer", seq: 4, runId },
+      __aurotrone: { id: "latest-answer", seq: 4, runId },
     },
     {
       ...work(runId, 5_000),
-      __o: { id: "latest-tool", seq: 5 },
+      __aurotrone: { id: "latest-tool", seq: 5 },
     },
   ]);
   running(props, runId, 5_600);
@@ -305,7 +305,7 @@ it("keeps progress after accepted steers and before queued input", async () => {
 
   expect(container.querySelectorAll(".chat-working-indicator")).toHaveLength(1);
   expect(progress.textContent).toContain("5.6k output tokens");
-  expect(progress.querySelector("o-elapsed-time")?.textContent).toBe("30s");
+  expect(progress.querySelector("aurotrone-elapsed-time")?.textContent).toBe("30s");
   await settleToolBridges(container);
   await vi.waitFor(() => expect(container.querySelector(".chat-activity-group")).not.toBeNull());
   vi.mocked(Date.now).mockReturnValue(31_250);

@@ -1,5 +1,5 @@
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { withServer } from "o/plugin-sdk/test-env";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { expect, it } from "vitest";
 import { buildElevenLabsSpeechProvider } from "./speech-provider-factory.js";
 

@@ -41,12 +41,12 @@ function fixture(failSupport = false) {
   fs.writeFileSync(path.join(runtimeRoot, "asset.txt"), "same resource\n");
   fs.symlinkSync("asset.txt", path.join(runtimeRoot, "asset-link"));
   fs.writeFileSync(
-    path.join(runtimeRoot, "o.mjs"),
+    path.join(runtimeRoot, "aurotrone.mjs"),
     `import { spawnSync } from "node:child_process";
-import { getStandaloneRuntimeBuild, resolveOCliRespawn } from "./cli-invocation.mjs";
+import { getStandaloneRuntimeBuild, resolveAurotroneCliRespawn } from "./cli-invocation.mjs";
 import { answer } from "./leaf.mjs";
 if (!process.argv.includes("--debug-child")) {
-  const launch = resolveOCliRespawn({ args: ["--debug-child"] });
+  const launch = resolveAurotroneCliRespawn({ args: ["--debug-child"] });
   const child = spawnSync(launch.command, launch.args, { encoding: "utf8", env: launch.env });
   process.stdout.write(child.stdout);
   process.stderr.write(child.stderr);
@@ -67,7 +67,7 @@ console.log(JSON.stringify({ answer, mode: getStandaloneRuntimeBuild()?.mode ?? 
   fs.mkdirSync(path.join(runtimeRoot, "node_modules"));
   fs.symlinkSync("../extensions/matrix", path.join(runtimeRoot, "node_modules/matrix"));
   const mainEntry = path.join(compileRoot, "main.js");
-  const source = `globalThis.__oStandaloneBuildInfo = ${JSON.stringify(STANDALONE_BUILD_MARKER)};\n`;
+  const source = `globalThis.__aurotroneStandaloneBuildInfo = ${JSON.stringify(STANDALONE_BUILD_MARKER)};\n`;
   fs.writeFileSync(mainEntry, source);
   fs.writeFileSync(`${mainEntry}.map`, '{"version":3,"sources":["original.ts"]}');
   const compiler = path.join(root, "compiler");
@@ -170,7 +170,7 @@ describe("matched standalone support artifacts", () => {
         aotCompileOptions: parsed.aotCompileOptions,
       });
       const options = JSON.parse(
-        fs.readFileSync(path.join(input.outputRoot, "o.options.json"), "utf8"),
+        fs.readFileSync(path.join(input.outputRoot, "aurotrone.options.json"), "utf8"),
       );
       expect(options).toEqual({
         entrypoints: ["main.js", "worker.js"],
@@ -194,12 +194,12 @@ describe("matched standalone support artifacts", () => {
         },
       });
       const support = JSON.parse(
-        fs.readFileSync(path.join(input.outputRoot, "support-artifact/o"), "utf8"),
+        fs.readFileSync(path.join(input.outputRoot, "support-artifact/aurotrone"), "utf8"),
       );
       expect(support.aot).toBe(false);
       const supportOptions = JSON.parse(
         fs.readFileSync(
-          path.join(input.outputRoot, "support-artifact/o.options.json"),
+          path.join(input.outputRoot, "support-artifact/aurotrone.options.json"),
           "utf8",
         ),
       );
@@ -252,7 +252,7 @@ describe("matched standalone support artifacts", () => {
         }),
       );
       const options = JSON.parse(
-        fs.readFileSync(path.join(input.outputRoot, "o.options.json"), "utf8"),
+        fs.readFileSync(path.join(input.outputRoot, "aurotrone.options.json"), "utf8"),
       );
       expect(options.entrypoints).toEqual(entries.map((entry) => path.basename(entry)));
       expect(options).toMatchObject({
@@ -357,16 +357,16 @@ import.meta.require = createRequire(import.meta.url);
 const root = ${JSON.stringify(runtimeRoot)};
 const entries = ${standaloneEmbeddedPathsExpression(entries)};
 const required = [];
-globalThis.__oStandaloneCreateRequire = () => (target) => {
+globalThis.__aurotroneStandaloneCreateRequire = () => (target) => {
   required.push(target);
   return { selected: target };
 };
 ${adapter.bootstrap}
 const filename = path.join(root, ${JSON.stringify(entry)});
 const fallback = (...args) => ({ fallback: args });
-const capture = globalThis.__oStandaloneCaptureOperationArtifact;
+const capture = globalThis.__aurotroneStandaloneCaptureOperationArtifact;
 const artifact = capture(fallback, path.join(root, "dist"), [filename]);
-const loaded = globalThis.__oStandaloneLoadPluginModule(filename);
+const loaded = globalThis.__aurotroneStandaloneLoadPluginModule(filename);
 const beforeDispose = [artifact.rootDir, artifact.hasSource(filename), artifact.resolve(filename)];
 artifact.prepareModule(filename);
 artifact.dispose();
@@ -380,7 +380,7 @@ console.log(JSON.stringify({
   disposedError,
   outside: capture(fallback, "/editable", ["/editable/operation-api.js"]),
   extraArguments: capture(fallback, path.join(root, "dist"), [filename], "extra"),
-  unselected: globalThis.__oStandaloneLoadPluginModule("/editable/index.js"),
+  unselected: globalThis.__aurotroneStandaloneLoadPluginModule("/editable/index.js"),
 }));
 `,
       ],
@@ -450,7 +450,7 @@ console.log(JSON.stringify({
       expect(fs.existsSync(path.join(input.root, "aot"))).toBe(false);
       expect(fs.readFileSync(input.mainEntry, "utf8")).toBe(input.source);
       for (const name of [
-        "o.mjs",
+        "aurotrone.mjs",
         "leaf.mjs",
         "leaf.mjs.map",
         "cli-invocation.mjs",
@@ -471,7 +471,7 @@ console.log(JSON.stringify({
           pluginContract: {
             schemaVersion: 1,
             sdk: {
-              "o/plugin-sdk/core": {
+              "aurotrone/plugin-sdk/core": {
                 source: "dist/plugin-sdk/core.js",
                 entry: "/$bunfs/root/core.js",
               },
@@ -503,7 +503,7 @@ console.log(JSON.stringify({
           contract: {
             schemaVersion: 1,
             sdk: {
-              "o/plugin-sdk/core": {
+              "aurotrone/plugin-sdk/core": {
                 source: "dist/plugin-sdk/core.js",
                 entry: "/$bunfs/root/core.js",
               },
@@ -515,7 +515,7 @@ console.log(JSON.stringify({
       expect(support).toMatchObject({
         mode: "jit",
         build: { id: aot.build.id, flavor: "support", debugEntry: "debug/entry.mjs" },
-        aurotrone: aot.o,
+        aurotrone: aot.aurotrone,
         plugins: aot.plugins,
         debug: {
           entry: { path: "debug/entry.mjs" },
@@ -526,11 +526,11 @@ console.log(JSON.stringify({
       expect(support.build.moduleGraphSha256).toBe(aot.build.moduleGraphSha256);
       expect(support.build.pluginSetSha256).toBe(aot.build.pluginSetSha256);
       expect(support.runtime.sha256).toBe(aot.runtime.sha256);
-      expect(JSON.parse(fs.readFileSync(path.join(input.root, "aot/o"), "utf8")).aot).toBe(
+      expect(JSON.parse(fs.readFileSync(path.join(input.root, "aot/aurotrone"), "utf8")).aot).toBe(
         true,
       );
       const supportOutput = JSON.parse(
-        fs.readFileSync(path.join(input.root, "support/o"), "utf8"),
+        fs.readFileSync(path.join(input.root, "support/aurotrone"), "utf8"),
       );
       expect(supportOutput.aot).toBe(false);
       expect(supportOutput.source).toContain('"flavor":"support"');

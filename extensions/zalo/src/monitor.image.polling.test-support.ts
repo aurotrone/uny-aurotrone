@@ -1,4 +1,4 @@
-import { MediaFetchError } from "o/plugin-sdk/media-runtime";
+import { MediaFetchError } from "aurotrone/plugin-sdk/media-runtime";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createImageLifecycleCore,

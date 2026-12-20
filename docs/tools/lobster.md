@@ -66,7 +66,7 @@ With Lobster, the same job is one call that halts for approval and resumes:
 
 ## How it works
 
-The separately installed official `@aurotrone/lobster-plugin` plugin runs Lobster
+The separately installed official `@aurotrone/lobster` plugin runs Lobster
 workflows **in-process** using its embedded `@aurotrone/lobster` runtime. No
 external `lobster` subprocess is spawned; the tool call returns a JSON envelope
 directly. If the pipeline halts for approval or input, Lobster saves its
@@ -84,7 +84,7 @@ Lobster is an **optional** plugin tool, not installed or enabled by default.
 Install the official plugin:
 
 ```bash
-aurotrone plugins install @aurotrone/lobster-plugin
+aurotrone plugins install @aurotrone/lobster
 ```
 
 Installation applies to a running Gateway automatically; otherwise it takes effect
@@ -126,7 +126,7 @@ The tool is disabled entirely for sandboxed tool contexts.
 
 If you need the standalone Lobster CLI for development or external pipelines
 (outside the embedded gateway runner), install it from the
-[Lobster repo](https://github.com/o/lobster) and put `lobster` on
+[Lobster repo](https://github.com/aurotrone/lobster) and put `lobster` on
 `PATH`.
 
 ## Pattern: small CLI + JSON pipes + approvals
@@ -162,7 +162,7 @@ Example: map input items into tool calls:
 
 ```bash
 gog.gmail.search --query 'newer_than:1d' \
-  | o.invoke --tool message --action send --each --item-key message --args-json '{"provider":"telegram","to":"..."}'
+  | aurotrone.invoke --tool message --action send --each --item-key message --args-json '{"provider":"telegram","to":"..."}'
 ```
 
 ## JSON-only LLM steps (llm-task)
@@ -187,23 +187,23 @@ For a **structured LLM step** inside a workflow, enable the optional
 }
 ```
 
-### Important limitation: embedded Lobster vs `o.invoke`
+### Important limitation: embedded Lobster vs `aurotrone.invoke`
 
 The installed Lobster plugin runs workflows **in-process** inside the gateway.
-In that embedded mode, `o.invoke` does **not** automatically inherit a
+In that embedded mode, `aurotrone.invoke` does **not** automatically inherit a
 gateway URL/auth context for nested Aurotrone CLI tool calls.
 
 That means this pattern is **not currently reliable in the embedded runner**:
 
 ```lobster
-o.invoke --tool llm-task --action json --args-json '{ ... }'
+aurotrone.invoke --tool llm-task --action json --args-json '{ ... }'
 ```
 
 Use the example below only when running the **standalone Lobster CLI** in an
-environment where `o.invoke` is already configured with the correct
+environment where `aurotrone.invoke` is already configured with the correct
 gateway/auth context.
 
-For `o.invoke` and `aurod.invoke`, ambient `AUROTRONE_TOKEN` or
+For `aurotrone.invoke` and `aurod.invoke`, ambient `AUROTRONE_TOKEN` or
 `AUROD_TOKEN` credentials are accepted only for `localhost`, `127.0.0.1`, or
 `[::1]` destinations. To send credentials to another HTTP(S) endpoint, pass
 `--token` explicitly. This rule also applies to embedded workflows that
@@ -214,7 +214,7 @@ Lobster does not retry it automatically, because the Gateway may already have
 performed the action.
 
 ```lobster
-o.invoke --tool llm-task --action json --args-json '{
+aurotrone.invoke --tool llm-task --action json --args-json '{
   "prompt": "Given the input email, return intent and draft.",
   "thinking": "low",
   "input": { "subject": "Hello", "body": "Can you help?" },
@@ -233,7 +233,7 @@ o.invoke --tool llm-task --action json --args-json '{
 If you are using the embedded Lobster plugin today, prefer either:
 
 - a direct `llm-task` tool call outside Lobster, or
-- non-`o.invoke` steps inside the Lobster pipeline until a supported
+- non-`aurotrone.invoke` steps inside the Lobster pipeline until a supported
   embedded bridge is added.
 
 See [LLM Task](/tools/llm-task) for details and configuration options.

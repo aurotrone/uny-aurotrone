@@ -1,8 +1,8 @@
 import { once } from "node:events";
 import type { AddressInfo } from "node:net";
-import { createDeferred as deferred } from "o/plugin-sdk/extension-shared";
-import { rawDataToString } from "o/plugin-sdk/webhook-ingress";
-import { type WebSocket, WebSocketServer } from "o/plugin-sdk/websocket-runtime";
+import { createDeferred as deferred } from "aurotrone/plugin-sdk/extension-shared";
+import { rawDataToString } from "aurotrone/plugin-sdk/webhook-ingress";
+import { type WebSocket, WebSocketServer } from "aurotrone/plugin-sdk/websocket-runtime";
 import { afterEach, expect, it, vi } from "vitest";
 import { monitorSlackRelaySource } from "./relay-source.js";
 

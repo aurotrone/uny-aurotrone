@@ -146,7 +146,7 @@ describe("node SQLite locations", () => {
   );
 
   it("preserves Windows long paths in non-creating writable URIs", () => {
-    const pathname = String.raw`C:\deep state\o.sqlite`;
+    const pathname = String.raw`C:\deep state\aurotrone.sqlite`;
     expect(resolveExistingSqliteFileUri(pathname, "win32")).toBe(
       `file:${encodeURIComponent(path.win32.toNamespacedPath(pathname))}?mode=rw`,
     );
@@ -155,7 +155,7 @@ describe("node SQLite locations", () => {
     vi.restoreAllMocks();
   });
 
-  it.each(["", ":memory:", "file:///tmp/o.sqlite?mode=ro&immutable=1"])(
+  it.each(["", ":memory:", "file:///tmp/aurotrone.sqlite?mode=ro&immutable=1"])(
     "preserves special location %j",
     (location) => {
       vi.spyOn(process, "platform", "get").mockReturnValue("win32");
@@ -165,7 +165,7 @@ describe("node SQLite locations", () => {
 
   it("keeps ordinary filesystem paths unchanged outside Windows", () => {
     vi.spyOn(process, "platform", "get").mockReturnValue("linux");
-    expect(resolveNodeSqliteLocation("relative/o.sqlite")).toBe("relative/o.sqlite");
+    expect(resolveNodeSqliteLocation("relative/aurotrone.sqlite")).toBe("relative/aurotrone.sqlite");
   });
 
   it.each([
@@ -195,34 +195,34 @@ describe("node SQLite locations", () => {
 
   it("normalizes ordinary filesystem paths through the Windows VFS boundary", () => {
     vi.spyOn(process, "platform", "get").mockReturnValue("win32");
-    const resolveSpy = vi.spyOn(path, "resolve").mockReturnValue("resolved-o.sqlite");
+    const resolveSpy = vi.spyOn(path, "resolve").mockReturnValue("resolved-aurotrone.sqlite");
     const namespacedSpy = vi
       .spyOn(path, "toNamespacedPath")
-      .mockReturnValue(String.raw`\\?\C:\resolved-o.sqlite`);
+      .mockReturnValue(String.raw`\\?\C:\resolved-aurotrone.sqlite`);
 
-    expect(resolveNodeSqliteLocation("relative/o.sqlite")).toBe(
-      String.raw`\\?\C:\resolved-o.sqlite`,
+    expect(resolveNodeSqliteLocation("relative/aurotrone.sqlite")).toBe(
+      String.raw`\\?\C:\resolved-aurotrone.sqlite`,
     );
-    expect(resolveSpy).toHaveBeenCalledWith("relative/o.sqlite");
-    expect(namespacedSpy).toHaveBeenCalledWith("resolved-o.sqlite");
+    expect(resolveSpy).toHaveBeenCalledWith("relative/aurotrone.sqlite");
+    expect(namespacedSpy).toHaveBeenCalledWith("resolved-aurotrone.sqlite");
   });
 
   it("keeps UNC and namespaced Windows paths on the Windows VFS path boundary", () => {
     vi.spyOn(process, "platform", "get").mockReturnValue("win32");
     const resolvedPaths = new Map([
       [
-        String.raw`\\server\share\state\o.sqlite`,
-        String.raw`\\server\share\state\o.sqlite`,
+        String.raw`\\server\share\state\aurotrone.sqlite`,
+        String.raw`\\server\share\state\aurotrone.sqlite`,
       ],
-      ["//server/share/state/o.sqlite", String.raw`\\server\share\state\o.sqlite`],
-      ["relative/o.sqlite", String.raw`\\server\share\workdir\relative\o.sqlite`],
+      ["//server/share/state/aurotrone.sqlite", String.raw`\\server\share\state\aurotrone.sqlite`],
+      ["relative/aurotrone.sqlite", String.raw`\\server\share\workdir\relative\aurotrone.sqlite`],
       [
-        String.raw`\\?\C:\deep\state\o.sqlite`,
-        String.raw`\\?\C:\deep\state\o.sqlite`,
+        String.raw`\\?\C:\deep\state\aurotrone.sqlite`,
+        String.raw`\\?\C:\deep\state\aurotrone.sqlite`,
       ],
       [
-        String.raw`\\?\UNC\server\share\state\o.sqlite`,
-        String.raw`\\?\UNC\server\share\state\o.sqlite`,
+        String.raw`\\?\UNC\server\share\state\aurotrone.sqlite`,
+        String.raw`\\?\UNC\server\share\state\aurotrone.sqlite`,
       ],
     ]);
     const resolveSpy = vi.spyOn(path, "resolve").mockImplementation((pathname) => {
@@ -240,8 +240,8 @@ describe("node SQLite locations", () => {
   });
 
   it("preserves the Windows long-path namespace in immutable SQLite URIs", () => {
-    const pathname = String.raw`C:\deep state\o.sqlite`;
-    const namespacedPath = String.raw`\\?\C:\deep state\o.sqlite`;
+    const pathname = String.raw`C:\deep state\aurotrone.sqlite`;
+    const namespacedPath = String.raw`\\?\C:\deep state\aurotrone.sqlite`;
 
     expect(resolveImmutableSqliteFileUri(pathname, "win32")).toBe(
       `file:${encodeURIComponent(namespacedPath)}?mode=ro&immutable=1`,
@@ -256,15 +256,15 @@ describe("node SQLite safety", () => {
   let inheritedAdmission: Parameters<typeof setEnvironmentData>[1];
   beforeEach(() => {
     const workerThreads = process.getBuiltinModule("node:worker_threads");
-    inheritedAdmission = workerThreads.getEnvironmentData("o.sqliteNativeRuntimeAdmission");
-    workerThreads.setEnvironmentData("o.sqliteNativeRuntimeAdmission", undefined);
+    inheritedAdmission = workerThreads.getEnvironmentData("aurotrone.sqliteNativeRuntimeAdmission");
+    workerThreads.setEnvironmentData("aurotrone.sqliteNativeRuntimeAdmission", undefined);
     vi.resetModules();
   });
 
   afterEach(() => {
     process
       .getBuiltinModule("node:worker_threads")
-      .setEnvironmentData("o.sqliteNativeRuntimeAdmission", inheritedAdmission);
+      .setEnvironmentData("aurotrone.sqliteNativeRuntimeAdmission", inheritedAdmission);
     vi.restoreAllMocks();
   });
 
@@ -368,7 +368,7 @@ describe("node SQLite safety", () => {
       parent.requireNodeSqlite();
       const admission = parent.captureSqliteNativeRuntimeAdmission();
       parent.prepare.mockRestore();
-      const receiptKey = "o.sqliteNativeRuntimeAdmission";
+      const receiptKey = "aurotrone.sqliteNativeRuntimeAdmission";
       const receipt = native.environment.get(receiptKey);
       if (changed !== "unchanged") {
         const value = receipt && typeof receipt === "object" ? receipt : {};
@@ -432,7 +432,7 @@ describe("node SQLite safety", () => {
     const parent = await loadNodeSqliteWithVersion("3.53.4", 0);
     parent.requireNodeSqlite();
     parent.prepare.mockRestore();
-    const receiptKey = "o.sqliteNativeRuntimeAdmission";
+    const receiptKey = "aurotrone.sqliteNativeRuntimeAdmission";
     const receipt = native.environment.get(receiptKey);
     const unsafeAdmission = {
       ...(receipt && typeof receipt === "object" ? receipt : {}),
@@ -494,7 +494,7 @@ describe("Bun SQLite library selection", () => {
     expect(f.probe).toHaveBeenCalledExactlyOnceWith(bundled);
     expect(f.select).toHaveBeenCalledExactlyOnceWith(bundled);
     expect(f.publish).toHaveBeenCalledExactlyOnceWith(
-      "o.bunSqliteLibrarySelection",
+      "aurotrone.bunSqliteLibrarySelection",
       selected,
     );
   });
@@ -528,7 +528,7 @@ describe("Bun SQLite library selection", () => {
       ...safeProbe,
     };
     const f = fixture({ isMainThread: false });
-    f.environment.set("o.bunSqliteLibrarySelection", selected);
+    f.environment.set("aurotrone.bunSqliteLibrarySelection", selected);
     expect(f.ensure()).toEqual(selected);
     expect(f.probe).not.toHaveBeenCalled();
     expect(f.select).not.toHaveBeenCalled();

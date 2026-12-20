@@ -38,7 +38,7 @@ function setup(
   mode: string,
   opts: { entry?: URL; maxRssBytes?: number; unavailableRetryMs?: number } = {},
 ) {
-  markerDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-id-supervisor-"));
+  markerDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-id-supervisor-"));
   const statuses: TunnelSupervisorStatus[] = [];
   const log = { info: vi.fn(), warn: vi.fn() };
   const onReady = vi.fn();
@@ -172,7 +172,7 @@ describe("tunnel child supervisor", () => {
     supervisor.start();
     await vi.waitFor(() => expect(starts()).toBeGreaterThanOrEqual(2), { timeout: 5_000 });
     expect(log.warn).toHaveBeenCalledWith(
-      "o-id: tunnel child stopped answering health pings; killing it",
+      "aurotrone-id: tunnel child stopped answering health pings; killing it",
     );
   });
 

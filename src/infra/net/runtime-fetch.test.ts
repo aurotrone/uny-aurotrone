@@ -84,7 +84,7 @@ describe("fetchWithRuntimeDispatcher", () => {
     assert.instanceOf(blob, Blob);
     expect(blob.type).toBe("audio/ogg");
 
-    // nosemgrep: security.opengrep.ghsa-p536-vvpp-9mc8.o.web-fetch-or-media-unbounded-response-read
+    // nosemgrep: security.opengrep.ghsa-p536-vvpp-9mc8.aurotrone.web-fetch-or-media-unbounded-response-read
     expect(new Uint8Array(await blob.arrayBuffer())).toEqual(new Uint8Array([1, 2, 3]));
     const sentHeaders = new Headers(sentInit.headers);
     expect(sentHeaders.has("content-length")).toBe(false);

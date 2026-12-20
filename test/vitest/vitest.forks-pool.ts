@@ -11,7 +11,7 @@ import {
 } from "../../scripts/lib/node-diagnostic-report.mts";
 import { collectVitestForkOsDiagnostics } from "../../scripts/lib/vitest-fork-os-diagnostics.mts";
 
-const POOL_NAME = "o-forks";
+const POOL_NAME = "aurotrone-forks";
 const MAX_REPORT_CHARS = 64 * 1_024;
 const childProcesses = channel("child_process");
 
@@ -35,8 +35,8 @@ class DiagnosticForksPoolWorker extends ForksPoolWorker {
   override async start(): Promise<void> {
     if (shouldEnableNodeDiagnosticReports()) {
       try {
-        // o-temp-dir: allow pool-owned diagnostics outlive individual test hooks.
-        this.reportDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-vitest-report-"));
+        // aurotrone-temp-dir: allow pool-owned diagnostics outlive individual test hooks.
+        this.reportDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-vitest-report-"));
         this.execArgv = [
           ...this.execArgv,
           "--report-on-signal",

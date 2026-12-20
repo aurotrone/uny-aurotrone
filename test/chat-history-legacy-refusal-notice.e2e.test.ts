@@ -6,7 +6,7 @@ import { recordGatewaySessionRunFailure } from "../src/sessions/session-run-erro
 import { formatProviderRefusalText } from "../src/shared/assistant-error-format.js";
 import { readRunFailureNotice } from "../src/shared/run-failure-notice.js";
 import { connectProofClient } from "./helpers/gateway-integration-fixtures.js";
-import { createOTestInstance } from "./helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
 import { runQaGatewayFixture } from "./helpers/qa-gateway-cleanup.js";
 
 const SESSION_KEY = "agent:main:legacy-misalignment";
@@ -18,7 +18,7 @@ it(
   "keeps the legacy safety-precaution explanation in the chat-history notice",
   { timeout: 180_000 },
   async () => {
-    const instance = await createOTestInstance({ name: "legacy-refusal-notice" });
+    const instance = await createAurotroneTestInstance({ name: "legacy-refusal-notice" });
     let client: Awaited<ReturnType<typeof connectProofClient>> | undefined;
     await runQaGatewayFixture(
       async () => {

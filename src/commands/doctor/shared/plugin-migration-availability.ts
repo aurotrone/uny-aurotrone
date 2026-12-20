@@ -1,7 +1,7 @@
 import { cloneEnvWithPlatformSemantics } from "../../../config/config-env-vars.js";
 import { resolveDeferredPluginMigrationConfigPaths } from "../../../config/deferred-plugin-migration-config.js";
 import { resolveConfigWidePluginMetadataSnapshot } from "../../../config/io.plugin-metadata.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../../../config/types.plugins.js";
 import type { DeferredPluginMigration } from "../../../infra/deferred-plugin-migrations.js";
 import { isPathInside } from "../../../infra/path-guards.js";
@@ -27,8 +27,8 @@ import { createPluginCache, withPluginCache } from "../../../plugins/plugin-cach
 import { normalizePluginPolicyId } from "../../../plugins/plugin-policy-id.js";
 import {
   isArtifactPreservingStateRead,
-  withOStateDatabaseReadSnapshot,
-} from "../../../state/o-state-db-readonly.js";
+  withAurotroneStateDatabaseReadSnapshot,
+} from "../../../state/aurotrone-state-db-readonly.js";
 import { collectConfiguredRuntimeIds } from "./configured-runtime-plugin-installs.js";
 import {
   collectUpdateDeferredPluginIds,
@@ -56,7 +56,7 @@ export type PluginMigrationAvailability = PluginMigrationInspection & {
 };
 
 export async function inspectPluginMigrationAvailability(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   installRecords?: Record<string, PluginInstallRecord>;
   retainedPluginIds?: readonly string[];
@@ -271,7 +271,7 @@ export async function inspectPluginMigrationAvailability(params: {
       );
     });
   return artifactPreserving
-    ? withOStateDatabaseReadSnapshot(
+    ? withAurotroneStateDatabaseReadSnapshot(
         inspect,
         resolveInstalledPluginIndexStateDatabaseOptions({ env }),
       )

@@ -33,7 +33,7 @@ describe("configured repository disk activation", () => {
       const repository = (await f.repositories.get(f.repository.workspaceId))!;
       expect(active.state).toBe("active");
       expect(repository.diskAuthority).toBeUndefined();
-      expect(repository.checkpointRef).toMatch(/^refs\/o\/worker-results\//);
+      expect(repository.checkpointRef).toMatch(/^refs\/aurotrone\/worker-results\//);
       expect(repository.manifestHash).toBe(active.workspaceBaseManifestRef);
       expect(support.testState.store.get(active.environmentId)?.retention).toBeNull();
       expect(f.acquisition).toHaveLength(1);

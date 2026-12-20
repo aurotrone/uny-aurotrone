@@ -5,13 +5,13 @@ const { assertNativeGeneratedArtifactsIsolated, shouldRunNativeI18n, shouldStric
 
 const nativeSource = "apps/.i18n/native-source.json";
 const androidLookup =
-  "apps/android/app/src/main/java/ai/o/app/i18n/NativeStringResources.kt";
+  "apps/android/app/src/main/java/ai/aurotrone/app/i18n/NativeStringResources.kt";
 const canonicalArtifacts = [
   "apps/.i18n/native/sv.json",
   "apps/android/app/src/main/res/values-sv/strings.xml",
   "apps/android/wear/src/main/res/values-sv/strings.xml",
   "apps/ios/Resources/Localizable.xcstrings",
-  "apps/macos/Sources/O/Resources/Localizable.xcstrings",
+  "apps/macos/Sources/Aurotrone/Resources/Localizable.xcstrings",
 ];
 const sharedOwners = [
   "scripts/ci-changed-scope.mjs",
@@ -35,7 +35,7 @@ describe("native i18n changed scope", () => {
   it.each<[string[] | null, boolean]>([
     [["scripts/native-app-i18n.ts"], false],
     [["scripts/native-i18n-inventory.ts"], false],
-    [["apps/android/app/src/play/java/ai/o/app/PlayBilling.kt"], false],
+    [["apps/android/app/src/play/java/ai/aurotrone/app/PlayBilling.kt"], false],
     [["apps/android/app/src/thirdParty/res/values/accessibility_strings.xml"], false],
     [["apps/ios/Sources/RootTabs.swift", nativeSource], false],
     [null, true],

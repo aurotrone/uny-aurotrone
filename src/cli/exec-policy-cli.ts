@@ -27,7 +27,7 @@ import {
 } from "../infra/exec-approvals.js";
 import { defaultRuntime } from "../runtime.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import {
   buildExecPolicyToolAccess,
   formatExecPolicyCommandApprovals,
@@ -263,7 +263,7 @@ function applyLocalExecPolicy(policy: ExecPolicyResolved): Promise<ExecPolicySho
     target: "local exec policy and approvals",
     onForeignOwner: "refuse",
     runLocal: async ({ assertCurrent }) => {
-      const context = captureOStateWorkerContext();
+      const context = captureAurotroneStateWorkerContext();
       const configSnapshot = await readConfigFileSnapshot();
       assertCurrent();
       const nextConfig = structuredClone(configSnapshot.config ?? {});

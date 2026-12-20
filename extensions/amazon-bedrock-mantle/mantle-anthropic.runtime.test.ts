@@ -1,16 +1,16 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { SYSTEM_PROMPT_CACHE_BOUNDARY } from "@aurotrone/ai/internal/shared";
-import { stream, type Model, type SimpleStreamOptions } from "o/plugin-sdk/llm";
+import { stream, type Model, type SimpleStreamOptions } from "aurotrone/plugin-sdk/llm";
 import {
   notifyProviderStreamOpened,
   withProviderAcceptanceObserver,
-} from "o/plugin-sdk/provider-transport-runtime";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/provider-transport-runtime";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMantleAnthropicStreamFn } from "./mantle-anthropic.runtime.js";
 
 vi.mock("@anthropic-ai/sdk", { spy: true });
-vi.mock("o/plugin-sdk/llm", { spy: true });
+vi.mock("aurotrone/plugin-sdk/llm", { spy: true });
 afterEach(() => vi.resetAllMocks());
 
 function createTestModel(overrides: Partial<Model> = {}): Model {

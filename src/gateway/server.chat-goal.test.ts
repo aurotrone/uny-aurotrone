@@ -21,7 +21,7 @@ import {
   patchSessionEntryCore,
 } from "../config/sessions/session-accessor.js";
 import type { InternalSessionEntry, SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { waitForGatewayActiveWork } from "../infra/gateway-active-work.js";
 import { withPluginRuntimeGatewayContextResolver } from "../plugins/runtime/gateway-request-scope.js";
 import * as sessionLifecycle from "../sessions/session-controller.lifecycle.js";
@@ -114,7 +114,7 @@ beforeEach(async ({ task }) => {
   const empty = task.meta.goalSessionStore === "empty";
   sessionKey = "agent:main:main";
   storePath = path.join(
-    temporaryDirs.make(empty ? "o-fresh-goal-chat-" : "o-goal-chat-"),
+    temporaryDirs.make(empty ? "aurotrone-fresh-goal-chat-" : "aurotrone-goal-chat-"),
     "sessions.json",
   );
   testState.sessionStorePath = storePath;
@@ -369,8 +369,8 @@ describe("Goal chat admission and continuation", () => {
     scope,
     createStorePath() {
       storePath = path.join(
-        temporaryDirs.make("o-fresh-goal-chat-"),
-        "o-agent.sqlite",
+        temporaryDirs.make("aurotrone-fresh-goal-chat-"),
+        "aurotrone-agent.sqlite",
       );
       testState.sessionStorePath = storePath;
       return storePath;
@@ -758,7 +758,7 @@ describe("Goal chat admission and continuation", () => {
             .spyOn(runtimePlugins, "loadAgentRuntimePluginRegistryHandleAsync")
             .mockResolvedValue(getTestPluginRegistry()),
         );
-        const config: OConfig = structuredClone(getRuntimeConfig());
+        const config: AurotroneConfig = structuredClone(getRuntimeConfig());
         config.plugins ??= {};
         config.plugins.entries = { ...config.plugins.entries, codex: { enabled: true } };
         config.agents ??= {};

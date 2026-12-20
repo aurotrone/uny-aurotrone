@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import { resolveRuntimeConfigCacheKey } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { pruneMapToMaxSize } from "../infra/map-size.js";
 import { registerPluginMetadataProcessMemoLifecycleClear } from "../plugins/plugin-metadata-lifecycle.js";
 import {
@@ -20,7 +20,7 @@ type PreparedSettingsParams = {
   sessionId: string;
   cwd: string;
   agentDir: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   pluginMetadataSnapshot?: PluginMetadataSnapshot;
 };
 

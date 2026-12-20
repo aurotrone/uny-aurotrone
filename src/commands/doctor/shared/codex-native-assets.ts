@@ -4,7 +4,7 @@ import path from "node:path";
 import { isRecord as hasRecord } from "@aurotrone/normalization-core/record-coerce";
 import { normalizeOptionalLowercaseString as normalizeString } from "@aurotrone/normalization-core/string-coerce";
 import { collectConfiguredAgentHarnessRuntimes } from "../../../agents/harness-runtimes.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { canAccess, safeStat } from "../../../infra/path-existence.js";
 import { resolveEffectiveEnableState } from "../../../plugins/config-state.js";
 
@@ -71,7 +71,7 @@ async function discoverDirectoryAssets(
   return hits;
 }
 
-function isCodexPluginConfigured(cfg: OConfig): boolean {
+function isCodexPluginConfigured(cfg: AurotroneConfig): boolean {
   const plugins = cfg.plugins;
   const named =
     hasRecord(plugins?.entries?.codex) ||
@@ -88,7 +88,7 @@ function isCodexPluginConfigured(cfg: OConfig): boolean {
 }
 
 async function scanCodexNativeAssets(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
 }): Promise<CodexNativeAssetHit[]> {
   const env = params.env ?? process.env;
@@ -125,7 +125,7 @@ async function scanCodexNativeAssets(params: {
 }
 
 export async function collectCodexNativeAssetInfoNotes(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
 }): Promise<string[]> {
   const env = params.env ?? process.env;
@@ -153,7 +153,7 @@ export async function collectCodexNativeAssetInfoNotes(params: {
 }
 
 if (process.env.VITEST || process.env.NODE_ENV === "test") {
-  (globalThis as Record<PropertyKey, unknown>)[Symbol.for("o.codexNativeAssetsTestApi")] = {
+  (globalThis as Record<PropertyKey, unknown>)[Symbol.for("aurotrone.codexNativeAssetsTestApi")] = {
     scanCodexNativeAssets,
   };
 }

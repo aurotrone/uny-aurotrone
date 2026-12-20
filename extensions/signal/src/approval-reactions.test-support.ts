@@ -2,9 +2,9 @@ import { vi } from "vitest";
 
 const reactionStores = new Set<{ clearForTest(): void }>();
 
-vi.mock("o/plugin-sdk/approval-reaction-runtime", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/approval-reaction-runtime", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("o/plugin-sdk/approval-reaction-runtime")>();
+    await importOriginal<typeof import("aurotrone/plugin-sdk/approval-reaction-runtime")>();
   return {
     ...actual,
     createApprovalReactionTargetStore: <TTarget>(

@@ -15,7 +15,7 @@ describe("bundled plugin categories", () => {
       if (!entry.isDirectory()) {
         continue;
       }
-      const manifestPath = path.join(extensionsRoot, entry.name, "o.plugin.json");
+      const manifestPath = path.join(extensionsRoot, entry.name, "aurotrone.plugin.json");
       if (!fs.existsSync(manifestPath)) {
         continue;
       }

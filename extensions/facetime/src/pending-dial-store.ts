@@ -1,4 +1,4 @@
-import type { PluginStateKeyedStore } from "o/plugin-sdk/plugin-state-runtime";
+import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import type { PendingFaceTimeDial } from "./outbound-call.js";
 
 const PENDING_DIAL_KEY = "active";

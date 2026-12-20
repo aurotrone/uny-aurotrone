@@ -15,8 +15,8 @@ describe("normalizeBrowserEvaluateFunctionSource", () => {
     expect(normalizeBrowserEvaluateFunctionSource("document.title")).toBe(
       [
         "() => {",
-        "const __oEvaluateExpressionResult = (document.title);",
-        'return typeof __oEvaluateExpressionResult === "function" ? __oEvaluateExpressionResult() : __oEvaluateExpressionResult;',
+        "const __aurotroneEvaluateExpressionResult = (document.title);",
+        'return typeof __aurotroneEvaluateExpressionResult === "function" ? __aurotroneEvaluateExpressionResult() : __aurotroneEvaluateExpressionResult;',
         "}",
       ].join("\n"),
     );
@@ -26,16 +26,16 @@ describe("normalizeBrowserEvaluateFunctionSource", () => {
     expect(normalizeBrowserEvaluateFunctionSource("extractTitle")).toBe(
       [
         "() => {",
-        "const __oEvaluateExpressionResult = (extractTitle);",
-        'return typeof __oEvaluateExpressionResult === "function" ? __oEvaluateExpressionResult() : __oEvaluateExpressionResult;',
+        "const __aurotroneEvaluateExpressionResult = (extractTitle);",
+        'return typeof __aurotroneEvaluateExpressionResult === "function" ? __aurotroneEvaluateExpressionResult() : __aurotroneEvaluateExpressionResult;',
         "}",
       ].join("\n"),
     );
     expect(normalizeBrowserEvaluateFunctionSource("extractText", { argumentName: "el" })).toBe(
       [
         "(el) => {",
-        "const __oEvaluateExpressionResult = (extractText);",
-        'return typeof __oEvaluateExpressionResult === "function" ? __oEvaluateExpressionResult(el) : __oEvaluateExpressionResult;',
+        "const __aurotroneEvaluateExpressionResult = (extractText);",
+        'return typeof __aurotroneEvaluateExpressionResult === "function" ? __aurotroneEvaluateExpressionResult(el) : __aurotroneEvaluateExpressionResult;',
         "}",
       ].join("\n"),
     );

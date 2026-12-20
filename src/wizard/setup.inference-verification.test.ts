@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { resolveRunWorkspaceDir } from "../agents/workspace-run.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { SetupInferenceConfigTarget } from "../system-agent/setup-inference-transition.js";
 import { verifySetupInferenceConfig } from "../system-agent/setup-inference-turn.js";
 import { authCandidate, createEmptyWizardPrompter } from "./setup.credentials.test-support.js";
@@ -29,9 +29,9 @@ type VerificationOptions = Partial<
   Omit<VerificationParams, "config" | "configTarget" | "runtime" | "prompter">
 >;
 
-function verificationFixture(config: OConfig, options: VerificationOptions = {}) {
+function verificationFixture(config: AurotroneConfig, options: VerificationOptions = {}) {
   const prompter = createEmptyWizardPrompter();
-  const writeConfig = vi.fn(async (next: OConfig) => next);
+  const writeConfig = vi.fn(async (next: AurotroneConfig) => next);
   let current = structuredClone(config);
   const target: SetupInferenceConfigTarget = {
     write: async (next, writeOptions) => {
@@ -70,7 +70,7 @@ function expectNotCalled(...functions: ReturnType<typeof vi.fn>[]) {
   }
 }
 
-const managedConfig: OConfig = {
+const managedConfig: AurotroneConfig = {
   agents: { defaults: { model: "local-fixture/model" } },
   models: {
     providers: {
@@ -94,8 +94,8 @@ describe("offerLiveModelVerification", () => {
     "keeps explicit owner %s runtime-only during verification",
     async (owner) => {
       const harness = owner ? "codex" : undefined;
-      const root = await fs.realpath(tempRoots.make("o-staged-verification-"));
-      const config: OConfig = {
+      const root = await fs.realpath(tempRoots.make("aurotrone-staged-verification-"));
+      const config: AurotroneConfig = {
         agents: {
           ownership: "explicit",
           entries: owner ? { [owner]: {} } : {},
@@ -186,7 +186,7 @@ describe("offerLiveModelVerification", () => {
   });
 
   it("reports when a repair candidate persisted its verified config", async () => {
-    const repairedConfig: OConfig = {
+    const repairedConfig: AurotroneConfig = {
       agents: { entries: { main: {} } },
       models: {
         providers: {

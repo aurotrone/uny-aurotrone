@@ -16,10 +16,10 @@ import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.j
 import {
   compactLegacyDeliveryQueueFailures,
   hasLegacyDeliveryQueueFailureCompactionWork,
-} from "./o-state-db-delivery-queue-backfill.js";
-import * as operatorApprovalMigration from "./o-state-db-operator-approval-migration.js";
-import { ensureColumn, tableExists, tableHasColumn } from "./o-state-db-schema-helpers.js";
-import type { DB as OStateKyselyDatabase } from "./o-state-db.generated.js";
+} from "./aurotrone-state-db-delivery-queue-backfill.js";
+import * as operatorApprovalMigration from "./aurotrone-state-db-operator-approval-migration.js";
+import { ensureColumn, tableExists, tableHasColumn } from "./aurotrone-state-db-schema-helpers.js";
+import type { DB as AurotroneStateKyselyDatabase } from "./aurotrone-state-db.generated.js";
 
 const OPERATOR_APPROVAL_RESOLUTION_REF_INDEX = "idx_operator_approvals_resolution_ref";
 
@@ -287,7 +287,7 @@ export function backfillAcpReplayEstimatedBytes(db: DatabaseSync, columnsAdded =
   }
   const completionKey = ACP_REPLAY_ACCOUNTING_COMPLETION_KEY;
   const completionDb = tableExists(db, "config_machine_state")
-    ? getNodeSqliteKysely<Pick<OStateKyselyDatabase, "config_machine_state">>(db)
+    ? getNodeSqliteKysely<Pick<AurotroneStateKyselyDatabase, "config_machine_state">>(db)
     : undefined;
   if (
     !columnsAdded &&
@@ -304,7 +304,7 @@ export function backfillAcpReplayEstimatedBytes(db: DatabaseSync, columnsAdded =
   }
   const replayDb =
     getNodeSqliteKysely<
-      Pick<OStateKyselyDatabase, "acp_replay_events" | "acp_replay_sessions">
+      Pick<AurotroneStateKyselyDatabase, "acp_replay_events" | "acp_replay_sessions">
     >(db);
   const updateEvent = db.prepare(
     "UPDATE acp_replay_events SET estimated_bytes = ? WHERE session_id = ? AND seq = ?",

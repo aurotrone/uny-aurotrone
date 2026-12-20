@@ -1,5 +1,5 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { MemoryEmbeddingProviderAdapter } from "o/plugin-sdk/memory-core-host-engine-embeddings";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { MemoryEmbeddingProviderAdapter } from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
 import { expect, it, vi } from "vitest";
 import { prepareMemoryManagerReload, type MemoryManagerLifecycle } from "./lifecycle.js";
 import { MemoryManagerRegistry } from "./manager-registry.js";

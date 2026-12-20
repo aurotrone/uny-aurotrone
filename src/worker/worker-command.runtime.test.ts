@@ -27,7 +27,7 @@ import { createWorkerRuntimeEnvironment, runWorkerDescriptor } from "./worker.ru
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const completed = { status: "completed" as const, transcriptLeafId: null, transcriptNextSeq: 1 };
-const stateDir = "/tmp/o-managed-worker-state";
+const stateDir = "/tmp/aurotrone-managed-worker-state";
 
 const managedRuntime = vi.hoisted(() => ({
   backgroundCount: 0,
@@ -53,7 +53,7 @@ vi.mock("./worker.runtime.js", () => ({
 
 const descriptor = {
   version: 4,
-  connectionEndpoint: { kind: "unix", socketPath: "/tmp/o-worker/gateway.sock" },
+  connectionEndpoint: { kind: "unix", socketPath: "/tmp/aurotrone-worker/gateway.sock" },
   admission: {
     environmentId: "environment-1",
     credential: ["worker", "fixture", "value"].join("-"),
@@ -62,7 +62,7 @@ const descriptor = {
     rpcSetVersion: WORKER_RPC_SET_VERSION,
     handshake: {
       bundleHash: "a".repeat(64),
-      oVersion: "2026.7.12",
+      aurotroneVersion: "2026.7.12",
       protocolFeatures: [...WORKER_PROTOCOL_FEATURES],
     },
   },
@@ -74,7 +74,7 @@ const descriptor = {
     turnId: "turn-1",
     prompt: "Inspect the workspace.",
     suppressPromptTranscript: false,
-    workspaceDir: "/tmp/o-worker/workspace",
+    workspaceDir: "/tmp/aurotrone-worker/workspace",
     modelRef: { provider: "provider-1", model: "model-1" },
     inferenceOptions: { reasoning: "medium", maxTokens: 512 },
     initialMessages: [
@@ -285,9 +285,9 @@ describe("worker command lifetime gate", () => {
     [
       "inherited type",
       () =>
-        Object.assign(Object.create({ type: "o-worker-start-v1" }), { unexpected: true }),
+        Object.assign(Object.create({ type: "aurotrone-worker-start-v1" }), { unexpected: true }),
     ],
-    ["duplicate descriptor", () => ({ type: "o-worker-start-v1", lineageFds: [3, 3] })],
+    ["duplicate descriptor", () => ({ type: "aurotrone-worker-start-v1", lineageFds: [3, 3] })],
   ] as const)("rejects an internal worker IPC start with %s", async (_label, makeInvalidStart) => {
     const { restore } = processHarness({
       connected: true,
@@ -429,7 +429,7 @@ describe("worker command lifetime gate", () => {
         token: "synthetic-turn-token",
         login: "worker-fixture",
         branch: "session-fixture",
-        gitAuthor: { name: "Fixture", email: "fixture@o.invalid" },
+        gitAuthor: { name: "Fixture", email: "fixture@aurotrone.invalid" },
       };
       const joining = barrier();
       const disposing = barrier();
@@ -695,7 +695,7 @@ describe("worker command lifetime gate", () => {
     async (mode) => {
       const harness = managedHarness();
       const prefix = "wss://worker.invalid/";
-      const suffix = "/__o__/worker";
+      const suffix = "/__aurotrone__/worker";
       harness.launch.connectionEndpoint = {
         kind: "websocket",
         url: prefix + "\0".repeat(4_096 - prefix.length - suffix.length) + suffix,

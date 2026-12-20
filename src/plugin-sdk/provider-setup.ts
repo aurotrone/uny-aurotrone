@@ -1,5 +1,5 @@
 export type {
-  OPluginApi,
+  AurotronePluginApi,
   ProviderAuthContext,
   ProviderAuthMethodNonInteractiveContext,
   ProviderAuthResult,

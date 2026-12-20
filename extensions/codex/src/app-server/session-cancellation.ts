@@ -1,4 +1,4 @@
-import type { AgentHarness } from "o/plugin-sdk/agent-harness-runtime";
+import type { AgentHarness } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import { cancelRetainedCodexNativeThreadCommands } from "./native-process-authority.js";
 import type { NativeDescendantCancellationResult } from "./native-subagent-monitor-types.js";
 import { codexNativeSubagentMonitorRuntime } from "./native-subagent-monitor.js";

@@ -1,13 +1,13 @@
 import { expect, it, vi } from "vitest";
 import { DiscordAudioWorker } from "./audio-worker.js";
 
-vi.mock("o/plugin-sdk/realtime-voice", () => {
+vi.mock("aurotrone/plugin-sdk/realtime-voice", () => {
   throw new Error("The Discord media worker must not load the voice session and agent runtime");
 });
-vi.mock("o/plugin-sdk/media-runtime", () => {
+vi.mock("aurotrone/plugin-sdk/media-runtime", () => {
   throw new Error("The Discord media worker must not load the broad media runtime");
 });
-vi.mock("o/plugin-sdk/ssrf-runtime", () => {
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => {
   throw new Error("The Discord media worker must not load network policy for error formatting");
 });
 

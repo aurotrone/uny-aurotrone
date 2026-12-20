@@ -16,7 +16,7 @@ Session permission modes set one session's filesystem boundary and exec escalati
 | `workspace` | **Auto-review**  | Reads and writes under `sessionRoot`                      | LLM review: allow, deny, or ask a human |
 | `full`      | **Full access**  | Unrestricted filesystem access                            | None                                    |
 
-These tool-visibility and exec rules describe O-managed tools. Native harnesses can retain their own tool surface under their permission controls; see [Codex runtime policy](/plugins/codex-harness/runtime-behavior). Plugin tools that run their own commands, such as [Lobster](/tools/lobster#safety), are not covered by the exec rules; leave them out of an agent's tool allowlist when it must not run commands.
+These tool-visibility and exec rules describe Aurotrone-managed tools. Native harnesses can retain their own tool surface under their permission controls; see [Codex runtime policy](/plugins/codex-harness/runtime-behavior). Plugin tools that run their own commands, such as [Lobster](/tools/lobster#safety), are not covered by the exec rules; leave them out of an agent's tool allowlist when it must not run commands.
 
 Whoever runs a tool enforces the mode for it. The Gateway runs Aurotrone's own tools, so it applies the session's boundary to them on every runtime, including Aurotrone tools a CLI backend such as `claude-cli` calls through the Gateway. A runtime enforces the mode for its own native tools when it has a real sandbox for them (Codex maps the mode onto its sandbox and approval policy). Harnesses that run on the Gateway host with their own tools, such as Muse and ACP agents, need **Full access**. A CLI backend's own native tools follow that CLI's permission controls, not the session mode: for example Gemini CLI's file tools, or Claude's own tools in a Claude CLI chat placed on a node.
 
@@ -100,7 +100,7 @@ runs require exact approval for each persistent delegated change. Select
 Aurotrone Full Access or use the existing standing delegation setting below to
 avoid those repeated approvals. An allow-once decision authorizes only the exact
 proposal; it does not implicitly save a permission mode or standing grant. If the
-proposal explicitly changes `tools.o.autoApproveChanges` or a per-agent
+proposal explicitly changes `tools.aurotrone.autoApproveChanges` or a per-agent
 override, approving it saves that standing policy for future permitted changes.
 
 Configuration approvals show the same proposed operation in the Control UI,
@@ -123,8 +123,8 @@ Retry by submitting the complete updated list through the same delegated flow.
 Likewise, submit a complete SecretRef instead of changing its identity fields
 individually. The configuration writer continues to validate proposed values.
 
-Use [`tools.o.autoApproveChanges`](/gateway/config-tools/built-in-tools#tools.aurotrone)
-globally or at `agents.entries.<agentId>.tools.o.autoApproveChanges` to
+Use [`tools.aurotrone.autoApproveChanges`](/gateway/config-tools/built-in-tools#tools.aurotrone)
+globally or at `agents.entries.<agentId>.tools.aurotrone.autoApproveChanges` to
 control this standing authorization. The per-agent value overrides the global
 default; omitted values inherit. `false` requires human approval unless the
 operator has selected Full access for this session. `true` grants delegated
@@ -182,7 +182,7 @@ delegation authority immediately before each persistent effect, so revoking the
 grant also stops automatic changes still being prepared. It also checks that the
 requesting run and verified inference route remain valid. Interactive setup wizards and agent
 handoffs still need a direct operator session. See
-[Aurotrone operations and approval](/cli/o#operations-and-approval).
+[Aurotrone operations and approval](/cli/aurotrone#operations-and-approval).
 
 ## Change permissions during a task
 

@@ -21,7 +21,7 @@ type CatalogExpiryCapture = {
 };
 
 const capture = resolveGlobalSingleton(
-  Symbol.for("o.providerCatalogExpiryCapture"),
+  Symbol.for("aurotrone.providerCatalogExpiryCapture"),
   () => new AsyncLocalStorage<CatalogExpiryCapture>(),
 );
 

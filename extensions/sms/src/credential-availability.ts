@@ -1,5 +1,5 @@
-import { assertSecretOwnerAvailable } from "o/plugin-sdk/channel-secret-owner-runtime";
-import { getRuntimeConfigSnapshot } from "o/plugin-sdk/runtime-config-snapshot";
+import { assertSecretOwnerAvailable } from "aurotrone/plugin-sdk/channel-secret-owner-runtime";
+import { getRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import { resolveSmsAccount } from "./accounts.js";
 import type { ResolvedSmsAccount } from "./types.js";
 

@@ -15,9 +15,9 @@ import { sqliteWorkerOwnerProbe } from "../../infra/sqlite-worker-owner-probe.te
 import { createDeferredCore } from "../../shared/deferred.js";
 import { runInDetachedAsyncContext } from "../../shared/detached-async-context.js";
 import { IncognitoSessionMissingError } from "../../state/incognito-session-error.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
-import { openOAgentSqliteWorkerStoreV2 } from "../../state/o-agent-worker-store.js";
-import { runOAgentWriteAdmission } from "../../state/o-agent-write-admission.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { openAurotroneAgentSqliteWorkerStoreV2 } from "../../state/aurotrone-agent-worker-store.js";
+import { runAurotroneAgentWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import { assertCompactionPathAlias } from "./compaction-pathalias.test-support.js";
@@ -44,7 +44,7 @@ import type { SessionMetadataWorkerOperations } from "./session-manager-write-co
 import { withOwnedSessionTranscriptWrites } from "./transcript-write-context.js";
 import type { SessionEntry } from "./types.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-compaction-boundary-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-compaction-boundary-");
 
 function sessionScope(key: string, sessionId = "session", withEnv = true) {
   const dir = sessionDirs.make();
@@ -145,7 +145,7 @@ it.each([false, true])(
       onTestFinished(() => {
         memorySessionActorOwners.closeDatabase({
           agentId: scope.agentId,
-          path: resolveIncognitoOAgentSqlitePath(scope),
+          path: resolveIncognitoAurotroneAgentSqlitePath(scope),
         });
       });
     }
@@ -258,7 +258,7 @@ it("recovers both transcript and accounting after a worker crash before compacti
   const { manager, keptId } = await seedCompaction(scope);
   const initialEntries = manager.getEntries();
   const before = loadTranscriptEventsSync(scope);
-  const worker = await openOAgentSqliteWorkerStoreV2<SessionMetadataWorkerOperations>(
+  const worker = await openAurotroneAgentSqliteWorkerStoreV2<SessionMetadataWorkerOperations>(
     toDatabaseOptions(resolveSqliteTranscriptScope(scope)),
     { version: 2, assertCurrent() {} },
     {
@@ -344,7 +344,7 @@ it.each(["ambient", "explicit"] as const)(
     const before = loadTranscriptEventsSync(scope);
     const entered = createDeferredCore();
     const release = createDeferredCore();
-    const held = runOAgentWriteAdmission(
+    const held = runAurotroneAgentWriteAdmission(
       toDatabaseOptions(resolveSqliteTranscriptScope(scope)),
       async () => {
         entered.resolve();
@@ -436,7 +436,7 @@ it("resolves after the boundary and accounting commit for incognito sessions", a
     compactionCount: 1,
     transcriptByteCompactionLatch: latch,
   });
-  const owner = { agentId: scope.agentId, path: resolveIncognitoOAgentSqlitePath(scope) };
+  const owner = { agentId: scope.agentId, path: resolveIncognitoAurotroneAgentSqlitePath(scope) };
   memorySessionActorOwners.closeDatabase(owner);
   const sql = observeMainThreadSql();
   try {

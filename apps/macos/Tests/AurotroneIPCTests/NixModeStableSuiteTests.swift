@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 @testable import Aurotrone
-@testable import OKit
+@testable import AurotroneKit
 
 @Suite(.serialized)
 struct NixModeStableSuiteTests {
@@ -11,13 +11,13 @@ struct NixModeStableSuiteTests {
 
     @Test func `selects the stable suite for renamed app bundles`() {
         #expect(ProcessInfo.resolveStableNixSuiteName(
-            bundleIdentifier: "ai.o.mac.renamed",
+            bundleIdentifier: "ai.aurotrone.mac.renamed",
             isAppBundle: true) == launchdLabel)
     }
 
     @Test func `does not select a stable suite outside app bundles`() {
         #expect(ProcessInfo.resolveStableNixSuiteName(
-            bundleIdentifier: "ai.o.mac.renamed",
+            bundleIdentifier: "ai.aurotrone.mac.renamed",
             isAppBundle: false) == nil)
     }
 
@@ -28,7 +28,7 @@ struct NixModeStableSuiteTests {
         let stableName = "NixModeStableSuiteTests.stable.\(UUID().uuidString)"
         let stable = try #require(UserDefaults(suiteName: stableName))
         defer { stable.removePersistentDomain(forName: stableName) }
-        let key = "o.nixMode"
+        let key = "aurotrone.nixMode"
         struct Scenario {
             let environment: String?
             let standard: Bool
@@ -73,34 +73,34 @@ struct NixModeStableSuiteTests {
     }
 
     @Test func `detects SwiftPM and XCTest runners`() {
-        #expect(OProcessInfo.resolveIsRunningTests(
+        #expect(AurotroneProcessInfo.resolveIsRunningTests(
             environment: [:],
             processName: "swiftpm-testing-helper",
             arguments: [],
             bundleURLs: []))
-        #expect(OProcessInfo.resolveIsRunningTests(
+        #expect(AurotroneProcessInfo.resolveIsRunningTests(
             environment: [:],
             processName: "swiftpm-xctest-helper",
             arguments: [],
             bundleURLs: []))
         for helper in ["swiftpm-testing-helper", "swiftpm-xctest-helper"] {
-            #expect(OProcessInfo.resolveIsRunningTests(
+            #expect(AurotroneProcessInfo.resolveIsRunningTests(
                 environment: [:],
-                processName: "OTests",
+                processName: "AurotroneTests",
                 arguments: ["/Library/Developer/Toolchains/usr/libexec/swift/pm/\(helper)"],
                 bundleURLs: []))
         }
-        #expect(OProcessInfo.resolveIsRunningTests(
+        #expect(AurotroneProcessInfo.resolveIsRunningTests(
             environment: ["XCTestSessionIdentifier": "session"],
-            processName: "OTests",
+            processName: "AurotroneTests",
             arguments: [],
             bundleURLs: []))
-        #expect(OProcessInfo.resolveIsRunningTests(
+        #expect(AurotroneProcessInfo.resolveIsRunningTests(
             environment: [:],
-            processName: "OTests",
+            processName: "AurotroneTests",
             arguments: [],
-            bundleURLs: [URL(fileURLWithPath: "/tmp/OTests.xctest")]))
-        #expect(!OProcessInfo.resolveIsRunningTests(
+            bundleURLs: [URL(fileURLWithPath: "/tmp/AurotroneTests.xctest")]))
+        #expect(!AurotroneProcessInfo.resolveIsRunningTests(
             environment: [:],
             processName: "Aurotrone",
             arguments: [],

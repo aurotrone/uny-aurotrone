@@ -27,9 +27,9 @@ Runtime behavior:
 - `realtime.provider` is optional. If unset, Voice Call selects the first configured realtime voice provider in provider priority order. Providers named in `realtime.providers` are discovered even when another provider is already active; plugin disablement and allow/deny rules still apply.
 - Bundled realtime voice providers: Google Gemini Live (`google`) and OpenAI (`openai`), registered by their provider plugins.
 - Provider-owned raw config lives under `realtime.providers.<providerId>`.
-- On models that support function tools, Voice Call exposes the built-in `o_end_call` realtime tool. It takes no arguments or call ID; the active voice bridge binds it to the current call.
-- Voice Call exposes the shared `o_agent_consult` realtime tool by default. GPT-Live uses native delegation to the same call-owned agent consult instead. The realtime model can delegate when the caller asks for deeper reasoning, current information, or normal Aurotrone tools.
-- `realtime.consultPolicy` optionally adds guidance for when the realtime model should call `o_agent_consult`.
+- On models that support function tools, Voice Call exposes the built-in `aurotrone_end_call` realtime tool. It takes no arguments or call ID; the active voice bridge binds it to the current call.
+- Voice Call exposes the shared `aurotrone_agent_consult` realtime tool by default. GPT-Live uses native delegation to the same call-owned agent consult instead. The realtime model can delegate when the caller asks for deeper reasoning, current information, or normal Aurotrone tools.
+- `realtime.consultPolicy` optionally adds guidance for when the realtime model should call `aurotrone_agent_consult`.
 - `realtime.idleHangupMs` ends an active call after neither side has produced speech for the configured positive number of milliseconds. Qualifying calls first ask whether the caller is still there, and ask again at each later silence after the caller has answered. An outbound call with no recognized caller speech still ends at the first timeout. The timer pauses while an agent consult is running. When unset, outbound calls use 30 seconds and inbound calls have no speech-idle timeout. See [Hangup detection](/plugins/voice-call/realtime-and-streaming#hangup-detection).
 - On hosts with the shared context resolver, Voice Call always tells the realtime model that it speaks for an Aurotrone agent that may have other sessions and work. `realtime.agentContext.enabled` is default-off and controls the additional configured identity and profile-file context. Supported older hosts retain the [legacy context behavior](/plugins/voice-call/realtime-and-streaming#agent-voice-context).
 - `realtime.fastContext.enabled` is default-off. When enabled, Voice Call first searches indexed memory/session context for the consult question and returns authorized snippets to the realtime model within `realtime.fastContext.timeoutMs` before falling back to the full consult agent only if `realtime.fastContext.fallbackToConsult` is true. The active memory plugin authorizes session-transcript hits; plugins without that capability cannot return session hits while ordinary memory hits remain available.
@@ -248,7 +248,7 @@ If the realtime provider ends its session first, Aurotrone also ends the carrier
 call, including when the provider reports a normal close. This prevents a silent
 phone connection from remaining open after its voice session has finished.
 
-Models supporting function tools can also call `o_end_call` when the caller asks to
+Models supporting function tools can also call `aurotrone_end_call` when the caller asks to
 hang up. The model must speak any final words before calling the tool: a
 successful call ends the current provider session and phone connection
 immediately, so no later reply is spoken. If the carrier cannot end the call,
@@ -258,7 +258,7 @@ the caller. Configured `realtime.tools` cannot replace this built-in by name.
 For inbound Twilio numbers, also configure a Status Callback using `POST` to
 your public webhook URL with `?type=status` appended, for example
 `https://voice.example.com/voice/webhook?type=status`. Include the `completed`
-call event. O-created outbound calls configure their callback
+call event. Aurotrone-created outbound calls configure their callback
 automatically. The callback provides the fastest teardown signal, while stream
 close and the inactivity backstop remain independent of it.
 
@@ -316,7 +316,7 @@ realtime consult.
 `realtime.consultThinkingLevel` overrides its thinking level only when set.
 
 `realtime.toolPolicy` controls only the consult run. It never disables
-`o_end_call` on models that support function tools:
+`aurotrone_end_call` on models that support function tools:
 
 | Policy           | Behavior                                                                                                                                                            |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -356,7 +356,7 @@ remain errors; ending the phone session suppresses pending consult results.
 On hosts with the shared context resolver, every realtime session includes an agent-context paragraph explaining that the
 voice model speaks for an Aurotrone agent with multiple sessions. It directs
 questions about other sessions, running work, progress, or priorities to
-O. This paragraph stays present when `realtime.agentContext.enabled`
+Aurotrone. This paragraph stays present when `realtime.agentContext.enabled`
 is `false`.
 
 Enable `realtime.agentContext` to add the configured agent's identity and
@@ -378,7 +378,7 @@ paragraph is unavailable on this path. This compatibility path will retire when
 the supported host floor includes the shared context resolver.
 
 Context is added when the realtime session is created, so it does not add per-turn latency.
-Calls to `o_agent_consult` still run the full Aurotrone agent and should
+Calls to `aurotrone_agent_consult` still run the full Aurotrone agent and should
 be used for tool work, current information, memory lookups, or workspace state.
 
 ```json5
@@ -431,7 +431,7 @@ be used for tool work, current information, memory lookups, or workspace state.
               realtime: {
                 enabled: true,
                 provider: "google",
-                instructions: "Speak briefly. Call o_agent_consult before using deeper tools.",
+                instructions: "Speak briefly. Call aurotrone_agent_consult before using deeper tools.",
                 toolPolicy: "safe-read-only",
                 consultPolicy: "substantive",
                 consultThinkingLevel: "low",

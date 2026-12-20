@@ -39,7 +39,7 @@ async function pickerFixture(context: TestContext, env: NodeJS.ProcessEnv = {}) 
 }
 
 it("restores the editor before the model update finishes", async (context) => {
-  const directory = await mkdtemp(path.join(tmpdir(), "o-picker-selection-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "aurotrone-picker-selection-"));
   const releasePath = path.join(directory, "release-patch");
   context.onTestFinished(() => rm(directory, { recursive: true, force: true }));
   const fixture = await pickerFixture(context, {

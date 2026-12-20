@@ -237,7 +237,7 @@ process.send("parked");`;
       }
       if (launchd) {
         f.setPlatform("darwin");
-        process.env.AUROTRONE_LAUNCHD_LABEL = "ai.o.gateway";
+        process.env.AUROTRONE_LAUNCHD_LABEL = "ai.aurotrone.gateway";
       } else {
         process.env.AUROTRONE_SUPERVISOR_MODE = "external";
       }

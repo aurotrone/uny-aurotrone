@@ -5,7 +5,7 @@ const extension = import.meta.url.endsWith(".ts") ? "ts" : "js";
 const mock = (module: string, exports: Record<string, unknown>) =>
   mockNativeModuleExports(new URL(`${module}.${extension}`, import.meta.url), exports);
 const count = 150_000;
-const storePath = "/mock/agents/main/agent/o-agent.sqlite";
+const storePath = "/mock/agents/main/agent/aurotrone-agent.sqlite";
 const unexpected = () => {
   throw new Error("unexpected non-preview dependency");
 };

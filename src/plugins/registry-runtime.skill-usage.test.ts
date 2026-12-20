@@ -7,7 +7,7 @@ import { canonicalizePath } from "../agents/utils/paths.js";
 import { waitForDiagnosticEventsDrained } from "../infra/diagnostic-events.js";
 import { consumeRunSkillUsage } from "../skills/runtime/run-usage.js";
 import { registerSkillUsageTracking } from "../skills/runtime/skill-usage.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { expectCollected } from "../test-utils/retention.js";
 import { createOwnershipRecord } from "./registry-ownership.test-support.js";
 import { createRuntimeTestRegistry } from "./registry-runtime.test-helpers.js";
@@ -15,7 +15,7 @@ import { disposePluginRegistryInstances } from "./runtime.js";
 import { createPluginRuntime } from "./runtime/index.js";
 
 it("records skill use for the executing plugin tool call and reads it back by path", async () => {
-  const state = await createOTestState({ layout: "state-only" });
+  const state = await createAurotroneTestState({ layout: "state-only" });
   onTestFinished(() => state.cleanup());
   const builder = createRuntimeTestRegistry(createPluginRuntime());
   onTestFinished(async () => void (await disposePluginRegistryInstances(builder.registry)));

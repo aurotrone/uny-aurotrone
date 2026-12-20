@@ -23,14 +23,14 @@ import type {
   SessionUpstreamJsonValue,
   SessionUpstreamKind,
 } from "../plugins/session-catalog-upstream.types.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
 import type { WorkerOperationHandlers } from "../state/worker-operation-registry.js";
 import {
   sessionUpstreamPresenceKey,
   sessionUpstreamPresencePublication,
 } from "./session-upstream-links-publication.js";
 
-type SessionUpstreamLinkRow = Selectable<OStateKyselyDatabase["session_upstream_links"]>;
+type SessionUpstreamLinkRow = Selectable<AurotroneStateKyselyDatabase["session_upstream_links"]>;
 
 export type SessionUpstreamLink = {
   sessionKey: string;
@@ -93,7 +93,7 @@ export function listWatchedSessionUpstreamLinksInDatabase(
   const rows = executeSqliteQuerySync(
     db,
     getNodeSqliteKysely<
-      Pick<OStateKyselyDatabase, "session_upstream_links" | "session_watch_cursors">
+      Pick<AurotroneStateKyselyDatabase, "session_upstream_links" | "session_watch_cursors">
     >(db)
       .selectFrom("session_upstream_links as links")
       .selectAll("links")
@@ -122,7 +122,7 @@ export type SessionUpstreamLinkInput = Omit<
 >;
 
 function getSessionUpstreamKysely(db: EngineConnection) {
-  return getNodeSqliteKysely<Pick<OStateKyselyDatabase, "session_upstream_links">>(db);
+  return getNodeSqliteKysely<Pick<AurotroneStateKyselyDatabase, "session_upstream_links">>(db);
 }
 
 const upstreamLinkQuery = createSqliteQueryCache((db: EngineConnection) => {

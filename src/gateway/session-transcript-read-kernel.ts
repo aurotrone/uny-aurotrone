@@ -139,7 +139,7 @@ function readRecentSqliteMessageRecords(
 
 function filterSessionMessagesMatchingId(messages: unknown[], messageId: string): unknown[] {
   return messages.filter(
-    (message) => asOptionalRecord(asOptionalRecord(message)?.["__o"])?.id === messageId,
+    (message) => asOptionalRecord(asOptionalRecord(message)?.["__aurotrone"])?.id === messageId,
   );
 }
 

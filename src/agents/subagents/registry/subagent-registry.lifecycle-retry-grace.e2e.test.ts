@@ -1,6 +1,6 @@
 import { expectDefined } from "@aurotrone/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { getRuntimeConfig, type OConfig } from "../../../config/config.js";
+import { getRuntimeConfig, type AurotroneConfig } from "../../../config/config.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../../../config/io.js";
 import { replaceSessionEntry } from "../../../config/sessions/session-accessor.js";
 import { callGateway } from "../../../gateway/call.js";
@@ -8,9 +8,9 @@ import { onAgentEvent } from "../../../infra/agent-events.js";
 import { captureSessionTarget } from "../../../sessions/session-controller.target.js";
 import { matchesTranscriptEvent } from "../../../sessions/transcript-visible-record.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../../test-utils/aurotrone-test-state.js";
 import "../spawn/subagent-spawn-model.mocks.shared.js";
 import { loadAgentRuntimePluginRegistryHandle } from "../../runtime-plugins.js";
 import { createSessionsYieldTool } from "../../tools/sessions-yield-tool.js";
@@ -124,10 +124,10 @@ vi.mock("../spawn/subagent-depth.js", () => ({
   getSubagentDepthFromSessionStoreInWorker: async () => 0,
 }));
 
-let testState: OTestState;
+let testState: AurotroneTestState;
 
 beforeEach(async () => {
-  testState = await createOTestState({ scenario: "minimal", applyEnv: true });
+  testState = await createAurotroneTestState({ scenario: "minimal", applyEnv: true });
   sessionStorePath = testState.statePath("agents", "main", "sessions", "sessions.json");
   vi.stubEnv("AUROTRONE_TEST_FAST", "1");
   callGatewayMock.mockClear();
@@ -137,7 +137,7 @@ beforeEach(async () => {
     lifecycleHandler = handler;
     return noop;
   });
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: { defaults: { subagents: { archiveAfterMinutes: 0 } } },
     session: { mainKey: "main", scope: "per-sender" },
   };
@@ -294,7 +294,7 @@ const markYielded = (requesterTurnRunId: string) =>
 const firstOutcome = () => getAgentCalls()[0]?.params?.internalEvents?.[0];
 
 function setAssistantOutput(sessionKey: string, text: string, runId: string) {
-  const message = { role: "assistant", content: text, stopReason: "stop", __o: { runId } };
+  const message = { role: "assistant", content: text, stopReason: "stop", __aurotrone: { runId } };
   chatHistoryBySessionKey.set(sessionKey, [message]);
   const events = transcriptEventsBySessionKey.get(sessionKey) ?? [];
   events.push({ type: "message", message });

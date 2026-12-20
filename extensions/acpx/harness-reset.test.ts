@@ -1,10 +1,10 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { AgentHarnessV2 } from "o/plugin-sdk/agent-harness-runtime";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeMock } from "o/plugin-sdk/plugin-test-runtime";
-import { resolveStateDir } from "o/plugin-sdk/state-paths";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import type { AgentHarnessV2 } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { resolveStateDir } from "aurotrone/plugin-sdk/state-paths";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import plugin from "./index.js";
 import { createEmptyAcpxKeyedStore } from "./src/empty-keyed-store.test-support.js";

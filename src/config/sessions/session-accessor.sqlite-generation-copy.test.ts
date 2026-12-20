@@ -3,10 +3,10 @@ import { assert, expect, it, vi } from "vitest";
 import * as durability from "../../infra/directory-durability.js";
 import { executeSqliteQuerySync } from "../../infra/kysely-sync.js";
 import {
-  openOAgentDatabase,
-  runOAgentWriteTransaction as write,
-} from "../../state/o-agent-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction as write,
+} from "../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { readTrajectoryLogSource } from "../../trajectory/runtime-log-source.worker.js";
 import {
   publishTrajectoryLog,
@@ -29,7 +29,7 @@ import { messageEvent } from "./transcript-message.test-support.js";
 it.each(["self", "UTF-8", "UTF-16le"])(
   "preserves generation rows and payloads on %s copy",
   (encoding) =>
-    withOTestState({ label: "generation-copy" }, async (state) => {
+    withAurotroneTestState({ label: "generation-copy" }, async (state) => {
       const sessionId = "copy";
       const sourceOptions = { agentId: "main", env: state.env };
       const path = state.statePath("destination.sqlite");
@@ -39,8 +39,8 @@ it.each(["self", "UTF-8", "UTF-16le"])(
         using seed = new DatabaseSync(path);
         seed.exec("PRAGMA encoding = 'UTF-16le'; CREATE TABLE seed (id INTEGER); DROP TABLE seed;");
       }
-      const source = openOAgentDatabase(sourceOptions);
-      const destination = openOAgentDatabase(destinationOptions);
+      const source = openAurotroneAgentDatabase(sourceOptions);
+      const destination = openAurotroneAgentDatabase(destinationOptions);
       const legacyJson = '{ "type": "legacy", "value": "retained exact whitespace" }';
       const compressedJson = JSON.stringify({ text: "retained 🦞 bytes ".repeat(256) });
       const readRows = (database: typeof source) =>

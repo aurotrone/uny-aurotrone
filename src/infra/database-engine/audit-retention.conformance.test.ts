@@ -6,7 +6,7 @@ import {
   assertAuditRunReplay,
   assertAuditRunWarmWrite,
 } from "../../audit/audit-event-retention.test-support.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { isPostgresSqlConnection } from "../sql-connection.js";
 import { withEngineStoreAdmission } from "./admission-scope.js";
 import { mixedAgentConnection, useMixedAgentPair } from "./mixed-agent.conformance.test-support.js";
@@ -22,7 +22,7 @@ describe.skipIf(!mixedAgentConnection).each([
 
   it("preserves retained rows and owner sequence facts", () => {
     withEngineStoreAdmission(() => {
-      const database = openOStateDatabase();
+      const database = openAurotroneStateDatabase();
       expect(isPostgresSqlConnection(database.db)).toBe(true);
       assertPersistence(database);
     });

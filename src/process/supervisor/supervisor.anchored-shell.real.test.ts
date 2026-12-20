@@ -30,7 +30,7 @@ function trackedSupervisor() {
   return supervisor;
 }
 async function runAnchoredScript(source: string) {
-  const cwd = tempDirs.make("o-anchored-shell-command-");
+  const cwd = tempDirs.make("aurotrone-anchored-shell-command-");
   await writeFile(path.join(cwd, "command.cjs"), source, "utf8");
   const run = await trackedSupervisor().spawn({
     mode: "anchored-shell",
@@ -63,7 +63,7 @@ afterEach(async () => {
 async function createDescendantScope(
   options: { inheritLineage?: boolean; oneShot?: boolean; ignoreTerm?: boolean } = {},
 ) {
-  const cwd = tempDirs.make("o-anchored-shell-");
+  const cwd = tempDirs.make("aurotrone-anchored-shell-");
   const descendantPath = path.join(cwd, "descendant.mjs");
   const descendantPidPath = path.join(cwd, "descendant.pid");
   const rootPath = path.join(cwd, "root.cjs");
@@ -171,7 +171,7 @@ describe("supervisor anchored shell real process ownership", () => {
   it.skipIf(process.platform !== "linux")(
     "reaps descendants with an inherited instrumentation import without stripping command hooks",
     async () => {
-      const root = tempDirs.make("o-instrumented-exec-");
+      const root = tempDirs.make("aurotrone-instrumented-exec-");
       const preload = path.join(root, "empty instrumentation.mjs");
       await writeFile(preload, "");
       const nodeOptions = `--import=${JSON.stringify(preload)} --max-old-space-size=256`;
@@ -248,7 +248,7 @@ describe("supervisor anchored shell real process ownership", () => {
     },
   );
   it("completes an otherwise idle host with a replacement command environment", async () => {
-    const cwd = tempDirs.make("o-anchored-shell-idle-");
+    const cwd = tempDirs.make("aurotrone-anchored-shell-idle-");
     let command =
       'printf "%s\\n" "${AUROTRONE_TEST_PARENT_ENV-absent}" "${AUROTRONE_TEST_CHILD_ENV-absent}"';
     if (process.platform === "win32") {

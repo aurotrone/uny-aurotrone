@@ -1,20 +1,20 @@
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
 @testable import Aurotrone
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @MainActor
 struct CommandStretchTests {
     @Test(arguments: CommandStretchFixture.allCases, [false, true])
     func `consecutive commands`(shape: CommandStretchFixture, finished: Bool) async throws {
         let run = LocalFixtureChatStore.toolRunID
-        let model = OChatViewModel(
+        let model = AurotroneChatViewModel(
             sessionKey: "main",
             transport: LocalFixtureChatTransport(fixture: .appScreenshots))
         defer { model.detachTransport() }
         let wire = try shape.history(finished: finished)
-        let history = await OChatViewModel.decodeMessages(wire)
+        let history = await AurotroneChatViewModel.decodeMessages(wire)
         model.replaceMessages(history)
         if !finished {
             model.adoptRun(runId: run, bufferedText: "")

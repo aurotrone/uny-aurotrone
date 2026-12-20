@@ -4,10 +4,10 @@ import { cloneEnvWithPlatformSemantics } from "../config/config-env-vars.js";
 import { normalizeDatabasePath } from "../infra/sqlite-worker-identity.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { withMockedPlatform } from "../test-utils/vitest-spies.js";
-import type { OAgentDatabaseOptions } from "./o-agent-db-contract.js";
-import type { AgentDatabaseRequestExecutionSource } from "./o-agent-execution-admission-contract.js";
-import type { AgentDatabaseExecutionScope } from "./o-agent-execution-contract.js";
-import { openOAgentSqliteWorkerStore } from "./o-agent-worker-store.js";
+import type { AurotroneAgentDatabaseOptions } from "./aurotrone-agent-db-contract.js";
+import type { AgentDatabaseRequestExecutionSource } from "./aurotrone-agent-execution-admission-contract.js";
+import type { AgentDatabaseExecutionScope } from "./aurotrone-agent-execution-contract.js";
+import { openAurotroneAgentSqliteWorkerStore } from "./aurotrone-agent-worker-store.js";
 
 const allow = () => {};
 const workerModule = { moduleUrl: new URL("file:///synthetic/worker.js"), input: undefined };
@@ -18,8 +18,8 @@ const boundary = vi.hoisted(() => ({
   captureState: vi.fn(() => ({ identity: { key: "synthetic-state" }, assertCurrent() {} })),
   available: vi.fn(() => {}),
   execute: vi.fn(async (_command: { type: string; input: unknown }) => undefined),
-  release: vi.fn(async (_options: OAgentDatabaseOptions) => {}),
-  capture: vi.fn((options: OAgentDatabaseOptions) => ({
+  release: vi.fn(async (_options: AurotroneAgentDatabaseOptions) => {}),
+  capture: vi.fn((options: AurotroneAgentDatabaseOptions) => ({
     async runExisting<T>(
       source: AgentDatabaseRequestExecutionSource,
       operation: (scope: AgentDatabaseExecutionScope) => Promise<T>,
@@ -43,50 +43,50 @@ vi.mock("node:sqlite", () => ({
 vi.mock("../config/state-dir.js", () => ({
   resolveStateDir: (env: NodeJS.ProcessEnv) => env.AUROTRONE_STATE_DIR ?? "/synthetic/default",
 }));
-vi.mock("./o-agent-db.paths.js", () => ({
-  resolveOAgentSqlitePath: (options: OAgentDatabaseOptions) =>
+vi.mock("./aurotrone-agent-db.paths.js", () => ({
+  resolveAurotroneAgentSqlitePath: (options: AurotroneAgentDatabaseOptions) =>
     options.path ?? `${options.env?.AUROTRONE_STATE_DIR}/${options.agentId}.sqlite`,
 }));
-vi.mock("./o-state-db.paths.js", () => ({
-  resolveOStateSqlitePath: (env: NodeJS.ProcessEnv) =>
+vi.mock("./aurotrone-state-db.paths.js", () => ({
+  resolveAurotroneStateSqlitePath: (env: NodeJS.ProcessEnv) =>
     `${env.AUROTRONE_STATE_DIR}/state.sqlite`,
 }));
 vi.mock("../infra/sqlite-worker-identity.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../infra/sqlite-worker-identity.js")>()),
   assertExistingDatabaseIdentity() {},
 }));
-vi.mock("./o-agent-execution.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("./o-agent-execution.js")>()),
-  captureOAgentDatabaseExecutionAsync: async (options: OAgentDatabaseOptions) =>
+vi.mock("./aurotrone-agent-execution.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./aurotrone-agent-execution.js")>()),
+  captureAurotroneAgentDatabaseExecutionAsync: async (options: AurotroneAgentDatabaseOptions) =>
     boundary.capture(options),
 }));
-vi.mock("./o-agent-db-identity.js", () => ({
-  readOAgentDatabaseIdentity: () => ({
+vi.mock("./aurotrone-agent-db-identity.js", () => ({
+  readAurotroneAgentDatabaseIdentity: () => ({
     identity: "synthetic-file",
     filename: normalizeDatabasePath("/synthetic/captured/main.sqlite"),
   }),
-  isOAgentDatabasePathCurrent: () => true,
+  isAurotroneAgentDatabasePathCurrent: () => true,
 }));
 // mock-isolation: Synthetic admission owns the handle; this fixture observes borrow release only.
-vi.mock("./o-agent-db-borrower.js", () => ({ retainAgentDatabase: () => () => {} }));
+vi.mock("./aurotrone-agent-db-borrower.js", () => ({ retainAgentDatabase: () => () => {} }));
 // mock-isolation: Synthetic worker resources must not register with the real database lifecycle.
-vi.mock("./o-agent-db-lifecycle.js", () => ({
-  registerOAgentDatabaseAsyncResource: () => () => {},
+vi.mock("./aurotrone-agent-db-lifecycle.js", () => ({
+  registerAurotroneAgentDatabaseAsyncResource: () => () => {},
 }));
-vi.mock("./o-agent-db.js", () => ({ getOAgentDatabaseIfOpen: boundary.current }));
+vi.mock("./aurotrone-agent-db.js", () => ({ getAurotroneAgentDatabaseIfOpen: boundary.current }));
 // mock-isolation: Capture worker admission timing without entering real writer queues.
-vi.mock("./o-agent-write-admission.js", () => ({
-  runOAgentWorkerWrite: async (
-    _options: OAgentDatabaseOptions,
+vi.mock("./aurotrone-agent-write-admission.js", () => ({
+  runAurotroneAgentWorkerWrite: async (
+    _options: AurotroneAgentDatabaseOptions,
     run: () => Promise<unknown>,
   ) => {
     await boundary.ready;
     return await run();
   },
 }));
-vi.mock("./o-state-db-cache.js", () => ({
-  captureOStateDatabaseReadAdmission: boundary.captureState,
-  registerOStateDatabaseAsyncResource: () => () => {},
+vi.mock("./aurotrone-state-db-cache.js", () => ({
+  captureAurotroneStateDatabaseReadAdmission: boundary.captureState,
+  registerAurotroneStateDatabaseAsyncResource: () => () => {},
 }));
 
 afterEach(() => {
@@ -97,10 +97,10 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-type Worker = Awaited<ReturnType<typeof openOAgentSqliteWorkerStore>>;
+type Worker = Awaited<ReturnType<typeof openAurotroneAgentSqliteWorkerStore>>;
 async function withPublication(
   run: (worker: Worker) => Promise<void>,
-  options: OAgentDatabaseOptions = {
+  options: AurotroneAgentDatabaseOptions = {
     agentId: "main",
     env: { AUROTRONE_STATE_DIR: "/synthetic/captured" },
   },
@@ -108,7 +108,7 @@ async function withPublication(
 ) {
   const db = new DatabaseSync(":memory:");
   boundary.current.mockReturnValue({ db });
-  const worker = await openOAgentSqliteWorkerStore(options, db, {
+  const worker = await openAurotroneAgentSqliteWorkerStore(options, db, {
     ...workerModule,
     observeWriteExecution,
   });
@@ -216,8 +216,8 @@ it.each([
 });
 
 it.each([
-  { platform: "win32", key: "O_State_Dir", input: "plain" },
-  { platform: "win32", key: "O_State_Dir", input: "precloned" },
+  { platform: "win32", key: "Aurotrone_State_Dir", input: "plain" },
+  { platform: "win32", key: "Aurotrone_State_Dir", input: "precloned" },
   { platform: "linux", key: "AUROTRONE_STATE_DIR", input: "plain" },
 ] as const)(
   "pins $input environment through queued worker execution and cleanup on $platform",

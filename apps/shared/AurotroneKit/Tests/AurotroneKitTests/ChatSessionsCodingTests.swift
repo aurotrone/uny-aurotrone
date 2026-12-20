@@ -1,12 +1,12 @@
 import Foundation
-import OKit
+import AurotroneKit
 import Synchronization
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 extension ChatSessionsCodingTests {
     @Test @MainActor func `CLI assistant text keeps its place before each live tool`() {
-        let model = OChatViewModel(
+        let model = AurotroneChatViewModel(
             sessionKey: "main", transport: ToolResultIngestionTransport())
         defer { model.detachTransport() }
         model.pendingRuns.insert("run")
@@ -68,11 +68,11 @@ extension ChatSessionsCodingTests {
         #expect(model.toolActivities.map(\.id) == ["alpha", "beta"])
         let history = ["alpha", "beta"].flatMap { name in
             [
-                OChatMessage(
+                AurotroneChatMessage(
                     role: "assistant",
                     content: [.init(type: "text", text: "Opening " + name)],
                     timestamp: nil),
-                OChatMessage(
+                AurotroneChatMessage(
                     role: "assistant",
                     content: [.init(type: "toolcall", id: name, name: "read")],
                     timestamp: nil),
@@ -99,7 +99,7 @@ struct ChatSessionsCodingTests {
             }
             return key
         }
-        let payload = try decoder.decode(OChatHistoryPayload.self, from: Data(#"""
+        let payload = try decoder.decode(AurotroneChatHistoryPayload.self, from: Data(#"""
         {"sessionKey":"main","messages":[],"sessionInfo":{
           "key":"main","agentId":"main","hasActiveRun":false,"activeRunIds":[],"reasoningLevel":"off",
           "label":"Field notes","updatedAt":5,"repository":{"url":"https://example.com/project.git"},
@@ -123,7 +123,7 @@ struct ChatSessionsCodingTests {
     @Test func `history preserves partial metadata and rejects malformed shared fields`() throws {
         let decoder = JSONDecoder()
         for rowFields in ["", #""key":null,"#, #""key":"main","label":7,"#] {
-            let payload = try decoder.decode(OChatHistoryPayload.self, from: Data("""
+            let payload = try decoder.decode(AurotroneChatHistoryPayload.self, from: Data("""
             {"sessionKey":"main","sessionInfo":{\(rowFields)
               "agentId":"main","hasActiveRun":false,"activeRunIds":["run-1"],"reasoningLevel":"off"}}
             """.utf8))
@@ -134,12 +134,12 @@ struct ChatSessionsCodingTests {
             #expect(payload.sessionInfo?.reasoningLevel == "off")
         }
         for field in ["", #", "sessionInfo":null"#] {
-            let payload = try decoder.decode(OChatHistoryPayload.self, from: Data("""
+            let payload = try decoder.decode(AurotroneChatHistoryPayload.self, from: Data("""
             {"sessionKey":"main"\(field)}
             """.utf8))
             #expect(payload.sessionInfo == nil && payload.sessionRow == nil)
         }
-        let empty = try decoder.decode(OChatHistoryPayload.self, from: Data(#"""
+        let empty = try decoder.decode(AurotroneChatHistoryPayload.self, from: Data(#"""
         {"sessionKey":"main","sessionInfo":{"key":"main"}}
         """#.utf8))
         #expect(empty.sessionInfo?.key == "main" && empty.sessionRow?.key == "main")
@@ -150,7 +150,7 @@ struct ChatSessionsCodingTests {
             #""activeRunIds":"run-1""#, #""reasoningLevel":7"#,
         ] {
             #expect(throws: DecodingError.self) {
-                try decoder.decode(OChatHistoryPayload.self, from: Data("""
+                try decoder.decode(AurotroneChatHistoryPayload.self, from: Data("""
                 {"sessionKey":"main","sessionInfo":{\(field)}}
                 """.utf8))
             }
@@ -204,7 +204,7 @@ struct ChatSessionsCodingTests {
         }
         """#.utf8)
 
-        let response = try JSONDecoder().decode(OChatSessionsListResponse.self, from: data)
+        let response = try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: data)
 
         #expect(response.defaults?.modelSelectionTarget == "agent")
     }
@@ -220,7 +220,7 @@ struct ChatSessionsCodingTests {
         }
         """#.utf8)
 
-        let response = try JSONDecoder().decode(OChatSessionsListResponse.self, from: data)
+        let response = try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: data)
 
         #expect(response.defaults?.modelSelectionTarget == nil)
     }
@@ -241,7 +241,7 @@ struct ChatSessionsCodingTests {
         }
         """#.utf8)
 
-        let entry = try JSONDecoder().decode(OChatSessionEntry.self, from: data)
+        let entry = try JSONDecoder().decode(AurotroneChatSessionEntry.self, from: data)
 
         #expect(entry.label == "Release room")
         #expect(entry.autoLabel == "Device fallback")
@@ -271,7 +271,7 @@ struct ChatSessionsCodingTests {
             var blocks = try #require(envelope["content"] as? [[String: Any]])
             blocks[1].merge(result, uniquingKeysWith: { _, new in new })
             envelope["content"] = blocks
-            let decoded = try GatewayPayloadDecoding.decode(Self.nestedRaw(envelope), as: OChatMessage.self)
+            let decoded = try GatewayPayloadDecoding.decode(Self.nestedRaw(envelope), as: AurotroneChatMessage.self)
             let messages = decoded.ingestedMessages
             let message = try #require(messages.first)
             #expect(messages.count == 1 && message.id == decoded.id && message.role == "custom")
@@ -284,8 +284,8 @@ struct ChatSessionsCodingTests {
             #expect(item.resultText == output && item.isError == failed && item.isVisible && !item.isPending)
             let cached = try JSONEncoder().encode(message)
             let fields = try #require(JSONSerialization.jsonObject(with: cached) as? [String: Any])
-            #expect(fields["customType"] as? String == "o.nested-tool.v1")
-            let restored = try JSONDecoder().decode(OChatMessage.self, from: cached)
+            #expect(fields["customType"] as? String == "aurotrone.nested-tool.v1")
+            let restored = try JSONDecoder().decode(AurotroneChatMessage.self, from: cached)
             #expect(restored.isNestedToolActivity && restored.role == "custom")
             #expect(restored.transcriptMessageID == "nested-row" && restored.workRunID == "nested-run")
             #expect(ChatToolActivity.items(message: restored) == items)
@@ -296,11 +296,11 @@ struct ChatSessionsCodingTests {
         let directory = FileManager.default.temporaryDirectory
             .appendingPathComponent("clear-chat-cache-\(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let databases = try OClientDatabases(directoryURL: directory)
+        let databases = try AurotroneClientDatabases(directoryURL: directory)
         defer { try? databases.close() }
         let store = databases.store(gatewayID: "local-cache-a")
         let otherStore = databases.store(gatewayID: "local-cache-b")
-        let reply = OChatMessage(
+        let reply = AurotroneChatMessage(
             role: "assistant",
             content: [.init(type: "text", text: "An earlier reply", mimeType: nil, fileName: nil, content: nil)],
             timestamp: 1000)
@@ -311,7 +311,7 @@ struct ChatSessionsCodingTests {
 
         let draftSaved = await store.saveComposerDraftText(key: "main", text: "Unsent draft", revision: 1)
         try #require(draftSaved)
-        let queued = OChatOutboxCommand(
+        let queued = AurotroneChatOutboxCommand(
             id: UUID().uuidString,
             sessionKey: "main",
             deliverySessionKey: "agent:main:main",
@@ -350,11 +350,11 @@ struct ChatSessionsCodingTests {
             "role":"assistant",
             "content":[{"type":"text","text":"Previously cached answer"}],
             "timestamp":0,
-            "__o":{"id":"legacy-row","runId":"legacy-run"}
+            "__aurotrone":{"id":"legacy-row","runId":"legacy-run"}
         }
         """#
-        let legacy = try JSONDecoder().decode(OChatMessage.self, from: Data(legacyPayload.utf8))
-        let seeded = try OClientDatabases(directoryURL: directory)
+        let legacy = try JSONDecoder().decode(AurotroneChatMessage.self, from: Data(legacyPayload.utf8))
+        let seeded = try AurotroneClientDatabases(directoryURL: directory)
         defer { try? seeded.close() }
         await seeded.store(gatewayID: "nested-cache").storeCanonicalTranscript(
             sessionKey: "main", agentID: nil, messages: [legacy], canonicalMessageIdempotencyKeys: [])
@@ -366,7 +366,7 @@ struct ChatSessionsCodingTests {
         }
         try seeded.close()
 
-        let reopened = try OClientDatabases(directoryURL: directory)
+        let reopened = try AurotroneClientDatabases(directoryURL: directory)
         defer { try? reopened.close() }
         let store = reopened.store(gatewayID: "nested-cache")
         let existing = await store.loadTranscript(sessionKey: "main")
@@ -374,13 +374,13 @@ struct ChatSessionsCodingTests {
         #expect(existing.count == 1 && existingRow.transcriptMessageID == "legacy-row")
         #expect(existingRow.role == "assistant" && !existingRow.isNestedToolActivity)
         #expect(existingRow.content.first?.text == "Previously cached answer")
-        let nested = try #require(await OChatViewModel.decodeMessages([Self.nestedRaw(Self.nestedEnvelope)])
+        let nested = try #require(await AurotroneChatViewModel.decodeMessages([Self.nestedRaw(Self.nestedEnvelope)])
             .first)
         await store.storeCanonicalTranscript(
             sessionKey: "main", agentID: nil, messages: existing + [nested], canonicalMessageIdempotencyKeys: [])
         try reopened.close()
 
-        let cold = try OClientDatabases(directoryURL: directory)
+        let cold = try AurotroneClientDatabases(directoryURL: directory)
         defer { try? cold.close() }
         let rows = await cold.store(gatewayID: "nested-cache").loadTranscript(sessionKey: "main")
         #expect(rows.map(\.transcriptMessageID) == ["legacy-row", "nested-row"])
@@ -397,10 +397,10 @@ struct ChatSessionsCodingTests {
     }
 
     @Test @MainActor func `ios nested recognition is exact and ignores unrelated custom metadata`() async throws {
-        for discriminator in [nil, "unknown", "Aurotrone.nested-tool.v1", "o.nested-tool.v1 ", 7] as [Any?] {
+        for discriminator in [nil, "unknown", "Openauro.nested-tool.v1", "aurotrone.nested-tool.v1 ", 7] as [Any?] {
             var envelope = Self.nestedEnvelope
             envelope["customType"] = discriminator
-            let messages = try await OChatViewModel.decodeMessages([Self.nestedRaw(envelope)])
+            let messages = try await AurotroneChatViewModel.decodeMessages([Self.nestedRaw(envelope)])
             let message = try #require(messages.first)
             #expect(messages.count == 1 && message.role == "custom" && !message.isNestedToolActivity)
             #expect(ChatToolActivity.items(message: message).isEmpty)
@@ -411,14 +411,14 @@ struct ChatSessionsCodingTests {
         for role in ["assistant", "system", "Custom", " custom"] {
             var envelope = Self.nestedEnvelope
             envelope["role"] = role
-            let message = try #require(await OChatViewModel.decodeMessages([Self.nestedRaw(envelope)]).first)
+            let message = try #require(await AurotroneChatViewModel.decodeMessages([Self.nestedRaw(envelope)]).first)
             #expect(!message.isNestedToolActivity && message.role == role)
             #expect(ChatToolActivity.items(message: message).isEmpty == (role != "assistant"))
         }
     }
 
     @Test @MainActor func `ios nested activity keeps canonical visibility and outcome authority`() async throws {
-        let decoded = try #require(await OChatViewModel.decodeMessages([Self.nestedRaw(Self.nestedEnvelope)])
+        let decoded = try #require(await AurotroneChatViewModel.decodeMessages([Self.nestedRaw(Self.nestedEnvelope)])
             .first)
         for activity in [
             [],
@@ -440,7 +440,7 @@ struct ChatSessionsCodingTests {
             var blocks = try #require(envelope["content"] as? [[String: Any]])
             blocks[1]["isError"] = true
             envelope["content"] = blocks
-            var message = try #require(await OChatViewModel.decodeMessages([Self.nestedRaw(envelope)]).first)
+            var message = try #require(await AurotroneChatViewModel.decodeMessages([Self.nestedRaw(envelope)]).first)
             message.activity = [Self.nestedActivity(status: status)]
             let item = try #require(ChatToolActivity.items(message: message).first)
             #expect(item.displayState == expected && !item.isError && !item.isPending)
@@ -448,7 +448,7 @@ struct ChatSessionsCodingTests {
         }
         var callOnly = decoded
         callOnly.content = Array(callOnly.content.prefix(1))
-        let live = OChatPendingToolCall(
+        let live = AurotroneChatPendingToolCall(
             toolCallId: "nested-call", name: "knowledge_status", args: nil, startedAt: 1, isError: nil)
         #expect(ChatToolActivity.items(message: callOnly).first?.displayState == .unavailable)
         let pending = try #require(ChatToolActivity.items(message: callOnly, liveTools: [live]).first)
@@ -459,7 +459,7 @@ struct ChatSessionsCodingTests {
     }
 
     @Test @MainActor func `answer preview does not create tool activity`() {
-        let model = OChatViewModel(
+        let model = AurotroneChatViewModel(
             sessionKey: "main", transport: ToolResultIngestionTransport())
         defer { model.detachTransport() }
         model.pendingRuns.insert("run")
@@ -479,14 +479,14 @@ struct ChatSessionsCodingTests {
     }
 
     @Test @MainActor func `ios nested live row adopts history without changing presentation identity`() async throws {
-        let model = OChatViewModel(
+        let model = AurotroneChatViewModel(
             sessionKey: "main",
             transport: ToolResultIngestionTransport())
         defer { model.detachTransport() }
         var liveEnvelope = Self.nestedEnvelope
-        liveEnvelope["__o"] = ["id": "nested-row", "runId": "earlier-run"]
+        liveEnvelope["__aurotrone"] = ["id": "nested-row", "runId": "earlier-run"]
         liveEnvelope["content"] = try Array(#require(liveEnvelope["content"] as? [[String: Any]]).prefix(1))
-        let live = try GatewayPayloadDecoding.decode(Self.nestedRaw(liveEnvelope), as: OChatMessage.self)
+        let live = try GatewayPayloadDecoding.decode(Self.nestedRaw(liveEnvelope), as: AurotroneChatMessage.self)
         for _ in 0..<2 {
             model.handleTransportEvent(.sessionMessage(.init(
                 sessionKey: "main", message: live, messageId: "nested-row", messageSeq: 1)))
@@ -495,13 +495,13 @@ struct ChatSessionsCodingTests {
         let before = try #require(model.messages.first)
         #expect(before.workRunID == "earlier-run")
         let payload = try JSONDecoder().decode(
-            OChatHistoryPayload.self,
+            AurotroneChatHistoryPayload.self,
             from: JSONSerialization.data(withJSONObject: [
                 "messages": [Self.nestedEnvelope], "sessionKey": "main",
                 "activity": [["messageId": "nested-row", "items": JSONSerialization.jsonObject(with:
                     JSONEncoder().encode([Self.nestedActivity(status: "blocked")]))]],
             ]))
-        let canonical = await OChatViewModel.decodeMessages(payload.messages ?? [], activity: payload.activity)
+        let canonical = await AurotroneChatViewModel.decodeMessages(payload.messages ?? [], activity: payload.activity)
         let request = model.beginHistoryRequest()
         #expect(model.applyHistoryPayload(
             payload,
@@ -517,10 +517,10 @@ struct ChatSessionsCodingTests {
 
     @Test @MainActor func `ios nested work shares one answered group with its outer call`() async throws {
         let prefix: [[String: Any]] = [
-            ["role": "user", "content": "Check the file", "timestamp": 0, "__o": ["id": "question"]],
+            ["role": "user", "content": "Check the file", "timestamp": 0, "__aurotrone": ["id": "question"]],
             [
                 "role": "assistant", "timestamp": 1,
-                "__o": ["id": "outer-row", "runId": "nested-run"],
+                "__aurotrone": ["id": "outer-row", "runId": "nested-run"],
                 "content": [[
                     "type": "toolCall",
                     "id": "outer",
@@ -530,7 +530,7 @@ struct ChatSessionsCodingTests {
             ],
             [
                 "role": "toolResult", "toolCallId": "outer", "toolName": "exec", "content": "Checked",
-                "timestamp": 2, "__o": ["id": "outer-result", "runId": "nested-run"],
+                "timestamp": 2, "__aurotrone": ["id": "outer-result", "runId": "nested-run"],
             ],
         ]
         var nested = Self.nestedEnvelope
@@ -542,13 +542,13 @@ struct ChatSessionsCodingTests {
         nested["content"] = blocks
         let answer: [String: Any] = [
             "role": "assistant", "content": "The file is ready", "timestamp": 4, "phase": "final_answer",
-            "__o": ["id": "answer", "runId": "nested-run"],
+            "__aurotrone": ["id": "answer", "runId": "nested-run"],
         ]
-        let decoded = try await OChatViewModel.decodeMessages((prefix + [nested, answer]).map(Self.nestedRaw))
+        let decoded = try await AurotroneChatViewModel.decodeMessages((prefix + [nested, answer]).map(Self.nestedRaw))
         let raw = ChatTranscriptRow.build(from: ChatTranscriptRow.mergeToolResults(in: decoded))
         var livePrefix = prefix
-        livePrefix[0]["__o"] = ["id": "question", "runId": "nested-run"]
-        let live = try await OChatViewModel.decodeMessages((livePrefix + [nested]).map(Self.nestedRaw))
+        livePrefix[0]["__aurotrone"] = ["id": "question", "runId": "nested-run"]
+        let live = try await AurotroneChatViewModel.decodeMessages((livePrefix + [nested]).map(Self.nestedRaw))
         let streaming = ChatTranscriptRow.build(from: ChatTranscriptRow.mergeToolResults(in: live))
         try #require(streaming.count == 3)
         let liveGroups = ChatAssistantRunGroup.build(
@@ -565,15 +565,15 @@ struct ChatSessionsCodingTests {
         for scope in ["wrong-run", "unknown-run", "custom", "boundary", "search"] {
             var isolated = nested
             if scope == "wrong-run" {
-                isolated["__o"] = ["id": "nested-row", "runId": "other"]
+                isolated["__aurotrone"] = ["id": "nested-row", "runId": "other"]
             } else if scope == "unknown-run" {
-                isolated["__o"] = ["id": "nested-row"]
+                isolated["__aurotrone"] = ["id": "nested-row"]
             } else if scope == "custom" {
                 isolated["customType"] = "unrelated"
             } else if scope == "boundary" {
-                isolated["__o"] = ["id": "nested-row", "runId": "nested-run", "turnBoundary": true]
+                isolated["__aurotrone"] = ["id": "nested-row", "runId": "nested-run", "turnBoundary": true]
             }
-            let messages = try await OChatViewModel.decodeMessages((livePrefix + [isolated]).map(Self.nestedRaw))
+            let messages = try await AurotroneChatViewModel.decodeMessages((livePrefix + [isolated]).map(Self.nestedRaw))
             let isolatedRows = ChatTranscriptRow.build(from: ChatTranscriptRow.mergeToolResults(in: messages))
             try #require(isolatedRows.count == 3)
             let groups = ChatAssistantRunGroup.build(
@@ -589,9 +589,9 @@ struct ChatSessionsCodingTests {
         }
 
         var followup = prefix[0]
-        followup["__o"] = ["id": "followup", "runId": "next-run"]
+        followup["__aurotrone"] = ["id": "followup", "runId": "next-run"]
         followup["timestamp"] = 2.5
-        let late = try await OChatViewModel.decodeMessages((livePrefix + [followup, nested]).map(Self.nestedRaw))
+        let late = try await AurotroneChatViewModel.decodeMessages((livePrefix + [followup, nested]).map(Self.nestedRaw))
         let lateRows = ChatTranscriptRow.build(from: ChatTranscriptRow.mergeToolResults(in: late))
         try #require(lateRows.count == 4)
         let lateGroups = ChatAssistantRunGroup.build(
@@ -646,7 +646,7 @@ struct ChatSessionsCodingTests {
             "foreign-mixed-after", "foreign-empty-after",
         ].contains(scope)
         let wire = try Self.idleWorkWire(scope: scope)
-        let decoded = try await OChatViewModel.decodeMessages(wire.map(Self.nestedRaw))
+        let decoded = try await AurotroneChatViewModel.decodeMessages(wire.map(Self.nestedRaw))
         let raw = ChatTranscriptRow.build(from: ChatTranscriptRow.mergeToolResults(in: decoded))
         if ["foreign", "steer-local"].contains(scope) {
             #expect(ChatTranscriptRow.collapseCompletedWork(raw, runWorking: true) == raw)
@@ -718,45 +718,45 @@ struct ChatSessionsCodingTests {
         let base = try Self.idleWorkWire(scope: "same")
         var prefix = Array(base.prefix(2))
         var current = Array(base.suffix(4))
-        current[0]["__o"] = ["id": "b-input"]
+        current[0]["__aurotrone"] = ["id": "b-input"]
         var foreign = base[1]
-        foreign["__o"] = ["id": "foreign-answer", "runId": "run-a"]
+        foreign["__aurotrone"] = ["id": "foreign-answer", "runId": "run-a"]
         foreign["timestamp"] = 6
         if ["reuse", "steer"].contains(scope) {
             for index in 1...3 {
-                var metadata = try #require(current[index]["__o"] as? [String: Any])
+                var metadata = try #require(current[index]["__aurotrone"] as? [String: Any])
                 metadata["runId"] = "run-a"
-                current[index]["__o"] = metadata
+                current[index]["__aurotrone"] = metadata
             }
-            current[0]["__o"] = scope == "reuse" ? ["id": "b-input", "runId": "run-a"] :
+            current[0]["__aurotrone"] = scope == "reuse" ? ["id": "b-input", "runId": "run-a"] :
                 ["id": "b-input", "steerTargetRunId": "run-a"]
             if scope == "steer" {
                 var earlier = current[2]
-                earlier["__o"] = ["id": "earlier-nested", "runId": "run-a"]
+                earlier["__aurotrone"] = ["id": "earlier-nested", "runId": "run-a"]
                 earlier["timestamp"] = 1
                 prefix = [base[0], Self.firstTurnCommentary(), earlier]
             }
         }
         if scope == "steer-only" {
             var predecessor = base[2]
-            predecessor["__o"] = ["id": "p-input", "runId": "run-p", "steerTargetRunId": "run-a"]
+            predecessor["__aurotrone"] = ["id": "p-input", "runId": "run-p", "steerTargetRunId": "run-a"]
             var earlier = base[4]
-            earlier["__o"] = ["id": "earlier-nested", "runId": "run-p"]
+            earlier["__aurotrone"] = ["id": "earlier-nested", "runId": "run-p"]
             prefix += [predecessor, earlier]
-            current[0]["__o"] = ["id": "b-input", "steerTargetRunId": "run-p"]
+            current[0]["__aurotrone"] = ["id": "b-input", "steerTargetRunId": "run-p"]
         }
         let hasNoLocalFinal = ["only", "steer-only"].contains(scope)
         if hasNoLocalFinal {
             current.removeLast()
-            current[1]["__o"] = ["id": "b-work"]
+            current[1]["__aurotrone"] = ["id": "b-work"]
         }
         if scope == "unknown" {
             current.removeLast()
-            foreign["__o"] = ["id": "foreign-answer"]
+            foreign["__aurotrone"] = ["id": "foreign-answer"]
         }
         var wire = prefix + current
         if scope != "steer" { wire.insert(foreign, at: scope == "early" ? wire.count - 1 : wire.count) }
-        let decoded = try await OChatViewModel.decodeMessages(wire.map(Self.nestedRaw))
+        let decoded = try await AurotroneChatViewModel.decodeMessages(wire.map(Self.nestedRaw))
         let raw = ChatTranscriptRow.build(from: ChatTranscriptRow.mergeToolResults(in: decoded))
         let settled = ChatTranscriptRow.collapseCompletedWork(raw, runWorking: false)
         if hasNoLocalFinal {
@@ -794,13 +794,13 @@ struct ChatSessionsCodingTests {
     @MainActor func `ios backed steer request key is not its consuming run identity`(scope: String) async throws {
         let base = try Self.idleWorkWire(scope: "same")
         var earlier = base[4]
-        earlier["__o"] = ["id": "earlier-nested", "runId": "run-a"]
+        earlier["__aurotrone"] = ["id": "earlier-nested", "runId": "run-a"]
         earlier["timestamp"] = 1
         let isSuffix = scope.hasPrefix("suffix")
         var prefix = isSuffix ? [] : [base[0], Self.firstTurnCommentary(), earlier]
         if scope == "suffix-loaded" {
             var input = base[0]
-            input["__o"] = ["id": "a-input"]
+            input["__aurotrone"] = ["id": "a-input"]
             prefix = [input, Self.firstTurnCommentary(runID: "run-a"), earlier]
         }
         var current = Array(base.suffix(4))
@@ -811,27 +811,27 @@ struct ChatSessionsCodingTests {
         var inputMetadata = ["id": "b-input"]
         if let target { inputMetadata["steerTargetRunId"] = target }
         if hasExplicitRun { inputMetadata["runId"] = outputRun }
-        current[0]["__o"] = inputMetadata
+        current[0]["__aurotrone"] = inputMetadata
         // chat-send-steering-custody emits a request key independently of the backing target.
         let hasRequestKey = !["untagged", "suffix-untagged", "suffix-no-hint"].contains(scope)
         if hasRequestKey { current[0]["idempotencyKey"] = "steer:user" }
         for index in 1...3 {
-            var metadata = try #require(current[index]["__o"] as? [String: Any])
+            var metadata = try #require(current[index]["__aurotrone"] as? [String: Any])
             metadata["runId"] = outputRun
-            current[index]["__o"] = metadata
+            current[index]["__aurotrone"] = metadata
         }
         if scope == "suffix-no-final" { current[3]["phase"] = "commentary" }
-        if scope == "suffix-unsupported" { current[3]["__o"] = ["id": "b-answer"] }
+        if scope == "suffix-unsupported" { current[3]["__aurotrone"] = ["id": "b-answer"] }
         if scope == "suffix-mixed" {
             var other = base[1]
-            other["__o"] = ["id": "foreign-progress", "runId": "run-b"]
+            other["__aurotrone"] = ["id": "foreign-progress", "runId": "run-b"]
             other["phase"] = "commentary"
             other["timestamp"] = 2.5
             current.insert(other, at: 1)
         }
         // A corroborated target with its input outside this window is indistinguishable from a valid suffix.
         // The invalid control therefore uses a genuinely mismatched target, not merely a missing predecessor.
-        let decoded = try await OChatViewModel.decodeMessages((prefix + current).map(Self.nestedRaw))
+        let decoded = try await AurotroneChatViewModel.decodeMessages((prefix + current).map(Self.nestedRaw))
         let input = try #require(decoded.first { $0.transcriptMessageID == "b-input" })
         #expect(input.idempotencyKey == (hasRequestKey ? "steer:user" : nil))
         #expect(input.steerTargetRunID == target)
@@ -874,16 +874,16 @@ struct ChatSessionsCodingTests {
         let hasForeignPrefix = scope.hasPrefix("polluted-")
         if hasForeignPrefix {
             var narration = base[1]
-            narration["__o"] = ["id": "foreign-prefix", "runId": "run-a"]
+            narration["__aurotrone"] = ["id": "foreign-prefix", "runId": "run-a"]
             narration["phase"] = "commentary"
             wire.insert(narration, at: 4)
         }
         let foreignIDs = scope == "several" ? ["foreign-0", "foreign-1", "foreign-2"] : ["foreign-0"]
         for (index, id) in foreignIDs.enumerated() {
             var foreign = scope == "polluted-ordinary" ? base[3] : base[1]
-            foreign["__o"] = ["id": id, "runId": index == 1 ? "run-c" : "run-a"]
+            foreign["__aurotrone"] = ["id": id, "runId": index == 1 ? "run-c" : "run-a"]
             if ["polluted-commentary", "polluted-unknown"].contains(scope) { foreign["phase"] = "commentary" }
-            if scope == "polluted-unknown" { foreign["__o"] = ["id": id] }
+            if scope == "polluted-unknown" { foreign["__aurotrone"] = ["id": id] }
             foreign["timestamp"] = 5.1 + Double(index) / 10
             wire.append(foreign)
         }
@@ -891,36 +891,36 @@ struct ChatSessionsCodingTests {
         switch scope {
         case "legacy-final", "commentary":
             var reply = base[1]
-            reply["__o"] = scope == "legacy-final" ? ["id": "barrier"] :
+            reply["__aurotrone"] = scope == "legacy-final" ? ["id": "barrier"] :
                 ["id": "barrier", "runId": "run-b"]
             reply["phase"] = scope == "commentary" ? "commentary" : "final_answer"
             barrier = reply
         case "ordinary", "unknown-result":
             barrier = [
                 "role": "toolResult", "toolCallId": "tail-call", "toolName": "read", "content": "Tail result",
-                "__o": scope == "ordinary" ? ["id": "barrier", "runId": "run-b"] : ["id": "barrier"],
+                "__aurotrone": scope == "ordinary" ? ["id": "barrier", "runId": "run-b"] : ["id": "barrier"],
             ]
         case "structural":
-            barrier = ["role": "system", "content": [], "__o": ["kind": "compaction"]]
+            barrier = ["role": "system", "content": [], "__aurotrone": ["kind": "compaction"]]
         case "custom":
             barrier = [
                 "role": "custom",
                 "customType": "unrelated",
                 "content": "Visible custom",
-                "__o": ["id": "barrier", "runId": "run-b"],
+                "__aurotrone": ["id": "barrier", "runId": "run-b"],
             ]
         default: break
         }
         if let barrier { wire.append(barrier) }
         var nested = base[4]
         nested["timestamp"] = 7
-        if scope == "missing" { nested["__o"] = ["id": "nested-row"] }
-        if scope == "foreign" { nested["__o"] = ["id": "nested-row", "runId": "run-c"] }
+        if scope == "missing" { nested["__aurotrone"] = ["id": "nested-row"] }
+        if scope == "foreign" { nested["__aurotrone"] = ["id": "nested-row", "runId": "run-c"] }
         if scope == "unresolved" {
             nested["content"] = try Array(#require(nested["content"] as? [[String: Any]]).prefix(1))
         }
         wire.append(nested)
-        let decoded = try await OChatViewModel.decodeMessages(wire.map(Self.nestedRaw))
+        let decoded = try await AurotroneChatViewModel.decodeMessages(wire.map(Self.nestedRaw))
         let raw = ChatTranscriptRow.build(from: ChatTranscriptRow.mergeToolResults(in: decoded))
         let settled = ChatTranscriptRow.collapseCompletedWork(raw, runWorking: false)
         let foldsTail = ["one", "several", "legacy-final", "polluted-final", "polluted-unknown"].contains(scope)
@@ -953,12 +953,12 @@ struct ChatSessionsCodingTests {
         let foreignFinal = scope.contains("foreign-final")
         let first: [String: Any] = [
             "role": "user", "content": "First request", "timestamp": 0,
-            "__o": ["id": "a-input", "runId": "run-a"],
+            "__aurotrone": ["id": "a-input", "runId": "run-a"],
         ]
         let firstAnswer: [String: Any] = [
             "role": "assistant", "provider": "openai", "model": "gpt-5",
             "content": "First answer", "timestamp": 1, "phase": "final_answer",
-            "__o": ["id": "a-answer", "runId": "run-a"],
+            "__aurotrone": ["id": "a-answer", "runId": "run-a"],
         ]
         var inputMetadata: [String: Any] = ["id": "b-input"]
         if !["missing-turn", "unowned", "final-only", "reply-only"].contains(scope) {
@@ -966,11 +966,11 @@ struct ChatSessionsCodingTests {
         }
         if isSteer { inputMetadata["steerTargetRunId"] = "run-a" }
         let second: [String: Any] = [
-            "role": "user", "content": "Second request", "timestamp": 2, "__o": inputMetadata,
+            "role": "user", "content": "Second request", "timestamp": 2, "__aurotrone": inputMetadata,
         ]
         let work: [String: Any] = [
             "role": "assistant", "provider": "openai", "model": "gpt-5",
-            "timestamp": 3, "__o": ["id": "b-work", "runId": "run-b"],
+            "timestamp": 3, "__aurotrone": ["id": "b-work", "runId": "run-b"],
             "content": [
                 ["type": "toolCall", "id": "b-exec", "name": "exec", "arguments": ["command": "printf done"]],
                 ["type": "tool_result", "id": "b-exec", "name": "exec", "text": "Done"],
@@ -984,7 +984,7 @@ struct ChatSessionsCodingTests {
                 "legacy-result", "post-final-foreign",
             ].contains(scope) ? "run-a" : "run-b"
         }
-        nested["__o"] = nestedMetadata
+        nested["__aurotrone"] = nestedMetadata
         nested["timestamp"] = isSteer ? 1 : (isTail ? 6 : 4)
         if scope == "post-final-unresolved" {
             nested["content"] = try Array(#require(nested["content"] as? [[String: Any]]).prefix(1))
@@ -996,14 +996,14 @@ struct ChatSessionsCodingTests {
         let final: [String: Any] = [
             "role": "assistant", "provider": "openai", "model": "gpt-5",
             "content": "Second answer", "timestamp": 5, "phase": "final_answer",
-            "__o": finalMetadata,
+            "__aurotrone": finalMetadata,
         ]
         var wire = isSteer ? [first, self.firstTurnCommentary(), nested, second, work, final] :
             [first, firstAnswer, second, work, nested, final]
         if isTail { wire = [first, firstAnswer, second, work, final, nested] }
         if ["foreign-final-first", "foreign-final-last"].contains(scope) {
             var ownFinal = final
-            ownFinal["__o"] = ["id": "b-answer", "runId": "run-b"]
+            ownFinal["__aurotrone"] = ["id": "b-answer", "runId": "run-b"]
             wire.insert(ownFinal, at: scope == "foreign-final-first" ? wire.count : wire.count - 1)
         }
         if [
@@ -1011,7 +1011,7 @@ struct ChatSessionsCodingTests {
             "foreign-mixed-after", "foreign-empty-after",
         ].contains(scope) {
             var other = work
-            other["__o"] = ["id": "a-work", "runId": "run-a"]
+            other["__aurotrone"] = ["id": "a-work", "runId": "run-a"]
             if scope == "foreign-mixed-after" {
                 var content = try #require(work["content"] as? [[String: Any]])
                 content.insert(["type": "text", "text": "Foreign narration"], at: 0)
@@ -1021,7 +1021,7 @@ struct ChatSessionsCodingTests {
             } else if !["foreign-ordinary", "foreign-ordinary-after"].contains(scope) {
                 other = [
                     "role": "toolResult", "toolCallId": "a-call", "toolName": "read", "content": "Other result",
-                    "timestamp": 3.5, "__o": scope == "legacy-result" ? ["id": "a-result"] :
+                    "timestamp": 3.5, "__aurotrone": scope == "legacy-result" ? ["id": "a-result"] :
                         ["id": "a-result", "runId": "run-a"],
                 ]
             }
@@ -1031,14 +1031,14 @@ struct ChatSessionsCodingTests {
             wire.insert([
                 "role": "assistant", "provider": "openai", "model": "gpt-5",
                 "content": "Another check", "phase": "commentary", "timestamp": 5.5,
-                "__o": ["id": "tail-commentary", "runId": "run-b"],
+                "__aurotrone": ["id": "tail-commentary", "runId": "run-b"],
             ], at: wire.count - 1)
         }
         if scope == "reply-only" {
             wire.insert([
                 "role": "assistant", "provider": "openai", "model": "gpt-5",
                 "content": "Checking", "phase": "commentary", "timestamp": 2.5,
-                "__o": ["id": "b-progress", "runId": "run-b"],
+                "__aurotrone": ["id": "b-progress", "runId": "run-b"],
             ], at: 3)
         }
         return wire
@@ -1047,10 +1047,10 @@ struct ChatSessionsCodingTests {
     static var nestedEnvelope: [String: Any] {
         [
             "role": "custom",
-            "customType": "o.nested-tool.v1",
+            "customType": "aurotrone.nested-tool.v1",
             "display": true,
             "excludeFromContext": true,
-            "__o": ["id": "nested-row", "runId": "nested-run"],
+            "__aurotrone": ["id": "nested-row", "runId": "nested-run"],
             "timestamp": 1,
             "content": [
                 [
@@ -1086,9 +1086,9 @@ struct ChatSessionsCodingTests {
         status: String? = "completed",
         phase: String = "end",
         hidden: Bool = false,
-        suppressed: Bool = false) -> OAgentActivityItem
+        suppressed: Bool = false) -> AurotroneAgentActivityItem
     {
-        OAgentActivityItem(
+        AurotroneAgentActivityItem(
             itemId: "tool:\(callID)",
             toolCallId: callID,
             kind: "tool",
@@ -1111,16 +1111,16 @@ extension ChatSessionsCodingTests {
         return [
             "role": "assistant", "provider": "openai", "model": "gpt-5",
             "content": "Checking the first request", "phase": "commentary", "timestamp": 0.5,
-            "__o": metadata,
+            "__aurotrone": metadata,
         ]
     }
 
     @Test @MainActor func `streamed result keeps its own runs terminal activity`() throws {
-        let model = OChatViewModel(
+        let model = AurotroneChatViewModel(
             sessionKey: "main", transport: ToolResultIngestionTransport())
         defer { model.detachTransport() }
         model.pendingRuns.insert("run")
-        let call = OChatMessage(
+        let call = AurotroneChatMessage(
             role: "assistant",
             content: [.init(type: "toolCall", id: "call", name: "bash")],
             timestamp: 1,
@@ -1132,8 +1132,8 @@ extension ChatSessionsCodingTests {
             "kind": .init("command"), "itemId": .init("tool:call"), "toolCallId": .init("call"),
             "phase": .init("end"), "status": .init("completed"), "title": .init("Run command"),
         ])))
-        func receive(_ run: String, _ id: String, _ activity: [OAgentActivityItem]? = nil) {
-            let result = OChatMessage(
+        func receive(_ run: String, _ id: String, _ activity: [AurotroneAgentActivityItem]? = nil) {
+            let result = AurotroneChatMessage(
                 role: "toolResult",
                 content: [.init(type: "text", text: "timed")],
                 timestamp: 3,
@@ -1166,58 +1166,58 @@ extension ChatSessionsCodingTests {
     {
         let base = try Self.idleWorkWire(scope: "same")
         var first = base[0]
-        first["__o"] = ["id": "a-input"]
+        first["__aurotrone"] = ["id": "a-input"]
         var earlier = base[4]
-        earlier["__o"] = ["id": "earlier-nested", "runId": "run-a"]
+        earlier["__aurotrone"] = ["id": "earlier-nested", "runId": "run-a"]
         earlier["timestamp"] = 0.75
         var answer = base[1]
         var prefix = scope == "unscoped-earlier" ? [] : [first]
         if ["ambiguous-earlier", "ordinary-ambiguous", "known-current"].contains(scope) {
             var conflicting = answer
-            conflicting["__o"] = ["id": "a-progress", "runId": "run-c"]
+            conflicting["__aurotrone"] = ["id": "a-progress", "runId": "run-c"]
             conflicting["phase"] = "commentary"
             conflicting["timestamp"] = 0.5
             prefix.append(conflicting)
         }
         if scope == "inferred-commentary" {
-            answer["__o"] = ["id": "a-progress", "runId": "run-a"]
+            answer["__aurotrone"] = ["id": "a-progress", "runId": "run-a"]
             answer["phase"] = "commentary"
             answer["timestamp"] = 0.5
             prefix.append(answer)
         }
         if !["ordinary-final", "ordinary-ambiguous"].contains(scope) { prefix.append(earlier) }
-        if scope == "unknown-earlier" { answer["__o"] = ["id": "a-answer"] }
+        if scope == "unknown-earlier" { answer["__aurotrone"] = ["id": "a-answer"] }
         if !["nested-only-earlier", "inferred-commentary"].contains(scope) { prefix.append(answer) }
         let reusesInferredRun = [
             "ambiguous-earlier", "ordinary-ambiguous", "nested-only-earlier", "unknown-earlier", "unscoped-earlier",
         ].contains(scope)
         var current = Array(base.suffix(4))
-        current[0]["__o"] = scope == "known-current" ? ["id": "b-input", "runId": "run-b"] : ["id": "b-input"]
+        current[0]["__aurotrone"] = scope == "known-current" ? ["id": "b-input", "runId": "run-b"] : ["id": "b-input"]
         if reusesInferredRun {
             for index in 1...3 {
-                var metadata = try #require(current[index]["__o"] as? [String: Any])
+                var metadata = try #require(current[index]["__aurotrone"] as? [String: Any])
                 metadata["runId"] = "run-a"
-                current[index]["__o"] = metadata
+                current[index]["__aurotrone"] = metadata
             }
         }
         let hasNoLocalFinal = scope == "inferred-only"
         if hasNoLocalFinal {
             current.removeLast()
-            current[1]["__o"] = ["id": "b-work"]
+            current[1]["__aurotrone"] = ["id": "b-work"]
         }
         if scope == "inferred-final" {
             var foreignNested = earlier
-            foreignNested["__o"] = ["id": "foreign-nested", "runId": "run-a"]
+            foreignNested["__aurotrone"] = ["id": "foreign-nested", "runId": "run-a"]
             foreignNested["timestamp"] = 4.5
             current.insert(foreignNested, at: 3)
         }
         if !reusesInferredRun {
             var foreign = base[1]
-            foreign["__o"] = ["id": "foreign-answer", "runId": "run-a"]
+            foreign["__aurotrone"] = ["id": "foreign-answer", "runId": "run-a"]
             foreign["timestamp"] = 6
             current.append(foreign)
         }
-        let decoded = try await OChatViewModel.decodeMessages((prefix + current).map(Self.nestedRaw))
+        let decoded = try await AurotroneChatViewModel.decodeMessages((prefix + current).map(Self.nestedRaw))
         let raw = ChatTranscriptRow.build(from: ChatTranscriptRow.mergeToolResults(in: decoded))
         let settled = ChatTranscriptRow.collapseCompletedWork(raw, runWorking: false)
         let foldsEarlier = ["inferred-final", "inferred-only", "ambiguous-earlier", "unscoped-earlier", "known-current"]

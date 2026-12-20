@@ -240,7 +240,7 @@ export async function createRegisteredCompletionPair(context: GatewayRequestCont
               model: "synthetic-completion",
               timestamp: Date.now(),
             }),
-            __o: { runId: run.runId },
+            __aurotrone: { runId: run.runId },
           };
           SessionManager.open(childScope).appendMessage(message);
           return {

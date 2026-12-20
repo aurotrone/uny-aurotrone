@@ -1,4 +1,4 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.text.input.TextFieldValue

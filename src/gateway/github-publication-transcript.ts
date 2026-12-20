@@ -11,7 +11,7 @@ import { attachSessionTranscriptRunId } from "../sessions/transcript-events.js";
 import {
   AUTOMATION_RESULT_MODEL,
   AUROTRONE_TRANSCRIPT_ARTIFACT_API,
-} from "../shared/transcript-only-o-assistant.js";
+} from "../shared/transcript-only-aurotrone-assistant.js";
 import type {
   GitHubPublicationCoordinator,
   GitHubPublicationTranscriptReport,
@@ -104,7 +104,7 @@ export async function reportGitHubPublicationTranscript(
         api: AUROTRONE_TRANSCRIPT_ARTIFACT_API,
         model: AUTOMATION_RESULT_MODEL,
         excludeFromContext: true,
-        oModelPlacement: "pending" as const,
+        aurotroneModelPlacement: "pending" as const,
       }
     : {};
   const appended = await appendSessionTranscriptReport(
@@ -125,7 +125,7 @@ export async function reportGitHubPublicationTranscript(
           provider: "aurotrone",
           model: "gateway-publication",
           responseId: `${GITHUB_PUBLICATION_RESPONSE_PREFIX}${params.result.requestId}`,
-          oGitHubPublicationStatus: params.result.status,
+          aurotroneGitHubPublicationStatus: params.result.status,
           usage: makeZeroUsageSnapshot(),
           stopReason: "stop",
           timestamp: Date.now(),

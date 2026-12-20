@@ -323,10 +323,10 @@ export async function prepareDelegatedSystemAgentApproval(params: {
           configReview.retry === "arguments"
             ? "No change was made. Retry with config set and the complete updated args list so the command and its credential arguments can be reviewed together."
             : configReview.retry === "reference"
-              ? "No change was made. Retry with config set-ref and the complete SecretRef source, provider, and id so its target can be reviewed. For a file or exec reference whose identity cannot be shown safely, an admin with access to the computer running Aurotrone can use aurotrone config set locally with --ref-source, --ref-provider, and --ref-id. See https://docs.o.ai/cli/config#config-set-modes."
+              ? "No change was made. Retry with config set-ref and the complete SecretRef source, provider, and id so its target can be reviewed. For a file or exec reference whose identity cannot be shown safely, an admin with access to the computer running Aurotrone can use aurotrone config set locally with --ref-source, --ref-provider, and --ref-id. See https://docs.aurotrone.ai/cli/config#config-set-modes."
               : proposal.operation.kind === "config-unset"
                 ? "This configuration change includes details that ordinary approvals can’t safely display. No change was made. An admin with access to the computer running Aurotrone can inspect the configuration and use aurotrone config unset locally."
-                : "This configuration change includes details that ordinary approvals can’t safely display. No change was made. An admin with access to the computer running Aurotrone can inspect the configuration and use aurotrone config set locally. For a SecretRef, use --ref-source, --ref-provider, and --ref-id. See https://docs.o.ai/cli/config#config-set-modes.";
+                : "This configuration change includes details that ordinary approvals can’t safely display. No change was made. An admin with access to the computer running Aurotrone can inspect the configuration and use aurotrone config set locally. For a SecretRef, use --ref-source, --ref-provider, and --ref-id. See https://docs.aurotrone.ai/cli/config#config-set-modes.";
         params.session.engine.noteAssistantMessage(guidance);
         return { kind: "completed", reply: { ...reply, text: guidance } };
       }
@@ -416,7 +416,7 @@ export async function prepareDelegatedSystemAgentApproval(params: {
         record,
         respond: () => undefined,
         context: params.context,
-        requestEventName: "o.approval.requested",
+        requestEventName: "aurotrone.approval.requested",
         requestEvent,
         twoPhase: true,
         approvalKind: "system-agent",

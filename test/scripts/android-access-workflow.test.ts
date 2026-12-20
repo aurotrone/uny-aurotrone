@@ -30,7 +30,7 @@ const invalidApks = ["missing-abi", "wrong-variant", "ambiguous-output", "outsid
 it.skipIf(process.platform === "win32").each([4096, 16384])(
   "builds native APKs before starting the %i-byte-page emulator",
   (pageSize) => {
-    const root = tempDirs.make("o-android-build-order-");
+    const root = tempDirs.make("aurotrone-android-build-order-");
     const bin = path.join(root, "bin");
     const sdkInstaller = ".ci-harness/.github/actions/setup-android-toolchain/install-packages.sh";
     mkdirSync(bin);
@@ -91,11 +91,11 @@ fi`,
 it.skipIf(process.platform === "win32").each(["offline", "responsive"])(
   "disposes the owned emulator after boot failure with %s ADB",
   (mode) => {
-    const root = tempDirs.make("o-android-cleanup-");
+    const root = tempDirs.make("aurotrone-android-cleanup-");
     const lines = step.run.split("\n");
     const cleanup = lines
       .slice(
-        lines.findIndex((line: string) => line.includes("emulator -avd o-access")),
+        lines.findIndex((line: string) => line.includes("emulator -avd aurotrone-access")),
         lines.indexOf("trap cleanup EXIT") + 1,
       )
       .join("\n");
@@ -157,7 +157,7 @@ function rootAdmission(
   uid = "0",
   waitStatus = 0,
 ) {
-  const root = tempDirs.make("o-android-root-");
+  const root = tempDirs.make("aurotrone-android-root-");
   const bin = path.join(root, "bin");
   const state = path.join(root, "state");
   const calls = path.join(root, "calls.txt");
@@ -183,8 +183,8 @@ case "$*" in
   root) printf '%s\\n' "$ADB_TEST_ROOT_OUTPUT" >&2; exit "$ADB_TEST_ROOT_STATUS" ;;
   'shell id -u') printf '%s\\r\\n' "$ADB_TEST_UID"; exit "$ADB_TEST_UID_STATUS" ;;
   'shell getprop ro.build.fingerprint') exit 91 ;;
-  'shell am force-stop ai.o.app.debug' | uninstall*) ;;
-  'shell pm list packages ai.o.app.debug') ;;
+  'shell am force-stop ai.aurotrone.app.debug' | uninstall*) ;;
+  'shell pm list packages ai.aurotrone.app.debug') ;;
   *) echo "Unexpected adb command: $*" >&2; exit 99 ;;
 esac
 `,
@@ -260,7 +260,7 @@ it.each([0, 43])(
 );
 
 function verifyReports(mode: string) {
-  const root = tempDirs.make("o-access-reports-");
+  const root = tempDirs.make("aurotrone-access-reports-");
   const verification = step.run.split("python3 - <<'PY'\n")[1]?.split("\nPY")[0];
   if (!verification) {
     throw new Error("Missing native report verification");
@@ -271,18 +271,18 @@ import json, sys, zipfile
 mode = sys.argv[1]
 reports = Path('apps/android/app/build/outputs/androidTest-results/connected/debug')
 reports.mkdir(parents=True)
-name = 'OtherTest' if mode == 'wrong-class' else 'ai.o.app.gateway.CloudflareAccessNativeTest'
+name = 'OtherTest' if mode == 'wrong-class' else 'ai.aurotrone.app.gateway.CloudflareAccessNativeTest'
 child = '<failure/>' if mode == 'failed' else '<skipped/>' if mode == 'skipped' else ''
 case = '' if mode == 'empty' else f'<testcase classname="{name}" name="vector">{child}</testcase>'
 tls_methods = {
-    'ai.o.app.gateway.GatewaySessionTlsNativeTest': [
+    'ai.aurotrone.app.gateway.GatewaySessionTlsNativeTest': [
         'platformRootReachesReadyWithMatchingHostname',
         'platformRootRejectsWrongHostnameBeforeWebSocketUpgrade',
         'platformRootCannotBypassBlocklistedRawIntermediate',
         'matchingLeafPinReachesReadyDespiteDiscoveredIpHostnameMismatch',
         'wrongLeafPinRejectsBeforeWebSocketUpgrade',
         'matchingLeafPinCannotBypassBlocklistedRawIntermediate'],
-    'ai.o.app.ui.chat.ChatInlineWidgetTlsNativeTest': [
+    'ai.aurotrone.app.ui.chat.ChatInlineWidgetTlsNativeTest': [
         'platformRootFetchesDocumentWithMatchingHostname',
         'platformRootRejectsWrongHostnameWithoutOriginRequest',
         'platformRootCannotFetchThroughBlocklistedRawIntermediate',
@@ -298,7 +298,7 @@ if mode in ('failed-tls', 'skipped-tls'):
     tag = 'failure' if mode == 'failed-tls' else 'skipped'
     tls_cases[-1] = tls_cases[-1].replace('/>', f'><{tag}/></testcase>')
 (reports / 'TEST-device.xml').write_text(f'<testsuite>{case}{"".join(tls_cases)}</testsuite>')
-apk = Path('apps/android/app/build/outputs/apk/play/debug/o-2099.1.2-play-debug.apk')
+apk = Path('apps/android/app/build/outputs/apk/play/debug/aurotrone-2099.1.2-play-debug.apk')
 apk.parent.mkdir(parents=True)
 element = {'outputFile': '../outside.apk' if mode == 'outside-output' else apk.name, 'filters': []}
 metadata = {'variantName': 'thirdPartyDebug' if mode == 'wrong-variant' else 'playDebug',
@@ -357,7 +357,7 @@ it.each(["passed", ...invalidReports, ...invalidApks])(
     if (mode === "passed") {
       expect(result.status, result.stderr).toBe(0);
       expect(result.stdout.trim()).toBe(
-        "apps/android/app/build/outputs/apk/play/debug/o-2099.1.2-play-debug.apk",
+        "apps/android/app/build/outputs/apk/play/debug/aurotrone-2099.1.2-play-debug.apk",
       );
     } else {
       expect(result.status, result.stderr).not.toBe(0);

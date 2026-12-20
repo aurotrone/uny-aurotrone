@@ -44,7 +44,7 @@ describe("Talk client Gateway control teardown", () => {
       owner.control.onToolCall?.({
         itemId: `item-${ending}`,
         callId: `call-${ending}`,
-        name: "o_agent_consult",
+        name: "aurotrone_agent_consult",
         args: { question: "keep running after hangup" },
       });
       try {
@@ -238,7 +238,7 @@ describe("Talk client Gateway control teardown", () => {
     first.control.onToolCall?.({
       itemId: "item-replacement",
       callId: "call-replacement",
-      name: "o_agent_consult",
+      name: "aurotrone_agent_consult",
       args: { question: "keep running" },
     });
     await runStarted.promise;

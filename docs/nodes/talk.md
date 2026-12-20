@@ -29,7 +29,7 @@ it.
 
 For replies dominated by fenced code, `talk.speak` uses a short spoken message directing the listener to the screen. Inline code and ordinary prose remain part of the spoken reply.
 
-Apple Watch also retains **Talk to Aurotrone**, the separate [one-turn companion flow](/platforms/ios#talk-to-assistant-with-the-iphone). That flow uses native dictation, text relayed through the iPhone, and system-voice readback. **Talk on Watch** is the realtime path included in normal Watch setup. See [standalone voice setup](/platforms/ios#standalone-voice).
+Apple Watch also retains **Talk to Auro**, the separate [one-turn companion flow](/platforms/ios#talk-to-auro-with-the-iphone). That flow uses native dictation, text relayed through the iPhone, and system-voice readback. **Talk on Watch** is the realtime path included in normal Watch setup. See [standalone voice setup](/platforms/ios#standalone-voice).
 
 ## Talk documentation pages
 
@@ -201,15 +201,15 @@ The resolved `talk.config` response uses the same selection.
 | `silenceTimeoutMs`                       | `700` ms macOS/Android, `900` ms iOS        | Pause window before Talk sends the transcript.                                                                                                                                                                                                                 |
 | `interruptOnSpeech`                      | `true`                                      |                                                                                                                                                                                                                                                                |
 | `providers.<id>.outputFormat`            | `pcm_44100` macOS/iOS, `pcm_24000` Android  | Set `mp3_*` to force MP3 streaming.                                                                                                                                                                                                                            |
-| `consultThinkingLevel`                   | unset                                       | Thinking level override for the agent run behind realtime `o_agent_consult` calls and split STT/TTS replies.                                                                                                                                            |
-| `consultFastMode`                        | unset                                       | Fast-mode override for realtime `o_agent_consult` calls and split STT/TTS replies.                                                                                                                                                                      |
-| `realtime.provider`                      | -                                           | `openai` for WebRTC, `google` for provider WebSocket, or a bridge-only provider through Gateway relay.                                                                                                                                                         |
+| `consultThinkingLevel`                   | unset                                       | Thinking level override for the agent run behind realtime `aurotrone_agent_consult` calls and split STT/TTS replies.                                                                                                                                            |
+| `consultFastMode`                        | unset                                       | Fast-mode override for realtime `aurotrone_agent_consult` calls and split STT/TTS replies.                                                                                                                                                                      |
+| `realtime.provider`                      | -                                           | `openai` or Google Duplex for browser WebRTC, Google Bidi for provider WebSocket, or a bridge provider for Gateway relay.                                                                                                                                      |
 | `realtime.providers.<id>`                | -                                           | Provider-owned realtime config. Browsers receive only ephemeral/constrained session credentials, never a standard API key.                                                                                                                                     |
 | `realtime.providers.openai.speakerVoice` | `alloy` for GA; route-specific for GPT-Live | Built-in OpenAI realtime voice id (the older `voice` key still works but is deprecated). GA voices: `alloy`, `ash`, `ballad`, `cedar`, `coral`, `echo`, `marin`, `sage`, `shimmer`, `verse`. GPT-Live uses the route-specific voice families documented above. |
 | `realtime.model`                         | provider default                            | Realtime voice model. Overrides `realtime.providers.<id>.model` when both are set — the same precedence `talk.client.create` applies at session time.                                                                                                          |
-| `realtime.transport`                     | -                                           | `webrtc`: OpenAI WebRTC on iOS, in the browser, and on Watch with Gateway control. `provider-websocket`: browser-owned, stays on Gateway relay on iOS. `gateway-relay`: keeps provider audio on the Gateway; Android uses realtime only with this transport.   |
+| `realtime.transport`                     | -                                           | `webrtc`: OpenAI on iOS, browser and Watch, or Google Duplex in the browser. `provider-websocket`: Google Bidi in the browser, relay on iOS. `gateway-relay`: provider audio through the Gateway, including Android.                                           |
 | `realtime.brain`                         | -                                           | `agent-consult` routes realtime tool calls through Gateway policy; `direct-tools` is legacy direct-tool compatibility; `none` is for transcription/external orchestration.                                                                                     |
-| `realtime.consultRouting`                | -                                           | `provider-direct` preserves the provider's direct reply when it skips `o_agent_consult`; `force-agent-consult` routes finalized user transcripts through Aurotrone instead.                                                                              |
+| `realtime.consultRouting`                | -                                           | `provider-direct` preserves the provider's direct reply when it skips `aurotrone_agent_consult`; `force-agent-consult` routes finalized user transcripts through Aurotrone instead.                                                                              |
 | `realtime.instructions`                  | -                                           | Appends provider-facing system instructions to Aurotrone's built-in realtime prompt.                                                                                                                                                                            |
 
 Realtime Talk reads `talk.realtime`; Voice Call settings do not change it. Doctor copies
@@ -223,12 +223,14 @@ realtime provider.
 
 ### Gemini Live Duplex 1
 
-Select Google in Settings → Talk, set
-`talk.realtime.model` to `gemini-live-duplex-1`, and select `gateway-relay`.
-Speak into the microphone to begin. Duplex supports continuous audio and
-function calls. Talk and Voice Call shorten excess digital silence to keep playback
-near 250 ms. A burst of uninterrupted speech plays in full and can take longer
-to catch up. Typed turns and camera frames are unavailable.
+In Settings → Talk, select Google and `gemini-live-duplex-1`. A supported browser
+uses WebRTC when transport is automatic. You can also select WebRTC explicitly.
+Choose **Tap to talk** and speak first. Use **Turn camera on** to share the selected
+camera with Gemini. Turning the camera off or stopping Talk ends capture.
+
+For audio only, you can also select `gateway-relay`. The relay and Voice Call
+shorten excess digital silence to keep playback near 250 ms. Uninterrupted
+speech plays in full. Both transports support tools. Duplex accepts spoken turns.
 
 For a caller-first outbound Voice Call, set
 `plugins.entries.voice-call.config.realtime.providers.google.model` to
@@ -243,7 +245,7 @@ outbound calls that need a configured opening. End the call to stop streaming.
 - ElevenLabs `talk.speak` uses the resolved Talk format unless the request specifies one. Browser and Android Talk play raw PCM, 8 kHz μ-law, and 8 kHz A-law without changing the bytes returned to RPC clients. Read Aloud and native Chat Listen use `tts.speak` and keep the standard ElevenLabs MP3 format.
 - Native speech recognition requires the platform's speech and microphone access. Standalone Watch realtime requires microphone access, not local speech recognition.
 - The gateway resolves Talk playback through `talk.speak` using the active Talk provider. Android falls back to local system TTS only when that RPC is unavailable.
-- macOS local MLX playback uses the bundled `o-mlx-tts` helper when present, or an executable on `PATH`. Set `AUROTRONE_MLX_TTS_BIN` to point at a custom helper binary during development. The helper streams PCM, keeps one selected model resident, and supports Fish S2 Pro reference audio through `providers.mlx.referenceAudioPath` plus `referenceText`.
+- macOS local MLX playback uses the bundled `aurotrone-mlx-tts` helper when present, or an executable on `PATH`. Set `AUROTRONE_MLX_TTS_BIN` to point at a custom helper binary during development. The helper streams PCM, keeps one selected model resident, and supports Fish S2 Pro reference audio through `providers.mlx.referenceAudioPath` plus `referenceText`.
 - Voice directive value ranges (ElevenLabs): the `stability`, `similarity`, and `style` keys accept `0..1`. For `speed`, see the [ElevenLabs voice settings](/tools/tts/field-reference). The `latency_tier` key accepts `0..4`.
 
 ## Related

@@ -1,5 +1,5 @@
 import type { SourceReplyDeliveryMode } from "../auto-reply/get-reply-options.types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { getProgressPost } from "./embedded-agent-helpers/messaging-dedupe.js";
 import { readEmbeddedMessageDeliveryFact } from "./embedded-agent-message-delivery.js";
 import {
@@ -18,7 +18,7 @@ import { readToolResultDetails } from "./tool-result-error.js";
 
 type MessagingToolResultRoute = {
   sourceReplyDeliveryMode?: SourceReplyDeliveryMode;
-  config?: OConfig;
+  config?: AurotroneConfig;
   messageChannel?: string;
   messageProvider?: string;
   agentAccountId?: string;

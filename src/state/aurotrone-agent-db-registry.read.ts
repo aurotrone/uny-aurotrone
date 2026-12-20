@@ -15,18 +15,18 @@ import {
   type SqliteSchemaFacts,
 } from "../infra/sqlite-schema-facts.js";
 import { normalizeAgentId } from "../routing/session-key.js";
-import type { ORegisteredAgentDatabase } from "./o-agent-db-contract.js";
-import { getStateRuntimeSchemaAdmission } from "./o-state-db-admission.js";
-import { tableExists } from "./o-state-db-schema-helpers.js";
+import type { AurotroneRegisteredAgentDatabase } from "./aurotrone-agent-db-contract.js";
+import { getStateRuntimeSchemaAdmission } from "./aurotrone-state-db-admission.js";
+import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
 import {
   assertCanonicalAgentDatabasesPrimaryKey,
-  detectOStateDatabaseSchemaMigrationsFromDatabase,
+  detectAurotroneStateDatabaseSchemaMigrationsFromDatabase,
   STATE_SCHEMA_MIGRATION_READ_TABLES,
-} from "./o-state-db-schema-repair.js";
-import type { DB as OStateKyselyDatabase } from "./o-state-db.generated.js";
-import { resolveORegisteredAgentDatabasePath } from "./o-state-db.paths.js";
+} from "./aurotrone-state-db-schema-repair.js";
+import type { DB as AurotroneStateKyselyDatabase } from "./aurotrone-state-db.generated.js";
+import { resolveAurotroneRegisteredAgentDatabasePath } from "./aurotrone-state-db.paths.js";
 
-type OAgentRegistryDatabase = Pick<OStateKyselyDatabase, "agent_databases"> & {
+type AurotroneAgentRegistryDatabase = Pick<AurotroneStateKyselyDatabase, "agent_databases"> & {
   sqlite_master: { name: string; type: string };
 };
 
@@ -69,11 +69,11 @@ export function hasUnavailableMissingSqlitePath(pathname: string): boolean {
   }
 }
 
-export function readOAgentDatabaseRegistryRows(
+export function readAurotroneAgentDatabaseRegistryRows(
   database: EngineConnection,
   pathname: string,
 ) {
-  const db = getNodeSqliteKysely<OAgentRegistryDatabase>(database);
+  const db = getNodeSqliteKysely<AurotroneAgentRegistryDatabase>(database);
   const schema = getAdmittedSqliteSchemaFacts(database);
   const registryTable = isPostgresSqlConnection(database)
     ? tableExists(database, "agent_databases")
@@ -107,12 +107,12 @@ export function readAgentDatabasePreflightTargets(
   database: EngineConnection,
   registryPath: string,
 ) {
-  return readOAgentDatabaseRegistryRows(database, registryPath).flatMap((row) =>
+  return readAurotroneAgentDatabaseRegistryRows(database, registryPath).flatMap((row) =>
     typeof row.agent_id === "string" && typeof row.path === "string"
       ? [
           {
             agentId: row.agent_id,
-            path: resolveORegisteredAgentDatabasePath(registryPath, row.path),
+            path: resolveAurotroneRegisteredAgentDatabasePath(registryPath, row.path),
           },
         ]
       : [],
@@ -123,7 +123,7 @@ export function readRegisteredAgentDatabaseRows(
   database: EngineConnection,
   pathname: string,
   artifactPreserving: boolean,
-): ORegisteredAgentDatabase[] {
+): AurotroneRegisteredAgentDatabase[] {
   if (isPostgresSqlConnection(database)) {
     if (artifactPreserving) {
       requireNativeDatabaseFile("postgres", "file-snapshot");
@@ -135,7 +135,7 @@ export function readRegisteredAgentDatabaseRows(
       const schema = getAdmittedSqliteSchemaFacts(database);
       if (!schema || !readableSchemas.has(schema)) {
         if (
-          detectOStateDatabaseSchemaMigrationsFromDatabase(database, pathname).some(
+          detectAurotroneStateDatabaseSchemaMigrationsFromDatabase(database, pathname).some(
             ({ kind }) => STATE_SCHEMA_MIGRATION_READ_TABLES[kind].includes("agent_databases"),
           )
         ) {
@@ -149,9 +149,9 @@ export function readRegisteredAgentDatabaseRows(
       }
     }
   }
-  return readOAgentDatabaseRegistryRows(database, pathname).map((row) => ({
+  return readAurotroneAgentDatabaseRegistryRows(database, pathname).map((row) => ({
     agentId: normalizeAgentId(row.agent_id),
-    path: resolveORegisteredAgentDatabasePath(pathname, row.path),
+    path: resolveAurotroneRegisteredAgentDatabasePath(pathname, row.path),
     schemaVersion: row.schema_version,
     lastSeenAt: row.last_seen_at,
     sizeBytes: row.size_bytes,

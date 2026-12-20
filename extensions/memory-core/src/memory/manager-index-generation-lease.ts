@@ -1,5 +1,5 @@
-import { resolveGlobalMap } from "o/plugin-sdk/global-singleton";
-import { resolveUserPath } from "o/plugin-sdk/memory-core-host-engine-fs";
+import { resolveGlobalMap } from "aurotrone/plugin-sdk/global-singleton";
+import { resolveUserPath } from "aurotrone/plugin-sdk/memory-core-host-engine-fs";
 type Waiter = {
   kind: "read" | "write";
   resolve: (release: () => void) => void;
@@ -12,7 +12,7 @@ type GenerationLeaseState = {
 };
 
 const states = resolveGlobalMap<string, GenerationLeaseState>(
-  Symbol.for("o.memoryCore.indexGenerationLeases"),
+  Symbol.for("aurotrone.memoryCore.indexGenerationLeases"),
 );
 
 function createGenerationLeaseAbortError(signal?: AbortSignal): Error {

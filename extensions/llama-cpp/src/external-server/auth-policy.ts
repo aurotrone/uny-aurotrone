@@ -3,9 +3,9 @@ import {
   hasConfiguredSecretInput,
   isNonSecretApiKeyMarker,
   normalizeOptionalSecretInput,
-} from "o/plugin-sdk/provider-auth";
-import type { ModelProviderConfig } from "o/plugin-sdk/provider-model-shared";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-auth";
+import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { LLAMA_APP_SERVER, LLAMA_CPP_SERVER, type LlamaServerIdentity } from "./defaults.js";
 
 export function hasLlamaServerAuthorizationHeader(headers: unknown): boolean {

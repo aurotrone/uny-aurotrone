@@ -52,7 +52,7 @@ async function withBlockedLifecycle(
     runScript: ReturnType<typeof vi.fn<(script: PackageLifecycleScript) => Promise<void>>>;
   }) => Promise<void>,
 ) {
-  await withTestDir({ prefix: "o-package-lifecycle-" }, async (packageRoot) => {
+  await withTestDir({ prefix: "aurotrone-package-lifecycle-" }, async (packageRoot) => {
     const marker = await markModernLifecyclePending(packageRoot);
     const entered = createDeferred();
     const blocked = createDeferred();
@@ -116,7 +116,7 @@ describe("package lifecycle completion", () => {
   it.each(["throws", "leaves the marker"])(
     "retains pending state when modern postinstall %s",
     async (failure) => {
-      await withTestDir({ prefix: "o-package-lifecycle-failure-" }, async (packageRoot) => {
+      await withTestDir({ prefix: "aurotrone-package-lifecycle-failure-" }, async (packageRoot) => {
         const markerPath = await markModernLifecyclePending(packageRoot);
 
         await expect(
@@ -141,7 +141,7 @@ describe("package lifecycle completion", () => {
   it.each(["none", "preinstall", "postinstall"])(
     "completes the shipped dist guard after %s interruption",
     async (failedScript) => {
-      await withTestDir({ prefix: "o-package-lifecycle-legacy-" }, async (packageRoot) => {
+      await withTestDir({ prefix: "aurotrone-package-lifecycle-legacy-" }, async (packageRoot) => {
         const markerPath = path.join(packageRoot, PACKAGE_LIFECYCLE_PENDING_RELATIVE_PATH);
         const legacyGuardPath = path.join(packageRoot, LEGACY_PACKAGE_INSTALL_GUARD_RELATIVE_PATH);
         await fs.mkdir(path.dirname(legacyGuardPath), { recursive: true });

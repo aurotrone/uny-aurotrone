@@ -20,7 +20,7 @@ import { trackAsyncWork } from "../shared/async-work-scope.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { expectCollected } from "../test-utils/retention.js";
 import { createPluginRuntimeCapabilityLease } from "./capability-lease.js";
 import { createLazyPluginRuntime } from "./loader-module-runtime.js";
@@ -42,7 +42,7 @@ import type { PluginRuntime } from "./runtime/types.js";
 import { createPluginServiceNodeInvoker } from "./service-nodes.js";
 import { startPluginServices, type PluginServicesHandle } from "./services.test-support.js";
 import { createPluginRecord } from "./status.test-helpers.js";
-import type { OPluginServiceContext } from "./types.js";
+import type { AurotronePluginServiceContext } from "./types.js";
 
 const handles = new Set<PluginServicesHandle>();
 afterEach(async () => {
@@ -86,7 +86,7 @@ async function startFixture(
     );
   }
   markPluginRegistryActive(registry);
-  let serviceContext: OPluginServiceContext | undefined;
+  let serviceContext: AurotronePluginServiceContext | undefined;
   registry.services.push({
     id: "files-service",
     pluginId: record.id,
@@ -174,7 +174,7 @@ describe("service-owned node invocation", () => {
   });
 
   it.each([false, true])("isolates profile-backed=%s readers", async (profileBacked) => {
-    await withOTestState({}, async () => {
+    await withAurotroneTestState({}, async () => {
       const { context, nodeHandler } = await startFixture();
       const profile = ensureProfileForEmail("reader@example.test");
       setUserProfileRole(profile.id, "limited");

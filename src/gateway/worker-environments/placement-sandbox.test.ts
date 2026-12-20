@@ -5,7 +5,7 @@ import { activePlacement } from "./placement-suite.test-support.js";
 import type { WorkerEnvironmentService } from "./service.js";
 
 const environmentId = "worker:environment-1";
-const remoteWorkspaceDir = "/srv/o/workspaces/session-1";
+const remoteWorkspaceDir = "/srv/aurotrone/workspaces/session-1";
 
 function remoteExecPlacement() {
   return activePlacement("session-1", {

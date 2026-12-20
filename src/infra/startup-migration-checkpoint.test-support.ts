@@ -1,5 +1,5 @@
-import { withExistingOStateDatabaseReadOnly } from "../state/o-state-db-readonly.js";
-import type { DB } from "../state/o-state-db.generated.js";
+import { withExistingAurotroneStateDatabaseReadOnly } from "../state/aurotrone-state-db-readonly.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
 import { executeSqliteQueryTakeFirstSync, getNodeSqliteKysely } from "./kysely-sync.js";
 import {
   parseStateLeaseProcessOwner,
@@ -11,7 +11,7 @@ export function hasActiveStartupMigrationLeaseForTest({
   nowMs = Date.now(),
 }: { env?: NodeJS.ProcessEnv; nowMs?: number } = {}): boolean {
   return (
-    withExistingOStateDatabaseReadOnly(
+    withExistingAurotroneStateDatabaseReadOnly(
       ({ db }) => {
         const lease = executeSqliteQueryTakeFirstSync(
           db,

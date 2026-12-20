@@ -38,7 +38,7 @@ export async function renderSettledPastedTextAttachment(
   try {
     const container = renderChatView(overrides);
     await waitForSolid(() =>
-      expectDefined(container.querySelector("o-chat-pasted-text"), "pasted text attachment"),
+      expectDefined(container.querySelector("aurotrone-chat-pasted-text"), "pasted text attachment"),
     );
     flush();
     expect(read).toHaveBeenCalledOnce();

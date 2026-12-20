@@ -1,7 +1,7 @@
 import ApplicationServices
 import CoreGraphics
 import Foundation
-import OKit
+import AurotroneKit
 
 /// Linearizes caller cancellation against action completion outside MainActor.
 /// The cancellation handler must record authority loss synchronously; its actor
@@ -51,18 +51,18 @@ private final class ComputerActionCancellationState: @unchecked Sendable {
 /// older queued or suspended action before another action can start.
 @MainActor
 final class ComputerActionExecutionQueue {
-    typealias Operation = @MainActor (OComputerActParams, UInt64) async throws
-        -> OComputerActResult
+    typealias Operation = @MainActor (AurotroneComputerActParams, UInt64) async throws
+        -> AurotroneComputerActResult
     typealias CancellationHop = @Sendable (
         @escaping @MainActor @Sendable () -> Void) -> Void
 
     private struct QueuedAction {
         let id: UUID
-        let params: OComputerActParams
+        let params: AurotroneComputerActParams
         let lifecycleGeneration: UInt64
         let inputScopeId: UUID
         let operation: Operation
-        let continuation: CheckedContinuation<OComputerActResult, Error>
+        let continuation: CheckedContinuation<AurotroneComputerActResult, Error>
         let cancellationState: ComputerActionCancellationState
     }
 
@@ -73,7 +73,7 @@ final class ComputerActionExecutionQueue {
     private var pendingActions: [QueuedAction] = []
     private var drainTask: Task<Void, Never>?
     private var currentAction: QueuedAction?
-    private var currentActionTask: Task<OComputerActResult, Error>?
+    private var currentActionTask: Task<AurotroneComputerActResult, Error>?
     private var lifecycleReleasePending = false
     private var scopeReleasesPending: Set<UUID> = []
 
@@ -88,10 +88,10 @@ final class ComputerActionExecutionQueue {
     }
 
     func perform(
-        _ params: OComputerActParams,
+        _ params: AurotroneComputerActParams,
         lifecycleGeneration: UInt64,
         inputScopeId: UUID? = nil,
-        operation: @escaping Operation) async throws -> OComputerActResult
+        operation: @escaping Operation) async throws -> AurotroneComputerActResult
     {
         let actionID = UUID()
         let cancellationState = ComputerActionCancellationState()
@@ -357,7 +357,7 @@ struct ComputerControlPermissionSnapshot: Equatable, Sendable {
         static let staleAccessibilityRemediation = """
         Aurotrone may already appear enabled under System Settings → Privacy & Security → Accessibility. \
         If so, the grant is pinned to an older build: select Aurotrone, remove it with −, then re-add \
-        /Applications/O.app.
+        /Applications/Aurotrone.app.
         """
     }
 
@@ -419,7 +419,7 @@ final class ComputerActionService {
         case lifecycleChanged
         case invalidRequest(String)
         case staleObservation
-        case unsupportedAction(OComputerAction)
+        case unsupportedAction(AurotroneComputerAction)
         case refused(String)
 
         var errorDescription: String? {
@@ -490,10 +490,10 @@ final class ComputerActionService {
     #endif
 
     func perform(
-        _ params: OComputerActParams,
+        _ params: AurotroneComputerActParams,
         lifecycleGeneration: UInt64,
         inputScopeId: UUID? = nil,
-        checkScopeAllowed: @escaping @MainActor () throws -> Void = {}) async throws -> OComputerActResult
+        checkScopeAllowed: @escaping @MainActor () throws -> Void = {}) async throws -> AurotroneComputerActResult
     {
         try checkScopeAllowed()
         let scope = inputScopeId ?? self.defaultInputScopeId
@@ -515,10 +515,10 @@ final class ComputerActionService {
                params.windowRef == nil,
                !params.action.isWindowScopedOnly
             {
-                return OComputerActResult(
+                return AurotroneComputerActResult(
                     ok: false,
                     effect: .suspectedNoop,
-                    escalation: OComputerEscalation(
+                    escalation: AurotroneComputerEscalation(
                         recommended: "window-pixel",
                         reasonCode: "no_window_target"))
             }
@@ -535,7 +535,7 @@ final class ComputerActionService {
         }
     }
 
-    private func checkApprovalAllowed(_ action: OComputerAction, inputScopeId: UUID) throws {
+    private func checkApprovalAllowed(_ action: AurotroneComputerAction, inputScopeId: UUID) throws {
         do {
             try ApprovalPromptState.shared.checkComputerAction(action)
         } catch {
@@ -578,9 +578,9 @@ final class ComputerActionService {
     func typeTextForTesting(
         _ text: String,
         lifecycleGeneration: UInt64 = 0,
-        inputScopeId: UUID? = nil) async throws -> OComputerActResult
+        inputScopeId: UUID? = nil) async throws -> AurotroneComputerActResult
     {
-        let params = OComputerActParams(action: .type, text: text)
+        let params = AurotroneComputerActParams(action: .type, text: text)
         return try await self.executionQueue.perform(
             params,
             lifecycleGeneration: lifecycleGeneration,
@@ -591,7 +591,7 @@ final class ComputerActionService {
                 guard let self else { throw CancellationError() }
                 try self.executionQueue.checkExecutionAllowed(lifecycleGeneration: generation)
             }
-            return OComputerActResult(ok: true)
+            return AurotroneComputerActResult(ok: true)
         }
     }
     #endif

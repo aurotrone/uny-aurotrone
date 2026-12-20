@@ -1,8 +1,8 @@
 import crypto from "node:crypto";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { redactIdentifier } from "o/plugin-sdk/logging-core";
-import { normalizeAgentId } from "o/plugin-sdk/routing";
-import { createSubsystemLogger } from "o/plugin-sdk/runtime-env";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { redactIdentifier } from "aurotrone/plugin-sdk/logging-core";
+import { normalizeAgentId } from "aurotrone/plugin-sdk/routing";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
 import { isAllowlistedCaller, normalizePhoneNumber } from "../allowlist.js";
 import {
   buildCallVoicemailSpeechInstructions,

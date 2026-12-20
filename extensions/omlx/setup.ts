@@ -1,23 +1,23 @@
-import type { ProviderAppGuidedSetupContext } from "o/plugin-sdk/plugin-entry";
+import type { ProviderAppGuidedSetupContext } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   applyProviderAuthConfigPatch,
   buildApiKeyCredential,
   ensureApiKeyFromEnvOrPrompt,
   normalizeOptionalSecretInput,
-  type OConfig,
+  type AurotroneConfig,
   type SecretInput,
   type SecretInputMode,
-} from "o/plugin-sdk/provider-auth";
+} from "aurotrone/plugin-sdk/provider-auth";
 import {
   buildOpenAICompatibleLiveModels,
   LiveModelCatalogHttpError,
   runLiveProviderCatalog,
-} from "o/plugin-sdk/provider-catalog-live-runtime";
+} from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
 import {
   selectPreferredLocalModelId,
   type ModelProviderConfig,
-} from "o/plugin-sdk/provider-model-shared";
-import { applyProviderConnectionConfig } from "o/plugin-sdk/provider-onboard";
+} from "aurotrone/plugin-sdk/provider-model-shared";
+import { applyProviderConnectionConfig } from "aurotrone/plugin-sdk/provider-onboard";
 import {
   configureOpenAICompatibleSelfHostedProviderNonInteractive,
   discoverOpenAICompatibleLocalModels,
@@ -25,7 +25,7 @@ import {
   type ProviderAuthMethodNonInteractiveContext,
   type ProviderAuthResult,
   type ProviderCatalogContext,
-} from "o/plugin-sdk/provider-setup";
+} from "aurotrone/plugin-sdk/provider-setup";
 import { resolveOmlxHeaders, resolveOmlxSecret, withoutOmlxAuthentication } from "./connection.js";
 import {
   OMLX_API_KEY_ENV_VAR,
@@ -60,7 +60,7 @@ function headerPatch(
 function setupResult(
   listing: Listing,
   modelId: string,
-  config: OConfig,
+  config: AurotroneConfig,
 ): ProviderAuthResult {
   const { provider } = listing;
   const configured = config.models?.providers?.omlx;
@@ -289,7 +289,7 @@ export async function validateOmlxNonInteractive(ctx: NonInteractiveContext): Pr
 
 export async function configureOmlxNonInteractive(
   ctx: ProviderAuthMethodNonInteractiveContext,
-): Promise<OConfig | null> {
+): Promise<AurotroneConfig | null> {
   const prepared = await prepareNonInteractive(ctx);
   if (!prepared) {
     ctx.runtime.exit(1);
@@ -354,7 +354,7 @@ export async function configureOmlxNonInteractive(
 }
 
 async function listOmlxModels(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   baseUrl?: string;
   apiKey?: string;
@@ -393,7 +393,7 @@ async function listOmlxModels(params: {
       (configuredKey !== OMLX_API_KEY_ENV_VAR || !params.env[OMLX_API_KEY_ENV_VAR])
         ? (
             await (
-              await import("o/plugin-sdk/provider-auth-runtime")
+              await import("aurotrone/plugin-sdk/provider-auth-runtime")
             ).resolveApiKeyForProvider({
               provider: OMLX_PROVIDER_ID,
               cfg: {

@@ -116,7 +116,7 @@ it("cancels opened-target discovery on shutdown even when compensating close fai
   );
   const state = makeState("aurotrone");
   const aurotrone = createBrowserRouteContext({ getState: () => state }).forProfile("aurotrone");
-  const open = o.openTab("about:blank", { signal: new AbortController().signal });
+  const open = aurotrone.openTab("about:blank", { signal: new AbortController().signal });
   await vi.advanceTimersByTimeAsync(0);
   expect(timers.mock.calls.some((call) => call[1] === OPEN_TAB_DISCOVERY_POLL_MS)).toBe(true);
   expect(vi.getTimerCount()).toBe(1);

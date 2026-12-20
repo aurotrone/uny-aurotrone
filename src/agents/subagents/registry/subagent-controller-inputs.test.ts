@@ -17,7 +17,7 @@ import { bindSessionControllerEntryTarget } from "../../../sessions/session-cont
 import { resetSessionControllerStateForTest } from "../../../sessions/session-lifecycle-admission.test-support.js";
 import { createDeferredCore } from "../../../shared/deferred.js";
 import { createAgentDatabaseStartupObservation } from "../../../state/agent-database-startup-observation.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { createSubagentRunRecord } from "../../subagent-test-fixtures.test-helpers.js";
 import { reserveSubagentCompletionControllerSource as reserveCompletion } from "../announce/subagent-announce-controller-source.js";
 import {
@@ -117,7 +117,7 @@ it.each(["completion", "correction"] as const)(
 it.each(["default", "custom", "memory"] as const)(
   "retires a real completion reservation with its %s requester store",
   async (layout) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const sessionKey =
         layout === "memory" ? "agent:main:dashboard:incognito-completion" : "agent:main:main";
       const logicalStore =
@@ -127,7 +127,7 @@ it.each(["default", "custom", "memory"] as const)(
       const directory =
         layout === "custom" ? state.path("custom") : state.statePath("agents", "main", "agent");
       const databaseName =
-        layout === "memory" ? "incognito-o-agent.sqlite" : "o-agent.sqlite";
+        layout === "memory" ? "incognito-aurotrone-agent.sqlite" : "aurotrone-agent.sqlite";
       const physicalStore = path.join(directory, databaseName);
       setRuntimeConfigSnapshot(layout === "custom" ? { session: { store: logicalStore } } : {});
       await replaceSessionEntry(
@@ -160,7 +160,7 @@ it.each(["default", "custom", "memory"] as const)(
 );
 
 it("lets a restart resume claim the requester ahead of a competing child completion", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const sessionKey = "agent:main:main";
     const requesterStore = path.join(state.sessionsDir(), "sessions.json");
     const recovered = createDeferredCore();

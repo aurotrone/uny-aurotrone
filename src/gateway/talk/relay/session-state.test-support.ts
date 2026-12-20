@@ -4,9 +4,9 @@ import { testing as embeddedRunTesting } from "../../../agents/embedded-agent-ru
 import { ensureClientVoiceAgentSessionEntry } from "../../../talk/client-voice-session-write.js";
 import { clientVoiceSessionTesting } from "../../../talk/client-voice-session.test-support.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../../test-utils/aurotrone-test-state.js";
 import {
   cleanupSessionStateForTest,
   drainSessionStateForTest,
@@ -18,10 +18,10 @@ export function usePersistentRelayTestState(
   activeRelaySessions: Map<string, string>,
   settleTestRuns?: () => Promise<void>,
 ) {
-  let testState: OTestState;
+  let testState: AurotroneTestState;
 
   beforeAll(async () => {
-    testState = await createOTestState({
+    testState = await createAurotroneTestState({
       label: "talk-realtime-relay",
       scenario: "minimal",
     });

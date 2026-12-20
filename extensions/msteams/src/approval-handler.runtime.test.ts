@@ -2,12 +2,12 @@ import type {
   ExecApprovalPendingView,
   PendingApprovalView,
   PluginApprovalPendingView,
-} from "o/plugin-sdk/approval-handler-runtime";
+} from "aurotrone/plugin-sdk/approval-handler-runtime";
 import type {
   ExecApprovalRequest,
   PluginApprovalRequest,
-} from "o/plugin-sdk/approval-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/approval-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { msTeamsApprovalControls } from "./approval-card-actions.js";
 import { maybeHandleMSTeamsApprovalCardSubmit } from "./approval-card-submit.js";
@@ -15,8 +15,8 @@ import { createMSTeamsMessageHandlerDeps } from "./monitor-handler.test-helpers.
 import type { MSTeamsTurnContext } from "./sdk-types.js";
 
 const resolveApprovalOverGateway = vi.hoisted(() => vi.fn());
-vi.mock("o/plugin-sdk/approval-gateway-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/approval-gateway-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/approval-gateway-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/approval-gateway-runtime")>()),
   resolveApprovalOverGateway,
 }));
 
@@ -33,7 +33,7 @@ vi.mock("./send.js", async () => ({
 
 const { msTeamsApprovalNativeRuntime } = await import("./approval-handler.runtime.js");
 
-const cfg: OConfig = {
+const cfg: AurotroneConfig = {
   channels: {
     msteams: {
       enabled: true,
@@ -169,7 +169,7 @@ describe("msTeamsApprovalNativeRuntime", () => {
         from: { aadObjectId: "00000000-0000-4000-8000-000000000001" },
         conversation: { id: entry.conversationId },
         replyToId: entry.activityId,
-        value: { oAction: "approval", token },
+        value: { aurotroneAction: "approval", token },
       },
       sendActivity: vi.fn(async () => undefined),
       updateActivity: vi.fn(async () => undefined),

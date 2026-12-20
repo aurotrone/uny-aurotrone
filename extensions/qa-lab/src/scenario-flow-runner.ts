@@ -1,8 +1,8 @@
 import {
   annotateRuntimeExecutionError,
   noteRuntimeDynamicExecution,
-} from "o/plugin-sdk/runtime-env";
-import { isRecord as isPlainObject } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/runtime-env";
+import { isRecord as isPlainObject } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { QaEvidenceRttMeasurement } from "./evidence-summary.js";
 import type { QaTransportState } from "./qa-transport.js";
 import { readQaRestartCheckpoint } from "./report.js";
@@ -25,7 +25,7 @@ const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor as
 ) => (...fnArgs: unknown[]) => Promise<unknown>;
 
 const qaFlowImportLoaders: Record<string, QaFlowImportLoader> = {
-  "o/plugin-sdk/qa-runtime": () => import("o/plugin-sdk/qa-runtime"),
+  "aurotrone/plugin-sdk/qa-runtime": () => import("aurotrone/plugin-sdk/qa-runtime"),
   "./auth-profile.fixture.js": () => import("./auth-profile.fixture.js"),
   "./codex-plugin.fixture.js": () => import("./codex-plugin.fixture.js"),
   "./errors.js": () => import("./errors.js"),

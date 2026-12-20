@@ -3,14 +3,14 @@ import "../test-utils/prepare-compiled-subprocesses.js";
 import path from "node:path";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type { SpawnInput } from "../process/supervisor/types.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { resetProcessRegistryForTests } from "./bash-process-registry.test-support.js";
 import { createRunExit } from "./bash-tools.exec-runtime.test-support.js";
-import { createOOnlyToolConstructionPlan } from "./test-helpers/tool-construction-plan.js";
+import { createAurotroneOnlyToolConstructionPlan } from "./test-helpers/tool-construction-plan.js";
 
-let createOCodingTools: typeof import("./agent-tools.js").createOCodingTools;
+let createAurotroneCodingTools: typeof import("./agent-tools.js").createAurotroneCodingTools;
 
 const { mockExecApprovals, supervisorSpawnMock } = await vi.hoisted(async () => {
   const { resolveExecApprovalsFromFileInternal } =
@@ -46,10 +46,10 @@ const { mockExecApprovals, supervisorSpawnMock } = await vi.hoisted(async () => 
 beforeAll(async () => {
   await withEnvAsync(
     {
-      AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(os.tmpdir(), "o-test-no-bundled-extensions"),
+      AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(os.tmpdir(), "aurotrone-test-no-bundled-extensions"),
     },
     async () => {
-      ({ createOCodingTools } = await import("./agent-tools.js"));
+      ({ createAurotroneCodingTools } = await import("./agent-tools.js"));
     },
   );
 });
@@ -92,13 +92,13 @@ vi.mock("../infra/exec-approvals.js", async () => {
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(resetProcessRegistryForTests);
 
-describe("createOCodingTools safeBins", () => {
+describe("createAurotroneCodingTools safeBins", () => {
   it.each([true, false])("requires a custom safe-bin profile (configured=%s)", async (profiled) => {
     if (process.platform === "win32") {
       return;
     }
-    const tmpDir = tempDirs.make("o-safe-bins-");
-    const config: OConfig = {
+    const tmpDir = tempDirs.make("aurotrone-safe-bins-");
+    const config: AurotroneConfig = {
       tools: {
         exec: {
           host: "gateway",
@@ -108,12 +108,12 @@ describe("createOCodingTools safeBins", () => {
         },
       },
     };
-    const execTool = createOCodingTools({
+    const execTool = createAurotroneCodingTools({
       config,
       toolConstructionPlan: {
-        ...createOOnlyToolConstructionPlan(),
+        ...createAurotroneOnlyToolConstructionPlan(),
         includeShellTools: true,
-        includeOTools: false,
+        includeAurotroneTools: false,
       },
       exec: { notifyOnExit: false },
       sessionKey: "agent:main:main",

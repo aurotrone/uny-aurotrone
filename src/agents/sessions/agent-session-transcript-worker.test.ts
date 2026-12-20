@@ -17,9 +17,9 @@ import { beginReplyMessageInjectionTarget } from "../../sessions/session-control
 import { captureCurrentReplyMessageInjectionTarget } from "../../sessions/session-controller.message-injection.js";
 import { createUserTurnTranscriptRecorder } from "../../sessions/user-turn-transcript.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { steerActiveSessionWithOptionalDeliveryWait } from "../embedded-agent-runner/run/attempt-queue-message.js";
 import { appendAttemptCacheTtlIfNeeded } from "../embedded-agent-runner/run/attempt-thread-helpers.js";
 import { prepareEmbeddedAttemptTranscriptLifecycle } from "../embedded-agent-runner/run/attempt-transcript-lifecycle-prepare.js";
@@ -52,12 +52,12 @@ const call = (ids: string[], name = "read", args: Record<string, unknown> = {}) 
     ids.map((id) => ({ type: "toolCall", id, name, arguments: args })),
     "toolUse",
   );
-async function createTranscriptTarget(state: OTestState, sessionId: string) {
+async function createTranscriptTarget(state: AurotroneTestState, sessionId: string) {
   const target = {
     agentId: "main",
     sessionId,
     sessionKey: `agent:main:${sessionId}`,
-    storePath: path.join(state.agentDir("main"), "o-agent.sqlite"),
+    storePath: path.join(state.agentDir("main"), "aurotrone-agent.sqlite"),
   };
   const entry = { sessionId, updatedAt: 1 };
   await upsertSessionEntryCore(target, entry);
@@ -98,7 +98,7 @@ it("propagates transcript conflicts without synthesizing an assistant provider e
 });
 
 it("commits streamed and custom messages off the host thread and adopts the committed branch", async () => {
-  await withOTestState({ label: "session-stream-worker" }, async (state) => {
+  await withAurotroneTestState({ label: "session-stream-worker" }, async (state) => {
     const { target } = await createTranscriptTarget(state, "stream-worker");
     const manager = SessionManager.open(target, state.workspaceDir);
     manager.appendMessage(makeUserMessage("current turn", 1));
@@ -172,7 +172,7 @@ it("commits streamed and custom messages off the host thread and adopts the comm
       expectNoHostTranscriptSql();
       expect(manager.getLeafEntry()).toMatchObject({
         type: "custom",
-        customType: "o.cache-ttl",
+        customType: "aurotrone.cache-ttl",
       });
       const priorLeaf = manager.getLeafId();
       const customMessage = {
@@ -234,7 +234,7 @@ it("commits streamed and custom messages off the host thread and adopts the comm
 });
 
 it("preserves a newer native view and tool-result state when a worker receipt arrives late", async () => {
-  await withOTestState({ label: "session-delayed-receipt" }, async (state) => {
+  await withAurotroneTestState({ label: "session-delayed-receipt" }, async (state) => {
     const { target } = await createTranscriptTarget(state, "delayed-receipt");
     const manager = SessionManager.open(target, state.workspaceDir);
     const userId = manager.appendMessage(makeUserMessage("current turn", 1));
@@ -316,7 +316,7 @@ it("preserves a newer native view and tool-result state when a worker receipt ar
 });
 
 it("keeps the active turn and all steers after an earlier steer receipt rewrites its transcript", async () => {
-  await withOTestState({ label: "steer-transcript-conflict" }, async (state) => {
+  await withAurotroneTestState({ label: "steer-transcript-conflict" }, async (state) => {
     setRuntimeConfigSnapshot({});
     const { target, entry } = await createTranscriptTarget(state, "steer-conflict");
     const manager = guardSessionManager(
@@ -461,7 +461,7 @@ it("keeps the active turn and all steers after an earlier steer receipt rewrites
           role: "user",
           content: text,
           idempotencyKey,
-          __o: { steerTargetRunId: "active-run" },
+          __aurotrone: { steerTargetRunId: "active-run" },
         })),
       );
       expect(recorders.every(({ recorder }) => recorder.isPendingInputConsumed?.())).toBe(true);

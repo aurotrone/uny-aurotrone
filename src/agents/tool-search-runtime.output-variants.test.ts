@@ -58,7 +58,7 @@ async function expectResult(runtime: ToolSearchRuntime, operation: string, outpu
 }
 
 const annotation = (mapping: Record<string, number>, version = 1) => ({
-  "x-o-input-discriminator": { version, inputProperty: "operation", mapping },
+  "x-aurotrone-input-discriminator": { version, inputProperty: "operation", mapping },
 });
 
 function createFixture(

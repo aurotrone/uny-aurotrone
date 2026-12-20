@@ -1,5 +1,5 @@
 import XCTest
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 final class ChatSubmittedAppContextTests: XCTestCase {
     @MainActor
@@ -13,10 +13,10 @@ final class ChatSubmittedAppContextTests: XCTestCase {
     func testUnreadableContextDoesNotHideTheMessage() throws {
         for context in [["title": " "], ["title": String(repeating: "a", count: 201)], ["icon": "bad"]] {
             let input: [String: Any] = [
-                "role": "user", "content": "Keep this text.", "__o": ["id": "m1", "appContext": [context]],
+                "role": "user", "content": "Keep this text.", "__aurotrone": ["id": "m1", "appContext": [context]],
             ]
             let data = try JSONSerialization.data(withJSONObject: input)
-            let message = try JSONDecoder().decode(OChatMessage.self, from: data)
+            let message = try JSONDecoder().decode(AurotroneChatMessage.self, from: data)
             XCTAssertEqual(message.content.compactMap(\.text), ["Keep this text."])
             XCTAssertEqual(message.transcriptMessageID, "m1")
             XCTAssertNil(message.sourceMetadata?.appContext)
@@ -25,15 +25,15 @@ final class ChatSubmittedAppContextTests: XCTestCase {
 
     func testSavedAppReferencesStaySeparateFromTheMessage() throws {
         let json = #"""
-        {"role":"user","content":"Compare these observations.","__o":{"appContext":[
+        {"role":"user","content":"Compare these observations.","__aurotrone":{"appContext":[
           {"title":"Morning log","icon":"data:image/png;base64,AQID"},{"title":"Evening log"}
         ]}}
         """#
-        let message = try JSONDecoder().decode(OChatMessage.self, from: Data(json.utf8))
+        let message = try JSONDecoder().decode(AurotroneChatMessage.self, from: Data(json.utf8))
         XCTAssertEqual(message.content.compactMap(\.text), ["Compare these observations."])
         let encoded = try JSONEncoder().encode(message)
         let saved = try XCTUnwrap(JSONSerialization.jsonObject(with: encoded) as? [String: Any])
-        let metadata = try XCTUnwrap(saved["__o"] as? [String: Any])
+        let metadata = try XCTUnwrap(saved["__aurotrone"] as? [String: Any])
         let references = try XCTUnwrap(metadata["appContext"] as? [[String: String]])
         XCTAssertEqual(references, [
             ["title": "Morning log", "icon": "data:image/png;base64,AQID"], ["title": "Evening log"],

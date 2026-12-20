@@ -49,7 +49,7 @@ describe("zalo send", () => {
     ["empty caption", true, ""],
   ] as const)("sends UTF-16-safe %s without media rewrites", async (_name, photo, text) => {
     const api = await vi.importActual<typeof import("./api.js")>("./api.js");
-    const ssrf = await import("o/plugin-sdk/ssrf-runtime");
+    const ssrf = await import("aurotrone/plugin-sdk/ssrf-runtime");
     const pinnedHost = await ssrf.resolvePinnedHostnameWithPolicy("example.com", {
       lookupFn: async () => [{ address: "93.184.216.34", family: 4 }],
     });

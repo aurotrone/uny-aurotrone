@@ -6,11 +6,11 @@ import {
   formatEd25519PublicKey,
   formatIrohEndpointKey,
   generateEd25519Signer,
-} from "../../../../packages/o-id-protocol/src/index.ts";
+} from "../../../../packages/aurotrone-id-protocol/src/index.ts";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
 import { requestResult, transactionComplete } from "../../lib/chat/control-ui-database.runtime.ts";
-import { startOIdFeatureLifetime } from "../../lib/o-id/feature-lifetime.ts";
-import type { OIdPublication } from "../../lib/o-id/types.ts";
+import { startAurotroneIdFeatureLifetime } from "../../lib/aurotrone-id/feature-lifetime.ts";
+import type { AurotroneIdPublication } from "../../lib/aurotrone-id/types.ts";
 import "../../lib/toast-host.tsx";
 import { showMakeReachableDialog } from "./make-reachable-dialog.tsx";
 
@@ -22,7 +22,7 @@ afterEach(async () => {
   endFeature();
   vi.restoreAllMocks();
   if (storedDevice) {
-    const db = await requestResult(indexedDB.open("o-id", 1));
+    const db = await requestResult(indexedDB.open("aurotrone-id", 1));
     try {
       const transaction = db.transaction("owner-devices", "readwrite");
       transaction.objectStore("owner-devices").delete(auroId);
@@ -34,13 +34,13 @@ afterEach(async () => {
 });
 
 it("retains the setup anchor and gates controls through publication", async () => {
-  const toastHost = document.body.appendChild(document.createElement("o-toast-host"));
+  const toastHost = document.body.appendChild(document.createElement("aurotrone-toast-host"));
   onTestFinished(() => toastHost.remove());
-  endFeature = startOIdFeatureLifetime();
+  endFeature = startAurotroneIdFeatureLifetime();
   auroId = crypto.randomUUID();
   storedDevice = false;
   const key = await generateEd25519Signer();
-  const commit = Promise.withResolvers<{ publication: OIdPublication }>();
+  const commit = Promise.withResolvers<{ publication: AurotroneIdPublication }>();
   const request = vi.fn(async (_method: string, params: { action?: string; name?: string }) => {
     if (params.action === "check_name") {
       return { name: params.name, hostname: "studio-test.auros.test", available: true };

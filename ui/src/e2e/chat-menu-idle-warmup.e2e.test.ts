@@ -57,7 +57,7 @@ suite.define(() => {
           sessionKey,
         });
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, sessionKey));
-        const pane = page.locator("o-chat-pane.chat-pane-cache__pane--active");
+        const pane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active");
         const sessionTrigger = pane.getByRole("button", { name: "Actions for Warm menus" });
         const plusTrigger = pane.getByRole("button", { name: "Add attachment" });
         await sessionTrigger.waitFor({ state: "visible" });
@@ -72,7 +72,7 @@ suite.define(() => {
         await sessionTrigger.hover();
         await sessionHint.waitFor({ state: "attached" });
         const loadingRows = await countLoadingRows(page);
-        const sessionMenu = pane.locator("o-chat-header-session-menu");
+        const sessionMenu = pane.locator("aurotrone-chat-header-session-menu");
         const openMenus = async () => {
           await sessionTrigger.click();
           await sessionMenu

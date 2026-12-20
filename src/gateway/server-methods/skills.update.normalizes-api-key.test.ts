@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { REDACTED_SENTINEL } from "../../config/redact-snapshot.js";
 import { callGatewayHandler } from "./skills.test-helpers.js";
 
 let writtenConfig: unknown = null;
-let loadedConfig: OConfig = { skills: { entries: {} } };
-let authoredConfig: OConfig | undefined;
+let loadedConfig: AurotroneConfig = { skills: { entries: {} } };
+let authoredConfig: AurotroneConfig | undefined;
 const secretEntry = {
   apiKey: "secret-api-key-123",
   env: { GEMINI_API_KEY: "secret-env-key-456", BRAVE_REGION: "us" },
@@ -25,13 +25,13 @@ vi.mock("../../config/config.js", () => {
     },
     mutateConfigFileWithRetry: async (params: {
       mutate: (
-        draft: OConfig,
+        draft: AurotroneConfig,
         context: { snapshot: object; previousHash: string; attempt: number },
       ) => unknown;
     }) => {
       const draft = structuredClone(loadedConfig);
       const snapshot = {
-        path: "/tmp/o/config.json",
+        path: "/tmp/aurotrone/config.json",
         sourceConfig: loadedConfig,
         authoredConfig,
       };

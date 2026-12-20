@@ -68,8 +68,8 @@ async function seedChild() {
   assert(agentMiB * 6 + sharedMiB <= 6144, "Logical fixture payload must fit within 6 GiB");
   process.env = { ...env, AUROTRONE_GATEWAY_STARTUP_TRACE: "0" };
   const [agentOwner, stateOwner, entries, transcripts, health, fingerprints] = await Promise.all([
-    import("../../src/state/o-agent-db.js"),
-    import("../../src/state/o-state-db.js"),
+    import("../../src/state/aurotrone-agent-db.js"),
+    import("../../src/state/aurotrone-state-db.js"),
     import("../../src/config/sessions/session-accessor.sqlite-entry-store.js"),
     import("../../src/config/sessions/session-accessor.sqlite-transcript-store.js"),
     import("../../src/config/io.health-state.js"),
@@ -112,7 +112,7 @@ async function seedChild() {
     pluginValidation: "core-only",
   }).readConfigFileSnapshot();
   assert(snapshot.valid, JSON.stringify(snapshot.issues));
-  const shared = stateOwner.openOStateDatabase();
+  const shared = stateOwner.openAurotroneStateDatabase();
   health.patchConfigHealthEntryToStore(
     { env: process.env, homedir: () => env.HOME!, logger: console },
     configPath,
@@ -148,7 +148,7 @@ async function seedChild() {
         ? { path: path.join(root, "agents", agentId, "agent", "retained.sqlite") }
         : {}),
     };
-    const database = agentOwner.openOAgentDatabase(options);
+    const database = agentOwner.openAurotroneAgentDatabase(options);
     databasePaths.push(database.path);
     const count =
       Math.floor(((index + 1) * sessionCount) / 6) - Math.floor((index * sessionCount) / 6);
@@ -157,7 +157,7 @@ async function seedChild() {
       sessionKey: `agent:${agentId}:synthetic-${index}-${n}`,
     }));
     for (let offset = 0; offset < identities.length; offset += 100) {
-      agentOwner.runOAgentWriteTransaction((db) => {
+      agentOwner.runAurotroneAgentWriteTransaction((db) => {
         for (const identity of identities.slice(offset, offset + 100)) {
           entries.writeSessionEntry(db, identity.sessionKey, {
             sessionId: identity.sessionId,
@@ -190,7 +190,7 @@ async function seedChild() {
           message: { role: "user", content: [{ type: "text", text: nextText() }], timestamp: now },
         }),
       );
-      agentOwner.runOAgentWriteTransaction(
+      agentOwner.runAurotroneAgentWriteTransaction(
         (db) =>
           transcripts.appendTranscriptEventsInTransaction(db, { ...options, ...identity }, events),
         options,
@@ -203,7 +203,7 @@ async function seedChild() {
     }
     database.db.exec("PRAGMA wal_checkpoint(TRUNCATE)");
     leaveAgentWal.push(() =>
-      agentOwner.runOAgentWriteTransaction(
+      agentOwner.runAurotroneAgentWriteTransaction(
         (db) =>
           entries.writeSessionEntry(db, identities[0]!.sessionKey, {
             sessionId: identities[0]!.sessionId,
@@ -216,7 +216,7 @@ async function seedChild() {
   }
   const chunks = Math.ceil((sharedMiB * mib) / (64 * 1024));
   for (let offset = 0; offset < chunks; offset += 32) {
-    stateOwner.runOStateWriteTransaction(({ db }) => {
+    stateOwner.runAurotroneStateWriteTransaction(({ db }) => {
       const insert = db.prepare(
         "INSERT INTO plugin_state_entries (plugin_id, namespace, entry_key, value_json, created_at, expires_at) VALUES (?, ?, ?, ?, ?, NULL)",
       );
@@ -231,9 +231,9 @@ async function seedChild() {
     await setImmediate();
   }
   shared.db.exec("PRAGMA wal_checkpoint(TRUNCATE)");
-  const { listORegisteredAgentDatabases } =
-    await import("../../src/state/o-agent-db-registry.js");
-  const registrations = listORegisteredAgentDatabases({ env: process.env });
+  const { listAurotroneRegisteredAgentDatabases } =
+    await import("../../src/state/aurotrone-agent-db-registry.js");
+  const registrations = listAurotroneRegisteredAgentDatabases({ env: process.env });
   assert.equal(registrations.length, 6, "Canonical owner must register all six databases");
   const healthState = health.readConfigHealthStateFromStore({
     env: process.env,
@@ -247,7 +247,7 @@ async function seedChild() {
   for (const leaveWal of leaveAgentWal) {
     leaveWal();
   }
-  stateOwner.runOStateWriteTransaction(({ db }) =>
+  stateOwner.runAurotroneStateWriteTransaction(({ db }) =>
     db
       .prepare("UPDATE config_health_entries SET updated_at_ms = ? WHERE config_path = ?")
       .run(now, configPath),

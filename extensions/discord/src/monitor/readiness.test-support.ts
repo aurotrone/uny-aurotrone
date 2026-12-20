@@ -1,6 +1,6 @@
 import { EventEmitter } from "node:events";
-import type { ChannelAccountSnapshot } from "o/plugin-sdk/channel-contract";
-import type { RuntimeEnv } from "o/plugin-sdk/runtime-env";
+import type { ChannelAccountSnapshot } from "aurotrone/plugin-sdk/channel-contract";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
 import { vi } from "vitest";
 import type { WebSocket } from "ws";
 import { Client } from "../internal/client.js";

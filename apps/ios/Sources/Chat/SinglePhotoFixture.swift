@@ -1,5 +1,5 @@
 #if DEBUG
-import OChatUI
+import AurotroneChatUI
 import UIKit
 
 enum SinglePhotoFixture: String {
@@ -7,7 +7,7 @@ enum SinglePhotoFixture: String {
 
     static var current: Self? {
         let args = ProcessInfo.processInfo.arguments
-        guard let index = args.firstIndex(of: "--o-single-photo-fixture"), args.indices.contains(index + 1)
+        guard let index = args.firstIndex(of: "--aurotrone-single-photo-fixture"), args.indices.contains(index + 1)
         else { return nil }
         return Self(rawValue: args[index + 1])
     }
@@ -20,7 +20,7 @@ enum SinglePhotoFixture: String {
         "artifact_managed_image_print-" + self.rawValue
     }
 
-    var messages: [OChatMessage] {
+    var messages: [AurotroneChatMessage] {
         let time = Date().timeIntervalSince1970 * 1000
         return [
             .init(
@@ -45,7 +45,7 @@ enum SinglePhotoFixture: String {
         ]
     }
 
-    func image(id: String) -> OChatMediaData? {
+    func image(id: String) -> AurotroneChatMediaData? {
         guard id == self.inbound || id == self.managed else { return nil }
         let size = self == .portrait ? CGSize(width: 160, height: 256) : CGSize(width: 256, height: 144)
         let format = UIGraphicsImageRendererFormat()

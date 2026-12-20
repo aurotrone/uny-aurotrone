@@ -12,7 +12,7 @@ import {
   getProcessStartTime,
   isPidAlive,
 } from "../shared/pid-alive.js";
-import { resolveOStateDirForDatabasePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneStateDirForDatabasePath } from "../state/aurotrone-state-db.paths.js";
 import { readProcessMachineIdentity } from "./current-machine-identity.js";
 import { acquireFileLockSync } from "./file-lock-manager.js";
 import {
@@ -24,7 +24,7 @@ import {
   type LockPayload,
 } from "./gateway-lock-payload.js";
 import { classifyGatewayLockProcessNamespace } from "./gateway-lock-recovery-namespace.js";
-import { classifyOArgv } from "./gateway-process-argv.js";
+import { classifyAurotroneArgv } from "./gateway-process-argv.js";
 import {
   ensureOwnerDirectory,
   resolveStateOwnerIdentity,
@@ -149,7 +149,7 @@ export function assertPersistedStateDatabaseAccessAllowed(params: {
 }
 
 export function defaultPayload(databasePath: string): LockPayload {
-  const stateDir = resolveOStateDirForDatabasePath(databasePath);
+  const stateDir = resolveAurotroneStateDirForDatabasePath(databasePath);
   const startTime = getFileLockProcessStartTime(process.pid);
   const parentPid = getCliParentPid();
   const parentStartTime = parentPid === undefined ? null : getFileLockProcessStartTime(parentPid);
@@ -233,7 +233,7 @@ function assertGatewayRestorationPriority(
   if (
     payload.pid === process.pid &&
     isForegroundGatewayRunArgv(process.argv) &&
-    classifyOArgv(process.argv, { command: "gateway" }).kind === "aurotrone"
+    classifyAurotroneArgv(process.argv, { command: "gateway" }).kind === "aurotrone"
   ) {
     return;
   }

@@ -3,20 +3,20 @@ import path from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { writeFixtureJson } from "../cli/cli-fixtures.test-support.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { prepareUpdateCandidateRehearsal } from "../infra/update-candidate-rehearsal.js";
 import { materializeUpdateCandidateStateWorker } from "../infra/update-candidate-state.test-support.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { inspectPreparedDoctorRehearsal } from "./doctor-update-rehearsal-inventory.js";
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 
 it("normalizes external data before real producer Doctor admission without new authority", async () => {
-  await withOTestState({ scenario: "minimal" }, async (source) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (source) => {
     const root = dirs.make("rehearsal-plugin-source-");
     const candidate = path.join(root, "candidate");
     const plugin = path.join(root, "payload");
@@ -43,14 +43,14 @@ it("normalizes external data before real producer Doctor admission without new a
     await fs.writeFile(path.join(modules, "dependency", "package.json"), '{"name":"dependency"}');
     await fs.symlink(candidate, path.join(modules, "aurotrone"), "dir");
     await fs.symlink(modules, path.join(plugin, "node_modules"), "dir");
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { entries: { main: {} } },
       plugins: {
         installs: { example: { source: "path", sourcePath: locator, installPath: locator } },
       },
     };
-    openOStateDatabase({ env: source.env });
-    closeOStateDatabaseForTest();
+    openAurotroneStateDatabase({ env: source.env });
+    closeAurotroneStateDatabaseForTest();
     const rehearsal = await prepareUpdateCandidateRehearsal({
       config,
       stateDir: source.stateDir,
@@ -65,7 +65,7 @@ it("normalizes external data before real producer Doctor admission without new a
         assertCurrent() {},
       };
       const raw = await fs.readFile(rehearsal.configPath, "utf8");
-      const copied: OConfig = JSON.parse(raw);
+      const copied: AurotroneConfig = JSON.parse(raw);
       const alias = copied.plugins!.installs!.example!.installPath!;
       expect((await fs.lstat(alias)).isSymbolicLink()).toBe(true);
       expect(

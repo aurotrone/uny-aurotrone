@@ -20,7 +20,7 @@ import { resolveMessageSecretScope } from "../cli/message-secret-scope.js";
 import { createOutboundSendDeps, type CliDeps } from "../cli/outbound-send-deps.js";
 import { withProgress } from "../cli/progress.js";
 import { captureRuntimeConfigAsyncReader } from "../config/config.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { LOCAL_HOST } from "../gateway/operator-admission.js";
 import type { OutboundSendDeps } from "../infra/outbound/deliver.js";
 import {
@@ -48,10 +48,10 @@ import { resolveUserPath } from "../utils.js";
 import { normalizeMessageChannel } from "../utils/message-channel.js";
 
 export type MessageSendOwner =
-  | { config: OConfig; requestOwner: OwnerRequest; allowedChannels?: readonly string[] }
+  | { config: AurotroneConfig; requestOwner: OwnerRequest; allowedChannels?: readonly string[] }
   | { assertCurrent: () => void; signal: AbortSignal; localGatewayAbsent?: true };
 
-function resolveMessageCommandAgentId(cfg: OConfig) {
+function resolveMessageCommandAgentId(cfg: AurotroneConfig) {
   return resolveAmbientOwnerAgentId(cfg, undefined, {
     surface: "message CLI",
     hint: `Run ${formatCliCommand("aurotrone config set agents.defaults.systemAgent.agentId <id>")} with a configured agent ID.`,

@@ -6,12 +6,12 @@ import net from "node:net";
 import path from "node:path";
 import { createServer as createTlsServer } from "node:tls";
 import { describe, expect, it } from "vitest";
-import { createOTestInstance } from "../../test/helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "../../test/helpers/aurotrone-test-instance.js";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { TEST_TLS_CERT_PEM, TEST_TLS_KEY_PEM } from "../../test/helpers/tls-fixture.js";
 import { isLiveTestEnabled } from "../agents/live-test-helpers.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { loadOrCreateDeviceIdentity } from "../infra/device-identity.js";
 import { buildCatalogModel } from "../plugin-sdk/provider-catalog.test-support.js";
 import { listKnownProviderAuthEnvVarNamesCore } from "../secrets/provider-env-vars.js";
@@ -162,7 +162,7 @@ describeLive("quiet steering with real caller authority", () => {
   }) => {
     const relay = await providerRelay(signal);
     const profile = "quiet-proof-" + randomUUID().slice(0, 8);
-    const instance = await createOTestInstance({
+    const instance = await createAurotroneTestInstance({
       name: profile,
       signal,
       startTimeoutMs: 180_000,
@@ -218,7 +218,7 @@ describeLive("quiet steering with real caller authority", () => {
       "low@quiet.example.test",
       "third@quiet.example.test",
     ];
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       gateway: {
         mode: "local",
         port: instance.port,

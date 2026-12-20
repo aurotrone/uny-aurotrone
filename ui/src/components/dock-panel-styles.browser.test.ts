@@ -93,15 +93,15 @@ function applyContentStyle(
 
 it("keeps embedded panels in flow when another panel injects shared dock styles", () => {
   for (const [tag, styles] of [
-    ["o-browser-panel", browserStyles],
-    ["o-desktop-panel", desktopStyles],
-    ["o-terminal-panel", ""],
+    ["aurotrone-browser-panel", browserStyles],
+    ["aurotrone-desktop-panel", desktopStyles],
+    ["aurotrone-terminal-panel", ""],
   ] as const) {
     const host = document.createElement(tag);
     const style = document.createElement("style");
     style.textContent = `${dockStyles}\n${styles}`;
     host.append(style);
-    if (tag !== "o-terminal-panel") {
+    if (tag !== "aurotrone-terminal-panel") {
       const panel = document.createElement("section");
       panel.className = "bp bp--embedded";
       host.append(panel);

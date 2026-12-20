@@ -16,14 +16,14 @@ import { readRestartSentinelReadOnly } from "../../infra/restart-sentinel.js";
 import { runtimeProcessEntrypoints } from "../../infra/runtime-process-entrypoints.js";
 import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
 import * as snapshot from "../../infra/sqlite-snapshot-source.js";
-import * as temporaryRoot from "../../infra/tmp-o-dir.js";
+import * as temporaryRoot from "../../infra/tmp-aurotrone-dir.js";
 import * as sentinel from "../../infra/update-control-plane-sentinel.js";
 import { createManagedHandoffLeaseStore } from "../../infra/update-managed-service-handoff-lease.js";
 import * as ledger from "../../infra/update-run-ledger.js";
 import { renderUpdateRunSummary } from "../../infra/update-run-notice.js";
 import { defaultRuntime } from "../../runtime.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
 import type { UpdateCommandOptions } from "./shared.js";
 import {
   requestUpdateCommandExecutorCancellation as cancelExecutor,
@@ -77,7 +77,7 @@ beforeEach(async () => {
   base = await fs.realpath(dirs.make("update-terminal-outcome-"));
   const temporary = path.join(base, "private-tmp");
   await fs.mkdir(temporary, { mode: 0o700 });
-  vi.spyOn(temporaryRoot, "resolvePreferredOTmpDir").mockReturnValue(temporary);
+  vi.spyOn(temporaryRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(temporary);
   vi.stubEnv("AUROTRONE_STATE_DIR", path.join(base, "state"));
   vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(base, "state", "aurotrone.json"));
   vi.stubEnv("AUROTRONE_UPDATE_RUN_HANDOFF", "");
@@ -90,7 +90,7 @@ beforeEach(async () => {
 });
 afterEach(() => {
   __setFsSafeTestHooksForTest(undefined);
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   clearRuntimeConfigSnapshot();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
@@ -240,7 +240,7 @@ it.skipIf(process.platform === "win32")(
         expectPublication(anchor);
         afterRelease = releasedState(run, anchor);
         postReleaseRenames = rename.mock.calls.length;
-        closeOStateDatabaseForTest();
+        closeAurotroneStateDatabaseForTest();
         postReleaseRead = vi
           .spyOn(snapshot, "prepareSqliteReadOnlyLocationSync")
           .mockImplementation(() => {
@@ -383,7 +383,7 @@ it
         });
         expectPublication(anchor);
         journal = readJournal(anchor);
-        closeOStateDatabaseForTest();
+        closeAurotroneStateDatabaseForTest();
         postReleaseRead = vi.spyOn(snapshot, "prepareSqliteReadOnlyLocationSync");
         throw originalFailure;
       },

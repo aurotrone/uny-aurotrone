@@ -15,11 +15,11 @@ import {
 } from "../infra/sqlite-database-admission.js";
 import { resolveDatabasePathKey } from "../infra/sqlite-worker-identity.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../state/o-agent-db-lifecycle.js";
-import { closeOStateDatabaseByPathAsync } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../state/aurotrone-agent-db-lifecycle.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { closeStateDatabaseForTest } from "./database-cleanup.js";
 
 export async function drainSessionStateForTest(
@@ -48,10 +48,10 @@ export async function cleanupSessionStateForTest(
     }
   }
   closeAuthProfileReadPool({ kind: "root", rootPath });
-  await closeOAgentDatabasesAsync(rootPath);
-  closeOAgentDatabasesForTest(rootPath);
-  await closeOStateDatabaseByPathAsync(
-    resolveOStateSqlitePath({ ...process.env, AUROTRONE_STATE_DIR: options.stateDir }),
+  await closeAurotroneAgentDatabasesAsync(rootPath);
+  closeAurotroneAgentDatabasesForTest(rootPath);
+  await closeAurotroneStateDatabaseByPathAsync(
+    resolveAurotroneStateSqlitePath({ ...process.env, AUROTRONE_STATE_DIR: options.stateDir }),
   );
   const admittedRoot = resolveDatabasePathKey(rootPath);
   for (const { location } of captureSqliteDatabaseAdmissions()) {
@@ -72,16 +72,16 @@ export function useSessionStoreTempDirs(
     }
     const currentRoot = root;
     root = undefined;
-    await closeOAgentDatabasesAsync(currentRoot);
-    closeOAgentDatabasesForTest(currentRoot);
+    await closeAurotroneAgentDatabasesAsync(currentRoot);
+    closeAurotroneAgentDatabasesForTest(currentRoot);
     await closeStateDatabaseForTest();
     await fs.rm(currentRoot, { recursive: true, force: true });
   });
   return {
     make() {
-      // o-temp-dir: allow suite-owned session stores require one drain before removal
+      // aurotrone-temp-dir: allow suite-owned session stores require one drain before removal
       root ??= mkdtempSync(path.join(realpathSync.native(os.tmpdir()), prefix));
-      // o-temp-dir: allow isolated cases share the suite's database teardown
+      // aurotrone-temp-dir: allow isolated cases share the suite's database teardown
       return mkdtempSync(path.join(root, "case-"));
     },
   };

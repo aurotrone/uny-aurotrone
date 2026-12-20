@@ -75,7 +75,7 @@ it.each(["literal", "template"])(
       moduleResolve,
       URL,
       markPluginSourceAcquisitionError: (error: unknown) => error,
-      __oStandaloneRootUrl: pathToFileURL(root + path.sep).href,
+      __aurotroneStandaloneRootUrl: pathToFileURL(root + path.sep).href,
       commonJsEntries: new Set(),
       embedded: (value: string) =>
         value === imageEntry ? imageEntry : embeddedPaths[path.relative(root, value)],

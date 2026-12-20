@@ -1,10 +1,10 @@
 import { splitTrailingAuthProfile } from "../../../agents/model-ref-profile.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { createDoctorModelRefResolver } from "./model-reference-resolver.js";
 import type { DoctorModelReplacement } from "./model-replacement.js";
 
 export function createModelAliasCanonicalizer(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   choices: readonly DoctorModelReplacement[],
 ) {
   const resolve = createDoctorModelRefResolver(cfg);

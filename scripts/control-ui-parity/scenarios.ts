@@ -96,8 +96,8 @@ function routeScene(route: RouteId): Scene {
       route === "workboard" || route === "plugin"
         ? ".workboard"
         : destination === "activity" || destination === "logs"
-          ? `o-${host}-page .content-header`
-          : `o-${host}-page`,
+          ? `aurotrone-${host}-page .content-header`
+          : `aurotrone-${host}-page`,
     ...(route === "workboard" || route === "plugin" ? { scenario: parityWorkboardScenario } : {}),
     ...(route === "cron"
       ? {
@@ -113,12 +113,12 @@ const loadingRoutes: Array<{ route: RouteId; method: string; ready: string }> = 
   {
     route: "channels",
     method: "channels.pairing.list",
-    ready: "o-channels-page .settings-loading-skeleton",
+    ready: "aurotrone-channels-page .settings-loading-skeleton",
   },
   {
     route: "secrets",
     method: "secrets.store.list",
-    ready: "o-secrets-page .settings-loading-skeleton",
+    ready: "aurotrone-secrets-page .settings-loading-skeleton",
   },
   { route: "mcp", method: "config.get", ready: ".mcp-server-list .settings-loading-skeleton" },
   {
@@ -138,7 +138,7 @@ const modelSettingsScenario: NativeControlUiMockGatewayScenario = {
     "codex.accountUsage",
     "models.authLogin",
     "wizard.next",
-    "o.setup.detect",
+    "aurotrone.setup.detect",
   ],
   methodResponses: {
     "models.authStatus": {
@@ -198,7 +198,7 @@ const modelSettingsScenario: NativeControlUiMockGatewayScenario = {
         sensitive: true,
       },
     },
-    "o.setup.detect": {
+    "aurotrone.setup.detect": {
       candidates: [
         {
           kind: "codex-cli",
@@ -233,7 +233,7 @@ const modelSettingsPage: Scene = {
   id: "models-configured",
   label: "Models: configured defaults and provider",
   path: "/settings/model-providers",
-  ready: "o-model-providers-page",
+  ready: "aurotrone-model-providers-page",
   scenario: modelSettingsScenario,
   prepare: async (page) => {
     await page.locator('[data-provider-id="openai"] .provider-row__summary').waitFor();
@@ -393,7 +393,7 @@ export const scenes: Scene[] = [
     label: "Model Setup: discovery loading",
     ready: ".model-setup__loading",
     loading: true,
-    scenario: { ...modelSettingsScenario, heldMethods: ["o.setup.detect"] },
+    scenario: { ...modelSettingsScenario, heldMethods: ["aurotrone.setup.detect"] },
     prepare: async (page) => {
       await page.getByRole("button", { name: "Find local models", exact: true }).click();
     },
@@ -405,7 +405,7 @@ export const scenes: Scene[] = [
     scenario: {
       ...modelSettingsScenario,
       methodResponses: {
-        "o.setup.detect": {
+        "aurotrone.setup.detect": {
           __mockError: {
             code: "UNAVAILABLE",
             message: "Synthetic discovery unavailable. Retry the request.",
@@ -514,7 +514,7 @@ export const scenes: Scene[] = [
       const row = page.locator(`.sidebar-recent-session[data-session-key="${sessionKey}"]`);
       await row.waitFor({ state: "visible" });
       await row.click({ button: "right" });
-      await page.locator("o-session-menu").getByRole("menu").waitFor();
+      await page.locator("aurotrone-session-menu").getByRole("menu").waitFor();
     },
   },
   {
@@ -571,7 +571,7 @@ export const scenes: Scene[] = [
         await groups.hover();
       }
       await page.getByRole("menuitem", { name: "New group", exact: true }).click();
-      await page.locator("o-modal-dialog input").waitFor();
+      await page.locator("aurotrone-modal-dialog input").waitFor();
     },
   },
   {
@@ -629,7 +629,7 @@ export const scenes: Scene[] = [
       for (const document of parityReaderDocuments) {
         await page.locator(`.chat-text a[href="${document.url}"]`).click();
         await page
-          .locator("o-link-reader-panel")
+          .locator("aurotrone-link-reader-panel")
           .getByRole("heading", { name: document.title, exact: true })
           .waitFor();
       }
@@ -659,7 +659,7 @@ export const scenes: Scene[] = [
     id: "question-pending",
     label: "Question document: options and disabled submit",
     path: "/ask/parity",
-    ready: "o-chat-question-panel",
+    ready: "aurotrone-chat-question-panel",
     scenario: standaloneQuestionScenario,
     prepare: async (page) => {
       await expect

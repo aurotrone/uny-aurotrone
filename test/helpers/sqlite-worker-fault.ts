@@ -23,7 +23,7 @@ export function useSqliteWorkerFault(rules: readonly SqliteWorkerFault[]) {
           return create(filename, options);
         }
         const entry = typeof filename === "string" ? pathToFileURL(filename) : filename;
-        const key = "o.test.sqliteWorkerFault";
+        const key = "aurotrone.test.sqliteWorkerFault";
         const previous = getEnvironmentData(key);
         setEnvironmentData(key, {
           entry: entry.href,

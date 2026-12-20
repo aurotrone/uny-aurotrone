@@ -1,12 +1,12 @@
 import { threadId } from "node:worker_threads";
 import { isPromiseLike } from "@aurotrone/normalization-core/promise-like";
 import { resolveGlobalSingleton } from "../../shared/global-singleton.js";
-import { getODatabaseMaintenanceScope } from "../../state/o-state-maintenance-context.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../../state/aurotrone-state-maintenance-context.js";
 
 export type DatabaseProcessRole = "gateway" | "cli-oneshot";
 
 const processRole = resolveGlobalSingleton(
-  Symbol.for("o.databaseProcessRole"),
+  Symbol.for("aurotrone.databaseProcessRole"),
   (): { role?: DatabaseProcessRole } => ({}),
 );
 
@@ -38,7 +38,7 @@ export function withEngineStoreAdmission<T>(operation: () => T): T {
 
 export function assertEngineStoreExecutionAllowed(): void {
   if (threadId === 0 && admissionDepth === 0 && processRole.role !== "cli-oneshot") {
-    const maintenance = getODatabaseMaintenanceScope();
+    const maintenance = getAurotroneDatabaseMaintenanceScope();
     if (maintenance?.ownsSchemaMaintenance) {
       maintenance.assertAdmissionLifecycle();
       return;

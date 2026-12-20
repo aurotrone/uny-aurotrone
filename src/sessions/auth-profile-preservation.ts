@@ -11,13 +11,13 @@ import { resolveModelProviderAuthConfig } from "../agents/model-auth-provider-ro
 import { resolveProviderIdForAuth } from "../agents/provider-auth-aliases.js";
 import type { SessionEntry } from "../config/sessions.js";
 import { resolveCollapsedSessionAuthPinSource } from "../config/sessions/auth-profile-override-provenance.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
 import { isUserModelAuthProfileId } from "../state/user-model-account-id.js";
 import { applyModelOverrideToSessionEntry } from "./model-overrides.js";
 
 function resolvePinnedAuthProfileProvider(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentDir: string;
   profileId: string;
 }): string | undefined {
@@ -31,7 +31,7 @@ function resolvePinnedAuthProfileProvider(params: {
 }
 
 type SessionAuthProfilePreservationParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentDir: string;
   entry: SessionEntry;
   currentProvider?: string;

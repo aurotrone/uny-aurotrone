@@ -37,11 +37,11 @@ process.env.AUROTRONE_HOME = stateDir;
 const { setRuntimeConfigSnapshot, clearRuntimeConfigSnapshot } =
   await import("../../src/config/runtime-snapshot.js");
 const {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-  closeOAgentDatabasesAsync,
-} = await import("../../src/state/o-agent-db.js");
-const { closeOStateDatabaseAsync } = await import("../../src/state/o-state-db.js");
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+  closeAurotroneAgentDatabasesAsync,
+} = await import("../../src/state/aurotrone-agent-db.js");
+const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
 const { replaceSessionEntryInDatabase } =
   await import("../../src/config/sessions/session-accessor.sqlite-entry-mutation.js");
 const { replaceSessionEntry } =
@@ -66,14 +66,14 @@ const cfg = {
   },
 };
 setRuntimeConfigSnapshot(cfg);
-const database = openOAgentDatabase({ agentId: "main" });
+const database = openAurotroneAgentDatabase({ agentId: "main" });
 const scope = (index: number) => ({
   agentId: "main",
   storePath: database.path,
   sessionKey: `agent:main:persist-${index}`,
   sessionId: `persist-${index}`,
 });
-runOAgentWriteTransaction(
+runAurotroneAgentWriteTransaction(
   (db) => {
     for (let index = 0; index < sessions; index++) {
       replaceSessionEntryInDatabase(db, scope(index).sessionKey, {
@@ -92,7 +92,7 @@ const latencies: number[] = [];
 const roundMs: number[] = [];
 const competingMs: number[] = [];
 const stagingScope = new AsyncLocalStorage<"stage" | "append" | "replace">();
-const reservations = channel("o.agent-database.reservation");
+const reservations = channel("aurotrone.agent-database.reservation");
 function recordReservation(value: unknown) {
   const lane = stagingScope.getStore();
   if (!lane) {
@@ -376,8 +376,8 @@ async function measure() {
     for (const actor of actors.splice(0)) {
       await actor.actor.release();
     }
-    await closeOAgentDatabasesAsync();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneAgentDatabasesAsync();
+    await closeAurotroneStateDatabaseAsync();
     clearRuntimeConfigSnapshot();
   }
 }

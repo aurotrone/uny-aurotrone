@@ -1,6 +1,6 @@
-import { buildManifestModelProviderConfig } from "o/plugin-sdk/provider-model-metadata";
-import type { ModelProviderConfig } from "o/plugin-sdk/provider-model-shared";
-import manifest from "./o.plugin.json" with { type: "json" };
+import { buildManifestModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-metadata";
+import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 
 const GOOGLE_VERTEX_BASE_URL = "https://{location}-aiplatform.googleapis.com";
 const declaredCatalog = manifest.modelCatalog.providers.google;

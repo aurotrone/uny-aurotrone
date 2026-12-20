@@ -1,5 +1,5 @@
 import type { Relay } from "nostr-tools";
-import { chunkItems } from "o/plugin-sdk/text-chunking";
+import { chunkItems } from "aurotrone/plugin-sdk/text-chunking";
 import { isNewerBuzzRevision } from "./event-order.js";
 import { queryBuzzRelaySnapshot } from "./relay-subscription.js";
 import {

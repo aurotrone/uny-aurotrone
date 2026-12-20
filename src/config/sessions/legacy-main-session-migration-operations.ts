@@ -1,20 +1,20 @@
 import { readSqliteDatabaseWriteRevision } from "../../infra/sqlite-database-admission.js";
 import {
-  isOAgentDatabasePathCurrent,
-  readOAgentDatabaseIdentity,
-} from "../../state/o-agent-db-identity.js";
+  isAurotroneAgentDatabasePathCurrent,
+  readAurotroneAgentDatabaseIdentity,
+} from "../../state/aurotrone-agent-db-identity.js";
 import {
-  hasOAgentReadOnlySchema,
-  openOAgentDatabaseReadOnly,
-  type OAgentReadOnlyDatabaseHandle,
-} from "../../state/o-agent-db-readonly-open.js";
-import { withOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly.js";
+  hasAurotroneAgentReadOnlySchema,
+  openAurotroneAgentDatabaseReadOnly,
+  type AurotroneAgentReadOnlyDatabaseHandle,
+} from "../../state/aurotrone-agent-db-readonly-open.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
 import {
-  borrowOAgentDatabase,
-  getOAgentDatabaseIfOpen,
-  type OAgentDatabase,
-} from "../../state/o-agent-db.js";
-import { isSameOAgentDatabasePath } from "../../state/o-agent-db.paths.js";
+  borrowAurotroneAgentDatabase,
+  getAurotroneAgentDatabaseIfOpen,
+  type AurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
+import { isSameAurotroneAgentDatabasePath } from "../../state/aurotrone-agent-db.paths.js";
 import {
   claimFullyCopied,
   claimUnchanged,
@@ -44,7 +44,7 @@ import {
 } from "./session-claim-repair-copy.js";
 
 export function samePhysicalStore(left: PhysicalStore, right: PhysicalStore): boolean {
-  return isSameOAgentDatabasePath(left.path, right.path);
+  return isSameAurotroneAgentDatabasePath(left.path, right.path);
 }
 
 function freshestClaim(claims: readonly SessionClaim[]): SessionClaim {
@@ -77,7 +77,7 @@ function mutateLegacySessionClaims<T>(
       | "session-migration.legacy-main-quarantine";
     beforePersistentApply?: () => void;
   },
-  commit: (database: OAgentDatabase) => T,
+  commit: (database: AurotroneAgentDatabase) => T,
 ): Promise<T> {
   const scope = {
     agentId: params.store.databaseAgentId,
@@ -196,15 +196,15 @@ async function deleteCopiedClaims(params: {
   };
   const changed = () =>
     new Error(`Canonical session changed before legacy cleanup: ${params.canonicalKey}`);
-  const writer = getOAgentDatabaseIfOpen(options);
+  const writer = getAurotroneAgentDatabaseIfOpen(options);
   if (!writer) {
     throw changed();
   }
-  const destinationIdentity = readOAgentDatabaseIdentity(writer).identity;
-  const retained = borrowOAgentDatabase(options);
-  let reader: OAgentReadOnlyDatabaseHandle | undefined;
+  const destinationIdentity = readAurotroneAgentDatabaseIdentity(writer).identity;
+  const retained = borrowAurotroneAgentDatabase(options);
+  let reader: AurotroneAgentReadOnlyDatabaseHandle | undefined;
   try {
-    const opened = openOAgentDatabaseReadOnly(options);
+    const opened = openAurotroneAgentDatabaseReadOnly(options);
     if (!opened.found) {
       throw changed();
     }
@@ -214,11 +214,11 @@ async function deleteCopiedClaims(params: {
       if (
         retained.db !== writer.db ||
         sources.some((claim) => claim.databaseIdentity === destinationIdentity) ||
-        getOAgentDatabaseIfOpen(options) !== writer ||
-        !isOAgentDatabasePathCurrent(writer) ||
+        getAurotroneAgentDatabaseIfOpen(options) !== writer ||
+        !isAurotroneAgentDatabasePathCurrent(writer) ||
         writer.db.isTransaction ||
-        !isOAgentDatabasePathCurrent(destinationReader) ||
-        readOAgentDatabaseIdentity(destinationReader).identity !== destinationIdentity
+        !isAurotroneAgentDatabasePathCurrent(destinationReader) ||
+        readAurotroneAgentDatabaseIdentity(destinationReader).identity !== destinationIdentity
       ) {
         throw changed();
       }
@@ -231,7 +231,7 @@ async function deleteCopiedClaims(params: {
       if (version !== undefined && version === verifiedVersion) {
         return;
       }
-      if (!hasOAgentReadOnlySchema(destinationReader)) {
+      if (!hasAurotroneAgentReadOnlySchema(destinationReader)) {
         throw changed();
       }
       const destination = readClaim(
@@ -357,7 +357,7 @@ export async function processIdenticalClaims(params: {
       env: params.env,
       source: sourceBefore,
     });
-    const sourceAfter = withOAgentDatabaseReadOnly(
+    const sourceAfter = withAurotroneAgentDatabaseReadOnly(
       (database) => readClaim(database, sourceBefore.store, sourceBefore.key, params.canonicalKey),
       {
         agentId: sourceBefore.store.databaseAgentId,
@@ -440,7 +440,7 @@ export async function repairDivergentClaims(params: {
       return { quarantinedKeys: [], resolved: false };
     }
   }
-  const canonicalResult = withOAgentDatabaseReadOnly(
+  const canonicalResult = withAurotroneAgentDatabaseReadOnly(
     (database) => readClaim(database, params.destination, params.canonicalKey, params.canonicalKey),
     {
       agentId: params.destination.databaseAgentId,

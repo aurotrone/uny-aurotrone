@@ -18,13 +18,13 @@ import { resolveEffectiveToolFsWorkspaceOnly } from "../../agents/tool-fs-policy
 import { getAgentWorkspaceAccess } from "../../agents/workspace-access.js";
 import { runWorkspaceFilesystemOperation } from "../../agents/workspace-filesystem.js";
 import { captureWorkspaceFilesystemEvidence } from "../../agents/workspace-state-guard.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { logVerbose } from "../../globals.js";
 import { isAbortError } from "../../infra/abort-signal.js";
 import { FsSafeError, openLocalFileSafely, readLocalFileSafely } from "../../infra/fs-safe.js";
 import { retryAsync } from "../../infra/retry.js";
 import { normalizeScpRemoteHost, normalizeScpRemotePath } from "../../infra/scp-host.js";
-import { resolvePreferredOTmpDir } from "../../infra/tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../../infra/tmp-aurotrone-dir.js";
 import { resolveChannelRemoteInboundAttachmentRoots } from "../../media/channel-inbound-roots.js";
 import {
   resolveChannelMediaLimit,
@@ -57,7 +57,7 @@ const EMPTY_STAGE_RESULT: StageSandboxMediaResult = { staged: new Map() };
 type StageSandboxMediaParams = {
   ctx: MsgContext;
   sessionCtx: TemplateContext;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId?: string;
   sessionKey?: string;
   workspaceDir: string;
@@ -340,7 +340,7 @@ async function stageSandboxMediaIntoWorkspace(
         if (!safeRemotePath) {
           throw new Error("invalid remote path for SCP");
         }
-        const tmpRoot = resolvePreferredOTmpDir();
+        const tmpRoot = resolvePreferredAurotroneTmpDir();
         await fs.mkdir(tmpRoot, { recursive: true });
         const tmpDir = await fs.mkdtemp(path.join(tmpRoot, "stage-sandbox-media-"));
         const tmpPath = path.join(tmpDir, "download");

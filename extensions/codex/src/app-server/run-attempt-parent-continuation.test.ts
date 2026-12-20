@@ -1,11 +1,11 @@
 import path from "node:path";
-import { invokeNativeHookRelay } from "o/plugin-sdk/agent-harness-runtime";
+import { invokeNativeHookRelay } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   createAgentHarnessCompletionScopeForTest,
   createAgentHarnessHostCapabilitiesForTest,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { captureSessionEntryCurrentCheckAsync } from "o/plugin-sdk/session-binding-runtime";
-import { resolveStorePath } from "o/plugin-sdk/session-store-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { captureSessionEntryCurrentCheckAsync } from "aurotrone/plugin-sdk/session-binding-runtime";
+import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
 import { expect, it, vi } from "vitest";
 import { readAttemptTerminal } from "./attempt-terminal.test-helper.js";
 import {

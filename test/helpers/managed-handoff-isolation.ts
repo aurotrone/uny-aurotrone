@@ -36,13 +36,13 @@ type BunBindingRuntime = {
 };
 
 const helperUrl = import.meta.url;
-const sharedRoots = new Set(["/tmp/o", "/private/tmp/o"]);
+const sharedRoots = new Set(["/tmp/aurotrone", "/private/tmp/aurotrone"]);
 const comparisonPath = (value: string) =>
   process.platform === "win32" ? normalizeWindowsPathForComparison(value) : value;
 const forbiddenBindingRoots = new Set(
   [
     ...sharedRoots,
-    path.join(tmpdir(), process.getuid ? `o-${process.getuid()}` : "aurotrone"),
+    path.join(tmpdir(), process.getuid ? `aurotrone-${process.getuid()}` : "aurotrone"),
   ].map(comparisonPath),
 );
 
@@ -158,10 +158,10 @@ export function installManagedHandoffTestBinding(binding: Binding) {
     const bun = (globalThis as typeof globalThis & { Bun: BunBindingRuntime }).Bun;
     let resolving = false;
     bun.plugin({
-      name: "o-managed-handoff-test-binding",
+      name: "aurotrone-managed-handoff-test-binding",
       setup(builder) {
         builder.onResolve(
-          { filter: /^@o\/fs-safe\/(?:temp|secure-temp-root)$/u, namespace: "file" },
+          { filter: /^@aurotrone\/fs-safe\/(?:temp|secure-temp-root)$/u, namespace: "file" },
           ({ path: specifier, importer, kind }) => {
             if (resolving) {
               return undefined;
@@ -205,7 +205,7 @@ export function installManagedHandoffTestBinding(binding: Binding) {
   ) as typeof import("@aurotrone/fs-safe/secure-temp-root");
   assert.equal(
     temp.resolveSecureTempRoot({
-      preferredDir: "/tmp/o",
+      preferredDir: "/tmp/aurotrone",
       fallbackPrefix: "aurotrone",
       skipPreferredOnWindows: true,
     }),
@@ -221,7 +221,7 @@ export function resolveManagedHandoffTestTempRoot(
 ) {
   const perUserLeaseRoot = path.join(
     (options.tmpdir ?? tmpdir)(),
-    process.getuid ? `o-${process.getuid()}` : "aurotrone",
+    process.getuid ? `aurotrone-${process.getuid()}` : "aurotrone",
   );
   if (
     options.preferredDir === undefined

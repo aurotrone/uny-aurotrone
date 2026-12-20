@@ -1,12 +1,12 @@
 #if os(macOS)
 import Foundation
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @MainActor
 struct ChatSessionSidebarPagesTests {
-    private func rows(_ json: String) throws -> [OChatSessionEntry] {
-        try JSONDecoder().decode(OChatSessionsListResponse.self, from: Data("{\"sessions\":[\(json)]}".utf8))
+    private func rows(_ json: String) throws -> [AurotroneChatSessionEntry] {
+        try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: Data("{\"sessions\":[\(json)]}".utf8))
             .sessions
     }
 
@@ -74,7 +74,7 @@ struct ChatSessionSidebarPagesTests {
         let collapsed = ChatSidebarTreeSummary(home: home, rows: conversations, collapsed: true)
         #expect(expanded.running == 0 && expanded.queued == 1 && expanded.unread == 1)
         #expect(collapsed.running == 1 && collapsed.queued == 1 && collapsed.unread == 2)
-        let requests: [OChatAttentionRequest] = [
+        let requests: [AurotroneChatAttentionRequest] = [
             .init(
                 id: "pin",
                 kind: .question,

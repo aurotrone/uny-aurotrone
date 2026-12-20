@@ -1,10 +1,10 @@
 import type { APIGatewayBotInfo } from "discord-api-types/v10";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { parseStrictPositiveInteger } from "o/plugin-sdk/number-runtime";
-import { captureHttpExchangeAsync } from "o/plugin-sdk/proxy-capture";
-import { readResponseWithLimit } from "o/plugin-sdk/response-limit-runtime";
-import type { RuntimeEnv } from "o/plugin-sdk/runtime-env";
-import { fetchWithSsrFGuard } from "o/plugin-sdk/ssrf-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
+import { captureHttpExchangeAsync } from "aurotrone/plugin-sdk/proxy-capture";
+import { readResponseWithLimit } from "aurotrone/plugin-sdk/response-limit-runtime";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
 import { Type } from "typebox";
 import { Check, Errors } from "typebox/value";
 import { isDiscordRateLimitResponseBody, summarizeDiscordResponseBody } from "../error-body.js";

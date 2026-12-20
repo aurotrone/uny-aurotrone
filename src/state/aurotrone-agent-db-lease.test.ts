@@ -3,23 +3,23 @@ import { afterEach, expect, it, vi } from "vitest";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import * as bootReader from "../infra/update-managed-service-handoff-boot.js";
 import { getFileLockProcessStartTime } from "../shared/pid-alive.js";
-import { assertNoOAgentDatabaseLeasesReadOnly } from "./o-agent-db-lease-inspection.js";
-import * as provenance from "./o-agent-db-lease-provenance.js";
+import { assertNoAurotroneAgentDatabaseLeasesReadOnly } from "./aurotrone-agent-db-lease-inspection.js";
+import * as provenance from "./aurotrone-agent-db-lease-provenance.js";
 import {
-  assertNoOAgentDatabaseLeases,
-  claimOAgentDatabaseLease,
-  recordOAgentDatabaseAdmission,
-  releaseOAgentDatabaseLease,
-} from "./o-agent-db-lease.js";
-import { closeOAgentDatabaseByPathAsync } from "./o-agent-db-lifecycle.js";
-import { registerOAgentDatabaseAsyncResource } from "./o-agent-db-resources.js";
-import { openOAgentDatabase } from "./o-agent-db.js";
-import { expectRows } from "./o-state-db-fixtures.test-support.js";
+  assertNoAurotroneAgentDatabaseLeases,
+  claimAurotroneAgentDatabaseLease,
+  recordAurotroneAgentDatabaseAdmission,
+  releaseAurotroneAgentDatabaseLease,
+} from "./aurotrone-agent-db-lease.js";
+import { closeAurotroneAgentDatabaseByPathAsync } from "./aurotrone-agent-db-lifecycle.js";
+import { registerAurotroneAgentDatabaseAsyncResource } from "./aurotrone-agent-db-resources.js";
+import { openAurotroneAgentDatabase } from "./aurotrone-agent-db.js";
+import { expectRows } from "./aurotrone-state-db-fixtures.test-support.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "./o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "./aurotrone-state-db.js";
 
 const logger = vi.hoisted(() => ({ info: vi.fn() }));
 vi.mock("../logging/subsystem.js", async (importOriginal) => {
@@ -37,7 +37,7 @@ const tempDirs = createTempDirTracker();
 afterEach(() => {
   vi.restoreAllMocks();
   logger.info.mockClear();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   tempDirs.cleanup();
 });
 
@@ -45,7 +45,7 @@ function createLeaseOwner() {
   const stateDir = tempDirs.make("agent-lease-bookkeeping-");
   const env = { AUROTRONE_STATE_DIR: stateDir };
   const params = { agentId: "main", path: path.join(stateDir, "agent.sqlite"), env };
-  const state = openOStateDatabase({ env });
+  const state = openAurotroneStateDatabase({ env });
   return { params, state };
 }
 
@@ -53,7 +53,7 @@ it.each([499, 500])(
   "adds native close phases only at the 500 ms threshold (%i ms)",
   async (totalMs) => {
     const { params, state } = createLeaseOwner();
-    const database = openOAgentDatabase(params);
+    const database = openAurotroneAgentDatabase(params);
     let now = 0;
     vi.spyOn(performance, "now").mockImplementation(() => now);
     const stop = database.walMaintenance.stop.bind(database.walMaintenance);
@@ -78,7 +78,7 @@ it.each([499, 500])(
         now += 25;
       }
     });
-    await closeOAgentDatabaseByPathAsync(database.path);
+    await closeAurotroneAgentDatabaseByPathAsync(database.path);
     const slow = logger.info.mock.calls.filter(
       ([message]) =>
         String(message).includes("clean-close receipt:") && String(message).includes("; close="),
@@ -109,7 +109,7 @@ it.each([
   "handles a legacy null-identity lease from %s",
   async (_, openedAt, bootReadable, reclaimed) => {
     const { params, state } = createLeaseOwner();
-    const leaseId = claimOAgentDatabaseLease(params);
+    const leaseId = claimAurotroneAgentDatabaseLease(params);
     state.db
       .prepare(
         "UPDATE agent_database_leases SET owner_start_time = NULL, opened_at = ? WHERE lease_id = ?",
@@ -121,8 +121,8 @@ it.each([
       }
       return { platform: "win32", identity: "1970-01-01T00:16:40.0000000Z" };
     });
-    const inspect = () => assertNoOAgentDatabaseLeasesReadOnly({ env: params.env });
-    const repair = () => assertNoOAgentDatabaseLeases("main", { env: params.env });
+    const inspect = () => assertNoAurotroneAgentDatabaseLeasesReadOnly({ env: params.env });
+    const repair = () => assertNoAurotroneAgentDatabaseLeases("main", { env: params.env });
     if (reclaimed) {
       await expect(inspect()).resolves.toBeUndefined();
       expect(repair).not.toThrow();
@@ -140,9 +140,9 @@ it.each([
 
 it("excludes cleaned stale claims while retaining unknown peers until their release", () => {
   const { params, state } = createLeaseOwner();
-  claimOAgentDatabaseLease(params, "dead");
-  claimOAgentDatabaseLease(params, "unknown-peer");
-  runOStateWriteTransaction(
+  claimAurotroneAgentDatabaseLease(params, "dead");
+  claimAurotroneAgentDatabaseLease(params, "unknown-peer");
+  runAurotroneStateWriteTransaction(
     ({ db }) => {
       db.prepare("UPDATE agent_database_leases SET owner_pid = -1 WHERE lease_id = ?").run("dead");
       db.prepare("UPDATE agent_database_leases SET owner_start_time = NULL WHERE lease_id = ?").run(
@@ -153,7 +153,7 @@ it("excludes cleaned stale claims while retaining unknown peers until their rele
   );
   const verification = vi.fn();
 
-  claimOAgentDatabaseLease(params, "first", verification);
+  claimAurotroneAgentDatabaseLease(params, "first", verification);
 
   expect(verification).toHaveBeenLastCalledWith(false, undefined);
   expectRows(state.db, "SELECT lease_id FROM agent_database_leases ORDER BY lease_id", [
@@ -161,20 +161,20 @@ it("excludes cleaned stale claims while retaining unknown peers until their rele
     { lease_id: "unknown-peer" },
   ]);
 
-  releaseOAgentDatabaseLease("unknown-peer", { env: params.env }, "read-only");
-  releaseOAgentDatabaseLease("first", { env: params.env }, "read-only");
-  claimOAgentDatabaseLease(params, "second", verification);
+  releaseAurotroneAgentDatabaseLease("unknown-peer", { env: params.env }, "read-only");
+  releaseAurotroneAgentDatabaseLease("first", { env: params.env }, "read-only");
+  claimAurotroneAgentDatabaseLease(params, "second", verification);
 
   expect(verification).toHaveBeenLastCalledWith(true, undefined);
   expectRows(state.db, "SELECT lease_id FROM agent_database_leases", [{ lease_id: "second" }]);
-  releaseOAgentDatabaseLease("second", { env: params.env }, "read-only");
+  releaseAurotroneAgentDatabaseLease("second", { env: params.env }, "read-only");
 });
 
 it("reports a slow worker join when only asynchronous database resources remain", async () => {
   const { params } = createLeaseOwner();
   let now = 0;
   vi.spyOn(performance, "now").mockImplementation(() => now);
-  registerOAgentDatabaseAsyncResource({
+  registerAurotroneAgentDatabaseAsyncResource({
     agentId: params.agentId,
     path: params.path,
     revoke() {},
@@ -183,7 +183,7 @@ it("reports a slow worker join when only asynchronous database resources remain"
       now += 520;
     },
   });
-  await closeOAgentDatabaseByPathAsync(params.path);
+  await closeAurotroneAgentDatabaseByPathAsync(params.path);
   const completed = logger.info.mock.calls.filter(([message]) =>
     String(message).includes("agent database close settled:"),
   );
@@ -208,7 +208,7 @@ it.each([
   vi.spyOn(provenance, "readAgentDatabaseLeaseProvenance").mockReturnValue("process-v1:same");
   const peerStartTime = getFileLockProcessStartTime(process.ppid);
   expect(peerStartTime).not.toBeNull();
-  claimOAgentDatabaseLease(
+  claimAurotroneAgentDatabaseLease(
     alias ? { ...params, path: `${params.path}.alias` } : params,
     "peer",
   );
@@ -219,27 +219,27 @@ it.each([
     .run(process.ppid, peerStartTime, openedAt, peer && `process-v1:${peer}`);
   const verification = vi.fn();
 
-  claimOAgentDatabaseLease(params, "borrower", verification);
+  claimAurotroneAgentDatabaseLease(params, "borrower", verification);
 
   expect(verification).toHaveBeenCalledWith(false, lends ? "process-v1:same" : undefined);
 });
 
 it("records admission on its held claim and refuses to resurrect a released claim", () => {
   const { params, state } = createLeaseOwner();
-  const leaseId = claimOAgentDatabaseLease(params);
+  const leaseId = claimAurotroneAgentDatabaseLease(params);
   vi.spyOn(Date, "now").mockReturnValue(123_456);
   const controls = vi.spyOn(state.db, "exec");
   const openedAt = () =>
     state.db.prepare("SELECT opened_at FROM agent_database_leases WHERE lease_id = ?").get(leaseId);
 
-  recordOAgentDatabaseAdmission(leaseId, params);
+  recordAurotroneAgentDatabaseAdmission(leaseId, params);
 
   expect(controls).not.toHaveBeenCalled();
   expect(openedAt()).toEqual({ opened_at: 123_456 });
-  releaseOAgentDatabaseLease(leaseId, { env: params.env }, "read-only");
+  releaseAurotroneAgentDatabaseLease(leaseId, { env: params.env }, "read-only");
   controls.mockClear();
 
-  expect(() => recordOAgentDatabaseAdmission(leaseId, params)).toThrow(
+  expect(() => recordAurotroneAgentDatabaseAdmission(leaseId, params)).toThrow(
     `Agent database open lost its runtime lease: ${params.path}`,
   );
   expect(controls).not.toHaveBeenCalled();
@@ -250,12 +250,12 @@ it("reports committed close-state transitions without repeating unchanged peer r
   const { params, state } = createLeaseOwner();
   const planner = "transcript-planner:peer";
   const writer = "writer";
-  claimOAgentDatabaseLease(params, planner);
-  claimOAgentDatabaseLease(params, writer);
-  recordOAgentDatabaseAdmission(writer, params);
+  claimAurotroneAgentDatabaseLease(params, planner);
+  claimAurotroneAgentDatabaseLease(params, writer);
+  recordAurotroneAgentDatabaseAdmission(writer, params);
   const close = (id: string, checkpoint = true) => {
-    claimOAgentDatabaseLease(params, id);
-    releaseOAgentDatabaseLease(
+    claimAurotroneAgentDatabaseLease(params, id);
+    releaseAurotroneAgentDatabaseLease(
       id,
       { env: params.env },
       checkpoint ? { path: params.path } : "uncheckpointed",
@@ -269,11 +269,11 @@ it("reports committed close-state transitions without repeating unchanged peer r
     { lease_id: writer },
   ]);
   const sibling = { ...params, agentId: "sibling", path: `${params.path}.sibling` };
-  claimOAgentDatabaseLease(sibling, "sibling");
-  releaseOAgentDatabaseLease("sibling", { env: params.env }, "uncheckpointed");
+  claimAurotroneAgentDatabaseLease(sibling, "sibling");
+  releaseAurotroneAgentDatabaseLease("sibling", { env: params.env }, "uncheckpointed");
 
   expect(() =>
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       () => {
         close("rolled-back", false);
         throw new Error("synthetic rollback");
@@ -285,8 +285,8 @@ it("reports committed close-state transitions without repeating unchanged peer r
   close("incomplete", false);
   close("incomplete-again", false);
   close("active-again");
-  releaseOAgentDatabaseLease(planner, { env: params.env }, { path: params.path });
-  releaseOAgentDatabaseLease(writer, { env: params.env }, { path: params.path });
+  releaseAurotroneAgentDatabaseLease(planner, { env: params.env }, { path: params.path });
+  releaseAurotroneAgentDatabaseLease(writer, { env: params.env }, { path: params.path });
   expectRows(state.db, "SELECT lease_id FROM agent_database_leases", []);
   expect(
     logger.info.mock.calls

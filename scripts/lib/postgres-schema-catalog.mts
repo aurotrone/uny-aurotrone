@@ -686,7 +686,7 @@ function mapChecks(ctx: Context, mapping: TableMapping, sqlTokens: string[]): vo
     i = end;
     const item = translateObject(ctx, mapping, "check", String(id++), check.join(" "), "boolean");
     if (item.sql && name === "transcript_events" && check.includes("json_extract")) {
-      const functionName = "o_transcript_navigation_check";
+      const functionName = "aurotrone_transcript_navigation_check";
       const members = navigationMembers.map((member) => {
         const value = member.split(".").reduce(firstJsonMember, "document");
         return `${value} AS ${quote(`j_${member}`)}`;

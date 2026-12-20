@@ -6,7 +6,7 @@ import {
   type ExactFileIdentity,
 } from "@aurotrone/fs-safe/advanced";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { resolveStateDir } from "../config/paths.js";
 import { sha256Hex, sha256HexPrefixCore } from "../infra/crypto-digest.js";
 import { syncDirectoryIfSupported } from "../infra/directory-durability.js";
@@ -127,7 +127,7 @@ async function readMemoryHostEventExportOwnership(
   if (
     !isRecord(parsed) ||
     (parsed.schemaVersion !== 3 && parsed.schemaVersion !== 4) ||
-    parsed.kind !== "o-memory-host-events-export" ||
+    parsed.kind !== "aurotrone-memory-host-events-export" ||
     parsed.stateHash !== owner.stateHash ||
     parsed.workspaceHash !== owner.workspaceHash ||
     (parsed.contentSha256 !== undefined && typeof parsed.contentSha256 !== "string") ||
@@ -433,7 +433,7 @@ async function listMemoryWorkspacePublicArtifacts(params: {
 }
 
 export async function listMemoryHostPublicArtifacts(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 }): Promise<MemoryPluginPublicArtifact[]> {
   const workspaces = resolveMemoryWorkspaces(params.cfg);
   const artifacts: MemoryPluginPublicArtifact[] = [];

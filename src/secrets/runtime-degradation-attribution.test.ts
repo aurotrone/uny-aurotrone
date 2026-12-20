@@ -179,7 +179,7 @@ describe("secrets runtime degraded-owner attribution", () => {
     if (process.platform === "win32") {
       return;
     }
-    const root = tempDirs.make("o-secret-provider-owner-match-");
+    const root = tempDirs.make("aurotrone-secret-provider-owner-match-");
     const healthyPath = path.join(root, "healthy.json");
     await writeSharedSecret(healthyPath, "healthy");
     const sharedId = "/shared";
@@ -204,7 +204,7 @@ describe("secrets runtime degraded-owner attribution", () => {
     if (process.platform === "win32") {
       return;
     }
-    const root = tempDirs.make("o-secret-provider-active-co-owner-");
+    const root = tempDirs.make("aurotrone-secret-provider-active-co-owner-");
     const activeRef = fileRef("missing", "/active");
     const config = asConfig({
       secrets: { providers: { missing: fileProvider(path.join(root, "missing.json")) } },
@@ -288,7 +288,7 @@ describe("secrets runtime degraded-owner attribution", () => {
         return;
       }
       const secretsPath = path.join(
-        tempDirs.make("o-shared-invalid-secretref-"),
+        tempDirs.make("aurotrone-shared-invalid-secretref-"),
         "secrets.json",
       );
       await writeSharedSecret(secretsPath, active ? "dummy" : { invalid: true });

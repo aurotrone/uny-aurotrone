@@ -276,7 +276,7 @@ function SessionProgressWidgetContent(
   );
 }
 export const SessionProgressWidget = defineSolidBridge<SessionProgressWidgetProps>(
-  "o-session-progress-widget",
+  "aurotrone-session-progress-widget",
   SessionProgressWidgetContent,
   {
     properties: {
@@ -288,6 +288,6 @@ export const SessionProgressWidget = defineSolidBridge<SessionProgressWidgetProp
 );
 declare global {
   interface HTMLElementTagNameMap {
-    "o-session-progress-widget": SolidBridgeElement<SessionProgressWidgetProps>;
+    "aurotrone-session-progress-widget": SolidBridgeElement<SessionProgressWidgetProps>;
   }
 }

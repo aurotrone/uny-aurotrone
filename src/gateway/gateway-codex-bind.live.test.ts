@@ -9,7 +9,7 @@ import { resolveDefaultAgentDir } from "../agents/agent-scope-config.js";
 import { saveAuthProfileStore } from "../agents/auth-profiles/store-runtime.js";
 import { isLiveTestEnabled } from "../agents/live-test-helpers.js";
 import { clearRuntimeConfigSnapshot } from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isTruthyEnvValue } from "../infra/env.js";
 import { getSessionBindingService } from "../infra/outbound/session-binding-service.js";
 import { findBundledPluginMetadataById } from "../plugins/bundled-plugin-metadata.js";
@@ -111,7 +111,7 @@ async function writeSlackCurrentConversationBindingPlugin(dir: string, outboundE
     `,
   });
   await fs.writeFile(
-    path.join(fixture.dir, "o.plugin.json"),
+    path.join(fixture.dir, "aurotrone.plugin.json"),
     JSON.stringify({
       id: fixture.id,
       configSchema: { type: "object", additionalProperties: false, properties: {} },
@@ -281,7 +281,7 @@ async function writeGatewayConfig(params: {
   const modelProvider = params.modelProvider?.trim() || "codex";
   const usesApiKeyAuth =
     modelProvider === "openai" && process.env.AUROTRONE_LIVE_CODEX_HARNESS_AUTH === "api-key";
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     gateway: {
       mode: "local",
       port: params.port,
@@ -342,7 +342,7 @@ describeLive("gateway live (native Codex conversation binding)", () => {
     "binds a Slack DM to Codex app-server, updates controls, and forwards image media paths",
     async () => {
       const previous: LiveEnvSnapshot = snapshotLiveEnv(["CODEX_HOME", "HOME"]);
-      const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "o-live-codex-bind-"));
+      const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-live-codex-bind-"));
       const tempHome = path.join(tempRoot, "home");
       const stateDir = path.join(tempRoot, "state");
       const workspace = path.join(tempRoot, "workspace");

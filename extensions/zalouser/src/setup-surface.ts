@@ -1,4 +1,4 @@
-import { createChannelDmPolicy } from "o/plugin-sdk/channel-dm-policy";
+import { createChannelDmPolicy } from "aurotrone/plugin-sdk/channel-dm-policy";
 import {
   DEFAULT_ACCOUNT_ID,
   formatCliCommand,
@@ -12,9 +12,9 @@ import {
   type ChannelSetupDmPolicy,
   type ChannelSetupWizard,
   type DmPolicy,
-  type OConfig,
-} from "o/plugin-sdk/setup";
-import { normalizeStringEntries } from "o/plugin-sdk/string-coerce-runtime";
+  type AurotroneConfig,
+} from "aurotrone/plugin-sdk/setup";
+import { normalizeStringEntries } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   checkZcaAuthenticated,
   listZalouserAccountIds,
@@ -40,11 +40,11 @@ const ZALOUSER_ALLOWLIST_TITLE = t("wizard.zalouser.allowlistTitle");
 const ZALOUSER_GROUPS_TITLE = t("wizard.zalouser.groupsTitle");
 
 function setZalouserAccountScopedConfig(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   accountId: string,
   defaultPatch: Record<string, unknown>,
   accountPatch: Record<string, unknown> = defaultPatch,
-): OConfig {
+): AurotroneConfig {
   return patchScopedAccountConfig({
     cfg,
     channelKey: channel,
@@ -54,7 +54,7 @@ function setZalouserAccountScopedConfig(
   });
 }
 
-function ensureZalouserPluginEnabled(cfg: OConfig): OConfig {
+function ensureZalouserPluginEnabled(cfg: AurotroneConfig): AurotroneConfig {
   const allow = cfg.plugins?.allow;
   return {
     ...cfg,
@@ -73,10 +73,10 @@ function ensureZalouserPluginEnabled(cfg: OConfig): OConfig {
 }
 
 async function promptZalouserAllowFrom(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   prompter: Parameters<NonNullable<ChannelSetupDmPolicy["promptAllowFrom"]>>[0]["prompter"];
   accountId: string;
-}): Promise<OConfig> {
+}): Promise<AurotroneConfig> {
   const { cfg, prompter, accountId } = params;
   const resolved = resolveZalouserAccountSync({ cfg, accountId });
   const existingAllowFrom = resolved.config.allowFrom ?? [];
@@ -279,7 +279,7 @@ export const zalouserSetupWizard: ChannelSetupWizard = {
 
     if (options?.quickstartDefaults) {
       const quickstartConfig = next;
-      next = await (async (): Promise<OConfig> => {
+      next = await (async (): Promise<AurotroneConfig> => {
         const resolved = resolveZalouserAccountSync({ cfg: quickstartConfig, accountId });
         const existingPolicy = resolved.config.dmPolicy ?? "pairing";
         const existingAllowFrom = resolved.config.allowFrom ?? [];

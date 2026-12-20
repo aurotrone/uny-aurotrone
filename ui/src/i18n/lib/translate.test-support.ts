@@ -9,7 +9,7 @@ type TranslateTestApi = {
 
 function getTestApi(): TranslateTestApi {
   const api = (globalThis as Record<PropertyKey, unknown>)[
-    Symbol.for("o.i18nManagerTestApi")
+    Symbol.for("aurotrone.i18nManagerTestApi")
   ];
   if (!api) {
     throw new Error("i18n manager test API is unavailable");
@@ -32,7 +32,7 @@ export function captureI18nStateForTesting(): () => Promise<void> {
     (name) => [name, root?.getAttribute(name)] as const,
   );
   const storage = getSafeLocalStorage();
-  const previousPreference = storage?.getItem("o.i18n.locale") ?? null;
+  const previousPreference = storage?.getItem("aurotrone.i18n.locale") ?? null;
 
   return async () => {
     await i18n.setLocale(previousLocale);
@@ -44,9 +44,9 @@ export function captureI18nStateForTesting(): () => Promise<void> {
       }
     }
     if (previousPreference === null) {
-      storage?.removeItem("o.i18n.locale");
+      storage?.removeItem("aurotrone.i18n.locale");
     } else {
-      storage?.setItem("o.i18n.locale", previousPreference);
+      storage?.setItem("aurotrone.i18n.locale", previousPreference);
     }
   };
 }

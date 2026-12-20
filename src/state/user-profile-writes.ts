@@ -9,10 +9,10 @@ import {
 } from "../plugin-state/plugin-state-publication.js";
 import { preparePluginStateReceiptInput } from "../plugin-state/plugin-state-receipt-input.js";
 import type { PreparedCorePluginStateReplacement } from "../plugin-state/plugin-state-store.js";
-import type { OStateDatabaseOptions } from "./o-state-db.js";
-import { resolveDatabasePath } from "./o-state-db.paths.js";
-import { captureOStateWorkerContext } from "./o-state-worker-context.js";
-import { runOStateWorkerOperation } from "./o-state-worker-store.js";
+import type { AurotroneStateDatabaseOptions } from "./aurotrone-state-db.js";
+import { resolveDatabasePath } from "./aurotrone-state-db.paths.js";
+import { captureAurotroneStateWorkerContext } from "./aurotrone-state-worker-context.js";
+import { runAurotroneStateWorkerOperation } from "./aurotrone-state-worker-store.js";
 import { publishUserGitHubConnectionCommit } from "./user-github-connection-events.js";
 import {
   afterUserPreferenceOperationSettled,
@@ -34,7 +34,7 @@ import {
   isUserProfileMutationPublication,
   type UserProfileMutationPublication,
 } from "./user-profile-mutation.js";
-import type { OIdProfileRoleAssignment } from "./user-profile-o-id.types.js";
+import type { AurotroneIdProfileRoleAssignment } from "./user-profile-aurotrone-id.types.js";
 import type { UserProfileWriteResult } from "./user-profile-writes.worker.js";
 import {
   UserProfileMergeError,
@@ -50,9 +50,9 @@ export type UserProfileRoleChange = {
   previousRole: string | null;
   role: string | null;
 };
-export type { OIdProfileRoleAssignment } from "./user-profile-o-id.types.js";
+export type { AurotroneIdProfileRoleAssignment } from "./user-profile-aurotrone-id.types.js";
 
-type ProfileWriteOptions = Pick<OStateDatabaseOptions, "path" | "env"> & {
+type ProfileWriteOptions = Pick<AurotroneStateDatabaseOptions, "path" | "env"> & {
   assertCurrent?: () => void;
 };
 
@@ -76,7 +76,7 @@ async function write<Key extends keyof UserProfileWriteOperations>(
   onCommitted?: (publication: UserProfileMutationPublication) => void,
   coreState?: PreparedCorePluginStateReplacement,
 ): Promise<UserProfileWriteOperations[Key]["output"]> {
-  const context = coreState?.context ?? captureOStateWorkerContext(options);
+  const context = coreState?.context ?? captureAurotroneStateWorkerContext(options);
   const assertCurrent = options.assertCurrent;
   let publicationSettled: Promise<void> | undefined;
   let retained: RetainedWorkerTransactionAdmission | undefined;
@@ -107,7 +107,7 @@ async function write<Key extends keyof UserProfileWriteOperations>(
     if (movesPreferences) {
       await waitForUserPreferenceReadPermits(context.admission);
     }
-    return await runOStateWorkerOperation(
+    return await runAurotroneStateWorkerOperation(
       context,
       (scope) => scope.execute({ type, input }),
       {
@@ -304,7 +304,7 @@ function publishRoleChanges(
 
 export async function setCanonicalUserProfileRolesWithCoreState(
   replacement: PreparedCorePluginStateReplacement,
-  roles: readonly OIdProfileRoleAssignment[],
+  roles: readonly AurotroneIdProfileRoleAssignment[],
   options: Pick<ProfileWriteOptions, "assertCurrent"> & {
     onCommitted?: () => void;
     onRoleCommitted?: (change: UserProfileRoleChange) => void;
@@ -312,7 +312,7 @@ export async function setCanonicalUserProfileRolesWithCoreState(
 ): Promise<void> {
   unwrap(
     await write(
-      "userProfiles.setOIdRolesAndReplaceCoreState",
+      "userProfiles.setAurotroneIdRolesAndReplaceCoreState",
       { replacement: replacement.input, roles },
       options,
       (publication) => {
@@ -454,20 +454,20 @@ export async function ensureCanonicalUserProfileForTailscaleIdentity(
   return unwrap(await write("userProfiles.ensureTailscale", identity, options));
 }
 
-export async function ensureCanonicalUserProfileForOIdIdentity(
-  input: UserProfileWriteOperations["userProfiles.ensureOId"]["input"],
+export async function ensureCanonicalUserProfileForAurotroneIdIdentity(
+  input: UserProfileWriteOperations["userProfiles.ensureAurotroneId"]["input"],
   options: ProfileWriteOptions = {},
 ): Promise<UserProfile> {
-  return unwrap(await write("userProfiles.ensureOId", input, options));
+  return unwrap(await write("userProfiles.ensureAurotroneId", input, options));
 }
 
-export async function ensureCanonicalOIdInvitePlaceholder(
-  input: UserProfileWriteOperations["userProfiles.ensureOIdInvitePlaceholder"]["input"],
+export async function ensureCanonicalAurotroneIdInvitePlaceholder(
+  input: UserProfileWriteOperations["userProfiles.ensureAurotroneIdInvitePlaceholder"]["input"],
   options: ProfileWriteOptions & { onCommitted?: (profileId: string) => void } = {},
 ): Promise<UserProfile> {
   const onCommitted = options.onCommitted;
   return unwrap(
-    await write("userProfiles.ensureOIdInvitePlaceholder", input, options, (publication) => {
+    await write("userProfiles.ensureAurotroneIdInvitePlaceholder", input, options, (publication) => {
       for (const id of publication.changes.profiles) {
         onCommitted?.(id);
       }
@@ -475,14 +475,14 @@ export async function ensureCanonicalOIdInvitePlaceholder(
   );
 }
 
-export async function deleteCanonicalOIdInvitePlaceholders(
-  input: UserProfileWriteOperations["userProfiles.deleteOIdInvitePlaceholders"]["input"],
+export async function deleteCanonicalAurotroneIdInvitePlaceholders(
+  input: UserProfileWriteOperations["userProfiles.deleteAurotroneIdInvitePlaceholders"]["input"],
   options: ProfileWriteOptions & { onCommitted?: (profileId: string) => void } = {},
 ): Promise<string[]> {
   const onCommitted = options.onCommitted;
   return unwrap(
     await write(
-      "userProfiles.deleteOIdInvitePlaceholders",
+      "userProfiles.deleteAurotroneIdInvitePlaceholders",
       input,
       options,
       (publication) => {
@@ -494,18 +494,18 @@ export async function deleteCanonicalOIdInvitePlaceholders(
   );
 }
 
-export async function linkCanonicalOIdUserProfile(
-  input: UserProfileWriteOperations["userProfiles.linkOId"]["input"],
+export async function linkCanonicalAurotroneIdUserProfile(
+  input: UserProfileWriteOperations["userProfiles.linkAurotroneId"]["input"],
   options: ProfileWriteOptions = {},
 ) {
-  return unwrap(await write("userProfiles.linkOId", input, options));
+  return unwrap(await write("userProfiles.linkAurotroneId", input, options));
 }
 
-export async function unlinkCanonicalOIdUserProfile(
-  input: UserProfileWriteOperations["userProfiles.unlinkOId"]["input"],
+export async function unlinkCanonicalAurotroneIdUserProfile(
+  input: UserProfileWriteOperations["userProfiles.unlinkAurotroneId"]["input"],
   options: ProfileWriteOptions = {},
 ) {
-  return unwrap(await write("userProfiles.unlinkOId", input, options));
+  return unwrap(await write("userProfiles.unlinkAurotroneId", input, options));
 }
 
 export async function ensureCanonicalDelegatedUserProfile(

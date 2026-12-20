@@ -133,7 +133,7 @@ suite.define(() => {
         };
         await page.goto(`${suite.server.baseUrl}activity`);
         await waitForControlUiRoute(page, { pathname: "/activity", routeId: "activity" });
-        const activity = page.locator("o-activity-page");
+        const activity = page.locator("aurotrone-activity-page");
         const row = (key: string) =>
           activity.locator(".activity-feed__session-row").filter({
             has: page.locator(`[data-activity-session="${key}"]`),
@@ -230,7 +230,7 @@ suite.define(() => {
         await expectCount(card).toBe(0);
         expect(await draftPr.evaluate((element) => element === document.activeElement)).toBe(true);
         await page.keyboard.press("Enter");
-        const reader = page.locator("o-link-reader-panel");
+        const reader = page.locator("aurotrone-link-reader-panel");
         await reader.getByRole("heading", { name: reviewRequest.title, exact: true }).waitFor();
         expect(new URL(page.url()).pathname).toBe("/activity");
         const external = reader
@@ -247,7 +247,7 @@ suite.define(() => {
         await reader.getByRole("button", { name: "Close link reader", exact: true }).click();
 
         const originalProvider = await row(keys.frontend)
-          .locator("o-link-reader-hovercard-provider")
+          .locator("aurotrone-link-reader-hovercard-provider")
           .elementHandle();
         const originalLink = await openPr.elementHandle();
         await gateway.emitGatewayEvent(CONTROL_UI_SESSION_PULL_REQUESTS_CHANGED_EVENT, {
@@ -285,7 +285,7 @@ suite.define(() => {
         await expect.poll(() => new URL(page.url()).pathname).toBe(destination.pathname);
         await expect.poll(() => new URL(page.url()).search).toBe(destination.search);
         await expect.poll(watchedKeys).not.toEqual(expect.arrayContaining([keys.review]));
-        expect(await page.locator("o-activity-session-git").count()).toBe(0);
+        expect(await page.locator("aurotrone-activity-session-git").count()).toBe(0);
       },
     );
   });

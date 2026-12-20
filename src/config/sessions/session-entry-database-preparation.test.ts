@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import { expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement, createDeferred } from "../../../test/helpers/promise.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
-import * as executionOwner from "../../state/o-agent-execution.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import * as executionOwner from "../../state/aurotrone-agent-execution.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   createSessionEntryWithTranscript,
   prepareSessionEntryMutationDatabases,
@@ -27,7 +27,7 @@ async function create(scope: Scope, preparation: Preparation, sessionId: string)
 }
 
 it("creates distinct sessions through concurrent first-store preparations", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const storePath = state.statePath("fresh.sqlite");
     const scopes = Array.from({ length: 8 }, (_, index) => ({
       agentId: "main",
@@ -42,7 +42,7 @@ it("creates distinct sessions through concurrent first-store preparations", asyn
           create(scopes[index]!, preparation, `created-${index}`),
         ),
       );
-      const database = openOAgentDatabase({ agentId: "main", path: storePath });
+      const database = openAurotroneAgentDatabase({ agentId: "main", path: storePath });
       for (const [index, result] of results.entries()) {
         const sessionId = `created-${index}`;
         expect(result).toMatchObject({
@@ -60,7 +60,7 @@ it("creates distinct sessions through concurrent first-store preparations", asyn
 });
 
 it("retains a shared store's first creation while a sibling awaits authority", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const storePath = state.statePath("delayed-shared.sqlite");
     const scope = { agentId: "main", sessionKey: "agent:main:first", storePath, env: state.env };
     const followerScope = { ...scope, agentId: "other", sessionKey: "agent:other:follower" };
@@ -75,7 +75,7 @@ it("retains a shared store's first creation while a sibling awaits authority", a
       ready.resolve();
       const created = await create(followerScope, follower, "delayed-follower");
       expect(created).toMatchObject({ ok: true, entry: { sessionId: "delayed-follower" } });
-      const database = openOAgentDatabase({ agentId: "main", path: storePath });
+      const database = openAurotroneAgentDatabase({ agentId: "main", path: storePath });
       expect(readExactSessionEntryRow(database, followerScope.sessionKey)?.entry.sessionId).toBe(
         "delayed-follower",
       );
@@ -88,17 +88,17 @@ it("retains a shared store's first creation while a sibling awaits authority", a
 it.each(["before-ready", "before-native-open"])(
   "prepares valid followers after initiating authority ends %s",
   async (stage) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const storePath = state.statePath("revoked.sqlite");
       const ready = createDeferred();
       const entered = createDeferred();
       const resume = createDeferred();
       let current = true;
-      const capture = executionOwner.captureOAgentDatabaseExecution;
+      const capture = executionOwner.captureAurotroneAgentDatabaseExecution;
       const intercept =
         stage === "before-native-open"
           ? vi
-              .spyOn(executionOwner, "captureOAgentDatabaseExecution")
+              .spyOn(executionOwner, "captureAurotroneAgentDatabaseExecution")
               .mockImplementationOnce((...args) => {
                 const execution = capture(...args);
                 let first = true;
@@ -177,7 +177,7 @@ it.each(["before-ready", "before-native-open"])(
 );
 
 it("shares cold-store preparation between logical reads and session creation", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const storePath = state.statePath("read.sqlite");
     const reads = Array.from({ length: 4 }, (_, index) =>
       readSessionEntryInWorker({

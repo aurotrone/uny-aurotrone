@@ -1,6 +1,6 @@
 import { once } from "node:events";
 import { createServer } from "node:http";
-import { acquireTestPortBlock } from "o/plugin-sdk/test-env";
+import { acquireTestPortBlock } from "aurotrone/plugin-sdk/test-env";
 import { chromium, type Browser } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { isLiveTestEnabled } from "../../test-support.js";

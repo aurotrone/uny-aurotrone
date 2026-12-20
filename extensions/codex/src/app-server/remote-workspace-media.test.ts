@@ -3,13 +3,13 @@ import path from "node:path";
 import {
   createNativeSessionBindingAuthority,
   prepareNativeSessionGenerationAuthority,
-} from "o/plugin-sdk/agent-harness-session-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { RemoteWorkspaceFileReader } from "o/plugin-sdk/file-access-runtime";
-import { saveMediaBuffer } from "o/plugin-sdk/media-store";
-import { upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
-import { awaitGateBeforeSettlement } from "o/plugin-sdk/test-fixtures";
-import { createOTestState, type OTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/agent-harness-session-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { RemoteWorkspaceFileReader } from "aurotrone/plugin-sdk/file-access-runtime";
+import { saveMediaBuffer } from "aurotrone/plugin-sdk/media-store";
+import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import { awaitGateBeforeSettlement } from "aurotrone/plugin-sdk/test-fixtures";
+import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createCodexRemoteWorkspaceFileReader,
@@ -21,12 +21,12 @@ const remoteWorkspaceRoot = "/remote";
 const readPath = "/remote/report.txt";
 const batchPaths = ["first", "second"].map((name) => `${remoteWorkspaceRoot}/reports/${name}.txt`);
 const overLimitPaths = Array.from({ length: 17 }, () => readPath);
-let AurotroneState: OTestState;
+let openAuroState: AurotroneTestState;
 type MediaOptions = Parameters<typeof prepareCodexRemoteWorkspaceMessageMedia>[0];
 type ExecClient = Parameters<typeof createCodexRemoteWorkspaceFileReader>[0];
 
 beforeEach(async () => {
-  AurotroneState = await createOTestState({
+  openAuroState = await createAurotroneTestState({
     layout: "state-only",
     prefix: "codex-remote-workspace-media-",
   });
@@ -34,7 +34,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   vi.restoreAllMocks();
-  await AurotroneState.cleanup();
+  await openAuroState.cleanup();
 });
 
 function createRemoteFileReader(files: Record<string, string>) {
@@ -59,7 +59,7 @@ function prepareMedia(
 ) {
   return prepareCodexRemoteWorkspaceMessageMedia({
     args,
-    localWorkspaceRoot: AurotroneState.workspaceDir,
+    localWorkspaceRoot: openAuroState.workspaceDir,
     remoteWorkspaceRoot,
     readRemoteFile,
     ...options,
@@ -109,7 +109,7 @@ describe("Codex remote file transport", () => {
       const scope = {
         agentId: "main",
         sessionKey: "agent:main:remote-file-authority",
-        storePath: path.join(AurotroneState.sessionsDir(), "sessions.json"),
+        storePath: path.join(openAuroState.sessionsDir(), "sessions.json"),
       };
       const store = (sessionId: string, updatedAt: number) =>
         upsertSessionEntry({ ...scope, entry: { sessionId, updatedAt } });
@@ -185,7 +185,7 @@ describe("prepareCodexRemoteWorkspaceMessageMedia", () => {
     const reportAlias = "c:\\work\\repo\\report.txt";
     const reportPath = `${remoteRoot}/report.txt`;
     const imagePath = `${remoteRoot}/images/preview.png`;
-    const localReport = path.join(AurotroneState.workspaceDir, "report.txt");
+    const localReport = path.join(openAuroState.workspaceDir, "report.txt");
     await writeFile(localReport, "stale local report\n");
     const readRemoteFile = createRemoteFileReader({
       [reportPath]: "authoritative remote report\n",
@@ -247,7 +247,7 @@ describe("prepareCodexRemoteWorkspaceMessageMedia", () => {
 
   it("rejects symlinks disguised as Gateway-owned media", async () => {
     const saved = await saveInbound("old Gateway media\n", "replaceable.txt");
-    const externalPath = path.join(AurotroneState.workspaceDir, "private.txt");
+    const externalPath = path.join(openAuroState.workspaceDir, "private.txt");
     await writeFile(externalPath, "private\n");
     await unlink(saved.path);
     await symlink(externalPath, saved.path);

@@ -58,7 +58,7 @@ function isSafeDownloadUrl(value: string): boolean {
 }
 
 export function resolveMessageRunId(message: Record<string, unknown>): string | undefined {
-  const meta = asOptionalRecord(message["__o"]);
+  const meta = asOptionalRecord(message["__aurotrone"]);
   return asNonEmptyString(meta?.runId) ?? asNonEmptyString(message.runId);
 }
 

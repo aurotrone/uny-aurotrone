@@ -1,13 +1,13 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 
 export type TelegramChannelConfig = NonNullable<
-  NonNullable<OConfig["channels"]>["telegram"]
+  NonNullable<AurotroneConfig["channels"]>["telegram"]
 >;
 
 export function makeTelegramConfig(
   telegram: TelegramChannelConfig,
-  config: Omit<OConfig, "channels"> = {},
-): OConfig {
+  config: Omit<AurotroneConfig, "channels"> = {},
+): AurotroneConfig {
   return {
     ...config,
     messages: {
@@ -21,7 +21,7 @@ export function makeTelegramConfig(
 export function makeDirectTelegramConfig(
   storePath: string,
   telegramOverrides: TelegramChannelConfig = {},
-): OConfig {
+): AurotroneConfig {
   return makeTelegramConfig(
     { dmPolicy: "open", allowFrom: ["*"], ...telegramOverrides },
     { session: { store: storePath } },

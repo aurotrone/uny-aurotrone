@@ -54,7 +54,7 @@ function runValidation(
     orList?: boolean;
   } = {},
 ) {
-  const fixtureRoot = tempDirs.make("o-pr-review-validation-");
+  const fixtureRoot = tempDirs.make("aurotrone-pr-review-validation-");
   writeReviewArtifacts(fixtureRoot, review, options);
 
   return runReviewShellFunction(
@@ -105,7 +105,7 @@ function readArtifact(localDir: string, name: string) {
 }
 
 function runArtifactsInit(review: ReturnType<typeof validReview>, markdown: string) {
-  const fixtureRoot = tempDirs.make("o-pr-review-artifacts-init-");
+  const fixtureRoot = tempDirs.make("aurotrone-pr-review-artifacts-init-");
   const localDir = join(fixtureRoot, ".local");
   writeReviewArtifacts(fixtureRoot, review);
   writeFileSync(join(localDir, "review.md"), markdown);
@@ -117,7 +117,7 @@ function runMergeVerification(
   checks: "api-error" | "invalid-json" | "invalid-row" | "pending" | "cancelled" | "failed",
   investigatedLocalFailure = false,
 ) {
-  const fixtureRoot = tempDirs.make("o-pr-merge-verification-");
+  const fixtureRoot = tempDirs.make("aurotrone-pr-merge-verification-");
   const localDir = join(fixtureRoot, ".local");
   const head = "a".repeat(40);
   const review = validReadyReview(head);
@@ -265,7 +265,7 @@ describePosix("scripts/pr review artifact validation", () => {
   });
 
   it("rejects a review guard whose PR metadata describes another PR", () => {
-    const fixtureRoot = tempDirs.make("o-pr-review-guard-");
+    const fixtureRoot = tempDirs.make("aurotrone-pr-review-guard-");
     writeReviewArtifacts(fixtureRoot, validReview(), { prNumber: 113928 });
 
     const result = runReviewShellFunction(fixtureRoot, `review_guard ${REVIEWED_PR}`);

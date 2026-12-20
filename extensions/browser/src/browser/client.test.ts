@@ -1,4 +1,4 @@
-import { MAX_TIMER_TIMEOUT_MS } from "o/plugin-sdk/number-runtime";
+import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   browserAct,
@@ -138,13 +138,13 @@ describe("browser client", () => {
     const download = {
       url: "https://y/report.csv",
       suggestedFilename: "report.csv",
-      path: "/tmp/o/downloads/report.csv",
+      path: "/tmp/aurotrone/downloads/report.csv",
     };
     const downloads = [
       {
         url: "https://x/report.pdf",
         suggestedFilename: "report.pdf",
-        path: "/tmp/o/downloads/report.pdf",
+        path: "/tmp/aurotrone/downloads/report.pdf",
       },
     ];
     const responses: Record<string, object> = {

@@ -16,8 +16,8 @@ it.for([
   async ({ kind, resolve }, { gatewayPage }) => {
     const { window, execute } = gatewayPage;
     execute(createControlUiMockGatewayInitScript());
-    const gateway = (window as Window & { oControlUiE2eGateway?: ControlUiMockGateway })
-      .oControlUiE2eGateway;
+    const gateway = (window as Window & { aurotroneControlUiE2eGateway?: ControlUiMockGateway })
+      .aurotroneControlUiE2eGateway;
     if (!gateway) {
       throw new Error("Mock Gateway was not installed");
     }

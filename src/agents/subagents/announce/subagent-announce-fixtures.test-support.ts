@@ -42,7 +42,7 @@ export function completionReader(
         display: true,
         ...(stopReason ? { stopReason } : {}),
         content: [{ type: "text", text: child?.completion?.resultText }],
-        __o: { runId: child?.runId },
+        __aurotrone: { runId: child?.runId },
       },
     };
     return child && matchesTranscriptEvent(event, match) ? { event } : undefined;

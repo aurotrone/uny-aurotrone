@@ -8,7 +8,7 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
 
-IMAGE_NAME="$(docker_e2e_resolve_image "o-gateway-concurrency-e2e" AUROTRONE_GATEWAY_CONCURRENCY_E2E_IMAGE)"
+IMAGE_NAME="$(docker_e2e_resolve_image "aurotrone-gateway-concurrency-e2e" AUROTRONE_GATEWAY_CONCURRENCY_E2E_IMAGE)"
 ARTIFACT_DIR="${AUROTRONE_GATEWAY_CONCURRENCY_ARTIFACT_DIR:-$ROOT_DIR/.artifacts/gateway-concurrency}"
 mkdir -p "$ARTIFACT_DIR"
 

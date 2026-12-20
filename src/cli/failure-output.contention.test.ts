@@ -3,7 +3,7 @@ import { ClientCredentialBusyError } from "../infra/client-credential-store.js";
 import { GatewayStateOwnerContentionError } from "../infra/gateway-state-owner.js";
 import { StartupMaintenanceRequiredError } from "../infra/startup-maintenance-required.js";
 import { DoctorUnreadableStateDatabaseError } from "../infra/state-repair-message.js";
-import { ODatabaseSchemaPreflightError } from "../state/o-database-preflight.messages.js";
+import { AurotroneDatabaseSchemaPreflightError } from "../state/aurotrone-database-preflight.messages.js";
 import { formatCliFailureLines, formatCliJsonFailure } from "./failure-output.js";
 
 it("preserves a worker migration refusal and its recovery command", () => {
@@ -19,11 +19,11 @@ it("preserves a worker migration refusal and its recovery command", () => {
 });
 
 it.each([
-  new DoctorUnreadableStateDatabaseError("/state/o.sqlite", "corrupt", {
+  new DoctorUnreadableStateDatabaseError("/state/aurotrone.sqlite", "corrupt", {
     cause: Object.assign(new Error("malformed"), { errcode: 11 }),
   }),
-  new ODatabaseSchemaPreflightError([
-    { kind: "state", path: "/state/o.sqlite", foundVersion: 20, supportedVersion: 19 },
+  new AurotroneDatabaseSchemaPreflightError([
+    { kind: "state", path: "/state/aurotrone.sqlite", foundVersion: 20, supportedVersion: 19 },
   ]),
 ])("preserves the manual recovery when Doctor cannot repair $name", (error) => {
   const output = formatCliFailureLines({ title: "Command failed", error, env: {} }).join("\n");
@@ -35,7 +35,7 @@ it.each([
 it.each(["nested", "message-only"])(
   "preserves %s contention output and classifies the Doctor hint by error identity",
   (kind) => {
-    const cause = new GatewayStateOwnerContentionError("/synthetic/o.sqlite");
+    const cause = new GatewayStateOwnerContentionError("/synthetic/aurotrone.sqlite");
     const error =
       kind === "nested"
         ? new AggregateError(

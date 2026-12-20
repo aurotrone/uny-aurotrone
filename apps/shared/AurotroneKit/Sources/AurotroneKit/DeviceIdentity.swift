@@ -1,6 +1,6 @@
 import CryptoKit
 import Foundation
-import ONativeState
+import AurotroneNativeState
 import Synchronization
 #if canImport(Security)
 import Security
@@ -66,7 +66,7 @@ enum DeviceIdentityPaths {
     private static let configuredState = Mutex(DeviceIdentityStateRootState())
 
     private static let appGroupStateDirAvailable =
-        DeviceIdentityPaths.hasAppGroupEntitlement(OAppGroup.identifier)
+        DeviceIdentityPaths.hasAppGroupEntitlement(AurotroneAppGroup.identifier)
 
     static func stateDirURL() -> URL {
         self.stateDirURL(
@@ -146,7 +146,7 @@ enum DeviceIdentityPaths {
     static func appGroupStateDirURL() -> URL? {
         guard
             let containerURL = FileManager.default
-                .containerURL(forSecurityApplicationGroupIdentifier: OAppGroup.identifier)
+                .containerURL(forSecurityApplicationGroupIdentifier: AurotroneAppGroup.identifier)
         else {
             return nil
         }
@@ -201,7 +201,7 @@ public enum DeviceIdentityStore {
 
     static func storageError(_ message: String) -> NSError {
         NSError(
-            domain: "ai.o.device-identity-store",
+            domain: "ai.aurotrone.device-identity-store",
             code: 1,
             userInfo: [NSLocalizedDescriptionKey: message])
     }
@@ -279,13 +279,13 @@ public enum DeviceIdentityStore {
                 destinationStateDirURL: stateDirURL,
                 profile: profile,
                 legacySources: DeviceIdentityPaths.legacyIdentitySources(profile: profile))
-        } catch let error as ONativeStateError {
-            throw ONativeStateError(
+        } catch let error as AurotroneNativeStateError {
+            throw AurotroneNativeStateError(
                 "Could not access the persisted device identity: \(error.localizedDescription)",
                 code: error.code)
         } catch {
             throw NSError(
-                domain: "ai.o.device-identity-store",
+                domain: "ai.aurotrone.device-identity-store",
                 code: 2,
                 userInfo: [
                     NSLocalizedDescriptionKey:

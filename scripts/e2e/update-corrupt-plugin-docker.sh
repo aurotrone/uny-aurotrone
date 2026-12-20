@@ -13,11 +13,11 @@ source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
 source "$ROOT_DIR/scripts/lib/frozen-target-compat.sh"
 
 TARGET_ROOT_DIR="$(cd "${AUROTRONE_DOCKER_E2E_REPO_ROOT:-$ROOT_DIR}" && pwd)"
-CORRUPT_UPDATE_SCENARIO="$(o_resolve_frozen_target_file "$TARGET_ROOT_DIR" \
+CORRUPT_UPDATE_SCENARIO="$(aurotrone_resolve_frozen_target_file "$TARGET_ROOT_DIR" \
   scripts/e2e/lib/plugin-update/corrupt-update-scenario.sh \
   "$ROOT_DIR/scripts/e2e/lib/plugin-update/corrupt-update-scenario.sh")"
 
-IMAGE_NAME="$(docker_e2e_resolve_image "o-update-corrupt-plugin-e2e" AUROTRONE_UPDATE_CORRUPT_PLUGIN_E2E_IMAGE)"
+IMAGE_NAME="$(docker_e2e_resolve_image "aurotrone-update-corrupt-plugin-e2e" AUROTRONE_UPDATE_CORRUPT_PLUGIN_E2E_IMAGE)"
 SKIP_BUILD="${AUROTRONE_UPDATE_CORRUPT_PLUGIN_E2E_SKIP_BUILD:-0}"
 trap 'docker_e2e_cleanup_package_tgz "${PACKAGE_TGZ:-}"' EXIT
 

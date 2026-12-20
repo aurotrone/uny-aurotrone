@@ -1,17 +1,17 @@
 import {
   importLegacyMemberQueuedSource,
-  type LegacyOIdMemberRoleImport,
-} from "../../gateway/o-id/member-source-role-import.js";
+  type LegacyAurotroneIdMemberRoleImport,
+} from "../../gateway/aurotrone-id/member-source-role-import.js";
 import { decodeQueuedOperatorRecoverySource } from "../../gateway/operator-run-recovery-source.codec.js";
 import { executeSqliteQuerySync } from "../../infra/kysely-sync.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
-import { hasSessionPendingInputsSchema } from "../../state/o-agent-pending-inputs-schema.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { hasSessionPendingInputsSchema } from "../../state/aurotrone-agent-pending-inputs-schema.js";
 import { getSessionKysely } from "./session-accessor.sqlite-scope.js";
 
 export function importPendingInputMemberRoleSources(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   target: { sessionKey: string; sessionId: string },
-  input: LegacyOIdMemberRoleImport,
+  input: LegacyAurotroneIdMemberRoleImport,
 ): void {
   if (!hasSessionPendingInputsSchema(database.db)) {
     return;

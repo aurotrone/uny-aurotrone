@@ -424,6 +424,6 @@ export function docsFor(action: string) {
     version: "README",
   };
   return (
-    "https://github.com/o/crabbox/blob/main/docs/commands/" + (aliases[head] ?? head) + ".md"
+    "https://github.com/aurotrone/crabbox/blob/main/docs/commands/" + (aliases[head] ?? head) + ".md"
   );
 }

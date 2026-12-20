@@ -6,8 +6,8 @@ import { runNodeScript } from "../../test/helpers/run-node-script.js";
 import * as directoryObservation from "../infra/owned-directory-observation.js";
 import { resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
 import * as admission from "../infra/sqlite-worker-operation-admission.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { readAuthProfileAuthorizationLifetime } from "./auth-profiles/authorization-lifetime.js";
 import { retainAuthProfileAuthorizationObservation } from "./auth-profiles/authorization-observation.js";
@@ -348,8 +348,8 @@ it("records an upgrade copy's authorization as the live databases it is publishe
     const agentDir = (stateDir: string) => path.join(stateDir, "agents", "main", "agent");
     const live = await root.capture("shared", agentDir(root.stateDir), true);
     live.dispose();
-    await closeOStateDatabaseAsync();
-    closeOAgentDatabasesForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneAgentDatabasesForTest();
     clearRuntimeAuthProfileStoreSnapshots();
     const shadow = path.join(root.stateDir, ".upgrade-test", "state");
     for (const dir of ["agents", "state"]) {

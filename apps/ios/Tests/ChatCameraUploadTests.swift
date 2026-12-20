@@ -2,8 +2,8 @@ import ImageIO
 import UIKit
 import XCTest
 @testable import Aurotrone
-@testable import OChatUI
-@testable import OKit
+@testable import AurotroneChatUI
+@testable import AurotroneKit
 
 final class ChatCameraUploadTests: XCTestCase {
     private func fixture(width: Int, height: Int, orientation: UIImage.Orientation) throws -> UIImage {
@@ -82,7 +82,7 @@ final class ChatCameraUploadTests: XCTestCase {
 
     @MainActor
     func testCameraUploadStagesExactBytesAndHonorsRemovedTile() async throws {
-        let model = OChatViewModel(
+        let model = AurotroneChatViewModel(
             sessionKey: "main",
             transport: CameraUploadTransport())
         defer { model.detachTransport() }
@@ -119,7 +119,7 @@ final class ChatCameraUploadTests: XCTestCase {
             let limits = GatewayAttachmentLimits(
                 maxBytes: jpeg.count,
                 maxImageBytes: individual ? jpeg.count - 1 : jpeg.count)
-            let model = OChatViewModel(sessionKey: "main", transport: CameraUploadTransport(limits: limits))
+            let model = AurotroneChatViewModel(sessionKey: "main", transport: CameraUploadTransport(limits: limits))
             defer { model.detachTransport() }
             let session = model.currentSessionSnapshot()
             let first = try XCTUnwrap(model.beginAttachmentPreparation(fileName: "one.jpg", mimeType: "image/jpeg"))
@@ -146,7 +146,7 @@ final class ChatCameraUploadTests: XCTestCase {
         let jpeg = try ChatImageProcessor.processForUpload(image: image)
         for action in ["switch", "remove", "cancel", "detach"] {
             let gate = CameraUploadGate()
-            let model = OChatViewModel(sessionKey: "main", transport: CameraUploadTransport(gate: gate))
+            let model = AurotroneChatViewModel(sessionKey: "main", transport: CameraUploadTransport(gate: gate))
             defer { model.detachTransport() }
             let session = model.currentSessionSnapshot()
             let tile = try XCTUnwrap(model.beginAttachmentPreparation(fileName: "photo.jpg", mimeType: "image/jpeg"))
@@ -189,7 +189,7 @@ final class ChatCameraUploadTests: XCTestCase {
     }
 }
 
-private struct CameraUploadTransport: OChatTransport {
+private struct CameraUploadTransport: AurotroneChatTransport {
     var limits: GatewayAttachmentLimits = .legacyClientFallback
     var gate: CameraUploadGate?
     let base = ToolResultIngestionTransport()
@@ -203,11 +203,11 @@ private struct CameraUploadTransport: OChatTransport {
         try await self.base.requestHealth(timeoutMs: timeoutMs)
     }
 
-    func events() -> AsyncStream<OChatTransportEvent> {
+    func events() -> AsyncStream<AurotroneChatTransportEvent> {
         self.base.events()
     }
 
-    func requestHistory(sessionKey: String) async throws -> OChatHistoryPayload {
+    func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
         try await self.base.requestHistory(sessionKey: sessionKey)
     }
 
@@ -216,7 +216,7 @@ private struct CameraUploadTransport: OChatTransport {
         message: String,
         thinking: String,
         idempotencyKey: String,
-        attachments: [OChatAttachmentPayload]) async throws -> OChatSendResponse
+        attachments: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
     {
         try await self.base.sendMessage(
             sessionKey: sessionKey,

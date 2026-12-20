@@ -26,7 +26,7 @@ it.runIf(process.env.AUROTRONE_BROWSER_SNAPSHOT_E2E === "1")(
     const cdpUrl = `http://127.0.0.1:${port}`;
     const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
     const admin = await getPlaywrightCore().chromium.launchPersistentContext(
-      tempDirs.make("o-isolated-context-"),
+      tempDirs.make("aurotrone-isolated-context-"),
       { headless: true, executablePath, args: [`--remote-debugging-port=${port}`] },
     );
     const owned: Array<Awaited<ReturnType<typeof session.createPageViaPlaywright>>> = [];

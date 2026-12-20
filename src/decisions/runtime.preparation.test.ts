@@ -11,7 +11,7 @@ import { resetPluginRuntimeStateForTest } from "../plugins/runtime.js";
 import { withPluginRuntimeGatewayRequestScope } from "../plugins/runtime/gateway-request-scope.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import * as profileReader from "../state/user-profile-list.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { decisionBatchV1ToV2 } from "./compatibility.js";
 import { waitForAbort } from "./contract.test-support.js";
 import type { DecisionProviderV1 } from "./provider-types.js";
@@ -32,7 +32,7 @@ it.each(
 )(
   "preserves the Decision V$version caller budget through $ending preparation",
   ({ version, ending }) =>
-    withOTestState({ scenario: "minimal" }, async () => {
+    withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot(config);
       const context = createContext([], () => config);
       const client = createOperatorClient({

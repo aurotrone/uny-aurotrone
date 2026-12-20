@@ -225,7 +225,7 @@ fi
     expect(result.status, result.stderr).toBe(0);
     const home = read(pathFile).trim();
     expect(home).toEqual(
-      configured ? configuredHome : expect.stringMatching(/^.+[/\\]o-pnpm-bin-/u),
+      configured ? configuredHome : expect.stringMatching(/^.+[/\\]aurotrone-pnpm-bin-/u),
     );
     expect(read(envFile)).toContain(`PNPM_HOME=${home}\n`);
     expect(fs.existsSync(join(home, "pnpm"))).toBe(true);
@@ -352,7 +352,7 @@ describe("pnpm version output owns its failure", () => {
         ),
       );
       expect(read(envFile)).toContain(
-        "PNPM_CONFIG_STORE_DIR=" + join(workspace, ".cache/o-pnpm-store") + "\n",
+        "PNPM_CONFIG_STORE_DIR=" + join(workspace, ".cache/aurotrone-pnpm-store") + "\n",
       );
     }
     expect(cachePaths[1]).toBe(cachePaths[0]);
@@ -374,7 +374,7 @@ describe("pnpm version output owns its failure", () => {
     expect(pack.status, pack.stderr).toBe(0);
     const unpack = await command.run("tar", ["-xf", archive, "-C", workspaces[1]!]);
     expect(unpack.status, unpack.stderr).toBe(0);
-    expect(read(join(workspaces[1]!, ".cache/o-pnpm-store/entry"))).toBe(
+    expect(read(join(workspaces[1]!, ".cache/aurotrone-pnpm-store/entry"))).toBe(
       "cached package bytes\n",
     );
   });
@@ -385,7 +385,7 @@ describe("pnpm version output owns its failure", () => {
       const root = command.createTempDir("pnpm-store-root-");
       const output = join(root, "outputs");
       const envFile = join(root, "env");
-      const store = join(root, configured ? "custom-store" : ".cache/o-pnpm-store");
+      const store = join(root, configured ? "custom-store" : ".cache/aurotrone-pnpm-store");
       const steps = action.runs.steps as Array<{ name: string; run: string }>;
       const resolve = steps.findIndex((step) => step.name === "Resolve pnpm store path");
       const restore = steps.findIndex((step) => step.name === "Restore pnpm store cache");

@@ -4,7 +4,7 @@ import {
   deleteSessionEntryLifecycle,
   replaceSessionEntry,
 } from "../config/sessions/session-accessor.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { appendTrajectoryLog, maintainTrajectoryLogs } from "./runtime-log-store.js";
 import * as logs from "./runtime-log.js";
 import type { TrajectoryRuntimeWindowFacts } from "./runtime-store.contract.js";
@@ -63,7 +63,7 @@ function fixture(storePath: string) {
 it.each(["UTF-8", "UTF-16le", "UTF-16be"])(
   "evicts the entire oldest run one byte above the %s budget",
   async (encoding) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const storePath = state.statePath("history.sqlite");
       if (encoding !== "UTF-8") {
         using db = new DatabaseSync(storePath);
@@ -98,7 +98,7 @@ it.each(["UTF-8", "UTF-16le", "UTF-16be"])(
 );
 
 it("keeps the native tie-break order for locale-equal session IDs and null run IDs", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const { seed, sweep, load } = fixture(state.statePath("history.sqlite"));
     const older = "a\uFE0F";
     const newer = "a\u{E0100}";
@@ -119,7 +119,7 @@ it("keeps the native tie-break order for locale-equal session IDs and null run I
 it.each(["rolling", "deletion"])(
   "keeps recent history when %s elsewhere removes budget pressure",
   async (change) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const storePath = state.statePath("history.sqlite");
       const { seed, sweep, load } = fixture(storePath);
       const event = (sessionId: string, runId: string, at: number, payloadSize = 120) =>
@@ -159,7 +159,7 @@ it.each(["rolling", "deletion"])(
 );
 
 it("charges only the surviving prefix run after a concurrent roll", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const { seed, sweep, load } = fixture(state.statePath("history.sqlite"));
     const events = ["a", "a", "b", "c"].map((runId, seq) =>
       createTrajectoryEvent({
@@ -187,7 +187,7 @@ it("charges only the surviving prefix run after a concurrent roll", async () => 
 });
 
 it("limits each eviction batch to sixteen whole runs", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const { seed, sweep, load } = fixture(state.statePath("history.sqlite"));
     const events = Array.from({ length: 17 }, (_, seq) =>
       createTrajectoryEvent({

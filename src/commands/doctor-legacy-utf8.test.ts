@@ -7,25 +7,25 @@ import {
 } from "../agents/auth-profiles/persisted.js";
 import { clearRuntimeAuthProfileStoreSnapshots } from "../agents/auth-profiles/runtime-snapshots.js";
 import { migrateLegacyConfigHealth } from "../infra/state-migrations.runtime-state.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { maybeMigrateAuthProfileJsonStoresToSqlite } from "./doctor-auth-flat-profiles.js";
 
-let state: OTestState;
+let state: AurotroneTestState;
 beforeEach(async () => {
-  state = await createOTestState({ layout: "state-only" });
+  state = await createAurotroneTestState({ layout: "state-only" });
 });
 afterEach(async () => {
   clearRuntimeAuthProfileStoreSnapshots();
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
   await state?.cleanup();
 });
 
@@ -48,7 +48,7 @@ it("preserves malformed config-health bytes without importing replacement charac
   expect(fs.readFileSync(sourcePath)).toEqual(source);
   expect(fs.existsSync(`${sourcePath}.migrated`)).toBe(false);
   expect(
-    openOStateDatabase({ env: state.env })
+    openAurotroneStateDatabase({ env: state.env })
       .db.prepare("SELECT config_path FROM config_health_entries")
       .all(),
   ).toEqual([]);

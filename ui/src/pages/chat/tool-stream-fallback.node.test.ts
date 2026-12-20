@@ -404,8 +404,8 @@ describe("app-tool-stream fallback lifecycle handling", () => {
       const persisted = {
         role: "assistant",
         content: "Completed progress",
-        __o: { id: "persisted-commentary", seq: 3, ...(runId ? { runId } : {}) },
-        oStreamFallback: { itemId: "shared-item", source: "segment" },
+        __aurotrone: { id: "persisted-commentary", seq: 3, ...(runId ? { runId } : {}) },
+        aurotroneStreamFallback: { itemId: "shared-item", source: "segment" },
       };
       prunePersistedAssistantStreamSegments(state, persisted);
       expect(state.chatStreamSegments).toEqual(

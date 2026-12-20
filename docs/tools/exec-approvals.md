@@ -123,9 +123,9 @@ profile's directory is used (`~/.aurotrone`, or `~/.aurotrone-<profile>` for
 `AUROTRONE_PROFILE=work` and similar).
 
 ```text
-$AUROTRONE_STATE_DIR/state/o.sqlite#exec_approvals_config
-~/.aurotrone/state/o.sqlite#exec_approvals_config
-~/.aurotrone-<profile>/state/o.sqlite#exec_approvals_config
+$AUROTRONE_STATE_DIR/state/aurotrone.sqlite#exec_approvals_config
+~/.aurotrone/state/aurotrone.sqlite#exec_approvals_config
+~/.aurotrone-<profile>/state/aurotrone.sqlite#exec_approvals_config
 ```
 
 The `#exec_approvals_config` suffix locates the singleton row; it is not part
@@ -913,7 +913,7 @@ Discord and Slack need explicit enablement; Telegram treats unset as `"auto"`.
 - Slack plugin approvals use Slack's native client when the request comes from Slack and plugin approvers resolve from `allowFrom` and account default routing; `approvals.plugin` can route them even with Slack exec approvals disabled. Native buttons keep the id kind, so `plugin:` ids resolve directly.
 - Google Chat cards handle exec and plugin approvals from spaces or threads when stable `users/<id>` approvers resolve. Buttons carry only opaque tokens, the `/approve` text fallback stays, and reactions are not used.
 - WhatsApp and Signal reaction approvals handle both kinds only when the matching top-level forwarding family routes there. Direct same-chat Signal exec approvals can suppress the `/approve` fallback without explicit approvers, but reaction resolution needs approvers from `channels.signal.allowFrom` or `defaultTo`.
-- Matrix routing and reactions handle both kinds; plugin authorization comes from `channels.matrix.dm.allowFrom`. The first prompt event carries `com.o.approval` content for O-aware clients.
+- Matrix routing and reactions handle both kinds; plugin authorization comes from `channels.matrix.dm.allowFrom`. The first prompt event carries `com.aurotrone.approval` content for Aurotrone-aware clients.
 - Native Discord and Telegram buttons resolve only their own kind. Older kindless `/approve` controls try only kinds the actor may approve, continue only after approval-not-found, and never infer kind from the ID.
 - The requester need not be an approver. With no surface able to accept, the prompt falls back to `askFallback`.
 

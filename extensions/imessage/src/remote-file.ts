@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
 import path from "node:path";
-import { normalizeScpRemoteHost } from "o/plugin-sdk/host-runtime";
-import { type CommandOptions, runCommandWithTimeout } from "o/plugin-sdk/process-runtime";
-import { createSubsystemLogger } from "o/plugin-sdk/runtime-env";
-import { sanitizeTempFileName } from "o/plugin-sdk/temp-path";
+import { normalizeScpRemoteHost } from "aurotrone/plugin-sdk/host-runtime";
+import { type CommandOptions, runCommandWithTimeout } from "aurotrone/plugin-sdk/process-runtime";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
+import { sanitizeTempFileName } from "aurotrone/plugin-sdk/temp-path";
 
 const SSH_OPTIONS = [
   "-o",
@@ -49,7 +49,7 @@ export async function withIMessageRemoteFile<T>(params: {
     throw new Error("invalid iMessage remoteHost for SSH/SCP staging");
   }
   const token = randomUUID().replaceAll("-", "");
-  const remoteDir = `/tmp/o-imessage-${token}`;
+  const remoteDir = `/tmp/aurotrone-imessage-${token}`;
   const remotePath = `${remoteDir}/${sanitizeTempFileName(path.basename(params.localPath))}`;
   const createScript = `set -eu
 umask 077

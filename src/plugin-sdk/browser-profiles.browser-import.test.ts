@@ -1,20 +1,20 @@
-import { importFreshModule } from "o/plugin-sdk/test-fixtures";
+import { importFreshModule } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 type BrowserProfilesModule = typeof import("./browser-profiles.js");
 
 describe("plugin-sdk browser profiles import", () => {
   afterEach(() => {
-    vi.doUnmock("../infra/tmp-o-dir.js");
+    vi.doUnmock("../infra/tmp-aurotrone-dir.js");
     vi.resetModules();
   });
 
   it("keeps the SDK facade independent from secure temp resolution", async () => {
-    const resolvePreferredOTmpDir = vi.fn(() => {
+    const resolvePreferredAurotroneTmpDir = vi.fn(() => {
       throw new Error("secure temp resolution must stay lazy");
     });
-    const loadTempResolver = vi.fn(() => ({ resolvePreferredOTmpDir }));
-    vi.doMock("../infra/tmp-o-dir.js", loadTempResolver);
+    const loadTempResolver = vi.fn(() => ({ resolvePreferredAurotroneTmpDir }));
+    vi.doMock("../infra/tmp-aurotrone-dir.js", loadTempResolver);
 
     const browserProfiles = await importFreshModule<BrowserProfilesModule>(
       import.meta.url,
@@ -22,7 +22,7 @@ describe("plugin-sdk browser profiles import", () => {
     );
 
     expect(loadTempResolver).not.toHaveBeenCalled();
-    expect(resolvePreferredOTmpDir).not.toHaveBeenCalled();
-    expect(browserProfiles.DEFAULT_UPLOAD_DIR).toBe("/tmp/o/uploads");
+    expect(resolvePreferredAurotroneTmpDir).not.toHaveBeenCalled();
+    expect(browserProfiles.DEFAULT_UPLOAD_DIR).toBe("/tmp/aurotrone/uploads");
   });
 });

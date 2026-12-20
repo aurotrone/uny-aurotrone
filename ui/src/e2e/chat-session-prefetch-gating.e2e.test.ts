@@ -18,7 +18,7 @@ const CLOCK_START = Date.UTC(2026, 8, 3, 12, 0, 0);
 function transcript(text: string, seq: number) {
   const message = chatMessage("assistant", text, {
     timestamp: CLOCK_START - 60_000 + seq,
-    __o: { id: `msg-${seq}`, seq },
+    __aurotrone: { id: `msg-${seq}`, seq },
   });
   return { messages: [message] };
 }
@@ -59,7 +59,7 @@ suite.define(() => {
       match: { key: MAIN_SESSION_KEY },
     });
     await page.locator(".chat-bubble", { hasText: "Main transcript" }).first().waitFor();
-    const warmLink = page.locator(`o-app-sidebar [data-session-key="${WARM_SESSION_KEY}"]`);
+    const warmLink = page.locator(`aurotrone-app-sidebar [data-session-key="${WARM_SESSION_KEY}"]`);
     await warmLink.locator("a").first().hover();
     await expect.poll(() => historyRequestCount(WARM_SESSION_KEY)).toBe(1);
     expect(await getInitialHistoryRequests(gateway)).toHaveLength(1);
@@ -72,7 +72,7 @@ suite.define(() => {
       message: {
         role: "user",
         content: [{ type: "text", text: "Peer message arrived." }],
-        __o: { id: "peer-message", seq: 5 },
+        __aurotrone: { id: "peer-message", seq: 5 },
       },
       messageId: "peer-message",
       messageSeq: 5,

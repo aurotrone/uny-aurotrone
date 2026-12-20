@@ -111,7 +111,7 @@ it("protects a restored draft run across public and plugin waits", async () => {
         content: "task",
         timestamp: now,
         idempotencyKey: id + ":user",
-        ...(steerTargetRunId && { __o: { steerTargetRunId } }),
+        ...(steerTargetRunId && { __aurotrone: { steerTargetRunId } }),
       },
     });
     await appendTranscriptMessages(privateRow.scope, {

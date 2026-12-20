@@ -7,7 +7,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { createDeferred, withinTest } from "../../../test/helpers/promise.js";
 import { consumeAcpTurnStream } from "../../acp/control-plane/manager.turn-stream.js";
 import type { HookMappingConfig } from "../../config/types.hooks.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { RunCronAgentTurnResult } from "../../cron/isolated-agent/run.types.js";
 import { createSuiteLogPathTracker } from "../../logging/log-test-helpers.js";
 import {
@@ -34,7 +34,7 @@ import { applyGatewayLaneConcurrency, resolveGatewayLaneConcurrency } from "../s
 
 const mocks = vi.hoisted(() => ({
   enqueueSystemEvent: vi.fn(),
-  getRuntimeConfig: vi.fn<() => OConfig>(),
+  getRuntimeConfig: vi.fn<() => AurotroneConfig>(),
   captureSessionEventTarget: vi.fn(async (agentId: string, sessionKey: string) => ({
     agentId,
     sessionKey,
@@ -101,7 +101,7 @@ function queueHookRunner() {
   return onStart;
 }
 
-function createConfig(global: boolean): OConfig {
+function createConfig(global: boolean): AurotroneConfig {
   return {
     agents: { entries: { main: {}, hooks: {} } },
     hooks: { enabled: true, token: "hook-secret" },
@@ -174,7 +174,7 @@ async function postAgentHook(
 }
 
 describe("gateway hook early-failure recovery", () => {
-  const logPathTracker = createSuiteLogPathTracker("o-hook-terminal-");
+  const logPathTracker = createSuiteLogPathTracker("aurotrone-hook-terminal-");
 
   beforeAll(async () => {
     await logPathTracker.setup();
@@ -478,7 +478,7 @@ describe("gateway hook early-failure recovery", () => {
   it.each([false, true])(
     "contains plugin email turns with HTTP hooks enabled=%s",
     async (enabled) => {
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         agents: { entries: { main: {}, hooks: {} } },
         hooks: {
           enabled,
@@ -680,7 +680,7 @@ describe("gateway hook early-failure recovery", () => {
   });
 });
 
-const config: OConfig = {
+const config: AurotroneConfig = {
   agents: { entries: { main: {} } },
   hooks: {
     enabled: true,

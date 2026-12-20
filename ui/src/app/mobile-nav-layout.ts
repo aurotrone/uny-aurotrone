@@ -9,16 +9,16 @@ const FLOATING_HEADER_MEDIA_QUERY =
   "(max-width: 640px), (max-width: 932px) and (max-height: 500px) and (orientation: landscape)";
 const hasNativeShellClass = (...classNames: string[]) =>
   [
-    "o-native-macos",
-    "o-native-nav",
-    "o-native-web-chrome",
+    "aurotrone-native-macos",
+    "aurotrone-native-nav",
+    "aurotrone-native-web-chrome",
     ...classNames,
   ].some((className) => document.documentElement.classList.contains(className));
 
 export function usesBrowserDrawer(mobileNavLayout: boolean): boolean {
   return (
     mobileNavLayout &&
-    !hasNativeShellClass("o-native-desktop") &&
+    !hasNativeShellClass("aurotrone-native-desktop") &&
     !isNativeEmbedHost() &&
     !isNativeWebChromeHost()
   );
@@ -89,7 +89,7 @@ export function shouldFloatShellHeader(params: {
   return (
     params.mobileNavLayout &&
     !params.onboarding &&
-    !hasNativeShellClass("o-native-desktop") &&
+    !hasNativeShellClass("aurotrone-native-desktop") &&
     globalThis.matchMedia(FLOATING_HEADER_MEDIA_QUERY).matches
   );
 }

@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { withinTest } from "../../../test/helpers/promise.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
 import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "../runtime-worker-url.js";
 import { withStableDeliveryPreparation } from "./delivery-queue-preparation.js";
 import { deliveryQueueProcessEntrypoints } from "./delivery-queue-process-runtime.test-support.js";
@@ -18,7 +18,7 @@ describe("stable delivery preparation cross-process ownership", () => {
   let closed: Promise<unknown[]> | undefined;
 
   beforeEach(async () => {
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     stateDir = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "stable-preparation-")));
   });
 
@@ -27,7 +27,7 @@ describe("stable delivery preparation cross-process ownership", () => {
     await closed;
     child = null;
     closed = undefined;
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     await fs.rm(stateDir, { recursive: true, force: true });
   });
 

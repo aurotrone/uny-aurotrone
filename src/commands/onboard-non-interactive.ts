@@ -6,13 +6,13 @@ import { ConfigMutationConflictError, replaceConfigFile } from "../config/config
 import { readConfigFileSnapshot } from "../config/io.js";
 import { logConfigUpdated } from "../config/logging.js";
 import { resolveStateDir } from "../config/paths.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { preserveGatewaySshRemotePort } from "../gateway/connection-details.js";
 import { withPluginLifecycleLease } from "../plugins/plugin-lifecycle-lease.js";
 import type { RuntimeEnv } from "../runtime.js";
 import { defaultRuntime, writeRuntimeJson } from "../runtime.js";
 import { createGatewayEnvSecretRef } from "../secrets/ref-contract.js";
-import { withOStateLease } from "../state/o-state-lease.js";
+import { withAurotroneStateLease } from "../state/aurotrone-state-lease.js";
 import { withSetupMigrationTargetLock } from "../wizard/setup.migration-snapshot.js";
 import { createNonInteractiveLoggingPrompter } from "./non-interactive-prompter.js";
 import { applySkipBootstrapConfig } from "./onboard-config.js";
@@ -39,7 +39,7 @@ async function runNonInteractiveSetupExclusive(opts: OnboardOptions, runtime: Ru
     return;
   }
 
-  const baseConfig: OConfig =
+  const baseConfig: AurotroneConfig =
     snapshot.valid && snapshot.exists ? (snapshot.sourceConfig ?? snapshot.config) : {};
   const mode = opts.mode ?? "local";
 
@@ -133,7 +133,7 @@ async function runNonInteractiveSetupExclusive(opts: OnboardOptions, runtime: Ru
           ? createGatewayEnvSecretRef(baseConfig, "AUROTRONE_GATEWAY_PASSWORD")
           : remotePassword;
     }
-    let nextConfig: OConfig = {
+    let nextConfig: AurotroneConfig = {
       ...baseConfig,
       gateway: {
         ...baseConfig.gateway,
@@ -168,7 +168,7 @@ async function runNonInteractiveSetupExclusive(opts: OnboardOptions, runtime: Ru
       runtime.log(`Remote gateway: ${remoteUrl}`);
       runtime.log(`Auth: ${payload.auth}`);
       runtime.log(
-        `Tip: run \`${formatCliCommand("aurotrone configure --section web")}\` to store your Brave API key for web_search. Docs: https://docs.o.ai/tools/web`,
+        `Tip: run \`${formatCliCommand("aurotrone configure --section web")}\` to store your Brave API key for web_search. Docs: https://docs.aurotrone.ai/tools/web`,
       );
     }
     return;
@@ -192,7 +192,7 @@ export async function runNonInteractiveSetup(
       await runNonInteractiveSetupExclusive(opts, runtime);
       return;
     }
-    await withOStateLease(
+    await withAurotroneStateLease(
       {
         scope: "core:onboarding",
         key: "global",

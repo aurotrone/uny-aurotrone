@@ -101,7 +101,7 @@ function seedPersistentSession(sessionKey: string, sessionId: string) {
 }
 
 describe("runCronIsolatedAgentTurn session lifecycle", () => {
-  const sessionDirs = useSessionStoreTempDirs(afterAll, "o-cron-prompt-provenance-");
+  const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-cron-prompt-provenance-");
   beforeEach(() => {
     resetRunCronIsolatedAgentTurnHarness();
     mockRunCronFallbackPassthrough();
@@ -122,7 +122,7 @@ describe("runCronIsolatedAgentTurn session lifecycle", () => {
       );
       resolveCronSessionMock.mockImplementation(actualSession.prepareCronSession);
       loadSessionEntryMock.mockImplementation(actualSession.loadCronSessionEntryLatest);
-      const storePath = path.join(sessionDirs.make(), "o-agent.sqlite");
+      const storePath = path.join(sessionDirs.make(), "aurotrone-agent.sqlite");
       const jobId = "restart-resume";
       const baseKey = `agent:main:cron:${jobId}`;
       const run = (state?: Record<string, unknown>, manualRun?: boolean, deleteAfterRun = true) =>
@@ -212,7 +212,7 @@ describe("runCronIsolatedAgentTurn session lifecycle", () => {
     resolveCronSessionMock.mockImplementation(actual.prepareCronSession);
     loadSessionEntryMock.mockImplementation(actual.loadCronSessionEntryLatest);
     patchSessionEntryMock.mockImplementation(accessor.patchSessionEntryCore);
-    const storePath = path.join(sessionDirs.make(), "o-agent.sqlite");
+    const storePath = path.join(sessionDirs.make(), "aurotrone-agent.sqlite");
     const run = (state = {}) =>
       runCronIsolatedAgentTurn(
         makeIsolatedAgentParamsFixture({
@@ -264,7 +264,7 @@ describe("runCronIsolatedAgentTurn session lifecycle", () => {
     const actualSession = await vi.importActual<typeof import("./session.js")>("./session.js");
     resolveCronSessionMock.mockImplementation(actualSession.prepareCronSession);
     loadSessionEntryMock.mockImplementation(actualSession.loadCronSessionEntryLatest);
-    const storePath = path.join(sessionDirs.make(), "o-agent.sqlite");
+    const storePath = path.join(sessionDirs.make(), "aurotrone-agent.sqlite");
     const jobId = "restart-timeout";
     const onExecutionStarted = vi.fn();
     const run = (state?: Record<string, unknown>) =>
@@ -330,7 +330,7 @@ describe("runCronIsolatedAgentTurn session lifecycle", () => {
     const jobId = "daily-monitor";
     const sourceSessionKey = "agent:main:main";
     const runSessionKey = `agent:main:cron:${jobId}:run:${sessionId}`;
-    const storePath = path.join(dir, "o-agent.sqlite");
+    const storePath = path.join(dir, "aurotrone-agent.sqlite");
     const sourceEntry = { sessionId: "source-session", updatedAt: 1 };
     await accessor.replaceSessionEntry(
       { agentId: "main", sessionKey: sourceSessionKey, storePath },
@@ -419,7 +419,7 @@ describe("runCronIsolatedAgentTurn session lifecycle", () => {
         agentId: "main",
         sessionId: `binding-${failurePoint}`,
         sessionKey: "agent:main:cron:binding-settlement",
-        storePath: path.join(dir, "o-agent.sqlite"),
+        storePath: path.join(dir, "aurotrone-agent.sqlite"),
       };
       const previousBinding = { sessionId: "previous-native", authProfileId: "anthropic:cli" };
       const nextBinding = { ...previousBinding, sessionId: "next-native" };

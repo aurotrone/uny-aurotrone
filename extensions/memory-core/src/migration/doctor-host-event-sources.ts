@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { root } from "o/plugin-sdk/memory-core-host-engine-fs";
+import { root } from "aurotrone/plugin-sdk/memory-core-host-engine-fs";
 import { normalizeMemoryCoreWorkspaceKey } from "../memory-core-state.js";
 import { resolveConfiguredWorkspaces } from "./doctor-workspaces.js";
 
@@ -72,7 +72,7 @@ export async function collectLegacyMemoryHostEventSources(
   config: unknown,
   env: NodeJS.ProcessEnv,
 ): Promise<LegacyMemoryHostEventSource[]> {
-  const { resolveMemoryHostEventLogPath } = await import("o/plugin-sdk/memory-host-events");
+  const { resolveMemoryHostEventLogPath } = await import("aurotrone/plugin-sdk/memory-host-events");
   const sources: LegacyMemoryHostEventSource[] = [];
   const seenWorkspaces = new Set<string>();
   for (const workspaceDir of await resolveConfiguredWorkspaces(config, env)) {
@@ -158,7 +158,7 @@ export async function collectLegacyMemoryHostEventSources(
 export async function resolveMemoryHostEventArchivePath(
   source: ReadyLegacyMemoryHostEventSource,
 ): Promise<{ archiveRelativePath: string; claimRelativePath: string; generationKey: string }> {
-  const { resolveMemoryHostEventLogPath } = await import("o/plugin-sdk/memory-host-events");
+  const { resolveMemoryHostEventLogPath } = await import("aurotrone/plugin-sdk/memory-host-events");
   const activeRelativePath = path.relative(
     source.workspaceDir,
     resolveMemoryHostEventLogPath(source.workspaceDir),

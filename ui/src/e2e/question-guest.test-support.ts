@@ -8,7 +8,7 @@ import type { AgentQuestionDispatcher } from "../../../src/agents/harness/gatewa
 import { createAskUserTool } from "../../../src/agents/tools/ask-user-tool.js";
 import { setRuntimeConfigSnapshot } from "../../../src/config/runtime-snapshot.js";
 import { upsertSessionEntryCore } from "../../../src/config/sessions/session-accessor.js";
-import type { OConfig } from "../../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../../src/config/types.aurotrone.js";
 import { createAgentRuntimeApprovalAuthorityValidator } from "../../../src/gateway/agent-runtime-approval-authority.js";
 import { prepareGatewayOperatorRunAuthority } from "../../../src/gateway/operator-run-authority.js";
 import type { OperatorScope } from "../../../src/gateway/operator-scopes.js";
@@ -48,7 +48,7 @@ type RpcResult = { ok: boolean; payload: unknown; error: Parameters<RespondFn>[2
 
 export async function createGuestQuestionFixture(deliver: (frame: unknown) => Promise<void>) {
   const profile = ensureProfileForEmail("guest-question@example.test");
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     gateway: {
       roles: {
         default: "guest",
@@ -118,7 +118,7 @@ export async function createGuestQuestionFixture(deliver: (frame: unknown) => Pr
       maxProtocol: PROTOCOL_VERSION,
       role: "operator",
       scopes: guestQuestionScopes,
-      client: { id: "o-control-ui", version: "e2e", platform: "web", mode: "ui" },
+      client: { id: "aurotrone-control-ui", version: "e2e", platform: "web", mode: "ui" },
     },
     authenticatedUserProfile: {
       profileId: profile.id,

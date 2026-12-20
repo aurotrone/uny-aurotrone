@@ -82,7 +82,7 @@ export async function stopSrePreload(
     writeFileSync(
       path.join(output, "sre-preload-control-error.json"),
       JSON.stringify({
-        format: "o-team-sre-preload-control-error-v1",
+        format: "aurotrone-team-sre-preload-control-error-v1",
         action: "stop",
         window,
         reason: "preload stop was not acknowledged",
@@ -136,7 +136,7 @@ export function preloadEvidenceProblem(
     !count(window.end) ||
     window.end <= window.start ||
     !isRecord(evidence) ||
-    evidence.format !== "o-team-sre-preload-v1" ||
+    evidence.format !== "aurotrone-team-sre-preload-v1" ||
     evidence.mode !== preload.mode ||
     evidence.sourceSha256 !== preload.sha256 ||
     !count(evidence.initializedAt) ||

@@ -11,14 +11,14 @@ import {
   startGatewayClientWhenEventLoopReady,
 } from "../../../../src/plugin-sdk/gateway-runtime.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../../../../src/state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../../../../src/state/aurotrone-agent-db.js";
 import { loadBundledPluginFacade } from "../../../../src/test-utils/bundled-plugin-public-surface.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../../helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../../helpers/aurotrone-test-instance.js";
 import { createDeferred, withinTest } from "../../../helpers/promise.js";
 
 const MODEL = "openai/gpt-5.6-luna";
@@ -27,7 +27,7 @@ const PRIVATE_COMMAND = "printf PRIVATE_CODEX_NATIVE_APPROVAL_COMMAND";
 const PRIVATE_THREAD_ID = "thread-private-native-approval";
 const PRIVATE_ITEM_ID = "item-private-native-approval";
 
-let instance: OTestInstance | undefined;
+let instance: AurotroneTestInstance | undefined;
 
 type AppServerLogEntry = {
   id?: number | string;
@@ -55,7 +55,7 @@ type ApprovalIdentityRow = {
 };
 
 afterEach(async () => {
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
   await instance?.cleanup();
   instance = undefined;
 });
@@ -74,8 +74,8 @@ function readJsonLines(filePath: string): AppServerLogEntry[] {
   }
 }
 
-function queryApproval(owner: OTestInstance, sql: string, ...args: string[]) {
-  const database = new DatabaseSync(path.join(owner.stateDir, "state", "o.sqlite"), {
+function queryApproval(owner: AurotroneTestInstance, sql: string, ...args: string[]) {
+  const database = new DatabaseSync(path.join(owner.stateDir, "state", "aurotrone.sqlite"), {
     readOnly: true,
   });
   try {
@@ -85,7 +85,7 @@ function queryApproval(owner: OTestInstance, sql: string, ...args: string[]) {
   }
 }
 
-function readApprovalIdentity(testInstance: OTestInstance, approvalId: string) {
+function readApprovalIdentity(testInstance: AurotroneTestInstance, approvalId: string) {
   return queryApproval(
     testInstance,
     `SELECT approval.source_agent_id, approval.source_session_key, approval.source_run_id,
@@ -99,7 +99,7 @@ function readApprovalIdentity(testInstance: OTestInstance, approvalId: string) {
   ) as ApprovalIdentityRow | undefined;
 }
 
-function assertNoGenericDuplicate(testInstance: OTestInstance, approvalId: string) {
+function assertNoGenericDuplicate(testInstance: AurotroneTestInstance, approvalId: string) {
   const table = queryApproval(
     testInstance,
     "SELECT name FROM sqlite_schema WHERE type = 'table' AND name = ?",
@@ -145,7 +145,7 @@ function summarizeAppServerLog(filePath: string) {
   );
 }
 
-async function connectApprovalReviewer(testInstance: OTestInstance) {
+async function connectApprovalReviewer(testInstance: AurotroneTestInstance) {
   const connected = createDeferred();
   const client = new GatewayClient({
     url: `ws://127.0.0.1:${testInstance.port}`,
@@ -170,7 +170,7 @@ async function connectApprovalReviewer(testInstance: OTestInstance) {
   return client;
 }
 
-async function inspectReceipt(owner: OTestInstance, runId: string, approvalId: string) {
+async function inspectReceipt(owner: AurotroneTestInstance, runId: string, approvalId: string) {
   const result = await owner.cli(["audit", "--run", runId, "--explain", "--json"]);
   expect(result.code, result.stderr).toBe(0);
   const inspection = JSON.parse(result.stdout) as AuditRunInspectResult;
@@ -196,7 +196,7 @@ describe("Codex native approval receipt", () => {
         args: [fixture],
         requestTimeoutMs: REQUEST_TIMEOUT_MS,
       };
-      instance = await createOTestInstance({
+      instance = await createAurotroneTestInstance({
         name: "qa-codex-native-approval-receipt",
         env: {
           AUROTRONE_AGENT_HARNESS_FALLBACK: "none",
@@ -242,7 +242,7 @@ describe("Codex native approval receipt", () => {
         },
         instance.state.agentDir(),
       );
-      await closeOAgentDatabasesAsync();
+      await closeAurotroneAgentDatabasesAsync();
       await instance.startGateway();
       const reviewer = await connectApprovalReviewer(instance);
 

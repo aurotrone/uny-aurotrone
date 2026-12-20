@@ -3,16 +3,16 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createChannelHandler } from "../infra/outbound/deliver-channel.js";
 import { setActivePluginRegistry, resetPluginRuntimeStateForTest } from "../plugins/runtime.js";
 import { createChannelTestPluginBase, createTestRegistry } from "../test-utils/channel-plugins.js";
-import { createOCodingTools } from "./agent-tools.js";
-import { createOTools, createOToolsAsync } from "./o-tools.js";
+import { createAurotroneCodingTools } from "./agent-tools.js";
+import { createAurotroneTools, createAurotroneToolsAsync } from "./aurotrone-tools.js";
 import { createMessageTool, createMessageToolAsync } from "./tools/message-tool-execution.js";
 
 const sessionKey = "agent:main:route-less";
-const config: OConfig = {
+const config: AurotroneConfig = {
   agents: { entries: { main: {} } },
   tools: { allow: ["message", "sessions_spawn"], codeMode: false, toolSearch: false },
 };
@@ -52,7 +52,7 @@ it("omits unsupported routes without turning presentation into a child or cron d
   setActivePluginRegistry(createTestRegistry());
   const inheritedToolAllowlistRef: string[] = [];
   const cronCreatorToolAllowlistRef: Array<string | { name: string }> = [];
-  const tools = createOCodingTools({
+  const tools = createAurotroneCodingTools({
     config,
     sessionKey,
     inheritedToolAllowlistRef,
@@ -62,12 +62,12 @@ it("omits unsupported routes without turning presentation into a child or cron d
   expect(inheritedToolAllowlistRef).toContain("message");
   expect(cronCreatorToolAllowlistRef).toContainEqual(expect.objectContaining({ name: "message" }));
   expect(
-    createOTools({ config, agentSessionKey: sessionKey }).some(
+    createAurotroneTools({ config, agentSessionKey: sessionKey }).some(
       (tool) => tool.name === "message",
     ),
   ).toBe(false);
   expect(
-    createOCodingTools({
+    createAurotroneCodingTools({
       config,
       sessionKey,
       messageProvider: "webchat",
@@ -77,7 +77,7 @@ it("omits unsupported routes without turning presentation into a child or cron d
 });
 
 it("retains a configured offline outbound-only adapter without an inbound channel or Gateway", async () => {
-  const cfg: OConfig = { ...config, channels: { signal: { enabled: true } } };
+  const cfg: AurotroneConfig = { ...config, channels: { signal: { enabled: true } } };
   setRuntimeConfigSnapshot(cfg);
   const sendText = vi.fn(async () => ({
     channel: "signal" as const,
@@ -89,7 +89,7 @@ it("retains a configured offline outbound-only adapter without an inbound channe
   };
   setActivePluginRegistry(createTestRegistry([{ pluginId: "signal", source: "test", plugin }]));
   expect(
-    createOTools({ config, agentSessionKey: sessionKey }).some(
+    createAurotroneTools({ config, agentSessionKey: sessionKey }).some(
       (tool) => tool.name === "message",
     ),
   ).toBe(true);
@@ -97,7 +97,7 @@ it("retains a configured offline outbound-only adapter without an inbound channe
     sourceReplyOnly: boolean,
     sourceReplyDeliveryMode: "automatic" | "message_tool_only" = "automatic",
   ) =>
-    createOTools({
+    createAurotroneTools({
       config: cfg,
       agentSessionKey: sessionKey,
       sourceReplyOnly,
@@ -119,7 +119,7 @@ it("retains a configured offline outbound-only adapter without an inbound channe
   });
   expect(sendText).toHaveBeenCalledTimes(1);
   expect(JSON.stringify(result)).toContain("synthetic-receipt");
-  const sourceOnly = createOTools({
+  const sourceOnly = createAurotroneTools({
     config: cfg,
     agentSessionKey: "agent:main:signal:direct:+15550000001",
     agentChannel: "signal",
@@ -139,7 +139,7 @@ it("retains a configured offline outbound-only adapter without an inbound channe
 });
 
 it("uses runtime configuration for omitted-config discovery without freezing invocation settings", async () => {
-  const cfg: OConfig = { ...config, channels: { signal: { enabled: true } } };
+  const cfg: AurotroneConfig = { ...config, channels: { signal: { enabled: true } } };
   setRuntimeConfigSnapshot(cfg);
   const sendText = vi.fn(async () => ({
     channel: "signal" as const,
@@ -158,11 +158,11 @@ it("uses runtime configuration for omitted-config discovery without freezing inv
     outbound: { deliveryMode: "direct" as const, sendText },
   };
   setActivePluginRegistry(createTestRegistry([{ pluginId: "signal", source: "test", plugin }]));
-  const tool = createOTools({ agentSessionKey: sessionKey }).find(
+  const tool = createAurotroneTools({ agentSessionKey: sessionKey }).find(
     (candidate) => candidate.name === "message",
   );
   expect(tool).toBeDefined();
-  const updatedConfig: OConfig = {
+  const updatedConfig: AurotroneConfig = {
     ...cfg,
     channels: { signal: { enabled: true, defaultAccount: "updated" } },
   };
@@ -197,7 +197,7 @@ it.each([
   };
   setActivePluginRegistry(createTestRegistry([{ pluginId: "signal", source: "test", plugin }]));
   expect(
-    createOTools({ config, agentSessionKey: sessionKey }).some(
+    createAurotroneTools({ config, agentSessionKey: sessionKey }).some(
       (tool) => tool.name === "message",
     ),
   ).toBe(false);
@@ -219,8 +219,8 @@ it.each([true, false])(
     };
     setActivePluginRegistry(createTestRegistry([{ pluginId: "signal", source: "test", plugin }]));
     const options = { config, agentSessionKey: sessionKey };
-    expect(createOTools(options).some((tool) => tool.name === "message")).toBe(true);
-    expect((await createOToolsAsync(options)).some((tool) => tool.name === "message")).toBe(
+    expect(createAurotroneTools(options).some((tool) => tool.name === "message")).toBe(true);
+    expect((await createAurotroneToolsAsync(options)).some((tool) => tool.name === "message")).toBe(
       configured,
     );
   },
@@ -238,7 +238,7 @@ it("omits a payload-only adapter rejected by the actual delivery owner", async (
     createChannelHandler({ cfg: config, channel: "signal", to: "+15550000001" }),
   ).rejects.toThrow("Outbound not configured for channel: signal");
   expect(
-    createOTools({ config, agentSessionKey: sessionKey }).some(
+    createAurotroneTools({ config, agentSessionKey: sessionKey }).some(
       (tool) => tool.name === "message",
     ),
   ).toBe(false);
@@ -257,14 +257,14 @@ it("retains a configured offline sender when its live action descriptor is empty
   };
   setActivePluginRegistry(createTestRegistry([{ pluginId: "signal", source: "test", plugin }]));
   expect(
-    createOTools({ config, agentSessionKey: sessionKey }).some(
+    createAurotroneTools({ config, agentSessionKey: sessionKey }).some(
       (tool) => tool.name === "message",
     ),
   ).toBe(true);
 });
 
 it("retains unbound configured senders when the bound channel has no route", async () => {
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     ...config,
     bindings: [{ agentId: "main", match: { channel: "telegram" } }],
     channels: { telegram: { enabled: false }, signal: { enabled: true } },
@@ -288,7 +288,7 @@ it("retains unbound configured senders when the bound channel has no route", asy
       { pluginId: "signal", source: "test", plugin: signal },
     ]),
   );
-  const tool = createOTools({ config: cfg, agentSessionKey: sessionKey }).find(
+  const tool = createAurotroneTools({ config: cfg, agentSessionKey: sessionKey }).find(
     (candidate) => candidate.name === "message",
   );
   expect(tool).toBeDefined();

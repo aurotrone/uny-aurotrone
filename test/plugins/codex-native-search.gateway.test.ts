@@ -14,7 +14,7 @@ import {
   addSessionMember,
   removeSessionMember,
 } from "../../src/config/sessions/session-sharing-store.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import { withToolsInvokeTestState } from "../../src/gateway/tools-invoke-http.test-support.js";
 import { invokeGatewayTool } from "../../src/gateway/tools-invoke-shared.js";
 import { createEmptyPluginRegistry } from "../../src/plugins/registry-empty.js";
@@ -208,7 +208,7 @@ it.skipIf(process.platform === "win32")(
                 });
               }),
           });
-          const cfg: OConfig = {
+          const cfg: AurotroneConfig = {
             agents: {
               defaults: {
                 model: `openai/${DEFAULT_MODEL}@${DEFAULT_PROFILE}`,

@@ -47,7 +47,7 @@ export function seedWarmReloadPlugins(stateDir: string) {
       }),
     );
     writeFileSync(
-      path.join(root, "o.plugin.json"),
+      path.join(root, "aurotrone.plugin.json"),
       JSON.stringify({
         id,
         name: id,

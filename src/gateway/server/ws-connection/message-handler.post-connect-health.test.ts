@@ -7,7 +7,7 @@ import {
 } from "../../../../packages/gateway-protocol/src/index.js";
 import { createDeferred } from "../../../../test/helpers/promise.js";
 import { captureSecurityEvents } from "../../../agents/test-helpers/security-events.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { resolveClientCredentialStorePath } from "../../../infra/client-credential-paths.js";
 import { resetDiagnosticEventsForTest } from "../../../infra/diagnostic-events.js";
 import { tryBeginGatewaySuspendAdmission } from "../../../process/gateway-work-admission.js";
@@ -26,9 +26,9 @@ import {
 import { expectPartialCall } from "../../../test-utils/expect-partial-call.js";
 import { observeMainThreadSql } from "../../../test-utils/main-thread-sql-spies.test-support.js";
 import {
-  createOTestState,
-  withOTestState,
-} from "../../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  withAurotroneTestState,
+} from "../../../test-utils/aurotrone-test-state.js";
 import type { AuthRateLimiter } from "../../auth-rate-limit.js";
 import { gitHubPublicApi } from "../../github-public-api.js";
 import type { HealthSummary } from "../../health/types.js";
@@ -250,7 +250,7 @@ beforeEach(() => {
 
 describe("attachGatewayWsMessageHandler post-connect health refresh", () => {
   beforeEach(async () => {
-    const state = await createOTestState({
+    const state = await createAurotroneTestState({
       label: "post-connect-health",
       prepareProfileCatalog: true,
     });
@@ -488,7 +488,7 @@ describe("attachGatewayWsMessageHandler post-connect health refresh", () => {
   ] as const)(
     "keeps %s admission and identity independent of presence (auth: %s)",
     async (mode, authMethod) => {
-      await withOTestState(
+      await withAurotroneTestState(
         { label: "gateway-owner-ephemeral", prepareProfileCatalog: true },
         async () => {
           await expectEphemeralOwnerConnect(mode, authMethod);
@@ -1473,7 +1473,7 @@ describe("attachGatewayWsMessageHandler post-connect health refresh", () => {
         return;
       }
       harness = connectTrustedProxyUser(loadConfigMock, "conn-profile-store-failure", {
-        id: "o-tui",
+        id: "aurotrone-tui",
         mode: "ui",
         platform: process.platform,
       });
@@ -1781,7 +1781,7 @@ describe("attachGatewayWsMessageHandler post-connect health refresh", () => {
     await ensureCanonicalGatewayOwnerProfile("Owner");
     const admitted = await prepareGatewayOperatorRunAuthority({
       client,
-      context: { getRuntimeConfig: () => loadConfigMock() as OConfig },
+      context: { getRuntimeConfig: () => loadConfigMock() as AurotroneConfig },
     });
     onTestFinished(() => admitted?.release());
     expect(admitted?.authority).toMatchObject({
@@ -1791,15 +1791,15 @@ describe("attachGatewayWsMessageHandler post-connect health refresh", () => {
   });
 
   it.each([
-    ["o-control-ui", "operator.admin", "manage"],
-    ["o-control-ui", "operator.read", "none"],
-    ["o-control-ui", "operator.write", "self"],
-    ["o-control-ui", "operator.cron", "self"],
-    ["o-tui", "operator.admin", "manage"],
+    ["aurotrone-control-ui", "operator.admin", "manage"],
+    ["aurotrone-control-ui", "operator.read", "none"],
+    ["aurotrone-control-ui", "operator.write", "self"],
+    ["aurotrone-control-ui", "operator.cron", "self"],
+    ["aurotrone-tui", "operator.admin", "manage"],
   ] as const)(
     "admits a remote %s person with %s for %s automations",
     async (id, scope, expected) => {
-      await withOTestState(
+      await withAurotroneTestState(
         { label: "gateway-control-ui-admin", prepareProfileCatalog: true },
         async () => {
           const harness = connectTrustedProxyUser(loadConfigMock, "control-ui-authority", { id }, [
@@ -1808,7 +1808,7 @@ describe("attachGatewayWsMessageHandler post-connect health refresh", () => {
           await harness.whenAttached;
           const admitted = await prepareGatewayOperatorRunAuthority({
             client: harness.client as never,
-            context: { getRuntimeConfig: () => loadConfigMock() as OConfig },
+            context: { getRuntimeConfig: () => loadConfigMock() as AurotroneConfig },
           });
           onTestFinished(() => admitted?.release());
           expect(admitted?.authority.grant.automations).toBe(expected);
@@ -1818,7 +1818,7 @@ describe("attachGatewayWsMessageHandler post-connect health refresh", () => {
   );
 
   it("binds handshake policy to the verified login rather than unrelated identity grants", async () => {
-    await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       const preparationStarted = createDeferred();
       const releasePreparation = createGatewayHarnessGate();
       prepareGatewayNodeConnectMock.mockImplementationOnce(async () => {
@@ -1829,12 +1829,12 @@ describe("attachGatewayWsMessageHandler post-connect health refresh", () => {
       const harness = connectTrustedProxyUser(
         loadConfigMock,
         "identity-policy",
-        { id: "o-control-ui" },
+        { id: "aurotrone-control-ui" },
         ["operator.read"],
       );
       await preparationStarted.promise;
       const config = structuredClone(loadConfigMock());
-      const next: OConfig = {
+      const next: AurotroneConfig = {
         ...config,
         gateway: {
           ...config.gateway,

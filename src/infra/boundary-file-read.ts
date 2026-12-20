@@ -50,7 +50,7 @@ export function describeRootFileOpenFailure(params: {
   });
 }
 
-function preserveOOverflowError(error: unknown, maxBytes: number): never {
+function preserveAurotroneOverflowError(error: unknown, maxBytes: number): never {
   if (error instanceof FsSafeError && error.code === "too-large") {
     throw new RangeError(`File exceeds ${maxBytes} bytes`, { cause: error });
   }
@@ -61,7 +61,7 @@ export async function readFileDescriptorBounded(fd: number, maxBytes: number): P
   try {
     return await readFileDescriptorBoundedFsSafe(fd, maxBytes);
   } catch (error) {
-    return preserveOOverflowError(error, maxBytes);
+    return preserveAurotroneOverflowError(error, maxBytes);
   }
 }
 
@@ -69,6 +69,6 @@ export function readFileDescriptorBoundedSync(fd: number, maxBytes: number): Buf
   try {
     return readFileDescriptorBoundedSyncFsSafe(fd, maxBytes);
   } catch (error) {
-    return preserveOOverflowError(error, maxBytes);
+    return preserveAurotroneOverflowError(error, maxBytes);
   }
 }

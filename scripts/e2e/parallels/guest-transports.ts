@@ -43,7 +43,7 @@ interface PosixBackgroundShellOptions {
 }
 
 function guestScriptName(extension: string): string {
-  return `o-parallels-${randomUUID()}.${extension}`;
+  return `aurotrone-parallels-${randomUUID()}.${extension}`;
 }
 
 function posixSingleQuote(value: string): string {
@@ -166,7 +166,7 @@ export async function runPosixBackgroundShell(options: PosixBackgroundShellOptio
   const runCommand = options.runCommand ?? run;
   const safeLabel = options.label.replaceAll(/[^A-Za-z0-9_-]/g, "-");
   const nonce = `${safeLabel}-${randomUUID()}`;
-  const runDir = `/tmp/o-parallels/${nonce}`;
+  const runDir = `/tmp/aurotrone-parallels/${nonce}`;
   const scriptPath = `${runDir}/run.sh`;
   const runnerPath = `${runDir}/runner.sh`;
   const launcherPath = `${runDir}/launcher.mjs`;
@@ -361,7 +361,7 @@ export async function runWindowsBackgroundPowerShell(
   const runCommand = options.runCommand ?? runWindowsHostCommand;
   const safeLabel = options.label.replaceAll(/[^A-Za-z0-9_-]/g, "-");
   const nonce = `${safeLabel}-${randomUUID()}`;
-  const guestRunDir = `o-parallels\\${nonce}`;
+  const guestRunDir = `aurotrone-parallels\\${nonce}`;
   const windowsDonePath = `%WINDIR%\\Temp\\${guestRunDir}\\done`;
   const windowsLogPath = `%WINDIR%\\Temp\\${guestRunDir}\\run.log`;
   const backgroundExitPrefix = `__AUROTRONE_BACKGROUND_EXIT__:${nonce}:`;
@@ -380,26 +380,26 @@ export async function runWindowsBackgroundPowerShell(
       );
     }
   };
-  const pathsScript = `$runDir = Join-Path (Join-Path $env:WINDIR 'Temp\\o-parallels') ${psSingleQuote(nonce)}
+  const pathsScript = `$runDir = Join-Path (Join-Path $env:WINDIR 'Temp\\aurotrone-parallels') ${psSingleQuote(nonce)}
 $scriptPath = Join-Path $runDir 'run.ps1'
 $logPath = Join-Path $runDir 'run.log'
 $donePath = Join-Path $runDir 'done'
 $exitPath = Join-Path $runDir 'exit'
 $pidPath = Join-Path $runDir 'pid'
-function Write-OUtf8File([string]$Path, [string]$Value) {
+function Write-AurotroneUtf8File([string]$Path, [string]$Value) {
   [System.IO.File]::WriteAllText($Path, $Value, [System.Text.UTF8Encoding]::new($false))
 }`;
   const payload = `$ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
 ${pathsScript}
-Write-OUtf8File $pidPath ([string]$PID)
-$script:OBackgroundLogBytes = 0
-function Add-OBackgroundLog {
+Write-AurotroneUtf8File $pidPath ([string]$PID)
+$script:AurotroneBackgroundLogBytes = 0
+function Add-AurotroneBackgroundLog {
   param([Parameter(ValueFromPipeline=$true)]$InputObject)
   process {
     $text = $InputObject | Out-String
     $bytes = [System.Text.Encoding]::UTF8.GetBytes($text)
-    $remaining = [int64]${WINDOWS_BACKGROUND_LOG_MAX_BYTES} - $script:OBackgroundLogBytes
+    $remaining = [int64]${WINDOWS_BACKGROUND_LOG_MAX_BYTES} - $script:AurotroneBackgroundLogBytes
     if ($remaining -le 0) {
       return
     }
@@ -412,11 +412,11 @@ function Add-OBackgroundLog {
     try {
       if ($count -gt 0) {
         $stream.Write($bytes, 0, $count)
-        $script:OBackgroundLogBytes += $count
+        $script:AurotroneBackgroundLogBytes += $count
       }
       if ($needsBoundaryNewline) {
         $stream.WriteByte(10)
-        $script:OBackgroundLogBytes++
+        $script:AurotroneBackgroundLogBytes++
       }
     } finally {
       $stream.Dispose()
@@ -427,13 +427,13 @@ try {
   & {
 ${windowsProcessEnvScript(options.env)}
 ${options.script}
-  } *>&1 | Add-OBackgroundLog
-  Write-OUtf8File $exitPath '0'
+  } *>&1 | Add-AurotroneBackgroundLog
+  Write-AurotroneUtf8File $exitPath '0'
 } catch {
-  $_ | Add-OBackgroundLog
-  Write-OUtf8File $exitPath '1'
+  $_ | Add-AurotroneBackgroundLog
+  Write-AurotroneUtf8File $exitPath '1'
 } finally {
-  Write-OUtf8File $donePath 'done'
+  Write-AurotroneUtf8File $donePath 'done'
 }`;
   const writeArgs = windowsPowerShellArgs(
     options.vmName,
@@ -662,16 +662,16 @@ function cleanupWindowsBackground(
   },
 ): void {
   const stopProcessTree = options.stopProcessTree
-    ? `function Stop-OBackgroundProcessTree([int]$ProcessId) {
+    ? `function Stop-AurotroneBackgroundProcessTree([int]$ProcessId) {
   Get-CimInstance Win32_Process -Filter "ParentProcessId=$ProcessId" -ErrorAction SilentlyContinue | ForEach-Object {
-    Stop-OBackgroundProcessTree ([int]$_.ProcessId)
+    Stop-AurotroneBackgroundProcessTree ([int]$_.ProcessId)
   }
   Stop-Process -Id $ProcessId -Force -ErrorAction SilentlyContinue
 }
 if (Test-Path $pidPath) {
   $backgroundPid = (Get-Content -Path $pidPath -Raw).Trim()
   if ($backgroundPid) {
-    Stop-OBackgroundProcessTree ([int]$backgroundPid)
+    Stop-AurotroneBackgroundProcessTree ([int]$backgroundPid)
   }
 }
 `

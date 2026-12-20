@@ -27,7 +27,7 @@ suite.define(() => {
         const reason = "The account has no available credits.";
         const gateway = await installMockGateway(page, {
           models: [],
-          featureMethods: [...defaultControlUiFeatureMethods, "o.setup.activate"],
+          featureMethods: [...defaultControlUiFeatureMethods, "aurotrone.setup.activate"],
           methodResponses: {
             "config.get": sourceConfigSnapshot({}, "first-provider-billing"),
             "models.list": { models: [], pendingProviders: [], providerOutcomes: [] },
@@ -44,7 +44,7 @@ suite.define(() => {
               ],
             },
             "models.authSetApiKey": { provider: "xai", profileId: "xai:manual-api-key" },
-            "o.setup.activate": { ok: false, status: "billing", error: reason },
+            "aurotrone.setup.activate": { ok: false, status: "billing", error: reason },
             ...emptyUsage(Date.now()),
           },
         });
@@ -73,7 +73,7 @@ suite.define(() => {
           });
           await writeFile(path.join(suite.artifactDir, "first-provider-billing.png"), frame.png);
         }
-        await gateway.setMethodResponse("o.setup.activate", {
+        await gateway.setMethodResponse("aurotrone.setup.activate", {
           ok: true,
           modelRef: "xai/grok-test",
         });
@@ -84,7 +84,7 @@ suite.define(() => {
         expect(await form.textContent()).toContain("is ready to chat.");
         expect(await form.textContent()).not.toContain(reason);
         expect(await gateway.getRequests("models.authSetApiKey")).toHaveLength(2);
-        const activations = await gateway.getRequests("o.setup.activate");
+        const activations = await gateway.getRequests("aurotrone.setup.activate");
         expect(activations).toHaveLength(2);
         for (const request of activations) {
           expect(request.params).toEqual({

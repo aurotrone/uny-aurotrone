@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import { dirname } from "node:path";
-import * as config from "o/plugin-sdk/runtime-config-snapshot";
+import * as config from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import { assert, beforeEach, expect, it, vi } from "vitest";
 import { createFileTransferNodeInvokePolicy } from "../shared/node-invoke-policy.js";
 import { createCtx } from "../shared/node-invoke-policy.test-support.js";

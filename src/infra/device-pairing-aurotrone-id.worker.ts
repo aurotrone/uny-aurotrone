@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readConfigMachineStateRowInDatabase } from "../state/config-machine-state-row.js";
 import { writeConfigMachineStateInDatabase } from "../state/config-machine-state-write.js";
-import type { OStateDatabase } from "../state/o-state-db.js";
+import type { AurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { approveDevicePairingInWorker } from "./device-pairing-approval.kernel.js";
 import { removePairedDeviceRoleInWorker } from "./device-pairing-core.kernel.js";
 import type {
@@ -15,13 +15,13 @@ import {
 } from "./device-pairing-state.kernel.js";
 import { persistDevicePairingStoreState } from "./device-pairing-store.js";
 import { createDeviceAuthToken } from "./device-pairing-token-utils.js";
-import type { OIdNodePairingProvenance } from "./device-pairing.types.js";
+import type { AurotroneIdNodePairingProvenance } from "./device-pairing.types.js";
 import type { EngineConnection } from "./sql-connection.js";
 
-type NodeListing = Pick<OIdNodePairingProvenance, "peerKey" | "authority">;
+type NodeListing = Pick<AurotroneIdNodePairingProvenance, "peerKey" | "authority">;
 
 const receiptKey = ({ peerKey, authority }: NodeListing) =>
-  `devicePairing.oIdNode.${peerKey}.${createHash("sha256")
+  `devicePairing.aurotroneIdNode.${peerKey}.${createHash("sha256")
     .update(
       JSON.stringify(
         "v" in authority
@@ -31,7 +31,7 @@ const receiptKey = ({ peerKey, authority }: NodeListing) =>
     )
     .digest("hex")}`;
 
-export function consumeOIdNodePairingInWorker(
+export function consumeAurotroneIdNodePairingInWorker(
   db: EngineConnection,
   listing: NodeListing,
 ): boolean {
@@ -43,10 +43,10 @@ export function consumeOIdNodePairingInWorker(
   return true;
 }
 
-type OIdNodePairingInput = {
+type AurotroneIdNodePairingInput = {
   requestId: string;
   peerKey: string;
-  authority: OIdNodePairingProvenance["authority"];
+  authority: AurotroneIdNodePairingProvenance["authority"];
   deviceId: string;
   publicKey: string;
   commands: string[];
@@ -57,9 +57,9 @@ type OIdNodePairingInput = {
   nowMs: number;
 };
 
-export function approveOIdNodeInWorker(
+export function approveAurotroneIdNodeInWorker(
   db: EngineConnection,
-  input: OIdNodePairingInput,
+  input: AurotroneIdNodePairingInput,
 ): ApproveDevicePairingResult {
   const state = loadDevicePairingStateForMutation(input.nowMs);
   const pending = state.pendingById[input.requestId];
@@ -76,14 +76,14 @@ export function approveOIdNodeInWorker(
   ) {
     return null;
   }
-  const claimed = consumeOIdNodePairingInWorker(db, input);
+  const claimed = consumeAurotroneIdNodePairingInWorker(db, input);
   if (!claimed) {
     return null;
   }
   const result = approveDevicePairingInWorker(
     input.requestId,
     {
-      approvedVia: "o-id-node",
+      approvedVia: "aurotrone-id-node",
       accessMetadata: input.accessMetadata,
     },
     input.nowMs,
@@ -92,7 +92,7 @@ export function approveOIdNodeInWorker(
     throw new Error("Node pairing approval changed inside its transaction");
   }
   result.device.tokens!.node!.approval = {
-    approvedVia: "o-id-node",
+    approvedVia: "aurotrone-id-node",
     peerKey: input.peerKey,
     authority: input.authority,
   };
@@ -110,13 +110,13 @@ export function approveOIdNodeInWorker(
   return result;
 }
 
-export function removeOIdNodePairingsInWorker(
+export function removeAurotroneIdNodePairingsInWorker(
   input: {
     peerKeys: readonly string[];
-    sources?: readonly OIdNodePairingProvenance[];
+    sources?: readonly AurotroneIdNodePairingProvenance[];
     nowMs: number;
   },
-  context: { database: OStateDatabase },
+  context: { database: AurotroneStateDatabase },
 ): string[] {
   const peers = new Set(input.peerKeys);
   const removed: string[] = [];
@@ -147,7 +147,7 @@ export function removeOIdNodePairingsInWorker(
   return removed;
 }
 
-export function setOIdMemberOperatorGrantInWorker(input: {
+export function setAurotroneIdMemberOperatorGrantInWorker(input: {
   deviceId: string;
   publicKey: string;
   scopes: string[];

@@ -54,7 +54,7 @@ const loaders = {
     import("../templates/release.worker.js").then((m) => m.templateReleaseOperations),
   backup: () => import("./backup-run-records.worker.js").then((m) => m.backupRunOperations),
   quarantine: () =>
-    import("./o-quarantine-store.worker.js").then((m) => m.quarantineOperations),
+    import("./aurotrone-quarantine-store.worker.js").then((m) => m.quarantineOperations),
   machineState: () =>
     import("./config-machine-state.worker.js").then((m) => m.machineStateOperations),
   localOnboarding: () =>
@@ -114,7 +114,7 @@ const loaders = {
       (m) => m.githubSetupOperations,
     ),
   agentDatabaseRegistry: () =>
-    import("./o-agent-db-registry.worker.js").then((m) => m.agentDatabaseRegistryOperations),
+    import("./aurotrone-agent-db-registry.worker.js").then((m) => m.agentDatabaseRegistryOperations),
   authProfiles: () =>
     import("../agents/auth-profiles/store.worker.js").then((m) => m.authProfileOperations),
   pluginModelCatalogCredentials: () =>

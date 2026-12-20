@@ -1,17 +1,17 @@
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import { createAssistantMessageEventStream } from "o/plugin-sdk/llm";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import { createAssistantMessageEventStream } from "aurotrone/plugin-sdk/llm";
 import type {
   ProviderCatalogContext,
   ProviderWrapStreamFnContext,
-} from "o/plugin-sdk/plugin-entry";
-import { registerSingleProviderPlugin } from "o/plugin-sdk/plugin-test-runtime";
-import { NON_ENV_SECRETREF_MARKER } from "o/plugin-sdk/provider-auth-runtime";
-import { clearLiveCatalogCacheForTests } from "o/plugin-sdk/provider-catalog-live-runtime";
-import { buildOpenAICompletionsParams } from "o/plugin-sdk/provider-transport-runtime";
-import { makeAgentAssistantMessage } from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/plugin-entry";
+import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { NON_ENV_SECRETREF_MARKER } from "aurotrone/plugin-sdk/provider-auth-runtime";
+import { clearLiveCatalogCacheForTests } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import { buildOpenAICompletionsParams } from "aurotrone/plugin-sdk/provider-transport-runtime";
+import { makeAgentAssistantMessage } from "aurotrone/plugin-sdk/test-fixtures";
 import { beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 import plugin from "./index.js";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 import {
   buildOpencodeGoLiveProviderConfig,
   buildStaticOpencodeGoProviderConfig,
@@ -185,7 +185,7 @@ describe("opencode-go provider plugin", () => {
       const model = makeRuntimeModel(modelId, {
         ...entry,
         input: entry.input.filter((kind) => kind === "text" || kind === "image"),
-        api: "o-provider-simple:synthetic",
+        api: "aurotrone-provider-simple:synthetic",
         baseUrl: catalog.baseUrl,
       });
       let payload: Record<string, unknown> | undefined;
@@ -463,7 +463,7 @@ describe("opencode-go provider plugin", () => {
       const api =
         mode === "stream"
           ? "anthropic-messages"
-          : "o-provider-simple:opencode-go:qwen3.8-max";
+          : "aurotrone-provider-simple:opencode-go:qwen3.8-max";
       const request = async (baseUrl: string, version: string) => {
         const stream = await streamFn?.(
           makeRuntimeModel("qwen3.8-max", { api, baseUrl }),

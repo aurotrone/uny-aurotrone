@@ -1,6 +1,6 @@
 import Foundation
-import OIPC
-import OKit
+import AurotroneIPC
+import AurotroneKit
 
 private struct RemoteGatewayProbeTimeout: LocalizedError, Sendable {
     let timeoutMs: Double

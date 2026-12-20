@@ -1,6 +1,6 @@
 import { MAX_DATE_TIMESTAMP_MS } from "@aurotrone/normalization-core/number-coercion";
 import { beforeEach, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { setActivePluginRegistry } from "../plugins/runtime.js";
 import { createChannelTestPluginBase, createTestRegistry } from "../test-utils/channel-plugins.js";
 import {
@@ -66,7 +66,7 @@ it.each(["work", "Work"])("applies account %s overrides", (key) => {
     threadBindings: bindings(false, "fork", 24),
     accounts: { [key]: { threadBindings: bindings(true, "isolated", 1) } },
   };
-  const cfg: OConfig = { channels: { discord } };
+  const cfg: AurotroneConfig = { channels: { discord } };
   const scope = { cfg, channel: "discord", accountId: "work" };
 
   expect(spawnPolicy({ ...scope, kind: "subagent" })).toMatchObject({

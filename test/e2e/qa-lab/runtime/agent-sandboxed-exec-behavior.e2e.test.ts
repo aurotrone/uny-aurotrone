@@ -4,20 +4,20 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, expect, test } from "vitest";
-import { createOCodingTools } from "../../../../src/agents/agent-tools.js";
+import { createAurotroneCodingTools } from "../../../../src/agents/agent-tools.js";
 import { resolveAttemptWorkspaceSandbox } from "../../../../src/agents/workspace-sandbox.js";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../../../src/config/runtime-snapshot.js";
 import type { AgentSandboxConfig } from "../../../../src/config/types.agents-shared.js";
-import type { OConfig } from "../../../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
 import { captureEnv, setTestEnvValue } from "../../../../src/test-utils/env.js";
 
 afterEach(clearRuntimeConfigSnapshot);
 
 test("host:auto executes inside the resolved Docker sandbox", async () => {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "o-sandboxed-exec-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-sandboxed-exec-"));
   const workspaceDir = path.join(root, "workspace");
   const outsideDir = path.join(root, "host-only");
   const outsideScript = path.join(outsideDir, "must-not-run.sh");
@@ -25,11 +25,11 @@ test("host:auto executes inside the resolved Docker sandbox", async () => {
   const env = captureEnv(["AUROTRONE_STATE_DIR"]);
   let runtimeId: string | undefined;
 
-  await fs.mkdir(path.join(workspaceDir, ".o", "sandbox-skills", "skills"), {
+  await fs.mkdir(path.join(workspaceDir, ".aurotrone", "sandbox-skills", "skills"), {
     recursive: true,
   });
   await fs.chmod(workspaceDir, 0o777);
-  await fs.chmod(path.join(workspaceDir, ".o"), 0o555);
+  await fs.chmod(path.join(workspaceDir, ".aurotrone"), 0o555);
   await fs.mkdir(outsideDir, { recursive: true });
   await fs.writeFile(
     outsideScript,
@@ -49,14 +49,14 @@ test("host:auto executes inside the resolved Docker sandbox", async () => {
       workspaceAccess: "rw",
       workspaceRoot: path.join(root, "sandboxes"),
       docker: {
-        image: process.env.AUROTRONE_SANDBOX_TEST_IMAGE ?? "o-sandbox:trixie-slim",
+        image: process.env.AUROTRONE_SANDBOX_TEST_IMAGE ?? "aurotrone-sandbox:trixie-slim",
         containerPrefix: `oc-qa-exec-${process.pid}-`,
         user: "1000:1000",
       },
       browser: { enabled: false },
       prune: { idleHours: 0, maxAgeDays: 0 },
     };
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { defaults: { skipBootstrap: true, sandbox } },
       tools: { exec: execPolicy },
     };
@@ -71,7 +71,7 @@ test("host:auto executes inside the resolved Docker sandbox", async () => {
     assert(workspace.sandbox, "expected a provisioned Docker sandbox");
     runtimeId = workspace.sandbox.runtimeId;
 
-    const exec = createOCodingTools({
+    const exec = createAurotroneCodingTools({
       agentId: workspace.sessionAgentId,
       config,
       cwd: workspace.effectiveCwd,
@@ -119,7 +119,7 @@ test("host:auto executes inside the resolved Docker sandbox", async () => {
       await execDocker(["rm", "-f", runtimeId], { allowFailure: true });
     }
     env.restore();
-    await fs.chmod(path.join(workspaceDir, ".o"), 0o755);
+    await fs.chmod(path.join(workspaceDir, ".aurotrone"), 0o755);
     await fs.rm(root, { recursive: true, force: true });
   }
 }, 120_000);

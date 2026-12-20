@@ -1,16 +1,16 @@
-import type { Context, Model } from "o/plugin-sdk/llm";
-import * as plugins from "o/plugin-sdk/plugin-test-runtime";
-import type { OConfig } from "o/plugin-sdk/provider-onboard";
-import { buildOpenAICompletionsParams } from "o/plugin-sdk/provider-transport-runtime";
+import type { Context, Model } from "aurotrone/plugin-sdk/llm";
+import * as plugins from "aurotrone/plugin-sdk/plugin-test-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/provider-onboard";
+import { buildOpenAICompletionsParams } from "aurotrone/plugin-sdk/provider-transport-runtime";
 import { assert, describe, expect, it } from "vitest";
 import { createRuntimeSpies } from "../test-support/runtime-spies.js";
 import stepfunPlugin from "./index.js";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 
 const registerStepFun = () =>
   plugins.registerProviderPlugin({ plugin: stepfunPlugin, id: "stepfun", name: "StepFun" });
 
-async function applyConfig(providerId: string, methodId: string, config: OConfig) {
+async function applyConfig(providerId: string, methodId: string, config: AurotroneConfig) {
   const { providers } = await registerStepFun();
   const provider = plugins.requireRegisteredProvider(providers, providerId);
   const method = provider.auth.find((entry) => entry.id === methodId);
@@ -33,7 +33,7 @@ describe.each([
   ["stepfun", "standard-api-key-intl", undefined, catalogModels],
   ["stepfun-plan", "plan-api-key-cn", "merge", [...catalogModels, "step-3.5-flash-2603"]],
 ] as const)("%s setup", (providerId, methodId, mode, rows) => {
-  const apply = (config: OConfig) => applyConfig(providerId, methodId, config);
+  const apply = (config: AurotroneConfig) => applyConfig(providerId, methodId, config);
 
   it("leaves ordinary rows runtime-owned and retains aliases", async () => {
     const config = await apply({ models: { mode } });

@@ -1,5 +1,5 @@
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { RuntimeEnv } from "../runtime.js";
 import type { BundledPluginSource } from "./bundled-sources.js";
 import { prepareConfigForDisabledInstall } from "./enable.js";
@@ -52,7 +52,7 @@ export async function installBundledPluginSource(params: {
   beforePersistentApply?: () => void;
   applyRuntime?: Parameters<typeof persistPluginInstall>[0]["applyRuntime"];
   beforePersistentEffect?: Parameters<typeof persistPluginInstall>[0]["beforePersistentEffect"];
-}): Promise<{ pluginId: string; warnings: string[]; config: OConfig }> {
+}): Promise<{ pluginId: string; warnings: string[]; config: AurotroneConfig }> {
   const existingEntry = params.snapshot.config.plugins?.entries?.[params.bundledSource.pluginId];
   const configEnablement = resolveBundledPluginConfigEnablement({
     bundledSource: params.bundledSource,

@@ -4,7 +4,7 @@ import {
   inheritSessionCreationPolicy,
 } from "../../../config/sessions/session-entry-provenance.js";
 import type { SessionEntry } from "../../../config/sessions/types.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { resolveRunProjectRequester } from "../../../gateway/project-access.js";
 import { isIncognitoSessionKey } from "../../../routing/session-key.js";
 import { resolveUserPath } from "../../../utils.js";
@@ -45,7 +45,7 @@ export async function resolveSubagentChildPlan(params: {
   request: SpawnSubagentParams;
   ctx: SpawnSubagentContext;
   operatorAuthority?: AdmittedRunOperatorAuthority;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   requesterInternalKey: string;
   requesterAgentId: string;
   requesterEntry: SessionEntry | undefined;

@@ -90,7 +90,7 @@ describe("ingress headers", () => {
         ["Connection", "keep-alive, X-Custom"],
         ["X-Custom", "1"],
         ["X-Forwarded-User", "admin"],
-        ["X-O-Id-Peer-Key", "iroh:00"],
+        ["X-Aurotrone-Id-Peer-Key", "iroh:00"],
         ["Forwarded", "for=1.2.3.4"],
         ["Content-Length", "1"],
         ["content-length", "2"],

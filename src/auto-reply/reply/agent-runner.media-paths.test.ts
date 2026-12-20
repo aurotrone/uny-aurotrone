@@ -289,7 +289,7 @@ describe("runReplyAgent media path normalization", () => {
   }
 
   async function nativeImage() {
-    const tmpDir = tempDirs.make("o-native-agent-media-");
+    const tmpDir = tempDirs.make("aurotrone-native-agent-media-");
     const imagePath = path.join(tmpDir, "photo.png");
     await writeFile(
       imagePath,

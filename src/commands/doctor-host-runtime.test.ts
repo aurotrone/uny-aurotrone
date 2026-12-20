@@ -21,14 +21,14 @@ const mocks = vi.hoisted(() => ({
   repairLaunchAgentBootstrap: vi.fn(),
   note: vi.fn(),
 }));
-vi.mock("../infra/o-root.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../infra/o-root.js")>()),
-  resolveOPackageRoot: mocks.root,
+vi.mock("../infra/aurotrone-root.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../infra/aurotrone-root.js")>()),
+  resolveAurotronePackageRoot: mocks.root,
 }));
 vi.mock("../daemon/service.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../daemon/service.js")>()),
   resolveGatewayService: () => ({
-    label: "o-gateway",
+    label: "aurotrone-gateway",
     readCommand: mocks.readCommand,
     install: mocks.install,
     restart: mocks.restart,
@@ -60,13 +60,13 @@ vi.mock("../infra/ports-inspect.js", async (importOriginal) => ({
 }));
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const ownerHint = "Managed by O.app. Update O.app to update this Gateway.";
+const ownerHint = "Managed by Aurotrone.app. Update Aurotrone.app to update this Gateway.";
 async function hostRoot() {
-  const root = tempDirs.make("o-doctor-host-runtime-");
+  const root = tempDirs.make("aurotrone-doctor-host-runtime-");
   await fs.writeFile(path.join(root, "package.json"), JSON.stringify({ name: "aurotrone" }));
-  await fs.writeFile(path.join(root, "o.mjs"), "");
+  await fs.writeFile(path.join(root, "aurotrone.mjs"), "");
   await fs.writeFile(
-    path.join(root, "o-install-owner.json"),
+    path.join(root, "aurotrone-install-owner.json"),
     MACOS_APP_INSTALL_OWNER_MARKER,
   );
   return root;
@@ -75,8 +75,8 @@ async function hostRoot() {
 function setHostService(root: string, running: boolean) {
   const command = {
     programArguments: running
-      ? ["/fixture/node", path.join(root, "o.mjs"), "gateway"]
-      : ["/app/bun", path.join(root, "o.mjs"), "gateway", "run"],
+      ? ["/fixture/node", path.join(root, "aurotrone.mjs"), "gateway"]
+      : ["/app/bun", path.join(root, "aurotrone.mjs"), "gateway", "run"],
     ...(!running ? { environment: {} } : {}),
   };
   mocks.readCommand.mockResolvedValue(command);

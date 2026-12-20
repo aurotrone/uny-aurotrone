@@ -3,9 +3,9 @@ import path from "node:path";
 import type {
   QaDockerFetchLike as FetchLike,
   QaDockerRunCommand as RunCommand,
-} from "o/plugin-sdk/qa-runtime";
-import { shellEscape as shellQuote } from "o/plugin-sdk/string-normalization-runtime";
-import { withTempDir } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/qa-runtime";
+import { shellEscape as shellQuote } from "aurotrone/plugin-sdk/string-normalization-runtime";
+import { withTempDir } from "aurotrone/plugin-sdk/test-env";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { runQaDockerUp as runQaDockerUpDefault } from "./docker-up.runtime.js";
 
@@ -54,7 +54,7 @@ async function runQaDockerUp(
   return await runQaDockerUpDefault(params);
 }
 
-const repoRoot = path.resolve("/repo/o");
+const repoRoot = path.resolve("/repo/aurotrone");
 const healthy = { stdout: '{"Health":"healthy","State":"running"}\n', stderr: "" };
 const empty = { stdout: "", stderr: "" };
 
@@ -62,7 +62,7 @@ function createHealthyDockerDeps(calls: string[] = []): QaDockerUpDeps {
   return {
     async runCommand(command, args, cwd) {
       calls.push([command, ...args, `@${cwd}`].join(" "));
-      if (args.join(" ").includes("ps --format json o-qa-gateway")) {
+      if (args.join(" ").includes("ps --format json aurotrone-qa-gateway")) {
         return healthy;
       }
       return empty;
@@ -108,7 +108,7 @@ describe("runQaDockerUp", () => {
         {
           async runCommand(command, args, cwd) {
             calls.push([command, ...args, `@${cwd}`].join(" "));
-            if (args.join(" ").includes("ps --format json o-qa-gateway")) {
+            if (args.join(" ").includes("ps --format json aurotrone-qa-gateway")) {
               return { stdout: '[{"Health":"healthy","State":"running"}]\n', stderr: "" };
             }
             return empty;
@@ -124,7 +124,7 @@ describe("runQaDockerUp", () => {
         `pnpm qa:lab:build @${repoRoot}`,
         `docker compose -f ${composeFile} down --remove-orphans @${repoRoot}`,
         `docker compose -f ${composeFile} up --build -d @${repoRoot}`,
-        `docker compose -f ${composeFile} ps --format json o-qa-gateway @${repoRoot}`,
+        `docker compose -f ${composeFile} ps --format json aurotrone-qa-gateway @${repoRoot}`,
       ]);
       expect(fetchCalls).toEqual([
         "http://127.0.0.1:43124/healthz",
@@ -155,11 +155,11 @@ describe("runQaDockerUp", () => {
       expect(calls).toEqual([
         `docker compose -f ${composeFile} down --remove-orphans @${repoRoot}`,
         `docker compose -f ${composeFile} up -d @${repoRoot}`,
-        `docker compose -f ${composeFile} ps --format json o-qa-gateway @${repoRoot}`,
+        `docker compose -f ${composeFile} ps --format json aurotrone-qa-gateway @${repoRoot}`,
       ]);
       const compose = await readFile(composeFile, "utf8");
-      expect(compose).toContain(":/opt/o-qa-lab-ui:ro");
-      expect(compose).toContain("--ui-dist-dir /opt/o-qa-lab-ui");
+      expect(compose).toContain(":/opt/aurotrone-qa-lab-ui:ro");
+      expect(compose).toContain("--ui-dist-dir /opt/aurotrone-qa-lab-ui");
     });
   });
 
@@ -173,7 +173,7 @@ describe("runQaDockerUp", () => {
             if (command === "pnpm") {
               throw Object.assign(new Error("spawn pnpm ENOENT"), { code: "ENOENT" });
             }
-            if (args.join(" ").includes("ps --format json o-qa-gateway")) {
+            if (args.join(" ").includes("ps --format json aurotrone-qa-gateway")) {
               return healthy;
             }
             return empty;
@@ -186,7 +186,7 @@ describe("runQaDockerUp", () => {
         `corepack pnpm qa:lab:build @${repoRoot}`,
         `docker compose -f ${composeFile} down --remove-orphans @${repoRoot}`,
         `docker compose -f ${composeFile} up -d @${repoRoot}`,
-        `docker compose -f ${composeFile} ps --format json o-qa-gateway @${repoRoot}`,
+        `docker compose -f ${composeFile} ps --format json aurotrone-qa-gateway @${repoRoot}`,
       ]);
     });
   });
@@ -228,7 +228,7 @@ describe("runQaDockerUp", () => {
       expect(calls).toEqual([
         `docker compose -f ${path.join(tempRepoRoot, ".artifacts/qa-docker/docker-compose.qa.yml")} down --remove-orphans @${tempRepoRoot}`,
         `docker compose -f ${path.join(tempRepoRoot, ".artifacts/qa-docker/docker-compose.qa.yml")} up -d @${tempRepoRoot}`,
-        `docker compose -f ${path.join(tempRepoRoot, ".artifacts/qa-docker/docker-compose.qa.yml")} ps --format json o-qa-gateway @${tempRepoRoot}`,
+        `docker compose -f ${path.join(tempRepoRoot, ".artifacts/qa-docker/docker-compose.qa.yml")} ps --format json aurotrone-qa-gateway @${tempRepoRoot}`,
       ]);
     });
   });
@@ -308,10 +308,10 @@ describe("runQaDockerUp", () => {
           async runCommand(command, args, cwd) {
             calls.push([command, ...args, `@${cwd}`].join(" "));
             const joined = args.join(" ");
-            if (joined.includes("ps --format json o-qa-gateway")) {
+            if (joined.includes("ps --format json aurotrone-qa-gateway")) {
               return healthy;
             }
-            if (joined.includes("ps -q o-qa-gateway")) {
+            if (joined.includes("ps -q aurotrone-qa-gateway")) {
               return { stdout: "gateway-container\n", stderr: "" };
             }
             if (command === "docker" && args[0] === "inspect") {
@@ -339,8 +339,8 @@ describe("runQaDockerUp", () => {
       expect(calls).toEqual([
         `docker compose -f ${composeFile} down --remove-orphans @${repoRoot}`,
         `docker compose -f ${composeFile} up -d @${repoRoot}`,
-        `docker compose -f ${composeFile} ps --format json o-qa-gateway @${repoRoot}`,
-        `docker compose -f ${composeFile} ps -q o-qa-gateway @${repoRoot}`,
+        `docker compose -f ${composeFile} ps --format json aurotrone-qa-gateway @${repoRoot}`,
+        `docker compose -f ${composeFile} ps -q aurotrone-qa-gateway @${repoRoot}`,
         `docker inspect --format {{range .NetworkSettings.Networks}}{{println .IPAddress}}{{end}} gateway-container @${repoRoot}`,
       ]);
       expect(fetchCalls).toEqual([

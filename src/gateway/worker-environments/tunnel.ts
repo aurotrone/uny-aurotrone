@@ -145,7 +145,7 @@ export function createWorkerTunnelManager(options: WorkerTunnelManagerOptions = 
         ssh: request.ssh,
         pinnedHostKey: request.ssh.hostKey,
         resolveIdentity: request.resolveIdentity,
-        temporaryDirectoryPrefix: "o-worker-workspace-",
+        temporaryDirectoryPrefix: "aurotrone-worker-workspace-",
       });
       entry.prepared = prepared;
       assertCurrent();

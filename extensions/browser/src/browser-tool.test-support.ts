@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { afterEach, beforeEach, vi } from "vitest";
 import type { BrowserActionPathResult } from "./browser/client-actions-types.js";
 
@@ -16,7 +16,7 @@ const { mockResult, defaultBrowserConfig, downloadResult, observation } = vi.hoi
     ok: true,
     targetId: "tab-1",
     download: {
-      path: `/tmp/o/downloads/${filename}`,
+      path: `/tmp/aurotrone/downloads/${filename}`,
     },
   }),
 }));
@@ -118,7 +118,7 @@ const browserConfigMocks = vi.hoisted(() => ({
 vi.mock("./browser/config.js", () => browserConfigMocks);
 
 const browserHostAvailabilityMocks = vi.hoisted(() => ({
-  isBrowserHostAvailable: vi.fn<(_config: OConfig, _profileName?: string) => boolean>(
+  isBrowserHostAvailable: vi.fn<(_config: AurotroneConfig, _profileName?: string) => boolean>(
     () => false,
   ),
 }));
@@ -141,13 +141,13 @@ const configMocks = vi.hoisted(() => ({
   loadConfig: vi.fn<
     () => {
       browser: Record<string, unknown>;
-      gateway?: OConfig["gateway"];
+      gateway?: AurotroneConfig["gateway"];
       agents?: { defaults?: { imageMaxDimensionPx?: number } };
     }
   >(() => ({ browser: {} })),
 }));
-vi.mock("o/plugin-sdk/runtime-config-snapshot", async (original) => ({
-  ...(await original<typeof import("o/plugin-sdk/runtime-config-snapshot")>()),
+vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async (original) => ({
+  ...(await original<typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")>()),
   readRuntimeConfig: configMocks.loadConfig,
 }));
 
@@ -171,23 +171,23 @@ const toolCommonMocks = vi.hoisted(() => ({
     source: "gateway-host",
   })),
   imageResultFromFile:
-    vi.fn<typeof import("o/plugin-sdk/channel-actions").imageResultFromFile>(),
+    vi.fn<typeof import("aurotrone/plugin-sdk/channel-actions").imageResultFromFile>(),
   describeImageFile: vi.fn(async () => ({ text: undefined, decision: { outcome: "skipped" } })),
-  stageBrowserScreenshotForSharing: vi.fn(async () => "/tmp/o-media/outbound/share.png"),
+  stageBrowserScreenshotForSharing: vi.fn(async () => "/tmp/aurotrone-media/outbound/share.png"),
 }));
-vi.mock("o/plugin-sdk/agent-harness-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/agent-harness-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/agent-harness-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/agent-harness-runtime")>()),
   callGatewayTool: gatewayMocks.callGatewayTool,
   readGatewayToolOperatorScopes: gatewayMocks.readGatewayToolOperatorScopes,
   hasGatewayToolRoutingContext: gatewayMocks.hasGatewayToolRoutingContext,
   listNodes: nodesUtilsMocks.listNodes,
 }));
-vi.mock("o/plugin-sdk/channel-actions", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/channel-actions")>()),
+vi.mock("aurotrone/plugin-sdk/channel-actions", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/channel-actions")>()),
   imageResultFromFile: toolCommonMocks.imageResultFromFile,
 }));
-vi.mock("o/plugin-sdk/media-understanding-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/media-understanding-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/media-understanding-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/media-understanding-runtime")>()),
   describeImageFile: toolCommonMocks.describeImageFile,
 }));
 
@@ -233,7 +233,7 @@ export function resetBrowserToolMocks() {
     decision: { outcome: "skipped" },
   });
   toolCommonMocks.stageBrowserScreenshotForSharing.mockResolvedValue(
-    "/tmp/o-media/outbound/share.png",
+    "/tmp/aurotrone-media/outbound/share.png",
   );
   toolCommonMocks.fetchBrowserJson.mockReset().mockResolvedValue({
     ok: true,

@@ -165,7 +165,7 @@ describe("memory index schema", () => {
   });
 
   it("keeps recall metadata ensure read-only when the schema is current", () => {
-    const rootDir = tempDirs.make("o-memory-recall-schema-");
+    const rootDir = tempDirs.make("aurotrone-memory-recall-schema-");
     const databasePath = path.join(rootDir, "memory.sqlite");
     {
       using writable = new DatabaseSync(databasePath);
@@ -469,7 +469,7 @@ describe("memory index schema", () => {
   });
 
   it("keeps source and path FTS identities stable across VACUUM", () => {
-    const rootDir = tempDirs.make("o-memory-vacuum-");
+    const rootDir = tempDirs.make("aurotrone-memory-vacuum-");
     using db = new DatabaseSync(path.join(rootDir, "memory.sqlite"));
     ensureMemoryIndexSchema({ db, cacheEnabled: false, ftsEnabled: true });
     db.exec(`

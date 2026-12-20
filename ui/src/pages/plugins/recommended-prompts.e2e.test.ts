@@ -554,7 +554,7 @@ describeControlUiE2e("recommended plugin prompts (mock Gateway boundary)", () =>
       await page.evaluate(() => {
         const get = customElements.get.bind(customElements);
         customElements.get = function (tag) {
-          if (tag !== "o-modal-dialog") {
+          if (tag !== "aurotrone-modal-dialog") {
             return get(tag);
           }
           customElements.get = get;

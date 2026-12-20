@@ -1,5 +1,5 @@
-import type { OStateDatabaseReadAdmission } from "../state/o-state-db-async-lifecycle.js";
-import { registerOStateDatabaseLifecycleListener } from "../state/o-state-db-cache.js";
+import type { AurotroneStateDatabaseReadAdmission } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { registerAurotroneStateDatabaseLifecycleListener } from "../state/aurotrone-state-db-cache.js";
 import { McpConnectionAuthorityError } from "./mcp-connection-authority-error.js";
 import type { McpOAuthAuthorizationFact } from "./mcp-oauth-authorization-facts.js";
 import { McpOAuthDiagnosticError, type McpOAuthIdentity } from "./mcp-oauth-identity.js";
@@ -17,12 +17,12 @@ const databases = new Map<string, Map<string, AuthorizationState>>();
 let observingLifecycle = false;
 
 export function retainMcpOAuthAuthorizationState(
-  admission: OStateDatabaseReadAdmission,
+  admission: AurotroneStateDatabaseReadAdmission,
   storeKey: string,
 ) {
   if (!observingLifecycle) {
     observingLifecycle = true;
-    registerOStateDatabaseLifecycleListener((event) => {
+    registerAurotroneStateDatabaseLifecycleListener((event) => {
       if (event.kind !== "opened" && event.identity) {
         databases.delete(event.identity.key);
       }
@@ -152,7 +152,7 @@ const signInReasons = {
 
 export function mcpOAuthAuthorizationRequiredError(
   identity: McpOAuthIdentity,
-  admission: OStateDatabaseReadAdmission,
+  admission: AurotroneStateDatabaseReadAdmission,
   reason: keyof typeof signInReasons = "required",
 ): Error {
   const error = new McpOAuthDiagnosticError(identity, signInReasons[reason]);

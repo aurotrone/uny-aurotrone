@@ -1,6 +1,6 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createTestPluginServiceScheduler } from "o/plugin-sdk/plugin-test-api";
-import type { RealtimeTranscriptionSessionCreateRequest } from "o/plugin-sdk/realtime-transcription";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
+import type { RealtimeTranscriptionSessionCreateRequest } from "aurotrone/plugin-sdk/realtime-transcription";
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 import { normalizeVoiceCallConfig } from "./config.js";
 import { CallManager } from "./manager.js";

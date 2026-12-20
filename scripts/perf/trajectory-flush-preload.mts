@@ -10,7 +10,7 @@ import { findBundledModuleRegion } from "../lib/bundled-module-regions.mjs";
 const expectedBody = `async function flushEmbeddedAttemptTrajectoryRecorder(params) {
 \tawait runAgentCleanupStep({
 \t\t...params,
-\t\tstep: "o-trajectory-flush",
+\t\tstep: "aurotrone-trajectory-flush",
 \t\tgetTimeoutDetails: () => params.trajectoryRecorder?.describeFlushState(),
 \t\tcleanup: async () => {
 \t\t\tawait params.trajectoryRecorder?.flush();
@@ -82,7 +82,7 @@ if (isMainThread) {
   const port = Number(process.env.AUROTRONE_PROFILE?.match(/^team-shape-(\d+)$/u)?.[1]);
   assert(port >= 40000 && port <= 65535, "Requires a high-port team-shape benchmark profile");
   const fixture = JSON.parse(readFileSync(path.join(stateDir, "team-shape-summary.json"), "utf8"));
-  assert.equal(fixture.format, "o-team-shape-v1", "Requires generated synthetic state");
+  assert.equal(fixture.format, "aurotrone-team-shape-v1", "Requires generated synthetic state");
   const entry = path.resolve(process.argv[1] ?? "");
   const distDir = path.dirname(entry);
   assert.equal(path.basename(distDir), "dist", "Requires a compiled-dist Gateway entry");
@@ -133,7 +133,7 @@ if (isMainThread) {
     writeFileSync(
       output,
       JSON.stringify({
-        format: "o-trajectory-flush-measurement-v1",
+        format: "aurotrone-trajectory-flush-measurement-v1",
         valid,
         failure,
         instrumentedCount: targets.length,

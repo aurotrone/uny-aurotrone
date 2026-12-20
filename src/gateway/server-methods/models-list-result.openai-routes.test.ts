@@ -2,9 +2,9 @@ import { expectDefined } from "@aurotrone/normalization-core";
 import { describe, expect, it, vi } from "vitest";
 import { configForProviders } from "../../agents/model-auth.fixtures.test-support.js";
 import type { ModelCatalogEntry } from "../../agents/model-catalog.types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { withEnvAsync } from "../../test-utils/env.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   readPreparedCatalog,
   registerGatewayModelCatalogPrivateAccess,
@@ -64,7 +64,7 @@ describe("models.list OpenAI routes", () => {
   });
 
   it("uses the system-agent owner when no request agent is given", async () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: {
         ownership: "explicit",
         defaults: { systemAgent: { agentId: "worker" } },
@@ -107,7 +107,7 @@ describe("models.list OpenAI routes", () => {
   });
 
   it("does not project another owner's catalog as an explicitly requested agent", async () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { entries: { main: {}, worker: {} } },
     };
     const context = createModelsListTestContext({
@@ -184,7 +184,7 @@ describe("models.list OpenAI routes", () => {
         baseUrl: "https://chatgpt.com/backend-api/codex",
         models: [{ id: "gpt-5.6", name: "GPT-5.6" }],
       },
-    }) as unknown as OConfig;
+    }) as unknown as AurotroneConfig;
 
     const incompatibleRow = {
       ...catalogEntry("chat-latest", "openai-chatgpt-responses"),
@@ -237,10 +237,10 @@ describe("models.list OpenAI routes", () => {
   });
   it("uses auth.order to project one logical route and its capabilities", async () => {
     await withEnvAsync(WITHOUT_OPENAI_ENV_AUTH, async () => {
-      await withOTestState(
+      await withAurotroneTestState(
         {
           layout: "state-only",
-          prefix: "o-models-list-openai-auth-order-",
+          prefix: "aurotrone-models-list-openai-auth-order-",
           agentEnv: "main",
         },
         async (state) => {
@@ -263,7 +263,7 @@ describe("models.list OpenAI routes", () => {
           });
           const cfg = {
             auth: { order: { openai: ["openai:chatgpt", "openai:key"] } },
-          } as unknown as OConfig;
+          } as unknown as AurotroneConfig;
           const row = {
             ...catalogEntry("gpt-5.5", "openai-responses"),
             baseUrl: "https://api.openai.com/v1",
@@ -319,7 +319,7 @@ describe("models.list OpenAI routes", () => {
                 models: [{ id: "gpt-5.5", name: "GPT-5.5" }],
               },
             }).models,
-          } as unknown as OConfig;
+          } as unknown as AurotroneConfig;
           await expect(
             listModels({
               catalog: [
@@ -350,7 +350,7 @@ describe("models.list OpenAI routes", () => {
 
           const apiKeyFirst = {
             auth: { order: { openai: ["openai:key", "openai:chatgpt"] } },
-          } as unknown as OConfig;
+          } as unknown as AurotroneConfig;
           await expect(listModels({ catalog: [row], cfg: apiKeyFirst })).resolves.toEqual({
             models: [
               expect.objectContaining({
@@ -376,7 +376,7 @@ describe("models.list OpenAI routes", () => {
           api: "openai-completions",
           baseUrl: "http://127.0.0.1:14004",
         },
-      }) as unknown as OConfig;
+      }) as unknown as AurotroneConfig;
 
       await expect(
         listModels({
@@ -404,7 +404,7 @@ describe("models.list OpenAI routes", () => {
           api: "openai-completions",
           baseUrl: "https://api.kimi.com/coding/v1",
         },
-      }) as unknown as OConfig;
+      }) as unknown as AurotroneConfig;
 
       await expect(
         listModels({
@@ -438,7 +438,7 @@ describe("models.list OpenAI routes", () => {
             models: [],
           },
         }).models,
-      } as unknown as OConfig;
+      } as unknown as AurotroneConfig;
 
       await expect(
         listModels({
@@ -467,7 +467,7 @@ describe("models.list OpenAI routes", () => {
 async function withPublishedCatalog(
   run: (context: ReturnType<typeof createModelsListTestContext>) => Promise<void>,
 ) {
-  await withOTestState(
+  await withAurotroneTestState(
     { layout: "state-only", prefix: "published-catalog-read-" },
     async (state) => {
       await run(

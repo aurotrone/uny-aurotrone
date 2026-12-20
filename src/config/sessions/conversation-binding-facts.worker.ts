@@ -3,18 +3,18 @@ import {
   getNodeSqliteKysely,
   sqliteStringSet,
 } from "../../infra/kysely-sync.js";
-import { readOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
-import type { DB as OAgentKyselyDatabase } from "../../state/o-agent-db.generated.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import type { DB as AurotroneAgentKyselyDatabase } from "../../state/aurotrone-agent-db.generated.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import type { ConversationBindingSnapshot } from "./conversation-binding-facts.types.js";
 import { isBindableConversationAddress } from "./conversation-record-policy.js";
 import { parseSessionEntryJson } from "./session-accessor.sqlite-status.js";
 
 export function selectConversationBindingFacts(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   conversationRefs: readonly string[],
 ): ConversationBindingSnapshot {
-  const db = getNodeSqliteKysely<OAgentKyselyDatabase>(database.db);
+  const db = getNodeSqliteKysely<AurotroneAgentKyselyDatabase>(database.db);
   const rows = executeSqliteQuerySync(
     database.db,
     db
@@ -42,7 +42,7 @@ export function selectConversationBindingFacts(
       .orderBy("sn.updated_at", "desc"),
   ).rows;
   return {
-    source: readOAgentDatabaseIdentity(database),
+    source: readAurotroneAgentDatabaseIdentity(database),
     catalogues: rows.map((row) => ({
       conversation_id: row.conversation_id,
       bindable: isBindableConversationAddress(row),

@@ -196,7 +196,7 @@ describe("worker session placement gate", () => {
       } else {
         await store.markWorkspaceResultPending(claim);
       }
-      const stagedResultRef = "refs/o/worker-results/local-staged";
+      const stagedResultRef = "refs/aurotrone/worker-results/local-staged";
       if (staged) {
         await store.recordStagedWorkspaceResult(claim, stagedResultRef);
       }

@@ -2,9 +2,9 @@ import { toUSVString } from "node:util";
 import { LruCache } from "../infra/lru-cache.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import {
-  registerOStateDatabaseAsyncResource,
-  registerOStateDatabaseLifecycleListener,
-} from "../state/o-state-db-cache.js";
+  registerAurotroneStateDatabaseAsyncResource,
+  registerAurotroneStateDatabaseLifecycleListener,
+} from "../state/aurotrone-state-db-cache.js";
 import {
   hasPendingPluginStatePublication,
   pluginStatePublication,
@@ -30,7 +30,7 @@ type View = {
 };
 export const PLUGIN_STATE_RESIDENT_NAMESPACES = 64;
 
-const views = resolveGlobalSingleton(Symbol.for("o.pluginStateNamespaceOwner"), () => {
+const views = resolveGlobalSingleton(Symbol.for("aurotrone.pluginStateNamespaceOwner"), () => {
   const entries = new LruCache<View>(PLUGIN_STATE_RESIDENT_NAMESPACES, {
     maxBytes: 16 * 1024 * 1024,
     sizeOf: (view) => view.bytes,
@@ -42,12 +42,12 @@ const views = resolveGlobalSingleton(Symbol.for("o.pluginStateNamespaceOwner"), 
       }
     }
   };
-  registerOStateDatabaseLifecycleListener((event) => {
+  registerAurotroneStateDatabaseLifecycleListener((event) => {
     if (event.kind !== "opened" && event.identity) {
       retire(event.identity.key);
     }
   });
-  registerOStateDatabaseAsyncResource({
+  registerAurotroneStateDatabaseAsyncResource({
     close(identity) {
       retire(identity?.key);
       return Promise.resolve();

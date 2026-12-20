@@ -1,15 +1,15 @@
 import Foundation
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
-private struct SidebarPreviewTransport: OChatTransport {
-    func requestHistory(sessionKey: String) async throws -> OChatHistoryPayload {
+private struct SidebarPreviewTransport: AurotroneChatTransport {
+    func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
         .init(sessionKey: sessionKey, sessionId: nil, messages: [], thinkingLevel: "off")
     }
 
     func sendMessage(
         sessionKey _: String, message _: String, thinking _: String,
-        idempotencyKey: String, attachments _: [OChatAttachmentPayload]) async throws -> OChatSendResponse
+        idempotencyKey: String, attachments _: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
     {
         .init(runId: idempotencyKey, status: "ok")
     }
@@ -18,12 +18,12 @@ private struct SidebarPreviewTransport: OChatTransport {
         false
     }
 
-    func events() -> AsyncStream<OChatTransportEvent> {
+    func events() -> AsyncStream<AurotroneChatTransportEvent> {
         AsyncStream { $0.finish() }
     }
 }
 
-private actor SidebarPreviewCache: OChatTranscriptCache {
+private actor SidebarPreviewCache: AurotroneChatTranscriptCache {
     let text: String
     private var released: Bool
     private var continuation: CheckedContinuation<Void, Never>?
@@ -46,7 +46,7 @@ private actor SidebarPreviewCache: OChatTranscriptCache {
         await withCheckedContinuation { self.requestWaiters.append($0) }
     }
 
-    func loadTranscript(sessionKey: String, agentID: String?) async -> [OChatMessage] {
+    func loadTranscript(sessionKey: String, agentID: String?) async -> [AurotroneChatMessage] {
         self.requests.append((sessionKey, agentID))
         self.requestWaiters.forEach { $0.resume() }
         self.requestWaiters.removeAll()
@@ -56,17 +56,17 @@ private actor SidebarPreviewCache: OChatTranscriptCache {
         ], timestamp: 1)]
     }
 
-    func loadTranscript(sessionKey: String) async -> [OChatMessage] {
+    func loadTranscript(sessionKey: String) async -> [AurotroneChatMessage] {
         await self.loadTranscript(sessionKey: sessionKey, agentID: nil)
     }
 
-    func loadSessions() async -> [OChatSessionEntry] {
+    func loadSessions() async -> [AurotroneChatSessionEntry] {
         []
     }
 
-    func storeSessions(_: [OChatSessionEntry]) async {}
+    func storeSessions(_: [AurotroneChatSessionEntry]) async {}
     func storeCanonicalTranscript(
-        sessionKey _: String, agentID _: String?, messages _: [OChatMessage],
+        sessionKey _: String, agentID _: String?, messages _: [AurotroneChatMessage],
         canonicalMessageIdempotencyKeys _: Set<String>) async {}
 }
 
@@ -81,7 +81,7 @@ struct ChatSessionSidebarPreviewsTests {
             model.detachTransport()
             defaults.removePersistentDomain(forName: suite)
         }
-        let rows = try JSONDecoder().decode([OChatSessionEntry].self, from: Data(#"""
+        let rows = try JSONDecoder().decode([AurotroneChatSessionEntry].self, from: Data(#"""
         [{"key":"agent:research:server","lastMessagePreview":"  Server answer  "},
          {"key":"agent:research:cache","lastMessagePreview":"  "}]
         """#.utf8))
@@ -90,7 +90,7 @@ struct ChatSessionSidebarPreviewsTests {
         let store = ChatSessionSidebarPreviews()
         await store.refresh(request, cache: cache)
         var fallbackReads = 0
-        func presentation(_ row: OChatSessionEntry) -> ChatSessionSidebarRowFacts {
+        func presentation(_ row: AurotroneChatSessionEntry) -> ChatSessionSidebarRowFacts {
             ChatSessionSidebarRowFacts(
                 node: ChatSessionSidebarModel.tree(from: [row])[0], isChild: false, attention: nil,
                 showPreview: true, preview: {
@@ -165,14 +165,14 @@ struct ChatSessionSidebarPreviewsTests {
         #expect(try store.text(for: #require(rows.last), in: request) == nil)
     }
 
-    private func model(defaults: UserDefaults) -> OChatViewModel {
-        OChatViewModel(
+    private func model(defaults: UserDefaults) -> AurotroneChatViewModel {
+        AurotroneChatViewModel(
             sessionKey: "global", transport: SidebarPreviewTransport(), activeAgentId: "research",
             modelPickerStore: ChatModelPickerStore(defaults: defaults))
     }
 
-    private func row(key: String) -> OChatSessionEntry {
-        var row = OChatSessionEntry(key: key)
+    private func row(key: String) -> AurotroneChatSessionEntry {
+        var row = AurotroneChatSessionEntry(key: key)
         row.agentId = "research"
         row.sessionId = "same-session"
         row.updatedAt = 1

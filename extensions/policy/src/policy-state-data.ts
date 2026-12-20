@@ -1,10 +1,10 @@
-import { normalizeAgentId } from "o/plugin-sdk/routing";
-import { coerceSecretRef } from "o/plugin-sdk/secret-input";
+import { normalizeAgentId } from "aurotrone/plugin-sdk/routing";
+import { coerceSecretRef } from "aurotrone/plugin-sdk/secret-input";
 import {
   asBoolean as readBoolean,
   asNonArrayRecord,
   isRecord,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { collectPolicyConfiguredAgents, ocPathSegment } from "./policy-state-helpers.js";
 import type {
   PolicyAuthProfileEvidence,
@@ -30,7 +30,7 @@ export function scanPolicyAuthProfiles(
     .map(([id, value]) => {
       const entry: PolicyEvidenceBuilder<PolicyAuthProfileEvidence> = {
         id,
-        source: `oc://o.config/auth/profiles/${ocPathSegment(id)}`,
+        source: `oc://aurotrone.config/auth/profiles/${ocPathSegment(id)}`,
         validMetadata: isValidAuthProfileMetadata(value),
       };
       if (isRecord(value)) {
@@ -52,7 +52,7 @@ export function scanPolicyDataHandling(
   entries.push({
     id: "logging-redaction",
     kind: "sensitiveLoggingRedaction",
-    source: "oc://o.invariant/logging/redaction",
+    source: "oc://aurotrone.invariant/logging/redaction",
     scope: "global",
     value: true,
     explicit: true,
@@ -72,7 +72,7 @@ export function scanPolicyDataHandling(
   entries.push({
     id: "diagnostics-otel-content-capture",
     kind: "telemetryContentCapture",
-    source: "oc://o.config/diagnostics/otel/captureContent",
+    source: "oc://aurotrone.config/diagnostics/otel/captureContent",
     scope: "global",
     value: captureContent,
     explicit: otel.captureContent !== undefined,
@@ -84,7 +84,7 @@ export function scanPolicyDataHandling(
   entries.push({
     id: "session-maintenance-mode",
     kind: "sessionRetentionMode",
-    source: "oc://o.config/session/maintenance/mode",
+    source: "oc://aurotrone.config/session/maintenance/mode",
     scope: "global",
     value: retentionMode,
     explicit: maintenance.mode !== undefined,
@@ -124,7 +124,7 @@ function pushMemorySessionTranscriptIndexing(
     entries.push({
       id: "agents-defaults-memory-session-transcripts",
       kind: "memorySessionTranscriptIndexing",
-      source: `oc://o.config/memory/search/${defaults.sourceKey}`,
+      source: `oc://aurotrone.config/memory/search/${defaults.sourceKey}`,
       scope: "global",
       value: defaultSessionMemory,
       explicit: true,
@@ -147,7 +147,7 @@ function pushMemorySessionTranscriptIndexing(
       kind: "memorySessionTranscriptIndexing",
       source: local.explicit
         ? `${configured.sourceBase}/memory/search/${local.sourceKey}`
-        : "oc://o.config/memory/search/rememberAcrossConversations",
+        : "oc://aurotrone.config/memory/search/rememberAcrossConversations",
       scope: "agent",
       agentId: normalizeAgentId(agentId),
       value: agentSessionMemory,
@@ -200,7 +200,7 @@ function scanPolicySecretProviders(cfg: Record<string, unknown>): readonly Polic
     const entry: PolicyEvidenceBuilder<PolicySecretEvidence> = {
       id,
       kind: "provider",
-      source: `oc://o.config/secrets/providers/${ocPathSegment(id)}`,
+      source: `oc://aurotrone.config/secrets/providers/${ocPathSegment(id)}`,
     };
     if (isRecord(value) && typeof value.source === "string") {
       entry.providerSource = value.source;
@@ -226,7 +226,7 @@ function collectSecretInputs(
   }
   for (const [key, child] of Object.entries(value)) {
     const childPath = [...path, key];
-    const source = `oc://o.config/${childPath.map(ocPathSegment).join("/")}`;
+    const source = `oc://aurotrone.config/${childPath.map(ocPathSegment).join("/")}`;
     const secretInputPath = isSecretInputPath(childPath);
     const ref = secretInputPath ? coerceSecretRef(child, defaults) : null;
     if (ref !== null) {

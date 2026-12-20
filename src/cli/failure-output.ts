@@ -16,7 +16,7 @@ import { defaultRuntime, restoreRuntimeTerminalState } from "../runtime.js";
 import {
   UpdateSchemaRefusalError,
   type UpdateSchemaRefusalDatabase,
-} from "../state/o-update-schema-refusal.js";
+} from "../state/aurotrone-update-schema-refusal.js";
 import { formatCliCommand } from "./command-format.js";
 import type { CronCliJobMatch } from "./cron-cli/cron-cli-error.js";
 import { ExpectedCliError } from "./expected-cli-error.js";
@@ -275,8 +275,8 @@ export function formatCliFailureLines(options: FormatCliFailureOptions): string[
       error.kind === "timeout"
         ? "Aurotrone took too long to respond."
         : error.requestDispatched
-          ? "Lost the connection to O."
-          : "Couldn't connect to O.",
+          ? "Lost the connection to Aurotrone."
+          : "Couldn't connect to Aurotrone.",
       ...(error.requestDispatched
         ? ["Your request may have completed. Check its result before trying again."]
         : []),
@@ -312,7 +312,7 @@ export function formatCliFailureLines(options: FormatCliFailureOptions): string[
       options.error instanceof UpdateSchemaRefusalError ||
       (options.error instanceof Error &&
         (options.error.name === "DoctorUnreadableStateDatabaseError" ||
-          options.error.name === "ODatabaseSchemaPreflightError"))
+          options.error.name === "AurotroneDatabaseSchemaPreflightError"))
     ) {
       return ["[aurotrone] Aurotrone needs a manual recovery step.", reason(options.error)];
     }

@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams } from "o/plugin-sdk/agent-harness-runtime";
-import { AuthStorage, ModelRegistry } from "o/plugin-sdk/agent-sessions";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import type { EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { AuthStorage, ModelRegistry } from "aurotrone/plugin-sdk/agent-sessions";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { onTestFinished, vi } from "vitest";
 import { CodexAppServerClient, CodexAppServerRpcError } from "./client.js";
 import {

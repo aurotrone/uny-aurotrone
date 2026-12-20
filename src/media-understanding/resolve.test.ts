@@ -2,7 +2,7 @@ import type { ProviderModelRef } from "@aurotrone/model-catalog-core/model-catal
 import { setCurrentManifestModelIdNormalizationPolicies } from "@aurotrone/model-catalog-core/provider-model-id-normalization";
 import { MAX_TIMER_TIMEOUT_MS } from "@aurotrone/normalization-core/number-coercion";
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import type { MediaUnderstandingModelConfig } from "../config/types.tools.js";
 import { resolveMediaRuntimeTimeoutMs, resolveModelEntries, resolveTimeoutMs } from "./resolve.js";
 import type { MediaUnderstandingCapability } from "./types.js";
@@ -18,7 +18,7 @@ function resolve(
   preferredModel?: string,
   modelOverride?: ProviderModelRef,
 ) {
-  const cfg: OConfig = { tools: { media: { models } } };
+  const cfg: AurotroneConfig = { tools: { media: { models } } };
   return resolveModelEntries({
     cfg,
     capability,

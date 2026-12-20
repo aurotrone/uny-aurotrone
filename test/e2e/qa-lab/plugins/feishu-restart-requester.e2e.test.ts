@@ -215,7 +215,7 @@ it("resumes an interrupted Feishu owner DM under its saved sender after a proces
   const oldPid = gateway.pid;
   let savedEntry: unknown;
   await gateway.restartAfterStateMutation(async ({ stateDir }) => {
-    const db = new DatabaseSync(path.join(stateDir, "agents/qa/agent/o-agent.sqlite"), {
+    const db = new DatabaseSync(path.join(stateDir, "agents/qa/agent/aurotrone-agent.sqlite"), {
       readOnly: true,
     });
     try {

@@ -1,7 +1,7 @@
 import Foundation
-import OChatUI
-import OKit
-import OProtocol
+import AurotroneChatUI
+import AurotroneKit
+import AurotroneProtocol
 
 private actor RealtimeTalkEventIterator {
     private var iterator: AsyncStream<GatewayConnection.PushDelivery>.Iterator
@@ -62,7 +62,7 @@ extension GatewayConnection {
             ifCurrentServerLease: lease)
         let snapshot = try JSONDecoder().decode(ConfigSnapshot.self, from: data)
         guard await self.isCurrentServerLease(lease) else {
-            throw OChatTransportSendError.notDispatched
+            throw AurotroneChatTransportSendError.notDispatched
         }
         let configuredSessionKey = snapshot.config?["session"]?.dictionaryValue?["mainKey"]?
             .stringValue?.nonEmpty

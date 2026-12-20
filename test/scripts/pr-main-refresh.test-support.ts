@@ -144,7 +144,7 @@ export function createMainRefreshFixture(
   let template = fixtureTemplates.get(perWorktreeConfig);
   if (!template) {
     template = createMainRefreshTemplate(
-      templateDirs.make("o-pr-main-refresh-template-"),
+      templateDirs.make("aurotrone-pr-main-refresh-template-"),
       perWorktreeConfig,
     );
     fixtureTemplates.set(perWorktreeConfig, template);
@@ -485,10 +485,10 @@ if (args[0] === 'pr' && args[1] === 'view') {
     console.error('GitHub API unavailable');
     process.exit(1);
   }
-  value = [{ name: 'o/ci-gate', bucket: 'pass', state: 'SUCCESS' }];
+  value = [{ name: 'aurotrone/ci-gate', bucket: 'pass', state: 'SUCCESS' }];
   if (control.requiredChecks === 'missing-gate') value = [];
   if (control.requiredChecks === 'pending') {
-    value[0] = { name: 'o/ci-gate', bucket: 'pending', state: 'IN_PROGRESS' };
+    value[0] = { name: 'aurotrone/ci-gate', bucket: 'pending', state: 'IN_PROGRESS' };
     process.exitCode = 8;
   }
   if (control.requiredChecks === 'fail') value.push({
@@ -639,7 +639,7 @@ if (args[0] === 'pr' && args[1] === 'view') {
       name, run_id: 1, run_attempt: 1, status: 'queued', conclusion: null,
       runner_id: null, steps: [],
     })) };
-  } else if (['repos/fixture/repo/actions/runs/1', 'repos/o/o/actions/runs/1'].includes(endpoint)) {
+  } else if (['repos/fixture/repo/actions/runs/1', 'repos/aurotrone/aurotrone/actions/runs/1'].includes(endpoint)) {
     if (control.moveAtCi) {
       runGit(['-C', origin, 'update-ref', 'refs/heads/main', movedMain]);
     }
@@ -649,7 +649,7 @@ if (args[0] === 'pr' && args[1] === 'view') {
       status: control.hostedCi === 'scheduled' ? 'completed' : 'in_progress',
       conclusion: control.hostedCi === 'scheduled' ? 'success' : null,
     };
-  } else if (/^repos\\/(fixture\\/repo|aurotrone\\/o)\\/actions\\/runs\\?/.test(endpoint)) {
+  } else if (/^repos\\/(fixture\\/repo|aurotrone\\/aurotrone)\\/actions\\/runs\\?/.test(endpoint)) {
     if (control.remoteOnlyBase && !control.remoteOnlyBaseMoved) {
       runGit(['-C', origin, 'update-ref', 'refs/heads/main', control.remoteOnlyBase]);
       const localObject = spawnSync(git, ['-C', canonical, 'cat-file', '-e', control.remoteOnlyBase]);

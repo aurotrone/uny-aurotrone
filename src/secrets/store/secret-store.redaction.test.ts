@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import * as state from "../../state/o-state-db.js";
+import * as state from "../../state/aurotrone-state-db.js";
 import { resolveSecretsAuditExitCode, runSecretsAudit } from "../audit.js";
 import { resolveSecretRefString } from "../resolve.js";
 import * as store from "./secret-store.js";
@@ -15,17 +15,17 @@ const config = { gateway: { auth: { mode: "token", token: ref } } };
 const marker = "__AUROTRONE_REDACTED__";
 const secret = { scope, name, value: "synthetic-original-token", kind: "secret" as const };
 
-afterEach(() => state.closeOStateDatabaseAsync());
+afterEach(() => state.closeAurotroneStateDatabaseAsync());
 
 async function fixture(corrupt = false) {
-  const root = tempDirs.make("o-store-redaction-");
+  const root = tempDirs.make("aurotrone-store-redaction-");
   const env = { AUROTRONE_STATE_DIR: root, AUROTRONE_CONFIG_PATH: path.join(root, "c.json") };
   const database = { env };
   const entry = { ...secret, updatedBy: "test", database };
   await store.writeSecretStoreEntry(entry);
   if (corrupt) {
     state
-      .openOStateDatabase(database)
+      .openAurotroneStateDatabase(database)
       .db.prepare("UPDATE secret_store_entries SET value = ? WHERE name = ?")
       .run(marker, name);
   }

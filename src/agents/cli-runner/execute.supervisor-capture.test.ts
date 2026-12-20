@@ -96,7 +96,7 @@ function terminal(result = "done", session_id = "session-jsonl") {
   return jsonl({ type: "result", session_id, result });
 }
 function messageUse(id: string, input: Record<string, unknown>) {
-  return toolUse(id, "mcp__o__message", input);
+  return toolUse(id, "mcp__aurotrone__message", input);
 }
 
 function streamDelta(delta: unknown, index?: number) {
@@ -882,7 +882,7 @@ it.each([
           result: "Done.",
           usage: { total_tokens: 45 },
           ...(child === "child receipt"
-            ? { o_child_runs: { runs: [["session", "agent"]] } }
+            ? { aurotrone_child_runs: { runs: [["session", "agent"]] } }
             : {}),
         }),
       ],
@@ -1022,9 +1022,9 @@ it("references the streamed Claude row in history without consuming an equal lat
     role: "assistant",
     provider: "claude-cli",
     content: [{ type: "text", text }],
-    __o: { importedFrom: "claude-cli", externalId, cliSessionId },
+    __aurotrone: { importedFrom: "claude-cli", externalId, cliSessionId },
   });
-  const steer = { role: "user", __o: { steerTargetRunId: runId } };
+  const steer = { role: "user", __aurotrone: { steerTargetRunId: runId } };
   const event = (data: unknown) => jsonl({ type: "stream_event", event: data });
   mockOutput([
     jsonl({ type: "system", subtype: "init", session_id: "native" }),
@@ -1173,7 +1173,7 @@ it("binds a loopback call admitted before its parsed CLI identity", async () => 
   const result = await executePreparedCliRun(context);
   expect(result.toolSummary).toEqual({
     calls: 1,
-    tools: ["mcp__o__message"],
+    tools: ["mcp__aurotrone__message"],
     failures: 1,
   });
 
@@ -1203,7 +1203,7 @@ it("correlates parallel same-name loopback calls by arguments instead of admissi
   const result = await executePreparedCliRun(context);
   expect(result.toolSummary).toEqual({
     calls: 2,
-    tools: ["mcp__o__message"],
+    tools: ["mcp__aurotrone__message"],
     failures: 1,
   });
 
@@ -1293,7 +1293,7 @@ it("uses a loopback outcome that settles during the post-process drain", async (
 it("cancels an outstanding parsed CLI tool when the enclosing run is aborted", async () => {
   const toolEvents = captureToolEvents();
   const abortController = new AbortController();
-  const toolStart = assistant(toolUse("call-cancelled", "mcp__o__cron", {}));
+  const toolStart = assistant(toolUse("call-cancelled", "mcp__aurotrone__cron", {}));
   mockCaptureSpawn(
     (input, captureKey) => {
       input.onStdout?.(toolStart);
@@ -1329,7 +1329,7 @@ it.each([
     label: "MCP tool",
     type: "mcp_tool_use",
     toolCallId: "call-timeout",
-    name: "mcp__o__cron",
+    name: "mcp__aurotrone__cron",
     expected: { terminalReason: "timed_out" },
   },
   {

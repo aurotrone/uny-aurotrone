@@ -162,7 +162,7 @@ suite.define(() => {
         dark: { ...imported.dark, "app-background-image": externalImage },
       };
       await context.addInitScript(({ key, value }) => localStorage.setItem(key, value), {
-        key: `o.control.settings.v1:${gatewayUrl}`,
+        key: `aurotrone.control.settings.v1:${gatewayUrl}`,
         value: JSON.stringify({ gatewayUrl, theme: "custom", themeMode: "dark", customTheme }),
       });
       const externalRequests: string[] = [];
@@ -189,7 +189,7 @@ suite.define(() => {
         expect(artwork.maxColorSpread).toBeLessThanOrEqual(32);
         images.add(artwork.backgroundImage);
         const withoutPalette = await layer.evaluate((element) => {
-          const palette = document.querySelector<HTMLStyleElement>("#o-custom-theme");
+          const palette = document.querySelector<HTMLStyleElement>("#aurotrone-custom-theme");
           if (!palette?.sheet) {
             throw new Error("The imported custom palette was not applied");
           }

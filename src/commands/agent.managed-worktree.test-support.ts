@@ -4,7 +4,7 @@ import path from "node:path";
 import { expect, it, vi } from "vitest";
 import { hasLiveWorktreeRunLease } from "../agents/worktrees/run-lease.test-support.js";
 import { managedWorktrees } from "../agents/worktrees/service.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveReusableWorkspaceSkillSnapshot } from "../skills/runtime/session-snapshot.js";
 import type { writeSessionStoreSeed } from "./agent-session.test-support.js";
 
@@ -15,7 +15,7 @@ export function registerAgentManagedWorktreeTests({
   seedSession,
 }: {
   withTempHome: <T>(fn: (home: string) => Promise<T>) => Promise<T>;
-  mockConfig: (home: string, store: string) => OConfig;
+  mockConfig: (home: string, store: string) => AurotroneConfig;
   runIngress: (opts: {
     message: string;
     sessionKey: string;
@@ -36,7 +36,7 @@ export function registerAgentManagedWorktreeTests({
       fs.mkdirSync(canonicalWorkspace, { recursive: true });
       git("init", "-b", "main");
       git("config", "user.name", "Aurotrone Test");
-      git("config", "user.email", "o-test@example.invalid");
+      git("config", "user.email", "aurotrone-test@example.invalid");
       fs.writeFileSync(path.join(canonicalWorkspace, "README.md"), "base\n");
       git("add", "README.md");
       git("commit", "-m", "initial");

@@ -3,24 +3,24 @@ import SwiftUI
 import Testing
 import UIKit
 @testable import Aurotrone
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @Suite("iOS completed chat bubble render gate")
 @MainActor
 struct ChatMessageBubbleEquatableTests {
     @Test(.timeLimit(.minutes(1)))
     func `reply keeps its reading block across turns`() async throws {
-        let model = OChatViewModel(
+        let model = AurotroneChatViewModel(
             sessionKey: "main", transport: LocalFixtureChatTransport(fixture: .appleReviewDemo))
         defer { model.detachTransport() }
-        let question = OChatMessage(
+        let question = AurotroneChatMessage(
             role: "user", content: [.init(type: "text", text: "How far?")], timestamp: 1, transcriptRunID: "route")
         var reply = Self.message(text: "Ten miles.")
         reply.transcriptRunID = "route"
-        let next = OChatMessage(
+        let next = AurotroneChatMessage(
             role: "user", content: [.init(type: "text", text: "And back?")], timestamp: 3, transcriptRunID: "next")
         model.replaceMessages([question, reply])
-        let window = Self.host(OChatView(viewModel: model, loadsOnAppear: false, showsComposer: false)
+        let window = Self.host(AurotroneChatView(viewModel: model, loadsOnAppear: false, showsComposer: false)
             .transaction { $0.disablesAnimations = true })
         defer { window.isHidden = true }
         func markers(in view: UIView) -> [ChatReadingPosition.Marker] {
@@ -66,7 +66,7 @@ struct ChatMessageBubbleEquatableTests {
         let message = Self.message(text: "Unchanged answer")
         let baseline = Self.bubble(message: message)
         let source = try Self.source()
-        let tool = OChatPendingToolCall(
+        let tool = AurotroneChatPendingToolCall(
             toolCallId: "call-1", name: "web_fetch", args: nil, startedAt: 1, isError: nil)
 
         #expect(baseline != Self.bubble(message: message) { $0.sourcePreviews = [source] })
@@ -77,9 +77,9 @@ struct ChatMessageBubbleEquatableTests {
     }
 
     @Test func `a user message redraws when its send state changes`() {
-        let message = OChatMessage(
+        let message = AurotroneChatMessage(
             role: "user",
-            content: [OChatMessageContent(type: "text", text: "Two more from the trip.")],
+            content: [AurotroneChatMessageContent(type: "text", text: "Two more from the trip.")],
             timestamp: 1)
         func bubble(_ phase: ChatUserSendPresentation.Phase?) -> ChatMessageBubble {
             Self.bubble(message: message) {
@@ -114,9 +114,9 @@ struct ChatMessageBubbleEquatableTests {
     @Test(.timeLimit(.minutes(1))) func `media rows start loading when the Gateway turns healthy`() async {
         let gateway = GatewayStateFixture()
         let artifactId = "artifact_managed_image_11111111-1111-4111-8111-111111111111"
-        let message = OChatMessage(
+        let message = AurotroneChatMessage(
             role: "assistant",
-            content: [OChatMessageContent(
+            content: [AurotroneChatMessageContent(
                 type: "image",
                 text: nil,
                 mimeType: "image/png",
@@ -128,7 +128,7 @@ struct ChatMessageBubbleEquatableTests {
                 content: nil)],
             timestamp: 1)
         let window = Self.host(Self.bubble(message: message)
-            .environment(\.AurotroneChatGateway, gateway.resources))
+            .environment(\.openAuroChatGateway, gateway.resources))
         defer { window.isHidden = true }
 
         // No new row: the attachment observes readiness itself.
@@ -145,7 +145,7 @@ struct ChatMessageBubbleEquatableTests {
         }
         #expect(bubble.canUseIOSRenderGate)
         let window = Self.host(bubble.equatable()
-            .environment(\.AurotroneChatGateway, gateway.resources))
+            .environment(\.openAuroChatGateway, gateway.resources))
         defer { window.isHidden = true }
 
         // The gated row stays put; its favicon leaf observes the context itself.
@@ -161,7 +161,7 @@ struct ChatMessageBubbleEquatableTests {
         [GitHub](https://github.com/aurotrone/aurotrone), [session](https://gateway.example.com/chat/main).
         """)
         let window = Self.host(Self.bubble(message: message).equatable()
-            .environment(\.AurotroneChatGateway, gateway.resources))
+            .environment(\.openAuroChatGateway, gateway.resources))
         defer { window.isHidden = true }
         await Task.yield()
         #expect(gateway.faviconHosts.isEmpty)
@@ -174,13 +174,13 @@ struct ChatMessageBubbleEquatableTests {
 
     @Test func `render gate is limited to assistant bubbles without dynamic content`() {
         let assistant = Self.message(text: "Stable answer")
-        let user = OChatMessage(
+        let user = AurotroneChatMessage(
             role: "user",
             content: assistant.content,
             timestamp: 1)
-        let audio = OChatMessage(
+        let audio = AurotroneChatMessage(
             role: "assistant",
-            content: [OChatMessageContent(
+            content: [AurotroneChatMessageContent(
                 type: "audio",
                 text: nil,
                 mimeType: "audio/mpeg",
@@ -193,10 +193,10 @@ struct ChatMessageBubbleEquatableTests {
         #expect(!Self.bubble(message: audio).canUseIOSRenderGate)
     }
 
-    private static func message(text: String) -> OChatMessage {
-        OChatMessage(
+    private static func message(text: String) -> AurotroneChatMessage {
+        AurotroneChatMessage(
             role: "assistant",
-            content: [OChatMessageContent(
+            content: [AurotroneChatMessageContent(
                 type: "text",
                 text: text,
                 mimeType: nil,
@@ -214,8 +214,8 @@ struct ChatMessageBubbleEquatableTests {
             excerptKind: nil)
     }
 
-    private static func faviconContext() throws -> OChatSourceContext {
-        try OChatSourceContext(
+    private static func faviconContext() throws -> AurotroneChatSourceContext {
+        try AurotroneChatSourceContext(
             gatewayURL: #require(URL(string: "https://gateway.example.com")),
             basePath: "",
             automaticallyFetchFavicons: true)
@@ -230,8 +230,8 @@ struct ChatMessageBubbleEquatableTests {
     }
 
     private static func bubble(
-        message: OChatMessage,
-        displayOptions: OChatDisplayOptions = [],
+        message: AurotroneChatMessage,
+        displayOptions: AurotroneChatDisplayOptions = [],
         contextWindowTokens: Int? = nil,
         configure: (inout ChatMessageBubble) -> Void = { _ in }) -> ChatMessageBubble
     {
@@ -246,7 +246,7 @@ struct ChatMessageBubbleEquatableTests {
             onToggleUserMessageExpanded: {},
             inlineWidgetScope: ChatInlineWidgetScope(
                 modelID: ObjectIdentifier(Self.self),
-                sessionTarget: OChatSessionTarget(sessionKey: "main", agentID: nil),
+                sessionTarget: AurotroneChatSessionTarget(sessionKey: "main", agentID: nil),
                 sessionGeneration: 0),
             mediaPlaybackAllowed: { true })
         configure(&bubble)
@@ -260,7 +260,7 @@ struct ChatMessageBubbleEquatableTests {
 @Observable
 private final class GatewayStateFixture {
     var ready = false
-    var faviconContext: OChatSourceContext?
+    var faviconContext: AurotroneChatSourceContext?
     var faviconHosts: [String] = []
     let loads = AsyncStream<String>.makeStream()
 

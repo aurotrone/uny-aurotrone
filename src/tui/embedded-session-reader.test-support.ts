@@ -1,7 +1,7 @@
 import { expect, it, vi, type Mock } from "vitest";
 import { createDeferred as deferred } from "../../test/helpers/promise.js";
 import { createEmbeddedCallGateway } from "../agents/tools/embedded-gateway-stub.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { EmbeddedTuiBackend } from "./embedded-backend.js";
 import { sendMainChat, startBackend } from "./embedded-backend.test-helpers.js";
 
@@ -34,7 +34,7 @@ export function registerEmbeddedSessionReaderTests<Projection extends { dispose:
   createSessionRowProjectionMock: Mock<(_options?: unknown) => Promise<Projection>>;
   listProjectedSessionsMock: Mock<(_options?: unknown) => Promise<{ sessions: unknown[] }>>;
   runSessionStartupMigrationMock: Mock<(...args: unknown[]) => Promise<void>>;
-  getRuntimeConfigMock: Mock<() => OConfig>;
+  getRuntimeConfigMock: Mock<() => AurotroneConfig>;
   refreshPreparedModelRuntimeSnapshotsMock: Mock<
     (_config: unknown, _options?: unknown) => Promise<void>
   >;

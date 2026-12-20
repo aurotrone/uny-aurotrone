@@ -1,11 +1,11 @@
-import type { OPluginSecurityAuditContext } from "o/plugin-sdk/plugin-entry";
-import { hasConfiguredSecretInput } from "o/plugin-sdk/secret-input";
-import { formatCliCommand } from "o/plugin-sdk/setup-tools";
-import { isPrivateNetworkOptInEnabled, isPrivateIpAddress } from "o/plugin-sdk/ssrf-policy";
+import type { AurotronePluginSecurityAuditContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { hasConfiguredSecretInput } from "aurotrone/plugin-sdk/secret-input";
+import { formatCliCommand } from "aurotrone/plugin-sdk/setup-tools";
+import { isPrivateNetworkOptInEnabled, isPrivateIpAddress } from "aurotrone/plugin-sdk/ssrf-policy";
 import {
   hasNonEmptyString,
   normalizeLowercaseStringOrEmpty,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { canonicalCdpAuthority } from "./browser/cdp.helpers.js";
 import { resolveBrowserConfig, resolveProfile } from "./browser/config.js";
 import { resolveBrowserControlAuth } from "./browser/control-auth.js";
@@ -21,7 +21,7 @@ function isTrustedPrivateHostname(hostname: string): boolean {
   return normalized.length > 0 && BLOCKED_HOSTNAMES.has(normalized);
 }
 
-export function collectBrowserSecurityAuditFindings(ctx: OPluginSecurityAuditContext) {
+export function collectBrowserSecurityAuditFindings(ctx: AurotronePluginSecurityAuditContext) {
   const findings: Array<{
     checkId: string;
     severity: "warn" | "critical";

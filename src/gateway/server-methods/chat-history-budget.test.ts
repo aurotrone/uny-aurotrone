@@ -25,7 +25,7 @@ describe("replaceOversizedChatHistoryMessages", () => {
       role: "assistant",
       timestamp: 1,
       content: [{ type: "text", text: "y".repeat(4000) }],
-      __o: {
+      __aurotrone: {
         id: "row",
         seq: 9,
         runId: "run",
@@ -39,7 +39,7 @@ describe("replaceOversizedChatHistoryMessages", () => {
     expect(messages[0]).toMatchObject({
       content: [{ text: expect.stringContaining("chat.history omitted: message too large") }],
       timestamp: 1,
-      __o: {
+      __aurotrone: {
         id: "row",
         seq: 9,
         turnBoundary: true,
@@ -56,14 +56,14 @@ describe("replaceOversizedChatHistoryMessages", () => {
       role: "user",
       timestamp: 1,
       content: [{ type: "text", text: "hi" }],
-      __o: { id: "z".repeat(4000), seq: 1 },
+      __aurotrone: { id: "z".repeat(4000), seq: 1 },
     };
     const messages = replace([message]);
     expect(messages).toHaveLength(1);
     expect(messages[0]).toMatchObject({
       content: [{ text: expect.stringContaining("chat.history unavailable") }],
     });
-    expect(messages[0]).not.toHaveProperty("__o");
+    expect(messages[0]).not.toHaveProperty("__aurotrone");
   });
 });
 
@@ -76,7 +76,7 @@ it("keeps oversized tool results recoverable with identity, error, and provenanc
       toolCallId: "read-call",
       isError: true,
       content: [{ type: "text", text: "x".repeat(4_000) }],
-      __o: { id: "durable-result", seq: 3, toolOutput },
+      __aurotrone: { id: "durable-result", seq: 3, toolOutput },
     },
   ]);
   expect(message).toMatchObject({
@@ -84,7 +84,7 @@ it("keeps oversized tool results recoverable with identity, error, and provenanc
     toolName: "read",
     toolCallId: "read-call",
     isError: true,
-    __o: { id: "durable-result", seq: 3, toolOutput, truncated: true, reason: "oversized" },
+    __aurotrone: { id: "durable-result", seq: 3, toolOutput, truncated: true, reason: "oversized" },
   });
   expect(Buffer.byteLength(JSON.stringify(message))).toBeLessThan(1_000);
 });

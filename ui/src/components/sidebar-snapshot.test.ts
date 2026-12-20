@@ -142,7 +142,7 @@ describe("sidebar snapshot lifecycle", () => {
     vi.stubGlobal("localStorage", createStorageMock());
   });
   afterEach(async () => {
-    document.documentElement.removeAttribute("data-o-warm-frame");
+    document.documentElement.removeAttribute("data-aurotrone-warm-frame");
     for (const dispose of disposers.splice(0)) {
       dispose();
     }
@@ -301,7 +301,7 @@ describe("sidebar snapshot lifecycle", () => {
         admitSidebarBootScope(test.gateway, { ...scope, scope: scope.gatewayScope }),
         () => test.snapshotOwner.disconnect(),
       );
-      document.documentElement.setAttribute("data-o-warm-frame", "holding");
+      document.documentElement.setAttribute("data-aurotrone-warm-frame", "holding");
       test.snapshotOwner.connect();
       if (timing === "before") {
         await new Promise<void>((resolve) => {
@@ -315,12 +315,12 @@ describe("sidebar snapshot lifecycle", () => {
       } else {
         await test.restored;
         expect(test.host.sidebarSnapshot).toEqual(chip);
-        expect(document.documentElement.getAttribute("data-o-warm-frame")).toBe("holding");
+        expect(document.documentElement.getAttribute("data-aurotrone-warm-frame")).toBe("holding");
         test.selectAgent("other");
       }
       expect(test.host.sidebarSnapshot).toBeNull();
       expect(test.snapshotOwner.read().saved).toBe(false);
-      expect(document.documentElement.hasAttribute("data-o-warm-frame")).toBe(false);
+      expect(document.documentElement.hasAttribute("data-aurotrone-warm-frame")).toBe(false);
     },
   );
 
@@ -361,14 +361,14 @@ describe("sidebar snapshot lifecycle", () => {
       admitSidebarBootScope(test.gateway, { ...scope, scope: scope.gatewayScope }),
       () => test.snapshotOwner.disconnect(),
     );
-    document.documentElement.setAttribute("data-o-warm-frame", "holding");
+    document.documentElement.setAttribute("data-aurotrone-warm-frame", "holding");
     test.snapshotOwner.connect();
     expect(test.snapshotOwner.read().pending).toBe(true);
-    expect(document.documentElement.getAttribute("data-o-warm-frame")).toBe("holding");
+    expect(document.documentElement.getAttribute("data-aurotrone-warm-frame")).toBe("holding");
     void test.settle();
     test.publish();
     expect(test.snapshotOwner.read().pending).toBe(false);
-    expect(document.documentElement.hasAttribute("data-o-warm-frame")).toBe(false);
+    expect(document.documentElement.hasAttribute("data-aurotrone-warm-frame")).toBe(false);
     stalled.resolve(model);
     await vi.dynamicImportSettled();
     expect(test.host.sidebarSnapshot).toBeNull();
@@ -424,7 +424,7 @@ describe("sidebar snapshot lifecycle", () => {
       expect(test.host.sidebarSnapshot).toEqual(model);
       expect(idle).not.toHaveBeenCalled();
       test.foreground.foregroundReady = true;
-      document.dispatchEvent(new Event("o-chat-transcript-loading-changed"));
+      document.dispatchEvent(new Event("aurotrone-chat-transcript-loading-changed"));
       await Promise.resolve();
       expect(test.host.sidebarSnapshot).toEqual(model);
       expect(idle).toHaveBeenCalledOnce();
@@ -741,7 +741,7 @@ describe("sidebar snapshot lifecycle", () => {
     };
     window.dispatchEvent(
       new StorageEvent("storage", {
-        key: `o.control.bootRecord.v1:${scope.gatewayScope}`,
+        key: `aurotrone.control.bootRecord.v1:${scope.gatewayScope}`,
         newValue: JSON.stringify(replacement),
       }),
     );

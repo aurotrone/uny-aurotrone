@@ -1,5 +1,5 @@
 import type { Insertable, Selectable } from "kysely";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
 
 type ManagedImageRetentionClass = "transient" | "history";
 
@@ -25,7 +25,7 @@ export type ManagedImageRecord = {
 };
 
 export type ManagedImageRecordDatabase = Pick<
-  OStateKyselyDatabase,
+  AurotroneStateKyselyDatabase,
   "managed_outgoing_image_records"
 >;
 export type ManagedImageRecordRow = Omit<

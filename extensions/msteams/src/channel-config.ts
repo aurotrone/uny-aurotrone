@@ -1,11 +1,11 @@
-import { normalizeAccountId } from "o/plugin-sdk/account-id";
-import { formatAllowFromLowercase } from "o/plugin-sdk/allow-from";
+import { normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
+import { formatAllowFromLowercase } from "aurotrone/plugin-sdk/allow-from";
 import {
   adaptScopedAccountAccessor,
   createHybridChannelConfigAdapter,
-} from "o/plugin-sdk/channel-config-helpers";
-import { createAllowlistProviderGroupPolicyWarningCollector } from "o/plugin-sdk/channel-policy";
-import type { OConfig } from "../runtime-api.js";
+} from "aurotrone/plugin-sdk/channel-config-helpers";
+import { createAllowlistProviderGroupPolicyWarningCollector } from "aurotrone/plugin-sdk/channel-policy";
+import type { AurotroneConfig } from "../runtime-api.js";
 import { DEFAULT_ACCOUNT_ID } from "../runtime-api.js";
 import { patchMSTeamsAccountConfig } from "./accounts-mutations.js";
 import {
@@ -32,7 +32,7 @@ export const msteamsMeta = {
 } as const;
 
 function resolveMSTeamsSecurityWarningAccount(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
 }) {
   const accountId = normalizeAccountId(
@@ -45,7 +45,7 @@ function resolveMSTeamsSecurityWarningAccount(params: {
 }
 
 export const collectMSTeamsSecurityWarnings = createAllowlistProviderGroupPolicyWarningCollector<{
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
 }>({
   providerConfigPresent: (cfg) => cfg.channels?.msteams !== undefined,
@@ -71,7 +71,7 @@ export const collectMSTeamsSecurityWarnings = createAllowlistProviderGroupPolicy
   },
 });
 
-function deleteMSTeamsDefaultAccountIdentity(cfg: OConfig): OConfig {
+function deleteMSTeamsDefaultAccountIdentity(cfg: AurotroneConfig): AurotroneConfig {
   const msteams = cfg.channels?.msteams ?? {};
   const { appId: _appId, appPassword: _appPassword, accounts, defaultAccount, ...rest } = msteams;
   const defaultKey =
@@ -110,9 +110,9 @@ const msteamsBaseConfigAdapter = createHybridChannelConfigAdapter<
 });
 
 function deleteExplicitMSTeamsAccount(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
-}): OConfig | undefined {
+}): AurotroneConfig | undefined {
   const channel = params.cfg.channels?.msteams;
   const accounts = channel?.accounts;
   const rawKey = resolveMSTeamsAccountEntryKey(accounts, normalizeAccountId(params.accountId));
@@ -138,7 +138,7 @@ function deleteExplicitMSTeamsAccount(params: {
 export const msteamsConfigAdapter = {
   ...msteamsBaseConfigAdapter,
   isEnabled: (account: ResolvedMSTeamsAccount) => account.enabled,
-  setAccountEnabled: (params: { cfg: OConfig; accountId: string; enabled: boolean }) =>
+  setAccountEnabled: (params: { cfg: AurotroneConfig; accountId: string; enabled: boolean }) =>
     patchMSTeamsAccountConfig({
       cfg: params.cfg,
       accountId: params.accountId,
@@ -149,7 +149,7 @@ export const msteamsConfigAdapter = {
         listMSTeamsAccountIds(params.cfg).length === 1,
       scopeDefaultToAccounts: true,
     }),
-  deleteAccount: (params: { cfg: OConfig; accountId: string }) =>
+  deleteAccount: (params: { cfg: AurotroneConfig; accountId: string }) =>
     normalizeAccountId(params.accountId) === DEFAULT_ACCOUNT_ID
       ? deleteMSTeamsDefaultAccountIdentity(params.cfg)
       : (deleteExplicitMSTeamsAccount({

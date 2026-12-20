@@ -1,11 +1,11 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { performance } from "node:perf_hooks";
 import { setImmediate as nextTurn } from "node:timers/promises";
-import * as diagnosticRuntime from "o/plugin-sdk/diagnostic-runtime";
-import type { DiagnosticEventPayload } from "o/plugin-sdk/diagnostic-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { runWithDiagnosticTraceContext } from "o/plugin-sdk/plugin-test-runtime";
-import { resetLogger, setLoggerOverride } from "o/plugin-sdk/runtime-env";
+import * as diagnosticRuntime from "aurotrone/plugin-sdk/diagnostic-runtime";
+import type { DiagnosticEventPayload } from "aurotrone/plugin-sdk/diagnostic-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { runWithDiagnosticTraceContext } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { resetLogger, setLoggerOverride } from "aurotrone/plugin-sdk/runtime-env";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type {
   CodexControlRequestObservation,
@@ -22,15 +22,15 @@ import {
   fsSync,
   idleThread,
   path,
-  type OConfig,
+  type AurotroneConfig,
 } from "./session-catalog.test-helpers.js";
 
 const nativeRequest = commandRpcMocks.codexControlRequest;
 
 const sink = vi.hoisted(() => ({ throwing: false, attempts: 0 }));
 
-vi.mock("o/plugin-sdk/diagnostic-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/diagnostic-runtime")>();
+vi.mock("aurotrone/plugin-sdk/diagnostic-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/diagnostic-runtime")>();
   return {
     ...actual,
     createSubsystemLogger: (...args: Parameters<typeof actual.createSubsystemLogger>) => {
@@ -176,7 +176,7 @@ async function fixture(suffix = "default") {
   await fs.mkdir(agentDir, { recursive: true });
   vi.stubEnv("CODEX_HOME", home);
   vi.stubEnv("PATH", "");
-  const config: OConfig = { agents: { entries: { main: { agentDir } } } };
+  const config: AurotroneConfig = { agents: { entries: { main: { agentDir } } } };
   const pluginConfig = {
     supervision: { enabled: true },
     appServer: { command: "catalog-fixture", homeScope: "user" },

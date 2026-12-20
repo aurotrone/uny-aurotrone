@@ -1,7 +1,7 @@
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import type { SqliteWorkerOperationAdmission } from "../../infra/sqlite-worker-operation-admission.js";
 import type { RetainedWorkerTransactionAdmission } from "../../infra/sqlite-worker-operation-settlement.js";
-import type { OAgentDatabaseOptions } from "../../state/o-agent-db-contract.js";
+import type { AurotroneAgentDatabaseOptions } from "../../state/aurotrone-agent-db-contract.js";
 import {
   retainSessionEntryWorkerPublication,
   type SessionTranscriptInitializationPublication,
@@ -12,7 +12,7 @@ import { parseSessionTranscriptAuthorityReceipts } from "./session-transcript-au
 import { throwSessionWorkerOutcomeUnknown } from "./session-worker-receipt.js";
 
 export async function initializeSessionTranscriptInWorker(
-  options: OAgentDatabaseOptions & { path: string },
+  options: AurotroneAgentDatabaseOptions & { path: string },
   databaseIdentity: string,
   input: { sessionKey: string; sessionId: string; cwd?: string },
   assertCurrent: () => void,

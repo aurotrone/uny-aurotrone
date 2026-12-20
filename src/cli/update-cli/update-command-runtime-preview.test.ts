@@ -38,7 +38,7 @@ beforeEach(() => {
 it("does not repeat the startup certificate warning during update preparation", async () => {
   const runtime = stubNodeRuntime();
   Object.defineProperty(runtime.versions, "node", { value: "24.21.0" });
-  const warningKey = Symbol.for("o.nodeSecurityWarningPrinted");
+  const warningKey = Symbol.for("aurotrone.nodeSecurityWarningPrinted");
   const globals = globalThis as unknown as Record<symbol, unknown>;
   const prior = globals[warningKey];
   delete globals[warningKey];
@@ -226,7 +226,7 @@ it.each([
                 code: "node-runtime-preflight",
                 affectedKey: "engines.node",
                 message:
-                  "Required: o@2026.9.2 Node >=26.12.1; detected: Node 24.22.1 at [redacted-path]",
+                  "Required: aurotrone@2026.9.2 Node >=26.12.1; detected: Node 24.22.1 at [redacted-path]",
               }),
             },
           ],
@@ -291,7 +291,7 @@ it.each([false, true])(
     vi.mocked(commandRun.prepareUpdateCommand).mockImplementation(async (opts) => ({
       ...(await prepare(opts)),
       servicePlan: {
-        rootRedirect: { root: fixture.root, previousRoot: "/other-node/lib/node_modules/o" },
+        rootRedirect: { root: fixture.root, previousRoot: "/other-node/lib/node_modules/aurotrone" },
       },
     }));
     const log = vi.spyOn(defaultRuntime, "log").mockImplementation(() => undefined);
@@ -300,7 +300,7 @@ it.each([false, true])(
     expect(output).toContain("will remain unchanged");
     expect(output).toContain("incompatible with shared config and plugins");
     expect(output).toContain(`Use the CLI from ${fixture.root}`);
-    expect(output).toContain("/other-node/lib/node_modules/o");
+    expect(output).toContain("/other-node/lib/node_modules/aurotrone");
     expectUnstaged();
   },
 );

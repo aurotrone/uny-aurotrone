@@ -56,7 +56,7 @@ suite.define(() => {
         await page.locator(".sidebar-issues-button:visible").click();
         const panel = page.locator("#sidebar-issues-panel");
         const row = panel.locator(
-          'o-sidebar-update-card[data-attention-kind="updateAvailable"]',
+          'aurotrone-sidebar-update-card[data-attention-kind="updateAvailable"]',
         );
         const summary = row.locator("summary");
         await summary.click();
@@ -80,9 +80,9 @@ suite.define(() => {
         ).toBe(true);
         const review = row.getByRole("button", { name: "View update details", exact: true });
         await review.press("Enter");
-        const dialog = page.locator("o-modal-dialog");
+        const dialog = page.locator("aurotrone-modal-dialog");
         await dialog
-          .getByText(/O couldn't finish updating/)
+          .getByText(/Aurotrone couldn't finish updating/)
           .first()
           .waitFor();
         expect(await dialog.textContent()).toContain("preflight-no-good-commit");
@@ -248,7 +248,7 @@ suite.define(() => {
         const card = page.locator('[data-attention-kind="updateAvailable"]');
         await card.locator("summary").click();
         await card.getByRole("button", { name: "View update details", exact: true }).click();
-        const inboxReport = page.locator('o-modal-dialog [data-run-status="failed"]');
+        const inboxReport = page.locator('aurotrone-modal-dialog [data-run-status="failed"]');
         await inboxReport.waitFor();
         expect(await inboxReport.textContent()).toContain("Synthetic installer output");
         expect(await toast.count()).toBe(0);
@@ -373,7 +373,7 @@ suite.define(() => {
         const card = page.locator('[data-attention-kind="updateAvailable"]');
         await inbox.click();
         await card
-          .getByText(/O couldn't finish updating/)
+          .getByText(/Aurotrone couldn't finish updating/)
           .first()
           .waitFor();
 
@@ -394,7 +394,7 @@ suite.define(() => {
           },
         });
         const release = page.locator(
-          'o-sidebar-update-card[data-attention-kind="updateAvailable"]',
+          'aurotrone-sidebar-update-card[data-attention-kind="updateAvailable"]',
         );
         await release.getByText("Update available", { exact: true }).waitFor();
         await release.locator("summary").hover();
@@ -608,7 +608,7 @@ suite.define(() => {
           .locator(".updates-timeline")
           .getByRole("button", { name: "Update and restart", exact: true })
           .click();
-        const dialog = page.locator("o-modal-dialog");
+        const dialog = page.locator("aurotrone-modal-dialog");
         await dialog.getByRole("button", { name: "Update and restart", exact: true }).waitFor();
         expect(await gateway.getRequests("update.run")).toHaveLength(0);
 
@@ -617,7 +617,7 @@ suite.define(() => {
         expect((await gateway.waitForRequest("update.runs.get")).params).toEqual({
           runId: run.runId,
         });
-        const runView = dialog.locator("o-update-run-view");
+        const runView = dialog.locator("aurotrone-update-run-view");
         const runDetails = runView.locator(".update-run-view__details");
         await text(runView, "⬆️ Aurotrone update in progress: staging.").waitFor();
         await text(runDetails, "Downloading the update package.", false).waitFor();
@@ -704,7 +704,7 @@ suite.define(() => {
         expect(await gateway.getRequests("update.run")).toHaveLength(1);
 
         await dialog
-          .locator("o-modal-actions")
+          .locator("aurotrone-modal-actions")
           .getByRole("button", { name: "Close", exact: true })
           .click();
         await dialog.waitFor({ state: "detached" });

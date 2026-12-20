@@ -13,9 +13,9 @@ export const scriptModuleEntrypoints = {
   },
   packageTarball: {
     currentModuleUrl: import.meta.url,
-    sourceWorkerName: "check-o-package-tarball",
+    sourceWorkerName: "check-aurotrone-package-tarball",
     sourceExtension: ".mts",
-    distWorkerPath: "legacy-finalizer/scripts/check-o-package-tarball.js",
+    distWorkerPath: "legacy-finalizer/scripts/check-aurotrone-package-tarball.js",
   },
   liveShard: {
     currentModuleUrl: import.meta.url,

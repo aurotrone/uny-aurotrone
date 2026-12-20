@@ -1,6 +1,6 @@
-import type { AuthorityEvent } from "../../../packages/o-id-protocol/src/index.js";
-import type { GatewayOIdConfig } from "../../config/types.gateway.js";
-import type { OIdAuthority } from "./authority.js";
+import type { AuthorityEvent } from "../../../packages/aurotrone-id-protocol/src/index.js";
+import type { GatewayAurotroneIdConfig } from "../../config/types.gateway.js";
+import type { AurotroneIdAuthority } from "./authority.js";
 import type { DiscoveryClient } from "./discovery-client.js";
 import type { createServiceGatewayKey } from "./service-gateway-key.js";
 
@@ -9,8 +9,8 @@ type NoticeEvent = Extract<AuthorityEvent, { type: "notify_owners" }>;
 type NoticeLogger = { info: (message: string) => void; warn: (message: string) => void };
 
 export async function discoveryNoticeTarget(params: {
-  config: GatewayOIdConfig | undefined;
-  getAuthority: () => Promise<OIdAuthority>;
+  config: GatewayAurotroneIdConfig | undefined;
+  getAuthority: () => Promise<AurotroneIdAuthority>;
   gatewayKey: Pick<ReturnType<typeof createServiceGatewayKey>, "tryLoad">;
   signal: AbortSignal;
 }) {
@@ -47,7 +47,7 @@ export async function sendOwnerNotices(params: {
   for (const notice of notices) {
     if (!target) {
       params.log.info(
-        `o-id: owner notice ${notice.event} not mailed (not registered with Discovery)`,
+        `aurotrone-id: owner notice ${notice.event} not mailed (not registered with Discovery)`,
       );
       continue;
     }
@@ -57,10 +57,10 @@ export async function sendOwnerNotices(params: {
         event: notice.event,
         ref: notice.ref,
       });
-      params.log.info(`o-id: mailed owner notice ${notice.event}`);
+      params.log.info(`aurotrone-id: mailed owner notice ${notice.event}`);
     } catch (error) {
       params.log.warn(
-        `o-id: could not mail owner notice ${notice.event}: ${error instanceof Error ? error.message : String(error)}`,
+        `aurotrone-id: could not mail owner notice ${notice.event}: ${error instanceof Error ? error.message : String(error)}`,
       );
     }
   }

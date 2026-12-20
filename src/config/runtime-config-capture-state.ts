@@ -1,43 +1,43 @@
 import { freezeJsonSnapshot } from "../shared/immutable-data.js";
 import { cloneConfigWithResolutionFacts } from "./resolution-facts.js";
 import { runtimeConfigPublication } from "./runtime-config-publication.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 
 type RuntimeConfigCapture = Readonly<{
-  source: OConfig;
-  origin: OConfig;
+  source: AurotroneConfig;
+  origin: AurotroneConfig;
   runtimeOwned: boolean;
 }>;
 
-const captures = new WeakMap<OConfig, RuntimeConfigCapture>();
+const captures = new WeakMap<AurotroneConfig, RuntimeConfigCapture>();
 
 export function getRuntimeConfigCapture(
-  config: OConfig | undefined,
+  config: AurotroneConfig | undefined,
 ): RuntimeConfigCapture | undefined {
   return config ? captures.get(config) : undefined;
 }
 
-const publishedSources = new WeakMap<OConfig, OConfig>();
+const publishedSources = new WeakMap<AurotroneConfig, AurotroneConfig>();
 
 export function recordPublishedRuntimeConfigSource(
-  config: OConfig,
-  source: OConfig,
+  config: AurotroneConfig,
+  source: AurotroneConfig,
 ): void {
   publishedSources.set(config, source);
 }
 
 export function getPublishedRuntimeConfigSource(
-  config: OConfig | undefined,
-): OConfig | undefined {
+  config: AurotroneConfig | undefined,
+): AurotroneConfig | undefined {
   return config ? publishedSources.get(config) : undefined;
 }
 
 export function captureRuntimeConfigWithSource(
-  config: OConfig,
-  source: OConfig,
+  config: AurotroneConfig,
+  source: AurotroneConfig,
   runtimeOwner = runtimeConfigPublication.current?.config,
-): OConfig {
-  const clone = (value: OConfig) =>
+): AurotroneConfig {
+  const clone = (value: AurotroneConfig) =>
     freezeJsonSnapshot(cloneConfigWithResolutionFacts(value));
   const captured = clone(config);
   const capturedSource = source === config ? captured : clone(source);
@@ -56,4 +56,4 @@ export function captureRuntimeConfigWithSource(
   return captured;
 }
 
-export type CapturedRuntimeConfigRead = { config: OConfig; env: NodeJS.ProcessEnv };
+export type CapturedRuntimeConfigRead = { config: AurotroneConfig; env: NodeJS.ProcessEnv };

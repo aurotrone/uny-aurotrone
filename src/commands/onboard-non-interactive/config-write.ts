@@ -1,11 +1,11 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 
 export async function commitNonInteractiveOnboardConfig(params: {
-  nextConfig: OConfig;
-  baseConfig: OConfig;
+  nextConfig: AurotroneConfig;
+  baseConfig: AurotroneConfig;
   baseHash?: string;
   reset?: boolean;
-}): Promise<OConfig> {
+}): Promise<AurotroneConfig> {
   const { writeWizardConfigFile } = await import("../../wizard/setup.shared.js");
   return (
     await writeWizardConfigFile(params.nextConfig, {

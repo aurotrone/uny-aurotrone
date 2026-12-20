@@ -1,8 +1,8 @@
 import type { APIAllowedMentions } from "discord-api-types/v10";
-import type { MessageReceipt } from "o/plugin-sdk/channel-outbound";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { OutboundMediaAccess, OutboundMediaReadFile } from "o/plugin-sdk/media-runtime";
-import type { RetryConfig } from "o/plugin-sdk/retry-runtime";
+import type { MessageReceipt } from "aurotrone/plugin-sdk/channel-outbound";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { OutboundMediaAccess, OutboundMediaReadFile } from "aurotrone/plugin-sdk/media-runtime";
+import type { RetryConfig } from "aurotrone/plugin-sdk/retry-runtime";
 import type { RequestClient } from "./internal/rest.js";
 
 export class DiscordSendError extends Error {
@@ -31,7 +31,7 @@ export type DiscordSendResult = {
 };
 
 export type DiscordRuntimeAccountContext = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
 };
 
@@ -42,7 +42,7 @@ export type DiscordOutboundMediaOpts = {
 };
 
 export type DiscordReactOpts = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string;
   token?: string;
   rest?: RequestClient;

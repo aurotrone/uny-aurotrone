@@ -25,10 +25,10 @@ describe.each([undefined, "core-only"] as const)("shell env keys (%s)", (pluginV
   });
 
   it("includes env keys from a configured plugin without executing its runtime", async () => {
-    const home = createGeneratedPluginTempRoot("o-shell-env-metadata-");
+    const home = createGeneratedPluginTempRoot("aurotrone-shell-env-metadata-");
     const pluginDir = path.join(home, "configured-plugin");
     const configPath = path.join(home, "state", "aurotrone.json");
-    writeJsonFile(path.join(pluginDir, "o.plugin.json"), {
+    writeJsonFile(path.join(pluginDir, "aurotrone.plugin.json"), {
       id: "shell-fixture",
       providers: ["shell-fixture"],
       channels: ["shell-fixture"],

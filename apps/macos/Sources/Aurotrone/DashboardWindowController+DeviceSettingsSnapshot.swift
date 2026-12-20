@@ -2,7 +2,7 @@ import AVFoundation
 import CoreLocation
 import Foundation
 import KeyboardShortcuts
-import OKit
+import AurotroneKit
 import Speech
 import UserNotifications
 import WebKit
@@ -43,7 +43,7 @@ extension DashboardWindowController {
         let iconStyle = defaults.string(forKey: appIconStyleKey)
             .flatMap(AppIconStyle.init(rawValue:)) ?? .paper
         let locationMode = defaults.string(forKey: locationModeKey)
-            .flatMap(OLocationMode.init(rawValue:)) ?? .off
+            .flatMap(AurotroneLocationMode.init(rawValue:)) ?? .off
         let updaterAvailable = self.updater?.isAvailable == true
         return DeviceSettingsSnapshot(
             device: .init(

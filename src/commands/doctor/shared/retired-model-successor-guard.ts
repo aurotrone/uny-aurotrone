@@ -5,23 +5,23 @@ import {
   projectProviderModelRouteConfig,
 } from "../../../agents/provider-model-route.js";
 import type { SessionEntry } from "../../../config/sessions/types.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import type { buildManifestBuiltInModelSuppressionResolver } from "../../../plugins/manifest-model-suppression.js";
 import type { ModelRefRepair, ModelRetirementScope } from "./retired-model-ref-repair.types.js";
 
 type SuccessorGuardOwner = {
   suppression(
-    config?: OConfig,
+    config?: AurotroneConfig,
   ): ReturnType<typeof buildManifestBuiltInModelSuppressionResolver>;
   auth(
     profileId: string | undefined,
-    config?: OConfig,
+    config?: AurotroneConfig,
   ): ReturnType<typeof createModelAuthAvailabilityResolver>;
   successorConfig(change: {
     sourceModelRef: string;
     successorModelRef: string;
     retirementScope: ModelRetirementScope;
-  }): OConfig;
+  }): AurotroneConfig;
 };
 
 export function resolveSuccessorModelRepair(params: {
@@ -34,7 +34,7 @@ export function resolveSuccessorModelRepair(params: {
   authProfileSource?: SessionEntry["authProfileOverrideSource"];
   retirement: { replacedBy?: string };
   retirementScope: ModelRetirementScope;
-  suppressionConfig?: OConfig;
+  suppressionConfig?: AurotroneConfig;
   suppressionBaseUrl?: string;
   preserved: ModelRefRepair;
   validatePolicy: (repair: ModelRefRepair) => ModelRefRepair;

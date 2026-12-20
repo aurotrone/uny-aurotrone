@@ -2,7 +2,7 @@
 
 You are refreshing the Aurotrone maturity score source for a release scorecard.
 
-Goal: use the `$assistant-score` skill to refresh `qa/maturity-scores.yaml` for every active surface in `taxonomy.yaml`, using the current repository and the release evidence artifacts in `.artifacts/maturity-evidence`.
+Goal: use the `$auro-score` skill to refresh `qa/maturity-scores.yaml` for every active surface in `taxonomy.yaml`, using the current repository and the release evidence artifacts in `.artifacts/maturity-evidence`.
 
 Allowed tracked paths:
 
@@ -16,7 +16,7 @@ Hard limits:
 
 Required workflow:
 
-1. Use the `$assistant-score` skill before editing.
+1. Use the `$auro-score` skill before editing.
 2. Read `taxonomy.yaml`, any existing maturity score file, and the release evidence artifacts.
 3. Refresh scores for every active surface in `taxonomy.yaml`.
    - Treat failed, blocked, and skipped QA entries as missing Coverage; only passing evidence fulfills Coverage.

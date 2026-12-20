@@ -10,8 +10,8 @@ import type { EngineConnection } from "../infra/sql-connection.js";
 import { isPostgresSqlConnection } from "../infra/sql-connection.js";
 import { isIncognitoSessionKey } from "../routing/session-key.js";
 import { mapNestedStrings } from "../shared/map-nested-strings.js";
-import { readTableColumns } from "../state/o-state-db-schema-helpers.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
+import { readTableColumns } from "../state/aurotrone-state-db-schema-helpers.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
 
 export type ReservedKeyRename = { from: string; to: string };
 
@@ -32,7 +32,7 @@ type DynamicSharedStateDatabase = Record<string, Record<string, unknown>>;
 
 function listTuiLastSessionStateRows(database: EngineConnection) {
   const db =
-    getNodeSqliteKysely<Pick<OStateKyselyDatabase, "config_machine_state">>(database);
+    getNodeSqliteKysely<Pick<AurotroneStateKyselyDatabase, "config_machine_state">>(database);
   return executeSqliteQuerySync(
     database,
     db
@@ -160,7 +160,7 @@ export function rewriteSharedStateSessionKeys(
     }
   }
   const stateDb =
-    getNodeSqliteKysely<Pick<OStateKyselyDatabase, "config_machine_state">>(database);
+    getNodeSqliteKysely<Pick<AurotroneStateKyselyDatabase, "config_machine_state">>(database);
   for (const row of listTuiLastSessionStateRows(database)) {
     const sessionKey: unknown = JSON.parse(row.value_json);
     const renamedKey = typeof sessionKey === "string" ? renames.get(sessionKey) : undefined;
@@ -190,7 +190,7 @@ function collectJsonStringValues(value: unknown, values: Set<string>): void {
 }
 
 function readRepairJournal(database: EngineConnection): ReservedKeyRename[] {
-  const db = getNodeSqliteKysely<Pick<OStateKyselyDatabase, "state_leases">>(database);
+  const db = getNodeSqliteKysely<Pick<AurotroneStateKyselyDatabase, "state_leases">>(database);
   const row = executeSqliteQueryTakeFirstSync(
     database,
     db
@@ -228,7 +228,7 @@ export function writeRepairJournal(
   renames: readonly ReservedKeyRename[],
 ): void {
   const now = Date.now();
-  const db = getNodeSqliteKysely<Pick<OStateKyselyDatabase, "state_leases">>(database);
+  const db = getNodeSqliteKysely<Pick<AurotroneStateKyselyDatabase, "state_leases">>(database);
   executeSqliteQuerySync(
     database,
     db
@@ -236,7 +236,7 @@ export function writeRepairJournal(
       .values({
         scope: REPAIR_JOURNAL_SCOPE,
         lease_key: REPAIR_JOURNAL_KEY,
-        owner: "o-doctor",
+        owner: "aurotrone-doctor",
         expires_at: null,
         heartbeat_at: null,
         payload_json: JSON.stringify({ version: 1, renames }),
@@ -245,7 +245,7 @@ export function writeRepairJournal(
       })
       .onConflict((conflict) =>
         conflict.columns(["scope", "lease_key"]).doUpdateSet({
-          owner: "o-doctor",
+          owner: "aurotrone-doctor",
           payload_json: JSON.stringify({ version: 1, renames }),
           updated_at: now,
         }),
@@ -254,7 +254,7 @@ export function writeRepairJournal(
 }
 
 export function deleteRepairJournal(database: EngineConnection): void {
-  const db = getNodeSqliteKysely<Pick<OStateKyselyDatabase, "state_leases">>(database);
+  const db = getNodeSqliteKysely<Pick<AurotroneStateKyselyDatabase, "state_leases">>(database);
   executeSqliteQuerySync(
     database,
     db

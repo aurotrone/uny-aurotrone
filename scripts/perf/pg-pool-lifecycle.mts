@@ -345,7 +345,7 @@ if (child?.kind === "transfer") {
     try {
       assert.ok(failure instanceof Error);
       assert.match(failure.message, /outcome unknown/);
-      assert.match(failure.message, /o update repair/);
+      assert.match(failure.message, /aurotrone update repair/);
       assert.equal(Atomics.load(counters, 1), 1);
       assert.ok(
         milliseconds < 120_000,
@@ -411,7 +411,7 @@ if (child?.kind === "transfer") {
     try {
       assert.ok(failure instanceof Error);
       assert.match(failure.message, /outcome unknown/);
-      assert.match(failure.message, /o doctor --fix/);
+      assert.match(failure.message, /aurotrone doctor --fix/);
       assert.ok(
         milliseconds >= 119_000 && milliseconds < 121_000,
         "Unanswered query must use the existing 120s deadline",
@@ -443,7 +443,7 @@ if (child?.kind === "transfer") {
       process.env.PGFOOTPRINT_KILL === "1" ? await faultWorker(0, { index }) : undefined;
     try {
       if (fault) {
-        await assert.rejects(openVersion(anchorPath, true, index, true), /o doctor --fix/);
+        await assert.rejects(openVersion(anchorPath, true, index, true), /aurotrone doctor --fix/);
         for (let i = 0; i < 3; i++) {
           const surviving = open();
           check(surviving.db);
@@ -455,7 +455,7 @@ if (child?.kind === "transfer") {
         const migrated = await openVersion(anchorPath, true, index);
         try {
           assert.equal(
-            migrated.db.prepare("SELECT version FROM o_schema_meta").get()?.version,
+            migrated.db.prepare("SELECT version FROM aurotrone_schema_meta").get()?.version,
             2,
           );
         } finally {
@@ -490,7 +490,7 @@ if (child?.kind === "transfer") {
         PGFOOTPRINT_KILL: "1",
       });
       assert.equal(result.migrationInterrupted, true);
-      const version = await client.query(`SELECT version FROM "${namespace}".o_schema_meta`);
+      const version = await client.query(`SELECT version FROM "${namespace}".aurotrone_schema_meta`);
       assert.equal(Number(version.rows[0].version), 1);
       const row = await client.query(`SELECT schema_version FROM "${namespace}".schema_meta`);
       assert.equal(Number(row.rows[0].schema_version), 1);

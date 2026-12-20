@@ -271,7 +271,7 @@ suite.define(() => {
         } else if (dismissal === "replacement") {
           await selectBubbleText(bubble);
         } else if (dismissal === "navigation") {
-          const sidebar = page.locator("o-app-sidebar");
+          const sidebar = page.locator("aurotrone-app-sidebar");
           await sidebar.locator(".sidebar-identity-card").click();
           await sidebar.locator('.sidebar-identity-menu [data-value="command:usage"]').click();
           await expect.poll(() => new URL(page.url()).pathname).toBe("/usage");
@@ -373,7 +373,7 @@ suite.define(() => {
             historyMessages: texts.map((text, position) =>
               textMessage(role, text, {
                 timestamp: position + 1,
-                __o:
+                __aurotrone:
                   role === "user"
                     ? {
                         senderId: "peer",

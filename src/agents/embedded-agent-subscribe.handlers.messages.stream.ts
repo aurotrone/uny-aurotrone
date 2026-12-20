@@ -44,7 +44,7 @@ import {
 } from "./embedded-agent-utils.js";
 import type { AgentMessage } from "./runtime/index.js";
 
-export function isSubscribeTranscriptOnlyOAssistantMessage(
+export function isSubscribeTranscriptOnlyAurotroneAssistantMessage(
   message: AgentMessage | undefined,
 ): boolean {
   if (!message || message.role !== "assistant") {
@@ -65,7 +65,7 @@ export function isResponsesApiAssistantMessage(message: AgentMessage | undefined
 
 export function isOpenAiCompletionsAssistantMessage(message: AgentMessage | undefined): boolean {
   const api = readAssistantMessageApi(message);
-  return api === "openai-completions" || api === "o-openai-completions-transport";
+  return api === "openai-completions" || api === "aurotrone-openai-completions-transport";
 }
 
 export function extractStandaloneMessageToolText(

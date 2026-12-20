@@ -6,9 +6,9 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { fingerprintConfigSnapshotAuthoredConfig } from "../config/config-journal-snapshot.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { ImmutableProtectionSnapshotSchema } from "./update-immutable-protection-schema.js";
 import {
   assertImmutableProtectionUnchanged,
@@ -18,11 +18,11 @@ import {
 
 const temporary = useAutoCleanupTempDirTracker(afterEach);
 afterEach(async () => {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
 });
 
 async function fixture() {
-  const root = fs.realpathSync(temporary.make("o-immutable-protection-"));
+  const root = fs.realpathSync(temporary.make("aurotrone-immutable-protection-"));
   const configPath = path.join(root, "aurotrone.json");
   const env = { AUROTRONE_STATE_DIR: root, AUROTRONE_CONFIG_PATH: configPath };
   const config = {
@@ -31,7 +31,7 @@ async function fixture() {
     meta: { lastTouchedVersion: "2026.9.1" },
   };
   fs.writeFileSync(configPath, JSON.stringify(config), { mode: 0o600 });
-  openOStateDatabase({ env });
+  openAurotroneStateDatabase({ env });
   await fingerprintConfigSnapshotAuthoredConfig(config, { env });
   const context = { env, assertCurrent: () => {} };
   const capture = () => captureImmutableProtection({ configPath, stateDir: root, ...context });
@@ -120,7 +120,7 @@ describe("immutable activation protected identities", () => {
       env: test.context.env,
     });
     expect(test.unchanged).not.toThrow();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     const database = test.snapshot.state.path;
     const replacement = `${database}.replacement`;
     fs.copyFileSync(database, replacement);

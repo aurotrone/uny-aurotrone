@@ -19,47 +19,47 @@ import { configureSqliteConnectionPragmas } from "../infra/sqlite-wal.js";
 import { readDatabasePathIdentitySync } from "../infra/sqlite-worker-identity.js";
 import { discoverAgentDatabaseMigrationTargets } from "../infra/state-migrations.media-persistence-targets.js";
 import { createLegacyDatabaseFixture } from "../infra/state-migrations.media-persistence.test-support.js";
-import { createAgentDatabaseHandleCloser } from "./o-agent-db-close.js";
-import { registerOAgentDatabaseIdentity } from "./o-agent-db-identity.js";
-import * as provenance from "./o-agent-db-lease-provenance.js";
+import { createAgentDatabaseHandleCloser } from "./aurotrone-agent-db-close.js";
+import { registerAurotroneAgentDatabaseIdentity } from "./aurotrone-agent-db-identity.js";
+import * as provenance from "./aurotrone-agent-db-lease-provenance.js";
 import {
-  claimOAgentDatabaseLease,
-  readOAgentDatabaseWorkerLeaseReceiptFromClaim,
-  releaseOAgentDatabaseLease,
-  type OAgentDatabaseWorkerLeaseReceipt,
-} from "./o-agent-db-lease.js";
-import { recordOAgentDatabaseOpenFailure } from "./o-agent-db-lifecycle.js";
-import { openOAgentDatabaseReadOnly } from "./o-agent-db-readonly.js";
+  claimAurotroneAgentDatabaseLease,
+  readAurotroneAgentDatabaseWorkerLeaseReceiptFromClaim,
+  releaseAurotroneAgentDatabaseLease,
+  type AurotroneAgentDatabaseWorkerLeaseReceipt,
+} from "./aurotrone-agent-db-lease.js";
+import { recordAurotroneAgentDatabaseOpenFailure } from "./aurotrone-agent-db-lifecycle.js";
+import { openAurotroneAgentDatabaseReadOnly } from "./aurotrone-agent-db-readonly.js";
 import {
-  listORegisteredAgentDatabases,
-  unregisterOAgentDatabase,
-} from "./o-agent-db-registry.js";
-import * as schema from "./o-agent-db-schema-admission.js";
+  listAurotroneRegisteredAgentDatabases,
+  unregisterAurotroneAgentDatabase,
+} from "./aurotrone-agent-db-registry.js";
+import * as schema from "./aurotrone-agent-db-schema-admission.js";
 import {
-  clearOAgentDatabaseOpenFailure,
-  closeOAgentDatabaseByPath,
-  closeOAgentDatabasesForTest,
-  ensureOAgentDatabaseSchema,
-  openOAgentDatabase,
-  resolveOAgentSqlitePath,
-} from "./o-agent-db.js";
-import { cleanupRetiredAgentDatabaseLease } from "./o-agent-execution-cleanup.js";
+  clearAurotroneAgentDatabaseOpenFailure,
+  closeAurotroneAgentDatabaseByPath,
+  closeAurotroneAgentDatabasesForTest,
+  ensureAurotroneAgentDatabaseSchema,
+  openAurotroneAgentDatabase,
+  resolveAurotroneAgentSqlitePath,
+} from "./aurotrone-agent-db.js";
+import { cleanupRetiredAgentDatabaseLease } from "./aurotrone-agent-execution-cleanup.js";
 import {
-  clearODatabaseQuarantine,
-  readODatabaseQuarantineFailure,
-} from "./o-quarantine-store.js";
-import { seedODatabaseQuarantine } from "./o-quarantine-store.test-support.js";
-import { createODatabaseMaintenanceScope } from "./o-state-db-async-lifecycle.js";
+  clearAurotroneDatabaseQuarantine,
+  readAurotroneDatabaseQuarantineFailure,
+} from "./aurotrone-quarantine-store.js";
+import { seedAurotroneDatabaseQuarantine } from "./aurotrone-quarantine-store.test-support.js";
+import { createAurotroneDatabaseMaintenanceScope } from "./aurotrone-state-db-async-lifecycle.js";
 import {
-  closeOStateDatabase,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "./o-state-db.js";
+  closeAurotroneStateDatabase,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "./aurotrone-state-db.js";
 import {
-  resolveOStateSqlitePath,
+  resolveAurotroneStateSqlitePath,
   resolveQuarantineStorePath,
-} from "./o-state-db.paths.js";
-import { captureOStateWorkerContext } from "./o-state-worker-context.js";
+} from "./aurotrone-state-db.paths.js";
+import { captureAurotroneStateWorkerContext } from "./aurotrone-state-worker-context.js";
 import { createUnsafeIndexDrift } from "./sqlite-index-drift.test-support.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
@@ -76,8 +76,8 @@ afterEach(async () => {
     }),
   );
   children.clear();
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
 });
 
 async function openChild(
@@ -87,8 +87,8 @@ async function openChild(
   fullIntegrity = false,
 ) {
   const script = sharedPath
-    ? "./o-agent-db-schema-contention.test-support.mjs"
-    : "./o-agent-db-held-child.test-support.ts";
+    ? "./aurotrone-agent-db-schema-contention.test-support.mjs"
+    : "./aurotrone-agent-db-held-child.test-support.ts";
   const child = fork(
     fileURLToPath(new URL(script, import.meta.url)),
     sharedPath
@@ -122,8 +122,8 @@ async function openChild(
 }
 
 function openOwner() {
-  const env = { AUROTRONE_STATE_DIR: tempDirs.make("o-integrity-lease-") };
-  const database = openOAgentDatabase({ agentId: "integrity-lease", env });
+  const env = { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-integrity-lease-") };
+  const database = openAurotroneAgentDatabase({ agentId: "integrity-lease", env });
   return { env, database };
 }
 
@@ -165,8 +165,8 @@ function expectPreservedRow(db: EngineConnection) {
 
 it("independent schema registration lets an agent writer commit shared state before admission", async () => {
   const owner = openOwner();
-  const shared = openOStateDatabase({ env: owner.env });
-  closeOAgentDatabaseByPath(owner.database.path);
+  const shared = openAurotroneStateDatabase({ env: owner.env });
+  closeAurotroneAgentDatabaseByPath(owner.database.path);
   using database = openNodeSqliteDatabase(owner.database.path);
   const child = await openChild(owner.database.path, owner.env, shared.path);
   const committed = once(child, "message");
@@ -181,7 +181,7 @@ it("independent schema registration lets an agent writer commit shared state bef
     return execute(sql);
   });
 
-  ensureOAgentDatabaseSchema(database, {
+  ensureAurotroneAgentDatabaseSchema(database, {
     agentId: "integrity-lease",
     path: owner.database.path,
     env: owner.env,
@@ -207,20 +207,20 @@ it("independent schema registration lets an agent writer commit shared state bef
 it("removes a refused worker claim while preserving the live borrower's validation", async () => {
   const { database, env } = openOwner();
   const params = { agentId: database.agentId, path: database.path, env };
-  const leaseId = claimOAgentDatabaseLease(params);
-  const receipt = readOAgentDatabaseWorkerLeaseReceiptFromClaim(leaseId, params);
+  const leaseId = claimAurotroneAgentDatabaseLease(params);
+  const receipt = readAurotroneAgentDatabaseWorkerLeaseReceiptFromClaim(leaseId, params);
   await cleanupRetiredAgentDatabaseLease({
-    context: captureOStateWorkerContext({ env }),
+    context: captureAurotroneStateWorkerContext({ env }),
     stopped: Promise.resolve(),
     assertOwned: () => {},
     readOpenRefused: () => true,
     lease: receipt,
   });
-  const shared = openOStateDatabase({ env });
+  const shared = openAurotroneStateDatabase({ env });
   expect(
     shared.db.prepare("SELECT lease_id FROM agent_database_leases WHERE lease_id = ?").get(leaseId),
   ).toBeUndefined();
-  closeOAgentDatabaseByPath(database.path);
+  closeAurotroneAgentDatabaseByPath(database.path);
 });
 
 it.each(["forced cleanup", "stale admission"])(
@@ -228,7 +228,7 @@ it.each(["forced cleanup", "stale admission"])(
   async (recovery) => {
     const owner = openOwner();
     const child = await openChild(owner.database.path, owner.env);
-    const state = openOStateDatabase({ env: owner.env });
+    const state = openAurotroneStateDatabase({ env: owner.env });
     const row = state.db
       .prepare("SELECT * FROM agent_database_leases WHERE owner_pid = ?")
       .get(child.pid!) as {
@@ -238,7 +238,7 @@ it.each(["forced cleanup", "stale admission"])(
       owner_pid: number;
       owner_start_time: number | null;
     };
-    const receipt: OAgentDatabaseWorkerLeaseReceipt = {
+    const receipt: AurotroneAgentDatabaseWorkerLeaseReceipt = {
       leaseId: row.lease_id,
       agentId: row.agent_id,
       path: row.path,
@@ -255,19 +255,19 @@ it.each(["forced cleanup", "stale admission"])(
     await exited;
     if (recovery === "forced cleanup") {
       await cleanupRetiredAgentDatabaseLease({
-        context: captureOStateWorkerContext({ env: owner.env }),
+        context: captureAurotroneStateWorkerContext({ env: owner.env }),
         stopped: exited.then(() => {}),
         assertOwned() {
           expect(child.signalCode).toBe("SIGKILL");
         },
         lease: receipt,
       });
-      closeOAgentDatabaseByPath(owner.database.path);
+      closeAurotroneAgentDatabaseByPath(owner.database.path);
     } else {
-      closeOAgentDatabaseByPath(owner.database.path);
+      closeAurotroneAgentDatabaseByPath(owner.database.path);
     }
     const diagnostics = observeIntegrity();
-    const reopened = openOAgentDatabase({ agentId: "integrity-lease", env: owner.env });
+    const reopened = openAurotroneAgentDatabase({ agentId: "integrity-lease", env: owner.env });
     expect(diagnostics()?.integrityGateOutcome).toBe(
       recovery === "forced cleanup" ? "pending" : "cached",
     );
@@ -284,25 +284,25 @@ it.each(["forced cleanup", "stale admission"])(
         .prepare("SELECT lease_id FROM agent_database_leases WHERE owner_pid = ?")
         .all(child.pid!),
     ).toEqual([]);
-    closeOAgentDatabaseByPath(owner.database.path);
+    closeAurotroneAgentDatabaseByPath(owner.database.path);
   },
 );
 
 it.runIf(process.platform === "linux")(
   "reuses a live peer process admission instead of rescanning the file",
   async () => {
-    const env = { AUROTRONE_STATE_DIR: tempDirs.make("o-integrity-lease-peer-") };
-    const pathname = resolveOAgentSqlitePath({ agentId: "integrity-lease", env });
+    const env = { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-integrity-lease-peer-") };
+    const pathname = resolveAurotroneAgentSqlitePath({ agentId: "integrity-lease", env });
     const child = await openReopenedPeer(pathname, env);
     const diagnostics = observeIntegrity();
 
-    const database = openOAgentDatabase({ agentId: "integrity-lease", env });
+    const database = openAurotroneAgentDatabase({ agentId: "integrity-lease", env });
 
     expect(diagnostics()).toMatchObject({ integrityGateOutcome: "cached" });
     expect(diagnostics()?.integrityGateMode).toBeUndefined();
     database.db.exec("INSERT INTO auth_profile_state VALUES ('peer-borrow', '{}', 1)");
     await closeChild(child);
-    closeOAgentDatabaseByPath(database.path);
+    closeAurotroneAgentDatabaseByPath(database.path);
   },
 );
 
@@ -312,10 +312,10 @@ it.each([
 ] as const)(
   "borrows a live peer admission only for the file opened after the claim (swapped: $swapped)",
   async ({ swapped, outcome }) => {
-    const env = { AUROTRONE_STATE_DIR: tempDirs.make("o-integrity-lease-race-") };
-    const pathname = resolveOAgentSqlitePath({ agentId: "integrity-lease", env });
+    const env = { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-integrity-lease-race-") };
+    const pathname = resolveAurotroneAgentSqlitePath({ agentId: "integrity-lease", env });
     const child = await openReopenedPeer(pathname, env);
-    openOStateDatabase({ env })
+    openAurotroneStateDatabase({ env })
       .db.prepare("UPDATE agent_database_leases SET provenance = ? WHERE owner_pid = ?")
       .run("process-v1:admitted", child.pid!);
     let opened = false;
@@ -329,31 +329,31 @@ it.each([
     });
     const diagnostics = observeIntegrity();
 
-    const database = openOAgentDatabase({ agentId: "integrity-lease", env });
+    const database = openAurotroneAgentDatabase({ agentId: "integrity-lease", env });
 
     expect(opened).toBe(true);
     expect(diagnostics()?.integrityGateOutcome).toBe(outcome);
     expect(diagnostics()?.integrityGateMode).toBe(swapped ? "deferred" : undefined);
     database.db.exec("INSERT INTO auth_profile_state VALUES ('race-writer', '{}', 1)");
     await closeChild(child);
-    closeOAgentDatabaseByPath(pathname);
+    closeAurotroneAgentDatabaseByPath(pathname);
   },
 );
 
 it("does not lend a live peer admission to a file replaced at the same path", async () => {
-  const env = { AUROTRONE_STATE_DIR: tempDirs.make("o-integrity-lease-replaced-") };
+  const env = { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-integrity-lease-replaced-") };
   const options = { agentId: "integrity-lease", env };
-  const pathname = openOAgentDatabase(options).path;
-  closeOAgentDatabaseByPath(pathname);
+  const pathname = openAurotroneAgentDatabase(options).path;
+  closeAurotroneAgentDatabaseByPath(pathname);
   const replacement = `${pathname}.replacement`;
   fs.copyFileSync(pathname, replacement);
   createUnsafeIndexDrift(replacement);
   const child = await openChild(pathname, env);
   fs.renameSync(replacement, pathname);
 
-  const maintenance = createODatabaseMaintenanceScope({ sqliteIntegrityCheck: "full" });
+  const maintenance = createAurotroneDatabaseMaintenanceScope({ sqliteIntegrityCheck: "full" });
   try {
-    expect(() => maintenance.run(() => openOAgentDatabase(options))).toThrow(
+    expect(() => maintenance.run(() => openAurotroneAgentDatabase(options))).toThrow(
       /integrity_check failed.*missing from index unsafe_index_records_value/iu,
     );
   } finally {
@@ -374,25 +374,25 @@ it("surfaces a failed checkpoint or native close", () => {
     error: checkpointFailure.message,
   });
   prepare.mockRestore();
-  closeOAgentDatabaseByPath(owner.database.path);
+  closeAurotroneAgentDatabaseByPath(owner.database.path);
 
-  closeOAgentDatabasesForTest();
-  const reopened = openOAgentDatabase({ agentId: "integrity-lease", env: owner.env });
+  closeAurotroneAgentDatabasesForTest();
+  const reopened = openAurotroneAgentDatabase({ agentId: "integrity-lease", env: owner.env });
   const failure = new Error("synthetic native close failed");
   vi.spyOn(reopened.db, "close").mockImplementationOnce(() => {
     throw failure;
   });
-  expect(() => closeOAgentDatabaseByPath(reopened.path)).toThrow(failure);
-  closeOAgentDatabaseByPath(reopened.path);
+  expect(() => closeAurotroneAgentDatabaseByPath(reopened.path)).toThrow(failure);
+  closeAurotroneAgentDatabaseByPath(reopened.path);
 });
 
 it.each(["idle-peer", "settled", "pinned", "checkpoint-error"] as const)(
   "leaves an empty WAL after the final native close unless a reader pins it (%s)",
   (outcome) => {
     const owner = openOwner();
-    closeOAgentDatabaseByPath(owner.database.path);
+    closeAurotroneAgentDatabaseByPath(owner.database.path);
     const db = openNodeSqliteDatabase(owner.database.path);
-    registerOAgentDatabaseIdentity(db);
+    registerAurotroneAgentDatabaseIdentity(db);
     const database = {
       ...owner.database,
       db,
@@ -402,7 +402,7 @@ it.each(["idle-peer", "settled", "pinned", "checkpoint-error"] as const)(
         autoCheckpointPages: 0,
       }),
     };
-    const leaseId = claimOAgentDatabaseLease({
+    const leaseId = claimAurotroneAgentDatabaseLease({
       agentId: database.agentId,
       path: database.path,
       env: owner.env,
@@ -461,12 +461,12 @@ it.each(["idle-peer", "settled", "pinned", "checkpoint-error"] as const)(
 
 it("preserves dirty proof without quarantine SQL when a healthy peer closes before checkpoint", () => {
   const owner = openOwner();
-  const peerLease = claimOAgentDatabaseLease({
+  const peerLease = claimAurotroneAgentDatabaseLease({
     agentId: "integrity-lease",
     path: owner.database.path,
     env: owner.env,
   });
-  const shared = openOStateDatabase({ env: owner.env });
+  const shared = openAurotroneStateDatabase({ env: owner.env });
   const leaseSql = trackSqliteStatementExecutions(
     sqlPublicationAnchor(shared.db),
     ["lease"],
@@ -483,13 +483,13 @@ it("preserves dirty proof without quarantine SQL when a healthy peer closes befo
     }
   });
   try {
-    releaseOAgentDatabaseLease(peerLease, { env: owner.env }, "uncheckpointed");
+    releaseAurotroneAgentDatabaseLease(peerLease, { env: owner.env }, "uncheckpointed");
     expect(quarantineSql).toEqual([]);
   } finally {
     leaseSql.restore();
     observer.restore();
   }
-  closeOAgentDatabaseByPath(owner.database.path);
+  closeAurotroneAgentDatabaseByPath(owner.database.path);
   expect(leaseSql.counts.lease).toBe(1);
 });
 
@@ -498,28 +498,28 @@ it.each(["closing", "unregistering", "reopening shared state before closing"])(
   (operation) => {
     const env = { AUROTRONE_STATE_DIR: tempDirs.make("agent-lease-lost-state-") };
     const pathname = path.join(tempDirs.make("agent-lease-external-"), "retained.sqlite");
-    const database = openOAgentDatabase({ agentId: "retained", path: pathname, env });
+    const database = openAurotroneAgentDatabase({ agentId: "retained", path: pathname, env });
     database.db.exec("INSERT INTO auth_profile_state VALUES ('preserved', '{\"ok\":true}', 1)");
-    const shared = openOStateDatabase({ env });
-    const registeredAgentDatabases = listORegisteredAgentDatabases({ env });
+    const shared = openAurotroneStateDatabase({ env });
+    const registeredAgentDatabases = listAurotroneRegisteredAgentDatabases({ env });
     if (operation === "unregistering") {
-      closeOAgentDatabaseByPath(pathname);
+      closeAurotroneAgentDatabaseByPath(pathname);
     }
 
-    closeOStateDatabase();
+    closeAurotroneStateDatabase();
     expect(shared.db.isOpen).toBe(false);
     for (const file of resolveSqliteDatabaseFilePaths(shared.path)) {
       fs.rmSync(file, { force: true });
     }
 
     if (operation === "reopening shared state before closing") {
-      const reopened = openOStateDatabase({ env });
+      const reopened = openAurotroneStateDatabase({ env });
       expectUnknownDeletionHistory(reopened.db);
     }
     expect(() =>
       operation === "unregistering"
-        ? unregisterOAgentDatabase({ agentId: "retained", path: pathname, env })
-        : closeOAgentDatabaseByPath(pathname),
+        ? unregisterAurotroneAgentDatabase({ agentId: "retained", path: pathname, env })
+        : closeAurotroneAgentDatabaseByPath(pathname),
     ).not.toThrow();
     expect(database.db.isOpen).toBe(false);
     {
@@ -542,7 +542,7 @@ it.each(["closing", "unregistering", "reopening shared state before closing"])(
     ]);
     expect(discovery.warnings.join("\n")).toContain(`Held agent retained database ${pathname}`);
     expect(discovery.warnings.join("\n")).toContain("aurotrone doctor --fix");
-    const reopened = openOAgentDatabase({ agentId: "retained", path: pathname, env });
+    const reopened = openAurotroneAgentDatabase({ agentId: "retained", path: pathname, env });
     expectPreservedRow(reopened.db);
   },
 );
@@ -551,12 +551,12 @@ it("retains the selected sibling inventory when failed-open cleanup must recreat
   const siblingDir = tempDirs.make("agent-cleanup-sibling-");
   const siblingPath = createLegacyDatabaseFixture({
     agentId: "sibling",
-    path: path.join(siblingDir, "o-agent.sqlite"),
+    path: path.join(siblingDir, "aurotrone-agent.sqlite"),
     env: { AUROTRONE_STATE_DIR: tempDirs.make("agent-cleanup-seed-") },
     eventsBySession: {},
     schemaVersion: 19,
   });
-  closeOStateDatabase();
+  closeAurotroneStateDatabase();
   const env = {
     AUROTRONE_STATE_DIR: tempDirs.make("agent-cleanup-owner-"),
     AUROTRONE_CONFIG_PATH: path.join(tempDirs.make("agent-cleanup-config-"), "selected.json"),
@@ -567,7 +567,7 @@ it("retains the selected sibling inventory when failed-open cleanup must recreat
     JSON.stringify({ agents: { entries: { sibling: { agentDir: "${SIBLING_STORE}" } } } }),
   );
   const pathname = path.join(tempDirs.make("agent-cleanup-new-"), "new.sqlite");
-  const sharedPath = resolveOStateSqlitePath(env);
+  const sharedPath = resolveAurotroneStateSqlitePath(env);
   const before = fs.readFileSync(siblingPath);
   const failure = new Error("synthetic agent open failed after shared state loss");
   const nativeOpen = nodeSqlite.openNodeSqliteDatabase;
@@ -575,7 +575,7 @@ it("retains the selected sibling inventory when failed-open cleanup must recreat
     .spyOn(nodeSqlite, "openNodeSqliteDatabase")
     .mockImplementation((file, options) => {
       if (file === pathname) {
-        closeOStateDatabase();
+        closeAurotroneStateDatabase();
         for (const part of resolveSqliteDatabaseFilePaths(sharedPath)) {
           fs.rmSync(part, { force: true });
         }
@@ -584,7 +584,7 @@ it("retains the selected sibling inventory when failed-open cleanup must recreat
       return nativeOpen(file, options);
     });
   try {
-    expect(() => openOAgentDatabase({ agentId: "new", path: pathname, env })).toThrow(
+    expect(() => openAurotroneAgentDatabase({ agentId: "new", path: pathname, env })).toThrow(
       failure,
     );
   } finally {
@@ -605,9 +605,9 @@ it.each(["", "-wal", "-shm", "-journal"])(
     fs.mkdirSync(path.dirname(quarantinePath));
     fs.writeFileSync(quarantinePath + suffix, "");
     for (let attempt = 0; attempt < 2; attempt++) {
-      const reopened = openOStateDatabase({ env });
+      const reopened = openAurotroneStateDatabase({ env });
       expectUnknownDeletionHistory(reopened.db);
-      closeOStateDatabase();
+      closeAurotroneStateDatabase();
     }
   },
 );
@@ -617,40 +617,40 @@ it.each(["quarantine", "schema-version latch"] as const)(
   (condition) => {
     const owner = openOwner();
     const options = { agentId: "integrity-lease", env: owner.env };
-    closeOAgentDatabaseByPath(owner.database.path);
-    closeOStateDatabase();
+    closeAurotroneAgentDatabaseByPath(owner.database.path);
+    closeAurotroneStateDatabase();
     if (condition === "quarantine") {
-      seedODatabaseQuarantine({
+      seedAurotroneDatabaseQuarantine({
         kind: "agent",
         path: owner.database.path,
         reason: "synthetic readonly quarantine",
         env: owner.env,
       });
     }
-    closeOAgentDatabasesForTest();
+    closeAurotroneAgentDatabasesForTest();
     const latchError = new Error("synthetic schema-version latch");
     latchError.name = "SqliteSchemaVersionError";
     if (condition === "schema-version latch") {
-      recordOAgentDatabaseOpenFailure(owner.database.path, latchError);
+      recordAurotroneAgentDatabaseOpenFailure(owner.database.path, latchError);
       expect(
-        readODatabaseQuarantineFailure("agent", owner.database.path, { env: owner.env }),
+        readAurotroneDatabaseQuarantineFailure("agent", owner.database.path, { env: owner.env }),
       ).toBeUndefined();
-      expect(() => openOAgentDatabaseReadOnly(options)).toThrow(latchError);
-      expect(clearOAgentDatabaseOpenFailure(owner.database.path, { env: owner.env })).toBe(
+      expect(() => openAurotroneAgentDatabaseReadOnly(options)).toThrow(latchError);
+      expect(clearAurotroneAgentDatabaseOpenFailure(owner.database.path, { env: owner.env })).toBe(
         true,
       );
     } else if (condition === "quarantine") {
       expect(
-        readODatabaseQuarantineFailure("agent", owner.database.path, { env: owner.env }),
+        readAurotroneDatabaseQuarantineFailure("agent", owner.database.path, { env: owner.env }),
       ).toBeDefined();
 
-      expect(() => openOAgentDatabaseReadOnly(options)).toThrow(
+      expect(() => openAurotroneAgentDatabaseReadOnly(options)).toThrow(
         expect.objectContaining({ name: "SqliteIntegrityError" }),
       );
 
-      expect(clearODatabaseQuarantine(owner.database.path, { env: owner.env })).toBe(true);
+      expect(clearAurotroneDatabaseQuarantine(owner.database.path, { env: owner.env })).toBe(true);
     }
-    const repaired = openOAgentDatabaseReadOnly(options);
+    const repaired = openAurotroneAgentDatabaseReadOnly(options);
     expect(repaired.found).toBe(true);
     if (repaired.found) {
       repaired.database.close();

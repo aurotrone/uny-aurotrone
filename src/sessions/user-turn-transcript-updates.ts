@@ -32,7 +32,7 @@ export async function confirmPersistedSteerTargetRunId(
     if (!isUserMessage(message)) {
       return undefined;
     }
-    const existing = message["__o"];
+    const existing = message["__aurotrone"];
     let changed = normalizePersistedSteerTargetRunId(existing?.steerTargetRunId) !== targetRunId;
     for (const [key, value] of Object.entries(nativeInputIdentity ?? {})) {
       if (existing?.[key] === value) {
@@ -48,7 +48,7 @@ export async function confirmPersistedSteerTargetRunId(
     return changed
       ? {
           ...message,
-          __o: { ...existing, steerTargetRunId: targetRunId, ...nativeInputIdentity },
+          __aurotrone: { ...existing, steerTargetRunId: targetRunId, ...nativeInputIdentity },
         }
       : undefined;
   });
@@ -71,7 +71,7 @@ async function annotateAudioApiKeyFailures(
   failures: readonly AudioApiKeyFailure[],
 ) {
   const rewritten = await rewritePreparedTranscriptMessageAtAnchor(admission, (message) => {
-    if (!isUserMessage(message) || message["__o"]?.audioApiKeyRequired) {
+    if (!isUserMessage(message) || message["__aurotrone"]?.audioApiKeyRequired) {
       return undefined;
     }
     const media = readPersistedMediaFacts(message);
@@ -83,7 +83,7 @@ async function annotateAudioApiKeyFailures(
     return failure
       ? {
           ...message,
-          __o: { ...message["__o"], audioApiKeyRequired: failure.provider },
+          __aurotrone: { ...message["__aurotrone"], audioApiKeyRequired: failure.provider },
         }
       : undefined;
   });

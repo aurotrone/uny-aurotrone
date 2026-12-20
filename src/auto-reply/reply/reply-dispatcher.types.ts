@@ -4,7 +4,7 @@ import type {
 } from "../../channels/progress-continuation.js";
 import type { TypingCallbacks } from "../../channels/typing.js";
 import type { HumanDelayConfig } from "../../config/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { OutboundPayloadPlan } from "../../infra/outbound/reply-payload-parts.js";
 import type { SilentReplyConversationType } from "../../shared/silent-reply-policy.js";
 import type { ReplyPayload } from "../types.js";
@@ -83,7 +83,7 @@ export type ReplyDispatcherOptions = {
   deliverPrepared?: (plan: OutboundPayloadPlan, info: ReplyDispatchRuntimeInfo) => Promise<unknown>;
   pendingFinalDeliveryAdmission?: "deliver";
   silentReplyContext?: {
-    cfg?: OConfig;
+    cfg?: AurotroneConfig;
     sessionKey?: string;
     surface?: string;
     conversationType?: SilentReplyConversationType;

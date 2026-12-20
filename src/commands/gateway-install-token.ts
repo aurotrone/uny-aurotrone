@@ -2,7 +2,7 @@ import { normalizeOptionalString } from "@aurotrone/normalization-core/string-co
 import { formatCliCommand } from "../cli/command-format.js";
 import type { ReadConfigFileSnapshotForWriteResult } from "../config/io.js";
 import { replaceConfigFile } from "../config/mutate.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { resolveSecretInputRef } from "../config/types.secrets.js";
 import {
   assertGatewayServiceUpdateCurrent,
@@ -19,7 +19,7 @@ import {
 import { randomToken } from "./random-token.js";
 
 type GatewayInstallTokenOptions = {
-  config: OConfig;
+  config: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   explicitToken?: string;
   generateIfMissing?: ReadConfigFileSnapshotForWriteResult;

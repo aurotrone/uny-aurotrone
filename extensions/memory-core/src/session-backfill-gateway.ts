@@ -1,19 +1,19 @@
-import { readPositiveIntegerParam, readStringParam } from "o/plugin-sdk/channel-actions";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import { readPositiveIntegerParam, readStringParam } from "aurotrone/plugin-sdk/channel-actions";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   ErrorCodes,
   errorShape,
   runWithLocalStateMutationOwner,
   type GatewayRequestHandlerOptions,
-} from "o/plugin-sdk/gateway-runtime";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
+} from "aurotrone/plugin-sdk/gateway-runtime";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
 import {
   listAgentIds,
   resolveDefaultAgentId,
-} from "o/plugin-sdk/memory-core-host-runtime-core";
-import { resolvePluginConfigObject } from "o/plugin-sdk/plugin-config-runtime";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
-import { normalizeAgentId } from "o/plugin-sdk/routing";
+} from "aurotrone/plugin-sdk/memory-core-host-runtime-core";
+import { resolvePluginConfigObject } from "aurotrone/plugin-sdk/plugin-config-runtime";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import { normalizeAgentId } from "aurotrone/plugin-sdk/routing";
 import { sessionBackfillCliJson, type SessionBackfillResult } from "./session-backfill-contract.js";
 import { normalizeSessionBackfillSelection } from "./session-backfill-selection.js";
 
@@ -94,8 +94,8 @@ function readGatewayParams(
   return { agentId, ...selection, ownerId, cliResult, drain };
 }
 
-function resolveExecutionContext(api: OPluginApi, agentId: string) {
-  const config = api.runtime.config.current() as OConfig;
+function resolveExecutionContext(api: AurotronePluginApi, agentId: string) {
+  const config = api.runtime.config.current() as AurotroneConfig;
   const configuredAgentIds = listAgentIds(config);
   if (!configuredAgentIds.includes(agentId)) {
     throw new InvalidSessionBackfillRequestError(`Unknown agent id "${agentId}".`);
@@ -146,7 +146,7 @@ function respondInvalid(respond: GatewayRequestHandlerOptions["respond"], error:
   respond(false, undefined, errorShape(ErrorCodes.INVALID_REQUEST, message));
 }
 
-export function registerSessionBackfillGatewayMethods(api: OPluginApi): void {
+export function registerSessionBackfillGatewayMethods(api: AurotronePluginApi): void {
   for (const operation of ["preview", "apply", "rollback"] as const) {
     const apply = operation === "apply";
     const rollback = operation === "rollback";

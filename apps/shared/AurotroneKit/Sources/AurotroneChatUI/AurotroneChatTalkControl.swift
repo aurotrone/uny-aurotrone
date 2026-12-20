@@ -1,4 +1,4 @@
-public struct OChatAudioInputDevice: Equatable, Identifiable, Sendable {
+public struct AurotroneChatAudioInputDevice: Equatable, Identifiable, Sendable {
     public var id: String
     public var name: String
 
@@ -8,13 +8,13 @@ public struct OChatAudioInputDevice: Equatable, Identifiable, Sendable {
     }
 }
 
-public enum OCameraFacingSelection: String, Equatable, Sendable {
+public enum AurotroneCameraFacingSelection: String, Equatable, Sendable {
     case back
     case front
 }
 
 /// Where a live voice conversation is. The app's Talk owner decides it; the composer only shows it.
-public enum OChatTalkPhase: Equatable, Sendable {
+public enum AurotroneChatTalkPhase: Equatable, Sendable {
     /// Talk is on but not listening yet: permissions, setup, reconnecting.
     case connecting
     /// The microphone is open. Mute is a separate fact on the control.
@@ -22,11 +22,11 @@ public enum OChatTalkPhase: Equatable, Sendable {
     /// The person's words went out; the microphone stays closed until the reply is spoken.
     case thinking
     case speaking
-    case issue(OChatTalkIssue)
+    case issue(AurotroneChatTalkIssue)
 }
 
 /// Why Talk is on but cannot carry the conversation right now.
-public enum OChatTalkIssue: Equatable, Sendable {
+public enum AurotroneChatTalkIssue: Equatable, Sendable {
     case microphoneAccess
     case speechRecognitionAccess
     case offline
@@ -37,24 +37,24 @@ public enum OChatTalkIssue: Equatable, Sendable {
     case speechFailed
 }
 
-public struct OChatTalkControl {
+public struct AurotroneChatTalkControl {
     public var isEnabled: Bool
     public var isListening: Bool
     public var isSpeaking: Bool
     public var isGatewayConnected: Bool
     public var statusText: String
     /// Nil where the host only reports listening and speaking (macOS); the composer derives the rest.
-    public var phase: OChatTalkPhase?
+    public var phase: AurotroneChatTalkPhase?
     public var providerLabel: String
     public var level: Double
     public var isMicrophoneMuted: Bool
     public var toggleMicrophone: (@MainActor () -> Void)?
     public var partialTranscript: String
     public var recentTranscript: [String]
-    public var inputDevices: [OChatAudioInputDevice]
+    public var inputDevices: [AurotroneChatAudioInputDevice]
     public var selectedInputDeviceID: String?
     public var selectInputDevice: (@MainActor (_ deviceID: String?) -> Void)?
-    public var cameraFacing: OCameraFacingSelection?
+    public var cameraFacing: AurotroneCameraFacingSelection?
     public var flipCamera: (@MainActor () -> Void)?
     /// Opens the app's page in Settings, offered when an access issue stops Talk.
     public var openSettings: (@MainActor () -> Void)?
@@ -69,7 +69,7 @@ public struct OChatTalkControl {
         isSpeaking: Bool,
         isGatewayConnected: Bool,
         statusText: String,
-        phase: OChatTalkPhase? = nil,
+        phase: AurotroneChatTalkPhase? = nil,
         providerLabel: String,
         level: Double = 0,
         levelProvider: (@MainActor () -> Double)? = nil,
@@ -77,10 +77,10 @@ public struct OChatTalkControl {
         toggleMicrophone: (@MainActor () -> Void)? = nil,
         partialTranscript: String = "",
         recentTranscript: [String] = [],
-        inputDevices: [OChatAudioInputDevice] = [],
+        inputDevices: [AurotroneChatAudioInputDevice] = [],
         selectedInputDeviceID: String? = nil,
         selectInputDevice: (@MainActor (_ deviceID: String?) -> Void)? = nil,
-        cameraFacing: OCameraFacingSelection? = nil,
+        cameraFacing: AurotroneCameraFacingSelection? = nil,
         flipCamera: (@MainActor () -> Void)? = nil,
         openSettings: (@MainActor () -> Void)? = nil,
         toggle: @escaping @MainActor (_ sessionKey: String) -> Void)
@@ -112,7 +112,7 @@ public struct OChatTalkControl {
         self.levelProvider?() ?? self.level
     }
 
-    var resolvedPhase: OChatTalkPhase {
+    var resolvedPhase: AurotroneChatTalkPhase {
         if let phase { return phase }
         if self.isListening { return .listening }
         return self.isSpeaking ? .speaking : .thinking

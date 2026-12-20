@@ -32,7 +32,7 @@ describe("offline installed runtime artifacts", () => {
       type: "module",
       aurotrone: { extensions: ["./index.mjs"] },
     });
-    await write(root, "extensions/fixture/o.plugin.json", {
+    await write(root, "extensions/fixture/aurotrone.plugin.json", {
       id: "fixture",
       configSchema: { type: "object", properties: {} },
     });
@@ -106,7 +106,7 @@ describe("offline installed runtime artifacts", () => {
       ...installed.options,
       outputDirectory: installed.outputDirectory,
     });
-    expect(artifacts.schema).toBe("o.worker-runtime-artifacts.v1");
+    expect(artifacts.schema).toBe("aurotrone.worker-runtime-artifacts.v1");
     expect(artifacts.platform).toBe(process.platform);
     expect(artifacts.arch).toBe(process.arch);
     expect(artifacts.nodeBootstrap.buildId).toBe(buildId);
@@ -117,7 +117,7 @@ describe("offline installed runtime artifacts", () => {
       createHash("sha256").update(inventory).digest("hex"),
     );
     const executed = await promisify(execFile)(process.execPath, [
-      path.join(unpacked, "o.mjs"),
+      path.join(unpacked, "aurotrone.mjs"),
     ]);
     expect(executed.stdout.trim()).toBe("local-ai:cloud-ready");
     expect(artifacts.nodeBootstrap.enabledPluginIds).toEqual(["remote-runtime"]);
@@ -125,7 +125,7 @@ describe("offline installed runtime artifacts", () => {
       const bytes = await fs.readFile(archive.tarballPath);
       expect(archive.tarballBytes).toBe(bytes.length);
       expect(archive.tarballSha256).toBe(createHash("sha256").update(bytes).digest("hex"));
-      expect(archive.oVersion).toBe(VERSION);
+      expect(archive.aurotroneVersion).toBe(VERSION);
       expect(path.relative(installed.outputDirectory, archive.tarballPath)).not.toMatch(/^\.\./u);
     }
     expect(workerBundleArchiveRelativePath(artifacts.workerBundle.tarballSha256)).toBe(

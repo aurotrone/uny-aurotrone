@@ -7,19 +7,19 @@ import {
   removeSessionMember,
 } from "../../config/sessions/session-sharing-store.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { publishSessionCostUsageUpdated } from "../../infra/session-cost-usage-events.js";
 import { compactUsageOverviewFamilies } from "../../infra/session-cost-usage-overview-load.js";
 import type { SessionsUsageResult } from "../../shared/usage-types.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import {
-  resolveIncognitoOAgentSqlitePath,
-  resolveOAgentSqlitePath,
-} from "../../state/o-agent-db.paths.js";
+  resolveIncognitoAurotroneAgentSqlitePath,
+  resolveAurotroneAgentSqlitePath,
+} from "../../state/aurotrone-agent-db.paths.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { linkEmail, setDisplayName } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { normalizeSessionDeliveryState } from "../../utils/delivery-context.shared.js";
 import { bindSessionRowProjection } from "../session-row-projection-access.js";
 import { createSessionRowProjection } from "../session-row-projection.js";
@@ -72,7 +72,7 @@ function freshSummaries(sessions: unknown[], tokens = 10) {
 
 async function runSessionsUsage(
   params: Record<string, unknown>,
-  runtimeConfig: OConfig = config,
+  runtimeConfig: AurotroneConfig = config,
   client?: GatewayClient,
   method: "sessions.usage" | "usage.cost" = "sessions.usage",
   rows: UsageSessionStoreFixture & { storePath?: string; agentId?: string } = { store: {} },
@@ -123,7 +123,7 @@ describe("sessions.usage result cache and owner attribution", () => {
   it.each(["detail", "overview"] as const)(
     "%s usage follows invited membership and drops a revoked source",
     async (projectionKind) => {
-      await withOTestState(
+      await withAurotroneTestState(
         { label: "usage-invited", prepareProfileCatalog: true },
         async (state) => {
           const owner = ensureProfileForEmail("usage-owner@invited.test");
@@ -132,7 +132,7 @@ describe("sessions.usage result cache and owner attribution", () => {
           using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
           const runtimeConfig = usageRoleConfig(config, "invited");
           await state.writeConfig(runtimeConfig);
-          const storePath = resolveOAgentSqlitePath({ agentId: "main", env: state.env });
+          const storePath = resolveAurotroneAgentSqlitePath({ agentId: "main", env: state.env });
           const sessionIds = ["invited-shared", "invited-unshared"];
           const keys = sessionIds.map((id) => "agent:main:dashboard:" + id);
           for (const [index, sessionKey] of keys.entries()) {
@@ -148,7 +148,7 @@ describe("sessions.usage result cache and owner attribution", () => {
               mtime: 1_000 - index,
             })),
           );
-          const { db } = openOAgentDatabase({ agentId: "main", env: state.env });
+          const { db } = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
           for (const [index, sessionId] of sessionIds.entries()) {
             db.prepare(
               "INSERT INTO session_windows (session_id, session_key, created_at, updated_at, transcript_updated_at) VALUES (?, ?, 1, 2000, 2000) ON CONFLICT (session_id) DO UPDATE SET transcript_updated_at = excluded.transcript_updated_at",
@@ -228,7 +228,7 @@ describe("sessions.usage result cache and owner attribution", () => {
   it.each(["system", "none", "invited"] as const)(
     "keeps mixed durable and process-local usage within %s authority",
     async (cap) => {
-      await withOTestState(
+      await withAurotroneTestState(
         { label: "usage-incognito", prepareProfileCatalog: true },
         async (state) => {
           const viewer = ensureProfileForEmail("usage-viewer@example.test");
@@ -237,7 +237,7 @@ describe("sessions.usage result cache and owner attribution", () => {
           await state.writeConfig(runtimeConfig);
           const key = "agent:main:dashboard:incognito-usage";
           const sessionId = "private-usage";
-          const storePath = resolveIncognitoOAgentSqlitePath({
+          const storePath = resolveIncognitoAurotroneAgentSqlitePath({
             agentId: "main",
             env: state.env,
           });
@@ -246,7 +246,7 @@ describe("sessions.usage result cache and owner attribution", () => {
             ownedRow(sessionId, 1_000, viewer.id, { incognito: true, label: "Private usage" }),
           );
           const durableKey = "agent:main:durable-usage";
-          const durablePath = resolveOAgentSqlitePath({ agentId: "main", env: state.env });
+          const durablePath = resolveAurotroneAgentSqlitePath({ agentId: "main", env: state.env });
           await replaceSessionEntry(
             { agentId: "main", env: state.env, sessionKey: durableKey, storePath: durablePath },
             ownedRow("durable-usage", 999, viewer.id),
@@ -392,7 +392,7 @@ describe("sessions.usage result cache and owner attribution", () => {
 function fixture(entries: SessionEntry[], tokens: Record<string, number>) {
   const rows = Object.fromEntries(entries.map((entry) => [`agent:main:${entry.sessionId}`, entry]));
   const storePathForAgent = createUsageStorePaths();
-  const creatorConfig: OConfig = { agents: { entries: { main: {} } } };
+  const creatorConfig: AurotroneConfig = { agents: { entries: { main: {} } } };
   mocks.discoverAllSessions.mockResolvedValue(
     Object.keys(tokens).map((sessionId, index) => ({
       sessionId,
@@ -464,7 +464,7 @@ describe("usage creator attribution", () => {
   beforeEach(() => vi.clearAllMocks());
 
   it("canonicalizes profile merges without conflating channel senders or mutable owners", async () => {
-    await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       const ada = ensureProfileForEmail("ada@example.test");
       const former = ensureProfileForEmail("former@example.test");
       using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
@@ -505,7 +505,7 @@ describe("usage creator attribution", () => {
   });
 
   it("never exposes hidden creators or counts their spend through the selector", async () => {
-    await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       const ada = ensureProfileForEmail("ada@example.test");
       const bob = ensureProfileForEmail("bob@example.test");
       using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };

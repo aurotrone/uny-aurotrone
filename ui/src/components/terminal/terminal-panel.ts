@@ -48,7 +48,7 @@ export type TerminalPanelMethods = Pick<
   | "closeHostedTab"
   | "handleToggleRequest"
 >;
-export type OTerminalPanel = HTMLElement &
+export type AurotroneTerminalPanel = HTMLElement &
   TerminalInputs &
   TerminalPanelMethods &
   Pick<
@@ -574,6 +574,6 @@ export function createTerminalPanel(
 
 declare global {
   interface HTMLElementTagNameMap {
-    "o-terminal-panel": OTerminalPanel;
+    "aurotrone-terminal-panel": AurotroneTerminalPanel;
   }
 }

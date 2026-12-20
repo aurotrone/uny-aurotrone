@@ -16,14 +16,14 @@ import {
   isSessionTranscriptLeafControl,
 } from "../config/sessions/transcript-tree.js";
 import { MIN_READABLE_SESSION_VERSION } from "../config/sessions/version.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { executeSqliteQueryTakeFirstSync } from "../infra/kysely-sync.js";
 import { backupDoctorSqliteRepair } from "../infra/sqlite-index-recovery.js";
 import { parseAgentSessionKey } from "../routing/session-key.js";
 import {
-  runOAgentWriteTransaction,
-  type OAgentDatabase,
-} from "../state/o-agent-db.js";
+  runAurotroneAgentWriteTransaction,
+  type AurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
 import type { DoctorMaintenancePending } from "./doctor-maintenance-pending.js";
 import type { ReadOnlySqliteTranscriptReader } from "./doctor-session-sqlite-transcript-readers.js";
 import {
@@ -78,7 +78,7 @@ function createCanonicalHeaderlessEventParser(sessionId: string) {
 }
 
 function readHeaderRepairContext(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   sessionId: string,
 ): HeaderRepairContext | undefined {
   const db = getSessionKysely(database.db);
@@ -118,7 +118,7 @@ function readHeaderRepairContext(
 }
 
 type SessionTranscriptHeaderParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   shouldRepair: boolean;
   integrityCheck?: "quick" | "full";
@@ -227,7 +227,7 @@ export async function noteSessionTranscriptHeaderHealth(
           preserved.add(sqlitePath);
           note(`- Saved pre-repair SQLite backup: ${backup}`, NOTE_TITLE);
         }
-        runOAgentWriteTransaction(
+        runAurotroneAgentWriteTransaction(
           (database) => {
             const current = readTranscriptStorageRowsDigest(database, sessionId);
             if (

@@ -3,7 +3,7 @@ import { floorPositiveFiniteNumber } from "@aurotrone/normalization-core/number-
 import { readSessionEntryReadOnlyInWorker } from "../../config/sessions/session-entry-read-runtime.js";
 import { composeSessionSourceAssertion } from "../../config/sessions/session-source-authority.js";
 import { resolveFreshSessionTotalTokens, type SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { buildGenericCliContextEngineHostSupport } from "../../context-engine/host-compat.js";
 import { ensureContextEnginesInitialized } from "../../context-engine/init.js";
 import { resolveContextEngine } from "../../context-engine/registry.js";
@@ -50,7 +50,7 @@ import { recordCliCompactionInStore } from "./session-store.js";
 
 type CliCompactionContext = {
   sessionAgentId: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionKey: string;
   workspaceDir: string;
   cwd?: string;

@@ -26,7 +26,7 @@ import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 
 const NOW = Date.parse("2026-08-28T12:00:00Z");
 const EXPIRES_AT = "2026-09-04T12:00:00Z";
-const REPOSITORY = "o/o";
+const REPOSITORY = "aurotrone/aurotrone";
 const CONTRACT_SCRIPT = resolve("scripts/full-release-candidate-contract.mjs");
 const SCRIPT = resolve("scripts/full-release-candidate-reuse.mjs");
 const WORKFLOW_PATH = ".github/workflows/full-release-validation.yml";
@@ -382,7 +382,7 @@ describe("full release candidate discovery CLI", () => {
       rawInputPath,
       JSON.stringify(
         fullReleaseCandidateRequestInput({
-          upgradeSurvivorBaselines: "o@latest",
+          upgradeSurvivorBaselines: "aurotrone@latest",
           upgradeSurvivorScenarios: "base",
         }),
       ),
@@ -402,7 +402,7 @@ describe("full release candidate discovery CLI", () => {
       upgradeSurvivorBaselines: string[];
       upgradeSurvivorScenarios: string[];
     };
-    expect(request.upgradeSurvivorBaselines).toEqual(["o@latest"]);
+    expect(request.upgradeSurvivorBaselines).toEqual(["aurotrone@latest"]);
     expect(request.upgradeSurvivorScenarios).toEqual(["base"]);
     cli.respond({ [cli.inventory(contract.requestSha256)]: { artifacts: [] } });
     const result = cli.run({}, ["--expected-request-sha256", contract.requestSha256]);

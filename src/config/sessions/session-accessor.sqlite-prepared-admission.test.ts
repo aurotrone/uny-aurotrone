@@ -9,18 +9,18 @@ import { createDeferred } from "../../../test/helpers/promise.js";
 import { readSessionArchiveText } from "../../../test/helpers/session-archive.js";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { runInDetachedAsyncContext } from "../../shared/detached-async-context.js";
-import { closeCachedOAgentDatabase } from "../../state/o-agent-db-lifecycle.js";
+import { closeCachedAurotroneAgentDatabase } from "../../state/aurotrone-agent-db-lifecycle.js";
 import {
-  closeOAgentDatabaseByPathAsync as closeDatabase,
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  getOAgentDatabaseIfOpen as cachedDatabase,
-  openOAgentDatabase as openDatabase,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabaseByPathAsync as closeDatabase,
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  getAurotroneAgentDatabaseIfOpen as cachedDatabase,
+  openAurotroneAgentDatabase as openDatabase,
+} from "../../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../../state/aurotrone-state-db.js";
 import { setRuntimeConfigSnapshot } from "../config.js";
 import {
   loadSessionEntryReadOnly as readEntry,
@@ -134,10 +134,10 @@ const { releases, own, releaseAndSettle, invalidateAdmission, makeRoot, cleanup 
 
 afterEach(async () => {
   await releaseAndSettle();
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
   hooks.fork = undefined;
   hooks.afterMaterialize = undefined;
   hooks.integrityChecks = undefined;
@@ -223,7 +223,7 @@ async function closeWorkerForIntegrityAdmission(f: Fixture) {
 function evictCachedHandle(f: Fixture) {
   const database = cachedDatabase(f.options);
   assert(database, "Fixture lost its cached handle before eviction");
-  closeCachedOAgentDatabase(database);
+  closeCachedAurotroneAgentDatabase(database);
   expect(database.db.isOpen).toBe(false);
 }
 

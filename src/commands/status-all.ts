@@ -719,8 +719,8 @@ export async function statusAllCommand(
 
     lines.push("");
     lines.push(muted("Pasteable debug report. Auth tokens redacted."));
-    lines.push("Troubleshooting: https://docs.o.ai/help/troubleshooting");
-    lines.push("Support: https://community.o.ai/");
+    lines.push("Troubleshooting: https://docs.aurotrone.ai/help/troubleshooting");
+    lines.push("Support: https://community.aurotrone.ai/");
     lines.push("");
 
     if (usage) {

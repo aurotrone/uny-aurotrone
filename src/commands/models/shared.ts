@@ -15,7 +15,7 @@ import {
 import { formatCliCommand } from "../../cli/command-format.js";
 import { throwExpectedCliError } from "../../cli/expected-cli-error.js";
 import {
-  type OConfig,
+  type AurotroneConfig,
   type ConfigFileSnapshot,
   readConfigFileSnapshot,
   transformConfigFile,
@@ -64,7 +64,7 @@ export async function loadValidConfigSnapshotOrThrow(): Promise<ConfigFileSnapsh
 }
 
 type UpdateConfigContext = {
-  runtimeConfig: OConfig;
+  runtimeConfig: AurotroneConfig;
   providerRegistryAvailable?: boolean;
   canonicalModelKeys?: ReadonlyMap<string, string | undefined>;
   restoreSourceEntry: (
@@ -80,16 +80,16 @@ type ModelEntryMergeOptions = Partial<
 
 export async function updateConfig(
   mutator: (
-    cfg: OConfig,
+    cfg: AurotroneConfig,
     context: UpdateConfigContext,
-  ) => OConfig | Promise<OConfig>,
+  ) => AurotroneConfig | Promise<AurotroneConfig>,
   selectModelRefs?: (
-    cfg: OConfig,
+    cfg: AurotroneConfig,
     context: UpdateConfigContext,
   ) => readonly (ModelRef | undefined)[],
   beforeCommit?: () => void,
   writeOptions?: ConfigWriteOptions,
-): Promise<OConfig> {
+): Promise<AurotroneConfig> {
   const explicitSetPaths: string[][] = [];
   const result = await transformConfigFile({
     base: "source",
@@ -159,7 +159,7 @@ export async function updateConfig(
   return expectDefined(result.result, "model config mutation result");
 }
 
-function resolveModelInput(params: { raw: string; cfg: OConfig }) {
+function resolveModelInput(params: { raw: string; cfg: AurotroneConfig }) {
   const aliasIndex = buildModelAliasIndex({
     cfg: params.cfg,
     defaultProvider: DEFAULT_PROVIDER,
@@ -186,7 +186,7 @@ function resolveModelInput(params: { raw: string; cfg: OConfig }) {
     : resolved;
 }
 
-export function resolveModelTarget(params: { raw: string; cfg: OConfig }): ModelRef {
+export function resolveModelTarget(params: { raw: string; cfg: AurotroneConfig }): ModelRef {
   const resolved = resolveModelInput(params);
   if (!resolved) {
     throw new Error(`Invalid model reference: ${params.raw}`);
@@ -196,14 +196,14 @@ export function resolveModelTarget(params: { raw: string; cfg: OConfig }): Model
 
 function resolveAuthoredModelAliasTarget(params: {
   raw: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 }): ModelRef | undefined {
   const resolved = resolveModelInput(params);
   return resolved?.alias ? resolved.ref : undefined;
 }
 
 export function resolveModelRefsFromEntries(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   entries: readonly string[];
 }): Array<ModelRef | undefined> {
   const aliasIndex = buildModelAliasIndex({
@@ -222,7 +222,7 @@ export function resolveModelRefsFromEntries(params: {
   });
 }
 
-function resolveKnownAgentId(cfg: OConfig, rawAgentId: string): string {
+function resolveKnownAgentId(cfg: AurotroneConfig, rawAgentId: string): string {
   const normalized = normalizeAgentIdSelectorStrict(rawAgentId);
   if (!normalized.ok || !listAgentIds(cfg).includes(normalized.value)) {
     throwExpectedCliError(
@@ -235,7 +235,7 @@ function resolveKnownAgentId(cfg: OConfig, rawAgentId: string): string {
 type ModelsTargetMode = { kind: "read"; agentDirOverride?: string } | { kind: "mutation" };
 
 export function resolveModelsTargetAgent(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   rawAgentId: string | undefined,
   mode: ModelsTargetMode,
 ) {
@@ -314,13 +314,13 @@ export function mergePrimaryFallbackConfig(
 }
 
 export function applyDefaultModelPrimaryUpdate(params: {
-  cfg: OConfig;
-  resolveCfg?: OConfig;
+  cfg: AurotroneConfig;
+  resolveCfg?: AurotroneConfig;
   modelRaw: string;
   field: "model" | "imageModel";
   resolvedTarget?: ModelRef;
   modelEntryMerge?: ModelEntryMergeOptions;
-}): OConfig {
+}): AurotroneConfig {
   const resolved = params.resolvedTarget ?? resolveDefaultModelPrimaryTarget(params);
   const nextModels = { ...params.cfg.agents?.defaults?.models };
   const key = upsertCanonicalModelConfigEntry(nextModels, resolved, params.modelEntryMerge);
@@ -342,8 +342,8 @@ export function applyDefaultModelPrimaryUpdate(params: {
 }
 
 function resolveDefaultModelPrimaryTarget(params: {
-  cfg: OConfig;
-  resolveCfg?: OConfig;
+  cfg: AurotroneConfig;
+  resolveCfg?: AurotroneConfig;
   modelRaw: string;
 }): ModelRef {
   return params.resolveCfg && params.resolveCfg !== params.cfg
@@ -353,7 +353,7 @@ function resolveDefaultModelPrimaryTarget(params: {
 }
 
 export function requireKnownModelProvider(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   ref: ModelRef,
   providerRegistryAvailable?: boolean,
 ): ReturnType<typeof inspectModelReference> & { warning?: string } {
@@ -375,7 +375,7 @@ export function requireKnownModelProvider(
 export async function updateDefaultModelPrimaryConfig(params: {
   modelRaw: string;
   field: "model" | "imageModel";
-}): Promise<{ updated: OConfig; warning?: string }> {
+}): Promise<{ updated: AurotroneConfig; warning?: string }> {
   let warning: string | undefined;
   const updated = await updateConfig(
     (cfg, context) => {

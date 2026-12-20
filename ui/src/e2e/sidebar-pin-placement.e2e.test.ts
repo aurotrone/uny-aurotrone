@@ -49,7 +49,7 @@ suite.define(() => {
             keys.map((sessionKey) => `session:${sessionKey}`),
           );
         }
-        const sidebar = page.locator("o-app-sidebar");
+        const sidebar = page.locator("aurotrone-app-sidebar");
         const row = (sessionKey: string) =>
           sidebar.locator(`.sidebar-recent-session[data-session-key="${sessionKey}"]`);
         if (!offPage) {

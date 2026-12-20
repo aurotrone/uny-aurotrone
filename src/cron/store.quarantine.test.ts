@@ -2,9 +2,9 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { expect, it, vi } from "vitest";
 import { loadLegacyCronQuarantineForMigration } from "../commands/doctor/cron/legacy-quarantine-migration.js";
-import { createODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import * as stateWorker from "../state/o-state-worker-store.js";
+import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import * as stateWorker from "../state/aurotrone-state-worker-store.js";
 import {
   loadCronQuarantinedJobs,
   loadCronStore,
@@ -45,19 +45,19 @@ it("preserves recovery rows when maintenance authority expires before worker dis
   const { storePath } = await makeStorePath();
   const retained = recoveryEntry("retained");
   await saveQuarantine(storePath, retained);
-  const database = openOStateDatabase().db;
+  const database = openAurotroneStateDatabase().db;
   const schemaVersion = database.prepare("PRAGMA schema_version").get();
   let current = true;
-  const scope = createODatabaseMaintenanceScope({
+  const scope = createAurotroneDatabaseMaintenanceScope({
     assertOwnerCurrent: () => {
       if (!current) {
         throw new Error("Quarantine maintenance owner revoked");
       }
     },
   });
-  const runWorkerOperation = stateWorker.runOStateWorkerOperation;
+  const runWorkerOperation = stateWorker.runAurotroneStateWorkerOperation;
   const admission = vi
-    .spyOn(stateWorker, "runOStateWorkerOperation")
+    .spyOn(stateWorker, "runAurotroneStateWorkerOperation")
     .mockImplementation((context, operation, options) => {
       current = false;
       return runWorkerOperation(context, operation, options);
@@ -106,7 +106,7 @@ it.each([false, true])(
     const options = recovery
       ? { deleteQuarantineEntries: [entry] }
       : { quarantine: { nowMs: 123, entries: [entry] } };
-    const database = openOStateDatabase().db;
+    const database = openAurotroneStateDatabase().db;
     database.exec(
       "CREATE TRIGGER fail_cron_recovery_update BEFORE UPDATE ON cron_jobs BEGIN SELECT RAISE(ABORT, 'cron recovery rejected'); END",
     );

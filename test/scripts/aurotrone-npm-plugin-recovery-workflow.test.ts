@@ -21,7 +21,7 @@ const modes = [
 ] as const;
 const releaseBranch = "extended-stable/2026.7.33";
 function verifyPluginRun(mode: (typeof modes)[number][0]) {
-  const root = tempDirs.make("o-plugin-recovery-");
+  const root = tempDirs.make("aurotrone-plugin-recovery-");
   const trusted = join(root, "trusted-workflow");
   const write = (file: string, data: string | Record<string, unknown>, fileMode = 0o666) => {
     const path = join(root, file);
@@ -46,13 +46,13 @@ function verifyPluginRun(mode: (typeof modes)[number][0]) {
     return git(cwd, "rev-parse", "HEAD");
   };
   write(
-    "scripts/o-npm-extended-stable-release.mjs",
+    "scripts/aurotrone-npm-extended-stable-release.mjs",
     'throw new Error("Candidate verifier must not own recovery policy");\n',
   );
   const sourceSha = init(root, "candidate");
   mkdirSync(join(trusted, "scripts/lib"), { recursive: true });
   for (const path of [
-    "scripts/o-npm-extended-stable-release.mjs",
+    "scripts/aurotrone-npm-extended-stable-release.mjs",
     "scripts/plugin-sdk-api-release-evidence.mjs",
     "scripts/lib/release-version.mjs",
   ]) {
@@ -73,9 +73,9 @@ function verifyPluginRun(mode: (typeof modes)[number][0]) {
 set -eu
 test "$1" = api
 case "$2" in
-  repos/o/o/actions/runs/123) fixture="$PLUGIN_RUN_FIXTURE" ;;
-  repos/o/o/actions/workflows/247919831) fixture="$PLUGIN_WORKFLOW_FIXTURE" ;;
-  'repos/o/o/compare/${toolingSha}...${publisherSha}?per_page=1'|'repos/o/o/compare/${untrustedSha}...${publisherSha}?per_page=1')
+  repos/aurotrone/aurotrone/actions/runs/123) fixture="$PLUGIN_RUN_FIXTURE" ;;
+  repos/aurotrone/aurotrone/actions/workflows/247919831) fixture="$PLUGIN_WORKFLOW_FIXTURE" ;;
+  'repos/aurotrone/aurotrone/compare/${toolingSha}...${publisherSha}?per_page=1'|'repos/aurotrone/aurotrone/compare/${untrustedSha}...${publisherSha}?per_page=1')
     fixture="$PLUGIN_LINEAGE_FIXTURE" ;;
   *) echo "Unexpected GitHub API endpoint: $2" >&2; exit 1 ;;
 esac
@@ -108,10 +108,10 @@ fi
     status: mode === "untrusted" ? "diverged" : "ahead",
   });
   const workflow = parse(
-    readFileSync(".github/workflows/o-npm-release.yml", "utf8"),
+    readFileSync(".github/workflows/aurotrone-npm-release.yml", "utf8"),
   ) as Workflow;
   const command = expectDefined(
-    workflow.jobs.publish_o_npm?.steps.find(
+    workflow.jobs.publish_aurotrone_npm?.steps.find(
       (step) => step.name === "Verify plugin npm release run metadata",
     )?.run,
     "plugin evidence verification step",
@@ -126,7 +126,7 @@ fi
       PLUGIN_WORKFLOW_FIXTURE: workflowFile,
       PLUGIN_LINEAGE_FIXTURE: mode === "compare-failed" ? join(root, "missing.json") : lineageFile,
       PLUGIN_NPM_RUN_ID: "123",
-      GITHUB_REPOSITORY: "o/o",
+      GITHUB_REPOSITORY: "aurotrone/aurotrone",
       RELEASE_NPM_DIST_TAG: "extended-stable",
       EXPECTED_EXTENDED_STABLE_BRANCH: releaseBranch,
       RUN_KIND: "plugin",

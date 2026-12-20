@@ -6,7 +6,7 @@ import { createOperationalRunInstanceRef } from "../../agents/admitted-run-conte
 import { CronService } from "../../cron/service.js";
 import { loadCronStore, saveCronStore } from "../../cron/store.js";
 import type { CronStoredJob } from "../../cron/types.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import type { AgentRuntimeIdentity } from "../agent-runtime-identity-token.js";
 import {
   createCronCreatorAuthorityRunScope,
@@ -35,7 +35,7 @@ function readScope(overrides: Partial<AgentRuntimeIdentity>) {
 it.each(["before dispatch", "after commit"] as const)(
   "handles creator revocation %s without misreporting the stored update",
   async (revocation) => {
-    await withOTestState({ label: "cron-creator-commit-authority" }, async (fixture) => {
+    await withAurotroneTestState({ label: "cron-creator-commit-authority" }, async (fixture) => {
       const storePath = fixture.statePath("cron", "jobs.json");
       const job = createCronJob({ payload: { kind: "agentTurn", message: "creator" } });
       await saveCronStore(storePath, { version: 1, jobs: [job] });
@@ -112,7 +112,7 @@ it.each([
 ] as const)(
   "keeps %s origin when the owner edits an account-scoped job through management",
   async (_label, turnOrigin, turnSourceChannel) => {
-    await withOTestState({ label: "cron-management-origin" }, async (fixture) => {
+    await withAurotroneTestState({ label: "cron-management-origin" }, async (fixture) => {
       const storePath = fixture.statePath("cron", "jobs.json");
       const ownerSessionKey = "agent:main:whatsapp:work:direct:owner";
       const job = createCronJob({

@@ -111,8 +111,8 @@ function resolveAndroidBuildMetadata(): AndroidBuildMetadata {
 
 function androidBuildMetadataGradleArgs(metadata: AndroidBuildMetadata): string[] {
   return [
-    `-PoBuildCommit=${metadata.commit}`,
-    `-PoBuildTimestamp=${metadata.timestamp}`,
+    `-PaurotroneBuildCommit=${metadata.commit}`,
+    `-PaurotroneBuildTimestamp=${metadata.timestamp}`,
   ];
 }
 
@@ -255,7 +255,7 @@ function releaseArtifacts(versionName: string): ReleaseArtifact[] {
         "apk",
         "thirdParty",
         "release",
-        `o-${versionName}-thirdParty-release${abi ? `-${abi}` : ""}.apk`,
+        `aurotrone-${versionName}-thirdParty-release${abi ? `-${abi}` : ""}.apk`,
       ),
     })),
   ];
@@ -265,7 +265,7 @@ function releaseArtifactOutputPath(versionName: string, artifact: ReleaseArtifac
   const abiSuffix = artifact.abi ? `-${artifact.abi}` : "";
   return join(
     releaseOutputDir,
-    `o-${versionName}-${artifact.flavorName}-release${abiSuffix}.${artifact.kind}`,
+    `aurotrone-${versionName}-${artifact.flavorName}-release${abiSuffix}.${artifact.kind}`,
   );
 }
 

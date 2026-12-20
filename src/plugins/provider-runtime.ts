@@ -21,7 +21,7 @@ import {
 import { resolveProviderDisplayName } from "../agents/provider-display-name.js";
 import type { ProviderSystemPromptContribution } from "../agents/system-prompt-contribution.js";
 import type { ModelProviderConfig } from "../config/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { UsageProviderId } from "../infra/provider-usage.types.js";
 import { getCurrentPluginMetadataSnapshot } from "./current-plugin-metadata-snapshot.js";
 import type { PluginManifestRegistry } from "./manifest-registry.js";
@@ -266,7 +266,7 @@ export function shouldPreferProviderRuntimeResolvedModel(
 }
 
 function completeProviderRuntimeContext<
-  T extends { config?: OConfig; workspaceDir?: string },
+  T extends { config?: AurotroneConfig; workspaceDir?: string },
 >(params: ProviderRuntimeLookup & { context: T }): T {
   return {
     ...params.context,
@@ -529,7 +529,7 @@ export type ProviderUsagePluginDescriptor = {
 };
 
 export function listProviderUsagePluginDescriptors(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
 }): ProviderUsagePluginDescriptor[] {
@@ -716,7 +716,7 @@ export async function prepareProviderExternalAuthWithPlugin(
 }
 
 export async function captureProviderSyntheticAuthFacts(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   workspaceDir?: string;
   providerRefs: Iterable<string>;

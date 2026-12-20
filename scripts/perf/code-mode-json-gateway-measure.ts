@@ -17,7 +17,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { PROTOCOL_VERSION } from "../../packages/gateway-protocol/src/version.ts";
 import { isRecord } from "../../packages/normalization-core/src/record-coerce.ts";
-import type { OConfig } from "../../src/config/types.o.ts";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.ts";
 import { applyMockOpenAiModelConfig } from "../e2e/lib/fixtures/mock-openai-config.mjs";
 import { stopChild } from "../lib/gateway-bench-child.ts";
 import {
@@ -271,7 +271,7 @@ try {
   fixtureCreated = true;
   report.fixture = fixture.summary;
   const configPath = path.join(root, "aurotrone.json");
-  const config = JSON.parse(readFileSync(configPath, "utf8")) as OConfig;
+  const config = JSON.parse(readFileSync(configPath, "utf8")) as AurotroneConfig;
   applyMockOpenAiModelConfig(config, { mockPort, modelRef: "openai/json-fit-small" });
   const provider = config.models!.providers!.openai!;
   const modelTemplate = provider.models[0]!;
@@ -295,7 +295,7 @@ try {
   const networkManifestPath = path.join(
     plugins.pluginsDir,
     plugins.pluginIds[0]!,
-    "o.plugin.json",
+    "aurotrone.plugin.json",
   );
   const networkManifest: Record<string, unknown> = JSON.parse(
     readFileSync(networkManifestPath, "utf8"),

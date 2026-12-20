@@ -1,4 +1,4 @@
-import type { AgentWorkerOperationContext } from "../../state/o-agent-operation-context.js";
+import type { AgentWorkerOperationContext } from "../../state/aurotrone-agent-operation-context.js";
 import { prepareSessionEntryReplacementPublication } from "./session-accessor.sqlite-replacement-publication.js";
 import { transferSessionEntryWorkerCandidate } from "./session-entry-patch.worker.js";
 import { applySessionResetInDatabase } from "./session-reset.kernel.js";

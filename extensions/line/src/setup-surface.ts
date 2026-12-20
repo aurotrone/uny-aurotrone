@@ -1,5 +1,5 @@
-import { DEFAULT_ACCOUNT_ID } from "o/plugin-sdk/account-id";
-import { createChannelDmPolicy } from "o/plugin-sdk/channel-dm-policy";
+import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/account-id";
+import { createChannelDmPolicy } from "aurotrone/plugin-sdk/channel-dm-policy";
 import {
   createAllowFromSection,
   createPromptParsedAllowFromForAccount,
@@ -11,8 +11,8 @@ import {
   setSetupChannelEnabled,
   splitSetupEntries,
   type ChannelSetupWizard,
-} from "o/plugin-sdk/setup";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/setup";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { parseLineAllowFromId } from "./account-helpers.js";
 import { listLineAccountIds, resolveDefaultLineAccountId, resolveLineAccount } from "./accounts.js";
 import { isLineConfigured, patchLineAccountConfig } from "./setup-core.js";

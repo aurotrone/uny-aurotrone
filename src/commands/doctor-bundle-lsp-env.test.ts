@@ -13,7 +13,7 @@ vi.mock("./doctor-service-repair-policy.js", async (importOriginal) => ({
 
 const noteFn = vi.fn();
 const service = { readCommand: vi.fn() };
-const docsUrl = "https://docs.o.ai/plugins/bundles#lsp-server-environment";
+const docsUrl = "https://docs.aurotrone.ai/plugins/bundles#lsp-server-environment";
 
 function lspConfig(
   servers: Record<string, Record<string, unknown>>,

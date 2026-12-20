@@ -2,7 +2,7 @@ import fs from "node:fs";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { removeTempDirectoryAsync } from "../infra/sqlite-readonly-location-cleanup.js";
 import { createSqliteSnapshotStagingDirectory } from "../infra/sqlite-snapshot-staging.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { restoreMocksAndGlobals } from "../test-utils/mock-cleanup.js";
 import {
   callPersonalPublicationRpc,
@@ -64,12 +64,12 @@ it.each([`DROP TABLE ${lifecycleTable}`, `DELETE FROM ${lifecycleTable}`])(
     createGitHubPublicationExecutionStoreFixture("legacy-instance").complete(claimed, {
       requestId: legacy.request_id,
       status: "published",
-      repository: "o/o",
+      repository: "aurotrone/aurotrone",
       branch: legacy.branch,
       url: "https://github.com/aurotrone/aurotrone/pull/12",
       headCommit: NEW_HEAD,
     });
-    const db = openOStateDatabase().db;
+    const db = openAurotroneStateDatabase().db;
     db.exec(removeLifecycle);
     await expectOptions({
       shared: { source: "system-configured", accountId: 42, login: "roboauro-bot" },

@@ -1,10 +1,10 @@
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type {
   ChannelApprovalCapability,
   ChannelPlugin,
 } from "../../channels/plugins/types.public.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import type { ChannelApprovalKind } from "../../infra/approval-types.js";
 import { createResolvedApproverActionAuthAdapter } from "../../plugin-sdk/approval-auth-helpers.js";
 import { markImplicitSameChatApprovalAuthorization } from "../../plugin-sdk/approval-auth-runtime.js";
@@ -61,9 +61,9 @@ type ApprovalTestPolicy = {
   };
 };
 
-const approvalPolicies = new WeakMap<OConfig, ApprovalTestPolicy>();
+const approvalPolicies = new WeakMap<AurotroneConfig, ApprovalTestPolicy>();
 
-function withApprovalPolicy(cfg: OConfig, policy: ApprovalTestPolicy): OConfig {
+function withApprovalPolicy(cfg: AurotroneConfig, policy: ApprovalTestPolicy): AurotroneConfig {
   approvalPolicies.set(cfg, policy);
   return cfg;
 }
@@ -111,7 +111,7 @@ function setPlugins(...plugins: ChannelPlugin[]) {
   );
 }
 
-const channelConfig = (channel = "whatsapp", allowFrom = ["*"]): OConfig => ({
+const channelConfig = (channel = "whatsapp", allowFrom = ["*"]): AurotroneConfig => ({
   commands: { text: true },
   channels: { [channel]: { allowFrom } },
 });
@@ -124,7 +124,7 @@ const telegramContext = channelContext("telegram", "123");
 
 function buildApproveParams(
   commandBodyNormalized: string,
-  cfg: OConfig = channelConfig(),
+  cfg: AurotroneConfig = channelConfig(),
   ctxOverrides?: Partial<
     Pick<
       HandleCommandsParams["ctx"],
@@ -155,7 +155,7 @@ function buildApproveParams(
 
 const approve = (params: HandleCommandsParams) => handleApproveCommand(params, true);
 const approveTelegram = (
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   body = "/approve abc12345 allow-once",
   command?: Partial<HandleCommandsParams["command"]>,
 ) => approve(buildApproveParams(body, cfg, telegramContext, command));
@@ -176,7 +176,7 @@ describe("handleApproveCommand", () => {
     enabled: boolean | null = true,
     senders = ["123"],
     accountId?: string,
-  ): OConfig {
+  ): AurotroneConfig {
     const approvers = {
       authorizedSenders: enabled === null ? [] : senders,
       ...(accountId ? { accountId } : {}),
@@ -276,7 +276,7 @@ describe("handleApproveCommand", () => {
       const channel =
         name === "no override" ? "webchat" : name === "empty approvers" ? "quietchat" : "slack";
       setPlugins({ ...createApprovalTestPlugin(channel, channel), approvalCapability: capability });
-      const cfg: OConfig = { commands: { text: true } };
+      const cfg: AurotroneConfig = { commands: { text: true } };
       for (const isAuthorizedSender of [false, true]) {
         resolveApprovalOverGatewayMock.mockClear();
         const result = await approve(
@@ -318,7 +318,7 @@ describe("handleApproveCommand", () => {
       }),
     );
     setPlugins({ ...slackApproveTestPlugin, approvalCapability: { authorizeActorAction } });
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       commands: { text: true },
       approvals: { plugin: { slack: { approvers: ["team:T11111111:user:U11111111"] } } },
     };
@@ -371,7 +371,7 @@ describe("handleApproveCommand", () => {
   it("rejects non-owners and attaches reviewer identity for owners on channels without approval auth", async () => {
     const linePlugin = createApprovalTestPlugin("line", "LINE");
     setPlugins(linePlugin);
-    const cfg: OConfig = { commands: { text: true } };
+    const cfg: AurotroneConfig = { commands: { text: true } };
 
     const nonOwnerResult = await approve(
       buildApproveParams(
@@ -438,7 +438,7 @@ describe("handleApproveCommand", () => {
   });
 
   it("enforces gateway approval scopes", async () => {
-    const cfg: OConfig = { commands: { text: true } };
+    const cfg: AurotroneConfig = { commands: { text: true } };
     for (const [scope, expectedText, expectedResolverCalls] of [
       ["operator.write", "requires operator.approvals", 0],
       ["operator.approvals", "Approval allow-once submitted", 1],

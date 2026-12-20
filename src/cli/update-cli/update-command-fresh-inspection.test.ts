@@ -3,7 +3,7 @@ import { expect, it, vi } from "vitest";
 import { SqliteReadOnlyInspectionContentionError } from "../../infra/sqlite-readonly-worker-protocol.js";
 import * as packageMetadata from "../../infra/update-check-package-target.js";
 import { defaultRuntime } from "../../runtime.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/o-state-db-contract.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-state-db-contract.js";
 import * as channelConfig from "./update-command-config.js";
 import * as execution from "./update-command-execution.js";
 import { installFreshUpdateFixture, targetMetadata } from "./update-command-fresh.test-support.js";

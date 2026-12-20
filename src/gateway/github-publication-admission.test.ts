@@ -22,7 +22,7 @@ import {
   insertProjectRegistryInDatabase,
 } from "../projects/project-registry.kernel.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { updateUserGitHubConnection } from "../state/user-github-connections.test-support.js";
 import {
   callPersonalPublicationRpc,
@@ -62,7 +62,7 @@ async function sharedAdmission(
   if (surface !== "local") {
     await persistClaimPublicationWorkspace();
   }
-  const database = openOStateDatabase();
+  const database = openAurotroneStateDatabase();
   const db = database.db;
   const placements = createWorkerSessionPlacementStore({ database });
   const coordinator = createTestGitHubPublicationCoordinator({ placements });

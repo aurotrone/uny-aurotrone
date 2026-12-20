@@ -20,7 +20,7 @@ import {
   acquireGatewayTestWebSocket,
   closeGatewayTestWebSocket,
 } from "../../../helpers/gateway-websocket.js";
-import { createOTestInstance } from "../../../helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "../../../helpers/aurotrone-test-instance.js";
 import { runQaGatewayFixture } from "../../../helpers/qa-gateway-cleanup.js";
 import {
   connectWireClient,
@@ -66,7 +66,7 @@ for (const scenario of ["allowed", "revoked"] as const) {
       const preload = new URL("./worker-github-api-preload.mjs", import.meta.url);
       preload.searchParams.set("fixture", github.apiBaseUrl);
       const profile = "publication-process-" + scenario;
-      const instance = await createOTestInstance({
+      const instance = await createAurotroneTestInstance({
         name: profile,
         signal,
         entrypoint: ["dist/index.js", "--profile", profile],
@@ -180,7 +180,7 @@ for (const scenario of ["allowed", "revoked"] as const) {
             minProtocol: PROTOCOL_VERSION,
             maxProtocol: PROTOCOL_VERSION,
             client: {
-              id: "o-control-ui",
+              id: "aurotrone-control-ui",
               version: "1",
               ...(buildId ? { buildId } : {}),
               platform: "test",
@@ -445,7 +445,7 @@ for (const scenario of ["allowed", "revoked"] as const) {
         () => operator?.stopAndWait(),
         gracefulStop,
         async () => {
-          const directory = path.join(process.cwd(), ".o/tmp/recovery-proof/process-proof");
+          const directory = path.join(process.cwd(), ".aurotrone/tmp/recovery-proof/process-proof");
           await fs.mkdir(directory, { recursive: true });
           await fs.writeFile(path.join(directory, "gateway-" + scenario + ".log"), instance.logs());
         },

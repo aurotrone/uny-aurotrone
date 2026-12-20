@@ -1,7 +1,7 @@
 import {
   getProviderHttpMocks,
   installProviderHttpMockCleanup,
-} from "o/plugin-sdk/provider-http-test-mocks";
+} from "aurotrone/plugin-sdk/provider-http-test-mocks";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildDeepInfraImageGenerationProvider } from "./image-generation-provider.js";
 import { baseUrl, expectMediaRequest, expectRequestConfig } from "./media-request.test-support.js";

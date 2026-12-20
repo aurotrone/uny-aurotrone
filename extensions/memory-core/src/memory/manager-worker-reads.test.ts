@@ -1,11 +1,11 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { setImmediate } from "node:timers/promises";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import * as memoryStorage from "o/plugin-sdk/memory-core-host-engine-storage";
-import { readTranscriptStatsBatchReadOnlySync } from "o/plugin-sdk/memory-core-host-transcript-stats";
-import { openOAgentDatabase } from "o/plugin-sdk/sqlite-runtime";
-import { observeHostDataSql } from "o/plugin-sdk/sqlite-runtime-testing";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import * as memoryStorage from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import { readTranscriptStatsBatchReadOnlySync } from "aurotrone/plugin-sdk/memory-core-host-transcript-stats";
+import { openAurotroneAgentDatabase } from "aurotrone/plugin-sdk/sqlite-runtime";
+import { observeHostDataSql } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { describe, expect, it, vi } from "vitest";
 import * as cpuRuntime from "./manager-cpu-worker-runtime.js";
 import type { MemoryIndexDatabase } from "./manager-database-context.js";
@@ -213,7 +213,7 @@ describe("memory manager retained worker reads", () => {
           expect(provider.embeddedBatchTexts).toEqual([]);
         }
         expect(
-          openOAgentDatabase({ agentId: "main" })
+          openAurotroneAgentDatabase({ agentId: "main" })
             .db.prepare("SELECT text FROM memory_index_chunks ORDER BY id")
             .all(),
         ).toEqual(outcome === "ready" ? [{ text: replacement }] : before);

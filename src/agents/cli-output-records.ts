@@ -319,8 +319,8 @@ export function createClaudeTaskResultFilter() {
       if (taskId || origin?.kind === "task-notification") {
         const task = taskId ? (pending.get(taskId) ?? started.get(taskId)) : undefined;
         currentQuery =
-          typeof record.o_current_input_task === "boolean"
-            ? record.o_current_input_task
+          typeof record.aurotrone_current_input_task === "boolean"
+            ? record.aurotrone_current_input_task
             : origin?.subkind === undefined && task?.current === true;
         if (taskId && task && currentQuery) {
           pending.set(taskId, task);
@@ -347,8 +347,8 @@ export function createClaudeTaskResultFilter() {
         : undefined;
     const accepted =
       !isClaudeSubagentRecord(record) &&
-      (typeof record.o_current_input_task === "boolean"
-        ? record.o_current_input_task
+      (typeof record.aurotrone_current_input_task === "boolean"
+        ? record.aurotrone_current_input_task
         : taskNotification
           ? match?.[1].current === true
           : currentQuery);
@@ -724,7 +724,7 @@ export function parseClaudeCliJsonlResult(params: {
     text = unwrapNestedCliResultText(params.parsed.result).trimEnd();
   }
   const childReceipt = isClaudeStreamJsonDialect(params)
-    ? params.parsed.o_child_runs
+    ? params.parsed.aurotrone_child_runs
     : undefined;
   return {
     text,

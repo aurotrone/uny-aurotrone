@@ -4,7 +4,7 @@ import path from "node:path";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { afterEach, describe, expect, it } from "vitest";
 import { createQaGatewayChild, type QaGatewayChild } from "../../../../extensions/qa-lab/api.js";
-import type { OConfig } from "../../../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
 import {
   readLatestUserMarker,
   writeOpenAiResponsesItem,
@@ -163,7 +163,7 @@ describe.skipIf(!LIVE_ENABLED)("Codex node_exec live timeout ownership", () => {
     { timeout: 20 * 60_000 },
     async ({ signal }) => {
       const repoRoot = process.cwd();
-      const root = tempDirs.make("o-codex-node-exec-timeout-");
+      const root = tempDirs.make("aurotrone-codex-node-exec-timeout-");
       const gatewayParent = path.join(root, "gateway");
       const nodeHome = path.join(root, "node-home");
       const nodeState = path.join(root, "node-state");
@@ -210,7 +210,7 @@ describe.skipIf(!LIVE_ENABLED)("Codex node_exec live timeout ownership", () => {
           "}",
         ].join("\n"),
       );
-      const nodeConfig: OConfig = {
+      const nodeConfig: AurotroneConfig = {
         gateway: { mode: "local" },
         plugins: { enabled: false },
         tools: { exec: { mode: "full" } },

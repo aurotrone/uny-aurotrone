@@ -1,11 +1,11 @@
 import type {
-  OConfig,
+  AurotroneConfig,
   ProviderAppGuidedSetupContext,
   ProviderAuthContext,
   ProviderAuthMethodNonInteractiveContext,
   ProviderAuthResult,
-} from "o/plugin-sdk/plugin-entry";
-import { ensureModelAllowlistEntry } from "o/plugin-sdk/provider-onboard";
+} from "aurotrone/plugin-sdk/plugin-entry";
+import { ensureModelAllowlistEntry } from "aurotrone/plugin-sdk/provider-onboard";
 import {
   APPLE_FM_MIN_CONTEXT_WINDOW,
   APPLE_FM_MODEL_REF,
@@ -105,7 +105,7 @@ export async function validateAppleFmNonInteractive(
 export async function configureAppleFmNonInteractive(
   ctx: ProviderAuthMethodNonInteractiveContext,
   native: AppleFmNative,
-): Promise<OConfig> {
+): Promise<AurotroneConfig> {
   const facts = await native.prepare();
   requireUsableModel(facts);
   return ensureModelAllowlistEntry({

@@ -68,7 +68,7 @@ for (const id of pluginIds) {
   const dir = path.join(root, "plugins", id);
   mkdirSync(dir);
   writeFileSync(
-    path.join(dir, "o.plugin.json"),
+    path.join(dir, "aurotrone.plugin.json"),
     JSON.stringify({
       id,
       name: id === "reload-proof" ? "Reload proof" : id,
@@ -238,7 +238,7 @@ const client = new GatewayClient({
   url: `ws://127.0.0.1:${port}`,
   token,
   origin: `http://127.0.0.1:${port}`,
-  clientName: "o-control-ui",
+  clientName: "aurotrone-control-ui",
   mode: "webchat",
   platform: "web",
   scopes: ["operator.admin"],

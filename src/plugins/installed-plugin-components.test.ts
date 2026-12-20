@@ -58,7 +58,7 @@ describe("projectInstalledPluginComponents", () => {
   });
 
   it("projects skill metadata names instead of manifest root paths", () => {
-    const rootDir = tempDirs.make("o-plugin-skills-");
+    const rootDir = tempDirs.make("aurotrone-plugin-skills-");
     const skillDir = path.join(rootDir, "skills", "discord");
     fs.mkdirSync(skillDir, { recursive: true });
     fs.writeFileSync(

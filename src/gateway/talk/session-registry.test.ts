@@ -4,9 +4,9 @@ import { createDeferred } from "../../../test/helpers/promise.js";
 import { runWithProcessCleanupBudget } from "../../process/supervisor/cleanup-budget.js";
 import { GatewayRetainedWorkScope, getAsyncWorkSignal } from "../../shared/async-work-scope.js";
 import { drainGlobalSingletonLifecycleState as drain } from "../../shared/global-singleton.js";
-import * as database from "../../state/o-state-db.js";
+import * as database from "../../state/aurotrone-state-db.js";
 import { captureClientVoiceSessionSettlement } from "../../talk/client-voice-session-lifecycle.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { isGatewayCleanupRetainedError } from "../server-shutdown.js";
 import {
   cleanupTalkConnection as disconnect,
@@ -18,7 +18,7 @@ const log = { warn: vi.fn() };
 beforeEach(() => log.warn.mockClear());
 
 it.each(["reopened", "revoked"])("drains cleanup with %s admission", (admission) =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     const gate = createDeferred();
     const cleanup = vi.fn(() => gate.promise);
     const second = vi.fn();
@@ -28,8 +28,8 @@ it.each(["reopened", "revoked"])("drains cleanup with %s admission", (admission)
     let nested: ReturnType<typeof prepareClose> | undefined;
     try {
       if (admission === "reopened") {
-        await database.closeOStateDatabaseAsync();
-        database.openOStateDatabase();
+        await database.closeAurotroneStateDatabaseAsync();
+        database.openAurotroneStateDatabase();
         nested = prepareClose([], log);
         await nested.drain();
       } else {
@@ -56,7 +56,7 @@ it.each(["reopened", "revoked"])("drains cleanup with %s admission", (admission)
   }),
 );
 it.each(["sync", "abort", "ignore"])("retries failed cleanup and drains %s settlement", (mode) =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     const first = createDeferred();
     const retry = createDeferred();
     let signal: AbortSignal | undefined;

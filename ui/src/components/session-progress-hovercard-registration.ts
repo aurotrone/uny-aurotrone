@@ -9,7 +9,7 @@ import {
 } from "./session-progress-hovercard-target.ts";
 import type { SessionProgressHovercardProvider } from "./session-progress-hovercard.runtime.tsx";
 
-const HOVERCARD_TAG = "o-session-progress-hovercard-provider";
+const HOVERCARD_TAG = "aurotrone-session-progress-hovercard-provider";
 
 const bootstrap = new LazyHovercardBootstrap<SessionProgressHovercardProvider>({
   tag: HOVERCARD_TAG,

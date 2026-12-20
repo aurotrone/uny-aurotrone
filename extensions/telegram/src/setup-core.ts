@@ -1,4 +1,4 @@
-import { defineChannelSetupContract } from "o/plugin-sdk/channel-setup";
+import { defineChannelSetupContract } from "aurotrone/plugin-sdk/channel-setup";
 import {
   createEnvPatchedAccountSetupAdapter,
   patchChannelConfigForAccount,
@@ -6,10 +6,10 @@ import {
   splitSetupEntries,
   createSetupTranslator,
   type ChannelSetupAdapter,
-  type OConfig,
+  type AurotroneConfig,
   type WizardPrompter,
-} from "o/plugin-sdk/setup-runtime";
-import { formatCliCommand, formatDocsLink } from "o/plugin-sdk/setup-tools";
+} from "aurotrone/plugin-sdk/setup-runtime";
+import { formatCliCommand, formatDocsLink } from "aurotrone/plugin-sdk/setup-tools";
 import { resolveDefaultTelegramAccountId, resolveTelegramAccount } from "./accounts.js";
 import { isNumericTelegramSenderUserId, normalizeTelegramAllowFromEntry } from "./allow-from.js";
 import { namedAccountPromotionKeys, singleAccountKeysToMove } from "./setup-contract.js";
@@ -26,7 +26,7 @@ export function getTelegramTokenHelpLines(): string[] {
     t("wizard.telegram.tokenHelpWebApp", { url: "https://t.me/BotFather?startapp" }),
     t("wizard.telegram.tokenEnvTip"),
     t("wizard.channels.docs", { link: formatDocsLink("/channels/telegram") }),
-    t("wizard.telegram.website", { url: "https://o.ai" }),
+    t("wizard.telegram.website", { url: "https://aurotrone.ai" }),
   ];
 }
 
@@ -38,7 +38,7 @@ export function getTelegramUserIdHelpLines(): string[] {
     t("wizard.telegram.userIdHelpGetUpdates"),
     t("wizard.telegram.userIdHelpThirdParty"),
     t("wizard.channels.docs", { link: formatDocsLink("/channels/telegram") }),
-    t("wizard.telegram.website", { url: "https://o.ai" }),
+    t("wizard.telegram.website", { url: "https://aurotrone.ai" }),
   ];
 }
 
@@ -48,7 +48,7 @@ export function parseTelegramAllowFromId(raw: string): string | null {
 }
 
 export async function promptTelegramAllowFromForAccount(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   prompter: WizardPrompter;
   accountId?: string;
 }) {
@@ -77,7 +77,7 @@ export async function promptTelegramAllowFromForAccount(params: {
 }
 
 export function applyTelegramAllowFrom(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   accountId: string,
   allowFrom: string[],
 ) {

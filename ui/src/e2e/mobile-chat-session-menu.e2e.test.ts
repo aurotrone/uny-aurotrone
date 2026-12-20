@@ -236,7 +236,7 @@ suite.define(() => {
           onTestFinished(sharingModule.release);
         } else {
           await page.route(new URL("index.html", suite.server.baseUrl).href, async (route) => {
-            if (route.request().headers()["x-o-reachability-probe"] === "1") {
+            if (route.request().headers()["x-aurotrone-reachability-probe"] === "1") {
               documentProbes += 1;
               if (!documentAvailable) {
                 await route.fulfill({ status: 503 });
@@ -309,7 +309,7 @@ suite.define(() => {
           const moduleUrl = await sharingModule.request;
           await sharing.getByRole("status", { name: "Loading…", exact: true }).waitFor();
           await captureUiProof(suite, page, "mobile-sharing-pending-dark.png");
-          const retiringPane = page.locator(".chat-split-view__cell--active o-chat-pane");
+          const retiringPane = page.locator(".chat-split-view__cell--active aurotrone-chat-pane");
           const retiringElement = await retiringPane.elementHandle();
           expect(retiringElement).not.toBeNull();
           await host

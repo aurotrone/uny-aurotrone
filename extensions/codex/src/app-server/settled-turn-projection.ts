@@ -1,12 +1,12 @@
 import { Buffer } from "node:buffer";
-import { convertToLlm } from "o/plugin-sdk/agent-core";
-import type { AgentMessage } from "o/plugin-sdk/agent-harness-runtime";
+import { convertToLlm } from "aurotrone/plugin-sdk/agent-core";
+import type { AgentMessage } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   hasPersistedMedia,
   MEDIA_ONLY_USER_TEXT,
-} from "o/plugin-sdk/codex-session-transcript-runtime";
-import { sha256Hex } from "o/plugin-sdk/node-crypto-runtime";
-import { isRecord, normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/codex-session-transcript-runtime";
+import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
+import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { createCodexModelHistoryProjector } from "./codex-model-history.js";
 import { isCodexDurableCustomMessage } from "./context-engine-projection.js";
 import { CodexHistoryRejection } from "./history-rejection.js";

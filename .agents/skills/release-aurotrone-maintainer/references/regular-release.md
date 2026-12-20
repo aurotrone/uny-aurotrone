@@ -127,7 +127,7 @@ immediately.
 Then run deterministic source preflight and validate the same exact Code SHA:
 
 ```bash
-PUBLICATION_SELECTION='{"route":"normal","npmDistTag":"beta","publishAurotroneNpm":true,"pluginPublishScope":"all-publishable","plugins":[]}'
+PUBLICATION_SELECTION='{"route":"normal","npmDistTag":"beta","publishOpenauroNpm":true,"pluginPublishScope":"all-publishable","plugins":[]}'
 node scripts/full-release-validation-at-sha.mjs \
   --sha <code-sha> --target-ref release/YYYY.M.PATCH \
   --admission-workflow-sha <publisher-sha> --admission-workflow-ref main \
@@ -197,7 +197,7 @@ solely to name a Release SHA.
 If editorial notes change after Code qualification without a product change, use
 `$aurotrone-changelog-update` with current main for the canonical PR history and
 commit the selected
-`CHANGELOG.md`, with any matching record and root index updates.
+`CHANGELOG/YYYY.M.PATCH.md`, with any matching record and root index updates.
 The complete Code-to-Release delta must include that entry and only those
 paths, without renames or deletions, to optionally use
 `split-changelog-release-v1`. Historical root-only receipts retain

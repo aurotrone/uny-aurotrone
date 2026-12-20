@@ -1,5 +1,5 @@
 import { InteractionStatus, type LiveServerContent, type LiveServerMessage } from "@google/genai";
-import { convertPcmToMulaw8k } from "o/plugin-sdk/realtime-voice-provider";
+import { convertPcmToMulaw8k } from "aurotrone/plugin-sdk/realtime-voice-provider";
 import { assert, expect, it, vi } from "vitest";
 import { buildGoogleRealtimeVoiceProvider } from "./realtime-voice-provider.js";
 

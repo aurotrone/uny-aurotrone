@@ -10,9 +10,9 @@ import type {
 import { retryBusyWorkerBegin } from "../../infra/sqlite-worker-admission-retry.js";
 import { deferSqliteWorkerCommitReceipt } from "../../infra/sqlite-worker-operation-admission.js";
 import { resolveZstdCodec } from "../../infra/zstd-codec.js";
-import { runOStateWriteTransaction } from "../../state/o-state-db.js";
-import { assertOStateLeasesWorkerOwnedInTransaction } from "../../state/o-state-lease-worker.js";
-import type { OStateLeaseIdentity } from "../../state/o-state-lease.types.js";
+import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
+import { assertAurotroneStateLeasesWorkerOwnedInTransaction } from "../../state/aurotrone-state-lease-worker.js";
+import type { AurotroneStateLeaseIdentity } from "../../state/aurotrone-state-lease.types.js";
 import type { WorkerOperationContext } from "../../state/worker-operation-registry.js";
 import type { LocalWorkspacePreparation } from "./local-workspace-cas.js";
 import {
@@ -35,7 +35,7 @@ export const localWorkspaceOperations = {
   ) => {
     // SAFETY: Only the workspace read/scan owner produces these bounded preparation batches.
     const preparation = deserialize(inflateRawSync(input.preparation)) as LocalWorkspacePreparation;
-    return runOStateWriteTransaction(
+    return runAurotroneStateWriteTransaction(
       ({ db }) => {
         const epoch = prepareLocalWorkspaceContentInDatabase(db, preparation);
         requestLocalWorkspaceSweepInDatabase(db, epoch);
@@ -45,16 +45,16 @@ export const localWorkspaceOperations = {
     );
   },
   "localWorkspace.pruneLegacy": (input: { id: string }, { open }: WorkerOperationContext) =>
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       ({ db }) => pruneLocalWorkspaceLegacyBatchInDatabase(db, input.id),
       { database: open() },
     ),
   "localWorkspace.beginSweep": (_input: Record<string, never>, { open }: WorkerOperationContext) =>
-    runOStateWriteTransaction(({ db }) => beginLocalWorkspaceSweepInDatabase(db), {
+    runAurotroneStateWriteTransaction(({ db }) => beginLocalWorkspaceSweepInDatabase(db), {
       database: open(),
     }),
   "localWorkspace.finishSweep": (input: { epoch: number }, { open }: WorkerOperationContext) =>
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       ({ db }) => finishLocalWorkspaceSweepInDatabase(db, input.epoch),
       {
         database: open(),
@@ -64,7 +64,7 @@ export const localWorkspaceOperations = {
     input: { epoch: number; batch: LocalWorkspaceSweepCandidates },
     { open }: WorkerOperationContext,
   ) =>
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       ({ db }) => deleteLocalWorkspaceSweepBatchInDatabase(db, input.epoch, input.batch),
       { database: open() },
     ),
@@ -79,7 +79,7 @@ export const localWorkspaceOperations = {
         correlation: Record<string, string>;
       };
       preparationEpoch: number | undefined;
-      leases: readonly OStateLeaseIdentity[];
+      leases: readonly AurotroneStateLeaseIdentity[];
       predicates?: readonly WorktreeRegistryPredicate[];
     },
     { open }: WorkerOperationContext,
@@ -118,7 +118,7 @@ export const localWorkspaceOperations = {
         if (input.stateOwnerPath) {
           assertSandboxStateOwnerPathCurrent(input.stateOwnerPath);
         }
-        assertOStateLeasesWorkerOwnedInTransaction(db, input.leases, "commit");
+        assertAurotroneStateLeasesWorkerOwnedInTransaction(db, input.leases, "commit");
         assertWorktreeRegistryPredicates(db, input.predicates);
         if (
           mutation.kind === "delete" ||
@@ -135,7 +135,7 @@ export const localWorkspaceOperations = {
         return committed;
       },
       (operation, busyTimeoutMs) =>
-        runOStateWriteTransaction(operation, { database }, { busyTimeoutMs }),
+        runAurotroneStateWriteTransaction(operation, { database }, { busyTimeoutMs }),
       // Lease renewal can hold the writer for another 400 ms after the first BEGIN times out.
       "extended",
     );

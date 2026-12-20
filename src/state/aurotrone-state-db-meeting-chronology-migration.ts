@@ -1,9 +1,9 @@
 import type { DatabaseSync } from "node:sqlite";
 import { parseDateStringTimestampMs } from "@aurotrone/normalization-core/number-coercion";
 import { getNodeSqliteKysely, iterateSqliteQuerySync } from "../infra/kysely-sync.js";
-import { MEETING_TRANSCRIPT_START_TIME_SCHEMA_VERSION } from "./o-state-db-contract.js";
-import { ensureColumn, tableExists } from "./o-state-db-schema-helpers.js";
-import type { DB } from "./o-state-db.generated.js";
+import { MEETING_TRANSCRIPT_START_TIME_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
+import { ensureColumn, tableExists } from "./aurotrone-state-db-schema-helpers.js";
+import type { DB } from "./aurotrone-state-db.generated.js";
 
 export function migrateMeetingTranscriptStartTime(
   db: DatabaseSync,

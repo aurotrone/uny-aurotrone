@@ -29,10 +29,10 @@ import type { ChatHistoryPageParams } from "../config/sessions/session-history-t
 import { readSessionHistoryPageInWorker } from "../config/sessions/session-history-worker-runtime.js";
 import { runWithSessionTranscriptReadFence } from "../config/sessions/session-transcript-read-fence.js";
 import { isSessionHistoryWorkerCold } from "../config/sessions/session-transcript-worker.test-support.js";
-import { closeOAgentDatabasesAsync } from "../state/o-agent-db-lifecycle.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db-cache.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db-lifecycle.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { readChatHistoryPage } from "./server-methods/chat-history-pages.js";
 import {
   expectMessageIds,
@@ -60,7 +60,7 @@ async function sourceDigest(filePath: string): Promise<string> {
 }
 
 it("reads oversized native history without caller-thread JSON.parse and survives ordinary close", async (test) => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     setRuntimeConfigSnapshot({});
     const scope = {
       agentId: "main",
@@ -116,8 +116,8 @@ it("reads oversized native history without caller-thread JSON.parse and survives
         test.signal,
       );
     const close = async () => {
-      await closeOAgentDatabasesAsync(state.root);
-      await closeOStateDatabaseAsync();
+      await closeAurotroneAgentDatabasesAsync(state.root);
+      await closeAurotroneStateDatabaseAsync();
     };
     try {
       expectMessageIds((await read()).messages, ["canonical", "warm-native"]);
@@ -151,8 +151,8 @@ it("reads oversized native history without caller-thread JSON.parse and survives
         "[Claude CLI history record omitted from context because it exceeded 1 MiB.]";
       expect(page.messages).toMatchObject([
         canonical,
-        { role: "user", content: placeholder, __o: { externalId: "native-2m" } },
-        { role: "assistant", content: placeholder, __o: { externalId: "native-34m" } },
+        { role: "user", content: placeholder, __aurotrone: { externalId: "native-2m" } },
+        { role: "assistant", content: placeholder, __aurotrone: { externalId: "native-34m" } },
         { role: "user", content: "External history continues" },
       ]);
       expect(Buffer.byteLength(JSON.stringify(page.messages))).toBeLessThan(4096);
@@ -260,7 +260,7 @@ it("appends hot transcript events without reading cold metadata on the caller", 
 it("validates worker admission for normalized logical inputs in a shared store", async () => {
   const input = { agentId: "Other", sessionKey: "Agent:Other:Fenced-History" };
   await withHistoryState(async (state) => {
-    const database = openOAgentDatabase({
+    const database = openAurotroneAgentDatabase({
       agentId: "main",
       env: state.env,
       path: state.statePath("shared-history.sqlite"),
@@ -352,7 +352,7 @@ it("reads a sparse page in the transcript worker", async () => {
     ]);
     await waitForSessionTranscriptProjection(target);
     const params = { ...historyParams(target, entry), max: 2 };
-    const diagnostics = channel("o.worker.task");
+    const diagnostics = channel("aurotrone.worker.task");
     const tasks: unknown[] = [];
     const record = (value: unknown) => {
       if (
@@ -399,7 +399,7 @@ it("waits for a missing projection and serves the original history request", asy
       { type: "message", id: "recovered", message: { role: "user", content: "Still here" } },
     ]);
     await waitForSessionTranscriptProjection(target);
-    openOAgentDatabase({ agentId: target.agentId, env: state.env })
+    openAurotroneAgentDatabase({ agentId: target.agentId, env: state.env })
       .db.prepare(
         "UPDATE session_transcript_index_state SET needs_rebuild = 1 WHERE session_id = ?",
       )
@@ -525,7 +525,7 @@ it("reduces full transcript recovery, usage, and MCP facts without caller-thread
       ),
     ]);
     await waitForSessionTranscriptProjection(target);
-    const { db } = openOAgentDatabase({ agentId: target.agentId, path: target.storePath });
+    const { db } = openAurotroneAgentDatabase({ agentId: target.agentId, path: target.storePath });
     const { queries: scans, restore } = observeHistorySql(db, (sql) =>
       /\b(?:transcript_events|session_transcript_active_events)\b/iu.test(sql),
     );

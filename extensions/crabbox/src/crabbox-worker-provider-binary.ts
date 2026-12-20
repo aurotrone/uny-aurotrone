@@ -1,10 +1,10 @@
-import { toErrorObject } from "o/plugin-sdk/error-runtime";
-import { racePromiseWithAbortSignal } from "o/plugin-sdk/time-runtime";
+import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
+import { racePromiseWithAbortSignal } from "aurotrone/plugin-sdk/time-runtime";
 import { resolveCrabboxBinary } from "./crabbox-binary.js";
 import { ensureManagedCrabboxBinary, type CrabboxBinary } from "./crabbox-managed-binary.js";
 
 export function createCrabboxWorkerBinaryResolver(dependencies: {
-  oRoot: string;
+  aurotroneRoot: string;
   signal: AbortSignal;
   warn: (message: string) => void;
 }) {
@@ -14,7 +14,7 @@ export function createCrabboxWorkerBinaryResolver(dependencies: {
   let defaultCandidate: string | undefined;
   const discoverDefault = () =>
     (defaultCandidate ??= resolveCrabboxBinary({
-      oRoot: dependencies.oRoot,
+      aurotroneRoot: dependencies.aurotroneRoot,
       pathEnv,
     }));
   return {

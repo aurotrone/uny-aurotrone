@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 import type { ChannelPlugin } from "../channels/plugins/types.plugin.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { SessionDeliveryRoute } from "../infra/session-delivery-queue.records.js";
 import { createUpdateRun, getUpdateRun } from "../infra/update-run-ledger.js";
 import {
@@ -13,7 +13,7 @@ import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import { loadBundledPluginFacade } from "../test-utils/bundled-plugin-public-surface.js";
 import { createTestRegistry } from "../test-utils/channel-plugins.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { normalizeSessionDeliveryState } from "../utils/delivery-context.shared.js";
 import * as noticeTransport from "./server-restart-sentinel-notice.js";
 import { createRestartSentinelSessionFixture } from "./server-restart-sentinel.test-support.js";
@@ -24,7 +24,7 @@ import {
 import { createUpdateRunNotifier } from "./update-run-notice.runtime.js";
 
 it("authorizes linked admins through Discord's direct-recipient grammar and current grant", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const { discordPlugin } = await loadBundledPluginFacade<{ discordPlugin: ChannelPlugin }>({
       pluginId: "discord",
       artifactBasename: "api.js",
@@ -36,7 +36,7 @@ it("authorizes linked admins through Discord's direct-recipient grammar and curr
       null,
       "default",
     );
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       channels: { discord: { defaultAccount: "team", accounts: { team: {} } } },
       gateway: {
         auth: { identityScopes: { "ada@example.test": ["operator.admin"] } },
@@ -127,7 +127,7 @@ it("authorizes linked admins through Discord's direct-recipient grammar and curr
 it.each(["1712345678.123456", undefined])(
   "preserves Slack's acknowledged thread scope (%s)",
   async (threadId) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const { slackPlugin } = await loadBundledPluginFacade<{ slackPlugin: ChannelPlugin }>({
         pluginId: "slack",
         artifactBasename: "api.js",
@@ -139,7 +139,7 @@ it.each(["1712345678.123456", undefined])(
         null,
         "default",
       );
-      const cfg: OConfig = { commands: { ownerAllowFrom: ["slack:U12345678"] } };
+      const cfg: AurotroneConfig = { commands: { ownerAllowFrom: ["slack:U12345678"] } };
       const sessionKey = "agent:main:slack:direct:U12345678";
       const session = {
         ...createRestartSentinelSessionFixture(sessionKey, {

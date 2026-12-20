@@ -4,7 +4,7 @@ import { basenameFromAnyPath } from "@aurotrone/media-core/file-name";
 import { isPassThroughRemoteMediaSource } from "@aurotrone/media-core/media-source-url";
 import { detectMime, mimeTypeFromFilePath } from "@aurotrone/media-core/mime";
 import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
-import { resolveSendableOutboundReplyParts } from "o/plugin-sdk/reply-payload";
+import { resolveSendableOutboundReplyParts } from "aurotrone/plugin-sdk/reply-payload";
 import { resolveSessionAgentId } from "../../agents/agent-scope.js";
 import {
   mapContainerPathToWorkspaceRoot,
@@ -23,7 +23,7 @@ import { resolveSandboxConfigForAgent } from "../../agents/sandbox/config.js";
 import { withSandboxRuntimeStatusInWorker } from "../../agents/sandbox/runtime-status.js";
 import type { SandboxContext, SandboxWorkspaceAccess } from "../../agents/sandbox/types.js";
 import type { CapturedSessionEntryReadSource } from "../../config/sessions/session-entry-read-source.types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { logVerbose } from "../../globals.js";
 import { FsSafeError } from "../../infra/fs-safe.js";
 import { collectReplyMediaEntries } from "../../infra/outbound/reply-media-entries.js";
@@ -132,7 +132,7 @@ export type PreparedReplyMedia = readonly {
 }[];
 
 type ReplyMediaSourcePreparationParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionKey?: string;
   agentId?: string;
   workspaceDir: string;

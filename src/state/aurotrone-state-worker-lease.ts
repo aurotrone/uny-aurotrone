@@ -3,31 +3,31 @@ import { throwSqliteLifecycleErrors } from "../infra/sqlite-lifecycle-errors.js"
 import { SqliteWorkerError, isSqliteWorkerStoreAvailable } from "../infra/sqlite-worker-store.js";
 import { getPluginSharedStateResourceHost } from "../plugins/plugin-shared-state-admission.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { captureODatabaseMaintenanceResource } from "./o-state-db-async-lifecycle.js";
-import { getOStateDatabaseTerminalFailureAsync } from "./o-state-db-cache.js";
-import type { OStateWorkerContext } from "./o-state-worker-context.types.js";
-import { hydrateOStateWorkerError } from "./o-state-worker-error.js";
+import { captureAurotroneDatabaseMaintenanceResource } from "./aurotrone-state-db-async-lifecycle.js";
+import { getAurotroneStateDatabaseTerminalFailureAsync } from "./aurotrone-state-db-cache.js";
+import type { AurotroneStateWorkerContext } from "./aurotrone-state-worker-context.types.js";
+import { hydrateAurotroneStateWorkerError } from "./aurotrone-state-worker-error.js";
 import {
   runWithCapturedWorkerContext,
-  runWithOStateWorkerStore,
-} from "./o-state-worker-operation.js";
-import type { DomainScope, Store } from "./o-state-worker-store.types.js";
+  runWithAurotroneStateWorkerStore,
+} from "./aurotrone-state-worker-operation.js";
+import type { DomainScope, Store } from "./aurotrone-state-worker-store.types.js";
 
-export type OStateWorkerLease = DomainScope & {
+export type AurotroneStateWorkerLease = DomainScope & {
   readonly ready: Promise<void>;
   runOperation<T>(operation: (scope: DomainScope) => Promise<T>): Promise<T>;
   release(): Promise<void>;
   retire(): Promise<void>;
 };
-export function retainOStateWorkerLease(
-  context: OStateWorkerContext,
+export function retainAurotroneStateWorkerLease(
+  context: AurotroneStateWorkerContext,
   owner: {
-    open(context: OStateWorkerContext): Promise<Store | undefined>;
+    open(context: AurotroneStateWorkerContext): Promise<Store | undefined>;
     retainOperation(store: Store, onNativeLost?: () => void): () => void | Promise<void>;
   },
   finalize?: (scope: DomainScope) => Promise<void>,
   onNativeLost?: () => void,
-): OStateWorkerLease {
+): AurotroneStateWorkerLease {
   const host = getPluginSharedStateResourceHost();
   host?.assertSharedStateAdmission();
   const maintenance = context.maintenanceScope;
@@ -222,7 +222,7 @@ export function retainOStateWorkerLease(
     void closing.catch(() => undefined);
     return closing;
   };
-  const lease: OStateWorkerLease = {
+  const lease: AurotroneStateWorkerLease = {
     ready: ready.promise,
     execute: (command, options) =>
       runWithAdmission((operationScope) => operationScope.execute(command, options)),
@@ -232,11 +232,11 @@ export function retainOStateWorkerLease(
   };
   maintenance?.own(lease, "shared-resources", release);
   const resource = maintenance
-    ? captureODatabaseMaintenanceResource(lease, maintenance)
+    ? captureAurotroneDatabaseMaintenanceResource(lease, maintenance)
     : undefined;
   const acquire = async () => {
     try {
-      const failure = await getOStateDatabaseTerminalFailureAsync(context);
+      const failure = await getAurotroneStateDatabaseTerminalFailureAsync(context);
       if (failure) {
         throw failure;
       }
@@ -250,7 +250,7 @@ export function retainOStateWorkerLease(
         void retire();
         onNativeLost?.();
       });
-      retained = runWithOStateWorkerStore(
+      retained = runWithAurotroneStateWorkerStore(
         store,
         context,
         async (operationScope) => {
@@ -267,7 +267,7 @@ export function retainOStateWorkerLease(
         throw new SqliteWorkerError("Shared-state worker lease is closed", "closed");
       }
     } catch (error) {
-      const failure = error instanceof Error ? hydrateOStateWorkerError(error) : error;
+      const failure = error instanceof Error ? hydrateAurotroneStateWorkerError(error) : error;
       admitted.reject(failure);
       try {
         await retire();

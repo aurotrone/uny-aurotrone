@@ -3,8 +3,8 @@ import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execu
 import * as admission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
 import { sessionChanges, type SessionRowChange } from "../../sessions/session-row-changes.js";
-import { closeOAgentDatabasesAsync } from "../../state/o-agent-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { captureRuntimeConfigAsyncReader } from "../io.runtime.js";
 import { upsertSessionEntryCore } from "./session-accessor.js";
 import {
@@ -14,7 +14,7 @@ import {
 } from "./session-sharing-store.js";
 
 it("changes only existing member access through the worker and publishes committed facts", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     await captureRuntimeConfigAsyncReader()();
     const scope = { agentId: "main", sessionKey: "agent:main:member-access" };
     const entry = { sessionId: "member-access", updatedAt: 1 };
@@ -104,7 +104,7 @@ it("changes only existing member access through the worker and publishes committ
       sql.restore();
       stop();
     }
-    await closeOAgentDatabasesAsync();
+    await closeAurotroneAgentDatabasesAsync();
     expect((await readSessionMembersInWorker(scope)).members).toEqual([
       { ...grant, access: "suggest" },
     ]);

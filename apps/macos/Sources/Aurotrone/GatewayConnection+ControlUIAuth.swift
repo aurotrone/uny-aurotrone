@@ -1,6 +1,6 @@
 import Foundation
-import OKit
-import OProtocol
+import AurotroneKit
+import AurotroneProtocol
 
 extension GatewayConnection {
     /// The released v2026.9.6 UI understands only shared startup credentials.
@@ -49,7 +49,7 @@ extension GatewayConnection {
         let binding = try await self.controlUiAuthBinding(ifCurrentServerLease: lease)
         guard let snapshot = self.lastSnapshot,
               snapshot.auth["role"]?.value as? String == "operator",
-              let scopeValues = snapshot.auth["scopes"]?.value as? [OProtocol.AnyCodable],
+              let scopeValues = snapshot.auth["scopes"]?.value as? [AurotroneProtocol.AnyCodable],
               let identity = DeviceIdentityStore.loadOrCreatePersisted(), binding.deviceId == identity.deviceId
         else { throw CancellationError() }
         let scopes = scopeValues.compactMap { $0.value as? String }
@@ -67,7 +67,7 @@ extension GatewayConnection {
             // binding identifies its selected credential, not merely saved config.
             method = binding.source == .sharedToken ? "token" : binding.source.rawValue
         }
-        let credential: DashboardNativeGatewayAuth.Credential? = if lease.route.isOIDTunnel {
+        let credential: DashboardNativeGatewayAuth.Credential? = if lease.route.isAurotroneIDTunnel {
             .ingress
         } else {
             Self.controlUiCredential(
@@ -75,7 +75,7 @@ extension GatewayConnection {
         }
         guard let credential else { throw CancellationError() }
         let client = [
-            "id": "o-macos", "mode": "ui",
+            "id": "aurotrone-macos", "mode": "ui",
             "displayName": InstanceIdentity.displayName,
             "version": Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "dev",
             "platform": InstanceIdentity.platformString, "deviceFamily": InstanceIdentity.deviceFamily,

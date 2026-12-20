@@ -10,7 +10,7 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { AsyncWorkScope, trackAsyncWork } from "../shared/async-work-scope.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
-import { discoverOPlugins } from "./discovery.js";
+import { discoverAurotronePlugins } from "./discovery.js";
 import { resolvePluginDoctorContractArtifact } from "./doctor-contract-artifact.js";
 import { buildInstalledPluginIndexRecords } from "./installed-plugin-index-record-builder.js";
 import { loadPluginManifestRegistryCore } from "./manifest-registry.js";
@@ -88,7 +88,7 @@ function installedFixture(id: string) {
         aurotrone: { extensions: ["./index.js"] },
       }),
     };
-    fs.writeFileSync(path.join(root, "o.plugin.json"), metadata.manifest);
+    fs.writeFileSync(path.join(root, "aurotrone.plugin.json"), metadata.manifest);
     fs.writeFileSync(path.join(root, "package.json"), metadata.packageJson);
     return metadata;
   };
@@ -104,7 +104,7 @@ it("keeps registry metadata and index fingerprints on the captured generation", 
   const id = "generation-owner";
   const { root: pluginDir, write, env } = installedFixture(id);
   const first = write("1.0.0");
-  const discovery = discoverOPlugins({ env, installRecords: {} });
+  const discovery = discoverAurotronePlugins({ env, installRecords: {} });
   expect(discovery.candidates.find((candidate) => candidate.idHint === id)).toBeDefined();
   write("2.0.0");
   const registry = loadPluginManifestRegistryCore({ env, discovery, installRecords: {} });
@@ -506,7 +506,7 @@ it("retires a cache released by a borrower captured before package replacement",
   const cleaned = vi.fn();
   retainPluginCache(cache);
   const retainers = resolveGlobalSingleton(
-    Symbol.for("o.pluginCacheRetainers"),
+    Symbol.for("aurotrone.pluginCacheRetainers"),
     () =>
       new WeakMap<
         object,

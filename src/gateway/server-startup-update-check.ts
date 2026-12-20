@@ -1,6 +1,6 @@
 import { setImmediate as nextTurn } from "node:timers/promises";
 import { applyRemoteModelCatalogUpdate } from "../agents/prepared-model-runtime.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { racePromiseWithAbortSignal } from "../infra/abort-signal.js";
 import type { GatewayActiveWorkInspectors } from "../infra/gateway-active-work.js";
 import type { GatewayScheduler } from "../infra/gateway-scheduler.js";
@@ -26,7 +26,7 @@ import { startUpdateRunWatcher, wakeUpdateRunWatcher } from "./update-run-watche
 export function createDeferredGatewayUpdateCheck(params: {
   scheduler: GatewayScheduler;
   startupTrace?: GatewayStartupTrace;
-  getConfig: () => OConfig;
+  getConfig: () => AurotroneConfig;
   getPluginRegistry: () => PluginRegistry | undefined;
   log: {
     info: (msg: string) => void;

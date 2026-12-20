@@ -1,8 +1,8 @@
-import type { ChannelToolSend } from "o/plugin-sdk/channel-contract";
-import { stripChannelTargetPrefix } from "o/plugin-sdk/channel-core";
-import type { ReplyToMode } from "o/plugin-sdk/config-contracts";
-import { isSingleUseReplyToMode } from "o/plugin-sdk/reply-reference";
-import { isRecord, normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import type { ChannelToolSend } from "aurotrone/plugin-sdk/channel-contract";
+import { stripChannelTargetPrefix } from "aurotrone/plugin-sdk/channel-core";
+import type { ReplyToMode } from "aurotrone/plugin-sdk/config-contracts";
+import { isSingleUseReplyToMode } from "aurotrone/plugin-sdk/reply-reference";
+import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { MSTeamsConfig } from "../runtime-api.js";
 import { extractMSTeamsConversationMessageId, normalizeMSTeamsConversationId } from "./inbound.js";
 import { resolveMSTeamsReplyPolicy, resolveMSTeamsRouteConfig } from "./policy.js";

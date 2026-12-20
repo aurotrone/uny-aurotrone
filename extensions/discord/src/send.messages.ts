@@ -4,7 +4,7 @@ import type {
   RESTGetAPIChannelMessagesPinsResult,
 } from "discord-api-types/v10";
 import { ChannelType, Routes } from "discord-api-types/v10";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import {
   createThread,
   deleteChannelMessage,

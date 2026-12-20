@@ -43,7 +43,7 @@ type WorkingPhraseProps = {
 };
 
 defineSolidBridge<WorkingPhraseProps>(
-  "o-working-phrase",
+  "aurotrone-working-phrase",
   (props, host) => {
     host.style.display = "contents";
     const label = createMemo(() => {
@@ -82,15 +82,15 @@ defineSolidBridge<WorkingPhraseProps>(
 
 declare global {
   interface HTMLElementTagNameMap {
-    "o-working-phrase": SolidBridgeElement<WorkingPhraseProps>;
+    "aurotrone-working-phrase": SolidBridgeElement<WorkingPhraseProps>;
   }
 }
 
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "o-working-phrase": HTMLAttributes<HTMLElementTagNameMap["o-working-phrase"]> &
-        Properties<HTMLElementTagNameMap["o-working-phrase"]> & {
+      "aurotrone-working-phrase": HTMLAttributes<HTMLElementTagNameMap["aurotrone-working-phrase"]> &
+        Properties<HTMLElementTagNameMap["aurotrone-working-phrase"]> & {
           "prop:phrases"?: WorkingPhraseProps["phrases"];
         };
     }

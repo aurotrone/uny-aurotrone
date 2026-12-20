@@ -215,7 +215,7 @@ type TalkBenchProof = {
 
 declare global {
   interface Window {
-    oTalkBench: TalkBenchProof;
+    aurotroneTalkBench: TalkBenchProof;
   }
 }
 export async function installTalkPerfFixture(
@@ -269,7 +269,7 @@ export async function installTalkPerfFixture(
       };
       const silentPcm100ms = transport === "gateway-relay" ? btoa("\0".repeat(4_800)) : "";
       const sendRelay = (payload: Record<string, unknown>) => {
-        const gateway = (window as MockGatewayWindow).oControlUiE2eGateway!;
+        const gateway = (window as MockGatewayWindow).aurotroneControlUiE2eGateway!;
         gateway.emit("talk.event", { relaySessionId: "relay-bench", ...payload });
       };
       let previousTranscriptId: string | null = null;
@@ -417,7 +417,7 @@ export async function installTalkPerfFixture(
         },
         tooltipOpenAtStart: false,
         get tooltipOpenAtEnd() {
-          return document.querySelector("o-tooltip[open]") !== null;
+          return document.querySelector("aurotrone-tooltip[open]") !== null;
         },
         tooltipChanges: 0,
         transcriptLatenciesMs: [],
@@ -635,7 +635,7 @@ export async function installTalkPerfFixture(
           proof.tooltipOpenAtStart = observeTooltips && proof.tooltipOpenAtEnd;
           proof.focusedStop = undefined;
           const trigger = focusedStop ? document.activeElement : null;
-          const tooltip = trigger?.closest("o-tooltip");
+          const tooltip = trigger?.closest("aurotrone-tooltip");
           if (focusedStop) {
             if (
               !(trigger instanceof HTMLButtonElement) ||
@@ -672,7 +672,7 @@ export async function installTalkPerfFixture(
               proof.tooltipChanges += records.filter(
                 (record) =>
                   record.target instanceof Element &&
-                  record.target.localName === "o-tooltip" &&
+                  record.target.localName === "aurotrone-tooltip" &&
                   (!focusedStop || record.target === tooltip),
               ).length;
             });
@@ -694,7 +694,7 @@ export async function installTalkPerfFixture(
                   if (
                     record.type !== "attributes" ||
                     !(record.target instanceof Element) ||
-                    !record.target.closest("o-microphone-activity")
+                    !record.target.closest("aurotrone-microphone-activity")
                   ) {
                     continue;
                   }
@@ -743,7 +743,7 @@ export async function installTalkPerfFixture(
           finishResponding();
         },
       };
-      window.oTalkBench = proof;
+      window.aurotroneTalkBench = proof;
       if (transport === "gateway-relay") {
         const outputRecords = new WeakMap<AudioBufferSourceNode, PcmOutputRecord>();
         // oxlint-disable-next-line typescript/unbound-method
@@ -999,9 +999,9 @@ export async function saveTalkFailure(page: Page, prefix: string, error: unknown
       visibility: document.visibilityState,
       documentHidden: document.hidden,
       documentFocused: document.hasFocus(),
-      nativeAudio: window.oTalkBench?.readNativeAudioState(),
-      pcm: window.oTalkBench?.readPcm(),
-      cleanup: window.oTalkBench?.readPcmCleanup(),
+      nativeAudio: window.aurotroneTalkBench?.readNativeAudioState(),
+      pcm: window.aurotroneTalkBench?.readPcm(),
+      cleanup: window.aurotroneTalkBench?.readPcmCleanup(),
       activity: [...document.querySelectorAll(".agent-chat__voice-activity")].map((element) => ({
         status: element.getAttribute("data-status"),
         level: element.getAttribute("data-level"),

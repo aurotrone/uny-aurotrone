@@ -31,10 +31,10 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 type ExecCall = { defaults: Record<string, unknown>; params: { command: string } };
 
-function makeParams(workspaceDir = tempDirs.make("o-export-command-")) {
+function makeParams(workspaceDir = tempDirs.make("aurotrone-export-command-")) {
   return commandFixture("/export-trajectory", {
     workspaceDir,
-    cfg: { session: { store: "/tmp/o-sessions.json" } },
+    cfg: { session: { store: "/tmp/aurotrone-sessions.json" } },
     ctx: { SessionKey: "agent:main:slash-session", AccountId: "account-1" },
   });
 }
@@ -96,7 +96,7 @@ describe("buildExportTrajectoryCommandReply", () => {
     expect(reply.text).toContain(
       "Trajectory exports can include prompts, model messages, tool schemas",
     );
-    expect(reply.text).toContain("https://docs.o.ai/tools/trajectory");
+    expect(reply.text).toContain("https://docs.aurotrone.ai/tools/trajectory");
     expect(reply.text).toContain("do not use allow-all");
     expect(reply.text).toContain("Allowed decisions: allow-once, deny");
     expect(execCalls).toHaveLength(1);
@@ -108,7 +108,7 @@ describe("buildExportTrajectoryCommandReply", () => {
       trigger: "export-trajectory",
       approvalFollowupMode: "agent",
       sessionId: "session-1",
-      sessionStore: "/tmp/o-sessions.json",
+      sessionStore: "/tmp/aurotrone-sessions.json",
       currentChannelId: "bot",
       accountId: "account-1",
       approvalReviewerDeviceId: "device-trajectory-reviewer",
@@ -201,7 +201,7 @@ describe("buildExportTrajectoryCommandReply", () => {
       const reply = await buildExportTrajectoryCommandReply(params);
       if (!hasRoute) {
         expect(reply.text).toBe(
-          "Aurotrone couldn’t find a private chat with an owner for the export request. If you’re an owner, run /export-trajectory in a direct chat with O.",
+          "Aurotrone couldn’t find a private chat with an owner for the export request. If you’re an owner, run /export-trajectory in a direct chat with Aurotrone.",
         );
         expect(execCalls).toHaveLength(0);
         expect(privateReplies).toHaveLength(0);
@@ -214,7 +214,7 @@ describe("buildExportTrajectoryCommandReply", () => {
           suppressed:
             "Trajectory exports are sensitive. Private delivery of the export request was suppressed.",
           failed:
-            "Aurotrone couldn’t send the export request to an owner privately. If you’re an owner, run /export-trajectory in a direct chat with O.",
+            "Aurotrone couldn’t send the export request to an owner privately. If you’re an owner, run /export-trajectory in a direct chat with Aurotrone.",
         }[outcome],
       );
       expect(reply.text).not.toContain(params.workspaceDir);

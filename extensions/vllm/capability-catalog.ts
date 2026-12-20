@@ -1,4 +1,4 @@
-import type { PluginCapabilityCatalogHostEntry } from "o/plugin-sdk/plugin-entry";
+import type { PluginCapabilityCatalogHostEntry } from "aurotrone/plugin-sdk/plugin-entry";
 import { vllmOmniRealtimeVoiceProvider } from "./realtime-voice-provider.js";
 
 const catalog: PluginCapabilityCatalogHostEntry = () => ({

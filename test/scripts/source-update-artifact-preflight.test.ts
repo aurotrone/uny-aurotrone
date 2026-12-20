@@ -17,7 +17,7 @@ function installedCheckout() {
     .spyOn(liveGatewayDistFence, "resolveLiveManagedGatewayDistFence")
     .mockResolvedValue({ refuse: false });
   onTestFinished(() => fence.mockRestore());
-  const root = tempDirs.make("o-installed-artifact-preflight-");
+  const root = tempDirs.make("aurotrone-installed-artifact-preflight-");
   const { write } = fixtureFiles(root);
   fs.mkdirSync(path.join(root, ".git"));
   write("package.json", '{"name":"aurotrone","type":"module"}');
@@ -109,7 +109,7 @@ describe("published source updater candidate-build preflight", () => {
       expect(f.owner()).toBe(prepared === undefined ? undefined : record);
       f.expectPreserved();
       expect(
-        fs.readdirSync(f.root).filter((name) => name.startsWith(".o-runtime-")),
+        fs.readdirSync(f.root).filter((name) => name.startsWith(".aurotrone-runtime-")),
       ).toEqual([]);
     },
   );

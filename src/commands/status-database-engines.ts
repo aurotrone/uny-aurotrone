@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { formatDatabaseStoreDiagnostic } from "../infra/database-engine/diagnostics-format.js";
 import type { DatabaseStoreDiagnostic } from "../infra/database-engine/diagnostics.js";
 
@@ -9,7 +9,7 @@ export type StatusDatabaseEngines = {
 };
 
 export async function resolveStatusDatabaseEngines(
-  config: OConfig,
+  config: AurotroneConfig,
   stores?: DatabaseStoreDiagnostic[],
 ): Promise<StatusDatabaseEngines> {
   if (stores) {

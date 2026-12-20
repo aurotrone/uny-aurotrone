@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import type { SpeechProviderPlugin } from "../plugins/types.js";
 import { createSpeechProviderRegistry } from "./provider-registry-core.js";
 import { speechProvider as provider } from "./speech-provider.test-support.js";
@@ -28,7 +28,7 @@ vi.mock("./provider-registry.js", async (importOriginal) => ({
 
 describe("speech provider registry", () => {
   const select = (
-    cfg: OConfig,
+    cfg: AurotroneConfig,
     prefs: TtsUserPrefs,
     providers: readonly SpeechProviderPlugin[],
     configuredByProvider = new Map<string, boolean>(),
@@ -40,10 +40,10 @@ describe("speech provider registry", () => {
       configuredByProvider,
     });
   };
-  const personaCfg = (extra: OConfig["tts"] = {}) =>
+  const personaCfg = (extra: AurotroneConfig["tts"] = {}) =>
     ({
       tts: { persona: "p", personas: { p: { provider: "persona-provider" } }, ...extra },
-    }) as OConfig;
+    }) as AurotroneConfig;
   it("resolves deterministic fallback order and aliases from a supplied provider inventory", () => {
     const inventory = [
       provider("openai", { aliases: ["oai"], autoSelectOrder: 5 }),
@@ -145,7 +145,7 @@ describe("speech provider registry", () => {
     const inventory = [provider("openai")];
     const cfg = {
       agents: { defaults: { voiceModel: { primary: "edge/edge-tts" } } },
-    } as OConfig;
+    } as AurotroneConfig;
 
     expect(resolveTtsProviderOrder("openai", cfg, inventory)).toEqual(["openai", "microsoft"]);
   });

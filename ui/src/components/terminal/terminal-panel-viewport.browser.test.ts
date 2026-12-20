@@ -4,7 +4,7 @@ import "./terminal-panel-registration.tsx";
 it.runIf("__vitest_browser__" in globalThis)(
   "shows the terminal canvas inside its active viewport",
   async () => {
-    const panel = document.createElement("o-terminal-panel");
+    const panel = document.createElement("aurotrone-terminal-panel");
     panel.available = true;
     document.body.append(panel);
     try {

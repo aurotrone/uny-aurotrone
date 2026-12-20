@@ -1,6 +1,6 @@
 import AppKit
-import ODiscovery
-import OKit
+import AurotroneDiscovery
+import AurotroneKit
 import SwiftUI
 
 extension OnboardingView {
@@ -59,14 +59,14 @@ extension OnboardingView {
                 {
                     self.selectLocalGateway()
                 }
-                if MacOIDFeature.isEnabled {
+                if MacAurotroneIDFeature.isEnabled {
                     self.connectionChoiceButton(
                         title: "Sign in with Aurotrone ID",
                         subtitle: "Use a auro you own, from anywhere. No VPN or token.",
                         systemImage: "person.crop.circle",
                         selected: false)
                     {
-                        self.beginOIDSignIn()
+                        self.beginAurotroneIDSignIn()
                     }
                 }
                 self.connectionChoiceButton(
@@ -106,14 +106,14 @@ extension OnboardingView {
             Text("How do you reach the computer it runs on?")
                 .foregroundStyle(.secondary)
             self.onboardingCard(spacing: 12, padding: 14) {
-                if MacOIDFeature.isEnabled {
+                if MacAurotroneIDFeature.isEnabled {
                     self.connectionChoiceButton(
                         title: "Sign in with Aurotrone ID",
                         subtitle: "Use a auro you own, from anywhere.",
                         systemImage: "person.crop.circle",
                         selected: false)
                     {
-                        self.beginOIDSignIn()
+                        self.beginAurotroneIDSignIn()
                     }
                     self.connectionChoiceButton(
                         title: "Use a node invitation",
@@ -173,9 +173,9 @@ extension OnboardingView {
 
     func reachabilityPage() -> some View {
         onboardingPage {
-            OnboardingReachabilityContent(unavailableReason: self.AurotroneID.accountUnavailableReason) {
-                self.AurotroneID.begin(.makeReachable)
-                self.showOID = true
+            OnboardingReachabilityContent(unavailableReason: self.openAuroID.accountUnavailableReason) {
+                self.openAuroID.begin(.makeReachable)
+                self.showAurotroneID = true
             }
         }
     }
@@ -565,7 +565,7 @@ extension OnboardingView {
                 Spacer(minLength: 0)
                 SelectionStateIndicator(selected: selected)
             }
-            .AurotroneSelectableRowChrome(selected: selected)
+            .openAuroSelectableRowChrome(selected: selected)
         }
         .buttonStyle(.plain)
     }
@@ -573,7 +573,7 @@ extension OnboardingView {
     func cliPage() -> some View {
         let bundled = BundledRuntime.isBundledApp
         let detail = bundled
-            ? "Everything needed to run the Gateway is included in O. " +
+            ? "Everything needed to run the Gateway is included in Aurotrone. " +
             "The app prepares a private copy in your user folder and starts it on this Mac."
             : "Aurotrone is setting up its Gateway background service on this Mac. " +
             "Published Stable and Beta installs are usually quick. " +
@@ -598,7 +598,7 @@ extension OnboardingView {
                     title: bundled ? "Start the Gateway" : "Start the background service",
                     detail: bundled
                         ? (GatewayProcessManager.shared.gatewayHosting == .service
-                            ? "Keeps running after you quit O."
+                            ? "Keeps running after you quit Aurotrone."
                             : "Runs while Aurotrone is open.")
                         : "Runs quietly and starts again after a restart.",
                     state: self.installStepStates.service)
@@ -617,7 +617,7 @@ extension OnboardingView {
                                 !GatewayProcessManager.shared.keepGatewayRunningAvailable)
                         Text(
                             "Runs the Gateway as a background service so channels and automations " +
-                                "keep working after you quit O.")
+                                "keep working after you quit Aurotrone.")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)

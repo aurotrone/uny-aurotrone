@@ -9,6 +9,7 @@ import type { SessionEntry } from "../config/sessions/types.js";
 import { resolveTranscriptPageEnd } from "../sessions/transcript-anchor-page.js";
 import type { TranscriptReadWindow } from "../sessions/transcript-read-window.js";
 import { isSteeredTurnInput } from "../sessions/user-turn-transcript.metadata.js";
+import { isSilentAssistantTranscriptMessage } from "../shared/chat-message-content.js";
 import { messageHasToolResultShape } from "./chat-display-projection.canvas.js";
 import {
   projectChatDisplayMessagesWithState,
@@ -21,7 +22,12 @@ import {
   projectedHistoryTurnBoundary,
   createPreSessionStartAnnouncePairFilter,
 } from "./chat-display-projection.history.js";
-import { chatTurnRunId, ChatTurnVisibility, isChatTurnActivity } from "./chat-turn-visibility.js";
+import {
+  chatTurnRunId,
+  ChatTurnVisibility,
+  isChatTurnActivity,
+  isSilentChatTurnEnd,
+} from "./chat-turn-visibility.js";
 import type { CurrentUserProfileDisplayResolver } from "./current-user-profile-display.js";
 import type {
   SessionTranscriptPageReader,
@@ -118,12 +124,12 @@ export function paginateSessionMessages(
 }
 
 export function readChatHistoryMessageId(message: unknown): string | undefined {
-  const id = asOptionalRecord(asOptionalRecord(message)?.["__o"])?.id;
+  const id = asOptionalRecord(asOptionalRecord(message)?.["__aurotrone"])?.id;
   return typeof id === "string" && id ? id : undefined;
 }
 
 export function readChatHistoryMessageSeq(message: unknown): number | undefined {
-  const metadata = asOptionalRecord(asOptionalRecord(message)?.["__o"]);
+  const metadata = asOptionalRecord(asOptionalRecord(message)?.["__aurotrone"]);
   return asPositiveSafeInteger(metadata?.seq);
 }
 
@@ -244,6 +250,27 @@ function isNewHistoryTurn(message: unknown): boolean {
     !isSteeredTurnInput(row) &&
     !messageHasToolResultShape(row),
   );
+}
+
+export function readChatHistorySilentReply({
+  rawMessages,
+  overreadContextMessage,
+}: IncrementalChatHistoryTail) {
+  const last = rawMessages.at(-1);
+  if (!isSilentChatTurnEnd(last) || !isSilentAssistantTranscriptMessage(last)) {
+    return undefined;
+  }
+  const runId = chatTurnRunId(last);
+  const messageId = readChatHistoryMessageId(last);
+  const start = rawMessages.findLastIndex(isNewHistoryTurn);
+  if (!runId || !messageId || (start < 0 && !isNewHistoryTurn(overreadContextMessage))) {
+    return undefined;
+  }
+  const turns = new ChatTurnVisibility();
+  for (let index = start + 1; index < rawMessages.length; index++) {
+    turns.observeRun(rawMessages[index]);
+  }
+  return turns.outcome(runId) === "silent" ? { runId, messageId } : undefined;
 }
 
 type ChatHistoryRecoveryContext = { newer: unknown[]; keepActivityFor?: Set<string> };
@@ -500,7 +527,7 @@ async function readIncrementalChatHistoryTailAttempt(params: {
     if (
       newestPageSeq === undefined ||
       (offset === 0 &&
-        !result.projected.some((row) => asOptionalRecord(row["__o"])?.silentTurnActivity))
+        !result.projected.some((row) => asOptionalRecord(row["__aurotrone"])?.silentTurnActivity))
     ) {
       return result;
     }

@@ -10,19 +10,19 @@ import { resolveGatewayStartupFailureExitCode } from "../cli/gateway-cli/startup
 import { testApi as configGuardTestApi } from "../cli/program/config-guard.js";
 import * as serviceInstallation from "../cli/run-main-service-installation.js";
 import { createGatewayDispatchStartupTrace } from "../cli/startup-trace.js";
-import { writeOConfig } from "../config/test-helpers.js";
+import { writeAurotroneConfig } from "../config/test-helpers.js";
 import { runDoctorHealthFlow } from "../flows/doctor-health.js";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
 import * as snapshotSource from "../infra/sqlite-snapshot-source.js";
 import { sqliteWorkerPreloadEnv } from "../infra/sqlite-worker-preload.test-support.js";
 import { withAgentDatabaseStartupAdmission } from "../state/agent-database-startup.js";
 import { withLiveStateReads } from "../state/artifact-preserving-state-reads.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/o-agent-db-contract.js";
-import { getOAgentMigrationSchema } from "../state/o-agent-schema-history.js";
-import { AUROTRONE_AGENT_SCHEMA_V24_SQL } from "../state/o-agent-schema-v24.test-support.js";
-import { recordODatabaseQuarantine } from "../state/o-quarantine-store.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import { resolveDatabasePath } from "../state/o-state-db.paths.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
+import { getAurotroneAgentMigrationSchema } from "../state/aurotrone-agent-schema-history.js";
+import { AUROTRONE_AGENT_SCHEMA_V24_SQL } from "../state/aurotrone-agent-schema-v24.test-support.js";
+import { recordAurotroneDatabaseQuarantine } from "../state/aurotrone-quarantine-store.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { resolveDatabasePath } from "../state/aurotrone-state-db.paths.js";
 import { cleanupSessionStateForTest } from "../test-utils/session-state-cleanup.js";
 import { withDoctorConfigPreflightHome } from "./doctor-config-preflight.test-support.js";
 import * as schemaMigrations from "./doctor-schema-migrations.js";
@@ -47,20 +47,20 @@ afterEach(async () => {
 async function fixture(run: (pathname: string, home: string) => Promise<void>, version = 24) {
   await withDoctorConfigPreflightHome(async (home) => {
     const stateDir = path.join(home, ".aurotrone");
-    await writeOConfig(home, {
+    await writeAurotroneConfig(home, {
       gateway: { mode: "local" },
       plugins: { enabled: false },
       meta: { migrations: { webhookListeners: true } },
       agents: { defaults: { workspace: path.join(home, "workspace") } },
     });
-    openOStateDatabase();
+    openAurotroneStateDatabase();
     await cleanupSessionStateForTest();
-    const pathname = path.join(stateDir, "agents", "aurotrone", "agent", "o-agent.sqlite");
+    const pathname = path.join(stateDir, "agents", "aurotrone", "agent", "aurotrone-agent.sqlite");
     await fs.mkdir(path.dirname(pathname), { recursive: true });
     {
       using db = new DatabaseSync(pathname);
       db.exec(
-        version === 24 ? AUROTRONE_AGENT_SCHEMA_V24_SQL : getOAgentMigrationSchema(version),
+        version === 24 ? AUROTRONE_AGENT_SCHEMA_V24_SQL : getAurotroneAgentMigrationSchema(version),
       );
       db.exec(`PRAGMA user_version=${version};
         INSERT INTO schema_meta (meta_key, role, schema_version, agent_id, created_at, updated_at)
@@ -272,7 +272,7 @@ test("preserves and removes an orphan session window its automatic migration val
       expect(db.prepare("SELECT session_id FROM session_windows").all()).toEqual([]);
     }
     const recovery = (await fs.readdir(path.dirname(pathname))).find((file) =>
-      file.startsWith("o-session-window-recovery-"),
+      file.startsWith("aurotrone-session-window-recovery-"),
     );
     expect(recovery).toBeDefined();
     using backup = new DatabaseSync(
@@ -287,7 +287,7 @@ test("preserves and removes an orphan session window its automatic migration val
 
 test("leaves a quarantined older store unmigrated for checked Doctor recovery", async () => {
   await fixture(async (pathname) => {
-    recordODatabaseQuarantine(pathname, "corrupt index", {
+    recordAurotroneDatabaseQuarantine(pathname, "corrupt index", {
       env: process.env,
       assertCurrent() {},
     });

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { AuthProfileStore } from "../../agents/auth-profiles.js";
 import { createApiKeyCredential } from "../../agents/auth-profiles/credential-fixtures.test-support.js";
 import type { ModelCatalogEntry } from "../../agents/model-catalog.types.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { resolveConfigForRead } from "../../config/io.read-helpers.js";
 import { setConfigResolutionFacts } from "../../config/resolution-facts.js";
 import type { ModelProviderConfig } from "../../config/types.models.js";
@@ -19,7 +19,7 @@ const resolveAuthProfileEligibilityMock = vi.fn<
   reasonCode: "invalid_expires",
 }));
 const resolveSecretRefStringMock = vi.fn(async () => "resolved-secret");
-type ProviderAuthInput = { cfg: OConfig; provider: string };
+type ProviderAuthInput = { cfg: AurotroneConfig; provider: string };
 
 vi.mock("../../agents/prepared-model-catalog.js", () => ({
   readPreparedModelCatalog: loadModelCatalogMock,
@@ -34,7 +34,7 @@ vi.mock("../../agents/model-auth.js", () => ({
       configured.baseUrl === "http://127.0.0.1:11434"
     );
   },
-  hasUsableCustomProviderApiKey: (cfg: OConfig, provider: string) => {
+  hasUsableCustomProviderApiKey: (cfg: AurotroneConfig, provider: string) => {
     const raw = cfg.models?.providers?.[provider]?.apiKey;
     if (provider === "ollama") {
       return raw === "ollama-local";
@@ -69,7 +69,7 @@ vi.mock("../../agents/model-auth.js", () => ({
       : null;
   },
   resolveProviderEntryApiKeyProfileReference: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     provider: string;
     store: AuthProfileStore;
   }) => {
@@ -182,7 +182,7 @@ function providerConfig(
   apiKey: ModelProviderConfig["apiKey"],
   provider = "anthropic",
   overrides: Partial<ModelProviderConfig> = {},
-): OConfig {
+): AurotroneConfig {
   const entry: ModelProviderConfig = {
     baseUrl: "https://api.anthropic.com/v1",
     api: "anthropic-messages",
@@ -431,7 +431,7 @@ describe("buildProbeTargets", () => {
         providerConfig(authored, providerKey),
         sourceValue === undefined ? {} : { SOURCE: sourceValue },
       );
-      const cfg = read.resolvedConfigRaw as OConfig;
+      const cfg = read.resolvedConfigRaw as AurotroneConfig;
       setConfigResolutionFacts(cfg, read.resolutionFacts);
       const result = await withClearedAnthropicEnv(() =>
         plan({ cfg, options: { includeDirectKeys: true } }),
@@ -499,7 +499,7 @@ describe("buildProbeTargets", () => {
         order: { [authProvider]: [profileId] },
       };
       resolveAuthProfileEligibilityMock.mockReturnValue({ eligible: true, reasonCode: "ok" });
-      let cfg: OConfig = {};
+      let cfg: AurotroneConfig = {};
       if (canonicalAuth) {
         loadModelCatalogMock.mockResolvedValueOnce([
           catalogModel("byteplus", "seed-2-0-mini"),

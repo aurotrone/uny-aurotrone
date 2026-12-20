@@ -14,7 +14,7 @@ afterEach(() => vi.restoreAllMocks());
 it.each(["inert", "legacy", "manifest", "invalid"] as const)(
   "prints root help and version without loading %s plugin runtimes",
   async (kind) => {
-    const root = tempDirs.make("o-help-plugins-");
+    const root = tempDirs.make("aurotrone-help-plugins-");
     const configPath = path.join(root, "aurotrone.json");
     fs.writeFileSync(
       path.join(root, "package.json"),
@@ -22,7 +22,7 @@ it.each(["inert", "legacy", "manifest", "invalid"] as const)(
     );
     fs.writeFileSync(path.join(root, "index.cjs"), "module.exports = { register() {} };");
     fs.writeFileSync(
-      path.join(root, "o.plugin.json"),
+      path.join(root, "aurotrone.plugin.json"),
       JSON.stringify({
         id: "help-fixture",
         configSchema: { type: "object", properties: {} },
@@ -45,7 +45,7 @@ it.each(["inert", "legacy", "manifest", "invalid"] as const)(
         plugins: kind === "inert" ? {} : { allow: ["help-fixture"], load: { paths: [root] } },
       }),
     );
-    const loadRuntime = vi.spyOn(pluginLoader, "loadOPluginCliRegistry");
+    const loadRuntime = vi.spyOn(pluginLoader, "loadAurotronePluginCliRegistry");
     const loadManifest = vi.spyOn(manifests, "loadPluginManifestRegistryCore");
     const stdout = vi.spyOn(process.stdout, "write").mockReturnValue(true);
     await withEnvAsync(

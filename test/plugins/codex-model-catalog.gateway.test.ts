@@ -15,7 +15,7 @@ import { modelDefinition } from "../../src/agents/model-auth.fixtures.test-suppo
 import { getPublishedPreparedModelCatalogOwnerSnapshot } from "../../src/agents/prepared-model-catalog.js";
 import { getRuntimeConfig } from "../../src/config/config.js";
 import type { ModelProviderConfig } from "../../src/config/types.models.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import { waitForCatalogPublication } from "../../src/gateway/server-methods/models-auth-catalog.test-support.js";
 import { listModels } from "../../src/gateway/server-methods/models-list-result.openai-routes.test-support.js";
 import {
@@ -25,13 +25,13 @@ import {
 import { WITHOUT_OPENAI_ENV_AUTH } from "../../src/gateway/test-helpers.env.js";
 import * as pluginModuleLoader from "../../src/plugins/plugin-module-loader-cache.js";
 import { withEnvAsync } from "../../src/test-utils/env.js";
-import { withOTestState } from "../../src/test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../src/test-utils/aurotrone-test-state.js";
 import { createDeferred, withinTest } from "../helpers/promise.js";
 
 afterEach(() => vi.restoreAllMocks());
 it("models.list selects a native user-home API-key catalog through the prepared Gateway owner", async (ctx) => {
   const requests: string[] = [];
-  await withOTestState({ layout: "state-only", prefix: "native-catalog-" }, (state) =>
+  await withAurotroneTestState({ layout: "state-only", prefix: "native-catalog-" }, (state) =>
     withEnvAsync(
       {
         ...WITHOUT_OPENAI_ENV_AUTH,
@@ -89,7 +89,7 @@ it("models.list selects a native user-home API-key catalog through the prepared 
             if (request.id !== undefined) {
               const result =
                 request.method === "initialize"
-                  ? { userAgent: "o/0.149.1 (test)" }
+                  ? { userAgent: "aurotrone/0.149.1 (test)" }
                   : request.method === "account/read"
                     ? { account, requiresOpenaiAuth: true }
                     : request.method === "model/list"
@@ -113,7 +113,7 @@ it("models.list selects a native user-home API-key catalog through the prepared 
           },
           computerUse: { enabled: false },
         };
-        const config: OConfig = {
+        const config: AurotroneConfig = {
           gateway: { mode: "local", auth: { mode: "token", token } },
           agents: {
             defaults: {

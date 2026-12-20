@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import type { WorkerProvider } from "o/plugin-sdk/plugin-entry";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import type { WorkerProvider } from "aurotrone/plugin-sdk/plugin-entry";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { CrabboxOperatingSystem } from "./crabbox-worker-profile.js";
 import type { RecipePreparation } from "./crabbox-worker-warm-image-recipe.js";
 

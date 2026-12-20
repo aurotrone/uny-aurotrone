@@ -1,4 +1,4 @@
-import { installPinnedHostnameTestHooks } from "o/plugin-sdk/test-media-understanding";
+import { installPinnedHostnameTestHooks } from "aurotrone/plugin-sdk/test-media-understanding";
 import { afterEach, vi } from "vitest";
 
 export function mockFirecrawlResponses() {

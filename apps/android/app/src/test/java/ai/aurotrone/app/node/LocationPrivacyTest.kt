@@ -1,7 +1,7 @@
-package ai.o.app.node
+package ai.aurotrone.app.node
 
-import ai.o.app.LocationMode
-import ai.o.app.gateway.InvokeResult
+import ai.aurotrone.app.LocationMode
+import ai.aurotrone.app.gateway.InvokeResult
 import android.Manifest
 import android.content.Context
 import android.location.Location

@@ -4,22 +4,22 @@ import { DatabaseSync } from "node:sqlite";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { loadStatePortDescriptor } from "../infra/database-engine/state-port-descriptor.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./o-state-db-contract.js";
-import { stateEngineSchema } from "./o-state-db-engine.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
+import { stateEngineSchema } from "./aurotrone-state-db-engine.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-  repairOStateDatabaseSchema,
-} from "./o-state-db.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
-import { getOStatePredecessorSchema } from "./o-state-schema-runtime.js";
-import { withStateMigrationBackupForTest } from "./o-state-schema.test-support.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+  repairAurotroneStateDatabaseSchema,
+} from "./aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
+import { getAurotroneStatePredecessorSchema } from "./aurotrone-state-schema-runtime.js";
+import { withStateMigrationBackupForTest } from "./aurotrone-state-schema.test-support.js";
 import { resolveSchemaMigrationBackupTables } from "./schema-migration-backup-scope.js";
 import { assertSqliteMigrationScopePreserved } from "./sqlite-migration-scope.test-support.js";
 
 const directories = useAutoCleanupTempDirTracker((cleanup) => {
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     cleanup();
   });
 });
@@ -27,10 +27,10 @@ const scope = ["config_machine_state", "operator_approvals", "schema_meta"];
 
 function predecessor(refusePublication = false) {
   const env = { AUROTRONE_STATE_DIR: directories.make("approval-profile-v40-") };
-  const pathname = resolveOStateSqlitePath(env);
+  const pathname = resolveAurotroneStateSqlitePath(env);
   mkdirSync(path.dirname(pathname), { recursive: true });
   using db = new DatabaseSync(pathname);
-  db.exec(getOStatePredecessorSchema(40));
+  db.exec(getAurotroneStatePredecessorSchema(40));
   db.exec(`PRAGMA user_version = 40;
     INSERT INTO schema_meta (meta_key, role, schema_version, created_at, updated_at)
       VALUES ('primary', 'global', 40, 1, 1);
@@ -63,9 +63,9 @@ it.each(["runtime", "doctor"] as const)(
         [...scope, "worker_session_placements"],
         () => {
           if (owner === "doctor") {
-            expect(repairOStateDatabaseSchema(options).warnings).toEqual([]);
+            expect(repairAurotroneStateDatabaseSchema(options).warnings).toEqual([]);
           }
-          return openOStateDatabase(options);
+          return openAurotroneStateDatabase(options);
         },
       );
       expect(db.prepare("SELECT * FROM operator_approvals").all()).toEqual(
@@ -87,14 +87,14 @@ it.each(["runtime", "doctor"] as const)(
       db.prepare(
         "UPDATE operator_approvals SET requested_by_profile_id = ? WHERE approval_id = ?",
       ).run("trusted-profile", "original");
-      await closeOStateDatabaseAsync();
-      const reopened = openOStateDatabase(options);
+      await closeAurotroneStateDatabaseAsync();
+      const reopened = openAurotroneStateDatabase(options);
       expect(
         reopened.db
           .prepare("SELECT cursor_id, requested_by_profile_id FROM operator_approvals")
           .get(),
       ).toEqual({ cursor_id: 7, requested_by_profile_id: "trusted-profile" });
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
     });
   },
 );
@@ -117,9 +117,9 @@ it("keeps predecessor PostgreSQL migration and backup descriptors free of the ne
 it("rolls back the added column and version when publication fails", async () => {
   const { options, pathname, before } = predecessor(true);
   await expect(
-    withStateMigrationBackupForTest(options, () => openOStateDatabase(options)),
+    withStateMigrationBackupForTest(options, () => openAurotroneStateDatabase(options)),
   ).rejects.toThrow("fixture publication refusal");
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   using db = new DatabaseSync(pathname, { readOnly: true });
   expect(db.prepare("SELECT * FROM operator_approvals").all()).toEqual(before);
   expect(db.prepare("PRAGMA user_version").get()).toEqual({ user_version: 40 });

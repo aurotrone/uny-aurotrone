@@ -11,7 +11,7 @@ import {
 import { listWorkspaceStateDirs } from "../agents/workspace-state-dirs.js";
 import { resolveWorkspaceStateIdentity } from "../agents/workspace-state-identity.js";
 import { resolveLegacyStateDirs } from "../config/paths.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage } from "./errors.js";
 import { resolveUserPath } from "./home-dir.js";
 import { pathMayExistSync } from "./path-existence.js";
@@ -139,7 +139,7 @@ function addLegacyWorkspaceSources(params: {
 }
 
 export async function detectLegacyWorkspaceState(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   stateDir: string;
   env?: NodeJS.ProcessEnv;
   homedir?: () => string;

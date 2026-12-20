@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { isIP } from "node:net";
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import { buildTimeoutAbortSignal } from "o/plugin-sdk/extension-shared";
-import { shouldUseEnvHttpProxyForUrl } from "o/plugin-sdk/fetch-runtime";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import { buildTimeoutAbortSignal } from "aurotrone/plugin-sdk/extension-shared";
+import { shouldUseEnvHttpProxyForUrl } from "aurotrone/plugin-sdk/fetch-runtime";
 import type {
   AssistantMessage,
   ModelRequestHeaders,
@@ -11,13 +11,13 @@ import type {
   ToolCall,
   Tool,
   Usage,
-} from "o/plugin-sdk/llm";
-import { createAssistantMessageEventStream, transformMessages } from "o/plugin-sdk/llm";
-import type { ImageDescriptionRequest } from "o/plugin-sdk/media-understanding";
-import { asNonNegativeFiniteNumber } from "o/plugin-sdk/number-runtime";
-import type { ProviderRuntimeModel } from "o/plugin-sdk/plugin-entry";
-import { isNonSecretApiKeyMarker } from "o/plugin-sdk/provider-auth-markers";
-import { omitNullRequestHeaders } from "o/plugin-sdk/provider-request-headers";
+} from "aurotrone/plugin-sdk/llm";
+import { createAssistantMessageEventStream, transformMessages } from "aurotrone/plugin-sdk/llm";
+import type { ImageDescriptionRequest } from "aurotrone/plugin-sdk/media-understanding";
+import { asNonNegativeFiniteNumber } from "aurotrone/plugin-sdk/number-runtime";
+import type { ProviderRuntimeModel } from "aurotrone/plugin-sdk/plugin-entry";
+import { isNonSecretApiKeyMarker } from "aurotrone/plugin-sdk/provider-auth-markers";
+import { omitNullRequestHeaders } from "aurotrone/plugin-sdk/provider-request-headers";
 import {
   applyProviderPayloadHook,
   buildAssistantMessage as buildStreamAssistantMessage,
@@ -32,14 +32,14 @@ import {
   parseTerminalToolCallArguments,
   recordSuppressedReasoning,
   sortPromptCacheToolsByName,
-} from "o/plugin-sdk/provider-stream-shared";
-import { isLoopbackHost } from "o/plugin-sdk/ssrf-runtime";
+} from "aurotrone/plugin-sdk/provider-stream-shared";
+import { isLoopbackHost } from "aurotrone/plugin-sdk/ssrf-runtime";
 import {
   isRecord,
   normalizeOptionalString,
   readStringValue,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { estimateStringChars } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { estimateStringChars } from "aurotrone/plugin-sdk/text-utility-runtime";
 import {
   isOllamaCloudOrigin,
   OLLAMA_CLOUD_PROVIDER_ID,

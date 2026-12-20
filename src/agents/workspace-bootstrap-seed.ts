@@ -1,7 +1,7 @@
 import path from "node:path";
 import { hasErrnoCode } from "../infra/errno.js";
 import { pathExists } from "../infra/fs-safe.js";
-import type { OStateDatabaseOptions } from "../state/o-state-db.js";
+import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
 import { resolveUserPath } from "../utils.js";
 import { DEFAULT_BOOTSTRAP_FILENAME } from "./workspace-bootstrap-policy.js";
 import { WorkspaceBootstrapSeedConflictError } from "./workspace-bootstrap-publish.js";
@@ -19,7 +19,7 @@ type SeedWorkspaceBootstrapParams = {
   dir: string;
   content: Buffer;
   nowMs?: number;
-  stateOptions?: OStateDatabaseOptions;
+  stateOptions?: AurotroneStateDatabaseOptions;
   beforePersistentApply?: () => void;
   beforePersistentEffect?: () => Promise<void>;
   mergeSetupState?: typeof mergeWorkspaceSetupState;

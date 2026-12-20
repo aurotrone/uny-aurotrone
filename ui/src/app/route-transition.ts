@@ -28,7 +28,7 @@ const SESSION_ROUTE_ENTER_OPTIONS: KeyframeAnimationOptions = {
 function waitForChatRouteReady(document: Document, outlet: ControlUiReadinessOutlet | undefined) {
   if (
     outlet
-      ?.renderedElements?.("o-chat-pane")
+      ?.renderedElements?.("aurotrone-chat-pane")
       .some((pane) => pane.active && pane.composerReady)
   ) {
     return { cancel: () => undefined, ready: Promise.resolve() };

@@ -104,7 +104,7 @@ suite.define(() => {
       const response = await page.goto(`${suite.server.baseUrl}settings/agents/main/overview`);
       expect(response?.status()).toBe(200);
 
-      const chain = await openAgentFallbackChain(page.locator("o-agents-page"));
+      const chain = await openAgentFallbackChain(page.locator("aurotrone-agents-page"));
       const fallbackInput = chain.getByRole("combobox", { name: "Fallback model", exact: true });
       await fallbackInput.waitFor();
       await gateway.deferNext("config.set");

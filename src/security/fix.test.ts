@@ -5,7 +5,7 @@ import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { ChannelPlugin } from "../channels/plugins/types.public.js";
-import { createConfigIO, type OConfig } from "../config/config.js";
+import { createConfigIO, type AurotroneConfig } from "../config/config.js";
 import { createChannelTestPluginBase } from "../test-utils/channel-plugins.js";
 import { listConfiguredOpenInboundPolicyPaths } from "./audit-open-inbound.js";
 import { runSecurityAuditCore } from "./audit.js";
@@ -175,7 +175,7 @@ describe("security fix", () => {
         aliases,
         ...(openPolicies ? { groupPolicy: "open" } : {}),
         accounts: { work: { aliases, ...(openPolicies ? { groupPolicy: "open" } : {}) } },
-      } satisfies NonNullable<OConfig["channels"]>["signal"];
+      } satisfies NonNullable<AurotroneConfig["channels"]>["signal"];
       const config = { channels: { signal } };
       await fs.writeFile(configPath, JSON.stringify(config), "utf-8");
       const policies = openPolicies
@@ -208,7 +208,7 @@ describe("security fix", () => {
     const groupId = "11111111-1111-4111-8111-111111111111";
     const config = {
       channels: { slack, buzz: { groups: { [groupId]: { groupPolicy: "open" } } } },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     await fs.writeFile(configPath, JSON.stringify(config), "utf-8");
 
     const result = await runFix(stateDir, configPath, []);
@@ -240,7 +240,7 @@ describe("security fix", () => {
         },
       },
       tools: { profile: "full", elevated: { enabled: true } },
-    }) satisfies OConfig;
+    }) satisfies AurotroneConfig;
   const telegramGroupPaths = [
     "channels.telegram.groupPolicy",
     "channels.telegram.groups.-1001234567890.groupPolicy",
@@ -343,10 +343,10 @@ describe("security fix", () => {
     },
   ] satisfies Array<{
     name: string;
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     store: string[];
     result: Partial<Awaited<ReturnType<typeof fixSecurityFootguns>>>;
-    channels: OConfig["channels"];
+    channels: AurotroneConfig["channels"];
     unseeded?: boolean;
   }>)("$name", async (scenario) => {
     const stateDir = await createStateDir("group-policy");
@@ -355,7 +355,7 @@ describe("security fix", () => {
     const res = await runFix(stateDir, configPath, [
       createWhatsAppConfigFixTestPlugin(scenario.store),
     ]);
-    const cfg = JSON.parse(await fs.readFile(configPath, "utf-8")) as OConfig;
+    const cfg = JSON.parse(await fs.readFile(configPath, "utf-8")) as AurotroneConfig;
     expect(res).toMatchObject(scenario.result);
     expect(cfg.channels).toMatchObject(scenario.channels);
     if ("unseeded" in scenario) {
@@ -381,7 +381,7 @@ describe("security fix", () => {
     await writePublicFile(credentialPath);
 
     const agentDir = path.join(stateDir, "agents", "main", "agent");
-    const authDatabasePath = path.join(agentDir, "o-agent.sqlite");
+    const authDatabasePath = path.join(agentDir, "aurotrone-agent.sqlite");
     const authProfilesPath = path.join(agentDir, "auth-profiles.json");
 
     const sessionsDir = path.join(stateDir, "agents", "main", "sessions");
@@ -437,9 +437,9 @@ describe("security fix", () => {
         configPath,
         JSON.stringify({ agents: { entries: { Work: { agentDir } } } }),
       );
-      const db = path.join(agentDir, "o-agent.sqlite");
+      const db = path.join(agentDir, "aurotrone-agent.sqlite");
       const defaultDir = path.join(stateDir, "agents", "work", "agent");
-      const previous = ["o-agent.sqlite", "auth-profiles.json"].map((name) =>
+      const previous = ["aurotrone-agent.sqlite", "auth-profiles.json"].map((name) =>
         path.join(defaultDir, name),
       );
       for (const file of previous) {
@@ -497,7 +497,7 @@ describe("security fix", () => {
     const agentDir = path.join(fixtureRoot, "linked-agent-dir");
     const configPath = path.join(stateDir, "aurotrone.json");
     await fs.writeFile(configPath, JSON.stringify({ agents: { entries: { Work: { agentDir } } } }));
-    const db = path.join(linkTarget, "o-agent.sqlite");
+    const db = path.join(linkTarget, "aurotrone-agent.sqlite");
     await writePublicFile(db);
     await fs.symlink(linkTarget, agentDir, "dir");
 
@@ -523,7 +523,7 @@ describe("security fix", () => {
     const parent = await createStateDir("unsafe-external-parent");
     const store = path.join(parent, "store");
     await fs.mkdir(store, { mode: 0o700 });
-    const db = path.join(store, "o-agent.sqlite");
+    const db = path.join(store, "aurotrone-agent.sqlite");
     await fs.writeFile(db, "", { mode: 0o600 });
     let configuredParent = parent;
     if (link) {
@@ -546,7 +546,7 @@ describe("security fix", () => {
       expect.arrayContaining([
         expect.objectContaining({ path: agentDir, ok: false, skipped }),
         expect.objectContaining({
-          path: path.join(agentDir, "o-agent.sqlite"),
+          path: path.join(agentDir, "aurotrone-agent.sqlite"),
           ok: false,
           skipped,
         }),
@@ -562,7 +562,7 @@ describe("security fix", () => {
       const stateDir = await createStateDir("refused-external-state");
       const agentDir = await createStateDir("refused-external-store");
       const configPath = path.join(stateDir, "aurotrone.json");
-      const db = path.join(agentDir, "o-agent.sqlite");
+      const db = path.join(agentDir, "aurotrone-agent.sqlite");
       await fs.writeFile(
         configPath,
         JSON.stringify({ agents: { entries: { work: { agentDir } } } }),
@@ -599,7 +599,7 @@ describe("security fix", () => {
       const stateDir = await createStateDir("duplicate-external-state");
       const parent = await createStateDir("duplicate-external-parent");
       const agentDir = path.join(parent, "main", "agent");
-      const dbName = "o-agent.sqlite";
+      const dbName = "aurotrone-agent.sqlite";
       await fs.mkdir(agentDir, { recursive: true, mode: 0o700 });
       await fs.writeFile(path.join(agentDir, dbName), "", { mode: 0o600 });
       await fs.symlink(parent, path.join(stateDir, "agents"), "dir");
@@ -629,7 +629,7 @@ describe("security fix", () => {
       const stateDir = await createStateDir("denied-external-state");
       const agentDir = await createStateDir("denied-external-store");
       const configPath = path.join(stateDir, "aurotrone.json");
-      const db = path.join(agentDir, "o-agent.sqlite");
+      const db = path.join(agentDir, "aurotrone-agent.sqlite");
       await fs.writeFile(
         configPath,
         JSON.stringify({ agents: { entries: { work: { agentDir } } } }),

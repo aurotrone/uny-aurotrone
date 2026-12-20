@@ -455,7 +455,7 @@ it.each(["timestamps and unrelated source", "runtime-written metadata", "CI tran
       fs.utimesSync(path.join(f.root, "src/value.js"), new Date(1000), new Date(1000));
       f.write("notes/unrelated.ts", 'export const unrelated = "second";\n');
     } else if (change === "CI transform cache") {
-      f.write(".cache/o-vitest-fs-cache/slots/project/0/_metadata.json", "{}\n");
+      f.write(".cache/aurotrone-vitest-fs-cache/slots/project/0/_metadata.json", "{}\n");
     }
     const restored = await f.restore();
     expect(restored?.outputs).toEqual(manifest.outputs);

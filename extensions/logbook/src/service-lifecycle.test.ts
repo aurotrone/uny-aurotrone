@@ -4,19 +4,19 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { setImmediate } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
   createTestPluginServiceScheduler,
-} from "o/plugin-sdk/plugin-test-api";
+} from "aurotrone/plugin-sdk/plugin-test-api";
 import {
   createCapturedPluginRegistration,
   createPluginRuntimeMock,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { resolveRuntimeWorkerUrl } from "o/plugin-sdk/process-runtime";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { resolveRuntimeWorkerUrl } from "aurotrone/plugin-sdk/process-runtime";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import plugin from "../index.js";
 import { resolveLogbookConfig, type LogbookConfig } from "./config.js";
@@ -377,9 +377,9 @@ it("drains an admitted standup through the registered service stop", async () =>
   const stateDir = realpathSync(tempDirs.make("logbook-runtime-drain-"));
   const captured = createCapturedPluginRegistration({ id: "logbook" });
   captured.api.pluginConfig = { captureEnabled: false };
-  const services: Parameters<OPluginApi["registerService"]>[0][] = [];
+  const services: Parameters<AurotronePluginApi["registerService"]>[0][] = [];
   captured.api.registerService = (service) => services.push(service);
-  const handlers = new Map<string, Parameters<OPluginApi["registerGatewayMethod"]>[1]>();
+  const handlers = new Map<string, Parameters<AurotronePluginApi["registerGatewayMethod"]>[1]>();
   captured.api.registerGatewayMethod = (name, handler) => handlers.set(name, handler);
   const entered = createDeferred<void>();
   const release = createDeferred<void>();
@@ -431,9 +431,9 @@ it("pauses new captures without stopping queued analysis through registered cont
     captureIntervalSeconds: 5,
     visionModel: "synthetic/vision",
   };
-  const services: Parameters<OPluginApi["registerService"]>[0][] = [];
+  const services: Parameters<AurotronePluginApi["registerService"]>[0][] = [];
   captured.api.registerService = (service) => services.push(service);
-  const handlers = new Map<string, Parameters<OPluginApi["registerGatewayMethod"]>[1]>();
+  const handlers = new Map<string, Parameters<AurotronePluginApi["registerGatewayMethod"]>[1]>();
   captured.api.registerGatewayMethod = (name, handler) => handlers.set(name, handler);
   const entered = createDeferred<void>();
   const release = createDeferred<void>();

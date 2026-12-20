@@ -44,7 +44,7 @@ it("keeps another pane's QR expiry alive when one message retires", async () => 
     role: "assistant",
     content: [
       {
-        type: "o_pairing_qr",
+        type: "aurotrone_pairing_qr",
         image_url: "data:image/png;base64,cXJwbmc=",
         expiresAtMs: Date.now() + 1_000,
       },

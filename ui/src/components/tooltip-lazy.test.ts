@@ -95,7 +95,7 @@ it("watches changing description resolvers only while they own a descendant", as
   const original = element("button", { textContent: "Original" });
   original.setAttribute("aria-describedby", "original-description");
   const wrapper = element("span", {}, original);
-  const tooltip = element("o-tooltip", { content: "Details" }, wrapper);
+  const tooltip = element("aurotrone-tooltip", { content: "Details" }, wrapper);
   document.body.append(tooltip);
   const watchesWrapper = () => [...observers].some((observer) => observer.targets.has(wrapper));
   await settleTooltip(tooltip);
@@ -109,7 +109,7 @@ it("watches changing description resolvers only while they own a descendant", as
   expect(watchesWrapper()).toBe(true);
   expect(wrapper.hasAttribute("aria-describedby")).toBe(false);
   expect(original.getAttribute("aria-describedby")).toMatch(
-    /^original-description o-tooltip-/,
+    /^original-description aurotrone-tooltip-/,
   );
 
   target = element("button", { textContent: "Replacement" });
@@ -118,7 +118,7 @@ it("watches changing description resolvers only while they own a descendant", as
   await settleTooltip(tooltip);
   expect(original.getAttribute("aria-describedby")).toBe("original-description");
   expect(target.getAttribute("aria-describedby")).toMatch(
-    /^replacement-description o-tooltip-/,
+    /^replacement-description aurotrone-tooltip-/,
   );
 
   tooltip.descriptionTarget = undefined;
@@ -199,7 +199,7 @@ it("materializes content on first hover intent and reuses the native surface", a
 });
 
 it("previews focus intent before the first commit", async () => {
-  const tooltip = document.createElement("o-tooltip");
+  const tooltip = document.createElement("aurotrone-tooltip");
   const anchor = element("button", { textContent: "Preview" });
   document.body.append(anchor, tooltip);
   tooltip.previewForAnchor(anchor, "Preview details", "focus");

@@ -147,7 +147,7 @@ export function restoreSessionActorCommittedOutcome<Value>(
     if (
       !isRecord(event) ||
       event.type !== "custom" ||
-      event.customType !== "o.system-prompt"
+      event.customType !== "aurotrone.system-prompt"
     ) {
       continue;
     }

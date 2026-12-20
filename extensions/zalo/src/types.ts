@@ -1,4 +1,4 @@
-import type { tryReadSecretFileSync } from "o/plugin-sdk/secret-file-runtime";
+import type { tryReadSecretFileSync } from "aurotrone/plugin-sdk/secret-file-runtime";
 import type { z } from "zod";
 import type { ZaloAccountSchema, ZaloConfigSchema } from "./config-schema.js";
 

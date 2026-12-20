@@ -3,7 +3,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { listenLoopback } from "../../test/helpers/gateway-integration-fixtures.js";
 import { memorySessionActorOwners } from "../config/sessions/session-actor-memory-owner.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { resolveIncognitoOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import { channelAvatarRevision } from "./channel-avatar-reference.js";
 import { buildControlUiChannelAvatarUrl } from "./control-ui-contract.js";
 import { finishFailedGatewayHttpResponse } from "./http-common.js";
@@ -121,7 +121,7 @@ describe("handleChannelAvatarHttpRequest", () => {
     vi.stubEnv("AUROTRONE_STATE_DIR", "/synthetic/channel-avatar");
     const owner = memorySessionActorOwners.get({
       agentId: "main",
-      path: resolveIncognitoOAgentSqlitePath({ agentId: "main" }),
+      path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main" }),
     });
     const sessionKey = "agent:main:dashboard:incognito-avatar";
     const authority = { assertCurrent() {}, authorize() {} };
@@ -377,7 +377,7 @@ describe("handleChannelAvatarHttpRequest", () => {
     }
   });
 
-  it.each(["/__o__/channel-avatar/", "/__o__/channel-avatar/a/b"])(
+  it.each(["/__aurotrone__/channel-avatar/", "/__aurotrone__/channel-avatar/a/b"])(
     "claims malformed route %s as a 404",
     async (pathname) => {
       const response = await fetch(`http://127.0.0.1:${port}${pathname}`);
@@ -389,7 +389,7 @@ describe("handleChannelAvatarHttpRequest", () => {
 
   it("rejects non-read methods and leaves unrelated paths unhandled", async () => {
     const rejected = await fetch(avatarRoute("agent:main:one"), { method: "POST" });
-    const unhandled = await fetch(`http://127.0.0.1:${port}/__o__/workspace-icon/one`);
+    const unhandled = await fetch(`http://127.0.0.1:${port}/__aurotrone__/workspace-icon/one`);
 
     expect(rejected.status).toBe(405);
     expect(rejected.headers.get("allow")).toBe("GET, HEAD");

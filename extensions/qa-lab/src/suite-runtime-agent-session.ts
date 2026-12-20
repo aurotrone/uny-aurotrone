@@ -1,17 +1,17 @@
 import path from "node:path";
-import { buildSessionEntry } from "o/plugin-sdk/memory-core-host-engine-sessions";
+import { buildSessionEntry } from "aurotrone/plugin-sdk/memory-core-host-engine-sessions";
 import {
   listSessionEntriesAsync,
   loadTranscriptEvents,
   resolveStorePath,
   type SessionEntry,
   upsertSessionEntry,
-} from "o/plugin-sdk/session-store-runtime";
-import { appendSessionTranscriptMessageByIdentity } from "o/plugin-sdk/session-transcript-runtime";
+} from "aurotrone/plugin-sdk/session-store-runtime";
+import { appendSessionTranscriptMessageByIdentity } from "aurotrone/plugin-sdk/session-transcript-runtime";
 import {
   isRecord,
   normalizeOptionalString as readNonEmptyString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   createDirectReplyTranscriptSentinelScanner,
   extractGatewayMessageText,
@@ -54,7 +54,7 @@ type QaSessionEntrySeed = {
 
 const MAX_COMPACTION_SUMMARIES = 16;
 const MAX_SUCCESSFUL_TOOL_CALL_EVENTS = 64;
-const SESSION_RESET_RECALL_CUTOFF = Symbol.for("o.memory.sessionResetRecallCutoff");
+const SESSION_RESET_RECALL_CUTOFF = Symbol.for("aurotrone.memory.sessionResetRecallCutoff");
 
 type QaSessionTranscriptSummary = ReturnType<typeof summarizeSessionTranscriptEvents> & {
   resetRecallCutoffLine?: number;
@@ -74,8 +74,8 @@ function readSessionTranscriptEventMessage(event: unknown) {
   return isRecord(event) && isRecord(event.message) ? event.message : undefined;
 }
 
-function readOMeta(message: Record<string, unknown> | undefined) {
-  const meta = message?.["__o"];
+function readAurotroneMeta(message: Record<string, unknown> | undefined) {
+  const meta = message?.["__aurotrone"];
   return isRecord(meta) ? meta : undefined;
 }
 
@@ -87,7 +87,7 @@ function isTurnBoundary(message: Record<string, unknown> | undefined) {
   return (
     stopReason === "error" ||
     stopReason === "aborted" ||
-    readOMeta(message)?.runTerminal === true
+    readAurotroneMeta(message)?.runTerminal === true
   );
 }
 
@@ -156,8 +156,8 @@ function summarizeSessionTranscriptEvents(
     if (text) {
       finalText = text;
     }
-    const AurotroneMeta = readOMeta(message);
-    const mirrorIdentity = readNonEmptyString(AurotroneMeta?.mirrorIdentity);
+    const openAuroMeta = readAurotroneMeta(message);
+    const mirrorIdentity = readNonEmptyString(openAuroMeta?.mirrorIdentity);
     if (mirrorIdentity && text) {
       assistantMirrors.push({ identity: mirrorIdentity, text });
     }
@@ -448,7 +448,7 @@ export async function hasQaSessionModelOutput(env: QaSuiteRuntimeEnv, sessionKey
       if (message?.role !== "assistant") {
         return false;
       }
-      const meta = readOMeta(message);
+      const meta = readAurotroneMeta(message);
       return (
         Boolean(readNonEmptyString(message.responseId)) ||
         (message.stopReason === "toolUse" &&
@@ -496,7 +496,7 @@ function describeNativeCheckpointWait(
   if (execs.some((call) => call.nativeWait === "unconfirmed")) {
     return "unconfirmed";
   }
-  const terminalMeta = readOMeta(terminal);
+  const terminalMeta = readAurotroneMeta(terminal);
   return terminal?.role === "assistant" &&
     terminal.stopReason === "stop" &&
     terminalMeta?.runTerminal === true &&
@@ -585,7 +585,7 @@ async function readSessionTranscriptSummary(
       isTurnBoundary(readSessionTranscriptEventMessage(event)),
     );
     const prompt = readSessionTranscriptEventMessage(events[boundary]);
-    const meta = readOMeta(prompt);
+    const meta = readAurotroneMeta(prompt);
     const turnId =
       typeof meta?.mirrorIdentity === "string" &&
       /^([^:]+):prompt$/u.exec(meta.mirrorIdentity)?.[1];
@@ -600,7 +600,7 @@ async function readSessionTranscriptSummary(
       for (const event of events.toReversed()) {
         const message = readSessionTranscriptEventMessage(event);
         if (
-          readOMeta(message)?.mirrorOrigin !== "codex-app-server" ||
+          readAurotroneMeta(message)?.mirrorOrigin !== "codex-app-server" ||
           typeof message?.idempotencyKey !== "string"
         ) {
           continue;

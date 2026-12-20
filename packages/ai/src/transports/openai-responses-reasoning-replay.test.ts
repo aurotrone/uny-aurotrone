@@ -53,7 +53,7 @@ describe("OpenAI Responses reasoning replay", () => {
     ({ convert }) => {
       const reasoning = {
         ...thinking({ type: "reasoning", id: "rs_tool", summary: [] }),
-        oReasoningReplay: metadata,
+        aurotroneReasoningReplay: metadata,
       };
       const toolCall = {
         type: "toolCall" as const,
@@ -112,7 +112,7 @@ describe("OpenAI Responses reasoning replay", () => {
           summary: [],
           ...(encryptedContent === undefined ? {} : { encrypted_content: encryptedContent }),
         };
-        const block = { ...thinking(item), oReasoningReplay: metadata };
+        const block = { ...thinking(item), aurotroneReasoningReplay: metadata };
         const input = convert({ messages: [createAssistant([block])] });
         const { id: _id, ...wire } = item;
         expect(input).toEqual(encryptedContent ? [wire] : []);
@@ -144,7 +144,7 @@ describe("OpenAI Responses reasoning replay", () => {
       ]) {
         const block = {
           ...thinking(item),
-          ...(replayMetadata === undefined ? {} : { oReasoningReplay: replayMetadata }),
+          ...(replayMetadata === undefined ? {} : { aurotroneReasoningReplay: replayMetadata }),
         };
         const input = convert({ messages: [createAssistant([block])] });
         const preservesUnattributed = name === "provider-owned" && replayMetadata === undefined;

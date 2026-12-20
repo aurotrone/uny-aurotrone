@@ -21,13 +21,13 @@ def cli_path():
     override = os.environ.get("AUROTRONE_DESKTOP_CLI")
     if override:
         return override
-    managed = Path.home() / ".aurotrone/bin/o"
+    managed = Path.home() / ".aurotrone/bin/aurotrone"
     return str(managed) if managed.is_file() else shutil.which("aurotrone")
 
 
 def cli_json(cli, arguments):
     if not cli:
-        raise GatewayError("Aurotrone is not on PATH. Install it from Omarchy Menu → Install → AI → O.")
+        raise GatewayError("Aurotrone is not on PATH. Install it from Omarchy Menu → Install → AI → Aurotrone.")
     try:
         result = subprocess.run(
             [cli, *arguments],
@@ -186,7 +186,7 @@ class Desktop:
     def call(self, owner, method, signature="()", args=()):
         try:
             reply = self.bus.call_sync(
-                owner, "/ai/o/Desktop", "ai.o.Desktop1", method,
+                owner, "/ai/aurotrone/Desktop", "ai.aurotrone.Desktop1", method,
                 self.GLib.Variant(signature, args), None,
                 self.Gio.DBusCallFlags.NONE, 65000, None).unpack()
             return json.loads(reply[0]) if reply else None
@@ -208,7 +208,7 @@ class Worker:
             print(json.dumps(value), flush=True)
 
     def probe(self, refresh_cli=False):
-        owner = self.desktop.owner("ai.o.Desktop")
+        owner = self.desktop.owner("ai.aurotrone.Desktop")
         if owner:
             state = self.desktop.call(owner, "GetState")
             if state.get("version") != 1:
@@ -216,7 +216,7 @@ class Worker:
             return {"routeId": owner + "/" + state["routeId"], "desktop": True,
                     "ready": state["ready"], "yield": False, "owner": owner,
                     "nativeRoute": state["routeId"]}
-        legacy = self.desktop.owner("ai.o.linux.SingleInstance")
+        legacy = self.desktop.owner("ai.aurotrone.linux.SingleInstance")
         if legacy:
             return {"routeId": legacy, "desktop": True, "ready": False, "yield": True,
                     "error": "This desktop app uses its own tray. Update it to enable the Omarchy panel."}
@@ -225,7 +225,7 @@ class Worker:
             if refresh_cli or self.cli_state is None or self.cli_state.get("cli") != cli:
                 state = {"desktop": False, "yield": False, "cli": cli, "ready": False,
                          "routeId": "cli:unavailable:" + hashlib.sha256((cli or "").encode()).hexdigest(),
-                         "error": "Install Aurotrone from Omarchy Menu → Install → AI → O."}
+                         "error": "Install Aurotrone from Omarchy Menu → Install → AI → Aurotrone."}
                 if cli:
                     try:
                         status = cli_json(cli, ["status", "--json", "--timeout", "1000"])

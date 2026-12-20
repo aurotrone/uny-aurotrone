@@ -1,8 +1,8 @@
 import { EventDispatcher } from "@larksuiteoapi/node-sdk";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createChannelReplayGuard } from "o/plugin-sdk/persistent-dedupe";
-import { createPluginRuntimeMock } from "o/plugin-sdk/plugin-test-runtime";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createChannelReplayGuard } from "aurotrone/plugin-sdk/persistent-dedupe";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createRuntimeSpies } from "../../test-support/runtime-spies.js";
 import type { AurotroneConfig, PluginRuntime } from "../runtime-api.js";
@@ -136,7 +136,7 @@ beforeEach(() => {
   dedupMocks.hasProcessedFeishuMessage.mockResolvedValue(false);
 });
 afterEach(async () => {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   feishuDedupeState.reset();
 });
 

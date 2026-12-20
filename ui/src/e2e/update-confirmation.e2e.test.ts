@@ -24,7 +24,7 @@ const UPDATE_RUN_RESPONSE = {
 } as const;
 
 function confirmationCopy(page: Page) {
-  return page.locator("o-modal-dialog");
+  return page.locator("aurotrone-modal-dialog");
 }
 
 function button(root: Page | Locator, name: string) {
@@ -65,7 +65,7 @@ async function restoreNative(page: Page) {
       configurable: true,
       value: {
         messageHandlers: {
-          oUpdate: {
+          aurotroneUpdate: {
             postMessage: () => {
               document.documentElement.dataset.nativeUpdatePosted = "yes";
             },
@@ -77,7 +77,7 @@ async function restoreNative(page: Page) {
 }
 
 function updateCard(page: Page) {
-  return page.locator('o-sidebar-update-card[data-attention-kind="updateAvailable"]');
+  return page.locator('aurotrone-sidebar-update-card[data-attention-kind="updateAvailable"]');
 }
 
 function revisions(page: Page) {
@@ -129,7 +129,7 @@ suite.define(() => {
         await page.addInitScript(() => {
           Object.defineProperty(window, "webkit", {
             configurable: true,
-            value: { messageHandlers: { oUpdate: { postMessage: () => undefined } } },
+            value: { messageHandlers: { aurotroneUpdate: { postMessage: () => undefined } } },
           });
         });
         const stale = gitStatus("b", 7);
@@ -336,7 +336,7 @@ suite.define(() => {
       await inboxBadge.waitFor();
       expect(
         await page
-          .locator("o-sidebar-attention")
+          .locator("aurotrone-sidebar-attention")
           .evaluate((attention) =>
             [...attention.children]
               .map((child) => child.className)
@@ -517,15 +517,15 @@ suite.define(() => {
       await button(confirmationCopy(page), "Update and restart").click();
       await gateway.waitForRequest("update.run");
       await button(confirmationCopy(page), "Updating…").waitFor();
-      await confirmationCopy(page).locator("o-update-run-view").waitFor();
+      await confirmationCopy(page).locator("aurotrone-update-run-view").waitFor();
 
       expect(await gateway.getRequests("update.run")).toHaveLength(1);
-      await button(page.locator("o-modal-dialog o-modal-actions"), "Close").click();
+      await button(page.locator("aurotrone-modal-dialog aurotrone-modal-actions"), "Close").click();
       await page.locator(".sidebar-issues-button").click();
       const updateIssue = updateCard(page);
       await updateIssue.locator("summary").click();
       await button(updateIssue, "View update details").click();
-      await confirmationCopy(page).locator("o-update-run-view").waitFor();
+      await confirmationCopy(page).locator("aurotrone-update-run-view").waitFor();
       expect(await gateway.getRequests("update.run")).toHaveLength(1);
     }, 720);
   });

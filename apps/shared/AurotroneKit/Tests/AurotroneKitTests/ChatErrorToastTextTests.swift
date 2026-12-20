@@ -1,5 +1,5 @@
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 struct ChatErrorToastTextTests {
     @Test func `a failure over a transcript becomes the toast's words`() {
@@ -16,7 +16,7 @@ struct ChatErrorToastTextTests {
         #expect(chatErrorToastText("gateway not connected", transcriptHasContent: true) == nil)
         // Missing plans on an older Gateway aren't something the person just did.
         #expect(chatErrorToastText(
-            OChatTransportUpgradeMessage.progressCardAgentScope, transcriptHasContent: true) == nil)
+            AurotroneChatTransportUpgradeMessage.progressCardAgentScope, transcriptHasContent: true) == nil)
         #expect(chatErrorToastText(nil, transcriptHasContent: true) == nil)
         #expect(chatErrorToastText(" ", transcriptHasContent: true) == nil)
     }

@@ -4,8 +4,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { gunzipSync } from "node:zlib";
 import type { ISyncResponse } from "matrix-js-sdk/lib/matrix.js";
-import { withStateMigrationBackupForTest } from "o/plugin-sdk/sqlite-runtime-testing";
-import { createFixtureLifetime } from "o/plugin-sdk/test-env";
+import { withStateMigrationBackupForTest } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { createFixtureLifetime } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import {
   accountStorageRoot,
@@ -57,11 +57,11 @@ afterEach(() => lifetime.cleanup());
 it("repairs active account state without opening token-root archives", () =>
   lifetime.run(async () => {
     await lifetime.acquire(async () => ({ cleanup: resetMatrixTestStores }));
-    const stateDir = lifetime.createTempDir("o-matrix-doctor-");
+    const stateDir = lifetime.createTempDir("aurotrone-matrix-doctor-");
     const root = accountStorageRoot(stateDir, "sync-cache-backup");
     const archiveRoot = accountStorageRoot(stateDir, "default", "sync-cache-backup");
-    const databasePath = path.join(root, "state", "o.sqlite");
-    const archivedDatabasePath = path.join(archiveRoot, "state", "o.sqlite");
+    const databasePath = path.join(root, "state", "aurotrone.sqlite");
+    const archivedDatabasePath = path.join(archiveRoot, "state", "aurotrone.sqlite");
     const compressedFixture = Buffer.from(
       fs.readFileSync(MATRIX_V2026_7_1_FIXTURE_BASE64, "utf8").replaceAll(/\s/gu, ""),
       "base64",
@@ -83,7 +83,7 @@ it("repairs active account state without opening token-root archives", () =>
     await staleStore.setSyncData(matrixSyncResponse("cursor-after-repair"));
     await expect(staleStore.flush()).rejects.toMatchObject({
       cause: {
-        name: "OStateDatabaseSchemaMigrationRequiredError",
+        name: "AurotroneStateDatabaseSchemaMigrationRequiredError",
         message: expect.stringContaining("audit-events-v2"),
       },
     });

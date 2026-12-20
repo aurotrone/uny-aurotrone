@@ -15,9 +15,9 @@ import {
   writeSessionSqliteMigrationManifest,
 } from "../infra/session-sqlite-migration-manifest.js";
 import {
-  closeOAgentDatabasesAsync as drainDatabases,
-  closeOAgentDatabasesForTest as closeDatabases,
-} from "../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync as drainDatabases,
+  closeAurotroneAgentDatabasesForTest as closeDatabases,
+} from "../state/aurotrone-agent-db.js";
 import {
   claimSessionSqliteMigrationGithubIssue,
   createSessionSqliteMigrationFailureIssue,
@@ -294,7 +294,7 @@ describe("runDoctorSessionSqlite", () => {
       const imported = await cleanReport(importLegacyStore(store));
       if (restoreState === "external completed restore") {
         const sqlitePath = expectDefined(imported.targets[0]?.sqlitePath, "custom SQLite path");
-        expect(sqlitePath).toBe(path.join(store.sessionDir, "o-agent.sqlite"));
+        expect(sqlitePath).toBe(path.join(store.sessionDir, "aurotrone-agent.sqlite"));
         expect(fs.existsSync(sqlitePath)).toBe(true);
         expect(historyFor(store, "agent:main:main")).toHaveLength(2);
       }

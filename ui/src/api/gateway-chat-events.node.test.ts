@@ -21,7 +21,7 @@ describe("GatewayBrowserClient chat delivery", () => {
     const firstPane = vi.fn();
     const secondPane = vi.fn();
     const client = new GatewayBrowserClient({ url: DEFAULT_GATEWAY_URL, onEvent });
-    const canvas = { type: "canvas", url: "/__o__/canvas/demo.html" };
+    const canvas = { type: "canvas", url: "/__aurotrone__/canvas/demo.html" };
     const snapshot = {
       role: "assistant",
       timestamp: 123,

@@ -705,7 +705,7 @@ runtime archive from `scripts/macos-native-runtime-artifact.mjs` deliberately
 excludes plugins and target-native dependencies. That archive and a successful
 CI run do not establish an admitted benchmark distribution. Select a clean
 upstream main commit, then use its native
-`scripts/package-o-for-docker.mjs` with `--bundle-plugin codex` and
+`scripts/package-aurotrone-for-docker.mjs` with `--bundle-plugin codex` and
 `--bundle-plugin diagnostics-otel`. Retain the finished pack receipt,
 inventories and exact source/dependency identities; actual behavioral tests must
 qualify the bundle before marking it built and tested. Packaging success alone

@@ -11,7 +11,7 @@ import {
 import { resolveChannelDefaultAccountId } from "../channels/plugins/helpers.js";
 import { listReadOnlyChannelPluginsForConfig } from "../channels/plugins/read-only.js";
 import { getConfigResolutionFacts } from "../config/resolution-facts.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveSecretInputRef } from "../config/types.secrets.js";
 import { GATEWAY_AUTH_SURFACE_PATHS as STATIC_GATEWAY_AUTH_TARGET_IDS } from "../gateway/secret-input-paths.js";
 import { sortPluginEntriesForAutoDetect } from "../plugins/plugin-entry-order.js";
@@ -116,7 +116,7 @@ function isConfiguredSecretCandidate(value: unknown): boolean {
 type WebCapability = "search" | "fetch";
 
 function resolveWebProviders(
-  config: OConfig,
+  config: AurotroneConfig,
   kind: WebCapability,
 ): CapabilityWebCredentialProvider[] {
   return kind === "search"
@@ -148,7 +148,7 @@ function addConfigPathTargets(params: ConfigPathTargetParams): boolean {
 }
 
 function discoverConfiguredTargetPaths(
-  config: OConfig,
+  config: AurotroneConfig,
   targetIds: ReadonlySet<string>,
   allowedPaths?: ReadonlySet<string>,
 ): Set<string> | undefined {
@@ -190,7 +190,7 @@ function addFallbackPathTargets(
 }
 
 function getCapabilityWebAutoDetectTargets(
-  config: OConfig,
+  config: AurotroneConfig,
   kind: WebCapability,
 ): CommandSecretTargetScope {
   const baseTargetIds = new Set(getCapabilityWebTargetIds(kind));
@@ -269,7 +269,7 @@ function isScopedChannelSecretTargetEntry(params: {
 }
 
 export function getConfiguredChannelsCommandSecretTargetIds(
-  config: OConfig,
+  config: AurotroneConfig,
   env: NodeJS.ProcessEnv = process.env,
 ): Set<string> {
   const targetIds = new Set<string>();
@@ -309,7 +309,7 @@ function selectChannelTargetIds(channel?: string): Set<string> {
 }
 
 export function getScopedChannelsCommandSecretTargets(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   channel?: string | null;
   channels?: readonly string[];
   accountId?: string | null;
@@ -374,7 +374,7 @@ export function getChannelsCommandSecretTargetIds(): Set<string> {
   return new Set(getChannelSecretTargetIds());
 }
 
-function getSelectedMemoryProviderSecretTargetIds(config: OConfig): string[] {
+function getSelectedMemoryProviderSecretTargetIds(config: AurotroneConfig): string[] {
   return discoverConfigSecretTargetsByIds(config)
     .filter(
       ({ pathSegments }) =>
@@ -383,7 +383,7 @@ function getSelectedMemoryProviderSecretTargetIds(config: OConfig): string[] {
     .map(({ entry }) => entry.id);
 }
 
-export function getMemoryEmbeddingCommandSecretTargetIds(config?: OConfig): Set<string> {
+export function getMemoryEmbeddingCommandSecretTargetIds(config?: AurotroneConfig): Set<string> {
   return new Set([
     ...STATIC_MEMORY_EMBEDDING_TARGET_IDS,
     ...(config?.plugins?.slots?.memory ? getSelectedMemoryProviderSecretTargetIds(config) : []),
@@ -395,7 +395,7 @@ export function getTtsCommandSecretTargetIds(): Set<string> {
 }
 
 export function getAgentRuntimeCommandSecretTargetIds(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   includeChannelTargets?: boolean;
 }): Set<string> {
   const snapshot = getActiveSecretsRuntimeConfigSnapshot();
@@ -413,7 +413,7 @@ export function getAgentRuntimeCommandSecretTargetIds(params: {
   return new Set([...getAgentRuntimeBaseTargetIds(), ...getChannelSecretTargetIds()]);
 }
 
-export function getAgentRuntimeOptionalCommandSecretPaths(config: OConfig): Set<string> {
+export function getAgentRuntimeOptionalCommandSecretPaths(config: AurotroneConfig): Set<string> {
   const targetIds = new Set([
     ...getCapabilityWebTargetIds("search"),
     ...getCapabilityWebTargetIds("fetch"),
@@ -435,7 +435,7 @@ export function getAgentRuntimeOptionalCommandSecretPaths(config: OConfig): Set<
 }
 
 function getCapabilityWebCommandSecretTargets(
-  config: OConfig,
+  config: AurotroneConfig,
   kind: WebCapability,
   providerId?: string | null,
 ): CommandSecretTargetScope {
@@ -518,7 +518,7 @@ function getCapabilityWebCommandSecretTargets(
 }
 
 export function getCapabilityWebFetchCommandSecretTargets(
-  config: OConfig,
+  config: AurotroneConfig,
   options?: {
     providerId?: string | null;
   },
@@ -527,7 +527,7 @@ export function getCapabilityWebFetchCommandSecretTargets(
 }
 
 export function getCapabilityWebSearchCommandSecretTargets(
-  config: OConfig,
+  config: AurotroneConfig,
   options?: {
     providerId?: string | null;
   },
@@ -536,7 +536,7 @@ export function getCapabilityWebSearchCommandSecretTargets(
 }
 
 export function getStatusCommandSecretTargetIds(
-  config?: OConfig,
+  config?: AurotroneConfig,
   env?: NodeJS.ProcessEnv,
 ): Set<string> {
   const channelTargetIds = config

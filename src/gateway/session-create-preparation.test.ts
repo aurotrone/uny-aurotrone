@@ -20,10 +20,10 @@ import {
 } from "../sessions/session-controller.lifecycle.js";
 import { isSessionRunActive } from "../sessions/session-controller.queries.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { StateDatabaseReadAdmissionInvalidatedError } from "../state/o-state-db-async-lifecycle.js";
-import { closeOStateDatabaseByPathAsync } from "../state/o-state-db-cache.js";
+import { StateDatabaseReadAdmissionInvalidatedError } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db-cache.js";
 import * as repositoryWorkspaces from "../state/session-repository-workspaces.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createDirectChatContext } from "./server-chat.agent-events.test-helpers.js";
 import { createGatewaySession } from "./session-create-service.js";
 import { prepareSessionRepositoryWorkspace } from "./session-repository-preparation.js";
@@ -31,8 +31,8 @@ import { resolveSessionMutationAuthorizationAsync } from "./session-sharing-auth
 import { roleClient, rolePolicyConfig } from "./session-sharing.test-utils.js";
 import { resolveGatewaySessionStoreTargetInWorker } from "./session-utils-store-worker.js";
 
-const withState: typeof withOTestState = (options, run) =>
-  withOTestState({ scenario: "minimal", prepareProfileCatalog: true, ...options }, run);
+const withState: typeof withAurotroneTestState = (options, run) =>
+  withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true, ...options }, run);
 type Creation = Parameters<typeof createGatewaySession>[0];
 const createSession = (params: Omit<Creation, "commandSource" | "operatorRoleActor" | "cfg">) =>
   createGatewaySession({
@@ -207,7 +207,7 @@ it.each(["caller", "database"] as const)(
           await fs.mkdir(artifact, { recursive: true });
           await fs.writeFile(path.join(artifact, "retained-owner"), "accepted target");
           if (retired === "database") {
-            await closeOStateDatabaseByPathAsync(store.path);
+            await closeAurotroneStateDatabaseByPathAsync(store.path);
           } else {
             current = false;
           }
@@ -216,7 +216,7 @@ it.each(["caller", "database"] as const)(
       );
       const owner = { agentId: "main", sessionKey: "agent:main:creation-compensation" };
       const result = await prepareSessionRepositoryWorkspace(
-        { url: "https://github.com/o/fixture.git" },
+        { url: "https://github.com/aurotrone/fixture.git" },
         {
           runSetupScript: false,
           assertCurrent: () => {
@@ -524,7 +524,7 @@ it.each(["sessions.send", "sessions.create", "generated-create", "custom-store-s
 it.each(["sessionRoot", "spawnedCwd"] as const)(
   "keeps an explicit %s when forking",
   (destination) =>
-    withOTestState({ label: "gateway-fork-destination" }, async (state) => {
+    withAurotroneTestState({ label: "gateway-fork-destination" }, async (state) => {
       const parentRoot = state.path("parent-project");
       const childRoot = state.path("selected-folder");
       await fs.mkdir(parentRoot);
@@ -549,7 +549,7 @@ it.each(["sessionRoot", "spawnedCwd"] as const)(
     }),
 );
 it("retains the full adopted target while checking sibling labels", () =>
-  withOTestState({ label: "gateway-create-snapshot" }, async () => {
+  withAurotroneTestState({ label: "gateway-create-snapshot" }, async () => {
     const create = (key: string, label: string) => createSession({ key, label });
     const first = await create("agent:main:target", "Original");
     expect(first.ok).toBe(true);

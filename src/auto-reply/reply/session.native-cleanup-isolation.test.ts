@@ -5,14 +5,14 @@ import { registerAgentHarness } from "../../agents/harness/registry.js";
 import { loadSessionEntry } from "../../config/sessions/session-accessor.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import { withPluginRuntimeRegistryScope } from "../../plugins/runtime/gateway-request-scope.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { finalizeInboundContext } from "./inbound-context.js";
 import { initSessionState } from "./session.js";
 
 it("keeps unrelated initialization usable while a reset retains pending cleanup", async ({
   signal,
 }) => {
-  await withOTestState({ label: "native-reset-isolation" }, async (state) => {
+  await withAurotroneTestState({ label: "native-reset-isolation" }, async (state) => {
     const storePath = state.path("sessions.json");
     const cfg = { session: { store: storePath } };
     const firstKey = "agent:main:dashboard:reset";

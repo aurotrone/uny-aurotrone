@@ -15,7 +15,7 @@ import {
   getNodeSqliteKysely,
   iterateSqliteQuerySync,
   sqliteStringSet,
-} from "o/plugin-sdk/sqlite-worker-runtime";
+} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
 import { definedFields } from "../record-fields.js";
 import type { WorkboardSqlConnection } from "./sqlite-store-schema.js";
 export type Row = Record<string, unknown>;

@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { importFreshModule } from "o/plugin-sdk/test-fixtures";
+import { importFreshModule } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { loadChannelPluginModule, resolveExistingPluginModulePath } from "./module-loader.js";
@@ -15,7 +15,7 @@ afterEach(() => {
 
 describe("channel plugin module loader helpers", () => {
   it.each(["mtsx"])("resolves extensionless plugin module specifiers to %s", (extension) => {
-    const rootDir = tempDirs.make("o-channel-module-loader-");
+    const rootDir = tempDirs.make("aurotrone-channel-module-loader-");
     const expectedPath = path.join(rootDir, "src", `checker.${extension}`);
     fs.mkdirSync(path.dirname(expectedPath), { recursive: true });
     fs.writeFileSync(expectedPath, "export const ok = true;\n", "utf8");
@@ -24,8 +24,8 @@ describe("channel plugin module loader helpers", () => {
   });
 
   it("still reports a module outside the plugin root as a boundary escape", () => {
-    const rootDir = tempDirs.make("o-channel-module-loader-");
-    const outsideDir = tempDirs.make("o-channel-module-loader-");
+    const rootDir = tempDirs.make("aurotrone-channel-module-loader-");
+    const outsideDir = tempDirs.make("aurotrone-channel-module-loader-");
     const modulePath = path.join(outsideDir, "evil.cjs");
     fs.writeFileSync(modulePath, "module.exports = { ok: true };\n", "utf8");
 
@@ -44,7 +44,7 @@ describe("channel plugin module loader helpers", () => {
       import.meta.url,
       "./module-loader.js?scope=native-require",
     );
-    const rootDir = tempDirs.make("o-channel-module-loader-");
+    const rootDir = tempDirs.make("aurotrone-channel-module-loader-");
     const modulePath = path.join(rootDir, "dist", "extensions", "demo", "index.cjs");
     fs.mkdirSync(path.dirname(modulePath), { recursive: true });
     fs.writeFileSync(modulePath, "module.exports = { ok: true };\n", "utf8");
@@ -61,7 +61,7 @@ describe("channel plugin module loader helpers", () => {
   it.each(["tsx"])(
     "loads typed %s channel modules with JavaScript sibling specifiers",
     (extension) => {
-      const rootDir = tempDirs.make("o-channel-module-loader-");
+      const rootDir = tempDirs.make("aurotrone-channel-module-loader-");
       const modulePath = path.join(rootDir, `index.${extension}`);
       fs.writeFileSync(path.join(rootDir, "value.ts"), 'export const value = "loaded";\n', "utf8");
       fs.writeFileSync(

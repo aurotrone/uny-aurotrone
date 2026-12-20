@@ -42,7 +42,7 @@ it("leaves roster presentation updates with mounted panes", async () => {
   Object.assign(navigation.context, { sessions: source.sessions });
   patchSettings({ chatSplitLayout: createSplitLayout(page.data.sessionKey) });
   await mount();
-  const panes = [...page.querySelectorAll("o-chat-pane")];
+  const panes = [...page.querySelectorAll("aurotrone-chat-pane")];
   const { render, settle } = watchRenders(settlePage);
 
   for (const key of ["agent:main:other", page.data.sessionKey]) {
@@ -51,7 +51,7 @@ it("leaves roster presentation updates with mounted panes", async () => {
   }
 
   expect(render).not.toHaveBeenCalled();
-  expect([...page.querySelectorAll("o-chat-pane")]).toEqual(panes);
+  expect([...page.querySelectorAll("aurotrone-chat-pane")]).toEqual(panes);
   page.remove();
   await settlePage();
   expect(source.listeners.size).toBe(0);

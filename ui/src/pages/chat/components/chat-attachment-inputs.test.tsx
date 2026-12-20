@@ -31,7 +31,7 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
-  const camera = host.querySelector("o-chat-camera-capture");
+  const camera = host.querySelector("aurotrone-chat-camera-capture");
   cleanupSolid();
   host.remove();
   await camera?.updateComplete;
@@ -65,7 +65,7 @@ function mountInputs(initial: ChatAttachmentControlsProps, composerClass?: strin
     container,
   );
   container.append(trigger);
-  const camera = container.querySelector("o-chat-camera-capture")!;
+  const camera = container.querySelector("aurotrone-chat-camera-capture")!;
   const draw = async (next: ChatAttachmentControlsProps) => {
     view.update(next);
     await camera.updateComplete;
@@ -152,7 +152,7 @@ it("retains the lazy camera host and forwards current availability and read scop
     [{ readSignal }, false],
   ] as const) {
     await draw(next);
-    expect(host.querySelector("o-chat-camera-capture")).toBe(camera);
+    expect(host.querySelector("aurotrone-chat-camera-capture")).toBe(camera);
     expect(camera).toMatchObject({ disabled, readSignal: next.readSignal, childElementCount: 0 });
   }
 });
@@ -171,7 +171,7 @@ it.each(
     }
     const initialProps = { disabled: false };
     const { draw, camera, trigger, photo: photoInput } = mountInputs(initialProps, composerClass);
-    const dialog = () => camera.querySelector("o-modal-dialog");
+    const dialog = () => camera.querySelector("aurotrone-modal-dialog");
     const nativeInput = input("camera");
     expect(nativeInput).toMatchObject({ accept: "image/*", multiple: false });
     expect(nativeInput.getAttribute("capture")).toBe("environment");

@@ -39,7 +39,7 @@ async function mountImage(item: Partial<ImageLightboxItem> = {}, deferredClose =
   const { src = imageSource(320, 200), title = "Synthetic image" } = item;
   const container = document.body.appendChild(document.createElement("div"));
   containers.add(container);
-  const viewer = document.createElement("o-image-lightbox");
+  const viewer = document.createElement("aurotrone-image-lightbox");
   Object.assign(viewer, {
     gallery: item.gallery,
     loadDisplayImage: item.loadDisplayImage,
@@ -59,8 +59,8 @@ async function mountImage(item: Partial<ImageLightboxItem> = {}, deferredClose =
   container.append(viewer);
   await viewer.updateComplete;
   await vi.dynamicImportSettled();
-  await expect.poll(() => viewer.querySelector("o-modal-dialog")).not.toBeNull();
-  const modal = viewer.querySelector("o-modal-dialog")!;
+  await expect.poll(() => viewer.querySelector("aurotrone-modal-dialog")).not.toBeNull();
+  const modal = viewer.querySelector("aurotrone-modal-dialog")!;
   await modal.updateComplete;
   const dialog = modal.querySelector("dialog")!;
   await expect.poll(() => dialog.open).toBe(true);
@@ -160,7 +160,7 @@ it.each(["removed", "newer"])("restores tile focus after %s close", async (mode)
   expect(dialog.open).toBe(true);
   expect(document.activeElement).not.toBe(trigger);
 
-  const next = document.createElement("o-modal-dialog");
+  const next = document.createElement("aurotrone-modal-dialog");
   const input = document.createElement("input");
   input.autofocus = true;
   next.initialFocus = () => input;
@@ -228,7 +228,7 @@ it.each([320, 390, 1440])("keeps download below media and clear of zoom at %ipx"
   expect(viewer.querySelector(".open-original")).toBeNull();
   expect(original.getAttribute("aria-label")).toBe("Download image");
   await expect.element(original).toBeVisible();
-  const footer = original.closest<HTMLElement>("o-modal-actions")!;
+  const footer = original.closest<HTMLElement>("aurotrone-modal-actions")!;
   expect(footer.parentElement?.lastElementChild).toBe(footer);
   expect(viewer.querySelector(".header .open-original")).toBeNull();
   const bounds = original.getBoundingClientRect();
@@ -281,7 +281,7 @@ it("skips the pending video original link without skipping native controls", asy
   const trigger = container.appendChild(document.createElement("button"));
   trigger.textContent = "Open synthetic video gallery";
   trigger.focus();
-  const viewer = Object.assign(document.createElement("o-image-lightbox"), {
+  const viewer = Object.assign(document.createElement("aurotrone-image-lightbox"), {
     mediaKind: "video",
     src: new URL("../e2e/fixtures/video-poster.mp4", import.meta.url).href,
     originalSrc,

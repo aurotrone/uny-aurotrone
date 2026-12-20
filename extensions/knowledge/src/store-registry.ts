@@ -20,7 +20,7 @@ import {
   openNodeSqliteDatabase,
   runSqliteImmediateTransactionSync,
   type SynchronousSqliteCallback,
-} from "o/plugin-sdk/sqlite-worker-runtime";
+} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
 import { Check } from "typebox/value";
 import { syncKnowledgeDirectory } from "./directory-sync.js";
 import { registerIdentity, SqliteIdentityStore } from "./identity-store.js";

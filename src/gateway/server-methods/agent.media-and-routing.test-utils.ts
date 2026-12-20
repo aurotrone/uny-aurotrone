@@ -57,7 +57,7 @@ function captureFreshWrite(sessionKey: string, createEntry: () => Record<string,
 }
 
 describe("gateway agent handler", () => {
-  const sessionDirs = useSessionStoreTempDirs(afterAll, "o-gateway-agent-media-routing-");
+  const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-gateway-agent-media-routing-");
   afterEach(describe0AfterEach0);
 
   it.each([

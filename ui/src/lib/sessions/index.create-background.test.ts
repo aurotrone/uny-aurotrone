@@ -10,7 +10,7 @@ import { sessionChanged, sessionRpcHarness } from "./session-rpc.test-support.ts
 
 const listed = (key: string, fields: Partial<GatewaySessionRow>, ts: number) =>
   sessionsResult([{ key, kind: "direct", ...fields }], ts);
-const worktree = { id: "wt-1", branch: "o/task", repoRoot: "/repo" };
+const worktree = { id: "wt-1", branch: "aurotrone/task", repoRoot: "/repo" };
 const placement = (key: string, fields: Partial<GatewaySessionRow>) =>
   listed(key, { updatedAt: 2, worktree, ...fields }, 2);
 const background = { reconciliation: "background" } as const;

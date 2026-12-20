@@ -19,7 +19,7 @@ async function mountAttachment(
     sandboxPort: 8444,
   }),
 ) {
-  const panel = document.createElement("o-chat-detail-panel");
+  const panel = document.createElement("aurotrone-chat-detail-panel");
   const previewContext = {
     gateway: {
       snapshot: { client: { request }, phase: "connected" },
@@ -32,7 +32,7 @@ async function mountAttachment(
     kind: "attachment",
     attachmentKind: "document",
     title: "notes.txt",
-    src: "/__o__/assistant-media?mediaTicket=text-preview",
+    src: "/__aurotrone__/assistant-media?mediaTicket=text-preview",
     mimeType: "text/plain",
     ...overrides,
   };
@@ -191,7 +191,7 @@ it.each([
   await vi.waitFor(() => expect(panel.querySelector("pre")?.textContent).toBe(text));
   expect(panel.querySelector("script, iframe, textarea, h1, table")).toBeNull();
   expect(panel.querySelector<HTMLAnchorElement>("a[download]")?.getAttribute("href")).toBe(
-    "/__o__/assistant-media?mediaTicket=text-preview",
+    "/__aurotrone__/assistant-media?mediaTicket=text-preview",
   );
   expect(fetchMock).toHaveBeenCalledOnce();
   expect(new Headers(fetchMock.mock.calls[0]?.[1]?.headers).has("Authorization")).toBe(false);
@@ -430,7 +430,7 @@ it.each<RejectedAttachment>([
       );
     }
     vi.stubGlobal("fetch", fetchMock);
-    const src = "/__o__/assistant-media?mediaTicket=text-preview";
+    const src = "/__aurotrone__/assistant-media?mediaTicket=text-preview";
     const panel = await mountAttachment({
       src,
       ...content,
@@ -484,7 +484,7 @@ it.each(["same", "different"])(
     expect(signal?.aborted).toBe(true);
     resolveOld(new Response("Old file"));
     await vi.waitFor(() => expect(fetchMock.mock.settledResults[0]?.type).toBe("fulfilled"));
-    await panel.querySelector("o-chat-text-attachment")?.updateComplete;
+    await panel.querySelector("aurotrone-chat-text-attachment")?.updateComplete;
     expect(panel.querySelector("pre")?.textContent).toBe("Current file");
   },
 );
@@ -531,11 +531,11 @@ it.each([
       await vi.waitFor(() =>
         expect(panel.textContent).toContain("Download it to read the full file"),
       );
-      expect(panel.querySelector("o-chat-html-preview")).toBeNull();
+      expect(panel.querySelector("aurotrone-chat-html-preview")).toBeNull();
       expect(panel.textContent).toContain("2 MiB");
     } else {
       await vi.waitFor(() =>
-        expect(panel.querySelector("o-chat-html-preview")).not.toBeNull(),
+        expect(panel.querySelector("aurotrone-chat-html-preview")).not.toBeNull(),
       );
       expect(panel.querySelector("pre")?.textContent).toBe(text);
     }
@@ -558,7 +558,7 @@ it.each([
       sizeBytes: text.length,
     });
     await vi.waitFor(() => expect(panel.querySelector("pre")?.textContent).toBe(text));
-    const reader = panel.querySelector("o-chat-text-attachment");
+    const reader = panel.querySelector("aurotrone-chat-text-attachment");
     if (panel.content?.kind !== "attachment") {
       throw new Error("Expected the mounted attachment");
     }
@@ -566,8 +566,8 @@ it.each([
     await vi.waitFor(() =>
       expect(panel.textContent).toContain("Text previews require UTF-8 files up to 256 KiB"),
     );
-    expect(panel.querySelector("o-chat-text-attachment")).toBe(reader);
-    expect(panel.querySelector("pre, o-chat-html-preview")).toBeNull();
+    expect(panel.querySelector("aurotrone-chat-text-attachment")).toBe(reader);
+    expect(panel.querySelector("pre, aurotrone-chat-html-preview")).toBeNull();
     expect(fetchMock).toHaveBeenCalledOnce();
   },
 );
@@ -587,9 +587,9 @@ it.each([
       sandboxPort: 8444,
     });
     const panel = await mountAttachment({ title, mimeType }, request);
-    await customElements.whenDefined("o-chat-html-preview");
+    await customElements.whenDefined("aurotrone-chat-html-preview");
     await waitForSolid(() =>
-      expect(panel.querySelector("o-chat-html-preview")).not.toBeNull(),
+      expect(panel.querySelector("aurotrone-chat-html-preview")).not.toBeNull(),
     );
     await waitForSolid(() => expect(panel.querySelector("iframe")).not.toBeNull());
     const frame = panel.querySelector("iframe");
@@ -604,16 +604,16 @@ it.each([
     )!;
     expect(toggle.textContent?.trim()).toBe("Source");
     toggle.click();
-    await panel.querySelector("o-chat-text-attachment")!.updateComplete;
+    await panel.querySelector("aurotrone-chat-text-attachment")!.updateComplete;
     expect(panel.querySelector("pre")?.hidden).toBe(false);
     expect(panel.querySelector(".chat-html-preview")?.hasAttribute("hidden")).toBe(true);
     expect(toggle.textContent?.trim()).toBe("Preview");
     toggle.click();
-    await panel.querySelector("o-chat-text-attachment")!.updateComplete;
+    await panel.querySelector("aurotrone-chat-text-attachment")!.updateComplete;
     expect(panel.querySelector("iframe")).toBe(frame);
     expect(request).toHaveBeenCalledOnce();
     expect(panel.querySelector<HTMLAnchorElement>("a[download]")?.getAttribute("href")).toBe(
-      "/__o__/assistant-media?mediaTicket=text-preview",
+      "/__aurotrone__/assistant-media?mediaTicket=text-preview",
     );
     Reflect.set(panel, "embedSandboxMode", "strict");
     await waitForSolid(() => {

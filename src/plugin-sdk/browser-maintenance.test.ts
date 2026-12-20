@@ -51,7 +51,7 @@ describe("browser maintenance", () => {
     vi.restoreAllMocks();
     vi.resetModules();
     testRoot = realRealpathSyncNative(
-      realMkdtempSync(path.join(os.tmpdir(), "o-browser-maintenance-")),
+      realMkdtempSync(path.join(os.tmpdir(), "aurotrone-browser-maintenance-")),
     );
     homeDir = path.join(testRoot, "home", "test");
     tmpDir = path.join(testRoot, "tmp");
@@ -248,7 +248,7 @@ describe("browser maintenance", () => {
     if (kind === "outside") {
       const outsideDir = path.join(testRoot, "outside");
       realMkdirSync(outsideDir, { recursive: true });
-      target = path.join(outsideDir, "o-demo");
+      target = path.join(outsideDir, "aurotrone-demo");
       realWriteFileSync(target, "outside");
     } else if (kind === "symlink") {
       const realTrashDir = path.join(testRoot, "real-trash");

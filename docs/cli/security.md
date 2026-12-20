@@ -76,7 +76,7 @@ Run `aurotrone doctor --fix` to rotate a persisted reused `hooks.token`, then up
 
 - Warns when sandbox browser uses Docker `bridge` network without `sandbox.browser.cdpSourceRange`.
 - Flags dangerous sandbox Docker network modes, including `host` and `container:*` namespace joins.
-- Warns when existing sandbox browser Docker containers have missing/stale hash labels (for example pre-migration containers missing `o.browserConfigEpoch`) and recommends `aurotrone sandbox recreate --browser --all`.
+- Warns when existing sandbox browser Docker containers have missing/stale hash labels (for example pre-migration containers missing `aurotrone.browserConfigEpoch`) and recommends `aurotrone sandbox recreate --browser --all`.
 
 ### Network/discovery
 
@@ -146,7 +146,7 @@ Applies safe, fixed repairs:
 
 - changes audited `groupPolicy="open"` settings to `groupPolicy="allowlist"`, including account, group, and topic overrides
 - when WhatsApp group policy flips to `allowlist`, seeds `groupAllowFrom` from the stored `allowFrom` file when that list exists and config does not already define `allowFrom`
-- tightens permissions for state/config and common sensitive files (`credentials/*.json`, legacy `auth-profiles.json`, `o-agent.sqlite`, and legacy session artifacts)
+- tightens permissions for state/config and common sensitive files (`credentials/*.json`, legacy `auth-profiles.json`, `aurotrone-agent.sqlite`, and legacy session artifacts)
 - checks both the default auth store and any configured agent directory (`agentDir`), even outside the state directory. The audit also flags configured agent directories that look like synced folders
 - also tightens config include files referenced from `aurotrone.json`
 - uses `chmod` on POSIX hosts and `icacls` resets on Windows

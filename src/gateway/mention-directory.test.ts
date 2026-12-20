@@ -3,7 +3,7 @@ import { validateUsersMentionableResult } from "../../packages/gateway-protocol/
 import { createDeferred } from "../../test/helpers/promise.js";
 import { recordSessionParticipant } from "../config/sessions/session-accessor.js";
 import { addSessionMemberInWorker } from "../config/sessions/session-sharing-store.async.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import * as userProfileReads from "../state/user-profile-reads.js";
 import {
   linkEmail,
@@ -438,7 +438,7 @@ it.each([
         accepted: admission.ok,
         inboxKeys: (await f.items()).map((item) => item.sessionKey),
         pushedRecipients: f.push.mock.calls.map(([mention]) => mention.recipientProfileId),
-        storedSources: openOStateDatabase()
+        storedSources: openAurotroneStateDatabase()
           .db.prepare(
             "SELECT state_key FROM config_machine_state WHERE state_key GLOB 'notifications.mentions.source.*'",
           )

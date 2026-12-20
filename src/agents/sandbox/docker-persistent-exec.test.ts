@@ -155,9 +155,9 @@ function runtime(assertCurrent = () => {}) {
           Name: `/${dockerPersistentExecContainerName(attemptId)}`,
           Config: {
             Labels: {
-              "o.persistentExecAttempt": attemptId,
-              "o.persistentExecParentId": state.parentId,
-              "o.streamStore": state.custodyScope,
+              "aurotrone.persistentExecAttempt": attemptId,
+              "aurotrone.persistentExecParentId": state.parentId,
+              "aurotrone.streamStore": state.custodyScope,
             },
           },
           State: { Status: state.status, StartedAt: state.startedAt, ExitCode: 0 },
@@ -639,7 +639,7 @@ it.each(["current", "foreign"] as const)(
       scope === "current" ? [receipt] : [],
     );
     expect(mocks.exec.mock.calls.find(([, args]) => args[0] === "ps")?.[1]).toContain(
-      `label=o.streamStore=${custodyScope}`,
+      `label=aurotrone.streamStore=${custodyScope}`,
     );
     expect(mocks.exec.mock.calls.some(([, args]) => args[0] === "rm")).toBe(false);
   },

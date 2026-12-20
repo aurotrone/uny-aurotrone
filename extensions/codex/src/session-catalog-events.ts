@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { embeddedAgentLog } from "o/plugin-sdk/agent-harness-registration";
-import type { sanitizeTerminalText } from "o/plugin-sdk/text-chunking";
+import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-registration";
+import type { sanitizeTerminalText } from "aurotrone/plugin-sdk/text-chunking";
 import { resolveCodexAppServerLocalHomeDir } from "./app-server/auth-start-options.js";
 import type { CodexAppServerClient, CodexAppServerRuntimeIdentity } from "./app-server/client.js";
 import type { CodexAppServerStartOptions } from "./app-server/config-contracts.js";
@@ -45,7 +45,7 @@ type CodexCatalogLifecycleCallbacks = {
 };
 type CodexCatalogClientBinding = { homeKey: string; source: CodexCatalogSource };
 
-const getCatalogEvents = defineCodexBuildState("o.codexCatalogEvents", () => ({
+const getCatalogEvents = defineCodexBuildState("aurotrone.codexCatalogEvents", () => ({
   listeners: new Map<string, Set<CodexCatalogSubscription>>(),
   clients: new WeakMap<CodexAppServerClient, Promise<CodexCatalogClientBinding | undefined>>(),
 }));

@@ -1,10 +1,10 @@
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { extractSqliteTableSchema } from "../infra/sqlite-schema-sql.js";
-import type { OStateDatabaseOptions } from "./o-state-db-contract.js";
-import { runExistingOStateWriteTransaction } from "./o-state-db-existing-write.js";
-import type { OStateLeaseContext } from "./o-state-lease-context.js";
-import { getODatabaseMaintenanceScope } from "./o-state-maintenance-context.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "./o-state-schema.js";
+import type { AurotroneStateDatabaseOptions } from "./aurotrone-state-db-contract.js";
+import { runExistingAurotroneStateWriteTransaction } from "./aurotrone-state-db-existing-write.js";
+import type { AurotroneStateLeaseContext } from "./aurotrone-state-lease-context.js";
+import { getAurotroneDatabaseMaintenanceScope } from "./aurotrone-state-maintenance-context.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "./aurotrone-state-schema.js";
 
 const existingAgentLeaseSchema = ["schema_meta", "state_leases", "agent_database_leases"]
   .map((table) =>
@@ -16,11 +16,11 @@ const existingAgentLeaseSchema = ["schema_meta", "state_leases", "agent_database
   .join("\n");
 
 export function withExistingAgentLeaseWrite<T>(
-  maintenance: OStateLeaseContext,
-  options: OStateDatabaseOptions,
+  maintenance: AurotroneStateLeaseContext,
+  options: AurotroneStateDatabaseOptions,
   operation: (db: EngineConnection) => T,
 ): T {
-  return runExistingOStateWriteTransaction(
+  return runExistingAurotroneStateWriteTransaction(
     ({ db }) => {
       maintenance.assertOwnedInTransaction(db);
       const result = operation(db);
@@ -31,7 +31,7 @@ export function withExistingAgentLeaseWrite<T>(
     {
       operationLabel: "agent.database.maintenance.admission",
       schemaSql: existingAgentLeaseSchema,
-      integrityCheck: getODatabaseMaintenanceScope()?.sqliteIntegrityCheck,
+      integrityCheck: getAurotroneDatabaseMaintenanceScope()?.sqliteIntegrityCheck,
       schemaCompatibility: { allowedMissingColumns: ["agent_database_leases.provenance"] },
     },
   );

@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { normalizeToolParameterSchema } from "@aurotrone/ai/internal/tool-schema";
-import { runAgentLoop, type AgentEvent, type StreamFn } from "o/plugin-sdk/agent-core";
-import { createReadTool } from "o/plugin-sdk/agent-sessions";
-import { createAssistantMessageEventStream, validateToolArguments } from "o/plugin-sdk/llm";
+import { runAgentLoop, type AgentEvent, type StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import { createReadTool } from "aurotrone/plugin-sdk/agent-sessions";
+import { createAssistantMessageEventStream, validateToolArguments } from "aurotrone/plugin-sdk/llm";
 import { Type, type TSchema } from "typebox";
 import { afterEach, assert, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
@@ -19,7 +19,7 @@ import {
   normalizeFileToolPathParam,
   wrapToolParamValidation,
 } from "./agent-tools.params.js";
-import { createOReadTool } from "./agent-tools.read.js";
+import { createAurotroneReadTool } from "./agent-tools.read.js";
 import type { AnyAgentTool } from "./agent-tools.types.js";
 import { createProcessTool } from "./bash-tools.process.js";
 import {
@@ -320,9 +320,9 @@ describe("finalized tool parameter schemas", () => {
   });
 
   it("runs read optional: false through the agent loop as a required read", async () => {
-    const workspaceDir = tempDirs.make("o-read-optional-");
+    const workspaceDir = tempDirs.make("aurotrone-read-optional-");
     await fs.writeFile(path.join(workspaceDir, "SKILL.md"), "present");
-    const read = createOReadTool(createReadTool(workspaceDir));
+    const read = createAurotroneReadTool(createReadTool(workspaceDir));
     const resultFor = async (file: string) =>
       (await runToolCall(read, { path: file, optional: false }, file)).messages.find(
         (message) => message.role === "toolResult",

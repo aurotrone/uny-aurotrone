@@ -1,6 +1,6 @@
-import { registerOStateDatabaseAsyncResource } from "../../state/o-state-db-cache.js";
-import { captureOStateReadWorkerContext } from "../../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../../state/o-state-worker-context.types.js";
+import { registerAurotroneStateDatabaseAsyncResource } from "../../state/aurotrone-state-db-cache.js";
+import { captureAurotroneStateReadWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
 import { sandboxRegistryPublication } from "./registry-publication.js";
 import {
   assertSandboxRegistryGenerationCurrent,
@@ -53,7 +53,7 @@ sandboxRegistryPublication.subscribeFacts((change) => {
   }
 });
 
-registerOStateDatabaseAsyncResource({
+registerAurotroneStateDatabaseAsyncResource({
   async close(identity) {
     if (identity) {
       databases.delete(identity.key);
@@ -63,7 +63,7 @@ registerOStateDatabaseAsyncResource({
   },
 });
 
-export function captureSandboxRegistryFacts(context: OStateWorkerContext) {
+export function captureSandboxRegistryFacts(context: AurotroneStateWorkerContext) {
   const facts = factsFor(context.admission.identity.key);
   const revision = facts.revision;
   return <T extends Entry>(kind: Kind, entries: T[]): T[] => {
@@ -83,7 +83,7 @@ function currentFact(
   kind: Kind,
   options: { path?: string; env?: NodeJS.ProcessEnv } = {},
 ) {
-  const { admission } = captureOStateReadWorkerContext(options);
+  const { admission } = captureAurotroneStateReadWorkerContext(options);
   admission.assertCurrent();
   return databases.get(admission.identity.key)?.entries.get(keyFor(kind, entry.containerName));
 }

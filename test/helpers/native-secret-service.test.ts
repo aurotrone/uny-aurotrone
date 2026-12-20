@@ -12,7 +12,7 @@ vi.mock("../../scripts/lib/managed-child-process.mts", async (importOriginal) =>
     ...actual,
     loadManagedChildSpawner: () => (command: string, args: string[], options: SpawnOptions) => {
       if (command !== "dbus-daemon") {
-        return spawn("/missing/o-secret-service-fixture", [], options);
+        return spawn("/missing/aurotrone-secret-service-fixture", [], options);
       }
       const address = args.find((arg) => arg.startsWith("--address="))?.slice(10);
       if (!address || typeof options.cwd !== "string") {

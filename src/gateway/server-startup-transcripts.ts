@@ -1,5 +1,5 @@
 import { resolveStateDir } from "../config/paths.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { throwSettledAggregate } from "../infra/error-graph-internal.js";
 import { findCapabilityProviderEntry } from "../plugins/provider-registry-shared.js";
 import type { PluginRegistry } from "../plugins/registry.js";
@@ -15,8 +15,8 @@ import type { GatewayStartupTrace } from "./server-startup-trace.js";
 type TranscriptCapturePolicy = ReturnType<typeof prepareTranscriptCaptureDisable>;
 
 export function scheduleTranscriptsSidecar(params: {
-  cfg: OConfig;
-  getConfig: () => OConfig;
+  cfg: AurotroneConfig;
+  getConfig: () => AurotroneConfig;
   getPluginRegistry: () => PluginRegistry;
   lifetimeSignal: AbortSignal;
   startupTrace?: GatewayStartupTrace;

@@ -8,7 +8,7 @@ import {
 import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
 import { isLocalProviderBaseUrl } from "../../agents/model-provider-local.js";
 import type { ModelProviderConfig } from "../../config/types.models.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { formatErrorMessageWithCode } from "../../infra/errors.js";
 import { isManagedProxyActive } from "../../infra/net/fetch-guard.js";
 import { shouldUseEnvHttpProxyForUrl } from "../../infra/net/proxy-env.js";
@@ -53,7 +53,7 @@ type CachedEndpointPreflightResult = {
 const preflightCache = new Map<string, CachedEndpointPreflightResult>();
 
 function resolveProviderConfig(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   provider: string,
 ): ModelProviderConfig | undefined {
   const providers = cfg.models?.providers;
@@ -172,7 +172,7 @@ async function probeLocalProviderEndpoint(baseUrl: string): Promise<void> {
 }
 
 export async function preflightCronModelProvider(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   provider: string;
   model: string;
   nowMs?: number;

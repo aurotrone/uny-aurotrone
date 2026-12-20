@@ -12,8 +12,8 @@ import { isIncognitoSessionKey, normalizeAgentId } from "../../routing/session-k
 import {
   CONTENT_VERSION_KEY,
   readStateSchemaContentVersionRow,
-} from "../../state/o-state-db-schema-version.js";
-import type { DB } from "../../state/o-state-db.generated.js";
+} from "../../state/aurotrone-state-db-schema-version.js";
+import type { DB } from "../../state/aurotrone-state-db.generated.js";
 import {
   acpSessionRowMatchesEntry,
   selectAcpSessionRows,

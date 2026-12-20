@@ -1,9 +1,9 @@
 import { ok, type Result } from "@aurotrone/normalization-core/result";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-  type OStateDatabaseOptions,
-} from "./o-state-db.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabaseOptions,
+} from "./aurotrone-state-db.js";
 import {
   ensureUserPreferencesSchema,
   readUserPreferences,
@@ -15,19 +15,19 @@ import { prepareUserPreferenceUpdate } from "./user-preferences.validation.js";
 export function getUserPreferences(
   profileId: string,
   keys?: readonly string[],
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): Record<string, unknown> {
   if (keys?.length === 0) {
     return {};
   }
   ensureUserPreferencesSchema(options);
-  return readUserPreferences(openOStateDatabase(options).db, profileId, keys);
+  return readUserPreferences(openAurotroneStateDatabase(options).db, profileId, keys);
 }
 
 export function setUserPreferences(
   profileId: string,
   entries: Record<string, unknown>,
-  options: OStateDatabaseOptions & {
+  options: AurotroneStateDatabaseOptions & {
     expectedEntries?: Record<string, unknown>;
     trustedProxyGitCoauthor?: true;
   } = {},
@@ -44,7 +44,7 @@ export function setUserPreferences(
     return ok(undefined);
   }
   ensureUserPreferencesSchema(options);
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     ({ db }) => writeUserPreferences(db, profileId, prepared.value),
     options,
     { operationLabel: "users.preferences.set" },

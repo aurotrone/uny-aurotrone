@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { runCommandWithRuntime } from "../cli/cli-utils.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { runDoctorHealthFlow } from "../flows/doctor-health.js";
 import { buildSqliteMemoryBodyFtsSchema } from "../infra/database-engine/sqlite-memory-search-fragments.js";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
@@ -14,27 +14,27 @@ import {
 import { extractSqliteTableSchema } from "../infra/sqlite-schema-sql.js";
 import { createLegacyDatabaseFixture } from "../infra/state-migrations.media-persistence.test-support.js";
 import { readAgentDeletionRecoveryHolds } from "../state/agent-deletion-journal-recovery.kernel.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/o-agent-db-contract.js";
-import { unregisterOAgentDatabase } from "../state/o-agent-db-registry.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
+import { unregisterAurotroneAgentDatabase } from "../state/aurotrone-agent-db-registry.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
 import {
   readPersistedQuarantineRow,
-  seedODatabaseQuarantine,
-} from "../state/o-quarantine-store.test-support.js";
+  seedAurotroneDatabaseQuarantine,
+} from "../state/aurotrone-quarantine-store.test-support.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { claimOStateOwnership } from "../state/o-state-ownership-operations.js";
-import { STATE_SUPERVISION_KEY } from "../state/o-state-ownership.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../state/o-state-schema.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { claimAurotroneStateOwnership } from "../state/aurotrone-state-ownership-operations.js";
+import { STATE_SUPERVISION_KEY } from "../state/aurotrone-state-ownership.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "../state/aurotrone-state-schema.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 
-const withState = (run: (state: OTestState) => Promise<void>) =>
-  withOTestState({ scenario: "minimal" }, run);
+const withState = (run: (state: AurotroneTestState) => Promise<void>) =>
+  withAurotroneTestState({ scenario: "minimal" }, run);
 const { mocks } = await import("../flows/doctor-health.test-support.js");
 beforeEach(() => {
   mocks.config.mockReturnValue({});
@@ -71,7 +71,7 @@ function writeDatabase(pathname: string, sql: string) {
 it("fails repair for an old configured agentDir schema", async () => {
   await withState(async (state) => {
     const agentDir = state.statePath(".aurotrone", "agents", "worker", "agent");
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { ownership: "explicit", entries: { worker: { agentDir } } },
     };
     await state.writeConfig(config);
@@ -80,10 +80,10 @@ it("fails repair for an old configured agentDir schema", async () => {
       agentId: "worker",
       env: state.env,
       eventsBySession: {},
-      path: path.join(agentDir, "o-agent.sqlite"),
+      path: path.join(agentDir, "aurotrone-agent.sqlite"),
       schemaVersion: 19,
     });
-    unregisterOAgentDatabase({ agentId: "worker", env: state.env, path: databasePath });
+    unregisterAurotroneAgentDatabase({ agentId: "worker", env: state.env, path: databasePath });
     mocks.runContributions.mockImplementation(async (ctx) => {
       ctx.runtime.log("Migration refused; configured database left unchanged.");
     });
@@ -103,7 +103,7 @@ it("fails repair for an old configured agentDir schema", async () => {
 it("refuses newer agent schemas before repairing the registry", async () => {
   await withState(async (state) => {
     const agentPath = state.path("custom", "sessions.sqlite");
-    const databasePath = state.statePath("state", "o.sqlite");
+    const databasePath = state.statePath("state", "aurotrone.sqlite");
     await state.writeConfig({
       agents: { ownership: "explicit", entries: { main: {} } },
       session: { store: agentPath },
@@ -145,25 +145,25 @@ it("preserves audit rows and missing deletion history through index repair", asy
       env: state.env,
       eventsBySession: {},
       schemaVersion: AUROTRONE_AGENT_SCHEMA_VERSION,
-      path: state.path("external-agent", "o-agent.sqlite"),
+      path: state.path("external-agent", "aurotrone-agent.sqlite"),
     });
     const heldBytes = fs.readFileSync(heldPath);
     const resultPath = state.path("doctor-result.json");
     vi.stubEnv("AUROTRONE_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH", resultPath);
-    const initial = openOStateDatabase({ env: state.env });
+    const initial = openAurotroneStateDatabase({ env: state.env });
     initial.db.exec("DROP TABLE agent_deletion_journal");
     initial.db.exec(`INSERT INTO audit_events
       (event_id, source_id, source_sequence, occurred_at, kind, action, status, actor_type, actor_id)
       VALUES ('index-original', 'fixture-source', 1, 1, 'message', 'received', 'ok', 'system', 'fixture')`);
     const rows = initial.db.prepare(auditRows).all();
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     const index = "sqlite_autoindex_audit_events_1";
     corruptSqliteIndexKey(initial.path, index, "index-original", "index-damaged!");
     expect(readRows(initial.path, auditRows)).toEqual(rows);
     const findings = readRows(initial.path, integrity);
     expect(findings).toContainEqual({ integrity_check: `row 1 missing from index ${index}` });
     const quarantine = () =>
-      seedODatabaseQuarantine({
+      seedAurotroneDatabaseQuarantine({
         env: state.env,
         kind: "state",
         path: initial.path,
@@ -192,10 +192,10 @@ it("preserves audit rows and missing deletion history through index repair", asy
     const backupPath = String(backupLine).slice(backupPrefix.length);
     expect(readRows(backupPath, integrity)).toEqual(findings);
     expect(readRows(backupPath, auditRows)).toEqual(rows);
-    const repaired = openOStateDatabase({ env: state.env });
+    const repaired = openAurotroneStateDatabase({ env: state.env });
     expect(repaired.db.prepare(integrity).all()).toEqual([{ integrity_check: "ok" }]);
     const expectRetained = () => {
-      const current = openOStateDatabase({ env: state.env });
+      const current = openAurotroneStateDatabase({ env: state.env });
       expect(current.db.prepare(auditRows).all()).toEqual(rows);
       expect(readAgentDeletionRecoveryHolds(current)).toEqual([
         { agentId: "retained", path: heldPath },
@@ -205,7 +205,7 @@ it("preserves audit rows and missing deletion history through index repair", asy
     expectRetained();
     expect(output).toContain("recorded a Doctor receipt");
 
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     quarantine();
     runtime.exit.mockClear();
     runtime.error.mockClear();
@@ -239,7 +239,7 @@ it("doctor --fix rebuilds FTS-only agent corruption and clears its quarantine", 
       quick_check: `malformed inverted index for FTS5 table main.${table}`,
     }));
     expect(readRows(agentPath, "PRAGMA quick_check")).toEqual(findings);
-    seedODatabaseQuarantine({
+    seedAurotroneDatabaseQuarantine({
       env: state.env,
       kind: "agent",
       path: agentPath,
@@ -291,18 +291,18 @@ it("doctor --fix rebuilds FTS-only agent corruption and clears its quarantine", 
     expect(
       fs.readdirSync(path.dirname(agentPath)).filter((name) => name.includes(".corrupt-")),
     ).toEqual([]);
-    expect(openOAgentDatabase({ agentId: "main", env: state.env }).db.isOpen).toBe(true);
+    expect(openAurotroneAgentDatabase({ agentId: "main", env: state.env }).db.isOpen).toBe(true);
   });
 });
 
 it("Doctor refuses to rebuild an index that hides the external state owner", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { scenario: "minimal", env: { AUROTRONE_SUPERVISOR_MODE: undefined } },
     async (state) => {
       const externalEnv = { ...state.env, AUROTRONE_SUPERVISOR_MODE: "external" };
-      const ownership = claimOStateOwnership("fixture-supervisor", { env: externalEnv });
-      const databasePath = openOStateDatabase({ env: externalEnv }).path;
-      closeOStateDatabaseForTest();
+      const ownership = claimAurotroneStateOwnership("fixture-supervisor", { env: externalEnv });
+      const databasePath = openAurotroneStateDatabase({ env: externalEnv }).path;
+      closeAurotroneStateDatabaseForTest();
       const index = "sqlite_autoindex_config_machine_state_1";
       corruptSqliteIndexKey(databasePath, index, STATE_SUPERVISION_KEY, "gateway.supervisioX");
       const before = fs.readFileSync(databasePath);
@@ -332,7 +332,7 @@ it("Doctor refuses to rebuild an index that hides the external state owner", asy
       expect(
         fs
           .readdirSync(path.dirname(databasePath))
-          .filter((name) => name.startsWith("o-index-recovery-")),
+          .filter((name) => name.startsWith("aurotrone-index-recovery-")),
       ).toEqual([]);
       expect(readRows(databasePath, integrity)).toEqual(findings);
     },

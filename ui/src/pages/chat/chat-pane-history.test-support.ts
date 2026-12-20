@@ -60,7 +60,7 @@ export function createTestChatPane(
 }
 
 export function nativeHistorySeq(message: unknown): number | undefined {
-  const metadata = (message as { __o?: { seq?: unknown } })["__o"];
+  const metadata = (message as { __aurotrone?: { seq?: unknown } })["__aurotrone"];
   return typeof metadata?.seq === "number" ? metadata.seq : undefined;
 }
 

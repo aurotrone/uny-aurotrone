@@ -1,14 +1,14 @@
 import SwiftUI
 
-/// Applies drawer and scene visibility to the model. It reads `AurotroneChatIsObscured` itself, so
+/// Applies drawer and scene visibility to the model. It reads `openAuroChatIsObscured` itself, so
 /// opening or closing the sidebar drawer updates stream pacing and composer presentation without
 /// re-running the transcript.
 struct ChatPresentationActivity: ViewModifier {
-    let viewModel: OChatViewModel
+    let viewModel: AurotroneChatViewModel
     let isOnScreen: Bool
-    var speech: OChatSpeechController?
+    var speech: AurotroneChatSpeechController?
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.AurotroneChatIsObscured) private var isObscured
+    @Environment(\.openAuroChatIsObscured) private var isObscured
     #if os(macOS)
     @Environment(\.appearsActive) private var appearsActive
     #endif

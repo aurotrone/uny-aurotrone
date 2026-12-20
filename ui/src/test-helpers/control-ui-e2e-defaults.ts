@@ -7,7 +7,7 @@ import type {
 } from "../../../packages/gateway-protocol/src/index.ts";
 import type { ApprovalHistoryResult } from "../../../packages/gateway-protocol/src/schema/approvals.ts";
 import type { ExecApprovalGrantsListResult } from "../../../packages/gateway-protocol/src/schema/exec-approvals.ts";
-import type { SystemAgentChatHistoryResult } from "../../../packages/gateway-protocol/src/schema/o.ts";
+import type { SystemAgentChatHistoryResult } from "../../../packages/gateway-protocol/src/schema/aurotrone.ts";
 import type {
   PluginsCatalogBrowseResult,
   PluginsCatalogCategoriesResult,
@@ -122,10 +122,10 @@ export function createControlUiDefaultResponses(scenario: {
     "mcp.authStatus": { servers: [] },
     "approval.history": { items: [] } satisfies ApprovalHistoryResult,
     "exec.approval.grants.list": { grants: [] } satisfies ExecApprovalGrantsListResult,
-    "o.setup.options": {
+    "aurotrone.setup.options": {
       __mockError: { code: "UNAVAILABLE", message: "setup options not mocked" },
     },
-    "o.chat.history": { turns: [] } satisfies SystemAgentChatHistoryResult,
+    "aurotrone.chat.history": { turns: [] } satisfies SystemAgentChatHistoryResult,
     "sessions.usage": {
       updatedAt: now.getTime(),
       startDate: date,

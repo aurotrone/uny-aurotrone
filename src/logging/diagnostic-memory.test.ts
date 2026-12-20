@@ -13,7 +13,7 @@ import {
 import { readProcessMemory } from "../infra/host-memory.js";
 import * as workerMemory from "../infra/worker-cpu.js";
 import * as workerMessages from "../infra/worker-message-metrics.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { mockProcessPlatform } from "../test-utils/vitest-spies.js";
 import {
   emitDiagnosticMemorySample,
@@ -136,7 +136,7 @@ describe("diagnostic memory", () => {
     vi.stubGlobal("process", Object.create(process, { platform: { value: "linux" } }));
     const readFile = vi
       .spyOn(fs, "readFile")
-      .mockResolvedValue("Name:\to\nVmRSS:\t9000 kB\nRssAnon:\t1234 kB\nVmSwap:\t0 kB\n");
+      .mockResolvedValue("Name:\taurotrone\nVmRSS:\t9000 kB\nRssAnon:\t1234 kB\nVmSwap:\t0 kB\n");
     const { sampleMemory } = createDiagnosticMemorySampler(() => true);
     sampleMemory(true);
     await flushDiagnosticEvents();
@@ -145,7 +145,7 @@ describe("diagnostic memory", () => {
       memory: { anonymousRssBytes: 1_263_616, anonymousSwapBytes: 0 },
     });
 
-    for (const result of ["unreadable", "Name:\to\nRssAnon:\tunknown kB\n"]) {
+    for (const result of ["unreadable", "Name:\taurotrone\nRssAnon:\tunknown kB\n"]) {
       if (result === "unreadable") {
         readFile.mockRejectedValueOnce(new Error("proc unavailable"));
       } else {
@@ -308,7 +308,7 @@ describe("diagnostic memory", () => {
       setLoggerOverride({ level: "info", consoleLevel: "silent" });
       stopEvents();
       const stopInternal = onInternalDiagnosticEvent((event) => events.push(event));
-      const pressure = channel("o.memory.critical");
+      const pressure = channel("aurotrone.memory.critical");
       const retireIdle = vi.fn();
       pressure.subscribe(retireIdle);
       mockProcessPlatform("linux");
@@ -414,7 +414,7 @@ describe("diagnostic memory", () => {
     mockProcessPlatform("linux");
     const native = vi.spyOn(process, "availableMemory").mockReturnValue(10);
     const retire = vi.fn();
-    const pressure = channel("o.memory.critical");
+    const pressure = channel("aurotrone.memory.critical");
     pressure.subscribe(retire);
     try {
       const options = {
@@ -468,7 +468,7 @@ describe("diagnostic memory", () => {
       memoryUsage: memoryUsage({}),
     };
     const retire = vi.fn();
-    const pressure = channel("o.memory.critical");
+    const pressure = channel("aurotrone.memory.critical");
     pressure.subscribe(retire);
     try {
       emitDiagnosticMemorySample(options, true, readProcessMemory);
@@ -504,7 +504,7 @@ describe("diagnostic memory", () => {
     (processMemoryLimitBytes, available, reclaim, critical) => {
       mockProcessPlatform("linux");
       vi.spyOn(process, "availableMemory").mockReturnValue(available);
-      const pressure = channel("o.memory.critical");
+      const pressure = channel("aurotrone.memory.critical");
       const retireIdle = vi.fn();
       pressure.subscribe(retireIdle);
       try {
@@ -654,7 +654,7 @@ describe("diagnostic memory", () => {
   });
 
   it("does not write bundles when critical pressure is emitted", async () => {
-    const state = await createOTestState({ label: "memory-pressure" });
+    const state = await createAurotroneTestState({ label: "memory-pressure" });
     try {
       startDiagnosticStabilityRecorder();
       emitDiagnosticMemorySample({

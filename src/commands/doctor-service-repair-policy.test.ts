@@ -82,8 +82,8 @@ it.each<[string, boolean, Scenario]>([
       ? null
       : {
           scope: scenario.scope ?? "user",
-          unitName: "o-gateway.service",
-          unitPath: "/fixture/o-gateway.service",
+          unitName: "aurotrone-gateway.service",
+          unitPath: "/fixture/aurotrone-gateway.service",
         },
   );
   if (scenario.unavailableManager) {

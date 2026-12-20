@@ -1,7 +1,7 @@
 import { vi } from "vitest";
 import type { ChannelId } from "../../../channels/plugins/types.public.js";
 import type { SessionAcpMeta } from "../../../config/sessions/types.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import type {
   SessionBindingService,
   SessionBindingServiceV2,
@@ -72,7 +72,7 @@ export function createAcpTestReplyDispatcherFixture(): {
   };
 }
 
-export function createAcpTestConfig(overrides?: Partial<OConfig>): OConfig {
+export function createAcpTestConfig(overrides?: Partial<AurotroneConfig>): AurotroneConfig {
   return {
     acp: {
       enabled: true,
@@ -82,7 +82,7 @@ export function createAcpTestConfig(overrides?: Partial<OConfig>): OConfig {
       },
     },
     ...overrides,
-  } as OConfig;
+  } as AurotroneConfig;
 }
 
 export function createAcpSessionMeta(overrides?: Partial<SessionAcpMeta>): SessionAcpMeta {

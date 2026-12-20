@@ -63,7 +63,7 @@ export function ChatPermissionCard(props: {
     const snapshot = projection?.read();
     if (local()) {
       if (disabled().length > 0) {
-        return { state: "disabled-in-o" as const, capabilities: disabled() };
+        return { state: "disabled-in-aurotrone" as const, capabilities: disabled() };
       }
       for (const candidateState of [
         "stale-grant",
@@ -87,7 +87,7 @@ export function ChatPermissionCard(props: {
     return { state: props.request.state, capabilities: remaining() };
   });
   const following = () =>
-    permissionAction().state === "disabled-in-o"
+    permissionAction().state === "disabled-in-aurotrone"
       ? remaining().filter((id) => !disabled().includes(id))
       : [];
   const grant = action(function* (): Generator<Promise<void>, undefined, unknown> {
@@ -102,7 +102,7 @@ export function ChatPermissionCard(props: {
     });
   });
   return (
-    <o-chat-permission-card>
+    <aurotrone-chat-permission-card>
       <ChatActionCard
         icon="shieldCheck"
         title={t("chat.permissions.title", { permissions: names() })}
@@ -163,6 +163,6 @@ export function ChatPermissionCard(props: {
           }}
         </Show>
       </ChatActionCard>
-    </o-chat-permission-card>
+    </aurotrone-chat-permission-card>
   );
 }

@@ -1,5 +1,5 @@
-import { AsyncWorkScope, getAsyncWorkSignal } from "o/plugin-sdk/concurrency-runtime";
-import * as runtimeEnv from "o/plugin-sdk/runtime-env";
+import { AsyncWorkScope, getAsyncWorkSignal } from "aurotrone/plugin-sdk/concurrency-runtime";
+import * as runtimeEnv from "aurotrone/plugin-sdk/runtime-env";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   createBot,

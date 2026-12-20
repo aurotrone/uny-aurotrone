@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { writeCronJobScratchForMaintenance } from "../../test/helpers/cron/scratch-store.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { readDefaultProactiveJobReceiptInDatabase } from "../cron/proactive-job-receipt.js";
 import { readCronJobScratchState } from "../cron/scratch-store.js";
 import {
@@ -15,11 +15,11 @@ import {
   saveCronJobsStore,
 } from "../cron/store.js";
 import { resolveCronStoreKeyInDatabase } from "../cron/store/paths.js";
-import { withExistingOStateDatabaseReadOnly } from "../state/o-state-db-readonly.js";
+import { withExistingAurotroneStateDatabaseReadOnly } from "../state/aurotrone-state-db-readonly.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
 import { ensureHeartbeatMonitorJobs } from "./doctor-heartbeat-cadence-migration.js";
 import {
   maybeMigrateHeartbeatCadenceToCron,
@@ -35,15 +35,15 @@ import { maybeMigrateHeartbeatTasksToCron } from "./doctor-heartbeat-task-migrat
 const tempDirs: string[] = [];
 
 afterEach(async () => {
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
   await Promise.all(tempDirs.splice(0).map((dir) => fs.rm(dir, { recursive: true, force: true })));
 });
 
 async function createFixture(content?: string) {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "o-heartbeat-migration-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-heartbeat-migration-"));
   tempDirs.push(root);
   const home = path.join(root, "home");
   const stateDir = path.join(root, "state");
@@ -56,7 +56,7 @@ async function createFixture(content?: string) {
       defaults: { heartbeat: { every: "30m" } },
       entries: { main: { workspace } },
     },
-  } as OConfig;
+  } as AurotroneConfig;
   const heartbeatPath = path.join(workspace, "HEARTBEAT.md");
   if (content !== undefined) {
     await fs.writeFile(heartbeatPath, content);
@@ -64,11 +64,11 @@ async function createFixture(content?: string) {
   return { root, stateDir, workspace, cfg, heartbeatPath };
 }
 
-const migrate = (cfg: OConfig, shouldRepair = true) =>
+const migrate = (cfg: AurotroneConfig, shouldRepair = true) =>
   maybeMigrateHeartbeatFilesToScratch({ cfg, shouldRepair });
 
 function receipt(storePath: string, agentId = "main") {
-  return withExistingOStateDatabaseReadOnly(({ db }) =>
+  return withExistingAurotroneStateDatabaseReadOnly(({ db }) =>
     readDefaultProactiveJobReceiptInDatabase(
       db,
       resolveCronStoreKeyInDatabase(db, storePath),
@@ -81,7 +81,7 @@ function expectFile(file: string, content: string) {
   return expect(fs.readFile(file, "utf8")).resolves.toBe(content);
 }
 
-async function loadMonitor(cfg?: OConfig) {
+async function loadMonitor(cfg?: AurotroneConfig) {
   const storePath = cfg ? resolveCronJobsStorePathFromConfig(cfg) : resolveCronJobsStorePath();
   const store = await loadCronJobsStore(storePath);
   const monitor = store.jobs.find(
@@ -102,7 +102,7 @@ function sharedHeartbeatConfig(workspace: string, ollamaEvery = "0m") {
         ollama: { workspace, heartbeat: { every: ollamaEvery } },
       },
     },
-  } as OConfig;
+  } as AurotroneConfig;
 }
 
 describe("HEARTBEAT.md cron scratch migration", () => {

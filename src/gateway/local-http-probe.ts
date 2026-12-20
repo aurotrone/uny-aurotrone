@@ -2,7 +2,7 @@ import { Agent as HttpAgent, request as httpRequest } from "node:http";
 import { Agent as HttpsAgent, request as httpsRequest } from "node:https";
 import { TLSSocket } from "node:tls";
 import { normalizeTlsFingerprint } from "../../packages/gateway-client/src/client-address-utils.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createNodeProxyAgent } from "../infra/net/node-proxy-agent.js";
 import { registerManagedProxyGatewayLoopbackBypass } from "../infra/net/proxy/proxy-lifecycle.js";
 
@@ -136,7 +136,7 @@ async function requestGatewayLocalHttpProbe(params: {
 }
 
 export function createConfiguredGatewayLocalProbe(
-  config: OConfig,
+  config: AurotroneConfig,
 ): ConfiguredGatewayLocalProbe {
   const tlsConfig = config.gateway?.tls;
   let inspection: Promise<string | undefined> | undefined;

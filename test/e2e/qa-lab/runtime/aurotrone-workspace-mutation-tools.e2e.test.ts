@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, test } from "vitest";
-import { createOCodingTools } from "../../../../src/agents/agent-tools.js";
+import { createAurotroneCodingTools } from "../../../../src/agents/agent-tools.js";
 import type { AnyAgentTool } from "../../../../src/agents/agent-tools.types.js";
 import { useAutoCleanupTempDirTracker } from "../../../helpers/temp-dir.js";
 
@@ -27,13 +27,13 @@ function patch(...lines: string[]) {
 }
 
 test("Aurotrone applies and edits exact workspace bytes while rejecting escapes", async () => {
-  const root = tempDirs.make("o-workspace-mutation-");
+  const root = tempDirs.make("aurotrone-workspace-mutation-");
   const workspace = path.join(root, "workspace");
   const sentinel = path.join(root, "outside-sentinel");
   await fs.mkdir(workspace);
   await fs.writeFile(sentinel, "OUTSIDE\n", "utf8");
 
-  const tools = createOCodingTools({
+  const tools = createAurotroneCodingTools({
     workspaceDir: workspace,
     modelProvider: "openai",
     modelId: "gpt-5.4",
@@ -47,7 +47,7 @@ test("Aurotrone applies and edits exact workspace bytes while rejecting escapes"
       includeBaseCodingTools: true,
       includeShellTools: true,
       includeChannelTools: false,
-      includeOTools: false,
+      includeAurotroneTools: false,
       includePluginTools: false,
     },
   });

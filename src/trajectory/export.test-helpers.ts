@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { Message, Usage } from "o/plugin-sdk/llm";
+import type { Message, Usage } from "aurotrone/plugin-sdk/llm";
 import type { TrajectoryEvent } from "./types.js";
 
 const zeroCounts = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };
@@ -119,7 +119,7 @@ export function createRuntimeEvent(
   overrides: Partial<TrajectoryEvent> = {},
 ): TrajectoryEvent {
   return {
-    traceSchema: "o-trajectory",
+    traceSchema: "aurotrone-trajectory",
     schemaVersion: 1,
     traceId: "session-1",
     source: "runtime",

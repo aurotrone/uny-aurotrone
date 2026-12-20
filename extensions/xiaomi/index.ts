@@ -1,21 +1,21 @@
-import { definePluginEntry } from "o/plugin-sdk/plugin-entry";
+import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
 import type {
-  OConfig,
+  AurotroneConfig,
   ProviderAuthMethod,
   ProviderDefaultThinkingPolicyContext,
   ProviderRuntimeModel,
   ProviderThinkingProfile,
   ProviderWrapStreamFnContext,
-} from "o/plugin-sdk/plugin-entry";
-import { createProviderApiKeyAuthMethod } from "o/plugin-sdk/provider-auth-api-key";
-import { buildOpenAICompatibleLiveProviderCatalog } from "o/plugin-sdk/provider-catalog-live-runtime";
+} from "aurotrone/plugin-sdk/plugin-entry";
+import { createProviderApiKeyAuthMethod } from "aurotrone/plugin-sdk/provider-auth-api-key";
+import { buildOpenAICompatibleLiveProviderCatalog } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
 import {
   applyModelCompatPatch,
   buildProviderReplayFamilyHooks,
-} from "o/plugin-sdk/provider-model-shared";
-import { createDeepSeekV4OpenAICompatibleThinkingWrapper } from "o/plugin-sdk/provider-stream-shared";
-import { PROVIDER_LABELS } from "o/plugin-sdk/provider-usage";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-model-shared";
+import { createDeepSeekV4OpenAICompatibleThinkingWrapper } from "aurotrone/plugin-sdk/provider-stream-shared";
+import { PROVIDER_LABELS } from "aurotrone/plugin-sdk/provider-usage";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   applyXiaomiConnectionConfig,
   applyXiaomiTokenPlanConfig,
@@ -143,7 +143,7 @@ function createXiaomiApiKeyAuthMethod(region?: XiaomiTokenPlanRegion): ProviderA
         promptMessage: `Enter Xiaomi MiMo Token Plan API key (tp-...) for ${regionLabel}`,
         expectedKind: "token-plan",
         defaultModel: XIAOMI_TOKEN_PLAN_DEFAULT_MODEL_REF,
-        applyConfig: (cfg: OConfig) => applyXiaomiTokenPlanConfig(cfg, region),
+        applyConfig: (cfg: AurotroneConfig) => applyXiaomiTokenPlanConfig(cfg, region),
       } as const)
     : ({
         providerId: XIAOMI_PROVIDER_ID,

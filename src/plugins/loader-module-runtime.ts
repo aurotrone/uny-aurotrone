@@ -19,7 +19,7 @@ import { withProfile } from "./plugin-load-profile.js";
 import { getCachedPluginModuleLoader } from "./plugin-module-loader-cache.js";
 import { nativeAdmissionStateFor } from "./plugin-native-admission-state.js";
 import type { BundledPluginRuntimeIdentity } from "./plugin-runtime-artifact-fingerprint.js";
-import { installOPluginSdkNativeResolver } from "./plugin-sdk-native-resolver.js";
+import { installAurotronePluginSdkNativeResolver } from "./plugin-sdk-native-resolver.js";
 import { resolveBundledPluginStateOperationCaptureAsync } from "./plugin-state-operation-module-loader.js";
 import {
   getPluginRegistryInspectionResources,
@@ -45,7 +45,7 @@ import {
   preparePluginLoaderAliases,
   resolvePluginRuntimeModulePathWithDiagnostics,
 } from "./sdk-alias.js";
-import type { OPluginDefinition } from "./types.js";
+import type { AurotronePluginDefinition } from "./types.js";
 
 const LAZY_RUNTIME_PROPERTIES = {
   version: true,
@@ -78,8 +78,8 @@ const LAZY_RUNTIME_PROPERTIES = {
 } satisfies Record<keyof PluginRuntime, true>;
 
 export function runPluginRegisterSyncInRegistry(
-  register: NonNullable<OPluginDefinition["register"]>,
-  api: Parameters<NonNullable<OPluginDefinition["register"]>>[0],
+  register: NonNullable<AurotronePluginDefinition["register"]>,
+  api: Parameters<NonNullable<AurotronePluginDefinition["register"]>>[0],
   registry: PluginRegistry,
   pluginId: string,
 ): void {
@@ -189,7 +189,7 @@ export function createPluginModuleLoader(options: {
   };
   const createLoaderForModule = (modulePath: string) => {
     if (captured.installNativeSdkResolver !== false && captured.tryNative !== false) {
-      installOPluginSdkNativeResolver({
+      installAurotronePluginSdkNativeResolver({
         argv1: process.argv[1],
         moduleUrl: import.meta.url,
         pluginModulePath: modulePath,

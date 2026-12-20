@@ -1,9 +1,9 @@
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { MSTeamsConfig, OConfig } from "../../runtime-api.js";
+import type { MSTeamsConfig, AurotroneConfig } from "../../runtime-api.js";
 import { MSTeamsConfigSchema } from "../config-schema.js";
 import { sendMSTeamsMessages } from "../messenger.js";
 import { sendMSTeamsActivityWithReference } from "../sdk-proactive.js";
@@ -78,7 +78,7 @@ function setup(
     requireMentionInBotThreads: false,
     ...config,
   };
-  const cfg: OConfig = { channels: { msteams } };
+  const cfg: AurotroneConfig = { channels: { msteams } };
   const { deps } = createMessageHandlerDeps(cfg, options);
   const handler = createMSTeamsMessageHandler(deps);
   const handle = (input: Partial<MSTeamsTurnContext["activity"]>) =>
@@ -156,7 +156,7 @@ describe("Teams mention policy in bot-created channel threads", () => {
     { name: "mention required", change: { requireMentionInBotThreads: true } },
   ])("uses current admission policy after ownership lookup: $name", async ({ change }) => {
     const rootId = `bot-thread-reread-${++sequence}`;
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       channels: {
         msteams: {
           groupPolicy: "allowlist",

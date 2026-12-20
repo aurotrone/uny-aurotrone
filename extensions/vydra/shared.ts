@@ -1,11 +1,11 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   resolveGeneratedImageDownloadMaxBytes,
   resolveGeneratedMediaMaxBytes,
-} from "o/plugin-sdk/media-generation-runtime";
-import { extensionForMime, type MediaKind } from "o/plugin-sdk/media-mime";
-import { resolvePositiveTimerTimeoutMs } from "o/plugin-sdk/number-runtime";
-import type { resolveApiKeyForProvider } from "o/plugin-sdk/provider-auth-runtime";
+} from "aurotrone/plugin-sdk/media-generation-runtime";
+import { extensionForMime, type MediaKind } from "aurotrone/plugin-sdk/media-mime";
+import { resolvePositiveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
+import type { resolveApiKeyForProvider } from "aurotrone/plugin-sdk/provider-auth-runtime";
 import {
   assertOkOrThrowHttpError,
   createProviderOperationDeadline,
@@ -20,13 +20,13 @@ import {
   resolveProviderOperationTimeoutMs,
   sanitizeConfiguredModelProviderRequest,
   type ProviderOperationTimeoutMs,
-} from "o/plugin-sdk/provider-http";
-import type { SsrFPolicy } from "o/plugin-sdk/ssrf-runtime";
+} from "aurotrone/plugin-sdk/provider-http";
+import type { SsrFPolicy } from "aurotrone/plugin-sdk/ssrf-runtime";
 import {
   asOptionalRecord,
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { DEFAULT_VYDRA_BASE_URL, normalizeVydraBaseUrl } from "./defaults.js";
 
 const DEFAULT_HTTP_TIMEOUT_MS = 120_000;
@@ -202,7 +202,7 @@ export async function downloadVydraAsset(params: {
 }
 
 export async function runVydraGeneration(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentDir?: string;
   authStore?: VydraAuthStore;
   body: unknown;

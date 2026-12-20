@@ -2,15 +2,15 @@ import "../../pages/access/access-page.css";
 import type { UsersMentionableResult } from "@aurotrone/gateway-protocol";
 import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
 import { createSignal, latest, onSettled, Show } from "solid-js";
-import type { MemberRole } from "../../../../packages/o-id-protocol/src/index.ts";
+import type { MemberRole } from "../../../../packages/aurotrone-id-protocol/src/index.ts";
 import type { GatewayBrowserClient, GatewayEventListener } from "../../api/gateway.ts";
 import { registerChatMentionInviteEnglish } from "../../i18n/locales/en-chat-mention-invite.ts";
-import { AurotroneIdFeatureSignal } from "../../lib/o-id/feature-lifetime.ts";
+import { openAuroIdFeatureSignal } from "../../lib/aurotrone-id/feature-lifetime.ts";
 import {
   readMembership,
   usesMembership,
   type Membership,
-} from "../../lib/o-id/membership.ts";
+} from "../../lib/aurotrone-id/membership.ts";
 import { registerEnglishCatalog, t } from "../../lib/reactive/i18n.ts";
 import { createTimeout } from "../../lib/reactive/timers.ts";
 import {
@@ -79,7 +79,7 @@ export function showMentionInviteDialog(params: {
   subscribeEvents: GatewayBrowserClient["addEventListener"];
   subscribeDirectory: (listener: (state: DirectoryState) => void) => () => void;
 }): Promise<MentionPerson | undefined> {
-  const lifetime = { signal: AurotroneIdFeatureSignal(), value: undefined };
+  const lifetime = { signal: openAuroIdFeatureSignal(), value: undefined };
   return withPromiseModalHost<MentionPerson | undefined>(lifetime, (modal) => {
     modal.render(() => {
       const [link, setLink] = createSignal<Link | Membership | null>(null);
@@ -164,7 +164,7 @@ export function showMentionInviteDialog(params: {
             invites =
               source && "revision" in source
                 ? membershipInvites(await readMembership(request, source))
-                : ((await request<{ link: Link }>("oId.people")).link.invites ?? []);
+                : ((await request<{ link: Link }>("aurotroneId.people")).link.invites ?? []);
             if (!modal.settled && version === previewVersion) {
               const saved = invites.find((invite) => invite.inviteId === registered.inviteId);
               setInviteStatus(saved ? currentStatus(saved, now) : "unavailable");
@@ -231,7 +231,7 @@ export function showMentionInviteDialog(params: {
       };
       const onGatewayEvent: GatewayEventListener = ({ event, payload }) => {
         if (
-          event === "oId.people.changed" &&
+          event === "aurotroneId.people.changed" &&
           asNullableRecord(payload)?.activityOnly !== true &&
           connected &&
           created()
@@ -241,7 +241,7 @@ export function showMentionInviteDialog(params: {
       };
       onSettled(() => {
         void (async () => {
-          const summary = await request<{ link: Link }>("oId.status");
+          const summary = await request<{ link: Link }>("aurotroneId.status");
           if (modal.settled) {
             return;
           }
@@ -253,7 +253,7 @@ export function showMentionInviteDialog(params: {
             setLink(inventory);
             setOwnerBrowser(true);
           } else {
-            const { link: next } = await request<{ link: Link }>("oId.people");
+            const { link: next } = await request<{ link: Link }>("aurotroneId.people");
             const own = await thisOwnerDevice(next).catch(() => undefined);
             if (modal.settled) {
               return;
@@ -310,7 +310,7 @@ export function showMentionInviteDialog(params: {
                 )
               : await createInvite(
                   request,
-                  (await request<{ link: Link }>("oId.people")).link,
+                  (await request<{ link: Link }>("aurotroneId.people")).link,
                   address,
                   chosen.name,
                   confirmedAdmin,
@@ -354,8 +354,8 @@ export function showMentionInviteDialog(params: {
         }
       };
       return (
-        <o-modal-dialog
-          class="o-id-owner-dialog chat-mention-invite"
+        <aurotrone-modal-dialog
+          class="aurotrone-id-owner-dialog chat-mention-invite"
           label={t("chat.mentions.inviteTitle")}
           description={created() ? (error() ?? inviteMessage()) : t("chat.mentions.inviteBody")}
           onModal-cancel={() => modal.finish(undefined)}
@@ -426,7 +426,7 @@ export function showMentionInviteDialog(params: {
                       </p>
                     )}
                   </Show>
-                  <o-modal-actions>
+                  <aurotrone-modal-actions>
                     <button type="button" class="btn" onClick={() => modal.finish(undefined)}>
                       {t("common.cancel")}
                     </button>
@@ -442,7 +442,7 @@ export function showMentionInviteDialog(params: {
                           ? t("chat.mentions.inviteAnyway")
                           : t("chat.mentions.inviteCreate")}
                     </button>
-                  </o-modal-actions>
+                  </aurotrone-modal-actions>
                 </form>
               }
             >
@@ -489,7 +489,7 @@ export function showMentionInviteDialog(params: {
                       {t("chat.mentions.inviteNotMentionable")}
                     </p>
                   </Show>
-                  <o-modal-actions>
+                  <aurotrone-modal-actions>
                     <Show when={!person() || error()}>
                       <button
                         ref={(element) => (closeButton = element)}
@@ -512,12 +512,12 @@ export function showMentionInviteDialog(params: {
                         {error() ? t("common.retry") : t("chat.mentions.inviteMention")}
                       </button>
                     </Show>
-                  </o-modal-actions>
+                  </aurotrone-modal-actions>
                 </div>
               )}
             </Show>
           </div>
-        </o-modal-dialog>
+        </aurotrone-modal-dialog>
       );
     });
   });

@@ -1,17 +1,17 @@
 /// <reference lib="esnext.array" />
 import { expectDefined } from "@aurotrone/normalization-core";
-import { createAssistantMessageEventStream } from "o/plugin-sdk/llm";
-import type { AssistantMessage, AssistantMessageEvent, Model } from "o/plugin-sdk/llm";
-import { withProviderAcceptanceObserver } from "o/plugin-sdk/provider-transport-runtime";
-import type { fetchWithSsrFGuard } from "o/plugin-sdk/ssrf-runtime";
-import { createRequireRecord, makeAgentAssistantMessage } from "o/plugin-sdk/test-fixtures";
+import { createAssistantMessageEventStream } from "aurotrone/plugin-sdk/llm";
+import type { AssistantMessage, AssistantMessageEvent, Model } from "aurotrone/plugin-sdk/llm";
+import { withProviderAcceptanceObserver } from "aurotrone/plugin-sdk/provider-transport-runtime";
+import type { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { createRequireRecord, makeAgentAssistantMessage } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, assert, describe, expect, it, vi } from "vitest";
 import { createModel } from "../model.test-support.js";
 
 const guardedFetch = vi.hoisted(() => vi.fn());
 
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
   fetchWithSsrFGuard: guardedFetch,
 }));
 

@@ -310,7 +310,7 @@ describe("manifest model suppression", () => {
   });
 
   it("keeps the OpenAI API route available while retiring the ChatGPT route", () => {
-    const manifestUrl = new URL("../../extensions/openai/o.plugin.json", import.meta.url);
+    const manifestUrl = new URL("../../extensions/openai/aurotrone.plugin.json", import.meta.url);
     const manifest = JSON.parse(fs.readFileSync(manifestUrl, "utf8"));
     setPlugins(manifest);
     const resolver = buildManifestBuiltInModelSuppressionResolver({ env: process.env });
@@ -326,7 +326,7 @@ describe("manifest model suppression", () => {
   it.each(["minimax-m2.7", "minimax-m2.7:cloud", "mistral-large-3:675b", "nemotron-3-nano:30b"])(
     "blocks retired Ollama Cloud model %s on the hosted route only",
     (id) => {
-      const manifestUrl = new URL("../../extensions/ollama/o.plugin.json", import.meta.url);
+      const manifestUrl = new URL("../../extensions/ollama/aurotrone.plugin.json", import.meta.url);
       const manifest = JSON.parse(fs.readFileSync(manifestUrl, "utf8"));
       setPlugins(manifest);
       const resolver = buildManifestBuiltInModelSuppressionResolver({ env: process.env });

@@ -127,8 +127,8 @@ it(
     vi.spyOn(fs, "copyFile").mockImplementation(async (source, target, mode) => {
       const alias =
         !changed &&
-        path.basename(String(source)).startsWith("o-state-db-") &&
-        path.basename(String(target)).startsWith("o-state-db-");
+        path.basename(String(source)).startsWith("aurotrone-state-db-") &&
+        path.basename(String(target)).startsWith("aurotrone-state-db-");
       if (alias) {
         changed = true;
         await flipLastByte(String(source));

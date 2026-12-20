@@ -7,18 +7,18 @@ import * as workerAdmission from "../infra/sqlite-worker-operation-admission.js"
 import { sqliteWorkerOwnerProbe as probe } from "../infra/sqlite-worker-owner-probe.test-support.js";
 import * as writerQueue from "../shared/store-writer-queue.js";
 import { reconstructAgentDeletionJournal } from "../state/agent-deletion-journal-recovery.js";
-import { withOStateDatabaseReadSnapshot as withSnapshot } from "../state/o-state-db-readonly.js";
+import { withAurotroneStateDatabaseReadSnapshot as withSnapshot } from "../state/aurotrone-state-db-readonly.js";
 import {
-  closeOStateDatabaseAsync as closeDatabase,
-  openOStateDatabase as openDatabase,
-  runOStateWriteTransaction as writeTransaction,
-} from "../state/o-state-db.js";
-import * as stateWorker from "../state/o-state-worker-store.js";
+  closeAurotroneStateDatabaseAsync as closeDatabase,
+  openAurotroneStateDatabase as openDatabase,
+  runAurotroneStateWriteTransaction as writeTransaction,
+} from "../state/aurotrone-state-db.js";
+import * as stateWorker from "../state/aurotrone-state-worker-store.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { DuplicateAgentError } from "./agent-create-error.js";
 import { resolveBootstrapFilesForPreparation as bootstrap } from "./bootstrap-files.js";
 import { waitForGate } from "./entered-gate.test-support.js";
@@ -41,10 +41,10 @@ const completedAt = "2026-07-16T02:00:00.000Z";
 const milestone = { setupCompletedAt: completedAt };
 const filesystemBlock = useWorkspaceFilesystemBlock();
 
-let state: OTestState;
+let state: AurotroneTestState;
 let dir: string;
 beforeEach(async () => {
-  state = await createOTestState({ layout: "state-only", prefix: "workspace-reader-" });
+  state = await createAurotroneTestState({ layout: "state-only", prefix: "workspace-reader-" });
   dir = state.workspaceDir;
 });
 afterEach(async () => {
@@ -90,7 +90,7 @@ it("reuses unchanged workspace facts and refreshes them after each owning write"
   const initial = await seed();
   expect(initial.setup.bootstrapSeededAt).toBe(seededAt);
   await readCanonicalWorkspaceStateSnapshot(dir);
-  const execute = vi.spyOn(stateWorker, "runOStateWorkerOperation");
+  const execute = vi.spyOn(stateWorker, "runAurotroneStateWorkerOperation");
   const probes = [
     vi.spyOn(fs, "statSync"),
     vi.spyOn(fs, "lstatSync"),
@@ -246,9 +246,9 @@ it.each(["expiry", "deletion"] as const)(
   "preserves committed %s cleanup on lost reply",
   async (cleanup) => {
     await seed();
-    const execute = stateWorker.runOStateWorkerOperation;
+    const execute = stateWorker.runAurotroneStateWorkerOperation;
     const spy = vi
-      .spyOn(stateWorker, "runOStateWorkerOperation")
+      .spyOn(stateWorker, "runAurotroneStateWorkerOperation")
       .mockImplementationOnce(async (...args) => {
         await execute(...args);
         throw new Error("workspace cleanup reply lost");
@@ -318,7 +318,7 @@ it.each(["legacy-read", "transaction"] as const)(
         async apply(method, receiver, args) {
           if (
             stage === "legacy-read" &&
-            args[0] === path.join(dir, "o-workspace-state.json")
+            args[0] === path.join(dir, "aurotrone-workspace-state.json")
           ) {
             repoint();
           }

@@ -1,24 +1,24 @@
-import { defineSingleProviderPluginEntry } from "o/plugin-sdk/provider-entry";
+import { defineSingleProviderPluginEntry } from "aurotrone/plugin-sdk/provider-entry";
 import {
   applyModelCompatPatch,
   buildProviderReplayFamilyHooks,
-} from "o/plugin-sdk/provider-model-shared";
+} from "aurotrone/plugin-sdk/provider-model-shared";
 import {
   createOpenRouterWrapper,
   isProxyReasoningUnsupported,
-} from "o/plugin-sdk/provider-stream";
+} from "aurotrone/plugin-sdk/provider-stream";
 import {
   applyAnthropicEphemeralCacheControlMarkers,
   applyCompletionsAnthropicCacheControl,
   createPayloadPatchStreamWrapper,
-} from "o/plugin-sdk/provider-stream-shared";
+} from "aurotrone/plugin-sdk/provider-stream-shared";
 import { deepinfraEmbeddingProviderAdapter } from "./embedding-adapter.js";
 import { buildDeepInfraImageGenerationProvider } from "./image-generation-provider.js";
 import { deepinfraMediaUnderstandingProvider } from "./media-understanding-provider.js";
 import { isAnthropicModel, resolveModelProfileClasses } from "./model-profile-policy.js";
 import { DEEPINFRA_ANTHROPIC_CACHE_RETENTION } from "./model-profiles/anthropic.generated.js";
 import { applyDeepInfraConfig } from "./onboard.js";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 import { buildDeepInfraApiKeyCatalog } from "./provider-catalog.js";
 import {
   DEEPINFRA_DEFAULT_MODEL_REF,

@@ -1,5 +1,5 @@
 import type { BrowserConfig } from "../config/types.browser.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { ResolvedBrowserConfig, ResolvedBrowserProfile } from "./browser-types.js";
 import { loadBundledPluginPublicSurfaceModuleSyncCore } from "./facade-loader.js";
 export type {
@@ -15,12 +15,12 @@ export const DEFAULT_AUROTRONE_BROWSER_PROFILE_NAME = "aurotrone";
 export const DEFAULT_BROWSER_DEFAULT_PROFILE_NAME = "aurotrone";
 export const DEFAULT_BROWSER_ACTION_TIMEOUT_MS = 60_000;
 export const DEFAULT_AI_SNAPSHOT_MAX_CHARS = 80_000;
-export const DEFAULT_UPLOAD_DIR = "/tmp/o/uploads";
+export const DEFAULT_UPLOAD_DIR = "/tmp/aurotrone/uploads";
 
 type BrowserProfilesSurface = {
   resolveBrowserConfig: (
     cfg: BrowserConfig | undefined,
-    rootConfig?: OConfig,
+    rootConfig?: AurotroneConfig,
   ) => ResolvedBrowserConfig;
   resolveProfile: (
     resolved: ResolvedBrowserConfig,
@@ -37,7 +37,7 @@ function loadBrowserProfilesSurface(): BrowserProfilesSurface {
 
 export function resolveBrowserConfig(
   cfg: BrowserConfig | undefined,
-  rootConfig?: OConfig,
+  rootConfig?: AurotroneConfig,
 ): ResolvedBrowserConfig {
   return loadBrowserProfilesSurface().resolveBrowserConfig(cfg, rootConfig);
 }

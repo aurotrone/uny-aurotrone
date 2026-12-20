@@ -9,11 +9,11 @@ import { buildBackupArchivePath } from "../infra/backup-archive-path-policy.js";
 import { withIsolatedBackupState } from "../infra/backup-create.test-support.js";
 import type { PostgresExportEnvelope } from "../snapshot/export-envelope.js";
 import {
-  registerOAgentDatabase,
-  unregisterOAgentDatabase,
-} from "../state/o-agent-db-registry.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  registerAurotroneAgentDatabase,
+  unregisterAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db-registry.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { backupRestoreCommand } from "./backup-restore.js";
 import type { BackupManifest } from "./backup-verify-manifest.js";
 import { backupVerifyCommand, verifyBackupArchive } from "./backup-verify.js";
@@ -131,8 +131,8 @@ describe("standalone backup database completeness", () => {
     "duplicate anchor",
     "missing inventory",
   ])("verifies offline local-companion anchors and preserves namespaces (%s)", async (damage) => {
-    const sourcePath = "/synthetic/state/state/o.sqlite";
-    const namespace = "o_team-reports_0123456789abcdef";
+    const sourcePath = "/synthetic/state/state/aurotrone.sqlite";
+    const namespace = "aurotrone_team-reports_0123456789abcdef";
     const fixture = await writeSmallArchive([{ sourcePath, role: "global" }], []);
     const archivePath = buildBackupArchivePath(fixture.archiveRoot, sourcePath);
     const anchorPath = path.join(fixture.root, archivePath);
@@ -140,10 +140,10 @@ describe("standalone backup database completeness", () => {
     {
       using database = new DatabaseSync(anchorPath);
       database.exec(
-        "CREATE TABLE o_engine_anchor (store_id TEXT, engine TEXT, schema TEXT)",
+        "CREATE TABLE aurotrone_engine_anchor (store_id TEXT, engine TEXT, schema TEXT)",
       );
       database
-        .prepare("INSERT INTO o_engine_anchor VALUES ('original-store', 'postgres', ?)")
+        .prepare("INSERT INTO aurotrone_engine_anchor VALUES ('original-store', 'postgres', ?)")
         .run(namespace);
     }
     const manifestPath = path.join(fixture.root, fixture.archiveRoot, "manifest.json");
@@ -179,7 +179,7 @@ describe("standalone backup database completeness", () => {
       await fs.writeFile(path.join(`${anchorPath}.postgres`, "database.sqlite"), "undeclared rows");
     }
     if (damage === "valid") {
-      const agentPath = "/synthetic/state/agents/main/o-agent.sqlite";
+      const agentPath = "/synthetic/state/agents/main/aurotrone-agent.sqlite";
       const agentFile = path.join(
         fixture.root,
         buildBackupArchivePath(fixture.archiveRoot, agentPath),
@@ -235,7 +235,7 @@ describe("standalone backup database completeness", () => {
     await backupRestoreCommand(createTestRuntime(), { archive, target, localCompanion: true });
     using restored = new DatabaseSync(path.join(target, archivePath), { readOnly: true });
     expect(
-      restored.prepare("SELECT store_id, schema FROM o_engine_anchor").get(),
+      restored.prepare("SELECT store_id, schema FROM aurotrone_engine_anchor").get(),
     ).toMatchObject({
       store_id: "original-store",
       schema: namespace,
@@ -269,15 +269,15 @@ describe("standalone backup database completeness", () => {
           { agentId: "linked", directory: path.join(linkedAgent, "agent"), registered: false },
         ];
         const agentPaths = agents.map(({ agentId, directory, registered }) => {
-          const databasePath = path.join(directory, "o-agent.sqlite");
-          openOAgentDatabase({ agentId, path: databasePath, env: state.env });
+          const databasePath = path.join(directory, "aurotrone-agent.sqlite");
+          openAurotroneAgentDatabase({ agentId, path: databasePath, env: state.env });
           if (!registered) {
-            unregisterOAgentDatabase({ agentId, path: databasePath, env: state.env });
+            unregisterAurotroneAgentDatabase({ agentId, path: databasePath, env: state.env });
           }
           return databasePath;
         });
         await fs.symlink(linkedAgent, agentLink, process.platform === "win32" ? "junction" : "dir");
-        const databasePaths = [resolveOStateSqlitePath(state.env), ...agentPaths];
+        const databasePaths = [resolveAurotroneStateSqlitePath(state.env), ...agentPaths];
         const writers: DatabaseSync[] = [];
         try {
           for (const [index, databasePath] of databasePaths.entries()) {
@@ -369,9 +369,9 @@ describe("standalone backup database completeness", () => {
     await withIsolatedBackupState(
       { layout: "home", prefix: "backup-empty-inventory-", scenario: "minimal" },
       async (state) => {
-        openOAgentDatabase({
+        openAurotroneAgentDatabase({
           agentId: "main",
-          path: path.join(state.agentDir(), "o-agent.sqlite"),
+          path: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
           env: state.env,
         });
         const archive = await backupCreateCommand(createTestRuntime(), {
@@ -398,9 +398,9 @@ describe("standalone backup database completeness", () => {
     await withIsolatedBackupState(
       { layout: "home", prefix: "backup-absent-registration-", scenario: "minimal" },
       async (state) => {
-        registerOAgentDatabase({
+        registerAurotroneAgentDatabase({
           agentId: "main",
-          path: path.join(state.agentDir(), "o-agent.sqlite"),
+          path: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
           env: state.env,
         });
         const archive = await backupCreateCommand(createTestRuntime(), {
@@ -496,7 +496,7 @@ describe("archive PostgreSQL capsule verification", () => {
     async (damage) => {
       const globalImage = damage === "global image";
       const sourcePath = globalImage
-        ? "/synthetic/state/state/o.sqlite"
+        ? "/synthetic/state/state/aurotrone.sqlite"
         : "/synthetic/plugins/workboard.sqlite";
       const fixture = await writeSmallArchive([], []);
       const anchorPath = buildBackupArchivePath(fixture.archiveRoot, sourcePath);
@@ -507,8 +507,8 @@ describe("archive PostgreSQL capsule verification", () => {
       const storeId = "64c70dfe-1d42-4ae2-b7f1-197ff7eb3339";
       {
         using db = new DatabaseSync(anchor);
-        db.exec("CREATE TABLE o_engine_anchor (store_id TEXT, engine TEXT, schema TEXT)");
-        db.prepare("INSERT INTO o_engine_anchor VALUES (?, 'postgres', 'original')").run(
+        db.exec("CREATE TABLE aurotrone_engine_anchor (store_id TEXT, engine TEXT, schema TEXT)");
+        db.prepare("INSERT INTO aurotrone_engine_anchor VALUES (?, 'postgres', 'original')").run(
           storeId,
         );
       }
@@ -567,7 +567,7 @@ describe("archive PostgreSQL capsule verification", () => {
       await writeJson(manifestPath, envelope);
       const archiveManifestPath = path.join(fixture.root, fixture.archiveRoot, "manifest.json");
       const manifest = await readManifest(fixture.root, fixture.archiveRoot);
-      const globalPath = `${fixture.payload}/state/o.sqlite`;
+      const globalPath = `${fixture.payload}/state/aurotrone.sqlite`;
       await fs.mkdir(path.dirname(path.join(fixture.root, globalPath)), { recursive: true });
       if (!globalImage) {
         using db = new DatabaseSync(path.join(fixture.root, globalPath));
@@ -576,7 +576,7 @@ describe("archive PostgreSQL capsule verification", () => {
           CREATE TABLE agent_databases (agent_id TEXT, path TEXT)`);
       }
       manifest.sqliteSnapshots = [
-        { role: "global", sourcePath: "/synthetic/state/state/o.sqlite" },
+        { role: "global", sourcePath: "/synthetic/state/state/aurotrone.sqlite" },
       ];
       const captureHash = async () =>
         createHash("sha256")
@@ -630,7 +630,7 @@ describe("archive PostgreSQL capsule verification", () => {
         walWriter.exec(
           damage === "database WAL"
             ? "UPDATE notes SET body = 'unmanifested'"
-            : "UPDATE o_engine_anchor SET schema = 'unmanifested'",
+            : "UPDATE aurotrone_engine_anchor SET schema = 'unmanifested'",
         );
       } else if (damage === "manifest binding") {
         manifest.postgresSnapshots[0]!.manifestSha256 = "0".repeat(64);
@@ -651,7 +651,7 @@ describe("archive PostgreSQL capsule verification", () => {
         const file = damage === "inner anchor" ? path.join(directory, "anchor.sqlite") : anchor;
         {
           using db = new DatabaseSync(file);
-          db.exec("UPDATE o_engine_anchor SET schema = 'different'");
+          db.exec("UPDATE aurotrone_engine_anchor SET schema = 'different'");
         }
         if (damage === "inner anchor") {
           envelope.artifacts["anchor.sqlite"] = await artifact("anchor.sqlite");

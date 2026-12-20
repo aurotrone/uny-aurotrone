@@ -245,10 +245,10 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
             mainSessionKey: self.activityStore.mainSessionKey,
             approvals: self.approvals.requests,
             gateways: DashboardGatewayMenuModel.items(from: self.dashboard.gatewayEntries),
-            removal: MacOIDFeature.isEnabled ? MacOIDDeviceStore.shared.lastRemoval() : nil,
-            AurotroneIDAvailable: MacOIDFeature.isEnabled && MacOIDConfiguration.current() != nil,
-            AurotroneIDSignInEnded: MacOIDFeature.isEnabled && MacOIDDeviceStore.shared.load()
-                .map(MacOIDDeviceStore.shared.needsSignIn) == true)
+            removal: MacAurotroneIDFeature.isEnabled ? MacAurotroneIDDeviceStore.shared.lastRemoval() : nil,
+            openAuroIDAvailable: MacAurotroneIDFeature.isEnabled && MacAurotroneIDConfiguration.current() != nil,
+            openAuroIDSignInEnded: MacAurotroneIDFeature.isEnabled && MacAurotroneIDDeviceStore.shared.load()
+                .map(MacAurotroneIDDeviceStore.shared.needsSignIn) == true)
         if self.updater.isAvailable {
             self.renderer?.onInstallUpdate = { [weak self] in
                 guard let self, self.updater.isAvailable else { return }

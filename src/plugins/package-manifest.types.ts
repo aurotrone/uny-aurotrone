@@ -52,42 +52,42 @@ export type PluginPackageInstall = {
   requiredPlatformPackages?: string[];
 };
 
-type OPackageSetupFeatures = {
+type AurotronePackageSetupFeatures = {
   configPromotion?: boolean | "preserve-root";
   /**
-   * @deprecated Declare doctorContract.stateMigrations in o.plugin.json instead.
+   * @deprecated Declare doctorContract.stateMigrations in aurotrone.plugin.json instead.
    * Removal plan: remove the setup-entry adapter after the 2027.1 external-plugin migration window.
    */
   legacyStateMigrations?: boolean;
   legacySessionSurfaces?: boolean;
 };
 
-type OPackageCompat = {
+type AurotronePackageCompat = {
   pluginApi?: string;
   minGatewayVersion?: string;
 };
 
-export type OPackageBuild = {
+export type AurotronePackageBuild = {
   bundledDist?: boolean;
-  oVersion?: string;
+  aurotroneVersion?: string;
   pluginSdkVersion?: string;
 };
 
-export type OPackageManifest = {
+export type AurotronePackageManifest = {
   extensions?: string[];
   runtimeExtensions?: string[];
   setupEntry?: string;
   runtimeSetupEntry?: string;
   controlUi?: string;
-  setupFeatures?: OPackageSetupFeatures;
+  setupFeatures?: AurotronePackageSetupFeatures;
   plugin?: {
     id?: string;
     label?: string;
   };
   channel?: PluginPackageChannel;
-  compat?: OPackageCompat;
+  compat?: AurotronePackageCompat;
   install?: PluginPackageInstall;
-  build?: OPackageBuild;
+  build?: AurotronePackageBuild;
 };
 
 export type PackageExtensionResolution =
@@ -102,4 +102,4 @@ export type PackageManifest = {
   description?: string;
   dependencies?: Record<string, string>;
   optionalDependencies?: Record<string, string>;
-} & Partial<Record<typeof MANIFEST_KEY, OPackageManifest>>;
+} & Partial<Record<typeof MANIFEST_KEY, AurotronePackageManifest>>;

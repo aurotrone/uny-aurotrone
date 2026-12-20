@@ -1,9 +1,9 @@
-import { sha256Hex as captureFingerprint } from "o/plugin-sdk/node-crypto-runtime";
+import { sha256Hex as captureFingerprint } from "aurotrone/plugin-sdk/node-crypto-runtime";
 import {
   asOptionalRecord,
   normalizeLowercaseStringOrEmpty,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { escapeHtml, truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { escapeHtml, truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import type { MemoryDB, MemorySearchResult } from "./lancedb-store.js";
 import { looksLikeEnvelopeSludge } from "./memory-capture-sanitization.js";
 import {

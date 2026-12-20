@@ -1,6 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
 import { sql } from "kysely";
-import type { DB as OAgentKyselyDatabase } from "../state/o-agent-db.generated.js";
+import type { DB as AurotroneAgentKyselyDatabase } from "../state/aurotrone-agent-db.generated.js";
 import { trajectoryEventJsonSql } from "../trajectory/runtime-payload.js";
 import { jsonPathValue } from "./database-engine/json-values.js";
 import {
@@ -23,7 +23,7 @@ export type MaskedProviderResolver = (sessionId: string) => (model: string) => s
 
 export function createMaskedProviderResolver(database: EngineConnection): MaskedProviderResolver {
   const db =
-    getNodeSqliteKysely<Pick<OAgentKyselyDatabase, "trajectory_runtime_events">>(database);
+    getNodeSqliteKysely<Pick<AurotroneAgentKyselyDatabase, "trajectory_runtime_events">>(database);
   const eventJson = trajectoryEventJsonSql(database);
   const sessions = new Map<string, Map<string, string | null>>();
   return (sessionId) => (model) => {
@@ -67,7 +67,7 @@ export function recordRestoredProviders(
   agentId: string,
   update: (record: RestoredProviderRecord) => void,
 ): void {
-  const db = getNodeSqliteKysely<Pick<OAgentKyselyDatabase, "schema_meta">>(database);
+  const db = getNodeSqliteKysely<Pick<AurotroneAgentKyselyDatabase, "schema_meta">>(database);
   const value = executeSqliteQueryTakeFirstSync(
     database,
     db

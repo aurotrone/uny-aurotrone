@@ -102,7 +102,7 @@ it("captures the selected item's box, center hit and opening styles before the c
 });
 
 function fixture() {
-  const pane = document.createElement("o-chat-pane");
+  const pane = document.createElement("aurotrone-chat-pane");
   const host = document.createElement("div");
   host.className = "chat-dashboard-menu";
   host.innerHTML = `<button data-part="trigger" aria-expanded="true" title="private-title"></button>

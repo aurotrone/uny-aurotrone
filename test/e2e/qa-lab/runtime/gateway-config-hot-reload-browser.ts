@@ -130,7 +130,7 @@ export async function proveHotReloadBrowserSettings({
     await ensureTranscript();
     for (const enabled of [false, true, false]) {
       await patch({ gateway: { controlUi: { automaticallyFetchFavicons: enabled } } });
-      const response = await http("/__o__/link-favicon/example.com");
+      const response = await http("/__aurotrone__/link-favicon/example.com");
       assert.equal(response.status, enabled ? 200 : 404);
       await refreshPage();
       await page.getByText("fixture docs", { exact: true }).waitFor();

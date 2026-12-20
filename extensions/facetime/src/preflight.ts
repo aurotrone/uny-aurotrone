@@ -1,7 +1,7 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
-import { asRecord, normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+import { asRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { FACETIME_FEED_DEVICE_NAME, FACETIME_MIC_DEVICE_NAME } from "./audio-pump.js";
 import { firstLine } from "./command-output.js";
 import type { FaceTimeConfig } from "./config.js";
@@ -102,7 +102,7 @@ function findPhysicalOutputProblem(
   }
   if (
     devices.some((device) => device.name === defaults.output.name && device.virtual) ||
-    /BlackHole|O-(?:Feed|Mic)/iu.test(defaults.output.name)
+    /BlackHole|Aurotrone-(?:Feed|Mic)/iu.test(defaults.output.name)
   ) {
     return `system output is virtual device ${defaults.output.name}`;
   }
@@ -111,7 +111,7 @@ function findPhysicalOutputProblem(
 
 export async function runFaceTimePreflight(params: {
   config: FaceTimeConfig;
-  fullConfig: OConfig;
+  fullConfig: AurotroneConfig;
   runtime: PluginRuntime;
   helperConnected: boolean;
   captureBinary: string;
@@ -137,7 +137,7 @@ export async function runFaceTimePreflight(params: {
     message:
       executable.code === 0
         ? params.captureBinary
-        : "capture helper is missing; reinstall with brew install o/tap/o-facetime",
+        : "capture helper is missing; reinstall with brew install aurotrone/tap/aurotrone-facetime",
   });
 
   const result = await runCommandWithTimeout(["/usr/bin/pgrep", "-x", "FaceTime"], {

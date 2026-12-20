@@ -325,7 +325,7 @@ it.each(["snapshot", "fresh", "protected-projection", "incognito"])(
       }
       await client.request("worktrees.remove", { id: created.worktree.id });
       await updateRegistryWorktree(process.env, created.worktree.id, {
-        snapshotRef: "refs/o/snapshots/unavailable",
+        snapshotRef: "refs/aurotrone/snapshots/unavailable",
       });
       await expect(
         client.request("worktrees.restore", { id: created.worktree.id }),

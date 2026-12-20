@@ -7,7 +7,7 @@ import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import { parseArgs } from "node:util";
 import { z } from "zod";
 import { readSessionArchivePruningInDatabase } from "../../src/config/sessions/session-history-archive-pruning.worker.ts";
-import { ensureSessionTranscriptArchiveSchema } from "../../src/state/o-agent-session-transcript-archive-schema.ts";
+import { ensureSessionTranscriptArchiveSchema } from "../../src/state/aurotrone-agent-session-transcript-archive-schema.ts";
 
 type ArchiveReadQuery = { sql: string; parameters: SQLInputValue[] };
 

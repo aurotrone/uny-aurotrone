@@ -17,12 +17,12 @@ const CHANNEL_URL = "https://app.slack.com/huddle/C0123ABCD";
 const FOREIGN_URL = "https://app.slack.com/client/T9999ABCD/C0123ABCD";
 const IDLE_HEADER = "p-huddle_channel_header_button__container";
 const WORKSPACE_BINDING = {
-  __oSlackHuddleWorkspaces: { "slack-huddle:C0123ABCD": "T0123ABCD" },
+  __aurotroneSlackHuddleWorkspaces: { "slack-huddle:C0123ABCD": "T0123ABCD" },
 };
 
 function sessionWindow(overrides: Record<string, unknown> = {}, bound = false) {
   return {
-    __oSlackHuddle: {
+    __aurotroneSlackHuddle: {
       identity: "slack-huddle:C0123ABCD",
       sessionId: "session-1",
       bindable: true,
@@ -212,7 +212,7 @@ describe("Slack huddle browser adapter", () => {
     browser.location.href = CLIENT_URL;
     expect(await browser.status()).toMatchObject({ inCall: true });
     expect(browser.window).toMatchObject({
-      __oSlackHuddle: {
+      __aurotroneSlackHuddle: {
         identity: "slack-huddle:T0123ABCD:C0123ABCD",
         inCallUrl: CLIENT_URL,
       },
@@ -413,7 +413,7 @@ describe("Slack huddle browser adapter", () => {
     expect(marker.clicks).toBe(0);
     expect(await browser.status(channelOnly)).toMatchObject({ inCall: false });
     expect(await browser.status(channelOnly)).toMatchObject({ inCall: false });
-    expect(browser.window).not.toHaveProperty("__oSlackHuddleWorkspaces");
+    expect(browser.window).not.toHaveProperty("__aurotroneSlackHuddleWorkspaces");
     expect(browser.leave(false, channelOnly.url)).toMatchObject({ departed: false });
     expect(marker.clicks).toBe(0);
   });
@@ -430,7 +430,7 @@ describe("Slack huddle browser adapter", () => {
         document,
         currentUrl: CLIENT_URL,
         window: {
-          __oSlackHuddle: {
+          __aurotroneSlackHuddle: {
             identity: "slack-huddle:T0123ABCD:C0123ABCD",
             sessionId: "session-1",
             inCallControl: recorded,
@@ -522,7 +522,7 @@ describe("Slack huddle browser adapter", () => {
       document,
       currentUrl: CLIENT_URL,
       window: {
-        __oSlackHuddle: {
+        __aurotroneSlackHuddle: {
           identity: "slack-huddle:T0123ABCD:C0123ABCD",
           sessionId: "session-1",
           ...pendingJoin(),

@@ -1,8 +1,8 @@
 import Foundation
-import OKit
+import AurotroneKit
 import XCTest
 @testable import Aurotrone
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @MainActor
 final class ChatToolReviewTests: XCTestCase {
@@ -19,7 +19,7 @@ final class ChatToolReviewTests: XCTestCase {
            "userAuthorization":"none","rationale":"Not requested."},{"status":"invalid"}]}}
         ]
         """#
-        let messages = try JSONDecoder().decode([OChatMessage].self, from: Data(history.utf8))
+        let messages = try JSONDecoder().decode([AurotroneChatMessage].self, from: Data(history.utf8))
         let rows = ChatTranscriptRow.coalescingActivityRuns(
             ChatTranscriptRow.build(from: ChatTranscriptRow.mergeToolResults(in: messages)))
         let items = rows.compactMap(\.workMessage).flatMap { ChatToolActivity.items(message: $0) }
@@ -37,7 +37,7 @@ final class ChatToolReviewTests: XCTestCase {
     }
 
     func testReviewedFailuresKeepTheirOwnRows() throws {
-        func attempt(_ id: String, exit: Int, reviewed: Bool) throws -> [OChatMessage] {
+        func attempt(_ id: String, exit: Int, reviewed: Bool) throws -> [AurotroneChatMessage] {
             let review = reviewed ? #","approvalReviews":[{"id":"r-\#(id)","label":"Guardian","status":"approved"}]"# : ""
             let json = #"""
             [{"role":"assistant","content":[{"type":"toolCall","id":"\#(id)","name":"exec",
@@ -45,9 +45,9 @@ final class ChatToolReviewTests: XCTestCase {
              {"role":"toolResult","toolCallId":"\#(id)","toolName":"exec","content":[],"isError":true,
               "details":{"exitCode":\#(exit)\#(review)}}]
             """#
-            return try JSONDecoder().decode([OChatMessage].self, from: Data(json.utf8))
+            return try JSONDecoder().decode([AurotroneChatMessage].self, from: Data(json.utf8))
         }
-        func items(_ messages: [OChatMessage]) -> [ChatToolActivityItem] {
+        func items(_ messages: [AurotroneChatMessage]) -> [ChatToolActivityItem] {
             ChatTranscriptRow.build(from: ChatTranscriptRow.mergeToolResults(in: messages))
                 .compactMap(\.workMessage).flatMap { ChatToolActivity.items(message: $0) }
         }
@@ -66,7 +66,7 @@ final class ChatToolReviewTests: XCTestCase {
            "details":{"approvalReviews":[{"id":"r","label":"Guardian","status":"approved"}]}},
           {"type":"text","text":"The tree is clean."}]}
         """#
-        let message = try JSONDecoder().decode(OChatMessage.self, from: Data(json.utf8))
+        let message = try JSONDecoder().decode(AurotroneChatMessage.self, from: Data(json.utf8))
         XCTAssertTrue(message.standsAlone)
         let parts = message.workPresentationParts
         XCTAssertEqual(parts.count, 2)
@@ -75,17 +75,17 @@ final class ChatToolReviewTests: XCTestCase {
     }
 
     func testReviewEventsReplaceTheirOwnLiveState() throws {
-        let model = OChatViewModel(
+        let model = AurotroneChatViewModel(
             sessionKey: "main", transport: LocalFixtureChatTransport(fixture: .appScreenshots))
         defer { model.detachTransport() }
-        func event(_ phase: String, _ status: String, run: String = "run") throws -> OAgentEventPayload {
+        func event(_ phase: String, _ status: String, run: String = "run") throws -> AurotroneAgentEventPayload {
             let json = #"""
             {"stream":"tool","runId":"\#(run)","data":{"phase":"\#(phase)","name":"exec","toolCallId":"a",
             "args":{"command":"git status"},"review":{"id":"review","label":"Guardian","status":"\#(status)"}}}
             """#
-            return try JSONDecoder().decode(OAgentEventPayload.self, from: Data(json.utf8))
+            return try JSONDecoder().decode(AurotroneAgentEventPayload.self, from: Data(json.utf8))
         }
-        var calls: [String: OChatPendingToolCall] = [:]
+        var calls: [String: AurotroneChatPendingToolCall] = [:]
         try model.applyToolEvent(event("start", ""), to: &calls)
         try model.applyToolEvent(event("review", "in_progress"), to: &calls)
         let pending = try XCTUnwrap(calls["a"])

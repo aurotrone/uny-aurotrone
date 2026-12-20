@@ -104,7 +104,7 @@ suite.define(() => {
       await option.click();
       expect(await page.locator(".cron-detail-title").textContent()).toBe("Edit automation");
       expect(await page.locator("#cron-name").inputValue()).toBe(job.name);
-      const scratch = page.locator("o-cron-scratch-editor");
+      const scratch = page.locator("aurotrone-cron-scratch-editor");
       await scratch.getByText("Automation scratch", { exact: true }).click();
       await scratch.getByRole("button", { name: "Load scratch" }).click();
       expect((await gateway.waitForRequest("cron.scratch.get")).params).toEqual({ id: job.id });
@@ -222,7 +222,7 @@ suite.define(() => {
         expect(await mode.evaluate((element) => document.activeElement === element)).toBe(true);
         await page.evaluate(() => document.fonts.ready);
         expect(
-          await readPickerValue(page.locator("o-select-picker:has(#cron-delivery-mode)")),
+          await readPickerValue(page.locator("aurotrone-select-picker:has(#cron-delivery-mode)")),
         ).toBe("");
         expect(await mode.getAttribute("aria-invalid")).toBe("true");
         expect(await page.locator("#cron-error-deliveryMode").textContent()).toBe(recovery);
@@ -304,13 +304,13 @@ suite.define(() => {
       await newAutomation.click();
 
       const pickerValue = (selector: string) =>
-        readPickerValue(page.locator(`o-select-picker:has(${selector})`));
+        readPickerValue(page.locator(`aurotrone-select-picker:has(${selector})`));
       await page.locator("details.cron-advanced > summary").click();
       const action = page.locator("#cron-payload-kind");
       await action.waitFor({ state: "visible" });
       expect(await pickerValue("#cron-payload-kind")).toBe("agentTurn");
       expect(await pickerValue("#cron-session-target")).toBe("isolated");
-      const unit = page.locator("o-select-picker").filter({
+      const unit = page.locator("aurotrone-select-picker").filter({
         has: page.getByRole("button", { name: /^Unit: /u }),
       });
       expect(await readPickerValue(unit)).toBe("minutes");

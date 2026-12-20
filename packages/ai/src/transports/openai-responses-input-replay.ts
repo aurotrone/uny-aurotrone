@@ -18,13 +18,13 @@ export function recordResponsesInputReplay(
   replay?: ResponsesInputReplay,
 ) {
   if (replay) {
-    Object.assign(message, { oResponsesInputReplay: replay });
+    Object.assign(message, { aurotroneResponsesInputReplay: replay });
   }
 }
 
 export function readResponsesInputReplayState(message: AssistantHistoryMessage) {
   const replay =
-    "oResponsesInputReplay" in message ? message.oResponsesInputReplay : undefined;
+    "aurotroneResponsesInputReplay" in message ? message.aurotroneResponsesInputReplay : undefined;
   return isRecord(replay) ? replay : undefined;
 }
 
@@ -77,7 +77,7 @@ export function recordResponsesTiming(
     .flatMap((item, index) => (isTimingItem(item) ? [{ index, item }] : []));
   if (items.length) {
     Object.assign(message, {
-      oResponsesInputReplay: {
+      aurotroneResponsesInputReplay: {
         ...readResponsesInputReplayState(message),
         timing: { ...context, items },
       },
@@ -173,7 +173,7 @@ export function restoreCompactedResponsesDeadline(
       ],
     };
     const messages = context.messages.slice();
-    const restored = { ...first, oResponsesInputReplay: { ...replay, timing } };
+    const restored = { ...first, aurotroneResponsesInputReplay: { ...replay, timing } };
     messages[messages.indexOf(first)] = restored;
     return { ...context, messages };
   }

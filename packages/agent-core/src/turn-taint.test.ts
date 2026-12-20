@@ -61,7 +61,7 @@ async function resumedReply(results: (typeof readResult)[], ...followUp: AgentMe
   return answer;
 }
 
-const taintPath = "__o.turnTainted";
+const taintPath = "__aurotrone.turnTainted";
 
 it("recovers interrupted recall until the next user turn", async () => {
   expect(await resumedReply([recall])).toHaveProperty(taintPath, true);
@@ -99,7 +99,7 @@ it("checks current turn taint without reading history before its user boundary",
   expect(isActiveTurnTainted(observed)).toBe(false);
   messages[1001] = withToolResultContentSource(result, "untrusted-memory");
   expect(isActiveTurnTainted(observed)).toBe(true);
-  expect(messages[1001]).toHaveProperty("__o.turnTainted", true);
+  expect(messages[1001]).toHaveProperty("__aurotrone.turnTainted", true);
   messages[1001] = withToolResultContentSource(result, "network");
   expect(isActiveTurnTainted(observed)).toBe(true);
   messages.push(user("next turn"));

@@ -31,7 +31,7 @@ it("bounds blocked private-input construction through the shipped CLI command", 
 }) => {
   const receipts = await openFixtureReceiptChannel();
   onTestFinished(() => receipts.close());
-  const root = tempDirs.make("o-agent-exec-service-construction-");
+  const root = tempDirs.make("aurotrone-agent-exec-service-construction-");
   const pidPath = path.join(root, "command.pid");
   const configPath = path.join(root, "aurotrone.json");
   const createSecretData = vi.fn(() => Buffer.alloc(8 * 1024 * 1024, 97));

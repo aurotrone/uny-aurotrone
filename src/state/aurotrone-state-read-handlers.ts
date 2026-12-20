@@ -9,10 +9,10 @@ import {
   isConfigMachineStateReadCommand,
   readConfigMachineStateCommandInDatabase,
 } from "./config-machine-state.js";
-import type { OStateReadRequest } from "./o-state-read.types.js";
-export async function prepareOStateRead(
-  input: OStateReadRequest,
-  command: OStateReadRequest["command"],
+import type { AurotroneStateReadRequest } from "./aurotrone-state-read.types.js";
+export async function prepareAurotroneStateRead(
+  input: AurotroneStateReadRequest,
+  command: AurotroneStateReadRequest["command"],
   metadataRead:
     | ReturnType<
         typeof import("../acp/runtime/session-meta-read.worker.js").prepareAcpSessionMetadataRead
@@ -29,11 +29,11 @@ export async function prepareOStateRead(
     command.type === "deliveryQueue.pendingSessionIds" ||
     command.type === "deliveryQueue.pendingSessionEntries"
   ) {
-    const { assertOStateWriteAllowed } = await import("./o-state-ownership.js");
+    const { assertAurotroneStateWriteAllowed } = await import("./aurotrone-state-ownership.js");
     const { readOutboundDeliveriesInDatabase } =
       await import("../infra/outbound/delivery-queue-storage.kernel.js");
     return (db: EngineConnection) => {
-      assertOStateWriteAllowed({
+      assertAurotroneStateWriteAllowed({
         database: db,
         databasePath: input.databasePath,
         env: input.context.environment,
@@ -97,7 +97,7 @@ export async function prepareOStateRead(
     command.type === "mcpOAuth.pending" ||
     command.type === "mcpOAuth.countPrincipals"
   ) {
-    const { readMcpOAuthStateCommand } = await import("./o-state-read-mcp-oauth.js");
+    const { readMcpOAuthStateCommand } = await import("./aurotrone-state-read-mcp-oauth.js");
     return (db: EngineConnection) => readMcpOAuthStateCommand(db, command);
   }
   if (command.type === "sessionGroups.snapshot") {
@@ -190,7 +190,7 @@ export async function prepareOStateRead(
     const { runSqliteReadSnapshotSync } = await import("../infra/sqlite-transaction.js");
     const { inspectExecutionIdentityRunInDatabase } =
       await import("../audit/execution-identity-context.js");
-    const { tableExists } = await import("./o-state-db-schema-helpers.js");
+    const { tableExists } = await import("./aurotrone-state-db-schema-helpers.js");
     const { ExecutionDecisionCursorError } =
       await import("../audit/execution-decision-receipts.js");
     return (db: EngineConnection) => {
@@ -239,7 +239,7 @@ export async function prepareOStateRead(
     });
   }
   if (command.type === "updateRuns.get") {
-    const { tableExists } = await import("./o-state-db-schema-helpers.js");
+    const { tableExists } = await import("./aurotrone-state-db-schema-helpers.js");
     const { readUpdateRunRecord } = await import("../infra/update-run-read.kernel.js");
     return (db: EngineConnection) => ({
       type: command.type,
@@ -281,7 +281,7 @@ export async function prepareOStateRead(
     });
   }
   if (command.type === "skills.library.descriptions") {
-    const { tableExists } = await import("./o-state-db-schema-helpers.js");
+    const { tableExists } = await import("./aurotrone-state-db-schema-helpers.js");
     const { selectSkillLibraryRevisionMetadataBatch } =
       await import("../skills/library/selection-read.kernel.js");
     return (db: EngineConnection) => ({
@@ -292,7 +292,7 @@ export async function prepareOStateRead(
     });
   }
   if (command.type === "skills.library.manifests") {
-    const { tableExists } = await import("./o-state-db-schema-helpers.js");
+    const { tableExists } = await import("./aurotrone-state-db-schema-helpers.js");
     const { selectSkillLibraryRevisionManifestsBatch } =
       await import("../skills/library/selection-read.kernel.js");
     return (db: EngineConnection) => ({
@@ -447,7 +447,7 @@ export async function prepareOStateRead(
   }
   if (command.type === "userPreferences.read") {
     const { runSqliteReadSnapshotSync } = await import("../infra/sqlite-transaction.js");
-    const { tableExists } = await import("./o-state-db-schema-helpers.js");
+    const { tableExists } = await import("./aurotrone-state-db-schema-helpers.js");
     const { selectResolvedUserProfileMetadataById } = await import("./user-profiles-internal.js");
     const { readUserPreferences } = await import("./user-preferences.store.js");
     return (db: EngineConnection) => ({
@@ -478,7 +478,7 @@ export async function prepareOStateRead(
     return (db: EngineConnection) => readUserModelAccountCommand(db, command);
   }
   if (command.type === "sessionRepositoryWorkspaces.find") {
-    const { tableExists } = await import("./o-state-db-schema-helpers.js");
+    const { tableExists } = await import("./aurotrone-state-db-schema-helpers.js");
     const { runSqliteReadSnapshotSync } = await import("../infra/sqlite-transaction.js");
     const { findSessionRepositoryWorkspaceInDatabase } =
       await import("./session-repository-workspaces.kernel.js");
@@ -500,7 +500,7 @@ export async function prepareOStateRead(
   }
   if (command.type === "sessionRows.sharedFacts") {
     const { readSessionRowsSharedFacts } =
-      await import("./o-state-read-session-rows.worker.js");
+      await import("./aurotrone-state-read-session-rows.worker.js");
     return (db: EngineConnection) => readSessionRowsSharedFacts(db, command);
   }
   if (command.type === "workerPlacements.changeSnapshot") {

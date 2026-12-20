@@ -6,9 +6,9 @@ import {
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
 import { peekSystemEventEntries, resetSystemEventsForTest } from "../infra/system-events.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { prepareAmbientGroupWatchTargetsRead } from "./session-state-events.ambient-read.js";
 import * as events from "./session-state-events.js";
 import * as fixture from "./session-state-events.test-support.js";
@@ -78,7 +78,7 @@ it("retains historical unbound cursors inert through restart, acknowledgment, an
     { sessionId: "watcher-session", updatedAt: now },
   );
   await register();
-  const { db } = openOStateDatabase(database);
+  const { db } = openAurotroneStateDatabase(database);
   const { watcher_store_path: watcherStorePath } = db
     .prepare("SELECT watcher_store_path FROM session_watch_cursors")
     .get() as { watcher_store_path: string };
@@ -96,7 +96,7 @@ it("retains historical unbound cursors inert through restart, acknowledgment, an
     insert.run(address.watcherSessionKey, address.targetSessionKey, now, watcher, child);
   }
   const readRetained = () =>
-    openOStateDatabase(database)
+    openAurotroneStateDatabase(database)
       .db.prepare(
         "SELECT * FROM session_watch_cursors WHERE provenance = 'ambient-group' ORDER BY watcher_session_key, target_session_key",
       )
@@ -127,7 +127,7 @@ it("retains historical unbound cursors inert through restart, acknowledgment, an
   expect(readRetained()).toEqual(retained);
 
   resetSystemEventsForTest();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   await events.sweepSessionStateWatchNotices({ ...database, now });
   expect(peekSystemEventEntries(watcher)).toEqual([]);
   expect(readRetained()).toEqual(retained);

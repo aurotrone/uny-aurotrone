@@ -30,7 +30,7 @@ export const testNodeExecPath = resolveTestNodeExecPath();
 export const TSX_IMPORT = import.meta.resolve("tsx");
 const defaultContext = {
   eventName: "pull_request" as const,
-  repository: "o/o",
+  repository: "aurotrone/aurotrone",
   runAttempt: 1,
 };
 
@@ -401,7 +401,7 @@ export function runWorkflowShellScript(
   },
 ) {
   const { linuxWorkflow, tempDir, ...spawnOptions } = options;
-  const root = mkdtempSync(path.join(tmpdir(), "o-workflow-shell-"));
+  const root = mkdtempSync(path.join(tmpdir(), "aurotrone-workflow-shell-"));
   const childTempDir = tempDir ?? root;
   try {
     let moduleIndex = 0;
@@ -458,7 +458,7 @@ export const readBuildArtifactsTestboxWorkflow = () =>
   readWorkflow(".github/workflows/ci-build-artifacts-testbox.yml");
 export const readMaturityScorecardWorkflow = () => readWorkflow(MATURITY_SCORECARD_WORKFLOW);
 export const readReleaseChecksWorkflow = () =>
-  readWorkflow(".github/workflows/o-release-checks.yml");
+  readWorkflow(".github/workflows/aurotrone-release-checks.yml");
 
 const parsedWorkflows = new Map<string, { source: string; workflow: ReturnType<typeof parse> }>();
 export function readWorkflow(filePath: string) {

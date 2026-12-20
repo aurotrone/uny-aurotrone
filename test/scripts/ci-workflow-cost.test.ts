@@ -162,7 +162,7 @@ async function scheduledScope(
     event: "schedule",
     head_sha: options.identical ? head : before,
     run_attempt: 1,
-    head_repository: { full_name: "o/o" },
+    head_repository: { full_name: "aurotrone/aurotrone" },
   };
   const jobs = (options.completedJobs ?? ["Proof"]).map((name) => ({
     name,
@@ -245,7 +245,7 @@ async function scheduledScope(
         SCHEDULED_PROOFS: options.proofs,
         SCHEDULED_CODEQL_CONFIG: options.codeqlConfig,
         SCHEDULED_GIT_DIFF: options.gitFiles ? "true" : "false",
-        SCHEDULED_WORKFLOW_REF: "o/o/.github/workflows/example.yml@refs/heads/main",
+        SCHEDULED_WORKFLOW_REF: "aurotrone/aurotrone/.github/workflows/example.yml@refs/heads/main",
       },
     },
     core: { setOutput: output, notice, warning: vi.fn() },
@@ -329,7 +329,7 @@ describe("bounded scheduled proof reuse", () => {
           runInNewContext(job.if.slice(3, -2), {
             github: {
               event_name: event,
-              repository: "o/o",
+              repository: "aurotrone/aurotrone",
               ref: "refs/heads/main",
               event: { pull_request: { draft: false } },
             },
@@ -595,7 +595,7 @@ describe("independent scheduled node runtime proofs", () => {
       ["typescript", "rust"].map((id) => [
         id,
         runInNewContext(workflow.jobs[id].if.slice(3, -2), {
-          github: { event_name: "schedule", repository: "o/o" },
+          github: { event_name: "schedule", repository: "aurotrone/aurotrone" },
           cancelled: () => false,
           needs: { scope: { outputs } },
         }),
@@ -609,7 +609,7 @@ describe("independent scheduled node runtime proofs", () => {
     ["test/scripts/example.test.ts", true, false],
     ["package.json", true, false],
     ["pnpm-lock.yaml", true, false],
-    ["crates/o-node-host/src/main.rs", true, true],
+    ["crates/aurotrone-node-host/src/main.rs", true, true],
     ["packages/gateway-protocol/src/version.ts", true, true],
     ["test/fixtures/node-invoke-lifecycle-contract.json", true, true],
     [".github/workflows/node-runtime-conformance.yml", true, true],
@@ -671,7 +671,7 @@ describe("pull request node contract owners", () => {
     },
     { files: [{ filename: ".cargo/config.toml", status: "modified" }], expected: [false, true] },
     {
-      files: [{ filename: "crates/o-node-host/src/main.rs", status: "modified" }],
+      files: [{ filename: "crates/aurotrone-node-host/src/main.rs", status: "modified" }],
       expected: [true, true],
     },
     {
@@ -793,17 +793,17 @@ describe("node runtime event scope", () => {
     [["patches/vitest@5.0.1.patch"], true],
     [["patches/README.md", "patches/vitest@5.0.1.patch"], true],
     [["patches/runtime-fixture.md"], true],
-    [["crates/o-node-host/SIDECAR_PROTOCOL.md"], false],
+    [["crates/aurotrone-node-host/SIDECAR_PROTOCOL.md"], false],
     [
-      ["crates/o-node-host/SIDECAR_PROTOCOL.md", "crates/o-node-host/src/main.rs"],
+      ["crates/aurotrone-node-host/SIDECAR_PROTOCOL.md", "crates/aurotrone-node-host/src/main.rs"],
       true,
     ],
-    [["crates/o-node-host/Cargo.toml"], true],
+    [["crates/aurotrone-node-host/Cargo.toml"], true],
     [[".cargo/config.toml"], true],
     [["ui/config/control-ui-solid.ts"], true],
     [["rust-toolchain.toml"], true],
     [["test/fixtures/node-sidecar-handshake-v1.json"], true],
-    [["crates/o-node-host/tests/fixtures/README.md"], true],
+    [["crates/aurotrone-node-host/tests/fixtures/README.md"], true],
     [[".github/workflows/node-runtime-conformance.yml"], true],
   ] as const)("routes %j", (files, expected) => {
     const workflow = readWorkflow(".github/workflows/node-runtime-conformance.yml");
@@ -938,13 +938,13 @@ describe("workflow cost admission", () => {
   });
 
   it("keeps closeout on release-input pushes and the existing manual completion route", () => {
-    const workflow = readWorkflow(".github/workflows/o-stable-main-closeout.yml");
+    const workflow = readWorkflow(".github/workflows/aurotrone-stable-main-closeout.yml");
     expect(workflow.on.workflow_run).toBeUndefined();
     expect(workflow.on.workflow_dispatch.inputs.tag).toBeDefined();
     expect(workflow.jobs.resolve.if).toBeUndefined();
     for (const filename of [
       "package.json",
-      "CHANGELOG.md",
+      "CHANGELOG/2026.9.1.md",
       "appcast-arm64.xml",
       "scripts/linux-updater-manifest.mjs",
     ]) {

@@ -64,10 +64,10 @@ suite.define(() => {
         });
         await page.goto(`${suite.server.baseUrl}chat/main/close-${closed}`);
         const paneA = page
-          .locator("o-chat-page o-chat-pane")
+          .locator("aurotrone-chat-page aurotrone-chat-pane")
           .filter({ has: page.locator(`.chat-pane__header[aria-label="Research ${surviving}"]`) });
         const paneB = page
-          .locator("o-chat-page o-chat-pane")
+          .locator("aurotrone-chat-page aurotrone-chat-pane")
           .filter({ has: page.locator(`.chat-pane__header[aria-label="Research ${closed}"]`) });
         const composerA = paneA.locator(".agent-chat__composer-combobox textarea");
         const composerB = paneB.locator(".agent-chat__composer-combobox textarea");
@@ -88,7 +88,7 @@ suite.define(() => {
           await page.locator(".sidebar-footer-bar__home").click();
         }
         const homeComposer = page.locator(
-          "o-assistant-panel .agent-chat__composer-combobox textarea",
+          "aurotrone-assistant-panel .agent-chat__composer-combobox textarea",
         );
         if (editable) {
           await homeComposer.fill("Home draft");
@@ -108,7 +108,7 @@ suite.define(() => {
           await page.keyboard.press("Enter");
         }
         await expect
-          .poll(() => page.locator("o-chat-page .chat-split-view__cell").count())
+          .poll(() => page.locator("aurotrone-chat-page .chat-split-view__cell").count())
           .toBe(count - 1);
         await expect.poll(() => paneA.getAttribute("aria-hidden")).toBe("false");
         await expect
@@ -120,7 +120,7 @@ suite.define(() => {
         const focusInChat = await page.evaluate(() =>
           Boolean(
             document.activeElement?.closest(
-              'o-chat-page o-chat-pane.chat-pane-cache__pane--active[aria-hidden="false"]:not([inert])',
+              'aurotrone-chat-page aurotrone-chat-pane.chat-pane-cache__pane--active[aria-hidden="false"]:not([inert])',
             ),
           ),
         );

@@ -22,7 +22,7 @@ npm run plugin:validate
 `plugins init` creates a minimal TypeScript tool plugin by default. The first
 argument is the plugin id; `--name` sets the display name. Aurotrone uses the
 id for the default output directory and package naming. Scoped tool and provider
-ids keep their npm scope: `@author/tools` creates `@author/o-plugin-tools`.
+ids keep their npm scope: `@author/tools` creates `@author/aurotrone-plugin-tools`.
 Tool scaffolds use
 `defineToolPlugin` and generate `package.json` scripts `plugin:build` and
 `plugin:validate` that build then call `aurotrone plugins build`/`validate`.
@@ -30,7 +30,7 @@ Tool scaffolds use
 All three starters declare [`reload.turnHandover`](/plugins/sdk-runtime#reload-safe-plugins) so running turns can switch versions at the next model step. Remove it before adding in-memory state that later calls in the same turn need. Building an existing plugin does not opt it in.
 
 `plugins build` imports the built entry, reads its static tool metadata, writes
-`o.plugin.json`, and keeps `package.json`'s `o.extensions` aligned.
+`aurotrone.plugin.json`, and keeps `package.json`'s `aurotrone.extensions` aligned.
 `plugins validate` checks that the generated manifest, package metadata, and
 current entry export still agree. Pass `--json` for a machine-readable
 validation result. See [Tool Plugins](/plugins/tool-plugins) for the full
@@ -68,7 +68,7 @@ TypeScript 7.0.2 and set `rootDir` to `src`, keeping the compiled entry at
 Use `--type feature` for a typed backend operation, agent tool, native page,
 and composer replacement. Run `npm install`, `npm run build`, and
 `npm run validate` in the generated project. Its browser source is declared in
-`package.json.o.controlUi`; `plugins build` writes immutable bundled
+`package.json.aurotrone.controlUi`; `plugins build` writes immutable bundled
 assets and their manifest declaration.
 
 Plugin APIs are [experimental](/plugins/sdk-overview#api-stability). The
@@ -77,7 +77,7 @@ there is no Labs opt-in. Existing advanced opt-outs remain honored. See
 [Enable custom plugin UI](/plugins/feature-plugins#enable-custom-plugin-ui).
 
 `plugins validate` and `plugins pack` accept tool and feature entries, and native
-entries whose `o.plugin.json` is authored by hand (`definePluginEntry`,
+entries whose `aurotrone.plugin.json` is authored by hand (`definePluginEntry`,
 `defineChannelPluginEntry`, or a `register(api)` function). Native entries are
 checked without running `register`.
 

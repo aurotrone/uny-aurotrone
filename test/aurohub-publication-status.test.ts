@@ -127,7 +127,7 @@ describe("AuroHub publication status", () => {
   });
 
   it("rejects same-version roster drift after the release tag", async () => {
-    const rootDir = makeTempDir(tempDirs, "o-aurohub-status-");
+    const rootDir = makeTempDir(tempDirs, "aurotrone-aurohub-status-");
     initGit(rootDir, { name: "AuroHub Test", email: "aurohub@example.com" });
     writePublishablePluginFixture(rootDir, { version, publishTo: "aurohub" });
     commit(rootDir, "release roster");

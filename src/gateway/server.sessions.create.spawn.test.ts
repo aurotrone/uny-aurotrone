@@ -23,7 +23,7 @@ import {
 } from "../plugins/runtime.js";
 import { runSessionMutation } from "../sessions/session-controller.lifecycle.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import {
   createChannelTestPluginBase,
   createDirectOutboundTestAdapter,
@@ -531,7 +531,7 @@ test("sessions.create rejects a replaced required spawn parent before child crea
 test("sessions.create commits no child after its worker turn closes", async () => {
   const { storePath } = await createSessionStoreDir();
   const sessionKey = "agent:main:dashboard:worker-turn-race";
-  const database = openOStateDatabase();
+  const database = openAurotroneStateDatabase();
   const placements = createWorkerSessionPlacementStore({ database });
   let placement = await placements.startDispatch({
     agentId: "main",

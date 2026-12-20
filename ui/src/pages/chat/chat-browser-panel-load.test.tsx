@@ -75,7 +75,7 @@ it.each([
   const view = mountSolid(() => <SidebarPanelLauncher definitions={definitions} onOpen={open} />);
   const option = view.getByRole("button", { name: /Browser/ });
   expect(option.getAttribute("aria-disabled")).toBe("true");
-  expect(option.closest("o-tooltip")?.content).toBe(copy);
+  expect(option.closest("aurotrone-tooltip")?.content).toBe(copy);
   option.click();
   expect(open).not.toHaveBeenCalled();
 });

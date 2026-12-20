@@ -56,7 +56,7 @@ beforeEach(() => {
 });
 
 function installMarketplace(workTimeoutMs: number | null | undefined) {
-  return withTempDir("o-marketplace-deadline-", async (root) => {
+  return withTempDir("aurotrone-marketplace-deadline-", async (root) => {
     await fs.mkdir(path.join(root, "plugin"));
     const marketplace = path.join(root, "marketplace.json");
     await fs.writeFile(

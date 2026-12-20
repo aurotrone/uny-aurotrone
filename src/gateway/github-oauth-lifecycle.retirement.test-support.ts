@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { expect, it, type Mock } from "vitest";
 import { listGitHubDeviceAuthorizationRecords } from "../agents/github-oauth-records.js";
 import { resolveConfiguredGitHubToolIdentity } from "../agents/github-tool-identity.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   beginAgentDeletionJournal,
   removeAgentDeletionJournal,
@@ -14,7 +14,7 @@ import { NOW } from "./github-oauth-lifecycle.test-support.js";
 export function registerGitHubOAuthRetirementTests(params: {
   createLifecycle: () => ReturnType<typeof createGitHubOAuthLifecycle>;
   replaceIdentity: () => void;
-  getConfig: () => OConfig;
+  getConfig: () => AurotroneConfig;
   advanceToPoll: (requestId: string) => Promise<void>;
   mocks: {
     requestDeviceCode: Mock;

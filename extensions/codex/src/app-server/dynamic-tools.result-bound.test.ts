@@ -1,6 +1,6 @@
-import type { AgentToolResult } from "o/plugin-sdk/agent-core";
-import { wrapExternalContent } from "o/plugin-sdk/security-runtime";
-import { estimateToolResultTextChars } from "o/plugin-sdk/text-utility-runtime";
+import type { AgentToolResult } from "aurotrone/plugin-sdk/agent-core";
+import { wrapExternalContent } from "aurotrone/plugin-sdk/security-runtime";
+import { estimateToolResultTextChars } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { describe, expect, it, vi } from "vitest";
 import {
   callTool,

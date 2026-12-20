@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { getLogger } from "../../logging/logger.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { purgeAgentSessionStoreEntries } from "./cleanup-service.js";
 import {
   loadSessionEntry,
@@ -12,9 +12,9 @@ import {
 import { appendTranscriptEventSync } from "./session-accessor.sqlite-transcript-write.test-support.js";
 import { resolveSqliteTargetFromSessionStorePath } from "./session-sqlite-target.js";
 
-let state: Awaited<ReturnType<typeof createOTestState>>;
+let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
 beforeEach(async () => {
-  state = await createOTestState({ layout: "state-only" });
+  state = await createAurotroneTestState({ layout: "state-only" });
 });
 afterEach(async () => {
   vi.restoreAllMocks();
@@ -35,7 +35,7 @@ it.each(["fixed selector", "retired schema owner"])(
     } satisfies Parameters<typeof purgeAgentSessionStoreEntries>[0];
     await state.writeConfig(cfg);
     if (kind === "retired schema owner") {
-      openOAgentDatabase({ agentId: "retired", path: storePath });
+      openAurotroneAgentDatabase({ agentId: "retired", path: storePath });
     }
     const scopes = ["main", "ops"].map((agentId) => ({
       agentId,

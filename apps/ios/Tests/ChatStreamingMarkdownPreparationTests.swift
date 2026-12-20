@@ -1,6 +1,6 @@
 import SwiftUI
 import XCTest
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @MainActor
 final class ChatStreamingMarkdownPreparationTests: XCTestCase {
@@ -10,7 +10,7 @@ final class ChatStreamingMarkdownPreparationTests: XCTestCase {
                 text: ChatStreamingAssistantText(sourceText: text, includesThinking: visible),
                 markdownVariant: .standard,
                 showsAssistantAvatar: false)
-                .environment(\.AurotroneChatReasoningInline, insideWorked)
+                .environment(\.openAuroChatReasoningInline, insideWorked)
             return UIHostingController(rootView: bubble)
                 .sizeThatFits(in: CGSize(width: 320, height: 2000)).height
         }

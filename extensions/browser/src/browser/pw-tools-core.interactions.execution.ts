@@ -1,4 +1,4 @@
-import { formatErrorMessage } from "o/plugin-sdk/security-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/security-runtime";
 import type { Frame, Page } from "playwright-core";
 import { BROWSER_ACTION_NAVIGATION_GRACE_MS } from "./act-policy.js";
 import type { BrowserBatchAbort, BrowserBatchActionResult } from "./client-actions-types.js";

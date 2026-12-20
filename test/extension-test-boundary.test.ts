@@ -166,7 +166,7 @@ describe("non-extension test boundaries", () => {
       findExtensionImports(
         parser.parseSourceFile(
           "source.ts",
-          'const fixtureUrl = new URL("../../extensions/feishu/o.plugin.json", import.meta.url);',
+          'const fixtureUrl = new URL("../../extensions/feishu/aurotrone.plugin.json", import.meta.url);',
         ),
       ),
     ).toEqual([]);
@@ -309,8 +309,8 @@ describe("non-extension test boundaries", () => {
   it("keeps bundled extension sources on the canonical channel config schema facade", () => {
     const files = walkCode(path.join(repoRoot, "extensions"));
     const bannedSpecifiers = [
-      "o/plugin-sdk/channel-config-schema-legacy",
-      "o/plugin-sdk/channel-config-primitives",
+      "aurotrone/plugin-sdk/channel-config-schema-legacy",
+      "aurotrone/plugin-sdk/channel-config-primitives",
     ];
     const bundledProviderSchemaNames = new Set([
       "GoogleChatConfigSchema",

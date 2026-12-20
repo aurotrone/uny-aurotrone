@@ -21,9 +21,9 @@ import type { SessionDeliveryWorkerOperations } from "../../../infra/session-del
 import { hasSqliteWorkerOutcomeUnknown } from "../../../infra/sqlite-worker-contract.js";
 import { getGatewayContextResolver } from "../../../plugins/runtime/gateway-request-scope.js";
 import { isSessionRunActive } from "../../../sessions/session-controller.queries.js";
-import { resolveOAgentSqlitePath } from "../../../state/o-agent-db.paths.js";
-import { captureOStateWorkerContext } from "../../../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../../../state/o-state-worker-context.types.js";
+import { resolveAurotroneAgentSqlitePath } from "../../../state/aurotrone-agent-db.paths.js";
+import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.types.js";
 import { buildAnnounceIdempotencyKey } from "../../announce-idempotency.js";
 import { classifyFailoverReasonCore } from "../../failover/classify-core.js";
 import type { FailoverReason } from "../../failover/signal.js";
@@ -242,7 +242,7 @@ async function appendChildStatusToRequester(
     ...requester,
     storePath: requester.storePath?.trim()
       ? requester.storePath
-      : resolveOAgentSqlitePath(toDatabaseOptions(resolveSqliteScope(requester))),
+      : resolveAurotroneAgentSqlitePath(toDatabaseOptions(resolveSqliteScope(requester))),
   };
   const current = await readSessionEntryReadOnlyInWorker(scope);
   assertCurrent();
@@ -408,7 +408,7 @@ export async function admitSubagentCompletionDelivery(params: {
     queueEntry: QueuedSessionDelivery;
     subagent: SubagentRunRecord;
   };
-  context: OStateWorkerContext;
+  context: AurotroneStateWorkerContext;
   assertCurrent: () => void;
 }): Promise<{
   id: string;
@@ -486,7 +486,7 @@ export async function admitSubagentCompletionDelivery(params: {
 }
 
 type CompletionMutationOptions = {
-  context?: OStateWorkerContext;
+  context?: AurotroneStateWorkerContext;
   assertCurrent?: () => void;
 };
 
@@ -545,7 +545,7 @@ async function mutateCompletion(
   } = {},
 ): Promise<CompletionMutationPublication> {
   const runIds = entries.map((entry) => entry.runId);
-  const context = options.context ?? captureOStateWorkerContext();
+  const context = options.context ?? captureAurotroneStateWorkerContext();
   const result = await mutateSubagentRuns(
     runIds,
     (rows) => {
@@ -661,7 +661,7 @@ export async function settleSubagentCompletionDelivery(
 export async function settleSubagentCompletionInHistory(
   params: { subagent: SubagentRunRecord } & CompletionMutationOptions,
 ): Promise<boolean | "requesterBusy"> {
-  const context = params.context ?? captureOStateWorkerContext();
+  const context = params.context ?? captureAurotroneStateWorkerContext();
   const retired = new SubagentCompletionSourceChangedError("Subagent history reply was retired");
   const assertCurrent = () => {
     assertSubagentRegistryWriteSourceCurrent(context);

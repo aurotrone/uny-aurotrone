@@ -1,6 +1,6 @@
 import type { SchemaContract } from "../../packages/gateway-protocol/src/schema-contract.js";
 import type { ExecApprovalsNativeCommitParams } from "../../packages/gateway-protocol/src/schema/exec-approvals.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
 import type { ExecApprovalUsageAuthorization } from "./exec-approvals-contracts.js";
 import { commitExecAuthorizations } from "./exec-approvals-store.js";
 
@@ -22,7 +22,7 @@ export type NativeExecAuthorization = Omit<
 export async function commitNativeExecAuthorization(
   input: NativeExecAuthorization,
   assertCurrent: () => void,
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
 ): Promise<{ authorized: true }> {
   assertCurrent();
   if (

@@ -8,7 +8,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { ExecApprovalRequestPayload } from "../../infra/exec-approvals.js";
 import type { PluginApprovalRequestPayload } from "../../infra/plugin-approvals.js";
 import type { SystemAgentApprovalRequestPayload } from "../../infra/system-agent-approvals.js";
@@ -80,7 +80,7 @@ function createFixture(includeSystemAgent = false) {
 }
 
 function brokenDatabaseFixture(testContext: TestContext) {
-  const databasePath = fs.mkdtempSync(path.join(os.tmpdir(), "o-approval-broken-db-"));
+  const databasePath = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-approval-broken-db-"));
   tempDirs.push(databasePath);
   const request = bindApprovalHandlers(
     createApprovalHandlers({
@@ -111,7 +111,7 @@ describe("approval authority boundaries", () => {
       const profile = ensureProfileForEmail("approval-guest@example.test", databaseOptions);
       setUserProfileRole(profile.id, "guest", databaseOptions);
       using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog(databaseOptions)).release };
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         gateway: {
           roles: {
             default: "guest",
@@ -385,13 +385,13 @@ describe("approval authority boundaries", () => {
       },
     });
     const reviewerId = (userId: string) => `team:T11111111:user:${userId}`;
-    const configWithReviewer = (userId: string): OConfig => ({
+    const configWithReviewer = (userId: string): AurotroneConfig => ({
       approvals: { plugin: { slack: { approvers: [reviewerId(userId)] } } },
     });
     const nextConfig = configWithReviewer("U22222222");
     let config = configWithReviewer("U11111111");
     prepareApprovalChannelCustodyMock.mockImplementation(
-      ({ cfg, reviewer }: { cfg: OConfig; reviewer: { senderId: string } }) => {
+      ({ cfg, reviewer }: { cfg: AurotroneConfig; reviewer: { senderId: string } }) => {
         const authorized = cfg.approvals?.plugin?.slack?.approvers?.includes(
           reviewerId(reviewer.senderId),
         );

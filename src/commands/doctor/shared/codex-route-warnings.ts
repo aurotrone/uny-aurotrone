@@ -8,8 +8,8 @@ import {
   resolveModelExtraParamSources,
 } from "../../../agents/model-extra-params.js";
 import { resolveModelRuntimePolicy } from "../../../agents/model-runtime-policy.js";
-import type { OConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { detectWindowsSpawnCommandInlineArgs } from "../../../plugin-sdk/windows-spawn.js";
 import { listMutableCodexRouteAgentEntries } from "./codex-route-agent-entries.js";
 import { rewriteConfigModelRefs } from "./codex-route-config-repair.js";
@@ -36,7 +36,7 @@ import { rewriteKnownModelRefs } from "./legacy-config-migrations.runtime.models
 import { migrateLegacyRuntimeModelRef } from "./legacy-runtime-model-providers.js";
 
 export function resolveKnownModelRefMigrationTarget(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   ref: string,
 ): string | undefined {
   const blockedModelIdentities = new Set(
@@ -67,7 +67,7 @@ function formatDisabledCodexPluginWarning(params: {
   ].join("\n");
 }
 
-function readCodexPluginConfig(cfg: OConfig) {
+function readCodexPluginConfig(cfg: AurotroneConfig) {
   const plugins = asMutableRecord(cfg.plugins);
   const entries = asMutableRecord(plugins?.entries);
   const codex = asMutableRecord(entries?.codex);
@@ -75,7 +75,7 @@ function readCodexPluginConfig(cfg: OConfig) {
 }
 
 function collectCodexAppServerCommandWarnings(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   advisories?: string[],
 ): string[] {
   const config = readCodexPluginConfig(cfg);
@@ -118,7 +118,7 @@ function ownValues(record: Record<string, unknown>, keys: readonly string[]): un
   return keys.filter((key) => Object.hasOwn(record, key)).map((key) => record[key]);
 }
 
-function modelUsesCodexForEveryAgent(cfg: OConfig, modelRef: string): boolean {
+function modelUsesCodexForEveryAgent(cfg: AurotroneConfig, modelRef: string): boolean {
   const parsed = parseCodexRouteModelRef(modelRef);
   if (!parsed || parsed.modelId === "*") {
     return false;
@@ -137,7 +137,7 @@ function modelUsesCodexForEveryAgent(cfg: OConfig, modelRef: string): boolean {
 }
 
 function collectCodexModelParamHits(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env?: NodeJS.ProcessEnv,
 ): CodexModelParamHit[] {
   const hits: CodexModelParamHit[] = [];
@@ -225,7 +225,7 @@ function formatCodexModelParamWarning(hits: readonly CodexModelParamHit[]): stri
   ].join("\n");
 }
 
-function repairRedundantCodexServiceTiers(cfg: OConfig, env?: NodeJS.ProcessEnv) {
+function repairRedundantCodexServiceTiers(cfg: AurotroneConfig, env?: NodeJS.ProcessEnv) {
   const removable = collectCodexModelParamHits(cfg, env).filter((hit) => hit.removable);
   if (removable.length === 0) {
     return { config: cfg, changes: [] };
@@ -246,7 +246,7 @@ function repairRedundantCodexServiceTiers(cfg: OConfig, env?: NodeJS.ProcessEnv)
 }
 
 export function collectCodexRuntimeCompatibilityWarnings(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env?: NodeJS.ProcessEnv,
   advisories?: string[],
 ): string[] {
@@ -261,7 +261,7 @@ export function collectCodexRuntimeCompatibilityWarnings(
   return warnings;
 }
 
-function collectCodexComputerUseWarnings(cfg: OConfig): string[] {
+function collectCodexComputerUseWarnings(cfg: AurotroneConfig): string[] {
   const config = readCodexPluginConfig(cfg);
   const computerUse = asMutableRecord(config?.computerUse);
   if (!computerUse) {
@@ -297,7 +297,7 @@ function collectCodexComputerUseWarnings(cfg: OConfig): string[] {
 }
 
 export function collectCodexRouteWarnings(params: {
-  cfg: OConfigWithLegacyRoster;
+  cfg: AurotroneConfigWithLegacyRoster;
   env?: NodeJS.ProcessEnv;
   blockedProviderPlan?: BlockedLegacyOpenAICodexProviderPlan;
   advisories?: string[];
@@ -334,11 +334,11 @@ export function collectCodexRouteWarnings(params: {
 }
 
 export function maybeRepairCodexRoutes(params: {
-  cfg: OConfigWithLegacyRoster;
+  cfg: AurotroneConfigWithLegacyRoster;
   env?: NodeJS.ProcessEnv;
   blockedProviderPlan?: BlockedLegacyOpenAICodexProviderPlan;
 }): {
-  cfg: OConfigWithLegacyRoster;
+  cfg: AurotroneConfigWithLegacyRoster;
   warnings: string[];
   advisories: string[];
   changes: string[];

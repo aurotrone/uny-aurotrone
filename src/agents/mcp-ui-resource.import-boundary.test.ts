@@ -6,13 +6,13 @@ import {
 } from "../cli/cli-process-child.test-helpers.js";
 import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
 import { resolveTestNodeExecPath } from "../test-utils/node-process.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { mcpImportRuntimeEntrypoints } from "./mcp-import-runtime.test-support.js";
 
 const uiResourceUrl = resolveRuntimeWorkerUrl(mcpImportRuntimeEntrypoints.uiResource);
 
 it("projects MCP App metadata without loading session runtime management", async () => {
-  await withOTestState({ label: "mcp-app-import", applyEnv: false }, async (state) => {
+  await withAurotroneTestState({ label: "mcp-app-import", applyEnv: false }, async (state) => {
     const entry = state.path("app-import.mjs");
     const temporaryDir = state.path("tmp");
     await fs.mkdir(temporaryDir);

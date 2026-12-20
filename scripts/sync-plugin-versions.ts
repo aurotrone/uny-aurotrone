@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parse as parseSemver } from "semver";
-import { compareOSemver } from "../src/infra/semver.js";
+import { compareAurotroneSemver } from "../src/infra/semver.js";
 
 type PackageJson = {
   name?: string;
@@ -16,7 +16,7 @@ type PackageJson = {
       pluginApi?: string;
     };
     build?: {
-      oVersion?: string;
+      aurotroneVersion?: string;
     };
   };
 };
@@ -43,20 +43,20 @@ function syncVersionRange(
   }
   const currentVersion = parseSemver(current.slice(2));
   const nextVersion = parseSemver(targetVersion);
-  if (!currentVersion || !nextVersion || compareOSemver(nextVersion, currentVersion) <= 0) {
+  if (!currentVersion || !nextVersion || compareAurotroneSemver(nextVersion, currentVersion) <= 0) {
     return false;
   }
   fields[key] = `>=${targetVersion}`;
   return true;
 }
 
-function syncBuildOVersion(pkg: PackageJson, targetVersion: string): boolean {
+function syncBuildAurotroneVersion(pkg: PackageJson, targetVersion: string): boolean {
   const build = pkg.aurotrone?.build;
-  const current = build?.oVersion;
+  const current = build?.aurotroneVersion;
   if (!current || current === targetVersion) {
     return false;
   }
-  build.oVersion = targetVersion;
+  build.aurotroneVersion = targetVersion;
   return true;
 }
 
@@ -139,13 +139,13 @@ export function syncPluginVersions(
     const devDependencyChanged = syncVersionRange(pkg.devDependencies, "aurotrone", targetVersion);
     const peerDependencyChanged = syncVersionRange(pkg.peerDependencies, "aurotrone", targetVersion);
     const pluginApiChanged = syncVersionRange(pkg.aurotrone?.compat, "pluginApi", targetVersion);
-    const buildOVersionChanged = syncBuildOVersion(pkg, targetVersion);
+    const buildAurotroneVersionChanged = syncBuildAurotroneVersion(pkg, targetVersion);
     const packageChanged =
       versionChanged ||
       devDependencyChanged ||
       peerDependencyChanged ||
       pluginApiChanged ||
-      buildOVersionChanged;
+      buildAurotroneVersionChanged;
     if (!packageChanged) {
       skipped.push(pkg.name);
       continue;

@@ -13,13 +13,13 @@ import { normalizeStoreSessionKey } from "../../config/sessions/store-entry.js";
 import type { EngineConnection } from "../../infra/sql-connection.js";
 import * as snapshots from "../../infra/sqlite-snapshot.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
-import * as stateDatabase from "../../state/o-state-db.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import * as stateDatabase from "../../state/aurotrone-state-db.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { repairAcpSessionMetaKeysForDoctor } from "./session-meta-doctor.js";
 import { buildAcpDatabaseSessionKey } from "./session-meta-keys.js";
 import { createAcpMeta } from "./session-meta-lifecycle.test-support.js";
@@ -38,8 +38,8 @@ const entry = {
 const meta = createAcpMeta({ agent: "harness" });
 const noRepairs = { found: 0, repaired: 0, warnings: [] };
 const repaired = { found: 1, repaired: 1, warnings: [], backups: [expect.any(String)] };
-const withState = (run: (state: OTestState) => Promise<void>) =>
-  withOTestState({ scenario: "empty" }, run);
+const withState = (run: (state: AurotroneTestState) => Promise<void>) =>
+  withAurotroneTestState({ scenario: "empty" }, run);
 const retained = (warning: string) => ({
   repaired: 0,
   warnings: [expect.stringContaining(warning)],
@@ -86,7 +86,7 @@ it.each([
   ({ source, binding, conflicting }) =>
     withState(async ({ env, stateDir }) => {
       expect(await repair(env, { apply: false, authority: undefined })).toEqual(noRepairs);
-      expect(fs.existsSync(path.join(stateDir, "state", "o.sqlite"))).toBe(false);
+      expect(fs.existsSync(path.join(stateDir, "state", "aurotrone.sqlite"))).toBe(false);
       bind(env);
       seed(env, source, { lifecycleRevision: binding });
       if (conflicting) {
@@ -95,7 +95,7 @@ it.each([
           now: () => 200,
         });
       }
-      const { db } = stateDatabase.openOStateDatabase({ env });
+      const { db } = stateDatabase.openAurotroneStateDatabase({ env });
       const before = rows(db);
       const report = {
         ...noRepairs,
@@ -152,7 +152,7 @@ it.each(["stale-session-id", "conflicting-canonical"])(
           now: undefined,
         });
       }
-      const { db } = stateDatabase.openOStateDatabase({ env });
+      const { db } = stateDatabase.openAurotroneStateDatabase({ env });
       const before = rows(db);
       const result = await repair(env);
       expect(result.repaired).toBe(0);
@@ -167,15 +167,15 @@ it.each(["revoked-authority", "changed-source", "changed-binding"])(
     withState(async ({ env }) => {
       bind(env);
       seed(env, alias, { now: undefined });
-      const { db } = stateDatabase.openOStateDatabase({ env });
+      const { db } = stateDatabase.openAurotroneStateDatabase({ env });
       const before = rows(db);
       let active = true;
       let injected = false;
-      const originalWrite = stateDatabase.runOStateWriteTransaction;
+      const originalWrite = stateDatabase.runAurotroneStateWriteTransaction;
       using mocks = new DisposableStack();
       mocks.use(
         vi
-          .spyOn(stateDatabase, "runOStateWriteTransaction")
+          .spyOn(stateDatabase, "runAurotroneStateWriteTransaction")
           .mockImplementation((operation, options) => {
             if (!injected) {
               injected = true;
@@ -224,7 +224,7 @@ it.each([
   withState(async ({ env }) => {
     bind(env, sessionKey, "main");
     seed(env, sourceKey);
-    const { db } = stateDatabase.openOStateDatabase({ env });
+    const { db } = stateDatabase.openAurotroneStateDatabase({ env });
     const before = rows(db);
     const storeSessionKey = resolveSqliteSessionKey(sessionKey, "main");
     const result = await repair(env, {
@@ -254,7 +254,7 @@ it("preserves embedded metadata and prevents replay after closure", () =>
     };
     replaceSessionEntrySync(scope, original);
     seed(env, buildAcpDatabaseSessionKey(normalizeStoreSessionKey(sessionKey), "main"));
-    const source = sourceRow(openOAgentDatabase(scope).db, sessionKey);
+    const source = sourceRow(openAurotroneAgentDatabase(scope).db, sessionKey);
     const result = await repair(env);
     expect(result).toMatchObject(repaired);
     expectBackup(result.backups![0]!, (backup) =>
@@ -262,7 +262,7 @@ it("preserves embedded metadata and prevents replay after closure", () =>
     );
     expect(loadExactSessionEntry(scope)?.entry).not.toHaveProperty("acp");
     expect(readAcpSessionMetaForEntry({ ...scope, entry })).toEqual(meta);
-    const shared = stateDatabase.openOStateDatabase({ env });
+    const shared = stateDatabase.openAurotroneStateDatabase({ env });
     const receipts = rows(shared.db, "migration_sources");
     expect(receipts).toHaveLength(1);
     shared.db
@@ -283,7 +283,7 @@ it("retains embedded conflicts and post-import source changes", () =>
     const original = { ...entry, acp: meta };
     replaceSessionEntrySync(scope, original);
     seed(env, canonicalKey, { now: () => 99 });
-    const { db } = stateDatabase.openOStateDatabase({ env });
+    const { db } = stateDatabase.openAurotroneStateDatabase({ env });
     const before = rows(db);
     expect(await repair(env)).toMatchObject(retained("conflicts with embedded metadata"));
     expect(loadExactSessionEntry(scope)?.entry.acp).toEqual(meta);
@@ -316,11 +316,11 @@ it.each(["keys", "embedded"])(
       const sessionKey = "agent:main:acp:backup-source";
       const scope = { agentId: "main", sessionKey, env };
       replaceSessionEntrySync(scope, shape === "embedded" ? { ...entry, acp: meta } : entry);
-      const shared = stateDatabase.openOStateDatabase({ env });
+      const shared = stateDatabase.openAurotroneStateDatabase({ env });
       if (shape === "keys") {
         seed(env, sessionKey);
       }
-      const agent = openOAgentDatabase(scope);
+      const agent = openAurotroneAgentDatabase(scope);
       const originalRows = rows(shared.db);
       const originalJson = sourceRow(agent.db, sessionKey)?.entry_json;
       if (typeof originalJson !== "string") {
@@ -377,7 +377,7 @@ it("binds embedded shared-store metadata to its logical owner", () =>
       agents: { ownership: "explicit" as const, entries: { main: {}, ops: {} } },
       session: { store: storePath },
     };
-    openOAgentDatabase({ agentId: "main", path: storePath, env: state.env });
+    openAurotroneAgentDatabase({ agentId: "main", path: storePath, env: state.env });
     const sessionKey = "agent:ops:acp:shared-owner";
     const scope = { agentId: "ops", storePath, sessionKey, env: state.env };
     replaceSessionEntrySync(scope, { ...entry, acp: meta });
@@ -392,7 +392,7 @@ it("binds embedded shared-store metadata to its logical owner", () =>
     expect(loadExactSessionEntry(scope)?.entry.participants).toEqual([
       expect.objectContaining({ identity: { type: "agent", id: "peer" } }),
     ]);
-    const { db } = stateDatabase.openOStateDatabase({ env: state.env });
+    const { db } = stateDatabase.openAurotroneStateDatabase({ env: state.env });
     expect(db.prepare("SELECT session_key FROM acp_sessions").all()).toEqual([
       { session_key: buildAcpDatabaseSessionKey(sessionKey, "ops") },
     ]);
@@ -412,12 +412,12 @@ it.each(["ambiguous", "unreadable"])("retains an alias with %s ownership", (cond
     if (condition === "ambiguous") {
       bind(env, sourceKey, "main");
     } else {
-      const unreadable = resolveOAgentSqlitePath({ agentId: "main", env });
+      const unreadable = resolveAurotroneAgentSqlitePath({ agentId: "main", env });
       fs.mkdirSync(path.dirname(unreadable), { recursive: true });
       fs.writeFileSync(unreadable, "not a SQLite database");
     }
     seed(env, sourceKey);
-    const { db } = stateDatabase.openOStateDatabase({ env });
+    const { db } = stateDatabase.openAurotroneStateDatabase({ env });
     const before = rows(db);
     const warning = expect.stringContaining(
       condition === "ambiguous" ? "multiple session owners" : "could not inspect every candidate",

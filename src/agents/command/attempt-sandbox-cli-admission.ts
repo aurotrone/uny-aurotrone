@@ -1,5 +1,5 @@
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { isSubagentSessionKey } from "../../routing/session-key.js";
 import { AgentHarnessPreflightError } from "../harness/errors.js";
 import { resolveSandboxRuntimeStatus } from "../sandbox/runtime-status.js";
@@ -7,7 +7,7 @@ import { resolveSandboxRuntimeStatus } from "../sandbox/runtime-status.js";
 export function assertSandboxedDelegatedChildNotCli(params: {
   useCliExecution: boolean;
   cliExecutionProvider: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionKey: string | undefined;
   sessionAgentId: string;
   sessionEntry: SessionEntry | undefined;

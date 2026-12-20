@@ -13,7 +13,7 @@ import {
   toPinoLikeLogger,
 } from "./logger.js";
 
-const paths = createSuiteLogPathTracker("o-logger-reload-");
+const paths = createSuiteLogPathTracker("aurotrone-logger-reload-");
 const child = (module = "retained", level?: LogLevel) => getChildLogger({ module }, { level });
 const read = (file: string) => fs.readFileSync(file, "utf8");
 function expectLog(file: string, visible: string, hidden?: string) {

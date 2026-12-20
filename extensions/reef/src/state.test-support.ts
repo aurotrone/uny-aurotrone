@@ -9,15 +9,15 @@ import type {
   PluginStateOperation,
   PluginStateOperationDefinitions,
   PluginStateOperationReceipt,
-} from "o/plugin-sdk/plugin-state-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreForTests,
   createPluginStateKeyedStoreV2ForTests,
   createPluginStateSyncKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
-import { createPluginRuntimeMock } from "o/plugin-sdk/plugin-test-runtime";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { expect, vi } from "vitest";
 
 type OperationStore = Pick<PluginStateKeyedStore<unknown, 2>, "createOperation">;
@@ -103,13 +103,13 @@ export async function expectReefStateOperationError(
 
 export function createStateTestDirectory(): string {
   resetPluginStateStoreForTests();
-  return fs.mkdtempSync(path.join(os.tmpdir(), "o-reef-state-"));
+  return fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-reef-state-"));
 }
 
 export async function cleanupStateTestDirectory(stateDir: string): Promise<void> {
   vi.useRealTimers();
   vi.restoreAllMocks();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   resetPluginStateStoreForTests();
   fs.rmSync(stateDir, { recursive: true, force: true });
 }

@@ -3,13 +3,13 @@ import type { EngineConnection } from "../../infra/sql-connection.js";
 import { hasSqlitePostCommitScope } from "../../infra/sqlite-post-commit.js";
 import { getSqliteReadScopeRevision } from "../../infra/sqlite-schema-facts.js";
 import { assertTransactionUsable } from "../../infra/sqlite-transaction.js";
-import { readOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
 import {
-  openOAgentDatabase,
-  getOAgentDatabaseIfOpen,
-  runOAgentWriteTransaction,
-  type OAgentDatabase,
-} from "../../state/o-agent-db.js";
+  openAurotroneAgentDatabase,
+  getAurotroneAgentDatabaseIfOpen,
+  runAurotroneAgentWriteTransaction,
+  type AurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
 import type {
   TranscriptWriteSnapshot,
   SessionTranscriptWriteScope,
@@ -45,7 +45,7 @@ export type TranscriptWriteViewGuard = {
 export async function prepareNativeLockedAppend<T>(
   scope: SessionTranscriptWriteScope,
   options: LockedTranscriptMessageAppendOptions<T>,
-): Promise<(database: OAgentDatabase) => TranscriptMessageAppendOptions<T>> {
+): Promise<(database: AurotroneAgentDatabase) => TranscriptMessageAppendOptions<T>> {
   const { preparation, prepareMessageAfterIdempotencyCheckAsync, ...legacy } = options;
   const prepare = preparation?.prepareMessage ?? prepareMessageAfterIdempotencyCheckAsync;
   const retained = {
@@ -62,8 +62,8 @@ export async function prepareNativeLockedAppend<T>(
     return () => retained;
   }
   const resolved = resolveSqliteTranscriptScope(scope);
-  const database = openOAgentDatabase(toDatabaseOptions(resolved));
-  const identity = readOAgentDatabaseIdentity(database);
+  const database = openAurotroneAgentDatabase(toDatabaseOptions(resolved));
+  const identity = readAurotroneAgentDatabaseIdentity(database);
   const version = { ...readTranscriptContextVersionInTransaction(database, resolved.sessionId) };
   const key = readMessageIdempotencyKey(options.message);
   const existing =
@@ -78,7 +78,7 @@ export async function prepareNativeLockedAppend<T>(
   const fresh = !existing && !resolveSessionPendingInputAppend(database, resolved, options.message);
   const message = fresh ? await prepare(options.message) : options.message;
   return (current) => {
-    const physical = readOAgentDatabaseIdentity(current);
+    const physical = readAurotroneAgentDatabaseIdentity(current);
     if (physical.identity !== identity.identity || physical.birthtime !== identity.birthtime) {
       throw new SqliteTranscriptMutationConflictError(resolved.sessionId);
     }
@@ -103,20 +103,20 @@ export async function prepareNativeLockedAppend<T>(
 export function runTranscriptWriteSnapshotSync<T>(
   scope: SessionTranscriptWriteScope,
   operation: (
-    database: OAgentDatabase,
+    database: AurotroneAgentDatabase,
     resolved: ReturnType<typeof resolveSqliteTranscriptScope>,
   ) => T,
   beforeCommitInTransaction?: () => void,
   expectedMutationAt?: number | null,
   view?: TranscriptWriteViewGuard,
   diagnosticContext?: { eventType: string; messageRole?: string },
-  transaction?: OAgentDatabase,
+  transaction?: AurotroneAgentDatabase,
 ): Result<TranscriptWriteSnapshot<T>, TranscriptAppendRefusal> {
   const fencedScope = withOwnedSessionTranscriptWriterFence(scope);
   const resolved = resolveSqliteTranscriptScope(fencedScope);
   let connection: EngineConnection | undefined;
   const write = (
-    database: OAgentDatabase,
+    database: AurotroneAgentDatabase,
   ): Result<TranscriptWriteSnapshot<T>, TranscriptAppendRefusal> => {
     connection = database.db;
     beforeCommitInTransaction?.();
@@ -150,14 +150,14 @@ export function runTranscriptWriteSnapshotSync<T>(
   const options = toDatabaseOptions(resolved);
   let result: Result<TranscriptWriteSnapshot<T>, TranscriptAppendRefusal>;
   if (transaction) {
-    if (getOAgentDatabaseIfOpen(options) !== transaction || !transaction.db.isTransaction) {
+    if (getAurotroneAgentDatabaseIfOpen(options) !== transaction || !transaction.db.isTransaction) {
       throw new Error("Transcript write lost its owning transaction");
     }
     assertTransactionUsable(transaction.db);
     result = write(transaction);
     assertTransactionUsable(transaction.db);
   } else {
-    result = runOAgentWriteTransaction(write, options, {
+    result = runAurotroneAgentWriteTransaction(write, options, {
       operationLabel: "session.transcript.write-snapshot",
       diagnosticContext: {
         sessionId: resolved.sessionId,

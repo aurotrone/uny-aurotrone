@@ -471,12 +471,12 @@ function SystemsInventory(props: { controller: Systems }) {
   );
 }
 
-defineSolidBridge<SystemsSidebarProps>("o-systems-sidebar", SystemsSidebarContent, {
+defineSolidBridge<SystemsSidebarProps>("aurotrone-systems-sidebar", SystemsSidebarContent, {
   properties: { controller: { default: undefined, attribute: false } },
 });
 
 declare global {
   interface HTMLElementTagNameMap {
-    "o-systems-sidebar": SolidBridgeElement<SystemsSidebarProps>;
+    "aurotrone-systems-sidebar": SolidBridgeElement<SystemsSidebarProps>;
   }
 }

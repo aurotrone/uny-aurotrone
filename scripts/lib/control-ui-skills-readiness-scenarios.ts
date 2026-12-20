@@ -67,9 +67,9 @@ export const skillsReadinessScenarios: InteractionScenario[] = [false, true].fla
     }),
     prepare: async (page, gateway) => {
       if (warm) {
-        await page.evaluate(() => window.oControlUi!.navigate("skills"));
+        await page.evaluate(() => window.aurotroneControlUi!.navigate("skills"));
         await page.locator(statusSelector).waitFor({ state: "visible" });
-        await page.evaluate(() => window.oControlUi!.navigate("new-session"));
+        await page.evaluate(() => window.aurotroneControlUi!.navigate("new-session"));
         await waitForControlUiRoute(page, { routeId: "new-session" });
         await gateway.setMethodResponse("skills.status", {
           workspaceDir: "/synthetic",
@@ -114,7 +114,7 @@ export const skillsReadinessScenarios: InteractionScenario[] = [false, true].fla
       try {
         const before = (await gateway.getRequests("skills.status")).length;
         const started = await page.evaluate(() => performance.now());
-        await page.evaluate(() => window.oControlUi!.navigate("skills"));
+        await page.evaluate(() => window.aurotroneControlUi!.navigate("skills"));
         await page.locator(librarySelector).waitFor({ state: "visible" });
         const firstContentMs = await page.evaluate((start) => performance.now() - start, started);
         await waitForControlUiRoute(page, { routeId: "skills" });

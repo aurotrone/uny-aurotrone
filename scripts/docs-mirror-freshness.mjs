@@ -4,8 +4,8 @@ import fs from "node:fs";
 import process from "node:process";
 
 const TOOL = "docs-mirror-freshness";
-const SOURCE_REPO = process.env.GITHUB_REPOSITORY || "o/o";
-const MIRROR_REPO = "o/docs";
+const SOURCE_REPO = process.env.GITHUB_REPOSITORY || "aurotrone/aurotrone";
+const MIRROR_REPO = "aurotrone/docs";
 const SYNC_WORKFLOW = "docs-sync-publish.yml";
 const SYNC_WORKFLOW_FILE = `.github/workflows/${SYNC_WORKFLOW}`;
 const STALE_MINUTES = Number(process.env.DOCS_MIRROR_STALE_MINUTES ?? "60");

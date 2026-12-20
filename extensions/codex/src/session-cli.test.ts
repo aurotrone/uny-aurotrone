@@ -1,11 +1,11 @@
 import { Command } from "commander";
-import { AsyncWorkScope } from "o/plugin-sdk/concurrency-runtime";
+import { AsyncWorkScope } from "aurotrone/plugin-sdk/concurrency-runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { registerCodexSessionCli } from "./session-cli.js";
 
 const callGatewayFromCli = vi.hoisted(() => vi.fn());
-vi.mock("o/plugin-sdk/gateway-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/gateway-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/gateway-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/gateway-runtime")>()),
   callGatewayFromCli,
 }));
 
@@ -20,7 +20,7 @@ const catalog = {
         {
           threadId: "00000000-0000-4000-8000-000000000002\u001b[2J",
           name: "Build Codex fleet sessions\u0007\n",
-          cwd: "/Users/test/Projects/o\u001b]0;owned\u0007",
+          cwd: "/Users/test/Projects/aurotrone\u001b]0;owned\u0007",
           status: "idle\u001b",
           recencyAt: 1_788_805_800,
           source: "vscode",
@@ -120,7 +120,7 @@ describe("registerCodexSessionCli", () => {
       expect(output).toContain("MacBook Pro (gateway · gateway:local) — connected — 1 session");
       expect(output).toContain("00000000-0000-4000-8000-000000000002");
       expect(output).toContain("Build Codex fleet sessions\\n");
-      expect(output).toContain("/Users/test/Projects/o");
+      expect(output).toContain("/Users/test/Projects/aurotrone");
       expect(output).toContain("branch codex/codex-session-fleet");
       expect(output).toContain("source vscode · provider openai");
       expect(output).toContain(

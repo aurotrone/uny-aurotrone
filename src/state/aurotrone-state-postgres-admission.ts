@@ -6,7 +6,7 @@ import {
   SqliteDatabaseAdmissionTimeoutError,
   withSqliteDatabaseAdmissionWait,
 } from "../infra/sqlite-worker-database-admission-relay.js";
-import { PostgresSchemaAdmissionUnavailableError } from "./o-state-db-schema-version.js";
+import { PostgresSchemaAdmissionUnavailableError } from "./aurotrone-state-db-schema-version.js";
 
 export function withPostgresSchemaAdmissionRetry<T>(
   database: EngineConnection,

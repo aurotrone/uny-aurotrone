@@ -73,8 +73,8 @@ process.env.AUROTRONE_HOME = path.join(root, "home");
 process.env.AUROTRONE_CONFIG_PATH = path.join(root, "aurotrone.json");
 process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS = "1";
 process.env.TMPDIR = path.join(root, "tmp");
-const agent = await import("../../src/state/o-agent-db.js");
-const state = await import("../../src/state/o-state-db.js");
+const agent = await import("../../src/state/aurotrone-agent-db.js");
+const state = await import("../../src/state/aurotrone-state-db.js");
 const id = (index: number) => `cold-selection-${String(index).padStart(5, "0")}`;
 const restorers: (() => void)[] = [];
 try {
@@ -113,7 +113,7 @@ try {
     const { prepareColdTranscriptPayload } =
       await import("../../src/config/sessions/transcript-payload.js");
     for (let start = 0; start < fixture.sessions; start += 100) {
-      agent.runOAgentWriteTransaction(({ db }) => {
+      agent.runAurotroneAgentWriteTransaction(({ db }) => {
         // sqlite-allow-raw -- Synthetic fixture insertion into the real admitted schema.
         const node = db.prepare(
           "INSERT INTO session_nodes(session_key,current_session_id,entry_json,updated_at,entry_valid,has_optional_references) VALUES(?,?,?,?,1,?)",
@@ -227,7 +227,7 @@ try {
           : "../../src/config/sessions/session-cold-storage-eligibility.js"
       );
     const { runSqliteReadSnapshotSync } = await import("../../src/infra/sqlite-transaction.js");
-    const database = agent.openOAgentDatabase(options);
+    const database = agent.openAurotroneAgentDatabase(options);
     const ids = Array.from({ length: fixture.hot }, (_, index) =>
       id(fixture.sessions - fixture.hot + index),
     );
@@ -330,7 +330,7 @@ try {
         }
       } else if (entryOwner) {
         try {
-          agent.runOAgentWriteTransaction(
+          agent.runAurotroneAgentWriteTransaction(
             (current) => {
               entryOwner.deleteSessionEntryRows(current, `agent:main:${id(fixture.sessions - 1)}`, {
                 deleteOwnedWindows: true,
@@ -347,7 +347,7 @@ try {
         }
       } else if (prepared && worker) {
         try {
-          agent.runOAgentWriteTransaction(
+          agent.runAurotroneAgentWriteTransaction(
             () => {
               const result = worker.mutateSessionColdTranscriptInWorker(
                 {
@@ -603,6 +603,6 @@ try {
   while (restorers.length) {
     restorers.pop()?.();
   }
-  await agent.closeOAgentDatabasesAsync();
-  await state.closeOStateDatabaseAsync();
+  await agent.closeAurotroneAgentDatabasesAsync();
+  await state.closeAurotroneStateDatabaseAsync();
 }

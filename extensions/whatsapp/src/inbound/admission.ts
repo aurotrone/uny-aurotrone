@@ -1,8 +1,8 @@
 import type {
   ChannelIngressContextBinding,
   ResolvedChannelMessageIngress,
-} from "o/plugin-sdk/channel-ingress-runtime";
-import type { ReplyToMode } from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/channel-ingress-runtime";
+import type { ReplyToMode } from "aurotrone/plugin-sdk/config-contracts";
 import { resolveWhatsAppGroupConversationId } from "./group-conversation.js";
 
 type WhatsAppInboundAdmissionAccess = {

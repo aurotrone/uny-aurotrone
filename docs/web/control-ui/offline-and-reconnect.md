@@ -294,14 +294,14 @@ in the same `route`, and keep your upstream address, identity headers, and
 ```caddy
 route {
     # Keep your existing authentication directives here.
-    vars o_gateway_proxy true
+    vars aurotrone_gateway_proxy true
     reverse_proxy 127.0.0.1:18789 {
         # Keep your existing proxy options and identity headers here.
     }
 }
 
 handle_errors 502 503 504 {
-    @gatewayProxy vars o_gateway_proxy true
+    @gatewayProxy vars aurotrone_gateway_proxy true
     handle @gatewayProxy {
         header {
             Cache-Control "no-store"
@@ -341,17 +341,17 @@ responses pass through unchanged. Other requests get JSON `503` with
 `Retry-After: 5` and `Cache-Control: no-store`.
 
 If you use `gateway.controlUi.basePath`, prefix each UI path with it. For
-`/o`, include both `/o` and `/o/` for the root page. Do not
+`/aurotrone`, include both `/aurotrone` and `/aurotrone/` for the root page. Do not
 match API, health, download, or plugin endpoints.
 
 Validate, then test against a disposable Gateway that is stopped:
 
 ```bash
 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
-curl -i https://o.example.com/ \
+curl -i https://aurotrone.example.com/ \
   -H 'Sec-Fetch-Mode: navigate' -H 'Sec-Fetch-Dest: document'
-curl -i https://o.example.com/healthz
-curl -I https://o.example.com/ \
+curl -i https://aurotrone.example.com/healthz
+curl -I https://aurotrone.example.com/ \
   -H 'Sec-Fetch-Mode: navigate' -H 'Sec-Fetch-Dest: document'
 ```
 

@@ -261,7 +261,7 @@ export function SkillsPage(props: SkillsPageProps) {
     setOpenedKey: (skillKey) => setLocal((state) => void (state.skillsDetailKey = skillKey)),
     loadCard: (skillKey) => void loadSkillCard(data, skillKey),
     aurohubRef: () => data.aurohubDetailRef,
-    AurotroneHub: AurotroneHubDetail,
+    openAuroHub: openAuroHubDetail,
     closeAuroHub: closeDetail,
   });
   createEffect(
@@ -555,7 +555,7 @@ export function SkillsPage(props: SkillsPageProps) {
     }
   }
 
-  function AurotroneHubDetail(ref: string) {
+  function openAuroHubDetail(ref: string) {
     const client = data.client;
     const epoch = gateway.readEpoch();
     const agentId = data.skillsAgentId;
@@ -597,7 +597,7 @@ export function SkillsPage(props: SkillsPageProps) {
     return <FloatingHeaderActions fallback={menu()}>{menu()}</FloatingHeaderActions>;
   };
   return (
-    <o-skills-page>
+    <aurotrone-skills-page>
       <Show when={!pageRoute.page()}>
         <SkillsHeader
           surface={surface()}
@@ -707,7 +707,7 @@ export function SkillsPage(props: SkillsPageProps) {
             onSkillCardRetry={(skillKey) => void loadSkillCard(data, skillKey)}
             onAuroHubQueryChange={changeAuroHubQuery}
             onAuroHubQuerySubmit={search.submit}
-            onAuroHubDetailOpen={pageRoute.AurotroneHub}
+            onAuroHubDetailOpen={pageRoute.openAuroHub}
             onAuroHubInstall={(ref, version) => {
               if (!canInstallFromAuroHub()) {
                 return;
@@ -725,13 +725,13 @@ export function SkillsPage(props: SkillsPageProps) {
           />
         </div>
       </SettingsWorkspace>
-    </o-skills-page>
+    </aurotrone-skills-page>
   );
 }
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "o-skills-page": HTMLAttributes<HTMLElement>;
+      "aurotrone-skills-page": HTMLAttributes<HTMLElement>;
     }
   }
 }

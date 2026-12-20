@@ -1,4 +1,4 @@
-import type { DiscordAccountConfig, OConfig } from "o/plugin-sdk/config-contracts";
+import type { DiscordAccountConfig, AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { createDiscordLivePolicyReader } from "../monitor/live-policy.js";
 import { authorizeDiscordVoiceIngress } from "./access.js";
@@ -10,7 +10,7 @@ const expectedChannel = {
   matchKey: "c1",
   matchSource: "direct",
 };
-const config = (discord: DiscordAccountConfig): OConfig => ({ channels: { discord } });
+const config = (discord: DiscordAccountConfig): AurotroneConfig => ({ channels: { discord } });
 
 function authorize(overrides: Partial<Parameters<typeof authorizeDiscordVoiceIngress>[0]> = {}) {
   return authorizeDiscordVoiceIngress({

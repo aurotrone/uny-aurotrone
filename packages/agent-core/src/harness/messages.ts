@@ -8,7 +8,7 @@ import {
 } from "@aurotrone/llm-core/types";
 import { parseDateStringTimestampMs as parseSessionTimestampMs } from "@aurotrone/normalization-core/number-coercion";
 import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { getOSystemUpdateKind } from "../operator-messages.js";
+import { getAurotroneSystemUpdateKind } from "../operator-messages.js";
 import type {
   AgentMessage,
   BashExecutionMessage,
@@ -122,10 +122,10 @@ export function isRuntimeContextCarrier(message: unknown): message is CustomMess
   return (
     candidate?.role === "custom" &&
     ((candidate.customType === RUNTIME_CONTEXT_CUSTOM_TYPE &&
-      ((details?.source === "o-runtime-context" &&
+      ((details?.source === "aurotrone-runtime-context" &&
         details.runtimeContextCarrier !== false) ||
         (details?.source === undefined && details?.runtimeContextCarrier === true))) ||
-      getOSystemUpdateKind(message) === "runtime-context")
+      getAurotroneSystemUpdateKind(message) === "runtime-context")
   );
 }
 
@@ -173,7 +173,7 @@ export function convertToLlm(messages: AgentMessage[]): Message[] {
     const turnScoped = message.role === "custom" && asOptionalRecord(message.details)?.turnScoped;
     if (
       message.role === "custom" &&
-      getOSystemUpdateKind(message) &&
+      getAurotroneSystemUpdateKind(message) &&
       typeof turnScoped === "boolean"
     ) {
       llmMessages.push({
@@ -181,7 +181,7 @@ export function convertToLlm(messages: AgentMessage[]): Message[] {
         content: message.content,
         timestamp: message.timestamp,
         operatorMessage: { turnScoped },
-        ...(getOSystemUpdateKind(message) === "runtime-context"
+        ...(getAurotroneSystemUpdateKind(message) === "runtime-context"
           ? { runtimeContext: {} }
           : {}),
       });

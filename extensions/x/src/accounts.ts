@@ -1,8 +1,8 @@
-import { createAccountListHelpers, mergeAccountConfig } from "o/plugin-sdk/account-helpers";
-import { normalizeAccountId } from "o/plugin-sdk/account-id";
-import { resolveAccountKey } from "o/plugin-sdk/account-resolution";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { hasConfiguredSecretInput } from "o/plugin-sdk/secret-input";
+import { createAccountListHelpers, mergeAccountConfig } from "aurotrone/plugin-sdk/account-helpers";
+import { normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
+import { resolveAccountKey } from "aurotrone/plugin-sdk/account-resolution";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { hasConfiguredSecretInput } from "aurotrone/plugin-sdk/secret-input";
 import type { XAccountConfig } from "./config-schema.js";
 import { resolveXCostLimits } from "./cost-limits.js";
 
@@ -12,15 +12,15 @@ const accounts = createAccountListHelpers<XAccountConfig>("x", {
   implicitDefaultAccount: { channelKeys: ["userId", "clientId", "refreshToken"] },
 });
 export const listXAccountIds = accounts.listAccountIds;
-export const listXRuntimeAccountIds = (cfg: OConfig) => [
+export const listXRuntimeAccountIds = (cfg: AurotroneConfig) => [
   ...new Set(listXAccountIds(cfg).map(normalizeAccountId)),
 ];
 export const resolveDefaultXAccountId = accounts.resolveDefaultAccountId;
-export function resolveXAccountKey(cfg: OConfig, accountId: string) {
+export function resolveXAccountKey(cfg: AurotroneConfig, accountId: string) {
   const id = normalizeAccountId(accountId);
   return resolveAccountKey(cfg.channels?.x?.accounts, id, undefined, undefined, { channelId: "x" });
 }
-export function resolveXAccount(cfg: OConfig, requested?: string | null) {
+export function resolveXAccount(cfg: AurotroneConfig, requested?: string | null) {
   const accountId = normalizeAccountId(requested ?? resolveDefaultXAccountId(cfg));
   const config = accounts.resolveAccountConfig(cfg, accountId);
   if (config.guests) {

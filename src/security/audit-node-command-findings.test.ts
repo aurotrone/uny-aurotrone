@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import {
   collectNodeDangerousAllowCommandFindings,
   collectNodeDenyCommandPatternFindings,
 } from "./audit-extra.sync.js";
 
 function config(
-  commands: NonNullable<NonNullable<OConfig["gateway"]>["nodes"]>["commands"],
-  bind?: NonNullable<OConfig["gateway"]>["bind"],
-): OConfig {
+  commands: NonNullable<NonNullable<AurotroneConfig["gateway"]>["nodes"]>["commands"],
+  bind?: NonNullable<AurotroneConfig["gateway"]>["bind"],
+): AurotroneConfig {
   return { gateway: { bind, nodes: { commands } } };
 }
 
@@ -58,7 +58,7 @@ describe("security audit node command findings", () => {
 
   it("evaluates dangerous gateway.nodes.commands.allow findings", () => {
     const commands = ["camera.snap", "screen.record", "health.summary"];
-    const cases: [OConfig, "warn" | "critical" | undefined][] = [
+    const cases: [AurotroneConfig, "warn" | "critical" | undefined][] = [
       [config({ allow: commands }, "loopback"), "warn"],
       [config({ allow: commands }, "lan"), "critical"],
       [config({ allow: commands.slice(0, 2), deny: commands.slice(0, 2) }), undefined],

@@ -1,6 +1,6 @@
 import { useAttachmentTestTransport } from "./transport.test-support.js";
 const installAttachmentTestTransport = useAttachmentTestTransport();
-import { saveResponseMedia } from "o/plugin-sdk/media-runtime";
+import { saveResponseMedia } from "aurotrone/plugin-sdk/media-runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createStreamingResponse } from "../../../test-support/streaming-error-response.js";
 import { getMSTeamsRuntime, setMSTeamsRuntime } from "../runtime.js";

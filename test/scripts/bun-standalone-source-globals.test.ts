@@ -24,29 +24,29 @@ describe("standalone source global declarations", () => {
         "globals.d.ts": createStandaloneSourceGlobals(),
         "consumer.ts": `import { createRequire } from "node:module";
 import fs from "node:fs";
-const namespace = await globalThis.__oStandaloneImport("file:///main.ts", "./target.js", undefined, () => import("./target.js"));
+const namespace = await globalThis.__aurotroneStandaloneImport("file:///main.ts", "./target.js", undefined, () => import("./target.js"));
 const count: number = namespace.count;
 // @ts-expect-error A relocated import retains its real namespace.
 const wrong: string = namespace.count;
 // @ts-expect-error Unknown namespace members must not become any.
 namespace.missing;
-const require = globalThis.__oStandaloneCreateRequire(createRequire, import.meta.url);
+const require = globalThis.__aurotroneStandaloneCreateRequire(createRequire, import.meta.url);
 const resolved: string = require.resolve("node:fs");
 const paths: string[] | null = require.resolve.paths("node:fs");
 const cache: NodeJS.Require["cache"] = require.cache;
 // @ts-expect-error createRequire retains Node's original specifier contract.
 require.resolve(123);
-const opened = globalThis.__oStandaloneModuleOpen({ rootPath: "/runtime", filePath: "/runtime/entry.js", rejectHardlinks: true });
+const opened = globalThis.__aurotroneStandaloneModuleOpen({ rootPath: "/runtime", filePath: "/runtime/entry.js", rejectHardlinks: true });
 if (opened) {
   const ok: true = opened.ok;
   const exists: true = opened.exists;
   // @ts-expect-error Image facts do not manufacture a file descriptor.
   opened.fd;
 }
-const file = globalThis.__oStandaloneImageRead({ rootDir: "/runtime", relativePath: "entry.js", maxBytes: 100 });
+const file = globalThis.__aurotroneStandaloneImageRead({ rootDir: "/runtime", relativePath: "entry.js", maxBytes: 100 });
 if (file) { const bytes: Buffer = file.contents; const hash: string = file.hash; }
-const entries: fs.Dirent[] = globalThis.__oStandaloneImageDirectory("/runtime", () => fs.readdirSync("/runtime", { withFileTypes: true }));
-const loaded = globalThis.__oStandaloneLoadPluginModule("/runtime/plugin.js");
+const entries: fs.Dirent[] = globalThis.__aurotroneStandaloneImageDirectory("/runtime", () => fs.readdirSync("/runtime", { withFileTypes: true }));
+const loaded = globalThis.__aurotroneStandaloneLoadPluginModule("/runtime/plugin.js");
 if (loaded) {
   // @ts-expect-error Dynamic CJS exports have no inferred module namespace.
   loaded.moduleExport.missing;
@@ -56,7 +56,7 @@ declare const capture: (root: string, selected?: string | readonly string[]) => 
   resolve(source: string, rejectHardlinks?: boolean): string; prepareModule(filename: string): string[];
   linkHost(hostRoot: string): void; dispose(): void; disposeAsync(): Promise<void>;
 };
-const artifact = globalThis.__oStandaloneCaptureOperationArtifact(capture, "/runtime", ["/runtime/op.js"]);
+const artifact = globalThis.__aurotroneStandaloneCaptureOperationArtifact(capture, "/runtime", ["/runtime/op.js"]);
 const prepared: string[] = artifact.prepareModule("/runtime/op.js");
 // @ts-expect-error The image capture implements the operation contract, not full source custody.
 artifact.sourceRoot;

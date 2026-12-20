@@ -7,9 +7,9 @@ import { resolveUnsuffixedSqliteTargetFromSessionStorePath } from "../../config/
 import type { SessionEntry } from "../../config/sessions/types.js";
 import { isPathInside } from "../../infra/path-guards.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import * as turn from "../../test-utils/turn-model-selection-differential.js";
 import { markCompleteReplyConfig } from "./get-reply-fast-path.test-support.js";
 import * as replyFixtures from "./get-reply.test-fixtures.js";
@@ -25,7 +25,7 @@ const mocks = vi.hoisted(() => ({
 replyFixtures.registerGetReplyBaselineBypass();
 replyFixtures.registerGetReplyRuntimeOverrides(mocks);
 
-let state: OTestState;
+let state: AurotroneTestState;
 
 let getReplyFromConfig: typeof import("./get-reply.js").getReplyFromConfig;
 let resolveAgentWorkspaceDirMock: typeof import("../../agents/agent-scope.js").resolveAgentWorkspaceDir;
@@ -123,7 +123,7 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
-  state = await createOTestState({
+  state = await createAurotroneTestState({
     label: "turn-model-reply",
     env: { AUROTRONE_TEST_FAST: "1" },
   });

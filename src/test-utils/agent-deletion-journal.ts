@@ -13,17 +13,17 @@ import {
 } from "../state/agent-deletion-journal.js";
 import type { AgentDeletionJournalPurpose } from "../state/agent-deletion-journal.types.js";
 import { ensureAgentProvenanceSchema } from "../state/agent-provenance.schema.js";
-import { requireOStateDatabaseIdentity } from "../state/o-state-db-cache.js";
-import type { OStateDatabaseOptions } from "../state/o-state-db-contract.js";
-import { withExistingOStateDatabaseCurrentReadOnly } from "../state/o-state-db-readonly.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
+import { requireAurotroneStateDatabaseIdentity } from "../state/aurotrone-state-db-cache.js";
+import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db-contract.js";
+import { withExistingAurotroneStateDatabaseCurrentReadOnly } from "../state/aurotrone-state-db-readonly.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
 
 export function readAgentDeletionJournal(
   agentId: string,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
   purpose: AgentDeletionJournalPurpose = "maintenance",
 ): AgentDeletionJournalEntry | undefined {
-  return withExistingOStateDatabaseCurrentReadOnly(
+  return withExistingAurotroneStateDatabaseCurrentReadOnly(
     (database) => readAgentDeletionJournalInDatabase(database, agentId, purpose),
     options,
   );
@@ -31,15 +31,15 @@ export function readAgentDeletionJournal(
 
 export function beginAgentDeletionJournal(
   entry: AgentDeletionJournalInput,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): AgentDeletionJournalEntry {
   ensureAgentProvenanceSchema(options);
-  return runOStateWriteTransaction((database) => {
+  return runAurotroneStateWriteTransaction((database) => {
     const invalidatePreparation = captureAgentDatabasePreparationDeletionForIdentity(
       entry.agentId,
       {
         databasePath: database.path,
-        identityKey: requireOStateDatabaseIdentity(database).key,
+        identityKey: requireAurotroneStateDatabaseIdentity(database).key,
       },
     );
     if (
@@ -59,7 +59,7 @@ export function updateAgentDeletionJournalCleanupPaths(
   agentId: string,
   operationId: string,
   cleanupPaths: readonly AgentDeletionJournalCleanupPath[],
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): boolean {
   return updateAgentDeletionJournalPaths(
     normalizeAgentId(agentId),
@@ -74,7 +74,7 @@ export function updateAgentDeletionJournalDatabasePaths(
   agentId: string,
   operationId: string,
   databasePaths: readonly string[],
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): boolean {
   const id = normalizeAgentId(agentId);
   const normalizedPaths = [...new Set(databasePaths.map((entryPath) => path.resolve(entryPath)))];
@@ -90,12 +90,12 @@ export function updateAgentDeletionJournalDatabasePaths(
 function updateAgentDeletionJournalPaths(
   agentId: string,
   operationId: string,
-  options: OStateDatabaseOptions,
+  options: AurotroneStateDatabaseOptions,
   ...change:
     | [column: "cleanup_paths_json", paths: readonly AgentDeletionJournalCleanupPath[]]
     | [column: "database_paths_json", paths: readonly string[]]
 ): boolean {
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     (database) =>
       updateAgentDeletionJournalPathsInDatabase(database, agentId, operationId, ...change),
     options,
@@ -105,7 +105,7 @@ function updateAgentDeletionJournalPaths(
 export function removeAgentDeletionJournal(
   agentId: string,
   operationId: string,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): boolean {
   return deleteAgentDeletionJournal(agentId, operationId, false, options);
 }
@@ -113,7 +113,7 @@ export function removeAgentDeletionJournal(
 export function claimCompletedAgentDeletionJournal(
   agentId: string,
   operationId: string,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): boolean {
   return deleteAgentDeletionJournal(agentId, operationId, true, options);
 }
@@ -122,10 +122,10 @@ function deleteAgentDeletionJournal(
   agentId: string,
   operationId: string,
   completedOnly: boolean,
-  options: OStateDatabaseOptions,
+  options: AurotroneStateDatabaseOptions,
 ): boolean {
   const id = normalizeAgentId(agentId);
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     (database) => deleteAgentDeletionJournalInDatabase(database, id, operationId, completedOnly),
     options,
   );

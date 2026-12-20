@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import type { WAMessage } from "baileys";
-import { createChannelIngressQueueForTests } from "o/plugin-sdk/channel-ingress-test-runtime";
+import { createChannelIngressQueueForTests } from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   deserializeWhatsAppDurableInboundMessage,
@@ -69,7 +69,7 @@ const transportId = (inbound: WhatsAppIngressAdmission) => {
 };
 beforeEach(async () => {
   currentTime = undefined;
-  stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-whatsapp-durable-"));
+  stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-whatsapp-durable-"));
   queue = createQueue();
 });
 afterEach(async () => {

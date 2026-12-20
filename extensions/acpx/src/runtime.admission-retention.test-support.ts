@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { setImmediate } from "node:timers/promises";
-import { createFileSessionStore } from "@aurotrone/acpx-cli/runtime";
+import { createFileSessionStore } from "acpx/runtime";
 import { withProcessRuntime } from "./runtime-process.test-support.js";
 import { acpxOperationScope } from "./runtime-session-store.js";
 import type { AcpxRuntime } from "./runtime.js";
@@ -85,8 +85,8 @@ await withProcessRuntime(
         },
         save: (record) => store.save(record),
       },
-      oToolsMcpBridgeEnabled: true,
-      mcpServers: [{ name: "o-tools", command: process.execPath, args: [], env: [] }],
+      aurotroneToolsMcpBridgeEnabled: true,
+      mcpServers: [{ name: "aurotrone-tools", command: process.execPath, args: [], env: [] }],
       processLifecycle: {
         onBeforeSpawn: async () => {
           const generation = acpxOperationScope.getStore()?.generation;

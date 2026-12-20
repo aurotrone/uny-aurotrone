@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 import { makeTextToolResult } from "../../../../test/helpers/text-tool-result.js";
-import { createOAgentHarness } from "../../harness/builtin-o.js";
+import { createAurotroneAgentHarness } from "../../harness/builtin-aurotrone.js";
 import { SessionManager } from "../../sessions/session-manager.js";
 import { useContextEngineAttemptHarness } from "./attempt-context-engine.test-support.js";
 import { createSubscriptionMock } from "./attempt-spawn-workspace.subscription-mock.test-support.js";
@@ -72,7 +72,7 @@ it.each([
       expect(context).toBeUndefined();
       return;
     }
-    if (context?.source !== "o-transcript") {
+    if (context?.source !== "aurotrone-transcript") {
       throw new Error("Expected the built-in settled transcript context");
     }
     expect(Object.isFrozen(context.messages)).toBe(true);
@@ -107,7 +107,7 @@ it.each([
       provider: "openai",
       modelId: "gpt-test",
     });
-    input.finalization.harness = createOAgentHarness();
+    input.finalization.harness = createAurotroneAgentHarness();
     const result = await prepareTerminalWithSettledTurnFinalization(input);
     expect(result.finalizationOutcome).toBe("answered");
     expect(finalizerContexts).toHaveLength(2);

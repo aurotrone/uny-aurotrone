@@ -1,6 +1,6 @@
 import { expectDefined } from "@aurotrone/normalization-core";
-import { projectRuntimeToolInputSchema } from "o/plugin-sdk/agent-harness-runtime";
-import { normalizeOpenAIToolSchemas } from "o/plugin-sdk/provider-tools";
+import { projectRuntimeToolInputSchema } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { normalizeOpenAIToolSchemas } from "aurotrone/plugin-sdk/provider-tools";
 import { Value } from "typebox/value";
 import { describe, expect, it } from "vitest";
 import { createBrowserToolSchema, resolveBrowserToolCapabilities } from "./browser-tool.schema.js";

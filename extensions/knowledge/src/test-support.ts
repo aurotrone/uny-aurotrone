@@ -2,8 +2,8 @@ import { randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach } from "vitest";
 import { featurePrincipal, pinPrincipal, type Partition, type VaultAccess } from "./access.js";
 import { sdkUrls } from "./storage-client.js";
@@ -157,7 +157,7 @@ export function hostApi(
       },
     },
     ...extra,
-  } as unknown as OPluginApi;
+  } as unknown as AurotronePluginApi;
   return {
     api,
     host,
@@ -180,7 +180,7 @@ export const sessionActions = (register: (action: any) => unknown = () => {}) =>
 export type TestAudience = { kind: string; agentId?: string; [key: string]: unknown };
 
 export const toolContext = (
-  api: OPluginApi,
+  api: AurotronePluginApi,
   agentId = "main",
   audience: TestAudience = { kind: "owner-private", agentId },
 ): any => ({
@@ -206,7 +206,7 @@ export function withUserMessage(context: ReturnType<typeof toolContext>, message
 }
 
 export const operatorContext = (
-  api: OPluginApi,
+  api: AurotronePluginApi,
   scopes = ["operator.write"],
   assertCurrent = () => {},
 ): any => ({

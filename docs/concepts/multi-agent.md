@@ -20,12 +20,12 @@ Each agent has its own:
 
 - **Workspace**: files, `AGENTS.md`/`SOUL.md`/`USER.md`, local notes, persona rules.
 - **State directory** (`agentDir`): auth profiles, model registry, per-agent config.
-- **Session store**: chat history and routing state in `<agentDir>/o-agent.sqlite`.
+- **Session store**: chat history and routing state in `<agentDir>/aurotrone-agent.sqlite`.
 
-Auth profiles are per-agent, read from `<agentDir>/o-agent.sqlite`. With the default layout, that resolves to:
+Auth profiles are per-agent, read from `<agentDir>/aurotrone-agent.sqlite`. With the default layout, that resolves to:
 
 ```text
-~/.aurotrone/agents/<agentId>/agent/o-agent.sqlite
+~/.aurotrone/agents/<agentId>/agent/aurotrone-agent.sqlite
 ```
 
 <Note>
@@ -56,7 +56,7 @@ when personas must not share compiled wiki knowledge.
 | Default agent's workspace        | `<stateDir>/workspace` (`~/.aurotrone-<profile>/workspace` for a named profile)         | `agents.entries.*.workspace`, then `agents.defaults.workspace`, or `AUROTRONE_WORKSPACE_DIR` |
 | Other agents' workspace          | `<stateDir>/workspace-<agentId>` (or `<agents.defaults.workspace>/<agentId>` when set) | `agents.entries.*.workspace`                                                                |
 | Agent dir                        | `~/.aurotrone/agents/<agentId>/agent`                                                   | `agents.entries.*.agentDir`                                                                 |
-| Sessions and transcripts         | `<agentDir>/o-agent.sqlite`                                                     | `agents.entries.*.agentDir`                                                                 |
+| Sessions and transcripts         | `<agentDir>/aurotrone-agent.sqlite`                                                     | `agents.entries.*.agentDir`                                                                 |
 | Legacy/archive session artifacts | `~/.aurotrone/agents/<agentId>/sessions`                                                | —                                                                                           |
 
 ### Single-agent mode (default)
@@ -129,7 +129,7 @@ operating programs live in `AGENTS.md`, so they also apply in spawned sessions
 that do not load `SOUL.md` or `IDENTITY.md`.
 
 The bundled roles are [Template sources](/cli/templates), sharing the portable
-`AUROTRONE.md` format for identity, the `SOUL.md` body, and declared workspace
+`AURO.md` format for identity, the `SOUL.md` body, and declared workspace
 files. `agents add --role <role>` loads one of these sources. With the
 Templates surface enabled, the equivalent source path from a source
 checkout is `aurotrone templates add docs/reference/templates/roles/<role>`; follow

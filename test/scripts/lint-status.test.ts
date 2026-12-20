@@ -85,7 +85,7 @@ async function prepareScripts() {
 }
 
 async function createLintFixture(mode: Mode, phase: string, timeout: boolean) {
-  const root = fs.realpathSync(fixture.createTempDir("o-lint-status-"));
+  const root = fs.realpathSync(fixture.createTempDir("aurotrone-lint-status-"));
   fs.cpSync(await (preparedScripts ??= prepareScripts()), root, { recursive: true });
   const write = (relative: string, content: string | Uint8Array) =>
     writeAt(root, relative, content);

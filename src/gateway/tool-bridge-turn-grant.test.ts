@@ -5,10 +5,10 @@ import { toToolDefinitions } from "../agents/agent-tool-definition-adapter.js";
 import { withGatewayToolCallerIdentity } from "../agents/tools/gateway-caller-context.js";
 import { callInProcessGatewayTool } from "../agents/tools/in-process-gateway.js";
 import { setRuntimeConfigSnapshot } from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withPluginRuntimeGatewayRequestScope } from "../plugins/runtime/gateway-request-scope.js";
 import { ensureGatewayOwnerProfile } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   createCoreGatewayMethodDescriptors,
   createGatewayMethodRegistry,
@@ -40,11 +40,11 @@ const CELLS = (Object.keys(ROLE_SCOPES) as Principal[]).flatMap((principal) =>
 
 describe("agent tools reach the Gateway with the turn grant", () => {
   it.each(CELLS)("%s x %s x %s %s %j", async (principal, entry, toolName, method, params) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const handler = vi.fn(({ respond }: GatewayRequestHandlerOptions) =>
         respond(true, { reached: true }),
       );
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         session: { store: state.path("sessions.json") },
         agents: { defaults: { workspace: state.workspaceDir }, entries: { main: {} } },
         gateway: {

@@ -1,16 +1,16 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { withOTestState } from "o/plugin-sdk/test-state";
+import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { expect, it, vi } from "vitest";
-import type { OPluginServiceContext } from "../runtime-api.js";
+import type { AurotronePluginServiceContext } from "../runtime-api.js";
 import { createEmptyAcpxKeyedStore } from "./empty-keyed-store.test-support.js";
 import { fixtureSession, ownerAgentScript } from "./runtime-process.test-support.js";
 import type { CompleteAcpRuntime } from "./runtime-proxy.js";
 import { createAcpxRuntimeService } from "./service.js";
 
 it("probes without a default workspace and launches sessions in their requested cwd", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     {
       label: "acpx-service-cwd",
       env: {
@@ -35,7 +35,7 @@ await fs.appendFile(${JSON.stringify(launches)}, JSON.stringify(process.cwd()) +
 await import(${JSON.stringify(pathToFileURL(ownerAgentScript).href)});
 `,
       );
-      const ctx: OPluginServiceContext = {
+      const ctx: AurotronePluginServiceContext = {
         stateDir: state.stateDir,
         workspaceDir: defaultWorkspace,
         config: { agents: { entries: { main: { workspace } } } },
@@ -83,7 +83,7 @@ await import(${JSON.stringify(pathToFileURL(ownerAgentScript).href)});
 });
 
 it("resolves npx launches without reading the workspace npm config", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     {
       label: "acpx-service-npm-prefix",
       env: {
@@ -128,7 +128,7 @@ await import(${JSON.stringify(pathToFileURL(ownerAgentScript).href)});
       );
       // A user-level npmrc still applies; only the workspace config is skipped.
       process.env.npm_config_userconfig = userConfig;
-      const ctx: OPluginServiceContext = {
+      const ctx: AurotronePluginServiceContext = {
         stateDir: state.stateDir,
         workspaceDir: workspace,
         config: {},

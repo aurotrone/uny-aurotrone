@@ -3,25 +3,25 @@ import path from "node:path";
 import {
   createPluginStateKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
-import * as migrationSdk from "o/plugin-sdk/runtime-doctor-migrations";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import * as migrationSdk from "aurotrone/plugin-sdk/runtime-doctor-migrations";
 import type {
   OpenKeyedStoreOptions,
   PluginDoctorStateMigration,
-} from "o/plugin-sdk/runtime-doctor-migrations";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import { stateMigrations } from "../doctor-contract-api.js";
 import { authFiles } from "./auth-files.test-support.js";
 
-vi.mock("o/plugin-sdk/security-runtime", () => {
+vi.mock("aurotrone/plugin-sdk/security-runtime", () => {
   throw new Error("Doctor migration detection must not load the broad security runtime");
 });
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     resetPluginStateStoreForTests();
     cleanup();
   }),
@@ -29,7 +29,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
 const migration = stateMigrations[0]!;
 
 function fixture(seed = true) {
-  const stateDir = tempDirs.make("o-wa-auth-migration-");
+  const stateDir = tempDirs.make("aurotrone-wa-auth-migration-");
   const oauthDir = path.join(stateDir, "credentials");
   fs.mkdirSync(oauthDir);
   const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir, AUROTRONE_OAUTH_DIR: oauthDir };

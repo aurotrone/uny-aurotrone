@@ -14,7 +14,7 @@ import type {
   AgentDefaultsConfig,
 } from "../config/types.agent-defaults.js";
 import type { AgentConfig } from "../config/types.agents.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import {
   classifySessionKeyShape,
   LEGACY_IMPLICIT_AGENT_ID,
@@ -49,7 +49,7 @@ export {
 } from "./agent-roster.js";
 
 type AgentEntry = AgentConfig;
-type AgentEntriesConfig = NonNullable<NonNullable<OConfig["agents"]>["entries"]>;
+type AgentEntriesConfig = NonNullable<NonNullable<AurotroneConfig["agents"]>["entries"]>;
 type MutableAgentEntry = AgentEntry | AgentEntriesConfig[string];
 export type AgentSelectionContext = {
   surface: string;
@@ -128,7 +128,7 @@ export function resolveAgentModelConfigForRuntime(
 }
 
 export function resolveAgentNativeModelPrimary(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string,
 ): string | undefined {
   return resolvePrimaryStringValue(
@@ -137,7 +137,7 @@ export function resolveAgentNativeModelPrimary(
 }
 
 export function resolveNativeModelPrimary(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string,
 ): string | undefined {
   return (
@@ -159,7 +159,7 @@ export function toAgentEntriesRecord(entries: readonly AgentEntry[]): AgentEntri
   );
 }
 
-export function resolveConfiguredAgentId(cfg: OConfig, agentId: string): string {
+export function resolveConfiguredAgentId(cfg: AurotroneConfig, agentId: string): string {
   if (!listAgentIds(cfg).includes(agentId)) {
     throw new Error(
       `Unknown agent id "${agentId}". Run ${formatCliCommand("aurotrone agents list")} to see configured agents.`,
@@ -168,7 +168,7 @@ export function resolveConfiguredAgentId(cfg: OConfig, agentId: string): string 
   return agentId;
 }
 
-export function resolveSoleAgentId(cfg: OConfig, context?: AgentSelectionContext): string {
+export function resolveSoleAgentId(cfg: AurotroneConfig, context?: AgentSelectionContext): string {
   const sole = tryResolveSoleAgentId(cfg);
   if (sole) {
     return sole;
@@ -180,7 +180,7 @@ export function resolveSoleAgentId(cfg: OConfig, context?: AgentSelectionContext
   throw new AgentSelectionRequiredError(agentIds, context);
 }
 
-export function tryResolveLegacyDataOwnerAgentId(cfg: OConfig): string | undefined {
+export function tryResolveLegacyDataOwnerAgentId(cfg: AurotroneConfig): string | undefined {
   const facts = readAgentRosterFacts(cfg);
   if (facts?.legacyDataOwnerAgentId) {
     return facts.legacyDataOwnerAgentId.value;
@@ -192,7 +192,7 @@ export function tryResolveLegacyDataOwnerAgentId(cfg: OConfig): string | undefin
   return value;
 }
 
-export function tryResolveLegacyCompatibilityAgentId(cfg: OConfig): string | undefined {
+export function tryResolveLegacyCompatibilityAgentId(cfg: AurotroneConfig): string | undefined {
   const facts = readAgentRosterFacts(cfg);
   if (facts?.compatibilityAgentId) {
     return facts.compatibilityAgentId.value;
@@ -212,7 +212,7 @@ export function tryResolveLegacyCompatibilityAgentId(cfg: OConfig): string | und
 }
 
 export function tryResolveAmbientOwnerAgentId(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   requestedAgentId?: string,
 ): string | undefined {
   const explicitAgentId =
@@ -224,7 +224,7 @@ export function tryResolveAmbientOwnerAgentId(
 }
 
 export function resolveAmbientOwnerAgentId(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   requestedAgentId?: string,
   context?: AgentSelectionContext,
 ): string {
@@ -232,7 +232,7 @@ export function resolveAmbientOwnerAgentId(
 }
 
 export function tryResolveAgentOperationAgentId(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   requestedAgentId?: string,
 ): string | undefined {
   if (requestedAgentId !== undefined) {
@@ -242,7 +242,7 @@ export function tryResolveAgentOperationAgentId(
 }
 
 export function resolveAgentOperationAgentId(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   requestedAgentId?: string,
   context?: AgentSelectionContext,
 ): string {
@@ -255,7 +255,7 @@ export function resolveAgentOperationAgentId(
  * accepts raw shipped markers only for input compatibility.
  */
 export function resolveDefaultAgentId(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   context?: AgentSelectionContext,
 ): string {
   return tryResolveRawLegacyDefaultAgentId(cfg) ?? resolveSoleAgentId(cfg, context);
@@ -263,7 +263,7 @@ export function resolveDefaultAgentId(
 
 type SessionAgentResolutionParams = {
   sessionKey?: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentId?: string | undefined;
   fallbackAgentId?: string;
 };
@@ -350,7 +350,7 @@ export function resolveSessionAgentIdStrict(params: SessionAgentResolutionParams
 
 export const resolveSessionAgentId = resolveSessionAgentIdStrict;
 
-export function resolveAgentEntry(cfg: OConfig, agentId: string): AgentEntry | undefined {
+export function resolveAgentEntry(cfg: AurotroneConfig, agentId: string): AgentEntry | undefined {
   const id = normalizeAgentId(agentId);
   const facts = readAgentRosterFacts(cfg);
   if (facts) {
@@ -381,7 +381,7 @@ export function resolveAgentEntry(cfg: OConfig, agentId: string): AgentEntry | u
 }
 
 function buildAgentEntryIndex(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): Map<string, { clone: boolean; entry: AgentEntry }> {
   const index = new Map<string, { clone: boolean; entry: AgentEntry }>();
   for (const { entry, source } of listAgentEntriesWithSource(cfg)) {
@@ -394,7 +394,7 @@ function buildAgentEntryIndex(
 }
 
 export function resolveMutableAgentEntry(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string,
 ): MutableAgentEntry | undefined {
   const id = normalizeAgentId(agentId);
@@ -411,7 +411,7 @@ export function resolveMutableAgentEntry(
 }
 
 export function readAgentConfigEntry(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string,
 ): Readonly<AgentEntry> | undefined {
   const id = normalizeAgentId(agentId);
@@ -425,7 +425,7 @@ export function readAgentConfigEntry(
 }
 
 export function resolveAgentConfig(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string,
 ): ResolvedAgentConfig | undefined {
   const entry = readAgentConfigEntry(cfg, agentId);
@@ -479,12 +479,12 @@ export function resolveAgentConfig(
   };
 }
 
-export function resolveAgentVerboseDefault(cfg: OConfig, agentId: string) {
+export function resolveAgentVerboseDefault(cfg: AurotroneConfig, agentId: string) {
   return resolveAgentConfig(cfg, agentId)?.verboseDefault ?? cfg.agents?.defaults?.verboseDefault;
 }
 
 export function resolveAgentContextLimits(
-  cfg: OConfig | undefined,
+  cfg: AurotroneConfig | undefined,
   agentId?: string | null,
 ): AgentContextLimitsConfig | undefined {
   const defaults = cfg?.agents?.defaults?.contextLimits;
@@ -495,7 +495,7 @@ export function resolveAgentContextLimits(
 }
 
 export function resolveAgentWorkspaceDir(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string,
   env: NodeJS.ProcessEnv = process.env,
 ) {
@@ -519,7 +519,7 @@ export function resolveAgentWorkspaceDir(
   return stripNullBytes(path.join(stateDir, `workspace-${id}`));
 }
 
-export function resolveAgentRunCwd(cfg: OConfig, agentId: string): string | undefined {
+export function resolveAgentRunCwd(cfg: AurotroneConfig, agentId: string): string | undefined {
   const cwd =
     normalizeOptionalString(resolveAgentEntry(cfg, agentId)?.cwd) ??
     normalizeOptionalString(cfg.agents?.defaults?.cwd);
@@ -529,7 +529,7 @@ export function resolveAgentRunCwd(cfg: OConfig, agentId: string): string | unde
 export type AgentWorkspaceProvisioning = "standard" | "runtime-managed-implicit";
 
 export function resolveAgentWorkspaceProvisioning(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string,
   invocation?: {
     cwd?: string;
@@ -561,13 +561,13 @@ export function resolveAgentWorkspaceProvisioning(
   return "runtime-managed-implicit";
 }
 
-export function isImplicitAcpWorkspaceCandidate(cfg: OConfig, agentId: string): boolean {
+export function isImplicitAcpWorkspaceCandidate(cfg: AurotroneConfig, agentId: string): boolean {
   const entry = readAgentConfigEntry(cfg, normalizeAgentId(agentId));
   return entry?.runtime?.type === "acp" && !entry.workspace?.trim();
 }
 
 export function tryResolveConfiguredAgentWorkspaceDir(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: NodeJS.ProcessEnv = process.env,
 ): string | undefined {
   const inheritedWorkspaceAgentId = tryResolveLegacyDataOwnerAgentId(cfg);
@@ -581,7 +581,7 @@ export function tryResolveConfiguredAgentWorkspaceDir(
 type AgentDirResolutionEnv = { env?: NodeJS.ProcessEnv; homedir?: () => string; stateDir?: string };
 
 export function resolveEffectiveAgentDir(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string,
   deps?: AgentDirResolutionEnv,
 ): string {
@@ -594,7 +594,7 @@ export function resolveEffectiveAgentDir(
 }
 
 export function resolveAgentDir(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string,
   env: NodeJS.ProcessEnv = process.env,
 ): string {
@@ -604,7 +604,7 @@ export function resolveAgentDir(
 }
 
 export function resolveDefaultAgentDir(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: NodeJS.ProcessEnv = process.env,
 ): string {
   return resolveAgentDir(cfg, resolveAmbientOwnerAgentId(cfg), env);

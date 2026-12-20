@@ -7,7 +7,7 @@ import type { EngineConnection } from "../../infra/sql-connection.js";
 import { runSqliteReadSnapshotSync } from "../../infra/sqlite-transaction.js";
 import { stagedInputPathDirectory } from "../../media/staged-inputs.js";
 import { shellEscape } from "../../shared/shell-quote.js";
-import type { DB } from "../../state/o-state-db.generated.js";
+import type { DB } from "../../state/aurotrone-state-db.generated.js";
 import {
   decodeLocalWorkspaceSourcePathSet,
   decodeLocalWorkspaceTree,

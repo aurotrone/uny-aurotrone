@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import Aurotrone
 
-struct OLoggingTests {
+struct AurotroneLoggingTests {
     @MainActor
     @Test func `existing loggers follow changes to the app verbosity preference`() async {
         await TestIsolation.withUserDefaultsValues([

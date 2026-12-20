@@ -32,7 +32,7 @@ process.stdout.write(\`cli transcript:\${path.basename(mediaPath)}\\n\`);
 
 describe("QA media audio selection product proof", () => {
   it("falls through from a failed provider to an actual temporary CLI executable", async () => {
-    const dir = tempDirs.make("o-qa-media-audio-fallback-");
+    const dir = tempDirs.make("aurotrone-qa-media-audio-fallback-");
     const audioPath = path.join(dir, "fallback.wav");
     await fs.writeFile(audioPath, Buffer.alloc(MIN_AUDIO_FILE_BYTES + 1, 0x11));
     const executable = await writePortableTranscriber(dir);

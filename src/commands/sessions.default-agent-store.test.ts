@@ -222,7 +222,7 @@ describe("sessionsCommand default store agent selection", () => {
   });
 
   it.each([
-    ["legacy JSON locator", "sessions.json", "o-agent.main.sqlite"],
+    ["legacy JSON locator", "sessions.json", "aurotrone-agent.main.sqlite"],
     ["suffixless locator", "offline-store", "offline-store.main.sqlite"],
   ])("lists the existing SQLite target of a %s", async (_name, locator, target) => {
     const dir = tempDirs.make("session-target-");

@@ -1,9 +1,9 @@
 import type * as Lark from "@larksuiteoapi/node-sdk";
-import { optionalPositiveIntegerSchema } from "o/plugin-sdk/channel-actions";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { readPositiveIntegerParam } from "o/plugin-sdk/param-readers";
+import { optionalPositiveIntegerSchema } from "aurotrone/plugin-sdk/channel-actions";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { readPositiveIntegerParam } from "aurotrone/plugin-sdk/param-readers";
 import { Type, type Static, type TSchema } from "typebox";
-import type { OPluginApi } from "../runtime-api.js";
+import type { AurotronePluginApi } from "../runtime-api.js";
 import { registerFeishuTool } from "./tool-registration.js";
 import { feishuExternalToolResult as json } from "./tool-result.js";
 
@@ -375,7 +375,7 @@ const UpdateRecordSchema = Type.Object({
   fields: CreateRecordSchema.properties.fields,
 });
 
-export function registerFeishuBitableTools(api: OPluginApi) {
+export function registerFeishuBitableTools(api: AurotronePluginApi) {
   const registerBitableTool = <TSchemaType extends TSchema>(tool: {
     name: string;
     label: string;

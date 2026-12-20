@@ -635,11 +635,11 @@ try {
   }
   memory.subagentRuns.clear();
   if (fixture) {
-    const { closeOAgentDatabasesAsync } =
-      await import("../../src/state/o-agent-db.js");
-    const { closeOStateDatabaseAsync } =
-      await import("../../src/state/o-state-db.js");
-    await closeOAgentDatabasesAsync();
-    await closeOStateDatabaseAsync();
+    const { closeAurotroneAgentDatabasesAsync } =
+      await import("../../src/state/aurotrone-agent-db.js");
+    const { closeAurotroneStateDatabaseAsync } =
+      await import("../../src/state/aurotrone-state-db.js");
+    await closeAurotroneAgentDatabasesAsync();
+    await closeAurotroneStateDatabaseAsync();
   }
 }

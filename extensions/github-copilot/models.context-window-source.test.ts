@@ -3,8 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 import { fetchCopilotModelCatalog } from "./models.js";
 
 const fixture = vi.hoisted(() => ({ limits: {} as Record<string, unknown> }));
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
   ssrfPolicyFromHttpBaseUrlAllowedOrigin: () => ({}),
   fetchWithSsrFGuard: async () => ({
     response: Response.json({

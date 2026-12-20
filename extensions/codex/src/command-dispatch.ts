@@ -1,5 +1,5 @@
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import type { PluginCommandContext, PluginCommandResult } from "o/plugin-sdk/plugin-entry";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import type { PluginCommandContext, PluginCommandResult } from "aurotrone/plugin-sdk/plugin-entry";
 import { describeControlFailure } from "./app-server/capabilities.js";
 import { formatCodexDisplayText } from "./command-formatters.js";
 import type { CodexCommandOptions } from "./commands.js";

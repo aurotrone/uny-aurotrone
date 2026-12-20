@@ -1,11 +1,11 @@
 import Foundation
-import OChatUI
-import OKit
+import AurotroneChatUI
+import AurotroneKit
 import Testing
 @testable import Aurotrone
 
 struct ChatInfoMachineTests {
-    private func session(state: String, runner: String?, recovery: String? = nil) throws -> OChatSessionEntry {
+    private func session(state: String, runner: String?, recovery: String? = nil) throws -> AurotroneChatSessionEntry {
         let runner = runner.map { ",\"runner\":\($0)" } ?? ""
         let recovery = recovery.map { ",\"recoveryAction\":\"\($0)\"" } ?? ""
         let json = """
@@ -13,7 +13,7 @@ struct ChatInfoMachineTests {
          "placement":{"state":"\(state)","generation":3,"createdAtMs":1,"updatedAtMs":1,
           "stateChangedAtMs":1\(runner)\(recovery)}}
         """
-        return try JSONDecoder().decode(OChatSessionEntry.self, from: Data(json.utf8))
+        return try JSONDecoder().decode(AurotroneChatSessionEntry.self, from: Data(json.utf8))
     }
 
     @Test func `a session on a device offers its machine`() throws {

@@ -1,7 +1,7 @@
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
 import { terminalText } from "../../../packages/terminal-core/src/safe-text.js";
 import { resolveGatewayPort } from "../../config/config.js";
-import type { OConfig } from "../../config/types.js";
+import type { AurotroneConfig } from "../../config/types.js";
 import type { GatewayServiceRuntime } from "../../daemon/service-runtime.js";
 import type { GatewayServiceLoadState } from "../../daemon/service-types.js";
 import { projectGatewayUrlForDiagnostics } from "../../gateway/connection-details.js";
@@ -54,7 +54,7 @@ type StatusManagedService = {
   label: string;
   installed: boolean | null;
   loadState?: GatewayServiceLoadState;
-  managedByO?: boolean;
+  managedByAurotrone?: boolean;
   loadedText: string;
   runtimeShort?: string | null;
   installationDrift?: string;
@@ -108,7 +108,7 @@ function formatStatusServiceValue(params: StatusManagedService): string {
   if (params.installed === false && !inspectionFailed && !params.runtime?.systemd?.startRefusal) {
     return `${params.label} not installed`;
   }
-  const installedPrefix = params.managedByO ? "installed · " : "";
+  const installedPrefix = params.managedByAurotrone ? "installed · " : "";
   const loadedText = inspectionDetail
     ? `${params.loadedText} (inspection failed: ${redactSensitiveText(inspectionDetail, { mode: "tools" })})`
     : params.loadedText;
@@ -127,7 +127,7 @@ function formatStatusServiceValue(params: StatusManagedService): string {
 
 export function buildStatusOverviewSurfaceRows(params: {
   differentGatewayFolders?: { cli: string; gateway: string };
-  cfg: Pick<OConfig, "update" | "gateway" | "telemetry" | "database">;
+  cfg: Pick<AurotroneConfig, "update" | "gateway" | "telemetry" | "database">;
   update: UpdateCheckResult;
   tailscaleMode: string;
   tailscaleDns?: string | null;

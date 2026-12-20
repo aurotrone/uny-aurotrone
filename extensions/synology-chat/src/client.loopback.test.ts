@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
 import * as http from "node:http";
-import type { ChannelPlugin } from "o/plugin-sdk/channel-core";
+import type { ChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { listenOnLoopback } from "../../test-support/hanging-loopback-server.js";
 import { synologyChatPlugin as plugin } from "./channel.js";
@@ -9,7 +9,7 @@ import { resolveLegacyWebhookNameToChatUserId, sendMessage } from "./client.js";
 
 const { hostedCapabilityUrl, hostedCapabilityCleanup } = vi.hoisted(() => ({
   hostedCapabilityUrl:
-    "https://gateway.example.com/webhook/synology?__o_synology_media_token_aaaaaaaaaaaaaaaaaaaaaaaa=secret",
+    "https://gateway.example.com/webhook/synology?__aurotrone_synology_media_token_aaaaaaaaaaaaaaaaaaaaaaaa=secret",
   hostedCapabilityCleanup: vi.fn(async () => undefined),
 }));
 vi.mock("./outbound-media.js", () => ({
@@ -20,8 +20,8 @@ vi.mock("./outbound-media.js", () => ({
   resolveSynologyHostedMediaRoute: vi.fn(),
 }));
 
-vi.mock("o/plugin-sdk/runtime-env", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/runtime-env")>()),
+vi.mock("aurotrone/plugin-sdk/runtime-env", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-env")>()),
   sleep: async () => undefined,
 }));
 

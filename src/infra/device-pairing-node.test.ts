@@ -1,11 +1,11 @@
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
 import { createEnteredGate } from "../agents/entered-gate.test-support.js";
 import type { NodeHostStats } from "../shared/node-host-stats.js";
-import { closeOStateDatabaseByPathAsync } from "../state/o-state-db-cache.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db-cache.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { createSuiteTempRootTracker } from "../test-helpers/temp-dir.js";
 import { approveDevicePairing } from "./device-pairing-approval.js";
 import { withDevicePairingLock } from "./device-pairing-lock.js";
@@ -41,7 +41,7 @@ import {
   NODE_TERMINAL_UPLOAD_COMMAND,
 } from "./node-commands.js";
 
-const tempDirs = createSuiteTempRootTracker({ prefix: "o-node-pairing-" });
+const tempDirs = createSuiteTempRootTracker({ prefix: "aurotrone-node-pairing-" });
 const databasePaths = new Set<string>();
 const hostStats: NodeHostStats = {
   cpuCount: 4,
@@ -54,7 +54,7 @@ const hostStats: NodeHostStats = {
 async function withNodePairingDir<T>(run: (baseDir: string) => Promise<T>): Promise<T> {
   const baseDir = await tempDirs.make("case");
   databasePaths.add(
-    resolveOStateSqlitePath({ ...process.env, AUROTRONE_STATE_DIR: baseDir }),
+    resolveAurotroneStateSqlitePath({ ...process.env, AUROTRONE_STATE_DIR: baseDir }),
   );
   return await run(baseDir);
 }
@@ -125,7 +125,7 @@ describe("node surface approvals", () => {
 
   afterAll(async () => {
     for (const databasePath of databasePaths) {
-      await closeOStateDatabaseByPathAsync(databasePath);
+      await closeAurotroneStateDatabaseByPathAsync(databasePath);
     }
     await tempDirs.cleanup();
   });
@@ -501,7 +501,7 @@ describe("node surface approvals", () => {
   test("persists exact session-host consent across read-only and reopened readers", async () => {
     await withNodePairingDir(async (baseDir) => {
       const generation = await setupPairedNode(baseDir);
-      const database = openOStateDatabase({
+      const database = openAurotroneStateDatabase({
         env: { ...process.env, AUROTRONE_STATE_DIR: baseDir },
       });
       const initialVersion = database.db.prepare("PRAGMA user_version").get();
@@ -522,10 +522,10 @@ describe("node surface approvals", () => {
         )?.nodeSurface?.sessionHost,
       ).toBe(true);
 
-      expect(await closeOStateDatabaseByPathAsync(database.path)).toBe(true);
+      expect(await closeAurotroneStateDatabaseByPathAsync(database.path)).toBe(true);
       expect((await findPairedNode("node-1", baseDir))?.sessionHost).toBe(true);
       expect(
-        openOStateDatabase({ env: { ...process.env, AUROTRONE_STATE_DIR: baseDir } })
+        openAurotroneStateDatabase({ env: { ...process.env, AUROTRONE_STATE_DIR: baseDir } })
           .db.prepare("PRAGMA user_version")
           .get(),
       ).toEqual(initialVersion);
@@ -705,7 +705,7 @@ describe("node surface approvals", () => {
   test("persists received host stats across connections and reopened readers", async () => {
     await withNodePairingDir(async (baseDir) => {
       const generation = await setupPairedNode(baseDir);
-      const database = openOStateDatabase({
+      const database = openAurotroneStateDatabase({
         env: { ...process.env, AUROTRONE_STATE_DIR: baseDir },
       });
       await expect(
@@ -716,7 +716,7 @@ describe("node surface approvals", () => {
           baseDir,
         }),
       ).resolves.toBe(true);
-      expect(await closeOStateDatabaseByPathAsync(database.path)).toBe(true);
+      expect(await closeAurotroneStateDatabaseByPathAsync(database.path)).toBe(true);
       expect((await getPairedDevice("node-1", baseDir))?.nodeSurface?.lastHostStats).toEqual(
         hostStats,
       );
@@ -771,7 +771,7 @@ describe("node surface approvals", () => {
       await withNodePairingDir(async (baseDir) => {
         const previousGeneration = await setupPairedNode(baseDir);
         await recordPairedNodeConnection("node-1", 1_000, baseDir, previousGeneration);
-        const database = openOStateDatabase({
+        const database = openAurotroneStateDatabase({
           env: { ...process.env, AUROTRONE_STATE_DIR: baseDir },
         });
         if (retirement === "approval") {
@@ -781,7 +781,7 @@ describe("node surface approvals", () => {
             revokeDeviceToken({ deviceId: "node-1", role: "node", baseDir }),
           ).resolves.toMatchObject({ ok: true });
         }
-        expect(await closeOStateDatabaseByPathAsync(database.path)).toBe(true);
+        expect(await closeAurotroneStateDatabaseByPathAsync(database.path)).toBe(true);
         const reopened = await getPairedDevice("node-1", baseDir);
         expect(resolveNodePairingGeneration(reopened)?.key).not.toBe(previousGeneration.key);
         if (retirement === "approval") {

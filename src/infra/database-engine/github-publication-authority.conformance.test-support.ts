@@ -4,14 +4,14 @@ import { Client } from "pg";
 import { expect, onTestFinished } from "vitest";
 import { awaitGateBeforeSettlement, withinTest } from "../../../test/helpers/promise.js";
 import { getRuntimeConfig, setRuntimeConfigSnapshot } from "../../config/config.js";
-import type { OConfig } from "../../config/types.js";
+import type { AurotroneConfig } from "../../config/types.js";
 import { insertRepositoryGitHubPublicationAsync } from "../../gateway/github-publication-request-async.js";
 import { admitGitHubPublicationRequester } from "../../gateway/github-publication-requester.js";
 import { publishOperatorRoleConfigChange } from "../../gateway/operator-role-policy.js";
 import { SESSION_READ_SCOPE, SESSION_WRITE_SCOPE } from "../../gateway/operator-scopes.js";
 import { createOperatorWsClient } from "../../gateway/server/ws-connection/authenticated-request-dispatch.test-support.js";
 import { prepareGatewayConnectOperatorAccess } from "../../gateway/server/ws-connection/connect-operator-access.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { ensureCanonicalUserProfileForEmail } from "../../state/user-profile-writes.js";
 import { openNodeSqliteDatabase } from "../node-sqlite.js";
@@ -31,7 +31,7 @@ export async function preparePublicationAuthority(
   onTestFinished((await prepareUserProfileCatalog()).release);
   const scopes = [SESSION_READ_SCOPE, SESSION_WRITE_SCOPE];
   const config = getRuntimeConfig();
-  const authorizedConfig: OConfig = {
+  const authorizedConfig: AurotroneConfig = {
     ...config,
     gateway: {
       ...config.gateway,
@@ -44,7 +44,7 @@ export async function preparePublicationAuthority(
     },
   };
   const contexts = new Set<object>();
-  const publish = (committed: OConfig) => {
+  const publish = (committed: AurotroneConfig) => {
     setRuntimeConfigSnapshot(committed);
     for (const context of contexts) {
       publishOperatorRoleConfigChange(context);
@@ -110,7 +110,7 @@ export async function denyWhileSourceReserved(
   authority: Awaited<ReturnType<typeof preparePublicationAuthority>>,
   retry: PublicationRetryProbe,
 ) {
-  const sourcePath = resolveOAgentSqlitePath({ agentId: row.agent_id });
+  const sourcePath = resolveAurotroneAgentSqlitePath({ agentId: row.agent_id });
   const facts = getPostgresPhysicalFactsForPath(sourcePath);
   const postgres = facts ? new Client({ connectionString: mixedAgentConnection }) : undefined;
   const sqlite = facts ? undefined : openNodeSqliteDatabase(sourcePath);
@@ -176,7 +176,7 @@ export async function withPublicationRetryProbe<T>(
   signal: AbortSignal,
   run: (retry: PublicationRetryProbe) => Promise<T>,
 ): Promise<T> {
-  const key = "o.test.publicationSourceRetry";
+  const key = "aurotrone.test.publicationSourceRetry";
   const previous = getEnvironmentData(key);
   const barrier = new Int32Array(new SharedArrayBuffer(3 * Int32Array.BYTES_PER_ELEMENT));
   setEnvironmentData(key, barrier.buffer);

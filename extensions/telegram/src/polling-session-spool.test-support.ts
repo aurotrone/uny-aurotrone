@@ -2,12 +2,12 @@ import type { Update } from "grammy/types";
 import {
   executeSqliteQuerySync,
   getNodeSqliteKysely,
-  openOStateDatabase,
-  type OStateKyselyDatabaseForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
+  openAurotroneStateDatabase,
+  type AurotroneStateKyselyDatabaseForTests,
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
 
 type TelegramPollingTestDatabase = Pick<
-  OStateKyselyDatabaseForTests,
+  AurotroneStateKyselyDatabaseForTests,
   "channel_ingress_events"
 >;
 export type TestTelegramUpdate = Update & {
@@ -67,7 +67,7 @@ export function forumUpdate(updateId: number, text: string) {
 }
 
 export function openTelegramSpoolTestKysely(stateDir: string) {
-  const database = openOStateDatabase({
+  const database = openAurotroneStateDatabase({
     env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
   });
   return {

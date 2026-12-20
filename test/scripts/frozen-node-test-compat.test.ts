@@ -40,7 +40,7 @@ const staleRoutingTest = `  it("wakes main watchers but only queues notices for 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function createFixture({ repeatedDrains = 3 }: { repeatedDrains?: number } = {}) {
-  const root = tempDirs.make("o-frozen-node-test-compat-");
+  const root = tempDirs.make("aurotrone-frozen-node-test-compat-");
   const testFile = join(root, "src/sessions/session-state-events.test.ts");
   mkdirSync(join(root, "src/sessions"), { recursive: true });
   execFileSync("git", ["init", "-q", root]);

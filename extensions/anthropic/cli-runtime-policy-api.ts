@@ -1,4 +1,4 @@
-import type { CliBackendPlugin } from "o/plugin-sdk/cli-backend";
+import type { CliBackendPlugin } from "aurotrone/plugin-sdk/cli-backend";
 
 export const CLAUDE_MANAGED_INPUT_ENV = {
   CLAUDE_CODE_DISABLE_FILE_MENTIONS: "1",

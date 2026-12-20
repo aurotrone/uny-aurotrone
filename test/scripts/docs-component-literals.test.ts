@@ -13,7 +13,7 @@ describe("docs component literal attributes", () => {
       "First recall returns `status=timeout`",
       "first-recall-returns-status-timeout",
     ],
-    ["Step", "stepOpen", "Run `aurotrone status`", "run-%60o-status%60"],
+    ["Step", "stepOpen", "Run `aurotrone status`", "run-%60aurotrone-status%60"],
     ["Tab", "tabOpen", "Use `default`", "use-%60default%60"],
     ["Tooltip", "tooltipOpen", "The `config` value", undefined],
   ])("preserves inline code in %s attributes before publishing", (name, kind, title, id) => {
@@ -65,7 +65,7 @@ describe("docs component literal attributes", () => {
     expect(document.tokens.find((token) => token.type === "fence")?.content).toBe(
       '<Accordion title="Do not render `this`" id="example">\nAUROTRONEVERBATIM0END $&\n{/* retain this comment */}\n</Accordion>\n',
     );
-    expect(document.ids).toEqual(["keep-overbatim0end-and-and-status-timeout"]);
+    expect(document.ids).toEqual(["keep-aurotroneverbatim0end-and-and-status-timeout"]);
     expect(
       document.tokens
         .flatMap((token) => token.children ?? [])

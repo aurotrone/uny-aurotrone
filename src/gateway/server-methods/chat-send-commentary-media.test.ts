@@ -50,7 +50,7 @@ import {
   drainGlobalSingletonLifecycleState,
   readGlobalSingleton,
 } from "../../shared/global-singleton.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { projectChatDisplayMessages } from "../chat-display-projection.js";
 import { cleanupManagedOutgoingMediaRecords } from "../managed-image-attachments.js";
 import { listManagedImageRecordEntries } from "../managed-image-record-store.js";
@@ -101,7 +101,7 @@ it.for([
 ] as const)("materializes authored progress media with %s semantics", async (scenario, test) => {
   const fixture = createFixtureLifetime();
   test.onTestFinished(() => fixture.cleanup());
-  const body = withOTestState({ label: "commentary-media" }, async (state) => {
+  const body = withAurotroneTestState({ label: "commentary-media" }, async (state) => {
     test.signal.throwIfAborted();
     const fetchedUrls: string[] = [];
     let requestCount = 0;
@@ -320,7 +320,7 @@ it.for([
       }
     });
     const listeners = readGlobalSingleton(
-      Symbol.for("o.internalSessionTranscriptListeners"),
+      Symbol.for("aurotrone.internalSessionTranscriptListeners"),
     );
     if (!(listeners instanceof Set)) {
       throw new Error("Transcript listener registry is unavailable");
@@ -329,7 +329,7 @@ it.for([
     let run: Promise<void> | undefined;
     let expectedContent: unknown;
     const expectMaterialized = () => {
-      expect(readMessage()).toHaveProperty("oDisplayContent");
+      expect(readMessage()).toHaveProperty("aurotroneDisplayContent");
       expect(readMessage()).toMatchObject({ content: expectedContent, stopReason: "toolUse" });
     };
     const rewrite = messageRewrite.rewritePreparedTranscriptMessageAtAnchor;
@@ -394,7 +394,7 @@ it.for([
           return;
         }
         if (gcDuringPreparation) {
-          expect(readMessage()).not.toHaveProperty("oDisplayContent");
+          expect(readMessage()).not.toHaveProperty("aurotroneDisplayContent");
           const preparedEntries = await readManaged();
           expect(preparedEntries).toHaveLength(1);
           await cleanupManagedOutgoingMediaRecords();
@@ -587,7 +587,7 @@ it.for([
         });
       }
       if (revoked || aborted || targetRewrite) {
-        expect(readMessage()).not.toHaveProperty("oDisplayContent");
+        expect(readMessage()).not.toHaveProperty("aurotroneDisplayContent");
         expect(await fs.readdir(state.statePath("media", "outgoing", "originals"))).toEqual([]);
         expect(await readManaged()).toEqual([]);
         if (targetRewrite) {

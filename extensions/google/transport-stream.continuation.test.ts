@@ -1,11 +1,11 @@
-import type { Model, ProviderCallStreamOptions } from "o/plugin-sdk/llm";
+import type { Model, ProviderCallStreamOptions } from "aurotrone/plugin-sdk/llm";
 import { afterEach, assert, describe, expect, it, vi } from "vitest";
 import { makeProviderModel } from "../../packages/ai/src/providers/provider-model.test-support.js";
 import { buildGoogleProvider } from "./provider-registration.js";
 import type { GoogleContinuationOptions } from "./transport-stream-types.js";
 
 const { guardedFetch } = vi.hoisted(() => ({ guardedFetch: vi.fn() }));
-vi.mock("o/plugin-sdk/provider-transport-runtime", async (importOriginal) => ({
+vi.mock("aurotrone/plugin-sdk/provider-transport-runtime", async (importOriginal) => ({
   ...(await importOriginal()),
   buildGuardedModelFetch: () => guardedFetch,
 }));

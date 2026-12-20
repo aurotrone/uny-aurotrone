@@ -23,7 +23,7 @@ let service: ManagedWorktreeService;
 beforeEach(async () => {
   vi.stubEnv("GIT_CONFIG_NOSYSTEM", "1");
   vi.stubEnv("GIT_ATTR_NOSYSTEM", "1");
-  root = tempDirs.make("o-btrfs-");
+  root = tempDirs.make("aurotrone-btrfs-");
   repo = await initializeRepository(root);
   env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") };
   backend = createCopyWorktreeBackend();

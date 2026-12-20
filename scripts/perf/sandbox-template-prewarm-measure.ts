@@ -13,7 +13,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { getHeapStatistics } from "node:v8";
 import type { ManagedWorktreeRecord } from "../../src/agents/worktrees/types.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import type { GatewaySchedulerClock } from "../../src/infra/gateway-scheduler.js";
 import {
   morningSessionMaintenance,
@@ -109,7 +109,7 @@ const frozenOwners = new Set([
   "template-cache.ts",
   "base-ref.ts",
 ]);
-const instrumentation = Symbol.for("o.perf.sandbox-template-prewarm");
+const instrumentation = Symbol.for("aurotrone.perf.sandbox-template-prewarm");
 let installs = 0;
 const resources = () => ({
   process: process.cpuUsage(),
@@ -225,20 +225,20 @@ const hooks = registerHooks({
         const declaration = `${visibility}${signature}`;
         assert(source.includes(declaration), `Instrumentation must bind ${fn}`);
         source = source.replace(declaration, `async function measured_${fn}(`);
-        source += `\n${visibility}async function ${fn}(...args: Parameters<typeof measured_${fn}>) { return await globalThis[Symbol.for("o.perf.sandbox-template-prewarm")]("${kind}", args[0].record?.sourceCommit ?? args[0].baseCommit, () => measured_${fn}(...args)); }\n`;
+        source += `\n${visibility}async function ${fn}(...args: Parameters<typeof measured_${fn}>) { return await globalThis[Symbol.for("aurotrone.perf.sandbox-template-prewarm")]("${kind}", args[0].record?.sourceCommit ?? args[0].baseCommit, () => measured_${fn}(...args)); }\n`;
       }
       if (handlers) {
         const inventory = "const items = gatewayPrewarmItems(params.getConfig);";
         assert(source.includes(inventory), "Handler inventory instrumentation must bind both arms");
         source = source.replace(
           inventory,
-          `${inventory}\nglobalThis[Symbol.for("o.perf.sandbox-template-prewarm")].handlerCount(items.length);`,
+          `${inventory}\nglobalThis[Symbol.for("aurotrone.perf.sandbox-template-prewarm")].handlerCount(items.length);`,
         );
         const load = "const load = () => item.load(() => stopped || isBusy());";
         assert(source.includes(load), "Handler prewarm instrumentation must bind both arms");
         source = source.replace(
           load,
-          `const load = () => globalThis[Symbol.for("o.perf.sandbox-template-prewarm")]("other-prewarm", undefined, () => item.load(() => stopped || isBusy()));`,
+          `const load = () => globalThis[Symbol.for("aurotrone.perf.sandbox-template-prewarm")]("other-prewarm", undefined, () => item.load(() => stopped || isBusy()));`,
         );
       }
       return { format: "module-typescript", shortCircuit: true, source };
@@ -247,7 +247,7 @@ const hooks = registerHooks({
   },
 });
 const { setRuntimeConfigSnapshot } = await import("../../src/config/runtime-snapshot.js");
-const config: OConfig = {
+const config: AurotroneConfig = {
   session: { maintenance: morningSessionMaintenance },
   worktreeRoot: path.join(output, "managed"),
   agents: {
@@ -281,8 +281,8 @@ const { onTrustedInternalDiagnosticEvent, setDiagnosticsEnabledForProcess } =
   await import("../../src/infra/diagnostic-events.js");
 const { listTemplatesAsync } =
   await import("../../src/agents/worktrees/template-registry-async.js");
-const { closeOStateDatabaseAsync } = await import("../../src/state/o-state-db.js");
-const { closeOAgentDatabasesAsync } = await import("../../src/state/o-agent-db.js");
+const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
+const { closeAurotroneAgentDatabasesAsync } = await import("../../src/state/aurotrone-agent-db.js");
 const { readSqliteDatabaseIntegrityVerification } =
   await import("../../src/infra/sqlite-database-admission.js");
 const { drainGlobalSingletonLifecycleState } = await import("../../src/shared/global-singleton.js");
@@ -550,8 +550,8 @@ const runCampaign = async () => {
         JSON.stringify(cleanup, null, 2) + "\n",
       );
     } finally {
-      await closeOAgentDatabasesAsync();
-      await closeOStateDatabaseAsync();
+      await closeAurotroneAgentDatabasesAsync();
+      await closeAurotroneStateDatabaseAsync();
       await drainGlobalSingletonLifecycleState();
     }
     const cleanupAfter = await verifyMorningWorktreeCleanup(process.env.AUROTRONE_STATE_DIR!);

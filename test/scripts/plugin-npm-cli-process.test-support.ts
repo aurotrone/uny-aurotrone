@@ -135,7 +135,7 @@ export async function createNpmCliProcessFixture(
     const tarball = join(artifactDir, tarballName);
     await packNpmFixture(join(root, "packed", extensionId), tarball, {
       "package.json": sourceBytes,
-      "o.plugin.json": JSON.stringify({ id: extensionId }),
+      "aurotrone.plugin.json": JSON.stringify({ id: extensionId }),
       "dist/index.js": "export default {};",
     });
     const artifactName = "plugin-npm-package-" + extensionId + "-" + version + "-npm-oidc-5001-1";
@@ -152,7 +152,7 @@ export async function createNpmCliProcessFixture(
       publicationReason: "Stable npm registry preflight selected npm-oidc.",
       publisherPolicy: {
         policyId: "plugin-npm-release-workflow",
-        schema: "o.plugin-npm-publisher-policy/v1",
+        schema: "aurotrone.plugin-npm-publisher-policy/v1",
         sha256: digest(policy),
       },
     });
@@ -249,7 +249,7 @@ export async function createNpmCliProcessFixture(
   f.manifest.executionPlanSha256 = f.plan.sha256;
   const prepared = makeStoredZip({
     [PREPARED_NPM_MANIFEST]: JSON.stringify({
-      schema: "o.plugin-npm-prepared/v1",
+      schema: "aurotrone.plugin-npm-prepared/v1",
       runtimeQualification: "packed-runtime-v1",
       sourceSha: f.c,
       npmDistTag: "default",

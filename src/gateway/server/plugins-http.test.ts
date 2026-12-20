@@ -4,7 +4,7 @@ import { PassThrough } from "node:stream";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   prepareGatewaySuspend,
   resetGatewaySuspendCoordinatorForLifecycleRestart,
@@ -31,7 +31,7 @@ import { sessionChanges } from "../../sessions/session-row-changes.js";
 import { trackAsyncWork } from "../../shared/async-work-scope.js";
 import { linkEmail, setUserProfileRole } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { resolveGatewayAuthForConfig } from "../auth-resolve.js";
 import { setControlUiPluginAuthCookie } from "../control-ui-plugin-auth-cookie.js";
 import { createTestApprovalManager } from "../exec-approval-manager.test-support.js";
@@ -175,7 +175,7 @@ describe("plugin HTTP route runtime scopes", () => {
             trustDeclaredOperatorScopes: false,
             authenticatedUserProfile: profile,
             operatorRoleActor: { kind: "system" },
-            oIdPrincipal: device,
+            aurotroneIdPrincipal: device,
           },
         },
       );
@@ -183,7 +183,7 @@ describe("plugin HTTP route runtime scopes", () => {
       expect(scope?.client?.internal?.operatorRoleActor).toEqual(
         auth === "gateway" ? { kind: "system" } : undefined,
       );
-      expect(scope?.client?.internal?.oIdPrincipal).toEqual(
+      expect(scope?.client?.internal?.aurotroneIdPrincipal).toEqual(
         auth === "gateway" ? device : undefined,
       );
       expect(scope?.client?.authenticatedUserProfile).toEqual(
@@ -427,8 +427,8 @@ async function withCookieSessionReader(
     blockCatalog: () => { entered: Promise<void>; release: () => void };
   }) => Promise<void>,
 ) {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
-    const config: OConfig = {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    const config: AurotroneConfig = {
       agents: { entries: { main: {} } },
       ...(roles
         ? {
@@ -725,7 +725,7 @@ describe("plugin HTTP routing", () => {
         route({ path: "/plugin/secure/report", handler: exact }),
         route({ path: "/plugin/secure", match: "prefix", auth: "gateway", handler: prefix }),
       ]);
-      const tokenParam = `__o_mms_token_${"a".repeat(24)}`;
+      const tokenParam = `__aurotrone_mms_token_${"a".repeat(24)}`;
       const result = await dispatchPluginRequest(handler, {
         path: `/plugin/secure/report?upstream-token=proxy-secret&${tokenParam}=media-secret`,
         authContext: auth,

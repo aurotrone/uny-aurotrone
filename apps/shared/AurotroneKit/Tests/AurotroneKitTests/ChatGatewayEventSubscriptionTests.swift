@@ -1,8 +1,8 @@
 import Foundation
-import OChatUI
-import OProtocol
+import AurotroneChatUI
+import AurotroneProtocol
 import Testing
-@testable import OKit
+@testable import AurotroneKit
 
 struct ChatGatewayEventSubscriptionTests {
     @Test
@@ -189,7 +189,7 @@ struct ChatGatewayEventSubscriptionTests {
         ]
         let gateway = GatewayNodeSession()
         let chat = await gateway.makeServerEventSubscription(
-            matching: { OChatGatewayPayloadCodec.acceptsEvent($0) })
+            matching: { AurotroneChatGatewayPayloadCodec.acceptsEvent($0) })
         // An independent subscriber still receives every event. Its larger buffer
         // lets us count all mapping attempts without conflating them with overflow.
         let all = await gateway.makeServerEventSubscription(bufferingNewest: 512)
@@ -217,14 +217,14 @@ struct ChatGatewayEventSubscriptionTests {
         var mapped: [String] = []
         for await frame in chat.events {
             chatMappingAttempts += 1
-            let event = try #require(OChatGatewayPayloadCodec.event(from: frame))
+            let event = try #require(AurotroneChatGatewayPayloadCodec.event(from: frame))
             mapped.append(Self.effect(event))
         }
         var allMappingAttempts = 0
         var allMapped = 0
         for await frame in all.events {
             allMappingAttempts += 1
-            if OChatGatewayPayloadCodec.event(from: frame) != nil { allMapped += 1 }
+            if AurotroneChatGatewayPayloadCodec.event(from: frame) != nil { allMapped += 1 }
         }
         #expect(mapped == fixtures.map(\.expected))
         #expect(chatMappingAttempts == fixtures.count)
@@ -232,10 +232,10 @@ struct ChatGatewayEventSubscriptionTests {
         #expect(allMapped == fixtures.count)
         let theme = #"{"type":"event","event":"users.prefs.changed","payload":{"profileId":"me","keys":["ui.theme"]}}"#
         let unrelated = try JSONDecoder().decode(EventFrame.self, from: Data(theme.utf8))
-        #expect(OChatGatewayPayloadCodec.event(from: unrelated) == nil)
+        #expect(AurotroneChatGatewayPayloadCodec.event(from: unrelated) == nil)
     }
 
-    private static func effect(_ event: OChatTransportEvent) -> String {
+    private static func effect(_ event: AurotroneChatTransportEvent) -> String {
         switch event {
         case .tick: "tick"
         case let .chatMetadataChanged(catalog, agent): "metadata:\(agent ?? ""):\(catalog)"

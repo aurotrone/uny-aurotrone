@@ -9,16 +9,16 @@ import {
 import { acquireGatewayTestClient } from "../../../helpers/gateway-client.js";
 import { writeOpenAiResponsesText } from "../../../helpers/openai-responses-sse.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../../helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../../helpers/aurotrone-test-instance.js";
 import { runQaGatewayTestFixture } from "../../../helpers/qa-gateway-test-lifetime.js";
 
 it(
   "replays a committed creation across Gateway processes without starting its task twice",
   { timeout: 240_000 },
   async (context) => {
-    let gateway: OTestInstance | undefined;
+    let gateway: AurotroneTestInstance | undefined;
     let client: Awaited<ReturnType<typeof acquireGatewayTestClient>> | undefined;
     let modelRequests = 0;
     const provider = createTrackedProvider((_raw, response, request) => {
@@ -39,7 +39,7 @@ it(
       async ({ signal, verifyCleanup }) => {
         await verifyBuiltGatewayHead(process.cwd(), signal);
         const model = buildMockOpenAiResponsesProvider(await provider.listen(), "replay-fixture");
-        gateway = await createOTestInstance({
+        gateway = await createAurotroneTestInstance({
           name: "session-create-restart",
           cwd: process.cwd(),
           signal,

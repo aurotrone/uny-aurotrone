@@ -13,7 +13,7 @@ import type { DiscoveryRouteCheckpoint } from "./discovery-projection.js";
 import { checkPinnedBinding } from "./grant-publication.js";
 import { digest, validateSigningKey } from "./ownership.js";
 
-export const BROWSER_CHANNEL_ALPN = "o/tunnel/2";
+export const BROWSER_CHANNEL_ALPN = "aurotrone/tunnel/2";
 const NONCE = 32;
 const ED = 64;
 const PQ = 4627;
@@ -80,7 +80,7 @@ async function channel(input: BrowserChannel) {
       gatewayChallenge: bytesToBase64url(challenge),
     });
     return {
-      gateway: utf8(`o/gateway-channel/v2\0${body}`),
+      gateway: utf8(`aurotrone/gateway-channel/v2\0${body}`),
       device: {
         auroId,
         generation,
@@ -89,7 +89,7 @@ async function channel(input: BrowserChannel) {
         payload: utf8(body),
       } satisfies BrowserDeviceContext,
       accepted: async (proof: Bytes) =>
-        concatBytes(utf8(`o/channel-accepted/v2\0${body}\0`), await sha256(proof)),
+        concatBytes(utf8(`aurotrone/channel-accepted/v2\0${body}\0`), await sha256(proof)),
     };
   };
   return { transcript, publicKey: base64urlToBytes(gatewayKey), keys };

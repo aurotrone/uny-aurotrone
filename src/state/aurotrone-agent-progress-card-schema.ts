@@ -2,15 +2,15 @@ import { isPostgresSqlConnection, type EngineConnection } from "../infra/sql-con
 import {
   AGENT_PROGRESS_CARD_SCHEMA_SQL,
   SESSION_PROGRESS_CARDS_TABLE,
-} from "./o-agent-schema-history.js";
-import { tableExists } from "./o-state-db-schema-helpers.js";
+} from "./aurotrone-agent-schema-history.js";
+import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
 
 export {
   AGENT_PROGRESS_CARD_SCHEMA_SQL,
   SESSION_PROGRESS_CARDS_TABLE,
-} from "./o-agent-schema-history.js";
+} from "./aurotrone-agent-schema-history.js";
 
-export function ensureOAgentProgressCardSchemaInTransaction(db: EngineConnection): void {
+export function ensureAurotroneAgentProgressCardSchemaInTransaction(db: EngineConnection): void {
   if (!db.isTransaction) {
     throw new Error("progress-card schema ensure requires an active transaction");
   }

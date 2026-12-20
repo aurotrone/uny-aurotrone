@@ -1,6 +1,6 @@
 import { mattermostPlugin } from "@aurotrone/mattermost/channel-plugin-api.js";
 import { setMattermostRuntime } from "@aurotrone/mattermost/runtime-api.js";
-import { createPluginRuntimeMock } from "o/plugin-sdk/plugin-test-runtime";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { describe, expect, it, vi } from "vitest";
 import {
   type CrablineTransport,

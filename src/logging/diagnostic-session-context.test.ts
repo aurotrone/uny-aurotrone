@@ -17,11 +17,11 @@ import {
   areDiagnosticsEnabledForProcess,
   setDiagnosticsEnabledForProcess,
 } from "../infra/diagnostic-events.js";
-import { resolveIncognitoOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { diagnosticLogger } from "./diagnostic-runtime.js";
 import { logWithSessionDiagnosticContext } from "./diagnostic-session-context.js";
 
@@ -36,7 +36,7 @@ async function captureSessionLog(
 }
 
 let tempDir: string | undefined;
-let testState: OTestState | undefined;
+let testState: AurotroneTestState | undefined;
 let diagnosticsEnabled: boolean;
 
 async function seedSessionTranscript(
@@ -61,15 +61,15 @@ async function assistantText(agentId: string, sessionId: string, sessionKey: str
 }
 
 function databasePath(agentId: string) {
-  return path.join(tempDir!, "agents", agentId, "agent", "o-agent.sqlite");
+  return path.join(tempDir!, "agents", agentId, "agent", "aurotrone-agent.sqlite");
 }
 
 describe("diagnostic session context", () => {
   beforeAll(async () => {
     diagnosticsEnabled = areDiagnosticsEnabledForProcess();
-    testState = await createOTestState({
+    testState = await createAurotroneTestState({
       layout: "state-only",
-      prefix: "o-diagnostic-session-",
+      prefix: "aurotrone-diagnostic-session-",
     });
     tempDir = testState.stateDir;
   });
@@ -86,7 +86,7 @@ describe("diagnostic session context", () => {
     if (testState) {
       memorySessionActorOwners.closeDatabase({
         agentId: "incognito-agent",
-        path: resolveIncognitoOAgentSqlitePath({
+        path: resolveIncognitoAurotroneAgentSqlitePath({
           agentId: "incognito-agent",
           env: testState.env,
         }),

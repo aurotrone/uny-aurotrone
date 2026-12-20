@@ -713,19 +713,19 @@
       "group": "infra",
       "seconds": 154.122
     },
-    "src/state/o-agent-db-engine.postgres.test.ts": {
+    "src/state/aurotrone-agent-db-engine.postgres.test.ts": {
       "group": "infra",
       "seconds": 6.588
     },
-    "src/state/o-agent-db.postgres.test.ts": {
+    "src/state/aurotrone-agent-db.postgres.test.ts": {
       "group": "infra",
       "seconds": 32.951
     },
-    "src/state/o-agent-doctor-media.postgres.test.ts": {
+    "src/state/aurotrone-agent-doctor-media.postgres.test.ts": {
       "group": "infra",
       "seconds": 38.461
     },
-    "src/state/o-state-db.postgres.test.ts": {
+    "src/state/aurotrone-state-db.postgres.test.ts": {
       "group": "infra",
       "seconds": 162.151
     },

@@ -16,9 +16,9 @@ const scriptPath = path.join(skillRoot, "scripts/meme.mjs");
 const template = templates.find((entry) => entry.id === "two-buttons")!;
 
 function renderFixture(format: "svg" | "png", isolated = false) {
-  const root = createTempDir("o-meme-maker-");
+  const root = createTempDir("aurotrone-meme-maker-");
   const cache = path.join(root, "cache");
-  const imageDir = path.join(cache, "o/meme-maker");
+  const imageDir = path.join(cache, "aurotrone/meme-maker");
   fs.mkdirSync(imageDir, { recursive: true });
   const image = createSolidPngBuffer(32, 24, { r: 24, g: 160, b: 96 });
   fs.writeFileSync(path.join(imageDir, `${template.id}-${template.imgflipId}.jpg`), image);

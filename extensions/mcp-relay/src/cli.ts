@@ -1,11 +1,11 @@
 import type { Command } from "commander";
-import { getAsyncWorkSignal } from "o/plugin-sdk/concurrency-runtime";
-import type { GatewayRpcOpts } from "o/plugin-sdk/gateway-runtime";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
-import { defaultRuntime } from "o/plugin-sdk/runtime-env";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { getAsyncWorkSignal } from "aurotrone/plugin-sdk/concurrency-runtime";
+import type { GatewayRpcOpts } from "aurotrone/plugin-sdk/gateway-runtime";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import { defaultRuntime } from "aurotrone/plugin-sdk/runtime-env";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
-type CliContext = Parameters<Parameters<OPluginApi["registerCli"]>[0]>[0];
+type CliContext = Parameters<Parameters<AurotronePluginApi["registerCli"]>[0]>[0];
 type RelayCommand = "status" | "pair" | "grants" | "revoke";
 
 function createRelayCommandFailure(error: unknown, redactUrl: (text: string) => string): Error {
@@ -21,7 +21,7 @@ async function runCommand(
   params: Record<string, unknown>,
 ): Promise<void> {
   const { callGatewayFromCli, redactSensitiveUrlLikeString } =
-    await import("o/plugin-sdk/gateway-runtime");
+    await import("aurotrone/plugin-sdk/gateway-runtime");
   const signal = op === "status" || op === "grants" ? getAsyncWorkSignal() : undefined;
   try {
     const result = await callGatewayFromCli(`mcp-relay.${op}`, opts, params, {
@@ -65,7 +65,7 @@ async function runCommand(
 }
 
 export async function registerMcpRelayCli({ program }: CliContext): Promise<void> {
-  const { addGatewayClientOptions } = await import("o/plugin-sdk/gateway-runtime");
+  const { addGatewayClientOptions } = await import("aurotrone/plugin-sdk/gateway-runtime");
   const relay = program
     .command("mcp-relay")
     .description("Inspect the MCP relay connection and manage client grants");

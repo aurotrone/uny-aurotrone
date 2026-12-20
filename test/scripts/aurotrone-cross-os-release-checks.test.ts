@@ -162,7 +162,7 @@ function observeExit(
 }
 
 async function captureCommand(script: string, maxOutputBytes: number) {
-  const dir = tempDirs.make("o-cross-os-command-");
+  const dir = tempDirs.make("aurotrone-cross-os-command-");
   const logPath = join(dir, "command.log");
   const result = await runCommand(process.execPath, ["-e", script], {
     cwd: dir,
@@ -208,10 +208,10 @@ function createGatewayHandleFixture(params: {
   return { handle, state };
 }
 
-describe("scripts/o-cross-os-release-checks", () => {
+describe("scripts/aurotrone-cross-os-release-checks", () => {
   it.each([true, false])("selects the installer account identity for managed=%s", (enabled) => {
     if (!enabled) {
-      const env = { AUROTRONE_HOME: "/tmp/o-installer" };
+      const env = { AUROTRONE_HOME: "/tmp/aurotrone-installer" };
       expect(resolveManagedGatewayInstallerEnv({ env, enabled })).toBe(env);
       return;
     }
@@ -223,14 +223,14 @@ describe("scripts/o-cross-os-release-checks", () => {
         LOCALAPPDATA: "C:\\temp\\lane\\AppData\\Local",
         AUROTRONE_HOME: "C:\\temp\\lane",
         AUROTRONE_PROFILE: "work",
-        AUROTRONE_STATE_DIR: "C:\\temp\\lane\\.o",
-        AUROTRONE_CONFIG_PATH: "C:\\temp\\lane\\.o\\o.json",
+        AUROTRONE_STATE_DIR: "C:\\temp\\lane\\.aurotrone",
+        AUROTRONE_CONFIG_PATH: "C:\\temp\\lane\\.aurotrone\\aurotrone.json",
         AUROTRONE_WINDOWS_TASK_NAME: "Aurotrone Gateway (work)",
         AUROTRONE_TASK_SCRIPT_NAME: "work.cmd",
         AUROTRONE_TASK_SCRIPT: "C:\\temp\\work.cmd",
         AUROTRONE_SERVICE_KIND: "node",
-        O_Home: "C:\\temp\\case-variant",
-        o_config_path: "C:\\temp\\case-variant\\o.json",
+        Aurotrone_Home: "C:\\temp\\case-variant",
+        aurotrone_config_path: "C:\\temp\\case-variant\\aurotrone.json",
         OPENAI_API_KEY: "secret",
       },
       enabled,
@@ -276,7 +276,7 @@ describe("scripts/o-cross-os-release-checks", () => {
       assertManagedGatewayInstallerHostAvailable({
         accountHome: "C:\\Users\\runneradmin",
         serviceInstalled: false,
-        pathExists: (path) => path.endsWith(".o"),
+        pathExists: (path) => path.endsWith(".aurotrone"),
       }),
     ).toThrow(/pristine host account/);
   });
@@ -299,7 +299,7 @@ describe("scripts/o-cross-os-release-checks", () => {
   });
 
   it("holds an exclusive managed-service host lease until release", () => {
-    const accountHome = tempDirs.make("o-managed-host-");
+    const accountHome = tempDirs.make("aurotrone-managed-host-");
     const lease = acquireManagedGatewayInstallerHostLease(accountHome);
 
     expect(() => acquireManagedGatewayInstallerHostLease(accountHome)).toThrow(/exclusive access/);
@@ -310,20 +310,20 @@ describe("scripts/o-cross-os-release-checks", () => {
 
   it("bounds public installer fetches on Windows and POSIX", () => {
     const windowsScript = buildInstallerSmokeScript({
-      installerUrl: "https://o.ai/install.ps1",
+      installerUrl: "https://aurotrone.ai/install.ps1",
       installTarget: "2026.7.1",
       platform: "win32",
     });
     const posixScript = buildInstallerSmokeScript({
-      installerUrl: "https://o.ai/install.sh",
+      installerUrl: "https://aurotrone.ai/install.sh",
       installTarget: "2026.7.1",
       platform: "linux",
     });
 
     expect(windowsScript).toContain(
-      "curl.exe -fsSL --connect-timeout 10 --max-time 120 -o $installerPath 'https://o.ai/install.ps1'",
+      "curl.exe -fsSL --connect-timeout 10 --max-time 120 -o $installerPath 'https://aurotrone.ai/install.ps1'",
     );
-    expect(windowsScript).toContain("o-installer-");
+    expect(windowsScript).toContain("aurotrone-installer-");
     expect(windowsScript).toContain("if ($LASTEXITCODE -ne 0)");
     expect(windowsScript).toContain(
       "[System.IO.File]::ReadAllText($installerPath, [System.Text.Encoding]::UTF8)",
@@ -333,11 +333,11 @@ describe("scripts/o-cross-os-release-checks", () => {
     );
     expect(windowsScript).not.toContain("Invoke-WebRequest");
     expect(posixScript).toContain(
-      'installer_path="$(mktemp "${TMPDIR:-/tmp}/o-installer-XXXXXX")"',
+      'installer_path="$(mktemp "${TMPDIR:-/tmp}/aurotrone-installer-XXXXXX")"',
     );
     expect(posixScript).toContain("trap 'rm -f \"$installer_path\"' EXIT");
     expect(posixScript).toContain(
-      "curl -fsSL --connect-timeout 10 --max-time 120 -o \"$installer_path\" 'https://o.ai/install.sh'",
+      "curl -fsSL --connect-timeout 10 --max-time 120 -o \"$installer_path\" 'https://aurotrone.ai/install.sh'",
     );
     expect(posixScript).toContain("bash -- \"$installer_path\" --version '2026.7.1' --no-onboard");
     expect(posixScript).not.toContain("| bash");
@@ -399,7 +399,7 @@ describe("scripts/o-cross-os-release-checks", () => {
   it("requires dashboard root markers and same-origin asset URLs", () => {
     const html = [
       "<title>Aurotrone Control</title>",
-      '<o-app><main id="o-boot-shell"></main></o-app>',
+      '<aurotrone-app><main id="aurotrone-boot-shell"></main></aurotrone-app>',
       '<link rel="stylesheet" href="/assets/index.css">',
       '<script type="module" src="assets/index.js"></script>',
       '<script type="module" src="https://example.com/assets/ignored.js"></script>',
@@ -467,7 +467,7 @@ describe("scripts/o-cross-os-release-checks", () => {
   it.each(["recovered", "stale", "live", "repeated"] as const)(
     "bounds startup-migration restarts: %s",
     async (scenario) => {
-      const dir = tempDirs.make("o-cross-os-gateway-restart-");
+      const dir = tempDirs.make("aurotrone-cross-os-gateway-restart-");
       const refusal =
         "Aurotrone plugin migration inputs changed during startup convergence; refusing to report the gateway ready.\n";
       const first = createGatewayHandleFixture({
@@ -522,7 +522,7 @@ describe("scripts/o-cross-os-release-checks", () => {
   );
 
   it("routes the Discord manual relaunch through the bounded retry wait", async () => {
-    const dir = tempDirs.make("o-cross-os-discord-gateway-");
+    const dir = tempDirs.make("aurotrone-cross-os-discord-gateway-");
     const previous = createGatewayHandleFixture({
       dir,
       name: "previous",
@@ -661,7 +661,7 @@ describe("scripts/o-cross-os-release-checks", () => {
   });
 
   it("renders runner, runtime, and sanitized updater timing evidence", () => {
-    const dir = tempDirs.make("o-cross-os-summary-");
+    const dir = tempDirs.make("aurotrone-cross-os-summary-");
     writeSummary(dir, {
       platform: "win32",
       runnerOs: "Windows",
@@ -673,7 +673,7 @@ describe("scripts/o-cross-os-release-checks", () => {
       mode: "upgrade",
       sourceSha: "abc123",
       candidateVersion: "2026.8.28-beta.1",
-      baselineSpec: "o@2026.8.27",
+      baselineSpec: "aurotrone@2026.8.27",
       result: {
         status: "pass",
         updateFallback: {
@@ -700,7 +700,7 @@ describe("scripts/o-cross-os-release-checks", () => {
   });
 
   it("ignores stale OK markers outside the recent tail", () => {
-    const logPath = join(tempDirs.make("o-cross-os-agent-output-"), "agent.log");
+    const logPath = join(tempDirs.make("aurotrone-cross-os-agent-output-"), "agent.log");
     writeFileSync(
       logPath,
       [
@@ -732,10 +732,10 @@ describe("scripts/o-cross-os-release-checks", () => {
   });
 
   it("can stage packaged-upgrade baselines without npm lifecycle scripts", () => {
-    expect(buildNpmGlobalInstallArgs("o@2026.5.2", { ignoreScripts: true })).toEqual([
+    expect(buildNpmGlobalInstallArgs("aurotrone@2026.5.2", { ignoreScripts: true })).toEqual([
       "install",
       "-g",
-      "o@2026.5.2",
+      "aurotrone@2026.5.2",
       "--omit=dev",
       "--no-fund",
       "--no-audit",
@@ -745,15 +745,15 @@ describe("scripts/o-cross-os-release-checks", () => {
   });
 
   it("rejects unsafe pnpm pack destinations", () => {
-    const packDir = resolvePath("/tmp/o-pack");
+    const packDir = resolvePath("/tmp/aurotrone-pack");
     for (const filename of [
-      "../o.tgz",
-      "nested/o.tgz",
-      "nested\\o.tgz",
-      resolvePath(dirname(packDir), "o.tgz"),
-      resolvePath(packDir, "nested", "o.tgz"),
+      "../aurotrone.tgz",
+      "nested/aurotrone.tgz",
+      "nested\\aurotrone.tgz",
+      resolvePath(dirname(packDir), "aurotrone.tgz"),
+      resolvePath(packDir, "nested", "aurotrone.tgz"),
       "aurotrone\u0000.tgz",
-      "o.tar.gz",
+      "aurotrone.tar.gz",
     ]) {
       expect(() => resolvePackDestinationTarball(filename, packDir, "pnpm pack")).toThrow(
         "pnpm pack did not report a safe .tgz filename.",
@@ -762,12 +762,12 @@ describe("scripts/o-cross-os-release-checks", () => {
   });
 
   it("prepares source-owned package inventory for isolated candidates", async () => {
-    const sourceDir = tempDirs.make("o-cross-os-prepare-package-");
+    const sourceDir = tempDirs.make("aurotrone-cross-os-prepare-package-");
     const outputDir = join(sourceDir, "out");
     const logsDir = join(sourceDir, "logs");
-    const helperPath = join(sourceDir, "scripts", "package-o-for-docker.mjs");
+    const helperPath = join(sourceDir, "scripts", "package-aurotrone-for-docker.mjs");
     const inventoryPath = join(sourceDir, "dist", "postinstall-inventory.json");
-    const candidateTgz = join(outputDir, "package", "o-2026.9.1.tgz");
+    const candidateTgz = join(outputDir, "package", "aurotrone-2026.9.1.tgz");
     const sourceSha = "a".repeat(40);
     mkdirSync(dirname(helperPath), { recursive: true });
     mkdirSync(dirname(inventoryPath), { recursive: true });
@@ -827,14 +827,14 @@ describe("scripts/o-cross-os-release-checks", () => {
       expectedArgs: [
         "update",
         "--tag",
-        "http://127.0.0.1:49152/o-current.tgz",
+        "http://127.0.0.1:49152/aurotrone-current.tgz",
         "--yes",
         "--json",
         "--no-restart",
         "--timeout",
         "1200",
       ],
-      expectedPackageSpec: "http://127.0.0.1:49152/o-current.tgz",
+      expectedPackageSpec: "http://127.0.0.1:49152/aurotrone-current.tgz",
       expectedNpmTag: undefined,
     },
     {
@@ -847,12 +847,12 @@ describe("scripts/o-cross-os-release-checks", () => {
       expectedNpmTag: "extended-stable",
     },
   ])("routes packaged upgrades from the $label channel", (testCase) => {
-    const candidateUrl = "http://127.0.0.1:49152/o-current.tgz";
+    const candidateUrl = "http://127.0.0.1:49152/aurotrone-current.tgz";
     const updateCommand = buildPackagedUpgradeUpdateCommand({
       env: {
         NPM_CONFIG_REGISTRY: "http://127.0.0.1:49152",
         FOO: "bar",
-        NODE_COMPILE_CACHE: "/tmp/stale-o-cache",
+        NODE_COMPILE_CACHE: "/tmp/stale-aurotrone-cache",
         AUROTRONE_DISABLE_BUNDLED_PLUGIN_POSTINSTALL: "1",
       },
       candidateUrl,
@@ -917,7 +917,7 @@ describe("scripts/o-cross-os-release-checks", () => {
   });
 
   it("preflights standalone source candidates before cross-OS dependency installation", async () => {
-    const root = tempDirs.make("o-cross-os-source-preflight-");
+    const root = tempDirs.make("aurotrone-cross-os-source-preflight-");
     const sourceDir = join(root, "source");
     const logsDir = join(root, "logs");
     const outputDir = join(root, "output");
@@ -962,7 +962,7 @@ describe("scripts/o-cross-os-release-checks", () => {
     expect(script).toContain("foreach ($candidate in @($env:Path, $userPath, $machinePath))");
     expect(script).toContain("Get-Command npm.cmd -ErrorAction SilentlyContinue");
     expect(script).toContain('$env:Path = "$npmPrefix;$env:Path"');
-    expect(script).toContain("(Join-Path $npmPrefix 'o.cmd')");
+    expect(script).toContain("(Join-Path $npmPrefix 'aurotrone.cmd')");
     expect(script).toContain("$cmd = Get-Command aurotrone -ErrorAction Stop");
   });
 
@@ -994,18 +994,18 @@ describe("scripts/o-cross-os-release-checks", () => {
   it("serves installer scripts as UTF-8 text and package payloads as binary", () => {
     expect(resolveStaticFileContentType("scripts/install.sh")).toBe("text/plain; charset=utf-8");
     expect(resolveStaticFileContentType("scripts/install.ps1")).toBe("text/plain; charset=utf-8");
-    expect(resolveStaticFileContentType("o-2026.4.14.tgz")).toBe("application/octet-stream");
+    expect(resolveStaticFileContentType("aurotrone-2026.4.14.tgz")).toBe("application/octet-stream");
   });
 
   it.each([
     {
       fileName: "aurotrone release-🦞#.tgz",
-      requestPath: "/o%20release-%F0%9F%A6%9E%23.tgz",
+      requestPath: "/aurotrone%20release-%F0%9F%A6%9E%23.tgz",
     },
   ])(
     "streams release artifacts from the static file server: $fileName",
     async ({ fileName, requestPath }) => {
-      const dir = tempDirs.make("o-cross-os-static-server-");
+      const dir = tempDirs.make("aurotrone-cross-os-static-server-");
       const filePath = join(dir, fileName);
       const logPath = join(dir, "server.log");
       let server: Awaited<ReturnType<typeof startStaticFileServer>> | undefined;
@@ -1031,8 +1031,8 @@ describe("scripts/o-cross-os-release-checks", () => {
   );
 
   it("closes static release artifact sockets left by aborted clients", async () => {
-    const dir = tempDirs.make("o-cross-os-static-server-close-");
-    const filePath = join(dir, "o-2026.4.14.tgz");
+    const dir = tempDirs.make("aurotrone-cross-os-static-server-close-");
+    const filePath = join(dir, "aurotrone-2026.4.14.tgz");
     const logPath = join(dir, "server.log");
     let server: Awaited<ReturnType<typeof startStaticFileServer>> | undefined;
 
@@ -1067,8 +1067,8 @@ describe("scripts/o-cross-os-release-checks", () => {
   });
 
   it("flushes static release artifact logs before close resolves", async () => {
-    const dir = tempDirs.make("o-cross-os-static-server-log-flush-");
-    const filePath = join(dir, "o-2026.4.14.tgz");
+    const dir = tempDirs.make("aurotrone-cross-os-static-server-log-flush-");
+    const filePath = join(dir, "aurotrone-2026.4.14.tgz");
     const logPath = join(dir, "server.log");
     let server: Awaited<ReturnType<typeof startStaticFileServer>> | undefined;
 
@@ -1107,9 +1107,9 @@ describe("scripts/o-cross-os-release-checks", () => {
       decide: resolvePublishedInstallerUrl,
       inputs: ["darwin", "linux", "win32"] as const,
       expected: [
-        "https://o.ai/install.sh",
-        "https://o.ai/install.sh",
-        "https://o.ai/install.ps1",
+        "https://aurotrone.ai/install.sh",
+        "https://aurotrone.ai/install.sh",
+        "https://aurotrone.ai/install.ps1",
       ],
     },
     {
@@ -1156,17 +1156,17 @@ describe("scripts/o-cross-os-release-checks", () => {
     expect(shouldRunWindowsInstalledBrowserOverrideImportSmoke("linux")).toBe(false);
 
     const script = buildInstalledBrowserOverrideImportProbeScript();
-    expect(script).toContain('from "o/plugin-sdk/plugin-runtime"');
+    expect(script).toContain('from "aurotrone/plugin-sdk/plugin-runtime"');
     expect(script).toContain('overrideEnvVar: "AUROTRONE_BROWSER_CONTROL_MODULE"');
     expect(script).toContain("startBrowserControlService");
     expect(script).toContain("stopBrowserControlService");
     expect(script).toContain("Browser control override start sentinel was not written.");
 
     const installedScript = buildInstalledBrowserOverrideImportProbeScript(
-      "file:///C:/Users/runner/AppData/Roaming/npm/node_modules/o/dist/plugin-sdk/plugin-runtime.js",
+      "file:///C:/Users/runner/AppData/Roaming/npm/node_modules/aurotrone/dist/plugin-sdk/plugin-runtime.js",
     );
     expect(installedScript).toContain(
-      'from "file:///C:/Users/runner/AppData/Roaming/npm/node_modules/o/dist/plugin-sdk/plugin-runtime.js"',
+      'from "file:///C:/Users/runner/AppData/Roaming/npm/node_modules/aurotrone/dist/plugin-sdk/plugin-runtime.js"',
     );
     expect(readFileSync("scripts/lib/cross-os-release-checks/install.ts", "utf8")).toContain(
       "AUROTRONE_BROWSER_CONTROL_MODULE: pathToFileURL(overridePath).href",
@@ -1200,7 +1200,7 @@ describe("scripts/o-cross-os-release-checks", () => {
   });
 
   it("runs the resident JavaScript entry with Node on Windows", () => {
-    const entry = String.raw`C:\Aurotrone State\git-install\aurotrone\o.mjs`;
+    const entry = String.raw`C:\Aurotrone State\git-install\aurotrone\aurotrone.mjs`;
     expect(
       resolveInstalledCliInvocation(entry, ["plugins", "install"], { platform: "win32" }),
     ).toEqual({
@@ -1213,7 +1213,7 @@ describe("scripts/o-cross-os-release-checks", () => {
   it("wraps installed Windows CLI cmd fallbacks without Node shell argv", () => {
     expect(
       resolveInstalledCliInvocation(
-        win32.join(String.raw`C:\Aurotrone Prefix`, "o.ps1"),
+        win32.join(String.raw`C:\Aurotrone Prefix`, "aurotrone.ps1"),
         ["gateway", "run", "--port", "1234"],
         {
           comSpec: String.raw`C:\Windows\System32\cmd.exe`,
@@ -1226,7 +1226,7 @@ describe("scripts/o-cross-os-release-checks", () => {
         "/d",
         "/s",
         "/c",
-        String.raw`""C:\Aurotrone Prefix\o.cmd" gateway run --port 1234"`,
+        String.raw`""C:\Aurotrone Prefix\aurotrone.cmd" gateway run --port 1234"`,
       ],
       shell: false,
       windowsVerbatimArguments: true,
@@ -1289,8 +1289,8 @@ describe("scripts/o-cross-os-release-checks", () => {
 
   it.each([false, true])("resolves npm diagnostic paths: relative=%s", (relative) => {
     const homeDir = relative
-      ? join(tempDirs.make("o-cross-os-npm-relative-logs-"), "home")
-      : join(tmpdir(), "o-npm-diagnostics-home");
+      ? join(tempDirs.make("aurotrone-cross-os-npm-relative-logs-"), "home")
+      : join(tmpdir(), "aurotrone-npm-diagnostics-home");
     const logsDir = join(homeDir, relative ? "relative-logs" : "custom-logs");
     if (relative) {
       const cacheLogsDir = join(homeDir, "relative-cache", "_logs");
@@ -1318,7 +1318,7 @@ describe("scripts/o-cross-os-release-checks", () => {
         return;
       }
 
-      const dir = tempDirs.make("o-cross-os-run-command-timeout-");
+      const dir = tempDirs.make("aurotrone-cross-os-run-command-timeout-");
       const childPidPath = join(dir, "child.pid");
       let command: ReturnType<typeof runCommand> = Promise.resolve({
         exitCode: 0,
@@ -1391,7 +1391,7 @@ describe("scripts/o-cross-os-release-checks", () => {
         return;
       }
 
-      const dir = tempDirs.make("o-cross-os-run-command-signal-exit-");
+      const dir = tempDirs.make("aurotrone-cross-os-run-command-signal-exit-");
       const childPidPath = join(dir, "child.pid");
       const logPath = join(dir, "signal.log");
       const scriptUrl = resolveRuntimeWorkerUrl(toolingTsEntrypoints.crossOsProcess).href;
@@ -1470,7 +1470,7 @@ describe("scripts/o-cross-os-release-checks", () => {
   );
 
   it("resolves Linux npm package roots when the CLI is a user-local shim", () => {
-    const homeDir = tempDirs.make("o-cross-os-linux-home-");
+    const homeDir = tempDirs.make("aurotrone-cross-os-linux-home-");
     const packageRoot = join(homeDir, ".npm-global", "lib", "node_modules", "aurotrone");
     const distDir = join(packageRoot, "dist");
     const cliDir = join(homeDir, ".local", "bin");
@@ -1638,7 +1638,7 @@ describe("scripts/o-cross-os-release-checks", () => {
           steps: [{ name: "global update", exitCode: 0 }],
         }),
         stderr:
-          "[aurotrone] Failed to start CLI: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/tmp/prefix/lib/node_modules/o/dist/memory-state-old.js'",
+          "[aurotrone] Failed to start CLI: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/tmp/prefix/lib/node_modules/aurotrone/dist/memory-state-old.js'",
       }),
     ).toThrow(/Packaged upgrade failed/u);
   });
@@ -1656,7 +1656,7 @@ describe("scripts/o-cross-os-release-checks", () => {
             name: "global install swap",
             exitCode: 1,
             stderrTail:
-              "EPERM: operation not permitted, unlink 'C:\\Users\\runner\\prefix\\node_modules\\.o-5748-1777776287462\\node_modules\\@mariozechner\\clipboard-win32-x64-msvc\\clipboard.win32-x64-msvc.node'",
+              "EPERM: operation not permitted, unlink 'C:\\Users\\runner\\prefix\\node_modules\\.aurotrone-5748-1777776287462\\node_modules\\@mariozechner\\clipboard-win32-x64-msvc\\clipboard.win32-x64-msvc.node'",
           },
         ],
       }),
@@ -1666,7 +1666,7 @@ describe("scripts/o-cross-os-release-checks", () => {
       name: "non-Windows failure",
       platform: "linux",
       stdout:
-        "EPERM: operation not permitted, unlink '/tmp/prefix/node_modules/.o-1-2/native.node'",
+        "EPERM: operation not permitted, unlink '/tmp/prefix/node_modules/.aurotrone-1-2/native.node'",
       expected: false,
     },
   ] as const)("classifies swap cleanup recovery: $name", ({ platform, stdout, expected }) => {
@@ -1680,7 +1680,7 @@ describe("scripts/o-cross-os-release-checks", () => {
 
   it("recognizes the shipped Windows updater packaged-upgrade timeout", () => {
     const error = new Error(
-      "Command timed out: C:\\hostedtoolcache\\windows\\node\\24.15.0\\x64\\node.exe C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\o-upgrade-q9DsA7\\prefix\\node_modules\\aurotrone\\o.mjs update --tag http://127.0.0.1:49951/o-2026.5.4-beta.1.tgz --yes --json --no-restart --timeout 1500",
+      "Command timed out: C:\\hostedtoolcache\\windows\\node\\24.15.0\\x64\\node.exe C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\aurotrone-upgrade-q9DsA7\\prefix\\node_modules\\aurotrone\\aurotrone.mjs update --tag http://127.0.0.1:49951/aurotrone-2026.5.4-beta.1.tgz --yes --json --no-restart --timeout 1500",
     );
 
     expect(isRecoverableWindowsPackagedUpgradeTimeoutError(error, "win32")).toBe(true);
@@ -1693,7 +1693,7 @@ describe("scripts/o-cross-os-release-checks", () => {
     expect(
       isRecoverableWindowsPackagedUpgradeTimeoutError(
         new Error(
-          "Command timed out: C:\\prefix\\node_modules\\aurotrone\\o.mjs update --yes --json --no-restart --timeout 1200",
+          "Command timed out: C:\\prefix\\node_modules\\aurotrone\\aurotrone.mjs update --yes --json --no-restart --timeout 1200",
         ),
         "win32",
       ),
@@ -1701,7 +1701,7 @@ describe("scripts/o-cross-os-release-checks", () => {
     expect(
       isRecoverableWindowsPackagedUpgradeTimeoutError(
         new Error(
-          "Command timed out: C:\\prefix\\node_modules\\aurotrone\\o.mjs update --tag http://127.0.0.1:49951/o-current.tgz --yes --json --timeout 1500",
+          "Command timed out: C:\\prefix\\node_modules\\aurotrone\\aurotrone.mjs update --tag http://127.0.0.1:49951/aurotrone-current.tgz --yes --json --timeout 1500",
         ),
         "win32",
       ),
@@ -1721,7 +1721,7 @@ describe("scripts/o-cross-os-release-checks", () => {
     }
     expect(
       isRecoverableWindowsPackagedUpgradeTimeoutError(
-        new Error("Command timed out: node o.mjs update --tag o@beta"),
+        new Error("Command timed out: node aurotrone.mjs update --tag aurotrone@beta"),
         "win32",
       ),
     ).toBe(false);
@@ -1761,7 +1761,7 @@ describe("scripts/o-cross-os-release-checks", () => {
           exitCode: 13,
           stdout: "",
           stderr:
-            "Warning: Detected unsettled top-level await at file:///C:/prefix/node_modules/o/o.mjs:757",
+            "Warning: Detected unsettled top-level await at file:///C:/prefix/node_modules/aurotrone/aurotrone.mjs:757",
         },
         {
           platform: "win32",
@@ -1795,13 +1795,13 @@ describe("scripts/o-cross-os-release-checks", () => {
 
   it("only treats pinned baseline specs as exact installer version assertions", () => {
     expect(resolveExplicitBaselineVersion("")).toBe("");
-    expect(resolveExplicitBaselineVersion("o@latest")).toBe("");
-    expect(resolveExplicitBaselineVersion("o@2026.4.10")).toBe("2026.4.10");
+    expect(resolveExplicitBaselineVersion("aurotrone@latest")).toBe("");
+    expect(resolveExplicitBaselineVersion("aurotrone@2026.4.10")).toBe("2026.4.10");
     expect(resolveExplicitBaselineVersion("2026.4.10")).toBe("2026.4.10");
   });
 
   it("reads an installed baseline version without requiring build metadata", () => {
-    const prefixDir = tempDirs.make("o-cross-os-installed-version-");
+    const prefixDir = tempDirs.make("aurotrone-cross-os-installed-version-");
     const packageRoot =
       process.platform === "win32"
         ? join(prefixDir, "node_modules", "aurotrone")
@@ -1820,7 +1820,7 @@ describe("scripts/o-cross-os-release-checks", () => {
   });
 
   it("treats missing package scripts as optional in older refs", () => {
-    const packageRoot = tempDirs.make("o-cross-os-scripts-");
+    const packageRoot = tempDirs.make("aurotrone-cross-os-scripts-");
     writeFileSync(
       join(packageRoot, "package.json"),
       JSON.stringify({

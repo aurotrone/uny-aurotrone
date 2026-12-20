@@ -26,7 +26,7 @@ export function ChatSkillLearnedNotice(props: { notice?: SkillWorkshopChangeNoti
   const context = useOptionalApplication();
   const gateway = context && projectGateway(context.gateway);
   return (
-    <o-chat-skill-learned-notice>
+    <aurotrone-chat-skill-learned-notice>
       <Show when={props.notice} keyed>
         {(notice) => {
           const [undoStatus, setUndoStatus] = createSignal<SkillsWorkshopUndoResult["status"]>();
@@ -167,6 +167,6 @@ export function ChatSkillLearnedNotice(props: { notice?: SkillWorkshopChangeNoti
           );
         }}
       </Show>
-    </o-chat-skill-learned-notice>
+    </aurotrone-chat-skill-learned-notice>
   );
 }

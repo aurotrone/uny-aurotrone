@@ -643,14 +643,14 @@ export class AppSidebarOwner extends AppSidebarSessionNavigationElement implemen
             </div>
             <Show when={this.devGitBranch}>
               <div class="sidebar-shell__footer">
-                <o-tooltip prop:content={this.devGitBranch ?? undefined}>
+                <aurotrone-tooltip prop:content={this.devGitBranch ?? undefined}>
                   <div class="sidebar-footer-branch">
                     <span class="sidebar-footer-branch__icon" aria-hidden="true">
                       <Icon name="gitBranch" />
                     </span>
                     <span class="sidebar-footer-branch__name">{this.devGitBranch}</span>
                   </div>
-                </o-tooltip>
+                </aurotrone-tooltip>
               </div>
             </Show>
             <Show

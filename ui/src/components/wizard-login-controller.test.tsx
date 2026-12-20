@@ -74,7 +74,7 @@ it.each(["mcp.authLogin", "models.authLogin"] as const)(
         "Close control",
       ).click();
       flush();
-      expect(view.container.querySelector("o-modal-dialog")).toBeNull();
+      expect(view.container.querySelector("aurotrone-modal-dialog")).toBeNull();
     } finally {
       view.unmount();
       vi.useRealTimers();
@@ -144,7 +144,7 @@ it("retains the draft and controls through a failed cancellation and a held retr
     clickButton("Cancel");
     await waitForFast(() => {
       expect(controller.runner.state.phase).toBe("idle");
-      expect(container.querySelector("o-modal-dialog")).toBeNull();
+      expect(container.querySelector("aurotrone-modal-dialog")).toBeNull();
     });
   } finally {
     firstCancellation.resolve({ status: "running" });

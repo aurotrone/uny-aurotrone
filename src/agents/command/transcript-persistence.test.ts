@@ -9,7 +9,7 @@ import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.
 import { SessionManager } from "../sessions/session-manager.js";
 import { persistAcpTurnTranscript, persistCliTurnTranscript } from "./transcript-persistence.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-coordination-fallback-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-coordination-fallback-");
 
 async function createSession(body = "Write the report", subagent = false) {
   const cwd = sessionDirs.make();
@@ -19,7 +19,7 @@ async function createSession(body = "Write the report", subagent = false) {
     agentId: "main",
     sessionId,
     sessionKey: `agent:main:${subagent ? "subagent:" : ""}${sessionId}`,
-    storePath: path.join(cwd, "o-agent.sqlite"),
+    storePath: path.join(cwd, "aurotrone-agent.sqlite"),
     body,
     sessionEntry,
     sessionAgentId: "main",
@@ -121,6 +121,6 @@ it.each(["CLI", "ACP"] as const)("recovers full %s answer after a later turn", a
   }
   const found = await findTranscriptEvent(common, { kind: "visible-final", runId });
   expect(found?.event).toMatchObject({
-    message: { ...assistantMessage(finalText), __o: { runId } },
+    message: { ...assistantMessage(finalText), __aurotrone: { runId } },
   });
 });

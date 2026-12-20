@@ -1,4 +1,4 @@
-import type { Api, Model } from "o/plugin-sdk/llm";
+import type { Api, Model } from "aurotrone/plugin-sdk/llm";
 
 type FixtureModel<TApi extends Api> = Omit<Model<TApi>, "headers"> & {
   headers?: Record<string, string>;

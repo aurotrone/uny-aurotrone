@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
 import { createEnteredGate } from "../agents/entered-gate.test-support.js";
 import type { ChannelGatewayContextV2 } from "../channels/plugins/types.adapters.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { registerPluginHttpRoute } from "../plugins/http-registry.js";
 import { resetGatewayWorkAdmission } from "../process/gateway-work-admission.js";
 import { DEFAULT_ACCOUNT_ID } from "../routing/session-key.js";
@@ -245,7 +245,7 @@ describe("channel account scheduling lifetime", () => {
   it("retains timed-out idle cleanup after the account is disabled", async () => {
     const enteredGate = createEnteredGate();
     const stopAccount = vi.fn(enteredGate.wait);
-    let config: OConfig = { channels: { discord: { enabled: true } } };
+    let config: AurotroneConfig = { channels: { discord: { enabled: true } } };
     const registry = createTestChannelRegistry(
       createTestPlugin({
         startAccount: ({ abortSignal }) => waitForAbort(abortSignal),

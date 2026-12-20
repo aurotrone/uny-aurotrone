@@ -63,7 +63,7 @@ describe("chat composer status localization", () => {
         ?.replace("{attempts}", "provider/selected: rate limit"),
     ].join(" • ");
     expect(fallback?.getAttribute("aria-label")).toBe(details);
-    expect(view.container.querySelector("o-tooltip")?.content).toBe(details);
+    expect(view.container.querySelector("aurotrone-tooltip")?.content).toBe(details);
   });
 
   it("keeps localized automatic speed when the fallback clears", async () => {

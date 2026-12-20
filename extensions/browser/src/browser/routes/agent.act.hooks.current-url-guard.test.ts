@@ -130,7 +130,7 @@ describe("agent act hook current URL guard", () => {
     { targeting: { ref: "upload-button" }, paths: ["first.txt"] },
     { targeting: { inputRef: "upload-button" }, paths: ["first.txt", "second.txt"] },
   ])("uploads every resolved file through Chrome MCP: $paths", async ({ targeting, paths }) => {
-    const resolvedPaths = paths.map((file) => `/tmp/o/uploads/${file}`);
+    const resolvedPaths = paths.map((file) => `/tmp/aurotrone/uploads/${file}`);
     pathMocks.resolveExistingUploadPaths.mockResolvedValueOnce({ ok: true, paths: resolvedPaths });
     const response = await upload({ driver: "existing-session" }, { paths, ...targeting });
 

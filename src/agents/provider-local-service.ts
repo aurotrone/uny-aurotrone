@@ -9,7 +9,7 @@ import {
 import { racePromiseWithAbortSignal, sleepWithAbort } from "@aurotrone/retry";
 import { omitNullRequestHeaders } from "../../packages/llm-core/src/utils/request-headers.js";
 import type { ModelProviderLocalServiceConfig } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { toErrorObject } from "../infra/errors.js";
 import {
   fetchConfiguredLocalOriginWithSsrFGuard,
@@ -75,7 +75,7 @@ const SDK_ARCH_NAMES = new Map([
   ["", "unknown"],
 ]);
 
-const MODEL_PROVIDER_LOCAL_SERVICE_SYMBOL = Symbol.for("o.modelProviderLocalService");
+const MODEL_PROVIDER_LOCAL_SERVICE_SYMBOL = Symbol.for("aurotrone.modelProviderLocalService");
 
 type ModelWithProviderLocalService = {
   [MODEL_PROVIDER_LOCAL_SERVICE_SYMBOL]?: ProviderLocalServiceTarget["service"];
@@ -96,7 +96,7 @@ const services = new Map<string, ManagedLocalService>();
 let exitHandlerInstalled = false;
 
 export function createConfiguredProviderLocalServiceAcquirer(
-  getConfig: () => OConfig,
+  getConfig: () => AurotroneConfig,
 ): AcquireConfiguredProviderLocalService {
   return async (target, signal) => {
     const resolved = resolveConfiguredProviderLocalServiceTarget(getConfig(), target);

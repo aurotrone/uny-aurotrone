@@ -12,7 +12,7 @@ import {
   type ConnectParams,
   type HelloOk,
 } from "../../packages/gateway-protocol/src/index.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   getBoundDeviceBootstrapProfile,
   redeemDeviceBootstrapTokenProfile,
@@ -120,7 +120,7 @@ type PendingChallenge = { clientKey: string; expiresAtMs: number };
 
 type WatchNodeHttpRuntimeOptions = {
   nodeRegistry: NodeRegistry;
-  getConfig: () => OConfig;
+  getConfig: () => AurotroneConfig;
   broadcast: GatewayBroadcastFn;
   rateLimiter?: AuthRateLimiter;
   nodeReapprovalCoordinator?: NodeReapprovalCoordinator;
@@ -139,7 +139,7 @@ class WatchNodePairingRateLimitError extends Error {
 
 function resolveWatchClientAddress(
   req: IncomingMessage,
-  config: OConfig,
+  config: AurotroneConfig,
 ): { clientIp?: string; rateLimitKey: string } {
   const attribution = readPreparedGatewayIngressAttribution(req);
   if (attribution && attribution.kind !== "unattributable-proxy") {

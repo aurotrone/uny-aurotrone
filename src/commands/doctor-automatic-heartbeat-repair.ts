@@ -5,14 +5,14 @@ import { createConfigReadError, isConfigReadFailure } from "../config/io.invalid
 import { ConfigMutationConflictError } from "../config/mutation-conflict.js";
 import { resolveIsConfigReadOnly } from "../config/paths.js";
 import { describeConfigSnapshotInputChange } from "../config/snapshot-inputs.js";
-import type { ConfigFileSnapshot, OConfig } from "../config/types.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.js";
 import {
   validateConfigObjectRaw,
   validateConfigObjectRawWithPlugins,
 } from "../config/validation.js";
 import { CronStoreSelectionRequiredError } from "../cron/store/selection-error.js";
 import { recordUpdateDoctorConfigMigration } from "../infra/update-doctor-config-capture.js";
-import { getODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
 import {
   projectRetiredHeartbeatConfig,
   tryProjectRetiredHeartbeatConfig,
@@ -74,7 +74,7 @@ export async function projectLegacyConfigForUpdateAdmission(
   snapshot: ConfigFileSnapshot,
   env: NodeJS.ProcessEnv,
   pluginContracts: boolean,
-): Promise<OConfig | undefined> {
+): Promise<AurotroneConfig | undefined> {
   if (snapshot.readError) {
     return undefined;
   }
@@ -166,7 +166,7 @@ export async function commitAutomaticHeartbeatRepair(
   admission: AutomaticHeartbeatRepairAdmission,
   snapshot: ConfigFileSnapshot,
 ): Promise<{ changes: string[]; warnings: string[] }> {
-  const maintenance = getODatabaseMaintenanceScope();
+  const maintenance = getAurotroneDatabaseMaintenanceScope();
   if (!maintenance?.ownsSchemaMaintenance) {
     throw new Error("Automatic heartbeat migration requires Doctor maintenance ownership.");
   }

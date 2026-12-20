@@ -10,20 +10,20 @@ import {
 } from "../../src/infra/sqlite-schema-contract.js";
 import { fingerprintSqliteSchemaCatalog } from "../../src/infra/sqlite-schema-fingerprint.js";
 import { extractSqliteTableSchema } from "../../src/infra/sqlite-schema-sql.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../src/state/o-agent-db-contract.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../src/state/aurotrone-agent-db-contract.js";
 import {
   AGENT_SCHEMA_BEFORE_COLD_CLEANUP_MARKS,
   AGENT_SCHEMA_BEFORE_OPTIONAL_REFERENCES_INDEX,
-  getOAgentMigrationSchema,
-} from "../../src/state/o-agent-schema-history.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "../../src/state/o-agent-schema.js";
-import { withLegacyWorkspaceBootstrapDeferred } from "../../src/state/o-state-db-schema-v40-lazy-additions.js";
-import { withLegacyWorkerProvisionSource } from "../../src/state/o-state-db-schema-v40-worker-provision-source.js";
+  getAurotroneAgentMigrationSchema,
+} from "../../src/state/aurotrone-agent-schema-history.js";
+import { AUROTRONE_AGENT_SCHEMA_SQL } from "../../src/state/aurotrone-agent-schema.js";
+import { withLegacyWorkspaceBootstrapDeferred } from "../../src/state/aurotrone-state-db-schema-v40-lazy-additions.js";
+import { withLegacyWorkerProvisionSource } from "../../src/state/aurotrone-state-db-schema-v40-worker-provision-source.js";
 import {
-  getOStateRuntimeSchema,
-  getOStatePredecessorSchema,
-} from "../../src/state/o-state-schema-runtime.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../../src/state/o-state-schema.js";
+  getAurotroneStateRuntimeSchema,
+  getAurotroneStatePredecessorSchema,
+} from "../../src/state/aurotrone-state-schema-runtime.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "../../src/state/aurotrone-state-schema.js";
 import {
   readSqliteAgentCatalog,
   readSqliteAgentFingerprint,
@@ -82,12 +82,12 @@ describe("generated SQLite schema catalogs", () => {
       DAEMON_RUNTIME_PIN_SCHEMA_SQL,
     ];
     for (let version = 1; version <= AUROTRONE_AGENT_SCHEMA_VERSION; version += 1) {
-      expected.push(getOAgentMigrationSchema(version));
+      expected.push(getAurotroneAgentMigrationSchema(version));
     }
     for (const includeVersionLazyAdditiveTables of [false, true]) {
       for (const includeAgentDeletionJournal of [false, true]) {
         expected.push(
-          getOStateRuntimeSchema({
+          getAurotroneStateRuntimeSchema({
             includeVersionLazyAdditiveTables,
             includeAgentDeletionJournal,
           }),
@@ -144,18 +144,18 @@ describe("generated SQLite schema catalogs", () => {
   });
 
   it("keeps predecessor schemas free of objects introduced after their version", () => {
-    const predecessor41 = getOStatePredecessorSchema(41);
+    const predecessor41 = getAurotroneStatePredecessorSchema(41);
     expectHistoricalStateCatalog(
       "f410ba904b7af3414751f66fa320d9263f708b0eedeecb4cf1f49fa73ef67022",
       predecessor41,
     );
-    const predecessor40 = getOStatePredecessorSchema(40);
+    const predecessor40 = getAurotroneStatePredecessorSchema(40);
     expect(predecessor40).not.toContain("requested_by_profile_id");
     expectHistoricalStateCatalog(
       "fcbb00212b86de19fc5fa0f04654883e4714871ea6417f63645a97c1c9e9457f",
       predecessor40,
     );
-    const predecessor39 = getOStatePredecessorSchema(39);
+    const predecessor39 = getAurotroneStatePredecessorSchema(39);
     expect(predecessor39).not.toContain(
       "CREATE TABLE IF NOT EXISTS device_pairing_browser_requests",
     );
@@ -174,13 +174,13 @@ describe("generated SQLite schema catalogs", () => {
       includeVersionLazyAdditiveTables: lazy,
       includeAgentDeletionJournal: journal,
     };
-    const current = getOStateRuntimeSchema(options);
-    const historical = getOStateRuntimeSchema(
+    const current = getAurotroneStateRuntimeSchema(options);
+    const historical = getAurotroneStateRuntimeSchema(
       options,
-      getOStatePredecessorSchema(39),
+      getAurotroneStatePredecessorSchema(39),
     );
     expectHistoricalStateCatalog(hash, historical);
-    expect(getOStateRuntimeSchema(options)).toBe(current);
+    expect(getAurotroneStateRuntimeSchema(options)).toBe(current);
   });
 
   it.each([
@@ -192,9 +192,9 @@ describe("generated SQLite schema catalogs", () => {
   ] as const)(
     "keeps the pre-provision-source catalog readable after a build swap (%s)",
     (flags, hash) => {
-      const predecessor = withLegacyWorkerProvisionSource(getOStatePredecessorSchema(40));
+      const predecessor = withLegacyWorkerProvisionSource(getAurotroneStatePredecessorSchema(40));
       const historical = flags
-        ? getOStateRuntimeSchema(
+        ? getAurotroneStateRuntimeSchema(
             { includeVersionLazyAdditiveTables: flags[0], includeAgentDeletionJournal: flags[1] },
             predecessor,
           )
@@ -205,11 +205,11 @@ describe("generated SQLite schema catalogs", () => {
 
   it("retains the runtime between browser pairing and deferred bootstrap", () => {
     const options = { includeVersionLazyAdditiveTables: true, includeAgentDeletionJournal: true };
-    const current = getOStateRuntimeSchema(options);
-    const historical = getOStateRuntimeSchema(
+    const current = getAurotroneStateRuntimeSchema(options);
+    const historical = getAurotroneStateRuntimeSchema(
       options,
       withLegacyWorkspaceBootstrapDeferred(
-        withLegacyWorkerProvisionSource(getOStatePredecessorSchema(40)),
+        withLegacyWorkerProvisionSource(getAurotroneStatePredecessorSchema(40)),
       ),
     );
     expect(historical).toContain("CREATE TABLE IF NOT EXISTS device_pairing_browser_requests");
@@ -217,7 +217,7 @@ describe("generated SQLite schema catalogs", () => {
       "d99906589af97e0bc4e77af6f5e155e6eb689abfde8ef42d8534862f0c0f4d7d",
       historical,
     );
-    expect(getOStateRuntimeSchema(options)).toBe(current);
+    expect(getAurotroneStateRuntimeSchema(options)).toBe(current);
   });
 
   it.each([

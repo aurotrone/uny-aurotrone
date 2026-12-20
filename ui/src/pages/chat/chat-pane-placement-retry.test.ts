@@ -81,7 +81,7 @@ describe("durable placement move retry", () => {
         target,
       });
       expect(reconcileMutation).toHaveBeenCalledWith("main");
-      expect(document.querySelector("o-modal-dialog")).toBeNull();
+      expect(document.querySelector("aurotrone-modal-dialog")).toBeNull();
     },
   );
 
@@ -128,7 +128,7 @@ describe("durable placement move retry", () => {
     }
     await run();
     expect(request).not.toHaveBeenCalled();
-    expect(document.querySelector("o-modal-dialog")).toBeNull();
+    expect(document.querySelector("aurotrone-modal-dialog")).toBeNull();
   });
 
   it("requires explicit destructive confirmation again when retrying abandonment", async () => {
@@ -219,7 +219,7 @@ describe("durable placement move retry", () => {
       );
       await pane.changeHeaderPlacement(session, "recover");
       expect(request).not.toHaveBeenCalled();
-      expect(document.querySelector("o-modal-dialog")).toBeNull();
+      expect(document.querySelector("aurotrone-modal-dialog")).toBeNull();
     },
   );
 });

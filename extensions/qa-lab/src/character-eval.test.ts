@@ -201,7 +201,7 @@ describe("runQaCharacterEval", () => {
   }
 
   beforeEach(async () => {
-    tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "o-character-eval-test-"));
+    tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-character-eval-test-"));
   });
 
   afterEach(async () => {

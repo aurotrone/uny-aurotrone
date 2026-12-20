@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
 import {
   captureActiveAgentToolUsageRuns,
@@ -15,7 +15,7 @@ const storage = vi.hoisted(() => ({
 // mock-isolation: only the recorder's persistence boundary is replaced; no database/runtime boot.
 vi.mock("../config/sessions/tool-usage.js", () => storage);
 
-const config: OConfig = {
+const config: AurotroneConfig = {
   agents: { defaults: { experimental: { usageRankedToolIndex: true } } },
 };
 const recorders: RunToolUsageRecorder[] = [];

@@ -1,5 +1,5 @@
-import { uniqueStrings } from "o/plugin-sdk/string-coerce-runtime";
-import { normalizeE164 } from "o/plugin-sdk/text-utility-runtime";
+import { uniqueStrings } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { normalizeE164 } from "aurotrone/plugin-sdk/text-utility-runtime";
 
 export function noteGroupMember(
   groupMemberNames: Map<string, Map<string, string>>,

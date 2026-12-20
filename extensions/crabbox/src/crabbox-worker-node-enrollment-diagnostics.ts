@@ -1,5 +1,5 @@
-import { redactToolPayloadText } from "o/plugin-sdk/logging-core";
-import { truncateUtf8Prefix } from "o/plugin-sdk/text-utility-runtime";
+import { redactToolPayloadText } from "aurotrone/plugin-sdk/logging-core";
+import { truncateUtf8Prefix } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { crabboxCommandOutput, leaseRunArgs, runCrabboxCommand } from "./crabbox-worker-command.js";
 import type { CrabboxOperatingSystem } from "./crabbox-worker-profile.js";
 import {

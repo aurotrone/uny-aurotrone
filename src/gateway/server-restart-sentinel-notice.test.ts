@@ -16,8 +16,8 @@ import * as runs from "../infra/update-run-ledger.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../plugins/runtime.js";
 import * as admission from "../process/gateway-work-admission.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
-import * as stateDb from "../state/o-state-db.js";
-import { claimOStateOwnership } from "../state/o-state-ownership-operations.js";
+import * as stateDb from "../state/aurotrone-state-db.js";
+import { claimAurotroneStateOwnership } from "../state/aurotrone-state-ownership-operations.js";
 import { createOutboundTestPlugin, createTestRegistry } from "../test-utils/channel-plugins.js";
 import { captureEnv, setTestEnvValue } from "../test-utils/env.js";
 import { useSessionStoreTempDirs } from "../test-utils/session-state-cleanup.js";
@@ -101,7 +101,7 @@ async function useRealDelivery() {
 }
 function capturedCustody(stateDir: string, owner: string) {
   setTestEnvValue("AUROTRONE_SUPERVISOR_MODE", "external");
-  claimOStateOwnership(owner, { env: process.env });
+  claimAurotroneStateOwnership(owner, { env: process.env });
   return captureDeliveryQueueStateContext(stateDir);
 }
 const notDispatched = (retryable: boolean | "when_connected") =>
@@ -113,21 +113,21 @@ const notDispatched = (retryable: boolean | "when_connected") =>
 describe("restart sentinel notice recovery", () => {
   let envSnapshot: ReturnType<typeof captureEnv> | undefined;
   let stateDir = "";
-  const tempDirs = useSessionStoreTempDirs(afterAll, "o-restart-notice-");
+  const tempDirs = useSessionStoreTempDirs(afterAll, "aurotrone-restart-notice-");
   afterEach(async () => {
     vi.useRealTimers();
     vi.restoreAllMocks();
     admission.resetGatewayWorkAdmission();
     resetPluginRuntimeStateForTest();
-    await stateDb.closeOStateDatabaseAsync();
-    stateDb.closeOStateDatabaseForTest();
+    await stateDb.closeAurotroneStateDatabaseAsync();
+    stateDb.closeAurotroneStateDatabaseForTest();
     resetConfigRuntimeState();
     envSnapshot?.restore();
     envSnapshot = undefined;
   });
 
   beforeEach(() => {
-    stateDb.closeOStateDatabaseForTest();
+    stateDb.closeAurotroneStateDatabaseForTest();
     stateDir = tempDirs.make();
     envSnapshot = captureEnv(["AUROTRONE_STATE_DIR", "AUROTRONE_SUPERVISOR_MODE"]);
     setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);

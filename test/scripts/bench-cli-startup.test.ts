@@ -27,7 +27,7 @@ function cliSample(overrides: Partial<CliSample> = {}): CliSample {
   return { maxRssMb: 50, exitCode: 0, signal: null, ...overrides };
 }
 
-const failures = (overrides: Partial<CaseResult> = {}, entry = "o.mjs") =>
+const failures = (overrides: Partial<CaseResult> = {}, entry = "aurotrone.mjs") =>
   testing.collectFailedSamples({
     entry,
     cases: [
@@ -80,7 +80,7 @@ const configFixture = (id: string) =>
 const memoryTempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 it("routes synthetic samples and their state through the explicit transport without runner environment", () => {
-  const root = memoryTempDirs.make("o-cli-transport-");
+  const root = memoryTempDirs.make("aurotrone-cli-transport-");
   const prefix = join(root, "transport.mjs");
   const entry = join(root, "entry.mjs");
   const calls = join(root, "calls.jsonl");
@@ -144,7 +144,7 @@ console.log("fixture version");
 });
 
 it("rejects transported runtime RSS before launching the SUT filesystem helper", () => {
-  const root = memoryTempDirs.make("o-cli-rss-transport-");
+  const root = memoryTempDirs.make("aurotrone-cli-rss-transport-");
   const prefix = join(root, "transport.mjs");
   const witness = join(root, "prefix-launched");
   writeFileSync(
@@ -163,7 +163,7 @@ throw new Error("SUT prefix must not launch");`,
 });
 
 it("selects the same runtime when its launcher exits first", () => {
-  const tmpDir = memoryTempDirs.make("o-cli-rss-parent-first-");
+  const tmpDir = memoryTempDirs.make("aurotrone-cli-rss-parent-first-");
   const entryPath = join(tmpDir, "entry.mjs");
   writeFileSync(
     entryPath,
@@ -201,7 +201,7 @@ it.each([
 it.runIf(process.platform !== "win32")(
   "cleans timed-out benchmark process groups when the leader exits first",
   async ({ signal }) => {
-    const tmpDir = memoryTempDirs.make("o-cli-startup-timeout-group-");
+    const tmpDir = memoryTempDirs.make("aurotrone-cli-startup-timeout-group-");
     const entryPath = join(tmpDir, "entry.mjs");
     const leaderPidPath = join(tmpDir, "leader.pid");
     const childPidPath = join(tmpDir, "child.pid");
@@ -266,7 +266,7 @@ try {
         {
           ...process.env,
           HOME: tmpDir,
-          AUROTRONE_STATE_DIR: join(tmpDir, ".o"),
+          AUROTRONE_STATE_DIR: join(tmpDir, ".aurotrone"),
           AUROTRONE_TEST_CLI_STARTUP_TIMEOUT_KILL_GRACE_MS: "50",
           VITEST: "1",
         },
@@ -325,7 +325,7 @@ it.each<[Partial<CaseResult>, string[], string?]>([
       " sample 1: exited with expected code 1 but output did not match expected clean-state markers (Gateway target:)",
     ],
   ],
-])("reports failures for %j", (overrides, expected, entry = "o.mjs") => {
+])("reports failures for %j", (overrides, expected, entry = "aurotrone.mjs") => {
   const label = `${entry} ${overrides.id ?? "version"}`;
   expect(failures(overrides, entry)).toEqual(expected.map((suffix) => label + suffix));
 });

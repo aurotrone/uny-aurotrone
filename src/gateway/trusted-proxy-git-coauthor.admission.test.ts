@@ -10,7 +10,7 @@ import {
   gitCoauthorOrganizationPolicy,
 } from "../../packages/gateway-protocol/src/schema/git-coauthor-identity.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import {
   getCanonicalUserPreferences,
@@ -19,14 +19,14 @@ import {
 import { onUserProfilesChanged } from "../state/user-profile-events.js";
 import { resolveUserProfileGitHubAttribution } from "../state/user-profile-github-identity.js";
 import { ensureCanonicalUserProfileForEmail } from "../state/user-profile-writes.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { authorizeHttpGatewayConnect, resolveGatewayAuth } from "./auth.js";
 import { resolveAuthenticatedHttpUserProfile } from "./http-auth-user-profile.js";
 import { resolveGatewayConnectProfileAdmission } from "./server/ws-connection/connect-user-profile.js";
 import { disposeGatewayDelegationCredentials } from "./trusted-proxy-delegation.js";
 import { syncTrustedProxyGitCoauthor } from "./trusted-proxy-git-coauthor.js";
 
-const cfg: OConfig = {
+const cfg: AurotroneConfig = {
   gateway: {
     roles: {
       default: "member",
@@ -51,7 +51,7 @@ const authResult = { ok: true, method: "trusted-proxy" as const, user: "oidc:iss
 
 describe("organization credit through authenticated profile admission", () => {
   it("preserves the OCE profile and requires verified credit and fresh consent", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const dir = mkdtempSync(join(tmpdir(), "oce-credit-admission-"));
       const credentialFile = join(dir, "key");
       const credential = "de".repeat(32);
@@ -71,7 +71,7 @@ describe("organization credit through authenticated profile admission", () => {
       req.headers = {
         "x-occ-identity": subject,
         "x-occ-browser-key": credential,
-        "x-o-scopes": "operator.sessions.write",
+        "x-aurotrone-scopes": "operator.sessions.write",
         "x-forwarded-for": "203.0.113.10",
         "x-forwarded-proto": "https",
         "x-credit-name": identity.name,
@@ -177,7 +177,7 @@ describe("organization credit through authenticated profile admission", () => {
   it.each(["http", "websocket"] as const)(
     "admits %s sign-in with 128 saved user preferences while synchronizing organization credit",
     async (transport) => {
-      await withOTestState({ scenario: "minimal" }, async () => {
+      await withAurotroneTestState({ scenario: "minimal" }, async () => {
         setRuntimeConfigSnapshot(cfg);
         const profile = await ensureCanonicalUserProfileForEmail(authResult.user);
         const saved = {
@@ -267,8 +267,8 @@ describe("organization credit through authenticated profile admission", () => {
   );
 
   it("imports defaults when a GitHub-backed profile would otherwise be deferred", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
-      const config: OConfig = { gateway: { auth: cfg.gateway?.auth } };
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+      const config: AurotroneConfig = { gateway: { auth: cfg.gateway?.auth } };
       setRuntimeConfigSnapshot(config);
       const profile = await ensureCanonicalUserProfileForEmail(authResult.user);
       const connected = await resolveGatewayConnectProfileAdmission({
@@ -308,7 +308,7 @@ describe("organization credit through authenticated profile admission", () => {
 });
 
 it("publishes profile invalidation for changed and cleared proxy details only", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot(cfg);
     const profile = await ensureCanonicalUserProfileForEmail(authResult.user);
     const changed = vi.fn();
@@ -350,7 +350,7 @@ it("imports admitted proxy credit, preserves unrelated sign-ins and clears inval
     "x-credit-email-verified": "true",
   };
 
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const profile = await ensureCanonicalUserProfileForEmail(authResult.user);
     const params = { authConfig, authResult, headers, profileId: profile.id };
     const read = async () =>

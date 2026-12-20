@@ -4,7 +4,7 @@ import { expectDefined } from "@aurotrone/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import * as embeddedAgent from "../agents/embedded-agent.js";
 import { runSystemAgentWithInference } from "../commands/system-agent-with-inference.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as loggingConfig from "../logging/config.js";
 import * as pluginMetadata from "../plugins/plugin-metadata-snapshot.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
@@ -49,7 +49,7 @@ const syntheticStructuredValue = "140392-structured-placeholder";
 const syntheticCustomValue = "PR140392_PRIVATE_SAMPLE";
 
 async function observeScenario(scenario: FailurePhase, json: boolean) {
-  await withTestDir({ prefix: "o-error-reporting-140392-" }, async (root) => {
+  await withTestDir({ prefix: "aurotrone-error-reporting-140392-" }, async (root) => {
     const phases: string[] = [];
     const tempDirs: string[] = [];
     const marker = `dependency-${scenario}-reason-140392`;
@@ -70,7 +70,7 @@ async function observeScenario(scenario: FailurePhase, json: boolean) {
     vi.spyOn(loggingConfig, "readLoggingConfig").mockReturnValue(policy);
     vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
     vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(root, "missing-config.json"));
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: {
         ownership: "explicit",
         entries: { main: { workspace: root, agentDir: path.join(root, "main-agent") } },

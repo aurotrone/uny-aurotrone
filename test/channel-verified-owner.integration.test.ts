@@ -47,7 +47,7 @@ import type {
 } from "../src/channels/message-access/runtime-types.js";
 import type { AnyChannelPlugin } from "../src/channels/plugins/types.plugin.js";
 import { setRuntimeConfigSnapshot } from "../src/config/runtime-snapshot.js";
-import type { OConfig } from "../src/config/types.o.js";
+import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
 import { createPluginRuntimeMock } from "../src/plugin-sdk/test-helpers/plugin-runtime-mock.js";
 import {
   captureActivePluginRegistrySnapshot,
@@ -57,11 +57,11 @@ import {
 import type { PluginRuntime } from "../src/plugins/runtime/types.js";
 import { publishCanonicalUserChannelPolicy } from "../src/state/user-channel-identity-operations.js";
 import { createTestRegistry } from "../src/test-utils/channel-plugins.js";
-import { withOTestState } from "../src/test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../src/test-utils/aurotrone-test-state.js";
 
 type Resolve = (params: {
   runtime: PluginRuntime;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   contextBinding: ChannelIngressContextBinding;
 }) => Promise<ResolvedChannelMessageIngress>;
 type Cell = {
@@ -103,8 +103,8 @@ async function admitOwner(cell: Cell) {
   ]);
   stageActivePluginRegistry(registry, null, "default");
   try {
-    return await withOTestState({ scenario: "minimal" }, async () => {
-      const cfg: OConfig = { commands: { ownerAllowFrom: [cell.owner] } };
+    return await withAurotroneTestState({ scenario: "minimal" }, async () => {
+      const cfg: AurotroneConfig = { commands: { ownerAllowFrom: [cell.owner] } };
       setRuntimeConfigSnapshot(cfg);
       await publishCanonicalUserChannelPolicy(cfg.gateway, cfg.commands?.ownerAllowFrom);
       const host = createHostIngressFixture(channelId, cfg);

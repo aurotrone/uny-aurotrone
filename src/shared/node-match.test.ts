@@ -28,7 +28,7 @@ describe("shared/node-match", () => {
 
   it("keeps equally strong current and unspecified client ties ambiguous", () => {
     for (const connected of [true, false, undefined]) {
-      const nodes = ["o-macos", undefined].map((clientId, index) => ({
+      const nodes = ["aurotrone-macos", undefined].map((clientId, index) => ({
         nodeId: `node-${index}`,
         displayName: "Shared Desk",
         clientId,

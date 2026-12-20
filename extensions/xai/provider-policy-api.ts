@@ -1,8 +1,8 @@
 import type {
   ProviderDefaultThinkingPolicyContext,
   ProviderThinkingProfile,
-} from "o/plugin-sdk/plugin-entry";
-import type { ProviderFastModePolicyContext } from "o/plugin-sdk/provider-model-types";
+} from "aurotrone/plugin-sdk/plugin-entry";
+import type { ProviderFastModePolicyContext } from "aurotrone/plugin-sdk/provider-model-types";
 import { resolveXaiFastModelId } from "./fast-mode.js";
 import { resolveXaiCatalogEntry } from "./model-definitions.js";
 import {

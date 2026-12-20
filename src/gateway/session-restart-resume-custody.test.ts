@@ -26,16 +26,16 @@ import { loadSessionTranscriptEvents } from "../config/sessions/session-transcri
 import type { InternalSessionEntry } from "../config/sessions/types.js";
 import { getPluginRuntimeGatewayRequestScope } from "../plugins/runtime/gateway-request-scope.js";
 import {
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
-import { ensureSessionPendingInputsSchema } from "../state/o-agent-pending-inputs-schema.js";
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
+import { ensureSessionPendingInputsSchema } from "../state/aurotrone-agent-pending-inputs-schema.js";
 import {
-  closeOStateDatabaseAsync,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
 import { ensureGatewayOwnerProfile, ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import type { QueuedOperatorRecoverySource } from "./operator-run-recovery-source.codec.js";
 import { captureQueuedOperatorRecoverySource } from "./operator-run-recovery-source.js";
 import {
@@ -78,7 +78,7 @@ it.each([
 ] as const)(
   "retains private queued-input bytes with $requester custody when ended=$ended, correction=$correction",
   ({ requester, ended, correction }) =>
-    withOTestState(
+    withAurotroneTestState(
       {
         scenario: "minimal",
         env: {
@@ -137,9 +137,9 @@ it.each([
         expect(
           await appendSessionTranscriptReport(target, {
             kind: "custom",
-            customTypes: ["o.system-note"],
+            customTypes: ["aurotrone.system-note"],
             selectReport: () => ({
-              customType: "o.system-note",
+              customType: "aurotrone.system-note",
               content: savedTranscript,
               display: true,
             }),
@@ -207,7 +207,7 @@ it.each([
             { ...storedChild.childSessionIdentity, updatedAt: 1 },
           );
         }
-        runOStateWriteTransaction((database) =>
+        runAurotroneStateWriteTransaction((database) =>
           writeSubagentRunValuesInDatabase(
             database,
             [
@@ -236,7 +236,7 @@ it.each([
             sourceSessionKey: storedChild.childSessionKey,
           },
         });
-        const database = openOAgentDatabase({ agentId: target.agentId });
+        const database = openAurotroneAgentDatabase({ agentId: target.agentId });
         ensureSessionPendingInputsSchema(database.db);
         database.db
           .prepare(`INSERT INTO session_pending_inputs (
@@ -254,8 +254,8 @@ it.each([
             "release-generation",
             2,
           );
-        await closeOAgentDatabasesAsync(stateDir);
-        await closeOStateDatabaseAsync();
+        await closeAurotroneAgentDatabasesAsync(stateDir);
+        await closeAurotroneStateDatabaseAsync();
         clearSubagentRunsReadCacheForTest();
         try {
           expect(await restoreSubagentRunsFromDisk({ runs: subagentRuns })).toBe(1);
@@ -533,7 +533,7 @@ async function deliverOwedNoticeAfterRestart(params: {
 it.each(["profile", "unattributed"] as const)(
   "refuses a completed child's missing %s requester without losing saved work",
   (requester) =>
-    withOTestState({ scenario: "minimal" }, async () => {
+    withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       const person = ensureGatewayOwnerProfile("Restart custody owner");
       const target = {
@@ -556,9 +556,9 @@ it.each(["profile", "unattributed"] as const)(
       expect(
         await appendSessionTranscriptReport(target, {
           kind: "custom",
-          customTypes: ["o.system-note"],
+          customTypes: ["aurotrone.system-note"],
           selectReport: () => ({
-            customType: "o.system-note",
+            customType: "aurotrone.system-note",
             content: saved,
             display: true,
           }),
@@ -613,7 +613,7 @@ it.each([
 ])(
   "wakes the parent once across two recoveries with the saved $requester requester's scopes",
   ({ scopes, admin }) =>
-    withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+    withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
       setRuntimeConfigSnapshot({});
       const profile = ensureProfileForEmail("restart-requester@example.test");
       const spawned = await createOperatorRecoveryFixture({
@@ -644,7 +644,7 @@ it.each([
 );
 
 it("still refuses a requester whose device was revoked at every restart", () =>
-  withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+  withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
     setRuntimeConfigSnapshot({});
     const profile = ensureProfileForEmail("revoked-requester@example.test");
     const device = pairedOperator();
@@ -707,7 +707,7 @@ it("still refuses a requester whose device was revoked at every restart", () =>
   }));
 
 it("recovers a sibling child when another child's saved requester is refused", () =>
-  withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+  withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
     setRuntimeConfigSnapshot({});
     const target = {
       agentId: "main",
@@ -773,7 +773,7 @@ it("recovers a sibling child when another child's saved requester is refused", (
 it.for(["archived", "replaced", "reset"] as const)(
   "does not recover completion custody from a stale %s requester snapshot",
   (change) =>
-    withOTestState({ scenario: "minimal" }, async () => {
+    withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       const person = ensureGatewayOwnerProfile("Restart custody owner");
       const target = {
@@ -843,7 +843,7 @@ it.for([
 ] as const)(
   "recovers completion custody of work from scope $marker/$stored only at startup scope $startup",
   ({ stored, marker, startup, recovers }) =>
-    withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+    withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
       setRuntimeConfigSnapshot({});
       const person = ensureGatewayOwnerProfile("Restart custody owner");
       const target = {

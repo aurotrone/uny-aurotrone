@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 
 struct ChatWorkspaceConflict {
     static let customType = "cloud-workspace-conflict"
@@ -27,7 +27,7 @@ struct ChatWorkspaceConflict {
             String(format: String(localized: "%lld paths"), self.totalCount)
     }
 
-    init?(_ message: OChatMessage) {
+    init?(_ message: AurotroneChatMessage) {
         guard message.role == "custom", message.customType == Self.customType,
               let details = message.details?.dictionaryValue,
               let entries = details["paths"]?.arrayValue, !entries.isEmpty,

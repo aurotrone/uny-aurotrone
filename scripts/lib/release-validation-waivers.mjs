@@ -17,7 +17,7 @@ export async function readReleaseValidationWaiversAsync(readSource) {
 export function parseReleaseValidationWaivers(source) {
   const policy = JSON.parse(source);
   if (
-    policy?.schema !== "o.release-validation-waivers/v1" ||
+    policy?.schema !== "aurotrone.release-validation-waivers/v1" ||
     !Array.isArray(policy.waivers) ||
     policy.waivers.length > 512
   ) {

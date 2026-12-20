@@ -1,6 +1,6 @@
 import type { SessionEntry } from "../../config/sessions.js";
 import type { SessionSourceAssertion } from "../../config/sessions/session-source-authority.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { MediaFact } from "../../media/media-facts.js";
 import type { PromptImageOrderEntry } from "../../media/prompt-image-order.js";
 import type { CommandLaneConfiguration } from "../../process/lanes.js";
@@ -15,8 +15,8 @@ export type StartAgentRunExecutionParams = {
   executionSource?: SessionSourceAssertion;
   prepared: PreparedAgentRunDispatch;
   request: AgentRunRequest;
-  cfg: OConfig;
-  cfgForAgent?: OConfig;
+  cfg: AurotroneConfig;
+  cfgForAgent?: AurotroneConfig;
   sessionEntry?: SessionEntry;
   resolvedSessionKey?: string;
   requestedSessionKey?: string;

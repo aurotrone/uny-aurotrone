@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import { readSqliteSourceContentVersionSync } from "../infra/sqlite-snapshot-source.js";
-import { getODatabaseMaintenanceScope } from "./o-state-db-async-lifecycle.js";
-import { AurotroneStateDatabaseCache } from "./o-state-db-cache.js";
-import { isExistingOStateSchema } from "./o-state-db-schema-policy.js";
-import { existingPathOrUndefined } from "./o-state-db.paths.js";
+import { getAurotroneDatabaseMaintenanceScope } from "./aurotrone-state-db-async-lifecycle.js";
+import { openAuroStateDatabaseCache } from "./aurotrone-state-db-cache.js";
+import { isExistingAurotroneStateSchema } from "./aurotrone-state-db-schema-policy.js";
+import { existingPathOrUndefined } from "./aurotrone-state-db.paths.js";
 
 const versions = new WeakMap<object, { fingerprint: string; version: string }>();
 
@@ -12,14 +12,14 @@ export function readAdmittedStateContentVersion(
   env: NodeJS.ProcessEnv,
 ): string | undefined {
   const assertCurrent = () => {
-    getODatabaseMaintenanceScope()?.assertReadAdmission();
-    AurotroneStateDatabaseCache.assertOStateDatabaseFreshOpenAllowedAtPath(pathname, env);
+    getAurotroneDatabaseMaintenanceScope()?.assertReadAdmission();
+    openAuroStateDatabaseCache.assertAurotroneStateDatabaseFreshOpenAllowedAtPath(pathname, env);
   };
   assertCurrent();
   if (existingPathOrUndefined(pathname) === undefined) {
     return undefined;
   }
-  const scope = getODatabaseMaintenanceScope();
+  const scope = getAurotroneDatabaseMaintenanceScope();
   const fingerprint = () => {
     const canonical = fs.realpathSync.native(pathname);
     return ["", "-wal", "-journal"]
@@ -40,5 +40,5 @@ export function readAdmittedStateContentVersion(
     versions.set(scope, { fingerprint: before, version });
   }
   assertCurrent();
-  return version && `${isExistingOStateSchema(pathname)}:${version}:${fingerprint()}`;
+  return version && `${isExistingAurotroneStateSchema(pathname)}:${version}:${fingerprint()}`;
 }

@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../../test/helpers/temp-dir.js";
 import { writeFixtureJsonSync } from "../../../cli/cli-fixtures.test-support.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { discoverConfiguredPluginLoadPaths } from "../../../plugins/discovery.js";
 import { clearPluginMetadataLifecycleCaches } from "../../../plugins/plugin-metadata-lifecycle.js";
 import { maybeRepairBundledPluginLoadPaths } from "./bundled-plugin-load-paths.js";
@@ -13,7 +13,7 @@ beforeEach(clearPluginMetadataLifecycleCaches);
 afterEach(clearPluginMetadataLifecycleCaches);
 
 it("preserves missing packaged aliases while removing inspected aliases and retaining custom duplicates", () => {
-  const stateDir = tempDirs.make("o-alias-availability-");
+  const stateDir = tempDirs.make("aurotrone-alias-availability-");
   const bundledRoot = path.join(
     stateDir,
     "current",
@@ -24,7 +24,7 @@ it("preserves missing packaged aliases while removing inspected aliases and reta
   );
   const healthyAlias = path.join(bundledRoot, "alias-demo");
   fs.mkdirSync(healthyAlias, { recursive: true });
-  writeFixtureJsonSync(path.join(healthyAlias, "o.plugin.json"), {
+  writeFixtureJsonSync(path.join(healthyAlias, "aurotrone.plugin.json"), {
     id: "alias-demo",
     configSchema: {},
   });
@@ -45,7 +45,7 @@ it("preserves missing packaged aliases while removing inspected aliases and reta
   );
   const customPath = path.join(stateDir, "custom-plugin");
   const paths = [missingAlias, healthyAlias, customPath, customPath];
-  const config: OConfig = { plugins: { load: { paths } } };
+  const config: AurotroneConfig = { plugins: { load: { paths } } };
   const env = {
     ...process.env,
     HOME: stateDir,

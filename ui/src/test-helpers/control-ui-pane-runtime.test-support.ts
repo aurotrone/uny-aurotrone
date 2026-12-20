@@ -7,14 +7,14 @@ export function createControlUiPaneRuntimeTestAdapterScript(): string {
 function installControlUiPaneRuntimeTestAdapter() {
   // SAFETY: The existing opt-in render instrumentation uses this shared hook contract.
   const scope = window as Window & {
-    oRenderLifecycleTestHook?: typeof notifyRenderLifecycleForTest;
-    oPaneRuntimeTestAdapterInstalled?: boolean;
+    aurotroneRenderLifecycleTestHook?: typeof notifyRenderLifecycleForTest;
+    aurotronePaneRuntimeTestAdapterInstalled?: boolean;
   };
-  if (scope.oPaneRuntimeTestAdapterInstalled) {
+  if (scope.aurotronePaneRuntimeTestAdapterInstalled) {
     return;
   }
   const owners = new WeakMap<HTMLElement, WeakRef<object>>();
-  let probe = scope.oRenderLifecycleTestHook;
+  let probe = scope.aurotroneRenderLifecycleTestHook;
 
   const forwardPaneProbes = (element: HTMLElement) => {
     const readOwner = () => owners.get(element)?.deref();
@@ -66,7 +66,7 @@ function installControlUiPaneRuntimeTestAdapter() {
 
   const notify: typeof notifyRenderLifecycleForTest = (host, phase) => {
     const element: unknown = host instanceof HTMLElement ? host : Reflect.get(host, "element");
-    if (element instanceof HTMLElement && element.localName === "o-chat-pane") {
+    if (element instanceof HTMLElement && element.localName === "aurotrone-chat-pane") {
       if (!(host instanceof HTMLElement)) {
         if (!owners.has(element)) {
           forwardPaneProbes(element);
@@ -78,12 +78,12 @@ function installControlUiPaneRuntimeTestAdapter() {
     }
     probe?.(host, phase);
   };
-  Object.defineProperty(scope, "oRenderLifecycleTestHook", {
+  Object.defineProperty(scope, "aurotroneRenderLifecycleTestHook", {
     configurable: true,
     get: () => notify,
     set(next: typeof notifyRenderLifecycleForTest | undefined) {
       probe = next;
     },
   });
-  scope.oPaneRuntimeTestAdapterInstalled = true;
+  scope.aurotronePaneRuntimeTestAdapterInstalled = true;
 }

@@ -1,7 +1,7 @@
 import "../test-utils/prepare-compiled-subprocesses.js";
 import process from "node:process";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveManifestCommandAliasOwnerInRegistry } from "../plugins/manifest-command-aliases.js";
 import type * as ProcessSupervisorModule from "../process/supervisor/index.js";
 import { createDeferredCore } from "../shared/deferred.js";
@@ -217,7 +217,7 @@ describe("plugin command policy", () => {
     ).toContain("plugins.entries.browser.enabled=false");
   });
 
-  it.each<[string, string, boolean, OConfig]>([
+  it.each<[string, string, boolean, AurotroneConfig]>([
     [
       "voicecall",
       "voice-call",

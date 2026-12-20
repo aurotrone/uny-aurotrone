@@ -1,28 +1,28 @@
 import CryptoKit
 import Foundation
 import GRDB
-import OKit
+import AurotroneKit
 
-extension OWatchMessageJournal {
+extension AurotroneWatchMessageJournal {
     static var nowMs: Int64 {
         Int64(Date().timeIntervalSince1970 * 1000)
     }
 
     static func encode(_ value: some Encodable) throws -> String {
-        try String(bytes: OWatchChatDeliveryCodec.canonicalData(value), encoding: .utf8)!
+        try String(bytes: AurotroneWatchChatDeliveryCodec.canonicalData(value), encoding: .utf8)!
     }
 
-    static func fingerprint(_ command: OWatchChatDeliveryCommand) throws -> Data {
-        try Data(SHA256.hash(data: OWatchChatDeliveryCodec.canonicalData(command)))
+    static func fingerprint(_ command: AurotroneWatchChatDeliveryCommand) throws -> Data {
+        try Data(SHA256.hash(data: AurotroneWatchChatDeliveryCodec.canonicalData(command)))
     }
 
-    static func storeNotDispatched(_ db: Database, entry: OWatchMessageEntry) throws {
+    static func storeNotDispatched(_ db: Database, entry: AurotroneWatchMessageEntry) throws {
         try db.execute(
             sql: "UPDATE watch_message_journal SET phase = 'queued' WHERE command_id = ?",
             arguments: [entry.commandId])
     }
 
-    static func storeAccepted(_ db: Database, entry: OWatchMessageEntry, runID: String) throws {
+    static func storeAccepted(_ db: Database, entry: AurotroneWatchMessageEntry, runID: String) throws {
         try db.execute(
             sql: "UPDATE watch_message_journal SET phase = 'accepted', accepted_run_id = ? WHERE command_id = ?",
             arguments: [runID, entry.commandId])
@@ -30,21 +30,21 @@ extension OWatchMessageJournal {
 
     static func storeTerminal(
         _ db: Database,
-        entry: OWatchMessageEntry,
-        outcome: OWatchChatDeliveryOutcome,
+        entry: AurotroneWatchMessageEntry,
+        outcome: AurotroneWatchChatDeliveryOutcome,
         isSideAnswer: Bool = false,
         nowMs: Int64) throws
     {
         guard let command = entry.command else { throw DatabaseError(message: "The Watch command is missing.") }
-        let receipt = OWatchChatDeliveryReceipt(
+        let receipt = AurotroneWatchChatDeliveryReceipt(
             context: command.context,
             commandId: command.commandId,
-            state: .terminal(OWatchChatDeliveryTerminal(
-                receiptId: OWatchChatDeliveryTerminal.makeReceiptID(isSideAnswer: isSideAnswer),
+            state: .terminal(AurotroneWatchChatDeliveryTerminal(
+                receiptId: AurotroneWatchChatDeliveryTerminal.makeReceiptID(isSideAnswer: isSideAnswer),
                 outcome: outcome,
                 runId: entry.acceptedRunID,
                 completedAtMs: nowMs)))
-        try OWatchChatDeliveryCodec.validateReceipt(receipt)
+        try AurotroneWatchChatDeliveryCodec.validateReceipt(receipt)
         try db.execute(
             sql: """
             UPDATE watch_message_journal SET phase = ?, receipt_json = ?
@@ -58,12 +58,12 @@ extension OWatchMessageJournal {
 
     static func requireImport(_ db: Database) throws {
         guard try self.hasImportedLegacyMessages(db) else {
-            throw OWatchChatDeliveryError(
+            throw AurotroneWatchChatDeliveryError(
                 code: "migration_pending", message: "Open Aurotrone on iPhone to finish restoring Watch messages.")
         }
     }
 
-    static let gatewayRemovalPending = OWatchChatDeliveryError(
+    static let gatewayRemovalPending = AurotroneWatchChatDeliveryError(
         code: "gateway_removal_pending", message: "Finish removing or restoring this Gateway on iPhone.")
 
     static func requireGatewayAvailable(_ db: Database, gatewayID: String) throws {
@@ -73,23 +73,23 @@ extension OWatchMessageJournal {
             SELECT EXISTS(SELECT 1 FROM forgotten_gateways
                 WHERE gateway_hash = ? AND cleanup_phase IN (1, 2, 3))
             """,
-            arguments: [OClientDatabases.gatewayIdentityHash(gatewayID)]) == true
+            arguments: [AurotroneClientDatabases.gatewayIdentityHash(gatewayID)]) == true
         guard !pending else { throw self.gatewayRemovalPending }
     }
 
     static func requireContext(
         _ db: Database,
-        context: OWatchChatDeliveryContext,
+        context: AurotroneWatchChatDeliveryContext,
         matchRoutingContract: Bool) throws
     {
         try self.requireGatewayAvailable(db, gatewayID: context.gatewayStableID)
         let row = try self.requirePersistedGeneration(db, context: context)
         if matchRoutingContract {
-            guard let identity = OChatSessionRoutingIdentity(
+            guard let identity = AurotroneChatSessionRoutingIdentity(
                 scope: row["scope"], mainSessionKey: row["main_session_key"], defaultAgentID: row["default_agent_id"]),
                 identity.contract.utf8.elementsEqual(context.sessionRoutingContract.utf8)
             else {
-                throw OWatchChatDeliveryError(
+                throw AurotroneWatchChatDeliveryError(
                     code: "routing_changed",
                     message: String(localized: """
                     The Gateway's session routing changed. Start a new message from its current Watch context.
@@ -100,7 +100,7 @@ extension OWatchMessageJournal {
 
     static func requirePersistedGeneration(
         _ db: Database,
-        context: OWatchChatDeliveryContext) throws -> Row
+        context: AurotroneWatchChatDeliveryContext) throws -> Row
     {
         guard let row = try Row.fetchOne(
             db,
@@ -109,8 +109,8 @@ extension OWatchMessageJournal {
             let generation: String = row["watch_route_generation"],
             generation.utf8.elementsEqual(context.routeGeneration.utf8)
         else {
-            throw OWatchChatDeliveryError(
-                code: OWatchChatDeliveryCodec.staleRouteCode,
+            throw AurotroneWatchChatDeliveryError(
+                code: AurotroneWatchChatDeliveryCodec.staleRouteCode,
                 message: String(localized: """
                 This Watch message belongs to a retired Gateway route. Open Aurotrone on iPhone.
                 """))
@@ -127,7 +127,7 @@ extension OWatchMessageJournal {
         return db.changesCount
     }
 
-    static func fetchEntries(_ db: Database, owner: OWatchMessageOwner?) throws -> [OWatchMessageEntry] {
+    static func fetchEntries(_ db: Database, owner: AurotroneWatchMessageOwner?) throws -> [AurotroneWatchMessageEntry] {
         let filter = owner == nil ? "" : " WHERE gateway_id = ? AND route_generation IS ?"
         let arguments: StatementArguments = if let owner {
             [owner.gatewayStableID, owner.routeGeneration]
@@ -143,27 +143,27 @@ extension OWatchMessageJournal {
             arguments: arguments).map(self.decode)
     }
 
-    static func fetch(_ db: Database, id: String) throws -> OWatchMessageEntry? {
+    static func fetch(_ db: Database, id: String) throws -> AurotroneWatchMessageEntry? {
         try Row.fetchOne(db, sql: "SELECT * FROM watch_message_journal WHERE command_id = ?", arguments: [id])
             .map(self.decode)
     }
 
-    static func requireEntry(_ db: Database, id: String) throws -> OWatchMessageEntry {
+    static func requireEntry(_ db: Database, id: String) throws -> AurotroneWatchMessageEntry {
         guard let entry = try self.fetch(db, id: id) else {
             throw DatabaseError(message: "The Watch delivery record is missing.")
         }
         return entry
     }
 
-    static func missingOrSuperseded(_ db: Database, id: String) throws -> OWatchMessageMutation {
+    static func missingOrSuperseded(_ db: Database, id: String) throws -> AurotroneWatchMessageMutation {
         try self.fetch(db, id: id) == nil ? .missing : .superseded
     }
 
     static func current(
         _ db: Database,
         expected: ClaimIdentity,
-        phases: [OWatchMessagePhase],
-        nowMs: Int64 = Int64(Date().timeIntervalSince1970 * 1000)) throws -> OWatchMessageEntry?
+        phases: [AurotroneWatchMessagePhase],
+        nowMs: Int64 = Int64(Date().timeIntervalSince1970 * 1000)) throws -> AurotroneWatchMessageEntry?
     {
         guard let current = try self.fetch(db, id: expected.commandId),
               let command = current.command, try self.fingerprint(command) == expected.fingerprint,
@@ -175,37 +175,37 @@ extension OWatchMessageJournal {
             // Settlement records owned work; cancellable Forget only pauses new dispatch.
             // Committed Forget deletes this generation and still fences late callbacks.
             _ = try self.requirePersistedGeneration(db, context: command.context)
-        } catch is OWatchChatDeliveryError {
+        } catch is AurotroneWatchChatDeliveryError {
             return nil
         }
         return current
     }
 
-    static func decode(_ row: Row) throws -> OWatchMessageEntry {
+    static func decode(_ row: Row) throws -> AurotroneWatchMessageEntry {
         let phaseValue: String = row["phase"]
         let destinationValue: String = row["receipt_destination"]
-        guard let phase = OWatchMessagePhase(rawValue: phaseValue),
-              let destination = OWatchMessageReceiptDestination(rawValue: destinationValue)
+        guard let phase = AurotroneWatchMessagePhase(rawValue: phaseValue),
+              let destination = AurotroneWatchMessageReceiptDestination(rawValue: destinationValue)
         else { throw DatabaseError(message: "The saved Watch delivery state is unreadable.") }
-        let command: OWatchChatDeliveryCommand?
-        let receipt: OWatchChatDeliveryReceipt?
+        let command: AurotroneWatchChatDeliveryCommand?
+        let receipt: AurotroneWatchChatDeliveryReceipt?
         do {
             let commandJSON: String? = row["command_json"]
             command = try commandJSON.map { try JSONDecoder().decode(
-                OWatchChatDeliveryCommand.self,
+                AurotroneWatchChatDeliveryCommand.self,
                 from: Data($0.utf8)) }
             let receiptJSON: String? = row["receipt_json"]
             receipt = try receiptJSON.map { try JSONDecoder().decode(
-                OWatchChatDeliveryReceipt.self,
+                AurotroneWatchChatDeliveryReceipt.self,
                 from: Data($0.utf8)) }
         } catch {
             throw DatabaseError(message: "The saved Watch delivery payload is unreadable.")
         }
         let gatewayID: String? = row["gateway_id"]
-        let owner = gatewayID.map { OWatchMessageOwner(
+        let owner = gatewayID.map { AurotroneWatchMessageOwner(
             gatewayStableID: $0,
             routeGeneration: row["route_generation"]) }
-        return OWatchMessageEntry(
+        return AurotroneWatchMessageEntry(
             kind: row["kind"],
             commandId: row["command_id"],
             owner: owner,

@@ -10,7 +10,7 @@ import {
 } from "../commands/onboard-agent-target.js";
 import type { AuthChoice, OnboardOptions } from "../commands/onboard-types.js";
 import { ConfigMutationConflictError } from "../config/mutation-conflict.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import type { RuntimeEnv } from "../runtime.js";
 import { t } from "./i18n/index.js";
@@ -18,13 +18,13 @@ import { WizardCancelledError, type WizardPrompter } from "./prompts.js";
 import { readSetupConfigAuthority } from "./setup.shared.js";
 
 export type SetupModelAuthCandidate = {
-  config: OConfig;
+  config: AurotroneConfig;
   authProfiles: PreparedAuthChoiceResult["authProfiles"];
   persistAuthProfiles: PreparedAuthChoiceResult["persistAuthProfiles"];
 };
 
 async function resolveExpiredSignInProviderIds(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   agentId?: string;
   agentDir?: string;
   workspaceDir?: string;
@@ -70,7 +70,7 @@ async function resolveExpiredSignInProviderIds(params: {
 
 async function resolveAuthChoiceModelSelectionPolicy(params: {
   authChoice: string;
-  config: OConfig;
+  config: AurotroneConfig;
   workspaceDir?: string;
   resolvePreferredProviderForAuthChoice: (typeof import("../plugins/provider-auth-choice-preference.js"))["resolvePreferredProviderForAuthChoice"];
 }): Promise<{
@@ -144,7 +144,7 @@ async function resolveAuthChoiceModelSelectionPolicy(params: {
 }
 
 export async function runSetupModelAuthStep(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   stagedCandidate?: SetupModelAuthCandidate;
   opts: OnboardOptions;
   prompter: WizardPrompter;

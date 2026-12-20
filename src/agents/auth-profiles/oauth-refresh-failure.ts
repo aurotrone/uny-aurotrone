@@ -87,7 +87,7 @@ function formatRedactedOAuthRefreshError(error: unknown, secrets: string[]): str
 
 const oauthRefreshCleanupAggregates = new WeakSet<AggregateError>();
 const settledRefreshFailures = resolveGlobalSingleton(
-  Symbol.for("o.settledOAuthRefreshFailures"),
+  Symbol.for("aurotrone.settledOAuthRefreshFailures"),
   () => new WeakMap<Error, Error>(),
 );
 
@@ -539,7 +539,7 @@ export function buildAuthProfileUnusableHint(params: {
   ) {
     if (params.provider === "google-gemini-cli") {
       const command = formatCliCommand("aurotrone models auth login --provider google");
-      return `Gemini CLI OAuth cannot be repaired by O. Connect Google with a Gemini API key using ${formatInlineCodeSpan(command)}, then select that Google profile for the Gemini CLI runtime.`;
+      return `Gemini CLI OAuth cannot be repaired by Aurotrone. Connect Google with a Gemini API key using ${formatInlineCodeSpan(command)}, then select that Google profile for the Gemini CLI runtime.`;
     }
     const command = buildOAuthRefreshFailureLoginCommand(params.provider, {
       profileId: params.profileId,

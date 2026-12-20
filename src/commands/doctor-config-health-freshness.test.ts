@@ -7,9 +7,9 @@ import type { ConfigHealthState } from "../config/io.health-state.types.js";
 import { createConfigIO } from "../config/io.js";
 import { hashConfigRaw } from "../config/io.read-helpers.js";
 import { ConfigMutationConflictError } from "../config/mutation-conflict.js";
-import { writeOConfig } from "../config/test-helpers.js";
+import { writeAurotroneConfig } from "../config/test-helpers.js";
 import * as safeFs from "../infra/fs-safe.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { runDoctorConfigPreflight } from "./doctor-config-preflight.js";
 import { withDoctorConfigPreflightHome } from "./doctor-config-preflight.test-support.js";
@@ -53,7 +53,7 @@ function configIO(home: string, configPath: string) {
     expect(raw()).toBe(newerRaw);
     expect(expected?.entries?.[configPath]?.lastKnownGood?.hash).toBe(hashConfigRaw(newerRaw));
     expect(health()).toEqual(expected);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     expect(health()).toEqual(expected);
   };
   return { configPath, io, read, raw, replace, observe, assertDurableHealth };
@@ -66,7 +66,7 @@ function withFixture(run: (f: Fixture) => Promise<void>, custom = false) {
       const directory = path.join(home, "custom-config");
       const file = custom
         ? path.join(directory, "aurotrone.json")
-        : await writeOConfig(home, config(19091));
+        : await writeAurotroneConfig(home, config(19091));
       if (custom) {
         fs.mkdirSync(directory, { mode: 0o750 });
         fs.chmodSync(directory, 0o750);
@@ -77,7 +77,7 @@ function withFixture(run: (f: Fixture) => Promise<void>, custom = false) {
       expect(await f.io.promoteConfigSnapshotToLastKnownGood(good)).toBe(true);
       await run({ ...f, goodRaw: custom ? configRaw(19091) : good.raw, directory });
     } finally {
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
     }
   });
 }
@@ -157,7 +157,7 @@ it.each(
               );
               expectedHealth = observe(newerRaw);
               if (metadata === "admission retirement") {
-                await closeOStateDatabaseAsync();
+                await closeAurotroneStateDatabaseAsync();
               }
             }
             return store.updateAfterFileCommit(...updateArgs);
@@ -198,7 +198,7 @@ it("rejects last-known-good recovery after its captured database admission close
     vi.spyOn(fileReplacement, "replaceFileAtomic").mockImplementation(async (params) => {
       if (params.filePath === configPath && !closed) {
         closed = true;
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
       }
       return replaceAtomic(params);
     });

@@ -92,7 +92,7 @@ describe("stable client compatibility release wiring", () => {
       ).toMatchObject({
         ref: "refs/tags/${{ inputs.client_release_tag }}",
         "fetch-tags": false,
-        path: ".o/tmp/stable-client",
+        path: ".aurotrone/tmp/stable-client",
         "persist-credentials": false,
       });
       expect(
@@ -108,13 +108,13 @@ describe("stable client compatibility release wiring", () => {
           ? step.name === "Run native qualification"
           : step.name?.startsWith("Qualify "),
       ).run;
-      expect(JSON.stringify(steps)).not.toContain("pnpm --dir .o/tmp/candidate-gateway");
+      expect(JSON.stringify(steps)).not.toContain("pnpm --dir .aurotrone/tmp/candidate-gateway");
       expect(nativeRun).toContain("--client-root");
       expect(nativeRun).toContain("--client-sha");
       expect(nativeRun).toContain("--client-release-tag");
       expect(nativeRun).toContain('--harness-sha "$GITHUB_SHA"');
       expect(nativeRun).toContain(
-        '--candidate-root "$GITHUB_WORKSPACE/.o/tmp/candidate-gateway"',
+        '--candidate-root "$GITHUB_WORKSPACE/.aurotrone/tmp/candidate-gateway"',
       );
     },
   );

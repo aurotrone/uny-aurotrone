@@ -34,7 +34,7 @@ import {
   resolveSqliteReadScope,
   toDatabaseOptions,
 } from "../config/sessions/session-accessor.sqlite-scope.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { captureDeliveryQueueStateContext } from "../infra/delivery-queue-state-context.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { deliverOutboundPayloads } from "../infra/outbound/deliver.js";
@@ -52,17 +52,17 @@ import {
 } from "../plugins/runtime.js";
 import { resolveAgentRoute } from "../routing/resolve-route.js";
 import { readAssistantDisplayContent } from "../shared/assistant-display-content.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/o-agent-db-contract.js";
-import { withAgentDatabaseMaintenanceLease } from "../state/o-agent-db-maintenance-lease.js";
-import { migrateOAgentDatabaseForMaintenance } from "../state/o-agent-db-maintenance.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
+import { withAgentDatabaseMaintenanceLease } from "../state/aurotrone-agent-db-maintenance-lease.js";
+import { migrateAurotroneAgentDatabaseForMaintenance } from "../state/aurotrone-agent-db-maintenance.js";
 import {
-  closeOAgentDatabasesAsync,
-  runOAgentWriteTransaction,
-} from "../state/o-agent-db.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+  closeAurotroneAgentDatabasesAsync,
+  runAurotroneAgentWriteTransaction,
+} from "../state/aurotrone-agent-db.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import { loadBundledPluginFacade } from "../test-utils/bundled-plugin-public-surface.js";
 import { createOutboundTestPlugin, createTestRegistry } from "../test-utils/channel-plugins.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { normalizeSessionDeliveryState } from "../utils/delivery-context.shared.js";
 import { commitConfirmedVisibleMessage } from "./confirmed-visible-message.js";
 import { beginSessionEffect } from "./session-controller.lifecycle.js";
@@ -82,14 +82,14 @@ describe("confirmed visible message ownership", () => {
   const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
     afterEach(async () => {
       for (const dir of tempDirs.dirs) {
-        await closeOAgentDatabasesAsync(dir);
+        await closeAurotroneAgentDatabasesAsync(dir);
       }
       cleanup();
     }),
   );
 
   function setup() {
-    const dir = tempDirs.make("o-visible-owner-");
+    const dir = tempDirs.make("aurotrone-visible-owner-");
     const storePath = path.join(dir, "agents", "main", "sessions", "sessions.json");
     return {
       storePath,
@@ -128,7 +128,7 @@ describe("confirmed visible message ownership", () => {
   ])(
     "creates destination history for an unowned $kind send and deduplicates its replay",
     async ({ payload, expectedText }) => {
-      await withOTestState({ scenario: "minimal" }, async () => {
+      await withAurotroneTestState({ scenario: "minimal" }, async () => {
         const { params, storePath } = setup();
         const assertDirectAdapterHandoff = vi.fn(() => {
           throw new Error("Transport authority revoked after delivery acceptance");
@@ -159,7 +159,7 @@ describe("confirmed visible message ownership", () => {
   );
 
   it("records confirmed document and local audio sends without a failure while retaining its managed image", async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const { params, storePath } = setup();
       const documentPath = path.join(state.workspaceDir, "report.pdf");
       const imagePath = path.join(state.workspaceDir, "chart.png");
@@ -218,7 +218,7 @@ describe("confirmed visible message ownership", () => {
   });
 
   it("keeps legacy SDK mirrors source-compatible without granting another transcript target", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const { params, storePath } = setup();
       const registry = captureActivePluginRegistrySnapshot();
       const warning = vi.spyOn(process, "emitWarning").mockImplementation(() => {});
@@ -286,7 +286,7 @@ describe("confirmed visible message ownership", () => {
   });
 
   it("does not wait on or duplicate its active producing conversation", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const { params, storePath } = setup();
       const producerKey = route.sessionKey;
       await replaceSessionEntry(
@@ -328,7 +328,7 @@ describe("confirmed visible message ownership", () => {
   });
 
   it("does not confuse two topics of a producing chat", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const { params, storePath } = setup();
       await replaceSessionEntry(
         { sessionKey: "agent:main:main", storePath },
@@ -369,7 +369,7 @@ describe("confirmed visible message ownership", () => {
     plugin: ChannelPlugin,
     run: (storePath: string) => Promise<void>,
   ) {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const registry = captureActivePluginRegistrySnapshot();
       setActivePluginRegistry(
         createTestRegistry([{ pluginId: plugin.id, source: "test", plugin }]),
@@ -383,7 +383,7 @@ describe("confirmed visible message ownership", () => {
   }
 
   async function recoverText(
-    cfg: OConfig,
+    cfg: AurotroneConfig,
     target: { channel: string; to: string; threadId?: number },
     id: string,
   ) {
@@ -468,7 +468,7 @@ describe("confirmed visible message ownership", () => {
       expect(await recoverText(cfg, target, "shared-main-dm")).toEqual([]);
       await expectHistory(home, "shared-main-dm");
 
-      const isolated: OConfig = {
+      const isolated: AurotroneConfig = {
         ...cfg,
         bindings: [
           {
@@ -486,9 +486,9 @@ describe("confirmed visible message ownership", () => {
   });
 
   it("keeps an inbound Telegram group explicitly routed into Home as its primary", async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const storePath = path.join(state.sessionsDir(), "sessions.json");
-      const cfg: OConfig = { session: { store: storePath, groupScope: "main" } };
+      const cfg: AurotroneConfig = { session: { store: storePath, groupScope: "main" } };
       const peer = { kind: "group" as const, id: "-100456" };
       const to = `telegram:${peer.id}`;
       const inboundRoute = resolveAgentRoute({ cfg, channel: "telegram", peer });
@@ -535,7 +535,7 @@ describe("confirmed visible message ownership", () => {
         const general = { ...scope, sessionKey: "agent:main:telegram:group:-100123:topic:1" };
         const dm = { channel: "telegram", to: "telegram:67890" };
         const topic = { channel: "telegram", to: "telegram:-100123:topic:1", threadId: 1 };
-        const file = resolveOAgentSqlitePath({ agentId: scope.agentId });
+        const file = resolveAurotroneAgentSqlitePath({ agentId: scope.agentId });
         const fixture = new URL(
           `../../test/fixtures/sqlite/telegram-home-bindings-${version}.sqlite.gz.base64`,
           import.meta.url,
@@ -559,7 +559,7 @@ describe("confirmed visible message ownership", () => {
         ]);
         if (schema < AUROTRONE_AGENT_SCHEMA_VERSION) {
           await withAgentDatabaseMaintenanceLease({}, (lease) =>
-            migrateOAgentDatabaseForMaintenance(
+            migrateAurotroneAgentDatabaseForMaintenance(
               { agentId: scope.agentId, pathname: file },
               lease,
             ),
@@ -576,7 +576,7 @@ describe("confirmed visible message ownership", () => {
         ]);
         await expectHistory(home, "Home before upgrade");
         expect(readStoredLinks()).toEqual(before);
-        const cfg: OConfig = { session: { store: storePath, dmScope: "main" } };
+        const cfg: AurotroneConfig = { session: { store: storePath, dmScope: "main" } };
         expect(await recoverText(cfg, topic, "group after restart")).toEqual([]);
         await expectHistory(general, "group after restart");
         await expectHistory(home, "Home before upgrade");
@@ -641,7 +641,7 @@ describe("confirmed visible message ownership", () => {
         deliveryTarget: target.to,
         threadId: target.threadId,
       })!;
-      runOAgentWriteTransaction(
+      runAurotroneAgentWriteTransaction(
         (database) => {
           upsertConversationIdentities(database, prepareConversationIdentities([legacy]), 1);
           linkSessionConversation({
@@ -700,7 +700,7 @@ describe("confirmed visible message ownership", () => {
   }
 
   it("keeps a Telegram topic send out of a shared DM with an unobserved participant", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const { params, storePath } = setup();
       const home = { sessionKey: "agent:main:main", storePath };
       const topics = [
@@ -768,7 +768,7 @@ describe("confirmed visible message ownership", () => {
   });
 
   it("records a route-less send to an older DM participant observed at ingress", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const { params, storePath } = setup();
       const home = { agentId: "main", sessionKey: "agent:main:main", storePath };
       const to = "telegram:12345";
@@ -804,9 +804,9 @@ describe("confirmed visible message ownership", () => {
   });
 
   it("keeps a confirmed DM in its original chat after a Web Chat follow-up to a subagent", async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const storePath = path.join(state.sessionsDir(), "sessions.json");
-      const config: OConfig = { session: { store: storePath, dmScope: "main" } };
+      const config: AurotroneConfig = { session: { store: storePath, dmScope: "main" } };
       const to = "telegram:12345";
       const home = { agentId: "main", sessionKey: "agent:main:main", storePath };
       const child = { ...home, sessionKey: "agent:main:subagent:summary" };
@@ -865,7 +865,7 @@ describe("confirmed visible message ownership", () => {
   });
 
   it("records a shared address in the conversation the caller pinned", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const { params, storePath } = setup();
       const delivery = {
         kind: "external" as const,
@@ -902,7 +902,7 @@ describe("confirmed visible message ownership", () => {
   });
 
   it("records an announce in the chat inbound uses, not an isolated session hinted at it", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const { params, storePath } = setup();
       const dmKey = "agent:main:telegram:direct:123";
       const isolatedKey = "agent:main:isolated-announce";
@@ -994,7 +994,7 @@ describe("confirmed visible message ownership", () => {
   it.each([false, true])(
     "records an isolated producer's send despite matching DM routing hints=%s",
     async (withContext) => {
-      await withOTestState({ scenario: "minimal" }, async () => {
+      await withAurotroneTestState({ scenario: "minimal" }, async () => {
         const { storePath } = setup();
         const delivery = {
           kind: "external" as const,

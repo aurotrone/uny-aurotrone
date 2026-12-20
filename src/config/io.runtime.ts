@@ -47,7 +47,7 @@ import {
 } from "./runtime-snapshot.js";
 import { projectLegacyRuntimeConfigWrite } from "./runtime-source-projection.js";
 import { copyRuntimeConfigWriteApplication } from "./runtime-write-application.js";
-import type { ConfigFileSnapshot, OConfig } from "./types.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "./types.js";
 import { captureConfigWriteLockGuard, withConfigWriteLock } from "./write-lock.js";
 
 export { createConfigIO };
@@ -59,7 +59,7 @@ export function registerConfigWriteListener(
   options: {
     ownsRuntimeActivationFor?: string;
     preCommitRuntimePreflight?: (
-      sourceConfig: OConfig,
+      sourceConfig: AurotroneConfig,
       refreshOptions?: RuntimeConfigSnapshotRefreshOptions,
       baseSnapshot?: ConfigFileSnapshot,
     ) => Promise<RuntimeConfigWritePreparedCandidate>;
@@ -98,7 +98,7 @@ export function loadConfig(options?: {
   skipPluginValidation?: boolean;
   pin?: boolean;
   skipShellEnvFallback?: boolean;
-}): OConfig {
+}): AurotroneConfig {
   const loadFresh = () =>
     createConfigIO({
       ...(options?.skipPluginValidation ? { pluginValidation: "skip" as const } : {}),
@@ -122,7 +122,7 @@ export function captureRuntimeConfigAsyncReader(options?: {
   capture?: false;
   observe?: boolean;
   skipPluginValidation?: boolean;
-}): RuntimeConfigAsyncReader<OConfig>;
+}): RuntimeConfigAsyncReader<AurotroneConfig>;
 export function captureRuntimeConfigAsyncReader(
   options: {
     assertCurrent?: () => void;
@@ -130,7 +130,7 @@ export function captureRuntimeConfigAsyncReader(
     observe?: boolean;
     skipPluginValidation?: boolean;
   } = {},
-): RuntimeConfigAsyncReader<OConfig | CapturedRuntimeConfigRead> {
+): RuntimeConfigAsyncReader<AurotroneConfig | CapturedRuntimeConfigRead> {
   const cwd = tryProcessCwd();
   const stage = prepareConfigRuntimeEnvLoad({ previousConfig: {} });
   const io = createConfigIO({
@@ -139,7 +139,7 @@ export function captureRuntimeConfigAsyncReader(
     ...(options.skipPluginValidation ? { pluginValidation: "skip" as const } : {}),
   });
   const assertCurrent = () => options.assertCurrent?.();
-  let pending: Promise<OConfig | CapturedRuntimeConfigRead> | undefined;
+  let pending: Promise<AurotroneConfig | CapturedRuntimeConfigRead> | undefined;
   const read = () => {
     assertCurrent();
     const loadFresh = async (assertPinned: () => void) => {
@@ -186,9 +186,9 @@ function createCurrentConfigReader(params: {
 }
 
 export function readCurrentConfigForResolution(
-  params: { config?: OConfig; configPath?: string; env?: NodeJS.ProcessEnv } = {},
+  params: { config?: AurotroneConfig; configPath?: string; env?: NodeJS.ProcessEnv } = {},
 ): {
-  config: OConfig;
+  config: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   configDiagnostics: BestEffortConfigSnapshot["configDiagnostics"];
 } {
@@ -196,7 +196,7 @@ export function readCurrentConfigForResolution(
     return { config: params.config, env: params.env ?? process.env, configDiagnostics: null };
   }
   const io = createCurrentConfigReader(params);
-  let config: OConfig | undefined;
+  let config: AurotroneConfig | undefined;
   let loadFailure: unknown;
   try {
     const loaded = io.loadConfig({ skipSuspiciousRecovery: true });
@@ -232,8 +232,8 @@ export function readCurrentConfigForPolicyCheck(params: {
   configPath: string;
   env: NodeJS.ProcessEnv;
   deferredPluginMigrations?: readonly DeferredPluginMigration[];
-  projectInvalidConfig?: (snapshot: ConfigFileSnapshot) => OConfig | undefined;
-}): OConfig {
+  projectInvalidConfig?: (snapshot: ConfigFileSnapshot) => AurotroneConfig | undefined;
+}): AurotroneConfig {
   return createCurrentConfigReader(params).loadConfig({
     skipSuspiciousRecovery: true,
     projectInvalidConfig: params.projectInvalidConfig,
@@ -250,7 +250,7 @@ export async function withCurrentConfigPolicyReader<T>(
       assertCurrent: () => void;
     };
   },
-  run: (getCurrentConfig: () => OConfig) => Promise<T>,
+  run: (getCurrentConfig: () => AurotroneConfig) => Promise<T>,
 ): Promise<T> {
   return await withLeasePinnedDeferredPluginMigrations(
     params,
@@ -267,7 +267,7 @@ export async function withCurrentConfigPolicyReader<T>(
 export async function readCurrentConfigForPolicyCheckAsync(params: {
   configPath: string;
   env: NodeJS.ProcessEnv;
-}): Promise<OConfig> {
+}): Promise<AurotroneConfig> {
   const configPath = params.configPath;
   const env = cloneEnvWithPlatformSemantics(params.env);
   return await createCurrentConfigReader({
@@ -281,7 +281,7 @@ export async function readBestEffortConfig(options?: {
   observe?: boolean;
   skipPluginValidation?: boolean;
   pluginValidation?: ConfigSnapshotReadOptions["pluginValidation"];
-}): Promise<OConfig> {
+}): Promise<AurotroneConfig> {
   return await createConfigIO({
     ...(options?.isolateEnv ? { env: cloneEnvWithPlatformSemantics(process.env) } : {}),
     ...(options?.observe === false ? { observe: false } : {}),
@@ -302,7 +302,7 @@ export async function readBestEffortConfigSnapshot(options?: {
   }).readBestEffortConfigSnapshot();
 }
 
-export async function readSourceConfigBestEffort(): Promise<OConfig> {
+export async function readSourceConfigBestEffort(): Promise<AurotroneConfig> {
   return await createConfigIO().readSourceConfigBestEffort();
 }
 
@@ -384,7 +384,7 @@ export async function readSourceConfigSnapshot(
 }
 
 export async function readConfigFileSnapshotForRuntimeTransaction(
-  activeSourceConfig: OConfig,
+  activeSourceConfig: AurotroneConfig,
   options?: Pick<ConfigSnapshotReadOptions, "allowCurrentPluginMetadata">,
 ): Promise<ConfigFileSnapshot> {
   return await createConfigIO({
@@ -438,7 +438,7 @@ export async function readSourceConfigSnapshotForWrite(): Promise<ReadConfigFile
 }
 
 export async function writeConfigFile(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   options: ConfigWriteOptions = {},
 ): Promise<ConfigWriteResult> {
   options.assertConfigPathForWrite?.();

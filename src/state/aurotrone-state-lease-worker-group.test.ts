@@ -6,24 +6,24 @@ import type {
 } from "../infra/sqlite-worker-operation-admission.js";
 import type { SqliteWorkerOperationSettlement } from "../infra/sqlite-worker-operation-settlement.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { createODatabaseMaintenanceScope } from "./o-state-db-async-lifecycle.js";
-import { requestLeaseAdmission } from "./o-state-lease-admission.test-support.js";
-import type { OStateAsyncLeaseContext } from "./o-state-lease-context.js";
-import { runWithOStateLeasesWorker as runGroup } from "./o-state-lease-worker-operation.js";
+import { createAurotroneDatabaseMaintenanceScope } from "./aurotrone-state-db-async-lifecycle.js";
+import { requestLeaseAdmission } from "./aurotrone-state-lease-admission.test-support.js";
+import type { AurotroneStateAsyncLeaseContext } from "./aurotrone-state-lease-context.js";
+import { runWithAurotroneStateLeasesWorker as runGroup } from "./aurotrone-state-lease-worker-operation.js";
 import {
-  createOStateLeaseWorkerOwner,
-  withOStateLeaseWorkerAdmission as withSingle,
-  withOStateLeasesWorkerAdmission as withGroup,
-} from "./o-state-lease-worker-owner.js";
-import type { OStateLeaseIdentity } from "./o-state-lease.types.js";
-import type { OStateWorkerContext } from "./o-state-worker-context.types.js";
+  createAurotroneStateLeaseWorkerOwner,
+  withAurotroneStateLeaseWorkerAdmission as withSingle,
+  withAurotroneStateLeasesWorkerAdmission as withGroup,
+} from "./aurotrone-state-lease-worker-owner.js";
+import type { AurotroneStateLeaseIdentity } from "./aurotrone-state-lease.types.js";
+import type { AurotroneStateWorkerContext } from "./aurotrone-state-worker-context.types.js";
 
 const runWorkerOperation = vi.hoisted(() => vi.fn());
-vi.mock("./o-state-worker-store.js", () => ({
-  runOStateWorkerOperation: runWorkerOperation,
+vi.mock("./aurotrone-state-worker-store.js", () => ({
+  runAurotroneStateWorkerOperation: runWorkerOperation,
 }));
 
-type Owner = ReturnType<typeof createOStateLeaseWorkerOwner>;
+type Owner = ReturnType<typeof createAurotroneStateLeaseWorkerOwner>;
 const owners: Owner[] = [];
 const jobs: Array<{
   admission: SqliteWorkerOperationAdmission;
@@ -47,7 +47,7 @@ afterEach(async () => {
   runWorkerOperation.mockReset();
 });
 
-function sourceContext(): OStateWorkerContext {
+function sourceContext(): AurotroneStateWorkerContext {
   return {
     environment: { AUROTRONE_STATE_DIR: "/synthetic-state" },
     admission: {
@@ -60,15 +60,15 @@ function sourceContext(): OStateWorkerContext {
   };
 }
 
-function fixture(context?: OStateWorkerContext, key = "collection") {
+function fixture(context?: AurotroneStateWorkerContext, key = "collection") {
   const controller = new AbortController();
-  const lease: OStateAsyncLeaseContext = {
+  const lease: AurotroneStateAsyncLeaseContext = {
     signal: controller.signal,
     assertCurrent: () => controller.signal.throwIfAborted(),
     assertOwned: asyncNoop,
     renew: asyncNoop,
   };
-  const owner = createOStateLeaseWorkerOwner({
+  const owner = createAurotroneStateLeaseWorkerOwner({
     lease,
     identity: { scope: "core:test", key, owner: `owner-${key}` },
     databasePath: context?.admission.databasePath ?? "/synthetic-alias/state.sqlite",
@@ -93,7 +93,7 @@ function job(createAdmission: SqliteWorkerAdmissionFactory) {
   return current;
 }
 
-function facts(identities: readonly OStateLeaseIdentity[], expiresAt = Date.now() + 30_000) {
+function facts(identities: readonly AurotroneStateLeaseIdentity[], expiresAt = Date.now() + 30_000) {
   return identities.map((identity) => ({ identity, expiresAt }));
 }
 type LeaseFacts = ReturnType<typeof facts>;
@@ -141,7 +141,7 @@ describe("state lease group admission", () => {
         throw failures.source;
       }
     };
-    const maintenance = createODatabaseMaintenanceScope({
+    const maintenance = createAurotroneDatabaseMaintenanceScope({
       assertOwnerCurrent: assertSourceCurrent,
     });
     if (kind === "admission") {
@@ -216,11 +216,11 @@ describe("state lease group admission", () => {
 
   it("routes the plural storage entry point through one retained worker operation", async () => {
     const { context, leases, expectReleasable } = group();
-    let expectedIdentities: readonly OStateLeaseIdentity[] = [];
+    let expectedIdentities: readonly AurotroneStateLeaseIdentity[] = [];
     const execute = vi.fn(async () => 42);
     runWorkerOperation.mockImplementation(
       async (
-        captured: OStateWorkerContext,
+        captured: AurotroneStateWorkerContext,
         operation: (scope: { execute: typeof execute }) => Promise<number>,
         options: { assertCurrent: () => void; createAdmission: SqliteWorkerAdmissionFactory },
       ) => {

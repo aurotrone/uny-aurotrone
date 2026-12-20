@@ -27,7 +27,7 @@ import {
   loadTranscriptEvents,
   replaceSessionEntry,
 } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   buildTimestampPrefix,
   timestampOptsFromConfig,
@@ -42,7 +42,7 @@ import { beginSessionEffect } from "../../sessions/session-controller.lifecycle.
 import { createReplyOperation } from "../../sessions/session-controller.operation.js";
 import { extractTextFromChatContent } from "../../shared/chat-content.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { runMemoryFlushIfNeeded } from "./agent-runner-memory.js";
 import { runReplyAgent } from "./agent-runner-run.js";
 import {
@@ -91,7 +91,7 @@ function expectRetiredRuntimes(sessionIds: Iterable<string>, message: string): v
 it.each(["completed", "interrupted"] as const)(
   "keeps %s optional memory inference out of the next human turn",
   async (outcome) => {
-    await withOTestState({ label: "private-memory-run" }, async (state) => {
+    await withAurotroneTestState({ label: "private-memory-run" }, async (state) => {
       const entered = createDeferred();
       const interrupted = new AbortController();
       const human = "Reply only FOREGROUND_READY. Preserve ünicode 🦞.\nThis is the human request.";
@@ -181,7 +181,7 @@ it.each(["completed", "interrupted"] as const)(
         sessionKey: "agent:main:main",
         storePath: path.join(state.sessionsDir(), "sessions.json"),
       };
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: {
           entries: { main: { workspace: state.workspaceDir } },
           defaults: {

@@ -5,16 +5,16 @@ import { expect, it } from "vitest";
 import { noteDoctorAgentDatabasePathHealth } from "../commands/doctor-agent-database-paths.js";
 import { createUpdateRun, finishUpdateRun } from "../infra/update-run-ledger.js";
 import {
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-} from "./o-agent-db.js";
-import { createAgentCreationWitnessFixture } from "./o-agent-execution.creation-fixture.test-support.js";
-import { openOStateDatabase } from "./o-state-db.js";
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+} from "./aurotrone-agent-db.js";
+import { createAgentCreationWitnessFixture } from "./aurotrone-agent-execution.creation-fixture.test-support.js";
+import { openAurotroneStateDatabase } from "./aurotrone-state-db.js";
 
 function fixture() {
   const { env } = createAgentCreationWitnessFixture();
   const root = env.AUROTRONE_STATE_DIR;
-  const state = openOStateDatabase({ env });
+  const state = openAurotroneStateDatabase({ env });
   const register = (basename: string, contents?: string) => {
     const pathname = path.join(root, basename);
     state.db.prepare("INSERT INTO agent_databases VALUES ('main', ?, 26, 1, 0)").run(pathname);
@@ -25,7 +25,7 @@ function fixture() {
   };
   const registeredPaths = () => state.db.prepare("SELECT path FROM agent_databases").all();
   const open = (basename: string) =>
-    openOAgentDatabase({ env, agentId: "main", path: path.join(root, basename) });
+    openAurotroneAgentDatabase({ env, agentId: "main", path: path.join(root, basename) });
   const repair = (overrides: NodeJS.ProcessEnv = {}) =>
     noteDoctorAgentDatabasePathHealth({ env: { ...env, ...overrides }, shouldRepair: true });
   return { root, env, state, register, registeredPaths, open, repair };
@@ -34,13 +34,13 @@ function fixture() {
 it("removes sentinel registrations on every platform, deleting only empty files", () => {
   const f = fixture();
   const emptyPath = f.open("(multiple).main.sqlite").path;
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
   const populatedPath = f.register("(multiple).main.2.sqlite");
   const populated = f.open(path.basename(populatedPath));
   populated.db.exec(
     "CREATE TABLE retained_payload (value TEXT); INSERT INTO retained_payload VALUES ('keep')",
   );
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
   const populatedBytes = fs.readFileSync(populatedPath);
   const unreadablePath = f.register("(multiple).sqlite", "not a database");
   f.register("(multiple).main.3.sqlite");

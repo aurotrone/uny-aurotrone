@@ -9,7 +9,7 @@ import type { StorageBackend } from "./types.js";
 
 const test = it.extend<{ store: [backend: StorageBackend, dir: string] }>({
   store: async ({ task: _task }, use) =>
-    withTempDir("o-storage-", async (parent) => {
+    withTempDir("aurotrone-storage-", async (parent) => {
       const dir = path.join(parent, "mounted");
       await fs.mkdir(dir);
       const backend = await openBackend(dir);

@@ -47,7 +47,7 @@ function PairingDialogFallback(props: {
   onClose: () => void;
 }): SolidJSX.Element {
   return (
-    <o-modal-dialog
+    <aurotrone-modal-dialog
       label={t("devices.pairing.title")}
       description={t(props.failed ? "devices.pairing.loadFailed" : "common.loading")}
       onModal-cancel={() => props.onClose()}
@@ -59,7 +59,7 @@ function PairingDialogFallback(props: {
         <div class="oc-dialog__body" role={props.failed ? undefined : "status"}>
           {t(props.failed ? "devices.pairing.loadFailed" : "common.loading")}
         </div>
-        <o-modal-actions class="oc-dialog__footer device-pair-setup__footer">
+        <aurotrone-modal-actions class="oc-dialog__footer device-pair-setup__footer">
           <button class="btn btn--ghost" type="button" onClick={() => props.onClose()}>
             {t("common.close")}
           </button>
@@ -68,8 +68,8 @@ function PairingDialogFallback(props: {
               {t("common.retry")}
             </button>
           </Show>
-        </o-modal-actions>
+        </aurotrone-modal-actions>
       </section>
-    </o-modal-dialog>
+    </aurotrone-modal-dialog>
   );
 }

@@ -4,15 +4,15 @@ import { vi } from "vitest";
 import * as internalSessions from "../agents/internal-session-effects.js";
 import { refreshPreparedModelRuntimeSnapshots } from "../agents/prepared-model-runtime.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createDeferredCore, type Deferred } from "../shared/deferred.js";
 
 export function companionRuntimeConfig(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   workspaceDir: string,
   provider = "companion-fixture",
   models = ["main"],
-): OConfig {
+): AurotroneConfig {
   return {
     ...cfg,
     agents: {
@@ -48,7 +48,7 @@ export function companionRuntimeConfig(
 }
 
 export async function publishCompanionRuntime(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   configPath: string | undefined,
 ): Promise<void> {
   if (!configPath) {

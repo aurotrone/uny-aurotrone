@@ -1,11 +1,11 @@
 import type { DatabaseSync } from "node:sqlite";
-import { openNodeSqliteDatabase } from "o/plugin-sdk/memory-core-host-engine-knn";
+import { openNodeSqliteDatabase } from "aurotrone/plugin-sdk/memory-core-host-engine-knn";
 import {
   MEMORY_INDEX_CHUNKS_TABLE,
   MEMORY_INDEX_META_TABLE,
   MEMORY_INDEX_SOURCES_TABLE,
-} from "o/plugin-sdk/memory-core-host-engine-schema";
-import { admitSqliteSchema, tableExists } from "o/plugin-sdk/sqlite-worker-runtime";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-schema";
+import { admitSqliteSchema, tableExists } from "aurotrone/plugin-sdk/sqlite-worker-runtime";
 
 const MEMORY_INDEX_META_KEY = "memory_index_meta_v1";
 

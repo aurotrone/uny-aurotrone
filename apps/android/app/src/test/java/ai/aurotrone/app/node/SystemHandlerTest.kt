@@ -1,6 +1,6 @@
-package ai.o.app.node
+package ai.aurotrone.app.node
 
-import ai.o.app.MainActivity
+import ai.aurotrone.app.MainActivity
 import android.Manifest
 import android.app.Application
 import android.app.NotificationChannel
@@ -85,7 +85,7 @@ class SystemHandlerTest {
 
     val priorities = listOf(null to "active", "active" to "active", "passive" to "passive", "timeSensitive" to "timesensitive")
     for ((priority, suffix) in priorities) {
-      val channelId = "o.system.notify.$suffix"
+      val channelId = "aurotrone.system.notify.$suffix"
       manager.createNotificationChannel(NotificationChannel(channelId, "Blocked", NotificationManager.IMPORTANCE_NONE))
       val priorityField = priority?.let { ",\"priority\":\"$it\"" }.orEmpty()
 
@@ -103,16 +103,16 @@ class SystemHandlerTest {
     Shadows.shadowOf(context).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
     val manager = context.getSystemService(NotificationManager::class.java)
     manager.createNotificationChannel(
-      NotificationChannel("o.system.notify.active", "Blocked", NotificationManager.IMPORTANCE_NONE),
+      NotificationChannel("aurotrone.system.notify.active", "Blocked", NotificationManager.IMPORTANCE_NONE),
     )
     val handler = SystemHandler(context)
 
     val result = handler.handleSystemNotify("""{"title":"Aurotrone","body":"allowed","priority":"passive"}""")
 
     assertTrue(result.ok)
-    assertEquals(NotificationManager.IMPORTANCE_LOW, manager.getNotificationChannel("o.system.notify.passive").importance)
+    assertEquals(NotificationManager.IMPORTANCE_LOW, manager.getNotificationChannel("aurotrone.system.notify.passive").importance)
     val notification = manager.activeNotifications.single().notification
-    assertEquals("o.system.notify.passive", notification.channelId)
+    assertEquals("aurotrone.system.notify.passive", notification.channelId)
     assertEquals("allowed", notification.extras.getCharSequence("android.text"))
   }
 
@@ -132,7 +132,7 @@ class SystemHandlerTest {
       val result = handler.handleSystemNotify("""{"title":"Aurotrone","body":"done","priority":"$priority"}""")
 
       assertTrue(result.ok)
-      val channelId = "o.system.notify.${priority.lowercase()}"
+      val channelId = "aurotrone.system.notify.${priority.lowercase()}"
       assertEquals(importance, manager.getNotificationChannel(channelId).importance)
       assertTrue(manager.activeNotifications.any { it.notification.channelId == channelId })
     }

@@ -14,7 +14,7 @@ import {
   hasSqliteWorkerOutcomeUnknown,
   SqliteWorkerError,
 } from "../../infra/sqlite-worker-contract.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { handleChatAbortRequestWithLifecycle } from "../server-methods/chat-abort-handler.js";
 import {
   createActiveRun,
@@ -224,7 +224,7 @@ describe("worker inference manager", () => {
   it.each([false, true])(
     "Gateway Stop retains original worker registration and authority (explicit=%s)",
     async (explicit) => {
-      await withOTestState({ scenario: "minimal" }, async () => {
+      await withAurotroneTestState({ scenario: "minimal" }, async () => {
         setRuntimeConfigSnapshot({});
         for (const change of ["none", "replacement", "revocation"] as const) {
           const key = "agent:main:main";
@@ -331,7 +331,7 @@ describe("worker inference manager", () => {
   );
 
   it("exact Gateway Stop cancels worker inference beside a command-only owner", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       const sessionKey = SESSION_TARGET.sessionKey;
       await upsertSessionEntryCore(

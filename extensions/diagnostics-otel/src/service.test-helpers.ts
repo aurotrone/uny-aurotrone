@@ -8,12 +8,12 @@ import {
   type DiagnosticEventPayload,
   type DiagnosticTraceContext,
   waitForDiagnosticEventsDrained,
-} from "o/plugin-sdk/diagnostic-runtime";
-import type { OPluginServiceContext } from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/diagnostic-runtime";
+import type { AurotronePluginServiceContext } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   onTrustedInternalDiagnosticEvent,
   registerDiagnosticTracePropagationBridge,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { vi } from "vitest";
 import { listenOnLoopback } from "../../test-support/hanging-loopback-server.js";
 import type { ExporterHealthUpdate } from "./service-exporter-health.js";
@@ -61,7 +61,7 @@ export async function emitRealSdkSignals(generation = "1") {
   return traceContext;
 }
 type OtelConfig = NonNullable<
-  NonNullable<OPluginServiceContext["config"]["diagnostics"]>["otel"]
+  NonNullable<AurotronePluginServiceContext["config"]["diagnostics"]>["otel"]
 >;
 export type OtelContextFlags = Pick<
   OtelConfig,
@@ -70,7 +70,7 @@ export type OtelContextFlags = Pick<
 
 type StartOtelServiceOptions = OtelContextFlags & {
   endpoint?: string;
-  configure?: (ctx: OPluginServiceContext) => void;
+  configure?: (ctx: AurotronePluginServiceContext) => void;
 };
 export type ReportedExporterHealth = Omit<ExporterHealthUpdate, "exporter">;
 type ModelUsageEventInput = Omit<
@@ -80,16 +80,16 @@ type ModelUsageEventInput = Omit<
 
 export type StartedService = {
   service: ReturnType<typeof createDiagnosticsOtelService>;
-  ctx: OPluginServiceContext;
+  ctx: AurotronePluginServiceContext;
 };
 
 const startedServices = new Set<StartedService>();
-const exporterHealthReports = new WeakMap<OPluginServiceContext, ReportedExporterHealth[]>();
+const exporterHealthReports = new WeakMap<AurotronePluginServiceContext, ReportedExporterHealth[]>();
 
 export function createOtelContext(
   endpoint: string,
   flags: OtelContextFlags = {},
-): OPluginServiceContext {
+): AurotronePluginServiceContext {
   const reports: ReportedExporterHealth[] = [];
   const internalDiagnostics = {
     emit: emitTrustedDiagnosticEventWithPrivateData,
@@ -106,10 +106,10 @@ export function createOtelContext(
     metrics: flags.metrics ?? false,
     logs: flags.logs ?? false,
   };
-  const ctx: OPluginServiceContext = {
+  const ctx: AurotronePluginServiceContext = {
     config: { diagnostics: { enabled: true, otel } },
     logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
-    stateDir: "/tmp/o-diagnostics-otel-test",
+    stateDir: "/tmp/aurotrone-diagnostics-otel-test",
     internalDiagnostics,
   };
   exporterHealthReports.set(ctx, reports);
@@ -117,7 +117,7 @@ export function createOtelContext(
 }
 
 export function getReportedExporterHealth(
-  ctx: OPluginServiceContext,
+  ctx: AurotronePluginServiceContext,
 ): ReportedExporterHealth[] {
   return exporterHealthReports.get(ctx) ?? [];
 }

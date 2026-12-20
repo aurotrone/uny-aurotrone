@@ -6,7 +6,7 @@ fi
 set -euo pipefail
 
 profile_path="${1:-$HOME/.aurotrone-testbox-live.profile}"
-helper_path="${2:-$HOME/.local/bin/o-testbox-env}"
+helper_path="${2:-$HOME/.local/bin/aurotrone-testbox-env}"
 quoted_profile_path="$(printf "%q" "$profile_path")"
 
 mkdir -p "$(dirname "$helper_path")"

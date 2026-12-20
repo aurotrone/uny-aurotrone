@@ -10,7 +10,7 @@ import {
   sendMinimalGatewayConnectChallenge,
   sendMinimalGatewayResponse,
 } from "../../src/gateway/minimal-gateway.test-helpers.js";
-import { createOTestInstance } from "./o-test-instance.js";
+import { createAurotroneTestInstance } from "./aurotrone-test-instance.js";
 import { awaitGateBeforeSettlement, createDeferred } from "./promise.js";
 
 afterEach(() => {
@@ -25,7 +25,7 @@ async function withStatusPeer(
   mode: PeerMode,
   stopError: Error | undefined,
   body: (fixture: {
-    instance: Awaited<ReturnType<typeof createOTestInstance>>;
+    instance: Awaited<ReturnType<typeof createAurotroneTestInstance>>;
     clients: Array<{ stopJoined: boolean }>;
     firstStop: ReturnType<typeof createDeferred<void>>;
     secondClient: ReturnType<typeof createDeferred<void>>;
@@ -112,14 +112,14 @@ async function withStatusPeer(
       }
     });
   });
-  let instance: Awaited<ReturnType<typeof createOTestInstance>> | undefined;
+  let instance: Awaited<ReturnType<typeof createAurotroneTestInstance>> | undefined;
   try {
     await once(wss, "listening");
     const address = wss.address();
     if (!address || typeof address === "string") {
       throw new Error("status peer did not bind");
     }
-    instance = await createOTestInstance({ name: "status-acquisition", port: address.port });
+    instance = await createAurotroneTestInstance({ name: "status-acquisition", port: address.port });
     instance.state.applyEnv();
     const { loadDeviceAuthToken } = await import("../../src/infra/device-auth-store.js");
     const { loadOrCreateDeviceIdentity } = await import("../../src/infra/device-identity.js");

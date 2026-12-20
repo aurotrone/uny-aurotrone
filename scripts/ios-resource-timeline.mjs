@@ -179,7 +179,7 @@ const roles = new Set([
   "testmanagerd",
   "xctest",
   "Aurotrone",
-  "OUITests-Runner",
+  "AurotroneUITests-Runner",
 ]);
 
 export function markIosResourcePhase(label) {
@@ -344,7 +344,7 @@ function startTimeline(output) {
   try {
     mkdirSync(path.dirname(output), { recursive: true });
     writeFileSync(output, "", { mode: 0o600 });
-    phaseDir = mkdtempSync(path.join(os.tmpdir(), "o-ios-resource-"));
+    phaseDir = mkdtempSync(path.join(os.tmpdir(), "aurotrone-ios-resource-"));
   } catch {
     return null;
   }

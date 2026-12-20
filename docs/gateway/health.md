@@ -38,7 +38,7 @@ total.
 - **Sample age:** the `health` RPC returns live core readiness and the latest completed diagnostic sample. `ts` records when it was collected; `ts: 0` means the first sample is pending. The macOS app waits for `coreReady`.
 - **PostgreSQL credential owner:** if `agents.defaults.authInheritance.agentId` names an owner whose database is still preparing, other agents start with their own credentials. Inherited credentials arrive when that owner is ready.
 - **WhatsApp creds on disk:** `ls -l ~/.aurotrone/credentials/whatsapp/<accountId>/creds.json` (mtime should be recent).
-- **Session store:** `ls -l ~/.aurotrone/agents/<agentId>/agent/o-agent.sqlite`.
+- **Session store:** `ls -l ~/.aurotrone/agents/<agentId>/agent/aurotrone-agent.sqlite`.
 - **Relink:** `aurotrone channels logout && aurotrone channels login --verbose` when status codes 409-515 or `loggedOut` appear in logs. The QR login flow restarts once for status 515 after pairing.
 - **Diagnostic events** are enabled by default (`diagnostics.enabled: false` disables them). They record memory pressure, event-loop and CPU saturation, session counts, and the sizes and limits of oversized payloads. They never record message text, attachment contents, webhook bodies, raw request/response bodies, tokens, cookies, or secret values.
 - **Stability recorder:** `aurotrone gateway stability` (or the `diagnostics.stability` RPC). Fatal exits, shutdown timeouts, and restart startup failures save the latest snapshot under `~/.aurotrone/logs/stability/`. Inspect it with `aurotrone gateway stability --bundle latest`.
@@ -99,7 +99,7 @@ retryable HTML error page then, but must leave API and WebSocket handling intact
 
 A settled inspection failure does not keep startup pending; readiness reports it.
 
-A direct loopback `GET /startupz` with the header `X-O-Startup-Boot-Id: 1`
+A direct loopback `GET /startupz` with the header `X-Aurotrone-Startup-Boot-Id: 1`
 returns `gatewayBootId` after startup settles, the same ID as in WebSocket hello.
 Use a loopback Host without credentials or an Origin header. Requests from
 addresses in `gateway.trustedProxies` omit the ID.
@@ -242,7 +242,7 @@ addresses, or user data. For stacks captured after a wait, see
 Point external monitors at `GET /health`. It returns `200` with
 `{"ok":true,"status":"live"}` while the HTTP server is live, with no session or LLM call.
 
-Do not monitor `/v1/chat/completions`. Without an `x-o-session-key` header or
+Do not monitor `/v1/chat/completions`. Without an `x-aurotrone-session-key` header or
 `user` field, each request creates a new session and makes an LLM call, so a 15-minute
 interval adds about 96 sessions a day.
 

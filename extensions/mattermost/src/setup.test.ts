@@ -2,10 +2,10 @@ import {
   createSetupWizardAdapter,
   createQueuedWizardPrompter,
   runSetupWizardConfigure,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { DEFAULT_ACCOUNT_ID } from "o/plugin-sdk/setup";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/setup";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../runtime-api.js";
+import type { AurotroneConfig } from "../runtime-api.js";
 import { inspectMattermostAccount, isMattermostConfigured } from "./mattermost/accounts.js";
 import { mattermostSetupAdapter } from "./setup-core.js";
 import { mattermostSetupWizard } from "./setup-surface.js";
@@ -17,7 +17,7 @@ vi.mock("./mattermost/client.js", () => ({ normalizeMattermostBaseUrl }));
 
 const baseUrl = "https://chat.example.com";
 const secretToken = { source: "env", provider: "default", id: "MATTERMOST_BOT_TOKEN" } as const;
-const config = (mattermost: MattermostConfig = {}): OConfig => ({
+const config = (mattermost: MattermostConfig = {}): AurotroneConfig => ({
   channels: { mattermost },
 });
 const wizardConfigured = (mattermost: MattermostConfig) =>
@@ -61,7 +61,7 @@ describe("mattermost setup", () => {
   it("applies normalized config for default and named accounts", () => {
     normalizeMattermostBaseUrl.mockReturnValue(baseUrl);
     const applyAccountConfig = mattermostSetupAdapter.applyAccountConfig;
-    const apply = (cfg: OConfig, accountId: string, name: string, botToken: string) =>
+    const apply = (cfg: AurotroneConfig, accountId: string, name: string, botToken: string) =>
       applyAccountConfig({ cfg, accountId, input: { name, botToken, httpUrl: baseUrl } });
     expect(apply(config(), DEFAULT_ACCOUNT_ID, "Default", "tok")).toEqual(
       config({ enabled: true, name: "Default", botToken: "tok", baseUrl }),

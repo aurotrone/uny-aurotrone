@@ -54,8 +54,8 @@ vi.mock("../../infra/exec-approvals-store.js", () => ({
   }),
 }));
 // mock-isolation: No database is opened by the injected policy reader.
-vi.mock("../../state/o-state-worker-context.js", () => ({
-  captureOStateWorkerContext: () => ({}),
+vi.mock("../../state/aurotrone-state-worker-context.js", () => ({
+  captureAurotroneStateWorkerContext: () => ({}),
 }));
 vi.mock("./environments.session-exec-approval.js", () => ({
   approveSessionEnvironmentCommand: mocks.approve,

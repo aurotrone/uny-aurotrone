@@ -67,7 +67,7 @@ function injected(...events: Array<AutomationCreationPlan | AutomationCreationRe
       provider: "aurotrone",
       model: "gateway-injected",
       content: [],
-      oDisplayContent: [e],
+      aurotroneDisplayContent: [e],
       timestamp: 10 + i,
     })),
   );
@@ -100,8 +100,8 @@ function liveTool(id: string, action: string, args: object, details: unknown, is
     runId: "setup",
     toolCallId: id,
     timestamp: 100,
-    __oToolStreamLive: true,
-    __oToolStreamResultReceived: true,
+    __aurotroneToolStreamLive: true,
+    __aurotroneToolStreamResultReceived: true,
     content: [
       { type: "toolcall", name: "automations", arguments: { action, ...args } },
       { type: "toolresult", name: "automations", details, isError },
@@ -256,7 +256,7 @@ it("settles a Code Mode automation from its committed tool result while the turn
           startedAt: 100 + index,
           timestamp: 100 + index,
         }),
-        __o: { id: toolCallId, seq: index, runId: "setup" },
+        __aurotrone: { id: toolCallId, seq: index, runId: "setup" },
       },
     ]);
     expect(message).toBeDefined();

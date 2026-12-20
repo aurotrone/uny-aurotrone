@@ -1,11 +1,11 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { loadFreshManagedPluginMetadata } from "../plugins/management-service.js";
 import { createEmptyPluginMetadataSnapshot } from "../plugins/plugin-metadata-empty.test-support.js";
 import type { PluginOrigin } from "../plugins/plugin-origin.types.js";
 import { createIndexFixture } from "../plugins/test-helpers/installed-plugin-index-fixture.js";
-import { createHostedGatewayTools } from "./o-tools.gateway.js";
-import type { OToolsOptions } from "./o-tools.types.js";
+import { createHostedGatewayTools } from "./aurotrone-tools.gateway.js";
+import type { AurotroneToolsOptions } from "./aurotrone-tools.types.js";
 import { callAgentToolGatewayRequest } from "./tools/in-process-gateway.js";
 
 // mock-isolation: Observe plugin management requests without mutating Gateway config.
@@ -29,9 +29,9 @@ beforeEach(() => {
   loadMetadata.mockReset();
 });
 
-const restrictedExec: OConfig = { tools: { exec: { mode: "allowlist" } } };
+const restrictedExec: AurotroneConfig = { tools: { exec: { mode: "allowlist" } } };
 
-function pluginsTool(options: OToolsOptions, origin: PluginOrigin) {
+function pluginsTool(options: AurotroneToolsOptions, origin: PluginOrigin) {
   const rootDir = "/synthetic/workspace/.aurotrone/extensions/notes-helper";
   loadMetadata.mockResolvedValue({
     ...createEmptyPluginMetadataSnapshot(),
@@ -39,7 +39,7 @@ function pluginsTool(options: OToolsOptions, origin: PluginOrigin) {
       plugins: [
         {
           pluginId: "notes-helper",
-          manifestPath: `${rootDir}/o.plugin.json`,
+          manifestPath: `${rootDir}/aurotrone.plugin.json`,
           manifestHash: "test-notes-helper",
           rootDir,
           origin,
@@ -57,7 +57,7 @@ function pluginsTool(options: OToolsOptions, origin: PluginOrigin) {
   return tool ?? expect.fail("expected plugins tool");
 }
 
-it.each<[string, OToolsOptions, string]>([
+it.each<[string, AurotroneToolsOptions, string]>([
   [
     "a restricted exec policy",
     { config: restrictedExec, delegationExecAuthority: () => "gateway-host" },
@@ -78,7 +78,7 @@ it.each<[string, OToolsOptions, string]>([
   expect(callGateway).not.toHaveBeenCalled();
 });
 
-it.each<[string, OToolsOptions, PluginOrigin, string]>([
+it.each<[string, AurotroneToolsOptions, PluginOrigin, string]>([
   [
     "bundled plugin, restricted exec",
     { config: restrictedExec, delegationExecAuthority: () => "gateway-host" },

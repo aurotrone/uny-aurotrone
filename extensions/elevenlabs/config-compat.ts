@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { ensureRecord } from "o/plugin-sdk/collection-input-runtime";
-import { mergeMissing } from "o/plugin-sdk/runtime-doctor-migrations";
-import { asNullableRecord, isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { ensureRecord } from "aurotrone/plugin-sdk/collection-input-runtime";
+import { mergeMissing } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+import { asNullableRecord, isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 const ELEVENLABS_API_KEY_ENV = "ELEVENLABS_API_KEY";
 const PROFILE_CANDIDATES = [".profile", ".zprofile", ".zshrc", ".bashrc"] as const;

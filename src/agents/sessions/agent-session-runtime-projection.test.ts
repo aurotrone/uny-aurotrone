@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
-import type { AgentTool } from "o/plugin-sdk/agent-core";
+import type { AgentTool } from "aurotrone/plugin-sdk/agent-core";
 import { Type } from "typebox";
 import { afterEach, expect, it, vi } from "vitest";
 import {
@@ -59,7 +59,7 @@ it.for([
   "settles the real $owner preparer with abortBeforeLaunch=$abortBeforeLaunch",
   { timeout: 10_000 },
   async ({ owner, abortBeforeLaunch }, { signal }) => {
-    const directory = tempDirs.make("o-adapter-lifecycle-");
+    const directory = tempDirs.make("aurotrone-adapter-lifecycle-");
     const output = path.join(directory, "receipt.txt");
     const args = { value: "local receipt" };
     const partial = result("writing receipt", {});
@@ -179,7 +179,7 @@ it.each(["value", "apiKey", "account"])(
   "preserves %s arguments, correlation IDs and delivery facts through persistence",
   async (field) => {
     const client = field !== "value";
-    const dir = tempDirs.make("o-runtime-projection-");
+    const dir = tempDirs.make("aurotrone-runtime-projection-");
     const scope = sessionScope(path.join(dir, "sessions.json"), "runtime-projection");
     await upsertSessionEntryCore(scope, { sessionId: scope.sessionId, updatedAt: 1 });
     const sessionManager = SessionManager.open(scope, dir);
@@ -263,7 +263,7 @@ it.each(["value", "apiKey", "account"])(
         ...(client ? [text("Extension: Looking up both records.")] : []),
         ...values.map((value, index) => lookupCall(ids[index]!, { [field]: value })),
       ],
-      ...(client ? { oDelivery: { replyToCurrent: true } } : {}),
+      ...(client ? { aurotroneDelivery: { replyToCurrent: true } } : {}),
     };
     for (const history of client ? [session.state.messages, stored] : [stored]) {
       expect(history.find((message) => message.role === "assistant")).toMatchObject(expected);

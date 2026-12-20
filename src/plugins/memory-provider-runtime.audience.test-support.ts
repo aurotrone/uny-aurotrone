@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.sqlite-entry.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.paths.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { resolveMemoryAudienceFromEntry } from "./memory-audience.js";
 import type { MemoryProviderHandle } from "./memory-provider-runtime-types.js";
 import type { MemoryAudience, MemoryCallerContext } from "./memory-provider-types.js";
@@ -27,7 +27,7 @@ export async function withChildAudience(
   rootSenderIsOwner: boolean,
   run: (lineage: ChildLineage) => Promise<void>,
 ): Promise<void> {
-  await withOTestState({ scenario: "minimal" }, async ({ env }) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
     const write = (sessionKey: string, entry: SessionEntry) =>
       replaceSessionEntrySync({ agentId: "main", sessionKey, env }, entry);
     const entry = (fields: Partial<SessionEntry>): SessionEntry => ({
@@ -45,7 +45,7 @@ export async function withChildAudience(
     });
     write(AUDIENCE_ROOT_KEY, root);
     write(AUDIENCE_CHILD_KEY, child);
-    const storePath = resolveOAgentSqlitePath({ agentId: "main", env });
+    const storePath = resolveAurotroneAgentSqlitePath({ agentId: "main", env });
     const resolution = await resolveMemoryAudienceFromEntry(
       {
         agentId: "main",

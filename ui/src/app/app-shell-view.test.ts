@@ -91,10 +91,10 @@ it("publishes readiness when the retained sidebar's delayed module commits", asy
     expect(sidebar.isConnected).toBe(false);
     resolve();
     await vi.dynamicImportSettled();
-    await customElements.whenDefined("o-app-sidebar");
+    await customElements.whenDefined("aurotrone-app-sidebar");
     await waitForSolid(() => {
-      expect(customElements.get("o-app-sidebar")).toBeDefined();
-      expect(query("o-app-sidebar")).toBe(sidebar);
+      expect(customElements.get("aurotrone-app-sidebar")).toBeDefined();
+      expect(query("aurotrone-app-sidebar")).toBe(sidebar);
       expect(readiness.hook.snapshot()).toMatchObject({ routeReady: true });
     });
   } finally {
@@ -215,9 +215,9 @@ it("updates native history buttons only while connected and refreshes them on re
 
 it("passes the assistant a live lookup of the selected registered chat pane", async () => {
   const { owner, query } = await mountShell();
-  const panel = query("o-assistant-panel")!;
+  const panel = query("aurotrone-assistant-panel")!;
   const outlet = owner.routeOutlet!;
-  const pane = Object.assign(document.createElement("o-chat-pane"), {
+  const pane = Object.assign(document.createElement("aurotrone-chat-pane"), {
     sessionKey: "agent:main:main",
     presented: true,
   });
@@ -245,7 +245,7 @@ it("reserves session geometry before page mount and clears it on other routes", 
   const { owner, query, refresh } = await mountShell();
   const content = query("main.content")!;
   expect(content.classList.contains("content--workbench")).toBe(true);
-  expect(content.querySelector("o-chat-pane")).toBeNull();
+  expect(content.querySelector("aurotrone-chat-pane")).toBeNull();
   for (const routeId of [
     "new-session",
     "systems",
@@ -315,7 +315,7 @@ it("keeps pages interactive through transport loss and fences reload-required", 
     publish({ phase });
     refresh();
     expect(query("#control-ui-main")?.hasAttribute("inert"), phase).toBe(false);
-    const outlet = query("o-router-outlet")!;
+    const outlet = query("aurotrone-router-outlet")!;
     expect(outlet.hasAttribute("inert"), phase).toBe(phase === "reload-required");
     expect(outlet.getAttribute("aria-disabled"), phase).toBe(
       phase === "reload-required" ? "true" : null,
@@ -327,8 +327,8 @@ it("keeps one sidebar through drawer and settings takeover transitions", async (
   let mobile = false;
   mockMobile(() => mobile);
   const { owner, view, query, refresh } = await mountShell();
-  const sidebar = query("o-app-sidebar");
-  const outlet = query("o-router-outlet");
+  const sidebar = query("aurotrone-app-sidebar");
+  const outlet = query("aurotrone-router-outlet");
   expect(sidebar).toBe(owner.navigationSidebar);
   expect(outlet).not.toBeNull();
   expect(query(".sidebar-resizer")).not.toBeNull();
@@ -342,34 +342,34 @@ it("keeps one sidebar through drawer and settings takeover transitions", async (
   expect(drawer?.contains(sidebar)).toBe(true);
   expect(query(".sidebar-resizer")).toBeNull();
   expect(query("#control-ui-main")?.hasAttribute("inert")).toBe(true);
-  expect(query("o-router-outlet")).toBe(outlet);
+  expect(query("aurotrone-router-outlet")).toBe(outlet);
 
   owner.navDrawerOpen = false;
   flush();
   expect(drawer?.getAttribute("aria-hidden")).toBe("true");
   expect(query("#control-ui-main")?.hasAttribute("inert")).toBe(false);
-  expect(query("o-app-sidebar")).toBe(sidebar);
+  expect(query("aurotrone-app-sidebar")).toBe(sidebar);
 
   mobile = false;
   refresh();
   expect(drawer?.hasAttribute("role")).toBe(false);
   expect(query(".sidebar-resizer")).not.toBeNull();
-  expect(view.container.querySelectorAll("o-app-sidebar")).toHaveLength(1);
-  expect(query("o-app-sidebar")).toBe(sidebar);
-  expect(query("o-router-outlet")).toBe(outlet);
+  expect(view.container.querySelectorAll("aurotrone-app-sidebar")).toHaveLength(1);
+  expect(query("aurotrone-app-sidebar")).toBe(sidebar);
+  expect(query("aurotrone-router-outlet")).toBe(outlet);
 
   owner.routeState = { routeId: "appearance" };
   refresh();
-  expect(query("o-app-sidebar")).toBe(sidebar);
+  expect(query("aurotrone-app-sidebar")).toBe(sidebar);
   expect(owner.navigationSidebar).toBe(sidebar);
 
   owner.routeState = { routeId: "chat" };
   refresh();
   await vi.dynamicImportSettled();
   flush();
-  expect(query("o-app-sidebar")).toBe(sidebar);
-  expect(view.container.querySelectorAll("o-app-sidebar")).toHaveLength(1);
-  expect(query("o-router-outlet")).toBe(outlet);
+  expect(query("aurotrone-app-sidebar")).toBe(sidebar);
+  expect(view.container.querySelectorAll("aurotrone-app-sidebar")).toHaveLength(1);
+  expect(query("aurotrone-router-outlet")).toBe(outlet);
 });
 
 it("commits mobile drawer changes without republishing the full shell", async () => {
@@ -378,7 +378,7 @@ it("commits mobile drawer changes without republishing the full shell", async ()
   const fullCommit = vi.spyOn(owner, "afterCommit");
   const revision = owner.shellRevision();
   const sidebar = owner.navigationSidebar;
-  const outlet = query("o-router-outlet");
+  const outlet = query("aurotrone-router-outlet");
   for (const open of [true, false]) {
     owner.navDrawerOpen = open;
     expect(owner.navDrawerOpen).toBe(open);
@@ -393,8 +393,8 @@ it("commits mobile drawer changes without republishing the full shell", async ()
     expect(query("#control-ui-main")?.hasAttribute("inert")).toBe(open);
     expect(query(".shell-nav")?.getAttribute("aria-hidden")).toBe(open ? null : "true");
     expect(sidebar.navigationVisible).toBe(open);
-    expect(query("o-app-sidebar")).toBe(sidebar);
-    expect(query("o-router-outlet")).toBe(outlet);
+    expect(query("aurotrone-app-sidebar")).toBe(sidebar);
+    expect(query("aurotrone-router-outlet")).toBe(outlet);
   }
 
   owner.navDrawerOpen = true;
@@ -440,7 +440,7 @@ it("keeps the mobile New Session action live across selection and access changes
   selection.mockReturnValue({ ...context.agentSelection.state, selectedId: "writer" });
   const navigate = vi.spyOn(context, "navigate").mockImplementation(() => undefined);
   refresh();
-  const topbar = query<SolidBridgeElement<object>>("o-app-topbar")!;
+  const topbar = query<SolidBridgeElement<object>>("aurotrone-app-topbar")!;
   await topbar.updateComplete;
   const action = query<HTMLAnchorElement>(".header-new-session")!;
   expect(action.getAttribute("href")).toBe("/new?agent=writer");
@@ -559,7 +559,7 @@ it.each([false, true])(
     expect(presentation().querySelector("button")).toBe(retry);
     expect(document.activeElement).toBe(retry);
     const tooltip =
-      presentation().querySelector<HTMLElementTagNameMap["o-tooltip"]>("o-tooltip");
+      presentation().querySelector<HTMLElementTagNameMap["aurotrone-tooltip"]>("aurotrone-tooltip");
     expect(tooltip?.content).toBe("Connection refused?[redacted-credential]");
 
     let queuedCount = 2;
@@ -615,7 +615,7 @@ it("keeps one connection announcement through outage and recovery with the mobil
   refresh();
   expect(query(".shell > .sr-only[role=status]")).toBe(announcement);
   expect(announcement.textContent).toBe("Disconnected");
-  await query<SolidBridgeElement<object>>("o-app-topbar")!.updateComplete;
+  await query<SolidBridgeElement<object>>("aurotrone-app-topbar")!.updateComplete;
   const line = query(".mobile-connection-status")!;
   expect(line.textContent).toContain("Disconnected");
   expect(line.querySelector("[role=status], [aria-live]")).toBeNull();
@@ -624,7 +624,7 @@ it("keeps one connection announcement through outage and recovery with the mobil
   refresh();
   expect(query(".shell > .sr-only[role=status]")).toBe(announcement);
   expect(announcement.textContent).toBe("Connected");
-  await query<SolidBridgeElement<object>>("o-app-topbar")!.updateComplete;
+  await query<SolidBridgeElement<object>>("aurotrone-app-topbar")!.updateComplete;
   expect(query(".mobile-connection-status")).toBeNull();
 });
 
@@ -830,17 +830,17 @@ it("checks writing-surface clearance only when the avatar flag would open", asyn
 it("restores the delegated shell after a pending update and can select another workspace", async () => {
   const { owner, runtime, view, query, refresh, route } = await mountShell();
   const shell = query(".shell");
-  const sidebar = query("o-app-sidebar");
+  const sidebar = query("aurotrone-app-sidebar");
   const expectShell = () => {
     expect(query(".shell")).toBe(shell);
-    expect(query("o-app-sidebar")).toBe(sidebar);
+    expect(query("aurotrone-app-sidebar")).toBe(sidebar);
   };
   const expectBuiltIn = () => {
-    expect(query("o-plugin-view")).toBeNull();
+    expect(query("aurotrone-plugin-view")).toBeNull();
     expectShell();
   };
   const delegatedWorkspace = async () => {
-    const plugin = query<HTMLElementTagNameMap["o-plugin-view"]>("o-plugin-view");
+    const plugin = query<HTMLElementTagNameMap["aurotrone-plugin-view"]>("aurotrone-plugin-view");
     expect(plugin).not.toBeNull();
     await settleLitElement(plugin!);
     return plugin!;
@@ -878,7 +878,7 @@ it("restores the delegated shell after a pending update and can select another w
   let plugin = await delegatedWorkspace();
   const target = query("[data-delegated-workspace]");
   expect(target?.querySelector(".shell")).toBe(shell);
-  expect(target?.querySelector("o-app-sidebar")).toBe(sidebar);
+  expect(target?.querySelector("aurotrone-app-sidebar")).toBe(sidebar);
 
   plugin.props = { sessionKey: "agent:main:updated", routeId: "dashboard" };
   selectWorkspace();
@@ -919,7 +919,7 @@ it("restores the delegated shell after a pending update and can select another w
   };
   route("plugins");
   selectWorkspace(customWorkspace);
-  expect(query("o-plugin-view")).toBeNull();
+  expect(query("aurotrone-plugin-view")).toBeNull();
   expect(query(".shell")).toBe(shell);
 
   route("dashboard");
@@ -940,7 +940,7 @@ it("restores the delegated shell after a pending update and can select another w
       location: { pathname: pathForRoute(routeId), search, hash: "" },
     };
     refresh();
-    expect(query("o-plugin-view")).toBeNull();
+    expect(query("aurotrone-plugin-view")).toBeNull();
     expect(query(".shell")).toBe(shell);
     route(routeId);
     await delegatedWorkspace();
@@ -970,10 +970,10 @@ it("fits a restored Browser before its lazy mount without overriding manual navi
   vi.stubGlobal("innerWidth", 1280);
   const { owner } = await mountShell();
   owner.routeState = { routeId: "new-session" };
-  const key = "o.browser.panel.v1";
+  const key = "aurotrone.browser.panel.v1";
   localStorage.setItem(key, JSON.stringify({ open: true, dock: "right", width: 1024 }));
   onTestFinished(() => localStorage.removeItem(key));
-  vi.stubGlobal("webkit", { messageHandlers: { oBrowser: { postMessage: vi.fn() } } });
+  vi.stubGlobal("webkit", { messageHandlers: { aurotroneBrowser: { postMessage: vi.fn() } } });
   expect(readShellView(owner)).toMatchObject({ browserRestoreWidth: 1024, navCollapsed: true });
   owner.navigationAutoCollapse = { collapsed: false, userOpened: true };
   expect(readShellView(owner).navCollapsed).toBe(false);
@@ -992,12 +992,12 @@ it.each([
   async (prefix, width) => {
     mockMobile(() => false);
     vi.stubGlobal("innerWidth", 1540);
-    const key = "o.browser.panel.v1";
+    const key = "aurotrone.browser.panel.v1";
     localStorage.setItem(key, JSON.stringify({ open: true, dock: "right", width }));
     onTestFinished(() => localStorage.removeItem(key));
     const { owner } = await mountShell();
     owner.routeState = { routeId: "new-session" };
-    vi.stubGlobal("webkit", { messageHandlers: { oBrowser: { postMessage: vi.fn() } } });
+    vi.stubGlobal("webkit", { messageHandlers: { aurotroneBrowser: { postMessage: vi.fn() } } });
     const peer = {
       prefix,
       minimum: prefix === "assistant" ? 360 : 320,
@@ -1021,12 +1021,12 @@ it.each([
 it("refits a pending Browser from the saved preference after widening before mount", async () => {
   mockMobile(() => false);
   vi.stubGlobal("innerWidth", 400);
-  const key = "o.browser.panel.v1";
+  const key = "aurotrone.browser.panel.v1";
   localStorage.setItem(key, JSON.stringify({ open: true, dock: "right", width: 1230 }));
   onTestFinished(() => localStorage.removeItem(key));
   const { owner } = await mountShell();
   owner.routeState = { routeId: "new-session" };
-  vi.stubGlobal("webkit", { messageHandlers: { oBrowser: { postMessage: vi.fn() } } });
+  vi.stubGlobal("webkit", { messageHandlers: { aurotroneBrowser: { postMessage: vi.fn() } } });
   expect(readShellView(owner).browserRestoreWidth).toBe(380);
   vi.stubGlobal("innerWidth", 1540);
   expect(readShellView(owner).browserRestoreWidth).toBe(1230);
@@ -1041,11 +1041,11 @@ it.each([
   async ({ open, dock, expected }) => {
     mockMobile(() => false);
     vi.stubGlobal("innerWidth", 1540);
-    const key = "o.browser.panel.v1";
+    const key = "aurotrone.browser.panel.v1";
     localStorage.setItem(key, JSON.stringify({ open: true, dock: "right", width: 1230 }));
     onTestFinished(() => localStorage.removeItem(key));
     const { owner } = await mountShell();
-    vi.stubGlobal("webkit", { messageHandlers: { oBrowser: { postMessage: vi.fn() } } });
+    vi.stubGlobal("webkit", { messageHandlers: { aurotroneBrowser: { postMessage: vi.fn() } } });
     expect(readShellView(owner).browserRestoreWidth).toBe(0);
     localStorage.setItem(key, JSON.stringify({ open, dock, width: 560 }));
     owner.routeState = { routeId: "new-session" };
@@ -1090,7 +1090,7 @@ it("reserves Browser on a new shell while reconnecting a previously ready Gatewa
   publish({ phase: "connected" });
   expect(readShellView(owner).presentationScope.readyOnce).toBe(true);
   owner.routeState = { routeId: "new-session" };
-  const key = "o.browser.panel.v1";
+  const key = "aurotrone.browser.panel.v1";
   localStorage.setItem(key, JSON.stringify({ open: true, dock: "right", width: 1230 }));
   onTestFinished(() => localStorage.removeItem(key));
   publish({ phase: "connecting", offlineStable: false });

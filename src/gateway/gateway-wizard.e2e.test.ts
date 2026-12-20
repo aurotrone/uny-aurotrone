@@ -191,11 +191,11 @@ describe("gateway wizard e2e", () => {
       const { paired } = await client.request<DevicePairingList>("device.pair.list", {});
       const deviceId = expectDefined(paired[0], "setup device").deviceId;
       for (const scenario of [
-        { method: "o.setup.activate.start", reconnect: false, revoke: false },
-        { method: "o.setup.auth.start", reconnect: false, revoke: false },
+        { method: "aurotrone.setup.activate.start", reconnect: false, revoke: false },
+        { method: "aurotrone.setup.auth.start", reconnect: false, revoke: false },
         { method: "wizard.start", reconnect: false, revoke: false },
-        { method: "o.setup.activate.start", reconnect: true, revoke: false },
-        { method: "o.setup.activate.start", reconnect: true, revoke: true },
+        { method: "aurotrone.setup.activate.start", reconnect: true, revoke: false },
+        { method: "aurotrone.setup.activate.start", reconnect: true, revoke: true },
       ] as const) {
         const label = JSON.stringify(scenario);
         gate = { entered: createDeferredCore(), resume: createDeferredCore() };
@@ -203,7 +203,7 @@ describe("gateway wizard e2e", () => {
           scenario.method,
           scenario.method === "wizard.start"
             ? { mode: "local" }
-            : scenario.method === "o.setup.auth.start"
+            : scenario.method === "aurotrone.setup.auth.start"
               ? { sessionId: label, authChoice: "fixture" }
               : { sessionId: label, kind: "codex-cli" },
         );

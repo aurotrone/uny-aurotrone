@@ -13,12 +13,12 @@ async function createAuthoringFixture(root: string) {
   await fs.mkdir(project, { recursive: true });
   const files = {
     "package.json": JSON.stringify({
-      name: "o-plugin-authoring-proof",
+      name: "aurotrone-plugin-authoring-proof",
       version: "1.0.0",
       type: "module",
       aurotrone: { extensions: ["./index.ts"] },
     }),
-    "index.ts": `import { defineToolPlugin } from "o/plugin-sdk/tool-plugin";
+    "index.ts": `import { defineToolPlugin } from "aurotrone/plugin-sdk/tool-plugin";
 export default defineToolPlugin({
   id: "authoring-proof", name: "Authoring Proof", description: "Authoring fixture.",
   tools: (tool) => [tool({
@@ -28,7 +28,7 @@ export default defineToolPlugin({
   })],
 });
 `,
-    "o.plugin.json": JSON.stringify({
+    "aurotrone.plugin.json": JSON.stringify({
       id: pluginId,
       name: "Authoring Proof",
       description: "Authoring fixture.",
@@ -74,11 +74,11 @@ async function runPlugins(root: string, args: string[]) {
 it.each(["init", "build", "validate"] as const)(
   "runs plugins %s against its target package",
   async (command) => {
-    const root = tempDirs.make("o-plugin-authoring-process-");
+    const root = tempDirs.make("aurotrone-plugin-authoring-process-");
     const project =
       command === "init" ? path.join(root, "project") : await createAuthoringFixture(root);
     if (command === "build") {
-      await fs.unlink(path.join(project, "o.plugin.json"));
+      await fs.unlink(path.join(project, "aurotrone.plugin.json"));
     }
     const args =
       command === "init"
@@ -89,7 +89,7 @@ it.each(["init", "build", "validate"] as const)(
 
     expect(result.code, result.stderr).toBe(0);
     const manifest = JSON.parse(
-      await fs.readFile(path.join(project, "o.plugin.json"), "utf8"),
+      await fs.readFile(path.join(project, "aurotrone.plugin.json"), "utf8"),
     );
     expect(manifest).toMatchObject({ id: pluginId, contracts: { tools: ["echo"] } });
     if (command === "validate") {
@@ -99,14 +99,14 @@ it.each(["init", "build", "validate"] as const)(
 );
 
 it("still rejects invalid host config for plugin enable", async () => {
-  const root = tempDirs.make("o-plugin-enable-process-");
+  const root = tempDirs.make("aurotrone-plugin-enable-process-");
   const result = await runPlugins(root, ["enable", pluginId]);
   expect(result.code, result.stderr).toBe(1);
   expect(result.stderr).toContain("Aurotrone config is invalid");
 });
 
 it("lints installed runtime dependencies without executing code or reading host config", async () => {
-  const root = tempDirs.make("o-plugin-lint-process-");
+  const root = tempDirs.make("aurotrone-plugin-lint-process-");
   const project = path.join(root, "project");
   const physical = path.join(project, "node_modules", ".pnpm", "direct@1", "node_modules");
   const direct = path.join(physical, "direct");

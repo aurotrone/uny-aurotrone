@@ -70,7 +70,7 @@ export function createReleaseEvidenceReplay(
   };
   if (payload !== undefined) {
     if (
-      payload?.schema !== "o.release-evidence-replay/v1" ||
+      payload?.schema !== "aurotrone.release-evidence-replay/v1" ||
       !isDeepStrictEqual(payload.binding, binding) ||
       !Array.isArray(payload.entries) ||
       Buffer.byteLength(JSON.stringify(payload)) > MAX_REPLAY_BYTES
@@ -301,7 +301,7 @@ export function createReleaseEvidenceReplay(
     bytes: (route, load) => read(route, "bytes", load),
     serialize() {
       const serialized = JSON.stringify({
-        schema: "o.release-evidence-replay/v1",
+        schema: "aurotrone.release-evidence-replay/v1",
         binding,
         entries: [...entries],
         acquisitionReads: [...acquisitionReads],

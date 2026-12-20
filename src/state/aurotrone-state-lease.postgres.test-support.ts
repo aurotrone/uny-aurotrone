@@ -10,10 +10,10 @@ import { getPostgresPhysicalFacts } from "../infra/database-engine/physical-fact
 import { resolveDatabaseFamilyEngines } from "../infra/database-engine/registry.js";
 import { withPluginLifecycleLease } from "../plugins/plugin-lifecycle-lease.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "./o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "./aurotrone-state-db.js";
 
 const engine = process.argv[2];
 assert(engine === "postgres" || engine === "sqlite");
@@ -27,7 +27,7 @@ installDatabaseEngineSelection({
 });
 let namespace: string | undefined;
 try {
-  const database = withEngineStoreAdmission(() => openOStateDatabase());
+  const database = withEngineStoreAdmission(() => openAurotroneStateDatabase());
   namespace = getPostgresPhysicalFacts(database.db)?.namespace;
   const assertSqlBoundary = () => {
     const query = () => database.db.prepare("SELECT 1").get();
@@ -52,7 +52,7 @@ try {
     await assert.rejects(
       withPluginLifecycleLease({ processBound: true, waitMs: 0 }, async (lease) => {
         withEngineStoreAdmission(() =>
-          runOStateWriteTransaction(({ db }) => {
+          runAurotroneStateWriteTransaction(({ db }) => {
             const sql =
               refusal === "expired"
                 ? "UPDATE state_leases SET expires_at = 0 WHERE scope = ? AND lease_key = ?"
@@ -67,7 +67,7 @@ try {
   }
   console.log(`native lease verification, renewal and refusal passed: ${engine}`);
 } finally {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   if (namespace) {
     const client = new pg.Client({ connectionString: connection });
     await client.connect();

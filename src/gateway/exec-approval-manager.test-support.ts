@@ -4,8 +4,8 @@ import { vi, type TestContext } from "vitest";
 import { createFixtureLifetime } from "../../test/helpers/fixture-lifetime.js";
 import type { ExecApprovalRequestPayload } from "../infra/exec-approvals.js";
 import type { GatewayScheduler } from "../infra/gateway-scheduler.js";
-import { closeOStateDatabaseByPathAsync } from "../state/o-state-db-cache.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db-cache.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
@@ -94,19 +94,19 @@ export function createTestApprovalFixture<TPayload = ExecApprovalRequestPayload>
       await drainRequests();
       await Promise.allSettled([body]);
       if (databasePath) {
-        await closeOStateDatabaseByPathAsync(databasePath);
+        await closeAurotroneStateDatabaseByPathAsync(databasePath);
       }
     });
     return fixture.cleanup();
   });
-  const root = fixture.createTempDir("o-test-approval-");
+  const root = fixture.createTempDir("aurotrone-test-approval-");
   databasePath = path.join(root, "state.sqlite");
   const databaseOptions = {
     path: databasePath,
     env: { ...process.env, AUROTRONE_STATE_DIR: root },
   };
   try {
-    openOStateDatabase(databaseOptions);
+    openAurotroneStateDatabase(databaseOptions);
     manager = new ExecApprovalManager<TPayload>({
       ...options,
       scheduler:

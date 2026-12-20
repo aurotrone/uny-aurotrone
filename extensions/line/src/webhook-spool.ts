@@ -1,5 +1,5 @@
 import type { webhook } from "@line/bot-sdk";
-import { fanInChannelIngressLifecycles } from "o/plugin-sdk/channel-ingress-runtime";
+import { fanInChannelIngressLifecycles } from "aurotrone/plugin-sdk/channel-ingress-runtime";
 import {
   bindIngressLifecycleToReplyOptions,
   createChannelIngressMonitor,
@@ -7,11 +7,11 @@ import {
   DEFAULT_INGRESS_RETRY_MAX_ATTEMPTS,
   type ChannelIngressMonitorLifecycle,
   type ChannelIngressQueue,
-} from "o/plugin-sdk/channel-outbound";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { danger, type RuntimeEnv, warn } from "o/plugin-sdk/runtime-env";
-import { raceWithTimeout } from "o/plugin-sdk/time-runtime";
-import { runDetachedWebhookWork } from "o/plugin-sdk/webhook-request-guards";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { danger, type RuntimeEnv, warn } from "aurotrone/plugin-sdk/runtime-env";
+import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
+import { runDetachedWebhookWork } from "aurotrone/plugin-sdk/webhook-request-guards";
 import { createLineImageSetIngressBuffer } from "./inbound-image-set.js";
 import { getLineRuntime } from "./runtime.js";
 import {

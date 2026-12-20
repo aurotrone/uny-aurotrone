@@ -13,7 +13,7 @@ afterEach(() => {
 
 function createContainer() {
   container?.remove();
-  container = document.createElement("o-skills-page");
+  container = document.createElement("aurotrone-skills-page");
   document.body.append(container);
 }
 

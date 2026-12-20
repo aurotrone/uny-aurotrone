@@ -5,13 +5,13 @@ import {
   setDiscordTranscriptsVoiceManager,
 } from "../extensions/discord/test-api.js";
 import { createTranscriptsTool } from "../src/agents/tools/transcripts-tool.js";
-import type { OConfig } from "../src/config/types.o.js";
+import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
 import { createEmptyPluginRegistry } from "../src/plugins/registry-empty.js";
 import { setActivePluginRegistry } from "../src/plugins/runtime.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../src/state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../src/state/aurotrone-state-db.js";
 import { activeSessions } from "../src/transcripts/capture-startup.js";
 import { TranscriptsStore } from "../src/transcripts/store.js";
 import { createTempDirTracker } from "./helpers/temp-dir.js";
@@ -23,7 +23,7 @@ type DiscordTranscriptsVoiceManager = NonNullable<
 const tempDirs = createTempDirTracker();
 let store: TranscriptsStore;
 
-function createTool(config: OConfig, accountId = "account-a", senderId = "allowed") {
+function createTool(config: AurotroneConfig, accountId = "account-a", senderId = "allowed") {
   return createTranscriptsTool({
     agentId: "main",
     caller: {
@@ -38,7 +38,7 @@ function createTool(config: OConfig, accountId = "account-a", senderId = "allowe
   });
 }
 
-function makeConfig(otherAccount = false): OConfig {
+function makeConfig(otherAccount = false): AurotroneConfig {
   return {
     channels: {
       discord: {
@@ -69,7 +69,7 @@ async function expectHidden(tool: ReturnType<typeof createTool>, label: string, 
 
 describe("transcripts tool with the registered Discord provider", () => {
   beforeEach(() => {
-    const stateDir = tempDirs.make("o-transcripts-discord-provider-");
+    const stateDir = tempDirs.make("aurotrone-transcripts-discord-provider-");
     vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
     store = new TranscriptsStore(path.join(stateDir, "transcripts"), { env: process.env });
     const registry = createEmptyPluginRegistry();
@@ -113,8 +113,8 @@ describe("transcripts tool with the registered Discord provider", () => {
     }
     managers.clear();
     setActivePluginRegistry(createEmptyPluginRegistry(), "discord-transcripts-tool-test-cleanup");
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     vi.unstubAllEnvs();
     tempDirs.cleanup();
   });

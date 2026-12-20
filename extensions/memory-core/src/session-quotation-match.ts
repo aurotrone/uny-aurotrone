@@ -1,4 +1,4 @@
-import { sha256Hex } from "o/plugin-sdk/node-crypto-runtime";
+import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
 
 export type QuotationCandidate = { prefix: string; length: number; hash: string };
 export function quotationCandidate(snippet: string): QuotationCandidate | undefined {

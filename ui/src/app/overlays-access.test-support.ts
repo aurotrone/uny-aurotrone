@@ -87,7 +87,7 @@ export function createGatewayHarness(
       emitEvent("device.pair.requested", {});
     },
     emitSystemApproval(id: string, createdAtMs: number) {
-      emitEvent("o.approval.requested", {
+      emitEvent("aurotrone.approval.requested", {
         id,
         createdAtMs,
         expiresAtMs: Date.now() + 60_000,

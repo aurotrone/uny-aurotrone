@@ -16,11 +16,11 @@ import {
 import * as catalogCredentials from "../../agents/plugin-model-catalog-credentials.js";
 import * as catalogs from "../../agents/plugin-model-catalog.js";
 import { createCliTtyMock } from "../../cli/test-runtime-capture.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createDirectChatContext } from "../../gateway/server-chat.agent-events.test-helpers.js";
 import { handleGatewayRequest } from "../../gateway/server-methods.js";
 import type { RespondFn } from "../../gateway/server-methods/types.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { createCapturingTestRuntime } from "../test-runtime-config-helpers.js";
 
 const mocks = vi.hoisted(() => ({
@@ -53,7 +53,7 @@ vi.mock("./shared.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("./shared.js")>();
   return {
     ...actual,
-    resolveModelsTargetAgent: (_cfg: OConfig, rawAgentId?: string) => ({
+    resolveModelsTargetAgent: (_cfg: AurotroneConfig, rawAgentId?: string) => ({
       agentId: rawAgentId ?? "main",
       agentDir: `/tmp/agent-${rawAgentId ?? "main"}`,
     }),
@@ -83,7 +83,7 @@ const logout = (profileId: string) =>
   modelsAuthLogoutCommand({ profileId, yes: true }, createRuntime());
 
 async function dispatchAuthLogout(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   selection: { profileIds?: string[]; credentialType?: "api_key" },
 ): Promise<void> {
   const respond = vi.fn<RespondFn>();
@@ -121,12 +121,12 @@ async function dispatchAuthLogout(
 }
 
 type ConfigMutator = (
-  current: OConfig,
-  context: { runtimeConfig: OConfig },
-) => OConfig | Promise<OConfig>;
+  current: AurotroneConfig,
+  context: { runtimeConfig: AurotroneConfig },
+) => AurotroneConfig | Promise<AurotroneConfig>;
 const createRuntime = () => createCapturingTestRuntime().runtime;
 
-function trackConfig(initial: OConfig, afterWrite?: (cfg: OConfig) => void) {
+function trackConfig(initial: AurotroneConfig, afterWrite?: (cfg: AurotroneConfig) => void) {
   let current = initial;
   mocks.loadModelsConfig.mockImplementation(async () => current);
   mocks.updateConfig.mockImplementation(async (mutate: ConfigMutator) => {
@@ -138,10 +138,10 @@ function trackConfig(initial: OConfig, afterWrite?: (cfg: OConfig) => void) {
 }
 
 function authConfig(
-  profiles: NonNullable<OConfig["auth"]>["profiles"],
+  profiles: NonNullable<AurotroneConfig["auth"]>["profiles"],
   apiKey?: string,
-): OConfig {
-  const cfg: OConfig = {
+): AurotroneConfig {
+  const cfg: AurotroneConfig = {
     auth: { profiles, order: { openai: Object.keys(profiles ?? {}) } },
   };
   if (apiKey) {
@@ -162,7 +162,7 @@ function usePersistedStore(agentDir: string) {
 }
 
 function catalogDatabase(agentDir: string, main: string) {
-  return openOAgentDatabase({
+  return openAurotroneAgentDatabase({
     agentId: agentDir === main ? "main" : "child",
     path: resolveAuthProfileDatabasePath(agentDir),
   }).db;
@@ -206,7 +206,7 @@ describe("models auth logout", () => {
   });
 
   it("removes cached credential copies across agents without disabling another account", () =>
-    withAuthProfileTestState("o-auth-catalog-logout-", async ({ agentDirFor }) => {
+    withAuthProfileTestState("aurotrone-auth-catalog-logout-", async ({ agentDirFor }) => {
       const main = agentDirFor("main");
       const child = agentDirFor("child");
       const selected = createApiKeyCredential("fixture", "selected-secret");
@@ -219,7 +219,7 @@ describe("models auth logout", () => {
         models: [{ id: "retained", apiKey: survivor.key, headers: {} }],
       };
       const catalog = {
-        generatedBy: "o-plugin-model-catalog-v1",
+        generatedBy: "aurotrone-plugin-model-catalog-v1",
         providers: {
           fixture: {
             ...retainedProvider,
@@ -286,7 +286,7 @@ describe("models auth logout", () => {
     }));
 
   it("removes config before credentials, restores both after cleanup fails, then permits retry", () =>
-    withAuthProfileTestState("o-logout-final-scrub-", async ({ agentDir }) => {
+    withAuthProfileTestState("aurotrone-logout-final-scrub-", async ({ agentDir }) => {
       const profileId = "openai:manual";
       const credential = createApiKeyCredential("openai", "retryable-secret");
       saveAuthProfileStore(createAuthProfileStoreFixture({ [profileId]: credential }), agentDir);

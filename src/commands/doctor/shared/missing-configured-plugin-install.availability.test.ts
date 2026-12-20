@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { beforeAll, expect, it, vi } from "vitest";
-import type { OConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
+import type { AurotroneConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
 import type { PluginInstallRecord } from "../../../config/types.plugins.js";
 import { getOfficialExternalPluginCatalogEntry } from "../../../plugins/official-external-plugin-catalog.js";
 import { createPluginMetadataSnapshotFixture } from "../../../plugins/plugin-metadata.test-support.js";
@@ -57,7 +57,7 @@ beforeAll(async () => {
 
 it("refreshes a stale AuroHub Codex runtime using its declared official catalog source", async () => {
   expectDefined(getOfficialExternalPluginCatalogEntry("codex"), "official Codex catalog entry");
-  const installDir = tempDirs.make("o-aurohub-runtime-repair-");
+  const installDir = tempDirs.make("aurotrone-aurohub-runtime-repair-");
   fs.writeFileSync(
     path.join(installDir, "package.json"),
     JSON.stringify({ name: "@aurotrone/codex", version: "2026.9.3" }),
@@ -100,7 +100,7 @@ it("refreshes a stale AuroHub Codex runtime using its declared official catalog 
   });
   const { repairMissingConfiguredPluginInstalls } =
     await import("./missing-configured-plugin-install.js");
-  const cfg: OConfigWithLegacyRoster = {
+  const cfg: AurotroneConfigWithLegacyRoster = {
     update: { channel: "stable" },
     agents: {
       defaults: { model: "openai/gpt-5.5", agentRuntime: { id: "codex" } },

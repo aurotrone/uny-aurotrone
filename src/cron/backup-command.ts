@@ -7,8 +7,8 @@ import {
 import type { CronJob, CronJobCreate } from "./types.js";
 
 const BACKUP_SCHEDULE_DECLARATION_KEYS = {
-  git: "o-backup-scheduled",
-  offsite: "o-backup-offsite-scheduled",
+  git: "aurotrone-backup-scheduled",
+  offsite: "aurotrone-backup-offsite-scheduled",
 } as const;
 
 const BACKUP_COMMANDS = {

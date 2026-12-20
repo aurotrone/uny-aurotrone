@@ -3,16 +3,16 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach } from "vitest";
 import { cleanupTempDirs } from "../../test/helpers/temp-dir.js";
-import { closeOStateDatabaseByPathAsync } from "../state/o-state-db-cache.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db-cache.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import type { CommandResolution, ExecutableResolution } from "./exec-command-resolution.js";
 
 const tempDirs = new Set<string>();
 
 afterEach(async () => {
   for (const tempDir of tempDirs) {
-    await closeOStateDatabaseByPathAsync(
-      resolveOStateSqlitePath({ AUROTRONE_STATE_DIR: tempDir }),
+    await closeAurotroneStateDatabaseByPathAsync(
+      resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: tempDir }),
     );
   }
   cleanupTempDirs(tempDirs);
@@ -26,7 +26,7 @@ export function makePathEnv(binDir: string): NodeJS.ProcessEnv {
 
 export function makeExecApprovalsTempDir(): string {
   const tempDir = fs.realpathSync(
-    fs.mkdtempSync(path.join(os.tmpdir(), "o-exec-approvals-")),
+    fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-exec-approvals-")),
   );
   tempDirs.add(tempDir);
   return tempDir;

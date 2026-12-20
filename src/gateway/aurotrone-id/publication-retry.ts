@@ -1,4 +1,4 @@
-import { SNAPSHOT_REPUBLISH_SECONDS } from "../../../packages/o-id-protocol/src/index.js";
+import { SNAPSHOT_REPUBLISH_SECONDS } from "../../../packages/aurotrone-id-protocol/src/index.js";
 import type { StoredAuro } from "./auro-store.js";
 import type { PublishOutcome } from "./publisher.js";
 
@@ -91,7 +91,7 @@ export function createPublicationRetry(params: PublicationRetryParams) {
     const delay = delayFor(attempt);
     retryAt = Date.now() + delay;
     params.log.info(
-      `o-id: Discovery publication pending; retry ${attempt} in ${Math.round(delay / 1000)}s`,
+      `aurotrone-id: Discovery publication pending; retry ${attempt} in ${Math.round(delay / 1000)}s`,
     );
     timer = setTimeout(() => {
       timer = undefined;
@@ -142,7 +142,7 @@ export function createPublicationRetry(params: PublicationRetryParams) {
       return "done";
     }
     if (outcome?.state === "failed") {
-      params.log.warn(`o-id: Discovery publication refused (${outcome.code}); kept pending`);
+      params.log.warn(`aurotrone-id: Discovery publication refused (${outcome.code}); kept pending`);
     }
     return "done";
   };

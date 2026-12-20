@@ -71,7 +71,7 @@ export type PluginDiagnostic = {
   sdkCompatibility?: {
     seam: string;
     coreVersion: string;
-    builtWithOVersion?: string;
+    builtWithAurotroneVersion?: string;
     nestedSdk: boolean;
   };
 };

@@ -1,7 +1,7 @@
 import { expectDefined } from "@aurotrone/normalization-core";
 import { beforeEach, expect, it, vi } from "vitest";
 import { resolvePersistCandidateForWrite } from "../../config/io.write-prepare.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type * as ConfigWriteFlowModule from "./config-write-flow.js";
 import { replyWithBillingRouteWarnings } from "./config-write-reply.js";
 import { configHandlers } from "./config.js";
@@ -19,7 +19,7 @@ vi.mock("../../config/runtime-schema.js", async (importOriginal) => ({
 }));
 vi.mock("../../secrets/runtime.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../secrets/runtime.js")>()),
-  prepareSecretsRuntimeSnapshot: async ({ config }: { config: OConfig }) => ({ config }),
+  prepareSecretsRuntimeSnapshot: async ({ config }: { config: AurotroneConfig }) => ({ config }),
 }));
 vi.mock("./config-write-flow.js", async (importOriginal) => ({
   ...(await importOriginal<typeof ConfigWriteFlowModule>()),
@@ -31,7 +31,7 @@ vi.mock("./config-write-flow.js", async (importOriginal) => ({
   }),
 }));
 
-let current: OConfig;
+let current: AurotroneConfig;
 let persisted: unknown;
 const replacePaths = ["agents.entries.first.skills", "agents.entries.second.tools.deny"];
 

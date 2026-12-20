@@ -1,5 +1,5 @@
-import { sessionCatalogAdoptedSessionKey } from "o/plugin-sdk/session-catalog";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { sessionCatalogAdoptedSessionKey } from "aurotrone/plugin-sdk/session-catalog";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { expect, it, vi } from "vitest";
 import { CODEX_CLI_SESSION_SOURCE_CAPABILITY } from "./node-cli-sessions.js";
 import {
@@ -13,7 +13,7 @@ import {
   createCatalogTestProvider,
   createRuntime,
   transcriptMirrorMocks,
-  type OConfig,
+  type AurotroneConfig,
   type PluginRuntime,
 } from "./session-catalog.test-helpers.js";
 
@@ -90,7 +90,7 @@ function createHomeFixture(options: HomeWire = {}, entries: EntrySummary[] = [])
   vi.spyOn(runtimeFixture.runtime.agent.session, "getSessionEntryAsync").mockImplementation(
     async ({ sessionKey }) => findEntry(sessionKey),
   );
-  const config: OConfig = { agents: { ownership: "explicit", entries: { main: {} } } };
+  const config: AurotroneConfig = { agents: { ownership: "explicit", entries: { main: {} } } };
   const provider = createCatalogTestProvider({
     runtime: runtimeFixture.runtime,
     startupConfig: config,

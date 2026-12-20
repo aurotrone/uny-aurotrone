@@ -1,4 +1,4 @@
-import type { PluginCapabilityCatalogHostEntry } from "o/plugin-sdk/plugin-entry";
+import type { PluginCapabilityCatalogHostEntry } from "aurotrone/plugin-sdk/plugin-entry";
 import { buildOpenAIRealtimeTranscriptionProvider } from "./realtime-transcription-provider-factory.js";
 import { buildOpenAIRealtimeVoiceProvider } from "./realtime-voice-provider-factory.js";
 import { buildOpenAISpeechProvider } from "./speech-provider.js";

@@ -1,6 +1,6 @@
 import { listen } from "../reactive/listener.ts";
 
-const DATABASE_NAME = "o-control-ui";
+const DATABASE_NAME = "aurotrone-control-ui";
 const DATABASE_VERSION = 2;
 const STORE_NAME = "composerDrafts";
 const OWNER_INDEX = "ownerKey";

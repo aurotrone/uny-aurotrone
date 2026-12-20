@@ -1,6 +1,6 @@
 import { getPublicKey, verifyEvent, type Event } from "nostr-tools";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import * as fetchRuntime from "o/plugin-sdk/fetch-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import * as fetchRuntime from "aurotrone/plugin-sdk/fetch-runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("nostr-tools", async (importOriginal) => {

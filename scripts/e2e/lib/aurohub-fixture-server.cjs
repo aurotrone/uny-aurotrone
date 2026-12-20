@@ -12,7 +12,7 @@ const artifactManifestFile = process.argv[4];
 const requireFromApp = createRequire(path.join(process.cwd(), "package.json"));
 const packageName =
   profile === "plugins" ? "@aurotrone/plugin-e2e-fixture" : "@aurotrone/kitchen-sink";
-const pluginId = "o-kitchen-sink-fixture";
+const pluginId = "aurotrone-kitchen-sink-fixture";
 
 async function readRequests(baseUrl) {
   const response = await fetch(new URL("/__fixture__/requests", baseUrl));
@@ -134,7 +134,7 @@ function readPrepublishArtifacts(manifestFile) {
         return [];
       }
       const packedPlugin = JSON.parse(
-        execFileSync("tar", ["-xOf", tarballPath, "package/o.plugin.json"], {
+        execFileSync("tar", ["-xOf", tarballPath, "package/aurotrone.plugin.json"], {
           encoding: "utf8",
         }),
       );
@@ -288,14 +288,14 @@ function fixtureFiles(fixture) {
   return [
     ["package.json", `${JSON.stringify(fixture.packageJson, null, 2)}\n`],
     ["index.js", fixture.indexJs],
-    ["o.plugin.json", `${JSON.stringify(fixture.manifest, null, 2)}\n`],
+    ["aurotrone.plugin.json", `${JSON.stringify(fixture.manifest, null, 2)}\n`],
   ];
 }
 
 async function buildNpmPackArtifact(fixture) {
   const fixtureRoot = process.env.AUROTRONE_E2E_AUROHUB_FIXTURE_ROOT ?? __dirname;
   const tar = createRequire(path.join(fixtureRoot, "package.json"))("tar/raw");
-  const packRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "o-aurohub-fixture-"));
+  const packRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "aurotrone-aurohub-fixture-"));
   try {
     const packageDir = path.join(packRoot, "package");
     await fs.promises.mkdir(packageDir, { recursive: true });
@@ -350,7 +350,7 @@ const profiles = {
     },
     indexJs: `import isNumber from "is-number";
 import { realpathSync } from "node:fs";
-import { definePluginEntry } from "o/plugin-sdk/plugin-entry";
+import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
 
 const dependencyUrl = import.meta.resolve("is-number");
 // Captured generations link dependency packages; compare the canonical entry files.
@@ -486,7 +486,7 @@ export default definePluginEntry({
           },
           verification: {
             tier: "source-linked",
-            sourceRepo: "https://github.com/o/kitchen-sink",
+            sourceRepo: "https://github.com/aurotrone/kitchen-sink",
             hasProvenance: false,
             scanStatus: "passed",
           },

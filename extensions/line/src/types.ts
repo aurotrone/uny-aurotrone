@@ -1,6 +1,6 @@
-import type { BaseProbeResult } from "o/plugin-sdk/channel-contract";
-import type { MessageReceipt } from "o/plugin-sdk/channel-outbound";
-import type { MediaKind } from "o/plugin-sdk/media-runtime";
+import type { BaseProbeResult } from "aurotrone/plugin-sdk/channel-contract";
+import type { MessageReceipt } from "aurotrone/plugin-sdk/channel-outbound";
+import type { MediaKind } from "aurotrone/plugin-sdk/media-runtime";
 import type { Static } from "typebox";
 import type { z } from "zod";
 import type { LineAccountConfigSchema, LineConfigSchema } from "./config-schema.js";
@@ -9,7 +9,7 @@ import type { lineChannelDataSchema } from "./rich-message-schema.js";
 export type LineTokenSource = "config" | "env" | "file" | "none";
 export type LineCredentialStatus = "available" | "configured_unavailable" | "missing";
 export type LineCredentialUnavailableDiagnostic = Extract<
-  ReturnType<typeof import("o/plugin-sdk/secret-file-runtime").tryReadSecretFileSync>,
+  ReturnType<typeof import("aurotrone/plugin-sdk/secret-file-runtime").tryReadSecretFileSync>,
   { status: "configured_unavailable" }
 >["diagnostic"];
 

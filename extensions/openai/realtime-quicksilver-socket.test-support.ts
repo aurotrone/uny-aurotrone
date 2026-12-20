@@ -1,5 +1,5 @@
 import { EventEmitter } from "node:events";
-import type { RealtimeVoiceAudioOutputPort } from "o/plugin-sdk/realtime-voice";
+import type { RealtimeVoiceAudioOutputPort } from "aurotrone/plugin-sdk/realtime-voice";
 import { OpenAIQuicksilverSocketRuntime } from "./realtime-quicksilver-socket.runtime.js";
 import type {
   OpenAIQuicksilverSocketFactory,

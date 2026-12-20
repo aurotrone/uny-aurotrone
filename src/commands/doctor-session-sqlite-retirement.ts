@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { requireDirectorySync, syncDirectory } from "../infra/directory-durability.js";
 import {
   isPendingMigrationArtifactClaim,
@@ -21,7 +21,7 @@ import {
   type SessionSqliteMigrationTargetInput,
   type SessionSqliteMigrationTargetManifest,
 } from "../infra/session-sqlite-migration-manifest.js";
-import { assertOStateWriteAllowedAtPath } from "../state/o-state-ownership-preflight.js";
+import { assertAurotroneStateWriteAllowedAtPath } from "../state/aurotrone-state-ownership-preflight.js";
 import { collectHistoricalArchiveSources } from "./doctor-session-sqlite-discovery.js";
 import { coalesceSessionSqliteArchiveReferences } from "./doctor-session-sqlite-migration-coalesce.js";
 import {
@@ -83,7 +83,7 @@ function assertRecoveryOriginal(
 }
 
 export async function settleDuplicateSessionSqliteArchives(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   targets: readonly SessionSqliteMigrationTargetInput[];
 }) {
@@ -187,7 +187,7 @@ export async function settleDuplicateSessionSqliteArchives(params: {
 export type RecoveryRetirementParams = {
   env: NodeJS.ProcessEnv;
   preview: RecoveryCleanupReport;
-  readConfig(): Promise<OConfig>;
+  readConfig(): Promise<AurotroneConfig>;
   confirm(report: RecoveryCleanupReport): Promise<boolean>;
   onProgress?: (progress: RecoveryCleanupProgress) => void;
   verifyHistorical?: boolean;
@@ -196,8 +196,8 @@ export type RecoveryRetirementParams = {
 };
 
 function assertRecoveryStateWriteAllowed(stateDir: string, env: NodeJS.ProcessEnv) {
-  return assertOStateWriteAllowedAtPath({
-    databasePath: path.join(stateDir, "state", "o.sqlite"),
+  return assertAurotroneStateWriteAllowedAtPath({
+    databasePath: path.join(stateDir, "state", "aurotrone.sqlite"),
     env,
     recoverOrphanedSidecars: false,
   });

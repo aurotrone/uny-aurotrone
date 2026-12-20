@@ -21,7 +21,7 @@ import type {
 } from "./hook-types.js";
 import { isPluginHookAgentTrigger } from "./hook-types.js";
 
-const BEFORE_AGENT_REPLY_OBSERVER_KEY = Symbol.for("o.beforeAgentReply.observer");
+const BEFORE_AGENT_REPLY_OBSERVER_KEY = Symbol.for("aurotrone.beforeAgentReply.observer");
 
 type BeforeAgentReplyObserver = {
   beforeDispatch: () => Promise<boolean | void>;

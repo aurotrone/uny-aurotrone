@@ -9,7 +9,7 @@ import { isLiveTestEnabled } from "../src/agents/live-test-helpers.js";
 import type { GatewayClient } from "../src/gateway/client.js";
 import { redactSecrets } from "../src/logging/redact.js";
 import { acquireGatewayTestClient } from "./helpers/gateway-client.js";
-import { createOTestInstance } from "./helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
 
 type Completion = {
   status: string;
@@ -31,9 +31,9 @@ it.skipIf(!isLiveTestEnabled() || process.env.AUROTRONE_LIVE_AGENTS_API !== "1")
     }
     const sdk = new OpenAI({ apiKey, baseURL: null, maxRetries: 0, timeout: 60_000 });
     const profile = "agentsapi-live-" + randomUUID();
-    const instance = await createOTestInstance({
+    const instance = await createAurotroneTestInstance({
       name: profile,
-      entrypoint: ["o.mjs", "--profile", profile],
+      entrypoint: ["aurotrone.mjs", "--profile", profile],
       state: { layout: "split" },
       env: {
         OPENAI_API_KEY: apiKey,
@@ -268,7 +268,7 @@ it.skipIf(!isLiveTestEnabled() || process.env.AUROTRONE_LIVE_AGENTS_API !== "1")
       failures.push(error);
     }
     try {
-      const databasePath = path.join(instance.stateDir, "state/o.sqlite");
+      const databasePath = path.join(instance.stateDir, "state/aurotrone.sqlite");
       try {
         const database = new DatabaseSync(databasePath, { readOnly: true });
         try {

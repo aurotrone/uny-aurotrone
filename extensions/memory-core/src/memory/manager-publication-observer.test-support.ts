@@ -1,10 +1,10 @@
 import type { DatabaseSync } from "node:sqlite";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { requireNodeSqlite } from "o/plugin-sdk/memory-core-host-engine-storage";
-import { resolveRuntimeWorkerUrl } from "o/plugin-sdk/process-runtime";
-import { upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
-import { withSessionTranscriptWriteLock } from "o/plugin-sdk/session-transcript-runtime";
-import * as sqliteRuntime from "o/plugin-sdk/sqlite-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { requireNodeSqlite } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import { resolveRuntimeWorkerUrl } from "aurotrone/plugin-sdk/process-runtime";
+import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import { withSessionTranscriptWriteLock } from "aurotrone/plugin-sdk/session-transcript-runtime";
+import * as sqliteRuntime from "aurotrone/plugin-sdk/sqlite-runtime";
 import { vi } from "vitest";
 import { memoryCpuProcessEntrypoints } from "./manager-cpu-entrypoints.js";
 
@@ -20,8 +20,8 @@ export function observePublishedReservations(
       return result;
     };
   const publishedPath = publishedDb.location();
-  const open = sqliteRuntime.openOAgentSqliteWorkerStoreV2;
-  vi.spyOn(sqliteRuntime, "openOAgentSqliteWorkerStoreV2").mockImplementation(
+  const open = sqliteRuntime.openAurotroneAgentSqliteWorkerStoreV2;
+  vi.spyOn(sqliteRuntime, "openAurotroneAgentSqliteWorkerStoreV2").mockImplementation(
     async (...args) => {
       const worker = await open(...args);
       if (

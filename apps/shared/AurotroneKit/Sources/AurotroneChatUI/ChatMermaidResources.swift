@@ -4,15 +4,15 @@ import WebKit
 
 @MainActor
 enum ChatMermaidResources {
-    static let scheme = "o-mermaid"
-    static let documentURL = URL(string: "o-mermaid://renderer/index.html")!
+    static let scheme = "aurotrone-mermaid"
+    static let documentURL = URL(string: "aurotrone-mermaid://renderer/index.html")!
 
     static func directory() -> URL? {
         #if os(macOS)
         if Bundle.main.bundleURL.pathExtension == "app" {
             // The signed macOS package keeps SwiftPM sidecars in Contents/Resources.
             // Bundle.module may trap when searching beside the app executable.
-            guard let url = Bundle.main.url(forResource: "OKit_OChatUI", withExtension: "bundle"),
+            guard let url = Bundle.main.url(forResource: "AurotroneKit_AurotroneChatUI", withExtension: "bundle"),
                   let bundle = Bundle(url: url)
             else { return nil }
             return bundle.url(forResource: "Mermaid", withExtension: nil)
@@ -46,7 +46,7 @@ final class ChatMermaidSchemeHandler: NSObject, WKURLSchemeHandler {
         let filenames = ["index.html", "native.js", "frame.js"] + assets.map { "assets/\($0)" }
         for filename in filenames {
             let url = directory.appendingPathComponent(filename, isDirectory: false)
-            resources["o-mermaid://renderer/\(filename)"] = try Resource(
+            resources["aurotrone-mermaid://renderer/\(filename)"] = try Resource(
                 data: Data(contentsOf: url, options: .mappedIfSafe),
                 mime: filename == "index.html" ? "text/html" : "application/javascript",
                 category: filename.hasPrefix("assets/") ? "compiler" : filename)
@@ -84,7 +84,7 @@ final class ChatMermaidSchemeHandler: NSObject, WKURLSchemeHandler {
 
     private func trace(_ event: String, resource: Resource? = nil) {
         #if DEBUG
-        guard ProcessInfo.processInfo.arguments.contains("--o-screenshot-mode") else { return }
+        guard ProcessInfo.processInfo.arguments.contains("--aurotrone-screenshot-mode") else { return }
         var record: [String: Any] = [
             "event": event, "document": self.traceDocumentID.uuidString,
             "documentElapsedMs": Int((ProcessInfo.processInfo.systemUptime - self.traceStartedAt) * 1000),
@@ -103,7 +103,7 @@ final class ChatMermaidSchemeHandler: NSObject, WKURLSchemeHandler {
 enum ChatMermaidTrace {
     static func write(_ record: [String: Any]) {
         #if DEBUG
-        guard ProcessInfo.processInfo.arguments.contains("--o-screenshot-mode") else { return }
+        guard ProcessInfo.processInfo.arguments.contains("--aurotrone-screenshot-mode") else { return }
         var record = record
         record["pid"] = ProcessInfo.processInfo.processIdentifier
         record["at"] = Date().timeIntervalSince1970

@@ -1,7 +1,7 @@
-import { resolveAgentDir } from "o/plugin-sdk/agent-runtime";
-import type { PluginCommandContext, PluginCommandResult } from "o/plugin-sdk/plugin-entry";
-import { parseAgentSessionKey } from "o/plugin-sdk/routing";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import { resolveAgentDir } from "aurotrone/plugin-sdk/agent-runtime";
+import type { PluginCommandContext, PluginCommandResult } from "aurotrone/plugin-sdk/plugin-entry";
+import { parseAgentSessionKey } from "aurotrone/plugin-sdk/routing";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   resolveCodexAppServerAuthProfileIdForAgent,
   withCodexAppServerAuthProfileIdAtEffect,

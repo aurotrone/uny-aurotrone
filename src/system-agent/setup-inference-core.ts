@@ -11,7 +11,7 @@ import { FAILOVER_PROBE_STATUS as SETUP_STATUS_BY_FAILOVER_REASON } from "../age
 import { DEFAULT_AGENT_WORKSPACE_DIR } from "../agents/workspace-default.js";
 import type { InferenceBackendKind } from "../commands/onboard-inference.js";
 import { normalizeAgentModelRefForConfig } from "../config/model-input.js";
-import type { ConfigFileSnapshot, OConfig } from "../config/types.o.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { racePromiseWithAbortSignal } from "../infra/abort-signal.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
@@ -178,7 +178,7 @@ export type ActivateSetupInferenceParams = {
   beforePersistentEffect?: () => void | Promise<void>;
   onPreparationComplete?: () => void;
   onActivationStarted?: () => void;
-  onCommitStarted?: (sourceConfig: OConfig) => void;
+  onCommitStarted?: (sourceConfig: AurotroneConfig) => void;
   onActivationCompletion?: (complete: () => Promise<boolean>) => void;
 };
 
@@ -445,14 +445,14 @@ export type StagedCandidate = {
   agentRuntimeId?: string;
   authProfileId?: string;
   pluginId?: string;
-  config: OConfig;
+  config: AurotroneConfig;
   pendingPluginInstalls?: Record<string, PluginInstallRecord>;
 };
 export type StageFailure = { error: string };
 export type SaveSetupCredentialParams = {
   profile: ProviderAuthResult["profiles"][number];
-  config: OConfig;
-  baseConfig: OConfig;
+  config: AurotroneConfig;
+  baseConfig: AurotroneConfig;
   agentDir: string;
   modelRef: string;
   authChoice?: string;
@@ -478,7 +478,7 @@ export function validateSetupModelTarget(
 export type StageContext = {
   params: ActivateSetupInferenceParams;
   snapshot: ConfigFileSnapshot;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   routeAgentId: string;
   agentDir: string;
   workspace: string;

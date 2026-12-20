@@ -85,7 +85,7 @@ function installedProcSafe() {
 }
 
 beforeEach(() => {
-  root = fs.realpathSync(tempDirs.make("o-native-stage-"));
+  root = fs.realpathSync(tempDirs.make("aurotrone-native-stage-"));
   destination = path.join(root, "handoff");
   const runtime = path.join(root, "managed-handoff-runtime.mjs");
   write(runtime, runtimeBytes);

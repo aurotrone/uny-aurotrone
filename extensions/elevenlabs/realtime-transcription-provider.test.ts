@@ -3,13 +3,13 @@ import { promisify } from "node:util";
 import {
   capturePluginRegistration,
   requireRegisteredProvider,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
   createRealtimeTranscriptionWebSocketSession,
   type RealtimeTranscriptionProviderPlugin,
   type RealtimeTranscriptionSessionCreateRequest,
-} from "o/plugin-sdk/realtime-transcription-session";
-import { rawDataToString } from "o/plugin-sdk/webhook-ingress";
+} from "aurotrone/plugin-sdk/realtime-transcription-session";
+import { rawDataToString } from "aurotrone/plugin-sdk/webhook-ingress";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { WebSocketServer } from "ws";
 import { listenOnLoopback } from "../test-support/hanging-loopback-server.js";

@@ -11,7 +11,7 @@ import { resolvePersistedSessionStoreOwner } from "../config/sessions/session-st
 import { assertSupportedSessionStoreEntry } from "../config/sessions/supported-session-store.js";
 import { listConfiguredSessionStoreAgentIds } from "../config/sessions/targets.js";
 import type { SessionScope } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { preparePluginDoctorSessionStoreAgentIds } from "../plugins/doctor-contract-preparation.js";
 import { collectRelevantDoctorPluginIds } from "../plugins/doctor-contract-registry.js";
 import {
@@ -24,8 +24,8 @@ import {
 import { normalizeSessionKeyPreservingOpaquePeerIds } from "../sessions/session-key-utils.js";
 import {
   withArtifactPreservingStateReads,
-  withOStateDatabaseReadSnapshot,
-} from "../state/o-state-db-readonly.js";
+  withAurotroneStateDatabaseReadSnapshot,
+} from "../state/aurotrone-state-db-readonly.js";
 import { readDeferredPluginMigrations } from "./deferred-plugin-migrations.js";
 import { preserveDeferredPluginSessionSource } from "./deferred-plugin-session-sources.js";
 import { expandHomePrefix } from "./home-dir.js";
@@ -325,7 +325,7 @@ export function removeDirIfEmpty(dir: string) {
 }
 
 type OrphanedSessionKeyParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   additionalAgentIds?: readonly string[];
   legacySessionSurfaces: PreparedLegacySessionSurfaces | (() => PreparedLegacySessionSurfaces);
@@ -333,7 +333,7 @@ type OrphanedSessionKeyParams = {
 
 export function readPendingPluginSessionMigrations(env: NodeJS.ProcessEnv) {
   return withArtifactPreservingStateReads(() =>
-    withOStateDatabaseReadSnapshot(async () => readDeferredPluginMigrations({ env }), {
+    withAurotroneStateDatabaseReadSnapshot(async () => readDeferredPluginMigrations({ env }), {
       env,
     }),
   );
@@ -606,7 +606,7 @@ export type SessionStoreOwnership = {
 };
 
 export function resolveSessionStoreOwnership(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   stateDir: string;
   targetAgentId: string;

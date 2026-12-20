@@ -6,7 +6,7 @@ import { collectRootPackageExcludedExtensionDirs } from "./root-package-bundled-
 const PLUGIN_ID_RE = /^[a-z0-9][a-z0-9-]*$/u;
 
 function readManifest(pluginDir) {
-  const manifestPath = path.join(pluginDir, "o.plugin.json");
+  const manifestPath = path.join(pluginDir, "aurotrone.plugin.json");
   if (!fs.existsSync(manifestPath)) {
     return null;
   }
@@ -110,7 +110,7 @@ function collectBuildPluginDirs(params, selected) {
         typeof pkg?.name === "string" &&
         pkg.name.trim() &&
         pkg.aurotrone?.build?.bundledDist === false &&
-        pkg.o.assetScripts === undefined &&
+        pkg.aurotrone.assetScripts === undefined &&
         pkg.scripts === undefined
       ) {
         continue;

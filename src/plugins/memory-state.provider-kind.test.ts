@@ -1,5 +1,5 @@
 import { afterEach, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   getMemoryProviderRuntime,
   resolveLoadedMemoryProviderKind,
@@ -10,7 +10,7 @@ import { createEmptyPluginRegistry } from "./registry-empty.js";
 import { clearActivePluginRegistry, setActivePluginRegistry } from "./runtime.js";
 import { withPluginRuntimeRegistryScope } from "./runtime/gateway-request-scope.js";
 
-const knowledgeSlot: OConfig = { plugins: { slots: { memory: "knowledge" } } };
+const knowledgeSlot: AurotroneConfig = { plugins: { slots: { memory: "knowledge" } } };
 const nativeCapability: MemoryPluginCapability = {
   providerRuntime: { open: async () => ({ provider: null }) },
 };

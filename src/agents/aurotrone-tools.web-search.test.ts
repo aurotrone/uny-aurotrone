@@ -14,7 +14,7 @@ import {
 import * as authSource from "./auth-profiles/source-check.js";
 import * as authStore from "./auth-profiles/store-runtime.js";
 import { createCodeModeCatalogProjection } from "./code-mode-catalog.js";
-import { createOToolsAsync } from "./o-tools.js";
+import { createAurotroneToolsAsync } from "./aurotrone-tools.js";
 import { buildConfiguredAgentSystemPrompt } from "./system-prompt-config.js";
 import {
   createToolSearchCatalogRef,
@@ -22,7 +22,7 @@ import {
 } from "./tool-search-catalog.js";
 
 // mock-isolation: Exercise real assembly without loading external plugins or credentials.
-vi.mock("./o-plugin-tools.js", () => ({ resolveOPluginToolsForOptions: () => [] }));
+vi.mock("./aurotrone-plugin-tools.js", () => ({ resolveAurotronePluginToolsForOptions: () => [] }));
 const { resolveProviders } = vi.hoisted(() => ({
   resolveProviders: vi.fn<() => ReturnType<typeof createWebSearchTestProvider>[]>(() => []),
 }));
@@ -36,11 +36,11 @@ const unconfigured = "`web_search` is unavailable until web search is configured
 async function expectSearch(
   expected: boolean,
   fact: boolean | undefined,
-  options: Parameters<typeof createOToolsAsync>[0],
-  context?: Parameters<typeof createOToolsAsync>[1],
+  options: Parameters<typeof createAurotroneToolsAsync>[0],
+  context?: Parameters<typeof createAurotroneToolsAsync>[1],
 ) {
   const onWebSearchConfiguration = vi.fn();
-  const tools = await createOToolsAsync(
+  const tools = await createAurotroneToolsAsync(
     {
       disableMessageTool: true,
       disablePluginTools: true,
@@ -88,7 +88,7 @@ it.each([
         createTool: () => ({ description: "Fixture search", parameters: {}, execute }),
       }),
     ]);
-    const tools = await createOToolsAsync({
+    const tools = await createAurotroneToolsAsync({
       config: {
         agents: { defaults: { model: "openai/gpt-5.4@openai:configured" } },
         tools: { web: { search: { provider: "test-search" } } },
@@ -139,7 +139,7 @@ it("carries invocation authority through assembled search preparation", async ()
       }),
     }),
   ]);
-  const tools = await createOToolsAsync({
+  const tools = await createAurotroneToolsAsync({
     config: { tools: { web: { search: { provider: "test-search" } } } },
     assertInvocationCurrent,
     disableMessageTool: true,
@@ -180,7 +180,7 @@ it("constructs tools when excluded search providers cannot initialize", async ()
 it.each([true, false])(
   "uses the prepared auth owner (available=%s) without standalone admission",
   async (prepared) => {
-    const agentDir = tempDirs.make("o-search-source-");
+    const agentDir = tempDirs.make("aurotrone-search-source-");
     const reader: SessionEntryCohortReader = {
       database: { agentId: "main", path: agentDir, env: {} },
       identity: { key: "file:1:1", canonicalPath: agentDir },

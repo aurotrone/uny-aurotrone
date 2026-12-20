@@ -53,10 +53,10 @@ process.exit(process.argv[2] === "update" ? 2 : 0);
       [
         "-c",
         `set -u
-o_e2e_maybe_timeout() { shift; "$@"; }
-o_e2e_print_log() { :; }
+aurotrone_e2e_maybe_timeout() { shift; "$@"; }
+aurotrone_e2e_print_log() { :; }
 read_installed_version() { printf '%s' "$baseline_version"; }
-o_prepublish_plugin_registry_start() {
+aurotrone_prepublish_plugin_registry_start() {
   node -e 'require("node:fs").appendFileSync(process.argv[1], JSON.stringify({ tags: process.env.AUROTRONE_NPM_REGISTRY_DIST_TAGS ?? null, args: process.argv.slice(2) }) + "\\n")' \\
     "$REGISTRY_LOG" "$@"
   printf -v "$6" '%s' 4242
@@ -78,7 +78,7 @@ candidate_tarball=""
 plugin_registry_pid=""
 candidate_selector_registry=0
 baseline_version=${baselineVersion}
-baseline_spec="o@$baseline_version"
+baseline_spec="aurotrone@$baseline_version"
 candidate_version=${candidateVersion}
 ${configureRegistry ? "configure_plugin_registry || exit 90" : ""}
 update_candidate

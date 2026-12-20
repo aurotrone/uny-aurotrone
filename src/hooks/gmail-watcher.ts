@@ -1,6 +1,6 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import process from "node:process";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { computeBackoff } from "../infra/backoff.js";
 import type { GatewayScheduler, GatewaySchedulerScope } from "../infra/gateway-scheduler.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
@@ -269,7 +269,7 @@ function cancelledGmailWatcherStart(
 }
 
 export async function startGmailWatcher(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   options: GmailWatcherStartOptions,
 ): Promise<GmailWatcherStartResult> {
   if (!cfg.hooks?.enabled) {

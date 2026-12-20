@@ -14,7 +14,7 @@ afterEach(() => fixtureLifetime.cleanup());
 const scriptPath = "scripts/e2e/lib/plugin-lifecycle-matrix/measure.mjs";
 
 function measureFixture() {
-  const dir = fixtureLifetime.createTempDir("o-plugin-lifecycle-measure-");
+  const dir = fixtureLifetime.createTempDir("aurotrone-plugin-lifecycle-measure-");
   return { dir, summary: path.join(dir, "summary.tsv") };
 }
 

@@ -132,7 +132,7 @@ suite.define(() => {
       const fixture = await startStreamFixture(phase === "upgrade", ready);
       try {
         await suite.withPage({ viewport: { width: 1280, height: 900 } }, async ({ page }) => {
-          await page.route("**/__o__/assistant-media**", (route) =>
+          await page.route("**/__aurotrone__/assistant-media**", (route) =>
             route.fulfill({ contentType: "image/png", body: fallbackPng }),
           );
           const minted = { token: "synthetic-startup", wsPath: fixture.url, ...resource };

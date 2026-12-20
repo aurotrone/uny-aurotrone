@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ChannelPlugin } from "../channels/plugins/types.public.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { setActivePluginRegistry } from "../plugins/runtime.js";
 import { createChannelTestPluginBase, createTestRegistry } from "../test-utils/channel-plugins.js";
 import type { ApprovalRequestInput } from "./approval-types.js";
@@ -12,7 +12,7 @@ import {
 } from "./exec-approval-forwarder.test-support.js";
 import type { PluginApprovalRequest } from "./plugin-approvals.js";
 
-const cfg: OConfig = {
+const cfg: AurotroneConfig = {
   approvals: {
     plugin: { enabled: true, mode: "targets", targets: [{ channel: "slack", to: "U123" }] },
   },

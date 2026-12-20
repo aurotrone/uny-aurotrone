@@ -3,9 +3,9 @@ import {
   getNodeSqliteKysely,
   prepareSqliteQuerySync,
   sqliteStringSet,
-} from "./host/o-runtime-kysely.js";
-import type { EngineConnection } from "./host/o-runtime-sqlite.js";
-import { createSqliteSchemaEnsurer } from "./host/o-runtime-sqlite.js";
+} from "./host/aurotrone-runtime-kysely.js";
+import type { EngineConnection } from "./host/aurotrone-runtime-sqlite.js";
+import { createSqliteSchemaEnsurer } from "./host/aurotrone-runtime-sqlite.js";
 
 export type MemoryEntryOrigin = {
   entryKey: string;

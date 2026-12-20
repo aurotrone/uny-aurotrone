@@ -3,9 +3,9 @@ import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { prepareDoctorContext } from "../../commands/doctor-config-flow.test-support.js";
 import { withDoctorConfigPreflightHome } from "../../commands/doctor-config-preflight.test-support.js";
-import { writeOConfig } from "../../config/test-helpers.js";
+import { writeAurotroneConfig } from "../../config/test-helpers.js";
 import { readStartupMigrationWarning } from "../../infra/state-migrations.messages.js";
-import * as stateDb from "../../state/o-state-db.js";
+import * as stateDb from "../../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { ensureCliExecutionBootstrap } from "../command-execution-startup.js";
 import { resolveCliStartupPolicy } from "../command-startup-policy.js";
@@ -21,7 +21,7 @@ it.each(["message send", "gateway run"])(
       await withEnvAsync(
         { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1", AUROTRONE_UPDATE_IN_PROGRESS: undefined },
         async () => {
-          const configPath = await writeOConfig(home, {
+          const configPath = await writeAurotroneConfig(home, {
             meta: { migrations: { webhookListeners: true } },
             gateway: { mode: "local" },
             plugins: { enabled: false },
@@ -31,9 +31,9 @@ it.each(["message send", "gateway run"])(
           await fs.mkdir(path.dirname(sourcePath), { recursive: true });
           await fs.writeFile(sourcePath, original);
           const originalConfig = await fs.readFile(configPath, "utf8");
-          stateDb.openOStateDatabase();
+          stateDb.openAurotroneStateDatabase();
           const expectUnchanged = async () => {
-            const { db } = stateDb.openOStateDatabase();
+            const { db } = stateDb.openAurotroneStateDatabase();
             expect(await fs.readFile(sourcePath, "utf8")).toBe(original);
             expect(await fs.readFile(configPath, "utf8")).toBe(originalConfig);
             expect(db.prepare("SELECT count(*) AS count FROM migration_runs").get()).toEqual({
@@ -82,7 +82,7 @@ it.each(["message send", "gateway run"])(
             await bootstrap();
             await expectUnchanged();
           } finally {
-            stateDb.closeOStateDatabaseForTest();
+            stateDb.closeAurotroneStateDatabaseForTest();
           }
         },
       );

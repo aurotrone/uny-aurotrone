@@ -31,7 +31,7 @@ function runPnpmUpdate(
 ) {
   return runGlobalPackageUpdateSteps({
     installTarget: createPnpmTarget(globalRoot, packageRoot),
-    installSpec: "o@2.0.0",
+    installSpec: "aurotrone@2.0.0",
     packageName: "aurotrone",
     packageRoot,
     runCommand,
@@ -97,7 +97,7 @@ async function expectPathMissing(filePath: string): Promise<void> {
 
 describe("pnpm isolated install preflight (v11 layout)", () => {
   it("rejects grouped installs before dropping sibling packages", async () => {
-    await withTestDir({ prefix: "o-package-update-pnpm-group-" }, async (base) => {
+    await withTestDir({ prefix: "aurotrone-package-update-pnpm-group-" }, async (base) => {
       const globalRoot = path.join(base, "pnpm-home", "global", "v11");
       await writePnpmIsolatedPackage(globalRoot, "grouped", { cowsay: "1.6.0" });
       const { packageRoot } = await writePnpmIsolatedPackage(globalRoot, "invoking");
@@ -115,7 +115,7 @@ describe("pnpm isolated install preflight (v11 layout)", () => {
   });
 
   it("rejects an orphan whose package symlink shares the active store target", async () => {
-    await withTestDir({ prefix: "o-package-update-pnpm-shared-store-" }, async (base) => {
+    await withTestDir({ prefix: "aurotrone-package-update-pnpm-shared-store-" }, async (base) => {
       const globalRoot = path.join(base, "pnpm-home", "global", "v11");
       const activeInstallRoot = path.join(globalRoot, "active");
       const orphanInstallRoot = path.join(globalRoot, "orphan");
@@ -149,18 +149,18 @@ describe("pnpm isolated install preflight (v11 layout)", () => {
   });
 
   it("uses the owning v11 layout and custom bin without pnpm config aliases", async () => {
-    await withTestDir({ prefix: "o-package-update-pnpm-isolated-" }, async (base) => {
+    await withTestDir({ prefix: "aurotrone-package-update-pnpm-isolated-" }, async (base) => {
       const globalDir = path.join(base, "pnpm-home", "global");
       const globalRoot = path.join(globalDir, "v11");
       const ownerBinDir = path.join(base, "custom-global-bin");
       const pathBinDir = path.join(base, "path-pnpm-home", "bin");
       const callerProjectDir = path.join(base, "caller-project");
       const oldPackageRoot = path.join(globalRoot, "old", "node_modules", "aurotrone");
-      const newPackageRoot = path.join(globalRoot, "hash-o", "node_modules", "aurotrone");
+      const newPackageRoot = path.join(globalRoot, "hash-aurotrone", "node_modules", "aurotrone");
       await fs.mkdir(ownerBinDir, { recursive: true });
       await writePackageRoot(oldPackageRoot, "1.0.0");
       await writeManifest(path.join(globalRoot, "old"));
-      await fs.symlink(path.join(globalRoot, "old"), path.join(globalRoot, "hash-o"), "dir");
+      await fs.symlink(path.join(globalRoot, "old"), path.join(globalRoot, "hash-aurotrone"), "dir");
 
       const originalEnv = { PATH: `${pathBinDir}${path.delimiter}${ownerBinDir}` };
       const envBefore = { ...originalEnv };
@@ -196,7 +196,7 @@ describe("pnpm isolated install preflight (v11 layout)", () => {
             expect(stage.projectRoot).not.toBe(globalDir);
             expect(env?.PATH?.split(path.delimiter)[0]).toBe(stage.binDir);
             const newInstallRoot = path.join(stage.globalRoot, "new");
-            const activeLink = path.join(stage.globalRoot, "hash-o");
+            const activeLink = path.join(stage.globalRoot, "hash-aurotrone");
             stagedPackageRoot = path.join(newInstallRoot, "node_modules", "aurotrone");
             await expectText(oldPackageRoot, "package.json").toContain('"version":"1.0.0"');
             expect(env).toMatchObject({
@@ -261,7 +261,7 @@ describe("pnpm isolated install preflight (v11 layout)", () => {
         "candidate doctor",
       ]);
       await expectPathMissing(path.join(newPackageRoot, ".aurotrone-lifecycle-pending"));
-      expect(await fs.realpath(path.join(globalRoot, "hash-o"))).toBe(
+      expect(await fs.realpath(path.join(globalRoot, "hash-aurotrone"))).toBe(
         path.join(globalRoot, "new"),
       );
       await expectPathMissing(path.join(globalRoot, "old"));
@@ -269,7 +269,7 @@ describe("pnpm isolated install preflight (v11 layout)", () => {
   });
 
   it("preserves caller-relative pnpm specs before installing in the private stage", async () => {
-    await withTestDir({ prefix: "o-package-update-pnpm-relative-spec-" }, async (base) => {
+    await withTestDir({ prefix: "aurotrone-package-update-pnpm-relative-spec-" }, async (base) => {
       const globalDir = path.join(base, "pnpm-home", "global");
       const globalRoot = path.join(globalDir, "v11");
       const globalBinDir = path.join(base, "pnpm-home", "bin");
@@ -277,23 +277,23 @@ describe("pnpm isolated install preflight (v11 layout)", () => {
       const candidateTarball = path.join(callerProjectDir, "candidate.tgz");
       const candidateTar = path.join(callerProjectDir, "candidate.tar");
       const cases: Array<[spec: string, expected: string, cwd?: string]> = [
-        ["file:./candidate.tgz", `o@file:${candidateTarball}`],
-        ["candidate.tgz", `o@file:${candidateTarball}`],
-        [callerProjectDir, `o@link:${callerProjectDir}`],
-        [".", `o@link:${callerProjectDir}`],
-        ["o@link:./candidate", `o@link:${path.join(callerProjectDir, "candidate")}`],
+        ["file:./candidate.tgz", `aurotrone@file:${candidateTarball}`],
+        ["candidate.tgz", `aurotrone@file:${candidateTarball}`],
+        [callerProjectDir, `aurotrone@link:${callerProjectDir}`],
+        [".", `aurotrone@link:${callerProjectDir}`],
+        ["aurotrone@link:./candidate", `aurotrone@link:${path.join(callerProjectDir, "candidate")}`],
         ["git+file:./candidate#main", "git+file:///C:/caller/candidate#main", "C:\\caller"],
-        ["./candidate.tar", `o@file:${candidateTar}`],
+        ["./candidate.tar", `aurotrone@file:${candidateTar}`],
         ["candidate.tar", "candidate.tar"],
-        ["file:~/candidate.tgz", "o@file:~/candidate.tgz"],
-        ["~/candidate.tgz", "o@file:~/candidate.tgz"],
-        ["~/checkout", "o@link:~/checkout"],
-        ["o@latest", "o@latest"],
+        ["file:~/candidate.tgz", "aurotrone@file:~/candidate.tgz"],
+        ["~/candidate.tgz", "aurotrone@file:~/candidate.tgz"],
+        ["~/checkout", "aurotrone@link:~/checkout"],
+        ["aurotrone@latest", "aurotrone@latest"],
         ["other-package@candidate.tgz", "other-package@candidate.tgz"],
-        ["o@npm:other@1.0.0", "o@npm:other@1.0.0"],
+        ["aurotrone@npm:other@1.0.0", "aurotrone@npm:other@1.0.0"],
         ["https://example.com/candidate.tgz", "https://example.com/candidate.tgz"],
-        ["C:\\checkout", "o@link:C:\\checkout"],
-        [".\\checkout", "o@link:C:\\caller\\checkout", "C:\\caller"],
+        ["C:\\checkout", "aurotrone@link:C:\\checkout"],
+        [".\\checkout", "aurotrone@link:C:\\caller\\checkout", "C:\\caller"],
       ];
       const { packageRoot } = await writePnpmIsolatedPackage(globalRoot, "install");
       await fs.mkdir(callerProjectDir, { recursive: true });
@@ -324,7 +324,7 @@ describe("pnpm isolated install preflight (v11 layout)", () => {
   });
 
   it("rejects a pnpm command that owns another global root", async () => {
-    await withTestDir({ prefix: "o-package-update-pnpm-root-" }, async (base) => {
+    await withTestDir({ prefix: "aurotrone-package-update-pnpm-root-" }, async (base) => {
       const globalRoot = path.join(base, "owner", "global", "v11");
       const otherGlobalRoot = path.join(base, "other", "global", "v11");
       const { packageRoot } = await writePnpmIsolatedPackage(globalRoot, "install");
@@ -351,7 +351,7 @@ describe("pnpm isolated install preflight (v11 layout)", () => {
   });
 
   it("rejects an orphaned staged pnpm replacement without changing the live package", async () => {
-    await withTestDir({ prefix: "o-package-update-pnpm-orphan-" }, async (base) => {
+    await withTestDir({ prefix: "aurotrone-package-update-pnpm-orphan-" }, async (base) => {
       const globalRoot = path.join(base, "pnpm-home", "global", "v11");
       const globalBinDir = path.join(base, "pnpm-home", "bin");
       const { activeLink, packageRoot } = await writePnpmIsolatedPackage(globalRoot, "old");

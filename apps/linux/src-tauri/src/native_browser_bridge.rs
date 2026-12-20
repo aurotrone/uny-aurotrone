@@ -189,8 +189,8 @@ fn initialization_script(document: &DashboardDocument) -> String {
   // retains it. Keep our JavaScript-only adapters alive for this document.
   const handlers = window.webkit.messageHandlers;
   Object.defineProperty(window, "__AUROTRONE_NATIVE_BROWSER_HANDLERS__", {{ value: handlers, configurable: true }});
-  Object.defineProperty(handlers, "oBrowser", {{ value: handler, configurable: true }});
-  Object.defineProperty(handlers, "oLink", {{ value: handler, configurable: true }});
+  Object.defineProperty(handlers, "aurotroneBrowser", {{ value: handler, configurable: true }});
+  Object.defineProperty(handlers, "aurotroneLink", {{ value: handler, configurable: true }});
   let deviceSettingsSnapshot;
   const acceptDeviceSettings = snapshot => {{
     if (deviceSettingsSnapshot && snapshot.revision <= deviceSettingsSnapshot.revision) return deviceSettingsSnapshot;
@@ -201,7 +201,7 @@ fn initialization_script(document: &DashboardDocument) -> String {
   }};
   Object.defineProperty(window, "__AUROTRONE_ACCEPT_NATIVE_DEVICE_SETTINGS__", {{ value: acceptDeviceSettings, configurable: true }});
   let deviceSettingsRequests = Promise.resolve();
-  Object.defineProperty(handlers, "oDeviceSettings", {{ value: {{ postMessage: message => {{
+  Object.defineProperty(handlers, "aurotroneDeviceSettings", {{ value: {{ postMessage: message => {{
     const request = deviceSettingsRequests.then(async () => {{
       await ready;
       const result = await invoke("native_device_settings_request", {{ message, token }});
@@ -210,7 +210,7 @@ fn initialization_script(document: &DashboardDocument) -> String {
     deviceSettingsRequests = request.catch(() => {{}});
     return request;
   }} }}, configurable: true }});
-  const openSetupPanel = panel => handlers.oDeviceSettings.postMessage({{ type: "open", panel }})
+  const openSetupPanel = panel => handlers.aurotroneDeviceSettings.postMessage({{ type: "open", panel }})
     .catch(error => window.dispatchEvent(new CustomEvent("aurotrone:gateway-notice", {{
       detail: {{ message: `Desktop setup action failed: ${{String(error)}}` }},
     }})));
@@ -446,7 +446,7 @@ mod tests {
             let mut state = bridge.inner.lock().unwrap();
             state.generation = 1;
             state.document = Some(DashboardDocument {
-                url: Url::parse("https://gateway.example/o/").unwrap(),
+                url: Url::parse("https://gateway.example/aurotrone/").unwrap(),
                 token: "original-document".into(),
                 generation: 1,
                 ready: true,
@@ -499,7 +499,7 @@ mod tests {
     #[test]
     fn device_settings_preserve_newer_events_and_fifo_edits_after_a_rejection() {
         let document = DashboardDocument {
-            url: Url::parse("https://gateway.example/o/").unwrap(),
+            url: Url::parse("https://gateway.example/aurotrone/").unwrap(),
             token: "fixture-bridge-token".into(),
             generation: 1,
             ready: false,
@@ -519,11 +519,11 @@ const window = {
 };
 window.top = window;
 vm.runInNewContext(process.argv[1], {
-  window, location: new URL('https://gateway.example/o/chat'), Promise,
+  window, location: new URL('https://gateway.example/aurotrone/chat'), Promise,
   CustomEvent: class { constructor(name, {detail}) { this.detail = detail; } },
 });
 const flush = () => new Promise(setImmediate);
-const post = value => window.webkit.messageHandlers.oDeviceSettings.postMessage({
+const post = value => window.webkit.messageHandlers.aurotroneDeviceSettings.postMessage({
   type: 'set', key: 'capabilities.desktopSharingEnabled', value,
 });
 const snapshot = (revision, state, enabled) => ({
@@ -567,7 +567,7 @@ const snapshot = (revision, state, enabled) => ({
   assert.equal((await finalOff).revision, 5);
   assert.deepEqual(calls.map(call => call.args.message.value), [true, false, true, false]);
 
-  const setup = window.webkit.messageHandlers.oDeviceSettings.postMessage({
+  const setup = window.webkit.messageHandlers.aurotroneDeviceSettings.postMessage({
     type: 'chrome-extension-setup', action: 'inspect',
   });
   const afterSetup = post(true);
@@ -587,7 +587,7 @@ const snapshot = (revision, state, enabled) => ({
   calls[5].resolve(snapshot(7, 'running', true));
   assert.equal((await afterSetup).revision, 7);
 
-  const panel = window.webkit.messageHandlers.oDeviceSettings.postMessage({
+  const panel = window.webkit.messageHandlers.aurotroneDeviceSettings.postMessage({
     type: 'open', panel: 'gateways',
   });
   await flush();
@@ -611,7 +611,7 @@ const snapshot = (revision, state, enabled) => ({
     #[test]
     fn bridge_is_installed_only_in_the_dashboard_main_frame_and_waits_for_native_readiness() {
         let document = DashboardDocument {
-            url: Url::parse("https://gateway.example/o/").unwrap(),
+            url: Url::parse("https://gateway.example/aurotrone/").unwrap(),
             token: "fixture-bridge-token".into(),
             generation: 1,
             ready: false,
@@ -644,13 +644,13 @@ async function check(url, topFrame, allowed) {
     window, location: new URL(url), Promise,
     CustomEvent: class { constructor(type, {detail}) { this.type = type; this.detail = detail; } },
   });
-  const bridge = window.webkit?.messageHandlers?.oBrowser;
+  const bridge = window.webkit?.messageHandlers?.aurotroneBrowser;
   assert.equal(Boolean(bridge), allowed);
-  assert.equal(Boolean(window.webkit?.messageHandlers?.oDeviceSettings), allowed);
+  assert.equal(Boolean(window.webkit?.messageHandlers?.aurotroneDeviceSettings), allowed);
   assert.equal(Boolean(window.__AUROTRONE_NATIVE_SETUP__), allowed);
   assert.equal(calls.length, 0, 'loading must not inspect or install');
   if (!allowed) return;
-  const setup = window.webkit.messageHandlers.oDeviceSettings;
+  const setup = window.webkit.messageHandlers.aurotroneDeviceSettings;
   const native = window.__AUROTRONE_NATIVE_SETUP__;
   window.__AUROTRONE_NATIVE_GATEWAYS__ = {
     currentId: 'primary', gateways: [{id: 'primary', name: 'Primary Gateway', kind: 'local'}],
@@ -680,7 +680,7 @@ async function check(url, topFrame, allowed) {
     assert.deepEqual(Object.keys(calls.at(-1)[1].message).sort(), ['action', 'type']);
   }
   await assert.rejects(setup.postMessage({type: 'chrome-extension-setup', action: 'invalid'}), error => error === 'Invalid Chrome setup action.');
-  await window.webkit.messageHandlers.oLink.postMessage({type: 'open-link', url: 'https://example.com', target: 'external'});
+  await window.webkit.messageHandlers.aurotroneLink.postMessage({type: 'open-link', url: 'https://example.com', target: 'external'});
   assert.equal(calls.at(-1)[1].message.target, 'external');
   for (const [action, panel] of [['openAiSetup', 'ai-setup'], ['openGateways', 'gateways'], ['reviewPermissions', 'permissions']]) {
     await native[action]();
@@ -704,19 +704,19 @@ async function checkNativeRegistryLifetime() {
   }});
   const window = {webkit, addEventListener() {}, __TAURI_INTERNALS__: {invoke() {}}};
   window.top = window;
-  vm.runInNewContext(script, {window, location: new URL('https://gateway.example/o/chat'), Promise});
+  vm.runInNewContext(script, {window, location: new URL('https://gateway.example/aurotrone/chat'), Promise});
   await new Promise(setImmediate);
   global.gc();
   await new Promise(setImmediate);
-  assert.equal(typeof window.webkit.messageHandlers.oBrowser?.postMessage, 'function');
-  assert.equal(typeof window.webkit.messageHandlers.oLink?.postMessage, 'function');
-  assert.equal(typeof window.webkit.messageHandlers.oDeviceSettings?.postMessage, 'function');
+  assert.equal(typeof window.webkit.messageHandlers.aurotroneBrowser?.postMessage, 'function');
+  assert.equal(typeof window.webkit.messageHandlers.aurotroneLink?.postMessage, 'function');
+  assert.equal(typeof window.webkit.messageHandlers.aurotroneDeviceSettings?.postMessage, 'function');
 }
 (async () => {
-  await check('https://gateway.example/o/chat', true, true);
-  await check('https://gateway.example/o/chat', false, false);
-  await check('https://gateway.example/o-other', true, false);
-  await check('https://identity.example/o', true, false);
+  await check('https://gateway.example/aurotrone/chat', true, true);
+  await check('https://gateway.example/aurotrone/chat', false, false);
+  await check('https://gateway.example/aurotrone-other', true, false);
+  await check('https://identity.example/aurotrone', true, false);
   await checkNativeRegistryLifetime();
 })().catch(error => { console.error(error); process.exitCode = 1; });
 "#;

@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import { resolveConfigWidePluginMetadataSnapshot } from "../../../config/io.plugin-metadata.js";
 import { findLegacyConfigRuleIssues } from "../../../config/legacy.shared.js";
-import type { ConfigFileSnapshot, OConfig } from "../../../config/types.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../../../config/types.js";
 import type { PluginInstallRecord } from "../../../config/types.plugins.js";
 import {
   readDeferredPluginMigrationsAsync,
@@ -25,7 +25,7 @@ import { HISTORICAL_WEBHOOK_CHANNELS } from "./legacy-webhook-pins.js";
 import { inspectPluginMigrationAvailability } from "./plugin-migration-availability.js";
 
 export async function preparePluginUpdateConfigMigration(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   snapshot: ConfigFileSnapshot;
   installRecords: Record<string, PluginInstallRecord>;
   installOwners: readonly string[];
@@ -39,7 +39,7 @@ export async function preparePluginUpdateConfigMigration(params: {
   const selectedOwners = new Set(params.installOwners);
   const cache = createPluginCache();
   const inspect = <T>(
-    config: OConfig,
+    config: AurotroneConfig,
     run: (metadata: ReturnType<typeof resolveConfigWidePluginMetadataSnapshot>) => T,
   ) =>
     withPluginCache(cache, () => {
@@ -147,7 +147,7 @@ export async function preparePluginUpdateConfigMigration(params: {
       async [Symbol.asyncDispose]() {
         await cache[Symbol.asyncDispose]();
       },
-      async publish<T>(activationConfig: OConfig, commit: () => Promise<T>): Promise<T> {
+      async publish<T>(activationConfig: AurotroneConfig, commit: () => Promise<T>): Promise<T> {
         params.assertCurrent();
         const availability =
           selectedPending.length > 0

@@ -1,9 +1,9 @@
-import type { HealthFinding } from "o/plugin-sdk/health";
-import { normalizeAgentId } from "o/plugin-sdk/routing";
+import type { HealthFinding } from "aurotrone/plugin-sdk/health";
+import { normalizeAgentId } from "aurotrone/plugin-sdk/routing";
 import {
   isRecord,
   normalizeLowercaseStringOrEmpty as normalizePolicyChannelId,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type {
   PolicyAgentWorkspaceEvidence,
   PolicyDataHandlingEvidence,

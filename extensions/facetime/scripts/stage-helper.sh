@@ -4,11 +4,11 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 staged_dir="${HOME}/Library/Containers/com.apple.FaceTime/Data/tmp"
 staged_dylib="${staged_dir}/FaceTimeHelper.dylib"
-auth_dir="${HOME}/Library/Application Support/O/FaceTime"
+auth_dir="${HOME}/Library/Application Support/Aurotrone/FaceTime"
 build_stamp_file="${auth_dir}/helper-build.sha256"
 native_dirs=(
-  "/opt/homebrew/opt/o-facetime/libexec"
-  "/usr/local/opt/o-facetime/libexec"
+  "/opt/homebrew/opt/aurotrone-facetime/libexec"
+  "/usr/local/opt/aurotrone-facetime/libexec"
 )
 
 if [[ $# -gt 0 && "${1}" != "--if-needed" ]]; then
@@ -26,7 +26,7 @@ for native_dir in "${native_dirs[@]}"; do
   fi
 done
 if [[ -z "${installed_dir}" ]]; then
-  echo "FaceTime native helpers are missing. Install them with: brew install o/tap/o-facetime" >&2
+  echo "FaceTime native helpers are missing. Install them with: brew install aurotrone/tap/aurotrone-facetime" >&2
   exit 1
 fi
 
@@ -37,7 +37,7 @@ if [[ ! "${source_hash}" =~ ^[0-9a-f]{64}$ ]] ||
    [[ "${protocol}" != "NATIVE_PROTOCOL_VERSION=1" ]] ||
    ! "${repo_root}/scripts/verify-native-helper.sh" "${source_dylib}" >/dev/null 2>&1 ||
    ! /usr/bin/strings "${source_dylib}" | /usr/bin/grep -Fx "${source_hash}" >/dev/null; then
-  echo "Installed FaceTime native helpers failed compatibility or signature validation. Reinstall o/tap/o-facetime." >&2
+  echo "Installed FaceTime native helpers failed compatibility or signature validation. Reinstall aurotrone/tap/aurotrone-facetime." >&2
   exit 1
 fi
 

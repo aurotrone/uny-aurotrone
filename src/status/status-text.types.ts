@@ -8,11 +8,11 @@ import type {
   VerboseLevel,
 } from "../auto-reply/thinking.js";
 import type { SessionEntry, SessionScope } from "../config/sessions.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PreparedTtsPreferences } from "../tts/tts-preferences.js";
 
 export type BuildStatusTextParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   preparedTtsPreferences?: PreparedTtsPreferences;
   agentId?: string;
   sessionEntry?: SessionEntry;

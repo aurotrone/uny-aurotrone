@@ -7,7 +7,7 @@ import {
   upsertSessionEntryCore,
 } from "../config/sessions/session-accessor.js";
 import { replaceTranscriptEvents } from "../config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import * as publicAttachments from "./control-ui-public-session-attachments.js";
 import { publicReadBarrier } from "./control-ui-public-session-barrier.test-support.js";
 import { loadPublicSessionShareTokenCodec } from "./control-ui-public-session-token.js";
@@ -20,7 +20,7 @@ import { createSessionRowProjection } from "./session-row-projection.js";
 it("serves public text and images through real publication, isolation, and revocation owners", async ({
   signal,
 }) => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const cfg = { agents: { entries: { main: {} } } };
     setRuntimeConfigSnapshot(cfg);
     const locator = {

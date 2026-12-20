@@ -8,7 +8,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { isRecord } from "../../packages/normalization-core/src/record-coerce.ts";
-import type { OConfig } from "../../src/config/types.o.ts";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.ts";
 import type { SessionsUsageResult } from "../../src/shared/usage-types.ts";
 import { startConnectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sampling.ts";
 import { evictLinuxFilePageCache } from "../lib/linux-page-cache.ts";
@@ -57,7 +57,7 @@ const usageMethod = values.method;
 assert(!values.cold || process.platform === "linux", "--cold requires Linux file eviction");
 const fixture: { format: string; sessionCount: number; agentDatabaseBytes: number; now: number } =
   JSON.parse(readFileSync(path.join(root, "team-shape-summary.json"), "utf8"));
-assert.equal(fixture.format, "o-team-shape-v1");
+assert.equal(fixture.format, "aurotrone-team-shape-v1");
 const temporaryRoot = mkdtempSync(path.join(tmpdir(), "usage-measure-"));
 Object.assign(process.env, {
   HOME: path.join(root, "home"),
@@ -67,7 +67,7 @@ Object.assign(process.env, {
   TMPDIR: temporaryRoot,
   AUROTRONE_SKIP_CHANNELS: "1",
 });
-const config: OConfig = JSON.parse(readFileSync(process.env.AUROTRONE_CONFIG_PATH!, "utf8"));
+const config: AurotroneConfig = JSON.parse(readFileSync(process.env.AUROTRONE_CONFIG_PATH!, "utf8"));
 config.gateway = {
   ...config.gateway,
   controlUi: { enabled: false, allowedOrigins: [`http://127.0.0.1:${port}`] },
@@ -82,9 +82,9 @@ config.session = {
 };
 writeFileSync(process.env.AUROTRONE_CONFIG_PATH!, JSON.stringify(config));
 if (values["stale-cache-stats"]) {
-  const { openOAgentDatabase, closeOAgentDatabasesAsync } =
-    await import("../../src/state/o-agent-db.js");
-  const { db } = openOAgentDatabase({ agentId: "main" });
+  const { openAurotroneAgentDatabase, closeAurotroneAgentDatabasesAsync } =
+    await import("../../src/state/aurotrone-agent-db.js");
+  const { db } = openAurotroneAgentDatabase({ agentId: "main" });
   db.exec("ANALYZE cache_entries");
   for (const row of db
     .prepare("SELECT idx, stat FROM sqlite_stat1 WHERE tbl = 'cache_entries'")
@@ -97,20 +97,20 @@ if (values["stale-cache-stats"]) {
       String(row.idx),
     );
   }
-  await closeOAgentDatabasesAsync();
+  await closeAurotroneAgentDatabasesAsync();
   rmSync(temporaryRoot, { recursive: true });
   console.log("Seeded sparse usage-cache statistics");
   process.exit(0);
 }
 if (values["reset-usage"]) {
   assert(!values["seed-usage"], "choose one offline fixture operation");
-  const { openOAgentDatabase, closeOAgentDatabasesAsync } =
-    await import("../../src/state/o-agent-db.js");
+  const { openAurotroneAgentDatabase, closeAurotroneAgentDatabasesAsync } =
+    await import("../../src/state/aurotrone-agent-db.js");
   const { readSessionCostUsageRollupRowsInDatabase } =
     await import("../../src/infra/session-cost-usage-cache.kernel.js");
   const { prepareSessionCostUsageRefreshLock } =
     await import("../../src/infra/session-cost-usage-cache.sqlite.js");
-  const database = openOAgentDatabase({ agentId: "main" });
+  const database = openAurotroneAgentDatabase({ agentId: "main" });
   const lock = await prepareSessionCostUsageRefreshLock("main", database.path);
   let removed = 0;
   try {
@@ -120,7 +120,7 @@ if (values["reset-usage"]) {
     removed = rows.length;
   } finally {
     await lock.release();
-    await closeOAgentDatabasesAsync();
+    await closeAurotroneAgentDatabasesAsync();
     rmSync(temporaryRoot, { recursive: true });
   }
   console.log(`Reset ${removed} synthetic usage projections`);
@@ -132,16 +132,16 @@ if (values["seed-usage"]) {
   const marker = path.join(root, "usage-measure-seeded.json");
   assert(!existsSync(marker), "fixture usage is already seeded");
   const {
-    openOAgentDatabase,
-    runOAgentWriteTransaction,
-    closeOAgentDatabasesAsync,
-  } = await import("../../src/state/o-agent-db.js");
+    openAurotroneAgentDatabase,
+    runAurotroneAgentWriteTransaction,
+    closeAurotroneAgentDatabasesAsync,
+  } = await import("../../src/state/aurotrone-agent-db.js");
   const { getSessionKysely } =
     await import("../../src/config/sessions/session-accessor.sqlite-scope.js");
   const { executeSqliteQuerySync } = await import("../../src/infra/kysely-sync.js");
   const { appendTranscriptEventsInTransaction } =
     await import("../../src/config/sessions/session-accessor.sqlite-transcript-store.js");
-  const database = openOAgentDatabase({ agentId: "main" });
+  const database = openAurotroneAgentDatabase({ agentId: "main" });
   const windows = executeSqliteQuerySync(
     database.db,
     getSessionKysely(database.db)
@@ -150,7 +150,7 @@ if (values["seed-usage"]) {
   ).rows;
   assert.equal(windows.length, fixture.sessionCount);
   for (let offset = 0; offset < windows.length; offset += 100) {
-    runOAgentWriteTransaction(
+    runAurotroneAgentWriteTransaction(
       (opened) => {
         for (const row of windows.slice(offset, offset + 100)) {
           appendTranscriptEventsInTransaction(
@@ -197,7 +197,7 @@ if (values["seed-usage"]) {
     );
   }
   database.db.exec("PRAGMA wal_checkpoint(TRUNCATE)");
-  await closeOAgentDatabasesAsync();
+  await closeAurotroneAgentDatabasesAsync();
   writeFileSync(
     marker,
     JSON.stringify({
@@ -337,7 +337,7 @@ try {
   );
   const deviceId = createHash("sha256").update(Buffer.from(publicKey, "base64url")).digest("hex");
   const client = {
-    id: "o-control-ui",
+    id: "aurotrone-control-ui",
     version: "dev",
     platform: "web",
     mode: "webchat",
@@ -407,7 +407,7 @@ try {
   };
   for (let round = 0; round < rounds; round++) {
     if (values.cold) {
-      evictLinuxFilePageCache(path.join(root, "agents/main/agent/o-agent.sqlite"));
+      evictLinuxFilePageCache(path.join(root, "agents/main/agent/aurotrone-agent.sqlite"));
     }
     if (values["sample-allocations"]) {
       await startConnectedHeapSampling(inspector, 32768);

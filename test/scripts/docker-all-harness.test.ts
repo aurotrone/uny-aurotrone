@@ -629,7 +629,7 @@ describe("Docker scheduler trusted harness execution", () => {
         `  const child = spawn(process.execPath, ['-e', ${JSON.stringify(leaf)}], { stdio: ${JSON.stringify(phase === "version" ? ["ignore", "inherit", "inherit", "ipc"] : ["ignore", "ignore", "ignore", "ipc"])} });`,
         "  child.once('message', () => child.disconnect()); child.unref();",
         "  setInterval(() => {}, 1000);",
-        "} else if (phase === 'list') console.log('o-fixture-e2e-123 Exited');",
+        "} else if (phase === 'list') console.log('aurotrone-fixture-e2e-123 Exited');",
         "else console.log('fixture');",
       ].join("\n");
       writeFileSync(
@@ -760,7 +760,7 @@ describe("Docker scheduler trusted harness execution", () => {
           AUROTRONE_DOCKER_ALL_PARALLELISM: "1",
           AUROTRONE_DOCKER_ALL_LANES: "gateway-network",
           AUROTRONE_UPGRADE_SURVIVOR_SCENARIOS: "base",
-          AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPECS: "o@2026.7.1-2",
+          AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPECS: "aurotrone@2026.7.1-2",
         },
         "",
         [pidFile],
@@ -1624,10 +1624,10 @@ console.log('fixture-docker');
   posixIt("prepares target bytes through the trusted packer before any Docker work", () => {
     const fixture = setupFixture("split");
     const packedMarker = path.join(fixture.root, "packed-source");
-    const targetPacker = path.join(fixture.target, "scripts/package-o-for-docker.mjs");
+    const targetPacker = path.join(fixture.target, "scripts/package-aurotrone-for-docker.mjs");
     writeFileSync(targetPacker, "process.exit(47);\n");
     writeFileSync(
-      path.join(fixture.harness, "scripts/package-o-for-docker.mjs"),
+      path.join(fixture.harness, "scripts/package-aurotrone-for-docker.mjs"),
       `
 import fs from 'node:fs'; import path from 'node:path';
 const value = (name) => process.argv[process.argv.indexOf(name) + 1];

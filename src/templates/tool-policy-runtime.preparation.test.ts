@@ -17,18 +17,18 @@ const worker = vi.hoisted(() => ({
 }));
 
 // mock-isolation: Hold the worker response pending to observe the consent publication boundary.
-vi.mock("../state/o-state-worker-store.js", () => ({
-  runOStateWorkerOperation: worker.read,
+vi.mock("../state/aurotrone-state-worker-store.js", () => ({
+  runAurotroneStateWorkerOperation: worker.read,
 }));
 // mock-isolation: Synthetic admission keeps this publication test independent of host database state.
-vi.mock("../state/o-state-worker-context.js", () => ({
-  captureOStateWorkerContext: () => ({ admission: { assertCurrent() {} } }),
+vi.mock("../state/aurotrone-state-worker-context.js", () => ({
+  captureAurotroneStateWorkerContext: () => ({ admission: { assertCurrent() {} } }),
 }));
 // mock-isolation: Trap every synchronous read so consent registration cannot silently use SQLite.
-vi.mock("../state/o-state-db-readonly.js", () => ({
+vi.mock("../state/aurotrone-state-db-readonly.js", () => ({
   isArtifactPreservingStateRead: () => false,
-  withExistingOStateDatabaseReadOnly: worker.mainRead,
-  withExistingOStateDatabaseArtifactPreservingReadOnly: worker.mainRead,
+  withExistingAurotroneStateDatabaseReadOnly: worker.mainRead,
+  withExistingAurotroneStateDatabaseArtifactPreservingReadOnly: worker.mainRead,
 }));
 
 afterEach(() => {
@@ -94,7 +94,7 @@ it("tells Doctor which consent fact is missing, not only that authority is unver
 
 it("keeps legacy installed-Template tool authority fail-closed without an update command", async () => {
   const { config, resolve } = await consentFixture("/template-consent-legacy");
-  worker.read.mockResolvedValueOnce([installRow("o.templateInstallRecord.v1", "old-grant")]);
+  worker.read.mockResolvedValueOnce([installRow("aurotrone.templateInstallRecord.v1", "old-grant")]);
 
   await setAppliedRuntimeConfigSnapshot(config, config);
 

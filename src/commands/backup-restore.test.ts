@@ -11,9 +11,9 @@ import { createBackupArchive } from "../infra/backup-create.js";
 import { withIsolatedBackupState } from "../infra/backup-create.test-support.js";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
 import {
-  closeOStateDatabase,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabase,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { backupRestoreCommand } from "./backup-restore.js";
 import { encodeTarEntry } from "./backup-tar.test-support.js";
 import type { BackupManifest } from "./backup-verify-manifest.js";
@@ -22,7 +22,7 @@ import { createTestRuntime } from "./test-runtime-config-helpers.js";
 
 const withState = (run: Parameters<typeof withIsolatedBackupState>[1]) =>
   withIsolatedBackupState({ layout: "state-only", scenario: "minimal", prefix: "oc-link-" }, run);
-const DEFAULT_ARCHIVE_ROOT = "2026-08-12T00-00-00.000Z-o-backup";
+const DEFAULT_ARCHIVE_ROOT = "2026-08-12T00-00-00.000Z-aurotrone-backup";
 const DEFAULT_PAYLOAD_PATH = buildBackupArchivePath(DEFAULT_ARCHIVE_ROOT, "/tmp/aurotrone.json");
 const restore = (archive: string, target: string) =>
   backupRestoreCommand(createTestRuntime(), { archive, target });
@@ -283,12 +283,12 @@ describe("backupRestoreCommand", () => {
       expect(restored).toMatchObject({
         ok: true,
         targetPath,
-        archiveRoot: "o-backup-fixture",
+        archiveRoot: "aurotrone-backup-fixture",
         assetCount: 1,
       });
       await expect(
         fs.readFile(
-          path.join(targetPath, "o-backup-fixture/payload/posix/tmp/aurotrone.json"),
+          path.join(targetPath, "aurotrone-backup-fixture/payload/posix/tmp/aurotrone.json"),
           "utf8",
         ),
       ).resolves.toContain('"mode":"local"');
@@ -315,7 +315,7 @@ describe("backupRestoreCommand", () => {
           "dir",
         );
       }
-      openOStateDatabase({ env: state.env });
+      openAurotroneStateDatabase({ env: state.env });
 
       try {
         const backup = await createBackupArchive({
@@ -341,7 +341,7 @@ describe("backupRestoreCommand", () => {
         expect(restored.warnings.join("\n")).toMatch(/WhatsApp/iu);
         expect(restored.warnings.join("\n")).toMatch(/pending approvals/iu);
         expect(restored.warnings.join("\n")).toMatch(/plugins install <spec> --force/iu);
-        expect(restored.warnings.join("\n")).toMatch(/o skills list/iu);
+        expect(restored.warnings.join("\n")).toMatch(/aurotrone skills list/iu);
         expect(runtime.log).toHaveBeenCalledOnce();
         expect(JSON.parse(String(vi.mocked(runtime.log).mock.calls[0]?.[0]))).toEqual(restored);
         if (process.platform !== "win32") {
@@ -379,7 +379,7 @@ describe("backupRestoreCommand", () => {
           (await fs.readFile(path.join(targetPath, largeEntry ?? ""))).equals(largePayload),
         ).toBe(true);
         const databaseEntry = (await listArchiveLeafEntries(backup.archivePath)).find((entry) =>
-          entry.endsWith("/state/o.sqlite"),
+          entry.endsWith("/state/aurotrone.sqlite"),
         );
         expect(databaseEntry).toBeDefined();
         const sqlite = requireNodeSqlite();
@@ -394,7 +394,7 @@ describe("backupRestoreCommand", () => {
           database.close();
         }
       } finally {
-        closeOStateDatabase();
+        closeAurotroneStateDatabase();
       }
     });
   });
@@ -785,7 +785,7 @@ describe("backup archive cross-version fixtures", () => {
     );
     await expect(verifyBackupArchive(fixture)).resolves.toMatchObject({
       ok: true,
-      archiveRoot: "o-backup-fixture",
+      archiveRoot: "aurotrone-backup-fixture",
       assetCount: 1,
       entryCount: 7,
     });

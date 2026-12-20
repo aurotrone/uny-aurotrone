@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { migrateLegacyDevicePairingStore } from "./device-pairing-migration.js";
 import { migrateLegacyNodePairingStore } from "./node-pairing-migration.js";
 import { listLegacyPairingStoreFiles } from "./pairing-files.js";
@@ -7,7 +7,7 @@ import { withLegacyMigrationStateLock } from "./state-migrations.lock.js";
 export async function migrateDoctorPairingStores(params: {
   stateDir: string;
   env: NodeJS.ProcessEnv;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 }) {
   if ((await listLegacyPairingStoreFiles(params.stateDir)).length === 0) {
     return { changes: [], warnings: [] };

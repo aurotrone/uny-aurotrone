@@ -4,8 +4,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { writeJsonFile } from "../../test/helpers/temp-repo.js";
 import { collectPluginReloadTargets } from "../cli/update-cli/update-command-plugin-records.js";
 import { maybeRepairBundledPluginLoadPaths } from "../commands/doctor/shared/bundled-plugin-load-paths.js";
-import type { OConfig } from "../config/types.o.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { loadInstalledPluginIndex } from "./installed-plugin-index.js";
 import { createInstalledPluginOwnershipResolver } from "./installed-plugin-package-ownership.js";
 import { createPluginCache, withPluginCache } from "./plugin-cache.js";
@@ -32,18 +32,18 @@ describe("plugin sync bundled load paths", () => {
   ] as const)(
     "$channel sync of a $source install leaves the shape Doctor keeps",
     async ({ channel, source }) => {
-      await withOTestState({ label: "bundled-load-paths" }, async (state) => {
+      await withAurotroneTestState({ label: "bundled-load-paths" }, async (state) => {
         const current = state.path("aurotrone");
-        const previous = state.path("previous-o");
+        const previous = state.path("previous-aurotrone");
         for (const root of [current, previous]) {
           writeJsonFile(path.join(root, "package.json"), { name: "aurotrone" });
           writeCohortPackage(path.join(root, "dist", "extensions", "brave"), "brave");
         }
-        vi.stubGlobal("__oStandaloneRootUrl", pathToFileURL(`${current}/`).href);
+        vi.stubGlobal("__aurotroneStandaloneRootUrl", pathToFileURL(`${current}/`).href);
         const bundledPath = path.join(current, "dist", "extensions", "brave");
         const previousPath = path.join(previous, "dist", "extensions", "brave");
         bundledSources.set("brave", { pluginId: "brave", localPath: bundledPath });
-        const config: OConfig = {
+        const config: AurotroneConfig = {
           plugins: {
             load: {
               paths: [source === "linked" ? previousPath : state.path("linked-plugin")],

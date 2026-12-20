@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 import Synchronization
 import Testing
 @testable import Aurotrone
@@ -180,7 +180,7 @@ import Testing
     }
 
     @Test @MainActor func `credential handoff pause survives node loop exit`() async throws {
-        let state = try TemporaryOState(instanceID: UUID().uuidString)
+        let state = try TemporaryAurotroneState(instanceID: UUID().uuidString)
         defer { state.restore() }
         let stableID = "manual|handoff-\(UUID().uuidString)|1"
         let options = Self.nodeOptions(stableID: stableID, allowStoredDeviceAuth: false)
@@ -252,7 +252,7 @@ import Testing
     {
         let registryIsolation = await GatewayRegistryTestIsolation()
         defer { registryIsolation.restore() }
-        let state = try TemporaryOState(instanceID: "pause-\(UUID().uuidString)")
+        let state = try TemporaryAurotroneState(instanceID: "pause-\(UUID().uuidString)")
         defer { state.restore() }
         try await withUserDefaults(["gateway.autoconnect": false]) {
             let server = try await NativeGatewayWebSocketFixture.start(
@@ -298,7 +298,7 @@ import Testing
             caps: [],
             commands: [],
             permissions: [:],
-            clientId: "o-ios",
+            clientId: "aurotrone-ios",
             clientMode: "node",
             clientDisplayName: "Pause Test",
             allowStoredDeviceAuth: allowStoredDeviceAuth,

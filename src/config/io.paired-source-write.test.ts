@@ -1,16 +1,16 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
-import * as tmpDirOwner from "../infra/tmp-o-dir.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import * as tmpDirOwner from "../infra/tmp-aurotrone-dir.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { createSuiteTempRootTracker } from "../test-helpers/temp-dir.js";
 import { setConfigValueAtPath } from "./config-paths.js";
 import { createConfigIO } from "./io.js";
 import { replaceConfigFile } from "./mutate.js";
-import { withTempHome, writeOConfig } from "./test-helpers.js";
-import type { OConfig } from "./types.o.js";
+import { withTempHome, writeAurotroneConfig } from "./test-helpers.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 
-afterEach(() => closeOStateDatabaseForTest());
+afterEach(() => closeAurotroneStateDatabaseForTest());
 
 function createIO(home: string, configPath: string, vars: NodeJS.ProcessEnv, skipPlugins = false) {
   return createConfigIO({
@@ -29,12 +29,12 @@ function createIO(home: string, configPath: string, vars: NodeJS.ProcessEnv, ski
 const roots = createSuiteTempRootTracker({ prefix: "config-paired-coordinator-" });
 beforeAll(async () => {
   await roots.setup();
-  vi.spyOn(tmpDirOwner, "resolvePreferredOTmpDir").mockReturnValue(
+  vi.spyOn(tmpDirOwner, "resolvePreferredAurotroneTmpDir").mockReturnValue(
     await roots.make("coordinator"),
   );
 });
 afterAll(async () => {
-  vi.mocked(tmpDirOwner.resolvePreferredOTmpDir).mockRestore();
+  vi.mocked(tmpDirOwner.resolvePreferredAurotroneTmpDir).mockRestore();
   await roots.cleanup();
 });
 
@@ -42,7 +42,7 @@ it.each(["direct", "mutation"] as const)(
   "keeps webhook migration overrides scoped beside account includes (%s writer)",
   async (writer) => {
     await withTempHome(async (home) => {
-      const configPath = await writeOConfig(home, {
+      const configPath = await writeAurotroneConfig(home, {
         gateway: { mode: "local" },
         channels: {
           feishu: {
@@ -87,7 +87,7 @@ it.each(["direct", "mutation"] as const)(
         explicitSetPaths: [["logging", "level"]],
         explicitSetValueSource: { logging: { level: "debug" as const } },
       };
-      const write = (candidate: OConfig) =>
+      const write = (candidate: AurotroneConfig) =>
         writer === "direct"
           ? io.writeConfigFile(candidate, { ...options, baseSnapshot: snapshot })
           : replaceConfigFile({ snapshot, sourceConfig: candidate, writeOptions: options, io });
@@ -103,7 +103,7 @@ it.each(["direct", "mutation"] as const)(
       }
 
       await write(next);
-      const saved: OConfig = JSON.parse(await fs.readFile(configPath, "utf8"));
+      const saved: AurotroneConfig = JSON.parse(await fs.readFile(configPath, "utf8"));
       expect(saved.channels?.feishu?.accounts).toEqual({
         work: { $include: "./account.json", legacyWebhook: endpoint },
         personal: { $include: "./account.json" },
@@ -129,7 +129,7 @@ it.each(["root", "include", "literal", "roster"])(
       const include = mode === "include";
       const direct = mode === "literal" || mode === "roster";
       const browser = { enabled: true, executablePath: "${PAIRED_BIN}" };
-      const file = await writeOConfig(home, {
+      const file = await writeAurotroneConfig(home, {
         gateway: { mode: "local" },
         ...(direct ? { session: { store: path.join(home, "sessions.json") } } : {}),
         agents: {

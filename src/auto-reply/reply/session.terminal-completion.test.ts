@@ -5,7 +5,7 @@ import {
   appendTranscriptMessage,
   loadTranscriptEvents,
 } from "../../config/sessions/session-accessor.js";
-import { closeOAgentDatabasesAsync } from "../../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
 import {
   initSessionState,
   readSessionStore as readSessionStoreFast,
@@ -14,7 +14,7 @@ import {
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeOAgentDatabasesAsync();
+    await closeAurotroneAgentDatabasesAsync();
     cleanup();
   }),
 );
@@ -23,7 +23,7 @@ describe("terminal completion session reuse", () => {
   it.each(["failed", "timeout", "killed"] as const)(
     "reuses a %s session without changing its transcript when a later channel source arrives",
     async (status) => {
-      const storePath = path.join(tempDirs.make("o-terminal-completion-"), "sessions.json");
+      const storePath = path.join(tempDirs.make("aurotrone-terminal-completion-"), "sessions.json");
       const sessionKey = "agent:main:slack:fixture:direct:requester";
       const sessionId = "completion-session";
       const sourceRunId = "announce:child:succeeded";
@@ -49,7 +49,7 @@ describe("terminal completion session reuse", () => {
               sourceTool: "agent_harness_completion",
               sourceSessionKey: "child",
             },
-            __o: { runId: sourceRunId },
+            __aurotrone: { runId: sourceRunId },
           },
         },
       );

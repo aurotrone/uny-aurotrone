@@ -6,7 +6,7 @@
 export function createLocalEmbeddingProvider(..._args: unknown[]): Promise<never> {
   return Promise.reject(
     new Error(
-      "The legacy in-process llama.cpp embedding runtime is retired. Run `aurotrone update repair` to install the managed llama-server provider, then restart O.",
+      "The legacy in-process llama.cpp embedding runtime is retired. Run `aurotrone update repair` to install the managed llama-server provider, then restart Aurotrone.",
     ),
   );
 }

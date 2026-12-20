@@ -1,18 +1,18 @@
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import {
   MAX_DATE_TIMESTAMP_MS,
   resolveDateTimestampMs,
   resolveExpiresAtMsFromDurationSeconds,
-} from "o/plugin-sdk/number-runtime";
-import { waitForLocalOAuthCallback } from "o/plugin-sdk/provider-auth-runtime";
-import { readProviderJsonResponse } from "o/plugin-sdk/provider-http";
+} from "aurotrone/plugin-sdk/number-runtime";
+import { waitForLocalOAuthCallback } from "aurotrone/plugin-sdk/provider-auth-runtime";
+import { readProviderJsonResponse } from "aurotrone/plugin-sdk/provider-http";
 import {
   createOAuthRefreshError,
   createOAuthRefreshResponseError,
   parseOAuthAuthorizationInput,
   readOAuthRefreshErrorReason,
-} from "o/plugin-sdk/provider-oauth-runtime";
-import { fetchWithSsrFGuard } from "o/plugin-sdk/ssrf-runtime";
+} from "aurotrone/plugin-sdk/provider-oauth-runtime";
+import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
 import { readGoogleApiErrorDetail } from "./google-api.js";
 
 const GOOGLE_MEET_REDIRECT_URI = "http://localhost:8085/oauth2callback";

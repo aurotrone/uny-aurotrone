@@ -22,9 +22,9 @@ import type { RepositoryGitHubPublicationRow } from "../../../src/state/github-p
 import { setUserProfileRole } from "../../../src/state/user-profile-writes.worker.ts";
 import { ensureProfileForEmail } from "../../../src/state/user-profiles.ts";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../../src/test-utils/o-test-state.ts";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../../src/test-utils/aurotrone-test-state.ts";
 import { getFreePort } from "../../../src/test-utils/ports.ts";
 import { cleanupSessionStateForTest } from "../../../src/test-utils/session-state-cleanup.ts";
 import { acquireGatewayTestClient } from "../../../test/helpers/gateway-client.ts";
@@ -42,7 +42,7 @@ const parentKey = "agent:main:task-pr-parent";
 const selectedKey = "agent:main:release-planning";
 const viewerEmail = "task-pr-viewer@example.test";
 const numbers = [176407, 176403, 176410];
-const repository = "o/o";
+const repository = "aurotrone/aurotrone";
 const branch = "proof/coordination-no-published-pr";
 const execFileAsync = promisify(execFile);
 const live = process.env.AUROTRONE_TASK_PR_LIVE_GITHUB === "1";
@@ -52,7 +52,7 @@ const suite = createControlUiE2eSuite({
   startServerBeforeBrowser: true,
 });
 
-async function seedTask(state: OTestState, profileId: string) {
+async function seedTask(state: AurotroneTestState, profileId: string) {
   let publishLastReceipt = () => {};
   const createdActor = { type: "human", source: "profile", id: profileId } as const;
   replaceSessionEntrySync(
@@ -167,7 +167,7 @@ async function seedTask(state: OTestState, profileId: string) {
 
 suite.define(() => {
   it("shows three persisted descendant PRs while keeping the parent branch unpublished", async (test) => {
-    let state: OTestState | undefined;
+    let state: AurotroneTestState | undefined;
     let gateway: GatewayServer | undefined;
     let proxy: ViteDevServer | undefined;
     let restoreFetch: (() => void) | undefined;
@@ -177,7 +177,7 @@ suite.define(() => {
       ["pull-request.branch-comparison", "Comparison"],
       ["pull-request.branch-facts", "BranchFacts"],
     ].map(([type, label]) => ({ type, label, count: 0, errors: 0, elapsedMs: 0 }));
-    const gitOperationChannel = channel("o.git.operation");
+    const gitOperationChannel = channel("aurotrone.git.operation");
     const recordGitOperation = (message: unknown) => {
       if (!isRecord(message) || typeof message.operation !== "string") {
         return;
@@ -200,7 +200,7 @@ suite.define(() => {
     await suite.runScenario(test, {
       retainedState: () => state?.root,
       async run() {
-        state = await createOTestState({
+        state = await createAurotroneTestState({
           label: "task-pr-live",
           layout: "home",
           env: {
@@ -404,7 +404,7 @@ suite.define(() => {
               url.hash = new URLSearchParams({ gatewayUrl: browserGatewayUrl.href }).toString();
               await page.goto(url.href);
               await page
-                .locator("o-gateway-url-confirmation")
+                .locator("aurotrone-gateway-url-confirmation")
                 .getByRole("button", { name: "Switch to " + browserGatewayUrl.host, exact: true })
                 .click();
               await waitForControlUiRoute(page, { routeId: "chat" });
@@ -599,7 +599,7 @@ suite.define(() => {
                 url.hash = new URLSearchParams({ gatewayUrl: browserGatewayUrl.href }).toString();
                 await page.goto(url.href);
                 await page
-                  .locator("o-gateway-url-confirmation")
+                  .locator("aurotrone-gateway-url-confirmation")
                   .getByRole("button", { name: "Switch to " + browserGatewayUrl.host, exact: true })
                   .click();
                 await waitForControlUiRoute(page, { routeId: "chat" });
@@ -635,7 +635,7 @@ suite.define(() => {
   });
 
   it("enforces viewer receipt scope, descendant privacy, and grant revocation at the socket", async (test) => {
-    let state: OTestState | undefined;
+    let state: AurotroneTestState | undefined;
     let gateway: GatewayServer | undefined;
     let proxy: ViteDevServer | undefined;
     let restoreFetch: (() => void) | undefined;
@@ -678,7 +678,7 @@ suite.define(() => {
     await suite.runScenario(test, {
       retainedState: () => state?.root,
       async run(signal) {
-        state = await createOTestState({
+        state = await createAurotroneTestState({
           label: "task-pr-authority",
           layout: "home",
           env: {
@@ -862,7 +862,7 @@ suite.define(() => {
             {
               url: url.href,
               origin,
-              clientName: "o-control-ui",
+              clientName: "aurotrone-control-ui",
               mode: "webchat",
               role: "operator",
               scopes: [admin ? "operator.admin" : "operator.read"],

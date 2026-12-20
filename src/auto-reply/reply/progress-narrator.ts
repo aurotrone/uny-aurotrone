@@ -9,7 +9,7 @@ import { resolveUtilityModelSelectionForAgent } from "../../agents/utility-model
 import { PROGRESS_STATUS_PREAMBLE_FRESH_MS } from "../../channels/progress-draft-compositor.js";
 import { sanitizeProgressStatusText } from "../../channels/progress-draft-status-text.js";
 import { isChannelProgressDraftWorkToolName } from "../../channels/streaming.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { logVerbose } from "../../globals.js";
 import type { AgentEventPayload, AgentEventStream } from "../../infra/agent-events.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
@@ -44,7 +44,7 @@ function normalizeNarrationText(raw: string): string {
 }
 
 export function attachProgressNarratorToReplyOptions(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   userMessage?: string;
   opts?: InternalGetReplyOptions;

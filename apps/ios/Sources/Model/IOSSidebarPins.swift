@@ -1,8 +1,8 @@
 import CryptoKit
 import Foundation
-import OChatUI
-import OKit
-import OProtocol
+import AurotroneChatUI
+import AurotroneKit
+import AurotroneProtocol
 
 /// Personal Pinned placements, in the desktop's saved order. Rail shortcuts, pages and people are not chat pins.
 struct IOSSidebarPins: Equatable {
@@ -21,14 +21,14 @@ struct IOSSidebarPins: Equatable {
         }, uniquingKeysWith: min)
     }
 
-    func project(_ session: OChatSessionEntry) -> OChatSessionEntry {
+    func project(_ session: AurotroneChatSessionEntry) -> AurotroneChatSessionEntry {
         var row = session
         row.pinned = self.positions[row.key] != nil
         row.pinnedAt = nil // Session-wide metadata is not this profile's placement.
         return row
     }
 
-    typealias Request = @MainActor (OChatGatewayRequest) async throws -> Data
+    typealias Request = @MainActor (AurotroneChatGatewayRequest) async throws -> Data
 
     @MainActor static func read(using request: Request) async throws -> [String]? {
         struct Reply: Decodable {
@@ -86,7 +86,7 @@ struct IOSConfirmedSidebar {
     let binding: String
 
     static func load(
-        from store: OChatSQLiteTranscriptCache,
+        from store: AurotroneChatSQLiteTranscriptCache,
         gatewayOwner: String,
         agentID: String,
         binding: String,
@@ -193,7 +193,7 @@ extension NodeAppModel {
               let store = self.makeChatOfflineStore(for: gatewayID) else { return nil }
         let gatewayOwner = self.chatViewModelOwnerID(for: gatewayID)
         let focused = GatewaySettingsStore.loadGatewayFocusedChatSessionKey(stableID: gatewayID)
-        var agentID = OChatSessionKey.agentID(from: focused)
+        var agentID = AurotroneChatSessionKey.agentID(from: focused)
             ?? GatewaySettingsStore.loadGatewaySelectedAgentId(stableID: gatewayID)
         if agentID == nil { agentID = await store.loadSessionRoutingIdentity()?.defaultAgentID }
         guard let agentID = agentID?.trimmedNonEmpty?.lowercased() else { return nil }
@@ -202,14 +202,14 @@ extension NodeAppModel {
     }
 
     func storeConfirmedSidebar(
-        _ rows: [OChatSessionEntry]? = nil,
+        _ rows: [AurotroneChatSessionEntry]? = nil,
         pins: IOSSidebarPins,
         owner: IOSSidebarOwner) async
     {
         guard let store = await self.prepareChatOfflineStore(),
               self.sidebarOwner == owner, self.sidebarProfileID == owner.profileID,
               let binding = self.sidebarCredentialBinding else { return }
-        let roster = OChatSQLiteTranscriptCache.SidebarRoster(
+        let roster = AurotroneChatSQLiteTranscriptCache.SidebarRoster(
             profileID: owner.profileID, credentialBinding: binding, pinKeys: pins.orderedKeys)
         if let rows {
             await store.storeSidebarSessions(rows, agentID: owner.agentID, roster: roster)

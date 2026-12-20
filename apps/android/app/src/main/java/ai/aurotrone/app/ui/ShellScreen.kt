@@ -1,43 +1,43 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.BuildConfig
-import ai.o.app.GatewayAgentSummary
-import ai.o.app.GatewayChannelsSummary
-import ai.o.app.GatewayConnectionDisplay
-import ai.o.app.GatewayConnectionProblem
-import ai.o.app.GatewayNodesDevicesSummary
-import ai.o.app.GatewaySummaryState
-import ai.o.app.HomeDestination
-import ai.o.app.MainViewModel
-import ai.o.app.R
-import ai.o.app.chat.ChatSessionEntry
-import ai.o.app.currentAppLanguage
-import ai.o.app.firstGraphemeOrNull
-import ai.o.app.gatewayConnectionStatusForDisplay
-import ai.o.app.i18n.NativeText
-import ai.o.app.i18n.joinedNativeText
-import ai.o.app.i18n.nativeString
-import ai.o.app.i18n.nativeText
-import ai.o.app.i18n.resolveNativeTextResource
-import ai.o.app.i18n.verbatimText
-import ai.o.app.ui.design.AgentAvatarSource
-import ai.o.app.ui.design.AuroAgentAvatar
-import ai.o.app.ui.design.AuroDesignTheme
-import ai.o.app.ui.design.AuroEmptyState
-import ai.o.app.ui.design.AuroIconBadge
-import ai.o.app.ui.design.AuroListItem
-import ai.o.app.ui.design.AuroListPanel
-import ai.o.app.ui.design.AuroPanel
-import ai.o.app.ui.design.AuroPlainIconButton
-import ai.o.app.ui.design.AuroPrimaryButton
-import ai.o.app.ui.design.AuroScaffold
-import ai.o.app.ui.design.AuroSecondaryButton
-import ai.o.app.ui.design.AuroSeparatedColumn
-import ai.o.app.ui.design.AuroStatus
-import ai.o.app.ui.design.AuroTheme
-import ai.o.app.ui.design.OMascot
-import ai.o.app.ui.design.agentAvatarSource
-import ai.o.app.ui.design.statusColors
+import ai.aurotrone.app.BuildConfig
+import ai.aurotrone.app.GatewayAgentSummary
+import ai.aurotrone.app.GatewayChannelsSummary
+import ai.aurotrone.app.GatewayConnectionDisplay
+import ai.aurotrone.app.GatewayConnectionProblem
+import ai.aurotrone.app.GatewayNodesDevicesSummary
+import ai.aurotrone.app.GatewaySummaryState
+import ai.aurotrone.app.HomeDestination
+import ai.aurotrone.app.MainViewModel
+import ai.aurotrone.app.R
+import ai.aurotrone.app.chat.ChatSessionEntry
+import ai.aurotrone.app.currentAppLanguage
+import ai.aurotrone.app.firstGraphemeOrNull
+import ai.aurotrone.app.gatewayConnectionStatusForDisplay
+import ai.aurotrone.app.i18n.NativeText
+import ai.aurotrone.app.i18n.joinedNativeText
+import ai.aurotrone.app.i18n.nativeString
+import ai.aurotrone.app.i18n.nativeText
+import ai.aurotrone.app.i18n.resolveNativeTextResource
+import ai.aurotrone.app.i18n.verbatimText
+import ai.aurotrone.app.ui.design.AgentAvatarSource
+import ai.aurotrone.app.ui.design.AuroAgentAvatar
+import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroEmptyState
+import ai.aurotrone.app.ui.design.AuroIconBadge
+import ai.aurotrone.app.ui.design.AuroListItem
+import ai.aurotrone.app.ui.design.AuroListPanel
+import ai.aurotrone.app.ui.design.AuroPanel
+import ai.aurotrone.app.ui.design.AuroPlainIconButton
+import ai.aurotrone.app.ui.design.AuroPrimaryButton
+import ai.aurotrone.app.ui.design.AuroScaffold
+import ai.aurotrone.app.ui.design.AuroSecondaryButton
+import ai.aurotrone.app.ui.design.AuroSeparatedColumn
+import ai.aurotrone.app.ui.design.AuroStatus
+import ai.aurotrone.app.ui.design.AuroTheme
+import ai.aurotrone.app.ui.design.AurotroneMascot
+import ai.aurotrone.app.ui.design.agentAvatarSource
+import ai.aurotrone.app.ui.design.statusColors
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -130,7 +130,7 @@ fun ShellScreen(
   val appearanceAccentArgb by viewModel.appearanceAccentArgb.collectAsState()
   val gatewayAccentArgb by viewModel.gatewayAccentArgb.collectAsState()
   val shellDark = appearanceThemeMode.isDark(systemDark = isSystemInDarkTheme())
-  OSystemBarAppearance(lightAppearance = !shellDark)
+  AurotroneSystemBarAppearance(lightAppearance = !shellDark)
   AuroDesignTheme(dark = shellDark, family = appearanceThemeFamily, accentArgb = appearanceAccentArgb ?: gatewayAccentArgb) {
     val nav = rememberSaveable(saver = ShellNavigation.Saver) { ShellNavigation() }
     var commandOpen by rememberSaveable { mutableStateOf(false) }
@@ -255,7 +255,7 @@ fun ShellScreen(
           sidebarBand = foldBounds.sidebarBand,
           gesturesEnabled = !sidebarRowDragging,
           drawerContent = {
-            OSidebar(
+            AurotroneSidebar(
               viewModel = viewModel,
               agents = gatewayAgents,
               selectedAgentId = chatSessionOwnerAgentId ?: gatewayDefaultAgentId,
@@ -623,7 +623,7 @@ private fun OverviewHeader(
         modifier = Modifier.testTag("sidebar-open-overview"),
       )
     }
-    OMascot(modifier = Modifier.size(25.dp))
+    AurotroneMascot(modifier = Modifier.size(25.dp))
     Text(
       text = nativeString("Aurotrone"),
       style = AuroTheme.type.title,

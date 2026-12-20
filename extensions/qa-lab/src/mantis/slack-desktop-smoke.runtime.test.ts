@@ -115,7 +115,7 @@ describe("mantis Slack desktop smoke runtime", () => {
     const result = await runFixture(
       {
         env: runtimeEnv,
-        freshPr: "o/o#85141",
+        freshPr: "aurotrone/aurotrone#85141",
         primaryModel: "openai/gpt-5.4",
         scenarioIds: ["slack-canary"],
         slackUrl: "https://app.slack.com/client/T123/C123",
@@ -398,7 +398,7 @@ describe("mantis Slack desktop smoke runtime", () => {
       expectContains(remoteScript, [
         "setup_gateway=1",
         "aurotrone gateway run",
-        '</dev/null >"$out/o-gateway.log"',
+        '</dev/null >"$out/aurotrone-gateway.log"',
         'kill -0 "$gateway_pid"',
         'disown "$gateway_pid"',
       ]);

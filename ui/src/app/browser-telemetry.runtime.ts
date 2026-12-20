@@ -370,11 +370,11 @@ export function startBrowserTelemetry(params: {
 }): () => void {
   const transport = new GatewayRelayTransport(params.gateway, params.onTracingOff);
   const otel = () => faro.api.getOTEL();
-  const tracer = () => otel()?.trace.getTracer("o-control-ui");
+  const tracer = () => otel()?.trace.getTracer("aurotrone-control-ui");
   let interactions: ReturnType<typeof createInteractionTracker> | undefined;
   initializeFaro({
     app: {
-      name: "o-control-ui",
+      name: "aurotrone-control-ui",
       ...(params.appVersion ? { version: params.appVersion } : {}),
     },
     transports: [transport],
@@ -416,7 +416,7 @@ export function startBrowserTelemetry(params: {
         `gateway.rpc ${method}`,
         {
           kind: SPAN_KIND_CLIENT,
-          attributes: { "rpc.system": "o-gateway", "rpc.method": method },
+          attributes: { "rpc.system": "aurotrone-gateway", "rpc.method": method },
         },
         interaction.context ?? send?.context,
       );

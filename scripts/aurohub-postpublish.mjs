@@ -28,8 +28,8 @@ import { downloadReleaseApprovalReceipt } from "./release-approval-receipt.mjs";
 import { verifyReleaseToolingIdentity } from "./release-tooling-identity.mjs";
 import { verifyPublishedAuroHubPackage } from "./verify-aurohub-published-artifact.mjs";
 
-const REPOSITORY = "o/o";
-const PARENT_WORKFLOW = ".github/workflows/o-release-publish.yml";
+const REPOSITORY = "aurotrone/aurotrone";
+const PARENT_WORKFLOW = ".github/workflows/aurotrone-release-publish.yml";
 const CHILD_WORKFLOW = ".github/workflows/plugin-aurohub-release.yml";
 const MAX_RECEIPT_BYTES = 64 * 1024;
 const DISPATCH_JOBS = new Set(["Publish plugins, then Aurotrone", "record_docker_only_scope"]);
@@ -273,7 +273,7 @@ function dispatchProducer(jobs, run) {
 }
 
 async function resolveDispatchRecord(parent, expectedParent, artifacts, context) {
-  const prefix = `o-release-children-${parent.id}-`;
+  const prefix = `aurotrone-release-children-${parent.id}-`;
   const exact = artifacts.filter((artifact) => artifact.name === `${prefix}${parent.run_attempt}`);
   if (exact.length === 1) {
     return { artifact: exact[0], run: parent };
@@ -509,7 +509,7 @@ export async function verifyAuroHubPostpublish({
   }
   positiveId(dispatch.normalAuroHubRunId, "dispatched child run");
   positiveId(dispatch.normalAuroHubRunAttempt, "dispatched child attempt");
-  const prefix = `o-aurohub-parent-authorization-v2-${runId}-${dispatchRunAttempt}-`;
+  const prefix = `aurotrone-aurohub-parent-authorization-v2-${runId}-${dispatchRunAttempt}-`;
   const receipts = artifacts.filter((artifact) => artifact.name?.startsWith(prefix));
   if (receipts.length !== 1) {
     throw new Error("Expected exactly one AuroHub parent authorization artifact for this attempt.");
@@ -613,7 +613,7 @@ export async function verifyAuroHubPostpublish({
   const childArtifacts = await listRunArtifacts(child.id, context);
   let originalManifest;
   {
-    const manifestName = `o-aurohub-recovery-manifest-${child.id}-${child.run_attempt}`;
+    const manifestName = `aurotrone-aurohub-recovery-manifest-${child.id}-${child.run_attempt}`;
     const manifests = childArtifacts.filter((artifact) => artifact.name === manifestName);
     if (
       manifests.length > 1 ||
@@ -974,7 +974,7 @@ async function authenticateAuroHubParentRequest({
         : {}),
     });
   const { receipt: currentApproval } = await approval();
-  const name = `o-aurohub-recovery-request-${current.id}-${current.run_attempt}`;
+  const name = `aurotrone-aurohub-recovery-request-${current.id}-${current.run_attempt}`;
   const artifacts = (await listRunArtifacts(current.id, context)).filter(
     (item) => item.name === name,
   );
@@ -1061,7 +1061,7 @@ async function authenticateAuroHubParentRequest({
     },
     "recovery-producer",
   );
-  const sealName = `o-aurohub-recovery-manifest-${child.id}-${child.run_attempt}`;
+  const sealName = `aurotrone-aurohub-recovery-manifest-${child.id}-${child.run_attempt}`;
   const seals = (await listRunArtifacts(child.id, context)).filter(
     (item) => item.name === sealName,
   );
@@ -1152,7 +1152,7 @@ async function authenticateAuroHubParentRequest({
               ? {
                   ...selection,
                   pluginPublishScope: "selected",
-                  publishAurotroneNpm: false,
+                  publishOpenauroNpm: false,
                   plugins: selectedManifest.packages.map((entry) => entry.name).toSorted(),
                 }
               : selection;

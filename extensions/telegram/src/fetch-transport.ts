@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
 import * as dns from "node:dns";
-import type { TelegramNetworkConfig } from "o/plugin-sdk/config-contracts";
+import type { TelegramNetworkConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   collectErrorGraphCandidates,
   extractErrorCode,
   formatErrorMessage,
-} from "o/plugin-sdk/error-runtime";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
+} from "aurotrone/plugin-sdk/error-runtime";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
 import {
   createHttp1EnvHttpProxyAgent,
   createHttp1ProxyAgent,
@@ -18,18 +18,18 @@ import {
   resolveEnvHttpProxyAgentOptions,
   resolveFetch,
   type PinnedDispatcherPolicy,
-} from "o/plugin-sdk/fetch-runtime";
+} from "aurotrone/plugin-sdk/fetch-runtime";
 import {
   isFutureDateTimestampMs,
   resolveExpiresAtMsFromDurationMs,
-} from "o/plugin-sdk/number-runtime";
+} from "aurotrone/plugin-sdk/number-runtime";
 import type {
   captureHttpExchangeAsync,
   resolveEffectiveDebugProxyUrl,
-} from "o/plugin-sdk/proxy-capture";
-import { resolveRequestUrl } from "o/plugin-sdk/request-url";
-import { createSubsystemLogger } from "o/plugin-sdk/runtime-env";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/proxy-capture";
+import { resolveRequestUrl } from "aurotrone/plugin-sdk/request-url";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { Agent, fetch as undiciFetch } from "undici/index.js";
 import { extractTelegramApiMethod } from "./api-root.js";
 import {

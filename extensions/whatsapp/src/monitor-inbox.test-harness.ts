@@ -2,12 +2,12 @@ import { EventEmitter } from "node:events";
 import fsSync from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { createChannelIngressQueueForTests } from "o/plugin-sdk/channel-ingress-test-runtime";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import { coerceErrorMessage } from "o/plugin-sdk/error-runtime";
-import { resetLogger, setLoggerOverride } from "o/plugin-sdk/runtime-env";
-import { closeOStateDatabaseByPathAsync } from "o/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { createChannelIngressQueueForTests } from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { resetLogger, setLoggerOverride } from "aurotrone/plugin-sdk/runtime-env";
+import { closeAurotroneStateDatabaseByPathAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, vi } from "vitest";
 import { createInboundWorkDrain } from "./inbound-work.test-support.js";
 import {
@@ -112,10 +112,10 @@ export function getRecordChannelActivityMock(): AnyMockFn {
   return channelActivityMocks.recordChannelActivity;
 }
 
-vi.mock("o/plugin-sdk/channel-activity-runtime", async () => {
+vi.mock("aurotrone/plugin-sdk/channel-activity-runtime", async () => {
   const actual = await vi.importActual<
-    typeof import("o/plugin-sdk/channel-activity-runtime")
-  >("o/plugin-sdk/channel-activity-runtime");
+    typeof import("aurotrone/plugin-sdk/channel-activity-runtime")
+  >("aurotrone/plugin-sdk/channel-activity-runtime");
   return {
     ...actual,
     recordChannelActivity: (...args: unknown[]) =>
@@ -373,7 +373,7 @@ export function installWebMonitorInboxUnitTestHooks() {
       // database before unlinking its root, including after a failed test.
       const closed = await Promise.allSettled(
         [...tempDirs.dirs].map((root) =>
-          closeOStateDatabaseByPathAsync(path.join(root, "state", "o.sqlite")),
+          closeAurotroneStateDatabaseByPathAsync(path.join(root, "state", "aurotrone.sqlite")),
         ),
       );
       const closeErrors = closed.flatMap((result) =>
@@ -402,7 +402,7 @@ export function installWebMonitorInboxUnitTestHooks() {
     inboundWork.reset();
     channelActivityMocks.recordChannelActivity.mockClear();
     pluginRuntimeMocks.reset();
-    const stateDir = tempDirs.make("o-whatsapp-ingress-");
+    const stateDir = tempDirs.make("aurotrone-whatsapp-ingress-");
     setWhatsAppRuntime({
       channel: createPluginRuntimeMock().channel,
       state: {
@@ -421,6 +421,6 @@ export function installWebMonitorInboxUnitTestHooks() {
       ({ resetWebInboundDedupe } = await import("./inbound/dedupe.js"));
     }
     resetWebInboundDedupe();
-    authDir = fsSync.mkdtempSync(path.join(os.tmpdir(), "o-auth-"));
+    authDir = fsSync.mkdtempSync(path.join(os.tmpdir(), "aurotrone-auth-"));
   });
 }

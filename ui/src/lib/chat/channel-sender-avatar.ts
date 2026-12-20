@@ -30,7 +30,7 @@ export function resolveChannelSenderAvatarUrl(
   if (!matched || matched.value !== session.key || matched.hash) {
     return null;
   }
-  const url = new URL(route, "http://o.invalid");
+  const url = new URL(route, "http://aurotrone.invalid");
   if (!url.searchParams.get("v")) {
     return null;
   }

@@ -28,7 +28,7 @@ function record(name, startMs, fields = {}) {
     process.stderr.write("[prepared-startup] observer could not record a subprocess step\n");
   }
 }
-channel("o.workspace.capture.step").subscribe((event) => {
+channel("aurotrone.workspace.capture.step").subscribe((event) => {
   const { step, elapsedMs, contentHashCount, memoHitCount, statCount } = event;
   record(step, now() - elapsedMs, { contentHashCount, memoHitCount, statCount });
 });

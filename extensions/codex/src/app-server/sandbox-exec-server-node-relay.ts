@@ -1,9 +1,9 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { redactToolPayloadText } from "o/plugin-sdk/logging-core";
-import { sanitizeEnvVars } from "o/plugin-sdk/sandbox";
-import { formatErrorMessage, redactSensitiveText } from "o/plugin-sdk/security-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { redactToolPayloadText } from "aurotrone/plugin-sdk/logging-core";
+import { sanitizeEnvVars } from "aurotrone/plugin-sdk/sandbox";
+import { formatErrorMessage, redactSensitiveText } from "aurotrone/plugin-sdk/security-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import type { RawData, WebSocket } from "ws";
 import type { CodexNodeExecServerLease } from "./sandbox-exec-server/types.js";
 import { codexWebSocketDataToBuffer } from "./websocket-data.js";

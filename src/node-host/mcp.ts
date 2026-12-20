@@ -335,7 +335,7 @@ export async function startNodeHostMcpManager(
         }
         let onToolsChanged = () => {};
         const client = new Client(
-          { name: "o-node-host", version: VERSION },
+          { name: "aurotrone-node-host", version: VERSION },
           {
             ...(deps.elicitationClient
               ? { capabilities: { elicitation: { form: {}, url: {} } } }

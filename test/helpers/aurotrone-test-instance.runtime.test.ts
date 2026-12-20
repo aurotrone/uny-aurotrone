@@ -2,9 +2,9 @@ import { realpath } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { resolveTestNodeExecPath } from "../../src/test-utils/node-process.js";
-import { createOTestInstance, type OTestInstance } from "./o-test-instance.js";
+import { createAurotroneTestInstance, type AurotroneTestInstance } from "./aurotrone-test-instance.js";
 
-const instances = new Set<OTestInstance>();
+const instances = new Set<AurotroneTestInstance>();
 
 afterEach(async () => {
   for (const instance of instances) {
@@ -48,7 +48,7 @@ it.each([
     executable: await realpath(selected),
     runtime: !explicitNode && process.versions.bun ? "bun" : "node",
   };
-  const instance = await createOTestInstance({
+  const instance = await createAurotroneTestInstance({
     name: "runtime-inheritance",
     entrypoint,
     env: { PATH: [path.dirname(node), process.env.PATH ?? ""].join(path.delimiter) },

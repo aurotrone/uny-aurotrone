@@ -26,7 +26,7 @@ import { normalizeChatChannelId } from "../../channels/registry.js";
 import { captureRuntimeConfig } from "../../config/runtime-source-projection.js";
 import { resolveGroupSessionKey } from "../../config/sessions/group.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { stringifyRouteThreadId } from "../../plugin-sdk/channel-route.js";
 import { normalizeAccountId } from "../../routing/account-id.js";
 import { isSubagentSessionKey } from "../../routing/session-key.js";
@@ -464,7 +464,7 @@ export function captureInboundRequesterOrigin(
 
 export function resolveInboundConversationToolPolicy(params: {
   ctx: RuntimeMsgContext;
-  config: OConfig;
+  config: AurotroneConfig;
   sessionKey?: string;
 }) {
   return resolveRequesterConversationToolPolicy({
@@ -477,7 +477,7 @@ export function resolveInboundConversationToolPolicy(params: {
 
 export function inboundRequesterRestrictsTools(params: {
   ctx: RuntimeMsgContext;
-  config: OConfig;
+  config: AurotroneConfig;
   sessionKey?: string;
 }): boolean {
   const origin = captureInboundRequesterOrigin(params.ctx, params.sessionKey);

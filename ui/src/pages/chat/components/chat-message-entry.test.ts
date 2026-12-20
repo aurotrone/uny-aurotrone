@@ -31,9 +31,9 @@ function saved(
   role: string,
   content: string,
   timestamp: number,
-  __o: Record<string, unknown>,
+  __aurotrone: Record<string, unknown>,
 ) {
-  return { role, content, timestamp, __o };
+  return { role, content, timestamp, __aurotrone };
 }
 
 async function setupEntryTranscript(messages: unknown[] = []) {
@@ -168,7 +168,7 @@ describe("chat transcript entry lifecycle", () => {
       role: "user",
       content: input.text,
       timestamp: input.createdAt,
-      __o: { id: input.id, seq: index + 1, idempotencyKey: input.sendRunId },
+      __aurotrone: { id: input.id, seq: index + 1, idempotencyKey: input.sendRunId },
     }));
     view.set({ queue: [] });
     const settledBubbles = bubbles(view.container).filter((bubble) => bubble.dataset.messageText);
@@ -255,7 +255,7 @@ describe("chat transcript entry lifecycle", () => {
     });
     for (const [stage, message] of [
       ["live terminal", rememberLiveTerminalRun(terminal, runId)],
-      ["canonical history", { ...terminal, __o: { id: "answer", runId, seq: 4 } }],
+      ["canonical history", { ...terminal, __aurotrone: { id: "answer", runId, seq: 4 } }],
     ] as const) {
       view.props.messages = [...history, message];
       view.update();
@@ -307,8 +307,8 @@ describe("chat transcript entry lifecycle", () => {
         content: commentary,
         timestamp: 2_000,
         phase: "commentary",
-        oStreamFallback: { source: "segment", itemId: "commentary-1", runId },
-        __o: { id: "saved-commentary", runId, seq: 2 },
+        aurotroneStreamFallback: { source: "segment", itemId: "commentary-1", runId },
+        __aurotrone: { id: "saved-commentary", runId, seq: 2 },
       },
     ];
     view.set({ streamSegments: [] });

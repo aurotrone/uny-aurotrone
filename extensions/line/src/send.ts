@@ -1,22 +1,22 @@
 import { randomUUID } from "node:crypto";
 import { HTTPFetchError, messagingApi } from "@line/bot-sdk";
 import lineBotSdkPackage from "@line/bot-sdk/package.json" with { type: "json" };
-import { recordChannelActivity } from "o/plugin-sdk/channel-activity-runtime";
-import { createChannelPartialDeliveryError } from "o/plugin-sdk/channel-inbound";
-import { createMessageReceiptFromOutboundResults } from "o/plugin-sdk/channel-outbound";
-import { createStaleWhileRevalidateCache } from "o/plugin-sdk/collection-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { captureEffectAuthority } from "o/plugin-sdk/fetch-runtime";
-import { redactToolPayloadText } from "o/plugin-sdk/logging-core";
-import type { OutboundMediaLoadOptions } from "o/plugin-sdk/outbound-media";
-import { requireRuntimeConfig } from "o/plugin-sdk/plugin-config-runtime";
+import { recordChannelActivity } from "aurotrone/plugin-sdk/channel-activity-runtime";
+import { createChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
+import { createMessageReceiptFromOutboundResults } from "aurotrone/plugin-sdk/channel-outbound";
+import { createStaleWhileRevalidateCache } from "aurotrone/plugin-sdk/collection-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { captureEffectAuthority } from "aurotrone/plugin-sdk/fetch-runtime";
+import { redactToolPayloadText } from "aurotrone/plugin-sdk/logging-core";
+import type { OutboundMediaLoadOptions } from "aurotrone/plugin-sdk/outbound-media";
+import { requireRuntimeConfig } from "aurotrone/plugin-sdk/plugin-config-runtime";
 import {
   readProviderJsonResponse,
   readResponseTextLimited,
-} from "o/plugin-sdk/provider-http";
-import { logVerbose } from "o/plugin-sdk/runtime-env";
-import { fetchWithRuntimeDispatcherOrMockedGlobal } from "o/plugin-sdk/runtime-fetch";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/provider-http";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+import { fetchWithRuntimeDispatcherOrMockedGlobal } from "aurotrone/plugin-sdk/runtime-fetch";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { resolveLineAccount } from "./accounts.js";
 import { normalizeLineMessage } from "./actions.js";
 import { resolveLineChannelAccessToken } from "./channel-access-token.js";
@@ -51,7 +51,7 @@ const groupNameCache = createStaleWhileRevalidateCache<string | undefined>({
 const LINE_PROVIDER_RESPONSE_MAX_BYTES = 16 * 1024;
 
 interface LineSendOpts {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   mediaAccess?: OutboundMediaLoadOptions["mediaAccess"];
   channelAccessToken?: string;
   accountId?: string;

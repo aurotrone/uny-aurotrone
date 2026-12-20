@@ -29,10 +29,10 @@ import {
 } from "./ci-workflow.test-support.js";
 
 const MATURITY_SCORECARD_WORKFLOW_REF =
-  "o/o/.github/workflows/maturity-scorecard.yml@refs/heads/main";
+  "aurotrone/aurotrone/.github/workflows/maturity-scorecard.yml@refs/heads/main";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const evidenceCompilerTempDir = useAutoCleanupTempDirTracker(afterAll).make(
-  "o-workflow-evidence-compiler-",
+  "aurotrone-workflow-evidence-compiler-",
 );
 const TYPESCRIPT_NODE_MODULES = path.dirname(
   path.dirname(fileURLToPath(import.meta.resolve("typescript/package.json"))),
@@ -88,7 +88,7 @@ function legacyEvidence(
   evidenceMode = "full",
 ) {
   return {
-    kind: "o.qa.evidence-summary",
+    kind: "aurotrone.qa.evidence-summary",
     schemaVersion: 2,
     generatedAt: "2026-08-05T00:00:00.000Z",
     evidenceMode,
@@ -179,7 +179,7 @@ function runMantisEvidenceReader(
   evidence: unknown,
   accessors = true,
 ) {
-  const root = tempDirs.make("o-mantis-reader-");
+  const root = tempDirs.make("aurotrone-mantis-reader-");
   const laneRoot = path.join(root, "lanes/baseline");
   const outputDir = path.join(root, "evidence/baseline");
   const moduleRoot = kind === "status-reactions" ? root : laneRoot;
@@ -237,7 +237,7 @@ function runMaturityInvocationScenario(options: {
     CALLER_WORKFLOW_REF: options.callerWorkflowRef,
     JOB_WORKFLOW_FILE_PATH: MATURITY_SCORECARD_WORKFLOW,
     JOB_WORKFLOW_REF: options.jobWorkflowRef ?? MATURITY_SCORECARD_WORKFLOW_REF,
-    JOB_WORKFLOW_REPOSITORY: "o/o",
+    JOB_WORKFLOW_REPOSITORY: "aurotrone/aurotrone",
     PUBLISH_PULL_REQUEST: String(options.publishPullRequest),
   });
   return {
@@ -251,7 +251,7 @@ function runMaturityArtifactCopyScenario(
 ) {
   const workflow = readMaturityScorecardWorkflow();
   const copyStep = step(workflow.jobs.publish_generated_pr, "Validate and copy generated PR files");
-  const root = tempDirs.make("o-maturity-copy-");
+  const root = tempDirs.make("aurotrone-maturity-copy-");
   const staging = path.join(root, "staging");
   for (const generatedPath of MATURITY_GENERATED_PR_PATHS) {
     const staged = path.join(staging, generatedPath);
@@ -296,7 +296,7 @@ function readQaProfileEvidenceWorkflow() {
 type QaProfileTimeoutFixtureMode = "natural-124" | "self-kill" | "term" | "kill";
 
 function runQaProfileTimeoutFixture(mode: QaProfileTimeoutFixtureMode) {
-  const root = tempDirs.make("o-qa-profile-timeout-");
+  const root = tempDirs.make("aurotrone-qa-profile-timeout-");
   const selectedRoot = path.join(root, "selected");
   mkdirSync(selectedRoot);
   const binDir = path.join(root, "bin");
@@ -419,7 +419,7 @@ function commitProtocolFixture(repo: string, message: string): string {
 }
 
 function createQaProtocolTopology() {
-  const root = tempDirs.make("o-qa-protocol-topology-");
+  const root = tempDirs.make("aurotrone-qa-protocol-topology-");
   const origin = path.join(root, "origin");
   const checkout = path.join(root, "checkout");
 
@@ -670,7 +670,7 @@ describe("ci workflow guards", () => {
         "getCollaboratorPermissionLevel",
         'new Set(["admin", "maintain", "write"])',
         "callerWorkflowRef !== calledWorkflowRef",
-        'job.workflow_repository === "o/o"',
+        'job.workflow_repository === "aurotrone/aurotrone"',
         "job.workflow_ref === calledWorkflowRef",
       ]);
     }
@@ -681,7 +681,7 @@ describe("ci workflow guards", () => {
       `github.workflow_ref == '${MATURITY_SCORECARD_WORKFLOW_REF}' &&`,
       `needs.validate_selected_ref.outputs.workflow_file_path == '${MATURITY_SCORECARD_WORKFLOW}' &&`,
       `needs.validate_selected_ref.outputs.workflow_ref == '${MATURITY_SCORECARD_WORKFLOW_REF}' &&`,
-      "needs.validate_selected_ref.outputs.workflow_repository == 'o/o' }}",
+      "needs.validate_selected_ref.outputs.workflow_repository == 'aurotrone/aurotrone' }}",
     ].join(" ");
     for (const [job, name] of [
       [maturity.jobs.publisher_preflight, "Create generated PR tokens"],
@@ -758,7 +758,7 @@ describe("ci workflow guards", () => {
       const consumerStep = step(maturityWorkflow.jobs.publish, "Validate QA evidence manifest");
       const producerScript = expectDefined(producerStep?.run, "QA evidence producer script");
       const consumerScript = expectDefined(consumerStep?.run, "QA evidence consumer script");
-      const root = tempDirs.make("o-qa-profile-artifact-");
+      const root = tempDirs.make("aurotrone-qa-profile-artifact-");
       const selectedRoot = path.join(root, "selected");
       writeWorkflowEvidenceApi(selectedRoot, false);
       writeFixture(
@@ -940,7 +940,7 @@ describe("ci workflow guards", () => {
     "authorizes maturity publication only for canonical direct dispatches",
     () => {
       const otherWorkflow =
-        "o/o/.github/workflows/o-release-checks.yml@refs/heads/main";
+        "aurotrone/aurotrone/.github/workflows/aurotrone-release-checks.yml@refs/heads/main";
       for (const [callerWorkflowRef, jobWorkflowRef, publishPullRequest, allowed] of [
         [MATURITY_SCORECARD_WORKFLOW_REF, undefined, true, true],
         [otherWorkflow, undefined, false, true],

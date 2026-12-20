@@ -7,7 +7,7 @@ type PluginSharedStateResourceHost = {
 type ResolveHost = () => PluginSharedStateResourceHost | undefined;
 
 const admission = resolveGlobalSingleton<{ resolveHost?: ResolveHost }>(
-  Symbol.for("o.pluginSharedStateAdmission"),
+  Symbol.for("aurotrone.pluginSharedStateAdmission"),
   () => ({}),
 );
 

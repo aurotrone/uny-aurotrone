@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { resolveAllAgentSessionStoreCandidateTargetsSync } from "../config/sessions/targets.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolvePathViaExistingAncestorSync } from "../infra/boundary-path.js";
 import { requireDirectorySync, syncDirectory } from "../infra/directory-durability.js";
 import { sameFileMutationFingerprint } from "../infra/file-descriptor.js";
@@ -13,7 +13,7 @@ import { resolveTargetSqlitePath } from "../infra/session-sqlite-migration-reade
 import { resolveSqliteDatabaseFilePaths, SQLITE_SIDECAR_SUFFIXES } from "../infra/sqlite-files.js";
 import { isUpdateRecoveryPending } from "../infra/update-run-recovery-schema.js";
 import { inspectUpdateRecoveries } from "../infra/update-run-recovery.js";
-import { withSynchronousArtifactPreservingStateSnapshot } from "../state/o-state-db-readonly.js";
+import { withSynchronousArtifactPreservingStateSnapshot } from "../state/aurotrone-state-db-readonly.js";
 import {
   summarizeRecoveryCleanup,
   type collectUpdateCleanupInventoryAsync,
@@ -65,9 +65,9 @@ function absolutePaths(value: unknown, env: NodeJS.ProcessEnv): string[] {
   return Object.values(value).flatMap((entry) => absolutePaths(entry, env));
 }
 
-function activePaths(cfg: OConfig, env: NodeJS.ProcessEnv, inventory: Inventory): string[] {
+function activePaths(cfg: AurotroneConfig, env: NodeJS.ProcessEnv, inventory: Inventory): string[] {
   const paths = [
-    path.join(inventory.report.stateDir, "state", "o.sqlite"),
+    path.join(inventory.report.stateDir, "state", "aurotrone.sqlite"),
     ...absolutePaths(cfg, env),
     ...resolveAllAgentSessionStoreCandidateTargetsSync(cfg, { env }).flatMap((target) => [
       target.storePath,
@@ -134,7 +134,7 @@ function inspectSelection(
 export function selectUnmanifestedRecovery(params: {
   inventory: Inventory;
   paths?: readonly string[];
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
 }): UnmanifestedSelection {
   const selected: UnmanifestedSelection = new Map();

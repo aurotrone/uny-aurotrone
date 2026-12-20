@@ -2,13 +2,13 @@ import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { scanDoctorSessionEntriesStrict } from "../config/sessions/session-accessor.js";
 import { resolvePersistedSessionStoreOwner } from "../config/sessions/session-store-owner.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { find as findWorkerPlacement } from "../gateway/worker-environments/placement-row-codec.js";
 import { isIncognitoSessionKey, parseAgentSessionKey } from "../routing/session-key.js";
-import { withExistingOStateDatabaseReadOnly } from "../state/o-state-db-readonly.js";
+import { withExistingAurotroneStateDatabaseReadOnly } from "../state/aurotrone-state-db-readonly.js";
 
 export function hasLocalDoctorSession(
-  params: { cfg: OConfig; agentId: string; env?: NodeJS.ProcessEnv },
+  params: { cfg: AurotroneConfig; agentId: string; env?: NodeJS.ProcessEnv },
   matches: (row: { sessionKey: string; entry: SessionEntry }) => boolean,
 ): boolean {
   const { agentId, env } = params;
@@ -63,7 +63,7 @@ export function hasLocalDoctorSession(
     });
     return matched;
   };
-  const found = withExistingOStateDatabaseReadOnly(
+  const found = withExistingAurotroneStateDatabaseReadOnly(
     ({ db }) =>
       scan((sessionId) => {
         const placement = findWorkerPlacement(db, sessionId);

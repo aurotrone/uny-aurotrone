@@ -1,6 +1,6 @@
 import { validateUrbitBaseUrl } from "./base-url.js";
 import { UrbitUrlError } from "./errors.js";
-export { ssrfPolicyFromDangerouslyAllowPrivateNetwork } from "o/plugin-sdk/ssrf-runtime";
+export { ssrfPolicyFromDangerouslyAllowPrivateNetwork } from "aurotrone/plugin-sdk/ssrf-runtime";
 
 export function normalizeUrbitCookie(cookie: string): string {
   return cookie.split(";")[0] ?? cookie;

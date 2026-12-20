@@ -1,10 +1,10 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { BindingTargetKind } from "../../infra/outbound/session-binding.types.js";
 import { isPluginOwnedBindingMetadata } from "../../plugins/conversation-binding-metadata.js";
 import { isAcpSessionKey } from "../../routing/session-key.js";
 
 export async function resolveThreadBindingTargetKind(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   targetSessionKey: string;
   targetKind: BindingTargetKind;
   agentId?: string;

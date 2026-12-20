@@ -1,7 +1,7 @@
 import { resolveSafeNodeCompileCacheDirectory } from "../../node-compile-cache.mjs";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 
-const COMPILE_CACHE_BASE_KEY = Symbol.for("o.nodeCompileCacheBase");
+const COMPILE_CACHE_BASE_KEY = Symbol.for("aurotrone.nodeCompileCacheBase");
 
 export function resolveNodeCompileCacheEnv(env = process.env): NodeJS.ProcessEnv {
   if (env.NODE_DISABLE_COMPILE_CACHE !== undefined) {

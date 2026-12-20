@@ -1,7 +1,7 @@
 import Foundation
-import OKit
+import AurotroneKit
 
-public struct OWatchMessageOwner: Equatable, Sendable {
+public struct AurotroneWatchMessageOwner: Equatable, Sendable {
     public let gatewayStableID: String
     public let routeGeneration: String?
 
@@ -10,7 +10,7 @@ public struct OWatchMessageOwner: Equatable, Sendable {
         self.routeGeneration = routeGeneration
     }
 
-    public init(context: OWatchChatDeliveryContext) {
+    public init(context: AurotroneWatchChatDeliveryContext) {
         self.init(gatewayStableID: context.gatewayStableID, routeGeneration: context.routeGeneration)
     }
 
@@ -20,12 +20,12 @@ public struct OWatchMessageOwner: Equatable, Sendable {
     }
 }
 
-public struct OWatchMessageRoute: Equatable, Sendable {
-    public let owner: OWatchMessageOwner
-    public let routingIdentity: OChatSessionRoutingIdentity
+public struct AurotroneWatchMessageRoute: Equatable, Sendable {
+    public let owner: AurotroneWatchMessageOwner
+    public let routingIdentity: AurotroneChatSessionRoutingIdentity
 }
 
-public enum OWatchMessagePhase: String, Codable, Sendable {
+public enum AurotroneWatchMessagePhase: String, Codable, Sendable {
     case queued
     case sending
     case accepted
@@ -35,16 +35,16 @@ public enum OWatchMessagePhase: String, Codable, Sendable {
     case tombstone
 }
 
-public enum OWatchMessageReceiptDestination: String, Codable, Sendable {
+public enum AurotroneWatchMessageReceiptDestination: String, Codable, Sendable {
     case watch
     case phone
 }
 
-public struct OWatchMessageEntry: Identifiable, Equatable, Sendable {
+public struct AurotroneWatchMessageEntry: Identifiable, Equatable, Sendable {
     let kind: String?
 
     static func legacyRecoveryKind(_ gatewayID: String?) -> String {
-        "legacyRecovery:" + (gatewayID.map(OClientDatabases.gatewayIdentityHash) ?? "")
+        "legacyRecovery:" + (gatewayID.map(AurotroneClientDatabases.gatewayIdentityHash) ?? "")
     }
 
     public func needsRecovery(beforeForgetting gatewayID: String) -> Bool {
@@ -57,16 +57,16 @@ public struct OWatchMessageEntry: Identifiable, Equatable, Sendable {
         Data(self.commandId.utf8)
     }
 
-    public let owner: OWatchMessageOwner?
-    public let command: OWatchChatDeliveryCommand?
+    public let owner: AurotroneWatchMessageOwner?
+    public let command: AurotroneWatchChatDeliveryCommand?
     public let displayText: String?
-    public let phase: OWatchMessagePhase
-    public let destination: OWatchMessageReceiptDestination
+    public let phase: AurotroneWatchMessagePhase
+    public let destination: AurotroneWatchMessageReceiptDestination
     public let admittedAtMs: Int64
     public let expiresAtMs: Int64?
     public let attemptVersion: Int64
     public let acceptedRunID: String?
-    public let receipt: OWatchChatDeliveryReceipt?
+    public let receipt: AurotroneWatchChatDeliveryReceipt?
 
     public static func == (lhs: Self, rhs: Self) -> Bool {
         lhs.id == rhs.id && lhs.kind == rhs.kind &&
@@ -83,7 +83,7 @@ public struct OWatchMessageEntry: Identifiable, Equatable, Sendable {
     }
 }
 
-public enum OWatchMessageMutation: Equatable, Sendable {
+public enum AurotroneWatchMessageMutation: Equatable, Sendable {
     case applied
     case missing
     case superseded
@@ -91,7 +91,7 @@ public enum OWatchMessageMutation: Equatable, Sendable {
 
 /// A decoded legacy snapshot, not a second runtime queue. Missing ownership
 /// never becomes permission to send an imported message.
-public struct OWatchMessageLegacyImport: Sendable {
+public struct AurotroneWatchMessageLegacyImport: Sendable {
     public struct Message: Sendable {
         public let id: String
         public let gatewayStableID: String?

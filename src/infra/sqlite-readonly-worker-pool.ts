@@ -2,7 +2,7 @@ import { isWorkerIdleForPressure } from "@aurotrone/worker-runtime";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import type { SpawnBrokerHost } from "../process/spawn-broker/host.js";
 import { runInDetachedAsyncContext } from "../shared/detached-async-context.js";
-import { createStateWorkerMemoryPressureSubscription } from "../state/o-state-worker-memory-pressure.js";
+import { createStateWorkerMemoryPressureSubscription } from "../state/aurotrone-state-worker-memory-pressure.js";
 import { racePromiseWithAbortSignal } from "./abort-signal.js";
 import { getSqliteRuntimeCapabilities } from "./bun-sqlite-library.js";
 import { throwSettledAggregate } from "./error-graph-internal.js";

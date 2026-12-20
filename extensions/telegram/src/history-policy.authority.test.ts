@@ -1,9 +1,9 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readTelegramHistory } from "./history-policy.js";
 import type { TelegramCachedMessageNode } from "./message-cache-codec.js";
@@ -40,7 +40,7 @@ describe("Telegram history read authority", () => {
     ),
   )("settles $authority authority with empty=$empty", async ({ authority, empty }) => {
     clearTelegramRuntimeForTest();
-    const cfg: OConfig = { channels: { telegram: { groupPolicy: "open" } } };
+    const cfg: AurotroneConfig = { channels: { telegram: { groupPolicy: "open" } } };
     setRuntimeConfigSnapshot(cfg);
     const cache = createTelegramMessageCache();
     const entered = createDeferred<void>();

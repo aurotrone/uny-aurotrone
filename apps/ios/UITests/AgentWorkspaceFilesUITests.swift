@@ -14,11 +14,11 @@ final class AgentWorkspaceFilesUITests: XCTestCase {
         let app = XCUIApplication()
         defer { app.terminate() }
         let arguments = [
-            "--o-initial-destination", "chat", "--o-ui-test-readiness",
+            "--aurotrone-initial-destination", "chat", "--aurotrone-ui-test-readiness",
             "-sidebar.pinnedPages", "files",
-            "--o-appearance", "light", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+            "--aurotrone-appearance", "light", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
         ]
-        app.launchArguments = arguments + ["--o-reset-onboarding"]
+        app.launchArguments = arguments + ["--aurotrone-reset-onboarding"]
         app.launch()
         submitGatewaySetupLink(in: app) { $0.typeText(setupCode) }
         XCTAssertTrue(app.buttons["RootTabs.Sidebar.Show"].wait(for: \.isHittable, toEqual: true, timeout: 60))

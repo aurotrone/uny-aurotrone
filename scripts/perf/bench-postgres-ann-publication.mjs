@@ -253,7 +253,7 @@ const statementObserver = (event) => {
     active.errors++;
   }
 };
-channel("o.database.statement").subscribe(statementObserver);
+channel("aurotrone.database.statement").subscribe(statementObserver);
 async function measure(arm, name, run) {
   const sample = {
     name,
@@ -800,5 +800,5 @@ try {
   save();
   throw error;
 } finally {
-  channel("o.database.statement").unsubscribe(statementObserver);
+  channel("aurotrone.database.statement").unsubscribe(statementObserver);
 }

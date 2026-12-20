@@ -9,9 +9,9 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 it.each(["package", "symlinked wrapper"] as const)(
   "finds healthy assets through the canonical root of a %s launcher",
   async (launcher) => {
-    const fixture = tempDirs.make("o-control-ui-package-root-");
+    const fixture = tempDirs.make("aurotrone-control-ui-package-root-");
     const root = path.join(fixture, "lib", "node_modules", "aurotrone");
-    const entrypoint = path.join(root, "bin", "o.mjs");
+    const entrypoint = path.join(root, "bin", "aurotrone.mjs");
     const indexPath = path.join(root, "dist", "control-ui", "index.html");
     fs.mkdirSync(path.dirname(indexPath), { recursive: true });
     fs.mkdirSync(path.dirname(entrypoint), { recursive: true });

@@ -18,7 +18,7 @@ const SESSION_READ_METHODS: ReadonlySet<string> = new Set([
   "mentions.dismiss",
   "mentions.list",
   "models.list",
-  "oId.status",
+  "aurotroneId.status",
   "plugins.controlUi.list",
   "plugins.controlUi.report",
   "progressCard.get",

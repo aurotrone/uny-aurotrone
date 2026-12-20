@@ -1,9 +1,9 @@
-import { buildApprovalResolutionRef } from "o/plugin-sdk/approval-reference-runtime";
-import type { MessagePresentationAction } from "o/plugin-sdk/interactive-runtime";
+import { buildApprovalResolutionRef } from "aurotrone/plugin-sdk/approval-reference-runtime";
+import type { MessagePresentationAction } from "aurotrone/plugin-sdk/interactive-runtime";
 import { SLACK_BUTTON_VALUE_MAX } from "./presentation.js";
 
 const SLACK_APPROVAL_VALUE_PREFIX = "aurotrone:approval:v1:";
-export const SLACK_APPROVAL_HEADER_BLOCK_ID = "o_approval_header";
+export const SLACK_APPROVAL_HEADER_BLOCK_ID = "aurotrone_approval_header";
 
 export type SlackApprovalAction = Extract<MessagePresentationAction, { type: "approval" }>;
 

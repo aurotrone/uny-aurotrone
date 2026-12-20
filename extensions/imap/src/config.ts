@@ -1,6 +1,6 @@
-import type { IdentifierAuthentication } from "o/plugin-sdk/channel-ingress-runtime";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
-import { asOptionalRecord, filterStringEntries } from "o/plugin-sdk/string-coerce-runtime";
+import type { IdentifierAuthentication } from "aurotrone/plugin-sdk/channel-ingress-runtime";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import { asOptionalRecord, filterStringEntries } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 const SENDER_STRENGTHS = [
   "mutable",
@@ -8,7 +8,7 @@ const SENDER_STRENGTHS = [
   "asserted",
   "verified",
 ] as const satisfies readonly IdentifierAuthentication[];
-type HookDispatch = OPluginApi["runtime"]["hooks"]["dispatchHookAgentTurn"];
+type HookDispatch = AurotronePluginApi["runtime"]["hooks"]["dispatchHookAgentTurn"];
 
 export type ImapAccountConfig = {
   host: string;

@@ -19,7 +19,7 @@ execFileSync(
   ],
   { cwd: checkout, stdio: "inherit" },
 );
-const filename = path.join(root, "agents/main/agent/o-agent.sqlite");
+const filename = path.join(root, "agents/main/agent/aurotrone-agent.sqlite");
 const database = new DatabaseSync(filename);
 let sessions;
 try {

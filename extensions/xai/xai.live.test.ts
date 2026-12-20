@@ -1,25 +1,25 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { OPluginToolFactory } from "o/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { AurotronePluginToolFactory } from "aurotrone/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
 import {
   createCapturedPluginRegistration,
   registerProviderPlugin,
   requireRegisteredProvider,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
-  expectOLiveTranscriptMarker,
+  expectAurotroneLiveTranscriptMarker,
   runRealtimeSttLiveTest,
-} from "o/plugin-sdk/provider-test-contracts";
+} from "aurotrone/plugin-sdk/provider-test-contracts";
 import {
   REALTIME_VOICE_AUDIO_FORMAT_PCM16_24KHZ,
   type RealtimeVoiceBridge,
   type RealtimeVoiceBridgeEvent,
   type RealtimeVoiceTool,
-} from "o/plugin-sdk/realtime-voice";
-import { isBillingErrorMessage } from "o/plugin-sdk/test-live";
+} from "aurotrone/plugin-sdk/realtime-voice";
+import { isBillingErrorMessage } from "aurotrone/plugin-sdk/test-live";
 import { describe, expect, it } from "vitest";
 import { createReferencePng as createSyntheticPng } from "../test-support/generation-live-test-helpers.js";
 import { createModelProviderConfig } from "../test-support/model-provider-config.test-support.js";
@@ -34,7 +34,7 @@ const liveEnabled = XAI_API_KEY.trim().length > 0 && process.env.AUROTRONE_LIVE_
 const describeLive = liveEnabled ? describe : describe.skip;
 const EMPTY_AUTH_STORE = { version: 1, profiles: {} } as const;
 
-function createLiveConfig(): OConfig {
+function createLiveConfig(): AurotroneConfig {
   return createModelProviderConfig({
     xai: {
       apiKey: XAI_API_KEY,
@@ -61,7 +61,7 @@ function createVideoReferencePng(): Buffer {
 function createLiveProbeTool(): RealtimeVoiceTool {
   return {
     type: "function",
-    name: "o_live_probe",
+    name: "aurotrone_live_probe",
     description: "Return the live validation marker.",
     parameters: {
       type: "object",
@@ -92,8 +92,8 @@ function registerXaiRealtimeVoiceProvider() {
   return requireRegisteredProvider(captured.realtimeVoiceProviders, "xai");
 }
 
-function registerXaiToolFactories(): Map<string, OPluginToolFactory> {
-  const factories = new Map<string, OPluginToolFactory>();
+function registerXaiToolFactories(): Map<string, AurotronePluginToolFactory> {
+  const factories = new Map<string, AurotronePluginToolFactory>();
   plugin.register(
     createTestPluginApi({
       registerTool(tool, options) {
@@ -150,11 +150,11 @@ describeLive("xai plugin live", () => {
       }
       const baseConfig = xaiPluginConfig({
         webSearch: { apiKey: XAI_API_KEY },
-      }) as OConfig;
+      }) as AurotroneConfig;
       const explicitConfig = xaiPluginConfig({
         webSearch: { apiKey: XAI_API_KEY },
         codeExecution: { enabled: true, maxTurns: 1, timeoutSeconds: 90 },
-      }) as OConfig;
+      }) as AurotroneConfig;
 
       expect(
         codeExecutionFactory({
@@ -338,7 +338,7 @@ describeLive("xai plugin live", () => {
 
       const normalized = transcript?.text.toLowerCase() ?? "";
       expect(transcript?.model).toBeUndefined();
-      expectOLiveTranscriptMarker(normalized);
+      expectAurotroneLiveTranscriptMarker(normalized);
       expect(normalized).toContain("speech");
       expect(normalized).toContain("text");
       expect(normalized).toContain("integration");
@@ -430,7 +430,7 @@ describeLive("xai plugin live", () => {
       });
 
       const normalized = transcripts.join(" ").toLowerCase();
-      expectOLiveTranscriptMarker(normalized);
+      expectAurotroneLiveTranscriptMarker(normalized);
       expect(normalized).toContain("transcription");
       expect(partials.length + transcripts.length).toBeGreaterThan(0);
     });
@@ -483,7 +483,7 @@ describeLive("xai plugin live", () => {
       },
       audioFormat: REALTIME_VOICE_AUDIO_FORMAT_PCM16_24KHZ,
       instructions:
-        "Reply briefly to spoken input. When a text message asks to call the live probe, call o_live_probe. After a tool result, say its marker exactly.",
+        "Reply briefly to spoken input. When a text message asks to call the live probe, call aurotrone_live_probe. After a tool result, say its marker exactly.",
       tools: [createLiveProbeTool()],
       onAudio: (audio) => {
         outputAudioBytes += audio.byteLength;
@@ -630,9 +630,9 @@ describeLive("xai plugin live", () => {
         finalUserTranscripts.slice(userTranscriptsBeforeBargeIn).join(" ").toLowerCase(),
       ).toMatch(/stop|interrupt/);
 
-      bridge.sendUserMessage?.("Call o_live_probe now with token bluebird.");
+      bridge.sendUserMessage?.("Call aurotrone_live_probe now with token bluebird.");
       await waitForXaiLive("realtime tool call", () => toolCalls.length > 0);
-      expect(toolCalls[0]?.name).toBe("o_live_probe");
+      expect(toolCalls[0]?.name).toBe("aurotrone_live_probe");
       await bridge.submitToolResult(toolCalls[0]?.callId ?? "", { marker });
       await waitForXaiLive("tool-result audio", () =>
         finalAssistantTranscripts.some((text) => text.includes(marker)),
@@ -679,7 +679,7 @@ describeLive("xai plugin live", () => {
       },
       audioFormat: REALTIME_VOICE_AUDIO_FORMAT_PCM16_24KHZ,
       instructions:
-        "When asked, call o_live_probe with the exact token. After the tool result, say its marker exactly.",
+        "When asked, call aurotrone_live_probe with the exact token. After the tool result, say its marker exactly.",
       tools: [createLiveProbeTool()],
       onAudio: () => {},
       onClearAudio: () => {},
@@ -695,12 +695,12 @@ describeLive("xai plugin live", () => {
 
     try {
       await bridge.connect();
-      bridge.sendUserMessage?.("Call o_live_probe now with token bluebird.");
+      bridge.sendUserMessage?.("Call aurotrone_live_probe now with token bluebird.");
       await waitForXaiLive("valid object tool arguments", () => toolCalls.length > 0);
       expect(toolCalls[0]).toEqual({
         callId: expect.any(String),
         itemId: expect.any(String),
-        name: "o_live_probe",
+        name: "aurotrone_live_probe",
         args: { token: "bluebird" },
       });
 

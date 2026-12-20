@@ -9,7 +9,7 @@ import {
 
 const DIRECT_IMAGE_BYTES = Buffer.from("docker-direct-image");
 const CODEX_IMAGE_BYTES = Buffer.from("docker-codex-image");
-const DIRECT_TOKEN = "sk-o-image-auth-e2e";
+const DIRECT_TOKEN = "sk-aurotrone-image-auth-e2e";
 const CODEX_TOKEN = "docker-codex-oauth-token";
 
 export type RequestRecord = {

@@ -1,6 +1,6 @@
 import path from "node:path";
-import { initializeGlobalHookRunner, registerInternalHook } from "o/plugin-sdk/hook-runtime";
-import { createMockPluginRegistry } from "o/plugin-sdk/plugin-test-runtime";
+import { initializeGlobalHookRunner, registerInternalHook } from "aurotrone/plugin-sdk/hook-runtime";
+import { createMockPluginRegistry } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { describe, expect, it, vi } from "vitest";
 import { readAttemptTerminal } from "./attempt-terminal.test-helper.js";
 import { resolveCodexAppServerHomeDir } from "./auth-start-options.js";
@@ -472,7 +472,7 @@ it.each([
       expect(tool).toMatchObject({
         isError: false,
         content: [{ type: "text", text: expect.stringContaining("still running") }],
-        __o: { toolOutput: { outcome: "unknown" } },
+        __aurotrone: { toolOutput: { outcome: "unknown" } },
       });
       expect(JSON.stringify(tool)).toContain("52627");
       const unsubscribe = { method: "thread/unsubscribe", params: { threadId: "thread-1" } };

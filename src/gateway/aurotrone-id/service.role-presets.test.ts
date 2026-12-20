@@ -8,10 +8,10 @@ import {
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import type { GatewayOperatorRolesConfig } from "../../config/types.gateway.js";
-import type { OConfig } from "../../config/types.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db.js";
+import type { AurotroneConfig } from "../../config/types.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
 import { MEMBER_ROLE_PRESETS as presets } from "./member-role-presets.test-support.js";
-import { createOIdService } from "./service.js";
+import { createAurotroneIdService } from "./service.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const cleanup: Array<() => void | Promise<void>> = [];
@@ -19,13 +19,13 @@ afterEach(async () => {
   for (const stop of cleanup.splice(0).toReversed()) {
     await stop();
   }
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   resetConfigRuntimeState();
   vi.unstubAllEnvs();
 });
 
-async function fixture(initial: OConfig) {
-  const stateDir = tempDirs.make("o-id-role-presets-");
+async function fixture(initial: AurotroneConfig) {
+  const stateDir = tempDirs.make("aurotrone-id-role-presets-");
   const configPath = path.join(stateDir, "aurotrone.json");
   vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
   vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
@@ -33,8 +33,8 @@ async function fixture(initial: OConfig) {
   await fs.writeFile(configPath, JSON.stringify(config));
   setRuntimeConfigSnapshot(config, config);
   const log = { info: vi.fn(), warn: vi.fn() };
-  const service = createOIdService({
-    getConfig: () => config.gateway?.oId,
+  const service = createAurotroneIdService({
+    getConfig: () => config.gateway?.aurotroneId,
     getStateDir: () => stateDir,
     getGatewayServer: () => undefined,
     log,
@@ -44,12 +44,12 @@ async function fixture(initial: OConfig) {
     service,
     log,
     configPath,
-    read: async (): Promise<OConfig> => JSON.parse(await fs.readFile(configPath, "utf8")),
-    setRuntime(next: OConfig) {
+    read: async (): Promise<AurotroneConfig> => JSON.parse(await fs.readFile(configPath, "utf8")),
+    setRuntime(next: AurotroneConfig) {
       config = next;
       setRuntimeConfigSnapshot(config, config);
     },
-    async save(next: OConfig) {
+    async save(next: AurotroneConfig) {
       await fs.writeFile(configPath, JSON.stringify(next));
       this.setRuntime(next);
     },
@@ -58,11 +58,11 @@ async function fixture(initial: OConfig) {
 
 describe("Aurotrone ID member role preset activation", () => {
   it.each([true, false])("seeds missing presets (enabled at startup: %s)", async (enabled) => {
-    const f = await fixture({ gateway: { oId: { enabled } } });
+    const f = await fixture({ gateway: { aurotroneId: { enabled } } });
     if (!enabled) {
       await f.service.reconcileRuntimePolicy();
       expect((await f.read()).gateway?.roles).toBeUndefined();
-      await f.save({ gateway: { oId: { enabled: true } } });
+      await f.save({ gateway: { aurotroneId: { enabled: true } } });
     }
     await f.service.reconcileRuntimePolicy();
     expect((await f.read()).gateway?.roles).toEqual({ definitions: presets });
@@ -79,14 +79,14 @@ describe("Aurotrone ID member role preset activation", () => {
         custom: { sessions: { others: "none" }, agents: "*", scopes: ["operator.admin"] },
       },
     };
-    const f = await fixture({ gateway: { oId: { enabled: true }, roles } });
+    const f = await fixture({ gateway: { aurotroneId: { enabled: true }, roles } });
     await f.service.reconcileRuntimePolicy();
     expect((await f.read()).gateway?.roles).toEqual({
       ...roles,
       definitions: { ...roles.definitions, admin: presets.admin, viewer: presets.viewer },
     });
     const seeded = await f.read();
-    await f.save({ ...seeded, gateway: { ...seeded.gateway, oId: { enabled: false } } });
+    await f.save({ ...seeded, gateway: { ...seeded.gateway, aurotroneId: { enabled: false } } });
     await f.service.reconcileRuntimePolicy();
     await f.save(seeded);
     const before = await fs.readFile(f.configPath, "utf8");
@@ -95,11 +95,11 @@ describe("Aurotrone ID member role preset activation", () => {
   });
 
   it("does not restore deleted presets on ordinary reloads, but seeds on reactivation", async () => {
-    const f = await fixture({ gateway: { oId: { enabled: true } } });
+    const f = await fixture({ gateway: { aurotroneId: { enabled: true } } });
     await f.service.reconcileRuntimePolicy();
-    const edited: OConfig = {
+    const edited: AurotroneConfig = {
       gateway: {
-        oId: { enabled: true },
+        aurotroneId: { enabled: true },
         roles: { definitions: { operator: { ...presets.viewer } } },
       },
     };
@@ -107,7 +107,7 @@ describe("Aurotrone ID member role preset activation", () => {
     await f.service.reconcileRuntimePolicy();
     await f.service.reconcileRuntimePolicy();
     expect((await f.read()).gateway?.roles).toEqual(edited.gateway?.roles);
-    await f.save({ gateway: { ...edited.gateway, oId: { enabled: false } } });
+    await f.save({ gateway: { ...edited.gateway, aurotroneId: { enabled: false } } });
     await f.service.reconcileRuntimePolicy();
     await f.save(edited);
     await f.service.reconcileRuntimePolicy();
@@ -116,18 +116,18 @@ describe("Aurotrone ID member role preset activation", () => {
   });
 
   it("does not write with Aurotrone ID off or after the service stops", async () => {
-    const f = await fixture({ gateway: { oId: { enabled: false } } });
+    const f = await fixture({ gateway: { aurotroneId: { enabled: false } } });
     const before = await fs.readFile(f.configPath, "utf8");
     await f.service.reconcileRuntimePolicy();
     expect(await fs.readFile(f.configPath, "utf8")).toBe(before);
     await f.service.stop();
-    await f.save({ gateway: { oId: { enabled: true } } });
+    await f.save({ gateway: { aurotroneId: { enabled: true } } });
     await f.service.reconcileRuntimePolicy();
     expect((await f.read()).gateway?.roles).toBeUndefined();
   });
 
   it("shows a failed preset write without refusing owners or retrying ordinary reloads", async () => {
-    const f = await fixture({ gateway: { oId: { enabled: true } } });
+    const f = await fixture({ gateway: { aurotroneId: { enabled: true } } });
     const preflight = vi.fn(async () => {
       throw new Error("preset write refused");
     });
@@ -147,13 +147,13 @@ describe("Aurotrone ID member role preset activation", () => {
     expect(await f.service.isOwnerClient("local_operator", undefined)).toBe(true);
     await f.service.reconcileRuntimePolicy();
     expect(preflight).toHaveBeenCalledOnce();
-    await f.save({ gateway: { oId: { enabled: false } } });
+    await f.save({ gateway: { aurotroneId: { enabled: false } } });
     await f.service.reconcileRuntimePolicy();
     expect(f.service.status()).toEqual({ state: "off" });
   });
 
   it("publishes through managed config IO without awaiting its recursive reconcile", async () => {
-    const f = await fixture({ gateway: { oId: { enabled: true } } });
+    const f = await fixture({ gateway: { aurotroneId: { enabled: true } } });
     let recursive: Promise<void> | undefined;
     const writes = vi.fn(
       (event: Parameters<Parameters<typeof registerConfigWriteListener>[0]>[0]) => {

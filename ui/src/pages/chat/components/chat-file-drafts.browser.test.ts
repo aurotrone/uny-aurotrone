@@ -36,7 +36,7 @@ async function editFile() {
 }
 
 async function openFile(content: FileContent) {
-  const panel = document.createElement("o-chat-detail-panel") as DetailPanel;
+  const panel = document.createElement("aurotrone-chat-detail-panel") as DetailPanel;
   Object.assign(panel, { filePresentation: "desktop" });
   panel.content = content;
   panel.className = "chat-sidebar";
@@ -51,7 +51,7 @@ async function openFile(content: FileContent) {
 
 describe("file draft document reload protection", () => {
   it("recovers closed file edits locally while the stale route is inert", async () => {
-    document.body.append(document.createElement("o-toast-host"));
+    document.body.append(document.createElement("aurotrone-toast-host"));
     const file: FileContent = {
       kind: "file",
       name: "notes 雪.md",
@@ -66,7 +66,7 @@ describe("file draft document reload protection", () => {
     const draft = "Unsaved café 雪 🦞\nKeep these bytes.\n";
     await textbox(file.name).fill(draft);
     panel.parentElement!.remove();
-    const route = document.createElement("o-router-outlet");
+    const route = document.createElement("aurotrone-router-outlet");
     route.inert = true;
     document.body.append(route);
 
@@ -85,7 +85,7 @@ describe("file draft document reload protection", () => {
     ).not.toBeNull();
     await button("Review file drafts").click();
     await expect.element(textbox(file.path)).toHaveValue(draft);
-    expect(document.querySelector("o-modal-dialog")?.closest("[inert]")).toBeNull();
+    expect(document.querySelector("aurotrone-modal-dialog")?.closest("[inert]")).toBeNull();
     await button("Keep drafts").click();
     expect(canReloadControlUiDocument(true)).toBe(false);
     await button("Review file drafts").click();
@@ -125,7 +125,7 @@ describe("file draft document reload protection", () => {
   });
 
   it("distinguishes same-path drafts by session and pane without discarding newer edits", async () => {
-    document.body.append(document.createElement("o-toast-host"));
+    document.body.append(document.createElement("aurotrone-toast-host"));
     const createFile = (
       sessionKey: string,
       sessionTitle: string,
@@ -197,7 +197,7 @@ describe("file draft document reload protection", () => {
   ] as const)(
     "blocks $mode reload until the last closed draft is resolved with $settle",
     async ({ mode, settle }) => {
-      document.body.append(document.createElement("o-toast-host"));
+      document.body.append(document.createElement("aurotrone-toast-host"));
       const fetchDocument = vi
         .fn<typeof fetch>()
         .mockResolvedValue(new Response(null, { status: 200 }));

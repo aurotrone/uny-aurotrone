@@ -1,4 +1,4 @@
-import { isVoiceMessageCompatibleAudio } from "o/plugin-sdk/media-runtime";
+import { isVoiceMessageCompatibleAudio } from "aurotrone/plugin-sdk/media-runtime";
 
 export function resolveTelegramVoiceSend(opts: {
   wantsVoice: boolean;

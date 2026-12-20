@@ -10,7 +10,7 @@ import {
   untrack,
   useContext,
 } from "solid-js";
-import type { OCanvasWidgetView } from "../../../components/canvas-widget-view.tsx";
+import type { AurotroneCanvasWidgetView } from "../../../components/canvas-widget-view.tsx";
 import { dispatchWidgetPrompt } from "../../../components/mcp-app-security.ts";
 import type { McpAppViewProps } from "../../../components/mcp-app-view-types.ts";
 import { IconButton } from "../../../components/solid/icon-button.tsx";
@@ -112,7 +112,7 @@ type WidgetCardOptions = {
 
 type WidgetExportSource =
   | HTMLIFrameElement
-  | OCanvasWidgetView
+  | AurotroneCanvasWidgetView
   | LoaderCanvasExportSource
   | undefined;
 
@@ -680,12 +680,12 @@ export function ToolPreview(props: ToolPreviewProps) {
           >
             {(item) => {
               const Fallback = () => (
-                <o-youtube-video>
+                <aurotrone-youtube-video>
                   <a href={item().watchUrl} target="_blank" rel="noopener noreferrer">
                     {preview().title?.trim() || t("chat.youtube.video")}
                     <Icon name="externalLink" />
                   </a>
-                </o-youtube-video>
+                </aurotrone-youtube-video>
               );
               return (
                 <Show when={`${props.options?.sessionKey ?? ""}\0${item().watchUrl}`} keyed>
@@ -716,7 +716,7 @@ export function ToolPreview(props: ToolPreviewProps) {
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "o-youtube-video": HTMLAttributes<HTMLElement>;
+      "aurotrone-youtube-video": HTMLAttributes<HTMLElement>;
     }
   }
 }
@@ -739,12 +739,12 @@ export function AssistantViewPreview(props: ToolPreviewProps) {
       />
       <Show when={props.options?.rawText}>
         <div class="chat-tool-card__widget-raw">
-          <o-chat-tool-raw style={{ display: "contents" }}>
+          <aurotrone-chat-tool-raw style={{ display: "contents" }}>
             <RawOutputToggle
               text={props.options!.rawText!}
               toggleRef={(element) => (rawToggle = element)}
             />
-          </o-chat-tool-raw>
+          </aurotrone-chat-tool-raw>
         </div>
       </Show>
     </>

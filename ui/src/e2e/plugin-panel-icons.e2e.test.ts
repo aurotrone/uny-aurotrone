@@ -43,7 +43,7 @@ const catalog = (revision: string, panelIcon?: string) => ({
       pluginId: "panel-fixture",
       name: "Panel fixture",
       revision,
-      entryUrl: `/__o__/plugins/control-ui/panel-fixture/` + revision + "/index.js",
+      entryUrl: `/__aurotrone__/plugins/control-ui/panel-fixture/` + revision + "/index.js",
       styles: [],
       ...(panelIcon ? { panelIcon } : {}),
     },
@@ -77,7 +77,7 @@ suite.define(() => {
       ] as const) {
         const source = new URL(`../../../extensions/${id}/`, import.meta.url);
         const manifest = JSON.parse(
-          await fs.readFile(new URL("o.plugin.json", source), "utf8"),
+          await fs.readFile(new URL("aurotrone.plugin.json", source), "utf8"),
         );
         const pkg = JSON.parse(await fs.readFile(new URL("package.json", source), "utf8"));
         const root = path.join(repoRoot, "extensions", id);
@@ -86,14 +86,14 @@ suite.define(() => {
         await fs.mkdir(dist, { recursive: true });
         await fs.symlink(new URL("node_modules", source), path.join(root, "node_modules"), "dir");
         await fs.writeFile(path.join(root, "package.json"), JSON.stringify(pkg));
-        await fs.writeFile(path.join(root, "o.plugin.json"), JSON.stringify(manifest));
+        await fs.writeFile(path.join(root, "aurotrone.plugin.json"), JSON.stringify(manifest));
         for (const directory of ["src", "browser", "assets"]) {
           const input = new URL(`${directory}/`, source);
           if (await fs.stat(input).catch(() => null)) {
             await fs.cp(input, path.join(root, directory), { recursive: true });
           }
         }
-        const built = await buildPluginControlUi({ rootDir: root, source: pkg.o.controlUi });
+        const built = await buildPluginControlUi({ rootDir: root, source: pkg.aurotrone.controlUi });
         await writePluginBuildManifest(path.join(root, "dist"), { ...manifest, controlUi: built });
         await fs.cp(path.join(root, "dist/control-ui"), path.join(dist, "dist/control-ui"), {
           recursive: true,
@@ -167,7 +167,7 @@ suite.define(() => {
           if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
             const frame = await takeControlUiScreenshotFrame(
               page,
-              page.locator("o-app"),
+              page.locator("aurotrone-app"),
               options,
               { animations: "disabled", elements: [header, launcher, ...options] },
             );
@@ -252,7 +252,7 @@ suite.define(() => {
               pluginId: id,
               name: label,
               revision: "registry",
-              entryUrl: `/__o__/plugins/control-ui/${id}/registry/index.js`,
+              entryUrl: `/__aurotrone__/plugins/control-ui/${id}/registry/index.js`,
               styles: [],
             })),
           },
@@ -293,7 +293,7 @@ suite.define(() => {
       if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
         const frame = await takeControlUiScreenshotFrame(
           page,
-          page.locator("o-app"),
+          page.locator("aurotrone-app"),
           options,
           { animations: "disabled", elements: [launcher] },
         );
@@ -343,7 +343,7 @@ suite.define(() => {
               "plugins.controlUi.report": { ok: true },
             },
           });
-          await page.route("**/__o__/plugins/control-ui/panel-fixture/*/index.js", (route) =>
+          await page.route("**/__aurotrone__/plugins/control-ui/panel-fixture/*/index.js", (route) =>
             route.fulfill({ status: 200, contentType: "text/javascript", body: moduleSource }),
           );
           await page.goto(controlUiSessionUrl(suite.server.baseUrl, sessionKey, "chat"));
@@ -360,7 +360,7 @@ suite.define(() => {
             }
             const frame = await takeControlUiScreenshotFrame(
               page,
-              page.locator("o-app"),
+              page.locator("aurotrone-app"),
               [launcher],
               { animations: "disabled" },
             );

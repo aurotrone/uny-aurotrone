@@ -38,8 +38,8 @@ describe("ModelSetupPage first-run inference", () => {
   it("opens the welcome conversation after verifying a configured first-run model", async () => {
     const { context, client, request } = createFirstRunContext();
     mockRequests(request, {
-      "o.setup.verify": () => ({ ok: true, modelRef: "openai/existing" }),
-      "o.setup.welcome": () => ({
+      "aurotrone.setup.verify": () => ({ ok: true, modelRef: "openai/existing" }),
+      "aurotrone.setup.welcome": () => ({
         sessionKey: "agent:main:dashboard:welcome",
         agentId: "main",
       }),
@@ -57,19 +57,19 @@ describe("ModelSetupPage first-run inference", () => {
     button("Continue setup")!.click();
     await waitForFast(() => expect(context.navigate).toHaveBeenCalledOnce());
     expect(context.navigate).toHaveBeenCalledWith("chat", {
-      pathname: "/o/chat/main/dashboard/welcome",
-      search: "?__oComposerFocus=1",
+      pathname: "/aurotrone/chat/main/dashboard/welcome",
+      search: "?__aurotroneComposerFocus=1",
     });
     expect(request.mock.calls.map(([method]) => method)).toEqual([
-      "o.setup.verify",
-      "o.setup.welcome",
+      "aurotrone.setup.verify",
+      "aurotrone.setup.welcome",
     ]);
   });
 
   it("does not offer verification when the Gateway does not advertise it", async () => {
     const { context, client, request, snapshot } = createFirstRunContext();
     snapshot.hello.features.methods = snapshot.hello.features.methods.filter(
-      (method) => method !== "o.setup.verify",
+      (method) => method !== "aurotrone.setup.verify",
     );
 
     const { page } = await mountDetection(context, client, {
@@ -86,7 +86,7 @@ describe("ModelSetupPage first-run inference", () => {
   it("repairs definitively rejected setup with a different credentialed candidate", async () => {
     const { context, client, request } = createFirstRunContext();
     mockRequests(request, {
-      "o.setup.activate.start": (params) =>
+      "aurotrone.setup.activate.start": (params) =>
         params !== null &&
         typeof params === "object" &&
         "modelRef" in params &&
@@ -120,7 +120,7 @@ describe("ModelSetupPage first-run inference", () => {
     await waitForFast(() => {
       expect(request.mock.calls.map(([method, params]) => [method, params])).toEqual([
         [
-          "o.setup.activate.start",
+          "aurotrone.setup.activate.start",
           {
             sessionId: expect.any(String),
             agentId: "main",
@@ -129,7 +129,7 @@ describe("ModelSetupPage first-run inference", () => {
           },
         ],
         [
-          "o.setup.activate.start",
+          "aurotrone.setup.activate.start",
           {
             sessionId: expect.any(String),
             agentId: "main",
@@ -172,8 +172,8 @@ describe("ModelSetupPage first-run inference", () => {
       retry.click();
       await waitForOnboarding(context);
       expect(request.mock.calls.map(([method]) => method)).toEqual([
-        "o.setup.verify",
-        "o.setup.verify",
+        "aurotrone.setup.verify",
+        "aurotrone.setup.verify",
       ]);
     },
   );
@@ -197,7 +197,7 @@ describe("ModelSetupPage first-run inference", () => {
     expect(context.navigate).not.toHaveBeenCalled();
     clearFirstRunActivationReceipt();
     await page.updateComplete;
-    expect(page.querySelector("o-modal-dialog")).toBeNull();
+    expect(page.querySelector("aurotrone-modal-dialog")).toBeNull();
     expect(page.textContent).not.toContain("Model verified");
     expect(context.navigate).not.toHaveBeenCalled();
   });
@@ -212,10 +212,10 @@ describe("ModelSetupPage first-run inference", () => {
       const configuredModel = late ? expected : "openai/different";
       const activation = createDeferred<WizardNextResult>();
       mockRequests(request, {
-        "o.setup.activate.start": () =>
+        "aurotrone.setup.activate.start": () =>
           late ? activation.promise : activated(expected, { gatewayRestartRequired: true }),
-        "o.setup.detect": () => ({ ...detection, configuredModel, setupComplete: true }),
-        "o.setup.verify": () => ({ ok: true, modelRef: configuredModel, latencyMs: 31 }),
+        "aurotrone.setup.detect": () => ({ ...detection, configuredModel, setupComplete: true }),
+        "aurotrone.setup.verify": () => ({ ok: true, modelRef: configuredModel, latencyMs: 31 }),
       });
       const { page } = await mountDetection(context, client, {
         candidates: [candidate("openai-api-key", expected, true)],
@@ -233,11 +233,11 @@ describe("ModelSetupPage first-run inference", () => {
           expect(
             request.mock.calls
               .map(([method]) => method)
-              .filter((method) => method.startsWith("o.setup.")),
+              .filter((method) => method.startsWith("aurotrone.setup.")),
           ).toEqual([
-            "o.setup.activate.start",
-            "o.setup.detect",
-            "o.setup.verify",
+            "aurotrone.setup.activate.start",
+            "aurotrone.setup.detect",
+            "aurotrone.setup.verify",
           ]);
           expect(context.navigate).toHaveBeenCalledWith("custodian", { search: "?onboarding=1" });
         });
@@ -258,8 +258,8 @@ describe("ModelSetupPage first-run inference", () => {
     const { context, client, request } = createFirstRunContext();
     const activation = createDeferred<WizardNextResult>();
     mockRequests(request, {
-      "o.setup.detect": () => detection,
-      "o.setup.activate.start": () => activation.promise,
+      "aurotrone.setup.detect": () => detection,
+      "aurotrone.setup.activate.start": () => activation.promise,
     });
 
     const { page } = await mountDetection(context, client, {
@@ -280,10 +280,10 @@ describe("ModelSetupPage first-run inference", () => {
     await page.updateComplete;
     expect(page.textContent).not.toContain("The first login expired");
     expect(request.mock.calls.map(([method]) => method)).toEqual([
-      "o.setup.activate.start",
+      "aurotrone.setup.activate.start",
       "wizard.cancel",
-      "o.setup.detect",
-      "o.setup.detect",
+      "aurotrone.setup.detect",
+      "aurotrone.setup.detect",
     ]);
     expect(context.navigate).not.toHaveBeenCalled();
     expect(warnings.mock.calls.flat().join("\n")).not.toContain("[STRICT_READ_UNTRACKED]");
@@ -293,11 +293,11 @@ describe("ModelSetupPage first-run inference", () => {
     const warnings = vi.spyOn(console, "warn");
     const { context, client, request } = createFirstRunContext();
     mockRequests(request, {
-      "o.setup.detect": () => ({
+      "aurotrone.setup.detect": () => ({
         ...detection,
         candidates: [candidate("anthropic-api-key", "anthropic/fresh", true)],
       }),
-      "o.setup.activate.start": (params) => {
+      "aurotrone.setup.activate.start": (params) => {
         const parameters = requestParameters(params);
         if (!("modelRef" in parameters)) {
           throw new Error("Model activation is missing its model reference.");
@@ -315,14 +315,14 @@ describe("ModelSetupPage first-run inference", () => {
     page.routeData = { firstRun: true };
     await page.updateComplete;
     await waitForText(page, "anthropic/fresh");
-    expect(request.mock.calls.map(([method]) => method)).toEqual(["o.setup.detect"]);
+    expect(request.mock.calls.map(([method]) => method)).toEqual(["aurotrone.setup.detect"]);
     await clickCandidate(page, "anthropic-api-key");
 
     await waitForFast(() => {
       expect(request.mock.calls.map(([method, params]) => [method, params])).toEqual([
-        ["o.setup.detect", { agentId: "main" }],
+        ["aurotrone.setup.detect", { agentId: "main" }],
         [
-          "o.setup.activate.start",
+          "aurotrone.setup.activate.start",
           {
             sessionId: expect.any(String),
             agentId: "main",
@@ -365,7 +365,7 @@ describe("ModelSetupPage first-run application recovery", () => {
     const question = runningStep({ id: "provider-url", type: "text", message: "API Base URL" });
     let sessionId: string | undefined;
     mockRequests(original.request, {
-      "o.setup.auth.start": (params) => {
+      "aurotrone.setup.auth.start": (params) => {
         sessionId = (params as { sessionId: string }).sessionId;
         return { sessionId, done: false, status: "running" };
       },
@@ -389,7 +389,7 @@ describe("ModelSetupPage first-run application recovery", () => {
       "wizard.next": () => {
         throw missingWizardError();
       },
-      "o.setup.detect": () => {
+      "aurotrone.setup.detect": () => {
         if (failDetection) {
           throw new Error("Setup detection is unavailable");
         }
@@ -427,7 +427,7 @@ describe("ModelSetupPage first-run application recovery", () => {
       });
     }
     expect(
-      relaunched.request.mock.calls.some(([method]) => method === "o.setup.auth.start"),
+      relaunched.request.mock.calls.some(([method]) => method === "aurotrone.setup.auth.start"),
     ).toBe(false);
     expect(
       relaunched.request.mock.calls
@@ -460,7 +460,7 @@ describe("ModelSetupPage first-run application recovery", () => {
     expect(original.request).toHaveBeenCalledOnce();
     expect(relaunched.request).toHaveBeenCalledOnce();
     expect(relaunched.request).toHaveBeenCalledWith(
-      "o.setup.verify",
+      "aurotrone.setup.verify",
       { agentId: "main" },
       { timeoutMs: MODEL_SETUP_VERIFY_TIMEOUT_MS, signal: expect.any(AbortSignal) },
     );
@@ -471,11 +471,11 @@ describe("ModelSetupPage first-run application recovery", () => {
 
     const relaunched = createFirstRunContext();
     mockRequests(relaunched.request, {
-      "o.setup.detect": () => ({
+      "aurotrone.setup.detect": () => ({
         ...detection,
         candidates: [candidate("openai-api-key", "openai/relaunch", true)],
       }),
-      "o.setup.activate.start": () => activated("openai/relaunch"),
+      "aurotrone.setup.activate.start": () => activated("openai/relaunch"),
     });
     const { page } = await mountDetection(relaunched.context, relaunched.client, {
       candidates: [candidate("openai-api-key", "openai/relaunch", true)],
@@ -498,14 +498,14 @@ describe("ModelSetupPage first-run application recovery", () => {
       .click();
     await waitForModelSetupDetection(page);
     expect(relaunched.request.mock.calls.map(([method]) => method)).toEqual([
-      "o.setup.detect",
+      "aurotrone.setup.detect",
     ]);
     await clickCandidate(page, "openai-api-key");
 
     await waitForFast(() => {
       expect(relaunched.request.mock.calls.map(([method]) => method)).toEqual([
-        "o.setup.detect",
-        "o.setup.activate.start",
+        "aurotrone.setup.detect",
+        "aurotrone.setup.activate.start",
       ]);
       expect(relaunched.context.navigate).toHaveBeenCalledWith("custodian", {
         search: "?onboarding=1",
@@ -519,7 +519,7 @@ describe("ModelSetupPage first-run application recovery", () => {
     let resolveFirstActivation: ((result: WizardNextResult) => void) | undefined;
     let activationCount = 0;
     mockRequests(request, {
-      "o.setup.activate.start": async () => {
+      "aurotrone.setup.activate.start": async () => {
         activationCount += 1;
         if (activationCount === 1) {
           return await new Promise<WizardNextResult>((resolve) => {
@@ -528,7 +528,7 @@ describe("ModelSetupPage first-run application recovery", () => {
         }
         return activated("openai/new");
       },
-      "o.setup.detect": () => ({
+      "aurotrone.setup.detect": () => ({
         ...detection,
         candidates: [candidate("openai-api-key", "openai/new", true)],
       }),

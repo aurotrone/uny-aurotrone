@@ -1,4 +1,4 @@
-import type { MessagePresentation } from "o/plugin-sdk/interactive-runtime";
+import type { MessagePresentation } from "aurotrone/plugin-sdk/interactive-runtime";
 import { describe, expect, it } from "vitest";
 import { buildSlackNativeDataAccessibilityText } from "./blocks-fallback.js";
 import {
@@ -40,12 +40,12 @@ describe("buildSlackInteractiveBlocks", () => {
         : [],
     );
     const selectBlock = blocks.find(
-      (block) => block.type === "actions" && block.block_id === "o_reply_select_1",
+      (block) => block.type === "actions" && block.block_id === "aurotrone_reply_select_1",
     ) as {
       elements?: Array<{ placeholder?: { text?: string } }>;
     };
     const buttonBlock = blocks.find(
-      (block) => block.type === "actions" && block.block_id === "o_reply_buttons_1",
+      (block) => block.type === "actions" && block.block_id === "aurotrone_reply_buttons_1",
     ) as {
       elements?: Array<{ value?: string }>;
     };
@@ -288,7 +288,7 @@ describe("buildSlackInteractiveBlocks", () => {
         ),
       ).toMatchObject([
         {
-          block_id: "o_reply_buttons_5",
+          block_id: "aurotrone_reply_buttons_5",
           elements: [{ action_id: actionId, value }],
         },
       ]);
@@ -441,7 +441,7 @@ describe("buildSlackPresentationBlocks", () => {
     expect(blocks).toEqual([
       {
         type: "actions",
-        block_id: "o_reply_buttons_1",
+        block_id: "aurotrone_reply_buttons_1",
         elements: [
           {
             type: "button",
@@ -520,7 +520,7 @@ describe("buildSlackPresentationBlocks", () => {
     expect(blocks).toEqual([
       {
         type: "actions",
-        block_id: "o_reply_buttons_1",
+        block_id: "aurotrone_reply_buttons_1",
         elements: [
           {
             type: "button",

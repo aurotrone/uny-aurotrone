@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createTestOperatorAuthority } from "../../../agents/admitted-run-context.test-support.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import {
   registerSessionBindingAdapter,
   unregisterSessionBindingAdapter,
@@ -19,7 +19,7 @@ vi.mock("../../../agents/tools/in-process-gateway.js", () => ({
 const cfg = {
   agents: { ownership: "explicit", entries: { main: {}, work: {}, other: {} } },
   session: { mainKey: "main", scope: "per-sender" },
-} satisfies OConfig;
+} satisfies AurotroneConfig;
 const boundSessionKey = "agent:work:acp:bound";
 const binding: SessionBindingRecord = {
   bindingId: "target-owner-binding",

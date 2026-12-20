@@ -87,7 +87,7 @@ async function openMetadata(
     methodResponses: { "sessions.list": sessionsResponse(), ...overrides.methodResponses },
   });
   await page.goto(route);
-  return { gateway, panes: page.locator('o-chat-pane[aria-hidden="false"]') };
+  return { gateway, panes: page.locator('aurotrone-chat-pane[aria-hidden="false"]') };
 }
 const withPage = (run: Parameters<typeof suite.withPage>[1]) =>
   suite.withPage({ viewport: { width: 1440, height: 900 } }, run);
@@ -109,10 +109,10 @@ suite.define(() => {
           if (index > 0) {
             await page.locator(`.sidebar-recent-session[data-session-key="${key}"] a`).click();
           }
-          await expect.poll(() => page.locator("o-chat-pane").count()).toBe(index + 1);
-          await expectCatalog(page.locator('o-chat-pane[aria-hidden="false"]'), model.name);
+          await expect.poll(() => page.locator("aurotrone-chat-pane").count()).toBe(index + 1);
+          await expectCatalog(page.locator('aurotrone-chat-pane[aria-hidden="false"]'), model.name);
         }
-        const visible = page.locator('o-chat-pane[aria-hidden="false"]');
+        const visible = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
         const draft = visible.locator(".agent-chat__composer-combobox textarea");
         await draft.fill("Retain this draft");
         const before = await requestCounts(gateway);
@@ -132,7 +132,7 @@ suite.define(() => {
           )
           .toBe(sessionKeys[0]);
         await expectCatalog(
-          page.locator('o-chat-pane[aria-hidden="false"]'),
+          page.locator('aurotrone-chat-pane[aria-hidden="false"]'),
           freshModel.name,
         );
         expect(await requestCounts(gateway)).toEqual(countsAfter(after, 1, 1));
@@ -143,7 +143,7 @@ suite.define(() => {
   it("redeems document-hidden invalidations once when the document becomes visible", async () => {
     await withPage(async ({ page }) => {
       const { gateway } = await openMetadata(page);
-      const pane = page.locator('o-chat-pane[aria-hidden="false"]');
+      const pane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
       await expectCatalog(pane, model.name);
       const before = await requestCounts(gateway);
       await setDocumentVisibility(page, "hidden");
@@ -188,8 +188,8 @@ suite.define(() => {
       );
       await expectCatalog(panes, model.name);
       await page.locator(`.sidebar-recent-session[data-session-key="${sessionKeys[0]}"] a`).click();
-      await expect.poll(() => page.locator("o-chat-pane").count()).toBe(2);
-      const hidden = page.locator('o-chat-pane[aria-hidden="true"]');
+      await expect.poll(() => page.locator("aurotrone-chat-pane").count()).toBe(2);
+      const hidden = page.locator('aurotrone-chat-pane[aria-hidden="true"]');
       await expect.poll(() => readPaneState(hidden, "sessionKey")).toBe("global");
       await gateway.setMethodResponse("models.list", { models: [freshModel] });
       await evaluateControlUiContext(page, (context) => {

@@ -1,6 +1,6 @@
 import { once } from "node:events";
-import { rawDataToString } from "o/plugin-sdk/webhook-ingress";
-import { WebSocketServer } from "o/plugin-sdk/websocket-runtime";
+import { rawDataToString } from "aurotrone/plugin-sdk/webhook-ingress";
+import { WebSocketServer } from "aurotrone/plugin-sdk/websocket-runtime";
 import { afterEach, expect, it } from "vitest";
 import { parseStrictJsonObject } from "../../../chrome-extension/modules/strict-json.js";
 import { relayTestKey } from "../../../chrome-extension/relay-key.test-support.js";

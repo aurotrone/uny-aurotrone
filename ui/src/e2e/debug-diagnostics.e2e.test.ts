@@ -456,7 +456,7 @@ suite.define(() => {
       const before = await position();
 
       await page.locator('.settings-sidebar__item[href="/settings/about"]').click();
-      await page.locator("o-about-page").waitFor();
+      await page.locator("aurotrone-about-page").waitFor();
       const after = await gateway.deferNext("status");
       await page.goBack();
       await page.waitForURL("**/debug");

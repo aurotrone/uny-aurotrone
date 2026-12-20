@@ -23,7 +23,7 @@ import {
   replaceSessionEntry,
 } from "../../config/sessions/session-accessor.js";
 import { withOwnedSessionTranscriptWrites } from "../../config/sessions/transcript-write-context.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { AssistantMessage } from "../../llm/types.js";
 import * as hookRunnerGlobal from "../../plugins/hook-runner-global.js";
 import { createHookRunnerWithRegistry } from "../../plugins/hooks.test-fixtures.js";
@@ -33,9 +33,9 @@ import { getRpcSourceIdentity } from "../../sessions/session-controller.rpc-sour
 import { rpcSourceTesting } from "../../sessions/session-lifecycle-admission.test-support.js";
 import { attachSessionTranscriptRunId } from "../../sessions/transcript-events.js";
 import {
-  type OTestState,
-  withOTestState,
-} from "../../test-utils/o-test-state.js";
+  type AurotroneTestState,
+  withAurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { normalizeSessionDeliveryState } from "../../utils/delivery-context.shared.js";
 import { resolveManagedImageOriginalPath } from "../managed-image-attachments.custody.js";
 import { resolveManagedOutgoingMediaArtifactDownload } from "../managed-image-attachments.js";
@@ -59,7 +59,7 @@ vi.mock("../../agents/embedded-agent.js", () => ({ runEmbeddedAgent: mocks.embed
 
 afterEach(() => vi.restoreAllMocks());
 
-async function writeMediaImage(state: OTestState, name: string) {
+async function writeMediaImage(state: AurotroneTestState, name: string) {
   const imagePath = path.join(state.workspaceDir, name);
   const png = createSolidPngBuffer(1, 1, { r: 24, g: 64, b: 128 });
   await fs.mkdir(state.workspaceDir, { recursive: true });
@@ -79,14 +79,14 @@ const managedImage = () =>
   });
 const displayedText = (text: string) => expect.objectContaining({ type: "text", text });
 const expectDisplay = (message: Record<string, unknown> | undefined, ...blocks: unknown[]) =>
-  expect(message?.oDisplayContent).toEqual(expect.arrayContaining(blocks));
+  expect(message?.aurotroneDisplayContent).toEqual(expect.arrayContaining(blocks));
 const withImage = (
   run: (
-    state: OTestState,
+    state: AurotroneTestState,
     image: Awaited<ReturnType<typeof writeMediaImage>>,
   ) => Promise<void>,
 ) =>
-  withOTestState({ label: "agent-run-media" }, async (state) =>
+  withAurotroneTestState({ label: "agent-run-media" }, async (state) =>
     run(state, await writeMediaImage(state, "image.png")),
   );
 
@@ -111,7 +111,7 @@ type MediaFinal = {
   abortAfterCommit?: boolean;
   retargetBeforeNormalization?: boolean;
 };
-const runFinalTurn = (state: OTestState, imagePath: string, final: MediaFinal) =>
+const runFinalTurn = (state: AurotroneTestState, imagePath: string, final: MediaFinal) =>
   runMediaTurn(state, assistantText(), {
     payloads: [{ text: "Completed", mediaUrls: [imagePath] }],
     ...final,
@@ -122,7 +122,7 @@ function expectSuccess({ result, context }: Awaited<ReturnType<typeof runMediaTu
 }
 
 async function runMediaTurn(
-  state: OTestState,
+  state: AurotroneTestState,
   authoredMessage: AssistantMessage,
   final: MediaFinal = {},
 ) {
@@ -130,10 +130,10 @@ async function runMediaTurn(
   const sessionId = getRpcSourceIdentity(entry).sessionId;
   const controller = testRpcSourceController(entry);
   const logicalStore = final.retargetBeforeNormalization && state.statePath("media-session.json");
-  const agents: NonNullable<OConfig["agents"]> = {
+  const agents: NonNullable<AurotroneConfig["agents"]> = {
     entries: { main: { workspace: state.workspaceDir } },
   };
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents,
     plugins: { enabled: false },
   };
@@ -381,14 +381,14 @@ it("preserves agent-run commentary attachments after their source files are remo
     expectSuccess(turn);
     expect(message).toMatchObject({
       stopReason: "toolUse",
-      oDelivery: { mediaUrls: [imagePath] },
-      oDisplayContent: expect.arrayContaining([
+      aurotroneDelivery: { mediaUrls: [imagePath] },
+      aurotroneDisplayContent: expect.arrayContaining([
         managedImage(),
         displayedText(`MEDIA:${hookImagePath}`),
       ]),
     });
-    assert(Array.isArray(message?.oDisplayContent));
-    const image = message.oDisplayContent
+    assert(Array.isArray(message?.aurotroneDisplayContent));
+    const image = message.aurotroneDisplayContent
       .map(asOptionalRecord)
       .find((b) => b?.type === "image");
     assert(typeof image?.artifactId === "string", "Expected a managed commentary artifact");
@@ -428,7 +428,7 @@ it.each(["structured attachment", "store alias"] as const)(
       expect(message?.content).toEqual(authored.content);
       if (source === "store alias") {
         expect(turn.retargetedEntry?.sandbox).toBe("required");
-        expect(messageAtFinal?.oDisplayContent).toEqual(
+        expect(messageAtFinal?.aurotroneDisplayContent).toEqual(
           displayedImage({ artifactId: expect.any(String) }),
         );
         return;
@@ -468,13 +468,13 @@ it.each([true, false])(
               model: "delivery-mirror",
               idempotencyKey,
               content: [{ type: "text", text }],
-              oDisplayContent: [{ type: "text", text }],
+              aurotroneDisplayContent: [{ type: "text", text }],
             }
           : undefined,
       });
       expectSuccess(turn);
       if (committed) {
-        expect(turn.message?.oDisplayContent).toBeUndefined();
+        expect(turn.message?.aurotroneDisplayContent).toBeUndefined();
         expect(await listManagedImageRecordEntries({ sessionKey: turn.sessionKey })).toEqual([]);
       } else {
         expectDisplay(turn.messageAtFinal, displayedText(text), managedImage());
@@ -498,7 +498,7 @@ it.each<MediaFinal & { name: string; payload?: Partial<ReplyPayload> }>([
       options: scenario.options,
       incognito: scenario.incognito,
     });
-    expect(message?.oDisplayContent).toBeUndefined();
+    expect(message?.aurotroneDisplayContent).toBeUndefined();
     expect(await listManagedImageRecordEntries({ sessionKey })).toEqual([]);
   }),
 );
@@ -515,11 +515,11 @@ it.each(["abort", "permission", "placement", "route"] as const)(
         expect(result.terminalOutcome).toMatchObject({ reason: "cancelled", stopReason: "rpc" });
       }
       if (change === "route") {
-        expect(messageAtFinal?.oDisplayContent).toEqual(displayedImage());
+        expect(messageAtFinal?.aurotroneDisplayContent).toEqual(displayedImage());
         await storedImage(sessionKey);
       } else {
-        expect(message?.oDisplayContent).toBeUndefined();
-        expect(messageAtFinal?.oDisplayContent).toBeUndefined();
+        expect(message?.aurotroneDisplayContent).toBeUndefined();
+        expect(messageAtFinal?.aurotroneDisplayContent).toBeUndefined();
         expect(await listManagedImageRecordEntries({ sessionKey })).toEqual([]);
       }
     }),
@@ -530,12 +530,12 @@ it("settles committed media ownership even when the run aborts before publicatio
     const { sessionKey, messageAtFinal } = await runFinalTurn(state, imagePath, {
       abortAfterCommit: true,
     });
-    expect(messageAtFinal?.oDisplayContent).toEqual(displayedImage());
+    expect(messageAtFinal?.aurotroneDisplayContent).toEqual(displayedImage());
     await storedImage(sessionKey, png);
   }));
 
 it("publishes a Markdown file-link ZIP as a managed download and retains the authored transcript", () =>
-  withOTestState({ label: "agent-file-link" }, async (state) => {
+  withAurotroneTestState({ label: "agent-file-link" }, async (state) => {
     const zipPath = path.join(state.workspaceDir, "report.zip");
     const zip = Buffer.from("504b0506000000000000000000000000000000000000", "hex");
     await fs.mkdir(state.workspaceDir, { recursive: true });
@@ -551,8 +551,8 @@ it("publishes a Markdown file-link ZIP as a managed download and retains the aut
     assert(record);
     expect(await fs.readFile(resolveManagedImageOriginalPath(record))).toEqual(zip);
     await fs.unlink(zipPath);
-    assert(Array.isArray(turn.messageAtFinal?.oDisplayContent));
-    const block = turn.messageAtFinal.oDisplayContent
+    assert(Array.isArray(turn.messageAtFinal?.aurotroneDisplayContent));
+    const block = turn.messageAtFinal.aurotroneDisplayContent
       .map(asOptionalRecord)
       .find((item) => item?.type === "attachment");
     const attachment = asOptionalRecord(block?.attachment);
@@ -564,8 +564,8 @@ it("publishes a Markdown file-link ZIP as a managed download and retains the aut
         artifactId: attachment.artifactId,
       }),
     ).resolves.toMatchObject({ mimeType: "application/zip", sizeBytes: zip.length });
-    expect(JSON.stringify(turn.messageAtFinal?.oDisplayContent)).toContain(
+    expect(JSON.stringify(turn.messageAtFinal?.aurotroneDisplayContent)).toContain(
       "/api/chat/media/outgoing/",
     );
-    expect(JSON.stringify(turn.messageAtFinal?.oDisplayContent)).not.toContain("file://");
+    expect(JSON.stringify(turn.messageAtFinal?.aurotroneDisplayContent)).not.toContain("file://");
   }));

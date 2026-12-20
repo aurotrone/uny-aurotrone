@@ -44,7 +44,7 @@ async function sourcePlugin(id: string, manifest: object, browser?: string) {
       ...(browser ? { version: "1.0.0", type: "module" } : {}),
       aurotrone: { extensions: ["./index.ts"], controlUi: "./browser.ts" },
     },
-    "o.plugin.json": manifest,
+    "aurotrone.plugin.json": manifest,
     "index.ts": "export default {};",
     ...(browser ? { "browser.ts": browser } : {}),
   });
@@ -68,7 +68,7 @@ async function fixture() {
   await writeFiles(pluginRoot, {
     ...Object.fromEntries(files.map(([name, body]) => [`${generation}/${name}`, body])),
     "package.json": { name: "@aurotrone/workboard", version: "1.0.0" },
-    "o.plugin.json": {
+    "aurotrone.plugin.json": {
       id: "  workboard  ",
       configSchema: { type: "object" },
       uiCapabilities: ["page", "page"],
@@ -126,7 +126,7 @@ it("publishes the complete immutable generation with only useful eligible sideca
     expect(inputs.has(path.join(pluginRoot, generation, name))).toBe(true);
   }
   expect(inputs.has(path.join(pluginRoot, "package.json"))).toBe(true);
-  expect(inputs.has(path.join(pluginRoot, "o.plugin.json"))).toBe(true);
+  expect(inputs.has(path.join(pluginRoot, "aurotrone.plugin.json"))).toBe(true);
   const assets = at("ui-output/assets");
   const source = (
     await Promise.all(
@@ -143,7 +143,7 @@ it("publishes the complete immutable generation with only useful eligible sideca
 
 it("invalidates packaged revisions when only the panel artwork changes", async () => {
   const { pluginRoot } = await fixture();
-  const manifestPath = path.join(pluginRoot, "o.plugin.json");
+  const manifestPath = path.join(pluginRoot, "aurotrone.plugin.json");
   const manifest = JSON.parse(await readText(manifestPath));
   manifest.controlUi.panelIcon = "panel.svg";
   await fs.writeFile(manifestPath, JSON.stringify(manifest));
@@ -183,11 +183,11 @@ it("omits stale packaged UI assets until the plugin is selected again", async ()
   const { pluginRoot } = await fixture();
   await writeFiles(root, { "package.json": { name: "aurotrone" } });
   await sourcePlugin("workboard", { id: "workboard" });
-  await writeFiles(at("extensions/other"), { "o.plugin.json": { id: "other" } });
+  await writeFiles(at("extensions/other"), { "aurotrone.plugin.json": { id: "other" } });
   vi.stubEnv("AUROTRONE_BUNDLED_PLUGIN_BUILD_IDS", "other");
   const inputs = new Set<string>();
   await compile(inputs);
-  expect(inputs.has(path.join(pluginRoot, "o.plugin.json"))).toBe(false);
+  expect(inputs.has(path.join(pluginRoot, "aurotrone.plugin.json"))).toBe(false);
   const output = at("ui-output/assets/plugins/workboard");
   await expect(fs.stat(output)).rejects.toMatchObject({ code: "ENOENT" });
   vi.stubEnv("AUROTRONE_BUNDLED_PLUGIN_BUILD_IDS", "workboard");
@@ -237,7 +237,7 @@ it("builds bundled and root-excluded source Settings assets while preserving sib
   vi.stubEnv("AUROTRONE_CONTROL_UI_REQUIRE_PLUGIN_DISTRIBUTIONS", "1");
   const { pluginRoot, files, generation } = await fixture();
   await writeFiles(at("extensions/manifest-only"), {
-    "o.plugin.json": { id: "manifest-only" },
+    "aurotrone.plugin.json": { id: "manifest-only" },
   });
   await fs.symlink(
     fileURLToPath(new URL("../../../node_modules", import.meta.url)),
@@ -283,11 +283,11 @@ it("builds bundled and root-excluded source Settings assets while preserving sib
   expect(boot.join("\n")).toContain("@aurotrone/workboard");
   for (const { id, manifest } of settings) {
     expect(boot.join("\n")).not.toContain(id);
-    const packaged = JSON.parse(await readText(at("dist/extensions", id, "o.plugin.json")));
+    const packaged = JSON.parse(await readText(at("dist/extensions", id, "aurotrone.plugin.json")));
     expect(packaged.controlUi.settingsViews).toEqual(manifest.controlUi.settingsViews);
     expect(packaged.controlUi.activation).toBe("settings-only");
     expect(await fs.readdir(at("ui-output/assets/plugins", id))).toHaveLength(1);
-    expect(await readText(at("extensions", id, "o.plugin.json"))).toBe(
+    expect(await readText(at("extensions", id, "aurotrone.plugin.json"))).toBe(
       JSON.stringify(manifest),
     );
   }

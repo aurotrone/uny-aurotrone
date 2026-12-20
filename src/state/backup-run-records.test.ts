@@ -22,20 +22,20 @@ import {
   type BackupRunRecord,
   type BackupRunFreshness,
 } from "./backup-run-records.js";
-import { withExistingOStateDatabaseReadOnly } from "./o-state-db-readonly.js";
+import { withExistingAurotroneStateDatabaseReadOnly } from "./aurotrone-state-db-readonly.js";
 import {
-  closeOStateDatabaseForTest,
-  closeOStateDatabaseAsync,
-  runOStateWriteTransaction,
-} from "./o-state-db.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
+  closeAurotroneStateDatabaseForTest,
+  closeAurotroneStateDatabaseAsync,
+  runAurotroneStateWriteTransaction,
+} from "./aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
 
 const mocks = vi.hoisted(() => ({ note: vi.fn() }));
 const roots = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     try {
-      await closeOStateDatabaseAsync();
-      closeOStateDatabaseForTest();
+      await closeAurotroneStateDatabaseAsync();
+      closeAurotroneStateDatabaseForTest();
       cleanup();
     } finally {
       vi.restoreAllMocks();
@@ -49,10 +49,10 @@ vi.mock("../../packages/terminal-core/src/note.js", () => ({ note: mocks.note })
 
 type Outcome = Parameters<typeof recordBackupRunOutcome>[0];
 async function fixture(stubEnv = false, bootstrap = true) {
-  const root = roots.make("o-backup-runs-test-");
+  const root = roots.make("aurotrone-backup-runs-test-");
   const env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") };
   if (bootstrap) {
-    runOStateWriteTransaction(() => undefined, { env });
+    runAurotroneStateWriteTransaction(() => undefined, { env });
   }
   if (stubEnv) {
     vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR);
@@ -128,7 +128,7 @@ async function checkHint(
 describe("backup run records", () => {
   it("discovers native absolute archive parents without requiring them to exist", async () => {
     const { env, record } = await fixture();
-    const parent = path.join(path.dirname(resolveOStateSqlitePath(env)), "archives");
+    const parent = path.join(path.dirname(resolveAurotroneStateSqlitePath(env)), "archives");
     for (const [kind, archivePath] of [
       ["archive", path.join(parent, "first.tar.gz")],
       ["archive", path.join(parent, "second.tar.gz")],
@@ -287,7 +287,7 @@ describe("backup run records", () => {
       status: "ok",
       createdAt: 7,
     } as const;
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     requireNodeSqlite();
     const sql = observeMainThreadSql();
     try {
@@ -304,7 +304,7 @@ describe("backup run records", () => {
     } finally {
       sql.restore();
     }
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     expect(await readBackupRunFreshness(env)).toMatchObject({
       latest: snapshot,
       latestOk: { archivePath: "/backups/snapshot" },
@@ -348,7 +348,7 @@ describe("backup run records", () => {
         latest: { createdAt: 2, status: "failed" },
         latestOk: { createdAt: 1, status: "ok" },
       });
-      const rows = withExistingOStateDatabaseReadOnly(
+      const rows = withExistingAurotroneStateDatabaseReadOnly(
         ({ db }) =>
           db
             .prepare("SELECT created_at, status FROM backup_runs ORDER BY created_at ASC")
@@ -368,10 +368,10 @@ describe("backup run records", () => {
 
   it("treats an older same-version database without backup_runs as no recorded backups", async () => {
     const { env } = await fixture();
-    withExistingOStateDatabaseReadOnly(() => undefined, { env });
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
-    const pathname = resolveOStateSqlitePath(env);
+    withExistingAurotroneStateDatabaseReadOnly(() => undefined, { env });
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
+    const pathname = resolveAurotroneStateSqlitePath(env);
     fsSync.renameSync(pathname, `${pathname}.seed`);
     fsSync.copyFileSync(`${pathname}.seed`, pathname);
     const { DatabaseSync } = await import("node:sqlite");
@@ -391,7 +391,7 @@ describe("backup run records", () => {
     realpath.mockRestore();
     await record({ archivePath: "/backups/failed.tar.gz", status: "failed" });
     expect(await readBackupRunFreshness(env)).toEqual({});
-    await expect(fs.access(resolveOStateSqlitePath(env))).rejects.toMatchObject({
+    await expect(fs.access(resolveAurotroneStateSqlitePath(env))).rejects.toMatchObject({
       code: "ENOENT",
     });
     const formatTimeAgo = (ageMs: number) => `${ageMs / 3_600_000}h ago`;
@@ -409,7 +409,7 @@ describe("backup run records", () => {
     expect(statusValue({ latest: failed })).toBe("last attempt failed 72h ago (archive)");
     await checkHint(env, "No successful backup is recorded.");
 
-    runOStateWriteTransaction(() => undefined, { env });
+    runAurotroneStateWriteTransaction(() => undefined, { env });
     vi.spyOn(Date, "now").mockReturnValue(1_000);
     await record({ archivePath: "/backup", kind: "git", createdAt: 1 });
     await checkHint(env);

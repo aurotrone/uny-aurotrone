@@ -235,7 +235,7 @@ Other text, such as words with spaces or a single word like `aurotrone`,
 opens a Google search. For a single name such as `devbox`, the address bar
 also offers **Go to `https://devbox/`** to open it as an address instead. None
 of the browsers the panel drives exposes its own default search engine to
-O. Addresses without a scheme open over
+Aurotrone. Addresses without a scheme open over
 `https://`; other schemes such as `javascript:` or `file:` are not opened,
 and the address bar says so.
 

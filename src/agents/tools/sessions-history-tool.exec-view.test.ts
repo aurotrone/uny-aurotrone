@@ -120,7 +120,7 @@ it("does not report scan end when the older source boundary cannot be encoded", 
   const { tool, requests } = historyFixture(
     prepareChatHistoryResponsePage(
       {
-        messages: [{ role: "user", content: "not a command", __o: { id, seq: 2 } }],
+        messages: [{ role: "user", content: "not a command", __aurotrone: { id, seq: 2 } }],
         anchor: {
           ...source,
           direction: "older",
@@ -197,12 +197,12 @@ it("discards all prior matches on reset and never joins evidence below the water
 });
 
 it("keeps assistant text containing tool-call JSON in conversation history without running it", async () => {
-  const workdir = tempDirs.make("o-history-prose-");
+  const workdir = tempDirs.make("aurotrone-history-prose-");
   const content = [
     call("shell", "exec", { command: "echo ran > shell-marker", workdir }),
     call("file", "write", { path: path.join(workdir, "file-marker"), content: "written" }),
   ].map((block) => ({ type: "text", text: JSON.stringify(block) }));
-  const row = { role: "assistant", content, __o: { id: "prose" } };
+  const row = { role: "assistant", content, __aurotrone: { id: "prose" } };
   const { tool, requests } = historyFixture({ ...projectChatDisplayMessagesWithState([row]) });
 
   expect((await readHistory(tool, { conversationOnly: true })).messages).toMatchObject([
@@ -331,11 +331,11 @@ it("returns only recorded file operations, paths, anchors and call outcomes", as
       {
         role: "assistant",
         timestamp: 10,
-        __o: { id: "anchor" },
+        __aurotrone: { id: "anchor" },
         content: [
           call("r", "Read", { file_path: "guide" }, "toolcall"),
           call("w", "write", { path: "index", content: "private body" }),
-          call("e", "mcp__o__edit", {
+          call("e", "mcp__aurotrone__edit", {
             path: "log",
             edits: [{ oldText: "private old", newText: "private new" }],
           }),
@@ -402,7 +402,7 @@ it("marks clipped file groups incomplete rather than presenting a partial invent
     messages: [
       {
         role: "assistant",
-        __o: { id: "wide" },
+        __aurotrone: { id: "wide" },
         content: [
           call("many", "apply_patch", {
             changes: Array.from({ length: 180 }, (_, i) => ({
@@ -432,19 +432,19 @@ it("returns cross-run failure anchors rather than joining them to a same-ID shel
     messages: [
       {
         role: "assistant",
-        __o: { id: "calls", runId: "one" },
+        __aurotrone: { id: "calls", runId: "one" },
         content: [call("cmd", "exec", { command: "pwd" }), call("op", "read", { path: "index" })],
       },
       {
         ...result("cmd", "never inline"),
         isError: true,
-        __o: { id: "shell-result", runId: "two" },
+        __aurotrone: { id: "shell-result", runId: "two" },
       },
       {
         ...result("op", "never inline"),
         toolName: "read",
         isError: true,
-        __o: { id: "file-result", runId: "two" },
+        __aurotrone: { id: "file-result", runId: "two" },
       },
     ],
   });
@@ -461,12 +461,12 @@ it("returns cross-run failure anchors rather than joining them to a same-ID shel
 it("joins a unique result only in its recorded run", async () => {
   const command = (id: string, runId: string) => ({
     role: "assistant",
-    __o: { runId },
+    __aurotrone: { runId },
     content: [call(id, "exec", { command: runId })],
   });
   const output = (id: string, runId: string, text: string) => ({
     ...result(id, text),
-    __o: { runId },
+    __aurotrone: { runId },
   });
   const { tool } = historyFixture({
     messages: [
@@ -509,13 +509,13 @@ it("reads one matching typed mirror, never arbitrary nested result data", async 
       { ...result("mirrored", ""), content: [mirror], details: { text: "not output" } },
       {
         role: "assistant",
-        __o: { runId: "call-run" },
+        __aurotrone: { runId: "call-run" },
         content: [call("mirrored", "exec", { command: "date" })],
       },
       {
         ...result("mirrored", ""),
         runId: "call-run",
-        __o: { id: "joined-result", runId: "fallback-run" },
+        __aurotrone: { id: "joined-result", runId: "fallback-run" },
         content: [{ ...mirror, runId: "fallback-run" }],
       },
     ],
@@ -532,18 +532,18 @@ it("uses the result row's Gateway receipt for stripped statuses, not completion 
     { status: "approval-unavailable" },
     { status: "approval-pending", approvalId: "approval" },
     { status: "running", sessionId: "job" },
-    { oSyntheticMissingToolResult: true },
+    { aurotroneSyntheticMissingToolResult: true },
     { status: "failed", exitCode: null },
   ];
   const page = projectChatDisplayMessagesWithState([
     {
       role: "assistant",
-      __o: { id: "calls" },
+      __aurotrone: { id: "calls" },
       content: ids.map((id) => call(id, "exec", { command: id })),
     },
     ...ids.map((id, i) => ({
       ...result(id, "private"),
-      __o: { id },
+      __aurotrone: { id },
       details: details[i],
       isError: id === "repaired",
     })),
@@ -568,10 +568,10 @@ it.each(["source", undefined])(
     const placeholder = { truncated: true, reason: "oversized" };
     const { tool } = historyFixture({
       messages: [
-        { role: "user", __o: { ...placeholder, id: "user" }, content: "omitted prose" },
+        { role: "user", __aurotrone: { ...placeholder, id: "user" }, content: "omitted prose" },
         {
           role: "assistant",
-          __o: { ...placeholder, id },
+          __aurotrone: { ...placeholder, id },
           content: [{ type: "text", text: "omitted" }],
         },
         { role: "assistant", content: [{ type: "text", text: "ordinary prose" }] },
@@ -589,7 +589,7 @@ it("keeps a retained catalog output preview incomplete", async () => {
       { role: "assistant", content: [call("catalog", "exec", { command: "pwd" })] },
       {
         role: "assistant",
-        __o: { catalogSource: true, catalogTruncated: true },
+        __aurotrone: { catalogSource: true, catalogTruncated: true },
         content: [{ type: "toolResult", ...result("catalog", "visible preview…") }],
       },
     ],
@@ -626,14 +626,14 @@ it("recalls shell calls and optionally joins their results by ID, not by proximi
       {
         role: "assistant",
         timestamp: 20,
-        content: [call("imported", "mcp__o__exec", { command: "uname" }, "toolcall")],
+        content: [call("imported", "mcp__aurotrone__exec", { command: "uname" }, "toolcall")],
       },
       result("wrapper", "not-for-recall-wrapper-output"),
       result("native", "/work"),
       result("reused", "not-for-recall-ambiguous-output"),
       {
         role: "custom",
-        customType: "o.nested-tool.v1",
+        customType: "aurotrone.nested-tool.v1",
         display: true,
         timestamp: 30,
         content: [

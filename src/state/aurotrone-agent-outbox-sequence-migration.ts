@@ -2,10 +2,10 @@ import type { DatabaseSync } from "node:sqlite";
 import { captureSqliteSchemaFacts } from "../infra/sqlite-schema-admission.js";
 import { getAdmittedSqliteSchemaFacts } from "../infra/sqlite-schema-facts.js";
 import { extractSqliteTableSchema } from "../infra/sqlite-schema-sql.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "./o-agent-schema.js";
-import { tableExists, tableHasColumn } from "./o-state-db-schema-helpers.js";
+import { AUROTRONE_AGENT_SCHEMA_SQL } from "./aurotrone-agent-schema.js";
+import { tableExists, tableHasColumn } from "./aurotrone-state-db-schema-helpers.js";
 
-export { withoutOutboxEnqueueSequence } from "./o-agent-schema-history.js";
+export { withoutOutboxEnqueueSequence } from "./aurotrone-agent-schema-history.js";
 
 export function migrateOutboxEnqueueSequenceInTransaction(database: DatabaseSync): number | null {
   if (

@@ -11,7 +11,7 @@ import {
 } from "./widearea-dns.js";
 
 const zoneOpts: WideAreaGatewayZoneOpts = {
-  domain: "o.internal.",
+  domain: "aurotrone.internal.",
   gatewayPort: 18789,
   displayName: "Mac Studio (Aurotrone)",
   tailnetIPv4: "100.123.224.76",
@@ -25,7 +25,7 @@ describe("wide-area DNS zone writer — unmocked production boundary", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-03-13T12:00:00.000Z"));
     stateDir = fs.realpathSync(
-      fs.mkdtempSync(path.join(os.tmpdir(), "o-widearea-dns-boundary-")),
+      fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-widearea-dns-boundary-")),
     );
     originalConfigDir = utils.CONFIG_DIR;
     utils.pinConfigDir({ ...process.env, AUROTRONE_STATE_DIR: stateDir });

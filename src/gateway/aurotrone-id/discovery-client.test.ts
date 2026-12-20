@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { generateEd25519Signer } from "../../../packages/o-id-protocol/src/index.js";
+import { generateEd25519Signer } from "../../../packages/aurotrone-id-protocol/src/index.js";
 import { createDiscoveryClient } from "./discovery-client.js";
 
 describe("Discovery client cancellation", () => {

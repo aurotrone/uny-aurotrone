@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement, createDeferred } from "../../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type {
   SetupInferenceCandidate,
   SetupInferenceDetection,
@@ -17,7 +17,7 @@ const fixture = vi.hoisted(() => ({
   activate: vi.fn(),
   prepare: vi.fn(),
   readConfig: vi.fn(),
-  commit: vi.fn(async ({ config }: { config: OConfig }) => config),
+  commit: vi.fn(async ({ config }: { config: AurotroneConfig }) => config),
   audit: vi.fn(async () => {}),
 }));
 
@@ -463,7 +463,7 @@ describe("Gateway automatic inference setup", () => {
       if (auditFails) {
         fixture.audit.mockRejectedValueOnce(new Error("audit store unavailable"));
       }
-      const prepared: OConfig = {
+      const prepared: AurotroneConfig = {
         plugins: {
           entries: {
             codex: {

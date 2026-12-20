@@ -54,7 +54,7 @@ suite.define(() => {
           });
           await page.goto(controlUiSessionUrl(suite.server.baseUrl, sessionKey));
           const details = await openChatDetails(page);
-          const progress = details.locator("o-chat-details-progress");
+          const progress = details.locator("aurotrone-chat-details-progress");
           await progress.getByRole("paragraph").filter({ hasText: message }).waitFor();
           const groups = details.locator("[data-details-group]");
           expect(
@@ -176,7 +176,7 @@ suite.define(() => {
           if (captureUiProofEnabled) {
             const frame = await takeControlUiScreenshotFrame(
               page,
-              page.locator("o-chat-pane").filter({ visible: true }),
+              page.locator("aurotrone-chat-pane").filter({ visible: true }),
               content,
               { animations: "disabled" },
             );
@@ -242,7 +242,7 @@ suite.define(() => {
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, sessionKey));
         await page.getByText("Details first-click fixture.", { exact: true }).waitFor();
         await selectChatLayoutAction(page, "Open split view");
-        const panes = page.locator("o-chat-pane.chat-split-view__pane");
+        const panes = page.locator("aurotrone-chat-pane.chat-split-view__pane");
         await polledCount(panes).toBe(2);
         const left = panes.first();
         await expect
@@ -305,7 +305,7 @@ suite.define(() => {
             },
             "sessions.files.list": {
               sessionKey,
-              root: "/workspace/o/session-details",
+              root: "/workspace/aurotrone/session-details",
               gitCheckout: true,
               files: [],
               browser: { path: "", entries: [] },
@@ -331,10 +331,10 @@ suite.define(() => {
                 kind: "direct",
                 label: "Session Details and task progress",
                 createdActor: { type: "human", id: "ada", label: "Ada" },
-                spawnedCwd: "/workspace/o/session-details",
+                spawnedCwd: "/workspace/aurotrone/session-details",
                 worktree: {
                   id: "details-tree",
-                  repoRoot: "/workspace/o",
+                  repoRoot: "/workspace/aurotrone",
                   branch: "feature/session-details",
                 },
                 model: "demo-model",
@@ -401,7 +401,7 @@ suite.define(() => {
         const environment = details.locator('[data-details-group="environment"]');
         expect(await environment.textContent()).toContain("feature/session-details");
         expect(await environment.textContent()).not.toContain(
-          "/workspace/o/session-details",
+          "/workspace/aurotrone/session-details",
         );
         expect(await details.locator('[data-details-group="context"]').count()).toBe(0);
         await composer.click();

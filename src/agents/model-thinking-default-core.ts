@@ -9,7 +9,7 @@ import {
   type ThinkingCatalogEntry,
 } from "../auto-reply/thinking.shared.js";
 import { MODEL_APIS } from "../config/model-config-vocabulary.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { mergeProfileDefaultOrigin } from "../plugins/provider-manifest-defaults.js";
 import type { ProviderThinkingPolicySource } from "../plugins/provider-thinking.types.js";
 import { resolveAgentEntry } from "./agent-scope-config.js";
@@ -22,7 +22,7 @@ import { buildConfiguredModelCatalog } from "./model-selection-shared.js";
 import { withoutOverriddenThinkingProfile } from "./model-thinking-compat.js";
 
 type ThinkingDefaultParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   provider: string;
   model: string;
   catalog?: ThinkingCatalogEntry[];
@@ -35,7 +35,7 @@ type ThinkingDefaultParams = {
 };
 
 export function buildThinkingCatalog(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   provider?: string | null;
   model?: string | null;
 }): ModelCatalogEntry[] {
@@ -78,7 +78,7 @@ export function buildThinkingCatalog(params: {
 }
 
 export function resolveConfiguredThinkingDefaultCore(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   provider: string;
   model: string;
   agentId?: string;

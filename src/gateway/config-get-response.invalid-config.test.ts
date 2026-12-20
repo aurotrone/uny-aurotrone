@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as runtimeSnapshot from "../config/runtime-snapshot.js";
-import type { ConfigFileSnapshot } from "../config/types.o.js";
+import type { ConfigFileSnapshot } from "../config/types.aurotrone.js";
 import { invalidateConfigGetResponseCache, readConfigGetResponse } from "./config-get-response.js";
 
 type DiagnosticSnapshot = Omit<ConfigFileSnapshot, "sourceConfig">;

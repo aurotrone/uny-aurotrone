@@ -44,7 +44,7 @@ describe("Access page recovery history", () => {
         "Only the owner can see who has access. Open this page from an approved owner browser.",
       ),
     );
-    expect(request).not.toHaveBeenCalledWith("oId.people", {});
+    expect(request).not.toHaveBeenCalledWith("aurotroneId.people", {});
     expect(container.textContent).not.toContain("member@example.test");
     expect(container.textContent).not.toContain("Recovery kit history");
     expect(container.textContent).not.toContain(recoveryUse.memberName);

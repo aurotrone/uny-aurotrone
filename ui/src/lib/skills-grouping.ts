@@ -11,11 +11,11 @@ export type SkillGroup = {
 };
 
 const SKILL_SOURCE_GROUPS: Array<{ id: string; labelKey: string; sources: string[] }> = [
-  { id: "workspace", labelKey: "skillGroups.workspace", sources: ["o-workspace"] },
-  { id: "learned", labelKey: "skillGroups.learned", sources: ["o-workshop"] },
-  { id: "built-in", labelKey: "skillGroups.builtIn", sources: ["o-bundled"] },
-  { id: "installed", labelKey: "skillGroups.installed", sources: ["o-managed"] },
-  { id: "extra", labelKey: "skillGroups.extra", sources: ["o-extra"] },
+  { id: "workspace", labelKey: "skillGroups.workspace", sources: ["aurotrone-workspace"] },
+  { id: "learned", labelKey: "skillGroups.learned", sources: ["aurotrone-workshop"] },
+  { id: "built-in", labelKey: "skillGroups.builtIn", sources: ["aurotrone-bundled"] },
+  { id: "installed", labelKey: "skillGroups.installed", sources: ["aurotrone-managed"] },
+  { id: "extra", labelKey: "skillGroups.extra", sources: ["aurotrone-extra"] },
 ];
 
 export function groupSkills(skills: SkillStatusEntry[]): SkillGroup[] {

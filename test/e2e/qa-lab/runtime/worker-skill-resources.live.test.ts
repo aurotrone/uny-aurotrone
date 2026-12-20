@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { GatewayClient } from "o/plugin-sdk/gateway-runtime";
+import type { GatewayClient } from "aurotrone/plugin-sdk/gateway-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createQaGatewayChild } from "../../../../extensions/qa-lab/api.js";
 import { runQaGatewayFixture, stopQaGatewayFixture } from "../../../helpers/qa-gateway-cleanup.js";
@@ -73,7 +73,7 @@ describe.skipIf(!LIVE || process.platform !== "linux")("live worker skill resour
     "uses delivered skill paths and recovers failed cleanup before a no-skill turn",
     { timeout: 660_000 },
     async ({ signal }) => {
-      const root = await fs.realpath(tempDirs.make("o-worker-skill-live-"));
+      const root = await fs.realpath(tempDirs.make("aurotrone-worker-skill-live-"));
       const nodeHome = path.join(root, "node-home");
       const nodeState = path.join(root, "node-state");
       const nodeTmp = path.join(root, "node-tmp");
@@ -268,7 +268,7 @@ describe.skipIf(!LIVE || process.platform !== "linux")("live worker skill resour
               const runId = await start(instruction);
               await vi.waitFor(async () => {
                 const allocations = (await fs.readdir(remote)).filter((name) =>
-                  name.startsWith("o-inbound-"),
+                  name.startsWith("aurotrone-inbound-"),
                 );
                 expect(allocations).toHaveLength(1);
                 const copied = path.join(remote, allocations[0]!, "0");
@@ -294,7 +294,7 @@ describe.skipIf(!LIVE || process.platform !== "linux")("live worker skill resour
                   digest: createHash("sha256").update(payload).digest("hex"),
                   executable: true,
                 });
-                expect(receipt.directory).toMatch(/\/o-inbound-[0-9a-f-]+\/0$/u);
+                expect(receipt.directory).toMatch(/\/aurotrone-inbound-[0-9a-f-]+\/0$/u);
                 expect(receipt.ancestors).toContain(nodePid);
                 expect(receipt.ancestors).not.toContain(gateway.pid);
                 await finish(receipt, runId);
@@ -315,7 +315,7 @@ describe.skipIf(!LIVE || process.platform !== "linux")("live worker skill resour
                 });
               },
             );
-            const abandoned = path.join(remote, `o-inbound-${randomUUID()}`);
+            const abandoned = path.join(remote, `aurotrone-inbound-${randomUUID()}`);
             await skillTurn(
               "held",
               `$${SKILL} Run the held probe and report the result.`,
@@ -339,7 +339,7 @@ describe.skipIf(!LIVE || process.platform !== "linux")("live worker skill resour
                 expect(await fs.readFile(path.join(abandoned, "0/payload.txt"))).toEqual(payload);
               },
             );
-            const attachment = path.join(remote, `o-inbound-${randomUUID()}`);
+            const attachment = path.join(remote, `aurotrone-inbound-${randomUUID()}`);
             const projectFile = path.join(remote, "project-sentinel.txt");
             await fs.mkdir(attachment);
             await fs.writeFile(path.join(attachment, "attachment.txt"), "attachment survives\n");
@@ -348,7 +348,7 @@ describe.skipIf(!LIVE || process.platform !== "linux")("live worker skill resour
               key,
               toolOverrides: { skills: { [SKILL]: false } },
             });
-            const probe = `node -e 'const fs=require("node:fs");const result={cwd:process.cwd(),directories:fs.readdirSync(".").filter(n=>n.startsWith("o-inbound-"))};fs.writeFileSync("cleanup-no-skills.json",JSON.stringify(result));console.log(JSON.stringify(result))'`;
+            const probe = `node -e 'const fs=require("node:fs");const result={cwd:process.cwd(),directories:fs.readdirSync(".").filter(n=>n.startsWith("aurotrone-inbound-"))};fs.writeFileSync("cleanup-no-skills.json",JSON.stringify(result));console.log(JSON.stringify(result))'`;
             const recovery = await start(
               `Do not use skills. In the session workspace, execute this exact command: ${probe}. Report the actual output without changing or deleting other files.`,
             );

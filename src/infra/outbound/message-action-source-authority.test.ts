@@ -6,7 +6,7 @@ import * as jobs from "../../cron/active-jobs.js";
 import { prepareCronRunAdmission } from "../../cron/run-admission.js";
 import { TEST_SCHEDULED_EXECUTION } from "../../cron/scheduled-occurrence.test-support.js";
 import * as capability from "../../gateway/message-action-turn-capability.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import * as admission from "../sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../sqlite-worker-owner-probe.test-support.js";
 import { runMessageAction } from "./message-action-runner.js";
@@ -16,7 +16,7 @@ afterEach(() => vi.restoreAllMocks());
 it.each(["stale-attempt", "revoked-capability"] as const)(
   "refuses a scheduled source commit with %s authority",
   async (mode) =>
-    withOTestState({ scenario: "minimal" }, async () => {
+    withAurotroneTestState({ scenario: "minimal" }, async () => {
       const f = createSessionCompoundWorkerFixture();
       const jobId = "source-reply-job";
       const runId = "source-reply-run";

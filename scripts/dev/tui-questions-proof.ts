@@ -9,7 +9,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import type { QuestionWaitAnswerResult } from "../../packages/gateway-protocol/src/schema/questions.js";
 import { iterateAnsiSegments } from "../../packages/terminal-core/src/ansi-sequences.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import {
   PtyTestScreen,
   startPty,
@@ -57,7 +57,7 @@ async function childMain(mode: string, args: string[]) {
   }
   if (mode === "--rpc-child") {
     const { callGateway } = await import("../../src/gateway/call.js");
-    const config: OConfig = JSON.parse(
+    const config: AurotroneConfig = JSON.parse(
       await readFile(process.env.AUROTRONE_CONFIG_PATH!, "utf8"),
     );
     const result = await callGateway({
@@ -207,7 +207,7 @@ function modelQuestionEvents(callId: string, question = questionText) {
 }
 
 async function runProof(outputDir: string) {
-  const scratch = await mkdtemp(path.join(tmpdir(), "o-question-proof-state-"));
+  const scratch = await mkdtemp(path.join(tmpdir(), "aurotrone-question-proof-state-"));
   const requestLog = path.join(scratch, "model-requests.jsonl");
   const token = randomUUID();
   const redact = (value: string) => value.replaceAll(token, "[isolated Gateway token]");
@@ -313,7 +313,7 @@ async function runProof(outputDir: string) {
       const modeDir = path.join(scratch, mode);
       await mkdir(path.join(modeDir, "workspace"), { recursive: true });
       await mkdir(path.join(modeDir, "home"), { recursive: true });
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         gateway: { mode: "local", port: gatewayPort, auth: { mode: "token", token } },
         discovery: { mdns: { mode: "off" } },
         plugins: { enabled: false, slots: { memory: "none" } },
@@ -559,6 +559,6 @@ if (args[0]?.endsWith("-child")) {
   );
   const output = args[1]
     ? path.resolve(args[1])
-    : await mkdtemp(path.join(tmpdir(), "o-question-proof-evidence-"));
+    : await mkdtemp(path.join(tmpdir(), "aurotrone-question-proof-evidence-"));
   await runProof(output);
 }

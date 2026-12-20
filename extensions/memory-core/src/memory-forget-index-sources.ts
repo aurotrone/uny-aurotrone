@@ -1,4 +1,4 @@
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
 import { captureMemoryAgentReadTarget } from "./memory-agent-database.js";
 import type { Quotations } from "./memory-forget-content.js";
 import type { ForgetIndexPlan, ForgetIndexReadInput } from "./memory-forget-index-task.js";

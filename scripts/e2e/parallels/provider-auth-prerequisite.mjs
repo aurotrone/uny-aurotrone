@@ -103,6 +103,6 @@ export function runParallelsPrerequisiteEval(argv, env, io) {
     reason = error === INVALID_ARGUMENTS ? "invalid_arguments" : "internal_error";
   }
   const status = reason === null ? "ready" : "blocked";
-  io.write(`${JSON.stringify({ schema: "o.parallels-prerequisite.v1", status, reason })}\n`);
+  io.write(`${JSON.stringify({ schema: "aurotrone.parallels-prerequisite.v1", status, reason })}\n`);
   return status === "ready" ? 0 : 1;
 }

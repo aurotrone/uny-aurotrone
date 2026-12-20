@@ -33,7 +33,7 @@ it.each([false, true])(
   "reports installation facts with usable guidance (launcher override: %s)",
   async (launcherOverride) => {
     const serviceVersion = "2026.9.4";
-    const root = await fs.realpath(tempDirs.make("o-status-prefix-drift-"));
+    const root = await fs.realpath(tempDirs.make("aurotrone-status-prefix-drift-"));
     const serviceRoot = path.join(root, "prefix-a", "lib", "node_modules", "aurotrone");
     const activeRoot = path.join(root, "prefix-b", "lib", "node_modules", "aurotrone");
     for (const [fixturePackageRoot, version] of [
@@ -116,7 +116,7 @@ it.each([
     });
     expect(summary).toMatchObject({
       installed,
-      managedByO: false,
+      managedByAurotrone: false,
       externallyManaged: installed,
       loadedText,
     });
@@ -160,7 +160,7 @@ it("preserves running service state when optional layout diagnostics fail", asyn
     label: "systemd",
     installed: true,
     loadState: { status: "loaded" },
-    managedByO: true,
+    managedByAurotrone: true,
     externallyManaged: false,
     loadedText: "enabled",
     runtime: { status: "running", pid: 1234 },
@@ -194,7 +194,7 @@ it("passes command environment to runtime and loaded checks", async () => {
 
 it("includes suspicious systemd cgroup hygiene in the service runtime summary", async () => {
   const systemd = {
-    unit: "o-gateway.service",
+    unit: "aurotrone-gateway.service",
     killMode: "process",
     tasksCurrent: 807,
     memoryCurrent: 11_918_534_246,
@@ -231,7 +231,7 @@ it.each(["stopped", "running"] as const)(
   "shows a masked Gateway's recovery hint while %s",
   async (status) => {
     const message =
-      "Service is masked. Run systemctl --user unmask o-gateway.service, then retry.";
+      "Service is masked. Run systemctl --user unmask aurotrone-gateway.service, then retry.";
     const summary = await readService({
       readRuntime: async () => ({
         status,
@@ -251,8 +251,8 @@ it("renders root-status recovery guidance for a rejected node runtime", async ()
     createService({}),
   );
   vi.spyOn(
-    await import("../infra/o-root.js"),
-    "resolveOPackageRoot",
+    await import("../infra/aurotrone-root.js"),
+    "resolveAurotronePackageRoot",
   ).mockResolvedValue(null);
   vi.spyOn(await import("../daemon/node-service.js"), "resolveNodeService").mockReturnValue(
     createService({

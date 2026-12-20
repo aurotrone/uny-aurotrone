@@ -1,7 +1,7 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
-import type { DB as StateDatabase } from "../state/o-state-db.generated.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import type { DB as StateDatabase } from "../state/aurotrone-state-db.generated.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { disposeSessionReadContexts } from "./server-methods/sessions-read-cache.test-support.js";
 import type { GatewayRequestContext } from "./server-methods/types.js";
@@ -43,7 +43,7 @@ test.each([
   await createSessionStoreDir();
   const { sessionId, sessionKey, agentId } = REQUEST;
   await writeSessionStore({ entries: { [sessionKey]: sessionStoreEntry(sessionId) } });
-  const database = openOStateDatabase();
+  const database = openAurotroneStateDatabase();
   const placements = createWorkerSessionPlacementStore({ database });
   const { attached } = createDispatchEnvironmentFixtures();
   const environment = {

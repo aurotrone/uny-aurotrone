@@ -14,7 +14,7 @@ import {
 const confirmation = "--confirmed-no-running-tools";
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const creatorPid = (path) =>
-  Number(basename(path).match(/^o-pr-anchor-v3\.([0-9]+)\./)?.[1]);
+  Number(basename(path).match(/^aurotrone-pr-anchor-v3\.([0-9]+)\./)?.[1]);
 
 function processScan() {
   const run = (command, args) => {
@@ -56,7 +56,7 @@ function processScan() {
     if (record.startsWith("p")) {
       pid = Number(record.slice(1));
     }
-    if (record.startsWith("n") && pid && /o-pr-anchor-v3\.|[a-f0-9]{64}/.test(record)) {
+    if (record.startsWith("n") && pid && /aurotrone-pr-anchor-v3\.|[a-f0-9]{64}/.test(record)) {
       files.push({ pid, name: record.slice(1) });
     }
   }

@@ -2,12 +2,12 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { resolveDefaultAgentId } from "o/plugin-sdk/agent-scope-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { normalizeAgentId } from "o/plugin-sdk/routing";
-import type { PluginDoctorStateMigration } from "o/plugin-sdk/runtime-doctor-migrations";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { escapeRegExp } from "o/plugin-sdk/text-utility-runtime";
+import { resolveDefaultAgentId } from "aurotrone/plugin-sdk/agent-scope-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { normalizeAgentId } from "aurotrone/plugin-sdk/routing";
+import type { PluginDoctorStateMigration } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { escapeRegExp } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { resolveDefaultDbPath, resolveStorageOptions } from "./config.js";
 import { acquireMemoryTableUsage, resolveLocalTablePath } from "./lancedb-custody.js";
 import {
@@ -24,7 +24,7 @@ type LanceDbTable = Awaited<ReturnType<LanceDbConnection["openTable"]>>;
 
 const LEGACY_ENVELOPE_DELETE_BATCH_SIZE = 500;
 
-function resolveLegacyMemoryOwner(config: OConfig): {
+function resolveLegacyMemoryOwner(config: AurotroneConfig): {
   agentId: string;
   label: "default" | "system";
 } {
@@ -95,7 +95,7 @@ function resolveHome(env: NodeJS.ProcessEnv): string {
 }
 
 function resolveConfiguredDbPath(
-  config: OConfig,
+  config: AurotroneConfig,
   env: NodeJS.ProcessEnv,
   pluginRoot: string,
   stateDir: string,
@@ -115,7 +115,7 @@ function resolveConfiguredDbPath(
 }
 
 async function openMemoryTable(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   pluginRoot: string;
   stateDir: string;

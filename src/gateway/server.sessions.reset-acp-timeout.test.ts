@@ -25,7 +25,7 @@ import {
 } from "../sessions/session-state-events.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { withLocalGatewayRequestScope } from "./local-request-context.js";
 import {
   expectResetAcpState,
@@ -54,7 +54,7 @@ const {
   resetConfiguredGlobalAgentSessionStore,
 } = setupGatewaySessionsHandlerTestHarness();
 
-afterEach(closeOStateDatabaseForTest);
+afterEach(closeAurotroneStateDatabaseForTest);
 
 type ResetOptions = Parameters<
   typeof import("./session-reset-service.js").performGatewaySessionReset

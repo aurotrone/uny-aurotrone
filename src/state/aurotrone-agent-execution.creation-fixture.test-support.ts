@@ -7,16 +7,16 @@ import {
   type SqliteWorkerAdmissionRequest,
 } from "../infra/sqlite-worker-operation-admission.js";
 import {
-  closeOAgentDatabasesAsync,
-  resolveOAgentSqlitePath,
-} from "./o-agent-db.js";
-import type { AgentDatabaseRequestExecutionSource } from "./o-agent-execution-admission-contract.js";
-import { closeOStateDatabaseAsync } from "./o-state-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  resolveAurotroneAgentSqlitePath,
+} from "./aurotrone-agent-db.js";
+import type { AgentDatabaseRequestExecutionSource } from "./aurotrone-agent-execution-admission-contract.js";
+import { closeAurotroneStateDatabaseAsync } from "./aurotrone-state-db.js";
 
 export const agentCreationWitnessTempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeOAgentDatabasesAsync();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneAgentDatabasesAsync();
+    await closeAurotroneStateDatabaseAsync();
     cleanup();
   }),
 );
@@ -28,7 +28,7 @@ export function createAgentCreationWitnessFixture() {
     ),
   };
   const options = { agentId: "main", env };
-  return { ...options, path: resolveOAgentSqlitePath(options) };
+  return { ...options, path: resolveAurotroneAgentSqlitePath(options) };
 }
 
 export function createAliasedAgentCreationWitnessFixture() {

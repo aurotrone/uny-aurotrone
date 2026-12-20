@@ -42,7 +42,7 @@ it("blocks inviting to a role whose sandbox cannot start and offers to ask Aurot
       ready: false,
       reason: "image_missing",
       backend: "docker",
-      image: "o-sandbox:trixie-slim",
+      image: "aurotrone-sandbox:trixie-slim",
       doctorBuilds: true,
     });
     setReadiness = update;
@@ -61,7 +61,7 @@ it("blocks inviting to a role whose sandbox cannot start and offers to ask Aurot
   expect(notice()?.textContent).toContain(
     "The guest role needs a sandbox. The image this role needs to start its sandbox is missing.",
   );
-  expect(notice()?.textContent).not.toMatch(/o (doctor|config)|--fix|docker build/);
+  expect(notice()?.textContent).not.toMatch(/aurotrone (doctor|config)|--fix|docker build/);
   expect(notice()?.querySelector("a")).toBeNull();
   const button = (name: string) =>
     [...notice()!.querySelectorAll("button")].find((candidate) => candidate.textContent === name);

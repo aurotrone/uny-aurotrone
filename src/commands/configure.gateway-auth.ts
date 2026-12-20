@@ -1,7 +1,7 @@
 import { resolveMutableAgentEntry } from "../agents/agent-scope-config.js";
 import { resolveAgentEffectiveModelPrimary } from "../agents/agent-scope.js";
 import { resolveConfiguredModelPolicyAllow } from "../agents/model-selection-shared.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { resolveAgentModelPrimaryValue } from "../config/model-input.js";
 import { applyModelAllowlist } from "../flows/model-picker-allowlist.js";
 import {
@@ -33,7 +33,7 @@ type ProviderChoiceModelPrompt = {
   loadCatalog?: boolean;
 };
 
-function hasConfiguredProviderModels(cfg: OConfig, provider: string | undefined): boolean {
+function hasConfiguredProviderModels(cfg: AurotroneConfig, provider: string | undefined): boolean {
   if (!provider) {
     return false;
   }
@@ -46,13 +46,13 @@ function hasConfiguredProviderModels(cfg: OConfig, provider: string | undefined)
   );
 }
 
-function listConfiguredModelProviders(cfg: OConfig): string[] {
+function listConfiguredModelProviders(cfg: AurotroneConfig): string[] {
   return Object.entries(cfg.models?.providers ?? {})
     .filter(([, provider]) => (provider.models?.length ?? 0) > 0)
     .map(([provider]) => provider);
 }
 
-function resolveSingleConfiguredProvider(cfg: OConfig): string | undefined {
+function resolveSingleConfiguredProvider(cfg: AurotroneConfig): string | undefined {
   const configuredProviders = listConfiguredModelProviders(cfg);
   return configuredProviders.length === 1 ? configuredProviders[0] : undefined;
 }
@@ -64,7 +64,7 @@ function resolveProviderFromModelRef(model: string | undefined): string | undefi
 }
 
 function resolveCanonicalOpenAISelectionForLegacyCodexPrimary(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   target: OnboardingAgentTarget,
   selectedModels: readonly string[],
 ): string | undefined {
@@ -80,11 +80,11 @@ function resolveCanonicalOpenAISelectionForLegacyCodexPrimary(
 }
 
 export async function promptAuthConfig(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   runtime: RuntimeEnv,
   prompter: WizardPrompter,
   target: OnboardingAgentTarget = resolveOnboardingAgentTarget(cfg),
-): Promise<OConfig> {
+): Promise<AurotroneConfig> {
   let next = cfg;
   let authChoice = "skip";
   let preferredProvider: string | undefined;

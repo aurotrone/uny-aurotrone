@@ -7,7 +7,7 @@ import { listKnownProviderAuthEnvVarNamesCore } from "../../src/secrets/provider
 if (!process.env.OPENAI_API_KEY?.trim()) {
   throw new Error("OPENAI_API_KEY is required");
 }
-const scratch = path.resolve(".o/tmp");
+const scratch = path.resolve(".aurotrone/tmp");
 fs.mkdirSync(scratch, { recursive: true });
 const root = fs.mkdtempSync(path.join(scratch, "quiet-launch-"));
 const home = path.join(root, "source-home");
@@ -39,8 +39,8 @@ Object.assign(env, {
   HOME: home,
   USERPROFILE: home,
   AUROTRONE_HOME: home,
-  AUROTRONE_STATE_DIR: path.join(home, ".o"),
-  AUROTRONE_CONFIG_PATH: path.join(home, ".o/o.json"),
+  AUROTRONE_STATE_DIR: path.join(home, ".aurotrone"),
+  AUROTRONE_CONFIG_PATH: path.join(home, ".aurotrone/aurotrone.json"),
   XDG_CONFIG_HOME: path.join(home, ".config"),
   XDG_DATA_HOME: path.join(home, ".local/share"),
   XDG_STATE_HOME: path.join(home, ".local/state"),

@@ -1,11 +1,11 @@
 import Foundation
-import OChatUI
-import OProtocol
+import AurotroneChatUI
+import AurotroneProtocol
 
 extension GatewayConnection {
     func updateNativeChatSubscription(
         owner: UUID?,
-        target: OChatSessionTarget?) async throws
+        target: AurotroneChatSessionTarget?) async throws
     {
         let previous = self.nativeChatSubscriptionTail
         let task = Task { [self] in
@@ -27,7 +27,7 @@ extension GatewayConnection {
                 self.conversationOwnershipScope(sessionKey: $0.sessionKey, agentID: $0.agentID)
             })
             for scope in self.nativeChatSubscribedScopes.subtracting(desired) {
-                let request = OChatGatewayRequest(
+                let request = AurotroneChatGatewayRequest(
                     method: "sessions.messages.unsubscribe",
                     params: ["key": AnyCodable(scope.sessionKey)].merging(
                         scope.agentID.map { ["agentId": AnyCodable($0)] } ?? [:],
@@ -39,7 +39,7 @@ extension GatewayConnection {
                 self.nativeChatSubscribedScopes.remove(scope)
             }
             for scope in desired.subtracting(self.nativeChatSubscribedScopes) {
-                let request = OChatGatewayRequests.subscribeSessionMessages(
+                let request = AurotroneChatGatewayRequests.subscribeSessionMessages(
                     sessionKey: scope.sessionKey,
                     agentID: scope.agentID)
                 _ = try await self.request(

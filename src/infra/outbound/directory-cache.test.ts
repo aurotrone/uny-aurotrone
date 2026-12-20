@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { DirectoryCache, buildDirectoryCacheKey } from "./directory-cache.js";
 
 describe("buildDirectoryCacheKey", () => {
@@ -35,8 +35,8 @@ describe("DirectoryCache", () => {
   it.each([-60_000, 60_000])("expires by elapsed ttl after a %i ms clock step", (clockStepMs) => {
     vi.useFakeTimers({ toFake: ["Date", "performance"] });
     const cache = new DirectoryCache<string>(1_000);
-    const cfgA = {} as OConfig;
-    const cfgB = {} as OConfig;
+    const cfgA = {} as AurotroneConfig;
+    const cfgB = {} as AurotroneConfig;
 
     cache.set("a", "first", cfgA);
     expect(cache.get("a", cfgA)).toBe("first");
@@ -53,8 +53,8 @@ describe("DirectoryCache", () => {
 
   it("evicts least-recent entries, refreshes insertion order, and clears matches", () => {
     const cache = new DirectoryCache<string>(60_000, 2);
-    const cfg = {} as OConfig;
-    const otherCfg = {} as OConfig;
+    const cfg = {} as AurotroneConfig;
+    const otherCfg = {} as AurotroneConfig;
 
     cache.set("a", "A", cfg);
     cache.set("b", "B", cfg);
@@ -77,7 +77,7 @@ describe("DirectoryCache", () => {
 
   it("uses the default max size when maxSize is non-finite", () => {
     const cache = new DirectoryCache<number>(60_000, Number.NaN);
-    const cfg = {} as OConfig;
+    const cfg = {} as AurotroneConfig;
 
     for (let i = 0; i <= 2000; i++) {
       cache.set(`key-${i}`, i, cfg);

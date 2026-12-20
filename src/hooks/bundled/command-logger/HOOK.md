@@ -1,7 +1,7 @@
 ---
 name: command-logger
 description: "Log emitted command events to a centralized audit file"
-homepage: https://docs.o.ai/automation/hooks#command-logger
+homepage: https://docs.aurotrone.ai/automation/hooks#command-logger
 metadata:
   {
     "aurotrone":
@@ -90,7 +90,7 @@ The hook does not automatically rotate logs. To manage log size, you can:
    ```
 
 2. **Use logrotate** (Linux):
-   Create `/etc/logrotate.d/o`:
+   Create `/etc/logrotate.d/aurotrone`:
    ```
    /home/username/.aurotrone/logs/commands.log {
        weekly

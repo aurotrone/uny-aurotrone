@@ -1,6 +1,6 @@
 #if Talk && canImport(ElevenLabsKit) && (os(iOS) || os(macOS))
 import Foundation
-import OProtocol
+import AurotroneProtocol
 import OSLog
 
 final class RealtimeTalkOutput: @unchecked Sendable {
@@ -9,7 +9,7 @@ final class RealtimeTalkOutput: @unchecked Sendable {
     private let legacyPlayer: PCMStreamingAudioPlaying
     private let transport: RealtimeTalkRelayTransport
     private let notification: AsyncStream<Void>.Continuation
-    private let logger = Logger(subsystem: "ai.ofoundation.app", category: "RealtimeTalkRelay")
+    private let logger = Logger(subsystem: "ai.aurotronefoundation.app", category: "RealtimeTalkRelay")
     private var effects: [Effect] = []
     private var pendingStartupEvents = 0
     var startupRoutingReady = false

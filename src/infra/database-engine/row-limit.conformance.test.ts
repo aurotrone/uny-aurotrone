@@ -4,12 +4,12 @@ import { pruneChannelIngressInDatabase } from "../../channels/message/ingress-qu
 import { replaceSessionEntrySync } from "../../config/sessions/session-accessor.sqlite-entry.js";
 import { addSessionSuggestionInDatabase } from "../../config/sessions/session-suggestion-store.kernel.js";
 import { DebugProxyCaptureStore } from "../../proxy-capture/store.sqlite.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
-import type { DB } from "../../state/o-state-db.generated.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import type { DB } from "../../state/aurotrone-state-db.generated.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../../state/aurotrone-state-db.js";
 import type { WorkerWriteOperationContext } from "../../state/worker-operation-registry.js";
 import {
   redeemDevicePairingJoinCodeInWorker,
@@ -24,10 +24,10 @@ function withState(run: (fixture: ReturnType<typeof stateFixture>) => void) {
   return admit(() => run(stateFixture()));
 }
 function stateFixture() {
-  const database = openOStateDatabase();
+  const database = openAurotroneStateDatabase();
   const { db } = database;
   const write: WorkerWriteOperationContext["write"] = (operation) =>
-    runOStateWriteTransaction(operation, { database });
+    runAurotroneStateWriteTransaction(operation, { database });
   const context: WorkerWriteOperationContext = {
     open: () => database,
     stateOptions: () => ({ path: database.path, env: process.env }),
@@ -55,7 +55,7 @@ describe.each(engines)("%s retention and single-use storage", (engine) => {
 
   it("bounds resolved suggestions by tied ID order without deleting pending or other sessions", () =>
     admit(() => {
-      const database = openOAgentDatabase({ agentId: "main" });
+      const database = openAurotroneAgentDatabase({ agentId: "main" });
       const sessionKey = "agent:main:retention",
         otherKey = "agent:main:retention-other";
       for (const key of [sessionKey, otherKey]) {

@@ -2,7 +2,7 @@ import Foundation
 
 /// What each Live Activity surface draws for one content state. The widget, the Settings preview
 /// and the tests read this, so a state always looks the same wherever it appears.
-struct OActivityPresentation: Equatable {
+struct AurotroneActivityPresentation: Equatable {
     /// The status mark on the right of the compact island.
     enum Mark: Equatable {
         /// Three dots: the agent is working.
@@ -88,7 +88,7 @@ struct OActivityPresentation: Equatable {
     /// Changes when the step changes, so the list moves up.
     var stepID: Int
 
-    init(state: OActivityAttributes.ContentState, isStale: Bool = false) {
+    init(state: AurotroneActivityAttributes.ContentState, isStale: Bool = false) {
         let state = isStale ? Self.staleState(state) : state
         self.caption = state.caption
         self.stepID = state.stepID
@@ -186,7 +186,7 @@ struct OActivityPresentation: Equatable {
 
     /// A state that stopped updating is out of date: it must not look active.
     static func staleState(
-        _ state: OActivityAttributes.ContentState) -> OActivityAttributes.ContentState
+        _ state: AurotroneActivityAttributes.ContentState) -> AurotroneActivityAttributes.ContentState
     {
         switch state.phase {
         case .thinking, .working, .listening, .speaking, .muted, .question, .approval:

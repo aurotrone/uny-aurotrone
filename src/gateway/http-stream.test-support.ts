@@ -277,7 +277,7 @@ type BufferedReplacementCase = {
 function bufferedReplacement(
   name: string,
   replacement: BufferedReplacementCase["replacement"],
-  expected = "No response from O.",
+  expected = "No response from Aurotrone.",
 ): BufferedReplacementCase {
   return { name, replacement, finalText: replacement.text ?? "", expected };
 }
@@ -404,7 +404,7 @@ export function createOpenAiHttpTestClient(port: number): OpenAI {
   return new OpenAI({
     apiKey: "test",
     baseURL: `http://127.0.0.1:${port}/v1`,
-    defaultHeaders: { "x-o-scopes": "operator.write" },
+    defaultHeaders: { "x-aurotrone-scopes": "operator.write" },
     maxRetries: 0,
   });
 }

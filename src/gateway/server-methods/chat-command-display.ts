@@ -7,7 +7,7 @@ export function redactChatCommandContent(
   commandText: string,
 ): Record<string, unknown>[] | undefined {
   return content?.flatMap((block) => {
-    if (block.type === "o_pairing_qr") {
+    if (block.type === "aurotrone_pairing_qr") {
       return [];
     }
     return typeof block.text === "string"

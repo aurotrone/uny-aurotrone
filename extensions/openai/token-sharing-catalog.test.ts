@@ -1,8 +1,8 @@
-import { clearLiveCatalogCacheForTests } from "o/plugin-sdk/provider-catalog-live-runtime";
+import { clearLiveCatalogCacheForTests } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
 import type {
   ProviderCatalogContext,
   ProviderCatalogOutcome,
-} from "o/plugin-sdk/provider-catalog-shared";
+} from "aurotrone/plugin-sdk/provider-catalog-shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { OPENAI_API_BASE_URL } from "./base-url.js";
 import discoveryProvider from "./provider-discovery.js";
@@ -12,7 +12,7 @@ const mocks = vi.hoisted(() => ({
   resolveProviderAuthProfileMetadataAsync: vi.fn(),
 }));
 // mock-isolation: Token-sharing catalog fixtures do not read host credentials.
-vi.mock("o/plugin-sdk/provider-auth-runtime", () => mocks);
+vi.mock("aurotrone/plugin-sdk/provider-auth-runtime", () => mocks);
 
 type CatalogAuth = ReturnType<ProviderCatalogContext["resolveProviderAuth"]>;
 const fetchMock = vi.fn<typeof fetch>();

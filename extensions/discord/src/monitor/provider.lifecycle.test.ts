@@ -1,6 +1,6 @@
 import { EventEmitter } from "node:events";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { logVerbose } from "o/plugin-sdk/runtime-env";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import { GatewayCloseCodes, type GatewayPlugin } from "../internal/gateway.js";
 import {
@@ -20,8 +20,8 @@ type MockGateway = {
   emitter: EventEmitter;
 };
 
-vi.mock("o/plugin-sdk/runtime-env", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/runtime-env")>();
+vi.mock("aurotrone/plugin-sdk/runtime-env", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-env")>();
   return {
     ...actual,
     logVerbose: vi.fn(),

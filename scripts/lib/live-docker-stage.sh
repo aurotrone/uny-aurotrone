@@ -8,16 +8,16 @@ export COREPACK_HOME="${COREPACK_HOME:-$XDG_CACHE_HOME/node/corepack}"
 export NPM_CONFIG_CACHE="${NPM_CONFIG_CACHE:-$XDG_CACHE_HOME/npm}"
 export npm_config_cache="$NPM_CONFIG_CACHE"
 
-o_live_stage_workspace() {
+aurotrone_live_stage_workspace() {
   local dest_dir="${1:?destination directory required}"
-  o_live_stage_source_tree "$dest_dir"
-  o_live_stage_node_modules "$dest_dir"
-  o_live_link_runtime_tree "$dest_dir"
-  o_live_stage_state_dir "$dest_dir/.aurotrone-state"
-  o_live_prepare_staged_config
+  aurotrone_live_stage_source_tree "$dest_dir"
+  aurotrone_live_stage_node_modules "$dest_dir"
+  aurotrone_live_link_runtime_tree "$dest_dir"
+  aurotrone_live_stage_state_dir "$dest_dir/.aurotrone-state"
+  aurotrone_live_prepare_staged_config
 }
 
-o_live_stage_mounted_auth() {
+aurotrone_live_stage_mounted_auth() {
   if [ "${AUROTRONE_DOCKER_AUTH_PRESTAGED:-0}" = "1" ]; then
     return 0
   fi
@@ -49,7 +49,7 @@ o_live_stage_mounted_auth() {
   fi
 }
 
-o_live_stage_gemini_auth() {
+aurotrone_live_stage_gemini_auth() {
   local auth_type="gemini-api-key"
   if [ -z "${GEMINI_API_KEY:-}" ]; then
     [ -n "${GOOGLE_API_KEY:-}" ] || return 0
@@ -79,7 +79,7 @@ NODE
   echo "Using Gemini CLI auth type $auth_type"
 }
 
-o_live_run_setup_command() {
+aurotrone_live_run_setup_command() {
   local timeout_seconds="${1:?setup timeout seconds required}"
   local label="${2:?setup label required}"
   shift 2
@@ -100,7 +100,7 @@ o_live_run_setup_command() {
   fi
 }
 
-o_live_prepare_cli_backend() {
+aurotrone_live_prepare_cli_backend() {
   local command_path="${1:?CLI command required}"
   local package="${2:-}"
   local timeout_seconds="${3:?setup timeout required}"
@@ -109,7 +109,7 @@ o_live_prepare_cli_backend() {
     @*/*@* | [!@]*@*) pinned=1 ;;
   esac
   if [[ -n "$package" ]] && { [[ ! -x "$(command -v "$command_path" || true)" ]] || ((pinned)); }; then
-    o_live_run_setup_command "$timeout_seconds" "live CLI backend setup" npm install -g "$package" || return $?
+    aurotrone_live_run_setup_command "$timeout_seconds" "live CLI backend setup" npm install -g "$package" || return $?
   fi
   if [[ ! -x "$(command -v "$command_path" || true)" ]]; then
     echo "ERROR: CLI backend executable was not provisioned: $command_path (package=${package:-none})." >&2
@@ -117,7 +117,7 @@ o_live_prepare_cli_backend() {
   fi
 }
 
-o_live_prepare_cli_backend_docker_packages() {
+aurotrone_live_prepare_cli_backend_docker_packages() {
   local requested_providers="${1:-}"
   local requested_models="${2:-}"
   local metadata_json
@@ -201,12 +201,12 @@ NODE
   )" || return $?
   while IFS= read -r npm_package; do
     [[ -n "$npm_package" ]] || continue
-    o_live_run_setup_command 180 "live CLI backend setup" npm install -g "$npm_package" ||
+    aurotrone_live_run_setup_command 180 "live CLI backend setup" npm install -g "$npm_package" ||
       return $?
   done <<<"$packages"
 }
 
-o_live_resolve_unique_staged_file() {
+aurotrone_live_resolve_unique_staged_file() {
   local root_dir="${1:?staged root required}"
   local basename="${2:?staged file basename required}"
   if [[ ! -d "$root_dir" ]]; then
@@ -240,7 +240,7 @@ o_live_resolve_unique_staged_file() {
   printf '%s\n' "${match#"$root_dir"/}"
 }
 
-o_live_run_staged_script() {
+aurotrone_live_run_staged_script() {
   local stem="${1:?staged script stem required}"
   shift
 
@@ -258,7 +258,7 @@ o_live_run_staged_script() {
   return 1
 }
 
-o_live_stage_source_tree() {
+aurotrone_live_stage_source_tree() {
   local dest_dir="${1:?destination directory required}"
   local stage_mode="${AUROTRONE_LIVE_DOCKER_SOURCE_STAGE_MODE:-copy}"
 
@@ -280,7 +280,7 @@ o_live_stage_source_tree() {
     --exclude=.tmp \
     --exclude=.tmp-precommit-venv \
     --exclude=.worktrees \
-    --exclude=__o_vitest__ \
+    --exclude=__aurotrone_vitest__ \
     --exclude=relay.sock \
     --exclude='*.sock' \
     --exclude='*/*.sock' \
@@ -300,7 +300,7 @@ o_live_stage_source_tree() {
   node "$scripts_dir/live-docker-stage-private-sdk-exports.mjs" "$dest_dir"
 }
 
-o_live_link_runtime_tree() {
+aurotrone_live_link_runtime_tree() {
   local dest_dir="${1:?destination directory required}"
 
   if [ ! -e "$dest_dir/node_modules" ]; then
@@ -317,7 +317,7 @@ o_live_link_runtime_tree() {
   fi
 }
 
-o_live_stage_node_modules() {
+aurotrone_live_stage_node_modules() {
   local dest_dir="${1:?destination directory required}"
   local target_dir="$dest_dir/node_modules"
 
@@ -338,9 +338,9 @@ o_live_stage_node_modules() {
   mkdir -p "$target_dir/.vite-temp"
 }
 
-o_live_scrub_staged_plugin_index() {
+aurotrone_live_scrub_staged_plugin_index() {
   local dest_dir="${1:?destination directory required}"
-  local db_path="$dest_dir/state/o.sqlite"
+  local db_path="$dest_dir/state/aurotrone.sqlite"
 
   if [ ! -f "$db_path" ]; then
     return 0
@@ -368,7 +368,7 @@ try {
 NODE
 }
 
-o_live_stage_state_dir() {
+aurotrone_live_stage_state_dir() {
   local dest_dir="${1:?destination directory required}"
   local source_dir="${HOME}/.aurotrone"
 
@@ -396,7 +396,7 @@ o_live_stage_state_dir() {
       return "$status"
     fi
     chmod -R u+rwX "$dest_dir" || true
-    o_live_scrub_staged_plugin_index "$dest_dir"
+    aurotrone_live_scrub_staged_plugin_index "$dest_dir"
     if [ -d "$source_dir/workspace" ] && [ ! -e "$dest_dir/workspace" ]; then
       ln -s "$source_dir/workspace" "$dest_dir/workspace"
     fi
@@ -406,7 +406,7 @@ o_live_stage_state_dir() {
   export AUROTRONE_CONFIG_PATH="$dest_dir/aurotrone.json"
 }
 
-o_live_prepare_staged_config() {
+aurotrone_live_prepare_staged_config() {
   if [ ! -f "${AUROTRONE_CONFIG_PATH:-}" ]; then
     return 0
   fi

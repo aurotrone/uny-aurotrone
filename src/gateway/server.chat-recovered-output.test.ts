@@ -14,7 +14,7 @@ import { withinTest } from "../../test/helpers/promise.js";
 import { collectTextContentBlocks } from "../agents/content-blocks.js";
 import { loadPreparedModelRuntimeSnapshot } from "../agents/prepared-model-runtime.js";
 import { loadConfig } from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { readModelFallbackNotice } from "../shared/model-fallback-notice.js";
 import { setTestEnvValue } from "../test-utils/env.js";
 import {
@@ -128,7 +128,7 @@ function writeResponse(response: ServerResponse, model: string, attempt: number)
 
 beforeAll(async () => {
   resetGatewayTestState();
-  home = await setupGatewayTempHome({ prefix: "o-recovered-output-" });
+  home = await setupGatewayTempHome({ prefix: "aurotrone-recovered-output-" });
   setTestEnvValue("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "0");
   setTestEnvValue("AUROTRONE_BUNDLED_PLUGINS_DIR", path.join(process.cwd(), "extensions"));
   provider = createTrackedProvider(async (raw, response, request) => {
@@ -157,7 +157,7 @@ beforeAll(async () => {
     model.maxTokens = 256;
     return model;
   });
-  const entries: NonNullable<NonNullable<OConfig["agents"]>["entries"]> = {};
+  const entries: NonNullable<NonNullable<AurotroneConfig["agents"]>["entries"]> = {};
   const fallbacks: Record<string, string[]> = {
     fallback: ["openai/recovered"],
     terminal: ["openai/terminal-fallback"],
@@ -176,7 +176,7 @@ beforeAll(async () => {
       JSON.stringify({ retry: { provider: { maxRetries: 1 } } }),
     );
   }
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: {
       ownership: "explicit",
       defaults: { workspace: home.workspaceDir, skipBootstrap: true, utilityModel: "" },
@@ -344,7 +344,7 @@ for (const scenario of scenarios) {
           const partial = lastAssistantReply(messages);
           expect(messageText(partial)).toBe(prefix);
           expect(partial).not.toHaveProperty("stopReason");
-          expect(partial).not.toHaveProperty("oRunError");
+          expect(partial).not.toHaveProperty("aurotroneRunError");
         }
         const notices = history.messages
           .filter(isRecord)
@@ -352,7 +352,7 @@ for (const scenario of scenarios) {
         expect(notices, "durable terminal failure receipt").toHaveLength(1);
         expect(notices[0]).toMatchObject({
           role: "custom",
-          oRunError: { runId, summary: expect.stringMatching(/\S/) },
+          aurotroneRunError: { runId, summary: expect.stringMatching(/\S/) },
         });
         expect(terminal).toMatchObject([
           {

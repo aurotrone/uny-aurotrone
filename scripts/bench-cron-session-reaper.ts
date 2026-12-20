@@ -6,16 +6,16 @@ import { setTimeout as delay } from "node:timers/promises";
 
 const agentCount = Number(process.argv[2] ?? 632);
 assert(Number.isSafeInteger(agentCount) && agentCount > 0 && agentCount <= 1000);
-const root = fs.mkdtempSync(path.join(os.tmpdir(), "o-reaper-proof-"));
+const root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-reaper-proof-"));
 process.env.AUROTRONE_HOME = root;
 process.env.AUROTRONE_STATE_DIR = path.join(root, "state");
 process.env.AUROTRONE_CONFIG_PATH = path.join(root, "state", "aurotrone.json");
 
 const { replaceSessionEntry, listSessionEntriesReadOnly } =
   await import("../src/config/sessions/session-accessor.js");
-const { openOAgentDatabase, closeOAgentDatabasesForTest } =
-  await import("../src/state/o-agent-db.js");
-const { closeOStateDatabaseForTest } = await import("../src/state/o-state-db.js");
+const { openAurotroneAgentDatabase, closeAurotroneAgentDatabasesForTest } =
+  await import("../src/state/aurotrone-agent-db.js");
+const { closeAurotroneStateDatabaseForTest } = await import("../src/state/aurotrone-state-db.js");
 const { sweepCronRunSessions } = await import("../src/cron/session-reaper.js");
 
 const now = Date.now();
@@ -39,8 +39,8 @@ function expectedEntries(agentId: string) {
 }
 
 async function sweep(nowMs: number, expectedPruned: number) {
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
   let previous = performance.now();
   let maxTimerDelayMs = 0;
   let timerSamples = 0;
@@ -74,8 +74,8 @@ async function sweep(nowMs: number, expectedPruned: number) {
   assert.deepEqual(warnings, [], "reaper warnings invalidate the proof");
   assert.equal(swept, agentCount);
   assert.equal(pruned, expectedPruned);
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
   let verifiedSurvivors = 0;
   for (const { agentId, storePath } of targets) {
     const actual = listSessionEntriesReadOnly({ agentId, storePath });
@@ -99,7 +99,7 @@ async function sweep(nowMs: number, expectedPruned: number) {
 try {
   for (let index = 0; index < agentCount; index += 1) {
     const agentId = `proof-${index}`;
-    const database = openOAgentDatabase({ agentId });
+    const database = openAurotroneAgentDatabase({ agentId });
     const storePath = database.path;
     database.db
       .prepare(
@@ -111,8 +111,8 @@ try {
     }
     targets.push({ agentId, storePath });
   }
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
   const databaseBytes = targets.reduce(
     (sum, target) => sum + fs.statSync(target.storePath).size,
     0,
@@ -133,7 +133,7 @@ try {
       }),
   );
 } finally {
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
   fs.rmSync(root, { recursive: true, force: true });
 }

@@ -19,19 +19,19 @@ describe("custodian page owner receipts", () => {
   it("refreshes a connected session on mount and follows a replacement store", async () => {
     let historyCalls = 0;
     const request = vi.fn(async (method: string) =>
-      method === "o.chat.history"
+      method === "aurotrone.chat.history"
         ? {
             turns: [{ role: "assistant", text: `History receipt ${++historyCalls}`, at: 1 }],
           }
         : { sessionId: "custodian-session", reply: "Ready.", action: "none" },
     );
-    const { context } = createContext(request, ["o.chat", "o.chat.history"]);
+    const { context } = createContext(request, ["aurotrone.chat", "aurotrone.chat.history"]);
     const first = new CustodianSessionStore();
     first.connect(context, "caretaker");
     await waitForFast(() => expect(first.canSend).toBe(true));
 
     const provider = createApplicationContextProvider(context);
-    const page = document.createElement("o-custodian-page") as Page;
+    const page = document.createElement("aurotrone-custodian-page") as Page;
     page.store = first;
     page.onboarding = false;
     provider.append(page);

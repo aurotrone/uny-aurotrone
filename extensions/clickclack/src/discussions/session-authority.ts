@@ -1,6 +1,6 @@
-import { resolveSessionAgentIdStrict } from "o/plugin-sdk/agent-scope-runtime";
-import type { PluginRuntime } from "o/plugin-sdk/core";
-import { captureSessionEntryCurrentCheckAsync } from "o/plugin-sdk/session-binding-runtime";
+import { resolveSessionAgentIdStrict } from "aurotrone/plugin-sdk/agent-scope-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
+import { captureSessionEntryCurrentCheckAsync } from "aurotrone/plugin-sdk/session-binding-runtime";
 import type { CoreConfig } from "../types.js";
 
 export async function prepareDiscussionSessionEntry(runtime: PluginRuntime, sessionKey: string) {

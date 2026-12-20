@@ -3,24 +3,24 @@ import { DatabaseSync } from "node:sqlite";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { prepareTranscriptPayload } from "../config/sessions/transcript-payload.js";
-import { closeOAgentDatabases } from "../state/o-agent-db-lifecycle.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
-import { closeOStateDatabase } from "../state/o-state-db.js";
+import { closeAurotroneAgentDatabases } from "../state/aurotrone-agent-db-lifecycle.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { resolveTestNodeExecPath } from "../test-utils/node-process.js";
 import { prepareTrajectoryPayload } from "../trajectory/runtime-payload.js";
 import { mergeProcessEnv } from "./process-env.js";
 
 const tempDir = useAutoCleanupTempDirTracker((cleanup) => {
   afterEach(() => {
-    closeOAgentDatabases();
-    closeOStateDatabase();
+    closeAurotroneAgentDatabases();
+    closeAurotroneStateDatabase();
     cleanup();
   });
 });
 
 it("completes compressed history under a 256 MiB heap with long nonmatching and candidate scans", () => {
   const stateDir = tempDir.make("transcript-directive-corpus-");
-  const database = openOAgentDatabase({
+  const database = openAurotroneAgentDatabase({
     agentId: "main",
     env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
   });
@@ -101,8 +101,8 @@ it("completes compressed history under a 256 MiB heap with long nonmatching and 
     );
   database.db.exec("COMMIT");
   const databasePath = database.path;
-  closeOAgentDatabases();
-  closeOStateDatabase();
+  closeAurotroneAgentDatabases();
+  closeAurotroneStateDatabase();
   const loaderTempDir = tempDir.make("loader-", stateDir);
   const result = spawnSync(
     resolveTestNodeExecPath(),

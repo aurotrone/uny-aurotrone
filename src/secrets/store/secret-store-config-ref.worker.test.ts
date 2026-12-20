@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, expect, it } from "vitest";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db-cache.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db-cache.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import {
   listSecretStoreEntries,
   readSecretStoreValue,
@@ -12,13 +12,13 @@ import {
 } from "./secret-store.js";
 
 const team = { kind: "team" } as const;
-let state: OTestState;
+let state: AurotroneTestState;
 
 beforeEach(async () => {
-  state = await createOTestState({ prefix: "secret-config-ref-worker-", applyEnv: true });
+  state = await createAurotroneTestState({ prefix: "secret-config-ref-worker-", applyEnv: true });
 });
 afterEach(async () => {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   await state.cleanup();
 });
 

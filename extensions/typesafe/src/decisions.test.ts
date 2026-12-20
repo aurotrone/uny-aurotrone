@@ -1,6 +1,6 @@
-import type { DecisionProviderContextV2 } from "o/plugin-sdk/decisions";
+import type { DecisionProviderContextV2 } from "aurotrone/plugin-sdk/decisions";
 import { expect, it } from "vitest";
-import manifest from "../o.plugin.json" with { type: "json" };
+import manifest from "../aurotrone.plugin.json" with { type: "json" };
 import type { RuntimeConfig } from "./config.js";
 import { createPreparedDecisionProvider } from "./decisions.js";
 

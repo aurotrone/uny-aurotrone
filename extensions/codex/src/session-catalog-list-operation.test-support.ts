@@ -1,4 +1,4 @@
-import type { SessionCatalogProvider } from "o/plugin-sdk/session-catalog";
+import type { SessionCatalogProvider } from "aurotrone/plugin-sdk/session-catalog";
 import { vi } from "vitest";
 import { runCatalogListInline } from "./session-catalog-list-operation.js";
 import { catalogFactory } from "./session-catalog-resident.test-support.js";

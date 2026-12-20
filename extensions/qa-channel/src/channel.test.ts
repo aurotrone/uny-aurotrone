@@ -2,18 +2,18 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import http from "node:http";
 import path from "node:path";
-import type { ChannelMessageActionName } from "o/plugin-sdk/channel-contract";
-import type { PluginRuntime } from "o/plugin-sdk/core";
-import { PlatformMessageNotDispatchedError } from "o/plugin-sdk/error-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import * as outboundMedia from "o/plugin-sdk/outbound-media";
+import type { ChannelMessageActionName } from "aurotrone/plugin-sdk/channel-contract";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
+import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import * as outboundMedia from "aurotrone/plugin-sdk/outbound-media";
 import {
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { awaitGateBeforeSettlement, withinTest } from "o/plugin-sdk/test-fixtures";
-import { extractToolPayload } from "o/plugin-sdk/tool-payload";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { awaitGateBeforeSettlement, withinTest } from "aurotrone/plugin-sdk/test-fixtures";
+import { extractToolPayload } from "aurotrone/plugin-sdk/tool-payload";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createQaBusState, startQaBusServer } from "../../qa-lab/bus-api.js";
 import { qaChannelPlugin } from "../api.js";

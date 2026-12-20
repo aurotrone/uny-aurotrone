@@ -59,7 +59,7 @@ export function createPage(
     hello,
     snapshot,
     setProps,
-    page: view.container.querySelector("o-plugin-page")!,
+    page: view.container.querySelector("aurotrone-plugin-page")!,
     notify: () => {
       publish(snapshot);
       flush();

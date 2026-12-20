@@ -23,6 +23,6 @@ export function hasAgentScopeColumn(schema: { fields: Array<{ name: string }> })
 
 export function legacyMemorySchemaError(): Error {
   return new Error(
-    'memory-lancedb: the existing memory table predates per-agent isolation. Run "aurotrone doctor --fix" to assign legacy rows to the default agent, then restart O.',
+    'memory-lancedb: the existing memory table predates per-agent isolation. Run "aurotrone doctor --fix" to assign legacy rows to the default agent, then restart Aurotrone.',
   );
 }

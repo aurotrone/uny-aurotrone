@@ -124,7 +124,7 @@ async function loadFullInput(
       if (
         result?.ok &&
         message?.role === "user" &&
-        asOptionalRecord(message["__o"])?.truncated !== true
+        asOptionalRecord(message["__aurotrone"])?.truncated !== true
       ) {
         return extractText(message)?.replace(/\r\n?/g, "\n") ?? null;
       }

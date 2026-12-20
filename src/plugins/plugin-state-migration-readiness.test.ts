@@ -10,12 +10,12 @@ import {
 } from "../infra/deferred-plugin-migrations.js";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
-import * as reads from "../state/o-state-db-readonly.js";
+import * as reads from "../state/aurotrone-state-db-readonly.js";
 import {
-  closeOStateDatabaseByPathAsync,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseByPathAsync,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { observeMainThreadFs } from "../test-utils/main-thread-fs-spies.test-support.js";
 import "../test-utils/prepare-compiled-subprocesses.js";
@@ -47,7 +47,7 @@ it("retains settled readiness until a migration commits, independently of databa
       resolvedPluginIds: [migration.pluginId],
     });
   }
-  const operations = vi.spyOn(reads, "executeExistingOStateRead");
+  const operations = vi.spyOn(reads, "executeExistingAurotroneStateRead");
   const backup = vi.spyOn(requireNodeSqlite(), "backup");
   const warn = vi.fn();
   const signal = new AbortController().signal;
@@ -74,7 +74,7 @@ it("retains settled readiness until a migration commits, independently of databa
   expect(await withDatabaseEngineSelection(selection, () => read({ env }))).toEqual([]);
   expect(operations).not.toHaveBeenCalled();
 
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     ({ db }) => recordDeferredPluginMigrationsInTransaction(db, { pending: [migration] }),
     { env },
   );
@@ -91,7 +91,7 @@ it("retains settled readiness until a migration commits, independently of databa
   expect(operations).toHaveBeenCalledOnce();
   operations.mockClear();
   expect(() =>
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       ({ db }) => {
         recordDeferredPluginMigrationsInTransaction(db, { pending: [migration] });
         throw new Error("rollback migration");
@@ -105,7 +105,7 @@ it("retains settled readiness until a migration commits, independently of databa
   await reads.withArtifactPreservingStateReads(() => read({ env }));
   expect(operations).toHaveBeenCalledOnce();
 
-  await closeOStateDatabaseByPathAsync(resolveOStateSqlitePath(env));
+  await closeAurotroneStateDatabaseByPathAsync(resolveAurotroneStateSqlitePath(env));
   operations.mockClear();
   expect(await read({ env })).toEqual([]);
   expect(operations).toHaveBeenCalledOnce();
@@ -119,7 +119,7 @@ it.each([false, true])(
   "retains unpublished readiness without receipt discovery (existing=%s)",
   async (existing) => {
     const env = { ...process.env, AUROTRONE_STATE_DIR: dirs.make("plugin-readiness-missing-") };
-    const pathname = resolveOStateSqlitePath(env);
+    const pathname = resolveAurotroneStateSqlitePath(env);
     if (existing) {
       writeConfigMachineState("fixture.unrelated", true, { env });
     }
@@ -136,7 +136,7 @@ it.each([false, true])(
           receiptLookups += filesystem.count() - before;
         }
       });
-    const operations = vi.spyOn(reads, "executeExistingOStateRead");
+    const operations = vi.spyOn(reads, "executeExistingAurotroneStateRead");
     expect(await read({ env })).toEqual([]);
     expect(await read({ env })).toEqual([]);
     expect(operations).toHaveBeenCalledOnce();

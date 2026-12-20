@@ -13,7 +13,7 @@ assert(fixture && arm && profilePrefix, "Expected fixture directory, arm and pro
 const summary = safeParseJsonRecord(
   readFileSync(path.join(fixture, "team-shape-summary.json"), "utf8"),
 );
-assert(summary?.format === "o-team-shape-v1");
+assert(summary?.format === "aurotrone-team-shape-v1");
 const now = Date.now();
 const root = "agent:main:subagent:requester";
 const runs = new Map<string, SubagentRunRecord>();
@@ -92,7 +92,7 @@ console.log(
     cpuUsPerCall: (used.user + used.system) / 10_000,
     allocatedBytesPerCall: allocatedBytes / 10_000,
     sessionCount: summary.sessionCount,
-    agentDatabaseBytes: statSync(path.join(fixture, "agents/main/agent/o-agent.sqlite"))
+    agentDatabaseBytes: statSync(path.join(fixture, "agents/main/agent/aurotrone-agent.sqlite"))
       .size,
     loadavg: loadavg(),
     node: process.version,

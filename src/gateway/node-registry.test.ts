@@ -23,7 +23,7 @@ import {
   NODE_WORKER_SUPERVISOR_PROTOCOL_FEATURE,
   type NodeWorkerHostDeclaration,
 } from "../infra/node-runner-inventory.js";
-import { resolvePreferredOTmpDir } from "../infra/tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
 import { resetLogger, setLoggerOverride } from "../logging/logger.js";
 import { createDiagnosticLogRecordCapture } from "../logging/test-helpers/diagnostic-log-capture.js";
 import { NODE_WORKSPACE_GIT_INSPECTION_COMMAND } from "../worker/workspace-git-policy.js";
@@ -347,7 +347,7 @@ function nodeSkill(name: string, body = "# Instructions") {
 }
 
 function registerLinuxNode(registry: NodeRegistry) {
-  return registerNode(registry, { clientId: "o-node-host", platform: "linux" });
+  return registerNode(registry, { clientId: "aurotrone-node-host", platform: "linux" });
 }
 
 function invokeSystemRun(
@@ -1740,7 +1740,7 @@ describe("gateway/node-registry", () => {
     setLoggerOverride({
       level: "warn",
       consoleLevel: "silent",
-      file: path.join(resolvePreferredOTmpDir(), `node-event-send-${process.pid}.log`),
+      file: path.join(resolvePreferredAurotroneTmpDir(), `node-event-send-${process.pid}.log`),
     });
     const now = vi.spyOn(Date, "now").mockReturnValue(1_000);
     const registry = createTestNodeRegistry();

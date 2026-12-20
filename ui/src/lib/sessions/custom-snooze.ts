@@ -8,7 +8,7 @@ const volatileChoices = new Map<string, CustomSnooze>();
 
 export function customSnoozeStorageKey(gatewayUrl: string, accountScope: string): string | null {
   return accountScope
-    ? "o.control.customSnooze.v1:" +
+    ? "aurotrone.control.customSnooze.v1:" +
         JSON.stringify([gatewayCredentialScope(gatewayUrl), accountScope])
     : null;
 }

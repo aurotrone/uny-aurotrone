@@ -49,7 +49,7 @@ paths.
       metricsEndpoint: "http://otel-collector:4318/v1/metrics",
       logsEndpoint: "http://otel-collector:4318/v1/logs",
       protocol: "http/protobuf",
-      serviceName: "o-gateway", // unset falls back to OTEL_SERVICE_NAME, then "aurotrone"
+      serviceName: "aurotrone-gateway", // unset falls back to OTEL_SERVICE_NAME, then "aurotrone"
       metricNamePrefix: "acme.", // optional; include the separator
       headers: { "x-collector-token": "..." },
       traces: true,
@@ -58,19 +58,19 @@ paths.
       logsExporter: "otlp", // otlp | stdout | both
       sampleRate: 0.2, // root-span sampler, 0.0..1.0
       flushIntervalMs: 60000, // metric export interval (min 1000ms)
-      captureContent: false, // raw model/tool content + session identity (gen_ai.conversation.id, o.session.id) on spans
+      captureContent: false, // raw model/tool content + session identity (gen_ai.conversation.id, aurotrone.session.id) on spans
       controlUi: false, // trace the Control UI in the browser: clicks, requests, JS errors, web vitals
     },
   },
 }
 ```
 
-`metricNamePrefix` replaces the default `o.` prefix only on
-O-owned metrics. For example, `"acme."` exports `o.tokens` as
+`metricNamePrefix` replaces the default `aurotrone.` prefix only on
+Aurotrone-owned metrics. For example, `"acme."` exports `aurotrone.tokens` as
 `acme.tokens`; set it to `""` to export `tokens` with no prefix. Non-empty
 values must start with an ASCII letter, use only letters, digits, underscores,
 dots, hyphens, and slashes, and contain at most 128 characters. Set it to
-`"acme.aurotrone."` if you want `acme.o.tokens`. Standard
+`"acme.aurotrone."` if you want `acme.aurotrone.tokens`. Standard
 semantic-convention metrics such as
 `gen_ai.client.token.usage` and `gen_ai.client.operation.duration` keep their
 original names. Leave the option unset to preserve every current metric name.
@@ -146,9 +146,9 @@ propagation, change its configuration instead.
   scope inherit the request trace by default, while agent run and model-call
   spans are created as children so provider `traceparent` headers stay on the
   same trace.
-- **Model-call correlation:** `o.model.call` spans include safe prompt
+- **Model-call correlation:** `aurotrone.model.call` spans include safe prompt
   component sizes by default and per-call token attributes when the provider
-  result exposes usage. `o.model.usage` remains the run-level
+  result exposes usage. `aurotrone.model.usage` remains the run-level
   accounting span for aggregate cost, context, and channel dashboards, and
   stays on the same diagnostic trace when the emitting runtime has trusted
   trace context.
@@ -157,7 +157,7 @@ propagation, change its configuration instead.
 
 Set `diagnostics.otel.controlUi: true` to follow a Control UI click through the
 Gateway. One trace then holds the click, the browser's Gateway requests, and
-the Gateway spans for those requests (`o.gateway.rpc.*` and everything
+the Gateway spans for those requests (`aurotrone.gateway.rpc.*` and everything
 nested under them). Same-origin fetches (attachments, avatars, assets) are
 exported as their own traces.
 
@@ -225,7 +225,7 @@ exported as their own traces.
   UI tracing off.
 - **Logs.** With `diagnostics.otel.logs` enabled, browser JS errors, web vitals
   and session or view events become OTLP log records with
-  `o.source=control-ui`, under the Gateway's service name. They use the
+  `aurotrone.source=control-ui`, under the Gateway's service name. They use the
   OTLP log exporter (`logsExporter` `otlp` or `both`); stdout JSONL carries
   Gateway logs only. A record raised while a click span is open carries that
   span's trace ID. Error messages are exported only with

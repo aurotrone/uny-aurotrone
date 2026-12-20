@@ -8,7 +8,7 @@ struct ChatMessageSender: Hashable, Sendable {
     let name: String
 }
 
-extension OChatMessage {
+extension AurotroneChatMessage {
     /// Nil for agent rows, rows another agent or session sent in, and rows without any author.
     var chatSender: ChatMessageSender? {
         guard self.role.lowercased() == "user" else { return nil }

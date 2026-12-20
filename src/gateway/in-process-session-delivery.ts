@@ -2,7 +2,7 @@ import type { ChatRef } from "../sessions/chat-ref.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 
 const generations = resolveGlobalSingleton<WeakMap<object, ChatRef>>(
-  Symbol.for("o.inProcessSessionDeliveryGenerations"),
+  Symbol.for("aurotrone.inProcessSessionDeliveryGenerations"),
   () => new WeakMap(),
 );
 

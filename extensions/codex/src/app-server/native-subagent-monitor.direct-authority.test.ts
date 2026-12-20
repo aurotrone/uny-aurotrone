@@ -1,5 +1,5 @@
-import { invokeNativeHookRelay } from "o/plugin-sdk/agent-harness-runtime";
-import { createAdmittedHostCapabilityTestFixture } from "o/plugin-sdk/plugin-test-runtime";
+import { invokeNativeHookRelay } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createAdmittedHostCapabilityTestFixture } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { describe, expect, it, vi, onTestFinished } from "vitest";
 import {
   ensureCodexAppServerClientRuntime,

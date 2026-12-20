@@ -7,7 +7,7 @@ const describePosix = process.platform === "win32" ? describe.skip : describe;
 
 describePosix("prepared PR transport routing", () => {
   it("publishes an unsigned merge through Git with the existing manual opt-in", () => {
-    const f = createBaselineFixture(dirs.make("o-pr-push-routing-"), 1);
+    const f = createBaselineFixture(dirs.make("aurotrone-pr-push-routing-"), 1);
     f.git(f.repo, "commit", "--allow-empty", "--no-gpg-sign", "-qm", "test: side parent");
     const side = f.git(f.repo, "rev-parse", "HEAD");
     f.prepGit("merge", "--no-ff", "--no-gpg-sign", "-qm", "fix: merge reviewed history", side);

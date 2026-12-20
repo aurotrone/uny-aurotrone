@@ -1,19 +1,19 @@
-import { clampThinkingLevel, resolveOpenAIRequestReasoning } from "o/plugin-sdk/llm";
-import type { ProviderWrapStreamFnContext } from "o/plugin-sdk/plugin-entry";
-import { readConfiguredProviderCatalogEntries } from "o/plugin-sdk/provider-catalog-shared";
-import { defineSingleProviderPluginEntry } from "o/plugin-sdk/provider-entry";
-import { resolveProviderRequestHeaders } from "o/plugin-sdk/provider-http";
+import { clampThinkingLevel, resolveOpenAIRequestReasoning } from "aurotrone/plugin-sdk/llm";
+import type { ProviderWrapStreamFnContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { readConfiguredProviderCatalogEntries } from "aurotrone/plugin-sdk/provider-catalog-shared";
+import { defineSingleProviderPluginEntry } from "aurotrone/plugin-sdk/provider-entry";
+import { resolveProviderRequestHeaders } from "aurotrone/plugin-sdk/provider-http";
 import {
   buildProviderReplayFamilyHooks,
   isProxyReasoningUnsupportedModelHint,
-} from "o/plugin-sdk/provider-model-shared";
-import { wrapProviderPayloadHook } from "o/plugin-sdk/provider-stream-shared";
+} from "aurotrone/plugin-sdk/provider-model-shared";
+import { wrapProviderPayloadHook } from "aurotrone/plugin-sdk/provider-stream-shared";
 import {
   asOptionalRecord,
   normalizeOptionalLowercaseString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { applyKilocodeConfig, KILOCODE_DEFAULT_MODEL_REF } from "./onboard.js";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 import { buildKilocodeProvider, buildKilocodeProviderWithDiscovery } from "./provider-catalog.js";
 
 const PROVIDER_ID = "kilocode";

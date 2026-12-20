@@ -9,7 +9,7 @@ import {
 } from "../host.js";
 import {
   buildTransportAwareSimpleStreamFn,
-  createOTransportStreamFnForModel,
+  createAurotroneTransportStreamFnForModel,
   createTransportAwareStreamFnForModel,
   prepareTransportAwareSimpleModel,
   resolveTransportAwareSimpleApi,
@@ -26,8 +26,8 @@ export function prepareHeadersForSimpleCompletion(
   });
 }
 
-const PROVIDER_SIMPLE_COMPLETION_API_PREFIX = "o-provider-simple:";
-const PROVIDER_STREAM_API_PREFIX = "o-provider-stream:";
+const PROVIDER_SIMPLE_COMPLETION_API_PREFIX = "aurotrone-provider-simple:";
+const PROVIDER_STREAM_API_PREFIX = "aurotrone-provider-stream:";
 const INVALID_CODEX_BASE_URL_MESSAGE =
   "OpenAI Codex Responses baseUrl must not include query parameters or fragments";
 
@@ -42,7 +42,7 @@ function projectModel(model: Model, patch: Partial<Model>): Model {
 
 // One registry entry can serve many preparations of the same route. Keep the selected
 // stream on its model through object spreads, outside the serialized provider payload.
-const PREPARED_STREAM = Symbol.for("o.ai.simpleCompletionStream");
+const PREPARED_STREAM = Symbol.for("aurotrone.ai.simpleCompletionStream");
 type PreparedModel = Model & { [PREPARED_STREAM]?: { api: Api; stream: StreamFn } };
 
 const dispatchPreparedStream: StreamFn = (runtimeModel: PreparedModel, context, options) => {
@@ -73,7 +73,7 @@ function bindPreparedStream(
 
 function resolveAnthropicVertexSimpleApi(baseUrl?: string): Api {
   const suffix = baseUrl?.trim() ? encodeURIComponent(baseUrl.trim()) : "default";
-  return `o-anthropic-vertex-simple:${suffix}`;
+  return `aurotrone-anthropic-vertex-simple:${suffix}`;
 }
 
 export function normalizeCodexResponsesBaseUrlForOpenAISdk(baseUrl?: string): string {
@@ -248,7 +248,7 @@ export function prepareModelForSimpleCompletion<TApi extends Api>(params: {
       baseUrl: normalizeCodexResponsesBaseUrlForOpenAISdk(model.baseUrl),
     });
     const api = resolveTransportAwareSimpleApi(model.api);
-    const codexStreamFn = createOTransportStreamFnForModel(transportModel, { cfg });
+    const codexStreamFn = createAurotroneTransportStreamFnForModel(transportModel, { cfg });
     if (api && codexStreamFn && registerCustomApi(apiRegistry, api, codexStreamFn)) {
       return wrap(projectModel(transportModel, { api }));
     }

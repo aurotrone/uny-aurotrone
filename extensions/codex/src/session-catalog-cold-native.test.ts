@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
-import { createPluginStateKeyedStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { createPluginStateKeyedStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it } from "vitest";
 import type { StoredCodexCatalogEntry } from "./session-catalog-index-state.js";
 import {
@@ -14,7 +14,7 @@ import { commandRpcMocks } from "./session-catalog.test-helpers.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 it("hydrates 490 cold native rollouts and restores them without native reads", async () => {
-  const root = await fs.realpath(tempDirs.make("o-cold-native-490-"));
+  const root = await fs.realpath(tempDirs.make("aurotrone-cold-native-490-"));
   const fixture = await createNativeCatalogPerformanceFixture(root, {
     count: 490,
     previewBytes: 32 * 1024,
@@ -77,7 +77,7 @@ it("hydrates 490 cold native rollouts and restores them without native reads", a
     expect(nativeCalls).toHaveLength(31);
     expect(nativeCalls.every((call) => !call.databaseOnly)).toBe(true);
     await factory.stop();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
 
     restarted = createFactory();
     const restartSource = (await restarted.homesForAgent("main"))[0]!;
@@ -92,6 +92,6 @@ it("hydrates 490 cold native rollouts and restores them without native reads", a
     await factory.stop();
     await restarted?.stop();
     await client.closeAndWait();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
   }
 });

@@ -8,7 +8,7 @@ import {
 } from "../aurohub-artifact-assertions.mjs";
 import { readPositiveIntEnvWithEmptyFallback } from "../env-limits.mjs";
 import { readJson } from "../fixtures/common.mjs";
-import { assertRealPathInside, resolveHomePath } from "../o-state-paths.mjs";
+import { assertRealPathInside, resolveHomePath } from "../aurotrone-state-paths.mjs";
 import { readPluginInstallRecords } from "../plugin-index-sqlite.mjs";
 import { hasExpectedPluginUninstallConfigState } from "../plugin-uninstall-assertions.mjs";
 
@@ -124,7 +124,7 @@ function formatFindingLine(line, pattern, info = {}) {
 }
 
 function shouldScanLogFile(entry) {
-  if (!(/\.(?:log|jsonl)$/u.test(entry) || /o-kitchen-sink-/u.test(path.basename(entry)))) {
+  if (!(/\.(?:log|jsonl)$/u.test(entry) || /aurotrone-kitchen-sink-/u.test(path.basename(entry)))) {
     return false;
   }
   return !normalizedPath(entry).includes("/.npm/_logs/");

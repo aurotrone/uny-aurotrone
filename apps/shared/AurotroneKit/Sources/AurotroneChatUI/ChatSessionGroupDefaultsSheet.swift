@@ -1,5 +1,5 @@
 import Observation
-import OProtocol
+import AurotroneProtocol
 import SwiftUI
 
 @MainActor
@@ -10,7 +10,7 @@ public final class ChatSessionGroupDefaultsModel: Identifiable {
     }
 
     let name: String
-    let connection: OSessionMenuConnection
+    let connection: AurotroneSessionMenuConnection
     let agentWorkspace: String?
     var cwd = ""
     var worktree = false {
@@ -32,7 +32,7 @@ public final class ChatSessionGroupDefaultsModel: Identifiable {
     private var browserGeneration = 0
     private var typedLoad: Task<Void, Never>?
 
-    public init(name: String, connection: OSessionMenuConnection, agentWorkspace: String?) {
+    public init(name: String, connection: AurotroneSessionMenuConnection, agentWorkspace: String?) {
         self.name = name
         self.connection = connection
         self.agentWorkspace = agentWorkspace
@@ -91,7 +91,7 @@ public final class ChatSessionGroupDefaultsModel: Identifiable {
         self.failure = nil
         defer { self.submitting = false }
         do {
-            try await self.connection.request(OChatGatewayRequests.groupDefaultsUpdate(
+            try await self.connection.request(AurotroneChatGatewayRequests.groupDefaultsUpdate(
                 name: self.name, cwd: self.cwd, worktree: self.repository == .git && self.worktree))
             return true
         } catch {
@@ -274,7 +274,7 @@ public struct ChatSessionGroupDefaultsSheet: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Group defaults").font(OChatTypography.headline)
+            Text("Group defaults").font(AurotroneChatTypography.headline)
             Text(verbatim: self.model.name).foregroundStyle(.secondary)
             Text("Choose the folder and working copy for new sessions in this group.")
             if self.model.saved != nil {
@@ -290,7 +290,7 @@ public struct ChatSessionGroupDefaultsSheet: View {
                 if self.model.repository == .git {
                     Toggle("Separate working copy", isOn: self.$model.worktree)
                         #if os(iOS)
-                            .tint(OChatTheme.switchOn)
+                            .tint(AurotroneChatTheme.switchOn)
                         #endif
                         .disabled(self.model.submitting)
                 } else if self.model.repository == nil {
@@ -298,14 +298,14 @@ public struct ChatSessionGroupDefaultsSheet: View {
                 } else if self.model.repository == .notGit {
                     Text("Use the selected folder directly.")
                 } else {
-                    Text("Folder unavailable.").foregroundStyle(OChatTheme.danger)
+                    Text("Folder unavailable.").foregroundStyle(AurotroneChatTheme.danger)
                     Button("Retry") { Task { await self.model.inspect(
                         restoreSaved: self.model.cwd == (self.model.saved?.cwd ?? "")
                             .trimmingCharacters(in: .whitespacesAndNewlines)) } }
                 }
             } else if self.model.loading { ProgressView() }
             if let failure = self.model.failure {
-                Text(verbatim: failure).foregroundStyle(OChatTheme.danger).textSelection(.enabled)
+                Text(verbatim: failure).foregroundStyle(AurotroneChatTheme.danger).textSelection(.enabled)
                 if self.model.saved == nil {
                     Button("Retry") { Task { await self.model.load() } }.disabled(self.model.loading)
                 }
@@ -325,7 +325,7 @@ public struct ChatSessionGroupDefaultsSheet: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .tint(.primary)
         #endif
-        .font(OChatTypography.body)
+        .font(AurotroneChatTypography.body)
         .interactiveDismissDisabled(self.model.submitting)
         // NSHostingMenu does not mount appearance tasks; the presented sheet owns loading and Retry.
         .task { await self.model.load() }
@@ -357,7 +357,7 @@ public struct ChatSessionGroupDefaultsSheet: View {
             }
             if self.model.browsing { ProgressView() }
             if let error = self.model.browserError {
-                Text(verbatim: error).foregroundStyle(OChatTheme.danger)
+                Text(verbatim: error).foregroundStyle(AurotroneChatTheme.danger)
                 Button("Retry") { Task { await self.model.navigate(self.model.usablePath) } }
             }
             List(selection: Binding(get: { self.model.highlightedEntry?.path }, set: { self.model.highlighted = $0 })) {

@@ -17,7 +17,7 @@ vi.mock("node:child_process", async (importOriginal) => ({
   spawn: mocks.spawn,
 }));
 vi.mock("../process/kill-tree.js", () => ({ signalProcessTree: mocks.signal }));
-vi.mock("./tmp-o-dir.js", () => ({ resolvePreferredOTmpDir: mocks.tmpdir }));
+vi.mock("./tmp-aurotrone-dir.js", () => ({ resolvePreferredAurotroneTmpDir: mocks.tmpdir }));
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 let root: string;
@@ -79,9 +79,9 @@ async function expectContextRemoved() {
 
 beforeEach(async () => {
   vi.clearAllMocks();
-  const { resolvePreferredOTmpDir } =
-    await vi.importActual<typeof import("./tmp-o-dir.js")>("./tmp-o-dir.js");
-  root = tempDirs.make("update-candidate-admission-", resolvePreferredOTmpDir());
+  const { resolvePreferredAurotroneTmpDir } =
+    await vi.importActual<typeof import("./tmp-aurotrone-dir.js")>("./tmp-aurotrone-dir.js");
+  root = tempDirs.make("update-candidate-admission-", resolvePreferredAurotroneTmpDir());
   mocks.tmpdir.mockReturnValue(root);
   await fs.mkdir(path.join(root, "dist"));
   await fs.writeFile(path.join(root, "dist", "index.js"), "// candidate entry fixture");
@@ -97,7 +97,7 @@ beforeEach(async () => {
       globalRoot: path.join(root, "global"),
     },
     target: {
-      spec: "o@2026.9.22",
+      spec: "aurotrone@2026.9.22",
       version: "2026.9.22",
       source: "registry",
       channel: "stable",
@@ -182,7 +182,7 @@ it.each(["unknown-version", "artifact"] as const)(
     }
     const preservedEnv = {
       HOME: path.join(root, "home"),
-      AUROTRONE_HOME: path.join(root, "o-home"),
+      AUROTRONE_HOME: path.join(root, "aurotrone-home"),
       AUROTRONE_STATE_DIR: path.join(root, "live-state"),
       AUROTRONE_CONFIG_PATH: path.join(root, "live-config.json"),
       AUROTRONE_PROFILE: "work",
@@ -202,19 +202,19 @@ it.each(["unknown-version", "artifact"] as const)(
       AUROTRONE_GATEWAY_SERVICE_PID: "789",
       AUROTRONE_SYSTEMD_UNIT: "live.service",
       AUROTRONE_COMPATIBILITY_HOST_VERSION: "2026.9.1",
-      o_compatibility_host_version: "2026.9.2",
+      aurotrone_compatibility_host_version: "2026.9.2",
       AUROTRONE_DEV_SOURCE_ROOT: path.join(root, "old-source"),
-      o_dev_source_root: path.join(root, "old-source-alias"),
+      aurotrone_dev_source_root: path.join(root, "old-source-alias"),
       AUROTRONE_VERSION: "2026.9.3",
-      o_version: "2026.9.4",
+      aurotrone_version: "2026.9.4",
       AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(root, "old-plugins"),
-      o_bundled_plugins_dir: path.join(root, "old-plugins-alias"),
+      aurotrone_bundled_plugins_dir: path.join(root, "old-plugins-alias"),
       NODE_COMPILE_CACHE: path.join(root, "live-cache"),
       node_compile_cache: path.join(root, "live-cache-alias"),
       NODE_DISABLE_COMPILE_CACHE: "0",
       node_disable_compile_cache: "0",
       AUROTRONE_NO_RESPAWN: "0",
-      o_no_respawn: "0",
+      aurotrone_no_respawn: "0",
     };
     const result = await run({ env, nodeRunner: "/selected/node" });
     expect(result).toEqual({ owner: "candidate", verdict: admit() });

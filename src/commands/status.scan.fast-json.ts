@@ -1,5 +1,5 @@
 import { GENERATED_BUNDLED_CHANNEL_CONFIG_METADATA } from "../config/bundled-channel-config-metadata.generated.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import type { RuntimeEnv } from "../runtime.js";
 import { isRecord } from "../utils.js";
 import type { StatusGatewayProbeBudget } from "./status.gateway-probe-budget.js";
@@ -17,7 +17,7 @@ const STATUS_JSON_CHANNEL_ENV_VARS = new Set(
   ),
 );
 
-function hasExplicitStatusJsonChannelConfig(cfg: OConfig): boolean {
+function hasExplicitStatusJsonChannelConfig(cfg: AurotroneConfig): boolean {
   if (!isRecord(cfg.channels)) {
     return false;
   }

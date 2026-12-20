@@ -3,7 +3,7 @@ import { collectNestedErrorCandidates } from "@aurotrone/normalization-core/erro
 import { expect, vi } from "vitest";
 import type { ChannelPlugin } from "../channels/plugins/types.public.js";
 import { setRuntimeConfigSnapshot } from "../config/io.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createSubsystemLogger, type SubsystemLogger } from "../logging/subsystem.js";
 import { adoptPluginHttpRouteHandoffs, registerPluginHttpRoute } from "../plugins/http-registry.js";
 import { activatePluginRegistry, PluginLoadFailureError } from "../plugins/loader-shared.js";
@@ -30,7 +30,7 @@ import {
   type PluginServicesHandle,
 } from "../plugins/services.test-support.js";
 import { createPluginRecord } from "../plugins/status.test-helpers.js";
-import type { OPluginApi } from "../plugins/types.js";
+import type { AurotronePluginApi } from "../plugins/types.js";
 import { setActiveDegradedSecretOwners } from "../secrets/runtime-degraded-state.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
@@ -59,18 +59,18 @@ export async function createPluginReloadRecoveryFixture(
     logMocks: Pick<SubsystemLogger, "info" | "warn" | "error" | "debug">;
   },
   options: {
-    config?: OConfig;
+    config?: AurotroneConfig;
     generationOverlap?: boolean;
     reloadGroups?: readonly (readonly string[])[];
     siblingOverlap?: boolean;
     pluginMetadataSnapshot?: PluginMetadataSnapshot;
     env?: NodeJS.ProcessEnv;
     register?: (
-      api: OPluginApi,
+      api: AurotronePluginApi,
       pluginOwner: "first" | "sibling",
       record: ReturnType<typeof createPluginRecord>,
     ) => void;
-    registerFirst?: (api: OPluginApi, record: ReturnType<typeof createPluginRecord>) => void;
+    registerFirst?: (api: AurotronePluginApi, record: ReturnType<typeof createPluginRecord>) => void;
     abortOnCandidateStart?: boolean;
     waitForDrain?: boolean;
     automatic?: boolean;
@@ -89,7 +89,7 @@ export async function createPluginReloadRecoveryFixture(
     expectedMetadataCloseError?: Error;
   } = {},
 ) {
-  let config: OConfig = options.config ?? { plugins: { allow: ["first", "sibling"] } };
+  let config: AurotroneConfig = options.config ?? { plugins: { allow: ["first", "sibling"] } };
   setRuntimeConfigSnapshot(config);
   const log = { ...createSubsystemLogger("gateway/plugins"), ...logMocks };
   const createBuilder = () =>
@@ -121,7 +121,7 @@ export async function createPluginReloadRecoveryFixture(
     sibling: { id: "sibling", start: siblingStart, stop: siblingStop },
   };
   const register = (
-    api: OPluginApi,
+    api: AurotronePluginApi,
     id: "first" | "sibling",
     record: ReturnType<typeof createPluginRecord>,
   ) => {
@@ -161,7 +161,7 @@ export async function createPluginReloadRecoveryFixture(
     loadModules = true,
     moduleRecoveries,
   }: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     replacePluginIds?: ReadonlySet<string>;
     loadModules?: boolean;
     moduleRecoveries?: ReadonlyMap<string, unknown>;
@@ -220,7 +220,7 @@ export async function createPluginReloadRecoveryFixture(
   const scheduler = createTestGatewayScheduler();
   const metadata = retainGatewayPluginMetadata(scheduler);
   const metadataState = resolveGlobalSingleton<{ owner?: unknown }>(
-    Symbol.for("o.gatewayPluginMetadataOwner"),
+    Symbol.for("aurotrone.gatewayPluginMetadataOwner"),
     () => ({}),
   );
   const fixtureMetadataOwner = metadataState.owner;
@@ -434,7 +434,7 @@ export function waitForChannelAbort(signal: AbortSignal, checkAborted = false) {
 }
 
 export function registerReloadChannel(
-  api: OPluginApi,
+  api: AurotronePluginApi,
   options: Pick<Parameters<typeof createChannelTestPluginBase>[0], "id" | "config"> &
     NonNullable<ChannelPlugin["gateway"]>,
 ) {
@@ -454,7 +454,7 @@ export function createRecoveryChannelManager(fixture: Awaited<ReturnType<Recover
 
 export async function createCleanupChannels(
   createFixture: RecoveryFixtureFactory,
-  firstHooks: (api: OPluginApi) => void,
+  firstHooks: (api: AurotronePluginApi) => void,
   stopAccount?: NonNullable<ChannelPlugin["gateway"]>["stopAccount"],
 ) {
   const signals: Record<"first" | "sibling", AbortSignal[]> = { first: [], sibling: [] };

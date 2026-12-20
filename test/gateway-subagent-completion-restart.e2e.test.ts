@@ -13,7 +13,7 @@ import {
 } from "../src/gateway/server.subagent-stop-settlement.product.test-support.js";
 import { buildMockOpenAiResponsesProvider } from "../src/gateway/test-openai-responses-model.js";
 import { openNodeSqliteDatabase } from "../src/infra/node-sqlite.js";
-import { closeOStateDatabaseAsync } from "../src/state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../src/state/aurotrone-state-db.js";
 import { setUserProfileRole } from "../src/state/user-profile-writes.worker.js";
 import { reserveTestPortListener } from "../src/test-utils/port-claims.js";
 import { restartResumeConfig } from "./gateway-restart-resume.test-support.js";
@@ -29,7 +29,7 @@ import {
   writeRestartToolCall,
 } from "./gateway-restart.test-support.js";
 import { writeOpenAiResponsesText } from "./helpers/openai-responses-sse.js";
-import { createOTestInstance } from "./helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
 import { createDeferred } from "./helpers/promise.js";
 import { runQaGatewayFixture } from "./helpers/qa-gateway-cleanup.js";
 
@@ -339,7 +339,7 @@ it
     const requester = "requester@completion.restart.example.test";
     const observer = "observer@completion.restart.example.test";
     const scopes = ["operator.read", "operator.write"];
-    const instance = await createOTestInstance({
+    const instance = await createAurotroneTestInstance({
       name: "gateway-completion-restart",
       signal,
       config: {
@@ -437,7 +437,7 @@ it
       return { request: client.call, stopAndWait: client.close };
     };
     const readRun = (runId: string) => {
-      const db = openNodeSqliteDatabase(path.join(instance.stateDir, "state", "o.sqlite"), {
+      const db = openNodeSqliteDatabase(path.join(instance.stateDir, "state", "aurotrone.sqlite"), {
         readOnly: true,
       });
       try {
@@ -454,7 +454,7 @@ it
     };
     const readChildRun = () => {
       assert(childKey);
-      const db = openNodeSqliteDatabase(path.join(instance.stateDir, "state", "o.sqlite"), {
+      const db = openNodeSqliteDatabase(path.join(instance.stateDir, "state", "aurotrone.sqlite"), {
         readOnly: true,
       });
       try {
@@ -479,7 +479,7 @@ it
         agentId: "main",
         sessionKey: rootKey,
         sessionId: session.sessionId,
-        storePath: path.join(agentDir, "o-agent.sqlite"),
+        storePath: path.join(agentDir, "aurotrone-agent.sqlite"),
       })?.events;
     };
     const isCapturedStatus = (event: unknown) =>
@@ -533,7 +533,7 @@ it
             ? event.message
             : undefined;
         const provenance = asRecord(message?.provenance);
-        const completions = asRecord(message?.["__o"]).subagentCompletions;
+        const completions = asRecord(message?.["__aurotrone"]).subagentCompletions;
         return (
           message &&
           provenance.kind === "inter_session" &&
@@ -716,11 +716,11 @@ it
               if (!waiting) {
                 expect(readCapturedInputs()).toMatchObject([
                   privateContinuation
-                    ? { type: "custom_message", customType: "o.runtime-context" }
+                    ? { type: "custom_message", customType: "aurotrone.runtime-context" }
                     : {
                         type: "message",
                         message: {
-                          __o: {
+                          __aurotrone: {
                             subagentCompletions: expect.arrayContaining([
                               expect.objectContaining({
                                 runId: capturedRunId,
@@ -774,7 +774,7 @@ it
         client = undefined;
         if (requesterProfile) {
           setUserProfileRole(requesterProfile, "reader", { env: instance.env });
-          await closeOStateDatabaseAsync();
+          await closeAurotroneStateDatabaseAsync();
         }
         if (refusesInterruptedAnnounce) {
           refusedRequesterRunId = crashedRequesterRunId;
@@ -827,7 +827,7 @@ it
         }
         if (rewriteRequesterMarkers) {
           const db = openNodeSqliteDatabase(
-            path.join(instance.state.agentDir("main"), "o-agent.sqlite"),
+            path.join(instance.state.agentDir("main"), "aurotrone-agent.sqlite"),
           );
           try {
             db.prepare(
@@ -900,7 +900,7 @@ it
                       ? "Your role on this Gateway does not allow it."
                       : MISSING_REQUESTER_NOTICE,
                   ),
-                  oRunError: {
+                  aurotroneRunError: {
                     runId: refusesInterruptedAnnounce
                       ? `restart-resume:${refusedRequesterRunId}`
                       : expect.stringMatching(/^restart-resume:/),

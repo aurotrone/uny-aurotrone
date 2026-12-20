@@ -2,14 +2,14 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { afterEach, assert, describe, expect, vi } from "vitest";
 import type { EngineConnection } from "../infra/sql-connection.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db-cache.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
 import {
-  openOStateDatabase,
-  isOStateDatabaseOpen,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+  openAurotroneStateDatabase,
+  isAurotroneStateDatabaseOpen,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   createPluginBlobStoreForTests,
   resetPluginBlobStoreForTests,
@@ -53,7 +53,7 @@ const kernel = <T>(env: NodeJS.ProcessEnv, overrides: Partial<OpenBlobStoreOptio
   createPluginBlobKernelStore<T>("diffs", { ...defaults, ...overrides, env });
 afterEach(async () => {
   vi.useRealTimers();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   resetPluginBlobStoreForTests();
 });
 
@@ -191,13 +191,13 @@ describe("plugin-blob-store", () => {
     "enforces the physical plugin row limit across namespaces with %s",
     async (overflowPolicy) => {
       vi.useFakeTimers({ now: 6_000 });
-      await withOTestState({ label: "plugin-blob-plugin-quota" }, async (state) => {
+      await withAurotroneTestState({ label: "plugin-blob-plugin-quota" }, async (state) => {
         const store = kernel<{ owner: string }>(state.env, { overflowPolicy });
         const emptyNamespace = kernel<{ owner: string }>(state.env, {
           namespace: "empty",
           overflowPolicy,
         });
-        const { db } = openOStateDatabase({ env: state.env });
+        const { db } = openAurotroneStateDatabase({ env: state.env });
         db.exec(`WITH RECURSIVE entries(n) AS (
           VALUES (1) UNION ALL SELECT n + 1 FROM entries WHERE n < 49999
         ) INSERT INTO plugin_blob_entries
@@ -245,7 +245,7 @@ describe("plugin-blob-store", () => {
 
     await expect(otherPlugin.lookup("same")).resolves.toBeUndefined();
     await expect(otherNamespace.lookup("same")).resolves.toBeUndefined();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     resetPluginBlobStoreForTests();
 
     const reopened = open<{ owner: string }>(state.env);
@@ -320,7 +320,7 @@ describe("plugin-blob-store", () => {
     await limit(store.register("stable", bytes(1, 2, 3, 4), { ok: false }));
     await expectBlob(store, "stable", { metadata: { ok: true }, bytes: bytes(1, 2) });
 
-    const { db } = openOStateDatabase({ env: state.env });
+    const { db } = openAurotroneStateDatabase({ env: state.env });
     seedCorrupt(db, 1, null);
     await corrupt(store.lookup("corrupt"), "lookup");
     await corrupt(store.entries(), "entries");
@@ -331,7 +331,7 @@ describe("plugin-blob-store", () => {
 
     const store = kernel<{ path: string }>(state.env);
     await store.register("valid", bytes(1), { path: "valid" }, { ttlMs: 10 });
-    const { db } = openOStateDatabase({ env: state.env });
+    const { db } = openAurotroneStateDatabase({ env: state.env });
     seedCorrupt(db, 5_000, 5_010);
 
     vi.setSystemTime(5_011);
@@ -364,18 +364,18 @@ describe("plugin-blob-store.readonly", () => {
 
   it("returns empty reads without creating an absent database", async ({ state }) => {
     const store = createStore(state.env);
-    const databasePath = resolveOStateSqlitePath(state.env);
+    const databasePath = resolveAurotroneStateSqlitePath(state.env);
 
     await expect(store.lookup("missing")).resolves.toBeUndefined();
     await expect(store.entries()).resolves.toEqual([]);
     expect(existsSync(path.dirname(databasePath))).toBe(false);
-    expect(isOStateDatabaseOpen(databasePath)).toBe(false);
+    expect(isAurotroneStateDatabaseOpen(databasePath)).toBe(false);
   });
 
   it("keeps an active writer's uncommitted changes out of blob reads", async ({ state }) => {
     const store = createStore(state.env);
     await store.register("saved", bytes(1), { version: 1 });
-    const { db } = openOStateDatabase({ env: state.env });
+    const { db } = openAurotroneStateDatabase({ env: state.env });
     db.exec("BEGIN IMMEDIATE; DELETE FROM plugin_blob_entries;");
     try {
       const entry = await store.lookup("saved");
@@ -392,7 +392,7 @@ describe("plugin-blob-store.readonly", () => {
   it("rejects a newer schema through warm acquisition", async ({ state }) => {
     const store = createStore(state.env);
     await store.register("saved", bytes(1), { version: 1 });
-    const { db, path: databasePath } = openOStateDatabase({ env: state.env });
+    const { db, path: databasePath } = openAurotroneStateDatabase({ env: state.env });
     db.exec(`PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION + 1};`);
     for (const operation of ["lookup", "entries"] as const) {
       await expect(

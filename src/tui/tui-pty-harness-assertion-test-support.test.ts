@@ -9,7 +9,7 @@ import { hasSynchronizedFrameRow as hasRow } from "./tui-pty-terminal-evidence-t
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 it("reads only complete fixture log records and rejects malformed committed records", async () => {
-  const logPath = path.join(tempDirs.make("o-tui-log-"), "fixture-log.jsonl");
+  const logPath = path.join(tempDirs.make("aurotrone-tui-log-"), "fixture-log.jsonl");
   await writeFile(logPath, '{"method":"ready"}\n{"method":"sendChat","payload":{"message"');
   expect(await readFixtureLog(logPath)).toEqual([{ method: "ready" }]);
   await appendFile(logPath, ':"xai limit proof"}}');

@@ -1,13 +1,13 @@
-import { buildTimeoutAbortSignal } from "o/plugin-sdk/extension-shared";
-import { sha256Hex } from "o/plugin-sdk/node-crypto-runtime";
+import { buildTimeoutAbortSignal } from "aurotrone/plugin-sdk/extension-shared";
+import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
 import {
   coerceSecretRef,
   listUsableProviderAuthProfileIdsAsync,
-} from "o/plugin-sdk/provider-auth";
+} from "aurotrone/plugin-sdk/provider-auth";
 import {
   isProviderAuthError,
   resolveApiKeyForProvider,
-} from "o/plugin-sdk/provider-auth-runtime";
+} from "aurotrone/plugin-sdk/provider-auth-runtime";
 import {
   buildResponsesSearchPayload,
   formatCliCommand,
@@ -21,8 +21,8 @@ import {
   resolveWebSearchProviderCredential,
   type WebSearchProviderSetupContext,
   writeCache,
-} from "o/plugin-sdk/provider-web-search";
-import { asNonArrayRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-web-search";
+import { asNonArrayRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { XAI_DEFAULT_MODEL_ID } from "../model-definitions.js";
 import {
   resolveXaiResponsesEndpoint,
@@ -351,7 +351,7 @@ export async function executeXaiWebSearchProviderTool(
         error: "missing_xai_api_key",
         message:
           "web_search (grok) needs xAI credentials. Run `aurotrone onboard --auth-choice xai-oauth` to sign in with Grok, run `aurotrone onboard --auth-choice xai-api-key`, set `XAI_API_KEY` in the Gateway environment, or configure `plugins.entries.xai.config.webSearch.apiKey`. If you do not want to configure search credentials, use web_fetch for a specific URL or the browser tool for interactive pages.",
-        docs: "https://docs.o.ai/tools/web",
+        docs: "https://docs.aurotrone.ai/tools/web",
       };
     }
 

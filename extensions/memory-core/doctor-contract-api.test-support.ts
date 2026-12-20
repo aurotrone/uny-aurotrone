@@ -1,32 +1,32 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   createPluginStateKeyedStoreForTests,
   getPluginStateCapacityForTests,
   importPluginStateEntriesForDoctorForTests,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
 import type {
   OpenKeyedStoreOptions,
   PluginDoctorStateMigrationContext,
-} from "o/plugin-sdk/runtime-doctor-migrations";
+} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  closeOStateDatabaseAsync,
-} from "o/plugin-sdk/sqlite-runtime-testing";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  closeAurotroneStateDatabaseAsync,
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach } from "vitest";
 
-type AuthoredAgents = NonNullable<OConfig["agents"]>;
+type AuthoredAgents = NonNullable<AurotroneConfig["agents"]>;
 type AuthoredEntry = NonNullable<AuthoredAgents["entries"]>[string];
-type AuthoredMemory = NonNullable<OConfig["memory"]>;
+type AuthoredMemory = NonNullable<AurotroneConfig["memory"]>;
 type AuthoredMemorySearch = NonNullable<AuthoredMemory["search"]>;
 type RawLegacyMemorySearch = Omit<AuthoredMemorySearch, "store"> & {
   store?: NonNullable<AuthoredMemorySearch["store"]> & { path?: string };
 };
-export type RawLegacyDoctorConfig = Omit<OConfig, "agents" | "memory"> & {
+export type RawLegacyDoctorConfig = Omit<AurotroneConfig, "agents" | "memory"> & {
   agents?: Omit<AuthoredAgents, "entries"> & {
     entries?: Record<string, AuthoredEntry & { default?: boolean }>;
     list?: unknown[];
@@ -53,9 +53,9 @@ export function createDoctorContext(env: NodeJS.ProcessEnv): PluginDoctorStateMi
 }
 
 export async function resetDoctorPluginState() {
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
+  await closeAurotroneStateDatabaseAsync();
   resetPluginStateStoreForTests();
 }
 

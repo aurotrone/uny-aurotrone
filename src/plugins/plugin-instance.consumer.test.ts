@@ -14,7 +14,7 @@ import {
 } from "../agents/sessions/model-registry-runtime.js";
 import { makeAgentAssistantMessage } from "../agents/test-helpers/agent-message-fixtures.js";
 import { makeProviderModelFixture } from "../agents/test-helpers/provider-model-fixture.js";
-import { AurotroneAgentCoreRuntime } from "../plugin-sdk/agent-core.js";
+import { openAuroAgentCoreRuntime } from "../plugin-sdk/agent-core.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { PluginInstanceUnavailableError } from "./plugin-instance-error.js";
 import { PluginInstance } from "./plugin-instance.js";
@@ -55,7 +55,7 @@ async function consume(kind: "agent" | "branch" | "model-branch", streamFn: Stre
     initializeModelRegistryRuntime(owner);
   }
   const runtime =
-    kind === "model-branch" ? getModelRegistryRuntime(owner).llmRuntime : AurotroneAgentCoreRuntime;
+    kind === "model-branch" ? getModelRegistryRuntime(owner).llmRuntime : openAuroAgentCoreRuntime;
   if (kind === "agent") {
     const result = await streamAgentResponse(
       { systemPrompt: "", messages: [user] },

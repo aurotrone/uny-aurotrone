@@ -1,19 +1,19 @@
 import Foundation
-import OKit
+import AurotroneKit
 
-extension OChatMessage {
+extension AurotroneChatMessage {
     /// Normalize embedded assistant results and expand user result carriers from CLI history.
     /// Expand those rows before they reach turn ownership or presentation. A confirmed
     /// `sessions_yield` receipt's public acknowledgment follows it as visible assistant text
     /// (web chat-sessions-yield.ts:200-230); the yield card itself never shows.
-    var ingestedMessages: [OChatMessage] {
+    var ingestedMessages: [AurotroneChatMessage] {
         self.expandedMessages.flatMap { message in
             message.yieldAcknowledgment.map { [message, $0] } ?? [message]
         }
     }
 
-    private var yieldAcknowledgment: OChatMessage? {
-        let receipts: [OChatMessageContent]
+    private var yieldAcknowledgment: AurotroneChatMessage? {
+        let receipts: [AurotroneChatMessageContent]
         if self.isToolResult {
             guard self.toolName?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "sessions_yield"
             else { return nil }
@@ -40,7 +40,7 @@ extension OChatMessage {
             var bytes = self.id.uuid
             bytes.1 ^= 0x80
             let receiptID = receipt.id ?? self.toolCallId ?? ""
-            return OChatMessage(
+            return AurotroneChatMessage(
                 id: UUID(uuid: bytes),
                 role: "assistant",
                 content: [.init(type: "text", text: acknowledgment)],
@@ -54,7 +54,7 @@ extension OChatMessage {
         return nil
     }
 
-    private var expandedMessages: [OChatMessage] {
+    private var expandedMessages: [AurotroneChatMessage] {
         if self.role.lowercased() == "assistant" || self.isNestedToolActivity,
            self.content.contains(where: \.isToolResult)
         {
@@ -79,7 +79,7 @@ extension OChatMessage {
             return [self]
         }
         let userContent = self.content.filter { !$0.isToolResult }
-        var messages: [OChatMessage] = []
+        var messages: [AurotroneChatMessage] = []
         for block in self.content where block.isToolResult {
             let content = block.toolResultContent
             var result = self
@@ -105,12 +105,12 @@ extension OChatMessage {
     }
 }
 
-extension OChatMessageContent {
-    fileprivate var toolResultContent: [OChatMessageContent] {
+extension AurotroneChatMessageContent {
+    fileprivate var toolResultContent: [AurotroneChatMessageContent] {
         if let text = self.text { return [.init(type: "text", text: text)] }
-        return self.content.flatMap { payload -> [OChatMessageContent]? in
+        return self.content.flatMap { payload -> [AurotroneChatMessageContent]? in
             if let text = payload.stringValue { return [.init(type: "text", text: text)] }
-            return try? GatewayPayloadDecoding.decode(payload, as: [OChatMessageContent].self)
+            return try? GatewayPayloadDecoding.decode(payload, as: [AurotroneChatMessageContent].self)
         } ?? []
     }
 }

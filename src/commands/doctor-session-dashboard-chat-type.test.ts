@@ -2,15 +2,15 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { scanDoctorSessionEntriesTolerant } from "../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../state/aurotrone-agent-db.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 
 const note = vi.hoisted(() => vi.fn());
 vi.mock("../../packages/terminal-core/src/note.js", async (importOriginal) => ({
@@ -60,7 +60,7 @@ function readEntries(fixture: ReturnType<typeof createCanonicalRepairFixture>) {
 }
 
 describe("doctor dashboard chat type backfill", () => {
-  let state: OTestState | undefined;
+  let state: AurotroneTestState | undefined;
 
   afterEach(async () => {
     note.mockClear();
@@ -69,7 +69,7 @@ describe("doctor dashboard chat type backfill", () => {
   });
 
   it("records only eligible dashboard roots as direct, and only under --fix", async () => {
-    state = await createOTestState({ prefix: "o-doctor-dashboard-chat-type-" });
+    state = await createAurotroneTestState({ prefix: "aurotrone-doctor-dashboard-chat-type-" });
     const fixture = createCanonicalRepairFixture(state.stateDir);
     const config = fixture.cfg;
     const env = fixture.env;
@@ -100,8 +100,8 @@ describe("doctor dashboard chat type backfill", () => {
       [dashboardRootKey(13, "ops")]: legacyRoot({ sessionId: "other-agent-parent" }),
     };
     const settle = async () => {
-      await closeOAgentDatabasesAsync();
-      closeOAgentDatabasesForTest();
+      await closeAurotroneAgentDatabasesAsync();
+      closeAurotroneAgentDatabasesForTest();
     };
     const read = () => readEntries(fixture);
     const write = (entries: Record<string, SessionEntry>) => {
@@ -110,7 +110,7 @@ describe("doctor dashboard chat type backfill", () => {
       }
     };
     const runRepairCycle = async (
-      cfg: OConfig,
+      cfg: AurotroneConfig,
       before: Record<string, SessionEntry>,
       eligibleKey: string,
     ) => {
@@ -143,7 +143,7 @@ describe("doctor dashboard chat type backfill", () => {
     write(rows);
     await runRepairCycle(config, read(), ROOT_KEY);
 
-    const customConfig: OConfig = {
+    const customConfig: AurotroneConfig = {
       ...config,
       session: { ...config.session, mainKey: "home" },
     };
@@ -159,11 +159,11 @@ describe("doctor dashboard chat type backfill", () => {
     await runRepairCycle(customConfig, read(), customMainKey);
 
     await state.cleanup();
-    state = await createOTestState({
-      prefix: "o-doctor-dashboard-chat-type-wiring-",
+    state = await createAurotroneTestState({
+      prefix: "aurotrone-doctor-dashboard-chat-type-wiring-",
     });
     const doctorFixture = createCanonicalRepairFixture(state.stateDir);
-    const doctorConfig: OConfig = {
+    const doctorConfig: AurotroneConfig = {
       ...doctorFixture.cfg,
       plugins: { enabled: false },
     };

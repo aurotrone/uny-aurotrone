@@ -21,7 +21,7 @@ import { resolveAgentMainSessionKey } from "../config/sessions/main-session.js";
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
 import { SESSION_TOTAL_TOKENS_VERSION, type SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import "../llm/ai-transport-host.js";
 import { diffConfigPaths } from "../gateway/config-diff.js";
 import { buildGatewayReloadPlan } from "../gateway/config-reload-plan.js";
@@ -42,7 +42,7 @@ import {
 } from "../sessions/session-controller.lifecycle.js";
 import { resetSessionControllerStateForTest } from "../sessions/session-lifecycle-admission.test-support.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { makeCronJob } from "./delivery.test-helpers.js";
 import { TEST_SCHEDULED_OCCURRENCE } from "./scheduled-occurrence.test-support.js";
 import { createCronAgentWatchdog } from "./service/agent-watchdog.js";
@@ -222,7 +222,7 @@ describe("stored session model selections in scheduled session turns", () => {
     modelAllow?: string[];
     retargetWhileAdmitting?: { pin: { provider: string; model: string } | null; blocked?: boolean };
   }) {
-    return await withOTestState({ label: "cron-session-turn-model" }, async (state) => {
+    return await withAurotroneTestState({ label: "cron-session-turn-model" }, async (state) => {
       installPrivateUpdateHandoffStore(state.root);
       const requests: string[] = [];
       const controller = new AbortController();
@@ -366,7 +366,7 @@ describe("stored session model selections in scheduled session turns", () => {
         (params.reload === "provider-setup-sequence" || params.reload === "selected-model-denied"
           ? ["primary/model-a"]
           : undefined);
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: {
           entries: { main: { agentDir: state.agentDir(), workspace: state.workspaceDir } },
           defaults: {
@@ -402,8 +402,8 @@ describe("stored session model selections in scheduled session turns", () => {
         tools: { deny: ["*"] },
         channels: { discord: { enabled: true, guilds: {} }, slack: { enabled: true } },
       };
-      const next: OConfig = { ...cfg };
-      const hotReloadConfigs: OConfig[] = [];
+      const next: AurotroneConfig = { ...cfg };
+      const hotReloadConfigs: AurotroneConfig[] = [];
       if (params.reload === "logging-only") {
         hotReloadConfigs.push({ ...cfg, logging: { level: "debug" } });
       } else if (params.reload?.startsWith("unrelated-mcp")) {

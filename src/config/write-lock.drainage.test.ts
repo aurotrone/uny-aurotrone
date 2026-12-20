@@ -35,9 +35,9 @@ vi.mock("../shared/pid-alive.js", async (original) => ({
   isPidDefinitelyDead: () => false,
   getFileLockProcessStartTime: () => 123,
 }));
-vi.mock("../infra/tmp-o-dir.js", () => ({
-  DEFAULT_POSIX_TMP_ROOT: "/tmp/o",
-  resolvePreferredOTmpDir: () => fixture.root,
+vi.mock("../infra/tmp-aurotrone-dir.js", () => ({
+  DEFAULT_POSIX_TMP_ROOT: "/tmp/aurotrone",
+  resolvePreferredAurotroneTmpDir: () => fixture.root,
 }));
 
 let configPath: string;

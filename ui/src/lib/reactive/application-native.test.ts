@@ -16,7 +16,7 @@ describe("native application projections", () => {
         vi.stubGlobal("__AUROTRONE_NATIVE_DEVICE_SETTINGS__", snapshot);
         vi.stubGlobal("webkit", {
           messageHandlers: {
-            oDeviceSettings: {
+            aurotroneDeviceSettings: {
               postMessage: async () => ({
                 ...snapshot,
                 app: { ...snapshot.app, showDockIcon: false },

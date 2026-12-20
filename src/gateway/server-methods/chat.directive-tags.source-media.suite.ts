@@ -16,7 +16,7 @@ import {
   type SessionTranscriptReadScope,
 } from "../../config/sessions/session-accessor.js";
 import { resolveMirroredTranscriptText } from "../../config/sessions/transcript-mirror.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { InternalSessionTranscriptUpdate } from "../../sessions/transcript-events.js";
 import { extractFirstTextBlock } from "../../shared/chat-message-content.js";
 import type { ChatCanvasBlock } from "../chat-display-projection.canvas.js";
@@ -28,7 +28,7 @@ type SourceReply = { kind: "tool" | "block" | "final"; payload: ReplyPayload };
 
 type SourceMediaFixture = {
   session: () => {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     scope: SessionTranscriptReadScope & { sessionId: string };
     stateDir: string;
   };
@@ -86,7 +86,7 @@ export function registerChatSourceMediaTests(fixture: SourceMediaFixture) {
   ])(
     "settles transcript-owned queued text without another answer ($metadata, status=$status, usage=$usage)",
     async ({ metadata, status, usage }) => {
-      await withTranscriptFixtureState("o-chat-send-queued-answer-", async () => {
+      await withTranscriptFixtureState("aurotrone-chat-send-queued-answer-", async () => {
         const { scope } = fixture.session();
         const text = "The queued request is complete.";
         await appendTranscriptMessage(scope, {
@@ -101,7 +101,7 @@ export function registerChatSourceMediaTests(fixture: SourceMediaFixture) {
             surface: "assistant_message",
             render: "url",
             viewId: "result",
-            url: "/__o__/canvas/documents/result/index.html",
+            url: "/__aurotrone__/canvas/documents/result/index.html",
           },
           rawText: null,
         };
@@ -115,7 +115,7 @@ export function registerChatSourceMediaTests(fixture: SourceMediaFixture) {
         });
         expect(broadcast).toMatchObject({ state: "final", runId: "queued-answer-run" });
         expect(getMessageContent(broadcast)).toEqual([
-          ...(status ? [{ type: "text", text, oStatusNotice: true }] : []),
+          ...(status ? [{ type: "text", text, aurotroneStatusNotice: true }] : []),
           ...(usage ? [{ type: "text", text: footer }] : []),
           { type: "canvas", ...canvas },
         ]);
@@ -134,7 +134,7 @@ export function registerChatSourceMediaTests(fixture: SourceMediaFixture) {
     "settles $count committed message-tool replies without duplicating media ($delivery)",
     async ({ count, delivery }) => {
       await withTranscriptFixtureState(
-        "o-chat-send-committed-source-media-",
+        "aurotrone-chat-send-committed-source-media-",
         async (dir) => {
           const { cfg, scope, stateDir } = fixture.session();
           const sessionKey = "agent:main:main";
@@ -214,7 +214,7 @@ export function registerChatSourceMediaTests(fixture: SourceMediaFixture) {
               surface: "assistant_message",
               render: "url",
               viewId: "result",
-              url: "/__o__/canvas/documents/result/index.html",
+              url: "/__aurotrone__/canvas/documents/result/index.html",
             },
             rawText: null,
           };
@@ -286,7 +286,7 @@ export function registerChatSourceMediaTests(fixture: SourceMediaFixture) {
 
   it("backs source reply media with an equivalent deduped delivery mirror", async () => {
     await withTranscriptFixtureState(
-      "o-chat-send-agent-source-reply-deduped-",
+      "aurotrone-chat-send-agent-source-reply-deduped-",
       async (fixtureDir) => {
         const mediaUrl = `data:image/png;base64,${TINY_PNG_BASE64}`;
         const replyText = "Source reply with media";
@@ -329,7 +329,7 @@ export function registerChatSourceMediaTests(fixture: SourceMediaFixture) {
 
   it("keeps backed media source replies when a sibling mirror is missing", async () => {
     await withTranscriptFixtureState(
-      "o-chat-send-agent-source-reply-partial-",
+      "aurotrone-chat-send-agent-source-reply-partial-",
       async (fixtureDir) => {
         const firstMediaUrl = `data:image/png;base64,${TINY_PNG_BASE64}`;
         const secondMediaUrl = `data:image/png;base64,${TINY_PNG_BASE64}`;
@@ -378,7 +378,7 @@ export function registerChatSourceMediaTests(fixture: SourceMediaFixture) {
     "does not rewrite source media across a %s",
     async (reason) => {
       await withTranscriptFixtureState(
-        "o-chat-send-source-rewrite-refusal-",
+        "aurotrone-chat-send-source-rewrite-refusal-",
         async (fixtureDir) => {
           const collision = reason !== "later transcript entry";
           const mediaUrl = `data:image/png;base64,${TINY_PNG_BASE64}`;
@@ -435,7 +435,7 @@ export function registerChatSourceMediaTests(fixture: SourceMediaFixture) {
 
   it("keeps a placeholder for unbacked media-only source reply siblings", async () => {
     await withTranscriptFixtureState(
-      "o-chat-send-agent-source-reply-media-only-sibling-",
+      "aurotrone-chat-send-agent-source-reply-media-only-sibling-",
       async (fixtureDir) => {
         const mediaUrl = `data:image/png;base64,${TINY_PNG_BASE64}`;
         writeSavedPng(fixtureDir, "source-reply-media-only-sibling.png");

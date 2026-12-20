@@ -71,7 +71,7 @@ it.each<[string, boolean, string | null | undefined, string[], number]>([
   const env = {
     HOME: root,
     AUROTRONE_STATE_DIR: path.join(root, "state"),
-    AUROTRONE_LAUNCHD_LABEL: "ai.o.install-authority",
+    AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.install-authority",
   };
   const label = env.AUROTRONE_LAUNCHD_LABEL;
   const plist = resolveLaunchAgentPlistPath(env);
@@ -93,7 +93,7 @@ it.each<[string, boolean, string | null | undefined, string[], number]>([
   const args = {
     env,
     stdout: new PassThrough(),
-    programArguments: [process.execPath, "/candidate/o/dist/index.js", "gateway"],
+    programArguments: [process.execPath, "/candidate/aurotrone/dist/index.js", "gateway"],
     environment: { AUROTRONE_GATEWAY_PORT: "19871" },
   };
   let current = true;
@@ -171,7 +171,7 @@ it.each<[string, boolean, string | null | undefined, string[], number]>([
   }
   expect({ activations, loaded }).toEqual({ activations: actions, loaded: true });
   if (transaction || boundary === "competing-writer") {
-    expect(await fs.readFile(plist, "utf8")).toContain("/candidate/o/dist/index.js");
+    expect(await fs.readFile(plist, "utf8")).toContain("/candidate/aurotrone/dist/index.js");
     if (!transaction) {
       expect(await fs.readFile(environment, "utf8")).toBe("external replacement\n");
       expect(native.command.mock.calls.every(([argv]) => argv[1] === "print")).toBe(true);

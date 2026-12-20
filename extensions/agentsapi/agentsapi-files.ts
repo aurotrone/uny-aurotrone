@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
 import path from "node:path";
-import type { AgentHarnessAttemptParamsV2 } from "o/plugin-sdk/agent-harness-runtime";
-import { createStagedInputPathMatcher, root } from "o/plugin-sdk/file-access-runtime";
-import { readMediaBuffer, resolveMediaBufferPath } from "o/plugin-sdk/media-store";
-import { FsSafeError } from "o/plugin-sdk/security-runtime";
+import type { AgentHarnessAttemptParamsV2 } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createStagedInputPathMatcher, root } from "aurotrone/plugin-sdk/file-access-runtime";
+import { readMediaBuffer, resolveMediaBufferPath } from "aurotrone/plugin-sdk/media-store";
+import { FsSafeError } from "aurotrone/plugin-sdk/security-runtime";
 import {
   AgentsApiClient,
   type AgentsApiFileUploadResult,
@@ -29,7 +29,7 @@ export async function prepareSelfHostedInputs(
     return { files: [], mappingText: "" };
   }
   const { prepareAgentWorkspaceAttachments } =
-    await import("o/plugin-sdk/agent-workspace-runtime");
+    await import("aurotrone/plugin-sdk/agent-workspace-runtime");
   assertCurrent();
   const mappingText = await prepareAgentWorkspaceAttachments({
     workspaceDir: params.workspaceDir,

@@ -13,7 +13,7 @@ const guidance = (page: Page) =>
 function watchRequests(page: Page) {
   const counts = { recovery: 0 };
   page.on("request", (request) => {
-    if (new URL(request.url()).searchParams.has("o_mount_recovery")) {
+    if (new URL(request.url()).searchParams.has("aurotrone_mount_recovery")) {
       counts.recovery++;
     }
   });
@@ -59,13 +59,13 @@ enabled.define(() => {
         await setUnsupportedBrowser(page);
         if (native) {
           await page.addInitScript(() => {
-            const oLink = {
+            const aurotroneLink = {
               postMessage: (message: unknown) => {
                 document.documentElement.dataset.nativeLink = JSON.stringify(message);
               },
             };
             Object.defineProperty(window, "webkit", {
-              value: { messageHandlers: { oLink } },
+              value: { messageHandlers: { aurotroneLink } },
             });
           });
         }
@@ -75,7 +75,7 @@ enabled.define(() => {
         await page.goto(url);
         const heading = guidance(page);
         await heading.waitFor();
-        expect(await page.locator("o-app").count()).toBe(0);
+        expect(await page.locator("aurotrone-app").count()).toBe(0);
         expect(await gateway.getRequests()).toEqual([]);
         const open = page.getByRole("button", { name: "Open in browser", exact: true });
         expect(await open.isVisible()).toBe(native);

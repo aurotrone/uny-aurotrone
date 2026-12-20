@@ -213,7 +213,7 @@ describe("private Tailscale Serve claims", () => {
         expect(claim.isActive()).toBe(true);
         expect(forkMock).toHaveBeenCalledTimes(predecessor ? 1 : 2);
         expect(forkMock.mock.calls.at(-1)?.[1]).toEqual([
-          "--o-tailscale-route-owner",
+          "--aurotrone-tailscale-route-owner",
           JSON.stringify({ argv: [...retry, "serve", "--yes", "--bg=false", "19000"] }),
         ]);
         const removals = runExecMock.mock.calls.filter(([, args]) => args.at(-1) === "off");
@@ -438,7 +438,7 @@ describe("private Tailscale Serve claims", () => {
       const claim = await claimTailscaleServePort(18789, port, () => {});
 
       expect(forkMock.mock.calls[0]?.[1]).toEqual([
-        "--o-tailscale-route-owner",
+        "--aurotrone-tailscale-route-owner",
         JSON.stringify({
           argv: ["tailscale", "serve", "--yes", "--bg=false", `--https=${port}`, "18789"],
         }),
@@ -539,7 +539,7 @@ describe("private Tailscale Serve claims", () => {
 
 describe("findTailscaleBinary", () => {
   it("finds the PATH executable without spawning which and keeps CLI validation", async () => {
-    const binary = installPathBinary("o-tailscale-discovery-");
+    const binary = installPathBinary("aurotrone-tailscale-discovery-");
     runExecMock.mockImplementation(async (command: string, args: string[]) => {
       if (command === "which") {
         return { stdout: `${binary}\n`, stderr: "" };
@@ -561,7 +561,7 @@ describe("findTailscaleBinary", () => {
   ] as const)(
     "rejects an invalid CLI and limits app lookup on %s",
     async (platform, locateCalls) => {
-      const binary = installPathBinary("o-tailscale-invalid-");
+      const binary = installPathBinary("aurotrone-tailscale-invalid-");
       runExecMock.mockImplementation(async (command: string) => {
         if (command === "locate") {
           return { stdout: "", stderr: "" };

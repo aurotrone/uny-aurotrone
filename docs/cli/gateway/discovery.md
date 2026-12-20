@@ -10,10 +10,10 @@ Scanning for Gateway beacons over mDNS and wide-area DNS-SD. Part of the [`aurot
 
 ## Discover gateways (Bonjour)
 
-`gateway discover` scans for Gateway beacons (`_o-gw._tcp`).
+`gateway discover` scans for Gateway beacons (`_aurotrone-gw._tcp`).
 
 - Multicast DNS-SD: `local.`
-- Unicast DNS-SD (wide-area Bonjour): choose a domain (example: `o.internal.`) and set up split DNS + a DNS server; see [Bonjour](/gateway/bonjour).
+- Unicast DNS-SD (wide-area Bonjour): choose a domain (example: `aurotrone.internal.`) and set up split DNS + a DNS server; see [Bonjour](/gateway/bonjour).
 
 Only gateways with Bonjour discovery enabled (default) advertise the beacon.
 

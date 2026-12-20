@@ -1,6 +1,6 @@
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { DeferredHookWake } from "../../cron/wake-contract.js";
 import {
   captureGatewayRootWorkReleaseObserver,
@@ -31,14 +31,14 @@ const resolveAgentMainSessionKeyMock = vi.fn(
   (params: { cfg?: { session?: { mainKey?: string } }; agentId: string }) =>
     `agent:${params.agentId}:${params.cfg?.session?.mainKey ?? "main"}`,
 );
-const mainRosterConfig = (): OConfig => ({
+const mainRosterConfig = (): AurotroneConfig => ({
   agents: { entries: { main: {} } },
 });
 const loadConfigMock = vi.fn(mainRosterConfig);
 const logHooksInfoMock = vi.fn();
 const logHooksWarnMock = vi.fn();
 const validateExplicitMessageAccountSelectionMock = vi.fn(
-  ({ accountId }: { cfg: OConfig; accountId?: unknown }) => accountId as string | undefined,
+  ({ accountId }: { cfg: AurotroneConfig; accountId?: unknown }) => accountId as string | undefined,
 );
 const resolveOutboundChannelPluginMock = vi.fn(() => ({ id: "telegram" }));
 const resolveChannelDefaultAccountIdMock = vi.fn(() => "default");
@@ -394,7 +394,7 @@ describe("dispatchAgentHook trust handling", () => {
         "Channel telegram is disabled. Choose an enabled channel or ask the operator to enable this one.",
     },
   ] as const)("checks queued hook delivery after $change", async ({ telegram, error }) => {
-    let currentConfig: OConfig = {
+    let currentConfig: AurotroneConfig = {
       ...mainRosterConfig(),
       channels: { telegram: { accounts: { removed: {} } } },
     };

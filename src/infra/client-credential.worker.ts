@@ -1,8 +1,8 @@
 import type { MessagePort } from "node:worker_threads";
 import {
-  encodeOStateWorkerError,
-  type OStateWorkerErrorPayload,
-} from "../state/o-state-worker-error.js";
+  encodeAurotroneStateWorkerError,
+  type AurotroneStateWorkerErrorPayload,
+} from "../state/aurotrone-state-worker-error.js";
 import { ClientCredentialMigrationRequiredError } from "./client-credential-readiness.js";
 import {
   isClientCredentialBusyError,
@@ -32,7 +32,7 @@ export type ClientCredentialWorkerInput = {
 };
 export type ClientCredentialWorkerResult =
   | { kind: "result"; result: ClientCredentialResult | ClientCredentialPreparation }
-  | { kind: "error"; error: OStateWorkerErrorPayload }
+  | { kind: "error"; error: AurotroneStateWorkerErrorPayload }
   | { kind: "busy" };
 
 serveWorkerTasks<ClientCredentialWorkerResult, ClientCredentialWorkerInput>(
@@ -73,7 +73,7 @@ serveWorkerTasks<ClientCredentialWorkerResult, ClientCredentialWorkerInput>(
         if (isClientCredentialBusyError(error)) {
           return { kind: "busy" };
         }
-        const encoded = encodeOStateWorkerError(error, { includeOrdinary: true });
+        const encoded = encodeAurotroneStateWorkerError(error, { includeOrdinary: true });
         if (encoded) {
           return { kind: "error", error: encoded };
         }

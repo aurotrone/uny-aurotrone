@@ -329,7 +329,7 @@
 .sidebar-panel-host--fill:not(.sidebar-panel-host--mobile-reader) .sidebar-attachment-preview {
   .sidebar-attachment-preview__markdown,
   .chat-assistant-attachment-card,
-  o-chat-text-attachment > [role="status"]:not(.sidebar-attachment-preview__loading) {
+  aurotrone-chat-text-attachment > [role="status"]:not(.sidebar-attachment-preview__loading) {
     margin-inline: 16px;
   }
 

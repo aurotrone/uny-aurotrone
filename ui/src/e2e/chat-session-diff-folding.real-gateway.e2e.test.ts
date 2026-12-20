@@ -10,9 +10,9 @@ import { ensureGatewayOwnerProfile } from "../../../src/state/user-profiles.js";
 import { reserveTestPortListener } from "../../../src/test-utils/port-claims.js";
 import { writeOpenAiResponsesText } from "../../../test/helpers/openai-responses-sse.ts";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../../test/helpers/o-test-instance.ts";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../../test/helpers/aurotrone-test-instance.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.ts";
 import { enterControlUiSession } from "../test-helpers/control-ui-session-entry.ts";
@@ -38,7 +38,7 @@ const before = [
 const after = before.map((line) =>
   line.replace('"before"', '"after"').replace("label + count", "label + count * 2"),
 );
-let instance: OTestInstance;
+let instance: AurotroneTestInstance;
 const { resources, getClient } = createChatGatewayFixture(() => instance);
 let workspace: string;
 let longBefore: string[], longAfter: string[];
@@ -95,7 +95,7 @@ const suite = createControlUiE2eSuite({
         },
         () => provider.claim.release(),
       );
-    const owner = await createOTestInstance({
+    const owner = await createAurotroneTestInstance({
       name: profile,
       entrypoint: ["scripts/run-node.mjs", "--profile", profile],
       env: { AUROTRONE_PROFILE: profile },
@@ -202,7 +202,7 @@ suite.define(() => {
             JSON.stringify({ dismissedAtMs: 1770000000000 }),
           );
           localStorage.setItem(
-            "o.control.sessionDiff.v1",
+            "aurotrone.control.sessionDiff.v1",
             JSON.stringify({ split: true, wrap: false }),
           );
         });

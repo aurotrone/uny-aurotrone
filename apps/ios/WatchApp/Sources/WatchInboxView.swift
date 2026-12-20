@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 import SwiftUI
 import WatchKit
 
@@ -699,7 +699,7 @@ private struct WatchAuroAvatar: View {
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)
         } else {
-            Image("OIcon")
+            Image("AurotroneIcon")
                 .resizable()
                 .scaledToFit()
         }

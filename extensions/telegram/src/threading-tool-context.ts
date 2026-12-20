@@ -1,8 +1,8 @@
 import type {
   ChannelThreadingContext,
   ChannelThreadingToolContext,
-} from "o/plugin-sdk/channel-contract";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/channel-contract";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { readTelegramPositiveIntegerParam } from "./action-params.js";
 import { telegramMessagingTargetsMatch } from "./normalize.js";
 import { parseTelegramTarget } from "./targets.js";

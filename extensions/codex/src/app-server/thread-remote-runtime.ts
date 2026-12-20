@@ -1,6 +1,6 @@
-import { AUROTRONE_VERSION } from "o/plugin-sdk/agent-harness-registration";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { safeParseJson } from "o/plugin-sdk/text-utility-runtime";
+import { AUROTRONE_VERSION } from "aurotrone/plugin-sdk/agent-harness-registration";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { safeParseJson } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { parse as parseSemver } from "semver";
 import { buildCodexAppServerRuntimeFingerprint } from "./plugin-app-cache-key.js";
 import type { CodexAppServerThreadBinding } from "./session-binding.js";

@@ -10,8 +10,8 @@ import {
 } from "../../packages/gateway-protocol/src/schema/user-profile-constants.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
-import { tableExists, tableHasColumn } from "./o-state-db-schema-helpers.js";
-import type { DB } from "./o-state-db.generated.js";
+import { tableExists, tableHasColumn } from "./aurotrone-state-db-schema-helpers.js";
+import type { DB } from "./aurotrone-state-db.generated.js";
 import { delegatedProfileProvider } from "./user-profile-delegation.js";
 import { selectEnterpriseGitHubIdentities } from "./user-profile-enterprise-github-identity.js";
 import { projectStoredGitHubIdentities } from "./user-profile-github-projection.js";

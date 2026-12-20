@@ -10,7 +10,7 @@ const { sockets } = vi.hoisted(() => {
   return { sockets: created };
 });
 
-vi.mock("o/plugin-sdk/websocket-runtime", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/websocket-runtime", async (importOriginal) => {
   const { EventEmitter } = await import("node:events");
   class MockWebSocket extends EventEmitter {
     readyState = 1;
@@ -22,7 +22,7 @@ vi.mock("o/plugin-sdk/websocket-runtime", async (importOriginal) => {
     }
   }
   return {
-    ...(await importOriginal<typeof import("o/plugin-sdk/websocket-runtime")>()),
+    ...(await importOriginal<typeof import("aurotrone/plugin-sdk/websocket-runtime")>()),
     WebSocket: MockWebSocket,
   };
 });

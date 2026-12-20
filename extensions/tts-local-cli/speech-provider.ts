@@ -1,16 +1,16 @@
 import { readdirSync } from "node:fs";
 import path from "node:path";
-import { isStringArray } from "o/plugin-sdk/collection-input-runtime";
+import { isStringArray } from "aurotrone/plugin-sdk/collection-input-runtime";
 import type {
   SpeechProviderConfig,
   SpeechProviderPlugin,
   SpeechTelephonySynthesisRequest,
-} from "o/plugin-sdk/speech-core";
+} from "aurotrone/plugin-sdk/speech-core";
 import {
   asOptionalRecord,
   filterStringRecord,
   normalizeLowercaseStringOrEmpty,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { TTS_LOCAL_CLI_SPEECH_DEFAULTS } from "./model-profiles/speech.generated.js";
 
 const VALID_OUTPUT_FORMATS = ["mp3", "opus", "wav"] as const;
@@ -160,7 +160,7 @@ function detectAudioFormat(buffer: Buffer): SourceFormat | null {
 }
 
 async function readAudioFile(filePath: string): Promise<Buffer> {
-  const { readRegularFileSync } = await import("o/plugin-sdk/security-runtime");
+  const { readRegularFileSync } = await import("aurotrone/plugin-sdk/security-runtime");
   return readRegularFileSync({ filePath, maxBytes: MAX_AUDIO_OUTPUT_BYTES }).buffer;
 }
 
@@ -168,9 +168,9 @@ async function synthesizeCli(
   req: SpeechTelephonySynthesisRequest,
   target: "audio-file" | "voice-note" | "telephony",
 ) {
-  const { resolvePreferredOTmpDir, withTempWorkspace } =
-    await import("o/plugin-sdk/temp-path");
-  const { createSubsystemLogger } = await import("o/plugin-sdk/runtime-env");
+  const { resolvePreferredAurotroneTmpDir, withTempWorkspace } =
+    await import("aurotrone/plugin-sdk/temp-path");
+  const { createSubsystemLogger } = await import("aurotrone/plugin-sdk/runtime-env");
   const log = createSubsystemLogger("tts-local-cli");
   const config = getConfig(req.providerConfig, req.timeoutMs);
   if (!config) {
@@ -180,7 +180,7 @@ async function synthesizeCli(
   log.debug(`synthesize: target=${target}`);
 
   return await withTempWorkspace(
-    { rootDir: resolvePreferredOTmpDir(), prefix: "o-cli-tts-" },
+    { rootDir: resolvePreferredAurotroneTmpDir(), prefix: "aurotrone-cli-tts-" },
     async (temp) => {
       const filePrefix = telephony ? "telephony" : "speech";
       const runCli = async (): Promise<{
@@ -208,7 +208,7 @@ async function synthesizeCli(
         const baseArgs = [...initialArgs, ...config.args];
         const args = baseArgs.map((a) => applyTemplate(a, ctx));
         const input = baseArgs.some((a) => /{{\s*text\s*}}/i.test(a)) ? "" : cleanText;
-        const { runCommandBuffered } = await import("o/plugin-sdk/process-runtime");
+        const { runCommandBuffered } = await import("aurotrone/plugin-sdk/process-runtime");
         const result = await runCommandBuffered([cmd, ...args], {
           cwd: config.cwd,
           env: config.env,
@@ -301,9 +301,9 @@ async function synthesizeCli(
         } else {
           args.push("-c:a", "libmp3lame", "-b:a", "128k", "-f", "mp3");
         }
-        const { runFfmpeg } = await import("o/plugin-sdk/media-runtime");
+        const { runFfmpeg } = await import("aurotrone/plugin-sdk/media-runtime");
         const { writeExternalFileWithinRoot } =
-          await import("o/plugin-sdk/security-runtime");
+          await import("aurotrone/plugin-sdk/security-runtime");
         await writeExternalFileWithinRoot({
           rootDir: temp.dir,
           path: outputFileName,

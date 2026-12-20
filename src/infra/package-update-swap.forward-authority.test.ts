@@ -85,7 +85,7 @@ it("stops subsequent launcher publication while independent rollback remains aut
   const f = await createPackageSwapFixture(dirs.make("swap-launcher-authority-"));
   const second = `${f.launcher}.cmd`;
   await fs.writeFile(second, "old command launcher\n");
-  await fs.writeFile(path.join(f.params.stage.layout.binDir, "o.cmd"), "new command\n");
+  await fs.writeFile(path.join(f.params.stage.layout.binDir, "aurotrone.cmd"), "new command\n");
   let current = true;
   const rename = fs.rename.bind(fs);
   vi.spyOn(fs, "rename").mockImplementation(async (from, to) => {
@@ -152,7 +152,7 @@ it.runIf(process.platform !== "win32")(
     const base = dirs.make("swap-native-backup-authority-");
     const project = path.join(base, "global");
     const globalRoot = path.join(project, "v11");
-    const packageRoot = path.join(globalRoot, "group/node_modules/o");
+    const packageRoot = path.join(globalRoot, "group/node_modules/aurotrone");
     const binDir = path.join(base, "bin");
     await writePackageRoot(packageRoot, "1.0.0");
     await fs.mkdir(binDir);
@@ -160,7 +160,7 @@ it.runIf(process.platform !== "win32")(
     const native = await prepareNativePackageStage({
       installTarget,
       packageName: "aurotrone",
-      installSpec: "o@2.0.0",
+      installSpec: "aurotrone@2.0.0",
       globalBinDir: binDir,
       env: {},
     });

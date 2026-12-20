@@ -36,7 +36,7 @@ async function prepareHistoryRun(sessionId: string, runId: string) {
     agentId: "main",
     sessionId,
     sessionKey: `agent:main:${sessionId}`,
-    storePath: path.join(root, "agents/main/agent/o-agent.sqlite"),
+    storePath: path.join(root, "agents/main/agent/aurotrone-agent.sqlite"),
   };
   await upsertSessionEntry({
     ...target,
@@ -69,7 +69,7 @@ it("anchors a silent Claude final without delivering its text", async () => {
   expect(await loadCliSessionHistoryMessages({ sessionTarget: target })).toMatchObject([
     {
       content: [{ type: "text", text: "NO_REPLY" }],
-      __o: { importedFrom: "claude-cli", cliSessionId: "native", externalId: "silent-uuid" },
+      __aurotrone: { importedFrom: "claude-cli", cliSessionId: "native", externalId: "silent-uuid" },
     },
   ]);
 });
@@ -173,7 +173,7 @@ it.each(["current", "missing", "other run"] as const)(
     expect(accounting).toMatchObject([
       { message: { content: [], display: false, usage: { totalTokens: 12 } } },
     ]);
-    expect(accounting[0]).not.toHaveProperty("message.__o.externalId");
+    expect(accounting[0]).not.toHaveProperty("message.__aurotrone.externalId");
     const next = resolveCliTranscriptResumeStart({
       entries,
       binding: { ...binding, forkNextResume: true },
@@ -185,7 +185,7 @@ it.each(["current", "missing", "other run"] as const)(
         ...(mirror === "current"
           ? { idempotencyKey: "final-send" }
           : { content: [{ text: narration.text }] }),
-        __o: {
+        __aurotrone: {
           runId: "source-run",
           importedFrom: "claude-cli",
           cliSessionId: "native",
@@ -199,7 +199,7 @@ it.each(["current", "missing", "other run"] as const)(
         "idempotencyKey" in e.message &&
         e.message.idempotencyKey === "progress-send",
     );
-    expect(progress).not.toHaveProperty("message.__o.externalId");
+    expect(progress).not.toHaveProperty("message.__aurotrone.externalId");
   },
 );
 
@@ -227,7 +227,7 @@ it.each([
             subtype: "success",
             result: text,
             session_id: "native-held",
-            ...(index === 0 || finalInterim ? { o_interim_result: true } : {}),
+            ...(index === 0 || finalInterim ? { aurotrone_interim_result: true } : {}),
           },
           "",
         ),
@@ -265,7 +265,7 @@ it.each([
     for (const [i, text] of texts.entries()) {
       expect(history[i]).toMatchObject({
         content: [{ type: "text", text }],
-        __o: {
+        __aurotrone: {
           importedFrom: "claude-cli",
           cliSessionId: "native-held",
           externalId: `answer-${i}`,
@@ -279,7 +279,7 @@ it.each([
         role: "assistant",
         content: [{ type: "text", text }],
         timestamp: Date.now() - 10_000 + i,
-        __o: {
+        __aurotrone: {
           importedFrom: "claude-cli",
           cliSessionId: "native-held",
           externalId: `answer-${i}`,
@@ -322,12 +322,12 @@ it.each([
     expect(local[0]).toMatchObject({
       content: [{ type: "text", text: "Checking now\nChecking inputs\nDone" }],
     });
-    expect(local[0]).not.toHaveProperty("__o.externalId");
+    expect(local[0]).not.toHaveProperty("__aurotrone.externalId");
     return;
   }
   expect(local[0]).toMatchObject({
     content: [{ type: "text", text: transformed ? "Finished" : "Done" }],
-    __o: {
+    __aurotrone: {
       importedFrom: "claude-cli",
       cliSessionId: "native-session",
       externalId: "final-uuid",
@@ -345,7 +345,7 @@ it.each([
       role: "assistant",
       content: [{ type: "text", text }],
       timestamp: startedAt + offset * 1000,
-      __o: {
+      __aurotrone: {
         importedFrom: "claude-cli",
         cliSessionId: "native-session",
         externalId: uuid,

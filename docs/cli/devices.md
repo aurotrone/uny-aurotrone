@@ -63,7 +63,7 @@ For a pending request on an already-paired device, the output shows requested ac
 
 Paired device display names use this precedence: operator label (`operatorLabel` from `devices rename`), then client `displayName`, then `clientId`, then `deviceId`. Node approval notices printed by `devices` commands use the operator label when one is set.
 
-Browsers that connect through [Aurotrone ID](/concepts/experimental-features#o-id-remote-access) are marked `(Aurotrone ID)` (`managedBy: "o-id"` in `--json`). Their access belongs to Aurotrone ID membership, so manage them on the **Access** page instead.
+Browsers that connect through [Aurotrone ID](/concepts/experimental-features#aurotrone-id-remote-access) are marked `(Aurotrone ID)` (`managedBy: "aurotrone-id"` in `--json`). Their access belongs to Aurotrone ID membership, so manage them on the **Access** page instead.
 
 ### `aurotrone devices approve [requestId] [--latest]`
 
@@ -103,7 +103,7 @@ aurotrone devices reject <requestId>
 ### `aurotrone devices join-code`
 
 Mint a single-use node onboarding URL with administrator access to the
-Gateway. Paste the printed `npx -y o@<gateway-version> connect <url> --service --session-host`
+Gateway. Paste the printed `npx -y aurotrone@<gateway-version> connect <url> --service --session-host`
 command on the machine to enroll it as a background service that can run agent
 sessions. Use only trusted shared infrastructure; for a command-only node,
 omit `--session-host`. This join URL is not a mobile app setup code; for
@@ -292,9 +292,9 @@ Related:
 - [Dashboard auth troubleshooting](/web/dashboard#if-you-see-unauthorized-1008)
 - [Gateway troubleshooting](/gateway/troubleshooting#dashboard-control-ui-connectivity)
 
-## Paperclip / `o_gateway` first-run approval
+## Paperclip / `aurotrone_gateway` first-run approval
 
-Paperclip agents connecting through the `o_gateway` adapter go through the same first-run device pairing approval as any other new client. If Paperclip reports `o_gateway_pairing_required`, approve the pending device and retry.
+Paperclip agents connecting through the `aurotrone_gateway` adapter go through the same first-run device pairing approval as any other new client. If Paperclip reports `aurotrone_gateway_pairing_required`, approve the pending device and retry.
 
 ```bash
 aurotrone devices approve --latest

@@ -10,7 +10,7 @@ it.each(routes)(
   "retains $provider/$modelId in the installed cold catalog",
   async ({ provider, modelId }) => {
     const tokenHub = provider === "tencent-tokenhub";
-    const profile = tokenHub ? "o/tencent-tokenhub-hy4" : "o/tencent-tokenplan-hy4";
+    const profile = tokenHub ? "aurotrone/tencent-tokenhub-hy4" : "aurotrone/tencent-tokenplan-hy4";
     await expectPublishedProfileDefaults({
       pluginDir: "tencent",
       pluginId: "tencent",

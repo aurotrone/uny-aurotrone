@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { redactMigrationPlan } from "o/plugin-sdk/migration";
-import type { MigrationItem } from "o/plugin-sdk/plugin-entry";
-import { resolvePreferredOTmpDir, tempWorkspace } from "o/plugin-sdk/temp-path";
+import { redactMigrationPlan } from "aurotrone/plugin-sdk/migration";
+import type { MigrationItem } from "aurotrone/plugin-sdk/plugin-entry";
+import { resolvePreferredAurotroneTmpDir, tempWorkspace } from "aurotrone/plugin-sdk/temp-path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { resolveHomePath } from "./helpers.js";
 import { buildClaudeMigrationProvider } from "./provider.js";
@@ -115,8 +115,8 @@ function planItemById(items: readonly MigrationItem[], id: string) {
 
 beforeEach(async () => {
   testWorkspace = await tempWorkspace({
-    rootDir: resolvePreferredOTmpDir(),
-    prefix: "o-migrate-claude-",
+    rootDir: resolvePreferredAurotroneTmpDir(),
+    prefix: "aurotrone-migrate-claude-",
   });
   root = testWorkspace.dir;
   workspaceDir = path.join(root, "workspace");
@@ -246,7 +246,7 @@ it.runIf(isPosix)("rejects post-plan instruction symlinks", async () => {
 });
 
 it("expands tilde using literal OS home bytes, independent of AUROTRONE_HOME", () => {
-  vi.stubEnv("AUROTRONE_HOME", path.join(path.sep, "tmp", "o-home"));
+  vi.stubEnv("AUROTRONE_HOME", path.join(path.sep, "tmp", "aurotrone-home"));
   vi.spyOn(os, "homedir").mockReturnValue("/home/$&user");
   expect(resolveHomePath("~/.claude")).toBe(path.resolve("/home/$&user/.claude"));
 });

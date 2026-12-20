@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { registerAgentHarness } from "../agents/harness/registry.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import {
   getActivePluginRegistry,
@@ -14,7 +14,7 @@ const originalPluginRegistry = getActivePluginRegistry();
 function runtimeAgent(id: string, model = "openai/gpt-5.6-sol") {
   return { model, models: { [model]: { agentRuntime: { id } } } };
 }
-function nodePolicy(nodes: NonNullable<OConfig["gateway"]>["nodes"]): OConfig {
+function nodePolicy(nodes: NonNullable<AurotroneConfig["gateway"]>["nodes"]): AurotroneConfig {
   return { gateway: { nodes } };
 }
 
@@ -60,9 +60,9 @@ describe("node-hosting preconditions", () => {
       auth: { mode: "token", token: "configured-token" },
     },
     agents: { defaults: runtimeAgent("aurotrone", "anthropic/claude-sonnet-4-6") },
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
 
-  it.each<OConfig>([
+  it.each<AurotroneConfig>([
     {},
     { gateway: { mode: "local", bind: "loopback", tailscale: { mode: "off" } } },
     { gateway: { bind: "auto" } },
@@ -86,7 +86,7 @@ describe("node-hosting preconditions", () => {
     expect(await findingsFor(cfg)).toEqual([]);
   });
 
-  it.each<OConfig>([
+  it.each<AurotroneConfig>([
     { tools: { exec: { host: "node" } } },
     { tools: { exec: { node: "worker" } } },
     { agents: { entries: { worker: { tools: { exec: { host: "node" } } } } } },
@@ -108,7 +108,7 @@ describe("node-hosting preconditions", () => {
     ]);
   });
 
-  it.each<[NonNullable<OConfig["gateway"]>, string[]]>([
+  it.each<[NonNullable<AurotroneConfig["gateway"]>, string[]]>([
     [{ auth: { mode: "trusted-proxy" } }, ["machine-client-auth", "node-onboarding-url"]],
     [
       { tailscale: { mode: "serve" }, auth: { mode: "token", allowTailscale: true } },
@@ -125,7 +125,7 @@ describe("node-hosting preconditions", () => {
     ).toEqual(requirements);
   });
 
-  it.each<[OConfig, string]>([
+  it.each<[AurotroneConfig, string]>([
     [{ plugins: { entries: { "device-pair": { enabled: false } } } }, "node-onboarding-plugin"],
     [
       {

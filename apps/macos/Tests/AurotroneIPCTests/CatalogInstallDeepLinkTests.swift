@@ -1,13 +1,13 @@
 import Foundation
-import OKit
+import AurotroneKit
 import XCTest
 @testable import Aurotrone
 
 final class CatalogInstallDeepLinkTests: XCTestCase {
     func testAuroHubLinkOpensTheMatchingCatalogPage() throws {
         let link = try XCTUnwrap(CatalogInstallDeepLink(url: XCTUnwrap(URL(
-            string: "aurotrone://plugins/install?name=o-hello-world"))))
-        XCTAssertEqual(link.packageName, "o-hello-world")
+            string: "aurotrone://plugins/install?name=aurotrone-hello-world"))))
+        XCTAssertEqual(link.packageName, "aurotrone-hello-world")
         XCTAssertEqual(link.dashboardPath, "/plugins/ch_b3BlbmNsYXctaGVsbG8td29ybGQ")
         XCTAssertNil(link.dashboardSearch)
     }

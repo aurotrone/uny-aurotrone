@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
-import { checkedFrozenText } from "./o-historical-imports.test-support.js";
+import { checkedFrozenText } from "./aurotrone-historical-imports.test-support.js";
 
 export const AUROTRONE_AGENT_SCHEMA_V26_SQL = readFileSync(
-  new URL("../../test/fixtures/sqlite/o-agent-schema-v26.sql", import.meta.url),
+  new URL("../../test/fixtures/sqlite/aurotrone-agent-schema-v26.sql", import.meta.url),
   "utf8",
 );
 

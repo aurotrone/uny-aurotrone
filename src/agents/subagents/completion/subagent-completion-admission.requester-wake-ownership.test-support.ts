@@ -1,8 +1,8 @@
 import { expect, it } from "vitest";
 import {
-  runOStateWriteTransaction,
-  type OStateDatabase,
-} from "../../../state/o-state-db.js";
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabase,
+} from "../../../state/aurotrone-state-db.js";
 import { loadSubagentRegistryFromSqlite } from "../registry/subagent-registry-state.fixture.test-support.js";
 import {
   armRequesterWake,
@@ -13,7 +13,7 @@ import {
 import { mutateSubagentCompletionInDatabase } from "./subagent-completion-mutation.kernel.js";
 
 export function registerRequesterWakeOwnershipTests(options: {
-  database: () => OStateDatabase;
+  database: () => AurotroneStateDatabase;
   persistOwner: (input: ReturnType<typeof records>) => unknown;
 }) {
   const stored = (input: ReturnType<typeof records>) =>
@@ -42,7 +42,7 @@ export function registerRequesterWakeOwnershipTests(options: {
         expected: input.subagent,
         now: Date.now(),
       };
-      const result = runOStateWriteTransaction(
+      const result = runAurotroneStateWriteTransaction(
         () => mutateSubagentCompletionInDatabase(database, mutation),
         { database },
       );

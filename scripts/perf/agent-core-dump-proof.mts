@@ -167,7 +167,7 @@ const api: Pick<
   typeof import("../../src/process/supervisor/supervisor.js"),
   "createProcessSupervisor"
 > = await import(pathToFileURL(path.join(directory, "dist/fixture.mjs")).href);
-const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "o-core-proof-"));
+const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-core-proof-"));
 process.env.AUROTRONE_STATE_DIR = temporary;
 process.env.AUROTRONE_SERVICE_MARKER = "core-proof";
 const limits = (pid = process.pid): string[] =>

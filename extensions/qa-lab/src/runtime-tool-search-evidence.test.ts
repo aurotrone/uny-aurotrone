@@ -25,9 +25,9 @@ afterAll(fx.cleanupRuntimeToolFixtureTempRoots);
 
 const config = fx.runtimeToolFixtureConfig(tool, {
   toolCoverage: {
-    bucket: "o-dynamic-integration",
-    expectedLayer: "o-dynamic",
-    capabilityLayer: "o-dynamic-searchable",
+    bucket: "aurotrone-dynamic-integration",
+    expectedLayer: "aurotrone-dynamic",
+    capabilityLayer: "aurotrone-dynamic-searchable",
     required: true,
   },
 });

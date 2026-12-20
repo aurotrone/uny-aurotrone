@@ -20,7 +20,7 @@ Automatic meeting capture continues after the joining CLI disconnects. It stops
 when Aurotrone leaves the meeting or its owning plugin stops or reloads.
 
 Stored transcript state lives in the shared SQLite database at
-`$AUROTRONE_STATE_DIR/state/o.sqlite`. `show` and `path` explicitly
+`$AUROTRONE_STATE_DIR/state/aurotrone.sqlite`. `show` and `path` explicitly
 materialize user-facing artifacts under the state directory:
 
 ```text

@@ -2,7 +2,7 @@ import type { Selectable } from "kysely";
 import type { ManagedWorktreeRecord } from "../agents/worktrees/types.js";
 import type { SessionMember } from "../config/sessions/session-membership-facts.types.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { DB } from "./o-state-db.generated.js";
+import type { DB } from "./aurotrone-state-db.generated.js";
 import type { SessionRepositoryWorkspaceRecord } from "./session-repository-workspaces.types.js";
 import type { UserGitHubConnectionAuthority } from "./user-github-connections.types.js";
 import type { UserProfileEmailBinding } from "./user-profiles.types.js";

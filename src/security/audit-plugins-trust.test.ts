@@ -2,13 +2,13 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type { HookInstallRecord } from "../config/types.hooks.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { writePersistedInstalledPluginIndex } from "../plugins/installed-plugin-index-store-write.js";
 import type { InstalledPluginIndex } from "../plugins/installed-plugin-index.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import { createPathResolutionEnv, withEnvAsync } from "../test-utils/env.js";
 import { collectPluginsTrustFindings } from "./audit-plugins-trust.js";
 
@@ -43,7 +43,7 @@ vi.mock("../infra/package-update-utils.js", async (importOriginal) => ({
 // mock-isolation: Use explicit fixture enablement without loading plugin runtime state.
 vi.mock("../plugins/config-state.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../plugins/config-state.js")>()),
-  normalizePluginsConfig: (config: OConfig["plugins"]) => ({
+  normalizePluginsConfig: (config: AurotroneConfig["plugins"]) => ({
     allow: config?.allow ?? [],
     deny: config?.deny ?? [],
     enabled: config?.enabled !== false,
@@ -85,7 +85,7 @@ describe("security audit install metadata findings", () => {
     return dir;
   };
 
-  const runInstallMetadataAudit = (cfg: OConfig, stateDir: string) =>
+  const runInstallMetadataAudit = (cfg: AurotroneConfig, stateDir: string) =>
     collectPluginsTrustFindings({ cfg, stateDir });
 
   const writeHookInstalls = (
@@ -127,15 +127,15 @@ describe("security audit install metadata findings", () => {
   };
 
   beforeAll(async () => {
-    fixtureRoot = await fs.mkdtemp(path.join(os.tmpdir(), "o-security-install-"));
+    fixtureRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-security-install-"));
   });
 
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
   });
 
   afterAll(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     if (fixtureRoot) {
       await fs.rm(fixtureRoot, { recursive: true, force: true });
     }
@@ -331,7 +331,7 @@ describe("security audit install metadata findings", () => {
 
 describe("security audit extension tool reachability findings", () => {
   it("evaluates extension tool reachability findings", async () => {
-    const fixtureRoot = await fs.mkdtemp(path.join(os.tmpdir(), "o-security-extensions-"));
+    const fixtureRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-security-extensions-"));
     const home = path.join(fixtureRoot, "home");
     const stateDir = path.join(fixtureRoot, "shared-extensions-state");
     const isolatedEnv = createPathResolutionEnv(home, { AUROTRONE_HOME: home });
@@ -356,13 +356,13 @@ describe("security audit extension tool reachability findings", () => {
       await withEnvAsync(scopedEnv, async () => {
         const reachable = "plugins.tools_reachable_permissive_policy";
         const declared = ["some_plugin_tool"];
-        const allowed: OConfig = { plugins: { allow: ["some-plugin"] } };
-        const grouped: OConfig = {
+        const allowed: AurotroneConfig = { plugins: { allow: ["some-plugin"] } };
+        const grouped: AurotroneConfig = {
           ...allowed,
           tools: { profile: "coding", alsoAllow: ["group:plugins"] },
         };
         const cases: Array<
-          [string, OConfig, string[] | undefined, string | false, string?]
+          [string, AurotroneConfig, string[] | undefined, string | false, string?]
         > = [
           ["no allowlist", {}, declared, "plugins.extensions_no_allowlist"],
           ["permissive", allowed, declared, reachable],

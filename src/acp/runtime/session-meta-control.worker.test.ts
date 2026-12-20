@@ -8,21 +8,21 @@ import { setRuntimeConfigSnapshot } from "../../config/config.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import { retainSessionEntryWorkerPublication } from "../../config/sessions/session-accessor.sqlite-entry-worker-publication.js";
 import type { SessionAcpMeta } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   resolveRuntimeWorkerArgv,
   resolveRuntimeWorkerUrl,
 } from "../../infra/runtime-worker-url.js";
 import { storageProcessTestEntrypoints } from "../../infra/storage-process-runtime.test-support.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { readOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { prepareAcpSessionControlRead } from "./session-meta-control.js";
 import { seedCanonicalAcpSessionMeta } from "./session-meta-fixture.test-support.js";
 import { buildAcpDatabaseSessionKey, selectAcpSessionRow } from "./session-meta-keys.js";
@@ -36,7 +36,7 @@ const controlEntry = {
   updatedAt: 100,
   spawnedBy: "agent:main:parent",
 };
-const controlConfig: OConfig = { agents: { ownership: "explicit", entries: { main: {} } } };
+const controlConfig: AurotroneConfig = { agents: { ownership: "explicit", entries: { main: {} } } };
 
 async function seedControl() {
   const cfg = controlConfig;
@@ -54,14 +54,14 @@ async function seedControl() {
 afterEach(() => vi.restoreAllMocks());
 
 it("keeps the physical shared-store owner through logical-owner updates and clear", () =>
-  withOTestState({ label: "acp-control-fresh" }, async (state) => {
+  withAurotroneTestState({ label: "acp-control-fresh" }, async (state) => {
     const storePath = state.statePath("shared.sqlite");
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { ownership: "explicit", entries: { main: {}, worker: {} } },
       session: { store: storePath },
     };
     setRuntimeConfigSnapshot(cfg);
-    openOAgentDatabase({ agentId: "main", path: storePath });
+    openAurotroneAgentDatabase({ agentId: "main", path: storePath });
     const scope = {
       cfg,
       storePath,
@@ -105,7 +105,7 @@ it("keeps the physical shared-store owner through logical-owner updates and clea
 it.each(["run-ownership", "control-owner", "membership"] as const)(
   "keeps ACP control scoped while a %s publication is pending",
   (change) =>
-    withOTestState({ label: "acp-control-pending-publication" }, async () => {
+    withAurotroneTestState({ label: "acp-control-pending-publication" }, async () => {
       const scope = await seedControl();
       const prepared = await prepareAcpSessionControlRead(scope);
       let publication: ReturnType<typeof retainSessionEntryWorkerPublication> | undefined;
@@ -115,8 +115,8 @@ it.each(["run-ownership", "control-owner", "membership"] as const)(
           throw new Error("Expected a durable ACP control source");
         }
         const { source } = constraint;
-        const { identity } = readOAgentDatabaseIdentity(
-          openOAgentDatabase({ agentId: source.agentId, path: source.path }),
+        const { identity } = readAurotroneAgentDatabaseIdentity(
+          openAurotroneAgentDatabase({ agentId: source.agentId, path: source.path }),
         );
         if (typeof identity !== "string") {
           throw new Error("Expected a durable ACP source identity");
@@ -161,14 +161,14 @@ it.each(["run-ownership", "control-owner", "membership"] as const)(
 it.each(["owner", "lifecycle", "shared-source"] as const)(
   "refuses retained control after same-ID %s replacement",
   (replacement) =>
-    withOTestState({ label: "acp-control-replacement" }, async (state) => {
+    withAurotroneTestState({ label: "acp-control-replacement" }, async (state) => {
       const scope = await seedControl();
       const { cfg } = scope;
       const prepared = await prepareAcpSessionControlRead(scope);
       try {
         if (replacement === "shared-source") {
-          const databasePath = resolveOStateSqlitePath(state.env);
-          await closeOStateDatabaseAsync();
+          const databasePath = resolveAurotroneStateSqlitePath(state.env);
+          await closeAurotroneStateDatabaseAsync();
           renameSync(databasePath, `${databasePath}.retired`);
           seedCanonicalAcpSessionMeta({
             sessionKey: buildAcpDatabaseSessionKey(scope.sessionKey, scope.agentId),
@@ -207,9 +207,9 @@ it.each([
 ] as const)(
   "rechecks global metadata at controlled commit after an independent %s write",
   (change, expected) =>
-    withOTestState({ label: `acp-control-commit-${change}` }, async (state) => {
+    withAurotroneTestState({ label: `acp-control-commit-${change}` }, async (state) => {
       const storePath = state.statePath("shared-agent.sqlite");
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: {
           ownership: "explicit",
           entries: { main: {} },
@@ -319,7 +319,7 @@ it.each([
         intercepted.mockRestore();
         prepared.release();
       }
-      const { db } = openOStateDatabase();
+      const { db } = openAurotroneStateDatabase();
       const canonical = selectAcpSessionRow(db, buildAcpDatabaseSessionKey("global", "main"));
       if (expected) {
         expect(canonical).toMatchObject(expected);

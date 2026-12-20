@@ -1,4 +1,4 @@
-import type { ModelProviderConfig } from "o/plugin-sdk/provider-model-shared";
+import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
 import { VENICE_BASE_URL, VENICE_MODEL_CATALOG } from "./models.js";
 
 export function buildStaticVeniceProvider(): ModelProviderConfig {

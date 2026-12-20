@@ -119,8 +119,8 @@ import {
 export { resolveVerifierIdentity } from "./lib/release-evidence-identity.mjs";
 
 const sortReleaseJsonValueKeys = /** @type {<T>(value: T) => T} */ (sortJsonValueKeys);
-const DEFAULT_REPO = process.env.AUROTRONE_RELEASE_REPO || "o/o";
-const PHASED_RELEASE_EVIDENCE_SCHEMA = "o.release-validation-evidence/v4";
+const DEFAULT_REPO = process.env.AUROTRONE_RELEASE_REPO || "aurotrone/aurotrone";
+const PHASED_RELEASE_EVIDENCE_SCHEMA = "aurotrone.release-validation-evidence/v4";
 const BUILD_ONLY_PREPARATION = Symbol("build-only preparation evidence");
 const SHA_PINNED_BRANCH_PATTERN = /^release-ci\/[a-f0-9]{12}-[1-9][0-9]*$/u;
 const MANIFEST_ARTIFACT_ENTRY = "full-release-validation-manifest.json";
@@ -359,7 +359,7 @@ function tryDownloadExecutionPlan(runId, repository = DEFAULT_REPO, runGh = runR
   const artifact = {
     artifactName: `full-release-execution-plan-${runId}`,
     entryName: "full-release-execution-plan.json",
-    directoryPrefix: "o-release-execution-plan-",
+    directoryPrefix: "aurotrone-release-execution-plan-",
     label: "release execution plan",
   };
   return downloadReleaseJsonArtifact(runId, repository, artifact, runGh);
@@ -428,7 +428,7 @@ function readExecutionPlanEvidence(runId, repository, immutableReads) {
   ) {
     throw new Error("publication execution plan artifact identity mismatch");
   }
-  const directory = mkdtempSync(join(tmpdir(), "o-publication-plan-"));
+  const directory = mkdtempSync(join(tmpdir(), "aurotrone-publication-plan-"));
   try {
     const path = join(directory, "plan.zip");
     downloadArtifactZip(
@@ -545,7 +545,7 @@ export async function restoreOriginalPublicationAdmission({ request, client, cac
   const original = await evidenceClient.getRunAttempt(request.runId, 1);
   const branch = request.workflow.ref.replace(/^refs\/(?:heads|tags)\//u, "");
   if (
-    request.repository !== "o/o" ||
+    request.repository !== "aurotrone/aurotrone" ||
     original.repository?.full_name !== request.repository ||
     original.head_repository?.full_name !== request.repository ||
     String(original.id) !== request.runId ||
@@ -2158,7 +2158,7 @@ function downloadParentManifestEvidence(
       runId,
     },
   );
-  const downloadDir = mkdtempSync(join(tmpdir(), "o-release-ci-summary-"));
+  const downloadDir = mkdtempSync(join(tmpdir(), "aurotrone-release-ci-summary-"));
   try {
     const archivePath = join(downloadDir, "manifest.zip");
     downloadArtifactZip(
@@ -3421,7 +3421,7 @@ async function validateReleaseEvidenceGraph(
       "Fast-track requires the original admitted FRV, not a replacement recovery aggregate.",
     );
   }
-  const recovery = workflowPath(selectedRun) === ".github/workflows/o-release-prepare.yml";
+  const recovery = workflowPath(selectedRun) === ".github/workflows/aurotrone-release-prepare.yml";
   const currentEvidence = recovery
     ? await loadRecoveryEvidence({
         client: evidenceClient,
@@ -3880,7 +3880,7 @@ async function validateReleaseEvidenceGraph(
       Object.values(currentEvidence.manifest.childRunIds).some(Boolean) ||
       Object.keys(currentEvidence.manifest.childEvidence ?? {}).length > 0 ||
       currentEvidence.manifest.publicationArtifacts?.npmPreflight?.schema !==
-        "o.sealed-npm-preflight/v1" ||
+        "aurotrone.sealed-npm-preflight/v1" ||
       !currentEvidence.manifest.publicationArtifacts?.docker
     ) {
       throw new Error(
@@ -3936,7 +3936,7 @@ async function validateReleaseEvidenceGraph(
         throw new Error("Build-only preparation contains unvalidated expected run attempts.");
       }
       return {
-        schema: "o.release-build-only-evidence/v1",
+        schema: "aurotrone.release-build-only-evidence/v1",
         prepared: true,
         valid: false,
         publicationAuthorized: false,
@@ -4571,7 +4571,7 @@ export function tryReadReleaseDecisionArtifact(
     {
       artifactName: `full-release-decision-${runId}-${parent.attempt}`,
       entryName: "full-release-decision.json",
-      directoryPrefix: "o-release-decision-watch-",
+      directoryPrefix: "aurotrone-release-decision-watch-",
       label: "release decision",
       retryTransient: true,
     },
@@ -4759,7 +4759,7 @@ export async function runReleaseRecoveryCli(
     repository: env.GITHUB_REPOSITORY,
     runId: Number(env.GITHUB_RUN_ID),
     runAttempt: Number(env.GITHUB_RUN_ATTEMPT),
-    workflowPath: ".github/workflows/o-release-prepare.yml",
+    workflowPath: ".github/workflows/aurotrone-release-prepare.yml",
     workflowEvent: env.GITHUB_EVENT_NAME,
     workflowHeadBranch: env.GITHUB_REF_NAME,
     workflowFullRef: env.GITHUB_REF,
@@ -4796,7 +4796,7 @@ export async function acquirePublicationManifest(
   const evidenceClient = client ?? createReleaseEvidenceClient(repository);
   const selectedRun = await evidenceClient.getRun(runId);
   const attempts = normalizeExpectedRunAttempts(expectedRunAttempts);
-  if (workflowPath(selectedRun) === ".github/workflows/o-release-prepare.yml") {
+  if (workflowPath(selectedRun) === ".github/workflows/aurotrone-release-prepare.yml") {
     const retained = loadRecoveryProducerEvidence({
       client: evidenceClient,
       selectedRun,

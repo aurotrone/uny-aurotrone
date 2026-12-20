@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { getActiveRuntimePluginRegistry } from "../plugins/active-runtime-registry.js";
 import {
   resolvePluginCapabilityProvider,
@@ -20,7 +20,7 @@ const defaultSpeechProviderRegistry = createSpeechProviderRegistry({
 });
 
 export const listSpeechProviders = defaultSpeechProviderRegistry.listSpeechProviders;
-export function listLoadedSpeechProviders(_cfg?: OConfig): SpeechProviderPlugin[] {
+export function listLoadedSpeechProviders(_cfg?: AurotroneConfig): SpeechProviderPlugin[] {
   const providers = (getActiveRuntimePluginRegistry()?.speechProviders ?? []).map(
     (entry) => entry.provider,
   );

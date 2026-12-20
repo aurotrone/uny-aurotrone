@@ -420,7 +420,7 @@ it.each(["boundary", "empty", "overlap"])(
       refresh.promise,
       historyPage([1, 2], { sessionId: "current", totalMessages: 6 }),
     );
-    const edge = { ...nativeHistoryMessage(3), __o: { id: "edge", seq: 3 } };
+    const edge = { ...nativeHistoryMessage(3), __aurotrone: { id: "edge", seq: 3 } };
     state.currentSessionId = "current";
     state.chatMessages = [edge, nativeHistoryMessage(4)];
     state.chatHistoryPagination =
@@ -868,8 +868,8 @@ it("updates cached source groups during authoritative hydration without losing l
   const cached = nativeHistoryMessage(3);
   const changed = {
     ...cached,
-    __o: {
-      ...cached["__o"],
+    __aurotrone: {
+      ...cached["__aurotrone"],
       senderProfileAvatarUrl: "/api/users/synthetic/avatar?v=2",
     },
   };
@@ -904,7 +904,7 @@ it.each([false, true])(
     const held = [2, 3, 4, 5].map((seq) =>
       Object.assign(
         nativeHistoryMessage(seq),
-        { __o: { id: `source-${seq}`, seq } },
+        { __aurotrone: { id: `source-${seq}`, seq } },
         roleless && seq === 2 ? { role: undefined, type: "compaction" } : {},
       ),
     );
@@ -935,7 +935,7 @@ it.each(["disk", "memory"] as const)(
       const seq = index + 1;
       return {
         ...nativeHistoryMessage(seq, text),
-        __o: {
+        __aurotrone: {
           id: `source-${seq}`,
           seq,
           transcriptPosition: {
@@ -956,7 +956,7 @@ it.each(["disk", "memory"] as const)(
     const request = vi.fn(
       async (_method: string, params: { messageId?: string; cursor?: string }) => {
         if (params.messageId) {
-          const index = physical.findIndex((row) => row["__o"].id === params.messageId);
+          const index = physical.findIndex((row) => row["__aurotrone"].id === params.messageId);
           expect(index).toBeGreaterThan(0);
           return { messages: [physical[index]], olderCursor: String(index), sessionId: "current" };
         }

@@ -1,11 +1,11 @@
 import Foundation
 
-public enum OWatchCommand: String, Codable, Sendable {
+public enum AurotroneWatchCommand: String, Codable, Sendable {
     case status = "watch.status"
     case notify = "watch.notify"
 }
 
-public enum OWatchPayloadType: String, Codable, Sendable, Equatable {
+public enum AurotroneWatchPayloadType: String, Codable, Sendable, Equatable {
     case notify = "watch.notify"
     case directNodeSetup = "watch.node.setup"
     case reply = "watch.reply"
@@ -24,18 +24,18 @@ public enum OWatchPayloadType: String, Codable, Sendable, Equatable {
     case execApprovalSnapshotRequest = "watch.execApproval.snapshotRequest"
 }
 
-public enum OWatchRisk: String, Codable, Sendable, Equatable {
+public enum AurotroneWatchRisk: String, Codable, Sendable, Equatable {
     case low
     case medium
     case high
 }
 
-public enum OWatchExecApprovalDecision: String, Codable, Sendable, Equatable {
+public enum AurotroneWatchExecApprovalDecision: String, Codable, Sendable, Equatable {
     case allowOnce = "allow-once"
     case deny
 }
 
-public enum OWatchExecApprovalCloseReason: String, Codable, Sendable, Equatable {
+public enum AurotroneWatchExecApprovalCloseReason: String, Codable, Sendable, Equatable {
     case expired
     case notFound = "not-found"
     case unavailable
@@ -43,7 +43,7 @@ public enum OWatchExecApprovalCloseReason: String, Codable, Sendable, Equatable 
     case resolved
 }
 
-public struct OWatchAction: Codable, Sendable, Equatable, Identifiable {
+public struct AurotroneWatchAction: Codable, Sendable, Equatable, Identifiable {
     public var id: String
     public var label: String
     public var style: String?
@@ -55,7 +55,7 @@ public struct OWatchAction: Codable, Sendable, Equatable, Identifiable {
     }
 }
 
-public struct OWatchExecApprovalItem: Codable, Sendable, Equatable, Identifiable {
+public struct AurotroneWatchExecApprovalItem: Codable, Sendable, Equatable, Identifiable {
     public var id: String
     public var gatewayStableID: String?
     public var commandText: String
@@ -65,8 +65,8 @@ public struct OWatchExecApprovalItem: Codable, Sendable, Equatable, Identifiable
     public var nodeId: String?
     public var agentId: String?
     public var expiresAtMs: Int64?
-    public var allowedDecisions: [OWatchExecApprovalDecision]
-    public var risk: OWatchRisk?
+    public var allowedDecisions: [AurotroneWatchExecApprovalDecision]
+    public var risk: AurotroneWatchRisk?
 
     public init(
         id: String,
@@ -78,8 +78,8 @@ public struct OWatchExecApprovalItem: Codable, Sendable, Equatable, Identifiable
         nodeId: String? = nil,
         agentId: String? = nil,
         expiresAtMs: Int64? = nil,
-        allowedDecisions: [OWatchExecApprovalDecision] = [],
-        risk: OWatchRisk? = nil)
+        allowedDecisions: [AurotroneWatchExecApprovalDecision] = [],
+        risk: AurotroneWatchRisk? = nil)
     {
         self.id = id
         self.gatewayStableID = gatewayStableID
@@ -95,14 +95,14 @@ public struct OWatchExecApprovalItem: Codable, Sendable, Equatable, Identifiable
     }
 }
 
-public struct OWatchExecApprovalPromptMessage: Codable, Sendable, Equatable {
-    public var type: OWatchPayloadType
-    public var approval: OWatchExecApprovalItem
+public struct AurotroneWatchExecApprovalPromptMessage: Codable, Sendable, Equatable {
+    public var type: AurotroneWatchPayloadType
+    public var approval: AurotroneWatchExecApprovalItem
     public var sentAtMs: Int64?
     public var resetResolutionAttemptId: String?
 
     public init(
-        approval: OWatchExecApprovalItem,
+        approval: AurotroneWatchExecApprovalItem,
         sentAtMs: Int64? = nil,
         resetResolutionAttemptId: String? = nil)
     {
@@ -113,18 +113,18 @@ public struct OWatchExecApprovalPromptMessage: Codable, Sendable, Equatable {
     }
 }
 
-public struct OWatchExecApprovalResolveMessage: Codable, Sendable, Equatable {
-    public var type: OWatchPayloadType
+public struct AurotroneWatchExecApprovalResolveMessage: Codable, Sendable, Equatable {
+    public var type: AurotroneWatchPayloadType
     public var approvalId: String
     public var gatewayStableID: String?
-    public var decision: OWatchExecApprovalDecision
+    public var decision: AurotroneWatchExecApprovalDecision
     public var replyId: String
     public var sentAtMs: Int64?
 
     public init(
         approvalId: String,
         gatewayStableID: String? = nil,
-        decision: OWatchExecApprovalDecision,
+        decision: AurotroneWatchExecApprovalDecision,
         replyId: String,
         sentAtMs: Int64? = nil)
     {
@@ -137,18 +137,18 @@ public struct OWatchExecApprovalResolveMessage: Codable, Sendable, Equatable {
     }
 }
 
-public enum OWatchExecApprovalOutcome: String, Codable, Sendable, Equatable {
+public enum AurotroneWatchExecApprovalOutcome: String, Codable, Sendable, Equatable {
     case allowedOnce
     case allowedAlways
     case denied
 }
 
-public struct OWatchExecApprovalResolvedMessage: Codable, Sendable, Equatable {
-    public var type: OWatchPayloadType
+public struct AurotroneWatchExecApprovalResolvedMessage: Codable, Sendable, Equatable {
+    public var type: AurotroneWatchPayloadType
     public var approvalId: String
     public var gatewayStableID: String?
-    public var decision: OWatchExecApprovalDecision?
-    public var outcome: OWatchExecApprovalOutcome?
+    public var decision: AurotroneWatchExecApprovalDecision?
+    public var outcome: AurotroneWatchExecApprovalOutcome?
     public var resolvedAtMs: Int64?
     public var source: String?
     public var outcomeText: String?
@@ -156,8 +156,8 @@ public struct OWatchExecApprovalResolvedMessage: Codable, Sendable, Equatable {
     public init(
         approvalId: String,
         gatewayStableID: String? = nil,
-        decision: OWatchExecApprovalDecision? = nil,
-        outcome: OWatchExecApprovalOutcome? = nil,
+        decision: AurotroneWatchExecApprovalDecision? = nil,
+        outcome: AurotroneWatchExecApprovalOutcome? = nil,
         resolvedAtMs: Int64? = nil,
         source: String? = nil,
         outcomeText: String? = nil)
@@ -173,17 +173,17 @@ public struct OWatchExecApprovalResolvedMessage: Codable, Sendable, Equatable {
     }
 }
 
-public struct OWatchExecApprovalExpiredMessage: Codable, Sendable, Equatable {
-    public var type: OWatchPayloadType
+public struct AurotroneWatchExecApprovalExpiredMessage: Codable, Sendable, Equatable {
+    public var type: AurotroneWatchPayloadType
     public var approvalId: String
     public var gatewayStableID: String?
-    public var reason: OWatchExecApprovalCloseReason
+    public var reason: AurotroneWatchExecApprovalCloseReason
     public var expiredAtMs: Int64?
 
     public init(
         approvalId: String,
         gatewayStableID: String? = nil,
-        reason: OWatchExecApprovalCloseReason,
+        reason: AurotroneWatchExecApprovalCloseReason,
         expiredAtMs: Int64? = nil)
     {
         self.type = .execApprovalExpired
@@ -194,9 +194,9 @@ public struct OWatchExecApprovalExpiredMessage: Codable, Sendable, Equatable {
     }
 }
 
-public struct OWatchExecApprovalSnapshotMessage: Codable, Sendable, Equatable {
-    public var type: OWatchPayloadType
-    public var approvals: [OWatchExecApprovalItem]
+public struct AurotroneWatchExecApprovalSnapshotMessage: Codable, Sendable, Equatable {
+    public var type: AurotroneWatchPayloadType
+    public var approvals: [AurotroneWatchExecApprovalItem]
     public var gatewayStableID: String?
     public var sentAtMs: Int64?
     public var snapshotId: String?
@@ -204,7 +204,7 @@ public struct OWatchExecApprovalSnapshotMessage: Codable, Sendable, Equatable {
     public var requestGatewayStableID: String?
 
     public init(
-        approvals: [OWatchExecApprovalItem],
+        approvals: [AurotroneWatchExecApprovalItem],
         gatewayStableID: String? = nil,
         sentAtMs: Int64? = nil,
         snapshotId: String? = nil,
@@ -221,7 +221,7 @@ public struct OWatchExecApprovalSnapshotMessage: Codable, Sendable, Equatable {
     }
 }
 
-public struct OWatchExecApprovalSnapshotRequestItem: Codable, Sendable, Equatable {
+public struct AurotroneWatchExecApprovalSnapshotRequestItem: Codable, Sendable, Equatable {
     public var approvalId: String
     public var activeResolutionAttemptId: String?
 
@@ -234,18 +234,18 @@ public struct OWatchExecApprovalSnapshotRequestItem: Codable, Sendable, Equatabl
     }
 }
 
-public struct OWatchExecApprovalSnapshotRequestMessage: Codable, Sendable, Equatable {
-    public var type: OWatchPayloadType
+public struct AurotroneWatchExecApprovalSnapshotRequestMessage: Codable, Sendable, Equatable {
+    public var type: AurotroneWatchPayloadType
     public var requestId: String
     public var sentAtMs: Int64?
     public var gatewayStableID: String?
-    public var heldApprovals: [OWatchExecApprovalSnapshotRequestItem]
+    public var heldApprovals: [AurotroneWatchExecApprovalSnapshotRequestItem]
 
     public init(
         requestId: String,
         sentAtMs: Int64? = nil,
         gatewayStableID: String? = nil,
-        heldApprovals: [OWatchExecApprovalSnapshotRequestItem] = [])
+        heldApprovals: [AurotroneWatchExecApprovalSnapshotRequestItem] = [])
     {
         self.type = .execApprovalSnapshotRequest
         self.requestId = requestId
@@ -255,7 +255,7 @@ public struct OWatchExecApprovalSnapshotRequestMessage: Codable, Sendable, Equat
     }
 }
 
-public struct OWatchChatItem: Codable, Sendable, Equatable, Identifiable {
+public struct AurotroneWatchChatItem: Codable, Sendable, Equatable, Identifiable {
     public var id: String
     public var role: String
     public var text: String
@@ -274,8 +274,8 @@ public struct OWatchChatItem: Codable, Sendable, Equatable, Identifiable {
     }
 }
 
-public struct OWatchChatCompletionMessage: Codable, Sendable, Equatable {
-    public var type: OWatchPayloadType
+public struct AurotroneWatchChatCompletionMessage: Codable, Sendable, Equatable {
+    public var type: AurotroneWatchPayloadType
     public var commandId: String
     public var replyText: String
     public var sentAtMs: Int64?
@@ -288,7 +288,7 @@ public struct OWatchChatCompletionMessage: Codable, Sendable, Equatable {
     }
 }
 
-public enum OWatchAppStatusCode: String, Codable, Sendable, Equatable {
+public enum AurotroneWatchAppStatusCode: String, Codable, Sendable, Equatable {
     case gatewayConnected
     case gatewayConnecting
     case gatewayReconnecting
@@ -313,14 +313,14 @@ public enum OWatchAppStatusCode: String, Codable, Sendable, Equatable {
     case legacy
 }
 
-public struct OWatchAppStatus: Codable, Sendable, Equatable {
-    public var code: OWatchAppStatusCode
+public struct AurotroneWatchAppStatus: Codable, Sendable, Equatable {
+    public var code: AurotroneWatchAppStatusCode
     public var localizationKey: String?
     public var arguments: [String]
     public var verbatim: String?
 
     public init(
-        code: OWatchAppStatusCode,
+        code: AurotroneWatchAppStatusCode,
         localizationKey: String? = nil,
         arguments: [String] = [],
         verbatim: String? = nil)
@@ -334,7 +334,7 @@ public struct OWatchAppStatus: Codable, Sendable, Equatable {
     public static func decode<Key: CodingKey>(
         from container: KeyedDecodingContainer<Key>,
         forKey key: Key,
-        fallbackText: String?) -> OWatchAppStatus?
+        fallbackText: String?) -> AurotroneWatchAppStatus?
     {
         if let status = try? container.decode(Self.self, forKey: key) {
             return status
@@ -345,63 +345,63 @@ public struct OWatchAppStatus: Codable, Sendable, Equatable {
 
     public static func decodeLegacyGateway(
         text: String?,
-        connected: Bool) -> OWatchAppStatus
+        connected: Bool) -> AurotroneWatchAppStatus
     {
         if connected {
-            return OWatchAppStatus(code: .gatewayConnected)
+            return AurotroneWatchAppStatus(code: .gatewayConnected)
         }
         guard let text, !text.isEmpty else {
-            return OWatchAppStatus(code: .gatewayOffline)
+            return AurotroneWatchAppStatus(code: .gatewayOffline)
         }
-        return OWatchAppStatus(code: .legacy, verbatim: text)
+        return AurotroneWatchAppStatus(code: .legacy, verbatim: text)
     }
 
     public static func decodeLegacyTalk(
         text: String?,
         enabled: Bool,
         listening: Bool,
-        speaking: Bool) -> OWatchAppStatus
+        speaking: Bool) -> AurotroneWatchAppStatus
     {
         if speaking {
-            return OWatchAppStatus(code: .talkSpeaking)
+            return AurotroneWatchAppStatus(code: .talkSpeaking)
         }
         if listening {
-            return OWatchAppStatus(code: .talkListening)
+            return AurotroneWatchAppStatus(code: .talkListening)
         }
         if !enabled {
-            return OWatchAppStatus(code: .talkOff)
+            return AurotroneWatchAppStatus(code: .talkOff)
         }
         guard let text, !text.isEmpty else {
-            return OWatchAppStatus(code: .talkReady)
+            return AurotroneWatchAppStatus(code: .talkReady)
         }
-        return OWatchAppStatus(code: .legacy, verbatim: text)
+        return AurotroneWatchAppStatus(code: .legacy, verbatim: text)
     }
 
     public static func decodeLegacyChat(
         code: String?,
-        text: String?) -> OWatchAppStatus?
+        text: String?) -> AurotroneWatchAppStatus?
     {
-        let statusCode: OWatchAppStatusCode? = switch code {
+        let statusCode: AurotroneWatchAppStatusCode? = switch code {
         case "connectIPhone":
-            OWatchAppStatusCode.chatConnectIPhone
+            AurotroneWatchAppStatusCode.chatConnectIPhone
         case "noMessages":
-            OWatchAppStatusCode.chatNoMessages
+            AurotroneWatchAppStatusCode.chatNoMessages
         case "unavailable":
-            OWatchAppStatusCode.chatUnavailable
+            AurotroneWatchAppStatusCode.chatUnavailable
         default:
             nil
         }
         if let statusCode {
-            return OWatchAppStatus(code: statusCode)
+            return AurotroneWatchAppStatus(code: statusCode)
         }
         guard let text, !text.isEmpty else { return nil }
-        return OWatchAppStatus(code: .legacy, verbatim: text)
+        return AurotroneWatchAppStatus(code: .legacy, verbatim: text)
     }
 }
 
-public struct OWatchAppSnapshotMessage: Codable, Sendable, Equatable {
-    public var type: OWatchPayloadType
-    public var gatewayStatus: OWatchAppStatus
+public struct AurotroneWatchAppSnapshotMessage: Codable, Sendable, Equatable {
+    public var type: AurotroneWatchPayloadType
+    public var gatewayStatus: AurotroneWatchAppStatus
     public var gatewayStatusText: String
     public var gatewayConnected: Bool
     public var agentName: String
@@ -409,21 +409,21 @@ public struct OWatchAppSnapshotMessage: Codable, Sendable, Equatable {
     public var agentAvatarText: String?
     public var sessionKey: String
     public var gatewayStableID: String?
-    public var talkStatus: OWatchAppStatus
+    public var talkStatus: AurotroneWatchAppStatus
     public var talkStatusText: String
     public var talkEnabled: Bool
     public var talkListening: Bool
     public var talkSpeaking: Bool
     public var pendingApprovalCount: Int
-    public var chatItems: [OWatchChatItem]?
-    public var chatStatus: OWatchAppStatus?
+    public var chatItems: [AurotroneWatchChatItem]?
+    public var chatStatus: AurotroneWatchAppStatus?
     public var chatStatusText: String?
     public var sentAtMs: Int64?
     public var snapshotId: String?
-    public var chatDeliveryContext: OWatchChatDeliveryContext?
+    public var chatDeliveryContext: AurotroneWatchChatDeliveryContext?
 
     public init(
-        gatewayStatus: OWatchAppStatus,
+        gatewayStatus: AurotroneWatchAppStatus,
         gatewayStatusText: String,
         gatewayConnected: Bool,
         agentName: String,
@@ -431,18 +431,18 @@ public struct OWatchAppSnapshotMessage: Codable, Sendable, Equatable {
         agentAvatarText: String? = nil,
         sessionKey: String,
         gatewayStableID: String? = nil,
-        talkStatus: OWatchAppStatus,
+        talkStatus: AurotroneWatchAppStatus,
         talkStatusText: String,
         talkEnabled: Bool,
         talkListening: Bool,
         talkSpeaking: Bool,
         pendingApprovalCount: Int,
-        chatItems: [OWatchChatItem]? = nil,
-        chatStatus: OWatchAppStatus? = nil,
+        chatItems: [AurotroneWatchChatItem]? = nil,
+        chatStatus: AurotroneWatchAppStatus? = nil,
         chatStatusText: String? = nil,
         sentAtMs: Int64? = nil,
         snapshotId: String? = nil,
-        chatDeliveryContext: OWatchChatDeliveryContext? = nil)
+        chatDeliveryContext: AurotroneWatchChatDeliveryContext? = nil)
     {
         self.type = .appSnapshot
         self.gatewayStatus = gatewayStatus
@@ -480,14 +480,14 @@ public struct OWatchAppSnapshotMessage: Codable, Sendable, Equatable {
         talkListening: Bool,
         talkSpeaking: Bool,
         pendingApprovalCount: Int,
-        chatItems: [OWatchChatItem]? = nil,
+        chatItems: [AurotroneWatchChatItem]? = nil,
         chatStatusText: String? = nil,
         sentAtMs: Int64? = nil,
         snapshotId: String? = nil,
-        chatDeliveryContext: OWatchChatDeliveryContext? = nil)
+        chatDeliveryContext: AurotroneWatchChatDeliveryContext? = nil)
     {
         self.init(
-            gatewayStatus: OWatchAppStatus.decodeLegacyGateway(
+            gatewayStatus: AurotroneWatchAppStatus.decodeLegacyGateway(
                 text: gatewayStatusText,
                 connected: gatewayConnected),
             gatewayStatusText: gatewayStatusText,
@@ -497,7 +497,7 @@ public struct OWatchAppSnapshotMessage: Codable, Sendable, Equatable {
             agentAvatarText: agentAvatarText,
             sessionKey: sessionKey,
             gatewayStableID: gatewayStableID,
-            talkStatus: OWatchAppStatus.decodeLegacyTalk(
+            talkStatus: AurotroneWatchAppStatus.decodeLegacyTalk(
                 text: talkStatusText,
                 enabled: talkEnabled,
                 listening: talkListening,
@@ -508,7 +508,7 @@ public struct OWatchAppSnapshotMessage: Codable, Sendable, Equatable {
             talkSpeaking: talkSpeaking,
             pendingApprovalCount: pendingApprovalCount,
             chatItems: chatItems,
-            chatStatus: OWatchAppStatus.decodeLegacyChat(code: nil, text: chatStatusText),
+            chatStatus: AurotroneWatchAppStatus.decodeLegacyChat(code: nil, text: chatStatusText),
             chatStatusText: chatStatusText,
             sentAtMs: sentAtMs,
             snapshotId: snapshotId,
@@ -521,7 +521,7 @@ public struct OWatchAppSnapshotMessage: Codable, Sendable, Equatable {
 
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        self.type = try container.decode(OWatchPayloadType.self, forKey: .type)
+        self.type = try container.decode(AurotroneWatchPayloadType.self, forKey: .type)
         self.gatewayConnected = try container.decode(Bool.self, forKey: .gatewayConnected)
         self.agentName = try container.decode(String.self, forKey: .agentName)
         self.agentAvatarURL = try container.decodeIfPresent(String.self, forKey: .agentAvatarURL)
@@ -532,25 +532,25 @@ public struct OWatchAppSnapshotMessage: Codable, Sendable, Equatable {
         self.talkListening = try container.decode(Bool.self, forKey: .talkListening)
         self.talkSpeaking = try container.decode(Bool.self, forKey: .talkSpeaking)
         self.pendingApprovalCount = try container.decode(Int.self, forKey: .pendingApprovalCount)
-        self.chatItems = try container.decodeIfPresent([OWatchChatItem].self, forKey: .chatItems)
+        self.chatItems = try container.decodeIfPresent([AurotroneWatchChatItem].self, forKey: .chatItems)
         self.sentAtMs = try container.decodeIfPresent(Int64.self, forKey: .sentAtMs)
         self.snapshotId = try container.decodeIfPresent(String.self, forKey: .snapshotId)
         self.chatDeliveryContext = try container.decodeIfPresent(
-            OWatchChatDeliveryContext.self, forKey: .chatDeliveryContext)
+            AurotroneWatchChatDeliveryContext.self, forKey: .chatDeliveryContext)
 
         let gatewayStatusText = try container.decodeIfPresent(String.self, forKey: .gatewayStatusText)
-        self.gatewayStatus = OWatchAppStatus.decode(
+        self.gatewayStatus = AurotroneWatchAppStatus.decode(
             from: container,
             forKey: .gatewayStatus,
-            fallbackText: gatewayStatusText) ?? OWatchAppStatus.decodeLegacyGateway(
+            fallbackText: gatewayStatusText) ?? AurotroneWatchAppStatus.decodeLegacyGateway(
             text: gatewayStatusText,
             connected: self.gatewayConnected)
         self.gatewayStatusText = gatewayStatusText ?? Self.legacyText(for: self.gatewayStatus)
         let talkStatusText = try container.decodeIfPresent(String.self, forKey: .talkStatusText)
-        self.talkStatus = OWatchAppStatus.decode(
+        self.talkStatus = AurotroneWatchAppStatus.decode(
             from: container,
             forKey: .talkStatus,
-            fallbackText: talkStatusText) ?? OWatchAppStatus.decodeLegacyTalk(
+            fallbackText: talkStatusText) ?? AurotroneWatchAppStatus.decodeLegacyTalk(
             text: talkStatusText,
             enabled: self.talkEnabled,
             listening: self.talkListening,
@@ -560,14 +560,14 @@ public struct OWatchAppSnapshotMessage: Codable, Sendable, Equatable {
         let chatStatusCode = try decoder.container(keyedBy: LegacyCodingKeys.self)
             .decodeIfPresent(String.self, forKey: .chatStatusCode)
         self.chatStatus = (try? container.decode(
-            OWatchAppStatus.self,
-            forKey: .chatStatus)) ?? OWatchAppStatus.decodeLegacyChat(
+            AurotroneWatchAppStatus.self,
+            forKey: .chatStatus)) ?? AurotroneWatchAppStatus.decodeLegacyChat(
             code: chatStatusCode,
             text: chatStatusText)
         self.chatStatusText = chatStatusText ?? self.chatStatus.map(Self.legacyText)
     }
 
-    private static func legacyText(for status: OWatchAppStatus) -> String {
+    private static func legacyText(for status: AurotroneWatchAppStatus) -> String {
         let defaultText = switch status.code {
         case .gatewayConnected: "Connected"
         case .gatewayConnecting: "Connecting…"
@@ -596,8 +596,8 @@ public struct OWatchAppSnapshotMessage: Codable, Sendable, Equatable {
     }
 }
 
-public struct OWatchAppSnapshotRequestMessage: Codable, Sendable, Equatable {
-    public var type: OWatchPayloadType
+public struct AurotroneWatchAppSnapshotRequestMessage: Codable, Sendable, Equatable {
+    public var type: AurotroneWatchPayloadType
     public var requestId: String
     public var sentAtMs: Int64?
 
@@ -608,7 +608,7 @@ public struct OWatchAppSnapshotRequestMessage: Codable, Sendable, Equatable {
     }
 }
 
-public enum OWatchAppCommand: String, Codable, Sendable, Equatable {
+public enum AurotroneWatchAppCommand: String, Codable, Sendable, Equatable {
     case refresh
     case openChat = "open-chat"
     case sendChat = "send-chat"
@@ -616,9 +616,9 @@ public enum OWatchAppCommand: String, Codable, Sendable, Equatable {
     case stopTalk = "stop-talk"
 }
 
-public struct OWatchAppCommandMessage: Codable, Sendable, Equatable {
-    public var type: OWatchPayloadType
-    public var command: OWatchAppCommand
+public struct AurotroneWatchAppCommandMessage: Codable, Sendable, Equatable {
+    public var type: AurotroneWatchPayloadType
+    public var command: AurotroneWatchAppCommand
     public var commandId: String
     public var sessionKey: String?
     public var gatewayStableID: String?
@@ -626,7 +626,7 @@ public struct OWatchAppCommandMessage: Codable, Sendable, Equatable {
     public var sentAtMs: Int64?
 
     public init(
-        command: OWatchAppCommand,
+        command: AurotroneWatchAppCommand,
         commandId: String,
         sessionKey: String? = nil,
         gatewayStableID: String? = nil,
@@ -643,7 +643,7 @@ public struct OWatchAppCommandMessage: Codable, Sendable, Equatable {
     }
 }
 
-public struct OWatchStatusPayload: Codable, Sendable, Equatable {
+public struct AurotroneWatchStatusPayload: Codable, Sendable, Equatable {
     public var supported: Bool
     public var paired: Bool
     public var appInstalled: Bool
@@ -665,31 +665,31 @@ public struct OWatchStatusPayload: Codable, Sendable, Equatable {
     }
 }
 
-public struct OWatchNotifyParams: Codable, Sendable, Equatable {
+public struct AurotroneWatchNotifyParams: Codable, Sendable, Equatable {
     public var title: String
     public var body: String
-    public var priority: ONotificationPriority?
+    public var priority: AurotroneNotificationPriority?
     public var promptId: String?
     public var sessionKey: String?
     public var gatewayStableID: String?
     public var kind: String?
     public var details: String?
     public var expiresAtMs: Int64?
-    public var risk: OWatchRisk?
-    public var actions: [OWatchAction]?
+    public var risk: AurotroneWatchRisk?
+    public var actions: [AurotroneWatchAction]?
 
     public init(
         title: String,
         body: String,
-        priority: ONotificationPriority? = nil,
+        priority: AurotroneNotificationPriority? = nil,
         promptId: String? = nil,
         sessionKey: String? = nil,
         gatewayStableID: String? = nil,
         kind: String? = nil,
         details: String? = nil,
         expiresAtMs: Int64? = nil,
-        risk: OWatchRisk? = nil,
-        actions: [OWatchAction]? = nil)
+        risk: AurotroneWatchRisk? = nil,
+        actions: [AurotroneWatchAction]? = nil)
     {
         self.title = title
         self.body = body
@@ -705,7 +705,7 @@ public struct OWatchNotifyParams: Codable, Sendable, Equatable {
     }
 }
 
-public struct OWatchNotifyPayload: Codable, Sendable, Equatable {
+public struct AurotroneWatchNotifyPayload: Codable, Sendable, Equatable {
     public var deliveredImmediately: Bool
     public var queuedForDelivery: Bool
     public var transport: String

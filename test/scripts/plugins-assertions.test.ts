@@ -43,7 +43,7 @@ const npmArtifact = {
   npmTarballName: "package.tgz",
 };
 const ASSERTIONS_SCRIPT = "scripts/e2e/lib/plugins/assertions.mjs";
-const AUROHUB_ID = "o-kitchen-sink-fixture";
+const AUROHUB_ID = "aurotrone-kitchen-sink-fixture";
 const AUROHUB_SPEC = "aurohub:@aurotrone/kitchen-sink";
 const fixtures = createFixtureLifetime();
 const autoCleanupTempDirs = useAutoCleanupTempDirTracker((cleanup) => {
@@ -67,7 +67,7 @@ function runAssertion(command: string, env: NodeJS.ProcessEnv) {
 function pluginHome(prefix: string) {
   const root = autoCleanupTempDirs.make(prefix);
   const home = path.join(root, "home");
-  const state = path.join(home, ".o");
+  const state = path.join(home, ".aurotrone");
   const scratch = path.join(root, "scratch");
   return {
     root,
@@ -76,7 +76,7 @@ function pluginHome(prefix: string) {
     env: {
       HOME: home,
       AUROTRONE_STATE_DIR: state,
-      AUROTRONE_CONFIG_PATH: path.join(state, "o.json"),
+      AUROTRONE_CONFIG_PATH: path.join(state, "aurotrone.json"),
       AUROTRONE_PLUGINS_TMP_DIR: scratch,
     },
   };
@@ -176,7 +176,7 @@ async function useRegistry(
 ) {
   const root = options.portFile
     ? path.dirname(options.portFile)
-    : autoCleanupTempDirs.make("o-plugin-registry-");
+    : autoCleanupTempDirs.make("aurotrone-plugin-registry-");
   const portFile = options.portFile ?? path.join(root, "port");
   const tarballPath =
     options.tarballPath ?? path.join(root, options.tarballName ?? "demo-plugin.tgz");
@@ -254,7 +254,7 @@ async function assertRegistryRecovers(
   const response = await requestFixtureRegistry(registry.port, requestPath);
   expect(response.statusCode, registry.diagnostic.text()).toBe(statusCode);
   expect(response.body).toContain(body);
-  const local = await requestFixtureRegistry(registry.port, "/@o%2Fdemo-plugin-npm");
+  const local = await requestFixtureRegistry(registry.port, "/@aurotrone%2Fdemo-plugin-npm");
   expect(local.statusCode, registry.diagnostic.text()).toBe(200);
   expect(registry.child.exitCode, registry.diagnostic.text()).toBeNull();
   return local;
@@ -274,7 +274,7 @@ async function useUpstream(listener: RequestListener) {
 
 describe("plugins Docker assertions", () => {
   it("preserves caller-provided plugin sweep scratch roots", () => {
-    const root = autoCleanupTempDirs.make("o-plugin-sweep-caller-");
+    const root = autoCleanupTempDirs.make("aurotrone-plugin-sweep-caller-");
     const scratchRoot = path.join(root, "scratch");
     const result = runPluginsSweepShell(
       `
@@ -283,7 +283,7 @@ export AUROTRONE_PLUGINS_SWEEP_SOURCE_ONLY=1
 export AUROTRONE_PLUGINS_TMP_DIR="$SCRATCH_ROOT"
 source scripts/e2e/lib/plugins/sweep.sh
 test -d "$AUROTRONE_PLUGINS_TMP_DIR"
-cleanup_o_plugins_sweep
+cleanup_aurotrone_plugins_sweep
 test -d "$AUROTRONE_PLUGINS_TMP_DIR"
 `,
       { SCRATCH_ROOT: scratchRoot },
@@ -300,7 +300,7 @@ test -d "$AUROTRONE_PLUGINS_TMP_DIR"
   ])(
     "bounds $mode diagnostics (exit $status, trace $traceValue, changed: $changeAfterSource)",
     (testCase) => {
-      const root = autoCleanupTempDirs.make("o-plugin-sweep-diagnostics-");
+      const root = autoCleanupTempDirs.make("aurotrone-plugin-sweep-diagnostics-");
       const outputFile = path.join(root, "plugins-git-inspect.json");
       const capturedOutput = `DO_NOT_DUMP_CAPTURED_PLUGIN_OUTPUT\n${"x".repeat(32 * 1024)}\nCAPTURED_PLUGIN_OUTPUT_TAIL`;
       const fixtureApiKey = ["sk", "proj", "plugin", "fixture", "secret"].join("-");
@@ -311,8 +311,8 @@ test -d "$AUROTRONE_PLUGINS_TMP_DIR"
       const capturedError = `DO_NOT_DUMP_PLUGIN_STDERR_PREFIX\n${"y".repeat(32 * 1024)}\n${startOfLineApiKey}\nPLUGIN_STDERR_TAIL_MARKER task-runner Authorization: Bearer plugin-fixture-bearer OPENAI_API_KEY=${fixtureApiKey} [${punctuationApiKey}]\n${boundaryApiKey}`;
       const command =
         testCase.mode === "capture"
-          ? 'run_plugins_o_capture "$OUTPUT_FILE" plugins inspect demo-plugin --runtime --json'
-          : 'run_plugins_o_logged install-git plugins install "git:file:///tmp/fixture@revision" --force';
+          ? 'run_plugins_aurotrone_capture "$OUTPUT_FILE" plugins inspect demo-plugin --runtime --json'
+          : 'run_plugins_aurotrone_logged install-git plugins install "git:file:///tmp/fixture@revision" --force';
 
       const result = runPluginsSweepShell(
         `
@@ -328,10 +328,10 @@ ${
     : ""
 }
 umask 000
-o_e2e_maybe_timeout() {
+aurotrone_e2e_maybe_timeout() {
   local raw_stderr_file
   local raw_stderr_mode
-  for raw_stderr_file in "$SCRATCH_ROOT"/o-plugin-stderr.*; do
+  for raw_stderr_file in "$SCRATCH_ROOT"/aurotrone-plugin-stderr.*; do
     [[ -f "$raw_stderr_file" ]] || return 86
     if raw_stderr_mode="$(stat -f '%Lp' "$raw_stderr_file" 2>/dev/null)"; then
       :
@@ -382,7 +382,7 @@ ${command}
       }
       expect(
         readdirSync(root).filter(
-          (name) => name.startsWith("o-plugin-") || name.endsWith(".stderr.log"),
+          (name) => name.startsWith("aurotrone-plugin-") || name.endsWith(".stderr.log"),
         ),
       ).toEqual([]);
 
@@ -406,7 +406,7 @@ ${command}
   );
 
   it("replaces both npm registry environment spellings", () => {
-    const root = autoCleanupTempDirs.make("o-plugin-npm-fixture-routing-");
+    const root = autoCleanupTempDirs.make("aurotrone-plugin-npm-fixture-routing-");
     writeFileSync(path.join(root, "fixture.tgz"), "fixture package archive");
     const result = runPluginsSweepShell(
       `
@@ -436,7 +436,7 @@ done
   });
 
   it.each([false, true])("cleans timed-out npm fixture children (stubborn=%s)", (stubborn) => {
-    const root = autoCleanupTempDirs.make("o-plugin-npm-fixture-cleanup-");
+    const root = autoCleanupTempDirs.make("aurotrone-plugin-npm-fixture-cleanup-");
     const binDir = path.join(root, "bin");
     const fixtureDir = path.join(root, "fixture");
     const cleanupPath = path.join(root, "caller-cleanup");
@@ -485,7 +485,7 @@ done
     { initial: "12345", fault: "rename", label: "failed replacement" },
   ])("publishes complete registry port bytes: $label", ({ initial, fault }, { signal }) =>
     fixtures.run(async () => {
-      const root = fixtures.createTempDir("o-plugin-npm-publication-");
+      const root = fixtures.createTempDir("aurotrone-plugin-npm-publication-");
       const registryScript = "scripts/e2e/lib/plugins/npm-registry-server.mjs";
       for (const file of [registryScript, "scripts/lib/bounded-response.mjs"]) {
         mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
@@ -640,14 +640,14 @@ fs.renameSync = (source, destination) => {
       const archive = "scoped candidate package archive";
       const { port, diagnostic: stderr } = await useRegistry(signal, {
         archive,
-        tarballName: "o-ai-2026.7.34.tgz",
+        tarballName: "aurotrone-ai-2026.7.34.tgz",
         packageName: "@aurotrone/ai",
         version: "2026.7.34",
       });
       for (const pathname of [
         "/@aurotrone/ai/-/ai-2026.7.34.tgz",
-        "/@o%2Fai/-/ai-2026.7.34.tgz",
-        "/@o%2Fai/-/o-ai-2026.7.34.tgz",
+        "/@aurotrone%2Fai/-/ai-2026.7.34.tgz",
+        "/@aurotrone%2Fai/-/aurotrone-ai-2026.7.34.tgz",
       ]) {
         const response = await requestFixtureRegistry(port, pathname);
         expect(response.statusCode, `${pathname}: ${stderr.text()}`).toBe(200);
@@ -658,11 +658,11 @@ fs.renameSync = (source, destination) => {
 
   it("uses request origins for drive-qualified tarballs", ({ signal }) =>
     fixtures.run(async () => {
-      const root = autoCleanupTempDirs.make("o-plugin-npm-fixture-package-");
+      const root = autoCleanupTempDirs.make("aurotrone-plugin-npm-fixture-package-");
       const packageDir = path.join(root, "package");
       const portFile = path.join(root, "port");
       const archiveDir = process.platform === "win32" ? root : "D:/packages";
-      const tarballPath = path.join(archiveDir, "o.tgz");
+      const tarballPath = path.join(archiveDir, "aurotrone.tgz");
       mkdirSync(path.resolve(root, archiveDir), { recursive: true });
       mkdirSync(packageDir);
       const dependencies = { "@aurotrone/ai": "2026.7.1-beta.3", zod: "4.3.6" };
@@ -673,7 +673,7 @@ fs.renameSync = (source, destination) => {
         dependencies,
         optionalDependencies,
       });
-      const packed = spawnSync("tar", ["-czf", "o.tgz", "-C", root, "package"], {
+      const packed = spawnSync("tar", ["-czf", "aurotrone.tgz", "-C", root, "package"], {
         cwd: path.resolve(root, archiveDir),
         encoding: "utf8",
       });
@@ -691,7 +691,7 @@ fs.renameSync = (source, destination) => {
         },
       });
 
-      const response = await requestFixtureRegistry(port, "/o", {
+      const response = await requestFixtureRegistry(port, "/aurotrone", {
         host: `192.0.2.2:${port}`,
       });
       const metadata = JSON.parse(response.body);
@@ -706,7 +706,7 @@ fs.renameSync = (source, destination) => {
       }).toEqual({
         dependencies,
         optionalDependencies,
-        tarball: `http://192.0.2.2:${port}/o/-/o.tgz`,
+        tarball: `http://192.0.2.2:${port}/aurotrone/-/aurotrone.tgz`,
       });
     }));
 
@@ -882,7 +882,7 @@ fs.renameSync = (source, destination) => {
     }));
 
   it("gates pre-marker uninstall on the resolved legacy profile", () => {
-    const { state, scratch, env } = pluginHome("o-plugins-assertions-");
+    const { state, scratch, env } = pluginHome("aurotrone-plugins-assertions-");
     writeJson(path.join(scratch, "plugins2-uninstalled.json"), { plugins: [] });
     writeFileSync(
       path.join(scratch, "plugins2-install-path.txt"),
@@ -915,7 +915,7 @@ fs.renameSync = (source, destination) => {
     ({ boundary, standaloneHost }) => {
       const escaped = boundary === "managed root";
       const wrongPeerTarget = boundary === "peer host";
-      const { root, state, scratch, env } = pluginHome("o-plugins-aurohub-path-");
+      const { root, state, scratch, env } = pluginHome("aurotrone-plugins-aurohub-path-");
       const extensionsRoot = path.join(state, "extensions");
       const installPath = escaped
         ? `${extensionsRoot}${path.sep}..${path.sep}escaped-aurohub`

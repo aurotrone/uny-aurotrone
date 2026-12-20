@@ -1,5 +1,5 @@
 import { sleepWithAbort } from "@aurotrone/retry";
-import type { Connection, Endpoint } from "../../crates/o-iroh-node/index.js";
+import type { Connection, Endpoint } from "../../crates/aurotrone-iroh-node/index.js";
 import {
   ADMISSION_WAIT_MS,
   BROWSER_CHANNEL_ALPN,
@@ -10,8 +10,8 @@ import {
   RELAY_DENIAL_BACKOFF_INITIAL_MS,
   RELAY_DENIAL_BACKOFF_MAX_MS,
   TUNNEL_ALPN,
-} from "../../packages/o-id-protocol/src/index.js";
-import { NodeDiscoveryError, OIdNodeRemovedError } from "./o-id-discovery.js";
+} from "../../packages/aurotrone-id-protocol/src/index.js";
+import { NodeDiscoveryError, AurotroneIdNodeRemovedError } from "./aurotrone-id-discovery.js";
 
 type NodeDialTarget = {
   serverKey: string;
@@ -55,7 +55,7 @@ export class NodeTunnelConnection {
 
   private nodeRemoved(): never {
     if (!this.terminal) {
-      this.terminal = new OIdNodeRemovedError();
+      this.terminal = new AurotroneIdNodeRemovedError();
       this.options.onTerminal(this.terminal);
     }
     throw this.terminal;
@@ -72,7 +72,7 @@ export class NodeTunnelConnection {
     await sleepWithAbort(Math.max(0, this.nextDialAt - Date.now()), this.abort.signal);
     this.checkStopped();
     const target = await this.options.resolveTarget(this.abort.signal).catch((error: unknown) => {
-      if (error instanceof OIdNodeRemovedError) {
+      if (error instanceof AurotroneIdNodeRemovedError) {
         this.nodeRemoved();
       }
       if (error instanceof NodeDiscoveryError) {

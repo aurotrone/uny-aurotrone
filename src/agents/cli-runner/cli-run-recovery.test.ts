@@ -10,7 +10,7 @@ afterEach(() => vi.restoreAllMocks());
 
 function recovery(timeoutMs = 60_000) {
   const context = buildPreparedCliRunContext({ sessionKey: "agent:main:main", timeoutMs });
-  context.AurotroneHistoryPrompt = "…earlier history…";
+  context.openAuroHistoryPrompt = "…earlier history…";
   context.reusableCliSession = { mode: "reuse", sessionId: "s1" };
   const error = new FailoverError("selected session expired", {
     reason: "session_expired",

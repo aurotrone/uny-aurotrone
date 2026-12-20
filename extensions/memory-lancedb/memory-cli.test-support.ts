@@ -1,5 +1,5 @@
 import { Command } from "commander";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
 import { vi } from "vitest";
 import type { MemoryDB } from "./lancedb-store.js";
 import { registerMemoryCli } from "./memory-cli.js";
@@ -35,7 +35,7 @@ export function createMemoryCliHarness(
     throw new Error("in-process native count must not run");
   };
   registerMemoryCli(
-    { registerCli } as unknown as OPluginApi,
+    { registerCli } as unknown as AurotronePluginApi,
     {
       ...(params.statsSource ? { count } : { search, query, list }),
       close: dbClose,

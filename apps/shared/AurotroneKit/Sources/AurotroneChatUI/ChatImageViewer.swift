@@ -20,11 +20,11 @@ struct ChatImageViewerItem: Equatable {
 
     /// The message's images that can be fetched, in order. A user's message also pages through its
     /// sent photos, keyed as their transcript tiles are (`ChatUserImageSource.pageID`).
-    static func gallery(in contents: [OChatMessageContent], sentPhotos: Bool = false) -> [ChatImageViewerItem] {
+    static func gallery(in contents: [AurotroneChatMessageContent], sentPhotos: Bool = false) -> [ChatImageViewerItem] {
         contents.compactMap { content in
             guard content.mediaKind == .image else { return nil }
             let managedID = content.artifactId?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            var artifactId = OChatMediaKind.image.acceptsManagedArtifactID(managedID) ? managedID : ""
+            var artifactId = AurotroneChatMediaKind.image.acceptsManagedArtifactID(managedID) ? managedID : ""
             #if os(iOS)
             if sentPhotos, artifactId.isEmpty { artifactId = ChatUserImageSource.pageID(content) ?? "" }
             #endif
@@ -46,7 +46,7 @@ struct ChatImageViewerItem: Equatable {
                 // Agent replies carry the file name as alt text ("chart.png"); a description is not a name.
                 // A name the app made up for a sent photo names nothing, so the bar shows none.
                 title: (fileName ?? alt.flatMap { Self.looksLikeFileName($0) ? $0 : nil })
-                    .flatMap { isSentPhoto && OChatGeneratedAttachmentName.isGenerated($0) ? nil : $0 },
+                    .flatMap { isSentPhoto && AurotroneChatGeneratedAttachmentName.isGenerated($0) ? nil : $0 },
                 pixelSize: pixelSize)
         }
     }
@@ -122,7 +122,7 @@ private enum ChatFirstResponder {
     static func current() -> UIResponder? {
         self.found = nil
         UIApplication.shared.sendAction(
-            #selector(UIResponder.AurotroneReportFirstResponder), to: nil, from: nil, for: nil)
+            #selector(UIResponder.openAuroReportFirstResponder), to: nil, from: nil, for: nil)
         defer { self.found = nil }
         return self.found
     }
@@ -133,7 +133,7 @@ private enum ChatFirstResponder {
 }
 
 extension UIResponder {
-    @objc fileprivate func AurotroneReportFirstResponder() {
+    @objc fileprivate func openAuroReportFirstResponder() {
         ChatFirstResponder.report(self)
     }
 }
@@ -223,8 +223,8 @@ struct ChatImageViewerBar: View {
             VStack(spacing: 1) {
                 if let title = self.chrome.title {
                     Text(title)
-                        .font(OChatTypography.headline)
-                        .foregroundStyle(OChatTheme.assistantText)
+                        .font(AurotroneChatTypography.headline)
+                        .foregroundStyle(AurotroneChatTheme.assistantText)
                         // Wraps at large text sizes instead of hiding most of the name.
                         .lineLimit(2)
                         .truncationMode(.middle)
@@ -232,9 +232,9 @@ struct ChatImageViewerBar: View {
                 }
                 if let position = self.chrome.position {
                     Text(position)
-                        .font(OChatTypography.footnote)
+                        .font(AurotroneChatTypography.footnote)
                         // Opaque secondary ink: a translucent label loses contrast over an image.
-                        .foregroundStyle(OChatTheme.muted)
+                        .foregroundStyle(AurotroneChatTheme.muted)
                         .lineLimit(1)
                         .accessibilityIdentifier("chat-image-viewer-position")
                 }
@@ -263,7 +263,7 @@ struct ChatImageViewerBar: View {
                 Color.clear.frame(width: ChatImagePreviewLayout.closeHitSize, height: 1)
             }
         }
-        .foregroundStyle(OChatTheme.assistantText)
+        .foregroundStyle(AurotroneChatTheme.assistantText)
         .padding(.horizontal, 16)
         .padding(.vertical, 4)
     }
@@ -286,7 +286,7 @@ struct ChatImageViewerGlass: ViewModifier {
 final class ChatImageViewerController: UIViewController,
     UIPageViewControllerDataSource, UIPageViewControllerDelegate
 {
-    typealias Load = @MainActor @Sendable (String) async throws -> OChatLoadedMedia?
+    typealias Load = @MainActor @Sendable (String) async throws -> AurotroneChatLoadedMedia?
     /// A small rendition for the row of thumbnails, for pages the opener holds no pixels for.
     typealias StripLoad = @MainActor @Sendable (String) async -> UIImage?
 
@@ -482,7 +482,7 @@ final class ChatImageViewerController: UIViewController,
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        self.view.backgroundColor = OChatTheme.canvasUIColor.withAlphaComponent(0)
+        self.view.backgroundColor = AurotroneChatTheme.canvasUIColor.withAlphaComponent(0)
         self.view.accessibilityViewIsModal = true
 
         self.addChild(self.pager)
@@ -523,7 +523,7 @@ final class ChatImageViewerController: UIViewController,
                     else {
                         throw ChatImageComment.Failure(message: String(localized: "Couldn’t load image."))
                     }
-                    let attachment = OPendingAttachment(
+                    let attachment = AurotronePendingAttachment(
                         url: nil,
                         data: media.data,
                         fileName: item.title ?? item.label,
@@ -562,7 +562,7 @@ final class ChatImageViewerController: UIViewController,
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         // The transcript fades into the canvas as the image grows out of its thumbnail.
-        let canvas = OChatTheme.canvasUIColor
+        let canvas = AurotroneChatTheme.canvasUIColor
         if let coordinator = self.transitionCoordinator {
             coordinator.animate(alongsideTransition: { _ in self.view.backgroundColor = canvas })
         } else {
@@ -574,7 +574,7 @@ final class ChatImageViewerController: UIViewController,
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         // Also runs when a drag to close is let go early: bring the canvas and the bar back.
-        self.view.backgroundColor = OChatTheme.canvasUIColor
+        self.view.backgroundColor = AurotroneChatTheme.canvasUIColor
         self.applyChromeVisibility(animatedWith: nil)
     }
 
@@ -585,7 +585,7 @@ final class ChatImageViewerController: UIViewController,
         let views: [UIView?] = [self.bar?.view, self.filmstrip?.view]
         UIView.animate(withDuration: 0.15) {
             views.forEach { $0?.alpha = 0 }
-            self.view.backgroundColor = OChatTheme.canvasUIColor.withAlphaComponent(0)
+            self.view.backgroundColor = AurotroneChatTheme.canvasUIColor.withAlphaComponent(0)
         }
     }
 
@@ -1076,7 +1076,7 @@ final class ChatImageViewerPageController: UIViewController {
 
     private func showLoading() {
         let activity = UIActivityIndicatorView(style: .medium)
-        activity.color = UIColor(OChatTheme.muted)
+        activity.color = UIColor(AurotroneChatTheme.muted)
         activity.isAccessibilityElement = true
         activity.accessibilityLabel = String(localized: "Loading image…")
         activity.startAnimating()
@@ -1115,7 +1115,7 @@ final class ChatImageViewerPageController: UIViewController {
         }
         let label = UILabel()
         label.text = message
-        label.font = OChatTypography.bodyUIFont
+        label.font = AurotroneChatTypography.bodyUIFont
         label.adjustsFontForContentSizeCategory = true
         label.textColor = .secondaryLabel
         label.numberOfLines = 0

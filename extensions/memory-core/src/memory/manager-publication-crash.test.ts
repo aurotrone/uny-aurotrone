@@ -3,7 +3,7 @@ import path from "node:path";
 import {
   resolveRuntimeWorkerArgv,
   resolveRuntimeWorkerUrl,
-} from "o/plugin-sdk/process-runtime";
+} from "aurotrone/plugin-sdk/process-runtime";
 import { expect, it } from "vitest";
 import { memoryPublicationCrashEntrypoint } from "./manager-publication-crash-entrypoint.test-support.js";
 import {

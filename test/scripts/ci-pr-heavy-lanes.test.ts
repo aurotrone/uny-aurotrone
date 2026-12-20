@@ -13,7 +13,7 @@ it("does not budget a disabled PR screenshot request", () => {
     const result = manifest({
       runnerProfile: "hybrid",
       eventName: "pull_request",
-      changedPaths: ["apps/android/app/src/main/java/ai/o/app/MainActivity.kt"],
+      changedPaths: ["apps/android/app/src/main/java/ai/aurotrone/app/MainActivity.kt"],
       scopeEnv: { AUROTRONE_CI_RUN_ANDROID_SCREENSHOTS: hint },
     });
     expect(result.outputs.run_android_screenshots).toBe("false");

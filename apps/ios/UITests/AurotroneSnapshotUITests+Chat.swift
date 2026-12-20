@@ -2,10 +2,10 @@ import UIKit
 import Vision
 import XCTest
 
-extension OSnapshotUITests {
+extension AurotroneSnapshotUITests {
     func testFirstSendStaysBelowHeaderWhileWaitingForReply() throws {
         self.launchApp(for: Self.chatScreenshotTarget, appearance: "light", additionalArguments: [
-            "--o-empty-chat-fixture", "--o-hold-initial-chat-run",
+            "--aurotrone-empty-chat-fixture", "--aurotrone-hold-initial-chat-run",
         ])
         let app = try XCTUnwrap(self.app)
         try self.startNewChatFromSidebar()
@@ -35,9 +35,9 @@ extension OSnapshotUITests {
         var gaps: [CGFloat] = []
         for (history, appearance) in [("shared-chat", "dark"), ("empty-chat", "light")] {
             launchApp(for: Self.chatScreenshotTarget, appearance: appearance, additionalArguments: [
-                "--o-reset-onboarding", "--o-activity-fixture", "--o-\(history)-fixture",
-                "--o-activity-fixture-working", "8",
-                "--o-hold-initial-chat-run",
+                "--aurotrone-reset-onboarding", "--aurotrone-activity-fixture", "--aurotrone-\(history)-fixture",
+                "--aurotrone-activity-fixture-working", "8",
+                "--aurotrone-hold-initial-chat-run",
             ])
             let app = try XCTUnwrap(self.app)
             let pills = app.buttons["chat-activity-pill-subagents"]
@@ -84,7 +84,7 @@ extension OSnapshotUITests {
     func testSlashSuggestionsScrollWithoutMovingChat() throws {
         try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .phone, "Phone composer")
         self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: [
-            "--o-slash-catalog-fixture", "--o-numbered-prompt-fixture",
+            "--aurotrone-slash-catalog-fixture", "--aurotrone-numbered-prompt-fixture",
         ])
         let app = try XCTUnwrap(self.app)
         let input = self.chatMessageInput(in: app)
@@ -164,7 +164,7 @@ extension OSnapshotUITests {
         try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .phone, "Compact landscape chat")
         XCUIDevice.shared.orientation = .portrait
         defer { XCUIDevice.shared.orientation = .portrait }
-        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--o-chat-switch-fixture"])
+        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--aurotrone-chat-switch-fixture"])
         let app = try XCTUnwrap(self.app)
         XCTAssertTrue(self.agentIdentity(in: app).waitForExistence(timeout: 6))
         let identity = self.agentIdentity(in: app)
@@ -186,7 +186,7 @@ extension OSnapshotUITests {
         XCUIDevice.shared.orientation = .portrait
         defer { XCUIDevice.shared.orientation = .portrait }
         self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: [
-            "--o-chat-switch-fixture", "--o-long-project-title-fixture",
+            "--aurotrone-chat-switch-fixture", "--aurotrone-long-project-title-fixture",
         ])
         let app = try XCTUnwrap(self.app)
         try self.openSidebarWithSlowEdgeDrag()
@@ -216,7 +216,7 @@ extension OSnapshotUITests {
         XCUIDevice.shared.orientation = .portrait
         defer { XCUIDevice.shared.orientation = .portrait }
         self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: [
-            "--o-activity-fixture", "--o-native-child-chat-fixture",
+            "--aurotrone-activity-fixture", "--aurotrone-native-child-chat-fixture",
         ])
         let app = try XCTUnwrap(self.app)
         app.buttons["chat-activity-pill-subagents"].tap()
@@ -276,7 +276,7 @@ extension OSnapshotUITests {
         }
 
         XCUIDevice.shared.orientation = .landscapeLeft
-        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--o-chat-switch-fixture"])
+        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--aurotrone-chat-switch-fixture"])
         let normal = try XCTUnwrap(self.app)
         let normalCutoff = try check(
             normal,
@@ -286,7 +286,7 @@ extension OSnapshotUITests {
 
         XCUIDevice.shared.orientation = .portrait
         self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: [
-            "--o-activity-fixture", "--o-native-child-chat-fixture",
+            "--aurotrone-activity-fixture", "--aurotrone-native-child-chat-fixture",
         ])
         let child = try XCTUnwrap(self.app)
         let pill = child.buttons["chat-activity-pill-subagents"]
@@ -312,7 +312,7 @@ extension OSnapshotUITests {
     func testNewChatFromSidebarFocusesDraft() throws {
         try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .phone, "Phone drawer")
         self.launchApp(for: Self.chatScreenshotTarget, appearance: "light", additionalArguments: [
-            "--o-empty-chat-fixture",
+            "--aurotrone-empty-chat-fixture",
         ])
         let app = try XCTUnwrap(self.app)
         let input = self.chatMessageInput(in: app)
@@ -393,7 +393,7 @@ extension OSnapshotUITests {
             for: Self.chatScreenshotTarget,
             appearance: "dark",
             screenshotMode: true,
-            additionalArguments: ["--o-empty-chat-fixture", "--o-slow-model-catalog-fixture"])
+            additionalArguments: ["--aurotrone-empty-chat-fixture", "--aurotrone-slow-model-catalog-fixture"])
         self.app = app
         app.launch()
         let input = self.chatMessageInput(in: app)
@@ -445,7 +445,7 @@ extension OSnapshotUITests {
             for: Self.chatScreenshotTarget,
             appearance: appearance,
             initialSidebarVisible: true,
-            additionalArguments: ["--o-empty-chat-fixture", "--o-provider-marks-fixture"] + arguments)
+            additionalArguments: ["--aurotrone-empty-chat-fixture", "--aurotrone-provider-marks-fixture"] + arguments)
         let app = try XCTUnwrap(self.app)
         try self.startNewChatFromSidebar()
         // A new chat opens with the draft focused; tapping it again would raise the edit menu over the controls.
@@ -472,7 +472,7 @@ extension OSnapshotUITests {
 
     func testLongModelPreservesComposerControlsAcrossFirstSend() throws {
         self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: [
-            "--o-empty-chat-fixture", "--o-composer-model-layout-fixture",
+            "--aurotrone-empty-chat-fixture", "--aurotrone-composer-model-layout-fixture",
         ])
         let app = try XCTUnwrap(self.app)
         try self.startNewChatFromSidebar()
@@ -538,7 +538,7 @@ extension OSnapshotUITests {
     func testAddingRecentPhotosFocusesDraft() throws {
         XCUIApplication().resetAuthorizationStatus(for: .photos)
         self.launchApp(for: Self.chatScreenshotTarget, appearance: "light", additionalArguments: [
-            "--o-empty-chat-fixture",
+            "--aurotrone-empty-chat-fixture",
         ])
         let app = try XCTUnwrap(self.app)
         XCTAssertTrue(self.chatMessageInput(in: app).waitForExistence(timeout: 8))
@@ -580,7 +580,7 @@ extension OSnapshotUITests {
 
     func testHoldingAnotherRecentPhotoOpensItsOwnMenu() throws {
         XCUIApplication().resetAuthorizationStatus(for: .photos)
-        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--o-empty-chat-fixture"])
+        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--aurotrone-empty-chat-fixture"])
         let app = try XCTUnwrap(self.app)
         self.openRecentPhotos(in: app)
         let first = app.buttons.matching(identifier: "chat-composer-add-photo-0").firstMatch
@@ -605,7 +605,7 @@ extension OSnapshotUITests {
             self.launchApp(
                 for: Self.chatScreenshotTarget,
                 appearance: appearance,
-                additionalArguments: ["--o-add-slow-catalog"])
+                additionalArguments: ["--aurotrone-add-slow-catalog"])
             let app = try XCTUnwrap(self.app)
             let add = app.buttons["chat-attachment-picker"]
             let close = app.buttons["chat-composer-add-close"]
@@ -633,7 +633,7 @@ extension OSnapshotUITests {
             self.launchApp(
                 for: Self.chatScreenshotTarget,
                 appearance: appearance,
-                additionalArguments: ["--o-add-empty-catalog"])
+                additionalArguments: ["--aurotrone-add-empty-catalog"])
             let app = try XCTUnwrap(self.app)
             app.buttons["chat-attachment-picker"].tap()
             XCTAssertTrue(app.buttons["chat-composer-add-files"].waitForExistence(timeout: 4))
@@ -653,7 +653,7 @@ extension OSnapshotUITests {
     }
 
     func testAddSheetCloseRestoresOnlyPriorDraftFocus() throws {
-        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--o-empty-chat-fixture"])
+        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--aurotrone-empty-chat-fixture"])
         let app = try XCTUnwrap(self.app)
         let input = self.chatMessageInput(in: app)
         let keyboard = app.keyboards.firstMatch
@@ -769,7 +769,7 @@ extension OSnapshotUITests {
                 initialTab: "chat",
                 initialDestination: "chat",
                 name: "chat-stop-guard"),
-            additionalArguments: ["--o-hold-initial-chat-run"])
+            additionalArguments: ["--aurotrone-hold-initial-chat-run"])
 
         let app = try XCTUnwrap(self.app)
         let input = self.chatMessageInput(in: app)
@@ -802,7 +802,7 @@ extension OSnapshotUITests {
 
     func testNotSentMenuReturnsTheMessageToTheComposer() throws {
         self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: [
-            "--o-hold-initial-chat-run", "--o-queue-menu-fixture", "--o-empty-chat-fixture",
+            "--aurotrone-hold-initial-chat-run", "--aurotrone-queue-menu-fixture", "--aurotrone-empty-chat-fixture",
         ])
         let app = try XCTUnwrap(self.app)
         let input = self.chatMessageInput(in: app)
@@ -833,9 +833,9 @@ extension OSnapshotUITests {
         self.launchApp(
             for: ScreenshotTarget(initialTab: "chat", initialDestination: "chat", name: "chat-send-menu"),
             additionalArguments: [
-                "--o-hold-initial-chat-run",
-                "--o-queue-menu-fixture",
-                "--o-empty-chat-fixture",
+                "--aurotrone-hold-initial-chat-run",
+                "--aurotrone-queue-menu-fixture",
+                "--aurotrone-empty-chat-fixture",
             ])
         let app = try XCTUnwrap(self.app)
         let input = self.chatMessageInput(in: app)
@@ -878,7 +878,7 @@ extension OSnapshotUITests {
                 initialTab: "chat",
                 initialDestination: "chat",
                 name: "chat-text-draft-stop-active-response"),
-            additionalArguments: ["--o-hold-initial-chat-run"])
+            additionalArguments: ["--aurotrone-hold-initial-chat-run"])
 
         let app = try XCTUnwrap(self.app)
         let input = self.chatMessageInput(in: app)
@@ -921,7 +921,7 @@ extension OSnapshotUITests {
                 name: "chat-voice-note-stop-active-response"),
             // Lab Macs have no audio input, so a real recording can't start in the simulator. The fixture
             // keeps the permission request and records silence.
-            additionalArguments: ["--o-hold-initial-chat-run", "--o-voice-note-fixture"])
+            additionalArguments: ["--aurotrone-hold-initial-chat-run", "--aurotrone-voice-note-fixture"])
 
         let app = try XCTUnwrap(self.app)
         let input = self.chatMessageInput(in: app)
@@ -987,7 +987,7 @@ extension OSnapshotUITests {
                 initialTab: "chat",
                 initialDestination: "chat",
                 name: "voice-consult-rows"),
-            additionalArguments: ["--o-voice-consult-rows-fixture"])
+            additionalArguments: ["--aurotrone-voice-consult-rows-fixture"])
         let app = try XCTUnwrap(self.app)
         let latest = app.staticTexts
             .matching(NSPredicate(format: "label BEGINSWITH %@", "VOICE_SPOKEN_AFTER"))
@@ -1007,7 +1007,7 @@ extension OSnapshotUITests {
     func testTemplatePluginReceipts() throws {
         self.launchApp(
             for: ScreenshotTarget(initialTab: "chat", initialDestination: "chat", name: "template-plugin-receipts"),
-            additionalArguments: ["--o-template-plugin-receipts-fixture", "--o-no-reactions-fixture"])
+            additionalArguments: ["--aurotrone-template-plugin-receipts-fixture", "--aurotrone-no-reactions-fixture"])
         let app = try XCTUnwrap(self.app)
         XCTAssertTrue(app.staticTexts["Set up the weekly report template."].waitForExistence(timeout: 8))
         self.attachScreenshot(named: "template-plugin-receipts")
@@ -1022,7 +1022,7 @@ extension OSnapshotUITests {
     func testRestartNotices() throws {
         self.launchApp(
             for: ScreenshotTarget(initialTab: "chat", initialDestination: "chat", name: "restart-notices"),
-            additionalArguments: ["--o-restart-notices-fixture", "--o-no-reactions-fixture"])
+            additionalArguments: ["--aurotrone-restart-notices-fixture", "--aurotrone-no-reactions-fixture"])
         let app = try XCTUnwrap(self.app)
         XCTAssertTrue(app.staticTexts["Export the review notes when the build finishes."].waitForExistence(timeout: 8))
         self.attachScreenshot(named: "restart-notices")
@@ -1038,7 +1038,7 @@ extension OSnapshotUITests {
     func testCatalogTruncation() throws {
         self.launchApp(
             for: ScreenshotTarget(initialTab: "chat", initialDestination: "chat", name: "catalog-truncation"),
-            additionalArguments: ["--o-catalog-truncation-fixture", "--o-no-reactions-fixture"])
+            additionalArguments: ["--aurotrone-catalog-truncation-fixture", "--aurotrone-no-reactions-fixture"])
         let app = try XCTUnwrap(self.app)
         XCTAssertTrue(app.staticTexts["Which tools did that session have?"].waitForExistence(timeout: 8))
         self.attachScreenshot(named: "catalog-truncation")
@@ -1050,7 +1050,7 @@ extension OSnapshotUITests {
         self.launchApp(
             for: ScreenshotTarget(
                 initialTab: "chat", initialDestination: "chat", name: "system-notices"),
-            additionalArguments: ["--o-system-notices-fixture", "--o-no-reactions-fixture"])
+            additionalArguments: ["--aurotrone-system-notices-fixture", "--aurotrone-no-reactions-fixture"])
         let app = try XCTUnwrap(self.app)
         XCTAssertTrue(app.staticTexts["Notice fixture ready."].waitForExistence(timeout: 8))
         self.attachScreenshot(named: "system-notices-collapsed")
@@ -1070,7 +1070,7 @@ extension OSnapshotUITests {
     }
 
     func testRejectedSendKeepsKeyboardAndDraft() throws {
-        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--o-empty-chat-fixture"])
+        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--aurotrone-empty-chat-fixture"])
         let app = try XCTUnwrap(self.app)
         let input = self.chatMessageInput(in: app)
         XCTAssertTrue(input.waitForExistence(timeout: 8))
@@ -1092,7 +1092,7 @@ extension OSnapshotUITests {
                 initialTab: "chat",
                 initialDestination: "chat",
                 name: "keyboard-follow"),
-            additionalArguments: ["--o-long-chat-fixture"])
+            additionalArguments: ["--aurotrone-long-chat-fixture"])
         let app = try XCTUnwrap(self.app)
 
         let latestSeededReply = app.staticTexts["AUROTRONE_LONG_CHAT_LATEST"]
@@ -1282,7 +1282,7 @@ extension OSnapshotUITests {
     func testAnthropicWorkChunksKeepNarrationVisibleInOrder() throws {
         self.launchApp(
             for: Self.chatScreenshotTarget,
-            additionalArguments: ["--o-anthropic-work-chunks-fixture", "--o-no-reactions-fixture"])
+            additionalArguments: ["--aurotrone-anthropic-work-chunks-fixture", "--aurotrone-no-reactions-fixture"])
         let app = try XCTUnwrap(self.app)
         let first = app.staticTexts["I will read the sample file."]
         let second = app.staticTexts["The file looks good. I will run the check."]
@@ -1324,7 +1324,7 @@ extension OSnapshotUITests {
     func testUnknownOutcomeStepUsesLocalToolTitle() throws {
         self.launchApp(
             for: Self.chatScreenshotTarget,
-            additionalArguments: ["--o-step-labels-fixture"])
+            additionalArguments: ["--aurotrone-step-labels-fixture"])
         let app = try XCTUnwrap(self.app)
         XCTAssertTrue(app.staticTexts["Local readiness checked."].waitForExistence(timeout: 8))
         let work = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Worked")).firstMatch
@@ -1381,7 +1381,7 @@ extension OSnapshotUITests {
     func testNestedCustomToolsExposeResultsQuietDetailsAndPendingAuthority() throws {
         self.executionTimeAllowance = 90
         self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: [
-            "--o-step-labels-fixture", "--o-nested-tools-fixture",
+            "--aurotrone-step-labels-fixture", "--aurotrone-nested-tools-fixture",
         ])
         let app = try XCTUnwrap(self.app)
         XCTAssertTrue(app.staticTexts["Local readiness checked."].waitForExistence(timeout: 8))
@@ -1437,7 +1437,7 @@ extension OSnapshotUITests {
     func testCompletedWorkDisclosureKeepsFinalReplyVisible() throws {
         self.launchApp(
             for: Self.chatScreenshotTarget,
-            additionalArguments: ["--o-long-chat-fixture"])
+            additionalArguments: ["--aurotrone-long-chat-fixture"])
         let app = try XCTUnwrap(self.app)
         let latest = app.staticTexts["AUROTRONE_LONG_CHAT_LATEST"]
         XCTAssertTrue(latest.waitForExistence(timeout: 8))
@@ -1478,7 +1478,7 @@ extension OSnapshotUITests {
         try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .phone, "Compact landscape chat")
         XCUIDevice.shared.orientation = .landscapeLeft
         defer { XCUIDevice.shared.orientation = .portrait }
-        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--o-chat-switch-fixture"])
+        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--aurotrone-chat-switch-fixture"])
         let app = try XCTUnwrap(self.app)
         let latest = app.staticTexts["AUROTRONE_SWITCH_A_LATEST"]
         XCTAssertTrue(latest.waitForExistence(timeout: 8))
@@ -1504,7 +1504,7 @@ extension OSnapshotUITests {
             XCUIDevice.shared.orientation = orientation
             self.launchApp(
                 for: Self.chatScreenshotTarget,
-                additionalArguments: ["--o-long-chat-fixture"])
+                additionalArguments: ["--aurotrone-long-chat-fixture"])
             let app = try XCTUnwrap(self.app)
             let composer = app.otherElements["chat-composer-surface"]
             XCTAssertTrue(composer.waitForExistence(timeout: 8))
@@ -1538,7 +1538,7 @@ extension OSnapshotUITests {
                 initialTab: "chat",
                 initialDestination: "chat",
                 name: "existing-session-latest-output"),
-            additionalArguments: ["--o-long-chat-fixture"])
+            additionalArguments: ["--aurotrone-long-chat-fixture"])
         let app = try XCTUnwrap(self.app)
 
         let latest = app.staticTexts["AUROTRONE_LONG_CHAT_LATEST"]
@@ -1556,7 +1556,7 @@ extension OSnapshotUITests {
             for: Self.chatScreenshotTarget,
             appearance: "dark",
             screenshotMode: true,
-            additionalArguments: ["--o-chat-switch-fixture", "--o-slow-model-catalog-fixture"])
+            additionalArguments: ["--aurotrone-chat-switch-fixture", "--aurotrone-slow-model-catalog-fixture"])
         self.app = app
         app.launch()
         let latest = app.staticTexts["AUROTRONE_SWITCH_A_LATEST"]
@@ -1579,7 +1579,7 @@ extension OSnapshotUITests {
                 initialTab: "chat",
                 initialDestination: "chat",
                 name: "chat-switch-latest"),
-            additionalArguments: ["--o-chat-switch-fixture", "--o-slow-model-catalog-fixture"])
+            additionalArguments: ["--aurotrone-chat-switch-fixture", "--aurotrone-slow-model-catalog-fixture"])
         let app = try XCTUnwrap(self.app)
         let composer = app.otherElements["chat-composer-surface"]
         XCTAssertTrue(app.staticTexts["AUROTRONE_SWITCH_A_LATEST"].waitForExistence(timeout: 15))
@@ -1607,7 +1607,7 @@ extension OSnapshotUITests {
     func testTaskListLongPressOffersRefreshDismissAndClear() throws {
         self.launchApp(
             for: Self.chatScreenshotTarget,
-            additionalArguments: ["--o-progress-card-fixture"])
+            additionalArguments: ["--aurotrone-progress-card-fixture"])
         let app = try XCTUnwrap(self.app)
         let card = app.buttons.matching(NSPredicate(
             format: "label BEGINSWITH %@", "Plan, 1 of 3 steps done")).firstMatch
@@ -1663,7 +1663,7 @@ extension OSnapshotUITests {
     }
 
     func testRewindRequiresConfirmationAndCancelKeepsDraft() throws {
-        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--o-reaction-tool-fixture"])
+        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--aurotrone-reaction-tool-fixture"])
         let app = try XCTUnwrap(self.app)
         let message = app.staticTexts["Great"]
         let input = self.chatMessageInput(in: app)
@@ -1712,7 +1712,7 @@ extension OSnapshotUITests {
         let prompt = "Check the release status and prepare the next steps."
         self.launchApp(
             for: Self.chatScreenshotTarget,
-            additionalArguments: ["--o-no-reactions-fixture"])
+            additionalArguments: ["--aurotrone-no-reactions-fixture"])
         try self.sendFixtureChatMessage(prompt)
         let before = try XCTUnwrap(self.app)
         XCTAssertFalse(before.descendants(matching: .any).matching(NSPredicate(
@@ -1783,7 +1783,7 @@ extension OSnapshotUITests {
             XCTAssertEqual(actual.height, expected.height, accuracy: 0.01, file: file, line: line)
         }
 
-        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--o-reaction-tool-fixture"])
+        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--aurotrone-reaction-tool-fixture"])
         let app = try XCTUnwrap(self.app)
         let message = app.staticTexts["Great"]
         let neighbor = app.staticTexts["React to my message with an emoji"]
@@ -1833,7 +1833,7 @@ extension OSnapshotUITests {
     }
 
     func testFirstAndLastReactionUpdateOnlyTheSelectedReplyPill() throws {
-        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--o-reaction-tool-fixture"])
+        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--aurotrone-reaction-tool-fixture"])
         let app = try XCTUnwrap(self.app)
         let promptPill = app.buttons["chat-message-reactions-reaction-prompt"]
         let replyPill = app.buttons["chat-message-reactions-reply"]
@@ -1919,7 +1919,7 @@ extension OSnapshotUITests {
     func testLongMessageTextSelectionOpensExpanded() throws {
         XCUIDevice.shared.orientation = .portrait
         try XCTSkipIf(UIDevice.current.userInterfaceIdiom != .phone, "Phone sheet detents only")
-        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--o-numbered-prompt-fixture"])
+        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--aurotrone-numbered-prompt-fixture"])
         let app = try XCTUnwrap(self.app)
         let item = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Review item 3 ")).firstMatch
         XCTAssertTrue(item.waitForExistence(timeout: 8))
@@ -2001,7 +2001,7 @@ extension OSnapshotUITests {
                 initialTab: "chat",
                 initialDestination: "chat",
                 name: "chat-empty-starters"),
-            additionalArguments: ["--o-empty-chat-fixture"])
+            additionalArguments: ["--aurotrone-empty-chat-fixture"])
 
         let starter = try XCTUnwrap(self.app?.buttons["chat-starter-summarize-status"])
         XCTAssertTrue(starter.waitForExistence(timeout: 8))
@@ -2026,7 +2026,7 @@ extension OSnapshotUITests {
                 initialDestination: "chat",
                 name: "chat-empty-starters-german"),
             additionalArguments: [
-                "--o-empty-chat-fixture",
+                "--aurotrone-empty-chat-fixture",
                 "-AppleLanguages",
                 "(de)",
                 "-AppleLocale",
@@ -2034,12 +2034,12 @@ extension OSnapshotUITests {
             ])
 
         XCTAssertTrue(self.app?.staticTexts["Woran möchtest du arbeiten?"].waitForExistence(timeout: 8) == true)
-        let starter = try XCTUnwrap(self.app?.buttons["O-Status prüfen"])
+        let starter = try XCTUnwrap(self.app?.buttons["Aurotrone-Status prüfen"])
         XCTAssertTrue(starter.exists)
         starter.tap()
         XCTAssertTrue(
             self.app?.staticTexts[
-                "Fasse den aktuellen O-Status zusammen und sage mir, was Aufmerksamkeit erfordert.",
+                "Fasse den aktuellen Aurotrone-Status zusammen und sage mir, was Aufmerksamkeit erfordert.",
             ].waitForExistence(timeout: 5) == true)
         self.attachScreenshot(named: "chat-empty-starters-german")
     }
@@ -2053,7 +2053,7 @@ extension OSnapshotUITests {
         }
 
         let app = XCUIApplication()
-        app.launchArguments += ["--o-reset-onboarding"]
+        app.launchArguments += ["--aurotrone-reset-onboarding"]
         app.launch()
         self.app = app
 
@@ -2207,7 +2207,7 @@ extension OSnapshotUITests {
 
     private func sharePhotoFromPhotos(returningTo app: XCUIApplication) throws {
         self.attachScreenshot(named: "share-app-paired")
-        let photos = try self.openOPhotoShareSheet()
+        let photos = try self.openAurotronePhotoShareSheet()
         let draft = photos.textViews["share-compose.draft"]
         XCTAssertTrue(draft.waitForExistence(timeout: 15), "Share compose card missing")
         XCTAssertTrue(photos.staticTexts["Preparing share…"].waitForNonExistence(timeout: 30))
@@ -2298,7 +2298,7 @@ extension OSnapshotUITests {
             alert.buttons["Allow"].tap()
             return true
         }
-        app.launchArguments += ["--o-reset-onboarding"]
+        app.launchArguments += ["--aurotrone-reset-onboarding"]
         app.launch()
         self.app = app
 

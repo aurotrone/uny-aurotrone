@@ -62,7 +62,7 @@ it("reports a failed table dialog import and releases the open reservation", asy
       "Couldn’t load this panel. Some interface files could not be downloaded. Check your connection, then reload.",
     severity: "error",
   });
-  expect(owner.querySelector("o-modal-dialog")).toBeNull();
+  expect(owner.querySelector("aurotrone-modal-dialog")).toBeNull();
   trigger.click();
   await waitForSolid(() => expect(showToast).toHaveBeenCalledTimes(2));
   releaseMarkdownTables(owner);

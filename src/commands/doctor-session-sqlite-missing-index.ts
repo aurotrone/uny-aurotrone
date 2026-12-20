@@ -1,7 +1,7 @@
 import path from "node:path";
 import { isPrimarySessionTranscriptFileName } from "../config/sessions/artifacts.js";
 import { listLegacySessionTranscriptFiles } from "../config/sessions/legacy-store-inspection.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   readMigrationArtifactIdentity,
   statMigrationPath,
@@ -16,7 +16,7 @@ import { collectRecoveryInventory } from "./doctor-session-sqlite-recovery-inven
 import type { DoctorSessionSqliteTargetReport } from "./doctor-session-sqlite-types.js";
 
 export function createMissingSessionIndexVerifier(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   integrityCheck?: "quick" | "full";
 }) {

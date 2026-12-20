@@ -10,7 +10,7 @@ import { rawDataToString } from "../packages/gateway-client/src/websocket-data.j
 import type { ResponseFrame } from "../packages/gateway-protocol/src/schema/frames.js";
 import { isRetryableGatewayStartupUnavailableError } from "../packages/gateway-protocol/src/startup-unavailable.js";
 import { PROTOCOL_VERSION } from "../packages/gateway-protocol/src/version.js";
-import type { OConfig } from "../src/config/config.js";
+import type { AurotroneConfig } from "../src/config/config.js";
 import type { GatewayClientOptions } from "../src/gateway/client.js";
 import type { buildMockOpenAiResponsesProvider } from "../src/gateway/test-openai-responses-model.js";
 import {
@@ -27,7 +27,7 @@ import {
   closeGatewayTestWebSocket,
 } from "./helpers/gateway-websocket.js";
 import { writeOpenAiResponsesSse } from "./helpers/openai-responses-sse.js";
-import type { OTestInstance } from "./helpers/o-test-instance.js";
+import type { AurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
 import { createDeferred } from "./helpers/promise.js";
 
 export const restartEnv = {
@@ -46,7 +46,7 @@ export const restartResumeEnv = {
 };
 
 export function connectRestartClient(
-  instance: OTestInstance,
+  instance: AurotroneTestInstance,
   options: Omit<GatewayClientOptions, "url" | "token" | "onConnectError"> = {},
   signal?: AbortSignal,
   timeoutMs = 30_000,
@@ -83,7 +83,7 @@ export async function writeRestartPlugin(
 ) {
   await mkdir(pluginDir, { recursive: true });
   await Promise.all([
-    writeFile(path.join(pluginDir, "o.plugin.json"), JSON.stringify(manifest)),
+    writeFile(path.join(pluginDir, "aurotrone.plugin.json"), JSON.stringify(manifest)),
     writeFile(path.join(pluginDir, entry), source),
   ]);
 }
@@ -212,7 +212,7 @@ export function writeRestartJsonText(
 export function readRestartSession(
   agentDir: string,
   sessionKey: string,
-  storePath = path.join(agentDir, "o-agent.sqlite"),
+  storePath = path.join(agentDir, "aurotrone-agent.sqlite"),
 ) {
   const database = openNodeSqliteDatabase(storePath, {
     readOnly: true,
@@ -230,9 +230,9 @@ export function readRestartSession(
 export function restartModelConfig(
   model: ReturnType<typeof buildMockOpenAiResponsesProvider>,
   workspace: string | undefined,
-  defaults: NonNullable<NonNullable<OConfig["agents"]>["defaults"]> = {},
-  models: Omit<NonNullable<OConfig["models"]>, "providers"> = {},
-): Pick<OConfig, "models" | "agents"> {
+  defaults: NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]> = {},
+  models: Omit<NonNullable<AurotroneConfig["models"]>, "providers"> = {},
+): Pick<AurotroneConfig, "models" | "agents"> {
   const { modelRef, providerId, config } = model;
   return {
     models: {
@@ -275,7 +275,7 @@ export async function readRestartTrace(tracePath: string): Promise<string[]> {
 }
 
 export async function connectProxiedRestartOperator(
-  instance: OTestInstance,
+  instance: AurotroneTestInstance,
   params: { user: string; origin: string; scopes: string[]; signal: AbortSignal },
 ) {
   const identity = loadOrCreateDeviceIdentity({
@@ -344,7 +344,7 @@ export async function connectProxiedRestartOperator(
       const nonce = await challenge.promise;
       const signedAt = Date.now();
       const client = {
-        id: "o-control-ui" as const,
+        id: "aurotrone-control-ui" as const,
         version: VERSION,
         platform: "web",
         mode: "webchat" as const,

@@ -22,8 +22,8 @@ import {
   captureSessionRowChanges,
   type SessionRowChange,
 } from "../../sessions/session-row-changes.js";
-import type { OAgentDatabase } from "../../state/o-agent-db-contract.js";
-import type { AgentWorkerOperationContext } from "../../state/o-agent-operation-context.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
+import type { AgentWorkerOperationContext } from "../../state/aurotrone-agent-operation-context.js";
 import { readStagedConversationPublications } from "./session-accessor.sqlite-conversation-publication.js";
 import type { SessionEntryReplacementPublication } from "./session-accessor.sqlite-entry-cache.types.js";
 import { captureSessionEntrySnapshot } from "./session-accessor.sqlite-entry-snapshot.js";
@@ -96,11 +96,11 @@ export function createSessionActorWorker(
     ...sessionIds.map(sqliteSessionIdWriteScope),
   ];
   const token = (
-    database: Pick<OAgentDatabase, "db">,
+    database: Pick<AurotroneAgentDatabase, "db">,
     target: SessionActorTarget,
     sessionIds?: readonly string[],
   ) => readSqliteDatabaseScopedWriteToken(database.db, scopes(target, sessionIds));
-  const retainedState = (database: Pick<OAgentDatabase, "db">, sessionKey: string) => {
+  const retainedState = (database: Pick<AurotroneAgentDatabase, "db">, sessionKey: string) => {
     if (closed) {
       return undefined;
     }
@@ -125,7 +125,7 @@ export function createSessionActorWorker(
       : undefined;
   };
   const stageResidentState = (
-    database: Pick<OAgentDatabase, "db">,
+    database: Pick<AurotroneAgentDatabase, "db">,
     working: SessionActorStoredState,
   ) => {
     const sessionKey = working.hot.target.sessionKey;
@@ -140,7 +140,7 @@ export function createSessionActorWorker(
         }
       },
       commit() {
-        residents.remember(working);
+        residents.rememberCommitted(working);
         pendingStates.delete(sessionKey);
       },
       invalidate() {
@@ -150,7 +150,7 @@ export function createSessionActorWorker(
     });
   };
   const prepareParticipantUpdate = (
-    database: Pick<OAgentDatabase, "db">,
+    database: Pick<AurotroneAgentDatabase, "db">,
     sessionKey: string,
     singleStatement = false,
   ) => {
@@ -186,7 +186,7 @@ export function createSessionActorWorker(
                 throw new Error("Session actor lost its committed participant revision");
               }
               working.hot.writeToken = committedToken;
-              residents.remember(working);
+              residents.rememberCommitted(working);
             },
             invalidate: () => residents.drop(sessionKey),
           });
@@ -204,12 +204,12 @@ export function createSessionActorWorker(
       },
     };
   };
-  const registerParticipantOwner = (database: OAgentDatabase) =>
+  const registerParticipantOwner = (database: AurotroneAgentDatabase) =>
     registerSessionActorParticipantOwner(database, {
       read: (opened, sessionKey) => retainedState(opened, sessionKey)?.hot.participants,
       prepare: prepareParticipantUpdate,
     });
-  const prepareEntryPatch = (database: OAgentDatabase, sessionKey: string) => {
+  const prepareEntryPatch = (database: AurotroneAgentDatabase, sessionKey: string) => {
     const before = retainedState(database, sessionKey);
     const selected = before?.entryRows.get(sessionKey);
     if (!before?.hot.entry || !selected) {
@@ -281,7 +281,7 @@ export function createSessionActorWorker(
       publish,
     };
   };
-  const registerTranscriptRewriteOwner = (database: OAgentDatabase) =>
+  const registerTranscriptRewriteOwner = (database: AurotroneAgentDatabase) =>
     registerSessionActorTranscriptRewriteOwner(database, {
       read(opened, scope) {
         if (readSessionActorTransactionState(opened)) {
@@ -321,7 +321,7 @@ export function createSessionActorWorker(
             !stageSqliteTransactionState(sqlPublicationAnchor(opened.db), {
               commit() {
                 if (readSqliteNativeMutationRevision(opened.db) === mutationRevision) {
-                  residents.remember(working);
+                  residents.rememberCommitted(working);
                 } else {
                   residents.drop(rewrite.sessionKey);
                 }
@@ -356,7 +356,7 @@ export function createSessionActorWorker(
     }
   };
   const read = (
-    database: OAgentDatabase,
+    database: AurotroneAgentDatabase,
     target: SessionActorTarget,
   ): SessionActorStoredState => {
     const resident = residents.get(target.sessionKey);
@@ -409,7 +409,7 @@ export function createSessionActorWorker(
       const phase = command.type.slice("session.actor.".length) as SessionActorPhase | "read";
       const observed = observeSessionActorCommand(phase);
       const target = command.input.target;
-      let database: OAgentDatabase | undefined;
+      let database: AurotroneAgentDatabase | undefined;
       let committed = false;
       let stale: Extract<SessionActorOutcome<never>, { kind: "stale-version" }> | undefined;
       try {
@@ -429,7 +429,7 @@ export function createSessionActorWorker(
         }
         const payloadBytes = transcriptPayloadBytes(command);
         const diagnosticContext: Record<string, number | boolean | undefined> = { payloadBytes };
-        const apply = (opened: OAgentDatabase): { kind: "committed" } => {
+        const apply = (opened: AurotroneAgentDatabase): { kind: "committed" } => {
           database = opened;
           registerSessionActorEntryPatchOwner(opened, prepareEntryPatch);
           registerParticipantOwner(opened);
@@ -558,7 +558,7 @@ export function createSessionActorWorker(
               !stageSqliteTransactionState(sqlPublicationAnchor(opened.db), {
                 commit() {
                   committed = true;
-                  residents.remember(state);
+                  residents.rememberCommitted(state);
                 },
                 invalidate() {
                   residents.drop(target.sessionKey);

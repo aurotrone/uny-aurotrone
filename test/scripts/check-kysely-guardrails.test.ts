@@ -29,8 +29,8 @@ it("preserves SQL guard diagnostics across forward aliases and context-free cons
     ].join("\n"),
     "src/persisted.sqlite.ts": "const value = row.status as RecordStatus;",
     "src/shared-state.ts": [
-      'import { openOStateDatabase } from "./o-state-db.js";',
-      "const { db } = openOStateDatabase();",
+      'import { openAurotroneStateDatabase } from "./aurotrone-state-db.js";',
+      "const { db } = openAurotroneStateDatabase();",
       'db.exec("SELECT 1");',
       'db.prepare("SELECT 1");',
     ].join("\n"),

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type {
   CliBackendConfig,
   CliBackendPlugin,
@@ -154,7 +154,7 @@ describe("resolveCliBackendConfig", () => {
       resolveRuntimeCliBackends: () => [runtimeEntry({ normalizeConfig })],
       resolvePluginSetupCliBackend: () => undefined,
     });
-    const cfg: OConfig = { tools: { exec: { mode: "ask" } } };
+    const cfg: AurotroneConfig = { tools: { exec: { mode: "ask" } } };
 
     const resolved = resolveCliBackendConfig("acme-cli", cfg, { agentId: "reviewer" });
 

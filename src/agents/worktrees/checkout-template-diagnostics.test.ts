@@ -6,14 +6,14 @@ import { formatErrorMessage } from "../../infra/errors.js";
 import * as gitExec from "../../infra/git-exec.js";
 import { SqliteWorkerError } from "../../infra/sqlite-worker-error.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../../state/aurotrone-state-db.js";
 import {
-  encodeOStateWorkerError,
-  hydrateOStateWorkerError,
-  retainOStateWorkerErrorPayload,
-} from "../../state/o-state-worker-error.js";
+  encodeAurotroneStateWorkerError,
+  hydrateAurotroneStateWorkerError,
+  retainAurotroneStateWorkerErrorPayload,
+} from "../../state/aurotrone-state-worker-error.js";
 import { createCommandResult } from "../../test-utils/npm-spec-install-test-helpers.js";
 import { useInProcessWorktreeCapacityTransport } from "./capacity.test-support.js";
 import { addManagedWorktree, prepareManagedWorktreeTemplate } from "./checkout.js";
@@ -42,8 +42,8 @@ describe("managed template rejection diagnostics", () => {
     afterEach(async () => {
       vi.restoreAllMocks();
       vi.unstubAllEnvs();
-      await closeOStateDatabaseAsync();
-      closeOStateDatabaseForTest();
+      await closeAurotroneStateDatabaseAsync();
+      closeAurotroneStateDatabaseForTest();
       cleanup();
     }),
   );
@@ -56,7 +56,7 @@ describe("managed template rejection diagnostics", () => {
     useInProcessWorktreeCapacityTransport();
     vi.stubEnv("GIT_CONFIG_NOSYSTEM", "1");
     vi.stubEnv("GIT_ATTR_NOSYSTEM", "1");
-    const root = tempDirs.make("o-template-diagnostics-");
+    const root = tempDirs.make("aurotrone-template-diagnostics-");
     repo = await initializeRepository(root);
     env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") };
     now = Date.now();
@@ -82,10 +82,10 @@ describe("managed template rejection diagnostics", () => {
         await expect(create("unrelated")).rejects.toThrow(/worktree cap 1 reached/i);
       } else {
         const next = await create("unrelated");
-        expect(await git(next.path, "branch", "--show-current")).toBe("o/unrelated");
+        expect(await git(next.path, "branch", "--show-current")).toBe("aurotrone/unrelated");
       }
       expect(await git(repo, "worktree", "list", "--porcelain")).toContain(
-        "branch refs/heads/o/interrupted",
+        "branch refs/heads/aurotrone/interrupted",
       );
     },
   );
@@ -99,11 +99,11 @@ describe("managed template rejection diagnostics", () => {
         { code: "ERR_SQLITE_ERROR", errcode: settlement === "constraint" ? 19 : 5 },
       );
       const carrier = new Error("worker reply");
-      retainOStateWorkerErrorPayload(
+      retainAurotroneStateWorkerErrorPayload(
         carrier,
-        structuredClone(encodeOStateWorkerError(native)),
+        structuredClone(encodeAurotroneStateWorkerError(native)),
       );
-      const decoded = hydrateOStateWorkerError(carrier);
+      const decoded = hydrateAurotroneStateWorkerError(carrier);
       const releaseError =
         settlement === "unknown"
           ? Object.assign(

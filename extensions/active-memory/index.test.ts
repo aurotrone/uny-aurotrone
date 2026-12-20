@@ -3,25 +3,25 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
-import { IncognitoSessionEndedError } from "o/plugin-sdk/acp-runtime";
-import { toErrorObject as toLintErrorObject } from "o/plugin-sdk/error-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
-import type { OpenKeyedStoreOptions } from "o/plugin-sdk/plugin-state-runtime";
+import { IncognitoSessionEndedError } from "aurotrone/plugin-sdk/acp-runtime";
+import { toErrorObject as toLintErrorObject } from "aurotrone/plugin-sdk/error-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import type { OpenKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
-import { parseAgentSessionKey } from "o/plugin-sdk/routing";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { parseAgentSessionKey } from "aurotrone/plugin-sdk/routing";
 import {
   appendSessionTranscriptMessageByIdentity,
   type SessionTranscriptTargetParams,
-} from "o/plugin-sdk/session-transcript-runtime";
+} from "aurotrone/plugin-sdk/session-transcript-runtime";
 import {
-  closeOAgentDatabasesAsync,
-  closeOStateDatabaseAsync,
-} from "o/plugin-sdk/sqlite-runtime-testing";
-import { awaitGateBeforeSettlement } from "o/plugin-sdk/test-fixtures";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneStateDatabaseAsync,
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { awaitGateBeforeSettlement } from "aurotrone/plugin-sdk/test-fixtures";
 import {
   afterAll,
   afterEach,
@@ -91,15 +91,15 @@ const hoisted = vi.hoisted(() => {
   };
 });
 
-vi.mock("o/plugin-sdk/memory-host-search", () => ({
+vi.mock("aurotrone/plugin-sdk/memory-host-search", () => ({
   closeActiveMemorySearchManager: hoisted.closeActiveMemorySearchManager,
   getActiveMemorySearchManager: hoisted.getActiveMemorySearchManager,
   getActiveMemoryProvider: hoisted.getActiveMemoryProvider,
 }));
 
-vi.mock("o/plugin-sdk/memory-host-core", async () => {
-  const actual = await vi.importActual<typeof import("o/plugin-sdk/memory-host-core")>(
-    "o/plugin-sdk/memory-host-core",
+vi.mock("aurotrone/plugin-sdk/memory-host-core", async () => {
+  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/memory-host-core")>(
+    "aurotrone/plugin-sdk/memory-host-core",
   );
   return {
     ...actual,
@@ -110,9 +110,9 @@ vi.mock("o/plugin-sdk/memory-host-core", async () => {
   };
 });
 
-vi.mock("o/plugin-sdk/session-store-runtime", async () => {
-  const actual = await vi.importActual<typeof import("o/plugin-sdk/session-store-runtime")>(
-    "o/plugin-sdk/session-store-runtime",
+vi.mock("aurotrone/plugin-sdk/session-store-runtime", async () => {
+  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/session-store-runtime")>(
+    "aurotrone/plugin-sdk/session-store-runtime",
   );
   return {
     ...actual,
@@ -122,10 +122,10 @@ vi.mock("o/plugin-sdk/session-store-runtime", async () => {
   };
 });
 
-vi.mock("o/plugin-sdk/session-transcript-runtime", async () => {
+vi.mock("aurotrone/plugin-sdk/session-transcript-runtime", async () => {
   const actual = await vi.importActual<
-    typeof import("o/plugin-sdk/session-transcript-runtime")
-  >("o/plugin-sdk/session-transcript-runtime");
+    typeof import("aurotrone/plugin-sdk/session-transcript-runtime")
+  >("aurotrone/plugin-sdk/session-transcript-runtime");
   return {
     ...actual,
     readSessionTranscriptRawDelta: async (
@@ -578,7 +578,7 @@ describe("active-memory plugin", () => {
     runPromptBuild("what wings should i order?", target);
   const registerPluginConfig = (overrides: Record<string, unknown>) => {
     api.pluginConfig = { agents: ["main"], mode: "always", ...overrides };
-    plugin.register(api as unknown as OPluginApi);
+    plugin.register(api as unknown as AurotronePluginApi);
   };
   const seedSession = (sessionKey: string, sessionId: string, updatedAt = 0) => {
     hoisted.sessionStore[sessionKey] = { sessionId, updatedAt };
@@ -624,9 +624,9 @@ describe("active-memory plugin", () => {
 
   let stateIndex = 0;
   beforeAll(async () => {
-    // o-temp-dir: allow suite-owned session stores drain once before removal
+    // aurotrone-temp-dir: allow suite-owned session stores drain once before removal
     fixtureRoot = await fs.mkdtemp(
-      path.join(realpathSync.native(os.tmpdir()), "o-active-memory-test-"),
+      path.join(realpathSync.native(os.tmpdir()), "aurotrone-active-memory-test-"),
     );
     pluginStateDir = path.join(fixtureRoot, "plugin-state");
   });
@@ -704,7 +704,7 @@ describe("active-memory plugin", () => {
         return { archivedTranscriptArtifacts: 0, removedEntries: 1 };
       },
     );
-    plugin.register(api as unknown as OPluginApi);
+    plugin.register(api as unknown as AurotronePluginApi);
   });
 
   afterEach(async () => {
@@ -714,8 +714,8 @@ describe("active-memory plugin", () => {
   });
 
   afterAll(async () => {
-    await closeOAgentDatabasesAsync(fixtureRoot);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneAgentDatabasesAsync(fixtureRoot);
+    await closeAurotroneStateDatabaseAsync();
     resetPluginStateStoreForTests();
     await fs.rm(fixtureRoot, { recursive: true, force: true });
     fixtureRoot = "";
@@ -1931,11 +1931,11 @@ describe("active-memory plugin", () => {
       logging: true,
     });
     const sessionRuntime = await vi.importActual<
-      typeof import("o/plugin-sdk/session-store-runtime")
-    >("o/plugin-sdk/session-store-runtime");
+      typeof import("aurotrone/plugin-sdk/session-store-runtime")
+    >("aurotrone/plugin-sdk/session-store-runtime");
     const transcriptRuntime = await vi.importActual<
-      typeof import("o/plugin-sdk/session-transcript-runtime")
-    >("o/plugin-sdk/session-transcript-runtime");
+      typeof import("aurotrone/plugin-sdk/session-transcript-runtime")
+    >("aurotrone/plugin-sdk/session-transcript-runtime");
     hoisted.prepareSessionEntryPatch.mockImplementationOnce(
       sessionRuntime.prepareSessionEntryPatch,
     );
@@ -2327,7 +2327,7 @@ describe("active-memory plugin", () => {
           resolveLookup = resolve;
         }),
     });
-    plugin.register(api as unknown as OPluginApi);
+    plugin.register(api as unknown as AurotronePluginApi);
     const resultPromise = runRecall("agent:main:stalled-toggle");
     await vi.advanceTimersByTimeAsync(1_525);
 
@@ -2360,7 +2360,7 @@ describe("active-memory plugin", () => {
           setTimeout(() => resolve(undefined), 1_490);
         }),
     });
-    plugin.register(api as unknown as OPluginApi);
+    plugin.register(api as unknown as AurotronePluginApi);
     const recallStarted = createDeferred<void>();
     mockRun(() => {
       recallStarted.resolve();
@@ -2390,7 +2390,7 @@ describe("active-memory plugin", () => {
     const watcherStopped = createDeferred<void>();
     const staleReadStarted = createDeferred<void>();
     const releaseStaleRead = createDeferred<void>();
-    const transcriptRuntime = await import("o/plugin-sdk/session-transcript-runtime");
+    const transcriptRuntime = await import("aurotrone/plugin-sdk/session-transcript-runtime");
     const readDelta = transcriptRuntime.readSessionTranscriptRawDelta;
     let heldRead = false;
     vi.spyOn(transcriptRuntime, "readSessionTranscriptRawDelta").mockImplementation(

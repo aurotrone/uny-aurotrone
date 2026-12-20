@@ -1,8 +1,8 @@
 import type { TranslationMap } from "../lib/types.ts";
 import { en } from "./en.ts";
 
-const enOId = {
-  oId: {
+const enAurotroneId = {
+  aurotroneId: {
     errorApprovalSignIn: "Sign in with Aurotrone ID to approve another browser.",
     errorApprovalBrowser:
       "This browser cannot approve another browser. Use a different approved owner browser or your recovery kit.",
@@ -134,7 +134,7 @@ const enOId = {
     roleViewer: "Viewer",
     moveToNewKeys: "Move to new keys",
     resetRemoteAccess: "Reset remote access",
-    unlinkFromOId: "Unlink from Aurotrone ID",
+    unlinkFromAurotroneId: "Unlink from Aurotrone ID",
     keyRecoverySignIn: "Sign in with Aurotrone ID from the account menu, then move to new keys.",
     keysMissing: "Remote access is off: a key file is missing",
     keysMismatch: "Remote access is off: a key file has the wrong key",
@@ -170,7 +170,7 @@ const enOId = {
   },
 } satisfies TranslationMap;
 
-export const registerOIdEnglish = Object.assign(
-  () => Object.assign(en.oId, enOId.oId),
-  { catalog: enOId },
+export const registerAurotroneIdEnglish = Object.assign(
+  () => Object.assign(en.aurotroneId, enAurotroneId.aurotroneId),
+  { catalog: enAurotroneId },
 );

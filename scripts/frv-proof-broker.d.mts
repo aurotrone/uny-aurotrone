@@ -3,7 +3,7 @@ export type BrokerContext = {
   correlation: string;
   landedSha: string;
   prNumber: number;
-  repository: "o/o";
+  repository: "aurotrone/aurotrone";
   runId: number;
   workflowSha: string;
 };
@@ -21,7 +21,7 @@ export type ProofReceipt = {
   landedSha: string;
   operation: "noop";
   prNumber: number;
-  repository: "o/o";
+  repository: "aurotrone/aurotrone";
   sourceRef: "refs/heads/main";
   workflowSha: string;
 };

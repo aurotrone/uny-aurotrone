@@ -4,11 +4,11 @@ import { resolveDefaultModelForAgent } from "../../agents/model-selection-config
 import { selectUtilityModel } from "../../agents/utility-model-selection.js";
 import { readUtilityModelSetting } from "../../agents/utility-model-setting.js";
 import { resolveUtilityModelSelectionForAgent } from "../../agents/utility-model.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { loadManifestMetadataSnapshot } from "../../plugins/manifest-contract-eligibility.js";
 
 export function resolveStatusUtilityModel(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   gatewayCatalog?: ModelsListResult;
 }) {
@@ -48,7 +48,7 @@ export function formatStatusUtilityModel(
 export const UTILITY_MODEL_NOT_OFFERED_NOTE = "utility model not offered; using main model";
 
 export function isUtilityModelNotOffered(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   utilityModel: { modelRef?: string | null; source: string } | undefined;
 }): boolean {

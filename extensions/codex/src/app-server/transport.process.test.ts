@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { createInterface } from "node:readline";
 import { setTimeout as delay } from "node:timers/promises";
-import { awaitGateBeforeSettlement, withinTest } from "o/plugin-sdk/test-fixtures";
+import { awaitGateBeforeSettlement, withinTest } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { terminateCodexAppServerOrphan } from "./transport-process-containment.js";
 import * as processSnapshot from "./transport-process-snapshot.js";
@@ -89,7 +89,7 @@ async function cleanupFixture(tempDir: string): Promise<void> {
 describe.skipIf(process.platform === "win32")("Codex app-server process containment", () => {
   let tempDir: string;
   beforeEach(async () => {
-    tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-codex-process-"));
+    tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-codex-process-"));
   });
   afterEach(async () => {
     vi.restoreAllMocks();

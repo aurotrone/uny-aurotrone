@@ -97,7 +97,7 @@ const metadata = {
     os: { platform: "darwin", arch: "arm64", release: "synthetic", label: "synthetic" },
     runtime: { node: process.version },
     invocation: ["node", "aurotrone"],
-    entrypoint: "<workspace>/o",
+    entrypoint: "<workspace>/aurotrone",
     workspaceDir: "<workspace>",
     sessionFile: "<state>/session",
   },

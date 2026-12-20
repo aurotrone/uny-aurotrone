@@ -1,9 +1,9 @@
 import { setImmediate } from "node:timers/promises";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeStore } from "o/plugin-sdk/runtime-store";
-import { importFreshModule } from "o/plugin-sdk/test-fixtures";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeStore } from "aurotrone/plugin-sdk/runtime-store";
+import { importFreshModule } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { registerMatrixFullRuntime } from "../../../index.js";
 import { getOptionalMatrixRuntime, setMatrixRuntime } from "../../runtime.js";

@@ -1,23 +1,23 @@
 @file:Suppress("DEPRECATION")
 
-package ai.o.app
+package ai.aurotrone.app
 
-import ai.o.app.gateway.GatewayBasicProxyAuthorization
-import ai.o.app.gateway.GatewayBootstrapHandoff
-import ai.o.app.gateway.GatewayCustomHeaders
-import ai.o.app.gateway.GatewayEndpoint
-import ai.o.app.gateway.GatewayIngressAuthorization
-import ai.o.app.gateway.GatewayProxyCredentials
-import ai.o.app.gateway.GatewayProxyPrincipal
-import ai.o.app.gateway.GatewayProxySaveResult
-import ai.o.app.gateway.GatewayRegistryStore
-import ai.o.app.gateway.GatewayStoreMigration
-import ai.o.app.gateway.StoredGatewayProxyCredentials
-import ai.o.app.gateway.gatewayProxyDestination
-import ai.o.app.gateway.hasGatewayDeviceTokens
-import ai.o.app.node.parseHexColorArgb
-import ai.o.app.voice.TalkChime
-import ai.o.app.voice.VoiceWakePreferences
+import ai.aurotrone.app.gateway.GatewayBasicProxyAuthorization
+import ai.aurotrone.app.gateway.GatewayBootstrapHandoff
+import ai.aurotrone.app.gateway.GatewayCustomHeaders
+import ai.aurotrone.app.gateway.GatewayEndpoint
+import ai.aurotrone.app.gateway.GatewayIngressAuthorization
+import ai.aurotrone.app.gateway.GatewayProxyCredentials
+import ai.aurotrone.app.gateway.GatewayProxyPrincipal
+import ai.aurotrone.app.gateway.GatewayProxySaveResult
+import ai.aurotrone.app.gateway.GatewayRegistryStore
+import ai.aurotrone.app.gateway.GatewayStoreMigration
+import ai.aurotrone.app.gateway.StoredGatewayProxyCredentials
+import ai.aurotrone.app.gateway.gatewayProxyDestination
+import ai.aurotrone.app.gateway.hasGatewayDeviceTokens
+import ai.aurotrone.app.node.parseHexColorArgb
+import ai.aurotrone.app.voice.TalkChime
+import ai.aurotrone.app.voice.VoiceWakePreferences
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
@@ -96,8 +96,8 @@ class SecurePrefs(
   companion object {
     private const val displayNameKey = "node.displayName"
     private const val locationModeKey = "location.enabledMode"
-    private const val plainPrefsName = "o.node"
-    private const val securePrefsName = "o.node.secure"
+    private const val plainPrefsName = "aurotrone.node"
+    private const val securePrefsName = "aurotrone.node.secure"
     private const val notificationsForwardingEnabledKey = "notifications.forwarding.enabled"
     private const val defaultNotificationForwardingEnabled = false
     private const val notificationsForwardingModeKey = "notifications.forwarding.mode"

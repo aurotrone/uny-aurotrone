@@ -12,7 +12,7 @@ const disposals: Array<() => void> = [];
 let theme: ReturnType<typeof createApplicationTheme>;
 let snapshots: Mock<() => (string | undefined)[]>;
 beforeEach(({ onTestFinished }) => {
-  const existingFontLinks = new Set(document.querySelectorAll('link[id^="o-typeface-"]'));
+  const existingFontLinks = new Set(document.querySelectorAll('link[id^="aurotrone-typeface-"]'));
   const previous = loadSettings();
   saveSettings({ ...previous, theme: "auro", themeMode: "light" });
   const { gateway } = createGatewayStoreTestStore({ settings: loadSettings() });
@@ -30,10 +30,10 @@ beforeEach(({ onTestFinished }) => {
     theme.dispose();
     gateway.stop();
     saveSettings(previous);
-    document.querySelectorAll('[id^="o-theme-palette-"]').forEach((link) => link.remove());
+    document.querySelectorAll('[id^="aurotrone-theme-palette-"]').forEach((link) => link.remove());
     document.documentElement.removeAttribute("style");
     vi.restoreAllMocks();
-    for (const link of document.querySelectorAll('link[id^="o-typeface-"]')) {
+    for (const link of document.querySelectorAll('link[id^="aurotrone-typeface-"]')) {
       if (!existingFontLinks.has(link)) {
         link.remove();
       }
@@ -41,7 +41,7 @@ beforeEach(({ onTestFinished }) => {
   });
 });
 
-const pendingPalette = () => document.getElementById("o-theme-palette-tide")!;
+const pendingPalette = () => document.getElementById("aurotrone-theme-palette-tide")!;
 
 it("publishes authored selection without reapplying the previous document appearance", () => {
   const root = document.documentElement;

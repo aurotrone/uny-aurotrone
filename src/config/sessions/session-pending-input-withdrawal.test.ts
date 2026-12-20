@@ -6,10 +6,10 @@ import * as admission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
 import type { PersistedUserTurnMessage } from "../../sessions/user-turn-input.types.js";
 import {
-  openOAgentDatabase,
-  type OAgentDatabase,
-} from "../../state/o-agent-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+  openAurotroneAgentDatabase,
+  type AurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   bindSessionPendingInputSources,
   stageSessionPendingInput,
@@ -39,15 +39,15 @@ const message = (runId: string): PersistedUserTurnMessage => ({
   content: `Synthetic queued prompt ${runId}`,
   timestamp: 100,
   idempotencyKey: `${runId}:user`,
-  __o: { transport: { clients: [{ id: "o-control-ui", mode: "webchat" }] } },
+  __aurotrone: { transport: { clients: [{ id: "aurotrone-control-ui", mode: "webchat" }] } },
 });
 
 async function withInputs(
   run: (inputs: ReturnType<typeof createInputs>) => Promise<void>,
   store: "default" | "shared" = "default",
 ) {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
-    const database = openOAgentDatabase({
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    const database = openAurotroneAgentDatabase({
       agentId: target.agentId,
       ...(store === "shared" ? { path: state.statePath("shared-withdrawal.sqlite") } : {}),
     });
@@ -63,7 +63,7 @@ async function withInputs(
   });
 }
 
-function createInputs(database: OAgentDatabase, scope: WithdrawalScope) {
+function createInputs(database: AurotroneAgentDatabase, scope: WithdrawalScope) {
   const receipts: SessionPendingInputReceipt[] = [];
   const rows = getSessionKysely(database.db).selectFrom("session_pending_inputs").selectAll();
   const write = (inputScope = scope, updatedAt = 1) =>

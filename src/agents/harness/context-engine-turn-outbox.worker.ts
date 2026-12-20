@@ -2,7 +2,7 @@ import { runSqliteWorkerTransactionSync } from "../../infra/sqlite-transaction.j
 import { bindSqliteWorkerDatabase } from "../../infra/sqlite-worker-binding.js";
 import type { SqliteWorkerBackend } from "../../infra/sqlite-worker-contract.js";
 import type { SqliteWorkerDatabaseContext } from "../../infra/sqlite-worker-database-context.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../../state/o-state-db-contract.js";
+import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../../state/aurotrone-state-db-contract.js";
 import type { ContextEngineTurnOutboxWorkerOperations } from "./context-engine-turn-outbox.js";
 import { executeContextEngineTurnOutboxCommand } from "./context-engine-turn-outbox.kernel.worker.js";
 

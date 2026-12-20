@@ -23,7 +23,7 @@ import { readSessionWatchdogFailure } from "../sessions/session-controller.watch
 import { isOneShotRunSessionKey } from "../sessions/session-key-utils.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { runInDetachedAsyncContext } from "../shared/detached-async-context.js";
-import { captureOStateReadWorkerContext } from "../state/o-state-worker-context.js";
+import { captureAurotroneStateReadWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import { bindAgentToolAvailability } from "./agent-tool-availability.js";
 import { reserveServiceSlot } from "./bash-process-adopted.js";
 import { markBackgrounded } from "./bash-process-registry.js";
@@ -118,7 +118,7 @@ export function createExecTool(defaults?: RunnerExecToolDefaults) {
       : Promise.resolve(defaults.preparedStoreEnvironment);
   const resolveStoreEnv = () => {
     if (storeEnvPromise === undefined) {
-      const context = captureOStateReadWorkerContext();
+      const context = captureAurotroneStateReadWorkerContext();
       storeEnvPromise = import("../secrets/store/secret-store.js").then((store) =>
         store.readSecretStoreExecEnvironment({
           includeSecretSentinels: secretEgressEnabled,

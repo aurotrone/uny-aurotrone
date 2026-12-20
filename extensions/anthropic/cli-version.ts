@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
-import { createSubsystemLogger } from "o/plugin-sdk/runtime-env";
-import { withTimeout } from "o/plugin-sdk/time-runtime";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
+import { withTimeout } from "aurotrone/plugin-sdk/time-runtime";
 import { parseClaudeCodeVersion, supportsClaudeDynamicSystemPromptSections } from "./cli-shared.js";
 import { resolveClaudeTerminalExecutable } from "./session-catalog-executable.js";
 
@@ -19,7 +19,7 @@ async function readExecutableIdentity(executable: string): Promise<string> {
   return JSON.stringify([executable, realPath, stat.mtimeMs, stat.size]);
 }
 
-export function createClaudeCodeVersionProbe(api: OPluginApi) {
+export function createClaudeCodeVersionProbe(api: AurotronePluginApi) {
   let current: VersionProbe | undefined;
   const probe = async (executable: string | undefined, initialFailure: string) => {
     let failure = initialFailure;

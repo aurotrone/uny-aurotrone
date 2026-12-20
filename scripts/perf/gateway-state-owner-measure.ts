@@ -68,10 +68,10 @@ const fixture: { format: string; sessionCount: number } = JSON.parse(
 );
 assert.equal(
   fixture.format,
-  "o-team-shape-v1",
+  "aurotrone-team-shape-v1",
   "Use an existing synthetic team-shape fixture",
 );
-assert(existsSync(path.join(stateDir, "state", "o.sqlite")), "Fixture database is missing");
+assert(existsSync(path.join(stateDir, "state", "aurotrone.sqlite")), "Fixture database is missing");
 mkdirSync(path.dirname(output), { recursive: true });
 mkdirSync(path.join(stateDir, "home"), { recursive: true });
 mkdirSync(path.join(stateDir, "tmp"), { recursive: true });
@@ -150,7 +150,7 @@ const lock = await acquireGatewayLock({ env: process.env, allowInTests: true });
 assert(lock, "Gateway lock acquisition was skipped");
 const inspector = new Session();
 try {
-  const owner = captureGatewayStateOwner(path.join(stateDir, "state", "o.sqlite"));
+  const owner = captureGatewayStateOwner(path.join(stateDir, "state", "aurotrone.sqlite"));
   assert(owner, "Gateway state owner was not registered");
   for (const file of ownerFiles.slice(0, 3)) {
     assert(loadedOwners.has(file), `Owner overlay did not load: ${file}`);

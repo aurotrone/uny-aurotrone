@@ -9,7 +9,7 @@ import {
   loadSessionEntry,
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import * as gatewayCall from "../../gateway/call.js";
 import { withLocalGatewayRequestScope } from "../../gateway/local-request-context.js";
 import { createGatewayMethodRegistry } from "../../gateway/methods/registry.js";
@@ -30,7 +30,7 @@ import {
 } from "../../plugins/runtime/gateway-request-scope.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { ensureGatewayOwnerProfile } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { registerAcpRuntimeBackend, unregisterAcpRuntimeBackend } from "../runtime/registry.js";
 import { AcpSessionManager, getAcpSessionManager, testing as managerTesting } from "./manager.js";
 import { disposeAcpSessionManagerInstance } from "./manager.lifecycle.js";
@@ -43,7 +43,7 @@ const sessionKey = "agent:main:acp:provisional-cleanup";
 type Initialized = Awaited<ReturnType<AcpSessionManager["initializeSession"]>>;
 const session = { sessionKey, agentId };
 const readEntry = () => loadSessionEntry(session);
-const initializeSession = (manager: AcpSessionManager, cfg: OConfig) =>
+const initializeSession = (manager: AcpSessionManager, cfg: AurotroneConfig) =>
   manager.initializeSession({ cfg, ...session, agent: agentId, mode: "persistent" });
 function gatewayScope() {
   const scope = getPluginRuntimeGatewayRequestScope();
@@ -91,7 +91,7 @@ beforeAll(async () => {
 });
 afterEach(() => vi.restoreAllMocks());
 
-function createCleanupFixture(cfg: OConfig) {
+function createCleanupFixture(cfg: AurotroneConfig) {
   const close = vi.fn<AcpRuntime["close"]>(async () => {});
   const ensureSession = vi.fn<AcpRuntime["ensureSession"]>(async (input) => ({
     agentId: input.agentId,
@@ -185,8 +185,8 @@ function createCleanupFixture(cfg: OConfig) {
 async function withCleanupFixture(
   run: (fixture: ReturnType<typeof createCleanupFixture>) => Promise<void>,
 ) {
-  return await withOTestState({ scenario: "minimal" }, async (state) => {
-    const cfg: OConfig = {
+  return await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    const cfg: AurotroneConfig = {
       acp: { enabled: true, backend: backendId, allowedAgents: [agentId] },
       agents: {
         ownership: "explicit",

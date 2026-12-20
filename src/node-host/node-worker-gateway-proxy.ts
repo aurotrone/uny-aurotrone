@@ -12,7 +12,7 @@ import { WebSocket, WebSocketServer } from "../../packages/gateway-client/src/we
 import { WORKER_PUBLIC_INGRESS_PATH } from "../../packages/gateway-protocol/src/schema/worker-admission.js";
 import { WORKER_PROTOCOL_MAX_INFERENCE_PAYLOAD_BYTES } from "../../packages/gateway-protocol/src/schema/worker-inference.js";
 import { registerManagedProxyGatewayLoopbackBypass } from "../infra/net/proxy/proxy-lifecycle.js";
-import { resolvePreferredOTmpDir } from "../infra/tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
 import { registerSecretValueForRedaction } from "../logging/secret-redaction-registry.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { rejectWebSocketUpgrade } from "../shared/websocket-upgrade-reject.js";
@@ -298,7 +298,7 @@ export async function openNodeWorkerGatewayProxy(
   const socketPath =
     process.platform === "win32"
       ? "\\\\.\\pipe\\" + name
-      : path.join(resolvePreferredOTmpDir(), name);
+      : path.join(resolvePreferredAurotroneTmpDir(), name);
   registerSecretValueForRedaction(socketPath);
   try {
     await once(server.listen(socketPath), "listening");

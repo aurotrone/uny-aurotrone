@@ -15,7 +15,7 @@ File, dialog, state, and debugging commands for [`aurotrone browser`](/cli/brows
 ## Files and dialogs
 
 ```bash
-aurotrone browser upload /tmp/o/uploads/file.pdf --ref <ref>
+aurotrone browser upload /tmp/aurotrone/uploads/file.pdf --ref <ref>
 aurotrone browser upload job-a/report.pdf --ref <ref>
 aurotrone browser upload media://inbound/file.pdf --ref <ref>
 aurotrone browser waitfordownload
@@ -24,7 +24,7 @@ aurotrone browser dialog --accept
 aurotrone browser dialog --dismiss --dialog-id d1
 ```
 
-Managed Chrome profiles save ordinary click-triggered downloads into the Aurotrone downloads directory (`/tmp/o/downloads` by default, or the configured temp root). Use `waitfordownload` or `download` when the agent needs to wait for a specific file and return its path. Those explicit waiters own the next download. Uploads accept files from the Aurotrone temp uploads root and O-managed inbound media, including `media://inbound/<id>`, sandbox-relative `media/inbound/<id>`, or a resolved path inside the managed inbound media directory. Nested media refs, traversal, and arbitrary local paths are rejected. Upload waiters belong to the selected tab; a new upload on that tab replaces its previous waiter. Cancelling a pending locator click, typing, or upload leaves other tabs connected.
+Managed Chrome profiles save ordinary click-triggered downloads into the Aurotrone downloads directory (`/tmp/aurotrone/downloads` by default, or the configured temp root). Use `waitfordownload` or `download` when the agent needs to wait for a specific file and return its path. Those explicit waiters own the next download. Uploads accept files from the Aurotrone temp uploads root and Aurotrone-managed inbound media, including `media://inbound/<id>`, sandbox-relative `media/inbound/<id>`, or a resolved path inside the managed inbound media directory. Nested media refs, traversal, and arbitrary local paths are rejected. Upload waiters belong to the selected tab; a new upload on that tab replaces its previous waiter. Cancelling a pending locator click, typing, or upload leaves other tabs connected.
 
 Pass the trigger `--ref` with `upload` so Aurotrone arms the chooser and clicks
 in one request. Paths-only `upload` still works when a later trigger is
@@ -34,7 +34,7 @@ folder under the uploads root (for example `job-a/report.pdf` and
 `job-b/report.pdf`) and pass the relative path. Copy or generate regular files
 there instead of linking them; symlinks, hardlinks, and job folders under
 `media/inbound` are rejected. Download and trace paths stay inside
-`/tmp/o{,/downloads}` (fallback: `${os.tmpdir()}/o/...`).
+`/tmp/aurotrone{,/downloads}` (fallback: `${os.tmpdir()}/aurotrone/...`).
 
 `dialog` is an arming call: run it before the click or press that opens the
 dialog. Dialog prompt text preserves whitespace and empty strings exactly.

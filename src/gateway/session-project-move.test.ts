@@ -21,14 +21,14 @@ import {
   readLatestSessionTranscriptReport,
   upsertSessionEntryCore,
 } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withPluginRuntimeGatewayRequestScope } from "../plugins/runtime/gateway-request-scope.js";
 import { registerProjectRegistry } from "../projects/project-registry.js";
 import { withSessionControllerOwner } from "../sessions/session-controller.context.js";
 import { captureSessionTarget } from "../sessions/session-controller.target.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { withEnvAsync } from "../test-utils/env.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createDirectChatContext } from "./server-chat.agent-events.test-helpers.js";
 import { withOperatorToolGatewayAuthority } from "./server-plugin-in-process-dispatch.js";
 import { moveSessionIntoProject } from "./session-project-move.js";
@@ -61,8 +61,8 @@ it.each([
 );
 
 it("refuses an SSH sandbox move before changing the stored conversation", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
-    const cfg: OConfig = {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    const cfg: AurotroneConfig = {
       agents: {
         defaults: { sandbox: { mode: "all", backend: "ssh", workspaceAccess: "rw" } },
         entries: { main: { workspace: state.workspaceDir } },
@@ -115,7 +115,7 @@ it.each([
 ] as const)(
   "handles an unbound %s conversation with %s (unavailable project: %s)",
   async (where, requesterScope, unavailableProject) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const cfg = { agents: { entries: { main: { workspace: state.workspaceDir } } } };
       setRuntimeConfigSnapshot(cfg);
       const repoRoot = path.join(state.root, "project");
@@ -368,12 +368,12 @@ it.each([
         expect(loadSessionEntryReadOnly(target)?.pendingWorktree).toBeUndefined();
         expect(
           await readLatestSessionTranscriptReport({ ...target, sessionId: "carry" }, [
-            "o.project-move",
+            "aurotrone.project-move",
           ]),
         ).toEqual({
           ok: true,
           value: {
-            customType: "o.project-move",
+            customType: "aurotrone.project-move",
             content: "Moved to the carry project",
             details: { projectName: "carry" },
           },
@@ -396,7 +396,7 @@ it.each([
         expect(await requireGit(worktree.path, ["status", "--porcelain"])).toContain("draft.txt");
         for (const repo of [repoRoot, clone]) {
           expect(
-            await requireGit(repo, ["for-each-ref", "--format=%(refname)", "refs/o"]),
+            await requireGit(repo, ["for-each-ref", "--format=%(refname)", "refs/aurotrone"]),
           ).toBe("");
         }
       });

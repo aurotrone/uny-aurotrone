@@ -8,9 +8,9 @@ import { awaitGateBeforeSettlement, createDeferred } from "../../test/helpers/pr
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import * as doctor from "../commands/doctor-config-preflight.js";
 import * as workers from "../infra/sqlite-readonly-worker.js";
-import * as agentDatabases from "../state/o-agent-db.js";
-import { registerOStateDatabaseAsyncResource } from "../state/o-state-db-cache.js";
-import * as stateDatabase from "../state/o-state-db.js";
+import * as agentDatabases from "../state/aurotrone-agent-db.js";
+import { registerAurotroneStateDatabaseAsyncResource } from "../state/aurotrone-state-db-cache.js";
+import * as stateDatabase from "../state/aurotrone-state-db.js";
 import { captureEnv as captureRestorableEnv } from "../test-utils/env.js";
 import { restoreMocksAndEnvs } from "../test-utils/mock-cleanup.js";
 import { createConfigIO } from "./io.js";
@@ -63,7 +63,7 @@ afterEach(restoreMocksAndEnvs);
 it("joins an aborted Doctor phase and database cleanup before removing inputs or restoring env", async () => {
   const originalEnv = captureEnv();
   const fixture = createStateStartupCorpusFixture();
-  const closeAgents = agentDatabases.closeOAgentDatabasesAsync;
+  const closeAgents = agentDatabases.closeAurotroneAgentDatabasesAsync;
   const homes: string[] = [];
   const events: string[] = [];
   observeWorkerClose(async (scope) => {
@@ -95,13 +95,13 @@ it("joins an aborted Doctor phase and database cleanup before removing inputs or
       return { snapshot, baseConfig: snapshot.sourceConfig };
     });
     const databases = vi
-      .spyOn(agentDatabases, "closeOAgentDatabasesAsync")
+      .spyOn(agentDatabases, "closeAurotroneAgentDatabasesAsync")
       .mockImplementation(async (stateDir) => {
         databaseEntered.resolve();
         await releaseDatabase.promise;
         await closeAgents(stateDir);
         events.push("database-close");
-        unregisterState = registerOStateDatabaseAsyncResource({
+        unregisterState = registerAurotroneStateDatabaseAsyncResource({
           async close() {
             stateEntered.resolve();
             await releaseState.promise;
@@ -188,13 +188,13 @@ it.skipIf(process.platform === "win32")(
         },
       };
     });
-    const closeAgents = agentDatabases.closeOAgentDatabasesAsync;
+    const closeAgents = agentDatabases.closeAurotroneAgentDatabasesAsync;
     let unregister: (() => void) | undefined;
-    vi.spyOn(agentDatabases, "closeOAgentDatabasesAsync").mockImplementation(
+    vi.spyOn(agentDatabases, "closeAurotroneAgentDatabasesAsync").mockImplementation(
       async (stateDir) => {
         await closeAgents(stateDir);
         if (!unregister && stages.at(-1) === "database-close") {
-          unregister = registerOStateDatabaseAsyncResource({
+          unregister = registerAurotroneStateDatabaseAsyncResource({
             async close() {
               entered.resolve();
               await release.promise;
@@ -240,15 +240,15 @@ it("retains fixture inputs and env when database or worker-scope cleanup cannot 
   const databaseFailure = new Error("synthetic database close failure");
   const stateFailure = new Error("synthetic shared-state close failure");
   const scopeFailure = new Error("synthetic scope close failure");
-  const closeAgents = agentDatabases.closeOAgentDatabasesAsync;
+  const closeAgents = agentDatabases.closeAurotroneAgentDatabasesAsync;
   const cleanupOrder: string[] = [];
   vi.spyOn(console, "error").mockImplementation(() => {});
   vi.spyOn(doctor, "runDoctorConfigPreflight").mockRejectedValue(bodyFailure);
-  vi.spyOn(agentDatabases, "closeOAgentDatabasesAsync").mockImplementation(
+  vi.spyOn(agentDatabases, "closeAurotroneAgentDatabasesAsync").mockImplementation(
     rejectAfterClose(closeAgents, cleanupOrder, "database-close", databaseFailure),
   );
-  const closeShared = stateDatabase.closeOStateDatabaseAsync;
-  vi.spyOn(stateDatabase, "closeOStateDatabaseAsync").mockImplementation(
+  const closeShared = stateDatabase.closeAurotroneStateDatabaseAsync;
+  vi.spyOn(stateDatabase, "closeAurotroneStateDatabaseAsync").mockImplementation(
     rejectAfterClose(closeShared, cleanupOrder, "state-close", stateFailure),
   );
   observeWorkerClose((scope) =>

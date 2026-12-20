@@ -1,18 +1,18 @@
-import { createDeferred } from "o/plugin-sdk/concurrency-runtime";
-import { withTrustedEnvProxyGuardedFetchMode } from "o/plugin-sdk/fetch-runtime";
-import { resolveExpiresAtMsFromDurationSeconds } from "o/plugin-sdk/number-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { withTrustedEnvProxyGuardedFetchMode } from "aurotrone/plugin-sdk/fetch-runtime";
+import { resolveExpiresAtMsFromDurationSeconds } from "aurotrone/plugin-sdk/number-runtime";
 import {
   generatePkceVerifierChallenge,
   ProviderAuthFailure,
   type OAuthCredential,
   type ProviderAuthFailureReason,
-} from "o/plugin-sdk/provider-auth";
-import { waitForLocalOAuthCallback } from "o/plugin-sdk/provider-auth-runtime";
+} from "aurotrone/plugin-sdk/provider-auth";
+import { waitForLocalOAuthCallback } from "aurotrone/plugin-sdk/provider-auth-runtime";
 import {
   assertOkOrThrowProviderError,
   ProviderHttpError,
   readProviderJsonResponse,
-} from "o/plugin-sdk/provider-http";
+} from "aurotrone/plugin-sdk/provider-http";
 import {
   buildOAuthRequestSignal,
   createOAuthRefreshError,
@@ -20,9 +20,9 @@ import {
   generateOAuthState,
   type OAuthCredentials,
   type OAuthPrompt,
-} from "o/plugin-sdk/provider-oauth-runtime";
-import { fetchWithSsrFGuard } from "o/plugin-sdk/ssrf-runtime";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-oauth-runtime";
+import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 const CHUTES_AUTHORIZE_ENDPOINT = "https://api.chutes.ai/idp/authorize";
 const CHUTES_TOKEN_ENDPOINT = "https://api.chutes.ai/idp/token";

@@ -20,9 +20,9 @@ import { buildSessionTranscriptTurnExpectedState } from "../../config/sessions/s
 import { promptReport } from "../../config/sessions/system-prompt-report.test-support.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
 import {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
 import { isPostgresSqlConnection, type EngineConnection } from "../sql-connection.js";
 import { runSqliteImmediateTransactionSync } from "../sqlite-transaction.js";
 import { createSqliteWorkerTransferCollector } from "../sqlite-worker-transfer.js";
@@ -100,13 +100,13 @@ function withEntryDatabase(
 }
 
 function entryDatabase() {
-  const database = openOAgentDatabase({ agentId: "main" });
+  const database = openAurotroneAgentDatabase({ agentId: "main" });
   const recorder = tripRecorder(database.db);
   return {
     database,
     recorder,
     transaction: <T>(run: (owner: typeof database) => T) =>
-      runOAgentWriteTransaction(run, { agentId: "main", path: database.path }),
+      runAurotroneAgentWriteTransaction(run, { agentId: "main", path: database.path }),
     write: (name: string, key: string, entry: SessionEntry, writes: number | null = 1) =>
       recorder.capture(
         name,
@@ -329,7 +329,7 @@ describe.skipIf(!mixedAgentConnection).each(["sqlite", "postgres"] as const)(
     it("commits actor and patch entry pairs without extra writes or publishing a refused commit", async () => {
       const initialSkills = { prompt: "Initial instructions", skills: [] };
       const seed = withEngineStoreAdmission(() => {
-        const database = openOAgentDatabase({ agentId: "main" });
+        const database = openAurotroneAgentDatabase({ agentId: "main" });
         const scope = {
           agentId: "main",
           storePath: database.path,
@@ -368,7 +368,7 @@ describe.skipIf(!mixedAgentConnection).each(["sqlite", "postgres"] as const)(
         return { database, scope };
       });
       const f = createSessionActorWorkerFixture(seed, (options) =>
-        withEngineStoreAdmission(() => openOAgentDatabase(options)),
+        withEngineStoreAdmission(() => openAurotroneAgentDatabase(options)),
       );
       const now = vi.spyOn(Date, "now").mockReturnValue(20);
       const recorder = tripRecorder(f.database.db);

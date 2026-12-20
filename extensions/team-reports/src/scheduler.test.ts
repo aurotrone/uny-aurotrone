@@ -1,10 +1,10 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createTestPluginServiceScheduler } from "o/plugin-sdk/plugin-test-api";
-import { resolveRuntimeWorkerUrl } from "o/plugin-sdk/process-runtime";
-import { racePromiseWithAbortSignal } from "o/plugin-sdk/time-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
+import { resolveRuntimeWorkerUrl } from "aurotrone/plugin-sdk/process-runtime";
+import { racePromiseWithAbortSignal } from "aurotrone/plugin-sdk/time-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { parseTeamReportsConfig, type TeamReportsConfig } from "./config.js";
 import { bindReportFetch, type ReportFixtureFetch } from "./report-network.test-support.js";
@@ -24,9 +24,9 @@ import { createTeamReportsStore, type TeamReportsStore } from "./store.js";
 import type { DiscordSource, GithubSource, SourceStatus } from "./types.js";
 
 const workerReads = vi.hoisted(() => ({ enabled: false, calls: 0, bytes: 0 }));
-vi.mock("o/plugin-sdk/database-engine-runtime", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/database-engine-runtime", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("o/plugin-sdk/database-engine-runtime")>();
+    await importOriginal<typeof import("aurotrone/plugin-sdk/database-engine-runtime")>();
   const { trackWorkerReads } = await import("./reports-data.test-support.js");
   return { ...actual, runEngineStoreOperation: trackWorkerReads(actual, workerReads) };
 });

@@ -50,12 +50,12 @@ async function openDockingChat(page: Page, labels: string[], content?: string) {
   });
   await page.goto(controlUiSessionUrl(suite.server.baseUrl, keys[0]!));
   await waitForControlUiGatewayReady(page);
-  const pane = page.locator("o-chat-pane.chat-pane-cache__pane--active");
+  const pane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active");
   return {
     gateway,
     pane,
-    embedded: pane.locator(".sidebar-region__right-runtime o-terminal-panel"),
-    bottom: page.locator("o-terminal-panel:not([embedded])"),
+    embedded: pane.locator(".sidebar-region__right-runtime aurotrone-terminal-panel"),
+    bottom: page.locator("aurotrone-terminal-panel:not([embedded])"),
   };
 }
 
@@ -163,7 +163,7 @@ suite.define(() => {
             ["Docking check", "Other conversation"],
             "Keep this terminal beside the current conversation.",
           );
-          const sidebar = page.locator("o-app-sidebar");
+          const sidebar = page.locator("aurotrone-app-sidebar");
           const header = activePane.locator(".chat-pane__header");
           const selectChat = async (label: string) => {
             await sidebar.getByRole("link", { name: label, exact: true }).click();

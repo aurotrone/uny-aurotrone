@@ -1,6 +1,6 @@
-import { requestUrl } from "o/plugin-sdk/test-env";
+import { requestUrl } from "aurotrone/plugin-sdk/test-env";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig, ReplyPayload } from "../runtime-api.js";
+import type { AurotroneConfig, ReplyPayload } from "../runtime-api.js";
 
 const { sendMessageMattermostMock, mockFetchGuard } = vi.hoisted(() => ({
   sendMessageMattermostMock: vi.fn<typeof import("./mattermost/send.js").sendMessageMattermost>(),
@@ -13,9 +13,9 @@ const { sendMessageMattermostMock, mockFetchGuard } = vi.hoisted(() => ({
 vi.mock("./mattermost/send.js", () => ({
   sendMessageMattermost: sendMessageMattermostMock,
 }));
-vi.mock("o/plugin-sdk/ssrf-runtime", async () => ({
-  ...(await vi.importActual<typeof import("o/plugin-sdk/ssrf-runtime")>(
-    "o/plugin-sdk/ssrf-runtime",
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async () => ({
+  ...(await vi.importActual<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>(
+    "aurotrone/plugin-sdk/ssrf-runtime",
   )),
   fetchWithSsrFGuard: mockFetchGuard,
 }));
@@ -39,7 +39,7 @@ const mediaLocalRoots = Object.freeze(["/tmp/workspace"]);
 const workspaceDir = "/tmp/workspace";
 const outboundContext = (text = "report") => ({ cfg: config(), to: "channel:CHAN1", text });
 
-const config = (mattermost: MattermostConfig = {}): OConfig => ({
+const config = (mattermost: MattermostConfig = {}): AurotroneConfig => ({
   channels: { mattermost: { ...createMattermostTestConfig().channels?.mattermost, ...mattermost } },
 });
 

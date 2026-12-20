@@ -2,13 +2,13 @@
 import SwiftUI
 
 struct ChatSidebarOnlineSection: View {
-    @Environment(\.AurotroneSidebarPeople) private var people
-    @Environment(\.AurotroneSidebarPeopleActions) private var actions
-    @AppStorage("o.chat.sidebar.onlineCollapsed") private var collapsed = false
+    @Environment(\.openAuroSidebarPeople) private var people
+    @Environment(\.openAuroSidebarPeopleActions) private var actions
+    @AppStorage("aurotrone.chat.sidebar.onlineCollapsed") private var collapsed = false
     @State private var selectedPersonID: String?
     @State private var explicitPersonID: String?
     @State private var lastOpenedAt = Date.distantPast
-    let viewModel: OChatViewModel
+    let viewModel: AurotroneChatViewModel
 
     var body: some View {
         Group {
@@ -45,7 +45,7 @@ struct ChatSidebarOnlineSection: View {
                                 ChatSidebarPeopleFacepile(people: people.online(expanded: false), maximum: 2)
                             }
                         }
-                        .font(OChatTypography.caption)
+                        .font(AurotroneChatTypography.caption)
                     }
                     .buttonStyle(.plain)
                     .accessibilityValue(self.collapsed ? String(localized: "Collapsed") : String(localized: "Expanded"))
@@ -58,7 +58,7 @@ struct ChatSidebarOnlineSection: View {
 }
 
 struct ChatSidebarSessionViewers: View {
-    @Environment(\.AurotroneSidebarPeople) private var people
+    @Environment(\.openAuroSidebarPeople) private var people
     let sessionKey: String
     var excludingProfileIDs: Set<String> = []
 
@@ -72,7 +72,7 @@ struct ChatSidebarSessionViewers: View {
 }
 
 private struct ChatSidebarPeopleFacepile: View {
-    let people: [OChatSidebarPeople.Person]
+    let people: [AurotroneChatSidebarPeople.Person]
     let maximum: Int
 
     var body: some View {
@@ -82,7 +82,7 @@ private struct ChatSidebarPeopleFacepile: View {
             }
             if self.people.count > self.maximum {
                 Text(verbatim: "+\(self.people.count - self.maximum)")
-                    .font(OChatTypography.caption)
+                    .font(AurotroneChatTypography.caption)
                     .padding(.leading, 6)
                     .help(self.people.dropFirst(self.maximum).map(\.label).joined(separator: "\n"))
             }
@@ -93,9 +93,9 @@ private struct ChatSidebarPeopleFacepile: View {
 }
 
 struct ChatSidebarPersonAvatar: View {
-    @Environment(\.AurotroneSidebarPeopleActions) private var actions
+    @Environment(\.openAuroSidebarPeopleActions) private var actions
     @State private var image: NSImage?
-    let person: OChatSidebarPeople.Person
+    let person: AurotroneChatSidebarPeople.Person
     let size: CGFloat
 
     var body: some View {
@@ -125,7 +125,7 @@ struct ChatSidebarPersonAvatar: View {
 }
 
 private struct ChatSidebarPersonRow: View {
-    @Environment(\.AurotroneSidebarPeopleActions) private var actions
+    @Environment(\.openAuroSidebarPeopleActions) private var actions
     @State private var hovered = false
     @State private var cardHovered = false
     @State private var cardFocused = false
@@ -133,9 +133,9 @@ private struct ChatSidebarPersonRow: View {
     @State private var cardIdentity = UUID()
     @State private var closeDelay: Duration = .milliseconds(220)
     @FocusState private var focused: Bool
-    let person: OChatSidebarPeople.Person
-    let people: OChatSidebarPeople
-    let viewModel: OChatViewModel
+    let person: AurotroneChatSidebarPeople.Person
+    let people: AurotroneChatSidebarPeople
+    let viewModel: AurotroneChatViewModel
     @Binding var selectedPersonID: String?
     @Binding var explicitPersonID: String?
     @Binding var lastOpenedAt: Date
@@ -170,9 +170,9 @@ private struct ChatSidebarPersonRow: View {
                         // ui/src/styles/layout.css:2594: unknown is a ring, not an idle indication.
                         Circle()
                             .fill(activity == .unknown ? Color(nsColor: .windowBackgroundColor) :
-                                activity == .active ? OChatTheme.success : OChatTheme.warning)
+                                activity == .active ? AurotroneChatTheme.success : AurotroneChatTheme.warning)
                             .overlay(Circle().strokeBorder(
-                                OChatTheme.success,
+                                AurotroneChatTheme.success,
                                 lineWidth: activity == .unknown ? 1 : 0))
                             .frame(width: 6, height: 6)
                     }
@@ -192,7 +192,7 @@ private struct ChatSidebarPersonRow: View {
                     }
                 }
             }
-            .font(OChatTypography.body(size: 13, weight: .regular, relativeTo: .body))
+            .font(AurotroneChatTypography.body(size: 13, weight: .regular, relativeTo: .body))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -281,16 +281,16 @@ private struct ChatSidebarPersonRow: View {
 }
 
 struct ChatSidebarPersonCard: View {
-    @Environment(\.AurotroneSidebarPeopleActions) private var actions
+    @Environment(\.openAuroSidebarPeopleActions) private var actions
     @State private var recentKeys: [String]?
     @FocusState private var focusedControl: String?
-    let person: OChatSidebarPeople.Person
-    let people: OChatSidebarPeople
-    let viewModel: OChatViewModel
+    let person: AurotroneChatSidebarPeople.Person
+    let people: AurotroneChatSidebarPeople
+    let viewModel: AurotroneChatViewModel
     @Binding var focused: Bool
     let dismiss: () -> Void
 
-    var sessionRows: [OChatSessionEntry] {
+    var sessionRows: [AurotroneChatSessionEntry] {
         // ui/src/components/person-activity-card.ts:46 reads loaded roster pages, not the conversation's first page.
         if let owner = self.viewModel.sidebarData, let state = owner.queryState, state.page != nil {
             return owner.project(state.pageIDs)
@@ -308,7 +308,7 @@ struct ChatSidebarPersonCard: View {
                     HStack {
                         ChatSidebarPersonAvatar(person: self.person, size: 32)
                         VStack(alignment: .leading) {
-                            Text(verbatim: self.person.label).font(OChatTypography.body)
+                            Text(verbatim: self.person.label).font(AurotroneChatTypography.body)
                             Text(self.person.activity(at: context.date).label).foregroundStyle(.secondary)
                         }
                     }
@@ -363,7 +363,7 @@ struct ChatSidebarPersonCard: View {
             .frame(width: 320)
             .frame(maxHeight: 480)
         }
-        .font(OChatTypography.caption)
+        .font(AurotroneChatTypography.caption)
         .onChange(of: canCapture ? sessions.recentKeys : nil, initial: true) { _, keys in self.recentKeys = keys }
         .onChange(of: self.focusedControl) { _, control in self.focused = control != nil }
         .onExitCommand(perform: self.dismiss)
@@ -381,7 +381,7 @@ struct ChatSidebarPersonCard: View {
     }
 
     private func sessionLinks(
-        _ sessions: [OChatSessionEntry], keys: [String], title: LocalizedStringKey, now: Date) -> some View
+        _ sessions: [AurotroneChatSessionEntry], keys: [String], title: LocalizedStringKey, now: Date) -> some View
     {
         VStack(alignment: .leading, spacing: 6) {
             Text(title).fontWeight(.semibold)
@@ -424,7 +424,7 @@ enum ChatSidebarPersonPresentation {
     }
 }
 
-extension OChatSidebarPeople.Person {
+extension AurotroneChatSidebarPeople.Person {
     var reportedTimeZones: [String] {
         Set(self.entries.compactMap { $0.timezone?.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }).sorted()
@@ -479,17 +479,17 @@ extension OChatSidebarPeople.Person {
                 ? familyPlatform : mac != nil ? "macOS" : names[name.lowercased()] ??
                 (name == name.lowercased() ? name.prefix(1).uppercased() + name.dropFirst() : name)
             let platform = ([label] + parts).joined(separator: " ")
-            let client: String? = if entry.clientid == "o-tui" {
+            let client: String? = if entry.clientid == "aurotrone-tui" {
                 String(localized: "Terminal")
             } else if entry.mode == "webchat" ||
-                ["o-control-ui", "o-browser-copilot", "webchat-ui", "webchat"]
+                ["aurotrone-control-ui", "aurotrone-browser-copilot", "webchat-ui", "webchat"]
                 .contains(entry.clientid ?? "")
             {
                 String(localized: "Web")
             } else if entry.mode == "cli" || entry.clientid == "cli" {
                 String(localized: "Command line")
             } else if entry.mode == "ui" ||
-                ["o-macos", "o-linux", "o-ios", "o-watchos", "o-android"]
+                ["aurotrone-macos", "aurotrone-linux", "aurotrone-ios", "aurotrone-watchos", "aurotrone-android"]
                 .contains(entry.clientid ?? "")
             {
                 String(localized: "App")

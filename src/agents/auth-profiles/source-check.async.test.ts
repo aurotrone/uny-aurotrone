@@ -5,14 +5,14 @@ import { loadSessionEntryForAdmission } from "../../config/sessions/session-acce
 import { writeSessionEntry } from "../../config/sessions/session-accessor.sqlite-entry-store.js";
 import { SqliteWorkerError } from "../../infra/sqlite-worker-contract.js";
 import { writeConfigMachineState } from "../../state/config-machine-state-write.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { observeMainThreadFs } from "../../test-utils/main-thread-fs-spies.test-support.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
 import {
-  withOTestState,
-  type OTestState as State,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState as State,
+} from "../../test-utils/aurotrone-test-state.js";
 import {
   noteCommittedSharedAuthStoreOwnership,
   SHARED_AUTH_STORE_STATE_KEY,
@@ -27,7 +27,7 @@ import * as readers from "./sqlite-read.js";
 import { resolveAuthProfileDatabasePath } from "./sqlite.js";
 
 async function prepareSourceCohort(state: State) {
-  const database = openOAgentDatabase({ agentId: "main", env: state.env });
+  const database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
   const sessionKey = "agent:main:auth-source";
   writeSessionEntry(database, sessionKey, { sessionId: "auth-source", updatedAt: 1 });
   const { databaseClaim } = await loadSessionEntryForAdmission({
@@ -74,7 +74,7 @@ async function expectSource(
 function withState(
   run: (state: State, database: (name: string, sql?: string) => string) => Promise<void>,
 ) {
-  return withOTestState({ label: "auth-source" }, async (state) => {
+  return withAurotroneTestState({ label: "auth-source" }, async (state) => {
     try {
       await run(state, (name, sql) => {
         const dir = state.agentDir(name);
@@ -226,7 +226,7 @@ it("keeps the captured shared root after a local read yields", () =>
   withState(async (state) => {
     writeConfigMachineState(SHARED_AUTH_STORE_STATE_KEY, { location: "state-db" });
     noteCommittedSharedAuthStoreOwnership({ location: "state-db" }, state.env);
-    const shared = openOStateDatabase();
+    const shared = openAurotroneStateDatabase();
     writeAuthProfileJsonCell(shared.db, "store", "shared-state", { version: 1, profiles: {} });
     expect(await hasLocalAuthProfileStoreSourceAsync(state.agentDir("absent"))).toBe(false);
     const original = readers.prepareAgentAuthProfileRowsRead;

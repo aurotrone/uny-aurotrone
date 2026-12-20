@@ -7,7 +7,7 @@ import { createHeldCronRunner } from "./service/ops.test-support.js";
 import type { CronJob } from "./types.js";
 
 const { logger, makeStorePath } = setupCronServiceSuite({
-  prefix: "o-cron-active-jobs-manual-run-",
+  prefix: "aurotrone-cron-active-jobs-manual-run-",
   baseTimeIso: "2025-12-13T17:00:00.000Z",
 });
 let activeCron: CronService;

@@ -3,7 +3,7 @@ import { resolveSessionAgentId } from "../agents/agent-scope.js";
 import { resolveSessionModelRef } from "../agents/session-model-ref.js";
 import { selectBySessionId } from "../config/sessions/session-entry-view.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { GatewayScheduler } from "../infra/gateway-scheduler.js";
 import { onSessionIdentityMutation } from "../sessions/session-lifecycle-events.js";
 import { createSessionCompanionAskRuntime } from "./session-companion-ask.js";
@@ -29,7 +29,7 @@ const SESSION_COMPANION_IDLE_TTL_MS = 2 * 60 * 60_000;
 const SESSION_COMPANION_SWEEP_INTERVAL_MS = 10 * 60_000;
 
 export function createSessionCompanion(deps: {
-  getConfig: () => OConfig;
+  getConfig: () => AurotroneConfig;
   scheduler: GatewayScheduler;
 }): SessionCompanionService {
   const { scheduler } = deps;

@@ -1,6 +1,6 @@
 import { projectConfigOntoRuntimeSourceSnapshot } from "../config/runtime-source-projection.js";
 import { projectRuntimeChangesOntoSource } from "../config/source-value-projection.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { adoptRuntimeContextEngineRegistrations } from "../context-engine/registry.js";
 import { adoptRuntimeDecisionProviders } from "../decisions/registry-adoption.js";
 import {
@@ -17,7 +17,7 @@ import { ensureGlobalHookRunner } from "../plugins/hook-runner-global.js";
 import { extractPluginInstallRecordsFromInstalledPluginIndex } from "../plugins/installed-plugin-index-install-records.js";
 import {
   acquirePluginRegistryForInspection,
-  loadOPluginsAsync,
+  loadAurotronePluginsAsync,
   loadPluginRegistryHandle,
   type PluginLoadOptions,
 } from "../plugins/loader.js";
@@ -56,7 +56,7 @@ import {
 import { releaseRuntimePluginWork, retainRuntimePluginWork } from "./runtime-plugin-work.js";
 
 type AgentRuntimePluginRegistryParams = {
-  config?: OConfig;
+  config?: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   workspaceDir?: string | null;
   allowGatewaySubagentBinding?: boolean;
@@ -128,7 +128,7 @@ function resolveAgentRuntimePluginRegistryLoad(
         ? projectRuntimeChangesOntoSource(activationSourceConfig, params.config, plan.config)
         : plan.config;
     // SAFETY: Typed config inputs project only the planner's plugin-policy edits onto authored config.
-    activationSourceConfig = projectedSource as OConfig;
+    activationSourceConfig = projectedSource as AurotroneConfig;
   }
   inheritPreparedSyntheticAuthScope(params.config, plan.config);
   return {
@@ -167,7 +167,7 @@ function reusableAgentRuntimeRegistry(
 function adoptAgentRuntimeRegistrations(
   pluginRegistry: PluginRegistry,
   params: AgentRuntimePluginRegistryParams,
-  config: OConfig | undefined,
+  config: AurotroneConfig | undefined,
   channelSource: ReturnType<typeof captureRuntimeChannelSource>,
 ): {
   registry: PluginRegistry;
@@ -325,7 +325,7 @@ export async function loadAgentRuntimePluginRegistryHandleAsync(
     return bindAdmittingGateway(reusable);
   }
   const load = () =>
-    loadOPluginsAsync({ ...loadOptions, activate: false }, retainCachedRegistry);
+    loadAurotronePluginsAsync({ ...loadOptions, activate: false }, retainCachedRegistry);
   const channelSource = captureRuntimeChannelSource(getActivePluginRegistry());
   const pluginRegistry = await (params.metadataSnapshot
     ? withPluginMetadataSnapshotScope(params.metadataSnapshot, load)
@@ -336,7 +336,7 @@ export async function loadAgentRuntimePluginRegistryHandleAsync(
 }
 
 export async function withAgentPluginRegistry<T>(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   selections?: readonly AgentHarnessPluginSelection[];
   workspaceDir: string;

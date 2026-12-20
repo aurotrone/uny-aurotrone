@@ -23,10 +23,10 @@ import { expectDefined } from "../../packages/normalization-core/src/expect.js";
 import { finalizeAgentTools } from "../../src/agents/agent-tools.finalize.js";
 import type { AnyAgentTool } from "../../src/agents/agent-tools.types.js";
 import { createMessageTool } from "../../src/agents/tools/message-tool-execution.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import { normalizeOpenAIToolSchemas } from "../../src/plugin-sdk/provider-tools.js";
 import { clearPluginMetadataLifecycleCaches } from "../../src/plugins/plugin-metadata-lifecycle.js";
-import type { OPluginToolFactory } from "../../src/plugins/tool-types.js";
+import type { AurotronePluginToolFactory } from "../../src/plugins/tool-types.js";
 import { parseStrictIntegerOption } from "../lib/strict-integer-option.js";
 
 const { values } = parseArgs({
@@ -91,7 +91,7 @@ if (values.factory === "workboard" || values.factory === "plugin-mix") {
   if (values.factory === "plugin-mix") {
     const { createTestPluginApi } = await import("../../src/plugin-sdk/plugin-test-api.js");
     const { default: plugin } = await import("../../extensions/workboard/index.js");
-    const sessionsFactories: OPluginToolFactory<2>[] = [];
+    const sessionsFactories: AurotronePluginToolFactory<2>[] = [];
     plugin.register(
       createTestPluginApi({
         registrationMode: "tool-discovery",
@@ -148,12 +148,12 @@ if (values.factory === "workboard" || values.factory === "plugin-mix") {
 }
 const assembly =
   values.factory === "assembly"
-    ? (await import("../../src/agents/agent-tools.js")).createOCodingToolsInternalAsync
+    ? (await import("../../src/agents/agent-tools.js")).createAurotroneCodingToolsInternalAsync
     : undefined;
 const factory = assembly
   ? undefined
   : expectDefined(factories[values.factory], `Unknown --factory: ${values.factory}`);
-const assemblyConfig: OConfig = {
+const assemblyConfig: AurotroneConfig = {
   agents: {
     entries: { main: {} },
     defaults: { mediaModels: { video: { primary: "qwen/wan2.6-t2v" } } },

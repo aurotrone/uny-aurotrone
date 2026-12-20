@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { loadProviderScopedThinkingCatalog } from "./prepared-model-catalog.js";
 
 const discovery = vi.hoisted(() => vi.fn(() => []));
@@ -11,7 +11,7 @@ it.each([
   { provider: "anthropic", model: "claude-sonnet-5" },
   { provider: "ollama", model: "catalog-probe:latest" },
 ])("keeps unpublished $provider thinking reads off provider discovery", async (ref) => {
-  const state = await createOTestState({ label: "unpublished-thinking" });
+  const state = await createAurotroneTestState({ label: "unpublished-thinking" });
   try {
     const catalog = await loadProviderScopedThinkingCatalog({
       config: {},

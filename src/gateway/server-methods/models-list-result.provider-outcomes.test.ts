@@ -8,7 +8,7 @@ import { markPreparedModelCatalogFull } from "../../agents/prepared-model-runtim
 import { createCatalogAttemptReporter } from "../../agents/prepared-model-runtime.publication-events.js";
 import { AuthStorage } from "../../agents/sessions/auth-storage.js";
 import { ModelRegistry } from "../../agents/sessions/model-registry.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { withPluginMetadataSnapshotScope } from "../../plugins/current-plugin-metadata-snapshot.js";
 import { loadPluginManifest } from "../../plugins/manifest.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
@@ -20,7 +20,7 @@ import {
 } from "./models-list-result.openai-routes.test-support.js";
 
 const metadataSnapshot = createPluginMetadataSnapshotFixture();
-const modelConfig: OConfig = {
+const modelConfig: AurotroneConfig = {
   agents: {
     defaults: {
       model: { primary: "openai/gpt-5.6-sol" },
@@ -69,7 +69,7 @@ function decisions(
 }
 
 function preloaded(
-  config: OConfig,
+  config: AurotroneConfig,
   snapshot: Parameters<typeof createModelCatalogDecisions>[0]["snapshot"],
   catalogProjector: ReturnType<typeof createModelCatalogDecisions>,
   includeDefaultModels?: boolean,
@@ -366,7 +366,7 @@ it.each([false, true])("projects cooldown only when unavailable (%s)", async (av
   };
   const config = {
     agents: { defaults: { models: { "custom/test-model": {} } } },
-  } as OConfig;
+  } as AurotroneConfig;
   const model = { id: "test-model", name: "Test Model", provider: "custom" };
   const snapshot = markPreparedModelCatalogFull({ entries: [model], routeVariants: [model] });
   const projector = decisions(snapshot, emptyAuthStore, config);

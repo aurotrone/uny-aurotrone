@@ -15,9 +15,9 @@ type LoginOpenAICodexOAuth = (params: unknown) => Promise<{
   email?: string;
 } | null>;
 type EnsureAuthProfileStore =
-  typeof import("o/plugin-sdk/provider-auth").ensureAuthProfileStore;
+  typeof import("aurotrone/plugin-sdk/provider-auth").ensureAuthProfileStore;
 type ListProfilesForProvider =
-  typeof import("o/plugin-sdk/provider-auth").listProfilesForProvider;
+  typeof import("aurotrone/plugin-sdk/provider-auth").listProfilesForProvider;
 
 const ensureAuthProfileStoreMock = vi.hoisted(() => vi.fn<EnsureAuthProfileStore>());
 const listProfilesForProviderMock = vi.hoisted(() => vi.fn<ListProfilesForProvider>());
@@ -102,9 +102,9 @@ function copilotProfile(token: string, storeSecret = false) {
 function installSharedAuthProfileStoreHooks() {
   const state: { authStore: AuthProfileStore } = { authStore: { version: 1, profiles: {} } };
   beforeEach(() => {
-    vi.doMock("o/plugin-sdk/provider-auth", async () => {
-      const actual = await vi.importActual<typeof import("o/plugin-sdk/provider-auth")>(
-        "o/plugin-sdk/provider-auth",
+    vi.doMock("aurotrone/plugin-sdk/provider-auth", async () => {
+      const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/provider-auth")>(
+        "aurotrone/plugin-sdk/provider-auth",
       );
       return {
         ...actual,

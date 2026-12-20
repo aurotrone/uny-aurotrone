@@ -1,6 +1,6 @@
 import path from "node:path";
 import { setImmediate } from "node:timers/promises";
-import { AgentHarnessPreflightError } from "o/plugin-sdk/agent-harness-runtime";
+import { AgentHarnessPreflightError } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import { describe, expect, it, vi } from "vitest";
 import {
   protectCodexAppServerLiveThread,

@@ -6,7 +6,7 @@ import { Command } from "commander";
 import { beforeEach, expect, it, vi } from "vitest";
 import type { NormalizedUsage, UsageLike } from "../../agents/usage.js";
 import { attachModelProviderRuntimePluginHandle } from "../../plugins/provider-hook-runtime.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { registerCapabilityCli } from "../capability-cli.js";
 import { ExpectedCliError } from "../expected-cli-error.js";
 import { registerModelCapabilityCommands } from "./model.js";
@@ -95,7 +95,7 @@ it.each([
 ])(
   "reads bounded prompts through %s %s from %s without printing the input",
   async (root, transport, source) =>
-    withOTestState({}, async (state) => {
+    withAurotroneTestState({}, async (state) => {
       const { runtime } = mocks;
       const prompt = `  private UTF-8: café\n${"x".repeat(1_048_548)}🦞\n`;
       expect(Buffer.byteLength(prompt)).toBe(1_048_576);
@@ -134,7 +134,7 @@ it.each([
 it.each(["missing", "invalid-utf8", "oversized", "traversal", "symlink"])(
   "rejects %s prompt files before inference",
   async (scenario) =>
-    withOTestState({}, async (state) => {
+    withAurotroneTestState({}, async (state) => {
       const dir = state.path("allowed");
       await fs.mkdir(dir);
       await fs.writeFile(state.path("private.txt"), "outside private prompt");
@@ -339,7 +339,7 @@ it.each([
 );
 
 it("rejects --file before sending it to a text-only local model", async () =>
-  withOTestState({}, async (state) => {
+  withAurotroneTestState({}, async (state) => {
     const file = await state.writeText("pixel.svg", '<svg xmlns="http://www.w3.org/2000/svg"/>');
     await expect(runModel("--local", "--file", file)).rejects.toThrow("exit 1");
     expect(mocks.complete).not.toHaveBeenCalled();

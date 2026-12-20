@@ -100,7 +100,7 @@ function buildNodeContext(
     model: "claude-opus-4-8",
     ...overrides,
     sessionEntry: {
-      sessionId: "o-session",
+      sessionId: "aurotrone-session",
       updatedAt: 1,
       execHost: "node",
       execNode: "node-a",
@@ -129,7 +129,7 @@ async function createCliPackageFixture(version: string): Promise<{
   root: string;
   entrypoint: string;
 }> {
-  const root = tempDirs.make("o-cli-version-gate-");
+  const root = tempDirs.make("aurotrone-cli-version-gate-");
   const entrypoint = path.join(root, "bin", "cli.js");
   await fs.mkdir(path.dirname(entrypoint), { recursive: true });
   await fs.writeFile(
@@ -244,7 +244,7 @@ describe("runCliAgent spawn path", () => {
       "--mcp-config",
       "/tmp/gateway-mcp.json",
       "--allowedTools",
-      "mcp__o__*",
+      "mcp__aurotrone__*",
     ];
     const context = buildNodeContext({
       runId: "run-node-claude",
@@ -270,14 +270,14 @@ describe("runCliAgent spawn path", () => {
         toolAvailability = execution.toolAvailability;
         return [...execution.baseArgs];
       },
-      cliToolAvailability: { native: [], Aurotrone: ["message"] },
+      cliToolAvailability: { native: [], openAuro: ["message"] },
     });
     context.preparedBackend.secretInput = {
       fd: 3,
       fingerprint: "selected-node-token-fingerprint",
       createData: () => Buffer.from("selected-node-token"),
     };
-    context.AurotroneHistoryPrompt = "gateway transcript reseed";
+    context.openAuroHistoryPrompt = "gateway transcript reseed";
     context.claudeSkillsPlugin = { args: ["--plugin-dir", "/tmp/gateway-skills"] };
     context.params.forkCliSessionOnResume = true;
     context.params.claimCliSessionFork = vi.fn(async () => true);
@@ -294,7 +294,7 @@ describe("runCliAgent spawn path", () => {
     const output = await executePreparedCliRun(context, "source-node-session");
 
     expect(output).toMatchObject({ text: "node answer", sessionId: "forked-node-session" });
-    expect(toolAvailability).toEqual({ native: [], Aurotrone: [] });
+    expect(toolAvailability).toEqual({ native: [], openAuro: [] });
     expect(writeSystemPrompt).not.toHaveBeenCalled();
     expect(supervisorSpawnMock).not.toHaveBeenCalled();
     expect(invokeNode).toHaveBeenCalledWith(
@@ -751,7 +751,7 @@ describe("runCliAgent spawn path", () => {
       {
         type: "result",
         result: "accepted",
-        o_interim_result: true,
+        aurotrone_interim_result: true,
         usage: { input_tokens: 10, output_tokens: 2 },
       },
       {
@@ -820,7 +820,7 @@ describe("runCliAgent spawn path", () => {
     supervisorSpawnMock.mockImplementationOnce(async (...args: unknown[]) => {
       const input = (args[0] ?? {}) as { argv?: string[] };
       systemPromptPath = requireArgAfter(input.argv, "--append-system-prompt-file");
-      expect(systemPromptPath).toContain("o-cli-system-prompt-");
+      expect(systemPromptPath).toContain("aurotrone-cli-system-prompt-");
       await expect(fs.readFile(systemPromptPath, "utf-8")).resolves.toBe(
         "Stable prefix\nDynamic suffix",
       );
@@ -842,7 +842,7 @@ describe("runCliAgent spawn path", () => {
 
   it("resends system prompts through a file for soft-resumed system-prompt drift", async () => {
     const writeSoftResumeSystemPromptFile = vi.fn(async () => ({
-      filePath: "/tmp/o-soft-resume-system-prompt.md",
+      filePath: "/tmp/aurotrone-soft-resume-system-prompt.md",
       cleanup: async () => {},
     }));
     vi.spyOn(cliHelpers, "writeCliSystemPromptFile").mockImplementation(
@@ -852,7 +852,7 @@ describe("runCliAgent spawn path", () => {
       const input = (args[0] ?? {}) as { argv?: string[] };
       expect(input.argv).toContain("resume");
       expect(input.argv).toContain("soft-cli-session");
-      expect(input.argv?.join(" ")).toContain("/tmp/o-soft-resume-system-prompt.md");
+      expect(input.argv?.join(" ")).toContain("/tmp/aurotrone-soft-resume-system-prompt.md");
       return createManagedRun({
         ...createSuccessfulProcessExit(),
         stdout: "ok",
@@ -884,7 +884,7 @@ describe("runCliAgent spawn path", () => {
         buildPreparedCliRunContext({
           cliToolAvailability: {
             native: [],
-            Aurotrone: ["aurotrone"],
+            openAuro: ["aurotrone"],
           },
           resolveExecutionArgs,
         }),
@@ -945,7 +945,7 @@ describe("runCliAgent spawn path", () => {
           provider: "google-gemini-cli",
           model: "gemini-3.1-pro-preview",
           backend: { command: fixture.entrypoint },
-          cliToolAvailability: { native: [], Aurotrone: [] },
+          cliToolAvailability: { native: [], openAuro: [] },
           runtimeArtifact: {
             kind: "bundled-package-tree",
             packageName: "@fixture/versioned-cli",
@@ -972,7 +972,7 @@ describe("runCliAgent spawn path", () => {
         provider: "google-gemini-cli",
         model: "gemini-3.1-pro-preview",
         backend: { command: fixture.entrypoint },
-        cliToolAvailability: { native: [], Aurotrone: [] },
+        cliToolAvailability: { native: [], openAuro: [] },
         runtimeArtifact: {
           kind: "bundled-package-tree",
           packageName: "@fixture/versioned-cli",
@@ -1013,7 +1013,7 @@ describe("runCliAgent spawn path", () => {
             provider: "google-gemini-cli",
             model: "gemini-3.1-pro-preview",
             backend: { command: fixture.entrypoint },
-            cliToolAvailability: { native: [], Aurotrone: [] },
+            cliToolAvailability: { native: [], openAuro: [] },
             runtimeArtifact: {
               kind: "bundled-package-tree",
               packageName: "@fixture/versioned-cli",
@@ -1059,7 +1059,7 @@ describe("runCliAgent spawn path", () => {
   });
 
   it("captures a runtime artifact while preserving a strict CLI shim invocation", async () => {
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "o-cli-strict-artifact-"));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-cli-strict-artifact-"));
     const implementation = path.join(dir, "2.1.205");
     const executable = path.join(dir, "claude-fixture");
     try {

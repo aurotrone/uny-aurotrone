@@ -1,6 +1,6 @@
 import "../test-utils/prepare-compiled-subprocesses.js";
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { SecretInput } from "../config/types.secrets.js";
 import { hasActiveGatewayExecCredential } from "./doctor-gateway-exec-credential.js";
 
@@ -51,7 +51,7 @@ describe("hasActiveGatewayExecCredential", () => {
       expected: false,
     },
   ])("detects only effective exec edge credentials when $label", async (entry) => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       gateway: {
         mode: entry.mode,
         remote: { url: "wss://gateway.example.test/rpc", edgeAuth: entry.edgeAuth },

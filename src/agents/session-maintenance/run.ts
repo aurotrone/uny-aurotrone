@@ -7,7 +7,7 @@ import {
   type CapturedSessionTranscriptTargetBinding,
 } from "../../config/sessions/transcript-target-binding.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { fenceScheduledGatewayContextResolver } from "../../gateway/scheduled-run-gateway-context.js";
 import {
   createAbortError,
@@ -51,7 +51,7 @@ export type SessionMaintenanceRequest = {
     Pick<FollowupRun["run"], "agentId">;
   sourceIdentities: readonly DatabasePathIdentity[];
   prepared: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     sessionKey?: string;
     storePath: string;
     timeoutMs: number;
@@ -138,7 +138,7 @@ export function createSessionMaintenanceFollowup(params: {
     | "senderIsOwner"
   >;
   sessionEntry: SessionEntry;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionKey?: string;
   runtimePolicySessionKey?: string;
   provider: string;

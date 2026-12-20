@@ -13,7 +13,7 @@ vi.mock("../../cli-invocation.mjs", async (importOriginal) => ({
 }));
 
 beforeEach(() => {
-  vi.stubGlobal("__oStandaloneBuildInfo", {
+  vi.stubGlobal("__aurotroneStandaloneBuildInfo", {
     mode: "aot",
     aurotrone: { version: "test" },
     bun: { version: "test" },
@@ -77,7 +77,7 @@ describe("runtime execution profiles", () => {
   it("adds install/rebuild guidance to a real unavailable late import", async () => {
     let rejected: unknown;
     try {
-      const missing = "/o-synthetic-missing/plugin.mjs";
+      const missing = "/aurotrone-synthetic-missing/plugin.mjs";
       await import(missing);
     } catch (error) {
       rejected = error;

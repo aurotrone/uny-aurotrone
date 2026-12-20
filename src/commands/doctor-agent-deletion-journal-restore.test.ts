@@ -13,15 +13,15 @@ import {
   readAgentDeletionRecoveryHolds,
 } from "../state/agent-deletion-journal-recovery.kernel.js";
 import type { HeldAgentDatabase } from "../state/agent-deletion-journal.types.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/o-agent-db-contract.js";
-import { AUROTRONE_AGENT_SCHEMA_V24_SQL } from "../state/o-agent-schema-v24.test-support.js";
-import { AUROTRONE_AGENT_SCHEMA_V26_SQL } from "../state/o-agent-schema-v25.test-support.js";
-import { assertODatabasesReady } from "../state/o-database-preflight.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
+import { AUROTRONE_AGENT_SCHEMA_V24_SQL } from "../state/aurotrone-agent-schema-v24.test-support.js";
+import { AUROTRONE_AGENT_SCHEMA_V26_SQL } from "../state/aurotrone-agent-schema-v25.test-support.js";
+import { assertAurotroneDatabasesReady } from "../state/aurotrone-database-preflight.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
 import { beginAgentDeletionJournal } from "../test-utils/agent-deletion-journal.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
@@ -34,7 +34,7 @@ import * as migrationBackup from "./doctor-migration-backup.js";
 import { withMaintenance } from "./doctor-schema-migrations.test-support.js";
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
-afterEach(() => closeOStateDatabaseForTest());
+afterEach(() => closeAurotroneStateDatabaseForTest());
 const row = (db: DatabaseSync, sql: string, ...params: SQLInputValue[]) =>
   db.prepare(sql).get(...params);
 const sourceReport = (db: DatabaseSync, key: string) =>
@@ -70,9 +70,9 @@ async function withFixture(
       agents: { entries: { main: { workspace: path.join(root, "workspace") } } },
       plugins: { enabled: false },
     });
-    const sharedPath = openOStateDatabase({ env }).path;
-    closeOStateDatabaseForTest();
-    const agentPath = path.join(root, "agents", agentId, "agent", "o-agent.sqlite");
+    const sharedPath = openAurotroneStateDatabase({ env }).path;
+    closeAurotroneStateDatabaseForTest();
+    const agentPath = path.join(root, "agents", agentId, "agent", "aurotrone-agent.sqlite");
     fs.mkdirSync(path.dirname(agentPath), { recursive: true });
     using agent = new DatabaseSync(agentPath);
     agent.exec(
@@ -101,7 +101,7 @@ const repair = (env: NodeJS.ProcessEnv) =>
     }),
   );
 const recoveryHolds = (env: NodeJS.ProcessEnv) =>
-  readAgentDeletionRecoveryHolds(openOStateDatabase({ env }));
+  readAgentDeletionRecoveryHolds(openAurotroneStateDatabase({ env }));
 const backupPaths = (changes: string[]) =>
   changes
     .filter((change) => change.startsWith("Saved pre-migration SQLite backup: "))
@@ -138,7 +138,7 @@ function copyAgent(source: string, target: string, agentId: string) {
 }
 
 function seedLegacyQuarantineHolds(env: NodeJS.ProcessEnv, held: HeldAgentDatabase[]) {
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     (database) =>
       recordLegacyMigrationReceipt(database.db, {
         sourceKey: AGENT_DELETION_RECOVERY_SOURCE_KEY,
@@ -167,7 +167,7 @@ it.each(["aurotrone", "crestodian"])(
   "restores and migrates held schema-24 %s while preserving ordinary holds and rollback images",
   (agentId) =>
     withFixture(async ({ env, agentPath, sharedPath, root }) => {
-      const ordinaryPath = path.join(root, "agents/main/agent/o-agent.sqlite");
+      const ordinaryPath = path.join(root, "agents/main/agent/aurotrone-agent.sqlite");
       copyAgent(agentPath, ordinaryPath, "main");
       const ordinaryBytes = fs.readFileSync(ordinaryPath);
       const held = [
@@ -276,7 +276,7 @@ it.each([
           const config = JSON.parse(fs.readFileSync(configPath, "utf8"));
           config.agents.ownership = "explicit";
           for (const id of ["contador", "ayudante"]) {
-            const otherPath = path.join(root, `agents/${id}/agent/o-agent.sqlite`);
+            const otherPath = path.join(root, `agents/${id}/agent/aurotrone-agent.sqlite`);
             copyAgent(agentPath, otherPath, id);
             config.agents.entries[id] = { workspace: path.join(root, `workspace-${id}`) };
             agentPaths.push(otherPath);
@@ -284,7 +284,7 @@ it.each([
           writeFixtureJsonSync(configPath, config);
           using state = new DatabaseSync(sharedPath);
           for (const [i, id] of ["main", "contador", "ayudante"].entries()) {
-            const pathname = path.join(root, `agents/${id}/agent/o-agent.sqlite`);
+            const pathname = path.join(root, `agents/${id}/agent/aurotrone-agent.sqlite`);
             state
               .prepare(
                 "INSERT INTO agent_databases(agent_id,path,schema_version,last_seen_at) VALUES (?,?,24,1000)",
@@ -312,7 +312,7 @@ it.each([
             shouldRepair: true,
             env,
           });
-          const state = openOStateDatabase({ env });
+          const state = openAurotroneStateDatabase({ env });
           const report = JSON.parse(
             String(sourceReport(requireNativeSqliteDatabase(state.db), reconstructionKey)),
           );
@@ -447,7 +447,7 @@ it.each(["present-incomplete", "different-owner", "unconfigured"])("keeps %s sto
     });
     expectBytesEqual(fs.readFileSync(agentPath), bytes, agentPath);
     await expect(
-      assertODatabasesReady({
+      assertAurotroneDatabasesReady({
         env,
         operation: "doctor",
         config: { agents: { entries: { main: {} } } },

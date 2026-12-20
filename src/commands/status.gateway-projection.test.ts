@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createStatusGatewayProbeBudget } from "./status.gateway-probe-budget.js";
 import { scanStatusJsonFast } from "./status.scan.fast-json.js";
 
@@ -68,7 +68,7 @@ const scan = () =>
   });
 
 const withConfig = (cfg: Record<string, unknown>, run: () => Promise<void>) =>
-  withOTestState(
+  withAurotroneTestState(
     { layout: "split", prefix: "status-gateway-projection-" },
     async (state) => {
       await state.writeConfig({ plugins: { enabled: false }, ...cfg });

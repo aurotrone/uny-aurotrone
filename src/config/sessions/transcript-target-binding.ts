@@ -1,14 +1,14 @@
 import path from "node:path";
 import { isGatewayExternallySupervised } from "../../infra/gateway-supervision.js";
 import type { SqliteWorkerStateContext } from "../../infra/sqlite-worker-state-context.js";
-import { resolveExplicitIncognitoAgentSqliteTarget } from "../../state/o-agent-db.paths.js";
+import { resolveExplicitIncognitoAgentSqliteTarget } from "../../state/aurotrone-agent-db.paths.js";
 import { pickConfigEnvValues } from "../config-env-values.js";
 import { resolveStateDir, stateDirectoryEnvironmentKeys } from "../state-dir.js";
 import type { SessionTranscriptRuntimeTarget } from "./session-accessor.types.js";
 import { sameSessionTranscriptStorePath } from "./transcript-store-identity.js";
 
 export const sessionModelContextMemoryOwner = Symbol.for(
-  "o.session-model-context.memory-owner",
+  "aurotrone.session-model-context.memory-owner",
 );
 
 type StorageEnvironment = Readonly<SqliteWorkerStateContext["environment"]>;

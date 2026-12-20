@@ -1,6 +1,6 @@
 import { isParentOwnedBackgroundAcpSession } from "@aurotrone/acp-core/session-interaction-mode";
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { resolveSendableOutboundReplyParts } from "o/plugin-sdk/reply-payload";
+import { resolveSendableOutboundReplyParts } from "aurotrone/plugin-sdk/reply-payload";
 import { withAcpSessionEntryRead } from "../../acp/runtime/session-meta-read.js";
 import { normalizeChatType } from "../../channels/chat-type.js";
 import { logVerbose } from "../../globals.js";

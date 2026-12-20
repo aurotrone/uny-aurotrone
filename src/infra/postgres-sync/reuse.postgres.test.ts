@@ -266,10 +266,10 @@ describe.skipIf(!connection)("PostgreSQL exclusive idle connection reuse", () =>
       const quoted = `"${namespace.replaceAll('"', '""')}"`;
       await admin.query(
         `CREATE SCHEMA ${quoted}; CREATE TABLE ${quoted}.entries (id integer);
-         CREATE TABLE ${quoted}.o_schema_meta (store text, version integer, store_id text)`,
+         CREATE TABLE ${quoted}.aurotrone_schema_meta (store text, version integer, store_id text)`,
       );
       await admin.query(`INSERT INTO ${quoted}.entries VALUES ($1)`, [index + 1]);
-      await admin.query(`INSERT INTO ${quoted}.o_schema_meta VALUES ('test', 1, $1)`, [
+      await admin.query(`INSERT INTO ${quoted}.aurotrone_schema_meta VALUES ('test', 1, $1)`, [
         namespace,
       ]);
     }

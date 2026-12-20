@@ -11,7 +11,7 @@ import {
   stripFrontmatterBlock,
 } from "../../../packages/markdown-core/src/frontmatter.js";
 import { canonicalizePath } from "../../agents/utils/paths.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createDedupeCache } from "../../infra/dedupe.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { walkDirectorySync } from "../../infra/fs-safe.js";
@@ -100,7 +100,7 @@ function resolveUniqueSkillCommandName(base: string, used: Set<string>): string 
 
 type WorkspaceSkillCommandOptions = {
   bundledSkillName?: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   managedSkillsDir?: string;
   bundledSkillsDir?: string;
   entries?: SkillEntry[];

@@ -21,7 +21,7 @@ export function collectBundledExtensionManifestErrors(extensions: BundledExtensi
     const install = extension.packageJson.aurotrone?.install;
     if (install !== undefined && !isRecord(install)) {
       errors.push(
-        `bundled extension '${extension.id}' manifest invalid | o.install must be an object`,
+        `bundled extension '${extension.id}' manifest invalid | aurotrone.install must be an object`,
       );
       continue;
     }
@@ -31,7 +31,7 @@ export function collectBundledExtensionManifestErrors(extensions: BundledExtensi
       (!install.npmSpec || typeof install.npmSpec !== "string" || !install.npmSpec.trim())
     ) {
       errors.push(
-        `bundled extension '${extension.id}' manifest invalid | o.install.npmSpec must be a non-empty string`,
+        `bundled extension '${extension.id}' manifest invalid | aurotrone.install.npmSpec must be a non-empty string`,
       );
     }
     const minHostVersionCheck =

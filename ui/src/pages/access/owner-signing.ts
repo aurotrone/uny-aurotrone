@@ -5,8 +5,8 @@ import {
   type SignedStatement,
   type StatementBodies,
   type StatementType,
-} from "../../../../packages/o-id-protocol/src/index.ts";
-import { loadOwnerDeviceSigner } from "../../lib/o-id/device-key.ts";
+} from "../../../../packages/aurotrone-id-protocol/src/index.ts";
+import { loadOwnerDeviceSigner } from "../../lib/aurotrone-id/device-key.ts";
 import type { Link, OwnerDevice } from "./types.ts";
 
 export async function thisOwnerDevice(link: Link): Promise<OwnerDevice | undefined> {

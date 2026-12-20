@@ -151,7 +151,7 @@ export function resolveOpenAIThinkingApi(api: unknown): string | undefined {
   if (typeof api !== "string") {
     return undefined;
   }
-  const sourceApi = api.replace(/^o-(.+)-transport$/u, "$1");
+  const sourceApi = api.replace(/^aurotrone-(.+)-transport$/u, "$1");
   return OPENAI_THINKING_APIS.has(sourceApi) ? sourceApi : undefined;
 }
 

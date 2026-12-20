@@ -1,5 +1,5 @@
-import * as mediaRuntime from "o/plugin-sdk/media-runtime";
-import { SILENT_REPLY_TOKEN } from "o/plugin-sdk/reply-runtime";
+import * as mediaRuntime from "aurotrone/plugin-sdk/media-runtime";
+import { SILENT_REPLY_TOKEN } from "aurotrone/plugin-sdk/reply-runtime";
 import { afterEach, beforeEach, vi } from "vitest";
 import { harness } from "./bot.create-telegram-bot.native-pipeline.test-support.js";
 

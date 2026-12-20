@@ -3,7 +3,7 @@ import { encodeMobileStoreVersion, MAX_MOBILE_STORE_REVISION } from "./mobile-st
 import { compareReleaseVersions, parseReleaseVersion } from "./release-version.mjs";
 
 const ANDROID_VERSION_CODE_MAX = 2_100_000_000;
-export const ANDROID_RELEASE_REF_PREFIX = "refs/o/mobile-releases/android";
+export const ANDROID_RELEASE_REF_PREFIX = "refs/aurotrone/mobile-releases/android";
 const Code = z.number().int().positive().max(ANDROID_VERSION_CODE_MAX);
 const LegacyMax = z.number().int().nonnegative().max(ANDROID_VERSION_CODE_MAX);
 const Sha = z.string().regex(/^[a-f0-9]{40}$/u);
@@ -68,7 +68,7 @@ export function androidStoreCutoverRef(legacyMaxVersionCode: number): string {
 
 function parseAndroidStoreReleaseRef(ref: string): StoreIdentity {
   const match =
-    /^refs\/o\/mobile-releases\/android\/v2\/([^/]+)\/(0|[1-9]\d*)\/([1-9]\d*)\/([1-9]\d*)-([1-9]\d*)$/u.exec(
+    /^refs\/aurotrone\/mobile-releases\/android\/v2\/([^/]+)\/(0|[1-9]\d*)\/([1-9]\d*)\/([1-9]\d*)-([1-9]\d*)$/u.exec(
       ref,
     );
   if (!match) {
@@ -194,7 +194,7 @@ function storeHistory(snapshot: AndroidPlaySnapshot, refs: AndroidReleaseRef[]) 
       }
       candidates.set(key, ref);
     } else {
-      const match = /^refs\/o\/mobile-releases\/android\/([^/]+)-([1-9]\d*)$/u.exec(ref);
+      const match = /^refs\/aurotrone\/mobile-releases\/android\/([^/]+)-([1-9]\d*)$/u.exec(ref);
       if (!match) {
         throw new Error(`Unknown Android release ref ${ref}.`);
       }

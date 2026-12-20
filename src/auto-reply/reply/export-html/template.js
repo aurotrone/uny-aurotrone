@@ -18,7 +18,7 @@
     warning,
   } = data;
 
-  const injectedParams = document.querySelector('meta[name="o-url-params"]');
+  const injectedParams = document.querySelector('meta[name="aurotrone-url-params"]');
   const searchString = injectedParams
     ? injectedParams.content
     : window.location.search.substring(1);
@@ -933,7 +933,7 @@
   };
 
   function buildShareUrl(entryId) {
-    const baseUrlMeta = document.querySelector('meta[name="o-share-base-url"]');
+    const baseUrlMeta = document.querySelector('meta[name="aurotrone-share-base-url"]');
 
     const url = new URL(window.location.href);
     const gistId = Array.from(url.searchParams.keys()).find((k) => !url.searchParams.get(k));

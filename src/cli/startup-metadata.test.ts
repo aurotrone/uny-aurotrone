@@ -16,7 +16,7 @@ describe("readCliStartupMetadata", () => {
     ["prefers metadata beside the bundled chunk", true, "direct"],
     ["falls back to metadata beside the bundled chunks directory", false, "parent"],
   ] as const)("%s", (_name, direct, marker) => {
-    const parent = tempDirs.make("o-cli-metadata-");
+    const parent = tempDirs.make("aurotrone-cli-metadata-");
     const chunks = path.join(parent, "chunks");
     fs.mkdirSync(chunks);
     writeMetadata(parent, "parent");

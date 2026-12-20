@@ -17,7 +17,7 @@ type PreparedModelRuntimeGenerationScope = Readonly<{
 
 const preparedModelRuntimePluginGenerationScope =
   new AsyncContext<PreparedModelRuntimeGenerationScope>(
-    Symbol.for("o.preparedModelRuntimePluginGenerationScope"),
+    Symbol.for("aurotrone.preparedModelRuntimePluginGenerationScope"),
   );
 
 type BorrowedRuntimeSnapshot = { snapshot: PreparedModelRuntimeSnapshot | undefined };

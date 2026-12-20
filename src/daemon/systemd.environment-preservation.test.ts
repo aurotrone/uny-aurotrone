@@ -45,7 +45,7 @@ it.skipIf(process.platform === "win32").each(["api_key", "token"] as const)(
     const env = { HOME: home, AUROTRONE_STATE_DIR: stateDir };
     const key = "AUROTRONE_CUSTOM_PROVIDER_CREDENTIAL";
     const value = "synthetic-provider-credential";
-    const wrapperPath = path.join(home, "o-wrapper");
+    const wrapperPath = path.join(home, "aurotrone-wrapper");
     await fs.writeFile(wrapperPath, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
     const authStore = {
       version: 1,
@@ -119,7 +119,7 @@ it.skipIf(process.platform === "win32")(
     const env = { HOME: home, AUROTRONE_STATE_DIR: stateDir };
     const unitPath = resolveSystemdUnitPath(env);
     const envFilePath = resolveSystemdEnvironmentFilePath({ stateDir });
-    const wrapperPath = path.join(home, "o-wrapper");
+    const wrapperPath = path.join(home, "aurotrone-wrapper");
     await fs.writeFile(wrapperPath, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
     const programArguments = [wrapperPath, "gateway", "--port", "18789"];
     await fs.mkdir(path.dirname(unitPath), { recursive: true, mode: 0o700 });
@@ -268,17 +268,17 @@ it.skipIf(process.platform === "win32").each([
   "preserves operator $source $operatorKey settings across audited reinstall",
   async ({ source, servicePath: systemPath, operatorKey }) => {
     const home = await fs.realpath(tempDirs.make("systemd-environment-preservation-"));
-    const servicePath = `/opt/o-runtime/bin:${systemPath}:${home}/.local/bin:${home}/.npm-global/bin:${home}/bin:${home}/.nix-profile/bin`;
+    const servicePath = `/opt/aurotrone-runtime/bin:${systemPath}:${home}/.local/bin:${home}/.npm-global/bin:${home}/bin:${home}/.nix-profile/bin`;
     const stateDir = path.join(home, "state");
     const env = {
       HOME: home,
       AUROTRONE_STATE_DIR: stateDir,
-      AUROTRONE_SYSTEMD_UNIT: "o-environment-proof",
+      AUROTRONE_SYSTEMD_UNIT: "aurotrone-environment-proof",
     };
     const unitPath = resolveSystemdUnitPath(env);
     await fs.mkdir(stateDir, { mode: 0o700 });
     await fs.mkdir(`${unitPath}.d`, { recursive: true, mode: 0o700 });
-    const wrapperPath = path.join(stateDir, "o-wrapper");
+    const wrapperPath = path.join(stateDir, "aurotrone-wrapper");
     const dropInPath = `${unitPath}.d/operator.conf`;
     const operatorFile = path.join(stateDir, "operator.env");
     const operatorValue = operatorKey === "MALLOC_ARENA_MAX" ? "4" : "120000";
@@ -327,7 +327,7 @@ it.skipIf(process.platform === "win32").each([
       port: 18789,
       runtime: "node",
       platform: "linux",
-      runtimePath: "/opt/o-runtime/bin/node",
+      runtimePath: "/opt/aurotrone-runtime/bin/node",
       wrapperPath,
       existingCommand: command,
       existingEnvironment: managed.environment,
@@ -390,7 +390,7 @@ it.skipIf(process.platform === "win32")(
     const stateDir = path.join(home, "state");
     const env = { HOME: home, AUROTRONE_STATE_DIR: stateDir };
     const unitPath = resolveSystemdUnitPath(env);
-    const wrapperPath = path.join(home, "o-wrapper");
+    const wrapperPath = path.join(home, "aurotrone-wrapper");
     await fs.mkdir(stateDir, { mode: 0o700 });
     await fs.mkdir(path.dirname(unitPath), { recursive: true, mode: 0o755 });
     await fs.writeFile(wrapperPath, "#!/bin/sh\nexit 0\n", { mode: 0o755 });

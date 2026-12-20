@@ -39,10 +39,10 @@ title: "Configuration — community chat channels"
       replyToMode: "off", // off | first | all | batched
       dmPolicy: "pairing",
       allowFrom: ["1234567890", "123456789012345678"],
-      dm: { enabled: true, groupEnabled: false, groupChannels: ["o-dm"] },
+      dm: { enabled: true, groupEnabled: false, groupChannels: ["aurotrone-dm"] },
       guilds: {
         "123456789012345678": {
-          slug: "friends-of-o",
+          slug: "friends-of-aurotrone",
           requireMention: false,
           ignoreOtherMentions: true,
           reactionNotifications: "own",

@@ -159,7 +159,7 @@ async function inspectArtifact(rootDir: string): Promise<ArtifactReview> {
   }
   const extensions = resolvePackageExtensionEntries(packageJson);
   if (extensions.status !== "ok" || extensions.entries.length !== 1) {
-    throw new Error("Plugin artifact must declare exactly one compiled o.extensions entry.");
+    throw new Error("Plugin artifact must declare exactly one compiled aurotrone.extensions entry.");
   }
   const entry = (extensions.entries[0] ?? "").replace(/^\.\//u, "");
   if (!/^dist\/(?:[\w-][\w.-]*\/)*[\w-][\w.-]*\.(?:[cm]?js)$/u.test(entry)) {
@@ -202,7 +202,7 @@ async function withVerifiedArtifact<T>(
   bytes: Buffer,
   run: (artifact: { archivePath: string; review: ArtifactReview }) => Promise<T>,
 ): Promise<T> {
-  return await withInstallWorkspace("o-plugin-artifact-", async (workspace) => {
+  return await withInstallWorkspace("aurotrone-plugin-artifact-", async (workspace) => {
     const files = await root(workspace, { hardlinks: "reject", symlinks: "reject", mode: 0o600 });
     await files.create("package.tgz", bytes);
     await files.mkdir("extract");
@@ -220,7 +220,7 @@ async function withVerifiedArtifact<T>(
       },
     });
     const artifactRoot = await resolvePackedRootDir(extractDir, {
-      rootMarkers: ["package.json", "o.plugin.json"],
+      rootMarkers: ["package.json", "aurotrone.plugin.json"],
     });
     return await run({ archivePath, review: await inspectArtifact(artifactRoot) });
   });

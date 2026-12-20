@@ -16,7 +16,7 @@ async function expectSavedMediaMissing(saved: SavedMedia): Promise<void> {
 
 describe("persistGeneratedMediaBatch filesystem rollback", () => {
   it("removes a real file when a later sequential save fails", async () => {
-    await withTestDir({ prefix: "o-generated-media-batch-" }, async (stateDir) => {
+    await withTestDir({ prefix: "aurotrone-generated-media-batch-" }, async (stateDir) => {
       await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
         const payload = Buffer.from("persisted before failure");
         let saved: SavedMedia | undefined;
@@ -47,7 +47,7 @@ describe("persistGeneratedMediaBatch filesystem rollback", () => {
   });
 
   it("drains and removes a real concurrent write that finishes after failure", async () => {
-    await withTestDir({ prefix: "o-generated-media-batch-" }, async (stateDir) => {
+    await withTestDir({ prefix: "aurotrone-generated-media-batch-" }, async (stateDir) => {
       await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
         const releaseLateSave = createDeferred();
         const payload = Buffer.from("persisted after failure");

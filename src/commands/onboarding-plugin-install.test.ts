@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginInstallRecord as PersistedPluginInstallRecord } from "../config/types.plugins.js";
 import type { PluginEnableResult } from "../plugins/enable.js";
 import { installPluginDirectoryIntoExtensions } from "../plugins/install-shared.js";
@@ -79,7 +79,7 @@ vi.mock("../plugins/aurohub.js", () => ({
 }));
 
 const enablePluginInConfig = vi.hoisted(() =>
-  vi.fn<(cfg: OConfig, pluginId: string) => PluginEnableResult>((cfg, pluginId) => ({
+  vi.fn<(cfg: AurotroneConfig, pluginId: string) => PluginEnableResult>((cfg, pluginId) => ({
     config: cfg,
     enabled: true,
     pluginId,
@@ -91,7 +91,7 @@ vi.mock("../plugins/enable.js", () => ({
 }));
 
 const recordPluginInstall = vi.hoisted(() =>
-  vi.fn((cfg: OConfig, update: PluginInstallUpdate) => ({
+  vi.fn((cfg: AurotroneConfig, update: PluginInstallUpdate) => ({
     ...cfg,
     plugins: { ...cfg.plugins, installs: { ...cfg.plugins?.installs, [update.pluginId]: update } },
   })),
@@ -295,7 +295,7 @@ describe("ensureOnboardingPluginInstalled", () => {
       const consentRequired = !official;
       const shouldInstall = !consentRequired || accepted;
       await useArtifactConsent();
-      await withTestDir({ prefix: "o-onboarding-consent-" }, async (artifactDir) => {
+      await withTestDir({ prefix: "aurotrone-onboarding-consent-" }, async (artifactDir) => {
         const pluginId = official ? "diffs" : "demo-plugin";
         const packageName = official ? "@aurotrone/diffs" : "demo-plugin";
         const npmSpec = official ? "@aurotrone/diffs@1.0.0" : "@example/demo-plugin@1.0.0";
@@ -363,7 +363,7 @@ describe("ensureOnboardingPluginInstalled", () => {
             actualEnable.enableExplicitlySelectedPluginInConfig,
           );
         }
-        const cfg: OConfig = { plugins: { entries: { [pluginId]: { enabled: false } } } };
+        const cfg: AurotroneConfig = { plugins: { entries: { [pluginId]: { enabled: false } } } };
         const pending = runInstall(
           installEntry(
             source === "local"
@@ -435,7 +435,7 @@ describe("ensureOnboardingPluginInstalled", () => {
     "keeps hosted $entryPoint artifact review cancellable until commit ($action)",
     async ({ entryPoint, action }) => {
       await useArtifactConsent();
-      await withTestDir({ prefix: "o-hosted-install-consent-" }, async (root) => {
+      await withTestDir({ prefix: "aurotrone-hosted-install-consent-" }, async (root) => {
         const sourceDir = path.join(root, "source");
         const targetDir = path.join(root, "installed", "demo-plugin");
         await fs.mkdir(sourceDir);
@@ -586,7 +586,7 @@ describe("ensureOnboardingPluginInstalled", () => {
       const installer = kind === "npm-pack" ? installers.archive : installers.npm;
       installer.mockResolvedValue(
         installedPlugin({
-          targetDir: "/tmp/o/extensions/demo-plugin",
+          targetDir: "/tmp/aurotrone/extensions/demo-plugin",
           npmTarballName: "demo-plugin-1.2.3.tgz",
           npmResolution: {
             resolvedSpec: "file:demo-plugin-1.2.3.tgz",
@@ -619,7 +619,7 @@ describe("ensureOnboardingPluginInstalled", () => {
         pluginId: "demo-plugin",
         source: "npm",
         spec: kind === "npm-pack" ? "file:demo-plugin-1.2.3.tgz" : spec,
-        installPath: "/tmp/o/extensions/demo-plugin",
+        installPath: "/tmp/aurotrone/extensions/demo-plugin",
         version: "1.2.3",
         ...(kind === "npm-pack"
           ? {
@@ -693,9 +693,9 @@ describe("ensureOnboardingPluginInstalled", () => {
   it("passes npm specs and optional expected integrity to npm installs with progress", async () => {
     const cfg = installPolicyConfig();
     const npmResolution = {
-      name: "@wecom/wecom-o-plugin",
+      name: "@wecom/wecom-aurotrone-plugin",
       version: "1.2.3",
-      resolvedSpec: "@wecom/wecom-o-plugin@1.2.3",
+      resolvedSpec: "@wecom/wecom-aurotrone-plugin@1.2.3",
       integrity: "sha512-wecom",
       shasum: "deadbeef",
       resolvedAt: "2026-04-24T00:00:00.000Z",
@@ -712,7 +712,7 @@ describe("ensureOnboardingPluginInstalled", () => {
 
     const result = await runInstall(
       installEntry(
-        { npmSpec: "@wecom/wecom-o-plugin@1.2.3", expectedIntegrity: "sha512-wecom" },
+        { npmSpec: "@wecom/wecom-aurotrone-plugin@1.2.3", expectedIntegrity: "sha512-wecom" },
         { label: "WeCom", trustedSourceLinkedOfficialInstall: true },
       ),
       choose("npm", { progress: progress(update, stop) }),
@@ -720,7 +720,7 @@ describe("ensureOnboardingPluginInstalled", () => {
     );
 
     expect(npmCall()).toMatchObject({
-      spec: "@wecom/wecom-o-plugin@1.2.3",
+      spec: "@wecom/wecom-aurotrone-plugin@1.2.3",
       mode: "update",
       expectedPluginId: "demo-plugin",
       expectedIntegrity: "sha512-wecom",
@@ -735,7 +735,7 @@ describe("ensureOnboardingPluginInstalled", () => {
     expect(result.cfg.plugins?.installs?.["demo-plugin"]).toMatchObject({
       pluginId: "demo-plugin",
       source: "npm",
-      spec: "@wecom/wecom-o-plugin@1.2.3",
+      spec: "@wecom/wecom-aurotrone-plugin@1.2.3",
       installPath: "/tmp/demo-plugin",
       version: "1.2.3",
       ...installFields,
@@ -750,7 +750,7 @@ describe("ensureOnboardingPluginInstalled", () => {
       params.logger?.warn?.(warning);
       return installedPlugin({
         pluginId: "codex",
-        targetDir: "/tmp/o/extensions/codex",
+        targetDir: "/tmp/aurotrone/extensions/codex",
         version: "2026.5.10-beta.5",
       });
     });
@@ -938,7 +938,7 @@ describe("ensureOnboardingPluginInstalled", () => {
   it.each(["spoofed", "linked", "outside", "symlink"] as const)(
     "offers local paths only inside trusted %s workspaces",
     (kind) =>
-      withTestDir({ prefix: "o-onboarding-local-choice-" }, async (temp) => {
+      withTestDir({ prefix: "aurotrone-onboarding-local-choice-" }, async (temp) => {
         const workspaceDir = path.join(temp, "workspace");
         const cwdDir = path.join(temp, "cwd");
         const outside = kind === "outside" || kind === "symlink";
@@ -999,7 +999,7 @@ describe("ensureOnboardingPluginInstalled", () => {
   );
 
   it("does not add local plugin paths when enablement is blocked by policy", () =>
-    withTestDir({ prefix: "o-onboarding-install-blocked-enable-" }, async (temp) => {
+    withTestDir({ prefix: "aurotrone-onboarding-install-blocked-enable-" }, async (temp) => {
       const { workspaceDir } = await localWorkspace(temp);
       blockEnablement("demo");
       const note = vi.fn(async () => {});
@@ -1024,7 +1024,7 @@ describe("ensureOnboardingPluginInstalled", () => {
   it.each([undefined, "dev"] as const)(
     "keeps an unrelated checkout out of automatic official installs on %s",
     (channel) =>
-      withTestDir({ prefix: "o-official-local-choice-" }, async (temp) => {
+      withTestDir({ prefix: "aurotrone-official-local-choice-" }, async (temp) => {
         const { workspaceDir } = await localWorkspace(temp);
         installers.npm.mockResolvedValueOnce(installedPlugin({}));
         const result = await runInstall(
@@ -1046,7 +1046,7 @@ describe("ensureOnboardingPluginInstalled", () => {
   );
 
   it("prefers the selected development source for automatic official local installs", () =>
-    withTestDir({ prefix: "o-official-source-choice-" }, async (temp) => {
+    withTestDir({ prefix: "aurotrone-official-source-choice-" }, async (temp) => {
       const { workspaceDir } = await localWorkspace(temp);
       const sourceRoot = path.join(temp, "source");
       const sourcePlugin = path.join(sourceRoot, "plugins", "demo");
@@ -1072,7 +1072,7 @@ describe("ensureOnboardingPluginInstalled", () => {
     }));
 
   it("keeps an explicitly selected local path available for an official catalog entry", () =>
-    withTestDir({ prefix: "o-official-explicit-local-" }, async (temp) => {
+    withTestDir({ prefix: "aurotrone-official-explicit-local-" }, async (temp) => {
       const { workspaceDir, realPluginDir } = await localWorkspace(temp);
       const result = await runInstall(
         installEntry(
@@ -1087,7 +1087,7 @@ describe("ensureOnboardingPluginInstalled", () => {
     }));
 
   it("asks before using an unrelated local-only official entry", () =>
-    withTestDir({ prefix: "o-official-local-only-" }, async (temp) => {
+    withTestDir({ prefix: "aurotrone-official-local-only-" }, async (temp) => {
       const { workspaceDir } = await localWorkspace(temp);
       const select = vi.fn(async () => "skip" as const);
       const result = await runInstall(
@@ -1107,7 +1107,7 @@ describe("ensureOnboardingPluginInstalled", () => {
     ["beta selection", true, false, "@demo/plugin"],
     ["npm fallback", false, true, "@demo/plugin@1.2.3"],
   ] as const)("records portable local install metadata for %s", (_name, beta, fallback, npmSpec) =>
-    withTestDir({ prefix: "o-onboarding-local-record-" }, async (temp) => {
+    withTestDir({ prefix: "aurotrone-onboarding-local-record-" }, async (temp) => {
       const { workspaceDir, realPluginDir } = await localWorkspace(temp);
       if (fallback) {
         installers.npm.mockResolvedValueOnce({
@@ -1117,7 +1117,7 @@ describe("ensureOnboardingPluginInstalled", () => {
         });
       }
       const note = vi.fn(async () => {});
-      const cfg: OConfig = beta ? { update: { channel: "beta" } } : {};
+      const cfg: AurotroneConfig = beta ? { update: { channel: "beta" } } : {};
       const result = await runInstall(
         installEntry({
           localPath: "plugins/demo",
@@ -1156,7 +1156,7 @@ describe("ensureOnboardingPluginInstalled", () => {
   );
 
   it("hides the npm download option for bundled plugins so the menu matches non-npm channels", () =>
-    withTestDir({ prefix: "o-onboarding-install-bundled-prompt-" }, async (temp) => {
+    withTestDir({ prefix: "aurotrone-onboarding-install-bundled-prompt-" }, async (temp) => {
       const realBundledDir = await bundledDirectory(temp, "tlon");
       resolveBundledInstallPlanForCatalogEntry.mockReturnValue({
         bundledSource: { localPath: realBundledDir },
@@ -1181,7 +1181,7 @@ describe("ensureOnboardingPluginInstalled", () => {
     }));
 
   it("enables bundled plugins without adding their bundled directory as a local install", () =>
-    withTestDir({ prefix: "o-onboarding-install-bundled-record-" }, async (temp) => {
+    withTestDir({ prefix: "aurotrone-onboarding-install-bundled-record-" }, async (temp) => {
       const realBundledDir = await bundledDirectory(temp, "discord");
       resolveBundledInstallPlanForCatalogEntry.mockReturnValueOnce({
         bundledSource: { localPath: realBundledDir },

@@ -3,29 +3,29 @@ import {
   type ChannelApprovalCapabilityHandlerContext,
   type PendingApprovalView,
   type ResolvedApprovalView,
-} from "o/plugin-sdk/approval-handler-runtime";
-import { buildChannelApprovalNativeTargetKey } from "o/plugin-sdk/approval-native-runtime";
+} from "aurotrone/plugin-sdk/approval-handler-runtime";
+import { buildChannelApprovalNativeTargetKey } from "aurotrone/plugin-sdk/approval-native-runtime";
 import {
   buildExecApprovalPendingReplyPayload,
   buildPluginApprovalPendingReplyPayload,
   type ExecApprovalReplyDecision,
-} from "o/plugin-sdk/approval-reply-runtime";
+} from "aurotrone/plugin-sdk/approval-reply-runtime";
 import {
   buildApprovalPendingReplyPayload,
   buildPluginApprovalResolvedReplyPayload,
   formatChannelApprovalResolvedLabel,
   type ExecApprovalRequest,
   type PluginApprovalRequest,
-} from "o/plugin-sdk/approval-runtime";
+} from "aurotrone/plugin-sdk/approval-runtime";
 import {
   listMessageReceiptPlatformIds,
   resolveMessageReceiptPrimaryId,
-} from "o/plugin-sdk/channel-outbound";
-import { retryAsync } from "o/plugin-sdk/retry-runtime";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import { retryAsync } from "aurotrone/plugin-sdk/retry-runtime";
 import {
   normalizeStringifiedOptionalString,
   normalizeUniqueStringEntries,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   buildMatrixApprovalReactionHint,
   listMatrixApprovalReactionBindings,
@@ -48,7 +48,7 @@ import {
 import { resolveMatrixTargetIdentity } from "./matrix/target-ids.js";
 import type { CoreConfig } from "./types.js";
 
-const MATRIX_APPROVAL_METADATA_KEY = "com.o.approval" as const;
+const MATRIX_APPROVAL_METADATA_KEY = "com.aurotrone.approval" as const;
 
 type PendingMessage = {
   roomId: string;

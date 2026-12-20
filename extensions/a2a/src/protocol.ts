@@ -1,4 +1,4 @@
-import { truncateUtf8Prefix } from "o/plugin-sdk/text-utility-runtime";
+import { truncateUtf8Prefix } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { z } from "zod";
 
 const A2A_CONTEXT_PATTERN = /^[A-Za-z0-9._:-]{1,128}$/;

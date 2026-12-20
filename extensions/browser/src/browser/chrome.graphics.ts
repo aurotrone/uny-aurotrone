@@ -1,11 +1,11 @@
-import type { SsrFPolicy } from "o/plugin-sdk/security-runtime";
+import type { SsrFPolicy } from "aurotrone/plugin-sdk/security-runtime";
 import {
   asNullableRecord,
   asFiniteNumber,
   filterStringEntries,
   isRecord,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { redactCdpErrorText, withCdpSocket } from "./cdp.helpers.js";
 import { getChromeWebSocketEndpoint, type RunningChrome } from "./chrome.js";
 import type { BrowserGraphicsAcceleration, BrowserGraphicsDiagnostics } from "./client.types.js";

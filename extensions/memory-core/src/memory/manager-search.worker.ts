@@ -1,11 +1,11 @@
-import type { EngineConnection } from "o/plugin-sdk/database-engine-worker-runtime";
+import type { EngineConnection } from "aurotrone/plugin-sdk/database-engine-worker-runtime";
 import {
-  openOAgentDatabaseReadOnly,
-  retainOAgentDatabaseReadOnly,
+  openAurotroneAgentDatabaseReadOnly,
+  retainAurotroneAgentDatabaseReadOnly,
   loadSqliteVecExtension,
-  readOAgentDatabaseIdentity,
-  withOAgentDatabaseReadOnly,
-} from "o/plugin-sdk/memory-core-host-engine-knn";
+  readAurotroneAgentDatabaseIdentity,
+  withAurotroneAgentDatabaseReadOnly,
+} from "aurotrone/plugin-sdk/memory-core-host-engine-knn";
 import {
   isPostgresSqlConnection,
   getDatabaseEngineSelection,
@@ -14,7 +14,7 @@ import {
   readCuratedProjectMemoryCandidates,
   MEMORY_INDEX_FTS_TABLE,
   MEMORY_INDEX_STATE_TABLE,
-} from "o/plugin-sdk/memory-core-host-engine-storage";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 import {
   executeSqliteQuerySync,
   getNodeSqliteKysely,
@@ -22,8 +22,8 @@ import {
   getAdmittedSqliteSchemaFacts,
   tableExists,
   tableHasColumn,
-} from "o/plugin-sdk/sqlite-worker-runtime";
-import { serveWorkerTasks } from "o/plugin-sdk/worker-task-server";
+} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
+import { serveWorkerTasks } from "aurotrone/plugin-sdk/worker-task-server";
 import { readMemoryOriginsInWorker } from "../memory-entry-origin-reads.js";
 import type {
   MemoryOriginReadInput,
@@ -63,7 +63,7 @@ export type MemorySearchWorkerInput =
       | { kind: "keyword"; query: MemoryKeywordWorkerQuery; includeIndexState?: boolean }
       | { kind: "vector"; query: MemoryVectorWorkerQuery }
       | { kind: "indexed-quotations"; candidates: readonly QuotationCandidate[] }
-      | { kind: "index-state" }
+      | { kind: "index-state"; checkTriggers?: boolean }
       | { kind: "admission" }
       | { kind: "status"; query: MemoryStatusQuery }
       | { kind: "vector-load"; extensionPath?: string }
@@ -86,7 +86,10 @@ export type MemorySearchWorkerOutput =
   | MemoryOriginReadOutput
   | { kind: "prewarm" }
   | { kind: "presence"; present: boolean }
-  | { kind: "index-state"; state: ReturnType<typeof readMemoryRetrievalIndexState> }
+  | {
+      kind: "index-state";
+      state: ReturnType<typeof readMemoryRetrievalIndexState> & { hasTriggers?: boolean };
+    }
   | { kind: "admission"; admission: MemoryDatabaseAdmission }
   | { kind: "status"; snapshot: ReturnType<typeof collectMemoryStatusSnapshot> }
   | { kind: "vector-load"; result: Awaited<ReturnType<typeof loadSqliteVecExtension>> }
@@ -137,7 +140,7 @@ serveWorkerTasks(async (input): Promise<MemorySearchWorkerOutput> => {
   }
   if (request.kind === "presence") {
     if (getDatabaseEngineSelection()?.effectiveEngines.agent === "postgres") {
-      const result = withOAgentDatabaseReadOnly(
+      const result = withAurotroneAgentDatabaseReadOnly(
         ({ db }) => {
           if (!tableExists(db, MEMORY_INDEX_STATE_TABLE)) {
             return false;
@@ -162,7 +165,7 @@ serveWorkerTasks(async (input): Promise<MemorySearchWorkerOutput> => {
     return readMemoryOriginsInWorker(request);
   }
   if (request.kind === "recall-metadata") {
-    const result = withOAgentDatabaseReadOnly(
+    const result = withAurotroneAgentDatabaseReadOnly(
       ({ db }) => readMemoryRecallData(db, request),
       { agentId: request.agentId, path: request.databasePath },
     );
@@ -174,8 +177,8 @@ serveWorkerTasks(async (input): Promise<MemorySearchWorkerOutput> => {
   const target = { agentId: request.agentId, path: request.databasePath };
   const opened =
     request.kind === "vector-load"
-      ? openOAgentDatabaseReadOnly(target, { allowExtension: true })
-      : retainOAgentDatabaseReadOnly(target);
+      ? openAurotroneAgentDatabaseReadOnly(target, { allowExtension: true })
+      : retainAurotroneAgentDatabaseReadOnly(target);
   if (!opened.found) {
     if (opened.reason === "database-missing" && request.kind === "admission") {
       return { kind: "admission", admission: { hasIndex: false, ftsAvailable: false } };
@@ -220,10 +223,10 @@ serveWorkerTasks(async (input): Promise<MemorySearchWorkerOutput> => {
             ftsAvailable:
               hasIndex &&
               (postgres
-                ? tableHasColumn(db, "memory_index_chunks", "o_search")
+                ? tableHasColumn(db, "memory_index_chunks", "aurotrone_search")
                 : schema!.tables.has(MEMORY_INDEX_FTS_TABLE)),
             facts: hasIndex ? readMemoryDatabaseFacts(db) : undefined,
-            identity: readOAgentDatabaseIdentity(opened.database),
+            identity: readAurotroneAgentDatabaseIdentity(opened.database),
           },
         };
       }
@@ -270,7 +273,23 @@ serveWorkerTasks(async (input): Promise<MemorySearchWorkerOutput> => {
       };
     }
     if (request.kind === "index-state") {
-      return { kind: "index-state", state: readMemoryRetrievalIndexState(db) };
+      const state = readMemoryRetrievalIndexState(db);
+      if (request.checkTriggers && state.hasIndexedChunks) {
+        const metadata = getNodeSqliteKysely<{
+          memory_index_chunk_recall_metadata: { triggers: string | null };
+        }>(db);
+        const hasTriggers =
+          executeSqliteQuerySync(
+            db,
+            metadata
+              .selectFrom("memory_index_chunk_recall_metadata")
+              .select("triggers")
+              .where("triggers", "is not", null)
+              .limit(1),
+          ).rows.length > 0;
+        return { kind: "index-state", state: { ...state, hasTriggers } };
+      }
+      return { kind: "index-state", state };
     }
     if (request.kind === "curated") {
       const provenanceRepairPending =

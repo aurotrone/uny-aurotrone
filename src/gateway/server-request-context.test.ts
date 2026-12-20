@@ -26,7 +26,7 @@ import * as deletionJournal from "../state/agent-deletion-journal.read.js";
 import * as userProfileCatalog from "../state/user-profile-list.js";
 import { linkEmail } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { captureGatewayDeviceRevocation } from "./device-revocation.js";
 import { prepareGatewayRecipientProfile } from "./expected-profile.js";
 import { createGatewayBroadcaster } from "./server-broadcast.js";
@@ -53,7 +53,7 @@ vi.mock("./server/health-state.js", () => ({
 
 describe("createGatewayRequestContext", () => {
   it("keeps startup observation bound to copied contexts after transport context loss", async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       vi.useFakeTimers();
       const pathname = state.statePath("pending-agent.sqlite");
       writeFileSync(pathname, "synthetic identity; native preparation is separate proof");
@@ -165,7 +165,7 @@ describe("createGatewayRequestContext", () => {
   });
 
   it("prepares every recipient before the real merge's first notification and contains resolution failure", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       const source = ensureProfileForEmail("event-source@example.test");
       const target = ensureProfileForEmail("event-target@example.test");

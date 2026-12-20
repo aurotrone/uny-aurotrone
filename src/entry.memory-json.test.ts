@@ -5,14 +5,14 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
 import { Command } from "commander";
-import { loadSqliteVecExtension } from "o/plugin-sdk/memory-core-host-engine-storage";
-import { resetPluginStateStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
-import { clearRuntimeConfigSnapshot } from "o/plugin-sdk/runtime-config-snapshot";
+import { loadSqliteVecExtension } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { clearRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  closeOStateDatabaseAsync,
-} from "o/plugin-sdk/sqlite-runtime-testing";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  closeAurotroneStateDatabaseAsync,
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { describe, expect, it, type TestContext, vi } from "vitest";
 import {
   embeddingEndpoint,
@@ -26,9 +26,9 @@ import {
   respondJson,
 } from "../test/helpers/gateway-integration-fixtures.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../test/helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../test/helpers/aurotrone-test-instance.js";
 import { runQaGatewayTestFixture } from "../test/helpers/qa-gateway-test-lifetime.js";
 import { createTempDirTracker } from "../test/helpers/temp-dir.js";
 import { withConsoleLogsRoutedToStderrForJson } from "./cli/json-output-mode.js";
@@ -37,7 +37,7 @@ import {
   createBuiltRuntime,
   ISOLATED_RUNTIME_NODE_ARGS,
 } from "./commands/doctor-config-preflight.process.test-support.js";
-import type { OConfig } from "./config/types.js";
+import type { AurotroneConfig } from "./config/types.js";
 import { runMainOrRootHelp } from "./entry.js";
 import { openNodeSqliteDatabase } from "./infra/node-sqlite.js";
 import { resetLogger, setLoggerOverride } from "./logging/logger.js";
@@ -54,7 +54,7 @@ type MemoryRootFixture = {
   invoke: (args: string[]) => Promise<void>;
 };
 
-function memoryConfig(workspace: string, baseUrl?: string): OConfig {
+function memoryConfig(workspace: string, baseUrl?: string): AurotroneConfig {
   return {
     cron: baseUrl ? { enabled: false } : undefined,
     agents: {
@@ -96,7 +96,7 @@ function expectJsonFailure({ stdout, stderr }: MemoryRootFixture, message: strin
 
 async function withMemoryRoot(run: (fixture: MemoryRootFixture) => Promise<void>) {
   const tempDirs = createTempDirTracker();
-  const root = tempDirs.make("o-entry-memory-json-");
+  const root = tempDirs.make("aurotrone-entry-memory-json-");
   const workspaceDir = path.join(root, "workspace");
   const previousExitCode = process.exitCode;
   const output = { stdout: "", stderr: "" };
@@ -164,9 +164,9 @@ async function withMemoryRoot(run: (fixture: MemoryRootFixture) => Promise<void>
       try {
         expect((await retirePluginCache(cache)).failures).toEqual([]);
       } finally {
-        await closeOAgentDatabasesAsync();
-        closeOAgentDatabasesForTest();
-        await closeOStateDatabaseAsync();
+        await closeAurotroneAgentDatabasesAsync();
+        closeAurotroneAgentDatabasesForTest();
+        await closeAurotroneStateDatabaseAsync();
         resetPluginStateStoreForTests();
       }
     } finally {
@@ -222,7 +222,7 @@ it(
       documents.map(([, text, angle]) => [text, vector(angle)]),
     );
     const providerErrors: unknown[] = [];
-    let instance: OTestInstance | undefined;
+    let instance: AurotroneTestInstance | undefined;
     const provider = createServer((request, response) => {
       void (async () => {
         const body: { input: string[] } = JSON.parse(await readRequestText(request));
@@ -244,15 +244,15 @@ it(
     return runQaGatewayTestFixture(
       context,
       async ({ signal, verifyCleanup, createTempDir }) => {
-        const workspace = createTempDir("o-memory-query-plan-");
+        const workspace = createTempDir("aurotrone-memory-query-plan-");
         await fs.mkdir(path.join(workspace, "memory"));
         for (const [name, text] of documents) {
           await fs.writeFile(path.join(workspace, "memory", `${name}.md`), `${text}\n`);
         }
         const providerUrl = await listenLoopback(provider);
-        instance = await createOTestInstance({
+        instance = await createAurotroneTestInstance({
           name: "memory-query-plan",
-          entrypoint: [path.resolve("o.mjs")],
+          entrypoint: [path.resolve("aurotrone.mjs")],
           signal,
           verifyCleanup,
           config: memoryConfig(workspace, `${providerUrl}/v1`),
@@ -267,7 +267,7 @@ it(
         });
         const indexed = await instance.cli(["memory", "index", "--agent", "main", "--force"]);
         expect(indexed.code, indexed.stderr).toBe(0);
-        const databasePath = path.join(instance.state.agentDir("main"), "o-agent.sqlite");
+        const databasePath = path.join(instance.state.agentDir("main"), "aurotrone-agent.sqlite");
         const db = openNodeSqliteDatabase(databasePath, { allowExtension: true });
         try {
           const loaded = await loadSqliteVecExtension({ db });
@@ -382,7 +382,7 @@ async function prepareReleasedIndex(
   const fixture = new URL("../test/fixtures/llama-cpp-upgrade/", import.meta.url);
   const dirs = createTempDirTracker();
   onTestFinished(() => dirs.cleanup());
-  const runtime = createBuiltRuntime(dirs.make("o-llama-upgrade-"), undefined, {
+  const runtime = createBuiltRuntime(dirs.make("aurotrone-llama-upgrade-"), undefined, {
     copyDirectories: true,
   });
   const node = resolveTestNodeExecPath();
@@ -392,7 +392,7 @@ async function prepareReleasedIndex(
     process.platform === "win32" ? "junction" : "dir",
   );
   const modelBytes = "GGUFsynthetic";
-  const instance = await createOTestInstance({
+  const instance = await createAurotroneTestInstance({
     name: "doctor-llama-cpp-upgrade",
     cwd: runtime,
     entrypoint: [...ISOLATED_RUNTIME_NODE_ARGS, path.join(runtime, "dist", "entry.js")],
@@ -428,7 +428,7 @@ async function prepareReleasedIndex(
   const cacheDir = path.join(stateDir, "models", "llama.cpp");
   const modelPath = path.join(cacheDir, "hf_ggml-org_embeddinggemma-300m-qat-Q8_0.gguf");
   const wireLog = state.path("wire.jsonl");
-  const dbPath = path.join(state.agentDir("main"), "o-agent.sqlite");
+  const dbPath = path.join(state.agentDir("main"), "aurotrone-agent.sqlite");
   const notePath = path.join(state.workspaceDir, note);
   for (const dir of [path.dirname(old), cacheDir, path.dirname(notePath), path.dirname(dbPath)]) {
     await fs.mkdir(dir, { recursive: true });
@@ -527,7 +527,7 @@ async function prepareReleasedIndex(
         },
       },
     },
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
   const cli = async (...argv: string[]) => {
     const result = await instance.cli(argv, { execPath: node, timeoutMs: 90_000 });
     expect(
@@ -566,7 +566,7 @@ it(
     const eg2 = "hf:ggml-org/embeddinggemma-2-GGUF/embeddinggemma-2-Q8_0.gguf";
     const query = "savannasignal";
     const saved = await fs.readFile(instance.configPath, "utf8");
-    const repaired: OConfig = JSON.parse(saved);
+    const repaired: AurotroneConfig = JSON.parse(saved);
     expect(repaired).toMatchObject({
       memory: { search: { local: { modelPath: legacy } } },
       agents: { entries: { main: { memory: { search: { local: { modelPath } } } } } },
@@ -706,7 +706,7 @@ it(
               : {}),
           },
         },
-      } satisfies OConfig);
+      } satisfies AurotroneConfig);
       const run = async (operation: "search" | "status", term: string) => {
         const phase = `${variant} ${operation} ${term}`;
         const probe = operation === "status";

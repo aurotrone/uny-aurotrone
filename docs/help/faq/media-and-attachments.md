@@ -9,7 +9,7 @@ read_when:
 
 <AccordionGroup>
   <Accordion title="My skill generated an image/PDF, but nothing was sent">
-    Outbound attachments from the agent must use structured media fields such as `media`, `mediaUrl`, `path`, or `filePath`. See [Aurotrone assistant setup](/start/o) and [Agent send](/tools/agent-send).
+    Outbound attachments from the agent must use structured media fields such as `media`, `mediaUrl`, `path`, or `filePath`. See [Aurotrone assistant setup](/start/aurotrone) and [Agent send](/tools/agent-send).
 
     ```bash
     aurotrone message send --target +15555550123 --message "Here you go" --media /path/to/file.png

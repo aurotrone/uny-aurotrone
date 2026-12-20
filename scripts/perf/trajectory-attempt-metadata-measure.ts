@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { publishRuntimeToolInputSchema } from "@aurotrone/ai/internal/tool-schema";
 import { captureRuntimeConfigWithSource } from "../../src/config/runtime-config-capture-state.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import { createEmptyPluginRegistry } from "../../src/plugins/registry-empty.js";
 import { setActivePluginRegistry } from "../../src/plugins/runtime.js";
 import { createPluginRecord } from "../../src/plugins/status.test-helpers.js";
@@ -77,8 +77,8 @@ const env = {
 };
 process.argv = ["node", "/synthetic/home/trajectory-benchmark.js"];
 
-function config(revision: number): OConfig {
-  const source: OConfig = {
+function config(revision: number): AurotroneConfig {
+  const source: AurotroneConfig = {
     agents: {
       entries: Object.fromEntries(
         Array.from({ length: 40 }, (_, index) => [

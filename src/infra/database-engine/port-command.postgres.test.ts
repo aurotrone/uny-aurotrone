@@ -2,17 +2,17 @@ import { getEnvironmentData } from "node:worker_threads";
 import { Client } from "pg";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { runDatabasePortTask } from "./port-command.worker.js";
 import { readPostgresPortCapabilities } from "./postgres-port-capabilities.js";
 import { workboardPortProvider } from "./workboard-port.js";
 
-const configured = getEnvironmentData("o.test.workboard.connection");
+const configured = getEnvironmentData("aurotrone.test.workboard.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => vi.unstubAllEnvs());
-function preflight(postgres: NonNullable<OConfig["database"]>["postgres"]) {
-  const config: OConfig = { database: { engine: "postgres", postgres } };
+function preflight(postgres: NonNullable<AurotroneConfig["database"]>["postgres"]) {
+  const config: AurotroneConfig = { database: { engine: "postgres", postgres } };
   return runDatabasePortTask(
     { operation: "preflight", probe: false, config },
     { assertCurrent() {} },

@@ -1,9 +1,9 @@
-import "o/plugin-sdk/compiled-subprocess-testing";
+import "aurotrone/plugin-sdk/compiled-subprocess-testing";
 import fs from "node:fs/promises";
 import { buffer as consumeBuffer } from "node:stream/consumers";
-import { describeImageFile } from "o/plugin-sdk/media-understanding-runtime";
-import type { OConfig } from "o/plugin-sdk/provider-auth";
-import { withServer, withTempHome } from "o/plugin-sdk/test-env";
+import { describeImageFile } from "aurotrone/plugin-sdk/media-understanding-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/provider-auth";
+import { withServer, withTempHome } from "aurotrone/plugin-sdk/test-env";
 import { expect, it } from "vitest";
 
 function imageModel(id: string, input: Array<"text" | "image">) {
@@ -54,7 +54,7 @@ it.each(["explicit image", "automatic image", "capability-less image"] as const)
             );
           },
           async (baseUrl) => {
-            const cfg: OConfig = {
+            const cfg: AurotroneConfig = {
               plugins: { allow: ["aurorouter"], entries: { aurorouter: { enabled: true } } },
               models: {
                 providers: {

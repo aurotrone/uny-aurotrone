@@ -20,14 +20,14 @@ export const {
 } = nativePluginBindings.authStore;
 
 /**
- * @deprecated Await loadAuthProfileStoreForRuntimeAsync from o/plugin-sdk/agent-runtime
+ * @deprecated Await loadAuthProfileStoreForRuntimeAsync from aurotrone/plugin-sdk/agent-runtime
  * with readOnly: true and allowKeychainPrompt: false. Supported through 2026-12-31. Removal in the first January 2027 stable release.
  */
 export const loadAuthProfileStoreForSecretsRuntime =
   nativePluginBindings.authStore.loadAuthProfileStoreForSecretsRuntime;
 
 /**
- * @deprecated Use updateAuthProfileStoreWithLock from o/plugin-sdk/provider-auth.
+ * @deprecated Use updateAuthProfileStoreWithLock from aurotrone/plugin-sdk/provider-auth.
  * Supported through 2026-12-31. Removal in the first January 2027 stable release.
  */
 export const saveAuthProfileStore = nativePluginBindings.authStore.saveAuthProfileStore;

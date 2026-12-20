@@ -1,21 +1,21 @@
 import {
   createAccountActionGate,
   createAccountListHelpers,
-} from "o/plugin-sdk/account-helpers";
-import { normalizeAccountId } from "o/plugin-sdk/account-id";
+} from "aurotrone/plugin-sdk/account-helpers";
+import { normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
 import {
   mapAllowFromEntries,
   normalizeChannelDmPolicy,
   type ChannelDmPolicy,
-} from "o/plugin-sdk/channel-config-helpers";
-import { resolveConfiguredFromCredentialStatuses } from "o/plugin-sdk/channel-status";
+} from "aurotrone/plugin-sdk/channel-config-helpers";
+import { resolveConfiguredFromCredentialStatuses } from "aurotrone/plugin-sdk/channel-status";
 import type {
   DiscordAccountConfig,
   DiscordActionConfig,
-  OConfig,
-} from "o/plugin-sdk/config-contracts";
-import { resolveAccountEntry } from "o/plugin-sdk/routing";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+  AurotroneConfig,
+} from "aurotrone/plugin-sdk/config-contracts";
+import { resolveAccountEntry } from "aurotrone/plugin-sdk/routing";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   inspectDiscordAccountTokenState,
   resolveDiscordAccountAvailability,
@@ -46,13 +46,13 @@ export const {
 });
 
 export function resolveDiscordAccountConfig(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   accountId: string,
 ): DiscordAccountConfig | undefined {
   return resolveAccountEntry(cfg.channels?.discord?.accounts, accountId);
 }
 
-type DiscordAccountParams = { cfg: OConfig; accountId?: string | null };
+type DiscordAccountParams = { cfg: AurotroneConfig; accountId?: string | null };
 
 export function inspectDiscordAccountConfig(
   params: DiscordAccountParams,
@@ -137,7 +137,7 @@ export function resolveDiscordAccount(params: DiscordAccountParams): ResolvedDis
 }
 
 export function resolveDiscordMaxLinesPerMessage(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   discordConfig?: DiscordAccountConfig | null;
   accountId?: string | null;
 }): number | undefined {
@@ -150,7 +150,7 @@ export function resolveDiscordMaxLinesPerMessage(params: {
   }).config.maxLinesPerMessage;
 }
 
-function inspectDiscordRuntimeAvailability(account: ResolvedDiscordAccount, cfg: OConfig) {
+function inspectDiscordRuntimeAvailability(account: ResolvedDiscordAccount, cfg: AurotroneConfig) {
   return resolveDiscordAccountAvailability({
     account,
     resolveAccounts: () =>
@@ -160,25 +160,25 @@ function inspectDiscordRuntimeAvailability(account: ResolvedDiscordAccount, cfg:
 
 export function isDiscordAccountEnabledForRuntime(
   account: ResolvedDiscordAccount,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): boolean {
   return inspectDiscordRuntimeAvailability(account, cfg).enabled;
 }
 
 export function resolveDiscordAccountDisabledReason(
   account: ResolvedDiscordAccount,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): string {
   return inspectDiscordRuntimeAvailability(account, cfg).stateReason ?? "disabled";
 }
 
-export function listEnabledDiscordAccounts(cfg: OConfig): ResolvedDiscordAccount[] {
+export function listEnabledDiscordAccounts(cfg: AurotroneConfig): ResolvedDiscordAccount[] {
   return listDiscordAccountIds(cfg)
     .map((accountId) => resolveDiscordAccount({ cfg, accountId }))
     .filter((account) => isDiscordAccountEnabledForRuntime(account, cfg));
 }
 
-export function listDiscordStartupAccountIds(cfg: OConfig): string[] {
+export function listDiscordStartupAccountIds(cfg: AurotroneConfig): string[] {
   const startupAccountIds = listEnabledDiscordAccounts(cfg)
     .filter(
       (candidate) =>

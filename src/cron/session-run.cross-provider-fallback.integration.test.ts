@@ -15,11 +15,11 @@ import { persistAuthProfileBatch } from "../agents/auth-profiles/upsert-with-loc
 import { resetPreparedModelRuntimeSnapshotsForTest } from "../agents/prepared-model-runtime.test-support.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import "../llm/ai-transport-host.js";
 import { resetPluginRuntimeStateForTest } from "../plugins/runtime.js";
 import { resetSessionControllerStateForTest } from "../sessions/session-lifecycle-admission.test-support.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   apiKeyProfile,
   completedSse,
@@ -71,7 +71,7 @@ async function runSessionFallback(
   },
   check: (run: FallbackRun) => void | Promise<void>,
 ) {
-  await withOTestState(
+  await withAurotroneTestState(
     {
       label: "cron-session-cross-provider",
       env: {
@@ -112,7 +112,7 @@ async function runSessionFallback(
         res.end(completedSse("gpt-4.1", "served by backup provider"));
       });
       try {
-        const cfg: OConfig = {
+        const cfg: AurotroneConfig = {
           plugins: { allow: ["openai"], slots: { memory: "none" } },
           skills: { load: { watch: false } },
           tools: { deny: ["*"] },

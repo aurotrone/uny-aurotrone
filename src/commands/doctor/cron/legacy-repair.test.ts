@@ -3,7 +3,7 @@ import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import { replaceSessionEntrySync } from "../../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { resolveCronDeliveryPreview } from "../../../cron/delivery-preview.js";
 import * as cronStore from "../../../cron/store.js";
 import {
@@ -18,14 +18,14 @@ import type { CronJob, CronStoredJob } from "../../../cron/types.js";
 import { buildUpdateRehearsalPathEnv } from "../../../infra/update-rehearsal-paths.js";
 import { withInstalledOfficialProviderCustody } from "../../../plugins/provider-policy-custody.test-support.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../../../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../../../test-utils/env.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../../test-utils/aurotrone-test-state.js";
 import { externalDoctorEnv } from "../../doctor-update.test-support.js";
 import { collectLegacyCronStoreHealthFindings, maybeRepairLegacyCronStore } from "./index.js";
 import {
@@ -41,8 +41,8 @@ vi.mock("../../../../packages/terminal-core/src/note.js", () => ({
   note: noteMock,
 }));
 
-const withState = (run: (state: OTestState) => Promise<void>) => () =>
-  withOTestState({ label: "cron-repair" }, run);
+const withState = (run: (state: AurotroneTestState) => Promise<void>) => () =>
+  withAurotroneTestState({ label: "cron-repair" }, run);
 afterEach(() => {
   vi.unstubAllEnvs();
   noteMock.mockClear();
@@ -65,7 +65,7 @@ function job(id: string, overrides: Partial<CronJob> = {}): CronJob {
 }
 
 async function loadRepairStateForStore(storePath: string) {
-  const cfg = { cron: { store: storePath } } as OConfig;
+  const cfg = { cron: { store: storePath } } as AurotroneConfig;
   const state = expectDefined(
     await loadLegacyCronRepairState({ cfg, storePath }),
     `repair state for ${storePath}`,
@@ -78,7 +78,7 @@ const readJobs = async (storePath: string) => (await loadCronStore(storePath)).j
 const expectMissing = (file: string) =>
   expect(fs.stat(file)).rejects.toMatchObject({ code: "ENOENT" });
 const repair = (storePath: string) =>
-  repairLegacyCronStoreWithoutPrompt({ cfg: { cron: { store: storePath } } as OConfig });
+  repairLegacyCronStoreWithoutPrompt({ cfg: { cron: { store: storePath } } as AurotroneConfig });
 
 const updateDoctorEnv = {
   ...externalDoctorEnv(),
@@ -125,7 +125,7 @@ it(
     expect(await readJobs(storePath)).toEqual([canonical]);
     expect(
       (await fs.readdir(fixture.statePath("state"))).filter((name) =>
-        name.startsWith("o.sqlite.pre-startup-migration-"),
+        name.startsWith("aurotrone.sqlite.pre-startup-migration-"),
       ),
     ).toEqual([]);
   }),
@@ -136,7 +136,7 @@ it(
   withState(async (state) => {
     const storePath = state.statePath("custom-cron", "jobs.json");
     const quarantinePath = state.statePath("custom-cron", "jobs-quarantine.json");
-    const cfg = { cron: { store: storePath } } as OConfig;
+    const cfg = { cron: { store: storePath } } as AurotroneConfig;
     const entry = {
       sourceIndex: 0,
       reason: "invalid-schedule",
@@ -158,7 +158,7 @@ it(
           expect(repaired.warnings).toEqual([expect.stringContaining("Update rehearsal retained")]);
           expect(await loadCronQuarantinedJobs(storePath)).toEqual([entry]);
         } finally {
-          await closeOStateDatabaseAsync();
+          await closeAurotroneStateDatabaseAsync();
         }
       },
     );
@@ -173,7 +173,7 @@ it(
 
 it("retains an uncopied quarantine reached through a rehearsal symlink", async () => {
   const relative = "jobs-quarantine.json";
-  await withOTestState({ label: "cron-rehearsal-companion" }, async (state) => {
+  await withAurotroneTestState({ label: "cron-rehearsal-companion" }, async (state) => {
     const rehearsalRoot = state.path("rehearsal");
     const source = state.path("operator", relative);
     const linked = path.join(rehearsalRoot, "cron", relative);
@@ -245,7 +245,7 @@ it(
     const storePath = fixture.statePath("cron", "jobs.json");
     await saveJobs(storePath, { ...job("job-a"), notify: true } as CronJob);
     const { cfg, state } = await loadRepairStateForStore(storePath);
-    openOStateDatabase()
+    openAurotroneStateDatabase()
       .db.prepare(
         `INSERT INTO cron_jobs (store_key, job_id, name, enabled, payload_kind, job_json, state_json, sort_order, updated_at)
        VALUES (?, ?, ?, 1, 'agentTurn', ?, '{}', 1, 1)`,
@@ -282,7 +282,7 @@ it(
     const source = JSON.stringify({ version: 1, jobs: entries });
     await fs.mkdir(path.dirname(quarantinePath), { recursive: true });
     await fs.writeFile(quarantinePath, source);
-    const database = openOStateDatabase().db;
+    const database = openAurotroneStateDatabase().db;
     database.exec(`
     CREATE TRIGGER reject_cron_quarantine BEFORE INSERT ON diagnostic_events
     WHEN json_extract(NEW.payload_json, '$.job.id') = 'blocked-row'
@@ -359,7 +359,7 @@ it(
         to: "synthetic-target",
       }),
     );
-    const db = openOStateDatabase().db;
+    const db = openAurotroneStateDatabase().db;
     db.prepare(
       "UPDATE cron_jobs SET job_json = json_set(job_json, '$.delivery.mode', json(?), '$.isolation', json(?)) WHERE store_key = ? AND job_id = 'sqlite-job'",
     ).run(JSON.stringify(42), JSON.stringify({ legacy: "retain me" }), cronStoreKey(storePath));
@@ -376,7 +376,7 @@ it(
     const before = readRows();
     const cfg = {
       cron: { store: storePath, webhook: "https://example.invalid/cron-finished" },
-    } as OConfig;
+    } as AurotroneConfig;
     expect(await collectLegacyCronStoreHealthFindings({ cfg })).toContainEqual(
       expect.objectContaining({
         requirement: "cron-delivery-mode-valid",
@@ -412,7 +412,7 @@ it(
       jobs: [{ reason: "invalid-schedule", job: { id: "quarantined" } }],
     });
     await maybeRepairLegacyCronStore({
-      cfg: { cron: { store: storePath } } as OConfig,
+      cfg: { cron: { store: storePath } } as AurotroneConfig,
       options: {},
       prompter: {
         confirm: async () => {
@@ -585,7 +585,7 @@ it.each(["load", "commit"])(
       const originals = await Promise.all(
         [storePath, runtimePath].map(async (file) => [file, await fs.readFile(file)] as const),
       );
-      const db = openOStateDatabase().db;
+      const db = openAurotroneStateDatabase().db;
       const rejection =
         "CREATE TRIGGER reject_legacy_cron BEFORE INSERT ON cron_jobs BEGIN SELECT RAISE(ABORT, 'synthetic cron import failure'); END";
       const save = cronStore.saveCronJobsStore;
@@ -647,7 +647,7 @@ it(
     const cfg = {
       cron: { store: storePath },
       agents: { defaults: { modelPolicy: { allow: ["arcee/trinity-large-thinking"] } } },
-    } as OConfig;
+    } as AurotroneConfig;
 
     const result = await withInstalledOfficialProviderCustody(
       fixture.statePath("policy-owner"),

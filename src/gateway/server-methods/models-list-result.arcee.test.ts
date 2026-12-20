@@ -7,8 +7,8 @@ import {
 import { resolveModelProviderAuthConfig } from "../../agents/model-auth-provider-route.js";
 import type { ModelCatalogEntry } from "../../agents/model-catalog.types.js";
 import type { ModelDefinitionConfig } from "../../config/types.models.js";
-import type { OConfig } from "../../config/types.o.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { listModels } from "./models-list-result.openai-routes.test-support.js";
 
 const route = { api: "openai-completions" as const, baseUrl: "https://openrouter.ai/api/v1" };
@@ -26,9 +26,9 @@ async function listArcee(
   aliasId?: string,
   catalog: ModelCatalogEntry[] = [{ ...row, provider: "arcee" }],
 ) {
-  const state = await createOTestState({ layout: "state-only", prefix: "arcee-catalog-" });
+  const state = await createAurotroneTestState({ layout: "state-only", prefix: "arcee-catalog-" });
   onTestFinished(() => state.cleanup());
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     plugins: { allow: ["arcee"] },
     agents: {
       defaults: {

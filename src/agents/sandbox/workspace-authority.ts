@@ -1,5 +1,5 @@
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { normalizeExecTarget } from "../../infra/exec-approvals.js";
 import { resolveEffectiveSessionToolsVisibility } from "../../plugin-sdk/session-visibility.js";
 import { resolveAgentConfig } from "../agent-scope.js";
@@ -74,7 +74,7 @@ type SandboxWorkspaceAuthority = {
 };
 
 export function resolveSandboxWorkspaceAuthority(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   agentId?: string;
   sessionKey: string;
   sessionEntry?: Pick<

@@ -1,9 +1,9 @@
 import type {
   ExecApprovalRequest,
   PluginApprovalRequest,
-} from "o/plugin-sdk/approval-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { MessagePresentationAction } from "o/plugin-sdk/interactive-runtime";
+} from "aurotrone/plugin-sdk/approval-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MessagePresentationAction } from "aurotrone/plugin-sdk/interactive-runtime";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { whatsappApprovalCapability } from "./approval-native.js";
 import { cacheInboundMessageMeta } from "./quoted-message.js";
@@ -12,7 +12,7 @@ const reactionStores = await vi.hoisted(async () =>
   (await import("./approval-reactions.test-support.js")).createWhatsAppReactionStores(),
 );
 // mock-isolation: Preserve real exports while collecting only this suite's reaction stores.
-vi.mock("o/plugin-sdk/approval-reaction-runtime", reactionStores.mockRuntime);
+vi.mock("aurotrone/plugin-sdk/approval-reaction-runtime", reactionStores.mockRuntime);
 
 const hoisted = vi.hoisted(() => ({
   sendMessageWhatsApp: vi.fn(async () => ({ messageId: "wa-1", toJid: "jid" })),
@@ -48,7 +48,7 @@ function createExecTargetApprovalPayload(id: string) {
         targets: [{ channel: "whatsapp", to: "configured-target" }],
       },
     },
-  } as OConfig;
+  } as AurotroneConfig;
   const payload = whatsappApprovalCapability.render?.exec?.buildPendingPayload?.({
     cfg,
     request: {
@@ -69,7 +69,7 @@ function createExecTargetApprovalPayload(id: string) {
 type Delivery = Parameters<NonNullable<typeof whatsappChannelOutbound.afterDeliverPayload>>[0];
 function render(
   payload: Delivery["payload"],
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   presentation = payload.presentation,
 ) {
   if (!whatsappChannelOutbound.renderPresentation || !presentation) {
@@ -83,7 +83,7 @@ function render(
 }
 function deliver(
   payload: Delivery["payload"],
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   messageId: string,
   results: Delivery["results"] = [
     { channel: "whatsapp", messageId, toJid: "15551230000@s.whatsapp.net" },
@@ -162,7 +162,7 @@ describe("whatsappChannelOutbound", () => {
             targets: [{ channel: "whatsapp", to: "configured-target" }],
           },
         },
-      } as OConfig;
+      } as AurotroneConfig;
       const target = {
         channel: "whatsapp",
         to: "configured-target",

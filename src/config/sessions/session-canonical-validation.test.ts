@@ -1,13 +1,13 @@
 import { constants } from "node:sqlite";
 import { expect, it } from "vitest";
 import {
-  closeOAgentDatabaseByPath,
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase as open,
-  runOAgentWriteTransaction as write,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabaseByPath,
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase as open,
+  runAurotroneAgentWriteTransaction as write,
+} from "../../state/aurotrone-agent-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   loadSessionEntry as load,
   loadSessionEntryReadOnly as read,
@@ -30,7 +30,7 @@ function withSession(
   sessionId = "selected",
   entry: Partial<Parameters<typeof replace>[1]> = {},
 ) {
-  return withOTestState({ scenario: "minimal" }, async ({ env }) => {
+  return withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
     const scope = { agentId: "main", env, sessionKey: `agent:main:${sessionId}` };
     replace(scope, { sessionId, updatedAt: 1, ...entry });
     run(scope);
@@ -53,7 +53,7 @@ it("rejects unvalidated offline repair lineage after closing the writer", async 
       database.db
         .prepare("UPDATE session_nodes SET parent_session_key = ? WHERE session_key = ?")
         .run("agent:main:other", scope.sessionKey);
-      closeOAgentDatabaseByPath(database.path);
+      closeAurotroneAgentDatabaseByPath(database.path);
       expect(() => read(scope)).toThrow("aurotrone doctor --fix");
     },
     "selected",
@@ -93,7 +93,7 @@ it("keeps changed rows pending across prepared certification and restores marker
 });
 
 it("processes an oversized first row alone and preserves the exact validated snapshot", async () => {
-  await withOTestState({ scenario: "minimal" }, async ({ env }) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
     const scope = { agentId: "main", env, sessionKey: "agent:main:a" };
     for (const id of ["a", "b"]) {
       replace(
@@ -128,7 +128,7 @@ it("does not retain native admission from a rolled-back repair of an unrelated r
     seeded.db.exec(
       "UPDATE session_nodes SET entry_json = '{' WHERE session_key = 'agent:main:damaged'; UPDATE session_nodes SET entry_valid = 1 WHERE session_key = 'agent:main:damaged'",
     );
-    closeOAgentDatabasesForTest();
+    closeAurotroneAgentDatabasesForTest();
     open(scope);
     expect(() =>
       write((database) => {

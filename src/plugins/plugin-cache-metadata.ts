@@ -2,7 +2,7 @@ import type { BundledStaticCatalogState } from "../agents/embedded-agent-runner/
 import type { BundledChannelCatalogEntry } from "../channels/bundled-channel-catalog.types.js";
 import type { ManifestChannelPlugin } from "../channels/plugins/manifest-channel-plugin.types.js";
 import type { PluginAutoEnableConfigCache } from "../config/plugin-auto-enable.types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { EnabledBundleMcpConfigResult } from "./bundle-mcp.types.js";
 import type { PluginCandidate, PluginDiscoveryResult } from "./discovery.types.js";
 import type {
@@ -32,7 +32,7 @@ type CurrentPluginMetadataCacheState = {
   envFingerprint: string | undefined;
   defaultDiscoveryCompatible: boolean;
   compatibleConfigFingerprints: readonly string[] | undefined;
-  configIdentities: WeakSet<OConfig>;
+  configIdentities: WeakSet<AurotroneConfig>;
 };
 
 export type PluginCacheMetadata = {
@@ -63,7 +63,7 @@ export type PluginCacheMetadata = {
     current: CurrentPluginMetadataCacheState;
     snapshots: Map<string, PluginMetadataSnapshot>;
     derivedIndexes: WeakMap<
-      OConfig,
+      AurotroneConfig,
       Map<string, { index: InstalledPluginIndex; manifestRegistry: PluginManifestRegistry }>
     >;
     preparedManifests: WeakMap<PluginManifestRegistry, Map<string, PluginManifestRegistry>>;
@@ -99,17 +99,17 @@ export type PluginCacheMetadata = {
     providerPolicyOwners: WeakMap<object, ProviderPolicyOwnerIndex>;
     channelAdapters: WeakMap<PluginManifestRecord, Map<string, ManifestChannelPlugin | undefined>>;
     bundledChannelCatalogs: Map<string, BundledChannelCatalogEntry[]>;
-    staticCatalogStates: WeakMap<object, WeakMap<OConfig, BundledStaticCatalogState>>;
+    staticCatalogStates: WeakMap<object, WeakMap<AurotroneConfig, BundledStaticCatalogState>>;
     modelSuppressionResolvers: WeakMap<
       PluginMetadataSnapshot,
       {
         unconfigured?: ManifestModelSuppressionResolver;
-        byConfig: WeakMap<OConfig, ManifestModelSuppressionResolver>;
+        byConfig: WeakMap<AurotroneConfig, ManifestModelSuppressionResolver>;
       }
     >;
     mcpAuthDeclarations: WeakMap<
       PluginMetadataSnapshot,
-      WeakMap<OConfig, { configKey: string; declarations: PluginMcpAuthDeclarations }>
+      WeakMap<AurotroneConfig, { configKey: string; declarations: PluginMcpAuthDeclarations }>
     >;
   };
 };

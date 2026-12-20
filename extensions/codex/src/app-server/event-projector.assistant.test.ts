@@ -1,4 +1,4 @@
-import { normalizeUsage } from "o/plugin-sdk/agent-harness-runtime";
+import { normalizeUsage } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import { createNativeCommandItem } from "./event-projector-command.test-support.js";
 import { finalMessage as finalItem } from "./event-projector.compact.test-support.js";
 import * as fixture from "./event-projector.compact.test-support.js";
@@ -623,7 +623,7 @@ describe("CodexAppServerEventProjector assistant projection", () => {
 
     const userMessage = requireRecord(result.messagesSnapshot[0], "user message");
     expect(userMessage).toMatchObject({
-      __o: { upstreamUserText: "decorated upstream prompt" },
+      __aurotrone: { upstreamUserText: "decorated upstream prompt" },
       role: "user",
       content: "hello",
       sourceChannel: "discord",

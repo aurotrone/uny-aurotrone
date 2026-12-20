@@ -31,7 +31,7 @@ async function makeFile(name: string, data: string | Buffer) {
 }
 
 async function makeRoot(files: Record<string, string | Buffer> = {}) {
-  const root = await tempDirs.make("o-fs-safe-");
+  const root = await tempDirs.make("aurotrone-fs-safe-");
   for (const [name, data] of Object.entries(files)) {
     const file = path.join(root, name);
     await fs.mkdir(path.dirname(file), { recursive: true });
@@ -82,7 +82,7 @@ async function withOutsideHardlinkAlias(params: {
   aliasPath: string;
   run: (outsideFile: string) => Promise<void>;
 }): Promise<void> {
-  const outside = await tempDirs.make("o-fs-safe-outside-");
+  const outside = await tempDirs.make("aurotrone-fs-safe-outside-");
   const outsideFile = path.join(outside, "outside.txt");
   await fs.writeFile(outsideFile, "outside");
   try {
@@ -102,9 +102,9 @@ async function withOutsideHardlinkAlias(params: {
 }
 
 async function setupSymlinkWriteRaceFixture(options?: { seedInsideTarget?: boolean }) {
-  const root = await tempDirs.make("o-fs-safe-root-");
+  const root = await tempDirs.make("aurotrone-fs-safe-root-");
   const inside = path.join(root, "inside");
-  const outside = await tempDirs.make("o-fs-safe-outside-");
+  const outside = await tempDirs.make("aurotrone-fs-safe-outside-");
   await fs.mkdir(inside, { recursive: true });
   if (options?.seedInsideTarget) {
     await fs.writeFile(path.join(inside, "target.txt"), "inside");
@@ -130,7 +130,7 @@ describe("fs-safe", () => {
   });
 
   it("rejects directories", async () => {
-    const dir = await tempDirs.make("o-fs-safe-");
+    const dir = await tempDirs.make("aurotrone-fs-safe-");
     const read = readLocalFileSafely({ filePath: dir });
     await expectRejectCode(read, "not-file");
     const err = await read.catch((e: unknown) => e);
@@ -139,7 +139,7 @@ describe("fs-safe", () => {
   });
 
   it("cleans partial external command output when the producer fails", async () => {
-    const dir = await tempDirs.make("o-fs-safe-output-failure-");
+    const dir = await tempDirs.make("aurotrone-fs-safe-output-failure-");
     const failure = new Error("external producer failed");
 
     await expect(
@@ -163,7 +163,7 @@ describe("fs-safe", () => {
   ] as const)(
     "publishes external output using %s naming",
     async (_label, naming, requested, name) => {
-      const dir = await tempDirs.make("o-fs-safe-output-name-");
+      const dir = await tempDirs.make("aurotrone-fs-safe-output-name-");
 
       const result = await writeExternalFileWithinRoot({
         rootDir: dir,
@@ -188,7 +188,7 @@ describe("fs-safe", () => {
   it.runIf(process.platform !== "win32").each(["local", "root"] as const)(
     "rejects symlinks through %s reads",
     async (method) => {
-      const dir = await tempDirs.make("o-fs-safe-");
+      const dir = await tempDirs.make("aurotrone-fs-safe-");
       const target = await makeFile("target.txt", "outside");
       const link = path.join(dir, "link.txt");
       await fs.symlink(target, link);
@@ -233,8 +233,8 @@ describe("fs-safe", () => {
   );
 
   it("blocks traversal outside root", async () => {
-    const root = await tempDirs.make("o-fs-safe-root-");
-    const outside = await tempDirs.make("o-fs-safe-outside-");
+    const root = await tempDirs.make("aurotrone-fs-safe-root-");
+    const outside = await tempDirs.make("aurotrone-fs-safe-outside-");
     const file = path.join(outside, "outside.txt");
     await fs.writeFile(file, "outside");
 
@@ -245,7 +245,7 @@ describe("fs-safe", () => {
   });
 
   it("rejects directory path within root without leaking EISDIR (issue #31186)", async () => {
-    const root = await tempDirs.make("o-fs-safe-root-");
+    const root = await tempDirs.make("aurotrone-fs-safe-root-");
     await fs.mkdir(path.join(root, "memory"), { recursive: true });
 
     const rootFs = await openRoot(root);
@@ -332,7 +332,7 @@ describe("fs-safe", () => {
   });
 
   it.runIf(process.platform !== "win32")("blocks hardlink aliases under root", async () => {
-    const root = await tempDirs.make("o-fs-safe-root-");
+    const root = await tempDirs.make("aurotrone-fs-safe-root-");
     const hardlinkPath = path.join(root, "link.txt");
     await withOutsideHardlinkAlias({
       aliasPath: hardlinkPath,
@@ -356,7 +356,7 @@ describe("fs-safe", () => {
   });
 
   it("copies a file within root safely", async () => {
-    const root = await tempDirs.make("o-fs-safe-root-");
+    const root = await tempDirs.make("aurotrone-fs-safe-root-");
     const sourcePath = await makeFile("in.txt", "copy-ok");
 
     await (await openRoot(root)).copyIn("nested/copied.txt", sourcePath);
@@ -374,7 +374,7 @@ describe("fs-safe", () => {
   });
 
   it("creates directories within root safely", async () => {
-    const root = await tempDirs.make("o-fs-safe-root-");
+    const root = await tempDirs.make("aurotrone-fs-safe-root-");
 
     await (await openRoot(root)).mkdir("nested/deeper");
 
@@ -407,7 +407,7 @@ describe("fs-safe", () => {
   );
 
   it("enforces maxBytes when copying into root", async () => {
-    const root = await tempDirs.make("o-fs-safe-root-");
+    const root = await tempDirs.make("aurotrone-fs-safe-root-");
     const sourcePath = await makeFile("big.bin", Buffer.alloc(8));
 
     await expectRejectCode(
@@ -420,7 +420,7 @@ describe("fs-safe", () => {
   });
 
   it("rejects write traversal outside root", async () => {
-    const root = await tempDirs.make("o-fs-safe-root-");
+    const root = await tempDirs.make("aurotrone-fs-safe-root-");
     await expectRejectCode((await openRoot(root)).write("../escape.txt", "x"), "outside-workspace");
   });
 
@@ -491,7 +491,7 @@ describe("fs-safe", () => {
   );
 
   it("returns not-found for missing files", async () => {
-    const dir = await tempDirs.make("o-fs-safe-");
+    const dir = await tempDirs.make("aurotrone-fs-safe-");
     const missing = path.join(dir, "missing.txt");
 
     const read = readLocalFileSafely({ filePath: missing });
@@ -510,7 +510,7 @@ describe("tilde expansion in file tools", () => {
       expect(path.normalize(result)).toBe(path.join(fakeHome, "file.txt"));
     });
 
-    const root = await tempDirs.make("o-tilde-test-");
+    const root = await tempDirs.make("aurotrone-tilde-test-");
     await withEnvAsync({ HOME: root, AUROTRONE_HOME: root }, async () => {
       await fs.writeFile(path.join(root, "hello.txt"), "tilde-works");
       const rootFs = await openRoot(root);
@@ -525,7 +525,7 @@ describe("tilde expansion in file tools", () => {
       expect(content).toBe("tilde-write-works");
     });
 
-    const outsideRoot = await tempDirs.make("o-tilde-outside-");
+    const outsideRoot = await tempDirs.make("aurotrone-tilde-outside-");
     await expectRejectCode(
       (await openRoot(outsideRoot)).open("~/escape.txt"),
       /outside-workspace|not-found|invalid-path/,

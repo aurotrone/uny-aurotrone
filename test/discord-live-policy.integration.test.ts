@@ -5,7 +5,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../src/config/runtime-snapshot.js";
-import type { OConfig } from "../src/config/types.o.js";
+import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
 import { diffGatewayReloadPaths } from "../src/gateway/config-diff.js";
 import {
   buildGatewayReloadPlan,
@@ -28,15 +28,15 @@ import {
   getActiveGatewayRootWorkCount,
   tryBeginGatewayRootWorkAdmission,
 } from "../src/process/gateway-work-admission.js";
-import { closeOStateDatabaseForTest } from "../src/state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../src/state/aurotrone-state-db.js";
 import { loadBundledPluginFacade } from "../src/test-utils/bundled-plugin-public-surface.js";
 import { createTestGatewayScheduler } from "../src/test-utils/gateway-scheduler-clock.js";
 import { createDeferred } from "./helpers/promise.js";
 import { createTempDirTracker } from "./helpers/temp-dir.js";
 
 // mock-isolation: Keep durable ingress and policy admission real; stop before model execution.
-vi.mock("o/plugin-sdk/channel-inbound", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/channel-inbound")>()),
+vi.mock("aurotrone/plugin-sdk/channel-inbound", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/channel-inbound")>()),
   dispatchChannelInboundTurn: vi.fn<typeof dispatchChannelInboundTurn>(),
 }));
 
@@ -51,7 +51,7 @@ beforeEach(() => {
   registrySnapshot = captureActivePluginRegistrySnapshot();
   stateDir = tempDirs.make("discord-live-policy-");
   vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(stateDir, "o.json"));
+  vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(stateDir, "aurotrone.json"));
   vi.stubEnv("AUROTRONE_SKIP_CHANNELS", undefined);
   vi.stubEnv("AUROTRONE_SKIP_PROVIDERS", undefined);
 });
@@ -68,7 +68,7 @@ afterEach(async () => {
   }
   clearRuntimeConfigSnapshot();
   restoreActivePluginRegistrySnapshot(registrySnapshot);
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.unstubAllEnvs();
   tempDirs.cleanup();
 });
@@ -91,7 +91,7 @@ describe("Discord admission through Gateway policy publication", () => {
       pluginId: "discord",
       artifactBasename: "api.js",
     });
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       plugins: { allow: ["discord"] },
       channels: { discord: { token: "synthetic-token", groupPolicy: "allowlist", guilds: {} } },
       messages: { inbound: { debounceMs: 0 } },
@@ -219,7 +219,7 @@ describe("Discord admission through Gateway policy publication", () => {
     });
     let pendingReload: Promise<unknown> | undefined;
     let committed = cfg;
-    const apply = async (next: OConfig) => {
+    const apply = async (next: AurotroneConfig) => {
       const paths = diffGatewayReloadPaths(committed, next, listConfigReloadRefinementPrefixes());
       const plan = buildGatewayReloadPlan(paths, {
         previousConfig: committed,

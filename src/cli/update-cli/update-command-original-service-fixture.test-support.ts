@@ -1,10 +1,10 @@
 import type { Mock } from "vitest";
 import type { GatewayServiceState } from "../../daemon/service.js";
-import type { OTestState } from "../../test-utils/o-test-state.js";
+import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import type { PreManagedServiceStop } from "./update-command-service-context-types.js";
 
 export type OriginalServiceFixture = {
-  state: OTestState;
+  state: AurotroneTestState;
   rootA: string;
   rootB: string;
   serviceNodeRunner: string;

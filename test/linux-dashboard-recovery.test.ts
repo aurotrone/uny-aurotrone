@@ -146,7 +146,7 @@ test.each([
   const h = await mountDashboard("?mode=missingCli");
   h.emit(event, {
     ...payload,
-    notes: "<!-- o-release-publication:docs-v1 -->\n## Changes\n\n- A release fix.",
+    notes: "<!-- aurotrone-release-publication:docs-v1 -->\n## Changes\n\n- A release fix.",
   });
 
   assert.equal(h.text("#update-message"), message);
@@ -314,8 +314,8 @@ test.each([
     const description = h.text("#description") ?? "";
     const subtitle = h.text("#local-subtitle") ?? "";
     if (externalService) {
-      assert.match(description, /o package service/);
-      assert.match(description, /o gateway run/);
+      assert.match(description, /aurotrone package service/);
+      assert.match(description, /aurotrone gateway run/);
       assert.match(description, /same account you used for onboarding/);
       assert.match(subtitle, /Gateway you start/);
       assert.doesNotMatch(`${description} ${subtitle}`, /starts automatically|installs everything/);
@@ -331,8 +331,8 @@ test.each([
     assert.equal(
       h.text("#install-hint"),
       externalService
-        ? "Installs the CLI in ~/.o using your system Node.js and npm."
-        : "Installs Aurotrone and its managed runtime in ~/.o.",
+        ? "Installs the CLI in ~/.aurotrone using your system Node.js and npm."
+        : "Installs Aurotrone and its managed runtime in ~/.aurotrone.",
     );
     if (phase === "unconfigured") {
       assert.deepEqual(

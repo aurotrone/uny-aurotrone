@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isLocalSystemAgentRoute } from "./route-locality.js";
 
 describe("isLocalSystemAgentRoute", () => {
@@ -11,7 +11,7 @@ describe("isLocalSystemAgentRoute", () => {
     { baseUrl: "http://models.local:8080/v1", expected: true },
   ])("classifies a custom endpoint $baseUrl (remote=$remote)", ({ baseUrl, remote, expected }) => {
     const provider = "custom-127-0-0-1-8080";
-    const runConfig: OConfig = {
+    const runConfig: AurotroneConfig = {
       models: { providers: { [provider]: { baseUrl, ...(remote ? { remote } : {}), models: [] } } },
     };
     expect(

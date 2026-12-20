@@ -7,11 +7,11 @@ import { createPluginDoctorConfigContractsFixture } from "../plugins/doctor-cont
 import { createSuiteTempRootTracker } from "../test-helpers/temp-dir.js";
 import { createConfigIO } from "./io.factory.js";
 
-const roots = createSuiteTempRootTracker({ prefix: "o-skill-library-split-" });
+const roots = createSuiteTempRootTracker({ prefix: "aurotrone-skill-library-split-" });
 beforeAll(() => roots.setup());
 afterEach(async () => {
-  const { closeOStateDatabaseForTest } = await import("../state/o-state-db.js");
-  closeOStateDatabaseForTest();
+  const { closeAurotroneStateDatabaseForTest } = await import("../state/aurotrone-state-db.js");
+  closeAurotroneStateDatabaseForTest();
 });
 afterAll(() => roots.cleanup());
 

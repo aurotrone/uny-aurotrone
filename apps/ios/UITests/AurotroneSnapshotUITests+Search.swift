@@ -1,7 +1,7 @@
 import UIKit
 import XCTest
 
-extension OSnapshotUITests {
+extension AurotroneSnapshotUITests {
     private func openFixtureSearch(appearance: String) throws -> (XCUIApplication, URL) {
         let address = ProcessInfo.processInfo.environment["AUROTRONE_IOS_SEARCH_FIXTURE_URL"]
         try XCTSkipIf(address == nil, "Requires test-ios-shell-gateway.mjs --search-order")

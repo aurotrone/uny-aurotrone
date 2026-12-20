@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { resetSchedulePreview } from "../o-id/reset-schedule-preview.js";
+import { resetSchedulePreview } from "../aurotrone-id/reset-schedule-preview.js";
 
 it("reports affected active schedules separately from independent active work", () => {
   const jobs = [{ enabled: true }, { enabled: false }, { enabled: true }, { enabled: true }];

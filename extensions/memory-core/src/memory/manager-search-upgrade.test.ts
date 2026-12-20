@@ -7,13 +7,13 @@ import {
   hashText,
   MEMORY_CHUNKING_VERSION,
   normalizeExtraMemoryPathEntries,
-} from "o/plugin-sdk/memory-core-host-engine-storage";
-import { defaultRuntime } from "o/plugin-sdk/memory-core-host-runtime-cli";
-import { registerEmbeddingProvider } from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import { defaultRuntime } from "aurotrone/plugin-sdk/memory-core-host-runtime-cli";
+import { registerEmbeddingProvider } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "o/plugin-sdk/sqlite-runtime-testing";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { expect, it, vi } from "vitest";
 import { runMemoryIndex } from "../cli-index-search.runtime.js";
 import { runMemoryStatus } from "../cli-status.runtime.js";
@@ -49,8 +49,8 @@ type VersionKey = keyof typeof versions;
 async function closeManager(manager: Awaited<ReturnType<typeof fixture.getFreshManager>>) {
   await manager.close();
   await closeAllMemorySearchManagers();
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
 }
 function withDatabase<T>(dbPath: string, run: (db: DatabaseSync) => T): T {
   const db = new DatabaseSync(dbPath);

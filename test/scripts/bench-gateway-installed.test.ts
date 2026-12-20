@@ -68,7 +68,7 @@ async function fixture(
   mode: "healthy" | "rpc-error" | "established-rpc-error" | "lingering" | "hold-health" = "healthy",
   commit = sourceSha,
 ) {
-  const root = tempDirs.make("o-installed-benchmark-");
+  const root = tempDirs.make("aurotrone-installed-benchmark-");
   const installRoot = path.join(root, "install");
   const packageRoot = path.join(installRoot, "node_modules", "aurotrone");
   await fs.mkdir(path.join(packageRoot, "dist"), { recursive: true });
@@ -76,7 +76,7 @@ async function fixture(
   await writeJson(path.join(packageRoot, "dist", "build-info.json"), { commit });
   const events = path.join(root, "events.jsonl");
   await fs.writeFile(
-    path.join(packageRoot, "o.mjs"),
+    path.join(packageRoot, "aurotrone.mjs"),
     `
 import { createServer } from "node:http";
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -154,7 +154,7 @@ if (process.argv.includes("--descendant")) {
     lockfileVersion: 3,
     packages: {
       "": { dependencies: { aurotrone: "file:../fixture.tgz" } },
-      "node_modules/o": {
+      "node_modules/aurotrone": {
         version: "1.0.0",
         resolved: "file:../fixture.tgz",
         integrity: `sha512-${createHash("sha512").update(bytes).digest("base64")}`,
@@ -237,7 +237,7 @@ async function runFixture(
 }
 
 it("retains signed profile samples and rejects malformed capture data", async () => {
-  const root = tempDirs.make("o-installed-profile-");
+  const root = tempDirs.make("aurotrone-installed-profile-");
   const capture = await prepareInstalledCpuProfile(path.join(root, "result.json"), "fixture.mjs");
   const phase = (monotonicUs: number, performanceMs: number) => ({
     phase: "fixture",
@@ -382,7 +382,7 @@ it.for(["paired-cpu", "dependency-integrity", "pending-lifecycle"] as const)(
       mode !== "pending-lifecycle",
     );
     if (mode === "pending-lifecycle") {
-      await fs.writeFile(path.join(baseline.packageRoot, ".o-lifecycle-pending"), "pending");
+      await fs.writeFile(path.join(baseline.packageRoot, ".aurotrone-lifecycle-pending"), "pending");
     } else if (mode === "dependency-integrity") {
       const lockPath = path.join(candidate!.packageRoot, "..", "..", "package-lock.json");
       const lock = await readJson(lockPath);

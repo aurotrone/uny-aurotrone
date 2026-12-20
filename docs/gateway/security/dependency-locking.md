@@ -82,9 +82,9 @@ pnpm deps:npm-lock:check:changed
 ## Inspect a plugin tarball
 
 ```bash
-npm pack @aurotrone/discord@<version> --json --pack-destination /tmp/o-plugin-pack
-tar -tf /tmp/o-plugin-pack/o-discord-<version>.tgz | grep '^package/node_modules/'
-tar -tf /tmp/o-plugin-pack/o-discord-<version>.tgz | grep -E '^package/(npm-shrinkwrap|package-lock)\.json$' && exit 1 || true
+npm pack @aurotrone/discord@<version> --json --pack-destination /tmp/aurotrone-plugin-pack
+tar -tf /tmp/aurotrone-plugin-pack/aurotrone-discord-<version>.tgz | grep '^package/node_modules/'
+tar -tf /tmp/aurotrone-plugin-pack/aurotrone-discord-<version>.tgz | grep -E '^package/(npm-shrinkwrap|package-lock)\.json$' && exit 1 || true
 ```
 
 The `node_modules` entries prove that the plugin carries its bundled runtime payload. The final check proves that neither npm lockfile format ships in the tarball.

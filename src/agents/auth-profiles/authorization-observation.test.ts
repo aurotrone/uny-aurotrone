@@ -2,7 +2,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { defaultPayload } from "../../infra/gateway-state-owner-record.js";
 import { acquireGatewayStateOwner } from "../../infra/gateway-state-owner.js";
 import { runSqliteImmediateTransactionSync } from "../../infra/sqlite-transaction.js";
-import { closeOAgentDatabasesForTest } from "../../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../../state/aurotrone-agent-db.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { captureMcpAuthProfileAuthorization } from "../mcp-auth-profile-authorization.js";
 import { enrollAuthProfileAuthorizationInDatabase as enroll } from "./authorization-enrollment.js";
@@ -129,7 +129,7 @@ it.each(["commit", "rollback", "unknown", "autocommit"] as const)(
       }
     } finally {
       disposeAuthority?.();
-      closeOAgentDatabasesForTest();
+      closeAurotroneAgentDatabasesForTest();
       await closeStateDatabaseForTest();
       ownerLease.release();
     }

@@ -268,8 +268,8 @@ describe("connectApnsHttp2Session", () => {
       expect(fakeSession.request).toHaveBeenCalledWith({
         ":method": "POST",
         ":path": `/3/device/${"0".repeat(64)}`,
-        authorization: "bearer intentionally.invalid.o.proxy.validation",
-        "apns-topic": "ai.o.ios",
+        authorization: "bearer intentionally.invalid.aurotrone.proxy.validation",
+        "apns-topic": "ai.aurotrone.ios",
         "apns-push-type": "alert",
         "apns-priority": "10",
       });

@@ -5,10 +5,10 @@ import {
   resetDecisionTestRuntime,
 } from "../agents/decision-inference.test-support.js";
 import { acquireAgentRunPreparedModelRuntime } from "../agents/prepared-model-runtime.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withServer } from "../plugin-sdk/test-helpers/http-test-server.js";
 import { getPluginInstance } from "../plugins/plugin-instance-scope.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { prepareDecisionProviderReload } from "./provider-reload.js";
 
 function rerankConfig(root: string, origin: string, apiKey?: string) {
@@ -38,7 +38,7 @@ function rerankConfig(root: string, origin: string, apiKey?: string) {
       },
     },
     plugins: { allow: ["rerank"], slots: { memory: "none" } },
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
 }
 
 type Recorded = { path?: string; auth?: string; body: Record<string, unknown> };
@@ -49,13 +49,13 @@ export async function withRerank(
   apiKey: string | undefined,
   onRequest: (requests: Recorded[]) => void,
   use: (ctx: {
-    config: OConfig;
+    config: AurotroneConfig;
     registry: Awaited<ReturnType<typeof activateDecisionRegistry>>;
     run: Run;
     requests: Recorded[];
   }) => Promise<void>,
 ) {
-  await withOTestState(
+  await withAurotroneTestState(
     {
       env: {
         AUROTRONE_BUNDLED_PLUGINS_DIR: path.resolve("extensions"),

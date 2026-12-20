@@ -37,7 +37,7 @@ suite.define(() => {
       203: "Latest prompt",
     };
     const message = (seq: number) => ({
-      __o: {
+      __aurotrone: {
         id: `recall-${seq}`,
         seq,
         ...(truncated && seq === 203 ? { truncated: true } : {}),
@@ -167,7 +167,7 @@ suite.define(() => {
         viewport: { width, height: 900 },
       });
       const activity = (seq: number) => ({
-        __o: { id: `activity-${seq}`, seq, runId: `wake-${seq}` },
+        __aurotrone: { id: `activity-${seq}`, seq, runId: `wake-${seq}` },
         role: "toolResult",
         toolCallId: `call-${seq}`,
         toolName: "read",
@@ -177,7 +177,7 @@ suite.define(() => {
       const recent = [
         ...Array.from({ length: 20 }, (_, index) => activity(1001 + index)),
         ...Array.from({ length: 52 }, (_, index) => ({
-          __o: { id: `message-${index}`, seq: 1021 + index },
+          __aurotrone: { id: `message-${index}`, seq: 1021 + index },
           role: index % 2 ? "assistant" : "user",
           content: textContent(`Retained message ${index}. ${"History detail. ".repeat(8)}`),
           timestamp: 1_800_000_001_021 + index,
@@ -200,7 +200,7 @@ suite.define(() => {
       await thread.getByText(/^Retained message 51\./).waitFor();
       if (split) {
         await selectChatLayoutAction(pane, "Open split view");
-        const panes = page.locator("o-chat-pane.chat-split-view__pane");
+        const panes = page.locator("aurotrone-chat-pane.chat-split-view__pane");
         await expect.poll(() => panes.count()).toBe(2);
         pane = panes.nth(1);
         thread = pane.locator(".chat-thread");
@@ -222,7 +222,7 @@ suite.define(() => {
       expect(before.y).toBeGreaterThan(0);
       const probe = await sampleHistoryAnchor(anchor);
       if (split) {
-        const sibling = page.locator("o-chat-pane.chat-split-view__pane").nth(0);
+        const sibling = page.locator("aurotrone-chat-pane.chat-split-view__pane").nth(0);
         await sibling.locator(".chat-pane__header").click();
         await expect
           .poll(() => pane.getAttribute("class"))
@@ -312,7 +312,7 @@ suite.define(() => {
         });
         const detail = "History detail for the reader. ".repeat(8);
         const message = (seq: number) => ({
-          __o: { ...(persisted ? { id: `prepend-${seq}` } : {}), seq },
+          __aurotrone: { ...(persisted ? { id: `prepend-${seq}` } : {}), seq },
           role:
             sharedGroup && seq >= 995 && seq <= 1005 ? "assistant" : seq % 2 ? "user" : "assistant",
           content: [{ type: "text", text: `Transcript entry ${seq}. ${detail}` }],
@@ -444,7 +444,7 @@ suite.define(() => {
             role: index % 12 === 0 ? "user" : "assistant",
             content: `Synthetic message ${index + 1}.`,
             timestamp: 1_750_000_000_000 + index * 1000,
-            __o: { id: `follow-message-${index}`, seq: index + 1 },
+            __aurotrone: { id: `follow-message-${index}`, seq: index + 1 },
           }));
           const gateway = await installMockGateway(page, {
             sessionKey,
@@ -499,7 +499,7 @@ suite.define(() => {
           await page.evaluate(
             ({ sessionKey: eventSessionKey, runId: eventRunId, message }) => {
               document.getElementById("follow-delayed-measurement")!.remove();
-              const mock = (window as MockGatewayWindow).oControlUiE2eGateway;
+              const mock = (window as MockGatewayWindow).aurotroneControlUiE2eGateway;
               if (!mock) {
                 throw new Error("Expected the installed mock Gateway");
               }

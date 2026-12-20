@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 import * as sessionAccess from "../../../config/sessions/session-accessor.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { prepareSystemAgentRunAdmission } from "../../admitted-run-context.js";
 import * as sessionCommand from "../../command/session.js";
 import { SessionManager } from "../../sessions/session-manager.js";
@@ -10,7 +10,7 @@ import { prepareEmbeddedRunSession } from "./session-bootstrap.js";
 it.each(["agent:worker:setup-inference:incognito-detached-probe", undefined])(
   "prepares a detached memory transcript without consulting durable rows (key: %s)",
   async (sessionKey) => {
-    await withOTestState({ label: "detached-session-target" }, async (state) => {
+    await withAurotroneTestState({ label: "detached-session-target" }, async (state) => {
       const config = { agents: { entries: { worker: { workspace: state.workspaceDir } } } };
       const sessionManager = SessionManager.inMemory(state.workspaceDir);
       const runId = "detached-probe";

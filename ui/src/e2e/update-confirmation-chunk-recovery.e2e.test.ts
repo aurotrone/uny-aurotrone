@@ -42,7 +42,7 @@ async function startReleaseSwitchProxy(
   const state = { oldRelease: true, reachabilityProbes: 0 };
   async function handleRequest(req: IncomingMessage, res: ServerResponse) {
     const pathname = new URL(req.url ?? "/", upstream).pathname;
-    if (holdReachability && req.headers["x-o-reachability-probe"] === "1") {
+    if (holdReachability && req.headers["x-aurotrone-reachability-probe"] === "1") {
       state.reachabilityProbes++;
       await holdReachability;
     }
@@ -148,7 +148,7 @@ suite.define(() => {
           await context.addInitScript({ content: createControlUiMockGatewayInitScript(scenario) });
           const confirm = (target: Page) =>
             target
-              .locator("o-modal-dialog")
+              .locator("aurotrone-modal-dialog")
               .getByRole("button", { name: "Update and restart", exact: true });
           await page.goto(`${proxy.baseUrl}settings/updates`);
           await withTimeout(expectMissingChunkAfterReload(page), 30_000);
@@ -187,7 +187,7 @@ suite.define(() => {
     const reachability = Promise.withResolvers<void>();
     const renameRequests = (page: Page) =>
       page.evaluate(() =>
-        (window as MockGatewayWindow).oControlUiE2eGateway!.findRequests(
+        (window as MockGatewayWindow).aurotroneControlUiE2eGateway!.findRequests(
           "device.pair.rename",
         ),
       );
@@ -237,7 +237,7 @@ suite.define(() => {
           ).toBe(true);
           expect(await toast.locator("details").count()).toBe(0);
           expect(await toast.getByRole("button", { name: /^(Show )?Details$/i }).count()).toBe(0);
-          expect(await page.locator("o-modal-dialog .input-dialog").count()).toBe(0);
+          expect(await page.locator("aurotrone-modal-dialog .input-dialog").count()).toBe(0);
           expect(await page.getByText(/Failed to fetch dynamically imported module/i).count()).toBe(
             0,
           );
@@ -248,7 +248,7 @@ suite.define(() => {
           await page.reload();
           await editAlias(page);
           await page
-            .locator("o-modal-dialog")
+            .locator("aurotrone-modal-dialog")
             .locator('input[name="value"]')
             .waitFor({ timeout: 30_000 });
           expect(

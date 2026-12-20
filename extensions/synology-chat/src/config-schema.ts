@@ -1,4 +1,4 @@
-import { buildChannelConfigSchema } from "o/plugin-sdk/channel-config-schema";
+import { buildChannelConfigSchema } from "aurotrone/plugin-sdk/channel-config-schema";
 import { z } from "zod";
 
 export const SYNOLOGY_CHAT_ALLOWLIST_GUIDANCE =

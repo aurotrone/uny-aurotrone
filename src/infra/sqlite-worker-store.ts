@@ -1,7 +1,7 @@
 import { isMainThread } from "node:worker_threads";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import { createLazyRuntimeModule } from "../shared/lazy-runtime.js";
-import { hydrateOStateWorkerError } from "../state/o-state-worker-error.js";
+import { hydrateAurotroneStateWorkerError } from "../state/aurotrone-state-worker-error.js";
 import { SqliteWorkerBroker } from "./sqlite-worker-broker.js";
 import type {
   SqliteWorkerInputPreparation,
@@ -24,7 +24,7 @@ import type { SqliteWorkerStateContext } from "./sqlite-worker-state-context.js"
 function withCallerErrors<T>(result: Promise<T>): Promise<T> {
   return result.catch((error: unknown) => {
     if (error instanceof Error) {
-      throw hydrateOStateWorkerError(error);
+      throw hydrateAurotroneStateWorkerError(error);
     }
     throw error;
   });
@@ -69,7 +69,7 @@ export function runSqliteWorkerStoreOperation<Operations extends SqliteWorkerOpe
 }
 
 const loadStateDatabaseCache = createLazyRuntimeModule(
-  () => import("../state/o-state-db-cache.js"),
+  () => import("../state/aurotrone-state-db-cache.js"),
 );
 
 export function prepareSqliteWorkerBrokerClose(): Promise<unknown> {
@@ -78,13 +78,13 @@ export function prepareSqliteWorkerBrokerClose(): Promise<unknown> {
 
 function resolveSqliteWorkerBroker() {
   return resolveGlobalSingleton(
-    Symbol.for("o.sqliteWorkerBroker"),
+    Symbol.for("aurotrone.sqliteWorkerBroker"),
     () => new SqliteWorkerBroker(),
     (broker) =>
       withCallerErrors(
         broker.close(async () => {
-          const { closeOStateDatabaseAsync } = await loadStateDatabaseCache();
-          await closeOStateDatabaseAsync();
+          const { closeAurotroneStateDatabaseAsync } = await loadStateDatabaseCache();
+          await closeAurotroneStateDatabaseAsync();
         }),
       ),
     "shared-state",

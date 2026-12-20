@@ -1,14 +1,14 @@
 import Foundation
 import Observation
-import OKit
-import OProtocol
+import AurotroneKit
+import AurotroneProtocol
 import SwiftUI
 import Synchronization
 import Testing
 #if os(macOS)
 import AppKit
 #endif
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 private func chatTextMessage(
     role: String,
@@ -27,7 +27,7 @@ private func chatTextMessage(
         "timestamp": timestamp,
     ]
     if let idempotencyKey {
-        message["__o"] = ["idempotencyKey": idempotencyKey]
+        message["__aurotrone"] = ["idempotencyKey": idempotencyKey]
     }
     return AnyCodable(message)
 }
@@ -50,11 +50,11 @@ private func assistantText(
         idempotencyKey: idempotencyKey)
 }
 
-private func textHistory(_ messages: AnyCodable...) -> OChatHistoryPayload {
+private func textHistory(_ messages: AnyCodable...) -> AurotroneChatHistoryPayload {
     historyPayload(messages: messages)
 }
 
-private func textHistory(sessionId: String?, _ messages: AnyCodable...) -> OChatHistoryPayload {
+private func textHistory(sessionId: String?, _ messages: AnyCodable...) -> AurotroneChatHistoryPayload {
     historyPayload(sessionId: sessionId, messages: messages)
 }
 
@@ -68,7 +68,7 @@ private func chatErrorMessage(role: String, errorMessage: String, timestamp: Dou
     ])
 }
 
-extension [OChatMessage] {
+extension [AurotroneChatMessage] {
     fileprivate func containsUserText(_ text: String) -> Bool {
         contains { message in
             message.role == "user" &&
@@ -77,7 +77,7 @@ extension [OChatMessage] {
     }
 }
 
-extension OChatViewModel {
+extension AurotroneChatViewModel {
     fileprivate var addSnapshot: ChatComposerAddCapabilities {
         self.composerAddCapabilities(entry: self.currentSessionEntry())
     }
@@ -112,18 +112,18 @@ private func historyPayload(
     supportsActiveRunState: Bool = true,
     hasActiveRun: Bool? = nil,
     activeRunIds: [String]? = nil,
-    inFlightRun: OChatInFlightRun? = nil,
+    inFlightRun: AurotroneChatInFlightRun? = nil,
     canonicalKey: String? = nil,
     agentId: String? = nil,
-    deltaCursor: String? = nil) -> OChatHistoryPayload
+    deltaCursor: String? = nil) -> AurotroneChatHistoryPayload
 {
-    OChatHistoryPayload(
+    AurotroneChatHistoryPayload(
         sessionKey: sessionKey,
         sessionId: sessionId,
         messages: messages,
         thinkingLevel: "off",
         sessionInfo: supportsActiveRunState
-            ? OChatSessionInfo(
+            ? AurotroneChatSessionInfo(
                 hasActiveRun: hasActiveRun ?? (inFlightRun != nil),
                 activeRunIds: activeRunIds ?? inFlightRun.map { [$0.runId] },
                 key: canonicalKey,
@@ -133,7 +133,7 @@ private func historyPayload(
         deltaCursor: deltaCursor)
 }
 
-private func mainAndOtherHistory() -> [OChatHistoryPayload] {
+private func mainAndOtherHistory() -> [AurotroneChatHistoryPayload] {
     [historyPayload(), historyPayload(sessionKey: "other", sessionId: "sess-other")]
 }
 
@@ -145,9 +145,9 @@ private func sessionMessageEvent(
     timestamp: Double,
     idempotencyKey: String? = nil,
     messageId: String,
-    messageSeq: Int) -> OChatTransportEvent
+    messageSeq: Int) -> AurotroneChatTransportEvent
 {
-    .sessionMessage(OSessionMessageEventPayload(
+    .sessionMessage(AurotroneSessionMessageEventPayload(
         sessionKey: sessionKey,
         agentId: agentId,
         message: cacheMessage(role: role, text: text, timestamp: timestamp, idempotencyKey: idempotencyKey),
@@ -159,9 +159,9 @@ private func deltaChatEvent(
     runId: String,
     sessionKey: String,
     agentId: String? = nil,
-    message: AnyCodable) -> OChatTransportEvent
+    message: AnyCodable) -> AurotroneChatTransportEvent
 {
-    .chat(OChatEventPayload(
+    .chat(AurotroneChatEventPayload(
         runId: runId,
         sessionKey: sessionKey,
         agentId: agentId,
@@ -173,9 +173,9 @@ private func deltaChatEvent(
 private func finalChatEvent(
     runId: String?,
     sessionKey: String = "main",
-    message: AnyCodable? = nil) -> OChatTransportEvent
+    message: AnyCodable? = nil) -> AurotroneChatTransportEvent
 {
-    .chat(OChatEventPayload(
+    .chat(AurotroneChatEventPayload(
         runId: runId,
         sessionKey: sessionKey,
         state: "final",
@@ -212,8 +212,8 @@ private func legacyPlanStep(_ step: String, status: String) -> AnyCodable {
     ])
 }
 
-private func usageEvent(runId: String, outputTokens: Int, seq: Int) -> OAgentEventPayload {
-    OAgentEventPayload(
+private func usageEvent(runId: String, outputTokens: Int, seq: Int) -> AurotroneAgentEventPayload {
+    AurotroneAgentEventPayload(
         runId: runId,
         seq: seq,
         stream: "usage",
@@ -233,21 +233,21 @@ private func sessionEntry(
     model: String? = nil,
     modelProvider: String? = nil,
     thinkingLevel: String? = nil,
-    thinkingLevels: [OChatThinkingLevelOption]? = nil,
+    thinkingLevels: [AurotroneChatThinkingLevelOption]? = nil,
     thinkingOptions: [String]? = nil,
     thinkingDefault: String? = nil,
     verboseLevel: String? = nil,
-    fastMode: OChatFastMode? = nil,
-    effectiveFastMode: OChatFastMode? = nil,
+    fastMode: AurotroneChatFastMode? = nil,
+    effectiveFastMode: AurotroneChatFastMode? = nil,
     totalTokens: Int? = nil,
     totalTokensFresh: Bool? = nil,
     contextTokens: Int? = nil,
-    permissionMode: OChatPermissionMode? = nil,
-    toolOverrides: OChatSessionToolOverrides? = nil,
+    permissionMode: AurotroneChatPermissionMode? = nil,
+    toolOverrides: AurotroneChatSessionToolOverrides? = nil,
     hasActiveRun: Bool? = nil,
-    activeRunIds: [String]? = nil) -> OChatSessionEntry
+    activeRunIds: [String]? = nil) -> AurotroneChatSessionEntry
 {
-    OChatSessionEntry(
+    AurotroneChatSessionEntry(
         key: key,
         displayName: displayName,
         updatedAt: updatedAt,
@@ -276,11 +276,11 @@ private func sessionEntry(
 }
 
 private func sessionsResponse(
-    _ sessions: [OChatSessionEntry],
+    _ sessions: [AurotroneChatSessionEntry],
     ts: Double? = nil,
-    defaults: OChatSessionsDefaults? = nil) -> OChatSessionsListResponse
+    defaults: AurotroneChatSessionsDefaults? = nil) -> AurotroneChatSessionsListResponse
 {
-    OChatSessionsListResponse(
+    AurotroneChatSessionsListResponse(
         ts: ts,
         path: nil,
         count: sessions.count,
@@ -290,8 +290,8 @@ private func sessionsResponse(
 
 private func composerSessions(
     sessionId: String?,
-    permissionMode: OChatPermissionMode? = nil,
-    toolOverrides: OChatSessionToolOverrides? = nil) -> [OChatSessionsListResponse]
+    permissionMode: AurotroneChatPermissionMode? = nil,
+    toolOverrides: AurotroneChatSessionToolOverrides? = nil) -> [AurotroneChatSessionsListResponse]
 {
     [sessionsResponse([sessionEntry(
         sessionId: sessionId,
@@ -299,15 +299,15 @@ private func composerSessions(
         toolOverrides: toolOverrides)])]
 }
 
-private func permissionPatchCatalog() -> OChatComposerCapabilityCatalog {
-    OChatComposerCapabilityCatalog(
+private func permissionPatchCatalog() -> AurotroneChatComposerCapabilityCatalog {
+    AurotroneChatComposerCapabilityCatalog(
         sessionSettingsAvailable: true,
         permissionMutationAvailable: true,
         sessionSettingsCASAvailable: true)
 }
 
-private func thinkingOption(_ id: String, label: String? = nil) -> OChatThinkingLevelOption {
-    OChatThinkingLevelOption(id: id, label: label ?? id)
+private func thinkingOption(_ id: String, label: String? = nil) -> AurotroneChatThinkingLevelOption {
+    AurotroneChatThinkingLevelOption(id: id, label: label ?? id)
 }
 
 private func modelChoice(
@@ -319,9 +319,9 @@ private func modelChoice(
     unavailableUntil: Int? = nil,
     reasoning: Bool? = nil,
     supportsFastMode: Bool? = nil,
-    thinkingLevels: [OChatThinkingLevelOption]? = nil) -> OChatModelChoice
+    thinkingLevels: [AurotroneChatThinkingLevelOption]? = nil) -> AurotroneChatModelChoice
 {
-    OChatModelChoice(
+    AurotroneChatModelChoice(
         modelID: id,
         name: name,
         provider: provider,
@@ -334,7 +334,7 @@ private func modelChoice(
         thinkingLevels: thinkingLevels)
 }
 
-private func opusChoice(available: Bool, unavailableReason: String? = nil) -> OChatModelChoice {
+private func opusChoice(available: Bool, unavailableReason: String? = nil) -> AurotroneChatModelChoice {
     modelChoice(
         id: "claude-opus-4-6",
         name: "Claude Opus 4.6",
@@ -342,18 +342,18 @@ private func opusChoice(available: Bool, unavailableReason: String? = nil) -> OC
         unavailableReason: unavailableReason)
 }
 
-private func sessionsResponse(selecting choice: OChatModelChoice) -> OChatSessionsListResponse {
+private func sessionsResponse(selecting choice: AurotroneChatModelChoice) -> AurotroneChatSessionsListResponse {
     sessionsResponse(sessionEntry(model: choice.modelID, modelProvider: choice.provider))
 }
 
-private func reasoningModelChoices() -> [OChatModelChoice] {
+private func reasoningModelChoices() -> [AurotroneChatModelChoice] {
     [
         modelChoice(id: "model-a", name: "A", provider: "openai", reasoning: true),
         modelChoice(id: "model-b", name: "B", provider: "openai", reasoning: true),
     ]
 }
 
-private func reasoningModelSessions(levels: [OChatThinkingLevelOption]) -> OChatSessionsListResponse {
+private func reasoningModelSessions(levels: [AurotroneChatThinkingLevelOption]) -> AurotroneChatSessionsListResponse {
     sessionsResponse(sessionEntry(
         model: "model-a",
         modelProvider: "openai",
@@ -364,9 +364,9 @@ private func reasoningModelSessions(levels: [OChatThinkingLevelOption]) -> OChat
 private func openAIModelPatchResult(
     _ model: String,
     thinking: String?,
-    levels: [OChatThinkingLevelOption]? = nil) -> OChatModelPatchResult
+    levels: [AurotroneChatThinkingLevelOption]? = nil) -> AurotroneChatModelPatchResult
 {
-    OChatModelPatchResult(
+    AurotroneChatModelPatchResult(
         modelProvider: "openai",
         model: model,
         thinkingLevel: thinking,
@@ -374,9 +374,9 @@ private func openAIModelPatchResult(
 }
 
 private func sessionsResponse(
-    _ session: OChatSessionEntry,
+    _ session: AurotroneChatSessionEntry,
     ts: Double? = 1,
-    defaults: OChatSessionsDefaults? = nil) -> OChatSessionsListResponse
+    defaults: AurotroneChatSessionsDefaults? = nil) -> AurotroneChatSessionsListResponse
 {
     sessionsResponse([session], ts: ts, defaults: defaults)
 }
@@ -385,9 +385,9 @@ private func historyPayloadWithoutRunState(
     sessionKey: String = "main",
     sessionId: String? = "sess-main",
     messages: [AnyCodable] = [],
-    thinkingLevel: String = "off") -> OChatHistoryPayload
+    thinkingLevel: String = "off") -> AurotroneChatHistoryPayload
 {
-    OChatHistoryPayload(
+    AurotroneChatHistoryPayload(
         sessionKey: sessionKey,
         sessionId: sessionId,
         messages: messages,
@@ -398,10 +398,10 @@ private func commandChoice(
     name: String,
     aliases: [String],
     description: String = "",
-    source: OChatCommandChoice.Source = .command,
-    acceptsArgs: Bool = false) -> OChatCommandChoice
+    source: AurotroneChatCommandChoice.Source = .command,
+    acceptsArgs: Bool = false) -> AurotroneChatCommandChoice
 {
-    OChatCommandChoice(
+    AurotroneChatCommandChoice(
         id: "\(source.rawValue):\(name)",
         name: name,
         textAliases: aliases,
@@ -445,20 +445,20 @@ private final class ToolActivityRecorder {
 private func makeViewModel(
     sessionKey: String = "main",
     activeAgentId: String? = nil,
-    historyResponses: [OChatHistoryPayload] = [historyPayload()],
+    historyResponses: [AurotroneChatHistoryPayload] = [historyPayload()],
     sessionRoutingContract: String? = nil,
-    sessionsResponses: [OChatSessionsListResponse] = [],
-    modelResponses: [[OChatModelChoice]] = [],
+    sessionsResponses: [AurotroneChatSessionsListResponse] = [],
+    modelResponses: [[AurotroneChatModelChoice]] = [],
     modelAvailabilityIsSessionScoped: Bool = false,
-    modelCatalogHook: (@Sendable (Int) async throws -> OChatModelCatalogSnapshot?)? = nil,
-    modelPatchResults: [OChatModelPatchResult?] = [],
-    thinkingPatchResults: [OChatModelPatchResult?] = [],
-    commandResponses: [[OChatCommandChoice]] = [],
+    modelCatalogHook: (@Sendable (Int) async throws -> AurotroneChatModelCatalogSnapshot?)? = nil,
+    modelPatchResults: [AurotroneChatModelPatchResult?] = [],
+    thinkingPatchResults: [AurotroneChatModelPatchResult?] = [],
+    commandResponses: [[AurotroneChatCommandChoice]] = [],
     requestHistoryHook: (@Sendable (String) async throws -> Void)? = nil,
     fetchProgressCardHook: (@Sendable (String, String?) async throws -> ProgressCard?)? = nil,
     progressCardStoreAvailable: Bool? = nil,
     advertisedMethodHook: (@Sendable (String) async -> Bool?)? = nil,
-    historyResponseHook: (@Sendable (String, Int, [String]) async throws -> OChatHistoryPayload?)? = nil,
+    historyResponseHook: (@Sendable (String, Int, [String]) async throws -> AurotroneChatHistoryPayload?)? = nil,
     setActiveSessionHook: (@Sendable (String) async throws -> Void)? = nil,
     createSessionHook: (@Sendable (String, String?) async throws -> Void)? = nil,
     resetSessionHook: (@Sendable (String) async throws -> Void)? = nil,
@@ -466,21 +466,21 @@ private func makeViewModel(
     setSessionModelHook: (@Sendable (String?) async throws -> Void)? = nil,
     setSessionThinkingHook: (@Sendable (String) async throws -> Void)? = nil,
     sessionSettingsPatchHook: (
-        @Sendable (OChatSessionSettingsPatch) async throws -> OChatModelPatchResult?)? = nil,
-    composerCapabilityCatalog: OChatComposerCapabilityCatalog? = nil,
+        @Sendable (AurotroneChatSessionSettingsPatch) async throws -> AurotroneChatModelPatchResult?)? = nil,
+    composerCapabilityCatalog: AurotroneChatComposerCapabilityCatalog? = nil,
     composerCapabilityCatalogHook: (
-        @Sendable (String, String?) async -> OChatComposerCapabilityCatalog)? = nil,
+        @Sendable (String, String?) async -> AurotroneChatComposerCapabilityCatalog)? = nil,
     renameSessionHook: (@Sendable (String, String) async throws -> Void)? = nil,
     setSessionPinnedHook: (@Sendable (String, Bool) async throws -> Void)? = nil,
     setSessionArchivedHook: (@Sendable (String, Bool) async throws -> Void)? = nil,
     listSessionsHook: (
-        @Sendable (TestSessionListQuery) async throws -> OChatSessionsListResponse?)? = nil,
-    sendMessageHook: (@Sendable (String) async throws -> OChatSendResponse)? = nil,
+        @Sendable (TestSessionListQuery) async throws -> AurotroneChatSessionsListResponse?)? = nil,
+    sendMessageHook: (@Sendable (String) async throws -> AurotroneChatSendResponse)? = nil,
     sendMessageStatus: String = "ok",
-    waitForRunCompletionHook: (@Sendable (String, Int) async -> OChatRunObservation)? = nil,
+    waitForRunCompletionHook: (@Sendable (String, Int) async -> AurotroneChatRunObservation)? = nil,
     acquireSessionSettingsRouteLeaseHook: (@Sendable () async -> Void)? = nil,
     swarmEnabledHook: (@Sendable (String) async throws -> Bool)? = nil,
-    listChildSessionsHook: (@Sendable (String) async throws -> OChatChildSessionsResult)? = nil,
+    listChildSessionsHook: (@Sendable (String) async throws -> AurotroneChatChildSessionsResult)? = nil,
     listQuestionsHook: (@Sendable () async throws -> [QuestionRecord])? = nil,
     healthResponses: [Bool] = [true],
     initialThinkingLevel: String? = nil,
@@ -496,7 +496,7 @@ private func makeViewModel(
     onThinkingPreferenceChanged: (@MainActor @Sendable (String?) -> Void)? = nil,
     onVerboseLevelChanged: (@MainActor @Sendable (String) -> Void)? = nil,
     onVerbosePreferenceChanged: (@MainActor @Sendable (String?) -> Void)? = nil) async
-    -> (TestChatTransport, OChatViewModel)
+    -> (TestChatTransport, AurotroneChatViewModel)
 {
     // Default to a throwaway suite so model selections in unrelated tests never
     // write favorites/recents into the test host's standard UserDefaults.
@@ -539,7 +539,7 @@ private func makeViewModel(
         listChildSessionsHook: listChildSessionsHook,
         listQuestionsHook: listQuestionsHook,
         healthResponses: healthResponses)
-    let vm = OChatViewModel(
+    let vm = AurotroneChatViewModel(
         sessionKey: sessionKey,
         transport: transport,
         activeAgentId: activeAgentId,
@@ -558,7 +558,7 @@ private func makeViewModel(
 
 @MainActor
 private func loadAndWaitBootstrap(
-    vm: OChatViewModel,
+    vm: AurotroneChatViewModel,
     sessionId: String? = nil) async throws
 {
     vm.load()
@@ -570,7 +570,7 @@ private func loadAndWaitBootstrap(
 }
 
 @discardableResult
-private func sendUserMessage(_ vm: OChatViewModel, text: String = "hi") async -> Task<Void, Never>? {
+private func sendUserMessage(_ vm: AurotroneChatViewModel, text: String = "hi") async -> Task<Void, Never>? {
     await MainActor.run {
         vm.input = text
         return vm.send()
@@ -589,7 +589,7 @@ private func waitForSentRunId(after sentRunCount: Int, _ transport: TestChatTran
 @discardableResult
 private func sendMessageAndEmitFinal(
     transport: TestChatTransport,
-    vm: OChatViewModel,
+    vm: AurotroneChatViewModel,
     text: String,
     sessionKey: String = "main") async throws -> String
 {
@@ -616,7 +616,7 @@ private func emitAssistantText(
 {
     transport.emit(
         .agent(
-            OAgentEventPayload(
+            AurotroneAgentEventPayload(
                 runId: runId,
                 seq: seq,
                 stream: "assistant",
@@ -631,7 +631,7 @@ private func emitToolStart(
 {
     transport.emit(
         .agent(
-            OAgentEventPayload(
+            AurotroneAgentEventPayload(
                 runId: runId,
                 seq: seq,
                 stream: "tool",
@@ -651,7 +651,7 @@ private func emitAgentLifecycleEnd(
 {
     transport.emit(
         .agent(
-            OAgentEventPayload(
+            AurotroneAgentEventPayload(
                 runId: runId,
                 seq: seq,
                 stream: "lifecycle",
@@ -664,7 +664,7 @@ private func legacyPlanEvent(
     steps: [AnyCodable],
     explanation: String? = nil,
     seq: Int = 1,
-    timestamp: Int? = 1000) -> OChatTransportEvent
+    timestamp: Int? = 1000) -> AurotroneChatTransportEvent
 {
     var data: [String: AnyCodable] = [
         "phase": AnyCodable("update"),
@@ -673,7 +673,7 @@ private func legacyPlanEvent(
     if let explanation {
         data["explanation"] = AnyCodable(explanation)
     }
-    return .agent(OAgentEventPayload(
+    return .agent(AurotroneAgentEventPayload(
         runId: runId,
         seq: seq,
         stream: "plan",
@@ -858,7 +858,7 @@ private struct ChatTransportRecords: Sendable {
     var sentSessionKeys: [String] = []
     var sentAgentIDs: [String?] = []
     var sentRoutingContracts: [String?] = []
-    var sentSettingsExpectations: [OChatSessionSettingsExpectation?] = []
+    var sentSettingsExpectations: [AurotroneChatSessionSettingsExpectation?] = []
     var sentMessages: [String] = []
     var sentRunIds: [String] = []
     var commandSessionKeys: [String] = []
@@ -868,7 +868,7 @@ private struct ChatTransportRecords: Sendable {
     var patchedModels: [String?] = []
     var patchedModelTargets: [(sessionKey: String, agentID: String?)] = []
     var patchedThinkingLevels: [String] = []
-    var sessionSettingsPatches: [OChatSessionSettingsPatch] = []
+    var sessionSettingsPatches: [AurotroneChatSessionSettingsPatch] = []
     var sessionSettingsTargets: [(sessionKey: String, agentID: String?)] = []
     var listSessionsQueries: [TestSessionListQuery] = []
     var renamedLabelsByKey: [(key: String, label: String)] = []
@@ -898,22 +898,22 @@ private actor TestChatTransportState {
     }
 }
 
-final class TestChatTransport: @unchecked Sendable, OChatTransport {
+final class TestChatTransport: @unchecked Sendable, AurotroneChatTransport {
     private let state = TestChatTransportState()
-    private let historyResponses: [OChatHistoryPayload]
-    private let sessionsResponses: [OChatSessionsListResponse]
-    private let modelResponses: [[OChatModelChoice]]
+    private let historyResponses: [AurotroneChatHistoryPayload]
+    private let sessionsResponses: [AurotroneChatSessionsListResponse]
+    private let modelResponses: [[AurotroneChatModelChoice]]
     private let modelAvailabilityIsSessionScoped: Bool
-    private let modelCatalogHook: (@Sendable (Int) async throws -> OChatModelCatalogSnapshot?)?
-    private let modelPatchResults: [OChatModelPatchResult?]
-    private let thinkingPatchResults: [OChatModelPatchResult?]
-    private let commandResponses: [[OChatCommandChoice]]
+    private let modelCatalogHook: (@Sendable (Int) async throws -> AurotroneChatModelCatalogSnapshot?)?
+    private let modelPatchResults: [AurotroneChatModelPatchResult?]
+    private let thinkingPatchResults: [AurotroneChatModelPatchResult?]
+    private let commandResponses: [[AurotroneChatCommandChoice]]
     private let requestHistoryHook: (@Sendable (String) async throws -> Void)?
-    private let historyCursorHook: (@Sendable (String, String?) async throws -> OChatHistoryPayload)?
+    private let historyCursorHook: (@Sendable (String, String?) async throws -> AurotroneChatHistoryPayload)?
     private let fetchProgressCardHook: (@Sendable (String, String?) async throws -> ProgressCard?)?
     private let advertisedMethodHook: (@Sendable (String) async -> Bool?)?
     private let historyResponseHook:
-        (@Sendable (String, Int, [String]) async throws -> OChatHistoryPayload?)?
+        (@Sendable (String, Int, [String]) async throws -> AurotroneChatHistoryPayload?)?
     private let setActiveSessionHook: (@Sendable (String) async throws -> Void)?
     private let createSessionHook: (@Sendable (String, String?) async throws -> Void)?
     private let resetSessionHook: (@Sendable (String) async throws -> Void)?
@@ -921,22 +921,22 @@ final class TestChatTransport: @unchecked Sendable, OChatTransport {
     private let setSessionModelHook: (@Sendable (String?) async throws -> Void)?
     private let setSessionThinkingHook: (@Sendable (String) async throws -> Void)?
     private let sessionSettingsPatchHook:
-        (@Sendable (OChatSessionSettingsPatch) async throws -> OChatModelPatchResult?)?
-    private let composerCapabilityCatalog: OChatComposerCapabilityCatalog?
+        (@Sendable (AurotroneChatSessionSettingsPatch) async throws -> AurotroneChatModelPatchResult?)?
+    private let composerCapabilityCatalog: AurotroneChatComposerCapabilityCatalog?
     private let composerCapabilityCatalogHook:
-        (@Sendable (String, String?) async -> OChatComposerCapabilityCatalog)?
+        (@Sendable (String, String?) async -> AurotroneChatComposerCapabilityCatalog)?
     private let renameSessionHook: (@Sendable (String, String) async throws -> Void)?
     private let setSessionPinnedHook: (@Sendable (String, Bool) async throws -> Void)?
     private let setSessionArchivedHook: (@Sendable (String, Bool) async throws -> Void)?
     private let listSessionsHook:
-        (@Sendable (TestSessionListQuery) async throws -> OChatSessionsListResponse?)?
-    private let sendMessageHook: (@Sendable (String) async throws -> OChatSendResponse)?
+        (@Sendable (TestSessionListQuery) async throws -> AurotroneChatSessionsListResponse?)?
+    private let sendMessageHook: (@Sendable (String) async throws -> AurotroneChatSendResponse)?
     private let sendMessageStatus: String
     private let waitForRunCompletionHook:
-        (@Sendable (String, Int) async -> OChatRunObservation)?
+        (@Sendable (String, Int) async -> AurotroneChatRunObservation)?
     private let acquireSessionSettingsRouteLeaseHook: (@Sendable () async -> Void)?
     private let swarmEnabledHook: (@Sendable (String) async throws -> Bool)?
-    private let listChildSessionsHook: (@Sendable (String) async throws -> OChatChildSessionsResult)?
+    private let listChildSessionsHook: (@Sendable (String) async throws -> AurotroneChatChildSessionsResult)?
     private let listQuestionsHook: (@Sendable () async throws -> [QuestionRecord])?
     private let getQuestionHook: (@Sendable (String) async throws -> QuestionRecord)?
     private let resolveQuestionHook: (@Sendable (String, [String: [String]], [String]?) async throws
@@ -944,23 +944,23 @@ final class TestChatTransport: @unchecked Sendable, OChatTransport {
     private let cancelQuestionHook: (@Sendable (String) async throws -> Void)?
     private let healthResponses: [Bool]
 
-    private let stream: AsyncStream<OChatTransportEvent>
-    private let continuation: AsyncStream<OChatTransportEvent>.Continuation
+    private let stream: AsyncStream<AurotroneChatTransportEvent>
+    private let continuation: AsyncStream<AurotroneChatTransportEvent>.Continuation
 
     init(
-        historyResponses: [OChatHistoryPayload],
-        sessionsResponses: [OChatSessionsListResponse] = [],
-        modelResponses: [[OChatModelChoice]] = [],
+        historyResponses: [AurotroneChatHistoryPayload],
+        sessionsResponses: [AurotroneChatSessionsListResponse] = [],
+        modelResponses: [[AurotroneChatModelChoice]] = [],
         modelAvailabilityIsSessionScoped: Bool = false,
-        modelCatalogHook: (@Sendable (Int) async throws -> OChatModelCatalogSnapshot?)? = nil,
-        modelPatchResults: [OChatModelPatchResult?] = [],
-        thinkingPatchResults: [OChatModelPatchResult?] = [],
-        commandResponses: [[OChatCommandChoice]] = [],
+        modelCatalogHook: (@Sendable (Int) async throws -> AurotroneChatModelCatalogSnapshot?)? = nil,
+        modelPatchResults: [AurotroneChatModelPatchResult?] = [],
+        thinkingPatchResults: [AurotroneChatModelPatchResult?] = [],
+        commandResponses: [[AurotroneChatCommandChoice]] = [],
         requestHistoryHook: (@Sendable (String) async throws -> Void)? = nil,
-        historyCursorHook: (@Sendable (String, String?) async throws -> OChatHistoryPayload)? = nil,
+        historyCursorHook: (@Sendable (String, String?) async throws -> AurotroneChatHistoryPayload)? = nil,
         fetchProgressCardHook: (@Sendable (String, String?) async throws -> ProgressCard?)? = nil,
         advertisedMethodHook: (@Sendable (String) async -> Bool?)? = nil,
-        historyResponseHook: (@Sendable (String, Int, [String]) async throws -> OChatHistoryPayload?)? = nil,
+        historyResponseHook: (@Sendable (String, Int, [String]) async throws -> AurotroneChatHistoryPayload?)? = nil,
         setActiveSessionHook: (@Sendable (String) async throws -> Void)? = nil,
         createSessionHook: (@Sendable (String, String?) async throws -> Void)? = nil,
         resetSessionHook: (@Sendable (String) async throws -> Void)? = nil,
@@ -968,21 +968,21 @@ final class TestChatTransport: @unchecked Sendable, OChatTransport {
         setSessionModelHook: (@Sendable (String?) async throws -> Void)? = nil,
         setSessionThinkingHook: (@Sendable (String) async throws -> Void)? = nil,
         sessionSettingsPatchHook: (
-            @Sendable (OChatSessionSettingsPatch) async throws -> OChatModelPatchResult?)? = nil,
-        composerCapabilityCatalog: OChatComposerCapabilityCatalog? = nil,
+            @Sendable (AurotroneChatSessionSettingsPatch) async throws -> AurotroneChatModelPatchResult?)? = nil,
+        composerCapabilityCatalog: AurotroneChatComposerCapabilityCatalog? = nil,
         composerCapabilityCatalogHook: (
-            @Sendable (String, String?) async -> OChatComposerCapabilityCatalog)? = nil,
+            @Sendable (String, String?) async -> AurotroneChatComposerCapabilityCatalog)? = nil,
         renameSessionHook: (@Sendable (String, String) async throws -> Void)? = nil,
         setSessionPinnedHook: (@Sendable (String, Bool) async throws -> Void)? = nil,
         setSessionArchivedHook: (@Sendable (String, Bool) async throws -> Void)? = nil,
         listSessionsHook: (
-            @Sendable (TestSessionListQuery) async throws -> OChatSessionsListResponse?)? = nil,
-        sendMessageHook: (@Sendable (String) async throws -> OChatSendResponse)? = nil,
+            @Sendable (TestSessionListQuery) async throws -> AurotroneChatSessionsListResponse?)? = nil,
+        sendMessageHook: (@Sendable (String) async throws -> AurotroneChatSendResponse)? = nil,
         sendMessageStatus: String = "ok",
-        waitForRunCompletionHook: (@Sendable (String, Int) async -> OChatRunObservation)? = nil,
+        waitForRunCompletionHook: (@Sendable (String, Int) async -> AurotroneChatRunObservation)? = nil,
         acquireSessionSettingsRouteLeaseHook: (@Sendable () async -> Void)? = nil,
         swarmEnabledHook: (@Sendable (String) async throws -> Bool)? = nil,
-        listChildSessionsHook: (@Sendable (String) async throws -> OChatChildSessionsResult)? = nil,
+        listChildSessionsHook: (@Sendable (String) async throws -> AurotroneChatChildSessionsResult)? = nil,
         listQuestionsHook: (@Sendable () async throws -> [QuestionRecord])? = nil,
         getQuestionHook: (@Sendable (String) async throws -> QuestionRecord)? = nil,
         resolveQuestionHook: (@Sendable (String, [String: [String]], [String]?) async throws -> QuestionAnswers)? = nil,
@@ -1026,14 +1026,14 @@ final class TestChatTransport: @unchecked Sendable, OChatTransport {
         self.resolveQuestionHook = resolveQuestionHook
         self.cancelQuestionHook = cancelQuestionHook
         self.healthResponses = healthResponses
-        var cont: AsyncStream<OChatTransportEvent>.Continuation!
+        var cont: AsyncStream<AurotroneChatTransportEvent>.Continuation!
         self.stream = AsyncStream { c in
             cont = c
         }
         self.continuation = cont
     }
 
-    func events() -> AsyncStream<OChatTransportEvent> {
+    func events() -> AsyncStream<AurotroneChatTransportEvent> {
         self.stream
     }
 
@@ -1048,22 +1048,22 @@ final class TestChatTransport: @unchecked Sendable, OChatTransport {
         key: String,
         label _: String?,
         parentSessionKey: String?,
-        worktree _: Bool?) async throws -> OChatCreateSessionResponse
+        worktree _: Bool?) async throws -> AurotroneChatCreateSessionResponse
     {
         if let createSessionHook {
             try await createSessionHook(key, parentSessionKey)
         }
         await self.state.record { $0.createdSessionKeys.append(key) }
         await self.state.record { $0.createdParentSessionKeys.append(parentSessionKey) }
-        return OChatCreateSessionResponse(ok: true, key: key, sessionId: "created-\(key)")
+        return AurotroneChatCreateSessionResponse(ok: true, key: key, sessionId: "created-\(key)")
     }
 
-    func requestHistory(sessionKey: String, cursor: String) async throws -> OChatHistoryPayload {
+    func requestHistory(sessionKey: String, cursor: String) async throws -> AurotroneChatHistoryPayload {
         if let historyCursorHook { return try await historyCursorHook(sessionKey, cursor) }
         return try await self.requestHistory(sessionKey: sessionKey)
     }
 
-    func requestHistory(sessionKey: String) async throws -> OChatHistoryPayload {
+    func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
         if let historyCursorHook { return try await historyCursorHook(sessionKey, nil) }
         let idx = await state.nextHistoryCallIndex()
         if let requestHistoryHook {
@@ -1078,7 +1078,7 @@ final class TestChatTransport: @unchecked Sendable, OChatTransport {
         if idx < self.historyResponses.count {
             return self.historyResponses[idx]
         }
-        return self.historyResponses.last ?? OChatHistoryPayload(
+        return self.historyResponses.last ?? AurotroneChatHistoryPayload(
             sessionKey: sessionKey,
             sessionId: nil,
             messages: [],
@@ -1100,12 +1100,12 @@ final class TestChatTransport: @unchecked Sendable, OChatTransport {
     func loadComposerCapabilityCatalog(
         sessionKey: String,
         agentID: String?,
-        isLocalDraft _: Bool) async -> OChatComposerCapabilityCatalog
+        isLocalDraft _: Bool) async -> AurotroneChatComposerCapabilityCatalog
     {
         if let composerCapabilityCatalogHook {
             return await composerCapabilityCatalogHook(sessionKey, agentID)
         }
-        return self.composerCapabilityCatalog ?? OChatComposerCapabilityCatalog()
+        return self.composerCapabilityCatalog ?? AurotroneChatComposerCapabilityCatalog()
     }
 
     func sendMessage(
@@ -1115,11 +1115,11 @@ final class TestChatTransport: @unchecked Sendable, OChatTransport {
         message: String,
         thinking: String,
         idempotencyKey: String,
-        attachments: [OChatAttachmentPayload]) async throws -> OChatSendResponse
+        attachments: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
     {
         try await self.sendMessage(
             sessionKey: sessionKey,
-            target: OChatSendTarget(
+            target: AurotroneChatSendTarget(
                 agentID: agentID,
                 expectedSessionRoutingContract: expectedSessionRoutingContract,
                 expectedSessionSettings: nil),
@@ -1131,11 +1131,11 @@ final class TestChatTransport: @unchecked Sendable, OChatTransport {
 
     func sendMessage(
         sessionKey: String,
-        target: OChatSendTarget,
+        target: AurotroneChatSendTarget,
         message: String,
         thinking: String,
         idempotencyKey: String,
-        attachments: [OChatAttachmentPayload]) async throws -> OChatSendResponse
+        attachments: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
     {
         await self.state.record { $0.sentAgentIDs.append(target.agentID) }
         await self.state.record { $0.sentRoutingContracts.append(target.expectedSessionRoutingContract) }
@@ -1153,7 +1153,7 @@ final class TestChatTransport: @unchecked Sendable, OChatTransport {
         message: String,
         thinking: String,
         idempotencyKey: String,
-        attachments _: [OChatAttachmentPayload]) async throws -> OChatSendResponse
+        attachments _: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
     {
         await self.state.record { $0.sentSessionKeys.append(sessionKey) }
         await self.state.record { $0.sentMessages.append(message) }
@@ -1162,7 +1162,7 @@ final class TestChatTransport: @unchecked Sendable, OChatTransport {
         if let sendMessageHook {
             return try await sendMessageHook(idempotencyKey)
         }
-        return OChatSendResponse(runId: idempotencyKey, status: self.sendMessageStatus)
+        return AurotroneChatSendResponse(runId: idempotencyKey, status: self.sendMessageStatus)
     }
 
     func abortRun(sessionKey _: String, runId: String) async throws {
@@ -1173,14 +1173,14 @@ final class TestChatTransport: @unchecked Sendable, OChatTransport {
         try await self.swarmEnabledHook?(sessionKey) ?? false
     }
 
-    func listChildSessions(parentKey: String) async throws -> OChatChildSessionsResult {
-        try await self.listChildSessionsHook?(parentKey) ?? OChatChildSessionsResult(rows: [], isComplete: true)
+    func listChildSessions(parentKey: String) async throws -> AurotroneChatChildSessionsResult {
+        try await self.listChildSessionsHook?(parentKey) ?? AurotroneChatChildSessionsResult(rows: [], isComplete: true)
     }
 
     func listSessions(
         limit: Int?,
         search: String?,
-        archived: Bool) async throws -> OChatSessionsListResponse
+        archived: Bool) async throws -> AurotroneChatSessionsListResponse
     {
         let query = TestSessionListQuery(limit: limit, search: search, archived: archived)
         // Single actor hop: bootstrap assertions in older tests race the
@@ -1192,7 +1192,7 @@ final class TestChatTransport: @unchecked Sendable, OChatTransport {
         if idx < self.sessionsResponses.count {
             return self.sessionsResponses[idx]
         }
-        return self.sessionsResponses.last ?? OChatSessionsListResponse(
+        return self.sessionsResponses.last ?? AurotroneChatSessionsListResponse(
             ts: nil,
             path: nil,
             count: 0,
@@ -1233,7 +1233,7 @@ final class TestChatTransport: @unchecked Sendable, OChatTransport {
         }
     }
 
-    func listModels(agentID: String?) async throws -> [OChatModelChoice] {
+    func listModels(agentID: String?) async throws -> [AurotroneChatModelChoice] {
         let idx = await state.recordModelsCall(agentID: agentID)
         if idx < self.modelResponses.count {
             return self.modelResponses[idx]
@@ -1243,7 +1243,7 @@ final class TestChatTransport: @unchecked Sendable, OChatTransport {
 
     func loadModelCatalog(
         sessionKey _: String,
-        agentID: String?) async throws -> OChatModelCatalogSnapshot
+        agentID: String?) async throws -> AurotroneChatModelCatalogSnapshot
     {
         let idx = await state.recordModelsCall(agentID: agentID)
         if let catalog = try await self.modelCatalogHook?(idx) {
@@ -1254,7 +1254,7 @@ final class TestChatTransport: @unchecked Sendable, OChatTransport {
         } else {
             self.modelResponses.last ?? []
         }
-        return OChatModelCatalogSnapshot(
+        return AurotroneChatModelCatalogSnapshot(
             choices: choices,
             availabilityIsSessionScoped: self.modelAvailabilityIsSessionScoped)
     }
@@ -1263,7 +1263,7 @@ final class TestChatTransport: @unchecked Sendable, OChatTransport {
         !self.commandResponses.isEmpty
     }
 
-    func listCommands(sessionKey: String) async throws -> [OChatCommandChoice] {
+    func listCommands(sessionKey: String) async throws -> [AurotroneChatCommandChoice] {
         await self.state.record { $0.commandSessionKeys.append(sessionKey) }
         let idx = await state.nextCommandsCallIndex()
         if idx < self.commandResponses.count {
@@ -1276,15 +1276,15 @@ final class TestChatTransport: @unchecked Sendable, OChatTransport {
         _ = try await self.patchSessionModel(sessionKey: sessionKey, agentID: nil, model: model)
     }
 
-    func acquireSessionSettingsRouteLease() async -> OChatSessionSettingsRouteLease? {
+    func acquireSessionSettingsRouteLease() async -> AurotroneChatSessionSettingsRouteLease? {
         if let acquireSessionSettingsRouteLeaseHook {
             await acquireSessionSettingsRouteLeaseHook()
         }
         let generation = await state.captureSessionSettingsRouteGeneration()
         let transport = self
-        return OChatSessionSettingsRouteLease { sessionKey, agentID, patch in
+        return AurotroneChatSessionSettingsRouteLease { sessionKey, agentID, patch in
             guard await transport.state.records.sessionSettingsRouteGeneration == generation else {
-                throw OChatTransportSendError.notDispatched
+                throw AurotroneChatTransportSendError.notDispatched
             }
             return try await transport.patchSessionSettings(
                 sessionKey: sessionKey,
@@ -1296,7 +1296,7 @@ final class TestChatTransport: @unchecked Sendable, OChatTransport {
     func patchSessionModel(
         sessionKey: String,
         agentID: String?,
-        model: String?) async throws -> OChatModelPatchResult?
+        model: String?) async throws -> AurotroneChatModelPatchResult?
     {
         let index = await state.recordPatchedModel(
             sessionKey: sessionKey,
@@ -1335,7 +1335,7 @@ final class TestChatTransport: @unchecked Sendable, OChatTransport {
     func patchSessionSettings(
         sessionKey: String,
         agentID: String?,
-        patch: OChatSessionSettingsPatch) async throws -> OChatModelPatchResult?
+        patch: AurotroneChatSessionSettingsPatch) async throws -> AurotroneChatModelPatchResult?
     {
         await self.state.sessionSettingsPatchesAppend(
             patch,
@@ -1344,7 +1344,7 @@ final class TestChatTransport: @unchecked Sendable, OChatTransport {
         if let sessionSettingsPatchHook {
             return try await sessionSettingsPatchHook(patch)
         }
-        var result: OChatModelPatchResult?
+        var result: AurotroneChatModelPatchResult?
         if let model = patch.model {
             result = try await self.patchSessionModel(sessionKey: sessionKey, agentID: agentID, model: model)
         }
@@ -1358,7 +1358,7 @@ final class TestChatTransport: @unchecked Sendable, OChatTransport {
             let thinkingResult = try await patchSessionThinking(
                 sessionKey: sessionKey,
                 thinkingLevel: thinkingLevel)
-            result = OChatModelPatchResult(
+            result = AurotroneChatModelPatchResult(
                 key: thinkingResult?.key ?? result?.key ?? sessionKey,
                 modelProvider: thinkingResult?.modelProvider ?? result?.modelProvider,
                 model: thinkingResult?.model ?? result?.model,
@@ -1370,7 +1370,7 @@ final class TestChatTransport: @unchecked Sendable, OChatTransport {
 
     private func patchSessionThinking(
         sessionKey: String,
-        thinkingLevel: String) async throws -> OChatModelPatchResult?
+        thinkingLevel: String) async throws -> AurotroneChatModelPatchResult?
     {
         let index = await state.recordPatchedThinkingLevel(thinkingLevel)
         if let setSessionThinkingHook {
@@ -1382,7 +1382,7 @@ final class TestChatTransport: @unchecked Sendable, OChatTransport {
         if let last = thinkingPatchResults.last {
             return last
         }
-        return OChatModelPatchResult(
+        return AurotroneChatModelPatchResult(
             key: sessionKey,
             modelProvider: nil,
             model: nil,
@@ -1426,13 +1426,13 @@ final class TestChatTransport: @unchecked Sendable, OChatTransport {
 
     func waitForRunCompletion(
         runId: String,
-        timeoutMs: Int) async -> OChatRunObservation
+        timeoutMs: Int) async -> AurotroneChatRunObservation
     {
         await self.state.record { $0.waitCompletionRunIds.append(runId) }
         return await self.waitForRunCompletionHook?(runId, timeoutMs) ?? .unavailable
     }
 
-    func emit(_ evt: OChatTransportEvent) {
+    func emit(_ evt: AurotroneChatTransportEvent) {
         self.continuation.yield(evt)
     }
 
@@ -1512,7 +1512,7 @@ extension TestChatTransportState {
     }
 
     fileprivate func sessionSettingsPatchesAppend(
-        _ patch: OChatSessionSettingsPatch,
+        _ patch: AurotroneChatSessionSettingsPatch,
         sessionKey: String,
         agentID: String?)
     {
@@ -2002,7 +2002,7 @@ struct ChatViewModelTests {
             fetchProgressCardHook: { _, _ in
                 let call = await calls.increment()
                 if call == 1 {
-                    throw OChatProgressCardError.ownerScopeUnavailable
+                    throw AurotroneChatProgressCardError.ownerScopeUnavailable
                 }
                 return progressCard(sessionKey: "agent:research:global", revision: call, markdown: "Supported")
             },
@@ -2013,13 +2013,13 @@ struct ChatViewModelTests {
         // The transport call count advances before its error reaches the view model.
         await waitForObservedState { vm.errorText != nil }
         #expect(await calls.current() == 1)
-        #expect(vm.errorText == OChatTransportUpgradeMessage.progressCardAgentScope)
+        #expect(vm.errorText == AurotroneChatTransportUpgradeMessage.progressCardAgentScope)
         await modelsGate.release()
         let bootstrap = try #require(vm.bootstrapTask)
         await bootstrap.value
         #expect(!vm.isLoading)
         #expect(vm.progressCard?.markdown == "Retained")
-        #expect(vm.errorText == OChatTransportUpgradeMessage.progressCardAgentScope)
+        #expect(vm.errorText == AurotroneChatTransportUpgradeMessage.progressCardAgentScope)
 
         await vm.handleTransportEvent(.progressCardChanged(ProgressCardChangedEvent(
             sessionkey: "agent:research:global", revision: 2)))?.value
@@ -2033,7 +2033,7 @@ struct ChatViewModelTests {
     }
 
     @Test @MainActor func `history canonical progress tuple survives delayed routing`() async throws {
-        let history = try JSONDecoder().decode(OChatHistoryPayload.self, from: Data(
+        let history = try JSONDecoder().decode(AurotroneChatHistoryPayload.self, from: Data(
             #"{"sessionKey":"agent:research:main","sessionId":"research-session","messages":[],"sessionInfo":{"key":"global","agentId":"research","hasActiveRun":false}}"#
                 .utf8))
         let requests = AsyncStringRecorder()
@@ -2057,7 +2057,7 @@ struct ChatViewModelTests {
         let capabilityCalls = AsyncCounter()
         let capabilityReturned = AsyncCounter()
         let requests = AsyncStringRecorder()
-        let history = try JSONDecoder().decode(OChatHistoryPayload.self, from: Data(
+        let history = try JSONDecoder().decode(AurotroneChatHistoryPayload.self, from: Data(
             #"{"sessionKey":"agent:research:main","sessionId":"research-session","messages":[],"sessionInfo":{"key":"global","agentId":"research","hasActiveRun":false}}"#
                 .utf8))
         let (_, vm) = await makeViewModel(
@@ -2092,7 +2092,7 @@ struct ChatViewModelTests {
     }
 
     @Test @MainActor func `retired history cannot restore a canonical progress target`() async throws {
-        let history = try JSONDecoder().decode(OChatHistoryPayload.self, from: Data(
+        let history = try JSONDecoder().decode(AurotroneChatHistoryPayload.self, from: Data(
             #"{"sessionKey":"agent:research:main","messages":[],"sessionInfo":{"key":"global","agentId":"research","hasActiveRun":false}}"#
                 .utf8))
         let requests = AsyncStringRecorder()
@@ -2117,7 +2117,7 @@ struct ChatViewModelTests {
             history,
             for: oldRequest,
             preservingOptimisticLocalMessages: false,
-            decodedMessages: OChatViewModel.decodeMessages(
+            decodedMessages: AurotroneChatViewModel.decodeMessages(
                 history.messages ?? [], activity: history.activity))
         await vm.scheduleProgressCardFetch()?.value
         #expect(await capabilityReturned.current() == 1)
@@ -2129,10 +2129,10 @@ struct ChatViewModelTests {
     func `replacement route refreshes canonical progress history before routing hydration`(
         sequenceGap: Bool) async throws
     {
-        let history = try JSONDecoder().decode(OChatHistoryPayload.self, from: Data(
+        let history = try JSONDecoder().decode(AurotroneChatHistoryPayload.self, from: Data(
             #"{"sessionKey":"agent:research:main","messages":[],"sessionInfo":{"key":"agent:research:workbench","agentId":"research","hasActiveRun":false}}"#
                 .utf8))
-        let oldHistory = try JSONDecoder().decode(OChatHistoryPayload.self, from: Data(
+        let oldHistory = try JSONDecoder().decode(AurotroneChatHistoryPayload.self, from: Data(
             #"{"sessionKey":"agent:research:main","messages":[],"sessionInfo":{"key":"global","agentId":"research","hasActiveRun":false}}"#
                 .utf8))
         let historyGate = SessionSubscribeGate()
@@ -2161,7 +2161,7 @@ struct ChatViewModelTests {
             oldHistory,
             for: oldRequest,
             preservingOptimisticLocalMessages: false,
-            decodedMessages: OChatViewModel.decodeMessages(
+            decodedMessages: AurotroneChatViewModel.decodeMessages(
                 oldHistory.messages ?? [], activity: oldHistory.activity))
         await historyGate.release()
         await recovery?.value
@@ -2177,7 +2177,7 @@ struct ChatViewModelTests {
             historyResponses: [historyPayload(sessionKey: "global", canonicalKey: "global", agentId: "research")],
             sessionRoutingContract: "per-sender|workbench|main",
             fetchProgressCardHook: { key, agentID in
-                let owner = agentID ?? OChatSessionKey.agentID(from: key) ?? "main"
+                let owner = agentID ?? AurotroneChatSessionKey.agentID(from: key) ?? "main"
                 return progressCard(sessionKey: "agent:\(owner):global", revision: 1, markdown: "\(owner) raw global")
             },
             progressCardStoreAvailable: true)
@@ -2325,11 +2325,11 @@ struct ChatViewModelTests {
     }
 
     @Test @MainActor func `tool input delta updates the matching pending edit diff`() {
-        let viewModel = OChatViewModel(
+        let viewModel = AurotroneChatViewModel(
             sessionKey: "main",
             transport: TestChatTransport(historyResponses: []))
         viewModel.sessionId = "run-1"
-        viewModel.handleTransportEvent(.agent(OAgentEventPayload(
+        viewModel.handleTransportEvent(.agent(AurotroneAgentEventPayload(
             runId: "run-1",
             seq: 1,
             stream: "tool",
@@ -2340,7 +2340,7 @@ struct ChatViewModelTests {
                 "toolCallId": AnyCodable("tool-1"),
                 "args": AnyCodable(["patch": "*** Begin Patch"]),
             ])))
-        viewModel.handleTransportEvent(.agent(OAgentEventPayload(
+        viewModel.handleTransportEvent(.agent(AurotroneAgentEventPayload(
             runId: "run-1",
             seq: 2,
             stream: "tool",
@@ -2370,8 +2370,8 @@ struct ChatViewModelTests {
         let transport = TestChatTransport(
             historyResponses: [],
             swarmEnabledHook: { _ in try await script.next() },
-            listChildSessionsHook: { _ in OChatChildSessionsResult(rows: [swarmChild], isComplete: true) })
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
+            listChildSessionsHook: { _ in AurotroneChatChildSessionsResult(rows: [swarmChild], isComplete: true) })
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
 
         await viewModel.refreshSwarmCapability()
         #expect(viewModel.swarmEnabled)
@@ -2395,8 +2395,8 @@ struct ChatViewModelTests {
         let transport = TestChatTransport(
             historyResponses: [],
             swarmEnabledHook: { _ in try await script.next() },
-            listChildSessionsHook: { _ in OChatChildSessionsResult(rows: [swarmChild], isComplete: true) })
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
+            listChildSessionsHook: { _ in AurotroneChatChildSessionsResult(rows: [swarmChild], isComplete: true) })
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
 
         await viewModel.refreshSwarmCapability()
         #expect(viewModel.activeSwarmGroups.isEmpty)
@@ -2420,7 +2420,7 @@ struct ChatViewModelTests {
                 }
                 return false
             })
-        let viewModel = OChatViewModel(sessionKey: "global", transport: transport, activeAgentId: "research")
+        let viewModel = AurotroneChatViewModel(sessionKey: "global", transport: transport, activeAgentId: "research")
         let older = Task { await viewModel.refreshSwarmCapability() }
         await olderGate.waitUntilBlocked()
 
@@ -2441,8 +2441,8 @@ struct ChatViewModelTests {
         let transport = TestChatTransport(
             historyResponses: [],
             swarmEnabledHook: { _ in try await script.next() },
-            listChildSessionsHook: { _ in OChatChildSessionsResult(rows: [swarmChild], isComplete: false) })
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
+            listChildSessionsHook: { _ in AurotroneChatChildSessionsResult(rows: [swarmChild], isComplete: false) })
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
 
         await viewModel.refreshSwarmCapability()
         #expect(viewModel.swarmEnabled)
@@ -2464,8 +2464,8 @@ struct ChatViewModelTests {
         let transport = TestChatTransport(
             historyResponses: [],
             swarmEnabledHook: { _ in try await script.next() },
-            listChildSessionsHook: { _ in OChatChildSessionsResult(rows: [swarmChild], isComplete: true) })
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
+            listChildSessionsHook: { _ in AurotroneChatChildSessionsResult(rows: [swarmChild], isComplete: true) })
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
 
         await viewModel.refreshSwarmCapability()
         #expect(viewModel.swarmEnabled)
@@ -2484,7 +2484,7 @@ struct ChatViewModelTests {
             refreshStarted.continuation.yield()
             return nil
         })
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         viewModel.swarmEnabled = true
 
         viewModel.handleTransportEvent(.sessionsChanged(.init(
@@ -2527,7 +2527,7 @@ struct ChatViewModelTests {
         let transport = TestChatTransport(
             historyResponses: [],
             sessionsResponses: [sessionsResponse([waiting, helper]), sessionsResponse([idle, finished])])
-        let viewModel = OChatViewModel(sessionKey: parent.key, transport: transport)
+        let viewModel = AurotroneChatViewModel(sessionKey: parent.key, transport: transport)
         viewModel.sessions = [parent, helper]
         #expect(viewModel.subagentWait == nil)
 
@@ -2550,10 +2550,10 @@ struct ChatViewModelTests {
     }
 
     @Test @MainActor func `unchanged Swarm progress still follows parent ownership`() {
-        let model = OChatViewModel(
+        let model = AurotroneChatViewModel(
             sessionKey: "global", transport: TestChatTransport(historyResponses: []), activeAgentId: "work")
         defer { model.detachTransport() }
-        let note = OChatSessionsChangedEvent(
+        let note = AurotroneChatSessionsChangedEvent(
             sessionKey: "global", agentId: "work", reason: "swarm-note", swarmGroupId: "swarm:global:turn",
             kind: "log", text: "Ready")
         model.swarmEnabled = true
@@ -2582,7 +2582,7 @@ struct ChatViewModelTests {
             historyResponses: [])
         viewModel.swarmEnabled = true
         let initial = viewModel.swarmActivityState
-        let foreign = OChatSessionsChangedEvent(
+        let foreign = AurotroneChatSessionsChangedEvent(
             sessionKey: "global",
             agentId: "main",
             reason: "swarm-note",
@@ -2593,7 +2593,7 @@ struct ChatViewModelTests {
         viewModel.handleTransportEvent(.sessionsChanged(foreign))
         #expect(viewModel.swarmActivityState == initial)
 
-        let selected = OChatSessionsChangedEvent(
+        let selected = AurotroneChatSessionsChangedEvent(
             sessionKey: "global",
             agentId: "work",
             reason: "swarm-note",
@@ -2605,7 +2605,7 @@ struct ChatViewModelTests {
     }
 
     @Test @MainActor func `sidebar question previews use request text across sessions and retire terminal cards`() {
-        let viewModel = OChatViewModel(
+        let viewModel = AurotroneChatViewModel(
             sessionKey: "main",
             transport: TestChatTransport(historyResponses: []))
         let record = QuestionRecord(
@@ -2629,7 +2629,7 @@ struct ChatViewModelTests {
 
     @Test @MainActor func `detached question refresh cannot restore requests or restart expiry tasks`() async {
         let gate = QuestionListGate()
-        let viewModel = OChatViewModel(
+        let viewModel = AurotroneChatViewModel(
             sessionKey: "main",
             transport: TestChatTransport(historyResponses: [], listQuestionsHook: { await gate.wait() }))
         viewModel.upsertQuestion(chatQuestionRecord(id: "old-owner"))
@@ -2654,8 +2654,8 @@ struct ChatViewModelTests {
                 return QuestionAnswers(answers: [:])
             },
             cancelQuestionHook: { _ in Issue.record("A retired question must not cancel") })
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
-        let attachment = OPendingAttachment(
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
+        let attachment = AurotronePendingAttachment(
             url: nil, data: Data("fixture".utf8), fileName: "fixture.txt", mimeType: "text/plain", preview: nil)
         viewModel.attachments = [attachment]
         viewModel.input = "Keep this attachment draft"
@@ -2675,7 +2675,7 @@ struct ChatViewModelTests {
     }
 
     @Test @MainActor func `multi question records contribute every question once to sidebar totals`() {
-        let viewModel = OChatViewModel(
+        let viewModel = AurotroneChatViewModel(
             sessionKey: "main", transport: TestChatTransport(historyResponses: []))
         let sessionKey = "agent:main:inactive"
         for (id, count) in [("older", 3), ("newer", 2)] {
@@ -2702,7 +2702,7 @@ struct ChatViewModelTests {
 
     @Test(arguments: [0.0, 15.0]) @MainActor
     func `local question expiry invalidates controls and keeps its transcript summary`(lateness: TimeInterval) {
-        let viewModel = OChatViewModel(
+        let viewModel = AurotroneChatViewModel(
             sessionKey: "main",
             transport: TestChatTransport(historyResponses: []))
         defer { viewModel.detachTransport() }
@@ -2741,7 +2741,7 @@ struct ChatViewModelTests {
     }
 
     @Test @MainActor func `foreground return expires overdue question drafts before async refresh`() async {
-        let viewModel = OChatViewModel(
+        let viewModel = AurotroneChatViewModel(
             sessionKey: "main",
             transport: TestChatTransport(historyResponses: [historyPayload()]))
         defer { viewModel.detachTransport() }
@@ -2774,7 +2774,7 @@ struct ChatViewModelTests {
         let transport = TestChatTransport(
             historyResponses: [],
             listQuestionsHook: { await gate.wait() })
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         let refresh = Task { await viewModel.refreshQuestions() }
         await gate.waitUntilWaiting()
 
@@ -2795,7 +2795,7 @@ struct ChatViewModelTests {
                     message: "unknown method: question.list",
                     details: nil)
             })
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         viewModel.upsertQuestion(chatQuestionRecord(id: "ask_stale"))
 
         await viewModel.refreshQuestions()
@@ -2839,7 +2839,7 @@ struct ChatViewModelTests {
                         "requiredScopes": AnyCodable(["operator.questions"]),
                     ])
             })
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         viewModel.upsertQuestion(chatQuestionRecord(id: "ask_stale"))
 
         await viewModel.refreshQuestions()
@@ -2857,7 +2857,7 @@ struct ChatViewModelTests {
                     message: "try again",
                     details: nil)
             })
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         viewModel.upsertQuestion(chatQuestionRecord(id: "ask_live"))
 
         await viewModel.refreshQuestions()
@@ -2872,7 +2872,7 @@ struct ChatViewModelTests {
             historyResponses: [historyPayload()],
             requestHistoryHook: { _ in _ = await historyCalls.increment() },
             listQuestionsHook: { await questionGate.wait() })
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
 
         viewModel.load()
         await questionGate.waitUntilWaiting()
@@ -2886,7 +2886,7 @@ struct ChatViewModelTests {
         let transport = TestChatTransport(
             historyResponses: [],
             listQuestionsHook: { await race.request() })
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         let initialRefresh = Task { await viewModel.refreshQuestions() }
         await race.waitUntilFirstWaiting()
 
@@ -2902,7 +2902,7 @@ struct ChatViewModelTests {
         let transport = TestChatTransport(
             historyResponses: [],
             listQuestionsHook: { [] })
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         viewModel.upsertQuestion(chatQuestionRecord(id: "ask_done"))
         viewModel.resolveQuestionEvent(.init(id: "ask_done", status: .answered))
 
@@ -2922,7 +2922,7 @@ struct ChatViewModelTests {
             getQuestionHook: { id in
                 chatQuestionRecord(id: id, status: .answered, answers: answers)
             })
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         viewModel.upsertQuestion(chatQuestionRecord(id: "ask_missing"))
 
         await viewModel.refreshQuestions()
@@ -2945,7 +2945,7 @@ struct ChatViewModelTests {
                     message: "question '\(id)' was not found",
                     details: ["reason": AnyCodable("QUESTION_NOT_FOUND")])
             })
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         viewModel.upsertQuestion(chatQuestionRecord(id: "ask_missing"))
         #expect(viewModel.liveTurn.questionID == "ask_missing")
 
@@ -2985,7 +2985,7 @@ struct ChatViewModelTests {
                 _ = await getCalls.increment()
                 return chatQuestionRecord(id: id, status: .cancelled)
             })
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         viewModel.questionRefreshRetryDelaysMs = [0]
         viewModel.upsertQuestion(chatQuestionRecord(id: "ask_retry"))
 
@@ -3023,7 +3023,7 @@ struct ChatViewModelTests {
                 return chatQuestionRecord(id: id, status: .answered)
             },
             cancelQuestionHook: { _ in })
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         viewModel.questionRefreshRetryDelaysMs = [0]
         viewModel.upsertQuestion(recovering)
         viewModel.upsertQuestion(unrelated)
@@ -3077,7 +3077,7 @@ struct ChatViewModelTests {
                 }
                 return chatQuestionRecord(id: id, status: .cancelled)
             })
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         viewModel.questionRefreshRetryDelaysMs = [0]
         viewModel.upsertQuestion(progressed)
         viewModel.upsertQuestion(recovering)
@@ -3108,7 +3108,7 @@ struct ChatViewModelTests {
                 }
                 return []
             })
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         viewModel.questionRefreshRetryDelaysMs = [25]
         let question = chatQuestionRecord(id: "ask_backoff")
         viewModel.upsertQuestion(question)
@@ -3135,7 +3135,7 @@ struct ChatViewModelTests {
                     message: "retry",
                     details: nil)
             })
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         viewModel.questionRefreshRetryDelaysMs = [0, 0, 0]
 
         await viewModel.refreshQuestions()
@@ -3157,7 +3157,7 @@ struct ChatViewModelTests {
                 #expect(answers == ["choice": ["Two"]])
                 return QuestionAnswers(answers: ["choice": AnyCodable(["Two"])])
             })
-        let model = OChatViewModel(sessionKey: "main", transport: transport)
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         defer { model.detachTransport() }
         model.upsertQuestion(chatQuestionRecord(id: "old", expiresAtMs: 3_000_000_000_000))
         model.upsertQuestion(chatQuestionRecord(id: "next"))
@@ -3180,7 +3180,7 @@ struct ChatViewModelTests {
     }
 
     @Test @MainActor func `live question stays visible during submission without accepting another tap`() async throws {
-        let model = OChatViewModel(sessionKey: "main", transport: TestChatTransport(historyResponses: []))
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: TestChatTransport(historyResponses: []))
         defer { model.detachTransport() }
         model.upsertQuestion(chatQuestionRecord(id: "other", sessionKey: "another"))
         model.upsertQuestion(chatQuestionRecord(id: "sending"))
@@ -3201,7 +3201,7 @@ struct ChatViewModelTests {
     }
 
     @Test @MainActor func `visible questions filter by current session`() {
-        let viewModel = OChatViewModel(
+        let viewModel = AurotroneChatViewModel(
             sessionKey: "main",
             transport: TestChatTransport(historyResponses: []))
         viewModel.upsertQuestion(chatQuestionRecord(id: "ask_main"))
@@ -3219,9 +3219,9 @@ struct ChatViewModelTests {
                 #expect(id == "ask_secret")
                 #expect(answers == ["credential": ["  synthetic-value  "]])
                 #expect(hosts == ["uploads.example.test", "api.example.test"])
-                return try OChatGatewayPayloadCodec.decodeQuestionAnswer(response)
+                return try AurotroneChatGatewayPayloadCodec.decodeQuestionAnswer(response)
             })
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         viewModel.upsertQuestion(QuestionRecord(
             id: "ask_secret",
             questions: [.init(
@@ -3252,7 +3252,7 @@ struct ChatViewModelTests {
             cancelQuestionHook: { id in
                 await cancelledIDs.append(id)
             })
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         viewModel.upsertQuestion(chatQuestionRecord(id: "ask_skip"))
 
         await viewModel.skipQuestion(viewModel.questionCards[0])
@@ -3265,7 +3265,7 @@ struct ChatViewModelTests {
 
     @Test func `context usage fraction validates freshness and token bounds`() {
         func fraction(total: Int?, fresh: Bool? = true, context: Int?) -> Double? {
-            OChatViewModel.chatContextUsageFraction(
+            AurotroneChatViewModel.chatContextUsageFraction(
                 for: sessionEntry(
                     totalTokens: total,
                     totalTokensFresh: fresh,
@@ -3283,7 +3283,7 @@ struct ChatViewModelTests {
     }
 
     @Test @MainActor func `live usage is ordered monotonic and telemetry-only for advertised runs`() {
-        let viewModel = OChatViewModel(
+        let viewModel = AurotroneChatViewModel(
             sessionKey: "main",
             transport: TestChatTransport(historyResponses: []))
         var session = sessionEntry()
@@ -3318,13 +3318,13 @@ struct ChatViewModelTests {
             seq: 1)))
         #expect(viewModel.liveRunOutputTokens == 4)
 
-        viewModel.handleTransportEvent(.agent(OAgentEventPayload(
+        viewModel.handleTransportEvent(.agent(AurotroneAgentEventPayload(
             runId: "remote-z",
             seq: 2,
             stream: "assistant",
             ts: 2,
             data: ["text": AnyCodable("must stay remote")])))
-        viewModel.handleTransportEvent(.agent(OAgentEventPayload(
+        viewModel.handleTransportEvent(.agent(AurotroneAgentEventPayload(
             runId: "remote-z",
             seq: 3,
             stream: "tool",
@@ -3339,7 +3339,7 @@ struct ChatViewModelTests {
     }
 
     @Test @MainActor func `sequence gap invalidates incomplete advertised usage`() {
-        let viewModel = OChatViewModel(
+        let viewModel = AurotroneChatViewModel(
             sessionKey: "main",
             transport: TestChatTransport(historyResponses: []))
         var running = sessionEntry()
@@ -3359,7 +3359,7 @@ struct ChatViewModelTests {
     }
 
     @Test @MainActor func `session switch clears advertised runs when the row is missing`() {
-        let viewModel = OChatViewModel(
+        let viewModel = AurotroneChatViewModel(
             sessionKey: "main",
             transport: TestChatTransport(historyResponses: []))
         var running = sessionEntry()
@@ -3375,7 +3375,7 @@ struct ChatViewModelTests {
     }
 
     @Test @MainActor func `snapshot row omission clears stale exact run projection`() {
-        let viewModel = OChatViewModel(
+        let viewModel = AurotroneChatViewModel(
             sessionKey: "main",
             transport: TestChatTransport(historyResponses: []))
         var running = sessionEntry()
@@ -3393,7 +3393,7 @@ struct ChatViewModelTests {
     }
 
     @Test @MainActor func `history snapshot omission clears stale exact run ids`() {
-        let viewModel = OChatViewModel(
+        let viewModel = AurotroneChatViewModel(
             sessionKey: "main",
             transport: TestChatTransport(historyResponses: []))
         var running = sessionEntry()
@@ -3413,7 +3413,7 @@ struct ChatViewModelTests {
     }
 
     @Test @MainActor func `event tombstone clears stale exact run projection`() {
-        let viewModel = OChatViewModel(
+        let viewModel = AurotroneChatViewModel(
             sessionKey: "main",
             transport: TestChatTransport(historyResponses: []))
         var running = sessionEntry()
@@ -3435,7 +3435,7 @@ struct ChatViewModelTests {
 
     @Test @MainActor func `project continuation shows activity without claiming a run id`() {
         let key = "agent:main:dashboard:billing"
-        let vm = OChatViewModel(sessionKey: key, transport: TestChatTransport(historyResponses: []))
+        let vm = AurotroneChatViewModel(sessionKey: key, transport: TestChatTransport(historyResponses: []))
         defer { vm.detachTransport() }
         vm.replaceMessages([cacheMessage(role: "user", text: "Move to Billing and review the files", timestamp: 1)])
         vm.sessions = [sessionEntry(key: key, updatedAt: 1, hasActiveRun: true, activeRunIds: ["original"])]
@@ -3465,7 +3465,7 @@ struct ChatViewModelTests {
     }
 
     @Test @MainActor func `lifecycle tombstone clears instead of inferring an exact run id`() {
-        let viewModel = OChatViewModel(
+        let viewModel = AurotroneChatViewModel(
             sessionKey: "main",
             transport: TestChatTransport(historyResponses: []))
         var running = sessionEntry()
@@ -3480,7 +3480,7 @@ struct ChatViewModelTests {
             reason: "run-progress",
             phase: "start",
             runId: "run-hidden",
-            session: OChatSessionEntry(
+            session: AurotroneChatSessionEntry(
                 key: "main",
                 updatedAt: 2,
                 status: "running",
@@ -3494,7 +3494,7 @@ struct ChatViewModelTests {
             reason: "run-progress",
             phase: "start",
             runId: "run-hidden",
-            session: OChatSessionEntry(
+            session: AurotroneChatSessionEntry(
                 key: "main",
                 updatedAt: 3,
                 status: "running",
@@ -3511,7 +3511,7 @@ struct ChatViewModelTests {
     }
 
     @Test @MainActor func `session message tombstone clears stale exact run ids`() throws {
-        let viewModel = OChatViewModel(
+        let viewModel = AurotroneChatViewModel(
             sessionKey: "main",
             transport: TestChatTransport(historyResponses: []))
         var running = sessionEntry()
@@ -3519,7 +3519,7 @@ struct ChatViewModelTests {
         running.activeRunIds = ["run-stale"]
         viewModel.sessions = [running]
         let omitted = try JSONDecoder().decode(
-            OSessionMessageEventPayload.self,
+            AurotroneSessionMessageEventPayload.self,
             from: Data(
                 #"{"sessionKey":"main","hasActiveRun":true,"messageId":"message-1","message":{"role":"assistant","content":[{"type":"text","text":"working"}],"timestamp":2}}"#
                     .utf8))
@@ -3527,7 +3527,7 @@ struct ChatViewModelTests {
         #expect(viewModel.currentSessionEntry()?.activeRunIds == ["run-stale"])
 
         let payload = try JSONDecoder().decode(
-            OSessionMessageEventPayload.self,
+            AurotroneSessionMessageEventPayload.self,
             from: Data(
                 #"{"sessionKey":"main","hasActiveRun":true,"activeRunIds":null,"messageId":"message-2","message":{"role":"assistant","content":[{"type":"text","text":"still working"}],"timestamp":3}}"#
                     .utf8))
@@ -3539,7 +3539,7 @@ struct ChatViewModelTests {
     }
 
     @Test @MainActor func `remote lifecycle merges terminal recap metadata`() {
-        let viewModel = OChatViewModel(
+        let viewModel = AurotroneChatViewModel(
             sessionKey: "main",
             transport: TestChatTransport(historyResponses: []))
         defer { viewModel.detachTransport() }
@@ -3556,13 +3556,13 @@ struct ChatViewModelTests {
         viewModel.input = "next message"
         let request = viewModel.beginHistoryRequest()
         let activeHistory = historyPayload(
-            inFlightRun: OChatInFlightRun(runId: "remote-run", text: "older working text"))
+            inFlightRun: AurotroneChatInFlightRun(runId: "remote-run", text: "older working text"))
 
         viewModel.handleTransportEvent(.sessionsChanged(.init(
             sessionKey: "main",
             phase: "end",
             runId: "remote-run",
-            session: OChatSessionEntry(
+            session: AurotroneChatSessionEntry(
                 key: "main",
                 updatedAt: 2,
                 outputTokens: 42,
@@ -3594,7 +3594,7 @@ struct ChatViewModelTests {
     }
 
     @Test @MainActor func `terminal lifecycle retires matching pending run despite stale snapshot`() {
-        let viewModel = OChatViewModel(
+        let viewModel = AurotroneChatViewModel(
             sessionKey: "main",
             transport: TestChatTransport(historyResponses: []))
         var running = sessionEntry(key: "main", updatedAt: 20)
@@ -3612,7 +3612,7 @@ struct ChatViewModelTests {
             sessionKey: "main",
             phase: "end",
             runId: "run-a",
-            session: OChatSessionEntry(
+            session: AurotroneChatSessionEntry(
                 key: "main",
                 updatedAt: 10,
                 outputTokens: 5,
@@ -3630,12 +3630,12 @@ struct ChatViewModelTests {
     }
 
     @Test @MainActor func `unsequenced lifecycle terminal retires a pending run`() {
-        let viewModel = OChatViewModel(
+        let viewModel = AurotroneChatViewModel(
             sessionKey: "main",
             transport: TestChatTransport(historyResponses: []))
         viewModel.pendingRuns.insert("legacy-run")
 
-        viewModel.handleTransportEvent(.agent(OAgentEventPayload(
+        viewModel.handleTransportEvent(.agent(AurotroneAgentEventPayload(
             runId: "legacy-run",
             seq: nil,
             stream: "lifecycle",
@@ -3647,7 +3647,7 @@ struct ChatViewModelTests {
     }
 
     @Test @MainActor func `unsequenced lifecycle terminal retires a nonselected advertised run`() {
-        let viewModel = OChatViewModel(
+        let viewModel = AurotroneChatViewModel(
             sessionKey: "main",
             transport: TestChatTransport(historyResponses: []))
         var running = sessionEntry()
@@ -3656,7 +3656,7 @@ struct ChatViewModelTests {
         viewModel.sessions = [running]
         #expect(viewModel.liveUsageRunID == "remote-a")
 
-        viewModel.handleTransportEvent(.agent(OAgentEventPayload(
+        viewModel.handleTransportEvent(.agent(AurotroneAgentEventPayload(
             runId: "remote-b",
             seq: nil,
             stream: "lifecycle",
@@ -3668,7 +3668,7 @@ struct ChatViewModelTests {
     }
 
     @Test @MainActor func `advertised terminal chat retires the run without clearing local work`() {
-        let viewModel = OChatViewModel(
+        let viewModel = AurotroneChatViewModel(
             sessionKey: "main",
             transport: TestChatTransport(historyResponses: []))
         var running = sessionEntry()
@@ -3683,7 +3683,7 @@ struct ChatViewModelTests {
     }
 
     @Test @MainActor func `idless terminal chat clears boolean-only current activity`() {
-        let viewModel = OChatViewModel(
+        let viewModel = AurotroneChatViewModel(
             sessionKey: "main",
             transport: TestChatTransport(historyResponses: []))
         viewModel.updateActiveSessionRunWithoutChatSnapshot(true)
@@ -3695,11 +3695,11 @@ struct ChatViewModelTests {
     }
 
     @Test @MainActor func `terminal chat without run ID requires one current local owner`() {
-        let viewModel = OChatViewModel(
+        let viewModel = AurotroneChatViewModel(
             sessionKey: "main",
             transport: TestChatTransport(historyResponses: []))
         viewModel.pendingRuns = ["run-a", "run-b"]
-        let terminal = OChatEventPayload(
+        let terminal = AurotroneChatEventPayload(
             runId: nil,
             sessionKey: nil,
             state: "final",
@@ -3717,7 +3717,7 @@ struct ChatViewModelTests {
 
     @Test @MainActor func `event listener does not retain discarded view model`() async throws {
         let transport = TestChatTransport(historyResponses: [historyPayload()])
-        var viewModel: OChatViewModel? = OChatViewModel(
+        var viewModel: AurotroneChatViewModel? = AurotroneChatViewModel(
             sessionKey: "main",
             transport: transport)
         let discardedViewModel = try weakReference(to: viewModel)
@@ -3735,7 +3735,7 @@ struct ChatViewModelTests {
         let data = #"{"sessionKey":"main","messages":[],"inFlightRun":{"runId":"run-active","text":"partial"}}"#
             .data(using: .utf8)!
 
-        let payload = try JSONDecoder().decode(OChatHistoryPayload.self, from: data)
+        let payload = try JSONDecoder().decode(AurotroneChatHistoryPayload.self, from: data)
 
         #expect(payload.inFlightRun?.runId == "run-active")
         #expect(payload.inFlightRun?.text == "partial")
@@ -3745,7 +3745,7 @@ struct ChatViewModelTests {
         let data = #"{"runId":"run-global","sessionKey":"global","agentId":"work","state":"delta"}"#
             .data(using: .utf8)!
 
-        let payload = try JSONDecoder().decode(OChatEventPayload.self, from: data)
+        let payload = try JSONDecoder().decode(AurotroneChatEventPayload.self, from: data)
 
         #expect(payload.agentId == "work")
     }
@@ -3754,7 +3754,7 @@ struct ChatViewModelTests {
         let completion = AsyncCounter()
         let activeHistory = historyPayload(
             messages: [userText("keep working", at: 1)],
-            inFlightRun: OChatInFlightRun(runId: "run-active", text: "partial reply"))
+            inFlightRun: AurotroneChatInFlightRun(runId: "run-active", text: "partial reply"))
         let completedHistory = textHistory(userText("keep working", at: 1), assistantText("finished reply", at: 2))
         let (transport, vm) = await makeViewModel(
             historyResponses: [activeHistory],
@@ -3781,7 +3781,7 @@ struct ChatViewModelTests {
 
     @Test func `adopts Codex history run without buffered text`() async throws {
         let history = historyPayload(
-            inFlightRun: OChatInFlightRun(runId: "run-codex", text: ""))
+            inFlightRun: AurotroneChatInFlightRun(runId: "run-codex", text: ""))
         let (_, vm) = await makeViewModel(historyResponses: [history])
 
         try await loadAndWaitBootstrap(vm: vm)
@@ -3792,7 +3792,7 @@ struct ChatViewModelTests {
     }
 
     @Test @MainActor func `empty live snapshot clears the previous chat text`() {
-        let viewModel = OChatViewModel(
+        let viewModel = AurotroneChatViewModel(
             sessionKey: "main",
             transport: TestChatTransport(historyResponses: []))
         defer { viewModel.detachTransport() }
@@ -3808,9 +3808,9 @@ struct ChatViewModelTests {
 
     @Test @MainActor func `foreground history refreshes adopted run snapshot`() async throws {
         let firstHistory = historyPayload(
-            inFlightRun: OChatInFlightRun(runId: "run-active", text: "first partial"))
+            inFlightRun: AurotroneChatInFlightRun(runId: "run-active", text: "first partial"))
         let resumedHistory = historyPayload(
-            inFlightRun: OChatInFlightRun(runId: "run-active", text: "resumed partial"))
+            inFlightRun: AurotroneChatInFlightRun(runId: "run-active", text: "resumed partial"))
         let historyCalls = AsyncCounter()
         let (_, vm) = await makeViewModel(
             historyResponses: [firstHistory, resumedHistory],
@@ -3844,11 +3844,11 @@ struct ChatViewModelTests {
                 guard index > 0, let runId = sentRunIds.last else { return nil }
                 return historyPayload(
                     messages: [olderUser, olderAssistant],
-                    inFlightRun: OChatInFlightRun(runId: runId, text: "working"))
+                    inFlightRun: AurotroneChatInFlightRun(runId: runId, text: "working"))
             },
             sendMessageHook: { runId in
                 await sendGate.wait()
-                return OChatSendResponse(runId: runId, status: "pending")
+                return AurotroneChatSendResponse(runId: runId, status: "pending")
             })
         try await loadAndWaitBootstrap(vm: vm)
 
@@ -3870,7 +3870,7 @@ struct ChatViewModelTests {
     @Test @MainActor func `foreground discovers run started without local ownership`() async throws {
         let idleHistory = historyPayload()
         let activeHistory = historyPayload(
-            inFlightRun: OChatInFlightRun(runId: "run-external", text: "external partial"))
+            inFlightRun: AurotroneChatInFlightRun(runId: "run-external", text: "external partial"))
         let (_, vm) = await makeViewModel(historyResponses: [idleHistory, activeHistory])
 
         try await loadAndWaitBootstrap(vm: vm)
@@ -3887,7 +3887,7 @@ struct ChatViewModelTests {
                 userText("use a tool", at: 1),
                 assistantText("intermediate output", at: 2),
             ],
-            inFlightRun: OChatInFlightRun(runId: "run-tool", text: "still working"))
+            inFlightRun: AurotroneChatInFlightRun(runId: "run-tool", text: "still working"))
         let (_, vm) = await makeViewModel(historyResponses: [idleHistory, activeHistory])
 
         try await loadAndWaitBootstrap(vm: vm)
@@ -3925,7 +3925,7 @@ struct ChatViewModelTests {
         #expect(await transport.sentMessages() == ["quiet task"])
 
         let runId = try await waitForLastSentRunId(transport)
-        let lifecycleRefresh = await vm.handleTransportEvent(.agent(OAgentEventPayload(
+        let lifecycleRefresh = await vm.handleTransportEvent(.agent(AurotroneAgentEventPayload(
             runId: runId,
             seq: 3,
             stream: "lifecycle",
@@ -3989,7 +3989,7 @@ struct ChatViewModelTests {
     @Test @MainActor func `foreground clears completed run without assistant output`() async throws {
         let activeHistory = historyPayload(
             messages: [userText("quiet task", at: 1)],
-            inFlightRun: OChatInFlightRun(
+            inFlightRun: AurotroneChatInFlightRun(
                 runId: "run-quiet",
                 text: ""))
         let completedHistory = historyPayload(
@@ -4025,13 +4025,13 @@ struct ChatViewModelTests {
         let sendGate = SessionSubscribeGate()
         let historyCalls = AsyncCounter()
         let activeHistory = historyPayload(
-            inFlightRun: OChatInFlightRun(runId: "run-active", text: "accepted"))
+            inFlightRun: AurotroneChatInFlightRun(runId: "run-active", text: "accepted"))
         let (_, vm) = await makeViewModel(
             historyResponses: [historyPayload(), historyPayload(), activeHistory],
             requestHistoryHook: { _ in _ = await historyCalls.increment() },
             sendMessageHook: { _ in
                 await sendGate.wait()
-                return OChatSendResponse(runId: "run-active", status: "pending")
+                return AurotroneChatSendResponse(runId: "run-active", status: "pending")
             })
 
         try await loadAndWaitBootstrap(vm: vm)
@@ -4050,11 +4050,11 @@ struct ChatViewModelTests {
     @Test @MainActor func `post-send history keeps active run with intermediate assistant output`() async throws {
         let activeHistory = historyPayload(
             messages: [assistantText("intermediate", at: 2)],
-            inFlightRun: OChatInFlightRun(runId: "run-active", text: "working"))
+            inFlightRun: AurotroneChatInFlightRun(runId: "run-active", text: "working"))
         let (_, vm) = await makeViewModel(
             historyResponses: [historyPayload(), activeHistory],
             sendMessageHook: { _ in
-                OChatSendResponse(runId: "run-active", status: "pending")
+                AurotroneChatSendResponse(runId: "run-active", status: "pending")
             })
 
         try await loadAndWaitBootstrap(vm: vm)
@@ -4108,7 +4108,7 @@ struct ChatViewModelTests {
                 assistantText("same reply", at: 2),
                 userText("current", at: 3),
             ],
-            inFlightRun: OChatInFlightRun(runId: "run-stale", text: "stale partial"))
+            inFlightRun: AurotroneChatInFlightRun(runId: "run-stale", text: "stale partial"))
         let (_, vm) = await makeViewModel(
             historyResponses: [staleHistory],
             requestHistoryHook: { _ in
@@ -4143,13 +4143,13 @@ struct ChatViewModelTests {
     @Test @MainActor func `global chat delta adopts only selected agent run`() async throws {
         let bareGlobalMatches = await MainActor.run {
             (
-                OChatViewModel.matchesCurrentSessionKey(
+                AurotroneChatViewModel.matchesCurrentSessionKey(
                     incoming: "global",
                     agentId: "work",
                     current: "global",
                     mainSessionKey: "main",
                     activeAgentId: "main"),
-                OChatViewModel.matchesCurrentSessionKey(
+                AurotroneChatViewModel.matchesCurrentSessionKey(
                     incoming: "global",
                     agentId: "main",
                     current: "global",
@@ -4159,21 +4159,21 @@ struct ChatViewModelTests {
         #expect(!bareGlobalMatches.0)
         #expect(bareGlobalMatches.1)
         #expect(await MainActor.run {
-            !OChatViewModel.matchesCurrentSessionKey(
+            !AurotroneChatViewModel.matchesCurrentSessionKey(
                 incoming: "global",
                 agentId: "work",
                 current: "global",
                 mainSessionKey: "main")
         })
         #expect(await MainActor.run {
-            OChatViewModel.matchesCurrentSessionKey(
+            AurotroneChatViewModel.matchesCurrentSessionKey(
                 incoming: "global",
                 current: "global",
                 mainSessionKey: "main",
                 activeAgentId: "main")
         })
         #expect(await MainActor.run {
-            OChatViewModel.matchesCurrentSessionKey(
+            AurotroneChatViewModel.matchesCurrentSessionKey(
                 incoming: "global",
                 current: "global",
                 mainSessionKey: "main",
@@ -4181,13 +4181,13 @@ struct ChatViewModelTests {
         })
         let globalAliasMatches = await MainActor.run {
             (
-                OChatViewModel.matchesCurrentSessionKey(
+                AurotroneChatViewModel.matchesCurrentSessionKey(
                     incoming: "global",
                     agentId: "work",
                     current: "main",
                     mainSessionKey: "global",
                     activeAgentId: "main"),
-                OChatViewModel.matchesCurrentSessionKey(
+                AurotroneChatViewModel.matchesCurrentSessionKey(
                     incoming: "global",
                     agentId: "main",
                     current: "main",
@@ -4197,7 +4197,7 @@ struct ChatViewModelTests {
         #expect(!globalAliasMatches.0)
         #expect(globalAliasMatches.1)
         #expect(await MainActor.run {
-            !OChatViewModel.matchesCurrentSessionKey(
+            !AurotroneChatViewModel.matchesCurrentSessionKey(
                 incoming: "main",
                 agentId: "work",
                 current: "global",
@@ -4205,7 +4205,7 @@ struct ChatViewModelTests {
                 activeAgentId: "main")
         })
         #expect(await MainActor.run {
-            !OChatViewModel.matchesCurrentSessionKey(
+            !AurotroneChatViewModel.matchesCurrentSessionKey(
                 incoming: "global",
                 current: "global",
                 mainSessionKey: "main")
@@ -4263,7 +4263,7 @@ struct ChatViewModelTests {
         selected.status = "running"
         selected.hasActiveRun = true
         selected.activeRunIds = ["run-work"]
-        selected.observerDigest = OChatSessionObserverDigest(
+        selected.observerDigest = AurotroneChatSessionObserverDigest(
             agentId: "work",
             runId: "run-work",
             revision: 2,
@@ -4276,7 +4276,7 @@ struct ChatViewModelTests {
             sessionKey: "global",
             agentId: "work",
             updatedAt: 900,
-            observerDigest: OChatSessionObserverDigest(
+            observerDigest: AurotroneChatSessionObserverDigest(
                 agentId: "main",
                 runId: "run-work",
                 revision: 9,
@@ -4296,7 +4296,7 @@ struct ChatViewModelTests {
             sessionKey: "global",
             agentId: "work",
             updatedAt: 1000,
-            observerDigest: OChatSessionObserverDigest(
+            observerDigest: AurotroneChatSessionObserverDigest(
                 runId: "run-work",
                 revision: 10,
                 updatedAt: 1000,
@@ -4437,7 +4437,7 @@ struct ChatViewModelTests {
         let historyGate = AsyncGate()
         let historyCalls = AsyncCounter()
         let activeHistory = historyPayload(
-            inFlightRun: OChatInFlightRun(runId: "run-active", text: "active partial"))
+            inFlightRun: AurotroneChatInFlightRun(runId: "run-active", text: "active partial"))
         let (_, vm) = await makeViewModel(
             historyResponses: [activeHistory],
             requestHistoryHook: { _ in
@@ -4466,9 +4466,9 @@ struct ChatViewModelTests {
 
     @Test @MainActor func `manual refresh re-adopts active run after clearing local ownership`() async throws {
         let firstHistory = historyPayload(
-            inFlightRun: OChatInFlightRun(runId: "run-active", text: "first partial"))
+            inFlightRun: AurotroneChatInFlightRun(runId: "run-active", text: "first partial"))
         let refreshedHistory = historyPayload(
-            inFlightRun: OChatInFlightRun(runId: "run-active", text: "refreshed partial"))
+            inFlightRun: AurotroneChatInFlightRun(runId: "run-active", text: "refreshed partial"))
         let (_, vm) = await makeViewModel(historyResponses: [firstHistory, refreshedHistory])
 
         try await loadAndWaitBootstrap(vm: vm)
@@ -4480,7 +4480,7 @@ struct ChatViewModelTests {
 
     @Test @MainActor func `older history cannot replace newer run snapshot`() async throws {
         let initialHistory = historyPayload(
-            inFlightRun: OChatInFlightRun(runId: "run-initial", text: "initial"))
+            inFlightRun: AurotroneChatInFlightRun(runId: "run-initial", text: "initial"))
         let (_, vm) = await makeViewModel(historyResponses: [initialHistory])
         defer { vm.detachTransport() }
         vm.pendingRunRefreshDelaysMs = []
@@ -4491,13 +4491,13 @@ struct ChatViewModelTests {
         let older = vm.beginHistoryRequest()
         let newer = vm.beginHistoryRequest()
         #expect(vm.applyHistoryPayload(
-            historyPayload(inFlightRun: OChatInFlightRun(runId: "run-newer", text: "newer")),
+            historyPayload(inFlightRun: AurotroneChatInFlightRun(runId: "run-newer", text: "newer")),
             for: newer,
             preservingOptimisticLocalMessages: true,
             decodedMessages: []))
         #expect(vm.streamingAssistantText == "newer")
         #expect(!vm.applyHistoryPayload(
-            historyPayload(inFlightRun: OChatInFlightRun(runId: "run-older", text: "older")),
+            historyPayload(inFlightRun: AurotroneChatInFlightRun(runId: "run-older", text: "older")),
             for: older,
             preservingOptimisticLocalMessages: true,
             decodedMessages: []))
@@ -4510,7 +4510,7 @@ struct ChatViewModelTests {
         let historyCalls = AsyncCounter()
         let staleCompletions = AsyncCounter()
         let activeHistory = historyPayload(
-            inFlightRun: OChatInFlightRun(runId: "run-active", text: "initial"))
+            inFlightRun: AurotroneChatInFlightRun(runId: "run-active", text: "initial"))
         let (transport, vm) = await makeViewModel(
             historyResponses: [activeHistory],
             requestHistoryHook: { _ in _ = await historyCalls.increment() },
@@ -4519,7 +4519,7 @@ struct ChatViewModelTests {
                 await staleGate.wait()
                 _ = await staleCompletions.increment()
                 return historyPayload(
-                    inFlightRun: OChatInFlightRun(runId: "run-active", text: "stale"))
+                    inFlightRun: AurotroneChatInFlightRun(runId: "run-active", text: "stale"))
             })
 
         await MainActor.run { vm.pendingRunRefreshDelaysMs = [] }
@@ -4543,7 +4543,7 @@ struct ChatViewModelTests {
         let historyCalls = AsyncCounter()
         let activeHistory = historyPayload(
             messages: [userText("keep going", at: 1)],
-            inFlightRun: OChatInFlightRun(runId: "run-active", text: "initial"))
+            inFlightRun: AurotroneChatInFlightRun(runId: "run-active", text: "initial"))
         let staleCompletedHistory = textHistory(userText("keep going", at: 1), assistantText("stale completion", at: 2))
         let (transport, vm) = await makeViewModel(
             historyResponses: [activeHistory],
@@ -4581,7 +4581,7 @@ struct ChatViewModelTests {
         let historyCalls = AsyncCounter()
         let staleCompletions = AsyncCounter()
         let activeHistory = historyPayload(
-            inFlightRun: OChatInFlightRun(runId: "run-active", text: "working"))
+            inFlightRun: AurotroneChatInFlightRun(runId: "run-active", text: "working"))
         let completedHistory = textHistory(assistantText("done", at: 2))
         let (_, vm) = await makeViewModel(
             historyResponses: [activeHistory],
@@ -4624,7 +4624,7 @@ struct ChatViewModelTests {
                 assistantText("live final", at: 0.5),
                 userText("finish this", at: 1),
             ],
-            inFlightRun: OChatInFlightRun(runId: "run-active", text: "working"))
+            inFlightRun: AurotroneChatInFlightRun(runId: "run-active", text: "working"))
         let (_, vm) = await makeViewModel(
             historyResponses: [activeHistory],
             requestHistoryHook: { _ in _ = await historyCalls.increment() },
@@ -4638,7 +4638,7 @@ struct ChatViewModelTests {
                             assistantText("live final", at: 0.5),
                             userText("finish this", at: 1),
                         ],
-                        inFlightRun: OChatInFlightRun(runId: "run-active", text: "stale"))
+                        inFlightRun: AurotroneChatInFlightRun(runId: "run-active", text: "stale"))
                 }
                 if index == 2 {
                     throw NSError(domain: "test", code: 1)
@@ -4681,7 +4681,7 @@ struct ChatViewModelTests {
         let historyCalls = AsyncCounter()
         let staleCompletions = AsyncCounter()
         let currentHistory = historyPayload(
-            inFlightRun: OChatInFlightRun(runId: "run-current", text: "current"))
+            inFlightRun: AurotroneChatInFlightRun(runId: "run-current", text: "current"))
         let (transport, vm) = await makeViewModel(
             historyResponses: [currentHistory],
             requestHistoryHook: { _ in _ = await historyCalls.increment() },
@@ -4690,7 +4690,7 @@ struct ChatViewModelTests {
                     await staleGate.wait()
                     _ = await staleCompletions.increment()
                     return historyPayload(
-                        inFlightRun: OChatInFlightRun(runId: "run-finished", text: "stale"))
+                        inFlightRun: AurotroneChatInFlightRun(runId: "run-finished", text: "stale"))
                 }
                 if index == 2 {
                     throw NSError(domain: "test", code: 1)
@@ -4738,7 +4738,7 @@ struct ChatViewModelTests {
     @Test @MainActor func `sequence gap re-adopts active run from history`() async throws {
         let initialHistory = historyPayload()
         let recoveredHistory = historyPayload(
-            inFlightRun: OChatInFlightRun(runId: "run-recovered", text: "recovered partial"))
+            inFlightRun: AurotroneChatInFlightRun(runId: "run-recovered", text: "recovered partial"))
         let (_, vm) = await makeViewModel(historyResponses: [initialHistory, recoveredHistory])
 
         try await loadAndWaitBootstrap(vm: vm)
@@ -4786,7 +4786,7 @@ struct ChatViewModelTests {
     }
 
     @Test func `displays error message fallback only for assistant error turns`() throws {
-        func decodeMessage(role: String, stopReason: String, contentText: String? = nil) throws -> OChatMessage {
+        func decodeMessage(role: String, stopReason: String, contentText: String? = nil) throws -> AurotroneChatMessage {
             let contentJSON = contentText.map { #"[{"type":"text","text":"\#($0)"}]"# } ?? "[]"
             let data = """
             {
@@ -4797,18 +4797,18 @@ struct ChatViewModelTests {
               "errorMessage": "stale provider failure"
             }
             """.data(using: .utf8)!
-            return try JSONDecoder().decode(OChatMessage.self, from: data)
+            return try JSONDecoder().decode(AurotroneChatMessage.self, from: data)
         }
 
         let assistantError = try decodeMessage(role: "assistant", stopReason: "error")
         #expect(assistantError.content.isEmpty)
         #expect(
-            OChatMessage.errorDisplayText(
+            AurotroneChatMessage.errorDisplayText(
                 role: assistantError.role,
                 stopReason: assistantError.stopReason,
                 errorMessage: assistantError.errorMessage) == "stale provider failure")
         #expect(
-            OChatMessage.displayText(
+            AurotroneChatMessage.displayText(
                 contentText: "",
                 role: assistantError.role,
                 stopReason: assistantError.stopReason,
@@ -4819,7 +4819,7 @@ struct ChatViewModelTests {
             stopReason: "error",
             contentText: "[assistant turn failed before producing content]")
         #expect(
-            OChatMessage.displayText(
+            AurotroneChatMessage.displayText(
                 contentText: sentinelAssistant.content.compactMap(\.text).joined(separator: "\n"),
                 role: sentinelAssistant.role,
                 stopReason: sentinelAssistant.stopReason,
@@ -4830,7 +4830,7 @@ struct ChatViewModelTests {
             stopReason: "error",
             contentText: "partial answer")
         #expect(
-            OChatMessage.displayText(
+            AurotroneChatMessage.displayText(
                 contentText: partialAssistant.content.compactMap(\.text).joined(separator: "\n"),
                 role: partialAssistant.role,
                 stopReason: partialAssistant.stopReason,
@@ -4840,7 +4840,7 @@ struct ChatViewModelTests {
         #expect(stoppedAssistant.errorMessage == "stale provider failure")
         #expect(stoppedAssistant.content.isEmpty)
         #expect(
-            OChatMessage.errorDisplayText(
+            AurotroneChatMessage.errorDisplayText(
                 role: stoppedAssistant.role,
                 stopReason: stoppedAssistant.stopReason,
                 errorMessage: stoppedAssistant.errorMessage) == nil)
@@ -4849,7 +4849,7 @@ struct ChatViewModelTests {
         #expect(toolUseAssistant.errorMessage == "stale provider failure")
         #expect(toolUseAssistant.content.isEmpty)
         #expect(
-            OChatMessage.errorDisplayText(
+            AurotroneChatMessage.errorDisplayText(
                 role: toolUseAssistant.role,
                 stopReason: toolUseAssistant.stopReason,
                 errorMessage: toolUseAssistant.errorMessage) == nil)
@@ -4937,10 +4937,10 @@ struct ChatViewModelTests {
         let (_, replacement) = await makeViewModel()
 
         let firstOwner = await MainActor.run {
-            OChatComposerPresentationOwner(viewModel: first)
+            AurotroneChatComposerPresentationOwner(viewModel: first)
         }
         let replacementOwner = await MainActor.run {
-            OChatComposerPresentationOwner(viewModel: replacement)
+            AurotroneChatComposerPresentationOwner(viewModel: replacement)
         }
 
         #expect(firstOwner.session.key == replacementOwner.session.key)
@@ -4953,11 +4953,11 @@ struct ChatViewModelTests {
             historyResponses: [historyPayload(), historyPayload()])
 
         let alphaOwner = await MainActor.run {
-            OChatComposerPresentationOwner(viewModel: vm)
+            AurotroneChatComposerPresentationOwner(viewModel: vm)
         }
         let betaOwner = await MainActor.run {
             vm.syncActiveAgentId("beta")
-            return OChatComposerPresentationOwner(viewModel: vm)
+            return AurotroneChatComposerPresentationOwner(viewModel: vm)
         }
 
         #expect(alphaOwner.session.key == betaOwner.session.key)
@@ -5086,7 +5086,7 @@ struct ChatViewModelTests {
             (3, "work", "start", "running", false),
             (4, "work", "end", "completed", false),
         ] {
-            transport.emit(.agent(OAgentEventPayload(
+            transport.emit(.agent(AurotroneAgentEventPayload(
                 runId: runId, seq: seq, stream: "item", ts: 10,
                 data: [
                     "itemId": AnyCodable(id), "kind": AnyCodable("tool"),
@@ -5170,7 +5170,7 @@ struct ChatViewModelTests {
         let send = try #require(await sendUserMessage(vm, text: "hello"))
         await send.value
         let runId = try await waitForLastSentRunId(transport)
-        let final = OChatEventPayload(
+        let final = AurotroneChatEventPayload(
             runId: runId,
             sessionKey: "main",
             state: "final",
@@ -5202,7 +5202,7 @@ struct ChatViewModelTests {
                         messages: [
                             userText("provider-bound request", at: now + 1, idempotencyKey: "\(runId):user"),
                         ],
-                        inFlightRun: OChatInFlightRun(runId: runId, text: "working"))
+                        inFlightRun: AurotroneChatInFlightRun(runId: runId, text: "working"))
                 }
                 return textHistory(
                     sessionId: sessionId,
@@ -5297,7 +5297,7 @@ struct ChatViewModelTests {
         let older = snapshotHasOlderHistory
             ? [userText("older question", at: 1)]
             : []
-        let decoded = await OChatViewModel.decodeMessages(older)
+        let decoded = await AurotroneChatViewModel.decodeMessages(older)
         let applied = await MainActor.run {
             vm.applyHistoryPayload(
                 historyPayload(messages: older),
@@ -5431,7 +5431,7 @@ struct ChatViewModelTests {
         let (transport, vm) = await makeViewModel(
             historyResponses: [history, history],
             sendMessageHook: { runId in
-                OChatSendResponse(runId: runId, status: "pending")
+                AurotroneChatSendResponse(runId: runId, status: "pending")
             })
         try await loadAndWaitBootstrap(vm: vm, sessionId: sessionId)
 
@@ -5486,7 +5486,7 @@ struct ChatViewModelTests {
                         userText("inspect workspace", at: now, idempotencyKey: "\(runId):user"),
                         assistantText("Let me inspect it.", at: now + 1),
                     ],
-                    inFlightRun: OChatInFlightRun(runId: runId, text: "Let me inspect it."))
+                    inFlightRun: AurotroneChatInFlightRun(runId: runId, text: "Let me inspect it."))
             },
             sendMessageStatus: "pending")
         await MainActor.run { vm.pendingRunRefreshDelaysMs = [20, 60000] }
@@ -5512,11 +5512,11 @@ struct ChatViewModelTests {
     func `agent assistant text owns the run instead of cumulative chat buffers`(delivery: String) async throws {
         let runId = "run-streaming"
         let history = historyPayload(
-            inFlightRun: delivery == "delta-only" ? nil : OChatInFlightRun(runId: runId, text: "seed"))
+            inFlightRun: delivery == "delta-only" ? nil : AurotroneChatInFlightRun(runId: runId, text: "seed"))
         let (_, vm) = await makeViewModel(historyResponses: [history])
         try await loadAndWaitBootstrap(vm: vm)
         defer { vm.detachTransport() }
-        let agent = OChatTransportEvent.agent(OAgentEventPayload(
+        let agent = AurotroneChatTransportEvent.agent(AurotroneAgentEventPayload(
             runId: runId, seq: 1, stream: "assistant", ts: 1,
             data: ["text": AnyCodable("Here is the result")]))
         let delta = deltaChatEvent(
@@ -5549,7 +5549,7 @@ struct ChatViewModelTests {
                 guard index == 1 else { return nil }
                 _ = await historyStarted.increment()
                 await historyGate.wait()
-                return historyPayload(inFlightRun: OChatInFlightRun(runId: "retired-run", text: "stale"))
+                return historyPayload(inFlightRun: AurotroneChatInFlightRun(runId: "retired-run", text: "stale"))
             })
         try await loadAndWaitBootstrap(vm: vm)
         let refresh = Task { await vm.refreshHistoryAfterRun() }
@@ -5739,13 +5739,13 @@ struct ChatViewModelTests {
         let activeRunId = "active-run"
         let initialHistory = historyPayload()
         let activeHistory = historyPayload(
-            inFlightRun: OChatInFlightRun(
+            inFlightRun: AurotroneChatInFlightRun(
                 runId: activeRunId,
                 text: "Still working"))
         let (transport, vm) = await makeViewModel(
             historyResponses: [initialHistory, activeHistory, activeHistory],
             sendMessageHook: { _ in
-                OChatSendResponse(runId: activeRunId, status: "pending")
+                AurotroneChatSendResponse(runId: activeRunId, status: "pending")
             })
         try await loadAndWaitBootstrap(vm: vm, sessionId: "sess-main")
 
@@ -5761,7 +5761,7 @@ struct ChatViewModelTests {
 
         let finalRefresh = vm.handleTransportEvent(
             .chat(
-                OChatEventPayload(
+                AurotroneChatEventPayload(
                     runId: "older-run",
                     sessionKey: "main",
                     state: state,
@@ -5805,7 +5805,7 @@ struct ChatViewModelTests {
             },
             sendMessageHook: { _ in
                 await responseGate.wait()
-                return OChatSendResponse(runId: remoteRunId, status: "in_flight")
+                return AurotroneChatSendResponse(runId: remoteRunId, status: "in_flight")
             })
         try await loadAndWaitBootstrap(vm: vm, sessionId: sessionId)
 
@@ -5839,7 +5839,7 @@ struct ChatViewModelTests {
             ],
             sendMessageHook: { _ in
                 await responseGate.wait()
-                return OChatSendResponse(runId: remoteRunId, status: "in_flight")
+                return AurotroneChatSendResponse(runId: remoteRunId, status: "in_flight")
             })
         try await loadAndWaitBootstrap(vm: vm, sessionId: sessionId)
 
@@ -5890,7 +5890,7 @@ struct ChatViewModelTests {
             historyResponses: [initialHistory, canonicalHistory, canonicalHistory],
             sendMessageHook: { _ in
                 await responseGate.wait()
-                return OChatSendResponse(runId: remoteRunId, status: "in_flight")
+                return AurotroneChatSendResponse(runId: remoteRunId, status: "in_flight")
             })
         try await loadAndWaitBootstrap(vm: vm, sessionId: sessionId)
 
@@ -5950,7 +5950,7 @@ struct ChatViewModelTests {
             },
             sendMessageHook: { _ in
                 await responseGate.wait()
-                return OChatSendResponse(runId: remoteRunId, status: "in_flight")
+                return AurotroneChatSendResponse(runId: remoteRunId, status: "in_flight")
             })
         try await loadAndWaitBootstrap(vm: vm, sessionId: sessionId)
 
@@ -5996,7 +5996,7 @@ struct ChatViewModelTests {
             historyResponses: [history, history],
             sendMessageHook: { _ in
                 await responseGate.wait()
-                return OChatSendResponse(runId: remoteRunId, status: "in_flight")
+                return AurotroneChatSendResponse(runId: remoteRunId, status: "in_flight")
             })
         try await loadAndWaitBootstrap(vm: vm, sessionId: sessionId)
 
@@ -6045,7 +6045,7 @@ struct ChatViewModelTests {
                 }
             },
             sendMessageHook: { _ in
-                OChatSendResponse(runId: remoteRunId, status: "in_flight")
+                AurotroneChatSendResponse(runId: remoteRunId, status: "in_flight")
             })
         try await loadAndWaitBootstrap(vm: vm, sessionId: sessionId)
 
@@ -6128,7 +6128,7 @@ struct ChatViewModelTests {
                 }
             },
             sendMessageHook: { _ in
-                OChatSendResponse(runId: remoteRunId, status: "in_flight")
+                AurotroneChatSendResponse(runId: remoteRunId, status: "in_flight")
             })
         try await loadAndWaitBootstrap(vm: vm, sessionId: sessionId)
 
@@ -6210,7 +6210,7 @@ struct ChatViewModelTests {
             },
             sendMessageHook: { _ in
                 await responseGate.wait()
-                return OChatSendResponse(runId: remoteRunId, status: "in_flight")
+                return AurotroneChatSendResponse(runId: remoteRunId, status: "in_flight")
             })
         try await loadAndWaitBootstrap(vm: vm, sessionId: sessionId)
 
@@ -6289,7 +6289,7 @@ struct ChatViewModelTests {
             },
             sendMessageHook: { _ in
                 await responseGate.wait()
-                return OChatSendResponse(runId: remoteRunId, status: "in_flight")
+                return AurotroneChatSendResponse(runId: remoteRunId, status: "in_flight")
             })
         try await loadAndWaitBootstrap(vm: vm, sessionId: sessionId)
 
@@ -6374,7 +6374,7 @@ struct ChatViewModelTests {
             historyResponses: [history],
             sendMessageHook: { runId in
                 let count = await sendCount.increment()
-                return OChatSendResponse(
+                return AurotroneChatSendResponse(
                     runId: runId,
                     status: count == 1 ? "timeout" : "ok")
             })
@@ -6558,14 +6558,14 @@ struct ChatViewModelTests {
         let canonicalHistory = [firstUser, firstAnswer]
         let expectedIDs = previous.map(\.id)
 
-        let whilePending = OChatViewModel.reconcileRunRefreshMessages(
+        let whilePending = AurotroneChatViewModel.reconcileRunRefreshMessages(
             previous: previous,
             incoming: canonicalHistory,
             pendingLocalUserEchoIDs: [secondUser.id])
         #expect(whilePending.map(\.id) == expectedIDs)
 
         // Terminal retirement can precede canonical adoption of the second user row.
-        let afterRetirement = OChatViewModel.reconcileRunRefreshMessages(
+        let afterRetirement = AurotroneChatViewModel.reconcileRunRefreshMessages(
             previous: whilePending,
             incoming: canonicalHistory,
             pendingLocalUserEchoIDs: [])
@@ -6798,7 +6798,7 @@ struct ChatViewModelTests {
         await vm.handleTransportEvent(.seqGap)?.value
         #expect(await MainActor.run { vm.pendingRunCount == 0 && vm.errorText == nil })
 
-        let refresh = await vm.handleTransportEvent(.chat(OChatEventPayload(
+        let refresh = await vm.handleTransportEvent(.chat(AurotroneChatEventPayload(
             runId: runId, sessionKey: "main", state: "error", message: nil, errorMessage: "Provider failed")))
         await refresh?.value
         #expect(await MainActor.run { vm.errorText == "Couldn’t finish the reply." })
@@ -6827,7 +6827,7 @@ struct ChatViewModelTests {
         let runId = try await waitForLastSentRunId(transport)
         let finalRefresh = await vm.handleTransportEvent(
             .chat(
-                OChatEventPayload(
+                AurotroneChatEventPayload(
                     runId: runId,
                     sessionKey: "main",
                     state: "error",
@@ -6839,7 +6839,7 @@ struct ChatViewModelTests {
         #expect(await MainActor.run {
             vm.messages.contains(where: { message in
                 message.role == "assistant" &&
-                    OChatMessage.displayText(
+                    AurotroneChatMessage.displayText(
                         contentText: message.content.compactMap(\.text).joined(separator: "\n"),
                         role: message.role,
                         stopReason: message.stopReason,
@@ -6953,12 +6953,12 @@ struct ChatViewModelTests {
     @Test func `exact ordinary session matches before agent bootstrap`() async {
         let matches = await MainActor.run {
             (
-                OChatViewModel.matchesCurrentSessionKey(
+                AurotroneChatViewModel.matchesCurrentSessionKey(
                     incoming: "main",
                     agentId: "work",
                     current: "main",
                     mainSessionKey: "main"),
-                OChatViewModel.matchesCurrentSessionKey(
+                AurotroneChatViewModel.matchesCurrentSessionKey(
                     incoming: "main",
                     agentId: "work",
                     current: "main",
@@ -6972,18 +6972,18 @@ struct ChatViewModelTests {
     @Test func `agent scoped opaque event matches only its presentation owner`() async {
         let matches = await MainActor.run {
             (
-                OChatViewModel.matchesCurrentSessionKey(
+                AurotroneChatViewModel.matchesCurrentSessionKey(
                     incoming: "agent:reviewer:Matrix:Channel:!MixedRoom:example.org",
                     current: "Matrix:Channel:!MixedRoom:example.org",
                     mainSessionKey: "main",
                     activeAgentId: "reviewer"),
-                OChatViewModel.matchesCurrentSessionKey(
+                AurotroneChatViewModel.matchesCurrentSessionKey(
                     incoming: "agent:reviewer:Matrix:Channel:!MixedRoom:example.org",
                     agentId: "work",
                     current: "Matrix:Channel:!MixedRoom:example.org",
                     mainSessionKey: "main",
                     activeAgentId: "reviewer"),
-                OChatViewModel.matchesCurrentSessionKey(
+                AurotroneChatViewModel.matchesCurrentSessionKey(
                     incoming: "agent:reviewer:Matrix:Channel:!MixedRoom:example.org",
                     current: "Matrix:Channel:!MixedRoom:example.org",
                     mainSessionKey: "main",
@@ -7027,7 +7027,7 @@ struct ChatViewModelTests {
         defer { vm.detachTransport() }
 
         func deliver(sessionKey: String, text: String) throws {
-            let event = try #require(OChatGatewayPayloadCodec.event(from: EventFrame(
+            let event = try #require(AurotroneChatGatewayPayloadCodec.event(from: EventFrame(
                 type: "event", event: "session.message",
                 payload: AnyCodable([
                     "sessionKey": sessionKey,
@@ -7093,7 +7093,7 @@ struct ChatViewModelTests {
     @Test func `dedupes gateway echo of local user message`() async throws {
         let (transport, vm) = await makeViewModel(
             sendMessageHook: { runId in
-                OChatSendResponse(runId: runId, status: "pending")
+                AurotroneChatSendResponse(runId: runId, status: "pending")
             })
 
         try await loadAndWaitBootstrap(vm: vm)
@@ -7110,12 +7110,12 @@ struct ChatViewModelTests {
         // server-assigned timestamp that differs from the optimistic local one.
         transport.emit(
             .sessionMessage(
-                OSessionMessageEventPayload(
+                AurotroneSessionMessageEventPayload(
                     sessionKey: "agent:main:main",
-                    message: OChatMessage(
+                    message: AurotroneChatMessage(
                         role: "user",
                         content: [
-                            OChatMessageContent(
+                            AurotroneChatMessageContent(
                                 type: "text",
                                 text: "echo me",
                                 mimeType: nil,
@@ -7431,7 +7431,7 @@ struct ChatViewModelTests {
                 sessionEntry(key: "recent-1", updatedAt: recentOlder),
             ],
             ts: now,
-            defaults: OChatSessionsDefaults(
+            defaults: AurotroneChatSessionsDefaults(
                 model: nil,
                 contextTokens: nil,
                 mainSessionKey: "Luke’s MacBook Pro"))
@@ -7465,7 +7465,7 @@ struct ChatViewModelTests {
                     displayName: "Luke’s MacBook Pro"),
             ],
             ts: now,
-            defaults: OChatSessionsDefaults(
+            defaults: AurotroneChatSessionsDefaults(
                 model: nil,
                 contextTokens: nil,
                 mainSessionKey: "agent:main:main"))
@@ -7488,7 +7488,7 @@ struct ChatViewModelTests {
         let sessions = sessionsResponse(
             sessionEntry(key: "agent:aiden:main", updatedAt: 1),
             ts: nil,
-            defaults: OChatSessionsDefaults(
+            defaults: AurotroneChatSessionsDefaults(
                 model: nil,
                 contextTokens: nil,
                 mainSessionKey: "agent:aiden:main"))
@@ -7536,7 +7536,7 @@ struct ChatViewModelTests {
         #expect(await transport.calls.sentRunIds.isEmpty)
 
         vm.input = "Keep this draft"
-        let excerpt = OChatReplyTarget(messageID: UUID(), excerpt: "# marker\n*item*", senderLabel: "Agent")
+        let excerpt = AurotroneChatReplyTarget(messageID: UUID(), excerpt: "# marker\n*item*", senderLabel: "Agent")
         vm.replyTarget = excerpt
         #expect(vm.startNewChatDraft(agentID: "reviewer"))
         let submittedKey = vm.sessionKey
@@ -7568,7 +7568,7 @@ struct ChatViewModelTests {
         let before = textHistory(assistantText("before new", at: 1))
         let after = textHistory(assistantText("after reset fallback", at: 2))
         let unsupported = NSError(
-            domain: "OChatTransport",
+            domain: "AurotroneChatTransport",
             code: 0,
             userInfo: [NSLocalizedDescriptionKey: "sessions.create not supported by this transport"])
 
@@ -7683,19 +7683,19 @@ struct ChatViewModelTests {
     }
 
     @Test func `composer capabilities patch permission and sparse tool overrides`() async throws {
-        let skill = OChatComposerSkill(
+        let skill = AurotroneChatComposerSkill(
             key: "release",
             name: "Release",
             baseEnabled: true,
             missingDependencies: false,
             blocked: false)
-        let disabledSkill = OChatComposerSkill(
+        let disabledSkill = AurotroneChatComposerSkill(
             key: "disabled",
             name: "Disabled",
             baseEnabled: false,
             missingDependencies: false,
             blocked: false)
-        let catalog = OChatComposerCapabilityCatalog(
+        let catalog = AurotroneChatComposerCapabilityCatalog(
             sessionSettingsAvailable: true,
             webSearchBaseEnabled: true,
             webSearchAvailable: true,
@@ -7796,7 +7796,7 @@ struct ChatViewModelTests {
         #expect(await MainActor.run { vm.composerPermissionMode } == .guarded)
         #expect(await transport.calls.sentRunIds.count == 1)
         #expect(await transport.calls.sentSettingsExpectations == [
-            OChatSessionSettingsExpectation(
+            AurotroneChatSessionSettingsExpectation(
                 permissionMode: .guarded,
                 toolOverrides: nil),
         ])
@@ -7813,7 +7813,7 @@ struct ChatViewModelTests {
             sessionSettingsPatchHook: { patch in
                 guard patch.permissionMode == .some(.guarded) else { return nil }
                 await patchStarted.open()
-                try await Task.sleep(for: OChatViewModel.settingsFlushBeforeSend + .milliseconds(200))
+                try await Task.sleep(for: AurotroneChatViewModel.settingsFlushBeforeSend + .milliseconds(200))
                 throw NSError(
                     domain: "ChatViewModelTests",
                     code: 1,
@@ -7844,7 +7844,7 @@ struct ChatViewModelTests {
         }
         #expect(await transport.calls.sentRunIds.count == 1)
         #expect(await transport.calls.sentSettingsExpectations == [
-            OChatSessionSettingsExpectation(
+            AurotroneChatSessionSettingsExpectation(
                 permissionMode: .full,
                 toolOverrides: nil),
         ])
@@ -7861,7 +7861,7 @@ struct ChatViewModelTests {
                     code: "INVALID_REQUEST",
                     message: "Session settings changed before send. Retry.",
                     details: [
-                        "reason": AnyCodable(OChatSessionSettingsContract.changedErrorReason),
+                        "reason": AnyCodable(AurotroneChatSessionSettingsContract.changedErrorReason),
                     ])
             })
         try await loadAndWaitBootstrap(vm: vm, sessionId: "sess-main")
@@ -7874,21 +7874,21 @@ struct ChatViewModelTests {
         })
 
         #expect(await transport.calls.sentSettingsExpectations == [
-            OChatSessionSettingsExpectation(
+            AurotroneChatSessionSettingsExpectation(
                 permissionMode: .guarded,
                 toolOverrides: nil),
         ])
     }
 
     @Test func `agent filtered skill can be enabled for the current session`() async throws {
-        let skill = OChatComposerSkill(
+        let skill = AurotroneChatComposerSkill(
             key: "weather",
             name: "Weather",
             baseEnabled: true,
             missingDependencies: false,
             blocked: false,
             agentFiltered: true)
-        let catalog = OChatComposerCapabilityCatalog(
+        let catalog = AurotroneChatComposerCapabilityCatalog(
             sessionSettingsAvailable: true,
             skills: [skill],
             skillsAvailable: true,
@@ -7915,14 +7915,14 @@ struct ChatViewModelTests {
     }
 
     @Test func `turning a skill on inserts it only after the change is saved`() async throws {
-        let skill = OChatComposerSkill(
+        let skill = AurotroneChatComposerSkill(
             key: "release",
             name: "Release",
             baseEnabled: true,
             missingDependencies: false,
             blocked: false,
             agentFiltered: true)
-        let catalog = OChatComposerCapabilityCatalog(
+        let catalog = AurotroneChatComposerCapabilityCatalog(
             sessionSettingsAvailable: true,
             skills: [skill],
             skillsAvailable: true,
@@ -7958,7 +7958,7 @@ struct ChatViewModelTests {
 
     @Test(arguments: [false, true])
     @MainActor func `a pending skill activation respects a newer command`(sending: Bool) async throws {
-        let skill = OChatComposerSkill(
+        let skill = AurotroneChatComposerSkill(
             key: "first",
             name: "First",
             baseEnabled: true,
@@ -8003,13 +8003,13 @@ struct ChatViewModelTests {
     }
 
     @Test func `old gateway hides capability controls and rejects their mutations`() async throws {
-        let skill = OChatComposerSkill(
+        let skill = AurotroneChatComposerSkill(
             key: "weather",
             name: "Weather",
             baseEnabled: true,
             missingDependencies: false,
             blocked: false)
-        let catalog = OChatComposerCapabilityCatalog(
+        let catalog = AurotroneChatComposerCapabilityCatalog(
             sessionSettingsAvailable: false,
             webSearchAvailable: true,
             skills: [skill],
@@ -8035,7 +8035,7 @@ struct ChatViewModelTests {
     }
 
     @Test func `effort settings stay unchanged without effort access`() async throws {
-        let writeCatalog = OChatComposerCapabilityCatalog(
+        let writeCatalog = AurotroneChatComposerCapabilityCatalog(
             sessionSettingsAvailable: true,
             modelMutationAvailable: true,
             effortMutationAvailable: false)
@@ -8057,7 +8057,7 @@ struct ChatViewModelTests {
     }
 
     @Test func `write scope permits effort but keeps tool details admin only`() async throws {
-        let writeCatalog = OChatComposerCapabilityCatalog(
+        let writeCatalog = AurotroneChatComposerCapabilityCatalog(
             sessionSettingsAvailable: true,
             modelMutationAvailable: true,
             effortMutationAvailable: true)
@@ -8074,16 +8074,16 @@ struct ChatViewModelTests {
     }
 
     @Test func `composer connector and tool access mutations preserve effective state`() async throws {
-        let tool = OChatComposerTool(
+        let tool = AurotroneChatComposerTool(
             name: "create_issue",
             label: "Create issue",
             baseEnabled: true,
             sessionDenied: true)
-        let connector = OChatComposerConnector(
+        let connector = AurotroneChatComposerConnector(
             name: "github",
             baseEnabled: true,
             tools: [tool])
-        let catalog = OChatComposerCapabilityCatalog(
+        let catalog = AurotroneChatComposerCapabilityCatalog(
             sessionSettingsAvailable: true,
             connectors: [connector],
             connectorsAvailable: true,
@@ -8093,7 +8093,7 @@ struct ChatViewModelTests {
         let (transport, vm) = await makeViewModel(
             sessionsResponses: composerSessions(
                 sessionId: nil,
-                toolOverrides: OChatSessionToolOverrides(mcpToolsDeny: ["github": ["create_issue"]])),
+                toolOverrides: AurotroneChatSessionToolOverrides(mcpToolsDeny: ["github": ["create_issue"]])),
             composerCapabilityCatalog: catalog)
         try await loadAndWaitBootstrap(vm: vm)
         await vm.loadComposerCapabilities()
@@ -8127,13 +8127,13 @@ struct ChatViewModelTests {
     }
 
     @Test func `composer tool toggles use authoritative session denial instead of catalog baseline`() async throws {
-        let tool = OChatComposerTool(
+        let tool = AurotroneChatComposerTool(
             name: "create_issue",
             label: "Create issue",
             sessionDenied: true)
-        let catalog = OChatComposerCapabilityCatalog(
+        let catalog = AurotroneChatComposerCapabilityCatalog(
             sessionSettingsAvailable: true,
-            connectors: [OChatComposerConnector(
+            connectors: [AurotroneChatComposerConnector(
                 name: "github",
                 baseEnabled: true,
                 tools: [tool])],
@@ -8141,7 +8141,7 @@ struct ChatViewModelTests {
             toolAccessAvailable: true,
             sessionSettingsCASAvailable: true,
             toolOverrideMutationAvailable: true)
-        let denied = OChatSessionToolOverrides(
+        let denied = AurotroneChatSessionToolOverrides(
             mcpToolsDeny: ["github": ["create_issue"]])
         let (transport, vm) = await makeViewModel(
             sessionsResponses: composerSessions(sessionId: nil, toolOverrides: denied),
@@ -8174,15 +8174,15 @@ struct ChatViewModelTests {
     }
 
     @Test func `unrelated sparse override preserves effective tool denial`() async throws {
-        let tool = OChatComposerTool(
+        let tool = AurotroneChatComposerTool(
             name: "create_issue",
             label: "Create issue",
             sessionDenied: true)
-        let catalog = OChatComposerCapabilityCatalog(
+        let catalog = AurotroneChatComposerCapabilityCatalog(
             sessionSettingsAvailable: true,
             webSearchBaseEnabled: true,
             webSearchAvailable: true,
-            connectors: [OChatComposerConnector(
+            connectors: [AurotroneChatComposerConnector(
                 name: "github",
                 baseEnabled: true,
                 tools: [tool])],
@@ -8192,7 +8192,7 @@ struct ChatViewModelTests {
         let (transport, vm) = await makeViewModel(
             sessionsResponses: composerSessions(
                 sessionId: "sess-main",
-                toolOverrides: OChatSessionToolOverrides(webSearch: false)),
+                toolOverrides: AurotroneChatSessionToolOverrides(webSearch: false)),
             composerCapabilityCatalog: catalog)
         try await loadAndWaitBootstrap(vm: vm, sessionId: "sess-main")
         await vm.loadComposerCapabilities()
@@ -8209,17 +8209,17 @@ struct ChatViewModelTests {
     }
 
     @Test func `composer tool state toggles and clears an inherited effective denial`() async throws {
-        let deniedTool = OChatComposerTool(
+        let deniedTool = AurotroneChatComposerTool(
             name: "create_issue",
             label: "Create issue",
             sessionDenied: true)
-        let allowedTool = OChatComposerTool(
+        let allowedTool = AurotroneChatComposerTool(
             name: "create_issue",
             label: "Create issue")
-        let catalog: @Sendable (OChatComposerTool) -> OChatComposerCapabilityCatalog = { tool in
-            OChatComposerCapabilityCatalog(
+        let catalog: @Sendable (AurotroneChatComposerTool) -> AurotroneChatComposerCapabilityCatalog = { tool in
+            AurotroneChatComposerCapabilityCatalog(
                 sessionSettingsAvailable: true,
-                connectors: [OChatComposerConnector(
+                connectors: [AurotroneChatComposerConnector(
                     name: "github",
                     baseEnabled: true,
                     tools: [tool])],
@@ -8273,7 +8273,7 @@ struct ChatViewModelTests {
     }
 
     @Test func `a failed capability load names the access reason, not a save`() async {
-        let catalog = OChatComposerCapabilityCatalog(
+        let catalog = AurotroneChatComposerCapabilityCatalog(
             sessionSettingsAvailable: true,
             sessionSettingsCASAvailable: true)
         let (_, vm) = await makeViewModel(
@@ -8288,25 +8288,25 @@ struct ChatViewModelTests {
     }
 
     @Test func `composer capability reasons name access and skill blockers`() async {
-        let missing = OChatComposerSkill(
+        let missing = AurotroneChatComposerSkill(
             key: "missing",
             name: "Missing",
             baseEnabled: true,
             missingDependencies: true,
             blocked: false)
-        let blocked = OChatComposerSkill(
+        let blocked = AurotroneChatComposerSkill(
             key: "blocked",
             name: "Blocked",
             baseEnabled: true,
             missingDependencies: false,
             blocked: true)
-        let disabled = OChatComposerSkill(
+        let disabled = AurotroneChatComposerSkill(
             key: "disabled",
             name: "Disabled",
             baseEnabled: false,
             missingDependencies: false,
             blocked: false)
-        let catalog = OChatComposerCapabilityCatalog(
+        let catalog = AurotroneChatComposerCapabilityCatalog(
             sessionSettingsAvailable: true,
             webSearchAvailable: false,
             skills: [missing, blocked, disabled],
@@ -8333,7 +8333,7 @@ struct ChatViewModelTests {
     }
 
     @Test func `composer web search fails closed when config did not load`() async throws {
-        let catalog = OChatComposerCapabilityCatalog(
+        let catalog = AurotroneChatComposerCapabilityCatalog(
             sessionSettingsAvailable: true,
             webSearchBaseEnabled: true,
             webSearchAvailable: false,
@@ -8355,8 +8355,8 @@ struct ChatViewModelTests {
     }
 
     @Test func `clear tool overrides is disabled and cannot dispatch without mutation access`() async throws {
-        let overrides = OChatSessionToolOverrides(webSearch: false)
-        let catalog = OChatComposerCapabilityCatalog(
+        let overrides = AurotroneChatSessionToolOverrides(webSearch: false)
+        let catalog = AurotroneChatComposerCapabilityCatalog(
             sessionSettingsAvailable: true,
             toolOverrideMutationAvailable: false)
         let (transport, vm) = await makeViewModel(
@@ -8374,7 +8374,7 @@ struct ChatViewModelTests {
 
     @Test(arguments: [nil, false, true] as [Bool?])
     func `composer web search cannot override a globally disabled baseline`(_ webSearch: Bool?) async throws {
-        let catalog = OChatComposerCapabilityCatalog(
+        let catalog = AurotroneChatComposerCapabilityCatalog(
             sessionSettingsAvailable: true,
             webSearchBaseEnabled: false,
             webSearchAvailable: true,
@@ -8402,7 +8402,7 @@ struct ChatViewModelTests {
     @Test func `composer capability mutation rejects a replaced session before dispatch`() async throws {
         let leaseGate = AsyncGate()
         let leaseStarted = AsyncCounter()
-        let catalog = OChatComposerCapabilityCatalog(
+        let catalog = AurotroneChatComposerCapabilityCatalog(
             sessionSettingsAvailable: true,
             permissionMutationAvailable: true,
             canSelectFullPermission: true)
@@ -8434,7 +8434,7 @@ struct ChatViewModelTests {
     @Test func `session switch invalidates a pending capability mutation`() async throws {
         let leaseGate = AsyncGate()
         let leaseStarted = AsyncCounter()
-        let catalog = OChatComposerCapabilityCatalog(
+        let catalog = AurotroneChatComposerCapabilityCatalog(
             sessionSettingsAvailable: true,
             permissionMutationAvailable: true,
             canSelectFullPermission: true)
@@ -8474,12 +8474,12 @@ struct ChatViewModelTests {
 
     @Test func `same session reconnect invalidates and reloads composer capability scopes`() async throws {
         let calls = AsyncCounter()
-        let adminCatalog = OChatComposerCapabilityCatalog(
+        let adminCatalog = AurotroneChatComposerCapabilityCatalog(
             sessionSettingsAvailable: true,
             permissionMutationAvailable: true,
             toolOverrideMutationAvailable: true,
             canSelectFullPermission: true)
-        let downgradedCatalog = OChatComposerCapabilityCatalog(
+        let downgradedCatalog = AurotroneChatComposerCapabilityCatalog(
             sessionSettingsAvailable: true,
             permissionMutationAvailable: true,
             toolOverrideMutationAvailable: false,
@@ -8517,7 +8517,7 @@ struct ChatViewModelTests {
 
     @Test func `health poll recovery reloads composer capabilities loaded before connect`() async throws {
         let calls = AsyncCounter()
-        let writerCatalog = OChatComposerCapabilityCatalog(
+        let writerCatalog = AurotroneChatComposerCapabilityCatalog(
             sessionSettingsAvailable: true,
             modelMutationAvailable: true,
             effortMutationAvailable: true,
@@ -8526,7 +8526,7 @@ struct ChatViewModelTests {
             sessionsResponses: composerSessions(sessionId: "sess-main"),
             composerCapabilityCatalogHook: { _, _ in
                 // The composer's first load runs before the operator route exists.
-                await calls.increment() == 1 ? OChatComposerCapabilityCatalog() : writerCatalog
+                await calls.increment() == 1 ? AurotroneChatComposerCapabilityCatalog() : writerCatalog
             },
             healthResponses: [false, true])
         let bootstrap = try #require(await MainActor.run {
@@ -8549,20 +8549,20 @@ struct ChatViewModelTests {
     @Test @MainActor func `composer capabilities fail closed and discard a stale catalog`() async throws {
         let gate = AsyncGate()
         let mainLoads = AsyncCounter()
-        let loadedCatalog = OChatComposerCapabilityCatalog(
+        let loadedCatalog = AurotroneChatComposerCapabilityCatalog(
             sessionSettingsAvailable: true,
-            skills: [OChatComposerSkill(
+            skills: [AurotroneChatComposerSkill(
                 key: "stale",
                 name: "Stale",
                 baseEnabled: true,
                 missingDependencies: false,
                 blocked: false)],
-            connectors: [OChatComposerConnector(name: "photos", baseEnabled: true, tools: [])],
+            connectors: [AurotroneChatComposerConnector(name: "photos", baseEnabled: true, tools: [])],
             skillsAvailable: true,
             connectorsAvailable: true,
             permissionMutationAvailable: true,
             canSelectFullPermission: true)
-        let otherCatalog = OChatComposerCapabilityCatalog(sessionSettingsAvailable: true, skillsAvailable: true)
+        let otherCatalog = AurotroneChatComposerCapabilityCatalog(sessionSettingsAvailable: true, skillsAvailable: true)
         let (transport, vm) = await makeViewModel(
             historyResponses: [historyPayload(), historyPayload(sessionKey: "other", sessionId: "sess-other")],
             sessionsResponses: [sessionsResponse([
@@ -8606,13 +8606,13 @@ struct ChatViewModelTests {
 
     @Test func `Add distinguishes unavailable shortcuts from a recoverable catalog failure`() async throws {
         let failed = "Could not load Skills. Try again."
-        let catalog = OChatComposerCapabilityCatalog(
+        let catalog = AurotroneChatComposerCapabilityCatalog(
             sessionSettingsAvailable: true,
             skillsAvailable: true,
             connectorsAvailable: true)
-        let partial = OChatComposerCapabilityCatalog(
+        let partial = AurotroneChatComposerCapabilityCatalog(
             sessionSettingsAvailable: true,
-            connectors: [OChatComposerConnector(name: "photos", baseEnabled: true, tools: [])],
+            connectors: [AurotroneChatComposerConnector(name: "photos", baseEnabled: true, tools: [])],
             connectorsAvailable: true,
             loadFailureMessage: failed)
         let calls = AsyncCounter()
@@ -8868,7 +8868,7 @@ struct ChatViewModelTests {
         let sessions = sessionsResponse(
             sessionEntry(key: "main", updatedAt: now, model: "anthropic/claude-opus-4-6"),
             ts: now,
-            defaults: OChatSessionsDefaults(model: "openai/gpt-4.1-mini", contextTokens: nil))
+            defaults: AurotroneChatSessionsDefaults(model: "openai/gpt-4.1-mini", contextTokens: nil))
         let models = [
             modelChoice(id: "anthropic/claude-opus-4-6", name: "Claude Opus 4.6"),
             modelChoice(id: "openai/gpt-4.1-mini", name: "GPT-4.1 mini", provider: "openai"),
@@ -8895,13 +8895,13 @@ struct ChatViewModelTests {
         modelPickerStore.toggleFavorite(pinnedID)
         let initialSessions = sessionsResponse(
             sessionEntry(model: nil),
-            defaults: OChatSessionsDefaults(
+            defaults: AurotroneChatSessionsDefaults(
                 model: "openai/gpt-4.1-mini",
                 contextTokens: nil,
                 modelSelectionTarget: "global"))
         let refreshedSessions = sessionsResponse(
             sessionEntry(key: "main", updatedAt: 2, model: "gpt-5.4", modelProvider: "openai"),
-            defaults: OChatSessionsDefaults(
+            defaults: AurotroneChatSessionsDefaults(
                 model: "openai/gpt-4.1-mini",
                 contextTokens: nil,
                 modelSelectionTarget: "agent"))
@@ -8961,7 +8961,7 @@ struct ChatViewModelTests {
         #expect(!vm.selectedModelSupportsFastMode)
         let context = await vm.modelSignInContext()
         #expect(context == nil)
-        #expect(vm.errorText == "Model sign-in needs a newer version of O. Update it or use /login.")
+        #expect(vm.errorText == "Model sign-in needs a newer version of Aurotrone. Update it or use /login.")
 
         await sendUserMessage(vm, text: command)
         _ = try await waitForLastSentRunId(transport)
@@ -8980,7 +8980,7 @@ struct ChatViewModelTests {
             historyResponses: [historyPayload(sessionKey: reconnect ? "main" : "other")],
             modelCatalogHook: { call in
                 if call == 0 { await gate.wait() }
-                return OChatModelCatalogSnapshot(
+                return AurotroneChatModelCatalogSnapshot(
                     choices: call == 0 ? [stale] : [current], availabilityIsSessionScoped: true)
             })
         let pending = Task { await vm.fetchModels() }
@@ -9176,7 +9176,7 @@ struct ChatViewModelTests {
             from: Data("""
             {"type":"event","event":"chat.metadata.changed","payload":\(payload)}
             """.utf8))
-        let event = try #require(OChatGatewayPayloadCodec.event(from: frame))
+        let event = try #require(AurotroneChatGatewayPayloadCodec.event(from: frame))
         await vm.handleTransportEvent(event)?.value
 
         #expect(await transport.calls.modelAgentIDs.count == (reloads ? 2 : 1))
@@ -9215,7 +9215,7 @@ struct ChatViewModelTests {
                 if call == 1 {
                     await sequenceRecoveryGate.wait()
                 }
-                return OChatModelCatalogSnapshot(
+                return AurotroneChatModelCatalogSnapshot(
                     choices: call == 2 ? [available] : [unavailable],
                     availabilityIsSessionScoped: true)
             })
@@ -9441,7 +9441,7 @@ struct ChatViewModelTests {
                     method: "chat.history", code: "UNAVAILABLE", message: "History is busy",
                     details: ["retryable": AnyCodable(true), "retryAfterMs": AnyCodable(60000)])
             })
-        var viewModel: OChatViewModel? = OChatViewModel(
+        var viewModel: AurotroneChatViewModel? = AurotroneChatViewModel(
             sessionKey: "main", transport: transport, activeAgentId: "main")
         let discarded = try weakReference(to: viewModel)
         var refresh: Task<Void, Never>?
@@ -9500,7 +9500,7 @@ struct ChatViewModelTests {
                 if call == 1 {
                     await staleRefreshGate.wait()
                 }
-                return OChatModelCatalogSnapshot(
+                return AurotroneChatModelCatalogSnapshot(
                     choices: call == 2 ? [available] : [unavailable],
                     availabilityIsSessionScoped: true)
             })
@@ -9531,7 +9531,7 @@ struct ChatViewModelTests {
                 if call == 1 {
                     await refreshGate.wait()
                 }
-                return OChatModelCatalogSnapshot(
+                return AurotroneChatModelCatalogSnapshot(
                     choices: [current, next],
                     availabilityIsSessionScoped: true)
             })
@@ -9571,14 +9571,14 @@ struct ChatViewModelTests {
             modelCatalogHook: { call in
                 if call == 1 {
                     await staleRefreshGate.wait()
-                    return OChatModelCatalogSnapshot(
+                    return AurotroneChatModelCatalogSnapshot(
                         choices: [available],
                         availabilityIsSessionScoped: true)
                 }
                 if call == 2 {
                     throw NSError(domain: "test", code: 1)
                 }
-                return OChatModelCatalogSnapshot(
+                return AurotroneChatModelCatalogSnapshot(
                     choices: [unavailable],
                     availabilityIsSessionScoped: true)
             })
@@ -9594,7 +9594,7 @@ struct ChatViewModelTests {
             } onChange: {
                 Task { await failedRefresh.open() }
             }
-            let event = try #require(OChatGatewayPayloadCodec.event(from: EventFrame(
+            let event = try #require(AurotroneChatGatewayPayloadCodec.event(from: EventFrame(
                 type: "event", event: "chat.metadata.changed",
                 payload: AnyCodable(["modelSelectionChanged": true]))))
             vm.handleTransportEvent(event)
@@ -9610,7 +9610,7 @@ struct ChatViewModelTests {
 
         #expect(vm.modelChoices == (modelSelectionChanged ? [] : [unavailable]))
         #expect(vm.modelSelectionID == (modelSelectionChanged
-                ? OChatViewModel.defaultModelSelectionID : unavailable.selectionID))
+                ? AurotroneChatViewModel.defaultModelSelectionID : unavailable.selectionID))
         #expect(vm.sessions.first?.model == unavailable.modelID)
         #expect(vm.input == "hello")
         if !modelSelectionChanged { #expect(!vm.canSend) }
@@ -9637,7 +9637,7 @@ struct ChatViewModelTests {
         let sessions = sessionsResponse(
             sessionEntry(key: "main", updatedAt: now, model: "anthropic/claude-opus-4-6"),
             ts: now,
-            defaults: OChatSessionsDefaults(model: "openai/gpt-4.1-mini", contextTokens: nil))
+            defaults: AurotroneChatSessionsDefaults(model: "openai/gpt-4.1-mini", contextTokens: nil))
         let models = [
             modelChoice(id: "anthropic/claude-opus-4-6", name: "Claude Opus 4.6"),
             modelChoice(id: "openai/gpt-4.1-mini", name: "GPT-4.1 mini", provider: "openai"),
@@ -9650,12 +9650,12 @@ struct ChatViewModelTests {
 
         try await loadAndWaitBootstrap(vm: vm)
 
-        await MainActor.run { vm.selectModel(OChatViewModel.defaultModelSelectionID) }
+        await MainActor.run { vm.selectModel(AurotroneChatViewModel.defaultModelSelectionID) }
 
         await vm.waitForPendingSessionSettings(for: vm.currentModelPatchTarget())
         #expect(await transport.calls.patchedModels == [nil])
 
-        #expect(await MainActor.run { vm.modelSelectionID } == OChatViewModel.defaultModelSelectionID)
+        #expect(await MainActor.run { vm.modelSelectionID } == AurotroneChatViewModel.defaultModelSelectionID)
     }
 
     @Test @MainActor func `successful model selection records recent and selected pin updates sections`() async throws {
@@ -9696,7 +9696,7 @@ struct ChatViewModelTests {
         let sessions = sessionsResponse(
             sessionEntry(updatedAt: now, model: "gpt-4.1-mini", modelProvider: "openrouter"),
             ts: now,
-            defaults: OChatSessionsDefaults(model: "openrouter/gpt-4.1-mini", contextTokens: nil))
+            defaults: AurotroneChatSessionsDefaults(model: "openrouter/gpt-4.1-mini", contextTokens: nil))
         let models = [
             modelChoice(id: "gpt-4.1-mini", name: "GPT-4.1 mini", provider: "openai"),
             modelChoice(id: "gpt-4.1-mini", name: "GPT-4.1 mini", provider: "openrouter"),
@@ -10577,7 +10577,7 @@ struct ChatViewModelTests {
                     return historyPayload(
                         sessionId: sessionId,
                         messages: [userText("hello", at: responseTime, idempotencyKey: "\(runId):user")],
-                        inFlightRun: OChatInFlightRun(runId: runId, text: ""))
+                        inFlightRun: AurotroneChatInFlightRun(runId: runId, text: ""))
                 }
                 guard index == 4 else { return nil }
                 return textHistory(
@@ -10984,7 +10984,7 @@ struct ChatViewModelTests {
         await vm.bootstrapTask?.value
         #expect(await MainActor.run { vm.sessionKey == "other" && vm.sessionId == "sess-other" })
 
-        #expect(await MainActor.run { vm.modelSelectionID } == OChatViewModel.defaultModelSelectionID)
+        #expect(await MainActor.run { vm.modelSelectionID } == AurotroneChatViewModel.defaultModelSelectionID)
         #expect(await MainActor.run { vm.sessions.first(where: { $0.key == "other" })?.model } == nil)
     }
 
@@ -11029,7 +11029,7 @@ struct ChatViewModelTests {
 
         #expect(await MainActor.run { vm.sessions.contains(where: { $0.key == "main" }) } == false)
         #expect(await MainActor.run { vm.activeAgentId } == "beta")
-        #expect(await MainActor.run { vm.modelSelectionID } == OChatViewModel.defaultModelSelectionID)
+        #expect(await MainActor.run { vm.modelSelectionID } == AurotroneChatViewModel.defaultModelSelectionID)
         let targets = await transport.calls.patchedModelTargets
         #expect(targets.count == 1)
         #expect(targets.first?.sessionKey == "agent:alpha:main")
@@ -11348,21 +11348,21 @@ struct ChatViewModelTests {
     }
 
     @Test @MainActor func `Ultra is canonical while ultrathink remains a high alias`() {
-        #expect(OChatViewModel.normalizedThinkingLevel("ultra") == "ultra")
-        #expect(OChatViewModel.normalizedThinkingLevel("ULTRA") == "ultra")
-        #expect(OChatViewModel.normalizedThinkingLevel("ultrathink") == "high")
+        #expect(AurotroneChatViewModel.normalizedThinkingLevel("ultra") == "ultra")
+        #expect(AurotroneChatViewModel.normalizedThinkingLevel("ULTRA") == "ultra")
+        #expect(AurotroneChatViewModel.normalizedThinkingLevel("ultrathink") == "high")
         #expect(
-            OChatViewModel.normalizedThinkingLevel(
+            AurotroneChatViewModel.normalizedThinkingLevel(
                 "ultra",
                 options: [thinkingOption("off"), thinkingOption("high"), thinkingOption("max")],
                 fallback: "max") == "max")
         #expect(
-            OChatViewModel.normalizedThinkingLevel(
+            AurotroneChatViewModel.normalizedThinkingLevel(
                 "ultra",
                 options: [thinkingOption("off"), thinkingOption("max"), thinkingOption("ultra")],
                 fallback: "max") == "ultra")
         #expect(
-            OChatViewModel.normalizedThinkingLevel(
+            AurotroneChatViewModel.normalizedThinkingLevel(
                 "ultra",
                 options: [thinkingOption("off"), thinkingOption("low"), thinkingOption("medium")]) == "medium")
     }
@@ -11372,7 +11372,7 @@ struct ChatViewModelTests {
             #"{"entry":{"thinkingLevel":"max"},"resolved":{"modelProvider":"openai","model":"gpt-5.6-luna","thinkingLevel":"max","thinkingLevels":[{"id":"off","label":"off"},{"id":"max","label":"max"}],"effectiveFastMode":false}}"#
                 .utf8)
 
-        let result = try JSONDecoder().decode(OChatModelPatchResult.self, from: data)
+        let result = try JSONDecoder().decode(AurotroneChatModelPatchResult.self, from: data)
 
         #expect(result.modelProvider == "openai")
         #expect(result.model == "gpt-5.6-luna")
@@ -11386,7 +11386,7 @@ struct ChatViewModelTests {
             #"{"key":"agent:main:main","entry":{"providerOverride":"openai","modelOverride":"gpt-5.6-luna","thinkingLevel":"high"}}"#
                 .utf8)
 
-        let result = try JSONDecoder().decode(OChatModelPatchResult.self, from: data)
+        let result = try JSONDecoder().decode(AurotroneChatModelPatchResult.self, from: data)
 
         #expect(result.key == "agent:main:main")
         #expect(result.modelProvider == "openai")
@@ -11399,7 +11399,7 @@ struct ChatViewModelTests {
         let data = Data(
             #"{"entry":{"thinkingLevel":"high"},"resolved":{"modelProvider":"openai","model":"gpt-5.6-luna"}}"#.utf8)
 
-        let result = try JSONDecoder().decode(OChatModelPatchResult.self, from: data)
+        let result = try JSONDecoder().decode(AurotroneChatModelPatchResult.self, from: data)
 
         #expect(result.modelProvider == "openai")
         #expect(result.model == "gpt-5.6-luna")
@@ -11608,7 +11608,7 @@ struct ChatViewModelTests {
         """
 
         let decoded = try JSONDecoder().decode(
-            OChatSessionsListResponse.self,
+            AurotroneChatSessionsListResponse.self,
             from: Data(json.utf8))
 
         #expect(decoded.defaults?.modelProvider == "anthropic")
@@ -11635,7 +11635,7 @@ struct ChatViewModelTests {
                 ],
                 thinkingOptions: ["off", "adaptive", "maximum"],
                 thinkingDefault: "adaptive"),
-            defaults: OChatSessionsDefaults(
+            defaults: AurotroneChatSessionsDefaults(
                 modelProvider: "openai",
                 model: "gpt-5.5",
                 contextTokens: nil,
@@ -12018,7 +12018,7 @@ struct ChatViewModelTests {
         try await loadAndWaitBootstrap(vm: vm, sessionId: "sess-main")
         #expect(await MainActor.run {
             vm.modelChoices.count == 2 &&
-                vm.modelSelectionID == OChatViewModel.defaultModelSelectionID
+                vm.modelSelectionID == AurotroneChatViewModel.defaultModelSelectionID
         })
 
         await MainActor.run {
@@ -12073,7 +12073,7 @@ struct ChatViewModelTests {
                 thinkingLevel: "adaptive",
                 thinkingOptions: ["off"],
                 thinkingDefault: "off"),
-            defaults: OChatSessionsDefaults(
+            defaults: AurotroneChatSessionsDefaults(
                 modelProvider: "anthropic",
                 model: "claude-opus-4-7",
                 contextTokens: nil,
@@ -12104,7 +12104,7 @@ struct ChatViewModelTests {
                 model: "gpt-5.4",
                 modelProvider: "openai",
                 thinkingLevel: "max"),
-            defaults: OChatSessionsDefaults(
+            defaults: AurotroneChatSessionsDefaults(
                 modelProvider: "anthropic",
                 model: "claude-opus-4-7",
                 contextTokens: nil,
@@ -12198,7 +12198,7 @@ struct ChatViewModelTests {
         let result = try await transport.patchSessionSettings(
             sessionKey: "main",
             agentID: nil,
-            patch: OChatSessionSettingsPatch(thinkingLevel: .some("high")))
+            patch: AurotroneChatSessionSettingsPatch(thinkingLevel: .some("high")))
 
         #expect(result?.key == "main")
         #expect(result?.thinkingLevel == "high")
@@ -12217,7 +12217,7 @@ struct ChatViewModelTests {
             sessionSettingsPatchHook: { patch in
                 #expect(patch.thinkingLevel != nil)
                 #expect(patch.thinkingLevel! == nil)
-                return OChatModelPatchResult(
+                return AurotroneChatModelPatchResult(
                     modelProvider: nil,
                     model: nil,
                     thinkingLevel: "medium")
@@ -12226,12 +12226,12 @@ struct ChatViewModelTests {
 
         try await loadAndWaitBootstrap(vm: vm, sessionId: "sess-main")
         await MainActor.run {
-            vm.selectThinkingLevel(OChatViewModel.inheritedThinkingSelectionID)
+            vm.selectThinkingLevel(AurotroneChatViewModel.inheritedThinkingSelectionID)
         }
         await vm.waitForPendingSessionSettings(in: "main")
 
         #expect(await MainActor.run { vm.thinkingSelectionID } ==
-            OChatViewModel.inheritedThinkingSelectionID)
+            AurotroneChatViewModel.inheritedThinkingSelectionID)
         #expect(await MainActor.run { vm.thinkingLevel } == "medium")
         #expect(await MainActor.run { vm.sessions.first?.thinkingLevel } == nil)
         #expect(await MainActor.run { preferenceChanges.values.last! } == nil)
@@ -12259,7 +12259,7 @@ struct ChatViewModelTests {
 
         try await loadAndWaitBootstrap(vm: vm, sessionId: "sess-main")
         await MainActor.run {
-            vm.selectThinkingLevel(OChatViewModel.inheritedThinkingSelectionID)
+            vm.selectThinkingLevel(AurotroneChatViewModel.inheritedThinkingSelectionID)
         }
         await patchStarted.wait()
         await MainActor.run { vm.switchSession(to: "other") }
@@ -12292,7 +12292,7 @@ struct ChatViewModelTests {
                 } else if level == "high" {
                     throw NSError(domain: "ChatViewModelTests", code: 1)
                 }
-                return OChatModelPatchResult(
+                return AurotroneChatModelPatchResult(
                     modelProvider: nil,
                     model: nil,
                     thinkingLevel: level)
@@ -12320,7 +12320,7 @@ struct ChatViewModelTests {
 
         try await loadAndWaitBootstrap(vm: vm, sessionId: "sess-main")
 
-        #expect(await MainActor.run { vm.verboseLevel } == OChatViewModel.inheritedThinkingSelectionID)
+        #expect(await MainActor.run { vm.verboseLevel } == AurotroneChatViewModel.inheritedThinkingSelectionID)
         #expect(await MainActor.run { vm.sessions.first?.verboseLevel } == nil)
     }
 
@@ -12347,7 +12347,7 @@ struct ChatViewModelTests {
         await MainActor.run { vm.selectFastMode("off") }
         await vm.waitForPendingSessionSettings(in: "main")
         #expect(await MainActor.run { vm.errorText } == "Couldn’t change Fast mode.")
-        #expect(await MainActor.run { vm.fastModeSelectionID } == OChatViewModel.inheritedThinkingSelectionID)
+        #expect(await MainActor.run { vm.fastModeSelectionID } == AurotroneChatViewModel.inheritedThinkingSelectionID)
         #expect(await MainActor.run { vm.sessions.first?.fastMode } == nil)
         #expect(await MainActor.run { vm.sessions.first?.effectiveFastMode } == .on)
         #expect(await MainActor.run { vm.fastModeIsEnabled })
@@ -12355,7 +12355,7 @@ struct ChatViewModelTests {
         await MainActor.run { vm.selectVerboseLevel("full") }
         await vm.waitForPendingSessionSettings(in: "main")
         #expect(await MainActor.run { vm.errorText } == "Couldn’t change the detail level.")
-        #expect(await MainActor.run { vm.verboseLevel } == OChatViewModel.inheritedThinkingSelectionID)
+        #expect(await MainActor.run { vm.verboseLevel } == AurotroneChatViewModel.inheritedThinkingSelectionID)
         #expect(await MainActor.run { vm.sessions.first?.verboseLevel } == nil)
     }
 
@@ -12368,14 +12368,14 @@ struct ChatViewModelTests {
             sessionSettingsPatchHook: { patch in
                 if patch.fastMode != nil {
                     #expect(patch.fastMode == .some(nil))
-                    return OChatModelPatchResult(
+                    return AurotroneChatModelPatchResult(
                         modelProvider: nil,
                         model: nil,
                         thinkingLevel: nil,
                         fastMode: .off)
                 }
                 #expect(patch.verboseLevel == .some(nil))
-                return OChatModelPatchResult(
+                return AurotroneChatModelPatchResult(
                     modelProvider: nil,
                     model: nil,
                     thinkingLevel: nil)
@@ -12385,19 +12385,19 @@ struct ChatViewModelTests {
 
         try await loadAndWaitBootstrap(vm: vm, sessionId: "sess-main")
         await MainActor.run {
-            vm.selectFastMode(OChatViewModel.inheritedThinkingSelectionID)
+            vm.selectFastMode(AurotroneChatViewModel.inheritedThinkingSelectionID)
         }
         await vm.waitForPendingSessionSettings(in: "main")
         #expect(await MainActor.run { vm.sessions.first?.fastMode } == nil)
         #expect(await MainActor.run { vm.sessions.first?.effectiveFastMode } == .off)
-        #expect(await MainActor.run { vm.fastModeSelectionID } == OChatViewModel.inheritedThinkingSelectionID)
+        #expect(await MainActor.run { vm.fastModeSelectionID } == AurotroneChatViewModel.inheritedThinkingSelectionID)
 
         await MainActor.run {
-            vm.selectVerboseLevel(OChatViewModel.inheritedThinkingSelectionID)
+            vm.selectVerboseLevel(AurotroneChatViewModel.inheritedThinkingSelectionID)
         }
         await vm.waitForPendingSessionSettings(in: "main")
         #expect(await MainActor.run { vm.sessions.first?.verboseLevel } == nil)
-        #expect(await MainActor.run { vm.verboseLevel } == OChatViewModel.inheritedThinkingSelectionID)
+        #expect(await MainActor.run { vm.verboseLevel } == AurotroneChatViewModel.inheritedThinkingSelectionID)
         #expect(await MainActor.run { !vm.prefersExplicitVerboseLevel })
         #expect(await MainActor.run { callbacks.values } == [nil])
     }
@@ -12482,7 +12482,7 @@ struct ChatViewModelTests {
                 if level == "on" {
                     await firstPatchGate.wait()
                 }
-                return OChatModelPatchResult(
+                return AurotroneChatModelPatchResult(
                     modelProvider: nil,
                     model: nil,
                     thinkingLevel: nil,
@@ -12534,7 +12534,7 @@ struct ChatViewModelTests {
         await MainActor.run { vm.switchSession(to: "other") }
         await vm.bootstrapTask?.value
         #expect(await MainActor.run { vm.sessionKey == "other" && vm.sessionId == "sess-other" })
-        #expect(await MainActor.run { vm.verboseLevel } == OChatViewModel.inheritedThinkingSelectionID)
+        #expect(await MainActor.run { vm.verboseLevel } == AurotroneChatViewModel.inheritedThinkingSelectionID)
         await MainActor.run { vm.selectVerboseLevel("full") }
         await vm.waitForPendingSessionSettings(in: "other")
         await firstPatchGate.open()
@@ -12764,7 +12764,7 @@ struct ChatViewModelTests {
             sessionsResponses: [sessionsResponse(session)],
             sessionSettingsPatchHook: { patch in
                 guard let model = patch.model, model == "openai/b" else {
-                    throw OChatTransportSendError.notDispatched
+                    throw AurotroneChatTransportSendError.notDispatched
                 }
                 return openAIModelPatchResult("b", thinking: "high", levels: levels)
             },
@@ -12912,7 +12912,7 @@ struct ChatViewModelTests {
                 id: "model-a", name: "Model A", provider: "openai", supportsFastMode: true)]],
             sessionSettingsPatchHook: { patch in
                 if patch.fastMode != nil {
-                    return OChatModelPatchResult(
+                    return AurotroneChatModelPatchResult(
                         modelProvider: nil,
                         model: nil,
                         thinkingLevel: nil,
@@ -12920,14 +12920,14 @@ struct ChatViewModelTests {
                         effectiveFastMode: .on)
                 }
                 if patch.verboseLevel != nil {
-                    return OChatModelPatchResult(
+                    return AurotroneChatModelPatchResult(
                         modelProvider: nil,
                         model: nil,
                         thinkingLevel: nil,
                         verboseLevel: "full")
                 }
                 if patch.thinkingLevel != nil {
-                    return OChatModelPatchResult(
+                    return AurotroneChatModelPatchResult(
                         modelProvider: nil,
                         model: nil,
                         thinkingLevel: "high")
@@ -13440,7 +13440,7 @@ struct ChatViewModelTests {
 
         transport.emit(
             .chat(
-                OChatEventPayload(
+                AurotroneChatEventPayload(
                     runId: "other-run",
                     sessionKey: "main",
                     state: "error",
@@ -13458,7 +13458,7 @@ struct ChatViewModelTests {
                     "content": [["type": "text", "text": """
                     Conversation info: \u{27E6}aurotrone:ctx\u{27E7}
                     ```json
-                    { \"sender\": \"o-ios\" }
+                    { \"sender\": \"aurotrone-ios\" }
                     ```
 
                     Hello?
@@ -13467,7 +13467,7 @@ struct ChatViewModelTests {
                 ]),
             ])
         let transport = TestChatTransport(historyResponses: [history])
-        let vm = await MainActor.run { OChatViewModel(sessionKey: "main", transport: transport) }
+        let vm = await MainActor.run { AurotroneChatViewModel(sessionKey: "main", transport: transport) }
 
         try await loadAndWaitBootstrap(vm: vm)
         #expect(await MainActor.run { !vm.messages.isEmpty })
@@ -13492,7 +13492,7 @@ struct ChatViewModelTests {
                     "role": "system",
                     "content": [],
                     "timestamp": 2,
-                    "__o": [
+                    "__aurotrone": [
                         "kind": "compaction",
                         "id": "compact-history",
                         "tokensBefore": 20000,
@@ -13501,7 +13501,7 @@ struct ChatViewModelTests {
                 ]),
             ])
         let transport = TestChatTransport(historyResponses: [history])
-        let vm = await MainActor.run { OChatViewModel(sessionKey: "main", transport: transport) }
+        let vm = await MainActor.run { AurotroneChatViewModel(sessionKey: "main", transport: transport) }
 
         try await loadAndWaitBootstrap(vm: vm)
         #expect(await MainActor.run { vm.messages.count == 2 })
@@ -13531,7 +13531,7 @@ struct ChatViewModelTests {
         #expect(await MainActor.run { vm.pendingRunCount == 0 })
         // The consult is mid tool call, the state the phone greyed Stop in.
         await MainActor.run {
-            vm.turnToolCallsById["consult-tool"] = OChatPendingToolCall(
+            vm.turnToolCallsById["consult-tool"] = AurotroneChatPendingToolCall(
                 toolCallId: "consult-tool", name: "exec", args: nil, startedAt: 1, isError: nil)
         }
         #expect(await MainActor.run { vm.hasAbortableRun })
@@ -13567,7 +13567,7 @@ struct ChatViewModelTests {
 
         let finalRefresh = await vm.handleTransportEvent(
             .chat(
-                OChatEventPayload(
+                AurotroneChatEventPayload(
                     runId: runId,
                     sessionKey: "main",
                     state: "aborted",
@@ -13582,7 +13582,7 @@ struct ChatViewModelTests {
 @Suite(.serialized)
 struct ChatViewModelSessionManagementTests {
     @Test @MainActor func `session list organizer orders pinned first with key tiebreak`() {
-        let organized = OChatSessionListOrganizer.organize([
+        let organized = AurotroneChatSessionListOrganizer.organize([
             sessionEntry(key: "c-tie", updatedAt: 100),
             sessionEntry(key: "a-tie", updatedAt: 100),
             sessionEntry(key: "recent", updatedAt: 500),
@@ -13598,9 +13598,9 @@ struct ChatViewModelSessionManagementTests {
             sessionEntry(key: "agent:main:topic-b", updatedAt: 1, displayName: "Groceries"),
             sessionEntry(key: "agent:main:trip-notes", updatedAt: 3, displayName: "Notes"),
         ]
-        let matched = OChatSessionListOrganizer.filter(sessions, search: "TRIP")
+        let matched = AurotroneChatSessionListOrganizer.filter(sessions, search: "TRIP")
         #expect(matched.map(\.key) == ["agent:main:topic-a", "agent:main:trip-notes"])
-        #expect(OChatSessionListOrganizer.filter(sessions, search: "  ") == sessions)
+        #expect(AurotroneChatSessionListOrganizer.filter(sessions, search: "  ") == sessions)
     }
 
     @Test func `pin patches transport and reorders optimistically`() async {
@@ -13674,8 +13674,8 @@ struct ChatViewModelSessionManagementTests {
     @Test @MainActor func `a failed chat rename keeps newer run activity`() async {
         let transport = TestChatTransport(
             historyResponses: [],
-            renameSessionHook: { _, _ in throw OChatTransportSendError.notDispatched })
-        let model = OChatViewModel(sessionKey: "agent:main:topic", transport: transport)
+            renameSessionHook: { _, _ in throw AurotroneChatTransportSendError.notDispatched })
+        let model = AurotroneChatViewModel(sessionKey: "agent:main:topic", transport: transport)
         defer { model.detachTransport() }
         let key = model.sessionKey
         model.sessions = [sessionEntry(
@@ -13817,7 +13817,7 @@ struct ChatViewModelSessionManagementTests {
 
 struct ChatRunTelemetryObservationTests {
     @Test @MainActor func `a selected run keeps the working identity stable across snapshot invalidations`() {
-        let vm = OChatViewModel(sessionKey: "main", transport: TestChatTransport(historyResponses: []))
+        let vm = AurotroneChatViewModel(sessionKey: "main", transport: TestChatTransport(historyResponses: []))
         defer { vm.detachTransport() }
         vm.updateActiveSessionRunIDs(["run"])
         let changed = Mutex(false)
@@ -13835,7 +13835,7 @@ struct ChatRunTelemetryObservationTests {
 
     @Test @MainActor func `token updates do not invalidate run lifecycle`() {
         final class Fired: @unchecked Sendable { var count = 0 }
-        let vm = OChatViewModel(sessionKey: "main", transport: TestChatTransport(historyResponses: []))
+        let vm = AurotroneChatViewModel(sessionKey: "main", transport: TestChatTransport(historyResponses: []))
         vm.updateActiveSessionRunIDs(["telemetry-run"])
         #expect(vm.acceptLiveRunSequence(runID: "telemetry-run", sequence: 1, outputTokens: 1))
         let lifecycle = Fired()
@@ -13859,7 +13859,7 @@ struct ChatRunTelemetryObservationTests {
     }
 
     @Test @MainActor func `first usage and assistant text leave transcript run membership unchanged`() {
-        let vm = OChatViewModel(sessionKey: "main", transport: TestChatTransport(historyResponses: []))
+        let vm = AurotroneChatViewModel(sessionKey: "main", transport: TestChatTransport(historyResponses: []))
         defer { vm.detachTransport() }
         vm.adoptRun(runId: "run", bufferedText: "Starting")
         let changed = Mutex(false)
@@ -13882,7 +13882,7 @@ struct ChatRunTelemetryObservationTests {
 
 struct ChatHistoryObservationTests {
     @Test @MainActor func `live narration only wakes readers for accepted items`() throws {
-        let model = OChatViewModel(sessionKey: "main", transport: TestChatTransport(historyResponses: []))
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: TestChatTransport(historyResponses: []))
         defer { model.detachTransport() }
         model.adoptRun(runId: "run", bufferedText: "")
         func item(_ sequence: Int, _ phase: String, _ text: String) {
@@ -13916,16 +13916,16 @@ struct ChatHistoryObservationTests {
     @Test(arguments: [false, true]) @MainActor
     func `unchanged history does not invalidate transcript`(hasNarration: Bool) {
         final class Fired: @unchecked Sendable { var count = 0 }
-        let vm = OChatViewModel(sessionKey: "main", transport: TestChatTransport(historyResponses: []))
+        let vm = AurotroneChatViewModel(sessionKey: "main", transport: TestChatTransport(historyResponses: []))
         defer { vm.detachTransport() }
-        let message = OChatMessage(
+        let message = AurotroneChatMessage(
             id: UUID(), role: "user",
             content: [.init(type: "text", text: "Question", mimeType: nil, fileName: nil, content: nil)],
             timestamp: 1)
         vm.replaceMessages([message])
         if hasNarration {
             vm.pendingRuns.insert("narration-run")
-            vm.handleAgentNarration(OAgentEventPayload(
+            vm.handleAgentNarration(AurotroneAgentEventPayload(
                 runId: "narration-run", seq: 1, stream: "item", ts: 2,
                 data: [
                     "kind": AnyCodable("preamble"),
@@ -13957,10 +13957,10 @@ struct ChatHistoryObservationTests {
 
 struct ChatStreamPresentationTests {
     @Test @MainActor func `durable final retires a lagging stream only for its own new answer`() {
-        let vm = OChatViewModel(sessionKey: "main", transport: TestChatTransport(historyResponses: []))
+        let vm = AurotroneChatViewModel(sessionKey: "main", transport: TestChatTransport(historyResponses: []))
         defer { vm.detachTransport() }
-        func message(_ text: String, run: String, phase: String = "final_answer") -> OChatMessage {
-            OChatMessage(
+        func message(_ text: String, run: String, phase: String = "final_answer") -> AurotroneChatMessage {
+            AurotroneChatMessage(
                 role: "assistant",
                 content: [.init(type: "text", text: text)],
                 timestamp: 1,
@@ -13968,7 +13968,7 @@ struct ChatStreamPresentationTests {
                 phase: phase)
         }
         let prior = message("Answer complete", run: "run")
-        let user = OChatMessage(role: "user", content: [.init(type: "text", text: "Again")], timestamp: 2)
+        let user = AurotroneChatMessage(role: "user", content: [.init(type: "text", text: "Again")], timestamp: 2)
         vm.replaceMessages([prior, user])
         vm.adoptRun(runId: "run", bufferedText: "Answer")
         #expect(vm.liveAssistantTextShape == "Answer")
@@ -13997,12 +13997,12 @@ struct ChatStreamPresentationTests {
     }
 
     @Test @MainActor func `revised owned final retires its source once before matching delta`() {
-        let vm = OChatViewModel(sessionKey: "main", transport: TestChatTransport(historyResponses: []))
+        let vm = AurotroneChatViewModel(sessionKey: "main", transport: TestChatTransport(historyResponses: []))
         defer { vm.detachTransport() }
-        let user = OChatMessage(role: "user", content: [.init(type: "text", text: "Go")], timestamp: 1)
+        let user = AurotroneChatMessage(role: "user", content: [.init(type: "text", text: "Go")], timestamp: 1)
         vm.replaceMessages([user])
         vm.adoptRun(runId: "run", bufferedText: "Original draft")
-        let final = OChatMessage(
+        let final = AurotroneChatMessage(
             role: "assistant",
             content: [.init(type: "text", text: "Revised answer")],
             timestamp: 2,
@@ -14017,14 +14017,14 @@ struct ChatStreamPresentationTests {
         vm.updateStreamingAssistantText("Distinct follow-up", runID: "run")
         if let id = vm.streamPacing.scheduledID { vm.flushStreamingAssistantDisplay(scheduledID: id) }
         #expect(vm.liveAssistantTextShape == "Distinct follow-up")
-        let tool = OChatMessage(role: "toolResult", content: [], timestamp: 3)
+        let tool = AurotroneChatMessage(role: "toolResult", content: [], timestamp: 3)
         vm.replaceMessages([user, final, tool])
         #expect(vm.liveAssistantTextShape == "Distinct follow-up")
     }
 
     @Test @MainActor func `paced words do not invalidate transcript shape or timeline`() throws {
         final class Fired: @unchecked Sendable { var count = 0 }
-        let vm = OChatViewModel(sessionKey: "main", transport: TestChatTransport(historyResponses: []))
+        let vm = AurotroneChatViewModel(sessionKey: "main", transport: TestChatTransport(historyResponses: []))
         defer { vm.detachTransport() }
         vm.updateStreamingAssistantText("First")
         let before = vm.timelineRevision
@@ -14057,7 +14057,7 @@ struct ChatStreamPresentationTests {
     }
 
     @Test @MainActor func `retired callback cannot publish old or new session text`() throws {
-        let vm = OChatViewModel(sessionKey: "main", transport: TestChatTransport(historyResponses: []))
+        let vm = AurotroneChatViewModel(sessionKey: "main", transport: TestChatTransport(historyResponses: []))
         defer { vm.detachTransport() }
         vm.updateStreamingAssistantText("Old first")
         vm.updateStreamingAssistantText("Old queued")
@@ -14075,7 +14075,7 @@ struct ChatStreamPresentationTests {
 
     @Test @MainActor func `visibility changes invalidate shape and durable history suppresses live duplicates`() throws {
         final class Fired: @unchecked Sendable { var count = 0 }
-        let vm = OChatViewModel(sessionKey: "main", transport: TestChatTransport(historyResponses: []))
+        let vm = AurotroneChatViewModel(sessionKey: "main", transport: TestChatTransport(historyResponses: []))
         defer { vm.detachTransport() }
         vm.updateStreamingAssistantText(" ")
         let transcript = Fired()
@@ -14083,7 +14083,7 @@ struct ChatStreamPresentationTests {
         vm.updateStreamingAssistantText("Ready")
         try vm.flushStreamingAssistantDisplay(scheduledID: #require(vm.streamPacing.scheduledID))
         #expect(transcript.count == 1)
-        vm.replaceMessages([OChatMessage(
+        vm.replaceMessages([AurotroneChatMessage(
             role: "assistant", content: [.init(type: "text", text: "Ready")], timestamp: 1)])
         #expect(vm.liveAssistantTextShape == nil)
         let restored = Fired()
@@ -14098,7 +14098,7 @@ struct ChatStreamPresentationTests {
 private actor HistoryDeltaScript {
     var step = 0
     var resetNext = false
-    var requests: [OChatGatewayRequest] = []
+    var requests: [AurotroneChatGatewayRequest] = []
     var responseBytes = 0
 
     func bytesRead() -> Int {
@@ -14113,15 +14113,15 @@ private actor HistoryDeltaScript {
         self.resetNext = true
     }
 
-    func snapshot() -> [OChatGatewayRequest] {
+    func snapshot() -> [AurotroneChatGatewayRequest] {
         self.requests
     }
 
     func read(
         sessionKey: String,
-        cursor: String?) throws -> OChatHistoryPayload
+        cursor: String?) throws -> AurotroneChatHistoryPayload
     {
-        self.requests.append(OChatGatewayRequests.history(
+        self.requests.append(AurotroneChatGatewayRequests.history(
             sessionKey: sessionKey,
             agentID: nil,
             cursor: cursor,
@@ -14129,7 +14129,7 @@ private actor HistoryDeltaScript {
         if cursor != nil, self.resetNext {
             self.resetNext = false
             return try JSONDecoder().decode(
-                OChatHistoryPayload.self,
+                AurotroneChatHistoryPayload.self,
                 from: Data(#"{"kind":"reset"}"#.utf8))
         }
         let start = cursor.flatMap(Int.init).map { $0 + 1 } ?? 0
@@ -14141,40 +14141,40 @@ private actor HistoryDeltaScript {
             var record = message.dictionaryValue ?? [:]
             var metadata = ["id": "message-" + String(index)]
             if index == 0 { metadata["idempotencyKey"] = "script:user" }
-            record["__o"] = AnyCodable(metadata)
+            record["__aurotrone"] = AnyCodable(metadata)
             let canonical = AnyCodable(record)
             return cursor == nil ? canonical : AnyCodable(["message": canonical.value])
         } : []
-        let payload = OChatHistoryPayload(
+        let payload = AurotroneChatHistoryPayload(
             sessionKey: sessionKey,
             sessionId: cursor == nil ? "script-session" : nil,
             messages: rows,
             thinkingLevel: nil,
-            sessionInfo: OChatSessionInfo(hasActiveRun: self.step < 11),
+            sessionInfo: AurotroneChatSessionInfo(hasActiveRun: self.step < 11),
             kind: cursor == nil ? nil : "delta",
             deltaCursor: String(self.step))
         let data = try JSONEncoder().encode(payload)
         self.responseBytes += data.count
-        return try JSONDecoder().decode(OChatHistoryPayload.self, from: data)
+        return try JSONDecoder().decode(AurotroneChatHistoryPayload.self, from: data)
     }
 }
 
-private actor HistoryDeltaCache: OChatTranscriptCache {
+private actor HistoryDeltaCache: AurotroneChatTranscriptCache {
     private var canonicalKeys: Set<String> = []
-    private var messages: [OChatMessage] = []
-    func loadSessions() async -> [OChatSessionEntry] {
+    private var messages: [AurotroneChatMessage] = []
+    func loadSessions() async -> [AurotroneChatSessionEntry] {
         []
     }
 
-    func loadTranscript(sessionKey _: String) async -> [OChatMessage] {
+    func loadTranscript(sessionKey _: String) async -> [AurotroneChatMessage] {
         []
     }
 
-    func storeSessions(_: [OChatSessionEntry]) async {}
+    func storeSessions(_: [AurotroneChatSessionEntry]) async {}
     func storeCanonicalTranscript(
         sessionKey _: String,
         agentID _: String?,
-        messages: [OChatMessage],
+        messages: [AurotroneChatMessage],
         canonicalMessageIdempotencyKeys: Set<String>) async
     {
         self.canonicalKeys = canonicalMessageIdempotencyKeys
@@ -14185,14 +14185,14 @@ private actor HistoryDeltaCache: OChatTranscriptCache {
         self.canonicalKeys
     }
 
-    func rows() -> [OChatMessage] {
+    func rows() -> [AurotroneChatMessage] {
         self.messages
     }
 }
 
 struct ChatHistoryDeltaTests {
     @MainActor
-    private func fixture() -> (HistoryDeltaScript, OChatViewModel) {
+    private func fixture() -> (HistoryDeltaScript, AurotroneChatViewModel) {
         let script = HistoryDeltaScript()
         let transport = TestChatTransport(
             historyResponses: [],
@@ -14201,7 +14201,7 @@ struct ChatHistoryDeltaTests {
                     sessionKey: key,
                     cursor: cursor)
             })
-        let model = OChatViewModel(
+        let model = AurotroneChatViewModel(
             sessionKey: "main",
             transport: transport)
         return (script, model)
@@ -14216,9 +14216,9 @@ struct ChatHistoryDeltaTests {
         await script.advance(to: 1)
         let payload = try await script.read(sessionKey: "main", cursor: isDelta ? "0" : nil)
         let prepared = if isDelta {
-            try #require(await OChatViewModel.decodeHistoryDelta(payload))
+            try #require(await AurotroneChatViewModel.decodeHistoryDelta(payload))
         } else {
-            await OChatViewModel.decodeMessages(payload.messages ?? [], activity: payload.activity)
+            await AurotroneChatViewModel.decodeMessages(payload.messages ?? [], activity: payload.activity)
         }
         let message = try #require(prepared.last)
         #expect(model.applyHistoryPayload(
@@ -14301,7 +14301,7 @@ struct ChatHistoryDeltaTests {
                 "source": AnyCodable("history"), "rawSeq": AnyCodable(rawSeq),
             ]
             if let activity { position["activity"] = AnyCodable(activity) }
-            record["__o"] = AnyCodable([
+            record["__aurotrone"] = AnyCodable([
                 "id": AnyCodable(text), "transcriptPosition": AnyCodable(position),
             ])
             return AnyCodable(record)
@@ -14333,12 +14333,12 @@ struct ChatHistoryDeltaTests {
                 rows = []
                 next = "after-completion"
             }
-            return OChatHistoryPayload(
+            return AurotroneChatHistoryPayload(
                 sessionKey: "main", sessionId: cursor == nil ? "history-session" : nil,
                 messages: rows, thinkingLevel: nil,
                 kind: cursor == nil ? nil : "delta", deltaCursor: next)
         })
-        let model = OChatViewModel(sessionKey: "main", transport: transport)
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         defer { model.detachTransport() }
         #expect(await model.refreshHistoryAfterRun().applied)
         #expect(model.historyDeltaCursor == "after-wait")
@@ -14395,7 +14395,7 @@ struct ChatHistoryDeltaTests {
             if await calls.increment() == 2 { await gate.wait() }
             return payload
         })
-        let model = OChatViewModel(sessionKey: "main", transport: transport)
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         defer { model.detachTransport() }
         #expect(await model.refreshHistoryAfterRun().applied)
         let older = model.beginHistoryRequest()
@@ -14408,7 +14408,7 @@ struct ChatHistoryDeltaTests {
             first,
             for: older,
             preservingOptimisticLocalMessages: true,
-            decodedMessages: OChatViewModel.decodeHistoryDelta(first)))
+            decodedMessages: AurotroneChatViewModel.decodeHistoryDelta(first)))
         await script.advance(to: 2)
         await gate.release()
         #expect(await newer.value.applied)
@@ -14423,7 +14423,7 @@ struct ChatHistoryDeltaTests {
         let (script, model) = self.fixture()
         defer { model.detachTransport() }
         #expect(await model.refreshHistoryAfterRun().applied)
-        let malformed = OChatHistoryPayload(
+        let malformed = AurotroneChatHistoryPayload(
             sessionKey: "",
             sessionId: nil,
             messages: [AnyCodable(missingMessage ? [:] : ["message": ["content": []]])],
@@ -14434,14 +14434,14 @@ struct ChatHistoryDeltaTests {
             malformed,
             for: model.beginHistoryRequest(),
             preservingOptimisticLocalMessages: true,
-            decodedMessages: OChatViewModel.decodeHistoryDelta(malformed)))
+            decodedMessages: AurotroneChatViewModel.decodeHistoryDelta(malformed)))
         #expect(model.historyDeltaCursor == "0")
         // Exercise the refresh owner too: the invalid row is not accepted by the wire-to-transcript path.
         let transport = TestChatTransport(historyResponses: [], historyCursorHook: { key, cursor in
             if cursor != nil { return malformed }
             return try await script.read(sessionKey: key, cursor: nil)
         })
-        let fallback = OChatViewModel(sessionKey: "main", transport: transport)
+        let fallback = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         defer { fallback.detachTransport() }
         #expect(await fallback.refreshHistoryAfterRun().applied)
         await script.advance(to: 1)
@@ -14458,11 +14458,11 @@ struct ChatHistoryDeltaTests {
         let script = HistoryDeltaScript()
         let transport = TestChatTransport(historyResponses: [], historyCursorHook: { key, cursor in
             if cursor != nil {
-                return try JSONDecoder().decode(OChatHistoryPayload.self, from: Data(json.utf8))
+                return try JSONDecoder().decode(AurotroneChatHistoryPayload.self, from: Data(json.utf8))
             }
             return try await script.read(sessionKey: key, cursor: nil)
         })
-        let model = OChatViewModel(sessionKey: "main", transport: transport)
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         defer { model.detachTransport() }
         #expect(await model.refreshHistoryAfterRun().applied)
         await script.advance(to: 1)
@@ -14480,7 +14480,7 @@ struct ChatHistoryDeltaTests {
         defer { model.detachTransport() }
         await script.advance(to: 3)
         #expect(await model.refreshHistoryAfterRun().applied)
-        let echo = OChatMessage(role: "user", content: [.init(type: "text", text: "local")], timestamp: 5)
+        let echo = AurotroneChatMessage(role: "user", content: [.init(type: "text", text: "local")], timestamp: 5)
         model.messages.append(echo)
         model.pendingLocalUserEchoMessageIDsByRunID["pending"] = echo.id
         await script.advance(to: rowCount - 1)
@@ -14497,10 +14497,10 @@ struct ChatHistoryDeltaTests {
         let transport = TestChatTransport(historyResponses: [], historyCursorHook: { key, cursor in
             try await script.read(sessionKey: key, cursor: cursor)
         })
-        let model = OChatViewModel(sessionKey: "main", transport: transport, transcriptCache: cache)
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: transport, transcriptCache: cache)
         defer { model.detachTransport() }
         #expect(await model.refreshHistoryAfterRun().applied)
-        let echo = OChatMessage(
+        let echo = AurotroneChatMessage(
             role: "user",
             content: [.init(type: "text", text: "local")],
             timestamp: 5,
@@ -14521,7 +14521,7 @@ struct ChatHistoryDeltaTests {
         let transport = TestChatTransport(historyResponses: [], historyCursorHook: { key, cursor in
             try await script.read(sessionKey: key, cursor: cursor)
         })
-        let model = OChatViewModel(sessionKey: "main", transport: transport, transcriptCache: cache)
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: transport, transcriptCache: cache)
         defer { model.detachTransport() }
         await script.advance(to: 3)
         #expect(await model.refreshHistoryAfterRun().applied)
@@ -14542,7 +14542,7 @@ struct ChatHistoryDeltaTests {
         let stale = model.beginHistoryRequest()
         await script.advance(to: 2)
         let delta = try await script.read(sessionKey: "main", cursor: "0")
-        let decoded = await OChatViewModel.decodeHistoryDelta(delta)
+        let decoded = await AurotroneChatViewModel.decodeHistoryDelta(delta)
         model.invalidateHistoryCursor()
         #expect(!model.applyHistoryPayload(
             delta,
@@ -14568,9 +14568,9 @@ struct ChatHistoryDeltaTests {
     @Test func `missing session key is accepted only for cursor responses`() throws {
         let decoder = JSONDecoder()
         let page = Data(#"{"messages":[]}"#.utf8)
-        #expect(throws: DecodingError.self) { try decoder.decode(OChatHistoryPayload.self, from: page) }
+        #expect(throws: DecodingError.self) { try decoder.decode(AurotroneChatHistoryPayload.self, from: page) }
         let delta = Data(#"{"kind":"delta","messages":[],"deltaCursor":"tip"}"#.utf8)
-        #expect(try decoder.decode(OChatHistoryPayload.self, from: delta).deltaCursor == "tip")
+        #expect(try decoder.decode(AurotroneChatHistoryPayload.self, from: delta).deltaCursor == "tip")
     }
 
     @Test @MainActor func `overlapping delta cannot roll back cursor`() async throws {
@@ -14587,12 +14587,12 @@ struct ChatHistoryDeltaTests {
             payload,
             for: newer,
             preservingOptimisticLocalMessages: true,
-            decodedMessages: OChatViewModel.decodeHistoryDelta(payload)))
+            decodedMessages: AurotroneChatViewModel.decodeHistoryDelta(payload)))
         #expect(await !model.applyHistoryPayload(
             payload,
             for: older,
             preservingOptimisticLocalMessages: true,
-            decodedMessages: OChatViewModel.decodeHistoryDelta(payload)))
+            decodedMessages: AurotroneChatViewModel.decodeHistoryDelta(payload)))
         #expect(model.messages.count == 3)
         #expect(model.historyDeltaCursor == "2")
     }
@@ -14614,12 +14614,12 @@ struct ChatHistoryCoalescingTests {
             return count == 1 ? before : historyPayload()
         })
         let cache = HistoryDeltaCache()
-        let model = OChatViewModel(sessionKey: "main", transport: transport, transcriptCache: cache)
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: transport, transcriptCache: cache)
         defer { model.detachTransport() }
         #expect(await model.refreshHistoryAfterRun().applied)
         let replacement = model.handleTransportEvent(.routeChanged)
         await gate.waitUntilBlocked()
-        let lease = OChatTransportRouteLease(
+        let lease = AurotroneChatTransportRouteLease(
             sendTargetedMessage: { _, _, _, _, _, _ in throw NSError(domain: "unused-send", code: 1) },
             requestHistoryWithReceipts: { _, _, _ in
                 _ = await confirmations.increment()
@@ -14647,7 +14647,7 @@ struct ChatHistoryCoalescingTests {
     @Test @MainActor func `publication honors replacement captured by the request`() async {
         let cache = HistoryDeltaCache()
         let before = textHistory(userText("old question", at: 1), assistantText("old answer", at: 2))
-        let model = OChatViewModel(
+        let model = AurotroneChatViewModel(
             sessionKey: "main", transport: TestChatTransport(historyResponses: [before]), transcriptCache: cache)
         defer { model.detachTransport() }
         #expect(await model.refreshHistoryAfterRun().applied)
@@ -14673,7 +14673,7 @@ struct ChatHistoryCoalescingTests {
         let confirmed = textHistory(userText("submitted question", at: 4, idempotencyKey: "local:user"))
         let cache = HistoryDeltaCache()
         let transport = TestChatTransport(historyResponses: [before, after, after, confirmed])
-        let model = OChatViewModel(sessionKey: "main", transport: transport, transcriptCache: cache)
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: transport, transcriptCache: cache)
         defer { model.detachTransport() }
         #expect(await model.refreshHistoryAfterRun().applied)
         let local = cacheMessage(role: "user", text: "submitted question", timestamp: 4, idempotencyKey: "local:user")
@@ -14705,7 +14705,7 @@ struct ChatHistoryCoalescingTests {
         ], deltaCursor: "route-B")
         let cache = HistoryDeltaCache()
         let transport = TestChatTransport(historyResponses: [before, after])
-        let model = OChatViewModel(sessionKey: "main", transport: transport, transcriptCache: cache)
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: transport, transcriptCache: cache)
         defer { model.detachTransport() }
         #expect(await model.refreshHistoryAfterRun().applied)
         await model.pendingCacheWriteTask?.value
@@ -14723,13 +14723,13 @@ struct ChatHistoryCoalescingTests {
         let transport = TestChatTransport(historyResponses: [
             .init(sessionKey: "main", sessionId: "main", messages: [live], thinkingLevel: "off"),
         ])
-        let model = OChatViewModel(sessionKey: "main", transport: transport)
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         defer { model.detachTransport() }
         weak var oldDetails: NSString?
         autoreleasepool {
             let detail = NSString(string: UUID().uuidString)
             oldDetails = detail
-            let cached = OChatMessage(
+            let cached = AurotroneChatMessage(
                 role: "assistant",
                 content: [.init(type: "text", text: "Cached")],
                 timestamp: 1,
@@ -14753,7 +14753,7 @@ struct ChatHistoryCoalescingTests {
             if await calls.increment() == 2 { await gate.wait() }
             return payload
         })
-        let model = OChatViewModel(sessionKey: "main", transport: transport)
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         defer { model.detachTransport() }
         #expect(await model.refreshHistoryAfterRun().applied)
         await script.advance(to: 1)
@@ -14788,7 +14788,7 @@ struct ChatHistoryCoalescingTests {
             if await calls.increment() == 2 { await gate.wait() }
             return payload
         })
-        let model = OChatViewModel(sessionKey: "main", transport: transport)
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         defer { model.detachTransport() }
         #expect(await model.refreshHistoryAfterRun().applied)
         await script.advance(to: 1)
@@ -14824,7 +14824,7 @@ struct ChatHistoryCoalescingTests {
             if await calls.increment() == 2 { await gate.wait() }
             return payload
         })
-        let model = OChatViewModel(sessionKey: "main", transport: transport)
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         defer { model.detachTransport() }
         #expect(await model.refreshHistoryAfterRun().applied)
         await script.advance(to: 1)
@@ -14848,7 +14848,7 @@ struct ChatHistoryCoalescingTests {
             await gate.wait()
             return payload
         })
-        let model = OChatViewModel(sessionKey: "main", transport: transport)
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         let first = Task { await model.refreshHistoryAfterRun() }
         await gate.waitUntilBlocked()
         let follower = Task {
@@ -14878,7 +14878,7 @@ struct ChatHistoryCoalescingTests {
                         details: ["retryable": AnyCodable(retryable), "retryAfterMs": AnyCodable(250)])
                 }
             })
-        let model = OChatViewModel(sessionKey: "main", transport: transport)
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         defer { model.detachTransport() }
 
         model.load()
@@ -14895,11 +14895,11 @@ struct ChatHistoryCoalescingTests {
     }
 
     @Test(arguments: [
-        (NSError(domain: "OGateway", code: 0, userInfo: [
+        (NSError(domain: "AurotroneGateway", code: 0, userInfo: [
             NSLocalizedDescriptionKey: "chat.history timed out after 15000ms",
         ]), ChatLoadFailure.Reason.timedOut),
         (URLError(.timedOut) as NSError, .timedOut),
-        (NSError(domain: "OGateway", code: 0, userInfo: [
+        (NSError(domain: "AurotroneGateway", code: 0, userInfo: [
             NSLocalizedDescriptionKey: "INVALID_REQUEST: session store returned 500",
         ]), .unrecognized),
     ])
@@ -14908,7 +14908,7 @@ struct ChatHistoryCoalescingTests {
         reason: ChatLoadFailure.Reason) async
     {
         let transport = TestChatTransport(historyResponses: [], requestHistoryHook: { _ in throw error })
-        let model = OChatViewModel(sessionKey: "main", transport: transport)
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         defer { model.detachTransport() }
 
         model.load()
@@ -14921,7 +14921,7 @@ struct ChatHistoryCoalescingTests {
         let lost = TestChatTransport(historyResponses: [], requestHistoryHook: { _ in
             throw URLError(.networkConnectionLost)
         })
-        let disconnected = OChatViewModel(sessionKey: "main", transport: lost)
+        let disconnected = AurotroneChatViewModel(sessionKey: "main", transport: lost)
         defer { disconnected.detachTransport() }
         disconnected.load()
         await disconnected.bootstrapTask?.value
@@ -14937,7 +14937,7 @@ struct ChatHistoryCoalescingTests {
             if await calls.increment() == 1 { await gate.wait() }
             throw NSError(domain: "history-test", code: 1, userInfo: [NSLocalizedDescriptionKey: "History unavailable"])
         })
-        let model = OChatViewModel(sessionKey: "main", transport: transport)
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         defer { model.detachTransport() }
         model.load()
         await gate.waitUntilBlocked()
@@ -14961,7 +14961,7 @@ struct ChatHistoryMutationTests {
         let before = textHistory(assistantText("old history", at: 1))
         let cache = HistoryDeltaCache()
         let transport = TestChatTransport(historyResponses: [before, historyPayload(), historyPayload()])
-        let model = OChatViewModel(sessionKey: "main", transport: transport, transcriptCache: cache)
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: transport, transcriptCache: cache)
         defer { model.detachTransport() }
         #expect(await model.refreshHistoryAfterRun().applied)
         let local = cacheMessage(role: "user", text: "submitted question", timestamp: 2, idempotencyKey: "local:user")
@@ -14991,7 +14991,7 @@ struct ChatHistoryMutationTests {
             if call == 2 { await gate.wait() }
             return call == 1 ? before : historyPayload()
         })
-        let model = OChatViewModel(sessionKey: "main", transport: transport, transcriptCache: cache)
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: transport, transcriptCache: cache)
         defer { model.detachTransport() }
         model.load()
         await model.bootstrapTask?.value
@@ -15016,7 +15016,7 @@ struct ChatHistoryMutationTests {
         let transport = TestChatTransport(historyResponses: [], historyCursorHook: { key, cursor in
             try await script.read(sessionKey: key, cursor: cursor)
         })
-        let model = OChatViewModel(sessionKey: "main", transport: transport)
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         defer { model.detachTransport() }
         model.load()
         await model.bootstrapTask?.value
@@ -15040,7 +15040,7 @@ struct ChatHistoryMutationTests {
         ])
         let cache = HistoryDeltaCache()
         let transport = TestChatTransport(historyResponses: [before, after])
-        let model = OChatViewModel(sessionKey: "main", transport: transport, transcriptCache: cache)
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: transport, transcriptCache: cache)
         defer { model.detachTransport() }
         model.load()
         await model.bootstrapTask?.value
@@ -15063,7 +15063,7 @@ struct ChatHistoryMutationTests {
             if call == 2 { await gate.wait() }
             return call <= 2 ? before : historyPayload()
         })
-        let model = OChatViewModel(sessionKey: "main", transport: transport)
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         defer { model.detachTransport() }
         model.load()
         await model.bootstrapTask?.value
@@ -15082,7 +15082,7 @@ struct ChatHistoryMutationTests {
 struct ChatObscuredStreamPacingTests {
     @Test @MainActor func `covered chat paces live text slower until it is revealed`() {
         _ = NSApplication.shared
-        let vm = OChatViewModel(sessionKey: "main", transport: TestChatTransport(historyResponses: []))
+        let vm = AurotroneChatViewModel(sessionKey: "main", transport: TestChatTransport(historyResponses: []))
         let window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: 480, height: 640),
             styleMask: [.borderless],
@@ -15090,8 +15090,8 @@ struct ChatObscuredStreamPacingTests {
             defer: false)
         window.isReleasedWhenClosed = false
         func content(obscured: Bool) -> some View {
-            OChatView(viewModel: vm, showsComposer: false)
-                .environment(\.AurotroneChatIsObscured, obscured)
+            AurotroneChatView(viewModel: vm, showsComposer: false)
+                .environment(\.openAuroChatIsObscured, obscured)
         }
         let host = NSHostingView(rootView: content(obscured: true))
         window.contentView = host

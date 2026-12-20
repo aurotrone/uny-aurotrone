@@ -29,10 +29,10 @@ read_when:
     cd aurotrone
 
     # pick your own name
-    fly apps create my-o
+    fly apps create my-aurotrone
 
     # 1GB is usually enough
-    fly volumes create o_data --size 1 --region iad
+    fly volumes create aurotrone_data --size 1 --region iad
     ```
 
     Choose a region close to you. Common options: `lhr` (London), `iad` (Virginia), `sjc` (San Jose).
@@ -43,7 +43,7 @@ read_when:
     Edit `fly.toml` to match your app name and requirements. The repo's tracked `fly.toml` is the public template shown below; `deploy/fly.private.toml` is the hardened, no-public-IP variant (see [Private deployment](#private-deployment-hardened)).
 
     ```toml
-    app = "my-o"  # your app name
+    app = "my-aurotrone"  # your app name
     primary_region = "iad"
 
     [build]
@@ -78,11 +78,11 @@ read_when:
       memory = "2048mb"
 
     [mounts]
-      source = "o_data"
+      source = "aurotrone_data"
       destination = "/data"
     ```
 
-    The Aurotrone Docker image entrypoint is `tini`, running `node o.mjs gateway` by default. Fly `[processes]` replaces the Docker `CMD` (here it runs `node dist/index.js gateway ...` directly, the same compiled entrypoint) without touching `ENTRYPOINT`, so the process still runs under `tini`.
+    The Aurotrone Docker image entrypoint is `tini`, running `node aurotrone.mjs gateway` by default. Fly `[processes]` replaces the Docker `CMD` (here it runs `node dist/index.js gateway ...` directly, the same compiled entrypoint) without touching `ENTRYPOINT`, so the process still runs under `tini`.
 
     **Key settings:**
 
@@ -189,7 +189,7 @@ read_when:
         "bind": "auto",
         "controlUi": {
           "allowedOrigins": [
-            "https://my-o.fly.dev",
+            "https://my-aurotrone.fly.dev",
             "http://localhost:3000",
             "http://127.0.0.1:3000"
           ]
@@ -202,7 +202,7 @@ read_when:
 
     With `AUROTRONE_STATE_DIR=/data`, the config path is `/data/aurotrone.json`.
 
-    Replace `https://my-o.fly.dev` with your real Fly app origin. Gateway startup seeds local Control UI origins from the runtime `--bind` and `--port` values so first boot can proceed before config exists, but browser access through Fly still needs the exact HTTPS origin listed in `gateway.controlUi.allowedOrigins`.
+    Replace `https://my-aurotrone.fly.dev` with your real Fly app origin. Gateway startup seeds local Control UI origins from the runtime `--bind` and `--port` values so first boot can proceed before config exists, but browser access through Fly still needs the exact HTTPS origin listed in `gateway.controlUi.allowedOrigins`.
 
     The `channels.discord` block above enables Discord. Its token can come from either:
 
@@ -225,7 +225,7 @@ read_when:
     fly open
     ```
 
-    Or visit `https://my-o.fly.dev/`.
+    Or visit `https://my-aurotrone.fly.dev/`.
 
     Authenticate with the configured shared secret: the gateway token from `AUROTRONE_GATEWAY_TOKEN`, or your password if you switched to password auth.
 
@@ -283,7 +283,7 @@ fly machine update <machine-id> --vm-memory 2048 -y
 Gateway refuses to start with "already running" errors after a container restart.
 
 With `AUROTRONE_STATE_DIR=/data`, the lock tree lives under
-`/data/tmp/o-<uid>` and persists with the volume. Aurotrone normally
+`/data/tmp/aurotrone-<uid>` and persists with the volume. Aurotrone normally
 reclaims stale owners automatically. If startup continues to report an owner,
 first use `fly status` and `fly logs` to verify that no other machine or Gateway
 process is using the volume. Do not delete the lock tree while an owner may
@@ -373,17 +373,17 @@ Or convert an existing deployment:
 
 ```bash
 # list current IPs
-fly ips list -a my-o
+fly ips list -a my-aurotrone
 
 # release public IPs
-fly ips release <public-ipv4> -a my-o
-fly ips release <public-ipv6> -a my-o
+fly ips release <public-ipv4> -a my-aurotrone
+fly ips release <public-ipv6> -a my-aurotrone
 
 # switch to the private config so future deploys do not re-allocate public IPs
 fly deploy -c deploy/fly.private.toml
 
 # allocate private-only IPv6
-fly ips allocate-v6 --private -a my-o
+fly ips allocate-v6 --private -a my-aurotrone
 ```
 
 After this, `fly ips list` should show only a `private` type IP:
@@ -398,7 +398,7 @@ v6       fdaa:x:x:x:x::x      private          global
 **Option 1: local proxy (simplest)**
 
 ```bash
-fly proxy 3000:3000 -a my-o
+fly proxy 3000:3000 -a my-aurotrone
 # open http://localhost:3000 in a browser
 ```
 
@@ -413,7 +413,7 @@ fly wireguard create
 **Option 3: SSH only**
 
 ```bash
-fly ssh console -a my-o
+fly ssh console -a my-aurotrone
 ```
 
 ### Webhooks with private deployment

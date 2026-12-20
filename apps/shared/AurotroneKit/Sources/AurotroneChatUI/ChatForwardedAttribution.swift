@@ -4,7 +4,7 @@ import SwiftUI
 
 struct ChatForwardedSource: Equatable {
     let name: String?
-    let link: OChatSessionLink?
+    let link: AurotroneChatSessionLink?
     var isAutomation = false
 
     func needsAccessRefresh(for key: String?) -> Bool {
@@ -13,32 +13,32 @@ struct ChatForwardedSource: Equatable {
     }
 }
 
-public struct OForwardedSessionAccess {
+public struct AurotroneForwardedSessionAccess {
     public let generation: UInt64
-    let canRead: @MainActor (OChatSessionLink) async -> Bool
+    let canRead: @MainActor (AurotroneChatSessionLink) async -> Bool
 
-    public init(generation: UInt64, canRead: @escaping @MainActor (OChatSessionLink) async -> Bool) {
+    public init(generation: UInt64, canRead: @escaping @MainActor (AurotroneChatSessionLink) async -> Bool) {
         self.generation = generation
         self.canRead = canRead
     }
 }
 
 extension EnvironmentValues {
-    @Entry public var AurotroneForwardedSessionAccess: OForwardedSessionAccess?
-    @Entry public var AurotroneForwardedSession: ((OChatSessionLink) -> Void)?
+    @Entry public var openAuroForwardedSessionAccess: AurotroneForwardedSessionAccess?
+    @Entry public var openAuroForwardedSession: ((AurotroneChatSessionLink) -> Void)?
 }
 
-extension OChatViewModel {
-    func refreshForwardedAccessIfNeeded(_ event: OChatTransportEvent) {
+extension AurotroneChatViewModel {
+    func refreshForwardedAccessIfNeeded(_ event: AurotroneChatTransportEvent) {
         guard case let .sessionsChanged(change) = event, change.reason == "sharing" else { return }
         self.forwardedSharingChanges.send(change.sessionKey ?? change.session?.key)
     }
 
-    func forwardedSource(for message: OChatMessage) -> ChatForwardedSource? {
+    func forwardedSource(for message: AurotroneChatMessage) -> ChatForwardedSource? {
         guard message.role == "assistant" || message.role == "user" else { return nil }
         let sender = message.senderSession?.dictionaryValue
         let provenance = message.provenance
-        let automation = message.oAutomation
+        let automation = message.aurotroneAutomation
         let directRun = message.role == "assistant" && automation?.kind == "cron" &&
             ChatPayloadDecoding.trimmedNonEmptyString(automation?.jobId) != nil &&
             ChatPayloadDecoding.trimmedNonEmptyString(automation?.runId) != nil
@@ -51,7 +51,7 @@ extension OChatViewModel {
             return nil
         }
         let key = ChatPayloadDecoding.trimmedNonEmptyString(sender?["sessionKey"]?.stringValue)
-        let link = key.flatMap(OChatSessionLink.key)
+        let link = key.flatMap(AurotroneChatSessionLink.key)
         let name = ChatPayloadDecoding.trimmedNonEmptyString(sender?["label"]?.stringValue)
             ?? key.flatMap(addressedChatName(for:))
             ?? key.map(ChatSessionSidebarModel.displayName(forKey:))
@@ -61,9 +61,9 @@ extension OChatViewModel {
 }
 
 struct ChatForwardedAttributionLine: View {
-    @Environment(\.AurotroneAssistantRunContent) private var isRunContent
-    @Environment(\.AurotroneForwardedSession) private var open
-    @Environment(\.AurotroneForwardedSessionAccess) private var access
+    @Environment(\.openAuroAssistantRunContent) private var isRunContent
+    @Environment(\.openAuroForwardedSession) private var open
+    @Environment(\.openAuroForwardedSessionAccess) private var access
     @State private var checked: (target: AccessTarget, readable: Bool)?
     @State private var sharingRevision: UInt64 = 0
     let source: ChatForwardedSource
@@ -73,7 +73,7 @@ struct ChatForwardedAttributionLine: View {
     private struct AccessTarget: Equatable {
         let generation: UInt64
         let sharingRevision: UInt64
-        let link: OChatSessionLink
+        let link: AurotroneChatSessionLink
     }
 
     var body: some View {
@@ -90,21 +90,21 @@ struct ChatForwardedAttributionLine: View {
                 ?? String(localized: "Forwarded message")
             let label = HStack(spacing: 5) {
                 Image(systemName: self.source.isAutomation ? "clock" : "arrowshape.turn.up.right")
-                    .font(OChatTypography.footnoteSemiBold)
+                    .font(AurotroneChatTypography.footnoteSemiBold)
                     .imageScale(.small)
                     .accessibilityHidden(true)
                 self.sourceTitle(title, canOpen: canOpen)
-                    .font(OChatTypography.footnote)
+                    .font(AurotroneChatTypography.footnote)
                     .lineLimit(1)
                     .truncationMode(.tail)
                 if canOpen {
                     Image(systemName: "chevron.forward")
-                        .font(OChatTypography.caption)
+                        .font(AurotroneChatTypography.caption)
                         .imageScale(.small)
                         .accessibilityHidden(true)
                 }
             }
-            .foregroundStyle(OChatTheme.placeholder)
+            .foregroundStyle(AurotroneChatTheme.placeholder)
             Group {
                 if canOpen, let link = source.link, let open {
                     Button { open(link) } label: {
@@ -141,8 +141,8 @@ struct ChatForwardedAttributionLine: View {
         guard canOpen, let name = self.source.name else { return Text(verbatim: title) }
         var text = AttributedString(title)
         if let range = text.range(of: name, options: .backwards) {
-            text[range].font = OChatTypography.footnoteSemiBold
-            text[range].foregroundColor = OChatTheme.muted
+            text[range].font = AurotroneChatTypography.footnoteSemiBold
+            text[range].foregroundColor = AurotroneChatTheme.muted
         }
         return Text(text)
     }

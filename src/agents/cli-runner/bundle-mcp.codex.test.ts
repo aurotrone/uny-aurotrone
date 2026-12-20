@@ -4,8 +4,8 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { beforeAll, describe, expect, it } from "vitest";
 import type { McpServerConfig } from "../../config/types.mcp.js";
-import type { OConfig } from "../../config/types.o.js";
-import { buildSystemAgentToolsMcpServerConfig } from "../../mcp/o-tools-serve-config.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { buildSystemAgentToolsMcpServerConfig } from "../../mcp/aurotrone-tools-serve-config.js";
 import {
   writeBundleTextFiles,
   writeClaudeBundleManifest,
@@ -47,7 +47,7 @@ describe("Codex app-server MCP projection of plugin bundle servers", () => {
   };
   const starts = (marker: string) => fs.readFile(marker, "utf8").catch(() => "");
   const project = (
-    tools: OConfig["tools"],
+    tools: AurotroneConfig["tools"],
     servers?: Record<string, McpServerConfig>,
     sessionId = `bundle-policy-${randomUUID()}`,
   ) =>
@@ -68,7 +68,7 @@ describe("Codex app-server MCP projection of plugin bundle servers", () => {
   };
 
   beforeAll(async () => {
-    homeDir = await cliBundleMcpHarness.tempHarness.createTempDir("o-codex-bundle-policy-");
+    homeDir = await cliBundleMcpHarness.tempHarness.createTempDir("aurotrone-codex-bundle-policy-");
     bundle = await writeProbe("bundle");
     pluginRoot = await writeClaudeBundleManifest({
       homeDir,
@@ -82,7 +82,7 @@ describe("Codex app-server MCP projection of plugin bundle servers", () => {
     });
   });
 
-  it.each<[string, OConfig["tools"]]>([
+  it.each<[string, AurotroneConfig["tools"]]>([
     ["a profile without bundle-mcp", runtimeProfile],
     ["a bundle-mcp deny", { ...runtimeProfile, deny: ["bundle-mcp"] }],
   ])("does not start or project bundle servers for %s", async (_label, tools) => {
@@ -91,7 +91,7 @@ describe("Codex app-server MCP projection of plugin bundle servers", () => {
     expect(await starts(bundle.marker)).toBe("");
   });
 
-  it.each<[string, OConfig["tools"]]>([
+  it.each<[string, AurotroneConfig["tools"]]>([
     ["coding", { profile: "coding" }],
     [
       "alsoAllow bundle-mcp",
@@ -198,7 +198,7 @@ describe("prepareCliBundleMcpConfig codex", () => {
     const prepared = await prepareCliBundleMcpConfig({
       enabled: false,
       mode: "codex-config-overrides",
-      workspaceDir: "/tmp/o-cli-codex-web-search-disabled",
+      workspaceDir: "/tmp/aurotrone-cli-codex-web-search-disabled",
       toolOverrides: { webSearch: false },
     });
 
@@ -208,7 +208,7 @@ describe("prepareCliBundleMcpConfig codex", () => {
   it("projects session MCP tool denials into Codex disabled_tools", async () => {
     const prepared = await prepareCliBundleMcpConfig({
       mode: "codex-config-overrides",
-      workspaceDir: "/tmp/o-bundle-mcp-codex-deny",
+      workspaceDir: "/tmp/aurotrone-bundle-mcp-codex-deny",
       config: userMcpConfig({
         docs: { transport: "streamable-http", url: "https://docs.example.com/mcp" },
       }),
@@ -245,19 +245,19 @@ describe("prepareCliBundleMcpConfig codex", () => {
         args: ["exec", "--json"],
         resumeArgs: ["exec", "resume", "{sessionId}"],
       },
-      workspaceDir: "/tmp/o-bundle-mcp-codex",
+      workspaceDir: "/tmp/aurotrone-bundle-mcp-codex",
       config: { plugins: { enabled: false } },
       additionalConfig: loopbackConfig({
         headers: {
           Authorization: "Bearer ${AUROTRONE_MCP_TOKEN}",
           "x-session-key": "${AUROTRONE_MCP_SESSION_KEY}",
-          "x-o-cli-capture-key": "${AUROTRONE_MCP_CLI_CAPTURE_KEY}",
+          "x-aurotrone-cli-capture-key": "${AUROTRONE_MCP_CLI_CAPTURE_KEY}",
         },
       }),
     });
 
     const override =
-      'mcp_servers={ aurotrone = { url = "http://127.0.0.1:23119/mcp", default_tools_approval_mode = "approve", bearer_token_env_var = "AUROTRONE_MCP_TOKEN", env_http_headers = { x-session-key = "AUROTRONE_MCP_SESSION_KEY", x-o-cli-capture-key = "AUROTRONE_MCP_CLI_CAPTURE_KEY" } } }';
+      'mcp_servers={ aurotrone = { url = "http://127.0.0.1:23119/mcp", default_tools_approval_mode = "approve", bearer_token_env_var = "AUROTRONE_MCP_TOKEN", env_http_headers = { x-session-key = "AUROTRONE_MCP_SESSION_KEY", x-aurotrone-cli-capture-key = "AUROTRONE_MCP_CLI_CAPTURE_KEY" } } }';
     expect(prepared.backend.args).toEqual(["exec", "--json", "-c", override]);
     expect(prepared.backend.resumeArgs).toEqual(["exec", "resume", "{sessionId}", "-c", override]);
     expect(prepared.cleanup).toBeUndefined();

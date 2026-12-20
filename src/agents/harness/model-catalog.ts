@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { ProviderCatalogOutcome } from "../../plugins/provider-catalog-outcome.js";
 import { copyProviderCatalogOutcomes } from "../../plugins/provider-catalog-result.js";
 import type { PluginRegistry } from "../../plugins/registry-types.js";
@@ -63,7 +63,7 @@ function replaceRuntimeScope<T>(
 }
 
 export async function augmentModelCatalogWithAgentHarness(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   agentDir: string;
   workspaceDir: string;
@@ -75,7 +75,7 @@ export async function augmentModelCatalogWithAgentHarness(params: {
   preparedSnapshot?: ModelCatalogSnapshot;
   includePickerRuntimes?: boolean;
   pluginRegistry?: PluginRegistry | null;
-  observationConfig?: OConfig;
+  observationConfig?: AurotroneConfig;
   providerIds?: readonly string[];
   requireProviderOwnership?: boolean;
   includesProvider?: (provider: string) => boolean;

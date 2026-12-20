@@ -10,9 +10,9 @@ import { getReplyFromConfig } from "../auto-reply/reply/get-reply.js";
 import { getRuntimeConfig } from "../config/config.js";
 import { loadSessionEntry } from "../config/sessions/session-accessor.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
 import {
   controlUiClient,
   initializeRepository,
@@ -32,15 +32,15 @@ const { createSessionStoreDir } = setupGatewaySessionsHandlerTestHarness();
 afterEach(async () => {
   gatewayReplyMock.mockReset();
   dispatchInboundMessageMock.mockReset();
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
   testState.agentConfig = undefined;
 });
 
 test.each(["initial", "follow-up"] as const)(
   "%s attachment reaches the prepared worktree with its original bytes",
   async (turn) => {
-    const root = temporaryDirs.make("o-worktree-attachment-");
+    const root = temporaryDirs.make("aurotrone-worktree-attachment-");
     const workspace = await initializeRepository(root, "project");
     testState.agentConfig = {
       workspace,

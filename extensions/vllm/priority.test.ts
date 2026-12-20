@@ -1,9 +1,9 @@
 import { configureAiTransportHost, getAiTransportHost } from "@aurotrone/ai";
 import { createOpenAICompletionsTransportStreamFn } from "@aurotrone/ai/transports";
-import type { Model } from "o/plugin-sdk/llm";
-import type { ProviderWrapStreamFnContext } from "o/plugin-sdk/plugin-entry";
-import { registerSingleProviderPlugin } from "o/plugin-sdk/plugin-test-runtime";
-import { asOptionalObjectRecord } from "o/plugin-sdk/string-coerce-runtime";
+import type { Model } from "aurotrone/plugin-sdk/llm";
+import type { ProviderWrapStreamFnContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { asOptionalObjectRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { afterEach, expect, it } from "vitest";
 import vllmPlugin from "./index.js";
 

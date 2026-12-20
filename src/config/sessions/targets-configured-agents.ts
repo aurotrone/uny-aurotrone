@@ -1,9 +1,9 @@
 import { listAgentEntries, listAgentIds } from "../../agents/agent-roster.js";
 import { resolveAgentEntry } from "../../agents/agent-scope-config.js";
 import { normalizeAgentId } from "../../routing/session-key.js";
-import type { OConfig } from "../types.o.js";
+import type { AurotroneConfig } from "../types.aurotrone.js";
 
-export function listConfiguredSessionStoreAgentIds(cfg: OConfig): string[] {
+export function listConfiguredSessionStoreAgentIds(cfg: AurotroneConfig): string[] {
   const ids = new Set(listAgentIds(cfg).map((agentId) => normalizeAgentId(agentId)));
   const addAcpAgentId = (agentId: string | undefined) => {
     const raw = agentId?.trim() ?? "";
@@ -26,7 +26,7 @@ export function listConfiguredSessionStoreAgentIds(cfg: OConfig): string[] {
   return [...ids];
 }
 
-export function isConfiguredSessionStoreAgentId(cfg: OConfig, agentId: string): boolean {
+export function isConfiguredSessionStoreAgentId(cfg: AurotroneConfig, agentId: string): boolean {
   const normalizedAgentId = normalizeAgentId(agentId);
   if (resolveAgentEntry(cfg, normalizedAgentId)) {
     return true;

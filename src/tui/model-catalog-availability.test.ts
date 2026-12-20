@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { createTestModelDefinition } from "../commands/test-runtime-config-helpers.js";
 import type { ModelDefinitionConfig } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { buildModelsListResult } from "../gateway/server-methods/models-list-result.js";
 import {
   createModelsListTestContext,
   providerCatalogEntry,
 } from "../gateway/server-methods/models-list-result.openai-routes.test-support.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 
 function configuredModel(name: string): ModelDefinitionConfig {
   return createTestModelDefinition("choice", { name, contextWindow: 32768 });
@@ -16,10 +16,10 @@ function configuredModel(name: string): ModelDefinitionConfig {
 
 describe("terminal model catalog availability", () => {
   it("keeps ready, unavailable and unknown published facts distinct", async () => {
-    await withOTestState(
+    await withAurotroneTestState(
       { layout: "state-only", prefix: "terminal-catalog-facts-" },
       async (state) => {
-        const config: OConfig = {
+        const config: AurotroneConfig = {
           agents: {
             defaults: {
               model: { primary: "ready/choice" },

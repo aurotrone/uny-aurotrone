@@ -33,7 +33,7 @@ enum ChatComposerPrimaryRole: Equatable {
             // If the draft cannot go out during this reply, keep Stop available.
             return hasDraftToSend && canSendDraft ? .send : .stop
         }
-        if talk == .available, OChatComposer.showsCompactTalkControl(
+        if talk == .available, AurotroneChatComposer.showsCompactTalkControl(
             hasDraftToSend: hasDraftToSend,
             hasBlockingRunActivity: hasBlockingRunActivity,
             isLocalVoiceCaptureActive: isLocalVoiceCaptureActive)

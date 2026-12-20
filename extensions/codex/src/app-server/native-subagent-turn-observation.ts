@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { emitAgentEvent } from "o/plugin-sdk/agent-harness-runtime";
-import { readStringField as readString } from "o/plugin-sdk/string-coerce-runtime";
+import { emitAgentEvent } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { readStringField as readString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { projectNormalizedToolItem } from "./event-projector-events.js";
 import { readItem } from "./event-projector-values.js";
 import {

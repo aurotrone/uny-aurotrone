@@ -153,7 +153,7 @@ export async function prepareGrantSnapshot(
     subjects,
     nodes,
   });
-  const grantDigest = bytesToBase64url(await sha256(utf8("o/grant-snapshot/v2\0" + text)));
+  const grantDigest = bytesToBase64url(await sha256(utf8("aurotrone/grant-snapshot/v2\0" + text)));
   function recoveryGrant(accountId: string) {
     const subject = subjects.find((entry) => entry.accountId === accountId);
     if (!subject?.recoveryKey || !bindingDigest) {

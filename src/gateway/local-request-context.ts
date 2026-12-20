@@ -1,7 +1,7 @@
 import { listAgentIds } from "../agents/agent-scope-config.js";
 import { loadRunReplyDispatchRuntime } from "../agents/prepared-run-reply-dispatch-runtime.js";
 import type { CliDeps } from "../cli/deps.types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import {
   bindLegacyPluginSdkResourceHost,
@@ -13,7 +13,7 @@ import {
 } from "../plugins/runtime/gateway-request-scope.js";
 import { runWithGatewayIndependentRootWorkAdmission } from "../process/gateway-work-admission.js";
 import { trackAsyncWork } from "../shared/async-work-scope.js";
-import { getODatabaseMaintenanceScope } from "../state/o-state-maintenance-context.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-maintenance-context.js";
 import { createAgentRuntimeApprovalAuthorityValidator } from "./agent-runtime-approval-authority.js";
 import { loadGatewayConfigRevisionProjector } from "./config-revision-token.js";
 import { NodeRegistry } from "./node-registry.js";
@@ -39,7 +39,7 @@ import type { SessionRowProjection } from "./session-row-projection.js";
 
 type LocalGatewayRequestContextParams = {
   deps: CliDeps;
-  getRuntimeConfig: () => OConfig;
+  getRuntimeConfig: () => AurotroneConfig;
 };
 
 async function cronUnavailable(): Promise<never> {
@@ -221,7 +221,7 @@ async function createLocalGatewayRequestContext(
           logGateway.debug(`disposed session projection refresh ended: ${String(error)}`);
         });
       };
-      const maintenance = getODatabaseMaintenanceScope();
+      const maintenance = getAurotroneDatabaseMaintenanceScope();
       if (maintenance) {
         maintenance.own(context, "agent-resources", release);
       } else {

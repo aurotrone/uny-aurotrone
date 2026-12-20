@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { hasUtilityModelSeparationMigrationMarker } from "../config/utility-model-separation-migration.js";
 import { pruneMapToMaxSize } from "../infra/map-size.js";
 import { getCurrentPluginMetadataSnapshot } from "../plugins/current-plugin-metadata-snapshot.js";
@@ -31,7 +31,7 @@ export function preferContextFitFallbackCandidates(params: {
   candidates: ModelFallbackCandidate[];
   failedIndex: number;
   error: unknown;
-  cfg: OConfig | undefined;
+  cfg: AurotroneConfig | undefined;
 }): ModelFallbackCandidate[] {
   if (
     !isFailoverError(params.error) ||
@@ -148,7 +148,7 @@ function resolveFallbackCandidateContext(params: ModelCandidateChainParams) {
   return { cacheKey, manifestPlugins: providerLoadMetadata };
 }
 
-function resolveFallbackCandidateModelProviderCacheParts(cfg: OConfig | undefined): unknown {
+function resolveFallbackCandidateModelProviderCacheParts(cfg: AurotroneConfig | undefined): unknown {
   const providers = cfg?.models?.providers;
   if (!providers) {
     return undefined;

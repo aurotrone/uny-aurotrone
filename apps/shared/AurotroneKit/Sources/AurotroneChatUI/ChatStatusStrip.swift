@@ -8,7 +8,7 @@ import UIKit
 /// One chat-wide state for the strip above the phone composer: one sentence and at most one action.
 /// Owners post a status into their own slot (`id`) and clear it when it stops being true; the strip
 /// shows the highest-priority status that is due, so a lower one comes back when a graver one clears.
-public struct OChatStatus: Sendable {
+public struct AurotroneChatStatus: Sendable {
     /// How the strip draws the leading mark. Progress is the system spinner, or a ring with a known amount;
     /// only a critical status, which can stop the agent, turns its symbol red.
     public enum Tone: Sendable {
@@ -103,7 +103,7 @@ public struct OChatStatus: Sendable {
     }
 }
 
-extension OChatStatus: Equatable {
+extension AurotroneChatStatus: Equatable {
     /// Two statuses look and read the same; the action's closure is not part of what shows.
     public static func == (lhs: Self, rhs: Self) -> Bool {
         lhs.id == rhs.id && lhs.priority == rhs.priority && lhs.text == rhs.text &&
@@ -115,7 +115,7 @@ extension OChatStatus: Equatable {
 }
 
 /// The board's priority table (F32), highest first. Owners outside it pick the row they sit beside.
-public enum OChatStatusPriority {
+public enum AurotroneChatStatusPriority {
     public static let unreachable = 100
     public static let notConnected = 90
     public static let reconnecting = 70
@@ -137,9 +137,9 @@ public enum OChatStatusPriority {
 /// The one owner of what the strip above the composer shows. One per chat view model.
 @MainActor
 @Observable
-public final class OChatStatusStrip {
+public final class AurotroneChatStatusStrip {
     struct Entry: Equatable {
-        var status: OChatStatus
+        var status: AurotroneChatStatus
         var postedAt: ContinuousClock.Instant
         /// Breaks priority ties: the later post wins.
         var order: UInt64
@@ -151,7 +151,7 @@ public final class OChatStatusStrip {
     private var openSurfaces: Set<String> = []
     /// The app's toast, where the outcome of something the person just did goes: the strip holds only
     /// the chat's standing state. The phone app sets it.
-    @ObservationIgnored public weak var toasts: OToastPresenter?
+    @ObservationIgnored public weak var toasts: AurotroneToastPresenter?
     private var nextOrder: UInt64 = 0
     /// Bumped when a delay or expiry falls due, so readers resolve again.
     private var tick = 0
@@ -160,7 +160,7 @@ public final class OChatStatusStrip {
     @ObservationIgnored private var timers: [String: Task<Void, Never>] = [:]
 
     public convenience init() {
-        self.init(now: { ContinuousClock.now }, voiceOverRunning: { OChatStatusStrip.isVoiceOverRunning })
+        self.init(now: { ContinuousClock.now }, voiceOverRunning: { AurotroneChatStatusStrip.isVoiceOverRunning })
     }
 
     init(now: @escaping () -> ContinuousClock.Instant, voiceOverRunning: @escaping () -> Bool) {
@@ -173,7 +173,7 @@ public final class OChatStatusStrip {
     static let animation: Animation = .smooth(duration: 0.24)
 
     /// What the strip shows now, if anything.
-    public var current: OChatStatus? {
+    public var current: AurotroneChatStatus? {
         _ = self.tick
         return Self.resolve(Array(self.entries.values), now: self.now())
     }
@@ -181,7 +181,7 @@ public final class OChatStatusStrip {
     /// Posts or replaces the owner's status. Reposting the same sentence keeps its place in time, so an
     /// owner can post on every change without restarting its delay or its timer. With `continuingWait`,
     /// a different sentence in the same slot keeps the start of an uninterrupted wait of the same length.
-    public func post(_ status: OChatStatus, continuingWait: Bool = false) {
+    public func post(_ status: AurotroneChatStatus, continuingWait: Bool = false) {
         let previous = self.entries[status.id]
         if var existing = previous, existing.status == status {
             existing.status = status
@@ -243,7 +243,7 @@ public final class OChatStatusStrip {
     /// priority wins, and the later post breaks a tie.
     nonisolated static func resolve(
         _ entries: [Entry],
-        now: ContinuousClock.Instant) -> OChatStatus?
+        now: ContinuousClock.Instant) -> AurotroneChatStatus?
     {
         entries
             .filter { entry in

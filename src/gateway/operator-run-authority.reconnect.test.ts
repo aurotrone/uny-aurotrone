@@ -6,17 +6,17 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveAuthenticatedDeviceTokenIdentity } from "../infra/device-pairing-identity.js";
 import type { PairedDevice } from "../infra/device-pairing.types.js";
 import { diagnosticLogger } from "../logging/diagnostic-runtime.js";
 import { enqueueCommandInLane } from "../process/command-queue.js";
 import { resetGatewayWorkAdmission } from "../process/gateway-work-admission.js";
-import { createOStateLeaseError } from "../state/o-state-lease-error.js";
+import { createAurotroneStateLeaseError } from "../state/aurotrone-state-lease-error.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { captureAgentTurnPrincipal } from "./agent-turn/principal.js";
 import { captureGatewayAuthPolicy } from "./auth-policy.js";
 import {
@@ -49,7 +49,7 @@ it.each([
   ["gateway-current", "gateway-identity-retired"],
   ["before-sources", "closure-released"],
 ] as const)("keeps admitted work through %s but diagnoses explicit release", (check, reason) =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     const profile = ensureProfileForEmail("authority-diagnostic@example.test");
     using proof = fixture(profile.id);
     const clock = vi.spyOn(performance, "now").mockReturnValue(1_000);
@@ -77,7 +77,7 @@ it.each([
           captured.authority.retain?.();
         } catch (error) {
           throw toSandboxProvisioningError(
-            createOStateLeaseError(
+            createAurotroneStateLeaseError(
               "AUROTRONE_STATE_LEASE_ABORTED",
               "local sandbox workspace operation was aborted",
               error,
@@ -118,7 +118,7 @@ function device(overrides: { deviceId?: string; token?: string } = {}): PairedDe
   };
 }
 
-function fixture(profileId: string, initialConfig: OConfig = {}) {
+function fixture(profileId: string, initialConfig: AurotroneConfig = {}) {
   let config = initialConfig;
   setRuntimeConfigSnapshot(config);
   const context = createDirectChatContext({
@@ -156,11 +156,11 @@ function fixture(profileId: string, initialConfig: OConfig = {}) {
   const connect = (
     overrides: {
       clientId?:
-        | "o-control-ui"
-        | "o-macos"
-        | "o-linux"
-        | "o-ios"
-        | "o-android";
+        | "aurotrone-control-ui"
+        | "aurotrone-macos"
+        | "aurotrone-linux"
+        | "aurotrone-ios"
+        | "aurotrone-android";
       profileId?: string;
       device?: PairedDevice;
       scopes?: string[];
@@ -172,7 +172,7 @@ function fixture(profileId: string, initialConfig: OConfig = {}) {
     const client = createOperatorWsClient({
       connId: `synthetic-reconnect-${sequence++}`,
       clientInfo: {
-        id: overrides.clientId ?? "o-control-ui",
+        id: overrides.clientId ?? "aurotrone-control-ui",
         mode: overrides.clientId ? "ui" : "webchat",
       },
       scopes: overrides.scopes,
@@ -188,7 +188,7 @@ function fixture(profileId: string, initialConfig: OConfig = {}) {
     });
     client.internal = {
       authenticatedOperator: true,
-      ...(overrides.clientId && overrides.clientId !== "o-control-ui"
+      ...(overrides.clientId && overrides.clientId !== "aurotrone-control-ui"
         ? {}
         : { authenticatedControlUi: true as const }),
       operatorRoleActor: { kind: "operator", profileId: overrides.profileId ?? profileId },
@@ -219,7 +219,7 @@ function fixture(profileId: string, initialConfig: OConfig = {}) {
   return {
     context,
     connect,
-    setConfig(next: OConfig) {
+    setConfig(next: AurotroneConfig) {
       config = next;
       setRuntimeConfigSnapshot(next);
       publishOperatorRoleConfigChange(context);
@@ -240,13 +240,13 @@ function fixture(profileId: string, initialConfig: OConfig = {}) {
 }
 
 it.each([
-  "o-control-ui",
-  "o-macos",
-  "o-linux",
-  "o-ios",
-  "o-android",
+  "aurotrone-control-ui",
+  "aurotrone-macos",
+  "aurotrone-linux",
+  "aurotrone-ios",
+  "aurotrone-android",
 ] as const)("keeps retained source identity across an authenticated %s reconnect", (clientId) =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     const profile = ensureProfileForEmail("reconnect-owner@example.test");
     using proof = fixture(profile.id);
     const first = proof.connect({ clientId });
@@ -272,7 +272,7 @@ it.each([
 );
 
 it("keeps unproven, reduced, foreign and rotated reconnect sources separate", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     const profile = ensureProfileForEmail("reconnect-controls@example.test");
     const other = ensureProfileForEmail("reconnect-foreign@example.test");
     using proof = fixture(profile.id);
@@ -306,11 +306,11 @@ it("keeps unproven, reduced, foreign and rotated reconnect sources separate", ()
 it.each(["widened", "narrowed"] as const)(
   "keeps admitted model policy fixed when reconnect policy is %s",
   (change) =>
-    withOTestState({ scenario: "minimal" }, async () => {
+    withAurotroneTestState({ scenario: "minimal" }, async () => {
       const profile = ensureProfileForEmail("reconnect-policy@example.test");
       setUserProfileRole(profile.id, "reconnect");
       using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
-      const initial: OConfig = {
+      const initial: AurotroneConfig = {
         agents: { defaults: { model: "fixture/a" } },
         gateway: {
           roles: {

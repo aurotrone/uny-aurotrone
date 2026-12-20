@@ -6,7 +6,7 @@ import {
 } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { withSqliteDatabaseWriteScope } from "../infra/sqlite-database-admission.js";
-import type { DB } from "../state/o-agent-db.generated.js";
+import type { DB } from "../state/aurotrone-agent-db.generated.js";
 import { isSafeTemplateRelativePath } from "./schema-portability.js";
 
 const scope = "template-scripts";

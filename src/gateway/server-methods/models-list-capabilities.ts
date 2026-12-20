@@ -5,7 +5,7 @@ import type {
 import type { ModelsListResult } from "../../../packages/gateway-protocol/src/schema/agents-models-skills.js";
 import { createPreparedModelCatalogProviderNormalizer } from "../../agents/model-catalog-provider-normalizer.js";
 import type { ModelCatalogEntry } from "../../agents/model-catalog.types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { listAvailableManifestContractPlugins } from "../../plugins/manifest-contract-eligibility.js";
 import type { DecisionProviderCapabilities } from "../../plugins/manifest-types.js";
 import type { PluginMetadataSnapshot } from "../../plugins/plugin-metadata-snapshot.types.js";
@@ -53,7 +53,7 @@ export function listDecisionModels({
   snapshot,
   catalog,
 }: {
-  config: OConfig;
+  config: AurotroneConfig;
   snapshot: PluginMetadataSnapshot;
   catalog: readonly ModelCatalogEntry[];
 }) {
@@ -109,7 +109,7 @@ export function listDecisionModels({
 }
 
 export function createModelsListProviderFilter(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   metadataSnapshot: PluginMetadataSnapshot;
   catalog: readonly { provider: string }[];
   pluginRegistry?: Pick<PluginRegistry, "agentHarnesses"> | null;

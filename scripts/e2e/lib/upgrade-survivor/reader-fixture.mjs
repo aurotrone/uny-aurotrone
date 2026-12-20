@@ -12,7 +12,7 @@ const urlFor = (fixture) => `ws://127.0.0.1:${fixture.port}`;
 
 async function releaseIdentity(codeRoot) {
   const root = path.resolve(codeRoot);
-  await fs.access(path.join(root, "o.mjs"));
+  await fs.access(path.join(root, "aurotrone.mjs"));
   const [build, manifest] = await Promise.all([
     readJson(path.join(root, "dist", "build-info.json")),
     readJson(path.join(root, "package.json")),
@@ -24,7 +24,7 @@ async function releaseIdentity(codeRoot) {
 }
 
 export async function runReaderCommand(fixture, codeRoot, args, timeout = 30_000) {
-  const process = startNodeFixture([path.resolve(codeRoot, "o.mjs"), ...args], fixture.env);
+  const process = startNodeFixture([path.resolve(codeRoot, "aurotrone.mjs"), ...args], fixture.env);
   let timer;
   /** @type {Error | undefined} */
   let failure;
@@ -170,7 +170,7 @@ async function checkRunningGateway(fixture, codeRoot, gateway, run) {
 
 async function withGateway(fixture, codeRoot, run) {
   const gateway = startNodeFixture(
-    [path.resolve(codeRoot, "o.mjs"), "gateway", "run", "--port", String(fixture.port)],
+    [path.resolve(codeRoot, "aurotrone.mjs"), "gateway", "run", "--port", String(fixture.port)],
     fixture.env,
   );
   let receipt;
@@ -190,7 +190,7 @@ async function withGateway(fixture, codeRoot, run) {
 
 function historyMessages(history) {
   return history.messages.map((message) => {
-    const { __o: metadata } = message;
+    const { __aurotrone: metadata } = message;
     const id = metadata?.id ?? message.id;
     assert.equal(typeof id, "string", "History message lacks a public stable ID");
     return { id, role: message.role, content: message.content };

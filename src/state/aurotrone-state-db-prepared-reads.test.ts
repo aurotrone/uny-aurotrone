@@ -1,14 +1,14 @@
 import { constants } from "node:sqlite";
 import { expect, it } from "vitest";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
-import { withExistingOStateDatabaseReadOnly } from "./o-state-db-readonly.js";
-import { openOStateDatabase } from "./o-state-db.js";
-import { assertOStateWriteAllowed } from "./o-state-ownership.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withExistingAurotroneStateDatabaseReadOnly } from "./aurotrone-state-db-readonly.js";
+import { openAurotroneStateDatabase } from "./aurotrone-state-db.js";
+import { assertAurotroneStateWriteAllowed } from "./aurotrone-state-ownership.js";
 
 it("keeps prepared queries reusable across ordinary reads and ownership checks", async () => {
-  await withOTestState({ label: "state-prepared-reads" }, async ({ env }) => {
-    const { db, path } = openOStateDatabase({ env });
+  await withAurotroneTestState({ label: "state-prepared-reads" }, async ({ env }) => {
+    const { db, path } = openAurotroneStateDatabase({ env });
     db.exec("CREATE TABLE prepared_read (value INTEGER); INSERT INTO prepared_read VALUES (42)");
     let readPreparations = 0;
     requireNativeSqliteDatabase(db).setAuthorizer((action, table) => {
@@ -22,10 +22,10 @@ it("keeps prepared queries reusable across ordinary reads and ownership checks",
     expect(readPreparations).toBe(1);
 
     for (let iteration = 0; iteration < 3; iteration++) {
-      expect(withExistingOStateDatabaseReadOnly(() => read.get(), { env })).toEqual({
+      expect(withExistingAurotroneStateDatabaseReadOnly(() => read.get(), { env })).toEqual({
         value: 42,
       });
-      assertOStateWriteAllowed({ database: db, databasePath: path, env });
+      assertAurotroneStateWriteAllowed({ database: db, databasePath: path, env });
       expect(read.get()).toEqual({ value: 42 });
     }
 

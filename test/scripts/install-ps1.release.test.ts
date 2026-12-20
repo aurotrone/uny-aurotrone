@@ -70,7 +70,7 @@ const outputs = {
   "git --version": "git version 2.50.0.windows.1",
   "npm --version": "11.15.0",
   "npm root -g": path.join(root, "prefix", "node_modules"),
-  "aurotrone daemon status --json": JSON.stringify({ service: { loaded: true, command: { startupEntryPaths: [path.join(root, "Startup", "o.cmd")] } }, gateway: { port: 19437, portSource: "service args" } }),
+  "aurotrone daemon status --json": JSON.stringify({ service: { loaded: true, command: { startupEntryPaths: [path.join(root, "Startup", "aurotrone.cmd")] } }, gateway: { port: 19437, portSource: "service args" } }),
   "aurotrone --version": "2026.9.19",
 };
 if (Object.hasOwn(outputs, command)) {
@@ -83,9 +83,9 @@ if (Object.hasOwn(outputs, command)) {
   fs.mkdirSync(dist, { recursive: true });
   fs.writeFileSync(path.join(dist, "entry.js"), "// installed package\n");
   if (process.env.AUROTRONE_TEST_USABLE_COMMAND === "1") {
-    fs.writeFileSync(path.join(root, "prefix", "o.cmd"), "@echo npm CLI warning 1>&2\r\n@exit /b 0\r\n");
+    fs.writeFileSync(path.join(root, "prefix", "aurotrone.cmd"), "@echo npm CLI warning 1>&2\r\n@exit /b 0\r\n");
   } else {
-    fs.unlinkSync(path.join(root, "bin", "o.cmd"));
+    fs.unlinkSync(path.join(root, "bin", "aurotrone.cmd"));
   }
 } else if (!["aurotrone gateway install --force --port 19437", "aurotrone gateway start", "aurotrone gateway status --json", "aurotrone doctor --fix --non-interactive"].includes(command)) {
   throw new Error("Unexpected fixture command: " + command);
@@ -166,7 +166,7 @@ describe("install.ps1 failure handling", () => {
     );
   };
   async function runFixtureFile(fixture: string) {
-    const tempDir = mkdtempSync(join(tmpdir(), "o-install-ps1-"));
+    const tempDir = mkdtempSync(join(tmpdir(), "aurotrone-install-ps1-"));
     const scriptPath = join(tempDir, "install.ps1");
     try {
       writeFileSync(scriptPath, fixture);
@@ -198,12 +198,12 @@ describe("install.ps1 failure handling", () => {
 $InstallMethod = 'git'
 $GitDir = $script:InstallerTempDirectory
 $NoOnboard = $true
-function Check-ExistingO { return $true }
-function Install-OFromGit { $script:Installed = $true; return $true }
+function Check-ExistingAurotrone { return $true }
+function Install-AurotroneFromGit { $script:Installed = $true; return $true }
 function Get-NpmCommandPath { throw 'no previous npm owner' }
-function Ensure-OOnPath { return $true }
-function Get-OCommandPath { return 'aurotrone' }
-function Invoke-OCommand {
+function Ensure-AurotroneOnPath { return $true }
+function Get-AurotroneCommandPath { return 'aurotrone' }
+function Invoke-AurotroneCommand {
     $command = $args -join ' '
     switch ($command) {
         'daemon status --json' { return (@{ service = @{ loaded = $true; runtime = @{ state = $script:State }; command = @{ startupEntryPaths = $script:StartupEntryPaths } }; gateway = @{ port = 19437; portSource = 'service args' } } | ConvertTo-Json -Depth 4) }
@@ -280,7 +280,7 @@ try {
     ),
     "private-node-update": installerFixture(
       String.raw`
-$root = Join-Path $script:InstallerTempDirectory ('o-private-node-test-' + [guid]::NewGuid().ToString('N'))
+$root = Join-Path $script:InstallerTempDirectory ('aurotrone-private-node-test-' + [guid]::NewGuid().ToString('N'))
 $NodeOnly = $true
 $NodePrefix = Join-Path $root 'private tools/node'
 $originalTemp = $script:InstallerTempDirectory
@@ -290,10 +290,10 @@ $beforeMachinePath = [Environment]::GetEnvironmentVariable('Path', 'Machine')
 $script:InstallerTempDirectory = Join-Path $root 'temp'
 $script:Scenario = ''
 $script:Extractions = 0
-function Check-ExistingO { throw 'unexpected Aurotrone lookup' }
+function Check-ExistingAurotrone { throw 'unexpected Aurotrone lookup' }
 function Install-Node { throw 'unexpected package-manager install' }
-function Install-O { throw 'unexpected Aurotrone install' }
-function Ensure-OOnPath { throw 'unexpected Aurotrone PATH update' }
+function Install-Aurotrone { throw 'unexpected Aurotrone install' }
+function Ensure-AurotroneOnPath { throw 'unexpected Aurotrone PATH update' }
 function Add-ToProcessPath { throw 'unexpected process PATH update' }
 function Add-ToUserPath { throw 'unexpected user PATH update' }
 function Refresh-GatewayServiceIfLoaded { throw 'unexpected Gateway update' }
@@ -368,7 +368,7 @@ try {
       String.raw`
 $ErrorActionPreference = 'Stop'
 $beforeLocation = (Get-Location).Path
-$root = Join-Path ([IO.Path]::GetTempPath()) ('o-native-stderr-' + [Guid]::NewGuid().ToString('N'))
+$root = Join-Path ([IO.Path]::GetTempPath()) ('aurotrone-native-stderr-' + [Guid]::NewGuid().ToString('N'))
 [void](New-Item -ItemType Directory -Path $root)
 $child = Join-Path $root 'child.cjs'
 [IO.File]::WriteAllText($child, 'if (process.argv[2] === "marker") { require("node:fs").writeFileSync(process.argv[3], "spawned"); process.exit(0); } if (process.argv[2] === "warning") process.stderr.write("npm warn proof\n"); process.stdout.write("native-complete\n"); process.exit(Number(process.argv[3]));')
@@ -408,19 +408,19 @@ try {
       "$cases = @{ '11.15.0' = $null; '11.16.0' = '--allow-scripts=aurotrone'; '12.0.0' = '--allow-scripts=aurotrone' }",
       "foreach ($entry in $cases.GetEnumerator()) {",
       "  $script:NpmVersion = $entry.Key",
-      "  $actual = Get-NpmLifecycleAllowArgument -NpmCommand 'npm.cmd' -InstallSpec 'o@latest'",
+      "  $actual = Get-NpmLifecycleAllowArgument -NpmCommand 'npm.cmd' -InstallSpec 'aurotrone@latest'",
       '  if ($actual -ne $entry.Value) { throw "version=$($entry.Key) actual=$actual" }',
       "}",
       "$script:NpmVersion = '12.0.0'",
       "$tool = Get-NpmLifecycleAllowArgument -NpmCommand 'npm.cmd' -InstallSpec 'pnpm@12.0.0' -ExactIdentity 'pnpm@12.0.0'",
       'if ($tool -ne "--allow-scripts=pnpm@12.0.0") { throw "tool=$tool" }',
-      "$alias = Get-NpmLifecycleAllowArgument -NpmCommand 'npm.cmd' -InstallSpec 'o@npm:@scope/candidate@1.0.0'",
+      "$alias = Get-NpmLifecycleAllowArgument -NpmCommand 'npm.cmd' -InstallSpec 'aurotrone@npm:@scope/candidate@1.0.0'",
       "if ($alias -ne '--allow-scripts=@scope/candidate') { throw \"alias=$alias\" }",
-      "$archiveAlias = Get-NpmLifecycleAllowArgument -NpmCommand 'npm.cmd' -InstallSpec 'o@npm:@scope/candidate.tgz@1.0.0'",
+      "$archiveAlias = Get-NpmLifecycleAllowArgument -NpmCommand 'npm.cmd' -InstallSpec 'aurotrone@npm:@scope/candidate.tgz@1.0.0'",
       "if ($archiveAlias -ne '--allow-scripts=@scope/candidate.tgz') { throw \"alias=$archiveAlias\" }",
-      "$tarball = Get-NpmLifecycleAllowArgument -NpmCommand 'npm.cmd' -InstallSpec 'https://example.invalid/o.tgz'",
-      "if ($tarball -ne '--allow-scripts=https://example.invalid/o.tgz') { throw \"tarball=$tarball\" }",
-      '$archiveRoot = Join-Path ([System.IO.Path]::GetTempPath()) "o-archive-identity"',
+      "$tarball = Get-NpmLifecycleAllowArgument -NpmCommand 'npm.cmd' -InstallSpec 'https://example.invalid/aurotrone.tgz'",
+      "if ($tarball -ne '--allow-scripts=https://example.invalid/aurotrone.tgz') { throw \"tarball=$tarball\" }",
+      '$archiveRoot = Join-Path ([System.IO.Path]::GetTempPath()) "aurotrone-archive-identity"',
       '$safeCwd = Join-Path $archiveRoot "work"',
       '$candidate = Join-Path $archiveRoot "candidate.tgz"',
       '$archiveUrl = "file:///" + $candidate.Replace("\\", "/").TrimStart("/")',
@@ -447,12 +447,12 @@ try {
       "foreach ($invalidVersion in @('invalid', 'npm 12.0.0 warning')) {",
       "  $script:NpmVersion = $invalidVersion",
       "  $caught = $false",
-      "  try { Get-NpmLifecycleAllowArgument -NpmCommand 'npm.cmd' -InstallSpec 'o@latest' } catch { $caught = $true }",
+      "  try { Get-NpmLifecycleAllowArgument -NpmCommand 'npm.cmd' -InstallSpec 'aurotrone@latest' } catch { $caught = $true }",
       '  if (-not $caught) { throw "invalid npm version was accepted: $invalidVersion" }',
       "}",
     ),
     "pnpm-prefer-offline-policy": installerFixture(
-      '$root = Join-Path ([System.IO.Path]::GetTempPath()) ("o-pnpm-policy-" + [guid]::NewGuid().ToString("N"))',
+      '$root = Join-Path ([System.IO.Path]::GetTempPath()) ("aurotrone-pnpm-policy-" + [guid]::NewGuid().ToString("N"))',
       '$project = Join-Path $root "project"',
       "$previousUpper = $env:PNPM_CONFIG_PREFER_OFFLINE",
       "$previousLower = $env:pnpm_config_prefer_offline",
@@ -488,15 +488,15 @@ try {
       "}",
     ),
     "npm-candidate-validation": installerFixture(
-      '$root = Join-Path ([System.IO.Path]::GetTempPath()) ("o-missing-candidate-" + [guid]::NewGuid().ToString("N"))',
+      '$root = Join-Path ([System.IO.Path]::GetTempPath()) ("aurotrone-missing-candidate-" + [guid]::NewGuid().ToString("N"))',
       "New-Item -ItemType Directory -Path $root | Out-Null",
-      "function Check-ExistingO { return $true }",
+      "function Check-ExistingAurotrone { return $true }",
       "function Check-Node { return $true }",
       "function Ensure-Git { return $true }",
       "function Test-PreviousGitWrapper { return $false }",
       "function Get-NpmCommandPath { return 'npm.cmd' }",
       "function Get-WindowsCommandSafeDirectory { return $root }",
-      "function Resolve-NpmOInstallSpec { return 'o@latest' }",
+      "function Resolve-NpmAurotroneInstallSpec { return 'aurotrone@latest' }",
       "function Test-NpmConfigRawKey { return $true }",
       "function Get-NpmDebugLogRootCandidates { return @() }",
       "function Invoke-NpmCommand {",
@@ -508,7 +508,7 @@ try {
       "  if ($Arguments[0] -eq 'install') { return }",
       "  throw \"unexpected npm command: $($Arguments -join ' ')\"",
       "}",
-      "function Ensure-OOnPath { throw 'old PATH command was accepted after missing candidate' }",
+      "function Ensure-AurotroneOnPath { throw 'old PATH command was accepted after missing candidate' }",
       "$InstallMethod = 'npm'",
       "$NoOnboard = $true",
       "$Tag = 'latest'",
@@ -521,7 +521,7 @@ try {
     ),
     "method-switch-preservation": installerFixture(
       "$script:OldOwnerRemoved = $false",
-      "function Check-ExistingO { return $true }",
+      "function Check-ExistingAurotrone { return $true }",
       "function Check-Node { return $true }",
       "function Get-NpmCommandPath { return 'npm.cmd' }",
       "function Invoke-NpmCommand {",
@@ -530,8 +530,8 @@ try {
       "  if ($Arguments[0] -eq 'uninstall') { $script:OldOwnerRemoved = $true; $global:LASTEXITCODE = 0; return }",
       "  throw 'unexpected npm command'",
       "}",
-      "function Install-OFromGit { Write-Output 'pnpm stdout before failure'; return $false }",
-      "function Ensure-OOnPath { throw 'should not continue after failed git install' }",
+      "function Install-AurotroneFromGit { Write-Output 'pnpm stdout before failure'; return $false }",
+      "function Ensure-AurotroneOnPath { throw 'should not continue after failed git install' }",
       "$InstallMethod = 'git'",
       "$NoOnboard = $true",
       "$null = Main",
@@ -564,7 +564,7 @@ $cases = @(
   @('27.0.0-alpha.0.3.0', '', $false),
   @('27.0.0-alpha.0.4.0', '', $false)
 )
-function Check-ExistingO { return $false }
+function Check-ExistingAurotrone { return $false }
 function Get-Command { return [pscustomobject]@{ Source = 'Invoke-FixtureNode' } }
 function Invoke-FixtureNode {
   $global:LASTEXITCODE = 0
@@ -574,7 +574,7 @@ function Invoke-FixtureNode {
 }
 function Invoke-NpmCommand {
   param([string[]]$Arguments)
-  if (($Arguments -join ' ') -ne 'view o@extended-stable engines.node --fetch-timeout=5000 --fetch-retries=0') { throw 'wrong target lookup' }
+  if (($Arguments -join ' ') -ne 'view aurotrone@extended-stable engines.node --fetch-timeout=5000 --fetch-retries=0') { throw 'wrong target lookup' }
   $global:LASTEXITCODE = if ($script:fixtureEngine) { 0 } else { 1 }
   return $script:fixtureEngine
 }
@@ -609,7 +609,7 @@ $script:fixtureVersion = ''; $script:fixtureEngine = '>=26.15.2'
 function Invoke-NpmCommand {
   param([string[]]$Arguments)
   if (-not $script:fixtureVersion) { throw 'npm is not provisioned yet' }
-  if ($Arguments[1] -ne 'o@beta') { throw 'beta target lost' }
+  if ($Arguments[1] -ne 'aurotrone@beta') { throw 'beta target lost' }
   $global:LASTEXITCODE = 0
   return $script:fixtureEngine
 }
@@ -623,7 +623,7 @@ try { Main; throw 'admission missing' } catch {
       String.raw`
 $root = Join-Path $script:InstallerTempDirectory 'git-engine'
 $null = New-Item -ItemType Directory -Path (Join-Path $root '.git') -Force
-function Check-ExistingO { return $false }
+function Check-ExistingAurotrone { return $false }
 function Ensure-Git { return $true }
 function Assert-GitCheckoutHasCommit { }
 function git { $global:LASTEXITCODE = 0 }
@@ -700,13 +700,13 @@ foreach ($script:nodeCapabilityCase in $cases) {
 `,
     ),
     "same-prefix-shim-transaction": installerFixture(
-      '$root = Join-Path ([System.IO.Path]::GetTempPath()) ("o-shim-transaction-" + [guid]::NewGuid().ToString("N"))',
-      '$target = Join-Path $root "o.cmd"',
+      '$root = Join-Path ([System.IO.Path]::GetTempPath()) ("aurotrone-shim-transaction-" + [guid]::NewGuid().ToString("N"))',
+      '$target = Join-Path $root "aurotrone.cmd"',
       "try {",
       "  New-Item -ItemType Directory -Force -Path $root | Out-Null",
       '  $old = "@echo off`r`nnode `"C:\\old\\dist\\entry.js`" %*`r`n"',
-      '  $launcher = Join-Path $root "node_modules\\aurotrone\\o.mjs"',
-      '  $candidate = "@ECHO off`r`nGOTO start`r`n:find_dp0`r`nSET dp0=%~dp0`r`nEXIT /b`r`n:start`r`nSETLOCAL`r`nCALL :find_dp0`r`nnode `"%dp0%\\node_modules\\aurotrone\\o.mjs`" %*`r`n"',
+      '  $launcher = Join-Path $root "node_modules\\aurotrone\\aurotrone.mjs"',
+      '  $candidate = "@ECHO off`r`nGOTO start`r`n:find_dp0`r`nSET dp0=%~dp0`r`nEXIT /b`r`n:start`r`nSETLOCAL`r`nCALL :find_dp0`r`nnode `"%dp0%\\node_modules\\aurotrone\\aurotrone.mjs`" %*`r`n"',
       "  [System.IO.File]::WriteAllText($target, $old)",
       "  $backup = Start-NpmShimBackup -Path $target -ExpectedLauncher $launcher",
       "  [System.IO.File]::WriteAllText($target, $candidate)",
@@ -729,7 +729,7 @@ foreach ($script:nodeCapabilityCase in $cases) {
     "canonical-temp-root": installerFixture(
       "$originalTemp = $env:TEMP",
       "$originalTmp = $env:TMP",
-      '$sandbox = Join-Path ([System.IO.Path]::GetTempPath()) ("o-install-temp-test-" + [guid]::NewGuid().ToString("N"))',
+      '$sandbox = Join-Path ([System.IO.Path]::GetTempPath()) ("aurotrone-install-temp-test-" + [guid]::NewGuid().ToString("N"))',
       '$longTemp = Join-Path $sandbox "Long Temp"',
       "try {",
       "  New-Item -ItemType Directory -Force -Path $longTemp | Out-Null",
@@ -765,7 +765,7 @@ foreach ($script:nodeCapabilityCase in $cases) {
       "}",
     ),
     "portable-git-layout": installerFixture(
-      '$sandbox = Join-Path ([System.IO.Path]::GetTempPath()) ("o-portable-git-test-" + [guid]::NewGuid().ToString("N"))',
+      '$sandbox = Join-Path ([System.IO.Path]::GetTempPath()) ("aurotrone-portable-git-test-" + [guid]::NewGuid().ToString("N"))',
       '$portableRoot = Join-Path $sandbox "portable-git"',
       "try {",
       "  New-Item -ItemType Directory -Force -Path $sandbox | Out-Null",
@@ -788,7 +788,7 @@ foreach ($script:nodeCapabilityCase in $cases) {
       "  Install-PortableGit",
       "  if (-not (Test-Path -LiteralPath (Join-Path $portableRoot 'cmd/git.exe'))) { throw 'missing cmd/git.exe' }",
       "  if (-not (Test-Path -LiteralPath (Join-Path $portableRoot 'etc/gitconfig'))) { throw 'missing etc/gitconfig' }",
-      "  if (@(Get-ChildItem -LiteralPath $sandbox -Filter 'o-portable-git-*').Count -ne 0) { throw 'temporary Git files remain' }",
+      "  if (@(Get-ChildItem -LiteralPath $sandbox -Filter 'aurotrone-portable-git-*').Count -ne 0) { throw 'temporary Git files remain' }",
       "} finally {",
       "  if (Test-Path -LiteralPath $sandbox) { Remove-Item -LiteralPath $sandbox -Recurse -Force }",
       "}",
@@ -860,7 +860,7 @@ foreach ($script:nodeCapabilityCase in $cases) {
       'if ($result -ne "--max-old-space-size=12288") { throw "quoted value result=$result" }',
     ),
     "winget-node-delayed-path": installerFixture(
-      "$env:ProgramW6432 = 'C:\\o-winget-test-' + [guid]::NewGuid().ToString('N')",
+      "$env:ProgramW6432 = 'C:\\aurotrone-winget-test-' + [guid]::NewGuid().ToString('N')",
       '$env:ProgramFiles = "$env:ProgramW6432 (x86)"',
       '$script:wingetNodeDir = "$env:ProgramW6432\\nodejs"',
       "function Get-Command {",
@@ -964,8 +964,8 @@ $NodePrefix = ''
 $DryRun = $false
 $InstallMethod = 'npm'
 $NoOnboard = $true
-function Check-ExistingO { return $false }
-function Install-O { throw 'package install must not run without a supported Node' }
+function Check-ExistingAurotrone { return $false }
+function Install-Aurotrone { throw 'package install must not run without a supported Node' }
 foreach ($script:portableFailure in @('throw', 'unsupported')) {
     $script:InstallExitCode = 0
     $script:portableCalls = 0
@@ -987,11 +987,11 @@ foreach ($script:portableFailure in @('throw', 'unsupported')) {
     ),
     "quiet-main-success": installerFixture(
       "function Check-Node { return $true }",
-      "function Check-ExistingO { return $false }",
-      "function Install-O { Write-Output 'npm stdout'; return $true }",
-      "function Ensure-OOnPath { return $true }",
+      "function Check-ExistingAurotrone { return $false }",
+      "function Install-Aurotrone { Write-Output 'npm stdout'; return $true }",
+      "function Ensure-AurotroneOnPath { return $true }",
       "function Refresh-GatewayServiceIfLoaded { }",
-      "function Invoke-OCommand { return 'Aurotrone test-version' }",
+      "function Invoke-AurotroneCommand { return 'Aurotrone test-version' }",
       "$NoOnboard = $true",
       "$result = Main",
       "if ($result -is [array]) { throw 'Main returned an array' }",
@@ -999,7 +999,7 @@ foreach ($script:portableFailure in @('throw', 'unsupported')) {
       "Complete-Install",
     ),
     "transactional-git-clone": installerFixture(
-      '$sandbox = Join-Path ([System.IO.Path]::GetTempPath()) ("o-transactional-clone-" + [guid]::NewGuid().ToString("N"))',
+      '$sandbox = Join-Path ([System.IO.Path]::GetTempPath()) ("aurotrone-transactional-clone-" + [guid]::NewGuid().ToString("N"))',
       "New-Item -ItemType Directory -Path $sandbox | Out-Null",
       "$script:CloneMode = 'success'",
       "$script:GitFilterSupport = $true",
@@ -1034,7 +1034,7 @@ foreach ($script:portableFailure in @('throw', 'unsupported')) {
       "    $repo = Join-Path $sandbox ([string]$empty)",
       "    if ($empty) { New-Item -ItemType Directory -Path $repo | Out-Null }",
       "    $script:GitFilterSupport = -not $empty",
-      "    New-TransactionalGitCheckout -RepoUrl 'https://example.invalid/o.git' -RepoDir $repo",
+      "    New-TransactionalGitCheckout -RepoUrl 'https://example.invalid/aurotrone.git' -RepoDir $repo",
       "    if (-not (Test-Path -LiteralPath (Join-Path $repo 'checkout.marker'))) { throw 'complete checkout was not published' }",
       "    if (($script:LastCloneArgs -contains '--filter=blob:none') -ne $script:GitFilterSupport) { throw 'incorrect clone filter selection' }",
       "  }",
@@ -1046,7 +1046,7 @@ foreach ($script:portableFailure in @('throw', 'unsupported')) {
       "  $linkType = if ($IsWindows -or $env:OS -eq 'Windows_NT') { 'Junction' } else { 'SymbolicLink' }",
       "  New-Item -ItemType $linkType -Path $script:AliasPath -Target $aliasTarget | Out-Null",
       "  $script:CloneMode = 'retarget-alias'",
-      "  New-TransactionalGitCheckout -RepoUrl 'https://example.invalid/o.git' -RepoDir $script:AliasPath",
+      "  New-TransactionalGitCheckout -RepoUrl 'https://example.invalid/aurotrone.git' -RepoDir $script:AliasPath",
       "  if (-not (Test-Path -LiteralPath (Join-Path $aliasTarget 'checkout.marker'))) { throw 'original alias target was not populated' }",
       "  if (@(Get-ChildItem -LiteralPath $script:AliasReplacement -Force).Count -ne 0) { throw 'replacement alias target was modified' }",
       "",
@@ -1055,7 +1055,7 @@ foreach ($script:portableFailure in @('throw', 'unsupported')) {
       "    $repo = Join-Path $sandbox $mode",
       "    $script:ConcurrentRepo = $repo",
       "    $failed = $false",
-      "    try { New-TransactionalGitCheckout -RepoUrl 'https://example.invalid/o.git' -RepoDir $repo } catch { $failed = $true }",
+      "    try { New-TransactionalGitCheckout -RepoUrl 'https://example.invalid/aurotrone.git' -RepoDir $repo } catch { $failed = $true }",
       '    if (-not $failed) { throw "unexpected clone success: $mode" }',
       "    if ($mode -eq 'failure') {",
       "      if (Test-Path -LiteralPath $repo) { throw 'failed clone published its destination' }",
@@ -1064,7 +1064,7 @@ foreach ($script:portableFailure in @('throw', 'unsupported')) {
       "      if (Test-Path -LiteralPath (Join-Path $repo 'checkout.marker')) { throw 'clone leaked into concurrent destination' }",
       "    }",
       "  }",
-      "  if (@(Get-ChildItem -LiteralPath $sandbox -Filter '.o-clone-*' -Force).Count -ne 0) { throw 'staging directories remain' }",
+      "  if (@(Get-ChildItem -LiteralPath $sandbox -Filter '.aurotrone-clone-*' -Force).Count -ne 0) { throw 'staging directories remain' }",
       "} finally {",
       "  Remove-Item -LiteralPath $sandbox -Recurse -Force -ErrorAction SilentlyContinue",
       "}",
@@ -1088,10 +1088,10 @@ function New-TransactionalGitCheckout { throw 'unexpected clone' }
 function Main { throw 'unexpected installer entrypoint' }
 function Run-Doctor { throw 'unexpected doctor' }
 function Refresh-GatewayServiceIfLoaded { throw 'unexpected gateway refresh' }
-function Invoke-OCommand { throw 'unexpected live CLI' }
+function Invoke-AurotroneCommand { throw 'unexpected live CLI' }
 function Publish-TextFileAtomically {
     param([string]$Path, [string]$Contents)
-    $expectedPath = Join-Path $env:USERPROFILE '.local\bin\o.cmd'
+    $expectedPath = Join-Path $env:USERPROFILE '.local\bin\aurotrone.cmd'
     # Duplicate separators can name the same Windows wrapper; require the exact normalized path.
     if ([IO.Path]::GetFullPath($Path) -ne [IO.Path]::GetFullPath($expectedPath)) { throw 'publication escaped fixture' }
     $script:Published += 1
@@ -1250,7 +1250,7 @@ try {
         $script:PathPublished = 0
         $caught = $null
         $ownerOutput = @()
-        try { $ownerOutput = @(Install-OFromGit -RepoDir $target -SkipUpdate) } catch { $caught = $_ }
+        try { $ownerOutput = @(Install-AurotroneFromGit -RepoDir $target -SkipUpdate) } catch { $caught = $_ }
         $success = Test-BooleanSuccessResult -Results $ownerOutput
         if ($scenario.Failure -in @('bootstrap', 'version')) {
             if (-not $caught -or $caught.Exception.Message -notmatch 'Could not (install|provision)') { throw "missing bootstrap failure: $caught" }
@@ -1329,7 +1329,7 @@ try {
     if (!powershell) {
       return;
     }
-    const tempDir = harness.createTempDir("o-install-ps1-batch-");
+    const tempDir = harness.createTempDir("aurotrone-install-ps1-batch-");
     const fixtures = Object.entries(cases)
       .filter(([name]) => process.platform === "win32" || !windowsOnlyFixtures.has(name))
       .map(([name, fixtureSource], index) => {
@@ -1443,7 +1443,7 @@ try {
         if (!address || typeof address === "string") {
           throw new Error("Download fixture did not bind a TCP port");
         }
-        const directory = harness.createTempDir("o-installer-network-");
+        const directory = harness.createTempDir("aurotrone-installer-network-");
         const output = join(directory, "download.bin");
         const scriptPath = join(directory, "download.ps1");
         writeFileSync(
@@ -1538,7 +1538,7 @@ try {
   });
 
   runIfPowerShell("requires an explicit absolute private prefix for Node-only updates", () => {
-    const root = harness.createTempDir("o-node-only-options-");
+    const root = harness.createTempDir("aurotrone-node-only-options-");
     for (const args of [
       ["-NodeOnly"],
       ["-NodeOnly", "-NodePrefix", "relative/node"],
@@ -1566,17 +1566,17 @@ try {
       const result = await runFixtureFile(
         installerFixture(
           "function Check-Node { return $true }",
-          "function Check-ExistingO { return $false }",
+          "function Check-ExistingAurotrone { return $false }",
           "function Get-NpmCommandPath { return 'npm.cmd' }",
           "function Invoke-NpmCommand {",
           "  param([string[]]$Arguments = @(), [string]$CommandPath, [string]$WorkingDirectory)",
           "  if ($Arguments[0] -eq 'config' -and $Arguments[2] -eq 'prefix') { Write-Output $env:USERPROFILE; $global:LASTEXITCODE = 0; return }",
           "  throw 'unexpected npm command'",
           "}",
-          "function Install-O { return $true }",
-          "function Ensure-OOnPath { return $true }",
+          "function Install-Aurotrone { return $true }",
+          "function Ensure-AurotroneOnPath { return $true }",
           "function Add-ToUserPath { param([string]$Path) }",
-          "function Get-OCommandPath { return 'cmd.exe' }",
+          "function Get-AurotroneCommandPath { return 'cmd.exe' }",
           "function Start-Process {",
           "  param([string]$FilePath, [string[]]$ArgumentList, [switch]$NoNewWindow, [switch]$Wait, [switch]$PassThru)",
           "  [pscustomobject]@{ ExitCode = 17 }",
@@ -1629,7 +1629,7 @@ try {
             },
             enginePath,
           );
-        const preflightRoot = harness.createTempDir("o-native-node-é-");
+        const preflightRoot = harness.createTempDir("aurotrone-native-node-é-");
         const preflightPath = join(preflightRoot, "check-node.ps1");
         writeFileSync(
           preflightPath,
@@ -1651,14 +1651,14 @@ try {
         expect(preflight.status, prerequisite).toBe(0);
         for (const usableCommand of [false, true]) {
           for (const mode of ["file", "scriptblock"]) {
-            const root = harness.createTempDir("o-native-upgrade-é-");
+            const root = harness.createTempDir("aurotrone-native-upgrade-é-");
             const scriptPath = join(root, "install.ps1");
             writeFileSync(scriptPath, source);
             if (usableCommand && mode === "file") {
               const gitBin = join(root, ".local", "bin");
               mkdirSync(gitBin, { recursive: true });
               writeFileSync(
-                join(gitBin, "o.cmd"),
+                join(gitBin, "aurotrone.cmd"),
                 '@echo off\r\nnode "C:\\old\\dist\\entry.js" %*\r\n',
               );
             }
@@ -1790,7 +1790,7 @@ describe("install.ps1 stale Winget repair", () => {
     ),
   };
   runIfPowerShell.each(Object.entries(cases))("%s", (_name, overrides) => {
-    const fixtureNode = join(createTempDir("o-winget-node-"), "node.ps1");
+    const fixtureNode = join(createTempDir("aurotrone-winget-node-"), "node.ps1");
     writeFileSync(fixtureNode, "$input | Invoke-FixtureNode @args\n");
     const options = { ...defaults, ...overrides };
     const functions = installerFunctions([
@@ -1888,15 +1888,15 @@ function Install-PortableNode {
     if ($case.fallback -eq 'portable') { $global:State = $case.afterFallback; return }
     throw 'fixture portable recovery unavailable'
 }
-function Check-ExistingO { return $false }
+function Check-ExistingAurotrone { return $false }
 function Test-PreviousGitWrapper { return $false }
 function Get-NpmCommandPath { return 'fixture-npm' }
 function Get-WindowsCommandSafeDirectory { return $env:USERPROFILE }
 function Invoke-NpmCommand { return $env:USERPROFILE }
-function Install-O { $global:Advanced++; return $true }
-function Ensure-OOnPath { return $true }
+function Install-Aurotrone { $global:Advanced++; return $true }
+function Ensure-AurotroneOnPath { return $true }
 function Refresh-GatewayServiceIfLoaded { }
-function Invoke-OCommand { return 'fixture-version' }
+function Invoke-AurotroneCommand { return 'fixture-version' }
 $NoOnboard = $true
 $env:USERPROFILE = [System.IO.Path]::GetTempPath()
 $InstallMethod = 'npm'

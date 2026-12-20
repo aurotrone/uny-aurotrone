@@ -2,8 +2,8 @@ import { spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
 import fs from "node:fs";
 import path from "node:path";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
-import { withinTest } from "o/plugin-sdk/test-fixtures";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it } from "vitest";
 import { createCrabboxWorkerDesktopSetup } from "./crabbox-worker-desktop-setup.js";
 
@@ -68,7 +68,7 @@ try:
     assert identity, "Browser fixture did not start"
     browser = int(identity)
     assert int((root / "browser.pid").read_text()) == browser
-    locks = list(home.glob(".cache/o/worker-browser/*/.aurotrone-launch.lock"))
+    locks = list(home.glob(".cache/aurotrone/worker-browser/*/.aurotrone-launch.lock"))
     assert len(locks) == 1
     def lock_available():
         return subprocess.run([flock, "-n", str(locks[0]), "true"], timeout=5).returncode == 0
@@ -119,7 +119,7 @@ function desktopFixture(
     const backgrounds = path.join(home, ".local/share/backgrounds");
     fs.mkdirSync(backgrounds, { recursive: true });
     fs.writeFileSync(
-      path.join(backgrounds, "o-worker.png"),
+      path.join(backgrounds, "aurotrone-worker.png"),
       installedWallpaper === "same" ? wallpaper : "previous wallpaper",
     );
   }
@@ -220,7 +220,7 @@ printf '%s\\n' "$pid" >"$FIXTURE_ROOT/renderers"`,
   return {
     result,
     readWallpaper: () =>
-      fs.readFileSync(path.join(home, ".local/share/backgrounds/o-worker.png")),
+      fs.readFileSync(path.join(home, ".local/share/backgrounds/aurotrone-worker.png")),
     renderers: fs.readFileSync(renderers, "utf8").trim(),
     events: fs.readFileSync(path.join(root, "events"), "utf8").trim().split("\n"),
   };

@@ -2,7 +2,7 @@ import Foundation
 import GRDB
 
 /// Only the display fields for the signed-in user's Settings card, never an authority source.
-public struct OCachedSettingsProfile: Equatable, Sendable {
+public struct AurotroneCachedSettingsProfile: Equatable, Sendable {
     public let id: String
     public let name: String
     public let detail: String?
@@ -18,11 +18,11 @@ public struct OCachedSettingsProfile: Equatable, Sendable {
     }
 }
 
-extension OChatSQLiteTranscriptCache {
+extension AurotroneChatSQLiteTranscriptCache {
     /// Read once per connection change so the first frame does not depend on a network response.
     public nonisolated func settingsProfile(
         binding: String,
-        profileID: String?) throws -> OCachedSettingsProfile?
+        profileID: String?) throws -> AurotroneCachedSettingsProfile?
     {
         try self.databases.cacheQueue.read { db in
             guard let row = try Row.fetchOne(
@@ -32,7 +32,7 @@ extension OChatSQLiteTranscriptCache {
                 WHERE gateway_id = ? AND credential_binding = ? AND (? IS NULL OR profile_id = ?)
                 """,
                 arguments: [self.gatewayID, binding, profileID, profileID]) else { return nil }
-            return OCachedSettingsProfile(
+            return AurotroneCachedSettingsProfile(
                 id: row["profile_id"],
                 name: row["name"],
                 detail: row["detail"],
@@ -41,7 +41,7 @@ extension OChatSQLiteTranscriptCache {
         }
     }
 
-    public func storeSettingsProfile(_ profile: OCachedSettingsProfile?, binding: String) async throws {
+    public func storeSettingsProfile(_ profile: AurotroneCachedSettingsProfile?, binding: String) async throws {
         guard !self.isRetired else { return }
         let gatewayID = self.gatewayID
         try await self.databases.cacheQueue.write { db in

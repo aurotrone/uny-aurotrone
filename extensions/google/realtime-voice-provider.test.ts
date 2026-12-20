@@ -1,16 +1,16 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   REALTIME_VOICE_AUDIO_FORMAT_PCM16_24KHZ as PCM,
   resamplePcm,
   resolveConfiguredRealtimeVoiceProvider,
   type RealtimeVoiceTool,
-} from "o/plugin-sdk/realtime-voice";
+} from "aurotrone/plugin-sdk/realtime-voice";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createLazyGoogleRealtimeVoiceProvider } from "./realtime-voice-lazy.js";
 import { buildThinkingConfig } from "./realtime-voice-model-contract.js";
 import { buildGoogleRealtimeVoiceProvider } from "./realtime-voice-provider.js";
 
-const CONSULT = "o_agent_consult";
+const CONSULT = "aurotrone_agent_consult";
 const LEGACY = "gemini-2.5-flash-native-audio-preview-12-2025";
 const EXTENDED = "gemini-3.8-live-extended-thinking";
 

@@ -6,10 +6,10 @@ import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.j
 import { createSqliteWalReclamationResult } from "../infra/sqlite-wal-reclamation.js";
 import {
   AUROTRONE_STATE_SCHEMA_VERSION,
-  type OStateDatabase,
-} from "../state/o-state-db-contract.js";
-import type { DB } from "../state/o-state-db.generated.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../state/o-state-schema.js";
+  type AurotroneStateDatabase,
+} from "../state/aurotrone-state-db-contract.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "../state/aurotrone-state-schema.js";
 import {
   createDoctorHealthFlowContext,
   createDoctorPrompterFixture,
@@ -22,7 +22,7 @@ vi.hoisted(() => {
 });
 
 const fixture = vi.hoisted(() => ({
-  database: undefined as OStateDatabase | undefined,
+  database: undefined as AurotroneStateDatabase | undefined,
   beforeAdmission: undefined as (() => void) | undefined,
   note: vi.fn(),
 }));
@@ -32,9 +32,9 @@ vi.mock("node:path", async (importOriginal) => {
   return { ...actual, default: actual.win32 };
 });
 // mock-isolation: Keep shared-state handles outside the in-memory Windows path fixture.
-vi.mock("../state/o-state-db.js", () => ({
-  closeOStateDatabase: vi.fn(),
-  runOStateWriteTransaction: <T>(operation: (database: OStateDatabase) => T): T => {
+vi.mock("../state/aurotrone-state-db.js", () => ({
+  closeAurotroneStateDatabase: vi.fn(),
+  runAurotroneStateWriteTransaction: <T>(operation: (database: AurotroneStateDatabase) => T): T => {
     const database = fixture.database;
     if (!database) {
       throw new Error("Missing Doctor database fixture");
@@ -44,17 +44,17 @@ vi.mock("../state/o-state-db.js", () => ({
   },
 }));
 // mock-isolation: The read-only plan before the write transaction reads the same fixture.
-vi.mock("../state/o-state-db-readonly.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../state/o-state-db-readonly.js")>()),
-  withExistingOStateDatabaseCurrentReadOnly: <T>(
-    operation: (database: OStateDatabase) => T,
+vi.mock("../state/aurotrone-state-db-readonly.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../state/aurotrone-state-db-readonly.js")>()),
+  withExistingAurotroneStateDatabaseCurrentReadOnly: <T>(
+    operation: (database: AurotroneStateDatabase) => T,
   ): T | undefined => (fixture.database ? operation(fixture.database) : undefined),
 }));
 vi.mock("../../packages/terminal-core/src/note.js", () => ({ note: fixture.note }));
 vi.mock("../commands/doctor-state-integrity.js", () => ({ noteStateIntegrity: vi.fn() }));
 vi.mock("../commands/backup-health.js", () => ({ noteBackupDoctorHint: vi.fn() }));
 
-const relative = String.raw`agents\main\agent\o-agent.sqlite`;
+const relative = String.raw`agents\main\agent\aurotrone-agent.sqlite`;
 const databaseRow = (
   pathname: string,
   schema_version = 20,
@@ -71,7 +71,7 @@ function seedDatabase(stateDir = String.raw`C:\synthetic\state`) {
   ).run(AUROTRONE_STATE_SCHEMA_VERSION);
   const database = {
     db,
-    path: path.join(stateDir, "state", "o.sqlite"),
+    path: path.join(stateDir, "state", "aurotrone.sqlite"),
     walMaintenance: {
       stop: async () => {},
       checkpoint: () => true,
@@ -89,7 +89,7 @@ function seedDatabase(stateDir = String.raw`C:\synthetic\state`) {
       queries.updateTable("agent_databases").set(values).where("path", "=", pathname),
     );
   const namespaced = path.toNamespacedPath(path.join(stateDir, relative));
-  const external = path.toNamespacedPath(String.raw`D:\other\o-agent.sqlite`);
+  const external = path.toNamespacedPath(String.raw`D:\other\aurotrone-agent.sqlite`);
   insert([
     databaseRow(relative, 18, 100, 10),
     databaseRow(namespaced),
@@ -158,7 +158,7 @@ describe("Doctor Windows database path repair", () => {
         state.update(relative, { last_seen_at: 500, size_bytes: null });
       }
       const retained = databaseRow(
-        String.raw`agents\main\archive\o-agent.sqlite`,
+        String.raw`agents\main\archive\aurotrone-agent.sqlite`,
         18,
         400,
         40,

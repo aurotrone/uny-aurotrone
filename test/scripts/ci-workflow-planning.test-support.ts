@@ -48,7 +48,7 @@ export function createCiWorkflowPlanningFixtures(
   const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
   const compilerTempDir = useAutoCleanupTempDirTracker(afterAll).make(
-    "o-ci-manifest-compiler-",
+    "aurotrone-ci-manifest-compiler-",
   );
 
   const runCiManifestFixture = (options: Parameters<typeof runManifestFixture>[0]) =>
@@ -67,7 +67,7 @@ export function createCiWorkflowPlanningFixtures(
   >(eventName: Event, preflightOutputs?: Record<string, string>) {
     return {
       eventName,
-      repository: "o/o",
+      repository: "aurotrone/aurotrone",
       runAttempt: 1,
       ...(preflightOutputs && { preflightOutputs }),
     };
@@ -240,7 +240,7 @@ export function createCiWorkflowPlanningFixtures(
       workflowRevision: string;
     },
   ) {
-    const root = tempDirs.make("o-preflight-runtime-");
+    const root = tempDirs.make("aurotrone-preflight-runtime-");
     const binDir = path.join(root, "bin");
     const argsPath = path.join(root, "node-args");
     mkdirSync(binDir, { recursive: true });
@@ -268,7 +268,7 @@ export function createCiWorkflowPlanningFixtures(
     changedPaths: string[],
     workflowEventName = "",
   ): Record<string, string> {
-    const outputPath = path.join(tempDirs.make("o-ci-scope-"), "scope.out");
+    const outputPath = path.join(tempDirs.make("aurotrone-ci-scope-"), "scope.out");
     writeGitHubOutput(
       detectChangedScope(changedPaths),
       outputPath,
@@ -332,7 +332,7 @@ export function createCiWorkflowPlanningFixtures(
     targetSupportsRunson?: boolean;
     targetSupportsContract: boolean;
   }) {
-    const root = mkdtempSync(path.join(tmpdir(), "o-ci-runner-profile-"));
+    const root = mkdtempSync(path.join(tmpdir(), "aurotrone-ci-runner-profile-"));
     try {
       const workflowPath = path.join(root, ".github", "workflows", "ci.yml");
       mkdirSync(path.dirname(workflowPath), { recursive: true });
@@ -375,8 +375,8 @@ export function createCiWorkflowPlanningFixtures(
           SOURCE_AUTHOR: options.author ?? "vincentkoc",
           RUNNER_TEMP: root,
           GITHUB_OUTPUT: outputPath,
-          GITHUB_REPOSITORY: options.repository ?? "o/o",
-          HEAD_REPOSITORY: options.headRepository ?? options.repository ?? "o/o",
+          GITHUB_REPOSITORY: options.repository ?? "aurotrone/aurotrone",
+          HEAD_REPOSITORY: options.headRepository ?? options.repository ?? "aurotrone/aurotrone",
           GITHUB_RUN_ATTEMPT: String(options.runAttempt ?? 1),
           REQUESTED_RUNNER_PROFILE: options.requestedProfile ?? "default",
           QUALIFICATION_DISPATCH: String(options.qualificationDispatch ?? false),
@@ -420,7 +420,7 @@ export function createCiWorkflowPlanningFixtures(
     targetRef?: string;
     workflowRevision?: string;
   }) {
-    const root = tempDirs.make("o-ci-candidate-trust-");
+    const root = tempDirs.make("aurotrone-ci-candidate-trust-");
     const outputPath = path.join(root, "github-output");
     const binPath = path.join(root, "bin");
     const defaultRevision = options.defaultRevision ?? "b".repeat(40);
@@ -471,7 +471,7 @@ export function createCiWorkflowPlanningFixtures(
     scheduled?: boolean;
     apiError?: "ref" | "comparison";
   }) {
-    const root = tempDirs.make("o-ci-diff-base-");
+    const root = tempDirs.make("aurotrone-ci-diff-base-");
     runGit(root, ["init", "-q", "-b", "main"]);
     runGit(root, ["config", "commit.gpgsign", "false"]);
     runGit(root, ["config", "user.email", "ci-fixture@example.com"]);
@@ -514,8 +514,8 @@ export function createCiWorkflowPlanningFixtures(
         "shift",
         'if [ "$1" = --method ]; then [ "$2" = GET ] || exit 64; shift 2; fi',
         'case "$*" in',
-        `  'repos/o/o/commits/${encodeURIComponent(`refs/heads/${defaultBranch}`)} --jq .sha') kind=ref ;;`,
-        `  'repos/o/o/compare/${parentSha}...${headSha} --jq .merge_base_commit.sha') kind=comparison ;;`,
+        `  'repos/aurotrone/aurotrone/commits/${encodeURIComponent(`refs/heads/${defaultBranch}`)} --jq .sha') kind=ref ;;`,
+        `  'repos/aurotrone/aurotrone/compare/${parentSha}...${headSha} --jq .merge_base_commit.sha') kind=comparison ;;`,
         "  *) exit 64 ;;",
         "esac",
         `printf '%s\\n' '${parentSha}'`,
@@ -541,7 +541,7 @@ export function createCiWorkflowPlanningFixtures(
             ? "workflow_dispatch"
             : "push",
         GITHUB_OUTPUT: outputPath,
-        GITHUB_REPOSITORY: "o/o",
+        GITHUB_REPOSITORY: "aurotrone/aurotrone",
         PULL_REQUEST_NUMBER: "",
         RELEASE_GATE: "false",
         ...fixtureEnv,
@@ -613,7 +613,7 @@ export function createCiWorkflowPlanningFixtures(
     typeCalls: { row: string; command: string; localCheck: string | null }[];
     rows: { name: string; status: number | null }[];
   } {
-    const root = tempDirs.make("o-ci-guards-");
+    const root = tempDirs.make("aurotrone-ci-guards-");
     const fakeBin = path.join(root, "bin");
     const callsPath = path.join(root, "pnpm-calls.txt");
     const typeCallsPath = path.join(root, "type-calls.txt");
@@ -729,7 +729,7 @@ appendFileSync(process.env.TYPE_CALLS, [process.env.TYPE_ROW, process.env.AUROTR
     const context: Parameters<typeof evaluateWorkflowExpression>[1] = {
       eventName:
         options.types?.eventName ?? (options.frozenTarget ? "workflow_dispatch" : "pull_request"),
-      repository: "o/o",
+      repository: "aurotrone/aurotrone",
       runAttempt: 1,
       frozenTarget: options.frozenTarget,
       hostedRunnerProfileContract: options.types?.hostedContract ?? true,
@@ -873,7 +873,7 @@ appendFileSync(process.env.TYPE_CALLS, [process.env.TYPE_ROW, process.env.AUROTR
     compatibilityTarget: boolean;
     hasVerifyScript: boolean;
   }): { calls: string[]; output: string; summary: string; status: number | null } {
-    const root = mkdtempSync(path.join(tmpdir(), "o-ci-control-ui-i18n-"));
+    const root = mkdtempSync(path.join(tmpdir(), "aurotrone-ci-control-ui-i18n-"));
     try {
       const fakeBin = path.join(root, "bin");
       const callsPath = path.join(root, "pnpm-calls.txt");

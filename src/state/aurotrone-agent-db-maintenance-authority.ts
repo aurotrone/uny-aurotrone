@@ -1,8 +1,8 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import type { OStateLeaseContext } from "./o-state-lease-context.js";
+import type { AurotroneStateLeaseContext } from "./aurotrone-state-lease-context.js";
 
 export const agentDatabaseMaintenanceAuthority = new AsyncLocalStorage<{
-  authority: OStateLeaseContext;
+  authority: AurotroneStateLeaseContext;
   databasePath: string;
   assertScopeCurrent?: () => void;
 }>();
@@ -12,7 +12,7 @@ export class AgentDatabaseMaintenanceRequiredError extends Error {
 }
 
 export function assertAgentDatabaseMaintenanceAuthority(
-  expected?: OStateLeaseContext,
+  expected?: AurotroneStateLeaseContext,
 ): void {
   const authority = agentDatabaseMaintenanceAuthority.getStore()?.authority;
   if (!authority || (expected && authority !== expected)) {

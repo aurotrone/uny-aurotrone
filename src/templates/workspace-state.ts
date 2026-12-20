@@ -2,11 +2,11 @@ import type { Selectable } from "kysely";
 import { getNodeSqliteKysely } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { coerceRequiredSqliteNumber as sqliteNumber } from "../infra/sqlite-number.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
-import type { DB } from "../state/o-state-db.generated.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
 
 export const TEMPLATE_WORKSPACE_FILE_RECORD_SCHEMA_VERSION =
-  "o.templateWorkspaceFileRecord.v1" as const;
+  "aurotrone.templateWorkspaceFileRecord.v1" as const;
 
 export type PersistedTemplateWorkspaceFile = {
   schemaVersion: typeof TEMPLATE_WORKSPACE_FILE_RECORD_SCHEMA_VERSION;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   resolveChatAttachmentMaxBytes,
   resolveChatAttachmentPolicy,
@@ -7,8 +7,8 @@ import {
 
 const MB = 1024 * 1024;
 
-const cfgWithMediaMaxMb = (value: unknown): OConfig =>
-  ({ agents: { defaults: { mediaMaxMb: value } } }) as unknown as OConfig;
+const cfgWithMediaMaxMb = (value: unknown): AurotroneConfig =>
+  ({ agents: { defaults: { mediaMaxMb: value } } }) as unknown as AurotroneConfig;
 
 describe("resolveChatAttachmentMaxBytes", () => {
   it("keeps an enormous mediaMaxMb representable instead of overflowing", () => {
@@ -20,7 +20,7 @@ const MAX_ADVERTISED_BYTES = Math.floor(((25 * MB - 256 * 1024) * 3) / 4);
 
 describe("resolveChatAttachmentPolicy", () => {
   it("clamps the advertised ceiling to what one WS frame can carry as base64", () => {
-    expect(resolveChatAttachmentPolicy({} as OConfig).maxBytes).toBe(MAX_ADVERTISED_BYTES);
+    expect(resolveChatAttachmentPolicy({} as AurotroneConfig).maxBytes).toBe(MAX_ADVERTISED_BYTES);
     expect(resolveChatAttachmentPolicy(cfgWithMediaMaxMb(50)).maxBytes).toBe(MAX_ADVERTISED_BYTES);
     expect(MAX_ADVERTISED_BYTES).toBeLessThan(20 * MB);
   });

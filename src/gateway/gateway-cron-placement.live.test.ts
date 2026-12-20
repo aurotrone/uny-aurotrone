@@ -3,11 +3,11 @@ import { setTimeout as delay } from "node:timers/promises";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { assert, describe, expect, it } from "vitest";
 import { storeLiveApiKeyProfile } from "../../test/helpers/live-api-key-profile.js";
-import { createOTestInstance } from "../../test/helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "../../test/helpers/aurotrone-test-instance.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { isLiveTestEnabled, logLiveProgress } from "../agents/live-test-helpers.js";
 import type { AgentWaitResult } from "../agents/run-wait.types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { CronRunLogEntry } from "../cron/run-log-types.js";
 import type { CronJob } from "../cron/types.js";
 import { loadOrCreateDeviceIdentity } from "../infra/device-identity.js";
@@ -75,7 +75,7 @@ describeLive("cron placement identity through production Gateway routing", () =>
   it(
     "writes allowed root replies and rejects a reassigned root's stale generation before execution",
     async ({ signal }) => {
-      const instance = await createOTestInstance({
+      const instance = await createAurotroneTestInstance({
         name: "cron-placement-live",
         signal,
         env: {
@@ -97,7 +97,7 @@ describeLive("cron placement identity through production Gateway routing", () =>
       const agentEvents: Array<{ runId: string; stream: string; data: unknown }> = [];
       await runQaGatewayFixture(
         async () => {
-          const config: OConfig = {
+          const config: AurotroneConfig = {
             gateway: {
               mode: "local",
               port: instance.port,
@@ -245,7 +245,7 @@ describeLive("cron placement identity through production Gateway routing", () =>
           expect(firstTranscript.messages).toContainEqual(
             expect.objectContaining({
               role: "assistant",
-              __o: expect.objectContaining({ runId: firstSend }),
+              __aurotrone: expect.objectContaining({ runId: firstSend }),
               content: expect.arrayContaining([
                 expect.objectContaining({ type: "text", text: "FIRST_ROOT_OK" }),
               ]),

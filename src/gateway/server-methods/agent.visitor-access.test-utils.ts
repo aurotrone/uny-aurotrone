@@ -13,7 +13,7 @@ import { callInProcessGatewayTool } from "../../agents/tools/in-process-gateway.
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { resolveSessionStorePathCore } from "../../config/sessions/paths.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { hasAgentRunContextExecutionOwner } from "../../infra/agent-run-registry.js";
 import * as mutationAdmission from "../../infra/sqlite-worker-operation-admission.js";
 import {
@@ -22,7 +22,7 @@ import {
 } from "../../plugins/legacy-sdk-resource-host.js";
 import { withPluginRuntimeGatewayContextResolver } from "../../plugins/runtime/gateway-request-scope.js";
 import { rpcSourceTesting } from "../../sessions/session-lifecycle-admission.test-support.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
 import { getUserProfileListItem } from "../../state/user-profile-list-item.test-support.js";
 import {
   ensureCanonicalGatewayOwnerProfile,
@@ -32,9 +32,9 @@ import {
   syncCanonicalGitHubIdentity,
 } from "../../state/user-profile-writes.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import {
   captureGatewayDeviceRevocation,
   closeGatewayDeviceRevocation,
@@ -72,7 +72,7 @@ const SESSION_KEY = "agent:main:main";
 const SESSION_ID = "existing-session-id";
 const EMAIL = "visitor@example.test";
 
-async function prepareVisitorSession(state: OTestState, config: OConfig) {
+async function prepareVisitorSession(state: AurotroneTestState, config: AurotroneConfig) {
   await state.writeConfig(config);
   setRuntimeConfigSnapshot(config);
   const mocks = getAgentTestMocks();
@@ -107,7 +107,7 @@ describe("visitor access admitted caller", () => {
   it.each(["admin", "writer", "revoked before commit", "revoked after commit"] as const)(
     "retains the original caller through Visitor Access: %s",
     async (scenario) => {
-      await withOTestState(visitorTestStateOptions, async (state) => {
+      await withAurotroneTestState(visitorTestStateOptions, async (state) => {
         const config = createVisitorGatewayConfig(state.workspaceDir);
         const mocks = await prepareVisitorSession(state, config);
         const profile = await setCanonicalUserProfileRole(
@@ -357,7 +357,7 @@ describe("visitor access admitted caller", () => {
   );
 
   it("reopens existing profiles and grants and repairs a missing Visitor model policy", async () => {
-    await withOTestState(visitorTestStateOptions, async (state) => {
+    await withAurotroneTestState(visitorTestStateOptions, async (state) => {
       const config = createVisitorGatewayConfig(state.workspaceDir);
       expectDefined(config.gateway, "Gateway missing").auth = {
         trustedProxy: {
@@ -446,9 +446,9 @@ describe("visitor access admitted caller", () => {
         await previousGateway.stop();
         await previousSdkResources.close();
       }
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
 
-      const restrictedConfig: OConfig = {
+      const restrictedConfig: AurotroneConfig = {
         ...config,
         gateway: { ...config.gateway, roles: { ...roles, default: "guest" } },
       };

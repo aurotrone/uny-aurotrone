@@ -2,7 +2,7 @@ import type { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
 import { readSqliteSchemaCatalog } from "../../scripts/lib/sqlite-schema-catalog.mts";
 import { DAEMON_RUNTIME_PIN_SCHEMA_SQL } from "../daemon/runtime-pin-schema.js";
-import { DEPLOYED_FTS_ROWS_SCHEMA } from "../state/o-agent-transcript-fts-schema-source.js";
+import { DEPLOYED_FTS_ROWS_SCHEMA } from "../state/aurotrone-agent-transcript-fts-schema-source.js";
 import { requireNodeSqlite } from "./node-sqlite.js";
 import {
   migrateSqliteSchemaToStrict as migrate,

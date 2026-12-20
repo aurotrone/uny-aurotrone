@@ -1,7 +1,7 @@
 import Foundation
 import SQLite3
 import Testing
-@testable import OKit
+@testable import AurotroneKit
 
 @Suite(.serialized)
 struct DeviceAuthStoreTests {

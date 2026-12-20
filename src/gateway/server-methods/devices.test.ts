@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { createEnteredGate } from "../../agents/entered-gate.test-support.js";
 import { captureNodeWakeLifecycle } from "../node-wake-state.js";
-import { setDeviceTokenBindingOwner } from "../o-id/device-token-binding.js";
+import { setDeviceTokenBindingOwner } from "../aurotrone-id/device-token-binding.js";
 import {
   mocks,
   createClient,
@@ -81,7 +81,7 @@ it("marks only Aurotrone ID operator browsers and forgets bindings of a removed 
     const browser = {
       deviceId: "ocid-browser",
       publicKey: "pk-b",
-      clientId: "o-control-ui",
+      clientId: "aurotrone-control-ui",
       clientMode: "webchat",
       role: "operator",
       roles: ["operator"],
@@ -90,7 +90,7 @@ it("marks only Aurotrone ID operator browsers and forgets bindings of a removed 
     const host = {
       deviceId: "node-host",
       publicKey: "pk-h",
-      clientId: "o-macos",
+      clientId: "aurotrone-macos",
       clientMode: "ui",
       role: "operator",
       roles: ["operator"],
@@ -102,7 +102,7 @@ it("marks only Aurotrone ID operator browsers and forgets bindings of a removed 
     let enabled = true;
     const withConfig = (opts: ReturnType<typeof createOptions>) =>
       Object.assign(opts.context, {
-        getRuntimeConfig: () => ({ gateway: { oId: { enabled } } }),
+        getRuntimeConfig: () => ({ gateway: { aurotroneId: { enabled } } }),
       }) && opts;
     const list = withConfig(createOptions("device.pair.list", {}, createClient(scopes)));
     await invoke(list);
@@ -110,7 +110,7 @@ it("marks only Aurotrone ID operator browsers and forgets bindings of a removed 
       paired: Array<{ deviceId: string; managedBy?: string }>;
     };
     expect(payload.paired.map((d) => [d.deviceId, d.managedBy])).toEqual([
-      ["ocid-browser", "o-id"],
+      ["ocid-browser", "aurotrone-id"],
       ["tunnel-node", undefined],
       ["node-host", undefined],
       ["device-1", undefined],

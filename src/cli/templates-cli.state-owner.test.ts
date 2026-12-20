@@ -63,7 +63,7 @@ describe("Template Add CLI state ownership", () => {
       { packageName: "@acme/demo", latestVersion: "1.2.3" },
     ];
     plan = {
-      schemaVersion: "o.templatesGatewayPlan.v1",
+      schemaVersion: "aurotrone.templatesGatewayPlan.v1",
       operation: "add",
       planIntegrity: "reviewed-plan",
       target: { agentId: "demo" },

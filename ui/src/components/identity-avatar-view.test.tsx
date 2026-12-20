@@ -89,7 +89,7 @@ afterEach(() => {
   setAvatarGatewayOrigin(null);
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
-  document.documentElement.removeAttribute("data-o-control-ui-build-id");
+  document.documentElement.removeAttribute("data-aurotrone-control-ui-build-id");
 });
 
 it.each(["profile", "agent"] as const)(
@@ -221,18 +221,18 @@ it("updates reserved avatars on theme publication", async () => {
   );
   flush();
   await vi.waitFor(() =>
-    expect(view.container.querySelector("o-theme-brand-icon")).not.toBeNull(),
+    expect(view.container.querySelector("aurotrone-theme-brand-icon")).not.toBeNull(),
   );
   setCurrentThemeBranding(resolveThemeBranding(undefined));
   flush();
-  expect(view.container.querySelector("o-theme-brand-icon")).toBeNull();
+  expect(view.container.querySelector("aurotrone-theme-brand-icon")).toBeNull();
   expect(view.image()?.getAttribute("src")).toContain("favicon.svg");
 });
 
 it("uses UI mount/build for the remote Gateway's system mark", () => {
   setAvatarGatewayOrigin(gateway, ["avatar-token"]);
   vi.stubGlobal("__AUROTRONE_CONTROL_UI_BASE_PATH__", "/control");
-  document.documentElement.setAttribute("data-o-control-ui-build-id", "build-1");
+  document.documentElement.setAttribute("data-aurotrone-control-ui-build-id", "build-1");
   const view = mountAgent({ id: "aurotrone" });
   expect(view.image()?.getAttribute("src")).toBe("/control/favicon.svg?v=build-1");
 });

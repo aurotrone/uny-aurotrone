@@ -1,14 +1,14 @@
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import {
   ErrorCodes,
   errorShape,
   type GatewayRequestHandlerOptions,
-} from "o/plugin-sdk/gateway-runtime";
+} from "aurotrone/plugin-sdk/gateway-runtime";
 import {
   definePluginEntry,
-  type OPluginApi,
-  type OPluginDefinition,
-} from "o/plugin-sdk/plugin-entry";
+  type AurotronePluginApi,
+  type AurotronePluginDefinition,
+} from "aurotrone/plugin-sdk/plugin-entry";
 import { resolveFaceTimeConfig, validateFaceTimeConfig } from "./src/config.js";
 import { inspectFaceTimeDriver, uninstallFaceTimeDriver } from "./src/driver-setup.js";
 import { inspectFaceTimeNativePackage } from "./src/plugin-paths.js";
@@ -16,12 +16,12 @@ import { runFaceTimeSetup } from "./src/setup.js";
 import { inspectFaceTimeStaticStatus } from "./src/static-status.js";
 import { createFaceTimeCallTool, resolveFaceTimeToolApproval } from "./src/tool.js";
 
-const faceTimePlugin: OPluginDefinition = definePluginEntry({
+const faceTimePlugin: AurotronePluginDefinition = definePluginEntry({
   id: "facetime",
   name: "FaceTime",
   description: "Experimental private FaceTime realtime voice carrier for Aurotrone agents",
   configSchema: { parse: resolveFaceTimeConfig },
-  register(api: OPluginApi) {
+  register(api: AurotronePluginApi) {
     const config = resolveFaceTimeConfig(api.pluginConfig);
     const validation = validateFaceTimeConfig(config);
     const pluginRoot = api.rootDir ?? api.resolvePath(".");

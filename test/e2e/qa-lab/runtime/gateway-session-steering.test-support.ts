@@ -8,7 +8,7 @@ import { createQaGatewayChild } from "../../../../extensions/qa-lab/api.js";
 import { CHECKPOINT_INSTRUCTION_MARKER } from "../../../../src/agents/sessions/compaction/checkpoint.js";
 import { checkpointText } from "../../../../src/agents/sessions/compaction/checkpoint.test-support.js";
 import type { QueueConfig } from "../../../../src/config/types.messages.js";
-import type { OConfig } from "../../../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
 import type { GatewayClient } from "../../../../src/gateway/client.js";
 import {
   connectGatewayClient,
@@ -278,7 +278,7 @@ type ChatEventPayload = {
   message?: { content?: unknown };
 };
 
-function applySteeringConfig(config: OConfig, model: ScriptedModel): OConfig {
+function applySteeringConfig(config: AurotroneConfig, model: ScriptedModel): AurotroneConfig {
   const scripted = createOpenAiResponsesModelConfig({
     baseUrl: model.baseUrl,
     providerId: "mock-openai",
@@ -536,8 +536,8 @@ export async function withPeopleGateway(
     },
   ) => Promise<void>,
 ): Promise<void> {
-  const home = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), "o-steering-"));
-  const stateDir = path.join(home, ".o");
+  const home = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), "aurotrone-steering-"));
+  const stateDir = path.join(home, ".aurotrone");
   const workspaceDir = path.join(home, "workspace");
   const bundledPluginsDir = path.join(home, "empty-bundled-plugins");
   await Promise.all(
@@ -578,7 +578,7 @@ export async function withPeopleGateway(
         config.messages!.queue!.allowCollaborativeSteering = options.allowCollaborativeSteering;
         config.messages!.queue!.collaborativeSteeringFallback =
           options.collaborativeSteeringFallback;
-        const gatewayConfig: NonNullable<OConfig["gateway"]> = {
+        const gatewayConfig: NonNullable<AurotroneConfig["gateway"]> = {
           trustedProxies: ["127.0.0.1"],
           auth: {
             mode: "trusted-proxy",
@@ -596,7 +596,7 @@ export async function withPeopleGateway(
         config.gateway = gatewayConfig;
         gateway = await startGatewayWithClient({
           cfg: config,
-          configPath: path.join(stateDir, "o.json"),
+          configPath: path.join(stateDir, "aurotrone.json"),
           auth: gatewayConfig.auth,
           edgeAuthHeaders: personHeaders(ALICE),
           secure: true,

@@ -1,6 +1,6 @@
 // oxfmt-ignore
 import { useSubagentControlFixture } from "../src/agents/subagents/registry/subagent-control.test-support.js";
-import { setReplyPayloadMetadata } from "o/plugin-sdk/reply-payload-testing";
+import { setReplyPayloadMetadata } from "aurotrone/plugin-sdk/reply-payload-testing";
 import { assert, beforeEach, expect, it, vi } from "vitest";
 import { loadTelegramDispatchHttpFixture } from "../extensions/telegram/test-api.js";
 import { abortControlledSubagents } from "../src/agents/subagents/cancel-descendants.js";

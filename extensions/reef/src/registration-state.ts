@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
-import type { PluginRuntime } from "o/plugin-sdk/core";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
 import type {
   OpenKeyedStoreOptions,
   PluginStateKeyedStore,
-} from "o/plugin-sdk/plugin-state-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-runtime";
 
 export const REEF_REGISTRATION_NAMESPACE = "registration";
 export const REEF_REGISTRATION_IDENTITY_KEY = "identity";

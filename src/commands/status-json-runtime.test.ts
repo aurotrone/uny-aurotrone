@@ -5,7 +5,7 @@ import {
   getRuntimeConfigSourceSnapshot,
   readRuntimeConfig,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import type { PluginCompatibilityNotice } from "../plugins/status-compatibility.js";
 import type { RuntimeEnv } from "../runtime.js";
 import { runStatusJsonCommand } from "./status-json-command.ts";
@@ -151,12 +151,12 @@ describe("runStatusJsonCommand", () => {
   it("preserves the complete status JSON schema with optional sections", async () => {
     const scan = createScan();
     const update = {
-      root: "/tmp/o",
+      root: "/tmp/aurotrone",
       installKind: "git",
       packageManager: "npm",
       registry: { latestVersion: "1.2.3" },
       git: {
-        root: "/tmp/o",
+        root: "/tmp/aurotrone",
         sha: null,
         tag: null,
         branch: null,
@@ -295,12 +295,12 @@ describe("runStatusJsonCommand", () => {
   });
 
   it("publishes full runtime policy before resolving explicit online usage", async () => {
-    const sourceConfig: OConfig = {
+    const sourceConfig: AurotroneConfig = {
       plugins: {
         entries: { codex: { enabled: true, config: { appServer: { homeScope: "agent" } } } },
       },
     };
-    const runtimeConfig: OConfig = { ...sourceConfig, gateway: { port: 18789 } };
+    const runtimeConfig: AurotroneConfig = { ...sourceConfig, gateway: { port: 18789 } };
     mocks.readConfigFileSnapshot.mockResolvedValueOnce({ runtimeConfig, sourceConfig });
     mocks.resolveStatusUsageSummary.mockImplementationOnce(async () => {
       expect(readRuntimeConfig().plugins).toEqual(sourceConfig.plugins);

@@ -1,4 +1,4 @@
-package ai.o.app.accessibility
+package ai.aurotrone.app.accessibility
 
 import android.content.ComponentName
 import android.content.Context
@@ -10,7 +10,7 @@ internal class AccessibilityComponentController(
   private val appContext = context.applicationContext
   private val components =
     listOf(
-      ComponentName(appContext, OAccessibilityService::class.java),
+      ComponentName(appContext, AurotroneAccessibilityService::class.java),
       ComponentName(appContext, AccessibilityDevActivity::class.java),
     )
 

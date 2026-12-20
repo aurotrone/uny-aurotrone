@@ -1,4 +1,4 @@
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
 import { expect, it, vi } from "vitest";
 import { inspectNativeModelCatalog } from "./harness-catalog.js";
 
@@ -28,7 +28,7 @@ const configOptions = (model: string) => [
     : []),
 ];
 
-vi.mock("@aurotrone/acpx-cli/runtime", () => ({
+vi.mock("acpx/runtime", () => ({
   createAcpRuntime: () => ({
     ensureSession: async () => ({}),
     getStatus: async () => ({

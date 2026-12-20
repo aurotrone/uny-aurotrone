@@ -20,7 +20,7 @@ function retire(path: string) {
 describePosix("materialized PR anchor retirement", () => {
   it("retires the Git snapshot when supervisor startup fails before any operation child", () => {
     const root = tempDirs.make("pr-startup-retirement-");
-    const anchor = join(root, "o-pr-anchor-v3.startup");
+    const anchor = join(root, "aurotrone-pr-anchor-v3.startup");
     mkdirSync(anchor, { mode: 0o700 });
     copyPrRoutingWrapperSources(anchor);
     expect(existsSync(join(anchor, "src"))).toBe(false);
@@ -44,13 +44,13 @@ describePosix("materialized PR anchor retirement", () => {
     expect(existsSync(childStarted)).toBe(false);
     expect(existsSync(anchor)).toBe(false);
     expect(
-      readdirSync(root).filter((name) => name.startsWith("o-pr-lock-release-")),
+      readdirSync(root).filter((name) => name.startsWith("aurotrone-pr-lock-release-")),
     ).toEqual([]);
   });
 
   it("retires a newly created anchor before helper extraction or child startup", () => {
     const root = tempDirs.make("pr-anchor-retirement-");
-    const anchor = join(root, `o-pr-anchor-v3.${process.pid}.created`);
+    const anchor = join(root, `aurotrone-pr-anchor-v3.${process.pid}.created`);
     mkdirSync(anchor, { mode: 0o700 });
     const result = retire(anchor);
     expect(result.status, result.stderr).toBe(0);
@@ -58,9 +58,9 @@ describePosix("materialized PR anchor retirement", () => {
   });
 
   it.each([
-    "o-pr-anchor.legacy",
-    "o-pr-anchor.2147483647.dead",
-    "o-pr-anchor-v3.2147483647.foreign",
+    "aurotrone-pr-anchor.legacy",
+    "aurotrone-pr-anchor.2147483647.dead",
+    "aurotrone-pr-anchor-v3.2147483647.foreign",
   ])("does not adopt or sweep %s", (name) => {
     const root = tempDirs.make("pr-anchor-legacy-");
     const path = join(root, name);

@@ -68,7 +68,7 @@ local proof.
 
 ```json package.json
 {
-  "name": "@myorg/o-my-plugin",
+  "name": "@myorg/aurotrone-my-plugin",
   "version": "1.0.0",
   "type": "module",
   "dependencies": {
@@ -84,14 +84,14 @@ local proof.
       "minGatewayVersion": "2026.3.24-beta.2"
     },
     "build": {
-      "oVersion": "2026.3.24-beta.2",
+      "aurotroneVersion": "2026.3.24-beta.2",
       "pluginSdkVersion": "2026.3.24-beta.2"
     }
   }
 }
 ```
 
-```json o.plugin.json
+```json aurotrone.plugin.json
 {
   "id": "my-plugin",
   "name": "My Plugin",
@@ -140,7 +140,7 @@ local proof.
   <Step title="Register the tool">
     ```typescript index.ts
     import { Type } from "typebox";
-    import { definePluginEntry } from "o/plugin-sdk/plugin-entry";
+    import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
 
     export default definePluginEntry({
       id: "my-plugin",
@@ -168,7 +168,7 @@ local proof.
     ```
 
     Use `definePluginEntry` for non-channel plugins. Channel plugins use
-    `defineChannelPluginEntry` from `o/plugin-sdk/core` instead.
+    `defineChannelPluginEntry` from `aurotrone/plugin-sdk/core` instead.
 
   </Step>
 
@@ -196,7 +196,7 @@ local proof.
   <Step title="Test the package install">
     Before publishing a package-ready plugin, test the same install shape users
     will get. First add a build step, point runtime entries such as
-    `o.extensions` at built JavaScript like `./dist/index.js`, and make
+    `aurotrone.extensions` at built JavaScript like `./dist/index.js`, and make
     sure `npm pack` includes that `dist/` output. TypeScript source entries are
     only for source checkouts and local development paths.
 
@@ -436,8 +436,8 @@ loading that plugin runtime until the tool is explicitly allowlisted.
 Import from focused SDK subpaths:
 
 ```typescript
-import { definePluginEntry } from "o/plugin-sdk/plugin-entry";
-import { createPluginRuntimeStore } from "o/plugin-sdk/runtime-store";
+import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
+import { createPluginRuntimeStore } from "aurotrone/plugin-sdk/runtime-store";
 ```
 
 Within your plugin package, use local barrel files such as `api.ts` and
@@ -449,7 +449,7 @@ Custom Gateway RPC methods are an advanced entry point. Keep them on a
 plugin-specific prefix; core admin namespaces such as `config.*`,
 `exec.approvals.*`, `operator.admin.*`, `wizard.*`, and `update.*` stay reserved
 and resolve to `operator.admin`. The
-`o/plugin-sdk/gateway-method-runtime` bridge is reserved for authenticated plugin HTTP routes and registered RPC
+`aurotrone/plugin-sdk/gateway-method-runtime` bridge is reserved for authenticated plugin HTTP routes and registered RPC
 handlers that declare `contracts.gatewayMethodDispatch: ["authenticated-request"]`.
 Nested RPC dispatch retains the original authenticated client, live authority
 check, and request-owned cancellation signal. It still checks the target method's
@@ -467,7 +467,7 @@ Oxlint is not type-aware, so it cannot enforce these annotations.
 ## Pre-submission checklist
 
 <Check>**package.json** has correct `aurotrone` metadata</Check>
-<Check>**o.plugin.json** manifest is present and valid</Check>
+<Check>**aurotrone.plugin.json** manifest is present and valid</Check>
 <Check>Manifest declares `reload.turnHandover` if the plugin keeps no per-turn in-memory state ([Reload-safe plugins](/plugins/sdk-runtime#reload-safe-plugins))</Check>
 <Check>Entry point uses `defineChannelPluginEntry` or `definePluginEntry`</Check>
 <Check>All imports use focused `plugin-sdk/<subpath>` paths</Check>
@@ -477,9 +477,9 @@ Oxlint is not type-aware, so it cannot enforce these annotations.
 
 ## Test against beta releases
 
-1. Watch [o/o](https://github.com/aurotrone/aurotrone/releases) releases (`Watch` > `Releases`). Beta tags look like `v2026.3.N-beta.1`. You can also follow [@o](https://x.com/o) on X for release announcements.
+1. Watch [aurotrone/aurotrone](https://github.com/aurotrone/aurotrone/releases) releases (`Watch` > `Releases`). Beta tags look like `v2026.3.N-beta.1`. You can also follow [@aurotrone](https://x.com/aurotrone) on X for release announcements.
 2. Test your plugin against the beta tag as soon as it appears. The window before stable is typically only a few hours.
-3. Post in your plugin's thread in the `plugin-forum` Discord channel ([Aurotrone Discord](https://o.ai/discord?from=docs-plugins-building-plugins)) after testing, with either `all good` or what broke. Create a thread if you do not have one yet.
+3. Post in your plugin's thread in the `plugin-forum` Discord channel ([Aurotrone Discord](https://aurotrone.ai/discord?from=docs-plugins-building-plugins)) after testing, with either `all good` or what broke. Create a thread if you do not have one yet.
 4. If something breaks, open or update an issue titled `Beta blocker: <plugin-name> - <summary>` and apply the `beta-blocker` label. Link the issue in your thread.
 5. Open a PR to `main` titled `fix(<plugin-id>): beta blocker - <summary>` and link the issue in both the PR and your Discord thread. Contributors cannot label PRs, so the title is the PR-side signal for maintainers and automation. Blockers with a PR get merged; blockers without one might ship anyway.
 6. Silence means green. Missing the window usually means your fix lands in the next cycle.

@@ -2,12 +2,12 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   createPluginStateKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { expect, it, onTestFinished, vi } from "vitest";
 import {
   legacyConfigRules,
@@ -30,7 +30,7 @@ it("repairs retired config keys before strict validation and reports doctor --fi
     ),
   );
   const legacy = { cwd: "/tmp/acpx", strictWindowsCmdWrapper: false, queueOwnerTtlSeconds: 30 };
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     plugins: { entries: { acpx: { enabled: true, config: { ...legacy } } } },
   };
   const result = normalizeCompatibilityConfig({ cfg: config });
@@ -50,9 +50,9 @@ it("repairs retired config keys before strict validation and reports doctor --fi
 
 it.each(["missing", "empty"])("ignores %s legacy directories", async (directoryState) => {
   resetPluginStateStoreForTests();
-  const stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-acpx-doctor-"));
+  const stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-acpx-doctor-"));
   onTestFinished(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     resetPluginStateStoreForTests();
     await fs.rm(stateDir, { recursive: true, force: true });
   });

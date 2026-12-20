@@ -1,4 +1,4 @@
-import { embeddedAgentLog } from "o/plugin-sdk/agent-harness-runtime";
+import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import { SemVer } from "semver";
 import { afterEach, expect, it, vi } from "vitest";
 import {
@@ -291,7 +291,7 @@ it("accepts a newer app-server version for normal startup validation", async () 
   const { harness, initializing, outbound } = startInitialize();
   harness.send({
     id: outbound.id,
-    result: { userAgent: `o/${version} (macOS; test)` },
+    result: { userAgent: `aurotrone/${version} (macOS; test)` },
   });
 
   await expect(initializing).resolves.toBeUndefined();
@@ -313,7 +313,7 @@ it.each(["0.149.0-alpha.2", undefined])(
     const { harness, initializing, outbound } = startInitialize();
     harness.send({
       id: outbound.id,
-      result: version ? { userAgent: `o/${version} (macOS; test)` } : {},
+      result: version ? { userAgent: `aurotrone/${version} (macOS; test)` } : {},
     });
 
     await expect(initializing).rejects.toThrow(

@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 import { ErrorCodes } from "../../../packages/gateway-protocol/src/schema/error-codes.js";
-import type { OPluginApi } from "../../plugins/plugin-api.types.js";
+import type { AurotronePluginApi } from "../../plugins/plugin-api.types.js";
 import type { TranscriptSourceProvider } from "../../transcripts/provider-types.js";
 import { createTestPluginApi } from "../plugin-test-api.js";
 import { createMeetingBrowserFixture, createMeetingLogger } from "./meeting-browser.js";
@@ -15,7 +15,7 @@ type GatewayHandler = (options: {
 
 type MeetingPluginFixtureOptions = {
   testState: Pick<ReturnType<typeof useMeetingTestState>, "onCleanup">;
-  plugin: { register(api: OPluginApi): void };
+  plugin: { register(api: AurotronePluginApi): void };
   id: string;
   name: string;
   url: string;
@@ -25,13 +25,13 @@ type MeetingPluginFixtureOptions = {
   toolName: string;
   nodeCommand: string;
   descriptor: NonNullable<
-    NonNullable<Parameters<OPluginApi["registerCli"]>[1]>["descriptors"]
+    NonNullable<Parameters<AurotronePluginApi["registerCli"]>[1]>["descriptors"]
   >[number];
   transcriptSource: { id: string; aliases: string[] };
 };
 
 export function createMeetingPluginFixture(options: MeetingPluginFixtureOptions) {
-  const createApi = (overrides: Partial<OPluginApi> = {}) =>
+  const createApi = (overrides: Partial<AurotronePluginApi> = {}) =>
     createTestPluginApi({
       id: options.id,
       name: options.name,
@@ -42,7 +42,7 @@ export function createMeetingPluginFixture(options: MeetingPluginFixtureOptions)
       pluginConfig: {},
       runtime: {
         gateway: createPluginGatewayRuntimeMock(),
-      } as unknown as OPluginApi["runtime"],
+      } as unknown as AurotronePluginApi["runtime"],
       logger: createMeetingLogger(),
       ...overrides,
     });
@@ -55,7 +55,7 @@ export function createMeetingPluginFixture(options: MeetingPluginFixtureOptions)
       createApi({
         logger,
         pluginConfig: { defaultMode: "transcribe", chrome: { waitForInCallMs: 1 } },
-        runtime: { gateway: browser.runtime.gateway } as OPluginApi["runtime"],
+        runtime: { gateway: browser.runtime.gateway } as AurotronePluginApi["runtime"],
         registerGatewayMethod: (method, handler) => methods.set(method, handler as GatewayHandler),
       }),
     );
@@ -123,7 +123,7 @@ export function defineMeetingPluginSurfaceTests(
   it("registers the bounded gateway, tool, CLI, and node surfaces", () => {
     const methods = new Map<string, unknown>();
     const tools: Array<Record<string, unknown>> = [];
-    const cli: Array<Parameters<OPluginApi["registerCli"]>[1]> = [];
+    const cli: Array<Parameters<AurotronePluginApi["registerCli"]>[1]> = [];
     const nodeCommands: unknown[] = [];
     const policies: unknown[] = [];
     const transcriptProviders: TranscriptSourceProvider[] = [];

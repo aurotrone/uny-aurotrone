@@ -1,10 +1,10 @@
-import { mapPluginConfigIssues } from "o/plugin-sdk/extension-shared";
+import { mapPluginConfigIssues } from "aurotrone/plugin-sdk/extension-shared";
 import {
   buildPluginConfigSchema,
-  type OPluginConfigSchema,
-} from "o/plugin-sdk/plugin-entry";
-import { asFiniteNumber, asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { clampInt, clampNumber } from "o/plugin-sdk/text-utility-runtime";
+  type AurotronePluginConfigSchema,
+} from "aurotrone/plugin-sdk/plugin-entry";
+import { asFiniteNumber, asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { clampInt, clampNumber } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { z } from "zod";
 import {
   DIFF_IMAGE_QUALITY_PRESETS,
@@ -167,7 +167,7 @@ const diffsPluginConfigSchemaBase = buildPluginConfigSchema(DiffsPluginJsonSchem
   },
 });
 
-export const diffsPluginConfigSchema: OPluginConfigSchema = {
+export const diffsPluginConfigSchema: AurotronePluginConfigSchema = {
   ...diffsPluginConfigSchemaBase,
   jsonSchema: {
     ...diffsPluginConfigSchemaBase.jsonSchema,

@@ -27,14 +27,14 @@ it("reproduces every checked-in profile and defaults module byte for byte", asyn
     { cwd: root },
   );
   expect(
-    [...outputs.keys()].filter((file) => !file.endsWith("/o.plugin.json")).toSorted(),
+    [...outputs.keys()].filter((file) => !file.endsWith("/aurotrone.plugin.json")).toSorted(),
   ).toEqual(files.map((file) => file.split(path.sep).join("/")).toSorted());
-  expect(outputs.has("extensions/deepseek/o.plugin.json")).toBe(true);
+  expect(outputs.has("extensions/deepseek/aurotrone.plugin.json")).toBe(true);
   for (const [file, content] of outputs) {
     expect(content, file).toBe(readFileSync(path.join(root, file), "utf8"));
   }
   const manifests = [...outputs.keys()]
-    .filter((file) => file.endsWith("/o.plugin.json"))
+    .filter((file) => file.endsWith("/aurotrone.plugin.json"))
     .map((file) => {
       const loaded = loadPluginManifest(path.dirname(path.join(root, file)));
       assert(loaded.ok, file);
@@ -175,7 +175,7 @@ it("keeps binding order and updates only the selected models in each packaged ma
   expect(outputs.get("src/plugins/provider-manifest-defaults.generated.ts")).toContain(
     `export const PROVIDER_MANIFEST_MODEL_DEFAULTS = [
   {
-    profileId: "o/anthropic-sonnet-5-5",
+    profileId: "aurotrone/anthropic-sonnet-5-5",
     pluginId: "anthropic",
     providerCatalogEntry: "./provider-discovery.ts",
     packagedProviderCatalogEntry: "./dist/provider-discovery.js",
@@ -184,7 +184,7 @@ it("keeps binding order and updates only the selected models in each packaged ma
     defaultThinkingLevel: "high",
   },
   {
-    profileId: "o/deepseek-v4-flash",
+    profileId: "aurotrone/deepseek-v4-flash",
     pluginId: "deepseek",
     providerCatalogEntry: "./provider-discovery.ts",
     packagedProviderCatalogEntry: "./dist/provider-discovery.js",
@@ -193,7 +193,7 @@ it("keeps binding order and updates only the selected models in each packaged ma
     defaultThinkingLevel: "high",
   },
   {
-    profileId: "o/anthropic-opus-5-5",
+    profileId: "aurotrone/anthropic-opus-5-5",
     pluginId: "anthropic",
     providerCatalogEntry: "./provider-discovery.ts",
     packagedProviderCatalogEntry: "./dist/provider-discovery.js",
@@ -203,7 +203,7 @@ it("keeps binding order and updates only the selected models in each packaged ma
   },
 ] as const;`,
   );
-  const file = "extensions/anthropic/o.plugin.json";
+  const file = "extensions/anthropic/aurotrone.plugin.json";
   const expected = JSON.parse(readFileSync(path.join(root, file), "utf8"));
   const rows: ModelCatalogModel[] = expected.modelCatalog.providers.anthropic.models;
   for (const [id, level] of [
@@ -214,13 +214,13 @@ it("keeps binding order and updates only the selected models in each packaged ma
     row.compat = { ...row.compat, defaultThinkingLevel: level };
   }
   expect(JSON.parse(outputs.get(file)!)).toStrictEqual(expected);
-  const deepseek = "extensions/deepseek/o.plugin.json";
+  const deepseek = "extensions/deepseek/aurotrone.plugin.json";
   expect(outputs.get(deepseek)).toBe(readFileSync(path.join(root, deepseek), "utf8"));
 });
 
 it("rejects distinct profiles targeting the same plugin output and model", async () => {
   await expect(generateInterleavedDefaults("claude-sonnet-5-5")).rejects.toThrow(
-    "Duplicate manifest default for claude-sonnet-5-5 in extensions/anthropic/o.plugin.json",
+    "Duplicate manifest default for claude-sonnet-5-5 in extensions/anthropic/aurotrone.plugin.json",
   );
 });
 

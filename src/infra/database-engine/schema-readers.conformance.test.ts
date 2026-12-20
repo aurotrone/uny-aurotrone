@@ -3,13 +3,13 @@ import { listAuditEvents } from "../../audit/audit-event-store.js";
 import { writeRepairJournal } from "../../commands/doctor-session-incognito-key-repair-state.js";
 import { repairReservedIncognitoSessionKeys } from "../../commands/doctor-session-incognito-key-repair.js";
 import { sessionSqlFixture } from "../../commands/doctor-session-sqlite.sql.test-support.js";
-import { withOStateDatabaseReadSnapshot } from "../../state/o-state-db-readonly.js";
+import { withAurotroneStateDatabaseReadSnapshot } from "../../state/aurotrone-state-db-readonly.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
-import { executeOStateWorker } from "../../state/o-state-worker-store.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { executeAurotroneStateWorker } from "../../state/aurotrone-state-worker-store.js";
 import { readTemplatePackageRefsForAdd } from "../../templates/add-state-write.js";
 import { readAllTemplateCronRefsInDatabase } from "../../templates/cron-records.js";
 import { readTemplateInventory } from "../../templates/inventory-read.js";
@@ -22,9 +22,9 @@ describe.skipIf(!mixedAgentConnection).each(["sqlite", "postgres"] as const)(
     useMixedAgentPair(engine, "sqlite");
 
     it("persists first-use message pseudonyms through the audit worker", async () => {
-      const context = captureOStateWorkerContext({});
+      const context = captureAurotroneStateWorkerContext({});
       await expect(
-        executeOStateWorker(context, {
+        executeAurotroneStateWorker(context, {
           type: "audit.writer.process",
           input: [
             {
@@ -69,15 +69,15 @@ describe.skipIf(!mixedAgentConnection).each(["sqlite", "postgres"] as const)(
         session: "main",
       };
       withEngineStoreAdmission(() =>
-        runOStateWriteTransaction(({ db }) => {
+        runAurotroneStateWriteTransaction(({ db }) => {
           sessionSqlFixture(db)`INSERT INTO template_cron_refs
             (agent_id, manifest_id, declaration_key, schema_version, scheduler_job_id, status, job_json, error, created_at_ms, updated_at_ms)
-            VALUES ('main', 'synthetic-auro', 'synthetic-declaration', 'o.templateCronRef.v1', 'synthetic-scheduler', 'complete', ${JSON.stringify(job)}, NULL, 10, 20)`.run();
+            VALUES ('main', 'synthetic-auro', 'synthetic-declaration', 'aurotrone.templateCronRef.v1', 'synthetic-scheduler', 'complete', ${JSON.stringify(job)}, NULL, 10, 20)`.run();
         }),
       );
       expect(
         withEngineStoreAdmission(() =>
-          readAllTemplateCronRefsInDatabase(openOStateDatabase().db),
+          readAllTemplateCronRefsInDatabase(openAurotroneStateDatabase().db),
         ),
       ).toMatchObject([
         {
@@ -105,7 +105,7 @@ describe.skipIf(!mixedAgentConnection).each(["sqlite", "postgres"] as const)(
       } as const;
       const seed = (agentIds: string[]) =>
         withEngineStoreAdmission(() =>
-          runOStateWriteTransaction(({ db }) => {
+          runAurotroneStateWriteTransaction(({ db }) => {
             for (const agentId of agentIds) {
               const status = agentId === "alpha" ? "pending" : "complete";
               sessionSqlFixture(db)`INSERT INTO template_package_refs
@@ -113,7 +113,7 @@ describe.skipIf(!mixedAgentConnection).each(["sqlite", "postgres"] as const)(
              package_integrity, schema_version, template_name, package_status,
              relationship, origin, independent_owner, installed_at_ms, updated_at_ms)
             VALUES (${agentId}, 'plugin', 'aurohub', ${filters.ref}, '2.0.1', ${filters.integrity},
-              'o.templatePackageRef.v1', 'package-fixture', ${status},
+              'aurotrone.templatePackageRef.v1', 'package-fixture', ${status},
               'referenced', 'template-introduced', 0, 100, 100)`.run();
             }
           }),
@@ -149,7 +149,7 @@ describe.skipIf(!mixedAgentConnection).each(["sqlite", "postgres"] as const)(
           integrity: filters.integrity,
         }),
       ).toHaveLength(2);
-      await withOStateDatabaseReadSnapshot(async () => {
+      await withAurotroneStateDatabaseReadSnapshot(async () => {
         expect((await readTemplateInventory()).packages).toHaveLength(2);
         seed(["beta"]);
         expect((await read({ ref: filters.ref })).map((row) => row.agentId)).toEqual([
@@ -165,7 +165,7 @@ describe.skipIf(!mixedAgentConnection).each(["sqlite", "postgres"] as const)(
       const oldKey = "agent:main:dashboard:incognito-synthetic";
       const newKey = "agent:main:dashboard:legacy-incognito-synthetic";
       withEngineStoreAdmission(() =>
-        runOStateWriteTransaction((database) => {
+        runAurotroneStateWriteTransaction((database) => {
           writeRepairJournal(database.db, [{ from: oldKey, to: newKey }]);
           sessionSqlFixture(database.db)`INSERT INTO operator_approvals
             (cursor_id, approval_id, resolution_ref, kind, status, presentation_json, reviewer_device_ids_json,
@@ -184,7 +184,7 @@ describe.skipIf(!mixedAgentConnection).each(["sqlite", "postgres"] as const)(
         }),
       ).resolves.toEqual({ found: 1, repaired: 1 });
       const row = withEngineStoreAdmission(() =>
-        runOStateWriteTransaction(({ db }) =>
+        runAurotroneStateWriteTransaction(({ db }) =>
           sessionSqlFixture(db)`SELECT source_session_key, audience_session_keys_json
             FROM operator_approvals WHERE approval_id = 'synthetic-approval'`.get(),
         ),

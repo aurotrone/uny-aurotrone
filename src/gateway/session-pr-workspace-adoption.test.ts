@@ -36,7 +36,7 @@ import { projectPublicSessionEntry } from "../config/sessions/session-entry-proj
 import { rewritePreparedTranscriptMessageAtAnchor } from "../config/sessions/session-message-rewrite.js";
 import { readSessionTranscriptAnchorsAsync } from "../config/sessions/session-transcript-anchor-read.js";
 import { waitForSessionTranscriptProjection } from "../config/sessions/session-transcript-reconcile.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as admission from "../infra/sqlite-worker-operation-admission.js";
 import { registerProjectRegistry } from "../projects/project-registry.js";
 import {
@@ -49,7 +49,7 @@ import {
   setCanonicalUserProfileRole,
 } from "../state/user-profile-writes.js";
 import { withEnvAsync } from "../test-utils/env.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import * as integration from "./github-pr-workspace-integration.js";
 import { performSessionGitHubPreparation } from "./github-pr-workspace-preparation.js";
 import { gitHubPublicApi } from "./github-public-api.js";
@@ -92,7 +92,7 @@ async function requestSessionFile(
 }
 
 it("adopts one empty owner and keeps original message files separate from same-name current files", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const cfg = { agents: { entries: { main: { workspace: state.workspaceDir } } } };
     setRuntimeConfigSnapshot(cfg);
     const target = {
@@ -427,7 +427,7 @@ it("adopts one empty owner and keeps original message files separate from same-n
 });
 
 it("keeps earlier message files original after a maintenance rewrite re-appends them", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const cfg = { agents: { entries: { main: { workspace: state.workspaceDir } } } };
     setRuntimeConfigSnapshot(cfg);
     const target = {
@@ -587,7 +587,7 @@ function stubPullRequestPreparation(sessionKey: string) {
   return { integrate };
 }
 
-function createPreparationContext(cfg: OConfig) {
+function createPreparationContext(cfg: AurotroneConfig) {
   return Object.assign(createDirectChatContext({ getRuntimeConfig: () => cfg }), {
     workerSessionPlacementService: {
       withWorkspaceExclusion: async () => {
@@ -653,7 +653,7 @@ async function removeOwnedWorktree(sessionKey: string) {
 }
 
 it("prepares an own PR in an ordinary sandboxed chat through the registered handler", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const cfg = { agents: { entries: { main: { workspace: state.workspaceDir } } } };
     setRuntimeConfigSnapshot(cfg);
     const target = {
@@ -736,11 +736,11 @@ it("prepares an own PR in an ordinary sandboxed chat through the registered hand
 });
 
 it("admits registered PR-base source for its authorized guest and finishes after a role change", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { scenario: "minimal", prepareProfileCatalog: true },
     async (state) => {
       const scopes = [SESSION_READ_SCOPE, SESSION_WRITE_SCOPE];
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: { entries: { main: { workspace: state.workspaceDir } } },
         gateway: {
           roles: {

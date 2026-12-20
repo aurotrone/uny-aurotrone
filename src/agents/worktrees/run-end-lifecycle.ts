@@ -9,9 +9,9 @@ import {
 import { captureGatewayRootWorkReleaseObserver } from "../../process/gateway-work-admission.js";
 import { runWithAsyncStore } from "../../shared/async-store.js";
 import { GatewayRetainedWorkScope, trackAsyncWork } from "../../shared/async-work-scope.js";
-import { registerOStatePathAsyncResource } from "../../state/o-state-db-cache.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../../state/o-state-worker-context.types.js";
+import { registerAurotroneStatePathAsyncResource } from "../../state/aurotrone-state-db-cache.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
 import type { ForegroundSweep } from "./capacity-contract.js";
 import { createPreparedWorktreePathIndex } from "./gc-dependencies.js";
 import {
@@ -21,7 +21,7 @@ import {
 } from "./template-registry.js";
 
 type RunEndOperation = {
-  context: OStateWorkerContext;
+  context: AurotroneStateWorkerContext;
   active: boolean;
   uncertain?: Error;
 };
@@ -51,7 +51,7 @@ type RegistryRevision = { version: number; pending: Set<object>; lastMutation?: 
 type MutationAuthority = { validating: boolean };
 const mutationAuthority = new AsyncLocalStorage<MutationAuthority>();
 
-function createLifetime({ admission }: OStateWorkerContext) {
+function createLifetime({ admission }: AurotroneStateWorkerContext) {
   const foregroundSweep: ForegroundSweep = { users: 0, repositories: new Map() };
   const recentTemplates = new Map<string, RecentWorktreeTemplate>();
   // A failed fetch drops every recipe for the repository, but its cooldown still applies.
@@ -253,7 +253,7 @@ function createLifetime({ admission }: OStateWorkerContext) {
       return work.scope.track(run);
     },
   };
-  const unregister = registerOStatePathAsyncResource(admission, async () => {
+  const unregister = registerAurotroneStatePathAsyncResource(admission, async () => {
     await work.beginDrainAll();
     retired = true;
     lifetimes.delete(admission.coordinationKey);
@@ -263,14 +263,14 @@ function createLifetime({ admission }: OStateWorkerContext) {
 }
 
 export function captureWorktreeRegistryAuthority(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   changes: readonly WorktreeRegistryChange[],
 ): () => void {
   return lifetime(context).captureRegistry(changes);
 }
 
 export function prepareWorktreeSourcePaths(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   records: Parameters<ReturnType<typeof createPreparedWorktreePathIndex>>[0],
 ) {
   context.admission.assertCurrent();
@@ -278,7 +278,7 @@ export function prepareWorktreeSourcePaths(
 }
 
 export function captureWorktreeRegistryMutation(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   changes: readonly WorktreeRegistryChange[],
   options: { settlement?: boolean } = {},
 ) {
@@ -286,14 +286,14 @@ export function captureWorktreeRegistryMutation(
 }
 
 export function setWorktreeRunEndCleanupFailure(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   key: object,
   failure?: { error: unknown },
 ): void {
   lifetimes.get(context.admission.coordinationKey)?.setCleanupFailure(key, failure);
 }
 
-function lifetime(context: OStateWorkerContext) {
+function lifetime(context: AurotroneStateWorkerContext) {
   let owner = lifetimes.get(context.admission.coordinationKey);
   if (!owner) {
     owner = createLifetime(context);
@@ -302,8 +302,8 @@ function lifetime(context: OStateWorkerContext) {
   return owner;
 }
 
-export function captureWorktreeRunEndContext(env: NodeJS.ProcessEnv): OStateWorkerContext {
-  const captured = captureOStateWorkerContext({ env });
+export function captureWorktreeRunEndContext(env: NodeJS.ProcessEnv): AurotroneStateWorkerContext {
+  const captured = captureAurotroneStateWorkerContext({ env });
   const operation = current.getStore();
   if (!operation) {
     return captured;
@@ -391,6 +391,6 @@ export function retainWorktreeRunEndFailure(error: unknown): void {
 }
 
 export function prepareWorktreeRunEndClose() {
-  const owner = lifetime(captureOStateWorkerContext());
+  const owner = lifetime(captureAurotroneStateWorkerContext());
   return owner.retainGateway();
 }

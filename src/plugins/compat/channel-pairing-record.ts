@@ -10,7 +10,7 @@ export const CHANNEL_PAIRING_COMPAT_RECORD = {
   replacement:
     "Await readChannelAllowFromStore from channel-pairing. The released synchronous reader retains its signature and native behavior through 2026-12-31; removal ships in the first January 2027 stable release without an SDK major.",
   docsPath: "/plugins/sdk-migration/compatibility-policy#channel-pairing-allowlists",
-  surfaces: ["o/plugin-sdk/channel-pairing.readChannelAllowFromStoreSync"],
+  surfaces: ["aurotrone/plugin-sdk/channel-pairing.readChannelAllowFromStoreSync"],
   diagnostics: [
     "TypeScript @deprecated annotation and migration documentation; bounded capability-family warnings on legacy preparation",
   ],

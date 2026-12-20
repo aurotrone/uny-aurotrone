@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { readFile, readlink, symlink, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { listDirectoryTreeStrictSync } from "o/plugin-sdk/file-access-runtime";
+import { listDirectoryTreeStrictSync } from "aurotrone/plugin-sdk/file-access-runtime";
 import { Check } from "typebox/value";
 import { expect, it } from "vitest";
 import { contract } from "./contract.js";

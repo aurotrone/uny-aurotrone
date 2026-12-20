@@ -3,7 +3,7 @@ import {
   resolveConfiguredGitHubHost,
 } from "../agents/github-host.js";
 import { getRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   createLazyFacadeObjectValue,
   loadBundledPluginPublicSurfaceModuleSyncCore,
@@ -185,7 +185,7 @@ type GitHubPublicApi = {
 
 export function githubApiToken(
   env: NodeJS.ProcessEnv = process.env,
-  config: OConfig | null = getRuntimeConfigSnapshot(),
+  config: AurotroneConfig | null = getRuntimeConfigSnapshot(),
   host?: string,
 ): string | undefined {
   const selectedHost = host ?? resolveConfiguredGitHubHost(config);
@@ -224,7 +224,7 @@ export function githubApiToken(
 
 export function hasConfiguredGitHubApiCredential(
   env: NodeJS.ProcessEnv,
-  config: OConfig,
+  config: AurotroneConfig,
 ): boolean {
   return (
     (config.gateway?.controlUi?.github?.token !== undefined &&

@@ -1,6 +1,6 @@
-import type { HealthFinding } from "o/plugin-sdk/health";
-import { normalizeAgentId } from "o/plugin-sdk/routing";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import type { HealthFinding } from "aurotrone/plugin-sdk/health";
+import { normalizeAgentId } from "aurotrone/plugin-sdk/routing";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   EXEC_APPROVALS_POLICY_DOCUMENT_NAME,
   EXEC_APPROVALS_POLICY_URI,

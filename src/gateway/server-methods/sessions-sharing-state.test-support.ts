@@ -1,5 +1,5 @@
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 
 export function seedSharingSession(
   sessionKey: string,
@@ -28,8 +28,8 @@ export function seedSharedProfileSession(
 }
 
 export function createSharingState(initialize: () => unknown) {
-  return (run: Parameters<typeof withOTestState>[1]) =>
-    withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async (state) => {
+  return (run: Parameters<typeof withAurotroneTestState>[1]) =>
+    withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async (state) => {
       await initialize();
       await run(state);
     });

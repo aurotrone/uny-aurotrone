@@ -13,7 +13,7 @@ const directories = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => vi.unstubAllEnvs());
 
 function fixture(options: { inconclusive?: boolean; missing?: boolean } = {}) {
-  const root = directories.make("o-doctor-gmail-gog-");
+  const root = directories.make("aurotrone-doctor-gmail-gog-");
   const bin = path.join(root, "bin");
   const rack = path.join(root, "Cellar", "gogcli");
   const executable = path.join(rack, "0.47.1", "bin", "gog");

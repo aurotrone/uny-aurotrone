@@ -70,7 +70,7 @@ const scrapes = (count: number, changing: boolean) => {
   for (let index = 0; index < count; index++) {
     if (changing) {
       store.gauge(
-        "o_gateway_ws_operator_connections",
+        "aurotrone_gateway_ws_operator_connections",
         "Synthetic live connections",
         {},
         index % 2 ? 99 : 100,

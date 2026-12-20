@@ -7,7 +7,7 @@ prepare_ai_candidate() {
   local ai_tarballs
   local root_manifest
 
-  root_manifest="$pack_dir/o-package.json"
+  root_manifest="$pack_dir/aurotrone-package.json"
   tar -xOf "$package_tgz" package/package.json >"$root_manifest"
   if ! tar -tzf "$package_tgz" package/node_modules/@aurotrone/ai/package.json >/dev/null 2>&1; then
     if node -e '
@@ -39,7 +39,7 @@ process.exit(manifest.dependencies?.["@aurotrone/ai"] ? 0 : 1);
     "$ai_manifest" \
     >/dev/null
   npm pack --ignore-scripts --silent --pack-destination "$pack_dir" "$ai_package_dir" >/dev/null
-  ai_tarballs=("$pack_dir"/o-ai-*.tgz)
+  ai_tarballs=("$pack_dir"/aurotrone-ai-*.tgz)
   if [ "${#ai_tarballs[@]}" -ne 1 ] || [ ! -f "${ai_tarballs[0]}" ]; then
     echo "expected one packed @aurotrone/ai candidate in $pack_dir" >&2
     exit 1

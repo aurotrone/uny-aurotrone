@@ -35,7 +35,7 @@ export function parseArgs(argv, env = process.env) {
     duplicates: [],
     labels: DEFAULT_LABELS,
     landedPr: undefined,
-    repo: env.GITHUB_REPOSITORY || "o/o",
+    repo: env.GITHUB_REPOSITORY || "aurotrone/aurotrone",
   };
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];

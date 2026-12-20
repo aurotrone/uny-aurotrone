@@ -1,11 +1,11 @@
 import {
   createOutboundPayloadPlan,
   sendDurableMessageBatch,
-} from "o/plugin-sdk/channel-outbound";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
-import type { ReplyPayload } from "o/plugin-sdk/reply-payload";
-import { clearRuntimeConfigSnapshot } from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-payload";
+import { clearRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { xPlugin } from "./channel.js";
 import { XConfigSchema } from "./config-schema.js";
@@ -18,8 +18,8 @@ vi.mock("./client.js", async (importOriginal) => ({
   getXApi: vi.fn(),
   getXTokenState: () => "ready",
 }));
-vi.mock("o/plugin-sdk/channel-outbound", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/channel-outbound")>()),
+vi.mock("aurotrone/plugin-sdk/channel-outbound", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/channel-outbound")>()),
   sendDurableMessageBatch: vi.fn(async () => ({ status: "sent", results: [], receipt: {} })),
 }));
 const routeSend = vi.mocked(sendDurableMessageBatch);
@@ -39,7 +39,7 @@ async function runTurn(
   finals: ReplyPayload[],
   { route = true, visibleSessionUrl }: { route?: boolean; visibleSessionUrl?: string | null } = {},
 ) {
-  const cfg: OConfig = structuredClone(config);
+  const cfg: AurotroneConfig = structuredClone(config);
   if (route) {
     cfg.channels!.x!.failureRoute = failureRoute;
   }
@@ -143,7 +143,7 @@ describe("X reply outcomes", () => {
 describe("X routed mention replies", () => {
   const maintainerSession = "agent:maintainer:x:group:500";
   const guestSession = `${maintainerSession}:guest:504`;
-  const cfg: OConfig = structuredClone(config);
+  const cfg: AurotroneConfig = structuredClone(config);
   Object.assign(cfg.channels!.x!, { guests: { enabled: true }, failureRoute });
   const mention = (id: string, authorId: string) => ({
     ...post(id, authorId),
@@ -182,7 +182,7 @@ describe("X routed mention replies", () => {
   );
 
   it("retains the admitted tier after removal and preserves explicit sends in main", async () => {
-    const mainCfg: OConfig = { ...cfg, session: { groupScope: "main" } };
+    const mainCfg: AurotroneConfig = { ...cfg, session: { groupScope: "main" } };
     const test = fixture({ posts: [mention("503", "77")], cfg: mainCfg });
     const sessionKey = "agent:maintainer:main";
     await expect(
@@ -240,7 +240,7 @@ describe("X work-origin replies", () => {
   type GuidanceContext = { sessionKey?: string; hookInvocation?: { assertActive(): void } };
 
   function guidance(test: ReturnType<typeof fixture>) {
-    const on = vi.fn<OPluginApi["on"]>();
+    const on = vi.fn<AurotronePluginApi["on"]>();
     registerXWorkOriginGuidance({ on, runtime: test.runtime });
     const handler = on.mock.calls[0]![1] as (
       event: { prompt: string; messages: unknown[] },

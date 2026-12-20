@@ -1,4 +1,4 @@
-import { parseAgentSessionKey } from "o/plugin-sdk/routing";
+import { parseAgentSessionKey } from "aurotrone/plugin-sdk/routing";
 import { z } from "zod";
 import type {
   BrowserDashboardDefinition,

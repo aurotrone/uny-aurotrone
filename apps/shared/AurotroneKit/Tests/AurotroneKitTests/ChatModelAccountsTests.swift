@@ -1,8 +1,8 @@
 import Foundation
-import OKit
-import OProtocol
+import AurotroneKit
+import AurotroneProtocol
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 struct ChatModelAccountsTests {
     private func status(_ json: String) throws -> ChatModelAuthStatus {
@@ -134,7 +134,7 @@ struct ChatModelAccountsTests {
                 return entry
             }
             let data = try JSONSerialization.data(withJSONObject: ["models": entries])
-            let choices = try OChatGatewayPayloadCodec.decodeModelChoices(data)
+            let choices = try AurotroneChatGatewayPayloadCodec.decodeModelChoices(data)
             return ChatModelProviderSection(id: "p", displayName: "P", models: choices, isDefaultProvider: false)
         }
         #expect(try section([(false, "missing-auth"), (false, "missing-auth")]).signInNeed == .missingAuth)
@@ -151,7 +151,7 @@ struct ChatModelSignOutTests {
         var signedIn = true
         var logoutParams: [String: AnyCodable]?
         var catalogRefreshes = 0
-        let context = OChatModelSignInContext(
+        let context = AurotroneChatModelSignInContext(
             agentID: "main",
             request: { method, params in
                 switch method {
@@ -183,7 +183,7 @@ struct ChatModelSignOutTests {
     }
 
     @Test func `a failed sign-out says so and keeps the account`() async {
-        let context = OChatModelSignInContext(
+        let context = AurotroneChatModelSignInContext(
             agentID: "main",
             request: { method, _ in
                 if method == "models.authStatus" {

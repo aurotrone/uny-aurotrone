@@ -87,7 +87,7 @@ struct ChatTranscriptTimeReveal: ViewModifier {
                     if stamp.showsDay, let day = stamp.clock.day { Text(verbatim: day) }
                 }
             }
-            .font(OChatTypography.caption2)
+            .font(AurotroneChatTypography.caption2)
             .monospacedDigit()
             .foregroundStyle(.secondary)
             .offset(x: max(self.travel, self.offset) - self.margin)

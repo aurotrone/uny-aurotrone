@@ -80,7 +80,7 @@ describe("runBeforeAgentReplyForTurn semantic progress", () => {
         assertCurrent,
         onProgress,
         watchdog,
-        event: { cleanedBody: "__o_memory_core_short_term_promotion_dream__" },
+        event: { cleanedBody: "__aurotrone_memory_core_short_term_promotion_dream__" },
         context: {
           runId: "run-dreaming-fleet",
           sessionId: "sess-1",
@@ -240,7 +240,7 @@ describe("runBeforeAgentReplyForTurn semantic progress", () => {
           trigger: "cron",
           assertCurrent,
           diagnosticOwner: owner,
-          event: { cleanedBody: "__o_memory_core_short_term_promotion_dream__" },
+          event: { cleanedBody: "__aurotrone_memory_core_short_term_promotion_dream__" },
           context: {
             runId: "run-dreaming-stall",
             sessionId: "sess-2",

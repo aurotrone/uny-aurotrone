@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import type { AgentDefaultsConfig, AgentModelEntryConfig } from "../config/types.agent-defaults.js";
 import type { AgentEntryConfig } from "../config/types.agents.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   hasAuthoredProviderRequestParams,
   resolveConfiguredCyberAccessProgram,
@@ -13,7 +13,7 @@ const sources = ["default", "model", "agent-model", "agent"] as const;
 function configuration(
   source: (typeof sources)[number],
   params: Record<string, unknown>,
-): OConfig {
+): AurotroneConfig {
   return {
     agents: {
       defaults: {
@@ -29,7 +29,7 @@ function configuration(
     },
   };
 }
-function classify(config: OConfig) {
+function classify(config: AurotroneConfig) {
   return hasAuthoredProviderRequestParams({
     config,
     agentId: "fixture",
@@ -55,7 +55,7 @@ it("keeps canonical request params ahead of an undeclared doubled spelling", () 
 });
 
 it("keeps repetition recovery local to the selected model and agent, outside provider parameters", () => {
-  const read = (config: OConfig, id = "fixture-model", agentId = "fixture") =>
+  const read = (config: AurotroneConfig, id = "fixture-model", agentId = "fixture") =>
     resolveModelExtraParamSources({ config, provider: "openai", modelId: id, agentId });
   for (const source of sources) {
     for (const value of ["continue-once", "stop", true, null]) {
@@ -77,7 +77,7 @@ it("keeps repetition recovery local to the selected model and agent, outside pro
     read(configuration("model", { repetitionGuard: "aggressive" })).continueAfterRepetition,
   ).toBe(false);
   for (const override of ["stop", "invalid", null]) {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: {
         defaults: { models: { [modelKey]: { params: { repetitionRecovery: "continue-once" } } } },
         entries: {
@@ -114,7 +114,7 @@ it("resolves inherited access configuration without merging objects or inventing
   const agentModel: AgentModelEntryConfig = {};
   const defaults: AgentDefaultsConfig = { models: { [modelKey]: defaultModel } };
   const agent: AgentEntryConfig = { models: { [modelKey]: agentModel } };
-  const config: OConfig = { agents: { defaults, entries: { fixture: agent } } };
+  const config: AurotroneConfig = { agents: { defaults, entries: { fixture: agent } } };
   const read = (fallback?: "standard") =>
     resolveConfiguredCyberAccessProgram(
       {

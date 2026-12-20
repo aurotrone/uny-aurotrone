@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
 const DEFAULT_SESSION_WRITE_LOCK_ACQUIRE_TIMEOUT_MS = 60_000;
 const DEFAULT_SESSION_WRITE_LOCK_STALE_MS = 30 * 60 * 1000;
@@ -8,7 +8,7 @@ const DEFAULT_SESSION_WRITE_LOCK_MAX_HOLD_MS = 5 * 60 * 1000;
  * @deprecated Session write leases were removed. Drop this timeout config type.
  * Use the session lane and durable writer claim with its transaction fence.
  */
-export type SessionWriteLockAcquireTimeoutConfig = OConfig;
+export type SessionWriteLockAcquireTimeoutConfig = AurotroneConfig;
 
 type LockParams = {
   sessionFile: string;

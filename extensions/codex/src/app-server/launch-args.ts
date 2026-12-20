@@ -117,7 +117,7 @@ function resolveNodeLauncherModule(value: string, option: string, cwd: string): 
     return path.resolve(cwd, value);
   }
   if (option === "-r" || option === "--require") {
-    return createRequire(path.join(cwd, "o-codex-launcher.cjs")).resolve(value);
+    return createRequire(path.join(cwd, "aurotrone-codex-launcher.cjs")).resolve(value);
   }
   if (/^(?:file|data|node):/u.test(value)) {
     return value;

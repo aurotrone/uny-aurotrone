@@ -37,7 +37,7 @@ function createLoader(
 
 describe("DefaultResourceLoader", () => {
   it("loads explicit prompts and themes without ambient resolution, retaining the first collision owner", async () => {
-    const root = tempDirs.make("o-resource-collisions-");
+    const root = tempDirs.make("aurotrone-resource-collisions-");
     const paths: [string, string] = [join(root, "first"), join(root, "second")];
     for (const path of paths) {
       await mkdir(path);
@@ -78,7 +78,7 @@ describe("DefaultResourceLoader", () => {
   });
 
   it("loads only immediate resource files while preserving linked path spelling", async () => {
-    const root = tempDirs.make("o-resource-discovery-");
+    const root = tempDirs.make("aurotrone-resource-discovery-");
     const resources = join(root, "resources");
     const alias = join(root, "linked-resources");
     const nested = join(resources, "nested");
@@ -121,7 +121,7 @@ describe("DefaultResourceLoader", () => {
   it.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
     "retains theme directory warnings while unreadable prompts remain best effort",
     async () => {
-      const root = tempDirs.make("o-resource-unreadable-");
+      const root = tempDirs.make("aurotrone-resource-unreadable-");
       const resources = join(root, "resources");
       await mkdir(resources);
       const loader = createLoader(root);
@@ -143,7 +143,7 @@ describe("DefaultResourceLoader", () => {
   );
 
   it("reports tool and flag conflicts in extension order while retaining the first owner", async () => {
-    const root = tempDirs.make("o-resource-loader-conflicts-");
+    const root = tempDirs.make("aurotrone-resource-loader-conflicts-");
     let description = "Initial registration";
     const factory: ExtensionFactory = (api) => {
       api.registerTool({
@@ -190,7 +190,7 @@ describe("DefaultResourceLoader", () => {
   });
 
   it("inherits Windows source metadata across case-variant resource roots", async () => {
-    const root = tempDirs.make("o-resource-loader-scope-");
+    const root = tempDirs.make("aurotrone-resource-loader-scope-");
     const variantAgentDir = join(root, "AGENT");
     const variantPackageDir = join(root, "PACKAGE-SOURCE");
     const defaultThemeDir = join(root, "agent", "themes");

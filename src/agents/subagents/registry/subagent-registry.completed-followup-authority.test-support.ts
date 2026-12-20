@@ -11,7 +11,7 @@ import {
   getPluginRuntimeGatewayRequestScope,
   withPluginRuntimeGatewayRequestScope,
 } from "../../../plugins/runtime/gateway-request-scope.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { createAdmittedRunOperatorAuthority } from "../../admitted-run-context.js";
 import { createParticipationTestAuthority } from "../../participation-ceiling.test-support.js";
 import { SUBAGENT_ENDED_REASON_KILLED } from "./subagent-lifecycle-events.js";
@@ -155,7 +155,7 @@ export function registerCompletedFollowupAuthorityTests({
   it.each(["original", "successor"] as const)(
     "keeps completed-result and followup custody independent when the %s result is released",
     (releasedOwner) =>
-      withOTestState({ scenario: "minimal" }, async () => {
+      withAurotroneTestState({ scenario: "minimal" }, async () => {
         setRuntimeConfigSnapshot({});
         const context = createContext();
         const resolveGatewayContext = () => context;

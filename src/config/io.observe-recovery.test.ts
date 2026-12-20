@@ -7,9 +7,9 @@ import { prepareLegacyConfigMigrationRuntime } from "../commands/doctor/shared/l
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
 import * as configAudit from "./io.audit.js";
 import { listConfigAuditRecordsForTests } from "./io.audit.test-support.js";
 import {
@@ -54,7 +54,7 @@ describe("config observe recovery", () => {
   });
 
   beforeAll(async () => {
-    fixtureRoot = await fsp.mkdtemp(path.join(os.tmpdir(), "o-config-observe-recovery-"));
+    fixtureRoot = await fsp.mkdtemp(path.join(os.tmpdir(), "aurotrone-config-observe-recovery-"));
     await workerFixture.setup(fixtureRoot);
     restoreMigrationRuntime = await prepareLegacyConfigMigrationRuntime();
   });
@@ -62,13 +62,13 @@ describe("config observe recovery", () => {
   afterAll(async () => {
     restoreMigrationRuntime?.();
     await workerFixture.close();
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     await fsp.rm(fixtureRoot, { recursive: true, force: true });
   });
 
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
   });
 
   async function seedConfigBackup(configPath: string, config: Record<string, unknown>) {
@@ -280,7 +280,7 @@ ${snapshot.raw}`;
           ) {
             await expectRaw(configPath, backupRaw);
             closedAfterRestore = true;
-            await closeOStateDatabaseAsync();
+            await closeAurotroneStateDatabaseAsync();
           }
         };
       });
@@ -298,7 +298,7 @@ ${snapshot.raw}`;
       const events = await readObserveEvents(auditPath);
       expect(events).toHaveLength(1);
       expect(events[0]?.restoredFromBackup).toBe(true);
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       expect((await io.readConfigFileSnapshot({ recoverSuspicious: true })).raw).toBe(backupRaw);
     } finally {
       audit.mockRestore();
@@ -965,7 +965,7 @@ ${snapshot.raw}`;
       expect(promoted.entries?.[first.configPath]?.lastPromotedGood).not.toEqual(old);
       release.resolve();
       expect((await pending).valid).toBe(true);
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       const settled = readConfigHealthStateFromStore(options);
       expect(settled.entries?.[first.configPath]?.lastPromotedGood).toEqual(
         promoted.entries?.[first.configPath]?.lastPromotedGood,

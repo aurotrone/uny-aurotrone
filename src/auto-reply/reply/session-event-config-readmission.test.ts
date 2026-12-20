@@ -41,12 +41,12 @@ import {
 } from "../../plugins/runtime.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
 import { drainGlobalSingletonLifecycleState } from "../../shared/global-singleton.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import {
   createChannelTestPluginBase,
   createTestRegistry,
 } from "../../test-utils/channel-plugins.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { normalizeSessionDeliveryState } from "../../utils/delivery-context.shared.js";
 import * as agentExecution from "./agent-runner-execution.js";
 import * as routedReplies from "./route-reply.js";
@@ -96,7 +96,7 @@ async function attemptRealWrite(
 it("continues a resumed turn after compaction and a runtime row notification", async ({
   signal,
 }) => {
-  await withOTestState(
+  await withAurotroneTestState(
     { label: "restart-runtime-publication", env: { AUROTRONE_TEST_FAST: "0" } },
     async (state) => {
       await configureEventState(state, completionConfig(state.workspaceDir));
@@ -171,7 +171,7 @@ it("continues a resumed turn after compaction and a runtime row notification", a
 });
 
 it("executes a recovery event after its producer's plugin scope closes", async ({ signal }) => {
-  await withOTestState(
+  await withAurotroneTestState(
     { label: "session-event-plugin-readmission", env: { AUROTRONE_TEST_FAST: "0" } },
     async (state) => {
       const config = await configureEventState(state, completionConfig(state.workspaceDir));
@@ -251,7 +251,7 @@ it("executes a recovery event after its producer's plugin scope closes", async (
 it("finalizes a failed-before-reply event after its visitor policy scope closes", async ({
   signal,
 }) => {
-  await withOTestState(
+  await withAurotroneTestState(
     { label: "session-event-visitor-finalization", env: { AUROTRONE_TEST_FAST: "0" } },
     async (state) => {
       const config = await configureEventState(state, completionConfig(state.workspaceDir));
@@ -346,7 +346,7 @@ it.for([
 ] as const)(
   "re-admits accepted deferred work after a config publication: %s",
   async (scenario, { signal }) => {
-    await withOTestState(
+    await withAurotroneTestState(
       { label: "session-event-config-readmission", env: { AUROTRONE_TEST_FAST: "0" } },
       async (state) => {
         const config = completionConfig(state.workspaceDir);
@@ -394,7 +394,7 @@ it.for([
         }
         setRuntimeConfigSnapshot(config);
         await state.writeConfig(config);
-        openOStateDatabase();
+        openAurotroneStateDatabase();
         if (scheduledAccount) {
           await state.writeAuthProfiles({
             version: 1,
@@ -759,7 +759,7 @@ it.for([
 it.for(["changed", "unchanged", "no-delivery", "gmail-policy"] as const)(
   "revalidates queued scheduled content and destination: %s",
   async (scenario, { signal }) => {
-    await withOTestState(
+    await withAurotroneTestState(
       { label: "scheduled-message-route", env: { AUROTRONE_TEST_FAST: "0" } },
       async (state) => {
         const gmail = scenario === "gmail-policy";
@@ -769,7 +769,7 @@ it.for(["changed", "unchanged", "no-delivery", "gmail-policy"] as const)(
         }
         setRuntimeConfigSnapshot(config);
         await state.writeConfig(config);
-        openOStateDatabase();
+        openAurotroneStateDatabase();
         const registry = captureActivePluginRegistrySnapshot();
         const currentRegistry = expectDefined(registry.activeRegistry, "active plugin registry");
         const sendText = vi.fn<NonNullable<ChannelOutboundAdapter["sendText"]>>(async () => ({

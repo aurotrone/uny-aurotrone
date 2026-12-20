@@ -11,7 +11,7 @@ import {
   type ClientRecoveryRequest,
   isIrohEndpointKey,
   sameGeneration,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import { emptyRecord, type StoredAuro } from "./auro-store.js";
 import {
   completeClientRecovery,
@@ -107,7 +107,7 @@ export async function recoveryMembership(
   const digest = bytesToBase64url(
     await sha256(
       utf8(
-        "o/client-recovery/state/v2\0" +
+        "aurotrone/client-recovery/state/v2\0" +
           canonicalize({ binding, revision, membership, ...(nodes.length ? { nodes } : {}) }),
       ),
     ),
@@ -186,7 +186,7 @@ export function createClientRecoveryOperations(owner: {
     }
     const cron = owner.scheduler?.();
     if (
-      !cron?.suspendOIdJobs ||
+      !cron?.suspendAurotroneIdJobs ||
       !cron.prepareStoreKey ||
       !intent.lineage ||
       !intent.storeKey
@@ -203,7 +203,7 @@ export function createClientRecoveryOperations(owner: {
       }
     };
     guard();
-    const suspension = await cron.suspendOIdJobs(intent.lineage, guard);
+    const suspension = await cron.suspendAurotroneIdJobs(intent.lineage, guard);
     guard();
     await commit(
       { ...current, client_trust: { ...trust, pendingReset: { ...intent, suspension } } },
@@ -814,9 +814,9 @@ export function createClientRecoveryOperations(owner: {
         }
         const lineage = scheduleLineageOfBinding(trust.binding);
         const cron = owner.scheduler?.();
-        const inventory = cron?.AurotroneIdResetImpact?.(lineage);
+        const inventory = cron?.openAuroIdResetImpact?.(lineage);
         if (
-          !cron?.suspendOIdJobs ||
+          !cron?.suspendAurotroneIdJobs ||
           !inventory ||
           !cron.getStoreKey ||
           !cron.prepareStoreKey
@@ -845,7 +845,7 @@ export function createClientRecoveryOperations(owner: {
         };
         await commit({ ...current, client_trust: next }, () => {
           assertOwner(cron, storeKey);
-          assertSame(cron.AurotroneIdResetImpact?.(lineage), inventory);
+          assertSame(cron.openAuroIdResetImpact?.(lineage), inventory);
           signed.signal.throwIfAborted();
           assertSame(plan === resetPlan, true);
           plan.guard();

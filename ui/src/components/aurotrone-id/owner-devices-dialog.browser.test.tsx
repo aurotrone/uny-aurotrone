@@ -1,9 +1,9 @@
 import { expect, it, onTestFinished, vi } from "vitest";
 import { page } from "vitest/browser";
-import { formatEd25519PublicKey } from "../../../../packages/o-id-protocol/src/index.ts";
+import { formatEd25519PublicKey } from "../../../../packages/aurotrone-id-protocol/src/index.ts";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
-import { ensureOwnerDeviceSigner } from "../../lib/o-id/device-key.ts";
-import { startOIdFeatureLifetime } from "../../lib/o-id/feature-lifetime.ts";
+import { ensureOwnerDeviceSigner } from "../../lib/aurotrone-id/device-key.ts";
+import { startAurotroneIdFeatureLifetime } from "../../lib/aurotrone-id/feature-lifetime.ts";
 import { emulateOverlayMedia } from "../../test-helpers/overlay-browser-media.ts";
 import "../../styles.css";
 import { showOwnerDevicesDialog } from "./owner-devices-dialog.tsx";
@@ -16,7 +16,7 @@ it.each([390, 1440].flatMap((width) => [false, true].map((reduced) => ({ width, 
     const viewport = { width: innerWidth, height: innerHeight };
     onTestFinished(() => page.viewport(viewport.width, viewport.height));
     await page.viewport(width, 900);
-    onTestFinished(startOIdFeatureLifetime());
+    onTestFinished(startAurotroneIdFeatureLifetime());
     const auroId = "removal-layout";
     const own = formatEd25519PublicKey((await ensureOwnerDeviceSigner(auroId)).publicKey);
     const device = (devicePub: string, label: string, deviceFp: string, approvedBy = "root") => ({
@@ -35,12 +35,12 @@ it.each([390, 1440].flatMap((width) => [false, true].map((reduced) => ({ width, 
     const done = showOwnerDevicesDialog({
       client: {
         request: async (method: string) => {
-          if (method === "oId.authority") {
+          if (method === "aurotroneId.authority") {
             await submission.promise;
             ownerDevices = ownerDevices.slice(0, 1);
             return { status: "applied" };
           }
-          return method === "oId.people"
+          return method === "aurotroneId.people"
             ? { link: { linked: true, auroId, seq: 1, rootPub: own, ownerDevices } }
             : { channel: "tunnel" };
         },
@@ -57,7 +57,7 @@ it.each([390, 1440].flatMap((width) => [false, true].map((reduced) => ({ width, 
     await expect.element(remove).toBeVisible();
     const row = remove.element().closest<HTMLElement>('[role="listitem"]')!;
     const label = row.querySelector<HTMLElement>(".aurotrone-id-devices__text")!;
-    const dialog = row.closest<HTMLElement>("o-modal-dialog")!;
+    const dialog = row.closest<HTMLElement>("aurotrone-modal-dialog")!;
     await Promise.allSettled(
       dialog.getAnimations({ subtree: true }).map((animation) => animation.finished),
     );
@@ -164,12 +164,12 @@ it.each([
 ] as const)("offers the loader approval route to a remote owner (%s %s)", async (theme, width) => {
   await page.viewport(width, 900);
   document.documentElement.dataset.theme = theme;
-  onTestFinished(startOIdFeatureLifetime());
+  onTestFinished(startAurotroneIdFeatureLifetime());
   const own = `ed25519:${"11".repeat(32)}`;
   const done = showOwnerDevicesDialog({
     client: {
       request: async (method: string) =>
-        method === "oId.people"
+        method === "aurotroneId.people"
           ? {
               link: {
                 linked: true,

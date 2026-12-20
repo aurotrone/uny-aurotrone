@@ -1,11 +1,11 @@
 import {
   buildChannelInboundEventContext,
   runPreparedInboundReply,
-} from "o/plugin-sdk/channel-inbound";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { HistoryEntry } from "o/plugin-sdk/reply-history";
+} from "aurotrone/plugin-sdk/channel-inbound";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { HistoryEntry } from "aurotrone/plugin-sdk/reply-history";
 import { beforeEach, expect, it, vi } from "vitest";
 import type { BuzzBus } from "./buzz-bus.js";
 import { BuzzDirectoryState } from "./directory-state.js";
@@ -19,8 +19,8 @@ import { setBuzzRuntime } from "./runtime.js";
 import type { ResolvedBuzzAccount } from "./types.js";
 
 const logInfo = vi.hoisted(() => vi.fn());
-vi.mock("o/plugin-sdk/logging-core", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/logging-core")>();
+vi.mock("aurotrone/plugin-sdk/logging-core", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/logging-core")>();
   return {
     ...actual,
     createSubsystemLogger: (...args: Parameters<typeof actual.createSubsystemLogger>) => ({
@@ -159,7 +159,7 @@ function createHistoryParams(historyLimit = 2, roles = new Map<string, string>()
   setMembership(bus, [BOT_PUBLIC_KEY, SENDER_PUBLIC_KEY, OTHER_PUBLIC_KEY], roles);
   const params = {
     account: createAccount({ historyLimit }),
-    cfg: {} satisfies OConfig,
+    cfg: {} satisfies AurotroneConfig,
     bus,
     ...createLifecycle(),
     historyMap: new Map<string, HistoryEntry[]>(),
@@ -498,7 +498,7 @@ it.each([false, true])(
   async (requireMention) => {
     vi.mocked(runtime.channel.commands.shouldComputeCommandAuthorized).mockReturnValue(true);
     vi.mocked(runtime.channel.mentions.matchesMentionPatterns).mockReturnValue(true);
-    const diffText = `/status\n@@ -1 +1 @@\n-old\n+${"new".repeat(4_000)}\n+const owner = '@O';`;
+    const diffText = `/status\n@@ -1 +1 @@\n-old\n+${"new".repeat(4_000)}\n+const owner = '@Aurotrone';`;
     await receive(
       {
         kind: BUZZ_DIFF_MESSAGE_KIND,

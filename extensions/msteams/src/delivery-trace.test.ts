@@ -5,11 +5,11 @@ import {
   type DeliveryTraceInStep,
   type DeliveryTraceScenarioName,
   type WireRecorder,
-} from "o/plugin-sdk/channel-contract-testing";
-import type { PluginRuntime } from "o/plugin-sdk/core";
-import { resolveMarkdownTableMode } from "o/plugin-sdk/markdown-table-runtime";
-import { chunkMarkdownTextWithMode, resolveChunkMode } from "o/plugin-sdk/reply-chunking";
-import { convertMarkdownTables } from "o/plugin-sdk/text-chunking";
+} from "aurotrone/plugin-sdk/channel-contract-testing";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
+import { resolveMarkdownTableMode } from "aurotrone/plugin-sdk/markdown-table-runtime";
+import { chunkMarkdownTextWithMode, resolveChunkMode } from "aurotrone/plugin-sdk/reply-chunking";
+import { convertMarkdownTables } from "aurotrone/plugin-sdk/text-chunking";
 import { it } from "vitest";
 import { createMSTeamsReplyDispatcher } from "./reply-dispatcher.js";
 import { setMSTeamsRuntime } from "./runtime.js";

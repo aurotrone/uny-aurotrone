@@ -1,5 +1,5 @@
 import path from "node:path";
-import { patchSessionEntry, resolveStorePath } from "o/plugin-sdk/session-store-runtime";
+import { patchSessionEntry, resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
 import { expect, it, vi } from "vitest";
 import { CodexAppServerClient } from "./client.js";
 import { setCodexTestToolFactory } from "./host-capability.test-support.js";

@@ -1,12 +1,12 @@
 import { stripVTControlCharacters } from "node:util";
-import { resolveOCliInvocation } from "../../../cli-invocation.mjs";
+import { resolveAurotroneCliInvocation } from "../../../cli-invocation.mjs";
 import { runExec, type RunExecOptions } from "../../process/exec.js";
 
 export async function readUpdateTargetCliOptions(
   params: { nodeRunner: string; entryPath: string; command: "doctor" | "update" },
   options: RunExecOptions,
 ): Promise<Set<string>> {
-  const invocation = resolveOCliInvocation({
+  const invocation = resolveAurotroneCliInvocation({
     execPath: params.nodeRunner,
     entryPath: params.entryPath,
     execArgv: [],

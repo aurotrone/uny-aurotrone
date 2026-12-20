@@ -1,5 +1,5 @@
-import type { ProviderCatalogContext } from "o/plugin-sdk/provider-catalog-shared";
-import { withFetchPreconnect } from "o/plugin-sdk/test-env";
+import type { ProviderCatalogContext } from "aurotrone/plugin-sdk/provider-catalog-shared";
+import { withFetchPreconnect } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import { ollamaProviderDiscovery } from "./provider-discovery.js";
 

@@ -92,9 +92,9 @@ export function parseArgs(argv: string[]) {
 }
 
 function printHelp() {
-  console.log(`Usage: node --import tsx scripts/o-performance-source-summary.mts --source-dir <dir> [--baseline-source-dir <dir>] [--output <summary.md>]
+  console.log(`Usage: node --import tsx scripts/aurotrone-performance-source-summary.mts --source-dir <dir> [--baseline-source-dir <dir>] [--output <summary.md>]
 
-Summarizes O-native performance probe artifacts for CI reports.`);
+Summarizes Aurotrone-native performance probe artifacts for CI reports.`);
 }
 
 function readJsonIfExists(filePath: string): JsonValue {

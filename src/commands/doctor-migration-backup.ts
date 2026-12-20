@@ -48,26 +48,26 @@ import {
 } from "../infra/update-doctor-migration-attribution.js";
 import { hasUpdateDoctorMigrationCapture } from "../infra/update-doctor-migration-context.js";
 import { DoctorMaintenanceRefusalError } from "../infra/update-doctor-result.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/o-agent-db-contract.js";
-import { agentEngineInput } from "../state/o-agent-db-engine.js";
-import { invalidateOAgentDatabaseIntegrityBeforeMutation } from "../state/o-agent-db-lease.js";
-import { AGENT_FTS_SCHEMAS } from "../state/o-agent-fts-schema.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
+import { agentEngineInput } from "../state/aurotrone-agent-db-engine.js";
+import { invalidateAurotroneAgentDatabaseIntegrityBeforeMutation } from "../state/aurotrone-agent-db-lease.js";
+import { AGENT_FTS_SCHEMAS } from "../state/aurotrone-agent-fts-schema.js";
 import {
   hasSessionWindowOrphans,
   sessionWindowOrphansBlockMigration,
-} from "../state/o-agent-session-window-repair.js";
-import type { ODatabaseSchemaPreflight } from "../state/o-database-preflight.types.js";
-import { readODatabaseQuarantineFailure } from "../state/o-quarantine-store.js";
-import { getODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
+} from "../state/aurotrone-agent-session-window-repair.js";
+import type { AurotroneDatabaseSchemaPreflight } from "../state/aurotrone-database-preflight.types.js";
+import { readAurotroneDatabaseQuarantineFailure } from "../state/aurotrone-quarantine-store.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
 import {
   CLIENT_CREDENTIAL_CUTOVER_SCHEMA_VERSION,
   AUROTRONE_SQLITE_BUSY_TIMEOUT_MS,
   AUROTRONE_STATE_SCHEMA_VERSION,
-} from "../state/o-state-db-contract.js";
-import { stateEngineInput } from "../state/o-state-db-engine-input.js";
-import { isStatePostgres } from "../state/o-state-db-engine.js";
-import { needsOStateDatabaseSchemaRepair } from "../state/o-state-db-fast-path.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+} from "../state/aurotrone-state-db-contract.js";
+import { stateEngineInput } from "../state/aurotrone-state-db-engine-input.js";
+import { isStatePostgres } from "../state/aurotrone-state-db-engine.js";
+import { needsAurotroneStateDatabaseSchemaRepair } from "../state/aurotrone-state-db-fast-path.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import {
   resolveSchemaMigrationBackupTables,
   resolveSchemaMigrationIntegrityCheck,
@@ -84,7 +84,7 @@ export function captureFreshDoctorMigrationTables(
   db: DatabaseSync,
   options: { path: string; env: NodeJS.ProcessEnv; tables: readonly string[] },
 ) {
-  const maintenance = getODatabaseMaintenanceScope();
+  const maintenance = getAurotroneDatabaseMaintenanceScope();
   if (hasUpdateDoctorMigrationCapture()) {
     throw new Error("Updater migration requires its captured source generation.");
   }
@@ -155,14 +155,14 @@ export async function needsSharedStateMigrationBackup(sharedPath: string): Promi
   return (
     !isStatePostgres() &&
     existsSync(sharedPath) &&
-    (await needsOStateDatabaseSchemaRepair(sharedPath))
+    (await needsAurotroneStateDatabaseSchemaRepair(sharedPath))
   );
 }
 
 export async function backupDoctorMigrationDatabases(params: {
   env: NodeJS.ProcessEnv;
   pendingDatabasePaths: readonly string[];
-  pendingMigrations?: ODatabaseSchemaPreflight["pendingMigrations"];
+  pendingMigrations?: AurotroneDatabaseSchemaPreflight["pendingMigrations"];
   agentDatabaseTargets?: readonly AgentDatabaseMigrationTarget[];
   databasePaths: readonly string[];
   verifiedSnapshots?: readonly BackupSqliteSnapshotFact[];
@@ -172,11 +172,11 @@ export async function backupDoctorMigrationDatabases(params: {
   sqliteAuthority?: DoctorSqliteMaintenanceAuthority;
 }): Promise<
   MigrationMessages & {
-    versionMigrations?: NonNullable<ODatabaseSchemaPreflight["pendingMigrations"]>;
+    versionMigrations?: NonNullable<AurotroneDatabaseSchemaPreflight["pendingMigrations"]>;
     postgresGenerations?: Record<string, string>;
   }
 > {
-  const sharedPath = resolveOStateSqlitePath(params.env);
+  const sharedPath = resolveAurotroneStateSqlitePath(params.env);
   const postgresPaths = new Map(
     [
       ...new Set([
@@ -204,7 +204,7 @@ export async function backupDoctorMigrationDatabases(params: {
   if (pending.size === 0) {
     return { changes: [], warnings: [] };
   }
-  const maintenance = getODatabaseMaintenanceScope();
+  const maintenance = getAurotroneDatabaseMaintenanceScope();
   if (!maintenance?.ownsSchemaMaintenance) {
     throw new Error("Pre-migration SQLite backups require Doctor maintenance ownership.");
   }
@@ -230,7 +230,7 @@ export async function backupDoctorMigrationDatabases(params: {
       migration?.kind === "agent" &&
       params.agentDatabaseTargets?.some((target) => target.path === pathname)
     ) {
-      invalidateOAgentDatabaseIntegrityBeforeMutation(pathname, {
+      invalidateAurotroneAgentDatabaseIntegrityBeforeMutation(pathname, {
         keepFullVerification: true,
       });
     }
@@ -345,7 +345,7 @@ export async function backupDoctorMigrationDatabases(params: {
           ...migration,
           versionMigrationOnly: params.versionMigrationsOnly,
         }) ||
-        readODatabaseQuarantineFailure("agent", target.path, {
+        readAurotroneDatabaseQuarantineFailure("agent", target.path, {
           env: params.env,
           fresh: true,
         })
@@ -425,7 +425,7 @@ export async function backupDoctorSqliteDatabases(params: {
   if (pending.size === 0) {
     return { changes: [], warnings: [] };
   }
-  const sharedPath = resolveOStateSqlitePath(params.env);
+  const sharedPath = resolveAurotroneStateSqlitePath(params.env);
   if (existsSync(sharedPath)) {
     if (isStatePostgres() && !params.stateFamilyBackedUp) {
       throw new Error(
@@ -454,8 +454,8 @@ export async function backupDoctorSqliteDatabases(params: {
     return { changes: [], warnings: [] };
   }
   const { createVerifiedSqliteSnapshot } = await import("../infra/sqlite-snapshot.js");
-  const { sanitizeOStateLeaseRows } =
-    await import("../state/o-state-snapshot-sanitizer.js");
+  const { sanitizeAurotroneStateLeaseRows } =
+    await import("../state/aurotrone-state-snapshot-sanitizer.js");
   authority.assertCurrent();
   disposable?.assertCurrent();
   const sources = [
@@ -691,7 +691,7 @@ export async function backupDoctorSqliteDatabases(params: {
           targetPath,
           preserveRowIds: true,
           integrity: backupIntegrity,
-          transform: sanitizeOStateLeaseRows,
+          transform: sanitizeAurotroneStateLeaseRows,
           beforePublish: assertCapture,
           afterPublish: (guard) =>
             recordDoctorMigrationFullBackup(sourcePath, {

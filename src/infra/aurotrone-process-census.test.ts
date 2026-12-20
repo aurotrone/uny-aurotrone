@@ -62,8 +62,8 @@ vi.mock("../process/supervisor/darwin-process-command.js", () => ({
 vi.mock("@aurotrone/proc-safe/identity", () => ({ readProcessAncestry: ancestry }));
 import {
   type HandoffReferences,
-  inspectOtherOProcesses,
-} from "./o-process-census.js";
+  inspectOtherAurotroneProcesses,
+} from "./aurotrone-process-census.js";
 
 const self = process.pid;
 const launcher = self + 1;
@@ -85,7 +85,7 @@ function processRow(pid: number, argv: string[], facts: Partial<Omit<Process, "a
   rows.set(pid, { ppid: 1, argv, ...facts });
 }
 function expectPids(pids: readonly number[], warning?: string, runtime?: string) {
-  expect(inspectOtherOProcesses(runtime)).toEqual({
+  expect(inspectOtherAurotroneProcesses(runtime)).toEqual({
     pids,
     ...(warning ? { warnings: [expect.stringContaining(warning)] } : {}),
   });
@@ -98,7 +98,7 @@ beforeEach(() => {
   rows = new Map([
     [1, { ppid: 0, argv: ["/sbin/init"] }],
     [launcher, { ppid: 1, argv: ["fixture-wrapper"] }],
-    [self, { ppid: launcher, argv: ["o-doctor"] }],
+    [self, { ppid: launcher, argv: ["aurotrone-doctor"] }],
   ]);
   definitelyDead.mockReset().mockReturnValue(false);
   container.mockReset().mockReturnValue(false);
@@ -157,14 +157,14 @@ beforeEach(() => {
 
 type CustodyCase = [argv: string[], facts: Partial<Omit<Process, "argv" | "ppid">>];
 const custodyCases: CustodyCase[] = [
-  [["node", "/vendor/worker.js"], { uid: 0, cwd: "/tmp/o-plugin-build-abc123/package" }],
+  [["node", "/vendor/worker.js"], { uid: 0, cwd: "/tmp/aurotrone-plugin-build-abc123/package" }],
   [["node", "/vendor/renamed.js"], { uid: 0, environment: "AUROTRONE_SERVICE_MARKER=aurotrone\0" }],
   [["node", "/app/src/agents/prepared-model-catalog.worker.ts"], {}],
-  [["/tmp/o-plugin-build-abc123/node_modules/vendor/codex"], {}],
+  [["/tmp/aurotrone-plugin-build-abc123/node_modules/vendor/codex"], {}],
 ];
 it.each(custodyCases)("classifies artifact custody of %j with %j", (argv, facts) => {
   processRow(peer, argv, facts);
-  expect(inspectOtherOProcesses()).toMatchObject({ pids: [peer] });
+  expect(inspectOtherAurotroneProcesses()).toMatchObject({ pids: [peer] });
 });
 
 it.each([
@@ -189,8 +189,8 @@ it.each([
   { argv: ["node", "worker.js"], uid: 1000 },
   { argv: ["/usr/bin/node", "-e", "1"], uid: 0 },
 ])("retains unavailable cwd for $argv without losing scoped holders", ({ argv, uid }) => {
-  const held = "/tmp/o-update-runtime-Held01";
-  const free = "/tmp/o-update-runtime-Free01";
+  const held = "/tmp/aurotrone-update-runtime-Held01";
+  const free = "/tmp/aurotrone-update-runtime-Free01";
   processRow(peer, argv, { uid, cwd: denied() });
   processRow(peer + 1, ["node", `${held}/worker.js`]);
   for (const [runtime, pids] of [
@@ -205,22 +205,22 @@ it.each([
 });
 
 it("releases runtimes from non-updater processes without artifact evidence", () => {
-  const runtime = "/tmp/o-update-runtime-Held01";
+  const runtime = "/tmp/aurotrone-update-runtime-Held01";
   const alias = "/tmp/runtime-alias/dist/worker.js";
   realpath.mockImplementation((file: string) =>
     file === alias ? `${runtime}/dist/worker.js` : file,
   );
-  processRow(peer, ["o-gateway"], { cwd: "/" });
+  processRow(peer, ["aurotrone-gateway"], { cwd: "/" });
   processRow(peer + 1, ["node", "/app/dist/index.js", "gateway", "--port", "18789"]);
   processRow(peer + 2, ["node", "/app/dist/process/spawn-broker/worker.js"]);
   processRow(peer + 3, ["node", "/app/dist/infra/directory-watch-host.worker.js", `${peer + 1}`]);
   const nodeLauncher = peer + 20;
   const updateLauncher = peer + 21;
   const parented = [
-    [nodeLauncher, ["node", "/app/o.mjs", "--profile", "work", "node", "run"], 1],
+    [nodeLauncher, ["node", "/app/aurotrone.mjs", "--profile", "work", "node", "run"], 1],
     [peer + 22, ["aurotrone", "", ""], nodeLauncher],
-    [peer + 23, ["o-node-worker"], 1],
-    [updateLauncher, ["node", "/app/o.mjs", "update", "--yes"], 1],
+    [peer + 23, ["aurotrone-node-worker"], 1],
+    [updateLauncher, ["node", "/app/aurotrone.mjs", "update", "--yes"], 1],
     [peer + 24, ["aurotrone"], updateLauncher],
     [peer + 25, ["aurotrone"], peer],
   ] as const;
@@ -231,11 +231,11 @@ it("releases runtimes from non-updater processes without artifact evidence", () 
   const updaters: string[][] = [
     ["aurotrone"],
     ["node", "/app/dist/index.js", "update", "--yes"],
-    ["node", "/app/o.mjs", "--update", "gateway"],
+    ["node", "/app/aurotrone.mjs", "--update", "gateway"],
     ["node", "/app/dist/index.js", "doctor"],
     ["node", "/app/dist/infra/update-migrated-finalize.worker.js"],
     ["node", "--import", "/app/dist/version.js", alias],
-    ["o-gateway", `${runtime}/dist/worker.js`],
+    ["aurotrone-gateway", `${runtime}/dist/worker.js`],
     ["node", "--import", alias, "/app/dist/index.js", "gateway"],
     ["node", `${runtime}/dist/infra/directory-watch-host.worker.js`, `${peer + 1}`],
   ];
@@ -248,7 +248,7 @@ it("releases runtimes from non-updater processes without artifact evidence", () 
 });
 
 it("holds a runtime whose creating updater exited only through paths into it", () => {
-  const runtime = "/tmp/o-update-runtime-Held01";
+  const runtime = "/tmp/aurotrone-update-runtime-Held01";
   const alias = "/tmp/runtime-alias/preload.js";
   realpath.mockImplementation((file: string) => {
     if (file.startsWith("/container/") || file.includes("require(")) {
@@ -261,9 +261,9 @@ it("holds a runtime whose creating updater exited only through paths into it", (
     ["node", "/app/dist/index.js", "doctor"],
     ["node", "/app/dist/process/supervisor/service-child-group-anchor.js"],
     ["aurotrone"],
-    ["node", "/container/node_modules/o/dist/process/spawn-broker/worker.js"],
+    ["node", "/container/node_modules/aurotrone/dist/process/spawn-broker/worker.js"],
     ["node", "--import", "file:///app/scripts/tsx.mjs", "/app/dist/index.js", "agent"],
-    ["node", "/tmp/o-update-runtime-Other1/dist/worker.js"],
+    ["node", "/tmp/aurotrone-update-runtime-Other1/dist/worker.js"],
   ];
   const held: [string[], string?][] = [
     [["node", `${runtime}/dist/worker.js`]],
@@ -276,17 +276,17 @@ it("holds a runtime whose creating updater exited only through paths into it", (
     processRow(peer + 20 + index, argv, { cwd });
     return peer + 20 + index;
   });
-  expect(inspectOtherOProcesses(runtime)).toMatchObject({
+  expect(inspectOtherAurotroneProcesses(runtime)).toMatchObject({
     pids: [...released.slice(0, 6).map((_argv, index) => peer + index), ...holders],
   });
-  expect(inspectOtherOProcesses(runtime, { creatorExited: true })).toEqual({
+  expect(inspectOtherAurotroneProcesses(runtime, { creatorExited: true })).toEqual({
     pids: holders,
     warnings: [expect.stringContaining(`PID ${holders[3]}: could not resolve script`)],
   });
 });
 
 it("holds a runtime through a bare preload only where Node resolves it into that runtime", () => {
-  const runtime = "/tmp/o-update-runtime-Held01";
+  const runtime = "/tmp/aurotrone-update-runtime-Held01";
   realpath.mockImplementation((file: string) => {
     if (file === "/linked-app/node_modules/preload") {
       return `${runtime}/tree/node_modules/preload`;
@@ -308,14 +308,14 @@ it("holds a runtime through a bare preload only where Node resolves it into that
   processRow(peer + 3, ["node", "--require", "preload", "/linked-app/service.js"], {
     cwd: denied(),
   });
-  expect(inspectOtherOProcesses(runtime, { creatorExited: true })).toEqual({
+  expect(inspectOtherAurotroneProcesses(runtime, { creatorExited: true })).toEqual({
     pids: [peer, peer + 3],
     warnings: [expect.stringContaining(`PID ${peer + 3}: working directory is unavailable`)],
   });
   expect(
-    inspectOtherOProcesses("/tmp/o-update-runtime-Free01", { creatorExited: true }),
+    inspectOtherAurotroneProcesses("/tmp/aurotrone-update-runtime-Free01", { creatorExited: true }),
   ).toMatchObject({ pids: [peer + 3] });
-  expect(inspectOtherOProcesses(runtime)).toMatchObject({
+  expect(inspectOtherAurotroneProcesses(runtime)).toMatchObject({
     pids: [peer, peer + 1, peer + 2, peer + 3],
   });
 });
@@ -324,9 +324,9 @@ it.each([
   ["the update it launched", ["node", "/app/dist/index.js", "update", "--yes"], []],
   ["a nested worker", ["node", "/app/dist/infra/update-migrated-finalize.worker.js"], [launcher]],
 ] as const)("releases an update respawn launcher only to %s", (_name, inspectorArgv, pids) => {
-  const runtime = "/tmp/o-update-runtime-Held01";
+  const runtime = "/tmp/aurotrone-update-runtime-Held01";
   const argv = process.argv;
-  rows.set(launcher, { ppid: 1, argv: ["node", "/app/o.mjs", "--update", "--yes"] });
+  rows.set(launcher, { ppid: 1, argv: ["node", "/app/aurotrone.mjs", "--update", "--yes"] });
   process.argv = [...inspectorArgv];
   try {
     expectPids(pids, undefined, runtime);
@@ -338,9 +338,9 @@ it.each([
 it.each(["relative", "alias", "cwd-and-preload"])(
   "scopes all resolved runtime references (%s)",
   (source) => {
-    const held = "/tmp/o-update-runtime-Held01";
-    const other = "/tmp/o-update-runtime-Free01";
-    const alias = "/tmp/o-update-runtime-Alias1/worker.js";
+    const held = "/tmp/aurotrone-update-runtime-Held01";
+    const other = "/tmp/aurotrone-update-runtime-Free01";
+    const alias = "/tmp/aurotrone-update-runtime-Alias1/worker.js";
     realpath.mockImplementation((file: string) => {
       if (file.includes("--require=")) {
         throw Object.assign(new Error("option is not a path"), { code: "ENOENT" });
@@ -350,7 +350,7 @@ it.each(["relative", "alias", "cwd-and-preload"])(
     processRow(
       peer,
       source === "relative"
-        ? ["node", "../o-update-runtime-Held01/worker.js"]
+        ? ["node", "../aurotrone-update-runtime-Held01/worker.js"]
         : source === "alias"
           ? ["node", alias]
           : ["node", `--require=${held}/preload.js`, `${held}/worker.js`],
@@ -360,7 +360,7 @@ it.each(["relative", "alias", "cwd-and-preload"])(
     );
     expectPids([peer], undefined, held);
     expectPids(source === "cwd-and-preload" ? [peer] : [], undefined, other);
-    expectPids([], undefined, "/tmp/o-update-runtime-None01");
+    expectPids([], undefined, "/tmp/aurotrone-update-runtime-None01");
   },
 );
 
@@ -373,7 +373,7 @@ it("preserves unresolved artifact evidence when cwd proves foreign", () => {
       "-r",
       "/unrelated-app/preload.js",
       "-e",
-      "require('/tmp/o-update-runtime-Held01/worker.js')",
+      "require('/tmp/aurotrone-update-runtime-Held01/worker.js')",
     ],
     { cwd: "/unrelated-app" },
   );
@@ -416,8 +416,8 @@ it.each([
 ])(
   "checks runtime evidence despite denied identity inspection: $name",
   ({ uid, evidence, retained }) => {
-    const runtime = "/tmp/o-update-runtime-Held01";
-    const script = evidence === "aurotrone" ? "/app/o.mjs" : "/app/server/index.mjs";
+    const runtime = "/tmp/aurotrone-update-runtime-Held01";
+    const script = evidence === "aurotrone" ? "/app/aurotrone.mjs" : "/app/server/index.mjs";
     processRow(
       peer,
       [
@@ -443,7 +443,7 @@ it.each([
     realpath.mockImplementation((file: string) =>
       file === "/runtime-alias/preload.cjs" ? `${runtime}/preload.cjs` : file,
     );
-    const result = inspectOtherOProcesses(runtime);
+    const result = inspectOtherAurotroneProcesses(runtime);
     expect(result).not.toHaveProperty("error");
     expect("pids" in result && result.pids).toEqual(retained ? [peer] : []);
     if (!retained) {
@@ -455,7 +455,7 @@ it.each([
 it.each(["bridge", "start"])("distinguishes a Bun file from a package task: %s", (script) => {
   processRow(peer, ["bun", "run", "--silent", script], { cwd: "/unrelated-app" });
   realpath.mockImplementation((file: string) =>
-    file === `/unrelated-app/${script}` ? "/app/o.mjs" : file,
+    file === `/unrelated-app/${script}` ? "/app/aurotrone.mjs" : file,
   );
   expectPids(script === "start" ? [] : [peer]);
 });
@@ -495,17 +495,17 @@ afterEach(() => {
 });
 
 it("exempts self and its verified Doctor launcher, but not a same-group peer or child", () => {
-  processRow(launcher, ["node", "/app/o.mjs", "doctor", "--fix"]);
+  processRow(launcher, ["node", "/app/aurotrone.mjs", "doctor", "--fix"]);
   processRow(peer, ["aurotrone", "doctor"]);
-  processRow(peer + 1, ["o-models"], { ppid: self });
+  processRow(peer + 1, ["aurotrone-models"], { ppid: self });
   processRow(peer + 2, ["python", "worker.py"]);
   expectPids([peer, peer + 1]);
 });
 
 it.each([
-  { argv: ["o-doctor"], verified: false },
+  { argv: ["aurotrone-doctor"], verified: false },
   { argv: ["aurotrone", "agent", "--message", "aurotrone", "doctor"], verified: false },
-  { argv: ["node", "/app/o.mjs", "--profile", "work", "doctor", "--fix"], verified: true },
+  { argv: ["node", "/app/aurotrone.mjs", "--profile", "work", "doctor", "--fix"], verified: true },
 ])("exempts only a verified Doctor ancestor: $argv", ({ argv, verified }) => {
   processRow(launcher, argv);
   expectPids(verified ? [] : [launcher]);
@@ -528,7 +528,7 @@ it.each(["missing self", "missing ancestor", "failed enumeration", "container"])
     if (failure === "container") {
       container.mockReturnValue(true);
     }
-    const result = inspectOtherOProcesses();
+    const result = inspectOtherAurotroneProcesses();
     if (failure === "container") {
       expect(result).toEqual({ error: expect.stringContaining("Host process visibility") });
       expect(directory).not.toHaveBeenCalled();
@@ -548,7 +548,7 @@ it.each([
   ({ state, flags, dead, clear }) => {
     processRow(peer, [], { state, flags });
     definitelyDead.mockReturnValue(dead);
-    const result = inspectOtherOProcesses();
+    const result = inspectOtherAurotroneProcesses();
     if (clear) {
       expect(result).toEqual({ pids: [] });
     } else {
@@ -561,7 +561,7 @@ it("uses native Darwin arguments and explicit foreign system-service facts", () 
   mockProcessPlatform("darwin");
   const foreignUid = (process.getuid?.() ?? 501) + 1;
   rows.get(1)!.uid = foreignUid;
-  processRow(peer, ["node", "/app with spaces/o.mjs", "status"]);
+  processRow(peer, ["node", "/app with spaces/aurotrone.mjs", "status"]);
   census.mockImplementation(() => ({
     status: 0,
     stdout: [...rows].map(([pid, row]) => `p${pid}\0n${row.cwd ?? "/foreign"}\0\n`).join(""),
@@ -573,7 +573,7 @@ it("uses native Darwin arguments and explicit foreign system-service facts", () 
   );
   expectPids([peer]);
   rows.delete(peer);
-  rows.get(1)!.cwd = "/tmp/o-plugin-build-abc123/package";
+  rows.get(1)!.cwd = "/tmp/aurotrone-plugin-build-abc123/package";
   expectPids([1]);
 });
 
@@ -586,16 +586,16 @@ it("keeps Rosetta custody uncertain and names native arm64 Node.js for update re
       "Cannot inspect Darwin process arguments under Rosetta; run Aurotrone with native arm64 Node.js.",
     );
   });
-  expect(inspectOtherOProcesses()).toEqual({
+  expect(inspectOtherAurotroneProcesses()).toEqual({
     error: expect.stringContaining("native arm64 Node.js"),
   });
-  expect(inspectOtherOProcesses(references).error).toBe(
+  expect(inspectOtherAurotroneProcesses(references).error).toBe(
     "Host process census is unavailable under Rosetta; run aurotrone update repair with native arm64 Node.js.",
   );
 });
 
 function mockDarwinBatch(lsof: { status: number | null; stdout: string; error?: Error }) {
-  processRow(launcher, ["node", "/app/o.mjs", "doctor", "--fix"]);
+  processRow(launcher, ["node", "/app/aurotrone.mjs", "doctor", "--fix"]);
   mockProcessPlatform("darwin");
   census.mockReturnValue(lsof);
   darwinCommand.mockImplementation((pid: number) => ({ argv: rows.get(pid)!.argv }));
@@ -613,7 +613,7 @@ it.each([peer, launcher, self])(
       }
       return { argv: rows.get(pid)!.argv };
     });
-    expect(inspectOtherOProcesses()).toEqual({
+    expect(inspectOtherAurotroneProcesses()).toEqual({
       pids: incompletePid === self ? [peer + 1] : [incompletePid, peer + 1],
       ...(incompletePid === self
         ? {}
@@ -627,7 +627,7 @@ it.each([peer, launcher, self])(
 );
 
 it("classifies title-erased Darwin runtimes whose environment is unbounded", () => {
-  processRow(peer, ["o-gateway", "", "", ""]);
+  processRow(peer, ["aurotrone-gateway", "", "", ""]);
   processRow(peer + 1, ["node", "/standalone/server.mjs"]);
   processRow(peer + 2, ["/bin/sleep", "60"]);
   mockDarwinBatch({ status: 0, stdout: "" });
@@ -641,7 +641,7 @@ it("classifies title-erased Darwin runtimes whose environment is unbounded", () 
       ...(pid === peer || pid === peer + 1 ? { serviceMarkerUnavailable: true } : {}),
     };
   });
-  expect(inspectOtherOProcesses("/tmp/o-update-runtime-Held01")).toEqual({
+  expect(inspectOtherAurotroneProcesses("/tmp/aurotrone-update-runtime-Held01")).toEqual({
     pids: [peer + 1, peer + 2],
     warnings: [
       `Could not verify runtime custody for PID ${peer + 1}: process environment is unreadable`,
@@ -651,15 +651,15 @@ it("classifies title-erased Darwin runtimes whose environment is unbounded", () 
 });
 
 it("releases runtimes from the macOS app but not from a CLI command it starts", () => {
-  const app = "/Applications/O.app/Contents/MacOS/O";
+  const app = "/Applications/Aurotrone.app/Contents/MacOS/Aurotrone";
   processRow(peer, [app, "--attach-only"]);
   processRow(peer + 1, ["aurotrone", "", ""], { ppid: peer });
   mockDarwinBatch({ status: 0, stdout: "" });
   darwinCommand.mockImplementation((pid: number) => ({
     argv: rows.get(pid)!.argv,
-    executable: pid === peer ? app : "/Applications/O.app/Contents/Resources/bin/bun",
+    executable: pid === peer ? app : "/Applications/Aurotrone.app/Contents/Resources/bin/bun",
   }));
-  expectPids([peer + 1], undefined, "/tmp/o-update-runtime-Held01");
+  expectPids([peer + 1], undefined, "/tmp/aurotrone-update-runtime-Held01");
 });
 
 it("retains Darwin cwd holders from one partial batch without trusting other PID records", () => {
@@ -667,7 +667,7 @@ it("retains Darwin cwd holders from one partial batch without trusting other PID
   processRow(peer + 1, ["bun", "run", "--silent", "start"]);
   mockDarwinBatch({
     status: 1,
-    stdout: `p1\0n/\0\np${peer}\0fcwd\0n/tmp/o-plugin-build-abc123/package\0\np999999999\0n/tmp/o-update-runtime-Ab1234\0\np${peer + 1}\0n/tmp/unrelated\0`,
+    stdout: `p1\0n/\0\np${peer}\0fcwd\0n/tmp/aurotrone-plugin-build-abc123/package\0\np999999999\0n/tmp/aurotrone-update-runtime-Ab1234\0\np${peer + 1}\0n/tmp/unrelated\0`,
   });
   expectPids([peer]);
   expect(census.mock.calls.filter(([command]) => command.endsWith("lsof"))).toHaveLength(1);
@@ -697,7 +697,7 @@ function expectReferences(
   unverifiedPids: number[] = [],
   handoff: HandoffReferences = references,
 ) {
-  expect(inspectOtherOProcesses(handoff)).toEqual({
+  expect(inspectOtherAurotroneProcesses(handoff)).toEqual({
     matchingPids,
     unverifiedPids,
     ...(unverifiedPids.length
@@ -715,7 +715,7 @@ it.each([
   processRow(peer + 1, ["(sd-pam)"], { ppid: peer, uid: 1000, cwd: denied() });
   const handoffRefs = {
     runId: "systemd-update-run",
-    artifactPaths: ["/tmp/o-update-runtime-Ab1234"],
+    artifactPaths: ["/tmp/aurotrone-update-runtime-Ab1234"],
   };
   expectPids([]);
   expectReferences([], [], handoffRefs);
@@ -743,7 +743,7 @@ it.each([0, 1000])(
 );
 
 it("finds orphaned handoff references while excluding only its verified updater launcher", () => {
-  processRow(launcher, ["node", "/app/o.mjs", "update", "repair", references.runId]);
+  processRow(launcher, ["node", "/app/aurotrone.mjs", "update", "repair", references.runId]);
   processRow(peer, ["node", "--run-id=update-run-123"]);
   processRow(peer + 1, ["node", "worker.js"], { cwd: "/tmp/retained runtime/tree" });
   processRow(peer + 2, ["node", "/tmp/retained runtime/tree/worker.js"]);
@@ -760,8 +760,8 @@ it("finds orphaned handoff references while excluding only its verified updater 
     'import("file:///tmp/retained%20runtime/tree/worker.js")',
   ]);
   expectReferences([peer, peer + 1, peer + 2, peer + 5]);
-  processRow(launcher, ["o-update", references.runId]);
-  expect(inspectOtherOProcesses(references).matchingPids).toContain(launcher);
+  processRow(launcher, ["aurotrone-update", references.runId]);
+  expect(inspectOtherAurotroneProcesses(references).matchingPids).toContain(launcher);
 });
 
 it.each(["linux", "darwin"] as const)(
@@ -801,7 +801,7 @@ it("names an unreadable same-user PID without exposing its process data", () => 
   processRow(peer, [], {
     commandError: Object.assign(new Error("private-process-value"), { code: "EACCES" }),
   });
-  const observed = inspectOtherOProcesses(references);
+  const observed = inspectOtherAurotroneProcesses(references);
   expect(observed.unverifiedPids).toEqual([peer]);
   expect(observed.error).toContain("census is incomplete");
   expect(JSON.stringify(observed)).not.toContain("private-process-value");
@@ -829,7 +829,7 @@ it.each(["denied", "empty"])("preserves Doctor's refusal for foreign Linux %s ar
     uid: 2000,
     ...(kind === "denied" ? { commandError: denied() } : {}),
   });
-  expect(inspectOtherOProcesses()).toHaveProperty("error");
+  expect(inspectOtherAurotroneProcesses()).toHaveProperty("error");
 });
 
 it("retains known matching PIDs when later inspection exhausts the census budget", () => {
@@ -844,7 +844,7 @@ it("retains known matching PIDs when later inspection exhausts the census budget
     }
     return false;
   });
-  expect(inspectOtherOProcesses(references)).toMatchObject({
+  expect(inspectOtherAurotroneProcesses(references)).toMatchObject({
     matchingPids: [peer],
     error: expect.stringContaining("census is incomplete"),
   });
@@ -895,19 +895,19 @@ it("reports shared-root work unless its whole ancestry began after the family de
   const familyDeadline = 1_000_000;
   const after = familyDeadline + 1;
   const before = familyDeadline - 1;
-  const installation = "/srv/o";
+  const installation = "/srv/aurotrone";
   const candidate = `${installation}/.aurotrone-update-child-candidate`;
   const manager = peer + 20;
   const shell = peer + 21;
-  const gateway = ["node", `${installation}/o.mjs`, "gateway", "run"];
+  const gateway = ["node", `${installation}/aurotrone.mjs`, "gateway", "run"];
   processRow(manager, ["/usr/lib/systemd/systemd", "--user"], { uid: 1000, cwd: "/" });
   processRow(shell, ["/usr/bin/tmux"], { cwd: "/home/operator" });
   processRow(peer, gateway);
   processRow(peer + 1, gateway);
-  processRow(peer + 2, ["node", `${installation}/o.mjs`, "--run-id=update-run-123"]);
+  processRow(peer + 2, ["node", `${installation}/aurotrone.mjs`, "--run-id=update-run-123"]);
   processRow(peer + 3, gateway, { ppid: shell });
   processRow(peer + 4, gateway, { ppid: manager });
-  processRow(peer + 5, ["node", `${candidate}/o.mjs`]);
+  processRow(peer + 5, ["node", `${candidate}/aurotrone.mjs`]);
   setLineage(
     "root",
     [[peer, after]],
@@ -931,13 +931,13 @@ it("reports shared-root work unless its whole ancestry began after the family de
 
   expectReferences([peer + 1, peer + 2, peer + 3, peer + 5], [], { ...handoff, familyDeadline });
   const holders = [peer, peer + 1, peer + 2, peer + 3, peer + 4, peer + 5];
-  expect(inspectOtherOProcesses(handoff).matchingPids).toEqual(holders);
+  expect(inspectOtherAurotroneProcesses(handoff).matchingPids).toEqual(holders);
   const complete = ancestry.getMockImplementation()!;
   ancestry.mockImplementation((pid: number) => ({
     ...complete(pid),
     stoppedBy: "unreadable-parent",
   }));
-  expect(inspectOtherOProcesses({ ...handoff, familyDeadline }).matchingPids).toEqual(
+  expect(inspectOtherAurotroneProcesses({ ...handoff, familyDeadline }).matchingPids).toEqual(
     holders,
   );
 });

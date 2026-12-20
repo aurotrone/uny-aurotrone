@@ -27,8 +27,8 @@ it("uses agent-scoped skills, resolved install records, and the single request d
   const script = join(scripts, "inventory.mjs");
   copyFileSync(resolve("skills/create-template/scripts/inventory.mjs"), script);
   symlinkSync(resolve("node_modules"), join(workspace, "node_modules"), "junction");
-  const path = join(workspace, ".o", "template-drafts", draftId + ".json");
-  mkdirSync(join(workspace, ".o", "template-drafts"), { recursive: true });
+  const path = join(workspace, ".aurotrone", "template-drafts", draftId + ".json");
+  mkdirSync(join(workspace, ".aurotrone", "template-drafts"), { recursive: true });
   const portrait = Buffer.from(
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
     "base64",
@@ -70,19 +70,19 @@ it("uses agent-scoped skills, resolved install records, and the single request d
       skills: [
         {
           name: "managed",
-          source: "o-managed",
+          source: "aurotrone-managed",
           eligible: true,
           aurohub: { valid: true, slug: "brief", ownerHandle: "vendor", installedVersion: "1.0.2" },
         },
         {
           name: "local",
-          source: "o-workspace",
+          source: "aurotrone-workspace",
           eligible: true,
           baseDir: join(workspace, "skills", "actual-dir"),
         },
         {
           name: "private",
-          source: "o-managed",
+          source: "aurotrone-managed",
           eligible: true,
           blockedByAgentFilter: true,
           aurohub: { valid: true, slug: "hidden", installedVersion: "1.0.0" },

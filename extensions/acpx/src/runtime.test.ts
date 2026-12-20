@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { RequestedModelUnsupportedError } from "@aurotrone/acpx-cli/runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { RequestedModelUnsupportedError } from "acpx/runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   AcpRuntimeError,
@@ -30,10 +30,10 @@ const CODEX_ACP_COMMAND = "npx @agentclientprotocol/codex-acp@1.11.0";
 const sessionKey = "agent:codex:acp:binding:test";
 const testHandle = { sessionKey, backend: "acpx", runtimeSessionName: sessionKey };
 const ensureInput = { sessionKey, agent: "codex", mode: "persistent" as const };
-const WRAPPER_ROOT = "/tmp/o/acpx";
+const WRAPPER_ROOT = "/tmp/aurotrone/acpx";
 const gatewayOptions = {
-  oGatewayInstanceId: "gateway-test",
-  oWrapperRoot: WRAPPER_ROOT,
+  aurotroneGatewayInstanceId: "gateway-test",
+  aurotroneWrapperRoot: WRAPPER_ROOT,
 };
 const closeInput = { handle: testHandle, reason: "user-close" };
 const progress: AcpRuntimeEvent = { type: "text_delta", text: "Progress" };
@@ -82,7 +82,7 @@ function persistentSession(agentCommand = CODEX_ACP_WRAPPER_COMMAND) {
 function leasedRuntime(
   record?: Record<string, unknown>,
   cleanup?: Parameters<typeof makeRuntime>[2],
-  wrapperRoot = "/tmp/o/acpx",
+  wrapperRoot = "/tmp/aurotrone/acpx",
 ) {
   const baseStore = sessionStore(record);
   const leaseStore = makeLeaseStore();
@@ -90,7 +90,7 @@ function leasedRuntime(
     ...makeLeasedRuntime(
       baseStore,
       leaseStore,
-      cleanup?.oProcessCleanup,
+      cleanup?.aurotroneProcessCleanup,
       `node "${path.join(wrapperRoot, "codex-acp-wrapper.mjs")}"`,
       wrapperRoot,
     ),
@@ -111,15 +111,15 @@ function commandForLease(leaseId: string, gateway = "gateway-test") {
 }
 
 async function diagnosticRuntime(message: string) {
-  const wrapperRoot = tempDirs.make("o-acpx-runtime-");
+  const wrapperRoot = tempDirs.make("aurotrone-acpx-runtime-");
   await fs.writeFile(path.join(wrapperRoot, "codex-acp-wrapper.stderr.diagnostic.log"), message);
   return makeRuntime(
     sessionStore({
       acpxRecordId: sessionKey,
       agentCommand: CODEX_ACP_WRAPPER_COMMAND,
-      oLeaseId: "diagnostic",
+      aurotroneLeaseId: "diagnostic",
     }),
-    { oWrapperRoot: wrapperRoot },
+    { aurotroneWrapperRoot: wrapperRoot },
   );
 }
 
@@ -245,7 +245,7 @@ describe("AcpxRuntime fresh reset wrapper", () => {
   it("strips the Bedrock prefix for a portable Claude wrapper command", async () => {
     const { runtime, ensure } = makeAgentRuntime(
       "claude",
-      'Node.EXE "C:/o/acpx/claude-agent-acp-wrapper.mjs"',
+      'Node.EXE "C:/aurotrone/acpx/claude-agent-acp-wrapper.mjs"',
     );
     await runtime.ensureSession({
       ...ensureInput,
@@ -275,7 +275,7 @@ describe("AcpxRuntime fresh reset wrapper", () => {
   ])(
     "reports a redacted, UTF-16-safe initialization diagnostic ($forbidden)",
     async ({ stderr, expected, forbidden }) => {
-      const wrapperRoot = tempDirs.make("o-acpx-runtime-");
+      const wrapperRoot = tempDirs.make("aurotrone-acpx-runtime-");
       const { runtime, delegate, leaseStore } = leasedRuntime(undefined, undefined, wrapperRoot);
       vi.spyOn(delegate, "ensureSession").mockImplementation(async () => {
         await observeLaunch(runtime, { sessionKey });
@@ -658,7 +658,7 @@ describe("AcpxRuntime fresh reset wrapper", () => {
     await observeLaunch(runtime, { sessionKey, command: String(saved.agentCommand), pid: 888 });
     await wrappedStore.save({ ...saved, pid: 888 });
     expect(Array.from(leaseStore.leases.values())).toEqual([
-      expect.objectContaining({ leaseId: saved.oLeaseId, rootPid: 888 }),
+      expect.objectContaining({ leaseId: saved.aurotroneLeaseId, rootPid: 888 }),
     ]);
   });
 
@@ -666,7 +666,7 @@ describe("AcpxRuntime fresh reset wrapper", () => {
     const command = commandForLease("abandoned");
     const { runtime, delegate, leaseStore } = closingRuntime(
       savedSession({ agentCommand: command }),
-      { oProcessCleanup: { listProcesses: async () => [] } },
+      { aurotroneProcessCleanup: { listProcesses: async () => [] } },
     );
     await observeLaunch(runtime, { sessionKey, command });
     const result = createDeferred<{ status: "cancelled" }>();
@@ -727,7 +727,7 @@ describe("AcpxRuntime fresh reset wrapper", () => {
       const { runtime, leaseStore } = closingRuntime(
         savedSession({ agentCommand: commandForLease("close-list"), pid: 777 }),
         {
-          oProcessCleanup: {
+          aurotroneProcessCleanup: {
             listProcesses,
             ...(evidence === "windows" ? { platform: "win32" as const } : {}),
           },
@@ -748,11 +748,11 @@ describe("AcpxRuntime fresh reset wrapper", () => {
       {
         acpxRecordId: sessionKey,
         agentCommand: CODEX_ACP_WRAPPER_COMMAND,
-        oLeaseId: "old",
+        aurotroneLeaseId: "old",
         pid: 940,
       },
       {
-        oProcessCleanup: {
+        aurotroneProcessCleanup: {
           listProcesses: async () => [
             { pid: 930, ppid: 1, command: commandForLease("old") },
             { pid: 940, ppid: 1, command: commandForLease("current") },
@@ -781,7 +781,7 @@ describe("AcpxRuntime fresh reset wrapper", () => {
     [
       "reused lease",
       commandForLease("other-lease"),
-      { oGatewayInstanceId: "gateway-test", oLeaseId: "lease-record" },
+      { aurotroneGatewayInstanceId: "gateway-test", aurotroneLeaseId: "lease-record" },
     ],
   ] as const)("validates fallback close ownership for %s", async (_name, command, metadata) => {
     const killProcess = vi.fn();
@@ -794,7 +794,7 @@ describe("AcpxRuntime fresh reset wrapper", () => {
       }),
       gatewayOptions,
       {
-        oProcessCleanup: {
+        aurotroneProcessCleanup: {
           listProcesses: async () => [
             { pid: 920, ppid: 1, command },
             { pid: 921, ppid: 920, command: "node child.js" },

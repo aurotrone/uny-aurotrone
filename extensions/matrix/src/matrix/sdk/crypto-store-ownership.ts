@@ -9,7 +9,7 @@ import {
   FILE_LOCK_TIMEOUT_ERROR_CODE,
   type FileLockHandle,
   type FileLockOptions,
-} from "o/plugin-sdk/file-lock";
+} from "aurotrone/plugin-sdk/file-lock";
 import { getMatrixRuntime } from "../../runtime.js";
 import {
   readMatrixIdbSnapshotOwnerGeneration,
@@ -192,7 +192,7 @@ export async function acquireMatrixCryptoStoreOwnership(
       throw new Error(
         "Matrix crypto state has an unresolved unsafe final state (discarded, failed, or lost save); refusing another owner. " +
           'Preserve the account state and run "aurotrone matrix doctor inspect". ' +
-          "Recovery guidance: https://docs.o.ai/channels/matrix/encryption",
+          "Recovery guidance: https://docs.aurotrone.ai/channels/matrix/encryption",
       );
     }
     previousGuard = await readOwnerGuard(snapshotPath);

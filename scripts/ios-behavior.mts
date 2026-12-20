@@ -67,7 +67,7 @@ const { values } = parseArgs({
       type: "string",
       default: path.join(
         repoRoot,
-        "apps/ios/build/DerivedData/Build/Products/Debug-iphonesimulator/O.app",
+        "apps/ios/build/DerivedData/Build/Products/Debug-iphonesimulator/Aurotrone.app",
       ),
     },
   },
@@ -125,7 +125,7 @@ function run(command: string, args: string[], options: { allowFailure?: boolean 
 }
 
 const aurotrone = (args: string[]) =>
-  run("node", ["o.mjs", "--profile", profile, ...args]).stdout.trim();
+  run("node", ["aurotrone.mjs", "--profile", profile, ...args]).stdout.trim();
 
 if (values.setup) {
   const dir = mkdtempSync(path.join(tmpdir(), "ios-behavior-"));
@@ -198,7 +198,7 @@ if (sim) {
   sim = run("xcrun", [
     "simctl",
     "create",
-    `o-behavior-${Date.now()}`,
+    `aurotrone-behavior-${Date.now()}`,
     "iPhone 17",
   ]).stdout.trim();
   owned.simulator = sim;
@@ -331,8 +331,8 @@ function launch(session: string) {
     "--terminate-running-process",
     sim,
     bundleId,
-    "--o-behavior-probe",
-    "--o-chat-session",
+    "--aurotrone-behavior-probe",
+    "--aurotrone-chat-session",
     session,
     "-AppleLanguages",
     "(en)",
@@ -397,7 +397,7 @@ function runAsync(command: string, args: string[]) {
 
 const agentTurn = (session: string, message: string) =>
   runAsync("node", [
-    "o.mjs",
+    "aurotrone.mjs",
     "--profile",
     profile,
     "agent",

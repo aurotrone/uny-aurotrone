@@ -17,7 +17,7 @@ import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
 } from "../../../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { createPresencePublisher } from "../presence-events.js";
 
 // mock-isolation: Hello completion uses a fixed health snapshot without starting health refreshes.
@@ -127,7 +127,7 @@ function createFailedHelloContext(
     },
     frame: { id: "hello-setup" },
     connectParams: {
-      client: { id: "o-ios", version: "dev", platform: "test", mode: "backend" },
+      client: { id: "aurotrone-ios", version: "dev", platform: "test", mode: "backend" },
       role: "operator",
       scopes: bootstrapProfile.scopes,
     },
@@ -147,7 +147,7 @@ async function rejectHello() {
 afterEach(() => vi.clearAllMocks());
 
 aroundEach((runTest) =>
-  withOTestState({ label: "ws-setup-completion", layout: "state-only" }, runTest),
+  withAurotroneTestState({ label: "ws-setup-completion", layout: "state-only" }, runTest),
 );
 
 it.each([false, true])(

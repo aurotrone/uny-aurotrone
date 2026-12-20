@@ -11,7 +11,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { getHeapStatistics } from "node:v8";
 import type { SandboxContext } from "../../src/agents/sandbox/types.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 
 const { values } = parseArgs({
   options: {
@@ -127,7 +127,7 @@ if (values["setup-hook"]) {
     "--setup-hook needs a repository created with --fixture --setup-hook",
   );
 }
-const key = Symbol.for("o.perf.worktree-creation");
+const key = Symbol.for("aurotrone.perf.worktree-creation");
 let gitTimings: Record<string, { count: number; elapsedMs: number }> = {};
 let workerTimings: Record<string, { count: number; elapsedMs: number }> = {};
 const record = (target: typeof gitTimings, name: string, elapsedMs: number) => {
@@ -151,7 +151,7 @@ let snapshotEntered: (() => void) | undefined;
 let allocationWaitMs = 0;
 const evictionDelayMs = Number(values["eviction-delay-ms"] ?? 0);
 assert(Number.isFinite(evictionDelayMs) && evictionDelayMs >= 0);
-const contentionKey = Symbol.for("o.perf.worktree-contention");
+const contentionKey = Symbol.for("aurotrone.perf.worktree-contention");
 Reflect.set(globalThis, contentionKey, {
   async snapshot() {
     if (snapshotEntered) {
@@ -218,7 +218,7 @@ const hooks = registerHooks({
       assert(source.includes(declaration));
       source = source.replace(declaration, "async function captureMeasuredSnapshot(");
       source += `\nexport async function captureManagedWorktreeSnapshot(...args: Parameters<typeof captureMeasuredSnapshot>) {
-        await globalThis[Symbol.for("o.perf.worktree-contention")].snapshot();
+        await globalThis[Symbol.for("aurotrone.perf.worktree-contention")].snapshot();
         return await captureMeasuredSnapshot(...args);
       }`;
       return { format: "module-typescript", shortCircuit: true, source };
@@ -230,7 +230,7 @@ const hooks = registerHooks({
       source = source.replace(declaration, "function startMeasuredPhase(");
       source += `\nexport function startWorktreePreparationPhase(...args: Parameters<typeof startMeasuredPhase>) {
         const finish = startMeasuredPhase(...args);
-        const measure = globalThis[Symbol.for("o.perf.worktree-contention")].phase(preparation.getStore() ? args[0] : undefined);
+        const measure = globalThis[Symbol.for("aurotrone.perf.worktree-contention")].phase(preparation.getStore() ? args[0] : undefined);
         return () => { measure(); finish(); };
       }`;
       return { format: "module-typescript", shortCircuit: true, source };
@@ -248,21 +248,21 @@ const hooks = registerHooks({
       assert(source.includes(declaration));
       source = source.replace(declaration, `async function ${name}Measured(`);
       source += `\nexport async function ${name}(...args: Parameters<typeof ${name}Measured>) {
-        const finish = globalThis[Symbol.for("o.perf.worktree-creation")](args[1]);
+        const finish = globalThis[Symbol.for("aurotrone.perf.worktree-creation")](args[1]);
         try { return await ${name}Measured(...args); } finally { finish(); }
       }\n`;
     }
     return { format: "module-typescript", shortCircuit: true, source };
   },
 });
-const diagnostics = channel("o.git.operation");
+const diagnostics = channel("aurotrone.git.operation");
 const observe = (message: unknown) => {
   const event = message as { operation: string; elapsedMs: number };
   record(workerTimings, event.operation, event.elapsedMs);
 };
 diagnostics.subscribe(observe);
 const { setRuntimeConfigSnapshot } = await import("../../src/config/runtime-snapshot.js");
-const config: OConfig = {
+const config: AurotroneConfig = {
   ...(values["first-send-image"]
     ? {
         agents: {
@@ -288,7 +288,7 @@ setRuntimeConfigSnapshot(config, config);
 if (values["agent-db-fixture"]) {
   const destination = path.join(
     process.env.AUROTRONE_STATE_DIR!,
-    "agents/main/agent/o-agent.sqlite",
+    "agents/main/agent/aurotrone-agent.sqlite",
   );
   await fs.mkdir(path.dirname(destination), { recursive: true });
   if (process.platform === "darwin") {
@@ -338,9 +338,9 @@ const projectSelection = values["project-routing"]
         await import("../../src/projects/project-registration.js");
       const { withProjectCheckoutLifecycle } =
         await import("../../src/projects/project-checkout.js");
-      const { captureOStateWorkerContext } =
-        await import("../../src/state/o-state-worker-context.js");
-      const context = captureOStateWorkerContext({ env: process.env });
+      const { captureAurotroneStateWorkerContext } =
+        await import("../../src/state/aurotrone-state-worker-context.js");
+      const context = captureAurotroneStateWorkerContext({ env: process.env });
       const prepared = await prepareProjectRegistration({
         path: repo,
         source: "cloned",

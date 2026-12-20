@@ -18,7 +18,7 @@ import {
   CANCEL_HINT,
   countCancelHints,
   SystemAgentWizardAnswerError,
-  type OConfig,
+  type AurotroneConfig,
   type WizardPrompter,
 } from "./chat-engine.test-support.js";
 import * as hostedSetup from "./hosted-setup.runtime.js";
@@ -367,9 +367,9 @@ describe("SystemAgentChatEngine wizard", () => {
     const baseConfig = inferenceConfig();
     const changedConfig = {
       agents: { defaults: { model: "anthropic/claude-opus-4-8" } },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const verifiedInference = await createAmbientVerifiedBinding(baseConfig);
-    let currentConfig: OConfig = baseConfig;
+    let currentConfig: AurotroneConfig = baseConfig;
     const configModule = await import("../config/config.js");
     vi.mocked(configModule.readConfigFileSnapshot).mockImplementation(async () =>
       configSnapshot(currentConfig),
@@ -603,7 +603,7 @@ describe("SystemAgentChatEngine approval", () => {
           agentDraft: "hatch",
         });
         expect(reply.text).toContain("Your agent is hatching");
-        expect(reply.text).toContain("You can return through Settings → Ask O.");
+        expect(reply.text).toContain("You can return through Settings → Ask Aurotrone.");
       } else {
         expect(reply.action).toBe("none");
         expect(reply.agentDraft).toBeUndefined();

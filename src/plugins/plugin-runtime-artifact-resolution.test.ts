@@ -2,9 +2,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withEnv } from "../test-utils/env.js";
-import { clearPluginRegistryLoadCache, loadOPlugins } from "./loader.js";
+import { clearPluginRegistryLoadCache, loadAurotronePlugins } from "./loader.js";
 import { resetPluginLoaderTestStateForTest } from "./loader.test-fixtures.js";
 import { fingerprintPluginRuntimeArtifact } from "./plugin-runtime-artifact-identity.js";
 import { resolvePluginRuntimeArtifact } from "./plugin-runtime-artifact-resolution.js";
@@ -41,7 +41,7 @@ function expectLoaded(registry: ReturnType<typeof loadFixture>, fields: Record<s
 
 function tempRoot() {
   const root = fs.realpathSync(
-    fs.mkdtempSync(path.join(os.tmpdir(), "o-plugin-runtime-artifact-")),
+    fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-plugin-runtime-artifact-")),
   );
   tempDirs.push(root);
   return root;
@@ -58,7 +58,7 @@ function createBundledPluginFixture(builtExtension = ".js", providers?: string[]
   writeJson(path.join(builtRoot, "package.json"), {
     aurotrone: { extensions: [`./index${builtExtension}`], build: { runtimeFormat: "cjs" } },
   });
-  writeJson(path.join(rootDir, "o.plugin.json"), { id: "fixture", configSchema, providers });
+  writeJson(path.join(rootDir, "aurotrone.plugin.json"), { id: "fixture", configSchema, providers });
   const artifact = { rootDir: fs.realpathSync(rootDir), source: fs.realpathSync(source) };
   return {
     ...artifact,
@@ -101,8 +101,8 @@ function withStagingRegistry<T>(
   return withPluginRuntimeRegistryScope(registry, run);
 }
 
-function loadFixture(options: Partial<Parameters<typeof loadOPlugins>[0]> = {}) {
-  return loadOPlugins({
+function loadFixture(options: Partial<Parameters<typeof loadAurotronePlugins>[0]> = {}) {
+  return loadAurotronePlugins({
     cache: false,
     config: fixtureConfig,
     onlyPluginIds: ["fixture"],
@@ -327,7 +327,7 @@ describe("resolvePluginRuntimeArtifact", () => {
     write(fixture.builtSource, 'module.exports = { name: "fixture-built", register() {} };\n');
     fixture.withEnv(
       () => {
-        const config: OConfig = {
+        const config: AurotroneConfig = {
           agents: {
             defaults: { workspace: path.join(packageRoot, "workspace") },
             entries: { main: {} },

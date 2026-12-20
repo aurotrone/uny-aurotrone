@@ -45,7 +45,7 @@ it("releases a forever delay and ignores its closed connection", async ({ gatewa
   await flush();
   first.send("closed", "models.list");
   await flush();
-  const gateway = (gatewayPage.window as MockGatewayWindow).oControlUiE2eGateway!;
+  const gateway = (gatewayPage.window as MockGatewayWindow).aurotroneControlUiE2eGateway!;
   gateway.closeLatest();
   const second = gatewayPage.connect();
   await flush();
@@ -75,7 +75,7 @@ it.for(["resolve", "reject"] as const)(
       gatewayPage.connect("ws://mock-gateway/first"),
       gatewayPage.connect("ws://mock-gateway/second"),
     ] as const;
-    const gateway = (window as MockGatewayWindow).oControlUiE2eGateway;
+    const gateway = (window as MockGatewayWindow).aurotroneControlUiE2eGateway;
     if (!gateway) {
       throw new Error("Mock Gateway was not installed");
     }
@@ -121,7 +121,7 @@ it.for(["resolve", "reject"] as const)(
 it("keeps roster deferrals separate from child queries", async ({ gatewayPage }) => {
   const { window, execute, responses: frames } = gatewayPage;
   execute(createControlUiMockGatewayInitScript());
-  const gateway = (window as MockGatewayWindow).oControlUiE2eGateway;
+  const gateway = (window as MockGatewayWindow).aurotroneControlUiE2eGateway;
   if (!gateway) {
     throw new Error("Mock Gateway was not installed");
   }
@@ -167,7 +167,7 @@ it.for(["resolve", "reject"] as const)(
       }),
     );
     const { send, frames } = gatewayPage.connect();
-    const gateway = (gatewayPage.window as MockGatewayWindow).oControlUiE2eGateway!;
+    const gateway = (gatewayPage.window as MockGatewayWindow).aurotroneControlUiE2eGateway!;
     await flush();
     send("subscription", "sessions.messages.subscribe", {
       key: "agent:main:main",
@@ -200,7 +200,7 @@ it("preserves explicitly supplied deferred subscription payloads", async ({ gate
     }),
   );
   const { send, frames } = gatewayPage.connect();
-  const gateway = (gatewayPage.window as MockGatewayWindow).oControlUiE2eGateway!;
+  const gateway = (gatewayPage.window as MockGatewayWindow).aurotroneControlUiE2eGateway!;
   await flush();
   const key = "agent:main:main";
   const payloads = [
@@ -226,7 +226,7 @@ it("replaces the static startup and history transcript together", async ({ gatew
     }),
   );
   const { request } = gatewayPage.connect();
-  const gateway = (gatewayPage.window as MockGatewayWindow).oControlUiE2eGateway!;
+  const gateway = (gatewayPage.window as MockGatewayWindow).aurotroneControlUiE2eGateway!;
   await flush();
   const messages = [{ role: "assistant", content: "Live witness" }];
   gateway.setHistoryMessages(messages);

@@ -1,7 +1,7 @@
-import type { OPluginToolContext } from "o/plugin-sdk/plugin-entry";
-import type { AgentToolResult } from "o/plugin-sdk/tool-results";
+import type { AurotronePluginToolContext } from "aurotrone/plugin-sdk/plugin-entry";
+import type { AgentToolResult } from "aurotrone/plugin-sdk/tool-results";
 import type { Static, TSchema } from "typebox";
-import type { OConfig, OPluginApi } from "../runtime-api.js";
+import type { AurotroneConfig, AurotronePluginApi } from "../runtime-api.js";
 import { listEnabledFeishuAccounts } from "./accounts.js";
 import { createFeishuToolClient } from "./tool-account.js";
 import { toolExecutionErrorResult } from "./tool-result.js";
@@ -9,7 +9,7 @@ import { resolveToolsConfig } from "./tools-config.js";
 import type { FeishuToolsConfig } from "./types.js";
 
 export function registerFeishuTool<TSchemaType extends TSchema>(
-  api: OPluginApi,
+  api: AurotronePluginApi,
   tool: {
     name: string;
     label: string;
@@ -18,8 +18,8 @@ export function registerFeishuTool<TSchemaType extends TSchema>(
     workspaceAccess?: boolean | "execute";
     parameters: TSchemaType;
     createExecute: (
-      ctx: OPluginToolContext,
-      cfg: OConfig,
+      ctx: AurotronePluginToolContext,
+      cfg: AurotroneConfig,
       createClient: (
         params: { accountId?: string } | undefined,
         label: string,

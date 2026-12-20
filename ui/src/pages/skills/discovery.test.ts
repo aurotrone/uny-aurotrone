@@ -237,7 +237,7 @@ describe("unified skill discovery", () => {
     const container = renderDiscovery({
       libraryEntries: libraries,
       onLibraryOpen,
-      skill: { name: libraries[0]!.name, source: "o-library" },
+      skill: { name: libraries[0]!.name, source: "aurotrone-library" },
     });
     showInstalled(container);
     expect(container.querySelectorAll(".plugin-catalog-card")).toHaveLength(3);

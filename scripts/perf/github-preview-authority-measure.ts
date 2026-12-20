@@ -17,7 +17,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../src/config/runtime-snapshot.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import { startCollectedHeapSampling } from "../lib/heap-sampling.ts";
 
 const iterations = Number(process.argv[2] ?? 3000);
@@ -262,7 +262,7 @@ if (
         );
       };
       const profileId = `ghp_${"1".repeat(32)}`;
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         tools: { github: { profileId, kind: "oauth" } },
         agents: {
           entries: Object.fromEntries(
@@ -271,10 +271,10 @@ if (
         },
       };
       if (sharedOptions) {
-        const state = await import("../../src/state/o-state-db.js");
+        const state = await import("../../src/state/aurotrone-state-db.js");
         const records = await import("../../src/agents/github-oauth-records.js");
-        state.openOStateDatabase();
-        closeState = state.closeOStateDatabaseAsync;
+        state.openAurotroneStateDatabase();
+        closeState = state.closeAurotroneStateDatabaseAsync;
         const now = Date.now();
         await records.writeGitHubOAuthRecord({
           version: 1,
@@ -532,7 +532,7 @@ if (
     },
   };
   const profileId = `ghp_${"1".repeat(32)}`;
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     tools: { github: { profileId } },
     agents: {
       entries: Object.fromEntries(

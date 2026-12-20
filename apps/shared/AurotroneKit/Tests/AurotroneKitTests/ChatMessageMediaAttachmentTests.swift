@@ -1,7 +1,7 @@
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @Suite("Managed chat image attachments")
 struct ChatMessageMediaAttachmentTests {
@@ -16,15 +16,15 @@ struct ChatMessageMediaAttachmentTests {
         code: String,
         reason: String) throws
     {
-        let name = "Dear-O-playback-with-captions-and-a-long-revision-name.mp4"
-        let message = try JSONDecoder().decode(OChatMessage.self, from: Data("""
+        let name = "Dear-Aurotrone-playback-with-captions-and-a-long-revision-name.mp4"
+        let message = try JSONDecoder().decode(AurotroneChatMessage.self, from: Data("""
         {"role":"assistant","content":[{"type":"text","text":"Playback copy"},
           {"type":"attachment_error","attachment":{
             "kind":"video","label":"\(name)","code":"\(code)","mimeType":"video/mp4"}},
           {"type":"text","text":"Learned"}]}
         """.utf8))
-        let cached = try #require(OChatSQLiteTranscriptCache.cacheableMessages([message]).first)
-        let reloaded = try JSONDecoder().decode(OChatMessage.self, from: JSONEncoder().encode(cached))
+        let cached = try #require(AurotroneChatSQLiteTranscriptCache.cacheableMessages([message]).first)
+        let reloaded = try JSONDecoder().decode(AurotroneChatMessage.self, from: JSONEncoder().encode(cached))
         for reply in [message, reloaded] {
             let inlineAttachment = reply.content.first(where: \.isInlineAttachment)
             let failure = try #require(inlineAttachment)
@@ -37,19 +37,19 @@ struct ChatMessageMediaAttachmentTests {
     }
 
     @Test(arguments: [
-        ("document", "application/pdf", "report.pdf", OChatMediaKind.file),
-        ("audio", "audio/mpeg", "recording.mp3", OChatMediaKind.audio),
-        ("video", "video/mp4", "clip.mp4", OChatMediaKind.video),
-        ("image", "image/png", "chart.png", OChatMediaKind.image),
+        ("document", "application/pdf", "report.pdf", AurotroneChatMediaKind.file),
+        ("audio", "audio/mpeg", "recording.mp3", AurotroneChatMediaKind.audio),
+        ("video", "video/mp4", "clip.mp4", AurotroneChatMediaKind.video),
+        ("image", "image/png", "chart.png", AurotroneChatMediaKind.image),
     ])
     func `sent media facts remain visible after history and cache reload`(
         kind: String,
         mimeType: String,
         fileName: String,
-        expectedKind: OChatMediaKind) throws
+        expectedKind: AurotroneChatMediaKind) throws
     {
-        let message = try JSONDecoder().decode(OChatMessage.self, from: Data("""
-        {"role":"user","content":[{"type":"text","text":"See attached."}],"__o":{
+        let message = try JSONDecoder().decode(AurotroneChatMessage.self, from: Data("""
+        {"role":"user","content":[{"type":"text","text":"See attached."}],"__aurotrone":{
           "id":"user-turn","idempotencyKey":"send-1:user","media":[{
             "url":"media://inbound/\(fileName)","kind":"\(kind)","contentType":"\(mimeType)",
             "fileName":"\(fileName)","sizeBytes":1200,"durationMs":1500,"width":640,"height":480
@@ -68,8 +68,8 @@ struct ChatMessageMediaAttachmentTests {
         #expect(attachment.height == 480)
         #expect(attachment.mediaKind == expectedKind)
 
-        let cached = try #require(OChatSQLiteTranscriptCache.cacheableMessages([message]).first)
-        let reloaded = try JSONDecoder().decode(OChatMessage.self, from: JSONEncoder().encode(cached))
+        let cached = try #require(AurotroneChatSQLiteTranscriptCache.cacheableMessages([message]).first)
+        let reloaded = try JSONDecoder().decode(AurotroneChatMessage.self, from: JSONEncoder().encode(cached))
         #expect(reloaded.content == message.content)
         #expect(reloaded.idempotencyKey == "send-1:user")
         #expect(reloaded.transcriptMessageID == "user-turn")
@@ -84,7 +84,7 @@ struct ChatMessageMediaAttachmentTests {
            "fileName":"report.pdf"},
           {"type":"image","mimeType":"image/png","content":"aW1hZ2U="},
           {"type":"image","mimeType":"image/png","content":"b3RoZXI="}
-        ],"__o":{"media":[
+        ],"__aurotrone":{"media":[
           {"url":"media://inbound/report.pdf","contentType":"application/pdf","fileName":"report.pdf"},
           \(malformedFact),
           {"url":"media://inbound/chart.png","kind":"image","contentType":"image/png"},
@@ -92,20 +92,20 @@ struct ChatMessageMediaAttachmentTests {
         ],"mediaImageLayout":{"slots":[{"kind":"inline"},{"kind":"inline","factIndex":2}]}}}
         """.utf8))
 
-        let messages = await OChatViewModel.decodeMessages([raw])
+        let messages = await AurotroneChatViewModel.decodeMessages([raw])
         #expect(messages.count == 1)
         let message = try #require(messages.first)
         #expect(message.content.count == 4)
         #expect(message.content.map(\.mediaKind) == [.file, .image, .image, .audio])
         #expect(message.content.last?.fileName == "recording.mp3")
-        let cached = try #require(OChatSQLiteTranscriptCache.cacheableMessages([message]).first)
-        let reloaded = try JSONDecoder().decode(OChatMessage.self, from: JSONEncoder().encode(cached))
+        let cached = try #require(AurotroneChatSQLiteTranscriptCache.cacheableMessages([message]).first)
+        let reloaded = try JSONDecoder().decode(AurotroneChatMessage.self, from: JSONEncoder().encode(cached))
         #expect(reloaded.content.map(\.mediaKind) == [.file, .image, .image, .audio])
         #expect(reloaded.content.last?.fileName == "recording.mp3")
     }
 
     @Test func `decodes managed document envelope through history and cache`() throws {
-        let message = try JSONDecoder().decode(OChatMessage.self, from: Data("""
+        let message = try JSONDecoder().decode(AurotroneChatMessage.self, from: Data("""
         {"role":"assistant","content":[{"type":"attachment","attachment":{
           "kind":"document","label":"report.csv","mimeType":"text/csv","sizeBytes":12,
           "artifactId":"artifact_managed_media_11111111-1111-4111-8111-111111111111",
@@ -120,14 +120,14 @@ struct ChatMessageMediaAttachmentTests {
         #expect(attachment.isInlineAttachment)
         #expect(attachment.mediaKind == .file)
         #expect(attachment.mediaKind?.acceptsManagedArtifactID(attachment.artifactId ?? "") == true)
-        let cached = try #require(OChatSQLiteTranscriptCache.cacheableMessages([message]).first)
-        let reloaded = try JSONDecoder().decode(OChatMessage.self, from: JSONEncoder().encode(cached))
+        let cached = try #require(AurotroneChatSQLiteTranscriptCache.cacheableMessages([message]).first)
+        let reloaded = try JSONDecoder().decode(AurotroneChatMessage.self, from: JSONEncoder().encode(cached))
         #expect(reloaded.content.first == attachment)
     }
 
     @Test func `decodes canonical managed image fields`() throws {
         let message = try JSONDecoder().decode(
-            OChatMessage.self,
+            AurotroneChatMessage.self,
             from: Data(
                 """
                 {
@@ -158,7 +158,7 @@ struct ChatMessageMediaAttachmentTests {
 
     @Test func `decodes url-only managed video as fetchable inline media`() throws {
         let message = try JSONDecoder().decode(
-            OChatMessage.self,
+            AurotroneChatMessage.self,
             from: Data(
                 """
                 {
@@ -185,16 +185,16 @@ struct ChatMessageMediaAttachmentTests {
     }
 
     @Test(arguments: [
-        (OChatMediaKind.file, "artifact_managed_media_11111111-1111-4111-8111-111111111111", true),
-        (OChatMediaKind.file, "/tmp/report.csv", false),
-        (OChatMediaKind.image, "artifact_managed_image_11111111-1111-4111-8111-111111111111", true),
-        (OChatMediaKind.image, "artifact_managed_media_11111111-1111-4111-8111-111111111111", false),
-        (OChatMediaKind.audio, "artifact_managed_media_11111111-1111-4111-8111-111111111111", true),
-        (OChatMediaKind.video, "artifact_managed_media_11111111-1111-4111-8111-111111111111", true),
-        (OChatMediaKind.video, "artifact_managed_image_11111111-1111-4111-8111-111111111111", false),
+        (AurotroneChatMediaKind.file, "artifact_managed_media_11111111-1111-4111-8111-111111111111", true),
+        (AurotroneChatMediaKind.file, "/tmp/report.csv", false),
+        (AurotroneChatMediaKind.image, "artifact_managed_image_11111111-1111-4111-8111-111111111111", true),
+        (AurotroneChatMediaKind.image, "artifact_managed_media_11111111-1111-4111-8111-111111111111", false),
+        (AurotroneChatMediaKind.audio, "artifact_managed_media_11111111-1111-4111-8111-111111111111", true),
+        (AurotroneChatMediaKind.video, "artifact_managed_media_11111111-1111-4111-8111-111111111111", true),
+        (AurotroneChatMediaKind.video, "artifact_managed_image_11111111-1111-4111-8111-111111111111", false),
     ])
     func `routes managed artifact ids only to their media family`(
-        kind: OChatMediaKind,
+        kind: AurotroneChatMediaKind,
         artifactID: String,
         expected: Bool)
     {
@@ -206,16 +206,16 @@ struct ChatMessageMediaAttachmentTests {
         let second = Self.message(artifactId: "artifact_managed_image_22222222-2222-4222-8222-222222222222")
 
         #expect(
-            OChatViewModel.finalMessageContentFingerprint(for: first) !=
-                OChatViewModel.finalMessageContentFingerprint(for: second))
+            AurotroneChatViewModel.finalMessageContentFingerprint(for: first) !=
+                AurotroneChatViewModel.finalMessageContentFingerprint(for: second))
         #expect(
-            OChatViewModel.messageContentFingerprint(for: first) !=
-                OChatViewModel.messageContentFingerprint(for: second))
+            AurotroneChatViewModel.messageContentFingerprint(for: first) !=
+                AurotroneChatViewModel.messageContentFingerprint(for: second))
     }
 
     @Test func `derives stable identity for shipped managed image blocks`() throws {
         let message = try JSONDecoder().decode(
-            OChatMessage.self,
+            AurotroneChatMessage.self,
             from: Data(
                 """
                 {
@@ -236,7 +236,7 @@ struct ChatMessageMediaAttachmentTests {
     @Test func `transcript cache preserves references without image bytes`() throws {
         let message = Self.message(
             artifactId: "artifact_managed_image_11111111-1111-4111-8111-111111111111")
-        let cached = try #require(OChatSQLiteTranscriptCache.cacheableMessages([message]).first)
+        let cached = try #require(AurotroneChatSQLiteTranscriptCache.cacheableMessages([message]).first)
         let image = try #require(cached.content.first)
 
         #expect(image.artifactId == message.content.first?.artifactId)
@@ -244,11 +244,11 @@ struct ChatMessageMediaAttachmentTests {
         #expect(image.content == nil)
     }
 
-    private static func message(artifactId: String) -> OChatMessage {
-        OChatMessage(
+    private static func message(artifactId: String) -> AurotroneChatMessage {
+        AurotroneChatMessage(
             role: "assistant",
             content: [
-                OChatMessageContent(
+                AurotroneChatMessageContent(
                     type: "image",
                     text: nil,
                     mimeType: "image/png",

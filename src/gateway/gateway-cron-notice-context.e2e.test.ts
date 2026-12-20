@@ -3,12 +3,12 @@ import { DatabaseSync } from "node:sqlite";
 import { text as readText } from "node:stream/consumers";
 import { expect, it } from "vitest";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withServer } from "../plugin-sdk/test-helpers/http-test-server.js";
-import { closeOAgentDatabaseByPathAsync } from "../state/o-agent-db-lifecycle.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
+import { closeAurotroneAgentDatabaseByPathAsync } from "../state/aurotrone-agent-db-lifecycle.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import type { GatewayClient } from "./client.js";
 import type { GatewayServer } from "./server.js";
 import { disconnectGatewayClient, startGatewayWithClient } from "./test-helpers.e2e.js";
@@ -68,9 +68,9 @@ it(
   "shows the latest scheduler notice to the model as quoted data before the user's reply, fresh and resumed",
   { timeout: 180_000 },
   async () => {
-    const state = await createOTestState({
+    const state = await createAurotroneTestState({
       layout: "home",
-      prefix: "o-cron-notice-context-",
+      prefix: "aurotrone-cron-notice-context-",
       env: {
         AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
         AUROTRONE_SKIP_CHANNELS: "1",
@@ -122,7 +122,7 @@ it(
             models: { mode: "replace", providers: { [provider.providerId]: provider.config } },
             plugins: { slots: { memory: "none" } },
             tools: { profile: "minimal" },
-          } satisfies OConfig;
+          } satisfies AurotroneConfig;
           const usage = {
             input: 1,
             output: 1,
@@ -143,14 +143,14 @@ it(
           });
           const mirror = (text: string, marker: Record<string, unknown>, timestamp: number) => ({
             role: "assistant",
-            api: "o-transcript",
+            api: "aurotrone-transcript",
             provider: "aurotrone",
             model: "delivery-mirror",
             content: [{ type: "text", text }],
             stopReason: "stop",
             timestamp,
             usage: { ...usage, input: 0, output: 0, totalTokens: 0 },
-            oDeliveryMirror: marker,
+            aurotroneDeliveryMirror: marker,
             idempotencyKey: `seed:${randomUUID()}`,
           });
           const cronNotice = mirror(
@@ -165,7 +165,7 @@ it(
               ...assistant(HEARTBEAT_FAILURE, SHOWN_AT - 3_600_000),
               provider: "aurotrone",
               model: "automation-result",
-              oAutomation: { kind: "cron", jobId: "heartbeat", runId: "cron:heartbeat:1" },
+              aurotroneAutomation: { kind: "cron", jobId: "heartbeat", runId: "cron:heartbeat:1" },
             },
           ];
           const transcripts: Record<string, unknown[]> = {
@@ -191,9 +191,9 @@ it(
               mirror("SUPPRESSED_MIRROR", { kind: "channel-final-suppressed" }, SHOWN_AT + 1),
             ],
           };
-          const databasePath = openOAgentDatabase({ agentId: "main" }).path;
+          const databasePath = openAurotroneAgentDatabase({ agentId: "main" }).path;
           await closeStateDatabaseForTest();
-          await closeOAgentDatabaseByPathAsync(databasePath);
+          await closeAurotroneAgentDatabaseByPathAsync(databasePath);
           const database = new DatabaseSync(databasePath);
           try {
             database.exec("PRAGMA foreign_keys=ON; PRAGMA locking_mode=EXCLUSIVE; BEGIN EXCLUSIVE");
@@ -285,10 +285,10 @@ it(
           );
 
           const history = await gateway.client.request<{
-            messages: Array<{ role?: string; content?: unknown; oDeliveryMirror?: unknown }>;
+            messages: Array<{ role?: string; content?: unknown; aurotroneDeliveryMirror?: unknown }>;
           }>("chat.history", { sessionKey: fixKey, limit: 50 });
           expect(
-            history.messages.filter((message) => message.oDeliveryMirror !== undefined),
+            history.messages.filter((message) => message.aurotroneDeliveryMirror !== undefined),
           ).toHaveLength(1);
           expect(JSON.stringify(history.messages)).not.toContain(NOTICE_LABEL);
           expect(requests).toHaveLength(4);

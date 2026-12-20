@@ -14,12 +14,12 @@ import {
   resolveRegisteredSqliteTranscriptArchiveName,
 } from "../config/sessions/session-accessor.sqlite-archive-artifact.js";
 import { resolveSqliteTranscriptArchiveDirectory } from "../config/sessions/session-accessor.sqlite-scope.js";
-import { withAgentDatabaseMaintenanceLease } from "../state/o-agent-db-maintenance-lease.js";
+import { withAgentDatabaseMaintenanceLease } from "../state/aurotrone-agent-db-maintenance-lease.js";
 import {
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
-import { ensureSessionTranscriptArchiveSchema } from "../state/o-agent-session-transcript-archive-schema.js";
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
+import { ensureSessionTranscriptArchiveSchema } from "../state/aurotrone-agent-session-transcript-archive-schema.js";
 import { requireNodeSqlite } from "./node-sqlite.js";
 import { withSqliteReadOnlyWorkerScope } from "./sqlite-readonly-worker.js";
 import { transformMediaArchiveContent } from "./state-migrations.media-persistence-transform.js";
@@ -63,7 +63,7 @@ const legacyEvent = {
     content: "keep the attachment",
     MediaPath: "/media/retained.png",
     MediaType: "image/png",
-    __o: { preserved: true },
+    __aurotrone: { preserved: true },
   },
 };
 const canonicalEvent = {
@@ -71,7 +71,7 @@ const canonicalEvent = {
   message: {
     role: "user",
     content: "keep the attachment",
-    __o: {
+    __aurotrone: {
       preserved: true,
       media: [{ path: "/media/retained.png", contentType: "image/png" }],
     },
@@ -106,7 +106,7 @@ function fixture(
 ) {
   const stateDir = makeTempDir(tempDirs, "media-canonical-archive-");
   const env = { AUROTRONE_STATE_DIR: stateDir };
-  const opened = openOAgentDatabase({ agentId: "main", env });
+  const opened = openAurotroneAgentDatabase({ agentId: "main", env });
   ensureSessionTranscriptArchiveSchema(opened.db);
   const databasePath = opened.path;
   const encoding = options.encoding ?? "identity";
@@ -144,7 +144,7 @@ function fixture(
       publishedAt,
       publishedAt,
     );
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
   if (options.fileContent !== null) {
     fs.mkdirSync(archiveDirectory, { recursive: true });
     fs.writeFileSync(archivePath, encode(options.fileContent ?? content, encoding));
@@ -158,7 +158,7 @@ function fixture(
   const recoveryDirectories = () =>
     fs
       .readdirSync(path.dirname(databasePath))
-      .filter((name) => name.startsWith("o-media-persistence-recovery-"));
+      .filter((name) => name.startsWith("aurotrone-media-persistence-recovery-"));
   return {
     archiveDirectory,
     archiveName,
@@ -544,10 +544,10 @@ describe("media migration of canonical SQLite transcript archives", () => {
   it("accepts a current-schema database without the optional archive table", async () => {
     const stateDir = makeTempDir(tempDirs, "media-without-canonical-archives-");
     const env = { AUROTRONE_STATE_DIR: stateDir };
-    const opened = openOAgentDatabase({ agentId: "main", env });
+    const opened = openAurotroneAgentDatabase({ agentId: "main", env });
     const databasePath = opened.path;
     opened.db.exec("DROP TABLE IF EXISTS session_transcript_archives");
-    closeOAgentDatabasesForTest();
+    closeAurotroneAgentDatabasesForTest();
     expectNoChanges(await migrateLegacyMediaPersistence({ env }));
     {
       using database = openDatabase(databasePath, true);

@@ -5,17 +5,17 @@ import {
 } from "../config/sessions/session-accessor.js";
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.sqlite-entry.js";
 import { memorySessionActorOwners } from "../config/sessions/session-actor-memory-owner.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { AgentEventRuntimePayload } from "../infra/agent-events.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createAgentEventTestHarness } from "./server-chat.agent-events.test-harness.js";
 import { persistGatewaySessionLifecycleEvent } from "./session-lifecycle-state.js";
 import * as sessionReader from "./session-utils-store-worker.js";
 
 const sessionKey = "agent:main:worker-lifecycle";
 const sessionId = "worker-lifecycle-session";
-let config: OConfig = { agents: { ownership: "explicit", entries: { main: {} } } };
+let config: AurotroneConfig = { agents: { ownership: "explicit", entries: { main: {} } } };
 // mock-isolation: The isolated fixture owns routing; no operator configuration is read.
 vi.mock("../config/io.js", () => ({ getRuntimeConfig: () => config }));
 
@@ -48,7 +48,7 @@ function event(phase: "start" | "end", seq: number): AgentEventRuntimePayload {
 }
 
 it("delivers an incognito turn's lifecycle and reply with contiguous sequences", async () => {
-  await withOTestState({ scenario: "minimal" }, async ({ env }) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
     const key = "agent:main:dashboard:incognito-lifecycle";
     await replaceSessionEntry(
       { agentId: "main", sessionKey: key, env },
@@ -84,7 +84,7 @@ it("delivers an incognito turn's lifecycle and reply with contiguous sequences",
 });
 
 it("settles accepted direct lifecycle writes through a qualified global alias", async () => {
-  await withOTestState({ scenario: "minimal" }, async ({ env, writeConfig }) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async ({ env, writeConfig }) => {
     const priorConfig = config;
     const scope = new AsyncWorkScope();
     const requestedKey = "agent:research:main";

@@ -29,14 +29,14 @@ type ImportedWork = {
 };
 
 const COMMIT_PATTERN = /^[a-f0-9]{40}(?:[a-f0-9]{24})?$/u;
-const TRANSFER_REF = "refs/o/carry";
+const TRANSFER_REF = "refs/aurotrone/carry";
 const BOUNDARY_ARGS = ["rev-list", "--boundary", "--ignore-missing", "--stdin"];
 const MAX_HISTORY_BYTES = 16 * 1024 * 1024;
 const TRANSFER_IDENTITY = {
   GIT_AUTHOR_NAME: "Aurotrone",
-  GIT_AUTHOR_EMAIL: "o@localhost",
+  GIT_AUTHOR_EMAIL: "aurotrone@localhost",
   GIT_COMMITTER_NAME: "Aurotrone",
-  GIT_COMMITTER_EMAIL: "o@localhost",
+  GIT_COMMITTER_EMAIL: "aurotrone@localhost",
 };
 
 const SANDBOX_BUNDLE = String.raw`set -eu
@@ -58,8 +58,8 @@ export GIT_INDEX_FILE="$dir/index"
 git read-tree "$head"
 git add -A
 tree=$(git write-tree)
-work=$(GIT_AUTHOR_NAME=Aurotrone GIT_AUTHOR_EMAIL=o@localhost \
-  GIT_COMMITTER_NAME=Aurotrone GIT_COMMITTER_EMAIL=o@localhost \
+work=$(GIT_AUTHOR_NAME=Aurotrone GIT_AUTHOR_EMAIL=aurotrone@localhost \
+  GIT_COMMITTER_NAME=Aurotrone GIT_COMMITTER_EMAIL=aurotrone@localhost \
   git commit-tree --no-gpg-sign -p "$head" -m "Unsaved work" "$tree")
 git update-ref ${TRANSFER_REF} "$work"
 printf '%s\n' "$exclusions" | git bundle create - ${TRANSFER_REF} --stdin
@@ -162,7 +162,7 @@ async function bundleOnHost(
       `${checkout} keeps Git data outside this conversation's workspace, or too large or unreadable to check; nothing was moved.`,
     );
   }
-  const temporary = await fs.mkdtemp(path.join(os.tmpdir(), "o-carry-index-"));
+  const temporary = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-carry-index-"));
   try {
     return await withWorktreeGitConfig(directory, true, guard, async (git) => {
       const resolved = await git.run(directory, ["rev-parse", "--verify", "-q", "HEAD^{commit}"]);
@@ -228,7 +228,7 @@ export async function importCarriedWork(params: {
     throw new CarryWorkRefusedError(unrelated(checkout), "carry-destination");
   }
   const bases = branchTips.split(/\r?\n/u).filter((base) => COMMIT_PATTERN.test(base));
-  const temporary = await fs.mkdtemp(path.join(os.tmpdir(), "o-carry-"));
+  const temporary = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-carry-"));
   try {
     const bundlePath = path.join(temporary, "work.bundle");
     const bundle = (commits: string) => {

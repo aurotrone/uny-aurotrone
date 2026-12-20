@@ -11,8 +11,8 @@ import {
 } from "../infra/deferred-plugin-migrations.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
-import * as leaseAcquisition from "../state/o-state-lease-acquisition.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import * as leaseAcquisition from "../state/aurotrone-state-lease-acquisition.js";
 import { runTemplatePluginBatch } from "../templates/plugin-runtime.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { observeMainThreadReads } from "../test-utils/main-thread-sql-spies.test-support.js";
@@ -41,7 +41,7 @@ import {
 const dirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     vi.restoreAllMocks();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     cleanup();
   }),
 );
@@ -461,8 +461,8 @@ it.each(["index", "deferred obligation"] as const)(
       expect(before.pending).toMatchObject([
         { pluginId: "held-owner", validationExcludedPaths: heldPaths },
       ]);
-      const acquire = leaseAcquisition.acquireOStateLease;
-      vi.spyOn(leaseAcquisition, "acquireOStateLease").mockImplementation((params) =>
+      const acquire = leaseAcquisition.acquireAurotroneStateLease;
+      vi.spyOn(leaseAcquisition, "acquireAurotroneStateLease").mockImplementation((params) =>
         acquire({
           ...params,
           acquire: async (...args) => {

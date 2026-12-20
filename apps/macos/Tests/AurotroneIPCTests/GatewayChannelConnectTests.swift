@@ -1,9 +1,9 @@
 import Foundation
-import OProtocol
+import AurotroneProtocol
 import os
 import Testing
 @testable import Aurotrone
-@testable import OKit
+@testable import AurotroneKit
 
 @Suite(.serialized, .testWaitLimit)
 struct GatewayChannelConnectTests {
@@ -278,7 +278,7 @@ struct GatewayChannelConnectTests {
             commands: ["system.run"],
             pathEnv: "/opt/homebrew/bin:/usr/bin:/bin",
             permissions: [:],
-            clientId: "o-macos",
+            clientId: "aurotrone-macos",
             clientMode: "node",
             clientDisplayName: "macOS Test",
             includeDeviceIdentity: false)
@@ -297,10 +297,10 @@ struct GatewayChannelConnectTests {
     @Test func `node connect forwards the selected computer-use descriptor`() async throws {
         let recorder = ConnectParamsRecorder()
         let session = self.parameterRecordingSession(recorder)
-        let descriptor = OProtocol.AnyCodable([
-            "contractVersion": OProtocol.AnyCodable(2),
-            "provider": OProtocol.AnyCodable([
-                "id": OProtocol.AnyCodable("cua-computer"),
+        let descriptor = AurotroneProtocol.AnyCodable([
+            "contractVersion": AurotroneProtocol.AnyCodable(2),
+            "provider": AurotroneProtocol.AnyCodable([
+                "id": AurotroneProtocol.AnyCodable("cua-computer"),
             ]),
         ])
         let options = GatewayConnectOptions(
@@ -310,7 +310,7 @@ struct GatewayChannelConnectTests {
             commands: ["screen.snapshot", "computer.act"],
             computerUse: descriptor,
             permissions: [:],
-            clientId: "o-macos",
+            clientId: "aurotrone-macos",
             clientMode: "node",
             clientDisplayName: "macOS Test",
             includeDeviceIdentity: false)
@@ -499,7 +499,7 @@ struct GatewayChannelConnectTests {
             caps: [],
             commands: [],
             permissions: [:],
-            clientId: "o-apple-test",
+            clientId: "aurotrone-apple-test",
             clientMode: "node",
             clientDisplayName: "Apple Test",
             includeDeviceIdentity: false)
@@ -700,7 +700,7 @@ struct GatewayChannelConnectTests {
                     caps: [],
                     commands: [],
                     permissions: [:],
-                    clientId: "o-macos",
+                    clientId: "aurotrone-macos",
                     clientMode: "ui",
                     clientDisplayName: "Aurotrone macOS Debug CLI"))
 

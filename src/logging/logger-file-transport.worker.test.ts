@@ -26,7 +26,7 @@ it.for([
     args: ["--disposable-default-root"],
   },
 ])("$name", async ({ args }) => {
-  const directory = directories.make("o-file-worker-");
+  const directory = directories.make("aurotrone-file-worker-");
   const result = await runNodeScript(
     (workerArgv) => [
       ...workerArgv(resolveRuntimeWorkerUrl(nativeBoundaryTestEntrypoints.fileLogTransport)),

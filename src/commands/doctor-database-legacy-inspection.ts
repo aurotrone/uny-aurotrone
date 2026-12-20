@@ -1,5 +1,5 @@
 import { resolveOAuthDir } from "../config/paths.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { listDatabaseEngineStores } from "../infra/database-engine/registry.js";
 import type { DatabaseEngineFamily } from "../infra/database-engine/types.js";
 import { createPluginDoctorStateMigrationInput } from "../infra/state-migrations.plugin-doctor.js";
@@ -15,7 +15,7 @@ export type DoctorDatabaseLegacyInspection = {
 };
 
 export async function inspectDoctorDatabaseLegacyMigrations(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   stateDir: string;
 }): Promise<Partial<Record<DatabaseEngineFamily, DoctorDatabaseLegacyInspection>>> {

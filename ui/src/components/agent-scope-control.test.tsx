@@ -23,7 +23,7 @@ async function mountScope(overrides: Partial<Parameters<typeof AgentScopeControl
     <AgentScopeControl agents={configuredAgents} selection={createSelection()} {...overrides} />
   ));
   flush();
-  const select = container.querySelector<AgentSelectElement>("o-agent-select");
+  const select = container.querySelector<AgentSelectElement>("aurotrone-agent-select");
   await select?.updateComplete;
   return select;
 }
@@ -112,7 +112,7 @@ it("skips unchanged scope inputs while keeping roster and selection changes live
   });
   const { container } = mountSolid(() => <AgentScopeControl {...inputs()} selection={selection} />);
   flush();
-  const select = container.querySelector<AgentSelectElement>("o-agent-select")!;
+  const select = container.querySelector<AgentSelectElement>("aurotrone-agent-select")!;
   await select.updateComplete;
   name.mockClear();
   for (let i = 0; i < 5; i++) {

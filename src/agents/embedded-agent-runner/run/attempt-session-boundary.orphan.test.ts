@@ -27,7 +27,7 @@ import {
 import { createWorkerWorkspaceConflictTranscriptHandlers } from "../../../gateway/worker-workspace-conflict-transcript.js";
 import type { PersistedUserTurnMessage } from "../../../sessions/user-turn-input.types.js";
 import { createUserTurnTranscriptRecorder } from "../../../sessions/user-turn-transcript.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { createEnteredGate } from "../../entered-gate.test-support.js";
 import type { AgentMessage } from "../../runtime/index.js";
 import { guardSessionManager } from "../../session-tool-result-guard-wrapper.js";
@@ -79,7 +79,7 @@ async function withPersistedOrphanBoundary(
     revoke: () => void;
   }) => Promise<void>,
 ) {
-  await withOTestState({ label: "orphan-projection" }, async (state) => {
+  await withAurotroneTestState({ label: "orphan-projection" }, async (state) => {
     const target = {
       agentId: "main",
       sessionId: "orphan-projection",
@@ -127,7 +127,7 @@ async function withPersistedOrphanBoundary(
       await seed.appendModelChange("openai", "gpt-5.5");
     }
     if (options.metadataBytes) {
-      await seed.appendCustomEntryAsync("o.cache-ttl", {
+      await seed.appendCustomEntryAsync("aurotrone.cache-ttl", {
         fixture: "x".repeat(options.metadataBytes),
       });
     }
@@ -211,7 +211,7 @@ describe("prepareEmbeddedAttemptSessionBoundary orphan recovery", () => {
         reasoning: true,
       });
       const reasoningReplay = {
-        oReasoningReplay: buildOpenAIResponsesReasoningReplayMetadata(model, {
+        aurotroneReasoningReplay: buildOpenAIResponsesReasoningReplayMetadata(model, {
           sessionId: "orphan-projection",
         }),
       };
@@ -657,7 +657,7 @@ describe("prepareEmbeddedAttemptSessionBoundary orphan recovery", () => {
                 content: "old prompt",
                 idempotencyKey: "previous-run:user",
                 timestamp: 1,
-                ...(leaf === "human-addressed" ? { __o: { humanAddressed: true } } : {}),
+                ...(leaf === "human-addressed" ? { __aurotrone: { humanAddressed: true } } : {}),
               }
             : currentUser,
         }),

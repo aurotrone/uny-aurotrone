@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { parseGoogleOauthApiKey } from "./oauth-token-shared.js";
 
 export function parseGeminiAuth(apiKey: string): { headers: Record<string, string> } {

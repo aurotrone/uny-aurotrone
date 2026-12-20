@@ -1,8 +1,8 @@
 import Foundation
 import SQLite3
 
-enum ONativeStateReadOnlyVFS {
-    private static let vfsName = "o-native-readonly-wal"
+enum AurotroneNativeStateReadOnlyVFS {
+    private static let vfsName = "aurotrone-native-readonly-wal"
     private static let registration: Result<Registration, Error> = Result { try Registration() }
 
     static func name() throws -> String {
@@ -17,16 +17,16 @@ enum ONativeStateReadOnlyVFS {
 
         init() throws {
             guard let original = sqlite3_vfs_find(nil), original.pointee.xOpen != nil,
-                  let name = strdup(ONativeStateReadOnlyVFS.vfsName)
+                  let name = strdup(AurotroneNativeStateReadOnlyVFS.vfsName)
             else {
-                throw ONativeStateError("Could not initialize the native read-only SQLite VFS")
+                throw AurotroneNativeStateError("Could not initialize the native read-only SQLite VFS")
             }
             let registered = UnsafeMutablePointer<sqlite3_vfs>.allocate(capacity: 1)
             registered.initialize(to: original.pointee)
             registered.pointee.pNext = nil
             registered.pointee.zName = UnsafePointer(name)
             registered.pointee.xOpen = { _, path, file, flags, outputFlags in
-                guard case let .success(registration) = ONativeStateReadOnlyVFS.registration,
+                guard case let .success(registration) = AurotroneNativeStateReadOnlyVFS.registration,
                       let open = registration.original.pointee.xOpen
                 else { return SQLITE_CANTOPEN }
                 var flags = flags
@@ -40,7 +40,7 @@ enum ONativeStateReadOnlyVFS {
                 registered.deinitialize(count: 1)
                 registered.deallocate()
                 free(name)
-                throw ONativeStateError("Could not register the native read-only SQLite VFS: \(result)")
+                throw AurotroneNativeStateError("Could not register the native read-only SQLite VFS: \(result)")
             }
             self.original = original
             self.registered = registered

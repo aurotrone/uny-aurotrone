@@ -1,4 +1,4 @@
-import type { ProviderModelProfileClassesContext } from "o/plugin-sdk/provider-model-types";
+import type { ProviderModelProfileClassesContext } from "aurotrone/plugin-sdk/provider-model-types";
 
 const ANTHROPIC_CLASS = "aurotrone:deepinfra-anthropic";
 

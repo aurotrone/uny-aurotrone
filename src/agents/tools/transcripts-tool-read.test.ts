@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
 import { createTranscriptCaptureAppends } from "../../transcripts/capture-appends.js";
 import { activeSessions } from "../../transcripts/capture-startup.js";
@@ -191,8 +191,8 @@ describe("transcripts read actions", () => {
       speaker: { label: "Ada" },
     });
     await writeNotes("Ship the design");
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     const sql = observeMainThreadSql();
     try {
       const listed = await run({ action: "list" });
@@ -248,7 +248,7 @@ describe("transcripts read actions", () => {
     provider(async () => {
       await store.appendUtteranceForSession(session, { text });
       const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
-      const { db } = openOStateDatabase({ env });
+      const { db } = openAurotroneStateDatabase({ env });
       db.exec("PRAGMA wal_checkpoint(TRUNCATE)");
       return { ok: true, value: undefined };
     });

@@ -1,13 +1,13 @@
 import fsp from "node:fs/promises";
-import type { SandboxContext } from "o/plugin-sdk/agent-harness-runtime";
+import type { SandboxContext } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   buildAgentHookContextChannelFields,
   buildEmbeddedForegroundPromptContext,
   isHostScopedAgentToolActive,
   resolveAgentDir,
   resolveSandboxContext,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { resolveSessionAgentIdsStrict } from "o/plugin-sdk/agent-scope-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { resolveSessionAgentIdsStrict } from "aurotrone/plugin-sdk/agent-scope-runtime";
 import { readNonEmptyString, readResolvedAttemptPath, resolveModelRef } from "./attempt-config.js";
 import type {
   AttemptParamsLike,

@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { once } from "node:events";
 import fs from "node:fs";
 import path from "node:path";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createCrabboxNodeEnrollmentSetup,
@@ -26,7 +26,7 @@ async function enroll(home: string, settings = workerCodex) {
     enrollment: {
       mode: "resume",
       deviceId: "fixture-node",
-      oVersion: "2026.8.1",
+      aurotroneVersion: "2026.8.1",
       displayName: "Codex enrollment fixture",
       nodeBootstrap: createNodeBootstrapFixture({ enabledPluginIds: [] }),
       waitForDeviceId: async () => "fixture-node",
@@ -67,7 +67,7 @@ describe.skipIf(process.platform !== "linux")("private Codex node enrollment", (
       JSON.stringify({ name: "aurotrone", version: "2026.8.1" }),
     );
     fs.writeFileSync(
-      path.join(runtime, "o.mjs"),
+      path.join(runtime, "aurotrone.mjs"),
       [
         'import fs from "node:fs";',
         'import path from "node:path";',

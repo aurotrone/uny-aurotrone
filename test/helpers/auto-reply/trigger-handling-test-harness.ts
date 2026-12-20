@@ -5,8 +5,8 @@ import { join } from "node:path";
 import { afterAll, afterEach, beforeAll, expect, vi } from "vitest";
 import { clearRuntimeAuthProfileStoreSnapshots } from "../../../src/agents/auth-profiles.js";
 import { withFastReplyConfig } from "../../../src/auto-reply/reply/get-reply-fast-path.test-support.js";
-import type { OConfig } from "../../../src/config/types.o.js";
-import { closeOAgentDatabasesAsync } from "../../../src/state/o-agent-db-lifecycle.js";
+import type { AurotroneConfig } from "../../../src/config/types.aurotrone.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../../src/state/aurotrone-agent-db-lifecycle.js";
 import { captureEnv } from "../../../src/test-utils/env.js";
 
 type AnyMock = any;
@@ -21,7 +21,7 @@ function getSharedMocks<T>(key: string, create: () => T): T {
   return store[symbol];
 }
 
-const embeddedAgentMocks = getSharedMocks("o.trigger-handling.embedded-agent-mocks", () => ({
+const embeddedAgentMocks = getSharedMocks("aurotrone.trigger-handling.embedded-agent-mocks", () => ({
   abortEmbeddedAgentRun: vi.fn().mockReturnValue(false),
   compactEmbeddedAgentSession: vi.fn(),
   runEmbeddedAgent: vi.fn(),
@@ -100,7 +100,7 @@ const DEFAULT_MODEL_CATALOG = [
   { provider: "minimax", id: "MiniMax-M2.7", name: "MiniMax M2.7" },
 ];
 
-const modelCatalogMocks = getSharedMocks("o.trigger-handling.model-catalog-mocks", () => ({
+const modelCatalogMocks = getSharedMocks("aurotrone.trigger-handling.model-catalog-mocks", () => ({
   loadManifestModelCatalog: vi.fn(() => DEFAULT_MODEL_CATALOG),
   readPreparedModelCatalog: vi.fn().mockResolvedValue(DEFAULT_MODEL_CATALOG),
 }));
@@ -143,7 +143,7 @@ vi.doMock("../../../src/plugins/provider-runtime.runtime.js", () => ({
   refreshProviderOAuthCredentialWithPlugin: async () => undefined,
 }));
 
-const modelFallbackMocks = getSharedMocks("o.trigger-handling.model-fallback-mocks", () => ({
+const modelFallbackMocks = getSharedMocks("aurotrone.trigger-handling.model-fallback-mocks", () => ({
   runWithModelFallback: vi.fn(
     async (params: {
       provider: string;
@@ -173,7 +173,7 @@ vi.doMock("../../../src/infra/git-commit.js", () => ({
   resolveCommitHash: vi.fn(() => "abcdef0"),
 }));
 
-const webSessionMocks = getSharedMocks("o.trigger-handling.web-session-mocks", () => ({
+const webSessionMocks = getSharedMocks("aurotrone.trigger-handling.web-session-mocks", () => ({
   webAuthExists: vi.fn().mockResolvedValue(true),
   getWebAuthAgeMs: vi.fn().mockReturnValue(120_000),
   readWebSelfId: vi.fn().mockReturnValue({ e164: "+1999" }),
@@ -197,7 +197,7 @@ function setTempHomeEnv(home: string): void {
   process.env.HOME = home;
   process.env.USERPROFILE = home;
   delete process.env.AUROTRONE_HOME;
-  process.env.AUROTRONE_STATE_DIR = join(home, ".o");
+  process.env.AUROTRONE_STATE_DIR = join(home, ".aurotrone");
 
   if (process.platform !== "win32") {
     return;
@@ -211,14 +211,14 @@ function setTempHomeEnv(home: string): void {
 }
 
 beforeAll(async () => {
-  suiteTempHomeRoot = await fs.mkdtemp(join(os.tmpdir(), "o-triggers-suite-"));
+  suiteTempHomeRoot = await fs.mkdtemp(join(os.tmpdir(), "aurotrone-triggers-suite-"));
 });
 
 afterAll(async () => {
   if (!suiteTempHomeRoot) {
     return;
   }
-  await closeOAgentDatabasesAsync(suiteTempHomeRoot);
+  await closeAurotroneAgentDatabasesAsync(suiteTempHomeRoot);
   try {
     rmSync(suiteTempHomeRoot, { recursive: true, force: true });
   } catch {}
@@ -236,7 +236,7 @@ export async function withTempHome<T>(fn: (home: string) => Promise<T>): Promise
     "AUROTRONE_HOME",
     "AUROTRONE_STATE_DIR",
   ]);
-  await fs.mkdir(join(home, ".o", "agents", "main", "sessions"), { recursive: true });
+  await fs.mkdir(join(home, ".aurotrone", "agents", "main", "sessions"), { recursive: true });
   setTempHomeEnv(home);
 
   try {
@@ -252,7 +252,7 @@ export async function withTempHome<T>(fn: (home: string) => Promise<T>): Promise
   }
 }
 
-export function makeCfg(home: string): OConfig {
+export function makeCfg(home: string): AurotroneConfig {
   return withFastReplyConfig({
     agents: {
       defaults: {
@@ -280,7 +280,7 @@ export function makeCfg(home: string): OConfig {
       },
     },
     session: { store: join(home, "sessions.json") },
-  } as OConfig);
+  } as AurotroneConfig);
 }
 
 async function loadGetReplyFromConfig() {

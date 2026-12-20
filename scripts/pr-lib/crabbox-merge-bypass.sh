@@ -64,7 +64,7 @@ verify_crabbox_admin_merge_bypass() {
   local crabbox_details_url
   crabbox_details_url=$(
     jq -r '
-      [.check_runs[] | select(.name == "o/crabbox-gate")]
+      [.check_runs[] | select(.name == "aurotrone/crabbox-gate")]
       | sort_by(.id)
       | last
       | .details_url // empty
@@ -82,7 +82,7 @@ verify_crabbox_admin_merge_bypass() {
   local ci_details_url
   ci_details_url=$(
     jq -r '
-      [.check_runs[] | select(.name == "o/ci-gate")]
+      [.check_runs[] | select(.name == "aurotrone/ci-gate")]
       | sort_by(.id)
       | last
       | .details_url // empty
@@ -151,7 +151,7 @@ verify_crabbox_admin_merge_bypass() {
   fi
   local encoded_actor
   encoded_actor=$(jq -rn --arg value "$actor" '$value | @uri')
-  pr_gh_plain "${api_read[@]}" "orgs/o/memberships/$encoded_actor" \
+  pr_gh_plain "${api_read[@]}" "orgs/aurotrone/memberships/$encoded_actor" \
     >"$proof_dir/membership.json" || return 1
   if ! node "$script_parent_dir/pr-lib/crabbox-merge-bypass.mjs" \
     --actor "$proof_dir/actor.json" \

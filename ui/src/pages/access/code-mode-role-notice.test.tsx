@@ -52,7 +52,7 @@ it("explains why guests can't use Code Mode by agent name and turns it on after 
   expect(notice()?.textContent).not.toContain("main");
   button(container, "Turn on for guests…")!.click();
   flush();
-  const dialog = () => container.querySelector("o-modal-dialog");
+  const dialog = () => container.querySelector("aurotrone-modal-dialog");
   expect(dialog()?.querySelector(".exec-approval-title")?.textContent).toBe(
     "Let guests use Code Mode?",
   );
@@ -137,7 +137,7 @@ it("names several agents in a natural list, without raw ids", () => {
   );
   button(container, "Turn on for guests…")!.click();
   flush();
-  expect(container.querySelector("o-modal-dialog")?.textContent).toContain(
+  expect(container.querySelector("aurotrone-modal-dialog")?.textContent).toContain(
     "Main and Ops will run code in a sandbox (QuickJS) instead of directly on this computer.",
   );
 });

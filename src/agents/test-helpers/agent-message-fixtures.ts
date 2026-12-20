@@ -1,4 +1,4 @@
-import type { AssistantMessage, UserMessage } from "o/plugin-sdk/llm";
+import type { AssistantMessage, UserMessage } from "aurotrone/plugin-sdk/llm";
 import type { AgentMessage } from "../runtime/index.js";
 import { createZeroUsageFixture } from "./usage-fixtures.js";
 

@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it } from "vitest";
 import type { IMessageAccountConfig } from "./account-types.js";
 import {
@@ -47,7 +47,7 @@ it.each<[IMessageAccountConfig, IMessageAccountConfig, string | undefined]>([
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 it.each(["hardlink", "separate", "unattested"])("attests a %s database source", (source) => {
-  const root = tempDirs.make("o-imessage-account-db-");
+  const root = tempDirs.make("aurotrone-imessage-account-db-");
   const cliPath = path.join(root, "imsg");
   const firstDbPath = path.join(root, "first.db");
   const secondDbPath = path.join(root, "second.db");

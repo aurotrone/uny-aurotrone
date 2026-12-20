@@ -6,9 +6,9 @@ import * as admission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
 import { resolveReplyMessageInjectionFailure } from "../../sessions/session-controller.message-injection-failure.js";
 import { createUserTurnTranscriptRecorder } from "../../sessions/user-turn-transcript.js";
-import { readOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import { buildCreatedSessionGoal } from "./goals-transitions.js";
 import { stageSessionPendingInput } from "./session-accessor.pending-inputs.js";
@@ -33,7 +33,7 @@ afterEach(() => {
 });
 
 it("prepares shared-ID input through its transcript owner and retains intervening metadata", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     const f = fixture();
     const base = { ...f.scope, sessionKey: "agent:main:cron:job" };
@@ -92,7 +92,7 @@ it.each([
 ])(
   "commits initialized first input from an absent preimage (warm=$warm, logical=$logical)",
   async ({ warm, logical }) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       setRuntimeConfigSnapshot({});
       const f = fixture();
       const legacySelector = state.statePath("agents", "main", "sessions", "sessions.json");
@@ -155,7 +155,7 @@ it.each([
 );
 
 it("returns the durable committed message when prepared input arrives after its key", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     const f = fixture();
     const input = expectDefined(
@@ -221,7 +221,7 @@ it.each([
 ] as const)(
   "preserves input custody across a $change write before $phase admission",
   async ({ phase, change }) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       const f = fixture();
       const input = expectDefined(
@@ -310,7 +310,7 @@ it.each([
 ] as const)(
   "admits $phase after prior-run completion unless its lifecycle was explicit (explicit=$explicit)",
   async ({ phase, explicit }) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       const f = fixture();
       const expectedState = { status: undefined, abortedLastRun: false };
@@ -383,7 +383,7 @@ it.each([
 );
 
 it("keeps actor release during input preparation a terminal custody refusal", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     const f = fixture();
     const pending = expectDefined(
@@ -440,7 +440,7 @@ it("keeps actor release during input preparation a terminal custody refusal", as
 });
 
 it("retains actor-bound recorder custody through a durable worker publication failure", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     const f = fixture();
     const input = await acquireSessionInputActor(
@@ -488,7 +488,7 @@ it("retains actor-bound recorder custody through a durable worker publication fa
           recorder.persistApproved(),
         ),
       ).rejects.toThrow(failure.message);
-      const identity = readOAgentDatabaseIdentity(f.database);
+      const identity = readAurotroneAgentDatabaseIdentity(f.database);
       expect(published).toHaveBeenCalledExactlyOnceWith(
         {
           agentId: f.scope.agentId,
@@ -526,7 +526,7 @@ it("retains actor-bound recorder custody through a durable worker publication fa
 it.each(["fresh", "replay"])(
   "fences unstaged original input at COMMIT while retaining %s semantics",
   async (mode) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       const f = fixture();
       let live = true;
@@ -590,7 +590,7 @@ it.each(["fresh", "replay"])(
 it.each(["worker", "native"] as const)(
   "retains a new Goal's committed store through a %s postcommit failure",
   async (writer) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       setRuntimeConfigSnapshot({});
       const scope = {
         agentId: "main",
@@ -620,7 +620,7 @@ it.each(["worker", "native"] as const)(
                 ...(writer === "native"
                   ? {
                       beforeFreshMessageCommit() {
-                        const database = openOAgentDatabase({
+                        const database = openAurotroneAgentDatabase({
                           agentId: scope.agentId,
                           path: scope.storePath,
                         });
@@ -649,11 +649,11 @@ it.each(["worker", "native"] as const)(
       } else {
         await persistence.resolves.toMatchObject({ messages: [{ appended: true }] });
       }
-      const database = openOAgentDatabase({
+      const database = openAurotroneAgentDatabase({
         agentId: scope.agentId,
         path: scope.storePath,
       });
-      const identity = readOAgentDatabaseIdentity(database);
+      const identity = readAurotroneAgentDatabaseIdentity(database);
       expect(sourceCommitted).toHaveBeenCalledExactlyOnceWith(
         {
           agentId: database.agentId,

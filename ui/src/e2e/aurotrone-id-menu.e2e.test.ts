@@ -4,13 +4,13 @@ import {
   formatEd25519PublicKey,
   formatIrohEndpointKey,
   generateEd25519Signer,
-} from "../../../packages/o-id-protocol/src/index.ts";
+} from "../../../packages/aurotrone-id-protocol/src/index.ts";
 import { CONTROL_UI_BOOTSTRAP_CONFIG_PATH } from "../../../src/gateway/control-ui-bootstrap-contract.ts";
 import type {
-  OIdLinkPreparation,
-  OIdPublication,
-  OIdStatusResult,
-} from "../lib/o-id/types.ts";
+  AurotroneIdLinkPreparation,
+  AurotroneIdPublication,
+  AurotroneIdStatusResult,
+} from "../lib/aurotrone-id/types.ts";
 import {
   createControlUiMockBootstrapConfig,
   defaultControlUiFeatureMethods,
@@ -32,7 +32,7 @@ const label = "Sign in with Aurotrone ID";
 suite.define(() => {
   it("keeps remote-access completion compact and actions reachable after the real ceremony", async () => {
     const signer = await generateEd25519Signer();
-    const preparation: OIdLinkPreparation = {
+    const preparation: AurotroneIdLinkPreparation = {
       auro_id: "78".repeat(16),
       hostname: "studio-test.auros.example.test",
       k_srv: formatIrohEndpointKey(signer.publicKey),
@@ -45,7 +45,7 @@ suite.define(() => {
         { ...createControlUiE2eContextOptions(), viewport: { width: 390, height: 360 } },
         async ({ page }) => {
           await page.clock.install();
-          const status: OIdStatusResult = {
+          const status: AurotroneIdStatusResult = {
             status: { state: "on", tunnel: { state: "running", relayOnline: published } },
             channel: "local_operator",
             remoteAccessSetup: "local",
@@ -61,7 +61,7 @@ suite.define(() => {
               loaderDomain: "auros.example.test",
             },
           };
-          const publication: OIdPublication = published
+          const publication: AurotroneIdPublication = published
             ? { state: "published", ownerAccountId: "fixture-owner", snapshotSeq: 1 }
             : {
                 state: "failed",
@@ -72,14 +72,14 @@ suite.define(() => {
           const scenario = {
             featureMethods: [
               ...defaultControlUiFeatureMethods,
-              "oId.status",
-              "oId.authority",
+              "aurotroneId.status",
+              "aurotroneId.authority",
             ],
-            methodResponses: { "oId.status": status },
+            methodResponses: { "aurotroneId.status": status },
           };
           const gateway = await installMockGateway(page, scenario, {
             requestHandlers: {
-              "oId.authority": (input) => {
+              "aurotroneId.authority": (input) => {
                 const params = requireRecord(input);
                 if (params.action === "account_link_code") {
                   return { code: "synthetic-code" };
@@ -107,13 +107,13 @@ suite.define(() => {
               contentType: "application/json",
               body: JSON.stringify({
                 ...createControlUiMockBootstrapConfig(scenario),
-                oIdEnabled: true,
+                aurotroneIdEnabled: true,
               }),
             }),
           );
           await page.addInitScript(() =>
             localStorage.setItem(
-              "o.oId.account",
+              "aurotrone.aurotroneId.account",
               JSON.stringify({
                 sub: "fixture-owner",
                 exp: 4102444800,
@@ -125,8 +125,8 @@ suite.define(() => {
           );
           await page.goto(suite.server.baseUrl + "new");
           await navigationDrawerToggle(page).click();
-          await page.locator("o-app-sidebar:visible .sidebar-identity-card").click();
-          await page.locator('[data-value="o-id:make-reachable"]').click();
+          await page.locator("aurotrone-app-sidebar:visible .sidebar-identity-card").click();
+          await page.locator('[data-value="aurotrone-id:make-reachable"]').click();
           const dialog = page.getByRole("dialog", { name: "Turn on remote access", exact: true });
           await dialog.getByText(/Available: https/).waitFor();
           await dialog.getByRole("button", { name: "Continue", exact: true }).click();
@@ -138,8 +138,8 @@ suite.define(() => {
           ).toBe(true);
           await dialog.locator('input[type="checkbox"]').check();
           await dialog.getByRole("button", { name: "Continue", exact: true }).click();
-          await gateway.waitForRequest("oId.authority", { match: { action: "commit" } });
-          const completion = dialog.locator("o-modal-actions").getByRole("button", {
+          await gateway.waitForRequest("aurotroneId.authority", { match: { action: "commit" } });
+          const completion = dialog.locator("aurotrone-modal-actions").getByRole("button", {
             name: published ? "Done" : "Close",
             exact: true,
           });
@@ -192,15 +192,15 @@ suite.define(() => {
                 sessionKey: "agent:main:menu-proof",
                 featureMethods: [
                   ...defaultControlUiFeatureMethods,
-                  "oId.status",
-                  "oId.authority",
+                  "aurotroneId.status",
+                  "aurotroneId.authority",
                 ],
                 methodResponses: {
-                  "oId.authority": {
+                  "aurotroneId.authority": {
                     authorizationUrl: "about:blank",
                     state: "synthetic-sign-in",
                   },
-                  "oId.status": {
+                  "aurotroneId.status": {
                     status: { state: "on", tunnel: { state: "running", relayOnline: true } },
                     channel: "local_operator",
                     remoteAccessSetup: "local",
@@ -221,21 +221,21 @@ suite.define(() => {
                   },
                 },
               };
-              let publication: OIdPublication = {
+              let publication: AurotroneIdPublication = {
                 state: "published",
                 ownerAccountId: "fixture-owner",
                 snapshotSeq: 1,
               };
               const gateway = await installMockGateway(page, scenario, {
                 requestHandlers: {
-                  "oId.people": () => ({
-                    link: { ...scenario.methodResponses["oId.status"].link, publication },
+                  "aurotroneId.people": () => ({
+                    link: { ...scenario.methodResponses["aurotroneId.status"].link, publication },
                   }),
                 },
               });
               const bootstrap = {
                 ...createControlUiMockBootstrapConfig(scenario),
-                oIdEnabled: true,
+                aurotroneIdEnabled: true,
               };
               await page.route(`**${CONTROL_UI_BOOTSTRAP_CONFIG_PATH}`, (route) =>
                 route.fulfill({
@@ -247,7 +247,7 @@ suite.define(() => {
               if (signedIn) {
                 await page.addInitScript(() =>
                   localStorage.setItem(
-                    "o.oId.account",
+                    "aurotrone.aurotroneId.account",
                     JSON.stringify({
                       sub: "fixture-owner",
                       exp: 4102444800,
@@ -257,20 +257,20 @@ suite.define(() => {
                 );
               }
               await page.goto(new URL("new", suite.server.baseUrl).href);
-              await page.waitForFunction(() => window.oControlUi?.snapshot().ready);
+              await page.waitForFunction(() => window.aurotroneControlUi?.snapshot().ready);
               if (width === 390) {
                 await navigationDrawerToggle(page).click();
               }
-              await page.locator("o-app-sidebar:visible .sidebar-identity-card").click();
+              await page.locator("aurotrone-app-sidebar:visible .sidebar-identity-card").click();
               const menu = page.locator('.sidebar-identity-menu[data-phase="open"]');
               await menu.waitFor();
-              await gateway.waitForRequest("oId.status");
+              await gateway.waitForRequest("aurotroneId.status");
               await menu
                 .getByText(signedIn ? "Remote access on" : label, { exact: true })
                 .waitFor();
               const target = signedIn
                 ? menu.getByRole("menuitem", { name: "Copy auro link", exact: true })
-                : menu.locator('[data-value="o-id:sign-in"]');
+                : menu.locator('[data-value="aurotrone-id:sign-in"]');
               await target.hover();
               if (width === 1280) {
                 await expect
@@ -281,14 +281,14 @@ suite.define(() => {
               const geometry = await menu.evaluate((element) =>
                 [
                   ...element.querySelectorAll(
-                    ".sidebar-customize-menu__item, .sidebar-o-id__status, .sidebar-o-id__linked",
+                    ".sidebar-customize-menu__item, .sidebar-aurotrone-id__status, .sidebar-aurotrone-id__linked",
                   ),
                 ].map((row) => {
                   const rect = row.getBoundingClientRect();
-                  const card = row.closest(".sidebar-o-id__card")?.getBoundingClientRect();
+                  const card = row.closest(".sidebar-aurotrone-id__card")?.getBoundingClientRect();
                   const lines = [
                     ...row.querySelectorAll(
-                      ".sidebar-o-id__lines, .sidebar-identity-menu__identity",
+                      ".sidebar-aurotrone-id__lines, .sidebar-identity-menu__identity",
                     ),
                   ].map((line) => {
                     const r = line.getBoundingClientRect();
@@ -328,7 +328,7 @@ suite.define(() => {
                 const button = menu.getByRole("button", { name: label, exact: true });
                 expect.soft(await button.count()).toBe(1);
                 expect
-                  .soft(await menu.locator('[data-value="o-id:sign-in"] svg').count())
+                  .soft(await menu.locator('[data-value="aurotrone-id:sign-in"] svg').count())
                   .toBe(2);
                 expect
                   .soft(
@@ -356,11 +356,11 @@ suite.define(() => {
                   const popup = page.context().waitForEvent("page");
                   await page.keyboard.press("Enter");
                   const opened = await popup;
-                  await gateway.waitForRequest("oId.authority");
+                  await gateway.waitForRequest("aurotroneId.authority");
                   expect
                     .soft(
                       (await gateway.getRequests()).filter(
-                        (request) => request.method === "oId.authority",
+                        (request) => request.method === "aurotroneId.authority",
                       ),
                     )
                     .toHaveLength(1);
@@ -373,14 +373,14 @@ suite.define(() => {
                 expect(box?.height).toBe(56);
                 const opacity = (selector: string) =>
                   card.locator(selector).evaluate((node) => getComputedStyle(node).opacity);
-                await expect.poll(() => opacity(".sidebar-o-id__copy")).toBe("1");
+                await expect.poll(() => opacity(".sidebar-aurotrone-id__copy")).toBe("1");
                 await expect
-                  .poll(() => opacity(".sidebar-o-id__pill"))
+                  .poll(() => opacity(".sidebar-aurotrone-id__pill"))
                   .toBe(width === 390 ? "1" : "0");
-                expect(await card.locator(".sidebar-o-id__copy > span").count()).toBe(2);
-                const copyIcon = await card.locator(".sidebar-o-id__copy-a").elementHandle();
+                expect(await card.locator(".sidebar-aurotrone-id__copy > span").count()).toBe(2);
+                const copyIcon = await card.locator(".sidebar-aurotrone-id__copy-a").elementHandle();
                 expect(
-                  await card.locator(".sidebar-o-id__copy-b").evaluate((node) => ({
+                  await card.locator(".sidebar-aurotrone-id__copy-b").evaluate((node) => ({
                     opacity: getComputedStyle(node).opacity,
                     scale: getComputedStyle(node).scale,
                     transition: getComputedStyle(node).transition,
@@ -393,8 +393,8 @@ suite.define(() => {
                 await card.click({ position: { x: 10, y: 10 } });
                 await expect.poll(() => card.getAttribute("data-copied")).toBe("true");
                 expect(await copyIcon?.evaluate((node) => node.isConnected)).toBe(true);
-                await expect.poll(() => opacity(".sidebar-o-id__copy-b")).toBe("1");
-                expect(await opacity(".sidebar-o-id__copy-a")).toBe("0");
+                await expect.poll(() => opacity(".sidebar-aurotrone-id__copy-b")).toBe("1");
+                expect(await opacity(".sidebar-aurotrone-id__copy-a")).toBe("0");
                 expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
                   "https://a-long-demo-auro-e61zr.crabd.xyz",
                 );
@@ -459,7 +459,7 @@ suite.define(() => {
                     code: "needs_link_code",
                     message: "Synthetic publication warning",
                   };
-                  await gateway.emitGatewayEvent("oId.people.changed", {});
+                  await gateway.emitGatewayEvent("aurotroneId.people.changed", {});
                   await menu
                     .getByRole("menuitem", { name: "Publish new keys", exact: true })
                     .waitFor();
@@ -524,7 +524,7 @@ suite.define(() => {
                     ownerAccountId: "fixture-owner",
                     snapshotSeq: 2,
                   };
-                  await gateway.emitGatewayEvent("oId.people.changed", {});
+                  await gateway.emitGatewayEvent("aurotroneId.people.changed", {});
                   await menu
                     .getByRole("menuitem", { name: "Publish new keys", exact: true })
                     .waitFor({ state: "hidden" });

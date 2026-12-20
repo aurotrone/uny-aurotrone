@@ -2,11 +2,11 @@ import { DatabaseSync } from "node:sqlite";
 import { expect, it } from "vitest";
 import { collectSqliteSchemaIssues } from "../infra/sqlite-schema-contract.js";
 import {
-  getOStateRuntimeSchema,
+  getAurotroneStateRuntimeSchema,
   AUROTRONE_STATE_MAINTENANCE_SCHEMA_COMPATIBILITY as maintenanceCompatibility,
   STATE_RUNTIME_SCHEMA_COMPATIBILITY as runtimeCompatibility,
-} from "./o-state-schema-compatibility.js";
-import { AUROTRONE_STATE_SCHEMA_SQL as fullSchema } from "./o-state-schema.js";
+} from "./aurotrone-state-schema-compatibility.js";
+import { AUROTRONE_STATE_SCHEMA_SQL as fullSchema } from "./aurotrone-state-schema.js";
 
 it.each([
   [false, "", []],
@@ -34,7 +34,7 @@ it.each([
     [["missing-or-drifted-index", "idx_operator_approvals_source_run_resolved"]],
   ],
 ] as const)("preserves runtime projection #%# (full=%s, change=%s)", (full, change, issues) => {
-  const runtime = getOStateRuntimeSchema({
+  const runtime = getAurotroneStateRuntimeSchema({
     includeVersionLazyAdditiveTables: false,
   });
   using database = new DatabaseSync(":memory:");
@@ -65,7 +65,7 @@ it.each([
 it.each([false, true])(
   "preserves first-use exclusions with version-lazy tables enabled: %s",
   (includeVersionLazyAdditiveTables) => {
-    const schema = getOStateRuntimeSchema({ includeVersionLazyAdditiveTables });
+    const schema = getAurotroneStateRuntimeSchema({ includeVersionLazyAdditiveTables });
 
     for (const fragment of [
       "CREATE TABLE IF NOT EXISTS cron_run_receipts",

@@ -35,7 +35,7 @@ async function fixture(selectors: Record<string, unknown>) {
   };
 }
 
-it("rejects the obsolete o.auro selector even for a verified release", async () => {
+it("rejects the obsolete aurotrone.auro selector even for a verified release", async () => {
   const f = await fixture({ auro: "AURO.md" });
   await expect(f.read()).rejects.toMatchObject({ code: "aurohub_manifest_invalid" });
   expect(await readFile(join(f.root, "package.json"))).toEqual(f.metadata);

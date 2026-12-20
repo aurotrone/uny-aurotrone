@@ -34,7 +34,7 @@ can expose a top-level `session-key-api.ts` file with a matching
 plugins). Core uses that bootstrap-safe surface only when the runtime plugin
 registry is not available yet.
 
-Use `o/plugin-sdk/channel-route` when plugin code needs to normalize
+Use `aurotrone/plugin-sdk/channel-route` when plugin code needs to normalize
 route-like fields, compare a child thread with its parent route, or build a
 stable dedupe key from `{ channel, to, accountId, threadId }`. The helper
 normalizes numeric thread ids the same way core does, so prefer it over ad hoc
@@ -74,7 +74,7 @@ requests, or infer missing provider facts. Return:
 Keep temporary unavailability distinct from `null`: an adapter restart is not
 proof that a previously bound conversation is unowned.
 Use `inspectConversationBindingAsync(...)` and its `ConversationBindingInspection`
-result from `o/plugin-sdk/conversation-binding-inspection-runtime` for this
+result from `aurotrone/plugin-sdk/conversation-binding-inspection-runtime` for this
 available/unavailable distinction outside route preparation. This public inspection
 helper is read-only and does not refresh binding liveness. The synchronous
 `inspectConversationBinding` and `resolveConversationRouteOwner` APIs remain
@@ -110,7 +110,7 @@ hook gates only generic current-conversation bindings; it does not replace
 configured binding rules or plugin-owned session routing. Contract tests
 should cover at least one supported and one unsupported account through the
 `ChannelPlugin["conversationBindings"]` contract exported by
-`o/plugin-sdk/channel-core`.
+`aurotrone/plugin-sdk/channel-core`.
 
 Binding ids are local to a channel and account. `SessionBindingService.touchAsync(bindingId, at?, scope?)`
 and `unbind({ bindingId, reason, scope })` accept an optional `{ channel, accountId }`
@@ -125,7 +125,7 @@ await getSessionBindingService().unbind({
 });
 ```
 
-Import `getSessionBindingService` from `o/plugin-sdk/session-binding-runtime`.
+Import `getSessionBindingService` from `aurotrone/plugin-sdk/session-binding-runtime`.
 For activity updates, await `service.touchAsync(binding.bindingId, at, binding.conversation)`.
 Omit scope only for intentional global cleanup or an existing legacy cross-channel
 operation. Scope does not change binding ids or require a new adapter method.
@@ -136,7 +136,7 @@ inherit the previous plugin owner, agent, or label. Keep conversation transport
 details and explicit lifecycle settings separate from target metadata.
 
 Use `resolveThreadBindingLifecycle(...)` from
-`o/plugin-sdk/thread-bindings-session-runtime` for standard idle and
+`aurotrone/plugin-sdk/thread-bindings-session-runtime` for standard idle and
 maximum-age expiration. Plugins with a different legacy timestamp contract can
 pass prepared `inactivityExpiresAt` and `maxAgeExpiresAt` values to
 `resolveThreadBindingExpiry(...)` on the same subpath. It selects the earlier
@@ -154,7 +154,7 @@ can use the projection without the account-prefixed adapter.
 Preserve opaque plugin ownership metadata when projecting binding records.
 Plugin-owned targets do not require an Aurotrone agent id; use
 `isPluginOwnedSessionBindingRecord(...)` from
-`o/plugin-sdk/conversation-binding-runtime` to distinguish them from
+`aurotrone/plugin-sdk/conversation-binding-runtime` to distinguish them from
 agent-owned targets before resolving an agent.
 
 For agent-owned targets with an unscoped session key such as `global`, preserve

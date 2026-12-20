@@ -334,7 +334,7 @@ it.skipIf(process.platform === "win32")(
             .filter((m) => m.role === "user" || m.role === "assistant")
             .map((m) => `${m.role}: ${text(m.content).replaceAll(side, "<side>")}`);
         const modeOf = (stateDir: string) => {
-          const db = new DatabaseSync(path.join(stateDir, "state", "o.sqlite"));
+          const db = new DatabaseSync(path.join(stateDir, "state", "aurotrone.sqlite"));
           try {
             return db
               .prepare(
@@ -378,7 +378,7 @@ it.skipIf(process.platform === "win32")(
         // Store the row the way an older release wrote it.
         await gateway.restartAfterStateMutation(async ({ stateDir }) => {
           expect(modeOf(stateDir)).toMatchObject({ mode: "remote-exec", claim: null });
-          const db = new DatabaseSync(path.join(stateDir, "state", "o.sqlite"));
+          const db = new DatabaseSync(path.join(stateDir, "state", "aurotrone.sqlite"));
           try {
             db.prepare(
               "UPDATE worker_session_placements SET execution_mode = 'worker-turn' WHERE session_key = ?",

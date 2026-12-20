@@ -83,7 +83,7 @@ suite.define(() => {
       await composer.fill(draft);
       await openChatSidePanelType(page, "Dashboard");
       const dashboard = page.locator('[data-panel-slot="dashboard"]');
-      const boardView = dashboard.locator("o-board-view");
+      const boardView = dashboard.locator("aurotrone-board-view");
       await dashboard.getByRole("status").waitFor();
       expect(await composer.inputValue()).toBe(draft);
       await gateway.rejectDeferred("board.get", {
@@ -156,7 +156,7 @@ suite.define(() => {
       );
       await page.goto(new URL(controlUiSessionPath(alphaKey), suite.server.baseUrl).href);
       await openChatSidePanelType(page, "Browser");
-      const alphaRegion = await page.locator("o-chat-sidebar-region").elementHandle();
+      const alphaRegion = await page.locator("aurotrone-chat-sidebar-region").elementHandle();
       expect(alphaRegion).not.toBeNull();
       await sessionLink(page, betaKey).click();
       await page.waitForURL(new URL(controlUiSessionPath(betaKey), suite.server.baseUrl).href);
@@ -165,8 +165,8 @@ suite.define(() => {
         .toContainEqual(
           expect.objectContaining({ params: expect.objectContaining({ sessionKey: betaKey }) }),
         );
-      const betaPane = page.locator("o-chat-pane.chat-pane-cache__pane--visible");
-      const betaRegion = betaPane.locator("o-chat-sidebar-region");
+      const betaPane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--visible");
+      const betaRegion = betaPane.locator("aurotrone-chat-sidebar-region");
       await betaRegion.waitFor({ state: "attached" });
       expect(
         await betaRegion.evaluate((element, previous) => element === previous, alphaRegion),
@@ -178,7 +178,7 @@ suite.define(() => {
           }),
       );
       expect(await betaPane.locator('[data-region-header="side"]').isVisible()).toBe(false);
-      expect(await betaPane.locator("o-board-view").count()).toBe(0);
+      expect(await betaPane.locator("aurotrone-board-view").count()).toBe(0);
       await selectChatLayoutAction(betaPane, "Side panel");
       await betaPane.locator('[data-board-tab-id="beta-main"]').waitFor();
     });
@@ -196,12 +196,12 @@ suite.define(() => {
       await alphaTab.waitFor();
 
       const activeDashboards = () =>
-        page.locator("o-chat-pane").evaluateAll(
+        page.locator("aurotrone-chat-pane").evaluateAll(
           (panes, keys) =>
             keys.map((key) => {
               const board = panes
                 .find((pane) => Reflect.get(pane, "sessionKey") === key)
-                ?.querySelector("o-board-view");
+                ?.querySelector("aurotrone-board-view");
               return board ? Reflect.get(board, "active") : null;
             }),
           [alphaKey, betaKey],

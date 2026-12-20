@@ -1,5 +1,5 @@
-import { createChannelHistoryWindow, type HistoryEntry } from "o/plugin-sdk/reply-history";
-import type { GetReplyOptions } from "o/plugin-sdk/reply-runtime";
+import { createChannelHistoryWindow, type HistoryEntry } from "aurotrone/plugin-sdk/reply-history";
+import type { GetReplyOptions } from "aurotrone/plugin-sdk/reply-runtime";
 
 type Entry = HistoryEntry & {
   source?: { senderId: string; tenantId?: string; editedAt?: number };

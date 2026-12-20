@@ -6,8 +6,8 @@ import {
 import { captureSessionStoreReadCandidate } from "../config/sessions/session-store-read-candidates.js";
 import { readDatabasePathIdentitySync } from "../infra/sqlite-worker-identity.js";
 import { normalizeAgentId } from "../routing/session-key.js";
-import { registerOAgentDatabaseSyncResource } from "../state/o-agent-db-resources.js";
-import { isIncognitoOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+import { registerAurotroneAgentDatabaseSyncResource } from "../state/aurotrone-agent-db-resources.js";
+import { isIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 
 export async function withControlUiSessionPrSource<T>(
   source: { agentId: string; path: string },
@@ -29,7 +29,7 @@ export async function withControlUiSessionPrSource<T>(
   let active = true;
   const changed = () => new Error("Session PR source changed or closed. Retry the request.");
   try {
-    if (isIncognitoOAgentSqlitePath(target.path, target)) {
+    if (isIncognitoAurotroneAgentSqlitePath(target.path, target)) {
       const assertActive = () => {
         if (!active) {
           throw changed();
@@ -59,7 +59,7 @@ export async function withControlUiSessionPrSource<T>(
     const paths = [...new Set([candidate.path, candidate.physicalPath])];
     for (const pathname of paths) {
       unregister.push(
-        registerOAgentDatabaseSyncResource({
+        registerAurotroneAgentDatabaseSyncResource({
           agentId: target.agentId,
           path: pathname,
           revoke: () => {

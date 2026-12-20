@@ -8,19 +8,19 @@ import { resolveSqliteTranscriptScope } from "../config/sessions/session-accesso
 import { appendTranscriptEventsInTransaction } from "../config/sessions/session-accessor.sqlite-transcript-store.js";
 import { createTranscriptEventInserter } from "../config/sessions/transcript-payload.js";
 import { CURRENT_SESSION_VERSION } from "../config/sessions/version.js";
-import { OAgentDatabaseReadOnlyScope } from "../state/o-agent-db-readonly-scope.js";
+import { AurotroneAgentDatabaseReadOnlyScope } from "../state/aurotrone-agent-db-readonly-scope.js";
 import {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../state/o-agent-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createUsageTranscriptEntry } from "./session-cost-usage-fixtures.test-support.js";
 import { createUsageCostCollectionAccess } from "./session-cost-usage-refresh-inputs.worker.js";
 
 function createStatsFixture() {
   const agentId = "main";
   const sessionId = "usage-stats-agg-cache";
-  const database = openOAgentDatabase({ agentId });
+  const database = openAurotroneAgentDatabase({ agentId });
   const scope = resolveSqliteTranscriptScope({
     agentId,
     sessionId,
@@ -37,7 +37,7 @@ function createStatsFixture() {
     })),
   ];
 
-  runOAgentWriteTransaction(
+  runAurotroneAgentWriteTransaction(
     (owner) => {
       writeSessionEntry(owner, scope.sessionKey, { sessionId, updatedAt: 1_000 });
       appendTranscriptEventsInTransaction(owner, scope, initialEvents, {
@@ -59,7 +59,7 @@ function createStatsFixture() {
     return rows.reduce((sum, row) => sum + row.bytes, 0) + Math.max(0, rows.length - 1);
   };
 
-  const readOnlyScope = new OAgentDatabaseReadOnlyScope();
+  const readOnlyScope = new AurotroneAgentDatabaseReadOnlyScope();
   const targetDatabase = { agentId, path: database.path };
   const marker = { agentId, sessionId, storePath: database.path };
   const afterPage = vi.fn<() => void>();
@@ -99,7 +99,7 @@ describe("createUsageCostCollectionAccess readSqliteStats", () => {
   it.each(["truncate", "rewrite", "continuous", "generation only", "timestamp only"])(
     "restarts only the invalidated scan when pages change (%s)",
     async (change) => {
-      await withOTestState({ scenario: "minimal" }, async () => {
+      await withAurotroneTestState({ scenario: "minimal" }, async () => {
         const {
           sessionId,
           targetDatabase,
@@ -112,7 +112,7 @@ describe("createUsageCostCollectionAccess readSqliteStats", () => {
         let generation = 0;
         const rewrite = () => {
           generation++;
-          runOAgentWriteTransaction(({ db }) => {
+          runAurotroneAgentWriteTransaction(({ db }) => {
             if (change === "truncate") {
               db.prepare("DELETE FROM transcript_events WHERE session_id = ? AND seq > 10").run(
                 sessionId,
@@ -146,7 +146,7 @@ describe("createUsageCostCollectionAccess readSqliteStats", () => {
             return;
           }
           if (change === "generation only" || change === "timestamp only") {
-            runOAgentWriteTransaction(({ db }) => {
+            runAurotroneAgentWriteTransaction(({ db }) => {
               db.prepare(
                 "INSERT OR REPLACE INTO transcript_rewrite_watermarks (session_id, generation, updated_at) VALUES (?, ?, ?)",
               ).run(
@@ -176,7 +176,7 @@ describe("createUsageCostCollectionAccess readSqliteStats", () => {
   );
 
   it("aggregates in bounded 128-row SQL pages, caches unchanged scans, and recomputes after generation-preserving or generation-rotating rewrites", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const {
         agentId,
         sessionId,
@@ -236,7 +236,7 @@ describe("createUsageCostCollectionAccess readSqliteStats", () => {
         expect(second[0]).toEqual(first[0]);
 
         // 3. A generation-preserving in-place rewrite changes bytes and bumps mtime without rotating generation.
-        runOAgentWriteTransaction(
+        runAurotroneAgentWriteTransaction(
           (owner) => {
             const rewritten = JSON.stringify({
               ...createUsageTranscriptEntry(999, { content: "rewritten-payload-with-extra-bytes" }),
@@ -308,7 +308,7 @@ describe("createUsageCostCollectionAccess readSqliteStats", () => {
           yieldRead: async () => {},
           readCheckpoints: async () => [activeCheckpoint],
         });
-        runOAgentWriteTransaction(
+        runAurotroneAgentWriteTransaction(
           (owner) => {
             const rewrittenAgain = JSON.stringify({
               ...createUsageTranscriptEntry(1000, {
@@ -346,7 +346,7 @@ describe("createUsageCostCollectionAccess readSqliteStats", () => {
         expect(cachedAfterCheckpointRecompute[0]?.sizeBytes).toBe(expectedBytes());
 
         // 4. Rewriting/bumping generation invalidates cached prefix and recomputes from scratch.
-        runOAgentWriteTransaction(
+        runAurotroneAgentWriteTransaction(
           (owner) => {
             owner.db
               .prepare("DELETE FROM transcript_events WHERE session_id = ? AND seq > 10")
@@ -376,7 +376,7 @@ describe("createUsageCostCollectionAccess readSqliteStats", () => {
         });
 
         // 5. Appending a sparse tail reuses the cached 11-event prefix, scanning only the new rows.
-        runOAgentWriteTransaction(
+        runAurotroneAgentWriteTransaction(
           (owner) => {
             const insert = createTranscriptEventInserter(owner.db, sessionId);
             for (let index = 0; index < 129; index++) {
@@ -439,7 +439,7 @@ describe("createUsageCostCollectionAccess readSqliteStats", () => {
           yieldRead: async () => {},
           readCheckpoints: async () => [laggingCheckpoint],
         });
-        runOAgentWriteTransaction(
+        runAurotroneAgentWriteTransaction(
           (owner) => {
             const insert = createTranscriptEventInserter(owner.db, sessionId);
             insert({
@@ -467,7 +467,7 @@ describe("createUsageCostCollectionAccess readSqliteStats", () => {
           lastMutationAtMs: 5_000,
         });
 
-        runOAgentWriteTransaction(
+        runAurotroneAgentWriteTransaction(
           (owner) => {
             const insert = createTranscriptEventInserter(owner.db, sessionId);
             insert({
@@ -511,10 +511,10 @@ describe("createUsageCostCollectionAccess readSqliteStats", () => {
   }, 30_000);
 
   it("reads plain-JSON transcript page byte sizes from record headers without walking overflow pages", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const agentId = "main";
       const sessionId = "usage-stats-header-bytes";
-      const database = openOAgentDatabase({ agentId });
+      const database = openAurotroneAgentDatabase({ agentId });
       const scope = resolveSqliteTranscriptScope({
         agentId,
         sessionId,
@@ -530,7 +530,7 @@ describe("createUsageCostCollectionAccess readSqliteStats", () => {
           padding: "x".repeat(64 * 1024),
         },
       ];
-      runOAgentWriteTransaction(
+      runAurotroneAgentWriteTransaction(
         (owner) => {
           writeSessionEntry(owner, scope.sessionKey, { sessionId, updatedAt: 2_000 });
           const insert = owner.db.prepare(
@@ -554,9 +554,9 @@ describe("createUsageCostCollectionAccess readSqliteStats", () => {
         .get(sessionId) as { bytes: number };
       const expectedSizeBytes = expected.bytes + events.length - 1;
 
-      const copyDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-usage-stats-bytes-"));
+      const copyDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-usage-stats-bytes-"));
       const copy = path.join(copyDir, "agent.sqlite");
-      const readOnlyScope = new OAgentDatabaseReadOnlyScope();
+      const readOnlyScope = new AurotroneAgentDatabaseReadOnlyScope();
       try {
         database.db.prepare("VACUUM INTO ?").run(copy);
         const rebuild = new DatabaseSync(copy);

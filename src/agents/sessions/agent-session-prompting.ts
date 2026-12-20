@@ -32,7 +32,7 @@ import type { UserTurnTranscriptRecorder } from "../../sessions/user-turn-transc
 import { notifyListeners } from "../../shared/listeners.js";
 import { attachSteeringRuntimeContext } from "../embedded-agent-runner/run/runtime-context-prompt.js";
 import {
-  isOSystemUpdateMessage,
+  isAurotroneSystemUpdateMessage,
   orderSystemUpdateMessages,
   resolvePendingRuntimeContextReplay,
   type CurrentInboundPromptContext,
@@ -66,12 +66,12 @@ function createCustomMessage<T>(
 
 /** @internal Host preparation runs after SDK prompt hooks and owns its run cancellation. */
 export const agentSessionSetPromptPreparation: unique symbol = Symbol.for(
-  "o.agent-session.set-prompt-preparation",
+  "aurotrone.agent-session.set-prompt-preparation",
 );
 
 /** @internal Queue prompt-owned context with cleanup for preflight exits. */
 export const agentSessionQueuePromptContext: unique symbol = Symbol.for(
-  "o.agent-session.queue-prompt-context",
+  "aurotrone.agent-session.queue-prompt-context",
 );
 
 /** Input queued after the loop's final drain continues the run unless its last request failed. */
@@ -103,13 +103,13 @@ export abstract class AgentSessionPrompting extends AgentSessionBase {
     if (options?.delivery === "current-request") {
       return this.persistCustomMessage(message);
     }
-    if (this.logicalPromptActive && isOSystemUpdateMessage(message)) {
+    if (this.logicalPromptActive && isAurotroneSystemUpdateMessage(message)) {
       this.agent.steer(message);
       return () => {
         this.agent.cancelSteeringMessage((pending) => pending === message);
       };
     }
-    if (isOSystemUpdateMessage(message)) {
+    if (isAurotroneSystemUpdateMessage(message)) {
       this.pendingNextTurnMessages.push(message);
     } else {
       this.pendingNextTurnMessages.unshift(message);
@@ -239,7 +239,7 @@ export abstract class AgentSessionPrompting extends AgentSessionBase {
       role: "user",
       content: [{ type: "text", text }, ...(images ?? [])],
       timestamp: Date.now(),
-      ...(imageFactIndexes ? { __o: { mediaImageBlockFactIndexes: imageFactIndexes } } : {}),
+      ...(imageFactIndexes ? { __aurotrone: { mediaImageBlockFactIndexes: imageFactIndexes } } : {}),
     } satisfies PersistedUserTurnMessage;
     return Object.assign(
       message,

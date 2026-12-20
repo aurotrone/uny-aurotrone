@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { EffectiveToolInventoryResult } from "../../agents/tools-effective-inventory.types.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { decideTurnGrant } from "../../gateway/operator-admission.js";
 import type { GatewayRequestContext } from "../../gateway/server-methods/types.js";
 import { setActivePluginRegistry } from "../../plugins/runtime.js";
@@ -74,7 +74,7 @@ function firstMockArg(mock: { mock: { calls: unknown[][] } }, label: string): un
 
 function buildInfoParams(
   commandBodyNormalized: string,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   ctxOverrides?: Partial<MsgContext>,
 ): HandleCommandsParams {
   return {
@@ -130,7 +130,7 @@ describe("info command handlers", () => {
     async (_label, isAuthorizedSender, senderIsOwner) => {
       const params = buildInfoParams("/export-session", {
         commands: { text: true },
-      } as OConfig);
+      } as AurotroneConfig);
       params.command.isAuthorizedSender = isAuthorizedSender;
       params.command.senderIsOwner = senderIsOwner;
 
@@ -149,7 +149,7 @@ describe("info command handlers", () => {
   it("allows the owner to export a session", async () => {
     const params = buildInfoParams("/export-session", {
       commands: { text: true },
-    } as OConfig);
+    } as AurotroneConfig);
 
     const result = await handleExportSessionCommand(params, true);
 
@@ -163,7 +163,7 @@ describe("info command handlers", () => {
   it("ignores trajectory export requests from unauthorized senders", async () => {
     const params = buildInfoParams("/export-trajectory", {
       commands: { text: true },
-    } as OConfig);
+    } as AurotroneConfig);
     params.command.isAuthorizedSender = false;
 
     const result = await handleExportTrajectoryCommand(params, true);
@@ -175,7 +175,7 @@ describe("info command handlers", () => {
   it("blocks authorized non-owners from exporting trajectory bundles", async () => {
     const params = buildInfoParams("/export-trajectory", {
       commands: { text: true },
-    } as OConfig);
+    } as AurotroneConfig);
     params.command.senderIsOwner = false;
 
     const result = await handleExportTrajectoryCommand(params, true);
@@ -190,7 +190,7 @@ describe("info command handlers", () => {
   it("returns usage for bare /skill without continuing to the agent", async () => {
     const params = buildInfoParams("/skill", {
       commands: { text: true },
-    } as OConfig);
+    } as AurotroneConfig);
     params.skillCommands = [
       {
         name: "demo_skill",
@@ -209,7 +209,7 @@ describe("info command handlers", () => {
   it("loads skills when named /skill receives an empty precomputed command list", async () => {
     const params = buildInfoParams("/skill demo_skill input", {
       commands: { text: true },
-    } as OConfig);
+    } as AurotroneConfig);
     params.skillCommands = [];
     params.loadSkillCommands = vi.fn(async () => [
       {
@@ -229,7 +229,7 @@ describe("info command handlers", () => {
   it("keeps an empty precomputed /skill command list authoritative without a loader", async () => {
     const params = buildInfoParams("/skill demo_skill input", {
       commands: { text: true },
-    } as OConfig);
+    } as AurotroneConfig);
     params.skillCommands = [];
 
     const result = await handleSkillCommandUsage(params, true);
@@ -245,7 +245,7 @@ describe("info command handlers", () => {
       {
         commands: { text: true },
         channels: { whatsapp: { allowFrom: ["*"] } },
-      } as OConfig,
+      } as AurotroneConfig,
       {
         SenderId: "123@lid",
         SenderUsername: "TestUser",
@@ -268,7 +268,7 @@ describe("info command handlers", () => {
     const params = buildInfoParams("/status", {
       commands: { text: true },
       channels: { whatsapp: { allowFrom: ["*"] } },
-    } as OConfig);
+    } as AurotroneConfig);
     params.storePath = "/tmp/target-session-store.json";
     params.resolvedFastMode = true;
 
@@ -287,7 +287,7 @@ describe("info command handlers", () => {
     const params = buildInfoParams("/status", {
       commands: { text: true },
       channels: { whatsapp: { allowFrom: ["*"] } },
-    } as OConfig);
+    } as AurotroneConfig);
     params.sessionEntry = {
       sessionId: "wrapper-session",
       updatedAt: Date.now(),
@@ -317,7 +317,7 @@ describe("info command handlers", () => {
     const params = buildInfoParams("/status plugins", {
       commands: { text: true },
       channels: { whatsapp: { allowFrom: ["*"] } },
-    } as OConfig);
+    } as AurotroneConfig);
 
     const statusResult = await handleStatusCommand(params, true);
 
@@ -340,7 +340,7 @@ describe("info command handlers", () => {
     const params = buildInfoParams("/commands", {
       commands: { text: true },
       channels: { whatsapp: { allowFrom: ["*"] } },
-    } as OConfig);
+    } as AurotroneConfig);
     params.agentId = "target";
     params.sessionKey = "agent:target:whatsapp:direct:12345";
 
@@ -457,7 +457,7 @@ function buildConfig() {
   return {
     commands: { text: true },
     channels: { whatsapp: { allowFrom: ["*"] } },
-  } as OConfig;
+  } as AurotroneConfig;
 }
 
 function resolveToolsArg(resolveToolsMock: { mock: { calls: unknown[][] } }, index = 0) {
@@ -536,7 +536,7 @@ describe("handleToolsCommand", () => {
       { runtime: "aurotrone", denied: true, expected: false },
       { runtime: "aurotrone", acp: true, expected: false },
     ]) {
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         ...buildConfig(),
         ...(scenario.excludesGitHub
           ? {
@@ -795,7 +795,7 @@ describe("handleToolsCommand", () => {
       {
         commands: { text: true },
         channels: { telegram: { defaultAccount: "work" } },
-      } as OConfig,
+      } as AurotroneConfig,
       undefined,
       { workspaceDir: "/tmp" },
     );

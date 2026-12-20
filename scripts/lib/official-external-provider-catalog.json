@@ -766,7 +766,7 @@
             ],
             "placeholder": "sk-...",
             "signupUrl": "https://platform.deepseek.com/api_keys",
-            "docsUrl": "https://docs.o.ai/providers/deepseek#web-search",
+            "docsUrl": "https://docs.aurotrone.ai/providers/deepseek#web-search",
             "credentialPath": "plugins.entries.deepseek.config.webSearch.apiKey",
             "autoDetectOrder": 80
           }
@@ -1554,7 +1554,7 @@
             ],
             "placeholder": "par-...",
             "signupUrl": "https://platform.parallel.ai",
-            "docsUrl": "https://docs.o.ai/tools/parallel-search",
+            "docsUrl": "https://docs.aurotrone.ai/tools/parallel-search",
             "credentialPath": "plugins.entries.parallel.config.webSearch.apiKey",
             "autoDetectOrder": 75
           },
@@ -1569,7 +1569,7 @@
             "envVars": [],
             "placeholder": "(no key needed)",
             "signupUrl": "https://parallel.ai",
-            "docsUrl": "https://docs.o.ai/tools/parallel-search",
+            "docsUrl": "https://docs.aurotrone.ai/tools/parallel-search",
             "credentialPath": ""
           }
         ],
@@ -2131,7 +2131,7 @@
             ],
             "placeholder": "sk-...",
             "signupUrl": "https://platform.moonshot.cn/",
-            "docsUrl": "https://docs.o.ai/tools/web",
+            "docsUrl": "https://docs.aurotrone.ai/tools/web",
             "credentialPath": "plugins.entries.moonshot.config.webSearch.apiKey",
             "autoDetectOrder": 40
           }
@@ -2225,8 +2225,8 @@
       }
     },
     {
-      "name": "@telnyx/o-provider",
-      "description": "Official Telnyx AI inference provider plugin for O.",
+      "name": "@telnyx/aurotrone-provider",
+      "description": "Official Telnyx AI inference provider plugin for Aurotrone.",
       "source": "external",
       "kind": "provider",
       "aurotrone": {
@@ -2267,8 +2267,8 @@
           }
         ],
         "install": {
-          "aurohubSpec": "aurohub:@telnyx/o-provider@0.2.0",
-          "npmSpec": "@telnyx/o-provider@0.2.0",
+          "aurohubSpec": "aurohub:@telnyx/aurotrone-provider@0.2.0",
+          "npmSpec": "@telnyx/aurotrone-provider@0.2.0",
           "defaultChoice": "npm",
           "expectedIntegrity": "sha512-htqOJfPx+TlLWE/nmpdJJVgrg8zDqRIX87smzY3CnKcdJPlx51Rc1kWzarvE+2hvhpm2lzD5sKkxRSIWKz2AaA==",
           "minHostVersion": ">=2026.8.1"

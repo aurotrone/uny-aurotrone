@@ -60,7 +60,7 @@ const CONFIG_SET_DESCRIPTION = [
     "aurotrone config set channels.discord.token --ref-provider default --ref-source env --ref-id DISCORD_BOT_TOKEN",
   ),
   formatCliCommand(
-    "aurotrone config set secrets.providers.vault --provider-source file --provider-path /etc/o/secrets.json --provider-mode json",
+    "aurotrone config set secrets.providers.vault --provider-source file --provider-path /etc/aurotrone/secrets.json --provider-mode json",
   ),
   formatCliCommand("aurotrone config set --batch-file ./config-set.batch.json --dry-run"),
 ].join("\n");
@@ -69,7 +69,7 @@ const CONFIG_PATCH_DESCRIPTION = [
   "Patch config from a JSON5 object in one validated write.",
   "Objects merge recursively, arrays/scalars replace, and null deletes a path.",
   "Examples:",
-  formatCliCommand("aurotrone config patch --file ./o.patch.json5 --dry-run"),
+  formatCliCommand("aurotrone config patch --file ./aurotrone.patch.json5 --dry-run"),
   formatCliCommand("aurotrone config patch --stdin"),
 ].join("\n");
 

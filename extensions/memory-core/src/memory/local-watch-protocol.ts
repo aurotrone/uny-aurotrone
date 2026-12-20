@@ -1,4 +1,4 @@
-import type { MemoryWorkspaceWatchRequest } from "o/plugin-sdk/memory-core-host-engine-storage";
+import type { MemoryWorkspaceWatchRequest } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 import type { MemoryWatchFacts } from "./file-watcher.js";
 
 export type { MemoryWatchFacts } from "./file-watcher.js";

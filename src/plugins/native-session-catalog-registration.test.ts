@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createConfigIO } from "../config/io.factory.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { validateConfigObjectWithPlugins } from "../config/validation.js";
 import { SessionCatalogListLifetime } from "../gateway/server-methods/session-catalog-list-lifetime.js";
 import { listSessionCatalogProvider } from "../gateway/server-methods/session-catalog-provider-access.js";
@@ -37,11 +37,11 @@ async function registerCatalog(
   } = {},
 ) {
   const pluginId = options.pluginId ?? "fixture";
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "o-native-catalog-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-native-catalog-"));
   roots.push(root);
   const configPath = path.join(root, "aurotrone.json");
   vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
-  const configFor = (enabled?: boolean): OConfig =>
+  const configFor = (enabled?: boolean): AurotroneConfig =>
     enabled === undefined
       ? {}
       : { plugins: { entries: { [pluginId]: { config: { sessionCatalog: { enabled } } } } } };
@@ -81,7 +81,7 @@ async function registerCatalog(
     },
     configSchema: { type: "object", properties: { sessionCatalog: catalogSchema } },
   });
-  const validate = (input: OConfig) => {
+  const validate = (input: AurotroneConfig) => {
     const validated = validateConfigObjectWithPlugins(
       { ...input, plugins: { ...input.plugins, slots: { memory: "none" } } },
       {

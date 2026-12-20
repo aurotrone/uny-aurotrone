@@ -10,7 +10,7 @@ import {
 } from "../agents/bash-process-registry.js";
 import { createProcessSessionFixture } from "../agents/bash-process-registry.test-helpers.js";
 import type { SessionEntry } from "../config/sessions.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   requestContext,
   sessionReadHandlers,
@@ -44,8 +44,8 @@ const adaId = "profile-ada";
 const bobId = "profile-bob";
 const mergedAdaId = "profile-merged-ada";
 const now = Date.UTC(2026, 8, 27);
-const cfg: OConfig = { agents: { entries: { main: {} } } };
-const storePath = "/tmp/o-session-inventory-filters";
+const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
+const storePath = "/tmp/aurotrone-session-inventory-filters";
 const activityOpts = { includePeople: true, sortBy: "activity" as const, limit: 1 };
 
 const baseEntry: SessionEntry = { sessionId: "inventory-session", updatedAt: 1 };

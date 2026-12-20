@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { captureSessionTarget } from "../../../sessions/session-controller.lifecycle.js";
-import { captureOStateWorkerContext } from "../../../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../../../state/o-state-worker-context.types.js";
+import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.types.js";
 import {
   expectRecordFields,
   imageCompletionEvents,
@@ -13,7 +13,7 @@ import type { SubagentAnnounceDeliveryTestDeps } from "./subagent-announce-overr
 
 const sessionDeliveryQueueMocks = vi.hoisted(() => ({
   enqueueClaimedSessionDelivery: vi.fn(
-    (_payload: unknown, _leaseMs: number, _queueContext: OStateWorkerContext) => ({
+    (_payload: unknown, _leaseMs: number, _queueContext: AurotroneStateWorkerContext) => ({
       id: "session-delivery-media",
       claimed: true,
       status: "pending" as "pending" | "failed" | "completed" | "unknown",
@@ -29,7 +29,7 @@ vi.mock("../completion/subagent-completion-delivery.js", async (importOriginal) 
     sessionDeliveryQueueMocks.enqueueClaimedSessionDelivery(
       params.payload,
       125_000,
-      captureOStateWorkerContext(),
+      captureAurotroneStateWorkerContext(),
     ),
 }));
 

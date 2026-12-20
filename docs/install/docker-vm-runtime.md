@@ -76,7 +76,7 @@ as bind-mount sources.
 To use an official prebuilt image instead of building from source:
 
 ```bash
-export AUROTRONE_IMAGE="ghcr.io/o/o:latest"
+export AUROTRONE_IMAGE="ghcr.io/aurotrone/aurotrone:latest"
 ./scripts/docker/setup.sh
 ```
 
@@ -139,18 +139,18 @@ or bundling, the VM is out of memory. Resize it before retrying.
 Verify baked binaries:
 
 ```bash
-docker compose exec o-gateway which gog
-docker compose exec o-gateway which goplaces
-docker compose exec o-gateway which wacli
+docker compose exec aurotrone-gateway which gog
+docker compose exec aurotrone-gateway which goplaces
+docker compose exec aurotrone-gateway which wacli
 ```
 
 ## Verify and administer the Gateway
 
 ```bash
 docker compose ps
-docker compose logs --tail=100 o-gateway
+docker compose logs --tail=100 aurotrone-gateway
 curl -fsS http://127.0.0.1:18789/healthz
-docker compose run --rm o-cli dashboard --no-open
+docker compose run --rm aurotrone-cli dashboard --no-open
 ```
 
 `/healthz` returning a 200 response confirms that the Gateway process is
@@ -158,8 +158,8 @@ listening. The image `HEALTHCHECK` polls the same endpoint. If the Control UI
 requires device approval:
 
 ```bash
-docker compose run --rm o-cli devices list
-docker compose run --rm o-cli devices approve <requestId>
+docker compose run --rm aurotrone-cli devices list
+docker compose run --rm aurotrone-cli devices approve <requestId>
 ```
 
 ## What persists where
@@ -172,8 +172,8 @@ truth. Long-lived state must survive restarts, rebuilds, and reboots.
 | Gateway state/config | `/home/node/.aurotrone/`             | `AUROTRONE_CONFIG_DIR` mount | Includes `aurotrone.json`, shared state, and installed plugin package roots                 |
 | Agent workspace      | `/home/node/.aurotrone/workspace/`   | Workspace mount             | Code and agent artifacts                                                                   |
 | Channel credentials  | `/home/node/.aurotrone/credentials/` | Config mount                | Channel credential material                                                                |
-| Model auth profiles  | `/home/node/.aurotrone/`             | Config mount                | Shared `state/o.sqlite`; agent-local `agents/<agentId>/agent/o-agent.sqlite` |
-| Auth-profile key     | `/home/node/.config/o/`      | Secret-directory mount      | Legacy encrypted-sidecar recovery key; does not protect current SQLite rows                |
+| Model auth profiles  | `/home/node/.aurotrone/`             | Config mount                | Shared `state/aurotrone.sqlite`; agent-local `agents/<agentId>/agent/aurotrone-agent.sqlite` |
+| Auth-profile key     | `/home/node/.config/aurotrone/`      | Secret-directory mount      | Legacy encrypted-sidecar recovery key; does not protect current SQLite rows                |
 | Skill state          | `/home/node/.aurotrone/skills/`      | Config mount                | Skill-level state                                                                          |
 | External binaries    | `/usr/local/bin/`                   | Docker image                | Must be baked at build time                                                                |
 | Node and OS packages | Container filesystem                | Docker image                | Rebuilt with the image; do not install at runtime                                          |
@@ -212,9 +212,9 @@ For a source-built image:
 
 ```bash
 git pull --ff-only
-docker compose stop o-gateway
+docker compose stop aurotrone-gateway
 AUROTRONE_SKIP_ONBOARDING=1 ./scripts/docker/setup.sh
-docker compose run --rm o-cli doctor --json
+docker compose run --rm aurotrone-cli doctor --json
 ```
 
 If you previously enabled the Docker sandbox with `setup.sh`, keep the generated

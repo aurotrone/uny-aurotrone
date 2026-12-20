@@ -1,7 +1,7 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { resolveConfiguredBindingRoute } from "o/plugin-sdk/conversation-binding-runtime";
-import type { ResolvedAgentRoute } from "o/plugin-sdk/routing";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { resolveConfiguredBindingRoute } from "aurotrone/plugin-sdk/conversation-binding-runtime";
+import type { ResolvedAgentRoute } from "aurotrone/plugin-sdk/routing";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { BaseComponentInteraction, CommandInteraction } from "../internal/discord.js";
 import type { resolveDiscordNativeInteractionChannelContext } from "./native-interaction-channel-context.js";
 import {
@@ -22,7 +22,7 @@ type DiscordNativeInteractionRouteState = {
 };
 
 export function resolveDiscordNativeInteractionRouteState(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
   interaction: CommandInteraction | BaseComponentInteraction;
   channelContext: Awaited<ReturnType<typeof resolveDiscordNativeInteractionChannelContext>>;

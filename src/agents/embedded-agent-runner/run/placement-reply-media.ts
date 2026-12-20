@@ -1,11 +1,11 @@
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { bindHarnessReplyMedia } from "../../harness/reply-media.js";
 import type { SandboxContext } from "../../sandbox/types.js";
 import type { EmbeddedRunAttemptWithReceiptEvidence } from "./attempt-result.js";
 
 export async function preparePlacementReplyMedia(params: {
   attempt: Parameters<typeof bindHarnessReplyMedia>[0]["attempt"];
-  config: OConfig | undefined;
+  config: AurotroneConfig | undefined;
   result: EmbeddedRunAttemptWithReceiptEvidence;
   sandbox: SandboxContext | null | undefined;
   assertCurrent: () => void;

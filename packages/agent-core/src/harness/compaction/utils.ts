@@ -133,7 +133,7 @@ function formatPersistedSenderSuffix(message: PersistedSenderCarrier): string {
   if (message.role !== "user") {
     return "";
   }
-  const metadata = asRecord(Reflect.get(message, "__o"));
+  const metadata = asRecord(Reflect.get(message, "__aurotrone"));
   if (!metadata) {
     return "";
   }
@@ -162,7 +162,7 @@ export function compactionUserRole(message: PersistedSenderCarrier): string {
   if (Reflect.get(message, "operatorMessage") !== undefined) {
     return "Operator input";
   }
-  const metadata = asRecord(Reflect.get(message, "__o"));
+  const metadata = asRecord(Reflect.get(message, "__aurotrone"));
   if (metadata?.beforeAgentRunBlocked !== undefined) {
     return "Internal system input";
   }

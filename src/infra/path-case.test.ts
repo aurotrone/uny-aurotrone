@@ -25,7 +25,7 @@ describe("sameFsObject", () => {
 
 describe("tryResolvePathCaseInsensitive", () => {
   it("does not attempt temporary writes when read-only observation is requested", () => {
-    const root = tempDirs.make("o-path-case-");
+    const root = tempDirs.make("aurotrone-path-case-");
     const openSpy = vi.spyOn(fs, "openSync");
     const writeSpy = vi.spyOn(fs, "writeFileSync");
 

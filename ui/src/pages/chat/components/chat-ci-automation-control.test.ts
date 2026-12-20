@@ -79,8 +79,8 @@ class Fixture {
       this.root.remove();
       vi.restoreAllMocks();
     });
-    this.root.append(document.createElement("o-chat-ci-automation"));
-    this.element = this.root.querySelector<ChatCiAutomationElement>("o-chat-ci-automation")!;
+    this.root.append(document.createElement("aurotrone-chat-ci-automation"));
+    this.element = this.root.querySelector<ChatCiAutomationElement>("aurotrone-chat-ci-automation")!;
     Object.assign(this.element, { pullRequest: pr, gateway: this.harness.gateway, sessionKey });
   }
   async paint(sessionId: string) {

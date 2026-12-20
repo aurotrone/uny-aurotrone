@@ -29,7 +29,7 @@ function entry(id: string, parentId: string | null, message: unknown) {
 }
 
 function metadata(message: unknown) {
-  return (message as { __o: Record<string, unknown> })["__o"];
+  return (message as { __aurotrone: Record<string, unknown> })["__aurotrone"];
 }
 
 function positions(messages: unknown[]) {
@@ -41,7 +41,7 @@ describe("archive transcript display positions", () => {
   let storePath: string;
 
   beforeAll(() => {
-    dir = fs.mkdtempSync(path.join(os.tmpdir(), "o-archive-position-"));
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-archive-position-"));
     storePath = path.join(dir, "sessions.json");
   });
   afterAll(() => fs.rmSync(dir, { recursive: true, force: true }));
@@ -111,7 +111,7 @@ describe("archive transcript display positions", () => {
         type: "custom_message",
         id: "runtime-context",
         parentId: "missing-display",
-        customType: "o.runtime-context",
+        customType: "aurotrone.runtime-context",
         content: "PRIVATE_CONTEXT",
         display: true,
         timestamp: "2026-08-28T00:00:00.000Z",

@@ -20,7 +20,7 @@ function normalizeProcArg(arg: string): string {
 }
 
 const ENTRY_CANDIDATES = [
-  "o.mjs",
+  "aurotrone.mjs",
   "dist/index.js",
   "dist/entry.js",
   "scripts/run-node.mjs",
@@ -34,11 +34,11 @@ export function referencesRetainedArtifact(value: string): boolean {
     .some(
       (part) =>
         isLegacyPluginSourceCaptureName(part) ||
-        /^o-update-runtime-[A-Za-z0-9]{6}$/u.test(part),
+        /^aurotrone-update-runtime-[A-Za-z0-9]{6}$/u.test(part),
     );
 }
 
-export type OArgvClassification =
+export type AurotroneArgvClassification =
   | {
       kind: "aurotrone";
       entryIndex?: number;
@@ -162,9 +162,9 @@ export function readProcessWorkingDirectories(pids: readonly number[]): Map<numb
 function classifyEntrypoint(
   args: string[],
   opts: ClassificationOptions = {},
-): OArgvClassification {
+): AurotroneArgvClassification {
   const exe = normalizeProcArg(args[0] ?? "").replace(/\.(bat|cmd|exe)$/i, "");
-  if (!opts.requirePackageIdentity && (exe.endsWith("/o") || exe === "aurotrone")) {
+  if (!opts.requirePackageIdentity && (exe.endsWith("/aurotrone") || exe === "aurotrone")) {
     return { kind: "aurotrone", entryIndex: 0 };
   }
   const entryIndex = /(?:^|\/)aurotrone\.mjs$/.test(exe)
@@ -200,17 +200,17 @@ function classifyEntrypoint(
         : { kind: "other" };
     }
   }
-  const identity = classifyOEntrypointPath(script, opts);
+  const identity = classifyAurotroneEntrypointPath(script, opts);
   return identity.kind === "aurotrone" ? { ...identity, entryIndex } : identity;
 }
 
-export function classifyOEntrypointPath(
+export function classifyAurotroneEntrypointPath(
   script: string,
   opts: Pick<
     ClassificationOptions,
     "cwd" | "pid" | "additionalEntrypoints" | "requirePackageIdentity" | "inspectPackage"
   > = {},
-): OArgvClassification {
+): AurotroneArgvClassification {
   const normalized = normalizeProcArg(script);
   if (
     !opts.requirePackageIdentity &&
@@ -292,10 +292,10 @@ export function parseProcCmdline(raw: string): string[] {
   return normalizeStringEntries(raw.split("\0"));
 }
 
-export function classifyOArgv(
+export function classifyAurotroneArgv(
   args: string[],
   opts: ClassificationOptions = {},
-): OArgvClassification {
+): AurotroneArgvClassification {
   const { command, owner, pid, port } = opts;
   if (
     !opts.requirePackageIdentity &&
@@ -311,8 +311,8 @@ export function classifyOArgv(
       .split("/")
       .at(-1)
       ?.replace(/\.(exe|cmd|bat)$/, "") ?? "";
-  if (!opts.requirePackageIdentity && /^o-[a-z0-9-]+$/.test(executable)) {
-    return !command || executable === `o-${command}`
+  if (!opts.requirePackageIdentity && /^aurotrone-[a-z0-9-]+$/.test(executable)) {
+    return !command || executable === `aurotrone-${command}`
       ? { kind: "aurotrone" }
       : { kind: "other" };
   }

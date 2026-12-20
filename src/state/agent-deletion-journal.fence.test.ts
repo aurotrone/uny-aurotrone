@@ -17,16 +17,16 @@ import {
 import { readRetainedAgentDeletionsFromDatabase } from "./agent-deletion-journal.read.js";
 import type { AgentDeletionJournalInput } from "./agent-deletion-journal.types.js";
 import {
-  assertNoOAgentDatabaseLeases as assertDrained,
-  claimOAgentDatabaseLease as claimLease,
-  releaseOAgentDatabaseLease as releaseLease,
-} from "./o-agent-db-lease.js";
-import { registerOAgentDatabase as registerDatabase } from "./o-agent-db-registry.js";
+  assertNoAurotroneAgentDatabaseLeases as assertDrained,
+  claimAurotroneAgentDatabaseLease as claimLease,
+  releaseAurotroneAgentDatabaseLease as releaseLease,
+} from "./aurotrone-agent-db-lease.js";
+import { registerAurotroneAgentDatabase as registerDatabase } from "./aurotrone-agent-db-registry.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction as writeState,
-} from "./o-state-db.js";
-import { resolveOStateSqlitePath as stateSqlitePath } from "./o-state-db.paths.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction as writeState,
+} from "./aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath as stateSqlitePath } from "./aurotrone-state-db.paths.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
@@ -54,7 +54,7 @@ function fixture(agentId = "survivor", input: Partial<AgentDeletionJournalInput>
     claim: { agentId, path: path.join(stateDir, `${agentId}.sqlite`), env },
     begin: (overrides: Partial<AgentDeletionJournalInput> = {}) =>
       beginJournal({ ...entry, ...overrides }, { env }),
-    open: () => openOStateDatabase({ env }),
+    open: () => openAurotroneStateDatabase({ env }),
     write,
     restart: () => write((database) => beginInDatabase(database, entry)),
   };

@@ -26,9 +26,9 @@ import {
 } from "../helpers/openai-responses-model-fixture.js";
 import { writeOpenAiResponsesText } from "../helpers/openai-responses-sse.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../helpers/aurotrone-test-instance.js";
 import { runCleanups, runQaGatewayFixture } from "../helpers/qa-gateway-cleanup.js";
 
 it("continues one released Beam conversation through real client, Gateway, restart and revocation", async ({
@@ -43,7 +43,7 @@ it("continues one released Beam conversation through real client, Gateway, resta
     return (commandCleanup ??= commands.cleanup());
   };
   onTestFinished(drainCommands);
-  let instance: OTestInstance | undefined;
+  let instance: AurotroneTestInstance | undefined;
   const proxies: ViteDevServer[] = [];
   let calls = 0;
   const provider = await startOpenAiResponsesModelServer({
@@ -75,7 +75,7 @@ it("continues one released Beam conversation through real client, Gateway, resta
         reasoning: false,
         toolProfile: "minimal",
       });
-      instance = await createOTestInstance({
+      instance = await createAurotroneTestInstance({
         name: "beam-joined-handoff",
         signal,
         env: {
@@ -192,14 +192,14 @@ it("continues one released Beam conversation through real client, Gateway, resta
       const root = instance.state.path("source-client");
       await mkdir(root);
       const client = path.resolve("test/fixtures/beam-live-handoff-client/beam.mjs");
-      const cli = path.resolve("o.mjs");
+      const cli = path.resolve("aurotrone.mjs");
       const endpoint = `${urls[0]}api/v1/beam/sessions`;
       const profiles: string[] = [];
       for (const [index, url] of urls.entries()) {
         const dir = path.join(root, `profile-${index}`);
         await mkdir(dir);
         await writeFile(
-          path.join(dir, "o.json"),
+          path.join(dir, "aurotrone.json"),
           JSON.stringify({
             gateway: {
               mode: "remote",
@@ -212,7 +212,7 @@ it("continues one released Beam conversation through real client, Gateway, resta
           env: {
             ...instance.env,
             AUROTRONE_STATE_DIR: dir,
-            AUROTRONE_CONFIG_PATH: path.join(dir, "o.json"),
+            AUROTRONE_CONFIG_PATH: path.join(dir, "aurotrone.json"),
           },
         });
         const pending = await requestDevicePairing(
@@ -254,7 +254,7 @@ it("continues one released Beam conversation through real client, Gateway, resta
             env: {
               ...instance!.env,
               AUROTRONE_STATE_DIR: profile,
-              AUROTRONE_CONFIG_PATH: path.join(profile, "o.json"),
+              AUROTRONE_CONFIG_PATH: path.join(profile, "aurotrone.json"),
               AUROTRONE_GATEWAY_TOKEN: "",
               AUROTRONE_GATEWAY_PASSWORD: "",
               AUROTRONE_GATEWAY_URL: "",

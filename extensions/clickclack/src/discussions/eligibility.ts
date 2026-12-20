@@ -1,4 +1,4 @@
-import type { SessionDiscussionInfo } from "o/plugin-sdk/session-discussion";
+import type { SessionDiscussionInfo } from "aurotrone/plugin-sdk/session-discussion";
 import {
   listEnabledClickClackAccounts,
   listClickClackAccountIds,
@@ -99,7 +99,7 @@ export function discussionInfoForBinding(
   const baseUrl = normalizedServerBaseUrl(account);
   return {
     state: "open",
-    embedUrl: `${baseUrl}/embed/channel/${encodeURIComponent(binding.workspaceRouteId)}/${encodeURIComponent(binding.channelRouteId)}?oHostTheme=1`,
+    embedUrl: `${baseUrl}/embed/channel/${encodeURIComponent(binding.workspaceRouteId)}/${encodeURIComponent(binding.channelRouteId)}?aurotroneHostTheme=1`,
     openUrl: `${baseUrl}/app/${encodeURIComponent(binding.workspaceRouteId)}/${encodeURIComponent(binding.channelRouteId)}`,
   };
 }

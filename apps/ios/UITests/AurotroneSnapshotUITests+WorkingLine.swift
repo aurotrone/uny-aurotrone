@@ -1,13 +1,13 @@
 import XCTest
 
-extension OSnapshotUITests {
+extension AurotroneSnapshotUITests {
     /// Victor's recording of a plain "Hi" turn: the line said "Thinking" before the startup phases, flashed
     /// a one-frame phase, and said "Thinking" again under the streamed answer.
     func testPlainTurnWorkingLineFollowsTheRunInOrder() throws {
         self.executionTimeAllowance = 120
         self.launchApp(
             for: Self.chatScreenshotTarget,
-            additionalArguments: ["--o-empty-chat-fixture", "--o-working-line-fixture"])
+            additionalArguments: ["--aurotrone-empty-chat-fixture", "--aurotrone-working-line-fixture"])
         let app = try XCTUnwrap(self.app)
         let input = self.chatMessageInput(in: app)
         XCTAssertTrue(input.waitForExistence(timeout: 8))

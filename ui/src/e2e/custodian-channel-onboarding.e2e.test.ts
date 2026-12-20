@@ -59,15 +59,15 @@ suite.define(() => {
             "chat.startup",
             "channels.pairing.list",
             "channels.status",
-            "o.setup.detect",
-            "o.setup.activate.start",
+            "aurotrone.setup.detect",
+            "aurotrone.setup.activate.start",
             "wizard.next",
-            "o.chat",
+            "aurotrone.chat",
           ],
           methodResponses: {
             "channels.pairing.list": emptyPairingSnapshot(),
             "channels.status": emptyChannelSnapshot,
-            "o.setup.detect": {
+            "aurotrone.setup.detect": {
               candidates: [
                 {
                   kind: "openai-api-key",
@@ -80,10 +80,10 @@ suite.define(() => {
                 },
               ],
               manualProviders: [{ id: "openai", label: "OpenAI" }],
-              workspace: "/tmp/o-e2e",
+              workspace: "/tmp/aurotrone-e2e",
               setupComplete: false,
             },
-            "o.setup.activate.start": {
+            "aurotrone.setup.activate.start": {
               sessionId: "activation-session",
               done: false,
               status: "running",
@@ -93,7 +93,7 @@ suite.define(() => {
               status: "done",
               modelActivation: { modelRef: "openai/gpt-5" },
             },
-            "o.chat": {
+            "aurotrone.chat": {
               sessionId: "e2e-channel-onboarding",
               reply: "Your AI is ready. The web app works now.",
               action: "none",
@@ -107,9 +107,9 @@ suite.define(() => {
           .locator('[data-candidate-kind="openai-api-key"]')
           .getByRole("button", { name: "Test & use", exact: true });
         await providerChoice.waitFor();
-        expect(await gateway.getRequests("o.setup.activate.start")).toHaveLength(0);
+        expect(await gateway.getRequests("aurotrone.setup.activate.start")).toHaveLength(0);
         await providerChoice.click();
-        await gateway.waitForRequest("o.setup.activate.start");
+        await gateway.waitForRequest("aurotrone.setup.activate.start");
         await waitForControlUiRoute(page, {
           pathname: "/custodian",
           routeId: "custodian",

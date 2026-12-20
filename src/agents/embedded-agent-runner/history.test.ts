@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { buildAgentPeerSessionKey } from "../../routing/session-key.js";
 import type { AgentMessage } from "../runtime/index.js";
 import { getHistoryLimitFromSessionKey, limitHistoryTurns } from "./history.js";
@@ -49,7 +49,7 @@ const config = {
       },
     },
   },
-} satisfies OConfig;
+} satisfies AurotroneConfig;
 
 function peerKey(options: Partial<Parameters<typeof buildAgentPeerSessionKey>[0]>) {
   return buildAgentPeerSessionKey({
@@ -64,7 +64,7 @@ function expectLimit(
   key: string,
   expected: number | undefined,
   route?: Route,
-  cfg: OConfig = config,
+  cfg: AurotroneConfig = config,
 ) {
   expect(getHistoryLimitFromSessionKey(key, cfg, route)).toBe(expected);
 }
@@ -220,7 +220,7 @@ it("keeps a late-resolved attachment with the admission it belongs to", () => {
     role: "user",
     content,
     idempotencyKey: `${key}:late-media`,
-    __o: { lateMedia: true },
+    __aurotrone: { lateMedia: true },
   });
   const earlier = [user("q0"), assistant("a0"), user("q1"), assistant("a1")];
   const recent = [user("q2"), assistant("a2"), user("q3", "describe this photo")];

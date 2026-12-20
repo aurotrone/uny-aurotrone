@@ -6,7 +6,7 @@ export type CrabboxOfflineRuntimeSetupOptions = {
     localPath: string;
     sha256: string;
     bytes: number;
-    oVersion: string;
+    aurotroneVersion: string;
     buildId: string;
     manifestSha256: string;
     enabledPluginIds: readonly string[];

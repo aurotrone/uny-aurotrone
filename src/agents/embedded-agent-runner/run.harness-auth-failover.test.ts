@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import type { OTestState } from "../../test-utils/o-test-state.js";
+import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createApiKeyCredential } from "../auth-profiles/credential-fixtures.test-support.js";
 import { prepareSharedAuthStoreOwnershipForNative } from "../auth-profiles/path-resolve.native.js";
 import type { AgentHarness } from "../harness/types.js";
@@ -101,12 +101,12 @@ function prepareAuthFailoverRun(
 }
 
 describe("native harness auth failover", () => {
-  let state: OTestState;
+  let state: AurotroneTestState;
   let guard: Awaited<ReturnType<typeof guardRunWorkspaceOwnership>>;
   beforeEach(async () => {
     resetSharedRunIntegrationHarnessMocks();
-    const { createOTestState } = await import("../../test-utils/o-test-state.js");
-    state = await createOTestState({ label: "harness-auth-failover" });
+    const { createAurotroneTestState } = await import("../../test-utils/aurotrone-test-state.js");
+    state = await createAurotroneTestState({ label: "harness-auth-failover" });
     prepareSharedAuthStoreOwnershipForNative(state.env);
     guard = await guardRunWorkspaceOwnership(state);
     mockedBuildEmbeddedRunPayloads.mockReturnValue([{ text: "OK" }]);

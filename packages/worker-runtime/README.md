@@ -7,8 +7,8 @@ implementation. Resource owners retain their authority and cleanup contracts
 through an explicit host adapter.
 
 Plugins continue to use `WorkerTaskPool` from
-`o/plugin-sdk/process-runtime` and `serveWorkerTasks` from
-`o/plugin-sdk/worker-task-server`. Extracting the implementation into this
+`aurotrone/plugin-sdk/process-runtime` and `serveWorkerTasks` from
+`aurotrone/plugin-sdk/worker-task-server`. Extracting the implementation into this
 workspace package does not change those public SDK entrypoints or add a plugin
 dependency on this private package.
 
@@ -36,8 +36,8 @@ that lifecycle without leaving a second scheduler or resource owner beside it.
 ## Choose a contributor entrypoint
 
 For a new plugin worker, start with the public
-[worker task admission guide](https://docs.o.ai/plugins/sdk-overview/infrastructure#worker-task-admission)
-and [cleanup contracts](https://docs.o.ai/plugins/sdk-runtime/config-and-utilities).
+[worker task admission guide](https://docs.aurotrone.ai/plugins/sdk-overview/infrastructure#worker-task-admission)
+and [cleanup contracts](https://docs.aurotrone.ai/plugins/sdk-runtime/config-and-utilities).
 Use this README when changing the scheduler, task protocol, or host adapter. The
 [agent runtime architecture](https://github.com/aurotrone/aurotrone/blob/main/contributing/agent-runtime-architecture.md#compute-workers)
 describes how application callers share capacity and retain mutation authority.
@@ -197,7 +197,7 @@ queue and I/O owners so cancellation removes waiting work before admission.
 
 ### Async context lifetime
 
-Each task captures its caller with an `O.WorkerTask` `AsyncResource`.
+Each task captures its caller with an `Aurotrone.WorkerTask` `AsyncResource`.
 Preparation, host exchanges, cancellation observers, and settlement callbacks
 run in that task's scope. Worker creation, idle timers, and retirement use the
 pool scope so a warm worker does not retain its first caller.
@@ -214,7 +214,7 @@ resource-release receipt.
 
 ## Diagnostics and benchmarks
 
-The `o.worker.task` diagnostics channel reports queue, preparation, run,
+The `aurotrone.worker.task` diagnostics channel reports queue, preparation, run,
 and transfer durations. `hostWaitMs` adds time spent waiting for host responses;
 it is a component of the existing `runMs`, not an additional duration to add to
 it. `runMs` is elapsed wall time, including startup and completion work, rather

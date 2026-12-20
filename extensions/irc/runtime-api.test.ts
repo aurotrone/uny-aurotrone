@@ -1,4 +1,4 @@
-import { runDirectImportSmoke } from "o/plugin-sdk/test-fixtures";
+import { runDirectImportSmoke } from "aurotrone/plugin-sdk/test-fixtures";
 import { beforeAll, describe, expect, it } from "vitest";
 
 describe("irc bundled api seams", () => {

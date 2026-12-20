@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { defineLegacyJsonStateMigration } from "../plugin-sdk/runtime-doctor-migrations.js";
 import type * as DoctorContractRegistry from "../plugins/doctor-contract-registry.js";
 import { EMPTY_LEGACY_SESSION_SURFACES } from "../plugins/legacy-session-surfaces.types.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { detectLegacyStateMigrations } from "./state-migrations.doctor.js";
 import { autoMigrateLegacyPluginDoctorState } from "./state-migrations.plugin-doctor.js";
 
@@ -40,7 +40,7 @@ describe.each(["detection", "migration"] as const)("legacy JSON %s", (phase) => 
   it.each(["EACCES", "unrecognized shape"])(
     "reports %s without importing or archiving the source",
     async (fault) =>
-      withOTestState({ label: "legacy-json-doctor" }, async (state) => {
+      withAurotroneTestState({ label: "legacy-json-doctor" }, async (state) => {
         const sourcePath = state.statePath("legacy.json");
         const source = "{}";
         await fs.writeFile(sourcePath, source, "utf8");

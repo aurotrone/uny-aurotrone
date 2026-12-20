@@ -6,7 +6,7 @@ describe("ProxyConfigSchema", () => {
     const config = {
       enabled: false,
       proxyUrl: "http://127.0.0.1:3128",
-      tls: { caFile: "/etc/o/proxy-ca.pem" },
+      tls: { caFile: "/etc/aurotrone/proxy-ca.pem" },
       loopbackMode: "gateway-only",
     };
     expect(ProxyConfigSchema.parse(config)).toEqual(config);

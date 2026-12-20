@@ -11,7 +11,7 @@ import { arrive, createPet, spritePresent } from "./lobster-pet.test-support.ts"
 type Pet = ReturnType<typeof createPet>;
 
 const visitorPool = () => ["penguin", "fedora"] as const;
-const versionKey = "o.control.lobsterpet.gatewayVersion.v1";
+const versionKey = "aurotrone.control.lobsterpet.gatewayVersion.v1";
 const residentSelector = ".lobster-pet:not(.lobster-pet--passer)";
 const passerSelector = ".lobster-pet--passer";
 beforeEach(() => vi.useFakeTimers());
@@ -117,7 +117,7 @@ it.each(["penguin", "fedora"] as const)("refreshes a crossing's pool to %s", asy
 it("publishes the resident's greeting at a visitor's midpoint", async () => {
   vi.setSystemTime(new Date("2026-07-09T12:00:00"));
   localStorage.setItem(
-    "o.control.lobsterpet.familiarity.v1",
+    "aurotrone.control.lobsterpet.familiarity.v1",
     JSON.stringify({ visits: 15, shoos: 0 }),
   );
   const element = createPet(21);
@@ -132,7 +132,7 @@ it("publishes the resident's greeting at a visitor's midpoint", async () => {
 it("earns the golden ledge trim once the Lobsterdex is complete", async () => {
   vi.setSystemTime(new Date("2026-07-09T12:00:00"));
   const dex = Object.fromEntries(LOBSTER_PET_PALETTES.map(({ id }) => [id, {}]));
-  localStorage.setItem("o.control.lobsterdex.v1", JSON.stringify(dex));
+  localStorage.setItem("aurotrone.control.lobsterdex.v1", JSON.stringify(dex));
   const element = createPet(42);
   await element.updateComplete;
   expect(element.hasAttribute("data-dex-complete")).toBe(true);

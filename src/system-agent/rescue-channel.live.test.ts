@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import type { CommandContext } from "../auto-reply/reply/commands-types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isTruthyEnvValue } from "../infra/env.js";
 import { resetPluginStateStoreForTests } from "../plugin-state/plugin-state-store.js";
 import { withTestDir } from "../test-helpers/temp-dir.js";
@@ -27,8 +27,8 @@ function commandContext(channel = process.env.AUROTRONE_LIVE_SYSTEM_AGENT_CHANNE
     senderIsOwner: true,
     isAuthorizedSender: true,
     senderId: "user:owner",
-    rawBodyNormalized: "/o status",
-    commandBodyNormalized: "/o status",
+    rawBodyNormalized: "/aurotrone status",
+    commandBodyNormalized: "/aurotrone status",
     from: "user:owner",
     to: "account:default",
   } satisfies CommandContext;
@@ -36,7 +36,7 @@ function commandContext(channel = process.env.AUROTRONE_LIVE_SYSTEM_AGENT_CHANNE
 
 async function runRescue(params: {
   commandBody: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   ctx?: CommandContext;
 }) {
   const ctx = params.ctx ?? commandContext();
@@ -63,8 +63,8 @@ describeLive("Aurotrone live rescue channel smoke", () => {
     }
   });
 
-  it("handles /o status and a persistent approval roundtrip", async () => {
-    await withTestDir({ prefix: "o-live-rescue-" }, async (tempDir) => {
+  it("handles /aurotrone status and a persistent approval roundtrip", async () => {
+    await withTestDir({ prefix: "aurotrone-live-rescue-" }, async (tempDir) => {
       const configPath = path.join(tempDir, "aurotrone.json");
       setTestEnvValue("AUROTRONE_STATE_DIR", tempDir);
       setTestEnvValue("AUROTRONE_CONFIG_PATH", configPath);
@@ -81,21 +81,21 @@ describeLive("Aurotrone live rescue channel smoke", () => {
         ),
       );
 
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         tools: { exec: { mode: "full" } },
       };
 
-      await expect(runRescue({ commandBody: "/o status", cfg })).resolves.toContain(
+      await expect(runRescue({ commandBody: "/aurotrone status", cfg })).resolves.toContain(
         "[aurotrone] done: status.check",
       );
       await expect(
-        runRescue({ commandBody: "/o set default model openai/gpt-5.5", cfg }),
-      ).resolves.toContain("Reply /o yes to apply");
-      await expect(runRescue({ commandBody: "/o yes", cfg })).resolves.toContain(
+        runRescue({ commandBody: "/aurotrone set default model openai/gpt-5.5", cfg }),
+      ).resolves.toContain("Reply /aurotrone yes to apply");
+      await expect(runRescue({ commandBody: "/aurotrone yes", cfg })).resolves.toContain(
         "Default model: openai/gpt-5.5",
       );
 
-      const config = JSON.parse(await fs.readFile(configPath, "utf8")) as OConfig;
+      const config = JSON.parse(await fs.readFile(configPath, "utf8")) as AurotroneConfig;
       const defaultModel = config.agents?.defaults?.model;
       if (!defaultModel || typeof defaultModel !== "object") {
         throw new Error("expected default model object");

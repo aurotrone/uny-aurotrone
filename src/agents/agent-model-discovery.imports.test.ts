@@ -2,7 +2,7 @@ import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
 import { runNodeScript } from "../../test/helpers/run-node-script.js";
 import { findSourceImportBackedges } from "../../test/helpers/source-import-closure.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 
 const configOwners = ["src/config/io.runtime.ts", "src/config/zod-schema.ts"];
 it.each(
@@ -23,7 +23,7 @@ it.each(
 });
 
 it("discovers an API-key catalog without full plugin, OAuth, or config runtimes", async () => {
-  await withOTestState({ label: "catalog-auth-import", applyEnv: false }, async (state) => {
+  await withAurotroneTestState({ label: "catalog-auth-import", applyEnv: false }, async (state) => {
     const entry = new URL("./models-config.providers.discovery-auth.runtime.ts", import.meta.url);
     const context = new URL("./models-config.providers.catalog-context.ts", import.meta.url);
     const discovery = new URL("../plugins/provider-discovery.runtime.ts", import.meta.url);

@@ -18,7 +18,7 @@ const resourceLine = (overrides: Record<string, unknown>) =>
 const sample = (userCpuUs: number, systemCpuUs: number) =>
   parseImportResources(resourceLine({ userCpuUs, systemCpuUs }));
 function identityFixture(file: string, content: string) {
-  const root = tempDirs.make("o-import-identity-");
+  const root = tempDirs.make("aurotrone-import-identity-");
   const target = path.join(root, file);
   mkdirSync(path.dirname(target), { recursive: true });
   writeFileSync(target, content);

@@ -1,5 +1,5 @@
 import { normalizeOptionalString as readLogString } from "@aurotrone/normalization-core/string-coerce";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type {
   RealtimeTranscriptionProviderPlugin,
   RealtimeVoiceProviderPlugin,
@@ -94,7 +94,7 @@ export function meetingOutputBytesPerMs(audioFormat: MeetingRealtimeAudioFormat)
 
 export async function resolveMeetingRealtimeProvider(params: {
   config: MeetingRealtimeProviderSelectionConfig;
-  fullConfig: OConfig;
+  fullConfig: AurotroneConfig;
   providers?: RealtimeVoiceProviderPlugin[];
 }): Promise<ResolvedRealtimeVoiceProvider> {
   const providerId = params.config.realtime.voiceProvider ?? params.config.realtime.provider;
@@ -113,7 +113,7 @@ export async function resolveMeetingRealtimeProvider(params: {
 
 export async function resolveMeetingRealtimeTranscriptionProvider(params: {
   config: MeetingRealtimeProviderSelectionConfig;
-  fullConfig: OConfig;
+  fullConfig: AurotroneConfig;
   providers?: RealtimeTranscriptionProviderPlugin[];
 }) {
   const providers = params.providers ?? listRealtimeTranscriptionProviders(params.fullConfig);

@@ -2,13 +2,13 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import type { AsyncPreparedSqliteReadOnlyLocation } from "../infra/sqlite-readonly-location.types.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { expectCalls, makeReadSource, settle } from "./o-state-db-fixtures.test-support.js";
+import { expectCalls, makeReadSource, settle } from "./aurotrone-state-db-fixtures.test-support.js";
 import {
   createReadWorkerFixture,
   observeAsyncFixture,
   retainFixturePreparation,
-} from "./o-state-db-readonly.test-support.js";
-import type { OStateReadOutcome } from "./o-state-read.types.js";
+} from "./aurotrone-state-db-readonly.test-support.js";
+import type { AurotroneStateReadOutcome } from "./aurotrone-state-read.types.js";
 
 vi.hoisted(() => {
   vi.resetModules();
@@ -27,10 +27,10 @@ const mock = vi.hoisted(() => ({
   constructTransport: vi.fn<() => void>(),
 }));
 
-vi.mock("./o-state-db-cache.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("./o-state-db-cache.js")>()),
-  borrowOStateDatabaseForAsyncRead: mock.borrow,
-  retainOStateDatabaseForIndependentRead: mock.independent,
+vi.mock("./aurotrone-state-db-cache.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./aurotrone-state-db-cache.js")>()),
+  borrowAurotroneStateDatabaseForAsyncRead: mock.borrow,
+  retainAurotroneStateDatabaseForIndependentRead: mock.independent,
 }));
 vi.mock("../infra/sqlite-readonly-location.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../infra/sqlite-readonly-location.js")>()),
@@ -38,11 +38,11 @@ vi.mock("../infra/sqlite-readonly-location.js", async (importOriginal) => ({
 }));
 let finishProducer: (() => void) | undefined;
 // mock-isolation: Exercise read cleanup with a controlled transport instead of native workers.
-vi.mock("./o-state-read-worker.js", () => {
+vi.mock("./aurotrone-state-read-worker.js", () => {
   const fixture = createReadWorkerFixture(mock.read, mock.close);
   return {
-    captureOStateReadSource() {
-      const capturedSource = fixture.captureOStateReadSource();
+    captureAurotroneStateReadSource() {
+      const capturedSource = fixture.captureAurotroneStateReadSource();
       return {
         ...capturedSource,
         createTransport() {
@@ -81,8 +81,8 @@ vi.mock("../infra/sqlite-snapshot-source.js", async (importOriginal) => ({
     };
   },
 }));
-vi.mock("./o-state-db-readonly-reuse.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("./o-state-db-readonly-reuse.js")>()),
+vi.mock("./aurotrone-state-db-readonly-reuse.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./aurotrone-state-db-readonly-reuse.js")>()),
   canReadWarmNativeSourceIndependently: () => false,
 }));
 vi.mock("../infra/sqlite-readonly-location-cleanup.js", async (importOriginal) => ({
@@ -90,20 +90,20 @@ vi.mock("../infra/sqlite-readonly-location-cleanup.js", async (importOriginal) =
   retainSnapshotTempDirectory: () => () => {},
 }));
 
-import { createODatabaseMaintenanceScope as createMaintenance } from "./o-state-db-async-lifecycle.js";
+import { createAurotroneDatabaseMaintenanceScope as createMaintenance } from "./aurotrone-state-db-async-lifecycle.js";
 import {
-  captureOStateDatabaseReadAdmission as captureReadAdmission,
-  closeOStateDatabaseByPathAsync as closePath,
-} from "./o-state-db-cache.js";
+  captureAurotroneStateDatabaseReadAdmission as captureReadAdmission,
+  closeAurotroneStateDatabaseByPathAsync as closePath,
+} from "./aurotrone-state-db-cache.js";
 import {
-  executeExistingOStateRead as readExisting,
+  executeExistingAurotroneStateRead as readExisting,
   withArtifactPreservingStateReads as preserveArtifacts,
-  withOStateDatabaseReadSnapshot as withSnapshot,
-} from "./o-state-db-readonly.js";
+  withAurotroneStateDatabaseReadSnapshot as withSnapshot,
+} from "./aurotrone-state-db-readonly.js";
 import {
-  closeOStateDatabaseAsync as closeState,
-  closeOStateDatabaseForTest as resetState,
-} from "./o-state-db.js";
+  closeAurotroneStateDatabaseAsync as closeState,
+  closeAurotroneStateDatabaseForTest as resetState,
+} from "./aurotrone-state-db.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
@@ -123,7 +123,7 @@ function preparedLocation() {
 
 let options: ReturnType<typeof makeReadSource>;
 beforeEach(() => {
-  options = makeReadSource(tempDirs, "o-read-cleanup-owner-");
+  options = makeReadSource(tempDirs, "aurotrone-read-cleanup-owner-");
   mock.constructTransport.mockReset();
   mock.closePreparation.mockReset();
   mock.borrow.mockReset();
@@ -151,7 +151,7 @@ function read() {
 
 function startPendingRead() {
   const started = createDeferredCore();
-  const result = createDeferredCore<OStateReadOutcome>();
+  const result = createDeferredCore<AurotroneStateReadOutcome>();
   const finish = () =>
     result.resolve({ value: { ok: true, type: "backup.runs", sourceAdmitted: true, runs: [] } });
   finishProducer = finish;

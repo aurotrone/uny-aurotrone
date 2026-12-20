@@ -7,13 +7,13 @@ import {
   markMigrationItemError,
   MIGRATION_REASON_MISSING_SOURCE_OR_TARGET,
   MIGRATION_REASON_TARGET_EXISTS,
-} from "o/plugin-sdk/migration";
-import { backupMigrationItemTarget } from "o/plugin-sdk/migration-runtime";
-import type { PlannedMigrationTargets } from "o/plugin-sdk/migration-runtime";
-import type { MigrationItem } from "o/plugin-sdk/plugin-entry";
-import { decodeUtf8Input } from "o/plugin-sdk/runtime-doctor-migrations";
-import { readRegularFile } from "o/plugin-sdk/security-runtime";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/migration";
+import { backupMigrationItemTarget } from "aurotrone/plugin-sdk/migration-runtime";
+import type { PlannedMigrationTargets } from "aurotrone/plugin-sdk/migration-runtime";
+import type { MigrationItem } from "aurotrone/plugin-sdk/plugin-entry";
+import { decodeUtf8Input } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+import { readRegularFile } from "aurotrone/plugin-sdk/security-runtime";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { exists, sanitizeName } from "./helpers.js";
 import type { ClaudeSource } from "./source.js";
 

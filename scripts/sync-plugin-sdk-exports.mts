@@ -141,7 +141,7 @@ function syncPrivateDeclarationAliases(
   const currentPaths = config.compilerOptions.paths;
   const nextPaths = { ...currentPaths };
   const declarationRoot = `${prefix}packages/plugin-sdk/dist/src/plugin-sdk/`;
-  const wildcard = currentPaths["o/plugin-sdk/*"];
+  const wildcard = currentPaths["aurotrone/plugin-sdk/*"];
   const covered = wildcard?.length === 1 && wildcard[0] === `${declarationRoot}*.d.ts`;
   const privateEntries = new Set(privateLocalOnlyPluginSdkEntrypoints);
   for (const [key, targets] of Object.entries(currentPaths)) {
@@ -156,7 +156,7 @@ function syncPrivateDeclarationAliases(
     }
   }
   for (const entry of privateEntries) {
-    const key = `o/plugin-sdk/${entry}`;
+    const key = `aurotrone/plugin-sdk/${entry}`;
     if (covered || omitted.includes(entry)) {
       delete nextPaths[key];
     } else {

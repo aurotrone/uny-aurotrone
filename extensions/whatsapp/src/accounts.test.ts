@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import {
   listWhatsAppAccountIds,
@@ -8,7 +8,7 @@ import {
   resolveWhatsAppAuthDir,
 } from "./accounts.js";
 
-function config(whatsapp: NonNullable<OConfig["channels"]>["whatsapp"]): OConfig {
+function config(whatsapp: NonNullable<AurotroneConfig["channels"]>["whatsapp"]): AurotroneConfig {
   return { channels: { whatsapp } };
 }
 

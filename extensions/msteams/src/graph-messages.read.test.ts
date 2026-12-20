@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import type { OConfig } from "../runtime-api.js";
+import type { AurotroneConfig } from "../runtime-api.js";
 import {
   CHANNEL_TO,
   CHAT_ID,
@@ -18,7 +18,7 @@ const target = { cfg: {}, to: CHAT_ID, messageId: "msg-1" };
 const chatPath = `/chats/${encodeURIComponent(CHAT_ID)}`;
 const graphRequest = (path: string, fields: object = {}) => ({ token: TOKEN, path, ...fields });
 
-const NAMED_ACCOUNT_CFG: OConfig = {
+const NAMED_ACCOUNT_CFG: AurotroneConfig = {
   channels: { msteams: { accounts: { secondary: { appId: "secondary-app-id" } } } },
 };
 

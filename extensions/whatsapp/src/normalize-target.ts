@@ -1,6 +1,6 @@
-import { normalizeE164 } from "o/plugin-sdk/account-resolution";
-import { formatNormalizedAllowFromEntries } from "o/plugin-sdk/allow-from";
-import { uniqueStrings } from "o/plugin-sdk/string-coerce-runtime";
+import { normalizeE164 } from "aurotrone/plugin-sdk/account-resolution";
+import { formatNormalizedAllowFromEntries } from "aurotrone/plugin-sdk/allow-from";
+import { uniqueStrings } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { normalizeWhatsAppIngressPhone } from "./phone-identity.js";
 
 const WHATSAPP_USER_JID_RE = /^(\d+)(?::\d+)?@s\.whatsapp\.net$/i;

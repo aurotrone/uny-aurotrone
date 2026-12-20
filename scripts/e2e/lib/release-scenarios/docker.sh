@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-o_release_prepare_docker() {
+aurotrone_release_prepare_docker() {
   local lane="$1"
   run_log=""
   trap 'docker_e2e_cleanup_package_run "${PACKAGE_TGZ:-}" "${run_log:-}"' EXIT
@@ -11,7 +11,7 @@ o_release_prepare_docker() {
   run_log="$(docker_e2e_run_log "$lane")"
 }
 
-o_release_run_docker() {
+aurotrone_release_run_docker() {
   if ! docker_e2e_run_with_harness "$@" >"$run_log" 2>&1; then
     docker_e2e_print_log "$run_log"
     exit 1

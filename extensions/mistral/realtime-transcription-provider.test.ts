@@ -1,9 +1,9 @@
 import { createServer } from "node:http";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createRealtimeTranscriptionWebSocketSession } from "o/plugin-sdk/realtime-transcription-session";
-import { withTimeout } from "o/plugin-sdk/text-utility-runtime";
-import { rawDataToString } from "o/plugin-sdk/webhook-ingress";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createRealtimeTranscriptionWebSocketSession } from "aurotrone/plugin-sdk/realtime-transcription-session";
+import { withTimeout } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { rawDataToString } from "aurotrone/plugin-sdk/webhook-ingress";
 import { afterEach, expect, it, vi } from "vitest";
 import type WebSocket from "ws";
 import { WebSocketServer } from "ws";
@@ -123,7 +123,7 @@ it.each([undefined, "requested-model"])(
       target_streaming_delay_ms: "240",
     };
     const resolved = provider.resolveConfig?.({
-      cfg: {} as OConfig,
+      cfg: {} as AurotroneConfig,
       rawConfig: { providers: { mistral } },
       requestedModel,
     });

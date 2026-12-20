@@ -4,7 +4,7 @@ import { GATEWAY_CLIENT_CAPS } from "../../../packages/gateway-protocol/src/clie
 import { ErrorCodes } from "../../../packages/gateway-protocol/src/index.js";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import type { InternalSessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../../plugins/runtime.js";
 import type { SessionCatalogProvider } from "../../plugins/session-catalog.js";
@@ -71,8 +71,8 @@ function makeOpts(
     nodeRegistry = { get: () => undefined },
   }: {
     enabled?: boolean;
-    agents?: OConfig["agents"];
-    preparedConfig?: OConfig;
+    agents?: AurotroneConfig["agents"];
+    preparedConfig?: AurotroneConfig;
     nodeRegistry?: {
       get: (nodeId: string) => unknown;
       invoke?: (params: unknown) => Promise<unknown>;
@@ -80,7 +80,7 @@ function makeOpts(
   } = {},
 ) {
   const sessions = makeTerminalSessionMocks();
-  const runtimeConfig: OConfig = { agents, gateway: { terminal: { enabled } } };
+  const runtimeConfig: AurotroneConfig = { agents, gateway: { terminal: { enabled } } };
   const policy = createTerminalLaunchPolicy(runtimeConfig);
   if (preparedConfig) {
     policy.prepareConfig(preparedConfig, { restartPending: true });
@@ -618,7 +618,7 @@ describe("terminal gateway policy", () => {
       gateway: { terminal: { enabled: true } },
       agents: { defaults: { sandbox: { mode: "all" } } },
     },
-  ] satisfies OConfig[])(
+  ] satisfies AurotroneConfig[])(
     "rejects reopening after an accepted policy tightening: %j",
     async (preparedConfig) => {
       await expectOpenFailure(makeOpts(undefined, { preparedConfig }));

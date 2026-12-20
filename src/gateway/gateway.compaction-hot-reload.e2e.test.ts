@@ -9,7 +9,7 @@ import {
   loadTranscriptEventsSync,
   upsertSessionEntryCore,
 } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { setTestEnvValue } from "../test-utils/env.js";
 import { sendChatAndWait } from "./gateway-chat-fixture.test-support.js";
 import {
@@ -31,7 +31,7 @@ describe("gateway compaction hot reload", () => {
     { timeout: 90_000 },
     async () => {
       const { envSnapshot, tempHome, workspaceDir } = await setupGatewayTempHome({
-        prefix: "o-gw-compaction-hot-reload-",
+        prefix: "aurotrone-gw-compaction-hot-reload-",
       });
       const configPath = await createGatewayConfigPath(tempHome);
       const token = nextId("compaction-hot-reload-token");
@@ -96,7 +96,7 @@ describe("gateway compaction hot reload", () => {
             },
           },
           gateway: { auth: { mode: "token", token } },
-        } satisfies OConfig;
+        } satisfies AurotroneConfig;
 
         gateway = await startGatewayWithClient({
           cfg: initialConfig,

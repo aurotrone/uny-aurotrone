@@ -121,7 +121,7 @@ they run the same app. This file lets one device run tools and blocks every
 other source, including device-less clients and steered runs:
 
 ```typescript
-import { definePluginEntry } from "o/plugin-sdk/plugin-entry";
+import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
 
 // Paired device ids from `aurotrone devices list`.
 const ALLOWED_DEVICES = new Set(["<paired-device-id>"]);
@@ -154,7 +154,7 @@ lets configured maintainers use a conservative tool and message-action set,
 and exposes `/fix` to senders already authorized by the channel configuration:
 
 ```typescript
-import { definePluginEntry } from "o/plugin-sdk/plugin-entry";
+import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
 
 const AGENT_ID = "maintenance-agent";
 const MAINTAINER_SCOPES = [
@@ -462,7 +462,7 @@ Each handler receives the message returned by the previous handler.
 `before_message_write` can return `{ message }` or `{ block: true }` to prevent
 that transcript write. Blocking persistence is not a tool-execution veto.
 
-These hooks operate on O-owned transcript writes. They do not rewrite
+These hooks operate on Aurotrone-owned transcript writes. They do not rewrite
 Codex-native tool records; see
 [Codex transcript boundaries](/plugins/codex-harness/compaction#compaction-and-transcript-mirror).
 

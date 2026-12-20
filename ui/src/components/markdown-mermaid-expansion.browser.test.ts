@@ -4,7 +4,7 @@ import "../styles/base.css";
 import "./markdown-mermaid.tsx";
 
 it("opens the shared viewer from the preview and returns keyboard focus", async () => {
-  const diagram = document.createElement("o-mermaid");
+  const diagram = document.createElement("aurotrone-mermaid");
   diagram.source = "flowchart LR\n  Draft --> Review --> Ship";
   document.body.append(diagram);
   onTestFinished(() => {
@@ -23,14 +23,14 @@ it("opens the shared viewer from the preview and returns keyboard focus", async 
       button.focus();
       await userEvent.keyboard(activation);
     }
-    await expect.poll(() => diagram.querySelector("o-image-lightbox")).not.toBeNull();
-    const viewer = diagram.querySelector("o-image-lightbox")!;
+    await expect.poll(() => diagram.querySelector("aurotrone-image-lightbox")).not.toBeNull();
+    const viewer = diagram.querySelector("aurotrone-image-lightbox")!;
     await viewer.updateComplete;
     await vi.dynamicImportSettled();
     await expect.poll(() => diagram.querySelector("dialog")?.open).toBe(true);
     expect(viewer.src).toBe(image.src);
     await userEvent.keyboard("{Escape}");
-    await expect.poll(() => diagram.querySelector("o-image-lightbox")).toBeNull();
+    await expect.poll(() => diagram.querySelector("aurotrone-image-lightbox")).toBeNull();
     if (activation !== "click") {
       expect(document.activeElement).toBe(button);
       expect(button.matches(":focus-visible")).toBe(true);

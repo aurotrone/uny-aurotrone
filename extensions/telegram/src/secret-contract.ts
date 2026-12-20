@@ -1,11 +1,11 @@
-import { hasConfiguredAccountValue } from "o/plugin-sdk/account-core";
+import { hasConfiguredAccountValue } from "aurotrone/plugin-sdk/account-core";
 import {
   collectConditionalChannelFieldAssignments,
   createChannelSecretContract,
   hasConfiguredSecretInputValue,
   hasOwnProperty,
-} from "o/plugin-sdk/channel-secret-basic-runtime";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/channel-secret-basic-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export const channelSecrets = createChannelSecretContract({
   channelKey: "telegram",

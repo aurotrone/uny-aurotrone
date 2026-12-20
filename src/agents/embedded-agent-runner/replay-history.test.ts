@@ -1,4 +1,4 @@
-import type { AgentMessage } from "o/plugin-sdk/agent-core";
+import type { AgentMessage } from "aurotrone/plugin-sdk/agent-core";
 import { describe, expect, it, vi } from "vitest";
 import { convertMessages } from "../../../packages/ai/src/openai-completions-messages.js";
 import { transformMessages } from "../../../packages/ai/src/transcript-transform.js";
@@ -11,7 +11,7 @@ import { createAssistantMessageEventStream } from "../../llm/utils/event-stream.
 import {
   AUROTRONE_TRANSCRIPT_ARTIFACT_API,
   STOPPED_PARTIAL_MODEL_TAG,
-} from "../../shared/transcript-only-o-assistant.js";
+} from "../../shared/transcript-only-aurotrone-assistant.js";
 import { projectAgentHarnessTranscriptMessageForDisplay } from "../harness/transcript-visibility.js";
 import {
   INTERNAL_RUNTIME_CONTEXT_BEGIN,
@@ -111,7 +111,7 @@ function lateMediaUser(media: Record<string, unknown>[], content: unknown = ""):
   return {
     role: "user",
     content,
-    __o: { lateMedia: true, media },
+    __aurotrone: { lateMedia: true, media },
   } as unknown as AgentMessage;
 }
 
@@ -268,7 +268,7 @@ describe("normalizeAssistantReplayContent", () => {
         api: model.api,
         provider: model.provider,
         model: model.id,
-        oDelivery: { tts: { tagged: true, text: "Done, it is sent." } },
+        aurotroneDelivery: { tts: { tagged: true, text: "Done, it is sent." } },
       });
       const storedContent = structuredClone(speech.content);
 
@@ -319,7 +319,7 @@ describe("normalizeAssistantReplayContent", () => {
       role: "user",
       content: "",
       MediaPath: "/tmp/legacy-late.png",
-      __o: { lateMedia: true },
+      __aurotrone: { lateMedia: true },
     } as unknown as AgentMessage;
 
     const out = normalize([blankString, blankArray, whitespaceOnlyPath, urlOnly, legacyOnly]);
@@ -603,7 +603,7 @@ describe("normalizeAssistantReplayContent", () => {
       ({
         ...transcriptArtifact("gateway-injected"),
         content,
-        oAbort: { aborted: true, origin: "rpc", runId: "run-1" },
+        aurotroneAbort: { aborted: true, origin: "rpc", runId: "run-1" },
       }) as unknown as AgentMessage;
     const stopped = stoppedRow([textBlock("partial answer"), textBlock(STOPPED_PARTIAL_MODEL_TAG)]);
     const tagOnly = stoppedRow([textBlock(STOPPED_PARTIAL_MODEL_TAG)]);
@@ -629,7 +629,7 @@ describe("normalizeAssistantReplayContent", () => {
             ...assistant([textBlock("channel mirror")], "stop"),
             provider: undefined,
             model: undefined,
-            oDeliveryMirror: { kind },
+            aurotroneDeliveryMirror: { kind },
           } as unknown as AgentMessage);
     const input =
       kind === "bare" ? [user("hello"), realReply, mirror] : [user("hello"), mirror, realReply];
@@ -643,7 +643,7 @@ describe("normalizeAssistantReplayContent", () => {
   it("preserves an assistant carrying an invalid delivery-mirror marker", () => {
     const reply = {
       ...billedReply([textBlock("real reply")]),
-      oDeliveryMirror: { kind: "unknown" },
+      aurotroneDeliveryMirror: { kind: "unknown" },
     } as unknown as AgentMessage;
     const messages = [user("hello"), reply];
 

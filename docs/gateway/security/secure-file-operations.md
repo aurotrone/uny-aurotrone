@@ -5,7 +5,7 @@ read_when:
 title: "Secure file operations"
 ---
 
-Aurotrone uses [`@aurotrone/fs-safe`](https://github.com/o/fs-safe) for security-sensitive local file operations: root-bounded reads/writes, atomic replacement, archive extraction, temp workspaces, JSON state, and secret-file handling.
+Aurotrone uses [`@aurotrone/fs-safe`](https://github.com/aurotrone/fs-safe) for security-sensitive local file operations: root-bounded reads/writes, atomic replacement, archive extraction, temp workspaces, JSON state, and secret-file handling.
 
 It is a **library guardrail** for trusted Aurotrone code that receives untrusted path names, not a sandbox. Host filesystem permissions, OS users, containers, and the agent/tool policy still define the potential damage.
 
@@ -46,7 +46,7 @@ Python interpreter paths are not used. Remove `FS_SAFE_PYTHON`, `AUROTRONE_FS_SA
 
 Use `require` when all native-capable operations must fail if the platform binding is unavailable. `auto` allows documented fallbacks; no-clobber Root moves and Windows secure credential reads still require an installed native helper.
 
-In fs-safe 0.21.2, `require` also refuses removal, recursive removal, directory creation, writable-open creation, and overwrite moves when the platform lacks the required confining primitive. An installed helper alone is not enough: recursive Root removal reports `helper-unavailable` on Linux without `openat2` and on Windows. These strict-mode mutations perform additional identity checks and can be slower. See the upstream [operation/platform matrix](https://github.com/o/fs-safe/blob/v0.21.2/docs/security-model.md#native-root-mutation-capabilities).
+In fs-safe 0.21.2, `require` also refuses removal, recursive removal, directory creation, writable-open creation, and overwrite moves when the platform lacks the required confining primitive. An installed helper alone is not enough: recursive Root removal reports `helper-unavailable` on Linux without `openat2` and on Windows. These strict-mode mutations perform additional identity checks and can be slower. See the upstream [operation/platform matrix](https://github.com/aurotrone/fs-safe/blob/v0.21.2/docs/security-model.md#native-root-mutation-capabilities).
 
 Keep `require` if those native guarantees are part of your deployment's security policy, and use a platform that supports the operations you need. Otherwise, the default `auto` mode retains the documented best-effort fallbacks and their existing performance.
 
@@ -114,7 +114,7 @@ In `require` mode, an unavailable or unloadable helper normally causes `helper-u
 
 ## Plugin and core guidance
 
-- Plugin-facing file access should use `o/plugin-sdk/*` helpers when a path comes from a message, model output, config, or plugin input. Plugins can use reviewed fs-safe primitives directly when they declare their own fs-safe dependency and retain the applicable path policy.
+- Plugin-facing file access should use `aurotrone/plugin-sdk/*` helpers when a path comes from a message, model output, config, or plugin input. Plugins can use reviewed fs-safe primitives directly when they declare their own fs-safe dependency and retain the applicable path policy.
 - Core code should import fs-safe primitives from their focused package entry points. Keep Aurotrone adapters where they own behavior, including secret-directory mode repair, archive durability, producer isolation, and public SDK compatibility. Pure re-exports are unnecessary: fs-safe owns its process defaults.
 - Aurotrone's Plugin SDK retains the deprecated `nonBlockingRead` input hint for existing callers; omit it in new code. Safe reads always use nonblocking admission where supported, including when the old hint is `false`. Direct fs-safe calls no longer accept this option.
 - The SDK's atomic replacement helper also retains the ignored adapter `chmod` member for source compatibility. Direct fs-safe adapters must omit it; permissions use the retained file handle.

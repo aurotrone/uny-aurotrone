@@ -1,4 +1,4 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { observeDiagnosticsTimelinePhases } from "../../infra/diagnostics-timeline.js";
 import { hasErrnoCode } from "../../infra/errno.js";
 import { isPathInside } from "../../infra/path-guards.js";
@@ -23,7 +23,7 @@ const loadSyncWorkspaceSkills = createLazyRuntimeNamedExport(
 
 export async function ensureSandboxWorkspaceLayout(
   params: {
-    config?: OConfig;
+    config?: AurotroneConfig;
     workspaceDir?: string;
     skillsSnapshot?: SkillSnapshot;
     execOverrides?: ExecPolicyOverrides;

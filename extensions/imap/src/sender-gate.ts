@@ -4,9 +4,9 @@ import type { AddressObject, ParsedMail } from "mailparser";
 import {
   meetsIdentifierAuthentication,
   type IdentifierAuthentication,
-} from "o/plugin-sdk/channel-ingress-runtime";
-import { safeEqualSecret } from "o/plugin-sdk/security-runtime";
-import { filterStringEntries } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/channel-ingress-runtime";
+import { safeEqualSecret } from "aurotrone/plugin-sdk/security-runtime";
+import { filterStringEntries } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { ImapAccountConfig } from "./config.js";
 
 const AUTH_FRESHNESS_MS = 48 * 60 * 60 * 1_000;

@@ -1,7 +1,7 @@
 import {
   createRequestCaptureJsonFetch,
   installPinnedHostnameTestHooks,
-} from "o/plugin-sdk/test-media-understanding";
+} from "aurotrone/plugin-sdk/test-media-understanding";
 import { assert, expect, it, vi } from "vitest";
 import { googleMediaUnderstandingProvider } from "./media-understanding-provider.js";
 

@@ -33,7 +33,7 @@ describe("public transcript representation cache", () => {
 
   it("cannot restore content from work that crossed revocation, rewrite, or shutdown", () => {
     const listeners = readGlobalSingleton(
-      Symbol.for("o.internalSessionTranscriptListeners"),
+      Symbol.for("aurotrone.internalSessionTranscriptListeners"),
     );
     if (!(listeners instanceof Set)) {
       throw new Error("Transcript listener registry is unavailable");

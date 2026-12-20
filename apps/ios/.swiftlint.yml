@@ -5,31 +5,31 @@ included:
   - ShareExtension
   - ActivityWidget
   - WatchApp
-  - ../shared/OKit/Sources/OChatUI
-  - ../shared/OKit/Sources/OKit
-  - ../shared/OKit/Sources/ONativeState
-  - ../shared/OKit/Sources/OProtocol
+  - ../shared/AurotroneKit/Sources/AurotroneChatUI
+  - ../shared/AurotroneKit/Sources/AurotroneKit
+  - ../shared/AurotroneKit/Sources/AurotroneNativeState
+  - ../shared/AurotroneKit/Sources/AurotroneProtocol
   - ../swabble/Sources/SwabbleKit
 
 excluded:
   - ../macos
   - ../macos-mlx-tts
-  - ../shared/OKit/Sources/OProtocol/GatewayModels.swift
+  - ../shared/AurotroneKit/Sources/AurotroneProtocol/GatewayModels.swift
 
 custom_rules:
-  o_design_colors:
+  aurotrone_design_colors:
     name: "Aurotrone design colors"
     excluded:
-      - Sources/Design/OBrand.swift
-      - ../shared/OKit/Sources/OChatUI/ChatTheme.swift
+      - Sources/Design/AurotroneBrand.swift
+      - ../shared/AurotroneKit/Sources/AurotroneChatUI/ChatTheme.swift
     regex: '(Color\.accentColor|(^|[^A-Za-z0-9_])\.accentColor\b|Color\.(red|green|orange|cyan|blue|yellow|purple|pink)\b|\.(foregroundStyle|tint|fill|stroke|strokeBorder|background)\(\s*\.(red|green|orange|cyan|blue|yellow|purple|pink)\b|Color\(red:\s*0\s*/\s*255\.0,\s*green:\s*122\s*/\s*255\.0,\s*blue:\s*255\s*/\s*255\.0\))'
-    message: "Use OBrand or OChatTheme design tokens instead of raw accent/status colors."
+    message: "Use AurotroneBrand or AurotroneChatTheme design tokens instead of raw accent/status colors."
     severity: error
-  o_design_fonts:
+  aurotrone_design_fonts:
     name: "Aurotrone design fonts"
-    included: 'apps/(?:ios/(?:Sources|ShareExtension|ActivityWidget|WatchApp)|shared/OKit/Sources/OChatUI)/'
+    included: 'apps/(?:ios/(?:Sources|ShareExtension|ActivityWidget|WatchApp)|shared/AurotroneKit/Sources/AurotroneChatUI)/'
     # These shared views are compiled only for macOS.
-    excluded: '/OChatUI/(?:ChatEffortControl|ChatSessionIconPicker|ChatSessionSidebar\+Row)\.swift$'
+    excluded: '/AurotroneChatUI/(?:ChatEffortControl|ChatSessionIconPicker|ChatSessionSidebar\+Row)\.swift$'
     # Match the modifier, not its argument, so comments and strings are not diagnostics.
     # System fonts on SF Symbols and TipKit images size artwork, not text.
     regex: |-
@@ -39,12 +39,12 @@ custom_rules:
            (?: \s{0,64} \.(?:foregroundStyle|foregroundColor|imageScale|renderingMode|symbolRenderingMode|symbolVariant)
                \s{0,16}\( [^();{}]{1,96} \) ){0,2} \s{0,64} )
       (?<! \bconfiguration\.image\? \s{0,64} )
-      (?! (?<= \#else \s{1,64} ) \.font\(\.system\(size:\s*OChatTypography\.scaled\( )
+      (?! (?<= \#else \s{1,64} ) \.font\(\.system\(size:\s*AurotroneChatTypography\.scaled\( )
       \.font\b
     match_kinds: identifier
-    message: "Use OType (app), OChatTypography (shared chat), WatchAuroType (watch), or OActivityType (Live Activities) instead of raw fonts."
+    message: "Use AurotroneType (app), AurotroneChatTypography (shared chat), WatchAuroType (watch), or AurotroneActivityType (Live Activities) instead of raw fonts."
     severity: error
-  o_public_url_logging:
+  aurotrone_public_url_logging:
     name: "Aurotrone public URL logging"
     regex: '\\\([^)\n]*(absoluteString|URL|Url|\burl)[^)\n]*privacy:\s*\.public'
     message: "Do not log URLs with privacy: .public; deep links and gateway URLs can carry secrets."

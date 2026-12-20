@@ -15,7 +15,7 @@ import type { PortDescriptor } from "./port-descriptor.js";
 import { requireDatabasePortProvider, sqliteDatabasePortProvider } from "./port-provider.js";
 import { teamReportsPortProvider } from "./team-reports-port.js";
 
-const configured = getEnvironmentData("o.test.workboard.connection");
+const configured = getEnvironmentData("aurotrone.test.workboard.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const tempDirs = useAutoCleanupTempDirTracker(afterAll);
 const allocations = {
@@ -131,7 +131,7 @@ portSuite("Logbook PostgreSQL port and exact backup", (client) => {
     );
     expect(restoredVerification).toEqual(forward);
     using anchor = openNodeSqliteDatabase(anchorPath);
-    expect(anchor.prepare("SELECT * FROM o_engine_anchor").get()).toEqual({
+    expect(anchor.prepare("SELECT * FROM aurotrone_engine_anchor").get()).toEqual({
       engine: "postgres",
       store_id: storeId,
       schema: restored.namespace,
@@ -230,7 +230,7 @@ portSuite("Team Reports database port and backup", (client) => {
   it("round-trips every canonical table and restores an exact PostgreSQL backup", async () => {
     const manifestMetadata = JSON.parse(
       await fs.readFile(
-        new URL("../../../extensions/team-reports/o.plugin.json", import.meta.url),
+        new URL("../../../extensions/team-reports/aurotrone.plugin.json", import.meta.url),
         "utf8",
       ),
     );

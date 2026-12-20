@@ -10,7 +10,7 @@ const sessionDirs = useSessionStoreTempDirs(afterAll, "sdk-cli-history-");
 it.each(["upsert", "patch"] as const)(
   "preserves private history provenance across a public %s without accepting injected ownership",
   async (operation) => {
-    const storePath = path.join(sessionDirs.make(), "o-agent.sqlite");
+    const storePath = path.join(sessionDirs.make(), "aurotrone-agent.sqlite");
     const sessionKey = "agent:main:history";
     const scope = { sessionKey, storePath };
     const initial: InternalSessionEntry = {

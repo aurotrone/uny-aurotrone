@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import {
   makeModel,
-  makeOConfigFixture,
+  makeAurotroneConfigFixture,
 } from "./embedded-agent-runner/model.test-harness.js";
 import { acquireEffectiveToolInventoryRuntimeModelContext as acquireContext } from "./tools-effective-inventory.js";
 
@@ -72,7 +72,7 @@ beforeEach(() => {
 
 it("prepares dynamic model context with a runtime lease", async () => {
   const lease = runtimeMocks.requestLease;
-  const cfg = makeOConfigFixture();
+  const cfg = makeAurotroneConfigFixture();
 
   const acquired = await acquire(" chat-latest ", {
     cfg,
@@ -119,7 +119,7 @@ it("retains configured alias transport and compatibility", async () => {
   const modelId = "grok-4.3-latest";
   const modelProvider = "xai";
   const compat = { supportsTools: true };
-  const cfg = makeOConfigFixture({
+  const cfg = makeAurotroneConfigFixture({
     models: {
       providers: {
         [modelProvider]: {
@@ -165,7 +165,7 @@ it.each([
       provider: modelProvider,
       compat: { supportsTools: false },
     });
-    const cfg = makeOConfigFixture({
+    const cfg = makeAurotroneConfigFixture({
       models: {
         providers: {
           [modelProvider]: {

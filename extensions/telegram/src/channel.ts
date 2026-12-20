@@ -1,36 +1,36 @@
-import { DEFAULT_ACCOUNT_ID } from "o/plugin-sdk/account-id";
+import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/account-id";
 import {
   buildDmGroupAccountAllowlistAdapter,
   createNestedAllowlistOverrideResolver,
-} from "o/plugin-sdk/allowlist-config-edit";
-import { clearAccountFieldsFromConfigSection } from "o/plugin-sdk/channel-config-helpers";
+} from "aurotrone/plugin-sdk/allowlist-config-edit";
+import { clearAccountFieldsFromConfigSection } from "aurotrone/plugin-sdk/channel-config-helpers";
 import {
   buildChannelOutboundSessionRoute,
   buildThreadAwareOutboundSessionRoute,
   createChatChannelPlugin,
   type ChannelPlugin,
-} from "o/plugin-sdk/channel-core";
+} from "aurotrone/plugin-sdk/channel-core";
 import {
   createAccountStatusSink,
   createChannelMessageAdapterFromOutbound,
-} from "o/plugin-sdk/channel-outbound";
-import { createPairingPrefixStripper } from "o/plugin-sdk/channel-pairing";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import { createPairingPrefixStripper } from "aurotrone/plugin-sdk/channel-pairing";
 import {
   PAIRING_APPROVED_MESSAGE,
   buildTokenChannelStatusSummary,
   projectCredentialSnapshotFields,
-} from "o/plugin-sdk/channel-status";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createChannelDirectoryAdapter } from "o/plugin-sdk/directory-runtime";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { channelBlockedPatch } from "o/plugin-sdk/gateway-runtime";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import { resolveAgentRoute, type RoutePeer } from "o/plugin-sdk/routing";
+} from "aurotrone/plugin-sdk/channel-status";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createChannelDirectoryAdapter } from "aurotrone/plugin-sdk/directory-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { channelBlockedPatch } from "aurotrone/plugin-sdk/gateway-runtime";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { resolveAgentRoute, type RoutePeer } from "aurotrone/plugin-sdk/routing";
 import {
   createComputedAccountStatusAdapter,
   createDefaultChannelRuntimeState,
-} from "o/plugin-sdk/status-helpers";
-import { normalizeOptionalLowercaseString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/status-helpers";
+import { normalizeOptionalLowercaseString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   findTelegramTokenOwnerAccountId,
   formatDuplicateTelegramTokenReason,
@@ -187,7 +187,7 @@ const telegramChannelOutbound = createTelegramOutboundAdapter({
   preferFinalAssistantVisibleText: true,
 });
 
-const telegramMessageAdapter = createChannelMessageAdapterFromOutbound<OConfig>({
+const telegramMessageAdapter = createChannelMessageAdapterFromOutbound<AurotroneConfig>({
   id: "telegram",
   live: {
     capabilities: {

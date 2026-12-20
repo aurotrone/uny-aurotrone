@@ -38,7 +38,7 @@ suite.define(() => {
           exact: true,
         });
         await heading.waitFor();
-        await page.locator("o-app-sidebar").waitFor({ state: "attached" });
+        await page.locator("aurotrone-app-sidebar").waitFor({ state: "attached" });
         if (width < 900) {
           await page.locator(".topbar--navigation-locked").waitFor({ state: "attached" });
           expect(
@@ -52,9 +52,9 @@ suite.define(() => {
             true,
           );
         }
-        const shell = await page.locator("o-app-shell").elementHandle();
+        const shell = await page.locator("aurotrone-app-shell").elementHandle();
         expect(shell).not.toBeNull();
-        expect(await page.locator("o-login-gate").count()).toBe(0);
+        expect(await page.locator("aurotrone-login-gate").count()).toBe(0);
         await expect
           .poll(async () => (await gateway.getRequests("connect")).length)
           .toBeGreaterThan(0);
@@ -62,7 +62,7 @@ suite.define(() => {
         const skeleton = page.locator(".sidebar-connection-skeleton");
         await skeleton.waitFor({ state: "attached" });
         expect(
-          await page.locator("o-app-sidebar .sidebar-shell__content").textContent(),
+          await page.locator("aurotrone-app-sidebar .sidebar-shell__content").textContent(),
         ).not.toContain("Sessions");
         expect(await page.locator(".gateway-identity-placeholder").count()).toBeGreaterThanOrEqual(
           width < 900 ? 1 : 2,
@@ -373,7 +373,7 @@ suite.define(() => {
             worktree: {
               id: "offline-status",
               branch: "feature/offline-status",
-              repoRoot: "/workspace/o",
+              repoRoot: "/workspace/aurotrone",
             },
           },
         ],
@@ -483,7 +483,7 @@ suite.define(() => {
                 },
               ],
             },
-            webkit: { messageHandlers: { oGateways: { postMessage() {} } } },
+            webkit: { messageHandlers: { aurotroneGateways: { postMessage() {} } } },
           });
         });
         const gateway = await installMockGateway(page, {

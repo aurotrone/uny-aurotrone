@@ -2,11 +2,11 @@ import { mkdtemp, realpath, rm } from "node:fs/promises";
 import { createServer } from "node:http";
 import os from "node:os";
 import path from "node:path";
-import { createChannelIngressQueueForTests } from "o/plugin-sdk/channel-ingress-test-runtime";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import { saveRemoteMedia } from "o/plugin-sdk/media-runtime";
-import { createFixtureLifetime } from "o/plugin-sdk/test-env";
-import { withinTest } from "o/plugin-sdk/test-fixtures";
+import { createChannelIngressQueueForTests } from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import { saveRemoteMedia } from "aurotrone/plugin-sdk/media-runtime";
+import { createFixtureLifetime } from "aurotrone/plugin-sdk/test-env";
+import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { listenOnLoopback } from "../../test-support/hanging-loopback-server.js";
 import type { SmsChannelRuntime } from "./inbound.js";
@@ -39,7 +39,7 @@ function adoptingDelivery() {
 }
 
 async function createStateDir(): Promise<string> {
-  const created = await mkdtemp(path.join(os.tmpdir(), "o-sms-ingress-"));
+  const created = await mkdtemp(path.join(os.tmpdir(), "aurotrone-sms-ingress-"));
   const resolved = await realpath(created);
   stateDirs.push(resolved);
   return resolved;
@@ -274,7 +274,7 @@ describe("createSmsIngressSpool", () => {
     };
     const firstResponse = await postSignedCallback(mediaCallback);
     expect(firstResponse.status).toBe(200);
-    expect(firstResponse.headers.get("x-o-delivery-accepted")).toBe("durable");
+    expect(firstResponse.headers.get("x-aurotrone-delivery-accepted")).toBe("durable");
     await spool.waitForIdle();
     expect(mediaRequests).toBe(1);
     expect(await queue.listPending()).toEqual([

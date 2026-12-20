@@ -1,11 +1,11 @@
-import OChatUI
-import OKit
+import AurotroneChatUI
+import AurotroneKit
 import SwiftUI
 
 /// Who else has this chat open (ui/src/pages/chat/chat-mobile-people-grid.tsx): up to two faces,
 /// then how many more people, you included.
 struct ChatPeoplePill: View {
-    let viewers: [OChatSessionViewer]
+    let viewers: [AurotroneChatSessionViewer]
     @Environment(\.colorScheme) private var colorScheme
     private static let face: CGFloat = 24
     /// The "+N" disc: its own neutral in each theme, so it never matches the capsule.
@@ -20,15 +20,15 @@ struct ChatPeoplePill: View {
         let more = total - shown.count
         HStack(spacing: -6) {
             ForEach(shown) { viewer in
-                OChatPersonInitials(
+                AurotroneChatPersonInitials(
                     name: viewer.name,
-                    hue: OChatParticipantColors.hue(for: viewer.profileID ?? viewer.id),
+                    hue: AurotroneChatParticipantColors.hue(for: viewer.profileID ?? viewer.id),
                     size: Self.face)
                     .overlay(Circle().strokeBorder(self.ring, lineWidth: 1.5))
             }
             if more > 0 {
                 Text(verbatim: Self.moreLabel(more))
-                    .font(OChatTypography.avatarMark(diameter: Self.face, fraction: 10 / 24))
+                    .font(AurotroneChatTypography.avatarMark(diameter: Self.face, fraction: 10 / 24))
                     .monospacedDigit()
                     .foregroundStyle(self.colorScheme == .dark ? Self.darkMoreInk : Self.lightMoreInk)
                     .frame(width: Self.face, height: Self.face)
@@ -37,8 +37,8 @@ struct ChatPeoplePill: View {
             }
         }
         .padding(.horizontal, 10)
-        .frame(height: OProMetric.compactControlSize)
-        .AurotroneToolbarHitTarget(preservesIntrinsicWidth: true)
+        .frame(height: AurotroneProMetric.compactControlSize)
+        .openAuroToolbarHitTarget(preservesIntrinsicWidth: true)
         .glassEffect(.regular, in: .capsule)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: String(format: String(localized: "%lld people viewing"), total)))
@@ -51,6 +51,6 @@ struct ChatPeoplePill: View {
     }
 
     private var ring: Color {
-        Color(uiColor: OIOSBrand.canvas)
+        Color(uiColor: AurotroneIOSBrand.canvas)
     }
 }

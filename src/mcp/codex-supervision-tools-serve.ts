@@ -35,7 +35,7 @@ export function createCodexSupervisionToolsMcpServer(params: {
   sdkResourceHost?: LegacyPluginSdkResourceHost;
 }): Server {
   requireCompleteCodexSupervisionToolSet(params.tools);
-  return createToolsMcpServer({ name: "o-codex-supervisor", ...params });
+  return createToolsMcpServer({ name: "aurotrone-codex-supervisor", ...params });
 }
 
 export async function serveCodexSupervisionToolsMcp(): Promise<void> {

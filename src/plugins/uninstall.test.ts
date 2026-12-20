@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type { runCommandWithTimeout } from "../process/exec.js";
 import { npmCommandArgs } from "../test-utils/npm-command.js";
 import { createCommandResult } from "../test-utils/npm-spec-install-test-helpers.js";
@@ -31,7 +31,7 @@ vi.mock("../process/exec.js", () => ({
   runCommandWithTimeout: runCommandWithTimeoutMock,
 }));
 
-type PluginConfig = NonNullable<OConfig["plugins"]>;
+type PluginConfig = NonNullable<AurotroneConfig["plugins"]>;
 type PluginInstallRecord = NonNullable<PluginConfig["installs"]>[string];
 
 type TestUninstallParams = Parameters<typeof planPluginUninstall>[0];
@@ -153,8 +153,8 @@ function createPluginConfig(params: {
   enabled?: boolean;
   slots?: PluginConfig["slots"];
   loadPaths?: string[];
-  channels?: OConfig["channels"];
-}): OConfig {
+  channels?: AurotroneConfig["channels"];
+}): AurotroneConfig {
   const plugins: PluginConfig = {};
   if (params.entries) {
     plugins.entries = params.entries;
@@ -202,11 +202,11 @@ function createSingleNpmInstallConfig(installPath?: string, pluginId = "my-plugi
 function createKitchenSinkInstallConfig(
   installPath: string,
   entries?: Record<string, { enabled: boolean }>,
-): OConfig {
+): AurotroneConfig {
   return createPluginConfig({
     entries,
     installs: {
-      "o-kitchen-sink-fixture": {
+      "aurotrone-kitchen-sink-fixture": {
         source: "npm",
         spec: "@aurotrone/kitchen-sink@1.0.0",
         installPath,
@@ -222,7 +222,7 @@ function planKitchenSinkUninstall(
 ) {
   return planTestUninstall({
     config: createKitchenSinkInstallConfig(pluginDir, entries),
-    pluginId: "o-kitchen-sink-fixture",
+    pluginId: "aurotrone-kitchen-sink-fixture",
     deleteFiles: true,
     extensionsDir,
   });
@@ -403,7 +403,7 @@ describe("removePluginFromConfig", () => {
   it("removes a canonical marketplace install path without removing siblings", async () => {
     const tempRoot = path.join(process.cwd(), ".tmp");
     await fs.mkdir(tempRoot, { recursive: true });
-    const tempDir = await fs.mkdtemp(path.join(tempRoot, "o-uninstall-marketplace-path-"));
+    const tempDir = await fs.mkdtemp(path.join(tempRoot, "aurotrone-uninstall-marketplace-path-"));
     try {
       const installPath = path.join(tempDir, "managed", "my-plugin");
       const linkedPath = path.join(tempDir, "my-plugin-link");
@@ -429,7 +429,7 @@ describe("removePluginFromConfig", () => {
   it("removes absolute load path for a workspace-relative install source path", async () => {
     const tempRoot = path.join(process.cwd(), ".tmp");
     await fs.mkdir(tempRoot, { recursive: true });
-    const tempDir = await fs.mkdtemp(path.join(tempRoot, "o-uninstall-portable-source-"));
+    const tempDir = await fs.mkdtemp(path.join(tempRoot, "aurotrone-uninstall-portable-source-"));
     try {
       const pluginDir = path.join(tempDir, "plugins", "demo");
       await fs.mkdir(pluginDir, { recursive: true });
@@ -526,7 +526,7 @@ describe("removePluginFromConfig", () => {
         defaults: { groupPolicy: "opt-in" },
         modelByChannel: { timbot: "gpt-3.5" },
         timbot: { sdkAppId: "123" },
-      } as unknown as OConfig["channels"],
+      } as unknown as AurotroneConfig["channels"],
       expectedChannels: {
         defaults: { groupPolicy: "opt-in" },
         modelByChannel: { timbot: "gpt-3.5" },
@@ -537,7 +537,7 @@ describe("removePluginFromConfig", () => {
       name: "does not remove shared keys even when passed as channelIds",
       pluginId: "bad-plugin",
       installed: true,
-      channels: { defaults: { groupPolicy: "opt-in" } } as unknown as OConfig["channels"],
+      channels: { defaults: { groupPolicy: "opt-in" } } as unknown as AurotroneConfig["channels"],
       options: { channelIds: ["defaults"] },
       expectedChannels: { defaults: { groupPolicy: "opt-in" } },
       expectedChanged: false,
@@ -593,7 +593,7 @@ describe("uninstallPlugin", () => {
   });
 
   async function expectSubstitutedProjectKept(pluginDir: string, sentinel: string) {
-    const pluginId = "o-kitchen-sink-fixture";
+    const pluginId = "aurotrone-kitchen-sink-fixture";
     const result = await uninstallPlugin({
       config: createKitchenSinkInstallConfig(pluginDir, createSinglePluginEntries(pluginId)),
       pluginId,
@@ -700,11 +700,11 @@ describe("uninstallPlugin", () => {
       config: createPluginConfig({
         installs: {
           "missing-linked-plugin": createPathInstallRecord(
-            "/missing/o/plugin",
-            "/missing/o/plugin",
+            "/missing/aurotrone/plugin",
+            "/missing/aurotrone/plugin",
           ),
         },
-        loadPaths: ["/missing/o/plugin", "/keep/this/plugin"],
+        loadPaths: ["/missing/aurotrone/plugin", "/keep/this/plugin"],
       }),
       expectedActions: { install: true, loadPath: true },
       expectedConfig: {
@@ -822,7 +822,7 @@ describe("uninstallPlugin", () => {
               npmDir: npmBaseDir,
               packageName: "@aurotrone/kitchen-sink",
             });
-    const pluginDir = path.join(npmRoot, "node_modules", "@o", "kitchen-sink");
+    const pluginDir = path.join(npmRoot, "node_modules", "@aurotrone", "kitchen-sink");
     const hoistedDir = path.join(npmRoot, "node_modules", "is-number");
     await fs.mkdir(pluginDir, { recursive: true });
     await fs.mkdir(hoistedDir, { recursive: true });
@@ -839,7 +839,7 @@ describe("uninstallPlugin", () => {
     const plan = planKitchenSinkUninstall(
       pluginDir,
       stateExtensionsDir,
-      createSinglePluginEntries("o-kitchen-sink-fixture"),
+      createSinglePluginEntries("aurotrone-kitchen-sink-fixture"),
     );
 
     expect(plan.ok).toBe(true);
@@ -886,7 +886,7 @@ describe("uninstallPlugin", () => {
           npmDir: "/managed/npm",
           packageName: "@aurotrone/kitchen-sink",
         }),
-      )}__o-generation_g-0123456789abcdef`,
+      )}__aurotrone-generation_g-0123456789abcdef`,
     ],
     [
       "short generation suffix",
@@ -902,7 +902,7 @@ describe("uninstallPlugin", () => {
     ],
   ])("preserves a noncanonical npm project root ($name)", async (_name, projectName) => {
     const npmRoot = path.join(stateDir, "npm", "projects", projectName);
-    const pluginDir = path.join(npmRoot, "node_modules", "@o", "kitchen-sink");
+    const pluginDir = path.join(npmRoot, "node_modules", "@aurotrone", "kitchen-sink");
     const siblingFile = path.join(npmRoot, "must-remain.txt");
     await fs.mkdir(pluginDir, { recursive: true });
     await writePackageJson(npmRoot, {
@@ -917,7 +917,7 @@ describe("uninstallPlugin", () => {
     const plan = planKitchenSinkUninstall(
       pluginDir,
       stateExtensionsDir,
-      createSinglePluginEntries("o-kitchen-sink-fixture"),
+      createSinglePluginEntries("aurotrone-kitchen-sink-fixture"),
     );
 
     expect(plan.ok).toBe(true);
@@ -952,7 +952,7 @@ describe("uninstallPlugin", () => {
       npmDir,
       packageName: "@aurotrone/kitchen-sink",
     });
-    const pluginDir = path.join(projectRoot, "node_modules", "@o", "kitchen-sink");
+    const pluginDir = path.join(projectRoot, "node_modules", "@aurotrone", "kitchen-sink");
     const sentinel = path.join(projectRoot, "must-remain.txt");
     await fs.mkdir(pluginDir, { recursive: true });
     await fs.writeFile(sentinel, "preserve me");
@@ -967,11 +967,11 @@ describe("uninstallPlugin", () => {
       packageName: "@aurotrone/kitchen-sink",
     });
     const outsideProjectRoot = path.join(tempDir, "outside-project");
-    const pluginDir = path.join(projectRoot, "node_modules", "@o", "kitchen-sink");
+    const pluginDir = path.join(projectRoot, "node_modules", "@aurotrone", "kitchen-sink");
     const outsidePluginDir = path.join(
       outsideProjectRoot,
       "node_modules",
-      "@o",
+      "@aurotrone",
       "kitchen-sink",
     );
     const sentinel = path.join(outsideProjectRoot, "must-remain.txt");
@@ -989,7 +989,7 @@ describe("uninstallPlugin", () => {
       npmDir,
       packageName: "@aurotrone/kitchen-sink",
     });
-    const pluginDir = path.join(projectRoot, "node_modules", "@o", "kitchen-sink");
+    const pluginDir = path.join(projectRoot, "node_modules", "@aurotrone", "kitchen-sink");
     const packageTarget = path.join(projectRoot, "node_modules", "package-target");
     const sentinel = path.join(projectRoot, "must-remain.txt");
     await fs.mkdir(path.dirname(pluginDir), { recursive: true });
@@ -1026,7 +1026,7 @@ describe("uninstallPlugin", () => {
               packageName: "@aurotrone/kitchen-sink",
             })
           : path.join(npmDir, "projects", "noncanonical-race");
-      const pluginDir = path.join(projectRoot, "node_modules", "@o", "kitchen-sink");
+      const pluginDir = path.join(projectRoot, "node_modules", "@aurotrone", "kitchen-sink");
       await fs.mkdir(pluginDir, { recursive: true });
       const plan = planKitchenSinkUninstall(pluginDir, stateExtensionsDir);
       expect(plan.ok).toBe(true);
@@ -1040,7 +1040,7 @@ describe("uninstallPlugin", () => {
       const outsideTarget =
         layout === "canonical"
           ? outsideProjectRoot
-          : path.join(outsideProjectRoot, "node_modules", "@o", "kitchen-sink");
+          : path.join(outsideProjectRoot, "node_modules", "@aurotrone", "kitchen-sink");
       const sentinel = path.join(outsideTarget, "must-remain.txt");
       await fs.mkdir(outsideTarget, { recursive: true });
       await fs.writeFile(sentinel, "preserve me");
@@ -1068,7 +1068,7 @@ describe("uninstallPlugin", () => {
               packageName: "@aurotrone/kitchen-sink",
             })
           : path.join(npmDir, "projects", "noncanonical-manifest");
-      const pluginDir = path.join(npmRoot, "node_modules", "@o", "kitchen-sink");
+      const pluginDir = path.join(npmRoot, "node_modules", "@aurotrone", "kitchen-sink");
       const manifestPath = path.join(npmRoot, "package.json");
       await fs.mkdir(pluginDir, { recursive: true });
       await fs.writeFile(manifestPath, "{}\n");

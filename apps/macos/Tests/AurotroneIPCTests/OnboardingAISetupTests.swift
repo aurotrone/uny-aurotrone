@@ -4,10 +4,10 @@ import CryptoKit
 import Foundation
 import ObjectiveC
 @testable import Aurotrone
-import OChatUI
-import ODiscovery
-@testable import OKit
-import OProtocol
+import AurotroneChatUI
+import AurotroneDiscovery
+@testable import AurotroneKit
+import AurotroneProtocol
 import SwiftUI
 import Testing
 
@@ -291,7 +291,7 @@ private func detectedSetupResponse(
               "hint":"Connect to a running LM Studio server and use an already loaded model",
               "actionLabel":"Connect server","icon":"https://cdn.simpleicons.org/lmstudio",
               "website":"https://lmstudio.ai/download"}],
-          "workspace":"/tmp/o-workspace","configuredModel":null,"setupComplete":false}}
+          "workspace":"/tmp/aurotrone-workspace","configuredModel":null,"setupComplete":false}}
         """.utf8
     )
 }
@@ -306,7 +306,7 @@ private func knownSetupOptionsResponse(id: String) -> Data {
           "manualProviders":[{"id":"openai-api-key","brandId":"openai","label":"OpenAI API key","hint":null}],
           "authOptions":[{"id":"provider-login","brandId":"openai","label":"Provider sign-in",
             "kind":"oauth","featured":true}],
-          "workspace":"/tmp/o-workspace","configuredModel":null,"setupComplete":false}}
+          "workspace":"/tmp/aurotrone-workspace","configuredModel":null,"setupComplete":false}}
         """.utf8
     )
 }
@@ -345,7 +345,7 @@ private func respondToAISetupPreparation(
     if respondToAISetupHealth(task: task, request: request) {
         return true
     }
-    guard request.method == "o.setup.detect" else { return false }
+    guard request.method == "aurotrone.setup.detect" else { return false }
     let modelRef = kind == "codex-cli" ? "openai/gpt-5.5" : "claude-cli/claude-opus-4-8"
     task.emitReceiveSuccess(.data(detectedSetupResponse(
         id: request.id,
@@ -369,7 +369,7 @@ private func selectableCandidatesDetectedSetupResponse(id: String) -> Data {
              "modelRef":"openai/gpt-5.5","recommended":false,"credentials":true},
             {"kind":"claude-cli","label":"Claude Code","detail":"installed",
              "modelRef":"claude-cli/claude-opus-4-8","recommended":false,"credentials":true}],
-          "manualProviders":[],"workspace":"/tmp/o-workspace",
+          "manualProviders":[],"workspace":"/tmp/aurotrone-workspace",
           "configuredModel":null,"setupComplete":false}}
         """.utf8
     )
@@ -530,7 +530,7 @@ private func routeIdentity(
     transport: AppState.RemoteTransport = .direct,
     url: String = "",
     target: String = "",
-    localStateDir: URL = OPaths.stateDirURL,
+    localStateDir: URL = AurotronePaths.stateDirURL,
     sshRemotePort: Int = 18789
 ) -> String? {
     OnboardingSystemAgentResumeStore.routeIdentity(
@@ -708,7 +708,7 @@ private func makeAISetupSession(
             }
             await recorder.record(message)
             switch request.method {
-            case "o.setup.detect":
+            case "aurotrone.setup.detect":
                 let modelRef = detectedKind == "codex-cli"
                     ? "openai/gpt-5.5"
                     : "claude-cli/claude-opus-4-8"
@@ -717,7 +717,7 @@ private func makeAISetupSession(
                     kind: detectedKind,
                     modelRef: modelRef
                 )))
-            case "o.setup.activate":
+            case "aurotrone.setup.activate":
                 if indeterminateActivationAfterDispatch {
                     task.emitReceiveSuccess(.data(indeterminateActivationResponse(id: request.id)))
                     return
@@ -748,13 +748,13 @@ private func makeRestartingAISetupSession(
             await recorder.record(message)
             if generation == 0 {
                 switch request.method {
-                case "o.setup.detect":
+                case "aurotrone.setup.detect":
                     task.emitReceiveSuccess(.data(detectedSetupResponse(
                         id: request.id,
                         kind: "codex-cli",
                         modelRef: "openai/gpt-5.5"
                     )))
-                case "o.setup.activate":
+                case "aurotrone.setup.activate":
                     let owner = UserDefaults(suiteName: suiteName).flatMap {
                         OnboardingSystemAgentResumeStore.activationOwner(
                             for: "local",
@@ -769,7 +769,7 @@ private func makeRestartingAISetupSession(
                 return
             }
             switch request.method {
-            case "o.setup.detect":
+            case "aurotrone.setup.detect":
                 if let replacementGate {
                     await replacementGate.wait()
                 }
@@ -781,7 +781,7 @@ private func makeRestartingAISetupSession(
                     modelRef: "openai/gpt-5.5"
                 )
                 task.emitReceiveSuccess(.data(response))
-            case "o.setup.verify":
+            case "aurotrone.setup.verify":
                 task.emitReceiveSuccess(.data(verifiedSetupResponse(id: request.id)))
             default:
                 break
@@ -1009,7 +1009,7 @@ struct OnboardingAISetupTests {
 
         await model.detectConnections()
 
-        #expect(await recorder.snapshot().methods == ["o.setup.detect"])
+        #expect(await recorder.snapshot().methods == ["aurotrone.setup.detect"])
         #expect(model.candidates.map(\.kind) == ["codex-cli"])
         #expect(model.selectedKind == nil)
         #expect(model.phase == .ready)
@@ -1019,7 +1019,7 @@ struct OnboardingAISetupTests {
     @Test func `local models row explains where the model runs and lists Llama first`() async throws {
         let defaults = try #require(isolatedAISetupDefaults(prefix: "OnboardingLocalModelsTests"))
         let session = makeAISetupRequestSession(handler: { task, request in
-            guard request.method == "o.setup.detect" else { return }
+            guard request.method == "aurotrone.setup.detect" else { return }
             task.emitReceiveSuccess(.data(detectedSetupResponse(
                 id: request.id,
                 kind: "provider-auto:lmstudio",
@@ -1070,14 +1070,14 @@ struct OnboardingAISetupTests {
         try await TestIsolation.withIsolatedState {
             let defaults = try #require(isolatedAISetupDefaults(prefix: "OnboardingProviderDisclosureTests"))
             let session = makeAISetupRequestSession(handler: { task, request in
-                guard request.method == "o.setup.detect" else { return }
+                guard request.method == "aurotrone.setup.detect" else { return }
                 task.emitReceiveSuccess(.data(Data("""
                 {"type":"res","id":"\(request.id)","ok":true,"payload":{
                   "candidates":[],"manualProviders":[{"id":"key","label":"API key"}],
                   "authOptions":[{"id":"other","label":"Other provider","kind":"oauth","featured":false}],
                   "recommendedInstalls":[{"id":"codex-cli","label":"Codex","hint":"Install",
                     "website":"https://example.invalid/download","icon":""}],
-                  "workspace":"/tmp/o-workspace","setupComplete":false}}
+                  "workspace":"/tmp/aurotrone-workspace","setupComplete":false}}
                 """.utf8)))
             })
             let gateway = makeAISetupGateway(url: try #require(URL(string: "ws://example.invalid")), session: session)
@@ -1116,8 +1116,8 @@ struct OnboardingAISetupTests {
             let session = makeAISetupRequestSession(
                 recorder: recorder,
                 handler: { task, request in
-                    let partial = request.method == "o.setup.options"
-                    guard partial || request.method == "o.setup.detect" else { return }
+                    let partial = request.method == "aurotrone.setup.options"
+                    guard partial || request.method == "aurotrone.setup.detect" else { return }
                     let scan = partial ? 0 : detections.claim()
                     if scan > 0 {
                         guard scan <= scans.count else { return }
@@ -1153,7 +1153,7 @@ struct OnboardingAISetupTests {
                     if index == 0 { return .data(GatewayWebSocketTestSupport.connectChallengeData()) }
                     return .data(GatewayWebSocketTestSupport.connectOkData(
                         id: task.snapshotConnectRequestID() ?? "connect",
-                        methods: ["o.setup.options", "o.setup.prepare.start"]
+                        methods: ["aurotrone.setup.options", "aurotrone.setup.prepare.start"]
                     ))
                 }
             )
@@ -1222,8 +1222,8 @@ struct OnboardingAISetupTests {
                     }
                     #expect(model.selectedKind == nil)
                     let methods = await recorder.snapshot().methods
-                    #expect(methods.filter { $0 == "o.setup.detect" }.count == 2 + failures)
-                    #expect(!methods.contains("o.setup.activate"))
+                    #expect(methods.filter { $0 == "aurotrone.setup.detect" }.count == 2 + failures)
+                    #expect(!methods.contains("aurotrone.setup.activate"))
                 }
             } catch {
                 for scan in scans { await scan.release() }
@@ -1241,7 +1241,7 @@ struct OnboardingAISetupTests {
             let recorder = AISetupRequestRecorder()
             let session = makeAISetupRequestSession(recorder: recorder, handler: { task, request in
                 switch request.method {
-                case "o.setup.detect":
+                case "aurotrone.setup.detect":
                     task.emitReceiveSuccess(.data(Data("""
                     {"type":"res","id":"\(request.id)","ok":true,"payload":{
                       "candidates":[{"kind":"claude-cli","label":"Claude Code","detail":"Installed",
@@ -1252,7 +1252,7 @@ struct OnboardingAISetupTests {
                         {"id":"codex-cli","label":"Codex","website":"https://example.invalid/","hint":"","icon":""}],
                       "setupComplete":false}}
                     """.utf8)))
-                case "o.setup.activate":
+                case "aurotrone.setup.activate":
                     task.emitReceiveSuccess(.data(failedActivationResponse(id: request.id)))
                 default:
                     break
@@ -1280,8 +1280,8 @@ struct OnboardingAISetupTests {
                 }
                 #expect(model.detectError != nil)
                 let methods = await recorder.snapshot().methods
-                #expect(methods.filter { $0 == "o.setup.detect" }.count == 1)
-                #expect(methods.filter { $0 == "o.setup.activate" }.count == 1)
+                #expect(methods.filter { $0 == "aurotrone.setup.detect" }.count == 1)
+                #expect(methods.filter { $0 == "aurotrone.setup.activate" }.count == 1)
             }
             await gateway.shutdown()
         }
@@ -1553,7 +1553,7 @@ struct OnboardingAISetupTests {
         #expect(options.first?.label == "Local model (llama.cpp)")
         #expect(options.first?.actionLabel == "Review download")
         #expect(OnboardingAISetupModel.ProviderWizardKind.prepare.startMethod ==
-            "o.setup.prepare.start")
+            "aurotrone.setup.prepare.start")
     }
 
     @Test(
@@ -1598,12 +1598,12 @@ struct OnboardingAISetupTests {
             handler: { task, request in
                 var payload: [String: Any]
                 switch request.method {
-                case "o.setup.detect":
+                case "aurotrone.setup.detect":
                     task.emitReceiveSuccess(.data(manual
                             ? detectedSetupResponse(id: request.id)
                             : selectableCandidatesDetectedSetupResponse(id: request.id)))
                     return
-                case "o.setup.activate.start":
+                case "aurotrone.setup.activate.start":
                     let attempt = activationAttempts.claim()
                     let candidateKind = attempt > 0 && decision == "rejected-billing" ? "claude-cli" : "codex-cli"
                     #expect(request.params["kind"] as? String == (manual ? "api-key" : candidateKind))
@@ -1708,8 +1708,8 @@ struct OnboardingAISetupTests {
                 }
                 return .data(GatewayWebSocketTestSupport.connectOkData(
                     id: task.snapshotConnectRequestID() ?? "connect",
-                    methods: ["o.setup.activate", "o.setup.activate.start"],
-                    capabilities: ["o-setup-model-ref"]
+                    methods: ["aurotrone.setup.activate", "aurotrone.setup.activate.start"],
+                    capabilities: ["aurotrone-setup-model-ref"]
                 ))
             }
         )
@@ -1845,8 +1845,8 @@ struct OnboardingAISetupTests {
             }
         }
         let requests = await recorder.snapshot()
-        #expect(!requests.methods.contains("o.setup.activate"))
-        #expect(requests.methods.filter { $0 == "o.setup.activate.start" }.count == 1)
+        #expect(!requests.methods.contains("aurotrone.setup.activate"))
+        #expect(requests.methods.filter { $0 == "aurotrone.setup.activate.start" }.count == 1)
         if ambiguous {
             #expect(model.phase == .detecting)
             #expect(storedActivationOwner(defaults) == (ownerReplaced ? replacementOwner : originalOwner))
@@ -1897,7 +1897,7 @@ struct OnboardingAISetupTests {
         #expect(pendingState(defaults) == .completed)
         #expect(storedActivationOwner(defaults) != originalOwner)
         let retried = await recorder.snapshot()
-        #expect(retried.methods.filter { $0 == "o.setup.activate.start" }.count == 2)
+        #expect(retried.methods.filter { $0 == "aurotrone.setup.activate.start" }.count == 2)
         if manual {
             #expect(retried.apiKeys == ["fixture-key", "corrected-fixture-key"])
         }
@@ -1915,9 +1915,9 @@ struct OnboardingAISetupTests {
             recorder: recorder,
             handler: { task, request in
                 switch request.method {
-                case "o.setup.detect":
+                case "aurotrone.setup.detect":
                     task.emitReceiveSuccess(.data(selectableCandidatesDetectedSetupResponse(id: request.id)))
-                case "o.setup.activate.start":
+                case "aurotrone.setup.activate.start":
                     let sessionID = try #require(request.params["sessionId"] as? String)
                     task.emitReceiveSuccess(.data(wizardStartResponse(id: request.id, sessionID: sessionID)))
                 case "wizard.next" where frames.claim() == 0:
@@ -1963,8 +1963,8 @@ struct OnboardingAISetupTests {
                 }
                 return .data(GatewayWebSocketTestSupport.connectOkData(
                     id: task.snapshotConnectRequestID() ?? "connect",
-                    methods: ["o.setup.activate", "o.setup.activate.start"],
-                    capabilities: ["o-setup-model-ref"]
+                    methods: ["aurotrone.setup.activate", "aurotrone.setup.activate.start"],
+                    capabilities: ["aurotrone-setup-model-ref"]
                 ))
             }
         )
@@ -2024,8 +2024,8 @@ struct OnboardingAISetupTests {
                 #expect(pendingState(defaults) == .completed)
             }
             #expect(await recorder.snapshot().methods == [
-                "o.setup.detect",
-                "o.setup.activate.start",
+                "aurotrone.setup.detect",
+                "aurotrone.setup.activate.start",
                 "wizard.next",
                 "wizard.next",
                 "wizard.cancel",
@@ -2051,9 +2051,9 @@ struct OnboardingAISetupTests {
             recorder: recorder,
             handler: { task, request in
                 switch request.method {
-                case "o.setup.detect":
+                case "aurotrone.setup.detect":
                     task.emitReceiveSuccess(.data(selectableCandidatesDetectedSetupResponse(id: request.id)))
-                case "o.setup.activate.start":
+                case "aurotrone.setup.activate.start":
                     let sessionID = try #require(request.params["sessionId"] as? String)
                     try task.emitReceiveSuccess(.data(JSONSerialization.data(withJSONObject: [
                         "type": "res", "id": request.id, "ok": true,
@@ -2098,8 +2098,8 @@ struct OnboardingAISetupTests {
                 }
                 return .data(GatewayWebSocketTestSupport.connectOkData(
                     id: task.snapshotConnectRequestID() ?? "connect",
-                    methods: ["o.setup.activate", "o.setup.activate.start"],
-                    capabilities: ["o-setup-model-ref"]
+                    methods: ["aurotrone.setup.activate", "aurotrone.setup.activate.start"],
+                    capabilities: ["aurotrone-setup-model-ref"]
                 ))
             }
         )
@@ -2161,7 +2161,7 @@ struct OnboardingAISetupTests {
         #expect(!cancelledSessions.value.isEmpty)
         #expect(cancelledSessions.value.allSatisfy { $0 == sessionID })
         let requests = await recorder.snapshot().methods
-        #expect(Array(requests.prefix(2)) == ["o.setup.detect", "o.setup.activate.start"])
+        #expect(Array(requests.prefix(2)) == ["aurotrone.setup.detect", "aurotrone.setup.activate.start"])
         #expect(requests.dropFirst(2).allSatisfy { $0 == "wizard.cancel" })
         await gateway.shutdown()
     }
@@ -2181,7 +2181,7 @@ struct OnboardingAISetupTests {
             url: url,
             handler: { _, request, _ in
                 switch request.method {
-                case "o.setup.detect":
+                case "aurotrone.setup.detect":
                     if kind == .activation {
                         return selectableCandidatesDetectedSetupResponse(id: request.id)
                     }
@@ -2224,7 +2224,7 @@ struct OnboardingAISetupTests {
                             "preparedModelRef": "openai/gpt-5.5",
                         ],
                     ])
-                case "o.setup.activate":
+                case "aurotrone.setup.activate":
                     return successfulActivationResponse(id: request.id, modelRef: "openai/gpt-5.5", latencyMs: 1)
                 default:
                     return nil
@@ -2236,8 +2236,8 @@ struct OnboardingAISetupTests {
                 }
                 return .data(GatewayWebSocketTestSupport.connectOkData(
                     id: task.snapshotConnectRequestID() ?? "connect",
-                    methods: ["o.setup.activate", kind.startMethod],
-                    capabilities: ["o-setup-model-ref"]
+                    methods: ["aurotrone.setup.activate", kind.startMethod],
+                    capabilities: ["aurotrone-setup-model-ref"]
                 ))
             }
         )
@@ -2297,9 +2297,9 @@ struct OnboardingAISetupTests {
             url: url,
             handler: { _, request, _ in
                 switch request.method {
-                case "o.setup.detect":
+                case "aurotrone.setup.detect":
                     return selectableCandidatesDetectedSetupResponse(id: request.id)
-                case "o.setup.activate.start":
+                case "aurotrone.setup.activate.start":
                     await startGate.wait()
                     let sessionID = try #require(request.params["sessionId"] as? String)
                     return try JSONSerialization.data(withJSONObject: [
@@ -2323,8 +2323,8 @@ struct OnboardingAISetupTests {
                 }
                 return .data(GatewayWebSocketTestSupport.connectOkData(
                     id: task.snapshotConnectRequestID() ?? "connect",
-                    methods: ["o.setup.activate", "o.setup.activate.start"],
-                    capabilities: ["o-setup-model-ref"]
+                    methods: ["aurotrone.setup.activate", "aurotrone.setup.activate.start"],
+                    capabilities: ["aurotrone-setup-model-ref"]
                 ))
             }
         )
@@ -2344,7 +2344,7 @@ struct OnboardingAISetupTests {
         await startGate.release()
         await activation.value
         #expect(await harness.recorder.snapshot().methods.filter {
-            $0 == "o.setup.activate.start"
+            $0 == "aurotrone.setup.activate.start"
         }.count == 1)
     }
 
@@ -2354,9 +2354,9 @@ struct OnboardingAISetupTests {
         let frames = AISetupSocketGeneration()
         let harness = AISetupHarness(url: url) { _, request, _ in
             switch request.method {
-            case "o.setup.detect":
+            case "aurotrone.setup.detect":
                 return detectedSetupResponse(id: request.id)
-            case "o.setup.prepare.start":
+            case "aurotrone.setup.prepare.start":
                 let session = try #require(request.params["sessionId"] as? String)
                 return Data("""
                 {"type":"res","id":"\(request.id)","ok":true,"payload":{"sessionId":"\(session)","done":false,
@@ -2437,9 +2437,9 @@ struct OnboardingAISetupTests {
         let canCancel = LockIsolated(false)
         let harness = AISetupHarness(url: url) { _, request, _ in
             switch request.method {
-            case "o.setup.detect":
+            case "aurotrone.setup.detect":
                 return detectedSetupResponse(id: request.id)
-            case "o.setup.prepare.start":
+            case "aurotrone.setup.prepare.start":
                 let session = try #require(request.params["sessionId"] as? String)
                 return Data("""
                 {"type":"res","id":"\(request.id)","ok":true,"payload":{"sessionId":"\(session)","done":false,
@@ -2504,9 +2504,9 @@ struct OnboardingAISetupTests {
         let cancellations = LockIsolated<[String]>([])
         let session = makeAISetupRequestSession(handler: { task, request in
             switch request.method {
-            case "o.setup.detect":
+            case "aurotrone.setup.detect":
                 task.emitReceiveSuccess(.data(detectedSetupResponse(id: request.id)))
-            case "o.setup.prepare.start":
+            case "aurotrone.setup.prepare.start":
                 let id = try #require(request.params["sessionId"] as? String)
                 starts.withValue { $0.append(id) }
                 task.emitReceiveSuccess(.data(Data("""
@@ -2597,9 +2597,9 @@ struct OnboardingAISetupTests {
         let starts = AISetupSocketGeneration()
         let harness = AISetupHarness(url: url) { _, request, _ in
             switch request.method {
-            case "o.setup.detect":
+            case "aurotrone.setup.detect":
                 return detectedSetupResponse(id: request.id)
-            case "o.setup.prepare.start":
+            case "aurotrone.setup.prepare.start":
                 let session = try #require(request.params["sessionId"] as? String)
                 if starts.claim() > 0 {
                     return Data("""
@@ -2682,9 +2682,9 @@ struct OnboardingAISetupTests {
             recorder: recorder,
             handler: { task, request in
                 switch request.method {
-                case "o.setup.detect":
+                case "aurotrone.setup.detect":
                     task.emitReceiveSuccess(.data(detectedSetupResponse(id: request.id)))
-                case "o.setup.activate":
+                case "aurotrone.setup.activate":
                     #expect(request.params["kind"] as? String == "provider-auto:llama-cpp")
                     #expect(request.params["modelRef"] as? String == preparedModelRef)
                     task.emitReceiveSuccess(.data(successfulActivationResponse(
@@ -2692,7 +2692,7 @@ struct OnboardingAISetupTests {
                         modelRef: preparedModelRef,
                         latencyMs: 731
                     )))
-                case "o.setup.prepare.start":
+                case "aurotrone.setup.prepare.start":
                     let sessionID = request.params["sessionId"] as? String ?? "prepare-session"
                     task.emitReceiveSuccess(.data(wizardStartResponse(
                         id: request.id,
@@ -2736,10 +2736,10 @@ struct OnboardingAISetupTests {
                 return .data(GatewayWebSocketTestSupport.connectOkData(
                     id: id,
                     methods: [
-                        "o.setup.prepare.start",
-                        "o.setup.activate",
+                        "aurotrone.setup.prepare.start",
+                        "aurotrone.setup.activate",
                     ],
-                    capabilities: ["o-setup-model-ref"]
+                    capabilities: ["aurotrone-setup-model-ref"]
                 ))
             }
         )
@@ -2756,8 +2756,8 @@ struct OnboardingAISetupTests {
             let requests = try await waitForAISetupRequests(recorder, count: 5)
 
             #expect(Array(requests.methods.prefix(5)) == [
-                "o.setup.detect",
-                "o.setup.prepare.start",
+                "aurotrone.setup.detect",
+                "aurotrone.setup.prepare.start",
                 "wizard.next",
                 "wizard.next",
                 "wizard.next",
@@ -2785,9 +2785,9 @@ struct OnboardingAISetupTests {
             let completedRequests = await recorder.snapshot()
             #expect(completedRequests.methods.suffix(2) == [
                 "wizard.next",
-                "o.setup.activate",
+                "aurotrone.setup.activate",
             ])
-            #expect(completedRequests.methods.filter { $0 == "o.setup.detect" }.count == 1)
+            #expect(completedRequests.methods.filter { $0 == "aurotrone.setup.detect" }.count == 1)
         } catch {
             await completion.release()
             model.resetForGatewayChange()
@@ -2804,15 +2804,15 @@ struct OnboardingAISetupTests {
             recorder: recorder,
             handler: { task, request in
                 switch request.method {
-                case "o.setup.options":
+                case "aurotrone.setup.options":
                     task.emitReceiveSuccess(.data(knownSetupOptionsResponse(id: request.id)))
-                case "o.setup.detect":
+                case "aurotrone.setup.detect":
                     // Slow local discovery answers only after the person has chosen.
                     await discovery.wait()
                     task.emitReceiveSuccess(.data(localAppDetectionResponse(
                         id: request.id,
                         offerLlamaDownload: offerLlamaDownload)))
-                case "o.setup.auth.start":
+                case "aurotrone.setup.auth.start":
                     let sessionID = request.params["sessionId"] as? String ?? "auth-session"
                     task.emitReceiveSuccess(.data(wizardStartResponse(id: request.id, sessionID: sessionID)))
                 default:
@@ -2826,7 +2826,7 @@ struct OnboardingAISetupTests {
                 let id = task.snapshotConnectRequestID() ?? "connect"
                 return .data(GatewayWebSocketTestSupport.connectOkData(
                     id: id,
-                    methods: ["o.setup.options", "o.setup.auth.start", "o.setup.prepare.start"]
+                    methods: ["aurotrone.setup.options", "aurotrone.setup.auth.start", "aurotrone.setup.prepare.start"]
                 ))
             }
         )
@@ -2844,7 +2844,7 @@ struct OnboardingAISetupTests {
             #expect(model.prepareOptions.first?.website == "https://llama.app/")
             let option = try #require(model.authOptions.first)
             model.startProviderWizard(option, kind: .auth)
-            try await recorder.waitForMethod("o.setup.auth.start")
+            try await recorder.waitForMethod("aurotrone.setup.auth.start")
             #expect(model.activeAuthOption?.id == option.id)
 
             await discovery.release()
@@ -2865,7 +2865,7 @@ struct OnboardingAISetupTests {
             let expected = offerLlamaDownload ? ["llama-app", "lmstudio"] : ["lmstudio"]
             #expect(picker.localInstalls.map(\.id) == expected)
             let methods = await recorder.snapshot().methods
-            #expect(methods.filter { $0 == "o.setup.auth.start" }.count == 1)
+            #expect(methods.filter { $0 == "aurotrone.setup.auth.start" }.count == 1)
             #expect(!methods.contains("wizard.cancel"))
         } catch {
             await discovery.release()
@@ -2883,7 +2883,7 @@ struct OnboardingAISetupTests {
         let detections = AISetupSocketGeneration()
         let session = makeAISetupRequestSession(
             handler: { task, request in
-                guard request.method == "o.setup.detect" else { return }
+                guard request.method == "aurotrone.setup.detect" else { return }
                 let old = detections.claim() == 0
                 if old {
                     started.open()
@@ -2895,7 +2895,7 @@ struct OnboardingAISetupTests {
                 if index == 0 { return .data(GatewayWebSocketTestSupport.connectChallengeData()) }
                 return .data(GatewayWebSocketTestSupport.connectOkData(
                     id: task.snapshotConnectRequestID() ?? "connect",
-                    methods: ["o.setup.prepare.start"]
+                    methods: ["aurotrone.setup.prepare.start"]
                 ))
             }
         )
@@ -2929,7 +2929,7 @@ struct OnboardingAISetupTests {
             recorder: recorder,
             handler: { task, request in
                 switch request.method {
-                case "o.setup.detect":
+                case "aurotrone.setup.detect":
                     if detections.claim() == 0 {
                         task.emitReceiveSuccess(.data(detectedSetupResponse(id: request.id)))
                     } else {
@@ -2944,13 +2944,13 @@ struct OnboardingAISetupTests {
                             )
                         task.emitReceiveSuccess(.data(Data(response.utf8)))
                     }
-                case "o.setup.prepare.start":
+                case "aurotrone.setup.prepare.start":
                     let sessionID = request.params["sessionId"] as? String ?? "prepare-session"
                     task.emitReceiveSuccess(.data(wizardDoneResponse(
                         id: request.id,
                         sessionID: sessionID
                     )))
-                case "o.setup.activate":
+                case "aurotrone.setup.activate":
                     task.emitReceiveSuccess(.data(successfulActivationResponse(
                         id: request.id,
                         modelRef: preparedModelRef,
@@ -2968,10 +2968,10 @@ struct OnboardingAISetupTests {
                 return .data(GatewayWebSocketTestSupport.connectOkData(
                     id: id,
                     methods: [
-                        "o.setup.prepare.start",
-                        "o.setup.activate",
+                        "aurotrone.setup.prepare.start",
+                        "aurotrone.setup.activate",
                     ],
-                    capabilities: ["o-setup-model-ref"]
+                    capabilities: ["aurotrone-setup-model-ref"]
                 ))
             }
         )
@@ -2989,10 +2989,10 @@ struct OnboardingAISetupTests {
         #expect(model.connected)
         #expect(model.selectedKind == "provider-auto:llama-cpp")
         #expect(await (recorder.snapshot()).methods == [
-            "o.setup.detect",
-            "o.setup.prepare.start",
-            "o.setup.detect",
-            "o.setup.activate",
+            "aurotrone.setup.detect",
+            "aurotrone.setup.prepare.start",
+            "aurotrone.setup.detect",
+            "aurotrone.setup.activate",
         ])
     }
 
@@ -3012,10 +3012,10 @@ struct OnboardingAISetupTests {
         let signInURL = "https://provider.example/sign-in"
         let harness = AISetupHarness(url: url) { _, request, _ in
             switch request.method {
-            case "o.setup.detect":
+            case "aurotrone.setup.detect":
                 if detects.claim() > 0 { return persistedDetectedSetupResponse(id: request.id) }
                 return actionableDetectedSetupResponse(id: request.id)
-            case "o.setup.auth.start":
+            case "aurotrone.setup.auth.start":
                 let session = try #require(request.params["sessionId"] as? String)
                 return Data("""
                 {"type":"res","id":"\(request.id)","ok":true,"payload":{"sessionId":"\(session)","done":false,
@@ -3099,7 +3099,7 @@ struct OnboardingAISetupTests {
         #expect(OnboardingProviderAuthLink.safeURL("http://localhost:1455/callback") == nil)
         #expect(OnboardingProviderAuthLink.safeURL("file:///tmp/token") == nil)
         #expect(OnboardingProviderAuthLink.safeURL("https://user:secret@example.com") == nil)
-        #expect(OnboardingProviderAuthLink.safeURL("Read https://docs.o.ai/start/faq") == nil)
+        #expect(OnboardingProviderAuthLink.safeURL("Read https://docs.aurotrone.ai/start/faq") == nil)
     }
 
     @Test(arguments: [
@@ -3117,7 +3117,7 @@ struct OnboardingAISetupTests {
         let url = try #require(URL(string: "ws://example.invalid"))
         let harness = AISetupHarness(url: url) { _, request, _ in
             switch request.method {
-            case "o.setup.detect":
+            case "aurotrone.setup.detect":
                 guard detections.claim() == 0 else {
                     return persistedDetectedSetupResponse(id: request.id)
                 }
@@ -3129,7 +3129,7 @@ struct OnboardingAISetupTests {
                       "configuredModel":null,"setupComplete":false}}
                     """.utf8
                 )
-            case "o.setup.auth.start":
+            case "aurotrone.setup.auth.start":
                 #expect(request.params["authChoice"] as? String == choice.choiceID)
                 let sessionID = try #require(request.params["sessionId"] as? String)
                 return Data(
@@ -3218,7 +3218,7 @@ struct OnboardingAISetupTests {
             recorder: recorder,
             handler: { task, request in
                 switch request.method {
-                case "o.setup.detect":
+                case "aurotrone.setup.detect":
                     task.emitReceiveSuccess(.data(detectedSetupResponse(id: request.id)))
                 case kind.startMethod:
                     let sessionID = try #require(request.params["sessionId"] as? String)
@@ -3307,7 +3307,7 @@ struct OnboardingAISetupTests {
         #expect(!cancelledSessions.value.isEmpty)
         #expect(cancelledSessions.value.allSatisfy { $0 == sessionID })
         #expect(await recorder.snapshot().methods.allSatisfy {
-            ["o.setup.detect", kind.startMethod, "wizard.cancel"].contains($0)
+            ["aurotrone.setup.detect", kind.startMethod, "wizard.cancel"].contains($0)
         })
         await gateway.shutdown()
     }
@@ -3339,7 +3339,7 @@ struct OnboardingAISetupTests {
         let cancelledSessions = LockIsolated<[String]>([])
         let session = makeAISetupRequestSession(handler: { task, request in
             switch request.method {
-            case "o.setup.detect":
+            case "aurotrone.setup.detect":
                 let response = detections.claim() == 0
                     ? detectedSetupResponse(id: request.id)
                     : persistedDetectedSetupResponse(id: request.id)
@@ -3373,7 +3373,7 @@ struct OnboardingAISetupTests {
                         preparedModelRef: kind == .prepare ? "openai/gpt-5.5" : nil
                     )))
                 }
-            case "o.setup.activate":
+            case "aurotrone.setup.activate":
                 #expect(kind == .prepare)
                 #expect(request.params["kind"] as? String == "provider-auto:test-provider-login")
                 task.emitReceiveSuccess(.data(successfulActivationResponse(
@@ -3497,7 +3497,7 @@ struct OnboardingAISetupTests {
         let startedSessions = LockIsolated<[String]>([])
         let session = makeAISetupRequestSession(handler: { task, request in
             switch request.method {
-            case "o.setup.detect":
+            case "aurotrone.setup.detect":
                 if detections.claim() == 1 {
                     await reconciliationGate.wait()
                 }
@@ -3599,7 +3599,7 @@ struct OnboardingAISetupTests {
         let url = try #require(URL(string: "ws://example.invalid"))
         let harness = AISetupHarness(url: url) { _, request, _ in
             switch request.method {
-            case "o.setup.detect":
+            case "aurotrone.setup.detect":
                 let afterAuth = detections.claim() > 0
                 let utilityField = afterAuth && outcome != "missing-utility"
                     ? #", "utilityModel":"fixture/utility""# : ""
@@ -3611,7 +3611,7 @@ struct OnboardingAISetupTests {
                     "id":"fixture-utility","label":"Fixture utility provider","kind":"\(authKind)",
                     "featured":true,"modelTarget":"utility"}]}}
                 """.utf8)
-            case "o.setup.auth.start":
+            case "aurotrone.setup.auth.start":
                 #expect(request.params["authChoice"] as? String == "fixture-utility")
                 #expect(request.params["modelTarget"] as? String == "utility")
                 if outcome == "lost-reply" {
@@ -3645,8 +3645,8 @@ struct OnboardingAISetupTests {
         }
         let requests = await harness.recorder.snapshot().methods
         #expect(requests == (outcome == "lost-reply"
-                ? ["o.setup.detect", "o.setup.auth.start", "wizard.cancel", "o.setup.detect"]
-                : ["o.setup.detect", "o.setup.auth.start", "o.setup.detect"]))
+                ? ["aurotrone.setup.detect", "aurotrone.setup.auth.start", "wizard.cancel", "aurotrone.setup.detect"]
+                : ["aurotrone.setup.detect", "aurotrone.setup.auth.start", "aurotrone.setup.detect"]))
         model.resetForGatewayChange()
         await harness.gateway.shutdown()
     }
@@ -3727,7 +3727,7 @@ struct OnboardingAISetupTests {
             #"""
             {"type":"hello-ok","protocol":4,
              "server":{"version":"test","connId":"test"},
-             "features":{"methods":[],"events":[],"capabilities":["o-setup-model-ref"]},
+             "features":{"methods":[],"events":[],"capabilities":["aurotrone-setup-model-ref"]},
              "snapshot":{"presence":[],"health":{},
                          "stateVersion":{"presence":0,"health":0},"uptimeMs":0},
              "auth":{},"policy":{}}
@@ -3740,25 +3740,25 @@ struct OnboardingAISetupTests {
 
     @Test func `only definitive failures can clear an activation marker`() {
         let unknownMethod = GatewayResponseError(
-            method: "o.setup.activate",
+            method: "aurotrone.setup.activate",
             code: "UNKNOWN_METHOD",
             message: "unknown method",
             details: nil
         )
         let invalidParams = GatewayResponseError(
-            method: "o.setup.activate",
+            method: "aurotrone.setup.activate",
             code: "INVALID_REQUEST",
-            message: "invalid o.setup.activate params: kind is required",
+            message: "invalid aurotrone.setup.activate params: kind is required",
             details: nil
         )
         let indeterminate = GatewayResponseError(
-            method: "o.setup.activate",
+            method: "aurotrone.setup.activate",
             code: "UNAVAILABLE",
             message: "Setup inference activation is indeterminate",
             details: nil
         )
         let genericInvalidRequest = GatewayResponseError(
-            method: "o.setup.activate",
+            method: "aurotrone.setup.activate",
             code: "INVALID_REQUEST",
             message: "activation failed after dispatch",
             details: nil
@@ -3791,11 +3791,11 @@ struct OnboardingAISetupTests {
         let url = try #require(URL(string: "ws://example.invalid"))
         let harness = AISetupHarness(url: url) { _, request, _ in
             switch request.method {
-            case "o.setup.detect":
+            case "aurotrone.setup.detect":
                 return detectedSetupResponse(
                     id: request.id, kind: kind, modelRef: "fixture/model", utility: utility, manualUtility: utility
                 )
-            case "o.setup.activate":
+            case "aurotrone.setup.activate":
                 #expect(request.params["modelTarget"] as? String == (utility ? "utility" : nil))
                 if kind == "api-key" {
                     #expect(request.params["authChoice"] as? String == "openai-api-key")
@@ -3907,10 +3907,10 @@ struct OnboardingAISetupTests {
         let activationOwner = try #require(ownerObservation.value())
         #expect(session.snapshotMakeCount() >= 2)
         #expect(await (recorder.snapshot()).methods == [
-            "o.setup.detect",
-            "o.setup.activate",
-            "o.setup.detect",
-            "o.setup.verify",
+            "aurotrone.setup.detect",
+            "aurotrone.setup.activate",
+            "aurotrone.setup.detect",
+            "aurotrone.setup.verify",
         ])
         #expect(view.aiSetup.connected)
         #expect(view.aiSetup.selectedKind == "codex-cli")
@@ -3945,11 +3945,11 @@ struct OnboardingAISetupTests {
 
         let activationOwner = try #require(ownerObservation.value())
         #expect(Array(reconciledRequests.methods.prefix(3)) == [
-            "o.setup.detect",
-            "o.setup.activate",
-            "o.setup.detect",
+            "aurotrone.setup.detect",
+            "aurotrone.setup.activate",
+            "aurotrone.setup.detect",
         ])
-        #expect(!reconciledRequests.methods.contains("o.setup.verify"))
+        #expect(!reconciledRequests.methods.contains("aurotrone.setup.verify"))
         #expect(!model.connected)
         #expect(handoffCount == 0)
         #expect(isOwned(by: activationOwner, defaults: defaults))
@@ -3961,7 +3961,7 @@ struct OnboardingAISetupTests {
         let defaults = try #require(isolatedAISetupDefaults(prefix: "OnboardingCompletionReplacementOwnerTests"))
         let url = try #require(URL(string: "ws://example.invalid"))
         let harness = AISetupHarness(url: url, preparationKind: "claude-cli") { _, request, _ in
-            request.method == "o.setup.activate" ? verifiedSetupResponse(id: request.id) : nil
+            request.method == "aurotrone.setup.activate" ? verifiedSetupResponse(id: request.id) : nil
         }
         let model = harness.model(defaults: defaults)
 
@@ -3990,7 +3990,7 @@ struct OnboardingAISetupTests {
         let replacementID = "replacement-activation"
         let url = try #require(URL(string: "ws://example.invalid"))
         let harness = AISetupHarness(url: url, preparationKind: "claude-cli") { _, request, _ in
-            guard request.method == "o.setup.activate",
+            guard request.method == "aurotrone.setup.activate",
                   let callbackDefaults = UserDefaults(suiteName: suiteName),
                   let originalOwner = OnboardingSystemAgentResumeStore.activationOwner(
                       for: "local",
@@ -4037,7 +4037,7 @@ struct OnboardingAISetupTests {
         let defaults = try #require(isolatedAISetupDefaults(prefix: "OnboardingFinalRouteValidationResetTests"))
         let configGate = AISetupConfigReadGate()
         let wizard = scenario.outcome == "wizard-rejection"
-        let method = wizard ? "o.setup.activate.start" : "o.setup.activate"
+        let method = wizard ? "aurotrone.setup.activate.start" : "aurotrone.setup.activate"
         let session = makeAISetupRequestSession(
             preparationKind: "codex-cli",
             handler: { task, request in
@@ -4070,7 +4070,7 @@ struct OnboardingAISetupTests {
                 return .data(GatewayWebSocketTestSupport.connectOkData(
                     id: task.snapshotConnectRequestID() ?? "connect",
                     methods: [method],
-                    capabilities: ["o-setup-model-ref"]
+                    capabilities: ["aurotrone-setup-model-ref"]
                 ))
             }
         )
@@ -4135,15 +4135,15 @@ struct OnboardingAISetupTests {
             let recorder = AISetupRequestRecorder()
             let session = makeAISetupRequestSession(recorder: recorder) { task, request in
                 switch request.method {
-                case "o.setup.detect":
+                case "aurotrone.setup.detect":
                     task.emitReceiveSuccess(.data(Data("""
                     {"type":"res","id":"\(request.id)","ok":true,"payload":{
                       "candidates":[],"manualProviders":[
                         {"id":"openai-api-key","brandId":"openai","label":"OpenAI API key"},
                         {"id":"gemini-api-key","brandId":"google","label":"Gemini API key"}
-                      ],"workspace":"/tmp/o-workspace","setupComplete":false}}
+                      ],"workspace":"/tmp/aurotrone-workspace","setupComplete":false}}
                     """.utf8)))
-                case "o.setup.activate":
+                case "aurotrone.setup.activate":
                     task.emitReceiveSuccess(.data(failedActivationResponse(id: request.id)))
                 default:
                     break
@@ -4184,7 +4184,7 @@ struct OnboardingAISetupTests {
                 return surface.labels.contains("Gemini") && surface.actions["Connect"] == true
             }
             try await pressOnboardingEntryButton("Connect", in: hosting)
-            try await recorder.waitForMethod("o.setup.activate")
+            try await recorder.waitForMethod("aurotrone.setup.activate")
             let requests = await recorder.snapshot()
             #expect(requests.authChoices == ["gemini-api-key"])
             #expect(requests.apiKeys == ["gemini-fixture-key"])
@@ -4201,14 +4201,14 @@ struct OnboardingAISetupTests {
                 switch request.method {
                 case "agents.list":
                     return missingConfiguredModelResponse(id: request.id)
-                case "o.setup.detect":
+                case "aurotrone.setup.detect":
                     return Data("""
                     {"type":"res","id":"\(request.id)","ok":true,"payload":{
                       "candidates":[],"manualProviders":[],"authOptions":[{
                         "id":"openai","label":"Fixture sign-in","brandId":"openai","kind":"oauth","featured":true}],
                       "setupComplete":false}}
                     """.utf8)
-                case "o.setup.auth.start":
+                case "aurotrone.setup.auth.start":
                     let sessionID = try #require(request.params["sessionId"] as? String)
                     return Data("""
                     {"type":"res","id":"\(request.id)","ok":true,"payload":{
@@ -4247,7 +4247,7 @@ struct OnboardingAISetupTests {
             hosting.layoutSubtreeIfNeeded()
             window.displayIfNeeded()
 
-            try await harness.recorder.waitForMethod("o.setup.detect")
+            try await harness.recorder.waitForMethod("aurotrone.setup.detect")
             let welcomePageTitle = "Welcome to Aurotrone"
             try await TestWait.state("picker navigation is available") {
                 let actions = try await inspectAISetupAccessibility(hosting).actions
@@ -4340,7 +4340,7 @@ struct OnboardingAISetupTests {
                     withIntermediateDirectories: true
                 )
                 let data = scenario == "unreadable" ? Data("not a plist".utf8) : try PropertyListSerialization.data(
-                    fromPropertyList: ["ProgramArguments": ["/opt/fixture-o/bin/o", "gateway"]],
+                    fromPropertyList: ["ProgramArguments": ["/opt/fixture-aurotrone/bin/aurotrone", "gateway"]],
                     format: .xml, options: 0
                 )
                 try data.write(to: plist)
@@ -4367,7 +4367,7 @@ struct OnboardingAISetupTests {
                     task.emitReceiveSuccess(.data(missingConfiguredModelResponse(id: request.id)))
                     await MainActor.run { events.missingReplies += 1 }
                     return nil
-                case "o.setup.detect":
+                case "aurotrone.setup.detect":
                     // Keep the existing provider fixture; remove automatic and prepare paths.
                     let data = detectedSetupResponse(id: request.id, kind: "fixture", modelRef: "fixture/model")
                     var response = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
@@ -4486,7 +4486,7 @@ struct OnboardingAISetupTests {
                     try await TestWait.state("retried CLI gate") { try await preparationFailureShown() }
                     #expect(events.persistenceCalls == 3)
                 } else {
-                    try await harness.recorder.waitForMethod("o.setup.detect")
+                    try await harness.recorder.waitForMethod("aurotrone.setup.detect")
                     // AI setup is the last page, but a verified test finishes onboarding itself,
                     // so its blocked button never promises a "Finish" click.
                     try await TestWait.state("manual AI setup controls") {
@@ -4503,8 +4503,8 @@ struct OnboardingAISetupTests {
                     #expect(events.persistenceCalls == 4)
                 }
                 let methods = await harness.recorder.snapshot().methods
-                #expect(methods.filter { $0 == "o.setup.detect" }.count == (blocked ? 0 : 1))
-                #expect(methods.allSatisfy { $0 == "agents.list" || $0 == "o.setup.detect" })
+                #expect(methods.filter { $0 == "aurotrone.setup.detect" }.count == (blocked ? 0 : 1))
+                #expect(methods.allSatisfy { $0 == "agents.list" || $0 == "aurotrone.setup.detect" })
                 #expect(harness.session.snapshotMakeCount() == 1)
                 #expect(!model.connected)
                 #expect(!finishState.didFinish)
@@ -4595,8 +4595,8 @@ struct OnboardingAISetupTests {
         let session = makeAISetupRequestSession(recorder: recorder) { task, request in
             let response: Data? = switch request.method {
             case "agents.list": configuredModelResponse(id: request.id)
-            case "o.setup.verify": unconfiguredSetupVerificationResponse(id: request.id)
-            case "o.setup.detect": actionableDetectedSetupResponse(id: request.id)
+            case "aurotrone.setup.verify": unconfiguredSetupVerificationResponse(id: request.id)
+            case "aurotrone.setup.detect": actionableDetectedSetupResponse(id: request.id)
             default: nil
             }
             if let response {
@@ -4634,7 +4634,7 @@ struct OnboardingAISetupTests {
         #expect(handoffs.isEmpty)
         #expect(await (recorder.snapshot()).methods == [
             "agents.list",
-            "o.setup.detect",
+            "aurotrone.setup.detect",
         ])
     }
 
@@ -4645,19 +4645,19 @@ struct OnboardingAISetupTests {
         let session = makeAISetupRequestSession(recorder: recorder, handler: { task, request in
             let response: Data? = switch request.method {
             case "agents.list": configuredModelResponse(id: request.id)
-            case "o.setup.verify": verifiedSetupResponse(id: request.id)
-            case "o.setup.detect": Data(
+            case "aurotrone.setup.verify": verifiedSetupResponse(id: request.id)
+            case "aurotrone.setup.detect": Data(
                     """
                     {"type":"res","id":"\(request.id)","ok":true,"payload":{
                       "candidates":[{"kind":"existing-model","label":"Current model",
                         "detail":"Configured route","modelRef":"\(selectedModel)",
                         "recommended":false,"credentials":true}],
                       "manualProviders":[],"prepareOptions":[],
-                      "workspace":"/tmp/o-workspace",
+                      "workspace":"/tmp/aurotrone-workspace",
                       "configuredModel":"\(selectedModel)","setupComplete":true}}
                     """.utf8
                 )
-            case "o.setup.activate": {
+            case "aurotrone.setup.activate": {
                     #expect(request.params["modelRef"] as? String == selectedModel)
                     return successfulActivationResponse(id: request.id, modelRef: selectedModel, latencyMs: 42)
                 }()
@@ -4672,7 +4672,7 @@ struct OnboardingAISetupTests {
             }
             return .data(GatewayWebSocketTestSupport.connectOkData(
                 id: task.snapshotConnectRequestID() ?? "connect",
-                capabilities: ["o-setup-model-ref"]
+                capabilities: ["aurotrone-setup-model-ref"]
             ))
         })
         let url = try #require(URL(string: "ws://localhost:18789"))
@@ -4702,7 +4702,7 @@ struct OnboardingAISetupTests {
         #expect(!view.finishState.didFinish)
         #expect(handoffs.isEmpty)
         #expect(pendingState(defaults) == .none)
-        #expect(await recorder.snapshot().methods == ["agents.list", "o.setup.detect"])
+        #expect(await recorder.snapshot().methods == ["agents.list", "aurotrone.setup.detect"])
 
         let reconnect = try #require(view.probeConfiguredGatewayForDashboard(
             intent: view.aiSetup.automaticSetupIntent,
@@ -4711,12 +4711,12 @@ struct OnboardingAISetupTests {
         ))
         await reconnect.value
         #expect(await recorder.snapshot().methods == [
-            "agents.list", "o.setup.detect", "agents.list",
+            "agents.list", "aurotrone.setup.detect", "agents.list",
         ])
         view.aiSetup.userSelect(kind: "existing-model")
         try await TestWait.observed("connected existing route") { view.aiSetup.connected }
         #expect(await recorder.snapshot().methods == [
-            "agents.list", "o.setup.detect", "agents.list", "o.setup.activate",
+            "agents.list", "aurotrone.setup.detect", "agents.list", "aurotrone.setup.activate",
         ])
         try await TestWait.observed("verified route finishes onboarding") { view.finishState.didFinish }
         #expect(handoffs == [.dashboard])
@@ -4727,7 +4727,7 @@ struct OnboardingAISetupTests {
         let defaults = try #require(isolatedAISetupDefaults(prefix: "OnboardingOwnerlessVerificationTests"))
         let url = try #require(URL(string: "ws://example.invalid"))
         let harness = AISetupHarness(url: url) { _, request, _ in
-            guard request.method == "o.setup.verify" else { return nil }
+            guard request.method == "aurotrone.setup.verify" else { return nil }
             #expect(request.params["modelTarget"] as? String == (utility ? "utility" : nil))
             return successfulActivationResponse(
                 id: request.id, modelRef: "openai/gpt-5.5", latencyMs: 42, utility: utility)
@@ -4738,7 +4738,7 @@ struct OnboardingAISetupTests {
         await model.verifyPendingConfiguredInference()
 
         let requests = await harness.recorder.snapshot()
-        #expect(requests.methods == ["o.setup.verify"])
+        #expect(requests.methods == ["aurotrone.setup.verify"])
         #expect(model.connected)
         #expect(model.selectedKind == "existing-model")
         #expect(model.phase == .connected(utility ? .custodianOnboarding : .dashboard))
@@ -4749,7 +4749,7 @@ struct OnboardingAISetupTests {
         let gate = AISetupRequestGate()
         let url = try #require(URL(string: "ws://example.invalid"))
         let harness = AISetupHarness(url: url) { _, request, _ in
-            guard request.method == "o.setup.verify" else { return nil }
+            guard request.method == "aurotrone.setup.verify" else { return nil }
             await gate.wait()
             return verifiedSetupResponse(id: request.id)
         }
@@ -4761,11 +4761,11 @@ struct OnboardingAISetupTests {
         let second = Task { await model.verifyPendingConfiguredInference() }
         await Task.yield()
 
-        #expect(await (harness.recorder.snapshot()).methods == ["o.setup.verify"])
+        #expect(await (harness.recorder.snapshot()).methods == ["aurotrone.setup.verify"])
         await gate.release()
         #expect(await first.value == .connected)
         #expect(await second.value == .connected)
-        #expect(await (harness.recorder.snapshot()).methods == ["o.setup.verify"])
+        #expect(await (harness.recorder.snapshot()).methods == ["aurotrone.setup.verify"])
     }
 
     @Test func `pending verification revalidates route after shared task completes`() async throws {
@@ -4773,7 +4773,7 @@ struct OnboardingAISetupTests {
         let url = try #require(URL(string: "ws://example.invalid"))
         let routeIdentity = AISetupRouteIdentity("remote:id:gateway-a")
         let harness = AISetupHarness(url: url) { _, request, _ in
-            request.method == "o.setup.verify" ? verifiedSetupResponse(id: request.id) : nil
+            request.method == "aurotrone.setup.verify" ? verifiedSetupResponse(id: request.id) : nil
         }
         let model = harness.model(defaults: defaults, routeIdentityProvider: { routeIdentity.snapshot() })
         model.onConnected = { routeIdentity.set("remote:id:gateway-b") }
@@ -4789,10 +4789,10 @@ struct OnboardingAISetupTests {
         let url = try #require(URL(string: "ws://example.invalid"))
         let harness = AISetupHarness(url: url) { _, request, _ in
             switch request.method {
-            case "o.setup.detect":
+            case "aurotrone.setup.detect":
                 await gate.wait()
                 return actionableDetectedSetupResponse(id: request.id)
-            case "o.setup.activate": return failedActivationResponse(id: request.id)
+            case "aurotrone.setup.activate": return failedActivationResponse(id: request.id)
             default: return nil
             }
         }
@@ -4813,7 +4813,7 @@ struct OnboardingAISetupTests {
         await gate.release()
         await settleQueuedAISetupTasks()
 
-        #expect(await (harness.recorder.snapshot()).methods == ["o.setup.detect"])
+        #expect(await (harness.recorder.snapshot()).methods == ["aurotrone.setup.detect"])
         #expect(view.aiSetup.phase == .idle)
     }
 
@@ -4823,7 +4823,7 @@ struct OnboardingAISetupTests {
         let retryGate = AISetupRequestGate()
         let url = try #require(URL(string: "ws://example.invalid"))
         let harness = AISetupHarness(url: url) { _, request, recorder in
-            guard request.method == "o.setup.verify" else { return nil }
+            guard request.method == "aurotrone.setup.verify" else { return nil }
             if await recorder.snapshot().methods.count == 2 {
                 await retryGate.wait()
             }
@@ -4856,7 +4856,7 @@ struct OnboardingAISetupTests {
         #expect(model.phase == .ready)
         #expect(model.detectError?.detail == "expired login")
         #expect(OnboardingController.shared.busyReason == nil)
-        #expect(await (harness.recorder.snapshot()).methods == ["o.setup.verify", "o.setup.verify"])
+        #expect(await (harness.recorder.snapshot()).methods == ["aurotrone.setup.verify", "aurotrone.setup.verify"])
     }
 
     @Test func `completed activation receipt survives verification transport failure`() async throws {
@@ -4864,7 +4864,7 @@ struct OnboardingAISetupTests {
         let recorder = AISetupRequestRecorder()
         let retryGate = AISetupRequestGate()
         let session = makeAISetupRequestSession(recorder: recorder) { task, request in
-            guard request.method == "o.setup.verify" else { return }
+            guard request.method == "aurotrone.setup.verify" else { return }
             let verifyCount = await recorder.snapshot().methods.count
             if verifyCount == 2 {
                 await retryGate.wait()
@@ -4909,7 +4909,7 @@ struct OnboardingAISetupTests {
 
         #expect(model.connected)
         #expect(OnboardingController.shared.busyReason == nil)
-        #expect(requests.methods == ["o.setup.verify", "o.setup.verify"])
+        #expect(requests.methods == ["aurotrone.setup.verify", "aurotrone.setup.verify"])
     }
 
     @Test func `pending Aurotrone marker is app local and clearable`() throws {
@@ -5024,7 +5024,7 @@ struct OnboardingAISetupTests {
 
         let url = try #require(URL(string: "ws://example.invalid"))
         let harness = AISetupHarness(url: url) { _, request, _ in
-            request.method == "o.setup.verify"
+            request.method == "aurotrone.setup.verify"
                 ? verifiedSetupResponse(id: request.id)
                 : unavailableGatewayResponse(id: request.id)
         }
@@ -5052,7 +5052,7 @@ struct OnboardingAISetupTests {
 
         let url = try #require(URL(string: "ws://example.invalid"))
         let harness = AISetupHarness(url: url) { _, request, _ in
-            guard request.method == "o.setup.verify" else {
+            guard request.method == "aurotrone.setup.verify" else {
                 return unavailableGatewayResponse(id: request.id)
             }
             #expect(request.params["modelTarget"] as? String == (utility ? "utility" : nil))
@@ -5097,7 +5097,7 @@ struct OnboardingAISetupTests {
         await model.activate(kind: "codex-cli")
 
         let methods = await recorder.snapshot().methods
-        #expect(methods == ["o.setup.detect", "o.setup.activate"])
+        #expect(methods == ["aurotrone.setup.detect", "aurotrone.setup.activate"])
         // The ownerless record must not outlive the cleanly failed activation.
         #expect(!isPending(defaults))
         #expect(model.phase == .ready)
@@ -5218,7 +5218,7 @@ struct OnboardingAISetupTests {
             switch request.method {
             case "agents.list":
                 return missingConfiguredModelResponse(id: request.id)
-            case "o.setup.detect":
+            case "aurotrone.setup.detect":
                 if let callbackDefaults = UserDefaults(suiteName: suiteName) {
                     await markerObservation.record(!OnboardingSystemAgentResumeStore.isPending(
                         for: routeIdentity,
@@ -5226,7 +5226,7 @@ struct OnboardingAISetupTests {
                     ))
                 }
                 return actionableDetectedSetupResponse(id: request.id)
-            case "o.setup.activate":
+            case "aurotrone.setup.activate":
                 return failedActivationResponse(id: request.id)
             default:
                 return nil
@@ -5241,7 +5241,7 @@ struct OnboardingAISetupTests {
         await settleQueuedAISetupTasks()
         let requests = await harness.recorder.snapshot()
 
-        #expect(requests.methods == ["agents.list", "o.setup.detect"])
+        #expect(requests.methods == ["agents.list", "aurotrone.setup.detect"])
         #expect(await markerObservation.value())
         #expect(view.aiSetup.phase == .ready)
         #expect(view.aiSetup.canSelectCandidate(kind: "claude-cli"))
@@ -5282,7 +5282,7 @@ struct OnboardingAISetupTests {
                     )
                 }
                 return missingConfiguredModelResponse(id: request.id)
-            case "o.setup.detect": return detectedSetupResponse(id: request.id)
+            case "aurotrone.setup.detect": return detectedSetupResponse(id: request.id)
             default: return nil
             }
         }
@@ -5312,7 +5312,7 @@ struct OnboardingAISetupTests {
             case "agents.list":
                 await gate.wait()
                 return missingConfiguredModelResponse(id: request.id)
-            case "o.setup.detect": return detectedSetupResponse(id: request.id)
+            case "aurotrone.setup.detect": return detectedSetupResponse(id: request.id)
             default: return nil
             }
         }
@@ -5463,7 +5463,7 @@ struct OnboardingAISetupTests {
         let harness = AISetupHarness(url: url) { _, request, _ in
             switch request.method {
             case "agents.list": missingConfiguredModelResponse(id: request.id)
-            case "o.setup.detect": detectedSetupResponse(id: request.id)
+            case "aurotrone.setup.detect": detectedSetupResponse(id: request.id)
             default: nil
             }
         }
@@ -5510,7 +5510,7 @@ struct OnboardingAISetupTests {
         await settleQueuedAISetupTasks()
 
         #expect(persistAttempts == 3)
-        #expect(requests.methods == ["agents.list", "o.setup.detect"])
+        #expect(requests.methods == ["agents.list", "aurotrone.setup.detect"])
         #expect(view.aiSetup.phase == .ready)
         #expect(!view.aiSetup.configuredGatewayProbeUnavailable)
         #expect(!view.aiSetup.candidates.isEmpty)
@@ -5598,9 +5598,9 @@ struct OnboardingAISetupTests {
         let url = try #require(URL(string: "ws://localhost:18789"))
         let harness = AISetupHarness(url: url) { _, request, recorder in
             switch request.method {
-            case "o.setup.detect":
+            case "aurotrone.setup.detect":
                 return detectedSetupResponse(id: request.id, credentials: true, modelRef: "synthetic/reusable")
-            case "o.setup.activate":
+            case "aurotrone.setup.activate":
                 return failedActivationResponse(id: request.id)
             case "agents.list":
                 let probeCount = await recorder.snapshot().methods.filter { $0 == "agents.list" }.count
@@ -5618,12 +5618,12 @@ struct OnboardingAISetupTests {
             gatewaySelectionPersister: { true }
         )
         defer { view.onboardingDidDisappear() }
-        let activationMethods = ["o.setup.detect", "o.setup.activate"]
+        let activationMethods = ["aurotrone.setup.detect", "aurotrone.setup.activate"]
         if previouslyStarted {
             view.aiSetup.startIfNeeded()
             _ = try await waitForAISetupRequests(harness.recorder, count: 1)
             try await TestWait.observed("ready AI setup") { view.aiSetup.phase == .ready }
-            #expect(await harness.recorder.snapshot().methods == ["o.setup.detect"])
+            #expect(await harness.recorder.snapshot().methods == ["aurotrone.setup.detect"])
             view.aiSetup.userSelect(kind: "claude-cli")
             _ = try await waitForAISetupRequests(harness.recorder, count: 2)
             try await TestWait.observed("finished AI activation") { view.aiSetup.phase == .ready }
@@ -5657,7 +5657,7 @@ struct OnboardingAISetupTests {
         let recoveryTask = try #require(recovery)
         await recoveryTask.value
         let before = previouslyStarted ? activationMethods : []
-        let after = action == "inspect" ? [] : ["o.setup.detect"]
+        let after = action == "inspect" ? [] : ["aurotrone.setup.detect"]
         let expectedMethods = before + ["agents.list", "agents.list"] + after
         _ = try await waitForAISetupRequests(harness.recorder, count: expectedMethods.count)
         try await TestWait.observed("recovered AI setup choices") { view.aiSetup.phase == .ready }
@@ -5724,7 +5724,7 @@ struct OnboardingAISetupTests {
         let defaults = try #require(isolatedAISetupDefaults(suiteName: suiteName))
         let url = try #require(URL(string: "ws://example.invalid"))
         let harness = AISetupHarness(url: url) { _, request, _ in
-            let expiryBoundary = canVerifyOwner ? "o.setup.verify" : "agents.list"
+            let expiryBoundary = canVerifyOwner ? "aurotrone.setup.verify" : "agents.list"
             if expiry == "expires-during-recheck", request.method == expiryBoundary {
                 let callbackDefaults = try #require(UserDefaults(suiteName: suiteName))
                 let owner = try #require(storedActivationOwner(callbackDefaults))
@@ -5735,9 +5735,9 @@ struct OnboardingAISetupTests {
                 return configured
                     ? configuredModelResponse(id: request.id)
                     : missingConfiguredModelResponse(id: request.id)
-            case "o.setup.verify": return verifiedSetupResponse(id: request.id)
-            case "o.setup.detect": return actionableDetectedSetupResponse(id: request.id)
-            case "o.setup.activate": return failedActivationResponse(id: request.id)
+            case "aurotrone.setup.verify": return verifiedSetupResponse(id: request.id)
+            case "aurotrone.setup.detect": return actionableDetectedSetupResponse(id: request.id)
+            case "aurotrone.setup.activate": return failedActivationResponse(id: request.id)
             default:
                 Issue.record("Unexpected recheck request: \(request.method)")
                 return unavailableGatewayResponse(id: request.id)
@@ -5773,7 +5773,7 @@ struct OnboardingAISetupTests {
         await settleQueuedAISetupTasks()
 
         #expect(await harness.recorder.snapshot().methods == ["agents.list"] +
-            (canVerifyOwner ? ["o.setup.verify"] : []))
+            (canVerifyOwner ? ["aurotrone.setup.verify"] : []))
         #expect(!view.aiSetup.connected)
         #expect(!view.finishState.didFinish)
         if expiry == "active" {
@@ -5839,7 +5839,7 @@ struct OnboardingAISetupTests {
                 return agentsListCount == 1
                     ? missingConfiguredModelResponse(id: request.id)
                     : configuredModelResponse(id: request.id)
-            case "o.setup.verify":
+            case "aurotrone.setup.verify":
                 return verifiedSetupResponse(id: request.id)
             default:
                 return nil
@@ -5863,10 +5863,10 @@ struct OnboardingAISetupTests {
         #expect(Array(methods.prefix(3)) == [
             "agents.list",
             "agents.list",
-            "o.setup.verify",
+            "aurotrone.setup.verify",
         ])
-        #expect(!methods.contains("o.setup.detect"))
-        #expect(!methods.contains("o.setup.activate"))
+        #expect(!methods.contains("aurotrone.setup.detect"))
+        #expect(!methods.contains("aurotrone.setup.activate"))
         #expect(!view.aiSetup.connected)
         #expect(view.aiSetup.waitingForPendingActivationDeadline)
         #expect({
@@ -5966,9 +5966,9 @@ struct OnboardingAISetupTests {
         let recorder = AISetupRequestRecorder()
         let session = makeAISetupRequestSession(recorder: recorder) { task, request in
             switch request.method {
-            case "o.setup.verify":
+            case "aurotrone.setup.verify":
                 task.emitReceiveSuccess(.data(verifiedSetupResponse(id: request.id)))
-            case "o.setup.detect":
+            case "aurotrone.setup.detect":
                 task.emitReceiveSuccess(.data(detectedSetupResponse(id: request.id)))
             default:
                 break
@@ -5997,7 +5997,7 @@ struct OnboardingAISetupTests {
             Issue.record("Expected verification to permit caller-owned setup recovery")
             return
         }
-        #expect(await recorder.snapshot().methods == ["o.setup.verify"])
+        #expect(await recorder.snapshot().methods == ["aurotrone.setup.verify"])
         #expect(pendingState(defaults) == .none)
         let replacementOwner = OnboardingSystemAgentResumeStore.ActivationOwner(
             id: "replacement-activation", routeFingerprint: activationOwner.routeFingerprint
@@ -6020,8 +6020,8 @@ struct OnboardingAISetupTests {
 
         #expect(!model.connected)
         #expect(!handedOff)
-        #expect(await recorder.snapshot().methods == ["o.setup.verify"] +
-            (action == "resume" ? ["o.setup.detect"] : []))
+        #expect(await recorder.snapshot().methods == ["aurotrone.setup.verify"] +
+            (action == "resume" ? ["aurotrone.setup.detect"] : []))
         if action.hasSuffix("replacement") {
             #expect(storedActivationOwner(defaults) == replacementOwner)
             #expect(model.waitingForPendingActivationDeadline)
@@ -6052,7 +6052,7 @@ struct OnboardingAISetupTests {
             sessionBox: WebSocketSessionBox(session: makeAISetupRequestSession(
                 recorder: recorder)
             { task, request in
-                if request.method == "o.setup.detect" {
+                if request.method == "aurotrone.setup.detect" {
                     task.emitReceiveSuccess(.data(detectedSetupResponse(id: request.id)))
                 }
             })
@@ -6074,7 +6074,7 @@ struct OnboardingAISetupTests {
         let requests = try await waitForAISetupRequests(recorder, count: 1)
 
         #expect(!relaunched.connected)
-        #expect(requests.methods == ["o.setup.detect"])
+        #expect(requests.methods == ["aurotrone.setup.detect"])
         #expect(pendingState(defaults) == .none)
     }
 
@@ -6175,7 +6175,7 @@ struct OnboardingAISetupTests {
             let requests = try await waitForAISetupRequests(recorder, count: 1)
 
             #expect(!relaunched.connected)
-            #expect(requests.methods == ["o.setup.detect"])
+            #expect(requests.methods == ["aurotrone.setup.detect"])
             #expect(pendingState(defaults) == .none)
             #expect(!String(describing: defaults.object(forKey: onboardingSystemAgentPendingKey))
                 .contains(replacementToken))
@@ -6195,7 +6195,7 @@ struct OnboardingAISetupTests {
                 recorder: recorder)
             { task, request in
                 switch request.method {
-                case "o.setup.verify":
+                case "aurotrone.setup.verify":
                     if let callbackDefaults = UserDefaults(suiteName: suiteName),
                        let originalOwner = OnboardingSystemAgentResumeStore.activationOwner(
                            for: "local",
@@ -6237,7 +6237,7 @@ struct OnboardingAISetupTests {
         #expect(outcome == .notConnected)
         #expect(!relaunched.connected)
         #expect(handoffCount == 0)
-        #expect(requests.methods == ["o.setup.verify"])
+        #expect(requests.methods == ["aurotrone.setup.verify"])
         #expect(storedActivationOwner(defaults)?.id == replacementID)
         #expect(pendingState(defaults) == .completed)
     }
@@ -6393,8 +6393,8 @@ struct OnboardingAISetupTests {
     }
 
     @Test func `fallback route identity distinguishes local state dirs and ssh gateway ports`() {
-        let localA = routeIdentity(.local, localStateDir: URL(fileURLWithPath: "/tmp/o-state-a"))
-        let localB = routeIdentity(.local, localStateDir: URL(fileURLWithPath: "/tmp/o-state-b"))
+        let localA = routeIdentity(.local, localStateDir: URL(fileURLWithPath: "/tmp/aurotrone-state-a"))
+        let localB = routeIdentity(.local, localStateDir: URL(fileURLWithPath: "/tmp/aurotrone-state-b"))
         let sshA = routeIdentity(.remote, transport: .ssh, target: "user@gateway.example.test")
         let sshB = routeIdentity(
             .remote,
@@ -6426,14 +6426,14 @@ struct OnboardingAISetupTests {
         let url = try #require(URL(string: "ws://example.invalid"))
         let harness = AISetupHarness(url: url) { _, request, _ in
             switch request.method {
-            case "o.setup.detect":
+            case "aurotrone.setup.detect":
                 if entry == "manual" {
                     return detectedSetupResponse(id: request.id)
                 }
                 let response = selectableCandidatesDetectedSetupResponse(id: request.id)
                 return Data(String(decoding: response, as: UTF8.self)
                     .replacingOccurrences(of: #""credentials":true"#, with: #""credentials":false"#).utf8)
-            case "o.setup.activate":
+            case "aurotrone.setup.activate":
                 await observation.record(UserDefaults(suiteName: suiteName).map { isPending($0) } == true)
                 return setupAdmissionBusyResponse(id: request.id, confirmed: confirmedBusy)
             default:
@@ -6456,7 +6456,7 @@ struct OnboardingAISetupTests {
         }
 
         #expect(await observation.value())
-        #expect(await harness.recorder.snapshot().methods == ["o.setup.detect", "o.setup.activate"])
+        #expect(await harness.recorder.snapshot().methods == ["aurotrone.setup.detect", "aurotrone.setup.activate"])
         #expect(isPending(defaults) == !confirmedBusy)
         #expect(model.pendingActivationVerification == !confirmedBusy)
         #expect(model.waitingForPendingActivationDeadline == !confirmedBusy)
@@ -6483,8 +6483,8 @@ struct OnboardingAISetupTests {
         let url = try #require(URL(string: "ws://example.invalid"))
         let harness = AISetupHarness(url: url) { _, request, recorder in
             switch request.method {
-            case "o.setup.detect":
-                let detections = await recorder.snapshot().methods.filter { $0 == "o.setup.detect" }.count
+            case "aurotrone.setup.detect":
+                let detections = await recorder.snapshot().methods.filter { $0 == "aurotrone.setup.detect" }.count
                 return detections == 1
                     ? detectedSetupResponse(id: request.id)
                     : persistedDetectedSetupResponse(id: request.id)
@@ -6525,7 +6525,7 @@ struct OnboardingAISetupTests {
         #expect(model.activeAuthOption == nil)
         #expect(model.authError == nil)
         await settleQueuedAISetupTasks()
-        #expect(await harness.recorder.snapshot().methods == ["o.setup.detect", kind.startMethod])
+        #expect(await harness.recorder.snapshot().methods == ["aurotrone.setup.detect", kind.startMethod])
         await harness.gateway.shutdown()
     }
 
@@ -6564,9 +6564,9 @@ struct OnboardingAISetupTests {
         let url = try #require(URL(string: "ws://example.invalid"))
         let harness = AISetupHarness(url: url) { _, request, _ in
             switch request.method {
-            case "o.setup.detect":
+            case "aurotrone.setup.detect":
                 return selectableCandidatesDetectedSetupResponse(id: request.id)
-            case "o.setup.activate":
+            case "aurotrone.setup.activate":
                 switch request.params["kind"] as? String {
                 case "codex-cli":
                     await firstActivation.wait()
@@ -6620,10 +6620,10 @@ struct OnboardingAISetupTests {
             #expect(model.selectedKind == "claude-cli")
             #expect(handoffCount == (confirmedBusy ? 1 : 0))
             #expect(await (harness.recorder.snapshot()).methods == [
-                "o.setup.detect",
-                "o.setup.activate",
-                "o.setup.activate",
-            ] + (confirmedBusy ? ["o.setup.activate"] : []))
+                "aurotrone.setup.detect",
+                "aurotrone.setup.activate",
+                "aurotrone.setup.activate",
+            ] + (confirmedBusy ? ["aurotrone.setup.activate"] : []))
             await harness.gateway.shutdown()
         } catch {
             await firstActivation.release()
@@ -6641,9 +6641,9 @@ struct OnboardingAISetupTests {
         let url = try #require(URL(string: "ws://example.invalid"))
         let harness = AISetupHarness(url: url) { _, request, _ in
             switch request.method {
-            case "o.setup.detect":
+            case "aurotrone.setup.detect":
                 return selectableCandidatesDetectedSetupResponse(id: request.id)
-            case "o.setup.activate":
+            case "aurotrone.setup.activate":
                 await activation.wait()
                 return successfulActivationResponse(
                     id: request.id,
@@ -6667,8 +6667,8 @@ struct OnboardingAISetupTests {
         #expect(model.statuses["codex-cli"] == .testing)
         #expect(storedActivationOwner(defaults) == owner)
         #expect(await (harness.recorder.snapshot()).methods == [
-            "o.setup.detect",
-            "o.setup.activate",
+            "aurotrone.setup.detect",
+            "aurotrone.setup.activate",
         ])
         await activation.release()
         await selected.value
@@ -6680,11 +6680,11 @@ struct OnboardingAISetupTests {
         let url = try #require(URL(string: "ws://example.invalid"))
         let harness = AISetupHarness(url: url) { _, request, _ in
             switch request.method {
-            case "o.setup.detect":
+            case "aurotrone.setup.detect":
                 selectableCandidatesDetectedSetupResponse(id: request.id)
-            case "o.setup.activate" where attempts.claim() < 1:
+            case "aurotrone.setup.activate" where attempts.claim() < 1:
                 failedActivationResponse(id: request.id)
-            case "o.setup.activate":
+            case "aurotrone.setup.activate":
                 successfulActivationResponse(
                     id: request.id,
                     modelRef: "openai/gpt-5.5",
@@ -6715,9 +6715,9 @@ struct OnboardingAISetupTests {
         let url = try #require(URL(string: "ws://example.invalid"))
         let harness = AISetupHarness(url: url) { _, request, _ in
             switch request.method {
-            case "o.setup.detect":
+            case "aurotrone.setup.detect":
                 selectableCandidatesDetectedSetupResponse(id: request.id)
-            case "o.setup.activate":
+            case "aurotrone.setup.activate":
                 successfulActivationResponse(
                     id: request.id,
                     modelRef: "openai/gpt-5.5",
@@ -6738,8 +6738,8 @@ struct OnboardingAISetupTests {
         #expect(model.connected)
         #expect(model.selectedKind == "codex-cli")
         #expect(await (harness.recorder.snapshot()).methods == [
-            "o.setup.detect",
-            "o.setup.activate",
+            "aurotrone.setup.detect",
+            "aurotrone.setup.activate",
         ])
     }
 
@@ -6750,16 +6750,16 @@ struct OnboardingAISetupTests {
         let url = try #require(URL(string: "ws://example.invalid"))
         let harness = AISetupHarness(url: url) { _, request, _ in
             switch request.method {
-            case "o.setup.detect":
+            case "aurotrone.setup.detect":
                 return selectableCandidatesDetectedSetupResponse(id: request.id)
-            case "o.setup.activate" where request.params["kind"] as? String == "codex-cli":
+            case "aurotrone.setup.activate" where request.params["kind"] as? String == "codex-cli":
                 await firstActivation.wait()
                 return successfulActivationResponse(
                     id: request.id,
                     modelRef: "openai/gpt-5.5",
                     latencyMs: 900
                 )
-            case "o.setup.activate":
+            case "aurotrone.setup.activate":
                 await secondActivation.wait()
                 return failedActivationResponse(id: request.id)
             default:
@@ -6825,7 +6825,7 @@ struct OnboardingAISetupTests {
         let requests = try await waitForAISetupRequests(recorder, count: 1)
         try await TestWait.observed("replacement AI detection") { model.phase == .ready }
         await settleQueuedAISetupTasks()
-        #expect(requests.methods == ["o.setup.detect"])
+        #expect(requests.methods == ["aurotrone.setup.detect"])
         #expect(requests.apiKeys.isEmpty)
         #expect(model.phase == .ready)
     }
@@ -6854,7 +6854,7 @@ struct OnboardingAISetupTests {
         await settleQueuedAISetupTasks()
 
         let requests = await recorder.snapshot()
-        #expect(requests.methods == ["o.setup.detect"])
+        #expect(requests.methods == ["aurotrone.setup.detect"])
         #expect(!isPending(defaults, for: "remote:id:gateway-b"))
         #expect(model.phase == .idle)
     }
@@ -6888,7 +6888,7 @@ struct OnboardingAISetupTests {
         await activation?.value
 
         let requests = await recorder.snapshot()
-        #expect(requests.methods == ["o.setup.detect"])
+        #expect(requests.methods == ["aurotrone.setup.detect"])
         #expect(!requests.apiKeys.contains("old-route-secret"))
         #expect(!isPending(defaults, for: "remote:id:gateway-b"))
         #expect(!model.manualTesting)
@@ -6918,7 +6918,7 @@ struct OnboardingAISetupTests {
             config.switchToken(to: "token-b", afterReads: 2)
             await model.activate(kind: "codex-cli")
 
-            #expect(await (recorder.snapshot()).methods == ["o.setup.detect"])
+            #expect(await (recorder.snapshot()).methods == ["aurotrone.setup.detect"])
             #expect(!isPending(defaults))
             #expect(!model.pendingActivationVerification)
             #expect(model.phase == .ready)
@@ -6943,7 +6943,7 @@ struct OnboardingAISetupTests {
         await model.submitManualKey()?.value
 
         let requests = await recorder.snapshot()
-        #expect(requests.methods == ["o.setup.detect"])
+        #expect(requests.methods == ["aurotrone.setup.detect"])
         #expect(!requests.apiKeys.contains("must-not-send"))
         #expect(!isPending(defaults))
         #expect(!model.pendingActivationVerification)
@@ -6965,7 +6965,7 @@ struct OnboardingAISetupTests {
             ) {
                 return
             }
-            guard request.method == "o.setup.activate" else { return }
+            guard request.method == "aurotrone.setup.activate" else { return }
             await gate.wait()
             throw CancellationError()
         }
@@ -6989,8 +6989,8 @@ struct OnboardingAISetupTests {
         await activation.value
 
         #expect(await (recorder.snapshot()).methods == [
-            "o.setup.detect",
-            "o.setup.activate",
+            "aurotrone.setup.detect",
+            "aurotrone.setup.activate",
         ])
         #expect(isPending(defaults))
         #expect(model.pendingActivationVerification)
@@ -7023,7 +7023,7 @@ struct OnboardingAISetupTests {
         await model.detectConnections()
         await model.activate(kind: "codex-cli")
 
-        #expect(await (recorder.snapshot()).methods == ["o.setup.activate"])
+        #expect(await (recorder.snapshot()).methods == ["aurotrone.setup.activate"])
         #expect(isPending(defaults))
         #expect(model.pendingActivationVerification)
         #expect(model.waitingForPendingActivationDeadline)
@@ -7074,7 +7074,7 @@ struct OnboardingAISetupTests {
         await model.detectConnections()
         await model.activate(kind: "codex-cli")
 
-        #expect(await (recorder.snapshot()).methods == ["o.setup.activate"])
+        #expect(await (recorder.snapshot()).methods == ["aurotrone.setup.activate"])
         #expect(isPending(defaults))
         #expect(model.pendingActivationVerification)
         #expect(model.waitingForPendingActivationDeadline)
@@ -7111,7 +7111,7 @@ struct OnboardingAISetupTests {
                 recorder: recorder)
             { task, request in
                 switch request.method {
-                case "o.setup.activate":
+                case "aurotrone.setup.activate":
                     if let callbackDefaults = UserDefaults(suiteName: suiteName) {
                         let owner = try #require(storedActivationOwner(callbackDefaults))
                         #expect(OnboardingSystemAgentResumeStore.clear(
@@ -7124,9 +7124,9 @@ struct OnboardingAISetupTests {
                     task.emitReceiveSuccess(.data(indeterminateActivationResponse(id: request.id)))
                 case "agents.list":
                     task.emitReceiveSuccess(.data(configuredModelResponse(id: request.id)))
-                case "o.setup.verify":
+                case "aurotrone.setup.verify":
                     task.emitReceiveSuccess(.data(verifiedSetupResponse(id: request.id)))
-                case "o.setup.detect":
+                case "aurotrone.setup.detect":
                     task.emitReceiveSuccess(.data(detectedSetupResponse(
                         id: request.id,
                         kind: "codex-cli",
@@ -7167,10 +7167,10 @@ struct OnboardingAISetupTests {
         await settleQueuedAISetupTasks()
 
         #expect(requests.methods == [
-            "o.setup.detect",
-            "o.setup.activate",
+            "aurotrone.setup.detect",
+            "aurotrone.setup.activate",
             "agents.list",
-            "o.setup.verify",
+            "aurotrone.setup.verify",
         ])
         #expect(!view.aiSetup.connected)
         #expect(view.aiSetup.waitingForPendingActivationDeadline)
@@ -7194,13 +7194,13 @@ struct OnboardingAISetupTests {
         await settleQueuedAISetupTasks()
 
         #expect(completedRequests.methods == [
-            "o.setup.detect",
-            "o.setup.activate",
+            "aurotrone.setup.detect",
+            "aurotrone.setup.activate",
             "agents.list",
-            "o.setup.verify",
+            "aurotrone.setup.verify",
             "agents.list",
-            "o.setup.verify",
-            "o.setup.detect",
+            "aurotrone.setup.verify",
+            "aurotrone.setup.detect",
         ])
         #expect(!view.aiSetup.connected)
         #expect(view.aiSetup.phase == .ready)
@@ -7220,7 +7220,7 @@ struct OnboardingAISetupTests {
         let recorder = AISetupRequestRecorder()
         let session = makeAISetupRequestSession(recorder: recorder) { task, request in
             switch request.method {
-            case "o.setup.activate":
+            case "aurotrone.setup.activate":
                 if let requestDefaults = UserDefaults(suiteName: suiteName),
                    let activationOwner = OnboardingSystemAgentResumeStore.activationOwner(
                        for: "local",
@@ -7238,7 +7238,7 @@ struct OnboardingAISetupTests {
                 task.emitReceiveSuccess(.data(indeterminateActivationResponse(id: request.id)))
             case "agents.list":
                 task.emitReceiveSuccess(.data(missingConfiguredModelResponse(id: request.id)))
-            case "o.setup.detect":
+            case "aurotrone.setup.detect":
                 task.emitReceiveSuccess(.data(detectedSetupResponse(id: request.id)))
             default:
                 break
@@ -7271,10 +7271,10 @@ struct OnboardingAISetupTests {
 
         #expect(recheckRoute == "local")
         #expect(requests.methods == [
-            "o.setup.detect",
-            "o.setup.activate",
+            "aurotrone.setup.detect",
+            "aurotrone.setup.activate",
             "agents.list",
-            "o.setup.detect",
+            "aurotrone.setup.detect",
         ])
         #expect(view.aiSetup.phase == .ready)
         #expect(!view.aiSetup.pendingActivationVerification)
@@ -7300,12 +7300,12 @@ struct OnboardingAISetupTests {
                 url: url,
                 handler: { _, request, recorder in
                     switch request.method {
-                    case "o.setup.detect":
+                    case "aurotrone.setup.detect":
                         // Presence stays true even when these same credentials fail every live test.
                         return detectedSetupResponse(
                             id: request.id, credentials: true, modelRef: "synthetic/reusable"
                         )
-                    case "o.setup.activate.start":
+                    case "aurotrone.setup.activate.start":
                         #expect(request.params["kind"] as? String == "claude-cli")
                         let sessionID = try #require(request.params["sessionId"] as? String)
                         if credentialsRepaired.value {
@@ -7338,7 +7338,7 @@ struct OnboardingAISetupTests {
                         return configured
                             ? configuredModelResponse(id: request.id)
                             : missingConfiguredModelResponse(id: request.id)
-                    case "o.setup.verify":
+                    case "aurotrone.setup.verify":
                         return rejectedSetupVerificationResponse(id: request.id)
                     case "wizard.cancel":
                         return Data(
@@ -7355,8 +7355,8 @@ struct OnboardingAISetupTests {
                     }
                     return .data(GatewayWebSocketTestSupport.connectOkData(
                         id: task.snapshotConnectRequestID() ?? "connect",
-                        methods: ["o.setup.activate", "o.setup.activate.start"],
-                        capabilities: ["o-setup-model-ref"]
+                        methods: ["aurotrone.setup.activate", "aurotrone.setup.activate.start"],
+                        capabilities: ["aurotrone-setup-model-ref"]
                     ))
                 }
             )
@@ -7420,7 +7420,7 @@ struct OnboardingAISetupTests {
                 try #require(model.onPendingActivationDeadline != nil)
                 let beforeExpiry = await harness.recorder.snapshot()
                 #expect(Array(beforeExpiry.methods.prefix(3)) == [
-                    "o.setup.detect", "o.setup.activate.start", "wizard.next",
+                    "aurotrone.setup.detect", "aurotrone.setup.activate.start", "wizard.next",
                 ])
                 #expect(!beforeExpiry.methods.dropFirst(3).isEmpty)
                 #expect(beforeExpiry.methods.dropFirst(3).allSatisfy { $0 == "agents.list" })
@@ -7458,9 +7458,9 @@ struct OnboardingAISetupTests {
                 let requests = await harness.recorder.snapshot()
                 let recoveryMethods = Array(requests.methods.dropFirst(beforeExpiry.methods.count))
                 #expect(recoveryMethods.first == "agents.list")
-                #expect(recoveryMethods.filter { $0 == "o.setup.verify" }.count == (configured ? 1 : 0))
-                #expect(requests.methods.filter { $0 == "o.setup.activate.start" }.count == 1)
-                #expect(!requests.methods.contains("o.setup.activate"))
+                #expect(recoveryMethods.filter { $0 == "aurotrone.setup.verify" }.count == (configured ? 1 : 0))
+                #expect(requests.methods.filter { $0 == "aurotrone.setup.activate.start" }.count == 1)
+                #expect(!requests.methods.contains("aurotrone.setup.activate"))
                 #expect(!requests.methods.contains("wizard.cancel"))
                 #expect(model.phase == .ready)
                 #expect(!model.isBusy)
@@ -7496,7 +7496,7 @@ struct OnboardingAISetupTests {
                 #expect(storedActivationOwner(defaults, for: routeIdentity) != originalOwner)
                 let retried = await harness.recorder.snapshot()
                 #expect(Array(retried.methods.dropFirst(requests.methods.count)) == [
-                    "o.setup.activate.start",
+                    "aurotrone.setup.activate.start",
                 ])
             } catch {
                 await stopFixture()
@@ -7529,8 +7529,8 @@ struct OnboardingAISetupTests {
         await model.submitManualKey()?.value
 
         #expect(await (recorder.snapshot()).methods == [
-            "o.setup.detect",
-            "o.setup.activate",
+            "aurotrone.setup.detect",
+            "aurotrone.setup.activate",
         ])
         #expect(isPending(defaults))
         #expect(model.pendingActivationVerification)

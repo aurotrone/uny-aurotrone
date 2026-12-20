@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import {
   annotateRuntimeExecutionError,
@@ -32,7 +32,7 @@ export async function runCodeModeExecutor(
   input: CodeModeWorkerPayload<CodeModeExecutorContinuation>,
   options: CodeModeExecutorRunOptions & {
     executor: CodeModeExecutorId;
-    runtimeConfig?: OConfig;
+    runtimeConfig?: AurotroneConfig;
   },
 ): Promise<CodeModeWorkerResult> {
   const startedAt = performance.now();

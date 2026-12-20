@@ -46,7 +46,7 @@ export function admitMediaHandle<
 }
 
 export function resetGeneratedMediaTaskActivityForTests(): void {
-  const state: unknown = Reflect.get(globalThis, Symbol.for("o.mediaGenerationOperations"));
+  const state: unknown = Reflect.get(globalThis, Symbol.for("aurotrone.mediaGenerationOperations"));
   if (!state || typeof state !== "object") {
     throw new Error("Media generation activity owner is not initialized");
   }

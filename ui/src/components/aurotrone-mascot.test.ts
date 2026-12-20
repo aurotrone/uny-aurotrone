@@ -4,7 +4,7 @@ import { resolveThemeBranding } from "../../../packages/gateway-protocol/src/the
 import { setCurrentThemeBranding } from "../app/theme-branding.ts";
 import { waitForSolid } from "../test-helpers/solid-settle.ts";
 import * as mascotCanvas from "./mascot-canvas.ts";
-import "./o-mascot.tsx";
+import "./aurotrone-mascot.tsx";
 
 afterEach(() => {
   document.body.replaceChildren();
@@ -24,7 +24,7 @@ function playback() {
 }
 
 function mountMascot(attributes: Record<string, string> = {}) {
-  const mascot = document.createElement("o-mascot");
+  const mascot = document.createElement("aurotrone-mascot");
   for (const [name, value] of Object.entries(attributes)) {
     mascot.setAttribute(name, value);
   }
@@ -58,7 +58,7 @@ it("replaces the animated mascot with a same-size neutral mark and restores it o
   document.documentElement.dataset.themeMascot = "none";
   await waitForSolid(() => expect(mascot.querySelector("canvas")).toBeNull());
   expect(mascot.querySelector(".aurotrone-mascot--neutral svg")).not.toBeNull();
-  expect(mascot.style.getPropertyValue("--o-mascot-size")).toBe("48px");
+  expect(mascot.style.getPropertyValue("--aurotrone-mascot-size")).toBe("48px");
   expect(cancelFrame).toHaveBeenCalledWith(1);
 
   setCurrentThemeBranding(resolveThemeBranding({ mascot: "auro", critters: [] }));
@@ -132,7 +132,7 @@ it("draws current size and expression across animation frames and reduced-motion
   mascot.setAttribute("size", "-1");
   mascot.setAttribute("mood", "working");
   await waitForSolid(() => expect(mascot.querySelector("canvas")?.width).toBe(240));
-  expect(mascot.style.getPropertyValue("--o-mascot-size")).toBe("120px");
+  expect(mascot.style.getPropertyValue("--aurotrone-mascot-size")).toBe("120px");
   expect(draw.mock.lastCall?.[0]).toMatchObject({ hardHat: 1, rightAuroDegrees: -28 });
   expect(warning.mock.calls.flat().join(" ")).not.toContain("STRICT_READ_UNTRACKED");
 });
@@ -163,7 +163,7 @@ it("draws while hidden and retains the same canvas when motion first starts and 
   await waitForSolid(() => expect(intersect).toBeDefined());
   const canvas = mascot.querySelector("canvas");
   expect(canvas).not.toBeNull();
-  expect(mascot.style.getPropertyValue("--o-mascot-size")).toBe("48px");
+  expect(mascot.style.getPropertyValue("--aurotrone-mascot-size")).toBe("48px");
   expect(requestFrame).not.toHaveBeenCalled();
   expect(draw.mock.lastCall?.[3]).toBe(48);
   const setVisible = (isIntersecting: boolean) => {

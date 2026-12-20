@@ -36,11 +36,11 @@ import { updateCommand } from "./update-command.js";
 vi.mock("../../infra/container-environment.js", () => ({ isContainerEnvironment: () => false }));
 const { fixture } = installFreshUpdateFixture();
 const packageRelative =
-  process.platform === "win32" ? "node_modules/o" : "lib/node_modules/o";
+  process.platform === "win32" ? "node_modules/aurotrone" : "lib/node_modules/aurotrone";
 const packageRoot = (prefix: string) => path.join(prefix, packageRelative);
 const binRoot = (prefix: string) =>
   process.platform === "win32" ? prefix : path.join(prefix, "bin");
-const entrypoint = (root: string) => path.join(root, "o.mjs");
+const entrypoint = (root: string) => path.join(root, "aurotrone.mjs");
 const contents = (root: string) => fs.readFile(entrypoint(root), "utf8");
 const quote = process.platform === "win32" ? quotePowerShellArg : quoteCliArg;
 const opts = { tag: "2026.9.2", json: true, yes: true };
@@ -59,12 +59,12 @@ async function writeLauncher(prefix: string, root: string, destination = "") {
   const foreign = ["foreign-launcher", "foreign-live-launcher"].includes(destination);
   if (process.platform === "win32") {
     await fs.writeFile(
-      path.join(bin, "o.cmd"),
+      path.join(bin, "aurotrone.cmd"),
       destination === "foreign-launcher"
         ? '@"%~dp0\\unrelated-launcher" %*\n'
         : destination === "foreign-live-launcher"
           ? '@"%~dp0\\..\\unrelated-launcher" %*\n'
-          : '@"%~dp0\\node_modules\\aurotrone\\o.mjs" %*\n',
+          : '@"%~dp0\\node_modules\\aurotrone\\aurotrone.mjs" %*\n',
     );
   } else {
     await fs.symlink(
@@ -255,7 +255,7 @@ it.each([
         failedStep: { failureFacts: [{ code: refusal, destination: destinationFacts }] },
       });
       expect(JSON.stringify(result)).toContain(
-        "https://docs.o.ai/cli/update/repair-and-recovery#node-and-global-install-permissions",
+        "https://docs.aurotrone.ai/cli/update/repair-and-recovery#node-and-global-install-permissions",
       );
     } else {
       expect(result).toMatchObject({ dryRun: true, root: oldRoot });
@@ -289,7 +289,7 @@ it("previews the retry of an interrupted link replacement without moving the lin
   vi.mocked(packageDestination.inspectNpmGlobalDestination).mockRestore();
   const selected = path.join(path.dirname(fixture.root), "selected");
   const newRoot = packageRoot(selected);
-  const backup = path.join(path.dirname(newRoot), ".o.package-backup-1-1");
+  const backup = path.join(path.dirname(newRoot), ".aurotrone.package-backup-1-1");
   await fs.mkdir(path.dirname(newRoot), { recursive: true });
   await fs.writeFile(entrypoint(fixture.root), "// original deployment\n");
   await fs.symlink(fixture.root, backup, process.platform === "win32" ? "junction" : "dir");
@@ -395,7 +395,7 @@ it.each([
       throw new Error("Runtime recovery did not provide a continuation command");
     }
     const command = continuation.command;
-    const launcher = `node ${quote(path.join(fixture.root, "o.mjs"))} `;
+    const launcher = `node ${quote(path.join(fixture.root, "aurotrone.mjs"))} `;
     expect(command.slice(0, launcher.length)).toBe(launcher);
     runtime.mockResolvedValue(runtimeFixture("26.1.0", "3.53.0"));
     const program = new Command();

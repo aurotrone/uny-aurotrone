@@ -149,7 +149,7 @@ for (let workspace = 0; workspace < 4; workspace++) {
           workspaceDir: directory,
           managedSkillsDir: skills,
           pluginSkillRoots: [],
-          roots: [{ dir: skills, source: "o-workspace", tier: "workspace" }],
+          roots: [{ dir: skills, source: "aurotrone-workspace", tier: "workspace" }],
         },
         limits: {
           maxCandidatesPerRoot: 100,
@@ -201,10 +201,10 @@ for (let index = 0; index < 100; index++) {
 }
 const initialization = Buffer.from(
   JSON.stringify({
-    __oCatalog: [],
-    __oNamespaces: [],
-    __oApiFiles: [],
-    __oSwarmEnabled: false,
+    __aurotroneCatalog: [],
+    __aurotroneNamespaces: [],
+    __aurotroneApiFiles: [],
+    __aurotroneSwarmEnabled: false,
   }),
 );
 const initBuffer = new SharedArrayBuffer(initialization.length);
@@ -371,7 +371,7 @@ for (const [name, relative] of Object.entries(entries)) {
   };
   try {
     await ready.promise;
-    worker.postMessage({ type: "o.worker-task-port", port: tasks.port2 }, [tasks.port2]);
+    worker.postMessage({ type: "aurotrone.worker-task-port", port: tasks.port2 }, [tasks.port2]);
     await taskReady.promise;
     const cold = await diagnose("inspect");
     let resolveHandle;

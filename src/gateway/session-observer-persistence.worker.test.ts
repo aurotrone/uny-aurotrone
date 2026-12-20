@@ -7,7 +7,7 @@ import {
 } from "../config/sessions/session-accessor.sqlite-entry.js";
 import { createSessionCompoundWorkerFixture as fixture } from "../config/sessions/session-compound-worker.test-support.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { defaultPersistDigest } from "./session-observer-model.js";
 
 const { getSessionEntryPatchDelivery } =
@@ -19,7 +19,7 @@ it.each([
   { revision: 3, accepted: false, lostReply: false },
   { revision: 0, accepted: true, lostReply: true },
 ])("persists revision $revision with lost reply $lostReply", ({ revision, accepted, lostReply }) =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     const f = fixture();
     const original = loadSessionEntryReadOnly(f.scope)!;
     const digest = (value: number): SessionObserverDigest => ({

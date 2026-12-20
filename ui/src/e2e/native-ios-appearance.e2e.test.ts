@@ -29,7 +29,7 @@ suite.define(() => {
         await installNativeEmbed(page, { platform: "ios", formFactor: "pad" });
         await page.addInitScript((storageMode) => {
           if (storageMode === "malformed") {
-            localStorage.setItem("o.control.settings.v1", "{");
+            localStorage.setItem("aurotrone.control.settings.v1", "{");
           } else {
             Object.defineProperty(window, "localStorage", {
               get() {

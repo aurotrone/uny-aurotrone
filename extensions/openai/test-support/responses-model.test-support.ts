@@ -1,6 +1,6 @@
 import { expectDefined } from "@aurotrone/normalization-core";
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import type { Context, Model, SimpleStreamOptions } from "o/plugin-sdk/llm";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import type { Context, Model, SimpleStreamOptions } from "aurotrone/plugin-sdk/llm";
 import { buildOpenAIProvider } from "../openai-provider.js";
 
 export function createOpenAIResponsesTestModel() {
@@ -24,8 +24,8 @@ export async function runWrappedPayloadCase(params: {
   payload?: Record<string, unknown>;
   context?: Context;
   streamOptions?: SimpleStreamOptions & {
-    oCodeModeToolSurface?: boolean;
-    oCodeModeAllowedHostedToolTypes?: Set<string>;
+    aurotroneCodeModeToolSurface?: boolean;
+    aurotroneCodeModeAllowedHostedToolTypes?: Set<string>;
   };
 }) {
   const payload = params.payload ?? { store: false };

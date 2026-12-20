@@ -17,11 +17,11 @@ import {
   replaceSessionEntrySync,
 } from "../../config/sessions/session-accessor.js";
 import * as history from "../../config/sessions/session-transcript-worker-runtime.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import * as sharedReads from "../../state/o-state-db-readonly.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import * as sharedReads from "../../state/aurotrone-state-db-readonly.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import type { OperatorScope } from "../operator-scopes.js";
 import * as projectionWork from "../session-projection-work.js";
 import { bindSessionRowProjection } from "../session-row-projection-access.js";
@@ -36,7 +36,7 @@ import {
 
 afterEach(() => vi.restoreAllMocks());
 
-function config(defaults: NonNullable<OConfig["agents"]>["defaults"]): OConfig {
+function config(defaults: NonNullable<AurotroneConfig["agents"]>["defaults"]): AurotroneConfig {
   const cfg = { agents: { entries: { main: {} }, defaults }, plugins: { enabled: false } };
   setRuntimeConfigSnapshot(cfg);
   return cfg;
@@ -53,7 +53,7 @@ function seed(name: string, patch: Partial<Parameters<typeof replaceSessionEntry
   return scope;
 }
 
-function withScopes(cfg: OConfig, scopes: OperatorScope[]): OConfig {
+function withScopes(cfg: AurotroneConfig, scopes: OperatorScope[]): AurotroneConfig {
   return { ...cfg, gateway: { auth: { identityScopes: { "viewer@example.test": scopes } } } };
 }
 
@@ -82,7 +82,7 @@ function pauseRowFacts(reads: string[]) {
 }
 
 it("reuses committed row facts when a changed model catalog updates session lists", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     const cfg = config({ utilityModel: "unit-test/small" });
     const scopes = ["first", "second"].map((name) =>
       seed(`catalog-${name}`, {
@@ -140,7 +140,7 @@ it("reuses committed row facts when a changed model catalog updates session list
       expect((await list()).sessions.map((row) => row.contextTokens)).toEqual([8192, 8192]);
       const reads: string[] = [];
       observeRowFacts(reads);
-      const shared = vi.spyOn(sharedReads, "executeExistingOStateRead");
+      const shared = vi.spyOn(sharedReads, "executeExistingAurotroneStateRead");
       const hostReads = observeSqliteReadSql(StatementSync.prototype);
       try {
         catalog = [{ ...catalog[0]!, contextTokens: 16384 }];
@@ -191,7 +191,7 @@ it("reuses committed row facts when a changed model catalog updates session list
   }));
 
 it("retains session facts on identity-scope changes and refreshes changes that affect the rows", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     let cfg = config({ model: "unit-test/original" });
     const scope = { agentId: "main", sessionKey: "agent:main:live" };
     for (const name of ["live", "archived"]) {
@@ -214,7 +214,7 @@ it("retains session facts on identity-scope changes and refreshes changes that a
       expect(original.totalCount).toBe(2);
       const reads: string[] = [];
       observeRowFacts(reads);
-      const publish = async (next: OConfig, refresh: boolean) => {
+      const publish = async (next: AurotroneConfig, refresh: boolean) => {
         reads.length = 0;
         const materialized = projection.materializedCount;
         setRuntimeConfigSnapshot(next);

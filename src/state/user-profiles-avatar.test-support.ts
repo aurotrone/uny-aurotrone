@@ -1,14 +1,14 @@
 import {
-  openOStateDatabase,
-  type OStateDatabaseOptions,
-} from "./o-state-db.js";
+  openAurotroneStateDatabase,
+  type AurotroneStateDatabaseOptions,
+} from "./aurotrone-state-db.js";
 import {
   inspectProfileAvatarInDatabase,
   readUserProfileAvatarCommand,
 } from "./user-profiles-internal.js";
 
-export function getProfileAvatar(profileId: string, options: OStateDatabaseOptions = {}) {
-  const { db } = openOStateDatabase(options);
+export function getProfileAvatar(profileId: string, options: AurotroneStateDatabaseOptions = {}) {
+  const { db } = openAurotroneStateDatabase(options);
   const { profile, avatar } = inspectProfileAvatarInDatabase(db, profileId);
   return profile && avatar
     ? readUserProfileAvatarCommand(db, {

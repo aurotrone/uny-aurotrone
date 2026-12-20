@@ -2,7 +2,7 @@ import Observation
 import Synchronization
 import Testing
 @testable import Aurotrone
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @Suite(.serialized)
 @MainActor

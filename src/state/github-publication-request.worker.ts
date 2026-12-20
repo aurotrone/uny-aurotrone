@@ -24,7 +24,7 @@ import type {
   PublicationMutationResult,
 } from "./github-publication-worker.types.js";
 import type { PublicationWorkerOperations } from "./github-publication.worker-contract.js";
-import { ensureGitHubPublicationSchema } from "./o-state-db-schema-additive.js";
+import { ensureGitHubPublicationSchema } from "./aurotrone-state-db-schema-additive.js";
 import type { WorkerOperationHandlers } from "./worker-operation-registry.js";
 
 function assertRepositoryClaim(

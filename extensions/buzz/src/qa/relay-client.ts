@@ -1,5 +1,5 @@
 import { finalizeEvent, type Event, type Relay } from "nostr-tools";
-import { createDeferred } from "o/plugin-sdk/concurrency-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
 import { isNewerBuzzRevision } from "../event-order.js";
 import {
   BUZZ_NORMAL_MESSAGE_KIND,

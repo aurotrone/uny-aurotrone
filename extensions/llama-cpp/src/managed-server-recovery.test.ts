@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import http from "node:http";
 import path from "node:path";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import { listenOnLoopback } from "../../test-support/hanging-loopback-server.js";
 
@@ -14,8 +14,8 @@ const mocks = vi.hoisted(() => ({
 }));
 
 // mock-isolation: Core owns inherited resource roots; exercise their SDK contract at this boundary.
-vi.mock("o/plugin-sdk/state-paths", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/state-paths")>()),
+vi.mock("aurotrone/plugin-sdk/state-paths", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/state-paths")>()),
   resolveManagedResourceStateDir: mocks.resourceStateDir,
 }));
 
@@ -28,11 +28,11 @@ vi.mock("./llama-server-install.js", async (importOriginal) => ({
   ensureLlamaServerInstalled: mocks.install,
 }));
 // mock-isolation: Exercise preparation without initializing the shared provider registry.
-vi.mock("o/plugin-sdk/embedding-providers", () => ({
+vi.mock("aurotrone/plugin-sdk/embedding-providers", () => ({
   getEmbeddingProvider: () => ({ create: mocks.genericCreate }),
 }));
 // mock-isolation: Plugin preparation selects recovery policy; native process custody has owner tests.
-vi.mock("o/plugin-sdk/process-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/process-runtime", () => ({
   reapOrphanedProcesses: mocks.reap,
 }));
 
@@ -241,7 +241,7 @@ it("reports the missing OpenSSL runtime through embedding errors and status fact
     await expect(result.provider?.embed("test")).rejects.toThrow("Install the OpenSSL 3");
     const facts = Reflect.get(
       result.provider!,
-      Symbol.for("o.localEmbeddingRuntimeFacts"),
+      Symbol.for("aurotrone.localEmbeddingRuntimeFacts"),
     )();
     expect(facts).toMatchObject({
       state: "failed",

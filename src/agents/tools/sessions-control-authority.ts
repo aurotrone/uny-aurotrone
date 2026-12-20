@@ -1,6 +1,6 @@
 import { sessionCreatorProfileId } from "../../config/sessions/session-entry-provenance.js";
 import { composeSessionSourceAssertion } from "../../config/sessions/session-source-authority.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createSyntheticPluginRuntimeClient } from "../../gateway/server-plugin-runtime-client.js";
 import { authorizePreparedSessionMutation } from "../../gateway/session-sharing-policy.js";
 import { prepareSessionMutationFacts } from "../../gateway/session-sharing-preparation.js";
@@ -12,7 +12,7 @@ import { getInProcessGatewayToolContext } from "./in-process-gateway.js";
 import { captureSessionControlAuthority } from "./sessions-operator-authority.js";
 
 export async function prepareSessionControlTarget(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   sessionKey: string;
   expectedSessionId?: string;

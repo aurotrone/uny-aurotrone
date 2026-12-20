@@ -8,7 +8,7 @@ import {
   type SqliteConnectionPragmaOptions,
   type SqliteWalMaintenance,
   type SqliteWalMaintenanceOptions,
-} from "./o-runtime-io.js";
+} from "./aurotrone-runtime-io.js";
 
 const require = createRequire(import.meta.url);
 const sqliteWalMaintenanceByDb = new WeakMap<DatabaseSync, SqliteWalMaintenance>();

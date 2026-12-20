@@ -2,11 +2,11 @@ import {
   optionalPositiveIntegerSchema,
   readPositiveIntegerParam,
   ToolAuthorizationError,
-} from "o/plugin-sdk/channel-actions";
-import type { ChannelAgentTool } from "o/plugin-sdk/channel-contract";
-import type { OPluginApi, OPluginToolContext } from "o/plugin-sdk/core";
-import { asBoolean, asRecord, readNonBlankString } from "o/plugin-sdk/string-coerce-runtime";
-import { textResult } from "o/plugin-sdk/tool-results";
+} from "aurotrone/plugin-sdk/channel-actions";
+import type { ChannelAgentTool } from "aurotrone/plugin-sdk/channel-contract";
+import type { AurotronePluginApi, AurotronePluginToolContext } from "aurotrone/plugin-sdk/core";
+import { asBoolean, asRecord, readNonBlankString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { textResult } from "aurotrone/plugin-sdk/tool-results";
 import { Type } from "typebox";
 import { startWebLoginWithQr, waitForWebLogin } from "../login-qr-api.js";
 
@@ -37,7 +37,7 @@ class WhatsAppToolInputError extends Error {
 const OWNER_ONLY_REFUSAL =
   "Aurotrone didn’t run WhatsApp login. This turn doesn’t have Gateway owner authority. Ask the Gateway owner to run it. Do not retry whatsapp_login.";
 
-export function createWhatsAppLoginTool(context: OPluginToolContext): ChannelAgentTool {
+export function createWhatsAppLoginTool(context: AurotronePluginToolContext): ChannelAgentTool {
   return {
     label: "WhatsApp Login",
     name: "whatsapp_login",
@@ -107,7 +107,7 @@ export function createWhatsAppLoginTool(context: OPluginToolContext): ChannelAge
   };
 }
 
-export function registerWhatsAppLoginTool(api: OPluginApi): void {
+export function registerWhatsAppLoginTool(api: AurotronePluginApi): void {
   api.registerTool(
     { contextVersion: 2, create: (context) => createWhatsAppLoginTool(context) },
     { name: "whatsapp_login" },

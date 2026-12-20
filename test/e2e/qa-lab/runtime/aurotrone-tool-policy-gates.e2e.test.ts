@@ -1,24 +1,24 @@
 import os from "node:os";
 import path from "node:path";
 import { expect, test } from "vitest";
-import { createOCodingTools } from "../../../../src/agents/agent-tools.js";
+import { createAurotroneCodingTools } from "../../../../src/agents/agent-tools.js";
 import { createAgentToolsSandboxContext } from "../../../../src/agents/test-helpers/agent-tools-sandbox-context.js";
 import { createHostSandboxFsBridge } from "../../../../src/agents/test-helpers/host-sandbox-fs-bridge.js";
-import type { OConfig } from "../../../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
 
-type OCodingToolsOptions = NonNullable<Parameters<typeof createOCodingTools>[0]>;
+type AurotroneCodingToolsOptions = NonNullable<Parameters<typeof createAurotroneCodingTools>[0]>;
 
 function toolNames(
-  config: OConfig,
-  options: Pick<OCodingToolsOptions, "sandbox"> = {},
+  config: AurotroneConfig,
+  options: Pick<AurotroneCodingToolsOptions, "sandbox"> = {},
 ) {
   return new Set(
-    createOCodingTools({
+    createAurotroneCodingTools({
       config,
       sessionKey: "agent:policy:main",
       agentId: "policy",
-      workspaceDir: path.join(os.tmpdir(), "o-tool-policy-workspace"),
-      agentDir: path.join(os.tmpdir(), "o-tool-policy-agent"),
+      workspaceDir: path.join(os.tmpdir(), "aurotrone-tool-policy-workspace"),
+      agentDir: path.join(os.tmpdir(), "aurotrone-tool-policy-agent"),
       modelProvider: "openai",
       modelId: "gpt-5.4",
       ...options,
@@ -36,7 +36,7 @@ function expectIncluded(names: Set<string>, included: string[], excluded: string
 }
 
 test("Aurotrone applies every configured tool policy as a restrictive intersection", () => {
-  let config: OConfig = { tools: { profile: "coding" } };
+  let config: AurotroneConfig = { tools: { profile: "coding" } };
   expectIncluded(toolNames(config), ["read", "write", "edit", "exec"], ["message"]);
   config = {
     tools: {
@@ -84,10 +84,10 @@ test("Aurotrone applies every configured tool policy as a restrictive intersecti
   };
   expectIncluded(toolNames(config), ["read", "write", "exec"], ["edit", "process", "message"]);
 
-  const sandboxDir = path.join(os.tmpdir(), "o-tool-policy-sandbox");
+  const sandboxDir = path.join(os.tmpdir(), "aurotrone-tool-policy-sandbox");
   const sandbox = createAgentToolsSandboxContext({
     workspaceDir: sandboxDir,
-    agentWorkspaceDir: path.join(os.tmpdir(), "o-tool-policy-workspace"),
+    agentWorkspaceDir: path.join(os.tmpdir(), "aurotrone-tool-policy-workspace"),
     workspaceAccess: "rw",
     fsBridge: createHostSandboxFsBridge(sandboxDir),
     tools: { allow: ["read", "write", "exec"], deny: ["write", "exec"] },

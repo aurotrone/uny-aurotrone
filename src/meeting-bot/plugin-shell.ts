@@ -1,6 +1,6 @@
 import type { Command } from "commander";
-import type { OPluginApi } from "../plugins/plugin-api.types.js";
-import type { OPluginCliRootCommandDescriptor } from "../plugins/plugin-registration.types.js";
+import type { AurotronePluginApi } from "../plugins/plugin-api.types.js";
+import type { AurotronePluginCliRootCommandDescriptor } from "../plugins/plugin-registration.types.js";
 import { createLazyRuntimeModule } from "../shared/lazy-runtime.js";
 import { createMeetingRealtimeEngineBindings } from "./agent-consult.js";
 import {
@@ -149,16 +149,16 @@ type MeetingPluginShellEntryOptions<
   | "unknownActionMessage"
 > & {
   cli: {
-    descriptor: OPluginCliRootCommandDescriptor;
+    descriptor: AurotronePluginCliRootCommandDescriptor;
     load(): Promise<(params: { program: Command; config: Config }) => void>;
   };
   browserGuestLabel: string;
   platform: MeetingPluginShellPlatform;
   runtime: new (params: {
     config: Config;
-    fullConfig: OPluginApi["config"];
-    logger: OPluginApi["logger"];
-    runtime: OPluginApi["runtime"];
+    fullConfig: AurotronePluginApi["config"];
+    logger: AurotronePluginApi["logger"];
+    runtime: AurotronePluginApi["runtime"];
   }) => Runtime;
   transcriptSource: { aliases?: readonly string[]; id: string };
 };

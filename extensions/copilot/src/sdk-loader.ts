@@ -5,9 +5,9 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import type * as Sdk from "@microsoft/copilot-sdk";
-import { materializeErrorStack } from "o/plugin-sdk/error-runtime";
-import { sha256File } from "o/plugin-sdk/file-access-runtime";
-import { resolveStateDir } from "o/plugin-sdk/state-paths";
+import { materializeErrorStack } from "aurotrone/plugin-sdk/error-runtime";
+import { sha256File } from "aurotrone/plugin-sdk/file-access-runtime";
+import { resolveStateDir } from "aurotrone/plugin-sdk/state-paths";
 import copilotPluginPackage from "../package.json" with { type: "json" };
 
 const COPILOT_SDK_SPEC = `@microsoft/copilot-sdk@${copilotPluginPackage.dependencies["@microsoft/copilot-sdk"]}`;

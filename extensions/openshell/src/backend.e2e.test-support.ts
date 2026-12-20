@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { expectDefined } from "@aurotrone/normalization-core";
-import type { SandboxBackendHandle, SandboxFsBridge } from "o/plugin-sdk/sandbox";
+import type { SandboxBackendHandle, SandboxFsBridge } from "aurotrone/plugin-sdk/sandbox";
 import { expect } from "vitest";
 import { z } from "zod";
 

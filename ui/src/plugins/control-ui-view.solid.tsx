@@ -361,7 +361,7 @@ function PluginViewContent(props: PluginViewProps, host: PluginViewElement) {
 export const PluginView = defineSolidBridge<
   PluginViewProps,
   { focus(options?: FocusOptions): void }
->("o-plugin-view", PluginViewContent, {
+>("aurotrone-plugin-view", PluginViewContent, {
   properties: {
     kind: { default: "replacements", attribute: false },
     contributionKey: { default: "", attribute: false },
@@ -459,6 +459,6 @@ export function PluginContribution(props: {
 
 declare global {
   interface HTMLElementTagNameMap {
-    "o-plugin-view": PluginViewElement;
+    "aurotrone-plugin-view": PluginViewElement;
   }
 }

@@ -1,14 +1,14 @@
 import { generateKeyPairSync } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import type { ChannelInboundTurnPlan } from "o/plugin-sdk/channel-inbound";
-import { setReplyPayloadMetadata } from "o/plugin-sdk/reply-payload-testing";
-import { createReplyDispatcher } from "o/plugin-sdk/reply-runtime";
-import { withServer } from "o/plugin-sdk/test-env";
+import type { ChannelInboundTurnPlan } from "aurotrone/plugin-sdk/channel-inbound";
+import { setReplyPayloadMetadata } from "aurotrone/plugin-sdk/reply-payload-testing";
+import { createReplyDispatcher } from "aurotrone/plugin-sdk/reply-runtime";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import {
   createFixedWindowRateLimiter,
   createWebhookInFlightLimiter,
   WEBHOOK_RATE_LIMIT_DEFAULTS,
-} from "o/plugin-sdk/webhook-ingress";
+} from "aurotrone/plugin-sdk/webhook-ingress";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ResolvedGoogleChatAccount } from "./accounts.js";
 import type { GoogleChatIngressLifecycle } from "./monitor-ingress.js";
@@ -42,15 +42,15 @@ vi.mock("./monitor-routing.js", () => ({
     mocks.processEvent = processEvent;
   },
 }));
-vi.mock("o/plugin-sdk/channel-inbound", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/channel-inbound")>()),
+vi.mock("aurotrone/plugin-sdk/channel-inbound", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/channel-inbound")>()),
   createChannelInboundEnvelopeBuilderAsync:
     async () =>
     ({ body }: { body: string }) =>
       body,
 }));
-vi.mock("o/plugin-sdk/routing", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/routing")>()),
+vi.mock("aurotrone/plugin-sdk/routing", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/routing")>()),
   resolveAgentRoute: ({ accountId }: { accountId: string }) => ({
     agentId: "agent-1",
     accountId,
@@ -105,12 +105,12 @@ function googleStub(invalidPatchResponse: boolean) {
           json({ name: typingName });
         }
       } else {
-        if (payload.text === "_O is typing..._") {
+        if (payload.text === "_Aurotrone is typing..._") {
           messageText = payload.text;
         }
         json({
           name:
-            payload.text === "_O is typing..._" ? typingName : "spaces/AAA/messages/second",
+            payload.text === "_Aurotrone is typing..._" ? typingName : "spaces/AAA/messages/second",
         });
       }
     });
@@ -284,7 +284,7 @@ describe("Google Chat typing cleanup through the webhook and HTTP transport", ()
     const result = await runWebhookTurn("visible");
     expect(result.webhookStatus).toBe(200);
     expect(result.requests).toEqual([
-      { method: "POST", pathname: "/v1/spaces/AAA/messages", text: "_O is typing..._" },
+      { method: "POST", pathname: "/v1/spaces/AAA/messages", text: "_Aurotrone is typing..._" },
       { method: "PATCH", pathname: `/v1/${typingName}`, text: answer },
       { method: "POST", pathname: "/v1/spaces/AAA/messages", text: "Second chunk" },
     ]);
@@ -295,7 +295,7 @@ describe("Google Chat typing cleanup through the webhook and HTTP transport", ()
     const result = await runWebhookTurn(mode);
     expect(result.webhookStatus).toBe(mode === "failed" ? 503 : 200);
     expect(result.requests).toEqual([
-      { method: "POST", pathname: "/v1/spaces/AAA/messages", text: "_O is typing..._" },
+      { method: "POST", pathname: "/v1/spaces/AAA/messages", text: "_Aurotrone is typing..._" },
       { method: "DELETE", pathname: `/v1/${typingName}` },
     ]);
     expect(result.getMessageText()).toBeUndefined();
@@ -315,7 +315,7 @@ describe("Google Chat typing cleanup through the webhook and HTTP transport", ()
       const typing = {
         method: "POST",
         pathname: "/v1/spaces/AAA/messages",
-        text: "_O is typing..._",
+        text: "_Aurotrone is typing..._",
       };
       expect(result.webhookStatus).toBe(200);
       expect(result.requestsBeforeResume).toEqual([typing]);

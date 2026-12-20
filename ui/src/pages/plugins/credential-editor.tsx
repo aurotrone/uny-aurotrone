@@ -497,7 +497,7 @@ export function PluginCredentialEditor(props: PluginCredentialEditorProps) {
   };
 
   return (
-    <o-plugin-credential-editor>
+    <aurotrone-plugin-credential-editor>
       <div class="plugin-credential">
         {isReference() || environment() ? (
           <div class="plugin-credential__reference">
@@ -616,7 +616,7 @@ export function PluginCredentialEditor(props: PluginCredentialEditorProps) {
         ) : null}
         {!dialogOpen() ? <InspectionFeedback /> : null}
         {dialogOpen() ? (
-          <o-modal-dialog
+          <aurotrone-modal-dialog
             prop:initialFocus={() =>
               referenceSourceSelect?.isConnected ? referenceSourceSelect : null
             }
@@ -726,7 +726,7 @@ export function PluginCredentialEditor(props: PluginCredentialEditorProps) {
                 </Show>
               </div>
               {environment() && (inspection() || loading()) ? null : (
-                <o-modal-actions class="oc-dialog__footer">
+                <aurotrone-modal-actions class="oc-dialog__footer">
                   <button
                     class="btn"
                     disabled={saving() || cancelling()}
@@ -754,12 +754,12 @@ export function PluginCredentialEditor(props: PluginCredentialEditorProps) {
                       {saving() ? t("common.saving") : t("common.save")}
                     </button>
                   ) : null}
-                </o-modal-actions>
+                </aurotrone-modal-actions>
               )}
             </section>
-          </o-modal-dialog>
+          </aurotrone-modal-dialog>
         ) : null}
       </div>
-    </o-plugin-credential-editor>
+    </aurotrone-plugin-credential-editor>
   );
 }

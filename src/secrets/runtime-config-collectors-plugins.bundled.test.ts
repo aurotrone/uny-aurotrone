@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type { PluginOrigin } from "../plugins/types.js";
 import { resolveSecretRefValues } from "./resolve.js";
 import { collectPluginConfigAssignments } from "./runtime-config-collectors-plugins.js";
@@ -12,7 +12,7 @@ function envRef(id: string) {
 
 const isolatedEnv: NodeJS.ProcessEnv = { AUROTRONE_STATE_DIR: process.env.AUROTRONE_TEST_HOME };
 
-function pluginConfig(id: string, config: Record<string, unknown>): OConfig {
+function pluginConfig(id: string, config: Record<string, unknown>): AurotroneConfig {
   return {
     agents: { entries: { main: {} } },
     plugins: { entries: { [id]: { enabled: true, config } } },
@@ -20,7 +20,7 @@ function pluginConfig(id: string, config: Record<string, unknown>): OConfig {
 }
 
 function collect(
-  config: OConfig,
+  config: AurotroneConfig,
   id: string,
   env = isolatedEnv,
   sourceConfig = config,
@@ -36,7 +36,7 @@ function collect(
   return context;
 }
 
-async function resolveAssignments(context: ReturnType<typeof collect>, config: OConfig) {
+async function resolveAssignments(context: ReturnType<typeof collect>, config: AurotroneConfig) {
   const resolved = await resolveSecretRefValues(
     context.assignments.map((assignment) => assignment.ref),
     { config, env: context.env, cache: context.cache },

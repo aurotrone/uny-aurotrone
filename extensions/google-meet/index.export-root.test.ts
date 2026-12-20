@@ -1,13 +1,13 @@
 import { existsSync, mkdirSync, readdirSync, realpathSync } from "node:fs";
 import path from "node:path";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import plugin from "./index.js";
 import { stubMeetArtifactsApi } from "./src/test-support/fixtures.test-helpers.js";
 import { getMeetTool, setupGoogleMeetPlugin } from "./src/test-support/plugin-harness.js";
 
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
   fetchWithSsrFGuard: vi.fn(async (params: { url: string; init?: RequestInit }) => ({
     response: await fetch(params.url, params.init),
     release: vi.fn(async () => {}),
@@ -21,7 +21,7 @@ describe("google_meet export in a workspace-only run", () => {
   let workspace: string;
 
   beforeEach(() => {
-    rawTempDir = tempDirs.make("o-google-meet-export-root-");
+    rawTempDir = tempDirs.make("aurotrone-google-meet-export-root-");
     tempDir = realpathSync(rawTempDir);
     workspace = path.join(tempDir, "workspace");
     mkdirSync(workspace);
@@ -31,7 +31,7 @@ describe("google_meet export in a workspace-only run", () => {
   afterEach(() => vi.unstubAllGlobals());
 
   afterAll(() => {
-    vi.doUnmock("o/plugin-sdk/ssrf-runtime");
+    vi.doUnmock("aurotrone/plugin-sdk/ssrf-runtime");
     vi.resetModules();
   });
 

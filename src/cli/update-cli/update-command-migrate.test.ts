@@ -21,17 +21,17 @@ import { listUpdateRuns } from "../../infra/update-run-reader.js";
 import { defaultRuntime } from "../../runtime.js";
 import * as snapshotBackup from "../../snapshot/database-backup.js";
 import { completeDeletion } from "../../state/agent-deletion-journal.test-support.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/o-agent-db-contract.js";
-import { invalidateOAgentDatabaseIntegrityBeforeMutation } from "../../state/o-agent-db-lease.js";
-import { closeOAgentDatabasesAsync } from "../../state/o-agent-db-lifecycle.js";
-import { unregisterOAgentDatabase } from "../../state/o-agent-db-registry.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/o-state-db-contract.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/aurotrone-agent-db-contract.js";
+import { invalidateAurotroneAgentDatabaseIntegrityBeforeMutation } from "../../state/aurotrone-agent-db-lease.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db-lifecycle.js";
+import { unregisterAurotroneAgentDatabase } from "../../state/aurotrone-agent-db-registry.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-state-db-contract.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import * as readiness from "../daemon-cli/restart-health-probe.js";
 import * as sharedUpdate from "./shared.js";
 import {
@@ -52,31 +52,31 @@ const readText = (file: string) => fs.readFile(file, "utf8");
 it.each(["current", "old-schema", "wrong-owner", "unregistered-old-schema"] as const)(
   "verifies startup stores before accepting native migration (%s)",
   async (condition) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       await state.writeConfig({ agents: { entries: { main: {} } } });
-      const agentPath = path.join(state.agentDir(), "o-agent.sqlite");
+      const agentPath = path.join(state.agentDir(), "aurotrone-agent.sqlite");
       const heldDir = state.agentDir("retired");
-      const heldPath = path.join(heldDir, "o-agent.sqlite");
+      const heldPath = path.join(heldDir, "aurotrone-agent.sqlite");
       for (const [agentId, pathname] of [
         ["main", agentPath],
         ["retired", heldPath],
       ] as const) {
-        openOAgentDatabase({ agentId, path: pathname, env: state.env });
+        openAurotroneAgentDatabase({ agentId, path: pathname, env: state.env });
       }
       let inspectedPath = agentPath;
       if (condition === "unregistered-old-schema") {
-        inspectedPath = path.join(state.agentDir("discovered"), "o-agent.sqlite");
+        inspectedPath = path.join(state.agentDir("discovered"), "aurotrone-agent.sqlite");
         const target = { agentId: "discovered", path: inspectedPath, env: state.env };
-        openOAgentDatabase(target);
-        unregisterOAgentDatabase(target);
+        openAurotroneAgentDatabase(target);
+        unregisterAurotroneAgentDatabase(target);
       }
-      await closeOAgentDatabasesAsync(state.stateDir);
+      await closeAurotroneAgentDatabasesAsync(state.stateDir);
       {
         using held = new DatabaseSync(heldPath);
         held.exec(`PRAGMA user_version=${AUROTRONE_AGENT_SCHEMA_VERSION - 1}`);
       }
       completeDeletion(state, "retired", state.path("retired-workspace"));
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       const heldBytes = await fs.readFile(heldPath);
       const heldTime = (await fs.stat(heldPath)).mtimeMs;
       vi.spyOn(doctor, "runDoctorHealthFlow").mockImplementation(async () => {
@@ -108,7 +108,7 @@ it.each(["current", "old-schema", "wrong-owner", "unregistered-old-schema"] as c
 );
 
 it("retires verified migration originals only after a later native update is accepted", async () => {
-  await withOTestState(nativeDoctorState, async (state) => {
+  await withAurotroneTestState(nativeDoctorState, async (state) => {
     vi.spyOn(doctorUi, "maybeRepairUiProtocolFreshness").mockResolvedValue();
     vi.spyOn(defaultRuntime, "writeJson").mockImplementation(() => {});
     vi.spyOn(readiness, "waitForGatewayHttpReadiness").mockResolvedValue({
@@ -118,8 +118,8 @@ it("retires verified migration originals only after a later native update is acc
     });
     const first = state.path("first-update", "native");
     await updateMigrateCommand(first);
-    await closeOStateDatabaseAsync();
-    const source = state.statePath("state", "o.sqlite");
+    await closeAurotroneStateDatabaseAsync();
+    const source = state.statePath("state", "aurotrone.sqlite");
     const backup = await withDoctorSqliteMaintenanceLock({
       env: state.env,
       operation: "migration backup retention proof",
@@ -158,12 +158,12 @@ it.each(["sqlite", "postgres"] as const)(
   async (stateEngine) => {
     const dsnKey = "AUROTRONE_TEST_FINISH_UNAVAILABLE_DSN";
     const env = { [dsnKey]: undefined };
-    await withOTestState({ scenario: "minimal", env }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal", env }, async (state) => {
       vi.spyOn(doctor, "runDoctorHealthFlow").mockResolvedValue();
       const output = vi.spyOn(defaultRuntime, "writeJson").mockImplementation(() => {});
       const backupRoot = state.path("supervised-update", "native");
-      const sqlitePath = openOStateDatabase({ env: state.env }).path;
-      await closeOStateDatabaseAsync();
+      const sqlitePath = openAurotroneStateDatabase({ env: state.env }).path;
+      await closeAurotroneStateDatabaseAsync();
       await updateMigrateCommand(backupRoot);
       const receiptPath = `${backupRoot}.receipt.json`;
       const migrated = JSON.parse(await readText(receiptPath));
@@ -177,7 +177,7 @@ it.each(["sqlite", "postgres"] as const)(
 
       for (let attempt = 0; attempt < 2; attempt++) {
         await updateFinishCommand(backupRoot);
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
         expect(JSON.parse(await readText(receiptPath))).toMatchObject({
           status: "finished",
           runId: migrated.runId,
@@ -219,7 +219,7 @@ it.each(["sqlite", "postgres"] as const)(
 );
 
 it("preserves a recoverable cold-navigation deadline in native update receipts", async () => {
-  await withOTestState(nativeDoctorState, async (state) => {
+  await withAurotroneTestState(nativeDoctorState, async (state) => {
     vi.spyOn(doctorUi, "maybeRepairUiProtocolFreshness").mockResolvedValue();
     const warning =
       "Cold transcript navigation: migrated 2, pending 3; resumes on the next doctor run. Pending archives keep the existing cold-restore path.";
@@ -269,7 +269,7 @@ it("preserves a recoverable cold-navigation deadline in native update receipts",
 });
 
 it("migrates the Auros preference through candidate Doctor with a rollback original", async () => {
-  await withOTestState(nativeDoctorState, async (state) => {
+  await withAurotroneTestState(nativeDoctorState, async (state) => {
     vi.spyOn(doctorUi, "maybeRepairUiProtocolFreshness").mockResolvedValue();
     await state.writeConfig({
       plugins: { enabled: false },
@@ -329,7 +329,7 @@ it("migrates the Auros preference through candidate Doctor with a rollback origi
 });
 
 it("migrates retired heartbeat config with its backed-up state only once", async () => {
-  await withOTestState(nativeDoctorState, async (state) => {
+  await withAurotroneTestState(nativeDoctorState, async (state) => {
     vi.spyOn(doctorUi, "maybeRepairUiProtocolFreshness").mockResolvedValue();
     await state.writeConfig({
       agents: {
@@ -347,8 +347,8 @@ it("migrates retired heartbeat config with its backed-up state only once", async
       gateway: { mode: "local", controlUi: { enabled: false }, auth: { mode: "none" } },
     });
     const original = await readText(state.configPath);
-    const databasePath = openOStateDatabase().path;
-    await closeOStateDatabaseAsync();
+    const databasePath = openAurotroneStateDatabase().path;
+    await closeAurotroneStateDatabaseAsync();
     {
       using db = new DatabaseSync(databasePath);
       db.exec(`
@@ -409,7 +409,7 @@ it.each([
   { heartbeat: { every: "not-an-interval" } },
   { heartbeat: { every: "30m" }, unknownSetting: true },
 ])("refuses invalid heartbeat migration input before backup: %j", async (defaults) => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     await state.writeConfig({ agents: { defaults } });
     const original = await readText(state.configPath);
     const backupRoot = state.path("invalid-recovery", "native");
@@ -425,15 +425,15 @@ it.each(["restored", "failed", "finished", "retried", "absent", "symlink", "unch
   "settles native migration recovery as %s",
   async (outcome) => {
     const fail = outcome === "failed";
-    await withOTestState({ scenario: "minimal" }, async (state) => {
-      const shared = openOStateDatabase({ env: state.env });
-      const agentPath = path.join(state.agentDir(), "o-agent.sqlite");
-      const agent = openOAgentDatabase({ agentId: "main", path: agentPath, env: state.env });
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+      const shared = openAurotroneStateDatabase({ env: state.env });
+      const agentPath = path.join(state.agentDir(), "aurotrone-agent.sqlite");
+      const agent = openAurotroneAgentDatabase({ agentId: "main", path: agentPath, env: state.env });
       agent.db.exec(
         "CREATE TABLE update_witness(value TEXT); INSERT INTO update_witness VALUES ('before');",
       );
-      await closeOAgentDatabasesAsync(state.stateDir);
-      await closeOStateDatabaseAsync();
+      await closeAurotroneAgentDatabasesAsync(state.stateDir);
+      await closeAurotroneStateDatabaseAsync();
       const included = path.join(state.stateDir, "settings.json");
       const original = '{ "$include": "settings.json" }\n';
       const originalIncluded = '{ "gateway": { "mode": "local" } }\n';
@@ -655,11 +655,11 @@ it.each(["restored", "failed", "finished", "retried", "absent", "symlink", "unch
 );
 
 it("refuses a future database before capture or Doctor mutation", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
-    const agentPath = path.join(state.agentDir(), "o-agent.sqlite");
-    const agent = openOAgentDatabase({ agentId: "main", path: agentPath, env: state.env });
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    const agentPath = path.join(state.agentDir(), "aurotrone-agent.sqlite");
+    const agent = openAurotroneAgentDatabase({ agentId: "main", path: agentPath, env: state.env });
     agent.db.exec("PRAGMA user_version=999;");
-    await closeOAgentDatabasesAsync(state.stateDir);
+    await closeAurotroneAgentDatabasesAsync(state.stateDir);
     const doctorRun = vi.spyOn(doctor, "runDoctorHealthFlow");
     const backupRoot = state.path("future-recovery");
     await expect(updateMigrateCommand(backupRoot)).rejects.toThrow("schema 999");
@@ -671,14 +671,14 @@ it("refuses a future database before capture or Doctor mutation", async () => {
 it.each(["main", "beta"])(
   "refuses a corrupt %s agent with its recover hint before capture or Doctor mutation",
   async (agentId) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const agentPath =
         agentId === "main"
-          ? path.join(state.agentDir(), "o-agent.sqlite")
-          : openOAgentDatabase({ agentId, env: state.env }).path;
-      openOAgentDatabase({ agentId, path: agentPath, env: state.env });
-      await closeOAgentDatabasesAsync(state.stateDir);
-      invalidateOAgentDatabaseIntegrityBeforeMutation(agentPath);
+          ? path.join(state.agentDir(), "aurotrone-agent.sqlite")
+          : openAurotroneAgentDatabase({ agentId, env: state.env }).path;
+      openAurotroneAgentDatabase({ agentId, path: agentPath, env: state.env });
+      await closeAurotroneAgentDatabasesAsync(state.stateDir);
+      invalidateAurotroneAgentDatabaseIntegrityBeforeMutation(agentPath);
       await fs.writeFile(agentPath, Buffer.alloc(4096, "X"));
       const doctorRun = vi.spyOn(doctor, "runDoctorHealthFlow");
       const backupRoot = state.path("corrupt-recovery");
@@ -694,7 +694,7 @@ it.each(["main", "beta"])(
 it.each([false, true])(
   "retires server captures before removing supervised backups (cleanup fails: %s)",
   async (failCleanup) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const config = { database: { postgres: { recoveryCaptures: "server" as const } } };
       await state.writeConfig(config);
       const backupRoot = state.path("server-captures", "native");
@@ -771,7 +771,7 @@ it.each([false, true])(
 it.each(["server", "portable"] as const)(
   "honors the configured recovery captures in the migration database backup (%s)",
   async (recoveryCaptures) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       await state.writeConfig({ database: { postgres: { recoveryCaptures } } });
       vi.spyOn(doctor, "runDoctorHealthFlow").mockImplementation(async () => {});
       vi.spyOn(defaultRuntime, "writeJson").mockImplementation(() => {});

@@ -1,7 +1,7 @@
 import CoreLocation
 import Testing
 @testable import Aurotrone
-@testable import OKit
+@testable import AurotroneKit
 
 extension LocationServicing {
     func authorizationSnapshot() -> LocationAuthorizationSnapshot {
@@ -86,7 +86,7 @@ extension LocationServicing {
                 UserDefaults.standard.removeObject(forKey: defaultsKey)
             }
         }
-        UserDefaults.standard.set(OLocationMode.off.rawValue, forKey: defaultsKey)
+        UserDefaults.standard.set(AurotroneLocationMode.off.rawValue, forKey: defaultsKey)
         let locationService = MockLocationService(authorizationStatus: .authorizedAlways)
         let appModel = NodeAppModel(locationService: locationService)
         var isCurrent = true
@@ -101,15 +101,15 @@ extension LocationServicing {
             isCurrent: { isCurrent })
 
         #expect(!granted)
-        #expect(UserDefaults.standard.string(forKey: defaultsKey) == OLocationMode.off.rawValue)
+        #expect(UserDefaults.standard.string(forKey: defaultsKey) == AurotroneLocationMode.off.rawValue)
         #expect(locationService.backgroundUpdatesEnabled == nil)
         #expect(locationService.startMonitoringCallCount == 0)
         #expect(locationService.stopMonitoringCallCount == 0)
     }
 
-    @MainActor @Test(arguments: [OLocationMode.whileUsing, .always], [true, false])
+    @MainActor @Test(arguments: [AurotroneLocationMode.whileUsing, .always], [true, false])
     func `location selection waits for settled authorization and reloads only grants`(
-        _ mode: OLocationMode,
+        _ mode: AurotroneLocationMode,
         authorizationGranted: Bool) async throws
     {
         let defaultsKey = "location.enabledMode"
@@ -121,9 +121,9 @@ extension LocationServicing {
                 UserDefaults.standard.removeObject(forKey: defaultsKey)
             }
         }
-        UserDefaults.standard.set(OLocationMode.off.rawValue, forKey: defaultsKey)
+        UserDefaults.standard.set(AurotroneLocationMode.off.rawValue, forKey: defaultsKey)
         let locationService = MockLocationService(authorizationStatus: .notDetermined)
-        let requests = AsyncStream<OLocationMode>.makeStream()
+        let requests = AsyncStream<AurotroneLocationMode>.makeStream()
         let responses = AsyncStream<CLAuthorizationStatus>.makeStream()
         defer {
             requests.continuation.finish()
@@ -140,7 +140,7 @@ extension LocationServicing {
         }
         var requestedModes = requests.stream.makeAsyncIterator()
         #expect(await requestedModes.next() == mode)
-        #expect(UserDefaults.standard.string(forKey: defaultsKey) == OLocationMode.off.rawValue)
+        #expect(UserDefaults.standard.string(forKey: defaultsKey) == AurotroneLocationMode.off.rawValue)
         #expect(locationService.startMonitoringCallCount == 0)
 
         let authorization: CLAuthorizationStatus = authorizationGranted
@@ -175,7 +175,7 @@ extension LocationServicing {
                 UserDefaults.standard.removeObject(forKey: defaultsKey)
             }
         }
-        UserDefaults.standard.set(OLocationMode.always.rawValue, forKey: defaultsKey)
+        UserDefaults.standard.set(AurotroneLocationMode.always.rawValue, forKey: defaultsKey)
         let locationService = MockLocationService(authorizationStatus: .authorizedAlways)
         let appModel = NodeAppModel(locationService: locationService)
 
@@ -427,7 +427,7 @@ final class MockLocationService: LocationServicing, @unchecked Sendable {
     var backgroundUpdatesEnabled: Bool?
     var startMonitoringCallCount = 0
     var stopMonitoringCallCount = 0
-    var ensureAuthorizationHandler: (@MainActor (OLocationMode) async -> CLAuthorizationStatus)?
+    var ensureAuthorizationHandler: (@MainActor (AurotroneLocationMode) async -> CLAuthorizationStatus)?
 
     init(
         authorizationStatus: CLAuthorizationStatus,
@@ -446,7 +446,7 @@ final class MockLocationService: LocationServicing, @unchecked Sendable {
     }
 
     func ensureAuthorization(
-        mode: OLocationMode,
+        mode: AurotroneLocationMode,
         isCurrent _: @MainActor () -> Bool) async -> CLAuthorizationStatus
     {
         if let ensureAuthorizationHandler {
@@ -456,8 +456,8 @@ final class MockLocationService: LocationServicing, @unchecked Sendable {
     }
 
     func currentLocation(
-        params: OLocationGetParams,
-        desiredAccuracy: OLocationAccuracy,
+        params: AurotroneLocationGetParams,
+        desiredAccuracy: AurotroneLocationAccuracy,
         maxAgeMs: Int?,
         timeoutMs: Int?) async throws -> CLLocation
     {

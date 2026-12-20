@@ -109,7 +109,7 @@ Custodian requires administrator access and a working inference route. Enter `mo
 
 ### Where credentials are stored
 
-Personal credentials are stored in identity-scoped records in the shared state database (`state/o.sqlite` under the Gateway state directory). They are not added to shared or agent-local auth stores, or to automatic account rotation. Reconnecting replaces only a credential owned by that person and never an administrator-linked shared account. After a downgrade, older builds cannot use personal accounts until a supporting version is restored.
+Personal credentials are stored in identity-scoped records in the shared state database (`state/aurotrone.sqlite` under the Gateway state directory). They are not added to shared or agent-local auth stores, or to automatic account rotation. Reconnecting replaces only a credential owned by that person and never an administrator-linked shared account. After a downgrade, older builds cannot use personal accounts until a supporting version is restored.
 
 Administrators can create shared profiles (`aurotrone models auth login --provider openai --profile-id openai:alice`, see [OAuth](/concepts/oauth)) and link them:
 
@@ -219,10 +219,10 @@ and the highest access level applies.
 
 ### Invite someone new from a mention
 
-When Aurotrone ID is on and you administer the assistant, the `@` picker ends with
+When Aurotrone ID is on and you administer the auro, the `@` picker ends with
 **Invite someone new…**:
 
-1. Enter the person's email and a role that can join sessions, then choose **Create invite link**. Only an owner browser (one holding this assistant's owner key) can create it.
+1. Enter the person's email and a role that can join sessions, then choose **Create invite link**. Only an owner browser (one holding this auro's owner key) can create it.
 2. Copy the link and send it privately.
 3. Choose **Mention them** to put `@<email>` in the composer with **Can send** access, or the most access the role allows.
 

@@ -1,4 +1,4 @@
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 
 export function toQaError(value: unknown): Error {
   return value instanceof Error ? value : new Error(formatErrorMessage(value));

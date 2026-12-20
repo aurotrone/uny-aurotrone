@@ -6,9 +6,9 @@ import { memorySessionActorOwners } from "../../config/sessions/session-actor-me
 import { failSessionActorMemoryPublication } from "../../config/sessions/session-actor-memory-publication.test-support.js";
 import { acquireSessionActorStorage } from "../../config/sessions/session-actor-storage-acquisition.js";
 import type { InternalSessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { prepareAcpSessionControlRead } from "./session-meta-control.js";
 import { createAcpMeta } from "./session-meta-lifecycle.test-support.js";
 import { readAcpSessionEntryAsync } from "./session-meta-read.js";
@@ -16,7 +16,7 @@ import { upsertAcpSessionMeta } from "./session-meta-write.js";
 import { readAcpSessionEntry } from "./session-meta.js";
 
 function memoryScope(env: NodeJS.ProcessEnv, sessionKey: string) {
-  const cfg: OConfig = { agents: { ownership: "explicit", entries: { main: {} } } };
+  const cfg: AurotroneConfig = { agents: { ownership: "explicit", entries: { main: {} } } };
   return { cfg, env, agentId: "main", sessionKey };
 }
 const entry = {
@@ -27,7 +27,7 @@ const entry = {
 } satisfies InternalSessionEntry;
 
 it("settles shared ACP metadata before reporting the committed entry publication failure", () =>
-  withOTestState({ label: "acp-memory-publication" }, async (state) => {
+  withAurotroneTestState({ label: "acp-memory-publication" }, async (state) => {
     const scope = memoryScope(state.env, "agent:main:dashboard:incognito-acp-publication");
     await replaceSessionEntry(scope, { ...entry });
     const meta = createAcpMeta({ agent: "fixture", runtimeSessionName: "saved-runtime" });
@@ -43,10 +43,10 @@ it("settles shared ACP metadata before reporting the committed entry publication
   }));
 
 it("acquires unbound actor entries and joins shared ACP receipts at the control effect without host SQL", () =>
-  withOTestState({ label: "acp-memory-control" }, async (state) => {
+  withAurotroneTestState({ label: "acp-memory-control" }, async (state) => {
     const scope = memoryScope(state.env, "agent:main:dashboard:incognito-acp");
     const { cfg, sessionKey } = scope;
-    const actorPath = resolveIncognitoOAgentSqlitePath(scope);
+    const actorPath = resolveIncognitoAurotroneAgentSqlitePath(scope);
     const ownerScope = { agentId: "main", path: actorPath };
     expect(() => readAcpSessionEntry(scope)).toThrow(/readAcpSessionEntryAsync/);
     expect(await readAcpSessionEntryAsync(scope)).toBeNull();

@@ -1,11 +1,11 @@
-o-chat-camera-capture {
+aurotrone-chat-camera-capture {
   display: contents;
 
-  o-modal-dialog {
-    --o-modal-width: 640px;
+  aurotrone-modal-dialog {
+    --aurotrone-modal-width: 640px;
   }
   .camera {
-    max-height: var(--o-modal-height-limit);
+    max-height: var(--aurotrone-modal-height-limit);
     overflow: auto;
     color: var(--text);
   }

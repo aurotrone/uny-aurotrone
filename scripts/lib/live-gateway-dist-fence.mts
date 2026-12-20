@@ -124,7 +124,7 @@ export async function gatewayServiceCommandOverlapsPhysicalCheckout(
   const statCache = new Map<string, Promise<Awaited<ReturnType<typeof fs.stat>> | null>>();
   if (
     !servingOutputs.some((output) => runtime.isPathInside(output, servingEntryReal)) &&
-    servingEntryReal !== path.join(servingRoot, "o.mjs")
+    servingEntryReal !== path.join(servingRoot, "aurotrone.mjs")
   ) {
     return false;
   }

@@ -2,7 +2,7 @@ import { tempWorkspace } from "@aurotrone/fs-safe/temp";
 import { sanitizeTerminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { listAgentIds, resolveAgentWorkspaceDir } from "../agents/agent-scope-config.js";
 import { readConfigFileSnapshot } from "../config/config.js";
-import { resolvePreferredOTmpDir } from "../infra/tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
 import { defaultRuntime as runtime, writeRuntimeJson } from "../runtime.js";
 import { createTemplateDraft } from "../templates/draft.js";
 import { buildTemplateAddPlan } from "../templates/lifecycle.js";
@@ -32,8 +32,8 @@ import type {
   TemplatesValidateOptions,
 } from "./templates-cli.js";
 
-const TEMPLATE_DEV_RESULT_SCHEMA_VERSION = "o.templateDev.v1" as const;
-const TEMPLATE_DRAFT_RESULT_SCHEMA_VERSION = "o.templateDraft.v1" as const;
+const TEMPLATE_DEV_RESULT_SCHEMA_VERSION = "aurotrone.templateDev.v1" as const;
+const TEMPLATE_DRAFT_RESULT_SCHEMA_VERSION = "aurotrone.templateDraft.v1" as const;
 
 function reportProjectError(
   error: unknown,
@@ -184,8 +184,8 @@ export async function runTemplatesDevCommand(
   let plan: TemplateAddPlan;
   try {
     await using workspace = await tempWorkspace({
-      rootDir: resolvePreferredOTmpDir(),
-      prefix: "o-template-dev-",
+      rootDir: resolvePreferredAurotroneTmpDir(),
+      prefix: "aurotrone-template-dev-",
     });
     build = await buildTemplateProject(projectPath, workspace.path("template.tgz"));
     await using extracted = await extractBuiltTemplateArtifact(build.artifact);

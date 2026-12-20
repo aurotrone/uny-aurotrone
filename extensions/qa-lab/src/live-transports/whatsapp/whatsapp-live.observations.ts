@@ -1,6 +1,6 @@
 import type { WhatsAppQaDriverObservedMessage } from "@aurotrone/whatsapp/api.js";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { sleep } from "o/plugin-sdk/runtime-env";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { sleep } from "aurotrone/plugin-sdk/runtime-env";
 import type {
   WhatsAppQaDriverQuotedMessageKey,
   WhatsAppQaMessageScenarioContext,

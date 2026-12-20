@@ -164,7 +164,7 @@ it("keeps unknown inventory neutral without hiding offline recovery", async () =
       createComponent(renderSolid, { data, presented: true, loaderPending: false }),
       sidebar,
     ]);
-    const page = mounted.container.querySelector<HTMLElement>("o-systems-page")!;
+    const page = mounted.container.querySelector<HTMLElement>("aurotrone-systems-page")!;
     const skeleton = () => page.querySelector('.systems-fleet[aria-busy="true"]');
     await waitForSolid(() => expect(skeleton()).not.toBeNull());
     expect(page.querySelector(".systems-card:not(.skeleton)")).toBeNull();

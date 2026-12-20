@@ -9,7 +9,7 @@ const roots = useAutoCleanupTempDirTracker(afterEach);
 it("loads only well-formed plugin-relative argv contracts", () => {
   const root = roots.make("manifest-config-argv-");
   fs.writeFileSync(
-    path.join(root, "o.plugin.json"),
+    path.join(root, "aurotrone.plugin.json"),
     JSON.stringify({
       id: "fixture",
       configSchema: { type: "object" },

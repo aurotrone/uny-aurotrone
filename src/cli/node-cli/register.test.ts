@@ -25,7 +25,7 @@ vi.mock("../../node-host/config.js", () => ({ loadNodeHostConfig: mocks.loadNode
 // mock-isolation: Assert dispatch without starting a real node host.
 vi.mock("../../node-host/runner.js", () => ({ runNodeHost: mocks.runNodeHost }));
 // mock-isolation: Exercise CLI dispatch without redeeming a real invitation.
-vi.mock("../../node-host/o-id-join.js", () => ({ runNodeJoin: mocks.runNodeJoin }));
+vi.mock("../../node-host/aurotrone-id-join.js", () => ({ runNodeJoin: mocks.runNodeJoin }));
 // mock-isolation: Assert worker options without starting a real worker.
 vi.mock("../../node-host/worker.js", () => ({ runNodeHostWorker: mocks.runNodeHostWorker }));
 // mock-isolation: Capture command output and exits without affecting the test process.
@@ -71,7 +71,7 @@ it.each([
   ["--all-commands join", undefined, true],
   ["join --all-commands", undefined, true],
 ] as const)("forwards node enrollment options: %s", async (args, commands, allCommands) => {
-  const link = "o-node://join#synthetic-invitation";
+  const link = "aurotrone-node://join#synthetic-invitation";
   await run(
     args,
     link,
@@ -95,7 +95,7 @@ it.each([
 
 it("reports enrollment failures through the CLI runtime", async () => {
   mocks.runNodeJoin.mockRejectedValueOnce(new Error("Node invitation expired."));
-  await run("join", "o-node://join#synthetic-invitation");
+  await run("join", "aurotrone-node://join#synthetic-invitation");
   expect(runtime.error).toHaveBeenCalledWith("Node invitation expired.");
   expect(runtime.exit).toHaveBeenCalledWith(1);
 });
@@ -125,9 +125,9 @@ it.each([
   "--all-commands run --commands fixture.read",
   "--commands fixture.read run --all-commands",
   "--commands fixture.read --all-commands run",
-  "join o-node://join --all-commands --commands fixture.read",
-  "--all-commands join o-node://join --commands fixture.read",
-  "--commands fixture.read join o-node://join --all-commands",
+  "join aurotrone-node://join --all-commands --commands fixture.read",
+  "--all-commands join aurotrone-node://join --commands fixture.read",
+  "--commands fixture.read join aurotrone-node://join --all-commands",
 ])("rejects conflicting command selections: %s", async (args) => {
   await expect(run(args)).rejects.toThrow(/--all-commands.*--commands/);
   expect(mocks.runNodeJoin).not.toHaveBeenCalled();

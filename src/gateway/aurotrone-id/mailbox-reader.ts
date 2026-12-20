@@ -3,9 +3,9 @@ import {
   parseStatement,
   type AuthorityEvent,
   type MailboxMessage,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import type { AuthorityAccepted, AuthorityRefusal } from "./authority-result.js";
-import type { OIdAuthority, RedemptionSender } from "./authority.js";
+import type { AurotroneIdAuthority, RedemptionSender } from "./authority.js";
 import type { DiscoveryClient } from "./discovery-client.js";
 
 const BACKOFF_INITIAL_MS = 5_000;
@@ -24,7 +24,7 @@ export type MailboxSink = {
 
 type ReaderLogger = { info: (message: string) => void; warn: (message: string) => void };
 
-export function createMailboxSink(owner: OIdAuthority, auroId: string): MailboxSink {
+export function createMailboxSink(owner: AurotroneIdAuthority, auroId: string): MailboxSink {
   return {
     submit: (statement) => owner.submit(statement, "mailbox"),
     redeem: (redemption, sender) => owner.redeem(redemption, sender),
@@ -141,13 +141,13 @@ export function startMailboxReader(params: {
                     ? `: ${result.detail}`
                     : "";
                 params.log.warn(
-                  `o-id: mailbox ${message.payload.kind} refused (${result.code})${detail}`,
+                  `aurotrone-id: mailbox ${message.payload.kind} refused (${result.code})${detail}`,
                 );
                 await params
                   .onRefused?.(message, result)
                   .catch((error: unknown) =>
                     params.log.warn(
-                      `o-id: mailbox refusal handling failed: ${String(error)}`,
+                      `aurotrone-id: mailbox refusal handling failed: ${String(error)}`,
                     ),
                   );
               }
@@ -170,7 +170,7 @@ export function startMailboxReader(params: {
         }
         connected = false;
         params.log.warn(
-          `o-id: mailbox read failed: ${error instanceof Error ? error.message : String(error)}`,
+          `aurotrone-id: mailbox read failed: ${error instanceof Error ? error.message : String(error)}`,
         );
         await new Promise<void>((resolve) => {
           setTimeout(resolve, backoff).unref();

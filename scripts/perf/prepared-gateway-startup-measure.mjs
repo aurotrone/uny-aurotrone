@@ -20,7 +20,7 @@ const { values } = parseArgs({
 assert(values["state-dir"] && values.output, "--state-dir and --output are required");
 const state = fs.realpathSync(values["state-dir"]);
 const fixture = JSON.parse(fs.readFileSync(path.join(state, "team-shape-summary.json"), "utf8"));
-assert.equal(fixture.format, "o-team-shape-v1");
+assert.equal(fixture.format, "aurotrone-team-shape-v1");
 const port = Number(values.port);
 const timeoutMs = Number(values["timeout-ms"]);
 assert(Number.isSafeInteger(port) && port >= 40000 && port <= 65535);

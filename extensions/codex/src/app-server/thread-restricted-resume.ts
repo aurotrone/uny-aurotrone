@@ -1,4 +1,4 @@
-import { isHostScopedAgentToolActive } from "o/plugin-sdk/agent-harness-runtime";
+import { isHostScopedAgentToolActive } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import type { CodexRunAttemptParams } from "./attempt-params.js";
 import { isSystemAgentOnlyCodexDynamicToolAllowlist } from "./dynamic-tool-profile.js";
 import type { JsonObject } from "./protocol.js";

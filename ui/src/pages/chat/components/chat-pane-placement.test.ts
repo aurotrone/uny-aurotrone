@@ -57,7 +57,7 @@ it.each(["profile", "device"] as const)(
     expect(text(container, "chip")).toBe("Device · syncing files");
     await openPlacement(container);
     expect(text(container, "note")).toContain("Saving workspace changes");
-    expect(container.querySelector("o-elapsed-time")).toBeNull();
+    expect(container.querySelector("aurotrone-elapsed-time")).toBeNull();
     if (target === "device") {
       expect(container.textContent).toContain("Inference");
       expect(container.textContent).toContain("Direct from device");

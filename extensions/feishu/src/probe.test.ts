@@ -104,7 +104,7 @@ describe("probeFeishu", () => {
       registerFeishuAiAgent,
       { code: 0 },
       { ok: true },
-      { method: "POST", url: "/open-apis/bot/v1/o_bot/ping", data: { needBotInfo: true } },
+      { method: "POST", url: "/open-apis/bot/v1/aurotrone_bot/ping", data: { needBotInfo: true } },
     ],
   ] as const)("requests %s", async (_name, run, response, expected, request) => {
     const requestFn = setupClient(response);

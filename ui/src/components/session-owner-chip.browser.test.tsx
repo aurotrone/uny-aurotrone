@@ -107,7 +107,7 @@ async function applyTheme(theme: ThemeName, mode: "light" | "dark") {
   document.documentElement.dataset.themeMode = mode;
   const typefaces = resolveTypefaces(theme);
   syncTypefaceStylesheets(typefaces);
-  const stylesheet = document.querySelector<HTMLLinkElement>(`#o-typeface-${typefaces.ui}`)!;
+  const stylesheet = document.querySelector<HTMLLinkElement>(`#aurotrone-typeface-${typefaces.ui}`)!;
   if (!stylesheet.sheet) {
     await new Promise<void>((resolve, reject) => {
       stylesheet.addEventListener("load", () => resolve(), { once: true });
@@ -226,7 +226,7 @@ describe.skipIf(!hasBrowserLayout)("session owner stack layout", () => {
             }).leadingIndicator,
           { container: row.querySelector<HTMLElement>(".sidebar-session-indicator")! },
         );
-        const chip = row.querySelector<HTMLElement>("o-session-owner-chip")!;
+        const chip = row.querySelector<HTMLElement>("aurotrone-session-owner-chip")!;
         const stack = chip.querySelector<HTMLElement>(".session-owner-stack")!;
         const primary = chip.querySelector<HTMLElement>(".session-owner-stack__front")!;
         const peer = chip.querySelector<HTMLElement>(
@@ -378,7 +378,7 @@ describe.skipIf(!hasBrowserLayout)("session owner stack layout", () => {
           size={size}
         />
       ));
-      const chip = view.container.querySelector<HTMLElement>("o-session-owner-chip")!;
+      const chip = view.container.querySelector<HTMLElement>("aurotrone-session-owner-chip")!;
       await readyAvatars(chip);
       const owner = chip.querySelector<HTMLElement>(".session-owner-chip")!;
       if (size === "row") {

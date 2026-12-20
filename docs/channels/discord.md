@@ -61,7 +61,7 @@ Every section heading from the previous single-page version keeps its anchor her
 - <a id="enable-developer-mode-and-collect-your-ids" />[Enable Developer Mode and collect your IDs](/channels/discord/setup#enable-developer-mode-and-collect-your-ids)
 - <a id="allow-dms-from-server-members" />[Allow DMs from server members](/channels/discord/setup#allow-dms-from-server-members)
 - <a id="set-your-bot-token-securely-do-not-send-it-in-chat" />[Set your bot token securely (do not send it in chat)](/channels/discord/setup#set-your-bot-token-securely-do-not-send-it-in-chat)
-- <a id="configure-o-and-pair" />[Configure Aurotrone and pair](/channels/discord/setup#configure-o-and-pair)
+- <a id="configure-aurotrone-and-pair" />[Configure Aurotrone and pair](/channels/discord/setup#configure-aurotrone-and-pair)
 - <a id="ask-your-agent" />[Ask your agent](/channels/discord/setup#ask-your-agent)
 - <a id="cli-%2F-config" />[CLI / config](/channels/discord/setup#cli-%2F-config)
 - <a id="approve-first-dm-pairing" />[Approve first DM pairing](/channels/discord/setup#approve-first-dm-pairing)

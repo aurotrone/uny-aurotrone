@@ -57,7 +57,7 @@ export function memoryHostEventExportOwnerContent(
 ): string {
   return `${JSON.stringify({
     schemaVersion: 4,
-    kind: "o-memory-host-events-export",
+    kind: "aurotrone-memory-host-events-export",
     stateHash: owner.stateHash,
     workspaceHash: owner.workspaceHash,
     ...(content.identity

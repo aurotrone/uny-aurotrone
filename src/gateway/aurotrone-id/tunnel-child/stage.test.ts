@@ -9,7 +9,7 @@ let stateDir: string;
 afterEach(() => fs.rmSync(stateDir, { recursive: true, force: true }));
 
 async function setup() {
-  stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-id-stage-"));
+  stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-id-stage-"));
   const { key: current } = await loadOrCreateEndpointKey(tunnelKeyPath(stateDir));
   return { staged: stagedKeyPath(tunnelKeyPath(stateDir)), current };
 }

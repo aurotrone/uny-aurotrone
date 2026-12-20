@@ -1,4 +1,4 @@
-import type { PluginServiceSchedulerV1 } from "o/plugin-sdk/plugin-entry";
+import type { PluginServiceSchedulerV1 } from "aurotrone/plugin-sdk/plugin-entry";
 import type { CallManager } from "../manager.js";
 import { TerminalStates, type CallRecord } from "../types.js";
 

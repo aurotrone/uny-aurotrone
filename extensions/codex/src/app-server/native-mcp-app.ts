@@ -4,19 +4,19 @@ import {
   loadAgentHarnessMcpConfig,
   type McpToolCatalog,
   type SessionMcpRuntime,
-} from "o/plugin-sdk/agent-harness-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   createHarnessMcpFormResourceContext,
   captureMcpClientElicitation,
   normalizeMcpCodexToolAnnotations,
   requiresMcpCodexToolApproval,
   resolveProjectedMcpCodexToolApprovalMode,
-} from "o/plugin-sdk/codex-mcp-projection";
+} from "aurotrone/plugin-sdk/codex-mcp-projection";
 import {
   asOptionalRecord,
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { CodexRunAttemptParams } from "./attempt-params.js";
 import { protectCodexAppServerLiveThread } from "./client-runtime.js";
 import type { CodexAppServerClient } from "./client.js";

@@ -4,7 +4,7 @@ import { createComponent, render } from "@solidjs/web";
 import type {
   ControlUiAgentPickerProps,
   ControlUiComponents,
-} from "o/plugin-sdk/control-ui";
+} from "aurotrone/plugin-sdk/control-ui";
 import { createEffect, createMemo, createSignal, flush } from "solid-js";
 import { afterEach, vi } from "vitest";
 import type { GatewaySessionRow } from "../../api/types.ts";

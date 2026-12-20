@@ -1,6 +1,6 @@
 import Foundation
 import Observation
-import OKit
+import AurotroneKit
 import SwiftUI
 import WebKit
 
@@ -604,7 +604,7 @@ final class AuthenticatedControlUIWebViewCoordinator: NSObject, WKNavigationDele
             """
             window.__AUROTRONE_NATIVE_EMBED__ = { platform: 'ios', formFactor: '\(formFactor)' };
             window.addEventListener('aurotrone:native-gateway-auth-ready', () => {
-              window.webkit.messageHandlers.ONativeGatewayAuth.postMessage('ready').catch(() => {});
+              window.webkit.messageHandlers.AurotroneNativeGatewayAuth.postMessage('ready').catch(() => {});
             }, { once: true });
             """, url: url)
     }
@@ -1011,7 +1011,7 @@ struct AuthenticatedControlUIWebView: UIViewRepresentable {
                 }
                 do {
                     guard let rule = try await WKContentRuleListStore.default().compileContentRuleList(
-                        forIdentifier: "o.gateway-basic-mount", encodedContentRuleList: rules)
+                        forIdentifier: "aurotrone.gateway-basic-mount", encodedContentRuleList: rules)
                     else {
                         coordinator.failAccessCookieBoundary(in: webView)
                         return
@@ -1033,7 +1033,7 @@ struct AuthenticatedControlUIWebView: UIViewRepresentable {
             }
             do {
                 guard let rule = try await WKContentRuleListStore.default().compileContentRuleList(
-                    forIdentifier: "o.gateway-cookie-origin",
+                    forIdentifier: "aurotrone.gateway-cookie-origin",
                     encodedContentRuleList: rules)
                 else {
                     coordinator.failAccessCookieBoundary(in: webView)

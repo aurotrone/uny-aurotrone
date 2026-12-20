@@ -1,6 +1,6 @@
 import { isRecord as isObjectRecord } from "@aurotrone/normalization-core/record-coerce";
 import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import type { TtsAutoMode, TtsConfig, TtsProvider } from "../config/types.tts.js";
 import type { PreparedTtsPreferences } from "./tts-preferences.js";
 import { resolveTtsSettingsSnapshot } from "./tts-settings.js";
@@ -102,7 +102,7 @@ function resolveStatusProviderDetails(raw: TtsConfig, provider: TtsProvider) {
 }
 
 export function resolveStatusTtsSnapshot(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   preparedTtsPreferences?: PreparedTtsPreferences;
   sessionAuto?: string;
   agentId?: string;

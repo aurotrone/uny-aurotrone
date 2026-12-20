@@ -4,11 +4,11 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { tryAcquireGatewayStateOwner } from "../infra/gateway-state-owner.js";
-import * as packageRoots from "../infra/o-root.js";
+import * as packageRoots from "../infra/aurotrone-root.js";
 import type { RetainedNativeWorkerSource } from "../infra/worker-native-lifecycle.js";
-import { getODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { initialDoctorHealthContribution } from "./doctor-health-contributions-selection.test-support.js";
 import { createDoctorRuntimeProjection } from "./doctor-health-contributions.test-support.js";
 import { useDoctorHealthFixture } from "./doctor-health.fixture.test-support.js";
@@ -29,8 +29,8 @@ vi.mock("../../packages/terminal-core/src/note.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../packages/terminal-core/src/note.js")>()),
   note: custody.note,
 }));
-vi.mock("../infra/o-process-census.js", () => ({
-  inspectOtherOProcesses: custody.census,
+vi.mock("../infra/aurotrone-process-census.js", () => ({
+  inspectOtherAurotroneProcesses: custody.census,
 }));
 vi.mock("../infra/worker-native-lifecycle.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../infra/worker-native-lifecycle.js")>();
@@ -81,7 +81,7 @@ it.each([
 ] as const)(
   "reclaims retained runtimes before the stop, once Doctor-owned workers settle (%s broker)",
   async (broker) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const realNativeSource = broker === "idle-read-pool" || broker === "idle-plugin-preparation";
       custody.actualNativeSource = realNativeSource;
       materializeSharedStateDatabase(state.env);
@@ -93,21 +93,21 @@ it.each([
       const artifact = createDoctorRuntimeProjection(root, packageRoot, "Old001");
       custody.activeWorkerPath = path.join(artifact, "worker.js");
       vi.spyOn(os, "tmpdir").mockReturnValue(root);
-      vi.spyOn(packageRoots, "resolveOPackageRootsSync").mockReturnValue([packageRoot]);
+      vi.spyOn(packageRoots, "resolveAurotronePackageRootsSync").mockReturnValue([packageRoot]);
       mocks.service.mockReturnValue({
         readCommand: async () => null,
         readRuntime: async () => ({ status: "stopped", missingUnit: true }),
         isLoaded: async () => false,
       });
 
-      const database = resolveOStateSqlitePath(state.env);
+      const database = resolveAurotroneStateSqlitePath(state.env);
       const { captureRetainedNativeWorkerSource } =
         await import("../infra/worker-native-lifecycle.js");
       let readSource: RetainedNativeWorkerSource | undefined;
       if (broker === "idle-read-pool") {
-        const { executeExistingOStateRead } =
-          await import("../state/o-state-db-readonly.js");
-        await executeExistingOStateRead(
+        const { executeExistingAurotroneStateRead } =
+          await import("../state/aurotrone-state-db-readonly.js");
+        await executeExistingAurotroneStateRead(
           { path: database, env: state.env },
           { type: "backup.runs" },
         );
@@ -136,7 +136,7 @@ it.each([
       let checksStarted = false;
       const assertBeforeMaintenance = () => {
         expect(checksStarted).toBe(false);
-        expect(getODatabaseMaintenanceScope()).toBeUndefined();
+        expect(getAurotroneDatabaseMaintenanceScope()).toBeUndefined();
         const competingOwner = tryAcquireGatewayStateOwner(database);
         expect(competingOwner).not.toBeNull();
         competingOwner?.release();

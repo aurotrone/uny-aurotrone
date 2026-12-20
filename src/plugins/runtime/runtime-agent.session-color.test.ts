@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { captureRuntimeConfigAsyncReader } from "../../config/io.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createRuntimeAgent } from "./runtime-agent.js";
 
 describe("plugin runtime session creation colors", () => {
   it("creates a plugin-owned CLI fork with canonical color", async () => {
-    await withOTestState({ label: "plugin-runtime-cli-session-create" }, async () => {
+    await withAurotroneTestState({ label: "plugin-runtime-cli-session-create" }, async () => {
       await captureRuntimeConfigAsyncReader()();
       const runtime = createRuntimeAgent();
       const key = "agent:main:catalog-adopt:claude:source";
@@ -64,7 +64,7 @@ describe("plugin runtime session creation colors", () => {
 
 describe("plugin runtime session patches", () => {
   it("rejects a patch whose owner closes during asynchronous preparation", async () => {
-    await withOTestState({ label: "plugin-runtime-patch-owner" }, async () => {
+    await withAurotroneTestState({ label: "plugin-runtime-patch-owner" }, async () => {
       await captureRuntimeConfigAsyncReader()();
       const runtime = createRuntimeAgent();
       const scope = { agentId: "main", sessionKey: "agent:main:reef:group:room" };

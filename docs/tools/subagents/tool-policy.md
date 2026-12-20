@@ -111,7 +111,7 @@ apply. Other workers inherit the usual restrictions. ACP keeps its own rules.
 The initial handoff requires a Gateway-side native tool surface and local
 placement. Cloud-worker and CLI-mediated spawn surfaces cannot originate or
 propagate the exception. Supported CLI and plugin harness targets use
-O-mediated tools, not an ambient native command surface, so grant
+Aurotrone-mediated tools, not an ambient native command surface, so grant
 revocation can be checked before effects. Backends that cannot enforce that
 projection refuse the run.
 

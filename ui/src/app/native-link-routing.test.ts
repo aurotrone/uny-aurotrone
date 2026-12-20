@@ -19,7 +19,7 @@ const NATIVE_UPDATE_DECLINED_EVENT = "aurotrone:native-update-declined";
 const githubUrl = "https://github.com/aurotrone/aurotrone/issues/102691";
 const reportUrl = "https://example.com/report";
 const previewTitle = "Open links in a sidebar browser";
-const menuTag = "o-native-link-menu";
+const menuTag = "aurotrone-native-link-menu";
 const hovercardSelector = ".link-reader-hovercard";
 const panelRequest = (url: string) => ({ open: true, url, native: true });
 const externalRequest = (url: string) => ({ type: "open-link", url, target: "external" });
@@ -40,7 +40,7 @@ function installBridge(options: Parameters<typeof startNativeLinkRouting>[0] = {
   const messages: ReturnType<typeof externalRequest>[] = [];
   const postMessage = vi.fn((message: (typeof messages)[number]) => messages.push(message));
   vi.stubGlobal("webkit", {
-    messageHandlers: { oLink: { postMessage }, oBrowser: { postMessage: vi.fn() } },
+    messageHandlers: { aurotroneLink: { postMessage }, aurotroneBrowser: { postMessage: vi.fn() } },
   });
   const browserRequests: BrowserPanelToggleDetail[] = [];
   const listener = (event: Event) =>
@@ -117,7 +117,7 @@ async function selectMenuItem(label: string) {
 
 async function focusGitHubLink() {
   const provider = document.createElement(
-    "o-link-reader-hovercard-provider",
+    "aurotrone-link-reader-hovercard-provider",
   ) as LinkReaderHovercardProvider;
   provider.readers = [TEST_LINK_READER];
   provider.client = {
@@ -154,7 +154,7 @@ it("keeps native decline fallback on its posted Gateway and consumes it once", a
   const harness = updateRunHarness(requestA);
   const overlays = createApplicationOverlays(harness.gateway);
   const postMessage = vi.fn();
-  vi.stubGlobal("webkit", { messageHandlers: { oUpdate: { postMessage } } });
+  vi.stubGlobal("webkit", { messageHandlers: { aurotroneUpdate: { postMessage } } });
   routing = startNativeLinkRouting({
     prepareNativeUpdateFallback: () => ({
       isCurrent: overlays.captureUpdateTarget(),
@@ -198,7 +198,7 @@ it("routes an active hovercard after duplicate bootstrap", async () => {
   await import(module);
   const bridge = installBridge();
   const anchor = await focusGitHubLink();
-  const registered = customElements.get("o-link-reader-hovercard-provider");
+  const registered = customElements.get("aurotrone-link-reader-hovercard-provider");
   expect(registered).toBeDefined();
   expect(anchor.parentElement?.constructor).toBe(registered);
   expect(document.querySelectorAll(hovercardSelector)).toHaveLength(1);
@@ -294,7 +294,7 @@ it("ignores a stale close callback after replacing the context menu", async () =
 
 it.each(["dialog", "modal"] as const)("mounts the menu in the active %s overlay", async (kind) => {
   installBridge();
-  const modal = kind === "modal" ? document.createElement("o-modal-dialog") : null;
+  const modal = kind === "modal" ? document.createElement("aurotrone-modal-dialog") : null;
   const dialog = modal ? null : document.createElement("dialog");
   const host = modal ?? dialog!;
   dialog?.setAttribute("open", "");

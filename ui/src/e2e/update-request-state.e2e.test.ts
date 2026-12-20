@@ -53,12 +53,12 @@ suite.define(() => {
             await gateway.waitForRequest("sessions.messages.subscribe");
             await page.locator(".sidebar-issues-button:visible").click();
             const card = page.locator(
-              'o-sidebar-update-card[data-attention-kind="updateAvailable"]',
+              'aurotrone-sidebar-update-card[data-attention-kind="updateAvailable"]',
             );
             await card.locator("summary").click();
             await card.locator(".sidebar-update-card__action").click();
           }
-          const modal = page.locator("o-modal-dialog");
+          const modal = page.locator("aurotrone-modal-dialog");
           const confirm = modal.getByRole("button", { name: "Update and restart", exact: true });
           await confirm.waitFor();
           expect(await gateway.getRequests("update.run")).toHaveLength(0);
@@ -90,7 +90,7 @@ suite.define(() => {
             await gateway.waitForRequest("update.runs.get");
             expect.soft(await modal.textContent()).toContain(waiting);
             await gateway.resolveDeferred("update.runs.get", { run });
-            const report = modal.locator("o-update-run-view");
+            const report = modal.locator("aurotrone-update-run-view");
             await report.waitFor();
             expect(await report.textContent()).toContain("Downloading the update package.");
             expect(await modal.textContent()).not.toContain(waiting);
@@ -100,7 +100,7 @@ suite.define(() => {
               message: "Synthetic update admission refused.",
             });
             await modal
-              .getByText("Couldn’t update O. Synthetic update admission refused.", {
+              .getByText("Couldn’t update Aurotrone. Synthetic update admission refused.", {
                 exact: true,
               })
               .waitFor();
@@ -109,7 +109,7 @@ suite.define(() => {
           }
           expect(await gateway.getRequests("update.run")).toHaveLength(1);
           await modal
-            .locator("o-modal-actions")
+            .locator("aurotrone-modal-actions")
             .getByRole("button", { name: "Close", exact: true })
             .click();
           await modal.waitFor({ state: "detached" });

@@ -147,7 +147,7 @@ describe("ConfigPage cold reads", () => {
     const { gateway } = source;
     const runtimeConfig = createRuntimeConfigCapability(gateway);
     const postMessage = vi.fn();
-    vi.stubGlobal("webkit", { messageHandlers: { oNotifications: { postMessage } } });
+    vi.stubGlobal("webkit", { messageHandlers: { aurotroneNotifications: { postMessage } } });
     const nativeNotifications = expectDefined(
       createNativeNotificationsCapability(),
       "native owner",
@@ -274,7 +274,7 @@ describe("ConfigPage cold reads", () => {
         [...sidebar.querySelectorAll<HTMLInputElement>(".settings-toggle__input")].at(-1);
       expect(mounted.container.querySelector("#config-sections-tab-ui")).not.toBeNull();
       expect(request).not.toHaveBeenCalled();
-      expect(sidebar.querySelector("o-select-picker")).toBeNull();
+      expect(sidebar.querySelector("aurotrone-select-picker")).toBeNull();
       sidebar.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
       await waitForSolid(() => {
         expect(reads).toBe(1);
@@ -285,7 +285,7 @@ describe("ConfigPage cold reads", () => {
         expect(sidebar.textContent).toContain("Synthetic lower settings failed"),
       );
       expect(mounted.container.querySelector("#settings-appearance-typography")).toBe(typography);
-      expect(sidebar.querySelector("o-select-picker")).toBeNull();
+      expect(sidebar.querySelector("aurotrone-select-picker")).toBeNull();
       expectDefined(
         sidebar.querySelector<HTMLButtonElement>(".config-content-callout button"),
         "retry",

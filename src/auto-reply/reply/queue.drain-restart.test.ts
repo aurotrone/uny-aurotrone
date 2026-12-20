@@ -1,4 +1,4 @@
-import { importFreshModule } from "o/plugin-sdk/test-fixtures";
+import { importFreshModule } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { isAgentRunRestartAbortReason } from "../../agents/run-termination.js";
@@ -30,7 +30,7 @@ import { AgentDatabaseExecutionAdmissionClosedError } from "../../state/agent-da
 import {
   assertAgentDatabaseResourceAdmission,
   withAgentDatabaseCloseFence,
-} from "../../state/o-agent-db-resources.js";
+} from "../../state/aurotrone-agent-db-resources.js";
 import type { FollowupRun, QueueSettings } from "./queue.js";
 import { enqueueFollowupRun, scheduleFollowupDrain } from "./queue.js";
 import {
@@ -590,7 +590,7 @@ it.each([
       ]) {
         expect(message).toMatchObject({
           provenance: inputProvenance,
-          __o: { senderIsOwner: owner },
+          __aurotrone: { senderIsOwner: owner },
         });
       }
     }

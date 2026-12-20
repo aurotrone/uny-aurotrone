@@ -5,7 +5,7 @@ import {
 } from "../commands/doctor/shared/legacy-webhook-pins.js";
 import type { LegacyConfigRule } from "../config/legacy.shared.js";
 import { cloneConfigWithResolutionFacts } from "../config/resolution-facts.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import type {
   PluginDoctorCompatibilityNormalizer,
@@ -15,7 +15,7 @@ import type {
 import type { PluginOrigin } from "./plugin-origin.types.js";
 
 export type PluginDoctorCompatibilityResult = {
-  config: OConfig;
+  config: AurotroneConfig;
   changes: string[];
   warnings?: string[];
 };
@@ -29,7 +29,7 @@ export type PluginDoctorCompatibilityOptions = {
 };
 
 export function applyPluginDoctorCompatibilitySequence(
-  config: OConfig,
+  config: AurotroneConfig,
   entries: Iterable<{
     pluginId: string;
     normalizeCompatibilityConfig?: PluginDoctorCompatibilityNormalizer;
@@ -67,7 +67,7 @@ export function applyPluginDoctorCompatibilitySequence(
 }
 
 export function applyResolvedPluginDoctorCompatibilityMigrations(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   entries: readonly {
     pluginId: string;
     origin?: PluginOrigin;

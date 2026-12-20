@@ -1,12 +1,12 @@
 import { expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   getMemoryProviderMock,
   getMemoryProviderRuntimeMock,
 } from "./compact.hooks.memory.test-support.js";
 import type { CompactHooksQueuedCompaction } from "./compact.hooks.metadata.test-support.js";
 
-type CompactionConfig = (mode: "await" | "off" | "async") => OConfig;
+type CompactionConfig = (mode: "await" | "off" | "async") => AurotroneConfig;
 
 export function registerDirectProviderRefreshTests(params: {
   compactTesting: () => typeof import("./compaction-hooks.js");

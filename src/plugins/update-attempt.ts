@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { AuroHubTrustErrorCode } from "../infra/aurohub-install-trust.js";
 import { isPackageVersionDowngrade } from "../infra/package-update-utils.js";
 import type { UpdateChannel } from "../infra/update-channels.js";
@@ -258,7 +258,7 @@ export async function buildPluginUpdateVersionOutcome(
 export async function runPluginUpdateAttempt(params: {
   pluginId: string;
   record: UpdatablePluginInstallRecord;
-  config: OConfig;
+  config: AurotroneConfig;
   dryRun: boolean;
   effectiveSpec?: string;
   npmMetadata?: Parameters<typeof installPluginFromNpmSpec>[0]["npmMetadata"];

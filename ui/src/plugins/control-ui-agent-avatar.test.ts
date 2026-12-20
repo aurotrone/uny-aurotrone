@@ -211,7 +211,7 @@ it("shares SDK avatar source observation across factories without crossing appli
   expect(first.ensureIdentity).toHaveBeenCalledWith(["reader"]);
   await waitForSolid(() => {
     expect(image(1)).toBe(first.avatar("reader"));
-    expect(updatedAvatar.container.querySelector("o-agent-avatar")?.option.label).toBe(
+    expect(updatedAvatar.container.querySelector("aurotrone-agent-avatar")?.option.label).toBe(
       "Reader updated",
     );
     expect(image(2)).toBe(first.avatar("writer"));

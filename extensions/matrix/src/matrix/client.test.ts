@@ -1,6 +1,6 @@
 import { expectDefined } from "@aurotrone/normalization-core";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import * as runtimeEnv from "o/plugin-sdk/runtime-env";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import * as runtimeEnv from "aurotrone/plugin-sdk/runtime-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { installMatrixTestRuntime } from "../test-runtime.js";
 import type { CoreConfig, MatrixConfig } from "../types.js";
@@ -32,7 +32,7 @@ vi.mock("./client/storage.js", async (importOriginal) => ({
 }));
 
 // mock-isolation: Supply secret-resolution results without consulting configured providers or credentials.
-vi.mock("o/plugin-sdk/secret-input-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/secret-input-runtime", () => ({
   resolveConfiguredSecretInputString: mocks.secret,
 }));
 

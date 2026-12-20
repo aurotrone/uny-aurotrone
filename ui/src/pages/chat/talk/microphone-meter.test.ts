@@ -54,7 +54,7 @@ function mount(status: "listening" | "thinking" = "listening", level = 0, noCont
     // SAFETY: The fixture implements every 2D operation exercised by the renderer.
     noContext ? null : (context as unknown as CanvasRenderingContext2D),
   );
-  const host = document.createElement("o-microphone-activity");
+  const host = document.createElement("aurotrone-microphone-activity");
   let hostWidth = 58;
   Object.defineProperties(host, {
     offsetWidth: { get: () => hostWidth },

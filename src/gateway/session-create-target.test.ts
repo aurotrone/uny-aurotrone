@@ -4,10 +4,10 @@ import { observeHostDataSql } from "../../test/helpers/sqlite-statement-executio
 import { createEnteredGate } from "../agents/entered-gate.test-support.js";
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.sqlite-entry.js";
 import { prepareSessionEntryReplacementDatabase } from "../config/sessions/session-accessor.sqlite-replacement-worker.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.js";
-import { captureOAgentDatabaseExecution } from "../state/o-agent-execution.js";
-import { runOAgentWriteAdmission } from "../state/o-agent-write-admission.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.js";
+import { captureAurotroneAgentDatabaseExecution } from "../state/aurotrone-agent-execution.js";
+import { runAurotroneAgentWriteAdmission } from "../state/aurotrone-agent-write-admission.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { readSessionCreateTarget } from "./session-create-target.js";
 import { resolveGatewaySessionStoreTargetInWorker } from "./session-utils-store-worker.js";
 
@@ -24,7 +24,7 @@ async function prepareTarget(env: NodeJS.ProcessEnv) {
   const target = await resolveGatewaySessionStoreTargetInWorker({ ...params, env });
   const database = {
     agentId: target.agentId,
-    path: resolveOAgentSqlitePath({ agentId: target.agentId, env }),
+    path: resolveAurotroneAgentSqlitePath({ agentId: target.agentId, env }),
     env,
   };
   const read = (commitGuard?: () => void) =>
@@ -33,7 +33,7 @@ async function prepareTarget(env: NodeJS.ProcessEnv) {
 }
 
 it("prepares current target metadata without caller-thread SQLite", async () => {
-  await withOTestState({ scenario: "minimal" }, async ({ env }) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
     const { scope, read } = await prepareTarget(env);
     const metadata = {
       sessionRoot: "/synthetic/current-root",
@@ -56,15 +56,15 @@ it("prepares current target metadata without caller-thread SQLite", async () => 
 it.for(["revoked caller", "metadata", "database"] as const)(
   "prepares creation with an admitted writer: %s",
   async (preparation, { signal }) => {
-    await withOTestState({ scenario: "minimal" }, async ({ env }) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
       const { database, read } = await prepareTarget(env);
-      const execution = captureOAgentDatabaseExecution(database);
+      const execution = captureAurotroneAgentDatabaseExecution(database);
       const prepare = () => prepareSessionEntryReplacementDatabase(database, () => {}, execution);
       const gate = createEnteredGate();
       let writer: Promise<void> | undefined;
       try {
         await prepare();
-        writer = runOAgentWriteAdmission(database, gate.wait);
+        writer = runAurotroneAgentWriteAdmission(database, gate.wait);
         await withinTest(gate.entered, signal);
         if (preparation === "revoked caller") {
           let current = true;

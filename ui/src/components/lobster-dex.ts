@@ -1,8 +1,8 @@
 import { listen } from "../lib/reactive/listener.ts";
 import { getSafeLocalStorage } from "../local-storage.ts";
 
-const LOBSTERDEX_KEY = "o.control.lobsterdex.v1";
-const FAMILIARITY_KEY = "o.control.lobsterpet.familiarity.v1";
+const LOBSTERDEX_KEY = "aurotrone.control.lobsterdex.v1";
+const FAMILIARITY_KEY = "aurotrone.control.lobsterpet.familiarity.v1";
 const LOBSTERDEX_CHANGED_EVENT = "aurotrone:lobsterdex-changed";
 
 type LobsterdexEntry = {

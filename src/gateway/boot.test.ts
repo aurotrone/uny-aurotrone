@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { withAgentDatabasePreparationContext } from "../state/agent-database-preparation-context.js";
 
@@ -35,12 +35,12 @@ describe("runBootOnce", () => {
   const bootPath = () => path.join(workspaceDir, "BOOT.md");
   const writeBoot = (content: string | Buffer) => fs.writeFile(bootPath(), content);
 
-  const testConfig = (session?: OConfig["session"]): OConfig => ({
+  const testConfig = (session?: AurotroneConfig["session"]): AurotroneConfig => ({
     agents: { entries: { main: {} } },
     ...(session ? { session } : {}),
   });
 
-  const resolveMainStore = (cfg: OConfig = testConfig()) => {
+  const resolveMainStore = (cfg: AurotroneConfig = testConfig()) => {
     const sessionKey = resolveMainSessionKey(cfg);
     const agentId = resolveAgentIdFromSessionKey(sessionKey);
     const storePath = resolveSessionStorePathCore(cfg.session?.store, { agentId });
@@ -49,7 +49,7 @@ describe("runBootOnce", () => {
 
   beforeEach(async () => {
     vi.clearAllMocks();
-    workspaceDir = tempDirs.make("o-boot-");
+    workspaceDir = tempDirs.make("aurotrone-boot-");
     const { storePath } = resolveMainStore();
     await fs.rm(storePath, { force: true });
     const removals = listSessionEntriesCore({ storePath }).map(({ sessionKey }) => ({
@@ -80,7 +80,7 @@ describe("runBootOnce", () => {
 
   const runBootAndReturnCall = async (params: {
     content?: string;
-    cfg?: OConfig;
+    cfg?: AurotroneConfig;
     agentId?: string;
   }): Promise<Record<string, unknown>> => {
     await writeBoot(params.content ?? "Check status.");
@@ -153,10 +153,10 @@ describe("runBootOnce", () => {
       },
       true,
     ],
-  ] satisfies [string, OConfig["agents"], boolean][])(
+  ] satisfies [string, AurotroneConfig["agents"], boolean][])(
     "applies the %s sandbox policy before reading an external BOOT.md link",
     async (_name, agents, allowed) => {
-      const outsidePath = path.join(tempDirs.make("o-boot-outside-"), "host.md");
+      const outsidePath = path.join(tempDirs.make("aurotrone-boot-outside-"), "host.md");
       await fs.writeFile(outsidePath, "Host-only checklist.");
       await fs.symlink(outsidePath, bootPath());
       agentCommand.mockResolvedValue(undefined);

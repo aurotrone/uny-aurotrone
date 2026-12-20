@@ -1,8 +1,8 @@
 import {
   selectPreferredLocalModelId,
   type ModelDefinitionConfig,
-} from "o/plugin-sdk/provider-model-shared";
-import { normalizeStringEntries } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-model-shared";
+import { normalizeStringEntries } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { LMSTUDIO_DEFAULT_MODEL_ID } from "./defaults.js";
 import { resolveLoadedContextWindow, type LmstudioModelWire } from "./models.js";
 

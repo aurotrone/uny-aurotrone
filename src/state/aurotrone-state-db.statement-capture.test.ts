@@ -5,13 +5,13 @@ import { DatabaseSync, StatementSync } from "node:sqlite";
 import { threadId } from "node:worker_threads";
 import { expect, it, vi } from "vitest";
 import { revokeSqliteDatabaseAdmissionsForPath } from "../infra/sqlite-database-admission.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./o-state-db-contract.js";
-import { withOStateReadOnlyLocation } from "./o-state-db-read-connection.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
+import { withAurotroneStateReadOnlyLocation } from "./aurotrone-state-db-read-connection.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "./o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "./aurotrone-state-db.js";
 
 const output = process.env.AUROTRONE_STATE_SQL_CAPTURE;
 const baseline = process.env.AUROTRONE_STATE_SQL_BASELINE;
@@ -32,7 +32,7 @@ it.skipIf(!output)(
     let phase: keyof typeof phases = "cold";
     const sqlByStatement = new WeakMap<StatementSync, string>();
     const diagnostics: { source: string; phase: string; engine: unknown; threadId: unknown }[] = [];
-    const observations = channel("o.database.statement");
+    const observations = channel("aurotrone.database.statement");
     const observe = (message: unknown) => {
       if (message && typeof message === "object" && "engine" in message && "threadId" in message) {
         const { engine, threadId: observedThread } = message;
@@ -82,24 +82,24 @@ it.skipIf(!output)(
     vi.spyOn(performance, "now").mockReturnValue(1_000);
     observations.subscribe(observe);
     try {
-      const first = openOStateDatabase(options);
+      const first = openAurotroneStateDatabase(options);
       expect(first.db.prepare("PRAGMA user_version").get()).toEqual({
         user_version: AUROTRONE_STATE_SCHEMA_VERSION,
       });
       expect(first.db.prepare("PRAGMA integrity_check").get()?.integrity_check).toBe("ok");
       phase = "restart";
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       revokeSqliteDatabaseAdmissionsForPath(first.path);
-      const reopened = openOStateDatabase(options);
+      const reopened = openAurotroneStateDatabase(options);
       expect(reopened.db === first.db).toBe(false);
       phase = "write";
-      runOStateWriteTransaction(({ db }) => {
+      runAurotroneStateWriteTransaction(({ db }) => {
         db.prepare(
           "INSERT INTO diagnostic_events (scope, event_key, payload_json, created_at) VALUES (?, ?, ?, ?)",
         ).run("statement-proof", "persisted", '{"value":7}', 1_800_000_000_000);
       }, options);
       phase = "read";
-      const rows = withOStateReadOnlyLocation(
+      const rows = withAurotroneStateReadOnlyLocation(
         ({ db }) => {
           db.exec("BEGIN");
           try {
@@ -115,14 +115,14 @@ it.skipIf(!output)(
       );
       expect(rows).toEqual([{ event_key: "persisted", payload_json: '{"value":7}' }]);
       phase = "close";
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       const capture = { phases, diagnostics, threadId };
       fs.writeFileSync(output, `${JSON.stringify(capture, null, 2)}\n`);
       if (baseline) {
         expect(phases).toEqual(JSON.parse(fs.readFileSync(baseline, "utf8")).phases);
       }
     } finally {
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       observations.unsubscribe(observe);
       vi.restoreAllMocks();
       fs.rmSync(root, { recursive: true, force: true });

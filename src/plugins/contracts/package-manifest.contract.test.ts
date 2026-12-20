@@ -156,12 +156,12 @@ describe("plugin package authoring metadata", () => {
     {
       name: "non-array extension metadata",
       manifest: { aurotrone: { extensions: "./index.js" } } as unknown as PackageManifest,
-      error: "package.json o.extensions must be an array",
+      error: "package.json aurotrone.extensions must be an array",
     },
     {
       name: "blank extension metadata",
       manifest: { aurotrone: { extensions: [" "] } } as PackageManifest,
-      error: "package.json o.extensions[0] must be a non-empty string",
+      error: "package.json aurotrone.extensions[0] must be a non-empty string",
     },
   ])("fails fast on $name", ({ manifest, error }) => {
     expect(resolvePackageExtensionEntries(manifest)).toEqual({
@@ -185,7 +185,7 @@ describe("plugin package authoring metadata", () => {
 
     expect(result).toEqual({
       ok: false,
-      error: "package.json o.runtimeSetupEntry requires o.setupEntry",
+      error: "package.json aurotrone.runtimeSetupEntry requires aurotrone.setupEntry",
     });
   });
 });

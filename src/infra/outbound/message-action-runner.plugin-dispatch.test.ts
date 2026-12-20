@@ -10,7 +10,7 @@ import {
   createChannelTestPluginBase,
   createTestRegistry,
 } from "../../test-utils/channel-plugins.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { GATEWAY_CLIENT_MODES, GATEWAY_CLIENT_NAMES } from "../../utils/message-channel.js";
 import {
   createAlwaysConfiguredPluginConfig,
@@ -696,7 +696,7 @@ describe("runMessageAction plugin dispatch", () => {
     it("validates targets before staging send buffers", async () => {
       setTestPlugin(workspacePlugin, "workspace");
 
-      await withOTestState(
+      await withAurotroneTestState(
         { layout: "state-only", prefix: "msg-runner-state-" },
         async ({ stateDir }) => {
           await expect(

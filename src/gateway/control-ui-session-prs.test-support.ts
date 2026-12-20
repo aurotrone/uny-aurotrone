@@ -6,14 +6,14 @@ import {
   replaceSessionEntrySync,
   upsertSessionEntryCore,
 } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { GitCheckoutContext } from "../infra/git-read-operations.js";
 import { runGitWorkerOperation } from "../infra/git-worker.js";
 import { getSessionRepositoryWorkspaceStore } from "../state/session-repository-workspaces.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { resolveControlUiSessionPrTarget } from "./control-ui-session-pr-read.js";
 import { withControlUiSessionPrSource } from "./control-ui-session-pr-source.js";
 import { loadControlUiSessionPullRequests as loadPrs } from "./control-ui-session-prs.js";
@@ -196,11 +196,11 @@ async function prepareTestSessionPrTarget(params: { sessionKey: string; agentId?
 }
 
 export function createSessionPullRequestsFixture() {
-  let state: OTestState | undefined;
-  let cfg: OConfig;
+  let state: AurotroneTestState | undefined;
+  let cfg: AurotroneConfig;
   const seeded = new Set<string>();
   beforeEach(async () => {
-    state = await createOTestState({ scenario: "minimal" });
+    state = await createAurotroneTestState({ scenario: "minimal" });
     cfg = { agents: { entries: { main: { workspace: state.workspaceDir } } } };
     await state.writeConfig(cfg);
     setRuntimeConfigSnapshot(cfg);

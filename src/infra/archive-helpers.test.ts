@@ -7,7 +7,7 @@ import { pathExists, withTimeout } from "./fs-safe.js";
 import { JsonFileReadError, readJson } from "./json-files.js";
 
 const tempDirs = createTrackedTempDirs();
-const createTempDir = () => tempDirs.make("o-archive-helper-test-");
+const createTempDir = () => tempDirs.make("aurotrone-archive-helper-test-");
 
 afterEach(async () => {
   vi.useRealTimers();

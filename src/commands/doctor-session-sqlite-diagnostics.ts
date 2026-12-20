@@ -11,7 +11,7 @@ import {
   resolveTargetSqlitePath,
   scanReadOnlySqliteActiveTranscriptFiles,
 } from "../infra/session-sqlite-migration-readers.js";
-import { closeOAgentDatabaseByPathAsync } from "../state/o-agent-db.js";
+import { closeAurotroneAgentDatabaseByPathAsync } from "../state/aurotrone-agent-db.js";
 import { compactDoctorSessionSqliteTarget } from "./doctor-session-sqlite-compact.js";
 import { resolveActiveSqliteTranscriptFile } from "./doctor-session-sqlite-transcript-file.js";
 import type {
@@ -130,7 +130,7 @@ export async function compactSqliteDatabase(
       if (getDatabaseEngineInput("agent")) {
         return;
       }
-      await closeOAgentDatabaseByPathAsync(resolveTargetSqlitePath(target));
+      await closeAurotroneAgentDatabaseByPathAsync(resolveTargetSqlitePath(target));
     }
     report.compact = await compactDoctorSessionSqliteTarget(target, options);
   } catch (err) {

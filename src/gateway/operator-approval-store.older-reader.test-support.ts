@@ -12,10 +12,10 @@ import {
   getNodeSqliteKysely,
 } from "../infra/kysely-sync.js";
 import {
-  type OStateDatabaseOptions,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
+  type AurotroneStateDatabaseOptions,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
 import { LEGACY_TWO_KIND_CREATE_SQL } from "../state/operator-approval-schema.test-support.js";
 import type {
   GetOperatorApprovalResult,
@@ -253,7 +253,7 @@ function decodeOperatorApprovalRow(row: OperatorApprovalRow): OperatorApprovalRe
 }
 
 function selectOperatorApprovalRow(
-  database: ReturnType<typeof openOStateDatabase>,
+  database: ReturnType<typeof openAurotroneStateDatabase>,
   id: string,
 ): OperatorApprovalRow | undefined {
   const stateDb = getNodeSqliteKysely<OperatorApprovalDatabase>(database.db);
@@ -264,7 +264,7 @@ function selectOperatorApprovalRow(
 }
 
 function selectOperatorApprovalRowByLocator(
-  database: ReturnType<typeof openOStateDatabase>,
+  database: ReturnType<typeof openAurotroneStateDatabase>,
   locator: string,
 ): OperatorApprovalRow | undefined {
   const stateDb = getNodeSqliteKysely<OperatorApprovalDatabase>(database.db);
@@ -291,7 +291,7 @@ function matchesExpectedApprovalOwner(params: {
 }
 
 function denyCorruptPendingRow(params: {
-  database: ReturnType<typeof openOStateDatabase>;
+  database: ReturnType<typeof openAurotroneStateDatabase>;
   id: string;
   nowMs: number;
   createdAtMs: number;
@@ -317,7 +317,7 @@ function denyCorruptPendingRow(params: {
 }
 
 function expirePendingRow(params: {
-  database: ReturnType<typeof openOStateDatabase>;
+  database: ReturnType<typeof openAurotroneStateDatabase>;
   id: string;
   nowMs: number;
   createdAtMs: number;
@@ -356,10 +356,10 @@ export function getOperatorApprovalDetailed(params: {
   id: string;
   allowTransportRef?: boolean;
   nowMs?: number;
-  databaseOptions?: OStateDatabaseOptions;
+  databaseOptions?: AurotroneStateDatabaseOptions;
 }): GetOperatorApprovalResult {
   const locator = requireApprovalId(params.id);
-  return runOStateWriteTransaction((database) => {
+  return runAurotroneStateWriteTransaction((database) => {
     const nowMs = params.nowMs ?? Date.now();
     let row = params.allowTransportRef
       ? selectOperatorApprovalRowByLocator(database, locator)
@@ -390,7 +390,7 @@ export function resolveOperatorApproval(params: {
   expectedKind?: OperatorApprovalKind;
   runtimeEpoch?: string;
   nowMs?: number;
-  databaseOptions?: OStateDatabaseOptions;
+  databaseOptions?: AurotroneStateDatabaseOptions;
 }): ResolveOperatorApprovalResult {
   const id = requireApprovalId(params.id);
   const resolverId = normalizeString(params.resolver.id);
@@ -398,7 +398,7 @@ export function resolveOperatorApproval(params: {
     params.runtimeEpoch === undefined
       ? undefined
       : requireString(params.runtimeEpoch, "operator approval runtime epoch");
-  return runOStateWriteTransaction((database) => {
+  return runAurotroneStateWriteTransaction((database) => {
     const nowMs = params.nowMs ?? Date.now();
     let row = selectOperatorApprovalRow(database, id);
     if (!row) {

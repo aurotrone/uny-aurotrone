@@ -2,14 +2,14 @@ import "fake-indexeddb/auto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import type { MatrixClient as MatrixJsClient } from "matrix-js-sdk/lib/matrix.js";
-import { toErrorObject } from "o/plugin-sdk/error-runtime";
+import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
 import {
   drainFileLockStateForTest,
   resetFileLockStateForTest,
-} from "o/plugin-sdk/file-lock";
-import { resetPluginStateStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/file-lock";
+import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getMatrixRuntime } from "../../runtime.js";
 import { installMatrixTestRuntime } from "../../test-runtime.js";
@@ -27,7 +27,7 @@ import {
 } from "./idb-persistence.test-helpers.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) => afterEach(cleanup));
-const prefix = "o-matrix-real-custody-test";
+const prefix = "aurotrone-matrix-real-custody-test";
 const databaseName = `${prefix}::matrix-sdk-crypto`;
 const sdk = vi.hoisted(() => ({ init: vi.fn<MatrixJsClient["initRustCrypto"]>() }));
 
@@ -81,7 +81,7 @@ describe("Matrix client custody at the real SQLite snapshot boundary", () => {
   afterEach(async () => {
     await Promise.allSettled(clients.map((client) => client.stopWithoutPersist()));
     await clearAllIndexedDbState({ databasePrefix: prefix });
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     resetFileLockStateForTest();
     resetPluginStateStoreForTests();
     vi.restoreAllMocks();

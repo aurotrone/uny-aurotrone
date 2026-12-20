@@ -1,10 +1,10 @@
 import { setImmediate as nextEventLoopTurn } from "node:timers/promises";
 import { expectDefined } from "@aurotrone/normalization-core/expect";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { OPluginDefinition } from "o/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeMock } from "o/plugin-sdk/plugin-test-runtime";
-import { createMockIncomingRequest } from "o/plugin-sdk/test-env";
+import type { AurotronePluginDefinition } from "aurotrone/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { createMockIncomingRequest } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, vi } from "vitest";
 import { clearPromptCacheObservations } from "../../../agents/embedded-agent-runner/prompt-cache-observability.js";
 import { createAttemptNestedToolActivityState } from "../../../agents/embedded-agent-runner/run/attempt-nested-tool-activity.js";
@@ -17,7 +17,7 @@ import { AuthStorage } from "../../../agents/sessions/auth-storage.js";
 import { setRuntimeConfigSnapshot } from "../../../config/io.js";
 import { replaceSessionEntry } from "../../../config/sessions/session-accessor.js";
 import type { TalkRealtimeConfig } from "../../../config/types.gateway.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { createDiagnosticTraceContext } from "../../../infra/diagnostic-trace-context.js";
 import { createDiagnosticEmbeddedRunOwner } from "../../../logging/diagnostic-run-activity.js";
 import { resolveCapabilityProviderRegistration } from "../../../plugins/capability-catalog.js";
@@ -36,7 +36,7 @@ import { projectToolGrant } from "../../../shared/tool-grant.js";
 import { ensureProfileForEmail } from "../../../state/user-profiles.js";
 import { clientVoiceSessionTesting } from "../../../talk/client-voice-session.test-support.js";
 import { loadBundledPluginFacade } from "../../../test-utils/bundled-plugin-public-surface.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { createChatRunState } from "../../server-chat-state.js";
 import { createResponse } from "../../server-http.test-harness.js";
 import { handleGatewayRequest } from "../../server-methods.js";
@@ -81,12 +81,12 @@ const nativeUpstream = await vi.hoisted(async () => {
 vi.mock("../../../agents/embedded-agent.js", () => ({
   runEmbeddedAgent: nativeUpstream.runEmbeddedAgent,
 }));
-vi.mock("o/plugin-sdk/websocket-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/websocket-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/websocket-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/websocket-runtime")>()),
   WebSocket: nativeUpstream.NativeSocket,
 }));
-vi.mock("o/plugin-sdk/provider-auth", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/provider-auth")>()),
+vi.mock("aurotrone/plugin-sdk/provider-auth", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-auth")>()),
   isProviderAuthProfileConfigured: nativeUpstream.authConfigured,
   resolveProviderAuthProfileApiKey: nativeUpstream.resolveAuth,
 }));
@@ -94,7 +94,7 @@ vi.mock("o/plugin-sdk/provider-auth", async (importOriginal) => ({
 export const upstream = nativeUpstream;
 
 const { default: openaiPlugin } = await loadBundledPluginFacade<{
-  default: OPluginDefinition;
+  default: AurotronePluginDefinition;
 }>({ pluginId: "openai", artifactBasename: "index.js" });
 
 type PluginApi = ReturnType<typeof createTestPluginApi>;
@@ -174,10 +174,10 @@ export function withNativePlugin(
     operatorScopes?: string[];
     onConsult?: (completion: Promise<unknown>) => void;
     consultScope?: GatewayContextResolver;
-    configure?: (config: OConfig) => void;
+    configure?: (config: AurotroneConfig) => void;
   } = {},
 ): Promise<void> {
-  activeNativeFixture = withOTestState(
+  activeNativeFixture = withAurotroneTestState(
     { layout: "state-only", prefix: "talk-native-control-", env: { OPENAI_API_KEY: undefined } },
     async (state) => {
       const realtimeConfig: TalkRealtimeConfig = {
@@ -185,7 +185,7 @@ export function withNativePlugin(
         providers: { openai: { apiKey: "test-key" } },
         transport: "webrtc",
       };
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         agents: {
           ownership: "explicit",
           defaults: { model: "anthropic/claude-opus-4-6" },

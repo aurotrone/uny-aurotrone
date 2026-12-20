@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { afterAll, beforeAll, expect, it } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { buildOpenAICompatibleLiveModels } from "../../plugin-sdk/provider-catalog-live-normalize.internal.js";
 import { buildManifestModelProviderConfig } from "../../plugin-sdk/provider-catalog-shared.js";
 import { acquireBundledCapabilityRuntimeRegistry } from "../../plugins/bundled-capability-runtime.js";
@@ -28,7 +28,7 @@ const metadataSnapshot = createPluginMetadataSnapshotFixture({
 const catalog = expectDefined(loaded.manifest.modelCatalog?.providers?.zai, "Z.AI catalog");
 const staticProvider = buildManifestModelProviderConfig({ providerId: "zai", catalog });
 const generalEndpoint = "https://api.z.ai/api/paas/v4";
-const config: OConfig = {
+const config: AurotroneConfig = {
   plugins: { allow: ["zai"], entries: { zai: { enabled: true } } },
 };
 let captured: Awaited<ReturnType<typeof acquireBundledCapabilityRuntimeRegistry>>;
@@ -54,7 +54,7 @@ it.each([
   { baseUrl: generalEndpoint, modelBaseUrl: "https://open.bigmodel.cn/api/coding/paas/v4" },
 ])("resolves retained Z.AI catalog models with $baseUrl / $modelBaseUrl", async (route) => {
   const { baseUrl } = route;
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     ...config,
     models: {
       providers: {

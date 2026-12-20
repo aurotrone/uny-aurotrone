@@ -5,8 +5,8 @@ import path from "node:path";
 import { Writable } from "node:stream";
 import { setTimeout as sleep } from "node:timers/promises";
 import { inspect } from "node:util";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { toErrorObject } from "o/plugin-sdk/error-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runQaGatewayCliCommand } from "./gateway-child-command.js";
 import {
@@ -39,7 +39,7 @@ const qaTempPathState = vi.hoisted(() => ({
   preferredTmpDir: process.env.TMPDIR || "/tmp",
 }));
 
-vi.mock("o/plugin-sdk/ssrf-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({
   fetchWithSsrFGuard: fetchWithSsrFGuardMock,
 }));
 
@@ -48,9 +48,9 @@ vi.mock("node:timers/promises", async (importOriginal) => {
   return { ...actual, setTimeout: vi.fn(actual.setTimeout) };
 });
 
-vi.mock("o/plugin-sdk/temp-path", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/temp-path")>()),
-  resolvePreferredOTmpDir: () => qaTempPathState.preferredTmpDir,
+vi.mock("aurotrone/plugin-sdk/temp-path", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/temp-path")>()),
+  resolvePreferredAurotroneTmpDir: () => qaTempPathState.preferredTmpDir,
 }));
 
 const tempDirs = createTempDirHarness();
@@ -78,7 +78,7 @@ afterEach(async () => {
 
 async function createPackagedFixture(
   runtimeEnvPatch: NodeJS.ProcessEnv,
-  mutateConfig?: (cfg: OConfig) => OConfig,
+  mutateConfig?: (cfg: AurotroneConfig) => AurotroneConfig,
 ) {
   const fixtureRoot = await tempDirs.makeTempDir("qa-packaged-");
   const tempParentDir = path.join(fixtureRoot, "gateway-temp");
@@ -257,7 +257,7 @@ describe("waitForGatewayReady", () => {
     const refusal = {
       agentId: "qa",
       code: "agent-database-inspection-failed",
-      paths: ["/synthetic/agents/qa/agent/o-agent.sqlite"],
+      paths: ["/synthetic/agents/qa/agent/aurotrone-agent.sqlite"],
       reason: "Synthetic agent database is not ready for migration",
       repairHint: "Run aurotrone doctor --fix",
     };
@@ -428,7 +428,7 @@ describe("QA Gateway child preparation", () => {
     const preferredTempParent = await tempDirs.makeTempDir("qa-gateway-default-spawn-fail-");
     const commandTempParent = await tempDirs.makeTempDir("qa-gateway-command-spawn-fail-");
     qaTempPathState.preferredTmpDir = preferredTempParent;
-    const missingExecutable = path.join(commandTempParent, "missing-o-node");
+    const missingExecutable = path.join(commandTempParent, "missing-aurotrone-node");
 
     const owner = ownGateway();
     await expect(
@@ -974,7 +974,7 @@ describe("QA Gateway child preparation", () => {
   });
 
   it("preserves packaged config repair across migration convergence", async () => {
-    const mutateConfig = vi.fn((cfg: OConfig) => cfg);
+    const mutateConfig = vi.fn((cfg: AurotroneConfig) => cfg);
     const { start, recordPath } = await createPackagedFixture(
       {
         QA_STARTUP_RETRY: "migration",

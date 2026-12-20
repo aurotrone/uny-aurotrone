@@ -1,6 +1,6 @@
 import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
 import type { SessionAcpMeta } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { logVerbose } from "../globals.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { getAcpSessionManager } from "./control-plane/manager.js";
@@ -14,7 +14,7 @@ import {
 } from "./persistent-bindings.types.js";
 
 function sessionStructurallyMatchesConfiguredTarget(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   spec: ConfiguredAcpTarget;
   meta: SessionAcpMeta;
 }): boolean {
@@ -55,7 +55,7 @@ function sessionStructurallyMatchesConfiguredTarget(params: {
 
 export async function ensureConfiguredAcpBindingSession(params: {
   assertActive?: () => void;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   spec: ConfiguredAcpBindingSpec;
 }): Promise<{ ok: true; sessionKey: string } | { ok: false; sessionKey: string; error: string }> {
   return await ensureConfiguredAcpSession({
@@ -66,7 +66,7 @@ export async function ensureConfiguredAcpBindingSession(params: {
 
 export async function ensureConfiguredAcpSession(params: {
   assertActive?: () => void;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionKey: string;
   spec: ConfiguredAcpTarget;
 }): Promise<{ ok: true; sessionKey: string } | { ok: false; sessionKey: string; error: string }> {
@@ -165,7 +165,7 @@ export async function ensureConfiguredAcpSession(params: {
 
 export async function ensureConfiguredAcpBindingReadyCore(params: {
   assertActive?: () => void;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   configuredBinding: ResolvedConfiguredAcpBinding | null;
 }): Promise<{ ok: true } | { ok: false; error: string }> {
   if (!params.configuredBinding) {

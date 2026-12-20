@@ -32,18 +32,18 @@ import {
 import { withAgentDatabaseStartupAdmission } from "../state/agent-database-startup.js";
 import { withLiveStateReads } from "../state/artifact-preserving-state-reads.js";
 import {
-  closeOAgentDatabasesAsync,
-  resolveOAgentSqlitePath,
-} from "../state/o-agent-db.js";
-import { assertODatabasesReady } from "../state/o-database-preflight.js";
-import * as stateReads from "../state/o-state-db-readonly.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  resolveAurotroneAgentSqlitePath,
+} from "../state/aurotrone-agent-db.js";
+import { assertAurotroneDatabasesReady } from "../state/aurotrone-database-preflight.js";
+import * as stateReads from "../state/aurotrone-state-db-readonly.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import { beginAgentDeletionJournal } from "../test-utils/agent-deletion-journal.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
 } from "../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import * as agentList from "./agent-list.js";
 import { loadCostUsageSummaryCached } from "./server-methods/usage-result-cache.js";
 import {
@@ -95,7 +95,7 @@ const mainConfig = () => ({ agents: { entries: { main: {} } } });
 function refuseStartup(agentId: string) {
   const refusal = createAgentDatabaseInspectionRefusal({
     agentId,
-    paths: [resolveOAgentSqlitePath({ agentId })],
+    paths: [resolveAurotroneAgentSqlitePath({ agentId })],
     pending: true,
     reason: "Startup preparation is pending",
   });
@@ -143,16 +143,16 @@ function costWindow(config: Parameters<typeof loadCostUsageSummaryCached>[0]["co
 it("holds background usage scans during lean startup while foreground reports can refresh", async ({
   signal,
 }) => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const config = mainConfig();
     setRuntimeConfigSnapshot(config);
     const target = seedUsage("lean-startup");
     await appendUsage(target, timestamp, 10, "assistant", "inline", config);
-    await closeOAgentDatabasesAsync();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneAgentDatabasesAsync();
+    await closeAurotroneStateDatabaseAsync();
     await withAgentDatabaseStartupAdmission(() =>
       withLiveStateReads(async () => {
-        await assertODatabasesReady({
+        await assertAurotroneDatabasesReady({
           operation: "gateway-startup",
           env: process.env,
           config,
@@ -224,9 +224,9 @@ it("leaves held usage backfill stopped when Gateway close releases the barrier",
 it.for(["discovery", "pricing", "scan admission"])(
   "aborts in-flight %s before joining the usage sidecar",
   async (phase, { signal }) =>
-    withOTestState({ scenario: "minimal" }, async () => {
+    withAurotroneTestState({ scenario: "minimal" }, async () => {
       const listeners = readGlobalSingleton(
-        Symbol.for("o.internalSessionTranscriptListeners"),
+        Symbol.for("aurotrone.internalSessionTranscriptListeners"),
       );
       if (!(listeners instanceof Set)) {
         throw new Error("Transcript listener registry is unavailable");
@@ -236,8 +236,8 @@ it.for(["discovery", "pricing", "scan admission"])(
       const release = createDeferred();
       let releaseAdmission: (() => void) | undefined;
       if (phase === "discovery") {
-        const read = stateReads.executeExistingOStateRead;
-        vi.spyOn(stateReads, "executeExistingOStateRead").mockImplementation(
+        const read = stateReads.executeExistingAurotroneStateRead;
+        vi.spyOn(stateReads, "executeExistingAurotroneStateRead").mockImplementation(
           async (...args) => {
             if (args[1].type === "agentDatabaseDeletion.snapshot") {
               entered.resolve();
@@ -262,7 +262,7 @@ it.for(["discovery", "pricing", "scan admission"])(
         const prepare = pricing.prepareUsageCostPricing;
         vi.spyOn(pricing, "prepareUsageCostPricing").mockImplementation(async (...args) => {
           const result = await prepare(...args);
-          const path = resolveOAgentSqlitePath({ agentId: "main" });
+          const path = resolveAurotroneAgentSqlitePath({ agentId: "main" });
           revokeSqliteDatabaseAdmissionsForPath(path);
           releaseAdmission = await acquireSqliteDatabaseAdmissionTurn(path);
           entered.resolve();
@@ -289,7 +289,7 @@ it.for(["discovery", "pricing", "scan admission"])(
 it("keeps usage backfill and all-agent totals available while another agent's deletion drains", async ({
   signal,
 }) => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const wait = <T>(work: PromiseLike<T>) => withinTest(work, signal);
     const config = { agents: { entries: { main: {}, retiring: {} } } };
     setRuntimeConfigSnapshot(config);
@@ -396,7 +396,7 @@ it("keeps usage backfill and all-agent totals available while another agent's de
 it("coalesces usage through alias cleanup, flushes exact reads, and recovers deferred appends after restart", async ({
   signal,
 }) => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const config = mainConfig();
     setRuntimeConfigSnapshot(config);
     const target = seedUsage("usage-coalescing");
@@ -459,8 +459,8 @@ it("coalesces usage through alias cleanup, flushes exact reads, and recovers def
       await lifetime.stop();
       expect(refresh).toHaveBeenCalledTimes(2);
       vi.useRealTimers();
-      await closeOAgentDatabasesAsync();
-      await closeOStateDatabaseAsync();
+      await closeAurotroneAgentDatabasesAsync();
+      await closeAurotroneStateDatabaseAsync();
       listAgents.mockRestore();
       const recovered = createDeferred();
       sessionCostUsageNotifications.onUpdated = () => recovered.resolve();
@@ -485,7 +485,7 @@ it("coalesces usage through alias cleanup, flushes exact reads, and recovers def
 it("projects committed usage after startup preparation without borrowing its expired context", async ({
   signal,
 }) => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const wait = <T>(work: PromiseLike<T>) => withinTest(work, signal);
     const config = mainConfig();
     const target = seedUsage("usage-admission");
@@ -565,7 +565,7 @@ it("projects committed usage after startup preparation without borrowing its exp
 it("skips a full usage scan for internal cleanup unless a visible chat inherits history", async ({
   signal,
 }) => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const config = mainConfig();
     setRuntimeConfigSnapshot(config);
     const storePath = resolveSessionStorePathForScope({ agentId: "main" }, config);
@@ -617,7 +617,7 @@ it("skips a full usage scan for internal cleanup unless a visible chat inherits 
 });
 
 it("publishes a removal held by lean startup only for the removed chat's agent", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const config = { agents: { ownership: "explicit" as const, entries: { main: {}, alpha: {} } } };
     setRuntimeConfigSnapshot(config);
     const requested = vi
@@ -650,7 +650,7 @@ it("publishes a removal held by lean startup only for the removed chat's agent",
 });
 
 it("queues usage for visible transcript updates only", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const config = mainConfig();
     const visible = seedUsage("visible-usage");
     const internal = seedUsage("hidden-usage", "main", "internal-session-effects:run");
@@ -676,7 +676,7 @@ it("queues usage for visible transcript updates only", async () => {
 it("routes startup, shared selectors, invalidations, and admitted topology owners", async ({
   signal,
 }) => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const agents = { ownership: "explicit" as const, entries: { main: {}, alpha: {}, beta: {} } };
     let config: Parameters<typeof costWindow>[0] = { agents };
     setRuntimeConfigSnapshot(config);

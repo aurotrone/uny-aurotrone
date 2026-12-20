@@ -2,13 +2,13 @@ import { expect, it, vi } from "vitest";
 import type { UpdateDatabaseBackup } from "../../infra/update-database-backup.js";
 import * as restore from "../../infra/update-database-restore.js";
 import type { UpdateRunResult } from "../../infra/update-runner-types.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { restoreFailedUpdateDatabases } from "./update-command-database-backup.js";
 
 it.each([false, true])(
   "labels a failed rollback by what it touched (touched: %s)",
   async (touched) => {
-    await withOTestState(
+    await withAurotroneTestState(
       { scenario: "external-service", label: "rollback-start" },
       async (state) => {
         const failure = new Error("database is locked");

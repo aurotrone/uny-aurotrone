@@ -16,13 +16,13 @@ const HEADER = "#!/bin/sh\n# Aurotrone Bun launcher\n";
 const BODY = `bun= entry= records=0 malformed=
 while IFS= read -r line; do
   case $line in
-    '#o-bun='*)
+    '#aurotrone-bun='*)
       [ "$records" -eq 0 ] || malformed=1
-      bun=\${line#'#o-bun='}
+      bun=\${line#'#aurotrone-bun='}
       records=1 ;;
-    '#o-entry='*)
+    '#aurotrone-entry='*)
       [ "$records" -eq 1 ] || malformed=1
-      entry=\${line#'#o-entry='}
+      entry=\${line#'#aurotrone-entry='}
       records=2 ;;
     *) [ "$records" -eq 0 ] || malformed=1 ;;
   esac
@@ -63,7 +63,7 @@ export function renderBunCliLauncher(target) {
   if (issue) {
     throw new Error(issue);
   }
-  return `${HEADER}${BODY}#o-bun=${target.bunPath}\n#o-entry=${target.entryPath}\n`;
+  return `${HEADER}${BODY}#aurotrone-bun=${target.bunPath}\n#aurotrone-entry=${target.entryPath}\n`;
 }
 
 /** @param {string} content */
@@ -72,7 +72,7 @@ export function parseBunCliLauncher(content) {
     return null;
   }
   try {
-    const match = /\n#o-bun=([^\r\n]*)\n#o-entry=([^\r\n]*)\n$/u.exec(content);
+    const match = /\n#aurotrone-bun=([^\r\n]*)\n#aurotrone-entry=([^\r\n]*)\n$/u.exec(content);
     if (!match) {
       return null;
     }
@@ -122,7 +122,7 @@ function samePath(left, right) {
 
 /** @param {{packageRoot: string, bunPath: string, binDir: string}} params */
 export function inspectBunCliLauncher(params) {
-  const target = { bunPath: params.bunPath, entryPath: join(params.packageRoot, "o.mjs") };
+  const target = { bunPath: params.bunPath, entryPath: join(params.packageRoot, "aurotrone.mjs") };
   const content = renderBunCliLauncher(target);
   const path = join(params.binDir, "aurotrone");
   let stat;
@@ -166,7 +166,7 @@ export function installBunCliLauncher(params) {
   }
   const content = renderBunCliLauncher({
     bunPath: params.bunPath,
-    entryPath: join(params.packageRoot, "o.mjs"),
+    entryPath: join(params.packageRoot, "aurotrone.mjs"),
   });
   mkdirSync(params.binDir, { recursive: true });
   const temporary = mkdtempSync(join(params.binDir, ".aurotrone-launcher-"));

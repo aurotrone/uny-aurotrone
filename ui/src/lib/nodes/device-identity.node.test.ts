@@ -35,7 +35,7 @@ it("shares the first browser identity across simultaneous fresh documents", asyn
   ]);
 
   expect(second).toEqual(first);
-  expect(JSON.parse(localStorage.getItem("o-device-identity-v1")!)).toMatchObject(first);
+  expect(JSON.parse(localStorage.getItem("aurotrone-device-identity-v1")!)).toMatchObject(first);
 });
 
 it("keeps one page identity for overlapping connects without browser storage", async () => {

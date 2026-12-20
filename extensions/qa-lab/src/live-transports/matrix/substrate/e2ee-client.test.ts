@@ -1,8 +1,8 @@
 import { access, stat } from "node:fs/promises";
-import { PlatformMessageNotDispatchedError } from "o/plugin-sdk/error-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createMatrixQaE2eeObservedEventRecorder,
@@ -27,8 +27,8 @@ const runtimeFixture = vi.hoisted(() => ({
   discard: vi.fn(),
 }));
 
-vi.mock("o/plugin-sdk/qa-runner-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/qa-runner-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/qa-runner-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/qa-runner-runtime")>()),
   loadQaRunnerBundledPluginTestApi: async () => ({
     setMatrixRuntime: (runtime: Pick<PluginRuntime, "logging">) => {
       runtimeFixture.logging = runtime.logging;

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { GatewayOIdConfig } from "../../config/types.gateway.js";
+import type { GatewayAurotroneIdConfig } from "../../config/types.gateway.js";
 
 const effects = vi.hoisted(() => ({
   spawn: vi.fn(),
@@ -34,7 +34,7 @@ vi.mock("node:dgram", async (importOriginal) => {
   };
 });
 
-const { createOIdService } = await import("./service.js");
+const { createAurotroneIdService } = await import("./service.js");
 
 const log = { info: vi.fn(), warn: vi.fn() };
 let fetchSpy: ReturnType<typeof vi.spyOn>;
@@ -56,7 +56,7 @@ function expectNoEffects() {
 }
 
 describe("Aurotrone ID with the Labs switch off", () => {
-  it.each<[string, GatewayOIdConfig | undefined]>([
+  it.each<[string, GatewayAurotroneIdConfig | undefined]>([
     ["absent", undefined],
     ["explicitly off", { enabled: false }],
     [
@@ -70,9 +70,9 @@ describe("Aurotrone ID with the Labs switch off", () => {
       },
     ],
   ])("starts no child, opens no sockets and calls no service when %s", async (_label, config) => {
-    const service = createOIdService({
+    const service = createAurotroneIdService({
       getConfig: () => config,
-      getStateDir: () => "/nonexistent/o-id-inert-test",
+      getStateDir: () => "/nonexistent/aurotrone-id-inert-test",
       getGatewayServer: () => undefined,
       log,
     });
@@ -87,14 +87,14 @@ describe("Aurotrone ID with the Labs switch off", () => {
   });
 
   it("reads only the local auro record for saved token bindings at Gateway start", async () => {
-    const { createOIdAuthority } = await import("./authority.js");
-    const { memoryStore } = await import("./o-id.test-support.js");
-    const service = createOIdService({
+    const { createAurotroneIdAuthority } = await import("./authority.js");
+    const { memoryStore } = await import("./aurotrone-id.test-support.js");
+    const service = createAurotroneIdService({
       getConfig: () => ({ enabled: false, relayUrl: "https://relay.example.test/" }),
-      getStateDir: () => "/nonexistent/o-id-inert-test",
+      getStateDir: () => "/nonexistent/aurotrone-id-inert-test",
       getGatewayServer: () => undefined,
       log,
-      createAuthority: async () => createOIdAuthority(memoryStore()),
+      createAuthority: async () => createAurotroneIdAuthority(memoryStore()),
     });
     await service.loadTokenBindings();
     await service.reconcileRuntimePolicy();
@@ -105,15 +105,15 @@ describe("Aurotrone ID with the Labs switch off", () => {
   });
 
   it("returns to inert after the switch turns off again", async () => {
-    const { createOIdAuthority } = await import("./authority.js");
-    const { memoryStore } = await import("./o-id.test-support.js");
-    let config: GatewayOIdConfig | undefined = { enabled: true };
-    const service = createOIdService({
+    const { createAurotroneIdAuthority } = await import("./authority.js");
+    const { memoryStore } = await import("./aurotrone-id.test-support.js");
+    let config: GatewayAurotroneIdConfig | undefined = { enabled: true };
+    const service = createAurotroneIdService({
       getConfig: () => config,
-      getStateDir: () => "/nonexistent/o-id-inert-test",
+      getStateDir: () => "/nonexistent/aurotrone-id-inert-test",
       getGatewayServer: () => undefined,
       log,
-      createAuthority: async () => createOIdAuthority(memoryStore()),
+      createAuthority: async () => createAurotroneIdAuthority(memoryStore()),
     });
     await service.reconcileRuntimePolicy();
     vi.clearAllMocks();

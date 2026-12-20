@@ -32,12 +32,12 @@ import {
   waitForStoreWriterDrain,
 } from "../shared/store-writer-queue.js";
 import { shortenHomePath } from "../utils.js";
-import type { OAgentDatabaseOptions } from "./o-agent-db-contract.js";
-import { resolveOAgentSqlitePath } from "./o-agent-db.paths.js";
+import type { AurotroneAgentDatabaseOptions } from "./aurotrone-agent-db-contract.js";
+import { resolveAurotroneAgentSqlitePath } from "./aurotrone-agent-db.paths.js";
 import {
   agentDatabaseWriteAdmissionState as admission,
   type AgentDatabaseWriteTiming,
-} from "./o-agent-write-admission-state.js";
+} from "./aurotrone-agent-write-admission-state.js";
 
 type ReservationTiming = AgentDatabaseWriteTiming & {
   blockingOperation?: string;
@@ -84,10 +84,10 @@ function currentHolder(storePath: string) {
   return admission.queues.get(storePath)?.holders?.at(-1)?.timing;
 }
 
-export function hasActiveOAgentWriteReservation(
-  options: OAgentDatabaseOptions,
+export function hasActiveAurotroneAgentWriteReservation(
+  options: AurotroneAgentDatabaseOptions,
 ): boolean {
-  const pathname = resolveOAgentSqlitePath(options);
+  const pathname = resolveAurotroneAgentSqlitePath(options);
   const canonicalPath = getSqliteDatabaseAdmissionSourceForPath(pathname)?.canonicalPath;
   return (
     admission.acquisition !== undefined ||
@@ -119,7 +119,7 @@ function observeBlockingWriter(storePath: string, observed: ReservationTiming): 
   }
 }
 
-const reservationDiagnostics = channel("o.agent-database.reservation");
+const reservationDiagnostics = channel("aurotrone.agent-database.reservation");
 type WorkerReservationCaller = "session-reclamation.close";
 type DirectReservationCaller =
   | "session-manager.write"
@@ -205,8 +205,8 @@ function observeWriteAdmission<T>(
   );
 }
 
-export function runOAgentWriteAdmission<T>(
-  options: OAgentDatabaseOptions,
+export function runAurotroneAgentWriteAdmission<T>(
+  options: AurotroneAgentDatabaseOptions,
   run: (identity: DatabasePathIdentity, assertCurrent: () => void) => Promise<T> | T,
   reentrant = false,
   timing?: AgentDatabaseWriteTiming,
@@ -214,8 +214,8 @@ export function runOAgentWriteAdmission<T>(
   caller?: DirectReservationCaller,
   concurrentBoardReads?: "transcript-only",
 ): Promise<T> {
-  return runOAgentPathWriteAdmission(
-    resolveOAgentSqlitePath(options),
+  return runAurotroneAgentPathWriteAdmission(
+    resolveAurotroneAgentSqlitePath(options),
     run,
     reentrant,
     timing,
@@ -225,8 +225,8 @@ export function runOAgentWriteAdmission<T>(
   );
 }
 
-export function runOAgentPreparedWriteAdmission<
-  Source extends { options: OAgentDatabaseOptions; identity: DatabasePathIdentity },
+export function runAurotroneAgentPreparedWriteAdmission<
+  Source extends { options: AurotroneAgentDatabaseOptions; identity: DatabasePathIdentity },
   T,
 >(
   prepare: () => Promise<Source>,
@@ -243,7 +243,7 @@ export function runOAgentPreparedWriteAdmission<
     prepare,
     (source) =>
       runAgentDatabasePathWriteAdmission(
-        resolveOAgentSqlitePath(source.options),
+        resolveAurotroneAgentSqlitePath(source.options),
         (identity, assertCurrent) => run(source, identity, assertCurrent),
         reentrant,
         undefined,
@@ -257,7 +257,7 @@ export function runOAgentPreparedWriteAdmission<
   );
 }
 
-export function runOAgentPathWriteAdmission<T>(
+export function runAurotroneAgentPathWriteAdmission<T>(
   pathname: string,
   run: (identity: DatabasePathIdentity, assertCurrent: () => void) => Promise<T> | T,
   reentrant = false,
@@ -436,8 +436,8 @@ async function runAgentDatabasePathWriteAdmission<T>(
   }
 }
 
-export async function runOAgentWorkerWrite<T>(
-  options: OAgentDatabaseOptions,
+export async function runAurotroneAgentWorkerWrite<T>(
+  options: AurotroneAgentDatabaseOptions,
   run: () => Promise<T>,
   timing?: AgentDatabaseWriteTiming,
   signal?: AbortSignal,
@@ -447,7 +447,7 @@ export async function runOAgentWorkerWrite<T>(
 ): Promise<T> {
   const budget = priority === "background" ? { deferredMs: 0 } : priority;
   if (budget && budget.deferredMs < MAX_BACKGROUND_DEFERRAL_MS) {
-    const storePath = await resolveDatabasePathKeyAsync(resolveOAgentSqlitePath(options));
+    const storePath = await resolveDatabasePathKeyAsync(resolveAurotroneAgentSqlitePath(options));
     let queue = admission.queues.get(storePath);
     while (queue?.drainPromise) {
       const remaining = MAX_BACKGROUND_DEFERRAL_MS - budget.deferredMs;
@@ -472,7 +472,7 @@ export async function runOAgentWorkerWrite<T>(
     timing,
     (observed) =>
       runAgentDatabasePathWriteAdmission(
-        resolveOAgentSqlitePath(options),
+        resolveAurotroneAgentSqlitePath(options),
         () => withSqliteWorkerReservationObservation(worker, run),
         true,
         observed,
@@ -486,15 +486,15 @@ export async function runOAgentWorkerWrite<T>(
   );
 }
 
-export function runOAgentBoardReadAdmission<T>(
-  options: OAgentDatabaseOptions,
+export function runAurotroneAgentBoardReadAdmission<T>(
+  options: AurotroneAgentDatabaseOptions,
   run: () => Promise<T>,
   snapshotOnly = false,
 ): Promise<T> {
   if (snapshotOnly) {
     return run();
   }
-  const pathname = resolveOAgentSqlitePath(options);
+  const pathname = resolveAurotroneAgentSqlitePath(options);
   return acquireAgentDatabaseWriter(
     undefined,
     () => readDatabasePathIdentity(pathname),
@@ -519,14 +519,14 @@ export function runOAgentBoardReadAdmission<T>(
   );
 }
 
-export async function runOAgentWriteAdmissions<T>(
-  options: readonly (OAgentDatabaseOptions & { readIdentity?: DatabasePathIdentity })[],
+export async function runAurotroneAgentWriteAdmissions<T>(
+  options: readonly (AurotroneAgentDatabaseOptions & { readIdentity?: DatabasePathIdentity })[],
   run: () => Promise<T> | T,
   signal?: AbortSignal,
 ): Promise<T> {
   signal?.throwIfAborted();
   const requested = new Map(
-    options.map((option) => [resolveOAgentSqlitePath(option), option]),
+    options.map((option) => [resolveAurotroneAgentSqlitePath(option), option]),
   );
   const inherited = [...admission.queues.keys()].filter((pathname) =>
     isActiveStoreWriter(admission.queues, pathname),
@@ -562,7 +562,7 @@ export async function runOAgentWriteAdmissions<T>(
       );
       const physical = new Map<
         string,
-        OAgentDatabaseOptions & { readIdentity?: DatabasePathIdentity }
+        AurotroneAgentDatabaseOptions & { readIdentity?: DatabasePathIdentity }
       >();
       for (const [pathname, option] of selected) {
         const identity = physicalKey(pathname);

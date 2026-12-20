@@ -3,10 +3,10 @@ import type { Message } from "grammy/types";
 import {
   createFinalizableDraftStreamControlsForState,
   takeMessageIdAfterStop,
-} from "o/plugin-sdk/channel-outbound";
-import type { ReplyToMode } from "o/plugin-sdk/config-contracts";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { isSingleUseReplyToMode } from "o/plugin-sdk/reply-reference";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import type { ReplyToMode } from "aurotrone/plugin-sdk/config-contracts";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { isSingleUseReplyToMode } from "aurotrone/plugin-sdk/reply-reference";
 import {
   TelegramPreviewTurn,
   resolveTelegramGroupPreviewIntervalMs,

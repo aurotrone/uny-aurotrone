@@ -1,5 +1,5 @@
 import { once } from "node:events";
-import { createRealtimeVoiceAudioPortSender } from "o/plugin-sdk/realtime-voice";
+import { createRealtimeVoiceAudioPortSender } from "aurotrone/plugin-sdk/realtime-voice";
 import { assert, expect, it, vi } from "vitest";
 import { createRealtimePlaybackFixture } from "./realtime-playback.integration.test-support.js";
 

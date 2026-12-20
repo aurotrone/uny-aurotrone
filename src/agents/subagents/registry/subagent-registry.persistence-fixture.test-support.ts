@@ -10,8 +10,8 @@ import { onAgentEvent } from "../../../infra/agent-events.js";
 import { throwCollectedErrors } from "../../../infra/error-graph-internal.js";
 import { isPathInside } from "../../../infra/path-guards.js";
 import { getActiveGatewayRootWorkCount } from "../../../process/gateway-work-admission.js";
-import { listOAgentDatabasesForTest } from "../../../state/o-agent-db.test-support.js";
-import { closeOStateDatabaseForTest } from "../../../state/o-state-db.js";
+import { listAurotroneAgentDatabasesForTest } from "../../../state/aurotrone-agent-db.test-support.js";
+import { closeAurotroneStateDatabaseForTest } from "../../../state/aurotrone-state-db.js";
 import { captureEnv, setTestEnvValue } from "../../../test-utils/env.js";
 import { cleanupSessionStateForTest } from "../../../test-utils/session-state-cleanup.js";
 import { observeRootWork } from "./subagent-registry.browser-cleanup.test-support.js";
@@ -67,12 +67,12 @@ export function activateSubagentPersistenceRegistry(
 export async function closeSubagentPersistenceFixtureDatabases(params: {
   stateDir: string;
   cleanupSessionState: typeof cleanupSessionStateForTest;
-  listAgentDatabases: typeof listOAgentDatabasesForTest;
-  closeStateDatabase: typeof closeOStateDatabaseForTest;
+  listAgentDatabases: typeof listAurotroneAgentDatabasesForTest;
+  closeStateDatabase: typeof closeAurotroneStateDatabaseForTest;
 }) {
   await params.cleanupSessionState({ stateDir: params.stateDir });
   for (const [label, listDatabases] of [
-    ["seed", listOAgentDatabasesForTest],
+    ["seed", listAurotroneAgentDatabasesForTest],
     ["post-reset", params.listAgentDatabases],
   ] as const) {
     expect(
@@ -80,7 +80,7 @@ export async function closeSubagentPersistenceFixtureDatabases(params: {
       `${label} agent handles closed before fixture removal`,
     ).toEqual([]);
   }
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   params.closeStateDatabase();
 }
 
@@ -138,7 +138,7 @@ export function useSubagentPersistenceFixture() {
     settle,
     async allocateStateDir() {
       expect(tempStateDir, "Persistence fixture already owns a state directory").toBeNull();
-      tempStateDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-subagent-"));
+      tempStateDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-subagent-"));
       setTestEnvValue("AUROTRONE_STATE_DIR", tempStateDir);
     },
     get stateDir(): string {

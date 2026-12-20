@@ -1,10 +1,10 @@
-package ai.o.app
+package ai.aurotrone.app
 
-import ai.o.app.chat.ChatComposerOwner
-import ai.o.app.gateway.GatewayRegistryEntry
-import ai.o.app.gateway.GatewayRegistryEntryKind
-import ai.o.app.ui.chat.ChatComposerStateStore
-import ai.o.app.ui.chat.PendingAttachment
+import ai.aurotrone.app.chat.ChatComposerOwner
+import ai.aurotrone.app.gateway.GatewayRegistryEntry
+import ai.aurotrone.app.gateway.GatewayRegistryEntryKind
+import ai.aurotrone.app.ui.chat.ChatComposerStateStore
+import ai.aurotrone.app.ui.chat.PendingAttachment
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -344,10 +344,10 @@ class MainViewModelTest {
     runBlocking {
       val (viewModel, _) = createViewModel()
       val removed =
-        ai.o.app.chat
+        ai.aurotrone.app.chat
           .ChatComposerOwner("gateway-a", "main", "main")
       val retained =
-        ai.o.app.chat
+        ai.aurotrone.app.chat
           .ChatComposerOwner("gateway-b", "main", "main")
       viewModel.chatComposerState.textDrafts[removed] = "private a"
       viewModel.chatComposerState.textDrafts[retained] = "private b"
@@ -395,19 +395,19 @@ class MainViewModelTest {
     runBlocking {
       val (viewModel, _) = createViewModel()
       val alias =
-        ai.o.app.chat
+        ai.aurotrone.app.chat
           .ChatComposerOwner("gateway-a", "main", "main")
       val canonical =
-        ai.o.app.chat
+        ai.aurotrone.app.chat
           .ChatComposerOwner("gateway-a", "main", "agent:main:device")
       val provisional =
-        ai.o.app.chat
+        ai.aurotrone.app.chat
           .ChatComposerOwner("gateway-a", "placeholder", "main", routingVerified = false)
       val sibling =
-        ai.o.app.chat
+        ai.aurotrone.app.chat
           .ChatComposerOwner("gateway-a", "main", "agent:main:other")
       val otherAgent =
-        ai.o.app.chat
+        ai.aurotrone.app.chat
           .ChatComposerOwner("gateway-a", "work", "agent:main:device")
       val mediaAuthorizationId = requireNotNull(viewModel.chatComposerState.beginMediaAcquisition(canonical))
       listOf(alias, canonical, provisional, sibling, otherAgent).forEach { owner ->
@@ -485,7 +485,7 @@ class MainViewModelTest {
     val intent: Intent? = shadowOf(app).nextStartedService
     assertNotNull(intent)
     assertEquals(NodeForegroundService::class.java.name, intent?.component?.className)
-    assertEquals("ai.o.app.action.RESUME", intent?.action)
+    assertEquals("ai.aurotrone.app.action.RESUME", intent?.action)
   }
 
   private fun createViewModel(

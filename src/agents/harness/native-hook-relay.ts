@@ -7,7 +7,7 @@ import {
 import { racePromiseWithAbortSignal } from "../../infra/abort-signal.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { runInDetachedAsyncContext } from "../../shared/detached-async-context.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { retainBeforeToolCallForNativeHookRelay } from "./host-private-capabilities.js";
 import {
   formatNativeHookRelayApprovalPresentation as formatNativeHookRelayApprovalPresentationForTests,
@@ -88,7 +88,7 @@ const DEFAULT_RELAY_TTL_MS = 30 * 60 * 1000;
 const log = createSubsystemLogger("agents/harness/native-hook-relay");
 
 const { relays, relayBridges, invocations } = nativeHookRelayState;
-const RELAY_LIFETIME = "__oNativeHookRelayLifetimeV1";
+const RELAY_LIFETIME = "__aurotroneNativeHookRelayLifetimeV1";
 
 type RelayLifetimeRegistration = ActiveNativeHookRelayRegistration & {
   [RELAY_LIFETIME]?: RelayLifetime;
@@ -198,7 +198,7 @@ function registerNativeHookRelayInternal(
   const allowedEvents = params.allowedEvents?.length
     ? [...new Set(params.allowedEvents)]
     : NATIVE_HOOK_RELAY_EVENTS;
-  const stateDbPath = resolveOStateSqlitePath();
+  const stateDbPath = resolveAurotroneStateSqlitePath();
   let partialRegistration: ActiveNativeHookRelayRegistration | undefined;
   const policy = prepareNativeHookRelayMcpPolicy(
     params,
@@ -704,7 +704,7 @@ export async function dispatchNativeHookRelayHttpCallback(
   req: IncomingMessage,
   res: ServerResponse,
 ): Promise<void> {
-  const match = /^\/__o__\/native-hook\/([A-Za-z0-9_-]+)$/.exec(req.url ?? "");
+  const match = /^\/__aurotrone__\/native-hook\/([A-Za-z0-9_-]+)$/.exec(req.url ?? "");
   const relayId = match?.[1];
   const registration = relayId ? relays.get(relayId) : undefined;
   const bridge = relayId ? nativeHookRelayState.relayBridges.get(relayId) : undefined;

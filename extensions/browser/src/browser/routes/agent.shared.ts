@@ -1,4 +1,4 @@
-import { asNonArrayRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { asNonArrayRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveCdpControlPolicy } from "../cdp-reachability-policy.js";
 import { redactCdpErrorText } from "../cdp.helpers.js";
 import { getCurrentHistoryUrlViaCdp } from "../cdp.js";

@@ -6,7 +6,7 @@ import { getResolvedLoggerSettings, resetLogger, setLoggerOverride } from "./log
 import { loggingState } from "./state.js";
 
 const defaultMaxFileBytes = 100 * 1024 * 1024;
-const testLogPath = path.join(os.tmpdir(), "o-test-env-log-level.log");
+const testLogPath = path.join(os.tmpdir(), "aurotrone-test-env-log-level.log");
 function configure(overrides: Parameters<typeof setLoggerOverride>[0]) {
   setLoggerOverride({
     level: "error",

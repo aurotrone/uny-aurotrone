@@ -1,7 +1,7 @@
 ---
 name: session-memory
 description: "Save session context to memory on manual or automatic reset"
-homepage: https://docs.o.ai/automation/hooks#session-memory
+homepage: https://docs.aurotrone.ai/automation/hooks#session-memory
 metadata:
   {
     "aurotrone":

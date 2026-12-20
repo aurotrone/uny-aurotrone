@@ -1,15 +1,15 @@
 import { expect, it } from "vitest";
 import * as admission from "../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../infra/sqlite-worker-owner-probe.test-support.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { ensureSessionGroupCatalog, readSessionGroupCatalog } from "./session-group-catalog.js";
 import { ensureSessionGroupRegistered } from "./session-groups.js";
 
 it.each(["transaction", "commit"] as const)(
   "refuses registration revoked at %s admission",
   async (stage) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       await ensureSessionGroupRegistered("Existing");
       const stages: string[] = [];
       let current = true;
@@ -41,7 +41,7 @@ it.each(["transaction", "commit"] as const)(
 );
 
 it("reconciles a granted registration after close without replaying the mutation", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     await ensureSessionGroupCatalog();
     let closing: Promise<void> | undefined;
     let commits = 0;
@@ -49,7 +49,7 @@ it("reconciles a granted registration after close without replaying the mutation
       callback(request, grant);
       if (request.stage === "commit") {
         commits++;
-        closing = closeOStateDatabaseAsync();
+        closing = closeAurotroneStateDatabaseAsync();
       }
     });
     try {

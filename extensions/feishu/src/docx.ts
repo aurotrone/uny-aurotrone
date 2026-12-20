@@ -1,14 +1,14 @@
 import type * as Lark from "@larksuiteoapi/node-sdk";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import type { OutboundMediaAccess } from "o/plugin-sdk/media-runtime";
-import { resolveOutboundMediaAccessForConfig } from "o/plugin-sdk/outbound-media";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import type { OutboundMediaAccess } from "aurotrone/plugin-sdk/media-runtime";
+import { resolveOutboundMediaAccessForConfig } from "aurotrone/plugin-sdk/outbound-media";
 import {
   filterStringEntries,
   normalizeOptionalString,
   uniqueStrings,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { Type } from "typebox";
-import type { OPluginApi } from "../runtime-api.js";
+import type { AurotronePluginApi } from "../runtime-api.js";
 import { assertFeishuApiSuccess } from "./api-response.js";
 import { resolveConfiguredHttpTimeoutMs } from "./client-timeout.js";
 import { createFeishuClient } from "./client.js";
@@ -650,7 +650,7 @@ async function getBlock(client: Lark.Client, docToken: string, blockId: string) 
   };
 }
 
-export function registerFeishuDocTools(api: OPluginApi) {
+export function registerFeishuDocTools(api: AurotronePluginApi) {
   registerFeishuTool(api, {
     family: "doc",
     name: "feishu_doc",

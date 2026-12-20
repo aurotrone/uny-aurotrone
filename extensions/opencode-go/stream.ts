@@ -1,15 +1,15 @@
-import { asPositiveFiniteNumber } from "o/plugin-sdk/number-runtime";
+import { asPositiveFiniteNumber } from "aurotrone/plugin-sdk/number-runtime";
 import type {
   ProviderRuntimeModel,
   ProviderWrapStreamFnContext,
-} from "o/plugin-sdk/plugin-entry";
-import { resolveProviderRequestHeaders } from "o/plugin-sdk/provider-http";
-import { buildProviderStreamFamilyHooks } from "o/plugin-sdk/provider-stream-family";
+} from "aurotrone/plugin-sdk/plugin-entry";
+import { resolveProviderRequestHeaders } from "aurotrone/plugin-sdk/provider-http";
+import { buildProviderStreamFamilyHooks } from "aurotrone/plugin-sdk/provider-stream-family";
 import {
   createOpenAICompatibleCompletionsThinkingOffWrapper,
   createPayloadPatchStreamWrapper,
   stripReasoningReplayPayload,
-} from "o/plugin-sdk/provider-stream-shared";
+} from "aurotrone/plugin-sdk/provider-stream-shared";
 import {
   isOpencodeGoFixedAnthropicReasoningModelId,
   isOpencodeGoKimiNoReasoningModelId,

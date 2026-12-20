@@ -7,9 +7,9 @@ import {
 } from "../../test/helpers/gateway-integration-fixtures.js";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { captureSessionControllerSettlement } from "../sessions/session-controller.lifecycle.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { acquireTestPortBlock } from "../test-utils/port-claims.js";
 import { sendChatAndWait } from "./gateway-chat-fixture.test-support.js";
 import { loadSessionEntryAsync } from "./session-entry-load.test-support.js";
@@ -20,7 +20,7 @@ import { buildMockOpenAiResponsesProvider } from "./test-openai-responses-model.
 it("starts goals in new, completed-turn, and interrupted sessions without losing history", async ({
   signal,
 }) => {
-  const state = await createOTestState({
+  const state = await createAurotroneTestState({
     label: "chat-send-goal-first-turn",
     env: createPluginEnabledGatewayTestEnv(),
   });
@@ -74,7 +74,7 @@ it("starts goals in new, completed-turn, and interrupted sessions without losing
         providers: { [model.providerId]: { ...model.config, agentRuntime: { id: "aurotrone" } } },
       },
       hooks: { enabled: false },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     await state.writeConfig(cfg);
     const { client, server } = await startGatewayWithClient({
       cfg,

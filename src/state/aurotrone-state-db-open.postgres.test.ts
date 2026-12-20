@@ -15,34 +15,34 @@ import * as readOnlyWorker from "../infra/sqlite-readonly-worker.js";
 import { readMeetingTranscriptMigrationDetectionState } from "../infra/state-migrations.meeting-transcripts-detection.js";
 import * as generationInspection from "../infra/update-candidate-state.inspection.js";
 import { createUpdateDoctorDatabaseWriteCapture } from "../infra/update-doctor-result.js";
-import { readActiveOAgentDatabaseLeasesReadOnly } from "./o-agent-db-lease-inspection.js";
-import { AurotroneStateDatabaseCache } from "./o-state-db-cache.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./o-state-db-contract.js";
-import { openDoctorStateSchemaReadAdmission } from "./o-state-db-doctor-schema.js";
+import { readActiveAurotroneAgentDatabaseLeasesReadOnly } from "./aurotrone-agent-db-lease-inspection.js";
+import { openAuroStateDatabaseCache } from "./aurotrone-state-db-cache.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
+import { openDoctorStateSchemaReadAdmission } from "./aurotrone-state-db-doctor-schema.js";
 import {
-  executeExistingOStateRead,
+  executeExistingAurotroneStateRead,
   withArtifactPreservingStateReads,
-  withOStateDatabaseReadSnapshot,
-} from "./o-state-db-readonly.js";
-import { ensureAgentDatabaseLeaseSchema } from "./o-state-db-schema-additive.js";
+  withAurotroneStateDatabaseReadSnapshot,
+} from "./aurotrone-state-db-readonly.js";
+import { ensureAgentDatabaseLeaseSchema } from "./aurotrone-state-db-schema-additive.js";
 import {
-  closeOStateDatabaseAsync,
-  detectOStateDatabaseSchemaMigrations,
-  openOStateDatabase,
-  openOStateDatabaseForDoctor,
-  prepareOStateDatabaseSchema,
-  repairOStateDatabaseIndexesForDoctor,
-  repairOStateDatabaseReadabilityForDoctor,
-  runOStateWriteTransaction,
-} from "./o-state-db.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
+  closeAurotroneStateDatabaseAsync,
+  detectAurotroneStateDatabaseSchemaMigrations,
+  openAurotroneStateDatabase,
+  openAurotroneStateDatabaseForDoctor,
+  prepareAurotroneStateDatabaseSchema,
+  repairAurotroneStateDatabaseIndexesForDoctor,
+  repairAurotroneStateDatabaseReadabilityForDoctor,
+  runAurotroneStateWriteTransaction,
+} from "./aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
 import {
   cleanupPostgresStateFixture,
   installPostgresStateFixture,
   readPostgresStateFixtureArtifacts as readStateArtifacts,
-} from "./o-state-db.postgres-fixture.test-support.js";
+} from "./aurotrone-state-db.postgres-fixture.test-support.js";
 
-const configured: unknown = getEnvironmentData("o.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
@@ -50,7 +50,7 @@ describe.skipIf(!connection)("PostgreSQL shared-state opening", () => {
   it("reads warm and cold discovery state without copying or changing the PostgreSQL anchor", async () => {
     const directory = tempDirs.make("state-discovery-postgres-");
     const env = { ...process.env, AUROTRONE_STATE_DIR: directory };
-    const pathname = resolveOStateSqlitePath(env);
+    const pathname = resolveAurotroneStateSqlitePath(env);
     const options = { path: pathname, env };
     const client = new pg.Client({ connectionString: connection });
     await client.connect();
@@ -60,7 +60,7 @@ describe.skipIf(!connection)("PostgreSQL shared-state opening", () => {
     const valueJson = JSON.stringify({ source: "PostgreSQL" });
     try {
       namespace = withEngineStoreAdmission(() =>
-        runOStateWriteTransaction(({ db }) => {
+        runAurotroneStateWriteTransaction(({ db }) => {
           ensureAgentDatabaseLeaseSchema(db);
           db.exec(`INSERT INTO migration_runs (id, started_at, status, report_json)
             VALUES ('meeting-import', 1, 'imported', '{}');
@@ -78,12 +78,12 @@ describe.skipIf(!connection)("PostgreSQL shared-state opening", () => {
       );
       const artifacts = readStateArtifacts(directory, pathname);
       let prepared: Promise<{ changes: string[]; warnings: string[] }> | undefined;
-      const repairs: Array<ReturnType<typeof repairOStateDatabaseIndexesForDoctor>> = [];
+      const repairs: Array<ReturnType<typeof repairAurotroneStateDatabaseIndexesForDoctor>> = [];
       withEngineStoreAdmission(() => {
-        prepared = prepareOStateDatabaseSchema(options, "doctor-preparation");
+        prepared = prepareAurotroneStateDatabaseSchema(options, "doctor-preparation");
         for (const repair of [
-          repairOStateDatabaseIndexesForDoctor,
-          repairOStateDatabaseReadabilityForDoctor,
+          repairAurotroneStateDatabaseIndexesForDoctor,
+          repairAurotroneStateDatabaseReadabilityForDoctor,
         ]) {
           repairs.push(repair(options));
         }
@@ -94,10 +94,10 @@ describe.skipIf(!connection)("PostgreSQL shared-state opening", () => {
       }
       for (const source of ["warm", "cold"]) {
         if (source === "cold") {
-          await closeOStateDatabaseAsync();
+          await closeAurotroneStateDatabaseAsync();
         }
         withEngineStoreAdmission(() => {
-          expect(detectOStateDatabaseSchemaMigrations(options)).toEqual([]);
+          expect(detectAurotroneStateDatabaseSchemaMigrations(options)).toEqual([]);
         });
         for (const artifactPreservingReadOnly of [false, true]) {
           expect(
@@ -111,16 +111,16 @@ describe.skipIf(!connection)("PostgreSQL shared-state opening", () => {
         }
         expect(
           (
-            await readActiveOAgentDatabaseLeasesReadOnly(
+            await readActiveAurotroneAgentDatabaseLeasesReadOnly(
               options,
               openDoctorStateSchemaReadAdmission,
             )
           ).map((row) => row.lease_id),
         ).toEqual(["diagnostic-lease"]);
         const reply = await withArtifactPreservingStateReads(() =>
-          withOStateDatabaseReadSnapshot(
+          withAurotroneStateDatabaseReadSnapshot(
             () =>
-              executeExistingOStateRead(options, { type: "tui.lastSession.read", stateKey }),
+              executeExistingAurotroneStateRead(options, { type: "tui.lastSession.read", stateKey }),
             options,
           ),
         );
@@ -130,9 +130,9 @@ describe.skipIf(!connection)("PostgreSQL shared-state opening", () => {
       using anchor = openNodeSqliteDatabase(pathname, { readOnly: true });
       expect(
         anchor.prepare("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name").all(),
-      ).toEqual([{ name: "o_engine_anchor" }]);
+      ).toEqual([{ name: "aurotrone_engine_anchor" }]);
     } finally {
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       await cleanupPostgresStateFixture(client, pathname, namespace);
     }
   });
@@ -148,7 +148,7 @@ describe.skipIf(!connection)("PostgreSQL shared-state opening", () => {
       env.AUROTRONE_CONFIG_PATH,
       JSON.stringify({ database: { engine: "postgres", postgres: { connection } } }),
     );
-    const pathname = resolveOStateSqlitePath(env);
+    const pathname = resolveAurotroneStateSqlitePath(env);
     const credentialPath = path.join(directory, "client", "credentials.sqlite");
     const options = { path: pathname, env };
     installPostgresStateFixture(connection!, "state_open_cancellation");
@@ -162,14 +162,14 @@ describe.skipIf(!connection)("PostgreSQL shared-state opening", () => {
     let release: (() => Promise<void>) | undefined;
     try {
       namespace = withEngineStoreAdmission(() =>
-        runOStateWriteTransaction(({ db }) => {
+        runAurotroneStateWriteTransaction(({ db }) => {
           db.prepare(
             "INSERT INTO config_machine_state (state_key, value_json, updated_at_ms) VALUES (?, ?, ?)",
           ).run("cancelled-open-proof", '"retained"', 1);
           return expectDefined(getPostgresPhysicalFacts(db), "PostgreSQL fixture").namespace;
         }, options),
       );
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       const generations = await generationInspection.readUpdateDatabaseGenerationsIsolated(
         [credentialPath],
         { env },
@@ -221,7 +221,7 @@ describe.skipIf(!connection)("PostgreSQL shared-state opening", () => {
           await capture.admit();
           await capture.run(async () => {
             const open = () =>
-              openOStateDatabaseForDoctor({
+              openAurotroneStateDatabaseForDoctor({
                 ...options,
                 clientCredentialMigrationFromVersion: AUROTRONE_STATE_SCHEMA_VERSION,
               });
@@ -235,12 +235,12 @@ describe.skipIf(!connection)("PostgreSQL shared-state opening", () => {
             expect(refused.isOpen).toBe(false);
             expect(refused.anchor.isOpen).toBe(false);
             expect(
-              AurotroneStateDatabaseCache.getOStateDatabaseIfOpenAtPath(pathname),
+              openAuroStateDatabaseCache.getAurotroneStateDatabaseIfOpenAtPath(pathname),
             ).toBeUndefined();
             const successor = await readOnlyWorker.withSqliteReadOnlyWorkerScope(open);
             expect(successor.db).not.toBe(refused);
             const reads = observation.mock.calls.length;
-            expect(withEngineStoreAdmission(() => openOStateDatabase(options))).toBe(
+            expect(withEngineStoreAdmission(() => openAurotroneStateDatabase(options))).toBe(
               successor,
             );
             expect(observation).toHaveBeenCalledTimes(reads);
@@ -258,7 +258,7 @@ describe.skipIf(!connection)("PostgreSQL shared-state opening", () => {
         observation.mockRestore();
       }
     } finally {
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       for (const db of opened) {
         withEngineStoreAdmission(() => db.close());
         if (db.anchor.isOpen) {

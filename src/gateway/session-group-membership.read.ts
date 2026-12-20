@@ -4,14 +4,14 @@ import { listSessionEntriesReadOnly } from "../config/sessions/session-accessor.
 import { resolveSqliteReadScope } from "../config/sessions/session-accessor.sqlite-read-scope.js";
 import { toDatabaseOptions } from "../config/sessions/session-accessor.sqlite-scope-helpers.js";
 import { resolveAllAgentSessionStoreTargetsSync } from "../config/sessions/targets.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { readAgentDatabaseDeletionSnapshot } from "../state/agent-deletion-journal.read.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import type { SessionGroupMembershipSnapshot } from "./session-group-catalog.types.js";
 import type { SessionMutationTarget } from "./session-mutation-authorization-error.js";
 
 export function readSessionGroupMembership(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: NodeJS.ProcessEnv,
 ): SessionGroupMembershipSnapshot {
   const stores = resolveAllAgentSessionStoreTargetsSync(
@@ -23,7 +23,7 @@ export function readSessionGroupMembership(
   ).map((target) => {
     const resolved = resolveSqliteReadScope({ ...target, env });
     const options = toDatabaseOptions(resolved);
-    return { agentId: target.agentId, storePath: resolveOAgentSqlitePath(options) };
+    return { agentId: target.agentId, storePath: resolveAurotroneAgentSqlitePath(options) };
   });
   const groups = new Map<string, SessionMutationTarget[]>();
   for (const store of stores) {

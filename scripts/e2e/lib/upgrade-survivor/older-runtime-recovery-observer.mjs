@@ -14,7 +14,7 @@ if (specPath && path.basename(process.argv[2] ?? "") === "handoff.json") {
   assert.equal(params.runId, spec.runId);
   assert.equal(params.handoffId, spec.handoffId);
   assert.equal(params.action, "update");
-  assert(params.commandArgv.includes(path.join(spec.root, "o.mjs")));
+  assert(params.commandArgv.includes(path.join(spec.root, "aurotrone.mjs")));
   const snapshot = () =>
     readDatabase(params.stateDatabasePath, (db) =>
       db
@@ -59,7 +59,7 @@ if (specPath && path.basename(process.argv[2] ?? "") === "handoff.json") {
       options.stdio[1] === "pipe" &&
       options.stdio[3] === "ipc" &&
       options.stdio[4] === "pipe" &&
-      args.includes(path.join(spec.root, "o.mjs")) &&
+      args.includes(path.join(spec.root, "aurotrone.mjs")) &&
       args.includes("update")
     ) {
       observed = true;

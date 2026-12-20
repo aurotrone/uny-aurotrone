@@ -75,7 +75,7 @@ describe("Mantis Web UI chat proof workflow", () => {
       ["verify candidate=`e63393c` publishes evidence", "e63393c"],
       ["candidate=Pr-HeAd", pullRequestHead],
     ] as const) {
-      const body = `@o-mantis web ui chat proof: ${request}`;
+      const body = `@aurotrone-mantis web ui chat proof: ${request}`;
       await expect(resolveCandidateRef(body, pullRequestHead)).resolves.toBe(expected);
     }
   });

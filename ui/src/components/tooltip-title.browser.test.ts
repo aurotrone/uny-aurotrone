@@ -4,7 +4,7 @@ import { installTitleTooltips } from "./tooltip-title.ts";
 
 const title = "Edit configuration as text";
 const href = "https://github.com/aurotrone/aurotrone/pull/99816";
-const providerTag = "o-link-reader-hovercard-provider";
+const providerTag = "aurotrone-link-reader-hovercard-provider";
 function fixture(content = "", hint = title, preview = false) {
   const container = document.createElement(preview ? providerTag : "div");
   container.innerHTML = preview
@@ -79,7 +79,7 @@ suite("title tooltip accessible names", () => {
 
     parts.button.focus();
     await nextFrame();
-    const open = document.querySelector("o-tooltip")?.hasAttribute("open") ?? false;
+    const open = document.querySelector("aurotrone-tooltip")?.hasAttribute("open") ?? false;
     expect(open).toBe(expectedOpen);
   });
 

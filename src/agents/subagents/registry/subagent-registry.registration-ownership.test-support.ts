@@ -11,8 +11,8 @@ import {
 import { resolvePhysicalSessionStorePath } from "../../../config/sessions/session-store-path.js";
 import { callGateway } from "../../../gateway/call.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../../infra/sqlite-worker-owner-probe.test-support.js";
-import * as stateWorker from "../../../state/o-state-worker-store.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import * as stateWorker from "../../../state/aurotrone-state-worker-store.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { createSubagentRunRecord } from "../../subagent-test-fixtures.test-helpers.js";
 import { subagentRuns } from "./subagent-registry-memory.js";
 import {
@@ -35,7 +35,7 @@ export function registerSubagentRegistrationOwnershipTests({
   const register = (runId: string, overrides?: Partial<Registration>) =>
     registerSubagentRun(paramsFor(runId, overrides));
   it("keeps same-key child registrations owned by different agents separate", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       const first = paramsFor("research-global", { childAgentId: "research" });
       await registerSubagentRun(first);
@@ -51,7 +51,7 @@ export function registerSubagentRegistrationOwnershipTests({
   });
 
   it("retains raw child ownership across store changes and refuses unresolved historical replay", async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const originalConfig = { session: { store: state.path("original.sqlite") } };
       for (const childAgentId of [undefined, "research"]) {
         setRuntimeConfigSnapshot(originalConfig);
@@ -108,7 +108,7 @@ export function registerSubagentRegistrationOwnershipTests({
     ])(
       "preserves retained sibling session and transcript after refused " + phase + " (%s)",
       async (sibling) => {
-        await withOTestState({ scenario: "minimal" }, async (state) => {
+        await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
           setRuntimeConfigSnapshot({});
           const session = {
             agentId: "main",
@@ -216,7 +216,7 @@ export function registerSubagentRegistrationOwnershipTests({
   it.each(["resident", "persisted only"])(
     "uses %s unknown-owner generations as a floor without superseding their retained obligations",
     async (source) => {
-      await withOTestState({ scenario: "minimal" }, async () => {
+      await withAurotroneTestState({ scenario: "minimal" }, async () => {
         setRuntimeConfigSnapshot({});
         await register("unknown-global");
         await updateRun("unknown-global", (draft) => {
@@ -244,7 +244,7 @@ export function registerSubagentRegistrationOwnershipTests({
   );
 
   it("registers successive children from committed generation receipts", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       await register("first-child");
       await updateRun("first-child", (draft) => {
@@ -266,7 +266,7 @@ export function registerSubagentRegistrationOwnershipTests({
   it.each(["global", "agent:research:subagent:owned-child"])(
     "persists the explicit child owner and original incarnation for %s",
     async (childSessionKey) => {
-      await withOTestState({ scenario: "minimal" }, async () => {
+      await withAurotroneTestState({ scenario: "minimal" }, async () => {
         setRuntimeConfigSnapshot({});
         const params = paramsFor("owned-registration", {
           childSessionKey,
@@ -295,7 +295,7 @@ export function registerSubagentRegistrationOwnershipTests({
       (sessionEntry) => [{ sessionEntry }, "original child sessionId"] as const,
     ),
   ])("refuses invalid new registration %j: %s", async (overrides, reason) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       const params = registration("invalid-registration", overrides);
       await expect(registerSubagentRun(params)).rejects.toThrow(reason);
@@ -308,7 +308,7 @@ export function registerSubagentRegistrationOwnershipTests({
   it.each([true, undefined] as const)(
     "preserves historical ownership on replay or replacement (replay=%s)",
     async (acceptedRunReplay) => {
-      await withOTestState({ scenario: "minimal" }, async () => {
+      await withAurotroneTestState({ scenario: "minimal" }, async () => {
         setRuntimeConfigSnapshot({});
         for (const childSessionKey of ["global", "agent:main:subagent:historical"]) {
           const params = registration(`historical-${childSessionKey}`, { childSessionKey });

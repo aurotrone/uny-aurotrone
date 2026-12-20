@@ -2,10 +2,10 @@ import { once } from "node:events";
 import fs from "node:fs/promises";
 import { createServer } from "node:http";
 import path from "node:path";
-import type { Model } from "o/plugin-sdk/llm";
-import { getChildLogger, resetLogger, setLoggerOverride } from "o/plugin-sdk/runtime-env";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
-import { type ClientOptions, WebSocketServer } from "o/plugin-sdk/websocket-runtime";
+import type { Model } from "aurotrone/plugin-sdk/llm";
+import { getChildLogger, resetLogger, setLoggerOverride } from "aurotrone/plugin-sdk/runtime-env";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { type ClientOptions, WebSocketServer } from "aurotrone/plugin-sdk/websocket-runtime";
 import { afterEach, expect, it, vi } from "vitest";
 import { runCodexIsolatedCompletion } from "./isolated-completion.js";
 import { isolatedParams } from "./isolated-completion.params-test-support.js";
@@ -21,8 +21,8 @@ const transport = vi.hoisted(() => ({
   prompts: [] as string[],
 }));
 vi.unmock("node:child_process");
-vi.mock("o/plugin-sdk/websocket-runtime", async (original) => {
-  const actual = await original<typeof import("o/plugin-sdk/websocket-runtime")>();
+vi.mock("aurotrone/plugin-sdk/websocket-runtime", async (original) => {
+  const actual = await original<typeof import("aurotrone/plugin-sdk/websocket-runtime")>();
   return {
     ...actual,
     WebSocket: class extends actual.WebSocket {
@@ -36,12 +36,12 @@ vi.mock("o/plugin-sdk/websocket-runtime", async (original) => {
     },
   };
 });
-vi.mock("o/plugin-sdk/fetch-runtime", async (original) => ({
-  ...(await original<typeof import("o/plugin-sdk/fetch-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/fetch-runtime", async (original) => ({
+  ...(await original<typeof import("aurotrone/plugin-sdk/fetch-runtime")>()),
   createNodeProxyAgent: () => undefined,
 }));
-vi.mock("o/plugin-sdk/ssrf-runtime", async (original) => {
-  const actual = await original<typeof import("o/plugin-sdk/ssrf-runtime")>();
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (original) => {
+  const actual = await original<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>();
   return {
     ...actual,
     resolvePinnedHostnameWithPolicy: async () => ({ lookup: undefined }),

@@ -130,7 +130,7 @@ export async function scanSystemdDir(params: {
           name === params.selectedName
         ) &&
         !serviceMarker &&
-        !(marker === "aurotrone" && name.startsWith("o-gateway")),
+        !(marker === "aurotrone" && name.startsWith("aurotrone-gateway")),
     });
   }
 

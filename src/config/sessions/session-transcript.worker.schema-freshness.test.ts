@@ -14,12 +14,12 @@ import {
   captureSqliteReaderOwner,
   readSqliteOperationHoldContext,
 } from "../../infra/sqlite-reader-lifecycle.js";
-import { closeOAgentDatabaseByPathAsync } from "../../state/o-agent-db-lifecycle.js";
+import { closeAurotroneAgentDatabaseByPathAsync } from "../../state/aurotrone-agent-db-lifecycle.js";
 import {
-  getOAgentDatabaseValidationForTransfer,
-  releaseOAgentDatabaseReadValidation,
-} from "../../state/o-agent-db-validation-cache.js";
-import { captureOStateReadWorkerContext } from "../../state/o-state-worker-context.js";
+  getAurotroneAgentDatabaseValidationForTransfer,
+  releaseAurotroneAgentDatabaseReadValidation,
+} from "../../state/aurotrone-agent-db-validation-cache.js";
+import { captureAurotroneStateReadWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import { replaceSessionEntrySync } from "./session-accessor.js";
 import { appendTranscriptMessageSync } from "./session-accessor.sqlite-transcript-write.kernel.js";
 import { replaceTranscriptEvents } from "./session-accessor.sqlite-transcript-write.test-support.js";
@@ -95,7 +95,7 @@ function historyValue(reply: WorkerReply) {
 
 it("sheds isolate-local caches at eighty percent of the actual worker heap limit", async () => {
   await withWorker("heap-pressure", async ({ database: opened }) => {
-    const pressure = channel("o.memory.critical");
+    const pressure = channel("aurotrone.memory.critical");
     const shed = vi.fn();
     pressure.subscribe(shed);
     const request = {
@@ -124,7 +124,7 @@ it("borrows canonical writer proof without a native reader and still fences fore
   await withWorker("writer-proof", async ({ database: opened, scope }) => {
     const database = { agentId: opened.agentId, path: opened.path };
     const { sessionKey } = scope;
-    const retained = getOAgentDatabaseValidationForTransfer(database);
+    const retained = getAurotroneAgentDatabaseValidationForTransfer(database);
     assert(retained);
     const { agentId, identity, birthtime, receiptId, valid, revokedBy, canonicalReady } = retained;
     const validation = {
@@ -136,9 +136,9 @@ it("borrows canonical writer proof without a native reader and still fences fore
       revokedBy,
       canonicalReady,
     };
-    await closeOAgentDatabaseByPathAsync(database.path);
-    releaseOAgentDatabaseReadValidation([{ path: database.path }]);
-    expect(getOAgentDatabaseValidationForTransfer(database)).toBeUndefined();
+    await closeAurotroneAgentDatabaseByPathAsync(database.path);
+    releaseAurotroneAgentDatabaseReadValidation([{ path: database.path }]);
+    expect(getAurotroneAgentDatabaseValidationForTransfer(database)).toBeUndefined();
     const request = {
       kind: "session-entry-read" as const,
       database,
@@ -193,7 +193,7 @@ it("distinguishes maintenance reads over the same branch without exposing their 
       type: "custom",
       id: "synthetic-leaf",
       parentId: null,
-      customType: "o.code-mode-store",
+      customType: "aurotrone.code-mode-store",
       data: { set: { key: "synthetic-value" }, delete: [], networkContent: { key: true } },
     };
     await replaceTranscriptEvents(scope, [
@@ -315,8 +315,8 @@ it.for([
           },
         });
       }
-      await closeOAgentDatabaseByPathAsync(path);
-      const stateContext = captureOStateReadWorkerContext({ env: state.env });
+      await closeAurotroneAgentDatabaseByPathAsync(path);
+      const stateContext = captureAurotroneStateReadWorkerContext({ env: state.env });
       const params: ChatHistoryPageParams & { sessionId: string; storePath: string } = {
         entry: undefined,
         provider: undefined,
@@ -416,7 +416,7 @@ it.for([
       const { path } = opened;
       const database = { agentId: opened.agentId, path };
       const { sessionKey } = scope;
-      await closeOAgentDatabaseByPathAsync(path);
+      await closeAurotroneAgentDatabaseByPathAsync(path);
       const request: SessionTranscriptWorkerInput = {
         kind: "session-entry-list",
         database,
@@ -459,7 +459,7 @@ it.for([
         }
         expect(countOpens()).toBe(1);
         if (!error) {
-          const receipt = getOAgentDatabaseValidationForTransfer(database);
+          const receipt = getAurotroneAgentDatabaseValidationForTransfer(database);
           assert(receipt);
           await applyAgentDatabaseReaderRequest({
             kind: "close",
@@ -467,7 +467,7 @@ it.for([
             deleted: false,
           });
           worker.close(JSON.stringify([{ path }]));
-          expect(getOAgentDatabaseValidationForTransfer(database)).toBeUndefined();
+          expect(getAurotroneAgentDatabaseValidationForTransfer(database)).toBeUndefined();
           expect(Atomics.load(new Int32Array(receipt.valid), 0)).toBe(1);
           expect(Atomics.load(new Int32Array(receipt.canonicalReady), 0)).toBe(1);
         }
@@ -492,7 +492,7 @@ it("transfers only owned artifact response bytes and leaves HEAD replies payload
         content: [{ type: "file", title: "bytes.bin", data: "AAECAwQFBgc=" }],
       },
     });
-    await closeOAgentDatabaseByPathAsync(path);
+    await closeAurotroneAgentDatabaseByPathAsync(path);
     const read = async (query: SessionArtifactReadQuery) => {
       const reply = await worker.read({
         kind: "history-page",

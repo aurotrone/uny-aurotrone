@@ -128,10 +128,10 @@ describe("branch summarization", () => {
         id: "entry-1",
         parentId: "entry-0",
         timestamp: new Date(1).toISOString(),
-        customType: "o.runtime-context",
+        customType: "aurotrone.runtime-context",
         content: "PRIVATE_RUNTIME_CONTEXT",
         display: false,
-        details: { source: "o-runtime-context", runtimeContextCarrier: true },
+        details: { source: "aurotrone-runtime-context", runtimeContextCarrier: true },
       },
       createMessageEntry(
         createResponse(model, [
@@ -262,7 +262,7 @@ describe("branch summarization", () => {
           ? bash(`private output marker ${"x".repeat(80_000)}`, { timestamp: 2 })
           : {
               role: "custom",
-              customType: "o.operator-activity",
+              customType: "aurotrone.operator-activity",
               content: `private output marker ${"x".repeat(80_000)}`,
               display: true,
               timestamp: 2,

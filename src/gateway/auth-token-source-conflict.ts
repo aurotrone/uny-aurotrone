@@ -1,12 +1,12 @@
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { normalizeSecretInputString, resolveSecretInputRef } from "../config/types.secrets.js";
 
 const GATEWAY_ENV_TOKEN = "AUROTRONE_GATEWAY_TOKEN";
 const GATEWAY_SERVICE_KIND = "gateway";
 
 export function resolveGatewayAuthTokenSourceConflict(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
 }): {
   checkId: "gateway.env_token_overrides_config";

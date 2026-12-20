@@ -94,7 +94,7 @@ describe("memory search staleness", () => {
     expect(status.lastSyncError).toBe("HTTP 400: embedding provider unavailable");
   });
 
-  it("attributes an O-owned format mismatch and names the repair cost", () => {
+  it("attributes an Aurotrone-owned format mismatch and names the repair cost", () => {
     const status: MemoryProviderStatus = {
       backend: "builtin",
       provider: "openai",

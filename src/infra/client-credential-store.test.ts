@@ -73,7 +73,7 @@ it.each(["sync SDK", "async Doctor"] as const)(
   },
 );
 
-it.each(["./../state/o.sqlite", "./state//o.sqlite", "./state\\o.sqlite"])(
+it.each(["./../state/aurotrone.sqlite", "./state//aurotrone.sqlite", "./state\\aurotrone.sqlite"])(
   "refuses an unsafe relative receipt binding: %s",
   (binding) => {
     const { env } = fixture();
@@ -108,7 +108,7 @@ it.each(["-wal", "-shm", "-journal"])(
   "refuses fresh credentials when only shared %s survives",
   (suffix) => {
     const { root, env, run } = fixture();
-    const shared = path.join(root, "state", "o.sqlite");
+    const shared = path.join(root, "state", "aurotrone.sqlite");
     fs.mkdirSync(path.dirname(shared));
     const sidecar = `${shared}${suffix}`;
     const original = Buffer.from("synthetic retained SQLite family bytes");
@@ -141,7 +141,7 @@ it("stores native socket material without creating or changing shared policy", (
       fallback: { ...migrated, socket_token: "discarded" },
     }),
   ).toEqual({ kind: "socket", socket: migrated });
-  expect(fs.existsSync(path.join(root, "state", "o.sqlite"))).toBe(false);
+  expect(fs.existsSync(path.join(root, "state", "aurotrone.sqlite"))).toBe(false);
 });
 
 it("refuses newer local schemas without reopening or modifying shared state", () => {
@@ -204,7 +204,7 @@ it("retains exclusive custody across commits and rejects overlapping local owner
 it("refuses missing, incomplete and replaced-source receipts without opening shared state", () => {
   const { root, env, run } = fixture();
   fs.mkdirSync(path.join(root, "state"));
-  const shared = path.join(root, "state", "o.sqlite");
+  const shared = path.join(root, "state", "aurotrone.sqlite");
   fs.writeFileSync(shared, "this is deliberately not SQLite");
   expect(() => run({ kind: "identity.create", identity })).toThrow(
     "migration is incomplete or stale",
@@ -381,7 +381,7 @@ function bindRecordedSharedFile(
   env: NodeJS.ProcessEnv,
   shift: "dev" | "ino",
 ): { current: ClientCredentialFileIdentity; recorded: ClientCredentialFileIdentity } {
-  const shared = path.join(root, "state", "o.sqlite");
+  const shared = path.join(root, "state", "aurotrone.sqlite");
   fs.mkdirSync(path.dirname(shared));
   fs.writeFileSync(shared, "");
   const current = readClientCredentialFileIdentity(shared)!;

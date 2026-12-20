@@ -1,5 +1,5 @@
 import { resolveProviderDisplayName } from "../agents/provider-display-name.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginMetadataSnapshot } from "./plugin-metadata-snapshot.types.js";
 import { compareProviderAuthChoiceGroups } from "./provider-auth-choice-order.js";
 import {
@@ -98,7 +98,7 @@ type LoginGroup = { id: string; label: string };
 
 export function sortProvidersForLogin<T extends LoginGroup>(
   providers: readonly T[],
-  { config, workspaceDir }: { config?: OConfig; workspaceDir?: string },
+  { config, workspaceDir }: { config?: AurotroneConfig; workspaceDir?: string },
 ): T[] {
   const groups = new Map<string, LoginGroup>();
   for (const choice of resolveManifestDeclaredProviderAuthChoices({

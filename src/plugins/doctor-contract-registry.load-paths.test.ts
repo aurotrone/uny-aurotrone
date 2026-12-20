@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { findLegacyConfigIssues } from "../config/legacy.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { runPostSessionPluginDoctorStateRepairs } from "../infra/state-migrations.plugin-doctor.js";
 import { readPluginDoctorContracts } from "./doctor-contract-registry.js";
 import { clearPluginDoctorContractRegistryCache } from "./doctor-contract-registry.test-fixtures.js";
@@ -40,11 +40,11 @@ function writeDoctorFixture(
   pluginId: string,
   files: Record<string, string | Record<string, unknown>>,
 ): void {
-  const manifest = files["o.plugin.json"];
+  const manifest = files["aurotrone.plugin.json"];
   writeDoctorFiles(pluginRoot, {
     ...(files["package.json"] ? {} : { "index.cjs": "module.exports = {};\n" }),
     ...files,
-    "o.plugin.json": {
+    "aurotrone.plugin.json": {
       id: pluginId,
       configSchema: {},
       ...(typeof manifest === "object" ? manifest : {}),
@@ -110,10 +110,10 @@ function writeLegacyRuntimeDoctorPlugin(params: {
   importedSymbols: readonly string[];
 }): void {
   writeDoctorFixture(params.pluginRoot, params.pluginId, {
-    "o.plugin.json": { doctorContract: { configRepair: true } },
+    "aurotrone.plugin.json": { doctorContract: { configRepair: true } },
     "package.json": distPackage(params.pluginId, "2026.7.2-beta.7"),
     "dist/index.js": "export {};\n",
-    "dist/doctor-contract-api.js": `import { ${params.importedSymbols.join(", ")} } from "o/plugin-sdk/runtime-doctor";
+    "dist/doctor-contract-api.js": `import { ${params.importedSymbols.join(", ")} } from "aurotrone/plugin-sdk/runtime-doctor";
 const importedHelpers = [${params.importedSymbols.join(", ")}];
 if (importedHelpers.some((helper) => typeof helper !== "function")) {
   throw new Error("legacy runtime-doctor helper missing");
@@ -135,7 +135,7 @@ function writeLegacyChannelMigrationPlugin(params: {
   label?: string;
 }): void {
   writeDoctorFixture(params.pluginRoot, params.pluginId, {
-    "o.plugin.json": { channels: [params.pluginId] },
+    "aurotrone.plugin.json": { channels: [params.pluginId] },
     "package.json": channelPackage(params.pluginId, true),
     "index.cjs": "throw new Error('legacy discovery loaded the channel runtime');\n",
     "doctor-contract-api.cjs": "module.exports = { legacyConfigRules: [] };\n",
@@ -189,7 +189,7 @@ function channelPackage(pluginId: string, legacy = false) {
 
 function writeModernBundledChannelMigrationPlugin(pluginRoot: string, pluginId: string): void {
   writeDoctorFixture(pluginRoot, pluginId, {
-    "o.plugin.json": {
+    "aurotrone.plugin.json": {
       channels: [pluginId],
       doctorContract: { stateMigrations: true },
     },
@@ -202,7 +202,7 @@ function writeModernBundledChannelMigrationPlugin(pluginRoot: string, pluginId: 
 
 function writeLegacyPostSessionMigrationPlugin(pluginRoot: string, pluginId: string): void {
   writeDoctorFixture(pluginRoot, pluginId, {
-    "o.plugin.json": { doctorContract: { stateMigrations: true } },
+    "aurotrone.plugin.json": { doctorContract: { stateMigrations: true } },
     "doctor-contract-api.cjs": `module.exports = {
   stateMigrations: [{
     id: "legacy-post-session-state",
@@ -222,8 +222,8 @@ function writeLegacyPostSessionMigrationPlugin(pluginRoot: string, pluginId: str
 }
 
 function fixture(pluginId: string, write: (root: string, id: string) => void = () => {}) {
-  const stateDir = tempDirs.make("o-doctor-contract-load-paths-");
-  const pluginRoot = tempDirs.make("o-doctor-contract-load-paths-");
+  const stateDir = tempDirs.make("aurotrone-doctor-contract-load-paths-");
+  const pluginRoot = tempDirs.make("aurotrone-doctor-contract-load-paths-");
   write(pluginRoot, pluginId);
   return {
     stateDir,
@@ -233,7 +233,7 @@ function fixture(pluginId: string, write: (root: string, id: string) => void = (
         load: { paths: [pluginRoot] },
         entries: { [pluginId]: { enabled: true, config: { summaryModel: "gpt-5.4-mini" } } },
       },
-    } satisfies OConfig,
+    } satisfies AurotroneConfig,
     env: {
       ...process.env,
       HOME: stateDir,
@@ -470,7 +470,7 @@ describe("doctor contract registry load-path plugins", () => {
         root,
         id,
         source === "manifest"
-          ? { "o.plugin.json": owners }
+          ? { "aurotrone.plugin.json": owners }
           : { "doctor-contract-api.cjs": commonJs(owners) },
       );
     });

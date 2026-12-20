@@ -2,9 +2,9 @@ import {
   installChannelActionsContractSuite,
   installChannelSetupContractSuite,
   installChannelStatusContractSuite,
-} from "o/plugin-sdk/channel-test-helpers";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { moveSingleAccountChannelSectionToDefaultAccount } from "o/plugin-sdk/setup";
+} from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { moveSingleAccountChannelSectionToDefaultAccount } from "aurotrone/plugin-sdk/setup";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { slackPlugin } from "../api.js";
 import { SlackConfigSchema } from "../config-api.js";
@@ -23,12 +23,12 @@ function envTokens(appToken = "") {
   vi.stubEnv("SLACK_APP_TOKEN", appToken);
 }
 
-function slackConfig(slack: NonNullable<OConfig["channels"]>["slack"]): OConfig {
+function slackConfig(slack: NonNullable<AurotroneConfig["channels"]>["slack"]): AurotroneConfig {
   return { channels: { slack } };
 }
 
 function expectSlack(expected: Record<string, unknown>, absent: ("botToken" | "appToken")[] = []) {
-  return (cfg: OConfig) => {
+  return (cfg: AurotroneConfig) => {
     expect(cfg.channels?.slack).toMatchObject(expected);
     for (const key of absent) {
       expect(cfg.channels?.slack?.[key]).toBeUndefined();
@@ -36,7 +36,7 @@ function expectSlack(expected: Record<string, unknown>, absent: ("botToken" | "a
   };
 }
 
-function promote(cfg: OConfig) {
+function promote(cfg: AurotroneConfig) {
   return moveSingleAccountChannelSectionToDefaultAccount({
     cfg,
     channelKey: "slack",
@@ -44,7 +44,7 @@ function promote(cfg: OConfig) {
   });
 }
 
-function expectSharedSigningSecret(cfg: OConfig, accountId: string) {
+function expectSharedSigningSecret(cfg: AurotroneConfig, accountId: string) {
   expect(inspectSlackAccount({ cfg, accountId })).toMatchObject({
     configured: true,
     signingSecret: "shared-signing-secret",
@@ -146,7 +146,7 @@ describe("slack setup contract", () => {
     cases: [
       {
         name: "default account stores tokens and enables the channel",
-        cfg: {} as OConfig,
+        cfg: {} as AurotroneConfig,
         input: { botToken: "xoxb-test", appToken: "xapp-test" },
         expectedAccountId: "default",
         assertPatchedConfig: expectSlack({
@@ -157,7 +157,7 @@ describe("slack setup contract", () => {
       },
       {
         name: "non-default env setup is rejected",
-        cfg: {} as OConfig,
+        cfg: {} as AurotroneConfig,
         accountId: "ops",
         input: { useEnv: true },
         expectedAccountId: "ops",
@@ -177,21 +177,21 @@ describe("slack setup contract", () => {
       },
       {
         name: "Socket Mode env setup rejects a missing app token",
-        cfg: {} as OConfig,
+        cfg: {} as AurotroneConfig,
         input: { useEnv: true },
         beforeTest: () => envTokens(),
         expectedValidation: "Slack Socket Mode requires SLACK_APP_TOKEN when using --use-env.",
       },
       {
         name: "Socket Mode env setup accepts bot and app tokens",
-        cfg: {} as OConfig,
+        cfg: {} as AurotroneConfig,
         input: { useEnv: true },
         beforeTest: () => envTokens("xapp-test"),
         assertPatchedConfig: expectSlack({ enabled: true }),
       },
       {
         name: "user identity stores the user and Socket Mode transport tokens",
-        cfg: {} as OConfig,
+        cfg: {} as AurotroneConfig,
         input: { identity: "user", userToken: "test-user-token", appToken: "test-app-token" },
         expectedAccountId: "default",
         assertPatchedConfig: expectSlack(
@@ -206,7 +206,7 @@ describe("slack setup contract", () => {
       },
       {
         name: "HTTP user identity stores the user token and signing secret",
-        cfg: {} as OConfig,
+        cfg: {} as AurotroneConfig,
         input: { ...httpCredentials, identity: "user", userToken: "test-user-token" },
         expectedAccountId: "default",
         assertPatchedConfig: expectSlack(httpUserConfig, ["botToken", "appToken"]),
@@ -232,7 +232,7 @@ describe("slack setup contract", () => {
       },
       {
         name: "user identity rejects the bot-only env shortcut",
-        cfg: {} as OConfig,
+        cfg: {} as AurotroneConfig,
         input: { identity: "user", useEnv: true },
         expectedAccountId: "default",
         expectedValidation:
@@ -240,7 +240,7 @@ describe("slack setup contract", () => {
       },
       {
         name: "HTTP bot identity stores the bot token and signing secret",
-        cfg: {} as OConfig,
+        cfg: {} as AurotroneConfig,
         input: { ...httpCredentials, identity: "bot", botToken: "test-bot-token" },
         expectedAccountId: "default",
         assertPatchedConfig: expectSlack(
@@ -255,7 +255,7 @@ describe("slack setup contract", () => {
       },
       {
         name: "HTTP bot identity rejects an app token without a signing secret",
-        cfg: {} as OConfig,
+        cfg: {} as AurotroneConfig,
         input: {
           identity: "bot",
           mode: "http",

@@ -690,7 +690,7 @@ export async function inspectBrowserElementAt(
   return readBrowserInspectedNode(
     await evaluateInBrowser(client, {
       targetId: params.targetId,
-      fn: `() => { ${browserInspectScript}\nreturn oInspectBrowserElement(${x}, ${y}); }`,
+      fn: `() => { ${browserInspectScript}\nreturn aurotroneInspectBrowserElement(${x}, ${y}); }`,
     }),
   );
 }

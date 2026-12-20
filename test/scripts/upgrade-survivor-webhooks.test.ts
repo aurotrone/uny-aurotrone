@@ -45,8 +45,8 @@ function removeWebhooks() {
 }
 
 beforeEach(() => {
-  root = dirs.make("o-survivor-webhooks-");
-  configPath = path.join(root, "o.json");
+  root = dirs.make("aurotrone-survivor-webhooks-");
+  configPath = path.join(root, "aurotrone.json");
   available = true;
   retired = false;
   workshopProperties = { mode: modeSchema };

@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import type { QaBusStateSnapshot } from "o/plugin-sdk/qa-channel-protocol";
+import type { QaBusStateSnapshot } from "aurotrone/plugin-sdk/qa-channel-protocol";
 import { afterEach, beforeEach, vi } from "vitest";
 import type { Bootstrap, EvidenceEnvelope, RunnerSelection, UiState } from "./ui-types.js";
 

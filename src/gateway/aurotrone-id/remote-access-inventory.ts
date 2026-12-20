@@ -1,5 +1,5 @@
-import type { AuthorityState } from "../../../packages/o-id-protocol/src/index.js";
-import type { ScheduledWorkImpact } from "../../cron/service/o-id-impact.js";
+import type { AuthorityState } from "../../../packages/aurotrone-id-protocol/src/index.js";
+import type { ScheduledWorkImpact } from "../../cron/service/aurotrone-id-impact.js";
 import type { AuthorityRefusal } from "./authority-result.js";
 import type { StoredAuro } from "./auro-store.js";
 import {
@@ -80,7 +80,7 @@ export function clientResetImpact(
     openInvites: inventory?.openInvites ?? null,
     pendingApprovals: inventory?.pendingApprovals ?? null,
     recovery: source ? recoveryCounts(trust, source, nowMs) : null,
-    scheduledWork: scheduler?.AurotroneIdResetImpact?.(lineage) ?? null,
+    scheduledWork: scheduler?.openAuroIdResetImpact?.(lineage) ?? null,
   };
 }
 

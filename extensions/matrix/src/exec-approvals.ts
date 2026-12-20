@@ -1,20 +1,20 @@
-import { resolveApprovalApprovers } from "o/plugin-sdk/approval-auth-runtime";
+import { resolveApprovalApprovers } from "aurotrone/plugin-sdk/approval-auth-runtime";
 import {
   createChannelExecApprovalProfileAsync,
   getExecApprovalReplyMetadata,
   isChannelExecApprovalClientEnabledFromConfig,
   isChannelExecApprovalTargetRecipient,
   matchesApprovalRequestFilters,
-} from "o/plugin-sdk/approval-client-runtime";
-import type { ChannelApprovalKind } from "o/plugin-sdk/approval-handler-runtime";
-import { doesApprovalRequestSelectChannelAccountAsync } from "o/plugin-sdk/approval-native-runtime";
+} from "aurotrone/plugin-sdk/approval-client-runtime";
+import type { ChannelApprovalKind } from "aurotrone/plugin-sdk/approval-handler-runtime";
+import { doesApprovalRequestSelectChannelAccountAsync } from "aurotrone/plugin-sdk/approval-native-runtime";
 import type {
   ExecApprovalRequest,
   PluginApprovalRequest,
   SystemAgentApprovalRequest,
-} from "o/plugin-sdk/approval-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { ReplyPayload } from "o/plugin-sdk/reply-runtime";
+} from "aurotrone/plugin-sdk/approval-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
 import { getMatrixApprovalAuthApprovers } from "./approval-auth.js";
 import { normalizeMatrixApproverId } from "./approval-ids.js";
 import {
@@ -31,7 +31,7 @@ function normalizeMatrixExecApproverId(value: string | number): string | undefin
 }
 
 function resolveMatrixExecApprovalConfig(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
 }) {
   return resolveMatrixAccountConfig({
@@ -58,7 +58,7 @@ function matchesMatrixApprovalConfig(
 }
 
 export function getMatrixExecApprovalApprovers(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
 }): string[] {
   const account = resolveMatrixAccountConfig({
@@ -73,7 +73,7 @@ export function getMatrixExecApprovalApprovers(params: {
 }
 
 export function getMatrixApprovalApprovers(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   approvalKind: ChannelApprovalKind;
 }): string[] {
@@ -104,7 +104,7 @@ export const isMatrixExecApprovalAuthorizedSender = matrixExecApprovalProfile.is
 export const resolveMatrixExecApprovalTarget = matrixExecApprovalProfile.resolveTarget;
 
 export async function isMatrixApprovalClientEnabled(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   approvalKind: ChannelApprovalKind;
 }): Promise<boolean> {
@@ -120,7 +120,7 @@ export async function isMatrixApprovalClientEnabled(params: {
 }
 
 export async function isMatrixAnyApprovalClientEnabled(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
 }): Promise<boolean> {
   const account = await resolveMatrixAccountAsync(params);
@@ -140,7 +140,7 @@ export async function isMatrixAnyApprovalClientEnabled(params: {
 }
 
 export async function shouldHandleMatrixApprovalRequest(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   approvalKind: ChannelApprovalKind;
   request: ApprovalRequest;
@@ -171,7 +171,7 @@ export async function shouldHandleMatrixApprovalRequest(params: {
 }
 
 export async function shouldSuppressLocalMatrixExecApprovalPrompt(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   payload: ReplyPayload;
 }): Promise<boolean> {

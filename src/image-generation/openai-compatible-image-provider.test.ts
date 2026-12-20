@@ -44,11 +44,11 @@ const { http, auth, availability } = vi.hoisted(() => ({
 vi.mock("../plugins/provider-auth-availability.js", () => availability);
 
 // mock-isolation: Resolve fixture credentials without reading host auth profiles.
-vi.mock("o/plugin-sdk/provider-auth-runtime", () => auth);
+vi.mock("aurotrone/plugin-sdk/provider-auth-runtime", () => auth);
 
-vi.mock("o/plugin-sdk/provider-http", async () => {
-  const actual = await vi.importActual<typeof import("o/plugin-sdk/provider-http")>(
-    "o/plugin-sdk/provider-http",
+vi.mock("aurotrone/plugin-sdk/provider-http", async () => {
+  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/provider-http")>(
+    "aurotrone/plugin-sdk/provider-http",
   );
   return { ...actual, ...http };
 });

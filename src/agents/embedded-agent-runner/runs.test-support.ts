@@ -168,7 +168,7 @@ type EmbeddedRunsTestApi = {
 };
 function getTestApi(): EmbeddedRunsTestApi {
   const api = (globalThis as Record<PropertyKey, unknown>)[
-    Symbol.for("o.embeddedRunsTestApi")
+    Symbol.for("aurotrone.embeddedRunsTestApi")
   ];
   if (!api) {
     throw new Error("embedded runs test API is unavailable");

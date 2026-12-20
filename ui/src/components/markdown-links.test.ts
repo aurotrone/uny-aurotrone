@@ -14,7 +14,7 @@ import { SessionLinkTitler } from "./session-link-titling.ts";
 const repoUrl = "https://github.com/aurotrone/aurotrone";
 const pullUrl = `${repoUrl}/pull/3434`;
 const directoryUrl = `${repoUrl}/tree/main/.agents/skills/test-audit`;
-const itemLabel = "o/o#3434";
+const itemLabel = "aurotrone/aurotrone#3434";
 const render = (input: string, options?: MarkdownRenderOptions) =>
   htmlFragment(toSanitizedMarkdownHtml(input, options));
 const renderStreaming = (input: string, options?: MarkdownRenderOptions, id?: string) =>
@@ -90,9 +90,9 @@ describe("toSanitizedMarkdownHtml links", () => {
   describe("explicit protocol links", () => {
     it.each([
       [
-        "Visit http://github.com/o",
-        'Visit <a href="http://github.com/o" class="markdown-bare-url markdown-github-link" title="http://github.com/o"',
-        "github.com/o</a>",
+        "Visit http://github.com/aurotrone",
+        'Visit <a href="http://github.com/aurotrone" class="markdown-bare-url markdown-github-link" title="http://github.com/aurotrone"',
+        "github.com/aurotrone</a>",
       ],
       [
         "https://example.com/path重新解读",
@@ -110,8 +110,8 @@ describe("toSanitizedMarkdownHtml links", () => {
         "https://example.com/path/</a>你好",
       ],
       [
-        "[Aurotrone中文](https://docs.o.ai)",
-        '<a href="https://docs.o.ai"',
+        "[Aurotrone中文](https://docs.aurotrone.ai)",
+        '<a href="https://docs.aurotrone.ai"',
         "Aurotrone中文</a>",
       ],
       [
@@ -236,8 +236,8 @@ describe("toSanitizedMarkdownHtml links", () => {
   describe("github link marks", () => {
     it.each([
       [pullUrl, itemLabel, "pull"],
-      [`${repoUrl}/issues/3435`, "o/o#3435", "issue"],
-      [repoUrl, "o/o"],
+      [`${repoUrl}/issues/3435`, "aurotrone/aurotrone#3435", "issue"],
+      [repoUrl, "aurotrone/aurotrone"],
       [`${repoUrl}/actions/runs/123`, "github.com/aurotrone/aurotrone/actions/runs/123"],
       [`[Audit skill](${directoryUrl})`, "Audit skill"],
       [`[the fix](${pullUrl})`, "the fix"],
@@ -275,7 +275,7 @@ describe("toSanitizedMarkdownHtml links", () => {
       ["https://github.com/blader/humanizer/blob/main/SKILL.md", "SKILL.md"],
       [
         "https://github.com/aurotrone/aurotrone/tree/main/skills/test%20audit/?tab=readme#examples",
-        "o/o/…/test audit",
+        "aurotrone/aurotrone/…/test audit",
       ],
     ])("preserves the destination when shortening %s", (href, label) => {
       for (const source of [href, `<${href}>`, "`" + href + "`"]) {
@@ -292,7 +292,7 @@ describe("toSanitizedMarkdownHtml links", () => {
     });
 
     it.each([
-      ["github in query", "[docs](https://example.com/?to=https://github.com/o)"],
+      ["github in query", "[docs](https://example.com/?to=https://github.com/aurotrone)"],
       ["image-only item", "[![build](data:image/png;base64,x)](https://github.com/o/r/pull/3434)"],
       ["lookalike item", "https://github.com.example.com/o/r/pull/3434"],
     ])("leaves %s unmarked", (_kind, input) => {
@@ -377,7 +377,7 @@ describe("selected human mention rendering", () => {
   ) {
     return { profileId, start, end: start + label.length };
   }
-  const person = (fragment: HTMLElement) => fragment.querySelector("o-person-reference");
+  const person = (fragment: HTMLElement) => fragment.querySelector("aurotrone-person-reference");
 
   function renderMentions(
     source: string,
@@ -393,7 +393,7 @@ describe("selected human mention rendering", () => {
       const fragment = renderMentions(source, [
         selected(source, label, "canonical-person", source.lastIndexOf(label)),
       ]);
-      const references = fragment.querySelectorAll("o-person-reference");
+      const references = fragment.querySelectorAll("aurotrone-person-reference");
       expect(references).toHaveLength(1);
       expect(references[0]?.getAttribute("profile-id")).toBe("canonical-person");
       expect(references[0]?.getAttribute("label")).toBe(label);
@@ -431,7 +431,7 @@ describe("selected human mention rendering", () => {
       });
       const fragment = htmlFragment(rendered);
       expect(person(fragment)).toBeNull();
-      expect(rendered).not.toContain("ohumanmention");
+      expect(rendered).not.toContain("aurotronehumanmention");
       expect(rendered).toContain("@Ada");
     });
 
@@ -462,14 +462,14 @@ describe("selected human mention rendering", () => {
         );
         const rendered = toSanitizedMarkdownHtml(source, { humanMentions: mentions });
         const fragment = htmlFragment(rendered);
-        expect(rendered).not.toContain("ohumanmention");
+        expect(rendered).not.toContain("aurotronehumanmention");
         if (content !== undefined) {
           expect(fragment.textContent?.trim()).toBe(content);
         }
         expect(fragment.querySelector("a")?.getAttribute("href")).toBe(href);
         expect(fragment.querySelector("a")?.textContent).toBe(text);
         expect(person(fragment)).toBeNull();
-        expect(fragment.textContent).not.toContain("ohumanmention");
+        expect(fragment.textContent).not.toContain("aurotronehumanmention");
       },
     );
 
@@ -488,12 +488,12 @@ describe("selected human mention rendering", () => {
         selected(source, "@Ada", "profile-ada", source.lastIndexOf("@Ada")),
       ]);
       expect(fragment.querySelector("a")).toBeNull();
-      expect(fragment.querySelectorAll("o-person-reference")).toHaveLength(1);
+      expect(fragment.querySelectorAll("aurotrone-person-reference")).toHaveLength(1);
     });
 
     it.each([
       [
-        '@Ada <o-person-reference profile-id="secret" label="@Ada">@Ada</o-person-reference>',
+        '@Ada <aurotrone-person-reference profile-id="secret" label="@Ada">@Ada</aurotrone-person-reference>',
         [],
       ],
       ["@Ada", [selected("@Ada", "@Ada", "one"), selected("@Ada", "@Ada", "two")]],
@@ -596,7 +596,7 @@ describe("session navigation", () => {
     });
     expect(navigate).toHaveBeenCalledWith("chat", {
       pathname: "/chat/roboauro/dashboard/2b3c4d5e-2222-4333-8444-555566667777",
-      search: "?__oSessionFacePreference=1",
+      search: "?__aurotroneSessionFacePreference=1",
     });
   });
   it("keeps the mounted public dashboard route, query and fragment from an older link", () => {
@@ -633,7 +633,7 @@ describe("session navigation", () => {
       basePath: "/control",
       runtimeConfig: { state: { configSnapshot: { runtimeConfig } } },
     };
-    const provider = document.createElement("o-session-progress-hovercard-provider");
+    const provider = document.createElement("aurotrone-session-progress-hovercard-provider");
     Object.assign(provider, { context });
     const anchor = document.createElement(tag);
     const href = "https://chat.example.test/control/chat/roboauro/3c4d5e6f?view=full#latest";

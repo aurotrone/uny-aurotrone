@@ -11,14 +11,14 @@ import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { resolveClientCredentialStorePath } from "../infra/client-credential-paths.js";
 import { SQLITE_READONLY_CHILD_ARG } from "../infra/runtime-process-entrypoints.js";
 import { isSqliteSnapshotStagingMode } from "../infra/sqlite-readonly-worker-protocol.js";
-import * as tempRoot from "../infra/tmp-o-dir.js";
+import * as tempRoot from "../infra/tmp-aurotrone-dir.js";
 import { resolveManagedUpdateLeaseDatabasePath } from "../infra/update-managed-service-handoff-lease.js";
 import { createUpdateRun } from "../infra/update-run-ledger.js";
 import { finishUpdateRun } from "../infra/update-run-write.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db-cache.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db-cache.js";
 import { resolveDoctorUpdateAdmission } from "./doctor-maintenance-admission.js";
 import type { DoctorMaintenanceParams } from "./doctor-maintenance-types.js";
 import { beginDoctorMaintenance } from "./doctor-maintenance.js";
@@ -53,8 +53,8 @@ export function setupDoctorAdmissionFixture() {
   useDoctorMaintenanceRuntimeDirectory(() => directories.make("doctor-admission-custody-"));
   afterEach(async () => {
     try {
-      await closeOStateDatabaseAsync();
-      closeOStateDatabaseForTest();
+      await closeAurotroneStateDatabaseAsync();
+      closeAurotroneStateDatabaseForTest();
       directories.cleanup();
     } finally {
       vi.restoreAllMocks();
@@ -121,7 +121,7 @@ export function setupDoctorAdmissionFixture() {
     );
     vi.stubEnv("NODE_OPTIONS", childEnv.NODE_OPTIONS);
     vi.stubEnv("BUN_OPTIONS", childEnv.BUN_OPTIONS);
-    vi.spyOn(tempRoot, "resolvePreferredOTmpDir").mockReturnValue(root);
+    vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(root);
     expect(binding.assertPath(resolveManagedUpdateLeaseDatabasePath())).toBe(binding.databasePath);
     const spawns = [
       vi.spyOn(childProcess, "spawnSync"),
@@ -132,9 +132,9 @@ export function setupDoctorAdmissionFixture() {
     const run = createUpdateRun({ trigger: "cli" }, { env });
     finishUpdateRun(run.runId, { status: "succeeded" }, { env });
     if (!keepWriter) {
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
     }
-    const database = path.join(root, "state", "o.sqlite");
+    const database = path.join(root, "state", "aurotrone.sqlite");
     const family = () => {
       const child = childProcess.spawnSync(
         process.execPath,

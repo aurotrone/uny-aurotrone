@@ -319,7 +319,7 @@ it.each([
 
 it("captures failed installed update progress without changing the ledger or retaining payloads", async () => {
   const ledger = await import("../infra/update-run-ledger.js");
-  const { closeOStateDatabaseAsync } = await import("../state/o-state-db.js");
+  const { closeAurotroneStateDatabaseAsync } = await import("../state/aurotrone-state-db.js");
   const env = { AUROTRONE_STATE_DIR: temporary.make("installed-update-progress-") };
   const options = { env };
   const privatePayload = "synthetic-private-update-payload";
@@ -375,7 +375,7 @@ it("captures failed installed update progress without changing the ledger or ret
     expect(observed).not.toHaveProperty("origin");
     expect(ledger.getUpdateRun(run.runId, options)).toEqual(before);
   } finally {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
   }
 });
 
@@ -444,7 +444,7 @@ describe("published installed update progress", () => {
     gatewayPort: 19417,
     rootDir: "C:\\synthetic-update",
     installRoot: "C:\\synthetic-update\\prefix",
-    entry: "C:\\synthetic-update\\prefix\\o.mjs",
+    entry: "C:\\synthetic-update\\prefix\\aurotrone.mjs",
     env: { AUROTRONE_STATE_DIR: "C:\\synthetic-update\\state" },
   };
 
@@ -510,7 +510,7 @@ describe("published installed update progress", () => {
                 ParentProcessId: processFacts.parentPid,
                 CreationDate: processFacts.createdAt,
                 CommandLine:
-                  'node o.mjs update --token "' + secret + '" ' + "x".repeat(3000),
+                  'node aurotrone.mjs update --token "' + secret + '" ' + "x".repeat(3000),
               },
             ],
       });
@@ -554,7 +554,7 @@ const fixturePath = "src/daemon/schtasks.integration-xml.test.ts";
 const productionPath = "src/daemon/service.ts";
 
 function createRepository() {
-  const cwd = temporary.make("o-fingerprint-source-");
+  const cwd = temporary.make("aurotrone-fingerprint-source-");
   const env = {
     ...createNestedGitEnv(),
     GIT_CONFIG_GLOBAL: os.devNull,

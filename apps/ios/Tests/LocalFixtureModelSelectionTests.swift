@@ -1,4 +1,4 @@
-import OChatUI
+import AurotroneChatUI
 import Testing
 @testable import Aurotrone
 
@@ -8,7 +8,7 @@ struct LocalFixtureModelSelectionTests {
         let changedResult = try await transport.patchSessionSettings(
             sessionKey: "main",
             agentID: "main",
-            patch: OChatSessionSettingsPatch(model: .some("anthropic/claude-opus-4-1")))
+            patch: AurotroneChatSessionSettingsPatch(model: .some("anthropic/claude-opus-4-1")))
         let changed = try #require(changedResult)
         #expect(changed.modelProvider == "anthropic")
         let sessions = try await transport.listSessions(limit: nil, search: nil, archived: false)
@@ -18,7 +18,7 @@ struct LocalFixtureModelSelectionTests {
         let resetResult = try await transport.patchSessionSettings(
             sessionKey: "main",
             agentID: "main",
-            patch: OChatSessionSettingsPatch(model: .some(nil)))
+            patch: AurotroneChatSessionSettingsPatch(model: .some(nil)))
         let reset = try #require(resetResult)
         #expect(reset.modelProvider == "openai")
         #expect(reset.model == "gpt-5.6-sol")
@@ -34,13 +34,13 @@ struct LocalFixtureModelSelectionTests {
         _ = try await transport.patchSessionSettings(
             sessionKey: "main",
             agentID: "main",
-            patch: OChatSessionSettingsPatch(thinkingLevel: .some("high")))
+            patch: AurotroneChatSessionSettingsPatch(thinkingLevel: .some("high")))
         let changed = try await transport.listSessions(limit: nil, search: nil, archived: false)
         #expect(changed.sessions.first?.thinkingLevel == "high")
         _ = try await transport.patchSessionSettings(
             sessionKey: "main",
             agentID: "main",
-            patch: OChatSessionSettingsPatch(thinkingLevel: .some(nil)))
+            patch: AurotroneChatSessionSettingsPatch(thinkingLevel: .some(nil)))
         let cleared = try await transport.listSessions(limit: nil, search: nil, archived: false)
         #expect(cleared.sessions.first?.thinkingLevel == nil)
         #expect(cleared.defaults?.thinkingDefault == "auto")

@@ -6,7 +6,7 @@ import {
 } from "@aurotrone/normalization-core/agent-run-terminal-outcome";
 import { asRecord } from "@aurotrone/normalization-core/record-coerce";
 import { readNonEmptyStringPreservingWhitespace } from "@aurotrone/normalization-core/string-coerce";
-import type { JsonObject, OEventType, RunResult, RunTimestamp } from "./types.js";
+import type { JsonObject, AurotroneEventType, RunResult, RunTimestamp } from "./types.js";
 
 const SDK_STATUS_BY_TERMINAL_CLASSIFICATION = {
   success: "completed",
@@ -25,7 +25,7 @@ export function readSdkRunTimestamp(value: unknown): RunTimestamp | undefined {
 export function resolveSdkLifecycleEventType(
   data: JsonObject,
   phase: "end" | "error",
-): OEventType {
+): AurotroneEventType {
   if (!isDefinitiveRunLifecycle({ phase, data })) {
     return "raw";
   }

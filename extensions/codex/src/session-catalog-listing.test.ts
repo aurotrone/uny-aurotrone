@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { expect, it, vi } from "vitest";
 import { bridgeCodexAppServerStartOptions } from "./app-server/auth-bridge.js";
 import { MAX_HOST_COUNT } from "./session-catalog-parsing.js";
@@ -35,7 +35,7 @@ function managedStore(snapshot: ManagedThreads["snapshot"], mark = vi.fn()) {
 }
 const explicitAgents = (
   entries: Record<string, { agentDir?: string }>,
-): fixture.OConfig => ({
+): fixture.AurotroneConfig => ({
   agents: { ownership: "explicit", entries },
 });
 const homePath = (home: fixture.CodexCatalogHome, env = process.env) =>
@@ -71,7 +71,7 @@ function localHome(
 async function homeFixture(label: string) {
   const root = await fixture.fs.realpath(
     await fixture.fs.mkdtemp(
-      fixture.path.join(fixture.os.tmpdir(), `o-codex-catalog-${label}-`),
+      fixture.path.join(fixture.os.tmpdir(), `aurotrone-codex-catalog-${label}-`),
     ),
   );
   fixture.tempDirs.push(root);
@@ -630,7 +630,7 @@ it("does not project an adopted session onto another local home with the same th
   const homeA = localHome("home-a");
   const homeB = localHome("home-b", `${fixture.CODEX_LOCAL_SESSION_HOST_ID}:home-b`);
   const sessionKey = fixture.supervisionSessionKey("thread-1", homeA.sourceHomeId);
-  const sessionId = "o-session-home-a";
+  const sessionId = "aurotrone-session-home-a";
   const { runtime } = fixture.createRuntime({
     entries: [
       {

@@ -71,7 +71,7 @@ it.for(["readiness", "exit"] as const)(
       recoveryTimeoutMs: 5_000,
       parentPid: process.pid,
       execPath: resolveTestNodeExecPath(),
-      argv1: root + "/o.mjs",
+      argv1: root + "/aurotrone.mjs",
       env: { ...process.env, AUROTRONE_STATE_DIR: root },
       meta: {},
     }).then(

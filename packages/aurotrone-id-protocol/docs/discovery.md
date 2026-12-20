@@ -5,7 +5,7 @@ codes, descriptor parsing, signed requests, mailbox types).
 
 ## What Discovery is, and is not
 
-Discovery is **a mirror and a per-assistant mailbox**. The Gateway is the membership authority;
+Discovery is **a mirror and a per-auro mailbox**. The Gateway is the membership authority;
 the owner root R is the trust root clients pin. Discovery holds no owner key, no Gateway key
 (K_gw), no tunnel key (K_srv) and no device key.
 
@@ -18,17 +18,17 @@ a signed statement that the consumer verifies against its own state:
 | RootReset (in the descriptor)              | K_gw of the replaced binding       | Discovery on publish, loader                            | the stored binding (Discovery), the client pin (loader)     |
 | MembershipSnapshot                         | K_gw                               | relay admission (Discovery itself), clients for listing | K_gw of the verified binding                                |
 | InviteRedemption (mailbox)                 | invitee's D_I + invite proof       | Gateway                                                 | registered invite (proof key, expiry, audience, single use) |
-| R-signed statements, Revocations (mailbox) | R / owner device                   | Gateway                                                 | pinned root and the assistant's current owner devices            |
+| R-signed statements, Revocations (mailbox) | R / owner device                   | Gateway                                                 | pinned root and the auro's current owner devices            |
 | SAS enrollment messages (mailbox)          | end-to-end (commitment, SAS, AEAD) | the two devices                                         | the user comparing 6 digits                                 |
 
 What Discovery **can** do, by design: withhold, delay, drop, replay or reorder messages and
-snapshots; list assistants and devices; assert user identity (account id, email, location hint) -
+snapshots; list auros and devices; assert user identity (account id, email, location hint) -
 always shown as "reported by Aurotrone ID"; refuse relay admission (availability only).
 
 What it **cannot** do: add a member, an owner device, a node or an invite; approve a redemption
 (approvals go **directly** to the Gateway over the tunnel or loopback, never through the
-mailbox); change which K_srv a pinned client dials; replace a assistant's root (that needs a
-RootReset signed by the assistant's K_gw); keep a removed member connected (removal takes effect at
+mailbox); change which K_srv a pinned client dials; replace a auro's root (that needs a
+RootReset signed by the auro's K_gw); keep a removed member connected (removal takes effect at
 the Gateway and the tunnel child, G4).
 
 The API follows from this: every write that matters carries a signed statement; Discovery's
@@ -40,13 +40,13 @@ never the security boundary.
 | Class       | How                                                                   | Used by                                                   |
 | ----------- | --------------------------------------------------------------------- | --------------------------------------------------------- |
 | `user`      | `Authorization: Bearer <Aurotrone ID token>`                           | loader, apps                                              |
-| `device`    | `user` + `O-Signature` by a device key D bound to that account | owner/member devices reading device mail, binding devices |
-| `gateway`   | `O-Signature` by the assistant's registered K_gw. No bearer secret  | Gateway (control connection)                              |
+| `device`    | `user` + `Aurotrone-Signature` by a device key D bound to that account | owner/member devices reading device mail, binding devices |
+| `gateway`   | `Aurotrone-Signature` by the auro's registered K_gw. No bearer secret  | Gateway (control connection)                              |
 | `relay`     | static bearer token; relay source address allowlisted at the edge     | iroh-relay `access.http`                                  |
 | `statement` | none: the signed statement in the body is the credential              | unlinkAuro                                                |
 
-`O-Signature: keyid=ed25519:<hex>,ts=<unix>,sig=<base64url>`, where sig = Ed25519 over
-`"o/discovery-request/v1\0" || JCS({ body_sha256, method, path, ts })` (`path` includes
+`Aurotrone-Signature: keyid=ed25519:<hex>,ts=<unix>,sig=<base64url>`, where sig = Ed25519 over
+`"aurotrone/discovery-request/v1\0" || JCS({ body_sha256, method, path, ts })` (`path` includes
 the query; `body_sha256` is hex of the raw body, empty body included). Skew <= 300 s. The
 server then checks that `keyid` is the expected key. The tunnel child never talks to
 Discovery directly; the Gateway does, and passes the descriptor data it gets from the child's
@@ -57,23 +57,23 @@ ready message.
 | Name                    | Method and path                                       | Auth                                      | Request -> response                                                                                |
 | ----------------------- | ----------------------------------------------------- | ----------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | createEnrollmentCode    | `POST /v1/enrollment-codes`                           | user                                      | - -> `{ code, expires_at }` (one-time, 10 min)                                                     |
-| checkAuroName           | `POST /v1/assistant-names`                                 | gateway (any K_gw; the code is not spent) | `{ code, name }` -> `{ name, account_tag, hostname, available }`                                   |
-| registerAuro            | `POST /v1/assistants`                                      | gateway (key = binding.k_gw)              | `{ code, descriptor }` -> `{ auro_id, owner_account_id }`                                          |
-| getRegistration         | `GET /v1/assistants/{auro_id}/registration`                | gateway (current registered K_gw only)    | -> `{ auro_id, owner_account_id, descriptor }`; no account-session fallback                        |
-| listAuros               | `GET /v1/assistants`                                       | user                                      | -> `{ assistants: [{ auro_id, hostname, name, relationship, role, online, descriptor_published_at }] }` |
-| publishDescriptor       | `PUT /v1/assistants/{auro_id}/descriptor`                  | gateway (stored K_gw, or see Re-bind)     | `{ descriptor, snapshot?, code? }` -> 204; `stale_binding` if binding_seq decreases                |
-| getPublishedDescriptor  | `POST /v1/assistants/{auro_id}/published-descriptor`       | gateway (any key) + owner-account code    | `{ code }` -> `{ descriptor }`; code not spent (Re-bind)                                           |
-| getDescriptor           | `GET /v1/assistants/{auro_id}/descriptor`                  | user                                      | -> `{ descriptor }`                                                                                |
-| publishSnapshot         | `PUT /v1/assistants/{auro_id}/snapshot`                    | gateway                                   | `{ snapshot }` -> 204; `stale_snapshot` unless newer by (seq, issued_at)                           |
-| getSnapshot             | `GET /v1/assistants/{auro_id}/snapshot`                    | user                                      | -> `{ snapshot }`                                                                                  |
+| checkAuroName           | `POST /v1/auro-names`                                 | gateway (any K_gw; the code is not spent) | `{ code, name }` -> `{ name, account_tag, hostname, available }`                                   |
+| registerAuro            | `POST /v1/auros`                                      | gateway (key = binding.k_gw)              | `{ code, descriptor }` -> `{ auro_id, owner_account_id }`                                          |
+| getRegistration         | `GET /v1/auros/{auro_id}/registration`                | gateway (current registered K_gw only)    | -> `{ auro_id, owner_account_id, descriptor }`; no account-session fallback                        |
+| listAuros               | `GET /v1/auros`                                       | user                                      | -> `{ auros: [{ auro_id, hostname, name, relationship, role, online, descriptor_published_at }] }` |
+| publishDescriptor       | `PUT /v1/auros/{auro_id}/descriptor`                  | gateway (stored K_gw, or see Re-bind)     | `{ descriptor, snapshot?, code? }` -> 204; `stale_binding` if binding_seq decreases                |
+| getPublishedDescriptor  | `POST /v1/auros/{auro_id}/published-descriptor`       | gateway (any key) + owner-account code    | `{ code }` -> `{ descriptor }`; code not spent (Re-bind)                                           |
+| getDescriptor           | `GET /v1/auros/{auro_id}/descriptor`                  | user                                      | -> `{ descriptor }`                                                                                |
+| publishSnapshot         | `PUT /v1/auros/{auro_id}/snapshot`                    | gateway                                   | `{ snapshot }` -> 204; `stale_snapshot` unless newer by (seq, issued_at)                           |
+| getSnapshot             | `GET /v1/auros/{auro_id}/snapshot`                    | user                                      | -> `{ snapshot }`                                                                                  |
 | bindDevice              | `POST /v1/devices`                                    | device (signer = device_pub)              | `{ device_pub, peer_key, label, ts, peer_key_proof }` -> `DeviceEntry`                             |
 | listDevices             | `GET /v1/devices`                                     | user                                      | -> `{ devices: [...] }`                                                                            |
 | unbindDevice            | `DELETE /v1/devices/{device_fp}`                      | user                                      | -> 204                                                                                             |
-| sendMail                | `POST /v1/assistants/{auro_id}/mailbox`                    | user (device-signed when a device sends)  | `{ to, payload }` -> `{ message_id, expires_at }`                                                  |
-| receiveMail             | `GET /v1/assistants/{auro_id}/mailbox?after=&wait=`        | gateway                                   | -> `{ messages, cursor }` (to `gateway`)                                                           |
-| receiveDeviceMail       | `GET /v1/assistants/{auro_id}/mailbox/device?after=&wait=` | device                                    | -> `{ messages, cursor }` (to `owners` if an owner device, and to its own fp)                      |
+| sendMail                | `POST /v1/auros/{auro_id}/mailbox`                    | user (device-signed when a device sends)  | `{ to, payload }` -> `{ message_id, expires_at }`                                                  |
+| receiveMail             | `GET /v1/auros/{auro_id}/mailbox?after=&wait=`        | gateway                                   | -> `{ messages, cursor }` (to `gateway`)                                                           |
+| receiveDeviceMail       | `GET /v1/auros/{auro_id}/mailbox/device?after=&wait=` | device                                    | -> `{ messages, cursor }` (to `owners` if an owner device, and to its own fp)                      |
 | ackMail / ackDeviceMail | `POST .../mailbox/ack`, `POST .../mailbox/device/ack` | gateway / device                          | `{ cursor }` -> 204                                                                                |
-| unlinkAuro              | `POST /v1/assistants/{auro_id}/unlink`                     | statement (AuroUnlink)                    | `{ unlink }` -> `{ auro_id, hostname, unlinked_at }` (Unlinking)                                   |
+| unlinkAuro              | `POST /v1/auros/{auro_id}/unlink`                     | statement (AuroUnlink)                    | `{ unlink }` -> `{ auro_id, hostname, unlinked_at }` (Unlinking)                                   |
 | irohAdmit               | `POST /iroh/admit`                                    | relay                                     | header `X-Iroh-Endpoint-Id` -> body `true` / `false`                                               |
 
 Types for every body are in `src/discovery/api.ts`; the endpoint table is
@@ -124,7 +124,7 @@ statement checks below do not authorize publication on their own.
 - **Accepting a new root.** When a republished descriptor's root differs from the stored one,
   Discovery accepts it only if `checkDescriptorRootReset(stored, next)` passes: `reset` names the
   stored root and the exact stored binding (`reset_mismatch`), and `verifyRootReset` passes with
-  the stored binding as the current one: signed by the stored K_gw, same assistant, binding_seq
+  the stored binding as the current one: signed by the stored K_gw, same auro, binding_seq
   higher than the stored one, the new binding signed by `new_root_pub` with the same hostname,
   the same K_srv and a different K_gw. A new root without `reset` is `root_mismatch`.
   Invalid statements are `invalid_statement`; an invalid owner code is `code_invalid`.
@@ -134,15 +134,15 @@ statement checks below do not authorize publication on their own.
 - **How long `reset` stays.** The Gateway includes `reset` with the binding the reset created and
   drops it on the next binding change. After the new root's first binding change, a browser
   that missed the reset sees `root_mismatch` and is set up again; this is accepted.
-- **Rows.** A reset preserves the assistant id, hostname, K_srv and owner account. The new
+- **Rows.** A reset preserves the auro id, hostname, K_srv and owner account. The new
   binding and its empty membership snapshot replace the old state together.
 
 ### Unlinking
 
-`POST /v1/assistants/{auro_id}/unlink` with `{ unlink: <AuroUnlink> }` ends a assistant's link for good
-(enrollment.md, "Unlinking a assistant"). It has no bearer and no request signature: the statement is
+`POST /v1/auros/{auro_id}/unlink` with `{ unlink: <AuroUnlink> }` ends a auro's link for good
+(enrollment.md, "Unlinking a auro"). It has no bearer and no request signature: the statement is
 the credential. Discovery accepts it only when `verifyAuroUnlink(unlink, stored binding)`
-passes: signed by the stored binding's K_gw, the path's assistant id, exactly the stored
+passes: signed by the stored binding's K_gw, the path's auro id, exactly the stored
 binding_seq. A refusal is `invalid_statement` and changes nothing. A replayed statement for an
 older binding is `rollback`; one signed by an older K_gw is `wrong_signer`.
 
@@ -151,25 +151,25 @@ On success Discovery, in this order:
 1. retires the hostname for good (no account, including the owner's, can register it again;
    `checkAuroName` reports it unavailable) and keeps a tombstone `{ auro_id, hostname, unlink,
    unlinked_at }`;
-2. deletes the assistant, its descriptor and snapshot, its member mirror and its relay keys, so
+2. deletes the auro, its descriptor and snapshot, its member mirror and its relay keys, so
    relay admission refuses K_srv and every owner, member and node peer key at once;
-3. empties the assistant's mailbox and closes its Gateway sockets.
+3. empties the auro's mailbox and closes its Gateway sockets.
 
-From then on every request that names the assistant id (descriptor and snapshot reads and
+From then on every request that names the auro id (descriptor and snapshot reads and
 publications, mailbox reads and sends, registration, a repeated unlink) is refused with
-`unlinked` (410) carrying `unlink`, the stored AuroUnlink. The assistant leaves every `listAuros`
+`unlinked` (410) carrying `unlink`, the stored AuroUnlink. The auro leaves every `listAuros`
 result. A Gateway that sent the unlink before (a pending unlink) treats `unlinked` as done.
 
 The v1 route accepts only the machine signature above. The [v2 account Unlink proposal](v2-proposal.md#account-unlink)
 requires separate account verification, explicit confirmation and proof from the external
 owner. It does not add another signer to this route.
 
-### Aurotrone addresses
+### Auro addresses
 
-A assistant's hostname is `<name>-<account tag>.<assistant origin domain>`, e.g.
+A auro's hostname is `<name>-<account tag>.<auro origin domain>`, e.g.
 `studio-k7x2q.crabd.me`. The owner picks the name when linking; the account tag is random (not
 derived from the account id), 5 lower-case Crockford base32 characters, created at the account's
-first link, shared by all of its assistants and never given to another account. The address carries
+first link, shared by all of its auros and never given to another account. The address carries
 no identity: clients trust `auro_id` and the pinned key, and check `binding.hostname ==
 location.host`.
 
@@ -178,32 +178,32 @@ location.host`.
   letter and do not end with a hyphen (the whole label stays within 63); some names are
   reserved for service hostnames. Invalid names are `bad_request`.
 - `getRegistration` lets a Gateway recover a lost local registration receipt without relinking.
-  Only the currently registered K_gw can read it; wrong keys and unknown assistants get the same 404.
-  Before retaining the account ID, the Gateway must match the returned assistant ID, root public key
+  Only the currently registered K_gw can read it; wrong keys and unknown auros get the same 404.
+  Before retaining the account ID, the Gateway must match the returned auro ID, root public key
   and complete signed binding to its own committed identity. It must not adopt remote authority.
 - `registerAuro` refuses a binding hostname that is not `<valid name>-<the code account's
-  tag>` (`bad_request`) or that any assistant ever had (`conflict`). Hostnames are never reused:
-  a retired assistant's hostname stays assigned.
+  tag>` (`bad_request`) or that any auro ever had (`conflict`). Hostnames are never reused:
+  a retired auro's hostname stays assigned.
 - `listAuros` returns `name` (the `<name>` part), or null for a hostname of another form.
 
 ### Device binding
 
 `bindDevice` links D and W to the signed-in account so Discovery can address device mail and
 list devices. `peer_key_proof` is a base64url Ed25519 signature by W over
-`"o/peer-key-proof/v1\0" || JCS({ account_id, device_pub, peer_key, ts })`.
-Binding grants nothing at any assistant: admission comes from the Gateway's membership.
+`"aurotrone/peer-key-proof/v1\0" || JCS({ account_id, device_pub, peer_key, ts })`.
+Binding grants nothing at any auro: admission comes from the Gateway's membership.
 `peer_key` must be `iroh:`; a `nodekey:` key is `transport_mismatch`.
 
 ### Mailbox
 
-Store-and-forward of messages for one assistant. Recipients: `gateway`, `owners` (every owner
+Store-and-forward of messages for one auro. Recipients: `gateway`, `owners` (every owner
 device in the latest snapshot), or one device fingerprint (`fp:<hex>`). Payload kinds:
 
 | kind                     | Sent by                          | To          | Reader's check                                                                            |
 | ------------------------ | -------------------------------- | ----------- | ----------------------------------------------------------------------------------------- |
 | `invite_redemption`      | invitee                          | gateway     | `InviteRedemption` self-signature + invite proof; result is only a **pending** redemption |
 | `root_statement`         | a device holding the kit         | gateway     | R-signed statements under the pinned root                                                 |
-| `revocation`             | owner device                     | gateway     | signer must be R or a current owner device of the assistant                                    |
+| `revocation`             | owner device                     | gateway     | signer must be R or a current owner device of the auro                                    |
 | `enrollment`             | new device / owner device        | fp / owners | SAS protocol (below)                                                                      |
 | `notice`                 | Gateway                          | owners / fp | none: a hint; the device confirms at the Gateway directly                                 |
 | `member_browser_request` | bound device of a current member | gateway     | current local membership; display-only Inbox metadata, never admission                    |
@@ -212,7 +212,7 @@ device in the latest snapshot), or one device fingerprint (`fp:<hex>`). Payload 
 Notice events are `MAILBOX_NOTICE_EVENTS`. `seq_conflict` goes only to the one device fingerprint
 whose `root_statement` the Gateway refused for a stale seq (`noticeRecipientAllowed`); its `ref` is
 the Gateway's current seq in decimal (`parseSeqConflictRef`). Discovery delivers it only to a
-device of the assistant's owner account, in the control lane. The Gateway sends every other event
+device of the auro's owner account, in the control lane. The Gateway sends every other event
 through its owner-notification path.
 
 There is no per-redemption success/refusal response to the redeeming browser. A mailbox ACK
@@ -227,10 +227,10 @@ The Gateway accepts only `GATEWAY_MAILBOX_KINDS` (`invite_redemption`, `root_sta
 `node_redemption`, `member_recovery`, `revocation`, `member_browser_request`) from the mailbox. A browsing-device-signed
 MembershipChange through the mailbox is refused. Only a current recovery-only member key
 may add its own account's browser through `member_recovery`; the Gateway checks signature,
-current key listing, assistant, target and seq. Discovery checks the payload shape, signed-in account
+current key listing, auro, target and seq. Discovery checks the payload shape, signed-in account
 and current relationship for routing only. This never admits the recovery key to the relay.
 
-Limits: payload <= 64 KiB, TTL 7 days, long-poll `wait` <= 30 s, rate limits per assistant, per
+Limits: payload <= 64 KiB, TTL 7 days, long-poll `wait` <= 30 s, rate limits per auro, per
 account and per source address (`rate_limited` with `retry_after`).
 
 #### Member browser Inbox hint (v1-draft)
@@ -248,7 +248,7 @@ Expiry must be in the next 1800 seconds
 
 The Gateway independently checks its current membership, rejects future `received_at`,
 and requires expiry after its own current time and at most `received_at + 1800`. One live
-notice per account is kept in local assistant metadata, with at most three accepted requests
+notice per account is kept in local auro metadata, with at most three accepted requests
 per rolling 1800 seconds. Replacements and cancellations do not refund that budget. Exact
 request-ID receipts last for that local window, preventing a canceled or replaced request
 from becoming live again. Approving a new member device retires that account's notice while
@@ -270,7 +270,7 @@ Enrollment `data` per step (spec 6.1; messages are relayed verbatim):
 | `start`  | `{ auro_id, device_pub, peer_key, label, commit }` - commit = hex SHA-256(eph_N                                |     | JCS(start fields)) |
 | `accept` | `{ eph_pub, device_pub }` - E's X25519 ephemeral key (hex) and D_E                                             |
 | `key`    | `{ eph_pub }` - N's X25519 ephemeral key; E checks the commitment                                              |
-| `sealed` | `{ nonce, ciphertext }` - AEAD under HKDF(ss, `o/sas-mac/v1`) of {R pub, binding, OwnerDeviceCert(D_N)} |
+| `sealed` | `{ nonce, ciphertext }` - AEAD under HKDF(ss, `aurotrone/sas-mac/v1`) of {R pub, binding, OwnerDeviceCert(D_N)} |
 | `abort`  | `{ reason }`                                                                                                   |
 
 ### Relay admission (`POST /iroh/admit`)
@@ -280,8 +280,8 @@ Unchanged from the spike's iroh-relay `access.http` contract: header
 `true` or `false`; malformed id -> `false`; missing/wrong bearer -> 401 (the relay fails
 closed); log only `fp:` labels. v1 admits:
 
-- the K_srv of each assistant's latest descriptor;
-- owner and member peer keys listed in each assistant's latest **verified** snapshot (K_gw
+- the K_srv of each auro's latest descriptor;
+- owner and member peer keys listed in each auro's latest **verified** snapshot (K_gw
   signature checked against the stored binding). A removed key is simply absent.
 
 This is an **abuse and cost filter, not access control**. If Discovery serves a stale
@@ -298,21 +298,21 @@ match `code` only.
 | `bad_request`        | 400  | malformed JSON or parameters                                                |
 | `invalid_statement`  | 400  | a statement fails shape or signature checks                                 |
 | `unauthorized`       | 401  | missing/invalid token or request signature                                  |
-| `forbidden`          | 403  | authenticated but not allowed (not the assistant's K_gw, not an owner device...) |
-| `transport_mismatch` | 403  | key type does not match the assistant's transport                                |
-| `not_found`          | 404  | unknown assistant, device or message                                             |
+| `forbidden`          | 403  | authenticated but not allowed (not the auro's K_gw, not an owner device...) |
+| `transport_mismatch` | 403  | key type does not match the auro's transport                                |
+| `not_found`          | 404  | unknown auro, device or message                                             |
 | `conflict`           | 409  | already registered / duplicate                                              |
 | `stale_binding`      | 409  | descriptor binding_seq lower than stored                                    |
 | `stale_snapshot`     | 409  | snapshot not newer than stored by (seq, issued_at)                          |
 | `code_invalid`       | 410  | enrollment code unknown, used or expired                                    |
-| `unlinked`           | 410  | the assistant id was unlinked by its owner; carries `unlink` (Unlinking)         |
+| `unlinked`           | 410  | the auro id was unlinked by its owner; carries `unlink` (Unlinking)         |
 | `payload_too_large`  | 413  | mailbox payload over 64 KiB                                                 |
-| `rate_limited`       | 429  | per assistant / account / address limit                                          |
+| `rate_limited`       | 429  | per auro / account / address limit                                          |
 | `unavailable`        | 503  | temporary failure                                                           |
 
 A descriptor publish refused with `stale_binding`, or with `conflict` for a different binding at
 the same binding_seq, carries `binding`: the ServerBinding Discovery publishes. Only a caller
-whose binding verified under the assistant's root and who signs with its K_gw gets this far. The
+whose binding verified under the auro's root and who signs with its K_gw gets this far. The
 Gateway verifies it under the root: naming other keys, this machine is `binding_superseded`
 (restored from an older backup, or superseded by a v1 re-bind); not verifying, it is
 an integrity error.
@@ -324,40 +324,40 @@ an integrity error.
 - Device mail for `owners`: Discovery decides "is an owner device" from the snapshot's
   `owner_peer_keys` (or `owner_devices` and their caps for a certificate reader) and its own
   device bindings; withholding it only delays enrollment.
-- Aurotrone retirement by the owner is unlinking (above). The v1 route still requires the machine signature.
+- Auro retirement by the owner is unlinking (above). The v1 route still requires the machine signature.
 
 ## Accountless node authentication
 
-`DiscoveryAuth: "node"` is an `O-Signature` by W, with **no bearer token** and no
+`DiscoveryAuth: "node"` is an `Aurotrone-Signature` by W, with **no bearer token** and no
 account/device binding. Use `signDiscoveryRequest` unchanged: `keyid=ed25519:<W raw hex>`.
 `verifyDiscoveryRequest` authenticates possession; it does not itself authorize any route.
 A node key never gains user, device, Gateway, owner or member permissions.
 
 | Name                | Method and path                           | Request / response                                      | Authorization                                              |
 | ------------------- | ----------------------------------------- | ------------------------------------------------------- | ---------------------------------------------------------- |
-| `sendNodeMail`      | `POST /v1/assistants/{auro_id}/mailbox/node`   | `SendNodeMailRequest` -> `SendMailResponse`             | W possession, even before admission                        |
-| `getNodeDescriptor` | `GET /v1/assistants/{auro_id}/node/descriptor` | -> `GetNodeDescriptorResponse { descriptor, snapshot }` | W in this assistant's verified current-binding `node_peer_keys` |
+| `sendNodeMail`      | `POST /v1/auros/{auro_id}/mailbox/node`   | `SendNodeMailRequest` -> `SendMailResponse`             | W possession, even before admission                        |
+| `getNodeDescriptor` | `GET /v1/auros/{auro_id}/node/descriptor` | -> `GetNodeDescriptorResponse { descriptor, snapshot }` | W in this auro's verified current-binding `node_peer_keys` |
 
 `sendNodeMail` accepts only `{ to: "gateway", payload: { kind: "node_redemption",
 redemption: <NodeRedemption> } }`. Reject unknown fields and all other kinds/recipients.
 The request W, redemption signer and `redemption.body.peer_key` must be the same raw key;
-the URL assistant ID must equal `redemption.body.auro_id`. Verify the statement signature and
+the URL auro ID must equal `redemption.body.auro_id`. Verify the statement signature and
 strict schema. Discovery never receives the invite secret/proof key and cannot validate the
 HMAC; only the Gateway can. Mail delivery does not add a node. Deduplicate a repeated
 redemption within its mailbox lifetime; never duplicate a pending request on HTTP retry.
-Rate-limit by assistant, W **and source address** (new W generation must not bypass the limit),
+Rate-limit by auro, W **and source address** (new W generation must not bypass the limit),
 with the existing 64 KiB payload / seven-day TTL bounds and `rate_limited` / `retry_after`.
 The stored `ReportedNodeSender` has null account/email/display name and `device_fp = fp(W)`;
 it is display-only, not an owner-device identity. `node_redemption` is in
-`GATEWAY_MAILBOX_KINDS`. Node authentication cannot read/ack mail, bind devices, list assistants,
+`GATEWAY_MAILBOX_KINDS`. Node authentication cannot read/ack mail, bind devices, list auros,
 publish descriptors/snapshots, send root statements or send owner approvals.
 
 For `getNodeDescriptor`, Discovery verifies the snapshot against the currently stored binding's
-K_gw, requires equal assistant ID and `binding_seq`, and finds W in `node_peer_keys`. No usable
-snapshot, a pending/removed W or a different assistant -> `forbidden`; never fall back to user
+K_gw, requires equal auro ID and `binding_seq`, and finds W in `node_peer_keys`. No usable
+snapshot, a pending/removed W or a different auro -> `forbidden`; never fall back to user
 or member auth. Return that descriptor and snapshot together, so a headless client can apply
 the existing freshness contract without a user-only `getSnapshot` request. Rate-limit polling
-by assistant, W and source address, with backoff. A stale mirror may delay admission or removal;
+by auro, W and source address, with backoff. A stale mirror may delay admission or removal;
 the Gateway's live authority always decides tunnel admission and node principal privileges.
 
 `POST /iroh/admit` also admits `node_peer_keys` from verified current-binding snapshots.
@@ -366,9 +366,9 @@ not a membership authority; a removed node cannot keep a tunnel alive using a st
 
 ## Member device self-mail
 
-`MailboxRecipient` includes `"self"`: the sender's own account's devices at this assistant.
+`MailboxRecipient` includes `"self"`: the sender's own account's devices at this auro.
 A user sender must have a bound device and be the owner or a listed member; unrelated
-accounts receive the same uniform 404 as other hidden assistants. Discovery stores this mail for
+accounts receive the same uniform 404 as other hidden auros. Discovery stores this mail for
 the sender's account. A device reader receives it only while still bound to that same
 account, never for another account. Existing mailbox rate limits apply. The Gateway cannot
 send to `"self"`, including notices.

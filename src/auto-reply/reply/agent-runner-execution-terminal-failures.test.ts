@@ -30,7 +30,7 @@ import {
 } from "../../process/gateway-work-admission.js";
 import { markReplyOperationUserReplyAccepted } from "../../sessions/reply-operation-accepted-reply.js";
 import { createReplyOperation } from "../../sessions/session-controller.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { WorkerNodeLostError } from "../../worker/worker-node-loss.js";
 import { getReplyPayloadMetadata } from "../reply-payload.js";
 import { setupExecutionSuite } from "./agent-runner-execution-suite.test-support.js";
@@ -148,7 +148,7 @@ it.each([
 );
 
 it("records a started harness failure's own explanation in chat history", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     await seed();
     const notice = "Fixture ACP could not complete this turn because permission was not granted.";
@@ -181,13 +181,13 @@ it("records a started harness failure's own explanation in chat history", async 
       await readSessionMessagesAsync(target, { mode: "full", reason: "started harness failure" }),
     );
     expect(history.at(-1)).toMatchObject({
-      oRunError: { runId: result.runId, summary: notice },
+      aurotroneRunError: { runId: result.runId, summary: notice },
     });
   });
 });
 
 it("records a revoked queued request for the owner without channel delivery", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     await seed();
     const secret = "synthetic-revoked-request-secret";
@@ -244,7 +244,7 @@ it("records a revoked queued request for the owner without channel delivery", as
       await readSessionMessagesAsync(target, { mode: "full", reason: "revoked channel refusal" }),
     );
     expect(history.at(-1)).toMatchObject({
-      oRunError: { runId: result.runId, summary: notice },
+      aurotroneRunError: { runId: result.runId, summary: notice },
     });
     expect(terminal.data.errorNotice).not.toContain(secret);
     expect(JSON.stringify(history)).not.toContain(secret);

@@ -8,7 +8,7 @@ import {
   captureRetainedNativeWorkerSource,
 } from "../infra/worker-native-lifecycle.js";
 import { withArtifactPreservingStateReads } from "../state/artifact-preserving-state-reads.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { resolvePluginInstallRoots, withPluginInstallRoots } from "./install-root-context.js";
 import { writePersistedInstalledPluginIndex } from "./installed-plugin-index-store-write.js";
 import { readPersistedInstalledPluginIndex } from "./installed-plugin-index-store.js";
@@ -106,7 +106,7 @@ it("keeps source digests and native admission for every selected owner", async (
     }
     return inspectPluginGenerationSources(entries);
   });
-  await withOTestState({ label: "inspection-native-owners" }, async (state) => {
+  await withAurotroneTestState({ label: "inspection-native-owners" }, async (state) => {
     const index = {
       ...fixtures[0]!.index,
       plugins: fixtures.flatMap((fixture) => fixture.index.plugins),

@@ -171,7 +171,7 @@ it("resolves host SDK imports in a packaged discovery hook after leaving its inv
       compilerOptions: {
         paths: Object.fromEntries(
           Object.entries(config.compilerOptions.paths)
-            .filter(([name]) => !name.startsWith("o/"))
+            .filter(([name]) => !name.startsWith("aurotrone/"))
             .map(([name, targets]) => [name, targets.map((target) => path.resolve(target))]),
         ),
       },

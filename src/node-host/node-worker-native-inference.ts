@@ -1,6 +1,6 @@
 import { realpathSync } from "node:fs";
 import { resolveRuntimeContextWindow } from "../agents/defaults.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { NODE_WORKER_INFERENCE_SETUP_ERROR } from "../infra/node-runner-inventory.js";
 import type { WorkerLaunchDescriptor } from "../worker/launch-descriptor.js";
 import type { NativeInferenceStartup } from "../worker/native-inference-startup.js";
@@ -16,7 +16,7 @@ export type NodeWorkerNativeInferenceSnapshot = {
 };
 
 export async function snapshotNodeWorkerNativeInference(
-  config: OConfig,
+  config: AurotroneConfig,
   env: NodeJS.ProcessEnv,
   platform: NodeJS.Platform = process.platform,
 ): Promise<NodeWorkerNativeInferenceSnapshot | undefined> {

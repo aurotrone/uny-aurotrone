@@ -1,6 +1,6 @@
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
 import { rowToAuditEvent } from "./audit-event-row.js";
 import { AUDIT_EVENT_RETENTION_MS } from "./audit-event-store.js";
 import type { AuditEventListQuery, AuditEventListPage } from "./audit-event-types.js";
@@ -11,7 +11,7 @@ export function listAuditEventsInDatabase(
 ): AuditEventListPage {
   const filters = params.filters ?? {};
   const retainedAfter = params.now - AUDIT_EVENT_RETENTION_MS;
-  let query = getNodeSqliteKysely<Pick<OStateKyselyDatabase, "audit_events">>(db)
+  let query = getNodeSqliteKysely<Pick<AurotroneStateKyselyDatabase, "audit_events">>(db)
     .selectFrom("audit_events")
     .selectAll()
     .where("occurred_at", ">=", retainedAfter)

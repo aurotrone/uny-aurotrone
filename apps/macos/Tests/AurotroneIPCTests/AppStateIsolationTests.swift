@@ -1,6 +1,6 @@
 import AppKit
 import Foundation
-import OChatUI
+import AurotroneChatUI
 import Security
 import Testing
 @testable import Aurotrone
@@ -27,7 +27,7 @@ struct AppStateIsolationTests {
                 fromPropertyList: [
                     "ProgramArguments": [
                         runtime.appendingPathComponent("bin/bun").path,
-                        runtime.appendingPathComponent("lib/node_modules/o/o.mjs").path,
+                        runtime.appendingPathComponent("lib/node_modules/aurotrone/aurotrone.mjs").path,
                         "gateway", "--port", String(defaultProfile.defaultGatewayPort),
                     ],
                 ],
@@ -202,7 +202,7 @@ struct AppStateIsolationTests {
             defaults: ["gatewayPort": nil, hostsLocalGatewayWithRemotePrimaryKey: false])
         {
             let reservedPort = GatewayEnvironment.gatewayPort()
-            #expect(OConfigFile.saveDict(["gateway": [
+            #expect(AurotroneConfigFile.saveDict(["gateway": [
                 "mode": "remote", "port": reservedPort,
                 "remote": [
                     "transport": "ssh",
@@ -221,8 +221,8 @@ struct AppStateIsolationTests {
                 #expect(!state.hostsLocalGatewayWithRemotePrimary)
                 #expect(state.localGatewayHostingNotice == nil)
             }
-            let root = OConfigFile.loadDict()
-            #expect(OConfigFile.gatewayPort(root: root) != reservedPort)
+            let root = AurotroneConfigFile.loadDict()
+            #expect(AurotroneConfigFile.gatewayPort(root: root) != reservedPort)
             #expect(RemotePortTunnel.localPort(root: root) == reservedPort)
         }
     }
@@ -234,7 +234,7 @@ struct AppStateIsolationTests {
         try #require(profile.hasPrefix("test-"))
         let suiteName = try #require(AppProfile.current.defaultsSuiteName)
         let fm = FileManager()
-        let home = try #require(OEnv.path("HOME"))
+        let home = try #require(AurotroneEnv.path("HOME"))
         // Check the platform's actual default before any fixture or catalog writes.
         // A profile name alone cannot keep Security away from an operator's Keychain.
         var defaultKeychain: SecKeychain?
@@ -267,19 +267,19 @@ struct AppStateIsolationTests {
         defaults[talkRealtimeRelayEnabledKey] = true
 
         let launchState = try await TestIsolation.withEnvValues([:]) {
-            let home = try #require(OEnv.path("HOME"))
-            #expect(OEnv.path("CFFIXED_USER_HOME") == home)
+            let home = try #require(AurotroneEnv.path("HOME"))
+            #expect(AurotroneEnv.path("CFFIXED_USER_HOME") == home)
             let root = URL(fileURLWithPath: home).deletingLastPathComponent()
             #expect(fm.homeDirectoryForCurrentUser.resolvingSymlinksInPath().path ==
                 URL(fileURLWithPath: home).resolvingSymlinksInPath().path)
             // Foundation uses Darwin's per-user temp directory independently of TMPDIR.
             // Fixtures there remain test-owned on the disposable worker.
-            let tmp = try #require(OEnv.path("TMPDIR"))
+            let tmp = try #require(AurotroneEnv.path("TMPDIR"))
             #expect(URL(fileURLWithPath: tmp).resolvingSymlinksInPath().path ==
                 root.appendingPathComponent("tmp").resolvingSymlinksInPath().path)
-            #expect(OPaths.stateDirURL == root.appendingPathComponent("state", isDirectory: true))
-            #expect(OPaths.configURL == OPaths.stateDirURL.appendingPathComponent("aurotrone.json"))
-            return OPaths.stateDirURL
+            #expect(AurotronePaths.stateDirURL == root.appendingPathComponent("state", isDirectory: true))
+            #expect(AurotronePaths.configURL == AurotronePaths.stateDirURL.appendingPathComponent("aurotrone.json"))
+            return AurotronePaths.stateDirURL
         }
 
         let fixtureState = try await TestIsolation.withIsolatedState(
@@ -307,10 +307,10 @@ struct AppStateIsolationTests {
             #expect(preferences.string(forKey: iconOverrideKey) == IconOverrideSelection.system.rawValue)
             #expect(!fm.fileExists(atPath: configURL.path))
 
-            let stateDirectory = OPaths.stateDirURL
+            let stateDirectory = AurotronePaths.stateDirURL
             #expect(stateDirectory != launchState)
             #expect(stateDirectory.path.hasPrefix(temporaryDirectoryForTests().path + "/"))
-            #expect(OConfigFile.saveDict([
+            #expect(AurotroneConfigFile.saveDict([
                 "gateway": [
                     "mode": "remote",
                     "remote": [
@@ -350,7 +350,7 @@ struct AppStateIsolationTests {
         }
         #expect(!fm.fileExists(atPath: fixtureState.path))
         await TestIsolation.withEnvValues([:]) {
-            #expect(OPaths.stateDirURL == launchState)
+            #expect(AurotronePaths.stateDirURL == launchState)
             #expect(fm.fileExists(atPath: launchState.path))
         }
     }
@@ -366,10 +366,10 @@ struct AppStateIsolationTests {
         var fixtureState: URL?
         do {
             try await TestIsolation.withEnvValues(["AUROTRONE_CONFIG_PATH": configPath]) {
-                fixtureState = OPaths.stateDirURL
-                #expect(OConfigFile.saveDict(["gateway": ["mode": "local"]]))
+                fixtureState = AurotronePaths.stateDirURL
+                #expect(AurotroneConfigFile.saveDict(["gateway": ["mode": "local"]]))
                 await Task.yield()
-                #expect(fm.fileExists(atPath: OPaths.stateDirURL
+                #expect(fm.fileExists(atPath: AurotronePaths.stateDirURL
                         .appendingPathComponent("logs/config-audit.jsonl").path))
                 throw FixtureError.expected
             }
@@ -385,10 +385,10 @@ struct ProfileChatPreferencesTests {
     func `full chat preferences belong to named profile`() async throws {
         let profile = try #require(AppProfile.current.name)
         try #require(profile.hasPrefix("test-"))
-        let favoritesKey = "o.chat.modelFavorites"
-        let recentsKey = "o.chat.modelRecents"
-        let reasoningKey = OChatWindowShell.assistantReasoningDefaultsKey
-        let toolActivityKey = OChatWindowShell.assistantToolActivityDefaultsKey
+        let favoritesKey = "aurotrone.chat.modelFavorites"
+        let recentsKey = "aurotrone.chat.modelRecents"
+        let reasoningKey = AurotroneChatWindowShell.assistantReasoningDefaultsKey
+        let toolActivityKey = AurotroneChatWindowShell.assistantToolActivityDefaultsKey
         let autosaveName = "ProfileChatPreferences-\(UUID().uuidString)"
         try await TestIsolation.withIsolatedState(defaults: [
             favoritesKey: ["fixture/profile"],
@@ -565,13 +565,13 @@ struct ProfileChatPreferencesTests {
     }
 }
 
-private actor ProfileModelPickerTransport: OChatTransport {
+private actor ProfileModelPickerTransport: AurotroneChatTransport {
     static let sessionKey = "agent:fixture:main"
     private var model = "fixture/profile"
     private(set) var selectedModels: [String] = []
 
-    func requestHistory(sessionKey: String) async throws -> OChatHistoryPayload {
-        try JSONDecoder().decode(OChatHistoryPayload.self, from: Data("""
+    func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
+        try JSONDecoder().decode(AurotroneChatHistoryPayload.self, from: Data("""
         {"sessionKey":"\(sessionKey)","messages":[],"thinkingLevel":"off"}
         """.utf8))
     }
@@ -579,16 +579,16 @@ private actor ProfileModelPickerTransport: OChatTransport {
     func listSessions(
         limit _: Int?,
         search _: String?,
-        archived _: Bool) async throws -> OChatSessionsListResponse
+        archived _: Bool) async throws -> AurotroneChatSessionsListResponse
     {
-        try JSONDecoder().decode(OChatSessionsListResponse.self, from: Data("""
+        try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: Data("""
         {"sessions":[{"key":"\(Self.sessionKey)","model":"\(self.model)"}]}
         """.utf8))
     }
 
-    func listModels(agentID _: String?) async throws -> [OChatModelChoice] {
+    func listModels(agentID _: String?) async throws -> [AurotroneChatModelChoice] {
         ["profile", "default", "fresh"].map {
-            OChatModelChoice(modelID: $0, name: $0, provider: "fixture", available: true, contextWindow: nil)
+            AurotroneChatModelChoice(modelID: $0, name: $0, provider: "fixture", available: true, contextWindow: nil)
         }
     }
 
@@ -604,7 +604,7 @@ private actor ProfileModelPickerTransport: OChatTransport {
         true
     }
 
-    nonisolated func events() -> AsyncStream<OChatTransportEvent> {
+    nonisolated func events() -> AsyncStream<AurotroneChatTransportEvent> {
         AsyncStream { $0.finish() }
     }
 
@@ -613,7 +613,7 @@ private actor ProfileModelPickerTransport: OChatTransport {
         message _: String,
         thinking _: String,
         idempotencyKey _: String,
-        attachments _: [OChatAttachmentPayload]) async throws -> OChatSendResponse
+        attachments _: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
     {
         throw NSError(domain: "ProfileModelPickerTransport", code: 2)
     }

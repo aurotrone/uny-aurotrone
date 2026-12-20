@@ -17,7 +17,7 @@ export type GatewayWsMetricsListener = (
 ) => void;
 
 const listeners = resolveGlobalSingleton(
-  Symbol.for("o.gatewayWsMetricsListeners"),
+  Symbol.for("aurotrone.gatewayWsMetricsListeners"),
   () => new Set<GatewayWsMetricsListener>(),
 );
 

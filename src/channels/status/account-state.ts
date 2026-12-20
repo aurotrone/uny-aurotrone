@@ -1,5 +1,5 @@
 import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { redactToolPayloadTextWithConfig } from "../../logging/redact.js";
 import type { PluginRegistry } from "../../plugins/registry.js";
 import { getActivePluginRegistry } from "../../plugins/runtime.js";
@@ -31,7 +31,7 @@ type ChannelAccountStateInput = {
 };
 
 export function resolveUnavailableChannelAccountSnapshot(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   params: {
     channelId: string;
     accountId: string;

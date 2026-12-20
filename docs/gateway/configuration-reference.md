@@ -67,7 +67,7 @@ See [Configuration - agents](/gateway/config-agents) for:
   - `talk.consultFastMode`: one-shot fast-mode override for Control UI Talk realtime consults
   - `talk.speechLocale`: optional BCP 47 locale id for Talk speech recognition on Android, iOS, and macOS, and for iOS system-voice fallback
   - `talk.silenceTimeoutMs`: when unset, Talk keeps the platform default pause window before sending the transcript (`700 ms on macOS and Android, 900 ms on iOS`)
-  - `talk.realtime.consultRouting`: Gateway relay fallback for finalized realtime Talk transcripts that skip `o_agent_consult`
+  - `talk.realtime.consultRouting`: Gateway relay fallback for finalized realtime Talk transcripts that skip `aurotrone_agent_consult`
 
 ## `worktreeRoot`
 
@@ -82,7 +82,7 @@ provider / base-URL setup live in
 `agents.entries.<id>.tools.github.allowInSandbox` is an optional boolean,
 defaulting to `false`. Set it on an agent's managed GitHub identity to expose
 that identity to the agent's own Docker or Podman sandbox, including a
-role-required sandbox. The profile is mounted read-only at `/o/github`;
+role-required sandbox. The profile is mounted read-only at `/aurotrone/github`;
 effective shared scope refuses injection. This setting is not accepted under
 global `tools.github`, and security audit warns for every opted-in agent.
 See [GitHub identity](/gateway/config-tools/github-identity#sandbox-opt-in) for
@@ -122,7 +122,7 @@ Moved to [Configuration — browser, UI, and desktop](/gateway/config-browser-ui
 
 ## Gateway
 
-Moved to [Configuration — gateway](/gateway/config-gateway). Sections: [Aurotrone ID protocol](/gateway/config-gateway#o-id-protocol), OpenAI-compatible endpoints, Multi-instance isolation, `gateway.tls`, `gateway.reload`, [`gateway.resources.profile`](/gateway/config-gateway#gateway.resources.profile) (`auto` | `standard` | `lean`).
+Moved to [Configuration — gateway](/gateway/config-gateway). Sections: [Aurotrone ID protocol](/gateway/config-gateway#aurotrone-id-protocol), OpenAI-compatible endpoints, Multi-instance isolation, `gateway.tls`, `gateway.reload`, [`gateway.resources.profile`](/gateway/config-gateway#gateway.resources.profile) (`auto` | `standard` | `lean`).
 
 <a id="gateway-field-details"></a>
 <a id="openai-compatible-endpoints"></a>

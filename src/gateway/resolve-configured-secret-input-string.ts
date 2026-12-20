@@ -1,6 +1,6 @@
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
 import { getConfigResolutionFacts, resolveConfigSecretRef } from "../config/resolution-facts.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   findStartupMaintenanceRequiredError,
   type StartupMaintenanceRequiredError,
@@ -37,7 +37,7 @@ function buildUnresolvedReason(params: {
 }
 
 type ConfiguredSecretInputParams = {
-  config: OConfig;
+  config: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   value: unknown;
   path: string;

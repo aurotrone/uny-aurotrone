@@ -6,17 +6,17 @@ import {
   createCronOwnerWriteRefusalError,
 } from "../../../config/io.cron-owner-refusal.js";
 import { resolveLegacyAgentRosterOwner } from "../../../config/legacy.roster.js";
-import type { ConfigFileSnapshot, OConfig } from "../../../config/types.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../../../config/types.js";
 import { resolveCronJobsStorePathFromConfig } from "../../../cron/store/paths.js";
 import { normalizeAgentId } from "../../../routing/session-key.js";
-import { getODatabaseMaintenanceScope } from "../../../state/o-state-db-async-lifecycle.js";
-import { resolveOStateSqlitePath } from "../../../state/o-state-db.paths.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../../../state/aurotrone-state-db-async-lifecycle.js";
+import { resolveAurotroneStateSqlitePath } from "../../../state/aurotrone-state-db.paths.js";
 import { loadLegacyCronRepairState } from "./legacy-repair.js";
 import { repairLegacyCronJobOwnersForDoctor, resolveStoredCronJobOwner } from "./store-repair.js";
 
 export async function repairLegacyCronOwnersBeforeConfigWrite(params: {
   snapshot: ConfigFileSnapshot;
-  nextConfig: OConfig;
+  nextConfig: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   assertCurrent?: () => void;
 }): Promise<string[]> {
@@ -55,7 +55,7 @@ export async function repairLegacyCronOwnersBeforeConfigWrite(params: {
       `Doctor cannot retire legacy cron owner ${legacyOwner} while its jobs are unassigned. Preserve that agent and rerun "aurotrone doctor --fix" first.`,
     );
   }
-  const maintenance = getODatabaseMaintenanceScope();
+  const maintenance = getAurotroneDatabaseMaintenanceScope();
   if (!maintenance?.ownsSchemaMaintenance) {
     throw createCronOwnerWriteRefusalError(
       'Cron ownership repair requires Doctor maintenance. Run "aurotrone doctor --fix" before retrying the config write.',
@@ -63,7 +63,7 @@ export async function repairLegacyCronOwnersBeforeConfigWrite(params: {
   }
   const assertCurrent = () => {
     params.assertCurrent?.();
-    maintenance.assertDatabaseAccess(resolveOStateSqlitePath(env));
+    maintenance.assertDatabaseAccess(resolveAurotroneStateSqlitePath(env));
   };
   const result = await repairLegacyCronJobOwnersForDoctor(
     { env },

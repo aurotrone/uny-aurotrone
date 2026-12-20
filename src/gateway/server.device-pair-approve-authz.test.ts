@@ -46,7 +46,7 @@ async function withPairingSession(
 ) {
   const callerScopes = options.admin ? ["operator.admin"] : ["operator.pairing"];
   let started: Awaited<ReturnType<typeof startServerWithClient>>;
-  const proxyHeaders = { ...TRUSTED_BROWSER_HEADERS, "x-o-scopes": callerScopes.join(",") };
+  const proxyHeaders = { ...TRUSTED_BROWSER_HEADERS, "x-aurotrone-scopes": callerScopes.join(",") };
   if (options.auth === "proxy") {
     const { replaceConfigFile } = await import("../config/config.js");
     const auth = browserProxyAuth();

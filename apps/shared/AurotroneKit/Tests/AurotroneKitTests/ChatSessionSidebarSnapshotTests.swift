@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 struct ChatSessionSidebarSnapshotTests {
     @Test(arguments: ["patch", "lifecycle"])
@@ -21,7 +21,7 @@ struct ChatSessionSidebarSnapshotTests {
         #expect(session.thinkingOptions == previous.thinkingOptions)
         #expect(session.thinkingDefault == "high")
         #expect(session.derivedTitle == "Retained title")
-        let profile = try #require(OChatThinkingProfile.resolve(session: session, defaults: nil, model: nil))
+        let profile = try #require(AurotroneChatThinkingProfile.resolve(session: session, defaults: nil, model: nil))
         #expect(profile.defaultLevel == "high")
         #expect(profile.levels == previous.thinkingLevels)
     }
@@ -69,7 +69,7 @@ struct ChatSessionSidebarSnapshotTests {
             "sessionId":"work-id","updatedAt":200}}
         """)
         let replayed = try JSONDecoder().decode(
-            OChatSessionsChangedEvent.self, from: JSONEncoder().encode(change))
+            AurotroneChatSessionsChangedEvent.self, from: JSONEncoder().encode(change))
         for event in [change, replayed] {
             let session = try #require(ChatSessionSidebarModel.applying(
                 sessionChange: event, to: [previous])?.first)
@@ -103,7 +103,7 @@ struct ChatSessionSidebarSnapshotTests {
           "updatedAt":200,"label":null,"thinkingDefault":null}}
         """)
         let replayed = try JSONDecoder().decode(
-            OChatSessionsChangedEvent.self, from: JSONEncoder().encode(change))
+            AurotroneChatSessionsChangedEvent.self, from: JSONEncoder().encode(change))
         #expect(replayed.sessionFields == change.sessionFields)
         let session = try #require(try ChatSessionSidebarModel.applying(
             sessionChange: replayed, to: [self.profiledSession()])?.first)
@@ -113,12 +113,12 @@ struct ChatSessionSidebarSnapshotTests {
         #expect(try session.thinkingLevels == (self.profiledSession()).thinkingLevels)
     }
 
-    private func event(_ json: String) throws -> OChatSessionsChangedEvent {
-        try JSONDecoder().decode(OChatSessionsChangedEvent.self, from: Data(json.utf8))
+    private func event(_ json: String) throws -> AurotroneChatSessionsChangedEvent {
+        try JSONDecoder().decode(AurotroneChatSessionsChangedEvent.self, from: Data(json.utf8))
     }
 
-    private func profiledSession() throws -> OChatSessionEntry {
-        var session = OChatSessionEntry(
+    private func profiledSession() throws -> AurotroneChatSessionEntry {
+        var session = AurotroneChatSessionEntry(
             key: "agent:main:work",
             kind: "direct",
             updatedAt: 100,
@@ -130,13 +130,13 @@ struct ChatSessionSidebarSnapshotTests {
             thinkingDefault: "high",
             label: "Old label")
         session.agentRuntime = try JSONDecoder().decode(
-            OChatAgentRuntime.self, from: Data(#"{"id":"session-runtime"}"#.utf8))
+            AurotroneChatAgentRuntime.self, from: Data(#"{"id":"session-runtime"}"#.utf8))
         session.derivedTitle = "Retained title"
         return session
     }
 
     @Test func `complete session snapshots replace metadata and fence retained observer state`() throws {
-        var previous = OChatSessionEntry(key: "agent:main:work", updatedAt: 100)
+        var previous = AurotroneChatSessionEntry(key: "agent:main:work", updatedAt: 100)
         previous.kind = "direct"
         previous.sessionId = "work-id"
         previous.label = "Old label"
@@ -176,7 +176,7 @@ struct ChatSessionSidebarSnapshotTests {
     }
 
     @Test func `global snapshots reject foreign observer digests`() throws {
-        var previous = OChatSessionEntry(
+        var previous = AurotroneChatSessionEntry(
             key: "global", kind: "direct", agentId: "main", updatedAt: 100, sessionId: "global-id")
         previous.status = "running"
         previous.activeRunIds = ["run-1"]
@@ -194,7 +194,7 @@ struct ChatSessionSidebarSnapshotTests {
     }
 
     @Test func `global row snapshots clear a digest from a foreign owner`() throws {
-        var previous = OChatSessionEntry(
+        var previous = AurotroneChatSessionEntry(
             key: "global", kind: "direct", agentId: "main", updatedAt: 100, sessionId: "global-id")
         previous.status = "running"
         previous.activeRunIds = ["run-1"]

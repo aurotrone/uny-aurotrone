@@ -15,12 +15,12 @@ import { memorySessionActorOwners } from "../config/sessions/session-actor-memor
 import { CURRENT_SESSION_VERSION } from "../config/sessions/version.js";
 import { onInternalSessionTranscriptUpdate } from "../sessions/transcript-events.js";
 import {
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
-import { resolveIncognitoOAgentSqlitePath } from "../state/o-agent-db.paths.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { reportGitHubPublicationTranscript } from "./github-publication-transcript.js";
 
 const reportFault = useSqliteWorkerFault([
@@ -34,8 +34,8 @@ const reportFault = useSqliteWorkerFault([
 ]);
 
 afterEach(() => {
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
 });
 
 async function createSession(sessionId: string, lifecycleRevision = sessionId) {
@@ -136,7 +136,7 @@ const tails: Array<
 
 describe("GitHub publication transcript reporting", () => {
   it("delivers a source task receipt to its exact parent and suppresses delivery after reset", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const origin = await createSession("publication-parent", "parent-generation");
       const markReportedAsync = vi.fn().mockResolvedValue(undefined);
       const params = {
@@ -187,7 +187,7 @@ describe("GitHub publication transcript reporting", () => {
   });
 
   it("commits one memory-only private report before marking its publication receipt", async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const session = {
         agentId: "main",
         sessionKey: "agent:main:dashboard:incognito-publication-transcript",
@@ -195,7 +195,7 @@ describe("GitHub publication transcript reporting", () => {
       };
       const location = {
         agentId: session.agentId,
-        path: resolveIncognitoOAgentSqlitePath({ agentId: session.agentId, env: state.env }),
+        path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: session.agentId, env: state.env }),
       };
       const entry = { sessionId: session.sessionId, updatedAt: Date.now() };
       await upsertSessionEntryCore({ ...session, env: state.env }, entry);
@@ -227,7 +227,7 @@ describe("GitHub publication transcript reporting", () => {
         const reports = reportMessages(events, result.requestId);
         expect(reports).toHaveLength(1);
         expect(reports[0]).toMatchObject({
-          message: { oGitHubPublicationStatus: "published" },
+          message: { aurotroneGitHubPublicationStatus: "published" },
         });
         expect(JSON.stringify(reports[0])).toContain(publishedResult.url);
         expect(JSON.stringify(reports[0])).toContain("Using @agent-bot (Own account).");
@@ -256,7 +256,7 @@ describe("GitHub publication transcript reporting", () => {
   )(
     "preserves canonical report visibility after $label ($encoding)",
     async ({ tail, count, encoding, beforeTail = [] }) => {
-      await withOTestState({ scenario: "minimal" }, async () => {
+      await withAurotroneTestState({ scenario: "minimal" }, async () => {
         const identity = await createSession("publication-codec");
         const result = failedResult("codec-publication");
         const events = [
@@ -272,7 +272,7 @@ describe("GitHub publication transcript reporting", () => {
             ? events.map((event) => ({ ...event, padding: "x".repeat(4096) }))
             : events,
         );
-        const { db } = openOAgentDatabase({ agentId: identity.agentId });
+        const { db } = openAurotroneAgentDatabase({ agentId: identity.agentId });
         const encoded = db
           .prepare(
             "SELECT count(*) AS count FROM transcript_events WHERE session_id = ? AND event_zstd IS NOT NULL",
@@ -289,7 +289,7 @@ describe("GitHub publication transcript reporting", () => {
   it.each(["missing", "legacy"])(
     "keeps the %s header migration boundary before reporting",
     async (header) => {
-      await withOTestState({ scenario: "minimal" }, async () => {
+      await withAurotroneTestState({ scenario: "minimal" }, async () => {
         const identity = await createSession("publication-header");
         const events = [
           ...(header === "legacy" ? [{ type: "session", id: identity.sessionId, version: 1 }] : []),
@@ -306,10 +306,10 @@ describe("GitHub publication transcript reporting", () => {
     },
   );
   it("commits, retries and retires reports without crossing session lifecycles", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const identity = await createSession("publication-failure");
       const result = failedResult("retry-publication");
-      const database = openOAgentDatabase({ agentId: identity.agentId });
+      const database = openAurotroneAgentDatabase({ agentId: identity.agentId });
       const markReportedAsync = vi.fn(async () => {
         using reader = new DatabaseSync(database.path, { readOnly: true });
         expect(
@@ -340,7 +340,7 @@ describe("GitHub publication transcript reporting", () => {
     });
   });
   it("reports on the active branch while preserving large unrelated evidence", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const identity = await createSession("publication-branch");
       const result = failedResult("inactive-publication");
       await replaceTranscriptEvents(identity, [
@@ -361,7 +361,7 @@ describe("GitHub publication transcript reporting", () => {
           appendParentId: "opaque",
         },
       ]);
-      const database = openOAgentDatabase({ agentId: identity.agentId });
+      const database = openAurotroneAgentDatabase({ agentId: identity.agentId });
       const readEvidence = () =>
         database.db
           .prepare("SELECT event_json FROM transcript_events WHERE session_id = ? ORDER BY seq")
@@ -395,7 +395,7 @@ describe("GitHub publication transcript reporting", () => {
   ])(
     "appends one projected assistant message for a $label result",
     async ({ result, visibleText }) => {
-      await withOTestState({ scenario: "minimal" }, async () => {
+      await withAurotroneTestState({ scenario: "minimal" }, async () => {
         const identity = await createSession("publication-transcript");
         const markReportedAsync = vi.fn().mockResolvedValue(undefined);
         await report(identity, result, markReportedAsync);

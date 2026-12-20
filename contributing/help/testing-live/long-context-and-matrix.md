@@ -115,7 +115,7 @@ Narrow, explicit allowlists are fastest and least flaky:
 - Google focus:
   - Gemini (API key): `AUROTRONE_LIVE_GATEWAY_MODELS="google/gemini-3.5-flash" pnpm test:live src/gateway/gateway-models.profiles.live.test.ts`
 
-- Google adaptive thinking smoke (`qa manual` from the private QA CLI - requires `AUROTRONE_ENABLE_PRIVATE_QA_CLI=1` and a source checkout; see [QA overview](https://docs.aurotrone.eu.cc/concepts/qa-e2e-automation)):
+- Google adaptive thinking smoke (`qa manual` from the private QA CLI - requires `AUROTRONE_ENABLE_PRIVATE_QA_CLI=1` and a source checkout; see [QA overview](https://docs.aurotrone.ai/concepts/qa-e2e-automation)):
   - Gemini 3 dynamic default: `AUROTRONE_ENABLE_PRIVATE_QA_CLI=1 pnpm aurotrone qa manual --provider-mode live-frontier --model google/gemini-3.1-pro-preview --alt-model google/gemini-3.1-pro-preview --message '/think adaptive Reply exactly: GEMINI_ADAPTIVE_OK' --timeout-ms 180000`
   - Gemini 2.5 dynamic budget: `AUROTRONE_ENABLE_PRIVATE_QA_CLI=1 pnpm aurotrone qa manual --provider-mode live-frontier --model google/gemini-2.5-flash --alt-model google/gemini-2.5-flash --message '/think adaptive Reply exactly: GEMINI25_ADAPTIVE_OK' --timeout-ms 180000`
 

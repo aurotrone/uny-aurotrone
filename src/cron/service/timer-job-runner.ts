@@ -5,7 +5,7 @@ import {
 import { formatErrorMessage } from "../../infra/errors.js";
 import { trackAsyncWork } from "../../shared/async-work-scope.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import type { OStateWorkerContext } from "../../state/o-state-worker-context.types.js";
+import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
 import {
   bindCronJobAdmittedRun,
   type CronActiveJobMarker,
@@ -61,7 +61,7 @@ type CronCoreRunOptions = {
   onProviderAttempt?: (provider: string) => void;
   executionIdentity?: import("./state.js").CronExecutionIdentityAdmission;
 } & (
-  | { runReceipt: CronRunReceiptHandle; runReceiptContext: OStateWorkerContext }
+  | { runReceipt: CronRunReceiptHandle; runReceiptContext: AurotroneStateWorkerContext }
   | { runReceipt?: undefined; runReceiptContext?: undefined }
 );
 

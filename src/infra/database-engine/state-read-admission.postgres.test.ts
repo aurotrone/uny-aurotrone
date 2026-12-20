@@ -4,13 +4,13 @@ import { getEnvironmentData } from "node:worker_threads";
 import { expect, it } from "vitest";
 import { awaitGateBeforeSettlement } from "../../../test/helpers/promise.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../../state/aurotrone-state-db.js";
 import { ensureUserBackgroundSchema } from "../../state/user-background.store.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { readGatewayLockProcessNamespace } from "../gateway-lock-payload.js";
 import { readGatewayLockProcessStartTime } from "../gateway-lock-process.js";
 import { acquireGatewayStateOwner } from "../gateway-state-owner.js";
@@ -28,7 +28,7 @@ import { getPostgresPhysicalFacts } from "./physical-facts.js";
 import { withPostgresConnection } from "./postgres-store-metadata.js";
 import { resolveDatabaseFamilyEngines } from "./registry.js";
 
-const configured: unknown = getEnvironmentData("o.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const value = JSON.stringify({ result: "retained" });
 type ReadResult = {
@@ -44,14 +44,14 @@ it.skipIf(!connection).each([false, true])(
   async (importedSnapshot) => {
     const prefix = `state_read_${randomUUID().replaceAll("-", "").slice(0, 12)}`;
     try {
-      await withOTestState({ label: "state-read-admission" }, async (state) => {
+      await withAurotroneTestState({ label: "state-read-admission" }, async (state) => {
         installDatabaseEngineSelection({
           effectiveEngines: resolveDatabaseFamilyEngines({ database: { engine: "postgres" } }),
           postgres: { connection: connection!, schemaPrefix: prefix },
         });
         const owner = withEngineStoreAdmission(() => {
-          const database = openOStateDatabase({ env: state.env });
-          runOStateWriteTransaction(
+          const database = openAurotroneStateDatabase({ env: state.env });
+          runAurotroneStateWriteTransaction(
             ({ db }) => {
               db.prepare(
                 "INSERT INTO config_machine_state (state_key, value_json, updated_at_ms) VALUES (?, ?, ?)",
@@ -170,7 +170,7 @@ it.skipIf(!connection).each([false, true])(
         }
       });
     } finally {
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       resetDatabaseEngineSelectionForTest();
       await withPostgresConnection({ connection: connection!, schemaPrefix: prefix }, (client) =>
         dropPostgresTestSchemas(client, prefix),
@@ -184,17 +184,17 @@ it.skipIf(!connection)(
   async () => {
     const prefix = `update_read_${randomUUID().replaceAll("-", "").slice(0, 12)}`;
     try {
-      await withOTestState({ label: "pg-update-admission" }, async (state) => {
+      await withAurotroneTestState({ label: "pg-update-admission" }, async (state) => {
         installDatabaseEngineSelection({
           effectiveEngines: resolveDatabaseFamilyEngines({ database: { engine: "postgres" } }),
           postgres: { connection: connection!, schemaPrefix: prefix },
         });
         const database = withEngineStoreAdmission(() =>
-          openOStateDatabase({ env: state.env }),
+          openAurotroneStateDatabase({ env: state.env }),
         );
         const run = await createUpdateRunAsync({ trigger: "cli" }, { env: state.env });
         await finishUpdateRunAsync(run.runId, { status: "succeeded" }, { env: state.env });
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
         const owner = acquireGatewayStateOwner({
           databasePath: database.path,
           payload: {
@@ -220,7 +220,7 @@ it.skipIf(!connection)(
         }
       });
     } finally {
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       resetDatabaseEngineSelectionForTest();
       await withPostgresConnection({ connection: connection!, schemaPrefix: prefix }, (client) =>
         dropPostgresTestSchemas(client, prefix),

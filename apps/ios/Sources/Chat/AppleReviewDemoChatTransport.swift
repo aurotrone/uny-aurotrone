@@ -1,6 +1,6 @@
 import Foundation
-import OChatUI
-import OProtocol
+import AurotroneChatUI
+import AurotroneProtocol
 
 enum AppleReviewDemoMode {
     static let setupCode = "APPLE-REVIEW-DEMO"
@@ -24,7 +24,7 @@ struct LocalChatFixture {
     let modelID: String
     let modelName: String
     let modelSelectionTarget: String
-    let additionalModels: [OChatModelChoice]
+    let additionalModels: [AurotroneChatModelChoice]
     let responsePrefix: String
     let seedMessages: [String]
     let agents: [AgentSummary]
@@ -72,14 +72,14 @@ struct LocalChatFixture {
         modelName: "GPT-5.6",
         modelSelectionTarget: "global",
         additionalModels: [
-            OChatModelChoice(
+            AurotroneChatModelChoice(
                 modelID: "claude-opus-4-1",
                 name: "Claude Opus 4.1",
                 provider: "anthropic",
                 contextWindow: 200_000),
         ],
         responsePrefix: "Aurotrone is connected to your gateway.",
-        seedMessages: ProcessInfo.processInfo.arguments.contains("--o-empty-chat-fixture")
+        seedMessages: ProcessInfo.processInfo.arguments.contains("--aurotrone-empty-chat-fixture")
             ? []
             : [
                 "Ready when you are. I can check a project, coordinate an agent, or prepare the next step.",
@@ -130,10 +130,10 @@ struct LocalChatFixture {
         ])
 }
 
-struct LocalFixtureChatTransport: OChatGoalTransport, OChildStopTransport, ChatPRReaderTransport {
-    func prepareChildStop(_ target: OChildStopTarget) async -> OChildStopAction? {
+struct LocalFixtureChatTransport: AurotroneChatGoalTransport, AurotroneChildStopTransport, ChatPRReaderTransport {
+    func prepareChildStop(_ target: AurotroneChildStopTarget) async -> AurotroneChildStopAction? {
         guard ActivityPillsFixture.isEnabled, ActivityPillsFixture.child(forKey: target.key) != nil else { return nil }
-        return OChildStopAction(target: target) { try await self.store.stopChild(target) }
+        return AurotroneChildStopAction(target: target) { try await self.store.stopChild(target) }
     }
 
     func pullRequestOverview(url: String, sessionKey _: String, refresh _: Bool) async throws -> Data? {
@@ -153,8 +153,8 @@ struct LocalFixtureChatTransport: OChatGoalTransport, OChildStopTransport, ChatP
         (true, true)
     }
 
-    func mutateGoal(_ mutation: OChatGoalMutation) async throws -> Data {
-        if ActivityPillsFixture.failsReads { throw OChatTransportSendError.notDispatched }
+    func mutateGoal(_ mutation: AurotroneChatGoalMutation) async throws -> Data {
+        if ActivityPillsFixture.failsReads { throw AurotroneChatTransportSendError.notDispatched }
         return try await self.store.mutateGoal(mutation)
     }
 
@@ -171,7 +171,7 @@ struct LocalFixtureChatTransport: OChatGoalTransport, OChildStopTransport, ChatP
         key: String,
         label _: String?,
         parentSessionKey _: String?,
-        worktree _: Bool?) async throws -> OChatCreateSessionResponse
+        worktree _: Bool?) async throws -> AurotroneChatCreateSessionResponse
     {
         await self.store.createSession(key: key)
     }
@@ -182,7 +182,7 @@ struct LocalFixtureChatTransport: OChatGoalTransport, OChildStopTransport, ChatP
         agentID: String?,
         parentSessionKey _: String?,
         worktree: Bool?,
-        worktreeBaseRef: String?) async throws -> OChatCreateSessionResponse
+        worktreeBaseRef: String?) async throws -> AurotroneChatCreateSessionResponse
     {
         let normalizedAgentID = agentID?
             .trimmingCharacters(in: .whitespacesAndNewlines)
@@ -201,7 +201,7 @@ struct LocalFixtureChatTransport: OChatGoalTransport, OChildStopTransport, ChatP
         return await self.store.createSession(key: key)
     }
 
-    func requestHistory(sessionKey: String) async throws -> OChatHistoryPayload {
+    func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
         if ActivityPillsFixture.nativeChildChat, ActivityPillsFixture.child(forKey: sessionKey) != nil {
             let state = await self.store.childSnapshot(sessionKey)
             if let child = try await ActivityPillsFixture.history(
@@ -219,7 +219,7 @@ struct LocalFixtureChatTransport: OChatGoalTransport, OChildStopTransport, ChatP
         Task {
             // After the view model records the watch, as a Gateway's first push would arrive.
             try? await Task.sleep(for: .milliseconds(300))
-            await store.publish(.sessionPullRequestsChanged(OSessionPullRequestsChangedEvent(
+            await store.publish(.sessionPullRequestsChanged(AurotroneSessionPullRequestsChangedEvent(
                 sessions: [key: ScreenshotFixtureMode.chatInfoEnabled
                     ? .init(pullRequests: Array(ActivityPillsFixture.pullRequests().pullRequests.prefix(1)))
                     : ActivityPillsFixture.pullRequests()])))
@@ -227,12 +227,12 @@ struct LocalFixtureChatTransport: OChatGoalTransport, OChildStopTransport, ChatP
         return true
     }
 
-    func acquireReactionsRouteLease() async -> OChatReactionsRouteLease? {
+    func acquireReactionsRouteLease() async -> AurotroneChatReactionsRouteLease? {
         guard ScreenshotFixtureMode.reactionsEnabled else { return nil }
         let store = self.store
-        return OChatReactionsRouteLease(
+        return AurotroneChatReactionsRouteLease(
             routeID: self.reactionsRouteID,
-            access: OChatReactionAccess(
+            access: AurotroneChatReactionAccess(
                 role: "operator",
                 scopes: ["operator.admin"],
                 sessionCap: "write",
@@ -252,10 +252,10 @@ struct LocalFixtureChatTransport: OChatGoalTransport, OChildStopTransport, ChatP
             })
     }
 
-    func acquireCollaborationRouteLease() async -> OChatCollaborationRouteLease? {
+    func acquireCollaborationRouteLease() async -> AurotroneChatCollaborationRouteLease? {
         guard LocalFixtureChatStore.sharedChatFixture else { return nil }
         let store = self.store
-        return OChatCollaborationRouteLease(
+        return AurotroneChatCollaborationRouteLease(
             routeID: self.reactionsRouteID,
             methods: LocalFixtureChatStore.collaborationMethods,
             userID: "fixture-you",
@@ -265,7 +265,7 @@ struct LocalFixtureChatTransport: OChatGoalTransport, OChildStopTransport, ChatP
             send: { request in try await store.collaborationResponse(request) })
     }
 
-    func acquireModelSignInContext(agentID: String?) async -> OChatModelSignInContext? {
+    func acquireModelSignInContext(agentID: String?) async -> AurotroneChatModelSignInContext? {
         guard self.fixture.sessionIDPrefix == "screenshot-fixture",
               ScreenshotFixtureMode.modelSignInScenario != nil,
               await ModelSignInFixture.shared.supportsSignIn
@@ -273,9 +273,9 @@ struct LocalFixtureChatTransport: OChatGoalTransport, OChildStopTransport, ChatP
         return await ModelSignInFixture.shared.context(agentID: agentID ?? self.fixture.defaultAgentID)
     }
 
-    func listModels(agentID _: String?) async throws -> [OChatModelChoice] {
+    func listModels(agentID _: String?) async throws -> [AurotroneChatModelChoice] {
         if ScreenshotFixtureMode.modelSignInScenario == "provider-detail" {
-            return try OChatGatewayPayloadCodec.decodeModelChoices(Data(#"""
+            return try AurotroneChatGatewayPayloadCodec.decodeModelChoices(Data(#"""
             {"models":[
               {"id":"claude-sonnet-4","name":"Claude Sonnet 4","provider":"claude-cli","available":true},
               {"id":"claude-sonnet-4","name":"Claude Sonnet 4","provider":"anthropic","available":true},
@@ -285,8 +285,8 @@ struct LocalFixtureChatTransport: OChatGoalTransport, OChildStopTransport, ChatP
             """#.utf8))
         }
         if ScreenshotFixtureMode.modelSignInScenario == "empty" { return [] }
-        if ProcessInfo.processInfo.arguments.contains("--o-unavailable-model-fixture") {
-            return try OChatGatewayPayloadCodec.decodeModelChoices(Data(#"""
+        if ProcessInfo.processInfo.arguments.contains("--aurotrone-unavailable-model-fixture") {
+            return try AurotroneChatGatewayPayloadCodec.decodeModelChoices(Data(#"""
             {"models":[
               {"id":"gpt-5.6-sol","name":"GPT-5.6","provider":"openai",
                "available":true,"contextWindow":128000},
@@ -295,8 +295,8 @@ struct LocalFixtureChatTransport: OChatGoalTransport, OChildStopTransport, ChatP
             ]}
             """#.utf8))
         }
-        if ProcessInfo.processInfo.arguments.contains("--o-selected-model-auth-failure-fixture") {
-            return try OChatGatewayPayloadCodec.decodeModelChoices(Data(#"""
+        if ProcessInfo.processInfo.arguments.contains("--aurotrone-selected-model-auth-failure-fixture") {
+            return try AurotroneChatGatewayPayloadCodec.decodeModelChoices(Data(#"""
             {"models":[
               {"id":"gpt-5.6-sol","name":"GPT-5.6","provider":"openai",
                "available":false,"unavailableReason":"auth-failed","contextWindow":128000},
@@ -306,7 +306,7 @@ struct LocalFixtureChatTransport: OChatGoalTransport, OChildStopTransport, ChatP
             """#.utf8))
         }
         var choices = [
-            OChatModelChoice(
+            AurotroneChatModelChoice(
                 modelID: self.fixture.modelID,
                 name: self.fixture.modelName,
                 provider: self.fixture.modelProvider,
@@ -318,14 +318,14 @@ struct LocalFixtureChatTransport: OChatGoalTransport, OChildStopTransport, ChatP
         }
         if ScreenshotFixtureMode.composerModelLayout {
             choices += [
-                OChatModelChoice(
+                AurotroneChatModelChoice(
                     modelID: "atlas-extended",
                     name: "Atlas Extended Context Research Preview",
                     provider: "openai",
                     contextWindow: nil,
                     reasoning: false,
                     supportsFastMode: true),
-                OChatModelChoice(
+                AurotroneChatModelChoice(
                     modelID: "nova-extended",
                     name: "Nova Extended Context Research Preview",
                     provider: "openai",
@@ -337,12 +337,12 @@ struct LocalFixtureChatTransport: OChatGoalTransport, OChildStopTransport, ChatP
         if ScreenshotFixtureMode.modelSignInScenario != nil,
            await ModelSignInFixture.shared.providersNeedingSignIn.contains("xai")
         {
-            choices += try OChatGatewayPayloadCodec.decodeModelChoices(Data(#"""
+            choices += try AurotroneChatGatewayPayloadCodec.decodeModelChoices(Data(#"""
             {"models":[{"id":"grok-5","name":"Grok 5","provider":"xai",
               "available":false,"unavailableReason":"missing-auth","contextWindow":256000}]}
             """#.utf8))
         } else if ScreenshotFixtureMode.modelSignInScenario != nil {
-            choices.append(OChatModelChoice(
+            choices.append(AurotroneChatModelChoice(
                 modelID: "grok-5", name: "Grok 5", provider: "xai", contextWindow: 256_000))
         }
         return choices
@@ -350,19 +350,19 @@ struct LocalFixtureChatTransport: OChatGoalTransport, OChildStopTransport, ChatP
 
     func loadModelCatalog(
         sessionKey _: String,
-        agentID: String?) async throws -> OChatModelCatalogSnapshot
+        agentID: String?) async throws -> AurotroneChatModelCatalogSnapshot
     {
         if ScreenshotFixtureMode.slowModelCatalogEnabled {
             try await Task.sleep(for: .seconds(6))
         }
         let choices = try await self.listModels(agentID: agentID)
-        return OChatModelCatalogSnapshot(
+        return AurotroneChatModelCatalogSnapshot(
             choices: choices,
             availabilityIsSessionScoped: true)
     }
 
     func isSwarmEnabled(sessionKey _: String) async throws -> Bool {
-        ProcessInfo.processInfo.arguments.contains("--o-swarm-chat-fixture")
+        ProcessInfo.processInfo.arguments.contains("--aurotrone-swarm-chat-fixture")
     }
 
     func sendMessage(
@@ -370,7 +370,7 @@ struct LocalFixtureChatTransport: OChatGoalTransport, OChildStopTransport, ChatP
         message: String,
         thinking _: String,
         idempotencyKey: String,
-        attachments: [OChatAttachmentPayload]) async throws -> OChatSendResponse
+        attachments: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
     {
         if ScreenshotFixtureMode.failsSends { throw ScreenshotFixtureMode.sendTimeoutError }
         if let delay = ScreenshotFixtureMode.replyDelay {
@@ -390,7 +390,7 @@ struct LocalFixtureChatTransport: OChatGoalTransport, OChildStopTransport, ChatP
     func listSessions(
         limit _: Int?,
         search: String?,
-        archived: Bool) async throws -> OChatSessionsListResponse
+        archived: Bool) async throws -> AurotroneChatSessionsListResponse
     {
         let response = try await store.sessions()
         var sessions = response.sessions
@@ -400,7 +400,7 @@ struct LocalFixtureChatTransport: OChatGoalTransport, OChildStopTransport, ChatP
         if ScreenshotFixtureMode.sessionFamiliesEnabled { sessions += ScreenshotFixtureMode.sessionFamilyRows() }
         if ScreenshotFixtureMode.toolFailuresEnabled {
             sessions += ScreenshotFixtureMode.toolFailureChats.map { chat in
-                var entry = OChatSessionEntry(key: chat.key, parentSessionKey: self.fixture.sessionKey)
+                var entry = AurotroneChatSessionEntry(key: chat.key, parentSessionKey: self.fixture.sessionKey)
                 entry.label = chat.label
                 return entry
             }
@@ -409,9 +409,9 @@ struct LocalFixtureChatTransport: OChatGoalTransport, OChildStopTransport, ChatP
             sessions = []
         }
         if let search {
-            sessions = OChatSessionListOrganizer.filter(sessions, search: search)
+            sessions = AurotroneChatSessionListOrganizer.filter(sessions, search: search)
         }
-        return OChatSessionsListResponse(
+        return AurotroneChatSessionsListResponse(
             ts: response.ts,
             path: response.path,
             count: sessions.count,
@@ -419,11 +419,11 @@ struct LocalFixtureChatTransport: OChatGoalTransport, OChildStopTransport, ChatP
             sessions: sessions)
     }
 
-    func loadAgents(onUpdate: @escaping OChatAgentCatalogUpdate) async throws {
-        await onUpdate(OChatAgentsListResponse(
+    func loadAgents(onUpdate: @escaping AurotroneChatAgentCatalogUpdate) async throws {
+        await onUpdate(AurotroneChatAgentsListResponse(
             defaultId: self.fixture.defaultAgentID,
             agents: self.fixture.agents.map {
-                OChatAgentChoice(
+                AurotroneChatAgentChoice(
                     id: $0.id,
                     name: $0.name,
                     workspaceGit: $0.workspacegit)
@@ -431,7 +431,7 @@ struct LocalFixtureChatTransport: OChatGoalTransport, OChildStopTransport, ChatP
     }
 
     func listQuestions() async throws -> [QuestionRecord] {
-        guard ProcessInfo.processInfo.arguments.contains("--o-protected-question-fixture") else { return [] }
+        guard ProcessInfo.processInfo.arguments.contains("--aurotrone-protected-question-fixture") else { return [] }
         let now = Int(Date().timeIntervalSince1970 * 1000)
         return [
             QuestionRecord(
@@ -458,18 +458,18 @@ struct LocalFixtureChatTransport: OChatGoalTransport, OChildStopTransport, ChatP
         ]
     }
 
-    func listChildSessions(parentKey: String) async throws -> OChatChildSessionsResult {
+    func listChildSessions(parentKey: String) async throws -> AurotroneChatChildSessionsResult {
         if let children = try await ActivityPillsFixture.childSessions(
             parentKey: parentKey,
             stoppedAt: self.store.stoppedChildAt) { return children }
         let mainKey = "agent:\(self.fixture.defaultAgentID):\(self.fixture.sessionKey)"
-        guard ProcessInfo.processInfo.arguments.contains("--o-swarm-chat-fixture"),
+        guard ProcessInfo.processInfo.arguments.contains("--aurotrone-swarm-chat-fixture"),
               parentKey == self.fixture.sessionKey || parentKey == mainKey
         else {
-            return OChatChildSessionsResult(rows: [], isComplete: true)
+            return AurotroneChatChildSessionsResult(rows: [], isComplete: true)
         }
         let groupID = "swarm:\(parentKey):research"
-        return OChatChildSessionsResult(rows: [
+        return AurotroneChatChildSessionsResult(rows: [
             self.swarmChild("polling", "National polling", status: "done", groupID: groupID, parentKey: parentKey),
             self.swarmChild("work", "Work and labor", status: "running", groupID: groupID, parentKey: parentKey),
             self.swarmChild("health", "Health", status: "running", groupID: groupID, parentKey: parentKey),
@@ -490,9 +490,9 @@ struct LocalFixtureChatTransport: OChatGoalTransport, OChildStopTransport, ChatP
         status: String?,
         groupID: String,
         parentKey: String,
-        queued: Bool = false) -> OChatSessionEntry
+        queued: Bool = false) -> AurotroneChatSessionEntry
     {
-        OChatSessionEntry(
+        AurotroneChatSessionEntry(
             key: "agent:main:subagent:\(key)",
             kind: "direct",
             displayName: label,
@@ -514,19 +514,19 @@ struct LocalFixtureChatTransport: OChatGoalTransport, OChildStopTransport, ChatP
     func setSessionModel(sessionKey: String, model: String?) async throws {
         _ = try await self.store.patchSessionSettings(
             sessionKey: sessionKey,
-            patch: OChatSessionSettingsPatch(model: .some(model)))
+            patch: AurotroneChatSessionSettingsPatch(model: .some(model)))
     }
 
     func setSessionThinking(sessionKey: String, thinkingLevel: String) async throws {
         _ = try await self.store.patchSessionSettings(
             sessionKey: sessionKey,
-            patch: OChatSessionSettingsPatch(thinkingLevel: .some(thinkingLevel)))
+            patch: AurotroneChatSessionSettingsPatch(thinkingLevel: .some(thinkingLevel)))
     }
 
     func patchSessionSettings(
         sessionKey: String,
         agentID _: String?,
-        patch: OChatSessionSettingsPatch) async throws -> OChatModelPatchResult?
+        patch: AurotroneChatSessionSettingsPatch) async throws -> AurotroneChatModelPatchResult?
     {
         try await self.store.patchSessionSettings(sessionKey: sessionKey, patch: patch)
     }
@@ -536,11 +536,11 @@ struct LocalFixtureChatTransport: OChatGoalTransport, OChildStopTransport, ChatP
     }
 
     /// The held screenshot run resolves only when the real composer aborts it.
-    func waitForRunCompletion(runId: String, timeoutMs _: Int) async -> OChatRunObservation {
+    func waitForRunCompletion(runId: String, timeoutMs _: Int) async -> AurotroneChatRunObservation {
         await self.store.runObservation(runId: runId)
     }
 
-    func events() -> AsyncStream<OChatTransportEvent> {
+    func events() -> AsyncStream<AurotroneChatTransportEvent> {
         AsyncStream { continuation in
             continuation.yield(.health(ok: true))
             Task {
@@ -565,14 +565,14 @@ struct LocalFixtureChatTransport: OChatGoalTransport, OChildStopTransport, ChatP
 
 actor LocalFixtureChatStore {
     private let fixture: LocalChatFixture
-    var messages: [OChatMessage]
+    var messages: [AurotroneChatMessage]
     private var modelID: String
     private var thinkingLevel: String?
-    private var fastMode: OChatFastMode?
+    private var fastMode: AurotroneChatFastMode?
     private var verboseLevel: String?
-    private var permissionMode: OChatPermissionMode? = .guarded
-    private var toolOverrides: OChatSessionToolOverrides?
-    private var reactionOverrides: [String: [OChatReactionSummary]] = [:]
+    private var permissionMode: AurotroneChatPermissionMode? = .guarded
+    private var toolOverrides: AurotroneChatSessionToolOverrides?
+    private var reactionOverrides: [String: [AurotroneChatReactionSummary]] = [:]
     private var nestedSuccessPending = false
 
     init(fixture: LocalChatFixture) {
@@ -583,22 +583,22 @@ actor LocalFixtureChatStore {
             self.activeRunID = Self.toolRunID
             self.messages = Self.toolRunSeed()
         }
-        if ProcessInfo.processInfo.arguments.contains("--o-goal-running-fixture") {
+        if ProcessInfo.processInfo.arguments.contains("--aurotrone-goal-running-fixture") {
             self.activeRunID = "fixture-goal-run"
         }
     }
 
-    func createSession(key: String) -> OChatCreateSessionResponse {
-        OChatCreateSessionResponse(ok: true, key: key, sessionId: "\(self.fixture.sessionIDPrefix)-\(key)")
+    func createSession(key: String) -> AurotroneChatCreateSessionResponse {
+        AurotroneChatCreateSessionResponse(ok: true, key: key, sessionId: "\(self.fixture.sessionIDPrefix)-\(key)")
     }
 
-    func history(sessionKey: String) throws -> OChatHistoryPayload {
+    func history(sessionKey: String) throws -> AurotroneChatHistoryPayload {
         let owner = ScreenshotFixtureMode.progressCardEnabled || ScreenshotFixtureMode.progressBarEnabled
             || ActivityPillsFixture.isEnabled
             ? self.fixture.defaultAgentID : nil
         let normalizedSessionKey = Self.normalizedSessionKey(sessionKey, fallback: self.fixture.sessionKey)
         var startupSnapshot = self.toolRunSnapshot(sessionKey: normalizedSessionKey)
-        if ProcessInfo.processInfo.arguments.contains("--o-startup-status-fixture"),
+        if ProcessInfo.processInfo.arguments.contains("--aurotrone-startup-status-fixture"),
            let runID = self.activeRunID
         {
             let wire = try JSONSerialization.data(withJSONObject: [[
@@ -607,18 +607,18 @@ actor LocalFixtureChatStore {
                 "stream": "run_status",
                 "data": ["phase": "starting_model"],
             ]])
-            let events = try JSONDecoder().decode([OAgentEventPayload].self, from: wire)
-            startupSnapshot = OChatInFlightRun(runId: runID, text: "", events: events)
+            let events = try JSONDecoder().decode([AurotroneAgentEventPayload].self, from: wire)
+            startupSnapshot = AurotroneChatInFlightRun(runId: runID, text: "", events: events)
         }
-        if ProcessInfo.processInfo.arguments.contains("--o-external-run-fixture"),
+        if ProcessInfo.processInfo.arguments.contains("--aurotrone-external-run-fixture"),
            let runID = self.activeRunID
         {
-            startupSnapshot = OChatInFlightRun(runId: runID, text: "", events: self.externalRunEvents)
+            startupSnapshot = AurotroneChatInFlightRun(runId: runID, text: "", events: self.externalRunEvents)
         }
         if Self.playsWorkingLineFixture, let runID = self.activeRunID {
-            startupSnapshot = OChatInFlightRun(runId: runID, text: "", events: self.fixtureToolEvents)
+            startupSnapshot = AurotroneChatInFlightRun(runId: runID, text: "", events: self.fixtureToolEvents)
         }
-        let historyMessages: [OChatMessage] = if ScreenshotFixtureMode.chatSwitchEnabled {
+        let historyMessages: [AurotroneChatMessage] = if ScreenshotFixtureMode.chatSwitchEnabled {
             Self.chatSwitchTranscript(
                 secondSession: normalizedSessionKey == ScreenshotFixtureMode.chatSwitchSecondSessionKey)
         } else {
@@ -629,19 +629,19 @@ actor LocalFixtureChatStore {
             : ScreenshotFixtureMode.toolFailuresEnabled
             ? ToolActivityFixtures.toolFailures()
             : JSONDecoder().decode([AnyCodable].self, from: JSONEncoder().encode(historyMessages))
-        if ProcessInfo.processInfo.arguments.contains("--o-activity-outcomes-fixture") {
+        if ProcessInfo.processInfo.arguments.contains("--aurotrone-activity-outcomes-fixture") {
             historyWireMessages = try ToolActivityFixtures.activityOutcomes()
         }
-        if ProcessInfo.processInfo.arguments.contains("--o-command-group-fixture") {
+        if ProcessInfo.processInfo.arguments.contains("--aurotrone-command-group-fixture") {
             historyWireMessages = try ToolActivityFixtures.commandGroup()
         }
-        if ProcessInfo.processInfo.arguments.contains("--o-image-review-tools-fixture") {
+        if ProcessInfo.processInfo.arguments.contains("--aurotrone-image-review-tools-fixture") {
             historyWireMessages = try ToolActivityFixtures.imageReview()
         }
         let arguments = ProcessInfo.processInfo.arguments
-        if arguments.contains("--o-long-chat-fixture") ||
-            (arguments.contains("--o-step-labels-fixture") && !arguments
-                .contains("--o-nested-tools-fixture"))
+        if arguments.contains("--aurotrone-long-chat-fixture") ||
+            (arguments.contains("--aurotrone-step-labels-fixture") && !arguments
+                .contains("--aurotrone-nested-tools-fixture"))
         {
             // These fixtures exercise Worked, which folds only when the recorded author is OpenAI.
             historyWireMessages = historyWireMessages.map { row in
@@ -658,13 +658,13 @@ actor LocalFixtureChatStore {
         }
         historyWireMessages += self.importedToolRows
         var historyActivity = try self.importedToolRows.isEmpty ? nil : Self.importedHistoryActivity()
-        if ProcessInfo.processInfo.arguments.contains("--o-activity-outcomes-fixture") {
+        if ProcessInfo.processInfo.arguments.contains("--aurotrone-activity-outcomes-fixture") {
             historyActivity = try ToolActivityFixtures.outcomeStatuses()
         }
-        if ProcessInfo.processInfo.arguments.contains("--o-step-labels-fixture") {
+        if ProcessInfo.processInfo.arguments.contains("--aurotrone-step-labels-fixture") {
             historyActivity = try ToolActivityFixtures.stepLabels()
         }
-        if ProcessInfo.processInfo.arguments.contains("--o-nested-tools-fixture") {
+        if ProcessInfo.processInfo.arguments.contains("--aurotrone-nested-tools-fixture") {
             let nested = try ToolActivityFixtures.nestedTools(successPending: self.nestedSuccessPending)
             historyWireMessages.insert(contentsOf: nested.messages, at: 0)
             historyActivity = (historyActivity ?? []) + nested.activity
@@ -672,27 +672,27 @@ actor LocalFixtureChatStore {
         if let sent = try ToolActivityFixtures.sentMessageHistory() {
             historyWireMessages = sent
         }
-        if ProcessInfo.processInfo.arguments.contains("--o-single-command-fixture") {
+        if ProcessInfo.processInfo.arguments.contains("--aurotrone-single-command-fixture") {
             historyWireMessages = try ToolActivityFixtures.singleCommand()
         }
         if let clockMedia = try ScreenshotFixtureMode.clockMediaHistory() {
             historyWireMessages = clockMedia
         }
         #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("--o-aurohub-fixture") {
+        if ProcessInfo.processInfo.arguments.contains("--aurotrone-aurohub-fixture") {
             historyWireMessages = try JSONDecoder().decode([AnyCodable].self, from: Data(#"""
-            [{"role":"user","__o":{"id":"plugin-question"},
+            [{"role":"user","__aurotrone":{"id":"plugin-question"},
               "content":[{"type":"text","text":"Which plugins could help with our release?"}]},
-             {"role":"assistant","__o":{"id":"plugin-reply"},"content":[
+             {"role":"assistant","__aurotrone":{"id":"plugin-reply"},"content":[
              {"type":"text","text":"These three plugins can help:"},
              {"type":"aurohub","kind":"plugin","id":"ch_github","name":"GitHub","official":true,"installed":false},
              {"type":"aurohub","kind":"plugin","id":"ch_notes","name":"Release Notes",
               "official":false,"installed":false},
              {"type":"aurohub","kind":"plugin","id":"ch_slack","name":"Slack","official":true,"installed":true}]}]
             """#.utf8))
-            if ProcessInfo.processInfo.arguments.contains("--o-aurohub-cards-only") {
+            if ProcessInfo.processInfo.arguments.contains("--aurotrone-aurohub-cards-only") {
                 historyWireMessages = try JSONDecoder().decode([AnyCodable].self, from: Data(#"""
-                [{"role":"assistant","__o":{"id":"plugin-cards-only"},"content":[
+                [{"role":"assistant","__aurotrone":{"id":"plugin-cards-only"},"content":[
                  {"type":"aurohub","kind":"plugin","id":"ch_github","name":"GitHub"}]}]
                 """#.utf8))
             }
@@ -701,26 +701,26 @@ actor LocalFixtureChatStore {
         if let tiles = try ResourceTileFixture.history() {
             historyWireMessages = tiles
         }
-        if ProcessInfo.processInfo.arguments.contains("--o-reaction-tool-fixture") {
-            historyActivity = try JSONDecoder().decode([OChatHistoryActivity].self, from: Data(
+        if ProcessInfo.processInfo.arguments.contains("--aurotrone-reaction-tool-fixture") {
+            historyActivity = try JSONDecoder().decode([AurotroneChatHistoryActivity].self, from: Data(
                 #"[{"messageId":"reaction-call","items":[]}]"#.utf8))
         }
-        return try OChatHistoryPayload(
+        return try AurotroneChatHistoryPayload(
             sessionKey: normalizedSessionKey,
             sessionId: "\(self.fixture.sessionIDPrefix)-\(normalizedSessionKey)",
             messages: historyWireMessages,
             thinkingLevel: self.thinkingLevel,
             // The progress card is read only for a session whose owner the history names.
-            sessionInfo: OChatSessionInfo(
+            sessionInfo: AurotroneChatSessionInfo(
                 hasActiveRun: self.historyRunID(normalizedSessionKey) != nil,
                 activeRunIds: self.historyRunID(normalizedSessionKey).map { [$0] },
                 key: owner.map { "agent:\($0):\(normalizedSessionKey)" },
                 agentId: owner),
             inFlightRun: startupSnapshot ?? self.duplicateReplaySessionKey.flatMap { _ in
-                self.activeRunID.map { OChatInFlightRun(runId: $0, text: "") }
-            } ?? (ProcessInfo.processInfo.arguments.contains("--o-streaming-layout-fixture")
+                self.activeRunID.map { AurotroneChatInFlightRun(runId: $0, text: "") }
+            } ?? (ProcessInfo.processInfo.arguments.contains("--aurotrone-streaming-layout-fixture")
                 ? self.activeRunID.map {
-                    OChatInFlightRun(
+                    AurotroneChatInFlightRun(
                         runId: $0,
                         text: String(repeating: "Streaming layout response. ", count: 12))
                 } : nil),
@@ -731,21 +731,21 @@ actor LocalFixtureChatStore {
         sessionKey: String,
         message: String,
         runId: String,
-        attachments: [OChatAttachmentPayload] = []) -> OChatSendResponse
+        attachments: [AurotroneChatAttachmentPayload] = []) -> AurotroneChatSendResponse
     {
         if self.fixture.sessionIDPrefix == "screenshot-fixture",
-           ProcessInfo.processInfo.arguments.contains("--o-screenshot-mode"),
-           ProcessInfo.processInfo.arguments.contains("--o-nested-tools-fixture"),
+           ProcessInfo.processInfo.arguments.contains("--aurotrone-screenshot-mode"),
+           ProcessInfo.processInfo.arguments.contains("--aurotrone-nested-tools-fixture"),
            ["main", "agent:main:main"].contains(sessionKey),
            message == "Transition the nested success fixture to pending"
         {
             // This store owns both history content and its canonical descriptor. The normal
             // terminal-ok send refresh reads the changed history; no timer or model poke.
             self.nestedSuccessPending = true
-            return OChatSendResponse(runId: runId, status: "ok")
+            return AurotroneChatSendResponse(runId: runId, status: "ok")
         }
         let now = Date().timeIntervalSince1970 * 1000
-        let userMessage = OChatMessage(
+        let userMessage = AurotroneChatMessage(
             role: "user",
             content: [.init(type: "text", text: message)] + attachments.map {
                 .init(type: $0.type, mimeType: $0.mimeType, fileName: $0.fileName, content: .init($0.content))
@@ -756,18 +756,18 @@ actor LocalFixtureChatStore {
         if ScreenshotFixtureMode.composerModelLayout { self.sentComposerDraftKey = sessionKey }
         self.messages.append(userMessage)
         self.publishReactions(for: userMessage, sessionKey: sessionKey)
-        if ProcessInfo.processInfo.arguments.contains("--o-dup-filter-fixture"),
+        if ProcessInfo.processInfo.arguments.contains("--aurotrone-dup-filter-fixture"),
            self.fixture.sessionIDPrefix == "screenshot-fixture"
         {
             self.activeRunID = runId
             self.duplicateReplaySessionKey = sessionKey
             self.duplicateReplayStarted = false
-            return OChatSendResponse(runId: runId, status: "pending")
+            return AurotroneChatSendResponse(runId: runId, status: "pending")
         }
         if Self.playsWorkingLineFixture, self.fixture.sessionIDPrefix == "screenshot-fixture" {
             self.activeRunID = runId
             Task { await self.playWorkingLine(sessionKey: sessionKey, runId: runId) }
-            return OChatSendResponse(runId: runId, status: "started")
+            return AurotroneChatSendResponse(runId: runId, status: "started")
         }
         let trimmed = message.trimmingCharacters(in: .whitespacesAndNewlines)
         let subject = trimmed.isEmpty ? "that request" : "\"\(trimmed)\""
@@ -777,7 +777,7 @@ actor LocalFixtureChatStore {
         {
             self.heldInitialRun = true
             self.activeRunID = runId
-            if ProcessInfo.processInfo.arguments.contains("--o-startup-status-fixture") {
+            if ProcessInfo.processInfo.arguments.contains("--aurotrone-startup-status-fixture") {
                 let wire = try? JSONSerialization.data(withJSONObject: [
                     "runId": runId,
                     "sessionKey": sessionKey,
@@ -785,11 +785,11 @@ actor LocalFixtureChatStore {
                     "phase": "starting_model",
                     "seq": 1,
                 ])
-                if let wire, let event = try? JSONDecoder().decode(OChatEventPayload.self, from: wire) {
+                if let wire, let event = try? JSONDecoder().decode(AurotroneChatEventPayload.self, from: wire) {
                     self.publish(.chat(event))
                 }
             }
-            return OChatSendResponse(runId: runId, status: "started")
+            return AurotroneChatSendResponse(runId: runId, status: "started")
         }
         let assistantMessage = Self.message(
             role: "assistant",
@@ -801,7 +801,7 @@ actor LocalFixtureChatStore {
             transcriptMessageID: "\(runId):assistant")
         self.messages.append(assistantMessage)
         self.publishReactions(for: assistantMessage, sessionKey: sessionKey)
-        return OChatSendResponse(runId: runId, status: "ok")
+        return AurotroneChatSendResponse(runId: runId, status: "ok")
     }
 
     private var duplicateReplaySessionKey: String?
@@ -817,7 +817,7 @@ actor LocalFixtureChatStore {
             timestamp: timestamp + 1,
             transcriptMessageID: "\(runId):assistant")
         self.messages.append(saved)
-        self.publish(.sessionMessage(OSessionMessageEventPayload(
+        self.publish(.sessionMessage(AurotroneSessionMessageEventPayload(
             sessionKey: sessionKey, message: saved, messageId: saved.transcriptMessageID, messageSeq: nil)))
         func emit(_ seq: Int, _ stream: String, _ data: [String: Any]) {
             self.emitFixtureAgentEvent(
@@ -837,7 +837,7 @@ actor LocalFixtureChatStore {
         emit(5, "run_status", ["phase": "retrying", "attempt": 2, "maxAttempts": 3])
     }
 
-    var fixtureToolEvents: [OAgentEventPayload] = []
+    var fixtureToolEvents: [AurotroneAgentEventPayload] = []
 
     private(set) var stoppedChildAt: [String: Double] = [:]
     var childLiveText: [String: String] = [:]
@@ -848,14 +848,14 @@ actor LocalFixtureChatStore {
     var activeRunID: String?
     private var goal = ActivityPillsFixture.initialGoal
 
-    private var eventContinuations: [UUID: AsyncStream<OChatTransportEvent>.Continuation] = [:]
+    private var eventContinuations: [UUID: AsyncStream<AurotroneChatTransportEvent>.Continuation] = [:]
 
-    func setEventContinuation(_ continuation: AsyncStream<OChatTransportEvent>.Continuation) {
+    func setEventContinuation(_ continuation: AsyncStream<AurotroneChatTransportEvent>.Continuation) {
         // Chat and its session sidebar independently subscribe to the fixture transport.
         let id = UUID()
         self.eventContinuations[id] = continuation
         if self.fixture.sessionIDPrefix == "screenshot-fixture",
-           ProcessInfo.processInfo.arguments.contains("--o-external-run-fixture"),
+           ProcessInfo.processInfo.arguments.contains("--aurotrone-external-run-fixture"),
            !self.externalRunStarted
         {
             self.externalRunStarted = true
@@ -880,7 +880,7 @@ actor LocalFixtureChatStore {
     var toolRunReplayStarted = false
 
     private var externalRunStarted = false
-    private var externalRunEvents: [OAgentEventPayload] = []
+    private var externalRunEvents: [AurotroneAgentEventPayload] = []
 
     private func publishExternalRunStatus() {
         self.activeRunID = "fixture-external-run"
@@ -888,11 +888,11 @@ actor LocalFixtureChatStore {
         {"runId":"fixture-external-run","sessionKey":"main","state":"status",
          "phase":"starting_model","seq":1}
         """#.utf8)
-        if let event = try? JSONDecoder().decode(OChatEventPayload.self, from: wire) {
+        if let event = try? JSONDecoder().decode(AurotroneChatEventPayload.self, from: wire) {
             let statusWire = Data(#"""
             {"runId":"fixture-external-run","seq":1,"stream":"run_status","data":{"phase":"starting_model"}}
             """#.utf8)
-            if let status = try? JSONDecoder().decode(OAgentEventPayload.self, from: statusWire) {
+            if let status = try? JSONDecoder().decode(AurotroneAgentEventPayload.self, from: statusWire) {
                 self.externalRunEvents.append(status)
             }
             self.publish(.chat(event))
@@ -905,7 +905,7 @@ actor LocalFixtureChatStore {
          "data":{"phase":"start","name":"read","toolCallId":"external-read",
                  "args":{"path":"external-fixture.txt"}}}
         """#.utf8)
-        if let event = try? JSONDecoder().decode(OAgentEventPayload.self, from: wire) {
+        if let event = try? JSONDecoder().decode(AurotroneAgentEventPayload.self, from: wire) {
             self.externalRunEvents.append(event)
             self.publish(.agent(event))
         }
@@ -915,7 +915,7 @@ actor LocalFixtureChatStore {
         self.eventContinuations[id] = nil
     }
 
-    func publish(_ event: OChatTransportEvent) {
+    func publish(_ event: AurotroneChatTransportEvent) {
         for continuation in self.eventContinuations.values {
             continuation.yield(event)
         }
@@ -940,7 +940,7 @@ actor LocalFixtureChatStore {
             errorMessage: error)))
     }
 
-    func runObservation(runId: String) -> OChatRunObservation {
+    func runObservation(runId: String) -> AurotroneChatRunObservation {
         if ActivityPillsFixture.nativeChildChat,
            let child = ActivityPillsFixture.children.first(where: { runId == "fixture-run-\($0.id)" })
         {
@@ -971,7 +971,7 @@ actor LocalFixtureChatStore {
         self.activeRunID = nil
         self.duplicateReplaySessionKey = nil
         self.duplicateReplayStarted = false
-        self.publish(.chat(OChatEventPayload(
+        self.publish(.chat(AurotroneChatEventPayload(
             runId: runId,
             sessionKey: sessionKey,
             state: "aborted",
@@ -985,8 +985,8 @@ actor LocalFixtureChatStore {
         }?.provider ?? self.fixture.modelProvider
     }
 
-    func sessions() throws -> OChatSessionsListResponse {
-        var entry = OChatSessionEntry(
+    func sessions() throws -> AurotroneChatSessionsListResponse {
+        var entry = AurotroneChatSessionEntry(
             key: fixture.sessionKey,
             kind: "chat",
             displayName: self.fixture.displayName,
@@ -1015,7 +1015,7 @@ actor LocalFixtureChatStore {
         entry.sharingRole = .owner
         var sessions = [entry]
         if let key = self.sentComposerDraftKey, key != entry.key {
-            sessions.append(OChatSessionEntry(
+            sessions.append(AurotroneChatSessionEntry(
                 key: key,
                 displayName: "Hello",
                 sessionId: "\(self.fixture.sessionIDPrefix)-\(key)",
@@ -1024,7 +1024,7 @@ actor LocalFixtureChatStore {
         }
         if ScreenshotFixtureMode.chatSwitchEnabled {
             sessions[0].displayName = "Release checklist"
-            var launchPlan = OChatSessionEntry(
+            var launchPlan = AurotroneChatSessionEntry(
                 key: ScreenshotFixtureMode.chatSwitchSecondSessionKey,
                 kind: "chat",
                 displayName: ScreenshotFixtureMode.chatSwitchSecondSessionTitle,
@@ -1034,7 +1034,7 @@ actor LocalFixtureChatStore {
                 modelProvider: self.fixture.modelProvider,
                 model: self.modelID,
                 contextTokens: 128_000)
-            if ProcessInfo.processInfo.arguments.contains("--o-long-project-title-fixture") {
+            if ProcessInfo.processInfo.arguments.contains("--aurotrone-long-project-title-fixture") {
                 launchPlan
                     .displayName = "Launch plan for a field recording trip across the coast, including tide tables, " +
                     "microphone tests, backup locations and recording notes for the return journey"
@@ -1043,11 +1043,11 @@ actor LocalFixtureChatStore {
             ScreenshotFixtureMode.decorateChatInfo(&launchPlan)
             sessions.append(launchPlan)
         }
-        return OChatSessionsListResponse(
+        return AurotroneChatSessionsListResponse(
             ts: Date().timeIntervalSince1970 * 1000,
             path: nil,
             count: sessions.count,
-            defaults: OChatSessionsDefaults(
+            defaults: AurotroneChatSessionsDefaults(
                 modelProvider: self.fixture.modelProvider,
                 model: self.fixture.modelID,
                 contextTokens: 128_000,
@@ -1061,7 +1061,7 @@ actor LocalFixtureChatStore {
 
     private var fixtureModelSelectionTarget: String {
         let arguments = ProcessInfo.processInfo.arguments
-        switch arguments.drop(while: { $0 != "--o-model-selection-target" }).dropFirst().first {
+        switch arguments.drop(while: { $0 != "--aurotrone-model-selection-target" }).dropFirst().first {
         case let value? where ["session", "agent", "global"].contains(value): return value
         default: return self.fixture.modelSelectionTarget
         }
@@ -1083,7 +1083,7 @@ actor LocalFixtureChatStore {
 
     func patchSessionSettings(
         sessionKey: String,
-        patch: OChatSessionSettingsPatch) throws -> OChatModelPatchResult
+        patch: AurotroneChatSessionSettingsPatch) throws -> AurotroneChatModelPatchResult
     {
         let key = Self.normalizedSessionKey(sessionKey, fallback: self.fixture.sessionKey)
         let sessionID = "\(self.fixture.sessionIDPrefix)-\(key)"
@@ -1113,7 +1113,7 @@ actor LocalFixtureChatStore {
         }
         let isNoEffortLayoutModel = ScreenshotFixtureMode.composerModelLayout &&
             self.modelID.split(separator: "/").last == "nova-extended"
-        return OChatModelPatchResult(
+        return AurotroneChatModelPatchResult(
             key: key,
             modelProvider: self.selectedModelProvider,
             model: self.modelID,
@@ -1126,14 +1126,14 @@ actor LocalFixtureChatStore {
             toolOverrides: self.toolOverrides)
     }
 
-    func listReactions(sessionKey: String) -> OChatReactionsListResult {
+    func listReactions(sessionKey: String) -> AurotroneChatReactionsListResult {
         let key = Self.normalizedSessionKey(sessionKey, fallback: self.fixture.sessionKey)
-        var reactions: [String: [OChatReactionSummary]] = [:]
+        var reactions: [String: [AurotroneChatReactionSummary]] = [:]
         for message in self.messages {
             guard let messageID = message.transcriptMessageID else { continue }
             reactions[messageID] = self.reactions(for: message)
         }
-        return OChatReactionsListResult(
+        return AurotroneChatReactionsListResult(
             sessionID: "\(self.fixture.sessionIDPrefix)-\(key)",
             reactions: reactions)
     }
@@ -1143,7 +1143,7 @@ actor LocalFixtureChatStore {
         agentID: String?,
         messageID: String,
         emoji: String,
-        remove: Bool) throws -> OChatReactionsSetResult
+        remove: Bool) throws -> AurotroneChatReactionsSetResult
     {
         guard let message = self.messages.first(where: { $0.transcriptMessageID == messageID }) else {
             throw NSError(
@@ -1151,7 +1151,7 @@ actor LocalFixtureChatStore {
                 code: 1,
                 userInfo: [NSLocalizedDescriptionKey: String(localized: "The saved fixture message is unavailable.")])
         }
-        let viewer = OChatReactionIdentity(id: "fixture-you", label: "Alex")
+        let viewer = AurotroneChatReactionIdentity(id: "fixture-you", label: "Alex")
         var reactions = self.reactions(for: message)
         let index = reactions.firstIndex(where: { $0.emoji == emoji })
         var identities = index.map { reactions[$0].identities } ?? []
@@ -1164,18 +1164,18 @@ actor LocalFixtureChatStore {
         }
         if !identities.isEmpty {
             reactions.insert(
-                OChatReactionSummary(emoji: emoji, count: identities.count, identities: identities),
+                AurotroneChatReactionSummary(emoji: emoji, count: identities.count, identities: identities),
                 at: index ?? reactions.count)
         }
         self.reactionOverrides[messageID] = reactions
         self.publishReactions(for: message, sessionKey: sessionKey, agentID: agentID)
-        return OChatReactionsSetResult(messageID: messageID, reactions: reactions)
+        return AurotroneChatReactionsSetResult(messageID: messageID, reactions: reactions)
     }
 
-    private func publishReactions(for message: OChatMessage, sessionKey: String, agentID: String? = nil) {
+    private func publishReactions(for message: AurotroneChatMessage, sessionKey: String, agentID: String? = nil) {
         guard ScreenshotFixtureMode.reactionsEnabled, let messageID = message.transcriptMessageID else { return }
         let key = Self.normalizedSessionKey(sessionKey, fallback: self.fixture.sessionKey)
-        self.publish(.sessionReaction(OChatReactionEvent(
+        self.publish(.sessionReaction(AurotroneChatReactionEvent(
             sessionKey: key,
             agentID: agentID ?? self.fixture.defaultAgentID,
             sessionID: "\(self.fixture.sessionIDPrefix)-\(key)",
@@ -1183,60 +1183,60 @@ actor LocalFixtureChatStore {
             reactions: self.reactions(for: message))))
     }
 
-    private func reactions(for message: OChatMessage) -> [OChatReactionSummary] {
+    private func reactions(for message: AurotroneChatMessage) -> [AurotroneChatReactionSummary] {
         if let messageID = message.transcriptMessageID, let reactions = self.reactionOverrides[messageID] {
             return reactions
         }
-        if ProcessInfo.processInfo.arguments.contains("--o-reaction-tool-fixture") {
+        if ProcessInfo.processInfo.arguments.contains("--aurotrone-reaction-tool-fixture") {
             guard message.transcriptMessageID == "reaction-prompt" else { return [] }
             return [.init(emoji: "👍", count: 1, identities: [.init(id: "fixture-agent", label: "Assistant")])]
         }
-        let casey = OChatReactionIdentity(id: "fixture-casey", label: "Casey")
+        let casey = AurotroneChatReactionIdentity(id: "fixture-casey", label: "Casey")
         if message.role == "user" {
             return [
-                OChatReactionSummary(emoji: "👍", count: 2, identities: [
-                    OChatReactionIdentity(id: "fixture-you", label: "Alex"), casey,
+                AurotroneChatReactionSummary(emoji: "👍", count: 2, identities: [
+                    AurotroneChatReactionIdentity(id: "fixture-you", label: "Alex"), casey,
                 ]),
-                OChatReactionSummary(emoji: "🚀", count: 1, identities: [
-                    OChatReactionIdentity(id: "fixture-morgan", label: "Morgan"),
+                AurotroneChatReactionSummary(emoji: "🚀", count: 1, identities: [
+                    AurotroneChatReactionIdentity(id: "fixture-morgan", label: "Morgan"),
                 ]),
             ]
         }
-        if ProcessInfo.processInfo.arguments.contains("--o-reaction-people-fixture") {
+        if ProcessInfo.processInfo.arguments.contains("--aurotrone-reaction-people-fixture") {
             if message.transcriptMessageID == "screenshot-fixture-seed-0" {
                 return [.init(emoji: "👍", count: 2, identities: [casey, .init(id: "agent:main", label: "Auro")])]
             }
             // Casey used both emoji on the other reply.
             return [
-                OChatReactionSummary(emoji: "🎉", count: 1, identities: [casey]),
-                OChatReactionSummary(emoji: "👀", count: 1, identities: [casey]),
+                AurotroneChatReactionSummary(emoji: "🎉", count: 1, identities: [casey]),
+                AurotroneChatReactionSummary(emoji: "👀", count: 1, identities: [casey]),
             ]
         }
-        return [OChatReactionSummary(emoji: "🎉", count: 1, identities: [casey])]
+        return [AurotroneChatReactionSummary(emoji: "🎉", count: 1, identities: [casey])]
     }
 
     private static var thinkingOptions: [String] {
         ["auto", "low", "medium", "high"]
     }
 
-    private static var thinkingLevels: [OChatThinkingLevelOption] {
+    private static var thinkingLevels: [AurotroneChatThinkingLevelOption] {
         [
-            OChatThinkingLevelOption(id: "auto", label: "Auto"),
-            OChatThinkingLevelOption(id: "low", label: "Low"),
-            OChatThinkingLevelOption(id: "medium", label: "Medium"),
-            OChatThinkingLevelOption(id: "high", label: "High"),
+            AurotroneChatThinkingLevelOption(id: "auto", label: "Auto"),
+            AurotroneChatThinkingLevelOption(id: "low", label: "Low"),
+            AurotroneChatThinkingLevelOption(id: "medium", label: "Medium"),
+            AurotroneChatThinkingLevelOption(id: "high", label: "High"),
         ]
     }
 
-    private static func seedMessages(fixture: LocalChatFixture) -> [OChatMessage] {
+    private static func seedMessages(fixture: LocalChatFixture) -> [AurotroneChatMessage] {
         let now = Date().timeIntervalSince1970 * 1000
         if Self.sharedChatFixture {
             return Self.sharedChatMessages(now: now) + Self.mentionMessages(now: now)
         }
-        if ProcessInfo.processInfo.arguments.contains("--o-reaction-tool-fixture") {
+        if ProcessInfo.processInfo.arguments.contains("--aurotrone-reaction-tool-fixture") {
             return Self.reactionToolMessages(now: now)
         }
-        if ProcessInfo.processInfo.arguments.contains("--o-pr-links-fixture") {
+        if ProcessInfo.processInfo.arguments.contains("--aurotrone-pr-links-fixture") {
             // One PR the activity fixture links and one it doesn't, for the PR sheet opened from a message.
             return [
                 Self.message(
@@ -1258,21 +1258,21 @@ actor LocalFixtureChatStore {
                     transcriptMessageID: "fixture-pr-links-answer"),
             ]
         }
-        if ProcessInfo.processInfo.arguments.contains("--o-goal-controls-fixture") {
+        if ProcessInfo.processInfo.arguments.contains("--aurotrone-goal-controls-fixture") {
             return [Self.message(
                 role: "user",
                 text: "Summarize the release plan in 500 characters.",
                 timestamp: now - 31000,
                 transcriptMessageID: "fixture-release-request")]
         }
-        if ProcessInfo.processInfo.arguments.contains("--o-external-run-fixture") {
+        if ProcessInfo.processInfo.arguments.contains("--aurotrone-external-run-fixture") {
             return [Self.message(
                 role: "user",
                 text: "Read external-fixture.txt. Sent from another client.",
                 timestamp: now,
                 transcriptMessageID: "fixture-external-user")]
         }
-        if ProcessInfo.processInfo.arguments.contains("--o-template-plugin-receipts-fixture") {
+        if ProcessInfo.processInfo.arguments.contains("--aurotrone-template-plugin-receipts-fixture") {
             let data = Data(#"""
             [
               {"role":"user","content":"Set up the weekly report template."},
@@ -1283,9 +1283,9 @@ actor LocalFixtureChatStore {
                "error":"Package version unavailable."}]}
             ]
             """#.utf8)
-            return (try? JSONDecoder().decode([OChatMessage].self, from: data)) ?? []
+            return (try? JSONDecoder().decode([AurotroneChatMessage].self, from: data)) ?? []
         }
-        if ProcessInfo.processInfo.arguments.contains("--o-restart-notices-fixture") {
+        if ProcessInfo.processInfo.arguments.contains("--aurotrone-restart-notices-fixture") {
             let data = Data(#"""
             [
               {"role":"user","content":"Export the review notes when the build finishes."},
@@ -1299,23 +1299,23 @@ actor LocalFixtureChatStore {
                "provenance":{"kind":"internal_system","sourceTool":"main_session_restart_recovery"}}
             ]
             """#.utf8)
-            return (try? JSONDecoder().decode([OChatMessage].self, from: data)) ?? []
+            return (try? JSONDecoder().decode([AurotroneChatMessage].self, from: data)) ?? []
         }
-        if ProcessInfo.processInfo.arguments.contains("--o-catalog-truncation-fixture") {
+        if ProcessInfo.processInfo.arguments.contains("--aurotrone-catalog-truncation-fixture") {
             let data = Data(#"""
             [
               {"role":"user","content":"Which tools did that session have?"},
               {"role":"assistant","content":[{"type":"text","text":"Available tools: Calendar, Notes, and Search."}],
-               "__o":{"catalogSource":true,"catalogTruncated":true}}
+               "__aurotrone":{"catalogSource":true,"catalogTruncated":true}}
             ]
             """#.utf8)
-            return (try? JSONDecoder().decode([OChatMessage].self, from: data)) ?? []
+            return (try? JSONDecoder().decode([AurotroneChatMessage].self, from: data)) ?? []
         }
-        if ProcessInfo.processInfo.arguments.contains("--o-system-notices-fixture") {
+        if ProcessInfo.processInfo.arguments.contains("--aurotrone-system-notices-fixture") {
             return [
-                OChatMessage(
+                AurotroneChatMessage(
                     role: "user",
-                    content: [OChatMessageContent(type: "text", text: """
+                    content: [AurotroneChatMessageContent(type: "text", text: """
                     CONTEXT_START: A synthetic continuation summary.
                     The earlier question asked for a release checklist.
                     The changelog is ready; screenshot review remains open.
@@ -1323,17 +1323,17 @@ actor LocalFixtureChatStore {
                     CONTEXT_END: Keep the full summary available on request.
                     """)],
                     timestamp: now,
-                    provenance: OChatInputProvenance(
+                    provenance: AurotroneChatInputProvenance(
                         kind: "internal_system", sourceTool: "cli_harness_context")),
-                OChatMessage(
+                AurotroneChatMessage(
                     role: "user",
-                    content: [OChatMessageContent(type: "text", text: """
+                    content: [AurotroneChatMessageContent(type: "text", text: """
                     TASK_START: A synthetic background task finished.
                     The screenshot checklist was checked without changing files.
                     TASK_END: The complete task result remains available.
                     """)],
                     timestamp: now + 1,
-                    provenance: OChatInputProvenance(
+                    provenance: AurotroneChatInputProvenance(
                         kind: "internal_system", sourceTool: "claude_cli_task_notification")),
                 self.message(
                     role: "assistant",
@@ -1342,13 +1342,13 @@ actor LocalFixtureChatStore {
                     transcriptMessageID: "fixture-notice-answer"),
             ]
         }
-        if ProcessInfo.processInfo.arguments.contains("--o-voice-consult-rows-fixture") {
+        if ProcessInfo.processInfo.arguments.contains("--aurotrone-voice-consult-rows-fixture") {
             // Persisted realtime-voice renditions beside consult answers, in both arrival orders.
-            let voice = OChatInputProvenance(kind: "realtime_voice", sourceChannel: "talk")
-            func row(_ text: String, at offset: Double, spoken: Bool) -> OChatMessage {
-                OChatMessage(
+            let voice = AurotroneChatInputProvenance(kind: "realtime_voice", sourceChannel: "talk")
+            func row(_ text: String, at offset: Double, spoken: Bool) -> AurotroneChatMessage {
+                AurotroneChatMessage(
                     role: "assistant",
-                    content: [OChatMessageContent(type: "text", text: text)],
+                    content: [AurotroneChatMessageContent(type: "text", text: text)],
                     timestamp: now + offset,
                     model: spoken ? "realtime-voice" : "consult-model",
                     stopReason: "stop",
@@ -1372,20 +1372,20 @@ actor LocalFixtureChatStore {
                 row("VOICE_SPOKEN_AFTER: The one before went on yesterday.", at: 5, spoken: true),
             ]
         }
-        if ProcessInfo.processInfo.arguments.contains("--o-anthropic-work-chunks-fixture") {
+        if ProcessInfo.processInfo.arguments.contains("--aurotrone-anthropic-work-chunks-fixture") {
             return self.anthropicWorkChunkMessages(now: now)
         }
-        if ProcessInfo.processInfo.arguments.contains("--o-step-labels-fixture") {
+        if ProcessInfo.processInfo.arguments.contains("--aurotrone-step-labels-fixture") {
             return self.stepLabelMessages(now: now)
         }
-        if ProcessInfo.processInfo.arguments.contains("--o-long-chat-fixture") {
+        if ProcessInfo.processInfo.arguments.contains("--aurotrone-long-chat-fixture") {
             return [
                 self.message(
                     role: "user",
                     text: "Prepare a detailed project review.",
                     timestamp: now,
                     transcriptMessageID: "fixture-long-prompt"),
-                OChatMessage(
+                AurotroneChatMessage(
                     role: "assistant",
                     content: [.init(
                         type: "toolCall",
@@ -1395,7 +1395,7 @@ actor LocalFixtureChatStore {
                     timestamp: now + 1,
                     transcriptMessageID: "fixture-long-call",
                     stopReason: "toolUse"),
-                OChatMessage(
+                AurotroneChatMessage(
                     role: "toolResult",
                     content: [.init(type: "text", text: String(repeating: "Earlier response context. ", count: 120))],
                     timestamp: now + 2,
@@ -1419,7 +1419,7 @@ actor LocalFixtureChatStore {
         }
     }
 
-    private static func anthropicWorkChunkMessages(now: Double) -> [OChatMessage] {
+    private static func anthropicWorkChunkMessages(now: Double) -> [AurotroneChatMessage] {
         // Synthetic Anthropic-style envelopes: narration and tool_use share each
         // assistant message; tool results separate the two narration boundaries.
         [
@@ -1428,7 +1428,7 @@ actor LocalFixtureChatStore {
                 text: "Check the sample project.",
                 timestamp: now,
                 transcriptMessageID: "work-chunks-user"),
-            OChatMessage(
+            AurotroneChatMessage(
                 role: "assistant",
                 content: [
                     .init(type: "text", text: "I will read the sample file."),
@@ -1441,14 +1441,14 @@ actor LocalFixtureChatStore {
                 timestamp: now + 1,
                 transcriptMessageID: "work-chunks-first",
                 stopReason: "tool_use"),
-            OChatMessage(
+            AurotroneChatMessage(
                 role: "toolResult",
                 content: [.init(type: "text", text: "Sample configuration is valid.")],
                 timestamp: now + 2,
                 transcriptMessageID: "work-chunks-read-result",
                 toolCallId: "work-chunks-read",
                 toolName: "read"),
-            OChatMessage(
+            AurotroneChatMessage(
                 role: "assistant",
                 content: [
                     .init(type: "text", text: "The file looks good. I will run the check."),
@@ -1461,7 +1461,7 @@ actor LocalFixtureChatStore {
                 timestamp: now + 3,
                 transcriptMessageID: "work-chunks-second",
                 stopReason: "tool_use"),
-            OChatMessage(
+            AurotroneChatMessage(
                 role: "toolResult",
                 content: [.init(type: "text", text: "checked")],
                 timestamp: now + 4,
@@ -1476,7 +1476,7 @@ actor LocalFixtureChatStore {
         ]
     }
 
-    private static func reactionToolMessages(now: Double) -> [OChatMessage] {
+    private static func reactionToolMessages(now: Double) -> [AurotroneChatMessage] {
         [
             self.message(role: "user", text: "Hello", timestamp: now - 5000, transcriptMessageID: "hello"),
             self.message(
@@ -1490,7 +1490,7 @@ actor LocalFixtureChatStore {
                 text: "React to my message with an emoji",
                 timestamp: now - 2000,
                 transcriptMessageID: "reaction-prompt"),
-            OChatMessage(
+            AurotroneChatMessage(
                 role: "assistant",
                 content: [.init(
                     type: "toolCall",
@@ -1503,7 +1503,7 @@ actor LocalFixtureChatStore {
                 timestamp: now - 1000,
                 transcriptMessageID: "reaction-call",
                 stopReason: "toolUse"),
-            OChatMessage(
+            AurotroneChatMessage(
                 role: "toolResult",
                 content: [.init(type: "text", text: #"{"ok":true,"changed":true,"remove":false,"dryRun":false}"#)],
                 timestamp: now,
@@ -1513,35 +1513,35 @@ actor LocalFixtureChatStore {
         ]
     }
 
-    private static func stepLabelMessages(now: Double) -> [OChatMessage] {
+    private static func stepLabelMessages(now: Double) -> [AurotroneChatMessage] {
         [
             self.message(
                 role: "user",
                 text: "Check local readiness.",
                 timestamp: now,
                 transcriptMessageID: "fixture-step-prompt"),
-            OChatMessage(
+            AurotroneChatMessage(
                 role: "assistant",
                 content: [
-                    OChatMessageContent(
+                    AurotroneChatMessageContent(
                         type: "toolCall",
                         id: "fixture-exec",
                         name: "exec",
                         arguments: AnyCodable(
-                            ProcessInfo.processInfo.arguments.contains("--o-command-purpose-fixture")
+                            ProcessInfo.processInfo.arguments.contains("--aurotrone-command-purpose-fixture")
                                 ? ["command": "printf ready", "title": "Check local readiness"]
                                 : ["command": "printf ready"])),
-                    OChatMessageContent(
+                    AurotroneChatMessageContent(
                         type: "tool_result",
                         content: AnyCodable([["type": "text", "text": "ready"]]),
                         id: "fixture-exec",
                         name: "exec"),
-                    OChatMessageContent(
+                    AurotroneChatMessageContent(
                         type: "toolCall",
                         id: "fixture-no-result",
                         name: "exec",
                         arguments: AnyCodable(["command": "printf missing"])),
-                    OChatMessageContent(
+                    AurotroneChatMessageContent(
                         type: "toolCall",
                         id: "fixture-success",
                         name: "exec",
@@ -1550,9 +1550,9 @@ actor LocalFixtureChatStore {
                 timestamp: now + 1,
                 transcriptMessageID: "fixture-step-call",
                 stopReason: "toolUse"),
-            OChatMessage(
+            AurotroneChatMessage(
                 role: "toolResult",
-                content: [OChatMessageContent(type: "text", text: "complete")],
+                content: [AurotroneChatMessageContent(type: "text", text: "complete")],
                 timestamp: now + 3,
                 transcriptMessageID: "fixture-success-result",
                 toolCallId: "fixture-success",
@@ -1568,8 +1568,8 @@ actor LocalFixtureChatStore {
 
 extension LocalFixtureChatStore {
     /// Each chat is several screens tall; its first and latest rows carry markers.
-    private static func chatSwitchTranscript(secondSession: Bool) -> [OChatMessage] {
-        if ProcessInfo.processInfo.arguments.contains("--o-session-links-fixture") {
+    private static func chatSwitchTranscript(secondSession: Bool) -> [AurotroneChatMessage] {
+        if ProcessInfo.processInfo.arguments.contains("--aurotrone-session-links-fixture") {
             let answer = secondSession
                 ? "The launch plan is ready for review."
                 : """
@@ -1589,7 +1589,7 @@ extension LocalFixtureChatStore {
         let id = secondSession ? "B" : "A"
         let topic = secondSession ? "launch plan" : "release checklist"
         let paragraph = String(repeating: "Notes for the \(topic), kept here for later review. ", count: 14)
-        var messages: [OChatMessage] = []
+        var messages: [AurotroneChatMessage] = []
         for turn in 0..<8 {
             messages.append(self.message(
                 role: "user",
@@ -1615,12 +1615,12 @@ extension LocalFixtureChatStore {
         text: String,
         timestamp: Double,
         transcriptMessageID: String,
-        idempotencyKey: String? = nil) -> OChatMessage
+        idempotencyKey: String? = nil) -> AurotroneChatMessage
     {
-        OChatMessage(
+        AurotroneChatMessage(
             role: role,
             content: [
-                OChatMessageContent(
+                AurotroneChatMessageContent(
                     type: "text",
                     text: text),
             ],
@@ -1637,20 +1637,20 @@ extension LocalFixtureChatStore {
 }
 
 extension LocalFixtureChatStore {
-    fileprivate func mutateGoal(_ mutation: OChatGoalMutation) throws -> Data {
+    fileprivate func mutateGoal(_ mutation: AurotroneChatGoalMutation) throws -> Data {
         struct Receipt: Encodable {
             let action: String
             let operationId: String
             let sessionId: String
             let goalId: String
             let status: String
-            let goal: OChatSessionGoal?
+            let goal: AurotroneChatSessionGoal?
             let runId: String?
         }
         guard let goal, goal.id == mutation.goalID, let status = goal.status, let objective = goal.objective,
-              let createdAt = goal.createdAt else { throw OChatTransportSendError.notDispatched }
+              let createdAt = goal.createdAt else { throw AurotroneChatTransportSendError.notDispatched }
         let now = Date().timeIntervalSince1970 * 1000
-        let nextStatus: OChatSessionGoal.Status = switch mutation.action {
+        let nextStatus: AurotroneChatSessionGoal.Status = switch mutation.action {
         case .pause: .paused
         case .resume: .active
         default: status
@@ -1658,7 +1658,7 @@ extension LocalFixtureChatStore {
         let nextObjective: String = if case let .edit(text) = mutation.action {
             text
         } else { objective }
-        self.goal = mutation.action == .clear ? nil : OChatSessionGoal(
+        self.goal = mutation.action == .clear ? nil : AurotroneChatSessionGoal(
             id: mutation.goalID,
             objective: nextObjective,
             status: nextStatus,

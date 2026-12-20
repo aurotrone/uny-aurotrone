@@ -1,5 +1,5 @@
 import { applyMergePatch } from "../config/merge-patch.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   extractBundleServerMap,
   loadEnabledBundleConfig,
@@ -83,7 +83,7 @@ export function inspectBundleLspRuntimeSupport(params: {
 
 export function loadEnabledBundleLspConfig(params: {
   workspaceDir: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   manifestRegistry?: Pick<PluginManifestRegistry, "plugins">;
 }): { config: BundleLspConfig; diagnostics: Array<{ pluginId: string; message: string }> } {
   return loadEnabledBundleConfig({

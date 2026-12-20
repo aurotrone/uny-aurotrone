@@ -1,9 +1,9 @@
 import path from "node:path";
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { resolveAllAgentSessionStoreCandidateTargetsSync } from "../config/sessions/targets.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PreparedLegacySessionSurfaces } from "../plugins/legacy-session-surfaces.types.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { normalizeDatabasePath } from "./sqlite-worker-identity.js";
 import type {
   AgentDatabaseMigrationTarget,
@@ -131,7 +131,7 @@ export function createAgentTargetDiscoveryStep(params: {
       ...createConfigMigrationSources(params.configPath, params.configIncludedPaths),
       {
         kind: "sqlite",
-        path: resolveOStateSqlitePath({
+        path: resolveAurotroneStateSqlitePath({
           ...params.env,
           AUROTRONE_STATE_DIR: params.stateDir,
         }),
@@ -147,7 +147,7 @@ export function createAgentTargetDiscoveryStep(params: {
 }
 
 export function inspectOrphanSessionStoreEndpoints(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   pluginSessionStoreAgentIds: readonly string[];
   registeredDatabases?: readonly { agentId: string; path: string }[];
@@ -184,7 +184,7 @@ export function inspectOrphanSessionStoreEndpoints(params: {
 export function buildLegacyStateMigrationPreludeSteps(params: {
   mode: LegacyStateMigrationMode;
   invocationPurpose: LegacyStateMigrationInvocationPurpose;
-  config: OConfig;
+  config: AurotroneConfig;
   configPath: string;
   configIncludedPaths: readonly string[];
   stateDir: string;
@@ -204,7 +204,7 @@ export function buildLegacyStateMigrationPreludeSteps(params: {
   const stateEnv = { ...params.env, AUROTRONE_STATE_DIR: params.stateDir };
   const stateDatabase: LegacyStateMigrationEndpoint = {
     kind: "sqlite",
-    path: resolveOStateSqlitePath(stateEnv),
+    path: resolveAurotroneStateSqlitePath(stateEnv),
   };
   const configSources = createConfigMigrationSources(params.configPath, params.configIncludedPaths);
   const agentPersistence = uniqueMigrationEndpoints([

@@ -1,7 +1,7 @@
 import { execFile, spawn } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { resolveNodeRuntimeExecutable } from "o/plugin-sdk/process-runtime";
+import { resolveNodeRuntimeExecutable } from "aurotrone/plugin-sdk/process-runtime";
 import { describe, expect, it, vi } from "vitest";
 import { terminateCodexAppServerDescendants } from "./transport-process-containment.js";
 import {

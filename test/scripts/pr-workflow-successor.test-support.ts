@@ -5,8 +5,8 @@ import { describe, expect } from "vitest";
 import type { createBaselineFixture } from "./pr-baseline-native.test-support.js";
 
 export const describePosix = process.platform === "win32" ? describe.skip : describe;
-export const bindingRef = "refs/o/pr-workflow-bindings/42";
-export const lockRef = "refs/o/pr-operation-locks/42";
+export const bindingRef = "refs/aurotrone/pr-workflow-bindings/42";
+export const lockRef = "refs/aurotrone/pr-operation-locks/42";
 
 export function advanceSuccessorMain(
   f: Pick<ReturnType<typeof createBaselineFixture>, "env" | "repo" | "root"> & { current: string },
@@ -51,7 +51,7 @@ exec '${process.execPath}' "$@"
     `#!/usr/bin/env node
 const fs = require('node:fs'), cp = require('node:child_process');
 const args = process.argv.slice(2);
-const target = args.find(arg => arg.includes(':refs/o/pr-workflow-qualification/42/'));
+const target = args.find(arg => arg.includes(':refs/aurotrone/pr-workflow-qualification/42/'));
 if (args.includes('fetch') && target && !fs.existsSync(${JSON.stringify(fetched)})) {
   ${phase === "qualification" ? `cp.execFileSync(${JSON.stringify(realGit)}, ['-C', ${JSON.stringify(f.repo)}, 'update-ref', 'refs/heads/main', ${JSON.stringify(advanced)}, ${JSON.stringify(f.current)}]);` : ""}
 }
@@ -92,7 +92,7 @@ for owner in worktree common gates push review prepare-core merge; do
   source "$script_parent_dir/pr-lib/$owner.sh"
 done
 PR_MAIN_SHA="$2"
-PR_WORKFLOW_BINDING_OID=$(git rev-parse refs/o/pr-workflow-bindings/42)
+PR_WORKFLOW_BINDING_OID=$(git rev-parse refs/aurotrone/pr-workflow-bindings/42)
 PR_WORKFLOW_SOURCE_REVISION=$(git show "$PR_WORKFLOW_BINDING_OID:binding.json" | jq -er .source)
 check_bucket="$4"
 # Reuse the already entered native checkout. Only external observations are
@@ -108,7 +108,7 @@ fetch_pr_head() {
 merge_read() {
   test "$1" = checks && test "$PREP_HEAD_SHA" = "$(git -C "$FIXTURE_REPO" rev-parse topic)" || return 1
   printf '%s\\n' "$PREP_HEAD_SHA" >.local/merge-check-target
-  jq -cn --arg bucket "$check_bucket" '{transport:"graphql",payload:[{name:"o/ci-gate",bucket:$bucket,state:(if $bucket == "pass" then "SUCCESS" else "FAILURE" end)}]}'
+  jq -cn --arg bucket "$check_bucket" '{transport:"graphql",payload:[{name:"aurotrone/ci-gate",bucket:$bucket,state:(if $bucket == "pass" then "SUCCESS" else "FAILURE" end)}]}'
 }
 merge_verify 42 "$3"
 `,

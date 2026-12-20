@@ -1,5 +1,5 @@
 ---
-summary: "BlueBubbles support was removed from O. Use the official iMessage plugin with imsg for new and migrated iMessage setups."
+summary: "BlueBubbles support was removed from Aurotrone. Use the official iMessage plugin with imsg for new and migrated iMessage setups."
 read_when:
   - You used the old BlueBubbles channel and need to move to iMessage
   - You are choosing the supported Aurotrone iMessage setup
@@ -32,13 +32,13 @@ If your config still contains `channels.bluebubbles`, migrate it to `channels.im
 2. Install and verify `imsg` on the Messages Mac:
 
    ```bash
-   brew install aarav/tap/imsg
+   brew install aurotrone/tap/imsg
    imsg --version
    imsg chats --limit 3
    imsg rpc --help
    ```
 
-3. Grant Full Disk Access and Automation permissions to the process context that runs `imsg` and O.
+3. Grant Full Disk Access and Automation permissions to the process context that runs `imsg` and Aurotrone.
 
 4. Translate the old config:
 

@@ -1,27 +1,27 @@
-import { CHANNEL_APPROVAL_NATIVE_RUNTIME_CONTEXT_CAPABILITY } from "o/plugin-sdk/approval-handler-adapter-runtime";
+import { CHANNEL_APPROVAL_NATIVE_RUNTIME_CONTEXT_CAPABILITY } from "aurotrone/plugin-sdk/approval-handler-adapter-runtime";
 import {
   readPositiveIntegerParam,
   resolveReactionMessageId,
-} from "o/plugin-sdk/channel-actions";
-import type { ChannelMessageActionContext } from "o/plugin-sdk/channel-contract";
-import { createChatChannelPlugin } from "o/plugin-sdk/channel-core";
+} from "aurotrone/plugin-sdk/channel-actions";
+import type { ChannelMessageActionContext } from "aurotrone/plugin-sdk/channel-contract";
+import { createChatChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
 import {
   createAccountStatusSink,
   createChannelMessageAdapterFromOutbound,
   createRuntimeOutboundDelegates,
-} from "o/plugin-sdk/channel-outbound";
-import { createPairingPrefixStripper } from "o/plugin-sdk/channel-pairing";
-import { createConditionalWarningCollector } from "o/plugin-sdk/channel-policy";
-import { registerChannelRuntimeContext } from "o/plugin-sdk/channel-runtime-context";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import { createPairingPrefixStripper } from "aurotrone/plugin-sdk/channel-pairing";
+import { createConditionalWarningCollector } from "aurotrone/plugin-sdk/channel-policy";
+import { registerChannelRuntimeContext } from "aurotrone/plugin-sdk/channel-runtime-context";
 import {
   createChannelDirectoryAdapter,
   createRuntimeDirectoryLiveAdapter,
-} from "o/plugin-sdk/directory-runtime";
-import { normalizeMessagePresentation } from "o/plugin-sdk/interactive-runtime";
-import { createLazyRuntimeNamedExport } from "o/plugin-sdk/lazy-runtime";
-import { createComputedAccountStatusAdapter } from "o/plugin-sdk/status-helpers";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
-import { textResult } from "o/plugin-sdk/tool-results";
+} from "aurotrone/plugin-sdk/directory-runtime";
+import { normalizeMessagePresentation } from "aurotrone/plugin-sdk/interactive-runtime";
+import { createLazyRuntimeNamedExport } from "aurotrone/plugin-sdk/lazy-runtime";
+import { createComputedAccountStatusAdapter } from "aurotrone/plugin-sdk/status-helpers";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { textResult } from "aurotrone/plugin-sdk/tool-results";
 import { msteamsDirectoryContractPlugin } from "../directory-contract-api.js";
 import type { ChannelOutboundAdapter, ChannelPlugin } from "../runtime-api.js";
 import {

@@ -1,12 +1,12 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createPluginStateKeyedStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createPluginStateKeyedStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
 import type {
   OpenKeyedStoreOptions,
   PluginDoctorStateMigrationContext,
-} from "o/plugin-sdk/runtime-doctor-migrations";
+} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { normalizeCompatibilityConfig, stateMigrations } from "./doctor-contract-api.js";
 import { base64url, generateIdentity, type ReviewRequest } from "./protocol/index.js";
@@ -114,7 +114,7 @@ const storeSpecs = {
   trust: [REEF_TRUST_STORE_NAMESPACE, REEF_TRUST_STORE_MAX_ENTRIES],
 } satisfies Record<string, [string, number, number?]>;
 
-function legacyConfig(extraFriends: Record<string, unknown> = {}): OConfig {
+function legacyConfig(extraFriends: Record<string, unknown> = {}): AurotroneConfig {
   const identity = generateIdentity();
   const peer = {
     autonomy: "extended",
@@ -129,7 +129,7 @@ function legacyConfig(extraFriends: Record<string, unknown> = {}): OConfig {
     allowFrom: ["peer"],
     friends: { peer, ...extraFriends },
   };
-  return { channels: { reef } } as OConfig;
+  return { channels: { reef } } as AurotroneConfig;
 }
 
 let stateDir = "";
@@ -145,7 +145,7 @@ beforeEach(() => {
 
 afterEach(() => cleanupStateTestDirectory(stateDir));
 
-function migrationParams(config: OConfig = {}, migrationContext = context, dir = stateDir) {
+function migrationParams(config: AurotroneConfig = {}, migrationContext = context, dir = stateDir) {
   return {
     config,
     env,

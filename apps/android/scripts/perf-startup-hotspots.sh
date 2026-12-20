@@ -4,8 +4,8 @@ set -euo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 ANDROID_DIR="$(cd -- "$SCRIPT_DIR/.." && pwd)"
 
-PACKAGE="ai.o.app.debug"
-ACTIVITY="ai.o.app.MainActivity"
+PACKAGE="ai.aurotrone.app.debug"
+ACTIVITY="ai.aurotrone.app.MainActivity"
 DURATION_SECONDS="10"
 OUTPUT_PERF_DATA=""
 
@@ -60,7 +60,7 @@ if ! command -v adb >/dev/null 2>&1; then
 fi
 
 if [[ -z "$OUTPUT_PERF_DATA" ]]; then
-  OUTPUT_PERF_DATA="/tmp/o-startup-$(date +%Y%m%d-%H%M%S).perf.data"
+  OUTPUT_PERF_DATA="/tmp/aurotrone-startup-$(date +%Y%m%d-%H%M%S).perf.data"
 fi
 
 device_count="$(adb devices | awk 'NR>1 && $2=="device" {c+=1} END {print c+0}')"
@@ -90,7 +90,7 @@ app_profiler="$simpleperf_dir/app_profiler.py"
 report_py="$simpleperf_dir/report.py"
 ndk_path="$(cd -- "$simpleperf_dir/.." && pwd)"
 
-tmp_dir="$(mktemp -d -t o-android-hotspots.XXXXXX)"
+tmp_dir="$(mktemp -d -t aurotrone-android-hotspots.XXXXXX)"
 trap 'rm -rf "$tmp_dir"' EXIT
 
 capture_log="$tmp_dir/capture.log"

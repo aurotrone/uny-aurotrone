@@ -1,13 +1,13 @@
 import { compareEvents, finalizeEvent, verifyEvent, type Event } from "nostr-tools";
-import { pruneMapToMaxSize } from "o/plugin-sdk/collection-runtime";
-import { captureEffectAuthority } from "o/plugin-sdk/fetch-runtime";
-import { createChannelReplayGuard } from "o/plugin-sdk/persistent-dedupe";
-import type { PluginServiceSchedulerV1 } from "o/plugin-sdk/plugin-entry";
+import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
+import { captureEffectAuthority } from "aurotrone/plugin-sdk/fetch-runtime";
+import { createChannelReplayGuard } from "aurotrone/plugin-sdk/persistent-dedupe";
+import type { PluginServiceSchedulerV1 } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   asNonArrayRecord,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { safeParseJson } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { safeParseJson } from "aurotrone/plugin-sdk/text-utility-runtime";
 import {
   queryBuzzDirectoryProfiles,
   queryBuzzDirectoryRooms,

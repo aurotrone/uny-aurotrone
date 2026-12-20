@@ -5,7 +5,7 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { saveExecApprovals } from "../infra/exec-approvals-store.test-support.js";
 import { intersectExecPolicyCeilings } from "../infra/exec-policy.js";
 import { prepareSandboxFsContext } from "../skills/runtime/refresh.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { resetProcessRegistryForTests } from "./bash-process-registry.test-support.js";
 import type { ExecToolDefaults } from "./bash-tools.exec-types.js";
 import { nodeCommand } from "./bash-tools.lifecycle.test-support.js";
@@ -22,7 +22,7 @@ describe("coding-tool exec working directory", () => {
   let codingRoot: string;
 
   beforeEach(() => {
-    root = tempDirs.make("o-coding-exec-workdir-");
+    root = tempDirs.make("aurotrone-coding-exec-workdir-");
     codingRoot = path.join(root, "workspace");
     fs.mkdirSync(path.join(codingRoot, "nested"), { recursive: true });
     fs.mkdirSync(path.join(codingRoot, "~"));
@@ -41,7 +41,7 @@ describe("coding-tool exec working directory", () => {
 
   afterEach(() => {
     resetProcessRegistryForTests();
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     vi.unstubAllEnvs();
   });
 

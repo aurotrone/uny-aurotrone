@@ -2,7 +2,7 @@ import { generateKeyPairSync } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveGitHubToolIdentityStatus } from "../agents/github-tool-identity.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createFactoryGitHubReadClaim } from "./factory-github-proof.test-support.js";
 import { prepareGatewayProjectGitHubIdentity } from "./project-github-identity.js";
 import { createDirectChatContext } from "./server-chat.agent-events.test-helpers.js";
@@ -40,7 +40,7 @@ function client(): GatewayClient {
   };
 }
 
-let config: OConfig;
+let config: AurotroneConfig;
 let active: boolean;
 let deny: boolean;
 let receiptPatch: Record<string, unknown>;

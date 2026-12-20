@@ -1,12 +1,12 @@
 import type { DatabaseSync } from "node:sqlite";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
 import { VERSION } from "../version.js";
-import { publishAgentSchemaMetadata } from "./o-agent-db-metadata.js";
-import type { DB as OAgentKyselyDatabase } from "./o-agent-db.generated.js";
-import { ensureColumn, tableHasColumn } from "./o-state-db-schema-helpers.js";
+import { publishAgentSchemaMetadata } from "./aurotrone-agent-db-metadata.js";
+import type { DB as AurotroneAgentKyselyDatabase } from "./aurotrone-agent-db.generated.js";
+import { ensureColumn, tableHasColumn } from "./aurotrone-state-db-schema-helpers.js";
 
-type OAgentMetadataDatabase = {
-  schema_meta: OAgentKyselyDatabase["schema_meta"] & { min_reader: number | null };
+type AurotroneAgentMetadataDatabase = {
+  schema_meta: AurotroneAgentKyselyDatabase["schema_meta"] & { min_reader: number | null };
 };
 
 export function hasCurrentAgentSchemaMetadata(
@@ -59,7 +59,7 @@ export function persistAgentSchemaMetadata(
   };
   executeSqliteQuerySync(
     db,
-    getNodeSqliteKysely<OAgentMetadataDatabase>(db)
+    getNodeSqliteKysely<AurotroneAgentMetadataDatabase>(db)
       .insertInto("schema_meta")
       .values({ meta_key: "primary", ...metadata, created_at: now, updated_at: now })
       .onConflict((conflict) =>

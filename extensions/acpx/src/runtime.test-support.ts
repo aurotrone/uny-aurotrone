@@ -4,7 +4,7 @@ import type {
   AcpSessionStore,
   AcpRuntimeOptions,
   AcpProcessLaunch,
-} from "@aurotrone/acpx-cli/runtime";
+} from "acpx/runtime";
 import { vi } from "vitest";
 import type { AcpRuntime, AcpRuntimeTurn } from "../runtime-api.js";
 import { splitCommandParts, type AcpxAgentCommand } from "./command-line.js";
@@ -19,7 +19,7 @@ type TestSessionStore = {
   load(sessionId: string): Promise<Record<string, unknown> | undefined>;
   save(record: Record<string, unknown>): Promise<void>;
 };
-export const CODEX_ACP_WRAPPER_COMMAND = 'node "/tmp/o/acpx/codex-acp-wrapper.mjs"';
+export const CODEX_ACP_WRAPPER_COMMAND = 'node "/tmp/aurotrone/acpx/codex-acp-wrapper.mjs"';
 type RuntimeDelegate = {
   shutdown(): Promise<void>;
 } & Pick<AcpRuntime, "cancel" | "close" | "ensureSession"> &
@@ -31,11 +31,11 @@ export function makeRuntime(
   baseStore: TestSessionStore,
   options: Partial<ConstructorParameters<typeof AcpxRuntime>[0]> = {},
   testOptions?: ConstructorParameters<typeof AcpxRuntime>[1] & {
-    oProcessCleanup?: AcpxProcessSystemFixture;
+    aurotroneProcessCleanup?: AcpxProcessSystemFixture;
   },
 ) {
-  const { oProcessCleanup, ...delegateTestOptions } = testOptions ?? {};
-  mockAcpxProcessSystem(oProcessCleanup);
+  const { aurotroneProcessCleanup, ...delegateTestOptions } = testOptions ?? {};
+  mockAcpxProcessSystem(aurotroneProcessCleanup);
   const probe = vi.fn(async (_options: AcpRuntimeOptions) => ({ ok: true, message: "ready" }));
   const runtime = new AcpxRuntime(
     {
@@ -99,9 +99,9 @@ export function makeManagedRuntime() {
     sessionStore: baseStore,
     permissionMode: "deny-all",
     agentRegistry: { resolve: () => CODEX_ACP_WRAPPER_COMMAND, list: () => ["fixture"] },
-    oToolsMcpBridgeEnabled: true,
-    oWrapperRoot: "/tmp/o/acpx",
-    mcpServers: [{ name: "o-tools", command: "node", args: [], env: [] }],
+    aurotroneToolsMcpBridgeEnabled: true,
+    aurotroneWrapperRoot: "/tmp/aurotrone/acpx",
+    mcpServers: [{ name: "aurotrone-tools", command: "node", args: [], env: [] }],
   });
   return {
     runtime,
@@ -212,19 +212,19 @@ export function makeLeasedRuntime(
   leases: ReturnType<typeof makeLeaseStore>,
   cleanup?: AcpxProcessSystemFixture,
   command: AcpxAgentCommand = CODEX_ACP_WRAPPER_COMMAND,
-  wrapperRoot = "/tmp/o/acpx",
+  wrapperRoot = "/tmp/aurotrone/acpx",
 ) {
   return makeRuntime(
     baseStore,
     {
-      oGatewayInstanceId: "gateway-test",
-      oProcessLeaseStore: leases.store,
-      oWrapperRoot: wrapperRoot,
+      aurotroneGatewayInstanceId: "gateway-test",
+      aurotroneProcessLeaseStore: leases.store,
+      aurotroneWrapperRoot: wrapperRoot,
       agentRegistry: {
         resolve: (agent) => (agent === "codex" ? command : agent),
         list: () => ["codex"],
       },
     },
-    { oProcessCleanup: cleanup },
+    { aurotroneProcessCleanup: cleanup },
   );
 }

@@ -101,7 +101,7 @@ rows, and compares JSON plus human CLI inspection across Gateway restart:
 pnpm aurotrone qa suite --scenario channel-participant-identity-inspection
 ```
 
-Runs scenarios in parallel against the QA gateway lane. See [QA overview](https://docs.aurotrone.eu.cc/concepts/qa-e2e-automation) for scenarios, profiles, and provider modes.
+Runs scenarios in parallel against the QA gateway lane. See [QA overview](https://docs.aurotrone.ai/concepts/qa-e2e-automation) for scenarios, profiles, and provider modes.
 
 Docker-backed QA site (gateway + QA Lab debugger UI in one stack):
 
@@ -113,7 +113,7 @@ Builds the QA site, starts the Docker-backed gateway + QA Lab stack, and prints 
 
 ## Installed-candidate fixtures
 
-Private QA plugins remain excluded from the public aurotrone package. To exercise
+Private QA plugins remain excluded from the public Aurotrone package. To exercise
 an installed candidate, build their Gateway-only artifacts in a separate fixture
 workspace. The fixture profile keeps QA Lab's Gateway hooks, tools and providers,
 but leaves its scenario runner and CLI in the tooling checkout. QA Channel carries
@@ -131,7 +131,7 @@ mkdir "$fixture_root/artifacts"
 for plugin in qa-lab qa-channel; do
   node scripts/lib/plugin-npm-runtime-build.mjs \
     "$fixture_root/extensions/$plugin" --qa-gateway-fixture
-  aurotrone_PLUGIN_NPM_BUNDLE_DEPENDENCIES=1 \
+  AUROTRONE_PLUGIN_NPM_BUNDLE_DEPENDENCIES=1 \
     node scripts/lib/plugin-npm-package-manifest.mjs \
     --run "$fixture_root/extensions/$plugin" --qa-gateway-fixture -- \
     npm pack --pack-destination "$fixture_root/artifacts"
@@ -146,7 +146,7 @@ Do not copy checkout `node_modules` links or overwrite another run's generated
 plugin output.
 
 Use the existing `runQaSuite` API with the tooling checkout as `repoRoot` and an
-explicit `sutaurotroneCommand` pointing to the installed candidate's runtime and
+explicit `sutAurotroneCommand` pointing to the installed candidate's runtime and
 `dist/index.js`, with `usePackagedPlugins: true`. Extract the reviewed artifacts
 into an isolated fixture directory and add those package paths through the API's
 `mutateConfig` callback to `plugins.load.paths`, preserving the other config
@@ -154,7 +154,7 @@ fields. That callback runs for each fresh child before the candidate performs
 its own auth bootstrap and update repair. Local origin and capability-consent
 rules still apply; fixtures do not acquire official package trust.
 
-Keep the installed package unchanged. Do not set `aurotrone_DEV_SOURCE_ROOT` or
+Keep the installed package unchanged. Do not set `AUROTRONE_DEV_SOURCE_ROOT` or
 replace its bundled plugin/SDK roots with the tooling checkout. Record both
 revisions and verify fixture peer/API requirements and emitted host imports
 against the **installed candidate**, not just the tooling version. Required
@@ -164,8 +164,8 @@ QA pass alone does not establish installed-package compatibility.
 
 ## Related
 
-- [QA overview](https://docs.aurotrone.eu.cc/concepts/qa-e2e-automation) - overall stack, transport adapters, the Matrix live lane, and scenario authoring
-- [Personal agent benchmark pack](https://docs.aurotrone.eu.cc/concepts/personal-agent-benchmark-pack) - the scenario pack that runs on this channel
-- [Pairing](https://docs.aurotrone.eu.cc/channels/pairing)
-- [Groups](https://docs.aurotrone.eu.cc/channels/groups)
-- [Channels overview](https://docs.aurotrone.eu.cc/channels)
+- [QA overview](https://docs.aurotrone.ai/concepts/qa-e2e-automation) - overall stack, transport adapters, the Matrix live lane, and scenario authoring
+- [Personal agent benchmark pack](https://docs.aurotrone.ai/concepts/personal-agent-benchmark-pack) - the scenario pack that runs on this channel
+- [Pairing](https://docs.aurotrone.ai/channels/pairing)
+- [Groups](https://docs.aurotrone.ai/channels/groups)
+- [Channels overview](https://docs.aurotrone.ai/channels)

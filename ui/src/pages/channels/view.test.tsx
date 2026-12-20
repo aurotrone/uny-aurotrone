@@ -83,7 +83,7 @@ describe("channel hub refresh actions", () => {
     expect(
       refreshButtons.map(
         (button) =>
-          (button.closest("o-tooltip") as (HTMLElement & { content?: string }) | null)
+          (button.closest("aurotrone-tooltip") as (HTMLElement & { content?: string }) | null)
             ?.content,
       ),
     ).toEqual(["Updated just now", "Updated just now"]);

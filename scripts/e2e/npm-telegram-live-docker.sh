@@ -11,9 +11,9 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
 source "$ROOT_DIR/scripts/e2e/lib/prepublish-plugin-registry.sh"
 
-IMAGE_NAME="$(docker_e2e_resolve_image "o-npm-telegram-live-e2e" AUROTRONE_NPM_TELEGRAM_LIVE_E2E_IMAGE)"
+IMAGE_NAME="$(docker_e2e_resolve_image "aurotrone-npm-telegram-live-e2e" AUROTRONE_NPM_TELEGRAM_LIVE_E2E_IMAGE)"
 DOCKER_TARGET="${AUROTRONE_NPM_TELEGRAM_DOCKER_TARGET:-build}"
-PACKAGE_SPEC="${AUROTRONE_NPM_TELEGRAM_PACKAGE_SPEC:-o@beta}"
+PACKAGE_SPEC="${AUROTRONE_NPM_TELEGRAM_PACKAGE_SPEC:-aurotrone@beta}"
 PACKAGE_TGZ="${AUROTRONE_NPM_TELEGRAM_PACKAGE_TGZ:-${AUROTRONE_CURRENT_PACKAGE_TGZ:-}}"
 PACKAGE_DIR="${AUROTRONE_NPM_TELEGRAM_PACKAGE_DIR:-}"
 PREPUBLISH_PLUGIN_REGISTRY_DIR="${AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR:-}"
@@ -39,16 +39,16 @@ case ",${selected_scenarios//[[:space:]]/,}," in
     ;;
 esac
 
-validate_o_package_spec() {
+validate_aurotrone_package_spec() {
   local spec="$1"
-  if [[ "$spec" == o@alpha ]]; then
+  if [[ "$spec" == aurotrone@alpha ]]; then
     echo "Alpha releases are retired; use a beta prerelease instead." >&2
     exit 1
   fi
-  if [[ "$spec" =~ ^o@(beta|latest|[0-9]{4}\.[1-9][0-9]*\.[1-9][0-9]*(-[1-9][0-9]*|-(alpha|beta)\.[1-9][0-9]*)?)$ ]]; then
+  if [[ "$spec" =~ ^aurotrone@(beta|latest|[0-9]{4}\.[1-9][0-9]*\.[1-9][0-9]*(-[1-9][0-9]*|-(alpha|beta)\.[1-9][0-9]*)?)$ ]]; then
     return 0
   fi
-  echo "AUROTRONE_NPM_TELEGRAM_PACKAGE_SPEC must be o@beta, o@latest, or an exact Aurotrone release version; got: $spec" >&2
+  echo "AUROTRONE_NPM_TELEGRAM_PACKAGE_SPEC must be aurotrone@beta, aurotrone@latest, or an exact Aurotrone release version; got: $spec" >&2
   exit 1
 }
 
@@ -125,22 +125,22 @@ if [ -n "$resolved_package_dir" ]; then
       exit 1
       ;;
   esac
-  package_install_source="o@$(read_package_version "$resolved_package_tgz")"
+  package_install_source="aurotrone@$(read_package_version "$resolved_package_tgz")"
   package_source_kind="prepared-package-set"
   package_mount_args=(-v "$resolved_package_dir:/package-under-test:ro")
   registry_helper_mount_args=(
     -v "$ROOT_DIR/scripts/lib/bounded-response.mjs:/tmp/lib/bounded-response.mjs:ro"
-    -v "$ROOT_DIR/scripts/e2e/lib/plugins/npm-registry-server.mjs:/tmp/o-e2e/lib/plugins/npm-registry-server.mjs:ro"
+    -v "$ROOT_DIR/scripts/e2e/lib/plugins/npm-registry-server.mjs:/tmp/aurotrone-e2e/lib/plugins/npm-registry-server.mjs:ro"
   )
 elif [ -n "$resolved_package_tgz" ]; then
   package_install_source="/package-under-test/$(basename "$resolved_package_tgz")"
   package_source_kind="packed-tarball"
   package_mount_args=(-v "$resolved_package_tgz:$package_install_source:ro")
 else
-  validate_o_package_spec "$PACKAGE_SPEC"
+  validate_aurotrone_package_spec "$PACKAGE_SPEC"
 fi
 if [ -n "$resolved_prepublish_plugin_registry_dir" ]; then
-  o_prepublish_plugin_registry_configure_docker_args "$resolved_prepublish_plugin_registry_dir"
+  aurotrone_prepublish_plugin_registry_configure_docker_args "$resolved_prepublish_plugin_registry_dir"
   prepublish_registry_mount_args=("${AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DOCKER_ARGS[@]}")
 fi
 if [ -z "$PACKAGE_LABEL" ]; then
@@ -163,7 +163,7 @@ if [ "$upgrade_selected" = "1" ]; then
     echo "$upgrade_scenario requires one candidate tarball, not a package set" >&2
     exit 1
   fi
-  if [[ ! "$PACKAGE_SPEC" =~ ^o@[0-9]{4}\.[1-9][0-9]*\.[1-9][0-9]*(-[1-9][0-9]*|-(alpha|beta)\.[1-9][0-9]*)?$ ]]; then
+  if [[ ! "$PACKAGE_SPEC" =~ ^aurotrone@[0-9]{4}\.[1-9][0-9]*\.[1-9][0-9]*(-[1-9][0-9]*|-(alpha|beta)\.[1-9][0-9]*)?$ ]]; then
     echo "$upgrade_scenario requires package_spec to name an exact published baseline" >&2
     exit 1
   fi
@@ -351,9 +351,9 @@ run_logged_print_heartbeat "npm-telegram-package-install" 60 docker_e2e_docker_r
 set -euo pipefail
 
 if [ "${AUROTRONE_NPM_TELEGRAM_INSTALL_PUBLISHED_BASELINE:-0}" = "1" ]; then
-  source /opt/o-e2e/scripts/e2e/lib/prepublish-plugin-registry.sh
+  source /opt/aurotrone-e2e/scripts/e2e/lib/prepublish-plugin-registry.sh
 fi
-export HOME="$(mktemp -d "/tmp/o-npm-telegram-install.XXXXXX")"
+export HOME="$(mktemp -d "/tmp/aurotrone-npm-telegram-install.XXXXXX")"
 export NPM_CONFIG_PREFIX="/npm-global"
 export PATH="$NPM_CONFIG_PREFIX/bin:$PATH"
 
@@ -407,7 +407,7 @@ process.stdin.on("end", () => {
   registry_port_file="$(mktemp)"
   registry_log="$(mktemp)"
   AUROTRONE_NPM_REGISTRY_UPSTREAM="${AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_URL:-https://registry.npmjs.org}" \
-    node /tmp/o-e2e/lib/plugins/npm-registry-server.mjs \
+    node /tmp/aurotrone-e2e/lib/plugins/npm-registry-server.mjs \
     "$registry_port_file" \
     "${registry_args[@]}" >"$registry_log" 2>&1 &
   registry_pid=$!
@@ -457,7 +457,7 @@ run_npm_install() {
   fi
 }
 if [ "${AUROTRONE_NPM_TELEGRAM_INSTALL_PUBLISHED_BASELINE:-0}" = "1" ]; then
-  o_prepublish_plugin_registry_run_published run_npm_install
+  aurotrone_prepublish_plugin_registry_run_published run_npm_install
 else
   run_npm_install
 fi
@@ -488,7 +488,7 @@ run_logged_print_heartbeat "npm-telegram-live-suite" 60 docker_e2e_run_with_harn
   -v "$ROOT_DIR/.artifacts:/app/.artifacts" \
   -v "$OUTPUT_DIR_HOST:$OUTPUT_DIR_CONTAINER" \
   -v "$harness_package_json:/app/package.json:ro" \
-  -v "$harness_package_json:/app/extensions/qa-lab/node_modules/o/package.json:ro" \
+  -v "$harness_package_json:/app/extensions/qa-lab/node_modules/aurotrone/package.json:ro" \
   -v "$ROOT_DIR/dist:/app/dist:ro" \
   -v "$ROOT_DIR/node_modules:/trusted-harness/node_modules:ro" \
   -v "$ROOT_DIR/packages:/app/packages:ro" \
@@ -502,20 +502,20 @@ run_logged_print_heartbeat "npm-telegram-live-suite" 60 docker_e2e_run_with_harn
   -v "$npm_prefix_host:/npm-global" \
   -i "$IMAGE_NAME" bash -s <<'EOF'
 set -Eeuo pipefail
-source scripts/lib/o-e2e-instance.sh
+source scripts/lib/aurotrone-e2e-instance.sh
 source scripts/e2e/lib/prepublish-plugin-registry.sh
 
-runtime_home="$(mktemp -d "/tmp/o-npm-telegram-runtime.XXXXXX")"
+runtime_home="$(mktemp -d "/tmp/aurotrone-npm-telegram-runtime.XXXXXX")"
 export HOME="$runtime_home"
 export NPM_CONFIG_PREFIX="/npm-global"
 export PATH="$NPM_CONFIG_PREFIX/bin:$PATH"
 export AUROTRONE_NPM_TELEGRAM_REPO_ROOT="/app"
-export AUROTRONE_NPM_TELEGRAM_PACKAGE_VERSION="$(node -e 'const pkg = require("/npm-global/lib/node_modules/o/package.json"); process.stdout.write(pkg.version)')"
-sut_command="/npm-global/bin/o"
+export AUROTRONE_NPM_TELEGRAM_PACKAGE_VERSION="$(node -e 'const pkg = require("/npm-global/lib/node_modules/aurotrone/package.json"); process.stdout.write(pkg.version)')"
+sut_command="/npm-global/bin/aurotrone"
 plugin_registry_pid=""
 
 cleanup_recovery() {
-  o_e2e_stop_process "${plugin_registry_pid:-}"
+  aurotrone_e2e_stop_process "${plugin_registry_pid:-}"
 }
 trap cleanup_recovery EXIT
 
@@ -523,22 +523,22 @@ dump_debug_logs() {
   local status="$1"
   echo "installed-package onboarding recovery hot path failed with exit code $status" >&2
   for file in \
-    /tmp/o-npm-telegram-onboard.json \
-    /tmp/o-npm-telegram-codex-install.log \
-    /tmp/o-npm-telegram-channel-add.log \
-    /tmp/o-npm-telegram-doctor-fix.log \
-    /tmp/o-npm-telegram-doctor-check.log \
-    /tmp/o-npm-telegram-plugin-registry/server.log; do
+    /tmp/aurotrone-npm-telegram-onboard.json \
+    /tmp/aurotrone-npm-telegram-codex-install.log \
+    /tmp/aurotrone-npm-telegram-channel-add.log \
+    /tmp/aurotrone-npm-telegram-doctor-fix.log \
+    /tmp/aurotrone-npm-telegram-doctor-check.log \
+    /tmp/aurotrone-npm-telegram-plugin-registry/server.log; do
     if [ -f "$file" ]; then
       echo "--- $file ---" >&2
-      o_e2e_print_log "$file" >&2
+      aurotrone_e2e_print_log "$file" >&2
     fi
   done
 }
-o_e2e_enable_failure_diagnostics
+aurotrone_e2e_enable_failure_diagnostics
 
 test -x "$sut_command"
-o_e2e_run_command "$sut_command" --version
+aurotrone_e2e_run_command "$sut_command" --version
 mkdir -p /app/node_modules
 link_harness_dependency() {
   local source="$1"
@@ -598,20 +598,20 @@ fi
 
 if [ -n "${AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR:-}" ]; then
   AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_REQUIRED_PACKAGES_JSON='["@aurotrone/codex"]' \
-    o_prepublish_plugin_registry_start \
+    aurotrone_prepublish_plugin_registry_start \
     "$AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR" \
     "${AUROTRONE_DOCKER_E2E_SELECTED_SHA:?missing selected SHA}" \
     "${AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION:?missing candidate version}" \
     "${AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256:?missing manifest SHA-256}" \
-    /tmp/o-npm-telegram-plugin-registry \
+    /tmp/aurotrone-npm-telegram-plugin-registry \
     plugin_registry_pid
 fi
 
 if [ "${AUROTRONE_NPM_TELEGRAM_SKIP_HOTPATH:-0}" != "1" ]; then
-  hotpath_home="$(mktemp -d "/tmp/o-npm-telegram-hotpath.XXXXXX")"
+  hotpath_home="$(mktemp -d "/tmp/aurotrone-npm-telegram-hotpath.XXXXXX")"
   export HOME="$hotpath_home"
   echo "Running installed-package onboarding recovery hot path..."
-  hotpath_placeholder="o-npm-telegram-hotpath"
+  hotpath_placeholder="aurotrone-npm-telegram-hotpath"
   hotpath_model_value="$(printf '%s%s' s "k-$hotpath_placeholder")"
   if [ -n "${OPENAI_API_KEY:-}" ]; then
     hotpath_model_value="$OPENAI_API_KEY"
@@ -619,7 +619,7 @@ if [ "${AUROTRONE_NPM_TELEGRAM_SKIP_HOTPATH:-0}" != "1" ]; then
   hotpath_channel_value="$(printf '%s:%s' 123456 "$hotpath_placeholder")"
   # Older packages own their automatic setup. Successful candidate help, not a
   # version guess, establishes whether this harness must preinstall Codex.
-  plugin_install_help="$(o_e2e_run_command "$sut_command" plugins install --help)"
+  plugin_install_help="$(aurotrone_e2e_run_command "$sut_command" plugins install --help)"
   fixture_consent="$(printf '%s' "$plugin_install_help" | node scripts/e2e/lib/package-compat.mjs fixture-consent)"
   if [ -n "$fixture_consent" ]; then
     codex_install_args=("@aurotrone/codex")
@@ -627,10 +627,10 @@ if [ "${AUROTRONE_NPM_TELEGRAM_SKIP_HOTPATH:-0}" != "1" ]; then
       # A mounted candidate must use its sealed npm companion, not a published AuroHub fallback.
       codex_install_args=("npm:@aurotrone/codex@${AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION:?missing candidate version}" --pin)
     fi
-    o_e2e_fixture_plugin_command "$sut_command" -- plugins install "${codex_install_args[@]}" \
-      >/tmp/o-npm-telegram-codex-install.log 2>&1 </dev/null
+    aurotrone_e2e_fixture_plugin_command "$sut_command" -- plugins install "${codex_install_args[@]}" \
+      >/tmp/aurotrone-npm-telegram-codex-install.log 2>&1 </dev/null
   fi
-  OPENAI_API_KEY="$hotpath_model_value" o_e2e_run_command "$sut_command" onboard \
+  OPENAI_API_KEY="$hotpath_model_value" aurotrone_e2e_run_command "$sut_command" onboard \
     --non-interactive --accept-risk \
     --mode local \
     --auth-choice openai-api-key \
@@ -641,11 +641,11 @@ if [ "${AUROTRONE_NPM_TELEGRAM_SKIP_HOTPATH:-0}" != "1" ]; then
     --skip-ui \
     --skip-skills \
     --skip-health \
-    --json >/tmp/o-npm-telegram-onboard.json </dev/null
+    --json >/tmp/aurotrone-npm-telegram-onboard.json </dev/null
 
-  o_e2e_run_command "$sut_command" channels add --channel telegram --token "$hotpath_channel_value" >/tmp/o-npm-telegram-channel-add.log 2>&1 </dev/null
-  o_e2e_run_command "$sut_command" doctor --fix --non-interactive >/tmp/o-npm-telegram-doctor-fix.log 2>&1 </dev/null
-  o_e2e_run_command "$sut_command" doctor --non-interactive >/tmp/o-npm-telegram-doctor-check.log 2>&1 </dev/null
+  aurotrone_e2e_run_command "$sut_command" channels add --channel telegram --token "$hotpath_channel_value" >/tmp/aurotrone-npm-telegram-channel-add.log 2>&1 </dev/null
+  aurotrone_e2e_run_command "$sut_command" doctor --fix --non-interactive >/tmp/aurotrone-npm-telegram-doctor-fix.log 2>&1 </dev/null
+  aurotrone_e2e_run_command "$sut_command" doctor --non-interactive >/tmp/aurotrone-npm-telegram-doctor-check.log 2>&1 </dev/null
   export HOME="$runtime_home"
 fi
 

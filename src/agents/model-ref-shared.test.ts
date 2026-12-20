@@ -31,7 +31,7 @@ const normalizationRequest = {
 const normalize = () => normalizeProviderModelIdWithRuntime(normalizationRequest);
 
 it("aligns built-in Anthropic aliases with the bundled manifest", async () => {
-  const manifestUrl = new URL("../../extensions/anthropic/o.plugin.json", import.meta.url);
+  const manifestUrl = new URL("../../extensions/anthropic/aurotrone.plugin.json", import.meta.url);
   const manifest: {
     modelIdNormalization: {
       providers: { anthropic: { aliases: Record<string, string> } };
@@ -92,7 +92,7 @@ it("does not borrow an active provider on a request registry miss", () => {
 });
 
 it("invokes the retained normalizer from the packaged runtime layout", async () => {
-  await withTempDir("o-model-normalizer-", async (root) => {
+  await withTempDir("aurotrone-model-normalizer-", async (root) => {
     const dist = path.join(root, "dist");
     await fs.mkdir(dist, { recursive: true });
     await fs.writeFile(path.join(root, "package.json"), '{"type":"module"}');
@@ -128,7 +128,7 @@ it("invokes the retained normalizer from the packaged runtime layout", async () 
 });
 
 it("applies source manifest normalization once without an executable hook", async () => {
-  await withTempDir("o-model-normalizer-source-", async (root) => {
+  await withTempDir("aurotrone-model-normalizer-source-", async (root) => {
     const script = `
         const { pathToFileURL } = await import("node:url");
         const load = (file) => import(pathToFileURL(${JSON.stringify(process.cwd())} + "/" + file).href);

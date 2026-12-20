@@ -6,14 +6,14 @@ import { executeSqliteQuerySync } from "../../infra/kysely-sync.js";
 import { runSqliteReadSnapshotSync } from "../../infra/sqlite-transaction.js";
 import { parseAgentSessionKey } from "../../routing/session-key.js";
 import {
-  isOAgentDatabasePathCurrent,
-  readOAgentDatabaseIdentity,
-} from "../../state/o-agent-db-identity.js";
+  isAurotroneAgentDatabasePathCurrent,
+  readAurotroneAgentDatabaseIdentity,
+} from "../../state/aurotrone-agent-db-identity.js";
 import {
-  retainOAgentDatabaseReadOnly,
-  withOAgentDatabaseReadOnly,
-  type OAgentReadOnlyDatabase,
-} from "../../state/o-agent-db-readonly.js";
+  retainAurotroneAgentDatabaseReadOnly,
+  withAurotroneAgentDatabaseReadOnly,
+  type AurotroneAgentReadOnlyDatabase,
+} from "../../state/aurotrone-agent-db-readonly.js";
 import { resolveSessionArtifactDirectory } from "./paths.js";
 import { hashSessionArchiveBytes } from "./session-accessor.sqlite-archive-artifact.js";
 import {
@@ -56,7 +56,7 @@ import type { SessionStoreTarget } from "./targets-collision.js";
 
 type SessionStoreResetScope = SessionStoreTarget & { database?: { agentId: string; path: string } };
 
-function readResetInventory(database: OAgentReadOnlyDatabase) {
+function readResetInventory(database: AurotroneAgentReadOnlyDatabase) {
   const db = getSessionKysely(database.db);
   const cold = [];
   const retained = new Map<string, Pick<SessionColdArchive, "archive_name" | "archive_sha256">>();
@@ -191,7 +191,7 @@ export function previewSessionStoreReset(
   const resolved = captureLifecycleDatabaseScope(
     resolveSqliteReadScope(scope, undefined, scope.database),
   );
-  const opened = withOAgentDatabaseReadOnly(
+  const opened = withAurotroneAgentDatabaseReadOnly(
     (database) => runSqliteReadSnapshotSync(database.db, () => readResetInventory(database)),
     toDatabaseOptions(resolved),
   );
@@ -218,7 +218,7 @@ export async function resetSessionStore(
     resolveSqliteReadScope(scope, undefined, scope.database),
   );
   const options = toDatabaseOptions(resolved);
-  const retained = retainOAgentDatabaseReadOnly(options);
+  const retained = retainAurotroneAgentDatabaseReadOnly(options);
   if (!retained.found) {
     return;
   }
@@ -230,7 +230,7 @@ export async function resetSessionStore(
     const { artifacts, unverifiedSibling } = plan;
     const assertCurrent = () => {
       retained.claim.assertCurrent();
-      if (!isOAgentDatabasePathCurrent(retained.database)) {
+      if (!isAurotroneAgentDatabasePathCurrent(retained.database)) {
         throw new Error("Session reset database was replaced");
       }
     };
@@ -279,7 +279,7 @@ export async function resetSessionStore(
       const entry = parseSessionEntryJson(row);
       return entry ? [{ sessionKey: row.session_key, entry }] : [];
     });
-    const identity = readOAgentDatabaseIdentity(retained.database).identity;
+    const identity = readAurotroneAgentDatabaseIdentity(retained.database).identity;
     await withSqliteSessionDeletions(
       resolved,
       entries,
@@ -299,7 +299,7 @@ export async function resetSessionStore(
                 assertCurrent();
                 assertDeletionCurrent();
                 if (
-                  readOAgentDatabaseIdentity(database).identity !== identity ||
+                  readAurotroneAgentDatabaseIdentity(database).identity !== identity ||
                   !isDeepStrictEqual(readResetInventory(database), inventory)
                 ) {
                   throw new Error(

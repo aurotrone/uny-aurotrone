@@ -29,7 +29,7 @@ function expectBoundPlan(plan: LegacyStateMigrationPlan) {
 
 let fixture: ReturnType<typeof createMigrationFixture>;
 beforeEach(async () => {
-  fixture = createMigrationFixture(await tempDirs.make("o-migration-snapshot-identity-"));
+  fixture = createMigrationFixture(await tempDirs.make("aurotrone-migration-snapshot-identity-"));
 });
 
 afterEach(async () => {
@@ -118,8 +118,8 @@ describe("legacy state migration snapshot identity", () => {
   it.each([
     ["DELETE", "held.sqlite"],
     ["WAL", "held.sqlite"],
-    ["DELETE", "state/o.sqlite"],
-    ["WAL", "state/o.sqlite"],
+    ["DELETE", "state/aurotrone.sqlite"],
+    ["WAL", "state/aurotrone.sqlite"],
   ])(
     "preserves a caller-held %s read transaction on %s through the complete planner",
     async (journalMode, relativePath) => {

@@ -23,7 +23,7 @@ const bootstrap = { basePath: "", assistantName: "Aurotrone", assistantAvatar: "
 const edge = { label: "edge", color: "amber" } as const;
 function icon(href: string, type: string) {
   const link = document.head.appendChild(document.createElement("link"));
-  link.id = type === "image/svg+xml" ? "o-favicon-svg" : "o-favicon-png";
+  link.id = type === "image/svg+xml" ? "aurotrone-favicon-svg" : "aurotrone-favicon-png";
   Object.assign(link, { rel: "icon", href, type });
   return link;
 }
@@ -51,7 +51,7 @@ afterEach(() => {
   document.body.replaceChildren();
   documentHead.controlUiDocumentHead().favicons.forEach((link) => link.remove());
   documentHead.initializeControlUiDocumentHead();
-  root.removeAttribute("data-o-environment");
+  root.removeAttribute("data-aurotrone-environment");
   root.style.removeProperty("--control-ui-environment-color");
   root.style.removeProperty("--control-ui-environment-ink");
   root.style.removeProperty("--control-ui-environment-amber");
@@ -80,7 +80,7 @@ it("renders and clears environment presentation, including the sidebar badge and
       return config;
     },
   };
-  const sidebarProps = document.createElement("o-app-sidebar") as AppSidebarElement;
+  const sidebarProps = document.createElement("aurotrone-app-sidebar") as AppSidebarElement;
   sidebarProps.sidebarAgentsMode = "chip";
   const host = new AppSidebarOwner(context, sidebarProps);
   const { container: sidebar } = mountSolid(() => renderSidebarAgentCard(host));
@@ -102,7 +102,7 @@ it("renders and clears environment presentation, including the sidebar badge and
   expect(decodeURIComponent(favicon.href)).toContain("#f59e0b");
   expect(png.type).toBe("image/svg+xml");
   expect(document.title).toBe("Aurotrone Control · edge");
-  expect(root.hasAttribute("data-o-environment")).toBe(true);
+  expect(root.hasAttribute("data-aurotrone-environment")).toBe(true);
 
   await refresh(config);
   expect(config.current.environment).toBeNull();
@@ -114,7 +114,7 @@ it("renders and clears environment presentation, including the sidebar badge and
   expectStyle("--control-ui-environment-color", "");
   expectStyle("--control-ui-environment-ink", "");
   expect(document.title).toBe("Aurotrone Control");
-  expect(root.hasAttribute("data-o-environment")).toBe(false);
+  expect(root.hasAttribute("data-aurotrone-environment")).toBe(false);
 });
 
 it("clears seam-only presentation when bootstrap becomes unset", async () => {
@@ -128,7 +128,7 @@ it("clears seam-only presentation when bootstrap becomes unset", async () => {
 });
 
 it("applies public document environment metadata before authenticated bootstrap", async () => {
-  root.setAttribute("data-o-environment", JSON.stringify({ label: "team", color: "amber" }));
+  root.setAttribute("data-aurotrone-environment", JSON.stringify({ label: "team", color: "amber" }));
   document.title = "Aurotrone Control";
 
   const config = createApplicationConfigCapability({ resourceBasePath: "" });

@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import { isRecord } from "../utils.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 
 const SKILL_WORKSHOP_PLUGIN_ID = "skill-workshop";
 
@@ -21,9 +21,9 @@ function allowlistOmitsWorkshop(allow: unknown): allow is unknown[] {
 }
 
 export function materializeSkillWorkshopPlugin(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   previousConfig: unknown = cfg,
-): { config: OConfig; changes: string[] } {
+): { config: AurotroneConfig; changes: string[] } {
   if (hasSkillWorkshopPluginMigrationMarker(previousConfig)) {
     return { config: cfg, changes: [] };
   }
@@ -74,7 +74,7 @@ export function materializeSkillWorkshopPlugin(
   };
 }
 
-export function projectSkillWorkshopPluginPolicy<T extends OConfig>(
+export function projectSkillWorkshopPluginPolicy<T extends AurotroneConfig>(
   cfg: T,
 ): { config: T; ignored: boolean } {
   const plugins = cfg.plugins;
@@ -107,15 +107,15 @@ export function projectSkillWorkshopPluginPolicy<T extends OConfig>(
 }
 
 export function stampSkillWorkshopPluginMigration(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   previousConfig: unknown,
-): OConfig {
+): AurotroneConfig {
   const migrated = materializeSkillWorkshopPlugin(cfg, previousConfig);
   return migrated.changes.length === 0 ? migrated.config : cfg;
 }
 
 export function findSkillWorkshopPolicyWriteRefusal(params: {
-  previousConfig: OConfig;
+  previousConfig: AurotroneConfig;
   nextConfig: unknown;
   writesPlugins: boolean;
 }): string | undefined {

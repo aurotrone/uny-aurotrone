@@ -5,7 +5,7 @@ import {
   iterateSqliteQuerySync,
 } from "../../infra/kysely-sync.js";
 import type { EngineConnection } from "../../infra/sql-connection.js";
-import type { DB as OAgentKyselyDatabase } from "../../state/o-agent-db.generated.js";
+import type { DB as AurotroneAgentKyselyDatabase } from "../../state/aurotrone-agent-db.generated.js";
 import {
   replaceSessionTranscriptIndexSuffixInTransaction,
   selectSessionTranscriptProjectionState,
@@ -26,7 +26,7 @@ import { transcriptEventReadBytesSql } from "./session-transcript-read-bytes.js"
 import { transcriptEventJsonSql } from "./transcript-payload.js";
 
 type RepointDatabase = Pick<
-  OAgentKyselyDatabase,
+  AurotroneAgentKyselyDatabase,
   | "session_transcript_active_events"
   | "session_transcript_index_state"
   | "transcript_event_identities"

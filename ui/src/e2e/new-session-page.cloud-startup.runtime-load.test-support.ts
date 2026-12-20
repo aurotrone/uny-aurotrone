@@ -99,7 +99,7 @@ async function recoverStartup(
   let documentProbes = 0;
   let documentReachable = false;
   await page.route("**/*", async (route) => {
-    if (route.request().headers()["x-o-reachability-probe"] === "1") {
+    if (route.request().headers()["x-aurotrone-reachability-probe"] === "1") {
       documentProbes += 1;
       if (!documentReachable) {
         await route.fulfill({ status: 503 });
@@ -229,7 +229,7 @@ async function recoverStartup(
     await page.unroute(configRuntime);
     if (escape === "toast") {
       const automaticReload = page.waitForEvent("domcontentloaded");
-      await button(page.locator("o-toast-host"), discardStarts).click();
+      await button(page.locator("aurotrone-toast-host"), discardStarts).click();
       const review = button(page, "Review private draft");
       const outcome = await Promise.race([
         automaticReload.then(() => "reloaded" as const),
@@ -240,7 +240,7 @@ async function recoverStartup(
       );
       expect(await page.evaluate(() => performance.timeOrigin)).toBe(timeOrigin);
       await review.click();
-      const dialog = page.locator('o-modal-dialog[label="Unsent Incognito draft"]');
+      const dialog = page.locator('aurotrone-modal-dialog[label="Unsent Incognito draft"]');
       expect(
         await dialog.getByRole("textbox", { name: "Draft text", exact: true }).inputValue(),
       ).toBe(separateDraft);

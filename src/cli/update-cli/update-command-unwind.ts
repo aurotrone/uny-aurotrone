@@ -6,7 +6,7 @@ import { UpdateRecoveryRequiredError } from "../../infra/update-run-recovery.js"
 import { hasCommandProcessCleanupError } from "../../process/exec-result.js";
 import { withCommandProcessScope } from "../../process/exec-spawn.js";
 import { ExitError } from "../../runtime.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import type { UpdateCommandOptions } from "./shared.js";
 import { UpdateActivationTimeoutError } from "./update-command-activation.js";
 import { runMutableUpdateRecovery } from "./update-command-mutable-signals.js";
@@ -149,7 +149,7 @@ export async function withUpdateCommandRecoveryUnwind(
     const admitRecovery = async () => {
       const paths = new Set<string>();
       for (const env of [run.env, recoveryState.triageTarget.env]) {
-        const file = resolveOStateSqlitePath(env);
+        const file = resolveAurotroneStateSqlitePath(env);
         if (paths.has(file)) {
           continue;
         }

@@ -316,6 +316,6 @@ export function createCaptureRuntime(): CaptureRuntime {
 
 export function agentHandoffReturnHint(surface?: "cli" | "gateway"): string {
   return surface === "gateway"
-    ? "You can return through Settings → Ask O."
-    : "Use /o to come back.";
+    ? "You can return through Settings → Ask Aurotrone."
+    : "Use /aurotrone to come back.";
 }

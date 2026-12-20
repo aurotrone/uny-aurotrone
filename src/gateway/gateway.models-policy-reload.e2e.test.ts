@@ -5,7 +5,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { TEST_TLS_CERT_PEM, TEST_TLS_KEY_PEM } from "../../test/helpers/tls-fixture.js";
 import { getRuntimeConfig } from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { buildCatalogModel } from "../plugin-sdk/provider-catalog.test-support.js";
 import * as policy from "../plugins/provider-policy-surface.js";
 import * as artifacts from "../plugins/public-surface-loader.js";
@@ -17,7 +17,7 @@ import { disconnectGatewayClient, startGatewayWithClient } from "./test-helpers.
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 it("reuses provider policy artifacts after a model config hot reload", async () => {
-  const home = tempDirs.make("o-models-policy-reload-");
+  const home = tempDirs.make("aurotrone-models-policy-reload-");
   const workspace = path.join(home, "workspace");
   await fs.mkdir(workspace);
   const certPath = path.join(home, "cert.pem");
@@ -40,7 +40,7 @@ it("reuses provider policy artifacts after a model config hot reload", async () 
     vi.stubEnv(`AUROTRONE_SKIP_${name}`, "1");
   }
   const modelIds = Array.from({ length: 100 }, (_, index) => `model-${index}`);
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: {
       ownership: "explicit",
       defaults: {

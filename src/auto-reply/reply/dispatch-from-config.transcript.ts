@@ -1,9 +1,9 @@
-import { resolveSendableOutboundReplyParts } from "o/plugin-sdk/reply-payload";
+import { resolveSendableOutboundReplyParts } from "aurotrone/plugin-sdk/reply-payload";
 import { runAgentHarnessBeforeMessageWriteHook } from "../../agents/harness/hook-helpers.js";
 import { recordDeliveredCommandExchange } from "../../config/sessions/command-transcript.js";
 import type { SessionTranscriptDeliveryMirror } from "../../config/sessions/transcript-mirror.js";
 import { appendAssistantMessageToSessionTranscript } from "../../config/sessions/transcript.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { logVerbose } from "../../globals.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { registerReplyDispatcherSettledTask } from "../dispatch-dispatcher.js";
@@ -42,7 +42,7 @@ function transcriptMirrorExpectations(mirror: TranscriptMirror) {
 
 export async function mirrorDeliveredReplyToTranscript(params: {
   metadata?: TranscriptMirror;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 }): Promise<void> {
   const mirror = params.metadata;
   if (!mirror || mirror.transcriptOwner) {
@@ -156,7 +156,7 @@ function captureDeliveredTranscriptMirror(params: {
 
 export function sendReplyWithTranscriptMirror(params: {
   dispatcher: ReplyDispatcher;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   metadata?: TranscriptMirror;
   payload: ReplyPayload;
   kind?: "block" | "final";

@@ -4,13 +4,13 @@ import type {
   RealtimeVoiceBargeInOptions,
   RealtimeVoicePlaybackItem,
   RealtimeVoiceToolResultOptions,
-} from "o/plugin-sdk/realtime-voice";
+} from "aurotrone/plugin-sdk/realtime-voice";
 import {
   REALTIME_VOICE_AUDIO_FORMAT_G711_ULAW_8KHZ,
   realtimeVoiceAudioDurationMs,
   toOpenAICompatibleRealtimeAudioFormat,
-} from "o/plugin-sdk/realtime-voice-provider";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/realtime-voice-provider";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { XAI_REALTIME_CONVERSATION_DEFAULTS } from "./model-profiles/realtime-conversation.generated.js";
 import {
   XAI_REALTIME_MAX_PENDING_PLAYBACK_MARKS,

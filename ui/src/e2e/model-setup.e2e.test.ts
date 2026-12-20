@@ -406,7 +406,7 @@ suite.define(() => {
         expect(await body.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
       }
       await close.click();
-      await expectCount(page.locator("o-modal-dialog"), 0);
+      await expectCount(page.locator("aurotrone-modal-dialog"), 0);
     });
   });
 });

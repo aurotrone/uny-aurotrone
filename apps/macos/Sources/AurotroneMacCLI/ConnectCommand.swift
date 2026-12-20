@@ -1,8 +1,8 @@
 import CryptoKit
 import Foundation
-import ODiscovery
-import OKit
-import OProtocol
+import AurotroneDiscovery
+import AurotroneKit
+import AurotroneProtocol
 
 struct ConnectOptions {
     var url: String?
@@ -12,7 +12,7 @@ struct ConnectOptions {
     var timeoutMs: Int = 15000
     var json: Bool = false
     var probe: Bool = false
-    var clientId: String = "o-macos"
+    var clientId: String = "aurotrone-macos"
     var clientMode: String = "ui"
     var displayName: String?
     var role: String = "operator"
@@ -102,10 +102,10 @@ func runConnect(_ args: [String], configURL: URL) async {
     let opts = ConnectOptions.parse(args)
     if opts.help {
         print("""
-        o-mac connect
+        aurotrone-mac connect
 
         Usage:
-          o-mac connect [--url <ws://host:port>] [--token <token>] [--password <password>]
+          aurotrone-mac connect [--url <ws://host:port>] [--token <token>] [--password <password>]
                                [--mode <local|remote>] [--timeout <ms>] [--probe] [--json]
                                [--client-id <id>] [--client-mode <mode>] [--display-name <name>]
                                [--role <role>] [--scopes <a,b,c>]
@@ -119,7 +119,7 @@ func runConnect(_ args: [String], configURL: URL) async {
           --timeout <ms>     Request timeout (default: 15000)
           --probe            Force a fresh health probe
           --json             Emit JSON
-          --client-id <id>   Override client id (default: o-macos)
+          --client-id <id>   Override client id (default: aurotrone-macos)
           --client-mode <m>  Override client mode (default: ui)
           --display-name <n> Override display name
           --role <role>      Override role (default: operator)
@@ -300,7 +300,7 @@ func gatewayURLDeviceAuthOwner(_ url: URL, mode: String) -> String {
     let route = "\(mode.trimmingCharacters(in: .whitespacesAndNewlines).lowercased())|\(endpoint)"
     let digest = SHA256.hash(data: Data(route.utf8))
     let fingerprint = digest.map { String(format: "%02x", $0) }.joined()
-    return "o-mac-cli:route:\(fingerprint)"
+    return "aurotrone-mac-cli:route:\(fingerprint)"
 }
 
 private func resolveLocalHost(bind: String?) -> String {

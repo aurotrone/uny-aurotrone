@@ -74,7 +74,7 @@ suite.define(() => {
         const assistantMessage = (id: string, text: string, seq: number, phase?: string) => ({
           role: "assistant",
           timestamp: seq,
-          __o: { id: `dashboard-${id}`, runId, seq },
+          __aurotrone: { id: `dashboard-${id}`, runId, seq },
           ...(phase
             ? { phase, content: [{ text, type: "text", cache_control: { type: "ephemeral" } }] }
             : { content: textContent(text), stopReason: "stop" }),
@@ -84,7 +84,7 @@ suite.define(() => {
             role: "user",
             content: textContent(prompt),
             timestamp: 1,
-            __o: { id: "dashboard-prompt", idempotencyKey: `${runId}:user`, seq: 1 },
+            __aurotrone: { id: "dashboard-prompt", idempotencyKey: `${runId}:user`, seq: 1 },
           },
           assistantMessage("interim", updatedInterimText, 2, "commentary"),
           assistantMessage("partial-final", stalePartialFinalText, 3, "final_answer"),

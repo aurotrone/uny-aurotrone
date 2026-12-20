@@ -6,7 +6,7 @@ import { upsertSessionEntryCore } from "../../../config/sessions/session-accesso
 import { replaceSessionEntrySync } from "../../../config/sessions/session-accessor.sqlite-entry.js";
 import { resolveSessionStorePathForScope } from "../../../config/sessions/session-store-path.js";
 import { getAgentEventLifecycleGeneration } from "../../../infra/agent-events.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { SessionManager } from "../../sessions/session-manager.js";
 import { createSubagentRunRecord } from "../../subagent-test-fixtures.test-helpers.js";
 import { makeAgentAssistantMessage } from "../../test-helpers/agent-message-fixtures.js";
@@ -68,7 +68,7 @@ afterEach(async () => {
 });
 
 it("wakes the requester with an interruption when the child has no saved final answer", () =>
-  withOTestState({ label: "child-restart-no-final" }, async () => {
+  withAurotroneTestState({ label: "child-restart-no-final" }, async () => {
     setRuntimeConfigSnapshot({});
     using warning = vi.spyOn(subagentRegistryLog, "warn").mockImplementation(() => {});
     const entry = restoredRunningRow();
@@ -100,7 +100,7 @@ it("wakes the requester with an interruption when the child has no saved final a
   }));
 
 it("settles with one interruption after a second unreadable transcript read", () =>
-  withOTestState({ label: "child-restart-unreadable" }, async (state) => {
+  withAurotroneTestState({ label: "child-restart-unreadable" }, async (state) => {
     const storePath = state.statePath("broken-child.sqlite");
     await writeFile(storePath, "not a SQLite database");
     const entry = restoredRunningRow({
@@ -125,7 +125,7 @@ it("settles with one interruption after a second unreadable transcript read", ()
   }));
 
 it("leaves the child owed while its accepted restart turn takes over", () =>
-  withOTestState({ label: "child-restart-accepted" }, async () => {
+  withAurotroneTestState({ label: "child-restart-accepted" }, async () => {
     setRuntimeConfigSnapshot({ agents: { entries: { main: {} } } });
     const scope = {
       agentId: "main",
@@ -177,7 +177,7 @@ it("leaves the saved answer owed when the read admission closes", async () => {
 });
 
 it("recovers only the stopped run's saved answer, even after a later turn", () =>
-  withOTestState({ label: "child-restart-saved-final" }, async (state) => {
+  withAurotroneTestState({ label: "child-restart-saved-final" }, async (state) => {
     const scope = {
       agentId: "main",
       sessionId: "reused-child",
@@ -199,7 +199,7 @@ it("recovers only the stopped run's saved answer, even after a later turn", () =
           stopReason,
           timestamp: finalAt,
         }),
-        __o: { runId, runTerminal },
+        __aurotrone: { runId, runTerminal },
       };
       await manager.appendMessageAsync(message);
     }
@@ -282,7 +282,7 @@ it.each([
 });
 
 it("waits for fresh requester custody and restart-resume markers before settling a restored yielded child", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({ agents: { entries: { main: {} } } });
     using warning = vi.spyOn(subagentRegistryLog, "warn").mockImplementation(() => {});
     const entry = restoredRunningRow({

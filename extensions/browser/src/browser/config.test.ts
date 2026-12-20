@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import type { BrowserConfig, BrowserProfileConfig } from "o/plugin-sdk/config-contracts";
-import { withEnv, withTempDir } from "o/plugin-sdk/test-env";
-import { resolveUserPath } from "o/plugin-sdk/text-utility-runtime";
+import type { BrowserConfig, BrowserProfileConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { withEnv, withTempDir } from "aurotrone/plugin-sdk/test-env";
+import { resolveUserPath } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { describe, expect, it, vi } from "vitest";
 import {
   getManagedBrowserMissingDisplayError,
@@ -273,7 +273,7 @@ describe("browser config", () => {
 
   it("normalizes config without reading or rewriting the relay secret", async () => {
     const content = `${"a1".repeat(32)}\n`;
-    await withTempDir("o-config-relay-", async (dir) => {
+    await withTempDir("aurotrone-config-relay-", async (dir) => {
       const stateDir = fs.realpathSync(dir);
       const credentials = path.join(stateDir, "credentials");
       fs.mkdirSync(credentials, { mode: 0o700 });
@@ -295,7 +295,7 @@ describe("browser config", () => {
 
     resolved.extensionRelayInternalTokens.chrome = "process-only-token";
     expect(resolveProfile(resolved, "chrome")?.cdpUrl).toBe(
-      `http://o-internal:process-only-token@127.0.0.1:${resolved.extensionRelayDefaultPort}`,
+      `http://aurotrone-internal:process-only-token@127.0.0.1:${resolved.extensionRelayDefaultPort}`,
     );
   });
 
@@ -455,7 +455,7 @@ describe("browser config", () => {
           env: noDisplayEnv,
         }),
       ).toMatchObject({
-        message: expect.stringContaining("browser.profiles.o.headless=false"),
+        message: expect.stringContaining("browser.profiles.aurotrone.headless=false"),
         headlessSource: "profile",
       });
 

@@ -3,7 +3,7 @@ import {
   deferSqliteWorkerCommitReceipt,
   requestSqliteWorkerOperationAdmission,
 } from "../infra/sqlite-worker-operation-admission.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
 import type { WorkerOperationHandlers } from "../state/worker-operation-registry.js";
 import {
   readMentionStoreHead,
@@ -21,7 +21,7 @@ export const mentionReadOperations = {
 
 export const mentionWorkerOperations = {
   "mentions.mutate": (input: MentionMutation, { open, stateOptions }): MentionMutationResult =>
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       ({ db }) => {
         requestSqliteWorkerOperationAdmission({ stage: "transaction", facts: undefined });
         const head = readMentionStoreHead(db);

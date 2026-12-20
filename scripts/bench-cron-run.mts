@@ -16,7 +16,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { buildDeviceAuthPayloadV3 } from "../packages/gateway-client/src/device-auth.ts";
 import { PROTOCOL_VERSION } from "../packages/gateway-protocol/src/version.ts";
-import type { OConfig } from "../src/config/types.o.js";
+import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
 import type { CronEvent } from "../src/cron/types.js";
 import { applyMockOpenAiModelConfig } from "./e2e/lib/fixtures/mock-openai-config.mjs";
 import { stopChild } from "./lib/gateway-bench-child.ts";
@@ -54,7 +54,7 @@ const samples = Number(values.samples);
 assert(Number.isSafeInteger(samples) && samples >= 1 && samples <= 100, "--samples must be 1..100");
 const output = path.resolve(values.out);
 mkdirSync(output, { mode: 0o700 });
-const fixture = mkdtempSync(path.join(tmpdir(), "o-cron-run-"));
+const fixture = mkdtempSync(path.join(tmpdir(), "aurotrone-cron-run-"));
 const children: Array<{ name: string; child: ChildProcess }> = [];
 type ProviderRequestCounts = {
   responses: number;
@@ -193,7 +193,7 @@ try {
   const token = randomUUID();
   const workspace = path.join(fixture, "workspace");
   mkdirSync(workspace);
-  const cfg: OConfig = structuredClone(BASE_GATEWAY_BENCH_CONFIG);
+  const cfg: AurotroneConfig = structuredClone(BASE_GATEWAY_BENCH_CONFIG);
   cfg.gateway = { ...cfg.gateway, port, auth: { mode: "token", token } };
   cfg.tools = { codeMode: false };
   applyMockOpenAiModelConfig(cfg, { mockPort, modelRef: "openai/gpt-4.1" });

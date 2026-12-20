@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export type CrabboxRuntimeInstallationIdentity = {
   nodeBootstrap: {
@@ -7,14 +7,14 @@ export type CrabboxRuntimeInstallationIdentity = {
     bytes: number;
     manifestSha256: string;
     buildId: string;
-    oVersion: string;
+    aurotroneVersion: string;
     enabledPluginIds: readonly string[];
   };
   workerBundle: { sha256: string; bytes: number; packageRelativePath: string };
 };
 
 export type CrabboxRuntimeInstallation = CrabboxRuntimeInstallationIdentity & {
-  schema: "o.runtime-installation.v1";
+  schema: "aurotrone.runtime-installation.v1";
   disposition: "installed" | "existing-verified";
   installationVerified: true;
 };
@@ -25,7 +25,7 @@ export function parseCrabboxRuntimeInstallation(
 ): CrabboxRuntimeInstallation {
   if (
     !isRecord(value) ||
-    value.schema !== "o.runtime-installation.v1" ||
+    value.schema !== "aurotrone.runtime-installation.v1" ||
     value.installationVerified !== true ||
     (value.disposition !== "installed" && value.disposition !== "existing-verified") ||
     !isDeepStrictEqual(value.nodeBootstrap, expected.nodeBootstrap) ||
@@ -34,7 +34,7 @@ export function parseCrabboxRuntimeInstallation(
     throw new Error("Runtime installation result differs from the admitted artifacts");
   }
   return {
-    schema: "o.runtime-installation.v1",
+    schema: "aurotrone.runtime-installation.v1",
     disposition: value.disposition === "installed" ? "installed" : "existing-verified",
     installationVerified: true,
     nodeBootstrap: expected.nodeBootstrap,
@@ -46,12 +46,12 @@ export function readCrabboxRuntimeInstallation(
   output: string,
   expected: CrabboxRuntimeInstallationIdentity,
 ): CrabboxRuntimeInstallation {
-  const lines = output.split("\n").filter((line) => line.startsWith("o.runtime-installed:"));
+  const lines = output.split("\n").filter((line) => line.startsWith("aurotrone.runtime-installed:"));
   if (lines.length !== 1 || Buffer.byteLength(lines[0]!, "utf8") > 16384) {
     throw new Error("Native installer must return one bounded runtime installation result");
   }
   return parseCrabboxRuntimeInstallation(
-    JSON.parse(lines[0]!.slice("o.runtime-installed:".length)),
+    JSON.parse(lines[0]!.slice("aurotrone.runtime-installed:".length)),
     expected,
   );
 }
@@ -62,13 +62,13 @@ export const CRABBOX_RUNTIME_VERIFICATION_SOURCE = `
     if (!fs.lstatSync(root).isDirectory() || fs.realpathSync(root) !== root) throw new Error("Cloud worker bootstrap runtime path is unsafe");
     const packageRoot = path.join(root, "node_modules", "aurotrone");
     const manifest = JSON.parse(fs.readFileSync(path.join(packageRoot, "package.json"), "utf8"));
-    if (manifest.name !== "aurotrone" || manifest.version !== bootstrap.oVersion) throw new Error("Cloud worker bootstrap package identity does not match the Gateway");
+    if (manifest.name !== "aurotrone" || manifest.version !== bootstrap.aurotroneVersion) throw new Error("Cloud worker bootstrap package identity does not match the Gateway");
     if (bootstrap.install !== "npm") {
     const inventoryBytes = fs.readFileSync(path.join(packageRoot, "node-runtime.manifest.json"));
     if (!bootstrap.manifestSha256 || crypto.createHash("sha256").update(inventoryBytes).digest("hex") !== bootstrap.manifestSha256) throw new Error("Cloud worker runtime inventory does not match the Gateway");
     const metadataBytes = fs.readFileSync(path.join(packageRoot, "node-runtime.json"));
     const metadata = JSON.parse(metadataBytes);
-    if (!bootstrap.buildId || metadata.buildId !== bootstrap.buildId || metadata.oVersion !== bootstrap.oVersion) throw new Error("Cloud worker runtime build identity does not match the Gateway");
+    if (!bootstrap.buildId || metadata.buildId !== bootstrap.buildId || metadata.aurotroneVersion !== bootstrap.aurotroneVersion) throw new Error("Cloud worker runtime build identity does not match the Gateway");
     if ((metadata.install ?? "bundle") !== (bootstrap.install ?? "bundle")) throw new Error("Cloud worker runtime installation mode does not match the Gateway");
     const target = metadata.platforms.find((item) => item.platform === process.platform && item.arch === process.arch);
     if (!target) throw new Error("Cloud worker runtime has no prepared dependencies for " + process.platform + "/" + process.arch + "; prepare the matching runtime on the Gateway before provisioning");
@@ -77,9 +77,9 @@ export const CRABBOX_RUNTIME_VERIFICATION_SOURCE = `
       fs.renameSync(path.join(packageRoot, target.prefix, "node_modules"), path.join(packageRoot, "node_modules"));
     }
     }
-    const probe = spawnSync(process.execPath, [path.join(packageRoot, "o.mjs"), "--version"], { env: nodeEnv, encoding: "utf8", timeout: 60000 });
+    const probe = spawnSync(process.execPath, [path.join(packageRoot, "aurotrone.mjs"), "--version"], { env: nodeEnv, encoding: "utf8", timeout: 60000 });
     const version = probe.stdout?.trim();
-    const expected = "Aurotrone " + bootstrap.oVersion;
+    const expected = "Aurotrone " + bootstrap.aurotroneVersion;
     if (probe.status !== 0 || (version !== expected && !version?.startsWith(expected + " "))) throw subprocessError("Cloud worker bootstrap CLI could not verify its Gateway version", probe);
   };
 
@@ -119,12 +119,12 @@ export const CRABBOX_RUNTIME_VERIFICATION_SOURCE = `
 
   // Project only verification/publication already completed by the installer.
   const reportRuntimeInstallation = (disposition) => {
-    const line = "o.runtime-installed:" + JSON.stringify({
-    schema: "o.runtime-installation.v1", installationVerified: true, disposition,
+    const line = "aurotrone.runtime-installed:" + JSON.stringify({
+    schema: "aurotrone.runtime-installation.v1", installationVerified: true, disposition,
     nodeBootstrap: {
       sha256: bootstrap.sha256, bytes: bootstrap.bytes,
       manifestSha256: bootstrap.manifestSha256, buildId: bootstrap.buildId,
-      oVersion: bootstrap.oVersion, enabledPluginIds: bootstrap.enabledPluginIds,
+      aurotroneVersion: bootstrap.aurotroneVersion, enabledPluginIds: bootstrap.enabledPluginIds,
     },
     workerBundle: { sha256: workerBundle.sha256, bytes: workerBundle.bytes,
       packageRelativePath: workerBundle.packageRelativePath },

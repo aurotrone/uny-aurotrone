@@ -14,13 +14,13 @@ import {
   appendTranscriptMessages,
   createSessionEntryWithTranscript,
 } from "../../../src/config/sessions/session-accessor.js";
-import type { OConfig } from "../../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../../src/config/types.aurotrone.js";
 import { ensureGatewayOwnerProfile } from "../../../src/state/user-profiles.js";
 import { captureEnv, setTestEnvValue } from "../../../src/test-utils/env.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../../test/helpers/o-test-instance.ts";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../../test/helpers/aurotrone-test-instance.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { createRequireRecord } from "../../../test/helpers/record.js";
 import type { SessionsListResult } from "../api/types.ts";
@@ -54,7 +54,7 @@ const scope = {
   excludeDock: true,
 };
 const captureEnabled = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
-let instance: OTestInstance | undefined;
+let instance: AurotroneTestInstance | undefined;
 let client: Awaited<ReturnType<typeof connectChatGateway>>;
 
 type RpcObservation = {
@@ -75,7 +75,7 @@ type RpcObservation = {
   archivedTranscriptsExcluded?: number;
 };
 
-async function seedSessions(owner: OTestInstance, config: OConfig) {
+async function seedSessions(owner: AurotroneTestInstance, config: AurotroneConfig) {
   const profile = ensureGatewayOwnerProfile("Synthetic Search Viewer", { env: owner.env });
   const now = Date.now();
   const recent = Array.from({ length: recentSessionCount }, (_, index) => ({
@@ -177,7 +177,7 @@ const suite = createControlUiE2eSuite({
     },
   },
   async startServer() {
-    const owner = await createOTestInstance({
+    const owner = await createAurotroneTestInstance({
       name: "command-palette-search",
       env: { AUROTRONE_TEST_MINIMAL_GATEWAY: undefined, VITEST: undefined },
     });
@@ -197,7 +197,7 @@ const suite = createControlUiE2eSuite({
     }
     try {
       await mkdir(owner.state.workspaceDir, { recursive: true });
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         gateway: {
           port: owner.port,
           auth: { mode: "token", token: owner.gatewayToken },
@@ -564,9 +564,16 @@ suite.define(() => {
               revision,
               keys: metadataKeys,
             });
-            expect(notices).toEqual(
-              noMatches ? [expect.stringContaining("No results match your search.")] : [],
-            );
+            expect(notices).toEqual([
+              ...(response.truncated
+                ? [
+                    expectedHits > 0
+                      ? "More matches may exist. Refine your search."
+                      : "No matching messages in recent history. Add a distinctive word to search older messages.",
+                  ]
+                : []),
+              ...(noMatches ? [expect.stringContaining("No results match your search.")] : []),
+            ]);
             expect(
               await palette
                 .getByText(/Search notices|incomplete|unavailable|indexing older/i)
@@ -606,7 +613,7 @@ suite.define(() => {
           await results.getByRole("option").filter({ hasText: targetLabel }).click();
           await input.waitFor({ state: "hidden" });
           const activePane = () =>
-            page.locator("o-chat-pane.chat-pane-cache__pane--active:not([inert])");
+            page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active:not([inert])");
           await expect
             .poll(() =>
               activePane().evaluate(
@@ -650,7 +657,7 @@ suite.define(() => {
           await results.getByRole("option").filter({ hasText: targetLabel }).click();
           await input.waitFor({ state: "hidden" });
           const pane = page.locator(
-            "o-chat-pane.chat-pane-cache__pane--active:not([inert])",
+            "aurotrone-chat-pane.chat-pane-cache__pane--active:not([inert])",
           );
           await expect
             .poll(() =>

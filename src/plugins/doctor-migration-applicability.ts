@@ -1,10 +1,10 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { selectDatabaseEngine } from "../infra/database-engine/registry.js";
 import type { PluginDoctorStateMigration } from "./doctor-contract-module.js";
 
 export function sqliteOnlyMigrationNotice(
   migration: PluginDoctorStateMigration,
-  config: OConfig,
+  config: AurotroneConfig,
 ): string | undefined {
   const declaration = migration.sqliteOnly;
   if (

@@ -1,7 +1,7 @@
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 struct ChatWorkChunksTests {
     private struct Fixture: Decodable {
@@ -20,14 +20,14 @@ struct ChatWorkChunksTests {
             forResource: "chat-work-chunks", withExtension: "json", subdirectory: "Fixtures"))
         let fixture = try JSONDecoder().decode(Fixture.self, from: Data(contentsOf: url))
         for item in fixture.markdownEnvelopes {
-            let work = OChatMessageContent(type: "thinking", thinking: "Recorded work")
-            var content: [OChatMessageContent] = []
+            let work = AurotroneChatMessageContent(type: "thinking", thinking: "Recorded work")
+            var content: [AurotroneChatMessageContent] = []
             for (index, text) in item.text.enumerated() {
                 if item.workBetweenText, index == 1 { content.append(work) }
                 content.append(.init(type: item.textType ?? "text", text: text))
             }
             if !item.workBetweenText { content.append(work) }
-            let source = OChatMessage(role: "assistant", content: content, timestamp: nil)
+            let source = AurotroneChatMessage(role: "assistant", content: content, timestamp: nil)
             let parts = source.workPresentationParts
             #expect(parts.count == item.expectedParts, "\(item.name)")
             let textCounts = parts.map { part in
@@ -39,7 +39,7 @@ struct ChatWorkChunksTests {
     }
 
     @Test func `paragraph separator stays in its text envelope`() {
-        let source = OChatMessage(role: "assistant", content: [
+        let source = AurotroneChatMessage(role: "assistant", content: [
             .init(type: "text", text: "First paragraph"),
             .init(type: "text", text: "\n"),
             .init(type: "text", text: "Second paragraph"),
@@ -54,12 +54,12 @@ struct ChatWorkChunksTests {
 
     @Test(arguments: [false, true])
     func `fenced code keeps one renderer context`(workBetweenText: Bool) {
-        let work = OChatMessageContent(type: "thinking", thinking: "Recorded work")
-        var content: [OChatMessageContent] = [.init(type: "text", text: "```js\nconst a = 1;")]
+        let work = AurotroneChatMessageContent(type: "thinking", thinking: "Recorded work")
+        var content: [AurotroneChatMessageContent] = [.init(type: "text", text: "```js\nconst a = 1;")]
         if workBetweenText { content.append(work) }
         content.append(.init(type: "text", text: "const b = 2;\n```"))
         if !workBetweenText { content.append(work) }
-        let source = OChatMessage(role: "assistant", content: content, timestamp: nil)
+        let source = AurotroneChatMessage(role: "assistant", content: content, timestamp: nil)
         let blocks = source.workPresentationParts.flatMap { part in
             ChatMarkdownBlockSegmenter.segments(
                 markdown: part.content.filter { $0.type == "text" }.compactMap(\.text).joined(separator: "\n"),
@@ -75,7 +75,7 @@ struct ChatWorkChunksTests {
     }
 
     @Test func `mixed envelope keeps text and source identity`() throws {
-        let source = try JSONDecoder().decode(OChatMessage.self, from: Data(#"""
+        let source = try JSONDecoder().decode(AurotroneChatMessage.self, from: Data(#"""
         {"role":"assistant","phase":"final_answer","usage":{"input":10,"output":5},"content":[
           {"type":"thinking","thinking":"Private reasoning"},
           {"type":"text","text":"First finding."},
@@ -88,7 +88,7 @@ struct ChatWorkChunksTests {
         ]}
         """#.utf8))
         let rows = ChatTranscriptRow.collapseCompletedWork([.message(source)].answeredByOpenAI(), runWorking: false)
-        let visible = rows.compactMap { row -> OChatMessage? in
+        let visible = rows.compactMap { row -> AurotroneChatMessage? in
             if case let .message(message) = row { return message }
             return nil
         }
@@ -123,13 +123,13 @@ struct ChatWorkChunksTests {
     @Test(arguments: [false, true], [false, true])
     func `split text keeps envelope reasoning private`(workBetweenText: Bool, leadingProse: Bool) throws {
         let opening = (leadingProse ? "Before" : "") + "<think>hidden start"
-        let work = OChatMessageContent(type: "thinking", thinking: "Typed work")
-        var content: [OChatMessageContent] = [.init(type: "text", text: opening)]
+        let work = AurotroneChatMessageContent(type: "thinking", thinking: "Typed work")
+        var content: [AurotroneChatMessageContent] = [.init(type: "text", text: opening)]
         if workBetweenText { content.append(work) }
         let visibleIndex = content.count
         content.append(.init(type: "text", text: "SECRET</think>Visible"))
         content.append(work)
-        let source = OChatMessage(role: "assistant", content: content, timestamp: nil)
+        let source = AurotroneChatMessage(role: "assistant", content: content, timestamp: nil)
         #expect(ChatMessageVisibleText.visibleText(in: source) == (leadingProse ? "Before\n\nVisible" : "Visible"))
 
         let parts = source.workPresentationParts
@@ -150,7 +150,7 @@ struct ChatWorkChunksTests {
     }
 
     @Test func `empty text does not split work and projection does not serialize`() throws {
-        let source = OChatMessage(role: "assistant", content: [
+        let source = AurotroneChatMessage(role: "assistant", content: [
             .init(type: "text", text: "Narrative"),
             .init(type: "toolCall", id: "call", name: "read"),
             .init(type: "text", text: "   "),
@@ -159,14 +159,14 @@ struct ChatWorkChunksTests {
         let parts = source.workPresentationParts
         #expect(parts.count == 2)
         #expect(parts[1].content.map(\.type) == ["toolCall", "tool_result"])
-        let roundTrip = try JSONDecoder().decode(OChatMessage.self, from: JSONEncoder().encode(parts[0]))
+        let roundTrip = try JSONDecoder().decode(AurotroneChatMessage.self, from: JSONEncoder().encode(parts[0]))
         #expect(roundTrip.presentationBlockIndex == nil)
         #expect(roundTrip.presentationOwnsFooter)
     }
 
     @Test(arguments: [false, true])
     func `separated recorded result keeps call outcome without duplicating result`(failed: Bool) {
-        let source = OChatMessage(role: "assistant", content: [
+        let source = AurotroneChatMessage(role: "assistant", content: [
             .init(type: "toolCall", id: "call", name: "read"),
             .init(type: "text", text: "A finding between call and result"),
             .init(type: "tool_result", text: "Recorded outcome", id: "call", isError: failed),
@@ -187,7 +187,7 @@ struct ChatWorkChunksTests {
 
     @Test(arguments: ["yielded", "waiting"])
     func `split yield result stays visible until a handoff is confirmed`(status: String) {
-        let content: [OChatMessageContent] = [
+        let content: [AurotroneChatMessageContent] = [
             .init(type: "toolCall", id: "yield", name: "sessions_yield", arguments: AnyCodable([String: String]())),
             .init(type: "text", text: "Checking background work"),
             .init(
@@ -198,7 +198,7 @@ struct ChatWorkChunksTests {
                 details: AnyCodable(["status": status]),
                 isError: false),
         ]
-        let source = OChatMessage(role: "assistant", content: content, timestamp: nil)
+        let source = AurotroneChatMessage(role: "assistant", content: content, timestamp: nil)
         let results = source.workPresentationParts
             .flatMap { ChatToolActivity.items(message: $0) }
             .compactMap(\.resultText)
@@ -206,11 +206,11 @@ struct ChatWorkChunksTests {
     }
 
     @Test func `unfinished source cannot steal answer actions after splitting`() {
-        let user = OChatMessage(role: "user", content: [], timestamp: 0, transcriptRunID: "run")
-        let answer = OChatMessage(role: "assistant", content: [
+        let user = AurotroneChatMessage(role: "user", content: [], timestamp: 0, transcriptRunID: "run")
+        let answer = AurotroneChatMessage(role: "assistant", content: [
             .init(type: "text", text: "Completed answer"),
         ], timestamp: 1, transcriptRunID: "run", phase: "final_answer")
-        let unfinished = OChatMessage(role: "assistant", content: [
+        let unfinished = AurotroneChatMessage(role: "assistant", content: [
             .init(type: "text", text: "An unfinished update"),
             .init(type: "toolCall", id: "call", name: "read"),
         ], timestamp: 2, transcriptRunID: "run")
@@ -222,7 +222,7 @@ struct ChatWorkChunksTests {
     }
 
     @Test func `tool only error keeps its tail`() {
-        let source = OChatMessage(role: "assistant", content: [
+        let source = AurotroneChatMessage(role: "assistant", content: [
             .init(type: "thinking", thinking: "Hidden"),
             .init(type: "toolCall", id: "call", name: "read"),
         ], timestamp: nil, stopReason: "error", errorMessage: "Read failed")

@@ -6,7 +6,7 @@ import { supportsSpawnBrokerCommandTransport } from "../process/spawn-broker/pip
 import { getProcessCleanupBudget } from "../process/supervisor/cleanup-budget.js";
 import { settlesWithin } from "../shared/settle-within.js";
 import { withLiveStateReads } from "../state/artifact-preserving-state-reads.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { formatGatewayPendingCloseSteps, measureGatewayCloseStep } from "./restart-trace.js";
 import type { GatewayServer, GatewayServerOptions } from "./server-public.js";
 import {
@@ -93,7 +93,7 @@ async function startGatewayServerLive(
     const { captureGatewayStateOwner } = await import("../infra/gateway-state-owner.js");
     const { createSubsystemLogger } = await import("../logging/subsystem.js");
     const log = createSubsystemLogger("gateway");
-    const databasePath = resolveOStateSqlitePath();
+    const databasePath = resolveAurotroneStateSqlitePath();
     gatewayStateOwner?.assertDatabaseAccess(databasePath);
     const stateOwner = captureGatewayStateOwner(databasePath);
     const signal = stateOwner?.signal;
@@ -177,10 +177,10 @@ async function startGatewayServerWithRuntime(
             await using stateSchemaReader = admission.hasPreparedStateSchema()
               ? undefined
               : (
-                  await import("../state/o-agent-schema-inspection-worker.js")
+                  await import("../state/aurotrone-agent-schema-inspection-worker.js")
                 ).prestartGatewayStateSchemaReader(process.env);
             const mod = await loadServerStart();
-            opts.gatewayStateOwner?.assertDatabaseAccess(resolveOStateSqlitePath());
+            opts.gatewayStateOwner?.assertDatabaseAccess(resolveAurotroneStateSqlitePath());
             return await mod.startGatewayServerCore(port, {
               ...opts,
               startupStartedAt,

@@ -4,16 +4,16 @@ import { createSqliteLifecycleAggregateError } from "../infra/sqlite-lifecycle-e
 import type { DatabasePathIdentity } from "../infra/sqlite-worker-identity.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { runInDetachedAsyncContext } from "../shared/detached-async-context.js";
-import type { ODatabaseMaintenanceScope } from "./o-state-db-async-lifecycle.js";
-import { registerOStateDatabaseAsyncResource } from "./o-state-db-cache.js";
-import type { OStateWorkerContext } from "./o-state-worker-context.types.js";
+import type { AurotroneDatabaseMaintenanceScope } from "./aurotrone-state-db-async-lifecycle.js";
+import { registerAurotroneStateDatabaseAsyncResource } from "./aurotrone-state-db-cache.js";
+import type { AurotroneStateWorkerContext } from "./aurotrone-state-worker-context.types.js";
 
 const CONTENDED_CLEANUP_RETRY_INITIAL_MS = 250;
 const CONTENDED_CLEANUP_RETRY_MAX_MS = 5_000;
 
-export function createOStateLeaseCleanup(params: {
-  maintenanceScope?: ODatabaseMaintenanceScope;
-  context?: OStateWorkerContext;
+export function createAurotroneStateLeaseCleanup(params: {
+  maintenanceScope?: AurotroneDatabaseMaintenanceScope;
+  context?: AurotroneStateWorkerContext;
   nativeIdentity?(): DatabasePathIdentity | undefined;
   revoke(): void;
   finish(): Promise<void>;
@@ -87,7 +87,7 @@ export function createOStateLeaseCleanup(params: {
   };
   params.maintenanceScope?.own(resource, "shared-leases", () => resource.close());
   if (params.context) {
-    unregister = registerOStateDatabaseAsyncResource(resource);
+    unregister = registerAurotroneStateDatabaseAsyncResource(resource);
   }
   return {
     async run<T>(operation: () => Promise<T>, prepareCleanup: () => void): Promise<T> {
@@ -103,7 +103,7 @@ export function createOStateLeaseCleanup(params: {
         if (!unregister) {
           databaseIdentity = params.nativeIdentity?.();
           if (databaseIdentity) {
-            unregister = registerOStateDatabaseAsyncResource(resource);
+            unregister = registerAurotroneStateDatabaseAsyncResource(resource);
           }
         }
         try {

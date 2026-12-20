@@ -10,7 +10,7 @@ import {
   appendSessionTranscriptMessageByIdentity,
   readSessionTranscriptEvents,
 } from "../plugin-sdk/session-transcript-runtime.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { aggregateSessionTranscriptUsage } from "./session-transcript-derived-readers.js";
 
 const zeroAssistant = {
@@ -79,7 +79,7 @@ it.each(["sqlite", "artifact"] as const)(
 it.each([321, 0, undefined])(
   "reads persisted compaction context %s without changing cumulative billing",
   (tokensAfter) =>
-    withOTestState({ prefix: "compaction-usage-", applyEnv: false }, async (state) => {
+    withAurotroneTestState({ prefix: "compaction-usage-", applyEnv: false }, async (state) => {
       const scope = {
         agentId: "main",
         sessionId: "compaction-session",
@@ -104,7 +104,7 @@ it.each([321, 0, undefined])(
       await append("compacted", {
         ...identity,
         role: "custom",
-        customType: "o.context-compaction",
+        customType: "aurotrone.context-compaction",
         usage: {
           contextUsage:
             tokensAfter === undefined

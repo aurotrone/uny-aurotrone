@@ -1,5 +1,5 @@
 import type { BigIntStats } from "node:fs";
-import { asNullableRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { asNullableRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export type FileIdentity = {
   device: string;

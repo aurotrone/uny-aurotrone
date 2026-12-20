@@ -36,24 +36,24 @@ import {
 import { normalizeAgentId } from "../routing/session-key.js";
 import { AgentDatabaseExecutionAdmissionClosedError } from "./agent-database-admission-error.js";
 import { waitForAgentDatabasePreparation } from "./agent-database-preparation-context.js";
-import { retainAgentDatabase } from "./o-agent-db-borrower.js";
-import type { OAgentDatabaseOptions } from "./o-agent-db-contract.js";
-import { readOAgentDatabaseIdentity } from "./o-agent-db-identity.js";
-import { registerOAgentDatabaseAsyncResource } from "./o-agent-db-lifecycle.js";
-import { getOAgentDatabaseIfOpen } from "./o-agent-db.js";
-import { resolveOAgentSqlitePath } from "./o-agent-db.paths.js";
-import type { AgentDatabaseRequestExecutionSource } from "./o-agent-execution-admission-contract.js";
+import { retainAgentDatabase } from "./aurotrone-agent-db-borrower.js";
+import type { AurotroneAgentDatabaseOptions } from "./aurotrone-agent-db-contract.js";
+import { readAurotroneAgentDatabaseIdentity } from "./aurotrone-agent-db-identity.js";
+import { registerAurotroneAgentDatabaseAsyncResource } from "./aurotrone-agent-db-lifecycle.js";
+import { getAurotroneAgentDatabaseIfOpen } from "./aurotrone-agent-db.js";
+import { resolveAurotroneAgentSqlitePath } from "./aurotrone-agent-db.paths.js";
+import type { AgentDatabaseRequestExecutionSource } from "./aurotrone-agent-execution-admission-contract.js";
 import type {
   AgentDatabaseExecutionScope,
-  OAgentDatabaseExecution,
-} from "./o-agent-execution-contract.js";
-import { captureOAgentDatabaseExecutionAsync } from "./o-agent-execution.js";
-import { runOAgentWorkerWrite } from "./o-agent-write-admission.js";
+  AurotroneAgentDatabaseExecution,
+} from "./aurotrone-agent-execution-contract.js";
+import { captureAurotroneAgentDatabaseExecutionAsync } from "./aurotrone-agent-execution.js";
+import { runAurotroneAgentWorkerWrite } from "./aurotrone-agent-write-admission.js";
 import {
-  captureOStateDatabaseReadAdmission,
-  registerOStateDatabaseAsyncResource,
-} from "./o-state-db-cache.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
+  captureAurotroneStateDatabaseReadAdmission,
+  registerAurotroneStateDatabaseAsyncResource,
+} from "./aurotrone-state-db-cache.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
 
 const log = createSubsystemLogger("state/agent-db");
 
@@ -63,7 +63,7 @@ function reportCompletedPublicationCleanupFailure(error: unknown): void {
   } catch {}
 }
 
-export type OAgentSqliteWorkerStore<Operations extends SqliteWorkerOperations> = {
+export type AurotroneAgentSqliteWorkerStore<Operations extends SqliteWorkerOperations> = {
   execute<Key extends keyof Operations>(
     command: { type: Key; input: Operations[Key]["input"] },
     assertCurrent: () => void,
@@ -81,18 +81,18 @@ export type OAgentSqliteWorkerStore<Operations extends SqliteWorkerOperations> =
   close(): Promise<void>;
 };
 
-export type OAgentSqliteWorkerAuthorityV2 = {
+export type AurotroneAgentSqliteWorkerAuthorityV2 = {
   version: 2;
   assertCurrent(): void;
 };
 
-export type OAgentSqliteWorkerStoreV2<Operations extends SqliteWorkerOperations> =
-  OAgentSqliteWorkerStore<Operations> & {
+export type AurotroneAgentSqliteWorkerStoreV2<Operations extends SqliteWorkerOperations> =
+  AurotroneAgentSqliteWorkerStore<Operations> & {
     readonly terminalSignal: AbortSignal;
     prepare(options?: { signal?: AbortSignal }): Promise<void>;
   };
 
-export function executeOAgentWorkerPublication<
+export function executeAurotroneAgentWorkerPublication<
   Operations extends SqliteWorkerOperations,
   Key extends keyof Operations,
 >(
@@ -121,7 +121,7 @@ export function executeOAgentWorkerPublication<
 }
 
 type AgentWorkerPublicationExecution = Pick<
-  OAgentDatabaseExecution,
+  AurotroneAgentDatabaseExecution,
   | "agentId"
   | "path"
   | "fileIdentity"
@@ -146,70 +146,70 @@ type AgentWorkerPublicationOptions = {
   onAdmitted?: (request: SqliteWorkerAdmissionRequest) => void;
 };
 
-/** @deprecated Use openOAgentSqliteWorkerStoreV2 without a native handle; final compatibility day: 2026-12-31. Removal in the first January 2027 stable release. */
-export function openOAgentSqliteWorkerStore<Operations extends SqliteWorkerOperations>(
-  inputOptions: OAgentDatabaseOptions,
+/** @deprecated Use openAurotroneAgentSqliteWorkerStoreV2 without a native handle; final compatibility day: 2026-12-31. Removal in the first January 2027 stable release. */
+export function openAurotroneAgentSqliteWorkerStore<Operations extends SqliteWorkerOperations>(
+  inputOptions: AurotroneAgentDatabaseOptions,
   publicationSource: EngineConnection,
   worker: AgentWorkerPublicationOptions,
-): Promise<OAgentSqliteWorkerStore<Operations>>;
-export function openOAgentSqliteWorkerStore<Operations extends SqliteWorkerOperations>(
-  inputOptions: OAgentDatabaseOptions,
+): Promise<AurotroneAgentSqliteWorkerStore<Operations>>;
+export function openAurotroneAgentSqliteWorkerStore<Operations extends SqliteWorkerOperations>(
+  inputOptions: AurotroneAgentDatabaseOptions,
   publicationSource: EngineConnection | { execution: AgentWorkerPublicationExecution },
   worker: AgentWorkerPublicationOptions,
-): Promise<OAgentSqliteWorkerStore<Operations>>;
-export function openOAgentSqliteWorkerStore<Operations extends SqliteWorkerOperations>(
-  inputOptions: OAgentDatabaseOptions,
+): Promise<AurotroneAgentSqliteWorkerStore<Operations>>;
+export function openAurotroneAgentSqliteWorkerStore<Operations extends SqliteWorkerOperations>(
+  inputOptions: AurotroneAgentDatabaseOptions,
   publicationSource:
     | EngineConnection
     | {
         execution: AgentWorkerPublicationExecution &
-          Pick<OAgentDatabaseExecution, "capturePreparedGenerationClaim">;
+          Pick<AurotroneAgentDatabaseExecution, "capturePreparedGenerationClaim">;
       },
   worker: AgentWorkerPublicationOptions,
-): Promise<OAgentSqliteWorkerStore<Operations>>;
-export async function openOAgentSqliteWorkerStore<Operations extends SqliteWorkerOperations>(
-  inputOptions: OAgentDatabaseOptions,
+): Promise<AurotroneAgentSqliteWorkerStore<Operations>>;
+export async function openAurotroneAgentSqliteWorkerStore<Operations extends SqliteWorkerOperations>(
+  inputOptions: AurotroneAgentDatabaseOptions,
   publicationSource: EngineConnection | { execution: AgentWorkerPublicationExecution },
   worker: AgentWorkerPublicationOptions,
-): Promise<OAgentSqliteWorkerStore<Operations>> {
+): Promise<AurotroneAgentSqliteWorkerStore<Operations>> {
   if (!("execution" in publicationSource)) {
     warnPluginSdkDeprecation({
       family: "sqlite-runtime-native-access",
-      method: "openOAgentSqliteWorkerStore(nativeDatabase)",
-      replacement: "openOAgentSqliteWorkerStoreV2",
+      method: "openAurotroneAgentSqliteWorkerStore(nativeDatabase)",
+      replacement: "openAurotroneAgentSqliteWorkerStoreV2",
     });
   }
-  return createOAgentSqliteWorkerStore(inputOptions, publicationSource, worker);
+  return createAurotroneAgentSqliteWorkerStore(inputOptions, publicationSource, worker);
 }
 
-export async function openOAgentSqliteWorkerStoreV2<
+export async function openAurotroneAgentSqliteWorkerStoreV2<
   Operations extends SqliteWorkerOperations,
 >(
-  inputOptions: OAgentDatabaseOptions,
-  authority: OAgentSqliteWorkerAuthorityV2,
+  inputOptions: AurotroneAgentDatabaseOptions,
+  authority: AurotroneAgentSqliteWorkerAuthorityV2,
   worker: AgentWorkerPublicationOptions,
-): Promise<OAgentSqliteWorkerStoreV2<Operations>> {
+): Promise<AurotroneAgentSqliteWorkerStoreV2<Operations>> {
   if (authority.version !== 2 || typeof authority.assertCurrent !== "function") {
     throw new Error("Agent worker storage requires V2 live authority");
   }
-  return createOAgentSqliteWorkerStore(inputOptions, { authority }, worker);
+  return createAurotroneAgentSqliteWorkerStore(inputOptions, { authority }, worker);
 }
 
-async function createOAgentSqliteWorkerStore<Operations extends SqliteWorkerOperations>(
-  inputOptions: OAgentDatabaseOptions,
+async function createAurotroneAgentSqliteWorkerStore<Operations extends SqliteWorkerOperations>(
+  inputOptions: AurotroneAgentDatabaseOptions,
   publicationSource:
     | EngineConnection
     | { execution: AgentWorkerPublicationExecution }
-    | { authority: OAgentSqliteWorkerAuthorityV2 },
+    | { authority: AurotroneAgentSqliteWorkerAuthorityV2 },
   worker: AgentWorkerPublicationOptions,
-): Promise<OAgentSqliteWorkerStoreV2<Operations>> {
+): Promise<AurotroneAgentSqliteWorkerStoreV2<Operations>> {
   const env = cloneEnvWithPlatformSemantics(inputOptions.env ?? process.env);
   env.AUROTRONE_STATE_DIR = resolveStateDir(env);
   const options = {
     ...inputOptions,
     agentId: normalizeAgentId(inputOptions.agentId),
     env,
-    path: resolveOAgentSqlitePath({ ...inputOptions, env }),
+    path: resolveAurotroneAgentSqlitePath({ ...inputOptions, env }),
   };
   const ownedAuthority = "authority" in publicationSource ? publicationSource.authority : undefined;
   ownedAuthority?.assertCurrent();
@@ -225,7 +225,7 @@ async function createOAgentSqliteWorkerStore<Operations extends SqliteWorkerOper
       ? undefined
       : publicationSource;
   const prepared = expectedDatabase
-    ? readOAgentDatabaseIdentity({ db: expectedDatabase })
+    ? readAurotroneAgentDatabaseIdentity({ db: expectedDatabase })
     : undefined;
   const expectedIdentity = prepared
     ? {
@@ -237,11 +237,11 @@ async function createOAgentSqliteWorkerStore<Operations extends SqliteWorkerOper
     : undefined;
   const moduleUrl = new URL(worker.moduleUrl).href;
   const input = structuredClone(worker.input);
-  const state = captureOStateDatabaseReadAdmission(
-    resolveOStateSqlitePath(options.env),
+  const state = captureAurotroneStateDatabaseReadAdmission(
+    resolveAurotroneStateSqlitePath(options.env),
   );
   const terminalExecution = ownedAuthority
-    ? await captureOAgentDatabaseExecutionAsync(options)
+    ? await captureAurotroneAgentDatabaseExecutionAsync(options)
     : undefined;
   const capturedExecution =
     terminalExecution ??
@@ -250,7 +250,7 @@ async function createOAgentSqliteWorkerStore<Operations extends SqliteWorkerOper
   const terminal = new AbortController();
   let terminalReason: Error | undefined;
   let closing: Promise<void> | undefined;
-  let drainExecution: OAgentDatabaseExecution | undefined;
+  let drainExecution: AurotroneAgentDatabaseExecution | undefined;
   let releaseBorrow: (() => void) | undefined;
   let unregisterAgent: (() => void) | undefined;
   let unregisterState: (() => void) | undefined;
@@ -296,7 +296,7 @@ async function createOAgentSqliteWorkerStore<Operations extends SqliteWorkerOper
       }
       throw error;
     }
-    const current = getOAgentDatabaseIfOpen(options);
+    const current = getAurotroneAgentDatabaseIfOpen(options);
     if (
       !expectedDatabase ||
       !current ||
@@ -350,7 +350,7 @@ async function createOAgentSqliteWorkerStore<Operations extends SqliteWorkerOper
         expectedIdentity.birthtime,
       );
     }
-    unregisterAgent = registerOAgentDatabaseAsyncResource({
+    unregisterAgent = registerAurotroneAgentDatabaseAsyncResource({
       agentId: options.agentId,
       path: options.path,
       revoke: () => {
@@ -362,7 +362,7 @@ async function createOAgentSqliteWorkerStore<Operations extends SqliteWorkerOper
       },
       close,
     });
-    unregisterState = registerOStateDatabaseAsyncResource({
+    unregisterState = registerAurotroneStateDatabaseAsyncResource({
       admission: state,
       close: async () => {
         reportTerminal(
@@ -393,7 +393,7 @@ async function createOAgentSqliteWorkerStore<Operations extends SqliteWorkerOper
   const runPublication = <T>(
     assertCurrent: () => void,
     operation: (
-      execution: OAgentDatabaseExecution,
+      execution: AurotroneAgentDatabaseExecution,
       source: AgentDatabaseRequestExecutionSource,
     ) => Promise<T>,
     signal?: AbortSignal,
@@ -410,7 +410,7 @@ async function createOAgentSqliteWorkerStore<Operations extends SqliteWorkerOper
       assertCurrent();
       assertHeld();
     };
-    let execution: OAgentDatabaseExecution | undefined;
+    let execution: AurotroneAgentDatabaseExecution | undefined;
     const source: AgentDatabaseRequestExecutionSource = {
       assertCurrent: assert,
       readCustody: worker.readCustody,
@@ -444,14 +444,14 @@ async function createOAgentSqliteWorkerStore<Operations extends SqliteWorkerOper
       let completed: Result<T, unknown>;
       let writeStartedAt: number | undefined;
       try {
-        const publicationValue = await runOAgentWorkerWrite(
+        const publicationValue = await runAurotroneAgentWorkerWrite(
           options,
           async () => {
             if (worker.observeWriteExecution) {
               writeStartedAt = performance.now();
             }
             assert();
-            execution = await captureOAgentDatabaseExecutionAsync(
+            execution = await captureAurotroneAgentDatabaseExecutionAsync(
               options,
               { expectedIdentity },
               prepare ? "inherit" : undefined,
@@ -474,7 +474,7 @@ async function createOAgentSqliteWorkerStore<Operations extends SqliteWorkerOper
           reportCompletedPublicationCleanupFailure(error);
         }
       }
-      let releasing: OAgentDatabaseExecution | undefined = execution;
+      let releasing: AurotroneAgentDatabaseExecution | undefined = execution;
       if (
         completed.ok &&
         !revoked &&
@@ -530,7 +530,7 @@ async function createOAgentSqliteWorkerStore<Operations extends SqliteWorkerOper
         async (execution, source) => {
           const receipt = await execution.runExisting(source, async (scope) => ({
             value: await preparation.handoff(() =>
-              executeOAgentWorkerPublication<Operations, Key>(
+              executeAurotroneAgentWorkerPublication<Operations, Key>(
                 scope,
                 // SAFETY: These private bytes snapshot this method's typed publication above.
                 deserialize(captured) as typeof publication,

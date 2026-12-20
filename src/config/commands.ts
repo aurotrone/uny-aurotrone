@@ -3,7 +3,7 @@ import { getLoadedChannelPlugin, normalizeChannelId } from "../channels/plugins/
 import { resolveReadOnlyChannelCommandDefaults } from "../channels/plugins/read-only-command-defaults.js";
 import type { ChannelId } from "../channels/plugins/types.public.js";
 import type { NativeCommandsSetting } from "./types.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 
 type NativeCommandSettingParams = {
   providerId: ChannelId;
@@ -12,7 +12,7 @@ type NativeCommandSettingParams = {
   env?: NodeJS.ProcessEnv;
   stateDir?: string;
   workspaceDir?: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   autoDefault?: boolean;
 };
 

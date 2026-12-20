@@ -4,22 +4,22 @@ import { cloneEnvWithPlatformSemantics } from "../config/config-env-vars.js";
 import { resolveStateDir } from "../config/state-dir.js";
 import { assertExistingDatabaseIdentity } from "../infra/sqlite-worker-identity.js";
 import { waitForAgentDatabaseWriteAdmission } from "./agent-database-preparation-context.js";
-import { retainAgentDatabase } from "./o-agent-db-borrower.js";
+import { retainAgentDatabase } from "./aurotrone-agent-db-borrower.js";
 import type {
-  OAgentDatabase,
-  OAgentDatabaseOptions,
-} from "./o-agent-db-contract.js";
-import { readOAgentDatabaseIdentity } from "./o-agent-db-identity.js";
+  AurotroneAgentDatabase,
+  AurotroneAgentDatabaseOptions,
+} from "./aurotrone-agent-db-contract.js";
+import { readAurotroneAgentDatabaseIdentity } from "./aurotrone-agent-db-identity.js";
 import {
-  getOAgentDatabaseIfOpen,
-  withOAgentDatabaseRuntime,
-} from "./o-agent-db.js";
-import { resolveOAgentSqlitePath } from "./o-agent-db.paths.js";
-import { runOAgentWriteAdmission } from "./o-agent-write-admission.js";
+  getAurotroneAgentDatabaseIfOpen,
+  withAurotroneAgentDatabaseRuntime,
+} from "./aurotrone-agent-db.js";
+import { resolveAurotroneAgentSqlitePath } from "./aurotrone-agent-db.paths.js";
+import { runAurotroneAgentWriteAdmission } from "./aurotrone-agent-write-admission.js";
 
-export async function withOAgentDatabaseWrite<T>(
-  inputOptions: OAgentDatabaseOptions,
-  operation: (database: OAgentDatabase) => T,
+export async function withAurotroneAgentDatabaseWrite<T>(
+  inputOptions: AurotroneAgentDatabaseOptions,
+  operation: (database: AurotroneAgentDatabase) => T,
   expectedDatabase?: DatabaseSync,
   signal?: AbortSignal,
 ): Promise<T> {
@@ -28,7 +28,7 @@ export async function withOAgentDatabaseWrite<T>(
     env: cloneEnvWithPlatformSemantics(inputOptions.env ?? process.env),
   };
   options.env.AUROTRONE_STATE_DIR = resolveStateDir(options.env);
-  const pathname = resolveOAgentSqlitePath(options);
+  const pathname = resolveAurotroneAgentSqlitePath(options);
   options.path = pathname;
   const preparation = waitForAgentDatabaseWriteAdmission(options.agentId, {
     env: options.env,
@@ -37,8 +37,8 @@ export async function withOAgentDatabaseWrite<T>(
   if (preparation) {
     await preparation;
   }
-  const run = async (database: OAgentDatabase): Promise<T> => {
-    const { identity, birthtime } = readOAgentDatabaseIdentity(database);
+  const run = async (database: AurotroneAgentDatabase): Promise<T> => {
+    const { identity, birthtime } = readAurotroneAgentDatabaseIdentity(database);
     assertExistingDatabaseIdentity(pathname, `file:${identity}`, birthtime);
     const result = operation(database);
     if (isPromiseLike(result)) {
@@ -47,13 +47,13 @@ export async function withOAgentDatabaseWrite<T>(
     }
     return result;
   };
-  return runOAgentWriteAdmission(
+  return runAurotroneAgentWriteAdmission(
     options,
     async (_identity, assertCurrent) => {
       if (!expectedDatabase) {
-        return await withOAgentDatabaseRuntime(options, run, assertCurrent);
+        return await withAurotroneAgentDatabaseRuntime(options, run, assertCurrent);
       }
-      const database = getOAgentDatabaseIfOpen(options);
+      const database = getAurotroneAgentDatabaseIfOpen(options);
       if (!database || database.db !== expectedDatabase || !expectedDatabase.isOpen) {
         throw new Error("Borrowed agent database closed or changed before write admission");
       }

@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { createMockServerResponse } from "o/plugin-sdk/test-env";
-import type { FixedWindowRateLimiter } from "o/plugin-sdk/webhook-ingress";
+import { createMockServerResponse } from "aurotrone/plugin-sdk/test-env";
+import type { FixedWindowRateLimiter } from "aurotrone/plugin-sdk/webhook-ingress";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { WebhookTarget } from "./monitor-types.js";
 
@@ -11,12 +11,12 @@ const withResolvedWebhookRequestPipeline = vi.hoisted(() => vi.fn());
 const verifyGoogleChatRequest = vi.hoisted(() => vi.fn());
 const ingressReceive = vi.hoisted(() => vi.fn());
 
-vi.mock("o/plugin-sdk/webhook-request-guards", () => ({
+vi.mock("aurotrone/plugin-sdk/webhook-request-guards", () => ({
   readJsonWebhookBodyOrReject,
   runDetachedWebhookWork,
 }));
 
-vi.mock("o/plugin-sdk/webhook-targets", () => ({
+vi.mock("aurotrone/plugin-sdk/webhook-targets", () => ({
   canonicalizeWebhookRouteKey: (raw: string) =>
     raw
       .replace(/\/{2,}/g, "/")
@@ -164,8 +164,8 @@ describe("googlechat monitor webhook", () => {
   });
 
   afterAll(() => {
-    vi.doUnmock("o/plugin-sdk/webhook-request-guards");
-    vi.doUnmock("o/plugin-sdk/webhook-targets");
+    vi.doUnmock("aurotrone/plugin-sdk/webhook-request-guards");
+    vi.doUnmock("aurotrone/plugin-sdk/webhook-targets");
     vi.doUnmock("./auth.js");
     vi.resetModules();
   });
@@ -212,7 +212,7 @@ describe("googlechat monitor webhook", () => {
 
   it("normalizes add-on card-click payloads for approval actions", async () => {
     ingressReceive.mockResolvedValue({ kind: "ignored" });
-    const parameters = { o_action: "approval", token: "token-1" };
+    const parameters = { aurotrone_action: "approval", token: "token-1" };
     const space = { name: "spaces/AAA" };
     const clickedMessage = { name: "spaces/AAA/messages/1" };
     const user = { name: "users/123" };
@@ -239,7 +239,7 @@ describe("googlechat monitor webhook", () => {
         eventTime,
         action: {
           parameters: [
-            { key: "o_action", value: "approval" },
+            { key: "aurotrone_action", value: "approval" },
             { key: "token", value: "token-1" },
           ],
         },
@@ -249,7 +249,7 @@ describe("googlechat monitor webhook", () => {
     );
     expect(res).toMatchObject({ statusCode: 200, body: "{}" });
     expect(res.getHeader("Content-Type")).toBe("application/json");
-    expect(res.getHeader("x-o-delivery-accepted")).toBeUndefined();
+    expect(res.getHeader("x-aurotrone-delivery-accepted")).toBeUndefined();
   });
 
   it("waits for durable admission before acknowledging a message", async () => {
@@ -268,11 +268,11 @@ describe("googlechat monitor webhook", () => {
 
     await vi.waitFor(() => expect(ingressReceive).toHaveBeenCalledWith(raw));
     expect(res.statusCode).toBe(0);
-    expect(res.getHeader("x-o-delivery-accepted")).toBeUndefined();
+    expect(res.getHeader("x-aurotrone-delivery-accepted")).toBeUndefined();
     releaseAdmission({ kind: "durable" });
     await expect(handling).resolves.toBe(true);
     expect(res.statusCode).toBe(200);
-    expect(res.getHeader("x-o-delivery-accepted")).toBe("durable");
+    expect(res.getHeader("x-aurotrone-delivery-accepted")).toBe("durable");
   });
 
   it.each([
@@ -296,7 +296,7 @@ describe("googlechat monitor webhook", () => {
     const { processEvent, res } = await runWebhookHandler("Bearer valid");
     expect(res).toMatchObject({ statusCode, body });
     if (!invalid) {
-      expect(res.getHeader("x-o-delivery-accepted")).toBeUndefined();
+      expect(res.getHeader("x-aurotrone-delivery-accepted")).toBeUndefined();
     }
     expect(processEvent).not.toHaveBeenCalled();
   });

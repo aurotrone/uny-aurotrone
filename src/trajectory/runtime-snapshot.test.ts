@@ -11,7 +11,7 @@ const snapshot = Array.from({ length: 12 }, (_, index) => ({
   content: `message ${index} ${"text 🦊 ".repeat(4000)}`,
 }));
 const event: TrajectoryEvent = {
-  traceSchema: "o-trajectory",
+  traceSchema: "aurotrone-trajectory",
   schemaVersion: 1,
   traceId: "session",
   source: "runtime",

@@ -7,7 +7,7 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { isBunRuntime } from "../daemon/runtime-binary.js";
 import { standaloneManifestFixture } from "../daemon/standalone-manifest.test-support.js";
 import { resolveTestNodeExecPath } from "../test-utils/node-process.js";
-import { resolveCurrentOCliInvocation } from "./o-cli-invocation.js";
+import { resolveCurrentAurotroneCliInvocation } from "./aurotrone-cli-invocation.js";
 
 const requireFromHere = createRequire(import.meta.url);
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
@@ -16,7 +16,7 @@ const repoSourceEntry = path.join(repoRoot, "src", "entry.ts");
 const trustedTsxLoader = pathToFileURL(requireFromHere.resolve("tsx", { paths: [repoRoot] })).href;
 const sourceEnv = { TSX_TSCONFIG_PATH: path.join(repoRoot, "tsconfig.json") };
 const commandArgs = ["sessions", "export-trajectory"];
-type Invocation = ReturnType<typeof resolveCurrentOCliInvocation>;
+type Invocation = ReturnType<typeof resolveCurrentAurotroneCliInvocation>;
 type Options = {
   argv1?: string;
   cwd?: string;
@@ -33,7 +33,7 @@ const invoke = (options: Options, args = commandArgs) => {
   vi.spyOn(process, "argv", "get").mockReturnValue([process.execPath, options.argv1 ?? ""]);
   vi.spyOn(process, "execArgv", "get").mockReturnValue([...(options.execArgv ?? [])]);
   vi.spyOn(process, "cwd").mockReturnValue(options.cwd ?? repoRoot);
-  return resolveCurrentOCliInvocation(args, { moduleUrl: options.moduleUrl });
+  return resolveCurrentAurotroneCliInvocation(args, { moduleUrl: options.moduleUrl });
 };
 function expectInvocation(options: Options, expected: Partial<Invocation>) {
   expect(invoke(options)).toEqual({ command: "/usr/bin/node", cwd: repoRoot, ...expected });
@@ -42,7 +42,7 @@ const writePackage = (root: string) =>
   writeFile(path.join(root, "package.json"), '{"name":"aurotrone"}');
 
 it("uses the standalone sidecar from outside its installation", async () => {
-  const root = tempDirs.make("o-cli-standalone-");
+  const root = tempDirs.make("aurotrone-cli-standalone-");
   const packageRoot = path.join(root, "runtime");
   await mkdir(packageRoot);
   const execPath = path.join(root, "aurotrone");
@@ -84,10 +84,10 @@ it.each([false, true])("pins TSX but not debugger ownership (equals=%s)", (equal
   ]);
 });
 
-it.each(["o.mjs", path.join("dist", "index.js")])(
+it.each(["aurotrone.mjs", path.join("dist", "index.js")])(
   "pins a prepared %s invocation across an installation switch",
   async (entryName) => {
-    const root = tempDirs.make("o-cli-release-switch-");
+    const root = tempDirs.make("aurotrone-cli-release-switch-");
     const releaseA = path.join(root, "release-a");
     const releaseB = path.join(root, "release-b");
     for (const release of [releaseA, releaseB]) {
@@ -122,7 +122,7 @@ it.each(["o.mjs", path.join("dist", "index.js")])(
 it.each(["Bun source", "installed wrapper", "foreign entry"])("resolves %s", async (kind) => {
   const installed = kind === "installed wrapper";
   const bun = kind === "Bun source";
-  const root = installed ? tempDirs.make("o-cli-invocation-") : repoRoot;
+  const root = installed ? tempDirs.make("aurotrone-cli-invocation-") : repoRoot;
   if (installed) {
     await writePackage(root);
   }
@@ -135,7 +135,7 @@ it.each(["Bun source", "installed wrapper", "foreign entry"])("resolves %s", asy
       }
     : { argv1: bun ? path.join(root, "scripts", "test-live.mts") : "/app/dist/index.js" };
   const entryArgs = installed
-    ? [path.join(root, "o.mjs")]
+    ? [path.join(root, "aurotrone.mjs")]
     : bun
       ? ["--no-install", repoSourceEntry]
       : ["--import", trustedTsxLoader, repoSourceEntry];

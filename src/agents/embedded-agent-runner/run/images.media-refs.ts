@@ -23,14 +23,14 @@ export type MediaImageRef = MediaFileRef & {
   workspaceDir?: string;
 };
 
-export function isOCliImageCachePath(filePath: string): boolean {
+export function isAurotroneCliImageCachePath(filePath: string): boolean {
   const parts = filePath.replaceAll("\\", "/").split("/");
   return parts.some((part, index) => {
     if (part === ".aurotrone-cli-images") {
       return true;
     }
     const parent = parts[index - 1] ?? "";
-    return part === "o-cli-images" && /^aurotrone(?:-\d+)?$/.test(parent);
+    return part === "aurotrone-cli-images" && /^aurotrone(?:-\d+)?$/.test(parent);
   });
 }
 
@@ -72,7 +72,7 @@ export function mediaFactToImageRef(fact: MediaFact, factIndex: number): MediaIm
     return undefined;
   }
   const usableRef =
-    localRef && !isOCliImageCachePath(localRef.resolved) ? localRef : undefined;
+    localRef && !isAurotroneCliImageCachePath(localRef.resolved) ? localRef : undefined;
   return {
     ...(usableRef ?? { raw: identity ?? "", type: "path", resolved: identity ?? "" }),
     aliases: [fact.path, fact.url, usableRef?.resolved].filter((value): value is string =>

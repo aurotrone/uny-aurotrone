@@ -61,7 +61,7 @@ vi.mock("../runtime.js", async () => {
   return { defaultRuntime: createInertRuntime(vi) };
 });
 
-const tempRoot = useAutoCleanupTempDirTracker(afterAll).make("o-gateway-status-route-");
+const tempRoot = useAutoCleanupTempDirTracker(afterAll).make("aurotrone-gateway-status-route-");
 const configPath = path.join(tempRoot, "aurotrone.json");
 fs.writeFileSync(configPath, JSON.stringify({ gateway: { bind: "loopback" } }));
 

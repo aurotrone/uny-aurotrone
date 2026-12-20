@@ -21,12 +21,12 @@ import { replaceTranscriptEvents } from "../config/sessions/session-accessor.sql
 import { resolveSessionPublicShare } from "../config/sessions/session-public-share.js";
 import * as transcriptMatch from "../config/sessions/session-transcript-match.js";
 import * as historyReaders from "../config/sessions/session-transcript-worker-readers.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createNestedToolActivity } from "../sessions/nested-tool-activity.js";
 import { onSessionLifecycleEvent } from "../sessions/session-lifecycle-events.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createControlUiPublicSessionRequestGate } from "./control-ui-public-session-admission.js";
 import {
   collectPublicSessionAttachments,
@@ -50,10 +50,10 @@ import * as transcriptReaders from "./session-transcript-readers.js";
 
 afterEach(() => {
   vi.restoreAllMocks();
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
 });
 
-const cfg: OConfig = { agents: { entries: { main: {} } } };
+const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
 const locator = {
   agentId: "main",
   sessionKey: "agent:main:public-history",
@@ -70,17 +70,17 @@ function currentProjection() {
   return projection;
 }
 function readPublicSessionShare(
-  config: OConfig,
+  config: AurotroneConfig,
   target: typeof locator,
   options: { offset?: number; card?: boolean } = {},
 ) {
   return readShare(config, target, { ...options, projection: currentProjection() });
 }
-function isPublicSessionShareActive(config: OConfig, target: typeof locator) {
+function isPublicSessionShareActive(config: AurotroneConfig, target: typeof locator) {
   return readActive(config, target, currentProjection());
 }
 async function withPublicTestState(run: () => Promise<void>) {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot(cfg);
     try {
       await run();
@@ -303,7 +303,7 @@ describe("anonymous published session reader", () => {
         return {
           kind: "canvas",
           presentation: { target: "assistant_message" },
-          view: { id, url: `/__o__/canvas/documents/${id}/index.html` },
+          view: { id, url: `/__aurotrone__/canvas/documents/${id}/index.html` },
         };
       };
       await seed([
@@ -484,7 +484,7 @@ describe("anonymous published session reader", () => {
           {
             role: "assistant",
             content: [{ type: "text", text: "Model caption" }, image, call],
-            oDisplayContent: [{ type: "text", text: "Displayed caption" }, image],
+            aurotroneDisplayContent: [{ type: "text", text: "Displayed caption" }, image],
           },
           "Newest",
         ]);
@@ -495,7 +495,7 @@ describe("anonymous published session reader", () => {
         expect(page?.messages).toHaveLength(1);
         expect(page?.messages[0]).toMatchObject({
           content: [{ text: "Model caption" }, { type, omitted: true }, call],
-          oDisplayContent: [{ text: "Displayed caption" }, { type, omitted: true }],
+          aurotroneDisplayContent: [{ text: "Displayed caption" }, { type, omitted: true }],
         });
         expect(JSON.stringify(page?.messages).length).toBeLessThan(1024 * 1024);
         expect(collectPublicSessionAttachments(page?.messages[0])).toEqual([

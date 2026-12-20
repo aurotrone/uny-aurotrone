@@ -2,8 +2,8 @@ import { sql } from "kysely";
 import { beforeAll, describe, expect, it } from "vitest";
 import { readSqliteSessionGenerationWindows } from "../../config/sessions/session-accessor.sqlite-generation-copy.js";
 import { readTranscriptAppendIdentities } from "../../config/sessions/session-accessor.sqlite-transcript-metadata-read.js";
-import type { DB } from "../../state/o-agent-db.generated.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
+import type { DB } from "../../state/aurotrone-agent-db.generated.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely, sqliteStringSet } from "../kysely-sync.js";
 import { isPostgresSqlConnection } from "../sql-connection.js";
 import { runSqliteImmediateTransactionSync } from "../sqlite-transaction.js";
@@ -20,7 +20,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
     `${engine} string-set semantics`,
     () => {
       useMixedAgentPair(engine, engine);
-      const database = () => openOAgentDatabase({ agentId: "string-set" });
+      const database = () => openAurotroneAgentDatabase({ agentId: "string-set" });
 
       beforeAll(() =>
         withEngineStoreAdmission(() => {

@@ -179,7 +179,7 @@ it("retains exact invitation access through turns, patches, and creator-reviewed
         tlsFingerprint,
         origin,
         edgeAuthHeaders: headers("alice@committed-mention.example.test"),
-        clientName: "o-control-ui",
+        clientName: "aurotrone-control-ui",
         mode: "webchat",
         scopes: ["operator.read", "operator.write"],
         caps: [GATEWAY_CLIENT_CAPS.APPROVALS],

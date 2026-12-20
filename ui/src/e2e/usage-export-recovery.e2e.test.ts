@@ -72,7 +72,7 @@ suite.define(() => {
         const download = page.waitForEvent("download");
         await page.getByRole("menuitem", { name: "Sessions CSV", exact: true }).click();
         const exported = await download;
-        expect(exported.suggestedFilename()).toBe(`o-usage-sessions-${date}.csv`);
+        expect(exported.suggestedFilename()).toBe(`aurotrone-usage-sessions-${date}.csv`);
         expect((await readControlUiE2eDownload(exported)).toString("utf8")).toContain(
           "agent:main:export-proof",
         );

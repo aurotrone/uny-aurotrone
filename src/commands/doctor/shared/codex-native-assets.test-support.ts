@@ -1,4 +1,4 @@
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import "./codex-native-assets.js";
 
 type CodexNativeAssetHit = {
@@ -8,14 +8,14 @@ type CodexNativeAssetHit = {
 
 type TestApi = {
   scanCodexNativeAssets(params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     env?: NodeJS.ProcessEnv;
   }): Promise<CodexNativeAssetHit[]>;
 };
 
 function getTestApi(): TestApi {
   return (globalThis as Record<PropertyKey, unknown>)[
-    Symbol.for("o.codexNativeAssetsTestApi")
+    Symbol.for("aurotrone.codexNativeAssetsTestApi")
   ] as TestApi;
 }
 

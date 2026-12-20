@@ -1,5 +1,5 @@
-import { createSubsystemLogger } from "o/plugin-sdk/diagnostic-runtime";
-import { materializeErrorStack } from "o/plugin-sdk/error-runtime";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/diagnostic-runtime";
+import { materializeErrorStack } from "aurotrone/plugin-sdk/error-runtime";
 import {
   watch,
   resolveFsObservationMode,
@@ -9,9 +9,9 @@ import {
   type WatchInvalidation,
   type WatchSubscription,
   type WatchScope,
-} from "o/plugin-sdk/file-access-runtime";
-import type { MemoryWorkspaceWatchRequest } from "o/plugin-sdk/memory-core-host-engine-storage";
-import { formatCliCommand } from "o/plugin-sdk/setup-tools";
+} from "aurotrone/plugin-sdk/file-access-runtime";
+import type { MemoryWorkspaceWatchRequest } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import { formatCliCommand } from "aurotrone/plugin-sdk/setup-tools";
 import type { MemoryCoreRuntimeHost } from "./runtime-host.js";
 import { MemoryWatchPolicy, type MemoryObservation } from "./watch-policy.js";
 import {

@@ -1,16 +1,16 @@
-import { DEFAULT_ACCOUNT_ID } from "o/plugin-sdk/account-id";
-import { collectAccountCommandOwnerWarnings } from "o/plugin-sdk/channel-config-helpers";
+import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/account-id";
+import { collectAccountCommandOwnerWarnings } from "aurotrone/plugin-sdk/channel-config-helpers";
 import type {
   ChannelDoctorAdapter,
   ChannelDoctorSequenceResult,
-} from "o/plugin-sdk/channel-contract";
+} from "aurotrone/plugin-sdk/channel-contract";
 import {
   buildMutableAllowEntryDetector,
   collectStandardAllowlistLists,
   createDangerousNameMatchingMutableAllowlistWarningCollector,
-} from "o/plugin-sdk/channel-policy";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { resolveGatewayPort } from "o/plugin-sdk/gateway-config-runtime";
+} from "aurotrone/plugin-sdk/channel-policy";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { resolveGatewayPort } from "aurotrone/plugin-sdk/gateway-config-runtime";
 import { listMSTeamsAccountIds, resolveMSTeamsAccountConfig } from "./accounts.js";
 import {
   resolveMSTeamsLegacyWebhook,
@@ -34,7 +34,7 @@ function runMSTeamsWebhookDoctorSequence({
   cfg,
   env,
 }: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
 }): ChannelDoctorSequenceResult {
   const channel = cfg.channels?.msteams;

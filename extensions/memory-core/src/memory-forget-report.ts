@@ -1,4 +1,4 @@
-import type { MemorySessionTarget } from "o/plugin-sdk/memory-core-host-engine-sessions";
+import type { MemorySessionTarget } from "aurotrone/plugin-sdk/memory-core-host-engine-sessions";
 
 export type MemoryForgetReport = {
   agentId: string;

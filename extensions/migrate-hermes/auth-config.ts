@@ -1,6 +1,6 @@
-import { resolveMigrationConfigRuntime } from "o/plugin-sdk/migration";
-import type { MigrationProviderContext } from "o/plugin-sdk/plugin-entry";
-import { applyAuthProfileConfig, type OConfig } from "o/plugin-sdk/provider-auth";
+import { resolveMigrationConfigRuntime } from "aurotrone/plugin-sdk/migration";
+import type { MigrationProviderContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { applyAuthProfileConfig, type AurotroneConfig } from "aurotrone/plugin-sdk/provider-auth";
 
 export type HermesAuthProfileConfig = {
   profileId: string;
@@ -15,7 +15,7 @@ type HermesAuthConfigApplyResult = "configured" | "conflict" | "unavailable";
 class HermesAuthConfigConflict extends Error {}
 
 function existingProfileIsCompatible(
-  existing: NonNullable<NonNullable<OConfig["auth"]>["profiles"]>[string],
+  existing: NonNullable<NonNullable<AurotroneConfig["auth"]>["profiles"]>[string],
   profile: HermesAuthProfileConfig,
 ): boolean {
   if (existing.provider !== profile.provider || existing.mode !== profile.mode) {
@@ -28,7 +28,7 @@ function existingProfileIsCompatible(
 }
 
 export function hasAuthProfileConfigConflict(
-  config: OConfig,
+  config: AurotroneConfig,
   profile: HermesAuthProfileConfig,
   overwrite: boolean,
 ): boolean {
@@ -39,8 +39,8 @@ export function hasAuthProfileConfigConflict(
   return Boolean(existing && !existingProfileIsCompatible(existing, profile));
 }
 
-function replaceConfigDraft(draft: OConfig, next: OConfig): void {
-  for (const key of Object.keys(draft) as Array<keyof OConfig>) {
+function replaceConfigDraft(draft: AurotroneConfig, next: AurotroneConfig): void {
+  for (const key of Object.keys(draft) as Array<keyof AurotroneConfig>) {
     delete draft[key];
   }
   Object.assign(draft, next);
@@ -53,7 +53,7 @@ export function hasCurrentAuthProfileConfigConflict(
   let config = ctx.config;
   try {
     config =
-      (resolveMigrationConfigRuntime(ctx)?.current?.() as OConfig | undefined) ?? config;
+      (resolveMigrationConfigRuntime(ctx)?.current?.() as AurotroneConfig | undefined) ?? config;
   } catch {}
   return hasAuthProfileConfigConflict(config, profile, Boolean(ctx.overwrite));
 }
@@ -61,7 +61,7 @@ export function hasCurrentAuthProfileConfigConflict(
 export async function applyAuthProfileConfigWithConflictCheck(params: {
   ctx: MigrationProviderContext;
   profile: HermesAuthProfileConfig;
-  applyConfigPatch?: (config: OConfig) => OConfig;
+  applyConfigPatch?: (config: AurotroneConfig) => AurotroneConfig;
 }): Promise<HermesAuthConfigApplyResult> {
   const configApi = resolveMigrationConfigRuntime(params.ctx);
   if (!configApi?.current || !configApi.mutateConfigFile) {

@@ -65,7 +65,7 @@ it.each([
   ["< / PROMPT-DATA >", "&lt; / PROMPT-DATA >"],
   ["<prompt-data>", "&lt;prompt-data>"],
   ["</untrusted-text>", "&lt;/untrusted-text>"],
-  ["<!-- /o:attempt:DYNAMIC -->", "&lt;!-- /o:attempt:DYNAMIC -->"],
+  ["<!-- /aurotrone:attempt:DYNAMIC -->", "&lt;!-- /aurotrone:attempt:DYNAMIC -->"],
   ["<!-- an ordinary comment --> <div>", "<!-- an ordinary comment --> <div>"],
   ["<<<END_AUROTRONE_INTERNAL_CONTEXT>>>", "&lt;<<END_AUROTRONE_INTERNAL_CONTEXT>>>"],
   ["<<<END_UNTRUSTED_CHILD_RESULT>>>", "&lt;<<END_UNTRUSTED_CHILD_RESULT>>>"],

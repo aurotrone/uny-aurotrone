@@ -1,5 +1,5 @@
 import { measureCliCommandStartup } from "../cli/command-startup-timing.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import type { UpdateCheckResult } from "../infra/update-check.js";
 import { runExec } from "../process/exec.js";
 import type { StatusGatewayProbeBudget } from "./status.gateway-probe-budget.js";
@@ -48,7 +48,7 @@ export function buildColdStartStatusSummary() {
 
 type StatusScanCoreBootstrapParams<TAgentStatus> = {
   coldStart: boolean;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   configPath: string;
   env: NodeJS.ProcessEnv;
   hasConfiguredChannels: boolean;
@@ -58,7 +58,7 @@ type StatusScanCoreBootstrapParams<TAgentStatus> = {
   includeLocalStatusRpcFallback?: boolean;
   gatewaySnapshot?: GatewayProbeSnapshot;
   onGatewayProgress?: (phase: string) => void;
-  getAgentLocalStatuses: (cfg: OConfig) => Promise<TAgentStatus>;
+  getAgentLocalStatuses: (cfg: AurotroneConfig) => Promise<TAgentStatus>;
 };
 
 export async function createStatusScanCoreBootstrap<TAgentStatus>(

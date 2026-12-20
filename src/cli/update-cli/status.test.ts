@@ -34,12 +34,12 @@ import * as reportHealth from "../../infra/update-run-report-health.js";
 import { ABANDONED_UPDATE_RUN_MS } from "../../infra/update-run-timeouts.js";
 import { captureRetainedNativeWorkerSource } from "../../infra/worker-native-lifecycle.js";
 import {
-  closeOStateDatabaseAsync as closeState,
-  closeOStateDatabaseForTest as closeStateForTest,
-  openOStateDatabase as openState,
-} from "../../state/o-state-db.js";
-import { resolveOStateSqlitePath as statePathFor } from "../../state/o-state-db.paths.js";
-import { claimOStateOwnership } from "../../state/o-state-ownership-operations.js";
+  closeAurotroneStateDatabaseAsync as closeState,
+  closeAurotroneStateDatabaseForTest as closeStateForTest,
+  openAurotroneStateDatabase as openState,
+} from "../../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath as statePathFor } from "../../state/aurotrone-state-db.paths.js";
+import { claimAurotroneStateOwnership } from "../../state/aurotrone-state-ownership-operations.js";
 import * as packageWriteAccess from "../../update/package-write-access.js";
 import { VERSION } from "../../version.js";
 import * as restartHealthProbe from "../daemon-cli/restart-health-probe.js";
@@ -91,7 +91,7 @@ vi.mock("../../runtime.js", async (importOriginal) => ({
 vi.mock("../../infra/update-check.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../infra/update-check.js")>()),
   checkUpdateStatus: async () => ({
-    root: "/fixture/o",
+    root: "/fixture/aurotrone",
     installKind: "package",
     packageManager: "npm",
     registry: { latestVersion: "2026.9.2" },
@@ -99,7 +99,7 @@ vi.mock("../../infra/update-check.js", async (importOriginal) => ({
 }));
 vi.mock("./shared.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./shared.js")>()),
-  resolveUpdateRoot: async () => "/fixture/o",
+  resolveUpdateRoot: async () => "/fixture/aurotrone",
 }));
 
 const tempDirs = createTempDirTracker();
@@ -135,7 +135,7 @@ beforeEach(() => {
   callGateway.mockReset().mockRejectedValue(new Error("Gateway unavailable"));
   service.readCommand.mockResolvedValue(null);
   service.audit.mockResolvedValue({ ok: true, issues: [] });
-  const stateDir = tempDirs.make("o-update-status-");
+  const stateDir = tempDirs.make("aurotrone-update-status-");
   vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
   vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(stateDir, "aurotrone.json"));
 });
@@ -184,12 +184,12 @@ it.each([
   await fs.symlink(selected, path.join(prefix, "aurotrone"), "dir");
   if (fixture.name.startsWith("app-owned")) {
     await fs.writeFile(
-      path.join(selected, "o-install-owner.json"),
+      path.join(selected, "aurotrone-install-owner.json"),
       JSON.stringify({
         schemaVersion: 1,
         owner: "macos-app",
-        displayName: "O.app",
-        updateHint: "Update O.app to update this Gateway.",
+        displayName: "Aurotrone.app",
+        updateHint: "Update Aurotrone.app to update this Gateway.",
       }),
     );
   }
@@ -258,7 +258,7 @@ it.each([
     expect(outputText()).not.toContain("Run: aurotrone --profile work update");
   } else if (fixture.name.startsWith("app-owned")) {
     expect(result.releaseStatus.notice).toBe(
-      "O.app selected the active release, so this CLI cannot update it. To hand Gateway updates to this installation, follow https://docs.o.ai/platforms/mac/switch-to-npm",
+      "Aurotrone.app selected the active release, so this CLI cannot update it. To hand Gateway updates to this installation, follow https://docs.aurotrone.ai/platforms/mac/switch-to-npm",
     );
     expect(outputText()).not.toContain("sudo aurotrone update");
   } else if (fixture.name === "newer npm" || fixture.name === "unknown build") {
@@ -484,12 +484,12 @@ it.each(["late failure", "already reported", "not applicable"] as const)(
 
 it.each([false, true])("immutable coverage, not package updates (JSON: %s)", async (json) => {
   const immutable = {
-    root: "/opt/o",
+    root: "/opt/aurotrone",
     currentSha: "a".repeat(40),
-    currentPath: `/opt/o/releases/${"a".repeat(40)}`,
+    currentPath: `/opt/aurotrone/releases/${"a".repeat(40)}`,
     prepared: {
       sha: "b".repeat(40),
-      path: `/opt/o/releases/${"b".repeat(40)}`,
+      path: `/opt/aurotrone/releases/${"b".repeat(40)}`,
       buildDigest: "c".repeat(64),
       preparedAtMs: 123,
     },
@@ -514,7 +514,7 @@ it.each([false, true])("immutable coverage, not package updates (JSON: %s)", asy
     return;
   }
   expectOutput(
-    "immutable (/opt/o)",
+    "immutable (/opt/aurotrone)",
     "aaaaaaaaaaaa",
     "prepared bbbbbbbbbbbb",
     "activation unavailable",
@@ -602,7 +602,7 @@ it.each([true, false])(
     await closeState();
     closeStateForTest();
     const workerThreads = process.getBuiltinModule("node:worker_threads");
-    const admissionKey = "o.sqliteNativeRuntimeAdmission";
+    const admissionKey = "aurotrone.sqliteNativeRuntimeAdmission";
     const inheritedAdmission = workerThreads.getEnvironmentData(admissionKey);
     onTestFinished(() => workerThreads.setEnvironmentData(admissionKey, inheritedAdmission));
     workerThreads.setEnvironmentData(admissionKey, undefined);
@@ -635,8 +635,8 @@ it.each([true, false])(
     });
     const command = await import("./status.js");
     const ledger = await import("../../infra/update-run-ledger.js");
-    const readOwner = await import("../../state/o-state-db-readonly.js");
-    const workerRead = vi.spyOn(readOwner, "executeExistingOStateRead");
+    const readOwner = await import("../../state/aurotrone-state-db-readonly.js");
+    const workerRead = vi.spyOn(readOwner, "executeExistingAurotroneStateRead");
     let nativeFailure: unknown;
     expect(() => {
       try {
@@ -686,7 +686,7 @@ it.each([
     versions: { ...process.versions, node: "26.12.1" },
   });
   service.readCommand.mockResolvedValue({
-    programArguments: ["/fixture/node", "o.mjs", "gateway"],
+    programArguments: ["/fixture/node", "aurotrone.mjs", "gateway"],
   });
   service.resolveNodeRuntimeInfo.mockResolvedValue({
     status: state === "unsupported" ? "unsupported" : "supported",
@@ -702,7 +702,7 @@ it.each([
           source: "gateway-service",
           message: expect.stringContaining(version),
           requirement: expect.stringContaining(">=24.16.0 <25, or >=26.1.0"),
-          fixHint: expect.stringContaining("https://o.ai/install.sh"),
+          fixHint: expect.stringContaining("https://aurotrone.ai/install.sh"),
         },
       ],
     });
@@ -730,7 +730,7 @@ it.each([false, true])(
   "prioritizes an active update over availability (finished=%s)",
   async (finished) => {
     vi.spyOn(updateCheck, "checkUpdateStatus").mockResolvedValue({
-      root: "/fixture/o",
+      root: "/fixture/aurotrone",
       installKind: "package",
       packageManager: "npm",
       registry: { latestVersion: "9999.0.0" },
@@ -780,7 +780,7 @@ it.each([true, false])("unreadable migration preserves availability (JSON: %s)",
         "agents",
         "main",
         "agent",
-        "o-agent.sqlite",
+        "aurotrone-agent.sqlite",
       ),
     },
   ]);
@@ -823,7 +823,7 @@ it("separates validated import notices from current warnings without changing re
   const targets = ["main", "other"].map((agentId) => ({
     agentId,
     storePath: path.join(stateDir, "agents", agentId, "sessions", "sessions.json"),
-    sqlitePath: path.join(stateDir, "agents", agentId, "agent", "o-agent.sqlite"),
+    sqlitePath: path.join(stateDir, "agents", agentId, "agent", "aurotrone-agent.sqlite"),
   }));
   const warnings = [
     { code: "entry_invalid", message: "Missing sessionId.", sessionKey: "agent:main:invalid" },
@@ -882,7 +882,7 @@ it("preserves readable history when reconciliation is refused", async () => {
   const clock = vi.spyOn(Date, "now").mockReturnValue(now - 25 * 60 * 60_000);
   const run = createUpdateRun({ trigger: "cli" });
   clock.mockReturnValue(now);
-  claimOStateOwnership("test-supervisor", {
+  claimAurotroneStateOwnership("test-supervisor", {
     env: { ...process.env, AUROTRONE_SUPERVISOR_MODE: "external" },
   });
   vi.stubEnv("AUROTRONE_SUPERVISOR_MODE", "");
@@ -936,7 +936,7 @@ it.each(["none", "active"])(
 
 it("reports temporarily unavailable progress during offline maintenance", async () => {
   vi.spyOn(updateCheck, "checkUpdateStatus").mockResolvedValue({
-    root: "/fixture/o",
+    root: "/fixture/aurotrone",
     installKind: "package",
     packageManager: "npm",
     registry: { latestVersion: "9999.0.0" },
@@ -955,7 +955,7 @@ it("reports temporarily unavailable progress during offline maintenance", async 
   const owner = await captureRetainedNativeWorkerSource({
     runtimeGeneration: undefined,
   }).captureIndependentResource(
-    new URL("../../state/o-state-read-maintenance.test-support.ts", import.meta.url),
+    new URL("../../state/aurotrone-state-read-maintenance.test-support.ts", import.meta.url),
     { databasePath, kind: "offline" },
   );
   let report;

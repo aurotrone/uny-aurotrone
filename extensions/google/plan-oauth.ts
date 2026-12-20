@@ -7,23 +7,23 @@ import {
   sign,
   type KeyObject,
 } from "node:crypto";
-import { resolveExpiresAtMsFromDurationSeconds } from "o/plugin-sdk/number-runtime";
+import { resolveExpiresAtMsFromDurationSeconds } from "aurotrone/plugin-sdk/number-runtime";
 import type {
   ProviderAuthContext,
   ProviderAuthMethod,
   ProviderAuthResult,
-} from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/plugin-entry";
 import {
   buildOauthProviderAuthResult,
   generatePkceVerifierChallenge,
   ProviderAuthFailure,
   type OAuthCredential,
-} from "o/plugin-sdk/provider-auth";
+} from "aurotrone/plugin-sdk/provider-auth";
 import {
   startProviderOAuthLoopbackCallbackServer,
   waitForOAuthRedirect,
-} from "o/plugin-sdk/provider-auth-runtime";
-import { readProviderJsonObjectResponse } from "o/plugin-sdk/provider-http";
+} from "aurotrone/plugin-sdk/provider-auth-runtime";
+import { readProviderJsonObjectResponse } from "aurotrone/plugin-sdk/provider-http";
 import {
   createOAuthRefreshError,
   createOAuthRefreshResponseError,
@@ -31,9 +31,9 @@ import {
   parseOAuthAuthorizationInput,
   readOAuthRefreshErrorReason,
   withOAuthLoginAbort,
-} from "o/plugin-sdk/provider-oauth-runtime";
-import { fetchWithSsrFGuard } from "o/plugin-sdk/ssrf-runtime";
-import { readNonBlankString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-oauth-runtime";
+import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { readNonBlankString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { waitForGooglePlanChatPaste } from "./plan-chat-paste.js";
 import { readGooglePlanAuthError } from "./plan-errors.js";
 import { relayGooglePlanCode } from "./plan-node-relay.js";

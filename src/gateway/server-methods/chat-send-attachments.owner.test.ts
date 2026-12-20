@@ -19,14 +19,14 @@ import * as staging from "../../auto-reply/reply/stage-sandbox-media.js";
 import type { MsgContext, TemplateContext } from "../../auto-reply/templating.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { clearAgentRunContext } from "../../infra/agent-run-registry.js";
 import { loadOrCreateProcessDeviceIdentityAsync } from "../../infra/device-identity-async.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { createChatAbortOps } from "../chat-abort-ops.js";
 import { abortChatRunById } from "../chat-abort.js";
 import * as attachments from "../chat-attachments.js";
@@ -42,9 +42,9 @@ import {
 import { prepareAndAdmitChatSend } from "./chat-send-setup.js";
 import type { RespondFn } from "./types.js";
 
-const it = test.extend<{ state: OTestState }>({
+const it = test.extend<{ state: AurotroneTestState }>({
   state: async ({ task }, use) => {
-    await withOTestState({ label: task.name }, async (state) => {
+    await withAurotroneTestState({ label: task.name }, async (state) => {
       await loadOrCreateProcessDeviceIdentityAsync();
       await use(state);
     });
@@ -52,8 +52,8 @@ const it = test.extend<{ state: OTestState }>({
 });
 
 async function createUpload(
-  state: OTestState,
-  cfg: OConfig,
+  state: AurotroneTestState,
+  cfg: AurotroneConfig,
   params: ReturnType<typeof attachmentParams>,
   respond = vi.fn<RespondFn>(),
 ) {
@@ -117,7 +117,7 @@ it("stages a non-PDF upload above 50 MiB when mediaMaxMb admits it", async ({ st
     workspaceDir: state.workspaceDir,
   });
   const media = ctx.media![0]!;
-  expect(media.path).toMatch(/^media\/inbound\/o-staged-/u);
+  expect(media.path).toMatch(/^media\/inbound\/aurotrone-staged-/u);
   await expect(fs.stat(path.resolve(media.workspaceDir!, media.path!))).resolves.toMatchObject({
     size,
   });
@@ -172,13 +172,13 @@ it("stages managed session follow-ups in their projection and rejects unrelated 
 }) => {
   const repository = await initializeGitFixture(state.root, "repository", "README.md", "base");
   const checkout = state.path("checkout");
-  await requireGit(repository, ["worktree", "add", "--quiet", "-b", "o/guest", checkout]);
+  await requireGit(repository, ["worktree", "add", "--quiet", "-b", "aurotrone/guest", checkout]);
   const sessionKey = "agent:main:dashboard:managed-attachment";
   const worktree = makeWorktreeRecord(repository, "00000000-0000-4000-8000-000000000001", {
     name: "guest",
     repoFingerprint: "synthetic-attachment-repository",
     path: checkout,
-    branch: "o/guest",
+    branch: "aurotrone/guest",
     baseRef: "main",
     ownerId: sessionKey,
   });
@@ -192,7 +192,7 @@ it("stages managed session follow-ups in their projection and rejects unrelated 
         sandbox: { mode: "off", backend: "docker", workspaceAccess: "none" },
       },
     },
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
   setRuntimeConfigSnapshot(cfg);
   const entry = {
     sessionId: "managed-attachment-session",

@@ -5,7 +5,7 @@ import {
   inheritLegacyDefaultAgentId,
   tryGetLegacyDefaultAgentId,
 } from "../../../config/legacy.default-agent-owner.js";
-import type { OConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
+import type { AurotroneConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
 import { ensureRecord } from "../../../config/legacy.shared.js";
 import { normalizeAgentId } from "../../../routing/session-key.js";
 import {
@@ -21,7 +21,7 @@ import {
 type MutableRecord = Record<string, unknown>;
 
 function resolvePolicyOwner(params: {
-  cfg: OConfigWithLegacyRoster;
+  cfg: AurotroneConfigWithLegacyRoster;
   target: CronCodexRuntimePolicyTarget;
 }): { owner: MutableRecord; path: string; agentId: string } | undefined {
   const root = isRecord(params.cfg) ? params.cfg : {};
@@ -68,11 +68,11 @@ function resolvePolicyOwner(params: {
 }
 
 export function repairCronCodexRuntimePolicies(params: {
-  cfg: OConfigWithLegacyRoster;
+  cfg: AurotroneConfigWithLegacyRoster;
   targets: ReadonlyArray<CronCodexRuntimePolicyTarget>;
   blockedModelIdentities?: ReadonlySet<LegacyCodexModelIdentity>;
 }): {
-  config: OConfigWithLegacyRoster;
+  config: AurotroneConfigWithLegacyRoster;
   changes: string[];
   warnings: string[];
   blockedTargets: CronCodexRuntimePolicyTarget[];
@@ -147,7 +147,7 @@ export function repairCronCodexRuntimePolicies(params: {
 }
 
 export function planCronCodexRefRewriteAgainstPersistedConfig(params: {
-  cfg: OConfigWithLegacyRoster;
+  cfg: AurotroneConfigWithLegacyRoster;
   targets: ReadonlyArray<CronCodexRuntimePolicyTarget>;
   blockedModelIdentities?: ReadonlySet<LegacyCodexModelIdentity>;
   resolveFinalModelRef?: (input: { modelRef: string; agentId: string }) => ModelRefRepair;

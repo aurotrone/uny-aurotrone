@@ -1,10 +1,10 @@
-import { createPluginStateKeyedStoreV2ForTests } from "o/plugin-sdk/plugin-state-test-runtime";
-import { createOTestState } from "o/plugin-sdk/test-state";
+import { createPluginStateKeyedStoreV2ForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { expect, it, vi } from "vitest";
 import { A2aTaskStore } from "./task-store.js";
 
 it("settles a definite production storage-limit rejection without retaining a false success", async () => {
-  const state = await createOTestState({ label: "a2a-terminal-storage-limit" });
+  const state = await createAurotroneTestState({ label: "a2a-terminal-storage-limit" });
   try {
     type Terminal = Parameters<ConstructorParameters<typeof A2aTaskStore>[0]["register"]>[1];
     const durable = createPluginStateKeyedStoreV2ForTests<Terminal>(

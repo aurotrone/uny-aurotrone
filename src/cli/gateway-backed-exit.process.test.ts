@@ -71,7 +71,7 @@ it.each([
   { status: "ok" as const, text: "pong", exitCode: 0 },
   { status: "error" as const, text: "provider failed", exitCode: 1 },
 ])("exits $exitCode after an agent turn reports $status", async ({ status, text, exitCode }) => {
-  const root = tempDirs.make(`o-agent-turn-${status}-`);
+  const root = tempDirs.make(`aurotrone-agent-turn-${status}-`);
   const gateway = await startAgentTurnGateway({ status, text });
   const fixture = await remoteFixture(root, { url: gateway.url, token: gateway.token });
 
@@ -88,7 +88,7 @@ it.each([
 });
 
 it("lists nodes with an explicit positive timeout", async () => {
-  const root = tempDirs.make("o-nodes-timeout-");
+  const root = tempDirs.make("aurotrone-nodes-timeout-");
   const gateway = await startNodePairingGateway({ token: TEST_TOKEN });
   const fixture = await remoteFixture(root, { url: gateway.url, token: TEST_TOKEN });
 
@@ -107,7 +107,7 @@ it("lists nodes with an explicit positive timeout", async () => {
 it.each([true, false])(
   "reports the final node status outcome after a stored-device refusal (password accepted: %s)",
   async (passwordAccepted) => {
-    const root = tempDirs.make("o-node-status-fallback-");
+    const root = tempDirs.make("aurotrone-node-status-fallback-");
     const logFile = path.join(root, "cli.log");
     const verifiedUserRequired = "operator role policies require a verified user identity";
     const passwordRejected = "unauthorized: gateway password mismatch";
@@ -214,7 +214,7 @@ it.skipIf(process.platform === "win32").each([
       return { methods: ["node.list", "node.pair.list", "node.invoke"] };
     },
   );
-  const fixture = await remoteFixture(tempDirs.make("o-node-lookup-cancel-"), {
+  const fixture = await remoteFixture(tempDirs.make("aurotrone-node-lookup-cancel-"), {
     url: gateway.url,
     token: TEST_TOKEN,
   });
@@ -269,7 +269,7 @@ it.each([
     calls: ["diagnostics.stability"],
   },
 ])("uses stored auth for $label without persisting hello-issued tokens or state", async (test) => {
-  const root = tempDirs.make("o-stored-auth-");
+  const root = tempDirs.make("aurotrone-stored-auth-");
   const storedToken = "stored-device-token";
   const gateway: { url: string; calls: string[]; authInputs?: unknown[] } = await test.start(
     { deviceToken: storedToken },
@@ -291,7 +291,7 @@ it.each([
 it.each(process.platform === "win32" ? [true] : [true, false])(
   "reads gateway status without changing state (seeded=%s)",
   async (seeded) => {
-    const root = tempDirs.make("o-gateway-status-");
+    const root = tempDirs.make("aurotrone-gateway-status-");
     const pidLogPath = path.join(root, "entry-pids");
     const preloadPath = path.join(root, "track-entry-pid.mjs");
     const token = "configured-token";
@@ -302,7 +302,7 @@ it.each(process.platform === "win32" ? [true] : [true, false])(
       await seedDeviceAuth(root, stateDir, gateway.url, token);
     }
     const before = await snapshotSharedStateArtifacts(stateDir);
-    expect(Object.keys(before).includes("o.sqlite")).toBe(seeded);
+    expect(Object.keys(before).includes("aurotrone.sqlite")).toBe(seeded);
     if (!seeded) {
       await fs.writeFile(
         preloadPath,
@@ -344,7 +344,7 @@ it.each(process.platform === "win32" ? [true] : [true, false])(
 );
 
 it("rejects invalid remote config before a node pairing mutation without opening state", async () => {
-  const root = tempDirs.make("o-node-pairing-invalid-config-");
+  const root = tempDirs.make("aurotrone-node-pairing-invalid-config-");
   const gateway = await startNodePairingGateway({ token: "test-token" });
   const { stateDir, configPath } = await prepareGatewayCliFixture(root, {
     mode: "remtoe",
@@ -377,13 +377,13 @@ it("rejects invalid remote config before a node pairing mutation without opening
   expect(result.stderr).toContain("Aurotrone config is invalid");
   expect(result.stderr).toContain("gateway.mode");
   expect(gateway.calls).toEqual([]);
-  await expect(fs.stat(path.join(stateDir, "state", "o.sqlite"))).rejects.toMatchObject({
+  await expect(fs.stat(path.join(stateDir, "state", "aurotrone.sqlite"))).rejects.toMatchObject({
     code: "ENOENT",
   });
 });
 
 it("exits promptly after cron list emits complete output", async () => {
-  const root = tempDirs.make("o-gateway-cli-exit-");
+  const root = tempDirs.make("aurotrone-gateway-cli-exit-");
   const gateway = await startCliReadGateway(TEST_TOKEN);
   const { stateDir, configPath } = await remoteFixture(root, {
     url: gateway.url,
@@ -430,7 +430,7 @@ it("exits promptly after cron list emits complete output", async () => {
 });
 
 it("renders a devices list URL override without explicit credentials as expected guidance, not a crash", async () => {
-  const root = tempDirs.make("o-devices-list-explicit-auth-");
+  const root = tempDirs.make("aurotrone-devices-list-explicit-auth-");
   const { stateDir, configPath } = await prepareGatewayCliFixture(root, {
     mode: "local",
     auth: { mode: "token", token: "configured-token" },
@@ -452,7 +452,7 @@ it("renders a devices list URL override without explicit credentials as expected
 });
 
 it("renders a machine-mode cron lookup miss as expected guidance, not a crash", async () => {
-  const root = tempDirs.make("o-cron-lookup-miss-machine-");
+  const root = tempDirs.make("aurotrone-cron-lookup-miss-machine-");
   const gateway = await startCronLookupMissGateway(TEST_TOKEN, "missing-job");
   const fixture = await remoteFixture(root, { url: gateway.url, token: TEST_TOKEN });
   const result = await runIsolatedGatewayCli({

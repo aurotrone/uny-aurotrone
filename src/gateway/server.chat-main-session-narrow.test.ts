@@ -42,7 +42,7 @@ async function connect(port: number, user: string, scope = "operator.sessions.wr
   const ws = await openWs(port, {
     ...TRUSTED_BROWSER_HEADERS,
     "x-forwarded-user": user,
-    "x-o-scopes": scope,
+    "x-aurotrone-scopes": scope,
   });
   const root = path.join(process.env.AUROTRONE_STATE_DIR!, user);
   const connected = await connectReq(ws, {
@@ -71,7 +71,7 @@ async function configure(roles?: GatewayOperatorRolesConfig) {
       identityScopes: { [IDENTITY]: ["operator.admin"] },
       trustedProxy: {
         userHeader: "x-forwarded-user",
-        requiredHeaders: ["x-forwarded-proto", "x-o-scopes"],
+        requiredHeaders: ["x-forwarded-proto", "x-aurotrone-scopes"],
         allowUsers: [IDENTITY, MEMBER, OWNER],
         allowLoopback: true,
       },

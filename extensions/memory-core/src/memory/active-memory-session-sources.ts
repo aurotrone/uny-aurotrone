@@ -1,17 +1,17 @@
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/memory-core-host-engine-foundation";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
 import {
   loadArchivedSessionsAsync,
   loadMemorySessionMetadataBatchAsync,
-} from "o/plugin-sdk/memory-core-host-engine-sessions";
-import { resolveStorePath } from "o/plugin-sdk/session-store-paths";
-import { extractTranscriptIdentityFromSessionsMemoryHit } from "o/plugin-sdk/session-transcript-hit";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-sessions";
+import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-paths";
+import { extractTranscriptIdentityFromSessionsMemoryHit } from "aurotrone/plugin-sdk/session-transcript-hit";
 import { isActiveMemoryRecallSession } from "../active-memory-recall-session.js";
 import type { MemorySourceFileStateRow } from "./manager-source-state.js";
 
 export async function resolveActiveMemoryRecallSources(params: {
   rows: readonly MemorySourceFileStateRow[];
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
 }): Promise<MemorySourceFileStateRow[]> {
   const excluded = new Set<string>();

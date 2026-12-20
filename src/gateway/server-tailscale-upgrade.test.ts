@@ -26,7 +26,7 @@ describe("managed Tailscale upgrade", () => {
     const fixture = fileURLToPath(
       new URL("../../test/fixtures/tailscale-legacy-route-fixture.mjs", import.meta.url),
     );
-    const marker = path.join(tempDirs.make("o-tailscale-upgrade-"), "state");
+    const marker = path.join(tempDirs.make("aurotrone-tailscale-upgrade-"), "state");
     await symlink(fixture, path.join(path.dirname(marker), "tailscale"));
     await writeFile(marker, JSON.stringify(config));
     vi.stubEnv("PATH", `${path.dirname(marker)}${path.delimiter}${process.env.PATH ?? ""}`);

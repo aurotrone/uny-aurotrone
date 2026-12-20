@@ -1,46 +1,46 @@
-package ai.o.app.chat
+package ai.aurotrone.app.chat
 
-import ai.o.app.GatewayModelCatalogResult
-import ai.o.app.GatewayModelSummary
-import ai.o.app.asArrayOrNull
-import ai.o.app.asBooleanOrNull
-import ai.o.app.asJsonStringOrNull
-import ai.o.app.asLongOrNull
-import ai.o.app.asObjectOrNull
-import ai.o.app.asStringOrNull
-import ai.o.app.gateway.ChatSendAck
-import ai.o.app.gateway.GatewayLoadedImage
-import ai.o.app.gateway.GatewayLoadedMedia
-import ai.o.app.gateway.GatewayMediaKind
-import ai.o.app.gateway.GatewayMethod
-import ai.o.app.gateway.GatewayRequestDefinitiveFailure
-import ai.o.app.gateway.GatewayRequestNotEnqueued
-import ai.o.app.gateway.GatewayRequestOutcomeUnknown
-import ai.o.app.gateway.GatewayRequestRejected
-import ai.o.app.gateway.GatewayRequestTooLarge
-import ai.o.app.gateway.GatewaySession
-import ai.o.app.gateway.GatewaySessionRouting
-import ai.o.app.gateway.QuestionAnswers
-import ai.o.app.gateway.QuestionGetResult
-import ai.o.app.gateway.QuestionListResult
-import ai.o.app.gateway.QuestionRecord
-import ai.o.app.gateway.SessionObserverDigest
-import ai.o.app.gateway.SessionReactionEvent
-import ai.o.app.gateway.SessionReactionsListParams
-import ai.o.app.gateway.SessionReactionsListResult
-import ai.o.app.gateway.SessionReactionsSetParams
-import ai.o.app.gateway.SessionReactionsSetResult
-import ai.o.app.gateway.isInboundMediaSource
-import ai.o.app.gateway.parseChatSendAck
-import ai.o.app.i18n.NativeText
-import ai.o.app.i18n.nativeText
-import ai.o.app.i18n.resolveOptionalNativeText
-import ai.o.app.i18n.verbatimText
-import ai.o.app.nonBlankString
-import ai.o.app.parseGatewayModelCatalog
-import ai.o.app.providerQualifiedRef
-import ai.o.app.resolveAgentIdFromMainSessionKey
-import ai.o.app.selectedChatModelSendBlockingReason
+import ai.aurotrone.app.GatewayModelCatalogResult
+import ai.aurotrone.app.GatewayModelSummary
+import ai.aurotrone.app.asArrayOrNull
+import ai.aurotrone.app.asBooleanOrNull
+import ai.aurotrone.app.asJsonStringOrNull
+import ai.aurotrone.app.asLongOrNull
+import ai.aurotrone.app.asObjectOrNull
+import ai.aurotrone.app.asStringOrNull
+import ai.aurotrone.app.gateway.ChatSendAck
+import ai.aurotrone.app.gateway.GatewayLoadedImage
+import ai.aurotrone.app.gateway.GatewayLoadedMedia
+import ai.aurotrone.app.gateway.GatewayMediaKind
+import ai.aurotrone.app.gateway.GatewayMethod
+import ai.aurotrone.app.gateway.GatewayRequestDefinitiveFailure
+import ai.aurotrone.app.gateway.GatewayRequestNotEnqueued
+import ai.aurotrone.app.gateway.GatewayRequestOutcomeUnknown
+import ai.aurotrone.app.gateway.GatewayRequestRejected
+import ai.aurotrone.app.gateway.GatewayRequestTooLarge
+import ai.aurotrone.app.gateway.GatewaySession
+import ai.aurotrone.app.gateway.GatewaySessionRouting
+import ai.aurotrone.app.gateway.QuestionAnswers
+import ai.aurotrone.app.gateway.QuestionGetResult
+import ai.aurotrone.app.gateway.QuestionListResult
+import ai.aurotrone.app.gateway.QuestionRecord
+import ai.aurotrone.app.gateway.SessionObserverDigest
+import ai.aurotrone.app.gateway.SessionReactionEvent
+import ai.aurotrone.app.gateway.SessionReactionsListParams
+import ai.aurotrone.app.gateway.SessionReactionsListResult
+import ai.aurotrone.app.gateway.SessionReactionsSetParams
+import ai.aurotrone.app.gateway.SessionReactionsSetResult
+import ai.aurotrone.app.gateway.isInboundMediaSource
+import ai.aurotrone.app.gateway.parseChatSendAck
+import ai.aurotrone.app.i18n.NativeText
+import ai.aurotrone.app.i18n.nativeText
+import ai.aurotrone.app.i18n.resolveOptionalNativeText
+import ai.aurotrone.app.i18n.verbatimText
+import ai.aurotrone.app.nonBlankString
+import ai.aurotrone.app.parseGatewayModelCatalog
+import ai.aurotrone.app.providerQualifiedRef
+import ai.aurotrone.app.resolveAgentIdFromMainSessionKey
+import ai.aurotrone.app.selectedChatModelSendBlockingReason
 import android.util.Log
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -2000,7 +2000,7 @@ class ChatController internal constructor(
     if (root["ok"] != JsonPrimitive(true) ||
       obj == null ||
       obj["role"].asJsonStringOrNull() != "assistant" ||
-      obj["__o"].asObjectOrNull()?.get("id").asJsonStringOrNull() != entryId
+      obj["__aurotrone"].asObjectOrNull()?.get("id").asJsonStringOrNull() != entryId
     ) {
       return ChatFullMessageState.Failed
     }
@@ -7614,7 +7614,7 @@ class ChatController internal constructor(
     val normalizedRunId = runId?.trim()?.takeIf(String::isNotEmpty) ?: return
     val verifiedOwner = owner?.takeIf { it.routingVerified } ?: return
     val message = payload["message"].asObjectOrNull()
-    val canonical = message?.get("oPrivateCommand").asObjectOrNull()
+    val canonical = message?.get("aurotronePrivateCommand").asObjectOrNull()
     val text =
       (canonical?.get("text").asStringOrNull() ?: parseAssistantDeltaText(payload))
         ?.trim()
@@ -7897,7 +7897,7 @@ class ChatController internal constructor(
           }
         }
         // Failed reads retry on health; successful snapshots wait for a change event.
-        Log.w("OChat", "Progress card refresh failed: ${err.message}")
+        Log.w("AurotroneChat", "Progress card refresh failed: ${err.message}")
       }
     }
   }
@@ -8530,7 +8530,7 @@ class ChatController internal constructor(
     val obj = payload["message"].asObjectOrNull() ?: throw InvalidHistoryCursor()
     // Anchored activity can precede the cursor. A full page owns its composed
     // position; never append it at the tail and commit past it (Apple parity).
-    if (obj["__o"]
+    if (obj["__aurotrone"]
         .asObjectOrNull()
         ?.get("transcriptPosition")
         .asObjectOrNull()
@@ -8576,7 +8576,7 @@ class ChatController internal constructor(
     maxChars: Int = 8_000,
   ): ChatMessage? {
     val role = normalizeVisibleChatMessageRole(obj["role"].asStringOrNull()) ?: return null
-    val metadata = obj["__o"].asObjectOrNull()
+    val metadata = obj["__aurotrone"].asObjectOrNull()
     val content =
       if (role == "toolresult") {
         listOfNotNull(parseToolActivityContent(obj, resultBlock = true, topLevel = true))
@@ -8592,7 +8592,7 @@ class ChatController internal constructor(
       id = UUID.randomUUID().toString(),
       role = role,
       content = content,
-      privateCommandRedactedContent = obj["oPrivateCommand"].asObjectOrNull()?.let(::parseChatMessageContents),
+      privateCommandRedactedContent = obj["aurotronePrivateCommand"].asObjectOrNull()?.let(::parseChatMessageContents),
       timestampMs = obj["timestamp"].asLongOrNull(),
       idempotencyKey = obj["idempotencyKey"].asStringOrNull(),
       runId =
@@ -8600,7 +8600,7 @@ class ChatController internal constructor(
           ?: if (role == "user") {
             normalizeChatRunId(metadata?.get("idempotencyKey")) ?: normalizeChatRunId(obj["idempotencyKey"])
           } else {
-            normalizeChatRunId(obj["runId"]) ?: normalizeChatRunId(obj["oStreamFallback"].asObjectOrNull()?.get("runId"))
+            normalizeChatRunId(obj["runId"]) ?: normalizeChatRunId(obj["aurotroneStreamFallback"].asObjectOrNull()?.get("runId"))
           },
       steerTargetRunId =
         metadata
@@ -8616,7 +8616,7 @@ class ChatController internal constructor(
       turnBoundary = metadata?.get("turnBoundary") == JsonPrimitive(true),
       phase = if (role == "assistant") parseChatAssistantPhase(obj) else null,
       isError = isChatToolError(obj) || obj["stopReason"].asStringOrNull() in setOf("error", "aborted"),
-      isSyntheticDisplay = obj["oMessageToolMirror"].asObjectOrNull() != null || obj["oStreamFallback"].asObjectOrNull() != null,
+      isSyntheticDisplay = obj["aurotroneMessageToolMirror"].asObjectOrNull() != null || obj["aurotroneStreamFallback"].asObjectOrNull() != null,
       truncated =
         truncated == JsonPrimitive(true) ||
           (truncated == null && content.any { it.type == "text" && it.text?.length == maxChars + legacySuffix.length && it.text.endsWith(legacySuffix) }),
@@ -8625,7 +8625,7 @@ class ChatController internal constructor(
       senderLabel = obj["senderLabel"].asJsonStringOrNull()?.trim()?.takeIf { role == "user" && it.isNotEmpty() },
       provider = obj["provider"].asJsonStringOrNull()?.trim()?.takeIf(String::isNotEmpty),
       model = obj["model"].asJsonStringOrNull()?.trim()?.takeIf(String::isNotEmpty),
-      deliveryMirror = parseChatDeliveryMirror(obj["oDeliveryMirror"]),
+      deliveryMirror = parseChatDeliveryMirror(obj["aurotroneDeliveryMirror"]),
       usage = parseChatMessageUsage(obj),
       cost = parseChatMessageCost(obj),
       sourceTools = parseChatSourceTools(obj, role),
@@ -8650,8 +8650,8 @@ class ChatController internal constructor(
     message: JsonObject,
     role: String,
   ): ChatTranscriptMarker? {
-    val obj = message["__o"].asObjectOrNull()
-    if (role == "custom" && message["customType"].asStringOrNull() == "o.project-move") {
+    val obj = message["__aurotrone"].asObjectOrNull()
+    if (role == "custom" && message["customType"].asStringOrNull() == "aurotrone.project-move") {
       val projectName = message["details"].asObjectOrNull()?.get("projectName").asStringOrNull() ?: return null
       return ChatTranscriptMarker(kind = "project-move", id = obj?.get("id").asJsonStringOrNull(), projectName = projectName)
     }
@@ -9449,7 +9449,7 @@ internal fun parseChatMessageContent(el: JsonElement): ChatMessageContent? {
 }
 
 private fun parseChatAssistantPhase(obj: JsonObject): String? {
-  if (!obj["oStreamFallback"]
+  if (!obj["aurotroneStreamFallback"]
       .asObjectOrNull()
       ?.get("itemId")
       .asJsonStringOrNull()
@@ -9709,14 +9709,14 @@ internal fun parseChatMessageCost(obj: JsonObject): ChatMessageCost? {
 
 /**
  * When the Gateway rewrites a user turn (e.g. with a voice transcription) the photo can survive
- * only in `__o.media`. Restore managed and canonical inbound images; inbound
+ * only in `__aurotrone.media`. Restore managed and canonical inbound images; inbound
  * references are loaded through the Gateway's authenticated assistant-media route.
  */
 private fun parseHistoryMediaImages(
   obj: JsonObject,
   existing: List<ChatMessageContent>,
 ): List<ChatMessageContent> {
-  val facts = obj["__o"].asObjectOrNull()?.get("media").asArrayOrNull() ?: return emptyList()
+  val facts = obj["__aurotrone"].asObjectOrNull()?.get("media").asArrayOrNull() ?: return emptyList()
   return facts.mapNotNull { element ->
     val fact = element.asObjectOrNull() ?: return@mapNotNull null
     val mimeType = fact["contentType"].asStringOrNull()
@@ -9742,7 +9742,7 @@ private fun parseHistoryMediaImages(
 }
 
 /**
- * Merges legacy `MediaPaths`/`MediaTypes` audio rows with canonical `__o.media` facts.
+ * Merges legacy `MediaPaths`/`MediaTypes` audio rows with canonical `__aurotrone.media` facts.
  * When both describe the same file, the canonical fact wins (it carries duration, size and
  * transcription provenance) and the legacy row only fills a missing MIME type, so one audio row
  * is emitted per voice note.
@@ -9794,12 +9794,12 @@ private fun parseLegacyTranscriptAudioContents(obj: JsonObject): List<ChatMessag
 }
 
 /**
- * Canonical transcript rows keep a sent voice note only as a durable `__o.media` fact
+ * Canonical transcript rows keep a sent voice note only as a durable `__aurotrone.media` fact
  * (kind, label, duration); restore the voice row from it so history refreshes keep it.
  * Playback of `media://inbound/...` stays with the inbound loader, so no URL is guessed here.
  */
 private fun parseHistoryMediaAudio(obj: JsonObject): List<ChatMessageContent> {
-  val facts = obj["__o"].asObjectOrNull()?.get("media").asArrayOrNull() ?: return emptyList()
+  val facts = obj["__aurotrone"].asObjectOrNull()?.get("media").asArrayOrNull() ?: return emptyList()
   return facts.mapNotNull { element ->
     val fact = element.asObjectOrNull() ?: return@mapNotNull null
     val mimeType = fact["contentType"].asStringOrNull() ?: fact["mimeType"].asStringOrNull()

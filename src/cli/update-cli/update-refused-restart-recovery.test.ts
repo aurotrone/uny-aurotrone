@@ -7,7 +7,7 @@ import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js"
 import { readUpdateRunDriver } from "../../infra/update-run-driver.js";
 import { deadDriverFixture } from "../../infra/update-run-fixture.test-support.js";
 import * as ledger from "../../infra/update-run-ledger.js";
-import * as state from "../../state/o-state-db.js";
+import * as state from "../../state/aurotrone-state-db.js";
 import { formatGatewayServiceInstallationDrift } from "../daemon-cli/shared.js";
 import {
   readRefusedRestartRecovery,
@@ -17,8 +17,8 @@ import {
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(async () => {
-  await state.closeOStateDatabaseAsync();
-  state.closeOStateDatabaseForTest();
+  await state.closeAurotroneStateDatabaseAsync();
+  state.closeAurotroneStateDatabaseForTest();
 });
 
 const NOTICE =
@@ -34,17 +34,17 @@ function writePackage(root: string, version: string) {
 }
 
 function pnpmSwitch(candidate: "registry" | "tarball" | "pnpm11-group" = "registry") {
-  const base = tempDirs.make("o-refused-restart-");
+  const base = tempDirs.make("aurotrone-refused-restart-");
   const storeEntry = (home: string, version: string, hash: string) =>
-    path.join(home, "store/v11/links/@/o", version, hash, "node_modules/o");
+    path.join(home, "store/v11/links/@/aurotrone", version, hash, "node_modules/aurotrone");
   const home = path.join(fs.realpathSync(base), "pnpm-home");
   const project = path.join(home, "global", "v11", "708-1a1f51a997e-d997f18d74ab61bc");
   const candidates = {
     registry: storeEntry(home, "2026.11.6", "b2"),
-    tarball: path.join(project, "node_modules/.pnpm/o@file+x.tgz/node_modules/o"),
+    tarball: path.join(project, "node_modules/.pnpm/aurotrone@file+x.tgz/node_modules/aurotrone"),
     "pnpm11-group": path.join(
       project,
-      ".pnpm/o@2026.11.6_@opentelemetry+api@1.10.0/node_modules/o",
+      ".pnpm/aurotrone@2026.11.6_@opentelemetry+api@1.10.0/node_modules/aurotrone",
     ),
   };
   const current = writePackage(candidates[candidate], "2026.11.6");
@@ -118,7 +118,7 @@ describe.skipIf(process.platform === "win32")("refused pnpm Gateway restart reco
     { name: "a live driver that is not an ancestor", unrelated: true },
     { name: "a dead driver", dead: true },
     { name: "an npm install", root: "npm" },
-    { name: "a service outside pnpm", service: "/opt/o" },
+    { name: "a service outside pnpm", service: "/opt/aurotrone" },
     { name: "a service of another pnpm home", service: "foreign" },
     { name: "a service already on this package", service: "current" },
     { name: "a service this installation does not own", owned: false },
@@ -242,9 +242,9 @@ describe.skipIf(process.platform === "win32")("refused pnpm Gateway restart reco
 
   it("gateway status replaces the generic drift advice only when a verified step is known", () => {
     const drift = {
-      serviceRoot: "/pnpm-home/store/v11/links/@/o/2026.11.5/a1/node_modules/o",
+      serviceRoot: "/pnpm-home/store/v11/links/@/aurotrone/2026.11.5/a1/node_modules/aurotrone",
       serviceVersion: "2026.11.5",
-      activeRoot: "/pnpm-home/global/v11/708/node_modules/o",
+      activeRoot: "/pnpm-home/global/v11/708/node_modules/aurotrone",
       activeVersion: "2026.11.6",
     };
     const facts = `CLI 2026.11.6 at ${drift.activeRoot} differs from the Gateway service's 2026.11.5 at ${drift.serviceRoot}.`;

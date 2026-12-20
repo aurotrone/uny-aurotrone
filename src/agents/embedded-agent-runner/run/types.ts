@@ -330,7 +330,7 @@ export type EmbeddedRunAttemptResult = {
   messagesSnapshot: AgentMessage[];
   pluginRuntimeRefreshMessages?: AgentMessage[];
   settledTurnFinalizationContext?:
-    | { readonly source: "o-transcript"; readonly messages: readonly AgentMessage[] }
+    | { readonly source: "aurotrone-transcript"; readonly messages: readonly AgentMessage[] }
     | { readonly source: "harness"; readonly data: unknown }
     | { readonly source: "unavailable" };
   beforeAgentFinalizeRevisionReason?: string;

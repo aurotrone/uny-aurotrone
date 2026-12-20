@@ -1,10 +1,10 @@
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
 import type { MentionPatternsMode, MentionPatternsPolicyConfig } from "../config/types.messages.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
 export type ResolveMentionPatternPolicyParams = {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   provider?: string;
   conversationId?: string | null;
   providerPolicy?: MentionPatternsPolicyConfig;
@@ -19,7 +19,7 @@ export type ResolvedMentionPatternPolicy = {
 };
 
 function resolveProviderMentionPatternsPolicy(
-  cfg: OConfig | undefined,
+  cfg: AurotroneConfig | undefined,
   provider: string | undefined,
 ): MentionPatternsPolicyConfig | undefined {
   if (!cfg || !provider) {

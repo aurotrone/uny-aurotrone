@@ -1,8 +1,8 @@
-import type { DiscordAccountConfig, OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { enqueueKeyedTask } from "o/plugin-sdk/keyed-async-queue";
-import type { PluginServiceSchedulerV1 } from "o/plugin-sdk/plugin-entry";
-import { createSubsystemLogger, type RuntimeEnv } from "o/plugin-sdk/runtime-env";
+import type { DiscordAccountConfig, AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { enqueueKeyedTask } from "aurotrone/plugin-sdk/keyed-async-queue";
+import type { PluginServiceSchedulerV1 } from "aurotrone/plugin-sdk/plugin-entry";
+import { createSubsystemLogger, type RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
 import type { APIVoiceState, Client } from "../internal/discord.js";
 import type { DiscordLivePolicyReader } from "../monitor/live-policy.js";
 import { formatMention } from "../target-parsing.js";
@@ -89,7 +89,7 @@ export class DiscordVoiceManager {
     scheduler: PluginServiceSchedulerV1;
     readPolicy?: DiscordLivePolicyReader;
     client: Client;
-    readConfig: () => OConfig;
+    readConfig: () => AurotroneConfig;
     discordConfig: DiscordAccountConfig;
     accountId: string;
     runtime: RuntimeEnv;

@@ -130,7 +130,7 @@ it("uses the channel picker and clears the account filter when the channel chang
   });
   const container = renderInto(props);
   await updatePickers(container);
-  const selects = container.querySelectorAll<SelectPicker>("o-select-picker");
+  const selects = container.querySelectorAll<SelectPicker>("aurotrone-select-picker");
   const channel = selects.item(0);
   const account = selects.item(1);
   expect(selects).toHaveLength(2);
@@ -196,7 +196,7 @@ it.each(["approve", "dismiss"] as const)(
     );
     const container = renderInto(props, view);
     const confirm = container.querySelector<HTMLButtonElement>(
-      "o-modal-actions button:last-child",
+      "aurotrone-modal-actions button:last-child",
     )!;
     const buttons = Array.from(
       container.querySelectorAll<HTMLButtonElement>(".channels-pairing-request__actions button"),
@@ -315,7 +315,7 @@ it("lets an admin link the approved sender to themselves or another person", asy
     renderChannelPairingPrompt,
   );
   await updatePickers(container);
-  const picker = container.querySelector<SelectPicker>("o-select-picker")!;
+  const picker = container.querySelector<SelectPicker>("aurotrone-select-picker")!;
   await openPicker(picker);
   expect(
     [...picker.querySelectorAll<HTMLElement>('[role="option"]')].map((option) => [

@@ -2,7 +2,7 @@ import { note } from "../../packages/terminal-core/src/note.js";
 import { formatCliCommand } from "../cli/command-format.js";
 import { resolveGatewayPort } from "../config/config.js";
 import { isDefaultInstallIdentity } from "../config/paths.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   resolveGatewayLaunchAgentLabel,
   resolveNodeLaunchAgentLabel,
@@ -28,7 +28,7 @@ import { classifySystemdUnavailableDetail } from "../daemon/systemd-unavailable.
 import { resolveGatewayBindHost, resolveGatewayRequiredListenHosts } from "../gateway/net.js";
 import { NON_DEFAULT_INSTALL_SERVICE_SKIP_REASON } from "../infra/gateway-supervision.js";
 import { formatInstallOwnerMessage, readInstallOwner } from "../infra/install-owner.js";
-import { resolveOPackageRoot } from "../infra/o-root.js";
+import { resolveAurotronePackageRoot } from "../infra/aurotrone-root.js";
 import { formatPortDiagnostics, isExpectedGatewayListeners } from "../infra/ports-format.js";
 import { inspectPortConnections, inspectPortUsage } from "../infra/ports-inspect.js";
 import type { PortConnection } from "../infra/ports-types.js";
@@ -181,7 +181,7 @@ function renderEstablishedGatewayConnections(connections: PortConnection[]): str
 }
 
 async function maybeReportEstablishedGatewayClients(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   deep: boolean,
   port?: number,
 ): Promise<void> {
@@ -196,7 +196,7 @@ async function maybeReportEstablishedGatewayClients(
   }
 }
 
-async function noteGatewayPortDiagnostics(cfg: OConfig, deep: boolean): Promise<boolean> {
+async function noteGatewayPortDiagnostics(cfg: AurotroneConfig, deep: boolean): Promise<boolean> {
   const port = resolveGatewayPort(cfg, process.env);
   const bindHost = await resolveGatewayBindHost(
     cfg.gateway?.bind ?? "loopback",
@@ -228,7 +228,7 @@ async function noteGatewayServiceInspectionFailure(
 }
 
 export async function maybeRepairGatewayDaemon(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   runtime: RuntimeEnv;
   prompter: DoctorPrompter;
   options: DoctorOptions;
@@ -255,7 +255,7 @@ export async function maybeRepairGatewayDaemon(params: {
     return;
   }
 
-  const root = await resolveOPackageRoot({
+  const root = await resolveAurotronePackageRoot({
     moduleUrl: import.meta.url,
     argv1: process.argv[1],
   });

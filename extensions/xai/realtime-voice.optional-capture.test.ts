@@ -2,13 +2,13 @@ import { beforeEach, expect, it, vi } from "vitest";
 
 const { FakeWebSocket } = await vi.hoisted(() => import("./realtime-voice-socket.test-support.js"));
 const mocks = vi.hoisted(() => ({
-  capture: vi.fn<typeof import("o/plugin-sdk/proxy-capture").captureWsEventAsync>(),
+  capture: vi.fn<typeof import("aurotrone/plugin-sdk/proxy-capture").captureWsEventAsync>(),
   proxyAgent: { fixture: "configured-proxy" },
 }));
 
 vi.mock("./ws-runtime.js", () => ({ WebSocket: FakeWebSocket }));
-vi.mock("o/plugin-sdk/proxy-capture", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/proxy-capture")>()),
+vi.mock("aurotrone/plugin-sdk/proxy-capture", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/proxy-capture")>()),
   captureWsEventAsync: mocks.capture,
   resolveDebugProxySettings: () => ({ enabled: true }),
   createDebugProxyWebSocketAgent: () => mocks.proxyAgent,

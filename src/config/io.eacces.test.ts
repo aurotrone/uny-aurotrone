@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { createConfigIO, resetConfigRuntimeState, writeConfigFile } from "./io.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 
 function makeUnreadableConfigFs(configPath: string): typeof fsNode {
   const eacces = Object.assign(new Error("EACCES: permission denied"), { code: "EACCES" });
@@ -28,8 +28,8 @@ function makeUnreadableConfigFs(configPath: string): typeof fsNode {
 }
 
 const tempRoots = useAutoCleanupTempDirTracker(afterEach);
-function fixture(extra: Partial<OConfig> = {}) {
-  const home = tempRoots.make("o-unreadable-");
+function fixture(extra: Partial<AurotroneConfig> = {}) {
+  const home = tempRoots.make("aurotrone-unreadable-");
   const stateDir = path.join(home, ".aurotrone");
   fsNode.mkdirSync(stateDir, { recursive: true, mode: 0o700 });
   const configPath = path.join(stateDir, "aurotrone.json");
@@ -37,7 +37,7 @@ function fixture(extra: Partial<OConfig> = {}) {
     gateway: { mode: "local", port: 18789, auth: { mode: "token" } },
     meta: { lastTouchedVersion: "2026.5.3-1" },
     ...extra,
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
   const liveBytes = `${JSON.stringify(liveConfig, null, 2)}\n`;
   fsNode.writeFileSync(configPath, liveBytes, { mode: 0o600 });
   return { home, stateDir, configPath, liveBytes };
@@ -52,7 +52,7 @@ const rejection = {
   code: "CONFIG_WRITE_REJECTED",
   reasons: expect.arrayContaining(["unreadable-config-before-write"]),
 };
-const skeletal: OConfig = { channels: { telegram: { enabled: true } } };
+const skeletal: AurotroneConfig = { channels: { telegram: { enabled: true } } };
 
 it("refuses an unreadable config even when size-drop writes are allowed", async () => {
   const f = fixture({ ...skeletal, agents: { entries: { main: {} } } });

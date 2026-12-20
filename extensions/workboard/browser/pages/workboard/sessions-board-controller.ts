@@ -7,7 +7,7 @@ import type {
   WorkboardSessionsBoardRevision,
   WorkboardSessionsBoardView,
 } from "@aurotrone/workboard-contract";
-import type { ControlUiHost, ControlUiSession } from "o/plugin-sdk/control-ui";
+import type { ControlUiHost, ControlUiSession } from "aurotrone/plugin-sdk/control-ui";
 import { isWorkboardReadRefused } from "../../api/gateway.ts";
 import { t } from "../../i18n/index.ts";
 import { formatUiError } from "../../lib/format-error.ts";
@@ -59,7 +59,7 @@ export function createSessionsBoardController(host: BoardDockHost, notify: () =>
   };
   const storageKey = (id: string) =>
     gatewayId && viewerProfileId
-      ? `o.workboard.sessions.people:${JSON.stringify([gatewayId, viewerProfileId, id])}`
+      ? `aurotrone.workboard.sessions.people:${JSON.stringify([gatewayId, viewerProfileId, id])}`
       : undefined;
   const resetIdentity = () => {
     identityLoad = undefined;

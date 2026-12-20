@@ -1,5 +1,5 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { withFetchPreconnect, withServer } from "o/plugin-sdk/test-env";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { withFetchPreconnect, withServer } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { MSTeamsAccessTokenProvider } from "./attachments/types.js";
 import { buildTeamsFileInfoCard } from "./graph-chat.js";
@@ -282,7 +282,7 @@ describe("graph upload helpers", () => {
 
       expectGraphUploadFetch(
         fetchFn,
-        "https://graph.microsoft.com/v1.0/sites/site-123/drive/root:/OShared/b.txt:/content?@microsoft.graph.conflictBehavior=rename",
+        "https://graph.microsoft.com/v1.0/sites/site-123/drive/root:/AurotroneShared/b.txt:/content?@microsoft.graph.conflictBehavior=rename",
         contentType,
       );
       expect(result).toEqual({
@@ -308,7 +308,7 @@ describe("graph upload helpers", () => {
 
     expectGraphUploadFetch(
       fetchFn,
-      "https://graph.microsoft.com/v1.0/sites/site-123/drive/root:/OShared/image-1.png:/content?@microsoft.graph.conflictBehavior=rename",
+      "https://graph.microsoft.com/v1.0/sites/site-123/drive/root:/AurotroneShared/image-1.png:/content?@microsoft.graph.conflictBehavior=rename",
     );
     const result = await getDriveItemProperties({
       siteId: "site-123",
@@ -677,7 +677,7 @@ describe("graph upload send authority", () => {
       }> = [];
       let authority = createGraphSendAuthority();
       let revokeOnRedirect = false;
-      const uploadPath = "/v1.0/sites/site-123/drive/root:/OShared/a.txt:/content";
+      const uploadPath = "/v1.0/sites/site-123/drive/root:/AurotroneShared/a.txt:/content";
       const linkPath = "/v1.0/sites/site-123/drive/items/item-1/createLink";
       const redirectPath = `/redirected/${redirectedStep}`;
 

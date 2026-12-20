@@ -1,11 +1,11 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { recordChannelBotPairLoopAndCheckSuppression } from "o/plugin-sdk/channel-inbound";
-import { createChannelIngressQueueForTests } from "o/plugin-sdk/channel-ingress-test-runtime";
-import { MediaFetchError } from "o/plugin-sdk/media-runtime";
-import type * as RoutingModule from "o/plugin-sdk/routing";
-import * as sqliteRuntimeTesting from "o/plugin-sdk/sqlite-runtime-testing";
+import { recordChannelBotPairLoopAndCheckSuppression } from "aurotrone/plugin-sdk/channel-inbound";
+import { createChannelIngressQueueForTests } from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
+import { MediaFetchError } from "aurotrone/plugin-sdk/media-runtime";
+import type * as RoutingModule from "aurotrone/plugin-sdk/routing";
+import * as sqliteRuntimeTesting from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useIngressFixtureCleanup } from "../../test-support/ingress-fixture-cleanup.test-support.js";
 import { createRuntimeSpies } from "../../test-support/runtime-spies.js";
@@ -49,16 +49,16 @@ const inboundMocks = vi.hoisted(() => ({
   resolveAgentRoute: vi.fn(),
 }));
 
-vi.mock("o/plugin-sdk/channel-inbound", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/channel-inbound")>();
+vi.mock("aurotrone/plugin-sdk/channel-inbound", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/channel-inbound")>();
   return {
     ...actual,
     createChannelInboundEnvelopeBuilderAsync: async () => inboundMocks.buildEnvelope,
   };
 });
 
-vi.mock("o/plugin-sdk/routing", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/routing")>()),
+vi.mock("aurotrone/plugin-sdk/routing", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/routing")>()),
   resolveAgentRoute: inboundMocks.resolveAgentRoute,
 }));
 
@@ -149,7 +149,7 @@ async function withIngressQueue(
     stateDir: string,
   ) => Promise<void>,
 ): Promise<void> {
-  const created = await fs.mkdtemp(path.join(os.tmpdir(), "o-googlechat-media-"));
+  const created = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-googlechat-media-"));
   const stateDir = await fs.realpath(created);
   const errors: unknown[] = [];
   let ingress: GoogleChatIngressMonitor | undefined;
@@ -174,8 +174,8 @@ async function withIngressQueue(
     }
   }
   try {
-    await sqliteRuntimeTesting.closeOStateDatabaseByPathAsync(
-      path.join(stateDir, "state", "o.sqlite"),
+    await sqliteRuntimeTesting.closeAurotroneStateDatabaseByPathAsync(
+      path.join(stateDir, "state", "aurotrone.sqlite"),
     );
     await fs.rm(stateDir, { recursive: true, force: true });
   } catch (error) {
@@ -610,7 +610,7 @@ it.each([
     "_Workspace Bot is typing..._",
   ],
   ["agent over identity", undefined, "Agent Name", "Identity Name", "_Agent Name is typing..._"],
-  ["fallback", " ", " ", " ", "_O is typing..._"],
+  ["fallback", " ", " ", " ", "_Aurotrone is typing..._"],
 ] as const)(
   "uses %s in the typing message",
   async (_name, accountName, name, identity, expectedText) => {
@@ -684,7 +684,7 @@ it.each([
   },
 ])("routes $name", async ({ space, sender, expected }) => {
   const { resolveAgentRoute } = await vi.importActual<typeof RoutingModule>(
-    "o/plugin-sdk/routing",
+    "aurotrone/plugin-sdk/routing",
   );
   inboundMocks.resolveAgentRoute.mockImplementation(resolveAgentRoute);
   const { buildContext, dispatch } = createHarness();

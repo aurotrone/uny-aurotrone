@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { DB } from "../state/o-state-db.generated.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
 
 export type PersonalGitHubPublicationRow = DB["github_personal_publication_requests"];
 

@@ -1,12 +1,12 @@
-package ai.o.wear
+package ai.aurotrone.wear
 
-import ai.o.wear.shared.WearDecodeResult
-import ai.o.wear.shared.WearEventType
-import ai.o.wear.shared.WearMessage
-import ai.o.wear.shared.WearProtocol
-import ai.o.wear.shared.WearProtocolCodec
-import ai.o.wear.shared.WearRpcError
-import ai.o.wear.shared.WearRpcMethod
+import ai.aurotrone.wear.shared.WearDecodeResult
+import ai.aurotrone.wear.shared.WearEventType
+import ai.aurotrone.wear.shared.WearMessage
+import ai.aurotrone.wear.shared.WearProtocol
+import ai.aurotrone.wear.shared.WearProtocolCodec
+import ai.aurotrone.wear.shared.WearRpcError
+import ai.aurotrone.wear.shared.WearRpcMethod
 import android.Manifest
 import android.app.Activity
 import android.app.Notification
@@ -4322,7 +4322,7 @@ class WearChatEventFlowTest {
       val settings = WearSettingsStore(app)
       settings.writeAutoSpeak(autoSpeak)
       controller.get().setContent {
-        OWearApp(vm, settings, speaker, initialPage = initialPage)
+        AurotroneWearApp(vm, settings, speaker, initialPage = initialPage)
       }
       idle()
     }

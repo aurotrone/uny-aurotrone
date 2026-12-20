@@ -21,7 +21,7 @@ const clearingEdit = (trigger = 60_000, clearAtLeast = 12_500, exclude_tools: st
 });
 const contextBeta = "context-management-2025-06-27";
 type CaptureOptions = NonNullable<Parameters<typeof capturePaths>[0]>;
-const transportApi = "o-anthropic-messages-transport";
+const transportApi = "aurotrone-anthropic-messages-transport";
 
 registerParityHostLifecycle();
 

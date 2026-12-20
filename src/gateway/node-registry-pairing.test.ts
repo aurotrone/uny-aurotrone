@@ -6,7 +6,7 @@ import {
   prepareActiveNodeContext,
   setActiveNodeContexts,
 } from "../infra/active-node-context.js";
-import { resolvePreferredOTmpDir } from "../infra/tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
 import { resetLogger, setLoggerOverride } from "../logging/logger.js";
 import { createDiagnosticLogRecordCapture } from "../logging/test-helpers/diagnostic-log-capture.js";
 import { createNodeRegistryRuntime } from "./node-registry-private.js";
@@ -155,7 +155,7 @@ describe("host stats persistence", () => {
     setLoggerOverride({
       level: "warn",
       consoleLevel: "silent",
-      file: path.join(resolvePreferredOTmpDir(), `node-host-stats-${process.pid}.log`),
+      file: path.join(resolvePreferredAurotroneTmpDir(), `node-host-stats-${process.pid}.log`),
     });
     persistHostStats.mockRejectedValueOnce(new Error("fixture persistence failure"));
     try {

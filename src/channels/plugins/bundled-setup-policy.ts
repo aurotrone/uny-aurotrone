@@ -1,11 +1,11 @@
 import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { NormalizedPluginsConfig } from "../../plugins/config-state.js";
 import { passesManifestOwnerBasePolicy } from "../../plugins/manifest-owner-policy.js";
 
 export function shouldIncludeChannelSetupFeatureForConfig(params: {
   plugin: { id: string; channels?: readonly string[] };
-  config?: OConfig;
+  config?: AurotroneConfig;
   normalizedConfig: NormalizedPluginsConfig;
 }): boolean {
   if (!params.config) {

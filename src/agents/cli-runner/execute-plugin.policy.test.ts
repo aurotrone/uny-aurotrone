@@ -933,7 +933,7 @@ it("permits admitted schema discovery with exec denied, without enabling executi
   context.params.cliToolAvailability = {
     native: [],
     discovery: ["ToolSearch"],
-    Aurotrone: ["read"],
+    openAuro: ["read"],
   };
   const decisions: CliBackendToolPermissionResult[] = [];
   let retained: CliBackendExecuteContextV2["requestToolPermission"] | undefined;

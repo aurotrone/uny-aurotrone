@@ -19,7 +19,7 @@ it("omits unresolved and self-referential parents", () => {
   ).toBeNull();
 });
 
-const repo = "/src/o";
+const repo = "/src/aurotrone";
 const checkout = "/tmp/worktrees/title-bar";
 const worktree = { id: "wt-1", branch: "title-bar", repoRoot: repo };
 const agentWorkspace = "/local/default";

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { toErrorObject, toStringifiedError } from "o/plugin-sdk/error-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { toErrorObject, toStringifiedError } from "aurotrone/plugin-sdk/error-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   registerRealtimeVoiceSelection,
   type RealtimeVoiceCloseDisposition,
@@ -8,9 +8,9 @@ import {
   type RealtimeVoiceSelectionRequest,
   type RealtimeVoiceTranscriptEntry,
   type ResolvedRealtimeVoiceProvider,
-} from "o/plugin-sdk/realtime-voice";
-import { createSubsystemLogger } from "o/plugin-sdk/runtime-env";
-import { formatErrorMessage } from "o/plugin-sdk/ssrf-runtime";
+} from "aurotrone/plugin-sdk/realtime-voice";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/ssrf-runtime";
 import { DiscordRealtimePlayer } from "./realtime-player.js";
 import type { DiscordRealtimeRecordingInput } from "./realtime-recording.js";
 import { prepareDiscordRealtimeProvider } from "./realtime-speaker-config.js";

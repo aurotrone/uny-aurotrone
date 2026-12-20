@@ -262,7 +262,7 @@ suite.define(() => {
         status: "running",
       };
       const originalPrompt = {
-        __o: {
+        __aurotrone: {
           id: "placement-user",
           idempotencyKey: `${abandonedRunId}:user`,
           seq: 1,
@@ -274,10 +274,10 @@ suite.define(() => {
         seq: 2,
       };
       const abandonedPartial = {
-        __o: abandonedPartialIdentity,
+        __aurotrone: abandonedPartialIdentity,
         content: [{ text: partialText, type: "text" }],
         idempotencyKey: `${abandonedRunId}:assistant`,
-        oAbort: { aborted: true, origin: "placement-abandon", runId: abandonedRunId },
+        aurotroneAbort: { aborted: true, origin: "placement-abandon", runId: abandonedRunId },
         role: "assistant",
         stopReason: "stop",
         timestamp: 1_700_000_000_001,
@@ -301,7 +301,7 @@ suite.define(() => {
         .waitFor();
       await closeChatDetails(page);
       await selectChatLayoutAction(page, "Open split view");
-      const panes = page.locator("o-chat-pane.chat-split-view__pane");
+      const panes = page.locator("aurotrone-chat-pane.chat-split-view__pane");
       await expectCount(panes, 2);
       for (const pane of await panes.all()) {
         await expectCount(
@@ -363,7 +363,7 @@ suite.define(() => {
         "local placement run id",
       );
       const localUser = {
-        __o: {
+        __aurotrone: {
           id: "placement-local-user",
           idempotencyKey: `${localRunId}:user`,
           seq: 3,
@@ -372,7 +372,7 @@ suite.define(() => {
       };
       const localFinalIdentity = { id: "placement-local-final", seq: 4, runId: localRunId };
       const localFinal = {
-        __o: localFinalIdentity,
+        __aurotrone: localFinalIdentity,
         ...textMessage("assistant", finalText, 1_700_000_000_003),
       };
       await gateway.emitGatewayEvent("chat", {
@@ -431,7 +431,7 @@ suite.define(() => {
         message: {
           role: "assistant",
           content: [{ type: "text", text: finalText }],
-          oDisplayContent: [],
+          aurotroneDisplayContent: [],
         },
       });
       for (const pane of await panes.all()) {
@@ -446,7 +446,7 @@ suite.define(() => {
         thinkingLevel: null,
       });
       await page.reload();
-      const reloadedPanes = page.locator("o-chat-pane.chat-split-view__pane");
+      const reloadedPanes = page.locator("aurotrone-chat-pane.chat-split-view__pane");
       await expectCount(reloadedPanes, 2);
       for (const pane of await reloadedPanes.all()) {
         await assertSettledPane(pane);
@@ -589,7 +589,7 @@ suite.define(() => {
       expect(await gateway.getSocketCount()).toBe(1);
 
       await selectChatLayoutAction(page, "Open split view");
-      const panes = page.locator("o-chat-pane.chat-split-view__pane");
+      const panes = page.locator("aurotrone-chat-pane.chat-split-view__pane");
       await expectCount(panes, 2);
       expect(await gateway.getRequests("chat.startup")).toHaveLength(1);
 
@@ -655,7 +655,7 @@ suite.define(() => {
           .locator(`[role="menuitemradio"][data-value="${machineId}"]`)
           .click();
       } else {
-        const dialog = page.locator("o-modal-dialog");
+        const dialog = page.locator("aurotrone-modal-dialog");
         expect(await dialog.getByText("Device size", { exact: true }).count()).toBe(0);
         expect(await dialog.getByRole("button", { name: "Device size", exact: true }).count()).toBe(
           0,

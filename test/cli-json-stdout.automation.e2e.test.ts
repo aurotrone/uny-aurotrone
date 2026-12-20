@@ -60,7 +60,7 @@ describe("cli json stdout contract", () => {
     }),
   ])("renders cron edit failures through the shared owner for $name", async (testCase) => {
     await withCliHome(async (tempHome) => {
-      const configPath = path.join(tempHome, "missing-o.json");
+      const configPath = path.join(tempHome, "missing-aurotrone.json");
       const stateDir = path.join(tempHome, "isolated-state");
       const gatewayError = "AUTOQA_INJECTED_GATEWAY_FAILURE";
       const result = runIsolatedCli(tempHome, testCase.args, {

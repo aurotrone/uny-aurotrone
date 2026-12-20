@@ -298,7 +298,7 @@ function domCounts() {
 async function loadPlugin(root: string, pluginId: string) {
   const rootDir = path.resolve(root, pluginId);
   const manifest = JSON.parse(
-    await readFile(path.join(rootDir, "dist/o.plugin.json"), "utf8"),
+    await readFile(path.join(rootDir, "dist/aurotrone.plugin.json"), "utf8"),
   ) as { controlUi: PluginManifestControlUi };
   const declaration = manifest.controlUi;
   const revision = path.basename(path.dirname(declaration.entry));
@@ -656,7 +656,7 @@ try {
                 };
               });
             }
-            await page.route("**/__o__/plugins/control-ui/**", async (route) => {
+            await page.route("**/__aurotrone__/plugins/control-ui/**", async (route) => {
               const resource = asset.assets.get(new URL(route.request().url()).pathname);
               if (!resource) {
                 return route.fulfill({ status: 404 });
@@ -681,7 +681,7 @@ try {
             });
             if (profile === "remote") {
               await page.route("**/*", async (route) => {
-                if (!route.request().url().includes("/__o__/plugins/control-ui/")) {
+                if (!route.request().url().includes("/__aurotrone__/plugins/control-ui/")) {
                   await new Promise((resolve) => {
                     setTimeout(resolve, 100);
                   });
@@ -990,20 +990,20 @@ try {
             await navigate("/new");
             await expect(
               page.locator(
-                ".workboard-board--page, .memory-memories, o-channels-page, .x-replies, .aurorouter-pool, .knowledge-page, .mcp-connected-apps",
+                ".workboard-board--page, .memory-memories, aurotrone-channels-page, .x-replies, .aurorouter-pool, .knowledge-page, .mcp-connected-apps",
               ),
             ).toHaveCount(0);
             await expect(page.locator(".new-session-page__message")).toBeVisible();
             await expect(page.locator(".new-session-page__message")).toBeEditable();
             await page.waitForFunction(() => {
-              const readiness = window.oControlUi?.snapshot();
+              const readiness = window.aurotroneControlUi?.snapshot();
               return (
                 readiness?.ready &&
                 readiness.route?.matches.some((match) => match.routeId === "new-session")
               );
             });
             await expect(
-              page.locator("o-new-session-page o-lobster-pet"),
+              page.locator("aurotrone-new-session-page aurotrone-lobster-pet"),
             ).toHaveCount(1);
             await frames(page);
             if (values.coverage) {
@@ -1054,9 +1054,9 @@ try {
                         (payload) => {
                           const fixtureGateway = (
                             window as Window & {
-                              oControlUiE2eGateway?: ControlUiMockGateway;
+                              aurotroneControlUiE2eGateway?: ControlUiMockGateway;
                             }
-                          ).oControlUiE2eGateway!;
+                          ).aurotroneControlUiE2eGateway!;
                           fixtureGateway.setRequestHandler("workboard.cards.list", ({ respond }) =>
                             respond(payload),
                           );
@@ -1079,9 +1079,9 @@ try {
                       await page.evaluate((payload) => {
                         const fixtureGateway = (
                           window as Window & {
-                            oControlUiE2eGateway?: ControlUiMockGateway;
+                            aurotroneControlUiE2eGateway?: ControlUiMockGateway;
                           }
-                        ).oControlUiE2eGateway!;
+                        ).aurotroneControlUiE2eGateway!;
                         fixtureGateway.setRequestHandler("mcp-relay.grants", ({ respond }) =>
                           respond(payload),
                         );
@@ -1288,8 +1288,8 @@ try {
                 await page.evaluate(
                   (payload) => {
                     const browserGateway = (
-                      window as Window & { oControlUiE2eGateway?: ControlUiMockGateway }
-                    ).oControlUiE2eGateway;
+                      window as Window & { aurotroneControlUiE2eGateway?: ControlUiMockGateway }
+                    ).aurotroneControlUiE2eGateway;
                     if (!browserGateway) {
                       throw new Error("Missing synthetic Gateway");
                     }
@@ -1489,7 +1489,7 @@ try {
                       name: entry.name,
                       responseEnd: (entry as PerformanceResourceTiming).responseEnd,
                     }));
-                  const readiness = window.oControlUi?.snapshot();
+                  const readiness = window.aurotroneControlUi?.snapshot();
                   return {
                     url: location.href,
                     readiness,

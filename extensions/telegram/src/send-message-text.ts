@@ -1,9 +1,9 @@
-import { isChannelPartialDeliveryError } from "o/plugin-sdk/channel-inbound";
-import { createMessageReceiptFromOutboundResults } from "o/plugin-sdk/channel-outbound";
-import type { MarkdownTableMode, OConfig } from "o/plugin-sdk/config-contracts";
-import { resolveChunkMode } from "o/plugin-sdk/reply-chunking";
-import { logVerbose } from "o/plugin-sdk/runtime-env";
-import { formatErrorMessage } from "o/plugin-sdk/ssrf-runtime";
+import { isChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
+import { createMessageReceiptFromOutboundResults } from "aurotrone/plugin-sdk/channel-outbound";
+import type { MarkdownTableMode, AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { resolveChunkMode } from "aurotrone/plugin-sdk/reply-chunking";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/ssrf-runtime";
 import type { ResolvedTelegramAccount } from "./accounts.js";
 import { renderTelegramHtmlText } from "./format.js";
 import { buildInlineKeyboard } from "./inline-keyboard.js";
@@ -37,7 +37,7 @@ type SendTextOptions = {
 };
 
 export function createTelegramTextSender(config: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   ownerAgentId: string;
   account: ResolvedTelegramAccount;
   api: TelegramApi;

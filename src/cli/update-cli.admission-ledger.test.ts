@@ -31,7 +31,7 @@ describe("update-cli", () => {
   ] as const)(
     "registered update CLI previews known versions for $installKind ($installedVersion)",
     async ({ installKind, installedVersion }) => {
-      await f.mockPackageInstallAtCaseDir("o-preview-version");
+      await f.mockPackageInstallAtCaseDir("aurotrone-preview-version");
       vi.mocked(update.resolveUpdateInstallKind).mockResolvedValue(installKind);
       mocks.readPackageVersion.mockResolvedValue(installedVersion);
       vi.mocked(update.readConfigFileSnapshot).mockResolvedValue({

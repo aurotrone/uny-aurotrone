@@ -3,7 +3,7 @@ import type {
   ProviderModelRouteCandidate,
   ProviderModelRouteResolution,
   ProviderResolveModelRoutesContext,
-} from "o/plugin-sdk/provider-model-types";
+} from "aurotrone/plugin-sdk/provider-model-types";
 import { GOOGLE_PLAN_MODEL_IDS } from "./plan-models.js";
 import { isGoogleGeminiTextModelId } from "./provider-models.js";
 import { normalizeGoogleProviderConfig } from "./provider-policy.js";

@@ -1,5 +1,5 @@
-import type { MemoryEmbeddingProvider } from "o/plugin-sdk/memory-core-host-engine-embeddings";
-import { createSubsystemLogger } from "o/plugin-sdk/memory-core-host-engine-foundation";
+import type { MemoryEmbeddingProvider } from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
 import { EMBEDDING_TIMEOUTS_MS } from "./paused-deadline.js";
 
 const log = createSubsystemLogger("memory");

@@ -12,17 +12,17 @@ import {
 import { inspectPersonalCredentialWriters } from "./personal-credential-writer-guard.mts";
 
 const reviewed = new Map<string, readonly string[]>([
-  ["src/agents/agent-tools.ts", ["createOCodingToolsInternal", "createOCodingTools"]],
-  ["src/agents/o-tools.ts", ["createOTools"]],
+  ["src/agents/agent-tools.ts", ["createAurotroneCodingToolsInternal", "createAurotroneCodingTools"]],
+  ["src/agents/aurotrone-tools.ts", ["createAurotroneTools"]],
   ["src/state/user-profile-list.native.ts", ["hasMultipleSessionSharingIdentitiesNative"]],
   [
     "src/plugin-sdk/sqlite-runtime-legacy.ts",
     [
-      "sdkOpenOAgentDatabase",
-      "sdkBorrowOAgentDatabase",
-      "sdkWithOAgentDatabaseAsync",
-      "sdkWithOAgentDatabaseWrite",
-      "sdkRunOAgentWriteAdmission",
+      "sdkOpenAurotroneAgentDatabase",
+      "sdkBorrowAurotroneAgentDatabase",
+      "sdkWithAurotroneAgentDatabaseAsync",
+      "sdkWithAurotroneAgentDatabaseWrite",
+      "sdkRunAurotroneAgentWriteAdmission",
       "sdkExecuteSqliteQueryTakeFirstSync",
       "sdkIterateSqliteQuerySync",
       "sdkPrepareSqliteQuerySync",
@@ -200,7 +200,7 @@ const nonRuntimeCandidates = new Map<string, readonly string[]>([
       "prepareExternalization",
     ],
   ],
-  ["src/state/o-state-db-maintenance.ts", ["writeCurrentStateSchemaMetadata"]],
+  ["src/state/aurotrone-state-db-maintenance.ts", ["writeCurrentStateSchemaMetadata"]],
   ["src/state/user-profile-mutation.ts", ["runUserProfileWriteTransaction"]],
   ["src/gateway/channel-operator-authority.ts", ["resolveChannelOperatorIdentityFacts"]],
   [
@@ -301,11 +301,11 @@ const synchronousScopes = new Map<string, ReadonlyMap<string, number>>([
     ]),
   ],
   [
-    "src/state/o-state-db-readonly.ts",
-    new Map([["withExistingOStateDatabaseReadOnly", 0]]),
+    "src/state/aurotrone-state-db-readonly.ts",
+    new Map([["withExistingAurotroneStateDatabaseReadOnly", 0]]),
   ],
-  ["src/state/o-agent-db-readonly.ts", new Map([["withOAgentDatabaseReadOnly", 0]])],
-  ["src/state/o-state-db.ts", new Map([["runOStateWriteTransaction", 0]])],
+  ["src/state/aurotrone-agent-db-readonly.ts", new Map([["withAurotroneAgentDatabaseReadOnly", 0]])],
+  ["src/state/aurotrone-state-db.ts", new Map([["runAurotroneStateWriteTransaction", 0]])],
   ["src/state/user-profile-mutation.ts", new Map([["runUserProfileWriteTransaction", 0]])],
   ["src/state/user-profiles-internal.ts", new Map([["readResolvedUserProfile", 1]])],
   [
@@ -325,7 +325,7 @@ const synchronousScopes = new Map<string, ReadonlyMap<string, number>>([
   ],
   ["src/infra/state-database-maintenance.ts", new Map([["withStateDatabaseSchemaMaintenance", 1]])],
   [
-    "src/state/o-state-db-maintenance.ts",
+    "src/state/aurotrone-state-db-maintenance.ts",
     new Map([["runStateSchemaMigrationTransaction", 2]]),
   ],
 ]);
@@ -388,8 +388,8 @@ export function inspectDatabaseWorkerBoundaries(
       moduleResolution: "nodenext",
       jsx: "preserve",
       paths: {
-        "o/plugin-sdk": ["./src/plugin-sdk/index.ts"],
-        "o/plugin-sdk/*": ["./src/plugin-sdk/*.ts"],
+        "aurotrone/plugin-sdk": ["./src/plugin-sdk/index.ts"],
+        "aurotrone/plugin-sdk/*": ["./src/plugin-sdk/*.ts"],
         "@aurotrone/plugin-sdk": ["./src/plugin-sdk/index.ts"],
         "@aurotrone/plugin-sdk/*": ["./src/plugin-sdk/*.ts"],
       },
@@ -645,9 +645,9 @@ export function inspectDatabaseWorkerBoundaries(
   const primitives = new Set([
     "executeSqliteQuerySync",
     "executeSqliteQueryTakeFirstSync",
-    "runOStateWriteTransaction",
-    "runOAgentWriteTransaction",
-    "withOAgentDatabaseReadOnly",
+    "runAurotroneStateWriteTransaction",
+    "runAurotroneAgentWriteTransaction",
+    "withAurotroneAgentDatabaseReadOnly",
   ]);
   const examined = new Set<Symbol>();
   const seenReferences = new Set<ts.Node>();

@@ -3,7 +3,7 @@ import { expectDefined } from "@aurotrone/normalization-core";
 import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
 import { formatPortRangeHint } from "../cli/error-format.js";
 import { resolveControlUiAllowedOrigins } from "../config/gateway-control-ui-origins.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { getTailnetHostname } from "../infra/tailscale.js";
 import { parseTcpPort } from "../infra/tcp-port.js";
 
@@ -35,8 +35,8 @@ export const TAILSCALE_MISSING_BIN_NOTE_LINES = [
 
 export const TAILSCALE_DOCS_LINES = [
   "Docs:",
-  "https://docs.o.ai/gateway/tailscale",
-  "https://docs.o.ai/web",
+  "https://docs.aurotrone.ai/gateway/tailscale",
+  "https://docs.aurotrone.ai/web",
 ] as const;
 
 function buildTailnetHttpsOrigin(rawHost: string): string | null {
@@ -53,10 +53,10 @@ function buildTailnetHttpsOrigin(rawHost: string): string | null {
 }
 
 export async function maybeAddTailnetOriginToControlUiAllowedOrigins(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   tailscaleMode: string;
   tailscaleBin?: string | null;
-}): Promise<OConfig> {
+}): Promise<AurotroneConfig> {
   if (params.tailscaleMode !== "serve" && params.tailscaleMode !== "funnel") {
     return params.config;
   }

@@ -7,6 +7,6 @@ export {
   resolveMemoryFtsState,
   resolveMemoryVectorState,
   type Tone,
-} from "o/plugin-sdk/memory-core-host-status";
-export { hasConfiguredMemorySecretInput } from "o/plugin-sdk/memory-core-host-secret";
+} from "aurotrone/plugin-sdk/memory-core-host-status";
+export { hasConfiguredMemorySecretInput } from "aurotrone/plugin-sdk/memory-core-host-secret";
 export { configureMemoryCoreState } from "./src/memory-core-state.js";

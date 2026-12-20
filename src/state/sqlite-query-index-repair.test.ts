@@ -5,24 +5,24 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { assertSqliteSchemaContains } from "../infra/sqlite-schema-contract.test-support.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
-import { openOAgentDatabaseReadOnly as readAgent } from "./o-agent-db-readonly.js";
-import { AGENT_SCHEMA_COMPATIBILITY } from "./o-agent-db-schema-compatibility.js";
+import { openAurotroneAgentDatabaseReadOnly as readAgent } from "./aurotrone-agent-db-readonly.js";
+import { AGENT_SCHEMA_COMPATIBILITY } from "./aurotrone-agent-db-schema-compatibility.js";
 import {
-  closeOAgentDatabasesForTest as closeAgent,
-  openOAgentDatabase as openAgent,
+  closeAurotroneAgentDatabasesForTest as closeAgent,
+  openAurotroneAgentDatabase as openAgent,
   AUROTRONE_AGENT_SCHEMA_VERSION,
-} from "./o-agent-db.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "./o-agent-schema.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./o-state-db-contract.js";
+} from "./aurotrone-agent-db.js";
+import { AUROTRONE_AGENT_SCHEMA_SQL } from "./aurotrone-agent-schema.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
 import {
-  closeOStateDatabaseForTest as closeState,
-  openExistingOStateDatabaseReadOnly as readState,
-  openOStateDatabase as openState,
-} from "./o-state-db.js";
+  closeAurotroneStateDatabaseForTest as closeState,
+  openExistingAurotroneStateDatabaseReadOnly as readState,
+  openAurotroneStateDatabase as openState,
+} from "./aurotrone-state-db.js";
 import {
-  getOStateRuntimeSchema,
+  getAurotroneStateRuntimeSchema,
   AUROTRONE_STATE_MAINTENANCE_SCHEMA_COMPATIBILITY,
-} from "./o-state-schema-compatibility.js";
+} from "./aurotrone-state-schema-compatibility.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 function closeDatabases() {
@@ -37,7 +37,7 @@ const cases = [
   {
     role: "state",
     version: AUROTRONE_STATE_SCHEMA_VERSION,
-    schema: () => getOStateRuntimeSchema({ includeVersionLazyAdditiveTables: false }),
+    schema: () => getAurotroneStateRuntimeSchema({ includeVersionLazyAdditiveTables: false }),
     compatibility: AUROTRONE_STATE_MAINTENANCE_SCHEMA_COMPATIBILITY,
     indexes: [
       {

@@ -2,14 +2,14 @@ import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import { loadAuthProfileStoreForRuntimeAsync } from "../../agents/auth-profiles/store-runtime.js";
 import { handleCommands } from "../../auto-reply/reply/commands-core.js";
 import { buildCommandTestParams } from "../../auto-reply/reply/commands.test-harness.js";
-import type { OConfig } from "../../config/types.js";
+import type { AurotroneConfig } from "../../config/types.js";
 import * as persistence from "../../plugins/provider-auth-persistence.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import { createPluginRegistryOwner, setActivePluginRegistry } from "../../plugins/runtime.js";
 import type { ProviderPlugin } from "../../plugins/types.js";
 import { loadBundledPluginFacade } from "../../test-utils/bundled-plugin-public-surface.js";
 import { restoreMocksAndGlobals } from "../../test-utils/mock-cleanup.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { registerProviderPlugin } from "../../test-utils/plugin-registration.js";
 
 const discovery = vi.hoisted<{ providers: ProviderPlugin[] }>(() => ({ providers: [] }));
@@ -35,7 +35,7 @@ beforeAll(async () => {
 afterEach(restoreMocksAndGlobals);
 
 it("saves an allowed chat login completion once", () =>
-  withOTestState({ label: "minimax-chat-login", applyEnv: true }, async (state) => {
+  withAurotroneTestState({ label: "minimax-chat-login", applyEnv: true }, async (state) => {
     const registry = createEmptyPluginRegistry();
     setActivePluginRegistry(registry);
     const registryOwner = createPluginRegistryOwner(registry, state.workspaceDir);
@@ -45,7 +45,7 @@ it("saves an allowed chat login completion once", () =>
     const tokenRequests: boolean[] = [];
     let tokensIssued = 0;
     let browserFailures = 0;
-    const initial: OConfig = {
+    const initial: AurotroneConfig = {
       commands: { text: true, ownerAllowFrom: ["owner"] },
       channels: { slack: { allowFrom: ["owner"] } },
       agents: { defaults: { workspace: state.workspaceDir } },

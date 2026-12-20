@@ -8,7 +8,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { LegacyPluginSdkResourceHost } from "../plugins/legacy-sdk-resource-host.js";
 import { writeFixtureJson } from "../plugins/loader-fixture-builders.test-support.js";
 import { acquirePluginRegistryForInspection, loadPluginRegistryHandle } from "../plugins/loader.js";
@@ -43,7 +43,7 @@ function createNativeSpeechFixture(
   order = 10,
 ) {
   const dir = makePluginLoaderTempDir();
-  const key = `__o_speech_resources_${path.basename(dir)}`;
+  const key = `__aurotrone_speech_resources_${path.basename(dir)}`;
   const connections: Array<{
     databasePath: string;
     database: DatabaseSync;
@@ -141,7 +141,7 @@ module.exports = { id: ${JSON.stringify(id)}, register(api) {
   });
 } };`,
   });
-  writeFixtureJson(dir, "o.plugin.json", {
+  writeFixtureJson(dir, "aurotrone.plugin.json", {
     id,
     contracts: { speechProviders: [id] },
     configSchema: {
@@ -150,7 +150,7 @@ module.exports = { id: ${JSON.stringify(id)}, register(api) {
       properties: { voiceId: { type: "string" } },
     },
   });
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     plugins: { allow: [id], load: { paths: [plugin.file] }, slots: { memory: "none" } },
     tts: { provider: id, providers: { [id]: {} } },
   };
@@ -197,7 +197,7 @@ async function waitForHook(hook: Promise<void>, operation: Promise<unknown>) {
 function combineConfig(
   primary: ReturnType<typeof createNativeSpeechFixture>,
   others: ReturnType<typeof createNativeSpeechFixture>[],
-): OConfig {
+): AurotroneConfig {
   return {
     ...primary.cfg,
     plugins: {
@@ -387,7 +387,7 @@ describe.each([
       await withFixtures([primary, fallback], async () => {
         const base = combineConfig(primary, [fallback]);
         const tts = { ...base.tts, providers: { [primary.id]: {}, [fallback.id]: {} } };
-        const voiceConfig = (voiceId: string): OConfig => ({
+        const voiceConfig = (voiceId: string): AurotroneConfig => ({
           ...base,
           plugins: { ...base.plugins, entries: { [fallback.id]: { config: { voiceId } } } },
           tts,
@@ -494,7 +494,7 @@ describe.each([
 function createPreparationFixture() {
   const dir = makePluginLoaderTempDir();
   const id = "native-speech-preparation";
-  const key = `__o_speech_preparation_${path.basename(dir)}`;
+  const key = `__aurotrone_speech_preparation_${path.basename(dir)}`;
   const connections: Array<{
     database: DatabaseSync;
     disposals: number;
@@ -562,12 +562,12 @@ module.exports = { id: ${JSON.stringify(id)}, register(api) {
   });
 } };`,
   });
-  writeFixtureJson(dir, "o.plugin.json", {
+  writeFixtureJson(dir, "aurotrone.plugin.json", {
     id,
     contracts: { speechProviders: [id] },
     configSchema: { type: "object" },
   });
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     plugins: { allow: [id], load: { paths: [plugin.file] }, slots: { memory: "none" } },
     tts: { provider: id, providers: { [id]: {} }, modelOverrides: { allowProvider: true } },
   };

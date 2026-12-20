@@ -25,11 +25,11 @@ import { SpawnBrokerError } from "../process/spawn-broker/protocol.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { runInDetachedAsyncContext } from "../shared/detached-async-context.js";
 import { withArtifactPreservingStateReads } from "../state/artifact-preserving-state-reads.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/o-agent-db-contract.js";
-import { revokeAgentDatabaseResources } from "../state/o-agent-db-resources.js";
-import { ensureOAgentDatabaseSchema } from "../state/o-agent-db-schema.js";
-import { createODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db-cache.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
+import { revokeAgentDatabaseResources } from "../state/aurotrone-agent-db-resources.js";
+import { ensureAurotroneAgentDatabaseSchema } from "../state/aurotrone-agent-db-schema.js";
+import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
 import * as directoryWatch from "./directory-watch-host.js";
 import { openNodeSqliteDatabase, requireNodeSqlite } from "./node-sqlite.js";
 import { SQLITE_READONLY_CHILD_ARG } from "./runtime-process-entrypoints.js";
@@ -138,7 +138,7 @@ it.skipIf(skipBroker)(
       publication?.dispose();
       await Promise.allSettled(pendingRefresh ? [pendingRefresh] : []);
       authProfileFileChanges.onChange = publishFileChange;
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       await scope.close();
       await restartedScope.close();
       await broker.close();
@@ -194,7 +194,7 @@ it.skipIf(skipBroker)(
     } finally {
       vi.useRealTimers();
       authProfileFileChanges.onChange = publishFileChange;
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       await callerReaders.close();
       await gatewayReaders.close();
       await broker.close();
@@ -203,7 +203,7 @@ it.skipIf(skipBroker)(
 );
 
 function createAuthDatabase(key?: string, metadata?: Record<string, string>) {
-  const source = path.join(tempDirs.make("o-auth-transport-"), "source.sqlite");
+  const source = path.join(tempDirs.make("aurotrone-auth-transport-"), "source.sqlite");
   const { store, state } = seedAuthProfileRows(source, key, metadata);
   return {
     source,
@@ -295,7 +295,7 @@ it.each(["delete", "drained-wal", "journal"])(
       env,
       operation: "synthetic stopped auth read",
       run: async (authority) => {
-        const scope = createODatabaseMaintenanceScope({
+        const scope = createAurotroneDatabaseMaintenanceScope({
           schemaMaintenance: true,
           assertOwnerCurrent: () => authority.assertCurrent(),
           assertDatabaseAccess: () => authority.assertCurrent(),
@@ -372,8 +372,8 @@ it.each(["file", "birthtime"] as const)(
 );
 
 it("observes agent initialization after a cold auth read in the same worker", async () => {
-  const root = tempDirs.make("o-auth-bootstrap-");
-  const source = path.join(root, "o-agent.sqlite");
+  const root = tempDirs.make("aurotrone-auth-bootstrap-");
+  const source = path.join(root, "aurotrone-agent.sqlite");
   const readEnv = { AUROTRONE_STATE_DIR: root };
   const env = { ...process.env, ...readEnv };
   new (requireNodeSqlite().DatabaseSync)(source).close();
@@ -391,7 +391,7 @@ it("observes agent initialization after a cold auth read in the same worker", as
     });
     const child = vi.mocked(spawn).mock.results[0]?.value;
     using database = openNodeSqliteDatabase(source);
-    ensureOAgentDatabaseSchema(database, { agentId: "main", path: source, env });
+    ensureAurotroneAgentDatabaseSchema(database, { agentId: "main", path: source, env });
     database
       .prepare(
         "INSERT INTO auth_profile_store (store_key, store_json, updated_at) VALUES (?, ?, ?)",
@@ -621,7 +621,7 @@ it("captures queued auth launch facts before FIFO admission", async () => {
   const { source } = createAuthDatabase();
   const env = { ...process.env, AUROTRONE_FIXTURE: "captured" };
   const cwd = process.cwd();
-  const changedCwd = tempDirs.make("o-auth-queued-cwd-");
+  const changedCwd = tempDirs.make("aurotrone-auth-queued-cwd-");
   const scope = createSqliteReadOnlyWorkerScope();
   try {
     const reading = scope.run(() => read(source, "canonical", undefined, env));

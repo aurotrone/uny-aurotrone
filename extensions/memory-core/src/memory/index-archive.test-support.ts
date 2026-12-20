@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { resolveSessionTranscriptsDirForAgent } from "o/plugin-sdk/memory-core-host-runtime-core";
+import { resolveSessionTranscriptsDirForAgent } from "aurotrone/plugin-sdk/memory-core-host-runtime-core";
 
 export async function writeMemoryIndexArchiveTranscript(params: {
   sessionId: string;

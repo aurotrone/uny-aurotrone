@@ -14,7 +14,7 @@ import { loadCronStore, saveCronStore } from "./store.js";
 import type { CronJob } from "./types.js";
 
 const { logger, makeStorePath } = setupCronServiceSuite({
-  prefix: "o-cron-restart-",
+  prefix: "aurotrone-cron-restart-",
   baseTimeIso: "2025-12-13T17:00:00.000Z",
 });
 const time = (value: string) => Date.parse(value);

@@ -1,4 +1,4 @@
-package ai.o.app.gateway
+package ai.aurotrone.app.gateway
 
 import com.sun.jna.NativeLibrary
 import kotlinx.coroutines.CancellationException
@@ -22,7 +22,7 @@ class CloudflareAccessTransferTest {
   private val body = "4OHi4+Tl5ufo6err7O3u7/Dx8vP09fb3mUfpSI3NujJScq2SSYTNjPQHWD/4rcDtGZ4aXmZQQKiucDTkbzLbxWfGKrd5AcTTDtoyjAmnEygNkAiq9mC4Ma37GxgCkQhrX0liw7+6uoTpq9n5Rg=="
 
   @Before fun loadsPinnedLibraryFromTaskOutput() {
-    val expected = System.getProperty("o.sodium.test.library")
+    val expected = System.getProperty("aurotrone.sodium.test.library")
     if (System.getProperty("os.name") == "Linux" && System.getProperty("os.arch").orEmpty() in setOf("amd64", "x86_64")) {
       checkNotNull(expected) { "Linux x64 CI must configure the pinned native transfer library." }
     }

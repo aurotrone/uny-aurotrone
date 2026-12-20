@@ -25,7 +25,7 @@ export function useSnapshotFixture(defaults: Partial<SnapshotOptions> = {}) {
   const directories = useAutoCleanupTempDirTracker(afterEach);
   const paths = { sourcePath: "", targetPath: "", tempDir: "" };
   beforeEach(async () => {
-    paths.tempDir = directories.make("o-sqlite-snapshot-");
+    paths.tempDir = directories.make("aurotrone-sqlite-snapshot-");
     if (process.platform === "win32") {
       paths.tempDir = path.join(paths.tempDir, "private");
       await createPrivateSqliteDirectory(paths.tempDir);

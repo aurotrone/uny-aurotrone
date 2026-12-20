@@ -101,7 +101,7 @@ describe("unit-fast vitest lane", () => {
       await import("./test/vitest/vitest.hooks.config.ts?scope-probe=" + Date.now());
       const scoped = { ...reads };
       reads.unselected = 0;
-      const directory = fs.mkdtempSync(path.join(os.tmpdir(), "o-fast-selection-"));
+      const directory = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-fast-selection-"));
       try {
         const includeFile = path.join(directory, "include.json");
         fs.writeFileSync(includeFile, JSON.stringify(selectedTests));
@@ -201,7 +201,7 @@ describe("unit-fast vitest lane", () => {
   });
 
   it("batches planned test membership while keeping single-file discovery narrow", () => {
-    const cwd = fs.realpathSync(tempDirs.make("o-planned-inventory-"));
+    const cwd = fs.realpathSync(tempDirs.make("aurotrone-planned-inventory-"));
     const plannerUrl = pathToFileURL(path.resolve("scripts/test-projects.test-support.mts")).href;
     const result = spawnNodeEvalSync(
       `
@@ -261,7 +261,7 @@ describe("unit-fast vitest lane", () => {
   it.each([false, true])(
     "keeps owner discovery scoped with Git unavailable: %s",
     (gitUnavailable) => {
-      const cwd = fs.realpathSync(tempDirs.make("o-owner-inventory-"));
+      const cwd = fs.realpathSync(tempDirs.make("aurotrone-owner-inventory-"));
       const inventoryUrl = pathToFileURL(
         path.resolve("scripts/lib/ci-node-test-inventory.mts"),
       ).href;
@@ -345,7 +345,7 @@ describe("unit-fast vitest lane", () => {
   );
 
   it("keeps untracked tests in their planned fast lane and execution include list", () => {
-    const cwd = fs.realpathSync(tempDirs.make("o-untracked-"));
+    const cwd = fs.realpathSync(tempDirs.make("aurotrone-untracked-"));
     const moduleUrl = (file: string) => JSON.stringify(pathToFileURL(path.resolve(file)).href);
     const result = spawnNodeEvalSync(
       `
@@ -407,7 +407,7 @@ describe("unit-fast vitest lane", () => {
   it.each([false, true])(
     "keeps bounded inventory batches atomic when a later batch fails: %s",
     (fail) => {
-      const cwd = fs.realpathSync(tempDirs.make("o-inventory-batches-"));
+      const cwd = fs.realpathSync(tempDirs.make("aurotrone-inventory-batches-"));
       const moduleUrl = pathToFileURL(path.resolve("test/vitest/vitest.ui-paths.mjs")).href;
       const result = spawnNodeEvalSync(`
       import assert from "node:assert/strict";
@@ -454,7 +454,7 @@ describe("unit-fast vitest lane", () => {
   it.each(["large", "incomplete", "unavailable"] as const)(
     "keeps complete test inventory when Git output is %s",
     (mode) => {
-      const cwd = tempDirs.make("o-git-inventory-");
+      const cwd = tempDirs.make("aurotrone-git-inventory-");
       const files = ["src/hooks/first.test.ts", "src/hooks/last.test.ts"];
       fs.mkdirSync(path.join(cwd, "src/hooks"), { recursive: true });
       for (const file of files) {
@@ -563,7 +563,7 @@ describe("unit-fast vitest lane", () => {
   });
 
   it("keeps explicit test ownership when another test has a doubled suffix", () => {
-    const cwd = fs.realpathSync(tempDirs.make("o-explicit-test-"));
+    const cwd = fs.realpathSync(tempDirs.make("aurotrone-explicit-test-"));
     const moduleUrl = (file: string) => JSON.stringify(pathToFileURL(path.resolve(file)).href);
     const result = spawnNodeEvalSync(
       `
@@ -653,7 +653,7 @@ describe("unit-fast vitest lane", () => {
     }
 
     const includeFile = path.join(
-      tempDirs.make("o-registry-owner-includes-"),
+      tempDirs.make("aurotrone-registry-owner-includes-"),
       "include.json",
     );
     fs.writeFileSync(includeFile, JSON.stringify(files));

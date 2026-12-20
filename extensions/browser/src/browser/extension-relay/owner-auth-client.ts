@@ -1,6 +1,6 @@
 import { once } from "node:events";
-import { rawDataToString } from "o/plugin-sdk/webhook-ingress";
-import { WebSocket } from "o/plugin-sdk/websocket-runtime";
+import { rawDataToString } from "aurotrone/plugin-sdk/webhook-ingress";
+import { WebSocket } from "aurotrone/plugin-sdk/websocket-runtime";
 import { parseStrictJsonObject } from "../../../chrome-extension/modules/strict-json.js";
 import {
   createRelayProof,

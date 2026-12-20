@@ -19,7 +19,7 @@ for argument in "$@"; do
 done
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PLAN_FILE="$(mktemp "${TMPDIR:-/tmp}/o-ios-release-cut.XXXXXX")"
+PLAN_FILE="$(mktemp "${TMPDIR:-/tmp}/aurotrone-ios-release-cut.XXXXXX")"
 trap 'rm -f "${PLAN_FILE}"' EXIT
 
 /bin/bash "${ROOT_DIR}/scripts/ios-release-plan.sh" --json "$@" >"${PLAN_FILE}"

@@ -9,7 +9,7 @@ import { readDatabase } from "./observations.mjs";
 const enabled = () =>
   ["2026.9.33", "2026.9.34"].includes(process.env.AUROTRONE_UPGRADE_SURVIVOR_BASELINE_VERSION);
 const stateDir = () => process.env.AUROTRONE_STATE_DIR;
-const source = () => path.join(stateDir(), "agents/main/agent/o-agent.sqlite");
+const source = () => path.join(stateDir(), "agents/main/agent/aurotrone-agent.sqlite");
 const stoppedOutcome = JSON.stringify({ status: "error", reason: "cancelled", stopReason: "rpc" });
 const marker = () => path.join(stateDir(), "agents/main/agent/auth-state.json");
 const evidence = () =>
@@ -135,7 +135,7 @@ function assertLegacyOperatorDoctorRepairs() {
     delete entry.displayName;
     assert.deepEqual(entry, before.entry, "title repair changed other session metadata");
   });
-  readDatabase(path.join(stateDir(), "state/o.sqlite"), (db) => {
+  readDatabase(path.join(stateDir(), "state/aurotrone.sqlite"), (db) => {
     for (const [kind, key] of [
       ["store", "authProfiles.store"],
       ["state", "authProfiles.state"],

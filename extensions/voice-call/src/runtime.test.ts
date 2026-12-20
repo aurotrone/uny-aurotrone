@@ -1,9 +1,9 @@
-import type { OConfig } from "o/plugin-sdk/core";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createTestPluginServiceScheduler } from "o/plugin-sdk/plugin-test-api";
-import { resetPluginRuntimeStateForTest } from "o/plugin-sdk/plugin-test-runtime";
-import { awaitGateBeforeSettlement } from "o/plugin-sdk/test-fixtures";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/core";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
+import { resetPluginRuntimeStateForTest } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { awaitGateBeforeSettlement } from "aurotrone/plugin-sdk/test-fixtures";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import type { VoiceCallConfig } from "./config.js";
 import type { VoiceCallProvider } from "./providers/base.js";
@@ -35,7 +35,7 @@ const mocks = vi.hoisted(() => ({
   resolveConfiguredRealtimeVoiceProviderAsync: vi.fn(),
   resolveRealtimeFastContextConsult: vi.fn(),
   actualRealtimeFastContextConsult: undefined as
-    | typeof import("o/plugin-sdk/realtime-voice").resolveRealtimeVoiceFastContextConsult
+    | typeof import("aurotrone/plugin-sdk/realtime-voice").resolveRealtimeVoiceFastContextConsult
     | undefined,
   startTunnel: vi.fn(),
   setupTailscaleExposure: vi.fn(),
@@ -75,8 +75,8 @@ vi.mock("./realtime-voice.runtime.js", () => ({
   resolveConfiguredRealtimeVoiceProviderAsync: mocks.resolveConfiguredRealtimeVoiceProviderAsync,
 }));
 
-vi.mock("o/plugin-sdk/realtime-voice", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/realtime-voice")>();
+vi.mock("aurotrone/plugin-sdk/realtime-voice", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/realtime-voice")>();
   mocks.actualRealtimeFastContextConsult = actual.resolveRealtimeVoiceFastContextConsult;
   return {
     ...actual,
@@ -186,14 +186,14 @@ const realtimeArgs = () => expectDefined(mocks.realtimeHandlerCtorArgs[0], "real
 async function startConsult(
   config: VoiceCallConfig,
   agentRuntime: ReturnType<typeof createConsultRuntime>,
-  coreConfig: OConfig = {},
+  coreConfig: AurotroneConfig = {},
 ) {
   await createRuntime({ config, agentRuntime: agentRuntime as never, coreConfig });
   const [name, handler] = expectDefined(
     mocks.realtimeHandlerRegisterToolHandler.mock.calls.at(0),
     "realtime tool handler registration call",
   );
-  expect(name).toBe("o_agent_consult");
+  expect(name).toBe("aurotrone_agent_consult");
   return handler;
 }
 
@@ -231,7 +231,7 @@ describe("createVoiceCallRuntime lifecycle", () => {
     expect(mocks.startTunnel).not.toHaveBeenCalled();
   });
 
-  it.each<{ name: string; coreConfig: OConfig; agentId?: string }>([
+  it.each<{ name: string; coreConfig: AurotroneConfig; agentId?: string }>([
     { name: "sole named agent", coreConfig: { agents: { entries: { operator: {} } } } },
     {
       name: "explicit fleet owner",
@@ -327,7 +327,7 @@ describe("createVoiceCallRuntime lifecycle", () => {
       },
       { agentId: "operator" },
     );
-    const coreConfig: OConfig = {
+    const coreConfig: AurotroneConfig = {
       agents: {
         entries: {
           operator: { identity: { name: "Main Voice" } },
@@ -611,7 +611,7 @@ describe("createVoiceCallRuntime lifecycle", () => {
       tools: [
         {
           ...customTool,
-          name: "o_end_call",
+          name: "aurotrone_end_call",
           description: "Configured replacement",
           parameters: { type: "object", properties: { callId: { type: "string" } } },
         },
@@ -622,7 +622,7 @@ describe("createVoiceCallRuntime lifecycle", () => {
     await createRuntime({ config });
 
     const tools = realtimeArgs()[0].tools;
-    expect(tools.map((tool) => tool.name)).toEqual(["o_end_call", "custom_tool"]);
+    expect(tools.map((tool) => tool.name)).toEqual(["aurotrone_end_call", "custom_tool"]);
     const endCallTool = expectDefined(tools[0], "end-call tool");
     expect(endCallTool.parameters).toEqual({
       type: "object",

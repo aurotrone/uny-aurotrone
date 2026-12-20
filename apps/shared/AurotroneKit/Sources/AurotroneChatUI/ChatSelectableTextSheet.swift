@@ -18,7 +18,7 @@ struct ChatSelectableTextSheet: View {
         let bounds = (self.text as NSString).boundingRect(
             with: CGSize(width: 300, height: CGFloat.greatestFiniteMagnitude),
             options: [.usesLineFragmentOrigin, .usesFontLeading],
-            attributes: [.font: OChatTypography.bodyUIFont],
+            attributes: [.font: AurotroneChatTypography.bodyUIFont],
             context: nil)
         return bounds.height <= 200 ? [.medium, .large] : [.large]
     }
@@ -29,7 +29,7 @@ struct ChatSelectableTextSheet: View {
                 .navigationTitle("Select Text")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    OSheetCloseItem { self.dismiss() }
+                    AurotroneSheetCloseItem { self.dismiss() }
                 }
         }
         .presentationDetents(self.detents)
@@ -98,7 +98,7 @@ enum ChatSelectableTextViewFactory {
         textView.alwaysBounceVertical = true
         textView.backgroundColor = .clear
         textView.textColor = .label
-        textView.font = OChatTypography.bodyUIFont
+        textView.font = AurotroneChatTypography.bodyUIFont
         textView.adjustsFontForContentSizeCategory = true
         textView.textContainerInset = UIEdgeInsets(top: 16, left: 20, bottom: 16, right: 20)
         textView.accessibilityIdentifier = "chat-selectable-text"

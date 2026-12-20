@@ -1,14 +1,14 @@
 import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { resolveConfigSecretRef } from "../config/resolution-facts.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveNonEnvSecretRefApiKeyMarker } from "../secrets/provider-credential-values.js";
 import { appendConfigPathSegment } from "../shared/dot-path.js";
 import { resolveEnvSecretRefHeaderValueMarker } from "./model-auth-markers.js";
 import { normalizeProviderMapKeys } from "./models-config.merge.js";
 import type { ProviderConfig } from "./models-config.providers.secrets.js";
 
-type ModelsConfig = NonNullable<OConfig["models"]>;
+type ModelsConfig = NonNullable<AurotroneConfig["models"]>;
 
 type SourceProviderEntry = { providerKey: string; providerConfig: ProviderConfig };
 
@@ -31,7 +31,7 @@ export function normalizeSourceProviderLookup(
 
 function resolveSourceManagedApiKeyMarker(params: {
   sourceProvider: SourceProviderEntry;
-  sourceConfig: OConfig | undefined;
+  sourceConfig: AurotroneConfig | undefined;
 }): string | undefined {
   const sourceApiKeyRef = resolveConfigSecretRef({
     config: params.sourceConfig,
@@ -49,7 +49,7 @@ function resolveSourceManagedApiKeyMarker(params: {
 
 function resolveSourceManagedHeaderMarkers(params: {
   sourceProvider: SourceProviderEntry;
-  sourceConfig: OConfig | undefined;
+  sourceConfig: AurotroneConfig | undefined;
 }): Record<string, string> {
   const sourceHeaders = params.sourceProvider.providerConfig.headers;
   if (!isRecord(sourceHeaders)) {
@@ -79,7 +79,7 @@ function resolveSourceManagedHeaderMarkers(params: {
 
 export function enforceSourceManagedProviderSecrets(params: {
   providers: ModelsConfig["providers"];
-  sourceConfigForSecrets: OConfig | undefined;
+  sourceConfigForSecrets: AurotroneConfig | undefined;
   secretRefManagedProviders?: Set<string>;
 }): ModelsConfig["providers"] {
   const { providers } = params;

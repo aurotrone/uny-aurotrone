@@ -6,7 +6,7 @@ type ExitCleanupGroup = {
   dispatch: () => void;
 };
 const cleanupState = resolveGlobalSingleton(
-  Symbol.for("o.processExitCleanup"),
+  Symbol.for("aurotrone.processExitCleanup"),
   (): { lastGroup?: ExitCleanupGroup } => ({}),
 );
 

@@ -1,11 +1,11 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
-export type OPluginNodeHostCommandAvailabilityContext = {
-  config: OConfig;
+export type AurotronePluginNodeHostCommandAvailabilityContext = {
+  config: AurotroneConfig;
   env: NodeJS.ProcessEnv;
 };
 
-export type OPluginNodeHostCommandIo = {
+export type AurotronePluginNodeHostCommandIo = {
   emitChunk(chunk: string): Promise<void>;
   onInput(callback: (payloadJSON: string) => void): void;
   frames?: {
@@ -15,7 +15,7 @@ export type OPluginNodeHostCommandIo = {
   signal: AbortSignal;
 };
 
-export type OPluginNodeWorkspace = {
+export type AurotronePluginNodeWorkspace = {
   workspaceDir: string;
   environmentId: string;
   sessionId: string;
@@ -23,7 +23,7 @@ export type OPluginNodeWorkspace = {
   sessionKey: string;
 };
 
-export type OPluginNodeWorkspaceLease = {
+export type AurotronePluginNodeWorkspaceLease = {
   workspaceDir: string;
   homeDir?: string;
   release: () => void;
@@ -34,35 +34,35 @@ export type OPluginNodeWorkspaceLease = {
   };
 };
 
-export type OPluginNodeHostCommandContext = {
+export type AurotronePluginNodeHostCommandContext = {
   sendNodeEvent(event: string, payload: unknown): Promise<unknown>;
   sessionKey?: string;
   signal?: AbortSignal;
   prepareExecAuthorization?: (source: "human-approved" | "session-full") => () => void;
   /** @deprecated Use acquireManagedWorkspaceAsync; final compatibility day: 2026-12-31. Removal in the first January 2027 stable release. */
-  acquireManagedWorkspace?: (request: OPluginNodeWorkspace) => {
+  acquireManagedWorkspace?: (request: AurotronePluginNodeWorkspace) => {
     workspaceDir: string;
     homeDir?: string;
     release: () => void;
   };
   acquireManagedWorkspaceAsync?: (
-    request: OPluginNodeWorkspace,
-  ) => Promise<OPluginNodeWorkspaceLease>;
+    request: AurotronePluginNodeWorkspace,
+  ) => Promise<AurotronePluginNodeWorkspaceLease>;
 };
 
-type OPluginNodeHostCommandBase = {
+type AurotronePluginNodeHostCommandBase = {
   command: string;
   cap?: string;
   dangerous?: boolean;
-  prepare?: (context: OPluginNodeHostCommandAvailabilityContext) => Promise<void> | void;
-  isAvailable?: (context: OPluginNodeHostCommandAvailabilityContext) => boolean;
+  prepare?: (context: AurotronePluginNodeHostCommandAvailabilityContext) => Promise<void> | void;
+  isAvailable?: (context: AurotronePluginNodeHostCommandAvailabilityContext) => boolean;
   watchAvailability?: (
-    context: OPluginNodeHostCommandAvailabilityContext,
+    context: AurotronePluginNodeHostCommandAvailabilityContext,
     onChange: () => void,
   ) => (() => void | Promise<void>) | void;
   onDisconnect?: () => Promise<void> | void;
   hasActiveWork?: () => boolean;
-  computerUse?: (context: OPluginNodeHostCommandAvailabilityContext) => unknown;
+  computerUse?: (context: AurotronePluginNodeHostCommandAvailabilityContext) => unknown;
   agentTool?: {
     name: string;
     description: string;
@@ -72,11 +72,11 @@ type OPluginNodeHostCommandBase = {
   };
 };
 
-export type OPluginNodeHostCommand = OPluginNodeHostCommandBase & {
+export type AurotronePluginNodeHostCommand = AurotronePluginNodeHostCommandBase & {
   duplex?: boolean | "optional";
   handle: (
     paramsJSON?: string | null,
-    io?: OPluginNodeHostCommandIo,
-    context?: OPluginNodeHostCommandContext,
+    io?: AurotronePluginNodeHostCommandIo,
+    context?: AurotronePluginNodeHostCommandContext,
   ) => Promise<string>;
 };

@@ -27,7 +27,7 @@ enum ShareType {
         self.make(.body, weight: 400, size: 13, relativeTo: .footnote)
     }
 
-    /// The app's avatar badge face (`OType.caption2Bold`), fixed so it fits the 28 pt circle.
+    /// The app's avatar badge face (`AurotroneType.caption2Bold`), fixed so it fits the 28 pt circle.
     static var badge: UIFont {
         self.make(.display, weight: 750, size: 11, relativeTo: .caption2, scales: false)
     }

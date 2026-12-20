@@ -1,5 +1,5 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { SessionEntryCurrentPreparation } from "o/plugin-sdk/plugin-state-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { SessionEntryCurrentPreparation } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getBrowserStateRuntime } from "../browser-runtime-state.js";
 import { createBrowserToolSessionTabs } from "../browser-tool-session-tabs.js";
@@ -23,8 +23,8 @@ const { debugDiagnostics } = vi.hoisted(() => ({
   debugDiagnostics: vi.fn<(message: string) => void>(),
 }));
 
-vi.mock("o/plugin-sdk/logging-core", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/logging-core")>();
+vi.mock("aurotrone/plugin-sdk/logging-core", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/logging-core")>();
   return {
     ...actual,
     createSubsystemLogger: (subsystem: string) => {

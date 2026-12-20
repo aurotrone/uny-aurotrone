@@ -10,14 +10,14 @@ import {
 } from "../../config/sessions/session-accessor.js";
 import { readSessionMembersInWorker } from "../../config/sessions/session-sharing-store.js";
 import { listSessionSuggestions } from "../../config/sessions/session-suggestion-store.read.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { disposeOAgentDatabaseByPath } from "../../state/o-agent-db-disposal.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
-import { runOAgentWorkerWrite } from "../../state/o-agent-write-admission.js";
+import { disposeAurotroneAgentDatabaseByPath } from "../../state/aurotrone-agent-db-disposal.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { runAurotroneAgentWorkerWrite } from "../../state/aurotrone-agent-write-admission.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { resolveSessionMutationAuthorization } from "../session-sharing.js";
 import { flushPendingSessionsChangedEvents } from "./session-change-event.js";
 import { sessionMutationHandlers } from "./sessions-mutations.js";
@@ -75,12 +75,12 @@ function invoke(
 }
 
 async function reserve(
-  options: Parameters<typeof runOAgentWorkerWrite>[0],
+  options: Parameters<typeof runAurotroneAgentWorkerWrite>[0],
   beforeRelease: () => void,
 ) {
   const entered = createDeferredCore();
   const release = createDeferredCore();
-  const reservation = runOAgentWorkerWrite(options, async () => {
+  const reservation = runAurotroneAgentWorkerWrite(options, async () => {
     entered.resolve();
     await release.promise;
     beforeRelease();
@@ -112,7 +112,7 @@ it.each([
   ["visibility", "session.suggestions.add"],
   ["config", "session.suggestions.add"],
 ] as const)("%s: %s respects writer admission", async (kind, method) => {
-  await withOTestState(
+  await withAurotroneTestState(
     { scenario: "minimal", prepareProfileCatalog: true },
     async (state) => {
       setRuntimeConfigSnapshot({});
@@ -125,7 +125,7 @@ it.each([
         visibility: "suggest",
         createdActor: { type: "human", source: "profile", id: owner.id },
       });
-      const database = openOAgentDatabase(scope);
+      const database = openAurotroneAgentDatabase(scope);
       const options = { ...scope, path: database.path };
       const replacement = { ...scope, storePath: state.path("replacement-store.sqlite") };
       const retired = { ...scope, storePath: state.path("retired-store.sqlite") };
@@ -133,7 +133,7 @@ it.each([
       if (kind === "retired") {
         await backup(requireNativeSqliteDatabase(database.db), replacement.storePath);
       }
-      let cfg: OConfig =
+      let cfg: AurotroneConfig =
         kind === "owner"
           ? { agents: { entries: { main: {}, research: {} } } }
           : kind === "retired"
@@ -173,7 +173,7 @@ it.each([
         if (kind === "retired") {
           cfg = { session: { store: replacement.storePath } };
           setRuntimeConfigSnapshot(cfg);
-          expect(await disposeOAgentDatabaseByPath(options.path, { env: state.env })).toBe(
+          expect(await disposeAurotroneAgentDatabaseByPath(options.path, { env: state.env })).toBe(
             true,
           );
           renameSync(options.path, retired.storePath);

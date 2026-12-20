@@ -105,7 +105,7 @@ export class ModelSetupWizardRunner {
   restore(
     recovery: ModelSetupWizardRecovery,
     onTerminalResult: WizardTerminalObserver,
-    startMethod: ModelSetupWizardStartMethod = "o.setup.auth.start",
+    startMethod: ModelSetupWizardStartMethod = "aurotrone.setup.auth.start",
     presentation: { label?: string; brandId?: string } = {},
   ): void {
     const client = this.options.getClient();
@@ -160,8 +160,8 @@ export class ModelSetupWizardRunner {
     authChoice: string,
     startMethod: Exclude<
       ModelSetupWizardStartMethod,
-      "o.setup.activate.start" | "o.setup.runtime.start" | "mcp.authLogin"
-    > = "o.setup.auth.start",
+      "aurotrone.setup.activate.start" | "aurotrone.setup.runtime.start" | "mcp.authLogin"
+    > = "aurotrone.setup.auth.start",
     preferences: { selectModel?: true } = {},
     modelTarget?: "utility",
   ): Promise<ModelSetupWizardCompletion | null> {
@@ -179,7 +179,7 @@ export class ModelSetupWizardRunner {
   ): Promise<ModelSetupWizardCompletion | null> {
     return this.startSession(
       params.authChoice ?? params.kind,
-      "o.setup.activate.start",
+      "aurotrone.setup.activate.start",
       params,
       targetId,
       onAdmissionRefusal,
@@ -199,7 +199,7 @@ export class ModelSetupWizardRunner {
   ): Promise<ModelSetupWizardCompletion | null> {
     this.authLabel = label;
     this.authBrandId = undefined;
-    return this.startSession(params.runtimeId, "o.setup.runtime.start", params);
+    return this.startSession(params.runtimeId, "aurotrone.setup.runtime.start", params);
   }
 
   private async startSession(
@@ -234,7 +234,7 @@ export class ModelSetupWizardRunner {
         startMethod,
         "kind" in params
           ? params
-          : startMethod === "o.setup.auth.start" && "authChoice" in params
+          : startMethod === "aurotrone.setup.auth.start" && "authChoice" in params
             ? { ...params, kind: "provider-auth", wizard }
             : startMethod === "models.authLogin"
               ? { kind: "provider-login", wizard }
@@ -356,7 +356,7 @@ export class ModelSetupWizardRunner {
       if (
         session.startMethod === "models.authLogin" ||
         session.startMethod === "mcp.authLogin" ||
-        session.startMethod === "o.setup.runtime.start"
+        session.startMethod === "aurotrone.setup.runtime.start"
       ) {
         try {
           await session.client.request<WizardStatusResult>(
@@ -537,7 +537,7 @@ export class ModelSetupWizardRunner {
       next.phase === "step" &&
       (session.authKind === "oauth" ||
         session.authKind === "device-code" ||
-        session.startMethod === "o.setup.runtime.start") &&
+        session.startMethod === "aurotrone.setup.runtime.start") &&
       next.step.type === "text" &&
       next.step.externalUrl
     ) {
@@ -659,7 +659,7 @@ export class ModelSetupWizardRunner {
         session,
         session.startMethod === "models.authLogin" ||
           session.startMethod === "mcp.authLogin" ||
-          session.startMethod === "o.setup.runtime.start",
+          session.startMethod === "aurotrone.setup.runtime.start",
       );
     } catch {}
   }

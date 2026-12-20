@@ -1,6 +1,6 @@
-import type { ChannelPlugin } from "o/plugin-sdk/channel-core";
-import { defineChannelSetupContract } from "o/plugin-sdk/channel-setup";
-import { patchTopLevelChannelConfigSection } from "o/plugin-sdk/setup";
+import type { ChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
+import { defineChannelSetupContract } from "aurotrone/plugin-sdk/channel-setup";
+import { patchTopLevelChannelConfigSection } from "aurotrone/plugin-sdk/setup";
 import {
   listA2aChannelAccountIds,
   resolveA2aChannelAccount,

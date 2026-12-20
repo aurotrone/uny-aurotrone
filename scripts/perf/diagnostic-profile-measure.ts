@@ -68,7 +68,7 @@ const metadata = {
   rssAfter: 0,
 };
 
-function syntheticProfile(packageRoot = "/synthetic/o"): SamplingProfile {
+function syntheticProfile(packageRoot = "/synthetic/aurotrone"): SamplingProfile {
   const tree: SamplingProfile["head"][] = Array.from({ length: nodes }, (_, index) => ({
     id: index + 1,
     callFrame: {
@@ -284,11 +284,11 @@ if (mode === "frames") {
     columnNumber: 0,
     url: path.join(
       "/fixture",
-      index % 3 === 0 ? "o/src" : index % 3 === 1 ? "o/dist" : "node_modules/ws/lib",
+      index % 3 === 0 ? "aurotrone/src" : index % 3 === 1 ? "aurotrone/dist" : "node_modules/ws/lib",
       `module${index % 512}.js`,
     ),
   }));
-  const packageRoot = path.resolve("/fixture/o");
+  const packageRoot = path.resolve("/fixture/aurotrone");
   const batch = () => {
     for (const frame of frames) {
       sanitizeDiagnosticProfileFrame(frame, packageRoot);
@@ -370,7 +370,7 @@ if (mode === "all" || mode === "sanitize") {
   for (let index = 0; index < iterations; index++) {
     const { metrics, result: json } = await measure("heap-sanitize", async () =>
       JSON.stringify(
-        await heap.sanitizeDiagnosticHeapProfile(profile, "/synthetic/o", metadata),
+        await heap.sanitizeDiagnosticHeapProfile(profile, "/synthetic/aurotrone", metadata),
       ),
     );
     reports.push({
@@ -498,11 +498,11 @@ if (mode === "record") {
     const pending = [recorded.head];
     for (const node of pending) {
       node.callFrame.url = node.callFrame.url
-        .replaceAll(sourceRoot, "/fixture/o")
-        .replaceAll(path.dirname(sourceRoot), "/fixture/o");
+        .replaceAll(sourceRoot, "/fixture/aurotrone")
+        .replaceAll(path.dirname(sourceRoot), "/fixture/aurotrone");
       pending.push(...node.children);
     }
-    const packageRoot = "/fixture/o";
+    const packageRoot = "/fixture/aurotrone";
     const sanitized = await heap.sanitizeDiagnosticHeapProfile(recorded, packageRoot, metadata);
     reports.push({
       raw: recorded,

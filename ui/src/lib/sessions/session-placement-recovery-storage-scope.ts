@@ -1,5 +1,5 @@
-const RECOVERY_STORAGE_PREFIX = "o.new-session.session-placement-recovery.v1:";
-const REQUIRED_RECOVERY_STORAGE_PREFIX = "o.new-session.required-placement-recovery.v1:";
+const RECOVERY_STORAGE_PREFIX = "aurotrone.new-session.session-placement-recovery.v1:";
+const REQUIRED_RECOVERY_STORAGE_PREFIX = "aurotrone.new-session.required-placement-recovery.v1:";
 
 export function sessionPlacementRecoveryScopeStoragePrefix(
   gatewayUrl: string,

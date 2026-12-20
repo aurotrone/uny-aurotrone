@@ -3,7 +3,7 @@ import {
   applyMigrationConfigPatchItem,
   applyMigrationManualItem,
   summarizeMigrationItems,
-} from "o/plugin-sdk/migration";
+} from "aurotrone/plugin-sdk/migration";
 import {
   archiveMigrationItem,
   copyMemoryMigrationFileItem,
@@ -11,14 +11,14 @@ import {
   resolvePlannedMigrationTargets,
   withCachedMigrationConfigRuntime,
   writeMigrationReport,
-} from "o/plugin-sdk/migration-runtime";
+} from "aurotrone/plugin-sdk/migration-runtime";
 import type {
   MigrationApplyResult,
   MigrationItem,
   MigrationPlan,
   MigrationProviderContext,
   MigrationProviderPlugin,
-} from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/plugin-entry";
 import { appendItem } from "./helpers.js";
 import { buildClaudePlan } from "./plan.js";
 import { applyGeneratedSkillItem } from "./skills.js";

@@ -9,7 +9,7 @@ import {
   QuestionWaitAnswerParamsSchema,
 } from "../../../packages/gateway-protocol/src/schema/questions.js";
 import { createDeferred } from "../../../test/helpers/promise.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { SecretRefSchema } from "../../config/zod-schema.core.js";
 import { QuestionManager, QuestionManagerError } from "../../gateway/question-manager.js";
 import { isEmbeddedMode, setEmbeddedMode } from "../../infra/embedded-mode.js";
@@ -311,7 +311,7 @@ describe("secrets tool", () => {
   });
 
   it("returns a valid shared-default store ref without claiming chat text", async () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       secrets: {
         defaults: { store: "teamstore" },
         providers: { teamstore: { source: "env" } },

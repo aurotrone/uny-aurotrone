@@ -2,9 +2,9 @@ import { DatabaseSync } from "node:sqlite";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createUpdateCommandExecutionGuards } from "../cli/update-cli/update-command-execution-guards.js";
-import * as existingWrites from "../state/o-state-db-existing-write.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import * as existingWrites from "../state/aurotrone-state-db-existing-write.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { isPostgresSqlConnection } from "./sql-connection.js";
 import { readSqliteBusyTimeout } from "./sqlite-busy-timeout.js";
 import { isSqliteLockError } from "./sqlite-error-diagnostics.js";
@@ -41,19 +41,19 @@ beforeAll(async () => {
     { trigger: "cli", settlement: { reason: "fixture", detail: "fixture" } },
     options,
   );
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
 });
 
 beforeEach(async () => {
   runId = createUpdateRun({ trigger: "cli" }, options).runId;
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   writer = openUpdateRunWriter(options);
 });
 
 afterEach(async () => {
   vi.restoreAllMocks();
   writer.close();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
 });
 
 function busyError() {
@@ -141,14 +141,14 @@ it.each(["progress", "required", "transient"] as const)(
     expect(saved?.steps.some((step) => step.step === command.input.step.step)).toBe(
       kind === "transient",
     );
-    using competitor = new DatabaseSync(resolveOStateSqlitePath(options.env));
+    using competitor = new DatabaseSync(resolveAurotroneStateSqlitePath(options.env));
     competitor.exec("PRAGMA busy_timeout = 0; BEGIN IMMEDIATE; ROLLBACK;");
   },
 );
 
 it("warns on contended bookkeeping and still records the required outcome", () => {
   const write = vi
-    .spyOn(existingWrites, "runExistingOStateWriteTransaction")
+    .spyOn(existingWrites, "runExistingAurotroneStateWriteTransaction")
     .mockImplementationOnce(() => {
       throw busyError();
     });
@@ -172,7 +172,7 @@ it("warns on contended bookkeeping and still records the required outcome", () =
 
 it("keeps Gateway verification at the ordinary writer budget", () => {
   const write = vi
-    .spyOn(existingWrites, "runExistingOStateWriteTransaction")
+    .spyOn(existingWrites, "runExistingAurotroneStateWriteTransaction")
     .mockImplementationOnce(() => {
       throw busyError();
     });
@@ -220,7 +220,7 @@ it.each([true, false])(
 it("skips a real SQLite writer lock without waiting or creating a receipt", () => {
   const command = retentionCommand();
   command.input.busyTimeoutMs = 0;
-  const blocker = new DatabaseSync(resolveOStateSqlitePath(options.env));
+  const blocker = new DatabaseSync(resolveAurotroneStateSqlitePath(options.env));
   try {
     blocker.exec("BEGIN IMMEDIATE");
     expect(mutate(command)).toEqual({
@@ -305,7 +305,7 @@ it.each([
     ["transaction:free"],
   ],
 ])("leaves the writer free while the host decides %s admission", (_name, write, expected) => {
-  const competitor = new DatabaseSync(resolveOStateSqlitePath(options.env));
+  const competitor = new DatabaseSync(resolveAurotroneStateSqlitePath(options.env));
   competitor.exec("PRAGMA busy_timeout = 0");
   const observed: string[] = [];
   try {

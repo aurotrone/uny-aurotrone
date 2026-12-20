@@ -1,5 +1,5 @@
 import { normalizeMediaProviderId } from "../../packages/media-understanding-common/src/provider-id.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { resolvePluginCapabilityProvider } from "../plugins/capability-provider-runtime.js";
 import {
   listImageCapableConfiguredProviders,
@@ -9,7 +9,7 @@ import { resolveConfiguredMediaEntryCapabilities } from "./entry-capabilities.js
 import type { MediaUnderstandingCapabilityRegistry } from "./types.js";
 
 export function buildMediaUnderstandingCapabilityRegistry(
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
 ): MediaUnderstandingCapabilityRegistry {
   const registry: MediaUnderstandingCapabilityRegistry = new Map();
   const providerIds = new Set<string>();

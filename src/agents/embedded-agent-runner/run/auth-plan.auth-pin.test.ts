@@ -1,14 +1,14 @@
 import "../../auth-profiles/external-auth.test-support.js";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { ModelProviderConfig } from "../../../config/types.models.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import type { Model } from "../../../llm/types.js";
 import { createPluginMetadataSnapshotFixture } from "../../../plugins/plugin-metadata.test-support.js";
 import { withPluginRuntimeGenerationScope } from "../../../plugins/runtime/generation-scope.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../../test-utils/aurotrone-test-state.js";
 import { clearRuntimeAuthProfileStoreSnapshot, type OAuthCredential } from "../../auth-profiles.js";
 import { clearAuthProfileMigrationDiagnostics } from "../../auth-profiles/legacy-source-diagnostic.js";
 import { writePersistedAuthProfileStoreRaw } from "../../auth-profiles/sqlite.js";
@@ -44,7 +44,7 @@ const platformModel: Model = {
   baseUrl: "https://api.openai.com/v1",
 };
 
-const AurotroneHarness: AgentHarness = {
+const openAuroHarness: AgentHarness = {
   id: "aurotrone",
   label: "Aurotrone fixture",
   supports: () => ({ supported: true }),
@@ -53,7 +53,7 @@ const AurotroneHarness: AgentHarness = {
   },
 };
 
-function modelConfig(model: Model, overrides: Partial<ModelProviderConfig> = {}): OConfig {
+function modelConfig(model: Model, overrides: Partial<ModelProviderConfig> = {}): AurotroneConfig {
   return {
     models: {
       providers: { [model.provider]: { baseUrl: model.baseUrl, models: [], ...overrides } },
@@ -61,19 +61,19 @@ function modelConfig(model: Model, overrides: Partial<ModelProviderConfig> = {})
   };
 }
 
-let state: OTestState;
+let state: AurotroneTestState;
 let agentDir: string;
 let stores: ReturnType<typeof modelRuntime.createEmptyAgentDiscoveryStores>;
 
 async function prepare(
   initialModel: Model,
-  config: OConfig,
+  config: AurotroneConfig,
   runParams: Partial<Parameters<typeof prepareEmbeddedRunAuthPlan>[0]["runParams"]> = {},
-  resolveModel: (cfg?: OConfig) => Model = () => initialModel,
+  resolveModel: (cfg?: AurotroneConfig) => Model = () => initialModel,
   native?: AgentHarness,
 ) {
   let model = initialModel;
-  let harness: AgentHarnessImplementation = native ?? AurotroneHarness;
+  let harness: AgentHarnessImplementation = native ?? openAuroHarness;
   vi.spyOn(modelRuntime, "resolveModelAsync").mockImplementation(
     async (provider, id, _dir, cfg) => ({
       ...stores,
@@ -111,15 +111,15 @@ async function prepare(
         applyResolvedRuntimeModel: (next) => {
           model = next;
         },
-        selectHarnessForPreparedAttempts: () => native ?? AurotroneHarness,
+        selectHarnessForPreparedAttempts: () => native ?? openAuroHarness,
       }),
   );
   return { prepared, model };
 }
 
 beforeEach(async () => {
-  state = await createOTestState({
-    prefix: "o-auth-pin-",
+  state = await createAurotroneTestState({
+    prefix: "aurotrone-auth-pin-",
     env: { OPENAI_API_KEY: "platform-api-key" },
   });
   agentDir = state.agentDir();

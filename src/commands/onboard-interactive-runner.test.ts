@@ -25,7 +25,7 @@ vi.mock("../../packages/terminal-core/src/restore.js", () => ({ restoreTerminalS
 let stateDir: string;
 beforeEach(async () => {
   vi.clearAllMocks();
-  stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-hatch-"));
+  stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-hatch-"));
   vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
   vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(stateDir, "aurotrone.json"));
 });

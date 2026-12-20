@@ -6,13 +6,13 @@ import UIKit
 /// pushes its models; with one provider its models sit at the root. Search covers every provider. Provider
 /// accounts, the last row, pushes the sign-in pages; the composer can open the sheet with them already pushed.
 struct ChatModelPickerSheet: View {
-    let viewModel: OChatViewModel
+    let viewModel: AurotroneChatViewModel
     let onPick: () -> Void
     let onClose: () -> Void
 
     /// `opensAccounts` pushes Provider accounts over the models, so Back still reaches them.
     init(
-        viewModel: OChatViewModel,
+        viewModel: AurotroneChatViewModel,
         opensAccounts: Bool,
         onPick: @escaping () -> Void,
         onClose: @escaping () -> Void)
@@ -51,7 +51,7 @@ struct ChatModelPickerSheet: View {
         NavigationStack(path: self.$path) {
             self.modelsRoot(catalog)
                 .toolbar {
-                    OSheetCloseItem(identifier: "chat-model-picker-close", action: self.onClose)
+                    AurotroneSheetCloseItem(identifier: "chat-model-picker-close", action: self.onClose)
                     if self.viewModel.composerOffersEffortChoices {
                         ToolbarItem(placement: .topBarTrailing) {
                             NavigationLink(value: ChatModelPickerRoute.effort) {
@@ -89,7 +89,7 @@ struct ChatModelPickerSheet: View {
                                 Section {
                                     ChatEffortSpeedPicker(viewModel: self.viewModel, showsMenuIcons: true)
                                         .pickerStyle(.menu)
-                                        .font(OChatTypography.settingsBody)
+                                        .font(AurotroneChatTypography.settingsBody)
                                         .tint(Color(uiColor: .secondaryLabel))
                                 }
                             }
@@ -188,7 +188,7 @@ struct ChatModelPickerSheet: View {
                 ContentUnavailableView {
                     Label {
                         Text(verbatim: String(format: String(localized: "No results for “%@”"), query))
-                            .font(OChatTypography.settingsBody)
+                            .font(AurotroneChatTypography.settingsBody)
                     } icon: {
                         Image(systemName: "magnifyingglass")
                     }
@@ -203,7 +203,7 @@ struct ChatModelPickerSheet: View {
         } else if self.viewModel.modelChoices.isEmpty {
             Section {
                 if let message = self.viewModel.modelCatalogMessage {
-                    Text(message).font(OChatTypography.settingsBody).foregroundStyle(.secondary)
+                    Text(message).font(AurotroneChatTypography.settingsBody).foregroundStyle(.secondary)
                         .accessibilityIdentifier("chat-model-picker-message")
                 }
                 if self.viewModel.modelCatalogIssue != nil {
@@ -225,14 +225,14 @@ struct ChatModelPickerSheet: View {
                 Section {
                     ForEach(catalog.favorites) { self.modelRow($0, catalog: catalog, showsProvider: true) }
                 } header: {
-                    Text("Favorites").font(OChatTypography.settingsSectionHeader)
+                    Text("Favorites").font(AurotroneChatTypography.settingsSectionHeader)
                 }
             }
             if !catalog.recents.isEmpty {
                 Section {
                     ForEach(catalog.recents) { self.modelRow($0, catalog: catalog, showsProvider: true) }
                 } header: {
-                    Text("Recent").font(OChatTypography.settingsSectionHeader)
+                    Text("Recent").font(AurotroneChatTypography.settingsSectionHeader)
                 }
             }
             if catalog.providers.count == 1, let provider = catalog.providers.first,
@@ -248,9 +248,9 @@ struct ChatModelPickerSheet: View {
                 }
             } header: {
                 if catalog.providers.count == 1, let provider = catalog.providers.first {
-                    Text(verbatim: provider.displayName).font(OChatTypography.settingsSectionHeader)
+                    Text(verbatim: provider.displayName).font(AurotroneChatTypography.settingsSectionHeader)
                 } else if !catalog.favorites.isEmpty || !catalog.recents.isEmpty {
-                    Text("Providers").font(OChatTypography.settingsSectionHeader)
+                    Text("Providers").font(AurotroneChatTypography.settingsSectionHeader)
                 }
             }
             Section { self.signInRow }
@@ -258,7 +258,7 @@ struct ChatModelPickerSheet: View {
     }
 
     private func modelRow(
-        _ model: OChatModelChoice,
+        _ model: AurotroneChatModelChoice,
         catalog: ChatModelPickerCatalog,
         showsProvider: Bool) -> some View
     {
@@ -280,10 +280,10 @@ struct ChatModelPickerSheet: View {
                 ChatProviderMark(providerID: provider.id)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: provider.displayName)
-                        .font(OChatTypography.settingsBody)
+                        .font(AurotroneChatTypography.settingsBody)
                     if let need {
                         Text(verbatim: need.pickerDescription)
-                            .font(OChatTypography.settingsFootnote)
+                            .font(AurotroneChatTypography.settingsFootnote)
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -294,13 +294,13 @@ struct ChatModelPickerSheet: View {
     }
 
     /// Model rows only say why they can't be used when the catalog reports it for this chat; so does this.
-    private func signInNeed(_ provider: ChatModelProviderSection) -> OChatModelUnavailableReason? {
+    private func signInNeed(_ provider: ChatModelProviderSection) -> AurotroneChatModelUnavailableReason? {
         self.viewModel.modelAvailabilityIsSessionScoped ? provider.signInNeed : nil
     }
 
     private var signInRow: some View {
         NavigationLink(value: ChatModelPickerRoute.accounts) {
-            Text(ChatModelAccountsCopy.title).font(OChatTypography.settingsBody)
+            Text(ChatModelAccountsCopy.title).font(AurotroneChatTypography.settingsBody)
         }
         .accessibilityIdentifier("chat-model-sign-in")
     }
@@ -309,13 +309,13 @@ struct ChatModelPickerSheet: View {
 /// Leads a provider whose models all wait on a sign-in to that provider's account.
 private struct ChatModelPickerSignInSection: View {
     let providerID: String
-    let need: OChatModelUnavailableReason
+    let need: AurotroneChatModelUnavailableReason
 
     var body: some View {
         Section {
             NavigationLink(value: ChatModelPickerRoute.account(self.providerID)) {
                 Text(self.need == .authFailed ? ChatModelAccountsCopy.signInAgain : ChatModelAccountsCopy.signIn)
-                    .font(OChatTypography.settingsBody)
+                    .font(AurotroneChatTypography.settingsBody)
             }
             .accessibilityIdentifier("chat-model-picker-sign-in-\(self.providerID)")
         }
@@ -324,7 +324,7 @@ private struct ChatModelPickerSignInSection: View {
 
 /// One provider's models, pushed with the system back button and edge swipe.
 private struct ChatModelPickerProviderPage: View {
-    let viewModel: OChatViewModel
+    let viewModel: AurotroneChatViewModel
     let catalog: ChatModelPickerCatalog
     let providerID: String
     let onPick: () -> Void
@@ -356,8 +356,8 @@ private struct ChatModelPickerProviderPage: View {
 }
 
 private struct ChatModelPickerModelRow: View {
-    let viewModel: OChatViewModel
-    let model: OChatModelChoice
+    let viewModel: AurotroneChatViewModel
+    let model: AurotroneChatModelChoice
     let providerID: String
     let providerName: String?
     let onPick: () -> Void
@@ -366,7 +366,7 @@ private struct ChatModelPickerModelRow: View {
         let unavailable = self.viewModel.modelUnavailableDescription(self.model)
         let isCurrent = self.viewModel.isCurrentPickerModel(self.model)
         let isFavorite = self.viewModel.modelPickerFavorites.contains(self.model.selectionID)
-        let name = OChatViewModel.shortModelLabel(
+        let name = AurotroneChatViewModel.shortModelLabel(
             name: self.model.name,
             provider: self.model.provider,
             modelID: self.model.modelID)
@@ -380,9 +380,9 @@ private struct ChatModelPickerModelRow: View {
             HStack(spacing: 12) {
                 ChatProviderMark(providerID: self.providerID)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: name).font(OChatTypography.settingsBody).foregroundStyle(Color.primary)
+                    Text(verbatim: name).font(AurotroneChatTypography.settingsBody).foregroundStyle(Color.primary)
                     if !detail.isEmpty {
-                        Text(verbatim: detail).font(OChatTypography.settingsFootnote).foregroundStyle(.secondary)
+                        Text(verbatim: detail).font(AurotroneChatTypography.settingsFootnote).foregroundStyle(.secondary)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -398,7 +398,7 @@ private struct ChatModelPickerModelRow: View {
             } label: {
                 Label {
                     Text(isFavorite ? "Remove from Favorites" : "Add to Favorites")
-                        .font(OChatTypography.settingsBody)
+                        .font(AurotroneChatTypography.settingsBody)
                 } icon: {
                     Image(systemName: isFavorite ? "star.slash" : "star")
                 }

@@ -3,15 +3,15 @@ import { expect, vi } from "vitest";
 import { sha256Hex } from "../../../infra/crypto-digest.js";
 import { loadPendingSessionDeliveries } from "../../../infra/session-delivery-queue-storage.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-  type OStateDatabaseOptions,
-  type OStateDatabase,
-} from "../../../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../../../state/o-state-worker-context.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabaseOptions,
+  type AurotroneStateDatabase,
+} from "../../../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { createSubagentRunRecord } from "../../subagent-test-fixtures.test-helpers.js";
 import type { SubagentAnnounceDeliveryResult } from "../announce/subagent-announce-dispatch.js";
 import { SubagentLifecycleController } from "../registry/subagent-registry-lifecycle.js";
@@ -27,10 +27,10 @@ import type { SubagentRunRecord } from "../registry/subagent-registry.types.js";
 import { mutateRequesterCompletionBatch } from "./subagent-completion-admission.store.js";
 
 export async function admitCompletionFixtureDatabase(): Promise<void> {
-  await loadPendingSessionDeliveries(captureOStateWorkerContext());
+  await loadPendingSessionDeliveries(captureAurotroneStateWorkerContext());
 }
 
-export function readCompletionSystemEvents(database: OStateDatabase) {
+export function readCompletionSystemEvents(database: AurotroneStateDatabase) {
   return database.db
     .prepare("SELECT id FROM delivery_queue_entries WHERE entry_kind = 'systemEvent'")
     .all();
@@ -38,9 +38,9 @@ export function readCompletionSystemEvents(database: OStateDatabase) {
 
 export function seedSubagentCompletionDelivery(params: {
   subagent: SubagentRunRecord;
-  databaseOptions?: OStateDatabaseOptions;
+  databaseOptions?: AurotroneStateDatabaseOptions;
 }): void {
-  runOStateWriteTransaction((database) => {
+  runAurotroneStateWriteTransaction((database) => {
     writeSubagentRunValuesInDatabase(database, [bindSubagentRunRecord(params.subagent)], []);
   }, params.databaseOptions);
 }
@@ -53,10 +53,10 @@ export function seedSubagentCompletionOwner(
 }
 
 export async function withSubagentCompletionWorkerState(
-  run: (database: OStateDatabase) => Promise<void>,
+  run: (database: AurotroneStateDatabase) => Promise<void>,
 ): Promise<void> {
-  await withOTestState({ scenario: "minimal" }, async () => {
-    const database = openOStateDatabase();
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    const database = openAurotroneStateDatabase();
     await admitCompletionFixtureDatabase();
     try {
       await run(database);
@@ -244,10 +244,10 @@ export function failedRecords(
 }
 
 export async function reopenCompletionFixtureOwners() {
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
   subagentRuns.clear();
-  const database = openOStateDatabase();
+  const database = openAurotroneStateDatabase();
   for (const [runId, entry] of loadSubagentRegistryFromSqlite()) {
     subagentRuns.set(runId, entry);
   }

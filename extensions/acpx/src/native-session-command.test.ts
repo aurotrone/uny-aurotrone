@@ -1,22 +1,22 @@
-import { listAgentSessions } from "@aurotrone/acpx-cli/runtime";
-import type { PluginCommandContext } from "o/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeMock } from "o/plugin-sdk/plugin-test-runtime";
-import { resolveStorePath, upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
-import { createOTestState, type OTestState } from "o/plugin-sdk/test-state";
+import { listAgentSessions } from "acpx/runtime";
+import type { PluginCommandContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { resolveStorePath, upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { AcpRuntimeError, type OPluginApi } from "../runtime-api.js";
+import { AcpRuntimeError, type AurotronePluginApi } from "../runtime-api.js";
 import { createAcpNativeSessionControls } from "./harness.js";
 import { createAcpxNativeSessionCommand, type AcpxSessionAgent } from "./native-session-command.js";
 
-vi.mock("@aurotrone/acpx-cli/runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@aurotrone/acpx-cli/runtime")>()),
+vi.mock("acpx/runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("acpx/runtime")>()),
   listAgentSessions: vi.fn(),
 }));
 
 const activeRun = vi.hoisted(() => ({ sessionId: undefined as string | undefined }));
-vi.mock("o/plugin-sdk/agent-harness-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/agent-harness-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/agent-harness-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/agent-harness-runtime")>()),
   resolveActiveEmbeddedRunSessionId: vi.fn(() => activeRun.sessionId),
 }));
 
@@ -24,11 +24,11 @@ const agentId = "main";
 const sessionId = "chat-1";
 const sessionKey = `agent:${agentId}:${sessionId}`;
 const chat = { agentId, sessionId, sessionKey, workspaceDir: "/ws", cwd: "/ws" };
-let state: OTestState;
+let state: AurotroneTestState;
 
 beforeEach(async () => {
   activeRun.sessionId = undefined;
-  state = await createOTestState({ prefix: "acpx-sessions-", applyEnv: true });
+  state = await createAurotroneTestState({ prefix: "acpx-sessions-", applyEnv: true });
 });
 afterEach(async () => {
   await state.cleanup();
@@ -63,7 +63,7 @@ async function setup(
   const enabled = { value: true };
   const api = {
     runtime: { agent: { resolveAgentWorkspaceDir: () => "/ws" } },
-  } as unknown as OPluginApi;
+  } as unknown as AurotronePluginApi;
   const command = createAcpxNativeSessionCommand({
     api,
     agents: new Map([

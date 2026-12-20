@@ -3,7 +3,7 @@ import { htmlFragment, toStreamingMarkdownParts } from "./markdown.test-support.
 import { toSanitizedMarkdownHtml } from "./markdown.ts";
 
 function admittedMath(html: string): string[] {
-  return [...htmlFragment(html).querySelectorAll("o-markdown-math")].map(
+  return [...htmlFragment(html).querySelectorAll("aurotrone-markdown-math")].map(
     (leaf) => leaf.textContent ?? "",
   );
 }

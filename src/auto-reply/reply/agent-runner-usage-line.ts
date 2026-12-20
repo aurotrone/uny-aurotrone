@@ -1,6 +1,6 @@
 import { expectDefined } from "@aurotrone/normalization-core";
 import { hasBillableUsage, hasNonzeroUsage, type NormalizedUsage } from "../../agents/usage.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import type { CapturedModelCostPricing } from "../../model-catalog/usage-pricing.js";
 import type { PluginHookReplyUsageState } from "../../plugins/hook-types.js";
 import { promptCacheHitRate } from "../../shared/prompt-cache-hit-rate.js";
@@ -67,7 +67,7 @@ function buildUsageContract(state: PluginHookReplyUsageState, surface?: string):
     state.overrideSource !== "auto";
 
   return {
-    schema: "o.usageLine.v1",
+    schema: "aurotrone.usageLine.v1",
     surface: surface ?? null,
     agentId: state.agentId ?? null,
     chat_type: state.chatType ?? null,
@@ -149,7 +149,7 @@ const formatResponseUsageLine = (params: {
 };
 
 export const resolveResponseUsageLine = async (params: {
-  config: OConfig;
+  config: AurotroneConfig;
   preparePricing: () => Promise<CapturedModelCostPricing>;
   sessionRaw?: string | null;
   channel?: string;

@@ -18,13 +18,13 @@ import { acquireGatewayStateOwner } from "../infra/gateway-state-owner.js";
 import * as sqliteQueries from "../infra/kysely-sync.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../state/o-agent-db.js";
-import * as writeAdmissions from "../state/o-agent-write-admission.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../state/aurotrone-agent-db.js";
+import * as writeAdmissions from "../state/aurotrone-agent-write-admission.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { observeMainThreadFs } from "../test-utils/main-thread-fs-spies.test-support.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { registerResolvedAgentDir } from "./agent-dir-registry.js";
 import {
   resolveAuthProfileDatabaseOwnerId,
@@ -75,7 +75,7 @@ function expectCatalogs(catalogs: Record<string, string>, ids?: string[]) {
 }
 
 function withDatabase<T>(run: (database: DatabaseSync) => T, readOnly = false): T {
-  using database = new DatabaseSync(join(agentDir, "o-agent.sqlite"), { readOnly });
+  using database = new DatabaseSync(join(agentDir, "aurotrone-agent.sqlite"), { readOnly });
   return run(database);
 }
 
@@ -88,7 +88,7 @@ function writeLegacy(contents: string, pluginId = "zai", suffix = "") {
 
 let agentDir: string;
 beforeEach(() => {
-  agentDir = mkdtempSync(join(tmpdir(), "o-plugin-model-catalog-"));
+  agentDir = mkdtempSync(join(tmpdir(), "aurotrone-plugin-model-catalog-"));
   tempDirs.push(agentDir);
 });
 
@@ -145,8 +145,8 @@ function readCatalogCacheRow(pluginId: string) {
 }
 
 afterEach(async () => {
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
   for (const directory of tempDirs.splice(0)) {
     rmSync(directory, { recursive: true, force: true });
   }
@@ -154,12 +154,12 @@ afterEach(async () => {
 
 describe("SQLite-backed plugin model catalogs", () => {
   it("publishes and reads catalogs without synchronous main-thread filesystem calls", async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       agentDir = state.agentDir();
       mkdirSync(agentDir, { recursive: true });
       registerResolvedAgentDir({ agentId: "main", agentDir, env: state.env });
       const owner = acquireGatewayStateOwner({
-        databasePath: resolveOStateSqlitePath(state.env),
+        databasePath: resolveAurotroneStateSqlitePath(state.env),
         payload: {
           pid: process.pid,
           createdAt: new Date().toISOString(),
@@ -178,7 +178,7 @@ describe("SQLite-backed plugin model catalogs", () => {
         ).toEqual([{ pluginId: "zai", contents: catalogContents("zai", "synthetic-key") }]);
         expect(filesystem.stacks()).toEqual([]);
       } finally {
-        await closeOAgentDatabasesAsync();
+        await closeAurotroneAgentDatabasesAsync();
         owner.release();
       }
     });
@@ -300,9 +300,9 @@ describe("SQLite-backed plugin model catalogs", () => {
       },
     );
     await gate.entered;
-    const admission = writeAdmissions.runOAgentWriteAdmissions;
+    const admission = writeAdmissions.runAurotroneAgentWriteAdmissions;
     const locking = vi
-      .spyOn(writeAdmissions, "runOAgentWriteAdmissions")
+      .spyOn(writeAdmissions, "runAurotroneAgentWriteAdmissions")
       .mockImplementation((...args) => {
         waiting.resolve();
         return admission(...args);
@@ -384,7 +384,7 @@ describe("SQLite-backed plugin model catalogs", () => {
         },
       },
     });
-    const database = new DatabaseSync(join(agentDir, "o-agent.sqlite"));
+    const database = new DatabaseSync(join(agentDir, "aurotrone-agent.sqlite"));
     try {
       database
         .prepare(
@@ -429,13 +429,13 @@ describe("SQLite-backed plugin model catalogs", () => {
 
   it("does not create an agent database for a read-only cache miss", () => {
     expect(loadPersistedPluginModelCatalogsReadOnly(agentDir)).toEqual([]);
-    expect(existsSync(join(agentDir, "o-agent.sqlite"))).toBe(false);
+    expect(existsSync(join(agentDir, "aurotrone-agent.sqlite"))).toBe(false);
     expect(existsSync(join(agentDir, "plugins"))).toBe(false);
   });
 
   it("does not create agent state when an empty catalog is already current", async () => {
     expect(await replaceCatalogs({})).toEqual({ changed: false, catalogs: [] });
-    expect(existsSync(join(agentDir, "o-agent.sqlite"))).toBe(false);
+    expect(existsSync(join(agentDir, "aurotrone-agent.sqlite"))).toBe(false);
     expect(existsSync(join(agentDir, "plugins"))).toBe(false);
   });
 
@@ -448,7 +448,7 @@ describe("SQLite-backed plugin model catalogs", () => {
     expect(existsSync(sourcePath)).toBe(false);
     expectMigration([0]);
     expectCatalogs({ zai: contents });
-    using database = new DatabaseSync(join(agentDir, "o-agent.sqlite"), { readOnly: true });
+    using database = new DatabaseSync(join(agentDir, "aurotrone-agent.sqlite"), { readOnly: true });
     expect(
       database
         .prepare("SELECT value_json FROM cache_entries WHERE scope = ?")
@@ -629,7 +629,7 @@ describe("SQLite-backed plugin model catalogs", () => {
     const refreshed = catalogContents("zai", "current-regenerated-provider-test-key");
     writeLegacy(original);
     await replaceCatalogs({ zai: original });
-    await closeOAgentDatabasesAsync(agentDir);
+    await closeAurotroneAgentDatabasesAsync(agentDir);
 
     expectMigration([0, "Legacy provider catalog was claimed before its migration was committed"], {
       beforeLegacyCatalogClaim: (pathname) => {
@@ -649,7 +649,7 @@ describe("SQLite-backed plugin model catalogs", () => {
       beforeLegacyCatalogClaim: (pathname) => renameSync(pathname, claimPath),
     });
     expect(existsSync(claimPath)).toBe(true);
-    expect(existsSync(join(agentDir, "o-agent.sqlite"))).toBe(false);
+    expect(existsSync(join(agentDir, "aurotrone-agent.sqlite"))).toBe(false);
     expect(loadPersistedPluginModelCatalogsReadOnly(agentDir)).toEqual([]);
     migrateLegacyPluginModelCatalogs({ agentDir });
     expectCatalogs({ zai: contents });
@@ -668,7 +668,7 @@ describe("SQLite-backed plugin model catalogs", () => {
       expectMigration([0, "Could not read legacy provider catalog"]);
       expect(existsSync(claimPath)).toBe(true);
       expect(existsSync(sourcePath)).toBe(true);
-      expect(existsSync(join(agentDir, "o-agent.sqlite"))).toBe(false);
+      expect(existsSync(join(agentDir, "aurotrone-agent.sqlite"))).toBe(false);
     });
 
     expect(loadPersistedPluginModelCatalogsReadOnly(agentDir)).toEqual([]);
@@ -703,7 +703,7 @@ describe("SQLite-backed plugin model catalogs", () => {
     expectMigration([0, "Conflicting retained legacy provider catalogs"]);
     expect(existsSync(olderPath)).toBe(true);
     expect(existsSync(newerPath)).toBe(true);
-    expect(existsSync(join(agentDir, "o-agent.sqlite"))).toBe(false);
+    expect(existsSync(join(agentDir, "aurotrone-agent.sqlite"))).toBe(false);
   });
 
   it("does not let an unreadable sidecar hide other committed provider catalogs", async () => {
@@ -724,7 +724,7 @@ describe("SQLite-backed plugin model catalogs", () => {
     const sourcePath = writeLegacy(contents);
 
     expect(loadPersistedPluginModelCatalogsReadOnly(agentDir)).toEqual([]);
-    expect(existsSync(join(agentDir, "o-agent.sqlite"))).toBe(false);
+    expect(existsSync(join(agentDir, "aurotrone-agent.sqlite"))).toBe(false);
     expect(existsSync(sourcePath)).toBe(true);
   });
 

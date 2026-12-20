@@ -2,8 +2,8 @@ import { expect, it, vi } from "vitest";
 
 const { resolveNodeMock } = vi.hoisted(() => ({ resolveNodeMock: vi.fn() }));
 
-vi.mock("o/plugin-sdk/process-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/process-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/process-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/process-runtime")>()),
   resolveNodeRuntimeExecutableAsync: resolveNodeMock,
 }));
 

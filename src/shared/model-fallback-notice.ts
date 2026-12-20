@@ -25,7 +25,7 @@ export type ModelFallbackNotice = {
 
 export function readModelFallbackNotice(message: unknown): ModelFallbackNotice | undefined {
   const record = asOptionalRecord(message);
-  const marker = asOptionalRecord(record?.oDeliveryMirror);
+  const marker = asOptionalRecord(record?.aurotroneDeliveryMirror);
   if (
     record?.role !== "assistant" ||
     marker?.kind !== MODEL_FALLBACK_NOTICE_KIND ||

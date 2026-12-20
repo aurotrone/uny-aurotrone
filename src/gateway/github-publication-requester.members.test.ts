@@ -9,7 +9,7 @@ import {
 } from "../state/github-publication-requester.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
 import {
-  ensureCanonicalUserProfileForOIdIdentity,
+  ensureCanonicalUserProfileForAurotroneIdIdentity,
   mergeCanonicalUserProfiles,
   setCanonicalUserProfileRole,
 } from "../state/user-profile-writes.js";
@@ -26,11 +26,11 @@ import {
 } from "./github-publication-requester.test-support.js";
 import {
   guardBrowserChannel,
-  isOIdTunnelPrincipalCurrent,
-  setOIdTunnelPrincipalLookup,
-  type OIdTunnelPrincipal,
+  isAurotroneIdTunnelPrincipalCurrent,
+  setAurotroneIdTunnelPrincipalLookup,
+  type AurotroneIdTunnelPrincipal,
   type ScheduledOwnerLookup,
-} from "./o-id/tunnel-principal.js";
+} from "./aurotrone-id/tunnel-principal.js";
 import { GatewayOperatorAccessUnavailableError } from "./operator-access-policy.js";
 
 const checkpoint = vi.hoisted(() => vi.fn());
@@ -39,7 +39,7 @@ vi.mock("./worker-environments/session-repository-checkpoints.js", () => ({
   withSessionRepositoryPublicationCheckpoint: (...args: unknown[]) => checkpoint(...args),
 }));
 
-const principal: OIdTunnelPrincipal = {
+const principal: AurotroneIdTunnelPrincipal = {
   kind: "member",
   peerKey: `iroh:${"ab".repeat(32)}`,
   accountId: "publication-member",
@@ -47,7 +47,7 @@ const principal: OIdTunnelPrincipal = {
   authority: { auroId: "publication-auro", rootPub: "publication-root", listedSeq: 1 },
 };
 
-const ownerPrincipal: OIdTunnelPrincipal = {
+const ownerPrincipal: AurotroneIdTunnelPrincipal = {
   kind: "owner",
   peerKey: `iroh:${"cd".repeat(32)}`,
   authority: {
@@ -58,7 +58,7 @@ const ownerPrincipal: OIdTunnelPrincipal = {
   },
 };
 
-afterEach(() => setOIdTunnelPrincipalLookup(undefined));
+afterEach(() => setAurotroneIdTunnelPrincipalLookup(undefined));
 
 it("refuses unattested membership and member-attributed System publication snapshots", () => {
   const snapshot = {
@@ -66,19 +66,19 @@ it("refuses unattested membership and member-attributed System publication snaps
     actor: { kind: "operator", profileId: "profile" },
     scopes: ["operator.admin"],
     grant: null,
-    oIdPrincipal: principal,
-    authenticationSource: "o-id-member",
+    aurotroneIdPrincipal: principal,
+    authenticationSource: "aurotrone-id-member",
   };
   expect(decodeGitHubPublicationRequester(JSON.stringify(snapshot))).toMatchObject({
-    oIdPrincipal: principal,
+    aurotroneIdPrincipal: principal,
   });
   expect(
     decodeGitHubPublicationRequester(
-      JSON.stringify({ ...snapshot, oIdPrincipal: { ...principal, authority: undefined } }),
+      JSON.stringify({ ...snapshot, aurotroneIdPrincipal: { ...principal, authority: undefined } }),
     ),
   ).toBeUndefined();
   for (const invalid of [
-    { ...snapshot, oIdPrincipal: undefined },
+    { ...snapshot, aurotroneIdPrincipal: undefined },
     { ...snapshot, authenticationSource: "non-member" },
   ]) {
     expect(decodeGitHubPublicationRequester(JSON.stringify(invalid))).toBeUndefined();
@@ -118,28 +118,28 @@ describe("member publication authority", () => {
     "uses the canonical profile role and current membership on queued publication ($change, $format)",
     async ({ change, format }) => {
       const f = await createRequesterPublicationFixture(checkpoint, "repository");
-      const linked = await ensureCanonicalUserProfileForOIdIdentity({
+      const linked = await ensureCanonicalUserProfileForAurotroneIdIdentity({
         accountId: "publication-member",
       });
       await mergeCanonicalUserProfiles(linked.id, f.guestProfile);
       await setCanonicalUserProfileRole(f.guestProfile, "maintainer");
-      setOIdTunnelPrincipalLookup(() => principal);
+      setAurotroneIdTunnelPrincipalLookup(() => principal);
       const captured = await createGitHubPublicationRequesterFixture({
         profileId: f.guestProfile,
         scopes: ["operator.admin"],
         ...f.guestSource.session,
-        oIdPrincipal: principal,
+        aurotroneIdPrincipal: principal,
       });
       expect(captured.requester.snapshot.actor).toEqual({
         kind: "operator",
         profileId: f.guestProfile,
       });
       expect(captured.requester.snapshot).toMatchObject({
-        authenticationSource: "o-id-member",
-        oIdPrincipal: principal,
+        authenticationSource: "aurotrone-id-member",
+        aurotroneIdPrincipal: principal,
       });
-      expect(Object.isFrozen(captured.requester.snapshot.oIdPrincipal)).toBe(true);
-      expect(Object.isFrozen(captured.requester.snapshot.oIdPrincipal?.authority)).toBe(
+      expect(Object.isFrozen(captured.requester.snapshot.aurotroneIdPrincipal)).toBe(true);
+      expect(Object.isFrozen(captured.requester.snapshot.aurotroneIdPrincipal?.authority)).toBe(
         true,
       );
       const acceptedSnapshot = {
@@ -171,7 +171,7 @@ describe("member publication authority", () => {
       captured.release();
       expect(restored.requester.assertCurrent).not.toThrow();
       if (change === "removed") {
-        setOIdTunnelPrincipalLookup(() => undefined);
+        setAurotroneIdTunnelPrincipalLookup(() => undefined);
       } else if (change !== "allowed") {
         const next = structuredClone(f.config);
         const role = next.gateway!.roles!.definitions.maintainer!;
@@ -224,13 +224,13 @@ describe("member publication authority", () => {
       setRuntimeConfigSnapshot(config);
       await setCanonicalUserProfileRole(f.guestProfile, "maintainer");
       if (change === "linked owner") {
-        setOIdTunnelPrincipalLookup(() => ownerPrincipal);
+        setAurotroneIdTunnelPrincipalLookup(() => ownerPrincipal);
       }
       const captured = await createGitHubPublicationRequesterFixture({
         profileId: f.guestProfile,
         scopes: ["operator.admin"],
         ...f.guestSource.session,
-        oIdPrincipal: change === "linked owner" ? ownerPrincipal : undefined,
+        aurotroneIdPrincipal: change === "linked owner" ? ownerPrincipal : undefined,
       });
       const currentJson = encodeGitHubPublicationRequester(captured.requester.snapshot);
       expect(decodeGitHubPublicationRequester(currentJson)).toEqual(captured.requester.snapshot);
@@ -253,12 +253,12 @@ describe("member publication authority", () => {
       expect(accepted.status).toBe("requested");
       f.replaceRequesterSnapshot(accepted.requestId, json);
       if (change !== "nonmember") {
-        const linked = await ensureCanonicalUserProfileForOIdIdentity({
+        const linked = await ensureCanonicalUserProfileForAurotroneIdIdentity({
           accountId: change === "member" ? principal.accountId : "publication-owner",
         });
         await mergeCanonicalUserProfiles(linked.id, f.guestProfile);
         if (change === "member") {
-          setOIdTunnelPrincipalLookup(undefined);
+          setAurotroneIdTunnelPrincipalLookup(undefined);
         }
         const knownNonmember = await admitGitHubPublicationRequester(f.guestSource.session, {
           stored: currentJson,
@@ -303,19 +303,19 @@ describe("member publication authority", () => {
       const config = structuredClone(f.config);
       delete config.gateway!.roles!.default;
       setRuntimeConfigSnapshot(config);
-      const linked = await ensureCanonicalUserProfileForOIdIdentity({
+      const linked = await ensureCanonicalUserProfileForAurotroneIdIdentity({
         accountId: "publication-owner",
       });
       await mergeCanonicalUserProfiles(linked.id, f.guestProfile);
       if (change === "other sign-in") {
         await setCanonicalUserProfileRole(f.guestProfile, "maintainer");
       }
-      setOIdTunnelPrincipalLookup(() => ownerPrincipal);
+      setAurotroneIdTunnelPrincipalLookup(() => ownerPrincipal);
       const captured = await createGitHubPublicationRequesterFixture({
         profileId: f.guestProfile,
         scopes: ["operator.admin"],
         ...f.guestSource.session,
-        oIdPrincipal: change === "owner device" ? ownerPrincipal : undefined,
+        aurotroneIdPrincipal: change === "owner device" ? ownerPrincipal : undefined,
       });
       expect(captured.requester.snapshot).toMatchObject({
         actor: { kind: "operator", profileId: f.guestProfile },
@@ -355,12 +355,12 @@ describe("member publication authority", () => {
     };
     setRuntimeConfigSnapshot(next);
     await setCanonicalUserProfileRole(f.guestProfile, "writer");
-    setOIdTunnelPrincipalLookup(() => writer);
+    setAurotroneIdTunnelPrincipalLookup(() => writer);
     const captured = await createGitHubPublicationRequesterFixture({
       profileId: f.guestProfile,
       scopes: ["operator.write"],
       ...f.guestSource.session,
-      oIdPrincipal: writer,
+      aurotroneIdPrincipal: writer,
     });
     expect(captured.requester.snapshot.grant).toBeNull();
     expect(captured.requester.assertCurrent).not.toThrow();
@@ -380,7 +380,7 @@ describe("member publication authority", () => {
       generation: "g1",
       grantId: "owner-grant",
     });
-    const v2Owner: OIdTunnelPrincipal = Object.freeze({
+    const v2Owner: AurotroneIdTunnelPrincipal = Object.freeze({
       kind: "owner",
       peerKey: `iroh:${"ef".repeat(32)}`,
       authority,
@@ -391,22 +391,22 @@ describe("member publication authority", () => {
       profileId: f.guestProfile,
       scopes: ["operator.admin"],
       ...f.guestSource.session,
-      oIdPrincipal: v2Owner,
+      aurotroneIdPrincipal: v2Owner,
     });
-    const live = expectDefined(captured.requester.snapshot.oIdPrincipal, "live owner");
+    const live = expectDefined(captured.requester.snapshot.aurotroneIdPrincipal, "live owner");
     expect(live).toBe(v2Owner);
-    expect(isOIdTunnelPrincipalCurrent(live)).toBe(true);
+    expect(isAurotroneIdTunnelPrincipalCurrent(live)).toBe(true);
     const claim = await holdWorkerTurn(f);
     const accepted = await f.coordinator.requestForSessionV2(
       f.request("v2-owner-publication", captured.requester),
     );
     expect(accepted.status).toBe("requested");
     connected = false;
-    expect(isOIdTunnelPrincipalCurrent(live)).toBe(false);
+    expect(isAurotroneIdTunnelPrincipalCurrent(live)).toBe(false);
     const json = encodeGitHubPublicationRequester(captured.requester.snapshot);
-    expect(decodeGitHubPublicationRequester(json)?.oIdPrincipal).toEqual(v2Owner);
+    expect(decodeGitHubPublicationRequester(json)?.aurotroneIdPrincipal).toEqual(v2Owner);
     const recover = (owner: ScheduledOwnerLookup) => {
-      setOIdTunnelPrincipalLookup(() => undefined, undefined, owner);
+      setAurotroneIdTunnelPrincipalLookup(() => undefined, undefined, owner);
       return admitGitHubPublicationRequester(f.guestSource.session, {
         stored: json,
         getCommittedRuntimeConfig: f.guestSource.context.getCommittedRuntimeConfig,
@@ -422,7 +422,7 @@ describe("member publication authority", () => {
       peerKey === v2Owner.peerKey ? { ...authority } : undefined,
     );
     onTestFinished(restored.release);
-    expect(restored.requester.snapshot.oIdPrincipal).toEqual(v2Owner);
+    expect(restored.requester.snapshot.aurotroneIdPrincipal).toEqual(v2Owner);
     await restarted.resumeSessionRequests();
     expect(await restarted.readAsync(accepted.requestId)).toMatchObject({ status: "published" });
     expect(f.publishedTitles).toEqual(["v2-owner-publication"]);
@@ -433,17 +433,17 @@ describe("member publication authority", () => {
   it("waits for membership hydration rather than permanently revoking a valid requester", async () => {
     const f = await createRequesterPublicationFixture(checkpoint, "repository");
     await setCanonicalUserProfileRole(f.guestProfile, "maintainer");
-    setOIdTunnelPrincipalLookup(() => principal);
+    setAurotroneIdTunnelPrincipalLookup(() => principal);
     const captured = await createGitHubPublicationRequesterFixture({
       profileId: f.guestProfile,
       scopes: ["operator.admin"],
       ...f.guestSource.session,
-      oIdPrincipal: principal,
+      aurotroneIdPrincipal: principal,
     });
     const json = encodeGitHubPublicationRequester(captured.requester.snapshot);
     let ready = false;
     let unavailable = true;
-    setOIdTunnelPrincipalLookup(
+    setAurotroneIdTunnelPrincipalLookup(
       () => (ready ? principal : undefined),
       async () => {
         if (unavailable) {

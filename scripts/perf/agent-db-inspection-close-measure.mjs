@@ -19,7 +19,7 @@ const iterations = Number(values.iterations);
 const rows = Number(values.rows);
 assert(Number.isSafeInteger(iterations) && iterations > 0 && iterations <= 100);
 assert(Number.isSafeInteger(rows) && rows > 0 && rows <= 100000);
-const ownerUrl = new URL("../../src/state/o-agent-db-lifecycle.ts", import.meta.url);
+const ownerUrl = new URL("../../src/state/aurotrone-agent-db-lifecycle.ts", import.meta.url);
 const source = fs.readFileSync(values["source-file"] ?? ownerUrl, "utf8");
 let replaced = false;
 if (values["source-file"]) {
@@ -40,20 +40,20 @@ const root = fs.mkdtempSync(path.join(scratch, "agent-db-inspection-close-"));
 process.env.AUROTRONE_STATE_DIR = root;
 process.env.AUROTRONE_LOG_LEVEL = "silent";
 const env = { AUROTRONE_STATE_DIR: root };
-const { openOAgentDatabase, closeOAgentDatabasesAsync } =
-  await import("../../src/state/o-agent-db.js");
-const { settleOAgentDatabaseWorkerClose, readOAgentDatabaseWorkerLeaseReceipt } =
+const { openAurotroneAgentDatabase, closeAurotroneAgentDatabasesAsync } =
+  await import("../../src/state/aurotrone-agent-db.js");
+const { settleAurotroneAgentDatabaseWorkerClose, readAurotroneAgentDatabaseWorkerLeaseReceipt } =
   await import(ownerUrl.href);
-const { openOStateDatabase, closeOStateDatabaseAsync } =
-  await import("../../src/state/o-state-db.js");
-const { releaseExitedOAgentDatabaseLeaseInDatabase } =
-  await import("../../src/state/o-agent-db-lease-rows.js");
-const { getOAgentDatabaseValidation } =
-  await import("../../src/state/o-agent-db-validation-cache.js");
+const { openAurotroneStateDatabase, closeAurotroneStateDatabaseAsync } =
+  await import("../../src/state/aurotrone-state-db.js");
+const { releaseExitedAurotroneAgentDatabaseLeaseInDatabase } =
+  await import("../../src/state/aurotrone-agent-db-lease-rows.js");
+const { getAurotroneAgentDatabaseValidation } =
+  await import("../../src/state/aurotrone-agent-db-validation-cache.js");
 const { observeSqliteWalPeriodicWork } =
   await import("../../src/infra/sqlite-wal-scheduler.test-support.js");
 assert(!values["source-file"] || replaced, "Frozen lifecycle owner did not load");
-const state = openOStateDatabase({ env });
+const state = openAurotroneStateDatabase({ env });
 const options = { agentId: "inspection-close-benchmark", env };
 const originalPlatform = Object.getOwnPropertyDescriptor(process, "platform");
 const originalReaddir = fs.promises.readdir;
@@ -70,7 +70,7 @@ DatabaseSync.prototype.prepare = function (sql, ...args) {
 const results = [];
 const hostLoadBefore = loadavg();
 try {
-  const seed = openOAgentDatabase(options);
+  const seed = openAurotroneAgentDatabase(options);
   seed.db.exec("BEGIN");
   const insert = seed.db.prepare(
     "INSERT INTO cache_entries(scope,key,value_json,expires_at,updated_at) VALUES(?,?,?,?,?)",
@@ -80,20 +80,20 @@ try {
     insert.run("inspection-benchmark", String(index), payload, 0, 1);
   }
   seed.db.exec("COMMIT");
-  await settleOAgentDatabaseWorkerClose(seed.path);
+  await settleAurotroneAgentDatabaseWorkerClose(seed.path);
   for (let index = 0; index < iterations + 2; index++) {
     const scheduled = observeSqliteWalPeriodicWork();
     let database;
     try {
       Object.defineProperty(process, "platform", { ...originalPlatform, value: "linux" });
-      database = openOAgentDatabase(options);
+      database = openAurotroneAgentDatabase(options);
     } finally {
       Object.defineProperty(process, "platform", originalPlatform);
       scheduled.restore();
     }
-    const validation = getOAgentDatabaseValidation(database);
+    const validation = getAurotroneAgentDatabaseValidation(database);
     assert(validation);
-    const lease = readOAgentDatabaseWorkerLeaseReceipt(database.path);
+    const lease = readAurotroneAgentDatabaseWorkerLeaseReceipt(database.path);
     let finishInspection;
     const inspected = new Promise((resolve) => {
       finishInspection = resolve;
@@ -117,7 +117,7 @@ try {
     const started = performance.now();
     const checksBefore = integrityChecks;
     counting = true;
-    const closing = Promise.resolve(settleOAgentDatabaseWorkerClose(database.path));
+    const closing = Promise.resolve(settleAurotroneAgentDatabaseWorkerClose(database.path));
     finishInspection([]);
     await periodic;
     fs.promises.readdir = originalReaddir;
@@ -126,11 +126,11 @@ try {
       assert.equal(outcome.errors.length, 2);
       assert(outcome.errors.every((error) => error.message.includes("WAL inspection is pending")));
       database.db.close();
-      releaseExitedOAgentDatabaseLeaseInDatabase(state.db, lease, "unknown");
-      await settleOAgentDatabaseWorkerClose(database.path);
+      releaseExitedAurotroneAgentDatabaseLeaseInDatabase(state.db, lease, "unknown");
+      await settleAurotroneAgentDatabaseWorkerClose(database.path);
     }
     const retainedValidation = Atomics.load(new Int32Array(validation.valid), 0);
-    const reopened = openOAgentDatabase(options);
+    const reopened = openAurotroneAgentDatabase(options);
     assert.equal(reopened.db.prepare("SELECT count(*) AS n FROM cache_entries").get().n, rows);
     const wallMs = performance.now() - started;
     const cpu = process.threadCpuUsage(cpuBefore);
@@ -146,7 +146,7 @@ try {
         integrityChecks: integrityChecks - checksBefore,
       });
     }
-    await settleOAgentDatabaseWorkerClose(reopened.path);
+    await settleAurotroneAgentDatabaseWorkerClose(reopened.path);
   }
   const sum = (key) => results.reduce((total, result) => total + Number(result[key]), 0);
   process.stdout.write(
@@ -172,7 +172,7 @@ try {
   fs.promises.readdir = originalReaddir;
   Object.defineProperty(DatabaseSync.prototype, "prepare", prepareDescriptor);
   Object.defineProperty(process, "platform", originalPlatform);
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
   fs.rmSync(root, { recursive: true, force: true });
 }

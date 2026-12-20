@@ -15,7 +15,7 @@ it("resolves private QA delivery helpers from bundled flow expressions", async (
   const configs = Array.isArray(buildConfigs) ? buildConfigs : [buildConfigs];
   const selected = configs.find((config) => config.name === TSDOWN_UNIFIED_CONFIG_GROUP);
   expect(selected).toBeDefined();
-  const root = tempDirs.make("o-qa-flow-bundle-");
+  const root = tempDirs.make("aurotrone-qa-flow-bundle-");
   fs.copyFileSync("package.json", path.join(root, "package.json"));
   fs.symlinkSync(path.resolve("node_modules"), path.join(root, "node_modules"), "dir");
   const buildOptions: InlineConfig = {
@@ -28,7 +28,7 @@ it("resolves private QA delivery helpers from bundled flow expressions", async (
     const script = `
       import assert from "node:assert/strict";
       import { runScenarioFlow } from "./dist/qa-flow.js";
-      await assert.rejects(import("o/plugin-sdk/qa-runtime"), {
+      await assert.rejects(import("aurotrone/plugin-sdk/qa-runtime"), {
         code: "ERR_PACKAGE_PATH_NOT_EXPORTED",
       });
       const vars = {
@@ -47,7 +47,7 @@ it("resolves private QA delivery helpers from bundled flow expressions", async (
         },
         flow: { steps: [{ name: "normalize delivery", actions: [{
           set: "payloads",
-          value: { expr: "(await qaImport('o/plugin-sdk/qa-runtime')).mergeAttemptToolMediaPayloads({ payloads: [{ text: finalText }], toolMediaUrls: [generatedPath] })" },
+          value: { expr: "(await qaImport('aurotrone/plugin-sdk/qa-runtime')).mergeAttemptToolMediaPayloads({ payloads: [{ text: finalText }], toolMediaUrls: [generatedPath] })" },
         }] }] },
       });
       assert.equal(vars.payloads.length, 1);

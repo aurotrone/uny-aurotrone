@@ -1,12 +1,12 @@
 import path from "node:path";
 import { resolveStateDir } from "../config/paths.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveDatabaseFamilyEngines } from "./database-engine/registry.js";
 import { createUpdateErrorFact } from "./update-failure-facts.js";
 import { UpdatePreMutationError } from "./update-pre-mutation-error.js";
 
 export async function assertUpdateDatabaseEngineContexts(
-  contexts: readonly { config: OConfig; env: NodeJS.ProcessEnv }[],
+  contexts: readonly { config: AurotroneConfig; env: NodeJS.ProcessEnv }[],
   targetEngines: unknown,
   targetPostgresFamilies?: unknown,
 ): Promise<void> {
@@ -18,7 +18,7 @@ export async function assertUpdateDatabaseEngineContexts(
     ) {
       throw new UpdatePreMutationError(
         "database-engine-preflight",
-        "Update refused: the target does not support the configured PostgreSQL families. Reverse-port to SQLite with the current binary before updating, or stay on the current version. See https://docs.o.ai/gateway/postgresql.",
+        "Update refused: the target does not support the configured PostgreSQL families. Reverse-port to SQLite with the current binary before updating, or stay on the current version. See https://docs.aurotrone.ai/gateway/postgresql.",
       );
     }
   }
@@ -47,7 +47,7 @@ export async function assertUpdateDatabaseEngineContexts(
     const postgres = paths.filter((pathname) => readBackupEngine(pathname).engine === "postgres");
     if (
       postgres.length === 0 &&
-      (await updateStateDatabaseExists(path.join(stateDir, "state", "o.sqlite")))
+      (await updateStateDatabaseExists(path.join(stateDir, "state", "aurotrone.sqlite")))
     ) {
       const inventory = await readUpdateStateDatabaseInventory({ ...context, stateDir });
       const known = new Set(paths);
@@ -67,7 +67,7 @@ export async function assertUpdateDatabaseEngineContexts(
     const refuse: (detail: string) => never = (detail) => {
       throw new UpdatePreMutationError(
         "database-engine-preflight",
-        `Update refused: ${detail}. Reverse-port to SQLite with the current binary before updating, or stay on the current version. See https://docs.o.ai/gateway/postgresql.`,
+        `Update refused: ${detail}. Reverse-port to SQLite with the current binary before updating, or stay on the current version. See https://docs.aurotrone.ai/gateway/postgresql.`,
       );
     };
     if (!supportsPostgres) {

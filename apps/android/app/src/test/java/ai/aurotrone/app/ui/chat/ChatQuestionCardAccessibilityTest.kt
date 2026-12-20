@@ -1,10 +1,10 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
-import ai.o.app.chat.ChatQuestionPrompt
-import ai.o.app.gateway.Question
-import ai.o.app.gateway.QuestionOption
-import ai.o.app.gateway.QuestionRecord
-import ai.o.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.chat.ChatQuestionPrompt
+import ai.aurotrone.app.gateway.Question
+import ai.aurotrone.app.gateway.QuestionOption
+import ai.aurotrone.app.gateway.QuestionRecord
+import ai.aurotrone.app.ui.design.AuroDesignTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue

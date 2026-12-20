@@ -33,7 +33,7 @@ import {
   resolveAgentModelFallbackValues,
   resolveAgentModelPrimaryValue,
 } from "../config/model-input.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import type {
   MediaUnderstandingConfig,
   MediaUnderstandingModelConfig,
@@ -100,7 +100,7 @@ const loadPreparedModelCatalogApi = createLazyRuntimeModule(async () => ({
 }));
 
 function resolveConfiguredKeyProviderOrder(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   providerRegistry: ProviderRegistry;
   capability: MediaUnderstandingCapability;
   fallbackProviders: readonly string[];
@@ -118,7 +118,7 @@ function resolveConfiguredKeyProviderOrder(params: {
 }
 
 function resolveConfiguredImageModelId(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   providerId: string;
 }): string | undefined {
   const providerCfg = findNormalizedProviderValue(params.cfg.models?.providers, params.providerId);
@@ -220,7 +220,7 @@ async function resolveAutoImageModelId(
 }
 
 function resolveImageModelFromAgentDefaults(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId?: string;
 }): MediaUnderstandingModelConfig[] {
   const refs = [
@@ -269,7 +269,7 @@ function resolveImageModelFromAgentDefaults(params: {
 }
 
 function hasExplicitImageUnderstandingConfig(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   providerRegistry: LazyProviderRegistry;
 }): boolean {
   return (params.cfg.tools?.media?.models ?? []).some((entry) => {
@@ -407,7 +407,7 @@ export async function listMediaUnderstandingAttempts(
 }
 
 export async function resolveAutoImageModel(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId?: string;
   agentDir?: string;
   workspaceDir?: string;

@@ -1,6 +1,6 @@
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
 import { resolveDefaultAgentId } from "../agents/agent-scope-config.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import type { PluginRuntime, RuntimeLogger } from "../plugins/runtime/types.js";
 import { normalizeAgentId } from "../routing/session-key.js";
@@ -32,7 +32,7 @@ export function createMeetingRealtimeEngineBindings(params: {
       toolPolicy: RealtimeVoiceAgentConsultToolPolicy;
     };
   };
-  fullConfig: OConfig;
+  fullConfig: AurotroneConfig;
   runtime: PluginRuntime;
   logger: RuntimeLogger;
 }): {
@@ -146,7 +146,7 @@ export function createMeetingRealtimeEngineBindings(params: {
 async function consultMeetingAgent(
   params: {
     surface: MeetingAgentConsultSurface;
-    config: OConfig;
+    config: AurotroneConfig;
     runtime: PluginRuntime;
     logger: RuntimeLogger;
     agentId?: string;

@@ -1,4 +1,4 @@
-import ODiscovery
+import AurotroneDiscovery
 import SwiftUI
 
 /// Discovery rows for the Connection form; the owning section supplies header and status footer.

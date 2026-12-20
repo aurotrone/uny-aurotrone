@@ -87,7 +87,7 @@ export async function printGatewayAgentReply(
     return;
   }
   for (const payload of payloads) {
-    const { resolveSendableOutboundReplyParts } = await import("o/plugin-sdk/reply-payload");
+    const { resolveSendableOutboundReplyParts } = await import("aurotrone/plugin-sdk/reply-payload");
     const { formatOutboundPayloadLog } = await import("../infra/outbound/payloads.js");
     const { normalizeMessagePresentation } = await import("../interactive/payload.js");
     const parts = resolveSendableOutboundReplyParts({

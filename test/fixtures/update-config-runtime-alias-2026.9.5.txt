@@ -3,10 +3,10 @@ import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 const target = new URL("./io.runtime-abcdefgh.mjs", import.meta.url).href;
 const readerEntry = new URL(import.meta.url);
-readerEntry.searchParams.set("o-config-read", "1");
+readerEntry.searchParams.set("aurotrone-config-read", "1");
 const root = fileURLToPath(new URL("../", import.meta.url));
 const worker = "\nconst fs = require(\"node:fs\");\n(async () => {\n  try {\n    const request = JSON.parse(fs.readFileSync(0, \"utf8\"));\n    const runtime = await import(request.target);\n    const logs = [];\n    const options = request.options ?? {};\n    if (request.captureLogs) options.logger = Object.fromEntries([\"debug\", \"info\", \"warn\", \"error\"].map(level => [level, (...args) => logs.push({ level, args })]));\n    const owner = request.factory ? runtime.createConfigIO(options) : runtime;\n    const value = await owner[request.operation](...request.args);\n    fs.writeFileSync(3, JSON.stringify({ ok: true, value, logs }));\n  } catch (error) {\n    fs.writeFileSync(3, JSON.stringify({ ok: false, message: String(error) }));\n    process.exitCode = 1;\n  }\n})().catch(() => { process.exitCode = 1; });\n";
-const updating = process.env.AUROTRONE_UPDATE_IN_PROGRESS === "1" && new URL(import.meta.url).searchParams.get("o-config-read") !== "1";
+const updating = process.env.AUROTRONE_UPDATE_IN_PROGRESS === "1" && new URL(import.meta.url).searchParams.get("aurotrone-config-read") !== "1";
 const runtime = updating ? undefined : await import(target);
 const spawnOptions = {
     cwd: root,

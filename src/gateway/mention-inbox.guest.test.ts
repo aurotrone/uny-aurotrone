@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { SESSION_KEY, mentionRoles, withMentionInbox } from "./mention-inbox.test-support.js";
 import { invalidateOperatorRolePolicy } from "./operator-role-policy.js";
@@ -13,7 +13,7 @@ import { GatewayClientRegistry } from "./server/client-registry.js";
 it.each(["operator.sessions.read", "operator.sessions.write"] as const)(
   "delivers and manages only the current guest's Inbox with %s",
   async (scope) => {
-    const cfg: OConfig = mentionRoles({
+    const cfg: AurotroneConfig = mentionRoles({
       guest: { agents: "*", scopes: [scope], sessions: { others: "view" } },
       denied: { agents: "*", scopes: [], sessions: { others: "none" } },
     });

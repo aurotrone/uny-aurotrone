@@ -12,9 +12,9 @@ import { MIGRATION_CONFLICT_REASON_PHRASES } from "./output.js";
 import type { MigrateCommonOptions } from "./types.js";
 
 const MIGRATION_NOT_SELECTED_REASON = "not selected for migration";
-export const MIGRATION_SELECTION_ACCEPT = "__o_migrate_accept_recommended__";
-export const MIGRATION_SELECTION_TOGGLE_ALL_ON = "__o_migrate_toggle_all_on__";
-export const MIGRATION_SELECTION_TOGGLE_ALL_OFF = "__o_migrate_toggle_all_off__";
+export const MIGRATION_SELECTION_ACCEPT = "__aurotrone_migrate_accept_recommended__";
+export const MIGRATION_SELECTION_TOGGLE_ALL_ON = "__aurotrone_migrate_toggle_all_on__";
+export const MIGRATION_SELECTION_TOGGLE_ALL_OFF = "__aurotrone_migrate_toggle_all_off__";
 
 type MigrationSelectionKind = "skill" | "plugin";
 

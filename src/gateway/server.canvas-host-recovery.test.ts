@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { resolveSandboxHostPort } from "../agents/sandbox-host.js";
 import { createCanvasDocument } from "../canvas/documents.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { GatewayClientRequestError } from "./client.js";
 import { startGatewayServer } from "./server.js";
 import { connectGatewayClient, disconnectGatewayClient } from "./test-helpers.e2e.js";
@@ -12,7 +12,7 @@ import { acquireGatewayE2ePortBlock } from "./test-helpers.listener.js";
 
 it("recovers Canvas over WebSocket after an occupied sandbox port clears", async () => {
   const claim = await acquireGatewayE2ePortBlock();
-  const state = await createOTestState({
+  const state = await createAurotroneTestState({
     label: "canvas-host-recovery",
     env: {
       ...KERNEL_TEST_ENV,

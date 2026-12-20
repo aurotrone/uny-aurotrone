@@ -10,7 +10,7 @@ import {
 import { readMissingScopeError } from "../../../packages/gateway-protocol/src/gateway-error-details.js";
 import { sanitizeTerminalText } from "../../../packages/terminal-core/src/safe-text.js";
 import { createConfigIO } from "../../config/io.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveReadOnlyLocalGatewayAuth } from "../../gateway/call-device-auth.js";
 import { callGateway, isGatewayCredentialsRequiredError } from "../../gateway/call.js";
 import { isGatewayProtocolResponseError } from "../../gateway/client.js";
@@ -112,7 +112,7 @@ function readGatewayFailingChannels(response: { statusCode: number; body: string
 
 export async function waitForGatewayHttpReadiness(params: {
   attempts: number;
-  config?: OConfig;
+  config?: AurotroneConfig;
   deadlineAt: number;
   delayMs: number;
   probeTimeoutMs?: number;
@@ -269,7 +269,7 @@ function readUnavailablePlugins(health: unknown): UnavailablePluginHealthSummary
 export async function confirmGatewayReachable(params: {
   port: number;
   auth?: GatewayRestartProbeAuth;
-  config?: OConfig;
+  config?: AurotroneConfig;
   configuredProbe?: ConfiguredGatewayLocalProbe;
   env?: NodeJS.ProcessEnv;
   allowDeviceIdentityRequired?: boolean;
@@ -489,14 +489,14 @@ export async function confirmGatewayReachable(params: {
 
 export type GatewayRestartProbeContext = {
   auth: GatewayRestartProbeAuth | undefined;
-  config: OConfig;
+  config: AurotroneConfig;
 };
 
 export async function resolveGatewayRestartProbeContext(
   env: NodeJS.ProcessEnv | undefined,
   explicitAuth?: GatewayRestartProbeAuth,
   signal?: AbortSignal,
-  config?: OConfig,
+  config?: AurotroneConfig,
 ): Promise<GatewayRestartProbeContext> {
   signal?.throwIfAborted();
   const mergedEnv: NodeJS.ProcessEnv = { ...process.env, ...env };
@@ -509,7 +509,7 @@ export async function resolveGatewayRestartProbeContext(
       suppressFutureVersionWarning: true,
     })
       .readBestEffortConfig()
-      .catch((): OConfig => ({})));
+      .catch((): AurotroneConfig => ({})));
   signal?.throwIfAborted();
   const resolved = await resolveGatewayProbeAuthSafeWithSecretInputs({
     cfg,
@@ -524,7 +524,7 @@ export async function resolveGatewayRestartProbeContext(
 export async function inspectGatewayPortHealth(params: {
   port: number;
   auth?: GatewayRestartProbeAuth;
-  config?: OConfig;
+  config?: AurotroneConfig;
   configuredProbe?: ConfiguredGatewayLocalProbe;
   expectedListenerPid?: number;
   signal?: AbortSignal;

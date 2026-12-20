@@ -388,7 +388,7 @@ async function publish(payload, options) {
     method: "POST",
     headers: {
       "content-type": "application/json",
-      "user-agent": "o-agent-skills-beam/1",
+      "user-agent": "aurotrone-agent-skills-beam/1",
       ...auth.headers,
     },
     body: JSON.stringify(payload),

@@ -1,9 +1,9 @@
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
 import {
   createWebSearchProviderContractFields,
   WEB_SEARCH_QUERY_COUNT_PROPERTIES,
   type WebSearchProviderPlugin,
-} from "o/plugin-sdk/provider-web-search-contract";
+} from "aurotrone/plugin-sdk/provider-web-search-contract";
 
 const loadRuntime = createLazyRuntimeModule(() => import("./web-search-runtime.js"));
 
@@ -15,7 +15,7 @@ export function createAuroRouterWebSearchProvider(): WebSearchProviderPlugin {
     authProviderId: "aurorouter",
     envVars: ["AUROROUTER_API_KEY"],
     placeholder: "AuroRouter proxy key",
-    signupUrl: "https://aurorouter.o.ai",
+    signupUrl: "https://aurorouter.aurotrone.ai",
     configPath: null,
     credentialPath: "models.providers.aurorouter.apiKey",
     ...createWebSearchProviderContractFields({

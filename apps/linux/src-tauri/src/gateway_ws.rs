@@ -10,10 +10,10 @@ use crate::gateway_sleep::SleepPrepareOutcome;
 use crate::quickchat::QUICKCHAT_LABEL;
 #[cfg(test)]
 use futures_util::{SinkExt, StreamExt};
-use o_gateway_client::protocol::{MIN_CLIENT_PROTOCOL_VERSION, PROTOCOL_VERSION};
+use aurotrone_gateway_client::protocol::{MIN_CLIENT_PROTOCOL_VERSION, PROTOCOL_VERSION};
 #[cfg(test)]
-use o_gateway_client::AUTH_DEVICE_TOKEN_MISMATCH_DETAIL_CODE;
-use o_gateway_client::{
+use aurotrone_gateway_client::AUTH_DEVICE_TOKEN_MISMATCH_DETAIL_CODE;
+use aurotrone_gateway_client::{
     reconnect_backoff as shared_reconnect_backoff, tls_trust, ClientError as SharedClientError,
     ConnectErrorDetails, DispatchContext as SharedDispatchContext, DispatchRejection,
     Event as GatewayEvent, GatewayClient as SharedGatewayClient,
@@ -250,7 +250,7 @@ pub(crate) fn side_reply(payloads: &Value) -> Option<Value> {
         .as_str()
         .filter(|text| !text.trim().is_empty())?;
     Some(if payload["isError"].as_bool() == Some(true) {
-        json!({"role": "assistant", "content": [], "oRunError": {"summary": text}})
+        json!({"role": "assistant", "content": [], "aurotroneRunError": {"summary": text}})
     } else {
         json!({"role": "assistant", "content": [{"type": "text", "text": text}]})
     })
@@ -2886,8 +2886,8 @@ pub(crate) mod tests {
     async fn canvas_refresh_keeps_same_owner_and_rejects_replacement_response() {
         for replace in [false, true] {
             let mut fixture = RpcFixture::new().await;
-            let original = "https://gateway.example/__o__/cap/original";
-            let refreshed = "https://gateway.example/__o__/cap/refreshed";
+            let original = "https://gateway.example/__aurotrone__/cap/original";
+            let refreshed = "https://gateway.example/__aurotrone__/cap/refreshed";
             fixture.set_surface(original);
             let client = fixture.client.clone();
             let generation = client.generation();
@@ -2956,7 +2956,7 @@ pub(crate) mod tests {
 
         async fn run_case(app: &AppHandle, case: &str) -> Value {
             let directory = IdentityDirectory(
-                std::env::temp_dir().join(format!("o-chat-dispatch-{}", Uuid::new_v4())),
+                std::env::temp_dir().join(format!("aurotrone-chat-dispatch-{}", Uuid::new_v4())),
             );
             std::fs::create_dir(&directory.0).expect("create isolated identity directory");
             let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
@@ -3187,7 +3187,7 @@ pub(crate) mod tests {
     #[cfg(unix)]
     mod dashboard_handoff {
         use super::*;
-        use crate::{cli::OCli, gateway, NavigationState};
+        use crate::{cli::AurotroneCli, gateway, NavigationState};
         use std::ffi::OsString;
         use std::fs;
         use std::os::unix::fs::PermissionsExt;
@@ -3206,7 +3206,7 @@ pub(crate) mod tests {
             fn new() -> Self {
                 let environment = CLI_ENV.lock().unwrap_or_else(|error| error.into_inner());
                 let directory = std::env::temp_dir()
-                    .join(format!("o-dashboard-handoff-{}", Uuid::new_v4()));
+                    .join(format!("aurotrone-dashboard-handoff-{}", Uuid::new_v4()));
                 fs::create_dir(&directory).expect("create CLI fixture");
                 let executable = directory.join("aurotrone");
                 fs::write(
@@ -3242,7 +3242,7 @@ esac
             fn ready(&self, response: Value) -> Result<gateway::ReadyGateway, String> {
                 fs::write(self.directory.join("dashboard.json"), response.to_string())
                     .expect("write dashboard response");
-                let cli = OCli::discover().expect("discover fixture CLI");
+                let cli = AurotroneCli::discover().expect("discover fixture CLI");
                 gateway::dashboard(&cli, gateway::status(&cli)?)
             }
         }
@@ -3273,7 +3273,7 @@ esac
         #[test]
         fn gateway_actions_supply_stop_consent_without_forcing_restart() {
             let _fixture = CliFixture::new();
-            let cli = OCli::discover().expect("discover fixture CLI");
+            let cli = AurotroneCli::discover().expect("discover fixture CLI");
             for action in [
                 gateway::GatewayAction::Stop,
                 gateway::GatewayAction::Start,
@@ -3508,7 +3508,7 @@ esac
             (
                 "plugin.surface.refresh",
                 GatewayRequest::RefreshCanvasSurface {
-                    observed_url: "http://127.0.0.1:18789/__o__/canvas/fixture".into(),
+                    observed_url: "http://127.0.0.1:18789/__aurotrone__/canvas/fixture".into(),
                     generation: GatewayGeneration(generation),
                 },
                 completion::<PluginSurfaceRefreshResponse>("plugin.surface.refresh"),
@@ -4108,7 +4108,7 @@ esac
     #[test]
     fn connect_params_match_gateway_schema() {
         let directory = std::env::temp_dir().join(format!(
-            "o-linux-connect-frame-test-{}",
+            "aurotrone-linux-connect-frame-test-{}",
             Uuid::new_v4()
         ));
         let store = GatewayDeviceIdentityStore::load_or_create(directory.join("identity.json"))
@@ -4185,7 +4185,7 @@ esac
             "auth": { "deviceToken": "test-device-token" },
             "policy": { "tickIntervalMs": 1_250 },
             "pluginSurfaceUrls": {
-                "canvas": "https://gateway.example/__o__/cap/fixture-capability"
+                "canvas": "https://gateway.example/__aurotrone__/cap/fixture-capability"
             }
         }))
         .expect("valid hello");
@@ -4194,7 +4194,7 @@ esac
         assert_eq!(hello.tick_watch_timeout, Duration::from_millis(2_500));
         assert_eq!(
             hello.canvas_surface_url.as_deref(),
-            Some("https://gateway.example/__o__/cap/fixture-capability")
+            Some("https://gateway.example/__aurotrone__/cap/fixture-capability")
         );
         assert_eq!(
             gated_canvas_surface_url(hello.canvas_surface_url.clone(), true),
@@ -4294,7 +4294,7 @@ esac
         let event = serde_json::to_value(GatewayStateEvent::new(
             GatewayConnectionState::Up,
             None,
-            Some("https://gateway.example/__o__/cap/fixture-capability".to_string()),
+            Some("https://gateway.example/__aurotrone__/cap/fixture-capability".to_string()),
             Some("#abc123".to_string()),
             GatewayGeneration(7),
         ))
@@ -4302,7 +4302,7 @@ esac
 
         assert_eq!(
             event["canvasSurfaceUrl"],
-            "https://gateway.example/__o__/cap/fixture-capability"
+            "https://gateway.example/__aurotrone__/cap/fixture-capability"
         );
         assert_eq!(event["accent"], "#abc123");
         assert_eq!(event["gatewayGeneration"], 7);

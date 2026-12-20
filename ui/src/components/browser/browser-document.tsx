@@ -75,14 +75,14 @@ export function BrowserDocumentContent(props: { value: BrowserDocumentViewProps 
 
 declare global {
   interface HTMLElementTagNameMap {
-    "o-browser-document": HTMLElement & {
+    "aurotrone-browser-document": HTMLElement & {
       props: BrowserDocumentProps | null;
     };
   }
 }
 
 export const BrowserDocument = defineSolidBridge<{ props: BrowserDocumentProps | null }>(
-  "o-browser-document",
+  "aurotrone-browser-document",
   (props, host) => {
     host.style.display = "contents";
     return <BrowserDocumentContent value={props.props} />;

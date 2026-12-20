@@ -713,7 +713,7 @@ async function runGatewaySample(
     buildGatewayBenchChildArgs(options.entry, port, gatewayBenchCpuProfileArgs(options.cpuProfDir)),
     options,
   );
-  const root = mkdtempSync(path.join(tmpdir(), "o-gateway-restart-bench-"));
+  const root = mkdtempSync(path.join(tmpdir(), "aurotrone-gateway-restart-bench-"));
   const configPath = writeConfig(root, options.benchCase);
   const env = sanitizedEnv(root, configPath, options.benchCase);
   const sampleStartAt = performance.now();

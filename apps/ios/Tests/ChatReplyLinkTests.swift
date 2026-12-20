@@ -1,10 +1,10 @@
 import Foundation
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 struct ChatReplyLinkTests {
     @Test func `a reply to a recorded message is sent linked to it`() {
-        let request = OChatGatewayRequests.sendMessage(
+        let request = AurotroneChatGatewayRequests.sendMessage(
             sessionKey: "agent:main:a",
             agentID: nil,
             expectedSessionRoutingContract: nil,
@@ -18,7 +18,7 @@ struct ChatReplyLinkTests {
     }
 
     @Test func `a send that isn't a reply carries no link`() {
-        let request = OChatGatewayRequests.sendMessage(
+        let request = AurotroneChatGatewayRequests.sendMessage(
             sessionKey: "agent:main:a",
             agentID: nil,
             expectedSessionRoutingContract: nil,
@@ -30,10 +30,10 @@ struct ChatReplyLinkTests {
     }
 
     @Test func `the reply target keeps the original's transcript ID`() {
-        let target = OChatReplyTarget(
+        let target = AurotroneChatReplyTarget(
             messageID: UUID(), text: "Why does it fail?", senderLabel: "obviyus", sourceMessageID: " shared-1 ")
         #expect(target.sourceMessageID == "shared-1")
-        let synthetic = OChatReplyTarget(messageID: UUID(), text: "x", senderLabel: "y")
+        let synthetic = AurotroneChatReplyTarget(messageID: UUID(), text: "x", senderLabel: "y")
         #expect(synthetic.sourceMessageID == nil)
     }
 }

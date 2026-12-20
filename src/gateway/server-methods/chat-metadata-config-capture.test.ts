@@ -10,7 +10,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import * as sourceProjection from "../../config/source-value-projection.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   createChatMetadataHarness,
   createChatMetadataOwner,
@@ -24,7 +24,7 @@ test("bounds source projection work after neutral reload", async () => {
   const models = Array.from({ length: 32 }, (_, index) =>
     row(provider, `model-${index}`, { api, name: `Model ${index}` }),
   );
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: {
       defaults: {
         model: { primary: `${provider}/model-0` },

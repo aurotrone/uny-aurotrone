@@ -1,7 +1,7 @@
 /// <reference lib="es2024.collection" />
 import { createHash } from "node:crypto";
 import path from "node:path";
-import { extractErrorCode } from "o/plugin-sdk/error-runtime";
+import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
 import {
   deleteMemoryCoreWorkspaceEntry,
   readMemoryCoreWorkspaceEntries,

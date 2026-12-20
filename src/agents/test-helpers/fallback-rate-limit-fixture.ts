@@ -1,5 +1,5 @@
-import type { OConfig } from "../../config/types.o.js";
-import { loadOPlugins, writePlugin } from "../../plugins/loader.test-fixtures.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { loadAurotronePlugins, writePlugin } from "../../plugins/loader.test-fixtures.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import { freezeJsonSnapshot } from "../../shared/immutable-data.js";
@@ -20,7 +20,7 @@ export function createFallbackRateLimitFixture(
   if (firstFallback) {
     models.push(firstFallback);
   }
-  const config: OConfig = freezeJsonSnapshot({
+  const config: AurotroneConfig = freezeJsonSnapshot({
     agents: {
       defaults: {
         model: {
@@ -100,7 +100,7 @@ export function createFallbackRateLimitFixture(
     diagnostics: [],
   };
   const pluginRegistry = loadPlugins
-    ? loadOPlugins({
+    ? loadAurotronePlugins({
         config,
         metadataSnapshot: metadata,
         onlyPluginIds: providers,

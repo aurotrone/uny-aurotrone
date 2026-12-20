@@ -9,7 +9,7 @@ import type { PluginRequesterModelCatalog } from "../src/plugins/model-catalog.t
 import { extractFirstTextBlock } from "../src/shared/chat-message-content.js";
 import { createOpenAiResponsesModelConfig } from "./helpers/openai-responses-model-fixture.js";
 import { writeOpenAiResponsesText } from "./helpers/openai-responses-sse.js";
-import { createOTestInstance } from "./helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
 
 const CUSTOM = "family-proof";
 const SESSION_KEY = "agent:main:family-proof";
@@ -54,7 +54,7 @@ it(
     const pluginDir = path.join(root, "family-reader");
     await fs.mkdir(pluginDir, { recursive: true });
     await fs.writeFile(
-      path.join(pluginDir, "o.plugin.json"),
+      path.join(pluginDir, "aurotrone.plugin.json"),
       JSON.stringify({
         id: "family-reader",
         activation: { onStartup: true },
@@ -93,7 +93,7 @@ it(
       load: { paths: [pluginDir] },
       entries: { "family-reader": { enabled: true } },
     };
-    const instance = await createOTestInstance({
+    const instance = await createAurotroneTestInstance({
       name: "plugin-requester-family",
       config,
       env: {

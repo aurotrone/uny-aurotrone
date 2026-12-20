@@ -1,4 +1,4 @@
-import type { ProviderFastModePolicyContext } from "o/plugin-sdk/provider-model-types";
+import type { ProviderFastModePolicyContext } from "aurotrone/plugin-sdk/provider-model-types";
 import { describe, expect, it } from "vitest";
 import { resolveFastModeSupport } from "./fast-mode-policy.js";
 

@@ -3,13 +3,13 @@ import path from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { writeJsonFile } from "../../test/helpers/temp-repo.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { snapshotTemplateDependencyDirectory } from "./dependency-directory.js";
 import { preflightTemplatePackage } from "./package-preflight.js";
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
-afterEach(() => closeOStateDatabaseForTest());
+afterEach(() => closeAurotroneStateDatabaseForTest());
 
 it("names a bundled plugin's runtime id when only plugins.allow blocks it", async () => {
   const root = dirs.make("template-bundled-plugin-allowlist-");
@@ -27,7 +27,7 @@ it("names a bundled plugin's runtime id when only plugins.allow blocks it", asyn
     type: "module",
     aurotrone: { extensions: ["./index.js"] },
   });
-  writeJsonFile(path.join(plugin, "o.plugin.json"), {
+  writeJsonFile(path.join(plugin, "aurotrone.plugin.json"), {
     id: "transit-gtfs",
     configSchema: { type: "object", properties: {} },
   });

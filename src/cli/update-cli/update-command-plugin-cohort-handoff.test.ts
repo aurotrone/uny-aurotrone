@@ -8,7 +8,7 @@ import {
   loadPluginCohortRecovery,
 } from "../../infra/update-run-recovery-store.js";
 import type { UpdateRunResult } from "../../infra/update-runner-types.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import type { UpdateCommandOptions } from "./shared.js";
 import { withUpdateCommandExecutor } from "./update-command-executor.js";
 import { useExecutorFixture } from "./update-command-executor.test-support.js";
@@ -24,7 +24,7 @@ const fixture = useExecutorFixture("foreground-cohort-owner-");
 
 it("hands a matching pending cohort to Gateway readiness only under its actual live executor", async () => {
   const { root } = fixture();
-  await withOTestState({ label: "foreground-cohort-publication" }, async (state) => {
+  await withAurotroneTestState({ label: "foreground-cohort-publication" }, async (state) => {
     await state.writeConfig({ plugins: { enabled: false } });
     const { runId } = createUpdateRun({ trigger: "api" }, { env: state.env });
     const reservation: UpdateRecoveryRecord = {

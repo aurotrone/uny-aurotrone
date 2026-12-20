@@ -1,13 +1,13 @@
 import { createHash } from "node:crypto";
 import { createServer } from "node:http";
 import { exportJWK, generateKeyPair, SignJWT } from "jose";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { ProviderAuthContext } from "o/plugin-sdk/plugin-entry";
-import type { OAuthCredential } from "o/plugin-sdk/provider-auth";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { ProviderAuthContext } from "aurotrone/plugin-sdk/plugin-entry";
+import type { OAuthCredential } from "aurotrone/plugin-sdk/provider-auth";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const request = vi.hoisted(() => vi.fn());
-vi.mock("o/plugin-sdk/ssrf-runtime", () => ({ fetchWithSsrFGuard: request }));
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({ fetchWithSsrFGuard: request }));
 
 import { buildOpenAISetupProvider } from "./setup-api.js";
 import { loginTokenSharing, refreshTokenSharingCredential } from "./token-sharing-oauth.runtime.js";

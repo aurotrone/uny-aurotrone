@@ -54,7 +54,7 @@ const { setRuntimeConfigSnapshot, clearRuntimeConfigSnapshot } =
 const { upsertSessionEntryCore } = await import("../../src/config/sessions/session-accessor.js");
 const { stageSessionPendingInput } =
   await import("../../src/config/sessions/session-accessor.pending-inputs.js");
-const { closeOAgentDatabasesAsync } = await import("../../src/state/o-agent-db.js");
+const { closeAurotroneAgentDatabasesAsync } = await import("../../src/state/aurotrone-agent-db.js");
 const scope = {
   agentId: "main",
   sessionKey: "agent:main:pending-read-bench",
@@ -75,7 +75,7 @@ const receipt = await stageSessionPendingInput(scope, {
 assert(receipt);
 receipt.finish("interrupted", "failed");
 await receipt.settled?.();
-await closeOAgentDatabasesAsync();
+await closeAurotroneAgentDatabasesAsync();
 clearRuntimeConfigSnapshot();
 phase("boot");
 const { startGatewayServer } = await import("../../src/gateway/server.js");
@@ -85,7 +85,7 @@ const ready = Promise.withResolvers<void>();
 const peer = new GatewayClient({
   url: `ws://127.0.0.1:${port}`,
   origin: `http://127.0.0.1:${port}`,
-  clientName: "o-control-ui",
+  clientName: "aurotrone-control-ui",
   mode: "webchat",
   platform: "web",
   instanceId: "synthetic-pending-read",

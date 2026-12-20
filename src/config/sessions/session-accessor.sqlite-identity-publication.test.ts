@@ -6,14 +6,14 @@ import {
   onSessionIdentityMutation,
   type SessionIdentityMutation,
 } from "../../sessions/session-lifecycle-events.js";
-import { readOAgentDatabaseIdentity as readIdentity } from "../../state/o-agent-db-identity.js";
+import { readAurotroneAgentDatabaseIdentity as readIdentity } from "../../state/aurotrone-agent-db-identity.js";
 import {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-  type OAgentDatabase,
-} from "../../state/o-agent-db.js";
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+  type AurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   readPreparedSessionEntryChange as readPrepared,
   readPreparedSessionSharingChange as readSharingChange,
@@ -30,9 +30,9 @@ import { applySessionEntryExactReplacements as replaceBatch } from "./session-ac
 import { prepareChatDeliveryLease } from "./session-delivery-generation.js";
 import type { InternalSessionEntry } from "./types.js";
 
-function withDatabase(run: (db: OAgentDatabase) => Promise<void>) {
-  return withOTestState({ scenario: "minimal" }, () =>
-    run(openOAgentDatabase({ agentId: "main" })),
+function withDatabase(run: (db: AurotroneAgentDatabase) => Promise<void>) {
+  return withAurotroneTestState({ scenario: "minimal" }, () =>
+    run(openAurotroneAgentDatabase({ agentId: "main" })),
   );
 }
 
@@ -52,8 +52,8 @@ it("fences a delivery generation during native writes and restores it only on ro
       }),
     );
     const rollback = new Error("roll back staged generation");
-    const commit = (entry = original, beforeCommit = (_db: OAgentDatabase) => {}) =>
-      runOAgentWriteTransaction((writer) => {
+    const commit = (entry = original, beforeCommit = (_db: AurotroneAgentDatabase) => {}) =>
+      runAurotroneAgentWriteTransaction((writer) => {
         writeSessionEntry(writer, sessionKey, entry);
         beforeCommit(writer);
       }, options);

@@ -7,7 +7,7 @@ import {
   scanDoctorSessionEntriesTolerant,
 } from "../config/sessions/session-accessor.js";
 import { SessionTranscriptColdError } from "../config/sessions/session-transcript-cold-error.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { deriveGoalSessionTitle } from "../gateway/derive-goal-session-title.js";
 import { projectSessionDisplayMessage } from "../gateway/session-display-projection.js";
 import { hasExplicitSessionName } from "../gateway/session-title-state.js";
@@ -18,7 +18,7 @@ import {
 import { prepareArtifactPreservingSqliteRead } from "../infra/sqlite-snapshot-source.js";
 import { isIncognitoSessionKey, isSubagentSessionKey } from "../routing/session-key.js";
 import { hasInterSessionUserProvenance } from "../sessions/input-provenance.js";
-import { getActiveOStateDatabaseReadSnapshotAsync } from "../state/o-state-db-readonly.js";
+import { getActiveAurotroneStateDatabaseReadSnapshotAsync } from "../state/aurotrone-state-db-readonly.js";
 import { runDoctorAgentDatabaseOperation } from "./doctor-agent-database-operation.js";
 import type { DoctorSqliteMaintenanceAuthority } from "./doctor-sqlite-maintenance-lock.js";
 
@@ -64,7 +64,7 @@ function readLegacySessionTitle(
 }
 
 export async function repairLegacySessionTitles(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   apply: boolean;
   authority?: DoctorSqliteMaintenanceAuthority;
@@ -87,7 +87,7 @@ export async function repairLegacySessionTitles(params: {
     scannedStores: 0,
     warnings,
   };
-  await getActiveOStateDatabaseReadSnapshotAsync({ env: params.env });
+  await getActiveAurotroneStateDatabaseReadSnapshotAsync({ env: params.env });
   for (const target of params.targets ?? listExistingAgentDatabaseTargets(params.cfg, params.env)) {
     if (params.apply) {
       assertRepairAuthority();

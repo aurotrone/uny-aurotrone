@@ -1,11 +1,11 @@
 import type { Turn } from "openai/resources/beta/agents/sessions/turns";
-import { makeZeroUsageSnapshot } from "o/plugin-sdk/agent-harness-attempt-runtime";
+import { makeZeroUsageSnapshot } from "aurotrone/plugin-sdk/agent-harness-attempt-runtime";
 import {
   normalizeUsage,
   type AgentHarnessAttemptParamsV2,
   type NormalizedUsage,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { calculateCost, type AssistantMessage } from "o/plugin-sdk/llm";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { calculateCost, type AssistantMessage } from "aurotrone/plugin-sdk/llm";
 
 export function aggregateAgentsApiUsage(
   model: AgentHarnessAttemptParamsV2["model"],

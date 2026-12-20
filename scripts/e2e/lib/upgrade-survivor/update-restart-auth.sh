@@ -27,8 +27,8 @@ MANAGER_ENV
 const fs = require("node:fs");
 const [file, pidFile, daemonLog, containment] = process.argv.slice(2);
 if (containment !== "native" && containment !== "absent") throw new Error("Unsupported fixture containment");
-const controlGroup = containment === "native" && fs.existsSync("/sys/fs/cgroup/o-gateway.service/cgroup.procs")
-  ? "/o-gateway.service" : undefined;
+const controlGroup = containment === "native" && fs.existsSync("/sys/fs/cgroup/aurotrone-gateway.service/cgroup.procs")
+  ? "/aurotrone-gateway.service" : undefined;
 fs.writeFileSync(file, JSON.stringify({ pidFile, daemonLog, controlGroup }), { mode: 0o600 });
 RUNTIME_PATHS
   cat >"$shim_dir/busctl" <<'BUSCTL'
@@ -82,7 +82,7 @@ done
 command="${filtered[0]:-status}"
 unit_name="${filtered[1]:-}"
 if [ "${#filtered[@]}" -gt 2 ] ||
-  { [ -n "$unit_name" ] && [ "$unit_name" != o-gateway.service ] && [ "$unit_name" != o.service ]; }; then
+  { [ -n "$unit_name" ] && [ "$unit_name" != aurotrone-gateway.service ] && [ "$unit_name" != aurotrone.service ]; }; then
   echo "systemctl shim unsupported unit or arguments: $*" >&2
   exit 1
 fi
@@ -138,7 +138,7 @@ stop_gateway() {
 }
 
 unit_path() {
-  printf '%s/.config/systemd/user/o-gateway.service\n' "${HOME:?missing HOME}"
+  printf '%s/.config/systemd/user/aurotrone-gateway.service\n' "${HOME:?missing HOME}"
 }
 
 start_gateway() {
@@ -442,38 +442,38 @@ case "$command" in
     exit 0
     ;;
   enable | disable | reset-failed)
-    [ "$system_scope" = 0 ] && [ "$unit_name" = o-gateway.service ] || exit 1
+    [ "$system_scope" = 0 ] && [ "$unit_name" = aurotrone-gateway.service ] || exit 1
     [ -f "$(unit_path)" ] || exit 1
     if [ "$command" = enable ]; then
       mkdir -p "$(dirname "$(unit_path)")/default.target.wants"
-      ln -sf ../o-gateway.service "$(dirname "$(unit_path)")/default.target.wants/o-gateway.service"
+      ln -sf ../aurotrone-gateway.service "$(dirname "$(unit_path)")/default.target.wants/aurotrone-gateway.service"
     elif [ "$command" = disable ]; then
       stop_gateway
-      rm -f "$(dirname "$(unit_path)")/default.target.wants/o-gateway.service"
+      rm -f "$(dirname "$(unit_path)")/default.target.wants/aurotrone-gateway.service"
     fi
     exit 0
     ;;
   status)
     [ "$system_scope" = 0 ] || exit 1
     [ -z "$unit_name" ] && exit 0
-    [ "$unit_name" = o-gateway.service ] || exit 3
+    [ "$unit_name" = aurotrone-gateway.service ] || exit 3
     node "$manager_script" is-active
     exit "$?"
     ;;
   stop)
-    [ "$system_scope" = 0 ] && [ "$unit_name" = o-gateway.service ] || exit 1
+    [ "$system_scope" = 0 ] && [ "$unit_name" = aurotrone-gateway.service ] || exit 1
     stop_gateway
     exit 0
     ;;
   restart | start)
-    [ "$system_scope" = 0 ] && [ "$unit_name" = o-gateway.service ] || exit 1
+    [ "$system_scope" = 0 ] && [ "$unit_name" = aurotrone-gateway.service ] || exit 1
     stop_gateway
     start_gateway
     exit 0
     ;;
   is-enabled)
-    if [ "$system_scope" = 0 ] && [ "$unit_name" = o-gateway.service ] &&
-      [ -f "$(unit_path)" ] && [ -L "$(dirname "$(unit_path)")/default.target.wants/o-gateway.service" ]; then
+    if [ "$system_scope" = 0 ] && [ "$unit_name" = aurotrone-gateway.service ] &&
+      [ -f "$(unit_path)" ] && [ -L "$(dirname "$(unit_path)")/default.target.wants/aurotrone-gateway.service" ]; then
       printf 'enabled\n'
       exit 0
     fi
@@ -481,7 +481,7 @@ case "$command" in
     exit 1
     ;;
   is-active)
-    [ "$system_scope" = 0 ] && [ "$unit_name" = o-gateway.service ] || exit 1
+    [ "$system_scope" = 0 ] && [ "$unit_name" = aurotrone-gateway.service ] || exit 1
     node "$manager_script" is-active
     exit "$?"
     ;;
@@ -503,7 +503,7 @@ case "$command" in
       esac
       exit 0
     fi
-    [ "$unit_name" = o-gateway.service ] || exit 1
+    [ "$unit_name" = aurotrone-gateway.service ] || exit 1
     if [ "$property" = Id,LoadState,ActiveState,MainPID,ExecMainStartTimestampMonotonic,InvocationID,FragmentPath ]; then
       node "$manager_script" handoff-runtime
       exit "$?"
@@ -536,7 +536,7 @@ case "$command" in
       if [ "$load_state" = loaded ]; then
         unit_file_state=disabled
         can_start=yes
-        if [ -L "$(dirname "$(unit_path)")/default.target.wants/o-gateway.service" ]; then
+        if [ -L "$(dirname "$(unit_path)")/default.target.wants/aurotrone-gateway.service" ]; then
           unit_file_state=enabled
         fi
       fi
@@ -560,9 +560,9 @@ assert_update_restart_service_replaced() {
   local previous_pid="$1" previous_log_lines="$2" current_pid
   current_pid="$(cat "$AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE")"
   if [ "$current_pid" = "$previous_pid" ] ||
-    ! systemctl --user is-active --quiet o-gateway.service ||
+    ! systemctl --user is-active --quiet aurotrone-gateway.service ||
     ! tail -n +"$((previous_log_lines + 1))" "$AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_LOG" |
-      grep -Fx -- '--user restart o-gateway.service' >/dev/null; then
+      grep -Fx -- '--user restart aurotrone-gateway.service' >/dev/null; then
     echo "Update did not replace the managed gateway supervisor through restart." >&2
     return 1
   fi
@@ -587,7 +587,7 @@ migrate_update_restart_probe_device_auth() {
   local doctor_log="$1" command_timeout="$2"
 
 
-  o_e2e_maybe_timeout \
+  aurotrone_e2e_maybe_timeout \
     "$command_timeout" \
     env \
     AUROTRONE_UPDATE_IN_PROGRESS=1 \
@@ -598,7 +598,7 @@ migrate_update_restart_probe_device_auth() {
 
 assert_update_restart_probe_inactive() {
   local active_status=0
-  systemctl --user is-active --quiet o-gateway.service || active_status=$?
+  systemctl --user is-active --quiet aurotrone-gateway.service || active_status=$?
 
 
   [ "$active_status" -eq 3 ] && return 0
@@ -610,17 +610,17 @@ assert_update_restart_probe_inactive() {
 stop_update_restart_probe_gateway() {
   local command_timeout="$1" stop_status=0
   local stop_log="${AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_DAEMON_LOG}.stop"
-  o_e2e_maybe_timeout "$command_timeout" systemctl --user stop o-gateway.service >"$stop_log" 2>&1 || stop_status=$?
+  aurotrone_e2e_maybe_timeout "$command_timeout" systemctl --user stop aurotrone-gateway.service >"$stop_log" 2>&1 || stop_status=$?
   if [ "$stop_status" -eq 0 ]; then
     assert_update_restart_probe_inactive >>"$stop_log" 2>&1 || stop_status=$?
   fi
-  if [ "$stop_status" -eq 0 ] && o_e2e_probe_tcp 127.0.0.1 18789 400; then
+  if [ "$stop_status" -eq 0 ] && aurotrone_e2e_probe_tcp 127.0.0.1 18789 400; then
     echo "Baseline gateway listener is still open after service stop." >>"$stop_log"
     stop_status=1
   fi
   if [ "$stop_status" -ne 0 ]; then
     echo "gateway service shutdown could not be verified; preserving authored config snapshot" >&2
-    o_e2e_print_log "$stop_log" >&2
+    aurotrone_e2e_print_log "$stop_log" >&2
     return "$stop_status"
   fi
   gateway_pid=""
@@ -641,7 +641,7 @@ const hash = (file, optional = false) => {
   }
 };
 process.stdout.write(JSON.stringify({
-  unit: hash(path.join(process.env.HOME, ".config/systemd/user/o-gateway.service")),
+  unit: hash(path.join(process.env.HOME, ".config/systemd/user/aurotrone-gateway.service")),
   dotenv: hash(path.join(process.env.AUROTRONE_STATE_DIR, ".env")),
   serviceEnv: hash(path.join(process.env.AUROTRONE_STATE_DIR, "gateway.systemd.env"), true),
 }) + "\n");
@@ -653,7 +653,7 @@ run_update_restart_probe_gateway() {
   local log_file="$AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_DAEMON_LOG"
   local result_out="${log_file}.${action}.out" result_err="${log_file}.${action}.err"
   local readiness_log="${log_file}.${action}.readiness.log"
-  local command=(systemctl --user start o-gateway.service)
+  local command=(systemctl --user start aurotrone-gateway.service)
   if [ "$action" = install ]; then
     command=(env -u AUROTRONE_GATEWAY_TOKEN -u AUROTRONE_GATEWAY_PASSWORD aurotrone gateway install --force --json)
     result_out="$AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SERVICE_INSTALL_JSON"
@@ -664,16 +664,16 @@ run_update_restart_probe_gateway() {
     cp "$log_file" "${log_file}.before-start" || return "$?"
   fi
   local start_epoch ready_epoch budget service_status=0
-  budget="$(o_e2e_read_positive_int_env AUROTRONE_UPGRADE_SURVIVOR_START_BUDGET_SECONDS 300)" || return "$?"
+  budget="$(aurotrone_e2e_read_positive_int_env AUROTRONE_UPGRADE_SURVIVOR_START_BUDGET_SECONDS 300)" || return "$?"
   start_epoch="$(node -e "process.stdout.write(String(Date.now()))")" || return "$?"
   : >"$log_file" || return "$?"
 
 
-  o_e2e_maybe_timeout "$command_timeout" "${command[@]}" >"$result_out" 2>"$result_err" || service_status=$?
+  aurotrone_e2e_maybe_timeout "$command_timeout" "${command[@]}" >"$result_out" 2>"$result_err" || service_status=$?
   if [ "$service_status" -ne 0 ]; then
     echo "gateway service $action failed" >&2
-    o_e2e_print_log "$result_err" >&2
-    o_e2e_print_log "$result_out" >&2
+    aurotrone_e2e_print_log "$result_err" >&2
+    aurotrone_e2e_print_log "$result_out" >&2
     return "$service_status"
   fi
   if [ "$action" = start ]; then
@@ -684,16 +684,16 @@ run_update_restart_probe_gateway() {
     fi
   fi
   gateway_pid="$(cat "$AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE")" || return "$?"
-  o_e2e_wait_gateway_ready "$gateway_pid" "$log_file" "$((10#$budget * 4))" "$port" "$readiness_mode" >"$readiness_log" 2>&1 || service_status=$?
+  aurotrone_e2e_wait_gateway_ready "$gateway_pid" "$log_file" "$((10#$budget * 4))" "$port" "$readiness_mode" >"$readiness_log" 2>&1 || service_status=$?
   if [ "$service_status" -ne 0 ]; then
-    o_e2e_print_log "$readiness_log" >&2
+    aurotrone_e2e_print_log "$readiness_log" >&2
     return "$service_status"
   fi
   ready_epoch="$(node -e "process.stdout.write(String(Date.now()))")" || return "$?"
   start_seconds=$(((ready_epoch - start_epoch + 999) / 1000))
   if [ "$start_seconds" -gt "$budget" ]; then
     if ! node scripts/lib/check-limits.mts scripts/e2e/lib/upgrade-survivor/update-restart-auth.sh "Upgrade service startup budget" "gateway startup exceeded survivor budget: ${start_seconds}s > ${budget}s"; then
-      o_e2e_print_log "$log_file" >&2
+      aurotrone_e2e_print_log "$log_file" >&2
       return 1
     fi
   fi
@@ -734,7 +734,7 @@ prepare_update_restart_probe_current_install() {
     }
   if [ "$probe_status" -ne 0 ]; then
     echo "candidate setup Doctor failed" >&2
-    o_e2e_print_log "$doctor_log" >&2
+    aurotrone_e2e_print_log "$doctor_log" >&2
   fi
   if [ "$probe_status" -eq 0 ]; then
     write_update_restart_service_auth_env || {

@@ -14,8 +14,8 @@ import {
 } from "../../infra/update-run-ledger.js";
 import type { UpdateRunResult } from "../../infra/update-runner-types.js";
 import { defaultRuntime } from "../../runtime.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import type { UpdateCommandOptions } from "./shared.js";
 import { cleanupUpdateCommandTest } from "./update-command-cleanup.test-support.js";
 import {
@@ -49,7 +49,7 @@ function fixture(
   if (terminal !== "running") {
     finishUpdateRun(runId, { status: terminal, after: committedAfter }, { env });
   }
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   let current = true;
   const assertCurrent = () => {
     if (!current) {
@@ -70,9 +70,9 @@ function fixture(
     release: () => {
       current = false;
     },
-    databasePath: resolveOStateSqlitePath(env),
+    databasePath: resolveAurotroneStateSqlitePath(env),
     write(sql: string, ...values: (string | number)[]) {
-      using db = new DatabaseSync(resolveOStateSqlitePath(env));
+      using db = new DatabaseSync(resolveAurotroneStateSqlitePath(env));
       db.prepare(sql).run(...values);
     },
     capture: (candidate = result) =>

@@ -20,7 +20,7 @@ const targets = ["a", "b"].map((id) => ({
   agentId: "main",
   expectedSessionId: `session:agent:main:${id}`,
 }));
-const dialog = () => document.body.querySelector("o-modal-dialog");
+const dialog = () => document.body.querySelector("aurotrone-modal-dialog");
 const waitForClose = () => waitForFast(() => expect(dialog()).toBeNull());
 
 async function startGroupMove(methods: string[]) {
@@ -49,7 +49,7 @@ describe("AppSidebar new group dialog", () => {
   it.each([false, true])(
     "moves captured identities after list eviction (partial failure: %s)",
     async (partial) => {
-      const toast = partial ? null : document.createElement("o-toast-host");
+      const toast = partial ? null : document.createElement("aurotrone-toast-host");
       if (toast) {
         document.body.append(toast);
         onTestFinished(() => toast.remove());

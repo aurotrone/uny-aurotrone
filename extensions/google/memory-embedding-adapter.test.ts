@@ -1,4 +1,4 @@
-import type { MemoryEmbeddingProvider } from "o/plugin-sdk/memory-core-host-engine-embeddings";
+import type { MemoryEmbeddingProvider } from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -13,7 +13,7 @@ vi.mock("./embedding-provider.js", async (importOriginal) => {
 import { geminiMemoryEmbeddingProviderAdapter } from "./memory-embedding-adapter.js";
 
 const MODEL = "gemini-embedding-2";
-const VERSION = "o/2026.7.1-beta.5";
+const VERSION = "aurotrone/2026.7.1-beta.5";
 const provider: MemoryEmbeddingProvider = {
   id: "gemini",
   model: MODEL,
@@ -63,7 +63,7 @@ describe("Gemini memory embedding adapter", () => {
     };
     const firstHeaders = stable ? sharedHeaders : { ...sharedHeaders, "X-Scope": "a" };
     const secondHeaders = stable ? sharedHeaders : { ...sharedHeaders, "X-Scope": "b" };
-    const first = await createAdapter(firstHeaders, stable ? "o/2026.6.11" : VERSION);
+    const first = await createAdapter(firstHeaders, stable ? "aurotrone/2026.6.11" : VERSION);
     const second = await createAdapter(secondHeaders, VERSION);
     if (stable) {
       expect(first.runtime?.cacheKeyData).toEqual(second.runtime?.cacheKeyData);

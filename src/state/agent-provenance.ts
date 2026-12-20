@@ -2,20 +2,20 @@ import { createSqliteWorkerWriteAdmission } from "../infra/sqlite-worker-store.j
 import { normalizeAgentId } from "../routing/session-key.js";
 import { withAgentProvenancePublication } from "./agent-provenance-publication.js";
 import type { AgentCreatedVia, AgentProvenance } from "./agent-provenance.types.js";
-import { executeExistingOStateRead } from "./o-state-db-readonly.js";
-import type { OStateDatabaseOptions } from "./o-state-db.js";
-import { captureOStateWorkerContext } from "./o-state-worker-context.js";
+import { executeExistingAurotroneStateRead } from "./aurotrone-state-db-readonly.js";
+import type { AurotroneStateDatabaseOptions } from "./aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "./aurotrone-state-worker-context.js";
 
 export type { AgentCreatedVia, AgentProvenance } from "./agent-provenance.types.js";
 
-type AgentProvenanceOptions = OStateDatabaseOptions & { nowMs?: number };
+type AgentProvenanceOptions = AurotroneStateDatabaseOptions & { nowMs?: number };
 
 export async function recordAgentProvenance(
   agentId: string,
   provenance: { createdVia: AgentCreatedVia; creatorAgentId?: string },
   options: AgentProvenanceOptions = {},
 ): Promise<void> {
-  const context = captureOStateWorkerContext({
+  const context = captureAurotroneStateWorkerContext({
     ...options,
     path: options.database?.path ?? options.path,
   });
@@ -25,8 +25,8 @@ export async function recordAgentProvenance(
     creatorAgentId: provenance.creatorAgentId ? normalizeAgentId(provenance.creatorAgentId) : null,
     createdAtMs: options.nowMs ?? Date.now(),
   };
-  const { runOStateWorkerOperation } = await import("./o-state-worker-store.js");
-  await runOStateWorkerOperation(
+  const { runAurotroneStateWorkerOperation } = await import("./aurotrone-state-worker-store.js");
+  await runAurotroneStateWorkerOperation(
     context,
     (scope) => scope.execute({ type: "agentProvenance.record", input }),
     {
@@ -40,7 +40,7 @@ export async function recordAgentProvenance(
   );
 }
 
-type AgentProvenanceReadOptions = Pick<OStateDatabaseOptions, "env" | "path">;
+type AgentProvenanceReadOptions = Pick<AurotroneStateDatabaseOptions, "env" | "path">;
 const DISPLAY_PROVENANCE_BATCH_SIZE = 256;
 
 export async function readAgentProvenanceForDisplay(
@@ -50,11 +50,11 @@ export async function readAgentProvenanceForDisplay(
   if (agentIds.length === 0) {
     return [];
   }
-  const context = captureOStateWorkerContext(options);
+  const context = captureAurotroneStateWorkerContext(options);
   const requestedIds = agentIds.map(normalizeAgentId);
   const records: AgentProvenance[] = [];
   for (let offset = 0; offset < requestedIds.length; offset += DISPLAY_PROVENANCE_BATCH_SIZE) {
-    const batch = await executeExistingOStateRead(
+    const batch = await executeExistingAurotroneStateRead(
       { path: context.admission.databasePath, env: context.environment },
       {
         type: "agentProvenance.readBatch",
@@ -71,8 +71,8 @@ export async function readAgentProvenanceForDisplay(
 export async function listAgentProvenance(
   options: AgentProvenanceReadOptions = {},
 ): Promise<AgentProvenance[]> {
-  const context = captureOStateWorkerContext(options);
-  const reply = await executeExistingOStateRead(
+  const context = captureAurotroneStateWorkerContext(options);
+  const reply = await executeExistingAurotroneStateRead(
     { path: context.admission.databasePath, env: context.environment },
     { type: "agentProvenance.list", input: undefined },
     { context, current: true },

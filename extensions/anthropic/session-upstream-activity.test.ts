@@ -1,18 +1,18 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { SessionUpstreamProbe } from "o/plugin-sdk/session-catalog";
-import { resolvePreferredOTmpDir, tempWorkspace } from "o/plugin-sdk/temp-path";
+import type { SessionUpstreamProbe } from "aurotrone/plugin-sdk/session-catalog";
+import { resolvePreferredAurotroneTmpDir, tempWorkspace } from "aurotrone/plugin-sdk/temp-path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { injectFileShortReads } from "../test-support/file-short-reads.test-support.js";
 import { checkClaudeUpstreamActivity, linkContinued } from "./session-upstream-activity.js";
 
 const CLAUDE_UPSTREAM_SCAN_BYTES = 1024 * 1024;
-const claudeUpstreamWorkspaceRoot = resolvePreferredOTmpDir();
+const claudeUpstreamWorkspaceRoot = resolvePreferredAurotroneTmpDir();
 
 function createClaudeUpstreamWorkspace(label?: string) {
   return tempWorkspace({
     rootDir: claudeUpstreamWorkspaceRoot,
-    prefix: `o-claude-upstream-${label ? `${label}-` : ""}`,
+    prefix: `aurotrone-claude-upstream-${label ? `${label}-` : ""}`,
   });
 }
 

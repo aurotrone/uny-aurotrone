@@ -99,7 +99,7 @@ the compiler invalidates entries when its inputs change.
 
 Local releases use the same archive path. To retain compiler results locally, set
 `AUROTRONE_IOS_COMPILATION_CACHE_DIR` to a dedicated directory, such as
-`$HOME/Library/Caches/o/ios-release-cas`. Leave it unset to use the ordinary
+`$HOME/Library/Caches/aurotrone/ios-release-cas`. Leave it unset to use the ordinary
 archive behavior. Deleting that dedicated directory discards only cached compiler
 results. Archive/export validation and upload behavior are unchanged.
 
@@ -257,7 +257,7 @@ are excluded from the uploaded diagnostics.
 
 Gateway `2026.7.2`, revision `1`, build `3` maps to:
 
-- `OCanonicalVersion = 2026.7.2`
+- `AurotroneCanonicalVersion = 2026.7.2`
 - `CFBundleShortVersionString = 2026.7.21`
 - `CFBundleVersion = 3`
 
@@ -382,13 +382,13 @@ The implementation is split across:
 Successful uploads record the exact App Store version and build:
 
 ```text
-refs/o/mobile-releases/ios/<CFBundleShortVersionString>-<CFBundleVersion>
+refs/aurotrone/mobile-releases/ios/<CFBundleShortVersionString>-<CFBundleVersion>
 ```
 
 For example:
 
 ```text
-refs/o/mobile-releases/ios/2026.7.21-3
+refs/aurotrone/mobile-releases/ios/2026.7.21-3
 ```
 
 The ref is checked before archive/upload work and created after App Store Connect

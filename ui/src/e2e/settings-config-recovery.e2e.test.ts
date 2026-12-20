@@ -164,7 +164,7 @@ suite.define(() => {
         message,
         details: { persistedConfig: { config: saved, hash: "saved" }, application },
       });
-      const indicator = page.locator("o-settings-save-indicator");
+      const indicator = page.locator("aurotrone-settings-save-indicator");
       await expect.poll(() => indicator.textContent()).toContain("Saved; waiting to apply");
       expect(await indicator.textContent()).toContain(message);
       expect(await indicator.textContent()).not.toContain("Couldn’t save");
@@ -205,7 +205,7 @@ suite.define(() => {
         await edit(prefix, "retained draft");
         await gateway.waitForRequest("config.set");
         await gateway.rejectDeferred("config.set", publicationError(rollbackStatus));
-        const indicator = page.locator("o-settings-save-indicator");
+        const indicator = page.locator("aurotrone-settings-save-indicator");
         await expect.poll(() => indicator.textContent()).toContain("Settings save needs attention");
         expect(await indicator.getByRole("button", { name: "Reload", exact: true }).count()).toBe(
           0,
@@ -232,7 +232,7 @@ suite.define(() => {
             writeError: publicationError(rollbackStatus),
           });
           await expect
-            .poll(() => secondPage.locator("o-settings-save-indicator").textContent())
+            .poll(() => secondPage.locator("aurotrone-settings-save-indicator").textContent())
             .toContain(recoveryBackupPath);
           const secondPrefix = secondPage.getByRole("textbox", { name: prefixName });
           await expect.poll(() => secondPrefix.isDisabled()).toBe(true);
@@ -260,7 +260,7 @@ suite.define(() => {
           expect(await gateway.getRequests("config.set")).toHaveLength(1);
           await gateway.setOnline(true);
           await page.waitForFunction(
-            () => window.oControlUi?.snapshot().gatewayPhase === "connected",
+            () => window.aurotroneControlUi?.snapshot().gatewayPhase === "connected",
           );
           for (const candidate of [
             missing,
@@ -318,7 +318,7 @@ suite.define(() => {
       const diagnostics = page.locator(".config-content-callout");
       await expect.poll(() => diagnostics.textContent()).toContain("gateway.port");
       expect(await diagnostics.textContent()).toContain("Expected number, received string");
-      const indicator = page.locator("o-settings-save-indicator");
+      const indicator = page.locator("aurotrone-settings-save-indicator");
       expect(await indicator.textContent()).not.toContain("restoration");
       expect(await indicator.getByRole("button", { name: "Discard changes" }).count()).toBe(0);
     }));

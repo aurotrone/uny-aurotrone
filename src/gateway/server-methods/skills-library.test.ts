@@ -25,7 +25,7 @@ import * as libraryBundle from "../../skills/library/bundle.js";
 import { seedSkillLibrarySelection } from "../../skills/library/selection.js";
 import { mutateSkillLibrary, saveSkillLibrary } from "../../skills/library/service.js";
 import type { SkillLibraryAuthority } from "../../skills/library/store.js";
-import * as stateReads from "../../state/o-state-db-readonly.js";
+import * as stateReads from "../../state/aurotrone-state-db-readonly.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import {
@@ -524,8 +524,8 @@ describe("session skill library projection and activation", () => {
       } as unknown as GatewayRequestHandlerOptions);
       return respond.mock.calls[0]!;
     };
-    const executeRead = stateReads.executeExistingOStateRead;
-    using reads = vi.spyOn(stateReads, "executeExistingOStateRead");
+    const executeRead = stateReads.executeExistingAurotroneStateRead;
+    using reads = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
     const listed = await call("skills.library.list", { sessionKey: key, scope: "team" });
     expect(listed[0]).toBe(true);
     const projection = listed[1] as SkillsLibraryListResult;

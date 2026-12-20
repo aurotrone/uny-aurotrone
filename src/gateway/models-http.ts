@@ -13,7 +13,7 @@ import {
   AUROTRONE_DEFAULT_MODEL_ID,
   AUROTRONE_MODEL_ID,
   authorizeGatewayHttpRequestOrReply,
-  canonicalizeOAgentModelId,
+  canonicalizeAurotroneAgentModelId,
   resolveSharedSecretHttpOperatorScopes,
 } from "./http-utils.js";
 import { READ_SCOPE } from "./operator-scopes.js";
@@ -33,10 +33,10 @@ function loadAgentModelIds(): string[] {
   const ids = new Set<string>([AUROTRONE_MODEL_ID, AUROTRONE_DEFAULT_MODEL_ID]);
   const compatibilityAgentId = tryResolveLegacyCompatibilityAgentId(cfg);
   if (compatibilityAgentId) {
-    ids.add(`o/${compatibilityAgentId}`);
+    ids.add(`aurotrone/${compatibilityAgentId}`);
   }
   for (const agentId of listAgentIds(cfg)) {
-    ids.add(`o/${agentId}`);
+    ids.add(`aurotrone/${agentId}`);
   }
   return Array.from(ids);
 }
@@ -90,7 +90,7 @@ export async function handleOpenAiModelsHttpRequest(
     return true;
   }
 
-  const modelId = canonicalizeOAgentModelId(decodedId);
+  const modelId = canonicalizeAurotroneAgentModelId(decodedId);
   if (!modelId) {
     sendInvalidRequest(res, "Invalid model id.");
     return true;

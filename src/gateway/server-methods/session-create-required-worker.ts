@@ -8,13 +8,13 @@ import type { GitHubCredentialReader } from "../../agents/github-credential-read
 import type { SessionPlacementAdmissionProvider } from "../../agents/session-placement-admission.js";
 import { assertRequiredWorkerSelection } from "../../config/required-worker-profile.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { validateSessionDeviceFolderSelection } from "../session-device-folder.js";
 
 export function prepareRequiredWorkerSessionCreate(
   params: SessionsCreateParams,
-  config: OConfig,
+  config: AurotroneConfig,
 ): { requiredProfile?: string; automaticEmptyWorkspace: boolean; error?: ErrorShape } {
   const selectionError = validateSessionDeviceFolderSelection(params);
   if (selectionError) {
@@ -52,7 +52,7 @@ export function prepareRequiredWorkerSessionCreate(
 }
 
 export function assertRequiredWorkerSessionCreateCurrent(
-  config: OConfig,
+  config: AurotroneConfig,
   requiredProfile: string | undefined,
   params: SessionsCreateParams,
 ): void {

@@ -7,7 +7,7 @@ import { finishWorkerTaskWaits } from "./worker-task-pool-memory.js";
 import { joinOwnedWorkerTasks } from "./worker-task-pool-owned.js";
 import type { Task, WorkerTaskPoolDispatch } from "./worker-task-pool.types.js";
 
-const taskDiagnostics = createDiagnosticsChannel("o.worker.task");
+const taskDiagnostics = createDiagnosticsChannel("aurotrone.worker.task");
 
 export type WorkerTaskCompletion<Input, Output> = {
   preparationCleanups: Map<Task<Input, Output>, Promise<void>>;

@@ -3,9 +3,9 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { readPositiveIntEnv } from "./env-limits.mjs";
 import {
-  resolveOConfigPath as configPath,
-  resolveOStateDir as stateDir,
-} from "./o-state-paths.mjs";
+  resolveAurotroneConfigPath as configPath,
+  resolveAurotroneStateDir as stateDir,
+} from "./aurotrone-state-paths.mjs";
 import { readTextFileBounded } from "./text-file-utils.mjs";
 
 const STATE_KEY = "plugins.installedIndex";
@@ -44,7 +44,7 @@ function assertIndexJsonByteLength(bytesRaw, label) {
 }
 
 function sqlitePath(root = stateDir()) {
-  return path.join(root, "state", "o.sqlite");
+  return path.join(root, "state", "aurotrone.sqlite");
 }
 
 function legacyIndexPath(root = stateDir()) {

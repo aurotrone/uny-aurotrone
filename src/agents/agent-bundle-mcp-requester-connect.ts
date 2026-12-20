@@ -1,7 +1,7 @@
 import { expectDefined } from "@aurotrone/normalization-core/expect";
 import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
 import { Type } from "typebox";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { BundleMcpServerConfig } from "../plugins/bundle-mcp.types.js";
 import type { McpToolCatalog } from "./agent-bundle-mcp-catalog.types.js";
 import { compareMcpCatalogTools } from "./agent-bundle-mcp-names.js";
@@ -174,7 +174,7 @@ export async function createRequesterMcpConnect(params: {
   mcpServers: Record<string, BundleMcpServerConfig>;
   safeServerNamesByServer: ReadonlyMap<string, string>;
   requesterScope: SessionMcpRequesterScope;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   configFingerprint: string;
 }): Promise<RequesterMcpConnect | undefined> {
   const configured = listOAuthServers(params.serverNames, params.mcpServers);

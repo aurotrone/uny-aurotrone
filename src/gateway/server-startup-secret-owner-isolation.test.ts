@@ -5,7 +5,7 @@ import { createDeferred } from "../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import type { ChannelGatewayContext } from "../channels/plugins/types.adapters.js";
 import type { ChannelAccountSnapshot, ChannelPlugin } from "../channels/plugins/types.public.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { tryReadSecretFileSync } from "../infra/secret-file.js";
 import { peekSystemEvents, resetSystemEventsForTest } from "../infra/system-events.js";
 import {
@@ -46,7 +46,7 @@ const { webSearchProviders } = vi.hoisted(() => {
         setCredentialValue: (config: { apiKey?: unknown }, value: unknown) => {
           config.apiKey = value;
         },
-        getConfiguredCredentialValue: (config: OConfig | undefined) => {
+        getConfiguredCredentialValue: (config: AurotroneConfig | undefined) => {
           const pluginConfig = config?.plugins?.entries?.google?.config;
           return pluginConfig && typeof pluginConfig === "object"
             ? (pluginConfig as { webSearch?: { apiKey?: unknown } }).webSearch?.apiKey
@@ -88,12 +88,12 @@ vi.mock("../secrets/runtime-web-tools-fallback.runtime.js", () => ({
 installGatewayTestHooks({ scope: "suite" });
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
-async function writeConfig(config: OConfig): Promise<void> {
+async function writeConfig(config: AurotroneConfig): Promise<void> {
   const { writeConfigFile } = await import("../config/config.js");
   await writeConfigFile(config);
 }
 
-function baseConfig(): OConfig {
+function baseConfig(): AurotroneConfig {
   return { gateway: { mode: "local", bind: "loopback", auth: { mode: "none" } } };
 }
 
@@ -186,7 +186,7 @@ describe("Gateway startup SecretRef owner isolation", () => {
     await withEnvAsync(
       { AUROTRONE_SKIP_CHANNELS: undefined, AUROTRONE_SKIP_PROVIDERS: undefined },
       async () => {
-        const credentialPath = path.join(tempDirs.make("o-gateway-credential-"), "token");
+        const credentialPath = path.join(tempDirs.make("aurotrone-gateway-credential-"), "token");
         const credentialConfigPath = "channels.telegram.accounts.broken.tokenFile";
         const repairedToken = "repaired-test-token-never-public";
         type TestAccount = {

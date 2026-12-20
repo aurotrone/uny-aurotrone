@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { tryResolveLoadedOutboundTarget as resolve } from "./targets-loaded.js";
 
 const mocks = vi.hoisted(() => ({ getLoadedChannelPlugin: vi.fn() }));
@@ -24,12 +24,12 @@ describe("tryResolveLoadedOutboundTarget", () => {
   });
 
   it("uses loaded plugin config defaultTo fallback", async () => {
-    const cfg: OConfig = { channels: { alpha: { defaultTo: "room-one" } } };
+    const cfg: AurotroneConfig = { channels: { alpha: { defaultTo: "room-one" } } };
     mocks.getLoadedChannelPlugin.mockReturnValue({
       id: "alpha",
       meta: { label: "Alpha" },
       config: {
-        resolveDefaultTo: ({ cfg: cfgLocal }: { cfg: OConfig }) =>
+        resolveDefaultTo: ({ cfg: cfgLocal }: { cfg: AurotroneConfig }) =>
           (cfgLocal.channels?.alpha as { defaultTo?: string } | undefined)?.defaultTo,
       },
     });

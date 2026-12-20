@@ -1,11 +1,11 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
-import { createOIdSignIn } from "./account-sign-in.js";
-import { createOIdAuthority } from "./authority.js";
-import { linkedAuro, memoryStore, serviceFor } from "./o-id.test-support.js";
+import { createAurotroneIdSignIn } from "./account-sign-in.js";
+import { createAurotroneIdAuthority } from "./authority.js";
+import { linkedAuro, memoryStore, serviceFor } from "./aurotrone-id.test-support.js";
 
 const ISSUER = "https://issuer.example.test/api/auth";
-const REDIRECT = "http://127.0.0.1:18789/o-id/callback";
+const REDIRECT = "http://127.0.0.1:18789/aurotrone-id/callback";
 
 function jwt(claims: Record<string, unknown>): string {
   const part = (value: unknown) => Buffer.from(JSON.stringify(value)).toString("base64url");
@@ -54,7 +54,7 @@ function fakeServices(tokenClaims: (nonce: string) => Record<string, unknown>) {
   return { fetchImpl, authorize };
 }
 
-async function begin(signIn: ReturnType<typeof createOIdSignIn>) {
+async function begin(signIn: ReturnType<typeof createAurotroneIdSignIn>) {
   const started = await signIn.begin({ issuerUrl: ISSUER, clientId: "ui", redirectUri: REDIRECT });
   if ("ok" in started) {
     throw new Error(started.detail);
@@ -62,7 +62,7 @@ async function begin(signIn: ReturnType<typeof createOIdSignIn>) {
   return started;
 }
 
-describe("createOIdSignIn", () => {
+describe("createAurotroneIdSignIn", () => {
   const now = () => 1_700_000_000_000;
   const valid = (nonce: string) => ({
     iss: ISSUER,
@@ -76,7 +76,7 @@ describe("createOIdSignIn", () => {
 
   it("builds a PKCE authorization URL and redeems the code once", async () => {
     const services = fakeServices(valid);
-    const signIn = createOIdSignIn({ fetchImpl: services.fetchImpl, now });
+    const signIn = createAurotroneIdSignIn({ fetchImpl: services.fetchImpl, now });
     const started = await begin(signIn);
     const url = new URL(started.authorizationUrl);
     expect(url.pathname).toBe("/api/auth/oauth2/authorize");
@@ -95,9 +95,9 @@ describe("createOIdSignIn", () => {
 
   it("persists only verified display claims and binds them to the linked owner across restart", async () => {
     const store = memoryStore();
-    const authority = createOIdAuthority(store);
+    const authority = createAurotroneIdAuthority(store);
     const services = fakeServices(valid);
-    const signIn = createOIdSignIn({ fetchImpl: services.fetchImpl, now });
+    const signIn = createAurotroneIdSignIn({ fetchImpl: services.fetchImpl, now });
     const started = await begin(signIn);
     services.authorize(started.authorizationUrl);
     await signIn.complete({
@@ -119,7 +119,7 @@ describe("createOIdSignIn", () => {
     await unlinked.stop();
     const auro = await linkedAuro(store);
     await auro.authority.recordDiscovery({ owner_account_id: "acct-1" });
-    const restarted = createOIdAuthority(store);
+    const restarted = createAurotroneIdAuthority(store);
     const { service } = serviceFor(restarted);
     expect(await service.connectionIdentity("tunnel", auro.w1)).toMatchObject({
       kind: "owner",
@@ -157,7 +157,7 @@ describe("createOIdSignIn", () => {
 
   it.each(["email", "name", "both"])("publishes when verified claims omit %s", async (missing) => {
     const store = memoryStore();
-    const authority = createOIdAuthority(store);
+    const authority = createAurotroneIdAuthority(store);
     const services = fakeServices((nonce) => {
       const { email, name, ...required } = valid(nonce);
       return {
@@ -166,7 +166,7 @@ describe("createOIdSignIn", () => {
         ...(missing === "email" ? { name } : {}),
       };
     });
-    const signIn = createOIdSignIn({ fetchImpl: services.fetchImpl, now });
+    const signIn = createAurotroneIdSignIn({ fetchImpl: services.fetchImpl, now });
     const started = await begin(signIn);
     services.authorize(started.authorizationUrl);
     await signIn.complete({
@@ -184,7 +184,7 @@ describe("createOIdSignIn", () => {
 
   it("sends the verifier that matches the S256 challenge, and fails with another sign-in's", async () => {
     const services = fakeServices(valid);
-    const signIn = createOIdSignIn({ fetchImpl: services.fetchImpl, now });
+    const signIn = createAurotroneIdSignIn({ fetchImpl: services.fetchImpl, now });
     const first = await begin(signIn);
     const second = await begin(signIn);
     const challenge = (started: { authorizationUrl: string }) =>
@@ -202,7 +202,7 @@ describe("createOIdSignIn", () => {
 
   it("refuses an ID token whose nonce is not this sign-in's", async () => {
     const services = fakeServices((nonce) => ({ ...valid(nonce), nonce: `${nonce}-replayed` }));
-    const signIn = createOIdSignIn({ fetchImpl: services.fetchImpl, now });
+    const signIn = createAurotroneIdSignIn({ fetchImpl: services.fetchImpl, now });
     const started = await begin(signIn);
     services.authorize(started.authorizationUrl);
     const onVerifiedAccount = vi.fn(async () => {});
@@ -217,7 +217,7 @@ describe("createOIdSignIn", () => {
 
   it("refuses an ID token issued to another client", async () => {
     const services = fakeServices((nonce) => ({ ...valid(nonce), aud: "someone-else" }));
-    const signIn = createOIdSignIn({ fetchImpl: services.fetchImpl, now });
+    const signIn = createAurotroneIdSignIn({ fetchImpl: services.fetchImpl, now });
     const started = await begin(signIn);
     services.authorize(started.authorizationUrl);
     const onVerifiedAccount = vi.fn(async () => {});
@@ -231,7 +231,7 @@ describe("createOIdSignIn", () => {
   });
 
   it("only accepts the Control UI callback path as redirect URI", async () => {
-    const signIn = createOIdSignIn({ fetchImpl: fakeServices(valid).fetchImpl, now });
+    const signIn = createAurotroneIdSignIn({ fetchImpl: fakeServices(valid).fetchImpl, now });
     const refused = await signIn.begin({
       issuerUrl: ISSUER,
       clientId: "ui",
@@ -241,10 +241,10 @@ describe("createOIdSignIn", () => {
   });
 
   it("refuses a callback on a non-loopback origin", async () => {
-    const signIn = createOIdSignIn({ fetchImpl: fakeServices(valid).fetchImpl, now });
+    const signIn = createAurotroneIdSignIn({ fetchImpl: fakeServices(valid).fetchImpl, now });
     for (const redirectUri of [
-      "https://studio-k7x2q.crabd.xyz/o-id/callback",
-      "http://192.168.1.20:18789/o-id/callback",
+      "https://studio-k7x2q.crabd.xyz/aurotrone-id/callback",
+      "http://192.168.1.20:18789/aurotrone-id/callback",
     ]) {
       expect(await signIn.begin({ issuerUrl: ISSUER, clientId: "ui", redirectUri })).toMatchObject({
         ok: false,
@@ -254,13 +254,13 @@ describe("createOIdSignIn", () => {
     const local = await signIn.begin({
       issuerUrl: ISSUER,
       clientId: "ui",
-      redirectUri: "http://localhost:18789/o-id/callback",
+      redirectUri: "http://localhost:18789/aurotrone-id/callback",
     });
     expect(local).toHaveProperty("authorizationUrl");
   });
 
   it("turns an unreachable or malformed issuer into a refusal", async () => {
-    const offline = createOIdSignIn({
+    const offline = createAurotroneIdSignIn({
       fetchImpl: vi.fn(async () => {
         throw new TypeError("fetch failed");
       }),
@@ -270,7 +270,7 @@ describe("createOIdSignIn", () => {
       await offline.begin({ issuerUrl: ISSUER, clientId: "ui", redirectUri: REDIRECT }),
     ).toMatchObject({ ok: false, code: "issuer_unavailable" });
 
-    const garbled = createOIdSignIn({
+    const garbled = createAurotroneIdSignIn({
       fetchImpl: vi.fn(async () => new Response("<html>", { status: 200 })),
       now,
     });
@@ -278,7 +278,7 @@ describe("createOIdSignIn", () => {
       await garbled.begin({ issuerUrl: ISSUER, clientId: "ui", redirectUri: REDIRECT }),
     ).toMatchObject({ ok: false, code: "issuer_unavailable" });
 
-    const foreignToken = createOIdSignIn({
+    const foreignToken = createAurotroneIdSignIn({
       fetchImpl: vi.fn(async () =>
         Response.json({
           issuer: ISSUER,
@@ -294,7 +294,7 @@ describe("createOIdSignIn", () => {
   });
 
   it("gets a Discovery link code with the ID token", async () => {
-    const signIn = createOIdSignIn({ fetchImpl: fakeServices(valid).fetchImpl, now });
+    const signIn = createAurotroneIdSignIn({ fetchImpl: fakeServices(valid).fetchImpl, now });
     const discoveryUrl = "https://discovery.example.test";
     expect(await signIn.enrollmentCode({ discoveryUrl, idToken: "good" })).toEqual({
       code: "ABCDE-FGHJK",
@@ -382,7 +382,7 @@ describe("device sign-in", () => {
     return { now: () => ms, advance: (by: number) => (ms += by) };
   }
 
-  async function beginDevice(signIn: ReturnType<typeof createOIdSignIn>, owner = "p1") {
+  async function beginDevice(signIn: ReturnType<typeof createAurotroneIdSignIn>, owner = "p1") {
     const started = await signIn.beginDevice({ issuerUrl: ISSUER, clientId: "ui", owner });
     if ("ok" in started) {
       throw new Error(started.detail);
@@ -393,7 +393,7 @@ describe("device sign-in", () => {
   it("shows the user code, polls at the issuer's pace and returns the account once", async () => {
     const time = clock();
     const issuer = fakeDeviceIssuer();
-    const signIn = createOIdSignIn({ fetchImpl: issuer.fetchImpl, now: time.now });
+    const signIn = createAurotroneIdSignIn({ fetchImpl: issuer.fetchImpl, now: time.now });
     const started = await beginDevice(signIn);
     expect(started).toMatchObject({
       userCode: "WDJB-MJHT",
@@ -445,7 +445,7 @@ describe("device sign-in", () => {
   it("reports a denial and refuses a token for another client or carrying a nonce", async () => {
     const time = clock();
     const denied = fakeDeviceIssuer();
-    const signIn = createOIdSignIn({ fetchImpl: denied.fetchImpl, now: time.now });
+    const signIn = createAurotroneIdSignIn({ fetchImpl: denied.fetchImpl, now: time.now });
     const started = await beginDevice(signIn);
     denied.decide("denied");
     time.advance(5_000);
@@ -460,7 +460,7 @@ describe("device sign-in", () => {
       { iss: ISSUER, aud: "ui", sub: "acct-1", exp: 1_699_999_000 },
     ]) {
       const issuer = fakeDeviceIssuer({ idToken });
-      const other = createOIdSignIn({ fetchImpl: issuer.fetchImpl, now: time.now });
+      const other = createAurotroneIdSignIn({ fetchImpl: issuer.fetchImpl, now: time.now });
       const pending = await beginDevice(other);
       issuer.decide("approved");
       time.advance(5_000);
@@ -474,7 +474,7 @@ describe("device sign-in", () => {
   it("reuses only a held token it redeemed, for the same profile, issuer and client", async () => {
     const time = clock();
     const issuer = fakeDeviceIssuer();
-    const signIn = createOIdSignIn({ fetchImpl: issuer.fetchImpl, now: time.now });
+    const signIn = createAurotroneIdSignIn({ fetchImpl: issuer.fetchImpl, now: time.now });
     const started = await beginDevice(signIn);
     issuer.decide("approved");
     time.advance(5_000);
@@ -498,7 +498,7 @@ describe("device sign-in", () => {
     ]) {
       expect(signIn.verifyHeld(other)).toMatchObject(notHeld);
     }
-    expect(createOIdSignIn({ now: time.now }).verifyHeld(held)).toMatchObject(notHeld);
+    expect(createAurotroneIdSignIn({ now: time.now }).verifyHeld(held)).toMatchObject(notHeld);
 
     time.advance(36_000_000);
     expect(signIn.verifyHeld(held)).toMatchObject(notHeld);
@@ -509,7 +509,7 @@ describe("device sign-in", () => {
     const OLD_HELD = 64;
     const BACKSTOP = 256;
     const poll = (
-      signIn: ReturnType<typeof createOIdSignIn>,
+      signIn: ReturnType<typeof createAurotroneIdSignIn>,
       state: string,
       owner: string,
     ) => signIn.pollDevice({ state, owner });
@@ -518,7 +518,7 @@ describe("device sign-in", () => {
     function setup() {
       const time = clock();
       const issuer = fakeDeviceIssuer();
-      const signIn = createOIdSignIn({ fetchImpl: issuer.fetchImpl, now: time.now });
+      const signIn = createAurotroneIdSignIn({ fetchImpl: issuer.fetchImpl, now: time.now });
       return { time, issuer, signIn };
     }
 
@@ -648,7 +648,7 @@ describe("device sign-in", () => {
 
   it("refuses an issuer without a device endpoint on its own origin", async () => {
     for (const device of [undefined, "https://elsewhere.example.test/device-authorization"]) {
-      const signIn = createOIdSignIn({
+      const signIn = createAurotroneIdSignIn({
         fetchImpl: vi.fn(async () =>
           Response.json({
             issuer: ISSUER,

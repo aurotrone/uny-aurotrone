@@ -24,20 +24,20 @@ import {
 } from "../infra/sqlite-readonly-worker.js";
 import { quoteSqliteIdentifier } from "../infra/sqlite-schema-sql.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { agentSchemaMetadataKey } from "./o-agent-db-metadata.js";
+import { agentSchemaMetadataKey } from "./aurotrone-agent-db-metadata.js";
 import {
   restoreAgentSchemaInspectionError,
   type AgentSchemaInspectionResponse,
-} from "./o-agent-schema-inspection-response.js";
+} from "./aurotrone-agent-schema-inspection-response.js";
 import type {
   AgentSchemaInspection,
   AgentSchemaInspectionInput,
-} from "./o-agent-schema-inspection.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
+} from "./aurotrone-agent-schema-inspection.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
 import type {
   StateSchemaInspection,
   StateSchemaInspectionInput,
-} from "./o-state-schema-preflight.js";
+} from "./aurotrone-state-schema-preflight.js";
 
 type ReaderProcess = {
   child: ReturnType<typeof fork>;
@@ -65,7 +65,7 @@ function retireReader(reader: ReaderProcess): void {
 }
 
 export function prestartGatewayStateSchemaReader(env: NodeJS.ProcessEnv) {
-  if (getDatabaseEngineInput("state") || !existsSync(resolveOStateSqlitePath(env))) {
+  if (getDatabaseEngineInput("state") || !existsSync(resolveAurotroneStateSqlitePath(env))) {
     return undefined;
   }
   let available: ReturnType<typeof createAgentSchemaInspectionWorker> | undefined =
@@ -219,9 +219,9 @@ export function createAgentSchemaInspectionWorker(options?: { preloadStateSchema
               "PostgreSQL agent inspection requires its live engine owner, not a SQLite snapshot.",
             );
           }
-          const { getPendingOAgentDatabasePreparation } =
-            await import("./o-agent-execution.js");
-          await getPendingOAgentDatabasePreparation(input.pathname);
+          const { getPendingAurotroneAgentDatabasePreparation } =
+            await import("./aurotrone-agent-execution.js");
+          await getPendingAurotroneAgentDatabasePreparation(input.pathname);
           signal?.throwIfAborted();
           let agentId =
             input.agentId ??

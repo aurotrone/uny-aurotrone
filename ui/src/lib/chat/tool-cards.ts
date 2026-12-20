@@ -71,12 +71,12 @@ export function readToolStreamCanvasPreview(
 function resolveTranscriptMessageId(message: Record<string, unknown>): string | undefined {
   return (
     readNonBlankString(message.messageId) ??
-    readNonBlankString(asNullableRecord(message["__o"])?.id)
+    readNonBlankString(asNullableRecord(message["__aurotrone"])?.id)
   );
 }
 
 function readToolOutputMetadata(value: unknown): ToolOutputMetadata | undefined {
-  const metadata = asNullableRecord(asNullableRecord(value)?.["__o"]);
+  const metadata = asNullableRecord(asNullableRecord(value)?.["__aurotrone"]);
   const output = asNullableRecord(metadata?.toolOutput);
   return (output?.source === "provider-response" || output?.source === "execution") &&
     output.modelInput === "unverified"
@@ -336,7 +336,7 @@ let nextPreviewRevision = 0;
 
 function extractToolCards(message: unknown): ToolCard[] {
   const m = message as ProjectedToolMessage;
-  const catalogMetadata = asNullableRecord(m["__o"]);
+  const catalogMetadata = asNullableRecord(m["__aurotrone"]);
   const catalogSource = catalogMetadata?.catalogSource === true;
   const role = typeof m.role === "string" ? m.role.toLowerCase() : "";
   const isStandaloneToolMessage =
@@ -347,11 +347,11 @@ function extractToolCards(message: unknown): ToolCard[] {
     typeof m.tool_name === "string";
   const content = normalizeContent(m.content);
   const messageIsError = readToolErrorFlag(m);
-  const isLiveToolStream = m["__oToolStreamLive"] === true;
+  const isLiveToolStream = m["__aurotroneToolStreamLive"] === true;
   const liveOutput = isLiveToolStream
-    ? readLiveToolOutput(m["__oToolStreamLiveOutput"])
+    ? readLiveToolOutput(m["__aurotroneToolStreamLiveOutput"])
     : undefined;
-  const liveDiffStat = readLiveDiffStat(m["__oToolStreamDiffStat"]);
+  const liveDiffStat = readLiveDiffStat(m["__aurotroneToolStreamDiffStat"]);
   const cards: ToolCard[] = [];
   const fallbackMatchedCards = new WeakSet<ToolCard>();
   const transcriptMessageId = resolveTranscriptMessageId(m);
@@ -363,7 +363,7 @@ function extractToolCards(message: unknown): ToolCard[] {
   ) => {
     const text = extractToolText(item);
     const details = item.details ?? m.details;
-    const metadata = asNullableRecord(item["__o"]);
+    const metadata = asNullableRecord(item["__aurotrone"]);
     const isError =
       readToolErrorFlag(item) ?? messageIsError ?? (catalogSource ? false : undefined);
     const recordedResult = !catalogSource && text ? safeParseJsonRecord(text.trim()) : undefined;
@@ -386,7 +386,7 @@ function extractToolCards(message: unknown): ToolCard[] {
       outputTruncated:
         (metadata && Object.hasOwn(metadata, "truncated")
           ? metadata
-          : asNullableRecord(m["__o"])
+          : asNullableRecord(m["__aurotrone"])
         )?.truncated === true,
       toolOutput: readToolOutputMetadata(item) ?? readToolOutputMetadata(m),
       ...(details !== undefined ? { details } : {}),
@@ -430,8 +430,8 @@ function extractToolCards(message: unknown): ToolCard[] {
           ? {
               live: true,
               completed:
-                m["__oToolStreamResultReceived"] === true ||
-                m["__oToolStreamItemEnded"] === true,
+                m["__aurotroneToolStreamResultReceived"] === true ||
+                m["__aurotroneToolStreamItemEnded"] === true,
             }
           : {}),
         ...(liveDiffStat ? { liveDiffStat } : {}),

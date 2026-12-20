@@ -1,5 +1,5 @@
-import { timestampMsToIsoString } from "o/plugin-sdk/number-runtime";
-import { warn } from "o/plugin-sdk/runtime-env";
+import { timestampMsToIsoString } from "aurotrone/plugin-sdk/number-runtime";
+import { warn } from "aurotrone/plugin-sdk/runtime-env";
 import type { IMessageRpcClient } from "../client.js";
 import {
   type CatchupDispatchFn,

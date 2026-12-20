@@ -1,16 +1,16 @@
 import path from "node:path";
 import { afterAll, expect, it } from "vitest";
 import {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import { loadSessionEntry, replaceSessionEntry } from "./session-accessor.sqlite-entry.js";
 import { forkSessionEntryFromParentTargetWithPatch } from "./session-accessor.sqlite-parent-session.js";
 import { readTranscriptEventAtSeqInTransaction } from "./session-accessor.sqlite-transcript-metadata-read.js";
 import { appendTranscriptEventsInTransaction } from "./session-accessor.sqlite-transcript-store.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-parent-fork-worker-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-parent-fork-worker-");
 
 it("forks 512 MiB historical bodies within the production worker heap and confirms the copy", async () => {
   const storePath = path.join(sessionDirs.make(), "large.sqlite");
@@ -34,7 +34,7 @@ it("forks 512 MiB historical bodies within the production worker heap and confir
       };
     }
   }
-  runOAgentWriteTransaction(
+  runAurotroneAgentWriteTransaction(
     (database) => {
       appendTranscriptEventsInTransaction(
         database,
@@ -56,7 +56,7 @@ it("forks 512 MiB historical bodies within the production worker heap and confir
   if (result.status !== "forked") {
     throw new Error("expected fork");
   }
-  const database = openOAgentDatabase({ agentId: "main", path: storePath });
+  const database = openAurotroneAgentDatabase({ agentId: "main", path: storePath });
   expect(
     database.db
       .prepare("SELECT COUNT(*) AS count FROM transcript_events WHERE session_id = ?")

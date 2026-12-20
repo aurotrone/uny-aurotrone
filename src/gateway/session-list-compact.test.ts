@@ -12,7 +12,7 @@ import { SESSION_TOTAL_TOKENS_VERSION } from "../config/sessions/types.js";
 import { sessionToolListPages } from "../shared/session-tool-list-page.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { prepareGatewayRecipientProfile } from "./expected-profile.js";
 import { serializeGatewayFrame } from "./serialized-json.js";
 import { listSessions, requestContext } from "./server-methods/sessions-read-cache.test-support.js";
@@ -24,7 +24,7 @@ import type { SessionsListResult } from "./session-utils.types.js";
 afterEach(() => vi.restoreAllMocks());
 
 it("includes already-materialized titles in each compact Sessions page window", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const context = requestContext(rolePolicyConfig());
     const client = roleClient("view", "compact-reader");
     const hiddenOwner = ensureProfileForEmail("compact-hidden-owner@example.test").id;
@@ -78,7 +78,7 @@ it("includes already-materialized titles in each compact Sessions page window", 
 });
 
 it("reuses archived title selections only for the same viewer and query", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const now = Date.now();
     const clock = vi.spyOn(Date, "now").mockReturnValue(now);
     const context = requestContext(rolePolicyConfig());
@@ -160,7 +160,7 @@ it("reuses archived title selections only for the same viewer and query", async 
 });
 
 it("refreshes origin titles and presents current usage on retained title matches", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const context = requestContext(rolePolicyConfig());
     const client = roleClient("view", "origin-reader");
     using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
@@ -205,7 +205,7 @@ it("refreshes origin titles and presents current usage on retained title matches
 });
 
 it("reuses compact child rows through the real list handler and client decoder", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const now = 1_800_000_000_000;
     vi.spyOn(Date, "now").mockReturnValue(now);
     const context = requestContext(rolePolicyConfig());

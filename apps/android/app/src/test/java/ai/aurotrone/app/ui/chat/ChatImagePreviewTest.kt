@@ -1,7 +1,7 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
-import ai.o.app.gateway.GatewayLoadedImage
-import ai.o.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.gateway.GatewayLoadedImage
+import ai.aurotrone.app.ui.design.AuroDesignTheme
 import android.content.ComponentName
 import android.content.pm.ActivityInfo
 import android.graphics.Bitmap

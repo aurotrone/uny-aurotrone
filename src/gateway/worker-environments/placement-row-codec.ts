@@ -9,7 +9,7 @@ import type { EngineConnection } from "../../infra/sql-connection.js";
 import type {
   DB as StateDatabase,
   WorkerSessionPlacements,
-} from "../../state/o-state-db.generated.js";
+} from "../../state/aurotrone-state-db.generated.js";
 import {
   assertRecordShape,
   nextGeneration,

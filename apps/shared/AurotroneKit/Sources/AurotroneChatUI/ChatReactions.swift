@@ -1,6 +1,6 @@
 import Foundation
 
-public struct OChatReactionIdentity: Codable, Sendable, Equatable {
+public struct AurotroneChatReactionIdentity: Codable, Sendable, Equatable {
     public let id: String
     public let label: String?
 
@@ -10,51 +10,51 @@ public struct OChatReactionIdentity: Codable, Sendable, Equatable {
     }
 }
 
-public struct OChatReactionSummary: Codable, Sendable, Equatable {
+public struct AurotroneChatReactionSummary: Codable, Sendable, Equatable {
     public let emoji: String
     public let count: Int
-    public let identities: [OChatReactionIdentity]
+    public let identities: [AurotroneChatReactionIdentity]
 
-    public init(emoji: String, count: Int, identities: [OChatReactionIdentity]) {
+    public init(emoji: String, count: Int, identities: [AurotroneChatReactionIdentity]) {
         self.emoji = emoji
         self.count = count
         self.identities = identities
     }
 }
 
-public struct OChatReactionsListResult: Sendable, Equatable {
+public struct AurotroneChatReactionsListResult: Sendable, Equatable {
     public let sessionID: String
-    public let reactions: [String: [OChatReactionSummary]]
+    public let reactions: [String: [AurotroneChatReactionSummary]]
 
-    public init(sessionID: String, reactions: [String: [OChatReactionSummary]]) {
+    public init(sessionID: String, reactions: [String: [AurotroneChatReactionSummary]]) {
         self.sessionID = sessionID
         self.reactions = reactions
     }
 }
 
-public struct OChatReactionsSetResult: Sendable, Equatable {
+public struct AurotroneChatReactionsSetResult: Sendable, Equatable {
     public let messageID: String
-    public let reactions: [OChatReactionSummary]
+    public let reactions: [AurotroneChatReactionSummary]
 
-    public init(messageID: String, reactions: [OChatReactionSummary]) {
+    public init(messageID: String, reactions: [AurotroneChatReactionSummary]) {
         self.messageID = messageID
         self.reactions = reactions
     }
 }
 
-public struct OChatReactionEvent: Sendable, Equatable {
+public struct AurotroneChatReactionEvent: Sendable, Equatable {
     public let sessionKey: String
     public let agentID: String
     public let sessionID: String
     public let messageID: String
-    public let reactions: [OChatReactionSummary]
+    public let reactions: [AurotroneChatReactionSummary]
 
     public init(
         sessionKey: String,
         agentID: String,
         sessionID: String,
         messageID: String,
-        reactions: [OChatReactionSummary])
+        reactions: [AurotroneChatReactionSummary])
     {
         self.sessionKey = sessionKey
         self.agentID = agentID
@@ -64,7 +64,7 @@ public struct OChatReactionEvent: Sendable, Equatable {
     }
 }
 
-public struct OChatReactionAccess: Sendable, Equatable {
+public struct AurotroneChatReactionAccess: Sendable, Equatable {
     public let role: String?
     public let scopes: Set<String>?
     public let sessionCap: String?
@@ -111,21 +111,21 @@ public struct OChatReactionAccess: Sendable, Equatable {
     }
 }
 
-public struct OChatReactionsRouteLease: Sendable {
+public struct AurotroneChatReactionsRouteLease: Sendable {
     public let routeID: UUID
-    public let access: OChatReactionAccess
+    public let access: AurotroneChatReactionAccess
     public let isCurrent: @Sendable () async -> Bool
-    private let listRequest: @Sendable (String, String?) async throws -> OChatReactionsListResult
+    private let listRequest: @Sendable (String, String?) async throws -> AurotroneChatReactionsListResult
     private let setRequest: @Sendable (String, String?, String, String, Bool) async throws
-        -> OChatReactionsSetResult
+        -> AurotroneChatReactionsSetResult
 
     public init(
         routeID: UUID,
-        access: OChatReactionAccess,
+        access: AurotroneChatReactionAccess,
         isCurrent: @escaping @Sendable () async -> Bool,
-        list: @escaping @Sendable (String, String?) async throws -> OChatReactionsListResult,
+        list: @escaping @Sendable (String, String?) async throws -> AurotroneChatReactionsListResult,
         set: @escaping @Sendable (String, String?, String, String, Bool) async throws
-            -> OChatReactionsSetResult)
+            -> AurotroneChatReactionsSetResult)
     {
         self.routeID = routeID
         self.access = access
@@ -134,7 +134,7 @@ public struct OChatReactionsRouteLease: Sendable {
         self.setRequest = set
     }
 
-    public func list(sessionKey: String, agentID: String?) async throws -> OChatReactionsListResult {
+    public func list(sessionKey: String, agentID: String?) async throws -> AurotroneChatReactionsListResult {
         guard await self.isCurrent() else { throw CancellationError() }
         let result = try await self.listRequest(sessionKey, agentID)
         guard await self.isCurrent() else { throw CancellationError() }
@@ -146,7 +146,7 @@ public struct OChatReactionsRouteLease: Sendable {
         agentID: String?,
         messageID: String,
         emoji: String,
-        remove: Bool) async throws -> OChatReactionsSetResult
+        remove: Bool) async throws -> AurotroneChatReactionsSetResult
     {
         guard await self.isCurrent() else { throw CancellationError() }
         let result = try await self.setRequest(sessionKey, agentID, messageID, emoji, remove)
@@ -155,7 +155,7 @@ public struct OChatReactionsRouteLease: Sendable {
     }
 }
 
-enum OChatReactionEmoji {
+enum AurotroneChatReactionEmoji {
     static let quick = ["👍", "❤️", "🎉", "👀", "🚀", "😂"]
     /// ICU spelling of the Gateway's single-grapheme emoji sequence rule.
     private static let sequence = try? NSRegularExpression(

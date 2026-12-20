@@ -7,8 +7,8 @@ import { createAgentRunDirectAbortError } from "../../agents/run-termination.js"
 import type { SandboxBackendHandle } from "../../agents/sandbox/backend-handle.types.js";
 import { captureWorktreeRunEndContext } from "../../agents/worktrees/run-end-lifecycle.js";
 import { SqliteWorkerError } from "../../infra/sqlite-worker-error.js";
-import { OStateLeaseError } from "../../state/o-state-lease-error.js";
-import { withOStateLeaseAsync } from "../../state/o-state-lease.js";
+import { AurotroneStateLeaseError } from "../../state/aurotrone-state-lease-error.js";
+import { withAurotroneStateLeaseAsync } from "../../state/aurotrone-state-lease.js";
 import { prepareSandboxCheckpointFixture } from "./local-workspace-incremental.test-support.js";
 import { withLocalWorkspaceProjection } from "./local-workspace-projection.js";
 import { provePublicationPauseAttribution } from "./local-workspace-publication.test-support.js";
@@ -467,7 +467,7 @@ async function proveLocalWorkspaceCaptures(
         await removalGate.entered;
         await withinTest(finalized, deferredCleanup.signal);
         await expectText(owner.worktree.path, "source.txt", "modified\n");
-        await withOStateLeaseAsync(
+        await withAurotroneStateLeaseAsync(
           {
             scope: "workspace.local-reconciliation",
             key: owner.worktree.id,
@@ -595,11 +595,11 @@ export function registerSandboxCheckpointTests(
     for (const [failure, reason] of [
       [createAgentRunDirectAbortError("user-stop"), "stop"],
       [
-        new OStateLeaseError("private", { code: "AUROTRONE_STATE_LEASE_ABORTED" }),
+        new AurotroneStateLeaseError("private", { code: "AUROTRONE_STATE_LEASE_ABORTED" }),
         "AUROTRONE_STATE_LEASE_ABORTED",
       ],
       [
-        new OStateLeaseError("private", {
+        new AurotroneStateLeaseError("private", {
           code: "AUROTRONE_STATE_LEASE_LOST",
           loss: { reason: "missing" },
         }),

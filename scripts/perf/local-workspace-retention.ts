@@ -19,7 +19,7 @@ import {
 import workerThreads, { MessagePort } from "node:worker_threads";
 import { transformSync } from "esbuild";
 import type { SqliteWorkerOperationAdmission } from "../../src/infra/sqlite-worker-operation-admission.js";
-import type { DomainScope } from "../../src/state/o-state-worker-store.types.js";
+import type { DomainScope } from "../../src/state/aurotrone-state-worker-store.types.js";
 import { startCollectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sampling.ts";
 
 const { values } = parseArgs({
@@ -79,7 +79,7 @@ const sources = ownerFiles.map((file) => {
   return { file, hash: createHash("sha256").update(source).digest("hex") };
 });
 const ownerHash = createHash("sha256").update(JSON.stringify(sources)).digest("hex");
-const workerStorePath = path.join(sourceRoot, "src/state/o-state-worker-store.ts");
+const workerStorePath = path.join(sourceRoot, "src/state/aurotrone-state-worker-store.ts");
 const probeKey = "__localWorkspaceRetentionProbe";
 const hooks = registerHooks({
   load(url, context, next) {
@@ -91,8 +91,8 @@ const hooks = registerHooks({
           format: "module",
           source: `
             export * from ${JSON.stringify(original.href)};
-            import { runOStateWorkerOperation as run } from ${JSON.stringify(original.href)};
-            export function runOStateWorkerOperation(context, operation, options) {
+            import { runAurotroneStateWorkerOperation as run } from ${JSON.stringify(original.href)};
+            export function runAurotroneStateWorkerOperation(context, operation, options) {
               const probe = globalThis[${JSON.stringify(probeKey)}];
               const wrapped = options?.createAdmission ? {
                 ...options,
@@ -235,9 +235,9 @@ const { acquireGatewayStateOwner } = await import("../../src/infra/gateway-state
 const { readGatewayLockProcessNamespace } = await import("../../src/infra/gateway-lock-payload.ts");
 const { withLocalWorkspaceStore } =
   await import("../../src/gateway/worker-environments/local-workspace-store.ts");
-const { closeOStateDatabaseAsync } = await import("../../src/state/o-state-db.ts");
+const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.ts");
 const owner = acquireGatewayStateOwner({
-  databasePath: path.join(root, "state", "o.sqlite"),
+  databasePath: path.join(root, "state", "aurotrone.sqlite"),
   payload: {
     pid: process.pid,
     role: "gateway",
@@ -589,7 +589,7 @@ try {
     } else {
       if (values["sandbox-image"]) {
         const { updateRegistry } = await import("../../src/agents/sandbox/registry.ts");
-        const containerName = `o-perf-quiesce-${id}`;
+        const containerName = `aurotrone-perf-quiesce-${id}`;
         sandboxContainer = docker(
           "create",
           "--name",
@@ -775,7 +775,7 @@ try {
   } finally {
     inspector.disconnect();
     gcObserver.disconnect();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     owner.release();
     hooks.deregister();
     workerThreads.MessageChannel = NativeMessageChannel;

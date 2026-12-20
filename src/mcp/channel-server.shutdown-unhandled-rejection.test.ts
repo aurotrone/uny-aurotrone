@@ -33,7 +33,7 @@ vi.mock("../config/config.js", () => ({
 
 // mock-isolation: Inject a bridge-close failure without starting a real Gateway bridge.
 vi.mock("./channel-bridge.js", () => ({
-  OChannelBridge: class MockOChannelBridge {
+  AurotroneChannelBridge: class MockAurotroneChannelBridge {
     setServer() {}
     async start() {}
     close = state.bridgeClose;
@@ -56,8 +56,8 @@ it.each([false, true])("settles channel shutdown (aggregate=%s)", async (aggrega
     state.serverClose.mockRejectedValueOnce(new Error("server close boom"));
   }
   process.on("unhandledRejection", onUnhandledRejection);
-  const { serveOChannelMcp } = await import("./channel-server.js");
-  const servePromise = serveOChannelMcp({ verbose: false });
+  const { serveAurotroneChannelMcp } = await import("./channel-server.js");
+  const servePromise = serveAurotroneChannelMcp({ verbose: false });
   await vi.waitFor(() => expect(state.transport.onclose).toBeTypeOf("function"));
   state.transport.onclose?.();
   if (aggregate) {

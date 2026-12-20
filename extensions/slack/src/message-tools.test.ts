@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it, vi } from "vitest";
 import { createSlackActions } from "./channel-actions.js";
 import {
@@ -27,11 +27,11 @@ function requireSchemaProperty(
   };
 }
 
-const configuredSlack: OConfig = {
+const configuredSlack: AurotroneConfig = {
   channels: { slack: { botToken: "xoxb-test", actions: { channels: true } } },
 };
 
-function slackConfig(slack: NonNullable<OConfig["channels"]>["slack"]): OConfig {
+function slackConfig(slack: NonNullable<AurotroneConfig["channels"]>["slack"]): AurotroneConfig {
   return { channels: { slack } };
 }
 

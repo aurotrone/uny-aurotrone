@@ -322,12 +322,12 @@ for both will fail mention-gating immediately.
 
 **3. Create the channel**
 
-In the QA workspace, create a channel (e.g. `#o-qa`) and invite both
+In the QA workspace, create a channel (e.g. `#aurotrone-qa`) and invite both
 bots from inside the channel:
 
 ```text
-/invite @O QA Driver
-/invite @O QA SUT
+/invite @Aurotrone QA Driver
+/invite @Aurotrone QA SUT
 ```
 
 Copy the `Cxxxxxxxxxx` id from _channel info → About → Channel ID_ - that

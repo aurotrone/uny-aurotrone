@@ -14,10 +14,10 @@ import * as hostAccount from "../infra/host-account-name.js";
 import { getActiveGatewayRootWorkCount } from "../process/gateway-work-admission.js";
 import { getActiveSecretsRuntimeConfigSnapshot } from "../secrets/runtime-state.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
-import { runOAgentWriteTransaction } from "../state/o-agent-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { runAurotroneAgentWriteTransaction } from "../state/aurotrone-agent-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { readResidentGatewayOwnerProfile } from "../state/user-profile-list.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { getFreePort } from "../test-utils/ports.js";
 import { buildControlUiSessionEntryUrl } from "./control-ui-session-entry-path.js";
 import { createGatewayKernel } from "./server-kernel.js";
@@ -50,7 +50,7 @@ const authenticatedOptions = {
   auth: { mode: "token", token },
   sidecarStartup: "defer",
 } as const;
-let state: Awaited<ReturnType<typeof createOTestState>>;
+let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
 afterEach(async () => {
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
@@ -63,7 +63,7 @@ async function createStartupState({
   profile = "standard",
 }: { ui?: boolean; anonymous?: boolean; profile?: "standard" | "lean" } = {}) {
   const port = await getFreePort();
-  state = await createOTestState({
+  state = await createAurotroneTestState({
     label: "startup-projection",
     layout: "home",
     env: { ...KERNEL_TEST_ENV },
@@ -221,7 +221,7 @@ it("warms the recent page without gating startup and joins it before projection 
     expect(secondEntryResponse.writableEnded).toBe(false);
     projectionGate.release();
     expect((await entryRequest).status).toBe(204);
-    expect(readResidentGatewayOwnerProfile(resolveOStateSqlitePath())?.displayName).toBe(
+    expect(readResidentGatewayOwnerProfile(resolveAurotroneStateSqlitePath())?.displayName).toBe(
       "Startup Owner",
     );
     expect(startupFinished).toBe(false);
@@ -413,7 +413,7 @@ it("skips projection preparation when transport creation fails", async () => {
 it("serves startup and readiness probes with missing worktree registry records", async () => {
   const port = await createStartupState();
   const repoRoot = state.statePath("offline-repository");
-  runOAgentWriteTransaction(
+  runAurotroneAgentWriteTransaction(
     () => {
       for (let index = 0; index < 8; index++) {
         const name = `offline-${index}`;
@@ -422,7 +422,7 @@ it("serves startup and readiness probes with missing worktree registry records",
           {
             sessionId: name,
             updatedAt: index + 1,
-            worktree: { id: name, branch: `o/${name}`, repoRoot },
+            worktree: { id: name, branch: `aurotrone/${name}`, repoRoot },
           },
         );
       }
@@ -453,7 +453,7 @@ it("refuses startup and disposes its projection when initial rows fail after the
   const port = await createStartupState();
   let kernel: Awaited<ReturnType<typeof createGatewayKernel>> | undefined;
   try {
-    runOAgentWriteTransaction(
+    runAurotroneAgentWriteTransaction(
       () => {
         for (let index = 0; index <= MAX_SESSION_ROW_FACTS_KEYS; index++) {
           replaceSessionEntrySync(

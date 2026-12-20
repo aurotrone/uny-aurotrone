@@ -84,7 +84,7 @@ const commitObserverBindings = new WeakMap<
 >();
 
 const executionAuthorities = resolveGlobalSingleton(
-  Symbol.for("o.sqliteWorkerExecutionAuthorities"),
+  Symbol.for("aurotrone.sqliteWorkerExecutionAuthorities"),
   () => new WeakMap<SqliteWorkerOperationAdmission, SqliteWorkerExecutionAuthority>(),
 );
 

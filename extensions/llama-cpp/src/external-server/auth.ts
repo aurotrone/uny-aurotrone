@@ -1,13 +1,13 @@
-import type { OConfig } from "o/plugin-sdk/provider-auth";
-import { resolveApiKeyForProvider } from "o/plugin-sdk/provider-auth-runtime";
-import { resolveConfiguredSecretInputString } from "o/plugin-sdk/secret-input-runtime";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/provider-auth";
+import { resolveApiKeyForProvider } from "aurotrone/plugin-sdk/provider-auth-runtime";
+import { resolveConfiguredSecretInputString } from "aurotrone/plugin-sdk/secret-input-runtime";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveLlamaServerRequestApiKey } from "./auth-policy.js";
 import { LLAMA_CPP_SERVER, type LlamaServerIdentity } from "./defaults.js";
 
 export async function resolveLlamaServerProviderHeaders(params: {
   server?: LlamaServerIdentity;
-  config?: OConfig;
+  config?: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   headers?: unknown;
 }): Promise<Record<string, string> | undefined> {
@@ -43,7 +43,7 @@ export async function resolveLlamaServerProviderHeaders(params: {
 
 export async function resolveLlamaServerRuntimeApiKey(params: {
   server?: LlamaServerIdentity;
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentDir?: string;
   profileId?: string;
 }): Promise<string | undefined> {

@@ -86,7 +86,7 @@ it("requires a current relay capability and preserves policy denial over HTTP", 
         },
       };
       const post = (token: string, patch = {}, suffix = relay.relayId, method = "POST") =>
-        fetch(`http://127.0.0.1:${port}/__o__/native-hook/${suffix}`, {
+        fetch(`http://127.0.0.1:${port}/__aurotrone__/native-hook/${suffix}`, {
           method,
           headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
           ...(method === "POST" ? { body: JSON.stringify({ ...payload, ...patch }) } : {}),
@@ -152,7 +152,7 @@ it("accepts each remote tool callback once and logs every outcome", async () => 
       await relay.ready;
       const { token } = relay.enableRemoteCallback();
       const post = (event: string, toolUseId?: string, suffix = relay.relayId) =>
-        fetch(`http://127.0.0.1:${port}/__o__/native-hook/${suffix}`, {
+        fetch(`http://127.0.0.1:${port}/__aurotrone__/native-hook/${suffix}`, {
           method: "POST",
           headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
           body: JSON.stringify({

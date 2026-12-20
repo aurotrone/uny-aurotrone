@@ -1,16 +1,16 @@
 import type { StoredAuro } from "./auro-store.js";
 
-export type OIdAuroOriginResolver = () => string | undefined;
+export type AurotroneIdAuroOriginResolver = () => string | undefined;
 
-let resolver: OIdAuroOriginResolver | undefined;
-let linkResolver: OIdAuroOriginResolver | undefined;
+let resolver: AurotroneIdAuroOriginResolver | undefined;
+let linkResolver: AurotroneIdAuroOriginResolver | undefined;
 
-export function setOIdLinkOriginResolver(next: OIdAuroOriginResolver | undefined) {
+export function setAurotroneIdLinkOriginResolver(next: AurotroneIdAuroOriginResolver | undefined) {
   linkResolver = next;
 }
 
-export function setOIdAuroOriginResolver(
-  next: OIdAuroOriginResolver | undefined,
+export function setAurotroneIdAuroOriginResolver(
+  next: AurotroneIdAuroOriginResolver | undefined,
 ): void {
   resolver = next;
 }
@@ -54,15 +54,15 @@ function normalizedOrigin(value: string | undefined): string | undefined {
   }
 }
 
-export function resolveOIdAuroOrigin(): string | undefined {
+export function resolveAurotroneIdAuroOrigin(): string | undefined {
   return normalizedOrigin(resolver?.());
 }
 
-export function resolveOIdLinkOrigin(): string | undefined {
+export function resolveAurotroneIdLinkOrigin(): string | undefined {
   return normalizedOrigin(linkResolver?.());
 }
 
-export function isOIdAuroOrigin(origin: string | undefined): boolean {
-  const auro = resolveOIdAuroOrigin();
+export function isAurotroneIdAuroOrigin(origin: string | undefined): boolean {
+  const auro = resolveAurotroneIdAuroOrigin();
   return auro !== undefined && normalizedOrigin(origin) === auro;
 }

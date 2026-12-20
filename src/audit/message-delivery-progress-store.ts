@@ -9,16 +9,16 @@ import { isPostgresSqlConnection, type EngineConnection } from "../infra/sql-con
 import { normalizeSqliteNumber } from "../infra/sqlite-number.js";
 import { stageSqliteTransactionState } from "../infra/sqlite-post-commit.js";
 import { createSqliteSchemaEnsurer } from "../infra/sqlite-schema-ensure.js";
-import { ensureStatePostgresFragment } from "../state/o-state-db-engine.js";
-import { ensureColumn, tableExists } from "../state/o-state-db-schema-helpers.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
+import { ensureStatePostgresFragment } from "../state/aurotrone-state-db-engine.js";
+import { ensureColumn, tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-  type OStateDatabase,
-  type OStateDatabaseOptions,
-} from "../state/o-state-db.js";
-import { getOStateFeatureSchemaSql } from "../state/o-state-feature-schema.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabase,
+  type AurotroneStateDatabaseOptions,
+} from "../state/aurotrone-state-db.js";
+import { getAurotroneStateFeatureSchemaSql } from "../state/aurotrone-state-feature-schema.js";
 import type {
   OutboundMessageAuditEventRecord,
   OutboundMessageProgressInput,
@@ -36,8 +36,8 @@ import {
   type MessageExecutionBinding,
 } from "./message-execution-binding.js";
 
-type ProgressTable = OStateKyselyDatabase["outbound_message_progress"];
-type ProgressDatabase = Pick<OStateKyselyDatabase, "outbound_message_progress">;
+type ProgressTable = AurotroneStateKyselyDatabase["outbound_message_progress"];
+type ProgressDatabase = Pick<AurotroneStateKyselyDatabase, "outbound_message_progress">;
 type ProgressRow = Selectable<ProgressTable>;
 
 const OUTBOUND_MESSAGE_PROGRESS_RETENTION_MS = 30 * 24 * 60 * 60_000;
@@ -48,7 +48,7 @@ const ensuredDatabases = new WeakSet<EngineConnection>();
 const progressRowCounts = new WeakMap<EngineConnection, number>();
 
 function progressSchemaSql(): string {
-  return getOStateFeatureSchemaSql("outbound_message_progress", {
+  return getAurotroneStateFeatureSchemaSql("outbound_message_progress", {
     endMarker: "  ON outbound_message_progress (run_id, occurred_at, sequence);",
     errorMessage: "canonical outbound message progress schema is missing",
   });
@@ -63,12 +63,12 @@ const ensureProgressSchemaInDatabase = createSqliteSchemaEnsurer(progressSchemaS
   indexes: ["outbound_message_progress_occurred_idx", "outbound_message_progress_run_occurred_idx"],
 });
 
-function ensureProgressSchema(options: OStateDatabaseOptions): void {
-  const database = openOStateDatabase(options);
+function ensureProgressSchema(options: AurotroneStateDatabaseOptions): void {
+  const database = openAurotroneStateDatabase(options);
   if (ensuredDatabases.has(database.db)) {
     return;
   }
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     ({ db }) => {
       if (isPostgresSqlConnection(db)) {
         ensureStatePostgresFragment(db, "outbound_message_progress");
@@ -298,13 +298,13 @@ function pruneProgressAfterInsert(db: EngineConnection, now: number): void {
 
 export function recordOutboundMessageProgressInDatabase(
   input: OutboundMessageProgressInput,
-  options: OStateDatabaseOptions & { database: OStateDatabase },
+  options: AurotroneStateDatabaseOptions & { database: AurotroneStateDatabase },
 ): OutboundMessageAuditEventRecord | undefined {
   const executionToken = planMessageExecutionBinding(input.executionIdentityToken, input.runId);
   ensureProgressSchema(options);
   let cacheDatabase: EngineConnection | undefined;
   try {
-    return runOStateWriteTransaction(({ db }) => {
+    return runAurotroneStateWriteTransaction(({ db }) => {
       cacheDatabase = db;
       const executionBinding = confirmMessageExecutionBinding(db, executionToken);
       const insert = executeSqliteQueryTakeFirstSync(
@@ -462,13 +462,13 @@ export function hasOutboundMessageProgressCursorInDatabase(
 
 export function pruneExpiredOutboundMessageProgressInDatabase(params: {
   now?: number;
-  database: OStateDatabaseOptions & { database: OStateDatabase };
+  database: AurotroneStateDatabaseOptions & { database: AurotroneStateDatabase };
 }): number {
-  const database = openOStateDatabase(params.database);
+  const database = openAurotroneStateDatabase(params.database);
   if (!tableExists(database.db, "outbound_message_progress")) {
     return 0;
   }
-  return runOStateWriteTransaction(({ db }) => {
+  return runAurotroneStateWriteTransaction(({ db }) => {
     const deleted = deleteExpiredProgressRows(
       db,
       params.now ?? Date.now(),

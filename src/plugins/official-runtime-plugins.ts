@@ -3,7 +3,7 @@ type ConfiguredRuntimePluginInstallCandidate = {
   label: string;
   npmSpec: string;
   trustedSourceLinkedOfficialInstall: true;
-  versionBoundToO?: boolean;
+  versionBoundToAurotrone?: boolean;
   minimumCompatibleVersion?: string;
 };
 
@@ -20,14 +20,14 @@ export const CONFIGURED_RUNTIME_PLUGIN_INSTALL_CANDIDATES: readonly ConfiguredRu
       label: "Codex",
       npmSpec: "@aurotrone/codex",
       trustedSourceLinkedOfficialInstall: true,
-      versionBoundToO: true,
+      versionBoundToAurotrone: true,
       minimumCompatibleVersion: "2026.11.5-beta.1",
     },
   ];
 
 export const VERSION_BOUND_RUNTIME_PLUGIN_IDS: ReadonlySet<string> = new Set(
   CONFIGURED_RUNTIME_PLUGIN_INSTALL_CANDIDATES.filter(
-    (candidate) => candidate.versionBoundToO,
+    (candidate) => candidate.versionBoundToAurotrone,
   ).map((candidate) => candidate.pluginId),
 );
 

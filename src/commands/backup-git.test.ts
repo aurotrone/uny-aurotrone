@@ -6,7 +6,7 @@ import { createDeferred } from "../../test/helpers/promise.js";
 import * as lifecycleWriteCustody from "../infra/lifecycle-write-custody.js";
 import { readLifecycleWriteCustody } from "../infra/lifecycle-write-custody.js";
 import { CommandProcessCleanupError } from "../process/exec-result.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { createRuntimeEnv } from "../test-utils/plugin-runtime-env.js";
 import { createTestRuntime } from "./test-runtime-config-helpers.js";
 
@@ -98,7 +98,7 @@ describe("Git backup command agent selection", () => {
       agents: { entries: { main: {}, "ops-team": {} } },
     });
     mocks.recordBackupRunOutcome.mockReset();
-    const databasePath = resolveOStateSqlitePath();
+    const databasePath = resolveAurotroneStateSqlitePath();
     vi.mocked(existsSync)
       .mockReset()
       .mockImplementation((value) => value === databasePath || nativeExistsSync(value));
@@ -299,11 +299,11 @@ describe("Git backup command agent selection", () => {
           expect.objectContaining({ identity: { role: "global" } }),
           {
             identity: { role: "agent", agentId: "main" },
-            path: path.join(mainAgentDir, "o-agent.sqlite"),
+            path: path.join(mainAgentDir, "aurotrone-agent.sqlite"),
           },
           {
             identity: { role: "agent", agentId: "ops-team" },
-            path: path.join(opsAgentDir, "o-agent.sqlite"),
+            path: path.join(opsAgentDir, "aurotrone-agent.sqlite"),
           },
         ],
       }),

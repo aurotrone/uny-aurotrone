@@ -1,6 +1,6 @@
 import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
 import { resolveMergedModelProviderConfig } from "../config/model-provider-config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { normalizePluginsConfig } from "../plugins/config-state.js";
 import { getCurrentPluginMetadataSnapshot } from "../plugins/current-plugin-metadata-snapshot.js";
 import type { PluginManifestRecord } from "../plugins/manifest-registry.js";
@@ -16,7 +16,7 @@ import type {
 } from "../plugins/plugin-metadata-snapshot.types.js";
 
 export type ProviderAuthAliasLookupParams = {
-  config?: OConfig;
+  config?: AurotroneConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
   includeUntrustedWorkspacePlugins?: boolean;
@@ -63,7 +63,7 @@ function resolveProviderAuthAliasCandidates(
   );
 }
 
-function resolveProviderAuthEndpoint(provider: string, config: OConfig | undefined) {
+function resolveProviderAuthEndpoint(provider: string, config: AurotroneConfig | undefined) {
   return resolveMergedModelProviderConfig(config, provider)?.baseUrl?.trim().replace(/\/+$/, "");
 }
 

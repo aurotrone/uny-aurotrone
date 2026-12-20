@@ -7,7 +7,7 @@ import { setImmediate as yieldToEventLoop } from "node:timers/promises";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import { makeZeroUsageSnapshot, normalizeUsage } from "../agents/usage.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   emitDiagnosticsTimelineEvent as emit,
   flushDiagnosticsTimeline as flush,
@@ -24,7 +24,7 @@ const tempDirs: string[] = [];
 const timelineUrl = resolveRuntimeWorkerUrl(nativeProcessTestEntrypoints.diagnosticsTimeline);
 
 async function createTimelineEnv() {
-  const dir = await mkdtemp(join(tmpdir(), "o-diagnostics-timeline-"));
+  const dir = await mkdtemp(join(tmpdir(), "aurotrone-diagnostics-timeline-"));
   tempDirs.push(dir);
   return {
     env: {
@@ -227,7 +227,7 @@ it.each([
   expect(event).toMatchObject({
     ...input,
     ...(input.type === "mark" ? { attributes: { ok: true, count: 2 } } : {}),
-    schemaVersion: "o.diagnostics.v1",
+    schemaVersion: "aurotrone.diagnostics.v1",
     runId: "run-1",
     envName: "env-1",
     timestamp: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/u),
@@ -351,7 +351,7 @@ it("lets nested spans inherit the active timeline phase and parent span", async 
     () => spanSync("plugins.metadata.scan", () => 42, { env }),
     {
       env: configOnlyEnv,
-      config: { diagnostics: { flags: ["timeline"] } } as OConfig,
+      config: { diagnostics: { flags: ["timeline"] } } as AurotroneConfig,
       attributes: { pluginCount: 3 },
       phase: "agent-turn",
     },

@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 import { note } from "../../packages/terminal-core/src/note.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   collectMemorySearchHealthFindings,
   noteMemorySearchHealth,
@@ -14,7 +14,7 @@ vi.mock("../plugins/memory-runtime.js", () => ({
   resolveActiveMemoryBackendConfig: () => ({ backend: "builtin" }),
 }));
 
-function config(sessionMemory: boolean): OConfig {
+function config(sessionMemory: boolean): AurotroneConfig {
   return {
     agents: { entries: { main: {} } },
     memory: {
@@ -28,7 +28,7 @@ function config(sessionMemory: boolean): OConfig {
   };
 }
 
-async function findings(cfg: OConfig) {
+async function findings(cfg: AurotroneConfig) {
   return collectMemorySearchHealthFindings({
     mode: "lint",
     cfg,

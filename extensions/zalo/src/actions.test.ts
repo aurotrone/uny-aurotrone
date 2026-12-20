@@ -1,10 +1,10 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { zaloPlugin } from "./channel.js";
 
 describe("zaloPlugin.actions.describeMessageTool", () => {
   it("honors the selected Zalo account during discovery", () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       channels: {
         zalo: {
           enabled: true,
@@ -48,7 +48,7 @@ describe("zaloPlugin.actions.describeMessageTool", () => {
           },
         },
       },
-    } as OConfig;
+    } as AurotroneConfig;
     expect(zaloPlugin.actions?.describeMessageTool?.({ cfg })).toEqual({
       actions: ["send"],
       capabilities: [],

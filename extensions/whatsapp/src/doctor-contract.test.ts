@@ -1,12 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { listWhatsAppAccountIds, resolveDefaultWhatsAppAccountId } from "./account-ids.js";
 import { legacyConfigRules, normalizeCompatibilityConfig } from "./doctor-contract.js";
 
-function whatsappConfig(entry: Record<string, unknown>): OConfig {
+function whatsappConfig(entry: Record<string, unknown>): AurotroneConfig {
   return { channels: { whatsapp: entry } } as never;
 }
 
@@ -134,7 +134,7 @@ describe("WhatsApp Doctor account routing warning", () => {
     vi.restoreAllMocks();
   });
 
-  const ambiguousConfig = (): OConfig =>
+  const ambiguousConfig = (): AurotroneConfig =>
     whatsappConfig({
       dmPolicy: "pairing",
       accounts: {

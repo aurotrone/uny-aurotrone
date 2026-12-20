@@ -92,7 +92,7 @@ const github = githubCheckout
   ? {
       token: "synthetic-boot-github-token",
       login: "boot-fixture",
-      branch: "o/boot-session",
+      branch: "aurotrone/boot-session",
       remoteUrl: "https://github.com/fixture/boot.git",
       gitAuthor: { name: "Boot Fixture", email: "boot@example.invalid" },
     }
@@ -307,8 +307,8 @@ for (let sample = -1; sample < (profile || countFs ? 1 : samples); sample++) {
       definition: projectAgentToolDefinition(tool),
     }));
     if (realistic) {
-      const { createOToolsAsync } = await import("../../src/agents/o-tools.js");
-      const gatewayTools = await createOToolsAsync({
+      const { createAurotroneToolsAsync } = await import("../../src/agents/aurotrone-tools.js");
+      const gatewayTools = await createAurotroneToolsAsync({
         config: { plugins: { enabled: false } },
         workspaceDir,
         agentDir: path.join(root, "agent"),
@@ -345,7 +345,7 @@ for (let sample = -1; sample < (profile || countFs ? 1 : samples); sample++) {
         rpcSetVersion: WORKER_RPC_SET_VERSION,
         handshake: {
           bundleHash: "a".repeat(64),
-          oVersion: "boot-bench",
+          aurotroneVersion: "boot-bench",
           protocolFeatures: [...WORKER_PROTOCOL_FEATURES],
         },
       },
@@ -741,6 +741,6 @@ await writeFile(
 );
 
 if (realistic) {
-  const { closeOStateDatabaseAsync } = await import("../../src/state/o-state-db.js");
-  await closeOStateDatabaseAsync();
+  const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
+  await closeAurotroneStateDatabaseAsync();
 }

@@ -15,7 +15,7 @@ command gates, event auth, mention activation, redacted diagnostics, and
 admission.
 
 Use `runtime.channel.inbound.ingress` for receive paths. Import identity and
-policy utilities from `o/plugin-sdk/channel-ingress-runtime`.
+policy utilities from `aurotrone/plugin-sdk/channel-ingress-runtime`.
 
 ## Runtime resolver
 
@@ -25,7 +25,7 @@ resolved channel-account configuration. Supply `runtime`, `normalizePlatformUser
 plugin's receive path.
 
 ```ts
-import { defineStableChannelIngressIdentity } from "o/plugin-sdk/channel-ingress-runtime";
+import { defineStableChannelIngressIdentity } from "aurotrone/plugin-sdk/channel-ingress-runtime";
 
 const identity = defineStableChannelIngressIdentity({
   key: "platform-user-id",
@@ -179,7 +179,7 @@ execution-identity assurance strength. In particular, an identifier claim of
 `cryptographic`.
 
 Import the type and `meetsIdentifierAuthentication(actual, minimum)` from
-`o/plugin-sdk/channel-ingress-runtime`. Downstream authentication mappers
+`aurotrone/plugin-sdk/channel-ingress-runtime`. Downstream authentication mappers
 should use this boolean comparator instead of maintaining their own rank tables.
 
 The meanings are normative:
@@ -211,7 +211,7 @@ Channels with static strength omit the map entirely.
 
 Expose `classifyEntryAuthentication: identityEntryAuthenticationClassifier(identity)`
 from the security adapter's `resolveDmPolicy` result, importing the helper from
-`o/plugin-sdk/channel-ingress-runtime`. It uses the identity descriptor's
+`aurotrone/plugin-sdk/channel-ingress-runtime`. It uses the identity descriptor's
 entry normalizers and returns the strongest static claim among accepting fields,
 or `undefined` when none accepts the entry; wildcard entries are excluded.
 The [security audit](/gateway/security/audit-checks) counts configured `allowFrom`

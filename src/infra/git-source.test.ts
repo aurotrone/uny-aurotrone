@@ -9,7 +9,7 @@ import { acquireGitSource } from "./git-source.js";
 type SourceOptions = Omit<Parameters<typeof acquireGitSource>[0], "repoDir" | "url" | "label">;
 const gitConfig = [
   "user.name=Test",
-  "user.email=test@o.invalid",
+  "user.email=test@aurotrone.invalid",
   "commit.gpgsign=false",
 ].flatMap((value) => ["-c", value]);
 async function git(cwd: string, ...args: string[]): Promise<string> {
@@ -22,7 +22,7 @@ async function git(cwd: string, ...args: string[]): Promise<string> {
 }
 
 it("preserves each caller's ref selection against a local repository", async () => {
-  await withTestDir({ prefix: "o-git-source-" }, async (root) => {
+  await withTestDir({ prefix: "aurotrone-git-source-" }, async (root) => {
     const sourceDir = path.join(root, "source");
     await fs.mkdir(sourceDir);
     await git(sourceDir, "init", "--initial-branch=main");

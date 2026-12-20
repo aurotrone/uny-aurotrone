@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url";
-import { stopQaGatewayFixture } from "o/plugin-sdk/test-env";
+import { stopQaGatewayFixture } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it } from "vitest";
 import { createQaGatewayChild } from "./gateway-child.js";
 import { startQaProviderServer } from "./providers/server-runtime.js";

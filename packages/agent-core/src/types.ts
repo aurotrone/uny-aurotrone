@@ -112,7 +112,7 @@ export interface AgentLoopConfig extends SimpleStreamOptions {
   ) => Promise<BeforeToolCallResult | undefined>;
 
   /**
-   * @internal O-owned turn completion. Runs once after every tool call from one
+   * @internal Aurotrone-owned turn completion. Runs once after every tool call from one
    * assistant message has settled; returning true ends the turn even when not every
    * result asked to terminate. Not a plugin or session SDK hook.
    */

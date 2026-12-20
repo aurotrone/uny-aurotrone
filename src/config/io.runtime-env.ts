@@ -6,7 +6,7 @@ import {
 import { GATEWAY_CONFIG_SELECTION_ENV_KEYS } from "./gateway-env-selection.js";
 import { ConfigMutationConflictError } from "./mutation-conflict.js";
 import { getRuntimeConfigSourceSnapshot } from "./runtime-snapshot.js";
-import type { OConfig } from "./types.js";
+import type { AurotroneConfig } from "./types.js";
 
 export function maybeLoadDotEnvForConfig(env: NodeJS.ProcessEnv): void {
   if (env === process.env) {
@@ -16,7 +16,7 @@ export function maybeLoadDotEnvForConfig(env: NodeJS.ProcessEnv): void {
 
 export function resolveManagedRuntimeEnvBaseline(): {
   publication: ReturnType<typeof getPublishedConfigRuntimeEnvState>;
-  sourceConfig: OConfig;
+  sourceConfig: AurotroneConfig;
 } {
   const published = getPublishedConfigRuntimeEnvState();
   return {

@@ -8,8 +8,8 @@ import { resolveSqliteBrokerWorkerCount } from "./worker-pool-sizing.js";
 const MiB = 1024 ** 2;
 const estimateMiB: Record<string, number> = {
   "gateway-state-owner-heartbeat.worker.js": 10,
-  "o-state-lease-heartbeat.worker.js": 19,
-  "o-state-read.worker.js": 37,
+  "aurotrone-state-lease-heartbeat.worker.js": 19,
+  "aurotrone-state-read.worker.js": 37,
   "plugin-generation-preparation.worker.js": 20,
   "prepared-model-catalog.worker.js": 19,
   "provider-prompt-state.worker.js": 10,
@@ -25,7 +25,7 @@ const DEFAULT_ESTIMATE_MIB = 62;
 const estimateBytes = (script: string) => (estimateMiB[script] ?? DEFAULT_ESTIMATE_MIB) * MiB;
 
 export const workerMemoryPoolFloor = (script: string, maxWorkers: number) =>
-  Math.min(maxWorkers, script === "o-state-read.worker.js" ? 2 : 1);
+  Math.min(maxWorkers, script === "aurotrone-state-read.worker.js" ? 2 : 1);
 
 export type HostedSlotPredicate = (url: string, key?: string) => boolean;
 
@@ -71,14 +71,14 @@ export type WorkerMemoryBudgetSnapshot = {
   families: Array<{ family: string; growth: number } & Omit<Family, "growth">>;
 };
 
-const events = channel("o.worker.budget");
+const events = channel("aurotrone.worker.budget");
 const log = createSubsystemLogger("gateway/resources");
 function directFloors(hosted: HostedSlotPredicate): Record<string, number> {
   const sqliteStore = resolveRuntimeProcessEntrypointUrl("sqliteStore").href;
   return {
     "worker-native-lifecycle.worker.js": 1,
     "gateway-state-owner-heartbeat.worker.js": 1,
-    "o-state-lease-heartbeat.worker.js": 1,
+    "aurotrone-state-lease-heartbeat.worker.js": 1,
     "sqlite-store.worker.js":
       resolveSqliteBrokerWorkerCount() +
       1 -

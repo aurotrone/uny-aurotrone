@@ -25,7 +25,7 @@ import {
   resolvePluginInteractiveRegistrationsMatch,
 } from "./interactive-registry.js";
 import { resolvePluginRegistryLoadCacheKey } from "./loader-cache.js";
-import { loadOPlugins, resolveRuntimePluginRegistry } from "./loader.js";
+import { loadAurotronePlugins, resolveRuntimePluginRegistry } from "./loader.js";
 import {
   EMPTY_PLUGIN_SCHEMA,
   makePluginLoaderTempDir,
@@ -71,7 +71,7 @@ import {
 afterEach(globalAfterEach0);
 afterAll(globalAfterAll1);
 
-describe("loadOPlugins", () => {
+describe("loadAurotronePlugins", () => {
   it("emits loader startup trace timings for normal plugin load and register", () => {
     useNoBundledPlugins();
     const plugin = writeSimplePlugin("trace-plugin");
@@ -159,7 +159,7 @@ describe("loadOPlugins", () => {
     ]);
 
     const configEnvRegistry = withEnv({ ENV_CONFIG_PROBE_SECRET: undefined }, () =>
-      loadOPlugins({
+      loadAurotronePlugins({
         cache: false,
         workspaceDir: plugin.dir,
         config: {
@@ -214,7 +214,7 @@ describe("loadOPlugins", () => {
     });
     const { details, startupTrace } = createStartupTraceRecorder();
 
-    loadOPlugins({
+    loadAurotronePlugins({
       cache: false,
       config: {
         plugins: {
@@ -349,9 +349,9 @@ describe("loadOPlugins", () => {
       },
     };
     const manifestRegistry = loadPluginManifestRegistryCore({ config });
-    fs.rmSync(path.join(plugin.dir, "o.plugin.json"));
+    fs.rmSync(path.join(plugin.dir, "aurotrone.plugin.json"));
 
-    const registry = loadOPlugins({
+    const registry = loadAurotronePlugins({
       cache: false,
       config,
       manifestRegistry,
@@ -372,9 +372,9 @@ describe("loadOPlugins", () => {
     };
     const metadataSnapshot = loadPluginMetadataSnapshot({ config, env: process.env });
     setCurrentPluginMetadataSnapshot(metadataSnapshot, { config, env: process.env });
-    fs.rmSync(path.join(plugin.dir, "o.plugin.json"));
+    fs.rmSync(path.join(plugin.dir, "aurotrone.plugin.json"));
 
-    const registry = loadOPlugins({
+    const registry = loadAurotronePlugins({
       cache: false,
       config,
       onlyPluginIds: [plugin.id],
@@ -396,7 +396,7 @@ describe("loadOPlugins", () => {
     const metadataSnapshot = loadPluginMetadataSnapshot({ config, env: process.env });
     setCurrentPluginMetadataSnapshot(metadataSnapshot, { config, env: process.env });
 
-    const registry = loadOPlugins({
+    const registry = loadAurotronePlugins({
       activate: false,
       cache: false,
       config,
@@ -431,7 +431,7 @@ describe("loadOPlugins", () => {
     });
 
     const registry = withEnv({ AUROTRONE_STATE_DIR: stateDir }, () =>
-      loadOPlugins({
+      loadAurotronePlugins({
         cache: false,
         config: {
           plugins: {
@@ -458,7 +458,7 @@ describe("loadOPlugins", () => {
     });
     process.env.AUROTRONE_BUNDLED_PLUGINS_DIR = bundledDir;
 
-    const registry = loadOPlugins({
+    const registry = loadAurotronePlugins({
       cache: false,
       config: {
         plugins: {
@@ -509,7 +509,7 @@ describe("loadOPlugins", () => {
     fs.writeFileSync(
       path.join(pluginRoot, "index.js"),
       [
-        `import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";`,
+        `import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";`,
         `export default {`,
         `  id: "discord",`,
         `  register(api) {`,
@@ -535,7 +535,7 @@ describe("loadOPlugins", () => {
       "utf-8",
     );
     fs.writeFileSync(
-      path.join(pluginRoot, "o.plugin.json"),
+      path.join(pluginRoot, "aurotrone.plugin.json"),
       JSON.stringify(
         {
           id: "discord",
@@ -549,7 +549,7 @@ describe("loadOPlugins", () => {
     );
     process.env.AUROTRONE_BUNDLED_PLUGINS_DIR = bundledDir;
 
-    const registry = loadOPlugins({
+    const registry = loadAurotronePlugins({
       cache: false,
       config: {
         plugins: {
@@ -573,7 +573,7 @@ describe("loadOPlugins", () => {
     fs.writeFileSync(alpha, `module.exports = { id: "alpha", register() {} };`, "utf-8");
     fs.writeFileSync(beta, `module.exports = { id: "beta", register() {} };`, "utf-8");
 
-    const registry = loadOPlugins({
+    const registry = loadAurotronePlugins({
       cache: false,
       config: {
         plugins: {
@@ -602,7 +602,7 @@ describe("loadOPlugins", () => {
           },
         },
       } satisfies PluginLoadConfig,
-      assert: (registry: ReturnType<typeof loadOPlugins>) => {
+      assert: (registry: ReturnType<typeof loadAurotronePlugins>) => {
         expectTelegramLoaded(registry);
       },
     },
@@ -618,7 +618,7 @@ describe("loadOPlugins", () => {
           enabled: true,
         },
       } satisfies PluginLoadConfig,
-      assert: (registry: ReturnType<typeof loadOPlugins>) => {
+      assert: (registry: ReturnType<typeof loadAurotronePlugins>) => {
         expectTelegramLoaded(registry);
       },
     },
@@ -634,7 +634,7 @@ describe("loadOPlugins", () => {
           allow: ["browser"],
         },
       } satisfies PluginLoadConfig,
-      assert: (registry: ReturnType<typeof loadOPlugins>) => {
+      assert: (registry: ReturnType<typeof loadAurotronePlugins>) => {
         const telegram = registry.plugins.find((entry) => entry.id === "telegram");
         expect(telegram?.status).toBe("loaded");
         expect(telegram?.error).toBeUndefined();
@@ -655,7 +655,7 @@ describe("loadOPlugins", () => {
           },
         },
       } satisfies PluginLoadConfig,
-      assert: (registry: ReturnType<typeof loadOPlugins>) => {
+      assert: (registry: ReturnType<typeof loadAurotronePlugins>) => {
         const telegram = registry.plugins.find((entry) => entry.id === "telegram");
         expect(telegram?.status).toBe("disabled");
         expect(telegram?.error).toBe("disabled in config");
@@ -675,7 +675,7 @@ describe("loadOPlugins", () => {
           },
         },
       } satisfies PluginLoadConfig,
-      assert: (registry: ReturnType<typeof loadOPlugins>) => {
+      assert: (registry: ReturnType<typeof loadAurotronePlugins>) => {
         const telegram = registry.plugins.find((entry) => entry.id === "telegram");
         expect(telegram?.status).toBe("disabled");
         expect(telegram?.error).toBe("channel disabled in config");
@@ -686,7 +686,7 @@ describe("loadOPlugins", () => {
     "handles bundled telegram plugin enablement and override rules: $name",
     ({ config, assert }) => {
       setupBundledTelegramPlugin();
-      const registry = loadOPlugins({
+      const registry = loadAurotronePlugins({
         cache: false,
         workspaceDir: cachedBundledTelegramDir,
         config,
@@ -703,28 +703,28 @@ describe("loadOPlugins", () => {
     ({ channelEnabled, status, error }) => {
       const dir = makePluginLoaderTempDir();
       writePlugin({
-        id: "o-demo",
+        id: "aurotrone-demo",
         dir,
         body: channelPluginSource({
-          pluginId: "o-demo",
+          pluginId: "aurotrone-demo",
           channelId: "demo",
           label: "Demo",
           docsPath: "/channels/demo",
           blurb: "demo channel",
         }),
       });
-      writePluginMetadata({ dir, id: "o-demo", channels: ["demo"] });
+      writePluginMetadata({ dir, id: "aurotrone-demo", channels: ["demo"] });
       const registry = withEnv({ AUROTRONE_BUNDLED_PLUGINS_DIR: dir }, () =>
-        loadOPlugins({
+        loadAurotronePlugins({
           cache: false,
           workspaceDir: dir,
           config: {
             channels: { demo: { enabled: channelEnabled } },
-            plugins: { entries: { "o-demo": { enabled: true } } },
+            plugins: { entries: { "aurotrone-demo": { enabled: true } } },
           },
         }),
       );
-      const plugin = registry.plugins.find((entry) => entry.id === "o-demo");
+      const plugin = registry.plugins.find((entry) => entry.id === "aurotrone-demo");
       expect(plugin?.status).toBe(status);
       expect(plugin?.error).toBe(error);
     },
@@ -747,7 +747,7 @@ describe("loadOPlugins", () => {
       env: {},
     });
 
-    const registry = loadOPlugins({
+    const registry = loadAurotronePlugins({
       cache: false,
       workspaceDir: cachedBundledTelegramDir,
       config: autoEnabled.config,
@@ -779,7 +779,7 @@ describe("loadOPlugins", () => {
       env: {},
     });
 
-    const registry = loadOPlugins({
+    const registry = loadAurotronePlugins({
       cache: false,
       workspaceDir: cachedBundledTelegramDir,
       config: autoEnabled.config,
@@ -810,7 +810,7 @@ describe("loadOPlugins", () => {
       },
     } satisfies PluginLoadConfig;
 
-    const registry = loadOPlugins({
+    const registry = loadAurotronePlugins({
       cache: false,
       workspaceDir: cachedBundledTelegramDir,
       config: {
@@ -851,7 +851,7 @@ describe("loadOPlugins", () => {
       },
     } satisfies PluginLoadConfig;
 
-    const registry = loadOPlugins({
+    const registry = loadAurotronePlugins({
       cache: false,
       workspaceDir: bundledDir,
       config,
@@ -1143,7 +1143,7 @@ describe("loadOPlugins", () => {
   module.exports = { id: "skipped-scoped-only", register() { throw new Error("skipped plugin should not load"); } };`,
         });
 
-        const registry = loadOPlugins({
+        const registry = loadAurotronePlugins({
           cache: false,
           config: {
             plugins: {
@@ -1282,7 +1282,7 @@ describe("loadOPlugins", () => {
               },
             },
           },
-        } satisfies Parameters<typeof loadOPlugins>[0];
+        } satisfies Parameters<typeof loadAurotronePlugins>[0];
         writePlugin({
           id: "reentrant-snapshot",
           dir: pluginDir,
@@ -1297,8 +1297,8 @@ describe("loadOPlugins", () => {
         const cacheKey = resolvePluginRegistryLoadCacheKey(nestedOptions);
         expect(cacheKey).toMatch(/^[a-f0-9]{64}$/);
         expect(cacheKey).not.toContain(pluginConfigSentinel);
-        const reenter = vi.fn(() => loadOPlugins(nestedOptions));
-        const registry = loadOPlugins({
+        const reenter = vi.fn(() => loadAurotronePlugins(nestedOptions));
+        const registry = loadAurotronePlugins({
           ...nestedOptions,
           logger: { info: reenter, warn: vi.fn(), error: vi.fn() },
         });
@@ -1334,7 +1334,7 @@ describe("loadOPlugins", () => {
               allow: ["runtime-registry-reentry"],
             },
           },
-        } satisfies Parameters<typeof loadOPlugins>[0];
+        } satisfies Parameters<typeof loadAurotronePlugins>[0];
         writePlugin({
           id: "runtime-registry-reentry",
           dir: pluginDir,
@@ -1342,7 +1342,7 @@ describe("loadOPlugins", () => {
         });
 
         const resolve = vi.fn(() => resolveRuntimePluginRegistry(nestedOptions));
-        const registry = loadOPlugins({
+        const registry = loadAurotronePlugins({
           ...nestedOptions,
           logger: { info: resolve, warn: vi.fn(), error: vi.fn() },
         });
@@ -1368,12 +1368,12 @@ describe("loadOPlugins", () => {
           },
         };
 
-        const full = loadOPlugins(options);
-        const scoped = loadOPlugins({
+        const full = loadAurotronePlugins(options);
+        const scoped = loadAurotronePlugins({
           ...options,
           onlyPluginIds: ["allowed-cache-scope"],
         });
-        const scopedAgain = loadOPlugins({
+        const scopedAgain = loadAurotronePlugins({
           ...options,
           onlyPluginIds: ["allowed-cache-scope"],
         });
@@ -1417,7 +1417,7 @@ describe("loadOPlugins", () => {
 
     const discovery = await import("./discovery.js");
     const manifestRegistry = await import("./manifest-registry.js");
-    const discoverySpy = vi.spyOn(discovery, "discoverOPlugins");
+    const discoverySpy = vi.spyOn(discovery, "discoverAurotronePlugins");
     const manifestSpy = vi.spyOn(manifestRegistry, "loadPluginManifestRegistryCore");
 
     const registry = loadRegistryFromSinglePlugin({
@@ -1520,7 +1520,7 @@ describe("loadOPlugins", () => {
     loadAllowedPlugin(plugin, { onlyPluginIds: ["codex-harness"] });
     expect(listRegisteredAgentHarnessIdsForTest()).toEqual(["codex"]);
 
-    loadOPlugins({
+    loadAurotronePlugins({
       cache: false,
       workspaceDir: makePluginLoaderTempDir(),
       config: {
@@ -1582,7 +1582,7 @@ describe("loadOPlugins", () => {
       onlyPluginIds: ["reload-rollback"],
     };
 
-    const activeRegistry = loadOPlugins(loadOptions);
+    const activeRegistry = loadAurotronePlugins(loadOptions);
     const expectRegistrationsIntact = async () => {
       expect(getActivePluginRegistry()).toBe(activeRegistry);
       expect(getRegisteredAgentHarness("codex")).toBeDefined();
@@ -1606,7 +1606,7 @@ describe("loadOPlugins", () => {
       });
 
     try {
-      expect(() => loadOPlugins(loadOptions)).toThrow("corrupt plugin manifest");
+      expect(() => loadAurotronePlugins(loadOptions)).toThrow("corrupt plugin manifest");
       await expectRegistrationsIntact();
     } finally {
       manifestSpy.mockRestore();
@@ -1620,7 +1620,7 @@ describe("loadOPlugins", () => {
       };`,
     });
     expect(() =>
-      loadOPlugins({
+      loadAurotronePlugins({
         ...loadOptions,
         throwOnLoadError: true,
         config: {
@@ -1670,7 +1670,7 @@ describe("loadOPlugins", () => {
       },
       onlyPluginIds: ["context-engine-reload"],
     };
-    const activeRegistry = loadOPlugins(baseOptions);
+    const activeRegistry = loadAurotronePlugins(baseOptions);
     const activeRegistration = getContextEngineRegistration("reload-engine");
 
     const failingPlugin = writePlugin({
@@ -1680,7 +1680,7 @@ describe("loadOPlugins", () => {
       throw new Error("context engine reload failed");`,
     });
     expect(() =>
-      loadOPlugins({
+      loadAurotronePlugins({
         ...baseOptions,
         workspaceDir: failingPlugin.dir,
         config: {
@@ -1771,8 +1771,8 @@ describe("loadOPlugins", () => {
       onlyPluginIds: ["internal-hook-reload"],
     };
 
-    loadOPlugins(loadOptions);
-    loadOPlugins(loadOptions);
+    loadAurotronePlugins(loadOptions);
+    loadAurotronePlugins(loadOptions);
 
     const event = createInternalHookEvent("gateway", "startup", "gateway:startup");
     await triggerInternalHook(event);
@@ -1803,7 +1803,7 @@ describe("loadOPlugins", () => {
       await triggerInternalHook(activeEvent);
       expect(activeEvent.messages).toEqual(["legacy-hook-fired"]);
 
-      loadOPlugins({
+      loadAurotronePlugins({
         cache: false,
         workspaceDir: plugin.dir,
         config: {

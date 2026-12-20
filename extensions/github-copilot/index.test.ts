@@ -6,16 +6,16 @@ import {
   clearRuntimeAuthProfileStoreSnapshots,
   ensureAuthProfileStore,
   saveAuthProfileStore,
-} from "o/plugin-sdk/agent-runtime";
-import { MAX_DATE_TIMESTAMP_MS } from "o/plugin-sdk/number-runtime";
+} from "aurotrone/plugin-sdk/agent-runtime";
+import { MAX_DATE_TIMESTAMP_MS } from "aurotrone/plugin-sdk/number-runtime";
 import type {
-  OConfig,
-  OPluginApi,
+  AurotroneConfig,
+  AurotronePluginApi,
   ProviderAuthResult,
-} from "o/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
-import type { fetchWithSsrFGuard } from "o/plugin-sdk/ssrf-runtime";
-import { markdownToIR } from "o/plugin-sdk/text-chunking";
+} from "aurotrone/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import type { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { markdownToIR } from "aurotrone/plugin-sdk/text-chunking";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runGitHubCopilotDeviceFlow } from "./login.js";
 import { CopilotRuntimeAuthError } from "./runtime-auth-error.js";
@@ -25,8 +25,8 @@ const mocks = vi.hoisted(() => ({
   resolveCopilotRuntimeAuth: vi.fn(),
   resolveCopilotStarterModel: vi.fn(async () => "github-copilot/claude-sonnet-5"),
 }));
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
   fetchWithSsrFGuard: mocks.fetchWithSsrFGuard,
 }));
 vi.mock("./register.runtime.js", () => ({
@@ -82,7 +82,7 @@ const oauthProfile = (enterpriseUrl?: string) => ({
   ...(enterpriseUrl ? { enterpriseUrl } : {}),
 });
 const copilotConfig = <T>(settings: T) => ({ models: { providers: { [ID]: settings } } });
-const domainOf = (config?: Partial<OConfig> | ProviderAuthResult["configPatch"] | null) =>
+const domainOf = (config?: Partial<AurotroneConfig> | ProviderAuthResult["configPatch"] | null) =>
   config?.models?.providers?.[ID]?.params?.githubDomain;
 const storedToken = (token: string) => ({
   profileId: PROFILE,
@@ -95,7 +95,7 @@ function noCalls(...functions: unknown[]) {
   }
 }
 async function createAgentDir() {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "o-github-copilot-test-"));
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-github-copilot-test-"));
   tempDirs.push(dir);
   return dir;
 }
@@ -230,7 +230,7 @@ function deviceFetch(domain: string, accessToken: string) {
 
 describe("github-copilot plugin", () => {
   it("registers embedding provider", () => {
-    const register = vi.fn<OPluginApi["registerEmbeddingProvider"]>();
+    const register = vi.fn<AurotronePluginApi["registerEmbeddingProvider"]>();
     plugin.register(createTestPluginApi({ registerEmbeddingProvider: register }));
     expect(register).toHaveBeenCalledOnce();
     expect(register.mock.calls[0]?.[0].id).toBe(ID);

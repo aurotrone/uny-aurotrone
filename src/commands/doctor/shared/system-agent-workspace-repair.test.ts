@@ -4,23 +4,23 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { resolveAgentWorkspaceDir } from "../../../agents/agent-scope-config.js";
 import { resolveDefaultAgentWorkspaceDir } from "../../../agents/workspace-default-path.js";
 import { ensureAgentWorkspace } from "../../../agents/workspace.js";
-import type { OConfig } from "../../../config/types.o.js";
-import { closeOStateDatabaseForTest } from "../../../state/o-state-db.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import { closeAurotroneStateDatabaseForTest } from "../../../state/aurotrone-state-db.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../../test-utils/aurotrone-test-state.js";
 import { repairSystemAgentWorkspacePin } from "./system-agent-workspace-repair.js";
 
-let testState: OTestState;
+let testState: AurotroneTestState;
 let root: string;
 let agentDir: string;
-let cfg: OConfig;
+let cfg: AurotroneConfig;
 
 beforeEach(async () => {
-  testState = await createOTestState({
+  testState = await createAurotroneTestState({
     layout: "state-only",
-    prefix: "o-system-agent-workspace-",
+    prefix: "aurotrone-system-agent-workspace-",
   });
   root = testState.path("shared");
   agentDir = path.join(root, "main");
@@ -29,18 +29,18 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   await testState.cleanup();
 });
 
-function convergedRoster(main: Record<string, unknown> = {}): OConfig {
+function convergedRoster(main: Record<string, unknown> = {}): AurotroneConfig {
   return {
     agents: {
       ownership: "explicit",
       defaults: { workspace: root, systemAgent: { agentId: "main" } },
       entries: { main, dev: {} },
     },
-  } as OConfig;
+  } as AurotroneConfig;
 }
 
 async function writePersona(dir: string, soul: string) {
@@ -283,7 +283,7 @@ describe("repairSystemAgentWorkspacePin", () => {
         defaults: { workspace: root, systemAgent: { agentId: "ops" } },
         entries: { main: { workspace: root }, ops: {} },
       },
-    } as OConfig;
+    } as AurotroneConfig;
     const result = await repair(cfg);
     expect(result.config.agents?.entries?.ops?.workspace).toBe(path.join(root, "ops"));
     expect(result.config.agents?.entries?.main?.workspace).toBe(root);
@@ -315,7 +315,7 @@ describe("repairSystemAgentWorkspacePin", () => {
     const pinned = convergedRoster({ workspace: path.join(root, "main") });
     const sole = {
       agents: { defaults: { workspace: root }, entries: { main: {} } },
-    } as OConfig;
+    } as AurotroneConfig;
     expect(await repair(pinned)).toEqual({ config: pinned, changes: [] });
     expect(await repair(sole)).toEqual({ config: sole, changes: [] });
   });

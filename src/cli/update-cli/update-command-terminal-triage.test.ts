@@ -18,7 +18,7 @@ import { stageManagedHandoffRuntime } from "../../infra/update-managed-service-h
 import { createUpdateRun, getUpdateRun } from "../../infra/update-run-ledger.js";
 import { renderUpdateRunSummary } from "../../infra/update-run-notice.js";
 import { defaultRuntime, ExitError } from "../../runtime.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
 import { writeFixtureJson } from "../cli-fixtures.test-support.js";
 import type { UpdateCommandOptions } from "./shared.js";
 import { withUpdateCommandExecutor as withExecutor } from "./update-command-executor.js";
@@ -41,7 +41,7 @@ import { withUpdateCommandRecoveryUnwind as withRecovery } from "./update-comman
 const fixture = useExecutorFixture("update-terminal-triage-", { restoreEnv: true });
 
 afterEach(() => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
 });
 
 it.each([

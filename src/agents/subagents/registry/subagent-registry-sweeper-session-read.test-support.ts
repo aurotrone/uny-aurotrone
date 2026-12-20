@@ -4,12 +4,12 @@ import path from "node:path";
 import { expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement } from "../../../../test/helpers/promise.js";
 import { setRuntimeConfigSnapshot } from "../../../config/runtime-snapshot.js";
-import { executeExistingOStateRead } from "../../../state/o-state-db-readonly.js";
-import * as stateWorker from "../../../state/o-state-worker-store.js";
+import { executeExistingAurotroneStateRead } from "../../../state/aurotrone-state-db-readonly.js";
+import * as stateWorker from "../../../state/aurotrone-state-worker-store.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../../test-utils/aurotrone-test-state.js";
 import { createEnteredGate } from "../../entered-gate.test-support.js";
 import { resolveSubagentSessionAttachmentRootDir } from "../subagent-attachment-paths.js";
 import { mutateSubagentRuns } from "./subagent-registry-persistence.js";
@@ -32,7 +32,7 @@ export function persistRuns(
 }
 
 export async function readPersistedRuns(env: NodeJS.ProcessEnv, runIds: string[]) {
-  const result = await executeExistingOStateRead(
+  const result = await executeExistingAurotroneStateRead(
     { env },
     { type: "subagents.runs", scope: { kind: "ids", runIds } },
   );
@@ -66,8 +66,8 @@ export function createSweepGate() {
   };
 }
 
-export function withSweeperSessionState(check: (state: OTestState) => Promise<void>) {
-  return withOTestState({ scenario: "minimal" }, async (state) => {
+export function withSweeperSessionState(check: (state: AurotroneTestState) => Promise<void>) {
+  return withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     setRuntimeConfigSnapshot({
       session: { store: state.statePath("agents/{agentId}/sessions/sessions.json") },
     });
@@ -75,7 +75,7 @@ export function withSweeperSessionState(check: (state: OTestState) => Promise<vo
   });
 }
 
-export async function withRealSessionReads(check: (state: OTestState) => Promise<void>) {
+export async function withRealSessionReads(check: (state: AurotroneTestState) => Promise<void>) {
   const actual = await vi.importActual<typeof import("./subagent-session-reconciliation.js")>(
     "./subagent-session-reconciliation.js",
   );
@@ -113,7 +113,7 @@ export function registerSubagentSweepRetainedAuthorityTests(killSessionEntry: {
   ] as const)(
     "settles durable $kind artifacts only with retained authority (missing: $missing, suppressed: $suppressed)",
     async ({ kind, missing, suppressed }) => {
-      await withOTestState({ scenario: "minimal" }, async (state) => {
+      await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
         const now = Date.now();
         const launch = kind === "collector launch";
         const attachmentId = randomUUID();
@@ -136,7 +136,7 @@ export function registerSubagentSweepRetainedAuthorityTests(killSessionEntry: {
         });
         entry.execution.suppressSessionEffects = suppressed ? true : undefined;
         const harness = createHarness(entry);
-        vi.mocked(stateWorker.runOStateWorkerOperation).mockRestore();
+        vi.mocked(stateWorker.runAurotroneStateWorkerOperation).mockRestore();
         harness.runs.clear();
         await persistRuns(harness.runs, [[entry.runId, entry]]);
         const attachmentRoot = resolveSubagentSessionAttachmentRootDir({

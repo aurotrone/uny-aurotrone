@@ -10,7 +10,7 @@ import {
 } from "../agents/auth-profiles.js";
 import type { AuthProfileCredential, AuthProfileStore } from "../agents/auth-profiles/types.js";
 import { clearRuntimeConfigSnapshot } from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   isProviderApiKeyConfigured,
   normalizeGithubCopilotDomain,
@@ -65,7 +65,7 @@ function claudeCredentialJson(
 describe("provider auth public SDK", () => {
   afterEach(() => vi.unstubAllEnvs());
   it("keeps the shipped Claude credential reader functional during its deprecation window", async () => {
-    const homeDir = tempDirs.make("o-sdk-claude-auth-");
+    const homeDir = tempDirs.make("aurotrone-sdk-claude-auth-");
     const credentialsDir = path.join(homeDir, ".claude");
     await writeCredentials(credentialsDir, "legacy", "max");
 
@@ -82,8 +82,8 @@ describe("provider auth public SDK", () => {
   it.each([false, true])(
     "keeps config identity scoped to its credential store (split=%s)",
     async (split) => {
-      const configDir = tempDirs.make("o-sdk-claude-config-");
-      const storageDir = split ? tempDirs.make("o-sdk-claude-storage-") : configDir;
+      const configDir = tempDirs.make("aurotrone-sdk-claude-config-");
+      const storageDir = split ? tempDirs.make("aurotrone-sdk-claude-storage-") : configDir;
       await writeCredentials(storageDir, "configured");
       await writeJson(path.join(configDir, ".claude.json"), {
         oauthAccount: { emailAddress: "configured@example.com" },
@@ -108,7 +108,7 @@ describe("provider auth public SDK", () => {
 
   it("isolates cached config metadata when profiles share secure storage", async () => {
     const profiles = ["first", "second"].map((name) => ({
-      configDir: tempDirs.make(`o-sdk-claude-${name}-`),
+      configDir: tempDirs.make(`aurotrone-sdk-claude-${name}-`),
       helper: `${name}-profile-helper`,
     }));
     const sharedMtime = new Date(1_800_000_000_000);
@@ -117,7 +117,7 @@ describe("provider auth public SDK", () => {
       await writeJson(settingsPath, { apiKeyHelper: helper });
       await fs.utimes(settingsPath, sharedMtime, sharedMtime);
     }
-    vi.stubEnv("CLAUDE_SECURESTORAGE_CONFIG_DIR", tempDirs.make("o-sdk-shared-storage-"));
+    vi.stubEnv("CLAUDE_SECURESTORAGE_CONFIG_DIR", tempDirs.make("aurotrone-sdk-shared-storage-"));
     for (const { configDir, helper } of profiles) {
       vi.stubEnv("CLAUDE_CONFIG_DIR", configDir);
       expect(readClaude({ platform: "linux", ttlMs: 60_000 })).toEqual({
@@ -129,9 +129,9 @@ describe("provider auth public SDK", () => {
   });
 
   it("pins an empty secure-storage override to the default credential store", async () => {
-    const osHome = tempDirs.make("o-sdk-claude-default-home-");
+    const osHome = tempDirs.make("aurotrone-sdk-claude-default-home-");
     const defaultCredentialsDir = path.join(osHome, ".claude");
-    const configDir = tempDirs.make("o-sdk-claude-other-config-");
+    const configDir = tempDirs.make("aurotrone-sdk-claude-other-config-");
     await writeCredentials(defaultCredentialsDir, "default-store");
     vi.stubEnv("HOME", osHome);
     vi.stubEnv("CLAUDE_CONFIG_DIR", configDir);
@@ -190,7 +190,7 @@ describe("provider auth public SDK", () => {
   });
 
   it("does not reuse a no-prompt Keychain miss for a prompt-enabled read", () => {
-    const homeDir = tempDirs.make("o-sdk-claude-keychain-cache-");
+    const homeDir = tempDirs.make("aurotrone-sdk-claude-keychain-cache-");
     const execute = vi.fn((command: string) =>
       command.includes(" -w")
         ? claudeCredentialJson("prompted-access", "prompted-refresh")
@@ -227,14 +227,14 @@ describe("provider API-key readiness", () => {
     vi.unstubAllEnvs();
   });
 
-  function configuredProvider(apiKey: unknown, providerId = provider): OConfig {
+  function configuredProvider(apiKey: unknown, providerId = provider): AurotroneConfig {
     return {
       models: {
         providers: {
           [providerId]: { apiKey, baseUrl: "https://media.example.test/v1", models: [] },
         },
       },
-    } as OConfig;
+    } as AurotroneConfig;
   }
 
   it("recognizes allowed env SecretRefs through their configured provider alias", () => {
@@ -273,7 +273,7 @@ describe("provider API-key readiness", () => {
   }>)("classifies configured profile references: $label", async ({ credential }) => {
     vi.stubEnv("MEDIA_PROFILE_MISSING_SECRET", "");
     const profileId = `${provider}:selected`;
-    const agentDir = tempDirs.make("o-media-profile-binding-");
+    const agentDir = tempDirs.make("aurotrone-media-profile-binding-");
     saveAuthProfileStore({ version: 1, profiles: { [profileId]: credential } }, agentDir, {
       filterExternalAuthProfiles: false,
       syncExternalCli: false,
@@ -325,7 +325,7 @@ describe("provider auth profile helpers", () => {
       const { resolveAgentDir } = await vi.importActual<
         typeof import("../agents/agent-scope-config.js")
       >("../agents/agent-scope-config.js");
-      return { resolveAgentDir, resolveDefaultAgentDir: () => "/tmp/o-agent" };
+      return { resolveAgentDir, resolveDefaultAgentDir: () => "/tmp/aurotrone-agent" };
     });
     vi.doMock("../agents/auth-profiles/order.js", () => ({
       resolveAuthProfileOrder: ({
@@ -426,10 +426,10 @@ describe("provider auth profile helpers", () => {
     expect(
       isProviderAuthProfileConfigured({ provider: "openai", includeExternalCliAuth: true }),
     ).toBe(true);
-    expect(loadAuthProfileStoreForSecretsRuntime).toHaveBeenNthCalledWith(1, "/tmp/o-agent");
+    expect(loadAuthProfileStoreForSecretsRuntime).toHaveBeenNthCalledWith(1, "/tmp/aurotrone-agent");
     expect(loadAuthProfileStoreForSecretsRuntime).toHaveBeenNthCalledWith(
       2,
-      "/tmp/o-agent",
+      "/tmp/aurotrone-agent",
       { externalCli },
     );
   });

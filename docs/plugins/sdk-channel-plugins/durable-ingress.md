@@ -15,7 +15,7 @@ plugins](/plugins/sdk-channel-plugins) guide.
 ## Inbound ingress (experimental)
 
 Channels migrating inbound authorization can use the experimental
-`o/plugin-sdk/channel-ingress-runtime` subpath from runtime receive
+`aurotrone/plugin-sdk/channel-ingress-runtime` subpath from runtime receive
 paths. It accepts platform facts, raw allowlists, route descriptors, command
 facts, and access group config, then returns sender/route/command/activation
 projections plus the ordered ingress graph, while platform lookup and side
@@ -41,7 +41,7 @@ supported evidence projects as unknown, never as an allow signal.
 ## Durable ingress and replay dedupe
 
 Channels adopting durable ingress should use `createChannelIngressMonitor`
-from `o/plugin-sdk/channel-outbound` unless they need a materially
+from `aurotrone/plugin-sdk/channel-outbound` unless they need a materially
 different admission or pump contract. Enqueue the raw transport envelope at a
 single receive chokepoint (no normalization at receive time), gate the
 transport ack on the durable append for webhook transports, derive one
@@ -102,7 +102,7 @@ flush it without waiting for another quiet window. Explicit flushes bypass
 the check.
 
 That tombstone is the layering rule for replay guards
-(`o/plugin-sdk/persistent-dedupe`): a drained channel keeps a separate
+(`aurotrone/plugin-sdk/persistent-dedupe`): a drained channel keeps a separate
 replay guard only when the guard's identity or retention exceeds the queue's
 — a logical message key that differs from the transport delivery id (Telegram
 dedupes `chat_id:message_id` because debounce merges can re-surface a message
@@ -111,7 +111,7 @@ retention. If your guard key would equal the drain `event_id`, delete the
 guard when adopting the drain and size `completedTtlMs`/`completedMaxEntries`
 to cover the old guard window instead. Non-dedupe protections such as age
 fences are unrelated to this rule. Stable outbound message IDs use the shared
-outbound-echo registry from `o/plugin-sdk/channel-outbound` instead of a
+outbound-echo registry from `aurotrone/plugin-sdk/channel-outbound` instead of a
 channel-local TTL cache.
 
 Persistent replay guards await SQLite reads, comparisons, writes, and legacy-file
@@ -179,7 +179,7 @@ can execute the side effect again. This at-least-once crash window is the
 default contract. For work that is not safe to repeat such as config writes, storage
 clears, or visible acknowledgements outside the reply lane, use
 `createIngressEffectOnce(...)` from
-`o/plugin-sdk/ingress-effect-once`. Give each call the stable ingress
+`aurotrone/plugin-sdk/ingress-effect-once`. Give each call the stable ingress
 `eventId` plus an effect name. Create one helper per ingress queue/account and
 use a stable, unique `namespacePrefix` for that scope because transport event
 IDs may be queue-local. The helper commits its durable claim only after the

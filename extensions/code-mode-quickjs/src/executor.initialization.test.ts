@@ -1,4 +1,4 @@
-import { resolveRuntimeWorkerUrl } from "o/plugin-sdk/process-runtime";
+import { resolveRuntimeWorkerUrl } from "aurotrone/plugin-sdk/process-runtime";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { createQuickJsTestConfig, runQuickJsExecutor } from "./executor.test-support.js";
 import { quickJsWorkerTestEntrypoint } from "./worker-entrypoint.test-support.js";

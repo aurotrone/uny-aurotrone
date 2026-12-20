@@ -3,7 +3,7 @@ import { asNonArrayRecord } from "@aurotrone/normalization-core/record-coerce";
 import JSON5 from "json5";
 import { applyImplicitAgentRosterDefaults } from "../../config/implicit-agent-roster.js";
 import type {
-  OConfig,
+  AurotroneConfig,
   ConfigFileSnapshot,
   GatewayControlUiConfig,
 } from "../../config/types.js";
@@ -19,11 +19,11 @@ type StatusConfigRead = {
     warnings?: ConfigFileSnapshot["warnings"];
     controlUi?: GatewayControlUiConfig;
   };
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   mode: "fast" | "full";
 };
 
-async function resolveInvalidStatusConfig(value: unknown): Promise<OConfig> {
+async function resolveInvalidStatusConfig(value: unknown): Promise<AurotroneConfig> {
   const [{ GatewayConfigSchema }, { SecretsConfigSchema }, { LoggingConfigSchema }] =
     await Promise.all([
       import("../../config/zod-schema.gateway.js"),

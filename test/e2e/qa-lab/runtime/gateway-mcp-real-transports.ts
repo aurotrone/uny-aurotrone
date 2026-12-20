@@ -21,7 +21,7 @@ import {
   MIN_CLIENT_PROTOCOL_VERSION,
 } from "../../../../packages/gateway-protocol/src/version.js";
 import { runGatewaySmoke } from "../../../../scripts/dev/gateway-smoke.js";
-import type { OConfig } from "../../../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
 import { formatErrorMessage } from "../../../../src/infra/errors.js";
 import { stopQaGatewayFixture } from "../../../helpers/qa-gateway-cleanup.js";
 import { withFixturePlugin } from "./fixture-plugin-config.ts";
@@ -129,13 +129,13 @@ function parseOptions(argv: readonly string[]): ProducerOptions {
 }
 
 async function createFixturePlugin() {
-  // o-temp-dir: allow standalone producer cleans this root in each scenario finally block
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "o-gateway-mcp-fixture-"));
+  // aurotrone-temp-dir: allow standalone producer cleans this root in each scenario finally block
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-gateway-mcp-fixture-"));
   const pluginDir = path.join(root, FIXTURE_PLUGIN_ID);
   const startupGatePath = path.join(root, "startup-connect-observed");
   await fs.mkdir(pluginDir, { recursive: true });
   await fs.writeFile(
-    path.join(pluginDir, "o.plugin.json"),
+    path.join(pluginDir, "aurotrone.plugin.json"),
     `${JSON.stringify(
       {
         id: FIXTURE_PLUGIN_ID,
@@ -215,7 +215,7 @@ function resolveChannelMcpInvocation(params: {
         "--eval",
         [
           `import(${JSON.stringify(channelServerUrl)})`,
-          `.then((module) => module.serveOChannelMcp({`,
+          `.then((module) => module.serveAurotroneChannelMcp({`,
           `gatewayUrl: process.env.AUROTRONE_QA_GATEWAY_URL,`,
           `gatewayToken: process.env.AUROTRONE_QA_GATEWAY_TOKEN,`,
           `claudeChannelMode: "off",`,
@@ -674,16 +674,16 @@ async function runMcpGatewayStartupRetryProof(options: ProducerOptions): Promise
 }
 
 async function writePluginToolsConfig(root: string, pluginDir: string) {
-  const configPath = path.join(root, "o.json");
-  const config = withFixturePlugin({} as OConfig, pluginDir, FIXTURE_PLUGIN_ID);
+  const configPath = path.join(root, "aurotrone.json");
+  const config = withFixturePlugin({} as AurotroneConfig, pluginDir, FIXTURE_PLUGIN_ID);
   await fs.writeFile(configPath, `${JSON.stringify(config, null, 2)}\n`, { mode: 0o600 });
   return configPath;
 }
 
 async function runMcpPluginToolsProof(options: ProducerOptions): Promise<string> {
   const fixture = await createFixturePlugin();
-  // o-temp-dir: allow standalone producer cleans and verifies this root in its finally block
-  const runtimeRoot = await fs.mkdtemp(path.join(os.tmpdir(), "o-plugin-tools-mcp-"));
+  // aurotrone-temp-dir: allow standalone producer cleans and verifies this root in its finally block
+  const runtimeRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-plugin-tools-mcp-"));
   const stateDir = path.join(runtimeRoot, "state");
   const homeDir = path.join(runtimeRoot, "home");
   await Promise.all([

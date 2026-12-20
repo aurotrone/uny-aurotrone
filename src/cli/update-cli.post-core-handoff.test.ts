@@ -46,7 +46,7 @@ const untilSignal = (signal: Promise<unknown>, updating: Promise<unknown>, messa
 
 const continueFreshPostCore = () =>
   cli.continuePostCoreUpdateInFreshProcess({
-    root: "/tmp/o-updated-root",
+    root: "/tmp/aurotrone-updated-root",
     channel: "stable",
     requestedChannel: null,
     opts: {},
@@ -71,7 +71,7 @@ it.each([true, false])(
     } else {
       vi.mocked(cli.resolveGatewayInstallEntrypoint).mockResolvedValueOnce(undefined);
     }
-    const root = "/tmp/o-updated-root";
+    const root = "/tmp/aurotrone-updated-root";
     const { runId } = cli.createUpdateRun({ trigger: "cli" });
     const result = await withUpdateCommandExecutor(runId, async (executor) => {
       const executorFence = await executor.enter(root);
@@ -95,7 +95,7 @@ it.each([true, false])(
 it.each(["spawn", "phase"])(
   "restores the exact plugin index revision when post-core %s fails",
   async (failureKind) => {
-    const root = f.createCaseDir("o-post-core-index");
+    const root = f.createCaseDir("aurotrone-post-core-index");
     vi.mocked(cli.resolveGatewayInstallEntrypoint).mockResolvedValue(
       path.join(root, "dist/entry.js"),
     );

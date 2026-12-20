@@ -92,7 +92,7 @@ suite.define(() => {
           await expect.poll(() => foreground.count()).toBe(2);
         }
         const sidebarShown = route !== "dashboards";
-        const sidebarRow = page.locator(`o-app-sidebar [data-session-key="${key}"]`).first();
+        const sidebarRow = page.locator(`aurotrone-app-sidebar [data-session-key="${key}"]`).first();
         if (sidebarShown) {
           await expect.poll(() => sidebarRow.textContent()).toContain("Initial roster title");
         }

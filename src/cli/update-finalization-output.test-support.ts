@@ -23,7 +23,7 @@ process.stdin.on('end', () => process.exit(0));
 `;
 if (scenario === "completion-hang") {
   await fs.writeFile(
-    path.join(root, "o.mjs"),
+    path.join(root, "aurotrone.mjs"),
     `import { writeFileSync } from 'node:fs';
 writeFileSync(${JSON.stringify(path.join(root, "completion.pid"))}, String(process.pid));
 process.on('SIGTERM', () => {}); setTimeout(() => process.exit(0), 10_000);`,
@@ -160,10 +160,10 @@ function override(relative: string, source: string) {
   return stub(relative, `export * from ${original(relative)};\n${source}`);
 }
 override(
-  "../infra/tmp-o-dir.ts",
+  "../infra/tmp-aurotrone-dir.ts",
   `
-import { resolvePreferredOTmpDir as resolveOriginal } from ${original("../infra/tmp-o-dir.ts")};
-export const resolvePreferredOTmpDir = (options = {}) => resolveOriginal({
+import { resolvePreferredAurotroneTmpDir as resolveOriginal } from ${original("../infra/tmp-aurotrone-dir.ts")};
+export const resolvePreferredAurotroneTmpDir = (options = {}) => resolveOriginal({
   ...options, preferredDir: ${JSON.stringify(path.join(root, "runtime"))},
   tmpdir: () => ${JSON.stringify(root)},
 });`,
@@ -216,9 +216,9 @@ export const createUpdateConfigSnapshot = async () => { advanceFinalizationFixtu
       : "export const createUpdateConfigSnapshot = async () => {};",
 );
 override(
-  "../infra/o-root.ts",
-  `import { resolveOPackageRoot as resolveRoot } from ${original("../infra/o-root.ts")};
-export const resolveOPackageRoot = (options) => resolveRoot(
+  "../infra/aurotrone-root.ts",
+  `import { resolveAurotronePackageRoot as resolveRoot } from ${original("../infra/aurotrone-root.ts")};
+export const resolveAurotronePackageRoot = (options) => resolveRoot(
   options.moduleUrl === ${JSON.stringify(sourceUrl("./update-cli/shared.ts"))}
     ? { ...options, moduleUrl: ${JSON.stringify(pathToFileURL(installedEntry).href)} }
     : options,
@@ -394,7 +394,7 @@ const { isCommandJsonOutputMode } = await import("./program/json-mode.js");
 if (scenario === "human-recovery-plugin-error" || scenario === "borrowed-output") {
   mock.timers.enable({ apis: ["setTimeout"] });
 }
-process.argv = [process.execPath, path.join(root, "o.mjs"), ...args];
+process.argv = [process.execPath, path.join(root, "aurotrone.mjs"), ...args];
 enableConsoleCapture();
 const run = () =>
   withConsoleLogsRoutedToStderrForJson(

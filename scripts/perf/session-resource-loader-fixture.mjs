@@ -21,7 +21,7 @@ const summaryPath = path.join(root, "team-shape-summary.json");
 let summary = fs.existsSync(summaryPath)
   ? JSON.parse(fs.readFileSync(summaryPath, "utf8"))
   : undefined;
-assert(values["complete-gib"] || summary?.format === "o-team-shape-v1");
+assert(values["complete-gib"] || summary?.format === "aurotrone-team-shape-v1");
 const result = {};
 if (values["complete-gib"]) {
   const targetBytes = Number(values["complete-gib"]) * 1024 ** 3;
@@ -38,7 +38,7 @@ if (values["complete-gib"]) {
       config.agents?.entries?.main?.workspace === path.join(root, "workspace"),
     "Completion only accepts the isolated team-shape fixture configuration",
   );
-  const databasePath = path.join(root, "agents/main/agent/o-agent.sqlite");
+  const databasePath = path.join(root, "agents/main/agent/aurotrone-agent.sqlite");
   const inspection = new DatabaseSync(databasePath, { readOnly: true });
   let sessions;
   try {
@@ -71,8 +71,8 @@ if (values["complete-gib"]) {
       FROM transcript_event_identities GROUP BY session_id ORDER BY count(*) DESC LIMIT 1`)
       .get();
     assert(selected);
-    summary ??= { format: "o-team-shape-v1", sessionCount: sessions.length };
-    assert.equal(summary.format, "o-team-shape-v1");
+    summary ??= { format: "aurotrone-team-shape-v1", sessionCount: sessions.length };
+    assert.equal(summary.format, "aurotrone-team-shape-v1");
     summary.completion ??= {
       originalSelectedSession: selected,
       originalPopulatedSessions: sessions.filter((session) => session.populated).length,
@@ -98,10 +98,10 @@ if (values["complete-gib"]) {
     AUROTRONE_STATE_DIR: root,
     AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
   });
-  const owner = await import("../../src/state/o-agent-db.ts");
+  const owner = await import("../../src/state/aurotrone-agent-db.ts");
   const { appendTranscriptEventsInTransaction } =
     await import("../../src/config/sessions/session-accessor.sqlite-transcript-store.ts");
-  const database = owner.openOAgentDatabase({ agentId: "main" });
+  const database = owner.openAurotroneAgentDatabase({ agentId: "main" });
   const started = performance.now();
   const bytes = () =>
     database.db.prepare("PRAGMA page_count").get().page_count *
@@ -111,7 +111,7 @@ if (values["complete-gib"]) {
   const fillers = sessions.filter((session) => fillIds.has(session.session_id));
   const timestamp = "2026-01-01T00:00:00.000Z";
   const append = (session, events) =>
-    owner.runOAgentWriteTransaction(
+    owner.runAurotroneAgentWriteTransaction(
       (writer) =>
         appendTranscriptEventsInTransaction(
           writer,
@@ -252,7 +252,7 @@ if (values["complete-gib"]) {
     };
     assert(pilotPairs !== undefined || summary.completion.completed);
   } finally {
-    await owner.closeOAgentDatabasesAsync();
+    await owner.closeAurotroneAgentDatabasesAsync();
   }
 }
 if (values.workspace) {
@@ -275,17 +275,17 @@ if (values["legacy-predicates"] || values["canonical-payloads"]) {
     AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
   });
   const {
-    openOAgentDatabase,
-    runOAgentWriteTransaction,
-    closeOAgentDatabasesAsync,
-  } = await import("../../src/state/o-agent-db.ts");
+    openAurotroneAgentDatabase,
+    runAurotroneAgentWriteTransaction,
+    closeAurotroneAgentDatabasesAsync,
+  } = await import("../../src/state/aurotrone-agent-db.ts");
   const {
     readTranscriptPayload,
     prepareTranscriptPayload,
     readTranscriptStorageEncoding,
     TRANSCRIPT_PAYLOAD_COLUMNS,
   } = await import("../../src/config/sessions/transcript-payload.ts");
-  const database = openOAgentDatabase({ agentId: "main" });
+  const database = openAurotroneAgentDatabase({ agentId: "main" });
   try {
     const selected =
       summary?.completion?.originalSelectedSession ??
@@ -301,7 +301,7 @@ if (values["legacy-predicates"] || values["canonical-payloads"]) {
       )
       .all(selected.session_id);
     let bytes = 0;
-    runOAgentWriteTransaction(
+    runAurotroneAgentWriteTransaction(
       (owner) => {
         const columns = TRANSCRIPT_PAYLOAD_COLUMNS.filter(
           (column) => !["session_id", "seq", "created_at"].includes(column),
@@ -330,7 +330,7 @@ if (values["legacy-predicates"] || values["canonical-payloads"]) {
     );
     result[values["canonical-payloads"] ? "canonical" : "legacy"] = { ...selected, bytes };
   } finally {
-    await closeOAgentDatabasesAsync();
+    await closeAurotroneAgentDatabasesAsync();
   }
 }
 console.log(JSON.stringify(result));

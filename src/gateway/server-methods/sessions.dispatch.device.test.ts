@@ -14,8 +14,8 @@ import {
   setActivePluginRegistry,
 } from "../../plugins/runtime.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { closeOAgentDatabasesAsync } from "../../state/o-agent-db.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import type { NodeWorkerSupervisorNodeProof } from "../node-registry-private.js";
 import {
@@ -47,7 +47,7 @@ const environmentMethods = await import("./environments.js");
 const dispatchTestMocks = getDispatchTestMocks();
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterEach(async () => {
-    await closeOAgentDatabasesAsync();
+    await closeAurotroneAgentDatabasesAsync();
     await closeStateDatabaseForTest();
     cleanup();
   });
@@ -86,7 +86,7 @@ function useDeviceSession(agentRuntimeOverride?: string, sessionId = dispatchTes
             providerOverride: "openai",
           }
         : {}),
-      worktree: { id: "worktree-1", branch: "o/device-test", repoRoot: "/repo" },
+      worktree: { id: "worktree-1", branch: "aurotrone/device-test", repoRoot: "/repo" },
     }),
   );
   dispatchTestMocks.findLiveByOwner.mockReturnValue({
@@ -408,11 +408,11 @@ describe("sessions.dispatch device targets", () => {
     ])(
       "rotates the first host only after cleanup when it $name",
       async ({ afterAllocation, destroyFails, generation }) => {
-        const root = tempDirs.make("o-auto-device-retry-");
+        const root = tempDirs.make("aurotrone-auto-device-retry-");
         if (afterAllocation) {
-          openOStateDatabase();
+          openAurotroneStateDatabase();
         }
-        const database = openOStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+        const database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
         const placements = createWorkerSessionPlacementStore({ database, now: () => 1_000 });
         const first = await createHarness(database, placements, { destroyFails });
         const second = await createHarness(database, placements, {
@@ -666,8 +666,8 @@ describe("sessions.dispatch device targets", () => {
   ])(
     "rejects a $name node before mutating placement or provisioning",
     async ({ nodes, expectedMessage, rejectedMessage }) => {
-      const root = tempDirs.make("o-session-dispatch-device-");
-      const database = openOStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+      const root = tempDirs.make("aurotrone-session-dispatch-device-");
+      const database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
       const placements = createWorkerSessionPlacementStore({ database, now: () => 1_000 });
       const harness = await createHarness(database, placements);
       const runtime = createDeviceWorkerRuntime({

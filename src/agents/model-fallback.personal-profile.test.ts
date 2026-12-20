@@ -4,7 +4,7 @@ import {
   updateUserModelAuthProfile,
 } from "../state/user-model-accounts.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { ensureAuthProfileStore } from "./auth-profiles/store-runtime.js";
 import { runWithModelFallback } from "./model-fallback-runner.js";
 
@@ -12,7 +12,7 @@ describe("personal account fallback admission", () => {
   it.each(["shared-blocked", "personal-blocked"] as const)(
     "checks the selected credential's cooldown with %s",
     async (scenario) => {
-      await withOTestState(
+      await withAurotroneTestState(
         { layout: "home", prefix: "fallback-personal-" },
         async (state) => {
           const profile = ensureProfileForEmail("alice@example.test");

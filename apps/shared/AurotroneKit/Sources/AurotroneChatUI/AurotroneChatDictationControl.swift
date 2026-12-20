@@ -1,6 +1,6 @@
 import Foundation
 
-public struct OChatDictationControl {
+public struct AurotroneChatDictationControl {
     public enum Phase: Equatable {
         case idle
         case starting
@@ -58,7 +58,7 @@ public struct OChatDictationControl {
     }
 }
 
-extension OChatViewModel {
+extension AurotroneChatViewModel {
     func appendDictationTranscript(_ transcript: String, for session: SessionSnapshot) {
         guard self.isCurrentSession(session) else { return }
         if self.input.isEmpty {

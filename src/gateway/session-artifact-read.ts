@@ -142,7 +142,7 @@ function artifactId(parts: {
 }
 
 function resolveMessageSeq(message: Record<string, unknown>, fallback: number): number {
-  const meta = asOptionalRecord(message["__o"]);
+  const meta = asOptionalRecord(message["__aurotrone"]);
   const seq = meta?.seq;
   return typeof seq === "number" && Number.isInteger(seq) && seq > 0 ? seq : fallback;
 }
@@ -703,7 +703,7 @@ export async function selectSessionArtifacts(
     let omittedOversized = false;
     let next: { beforeSeq: number; imageOffset: number } | undefined;
     for (const message of page.messages.toReversed()) {
-      const seq = asOptionalRecord(asOptionalRecord(message)?.["__o"])?.seq;
+      const seq = asOptionalRecord(asOptionalRecord(message)?.["__aurotrone"])?.seq;
       if (typeof seq !== "number") {
         continue;
       }

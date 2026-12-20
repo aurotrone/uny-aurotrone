@@ -227,7 +227,7 @@ describe("dead config keys", () => {
           providers: {
             legacy: {
               source: "file",
-              path: "/tmp/o-secret",
+              path: "/tmp/aurotrone-secret",
               allowInsecurePath: true,
             },
           },

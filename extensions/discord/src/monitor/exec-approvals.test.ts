@@ -1,5 +1,5 @@
-import type { ApprovalResolveResult } from "o/plugin-sdk/approval-gateway-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { ApprovalResolveResult } from "aurotrone/plugin-sdk/approval-gateway-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { buildExecApprovalCustomId, parseExecApprovalData } from "../approval-custom-id.js";
 import { parseCustomId } from "../internal/components.base.js";
@@ -7,9 +7,9 @@ import type { BaseComponentInteraction, ComponentData } from "../internal/discor
 
 const resolveApprovalOverGatewayMock = vi.hoisted(() => vi.fn());
 
-vi.mock("o/plugin-sdk/approval-gateway-runtime", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/approval-gateway-runtime", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("o/plugin-sdk/approval-gateway-runtime")>();
+    await importOriginal<typeof import("aurotrone/plugin-sdk/approval-gateway-runtime")>();
   return {
     ...actual,
     resolveApprovalOverGateway: resolveApprovalOverGatewayMock,
@@ -22,8 +22,8 @@ import {
 } from "./exec-approvals.js";
 
 function buildConfig(
-  execApprovals?: NonNullable<NonNullable<OConfig["channels"]>["discord"]>["execApprovals"],
-): OConfig {
+  execApprovals?: NonNullable<NonNullable<AurotroneConfig["channels"]>["discord"]>["execApprovals"],
+): AurotroneConfig {
   return {
     channels: {
       discord: {
@@ -31,7 +31,7 @@ function buildConfig(
         execApprovals,
       },
     },
-  } as OConfig;
+  } as AurotroneConfig;
 }
 
 function createInteraction(

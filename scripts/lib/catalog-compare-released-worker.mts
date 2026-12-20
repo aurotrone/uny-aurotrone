@@ -40,9 +40,9 @@ const configPath = assertSandboxed(args.sandbox);
 const SYNTHETIC_KEY = "synthetic-catalog-compare";
 const SESSION_ID = "catalog-compare";
 const REQUEST_TIMEOUT_MS = 10_000;
-const packageDir = path.join(args.releaseDir, "node_modules/o");
+const packageDir = path.join(args.releaseDir, "node_modules/aurotrone");
 const dist = path.join(packageDir, "dist");
-const pluginScope = path.join(args.releaseDir, "node_modules/@o");
+const pluginScope = path.join(args.releaseDir, "node_modules/@aurotrone");
 
 function assertSandboxed(sandbox: string): string {
   const realHome = fs.realpathSync(os.userInfo().homedir);
@@ -388,7 +388,7 @@ type PluginManifest = {
 };
 const readManifests = (root: string) =>
   (fs.existsSync(root) ? fs.readdirSync(root) : []).flatMap((name) => {
-    const file = path.join(root, name, "o.plugin.json");
+    const file = path.join(root, name, "aurotrone.plugin.json");
     return fs.existsSync(file)
       ? [
           {
@@ -610,7 +610,7 @@ for (const entry of catalog) {
     const { source, model } = await runtimeModel(entry);
     row.source = source;
     row.runtimeModel = model;
-    for (const level of row.profiles.o.offered) {
+    for (const level of row.profiles.aurotrone.offered) {
       row.requests[level] = await captureRequest(model, level);
     }
   } catch (error) {

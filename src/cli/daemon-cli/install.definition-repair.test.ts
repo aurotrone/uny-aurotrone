@@ -8,7 +8,7 @@ import * as installPlans from "../../commands/daemon-install-helpers.js";
 import { maybeRepairGatewayServiceConfig } from "../../commands/doctor-gateway-services.js";
 import { restoreDoctorGatewayService } from "../../commands/doctor-maintenance-restoration.js";
 import { createDoctorPrompter } from "../../commands/doctor-prompter.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { buildLaunchAgentPlist } from "../../daemon/launchd-plist.js";
 import { decodeLaunchAgentPlistFixture } from "../../daemon/launchd-plist.test-support.js";
 import { resolveLaunchAgentPlistPath } from "../../daemon/launchd-service-files.js";
@@ -32,10 +32,10 @@ import {
   parseSystemdExecStart,
 } from "../../daemon/systemd-unit.js";
 import { migrateDaemonRuntimePins } from "../../infra/state-migrations.daemon-runtime-pins.js";
-import * as temporaryState from "../../infra/tmp-o-dir.js";
+import * as temporaryState from "../../infra/tmp-aurotrone-dir.js";
 import { createUpdateRun, getUpdateRun } from "../../infra/update-run-ledger.js";
 import * as exec from "../../process/exec.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
 import { firstWrittenJsonArg } from "../test-runtime-capture.js";
 import { stubNodeRuntime } from "../update-cli/update-command-runtime-recovery.test-support.js";
 import { nativeResult } from "../update-cli/update-command-service-fixtures.test-support.js";
@@ -51,7 +51,7 @@ const native = vi.hoisted(() => ({
   serviceRuntime:
     vi.fn<typeof import("../../daemon/systemd-runtime.js").readSystemdServiceRuntime>(),
   note: vi.fn<(message: string, title?: string) => void>(),
-  writeConfig: vi.fn<(config: OConfig) => Promise<OConfig>>(async (config) => config),
+  writeConfig: vi.fn<(config: AurotroneConfig) => Promise<AurotroneConfig>>(async (config) => config),
   config: {
     gateway: {
       mode: "local" as const,
@@ -70,9 +70,9 @@ const native = vi.hoisted(() => ({
 }));
 vi.mock("../../../packages/terminal-core/src/note.js", () => ({ note: native.note }));
 vi.mock("../../runtime.js", () => ({ defaultRuntime: native.runtime }));
-vi.mock("../../infra/o-root.js", async (original) => ({
-  ...(await original<typeof import("../../infra/o-root.js")>()),
-  resolveOPackageRoot: async () => native.root,
+vi.mock("../../infra/aurotrone-root.js", async (original) => ({
+  ...(await original<typeof import("../../infra/aurotrone-root.js")>()),
+  resolveAurotronePackageRoot: async () => native.root,
 }));
 vi.mock("../../config/io.js", async (original) => ({
   ...(await original<typeof import("../../config/io.js")>()),
@@ -140,7 +140,7 @@ vi.mock("../../daemon/exec-file.js", async (importOriginal) => ({
         (args.length === 4 &&
           args[1] === "is-active" &&
           args[2] === "--quiet" &&
-          args[3] === "o-gateway.service")
+          args[3] === "aurotrone-gateway.service")
       )
     ) {
       throw new Error(`Unexpected native command in installer fixture: ${command}`);
@@ -161,11 +161,11 @@ vi.mock("../../daemon/systemd-scope.js", async (original) => ({
   isSystemdServiceAbsent: async () => false,
   findSystemdGatewayInstallation: async () => ({
     kind: "user",
-    user: { scope: "user", unitName: "o-gateway.service", unitPath: native.source },
+    user: { scope: "user", unitName: "aurotrone-gateway.service", unitPath: native.source },
   }),
   findInstalledSystemdGatewayScope: async () => ({
     scope: "user",
-    unitName: "o-gateway.service",
+    unitName: "aurotrone-gateway.service",
     unitPath: native.source,
   }),
 }));
@@ -204,7 +204,7 @@ beforeEach(() => {
   stubNodeRuntime();
 });
 afterEach(() => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   process.env = originalEnv;
   process.argv = originalArgv;
   vi.restoreAllMocks();
@@ -226,7 +226,7 @@ async function fixture(
   await writeJson(path.join(native.root, "package.json"), {
     name: "aurotrone",
     version: "2026.9.5",
-    ...(cliBinDir ? { bin: { aurotrone: "o.mjs" } } : {}),
+    ...(cliBinDir ? { bin: { aurotrone: "aurotrone.mjs" } } : {}),
   });
   process.env = {
     NODE_ENV: "test",
@@ -243,7 +243,7 @@ async function fixture(
   let initialCli = entry;
   if (cliBinDir) {
     await fs.mkdir(cliBinDir, { recursive: true, mode: 0o700 });
-    const publicEntry = path.join(native.root, "o.mjs");
+    const publicEntry = path.join(native.root, "aurotrone.mjs");
     await writeFixture(publicEntry, '#!/usr/bin/env node\nimport "./dist/index.js";\n', 0o700);
     initialCli = path.join(cliBinDir, "aurotrone");
     await fs.symlink(publicEntry, initialCli);
@@ -256,7 +256,7 @@ async function fixture(
   mockSystemAccountHome();
   const control = path.join(home, "control");
   await fs.mkdir(control, { mode: 0o700 });
-  vi.spyOn(temporaryState, "resolvePreferredOTmpDir").mockReturnValue(control);
+  vi.spyOn(temporaryState, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
   const readFile = fs.readFile.bind(fs);
   vi.spyOn(fs, "readFile").mockImplementation(async (...args) => {
     if (typeof args[0] === "string" && args[0].startsWith("/proc/self/fdinfo/")) {
@@ -401,7 +401,7 @@ function expectPlistInteger(content: string, key: string, value: number) {
 async function runStandaloneDoctor(
   mode: "direct" | "maintenance" = "direct",
   running = true,
-  config: OConfig = native.config,
+  config: AurotroneConfig = native.config,
   approveConfigRepair = false,
   admission?: { restore: () => void; installation: () => void },
 ) {
@@ -710,7 +710,7 @@ describe.skipIf(process.platform === "win32")("service definition repair", () =>
       const { stdoutPath } = resolveGatewaySupervisorLogPaths(process.env);
       const original = buildLaunchAgentPlist({
         ...plan,
-        label: "ai.o.gateway",
+        label: "ai.aurotrone.gateway",
         comment: "Aurotrone Gateway",
         stdoutPath,
         stderrPath: stdoutPath,
@@ -767,7 +767,7 @@ describe.skipIf(process.platform === "win32")("service definition repair", () =>
     async (reason) => {
       const f = await fixture();
       const before = await fs.readdir(path.dirname(f.source));
-      let config: OConfig = native.config;
+      let config: AurotroneConfig = native.config;
       if (reason === "unapproved token") {
         config = { gateway: { mode: "local", port: 19137, auth: { mode: "token" } } };
         await writeJson(process.env.AUROTRONE_CONFIG_PATH!, config);

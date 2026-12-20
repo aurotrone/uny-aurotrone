@@ -73,7 +73,7 @@ export class WebSearchProviderError extends Error {
       result: {
         error: "provider_error",
         message,
-        docs: "https://docs.o.ai/tools/web",
+        docs: "https://docs.aurotrone.ai/tools/web",
       },
     };
   }

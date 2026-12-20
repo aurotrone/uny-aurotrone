@@ -9,7 +9,7 @@ it("parses readable math without requiring browser custom elements", () => {
   const parser = new MarkdownIt();
   installMarkdownMath(parser);
   const html = parser.render("Inline \\(x\\).\n\n$$x^2$$");
-  expect(html).toContain('data-display="false">\\(x\\)</o-markdown-math>');
-  expect(html).toContain('data-display="true" tabindex="0">$$x^2$$</o-markdown-math>');
+  expect(html).toContain('data-display="false">\\(x\\)</aurotrone-markdown-math>');
+  expect(html).toContain('data-display="true" tabindex="0">$$x^2$$</aurotrone-markdown-math>');
   expect(html).not.toContain('class="katex"');
 });

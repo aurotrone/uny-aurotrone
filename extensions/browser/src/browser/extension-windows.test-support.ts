@@ -10,7 +10,7 @@ import type { windowsNativePlatform } from "./extension-windows-platform.js";
 export function windowsFixture() {
   const context: win.NativeWindowsContext = {
     nodePath: "C:\\Program Files\\nodejs\\node.exe",
-    cliPath: "C:\\Aurotrone\\o.mjs",
+    cliPath: "C:\\Aurotrone\\aurotrone.mjs",
     stateDir: "C:\\Users\\Fixture\\.aurotrone",
     configPath: "C:\\Users\\Fixture\\.aurotrone\\aurotrone.json",
     browserProfile: "chrome",
@@ -22,7 +22,7 @@ export function windowsFixture() {
   const generation = "12345678-1234-4234-8234-123456789abc";
   const dir = path.win32.join(
     identity.localAppData,
-    "OTray/browser-native/generations",
+    "AurotroneTray/browser-native/generations",
     generation,
   );
   const installed = (name: string) => path.win32.join(dir, name);
@@ -64,7 +64,7 @@ export function windowsFixture() {
     files.set(
       installation.receiptPath,
       json({
-        owner: "o-browser-native-host",
+        owner: "aurotrone-browser-native-host",
         version: 1,
         generation,
         ownerSid: identity.sid,

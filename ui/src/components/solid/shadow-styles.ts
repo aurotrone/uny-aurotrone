@@ -11,7 +11,7 @@ export function retainShadowStyles(root: Document | ShadowRoot, styles: readonly
     let sheet = sheets.get(css);
     if (!sheet) {
       const element = doc.createElement("style");
-      element.setAttribute("data-o-overlay-style", "");
+      element.setAttribute("data-aurotrone-overlay-style", "");
       element.textContent = css;
       target.append(element);
       sheet = { element, references: 0 };

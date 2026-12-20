@@ -59,18 +59,18 @@ beforeEach(() => {
   state.snapshot = undefined;
 });
 afterEach(() => {
-  Reflect.deleteProperty(globalThis, Symbol.for("o.perf.sreHeapBallast"));
+  Reflect.deleteProperty(globalThis, Symbol.for("aurotrone.perf.sreHeapBallast"));
   vi.clearAllMocks();
 });
 it("prepares ballast before measurement and records pressure at both boundaries", async () => {
   await import("../../scripts/perf/sre-heap-ballast-preload.mjs");
   expect(state.calls).toBe(0);
-  expect(Reflect.get(globalThis, Symbol.for("o.perf.sreHeapBallast"))).toEqual([]);
+  expect(Reflect.get(globalThis, Symbol.for("aurotrone.perf.sreHeapBallast"))).toEqual([]);
   state.prepare!();
   expect(state.snapshot!()).toMatchObject({ startSample: undefined, stopSample: undefined });
-  expect(Reflect.get(globalThis, Symbol.for("o.perf.sreHeapBallast"))).toHaveLength(1);
+  expect(Reflect.get(globalThis, Symbol.for("aurotrone.perf.sreHeapBallast"))).toHaveLength(1);
   state.start!();
-  expect(Reflect.get(globalThis, Symbol.for("o.perf.sreHeapBallast"))).toHaveLength(1);
+  expect(Reflect.get(globalThis, Symbol.for("aurotrone.perf.sreHeapBallast"))).toHaveLength(1);
   state.stop!();
   const goal = Math.floor(state.heapLimit * 0.8);
   expect(state.snapshot!()).toMatchObject({
@@ -112,7 +112,7 @@ it.for([32, 48, 64])(
         const retained = getHeapStatistics().used_heap_size + bias;
         assert(retained >= goal - 2 * 1024 ** 2, JSON.stringify({ retained, goal }));
         assert(retained <= limit - 256 * 1024 ** 2);
-        const chunks = globalThis[Symbol.for("o.perf.sreHeapBallast")];
+        const chunks = globalThis[Symbol.for("aurotrone.perf.sreHeapBallast")];
         assert(chunks.length > 0);
         assert(chunks.every(chunk => chunk[0] === 0.5 && chunk.at(-1) === 0.5));
       } finally { inspector.disconnect(); }`,
@@ -129,11 +129,11 @@ it("refuses allocation before touching the heap when containment is unverified",
   state.rejectBoundary = true;
   expect(() => state.prepare!()).toThrow("unverified boundary");
   expect(state.calls).toBe(0);
-  expect(Reflect.get(globalThis, Symbol.for("o.perf.sreHeapBallast"))).toEqual([]);
+  expect(Reflect.get(globalThis, Symbol.for("aurotrone.perf.sreHeapBallast"))).toEqual([]);
 });
 it("retains the young-generation reserve requirement", async () => {
   await import("../../scripts/perf/sre-heap-ballast-preload.mjs");
   state.heapLimit = 1024 ** 3;
   expect(() => state.prepare!()).toThrow("young-generation reserve");
-  expect(Reflect.get(globalThis, Symbol.for("o.perf.sreHeapBallast"))).toEqual([]);
+  expect(Reflect.get(globalThis, Symbol.for("aurotrone.perf.sreHeapBallast"))).toEqual([]);
 });

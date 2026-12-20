@@ -1,14 +1,14 @@
 import Foundation
-import OKit
+import AurotroneKit
 
 extension NodeAppModel {
-    private static let watchRiskPriorities: [(risk: OWatchRisk, priority: ONotificationPriority)] = [
+    private static let watchRiskPriorities: [(risk: AurotroneWatchRisk, priority: AurotroneNotificationPriority)] = [
         (.low, .passive),
         (.medium, .active),
         (.high, .timeSensitive),
     ]
 
-    static func normalizeWatchNotifyParams(_ params: OWatchNotifyParams) -> OWatchNotifyParams {
+    static func normalizeWatchNotifyParams(_ params: AurotroneWatchNotifyParams) -> AurotroneWatchNotifyParams {
         var normalized = params
         normalized.title = params.title.trimmingCharacters(in: .whitespacesAndNewlines)
         normalized.body = params.body.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -29,15 +29,15 @@ extension NodeAppModel {
     }
 
     static func normalizeWatchActions(
-        _ actions: [OWatchAction]?,
+        _ actions: [AurotroneWatchAction]?,
         kind: String?,
-        promptId: String?) -> [OWatchAction]
+        promptId: String?) -> [AurotroneWatchAction]
     {
-        let provided = (actions ?? []).compactMap { action -> OWatchAction? in
+        let provided = (actions ?? []).compactMap { action -> AurotroneWatchAction? in
             let id = action.id.trimmingCharacters(in: .whitespacesAndNewlines)
             let label = action.label.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !id.isEmpty, !label.isEmpty else { return nil }
-            return OWatchAction(
+            return AurotroneWatchAction(
                 id: id,
                 label: label,
                 style: self.trimmedOrNil(action.style))
@@ -52,22 +52,22 @@ extension NodeAppModel {
         }
 
         let normalizedKind = kind?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() ?? ""
-        let actions: [OWatchAction] = if normalizedKind.contains("approval") || normalizedKind
+        let actions: [AurotroneWatchAction] = if normalizedKind.contains("approval") || normalizedKind
             .contains("approve")
         {
             [
-                OWatchAction(id: "approve", label: "Approve"),
-                OWatchAction(id: "decline", label: "Decline", style: "destructive"),
+                AurotroneWatchAction(id: "approve", label: "Approve"),
+                AurotroneWatchAction(id: "decline", label: "Decline", style: "destructive"),
             ]
         } else {
             [
-                OWatchAction(id: "done", label: "Done"),
-                OWatchAction(id: "snooze_10m", label: "Snooze 10m"),
+                AurotroneWatchAction(id: "done", label: "Done"),
+                AurotroneWatchAction(id: "snooze_10m", label: "Snooze 10m"),
             ]
         }
         return actions + [
-            OWatchAction(id: "open_phone", label: "Open iPhone"),
-            OWatchAction(id: "escalate", label: "Escalate"),
+            AurotroneWatchAction(id: "open_phone", label: "Open iPhone"),
+            AurotroneWatchAction(id: "escalate", label: "Escalate"),
         ]
     }
 

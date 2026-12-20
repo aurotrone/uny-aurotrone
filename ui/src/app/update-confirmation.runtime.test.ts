@@ -65,7 +65,7 @@ const GIT_AVAILABLE: UpdateAvailable = {
   latestVersion: "2026.9.5",
   currentSha: "a".repeat(40),
   upstreamSha: "b".repeat(40),
-  repositoryUrl: "https://github.com/example/o",
+  repositoryUrl: "https://github.com/example/aurotrone",
   commitsBehind: 3,
 };
 
@@ -83,7 +83,7 @@ function installNativeBridge(): ReturnType<typeof vi.fn> {
   const postMessage = vi.fn();
   Object.defineProperty(window, "webkit", {
     configurable: true,
-    value: { messageHandlers: { oUpdate: { postMessage } } },
+    value: { messageHandlers: { aurotroneUpdate: { postMessage } } },
   });
   return postMessage;
 }
@@ -129,7 +129,7 @@ it.each(["current", "unknown"] as const)(
 );
 
 afterEach(() => {
-  document.body.querySelector("o-modal-dialog")?.dispatchEvent(new Event("modal-cancel"));
+  document.body.querySelector("aurotrone-modal-dialog")?.dispatchEvent(new Event("modal-cancel"));
   document.body.replaceChildren();
   restoreDialogPolyfill();
   restorePropertyDescriptor(window, "webkit", originalWebkit);
@@ -244,7 +244,7 @@ it.each(["absent", "unavailable", "refreshed", "campaign", "moved campaign"] as 
         ? undefined
         : comparison === "refreshed"
           ? `https://github.com/example/refreshed/compare/${"c".repeat(40)}...${"d".repeat(40)}`
-          : `https://github.com/example/o/compare/${"a".repeat(40)}...${"b".repeat(40)}`,
+          : `https://github.com/example/aurotrone/compare/${"a".repeat(40)}...${"b".repeat(40)}`,
     );
     expect(modal.textContent).not.toContain("a".repeat(40));
     findButton("Cancel").click();
@@ -254,9 +254,9 @@ it.each(["absent", "unavailable", "refreshed", "campaign", "moved campaign"] as 
 
 it.each([
   undefined,
-  "https://gitlab.com/example/o",
-  "https://github.com.evil.invalid/example/o",
-  "https://example-user:example-password@github.com/example/o",
+  "https://gitlab.com/example/aurotrone",
+  "https://github.com.evil.invalid/example/aurotrone",
+  "https://example-user:example-password@github.com/example/aurotrone",
   "javascript:alert(1)",
 ])("keeps revisions readable without a supported GitHub link: %s", async (repositoryUrl) => {
   const { settled } = startUpdate({
@@ -342,7 +342,7 @@ it("keeps a repeated request from stacking a second confirmation or update", asy
   await getRenderedModalDialog(document.body);
 
   await second.settled;
-  expect(document.body.querySelectorAll("o-modal-dialog")).toHaveLength(1);
+  expect(document.body.querySelectorAll("aurotrone-modal-dialog")).toHaveLength(1);
   expect(second.startGatewayUpdate).not.toHaveBeenCalled();
 
   findButton("Update and restart").click();
@@ -398,7 +398,7 @@ it("shows a simple starting state until the progress report arrives", async () =
     progress.resolve({ run });
     await operation;
     await waitForSolid(() =>
-      expect(modal.querySelector("o-update-run-view")).not.toBeNull(),
+      expect(modal.querySelector("aurotrone-update-run-view")).not.toBeNull(),
     );
     expect(modal.textContent).not.toContain(starting);
     expect(modal.querySelector(".update-run-view")?.getAttribute("data-run-id")).toBe(run.runId);
@@ -409,7 +409,7 @@ it("shows a simple starting state until the progress report arrives", async () =
     accepted.resolve({ runId: run.runId });
     progress.resolve({ run });
     await operation;
-    document.body.querySelector("o-modal-dialog")?.dispatchEvent(new Event("modal-cancel"));
+    document.body.querySelector("aurotrone-modal-dialog")?.dispatchEvent(new Event("modal-cancel"));
     await settled;
     overlays.dispose();
   }
@@ -440,7 +440,7 @@ it.each([
   await stream.push({ busy: true, connected: false });
   expect(modal.textContent).toContain("Reconnecting…");
   expect(modal.textContent).not.toContain("aurotrone triage");
-  expect(document.body.querySelector("o-modal-dialog")).not.toBeNull();
+  expect(document.body.querySelector("aurotrone-modal-dialog")).not.toBeNull();
 
   await stream.push({ failure });
   expect(modal.textContent).toContain(failure);
@@ -466,7 +466,7 @@ it("keeps the server success report visible across restart until the operator cl
   findButton("Update and restart").click();
   const restarting = createUpdateRunFixture({ phase: "restarting" });
   await stream.push({ run: restarting, busy: true, connected: false });
-  const view = document.body.querySelector("o-update-run-view")!;
+  const view = document.body.querySelector("aurotrone-update-run-view")!;
   await waitForSolid(() => expect(view.textContent).toContain("Gateway restarting…"));
   await stream.push({
     run: createUpdateRunFixture({
@@ -477,7 +477,7 @@ it("keeps the server success report visible across restart until the operator cl
     }),
   });
   flush();
-  expect(document.body.querySelector("o-modal-dialog")).not.toBeNull();
+  expect(document.body.querySelector("aurotrone-modal-dialog")).not.toBeNull();
   expect(view.querySelector(".update-run-view__report")?.textContent).toContain(
     "Aurotrone updated to 2026.9.2",
   );
@@ -521,9 +521,9 @@ it.each([
       });
     const dismiss = () =>
       document.body
-        .querySelector("o-modal-dialog")
+        .querySelector("aurotrone-modal-dialog")
         ?.dispatchEvent(new Event("modal-cancel"));
-    const headline = () => document.body.querySelector("o-update-run-view h3")?.textContent;
+    const headline = () => document.body.querySelector("aurotrone-update-run-view h3")?.textContent;
     const publish = async (patch: Partial<typeof current>) => {
       current = createUpdateRunFixture({
         ...current,
@@ -652,7 +652,7 @@ it("keeps retained progress static after a reconnect until the run is read again
         "Couldn’t check the update status. Run status read failed",
       ),
     );
-    expect(modal.textContent).not.toContain("Couldn’t update O.");
+    expect(modal.textContent).not.toContain("Couldn’t update Aurotrone.");
     expect(details()).toBe("No step details recorded yet.");
     expect(buildRow()).not.toContain("·");
     expect(findButton("Check status").disabled).toBe(false);
@@ -662,7 +662,7 @@ it("keeps retained progress static after a reconnect until the run is read again
     await waitForSolid(() => expect(details()).toContain("Running for 1m 30s"));
     expect(buildRow()).toContain("In progress · 1m 30s");
   } finally {
-    document.body.querySelector("o-modal-dialog")?.dispatchEvent(new Event("modal-cancel"));
+    document.body.querySelector("aurotrone-modal-dialog")?.dispatchEvent(new Event("modal-cancel"));
     await settled;
     overlays.dispose();
     vi.useRealTimers();
@@ -714,12 +714,12 @@ it.each(["close", "retire"] as const)(
       await pending.promise;
       await flushMicrotasks();
       flush();
-      expect(document.body.querySelector("o-modal-dialog")).toBeNull();
+      expect(document.body.querySelector("aurotrone-modal-dialog")).toBeNull();
       expect(stream.stopWatching).toHaveBeenCalledOnce();
     } finally {
       pending.resolve(false);
       document.body
-        .querySelector("o-modal-dialog")
+        .querySelector("aurotrone-modal-dialog")
         ?.dispatchEvent(new Event("modal-cancel"));
       await settled;
     }
@@ -751,12 +751,12 @@ it.each(["existing", "started", "initial"] as const)(
         findButton("Update and restart").click();
         await stream.push(progress);
       }
-      expect(document.body.querySelector("o-update-run-view")).not.toBeNull();
+      expect(document.body.querySelector("aurotrone-update-run-view")).not.toBeNull();
       await stream.push({ connected: false });
     }
     expect(stream.stopWatching).toHaveBeenCalledOnce();
 
-    expect(document.body.querySelector("o-modal-dialog")).toBeNull();
+    expect(document.body.querySelector("aurotrone-modal-dialog")).toBeNull();
     expect(document.body.classList.contains("update-dialog-open")).toBe(false);
     expect(stream.stopped).toBe(true);
     expect(onAcknowledge).not.toHaveBeenCalled();
@@ -817,7 +817,7 @@ it.each([
       updateAvailable: watch ? UPDATE_AVAILABLE : null,
     });
     const { modal } = await getRenderedModalDialog(document.body);
-    expect(document.body.querySelector("o-update-run-view")).not.toBeNull();
+    expect(document.body.querySelector("aurotrone-update-run-view")).not.toBeNull();
     expect(startGatewayUpdate).not.toHaveBeenCalled();
     const labels = new Set(
       [...modal.querySelectorAll("button")].map((button) => button.textContent?.trim()),
@@ -992,7 +992,7 @@ it.each([
       );
     } finally {
       document.body
-        .querySelector("o-modal-dialog")
+        .querySelector("aurotrone-modal-dialog")
         ?.dispatchEvent(new Event("modal-cancel"));
       await settled;
       await operation;

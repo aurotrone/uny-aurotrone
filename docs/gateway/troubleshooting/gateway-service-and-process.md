@@ -91,7 +91,7 @@ Use when channels (Telegram, WhatsApp, etc.) on a macOS host go quiet for minute
 ls ~/.aurotrone/logs/stability/ | tail -5
 aurotrone gateway stability --bundle latest
 pmset -g log | grep -iE "sleep|wake|maintenance" | tail -50
-launchctl print gui/$UID/ai.o.gateway | grep -E "state|last exit|runs"
+launchctl print gui/$UID/ai.aurotrone.gateway | grep -E "state|last exit|runs"
 ```
 
 Look for:
@@ -104,7 +104,7 @@ Common signatures:
 
 - A stability bundle whose `error.code` is `ENETDOWN` or a sibling code, with the call stack pointing into Node `net` `lookupAndConnect` / `Socket.connect`. Aurotrone `2026.5.26` and newer classify these as benign transient network errors so they no longer propagate to the top-level uncaught handler; if you are on an older release, upgrade first.
 - Long quiet periods that end the instant you connect to the Control UI or SSH into the host: the user-visible activity is what re-arms launchd's respawn gate, not anything the dashboard does to the gateway.
-- `runs` count incrementing across the day with no corresponding `received SIG*; shutting down` line in `~/Library/Logs/o/gateway.log`: clean shutdowns log a signal; transient crashes do not.
+- `runs` count incrementing across the day with no corresponding `received SIG*; shutting down` line in `~/Library/Logs/aurotrone/gateway.log`: clean shutdowns log a signal; transient crashes do not.
 
 What to do:
 
@@ -121,9 +121,9 @@ What to do:
 
    ```bash
    # Example launchd-aware liveness check, suitable for a 5-minute cron or LaunchAgent
-   state=$(launchctl print gui/$UID/ai.o.gateway 2>/dev/null | awk -F'= ' '/state =/ {print $2; exit}')
+   state=$(launchctl print gui/$UID/ai.aurotrone.gateway 2>/dev/null | awk -F'= ' '/state =/ {print $2; exit}')
    if [ "$state" != "running" ]; then
-     launchctl kickstart -k gui/$UID/ai.o.gateway
+     launchctl kickstart -k gui/$UID/ai.aurotrone.gateway
    fi
    ```
 
@@ -151,22 +151,22 @@ Use this when a macOS install keeps restarting every few seconds, `aurotrone`
 health checks flap between healthy and unavailable, and channel dispatch stalls
 even though the service appears to be running.
 
-This happens when both `ai.o.gateway` and
-`ai.o.node` LaunchAgents are active and each injects
+This happens when both `ai.aurotrone.gateway` and
+`ai.aurotrone.node` LaunchAgents are active and each injects
 `AUROTRONE_LAUNCHD_LABEL`. In that state Aurotrone can detect launchd
 supervision, try to hand restart back to launchd, and fall into a fast
 `EADDRINUSE`/respawn loop instead of one stable gateway process.
 
 ```bash
 for i in 1 2 3 4; do
-  ps aux | grep 'o.*index.js' | grep -v grep | awk '{print $2}'
+  ps aux | grep 'aurotrone.*index.js' | grep -v grep | awk '{print $2}'
   sleep 10
 done
 
 aurotrone gateway status --deep
 aurotrone node status
-launchctl print gui/$UID/ai.o.gateway | grep -E 'state|last exit|runs'
-tail -n 80 ~/Library/Logs/o/gateway.log
+launchctl print gui/$UID/ai.aurotrone.gateway | grep -E 'state|last exit|runs'
+tail -n 80 ~/Library/Logs/aurotrone/gateway.log
 ```
 
 Look for:
@@ -175,14 +175,14 @@ Look for:
   process.
 - `EADDRINUSE`, `another gateway instance is already listening`, or repeated
   restart/handoff lines in `gateway.log`.
-- Both `~/Library/LaunchAgents/ai.o.gateway.plist` and
-  `~/Library/LaunchAgents/ai.o.node.plist` loaded at the same time on a
+- Both `~/Library/LaunchAgents/ai.aurotrone.gateway.plist` and
+  `~/Library/LaunchAgents/ai.aurotrone.node.plist` loaded at the same time on a
   host that should only run one managed gateway service.
 
 What to do:
 
 1. If this host should only run the Gateway service, remove the managed node
-   service through O. **Skip this step** if you actively rely on the node
+   service through Aurotrone. **Skip this step** if you actively rely on the node
    service for remote node features; uninstalling it stops those features on
    this host:
 
@@ -191,22 +191,22 @@ What to do:
    ```
 
 2. Install a persistent Gateway wrapper that clears the inherited launchd
-   markers before starting O. Use the supported `--wrapper` option; do
+   markers before starting Aurotrone. Use the supported `--wrapper` option; do
    not edit the generated file under `~/.aurotrone/service-env/`, because service
    reinstall, update, and doctor repair regenerate that file:
 
    ```bash
    mkdir -p ~/.local/bin
-   cat >~/.local/bin/o-launchd-workaround <<'EOF'
+   cat >~/.local/bin/aurotrone-launchd-workaround <<'EOF'
    #!/bin/sh
    set -eu
    unset AUROTRONE_LAUNCHD_LABEL LAUNCH_JOB_LABEL LAUNCH_JOB_NAME XPC_SERVICE_NAME || true
    exec aurotrone "$@"
    EOF
-   chmod 700 ~/.local/bin/o-launchd-workaround
+   chmod 700 ~/.local/bin/aurotrone-launchd-workaround
 
    aurotrone gateway install \
-     --wrapper ~/.local/bin/o-launchd-workaround \
+     --wrapper ~/.local/bin/aurotrone-launchd-workaround \
      --force
    ```
 
@@ -219,7 +219,7 @@ What to do:
    aurotrone gateway status --deep --require-rpc
 
    for i in 1 2 3 4; do
-     ps aux | grep 'o.*index.js' | grep -v grep | awk '{print $2}'
+     ps aux | grep 'aurotrone.*index.js' | grep -v grep | awk '{print $2}'
      sleep 10
    done
    ```
@@ -232,7 +232,7 @@ What to do:
 
    ```bash
    AUROTRONE_WRAPPER= aurotrone gateway install --force
-   rm ~/.local/bin/o-launchd-workaround
+   rm ~/.local/bin/aurotrone-launchd-workaround
    ```
 
 Related:
@@ -260,13 +260,13 @@ user service, use `systemctl --user` without `sudo`; its hard core limit cannot
 exceed the user manager's inherited limit.
 
 ```bash
-sudo systemctl edit o-gateway.service
+sudo systemctl edit aurotrone-gateway.service
 # Add this drop-in:
 # [Service]
 # LimitCORE=infinity
 
 sudo systemctl daemon-reload
-sudo systemctl show o-gateway.service -p LimitCORE -p MainPID
+sudo systemctl show aurotrone-gateway.service -p LimitCORE -p MainPID
 sysctl kernel.core_pattern
 ```
 
@@ -294,8 +294,8 @@ Choose the capture backend indicated by `kernel.core_pattern`:
   ```bash
   # Record the old value so it can be restored after the investigation.
   sysctl kernel.core_pattern
-  sudo install -d -m 0700 -o <gateway-user> -g <gateway-group> /var/lib/o-cores
-  sudo sysctl -w 'kernel.core_pattern=/var/lib/o-cores/core.%e.%p.%t'
+  sudo install -d -m 0700 -o <gateway-user> -g <gateway-group> /var/lib/aurotrone-cores
+  sudo sysctl -w 'kernel.core_pattern=/var/lib/aurotrone-cores/core.%e.%p.%t'
   ```
 
   `core_pattern` is host-wide: this replaces capture for other processes too.

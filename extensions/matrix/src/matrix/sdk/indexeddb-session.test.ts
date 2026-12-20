@@ -1,6 +1,6 @@
 import "fake-indexeddb/auto";
 import { indexedDB as snapshotFactory } from "fake-indexeddb";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { afterEach, expect, it, vi } from "vitest";
 import { requestResult } from "./idb-persistence.test-helpers.js";
 import { beginMatrixSdkIndexedDbSession } from "./indexeddb-session.js";

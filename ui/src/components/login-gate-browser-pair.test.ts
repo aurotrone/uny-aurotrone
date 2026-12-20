@@ -125,20 +125,20 @@ describe("browser pairing", () => {
   });
 
   it("hides direct pairing on remote ingress and embedded ID transport", () => {
-    document.documentElement.setAttribute("data-o-remote-ingress", "true");
+    document.documentElement.setAttribute("data-aurotrone-remote-ingress", "true");
     try {
       expect(canPairBrowserWithGateway(gatewayUrl, "")).toBe(false);
     } finally {
-      document.documentElement.removeAttribute("data-o-remote-ingress");
+      document.documentElement.removeAttribute("data-aurotrone-remote-ingress");
     }
-    document.documentElement.setAttribute("data-o-id-enabled", "true");
-    document.documentElement.setAttribute("data-o-control-ui-base-path", "");
-    vi.stubGlobal("__oTransport", {});
+    document.documentElement.setAttribute("data-aurotrone-id-enabled", "true");
+    document.documentElement.setAttribute("data-aurotrone-control-ui-base-path", "");
+    vi.stubGlobal("__aurotroneTransport", {});
     try {
       expect(canPairBrowserWithGateway(gatewayUrl, "")).toBe(false);
     } finally {
-      document.documentElement.removeAttribute("data-o-id-enabled");
-      document.documentElement.removeAttribute("data-o-control-ui-base-path");
+      document.documentElement.removeAttribute("data-aurotrone-id-enabled");
+      document.documentElement.removeAttribute("data-aurotrone-control-ui-base-path");
     }
   });
 
@@ -300,7 +300,7 @@ describe("browser pairing", () => {
       throw new Error("Cancel did not send a withdrawal request");
     }
     const [url, init] = cancellationRequest;
-    expect(url).toBe("/__o__/browser-pair/cancel");
+    expect(url).toBe("/__aurotrone__/browser-pair/cancel");
     expect(JSON.parse(String(init.body))).toMatchObject({
       requestId: "request-1",
       deviceId: "0123456789abcdef",

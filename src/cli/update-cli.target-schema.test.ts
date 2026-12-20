@@ -54,14 +54,14 @@ describe("update-cli", () => {
       packageTargetStatus({ schemaVersions: { state: 3, agent: 11 } }),
     );
     const inspectedStates: Array<string | undefined> = [];
-    mocks.databasePreflightMocks.preflightODatabaseSchemas.mockImplementation(({ env }) => {
+    mocks.databasePreflightMocks.preflightAurotroneDatabaseSchemas.mockImplementation(({ env }) => {
       inspectedStates.push(env.AUROTRONE_STATE_DIR);
       return {
         incompatible:
           env.AUROTRONE_STATE_DIR === managedState
             ? [
                 newerAgentSchemaFixture(
-                  path.join(managedState, "agents", "worker", "agent", "o-agent.sqlite"),
+                  path.join(managedState, "agents", "worker", "agent", "aurotrone-agent.sqlite"),
                 ),
               ]
             : [],
@@ -86,13 +86,13 @@ describe("update-cli", () => {
       mocks.serviceStart,
       mocks.serviceRestart,
       mocks.managedUpdateHandoff.start,
-      mocks.launchdUpdateCleanupMocks.disableCurrentOUpdateLaunchdJob,
+      mocks.launchdUpdateCleanupMocks.disableCurrentAurotroneUpdateLaunchdJob,
     );
     expect(packageInstall()).toBeUndefined();
   });
 
   it("previews explicit artifacts without claiming staged plugin admission", async () => {
-    await mockPackageInstallAtCaseDir("o-local-preview");
+    await mockPackageInstallAtCaseDir("aurotrone-local-preview");
     await runUpdate({ dryRun: true, json: true, tag: "/tmp/candidate.tgz" });
     expect(check.lastWriteJsonCall()).toMatchObject({
       dryRun: true,
@@ -108,13 +108,13 @@ describe("update-cli", () => {
   });
 
   it("previews a same-version package override as an explicit artifact update", async () => {
-    await mockPackageInstallAtCaseDir("o-same-version-override-preview");
+    await mockPackageInstallAtCaseDir("aurotrone-same-version-override-preview");
     mocks.readPackageVersion.mockResolvedValue("1.0.0");
     primeNpmChannelTag("latest", "1.0.0");
     vi.mocked(cli.fetchNpmPackageTargetStatus).mockResolvedValue(
       packageTargetStatus({ version: "1.0.0" }),
     );
-    const packageSpec = "file:/owned/o-current.tgz";
+    const packageSpec = "file:/owned/aurotrone-current.tgz";
 
     await withEnvAsync({ AUROTRONE_UPDATE_PACKAGE_SPEC: packageSpec }, async () => {
       await runUpdate({ dryRun: true, json: true, restart: false });

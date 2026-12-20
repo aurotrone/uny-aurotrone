@@ -27,8 +27,8 @@ afterEach(() => {
 
 let repoDir: string;
 beforeEach(() => {
-  repoDir = makeTempRepoRoot(tempDirs, "o-plugin-pretag-pack-");
-  writeJsonFile(join(repoDir, "package.json"), { name: "o-test-root", type: "module" });
+  repoDir = makeTempRepoRoot(tempDirs, "aurotrone-plugin-pretag-pack-");
+  writeJsonFile(join(repoDir, "package.json"), { name: "aurotrone-test-root", type: "module" });
   writePublishablePluginFixture(repoDir, {
     version: "2026.4.10",
     publishTo: "both",

@@ -2,12 +2,12 @@ import fs from "node:fs/promises";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import path from "node:path";
 import { json } from "node:stream/consumers";
-import { readMemorySearchManagerStatus } from "o/plugin-sdk/memory-core-host-engine-storage";
-import type { OConfig } from "o/plugin-sdk/memory-core-host-runtime-core";
+import { readMemorySearchManagerStatus } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/memory-core-host-runtime-core";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "o/plugin-sdk/sqlite-runtime-testing";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterAll, afterEach, beforeEach, expect, it, vi } from "vitest";
 import { listenOnLoopback } from "../../test-support/hanging-loopback-server.js";
 import { createMemoryForgetFixture } from "./memory-forget.test-helpers.js";
@@ -69,7 +69,7 @@ vi.setConfig({ testTimeout: 240_000 });
 let workspace = "";
 let state: Awaited<ReturnType<typeof createMemoryForgetFixture>>;
 
-function implicitConfig(baseUrl: string, model = "text-embedding-3-small"): OConfig {
+function implicitConfig(baseUrl: string, model = "text-embedding-3-small"): AurotroneConfig {
   return isolateMemoryManagerTestConfig({
     models: {
       providers: {
@@ -78,10 +78,10 @@ function implicitConfig(baseUrl: string, model = "text-embedding-3-small"): OCon
     },
     memory: { search: { model, query: { minScore: 0 } } },
     agents: { defaults: { workspace }, entries: { main: {} } },
-  } as OConfig);
+  } as AurotroneConfig);
 }
 
-async function searchOnce(cfg: OConfig, query: string) {
+async function searchOnce(cfg: AurotroneConfig, query: string) {
   const tool = createMemorySearchTool({ config: cfg, agentId: "main", oneShotCliRun: true });
   if (!tool) {
     throw new Error("memory_search tool missing");
@@ -90,12 +90,12 @@ async function searchOnce(cfg: OConfig, query: string) {
     return (await tool.execute(query, { query, corpus: "memory" })).details;
   } finally {
     await closeAllMemorySearchManagers();
-    await closeOAgentDatabasesAsync();
-    closeOAgentDatabasesForTest();
+    await closeAurotroneAgentDatabasesAsync();
+    closeAurotroneAgentDatabasesForTest();
   }
 }
 
-async function readRecordedStatus(cfg: OConfig, purpose: "status" | "cli" = "status") {
+async function readRecordedStatus(cfg: AurotroneConfig, purpose: "status" | "cli" = "status") {
   const { manager } = await getMemorySearchManager({ cfg, agentId: "main", purpose });
   try {
     const refusal = (await readMemorySearchManagerStatus(manager!)).custom?.embeddingRefusal;
@@ -109,7 +109,7 @@ async function readRecordedStatus(cfg: OConfig, purpose: "status" | "cli" = "sta
 afterAll(() => vi.resetConfig());
 
 beforeEach(async () => {
-  state = await createMemoryForgetFixture("o-mem-embedding-refusal-");
+  state = await createMemoryForgetFixture("aurotrone-mem-embedding-refusal-");
   workspace = state.workspaceDir;
   await fs.mkdir(path.join(workspace, "memory"));
   await fs.writeFile(path.join(workspace, "memory", "deadline.md"), "Zebra deadline is Friday.");

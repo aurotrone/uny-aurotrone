@@ -21,7 +21,7 @@ const mocks = await vi.hoisted(async () => ({
   readCurrentConfigForPolicyCheck: vi.fn(),
   listConfiguredMcpServers: vi.fn(),
   applyTemplateAddPlanStateless: vi.fn(),
-  withOStateLease: vi.fn(),
+  withAurotroneStateLease: vi.fn(),
   leaseAssertOwned: vi.fn(),
   localAssertCurrent: vi.fn(),
   localSignal: new AbortController().signal,
@@ -59,9 +59,9 @@ vi.mock("../templates/packages.js", async (importOriginal) => ({
   preflightTemplatePackage: mocks.preflightTemplatePackage,
 }));
 
-vi.mock("../state/o-state-lease.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../state/o-state-lease.js")>()),
-  withOStateLease: mocks.withOStateLease,
+vi.mock("../state/aurotrone-state-lease.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../state/aurotrone-state-lease.js")>()),
+  withAurotroneStateLease: mocks.withAurotroneStateLease,
 }));
 
 vi.mock("../templates/add-stateless.js", async (importOriginal) => ({
@@ -146,7 +146,7 @@ describe("templates cli", () => {
       agent: plan.agent,
     }));
     mocks.leaseAssertOwned.mockReset();
-    mocks.withOStateLease
+    mocks.withAurotroneStateLease
       .mockReset()
       .mockImplementation(
         async (_options, run) => await run({ assertOwned: mocks.leaseAssertOwned }),
@@ -169,7 +169,7 @@ describe("templates cli", () => {
 
   it("resolves a registry name to verified artifact bytes for dry-run and scoped Add", async () => {
     const registry = await registryFixture();
-    const workspace = join(tempDirs.make("o-registry-cli-"), "workspace");
+    const workspace = join(tempDirs.make("aurotrone-registry-cli-"), "workspace");
     const preview = await add(["--dry-run", "--json", "--workspace", workspace], registry.name);
     expect(preview).toMatchObject({
       template: {
@@ -182,7 +182,7 @@ describe("templates cli", () => {
     });
     expect(existsSync(workspace)).toBe(false);
     expect(mocks.applyTemplateAddPlanStateless).not.toHaveBeenCalled();
-    expect(mocks.withOStateLease).not.toHaveBeenCalled();
+    expect(mocks.withAurotroneStateLease).not.toHaveBeenCalled();
     expect(mocks.createLocalTemplateConversationAdapters).not.toHaveBeenCalled();
     expect(mocks.loadConfig).not.toHaveBeenCalled();
     expect(mocks.listConfiguredMcpServers).toHaveBeenCalledWith({ observe: false });
@@ -271,7 +271,7 @@ describe("templates cli", () => {
     await runCli(["templates", "inspect", manifestPath, "--json"]);
 
     expect(output()).toMatchObject({
-      schemaVersion: "o.templateInspect.v1",
+      schemaVersion: "aurotrone.templateInspect.v1",
       stability: "experimental",
       valid: true,
       source: { kind: "development", version: "0.0.0-development" },
@@ -293,7 +293,7 @@ describe("templates cli", () => {
     await add(args, root);
     const blockedActions = agentId === "" ? 2 : 1;
     expect(output()).toMatchObject({
-      schemaVersion: "o.templateAddPlan.v1",
+      schemaVersion: "aurotrone.templateAddPlan.v1",
       stability: "experimental",
       template: { kind: "package", name: "@acme/demo-agent", version: "1.2.3" },
       agent: {
@@ -326,7 +326,7 @@ describe("templates cli", () => {
         server: { command: "node\u001b[2Jevil\narg" },
       },
     });
-    const workspace = join(tempDirs.make("o-templates-add-"), "workspace");
+    const workspace = join(tempDirs.make("aurotrone-templates-add-"), "workspace");
     await runTemplatesAddCommand(manifestPath, { dryRun: true, workspace });
 
     const printed = logLines().join("\n");
@@ -417,14 +417,14 @@ describe("templates cli", () => {
   it("does not apply Add before owning the target agent lease", async () => {
     const manifestPath = await writeManifest();
     const { promise: heldLease, resolve: releaseLease } = createDeferredCore();
-    mocks.withOStateLease.mockImplementationOnce(async (_options, run) => {
+    mocks.withAurotroneStateLease.mockImplementationOnce(async (_options, run) => {
       await heldLease;
       return await run({ assertOwned: mocks.leaseAssertOwned });
     });
     const pending = runCli(["templates", "add", manifestPath, "--json"]);
     try {
-      await vi.waitFor(() => expect(mocks.withOStateLease).toHaveBeenCalledOnce());
-      expect(mocks.withOStateLease).toHaveBeenCalledWith(
+      await vi.waitFor(() => expect(mocks.withAurotroneStateLease).toHaveBeenCalledOnce());
+      expect(mocks.withAurotroneStateLease).toHaveBeenCalledWith(
         expect.objectContaining({ scope: "core:agent-deletion", key: "demo-agent" }),
         expect.any(Function),
       );

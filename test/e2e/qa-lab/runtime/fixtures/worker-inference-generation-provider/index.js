@@ -2,8 +2,8 @@ import { appendFileSync, mkdirSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import { streamSimple } from "o/plugin-sdk/llm";
-import { definePluginEntry } from "o/plugin-sdk/plugin-entry";
+import { streamSimple } from "aurotrone/plugin-sdk/llm";
+import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
 
 const PLUGIN_ID = "qa-worker-generation";
 const PROVIDER_ID = PLUGIN_ID;

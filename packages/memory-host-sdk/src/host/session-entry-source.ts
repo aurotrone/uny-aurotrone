@@ -1,4 +1,4 @@
-import { parseSqliteSessionFileMarker } from "./o-runtime-session.js";
+import { parseSqliteSessionFileMarker } from "./aurotrone-runtime-session.js";
 
 export function resolveBuildSessionSqliteIdentity(
   absPath: string,

@@ -99,7 +99,7 @@ async function openFailedDashboardRefresh(page: Page) {
     dashboardResponse(sessionsResult(key, "Deploy monitor", 1)),
   );
   await page.goto(`${suite.server.baseUrl}dashboards`);
-  const dashboards = page.locator("o-dashboards-page");
+  const dashboards = page.locator("aurotrone-dashboards-page");
   await dashboards.getByText("Deploy monitor", { exact: true }).waitFor();
   await page.clock.install();
   await pauseVirtualClock(page);
@@ -116,7 +116,7 @@ async function openFailedDashboardRefresh(page: Page) {
     retryable: true,
   });
   expect(await dashboards.getByText("Deploy monitor", { exact: true }).isVisible()).toBe(true);
-  expect(await page.locator("o-router-outlet").getAttribute("inert")).toBeNull();
+  expect(await page.locator("aurotrone-router-outlet").getAttribute("inert")).toBeNull();
   await expect.poll(() => dashboards.getByRole("alert").allTextContents()).toHaveLength(1);
   const alert = dashboards.getByRole("alert");
   const alertText = await alert.textContent();
@@ -182,7 +182,7 @@ suite.define(() => {
           },
         );
         await page.goto(`${suite.server.baseUrl}dashboards`);
-        const dashboards = page.locator("o-dashboards-page");
+        const dashboards = page.locator("aurotrone-dashboards-page");
         if (!suspending) {
           await dashboards.getByRole("alert").waitFor();
           expect(await dashboards.getByRole("alert").textContent()).toContain(

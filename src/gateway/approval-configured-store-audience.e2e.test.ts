@@ -30,7 +30,7 @@ const contains = (frames: Frame[], id: string, phase: string, key: string) =>
   );
 
 it("delivers configured-store child approvals to the parent session without routing them to unrelated subscribers", async () => {
-  const home = await setupGatewayTempHome({ prefix: "o-approval-audience-wire-" });
+  const home = await setupGatewayTempHome({ prefix: "aurotrone-approval-audience-wire-" });
   let gateway: Awaited<ReturnType<typeof startGatewayWithClient>> | undefined;
   const peers: Awaited<ReturnType<typeof connectGatewayClient>>[] = [];
   let phase = "Gateway setup";

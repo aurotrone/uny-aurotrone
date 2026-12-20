@@ -1,38 +1,38 @@
 import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { listAgentIds, resolveAgentConfig } from "o/plugin-sdk/agent-scope-runtime";
-import type { ChannelStatusIssue } from "o/plugin-sdk/channel-contract";
+import { listAgentIds, resolveAgentConfig } from "aurotrone/plugin-sdk/agent-scope-runtime";
+import type { ChannelStatusIssue } from "aurotrone/plugin-sdk/channel-contract";
 import {
   buildChannelOutboundSessionRoute,
   createChatChannelPlugin,
   type ChannelPlugin,
-} from "o/plugin-sdk/channel-core";
+} from "aurotrone/plugin-sdk/channel-core";
 import {
   createMessageReceiptFromOutboundResults,
   defineChannelMessageAdapter,
   waitUntilAbort,
-} from "o/plugin-sdk/channel-outbound";
-import { isTrustedProxyAddress } from "o/plugin-sdk/core";
-import { channelReadyPatch, channelStoppedPatch } from "o/plugin-sdk/gateway-runtime";
-import { sendJsonNoStore as writeJsonResponse } from "o/plugin-sdk/http-response-runtime";
-import type { PluginRuntime } from "o/plugin-sdk/runtime-store";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import { isTrustedProxyAddress } from "aurotrone/plugin-sdk/core";
+import { channelReadyPatch, channelStoppedPatch } from "aurotrone/plugin-sdk/gateway-runtime";
+import { sendJsonNoStore as writeJsonResponse } from "aurotrone/plugin-sdk/http-response-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
 import {
   createComputedAccountStatusAdapter,
   createDefaultChannelRuntimeState,
   readAccountStatusSnapshot,
   resolveEnabledConfiguredAccountId,
-} from "o/plugin-sdk/status-helpers";
-import { filterStringEntries, isRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { boundedJsonUtf8Bytes } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/status-helpers";
+import { filterStringEntries, isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { boundedJsonUtf8Bytes } from "aurotrone/plugin-sdk/text-utility-runtime";
 import {
   isRequestBodyLimitError,
   readRequestBodyWithLimit,
   registerPluginHttpRoute,
-} from "o/plugin-sdk/webhook-ingress";
+} from "aurotrone/plugin-sdk/webhook-ingress";
 import {
   runDetachedWebhookWork,
   sendHttpRequestRejection,
-} from "o/plugin-sdk/webhook-request-guards";
+} from "aurotrone/plugin-sdk/webhook-request-guards";
 import { DEFAULT_ACCOUNT_ID } from "./accounts.js";
 import { A2A_CHANNEL_ID, a2aChannelSetupPlugin } from "./channel-base.js";
 import { dispatchA2aInbound } from "./inbound.js";

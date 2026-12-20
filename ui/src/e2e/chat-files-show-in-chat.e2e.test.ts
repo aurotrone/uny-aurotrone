@@ -16,7 +16,7 @@ const upload = (seq: number, content: string, fileName: string) => ({
   role: "user",
   content,
   timestamp: 1_800_000_000_000 + seq * 60_000,
-  __o: {
+  __aurotrone: {
     id: `upload-${seq}`,
     seq,
     media: [
@@ -53,7 +53,7 @@ suite.define(() => {
             role: "assistant",
             content: "The inventory is ready for review.",
             timestamp: 1_800_000_180_000,
-            __o: { id: "inventory", seq: 3 },
+            __aurotrone: { id: "inventory", seq: 3 },
           },
         ],
       },
@@ -99,7 +99,7 @@ suite.define(() => {
       role: i % 2 ? "assistant" : "user",
       content: `Gallery note ${i + 1}.`,
       timestamp: 1_800_000_180_000 + i,
-      __o: { seq: i + 3, id: `note-${i + 1}` },
+      __aurotrone: { seq: i + 3, id: `note-${i + 1}` },
     }));
     const sessionId = "gallery-session";
     const tail = {

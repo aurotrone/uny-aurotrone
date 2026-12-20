@@ -1,24 +1,24 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import type { AgentToolResult } from "o/plugin-sdk/agent-core";
+import type { AgentToolResult } from "aurotrone/plugin-sdk/agent-core";
 import {
   type AnyAgentTool,
   callGatewayTool,
   readGatewayToolOperatorScopes,
-} from "o/plugin-sdk/agent-harness-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   jsonResult,
   readPositiveIntegerParam,
   readStringParam,
-} from "o/plugin-sdk/channel-actions";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { DecisionRuntimeV2 } from "o/plugin-sdk/decisions";
-import { readRuntimeConfig as getRuntimeConfig } from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/channel-actions";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { DecisionRuntimeV2 } from "aurotrone/plugin-sdk/decisions";
+import { readRuntimeConfig as getRuntimeConfig } from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import {
   asNullableRecord,
   normalizeOptionalString,
   readStringValue,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import type { BrowserDashboardResponse } from "./browser-dashboard.types.js";
 import {
   createBrowserNodeProxyRequest,
@@ -215,7 +215,7 @@ export function createBrowserTool(
     runToolBinding?: unknown;
     toolCapabilities?: BrowserToolCapabilities;
   },
-  getConfig: () => OConfig = getRuntimeConfig,
+  getConfig: () => AurotroneConfig = getRuntimeConfig,
 ): AnyAgentTool {
   const { binding, capabilities, metadata } = createBrowserToolDefinition(opts, getConfig);
   return {

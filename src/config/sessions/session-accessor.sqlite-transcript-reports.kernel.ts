@@ -6,7 +6,7 @@ import { createSqliteQueryCache } from "../../infra/kysely-sync.js";
 import { LruCache } from "../../infra/lru-cache.js";
 import { sqlPublicationAnchor } from "../../infra/sql-connection.js";
 import type { AssistantMessage } from "../../llm/types.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { readSessionEntryRow, writeSessionEntry } from "./session-accessor.sqlite-entry-store.js";
 import type { ResolvedTranscriptScope } from "./session-accessor.sqlite-scope.js";
 import { ensureTranscriptHeader } from "./session-accessor.sqlite-transcript-header.js";
@@ -43,7 +43,7 @@ const reportRunIds = createSqliteQueryCache((db) => {
 });
 
 export function prepareTranscriptReportSelection(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   resolved: ResolvedTranscriptScope,
   selection: TranscriptReportSelection,
   generation?: string | null,
@@ -76,7 +76,7 @@ export function prepareTranscriptReportSelection(
 }
 
 export function appendAbortedSessionTranscriptPartialInTransaction(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   resolved: ResolvedTranscriptScope,
   partial: AbortedSessionTranscriptPartial,
   preparedMessage: PreparedTranscriptMessageAppend<Record<string, unknown>>,
@@ -169,7 +169,7 @@ export function prepareCustomTranscriptReport(
 }
 
 export function appendSelectedTranscriptReportInTransaction(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   resolved: ResolvedTranscriptScope,
   appendParentId: string | null,
   report: SelectedTranscriptReport,

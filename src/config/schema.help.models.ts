@@ -72,7 +72,7 @@ export const MODEL_FIELD_HELP: Record<string, string> = {
   "models.providers.*.localService.readyTimeoutMs":
     "Maximum milliseconds to wait for the local model server readiness check after starting the process.",
   "models.providers.*.localService.idleStopMs":
-    "Milliseconds to keep an O-started local model server alive after the last request finishes. Set 0 to keep it alive until Aurotrone exits.",
+    "Milliseconds to keep an Aurotrone-started local model server alive after the last request finishes. Set 0 to keep it alive until Aurotrone exits.",
   "models.providers.*.request":
     "Optional request overrides for model-provider requests, including extra headers, auth overrides, proxy routing, TLS client settings, and optional allowPrivateNetwork for trusted self-hosted endpoints. Use these only when your upstream or enterprise network path requires transport customization.",
   "models.providers.*.request.headers":

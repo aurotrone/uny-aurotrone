@@ -4,9 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { trackSqliteStatementExecutions } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { chatRef } from "../../sessions/chat-ref.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import {
   movePendingDeliveryQueueEntryNamespaceInDatabase,
@@ -23,7 +23,7 @@ import {
   seedDeliveryQueueEntry,
 } from "../delivery-queue-sqlite.test-support.js";
 import type { DeliveryQueueCompletionRetention } from "../delivery-queue-sqlite.types.js";
-import { resolvePreferredOTmpDir } from "../tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../tmp-aurotrone-dir.js";
 import {
   LEGACY_OUTBOUND_DELIVERY_QUEUE_NAME as LEGACY_QUEUE,
   DELIVERY_QUEUE_MEDIA_STAGING_QUEUE_NAME as STAGING_QUEUE,
@@ -38,7 +38,7 @@ describe("outbound delivery namespace ownership", () => {
   let stateDir: string;
 
   const database = () =>
-    openOStateDatabase({ env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } });
+    openAurotroneStateDatabase({ env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } });
   const seed = (queueName: string, entry: Parameters<typeof seedDeliveryQueueEntry>[0]["entry"]) =>
     seedDeliveryQueueEntry({ queueName, entry, stateDir });
   const legacyOwner = (status: "pending" | "failed") => ({
@@ -55,13 +55,13 @@ describe("outbound delivery namespace ownership", () => {
   };
 
   beforeEach(() => {
-    rootDir = fs.mkdtempSync(path.join(resolvePreferredOTmpDir(), "o-dq-owner-"));
+    rootDir = fs.mkdtempSync(path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-dq-owner-"));
     stateDir = path.join(rootDir, "state");
   });
 
   afterEach(async () => {
     vi.useRealTimers();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     fs.rmSync(rootDir, { recursive: true, force: true });
   });
 

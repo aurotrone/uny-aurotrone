@@ -3,8 +3,8 @@ import path from "node:path";
 import { type Command, Option } from "commander";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { defaultRuntime, writeRuntimeJson, writeRuntimeStdout } from "../../runtime.js";
-import { AUROTRONE_DATABASE_SCHEMA_DOCS_URL } from "../../state/o-state-db-contract.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { AUROTRONE_DATABASE_SCHEMA_DOCS_URL } from "../../state/aurotrone-state-db-contract.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { formatCliJsonFailure } from "../failure-output.js";
 import { applyParentDefaultHelpAction } from "./parent-default-help.js";
 
@@ -26,11 +26,11 @@ async function runDatabasePreflight(
   const result =
     options.agentId === undefined
       ? await (
-          await import("../../state/o-database-preflight.js")
-        ).preflightOStateDatabasePath(databasePath)
+          await import("../../state/aurotrone-database-preflight.js")
+        ).preflightAurotroneStateDatabasePath(databasePath)
       : await (
-          await import("../../state/o-agent-schema-inspection.js")
-        ).preflightOAgentDatabasePath(databasePath, options.agentId);
+          await import("../../state/aurotrone-agent-schema-inspection.js")
+        ).preflightAurotroneAgentDatabasePath(databasePath, options.agentId);
   if (options.json) {
     writeRuntimeJson(defaultRuntime, result);
   } else {
@@ -78,40 +78,40 @@ async function inspectDatabaseOwnership(databasePath: string) {
     const [
       { resolveDatabaseEngineSelection },
       { withDatabaseEngineSelection },
-      { executeExistingOStateRead },
+      { executeExistingAurotroneStateRead },
     ] = await Promise.all([
       import("../../infra/database-engine/config.js"),
       import("../../infra/database-engine/context.js"),
-      import("../../state/o-state-db-readonly.js"),
+      import("../../state/aurotrone-state-db-readonly.js"),
     ]);
     const selection = await resolveDatabaseEngineSelection(snapshot.config);
-    const postgresPath = path.resolve(resolveOStateSqlitePath(process.env));
+    const postgresPath = path.resolve(resolveAurotroneStateSqlitePath(process.env));
     const read = await withDatabaseEngineSelection(selection, () =>
-      executeExistingOStateRead(
+      executeExistingAurotroneStateRead(
         { path: postgresPath },
         { type: "stateBootstrap.ownership", input: { pathname: postgresPath } },
       ),
     );
     return { databasePath: postgresPath, ownership: read?.ownership ?? null };
   }
-  const [{ assertCliInspectionSnapshotSize }, { inspectOStateOwnershipAtPath }] =
+  const [{ assertCliInspectionSnapshotSize }, { inspectAurotroneStateOwnershipAtPath }] =
     await Promise.all([
       import("../../infra/sqlite-snapshot-policy.js"),
-      import("../../state/o-state-ownership.js"),
+      import("../../state/aurotrone-state-ownership.js"),
     ]);
   assertCliInspectionSnapshotSize(
     databasePath,
     "Database ownership status",
     "Inspect an existing consolidated backup with aurotrone database preflight <path> instead.",
   );
-  return { databasePath, ownership: inspectOStateOwnershipAtPath(databasePath) };
+  return { databasePath, ownership: inspectAurotroneStateOwnershipAtPath(databasePath) };
 }
 
 async function runDatabaseOwnership(
   options: DatabaseOutputOptions & { manager?: string },
 ): Promise<void> {
   try {
-    const initialPath = path.resolve(resolveOStateSqlitePath(process.env));
+    const initialPath = path.resolve(resolveAurotroneStateSqlitePath(process.env));
     const managerId = options.manager;
     const { databasePath, ownership } =
       managerId === undefined
@@ -130,10 +130,10 @@ async function runDatabaseOwnership(
                 );
               },
               runLocal: async ({ env, assertCurrent }) => {
-                const { claimOStateOwnership } =
-                  await import("../../state/o-state-ownership-operations.js");
+                const { claimAurotroneStateOwnership } =
+                  await import("../../state/aurotrone-state-ownership-operations.js");
                 assertCurrent();
-                return claimOStateOwnership(managerId, { path: initialPath, env });
+                return claimAurotroneStateOwnership(managerId, { path: initialPath, env });
               },
             }),
           };
@@ -191,7 +191,7 @@ export function registerDatabaseCommand(program: Command): void {
     .option("--json", "emit machine-readable JSON", false)
     .action(() =>
       writeRuntimeJson(defaultRuntime, {
-        schema: "o.database-migration-capture.capabilities.v1",
+        schema: "aurotrone.database-migration-capture.capabilities.v1",
         protocol: 1,
         sourceEngine: "sqlite",
         profile: "exact-sqlite-migration",

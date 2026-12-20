@@ -13,7 +13,7 @@ import {
 } from "../plugins/runtime.js";
 import { createPluginRecord } from "../plugins/status.test-helpers.js";
 import { isDeeplyFrozenPlainData } from "../shared/immutable-data.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   createTestProjection,
   holdForeground,
@@ -21,7 +21,7 @@ import {
 import { listProjectedSessions } from "./session-utils-list.js";
 
 it("materializes hosted-workspace metadata from a managed harness without freezing its view", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const cfg = {
       agents: { entries: { main: {} }, defaults: { model: "example/model" } },
     };

@@ -1,4 +1,4 @@
-import { embeddedAgentLog, formatErrorMessage } from "o/plugin-sdk/agent-harness-runtime";
+import { embeddedAgentLog, formatErrorMessage } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import { invalidateCodexComputerFrame } from "./computer-context.js";
 import type { StartedCodexAttemptResources } from "./run-attempt-start.js";
 import { restoreCodexThreadInstructionsAfterCompaction } from "./thread-policy.js";

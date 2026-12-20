@@ -2,14 +2,14 @@ import type { Transferable } from "node:worker_threads";
 import type { SqliteTransactionOptions } from "../infra/sqlite-transaction.js";
 import type { DatabasePathIdentity } from "../infra/sqlite-worker-identity.js";
 import type {
-  OAgentDatabase,
-  OAgentDatabaseOptions,
-} from "./o-agent-db-contract.js";
-import type { OStateDatabase } from "./o-state-db-contract.js";
+  AurotroneAgentDatabase,
+  AurotroneAgentDatabaseOptions,
+} from "./aurotrone-agent-db-contract.js";
+import type { AurotroneStateDatabase } from "./aurotrone-state-db-contract.js";
 
 export type AgentWorkerOperationContext = {
-  open: () => OAgentDatabase;
-  options: OAgentDatabaseOptions & { path: string };
+  open: () => AurotroneAgentDatabase;
+  options: AurotroneAgentDatabaseOptions & { path: string };
   admit: (
     stage: "prepare" | "transaction" | "commit",
     publication?: unknown,
@@ -18,12 +18,12 @@ export type AgentWorkerOperationContext = {
   writeTransaction: <T>(
     operationLabel: string,
     owner: string,
-    write: (current: OAgentDatabase) => T,
+    write: (current: AurotroneAgentDatabase) => T,
     diagnosticContext?: SqliteTransactionOptions["diagnosticContext"],
     singleStatement?: boolean,
   ) => T;
   writeSharedTransaction?: <T>(
     source: DatabasePathIdentity,
-    write: (current: OStateDatabase) => T,
+    write: (current: AurotroneStateDatabase) => T,
   ) => T;
 };

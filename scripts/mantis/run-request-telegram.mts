@@ -107,7 +107,7 @@ async function preflight(candidate: string, image: string) {
   const info = proofImageInspectionSchema.parse(
     JSON.parse(await podman(["image", "inspect", image])),
   )[0];
-  if (!info || info.Config.Labels["org.o.mantis.candidate-sha"] !== candidate) {
+  if (!info || info.Config.Labels["org.aurotrone.mantis.candidate-sha"] !== candidate) {
     throw new Error("Prepared runtime does not match exact candidate");
   }
   const versionName = `mantis-tg-version-${randomUUID()}`;

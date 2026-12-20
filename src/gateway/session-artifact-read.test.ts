@@ -11,10 +11,10 @@ import { resolveSqliteTranscriptReadScope } from "../config/sessions/session-acc
 import { toDatabaseOptions } from "../config/sessions/session-accessor.sqlite-scope-helpers.js";
 import { replaceTranscriptEvents } from "../config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
 import { reconcileSessionTranscriptIndexInTransaction } from "../config/sessions/session-transcript-index.js";
-import { withOAgentDatabaseReadOnly } from "../state/o-agent-db-readonly.js";
-import { runOAgentWriteTransaction } from "../state/o-agent-db.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly.js";
+import { runAurotroneAgentWriteTransaction } from "../state/aurotrone-agent-db.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { readArtifactSummariesFromProjection } from "./session-artifact-read.js";
 import { sessionFileAttachmentMessage } from "./session-file-attachment-message.js";
 
@@ -30,7 +30,7 @@ function readSummariesForKey(
 ) {
   let eventRows = 0;
   const { provideAttachmentProjector, ...queryOptions } = options;
-  const result = withOAgentDatabaseReadOnly((database) => {
+  const result = withAurotroneAgentDatabaseReadOnly((database) => {
     const snapshot = readCurrentProjectionSnapshot(database, resolved, (projection) => {
       const counter = trackSqliteStatementExecutions(
         requireNativeSqliteDatabase(database.db),
@@ -65,7 +65,7 @@ function readSummariesForKey(
 }
 
 it("incrementally scans appended messages and invalidates on branch switch or reset", () =>
-  withOTestState(
+  withAurotroneTestState(
     { scenario: "minimal", label: "artifact-summary-incremental" },
     async (state) => {
       const scope = {
@@ -144,7 +144,7 @@ it("incrementally scans appended messages and invalidates on branch switch or re
       expect(first.value.artifacts).toEqual(firstSnapshot);
 
       const reconcileProjection = () => {
-        runOAgentWriteTransaction(
+        runAurotroneAgentWriteTransaction(
           (writer) => reconcileSessionTranscriptIndexInTransaction(writer.db, scope.sessionId),
           toDatabaseOptions(resolved),
         );
@@ -188,7 +188,7 @@ it("incrementally scans appended messages and invalidates on branch switch or re
   ));
 
 it("reuses the file list for assistant outputs without exposing attachments or renumbering", () =>
-  withOTestState({ scenario: "minimal", label: "artifact-output-roles" }, async (state) => {
+  withAurotroneTestState({ scenario: "minimal", label: "artifact-output-roles" }, async (state) => {
     const scope = {
       agentId: "main",
       sessionId: "artifact-output-session",
@@ -246,7 +246,7 @@ it("reuses the file list for assistant outputs without exposing attachments or r
   }));
 
 it("shares the summary byte budget across keys and keeps large lists cached within it", () =>
-  withOTestState({ scenario: "minimal", label: "artifact-summary-bytes" }, async (state) => {
+  withAurotroneTestState({ scenario: "minimal", label: "artifact-summary-bytes" }, async (state) => {
     const scope = {
       agentId: "main",
       sessionId: "large-artifacts",
@@ -297,7 +297,7 @@ it("shares the summary byte budget across keys and keeps large lists cached with
   }));
 
 it("populates the file list in one pass when assistant outputs run first and retains more than 32 small sessions", () =>
-  withOTestState(
+  withAurotroneTestState(
     { scenario: "minimal", label: "artifact-assistant-first-and-capacity" },
     async (state) => {
       const scope = {
@@ -345,7 +345,7 @@ it("populates the file list in one pass when assistant outputs run first and ret
   ));
 
 it("scans once for oversized assistant-first lists and preserves the full summary when both views exceed 8 MiB together", () =>
-  withOTestState(
+  withAurotroneTestState(
     { scenario: "minimal", label: "artifact-assistant-budget" },
     async (state) => {
       const storePath = state.statePath("artifacts.sqlite");

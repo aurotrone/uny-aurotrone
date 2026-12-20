@@ -102,7 +102,7 @@ function retained(f: ReturnType<typeof fixture>, head = f.head) {
   expect(f.prepGit("write-tree")).toBe(f.tree);
   expect(existsSync(f.effects)).toBe(false);
   expect(
-    f.git(f.repo, "for-each-ref", "--format=%(objectname)", "refs/o/pr-merge-outcomes/"),
+    f.git(f.repo, "for-each-ref", "--format=%(objectname)", "refs/aurotrone/pr-merge-outcomes/"),
   ).toBe("");
 }
 

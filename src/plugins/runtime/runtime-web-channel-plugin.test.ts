@@ -37,7 +37,7 @@ const temp = createTempDirTracker();
 const records: PluginRecord[] = [];
 let root: string;
 beforeEach(() => {
-  root = fs.realpathSync(temp.make("o-web-runtime-"));
+  root = fs.realpathSync(temp.make("aurotrone-web-runtime-"));
   cold.records = [];
   vi.clearAllMocks();
   resetPluginRuntimeStateForTest();
@@ -258,7 +258,7 @@ it.each(["disabled", "uninstalled"] as const)(
 );
 
 it("rejects ambiguous runtime owners instead of choosing one", async () => {
-  const secondRoot = fs.realpathSync(temp.make("o-web-runtime-second-"));
+  const secondRoot = fs.realpathSync(temp.make("aurotrone-web-runtime-second-"));
   const first = prepare("first", "first-owner");
   const second = prepare("second", "second-owner", secondRoot);
   second.registry.plugins.unshift(first.record);

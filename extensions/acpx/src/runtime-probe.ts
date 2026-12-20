@@ -1,4 +1,4 @@
-import type { AcpxRuntime, AcpRuntimeDoctorReport } from "@aurotrone/acpx-cli/runtime";
+import type { AcpxRuntime, AcpRuntimeDoctorReport } from "acpx/runtime";
 
 type AcpxRuntimeProbeParams = {
   getAgent: () => string;

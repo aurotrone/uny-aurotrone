@@ -5,7 +5,7 @@ import { expect, it, vi } from "vitest";
 import * as serviceMaintenance from "../cli/update-cli/update-command-service-maintenance.js";
 import * as servicePlan from "../cli/update-cli/update-command-service-plan.js";
 import * as serviceRevalidation from "../cli/update-cli/update-command-service-revalidation.js";
-import { writeOConfig } from "../config/test-helpers.js";
+import { writeAurotroneConfig } from "../config/test-helpers.js";
 import { buildTaskScript } from "../daemon/schtasks-layout.js";
 import { DoctorMaintenanceRefusalError } from "../infra/update-doctor-result.js";
 import * as commandExec from "../process/exec.js";
@@ -69,7 +69,7 @@ it.each([
   "reports $scenario through Doctor with simulated Windows native operations",
   async ({ hresult }) => {
     await withHome(async (home) => {
-      const configPath = await writeOConfig(home, legacy);
+      const configPath = await writeAurotroneConfig(home, legacy);
       const before = await fs.readFile(configPath, "utf8");
       const mutations: string[] = [];
       let attempts = 0;

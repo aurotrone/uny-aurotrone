@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { isPathInside } from "o/plugin-sdk/file-access-runtime";
-import type { ResolvedMemorySearchConfig } from "o/plugin-sdk/memory-core-host-engine-foundation";
+import { isPathInside } from "aurotrone/plugin-sdk/file-access-runtime";
+import type { ResolvedMemorySearchConfig } from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
 import {
   matchesExtraMemoryPathEntry,
   normalizeExtraMemoryPathEntries,
   type MemoryExtraPath,
-} from "o/plugin-sdk/memory-core-host-engine-storage";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 
 type NormalizedExtraMemoryPath = ReturnType<typeof normalizeExtraMemoryPathEntries>[number];
 

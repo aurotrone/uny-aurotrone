@@ -3,7 +3,7 @@ import { isKeyFingerprint, isRandomId, type KeyFingerprint } from "./keys.js";
 import { decodeKit, encodeKit, generateKitSecret } from "./kit.js";
 
 export type MemberRecoveryKit = {
-  kind: "o-member-recovery-kit";
+  kind: "aurotrone-member-recovery-kit";
   auro_id: string;
   account_id: string;
   hostname: string;
@@ -15,7 +15,7 @@ export async function deriveMemberRecoverySigner(secret: Uint8Array): Promise<St
   if (secret.length !== 16) {
     throw new Error("member kit secret must be 16 bytes");
   }
-  const seed = await hkdfSha256(secret, "o/member-recovery/v1", "ed25519-seed", 32);
+  const seed = await hkdfSha256(secret, "aurotrone/member-recovery/v1", "ed25519-seed", 32);
   try {
     return await ed25519SignerFromSeed(seed);
   } finally {
@@ -29,7 +29,7 @@ export async function createMemberRecoveryKit(
   const secret = generateKitSecret();
   try {
     const kit: MemberRecoveryKit = {
-      kind: "o-member-recovery-kit",
+      kind: "aurotrone-member-recovery-kit",
       ...identity,
       code: (await encodeKit(secret)).replace(/^OCK1-/, "OCM1-"),
     };
@@ -53,7 +53,7 @@ export async function readMemberRecoveryKit(
   const record = value as Record<string, unknown>;
   if (
     Object.keys(record).toSorted().join(",") !== "account_id,auro_id,code,hostname,kind,root_fp" ||
-    record.kind !== "o-member-recovery-kit" ||
+    record.kind !== "aurotrone-member-recovery-kit" ||
     !isRandomId(record.auro_id) ||
     typeof record.account_id !== "string" ||
     record.account_id.length === 0 ||

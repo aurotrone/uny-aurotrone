@@ -5,21 +5,21 @@ import * as stateOwnerHeartbeat from "../infra/gateway-state-owner-heartbeat.js"
 import * as nodeSqlite from "../infra/node-sqlite.js";
 import { SQLITE_IDLE_HANDLE_TTL_MS } from "../infra/sqlite-handle-lifecycle.js";
 import * as schemaFacts from "../infra/sqlite-schema-facts.js";
-import { createODatabaseMaintenanceScope } from "./o-state-db-async-lifecycle.js";
+import { createAurotroneDatabaseMaintenanceScope } from "./aurotrone-state-db-async-lifecycle.js";
 import {
-  borrowOStateDatabaseForAsyncRead,
-  AurotroneStateDatabaseCache as cache,
-  prepareOStateCachedRead,
-  retainOStateDatabase,
-  retainOStateDatabaseForIdle,
-  retainOStateDatabaseForIndependentRead,
-} from "./o-state-db-cache.js";
-import { openOStateDatabase, runWithOStateBusyTimeout } from "./o-state-db.js";
-import { prepareLeaseDatabase, resolveLeaseDatabasePath } from "./o-state-lease-storage.js";
+  borrowAurotroneStateDatabaseForAsyncRead,
+  openAuroStateDatabaseCache as cache,
+  prepareAurotroneStateCachedRead,
+  retainAurotroneStateDatabase,
+  retainAurotroneStateDatabaseForIdle,
+  retainAurotroneStateDatabaseForIndependentRead,
+} from "./aurotrone-state-db-cache.js";
+import { openAurotroneStateDatabase, runWithAurotroneStateBusyTimeout } from "./aurotrone-state-db.js";
+import { prepareLeaseDatabase, resolveLeaseDatabasePath } from "./aurotrone-state-lease-storage.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterEach(() => {
-    cache.closeOStateDatabaseForTest();
+    cache.closeAurotroneStateDatabaseForTest();
     vi.useRealTimers();
     vi.restoreAllMocks();
     cleanup();
@@ -27,7 +27,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
 });
 beforeEach(() => vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] }));
 
-type Database = ReturnType<typeof openOStateDatabase>;
+type Database = ReturnType<typeof openAurotroneStateDatabase>;
 function advance(database: Database, ms: number, isOpen: boolean) {
   vi.advanceTimersByTime(ms);
   expect(database.db.isOpen).toBe(isOpen);
@@ -35,7 +35,7 @@ function advance(database: Database, ms: number, isOpen: boolean) {
 
 function fixture() {
   const pathname = path.join(tempDirs.make("shared-idle-"), "state.sqlite");
-  return { pathname, open: () => openOStateDatabase({ path: pathname }) };
+  return { pathname, open: () => openAurotroneStateDatabase({ path: pathname }) };
 }
 
 it("reuses the admitted handle for lease storage without entering a schema read scope", () => {
@@ -62,8 +62,8 @@ it.each(["path", "supplied", "busy-timeout"] as const)(
     const first = acquirePath();
     const acquire = () =>
       acquisition === "busy-timeout"
-        ? runWithOStateBusyTimeout((database) => database, { database: first }, 0)
-        : openOStateDatabase(
+        ? runWithAurotroneStateBusyTimeout((database) => database, { database: first }, 0)
+        : openAurotroneStateDatabase(
             acquisition === "supplied" ? { database: first } : { path: pathname },
           );
     for (let index = 0; index < 100; index++) {
@@ -79,7 +79,7 @@ it.each(["path", "supplied", "busy-timeout"] as const)(
     const next = acquirePath();
     expect(next).not.toBe(first);
     expect(opens()).toBe(2);
-    cache.closeOStateDatabaseByPath(pathname);
+    cache.closeAurotroneStateDatabaseByPath(pathname);
     expect(next.db.isOpen).toBe(false);
     expect(acquirePath().db.isOpen).toBe(true);
     expect(opens()).toBe(3);
@@ -110,25 +110,25 @@ it.each([
     );
   }
   const { pathname, open } = fixture();
-  const scope = createODatabaseMaintenanceScope();
+  const scope = createAurotroneDatabaseMaintenanceScope();
   const database = pin === "writer" ? scope.run(open) : open();
   const held =
     pin === "writer"
-      ? scope.run(() => retainOStateDatabase(database))
+      ? scope.run(() => retainAurotroneStateDatabase(database))
       : pin === "reader"
-        ? borrowOStateDatabaseForAsyncRead(pathname)!
-        : { release: retainOStateDatabaseForIdle(database) };
+        ? borrowAurotroneStateDatabaseForAsyncRead(pathname)!
+        : { release: retainAurotroneStateDatabaseForIdle(database) };
   const release = () => held.release();
   try {
     if (ending === "explicit close") {
       expect(vi.getTimerCount()).toBeGreaterThan(0);
-      cache.closeOStateDatabaseByPath(pathname);
+      cache.closeAurotroneStateDatabaseByPath(pathname);
       expect(database.db.isOpen).toBe(false);
       await Promise.all(heartbeatStops);
     } else {
       await database.walMaintenance.stop();
       if (pin === "writer") {
-        const reader = retainOStateDatabaseForIndependentRead(pathname)!;
+        const reader = retainAurotroneStateDatabaseForIndependentRead(pathname)!;
         using _ = { [Symbol.dispose]: () => reader.release() };
         reader.observe();
       }
@@ -155,7 +155,7 @@ it.each([
 it("defers idle close for a native transaction, not prepared fact checks", () => {
   const { pathname, open } = fixture();
   const database = open();
-  const read = prepareOStateCachedRead(pathname);
+  const read = prepareAurotroneStateCachedRead(pathname);
   database.db.exec("BEGIN");
   vi.advanceTimersByTime(SQLITE_IDLE_HANDLE_TTL_MS);
   expect(database.db).toMatchObject({ isOpen: true, isTransaction: true });
@@ -171,7 +171,7 @@ it.each(["native", "maintenance"] as const)(
   (failure) => {
     const { pathname, open } = fixture();
     const database = open();
-    borrowOStateDatabaseForAsyncRead(pathname)?.release();
+    borrowAurotroneStateDatabaseForAsyncRead(pathname)?.release();
     const close =
       failure === "native"
         ? vi.spyOn(database.db, "close")
@@ -181,7 +181,7 @@ it.each(["native", "maintenance"] as const)(
     });
     advance(database, SQLITE_IDLE_HANDLE_TTL_MS, failure === "native");
     expect(close).toHaveBeenCalledTimes(1);
-    expect(cache.getOStateDatabaseIfOpenAtPath(pathname)).toBeUndefined();
+    expect(cache.getAurotroneStateDatabaseIfOpenAtPath(pathname)).toBeUndefined();
 
     const replacement = open();
     vi.advanceTimersByTime(SQLITE_IDLE_HANDLE_TTL_MS - 1);

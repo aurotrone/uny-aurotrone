@@ -1,4 +1,4 @@
-import { AssistantMessageEventStream, type ToolCall } from "o/plugin-sdk/llm";
+import { AssistantMessageEventStream, type ToolCall } from "aurotrone/plugin-sdk/llm";
 import { Type } from "typebox";
 import { describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
@@ -691,9 +691,9 @@ describe("attempt result projection", () => {
     });
     const modelProfile = {
       status: "resolved" as const,
-      profileId: "o/base",
+      profileId: "aurotrone/base",
       selectionSource: "baseline",
-      ancestry: [{ profileId: "o/base", packIdentity: "private" }],
+      ancestry: [{ profileId: "aurotrone/base", packIdentity: "private" }],
       origins: [],
       diagnostics: [{ profileId: "private/profile", reason: "private reason" }],
       truncated: false,
@@ -716,7 +716,7 @@ describe("attempt result projection", () => {
       ...report,
       modelProfile: {
         ...modelProfile,
-        ancestry: [{ profileId: "o/base" }],
+        ancestry: [{ profileId: "aurotrone/base" }],
         diagnostics: [{ profileId: "[redacted]", reason: "[redacted]" }],
       },
     });

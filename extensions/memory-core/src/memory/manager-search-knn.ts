@@ -5,8 +5,8 @@ import {
   type SearchStore,
   type VectorCapability,
   type VectorIndex,
-} from "o/plugin-sdk/memory-core-host-engine-knn";
-import { MEMORY_INDEX_VECTOR_TABLE } from "o/plugin-sdk/memory-core-host-engine-schema";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-knn";
+import { MEMORY_INDEX_VECTOR_TABLE } from "aurotrone/plugin-sdk/memory-core-host-engine-schema";
 import { buildMemoryModelFilter, type MemorySearchRow } from "./manager-search-shared.js";
 import { buildSqliteMemorySourceFilter, type MemorySourceFilter } from "./source-filter.js";
 

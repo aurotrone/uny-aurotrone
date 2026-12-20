@@ -1,4 +1,4 @@
-import { createPluginRuntimeMock } from "o/plugin-sdk/plugin-test-runtime";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { vi } from "vitest";
 import {
   createWebInboundDeliverySpies,
@@ -8,8 +8,8 @@ import {
 import { monitorWebChannel } from "./auto-reply/monitor.js";
 import type { WebInboundCallbackMessage } from "./inbound/types.js";
 
-vi.mock("o/plugin-sdk/channel-inbound", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/channel-inbound")>();
+vi.mock("aurotrone/plugin-sdk/channel-inbound", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/channel-inbound")>();
   type RunParams = Parameters<typeof actual.runChannelInboundEvent>[0];
   return {
     ...actual,

@@ -1,8 +1,8 @@
 import { isMainThread } from "node:worker_threads";
 import { resolveDatabasePathKey } from "../../infra/sqlite-worker-identity.js";
 import { isIncognitoSessionKey, resolveAgentIdFromSessionKey } from "../../routing/session-key.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.js";
-import type { OConfig } from "../types.o.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.js";
+import type { AurotroneConfig } from "../types.aurotrone.js";
 import { resolveConcreteSessionStorePath } from "./paths.js";
 import {
   resolveSqliteTranscriptScope,
@@ -24,7 +24,7 @@ import { captureSessionTranscriptTargetBinding } from "./transcript-target-bindi
 
 export function bindSessionTranscriptStoreScope<
   T extends Pick<SessionTranscriptReadScope, "agentId" | "env" | "sessionKey" | "storePath">,
->(scope: T, config?: OConfig): T & { storePath: string } {
+>(scope: T, config?: AurotroneConfig): T & { storePath: string } {
   const memory =
     !scope.sessionKey || isIncognitoSessionKey(scope.sessionKey)
       ? captureSessionActorStorageOwner(scope)
@@ -43,7 +43,7 @@ export function bindSessionTranscriptStoreScope<
 
 export async function resolveSessionTranscriptRuntimeTarget(
   scope: SessionTranscriptRuntimeScope,
-  config?: OConfig,
+  config?: AurotroneConfig,
   options: { keyFormat?: "agent-qualified" } = {},
 ): Promise<ResolvedSessionTranscriptRuntimeTarget> {
   const memory = captureSessionActorTranscriptRead(scope);
@@ -78,7 +78,7 @@ export async function resolveSessionTranscriptRuntimeTarget(
         kind: "session-runtime-target",
         database: {
           agentId: database.agentId,
-          path: database.path ?? resolveOAgentSqlitePath(database),
+          path: database.path ?? resolveAurotroneAgentSqlitePath(database),
         },
         scope: bound,
         keyFormat: options.keyFormat,
@@ -134,7 +134,7 @@ export function resolveSessionTranscriptDatabasePath(
     return memory.path;
   }
   const resolved = resolveSqliteTranscriptScope(target);
-  const databasePath = resolveOAgentSqlitePath(toDatabaseOptions(resolved));
+  const databasePath = resolveAurotroneAgentSqlitePath(toDatabaseOptions(resolved));
   return isIncognitoSessionKey(target.sessionKey)
     ? databasePath
     : resolveDatabasePathKey(databasePath);

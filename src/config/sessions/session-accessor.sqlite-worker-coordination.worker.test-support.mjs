@@ -8,9 +8,9 @@ const { runWithSqliteMutationWorkerCoordination } =
   await import("./session-accessor.sqlite-worker-coordination.ts");
 const { acquireGatewayStateOwner } = await import("../../infra/gateway-state-owner.ts");
 const { readGatewayLockProcessNamespace } = await import("../../infra/gateway-lock-payload.ts");
-const { claimOAgentDatabaseLease, releaseOAgentDatabaseLease } =
-  await import("../../state/o-agent-db-lease.ts");
-const { closeOStateDatabase } = await import("../../state/o-state-db.ts");
+const { claimAurotroneAgentDatabaseLease, releaseAurotroneAgentDatabaseLease } =
+  await import("../../state/aurotrone-agent-db-lease.ts");
+const { closeAurotroneStateDatabase } = await import("../../state/aurotrone-state-db.ts");
 const [coordination] = await once(parentPort, "message");
 const execute = () =>
   runWithSqliteMutationWorkerCoordination(
@@ -38,21 +38,21 @@ const execute = () =>
           owner.release();
         }
       } else if (workerData.operation === "create-quarantine") {
-        const { ensureOQuarantineStore } =
-          await import("../../state/o-quarantine-store.ts");
-        ensureOQuarantineStore(options.env);
+        const { ensureAurotroneQuarantineStore } =
+          await import("../../state/aurotrone-quarantine-store.ts");
+        ensureAurotroneQuarantineStore(options.env);
         parentPort.postMessage("created", []);
       } else if (workerData.operation === "cold-quarantine") {
-        const { openOStateDatabase, runOStateWriteTransaction } =
-          await import("../../state/o-state-db.ts");
-        const { readODatabaseQuarantineFailure } =
-          await import("../../state/o-quarantine-store.ts");
-        const database = openOStateDatabase({ env: options.env });
-        runOStateWriteTransaction(
+        const { openAurotroneStateDatabase, runAurotroneStateWriteTransaction } =
+          await import("../../state/aurotrone-state-db.ts");
+        const { readAurotroneDatabaseQuarantineFailure } =
+          await import("../../state/aurotrone-quarantine-store.ts");
+        const database = openAurotroneStateDatabase({ env: options.env });
+        runAurotroneStateWriteTransaction(
           () => {
             parentPort.postMessage("held", []);
             Atomics.wait(new Int32Array(workerData.release), 0, 0);
-            const failure = readODatabaseQuarantineFailure("agent", workerData.agentPath, {
+            const failure = readAurotroneDatabaseQuarantineFailure("agent", workerData.agentPath, {
               env: options.env,
             });
             if (failure) {
@@ -61,12 +61,12 @@ const execute = () =>
           },
           { database, env: options.env },
         );
-        closeOStateDatabase();
+        closeAurotroneStateDatabase();
         parentPort.postMessage("checked", []);
       } else {
-        const lease = claimOAgentDatabaseLease(options);
-        releaseOAgentDatabaseLease(lease, { env: options.env });
-        closeOStateDatabase();
+        const lease = claimAurotroneAgentDatabaseLease(options);
+        releaseAurotroneAgentDatabaseLease(lease, { env: options.env });
+        closeAurotroneStateDatabase();
         parentPort.postMessage("claimed", []);
       }
     },

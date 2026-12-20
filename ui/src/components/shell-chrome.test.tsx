@@ -27,7 +27,7 @@ describe("Solid shell chrome", () => {
     const toggle = vi.fn();
     const palette = vi.fn();
     const view = mountSolid(() => (
-      <o-app-topbar
+      <aurotrone-app-topbar
         prop:environment={environment()}
         prop:navDrawerOpen={open()}
         prop:gatewayStatus={gatewayStatus()}
@@ -47,7 +47,7 @@ describe("Solid shell chrome", () => {
       />
     ));
     const find = (selector: string) => view.container.querySelector<HTMLElement>(selector);
-    const topbar = view.container.querySelector<SolidBridgeElement<object>>("o-app-topbar")!;
+    const topbar = view.container.querySelector<SolidBridgeElement<object>>("aurotrone-app-topbar")!;
     const update = async (write: () => void) => {
       write();
       flush();
@@ -82,8 +82,8 @@ describe("Solid shell chrome", () => {
     status.focus();
     expect(document.activeElement).toBe(status);
     expect(
-      view.container.querySelector<HTMLElementTagNameMap["o-tooltip"]>(
-        ".mobile-connection-status o-tooltip",
+      view.container.querySelector<HTMLElementTagNameMap["aurotrone-tooltip"]>(
+        ".mobile-connection-status aurotrone-tooltip",
       )?.content,
     ).toBe("Unavailable?[redacted-credential]");
 
@@ -109,7 +109,7 @@ describe("Solid shell chrome", () => {
     expect(find(".topbar-nav-toggle")).toBe(drawer);
     expect(drawer.getAttribute("aria-expanded")).toBe("true");
     expect(
-      search.closest("o-tooltip")?.querySelector('[slot="content"] kbd')?.textContent,
+      search.closest("aurotrone-tooltip")?.querySelector('[slot="content"] kbd')?.textContent,
     ).toBe("⌘K");
 
     await update(() => setEnvironment(null));
@@ -124,7 +124,7 @@ describe("Solid shell chrome", () => {
     const release = vi.fn();
     const register = vi.fn(() => release);
     const view = mountSolid(() => (
-      <o-app-topbar
+      <aurotrone-app-topbar
         prop:floating={true}
         prop:pageTitle="Sessions"
         prop:gatewayStatus={gatewayStatus()}
@@ -132,7 +132,7 @@ describe("Solid shell chrome", () => {
       />
     ));
     const find = (selector: string) => view.container.querySelector<HTMLElement>(selector);
-    const topbar = view.container.querySelector<SolidBridgeElement<object>>("o-app-topbar")!;
+    const topbar = view.container.querySelector<SolidBridgeElement<object>>("aurotrone-app-topbar")!;
     await topbar.updateComplete;
     flush();
 
@@ -162,17 +162,17 @@ describe("Solid shell chrome", () => {
     const [visible, setVisible] = createSignal(false);
     const view = mountSolid(() => (
       <Show when={visible()}>
-        <o-app-topbar />
+        <aurotrone-app-topbar />
       </Show>
     ));
-    view.container.addEventListener("o-route-element", (event) =>
+    view.container.addEventListener("aurotrone-route-element", (event) =>
       elements.register(event as RouteElementEvent),
     );
     for (let mount = 0; mount < 2; mount += 1) {
       setVisible(true);
       flush();
       const topbar =
-        view.container.querySelector<SolidBridgeElement<object>>("o-app-topbar")!;
+        view.container.querySelector<SolidBridgeElement<object>>("aurotrone-app-topbar")!;
       await topbar.updateComplete;
       const toggle = view.container.querySelector<HTMLButtonElement>(".topbar-nav-toggle")!;
       await waitForSolid(() =>
@@ -206,7 +206,7 @@ describe("Solid shell chrome", () => {
       ".macos-titlebar-controls__back",
     )!;
     expect(
-      view.container.querySelector<HTMLElement>("o-macos-titlebar-controls")?.style.display,
+      view.container.querySelector<HTMLElement>("aurotrone-macos-titlebar-controls")?.style.display,
     ).toBe("contents");
     expect(backButton.disabled).toBe(true);
     expect(view.container.querySelectorAll("button")).toHaveLength(2);
@@ -235,10 +235,10 @@ describe("Solid shell chrome", () => {
     },
   ])("positions titlebar controls during a sidebar drag in the $host", async ({ macos, left }) => {
     Object.assign(window, { __AUROTRONE_NATIVE_WEB_CHROME__: true });
-    document.documentElement.classList.toggle("o-native-macos", macos);
+    document.documentElement.classList.toggle("aurotrone-native-macos", macos);
     onTestFinished(() => {
       previewDrag({ nav: undefined });
-      document.documentElement.classList.remove("o-native-macos");
+      document.documentElement.classList.remove("aurotrone-native-macos");
       Reflect.deleteProperty(window, "__AUROTRONE_NATIVE_WEB_CHROME__");
     });
     const view = mountSolid(() => (
@@ -246,7 +246,7 @@ describe("Solid shell chrome", () => {
     ));
     await loadDragPreview();
     previewDrag({ nav: 320 });
-    const host = view.container.querySelector<HTMLElement>("o-macos-titlebar-controls")!;
+    const host = view.container.querySelector<HTMLElement>("aurotrone-macos-titlebar-controls")!;
     expect(getComputedStyle(host).getPropertyValue("--shell-native-titlebar-controls-left")).toBe(
       left,
     );

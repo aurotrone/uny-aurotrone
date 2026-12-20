@@ -2,9 +2,9 @@ import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { GATEWAY_OWNER_PROFILE_ID } from "../../../packages/gateway-protocol/src/schema/user-profile-constants.js";
-import { createOCodingToolsInternalAsync } from "../../agents/agent-tools.async.js";
+import { createAurotroneCodingToolsInternalAsync } from "../../agents/agent-tools.async.js";
 import type { RunEmbeddedAgentParams } from "../../agents/embedded-agent-runner/run/params.js";
-import { createOOnlyToolConstructionPlan } from "../../agents/test-helpers/tool-construction-plan.js";
+import { createAurotroneOnlyToolConstructionPlan } from "../../agents/test-helpers/tool-construction-plan.js";
 import { AUTOMATIONS_TOOL_NAME } from "../../agents/tools/automations-tool-name.js";
 import {
   createAdmittedGatewayToolCallerIdentity,
@@ -16,7 +16,7 @@ import {
   replaceSessionEntrySync,
 } from "../../config/sessions/session-accessor.js";
 import { readTranscriptEventMessage } from "../../config/sessions/session-accessor.sqlite-read.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { captureGatewayAuthPolicy } from "../../gateway/auth-policy.js";
 import { resolveCurrentProjectGrant } from "../../gateway/operator-role-policy.js";
 import { prepareGatewayOperatorRunAuthority } from "../../gateway/operator-run-authority.js";
@@ -299,7 +299,7 @@ type Observation = Record<string, Outcome>;
 async function observeRun(
   params: RunEmbeddedAgentParams,
   context: GatewayRequestContext,
-  config: OConfig,
+  config: AurotroneConfig,
 ): Promise<Observation> {
   params.onExecutionPhase?.({ phase: "model_call_started" });
   await params.onExecutionStarted?.();
@@ -315,7 +315,7 @@ async function observeRun(
     sessionKey: params.sessionKey,
   });
   return await withGatewayToolCallerIdentity(caller, async () => {
-    const tools = await createOCodingToolsInternalAsync({
+    const tools = await createAurotroneCodingToolsInternalAsync({
       config: params.config,
       agentId: "main",
       sessionKey: params.sessionKey,
@@ -329,7 +329,7 @@ async function observeRun(
       trigger: params.trigger,
       jobId: params.jobId,
       senderIsOwner: params.senderIsOwner,
-      toolConstructionPlan: createOOnlyToolConstructionPlan(),
+      toolConstructionPlan: createAurotroneOnlyToolConstructionPlan(),
     });
     const call = async (name: string, args: Record<string, unknown>) => {
       const tool = expectDefined(
@@ -633,7 +633,7 @@ it("a member's interactive turn cannot read another person's session", async () 
             sessionKey: SESSION,
           });
           return await withGatewayToolCallerIdentity(caller, async () => {
-            const tools = await createOCodingToolsInternalAsync({
+            const tools = await createAurotroneCodingToolsInternalAsync({
               config,
               agentId: "main",
               sessionKey: SESSION,
@@ -641,7 +641,7 @@ it("a member's interactive turn cannot read another person's session", async () 
               operationalRunInstance: run.operationalRunInstance,
               workspaceDir: stateDir,
               senderIsOwner: false,
-              toolConstructionPlan: createOOnlyToolConstructionPlan(),
+              toolConstructionPlan: createAurotroneOnlyToolConstructionPlan(),
             });
             const invoke = async (name: string, args: Record<string, unknown>) => {
               const tool = expectDefined(

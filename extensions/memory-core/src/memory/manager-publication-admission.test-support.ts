@@ -1,21 +1,21 @@
 import assert from "node:assert/strict";
-import { ensureMemoryIndexSchema } from "o/plugin-sdk/memory-core-host-engine-schema";
-import { isPostgresSqlConnection } from "o/plugin-sdk/memory-core-host-engine-storage";
-import { openOAgentDatabase } from "o/plugin-sdk/sqlite-runtime";
+import { ensureMemoryIndexSchema } from "aurotrone/plugin-sdk/memory-core-host-engine-schema";
+import { isPostgresSqlConnection } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import { openAurotroneAgentDatabase } from "aurotrone/plugin-sdk/sqlite-runtime";
 import {
-  closeOAgentDatabasesAsync,
-  createODatabaseMaintenanceScope,
-} from "o/plugin-sdk/sqlite-runtime-testing";
-import { getSqliteDatabaseAdmission } from "o/plugin-sdk/sqlite-worker-runtime";
+  closeAurotroneAgentDatabasesAsync,
+  createAurotroneDatabaseMaintenanceScope,
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { getSqliteDatabaseAdmission } from "aurotrone/plugin-sdk/sqlite-worker-runtime";
 
 const [databasePath, mode] = process.argv.slice(2);
 assert.ok(databasePath && (mode === "runtime" || mode === "full"));
 const maintenance =
   mode === "full"
-    ? createODatabaseMaintenanceScope({ sqliteIntegrityCheck: "full" })
+    ? createAurotroneDatabaseMaintenanceScope({ sqliteIntegrityCheck: "full" })
     : undefined;
 try {
-  const open = () => openOAgentDatabase({ agentId: "main", path: databasePath });
+  const open = () => openAurotroneAgentDatabase({ agentId: "main", path: databasePath });
   const reopened = maintenance ? maintenance.run(open) : open();
   assert.ok(!isPostgresSqlConnection(reopened.db));
   const verification = getSqliteDatabaseAdmission(reopened.db, {
@@ -42,5 +42,5 @@ try {
   });
   console.log(JSON.stringify({ verification: verification ?? null, schemaRebuilt, ftsAvailable }));
 } finally {
-  await (maintenance ? maintenance.close() : closeOAgentDatabasesAsync());
+  await (maintenance ? maintenance.close() : closeAurotroneAgentDatabasesAsync());
 }

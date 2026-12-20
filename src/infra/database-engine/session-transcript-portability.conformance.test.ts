@@ -33,7 +33,7 @@ import { reconcileSessionTranscriptIndexInTransaction } from "../../config/sessi
 import { searchSessionTranscripts } from "../../config/sessions/session-transcript-search.js";
 import { createTranscriptEventInserter } from "../../config/sessions/transcript-payload.js";
 import { appendSessionTranscriptMessageByIdentity } from "../../plugin-sdk/session-transcript-runtime.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { PostgresSyncConnection } from "../postgres-sync/connection.js";
 import { isPostgresSqlConnection } from "../sql-connection.js";
 import { runSqliteImmediateTransactionSync } from "../sqlite-transaction.js";
@@ -61,7 +61,7 @@ function message(id: string, parentId: string | null, fields: Record<string, unk
 }
 
 function transcriptFixture(name: string, events: readonly StoredEvent[], indexed = true) {
-  const database = openOAgentDatabase({ agentId: "main" });
+  const database = openAurotroneAgentDatabase({ agentId: "main" });
   const scope = {
     agentId: "main",
     sessionId: `transcript-portability-${name}`,
@@ -124,7 +124,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
                   model: "automation-result",
                   content: [{ type: "text", text: "Required background result" }],
                   excludeFromContext: true,
-                  oModelPlacement: "pending",
+                  aurotroneModelPlacement: "pending",
                 }),
                 message("tail", "pending", { role: "user", content: "Latest question" }),
               ],
@@ -195,17 +195,17 @@ for (const engine of ["sqlite", "postgres"] as const) {
           const cases = [
             [
               "command",
-              '"role":"user","excludeFromContext":true,"__o":{"contextFreeCommand":true}',
+              '"role":"user","excludeFromContext":true,"__aurotrone":{"contextFreeCommand":true}',
               true,
             ],
             [
               "numeric-command",
-              '"role":"user","excludeFromContext":1,"__o":{"contextFreeCommand":true}',
+              '"role":"user","excludeFromContext":1,"__aurotrone":{"contextFreeCommand":true}',
               false,
             ],
             [
               "string-command",
-              '"role":"user","excludeFromContext":true,"__o":{"contextFreeCommand":"true"}',
+              '"role":"user","excludeFromContext":true,"__aurotrone":{"contextFreeCommand":"true"}',
               false,
             ],
             ["first-user", '"role":"user","role":"assistant"', false],
@@ -612,7 +612,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
           agentId: "main",
           sessionId: "transcript-portability-escapes",
           sessionKey: "agent:main:transcript-portability-escapes",
-          storePath: openOAgentDatabase({ agentId: "main" }).path,
+          storePath: openAurotroneAgentDatabase({ agentId: "main" }).path,
         }));
         await upsertSessionEntryCore(scope, { sessionId: scope.sessionId, updatedAt: 1 });
         const runId = "run-escapes";
@@ -621,7 +621,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
         const call = { type: "toolCall", id: "call", name: "read", arguments: { path: "\ud83d" } };
         const entries = [
           { role: "user", content: "low \udc00 \u0000 needle", idempotencyKey: key, timestamp: 1 },
-          { role: "assistant", content: [call], stopReason: "toolUse", __o: { runId } },
+          { role: "assistant", content: [call], stopReason: "toolUse", __aurotrone: { runId } },
           { role: "toolResult", toolCallId: "call", toolName: "read", content: text("\ud800") },
           { role: "assistant", content: text("aside \ud83d"), excludeFromContext: true },
         ];
@@ -636,7 +636,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
           });
         const stored = () =>
           withEngineStoreAdmission(() =>
-            openOAgentDatabase({ agentId: "main" })
+            openAurotroneAgentDatabase({ agentId: "main" })
               .db.prepare(
                 "SELECT event_json FROM transcript_events WHERE session_id = ? ORDER BY seq",
               )
@@ -683,7 +683,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
             sessionKey: scope.sessionKey,
           };
           const mirror = { idempotencyKeys: [key], sourceRunId: runId };
-          const database = openOAgentDatabase({ agentId: "main" });
+          const database = openAurotroneAgentDatabase({ agentId: "main" });
           expect(readTranscriptMirrorFacts(database, resolved, mirror).sourceEvents).toHaveLength(
             1,
           );

@@ -4,9 +4,9 @@ import { setTimeout as delay } from "node:timers/promises";
 import { expect } from "vitest";
 import { reserveTestPortListener } from "../../../src/test-utils/port-claims.ts";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../../test/helpers/o-test-instance.ts";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../../test/helpers/aurotrone-test-instance.ts";
 import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts";
 
 export function createModelChatUpstream(
@@ -51,7 +51,7 @@ export function createModelGatewayFixture(options: {
   createUpstream: () => Server;
   config: (baseUrl: string) => Record<string, unknown>;
 }) {
-  let instance: OTestInstance;
+  let instance: AurotroneTestInstance;
   const suite = createControlUiE2eSuite({
     name: options.name,
     startServerBeforeBrowser: true,
@@ -60,7 +60,7 @@ export function createModelGatewayFixture(options: {
         offsets: [0],
         createListener: options.createUpstream,
       });
-      instance = await createOTestInstance({
+      instance = await createAurotroneTestInstance({
         name: options.instanceName,
         reserveIdlePort: false,
         env: {

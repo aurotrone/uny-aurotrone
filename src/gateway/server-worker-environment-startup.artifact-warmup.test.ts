@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, assert, expect, it, vi } from "vitest";
-import { setRuntimeConfigSnapshot, type OConfig } from "../config/config.js";
+import { setRuntimeConfigSnapshot, type AurotroneConfig } from "../config/config.js";
 import * as hostMemory from "../infra/host-memory.js";
-import * as packageRoot from "../infra/o-root.js";
+import * as packageRoot from "../infra/aurotrone-root.js";
 import * as metadataState from "../plugins/current-plugin-metadata-state.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
@@ -75,7 +75,7 @@ it("prepares immutable archives after startup so the first dispatch builds nothi
   for (const file of WORKER_BUNDLE_ARTIFACT_PATHS) {
     await write(installation.packageRoot, `dist/worker/${file}`, `// synthetic ${file}\n`);
   }
-  vi.spyOn(packageRoot, "resolveOPackageRootSync").mockReturnValue(installation.packageRoot);
+  vi.spyOn(packageRoot, "resolveAurotronePackageRootSync").mockReturnValue(installation.packageRoot);
   vi.spyOn(version, "resolveRuntimeServiceBuildId").mockReturnValue(buildId);
   vi.spyOn(metadataState, "getGatewayPluginMetadataSnapshot").mockReturnValue(
     createPluginMetadataSnapshotFixture({ plugins: [] }),
@@ -144,7 +144,7 @@ it("prepares immutable archives after startup so the first dispatch builds nothi
   }
 });
 
-it.each<NonNullable<NonNullable<OConfig["cloudWorkers"]>["profiles"]>>([
+it.each<NonNullable<NonNullable<AurotroneConfig["cloudWorkers"]>["profiles"]>>([
   {},
   { local: { provider: "device", settings: { device: "paired" } } },
 ])("does no artifact work without a configured cloud node profile (%j)", async (profiles) => {

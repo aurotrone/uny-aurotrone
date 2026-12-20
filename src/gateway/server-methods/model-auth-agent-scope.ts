@@ -6,7 +6,7 @@ import {
 } from "../../../packages/gateway-protocol/src/index.js";
 import { AgentSelectionRequiredError } from "../../agents/agent-scope-config.js";
 import { listAgentIds, resolveAgentDir, resolveDefaultAgentId } from "../../agents/agent-scope.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { normalizeAgentIdSelectorStrict } from "../../routing/session-key.js";
 
 type ModelAuthAgentScopeResult =
@@ -14,7 +14,7 @@ type ModelAuthAgentScopeResult =
   | { ok: false; error: ReturnType<typeof errorShape> };
 
 export function resolveModelAuthAgentScope(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   requestedAgentId: unknown,
 ): ModelAuthAgentScopeResult {
   let agentId: string;

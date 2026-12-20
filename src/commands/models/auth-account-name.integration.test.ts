@@ -4,7 +4,7 @@ import { upsertAuthProfileAsync } from "../../agents/auth-profiles/profiles.js";
 import { loadAuthProfileStoreWithoutExternalProfilesAsync } from "../../agents/auth-profiles/store-runtime.js";
 import type { OAuthCredential } from "../../agents/auth-profiles/types.js";
 import type { ProviderPlugin } from "../../plugins/types.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { WizardCancelledError } from "../../wizard/prompts.js";
 import { runModelsAuthLoginFlowCore, runModelsAuthLoginFlowForGateway } from "./auth.js";
 
@@ -122,7 +122,7 @@ it.each([
   { scenario: "failed name prompt leaves the account saved", offer: true, promptError: true },
   { scenario: "reports a concurrent name-write miss", offer: true, updateMiss: true },
 ])("keeps sign-in and labeling independent: $scenario", async (test) => {
-  await withOTestState({ label: "models-auth-account-name" }, async (state) => {
+  await withAurotroneTestState({ label: "models-auth-account-name" }, async (state) => {
     await state.writeConfig({
       agents: {
         entries: { main: { workspace: state.workspaceDir } },

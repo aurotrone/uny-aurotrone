@@ -71,7 +71,7 @@ function fixture(guestPlatform: "win32" | "linux" = "win32") {
           environmentId: "environment-one",
           sessionId: "session-one",
           generation: 1,
-          argv: ["o-internal-workspace-quiescence", workspaceDir],
+          argv: ["aurotrone-internal-workspace-quiescence", workspaceDir],
           quiescence: operation,
         },
         workspaceDir,

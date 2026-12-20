@@ -1,13 +1,13 @@
-import { sendDurableMessageBatch } from "o/plugin-sdk/channel-outbound";
-import type { OutboundDeliveryResult } from "o/plugin-sdk/channel-send-result";
+import { sendDurableMessageBatch } from "aurotrone/plugin-sdk/channel-outbound";
+import type { OutboundDeliveryResult } from "aurotrone/plugin-sdk/channel-send-result";
 import {
   createTestRegistry,
   resetGlobalHookRunner,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "o/plugin-sdk/channel-test-helpers";
-import type { MessagePresentationBlock } from "o/plugin-sdk/interactive-runtime";
-import type { ReplyPayload } from "o/plugin-sdk/reply-runtime";
+} from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { MessagePresentationBlock } from "aurotrone/plugin-sdk/interactive-runtime";
+import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createSlackSendTestClient } from "./blocks.test-helpers.js";
 
@@ -17,9 +17,9 @@ const hoisted = vi.hoisted(() => ({
     | { finalize: (statusLine: string) => void | Promise<void>; deliveryId: string }
     | undefined,
 }));
-vi.mock("o/plugin-sdk/question-gateway-runtime", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/question-gateway-runtime", async (importOriginal) => {
   const original =
-    await importOriginal<typeof import("o/plugin-sdk/question-gateway-runtime")>();
+    await importOriginal<typeof import("aurotrone/plugin-sdk/question-gateway-runtime")>();
   return {
     ...original,
     questionGatewayRuntime: {

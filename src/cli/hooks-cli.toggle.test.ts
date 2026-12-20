@@ -3,7 +3,7 @@ import { Command } from "commander";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { GatewayClientRequestError } from "../../packages/gateway-client/src/request-error.js";
 import type { TransformConfigFileParams } from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { GatewayTransportError } from "../gateway/transport-error.js";
 import type { HookStatusEntry, HookStatusReport } from "../hooks/hooks-status.js";
 import { makeHookStatusEntry } from "./cli-fixtures.test-support.js";
@@ -32,9 +32,9 @@ vi.mock("../infra/gateway-state-owner.js", async (importOriginal) => ({
   tryBorrowGatewayStateOwner: () => undefined,
 }));
 // mock-isolation: The real ownership guard runs against synthetic config effects.
-vi.mock("../state/o-state-db-async-lifecycle.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../state/o-state-db-async-lifecycle.js")>()),
-  createODatabaseMaintenanceScope: () => ({
+vi.mock("../state/aurotrone-state-db-async-lifecycle.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../state/aurotrone-state-db-async-lifecycle.js")>()),
+  createAurotroneDatabaseMaintenanceScope: () => ({
     run: async (run: () => Promise<unknown>) => run(),
     close: async () => {},
   }),
@@ -77,7 +77,7 @@ vi.mock("../gateway/call.js", () => ({
     error instanceof Error && error.name === "GatewayClientRequestError",
   isGatewayCredentialsRequiredError: (error: unknown) =>
     error instanceof Error && error.name === "GatewayCredentialsRequiredError",
-  isImplicitLocalGatewayTarget: async ({ config }: { config?: OConfig }) =>
+  isImplicitLocalGatewayTarget: async ({ config }: { config?: AurotroneConfig }) =>
     !process.env.AUROTRONE_GATEWAY_URL && config?.gateway?.mode !== "remote",
 }));
 
@@ -139,14 +139,14 @@ const sourceConfig = {
 const hook = makeHookStatusEntry({
   name: "display-name",
   description: "Hook with a metadata config-key override",
-  source: "o-workspace",
-  baseDir: "/tmp/o-hook-workspace",
+  source: "aurotrone-workspace",
+  baseDir: "/tmp/aurotrone-hook-workspace",
   hookKey: "metadata-key",
 });
 
 const report: HookStatusReport = {
-  workspaceDir: "/tmp/o-hook-workspace",
-  managedHooksDir: "/tmp/o-managed-hooks",
+  workspaceDir: "/tmp/aurotrone-hook-workspace",
+  managedHooksDir: "/tmp/aurotrone-managed-hooks",
   hooks: [hook],
 };
 
@@ -187,8 +187,8 @@ function configureExplicitFleet() {
     agents: {
       ownership: "explicit" as const,
       entries: {
-        main: { workspace: "/tmp/o-main-workspace" },
-        research: { workspace: "/tmp/o-research-workspace" },
+        main: { workspace: "/tmp/aurotrone-main-workspace" },
+        research: { workspace: "/tmp/aurotrone-research-workspace" },
       },
     },
   };
@@ -280,7 +280,7 @@ describe("hooks CLI metadata config keys", () => {
     [["info", "metadata-key", "--json"], [hook], hook.name, true],
     [
       ["info", "metadata-key"],
-      [{ ...hook, source: "o-plugin", managedByPlugin: true, pluginId: "demo-plugin" }],
+      [{ ...hook, source: "aurotrone-plugin", managedByPlugin: true, pluginId: "demo-plugin" }],
       hook.name,
       false,
     ],
@@ -319,7 +319,7 @@ describe("hooks CLI metadata config keys", () => {
     mocks.buildWorkspaceHookStatus.mockReturnValue({
       ...report,
       hooks: [
-        { ...hook, source: "o-plugin", managedByPlugin: true, pluginId: "demo-plugin" },
+        { ...hook, source: "aurotrone-plugin", managedByPlugin: true, pluginId: "demo-plugin" },
       ],
     });
     await expect(runHooks("disable", "metadata-key")).rejects.toThrow("__exit__:1");
@@ -437,7 +437,7 @@ describe("hooks CLI metadata config keys", () => {
     const explicitFleet = configureExplicitFleet();
     await runHooks("--agent", "research", "enable", "display-name");
     expect(mocks.buildWorkspaceHookStatus).toHaveBeenCalledWith(
-      path.resolve("/tmp/o-research-workspace"),
+      path.resolve("/tmp/aurotrone-research-workspace"),
       expect.anything(),
     );
     const nextConfig = structuredClone(explicitFleet);
@@ -470,7 +470,7 @@ describe("hooks CLI metadata config keys", () => {
     );
     await runHooks("list", "--agent", "research", "--json");
     expect(mocks.buildWorkspaceHookStatus).toHaveBeenCalledWith(
-      path.resolve("/tmp/o-research-workspace"),
+      path.resolve("/tmp/aurotrone-research-workspace"),
       expect.anything(),
     );
   });

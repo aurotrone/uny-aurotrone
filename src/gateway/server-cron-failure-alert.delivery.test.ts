@@ -10,7 +10,7 @@ import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../plugins/runtime.js";
 import { resetGatewayWorkAdmission } from "../process/gateway-work-admission.js";
 import type * as confirmedVisible from "../sessions/confirmed-visible-message.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
 import { createOutboundTestPlugin, createTestRegistry } from "../test-utils/channel-plugins.js";
 import { sendGatewayCronFailureAlert } from "./server-cron-notifications.js";
 
@@ -57,7 +57,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.useRealTimers();
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
   vi.unstubAllEnvs();
   resetPluginRuntimeStateForTest();
   setActivePluginRegistry(createEmptyPluginRegistry());

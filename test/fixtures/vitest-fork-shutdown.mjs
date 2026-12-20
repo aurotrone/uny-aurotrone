@@ -54,11 +54,11 @@ const scenario = ${JSON.stringify(scenario)};
 const ready = ${JSON.stringify(ready)};
 const record = (event) => fs.appendFileSync(${JSON.stringify(events)}, JSON.stringify(event) + "\\n");
 // Capture the native exit before Vitest installs its process.exit interceptor.
-globalThis[Symbol.for("o.fixture.nativeExit")] = process.exit.bind(process);
+globalThis[Symbol.for("aurotrone.fixture.nativeExit")] = process.exit.bind(process);
 if (scenario === "unexpected-start" && process.argv[1] === ${JSON.stringify(path.join(path.dirname(fileURLToPath(import.meta.resolve("vitest/package.json"))), "dist/workers/forks.js"))}) {
   fs.writeFileSync(${JSON.stringify(receipt)}, JSON.stringify({ pid: process.pid, threadId: 0, home: process.env.HOME }));
   fs.writeSync(1, "unexpected-exit-tail\\n");
-  globalThis[Symbol.for("o.fixture.nativeExit")](23);
+  globalThis[Symbol.for("aurotrone.fixture.nativeExit")](23);
 }
 const fork = childProcess.fork;
 childProcess.fork = (...args) => {
@@ -102,7 +102,7 @@ syncBuiltinESMExports();
 if (scenario === "slow-exit") {
   const remove = fs.rmSync;
   fs.rmSync = function(target, ...args) {
-    const home = path.basename(String(target)).startsWith("o-test-home-");
+    const home = path.basename(String(target)).startsWith("aurotrone-test-home-");
     if (home) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 750);
     const result = remove.call(fs, target, ...args);
     if (home) record({ event: "home-removed" });
@@ -278,7 +278,7 @@ it("completes the test before worker shutdown", () => {
   ${
     unexpectedExit && scenario !== "unexpected-start"
       ? `fs.writeSync(1, "unexpected-exit-tail\\n");
-  ${scenario === "unexpected-signal" ? 'process.kill(process.pid, "SIGKILL");' : `globalThis[Symbol.for("o.fixture.nativeExit")](${scenario === "unexpected-exit-zero" ? 0 : 23});`}`
+  ${scenario === "unexpected-signal" ? 'process.kill(process.pid, "SIGKILL");' : `globalThis[Symbol.for("aurotrone.fixture.nativeExit")](${scenario === "unexpected-exit-zero" ? 0 : 23});`}`
       : ""
   }
   ${fail ? 'expect.fail("intentional fixture failure");' : "expect(true).toBe(true);"}

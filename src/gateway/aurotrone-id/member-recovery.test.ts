@@ -8,9 +8,9 @@ import {
   randomBytes,
   signStatement,
   type MailboxMessage,
-} from "../../../packages/o-id-protocol/src/index.js";
-import * as protocol from "../../../packages/o-id-protocol/src/index.js";
-import { createOIdAuthority } from "./authority.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
+import * as protocol from "../../../packages/aurotrone-id-protocol/src/index.js";
+import { createAurotroneIdAuthority } from "./authority.js";
 import { applyMailboxMessage } from "./mailbox-reader.js";
 import * as membershipViews from "./membership-views.js";
 import {
@@ -19,7 +19,7 @@ import {
   ownerInvite,
   redemptionMail,
   serviceFor,
-} from "./o-id.test-support.js";
+} from "./aurotrone-id.test-support.js";
 
 describe("Gateway member recovery", () => {
   it.each([undefined, null, {}, { type: "MembershipChange", body: null }])(
@@ -85,7 +85,7 @@ describe("Gateway member recovery", () => {
         mail.signer,
       );
       expect(await auro.authority.submit(registration, "tunnel")).toMatchObject({ ok: true });
-      const restarted = createOIdAuthority(store);
+      const restarted = createAurotroneIdAuthority(store);
       await restarted.load();
       const { service } = serviceFor(restarted);
       expect(await restarted.memberView(mail.peerKey)).toMatchObject({
@@ -147,7 +147,7 @@ describe("Gateway member recovery", () => {
         usedAt: expect.any(Number),
       };
       expect((await service.linkStatus()).recoveryUses).toEqual([use]);
-      expect((await createOIdAuthority(store).load())?.member_recovery_uses).toEqual([use]);
+      expect((await createAurotroneIdAuthority(store).load())?.member_recovery_uses).toEqual([use]);
       expect(await applyMailboxMessage(recoveryMail, sink)).toMatchObject([
         { ok: false, code: "seq_conflict" },
       ]);

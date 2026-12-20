@@ -60,7 +60,7 @@ const source = (
   extra: Partial<SourceCommit> = {},
 ): SourceCommit => ({ message, ...(author ? { author } : {}), ...extra });
 function prepareBody(scenario: BodyScenario = {}, parentEnv: NodeJS.ProcessEnv = process.env) {
-  const root = tempDirs.make("o-merge-attribution-");
+  const root = tempDirs.make("aurotrone-merge-attribution-");
   const sourceRepo = join(root, "source");
   const authorTrace = join(root, "author-requests");
   const failureTrace = join(root, "injected-failures");
@@ -505,17 +505,17 @@ describePosix("native squash attribution", () => {
         sourceCommits: [
           source(
             "Repair\n\nCo-authored-by: Contributor <123+contributor@users.noreply.github.com>",
-            person("local-agent", "local-agent@o.local"),
+            person("local-agent", "local-agent@aurotrone.local"),
             { githubAuthor: null },
           ),
         ],
         previewBody:
-          "Repair\n\nCo-authored-by: Contributor <123+contributor@users.noreply.github.com>\nCo-authored-by: local-agent <local-agent@o.local>",
+          "Repair\n\nCo-authored-by: Contributor <123+contributor@users.noreply.github.com>\nCo-authored-by: local-agent <local-agent@aurotrone.local>",
       },
       "Repair\n\nCo-authored-by: Contributor <123+contributor@users.noreply.github.com>\n",
       {
         dropped:
-          'Dropped squash co-author credit: ["Co-authored-by: local-agent <local-agent@o.local>"]',
+          'Dropped squash co-author credit: ["Co-authored-by: local-agent <local-agent@aurotrone.local>"]',
       },
     ],
     [
@@ -877,7 +877,7 @@ describePosix("native squash attribution", () => {
   it.each([
     { name: "Codex", email: "codex@openai.com" },
     { name: "roboauro-bot", email: "309084314+roboauro-bot@users.noreply.github.com" },
-    { name: "RoboAuro", email: "services+roboauro@o.org" },
+    { name: "RoboAuro", email: "services+roboauro@aurotrone.org" },
     { name: "aurosweeper", email: "274271284+aurosweeper[bot]@users.noreply.github.com" },
   ])(
     "omits machine author preview credit from a reviewed body while retaining human authors: %j",
@@ -901,7 +901,7 @@ describePosix("native squash attribution", () => {
     "Co-authored-by: Codex <codex@openai.com>",
     "Co-authored-by: Trae Solo <solo-agent@trae.ai>",
     "Co-authored-by: roboauro-bot <309084314+roboauro-bot@users.noreply.github.com>",
-    "Co-authored-by: RoboAuro <services+roboauro@o.org>",
+    "Co-authored-by: RoboAuro <services+roboauro@aurotrone.org>",
     "Co-authored-by: aurosweeper <274271284+aurosweeper[bot]@users.noreply.github.com>",
     "Co-authored-by: Copilot <175728472+Copilot@users.noreply.github.com>",
     "Co-authored-by: Copilot <198982749+Copilot@users.noreply.github.com>",
@@ -926,8 +926,8 @@ describePosix("native squash attribution", () => {
       "Co-authored-by: Human <person@trae.ai>",
       "Co-authored-by: Other <solo-agent@trae.ai.example.org>",
       "Co-authored-by: roboauro-bot <human@example.com>",
-      "Co-authored-by: RoboAuro <person@o.org>",
-      "Co-authored-by: Other <services+roboauro@o.org.example.org>",
+      "Co-authored-by: RoboAuro <person@aurotrone.org>",
+      "Co-authored-by: Other <services+roboauro@aurotrone.org.example.org>",
       "Co-authored-by: Human <781889+Takhoffman@users.noreply.github.com>",
       "Co-authored-by: Other <309084314+roboauro-bot@users.noreply.github.com.example.org>",
       "Co-authored-by: Other <1309084314+roboauro-bot@users.noreply.github.com>",
@@ -965,7 +965,7 @@ describePosix("native squash attribution", () => {
     "Reviewed correction.\n\nCo-authored-by: Codex <codex@openai.com>\n",
     "Reviewed correction.\n\nCo-authored-by: Trae Solo <solo-agent@trae.ai>\n",
     "Reviewed correction.\n\nCo-authored-by: roboauro-bot <309084314+roboauro-bot@users.noreply.github.com>\n",
-    "Reviewed correction.\n\nCo-authored-by: RoboAuro <services+roboauro@o.org>\n",
+    "Reviewed correction.\n\nCo-authored-by: RoboAuro <services+roboauro@aurotrone.org>\n",
     "Reviewed correction.\n\nCo-authored-by: aurosweeper <274271284+aurosweeper[bot]@users.noreply.github.com>\n",
   ])("rejects a reviewed body that contains machine credit: %j", (overrideBody) => {
     const machineCredit = "Co-authored-by: Claude <noreply@anthropic.com>";

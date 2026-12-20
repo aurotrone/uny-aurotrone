@@ -35,14 +35,14 @@ if (role === "npm") {
     output("2026.9.7");
   } else if (args[0] === "install") {
     const prefix = process.env.npm_config_prefix;
-    assert(prefix.startsWith("/tmp/o-published-driver-"));
-    fs.mkdirSync(path.join(prefix, "lib/node_modules/o"), { recursive: true });
+    assert(prefix.startsWith("/tmp/aurotrone-published-driver-"));
+    fs.mkdirSync(path.join(prefix, "lib/node_modules/aurotrone"), { recursive: true });
     fs.writeFileSync(
-      path.join(prefix, "lib/node_modules/o/package.json"),
+      path.join(prefix, "lib/node_modules/aurotrone/package.json"),
       JSON.stringify({ version: "2026.9.7" }),
     );
     fs.writeFileSync(
-      path.join(prefix, "bin/o"),
+      path.join(prefix, "bin/aurotrone"),
       '#!/bin/sh\nexec node /proof/fixture.mjs aurotrone "$@"\n',
       { mode: 0o755 },
     );
@@ -106,7 +106,7 @@ if (role === "npm") {
     } else {
       assert.equal(args[2], "chat.history");
       const updated = fs.existsSync(
-        path.join(process.env.npm_config_prefix, "lib/node_modules/o/dist/build-info.json"),
+        path.join(process.env.npm_config_prefix, "lib/node_modules/aurotrone/dist/build-info.json"),
       );
       output({
         ...sessions[key],
@@ -115,14 +115,14 @@ if (role === "npm") {
     }
     fs.writeFileSync(file, JSON.stringify(sessions));
   } else if (args[0] === "gateway" && args[1] === "install") {
-    const unit = path.join(process.env.HOME, ".config/systemd/user/o-gateway.service");
+    const unit = path.join(process.env.HOME, ".config/systemd/user/aurotrone-gateway.service");
     fs.mkdirSync(path.dirname(unit), { recursive: true });
     fs.writeFileSync(
       unit,
       "[Unit]\nDescription=Synthetic driver lifecycle service\n[Service]\nExecStart=/usr/local/bin/node /proof/fixture.mjs server\nEnvironment=AUROTRONE_CONFIG_PATH=/home/appuser/.aurotrone/aurotrone.json\nTimeoutStopSec=2\n[Install]\nWantedBy=default.target\n",
     );
     ctl("daemon-reload");
-    ctl("start", "o-gateway.service");
+    ctl("start", "aurotrone-gateway.service");
   } else if (args[0] === "update" && args[1] === "status") {
     const events = fs
       .readFileSync("/fixture/events.jsonl", "utf8")
@@ -214,12 +214,12 @@ if (role === "npm") {
       trace("update-settled");
       process.exitCode = 143;
     } else if (mode === "success" || mode === "success-status-failure") {
-      ctl("restart", "o-gateway.service");
-      fs.mkdirSync(path.join(process.env.npm_config_prefix, "lib/node_modules/o/dist"), {
+      ctl("restart", "aurotrone-gateway.service");
+      fs.mkdirSync(path.join(process.env.npm_config_prefix, "lib/node_modules/aurotrone/dist"), {
         recursive: true,
       });
       fs.writeFileSync(
-        path.join(process.env.npm_config_prefix, "lib/node_modules/o/dist/build-info.json"),
+        path.join(process.env.npm_config_prefix, "lib/node_modules/aurotrone/dist/build-info.json"),
         JSON.stringify(build),
       );
       output({

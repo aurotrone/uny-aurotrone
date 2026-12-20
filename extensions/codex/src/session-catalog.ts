@@ -1,15 +1,15 @@
-import { resolveSessionAgentIdsStrict } from "o/plugin-sdk/agent-scope-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
+import { resolveSessionAgentIdsStrict } from "aurotrone/plugin-sdk/agent-scope-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
 import type {
-  OPluginApi,
-  OPluginNodeInvokePolicy,
-} from "o/plugin-sdk/plugin-entry";
+  AurotronePluginApi,
+  AurotronePluginNodeInvokePolicy,
+} from "aurotrone/plugin-sdk/plugin-entry";
 import type {
   SessionCatalogHost,
   SessionCatalogProvider,
-} from "o/plugin-sdk/session-catalog";
-import { sanitizeTerminalText } from "o/plugin-sdk/terminal-safe-text";
+} from "aurotrone/plugin-sdk/session-catalog";
+import { sanitizeTerminalText } from "aurotrone/plugin-sdk/terminal-safe-text";
 import { readCodexPluginConfig } from "./app-server/config-parsing.js";
 import { isCodexAppServerProxyLaunch } from "./app-server/launch-args.js";
 import type { CodexAppServerBindingStore } from "./app-server/session-binding.js";
@@ -63,7 +63,7 @@ const loadCatalogArchive = createLazyRuntimeModule(() => import("./session-catal
 
 export { createCodexSessionCatalogControl } from "./session-catalog-control.js";
 export { createCodexSessionCatalogNodeHostCommands } from "./session-catalog-listing.js";
-export function createCodexSessionCatalogNodeInvokePolicies(): OPluginNodeInvokePolicy[] {
+export function createCodexSessionCatalogNodeInvokePolicies(): AurotronePluginNodeInvokePolicy[] {
   return [
     {
       commands: [
@@ -233,11 +233,11 @@ function catalogHostMapper(
 }
 
 export function registerCodexSessionCatalog(params: {
-  api: OPluginApi;
+  api: AurotronePluginApi;
   bindingStore: CodexAppServerBindingStore;
   control: CodexSessionCatalogControlFactory;
   getPluginConfig: () => unknown;
-  getRuntimeConfig: () => OConfig | undefined;
+  getRuntimeConfig: () => AurotroneConfig | undefined;
   resolveRuntimeOptions: CodexTerminalConfigSources["resolveRuntimeOptions"];
 }): void {
   const supervisionEnabled = () =>
@@ -250,7 +250,7 @@ export function registerCodexSessionCatalog(params: {
   };
   const resolveRequestAgentId = (agentId?: string) =>
     resolveSessionAgentIdsStrict({
-      config: params.getRuntimeConfig() ?? (params.api.config as OConfig),
+      config: params.getRuntimeConfig() ?? (params.api.config as AurotroneConfig),
       agentId,
     }).sessionAgentId;
   const bindRequest = async (request: {
@@ -337,7 +337,7 @@ export function registerCodexSessionCatalog(params: {
     resolveCreateSession: ({ agentId }) =>
       resolveCodexCatalogCreateSession(
         params.api.runtime.modelConfig,
-        params.getRuntimeConfig() ?? (params.api.config as OConfig),
+        params.getRuntimeConfig() ?? (params.api.config as AurotroneConfig),
         agentId,
       ),
     list: async ({ exportSource, ...query }) => {

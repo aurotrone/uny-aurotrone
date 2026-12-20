@@ -85,7 +85,7 @@ vi.mock("./inbound-dispatch.js", async (importOriginal) => {
   };
 });
 
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
 import { createWhatsAppReplyPlan } from "./inbound-dispatch.js";
 import { createMonitorContext } from "./monitor.test-support.js";
 import { processMessage } from "./process-message.js";

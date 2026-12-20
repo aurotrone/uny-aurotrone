@@ -1,13 +1,13 @@
 import type { IncomingMessage } from "node:http";
-import type * as ChannelInbound from "o/plugin-sdk/channel-inbound";
-import { createMessageReceiptFromOutboundResults } from "o/plugin-sdk/channel-outbound";
-import type { OConfig, PluginRuntime } from "o/plugin-sdk/core";
-import { resolveAgentRoute } from "o/plugin-sdk/routing";
-import type { RuntimeEnv } from "o/plugin-sdk/runtime";
-import { upsertSessionEntry, type SessionEntry } from "o/plugin-sdk/session-store-runtime";
-import type * as SessionTranscriptRuntime from "o/plugin-sdk/session-transcript-runtime";
-import { createMockIncomingRequest, createMockServerResponse } from "o/plugin-sdk/test-env";
-import { createOTestState } from "o/plugin-sdk/test-state";
+import type * as ChannelInbound from "aurotrone/plugin-sdk/channel-inbound";
+import { createMessageReceiptFromOutboundResults } from "aurotrone/plugin-sdk/channel-outbound";
+import type { AurotroneConfig, PluginRuntime } from "aurotrone/plugin-sdk/core";
+import { resolveAgentRoute } from "aurotrone/plugin-sdk/routing";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime";
+import { upsertSessionEntry, type SessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import type * as SessionTranscriptRuntime from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { createMockIncomingRequest, createMockServerResponse } from "aurotrone/plugin-sdk/test-env";
+import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import type * as MattermostRuntime from "../runtime.js";
 import type { ResolvedMattermostAccount } from "./accounts.js";
@@ -86,7 +86,7 @@ const mockState = vi.hoisted(() => ({
   recordDeliveredCommandExchange: vi.fn(async () => ({ ok: true })),
 }));
 
-vi.mock("o/plugin-sdk/session-transcript-runtime", async (importOriginal) => ({
+vi.mock("aurotrone/plugin-sdk/session-transcript-runtime", async (importOriginal) => ({
   ...(await importOriginal<typeof SessionTranscriptRuntime>()),
   recordDeliveredCommandExchange: mockState.recordDeliveredCommandExchange,
 }));
@@ -102,7 +102,7 @@ vi.mock("./runtime-api.js", () => ({
 
 vi.mock("../runtime.js", async (importOriginal) => {
   const actualInbound = await vi.importActual<typeof ChannelInbound>(
-    "o/plugin-sdk/channel-inbound",
+    "aurotrone/plugin-sdk/channel-inbound",
   );
   return {
     ...(await importOriginal<typeof MattermostRuntime>()),
@@ -204,7 +204,7 @@ const accountFixture: ResolvedMattermostAccount = {
   config: {},
 };
 
-function createHandler(cfg: OConfig, overrides: Partial<MattermostRegisteredCommand> = {}) {
+function createHandler(cfg: AurotroneConfig, overrides: Partial<MattermostRegisteredCommand> = {}) {
   return createSlashCommandHttpHandler({
     account: accountFixture,
     cfg,
@@ -267,7 +267,7 @@ describe("slash-http cfg threading", () => {
       resolvedDefault: { provider: "openai", model: "fixture-model" },
       refreshWarning,
     });
-    const cfg: OConfig = { channels: { mattermost: { botToken: "exec:secret-ref" } } };
+    const cfg: AurotroneConfig = { channels: { mattermost: { botToken: "exec:secret-ref" } } };
     const handler = createHandler(cfg);
     const deliveredText = `${text}\nPlatform-rendered note.`;
     mockState.sendMessageMattermost.mockResolvedValueOnce(sentMessage(deliveredText));
@@ -286,13 +286,13 @@ describe("slash-http cfg threading", () => {
     ["/models openai", "models", "select", "Select a model to switch immediately."],
   ])("sends real %s menu with current catalog status", async (commandText, kind, action, text) => {
     const failed = commandText !== "/model";
-    const state = await createOTestState({
+    const state = await createAurotroneTestState({
       label: "mattermost-menu-pin",
       applyEnv: false,
     });
     onTestFinished(() => state.cleanup());
     const storePath = state.path("sessions.json");
-    const cfg: OConfig = { session: { store: storePath } };
+    const cfg: AurotroneConfig = { session: { store: storePath } };
     const sessionEntry: SessionEntry = {
       sessionId: "session-1",
       updatedAt: 1,
@@ -388,7 +388,7 @@ describe("slash-http cfg threading", () => {
       team_id: scenario.teamId,
     });
     mockState.resolveAgentRoute.mockImplementationOnce(resolveAgentRoute);
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { ownership: "explicit", entries: { chat: {}, ops: {} } },
       bindings: [
         { agentId: "chat", match: { channel: "mattermost", accountId: "default" } },

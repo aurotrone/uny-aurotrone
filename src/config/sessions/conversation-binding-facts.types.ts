@@ -1,6 +1,6 @@
 import type { Selectable } from "kysely";
 import type { SqliteCommitSource } from "../../infra/sqlite-commit-receipt.js";
-import type { DB } from "../../state/o-agent-db.generated.js";
+import type { DB } from "../../state/aurotrone-agent-db.generated.js";
 
 export type ConversationBindingNode = Pick<
   Selectable<DB["session_nodes"]>,

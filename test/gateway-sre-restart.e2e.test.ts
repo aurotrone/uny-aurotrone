@@ -3,14 +3,14 @@ import { expect, it } from "vitest";
 import { judgeUsabilityTargets } from "../scripts/perf/team-shape-usability-targets.ts";
 import type { GatewayShutdownStatus } from "../src/gateway/server-public.js";
 import { connectRestartClient, restartResumeEnv } from "./gateway-restart.test-support.js";
-import { createOTestInstance } from "./helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
 import { runQaGatewayFixture } from "./helpers/qa-gateway-cleanup.js";
 
 it.runIf(process.platform === "linux")(
   "measures an idle Gateway restart against its reported deadline",
   { timeout: 180_000 },
   async ({ signal }) => {
-    const instance = await createOTestInstance({
+    const instance = await createAurotroneTestInstance({
       name: "sre-idle-restart",
       state: { layout: "split" },
       startTimeoutMs: 90_000,

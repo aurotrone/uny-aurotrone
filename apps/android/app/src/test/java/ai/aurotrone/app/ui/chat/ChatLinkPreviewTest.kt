@@ -1,15 +1,15 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
-import ai.o.app.ui.image.PublicOnlyDns
-import ai.o.app.ui.image.REMOTE_IMAGE_BODY_MAX_BYTES
-import ai.o.app.ui.image.REMOTE_IMAGE_MAX_DIMENSION
-import ai.o.app.ui.image.RemoteImageResult
-import ai.o.app.ui.image.SafeRemoteImageFetcher
-import ai.o.app.ui.image.SafeRemoteImageStore
-import ai.o.app.ui.image.SafeWebFetcher
-import ai.o.app.ui.image.decodeRemoteImageBitmap
-import ai.o.app.ui.image.isPubliclyRoutableHost
-import ai.o.app.ui.image.resolveRedirect
+import ai.aurotrone.app.ui.image.PublicOnlyDns
+import ai.aurotrone.app.ui.image.REMOTE_IMAGE_BODY_MAX_BYTES
+import ai.aurotrone.app.ui.image.REMOTE_IMAGE_MAX_DIMENSION
+import ai.aurotrone.app.ui.image.RemoteImageResult
+import ai.aurotrone.app.ui.image.SafeRemoteImageFetcher
+import ai.aurotrone.app.ui.image.SafeRemoteImageStore
+import ai.aurotrone.app.ui.image.SafeWebFetcher
+import ai.aurotrone.app.ui.image.decodeRemoteImageBitmap
+import ai.aurotrone.app.ui.image.isPubliclyRoutableHost
+import ai.aurotrone.app.ui.image.resolveRedirect
 import android.graphics.Bitmap
 import android.graphics.Color
 import kotlinx.coroutines.CompletableDeferred

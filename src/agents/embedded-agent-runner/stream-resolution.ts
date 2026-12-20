@@ -42,7 +42,7 @@ type EmbeddedStreamRuntimeOwner =
       currentStreamFn: StreamFn;
     };
 
-function isDefaultOStreamFnForModel(
+function isDefaultAurotroneStreamFnForModel(
   model: EmbeddedRunAttemptParams["model"],
   streamFn: StreamFn | undefined,
   llmRuntime: LlmRuntime,
@@ -153,7 +153,7 @@ export function selectEmbeddedAgentStream(params: EmbeddedAgentStreamParams): {
   if (
     params.model.provider === "openai" &&
     params.model.api === "openai-chatgpt-responses" &&
-    (isDefaultOStreamFnForModel(params.model, params.currentStreamFn, llmRuntime) ||
+    (isDefaultAurotroneStreamFnForModel(params.model, params.currentStreamFn, llmRuntime) ||
       getStreamLlmRuntime(params.currentStreamFn) === llmRuntime)
   ) {
     return wrapCredentialedStream(
@@ -163,11 +163,11 @@ export function selectEmbeddedAgentStream(params: EmbeddedAgentStreamParams): {
         sessionId: params.sessionId,
         transformContext: createSystemPromptCacheBoundaryStripper(),
       },
-      "o-native-codex-responses",
+      "aurotrone-native-codex-responses",
     );
   }
 
-  const isDefault = isDefaultOStreamFnForModel(
+  const isDefault = isDefaultAurotroneStreamFnForModel(
     params.model,
     params.currentStreamFn,
     llmRuntime,

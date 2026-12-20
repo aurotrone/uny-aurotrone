@@ -248,7 +248,7 @@ suite.define(() => {
           if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
             const frame = await takeControlUiScreenshotFrame(
               page,
-              page.locator("o-cloud-workers-page"),
+              page.locator("aurotrone-cloud-workers-page"),
               [save, pool],
               {
                 elements: [save],

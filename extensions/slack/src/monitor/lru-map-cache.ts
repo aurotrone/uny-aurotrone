@@ -1,4 +1,4 @@
-import { pruneMapToMaxSize } from "o/plugin-sdk/collection-runtime";
+import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
 
 export function getOrCreateWeakOwnerMap<K extends object, V>(
   owners: WeakMap<K, Map<string, V>>,

@@ -7,7 +7,7 @@ import {
   validateNodePendingAckParams,
   type ConnectParams,
 } from "../../../packages/gateway-protocol/src/index.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   captureNodePairingGeneration,
   isNodePairingGenerationCurrent,
@@ -19,7 +19,7 @@ import {
   replacePendingNodeActionsForGeneration,
   type PendingNodeAction,
 } from "../node-runtime-state.js";
-import { isOIdTunnelPrincipalCurrent } from "../o-id/tunnel-principal.js";
+import { isAurotroneIdTunnelPrincipalCurrent } from "../aurotrone-id/tunnel-principal.js";
 import { nodeInvokePolicy } from "./nodes-policy.js";
 import { respondPairingChanged } from "./nodes.shared.js";
 import { respondUnavailableOnThrow } from "./response.js";
@@ -30,7 +30,7 @@ function resolveAllowedPendingNodeActions(params: {
   nodeId: string;
   pairingGeneration: string;
   client: { connect?: ConnectParams | null } | null;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 }): PendingNodeAction[] {
   const pending = listPendingNodeActions({
     nodeId: params.nodeId,
@@ -50,8 +50,8 @@ function resolveAllowedPendingNodeActions(params: {
   });
   const allowed = pending.filter((entry) => {
     if (
-      entry.oIdPrincipal &&
-      !isOIdTunnelPrincipalCurrent(entry.oIdPrincipal)
+      entry.aurotroneIdPrincipal &&
+      !isAurotroneIdTunnelPrincipalCurrent(entry.aurotroneIdPrincipal)
     ) {
       return false;
     }

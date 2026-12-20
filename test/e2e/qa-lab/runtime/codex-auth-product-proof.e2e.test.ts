@@ -1,14 +1,14 @@
 import fs from "node:fs/promises";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { createJsonlRequestTailer } from "../../../../scripts/e2e/lib/codex-media-path/jsonl-request-tail.mts";
-import type { OConfig } from "../../../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
 import {
   resolveCronJobsStorePathFromConfig,
   saveCronJobsStore,
 } from "../../../../src/cron/store.js";
 import type { CronStoredJob } from "../../../../src/cron/types.js";
-import { closeOAgentDatabasesForTest } from "../../../../src/state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../../../../src/state/aurotrone-agent-db.js";
 import { withEnvAsync } from "../../../../src/test-utils/env.js";
 import { cleanupSessionStateForTest } from "../../../../src/test-utils/session-state-cleanup.js";
 import {
@@ -18,7 +18,7 @@ import {
 import type { FixtureReceiptChannel } from "../../../helpers/fixture-receipts.js";
 import { acquireGatewayTestClient } from "../../../helpers/gateway-client.js";
 import { connectGatewayStatusClient, postJson } from "../../../helpers/gateway-e2e-harness.js";
-import type { OTestInstance } from "../../../helpers/o-test-instance.js";
+import type { AurotroneTestInstance } from "../../../helpers/aurotrone-test-instance.js";
 import { withinTest } from "../../../helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../../helpers/temp-dir.js";
 import { runCodexAuthDoctorMigrationProof } from "./codex-auth-product-proof.test-support.js";
@@ -42,7 +42,7 @@ const EXPECTED_LOGIN = {
   chatgptPlanType: null,
 };
 
-let instance: OTestInstance | undefined;
+let instance: AurotroneTestInstance | undefined;
 let receipts: FixtureReceiptChannel;
 let receiptClientUrl: string;
 const tempDirs = useAutoCleanupTempDirTracker(afterAll);
@@ -98,7 +98,7 @@ function expectBoundedMissingProfileRecovery(
 }
 
 afterEach(async () => {
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
   await instance?.cleanup();
   instance = undefined;
 });
@@ -137,7 +137,7 @@ function chatgptAccessToken(accountId: string): string {
   ].join(".");
 }
 
-async function waitForAssistantHistory(testInstance: OTestInstance, expected: string) {
+async function waitForAssistantHistory(testInstance: AurotroneTestInstance, expected: string) {
   const client = await connectGatewayStatusClient(testInstance);
   try {
     return await vi.waitFor(
@@ -187,7 +187,7 @@ async function waitForAssistantHistory(testInstance: OTestInstance, expected: st
 }
 
 async function connectGatewayEventClient(
-  testInstance: OTestInstance,
+  testInstance: AurotroneTestInstance,
   events: GatewayEvent[],
 ) {
   return acquireGatewayTestClient(
@@ -233,7 +233,7 @@ describe("Codex auth product proof", () => {
     async ({ signal }) => {
       instance = await createAuthGateway();
       instance.env.AUROTRONE_SKIP_CRON = "0";
-      const config: OConfig = JSON.parse(await fs.readFile(instance.configPath, "utf8"));
+      const config: AurotroneConfig = JSON.parse(await fs.readFile(instance.configPath, "utf8"));
       await instance.state.writeConfig({
         ...config,
         agents: {

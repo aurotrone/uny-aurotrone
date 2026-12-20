@@ -1,10 +1,10 @@
 import Foundation
-import OKit
-import OProtocol
+import AurotroneKit
+import AurotroneProtocol
 
 /// The form owns a captured operator route. Never resolve it again when Save is tapped.
 struct AutomationGateway {
-    typealias Params = [String: OProtocol.AnyCodable]
+    typealias Params = [String: AurotroneProtocol.AnyCodable]
     let request: @MainActor (String, Params) async throws -> Data
     let canManage: Bool
     let drafts: OperatorDrafts

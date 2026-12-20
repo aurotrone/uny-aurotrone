@@ -1,8 +1,8 @@
 import {
   capturePluginRegistration,
   requireRegisteredProvider,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { getProviderHttpMocks } from "o/plugin-sdk/provider-http-test-mocks";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { getProviderHttpMocks } from "aurotrone/plugin-sdk/provider-http-test-mocks";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const videoUrl = "https://example.com/generated.mp4";

@@ -2,7 +2,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { makeProviderModelFixture } from "../agents/test-helpers/provider-model-fixture.js";
 import { formatCliCommand } from "../cli/command-format.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as providerAuthChoices from "../plugins/provider-auth-choices.js";
 import type { ProviderAuthMethod, ProviderPlugin } from "../plugins/types.js";
 import { resolveUserPath } from "../utils.js";
@@ -241,7 +241,7 @@ describe("setupWizardCommand", () => {
       config: {
         agents: {
           defaults: {
-            workspace: "/tmp/o-custom-workspace",
+            workspace: "/tmp/aurotrone-custom-workspace",
           },
         },
       },
@@ -251,7 +251,7 @@ describe("setupWizardCommand", () => {
 
     expect(mocks.handleReset).toHaveBeenCalledWith(
       "config+creds+sessions",
-      path.resolve("/tmp/o-custom-workspace"),
+      path.resolve("/tmp/aurotrone-custom-workspace"),
       runtime,
     );
   });
@@ -264,7 +264,7 @@ describe("setupWizardCommand", () => {
       sourceConfig: {
         agents: {
           defaults: {
-            workspace: "/tmp/o-invalid-config-workspace",
+            workspace: "/tmp/aurotrone-invalid-config-workspace",
           },
         },
       },
@@ -274,7 +274,7 @@ describe("setupWizardCommand", () => {
 
     expect(mocks.handleReset).toHaveBeenCalledWith(
       "full",
-      path.resolve("/tmp/o-invalid-config-workspace"),
+      path.resolve("/tmp/aurotrone-invalid-config-workspace"),
       runtime,
     );
     expect(mocks.handleReset).not.toHaveBeenCalledWith(
@@ -295,7 +295,7 @@ describe("setupWizardCommand", () => {
             workspace: 42,
           },
         },
-      } as unknown as OConfig,
+      } as unknown as AurotroneConfig,
     });
 
     const runtime = await runSetup({ reset: true, resetScope: "full" });
@@ -573,7 +573,7 @@ describe("setupWizardCommand", () => {
   ] as const)(
     "preflights $agentId provider profiles against reset scope $scope",
     async ({ agentName, agentId, scope, reuseProfile }) => {
-      const workspaceDir = "/tmp/o-reset-agent-workspace";
+      const workspaceDir = "/tmp/aurotrone-reset-agent-workspace";
       const agentDirSuffix = path.join("agents", agentId, "agent");
       const resolveApiKey = vi
         .spyOn(nonInteractiveApiKeys, "resolveNonInteractiveApiKey")

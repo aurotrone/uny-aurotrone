@@ -5,7 +5,7 @@ export function createExtensionFeishuVitestConfig(
   env: Record<string, string | undefined> = process.env,
 ) {
   return createExtensionVitestConfig("feishu", feishuExtensionTestRoots, env, {
-    includeORuntimeSetup: false,
+    includeAurotroneRuntimeSetup: false,
   });
 }
 

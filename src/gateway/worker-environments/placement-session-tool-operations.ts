@@ -2,8 +2,8 @@ import { Value } from "typebox/value";
 import type { SqliteWorkerCommand } from "../../infra/sqlite-worker-contract.js";
 import { createDeferredCore, type Deferred } from "../../shared/deferred.js";
 import { resolveGlobalMap } from "../../shared/global-singleton.js";
-import { registerOStateDatabaseLifecycleListener } from "../../state/o-state-db-cache.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+import { registerAurotroneStateDatabaseLifecycleListener } from "../../state/aurotrone-state-db-cache.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import type { WorkerSessionTurnClaim } from "./placement-record.js";
 import type { createPlacementSessionToolOperationKernel } from "./placement-session-tool-operations.kernel.js";
 import {
@@ -25,7 +25,7 @@ type Waiting = {
   error?: Error;
 };
 const waiters = resolveGlobalMap<string, Waiting>(
-  Symbol.for("o.workerSessionToolOperationWaiters"),
+  Symbol.for("aurotrone.workerSessionToolOperationWaiters"),
   (registered) => {
     const error = new Error("Gateway lifecycle ended while waiting for worker session operations");
     for (const waiting of registered.values()) {
@@ -34,7 +34,7 @@ const waiters = resolveGlobalMap<string, Waiting>(
     registered.clear();
   },
 );
-registerOStateDatabaseLifecycleListener((event) => {
+registerAurotroneStateDatabaseLifecycleListener((event) => {
   if (event.kind === "opened") {
     return;
   }
@@ -53,7 +53,7 @@ export function createPlacementSessionToolOperationOps(runtime: {
   instanceId: string;
   now?: () => number;
 }) {
-  const context = captureOStateWorkerContext({ path: runtime.path });
+  const context = captureAurotroneStateWorkerContext({ path: runtime.path });
   const key = (sessionId: string, claimId: string) =>
     `${context.admission.identity.key}\0${sessionId}\0${claimId}`;
   const waitingFor = (id: string): Waiting =>

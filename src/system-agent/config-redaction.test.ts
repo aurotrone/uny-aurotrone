@@ -3,7 +3,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as currentPluginMetadata from "../plugins/current-plugin-metadata-snapshot.js";
 import { withPluginMetadataSnapshotScope } from "../plugins/current-plugin-metadata-snapshot.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
@@ -25,7 +25,7 @@ let pluginMetadata: SystemAgentPluginMetadataTestSnapshot | undefined;
 describe("configuration approval evidence", () => {
   function withPluginConfig(
     snapshot: ReturnType<typeof createPluginMetadataSnapshotFixture>,
-    config: OConfig,
+    config: AurotroneConfig,
     run: () => void,
   ) {
     withPluginMetadataSnapshotScope(
@@ -273,7 +273,7 @@ describe("configuration approval evidence", () => {
       command: "/usr/bin/true",
       args: ["--token", "synthetic-plugin-secret", "visible-argument"],
     };
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       plugins: { entries: { "argv.proof": { config: { workers: { "with.dots": executable } } } } },
     };
     withPluginConfig(snapshot, config, () => {
@@ -293,7 +293,7 @@ describe("configuration approval evidence", () => {
 
   it.each(["codex", "CoDeX"])("reviews complete SecretRefs for %s", (id) => {
     const ref = { source: "env", provider: "default", id: "SYNTHETIC_PLUGIN_TOKEN" } as const;
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       plugins: {
         entries: {
           [id]: {
@@ -339,7 +339,7 @@ describe("configuration approval evidence", () => {
 
   it("keeps SecretRef approval contracts bound to the selected plugin snapshot", () => {
     const ref = { source: "env", provider: "default", id: "SYNTHETIC_RELOAD_TOKEN" } as const;
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       plugins: { entries: { "reload-proof": { enabled: false, config: {} } } },
     };
     const makeSnapshot = (field: string) =>
@@ -459,7 +459,7 @@ describe("configuration approval evidence", () => {
         },
       ],
     });
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       plugins: { entries: { [id]: { enabled: true } } },
     };
     withPluginConfig(snapshot, config, () => {
@@ -480,7 +480,7 @@ describe("configuration approval evidence", () => {
   });
 
   it("retains owner URL sensitivity on declared argument arrays", () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       plugins: { entries: { "url-argv-proof": { enabled: true } } },
     };
     const snapshot = createPluginMetadataSnapshotFixture({
@@ -523,7 +523,7 @@ describe("configuration approval evidence", () => {
   ])("includes the configured executable when replacing or removing %s arguments", (path) => {
     const command = "C:\\tools\\runner\u202e.exe";
     const server = { command, args: ["old-argument"] };
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       mcp: { servers: { docs: server } },
       nodeHost: { mcp: { servers: { docs: server } } },
       security: { installPolicy: { exec: { source: "exec", ...server } } },
@@ -1207,7 +1207,7 @@ describe("configuration approval evidence", () => {
 
   it("uses existing container identity for alternate numeric path spellings", () => {
     const ref = { source: "env", provider: "default", id: "SYNTHETIC_EXISTING_TOKEN" } as const;
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       tools: {
         media: { models: [{ request: { auth: { mode: "authorization-bearer", token: ref } } }] },
       },
@@ -1308,7 +1308,7 @@ describe("configuration approval evidence", () => {
         },
       ],
     });
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       plugins: { entries: { "reference-shape-proof": { enabled: true } } },
       channels: {
         proofchat: {
@@ -1595,11 +1595,11 @@ describe("redactSystemAgentConfig", () => {
           },
         })),
       });
-      const preferred: OConfig = {
+      const preferred: AurotroneConfig = {
         plugins: { entries: { plus: { enabled: true } } },
         channels: { proofchat: { plus: "synthetic-plus", core: "synthetic-core" } },
       };
-      const fallback: OConfig = {
+      const fallback: AurotroneConfig = {
         plugins: { entries: { plus: { enabled: false }, core: { enabled: true } } },
         channels: { proofchat: { plus: "synthetic-plus", core: "synthetic-core" } },
       };

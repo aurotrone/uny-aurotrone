@@ -1,7 +1,7 @@
 import path from "node:path";
-import { getGatewayRequestAuthorityV1 } from "o/plugin-sdk/gateway-request-authority";
-import { definePluginEntry } from "o/plugin-sdk/plugin-entry";
-import manifest from "./o.plugin.json" with { type: "json" };
+import { getGatewayRequestAuthorityV1 } from "aurotrone/plugin-sdk/gateway-request-authority";
+import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 import { createBeamContinuation } from "./src/continuation-v2.js";
 import { createBeamExecutableResolver } from "./src/executable.js";
 import { createBeamV2Handler } from "./src/http-v2.js";

@@ -179,7 +179,7 @@ async function ciGatePassedFromChecks(api, root, run) {
   if (!Number.isSafeInteger(run.check_suite_id) || run.check_suite_id <= 0) {
     throw new Error("CI returned an invalid check suite identity.");
   }
-  const name = "o/ci-gate";
+  const name = "aurotrone/ci-gate";
   const result = await api.request(
     `${root}/check-suites/${run.check_suite_id}/check-runs?check_name=${encodeURIComponent(name)}&filter=all&per_page=100`,
   );
@@ -383,7 +383,7 @@ async function ciState(review) {
           throw new Error("CI did not return the complete job list.");
         }
       }
-      const gates = jobs.filter((job) => job.name === "o/ci-gate");
+      const gates = jobs.filter((job) => job.name === "aurotrone/ci-gate");
       if (
         gates.some(
           (job) =>

@@ -25,7 +25,7 @@ import {
   writeOpenAiResponsesSse,
   writeOpenAiResponsesText,
 } from "./helpers/openai-responses-sse.js";
-import { createOTestInstance } from "./helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
 import { createDeferred } from "./helpers/promise.js";
 import { runQaGatewayFixture } from "./helpers/qa-gateway-cleanup.js";
 import { createTempDirTracker } from "./helpers/temp-dir.js";
@@ -78,7 +78,7 @@ it.skipIf(process.platform === "win32").for([
   "after four collected helpers, the parent $name",
   { timeout: 180_000 },
   async ({ stop, blanks, recovery }, { signal, onTestFailed }) => {
-    const timeline = path.join(tempDirs.make("o-collector-timeline-"), "timeline.jsonl");
+    const timeline = path.join(tempDirs.make("aurotrone-collector-timeline-"), "timeline.jsonl");
     const rootKey = `agent:main:dashboard:collector-${stop}-${blanks}`;
     const failed = createDeferred<never>();
     void failed.promise.catch(() => {});
@@ -176,7 +176,7 @@ it.skipIf(process.platform === "win32").for([
     const base = restartResumeConfig(
       buildMockOpenAiResponsesProvider(`http://127.0.0.1:${reservation.claim.port}/v1`),
     );
-    const instance = await createOTestInstance({
+    const instance = await createAurotroneTestInstance({
       name: `collector-${stop}-${blanks}`,
       signal,
       config: {

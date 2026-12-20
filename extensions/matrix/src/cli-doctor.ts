@@ -1,6 +1,6 @@
 import path from "node:path";
-import { normalizeAccountId } from "o/plugin-sdk/account-id";
-import type { PluginDoctorRecoveryCliContext } from "o/plugin-sdk/runtime-doctor-migrations";
+import { normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
+import type { PluginDoctorRecoveryCliContext } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
 import {
   listMatrixCryptoUnsafeState,
   recoverMatrixCryptoUnsafeState,

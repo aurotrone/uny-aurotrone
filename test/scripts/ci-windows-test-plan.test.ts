@@ -32,7 +32,7 @@ function expectPlacement(scripts: Record<string, string>, files: string[], budge
 
 describe("Windows CI whole-file placement", () => {
   it("batches cold file discovery before planning individual targets", () => {
-    const cwd = realpathSync(tempDirs.make("o-windows-inventory-"));
+    const cwd = realpathSync(tempDirs.make("aurotrone-windows-inventory-"));
     const plannerUrl = pathToFileURL(path.resolve("scripts/lib/ci-windows-test-plan.mts")).href;
     const result = spawnNodeEvalSync(
       `

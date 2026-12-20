@@ -1,7 +1,7 @@
 import { expect, it, vi } from "vitest";
 import { WorkerTaskPool } from "../infra/worker-task-pool.js";
-import { requestBytes } from "./o-state-read-request.js";
-import type { OStateReadRequest } from "./o-state-read.types.js";
+import { requestBytes } from "./aurotrone-state-read-request.js";
+import type { AurotroneStateReadRequest } from "./aurotrone-state-read.types.js";
 
 it("refuses oversized selectors before preparation, including extra fields on type-only commands", async () => {
   const keys = Array.from({ length: 4096 }, (_, index) => `session-${index}-${"x".repeat(64)}`);
@@ -33,7 +33,7 @@ it("refuses oversized selectors before preparation, including extra fields on ty
 });
 
 it("preserves admission charges for every UTF-16 code unit and surrogate boundary", () => {
-  const request: OStateReadRequest = {
+  const request: AurotroneStateReadRequest = {
     context: { environment: { AUROTRONE_STATE_DIR: "/s" } },
     databasePath: "/s/db",
     location: "/s/db",
@@ -165,7 +165,7 @@ it("reuses readonly engine charges across interleaved contexts while measuring c
       return otherEngines();
     },
   });
-  const request: OStateReadRequest = {
+  const request: AurotroneStateReadRequest = {
     context: { databaseEngineSelection: selection, environment: { AUROTRONE_STATE_DIR: "/s" } },
     databasePath: "/s/db",
     location: "/s/db",

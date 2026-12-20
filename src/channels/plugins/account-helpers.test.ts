@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { normalizeAccountId } from "../../routing/session-key.js";
 import {
   createAccountListHelpers,
@@ -8,8 +8,8 @@ import {
   resolveListedDefaultAccountId,
 } from "./account-helpers.js";
 
-function cfg(section: Record<string, unknown>): OConfig {
-  return { channels: { testchannel: section } } as unknown as OConfig;
+function cfg(section: Record<string, unknown>): AurotroneConfig {
+  return { channels: { testchannel: section } } as unknown as AurotroneConfig;
 }
 afterEach(() => vi.unstubAllEnvs());
 

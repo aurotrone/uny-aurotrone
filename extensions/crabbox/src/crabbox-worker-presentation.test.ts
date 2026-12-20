@@ -11,7 +11,7 @@ it("derives display identity from validated settings without commands or state a
   const provider = createCrabboxWorkerProvider({
     state: { openKeyedStoreV2 },
     wallpaperPath: fileURLToPath(
-      new URL("../assets/o-worker-wallpaper.png", import.meta.url),
+      new URL("../assets/aurotrone-worker-wallpaper.png", import.meta.url),
     ),
   });
   const profile = { provider: "aws", ttl: "24h", idleTimeout: "60m" };

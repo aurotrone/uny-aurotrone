@@ -13,16 +13,16 @@ import {
   SessionMutationFactsUnavailableError,
 } from "../gateway/session-sharing-preparation.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
-import * as registryListing from "./o-agent-db-registry-listing.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import * as registryListing from "./aurotrone-agent-db-registry-listing.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  openOAgentDatabase,
-} from "./o-agent-db.js";
-import { captureOAgentDatabaseExecution } from "./o-agent-execution.js";
-import { useRegistrationFixture } from "./o-agent-registration.test-support.js";
-import { withExistingOStateSchema } from "./o-state-db-schema-policy.js";
-import { openOStateDatabase } from "./o-state-db.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  openAurotroneAgentDatabase,
+} from "./aurotrone-agent-db.js";
+import { captureAurotroneAgentDatabaseExecution } from "./aurotrone-agent-execution.js";
+import { useRegistrationFixture } from "./aurotrone-agent-registration.test-support.js";
+import { withExistingAurotroneStateSchema } from "./aurotrone-state-db-schema-policy.js";
+import { openAurotroneStateDatabase } from "./aurotrone-state-db.js";
 
 const lostReceipt = vi.hoisted(() => ({
   agentId: "registration-lost-receipt",
@@ -76,9 +76,9 @@ const { createFixture, observeStores } = useRegistrationFixture(() => {
 
 function observeRegistrationErrors() {
   const errors: unknown[] = [];
-  const capture = registryListing.captureOAgentDatabaseRegistration;
+  const capture = registryListing.captureAurotroneAgentDatabaseRegistration;
   const spy = vi
-    .spyOn(registryListing, "captureOAgentDatabaseRegistration")
+    .spyOn(registryListing, "captureAurotroneAgentDatabaseRegistration")
     .mockImplementation((params) => {
       const owned = capture(params);
       return {
@@ -98,15 +98,15 @@ function observeRegistrationErrors() {
 
 describe("agent registration native settlement", () => {
   it("revokes captured absence when a worker loses its registration COMMIT receipt", async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const agentId = lostReceipt.agentId;
       const sessionKey = `agent:${agentId}:existing`;
       const entry = { sessionId: "lost-registration-receipt", updatedAt: 1 };
       const stagingPath = state.statePath("imports", "lost-registration-receipt.sqlite");
-      const shared = openOStateDatabase({ env: state.env });
-      openOAgentDatabase({ agentId, path: stagingPath, env: state.env });
+      const shared = openAurotroneStateDatabase({ env: state.env });
+      openAurotroneAgentDatabase({ agentId, path: stagingPath, env: state.env });
       replaceSessionEntrySync({ agentId, storePath: stagingPath, sessionKey }, entry);
-      await closeOAgentDatabaseByPathAsync(stagingPath, agentId);
+      await closeAurotroneAgentDatabaseByPathAsync(stagingPath, agentId);
       const registrations = () =>
         registryListing.readRegisteredAgentDatabases({ env: state.env }, false);
       expect(registrations()).toEqual([]);
@@ -123,7 +123,7 @@ describe("agent registration native settlement", () => {
       try {
         expect(prepared.readCurrent(cfg).target).toBeNull();
         const agentDir = state.statePath("agents", "Registration Lost Receipt");
-        const storePath = path.join(agentDir, "agent", "o-agent.sqlite");
+        const storePath = path.join(agentDir, "agent", "aurotrone-agent.sqlite");
         mkdirSync(path.dirname(storePath), { recursive: true });
         mkdirSync(path.join(agentDir, "sessions"), { recursive: true });
         renameSync(stagingPath, storePath);
@@ -159,17 +159,17 @@ describe("agent registration native settlement", () => {
   });
 
   it("publishes committed registration after only its schema scope ends", async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const fixture = createFixture({ AUROTRONE_STATE_DIR: state.stateDir });
       const sessionKey = "agent:registration-commit:late-registration";
       const entry = { sessionId: "late-registration", updatedAt: 1, label: "committed" };
       const stagingPath = state.statePath("imports", "late-registration.sqlite");
-      openOAgentDatabase({ ...fixture.target, path: stagingPath });
+      openAurotroneAgentDatabase({ ...fixture.target, path: stagingPath });
       replaceSessionEntrySync(
         { agentId: fixture.target.agentId, storePath: stagingPath, sessionKey },
         entry,
       );
-      await closeOAgentDatabaseByPathAsync(stagingPath, fixture.target.agentId);
+      await closeAurotroneAgentDatabaseByPathAsync(stagingPath, fixture.target.agentId);
       expect(fixture.registrations()).toEqual([]);
       const projection = await createSessionRowProjection({ cfg: {}, modelCatalog: [] });
       try {
@@ -182,7 +182,7 @@ describe("agent registration native settlement", () => {
         expect(projection.capture(query)).toBeUndefined();
         mkdirSync(path.dirname(fixture.target.path), { recursive: true });
         renameSync(stagingPath, fixture.target.path);
-        const prepared = registryListing.prepareOAgentDatabaseRegistrySnapshotRead(
+        const prepared = registryListing.prepareAurotroneAgentDatabaseRegistrySnapshotRead(
           { env: fixture.env },
           () => false,
         );
@@ -192,7 +192,7 @@ describe("agent registration native settlement", () => {
         const endScope = createDeferredCore();
         let deliverCommitted: (() => void) | undefined;
         const { errors: receiptErrors, spy: registration } = observeRegistrationErrors();
-        let execution: ReturnType<typeof captureOAgentDatabaseExecution> | undefined;
+        let execution: ReturnType<typeof captureAurotroneAgentDatabaseExecution> | undefined;
         let opening: Promise<unknown> | undefined;
         // oxlint-disable-next-line typescript/unbound-method -- Forwarded below with the intercepted native MessagePort receiver.
         const on = MessagePort.prototype.on;
@@ -221,8 +221,8 @@ describe("agent registration native settlement", () => {
             }
           });
         });
-        const scope = withExistingOStateSchema({ path: fixture.shared.path }, async () => {
-          const retained = captureOAgentDatabaseExecution(fixture.target);
+        const scope = withExistingAurotroneStateSchema({ path: fixture.shared.path }, async () => {
+          const retained = captureAurotroneAgentDatabaseExecution(fixture.target);
           execution = retained;
           const source = createSessionWorkerExecutionSource(
             () => retained.assertCurrent(),

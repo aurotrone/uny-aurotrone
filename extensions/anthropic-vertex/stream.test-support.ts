@@ -1,4 +1,4 @@
-import { createAssistantMessageEventStream } from "o/plugin-sdk/llm";
+import { createAssistantMessageEventStream } from "aurotrone/plugin-sdk/llm";
 import { vi } from "vitest";
 import type { AnthropicVertexStreamDeps } from "./stream-runtime.js";
 

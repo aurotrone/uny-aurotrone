@@ -1,7 +1,7 @@
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
 import { setAuthProfileDisplayName } from "../../agents/auth-profiles/display-name.js";
 import type { AuthProfileStore } from "../../agents/auth-profiles/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { ProviderAuthProfile } from "../../plugins/types.js";
 import type { RuntimeEnv } from "../../runtime.js";
 import { WizardCancelledError, type WizardPrompter } from "../../wizard/prompts.js";
@@ -24,7 +24,7 @@ export async function offerSavedAuthProfileName(
   }: {
     provider: { label: string };
     prompter: WizardPrompter;
-    config: OConfig;
+    config: AurotroneConfig;
     runtime: RuntimeEnv;
     agentId: string;
     agentDir: string;

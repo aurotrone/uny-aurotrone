@@ -1,5 +1,5 @@
-import "o/plugin-sdk/compiled-subprocess-testing";
-import type { Model } from "o/plugin-sdk/llm";
+import "aurotrone/plugin-sdk/compiled-subprocess-testing";
+import type { Model } from "aurotrone/plugin-sdk/llm";
 import { beforeAll, describe, expect, it } from "vitest";
 import type { AnthropicVertexStreamDeps } from "./stream-runtime.js";
 import { createStreamDeps } from "./stream.test-support.js";

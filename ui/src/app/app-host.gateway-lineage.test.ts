@@ -30,7 +30,7 @@ import {
   updateQueuedMessageEdit,
 } from "../pages/chat/queued-message-edit.ts";
 import { createStorageMock } from "../test-helpers/storage.ts";
-import { mountOApp } from "./app-root.tsx";
+import { mountAurotroneApp } from "./app-root.tsx";
 import { resolveControlUiDocumentMode } from "./approval-deep-link.ts";
 import { makeBootRoster } from "./bootstrap.test-support.ts";
 import { bootstrapApplication, type ApplicationRuntime } from "./bootstrap.ts";
@@ -43,7 +43,7 @@ import { loadSettings } from "./settings.ts";
 
 // mock-isolation: Keep shell UI subscriptions out of the Gateway lineage and outbox fixture.
 vi.mock("./app-host.tsx", () => ({
-  OShell: () => document.createElement("o-app-shell"),
+  AurotroneShell: () => document.createElement("aurotrone-app-shell"),
 }));
 
 const mountedSurfaces: Array<() => void> = [];
@@ -122,9 +122,9 @@ async function createGatewaySurface(
     cancelPendingGatewayConnection: vi.fn(),
     start: async () => {},
   };
-  const container = document.createElement("o-app");
+  const container = document.createElement("aurotrone-app");
   document.body.append(container);
-  const dispose = mountOApp(container, runtime);
+  const dispose = mountAurotroneApp(container, runtime);
   mountedSurfaces.push(() => {
     dispose();
     container.remove();
@@ -167,17 +167,17 @@ describe("Control UI Gateway target lineage", () => {
         );
         await vi.dynamicImportSettled();
         await draw();
-        const confirmations = container.querySelectorAll("o-gateway-url-confirmation");
+        const confirmations = container.querySelectorAll("aurotrone-gateway-url-confirmation");
         expect(confirmations).toHaveLength(1);
         const confirmation = confirmations[0]!;
-        expect(confirmation.closest("o-tooltip-provider")).not.toBeNull();
+        expect(confirmation.closest("aurotrone-tooltip-provider")).not.toBeNull();
         await vi.waitFor(() =>
           expect(confirmation.querySelector(".gateway-switch__host--next code")?.textContent).toBe(
             pendingGatewayUrl,
           ),
         );
         if (pathname.startsWith("/approve/")) {
-          expect(container.querySelector("o-approval-page")).toBeNull();
+          expect(container.querySelector("aurotrone-approval-page")).toBeNull();
         }
         confirmation
           .querySelector<HTMLButtonElement>(
@@ -187,7 +187,7 @@ describe("Control UI Gateway target lineage", () => {
           )!
           .click();
         await draw();
-        expect(container.querySelector("o-gateway-url-confirmation")).toBeNull();
+        expect(container.querySelector("aurotrone-gateway-url-confirmation")).toBeNull();
         expect(
           action === "onConfirm"
             ? runtime.confirmPendingGatewayConnection
@@ -240,7 +240,7 @@ describe("Control UI Gateway target lineage", () => {
       await drawShell();
       await vi.dynamicImportSettled();
       await settleRootContent();
-      const originalShell = shellContainer.querySelector("o-app-shell");
+      const originalShell = shellContainer.querySelector("aurotrone-app-shell");
       expect(originalShell).not.toBeNull();
       const releaseShell = gateway.subscribe(() => {
         void drawShell();
@@ -272,7 +272,7 @@ describe("Control UI Gateway target lineage", () => {
         gateway.connect();
         expect(gateway.snapshot.phase).toBe("reconnecting");
         await drawShell();
-        expect(shellContainer.querySelector("o-app-shell")).toBe(originalShell);
+        expect(shellContainer.querySelector("aurotrone-app-shell")).toBe(originalShell);
         admit(1, hello);
         expect.soft(activeQueuedMessageEdit(state)).toBeNull();
         expect.soft(cancelQueuedMessageEdit(state)).toBe(false);
@@ -307,7 +307,7 @@ describe("Control UI Gateway target lineage", () => {
         expect(listStoredChatOutboxes(state)).toEqual(sameOwner ? outboxes : []);
         expect(sessionStorage.getItem(originalTarget.key)).toBe(originalBytes);
         expect(listStoredChatOutboxes(originalScope)).toEqual(outboxes);
-        expect(shellContainer.querySelector("o-app-shell")).toBe(originalShell);
+        expect(shellContainer.querySelector("aurotrone-app-shell")).toBe(originalShell);
         expect(pane.state).toBe(state);
         expect(state.client).not.toBe(initialClient);
         expect.soft(Boolean(active)).toBe(sameOwner);
@@ -347,8 +347,8 @@ describe("Control UI Gateway target lineage", () => {
 
     const { container } = await createGatewaySurface(gateway);
     await vi.waitFor(() => {
-      expect(container.innerHTML).toContain("<o-app-shell");
-      expect(container.innerHTML).not.toContain("<o-login-gate");
+      expect(container.innerHTML).toContain("<aurotrone-app-shell");
+      expect(container.innerHTML).not.toContain("<aurotrone-login-gate");
     });
   });
 
@@ -357,7 +357,7 @@ describe("Control UI Gateway target lineage", () => {
     gateway.connect({ token: "old-token", password: "old-password" });
     close(0, "login required", false);
     const { container } = await createGatewaySurface(gateway);
-    const login = container.querySelector<LoginGateElement>("o-login-gate")!;
+    const login = container.querySelector<LoginGateElement>("aurotrone-login-gate")!;
 
     login.props!.onGatewayUrlChange("wss://other-gateway.example.test");
     await settleRootContent();
@@ -374,22 +374,22 @@ describe("Control UI Gateway target lineage", () => {
     gateway.start();
     close(0, "manual connection required", false);
     const { container, draw } = await createGatewaySurface(gateway);
-    const login = container.querySelector<LoginGateElement>("o-login-gate")!;
+    const login = container.querySelector<LoginGateElement>("aurotrone-login-gate")!;
 
     login.props!.onConnect();
     starting(1);
     await draw();
 
     await vi.waitFor(() => {
-      expect(container.innerHTML).toContain("<o-app-shell");
-      expect(container.innerHTML).not.toContain("<o-login-gate");
+      expect(container.innerHTML).toContain("<aurotrone-app-shell");
+      expect(container.innerHTML).not.toContain("<aurotrone-login-gate");
     });
 
     hello(1, { ...HELLO, auth: { role: "operator", scopes: ["operator.read"] } });
     await draw();
     await vi.dynamicImportSettled();
     await settleRootContent();
-    expect(container.innerHTML).toContain("<o-app-shell");
+    expect(container.innerHTML).toContain("<aurotrone-app-shell");
   });
 
   it.each(["desktop", "terminal"] as const)(

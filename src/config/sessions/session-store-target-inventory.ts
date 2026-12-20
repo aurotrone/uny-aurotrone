@@ -11,18 +11,18 @@ import { normalizeAgentId } from "../../routing/session-key.js";
 import { withArtifactPreservingStateReads } from "../../state/artifact-preserving-state-reads.js";
 import {
   AUROTRONE_AGENT_SCHEMA_VERSION,
-  type ORegisteredAgentDatabase,
-} from "../../state/o-agent-db-contract.js";
-import type { AgentDatabaseRegistryMutation } from "../../state/o-agent-db-registry-listing.js";
-import { matchesAgentDatabaseReadCandidatePath } from "../../state/o-agent-db-resources.js";
+  type AurotroneRegisteredAgentDatabase,
+} from "../../state/aurotrone-agent-db-contract.js";
+import type { AgentDatabaseRegistryMutation } from "../../state/aurotrone-agent-db-registry-listing.js";
+import { matchesAgentDatabaseReadCandidatePath } from "../../state/aurotrone-agent-db-resources.js";
 import {
-  createOAgentDatabasePathMatcher,
-  isIncognitoOAgentSqlitePath,
+  createAurotroneAgentDatabasePathMatcher,
+  isIncognitoAurotroneAgentSqlitePath,
   type AgentDatabasePathIdentity,
-} from "../../state/o-agent-db.paths.js";
+} from "../../state/aurotrone-agent-db.paths.js";
 import { cloneEnvWithPlatformSemantics } from "../config-env-vars.js";
 import { resolveSessionStoreCompatibilityAgentId } from "../legacy.default-agent-owner.js";
-import type { OConfig } from "../types.o.js";
+import type { AurotroneConfig } from "../types.aurotrone.js";
 import { resolveSqliteAgentId } from "./session-accessor.sqlite-scope-helpers.js";
 import {
   listSqliteTargetCandidatePathsForSessionStorePath,
@@ -70,7 +70,7 @@ import {
 
 export type SessionStoreTargetPreparationRequest =
   | { storePath: string; captureIdentity?: false }
-  | { config: OConfig; agentIds: string[]; env: NodeJS.ProcessEnv; captureIdentity?: false }
+  | { config: AurotroneConfig; agentIds: string[]; env: NodeJS.ProcessEnv; captureIdentity?: false }
   | ({ inventory: true; captureIdentity?: false } & CapturedSessionStoreTargetInventory)
   | {
       observePaths: {
@@ -98,7 +98,7 @@ export type SessionStoreTargetPreparationRequest =
 export function prepareSessionStoreTargetCandidates(request: SessionStoreTargetPreparationRequest) {
   if ("observePaths" in request) {
     const input = request.observePaths;
-    const paths = createOAgentDatabasePathMatcher(input.observations);
+    const paths = createAurotroneAgentDatabasePathMatcher(input.observations);
     if (!paths.isCurrent()) {
       throw new Error("Session store changed while preparing its metadata. Retry the request.");
     }
@@ -337,7 +337,7 @@ export function createSessionStoreRegistryMutationFilter(params: {
 }) {
   return (
     mutation: AgentDatabaseRegistryMutation,
-    entries: readonly ORegisteredAgentDatabase[] | undefined,
+    entries: readonly AurotroneRegisteredAgentDatabase[] | undefined,
   ) =>
     mutation.sources.every((source) => {
       const sameCapturedRegistration = params.captured.some(
@@ -428,7 +428,7 @@ function qualifySessionStoreTargetInventory(
     const target = resolveUnsuffixedSqliteTargetFromSessionStorePath(storePath);
     if (
       selection === undefined &&
-      agentIds.some((agentId) => isIncognitoOAgentSqlitePath(target.path, { agentId, env }))
+      agentIds.some((agentId) => isIncognitoAurotroneAgentSqlitePath(target.path, { agentId, env }))
     ) {
       throw new Error("Incognito session discovery requires its process-held owner");
     }
@@ -473,7 +473,7 @@ function qualifySessionStoreTargetInventory(
 }
 
 export function prepareSessionStoreTargetInventory(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   inputAgentIds: readonly string[],
   inputEnv?: NodeJS.ProcessEnv,
   selection?: SessionStoreTargetInventoryRequest["selection"],
@@ -596,7 +596,7 @@ export function readSessionStoreTargetInventory(
                 physical,
                 {
                   agentId: physical.agentId,
-                  path: isIncognitoOAgentSqlitePath(physical.storePath, {
+                  path: isIncognitoAurotroneAgentSqlitePath(physical.storePath, {
                     agentId: physical.agentId,
                     env,
                   })

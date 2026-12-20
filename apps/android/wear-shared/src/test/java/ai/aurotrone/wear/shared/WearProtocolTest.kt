@@ -1,4 +1,4 @@
-package ai.o.wear.shared
+package ai.aurotrone.wear.shared
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -103,9 +103,9 @@ class WearProtocolTest {
       assertEquals(wireName, root.getValue("event").jsonPrimitive.content)
     }
 
-    assertEquals("/o/wear/v1/request", WearProtocol.REQUEST_PATH)
-    assertEquals("/o/wear/v1/response", WearProtocol.RESPONSE_PATH)
-    assertEquals("/o/wear/v1/event", WearProtocol.EVENT_PATH)
+    assertEquals("/aurotrone/wear/v1/request", WearProtocol.REQUEST_PATH)
+    assertEquals("/aurotrone/wear/v1/response", WearProtocol.RESPONSE_PATH)
+    assertEquals("/aurotrone/wear/v1/event", WearProtocol.EVENT_PATH)
     assertEquals(10_000L, WearProtocol.RPC_REQUEST_TIMEOUT_MILLIS)
     assertEquals(15_000L, WearProtocol.REALTIME_AUDIO_PENDING_CHANNEL_TIMEOUT_MILLIS)
     assertTrue(
@@ -114,11 +114,11 @@ class WearProtocolTest {
     )
     val realtimePath = WearProtocol.realtimeAudioChannelPath("attempt-7")
     assertEquals(
-      "/o/wear/v1/realtime/audio",
+      "/aurotrone/wear/v1/realtime/audio",
       WearProtocol.LEGACY_REALTIME_AUDIO_CHANNEL_PATH,
     )
     assertEquals(
-      "/o/wear/v1/realtime/audio/9804dc90c374fd8e83c9b95a75611f9bec6e0c6ecdcbed5319d6491208417521",
+      "/aurotrone/wear/v1/realtime/audio/9804dc90c374fd8e83c9b95a75611f9bec6e0c6ecdcbed5319d6491208417521",
       realtimePath,
     )
     assertEquals(realtimePath, WearProtocol.realtimeAudioChannelPath("attempt-7"))
@@ -131,8 +131,8 @@ class WearProtocolTest {
       ),
     )
     assertFalse(WearProtocol.isRealtimeAudioChannelPath("$realtimePath/extra"))
-    assertEquals("o_phone_proxy_v1", WearProtocol.PHONE_CAPABILITY)
-    assertEquals("o_wear_companion_v1", WearProtocol.WATCH_CAPABILITY)
+    assertEquals("aurotrone_phone_proxy_v1", WearProtocol.PHONE_CAPABILITY)
+    assertEquals("aurotrone_wear_companion_v1", WearProtocol.WATCH_CAPABILITY)
     assertEquals("gateway_offline", WearConnectionFailure.GatewayOffline.wireValue)
     assertEquals("incompatible", WearConnectionFailure.Incompatible.wireValue)
     assertEquals(

@@ -1,7 +1,7 @@
 import { ComponentType } from "discord-api-types/v10";
-import { agentControlText } from "o/plugin-sdk/interactive-runtime";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import { logError } from "o/plugin-sdk/logging-core";
+import { agentControlText } from "aurotrone/plugin-sdk/interactive-runtime";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { logError } from "aurotrone/plugin-sdk/logging-core";
 import {
   parseDiscordComponentCustomIdForInteraction,
   parseDiscordModalCustomIdForInteraction,
@@ -253,7 +253,7 @@ async function handleDiscordModalTrigger(params: {
 export function createDiscordComponentModal(ctx: AgentComponentContext): Modal {
   return new (class extends Modal {
     override title = "Aurotrone form";
-    override customId = "__o_discord_component_modal_wildcard__";
+    override customId = "__aurotrone_discord_component_modal_wildcard__";
     override components = [];
     override customIdParser = parseDiscordModalCustomIdForInteraction;
 
@@ -341,7 +341,7 @@ function createDiscordComponentSelectControl(
   return {
     customIdParser: parseDiscordComponentCustomIdForInteraction,
     type: spec.type,
-    customId: `__o_discord_component_${spec.kind}_select_wildcard__`,
+    customId: `__aurotrone_discord_component_${spec.kind}_select_wildcard__`,
 
     async run(interaction: AgentComponentMessageInteraction, data: ComponentData): Promise<void> {
       await handleDiscordComponentEvent({
@@ -362,7 +362,7 @@ function createDiscordComponentSelectControl(
 function createDiscordComponentButton(ctx: AgentComponentContext): BaseMessageInteractiveComponent {
   return {
     type: ComponentType.Button,
-    customId: "__o_discord_component_button_wildcard__",
+    customId: "__aurotrone_discord_component_button_wildcard__",
     customIdParser: parseDiscordComponentCustomIdForInteraction,
 
     async run(interaction: BaseComponentInteraction, data: ComponentData): Promise<void> {

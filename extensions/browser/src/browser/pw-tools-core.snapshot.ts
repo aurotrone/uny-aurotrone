@@ -1,9 +1,9 @@
-import { resolveIntegerOption } from "o/plugin-sdk/number-runtime";
-import type { SsrFPolicy } from "o/plugin-sdk/security-runtime";
+import { resolveIntegerOption } from "aurotrone/plugin-sdk/number-runtime";
+import type { SsrFPolicy } from "aurotrone/plugin-sdk/security-runtime";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { Page } from "playwright-core";
 import { ACT_MAX_VIEWPORT_DIMENSION, resolveBrowserNavigationTimeoutMs } from "./act-policy.js";
 import { type AriaSnapshotNode, formatAriaSnapshot, type RawAXNode } from "./cdp.js";

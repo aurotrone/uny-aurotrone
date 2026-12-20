@@ -55,7 +55,7 @@ export function publishTrackedCacheUpdate(
   }
   if (database.db.isTransaction) {
     throw new Error(
-      "SQLite session entry writes must use runOAgentWriteTransaction for cache publication",
+      "SQLite session entry writes must use runAurotroneAgentWriteTransaction for cache publication",
     );
   }
   publishSqliteCommittedState({ installFacts: commit, invalidate, notify() {} });

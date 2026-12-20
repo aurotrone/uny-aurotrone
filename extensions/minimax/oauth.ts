@@ -4,28 +4,28 @@ import {
   asSafeIntegerInRange,
   resolveExpiresAtMsFromDurationOrEpoch,
   resolvePositiveTimerTimeoutMs,
-} from "o/plugin-sdk/number-runtime";
-import type { ProviderAuthContext } from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/number-runtime";
+import type { ProviderAuthContext } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   generatePkceVerifierChallenge,
   ProviderAuthFailure,
   toFormUrlEncoded,
   type OAuthCredential,
-} from "o/plugin-sdk/provider-auth";
+} from "aurotrone/plugin-sdk/provider-auth";
 import {
   readProviderJsonResponse,
   readResponseTextLimited,
-} from "o/plugin-sdk/provider-http";
+} from "aurotrone/plugin-sdk/provider-http";
 import {
   createOAuthRefreshError,
   createOAuthRefreshResponseError,
   generateOAuthState,
-} from "o/plugin-sdk/provider-oauth-runtime";
+} from "aurotrone/plugin-sdk/provider-oauth-runtime";
 import {
   ensureGlobalUndiciEnvProxyDispatcher,
   sleepWithAbort,
-} from "o/plugin-sdk/runtime-env";
-import { fetchWithSsrFGuard } from "o/plugin-sdk/ssrf-runtime";
+} from "aurotrone/plugin-sdk/runtime-env";
+import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
 import {
   getOAuthEndpoints,
   resolveMiniMaxRefreshRegion,

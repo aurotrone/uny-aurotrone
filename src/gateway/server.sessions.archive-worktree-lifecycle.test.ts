@@ -37,7 +37,7 @@ import { sqliteWorkerOwnerProbe as probe } from "../infra/sqlite-worker-owner-pr
 import { applySessionEntryPatch } from "../plugin-sdk/session-store-runtime.js";
 import * as sessionLifecycle from "../sessions/session-controller.lifecycle.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { withOStateLease } from "../state/o-state-lease.js";
+import { withAurotroneStateLease } from "../state/aurotrone-state-lease.js";
 import { observeMainThreadReads } from "../test-utils/main-thread-sql-spies.test-support.js";
 import { flushPendingSessionsChangedEvents } from "./server-methods/session-change-event.js";
 import * as archiveTransitions from "./server-methods/sessions-patch-archive.js";
@@ -94,7 +94,7 @@ async function archiveFixture() {
       await expect(fs.access(worktree.path)).rejects.toThrow();
       expect(getRegistryWorktree(process.env, worktree.id)).toMatchObject({
         removedAt: expect.any(Number),
-        snapshotRef: expect.stringMatching(/^refs\/o\/snapshots\//),
+        snapshotRef: expect.stringMatching(/^refs\/aurotrone\/snapshots\//),
       });
     },
     async expectFile(file: string, text: string) {
@@ -143,7 +143,7 @@ test("patchMany releases unrelated writes while restore waits for allocation", a
   const entered = createDeferredCore();
   const release = createDeferredCore();
   const operationEntered = createDeferredCore();
-  const allocation = withOStateLease(
+  const allocation = withAurotroneStateLease(
     {
       scope: "core:managed-worktrees:create",
       key: "capacity",
@@ -324,7 +324,7 @@ async function commitWork(fixture: Awaited<ReturnType<typeof archiveFixture>>, t
     "-c",
     "user.name=Aurotrone Test",
     "-c",
-    "user.email=o-test@example.invalid",
+    "user.email=aurotrone-test@example.invalid",
     "commit",
     "-m",
     "session work",

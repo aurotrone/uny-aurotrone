@@ -14,7 +14,7 @@ spec.loader.exec_module(m)
 
 class DriverTests(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory(prefix="o-mlx-proof-test-")
+        self.temp = tempfile.TemporaryDirectory(prefix="aurotrone-mlx-proof-test-")
         self.root = Path(self.temp.name)
         self.scratch = self.root / "scratch"
         self.scratch.mkdir()
@@ -51,7 +51,7 @@ class DriverTests(unittest.TestCase):
                 m.decode_frames(bytearray(struct.pack(">I", length)))
 
     def test_hosted_guard_refuses_before_discovery_compilation_or_profile_io(self):
-        admitted={"GITHUB_ACTIONS":"true","GITHUB_REPOSITORY":"o/o","GITHUB_EVENT_NAME":"workflow_dispatch","RUNNER_ENVIRONMENT":"github-hosted"}
+        admitted={"GITHUB_ACTIONS":"true","GITHUB_REPOSITORY":"aurotrone/aurotrone","GITHUB_EVENT_NAME":"workflow_dispatch","RUNNER_ENVIRONMENT":"github-hosted"}
         with patch.object(m.sys,"platform","darwin"),patch.object(m,"require_hosted_ci",self.real_hosted):
             for update in [{"RUNNER_ENVIRONMENT":""},{"RUNNER_ENVIRONMENT":"self-hosted"},{"GITHUB_REPOSITORY":"foreign/repo"},{"GITHUB_EVENT_NAME":"pull_request"}]:
                 with patch.dict(os.environ,{**admitted,**update}),patch.object(Path,"write_text",side_effect=AssertionError("unexpected IO")),patch.object(Path,"read_bytes",side_effect=AssertionError("unexpected profile IO")):
@@ -596,7 +596,7 @@ class DriverTests(unittest.TestCase):
             lines.append("Test Suite '"+name+"' started at fixture.")
             for method in methods:
                 for state in ["started","passed"]:
-                    lines.append("Test Case '-[OMLXTTSRuntimeTests."+name+" "+method+"]' "+state+".")
+                    lines.append("Test Case '-[AurotroneMLXTTSRuntimeTests."+name+" "+method+"]' "+state+".")
             lines.extend(["Test Suite '"+name+"' passed at fixture."," Executed "+str(len(methods))+" tests, with 0 failures (0 unexpected) in 0 seconds"])
         lines.extend(["Test Suite 'Selected tests' passed at fixture."," Executed "+str(total)+" tests, with 0 failures (0 unexpected) in 0 seconds","Test run with 0 tests in 0 suites passed"])
         return "\n".join(lines)
@@ -623,7 +623,7 @@ class DriverTests(unittest.TestCase):
         invocation=next(call for call in calls if call[:2]==["swift","test"])
         selector=invocation[invocation.index("--filter")+1]
         for name in m.SELECTED_TESTS:
-            self.assertRegex("OMLXTTSRuntimeTests."+name+"/testFixture",selector)
+            self.assertRegex("AurotroneMLXTTSRuntimeTests."+name+"/testFixture",selector)
         good=self.xctest_output()
         for output in [good.replace("MLXTTSModelConfigPreflightTests","WrongClass"),
                        "Test run with 0 tests in 0 suites passed",
@@ -759,7 +759,7 @@ class DriverTests(unittest.TestCase):
                 library = binary / "mlx-swift_Cmlx.bundle/Contents/Resources/default.metallib"
                 library.parent.mkdir(parents=True)
                 library.write_text("fixture Metal library")
-                (binary / "o-mlx-tts").write_text("fixture executable")
+                (binary / "aurotrone-mlx-tts").write_text("fixture executable")
                 return str(binary)
             if args[:2] == ["swift", "test" if name == "fixed" else "build"] and "--show-bin-path" not in args and mutate:
                 (package / "Package.resolved").write_text(json.dumps({"pins": pins, "mutated": True}))

@@ -1,14 +1,14 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { extractErrorCode } from "o/plugin-sdk/error-runtime";
+import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
 import {
   archiveLegacyStateSource,
   decodeUtf8Input,
   Utf8InputError,
   type PluginDoctorStateMigration,
-} from "o/plugin-sdk/runtime-doctor-migrations";
-import { resolveStorePath } from "o/plugin-sdk/session-store-paths";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-paths";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { stateFileArchiveDirectory, stateFileBackupResources } from "./doctor-backup-resources.js";
 import {
   MSTEAMS_DELEGATED_TOKEN_KEY,

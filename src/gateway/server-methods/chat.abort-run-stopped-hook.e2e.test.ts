@@ -5,8 +5,8 @@ import { afterAll, expect, it, vi } from "vitest";
 import { clearRuntimeConfigSnapshot } from "../../config/config.js";
 import { clearSessionStoreCacheForTest } from "../../config/sessions/store-writer-state.js";
 import type { PluginHookRunStoppedHandler } from "../../plugins/hook-run-stopped.types.js";
-import { closeOAgentDatabasesForTest } from "../../state/o-agent-db.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
 import { captureEnv, setTestEnvValue } from "../../test-utils/env.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import { closeProvider, listenProvider } from "../gateway-provider-fixture.test-support.js";
@@ -23,10 +23,10 @@ const disabledServices = [
   "AUROTRONE_DISABLE_BUNDLED_PLUGINS",
 ];
 const PLUGIN_ID = "run-stopped-observer";
-const EVENTS_KEY = "o.test.runStoppedEvents";
+const EVENTS_KEY = "aurotrone.test.runStoppedEvents";
 const TOKEN = "run-stopped-proof-token";
 
-const tempDirs = useSessionStoreTempDirs(afterAll, "o-run-stopped-proof-");
+const tempDirs = useSessionStoreTempDirs(afterAll, "aurotrone-run-stopped-proof-");
 
 type RecordedEvent = Parameters<PluginHookRunStoppedHandler>[0] & {
   ctx: Parameters<PluginHookRunStoppedHandler>[1];
@@ -76,7 +76,7 @@ it(
       const provider = buildMockOpenAiResponsesProvider(await listenProvider(providerServer));
       await Promise.all([
         fs.writeFile(
-          path.join(pluginDir, "o.plugin.json"),
+          path.join(pluginDir, "aurotrone.plugin.json"),
           `${JSON.stringify({
             id: PLUGIN_ID,
             activation: { onStartup: true },
@@ -218,8 +218,8 @@ it(
       if (providerServer?.listening) {
         await closeProvider(providerServer);
       }
-      closeOAgentDatabasesForTest();
-      closeOStateDatabaseForTest();
+      closeAurotroneAgentDatabasesForTest();
+      closeAurotroneStateDatabaseForTest();
       envSnapshot.restore();
       clearRuntimeConfigSnapshot();
       clearSessionStoreCacheForTest();

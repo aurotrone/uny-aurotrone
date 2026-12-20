@@ -14,7 +14,7 @@ export function registerCliWatchdogNoticeTests(fixture: {
     sessionKey: string;
     runId: string;
     cliSessionId: string;
-    AurotroneHistoryPrompt: string;
+    openAuroHistoryPrompt: string;
   }) => PreparedCliRunContext;
   makeManagedRun: (overrides?: Partial<RunExit>) => ReturnType<typeof createManagedRun>;
   run: (context: PreparedCliRunContext) => Promise<EmbeddedAgentRunResult>;
@@ -45,7 +45,7 @@ export function registerCliWatchdogNoticeTests(fixture: {
         sessionKey: "agent:main:timeout-after-output",
         runId,
         cliSessionId: "stale-cli-session",
-        AurotroneHistoryPrompt: fixture.historyPrompt,
+        openAuroHistoryPrompt: fixture.historyPrompt,
       });
       context.params = {
         ...context.params,

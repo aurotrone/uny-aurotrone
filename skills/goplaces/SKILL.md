@@ -14,7 +14,7 @@ metadata:
             {
               "id": "brew",
               "kind": "brew",
-              "formula": "aarav/tap/goplaces",
+              "formula": "aurotrone/tap/goplaces",
               "bins": ["goplaces"],
               "label": "Install goplaces (brew)",
             },
@@ -29,7 +29,7 @@ Modern Google Places API (New) CLI. Human output by default, `--json` for script
 
 Install
 
-- Homebrew: `brew install aarav/tap/goplaces`
+- Homebrew: `brew install aurotrone/tap/goplaces`
 
 Config
 

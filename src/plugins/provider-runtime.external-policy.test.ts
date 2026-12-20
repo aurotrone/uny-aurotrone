@@ -6,7 +6,7 @@ import { externalProviderPolicyRegistry } from "./provider-external-policy.test-
 
 const fixtureState = vi.hoisted(() => ({ pluginRoot: "" }));
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const externalPluginRoot = tempDirs.make("o-provider-retired-auth-external-");
+const externalPluginRoot = tempDirs.make("aurotrone-provider-retired-auth-external-");
 fs.writeFileSync(
   path.join(externalPluginRoot, "provider-policy-api.js"),
   'export const deprecatedProfileIds = ["fixture-provider:legacy"];\n',

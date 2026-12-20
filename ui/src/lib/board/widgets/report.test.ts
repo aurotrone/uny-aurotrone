@@ -13,7 +13,7 @@ const widget = (props: Record<string, unknown>) =>
   });
 
 async function mount(props: Record<string, unknown>) {
-  const element = document.createElement("o-report-widget");
+  const element = document.createElement("aurotrone-report-widget");
   element.widget = widget(props);
   document.body.append(element);
   await element.updateComplete;

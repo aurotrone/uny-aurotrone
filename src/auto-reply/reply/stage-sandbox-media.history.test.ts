@@ -132,10 +132,10 @@ it.each([
       buildPersistedUserTurnMessage({ text: "attachment", media: ctx.media }),
     ]);
     expect(history).toMatchObject({
-      __o: { media: [{ url: uri, contentType: "image/png", kind: "image" }] },
+      __aurotrone: { media: [{ url: uri, contentType: "image/png", kind: "image" }] },
     });
     expect(JSON.stringify(history)).not.toContain(home);
-    expect(JSON.stringify(history)).not.toContain("o-staged-");
+    expect(JSON.stringify(history)).not.toContain("aurotrone-staged-");
   }),
 );
 

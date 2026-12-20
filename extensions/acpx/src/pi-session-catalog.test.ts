@@ -1,11 +1,11 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 type ResolveAcpSessionAvailability =
-  (typeof import("o/plugin-sdk/acp-runtime"))["resolveAcpSessionAvailability"];
+  (typeof import("aurotrone/plugin-sdk/acp-runtime"))["resolveAcpSessionAvailability"];
 
 const nodeHostMocks = await vi.hoisted(async () => {
   const { createNodeHostMocks } = await import("../../test-support/node-host.test-support.js");
@@ -15,13 +15,13 @@ const acpRuntimeMocks = vi.hoisted(() => ({
   resolveAcpSessionAvailability: vi.fn<ResolveAcpSessionAvailability>(() => ({ available: true })),
 }));
 
-vi.mock("o/plugin-sdk/acp-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/acp-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/acp-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/acp-runtime")>()),
   resolveAcpSessionAvailability: acpRuntimeMocks.resolveAcpSessionAvailability,
 }));
 
 // mock-isolation: Shared owner preserves real exports with fresh command-resolution mocks.
-vi.mock("o/plugin-sdk/node-host", nodeHostMocks.mockRuntime);
+vi.mock("aurotrone/plugin-sdk/node-host", nodeHostMocks.mockRuntime);
 
 import { registerPiSessionCatalog } from "./pi-session-catalog-plugin.js";
 import { listLocalPiSessionPage, readLocalPiTranscriptPage } from "./pi-session-catalog.js";
@@ -148,7 +148,7 @@ describe("Pi session catalog", () => {
     for (const key of ["PI_CODING_AGENT_SESSION_DIR", "PI_CODING_AGENT_DIR"] as const) {
       delete process.env[key];
     }
-    process.env.HOME = await fs.mkdtemp(path.join(os.tmpdir(), "o-pi-isolated-home-"));
+    process.env.HOME = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-pi-isolated-home-"));
     temporaryDirectories.push(process.env.HOME);
     const isolatedRequest = { ...localRequest, allowProcessHomeFallback: false };
     for (const operation of [provider!.continueSession, provider!.openTerminal]) {
@@ -218,7 +218,7 @@ describe("Pi session catalog", () => {
   });
 
   it("paginates, searches, and reads beyond the newest summary batch", async () => {
-    const directory = await fs.mkdtemp(path.join(os.tmpdir(), "o-pi-catalog-"));
+    const directory = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-pi-catalog-"));
     temporaryDirectories.push(directory);
     process.env.PI_CODING_AGENT_SESSION_DIR = directory;
     const baseTime = Date.parse("2026-07-13T10:00:00Z") / 1_000;
@@ -251,8 +251,8 @@ describe("Pi session catalog", () => {
   });
 
   it("uses the configured Pi session directory and lists oversized sessions", async () => {
-    const agentDirectory = await fs.mkdtemp(path.join(os.tmpdir(), "o-pi-agent-"));
-    const homeDirectory = await fs.mkdtemp(path.join(os.tmpdir(), "o-pi-home-"));
+    const agentDirectory = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-pi-agent-"));
+    const homeDirectory = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-pi-home-"));
     temporaryDirectories.push(agentDirectory, homeDirectory);
     const sessionDirectory = path.join(homeDirectory, "custom-sessions");
     await fs.mkdir(sessionDirectory, { recursive: true });
@@ -484,7 +484,7 @@ describe("Pi session catalog", () => {
     const api = {
       pluginConfig: { piSessionCatalog: { enabled: false } },
       registerSessionCatalog,
-    } as unknown as OPluginApi;
+    } as unknown as AurotronePluginApi;
     registerPiSessionCatalog(api);
     expect(registerSessionCatalog).not.toHaveBeenCalled();
   });

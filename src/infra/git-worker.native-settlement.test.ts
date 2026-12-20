@@ -26,7 +26,7 @@ afterEach(async () => {
 it.runIf(process.platform !== "win32")(
   "retains native buffered cleanup uncertainty and snapshot artifacts after cancellation",
   async () => {
-    const root = tempDirs.make("o-git-native-settlement-");
+    const root = tempDirs.make("aurotrone-git-native-settlement-");
     const repo = await repository(root);
     await fs.writeFile(path.join(repo, "dirty.txt"), "pending recovery\n");
     const held = createEnteredGate();
@@ -93,7 +93,7 @@ it.runIf(process.platform !== "win32")(
           await gitResult(repo, [
             "show-ref",
             "--verify",
-            "refs/o/snapshots/native-buffered-settlement",
+            "refs/aurotrone/snapshots/native-buffered-settlement",
           ])
         ).code,
       ).not.toBe(0);

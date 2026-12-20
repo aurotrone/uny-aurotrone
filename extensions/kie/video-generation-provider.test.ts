@@ -1,13 +1,13 @@
-import { capturePluginRegistration } from "o/plugin-sdk/plugin-test-runtime";
+import { capturePluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
   getProviderHttpMocks,
   installProviderHttpMockCleanup,
-} from "o/plugin-sdk/provider-http-test-mocks";
+} from "aurotrone/plugin-sdk/provider-http-test-mocks";
 import type {
   VideoGenerationProvider,
   VideoGenerationRequest,
-} from "o/plugin-sdk/video-generation";
-import { generateVideo as generateRuntimeVideo } from "o/plugin-sdk/video-generation-runtime";
+} from "aurotrone/plugin-sdk/video-generation";
+import { generateVideo as generateRuntimeVideo } from "aurotrone/plugin-sdk/video-generation-runtime";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
 
 const { postJsonRequestMock, fetchWithTimeoutMock } = getProviderHttpMocks();
@@ -93,7 +93,7 @@ it.each<{ model: string; request: Request; input: Record<string, unknown> }>([
   if (upload) {
     expectPost(1, "https://kieai.redpandaai.co/api/file-base64-upload", {
       base64Data: "data:image/png;base64,cG5nLWJ5dGVz",
-      uploadPath: "o/video-inputs",
+      uploadPath: "aurotrone/video-inputs",
     });
     expect(uploadRelease).toHaveBeenCalledOnce();
   }

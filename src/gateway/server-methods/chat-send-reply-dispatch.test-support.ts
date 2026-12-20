@@ -18,11 +18,11 @@ import { rewriteSqliteTranscriptEventRowsInTransaction } from "../../config/sess
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { attachSessionTranscriptRunId } from "../../sessions/transcript-events.js";
 import { createUserTurnTranscriptRecorder } from "../../sessions/user-turn-transcript.js";
-import { runOAgentWriteTransaction } from "../../state/o-agent-db.js";
+import { runAurotroneAgentWriteTransaction } from "../../state/aurotrone-agent-db.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { loadSessionEntryAsync } from "../session-entry-load.test-support.js";
 import * as sessionStoreReaders from "../session-utils-store-worker.js";
 import { createChatSendReplyDispatch } from "./chat-send-reply-dispatch.js";
@@ -91,7 +91,7 @@ export async function createReplyTranscriptFixture(
   };
   const rewriteSync = (messageId: string, content: string) => {
     const resolved = resolveSqliteTranscriptScope(scope);
-    runOAgentWriteTransaction((database) => {
+    runAurotroneAgentWriteTransaction((database) => {
       const row = readTranscriptEventRows(database, scope.sessionId).find(
         ({ eventJson }) => asOptionalRecord(JSON.parse(eventJson))?.id === messageId,
       );
@@ -171,10 +171,10 @@ export async function createReplyTranscriptFixture(
 
 type ReplyFixture = Awaited<ReturnType<typeof createReplyTranscriptFixture>>;
 export function withReplyTranscript(
-  run: (fixture: ReplyFixture, state: OTestState) => Promise<void>,
+  run: (fixture: ReplyFixture, state: AurotroneTestState) => Promise<void>,
   active = false,
 ) {
-  return withOTestState({ label: "reply-transcript" }, async (state) => {
+  return withAurotroneTestState({ label: "reply-transcript" }, async (state) => {
     const fixture = await createReplyTranscriptFixture();
     const execute = () => run(fixture, state);
     await (active

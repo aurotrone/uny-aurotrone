@@ -81,16 +81,16 @@ const responseFrame = { type: "res", id: "test-request", ok: true };
 const operatorConnect: Client["connect"] = {
   minProtocol: PROTOCOL_VERSION,
   maxProtocol: PROTOCOL_VERSION,
-  client: { id: "o-control-ui", version: "test", platform: "test", mode: "webchat" },
+  client: { id: "aurotrone-control-ui", version: "test", platform: "test", mode: "webchat" },
 };
 const nodeConnect: Client["connect"] = {
   ...operatorConnect,
   role: "node",
-  client: { ...operatorConnect.client, id: "o-macos", mode: "node" },
+  client: { ...operatorConnect.client, id: "aurotrone-macos", mode: "node" },
 };
 const nativeOperatorConnect: Client["connect"] = {
   ...operatorConnect,
-  client: { ...operatorConnect.client, id: "o-ios" },
+  client: { ...operatorConnect.client, id: "aurotrone-ios" },
 };
 const readableOperator = { ...operatorConnect, role: "operator", scopes: ["operator.read"] };
 function device(id: string): NonNullable<Client["connect"]["device"]> {
@@ -291,7 +291,7 @@ it("counts accepted event bytes per socket with bounded names and live operator 
 it("keeps public worker sockets off the legacy challenge and plugin surface", async () => {
   const previous = {
     connId: "worker-previous",
-    connect: { client: { id: "o-worker", mode: "worker" }, role: "worker" },
+    connect: { client: { id: "aurotrone-worker", mode: "worker" }, role: "worker" },
     socket: { terminate: vi.fn() },
     worker: { environmentId: "worker-1" },
   };
@@ -302,7 +302,7 @@ it("keeps public worker sockets off the legacy challenge and plugin surface", as
   const buildRequestContext = vi.fn(() => makeContext() as never);
   Object.assign(socket, {
     [GATEWAY_WS_CONNECTION_KIND_PROPERTY]: "worker",
-    __oPreauthBudgetKey: "203.0.113.10",
+    __aurotronePreauthBudgetKey: "203.0.113.10",
   });
   markPublicWorkerIngress(socket as never, {
     clientIp: "203.0.113.10",
@@ -333,7 +333,7 @@ it("keeps public worker sockets off the legacy challenge and plugin surface", as
   const client = {
     connId: "worker-current",
     socket,
-    connect: { client: { id: "o-worker", mode: "worker" } },
+    connect: { client: { id: "aurotrone-worker", mode: "worker" } },
     worker: { environmentId: "worker-1" },
   };
   expect(handler.setClient(client as never)).toBe(true);
@@ -737,7 +737,7 @@ it.each([
   const log = makeLogger();
   const { socket: pendingSocket } = attachForTest({
     attach: attachConnection,
-    headers: { "user-agent": "O/2607000290 CFNetwork/3860 Darwin/25" },
+    headers: { "user-agent": "Aurotrone/2607000290 CFNetwork/3860 Darwin/25" },
     options: { isStartupPending: () => startupPending, logWsControl: log as never },
   });
   if (queued) {
@@ -759,9 +759,9 @@ it.each([
 });
 
 it.each([
-  { id: "o-control-ui", timeoutMs: 115_000, correlated: true },
-  { id: "o-ios", timeoutMs: 50_000, correlated: false },
-  { id: "o-browser-copilot", timeoutMs: 50_000, correlated: false },
+  { id: "aurotrone-control-ui", timeoutMs: 115_000, correlated: true },
+  { id: "aurotrone-ios", timeoutMs: 50_000, correlated: false },
+  { id: "aurotrone-browser-copilot", timeoutMs: 50_000, correlated: false },
 ] as const)(
   "keeps the expected heartbeat deadline for $id",
   async ({ id, timeoutMs, correlated }) => {

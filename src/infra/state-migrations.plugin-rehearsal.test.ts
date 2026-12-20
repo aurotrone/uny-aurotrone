@@ -2,15 +2,15 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { readPluginDoctorContracts } from "../plugins/doctor-contract-registry.js";
 import { clearPluginDoctorContractRegistryCache } from "../plugins/doctor-contract-registry.test-fixtures.js";
 import { waitForPluginCacheRetirement } from "../plugins/plugin-cache.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseForTest,
-  prepareOStateDatabaseSchema,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  prepareAurotroneStateDatabaseSchema,
+} from "../state/aurotrone-state-db.js";
 import {
   readDeferredPluginMigrations,
   recordDeferredPluginMigrations,
@@ -24,8 +24,8 @@ import { buildUpdateDoctorEnv } from "./update-runner-doctor.js";
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(async () => {
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
   clearPluginDoctorContractRegistryCache();
   await waitForPluginCacheRetirement();
 });
@@ -62,7 +62,7 @@ it.each(["automatic", "post-session"] as const)(
       fs.mkdirSync(pluginRoot, { recursive: true });
       fs.writeFileSync(path.join(pluginRoot, "index.cjs"), "module.exports = {};\n");
       fs.writeFileSync(
-        path.join(pluginRoot, "o.plugin.json"),
+        path.join(pluginRoot, "aurotrone.plugin.json"),
         JSON.stringify({
           id: pluginId,
           configSchema: {},
@@ -103,10 +103,10 @@ it.each(["automatic", "post-session"] as const)(
       `,
       );
     }
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       plugins: { allow: ["external-owner", "inside-owner", "undeclared-owner"], load: { paths } },
     };
-    await prepareOStateDatabaseSchema({ env }, "doctor");
+    await prepareAurotroneStateDatabaseSchema({ env }, "doctor");
     await recordDeferredPluginMigrations({
       env,
       pending: [

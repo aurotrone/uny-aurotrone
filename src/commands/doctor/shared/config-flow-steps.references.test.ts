@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createSnapshot } from "../../../config/mutate.test-support.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { createPluginDoctorConfigContractsFixture } from "../../../plugins/doctor-contract-registry.test-fixtures.js";
 import {
   prepareDoctorConfigReferenceSource,
@@ -10,7 +10,7 @@ import { applyProviderRenames } from "./provider-rename.js";
 
 const contracts = createPluginDoctorConfigContractsFixture();
 
-function referenceSource(authored: OConfig, resolved: OConfig) {
+function referenceSource(authored: AurotroneConfig, resolved: AurotroneConfig) {
   return prepareDoctorConfigReferenceSource({
     ...createSnapshot({ hash: "fixture", sourceConfig: resolved, parsed: authored }),
     authoredConfig: authored,
@@ -18,8 +18,8 @@ function referenceSource(authored: OConfig, resolved: OConfig) {
   });
 }
 
-function legacyMemory(apiKey: string): OConfig {
-  return { agents: { defaults: { memorySearch: { remote: { apiKey } } } } } as OConfig;
+function legacyMemory(apiKey: string): AurotroneConfig {
+  return { agents: { defaults: { memorySearch: { remote: { apiKey } } } } } as AurotroneConfig;
 }
 
 describe("Doctor planning reference intent", () => {
@@ -53,7 +53,7 @@ describe("Doctor planning reference intent", () => {
       providerRenames: renames,
     });
     const ollama = { baseUrl: "${OLLAMA_BASE_URL}", apiKey: "${OLLAMA_API_KEY}", models: [] };
-    const authored: OConfig = {
+    const authored: AurotroneConfig = {
       models: { providers: { ollama } },
       agents: { defaults: { model: "ollama/example" } },
     };

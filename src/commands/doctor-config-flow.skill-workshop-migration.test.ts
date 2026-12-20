@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import { afterEach, expect, it, vi } from "vitest";
 import { readConfigFileSnapshot } from "../config/io.js";
-import { writeOConfig } from "../config/test-helpers.js";
+import { writeAurotroneConfig } from "../config/test-helpers.js";
 import { runInitialConfigWriteHealth } from "../flows/doctor-health-contribution-runners.config.js";
 import { prepareDoctorContext } from "./doctor-config-flow.test-support.js";
 import { useDoctorConfigPreflightHome } from "./doctor-config-preflight.test-support.js";
@@ -45,7 +45,7 @@ it.each([
   "Doctor moves skills.workshop into the plugin config: $name",
   ({ workshop, staleEntry, expected }) =>
     withHome(async (home) => {
-      const configPath = await writeOConfig(home, {
+      const configPath = await writeAurotroneConfig(home, {
         gateway: { mode: "local" },
         skills: { load: { watch: false }, workshop },
         ...(staleEntry ? { plugins: { entries: { "skill-workshop": staleEntry } } } : {}),

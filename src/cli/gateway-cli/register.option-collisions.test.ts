@@ -133,8 +133,8 @@ describe("gateway register option collisions", () => {
   it.each([
     {
       name: "gives setup detection enough transport grace",
-      argv: ["call", "o.setup.detect", "--json"],
-      method: "o.setup.detect",
+      argv: ["call", "aurotrone.setup.detect", "--json"],
+      method: "aurotrone.setup.detect",
       opts: { timeout: "40000" },
     },
     {
@@ -290,7 +290,7 @@ describe("gateway restart-handoff commands", () => {
     });
   const expectJson = (fields: Record<string, unknown>) =>
     expect(defaultRuntime.writeJson).toHaveBeenCalledWith({
-      protocol: "o.gateway.restart-handoff",
+      protocol: "aurotrone.gateway.restart-handoff",
       protocolVersion: 1,
       ...fields,
     });

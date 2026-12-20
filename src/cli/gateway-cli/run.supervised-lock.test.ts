@@ -52,7 +52,7 @@ describe("supervised gateway lock recovery", () => {
   it("retries lifecycle contention without treating a healthy port as ownership", async () => {
     const error = new GatewayLockError(
       "failed to acquire gateway state ownership",
-      new GatewayStateOwnerContentionError("/synthetic/state/o.sqlite"),
+      new GatewayStateOwnerContentionError("/synthetic/state/aurotrone.sqlite"),
     );
     const startLoop = vi
       .fn<() => Promise<void>>()

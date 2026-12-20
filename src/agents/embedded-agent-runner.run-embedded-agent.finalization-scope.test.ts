@@ -71,7 +71,7 @@ it.each(
     const root = sessionDirs.make();
     const agentDir = path.join(root, "agents", "test", "agent");
     const workspaceDir = path.join(root, "workspace");
-    const databasePath = path.join(agentDir, "o-agent.sqlite");
+    const databasePath = path.join(agentDir, "aurotrone-agent.sqlite");
     await Promise.all([fs.mkdir(agentDir, { recursive: true }), fs.mkdir(workspaceDir)]);
     const config = createEmbeddedAgentRunnerOpenAiConfig(["mock-1"]);
     setRuntimeConfigSnapshot(config);
@@ -169,7 +169,7 @@ it.each(
           toolMetas: [{ toolName: "write", toolCallId: "write-once", replaySafe: false }],
           itemLifecycle: { startedCount: 1, completedCount: 1, activeCount: 0 },
           codeModeEngaged: true,
-          settledTurnFinalizationContext: { source: "o-transcript", messages },
+          settledTurnFinalizationContext: { source: "aurotrone-transcript", messages },
         });
       } finally {
         runtime.runs.detachActiveEmbeddedRun(...runIdentity, undefined, attachment);

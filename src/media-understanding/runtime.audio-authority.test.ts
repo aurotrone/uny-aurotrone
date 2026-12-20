@@ -3,7 +3,7 @@ import { ok } from "@aurotrone/normalization-core/result";
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { createTestCheckpoint } from "../agents/entered-gate.test-support.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import {
   createTalkFileTranscriptionSession,
   resolveTalkFileTranscriptionConfig,
@@ -37,7 +37,7 @@ const providerMetadata = {
   id: providerId,
   contracts: { mediaUnderstandingProviders: [providerId] },
 };
-const cfg: OConfig = {
+const cfg: AurotroneConfig = {
   models: { providers: { [providerId]: providerConfig } },
   tools: {
     media: {

@@ -17,7 +17,7 @@ import { resolveMcpTransportConfig } from "../agents/mcp-transport-config.js";
 import { parseConfigValue } from "../auto-reply/reply/config-value.js";
 import { renderEnvTemplateToken, scanEnvTemplateTokens } from "../config/env-substitution.js";
 import { listConfiguredMcpServers, redactMcpServersForDisplay } from "../config/mcp-config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { executableFileExists, safeStat } from "../infra/path-existence.js";
 import { resolveEnvironmentValue } from "../infra/process-env.js";
@@ -232,7 +232,7 @@ async function collectMcpDoctorIssues(params: {
   server: Record<string, unknown>;
   authoredServer?: Record<string, unknown>;
   probe: boolean;
-  config: OConfig;
+  config: AurotroneConfig;
 }): Promise<McpDoctorIssue[]> {
   const issues: McpDoctorIssue[] = [];
   const { name, server } = params;
@@ -319,7 +319,7 @@ async function collectMcpDoctorIssues(params: {
     !issues.some((entry) => entry.level === "error")
   ) {
     try {
-      const result = await probeMcpServers("o-cli-mcp-doctor", params.config, {
+      const result = await probeMcpServers("aurotrone-cli-mcp-doctor", params.config, {
         [name]: server,
       });
       const diagnostic = result.diagnostics[0];
@@ -413,7 +413,7 @@ async function buildMcpStatusEntries(
 }
 
 const AUROTRONE_MCP_REGISTRY_SCOPE_NOTE =
-  "Note: this command only shows O-managed mcp.servers entries and does not include mcporter servers from config/mcporter.json.";
+  "Note: this command only shows Aurotrone-managed mcp.servers entries and does not include mcporter servers from config/mcporter.json.";
 
 export function registerMcpCli(program: Command) {
   const mcp = program
@@ -442,8 +442,8 @@ export function registerMcpCli(program: Command) {
         fail(formatErrorMessage(err));
       }
       try {
-        const { serveOChannelMcp } = await import("../mcp/channel-server.js");
-        await serveOChannelMcp(serveOptions);
+        const { serveAurotroneChannelMcp } = await import("../mcp/channel-server.js");
+        await serveAurotroneChannelMcp(serveOptions);
       } catch (err) {
         const reason = formatErrorMessage(err).replace(/\.+$/u, "");
         defaultRuntime.error(
@@ -455,7 +455,7 @@ export function registerMcpCli(program: Command) {
 
   mcp
     .command("list")
-    .description("List O-managed MCP servers from mcp.servers")
+    .description("List Aurotrone-managed MCP servers from mcp.servers")
     .option("--json", "Print JSON")
     .action(async (opts: { json?: boolean }) => {
       const loaded = await loadMcpConfig(opts);
@@ -466,12 +466,12 @@ export function registerMcpCli(program: Command) {
       const entries = Object.entries(loaded.mcpServers).toSorted(([a], [b]) => a.localeCompare(b));
       if (entries.length === 0) {
         defaultRuntime.log(
-          terminalText`No O-managed MCP servers configured in ${loaded.path}. Add one with ${formatCliCommand('aurotrone mcp set <name> \'{"command":"uvx","args":["context7-mcp"]}\'')}.`,
+          terminalText`No Aurotrone-managed MCP servers configured in ${loaded.path}. Add one with ${formatCliCommand('aurotrone mcp set <name> \'{"command":"uvx","args":["context7-mcp"]}\'')}.`,
         );
         defaultRuntime.log(AUROTRONE_MCP_REGISTRY_SCOPE_NOTE);
         return;
       }
-      defaultRuntime.log(terminalText`O-managed MCP servers (${loaded.path}):`);
+      defaultRuntime.log(terminalText`Aurotrone-managed MCP servers (${loaded.path}):`);
       for (const [name, server] of entries) {
         const connectedPrincipals = await countConnectedMcpPrincipals(name, server);
         const connected =
@@ -486,7 +486,7 @@ export function registerMcpCli(program: Command) {
 
   mcp
     .command("show")
-    .description("Show one O-managed MCP server or the full mcp.servers config")
+    .description("Show one Aurotrone-managed MCP server or the full mcp.servers config")
     .argument("[name]", "MCP server name")
     .option("--json", "Print JSON")
     .action(async (name: string | undefined, opts: { json?: boolean }) => {
@@ -495,8 +495,8 @@ export function registerMcpCli(program: Command) {
       if (!opts.json) {
         defaultRuntime.log(
           name
-            ? terminalText`O-managed MCP server "${name}" (${loaded.path}):`
-            : terminalText`O-managed MCP servers (${loaded.path}):`,
+            ? terminalText`Aurotrone-managed MCP server "${name}" (${loaded.path}):`
+            : terminalText`Aurotrone-managed MCP servers (${loaded.path}):`,
         );
       }
       defaultRuntime.writeJson(name ? value[name] : value);
@@ -579,7 +579,7 @@ export function registerMcpCli(program: Command) {
             );
             return;
           }
-          const result = await probeMcpServers("o-cli-mcp-probe", loaded.config, servers);
+          const result = await probeMcpServers("aurotrone-cli-mcp-probe", loaded.config, servers);
           if (opts.json) {
             defaultRuntime.writeJson(result);
           } else {
@@ -781,7 +781,7 @@ export function registerMcpCli(program: Command) {
 
   mcp
     .command("set")
-    .description("Set one O-managed MCP server from a JSON object")
+    .description("Set one Aurotrone-managed MCP server from a JSON object")
     .argument("<name>", "MCP server name")
     .argument("<value>", 'JSON object, for example {"command":"uvx","args":["context7-mcp"]}')
     .action(async (name: string, rawValue: string) => {
@@ -917,7 +917,7 @@ export function registerMcpCli(program: Command) {
 
   mcp
     .command("unset")
-    .description("Remove one O-managed MCP server")
+    .description("Remove one Aurotrone-managed MCP server")
     .argument("<name>", "MCP server name")
     .action(async (name: string) => {
       const result = await unsetMcpServer({ name });

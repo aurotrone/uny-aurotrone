@@ -42,7 +42,7 @@ Rootless Podman defaults to `--userns=keep-id` for writable workspace mounts. A 
         scope: "session",
         workspaceAccess: "rw",
         docker: {
-          image: "o-sandbox:trixie-slim",
+          image: "aurotrone-sandbox:trixie-slim",
           network: "none",
           readOnlyRoot: true,
           capDrop: ["ALL"],
@@ -56,7 +56,7 @@ Rootless Podman defaults to `--userns=keep-id` for writable workspace mounts. A 
 Build or pull the sandbox image into the selected Podman store before enabling the backend. From a source checkout, build the same sandbox Dockerfile with Podman:
 
 ```bash
-podman build -t o-sandbox:trixie-slim -f scripts/docker/sandbox/Dockerfile .
+podman build -t aurotrone-sandbox:trixie-slim -f scripts/docker/sandbox/Dockerfile .
 ```
 
 ## Changing connections and upgrading existing sandboxes

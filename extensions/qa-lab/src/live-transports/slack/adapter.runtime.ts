@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { setTimeout as sleep } from "node:timers/promises";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import * as proxyCapture from "o/plugin-sdk/proxy-capture";
-import type { AsyncDebugProxyCaptureReader } from "o/plugin-sdk/proxy-capture";
-import type { QaRunnerCliRegistration } from "o/plugin-sdk/qa-runner-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import * as proxyCapture from "aurotrone/plugin-sdk/proxy-capture";
+import type { AsyncDebugProxyCaptureReader } from "aurotrone/plugin-sdk/proxy-capture";
+import type { QaRunnerCliRegistration } from "aurotrone/plugin-sdk/qa-runner-runtime";
 import { createQaPollingErrorState } from "../../qa-transport.js";
 import { releaseQaCredentialLease } from "../shared/credential-lease-cleanup.js";
 import {
@@ -300,7 +300,7 @@ export async function createSlackQaTransportAdapter(
     async sendInbound(input) {
       heartbeat.throwIfFailed();
       logicalConversationId = input.conversation.id;
-      const text = input.text.replaceAll("@o", `<@${sutIdentity.userId}>`);
+      const text = input.text.replaceAll("@aurotrone", `<@${sutIdentity.userId}>`);
       const nativeThreadTs = input.threadId ? nativeMessageIds.get(input.threadId) : undefined;
       const sent = await sendSlackChannelMessage({
         channelId: runtimeEnv.channelId,
@@ -326,7 +326,7 @@ export async function createSlackQaTransportAdapter(
       activeThreadRoots.clear();
     },
     createGatewayConfig: () =>
-      buildSlackQaConfig({} as OConfig, {
+      buildSlackQaConfig({} as AurotroneConfig, {
         channelId: runtimeEnv.channelId,
         driverBotUserId: driverIdentity.userId,
         sutAccountId: accountId,

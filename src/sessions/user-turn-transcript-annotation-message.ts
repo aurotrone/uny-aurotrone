@@ -34,7 +34,7 @@ export function prepareUserTurnTranscriptAnnotation(
   if (fingerprint(fields.upstreamUserText) !== fields.mirrorSourceFingerprint) {
     throw new Error("native prompt annotation does not match admitted content");
   }
-  const metadata = message["__o"] ?? {};
+  const metadata = message["__aurotrone"] ?? {};
   const previous = readUserTurnTranscriptAnnotation(message, runId);
   const replacesOwnAttempt = Boolean(
     previous?.mirrorIdentity &&
@@ -50,14 +50,14 @@ export function prepareUserTurnTranscriptAnnotation(
   ) {
     throw new Error("native prompt annotation conflicts with recorded provenance");
   }
-  return { ...message, __o: { ...metadata, ...fields } };
+  return { ...message, __aurotrone: { ...metadata, ...fields } };
 }
 
 export function readUserTurnTranscriptAnnotation(
   message: PersistedUserTurnMessage,
   runId: string,
 ): UserTurnTranscriptAnnotation | undefined {
-  const metadata = message["__o"];
+  const metadata = message["__aurotrone"];
   if (!metadata || metadata.runId !== runId) {
     return undefined;
   }

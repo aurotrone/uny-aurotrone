@@ -7,7 +7,7 @@ import {
 } from "../../../packages/gateway-protocol/src/schema/background-preferences.ts";
 import type { UsersPrefsSetParams } from "../../../packages/gateway-protocol/src/schema/users.ts";
 import type { EngineConnection } from "../../../src/infra/sql-connection.ts";
-import * as stateDb from "../../../src/state/o-state-db.ts";
+import * as stateDb from "../../../src/state/aurotrone-state-db.ts";
 import * as backgrounds from "../../../src/state/user-background.store.ts";
 import * as preferences from "../../../src/state/user-preferences.store.ts";
 import { prepareUserPreferenceUpdate } from "../../../src/state/user-preferences.validation.ts";
@@ -35,18 +35,18 @@ let writer: ReturnType<typeof createServerPrefsWriter>;
 let hooks: Partial<Record<"beforeRead" | "beforeWrite" | "afterWrite", () => Promise<void>>>;
 installSettingsStorageLifecycle();
 beforeAll(() => {
-  options = { path: join(tempDirs.make("o-background-cas-"), "state.sqlite") };
+  options = { path: join(tempDirs.make("aurotrone-background-cas-"), "state.sqlite") };
   profileId = ensureProfileForEmail("cas@example.test", options).id;
   preferences.ensureUserPreferencesSchema(options);
   backgrounds.ensureUserBackgroundSchema(options);
 });
-afterAll(() => stateDb.closeOStateDatabaseAsync());
+afterAll(() => stateDb.closeAurotroneStateDatabaseAsync());
 beforeEach(() => {
   setTestLocation({ protocol: "http:", host: "background-cas", pathname: "/" });
   resetServerUiPrefsSync();
   patchSettings({ gatewayUrl: scope });
   applyServerUiPrefs({}, { scope, profileId, onApplied: vi.fn() });
-  database = stateDb.openOStateDatabase(options).db;
+  database = stateDb.openAurotroneStateDatabase(options).db;
   database.exec("DELETE FROM user_preferences; DELETE FROM user_background_images;");
   hooks = {};
   request = requestOwner();

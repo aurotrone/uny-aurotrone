@@ -1,5 +1,5 @@
-import { parseBrowserHttpUrl } from "o/plugin-sdk/browser-cdp";
-import { ensurePortAvailable } from "o/plugin-sdk/security-runtime";
+import { parseBrowserHttpUrl } from "aurotrone/plugin-sdk/browser-cdp";
+import { ensurePortAvailable } from "aurotrone/plugin-sdk/security-runtime";
 const CDP_PORT_RANGE_START = 18800;
 const CDP_PORT_RANGE_END = 18899;
 const MAX_TCP_PORT = 65_535;

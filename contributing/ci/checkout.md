@@ -132,5 +132,5 @@ in subsequent natural runs; do not infer network savings from this workload.
 
 ## Related
 
-- [Install overview](https://docs.aurotrone.eu.cc/install)
-- [Release channels](https://docs.aurotrone.eu.cc/install/development-channels)
+- [Install overview](https://docs.aurotrone.ai/install)
+- [Release channels](https://docs.aurotrone.ai/install/development-channels)

@@ -1,11 +1,11 @@
 import { isSharedArrayBuffer, isUint8Array } from "node:util/types";
-import type { Bytes } from "../../../packages/o-id-protocol/src/bytes.js";
+import type { Bytes } from "../../../packages/aurotrone-id-protocol/src/bytes.js";
 import {
   isIrohEndpointKey,
   type IrohEndpointKey,
-} from "../../../packages/o-id-protocol/src/keys.js";
+} from "../../../packages/aurotrone-id-protocol/src/keys.js";
 
-export const TUNNEL_CHANNEL_ID_HEADER = "x-o-id-channel-id";
+export const TUNNEL_CHANNEL_ID_HEADER = "x-aurotrone-id-channel-id";
 export const CHANNEL_BYTES = { hello: 32, challenge: 4659, response: 4691, receipt: 4627 } as const;
 
 type ChannelHello = {

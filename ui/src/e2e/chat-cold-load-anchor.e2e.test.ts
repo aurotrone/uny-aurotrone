@@ -56,7 +56,7 @@ suite.define(() => {
           role: index % 2 ? "assistant" : "user",
           content: "Synthetic message " + index + ": " + "Transcript detail. ".repeat(35),
           timestamp: 1_800_000_000_000 + index * 1000,
-          __o: { id: "uncached-" + index, seq: index + 1 },
+          __aurotrone: { id: "uncached-" + index, seq: index + 1 },
         }));
         const responses = {
           cases: [
@@ -192,7 +192,7 @@ suite.define(() => {
         };
         const historyMessages = [
           ...Array.from({ length: 38 }, (_, index) => ({
-            __o: { id: `cold-${index}`, seq: index + 1 },
+            __aurotrone: { id: `cold-${index}`, seq: index + 1 },
             role: index % 2 ? "assistant" : "user",
             content: `Synthetic message ${index}: ${"Transcript detail. ".repeat(35)}`,
             timestamp: 1_800_000_000_000 + index * 1000,
@@ -201,7 +201,7 @@ suite.define(() => {
             role: "user",
             content: "Please review the synthetic report.",
             timestamp: 1_800_000_038_000,
-            __o: {
+            __aurotrone: {
               id: "cold-38",
               seq: 39,
               runId,
@@ -217,7 +217,7 @@ suite.define(() => {
             runId,
             content: "Synthetic report read.",
             timestamp: 1_800_000_039_000,
-            __o: { id: "cold-39", seq: 40, runId },
+            __aurotrone: { id: "cold-39", seq: 40, runId },
           },
           {
             role: "assistant",
@@ -225,7 +225,7 @@ suite.define(() => {
             ...openAiAuthor,
             content: "Synthetic final reply: the report is ready.",
             timestamp: 1_800_000_040_000,
-            __o: {
+            __aurotrone: {
               id: "cold-40",
               seq: 41,
               runId,

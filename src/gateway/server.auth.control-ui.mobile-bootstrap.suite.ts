@@ -132,7 +132,7 @@ export function registerControlUiMobileBootstrapSuite(): void {
     deviceFamily: "ESP32",
   } satisfies ConnectParams["client"];
   const watchVoiceClient = {
-    id: "o-watchos",
+    id: "aurotrone-watchos",
     version: "1.0.0",
     platform: "watchOS 11.5.0",
     mode: "node",
@@ -164,9 +164,9 @@ export function registerControlUiMobileBootstrapSuite(): void {
     { name: "mismatched Share", platform: "Android 16", deviceFamily: "Android", allowed: false },
   ])("node-only setup provisions $name without an operator grant", async (entry) => {
     const { getPairedDevice, listDevicePairing } = await import("../infra/device-pairing.js");
-    const { identityPath, identity } = await createOperatorIdentityFixture("o-share-setup-");
+    const { identityPath, identity } = await createOperatorIdentityFixture("aurotrone-share-setup-");
     const client = {
-      id: entry.name === "node host" ? "node-host" : "o-ios",
+      id: entry.name === "node host" ? "node-host" : "aurotrone-ios",
       version: "2026.10.50",
       platform: entry.platform,
       mode: "node" as const,
@@ -206,7 +206,7 @@ export function registerControlUiMobileBootstrapSuite(): void {
     expect(paired?.tokens?.operator).toBeUndefined();
     expect((await listDevicePairing()).pending).toEqual([]);
 
-    const intruder = await createOperatorIdentityFixture("o-share-replay-");
+    const intruder = await createOperatorIdentityFixture("aurotrone-share-replay-");
     const replayed = await connectNode({
       bootstrapToken: bootstrap.bootstrapToken,
       deviceIdentityPath: intruder.identityPath,
@@ -268,7 +268,7 @@ export function registerControlUiMobileBootstrapSuite(): void {
     const bootstrapOwner = await import("../infra/device-bootstrap.js");
     const { getPairedDevice } = await import("../infra/device-pairing.js");
     const { identityPath, identity } =
-      await createOperatorIdentityFixture("o-share-revoke-");
+      await createOperatorIdentityFixture("aurotrone-share-revoke-");
     const { bootstrap } = await issueNodeSetup();
     const bootstrapToken = bootstrap.bootstrapToken;
     if (!bootstrapToken) {
@@ -295,7 +295,7 @@ export function registerControlUiMobileBootstrapSuite(): void {
       role: "node",
       scopes: [],
       client: {
-        id: "o-ios",
+        id: "aurotrone-ios",
         version: "2026.10.50",
         platform: "iPadOS 26.4.0",
         mode: "node",
@@ -325,7 +325,7 @@ export function registerControlUiMobileBootstrapSuite(): void {
       await import("../shared/device-bootstrap-profile.js");
     const { getPairedDevice } = await import("../infra/device-pairing.js");
     const { identityPath, identity } =
-      await createOperatorIdentityFixture("o-share-worker-");
+      await createOperatorIdentityFixture("aurotrone-share-worker-");
     const issued = await issueDeviceBootstrapToken({
       profile: CLOUD_WORKER_PAIRING_SETUP_BOOTSTRAP_PROFILE,
     });
@@ -336,7 +336,7 @@ export function registerControlUiMobileBootstrapSuite(): void {
       role: "node",
       scopes: [],
       client: {
-        id: "o-ios",
+        id: "aurotrone-ios",
         version: "2026.10.50",
         platform: "iPadOS 26.4.0",
         mode: "node",
@@ -387,7 +387,7 @@ export function registerControlUiMobileBootstrapSuite(): void {
       const pairing = await import("../infra/device-pairing.js");
       const { getPairedDevice, listDevicePairing } = pairing;
       const { identityPath, identity } = await createOperatorIdentityFixture(
-        "o-bootstrap-voice-node-",
+        "aurotrone-bootstrap-voice-node-",
       );
       const recordAccess = pairing.recordPairedDeviceAccess;
       const metadataRecorded = createDeferred();
@@ -563,7 +563,7 @@ export function registerControlUiMobileBootstrapSuite(): void {
     const { getPairedDevice, requestDevicePairing } = await import("../infra/device-pairing.js");
     const { decodePairingSetupCode } = await import("../pairing/setup-code.js");
     const { identityPath, identity } = await createOperatorIdentityFixture(
-      "o-watch-voice-existing-operator-",
+      "aurotrone-watch-voice-existing-operator-",
     );
     const sockets: Awaited<ReturnType<typeof openWs>>[] = [];
     try {
@@ -672,10 +672,10 @@ export function registerControlUiMobileBootstrapSuite(): void {
     const { getPairedDevice, listDevicePairing } = await import("../infra/device-pairing.js");
 
     const { identityPath, identity } = await createOperatorIdentityFixture(
-      "o-bootstrap-node-",
+      "aurotrone-bootstrap-node-",
     );
     const client = {
-      id: "o-ios",
+      id: "aurotrone-ios",
       version: "2026.3.30",
       platform: "iOS 26.3.1",
       mode: "node",
@@ -826,9 +826,9 @@ export function registerControlUiMobileBootstrapSuite(): void {
   test.each([
     {
       name: "Android",
-      identityPrefix: "o-bootstrap-android-node-",
+      identityPrefix: "aurotrone-bootstrap-android-node-",
       client: {
-        id: "o-android",
+        id: "aurotrone-android",
         version: "2026.6.2",
         platform: "Android 16",
         mode: "node" as const,
@@ -877,9 +877,9 @@ export function registerControlUiMobileBootstrapSuite(): void {
 
   test("limited qr setup keeps the previous bounded operator handoff", async () => {
     const { identity, initial } = await connectSetupCodeBootstrapNode({
-      identityPrefix: "o-bootstrap-limited-node-",
+      identityPrefix: "aurotrone-bootstrap-limited-node-",
       client: {
-        id: "o-ios",
+        id: "aurotrone-ios",
         version: "2026.7.13",
         platform: "iOS 26.3.1",
         mode: "node",
@@ -933,9 +933,9 @@ export function registerControlUiMobileBootstrapSuite(): void {
   });
 
   test("full qr setup upgrades an existing limited mobile pairing", async () => {
-    const identityPrefix = "o-bootstrap-limited-upgrade-node-";
+    const identityPrefix = "aurotrone-bootstrap-limited-upgrade-node-";
     const client = {
-      id: "o-ios",
+      id: "aurotrone-ios",
       version: "2026.7.13",
       platform: "iOS 26.3.1",
       mode: "node" as const,
@@ -976,9 +976,9 @@ export function registerControlUiMobileBootstrapSuite(): void {
   test.each([
     {
       name: "mobile client id with mismatched platform metadata",
-      identityPrefix: "o-bootstrap-mobile-spoof-",
+      identityPrefix: "aurotrone-bootstrap-mobile-spoof-",
       client: {
-        id: "o-android",
+        id: "aurotrone-android",
         version: "2026.6.2",
         platform: "iOS 26.3.1",
         mode: "node" as const,
@@ -987,7 +987,7 @@ export function registerControlUiMobileBootstrapSuite(): void {
     },
     {
       name: "valid non-mobile client id with mobile metadata",
-      identityPrefix: "o-bootstrap-node-host-spoof-",
+      identityPrefix: "aurotrone-bootstrap-node-host-spoof-",
       client: {
         id: "node-host",
         version: "2026.6.2",

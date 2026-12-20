@@ -25,7 +25,7 @@ import type {
   FollowupSuccessor,
 } from "./session-followup-completion.types.js";
 
-const state = resolveGlobalSingleton(Symbol.for("o.sessions.followupCompletion"), () => ({
+const state = resolveGlobalSingleton(Symbol.for("aurotrone.sessions.followupCompletion"), () => ({
   requests: new AsyncLocalStorage<FollowupRequest>(),
   successors: new AsyncLocalStorage<FollowupSuccessor>(),
   executions: new Map<string, SessionFollowupCompletion<FollowupCompletionRequest>>(),

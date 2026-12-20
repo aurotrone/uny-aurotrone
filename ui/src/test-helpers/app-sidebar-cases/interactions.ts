@@ -201,7 +201,7 @@ describe("AppSidebar catalog session rows", () => {
   }
 
   it("opens the catalog view menu from its header and hides that section with undo", async () => {
-    const toastHost = document.createElement("o-toast-host");
+    const toastHost = document.createElement("aurotrone-toast-host");
     document.body.append(toastHost);
     await toastHost.updateComplete;
     const { dom, navigate } = await mountWithCatalog();
@@ -313,7 +313,7 @@ describe("AppSidebar catalog session rows", () => {
         }),
       );
       await dom.update();
-      const menu = dom.query("o-catalog-session-menu")!;
+      const menu = dom.query("aurotrone-catalog-session-menu")!;
       await menu.updateComplete;
       const items = menu.querySelectorAll<HTMLButtonElement>('[role="menuitem"]');
       const values = [...items].map((item) => item.dataset.value);
@@ -329,7 +329,7 @@ describe("AppSidebar catalog session rows", () => {
       });
       row.querySelector("a")?.dispatchEvent(keyboardContextMenu);
       await dom.update();
-      expect(dom.query("o-catalog-session-menu")).not.toBeNull();
+      expect(dom.query("aurotrone-catalog-session-menu")).not.toBeNull();
       expect(keyboardContextMenu.defaultPrevented).toBe(true);
     },
   );

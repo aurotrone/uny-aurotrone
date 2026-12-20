@@ -36,7 +36,7 @@ function titleNamesElement(element: Element) {
 }
 
 export function installTitleTooltips(ownerDocument: Document) {
-  let tooltip: HTMLElementTagNameMap["o-tooltip"] | null = null;
+  let tooltip: HTMLElementTagNameMap["aurotrone-tooltip"] | null = null;
   let active: {
     anchor: HTMLElement | SVGElement;
     link: HTMLAnchorElement | null;
@@ -165,7 +165,7 @@ export function installTitleTooltips(ownerDocument: Document) {
     }
     const elements = event.composedPath().filter(isTooltipTriggerElement);
     const link = anchorFromNavigationEvent(event);
-    const explicit = elements.some((element) => element.localName === "o-tooltip");
+    const explicit = elements.some((element) => element.localName === "aurotrone-tooltip");
     let anchor: HTMLElement | SVGElement | undefined;
     for (const element of elements) {
       if (element.localName === "iframe") {
@@ -262,7 +262,7 @@ export function installTitleTooltips(ownerDocument: Document) {
     }
     const tooltipContent = active.filePath ?? content();
     if (!explicit && tooltipContent) {
-      tooltip ??= ownerDocument.createElement("o-tooltip");
+      tooltip ??= ownerDocument.createElement("aurotrone-tooltip");
       tooltip.disabled = dialogExpanded();
       tooltip.descriptionTarget = descriptionTarget;
       if (active.filePath) {

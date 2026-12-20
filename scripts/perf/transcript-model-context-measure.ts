@@ -100,13 +100,13 @@ assert(
 );
 const { importSqliteSessionRowsBatch } =
   await import("../../src/config/sessions/session-accessor.sqlite-import.js");
-const { resolveOAgentSqlitePath, closeOAgentDatabasesAsync } =
-  await import("../../src/state/o-agent-db.js");
-const { closeOStateDatabaseAsync } = await import("../../src/state/o-state-db.js");
-const { withOAgentDatabaseReadOnly } =
-  await import("../../src/state/o-agent-db-readonly.js");
+const { resolveAurotroneAgentSqlitePath, closeAurotroneAgentDatabasesAsync } =
+  await import("../../src/state/aurotrone-agent-db.js");
+const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
+const { withAurotroneAgentDatabaseReadOnly } =
+  await import("../../src/state/aurotrone-agent-db-readonly.js");
 const { drainGlobalSingletonLifecycleState } = await import("../../src/shared/global-singleton.js");
-const storePath = resolveOAgentSqlitePath({ agentId: "main", env });
+const storePath = resolveAurotroneAgentSqlitePath({ agentId: "main", env });
 const scopes = Array.from({ length: sessions }, (_, index) => ({
   agentId: "main",
   sessionId: `synthetic-context-${index}`,
@@ -203,7 +203,7 @@ let probe: DatabaseSync | undefined;
 let admissionPort: MessagePort | undefined;
 let measuring = false;
 let statementCount = 0;
-const statements = channel("o.database.statement");
+const statements = channel("aurotrone.database.statement");
 const observeStatement = () => {
   if (measuring) {
     statementCount += 1;
@@ -228,7 +228,7 @@ try {
       },
     })),
   );
-  await closeOAgentDatabasesAsync();
+  await closeAurotroneAgentDatabasesAsync();
   const admission = new Promise<MessagePort>((resolve) => {
     parentPort!.once("message", resolve);
   });
@@ -269,7 +269,7 @@ try {
       let eventCount = 0;
       for (let index = 0; index < iterations; index++) {
         if (probe) {
-          withOAgentDatabaseReadOnly(
+          withAurotroneAgentDatabaseReadOnly(
             ({ db }) => {
               db.exec("PRAGMA mmap_size=0; PRAGMA cache_size=-2048; PRAGMA shrink_memory");
             },
@@ -346,8 +346,8 @@ try {
   probe?.close();
   observer.disconnect();
   inspector.disconnect();
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
   await drainGlobalSingletonLifecycleState();
   admissionPort?.close();
   parentPort?.close();

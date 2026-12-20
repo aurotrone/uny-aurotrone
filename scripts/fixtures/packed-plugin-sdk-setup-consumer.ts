@@ -1,11 +1,11 @@
 import {
   moveSingleAccountChannelSectionToDefaultAccount,
   patchChannelConfigForAccount,
-} from "o/plugin-sdk/setup";
+} from "aurotrone/plugin-sdk/setup";
 import {
   patchChannelConfigForAccount as patchRuntimeChannelConfigForAccount,
   setAccountAllowFromForChannel,
-} from "o/plugin-sdk/setup-runtime";
+} from "aurotrone/plugin-sdk/setup-runtime";
 
 moveSingleAccountChannelSectionToDefaultAccount({
   cfg: {},

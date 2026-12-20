@@ -92,7 +92,7 @@ function model(params: { provider: string; baseUrl: string }): Model<"openai-res
       contextWindow: 200_000,
       compat: { supportsResponsesContinuation: true },
     }),
-    [Symbol.for("o.modelProviderRequestTransport")]: { allowPrivateNetwork: true },
+    [Symbol.for("aurotrone.modelProviderRequestTransport")]: { allowPrivateNetwork: true },
   };
 }
 

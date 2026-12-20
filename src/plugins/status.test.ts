@@ -42,7 +42,7 @@ vi.mock("../config/io.plugin-metadata.js", () => ({
 }));
 vi.mock("../config/plugin-auto-enable.js", () => ({ applyPluginAutoEnable: mocks.autoEnable }));
 vi.mock("./loader.js", () => ({
-  loadOPlugins: mocks.load,
+  loadAurotronePlugins: mocks.load,
   loadPluginRegistryHandle: (options: Record<string, unknown> = {}) =>
     mocks.load({ ...options, activate: false }),
   resolveCompatibleRuntimePluginRegistry: mocks.runtimeRegistry,

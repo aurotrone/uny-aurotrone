@@ -217,7 +217,7 @@ const diagnostics: Diagnostic[] = [
         "EOF; RPC failed; early EOF",
       ],
       [
-        "private-user@private-host.example: Permission denied (publickey,private-host).\nCONFLICT (/home/private-user/secret): o-staging",
+        "private-user@private-host.example: Permission denied (publickey,private-host).\nCONFLICT (/home/private-user/secret): aurotrone-staging",
         "Permission denied",
       ],
     ] as const
@@ -227,10 +227,10 @@ const diagnostics: Diagnostic[] = [
     fact: createUpdateFailureFact({
       check: "git-clone",
       code: "command-failed",
-      message: `Cloning into '/home/private-user/o-staging'...\n${stderr}`,
+      message: `Cloning into '/home/private-user/aurotrone-staging'...\n${stderr}`,
     }),
     includes: [`Failing check git-clone (command-failed): ${cause}`],
-    excludes: /private-user|private-host|synthetic-private-token|\/home\/|o-staging/u,
+    excludes: /private-user|private-host|synthetic-private-token|\/home\/|aurotrone-staging/u,
   })),
 ];
 it.each(diagnostics)("publishes only bounded diagnostic facts: $name", async (entry) => {

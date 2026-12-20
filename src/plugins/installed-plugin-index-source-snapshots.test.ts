@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import { recordPluginCandidateInstallOwner } from "./candidate-install-owner.js";
 import { indexStoreFixture } from "./installed-plugin-index-family.test-support.js";
 import { hashJson } from "./installed-plugin-index-hash.js";
@@ -18,7 +18,7 @@ import { createInstalledPluginIndexCandidate } from "./test-helpers/installed-pl
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     cleanup();
   }),
 );

@@ -1,5 +1,5 @@
-import { readOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
-import type { OAgentReadOnlyDatabase } from "../../state/o-agent-db-readonly.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import type { AurotroneAgentReadOnlyDatabase } from "../../state/aurotrone-agent-db-readonly.js";
 import { cloneEnvWithPlatformSemantics } from "../config-env-vars.js";
 import { readExactSessionEntryFactsInDatabase } from "./session-accessor.sqlite-entry-facts.worker.js";
 import { loadSessionEntryReadOnlyResultInScope } from "./session-accessor.sqlite-exact-read.js";
@@ -13,7 +13,7 @@ import { collectSessionEntryLookupKeys } from "./store-entry.js";
 
 export function readSessionEntryResult(
   request: SessionEntryReadWorkerInput,
-  capturedDatabase?: OAgentReadOnlyDatabase,
+  capturedDatabase?: AurotroneAgentReadOnlyDatabase,
 ): SessionEntryReadWorkerResult {
   let source: SessionEntryReadWorkerResult["source"];
   let facts: SessionEntryReadWorkerResult["facts"];
@@ -42,7 +42,7 @@ export function readSessionEntryResult(
           ...selected,
           source: captured,
           databaseIdentity: {
-            ...readOAgentDatabaseIdentity(database),
+            ...readAurotroneAgentDatabaseIdentity(database),
             identity: captured.databaseIdentity,
           },
           lifecycleTimestamps: {},

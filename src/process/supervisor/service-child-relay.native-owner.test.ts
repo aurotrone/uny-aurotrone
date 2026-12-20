@@ -31,7 +31,7 @@ it.skipIf(process.platform === "win32")(
     await writeFile(
       nativeOwner,
       `import { writeFileSync } from "node:fs";
-writeFileSync(${JSON.stringify(marker)}, JSON.stringify({ pid: process.pid, genericMode: process.env.BUN_BE_BUN ?? null, embeddedInventory: typeof globalThis.__oStandaloneIsEmbeddedModule, nodeOptions: process.env.NODE_OPTIONS }));
+writeFileSync(${JSON.stringify(marker)}, JSON.stringify({ pid: process.pid, genericMode: process.env.BUN_BE_BUN ?? null, embeddedInventory: typeof globalThis.__aurotroneStandaloneIsEmbeddedModule, nodeOptions: process.env.NODE_OPTIONS }));
 await import(${JSON.stringify(anchor.href)});`,
     );
     const relay = resolveRuntimeProcessEntrypointUrl("serviceChildRelay");

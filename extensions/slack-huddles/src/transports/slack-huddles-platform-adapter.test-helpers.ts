@@ -202,7 +202,7 @@ export function fixture(params: {
     params.window ??
     (params.joined
       ? {
-          __oSlackHuddle: {
+          __aurotroneSlackHuddle: {
             identity: "slack-huddle:T0123ABCD:C0123ABCD",
             sessionId: "session-1",
             joinRequested: true,

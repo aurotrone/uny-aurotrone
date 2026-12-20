@@ -7,7 +7,7 @@ import {
   setUserProfileRole,
 } from "../../../src/state/user-profile-writes.worker.ts";
 import { ensureProfileForEmail } from "../../../src/state/user-profiles.ts";
-import { createOTestState } from "../../../src/test-utils/o-test-state.ts";
+import { createAurotroneTestState } from "../../../src/test-utils/aurotrone-test-state.ts";
 import { getFreePort } from "../../../src/test-utils/ports.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { evaluateControlUiContext } from "../test-helpers/control-ui-e2e-context.ts";
@@ -42,13 +42,13 @@ function rpc<T>(page: Page, method: string, params: Record<string, unknown>): Pr
 
 suite.define(() => {
   it("preserves child conversations and browser-local pins with only session permissions", async (test) => {
-    let state: Awaited<ReturnType<typeof createOTestState>> | undefined;
+    let state: Awaited<ReturnType<typeof createAurotroneTestState>> | undefined;
     let gateway: GatewayServer | undefined;
     const proxies: ViteDevServer[] = [];
     await suite.runScenario(test, {
       async run() {
         const port = await getFreePort();
-        state = await createOTestState({
+        state = await createAurotroneTestState({
           label: "guest-sidebar-pins",
           layout: "home",
           env: {
@@ -113,7 +113,7 @@ suite.define(() => {
         for (const [index, email] of people.entries()) {
           const route = gatewayProxyRoute(port, email, `192.0.2.${10 + index}`);
           const proxy = await createGatewayProxy(state.workspaceDir, {
-            "/": { ...route, headers: { ...route.headers, "x-o-scopes": scopes.join(",") } },
+            "/": { ...route, headers: { ...route.headers, "x-aurotrone-scopes": scopes.join(",") } },
           });
           proxies.push(proxy);
           await proxy.listen();
@@ -126,7 +126,7 @@ suite.define(() => {
           url.hash = new URLSearchParams({ gatewayUrl: urls[index]! }).toString();
           await page.goto(url.href);
           await page
-            .locator("o-gateway-url-confirmation")
+            .locator("aurotrone-gateway-url-confirmation")
             .getByRole("button", { name: `Switch to ${new URL(urls[index]!).host}`, exact: true })
             .click();
           await waitForControlUiGatewayReady(page);
@@ -174,7 +174,7 @@ suite.define(() => {
             );
             await page.goto(controlUiSessionUrl(suite.server.baseUrl, parentKey));
             await waitForControlUiGatewayReady(page);
-            const sidebar = page.locator("o-app-sidebar");
+            const sidebar = page.locator("aurotrone-app-sidebar");
             const toggle = sidebar.locator(`[data-child-session-toggle="${parentKey}"]`);
             await toggle.waitFor();
             if ((await toggle.getAttribute("aria-expanded")) === "false") {

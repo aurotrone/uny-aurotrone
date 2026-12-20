@@ -46,7 +46,7 @@ suite.define(() => {
         },
       });
       await page.goto(`${suite.server.baseUrl}activity`);
-      const activity = page.locator("o-activity-page");
+      const activity = page.locator("aurotrone-activity-page");
       const rows = activity.locator("[data-activity-session]");
       await expectCount(rows).toBe(4);
       const input = activity.getByRole("searchbox", { name: "Search sessions…" });
@@ -98,7 +98,7 @@ suite.define(() => {
           await screenshot(page, `01-loading-${width}`);
 
           await gateway.resolveDeferred("sessions.list", fixture.list);
-          const activity = page.locator("o-activity-page");
+          const activity = page.locator("aurotrone-activity-page");
           const recap = (key: string) => activity.locator(`[data-activity-recap="${key}"]`);
           const row = (key: string) =>
             activity

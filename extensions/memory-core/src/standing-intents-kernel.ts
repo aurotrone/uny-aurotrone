@@ -1,15 +1,15 @@
 import {
   admitStoreSearch,
   type EngineConnection,
-} from "o/plugin-sdk/database-engine-worker-runtime";
-import { isPostgresSqlConnection } from "o/plugin-sdk/memory-core-host-engine-storage";
+} from "aurotrone/plugin-sdk/database-engine-worker-runtime";
+import { isPostgresSqlConnection } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 import {
   executeSqliteQuerySync,
   executeSqliteQueryTakeFirstSync,
   getNodeSqliteKysely,
   sqliteStringSet,
   type Generated,
-} from "o/plugin-sdk/sqlite-worker-runtime";
+} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
 import {
   INTENT_INJECTION_MAX_COUNT,
   needsLiteralIntentCandidates,

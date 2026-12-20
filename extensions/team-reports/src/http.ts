@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { join } from "node:path";
 import { TLSSocket } from "node:tls";
-import { getPluginRuntimeGatewayRequestScope } from "o/plugin-sdk/plugin-runtime";
+import { getPluginRuntimeGatewayRequestScope } from "aurotrone/plugin-sdk/plugin-runtime";
 import { WORK_SESSIONS_PAGE_SIZE } from "./limits.js";
 import { DAY_MS, describePeriod } from "./periods.js";
 import {

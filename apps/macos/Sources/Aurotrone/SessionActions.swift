@@ -30,7 +30,7 @@ enum SessionActions {
             let dir = URL(fileURLWithPath: storePath).deletingLastPathComponent()
             candidates.append(dir.appendingPathComponent("\(sessionId).jsonl"))
         }
-        candidates.append(OPaths.stateDirURL.appendingPathComponent("sessions/\(sessionId).jsonl"))
+        candidates.append(AurotronePaths.stateDirURL.appendingPathComponent("sessions/\(sessionId).jsonl"))
 
         let existing = candidates.first(where: { FileManager().fileExists(atPath: $0.path) })
         guard let url = existing else {

@@ -1,4 +1,4 @@
-package ai.o.app.gateway
+package ai.aurotrone.app.gateway
 
 import android.annotation.SuppressLint
 import android.net.http.X509TrustManagerExtensions

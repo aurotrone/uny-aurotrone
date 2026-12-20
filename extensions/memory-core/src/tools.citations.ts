@@ -1,16 +1,16 @@
-import { stripMemoryAnnotationCarriers } from "o/plugin-sdk/memory-core-host-engine-storage";
+import { stripMemoryAnnotationCarriers } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 import {
   parseAgentSessionKey,
   type MemoryCitationsMode,
   type MemoryCorpusSearchResult,
-  type OConfig,
-} from "o/plugin-sdk/memory-core-host-runtime-core";
-import type { MemorySearchResult } from "o/plugin-sdk/memory-core-host-runtime-files";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
+  type AurotroneConfig,
+} from "aurotrone/plugin-sdk/memory-core-host-runtime-core";
+import type { MemorySearchResult } from "aurotrone/plugin-sdk/memory-core-host-runtime-files";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export type MemorySearchToolResult = MemorySearchResult | MemoryCorpusSearchResult;
 
-export function resolveMemoryCitationsMode(cfg: OConfig): MemoryCitationsMode {
+export function resolveMemoryCitationsMode(cfg: AurotroneConfig): MemoryCitationsMode {
   return cfg.memory?.citations ?? "auto";
 }
 

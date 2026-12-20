@@ -16,13 +16,13 @@ import {
   tryClaimSessionControllerTask,
 } from "../sessions/session-controller.mailbox.js";
 import { createAgentDatabaseStartupObservation } from "../state/agent-database-startup-observation.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createContext } from "./server-plugin-in-process-dispatch.test-support.js";
 
 it.for(["public handoff", "private observation"] as const)(
   "releases a settle wake reserved before recovery when its caller cancels (%s)",
   async (mode, { signal }) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const agentId = "main";
       const sessionKey = "agent:main:settle-requester";
       const runId = "settle-wake";

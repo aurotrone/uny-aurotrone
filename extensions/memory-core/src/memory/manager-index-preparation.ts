@@ -1,4 +1,4 @@
-import type { MemoryEmbeddingProvider } from "o/plugin-sdk/memory-core-host-engine-embeddings";
+import type { MemoryEmbeddingProvider } from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
 import {
   chunkMarkdown,
   extractCuratedEntryRecallMetadata,
@@ -9,12 +9,12 @@ import {
   type MemoryChunk,
   type MemoryEntryProvenance,
   type MemorySource,
-} from "o/plugin-sdk/memory-core-host-engine-indexing";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-indexing";
 import type {
   SessionEntryStream,
   SessionEntrySummary,
-} from "o/plugin-sdk/memory-core-host-engine-sessions";
-import { estimateStringChars } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-sessions";
+import { estimateStringChars } from "aurotrone/plugin-sdk/text-utility-runtime";
 import type { IndexedMemoryChunk } from "./manager-chunk-writer.js";
 import { chunkSessionContentAtResetBoundary } from "./manager-reset-chunk-boundary.js";
 import type { resolveMemoryPathClassification } from "./memory-path-provenance.js";

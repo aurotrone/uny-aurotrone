@@ -27,7 +27,7 @@ it("loads permission recovery for tool cards, tool messages, and notices with cu
   snapshot.permissions.entries = [{ id: "screenRecording", status: "granted" }];
   vi.stubGlobal("webkit", {
     messageHandlers: {
-      oDeviceSettings: { postMessage: vi.fn().mockResolvedValue(snapshot) },
+      aurotroneDeviceSettings: { postMessage: vi.fn().mockResolvedValue(snapshot) },
     },
   });
   vi.stubGlobal("__AUROTRONE_NATIVE_DEVICE_SETTINGS__", snapshot);

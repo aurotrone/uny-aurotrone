@@ -534,7 +534,7 @@ it("reads rewritten stored bytes from compact receipts and preserves committed t
 
     const rewritten = {
       ...question,
-      message: { ...question.message, __o: { steerTargetRunId: "committed-next-run" } },
+      message: { ...question.message, __aurotrone: { steerTargetRunId: "committed-next-run" } },
     };
     runSqliteImmediateTransactionSync(f.database.db, () => {
       rewriteSqliteTranscriptEventRowsInTransaction(f.database, f.scope, [
@@ -553,7 +553,7 @@ it("reads rewritten stored bytes from compact receipts and preserves committed t
       ...rewritten,
       message: {
         ...rewritten.message,
-        __o: { steerTargetRunId: "uncommitted-run-with-a-different-size" },
+        __aurotrone: { steerTargetRunId: "uncommitted-run-with-a-different-size" },
       },
     };
     expect(() =>
@@ -683,7 +683,7 @@ it.each([false, true])("keeps large-transcript accounting correct (invalidate: %
     };
     const rewritten = {
       ...appended,
-      message: { ...appended.message, __o: { steerTargetRunId: "new-run" } },
+      message: { ...appended.message, __aurotrone: { steerTargetRunId: "new-run" } },
     };
 
     if (invalidate) {

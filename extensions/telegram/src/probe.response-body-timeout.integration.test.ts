@@ -1,8 +1,8 @@
 import { createServer, type Server, type ServerResponse } from "node:http";
 import type { Socket } from "node:net";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import * as responseLimitRuntime from "o/plugin-sdk/response-limit-runtime";
-import * as runtimeEnv from "o/plugin-sdk/runtime-env";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import * as responseLimitRuntime from "aurotrone/plugin-sdk/response-limit-runtime";
+import * as runtimeEnv from "aurotrone/plugin-sdk/runtime-env";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { listenOnLoopback } from "../../test-support/hanging-loopback-server.js";
 import { probeTelegram } from "./probe.js";

@@ -43,7 +43,7 @@ export async function openSidebarFooterProofPage(
     ...scenario,
   });
   await page.goto(`${suite.server.baseUrl}chat`);
-  const sidebar = page.locator("o-app-sidebar");
+  const sidebar = page.locator("aurotrone-app-sidebar");
   await sidebar.locator(".sidebar-identity-card").waitFor();
   return { context, gateway, page, sidebar };
 }

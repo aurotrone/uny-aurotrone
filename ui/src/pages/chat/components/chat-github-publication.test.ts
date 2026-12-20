@@ -121,7 +121,7 @@ afterEach(() => {
 });
 
 const unknownAvailability =
-  "Couldn’t verify the publishing account. Reload and try again, or check gh auth status on the computer running O. Accounts in Settings are optional; My GitHub is separate.";
+  "Couldn’t verify the publishing account. Reload and try again, or check gh auth status on the computer running Aurotrone. Accounts in Settings are optional; My GitHub is separate.";
 function availability(
   reason: GitHubPublicationOptions["sharedUnavailableReason"],
   message: string | undefined,
@@ -133,7 +133,7 @@ function availability(
 it.each([
   availability(
     "unavailable",
-    "No GitHub account is available on the computer running O. Sign in with gh auth login on the computer running Aurotrone, or add an account in Settings → Profile → GitHub accounts. My GitHub is separate and optional.",
+    "No GitHub account is available on the computer running Aurotrone. Sign in with gh auth login on the computer running Aurotrone, or add an account in Settings → Profile → GitHub accounts. My GitHub is separate and optional.",
   ),
   availability(
     "rate_limited",

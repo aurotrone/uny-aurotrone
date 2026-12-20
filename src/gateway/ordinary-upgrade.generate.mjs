@@ -45,8 +45,8 @@ const { readSessionQueuedInputPage } = await load(
 const { CronService } = await load("src/cron/service.ts");
 const { GatewayScheduler } = await load("src/infra/gateway-scheduler.ts");
 const { resolveCronOperatorExecutionRevision } = await load("src/cron/service/jobs-tool-policy.ts");
-const { closeOAgentDatabasesAsync } = await load("src/state/o-agent-db-lifecycle.ts");
-const { closeOStateDatabaseAsync } = await load("src/state/o-state-db-cache.ts");
+const { closeAurotroneAgentDatabasesAsync } = await load("src/state/aurotrone-agent-db-lifecycle.ts");
+const { closeAurotroneStateDatabaseAsync } = await load("src/state/aurotrone-state-db-cache.ts");
 const cfg = { agents: { entries: { main: {} } }, cron: { enabled: false } };
 setRuntimeConfigSnapshot(cfg);
 await fs.writeFile(process.env.AUROTRONE_CONFIG_PATH, JSON.stringify(cfg));
@@ -68,7 +68,7 @@ const client = {
     maxProtocol: 1,
     role: "operator",
     scopes: ["operator.admin"],
-    client: { id: "o-control-ui", version: "fixture", platform: "test", mode: "webchat" },
+    client: { id: "aurotrone-control-ui", version: "fixture", platform: "test", mode: "webchat" },
   },
   internal: { authenticatedOperator: true, controlUiAdmin: true, isLocalClient: true },
   authPolicy: captureGatewayAuthPolicy(cfg, { role: "operator", authMethod: "token" }),
@@ -119,7 +119,7 @@ try {
         content: "MAIN_WRITTEN_QUEUED_INPUT",
         timestamp: 1,
         idempotencyKey: runId,
-        __o: { senderIdentity: { type: "profile", id: profile.id } },
+        __aurotrone: { senderIdentity: { type: "profile", id: profile.id } },
       }),
       originSourceJson: JSON.stringify(queuedSource),
     },
@@ -180,10 +180,10 @@ catalog.release();
 cron.stop();
 await cron.waitForIdle();
 await scheduler.stop();
-await closeOAgentDatabasesAsync();
-await closeOStateDatabaseAsync();
+await closeAurotroneAgentDatabasesAsync();
+await closeAurotroneStateDatabaseAsync();
 const files = {};
-for (const relative of ["state/o.sqlite", "agents/main/agent/o-agent.sqlite"]) {
+for (const relative of ["state/aurotrone.sqlite", "agents/main/agent/aurotrone-agent.sqlite"]) {
   files[relative] = gzipSync(await fs.readFile(path.join(root, relative))).toString("base64");
 }
 await fs.writeFile(

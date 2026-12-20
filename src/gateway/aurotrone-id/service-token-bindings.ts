@@ -1,15 +1,15 @@
-import type { OIdAuthority } from "./authority.js";
+import type { AurotroneIdAuthority } from "./authority.js";
 import {
   setDeviceTokenBindingOwner,
   setDeviceTokenBindingsLoading,
 } from "./device-token-binding.js";
 
 export function createTokenBindingPublisher(params: {
-  authority: () => Promise<OIdAuthority>;
+  authority: () => Promise<AurotroneIdAuthority>;
   log: { warn: (message: string) => void };
   closed: () => boolean;
 }) {
-  const publish = (owner: OIdAuthority) => {
+  const publish = (owner: AurotroneIdAuthority) => {
     if (params.closed()) {
       return;
     }
@@ -19,7 +19,7 @@ export function createTokenBindingPublisher(params: {
       forget: (tokens) => owner.unbindTokens(tokens),
       reportMismatch: (event) =>
         params.log.warn(
-          `o-id: security: refused device token for ${event.deviceId} (${event.role}) presented from ${event.presentedFrom ?? "a non-tunnel connection"}; bound to ${event.boundTo ?? "no tunnel key"}`,
+          `aurotrone-id: security: refused device token for ${event.deviceId} (${event.role}) presented from ${event.presentedFrom ?? "a non-tunnel connection"}; bound to ${event.boundTo ?? "no tunnel key"}`,
         ),
     });
   };
@@ -36,7 +36,7 @@ export function createTokenBindingPublisher(params: {
       }
       setDeviceTokenBindingOwner("unreadable");
       params.log.warn(
-        `o-id: security: could not read device-token bindings; refusing device tokens until the Gateway restarts or Aurotrone ID turns on: ${String(error)}`,
+        `aurotrone-id: security: could not read device-token bindings; refusing device tokens until the Gateway restarts or Aurotrone ID turns on: ${String(error)}`,
       );
     }
   };

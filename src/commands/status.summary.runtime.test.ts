@@ -46,7 +46,7 @@ describe("statusSummaryRuntime", () => {
       statusSummaryRuntime.resolveSessionRuntime({
         cfg: runtimeConfig("codex"),
         entry: {
-          sessionId: "o-produced-session",
+          sessionId: "aurotrone-produced-session",
           updatedAt: 0,
           agentHarnessId: "aurotrone",
         },

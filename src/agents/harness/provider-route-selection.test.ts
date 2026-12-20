@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import {
   captureActivePluginRegistrySnapshot,
@@ -48,11 +48,11 @@ function registerHarness(id: string, supports: AgentHarness["supports"], ownerPl
   );
 }
 
-function selection(cfg: OConfig, modelId = "gpt-5.5", provider = "openai") {
+function selection(cfg: AurotroneConfig, modelId = "gpt-5.5", provider = "openai") {
   return { provider, modelId, agentId: "assistant", config: cfg };
 }
 
-function config(pinPrimary: boolean): OConfig {
+function config(pinPrimary: boolean): AurotroneConfig {
   return {
     ...providerConfig("openai", {
       baseUrl: "https://api.openai.com/v1",

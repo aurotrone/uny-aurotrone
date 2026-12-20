@@ -56,7 +56,7 @@ it("defers fixed reports until nearby, then retains their body and current conte
   await vi.dynamicImportSettled();
   const target = cell.querySelector(".board-widget")!;
   expect(target.getAttribute("style")).toContain("grid-row: 1 / span 4");
-  expect(cell.querySelector("o-report-widget")).toBeNull();
+  expect(cell.querySelector("aurotrone-report-widget")).toBeNull();
   expect(cell.querySelector(".board-widget__menu-trigger")).toBeNull();
   expect(cell.querySelector(".board-widget__chrome")).not.toBeNull();
   expect(cell.querySelector(".board-widget__resize-handle")).not.toBeNull();
@@ -66,7 +66,7 @@ it("defers fixed reports until nearby, then retains their body and current conte
   await vi.dynamicImportSettled();
   await waitForSolid(() => expect(cell.textContent).toContain("Initial report"));
   expect(cell.querySelector(".board-widget__menu-trigger")).not.toBeNull();
-  const report = cell.querySelector("o-report-widget");
+  const report = cell.querySelector("aurotrone-report-widget");
   expect(observer!.targets.has(target)).toBe(false);
   cell.active = false;
   cell.hidden = true;
@@ -79,18 +79,18 @@ it("defers fixed reports until nearby, then retains their body and current conte
   cell.active = true;
   cell.hidden = false;
   await cell.updateComplete;
-  expect(cell.querySelector("o-report-widget")).toBe(report);
+  expect(cell.querySelector("aurotrone-report-widget")).toBe(report);
   const auto = mountCell({ ...widget, name: "auto-report", heightMode: "auto" }, { context });
   await waitForSolid(() => expect(auto.textContent).toContain("Initial report"));
   expect(observers.some(({ targets }) => targets.has(auto.querySelector(".board-widget")!))).toBe(
     false,
   );
-  const autoReport = auto.querySelector("o-report-widget");
+  const autoReport = auto.querySelector("aurotrone-report-widget");
   auto.active = false;
   auto.hidden = true;
   auto.widget = { ...auto.widget!, heightMode: "fixed", revision: 2, props: cell.widget!.props };
   await waitForSolid(() => expect(autoReport?.textContent).toContain("Updated while hidden"));
-  expect(auto.querySelector("o-report-widget")).toBe(autoReport);
+  expect(auto.querySelector("aurotrone-report-widget")).toBe(autoReport);
   const pending = mountCell(
     { ...widget, name: "pending-report", grantState: "pending" },
     { context },
@@ -98,7 +98,7 @@ it("defers fixed reports until nearby, then retains their body and current conte
   await waitForSolid(() =>
     expect(pending.querySelector('[data-test-id="board-pending"]')).not.toBeNull(),
   );
-  expect(pending.querySelector("o-report-widget")).toBeNull();
+  expect(pending.querySelector("aurotrone-report-widget")).toBeNull();
   pending.widget = { ...pending.widget!, grantState: "rejected" };
   await waitForSolid(() =>
     expect(pending.querySelector('[data-test-id="board-rejected"]')).not.toBeNull(),

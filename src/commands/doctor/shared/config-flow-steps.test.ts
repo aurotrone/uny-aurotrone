@@ -1,7 +1,7 @@
 import { expectDefined } from "@aurotrone/normalization-core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createSnapshot } from "../../../config/mutate.test-support.js";
-import type { ConfigFileSnapshot, OConfig } from "../../../config/types.o.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { createPluginDoctorConfigContractsFixture } from "../../../plugins/doctor-contract-registry.test-fixtures.js";
 
 const { migrateLegacyConfigMock, stripUnknownConfigKeysMock, noteMock } = vi.hoisted(() => ({
@@ -27,7 +27,7 @@ import { applyLegacyCompatibilityStep, applyRetiredConfigStep } from "./config-f
 
 function createLegacyStepResult(
   snapshot: Pick<ConfigFileSnapshot, "parsed" | "legacyIssues"> & Partial<ConfigFileSnapshot>,
-  sourceConfig: OConfig = {},
+  sourceConfig: AurotroneConfig = {},
 ) {
   return applyLegacyCompatibilityStep({
     contracts: createPluginDoctorConfigContractsFixture(),
@@ -42,21 +42,21 @@ function createLegacyStepResult(
   });
 }
 
-function mutationState(candidate: OConfig = {}) {
+function mutationState(candidate: AurotroneConfig = {}) {
   return { cfg: {}, candidate, pendingChanges: false, fixHints: [] };
 }
 
 async function repairAfterAuthKeyCleanup(
   profileId: string,
   metadata: Record<string, unknown>,
-  model: NonNullable<NonNullable<OConfig["agents"]>["defaults"]>["model"],
+  model: NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>["model"],
   withProvider: boolean,
 ) {
   const candidate = {
     auth: { profiles: { [profileId]: metadata } },
     ...(withProvider ? { models: { providers: { openai: { apiKey: "${OPENAI_API_KEY}" } } } } : {}),
     agents: { defaults: { model } },
-  } as unknown as OConfig;
+  } as unknown as AurotroneConfig;
   const config = structuredClone(candidate);
   Reflect.deleteProperty(
     expectDefined(config.auth?.profiles?.[profileId], "auth profile fixture"),
@@ -79,7 +79,7 @@ async function repairAfterAuthKeyCleanup(
 
 describe("doctor config flow steps", () => {
   beforeEach(() => {
-    migrateLegacyConfigMock.mockReset().mockImplementation((config: OConfig) => ({
+    migrateLegacyConfigMock.mockReset().mockImplementation((config: AurotroneConfig) => ({
       config,
       changes: [],
     }));
@@ -90,7 +90,7 @@ describe("doctor config flow steps", () => {
   it("blocks grpc migration when include ownership is ambiguous and names every source", () => {
     const sourceConfig = {
       diagnostics: { otel: { enabled: true, protocol: "grpc" } },
-    } as unknown as OConfig;
+    } as unknown as AurotroneConfig;
     const result = createLegacyStepResult(
       {
         parsed: { diagnostics: { $include: ["./a.json5", "./b.json5"] } },
@@ -192,7 +192,7 @@ describe("doctor config flow steps", () => {
   it("removes unknown keys and adds preview hint", async () => {
     stripUnknownConfigKeysMock.mockReturnValueOnce({ config: {}, removed: ["bogus"] });
 
-    const candidate = { bogus: true } as unknown as OConfig;
+    const candidate = { bogus: true } as unknown as AurotroneConfig;
     const state = await applyRetiredConfigStep({
       state: mutationState(candidate),
       shouldRepair: false,

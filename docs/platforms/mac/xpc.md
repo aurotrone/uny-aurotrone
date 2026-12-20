@@ -7,7 +7,7 @@ title: "macOS IPC"
 
 # Aurotrone macOS IPC architecture
 
-When the macOS app handles `system.run`, the node host sends the request over a local Unix socket for approval and execution. The bundled `o-mac` CLI uses a separate local control socket to inspect and configure primary and saved Gateway connections. Agent actions still flow through the Gateway WebSocket and `node.invoke`. The node-backed `computer.act` path runs embedded Peekaboo automation in-process. Standalone Peekaboo clients use PeekabooBridge.
+When the macOS app handles `system.run`, the node host sends the request over a local Unix socket for approval and execution. The bundled `aurotrone-mac` CLI uses a separate local control socket to inspect and configure primary and saved Gateway connections. Agent actions still flow through the Gateway WebSocket and `node.invoke`. The node-backed `computer.act` path runs embedded Peekaboo automation in-process. Standalone Peekaboo clients use PeekabooBridge.
 
 ## Goals
 
@@ -49,7 +49,7 @@ response deadline while preserving cancellation. After submission, a response
 deadline reports `TIMEOUT` and a lost or oversized reply reports `UNKNOWN`.
 Both mean the execution outcome is unknown; the command is never replayed
 locally. `COMPANION_APP_UNAVAILABLE` is reserved for requests that could not be
-submitted to the companion. On the Mac, run `o-mac --profile <name> status --json`
+submitted to the companion. On the Mac, run `aurotrone-mac --profile <name> status --json`
 with the node's profile name. This starts the [matching app](/platforms/mac/remote)
 in the background if needed.
 
@@ -101,7 +101,7 @@ Agent -> Gateway -> Node Service (WS)
 
 ### App control socket
 
-`o-mac` sends one JSONL request and receives one JSONL response per
+`aurotrone-mac` sends one JSONL request and receives one JSONL response per
 Unix-domain connection. The running app starts and stops this listener with
 its exec-approvals lifecycle owner. The shared listener owns the socket path
 lease, guarded filesystem cleanup, connection framing, and shutdown drainage.
@@ -189,8 +189,8 @@ profile selection, safe credential input, and background app launch.
 ### PeekabooBridge (UI automation)
 
 - The built-in agent `computer` tool does **not** use this socket. A paired macOS node fulfills `computer.act` in the app process with embedded Peekaboo services.
-- UI automation uses a separate UNIX socket (`~/Library/Application Support/O/<socket>`) and the PeekabooBridge JSON protocol.
-- Host preference order (client-side): Peekaboo.app -> Claude.app -> O.app -> local execution.
+- UI automation uses a separate UNIX socket (`~/Library/Application Support/Aurotrone/<socket>`) and the PeekabooBridge JSON protocol.
+- Host preference order (client-side): Peekaboo.app -> Claude.app -> Aurotrone.app -> local execution.
 - Security: bridge hosts require the exact signed Peekaboo client bundle identifier and Peekaboo's official
   current/legacy release signer set. `PEEKABOO_ALLOW_UNSIGNED_SOCKET_CLIENTS=1`
   guards a DEBUG-only same-UID escape hatch (Peekaboo convention).

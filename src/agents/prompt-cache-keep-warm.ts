@@ -27,7 +27,7 @@ import {
   sessionModelContextMemoryOwner,
 } from "../config/sessions/transcript-target-binding.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { boundContextEngineAssembly } from "../context-engine/bounded-context.js";
 import { resolveMaxActiveTranscriptBytes } from "../context-engine/transcript-byte-limit.js";
 import { getAgentRunLifecycleGeneration } from "../infra/agent-run-registry.js";
@@ -185,7 +185,7 @@ export function resolvePromptCacheKeepWarmMaxPings(
   return Math.min(MAX_PINGS, Math.max(1, pings));
 }
 
-async function recoverCandidates(cfg: OConfig, now: number): Promise<void> {
+async function recoverCandidates(cfg: AurotroneConfig, now: number): Promise<void> {
   const targets = await resolveAllAgentSessionStoreTargetsAsync(cfg);
   for (const target of targets) {
     const keys = await readPromptCacheRecoveryKeysInWorker(target, now - MAX_WARM_TTL_MS);
@@ -226,7 +226,7 @@ export function readStoredPromptCacheKeepWarm(
 }
 
 async function readPlan(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   candidate: Candidate,
   entry: SessionEntry,
   held: PromptCacheIdleCompaction | undefined,
@@ -704,7 +704,7 @@ type SlotOutcome =
     };
 
 async function summarizeIdleSession(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   source: NonNullable<Plan["source"]>;
   /** The session's transcript binding, under which the summary request rebuilds its view. */
   target: SessionTranscriptTargetBinding;
@@ -873,7 +873,7 @@ async function summarizeIdleSession(params: {
 }
 
 async function scheduleIdleMemoryFlush(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   candidate: Candidate,
   entry: SessionEntry,
   turn: {
@@ -933,7 +933,7 @@ async function scheduleIdleMemoryFlush(
 }
 
 async function processCandidate(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   candidate: Candidate,
   signal: AbortSignal,
 ): Promise<number | undefined> {

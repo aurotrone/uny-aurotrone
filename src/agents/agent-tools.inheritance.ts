@@ -25,7 +25,7 @@ export function captureChildToolAllowlist(params: {
   inheritedToolAllowlist: string[];
   delegatedToolDenyFloor?: DelegatedToolDenyFloor;
   inheritedToolDenylist: readonly string[];
-  includeOTools: boolean;
+  includeAurotroneTools: boolean;
   isMemoryFlushRun: boolean;
 }) {
   const { options, capabilityProfile } = params;
@@ -35,7 +35,7 @@ export function captureChildToolAllowlist(params: {
   extraNames.length = 0;
   if (
     (captureAllowlist || options?.additionalInheritedToolNamesRef) &&
-    params.includeOTools &&
+    params.includeAurotroneTools &&
     !params.isMemoryFlushRun &&
     options?.githubPublicationAvailable === false
   ) {

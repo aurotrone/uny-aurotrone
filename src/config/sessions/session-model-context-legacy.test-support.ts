@@ -29,7 +29,7 @@ export function legacyModelContextEventSql(
   const projected = jsonRemovePaths(
     db,
     event,
-    MODEL_CONTEXT_PRIVATE_METADATA_KEYS.map((key) => sql.val(`$.message.__o.${key}`)),
+    MODEL_CONTEXT_PRIVATE_METADATA_KEYS.map((key) => sql.val(`$.message.__aurotrone.${key}`)),
   );
   const modelEvent = /* kysely-allow-raw: tool result details are not model input; other details can be runtime context. */ sql<string>`CASE WHEN ${role} = 'toolResult'
     THEN ${jsonRemovePaths(db, projected, [sql.lit("$.message.details")])} ELSE ${projected} END`;
@@ -44,7 +44,7 @@ function systemUpdateKindSql(
   return /* kysely-allow-raw: only bounded operator kinds cross the navigation boundary. */ sql<
     string | null
   >`CASE
-    WHEN ${jsonPathValue(db, event, sql.lit("$.customType"))} = 'o.system-update'
+    WHEN ${jsonPathValue(db, event, sql.lit("$.customType"))} = 'aurotrone.system-update'
       AND ${jsonPathValue(db, event, sql.lit("$.details.kind"))} IN ('prompt-update', 'runtime-context')
     THEN ${jsonPathValue(db, event, sql.lit("$.details.kind"))} ELSE NULL END`;
 }
@@ -94,7 +94,7 @@ export function legacyModelNavigationSql(
     WHEN 'message' THEN ${jsonSetPath(db, entry, sql.lit("$.message"), projectedMessage, true)}
     WHEN 'custom_message' THEN CASE WHEN ${customKind} IS NULL THEN ${custom}
       ELSE ${jsonSetPath(db, custom, sql.lit("$.details"), jsonObjectValue(db, { kind: customKind }), true)} END
-    WHEN 'custom' THEN CASE WHEN ${get("$.customType")} = 'o.system-prompt'
+    WHEN 'custom' THEN CASE WHEN ${get("$.customType")} = 'aurotrone.system-prompt'
       THEN ${jsonSetPath(db, entry, sql.lit("$.data"), jsonObjectValue(db, { restart: sql`coalesce(${jsonPathValue(db, event, sql.lit("$.data.restart"), "json")}, 'false') = 'true'` }), true)}
       ELSE ${entry} END
     WHEN 'compaction' THEN ${jsonSetPath(db, entry, sql.lit("$.summary"), sql.lit(""))}

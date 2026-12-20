@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { withEnv } from "../../test-utils/env.js";
 import { resolveGatewayModelSelectionPolicy } from "./session-model-selection-policy.js";
 
@@ -11,7 +11,7 @@ const cfg = {
       work: { model: "anthropic/claude-sonnet-4-6" },
     },
   },
-} satisfies OConfig;
+} satisfies AurotroneConfig;
 
 describe("resolveGatewayModelSelectionPolicy", () => {
   it("keeps an admin's ordinary selection session-only", () => {

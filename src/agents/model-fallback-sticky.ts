@@ -32,7 +32,7 @@ function routeKey(route: StickyRoute): string {
 }
 
 const stickyFallbacks = resolveGlobalMap<string, StickyEntry>(
-  Symbol.for("o.stickySessionFallbacks"),
+  Symbol.for("aurotrone.stickySessionFallbacks"),
   "close-and-restart",
 );
 

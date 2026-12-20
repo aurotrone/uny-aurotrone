@@ -8,9 +8,9 @@ import {
   loadSessionEntry,
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { claimAgentRunContext, releaseAgentRunContext } from "../../infra/agent-run-registry.js";
-import type { OTestState } from "../../test-utils/o-test-state.js";
+import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createGatewaySession } from "../session-create-service.js";
 import { sessionCreateHandlers } from "./sessions-create.js";
 import { sessionMutationHandlers } from "./sessions-mutations.js";
@@ -37,7 +37,7 @@ const nativeHarness: AgentHarness = {
 };
 
 export function registerSessionNativeRuntimeConsentTests(support: {
-  getConfig: () => OConfig;
+  getConfig: () => AurotroneConfig;
   catalogSnapshot: (
     entries: ModelCatalogEntry[],
   ) => Awaited<ReturnType<GatewayRequestContext["loadGatewayModelCatalogSnapshot"]>>;
@@ -393,8 +393,8 @@ export function startSessionMutationRequest(
 }
 
 export function createSessionMutationCatalog(
-  config: OConfig,
-  state: Pick<OTestState, "agentDir" | "workspaceDir">,
+  config: AurotroneConfig,
+  state: Pick<AurotroneTestState, "agentDir" | "workspaceDir">,
   entries: ModelCatalogEntry[],
   routeVariants = entries,
 ) {
@@ -410,7 +410,7 @@ export function createSessionMutationCatalog(
 }
 
 export function createSessionMutationContext(
-  config: OConfig = {},
+  config: AurotroneConfig = {},
   loadCatalog?: GatewayRequestContext["loadGatewayModelCatalog"],
   cron?: Pick<
     GatewayRequestContext["cron"],

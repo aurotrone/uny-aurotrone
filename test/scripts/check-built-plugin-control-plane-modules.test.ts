@@ -20,10 +20,10 @@ const roots = useAutoCleanupTempDirTracker(afterEach);
 const testNodeExecPath = resolveTestNodeExecPath();
 
 function makeRoot(extension = ".js", modules: Record<string, string> = {}): string {
-  const rootDir = roots.make("o-plugin-control-plane-");
+  const rootDir = roots.make("aurotrone-plugin-control-plane-");
   fs.writeFileSync(path.join(rootDir, "package.json"), '{"type":"module"}\n');
   if (extension === ".cjs") {
-    write(rootDir, "extensions/demo/o.plugin.json", '{"id":"demo"}');
+    write(rootDir, "extensions/demo/aurotrone.plugin.json", '{"id":"demo"}');
     write(rootDir, "extensions/demo/index.ts", "export {};\n");
     write(
       rootDir,

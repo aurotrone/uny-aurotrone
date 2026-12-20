@@ -16,8 +16,8 @@ it.skipIf(process.platform === "win32").each([
   ({ absolute, mutate }) => {
     const home = realpathSync(temps.make("resident-entry-probe-"));
     const { file, json, write } = fixtureFiles(home);
-    const prefix = ".o/git-install";
-    const release = "releases/release-id/o";
+    const prefix = ".aurotrone/git-install";
+    const release = "releases/release-id/aurotrone";
     const root = prefix + "/" + release;
     const verdict = {
       protocol: 1,
@@ -35,18 +35,18 @@ it.skipIf(process.platform === "win32").each([
       root + "/dist/index.js",
       [
         'const fs = require("node:fs");',
-        'if (fs.readFileSync(".o-lifecycle-pending", "utf8").trimEnd() !== "pending") process.exit(3);',
+        'if (fs.readFileSync(".aurotrone-lifecycle-pending", "utf8").trimEnd() !== "pending") process.exit(3);',
         ...(mutate ? ['fs.writeFileSync("managed-receipt", "changed");'] : []),
         `console.log(JSON.stringify(${JSON.stringify(verdict)}));`,
       ].join("\n"),
     );
-    symlinkSync(absolute ? file(root) : release, file(prefix + "/o"), "dir");
+    symlinkSync(absolute ? file(root) : release, file(prefix + "/aurotrone"), "dir");
     const reportPath = file("report.json");
     const result = spawnSync(
       resolveTestNodeExecPath(),
       [
         "scripts/e2e/lib/upgrade-survivor/update-admission-entry-probe.mjs",
-        file(prefix + "/o"),
+        file(prefix + "/aurotrone"),
         reportPath,
         "resident",
       ],
@@ -58,13 +58,13 @@ it.skipIf(process.platform === "win32").each([
           TMPDIR: process.env.TMPDIR,
           AUROTRONE_QA_ALLOW_UPDATE_FIRST_HOP: "1",
           AUROTRONE_UPGRADE_SURVIVOR_RUNTIME_ROOT:
-            "/tmp/o-update-first-hop-runtime/admission-missing-load-path",
-          AUROTRONE_STATE_DIR: file(".o"),
-          AUROTRONE_CONFIG_PATH: file(".o/o.json"),
+            "/tmp/aurotrone-update-first-hop-runtime/admission-missing-load-path",
+          AUROTRONE_STATE_DIR: file(".aurotrone"),
+          AUROTRONE_CONFIG_PATH: file(".aurotrone/aurotrone.json"),
         },
       },
     );
-    expect(existsSync(file(root + "/.o-lifecycle-pending"))).toBe(false);
+    expect(existsSync(file(root + "/.aurotrone-lifecycle-pending"))).toBe(false);
     if (mutate) {
       expect(result.status).toBe(1);
       expect(result.stderr).toContain("Admission changed profile artifacts");

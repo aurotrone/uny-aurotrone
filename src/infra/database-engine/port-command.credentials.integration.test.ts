@@ -10,12 +10,12 @@ import { readBackupEngine } from "../../snapshot/database-backup.js";
 import {
   executeCanonicalStateSchema,
   writeCurrentStateSchemaMetadata,
-} from "../../state/o-state-db-maintenance.js";
+} from "../../state/aurotrone-state-db-maintenance.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
-import type { OTestState } from "../../test-utils/o-test-state.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
+import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { prepareClientCredentialMigration } from "../client-credential-migration.js";
 import { captureClientCredentialMigrationFixture } from "../client-credential-migration.test-support.js";
 import * as credentials from "../client-credential-readiness.js";
@@ -33,8 +33,8 @@ import { connection, fixture } from "./port-command.integration.test-support.js"
 
 afterEach(() => vi.restoreAllMocks());
 
-async function seedMigratedCredentials(state: OTestState) {
-  const shared = state.statePath("state", "o.sqlite");
+async function seedMigratedCredentials(state: AurotroneTestState) {
+  const shared = state.statePath("state", "aurotrone.sqlite");
   fs.mkdirSync(path.dirname(shared), { recursive: true });
   const identity = generateStoredDeviceIdentity(12);
   {
@@ -79,7 +79,7 @@ async function seedMigratedCredentials(state: OTestState) {
   return { shared, identity };
 }
 
-function snapshot(state: OTestState) {
+function snapshot(state: AurotroneTestState) {
   using owner = openClientCredentialCustody(state.env, { migration: true });
   assert(owner);
   const stored = credentials.readClientCredentialReceipt(owner.database);
@@ -96,7 +96,7 @@ function snapshot(state: OTestState) {
   };
 }
 
-function expectReady(state: OTestState, deviceId: string) {
+function expectReady(state: AurotroneTestState, deviceId: string) {
   expect(
     runClientCredentialOperation(state.env, {
       kind: "identity.read",
@@ -112,7 +112,7 @@ function expectReady(state: OTestState, deviceId: string) {
 }
 
 function expectBinding(
-  state: OTestState,
+  state: AurotroneTestState,
   shared: string,
   original: ReturnType<typeof snapshot>,
   engine: "sqlite" | "postgres",
@@ -242,11 +242,11 @@ describe.skipIf(!connection)("database port client credential continuity", () =>
     async (appears) => {
       await fixture(
         async ({ state }) => {
-          const shared = state.statePath("state", "o.sqlite");
+          const shared = state.statePath("state", "aurotrone.sqlite");
           const local = state.statePath("client", "credentials.sqlite");
           try {
-            openOStateDatabase({ env: state.env });
-            await closeOStateDatabaseAsync();
+            openAurotroneStateDatabase({ env: state.env });
+            await closeAurotroneStateDatabaseAsync();
             fs.unlinkSync(local);
             let appeared: Buffer | undefined;
             if (appears) {
@@ -284,7 +284,7 @@ describe.skipIf(!connection)("database port client credential continuity", () =>
             }
             expect(readBackupEngine(shared).engine).toBe("postgres");
           } finally {
-            await closeOStateDatabaseAsync();
+            await closeAurotroneStateDatabaseAsync();
           }
         },
         true,

@@ -1,4 +1,4 @@
-import type { OAgentDatabase } from "../../state/o-agent-db-contract.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
 import { readCurrentProjectionSnapshot } from "./session-accessor.sqlite-projection-read.js";
 import { readVisibleTranscriptStats } from "./session-accessor.sqlite-reset-window.js";
 import { projectSessionActorContextMetadata } from "./session-actor-context-metadata.js";
@@ -6,7 +6,7 @@ import type { SessionActorStoredState } from "./session-actor-hydration.types.js
 import { projectSessionTranscriptFacts } from "./session-transcript-projection-facts.js";
 
 export function initializeSessionActorContextStats(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   state: SessionActorStoredState,
   previous?: SessionActorStoredState,
 ): void {

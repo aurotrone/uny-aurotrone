@@ -335,7 +335,7 @@ describe("subagent registry archive behavior", () => {
 
   it("keeps archived delete-mode runs for retry when sessions.delete fails", async () => {
     const onSubagentEnded = vi.fn(async () => undefined);
-    const attachmentsRootDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-sweep-retry-"));
+    const attachmentsRootDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-sweep-retry-"));
     const attachmentsDir = path.join(attachmentsRootDir, "child");
     await fs.mkdir(attachmentsDir, { recursive: true });
     await fs.writeFile(path.join(attachmentsDir, "artifact.txt"), "artifact", "utf8");

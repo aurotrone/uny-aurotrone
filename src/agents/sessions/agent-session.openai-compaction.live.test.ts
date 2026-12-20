@@ -2,15 +2,15 @@ import { randomBytes, randomInt, randomUUID } from "node:crypto";
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { configureAiTransportHost, getAiTransportHost } from "@aurotrone/ai";
-import type { Model } from "o/plugin-sdk/llm";
+import type { Model } from "aurotrone/plugin-sdk/llm";
 import { Type } from "typebox";
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
 import { isTruthyEnvValue } from "../../infra/env.js";
-import { disposeOAgentDatabaseByPath } from "../../state/o-agent-db-disposal.js";
-import { closeOAgentDatabaseByPathAsync } from "../../state/o-agent-db.js";
+import { disposeAurotroneAgentDatabaseByPath } from "../../state/aurotrone-agent-db-disposal.js";
+import { closeAurotroneAgentDatabaseByPathAsync } from "../../state/aurotrone-agent-db.js";
 import { prepareSystemAgentRunAdmission } from "../admitted-run-context.js";
 import { createApplyPatchTool } from "../apply-patch.js";
 import { runEmbeddedAgent } from "../embedded-agent-runner.js";
@@ -55,7 +55,7 @@ const ownedDatabasePaths = new Set<string>();
 const ownedTempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     for (const databasePath of ownedDatabasePaths) {
-      await closeOAgentDatabaseByPathAsync(databasePath);
+      await closeAurotroneAgentDatabaseByPathAsync(databasePath);
     }
     ownedDatabasePaths.clear();
     cleanup();
@@ -80,7 +80,7 @@ function countCompactions(sessionManager: SessionManager): number {
 }
 
 async function createLiveSession(filename: string) {
-  const root = ownedTempDirs.make("o-openai-compaction-live-");
+  const root = ownedTempDirs.make("aurotrone-openai-compaction-live-");
   const cwd = join(root, "workspace");
   const agentDir = join(root, "agent");
   const modelsPath = join(root, "models.json");
@@ -90,12 +90,12 @@ async function createLiveSession(filename: string) {
     agentId: "main",
     sessionId,
     sessionKey,
-    storePath: join(agentDir, "o-agent.sqlite"),
+    storePath: join(agentDir, "aurotrone-agent.sqlite"),
   };
   ownedDatabasePaths.add(sessionTarget.storePath);
   await mkdir(cwd, { recursive: true });
   await mkdir(agentDir, { recursive: true });
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     plugins: { enabled: false, slots: { memory: "none" } },
     models: {
       providers: {
@@ -185,7 +185,7 @@ async function createLiveSession(filename: string) {
     settingsManager,
   });
   const reopen = async () => {
-    await disposeOAgentDatabaseByPath(sessionTarget.storePath);
+    await disposeAurotroneAgentDatabaseByPath(sessionTarget.storePath);
     return SessionManager.openAsync(sessionTarget, cwd);
   };
   const run = async (prompt: string) => {
@@ -227,7 +227,7 @@ describeLive("OpenAI AgentSession repeated compaction live", () => {
   it(
     "automatically compacts tool history and resumes from its SQLite checkpoint",
     async () => {
-      const root = ownedTempDirs.make("o-budget-compaction-live-");
+      const root = ownedTempDirs.make("aurotrone-budget-compaction-live-");
       const workspaceDir = join(root, "workspace");
       const agentDir = join(root, "agents", "main", "agent");
       const sessionId = randomUUID();
@@ -236,7 +236,7 @@ describeLive("OpenAI AgentSession repeated compaction live", () => {
         agentId: "main",
         sessionId,
         sessionKey,
-        storePath: join(agentDir, "o-agent.sqlite"),
+        storePath: join(agentDir, "aurotrone-agent.sqlite"),
       };
       ownedDatabasePaths.add(sessionTarget.storePath);
       const marker = `TOOL-MEMORY-${randomBytes(4).toString("hex").toUpperCase()}`;
@@ -255,7 +255,7 @@ describeLive("OpenAI AgentSession repeated compaction live", () => {
         contextTokens: 100_000,
         maxTokens: 1_024,
       };
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         plugins: { enabled: false, slots: { memory: "none" } },
         models: {
           providers: {
@@ -339,7 +339,7 @@ describeLive("OpenAI AgentSession repeated compaction live", () => {
         }
       };
       const reopen = async () => {
-        await disposeOAgentDatabaseByPath(sessionTarget.storePath);
+        await disposeAurotroneAgentDatabaseByPath(sessionTarget.storePath);
         return SessionManager.open(sessionTarget, workspaceDir);
       };
       try {
@@ -414,7 +414,7 @@ describeLive("OpenAI AgentSession repeated compaction live", () => {
           `[openai-checkpoint-live] budget=${modelDefinition.contextTokens} compactions=${checkpointCount} replayTokens=${replayUsage.totalTokens} sqliteReplay=passed toolMarker=preserved\n`,
         );
       } finally {
-        await disposeOAgentDatabaseByPath(sessionTarget.storePath);
+        await disposeAurotroneAgentDatabaseByPath(sessionTarget.storePath);
       }
     },
     10 * 60 * 1000,

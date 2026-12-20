@@ -47,7 +47,7 @@ function mockBrowserHandoff() {
   );
   vi.stubGlobal("fetch", (input: RequestInfo | URL, init?: RequestInit) =>
     new URL(input instanceof Request ? input.url : input, window.location.href).pathname ===
-    "/.well-known/o/browser-bootstrap"
+    "/.well-known/aurotrone/browser-bootstrap"
       ? fetchMock(input, init)
       : Promise.resolve(
           init?.method === "HEAD" ? Response.json({}) : new Response(null, { status: 401 }),
@@ -231,7 +231,7 @@ describe("startup config requests", () => {
       expect(fetchMock).toHaveBeenCalledOnce();
       expect(fetchMock.mock.calls[0]![0]).toBe(CONTROL_UI_BOOTSTRAP_CONFIG_PATH);
       expect(
-        new Headers(fetchMock.mock.calls[0]![1]?.headers).get("X-O-Gateway-Authorization"),
+        new Headers(fetchMock.mock.calls[0]![1]?.headers).get("X-Aurotrone-Gateway-Authorization"),
       ).toBe(authorization);
     },
   );
@@ -258,7 +258,7 @@ describe("pending Gateway credentials", () => {
       );
       vi.stubGlobal("fetch", fetchMock);
       runtime = bootstrapApplication();
-      await fetchControlUiResource("/__o__/assistant-media");
+      await fetchControlUiResource("/__aurotrone__/assistant-media");
       await expect
         .poll(() => fetchMock.mock.calls.filter(([, init]) => init?.method === "HEAD").length)
         .toBe(1);
@@ -267,7 +267,7 @@ describe("pending Gateway credentials", () => {
       expect(probeInit?.redirect).toBe(authorization ? "error" : "manual");
       const headers = new Headers(probeInit?.headers);
       expect(headers.get("Authorization")).toBeNull();
-      expect(headers.get("X-O-Gateway-Authorization")).toBe(authorization);
+      expect(headers.get("X-Aurotrone-Gateway-Authorization")).toBe(authorization);
     },
   );
 
@@ -306,7 +306,7 @@ describe("pending Gateway credentials", () => {
       vi.stubGlobal("crypto", webcrypto);
       const bootstrapToken = "synthetic-bound-bootstrap";
       const originalGatewayUrl = "wss://gateway.example";
-      const remoteGatewayUrl = "wss://other-gateway.example/o";
+      const remoteGatewayUrl = "wss://other-gateway.example/aurotrone";
       window.history.replaceState(
         {},
         "",
@@ -429,7 +429,7 @@ describe("pending Gateway credentials", () => {
       );
       expect(fetchMock).toHaveBeenCalledOnce();
       expect(fetchMock).toHaveBeenCalledWith(
-        "/.well-known/o/browser-bootstrap",
+        "/.well-known/aurotrone/browser-bootstrap",
         expect.objectContaining({
           method: "GET",
           credentials: "same-origin",
@@ -451,7 +451,7 @@ describe("pending Gateway credentials", () => {
         window[NATIVE_AUTH_KEY] = {
           gatewayUrl: store.gateway.connection.gatewayUrl,
           client: {
-            id: "o-ios",
+            id: "aurotrone-ios",
             mode: "ui",
             platform: "iOS 27.0.0",
             deviceFamily: "iPhone",
@@ -478,8 +478,8 @@ describe("pending Gateway credentials", () => {
   );
 
   it("re-scopes credentials before confirming a changed Gateway URL", () => {
-    const currentGatewayUrl = "wss://gateway.example/o";
-    const nextGatewayUrl = "wss://other-gateway.example/o";
+    const currentGatewayUrl = "wss://gateway.example/aurotrone";
+    const nextGatewayUrl = "wss://other-gateway.example/aurotrone";
     persistSessionToken(nextGatewayUrl, "next-token");
     setNativeAuth({
       gatewayUrl: currentGatewayUrl,
@@ -518,7 +518,7 @@ describe("pending Gateway credentials", () => {
           pluginFrameGrants: [
             {
               pluginId: "fixture",
-              path: "/__o__/plugins/control-ui/fixture/",
+              path: "/__aurotrone__/plugins/control-ui/fixture/",
               match: "prefix",
             },
           ],

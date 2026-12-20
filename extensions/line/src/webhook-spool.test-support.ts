@@ -1,8 +1,8 @@
 import type { webhook } from "@line/bot-sdk";
-import type { ChannelIngressQueue } from "o/plugin-sdk/channel-outbound";
-import { createChannelIngressQueueForTests as createChannelIngressQueue } from "o/plugin-sdk/plugin-state-test-runtime";
-import type { RuntimeEnv } from "o/plugin-sdk/runtime-env";
-import { withOTestState } from "o/plugin-sdk/test-state";
+import type { ChannelIngressQueue } from "aurotrone/plugin-sdk/channel-outbound";
+import { createChannelIngressQueueForTests as createChannelIngressQueue } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { expect, vi } from "vitest";
 
 export type SpoolPayload = {
@@ -85,8 +85,8 @@ export async function withQueue<T>(
     legacySeed: ChannelIngressQueue<LegacySpoolPayload>,
   ) => Promise<T>,
 ): Promise<T> {
-  return await withOTestState(
-    { layout: "state-only", prefix: "o-line-spool-", applyEnv: false },
+  return await withAurotroneTestState(
+    { layout: "state-only", prefix: "aurotrone-line-spool-", applyEnv: false },
     async ({ stateDir }) => {
       const queueOptions = { channelId: "line", accountId: "default", stateDir };
       const queue = createChannelIngressQueue<SpoolPayload>(queueOptions);

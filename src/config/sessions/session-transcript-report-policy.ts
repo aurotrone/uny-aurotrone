@@ -8,9 +8,9 @@ import {
 import { projectAssistantDisplayContent } from "../../shared/assistant-display-content.js";
 import { extractAssistantPhaseText } from "../../shared/chat-message-content.js";
 import {
-  isOMessageToolMirrorAssistantMessage,
-  isTranscriptOnlyOAssistantMessage,
-} from "../../shared/transcript-only-o-assistant.js";
+  isAurotroneMessageToolMirrorAssistantMessage,
+  isTranscriptOnlyAurotroneAssistantMessage,
+} from "../../shared/transcript-only-aurotrone-assistant.js";
 import type { TranscriptMessageAppendResult } from "./session-accessor.sqlite-contract.js";
 import type {
   CustomMessageReport,
@@ -201,12 +201,12 @@ export function hasSettledTranscriptAssistant(
       !isRecord(message) ||
       readSessionTranscriptRunId(message) !== runId ||
       resolveTerminalAssistantTranscriptRunId(message, runId) === undefined ||
-      isOMessageToolMirrorAssistantMessage(message) ||
-      isTranscriptOnlyOAssistantMessage(message)
+      isAurotroneMessageToolMirrorAssistantMessage(message) ||
+      isTranscriptOnlyAurotroneAssistantMessage(message)
     ) {
       return false;
     }
-    const metadata = asOptionalRecord(message["__o"]);
+    const metadata = asOptionalRecord(message["__aurotrone"]);
     return (
       !(metadata?.mirrorOrigin !== undefined && metadata.runTerminal !== true) &&
       Boolean(extractAssistantPhaseText(projectAssistantDisplayContent(message))?.trim())

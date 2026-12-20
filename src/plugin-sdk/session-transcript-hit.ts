@@ -4,7 +4,7 @@ import { parseUsageCountedSessionIdFromFileName } from "../config/sessions/artif
 import type { GatewayCombinedSessionStore } from "../config/sessions/combined-store-gateway.js";
 import { loadCombinedSessionStoreForGatewayCore as loadGatewaySessionStore } from "../config/sessions/combined-store-gateway.native.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { warnPluginSdkDeprecation } from "../plugins/sdk-deprecation.js";
 import { isIncognitoSessionKey, normalizeAgentId } from "../routing/session-key.js";
 export {
@@ -23,7 +23,7 @@ export type {
 
 /** @deprecated Await loadCombinedSessionStoreForGatewayAsync. Final compatibility day: 2026-12-31. Removal in the first January 2027 stable release. */
 export function loadCombinedSessionStoreForGateway(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   opts: { agentId?: string; configuredAgentsOnly?: boolean } = {},
 ) {
   warnPluginSdkDeprecation({
@@ -41,7 +41,7 @@ export function loadCombinedSessionStoreForGateway(
 }
 
 export async function loadCombinedSessionStoreForGatewayAsync(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   opts: { agentId?: string; configuredAgentsOnly?: boolean } = {},
 ) {
   const { loadCombinedSessionStoreForGatewayCoreAsync } =

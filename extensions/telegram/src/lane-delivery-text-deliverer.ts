@@ -1,4 +1,4 @@
-import { createAcceptedChannelDeliveryResult } from "o/plugin-sdk/channel-inbound";
+import { createAcceptedChannelDeliveryResult } from "aurotrone/plugin-sdk/channel-inbound";
 import {
   createPreviewMessageReceipt,
   isPotentialTruncatedFinal,
@@ -6,15 +6,15 @@ import {
   selectLongerFinalText,
   type LivePreviewDeliveryResult,
   type MessageReceipt,
-} from "o/plugin-sdk/channel-outbound";
+} from "aurotrone/plugin-sdk/channel-outbound";
 import {
   buildTtsSupplementMediaPayload,
   copyReplyPayloadMetadata,
   getReplyPayloadTtsSupplement,
   resolveSendableOutboundReplyParts,
   type ReplyPayload,
-} from "o/plugin-sdk/reply-payload";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/reply-payload";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveTelegramReplyId } from "./bot/helpers.js";
 import type { TelegramInlineButtons } from "./button-types.js";
 import type { TelegramDraftStream } from "./draft-stream.js";

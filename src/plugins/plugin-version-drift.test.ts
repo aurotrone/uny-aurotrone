@@ -80,9 +80,9 @@ it("reports only active, unpinned cohort mismatches in plugin order", () => {
       matrix: npmRecord("2026.5.3", { resolvedName: "@aurotrone/matrix" }),
       telegram: npmRecord("2026.5.3", { resolvedName: "@aurotrone/telegram" }),
       brave: { source: "npm", spec: "@aurotrone/brave-plugin@latest" },
-      "wecom-o-plugin": npmRecord("2026.5.6", {
-        resolvedName: "@wecom/wecom-o-plugin",
-        spec: "@wecom/wecom-o-plugin@2026.5.6",
+      "wecom-aurotrone-plugin": npmRecord("2026.5.6", {
+        resolvedName: "@wecom/wecom-aurotrone-plugin",
+        spec: "@wecom/wecom-aurotrone-plugin@2026.5.6",
       }),
     },
     config: { plugins: { entries: { telegram: { enabled: false }, slack: { enabled: true } } } },

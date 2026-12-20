@@ -1,12 +1,12 @@
 import Foundation
 import ImageIO
 import Observation
-import OKit
+import AurotroneKit
 import SwiftUI
 import Testing
 import UIKit
 @testable import Aurotrone
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @MainActor
 struct ChatAttachmentRailTests {
@@ -20,9 +20,9 @@ struct ChatAttachmentRailTests {
         _ mimeType: String,
         bytes: Int,
         preview: UIImage? = nil,
-        durationSeconds: TimeInterval? = nil) -> OPendingAttachment
+        durationSeconds: TimeInterval? = nil) -> AurotronePendingAttachment
     {
-        OPendingAttachment(
+        AurotronePendingAttachment(
             url: nil,
             data: Data(count: bytes),
             fileName: fileName,
@@ -32,11 +32,11 @@ struct ChatAttachmentRailTests {
     }
 
     private static func height(
-        _ attachments: [OPendingAttachment],
-        preparing: [OPreparingAttachment] = [],
+        _ attachments: [AurotronePendingAttachment],
+        preparing: [AurotronePreparingAttachment] = [],
         _ typeSize: DynamicTypeSize) -> CGFloat
     {
-        let strip = OChatAttachmentsStrip(attachments: attachments, preparing: preparing, onRemove: { _ in })
+        let strip = AurotroneChatAttachmentsStrip(attachments: attachments, preparing: preparing, onRemove: { _ in })
             .environment(\.dynamicTypeSize, typeSize)
         return UIHostingController(rootView: strip).sizeThatFits(in: CGSize(width: 402, height: 1000)).height
     }
@@ -76,17 +76,17 @@ struct ChatAttachmentRailTests {
 
     @Test func `a tap on a staged photo pages through the draft's photos from their own bytes`() throws {
         let picked = Self.attachment(
-            OChatGeneratedAttachmentName.picked(.photo) + ".jpg", "image/jpeg", bytes: 3, preview: Self.photo)
+            AurotroneChatGeneratedAttachmentName.picked(.photo) + ".jpg", "image/jpeg", bytes: 3, preview: Self.photo)
         let named = Self.attachment("beach.png", "image/png", bytes: 5, preview: Self.photo)
         let pdf = Self.attachment("notes.pdf", "application/pdf", bytes: 2048)
-        var failed = OPreparingAttachment(
+        var failed = AurotronePreparingAttachment(
             id: UUID(),
             fileName: "photo-3F2A91C4.heic",
             mimeType: "image/heic",
             preview: Self.photo,
             durationSeconds: nil)
         failed.failure = "Couldn’t attach photo-3F2A91C4.heic."
-        let preparing = OPreparingAttachment(
+        let preparing = AurotronePreparingAttachment(
             id: UUID(),
             fileName: "photo-5C77A0B9.heic",
             mimeType: "image/heic",
@@ -106,9 +106,9 @@ struct ChatAttachmentRailTests {
     }
 
     @Test func `a tile keeps its size from the pick to the staged attachment`() {
-        let photo = OPreparingAttachment(
+        let photo = AurotronePreparingAttachment(
             id: UUID(), fileName: "photo-3F2A91C4.heic", mimeType: "image/heic", preview: nil, durationSeconds: nil)
-        var video = OPreparingAttachment(
+        var video = AurotronePreparingAttachment(
             id: UUID(), fileName: "video-5C77A0B9.mov", mimeType: "video/quicktime", preview: nil, durationSeconds: nil)
         #expect(abs(Self.height([], preparing: [photo, video], .large) - (12 + 56)) < 0.17)
         video.failure = "Too large to send: video-5C77A0B9.mov"
@@ -124,7 +124,7 @@ struct ChatAttachmentRailTests {
         let notes = directory.appendingPathComponent("notes.pdf")
         try Data(count: 2048).write(to: notes)
         let gone = directory.appendingPathComponent("gone.pdf")
-        let model = OChatViewModel(
+        let model = AurotroneChatViewModel(
             sessionKey: "main",
             transport: IOSGatewayChatTransport(gateway: GatewayNodeSession()))
         defer { model.detachTransport() }
@@ -150,9 +150,9 @@ struct ChatAttachmentRailTests {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
         defer { try? FileManager.default.removeItem(at: directory) }
         let recoverable = directory.appendingPathComponent("notes.pdf")
-        weak var retired: OChatViewModel?
+        weak var retired: AurotroneChatViewModel?
         do {
-            let model = OChatViewModel(
+            let model = AurotroneChatViewModel(
                 sessionKey: "main", transport: IOSGatewayChatTransport(gateway: GatewayNodeSession()))
             retired = model
             model.addAttachments(urls: [recoverable, directory.appendingPathComponent("gone.pdf")])
@@ -173,11 +173,11 @@ struct ChatAttachmentRailTests {
     }
 
     @Test func `send works while an image prepares and keeps its muted face once it fails`() {
-        let model = OChatViewModel(
+        let model = AurotroneChatViewModel(
             sessionKey: "main", transport: IOSGatewayChatTransport(gateway: GatewayNodeSession()))
         defer { model.detachTransport() }
         let tile = model.beginAttachmentPreparation(fileName: "draft.png", mimeType: "image/png")
-        let composer = OChatComposer(
+        let composer = AurotroneChatComposer(
             viewModel: model,
             style: .standard,
             showsSessionSwitcher: false,
@@ -197,7 +197,7 @@ struct ChatAttachmentRailTests {
         model.reportAttachmentFailure("Couldn’t attach draft.png.", preparation: tile)
         #expect(composer.phonePrimaryRole == .send)
         #expect(!composer.canSendMessage)
-        #expect(composer.disabledSendButtonFill == OChatTheme.accent.opacity(0.4))
+        #expect(composer.disabledSendButtonFill == AurotroneChatTheme.accent.opacity(0.4))
         #expect(composer.sendButtonForeground == Color.white.opacity(0.7))
     }
 
@@ -205,7 +205,7 @@ struct ChatAttachmentRailTests {
         let file = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).pdf")
         try Data(count: 2048).write(to: file)
         defer { try? FileManager.default.removeItem(at: file) }
-        let model = OChatViewModel(
+        let model = AurotroneChatViewModel(
             sessionKey: "main",
             transport: IOSGatewayChatTransport(gateway: GatewayNodeSession()))
         defer { model.detachTransport() }
@@ -221,25 +221,25 @@ struct ChatAttachmentRailTests {
     }
 
     @Test func `a failed tile is read once, by its name, and a voice note never by its file name`() {
-        var photo = OPreparingAttachment(
+        var photo = AurotronePreparingAttachment(
             id: UUID(), fileName: "camera-8B1D07E2.jpg", mimeType: "image/jpeg", preview: nil, durationSeconds: nil)
-        photo.failure = OChatViewModel.couldNotAttachSentence("camera-8B1D07E2.jpg")
+        photo.failure = AurotroneChatViewModel.couldNotAttachSentence("camera-8B1D07E2.jpg")
         #expect(ChatAttachmentTile.accessibilityValue(for: ChatAttachmentTileModel(photo)).isEmpty)
         photo.failure = "camera-8B1D07E2.jpg is too large to send."
         #expect(ChatAttachmentTile.accessibilityValue(for: ChatAttachmentTileModel(photo)) == photo.failure)
 
-        let note = OPreparingAttachment(
+        let note = AurotronePreparingAttachment(
             id: UUID(), fileName: "voice-note-1F2E.m4a", mimeType: "audio/mp4", preview: nil, durationSeconds: 12)
         #expect(ChatAttachmentTileModel(note).name == "Voice note")
     }
 
     @Test func `image failures name their case, not the processor's text`() {
         typealias Failure = ChatImageProcessor.ProcessError
-        #expect(OChatViewModel.imageProcessingMessage(Failure.notAnImage, fileName: "a.heic")
+        #expect(AurotroneChatViewModel.imageProcessingMessage(Failure.notAnImage, fileName: "a.heic")
             == "a.heic isn’t a supported image.")
-        #expect(OChatViewModel.imageProcessingMessage(Failure.decodeFailed, fileName: "a.heic")
+        #expect(AurotroneChatViewModel.imageProcessingMessage(Failure.decodeFailed, fileName: "a.heic")
             == "a.heic isn’t a supported image.")
-        #expect(OChatViewModel.imageProcessingMessage(Failure.encodeFailed, fileName: "a.heic")
+        #expect(AurotroneChatViewModel.imageProcessingMessage(Failure.encodeFailed, fileName: "a.heic")
             == "Couldn’t attach a.heic.")
     }
 
@@ -256,7 +256,7 @@ struct ChatAttachmentRailTests {
         let maxBytes = GatewayAttachmentLimits.legacyClientFallback.maxBytes
         try handle.truncate(atOffset: UInt64(maxBytes + 1))
         try handle.close()
-        let model = OChatViewModel(
+        let model = AurotroneChatViewModel(
             sessionKey: "main",
             transport: IOSGatewayChatTransport(gateway: GatewayNodeSession()))
         defer { model.detachTransport() }
@@ -273,14 +273,14 @@ struct ChatAttachmentRailTests {
     }
 
     @Test func `a voice note that fails says so by name, with no retry`() async throws {
-        let model = OChatViewModel(
+        let model = AurotroneChatViewModel(
             sessionKey: "main",
             transport: IOSGatewayChatTransport(gateway: GatewayNodeSession()))
         defer { model.detachTransport() }
         let missing = FileManager.default.temporaryDirectory.appendingPathComponent("voice-note-\(UUID()).m4a")
         await model.addVoiceNoteAttachment(fileURL: missing, durationSeconds: 4)
         let tooLong = FileManager.default.temporaryDirectory.appendingPathComponent("voice-note-\(UUID()).m4a")
-        try Data(count: OChatViewModel.maxAttachmentBytes + 1).write(to: tooLong)
+        try Data(count: AurotroneChatViewModel.maxAttachmentBytes + 1).write(to: tooLong)
         await model.addVoiceNoteAttachment(fileURL: tooLong, durationSeconds: 300)
 
         #expect(model.preparingAttachments.map(\.failure) == [
@@ -294,10 +294,10 @@ struct ChatAttachmentRailTests {
     @Test func `composer images keep small previews and original draft bytes`() async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let databases = try OClientDatabases(directoryURL: directory)
+        let databases = try AurotroneClientDatabases(directoryURL: directory)
         defer { try? databases.close() }
         let store = databases.store(gatewayID: "attachment-preview-test")
-        let model = OChatViewModel(
+        let model = AurotroneChatViewModel(
             sessionKey: "agent:main:preview",
             transport: IOSGatewayChatTransport(gateway: GatewayNodeSession()),
             outbox: store)
@@ -333,7 +333,7 @@ struct ChatAttachmentRailTests {
         model.detachTransport()
         await model.composerDraftWrites?.value
 
-        let restored = OChatViewModel(
+        let restored = AurotroneChatViewModel(
             sessionKey: "agent:main:preview",
             transport: IOSGatewayChatTransport(gateway: GatewayNodeSession()),
             outbox: store)
@@ -353,7 +353,7 @@ struct ChatAttachmentRailTests {
         restored.input = "new thought"
         restored.flushComposerDraftText()
         await restored.composerDraftWrites?.value
-        let command = OChatOutboxCommand(
+        let command = AurotroneChatOutboxCommand(
             id: UUID().uuidString,
             sessionKey: restored.sessionKey,
             agentID: "main",
@@ -418,7 +418,7 @@ struct ChatAttachmentRailTests {
     }
 
     /// Waits for staging to end by observing the count, without timers.
-    private static func settled(_ model: OChatViewModel) async {
+    private static func settled(_ model: AurotroneChatViewModel) async {
         while model.attachmentStagingCount > 0 {
             await withCheckedContinuation { continuation in
                 withObservationTracking {

@@ -138,7 +138,7 @@ if (!values["artifact-base"]) {
     repoRoot: process.cwd(),
     target: { id, title, sourcePath: `qa/scenarios/scheduling/${id}.yaml` },
   });
-  const result = spawnSync("bash", [fixture, path.resolve(values.cli ?? "o.mjs")], {
+  const result = spawnSync("bash", [fixture, path.resolve(values.cli ?? "aurotrone.mjs")], {
     encoding: "utf8",
     env: { PATH: process.env.PATH, TMPDIR: process.env.TMPDIR },
     timeout: 200_000,

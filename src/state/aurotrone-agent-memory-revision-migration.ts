@@ -30,7 +30,7 @@ export function withLegacyAgentPostgresMemoryRevisionTriggers(schema: string): s
     .map(
       (
         table,
-      ) => `CREATE FUNCTION "o_${table}_trigger"() RETURNS trigger LANGUAGE plpgsql SET search_path FROM CURRENT AS $trigger$
+      ) => `CREATE FUNCTION "aurotrone_${table}_trigger"() RETURNS trigger LANGUAGE plpgsql SET search_path FROM CURRENT AS $trigger$
 BEGIN
   UPDATE memory_index_state SET revision = revision + 1 WHERE id = 1;
   RETURN NULL;
@@ -39,7 +39,7 @@ $trigger$;
 ${revisionEvents
   .map(
     (event) =>
-      `CREATE TRIGGER "${table}_revision_after_${event}" AFTER ${event.toUpperCase()} ON "${table}" FOR EACH ROW EXECUTE FUNCTION "o_${table}_trigger"();`,
+      `CREATE TRIGGER "${table}_revision_after_${event}" AFTER ${event.toUpperCase()} ON "${table}" FOR EACH ROW EXECUTE FUNCTION "aurotrone_${table}_trigger"();`,
   )
   .join("\n")}`,
     )
@@ -57,6 +57,6 @@ export const AGENT_MEMORY_REVISION_POSTGRES_SQL = revisionTables
     (table) => `${revisionEvents
       .map((event) => `DROP TRIGGER IF EXISTS ${table}_revision_after_${event} ON ${table};`)
       .join("\n")}
-DROP FUNCTION IF EXISTS o_${table}_trigger();`,
+DROP FUNCTION IF EXISTS aurotrone_${table}_trigger();`,
   )
   .join("\n");

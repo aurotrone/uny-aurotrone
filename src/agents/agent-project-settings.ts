@@ -1,5 +1,5 @@
 import { applyMergePatch } from "../config/merge-patch.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { getPluginMetadataSnapshotCache, withPluginCache } from "../plugins/plugin-cache.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.js";
@@ -24,7 +24,7 @@ export function createPreparedEmbeddedAgentSettingsManager(params: {
   sessionId: string;
   cwd: string;
   agentDir: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   agentId?: string;
   pluginMetadataSnapshot?: PluginMetadataSnapshot;
   contextTokenBudget?: number;

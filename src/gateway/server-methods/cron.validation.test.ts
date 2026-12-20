@@ -18,7 +18,7 @@ import {
   applyLegacyCronStoreRepair,
   loadLegacyCronRepairState,
 } from "../../commands/doctor/cron/legacy-repair.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   bindCronJobAdmittedRun,
   clearCronJobActive,
@@ -42,7 +42,7 @@ import {
 } from "../../infra/diagnostic-events.js";
 import { resetPluginRuntimeStateForTest } from "../../plugins/runtime.js";
 import { recordAgentDatabaseAdmissions } from "../../state/agent-database-admission.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
 import {
   createCronCreatorAuthorityRunScope,
@@ -83,7 +83,7 @@ const cronLogger = createNoopLogger();
 const { makeStorePath } = createCronStoreHarness({ prefix: "cron-gateway-validation-" });
 
 const getRuntimeConfig = vi.hoisted(() =>
-  vi.fn<() => OConfig>(() => ({}) as OConfig),
+  vi.fn<() => AurotroneConfig>(() => ({}) as AurotroneConfig),
 );
 const cronRunRecordsOverride = vi.hoisted(() =>
   vi.fn<
@@ -175,7 +175,7 @@ async function invokeWake(params: Record<string, unknown>, client?: GatewayClien
   return await invokeCron("wake", params, { client });
 }
 
-function setRuntimeConfig(config: OConfig): void {
+function setRuntimeConfig(config: AurotroneConfig): void {
   getRuntimeConfig.mockReturnValue(config);
 }
 
@@ -200,7 +200,7 @@ describe("cron method validation", () => {
     const context = createDirectChatContext({ cron, cronStorePath: storePath, getRuntimeConfig });
     const readRow = () =>
       expectDefined(
-        loadCronRows(openOStateDatabase().db, cronStoreKey(storePath))[0],
+        loadCronRows(openAurotroneStateDatabase().db, cronStoreKey(storePath))[0],
         "persisted cron request",
       );
     const createDelivery = Object.freeze({
@@ -368,7 +368,7 @@ describe("cron method validation", () => {
     },
   );
   beforeEach(() => {
-    getRuntimeConfig.mockReset().mockReturnValue({} as OConfig);
+    getRuntimeConfig.mockReset().mockReturnValue({} as AurotroneConfig);
     cronRunRecordsOverride.mockReset();
     cronRunDetailsOverride.mockReset();
     resolveCronDeliveryPreview
@@ -396,7 +396,7 @@ describe("cron method validation", () => {
     async (operation) => {
       const refusal = {
         agentId: "cleaner",
-        paths: ["/synthetic/cleaner/o-agent.sqlite"],
+        paths: ["/synthetic/cleaner/aurotrone-agent.sqlite"],
         embeddedOwnerId: "main",
         code: "agent-database-ownership-mismatch" as const,
         reason: "Refused agent cleaner: its database belongs to main.",
@@ -443,7 +443,7 @@ describe("cron method validation", () => {
       const preparation = createDeferred();
       const refusal = {
         agentId: "cleaner",
-        paths: ["/synthetic/cleaner/o-agent.sqlite"],
+        paths: ["/synthetic/cleaner/aurotrone-agent.sqlite"],
         code: "agent-database-inspection-pending" as const,
         reason: "Agent cleaner is still preparing.",
         repairHint: "Retry after preparation finishes.",
@@ -1667,7 +1667,7 @@ describe("cron method validation", () => {
       payload: { kind: "agentTurn", message: "legacy" },
     });
     await saveCronStore(storePath, { version: 1, jobs: [legacy] });
-    const cfg: OConfig = { agents: { entries: { ops: {} } } };
+    const cfg: AurotroneConfig = { agents: { entries: { ops: {} } } };
     const state = expectDefined(
       await loadLegacyCronRepairState({ cfg, storePath }),
       "legacy cron repair state",
@@ -1905,7 +1905,7 @@ describe("cron method validation", () => {
           msteams: { accounts: { work: { botToken: "teams-token-work", enabled: false } } },
         },
         plugins: pluginEntries("msteams"),
-      } as OConfig,
+      } as AurotroneConfig,
       delivery: {
         mode: "announce",
         channel: "teams",
@@ -1956,9 +1956,9 @@ describe("cron method validation", () => {
   });
 
   function globalFailureAlertConfig(
-    config: OConfig,
-    failureAlert: NonNullable<OConfig["cron"]>["failureAlert"],
-  ): OConfig {
+    config: AurotroneConfig,
+    failureAlert: NonNullable<AurotroneConfig["cron"]>["failureAlert"],
+  ): AurotroneConfig {
     return { ...config, cron: { failureAlert } };
   }
 
@@ -1974,7 +1974,7 @@ describe("cron method validation", () => {
     title: string,
     patch: Record<string, unknown>,
     currentJob: CronJob = createCronJob(),
-    config: OConfig = telegramSlackConfig(),
+    config: AurotroneConfig = telegramSlackConfig(),
   ): void {
     it(title, async () => {
       setRuntimeConfig(config);
@@ -1988,7 +1988,7 @@ describe("cron method validation", () => {
     title: string,
     patch: Record<string, unknown>,
     currentJob: CronJob = createCronJob(),
-    config: OConfig = telegramSlackConfig(),
+    config: AurotroneConfig = telegramSlackConfig(),
   ): void {
     it(title, async () => {
       setRuntimeConfig(config);
@@ -2001,7 +2001,7 @@ describe("cron method validation", () => {
   function failureAlertAddRejected(
     title: string,
     params: Record<string, unknown>,
-    config: OConfig,
+    config: AurotroneConfig,
   ): void {
     it(title, async () => {
       setRuntimeConfig(config);
@@ -2088,7 +2088,7 @@ describe("cron method validation", () => {
 
   const cliBackedModelRef = "anthropic/claude-sonnet-4-6";
   const embeddedModelRef = "anthropic/claude-opus-4-6";
-  function cliBackedModelConfig(runtime = "claude-cli"): OConfig {
+  function cliBackedModelConfig(runtime = "claude-cli"): AurotroneConfig {
     return {
       agents: {
         ownership: "explicit",
@@ -2117,7 +2117,7 @@ describe("cron method validation", () => {
           },
         },
       },
-    } as OConfig;
+    } as AurotroneConfig;
   }
   const cliModelPatch = (model: string) => ({
     payload: { kind: "agentTurn", message: "updated", model },
@@ -2226,7 +2226,7 @@ describe("cron method validation", () => {
     },
   ] satisfies Array<{
     name: string;
-    config: OConfig;
+    config: AurotroneConfig;
     current: CronDelivery;
     patch: Record<string, unknown>;
     messageIncludes?: string;

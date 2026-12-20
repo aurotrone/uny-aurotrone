@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { setPluginToolMeta } from "../plugins/tool-metadata.js";
 import { filterLocalModelLeanTools } from "./local-model-lean.js";
 import { createStubTool } from "./test-helpers/agent-tool-stubs.js";
@@ -78,7 +78,7 @@ describe("run-granted tools in the Tool Search directory", () => {
 describe("lean Tool Search directory", () => {
   it("keeps filtered tools out of the names-only directory without growing it", () => {
     const tools = localCatalog();
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { defaults: { experimental: { localModelLean: true } } },
       tools: { toolSearch: { mode: "tools" } },
     };

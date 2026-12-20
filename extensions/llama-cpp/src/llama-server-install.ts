@@ -10,11 +10,11 @@ import {
   ArchiveLimitError,
   extractArchive,
   type ArchiveExtractLimits,
-} from "o/plugin-sdk/archive";
-import { pruneMapToMaxSize } from "o/plugin-sdk/collection-runtime";
-import { toErrorObject } from "o/plugin-sdk/error-runtime";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { racePromiseWithAbortSignal } from "o/plugin-sdk/time-runtime";
+} from "aurotrone/plugin-sdk/archive";
+import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
+import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { racePromiseWithAbortSignal } from "aurotrone/plugin-sdk/time-runtime";
 import { resolveLlamaCppDataDir } from "./defaults.js";
 import {
   cleanupLlamaCppModelDownloads,
@@ -293,7 +293,7 @@ export async function downloadVerifiedFile(params: {
     params.signal,
   );
   const { fetchWithSsrFGuard, ssrfPolicyFromHttpBaseUrlAllowedOrigin } =
-    await import("o/plugin-sdk/ssrf-runtime");
+    await import("aurotrone/plugin-sdk/ssrf-runtime");
   try {
     const { response, release, refreshTimeout } = await fetchWithSsrFGuard({
       url: params.url,

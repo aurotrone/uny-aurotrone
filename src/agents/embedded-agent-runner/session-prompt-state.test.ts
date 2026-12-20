@@ -3,7 +3,7 @@ import { publishRuntimeToolInputSchema } from "@aurotrone/ai/internal/tool-schem
 import { stableStringify } from "@aurotrone/normalization-core";
 import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { bindAgentToolListingScope, bindAgentToolNodeInvocation } from "../agent-tool-metadata.js";
 import type { CodeModeConfig } from "../code-mode-config.types.js";
 import { runUntilCompleted } from "../code-mode.test-support.js";
@@ -57,7 +57,7 @@ it.each(["absent", "restored", "empty", "missing-tools", "malformed", "model-cha
       ...entryMetadata,
       type: "custom",
       id,
-      customType: "o.system-prompt",
+      customType: "aurotrone.system-prompt",
       data,
     });
     const entries: SessionEntry[] =
@@ -108,10 +108,10 @@ it.each([
   };
   const active = { provider: route.provider, modelId: route.model, model: route };
   const append = checkpointWriter(entries);
-  append("o.system-prompt", { routeKey: buildSystemPromptRouteKey(route), tools: [] });
+  append("aurotrone.system-prompt", { routeKey: buildSystemPromptRouteKey(route), tools: [] });
   expect(readSessionSentTools(entries, active)).toEqual([]);
   const routeKey = change ? buildSystemPromptRouteKey({ ...route, ...change }) : "invalid";
-  append("o.system-prompt", { routeKey, tools: [] });
+  append("aurotrone.system-prompt", { routeKey, tools: [] });
   expect(readSessionSentTools(entries, active)).toBeUndefined();
 });
 
@@ -131,7 +131,7 @@ it("restores sent tools only on the original wire model", () => {
   const key = (wireModel: string) => buildSystemPromptRouteKey({ ...route, wireModel });
   const definition = { name: "read", description: "Read a file", parameters: { type: "object" } };
   const append = checkpointWriter(entries);
-  append("o.system-prompt", { routeKey: key("wire-a"), tools: [definition] });
+  append("aurotrone.system-prompt", { routeKey: key("wire-a"), tools: [definition] });
   expect(readSessionSentTools(entries, active("wire-a"))?.map(projectAgentToolDefinition)).toEqual([
     { ...definition, label: "read", executionMode: undefined },
   ]);
@@ -149,7 +149,7 @@ it("restores sent tools only on the original wire model", () => {
       null,
     ]),
   );
-  append("o.system-prompt", {
+  append("aurotrone.system-prompt", {
     routeKey: buildSystemPromptRouteKey(route),
     tools: [definition],
   });
@@ -516,7 +516,7 @@ describe("system prompt series", () => {
 
   it("delivers permission guidance changes as section updates without repeating them", async () => {
     const entries: SessionEntry[] = [];
-    const systemPrompt = `${base}\n<!-- aurotrone:attempt:PERMISSION -->\nexample\n<!-- /o:attempt:PERMISSION -->`;
+    const systemPrompt = `${base}\n<!-- aurotrone:attempt:PERMISSION -->\nexample\n<!-- /aurotrone:attempt:PERMISSION -->`;
     const notice = (mode: string) =>
       `## Workspace permissions\nThe current workspace permission mode is ${mode}.`;
     const projectNotice = (permissionNotice?: string) => {
@@ -630,10 +630,10 @@ describe("system prompt series", () => {
       id: "worker-carrier",
       timestamp: "2026-10-01T00:00:01Z",
       parentId: entries[0]!.id,
-      customType: "o.runtime-context",
+      customType: "aurotrone.runtime-context",
       content: `Facts\n\n${update.content}`,
       details: {
-        source: "o-runtime-context",
+        source: "aurotrone-runtime-context",
         runtimeContextCarrier: true,
         fragments: [
           { kind: "conversation-data", text: "Facts" },
@@ -1041,7 +1041,7 @@ describe("session tool surface", () => {
     async (offlinePolicy, policy, name) => {
       const entries: SessionEntry[] = [];
       const legacy = tool(name, "Legacy description");
-      checkpointWriter(entries)("o.system-prompt", {
+      checkpointWriter(entries)("aurotrone.system-prompt", {
         prefix: "Base.",
         routeKey,
         historyId: null,
@@ -1152,7 +1152,7 @@ describe("session tool surface", () => {
     await persist(entries);
     expect(entries[0]).not.toHaveProperty("data.tools");
     if (kind === "legacy") {
-      checkpointWriter(entries)("o.system-prompt", {
+      checkpointWriter(entries)("aurotrone.system-prompt", {
         routeKey,
         historyId: null,
         toolPolicy: "policy-a",
@@ -1274,9 +1274,9 @@ describe("session tool surface", () => {
   });
   function searchAttempt(
     lean: boolean,
-    toolSearch?: NonNullable<OConfig["tools"]>["toolSearch"],
+    toolSearch?: NonNullable<AurotroneConfig["tools"]>["toolSearch"],
   ) {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { defaults: { experimental: { localModelLean: lean } } },
       ...(toolSearch === undefined ? {} : { tools: { toolSearch } }),
     };
@@ -1290,7 +1290,7 @@ describe("session tool surface", () => {
   }
   function sizedAttempt(
     parameterCount: number,
-    toolSearch?: NonNullable<OConfig["tools"]>["toolSearch"],
+    toolSearch?: NonNullable<AurotroneConfig["tools"]>["toolSearch"],
   ) {
     const input = searchAttempt(false, toolSearch);
     const { modelProfile } = prepareCandidateModelProfile({
@@ -1307,7 +1307,7 @@ describe("session tool surface", () => {
   function searchTurn(
     lean: boolean,
     entries: SessionEntry[],
-    toolSearch?: NonNullable<OConfig["tools"]>["toolSearch"],
+    toolSearch?: NonNullable<AurotroneConfig["tools"]>["toolSearch"],
     parameterCount?: number,
   ) {
     const input = searchAttempt(lean, toolSearch);
@@ -1523,7 +1523,7 @@ describe("session tool surface", () => {
       ...entryMetadata,
       type: "custom" as const,
       id: "pre-limit-checkpoint",
-      customType: "o.system-prompt",
+      customType: "aurotrone.system-prompt",
       data: {
         prefix,
         hash: sha256Hex(prefix),
@@ -1652,7 +1652,7 @@ describe("session tool surface", () => {
     expect(entries).toHaveLength(2);
     expect(JSON.stringify(entries[0])).toBe(serialized);
     expect(entries[1]).toMatchObject({
-      customType: "o.system-prompt",
+      customType: "aurotrone.system-prompt",
       data: {
         prefix: stored.data.prefix,
         hash: stored.data.hash,
@@ -1756,7 +1756,7 @@ describe("session tool surface", () => {
     },
   );
 
-  function codeModeAttempt(defaults: Partial<CodeModeConfig>, config: OConfig = {}) {
+  function codeModeAttempt(defaults: Partial<CodeModeConfig>, config: AurotroneConfig = {}) {
     const base = resolveBuiltInModelProfile({ runtime: "embedded", task: "chat" });
     const modelProfile = { ...base, codeMode: { defaults, origins: {} } };
     return {
@@ -1866,7 +1866,7 @@ describe("session tool surface", () => {
   );
 
   it("changes the pin only for effective, advertised Code Mode limits", () => {
-    const policy = (defaults: Partial<CodeModeConfig>, config?: OConfig) => {
+    const policy = (defaults: Partial<CodeModeConfig>, config?: AurotroneConfig) => {
       const attempt = codeModeAttempt(defaults, config);
       return selectSessionToolPolicyDigest(attempt, "main", undefined, () => false);
     };

@@ -7,7 +7,7 @@ import { clampPositiveTimerTimeoutMs } from "@aurotrone/normalization-core/numbe
 import { isPromiseLike } from "@aurotrone/normalization-core/promise-like";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { fireAndForgetBoundedHook } from "../../../hooks/fire-and-forget.js";
 import { emitAgentEvent } from "../../../infra/agent-events.js";
 import { getAgentRunContext } from "../../../infra/agent-run-registry.js";
@@ -68,7 +68,7 @@ import type {
 } from "./attempt.model-diagnostic-observation.js";
 
 export type ModelCallDiagnosticContext = Omit<PluginHookModelCallStartedEvent, "callId"> & {
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentId?: string;
   trace: DiagnosticTraceContext;
   contentCapture?: DiagnosticModelContentCapturePolicy;

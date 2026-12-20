@@ -1,7 +1,7 @@
 import {
   getProviderHttpMocks,
   installProviderHttpMockCleanup,
-} from "o/plugin-sdk/provider-http-test-mocks";
+} from "aurotrone/plugin-sdk/provider-http-test-mocks";
 import { expect, it } from "vitest";
 import { buildOpenRouterVideoGenerationProvider } from "./video-generation-provider.js";
 

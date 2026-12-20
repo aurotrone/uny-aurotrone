@@ -3,11 +3,11 @@ import Foundation
 import Synchronization
 import Testing
 @testable import Aurotrone
-@testable import OKit
+@testable import AurotroneKit
 
 @MainActor
-struct MacOIDV2SessionTests {
-    private let configuration = MacOIDConfiguration(
+struct MacAurotroneIDV2SessionTests {
+    private let configuration = MacAurotroneIDConfiguration(
         issuer: URL(string: "https://id.example.test")!,
         clientID: "fixture-client",
         discoveryOrigin: URL(string: "https://discovery.example.test")!)
@@ -19,7 +19,7 @@ struct MacOIDV2SessionTests {
         let suite = "ocid-v2-reconnect-\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        let saved = OIDDiscoverySession(
+        let saved = AurotroneIDDiscoverySession(
             token: "ds_old",
             accountID: "test-owner",
             email: nil,
@@ -27,17 +27,17 @@ struct MacOIDV2SessionTests {
             refreshToken: response == .refused ? nil : "rt_old")
         let storage = Storage()
         storage.save(saved)
-        let initial = try OIDV2Auro(Self.listing(), accountID: saved.accountID)
+        let initial = try AurotroneIDV2Auro(Self.listing(), accountID: saved.accountID)
         let listing = try Self.listing(previous: initial.route)
-        let next = try OIDV2Auro(listing, accountID: saved.accountID)
+        let next = try AurotroneIDV2Auro(listing, accountID: saved.accountID)
         let http = HTTP(response: response, listing: listing)
-        let store = MacOIDDeviceStore(
+        let store = MacAurotroneIDDeviceStore(
             defaults: defaults,
             databaseURL: URL(fileURLWithPath: "/unused.sqlite"),
             sessionStorage: storage,
             configuration: self.configuration,
             http: http)
-        let device = MacOIDDevice(
+        let device = MacAurotroneIDDevice(
             hostname: initial.hostname,
             auroID: initial.auroID,
             discoveryOrigin: self.configuration.discoveryOrigin,
@@ -45,17 +45,17 @@ struct MacOIDV2SessionTests {
             approvedWith: .recoveryV2,
             ownerAccountID: saved.accountID)
         store.save(device)
-        let keys = try OIDV2Keys()
-        let channel = OIDV2Channel(
+        let keys = try AurotroneIDV2Keys()
+        let channel = AurotroneIDV2Channel(
             device: keys.device,
             context: initial.context,
             route: initial.route,
             grantID: "owner-grant",
-            scopeDigest: OIDNodeIdentity.base64URL(Data(repeating: 4, count: 32)),
+            scopeDigest: AurotroneIDNodeIdentity.base64URL(Data(repeating: 4, count: 32)),
             clientKey: keys.peer.peerKey)
-        let route = MacOIDV2Route(store: store, device: device, channel: channel)
+        let route = MacAurotroneIDV2Route(store: store, device: device, channel: channel)
         let rotates = response == .rotated || response == .refusedDuringOutage
-        let persist: @Sendable (OIDV2Auro) -> Void = { auro in
+        let persist: @Sendable (AurotroneIDV2Auro) -> Void = { auro in
             #expect(rotates)
             #expect(auro.route.checkpoint == next.route.checkpoint)
         }
@@ -70,7 +70,7 @@ struct MacOIDV2SessionTests {
             http.offline.withLock { $0 = false }
         }
         if response == .refused {
-            await #expect(throws: OIDNodeEnrollmentError.discoveryRejected(401)) {
+            await #expect(throws: AurotroneIDNodeEnrollmentError.discoveryRejected(401)) {
                 try await route.resolve(persist: persist)
             }
         } else {
@@ -78,7 +78,7 @@ struct MacOIDV2SessionTests {
             #expect(dial.route.serverKey == (rotates ? next : initial).route.serverKey)
         }
         let ended = response == .refused || response == .invalidGrant
-        let presentation = OIDSettingsModel.enrolledPresentation(
+        let presentation = AurotroneIDSettingsModel.enrolledPresentation(
             device, device: "Mac", needsSignIn: store.needsSignIn(device))
         #expect(presentation == .remoteOwner(auro: device.hostname, needsSignIn: ended))
         if ended { #expect(storage.load() == nil) }
@@ -94,12 +94,12 @@ struct MacOIDV2SessionTests {
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         let storage = Storage()
-        let store = MacOIDDeviceStore(
+        let store = MacAurotroneIDDeviceStore(
             defaults: defaults,
             databaseURL: URL(fileURLWithPath: "/unused.sqlite"),
             sessionStorage: storage)
-        let owner = OIDDiscoverySession(token: "ds_owner", accountID: "\u{e9}", email: nil, expiresAt: .max)
-        let other = OIDDiscoverySession(token: "ds_other", accountID: "e\u{301}", email: nil, expiresAt: .max)
+        let owner = AurotroneIDDiscoverySession(token: "ds_owner", accountID: "\u{e9}", email: nil, expiresAt: .max)
+        let other = AurotroneIDDiscoverySession(token: "ds_other", accountID: "e\u{301}", email: nil, expiresAt: .max)
         store.save(.init(
             hostname: "auro.example.test",
             auroID: "test-auro",
@@ -112,7 +112,7 @@ struct MacOIDV2SessionTests {
         #expect(store.session(for: device) == nil)
         #expect(store.needsSignIn(device))
         storage.save(nil)
-        await #expect(throws: MacOIDSignInAgainError.differentAccount(auro: device.hostname)) {
+        await #expect(throws: MacAurotroneIDSignInAgainError.differentAccount(auro: device.hostname)) {
             try await store.signInAgain(authenticate: { fresh in
                 #expect(!fresh)
                 return other
@@ -127,37 +127,37 @@ struct MacOIDV2SessionTests {
         #expect(!store.needsSignIn(device))
     }
 
-    final class Storage: OIDSessionStorage {
-        private let saved = Mutex<OIDDiscoverySession?>(nil)
-        func load() -> OIDDiscoverySession? {
+    final class Storage: AurotroneIDSessionStorage {
+        private let saved = Mutex<AurotroneIDDiscoverySession?>(nil)
+        func load() -> AurotroneIDDiscoverySession? {
             self.saved.withLock { $0 }
         }
 
-        func save(_ session: OIDDiscoverySession?) {
+        func save(_ session: AurotroneIDDiscoverySession?) {
             self.saved.withLock { $0 = session }
         }
     }
 
     enum Response: Sendable { case rotated, refused, invalidGrant, offline, refusedDuringOutage }
 
-    private final class HTTP: OIDNodeEnrollmentHTTP {
+    private final class HTTP: AurotroneIDNodeEnrollmentHTTP {
         let response: Response
-        let listing: OIDCanonicalJSON
+        let listing: AurotroneIDCanonicalJSON
 
         let offline: Mutex<Bool>
         let bearers = Mutex<[String]>([])
 
-        init(response: Response, listing: OIDCanonicalJSON) {
+        init(response: Response, listing: AurotroneIDCanonicalJSON) {
             self.response = response
             self.listing = listing
             self.offline = Mutex(response == .offline || response == .refusedDuringOutage)
         }
 
-        func send(_ request: URLRequest) throws -> OIDNodeEnrollmentHTTPResponse {
+        func send(_ request: URLRequest) throws -> AurotroneIDNodeEnrollmentHTTPResponse {
             switch request.url?.path {
             case "/.well-known/openid-configuration":
                 if self.offline.withLock({ $0 }) { throw URLError(.notConnectedToInternet) }
-                return .init(status: 200, body: OIDCanonicalJSON.object([
+                return .init(status: 200, body: AurotroneIDCanonicalJSON.object([
                     "issuer": .string("https://id.example.test"),
                     "authorization_endpoint": .string("https://id.example.test/login"),
                     "token_endpoint": .string("https://id.example.test/token"),
@@ -168,7 +168,7 @@ struct MacOIDV2SessionTests {
                 }
                 return .init(status: 200, body: Data(#"{"id_token":"fixture","refresh_token":"rt_new"}"#.utf8))
             case "/v1/sessions":
-                return .init(status: 200, body: OIDCanonicalJSON.object([
+                return .init(status: 200, body: AurotroneIDCanonicalJSON.object([
                     "session": .string("ds_new"), "account_id": .string("test-owner"),
                     "expires_at": .integer(9_999_999_999),
                 ]).encoded)
@@ -177,21 +177,21 @@ struct MacOIDV2SessionTests {
                 self.bearers.withLock { $0.append(bearer) }
                 if bearer == "Bearer ds_old" { return .init(status: 401, body: Data()) }
                 #expect(bearer == "Bearer ds_new")
-                return .init(status: 200, body: OIDCanonicalJSON.array([self.listing]).encoded)
+                return .init(status: 200, body: AurotroneIDCanonicalJSON.array([self.listing]).encoded)
             default: throw URLError(.badURL)
             }
         }
     }
 
-    static func listing(previous: OIDV2Route? = nil) throws -> OIDCanonicalJSON {
-        typealias JSON = OIDCanonicalJSON
+    static func listing(previous: AurotroneIDV2Route? = nil) throws -> AurotroneIDCanonicalJSON {
+        typealias JSON = AurotroneIDCanonicalJSON
         let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
-            .appendingPathComponent("../../../../packages/o-id-protocol/fixtures/v2/grant-publication.json")
+            .appendingPathComponent("../../../../packages/aurotrone-id-protocol/fixtures/v2/grant-publication.json")
         guard case let .object(vector) = try JSON.parse(Data(contentsOf: url.standardizedFileURL)),
               case let .string(receipt) = vector["receipt"],
               case let .object(setup) = try JSON.parse(Data(receipt.utf8)),
               let binding = setup["binding"], case let .object(checkpoint) = vector["checkpoint"],
-              let digest = checkpoint["bindingDigest"] else { throw OIDNodeEnrollmentError.malformed }
+              let digest = checkpoint["bindingDigest"] else { throw AurotroneIDNodeEnrollmentError.malformed }
         let gateway = try MLDSA87.PrivateKey(seedRepresentation: Data(repeating: 1, count: 32), publicKey: nil)
         let server = JSON.string("iroh:" + String(repeating: previous == nil ? "ab" : "cd", count: 32))
         var route: [String: JSON] = [
@@ -199,9 +199,9 @@ struct MacOIDV2SessionTests {
             "serverKey": server, "bindingDigest": digest, "revision": .integer(previous == nil ? 0 : 1),
             "predecessorDigest": previous.map { .string($0.routeDigest) } ?? .null,
         ]
-        let message = Data("o/discovery-route/v2\0".utf8) + JSON.object(route).encoded
-        let hash = OIDNodeIdentity.base64URL(Data(SHA256.hash(data: message)))
-        route["signature"] = try .string(OIDNodeIdentity.base64URL(gateway.signature(for: message)))
+        let message = Data("aurotrone/discovery-route/v2\0".utf8) + JSON.object(route).encoded
+        let hash = AurotroneIDNodeIdentity.base64URL(Data(SHA256.hash(data: message)))
+        route["signature"] = try .string(AurotroneIDNodeIdentity.base64URL(gateway.signature(for: message)))
         return .object([
             "current": .object([
                 "binding": binding, "bindingDigest": digest, "checkpoint": .object(checkpoint),

@@ -1,5 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import type { MemoryKeywordWorkerQuery } from "./manager-search-types.js";
 import { searchKeyword, searchPathKeyword } from "./manager-search.js";
 

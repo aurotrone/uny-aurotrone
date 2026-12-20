@@ -17,7 +17,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
 import { resolveStateDir } from "../config/state-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   prepareGatewaySuspend,
   resumeGatewaySuspend,
@@ -165,7 +165,7 @@ it("reports counted scratch deferrals with a bounded sample only in the completi
   expect(summary).not.toContain("/synthetic/scratch-16:");
 });
 
-function maintenanceFixture(config: OConfig = {}) {
+function maintenanceFixture(config: AurotroneConfig = {}) {
   const clock = createGatewaySchedulerClock();
   const scheduler = createTestGatewayScheduler(clock.clock);
   const params = {
@@ -950,7 +950,7 @@ it.each([
 ])("pauses %s removal under host pressure and handles %s", async (kind, outcome) => {
   const probe = vi.fn().mockResolvedValueOnce(false).mockResolvedValue(true);
   vi.spyOn(hostIoPressure, "createHostIoPressureProbe").mockReturnValue(probe);
-  const config: OConfig = {};
+  const config: AurotroneConfig = {};
   await using fixture = maintenanceFixture(config);
   const removed = vi.fn();
   vi.spyOn(managedWorktrees, "gc").mockImplementation(async (params = {}) => {
@@ -1206,7 +1206,7 @@ it("drains a replaced owner before its successor starts another sweep", async ()
   ).toMatchObject({ state: "completed" });
 });
 
-it.each<[string, OConfig, boolean?, boolean?]>([
+it.each<[string, AurotroneConfig, boolean?, boolean?]>([
   ["UI sidebar preferences", { ui: { prefs: { sidebarEntries: ["sessions"] } } }, false],
   ["logging", { logging: { level: "debug" } }, false],
   ["worktree capacity", { worktreeMaxCount: 8_192 }],
@@ -1237,7 +1237,7 @@ it.each<[string, OConfig, boolean?, boolean?]>([
   async (_name, change, cancels = true, inPlace = false) => {
     await using fixture = maintenanceFixture();
     const { onComplete } = fixture;
-    const config: OConfig = { agents: { entries: { main: {} } } };
+    const config: AurotroneConfig = { agents: { entries: { main: {} } } };
     setRuntimeConfigSnapshot(config);
     const { owner, receipt, running, guard, release, gc } = await fixture.runHeld(false, {
       getRuntimeConfig: () => getRuntimeConfigSnapshot()!,

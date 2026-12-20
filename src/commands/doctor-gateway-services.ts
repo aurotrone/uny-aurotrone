@@ -6,7 +6,7 @@ import { SUPPORTED_NODE_VERSIONS } from "../../node-version.mjs";
 import { note } from "../../packages/terminal-core/src/note.js";
 import { terminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { formatGatewayServiceInstallationDrift } from "../cli/daemon-cli/shared.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { ConfigWritePostCommitError } from "../config/io.write-errors.js";
 import { isDefaultInstallIdentity, resolveGatewayPort, resolveIsNixMode } from "../config/paths.js";
 import { resolveSecretInputRef } from "../config/types.secrets.js";
@@ -51,7 +51,7 @@ import { isSystemdUnitActive } from "../daemon/systemd.js";
 import type { HealthFinding } from "../flows/health-checks.js";
 import { NON_DEFAULT_INSTALL_SERVICE_SKIP_REASON } from "../infra/gateway-supervision.js";
 import { formatInstallOwnerMessage, readInstallOwner } from "../infra/install-owner.js";
-import { resolveOPackageRoot } from "../infra/o-root.js";
+import { resolveAurotronePackageRoot } from "../infra/aurotrone-root.js";
 import { parseTcpPortFromArgs } from "../infra/tcp-port.js";
 import type { RuntimeEnv } from "../runtime.js";
 import { sleep } from "../utils/sleep.js";
@@ -93,7 +93,7 @@ export { maybeResolveDuelingSystemdGatewayScopes } from "./doctor-gateway-duelin
 type GatewayServiceConfigRepairOptions = {
   onFinding?: (finding: HealthFinding) => void;
   allowExecSecretRefs?: boolean;
-  writeConfig: (nextConfig: OConfig) => Promise<OConfig>;
+  writeConfig: (nextConfig: AurotroneConfig) => Promise<AurotroneConfig>;
   serviceMaintenance?: DoctorGatewayInstallationMaintenance;
 };
 
@@ -194,12 +194,12 @@ async function cleanupLegacyLaunchdService(params: {
 }
 
 export async function maybeRepairGatewayServiceConfig(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   mode: "local" | "remote",
   runtime: RuntimeEnv,
   prompter: DoctorPrompter,
   options: GatewayServiceConfigRepairOptions,
-): Promise<OConfig> {
+): Promise<AurotroneConfig> {
   if (!isDefaultInstallIdentity(process.env)) {
     note(NON_DEFAULT_INSTALL_SERVICE_SKIP_REASON, "Gateway");
     return cfg;
@@ -214,7 +214,7 @@ export async function maybeRepairGatewayServiceConfig(
     return cfg;
   }
 
-  const root = await resolveOPackageRoot({
+  const root = await resolveAurotronePackageRoot({
     moduleUrl: import.meta.url,
     argv1: process.argv[1],
   });

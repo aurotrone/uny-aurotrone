@@ -100,7 +100,7 @@ suite.define(() => {
       let tickets = 0;
       let renewalStarted = false;
       const reread = createDeferred();
-      await page.route("**/__o__/assistant-media?**", async (route) => {
+      await page.route("**/__aurotrone__/assistant-media?**", async (route) => {
         const params = new URL(route.request().url()).searchParams;
         if (params.has("meta")) {
           const now = await page.evaluate(() => Date.now());
@@ -131,7 +131,7 @@ suite.define(() => {
         {
           role: "user",
           content: "",
-          __o: {
+          __aurotrone: {
             id: "legacy-comment",
             seq: 32,
             media: [
@@ -288,7 +288,7 @@ suite.define(() => {
           await deletes.first().click();
           await expect.poll(() => chip.textContent()).toContain("1 comment");
           await expect.poll(geometry).toEqual(before);
-          expect(await page.locator("o-toast-host [role=status]").count()).toBe(0);
+          expect(await page.locator("aurotrone-toast-host [role=status]").count()).toBe(0);
           await page.waitForTimeout(250);
           expect(await preview.isVisible()).toBe(true);
           await expectFocus(deletes.first());
@@ -313,7 +313,7 @@ suite.define(() => {
           await expect.poll(geometry).toEqual(before);
           await expectFocus(composer);
           expect(await composer.inputValue()).toBe("Preserve the draft.");
-          expect(await page.locator("o-toast-host [role=status]").count()).toBe(0);
+          expect(await page.locator("aurotrone-toast-host [role=status]").count()).toBe(0);
           await sendWithoutComments(page, gateway);
         },
       );

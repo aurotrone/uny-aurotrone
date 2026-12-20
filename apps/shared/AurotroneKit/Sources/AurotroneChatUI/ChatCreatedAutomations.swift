@@ -1,20 +1,20 @@
 #if os(iOS)
 import Foundation
-import OKit
+import AurotroneKit
 import SwiftUI
 
-public struct OCreatedAutomation: Hashable, Sendable, Identifiable {
+public struct AurotroneCreatedAutomation: Hashable, Sendable, Identifiable {
     public let id: String
     public let name: String
 }
 
 extension EnvironmentValues {
-    @Entry public var AurotroneCreatedAutomations: (@MainActor ([OCreatedAutomation]) -> AnyView)?
+    @Entry public var openAuroCreatedAutomations: (@MainActor ([AurotroneCreatedAutomation]) -> AnyView)?
 }
 
 struct ChatCreatedAutomationsContent: View {
-    let jobs: [OCreatedAutomation]
-    @Environment(\.AurotroneCreatedAutomations) private var card
+    let jobs: [AurotroneCreatedAutomation]
+    @Environment(\.openAuroCreatedAutomations) private var card
 
     var body: some View {
         self.card?(self.jobs)
@@ -48,13 +48,13 @@ enum ChatCreatedAutomations {
     }
 
     private struct Plan {
-        let source: OChatMessage
+        let source: AurotroneChatMessage
         let slots: [ChatAutomationReceipt.Slot]
         var position: Int
         var jobs: [String: String] = [:]
     }
 
-    static func project(_ messages: [OChatMessage]) -> [OChatMessage] {
+    static func project(_ messages: [AurotroneChatMessage]) -> [AurotroneChatMessage] {
         guard messages.contains(where: { $0.installerAutomationReceipt != nil || self.scheduler($0.toolName) ||
                 ($0.isNestedToolActivity && $0.content.contains { self.scheduler($0.name) })
         }) else { return messages }
@@ -130,16 +130,16 @@ enum ChatCreatedAutomations {
             }
         }
 
-        var cards: [Int: OChatMessage] = [:]
+        var cards: [Int: AurotroneChatMessage] = [:]
         for plan in plans.values where !plan.jobs.isEmpty {
             var seen: Set<String> = []
-            let rows = plan.slots.compactMap { slot -> OCreatedAutomation? in
+            let rows = plan.slots.compactMap { slot -> AurotroneCreatedAutomation? in
                 guard let id = plan.jobs[slot.slotId], seen.insert(id).inserted else { return nil }
                 return .init(id: id, name: slot.name)
             }
             var bytes = plan.source.id.uuid
             bytes.1 ^= 0x40
-            var card = OChatMessage(
+            var card = AurotroneChatMessage(
                 id: UUID(uuid: bytes),
                 role: "custom",
                 content: [],
@@ -149,7 +149,7 @@ enum ChatCreatedAutomations {
             cards[plan.position] = card
         }
         guard !cards.isEmpty || !installerRows.isEmpty else { return messages }
-        var result: [OChatMessage] = []
+        var result: [AurotroneChatMessage] = []
         for (index, message) in messages.enumerated() {
             if !installerRows.contains(message.id) { result.append(message) }
             if let card = cards[index] { result.append(card) }
@@ -157,7 +157,7 @@ enum ChatCreatedAutomations {
         return result
     }
 
-    static func cachedArguments(_ item: OChatMessageContent) -> AnyCodable? {
+    static func cachedArguments(_ item: AurotroneChatMessageContent) -> AnyCodable? {
         guard self.scheduler(item.name), item.isToolCall, let args = item.arguments?.dictionaryValue,
               let action = args["action"]?.stringValue, action == "add" || action == "plan" else { return nil }
         var fields = ["action": AnyCodable(action)]

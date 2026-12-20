@@ -14,7 +14,7 @@ type ThreadBindingsTestState = {
   ownerRuntime?: unknown;
 };
 
-const THREAD_BINDINGS_STATE_KEY = Symbol.for("o.discordThreadBindingsState");
+const THREAD_BINDINGS_STATE_KEY = Symbol.for("aurotrone.discordThreadBindingsState");
 
 export async function resetThreadBindingsForTests() {
   const globalStore = globalThis as Record<PropertyKey, unknown>;

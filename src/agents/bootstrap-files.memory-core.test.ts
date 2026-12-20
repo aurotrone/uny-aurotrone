@@ -5,8 +5,8 @@ import { resetPluginStateStoreForTests } from "../plugin-state/plugin-state-stor
 import type { MemoryPluginRuntime } from "../plugins/memory-state.js";
 import { clearMemoryPluginState, registerMemoryCapability } from "../plugins/memory-state.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
-import { createOCodingTools } from "./agent-tools.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createAurotroneCodingTools } from "./agent-tools.js";
 import { resolveBootstrapContextForRun } from "./bootstrap-files.js";
 
 const { createMemoryRuntime } = await vi.importActual<{
@@ -23,7 +23,7 @@ afterEach(() => {
 it.each(["agent", "worktree", "roster-less worktree"] as const)(
   "loads configured personal instructions in %s sessions",
   (mode) =>
-    withOTestState({ scenario: "minimal" }, async (state) => {
+    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       registerMemoryCapability("memory-core", {
         runtime: createMemoryRuntime({ runInBackgroundContext: (run) => run() }),
       });
@@ -74,7 +74,7 @@ it.each(["agent", "worktree", "roster-less worktree"] as const)(
     }),
 );
 it("loads the shared USER.md only for agents that opt in", () =>
-  withOTestState({ scenario: "minimal" }, async (state) => {
+  withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     registerMemoryCapability("memory-core", {
       runtime: createMemoryRuntime({ runInBackgroundContext: (run) => run() }),
     });
@@ -118,13 +118,13 @@ it("loads the shared USER.md only for agents that opt in", () =>
     ]);
   }));
 it("loads MEMORY.md that the write tool saved after a network read in the same turn", () =>
-  withOTestState({ scenario: "minimal" }, async (state) => {
+  withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     registerMemoryCapability("memory-core", {
       runtime: createMemoryRuntime({ runInBackgroundContext: (run) => run() }),
     });
     const workspaceDir = state.statePath("workspace");
     await fs.mkdir(workspaceDir, { recursive: true });
-    const write = createOCodingTools({
+    const write = createAurotroneCodingTools({
       workspaceDir,
       config: { tools: { fs: { workspaceOnly: true } } },
       senderIsOwner: true,

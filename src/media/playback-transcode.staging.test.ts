@@ -52,7 +52,7 @@ vi.mock("./media-probe.js", async (importOriginal) => ({
   })),
 }));
 
-const fixture = usePlaybackFixture("o-playback-staging-", [
+const fixture = usePlaybackFixture("aurotrone-playback-staging-", [
   "./ffmpeg-exec.js",
   "./media-probe.js",
   "@aurotrone/fs-safe/temp",

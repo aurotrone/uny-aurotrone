@@ -11,7 +11,7 @@ const project: ProjectRecord = {
   displayName: "AuroSweeper",
   repoRoot: "/workspace/project",
   source: "registered",
-  originUrl: "https://github.com/o/aurosweeper.git",
+  originUrl: "https://github.com/aurotrone/aurosweeper.git",
 };
 
 function harness() {

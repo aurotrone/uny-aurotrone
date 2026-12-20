@@ -1,6 +1,6 @@
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
 import { TRANSCRIPT_NOT_CONTINUABLE_ERROR_CODE } from "../../packages/agent-core/src/errors.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isCronTerminalAbortReasonText } from "../cron/service/execution-errors.js";
 import { renewAgentRunDeadline } from "../infra/agent-run-deadline.js";
 import { formatErrorMessage, toErrorObject } from "../infra/errors.js";
@@ -9,7 +9,7 @@ import { findAgentRunTerminalOutcome } from "./agent-run-terminal-error.js";
 import { isDefaultAgentRuntimeId, normalizeOptionalAgentRuntimeId } from "./agent-runtime-id.js";
 import { readAgentTerminalSnapshot, withAgentTerminalSnapshot } from "./agent-terminal-snapshot.js";
 import { externalCliDiscoveryForProviders } from "./auth-profiles/external-cli-discovery.js";
-import { isOAbortableWrapper } from "./embedded-agent-runner/run/abortable.js";
+import { isAurotroneAbortableWrapper } from "./embedded-agent-runner/run/abortable.js";
 import {
   FailoverError,
   buildFailoverRemediationHint,
@@ -99,7 +99,7 @@ export function resolveFallbackAuthScope(params: {
 }
 
 export type ModelFallbackRuntimeContext = {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   agentId?: string;
   sessionKey?: string;
   resolveAgentHarnessRuntimeOverride?: (provider: string, model: string) => string | undefined;
@@ -188,7 +188,7 @@ function isTerminalAbortFromError(err: unknown): boolean {
   if (causeCandidates.some(isAgentRunRestartAbortReason)) {
     return true;
   }
-  return isOAbortableWrapper(err) && causeCandidates.some(isTerminalAbortCandidate);
+  return isAurotroneAbortableWrapper(err) && causeCandidates.some(isTerminalAbortCandidate);
 }
 
 function resolveChainStopReason(params: {
@@ -636,7 +636,7 @@ export function throwFallbackFailureSummary(params: {
   soonestCooldownExpiry?: number | null;
   rateLimitAccounts?: FailoverError["rateLimitAccounts"];
   attribution?: FailoverAttribution;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   agentId?: string;
   agentDir?: string;
 }): never {
@@ -707,7 +707,7 @@ export async function resolveFallbackCooldownSummary(params: {
   authRuntime: ModelFallbackAuthRuntime | null;
   userLockedAuthProfileId?: string;
   agentDir?: string;
-  cfg: OConfig | undefined;
+  cfg: AurotroneConfig | undefined;
   profileIdsByCandidate: ReadonlyMap<ModelFallbackCandidate, string[]>;
 }) {
   if (!params.authRuntime || params.profileIdsByCandidate.size === 0) {

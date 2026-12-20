@@ -59,7 +59,7 @@ function assertMarketplaceState() {
   assert(expectedMarketplacePlugin, "missing expected marketplace plugin");
   assert(installPathFile, "missing install path file");
 
-  const databasePath = path.join(stateDir(), "state", "o.sqlite");
+  const databasePath = path.join(stateDir(), "state", "aurotrone.sqlite");
   assert(fs.existsSync(databasePath), `canonical plugin index database missing: ${databasePath}`);
   const index = readPluginInstallIndex({ stateDir: stateDir(), configPath: configPath() });
   const record = index.installRecords?.[pluginId];

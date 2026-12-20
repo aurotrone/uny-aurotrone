@@ -9,9 +9,9 @@ import {
 } from "../../../gateway/operator-run-recovery.test-support.js";
 import { prepareRestartCompletionCustody } from "../../../gateway/session-restart-resume-custody.js";
 import { prepareRestartStores } from "../../../gateway/session-restart-resume-discovery.js";
-import * as stateWorker from "../../../state/o-state-worker-store.js";
+import * as stateWorker from "../../../state/aurotrone-state-worker-store.js";
 import { ensureGatewayOwnerProfile } from "../../../state/user-profiles.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { createSubagentRunRecord } from "../../subagent-test-fixtures.test-helpers.js";
 import type { deliverSubagentAnnouncement } from "../announce/subagent-announce-delivery.js";
 import { visibleCompletion } from "../announce/subagent-announce-fixtures.test-support.js";
@@ -37,7 +37,7 @@ import { observeRootWork } from "./subagent-registry.browser-cleanup.test-suppor
 useRequesterSettleDispatchFixture();
 
 it("settles ready results from overlapping yielded batches without consuming message waits", () =>
-  withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+  withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
     setRuntimeConfigSnapshot({});
     const descendants = await vi.importActual<
       typeof import("../announce/subagent-announce.requester-settle-descendants.js")
@@ -173,7 +173,7 @@ it("settles ready results from overlapping yielded batches without consuming mes
         ...subagentRuns.values(),
       ]);
       const harness = createSubagentSweeperHarness(subagentRuns.get(id(0))!, subagentRuns);
-      vi.mocked(stateWorker.runOStateWorkerOperation).mockRestore();
+      vi.mocked(stateWorker.runAurotroneStateWorkerOperation).mockRestore();
       const controller = createLifecycleControllerFixture(
         {
           entry: subagentRuns.get(id(0))!,

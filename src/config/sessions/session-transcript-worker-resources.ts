@@ -11,22 +11,22 @@ import { getGatewayShutdownCleanupSignal } from "../../process/gateway-work-admi
 import { normalizeAgentId } from "../../routing/session-key.js";
 import { runInDetachedAsyncContext } from "../../shared/detached-async-context.js";
 import { runWithAgentDatabaseReadAdmissionTurn } from "../../state/agent-database-admission.js";
-import type { OAgentDatabaseOptions } from "../../state/o-agent-db-contract.js";
+import type { AurotroneAgentDatabaseOptions } from "../../state/aurotrone-agent-db-contract.js";
 import {
   assertAgentDatabaseResourceAdmission,
   matchesAgentDatabaseReadCandidatePath,
-  registerOAgentDatabaseAsyncResource,
-  registerOAgentDatabaseReadCandidateResource,
-} from "../../state/o-agent-db-resources.js";
-import type { captureOAgentDatabaseReadValidation } from "../../state/o-agent-db-validation-cache.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
-import { getPendingOAgentDatabasePreparation } from "../../state/o-agent-execution.js";
+  registerAurotroneAgentDatabaseAsyncResource,
+  registerAurotroneAgentDatabaseReadCandidateResource,
+} from "../../state/aurotrone-agent-db-resources.js";
+import type { captureAurotroneAgentDatabaseReadValidation } from "../../state/aurotrone-agent-db-validation-cache.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { getPendingAurotroneAgentDatabasePreparation } from "../../state/aurotrone-agent-execution.js";
 import {
-  observeODatabaseMaintenanceResource,
-  runOutsideODatabaseMaintenanceScope,
-} from "../../state/o-state-db-async-lifecycle.js";
-import { registerOStateDatabaseAsyncResource } from "../../state/o-state-db-cache.js";
-import { createStateWorkerMemoryPressureSubscription } from "../../state/o-state-worker-memory-pressure.js";
+  observeAurotroneDatabaseMaintenanceResource,
+  runOutsideAurotroneDatabaseMaintenanceScope,
+} from "../../state/aurotrone-state-db-async-lifecycle.js";
+import { registerAurotroneStateDatabaseAsyncResource } from "../../state/aurotrone-state-db-cache.js";
+import { createStateWorkerMemoryPressureSubscription } from "../../state/aurotrone-state-worker-memory-pressure.js";
 import { unwrapSessionTranscriptWorkerReply } from "./session-history-worker-errors.js";
 import { resolveUnsuffixedSqliteTargetFromSessionStorePath } from "./session-sqlite-target-paths.js";
 import {
@@ -56,13 +56,13 @@ export type { SessionHistoryWorkerLane } from "./session-transcript-read-pools.j
 
 export type SessionDatabaseCleanup = { run: () => Promise<void> };
 
-export type SessionHistoryDatabaseTarget = OAgentDatabaseOptions & {
+export type SessionHistoryDatabaseTarget = AurotroneAgentDatabaseOptions & {
   requestedPaths?: readonly string[];
   readIdentity?: DatabasePathIdentity;
   readSourcePath?: string;
   readCustody?: readonly SessionStoreReadCustody[];
   prepareRead?: (
-    validation: Awaited<ReturnType<typeof captureOAgentDatabaseReadValidation>>,
+    validation: Awaited<ReturnType<typeof captureAurotroneAgentDatabaseReadValidation>>,
   ) => void | Promise<void>;
 };
 
@@ -141,7 +141,7 @@ export const refreshDatabaseWorkerPressureSubscription =
     (critical) => retireIdleDatabaseWorkers(true, critical),
   );
 
-registerOStateDatabaseAsyncResource({
+registerAurotroneStateDatabaseAsyncResource({
   phase: "after-resources",
   async close(identity) {
     if (identity) {
@@ -312,7 +312,7 @@ export function acquireHistoryDatabaseResource(
 ): HistoryDatabaseResource {
   const database = {
     agentId: normalizeAgentId(options.agentId),
-    path: resolveOAgentSqlitePath(options),
+    path: resolveAurotroneAgentSqlitePath(options),
   };
   const key = JSON.stringify(database);
   let resource = historyDatabases.get(key);
@@ -335,7 +335,7 @@ export function acquireHistoryDatabaseResource(
       cleanups: new Set(),
       aborters: new Set(),
       unregister: () => {},
-      observeMaintenance: () => observeODatabaseMaintenanceResource(unregister),
+      observeMaintenance: () => observeAurotroneDatabaseMaintenanceResource(unregister),
       matchesPath: (pathname) =>
         pathname === database.path ||
         [...aliases.values()].some(({ candidate }) =>
@@ -350,8 +350,8 @@ export function acquireHistoryDatabaseResource(
         if (!aliases.has(aliasKey)) {
           aliases.set(aliasKey, {
             candidate: { path: alias, physicalPath: alias },
-            unregister: runOutsideODatabaseMaintenanceScope(() =>
-              registerOAgentDatabaseAsyncResource({
+            unregister: runOutsideAurotroneDatabaseMaintenanceScope(() =>
+              registerAurotroneAgentDatabaseAsyncResource({
                 ...database,
                 path: alias,
                 revoke,
@@ -367,8 +367,8 @@ export function acquireHistoryDatabaseResource(
           if (!aliases.has(aliasKey)) {
             aliases.set(aliasKey, {
               candidate: { ...candidate, path: pathname },
-              unregister: runOutsideODatabaseMaintenanceScope(() =>
-                registerOAgentDatabaseReadCandidateResource({
+              unregister: runOutsideAurotroneDatabaseMaintenanceScope(() =>
+                registerAurotroneAgentDatabaseReadCandidateResource({
                   path: pathname,
                   scope: candidate.scope,
                   revoke,
@@ -412,7 +412,7 @@ export function acquireHistoryDatabaseResource(
       }
       void close();
     };
-    let unregister: (() => void) | undefined = registerOAgentDatabaseAsyncResource({
+    let unregister: (() => void) | undefined = registerAurotroneAgentDatabaseAsyncResource({
       ...database,
       revoke,
       close,
@@ -435,7 +435,7 @@ export function acquireHistoryDatabaseResource(
   try {
     resource.observeMaintenance();
     for (const requestedPath of options.requestedPaths ?? []) {
-      const alias = resolveOAgentSqlitePath({ ...options, path: requestedPath });
+      const alias = resolveAurotroneAgentSqlitePath({ ...options, path: requestedPath });
       if (alias !== database.path) {
         resource.retainAlias(alias);
       }
@@ -726,7 +726,7 @@ export async function withSessionHistoryWorkerReadCandidates<T>(
           }
           retained.add(key);
           releases.push(
-            registerOAgentDatabaseReadCandidateResource({
+            registerAurotroneAgentDatabaseReadCandidateResource({
               path: pathname,
               scope: candidate.scope,
               revoke: () => {
@@ -747,7 +747,7 @@ export async function withSessionHistoryWorkerReadCandidates<T>(
         inputBytes: number,
       ): Promise<SessionTranscriptWorkerValues[Input["kind"]]> => {
         for (const physicalPath of admissionPaths) {
-          const preparation = getPendingOAgentDatabasePreparation(physicalPath, "read");
+          const preparation = getPendingAurotroneAgentDatabasePreparation(physicalPath, "read");
           if (preparation) {
             await racePromiseWithAbortSignal(preparation, signal, (aborted) => aborted.reason);
           }

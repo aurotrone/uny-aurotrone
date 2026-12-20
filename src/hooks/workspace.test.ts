@@ -33,7 +33,7 @@ describe("hooks workspace", () => {
   let hooksRoot: string;
   beforeEach(() => {
     warnMock.mockClear();
-    root = tempDirs.make("o-hooks-workspace-");
+    root = tempDirs.make("aurotrone-hooks-workspace-");
     hooksRoot = path.join(root, process.platform === "win32" ? "hooks" : " hooks ");
   });
   afterEach(() => vi.restoreAllMocks());

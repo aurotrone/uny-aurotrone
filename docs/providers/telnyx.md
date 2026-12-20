@@ -9,7 +9,7 @@ read_when:
 [Telnyx AI inference](https://developers.telnyx.com/docs/inference/getting-started)
 provides hosted, OpenAI-compatible access to open-weight models plus proxied
 frontier routes. The vendor-maintained external
-[`@telnyx/o-provider`](https://github.com/team-telnyx/o-telnyx-provider)
+[`@telnyx/aurotrone-provider`](https://github.com/team-telnyx/aurotrone-telnyx-provider)
 plugin supplies the runtime; Aurotrone carries its catalog and onboarding
 metadata. Follow [OpenAI-compatible providers](/providers/openai-compatible)
 for auth and config; Telnyx-specific values are below.
@@ -17,7 +17,7 @@ for auth and config; Telnyx-specific values are below.
 | Property        | Value                                                            |
 | --------------- | ---------------------------------------------------------------- |
 | Provider id     | `telnyx`                                                         |
-| Plugin          | vendor-maintained external package (`@telnyx/o-provider`) |
+| Plugin          | vendor-maintained external package (`@telnyx/aurotrone-provider`) |
 | Auth env var    | `TELNYX_API_KEY`                                                 |
 | Onboarding flag | `--auth-choice telnyx-api-key`                                   |
 | Direct CLI flag | `--telnyx-api-key <key>`                                         |
@@ -27,7 +27,7 @@ for auth and config; Telnyx-specific values are below.
 
 ## Install
 
-`@telnyx/o-provider@0.2.0` requires Aurotrone `2026.8.1` or newer. Run
+`@telnyx/aurotrone-provider@0.2.0` requires Aurotrone `2026.8.1` or newer. Run
 `aurotrone update` first if needed, then:
 
 ```bash

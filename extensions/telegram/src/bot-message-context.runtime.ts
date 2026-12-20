@@ -1,3 +1,3 @@
-export { createStatusReactionController } from "o/plugin-sdk/channel-feedback";
-export { recordChannelActivity } from "o/plugin-sdk/channel-activity-runtime";
-export { ensureConfiguredBindingRouteReady } from "o/plugin-sdk/conversation-runtime";
+export { createStatusReactionController } from "aurotrone/plugin-sdk/channel-feedback";
+export { recordChannelActivity } from "aurotrone/plugin-sdk/channel-activity-runtime";
+export { ensureConfiguredBindingRouteReady } from "aurotrone/plugin-sdk/conversation-runtime";

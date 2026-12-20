@@ -116,7 +116,7 @@ if (JSON.stringify(args) === JSON.stringify(['api', 'user', '--include'])) {
 } else {
   assert.deepEqual(args, ['api', 'graphql', '--hostname', 'github.com',
     '-f', 'subject=PR_fixture',
-    '-f', 'body=Fixture cleanup complete.\\n\\n<!-- o-merge:00000000-0000-4000-8000-000000000042 -->',
+    '-f', 'body=Fixture cleanup complete.\\n\\n<!-- aurotrone-merge:00000000-0000-4000-8000-000000000042 -->',
     '-f', 'query=mutation($subject:ID!,$body:String!){addComment(input:{subjectId:$subject,body:$body}){commentEdge{node{url}}}}']);
   process.stdout.write(JSON.stringify(${JSON.stringify(
     options.comment === "confirmed"
@@ -157,7 +157,7 @@ if (JSON.stringify(args) === JSON.stringify(['api', 'user', '--include'])) {
         "for-each-ref",
         "--format=%(objectname) %(symref)",
         "--",
-        "refs/o/pr-operation-locks/42",
+        "refs/aurotrone/pr-operation-locks/42",
       ],
       { env, encoding: "utf8" },
     );
@@ -185,8 +185,8 @@ if (JSON.stringify(args) === JSON.stringify(['api', 'user', '--include'])) {
   writeFileSync(path.join(root, "removed", "execute.sh"), "#!/bin/sh\nexit 0\n", { mode: 0o755 });
   symlinkSync("text.txt", path.join(root, "removed", "link"));
   if (options.profile) {
-    mkdirSync(path.join(root, ".o/worktree-profiles"), { recursive: true });
-    writeFileSync(path.join(root, ".o/worktree-profiles/gateway"), "[profile]\n");
+    mkdirSync(path.join(root, ".aurotrone/worktree-profiles"), { recursive: true });
+    writeFileSync(path.join(root, ".aurotrone/worktree-profiles/gateway"), "[profile]\n");
   }
   if (options.bulk) {
     writeFileSync(path.join(root, "removed/bulk.bin"), Buffer.alloc(2 * 1024 * 1024));
@@ -277,7 +277,7 @@ if (JSON.stringify(args) === JSON.stringify(['api', 'user', '--include'])) {
         'cd "$fixture_root"',
         "acquire_pr_operation_lock 42",
         "trap release_pr_operation_lock EXIT",
-        "MERGE_OUTCOME_REF=refs/o/pr-merge-outcomes/42",
+        "MERGE_OUTCOME_REF=refs/aurotrone/pr-merge-outcomes/42",
         'MERGE_OUTCOME_OID=""',
         'MERGE_OUTCOME_RECORD=""',
         'merge_outcome_write "$4"',
@@ -302,13 +302,13 @@ if (JSON.stringify(args) === JSON.stringify(['api', 'user', '--include'])) {
     options.comment === "uncertain" ? 1 : 0,
   );
   assertOperationReleased("outcome producer", produced);
-  const outcome = git(["rev-parse", "refs/o/pr-merge-outcomes/42"]);
+  const outcome = git(["rev-parse", "refs/aurotrone/pr-merge-outcomes/42"]);
   const preserved = () => ({
     head: git(["rev-parse", "HEAD"], worktree),
     branch: git(["branch", "--show-current"], worktree),
     index: sha(readFileSync(index)),
-    binding: git(["rev-parse", "refs/o/pr-workflow-bindings/42"]),
-    outcome: git(["rev-parse", "refs/o/pr-merge-outcomes/42"]),
+    binding: git(["rev-parse", "refs/aurotrone/pr-workflow-bindings/42"]),
+    outcome: git(["rev-parse", "refs/aurotrone/pr-merge-outcomes/42"]),
     survivor: readFileSync(path.join(worktree, "survivor.txt")),
     survivorInode: lstatSync(path.join(worktree, "survivor.txt")).ino,
   });
@@ -400,7 +400,7 @@ if (JSON.stringify(args) === JSON.stringify(['api', 'user', '--include'])) {
     await once(child, "close");
     if (supervised === "retain") {
       expect(
-        git(["for-each-ref", "--format=%(objectname)", "refs/o/pr-operation-locks/42"]),
+        git(["for-each-ref", "--format=%(objectname)", "refs/aurotrone/pr-operation-locks/42"]),
         stderr,
       ).toMatch(/^[a-f0-9]{40}$/);
       expect(stderr).toContain("Retaining the operation lock");
@@ -442,7 +442,7 @@ if (JSON.stringify(args) === JSON.stringify(['api', 'user', '--include'])) {
   // surviving file, gitfile and administrative directory remain in place.
   rmSync(path.join(worktree, "removed"), { recursive: true });
   if (options.profile === "missing") {
-    rmSync(path.join(worktree, ".o/worktree-profiles/gateway"));
+    rmSync(path.join(worktree, ".aurotrone/worktree-profiles/gateway"));
   }
   const selectCurrent = () =>
     spawnSync(
@@ -588,8 +588,8 @@ fs.mkdirSync = function(target, ...args) {
     const selected = f.selectCurrent();
     expect(selected.status, selected.stderr).toBe(0);
     expect(selected.stdout.trim()).toBe(`${f.binding}\t${current}`);
-    expect(f.git(["rev-parse", "refs/o/pr-workflow-bindings/42"])).toBe(f.binding);
-    f.git(["update-ref", "refs/o/pr-merge-outcomes/42", f.head]);
+    expect(f.git(["rev-parse", "refs/aurotrone/pr-workflow-bindings/42"])).toBe(f.binding);
+    f.git(["update-ref", "refs/aurotrone/pr-merge-outcomes/42", f.head]);
     expect(f.selectCurrent().status).not.toBe(0);
   });
 
@@ -674,7 +674,7 @@ fs.mkdirSync = function(target, ...args) {
     "preserves accepted tracked source configuration (%s)",
     async (profile) => {
       const f = await fixture({ profile });
-      const source = path.join(f.worktree, ".o/worktree-profiles/gateway");
+      const source = path.join(f.worktree, ".aurotrone/worktree-profiles/gateway");
       const original = profile === "present" ? lstatSync(source).ino : undefined;
       expectRecoverySuccess(await f.run("plan"));
       expectRecoverySuccess(await f.run("apply", sha(readFileSync(f.plan))));
@@ -720,14 +720,14 @@ fs.mkdirSync = function(target, ...args) {
     if (fault === "binding") {
       f.git([
         "update-ref",
-        "refs/o/pr-workflow-bindings/42",
+        "refs/aurotrone/pr-workflow-bindings/42",
         f.git(["rev-parse", "HEAD"], f.worktree),
       ]);
     }
     if (fault === "outcome") {
       f.git([
         "update-ref",
-        "refs/o/pr-merge-outcomes/42",
+        "refs/aurotrone/pr-merge-outcomes/42",
         f.git(["rev-parse", "HEAD"], f.worktree),
       ]);
     }

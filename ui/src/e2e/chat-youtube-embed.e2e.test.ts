@@ -49,7 +49,7 @@ suite.define(() => {
         });
         await page.goto(`${suite.server.baseUrl}chat`);
         const card = page
-          .locator("o-youtube-video")
+          .locator("aurotrone-youtube-video")
           .filter({ hasText: "Synthetic trailer" });
         const frame = card.locator("iframe");
         const waitForPlayer = () =>
@@ -76,7 +76,7 @@ suite.define(() => {
         });
         expect(await watch.isVisible()).toBe(true);
 
-        const missing = page.locator("o-youtube-video").filter({ hasText: "Missing cover" });
+        const missing = page.locator("aurotrone-youtube-video").filter({ hasText: "Missing cover" });
         const missingPlay = exactButton(missing, "Play Missing cover");
         const missingFrame = missing.locator("iframe");
         await missingPlay.click();

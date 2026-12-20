@@ -14,12 +14,12 @@ import {
 import type { ConfigWriteOptions } from "../config/io.js";
 import { containsConfigIncludeDirective } from "../config/io.read-helpers.js";
 import { ConfigMutationConflictError } from "../config/mutation-conflict.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { composeConfigWriteAssertions } from "../config/write-authority.js";
 import { parseJsonWithJson5Fallback } from "../utils/parse-json-compat.js";
 
 export type ConfigSnapshotForInstallPersist = {
-  config: OConfig;
+  config: AurotroneConfig;
   baseHash: string | undefined;
   writeOptions: Pick<
     ConfigWriteOptions,

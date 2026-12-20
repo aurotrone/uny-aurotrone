@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { find as findPlacement } from "../gateway/worker-environments/placement-row-codec.js";
 import type { RetainedWorkerOwnerRecoverySource } from "../gateway/worker-environments/retained-owner-recovery.js";
 import { snapshotWorkerAllocationProfile } from "../gateway/worker-environments/service-validation.js";
@@ -7,7 +7,7 @@ import { findWorkerEnvironment } from "../gateway/worker-environments/store-row-
 import { executeSqliteQueryTakeFirstSync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { normalizeCapabilityProviderId } from "../plugins/provider-registry-shared.js";
-import type { DB } from "../state/o-state-db.generated.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
 import { readSessionRepositoryWorkspaceInDatabase } from "../state/session-repository-workspaces.kernel.js";
 
 export function readRetainedRecoveryRecords(
@@ -74,7 +74,7 @@ export function readRetainedRecoverySource(
 }
 
 export function assertRetainedRecoveryProfile(
-  config: OConfig,
+  config: AurotroneConfig,
   source: RetainedWorkerOwnerRecoverySource,
 ) {
   const { environment } = source;

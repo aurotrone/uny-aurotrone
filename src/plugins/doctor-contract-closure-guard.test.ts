@@ -11,29 +11,29 @@ const REPO_ROOT = path.resolve(import.meta.dirname, "../..");
 const parser = createNativeTypeScriptParser();
 afterAll(() => parser.close());
 const SOURCE_MODULE_EXTENSIONS = [".ts", ".mts", ".cts", ".js", ".mjs", ".cjs"] as const;
-const FORBIDDEN_SPECIFIER = "o/plugin-sdk/agent-runtime";
+const FORBIDDEN_SPECIFIER = "aurotrone/plugin-sdk/agent-runtime";
 type ClosureKind = "doctor-contract" | "legacy-setup";
 const FORBIDDEN_SPECIFIER_RULES = new Map([
   ...[
     "matrix-js-sdk/lib/matrix.js",
-    "o/plugin-sdk/provider-model-shared",
-    "o/plugin-sdk/acp-runtime",
-    "o/plugin-sdk/conversation-runtime",
-    "o/plugin-sdk/provider-auth",
-    "o/plugin-sdk/channel-secret-basic-runtime",
-    "o/plugin-sdk/plugin-state-store-runtime",
-    "o/plugin-sdk/session-store-runtime",
-    "o/plugin-sdk/channel-outbound",
-    "o/plugin-sdk/memory-core-host-engine-schema",
+    "aurotrone/plugin-sdk/provider-model-shared",
+    "aurotrone/plugin-sdk/acp-runtime",
+    "aurotrone/plugin-sdk/conversation-runtime",
+    "aurotrone/plugin-sdk/provider-auth",
+    "aurotrone/plugin-sdk/channel-secret-basic-runtime",
+    "aurotrone/plugin-sdk/plugin-state-store-runtime",
+    "aurotrone/plugin-sdk/session-store-runtime",
+    "aurotrone/plugin-sdk/channel-outbound",
+    "aurotrone/plugin-sdk/memory-core-host-engine-schema",
   ].map((specifier) => [specifier, false] as const),
   ...[
     FORBIDDEN_SPECIFIER,
-    "o/plugin-sdk/doctor-repair-runtime",
-    "o/plugin-sdk/runtime-doctor",
-    "o/plugin-sdk/ssrf-runtime",
-    "o/plugin-sdk/logging-core",
-    "o/plugin-sdk/realtime-voice",
-    "o/plugin-sdk/memory-host-core",
+    "aurotrone/plugin-sdk/doctor-repair-runtime",
+    "aurotrone/plugin-sdk/runtime-doctor",
+    "aurotrone/plugin-sdk/ssrf-runtime",
+    "aurotrone/plugin-sdk/logging-core",
+    "aurotrone/plugin-sdk/realtime-voice",
+    "aurotrone/plugin-sdk/memory-host-core",
   ].map((specifier) => [specifier, true] as const),
 ]);
 const LEGACY_SETUP_PROPERTIES = new Set([
@@ -251,7 +251,7 @@ function collectForbiddenClosureImports(entry: ClosureEntry): string[] {
 
 function collectHeavyRuntimeDoctorMigrationImports(): string[] {
   const entryPath = path.join(REPO_ROOT, "src/plugin-sdk/runtime-doctor-migrations.ts");
-  const forbiddenPrefixes = ["src/plugin-state/plugin-state-store", "src/state/o-state-db"];
+  const forbiddenPrefixes = ["src/plugin-state/plugin-state-store", "src/state/aurotrone-state-db"];
   return inspectRelativeClosure(entryPath, REPO_ROOT, (filePath, reference) => {
     const resolvedPath = resolveRelativeSourceModule(filePath, reference.specifier);
     const repoPath =
@@ -264,7 +264,7 @@ function collectHeavyRuntimeDoctorMigrationImports(): string[] {
   });
 }
 
-const PLUGIN_SDK_SPECIFIER_PREFIX = "o/plugin-sdk/";
+const PLUGIN_SDK_SPECIFIER_PREFIX = "aurotrone/plugin-sdk/";
 
 function isKyselySpecifier(specifier: string): boolean {
   return specifier === "kysely" || specifier.startsWith("kysely/");

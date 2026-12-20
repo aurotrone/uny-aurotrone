@@ -2,10 +2,10 @@ import type { DatabaseSync } from "node:sqlite";
 import {
   AGENT_JSON_PREDICATE_COLUMNS,
   AGENT_JSON_PREDICATE_COLUMN_DECLARATIONS as COLUMN_DECLARATIONS,
-} from "./o-agent-schema-history.js";
-import { ensureColumn, tableExists } from "./o-state-db-schema-helpers.js";
+} from "./aurotrone-agent-schema-history.js";
+import { ensureColumn, tableExists } from "./aurotrone-state-db-schema-helpers.js";
 
-export { AGENT_JSON_PREDICATE_COLUMNS } from "./o-agent-schema-history.js";
+export { AGENT_JSON_PREDICATE_COLUMNS } from "./aurotrone-agent-schema-history.js";
 
 export function migrateAgentJsonPredicatesInTransaction(database: DatabaseSync): void {
   ensureColumn(database, "session_nodes", "session_started_at INTEGER");

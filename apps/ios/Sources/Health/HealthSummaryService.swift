@@ -1,6 +1,6 @@
 import Foundation
 import HealthKit
-import OKit
+import AurotroneKit
 
 enum HealthAuthorization {
     static let enabledKey = "health.summary.enabled"
@@ -61,13 +61,13 @@ enum HealthAuthorization {
 }
 
 protocol HealthSummaryServicing: Sendable {
-    func summary(params: OHealthSummaryParams) async throws -> OHealthSummaryPayload
+    func summary(params: AurotroneHealthSummaryParams) async throws -> AurotroneHealthSummaryPayload
 }
 
 actor HealthSummaryService: HealthSummaryServicing {
     private lazy var healthStore = HKHealthStore()
 
-    func summary(params: OHealthSummaryParams) async throws -> OHealthSummaryPayload {
+    func summary(params: AurotroneHealthSummaryParams) async throws -> AurotroneHealthSummaryPayload {
         guard HealthAuthorization.isEnabled else {
             throw NSError(domain: "Health", code: 2, userInfo: [
                 NSLocalizedDescriptionKey:
@@ -83,7 +83,7 @@ actor HealthSummaryService: HealthSummaryServicing {
         let workouts = try await self.workouts(in: range)
         let formatter = ISO8601DateFormatter()
 
-        return OHealthSummaryPayload(
+        return AurotroneHealthSummaryPayload(
             period: params.period,
             startISO: formatter.string(from: range.start),
             endISO: formatter.string(from: range.end),

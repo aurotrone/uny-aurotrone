@@ -1,5 +1,5 @@
 import { getRuntimeConfig } from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { CronStoreSelectionRequiredError } from "../cron/store/selection-error.js";
 import { outboundDeliveryNotifications } from "../infra/delivery-queue-cache.js";
 import {
@@ -29,7 +29,7 @@ import {
 } from "../process/linux-exec-cgroup.js";
 import { startSessionUpstreamMonitor } from "../sessions/session-upstream-monitor.js";
 import { runInDetachedAsyncContext } from "../shared/detached-async-context.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import { withAuthorizedQueuedConversationDelivery } from "./conversation-route-ownership.js";
 import {
   createScheduledGatewayRunner,
@@ -65,7 +65,7 @@ export function startGatewayCronWithLogging(params: {
   cronState: GatewayCronState;
   cronReconciliation: GatewayCronReconciliation;
   reason: "startup" | "reload";
-  config: OConfig;
+  config: AurotroneConfig;
   onStartError?: (error: unknown) => void;
   logCron: { error: (message: string) => void };
 }): void {
@@ -109,7 +109,7 @@ export function scheduleGatewayPostReadyMaintenance(params: {
   markCronStartHandled: () => void;
   cronState: GatewayCronState;
   cronReconciliation: GatewayCronReconciliation;
-  cronConfig: OConfig;
+  cronConfig: AurotroneConfig;
   logCron: { error: (message: string) => void };
   log: GatewayPostReadyLogger;
   recordPostReadyMemory: () => void;
@@ -249,7 +249,7 @@ const RECOVERY_SHUTDOWN_STILL_PENDING_WARN_MS = 5_000;
 
 function startPendingOutboundDeliveryRecovery(params: {
   scheduler: GatewayScheduler;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   log: GatewayRuntimeServiceLogger;
 }): () => Promise<void> {
   const recoveryContext = captureDeliveryQueueStateContext();
@@ -430,7 +430,7 @@ function startPendingSessionDeliveryRuntime(params: {
   maxEnqueuedAt: number;
   resolveGatewayContext?: GatewayContextResolver;
 }): () => Promise<void> {
-  const queueContext = captureOStateWorkerContext();
+  const queueContext = captureAurotroneStateWorkerContext();
   const scheduler = params.scheduler.scope();
   const { signal } = scheduler;
   const runDelivery = createScheduledGatewayRunner(
@@ -504,7 +504,7 @@ function startPendingSessionDeliveryRuntime(params: {
 export function activateGatewayScheduledServices(params: {
   scheduler: GatewayScheduler;
   minimalTestGateway: boolean;
-  cfgAtStart: OConfig;
+  cfgAtStart: AurotroneConfig;
   deps: import("../cli/deps.types.js").CliDeps;
   sessionDeliveryRecoveryMaxEnqueuedAt: number;
   log: GatewayRuntimeServiceLogger;

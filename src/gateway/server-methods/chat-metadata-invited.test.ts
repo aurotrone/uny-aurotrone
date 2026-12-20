@@ -7,10 +7,10 @@ import {
   addSessionMember,
   removeSessionMember,
 } from "../../config/sessions/session-sharing-store.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { prepareGatewayRecipientProfile } from "../expected-profile.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { sharingPolicyClient } from "../session-sharing.test-utils.js";
@@ -23,7 +23,7 @@ afterEach(() => vi.restoreAllMocks());
 async function withInvitedMetadata(
   run: (fixture: Awaited<ReturnType<typeof metadataFixture>>) => Promise<void>,
 ) {
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     const fixture = await metadataFixture();
     using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
     await run(fixture);
@@ -31,7 +31,7 @@ async function withInvitedMetadata(
 }
 
 async function metadataFixture() {
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: { entries: { main: {} } },
     gateway: {
       roles: {

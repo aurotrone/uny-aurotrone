@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { embeddedAgentLog, type AgentHarnessV2 } from "o/plugin-sdk/agent-harness-runtime";
-import { toErrorObject } from "o/plugin-sdk/error-runtime";
-import { boundedJsonUtf8Bytes } from "o/plugin-sdk/text-utility-runtime";
+import { embeddedAgentLog, type AgentHarnessV2 } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
+import { boundedJsonUtf8Bytes } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { defineCodexBuildState } from "../build-state.js";
 import { readCodexInferenceMetadata, type CodexInferenceMetadata } from "./inference-metadata.js";
 import { isJsonObject, type JsonObject } from "./protocol.js";
@@ -25,7 +25,7 @@ type RequestProjection = {
   readField: (key: keyof RawSnapshot) => Buffer | undefined;
   materialize: () => JsonObject;
 };
-const retained = defineCodexBuildState("o.codexPreparedRequests", () => ({
+const retained = defineCodexBuildState("aurotrone.codexPreparedRequests", () => ({
   requests: new Map<
     PreparedPrefix,
     {

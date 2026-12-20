@@ -2,13 +2,13 @@ import {
   DEFAULT_ACCOUNT_ID,
   normalizeAccountId,
   resolveAccountKey,
-} from "o/plugin-sdk/account-resolution";
-import { parseAllowFromEntries } from "o/plugin-sdk/allow-from";
-import { createChannelDmPolicy } from "o/plugin-sdk/channel-dm-policy";
+} from "aurotrone/plugin-sdk/account-resolution";
+import { parseAllowFromEntries } from "aurotrone/plugin-sdk/allow-from";
+import { createChannelDmPolicy } from "aurotrone/plugin-sdk/channel-dm-policy";
 import {
   defineChannelSetupContract,
   type ChannelSetupInput,
-} from "o/plugin-sdk/channel-setup";
+} from "aurotrone/plugin-sdk/channel-setup";
 import {
   createCliPathTextInput,
   createDelegatedSetupWizardProxy,
@@ -21,10 +21,10 @@ import {
   type ChannelSetupAdapter,
   type ChannelSetupWizard,
   type ChannelSetupWizardTextInput,
-  type OConfig,
-} from "o/plugin-sdk/setup-runtime";
-import { formatDocsLink } from "o/plugin-sdk/setup-tools";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
+  type AurotroneConfig,
+} from "aurotrone/plugin-sdk/setup-runtime";
+import { formatDocsLink } from "aurotrone/plugin-sdk/setup-tools";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveDefaultIMessageAccountId, resolveIMessageAccount } from "./accounts.js";
 import { IMESSAGE_CHAT_TARGET_PREFIX_RE } from "./normalize.js";
 import { normalizeIMessageHandle } from "./targets.js";
@@ -33,7 +33,7 @@ const t = createSetupTranslator();
 
 const channel = "imessage" as const;
 
-export const IMESSAGE_INSTALL_COMMAND = "brew install aarav/tap/imsg";
+export const IMESSAGE_INSTALL_COMMAND = "brew install aurotrone/tap/imsg";
 export const IMESSAGE_UPDATE_COMMAND = "brew update && brew upgrade imsg";
 
 const HOMEBREW_IMSG_PATHS = new Set([
@@ -224,7 +224,7 @@ const imessageSetupStatusLabels = {
 
 export const imessageSetupStatusBase = {
   ...imessageSetupStatusLabels,
-  resolveConfigured: ({ cfg, accountId }: { cfg: OConfig; accountId?: string }) =>
+  resolveConfigured: ({ cfg, accountId }: { cfg: AurotroneConfig; accountId?: string }) =>
     resolveIMessageAccount({ cfg, accountId }).configured,
 };
 
@@ -245,6 +245,6 @@ export function createIMessageSetupWizardProxy(loadWizard: () => Promise<Channel
     ],
     completionNote: imessageCompletionNote,
     dmPolicy: imessageDmPolicy,
-    disable: (cfg: OConfig) => setSetupChannelEnabled(cfg, channel, false),
+    disable: (cfg: AurotroneConfig) => setSetupChannelEnabled(cfg, channel, false),
   });
 }

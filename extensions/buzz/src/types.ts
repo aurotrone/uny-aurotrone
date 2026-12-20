@@ -1,8 +1,8 @@
 import { getPublicKey, nip19 } from "nostr-tools";
-import { assertSecretOwnerAvailable } from "o/plugin-sdk/channel-secret-owner-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { resolveSecretInputString } from "o/plugin-sdk/secret-input";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import { assertSecretOwnerAvailable } from "aurotrone/plugin-sdk/channel-secret-owner-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { resolveSecretInputString } from "aurotrone/plugin-sdk/secret-input";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveBuzzAccountConfig } from "./account-config.js";
 import type { BuzzConfig } from "./config-schema.js";
 
@@ -36,7 +36,7 @@ export function resolveBuzzPublicKey(privateKey: string): string {
 }
 
 export function resolveBuzzAccount(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
 }): ResolvedBuzzAccount {
   const { accountId, config, configPath, allowEnv } = resolveBuzzAccountConfig(params);

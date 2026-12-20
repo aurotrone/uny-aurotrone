@@ -494,7 +494,7 @@ describe("readRemoteMediaBuffer", () => {
   });
 
   it("preserves content-disposition CSV detection for streamed downloads", async () => {
-    const csv = Buffer.from("name,value\no,1\n");
+    const csv = Buffer.from("name,value\naurotrone,1\n");
     const fetchImpl = makeResponseFetch([csv.subarray(0, 8), csv.subarray(8)], {
       "content-disposition": 'attachment; filename="report.csv"',
       "content-type": "application/octet-stream",
@@ -514,12 +514,12 @@ describe("readRemoteMediaBuffer", () => {
       url: "https://example.com/download",
       fetchImpl: makeResponseFetch([bytes], {
         "content-disposition": 'attachment; filename="notes.txt"',
-        "content-type": 'application/x-o-charset-proof; charset="cp1251"',
+        "content-type": 'application/x-aurotrone-charset-proof; charset="cp1251"',
       }),
       maxBytes: 64,
     });
 
-    expect(saved.contentType).toBe("application/x-o-charset-proof;charset=cp1251");
+    expect(saved.contentType).toBe("application/x-aurotrone-charset-proof;charset=cp1251");
     await expect(fs.readFile(saved.path)).resolves.toStrictEqual(bytes);
   });
 

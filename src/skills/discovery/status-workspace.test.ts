@@ -10,12 +10,12 @@ import type { SkillEntry } from "../types.js";
 import { buildWorkspaceSkillStatus } from "./status.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) => afterEach(cleanup));
-const createTempWorkspaceDir = () => tempDirs.make("o-skill-status-");
+const createTempWorkspaceDir = () => tempDirs.make("aurotrone-skill-status-");
 
 function makeEntry(
   name: string,
   metadata?: SkillEntry["metadata"],
-  source = "o-workspace",
+  source = "aurotrone-workspace",
 ): SkillEntry {
   return { ...createFixtureSkillEntry(name, { source }), metadata };
 }
@@ -133,7 +133,7 @@ describe("buildWorkspaceSkillStatus", () => {
   });
 
   it("does not mark an unknown-source skill as bundled by bundled name alone", async () => {
-    const bundledDir = tempDirs.make("o-bundled-");
+    const bundledDir = tempDirs.make("aurotrone-bundled-");
     await writeSkill({
       dir: path.join(bundledDir, "peekaboo"),
       name: "peekaboo",

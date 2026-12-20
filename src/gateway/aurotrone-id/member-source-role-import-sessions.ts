@@ -2,16 +2,16 @@ import { applySessionEntryExactReplacements } from "../../config/sessions/sessio
 import { prepareSessionStoreTargetInventory } from "../../config/sessions/session-store-target-inventory.js";
 import { prepareSessionStoreTargetInventoryRead } from "../../config/sessions/session-store-target-runtime.js";
 import { listConfiguredSessionStoreAgentIds } from "../../config/sessions/targets-configured-agents.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   importLegacyMemberQueuedSource,
   importLegacyMemberSnapshot,
-  type LegacyOIdMemberRoleImport,
+  type LegacyAurotroneIdMemberRoleImport,
 } from "./member-source-role-import.js";
 
 export async function migrateLegacyMemberSessionSources(
-  input: LegacyOIdMemberRoleImport,
-  config: OConfig,
+  input: LegacyAurotroneIdMemberRoleImport,
+  config: AurotroneConfig,
   assertCurrent: () => void,
 ): Promise<void> {
   const inventory = prepareSessionStoreTargetInventoryRead(

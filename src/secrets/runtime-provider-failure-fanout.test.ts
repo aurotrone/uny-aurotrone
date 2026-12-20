@@ -39,7 +39,7 @@ it("fans out shared outages while retaining every provider and reference failure
   if (process.platform === "win32") {
     return;
   }
-  const root = tempDirs.make("o-provider-failure-");
+  const root = tempDirs.make("aurotrone-provider-failure-");
   const callLogPath = path.join(root, "calls.log");
   const shared = await writeProvider(
     root,
@@ -111,7 +111,7 @@ it("fans out shared outages while retaining every provider and reference failure
 it.skipIf(process.platform === "win32")(
   "refreshes model credentials without calling the web search secret provider",
   async () => {
-    const root = tempDirs.make("o-provider-refresh-");
+    const root = tempDirs.make("aurotrone-provider-refresh-");
     const calls = path.join(root, "web-calls");
     const vault = await writeProvider(
       root,

@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { assembleStandaloneInstaller } from "./lib/standalone-installers.mjs";
 
 const MANIFEST_NAME = "install-smoke-candidate-payload.json";
-const SCHEMA = "o.install-smoke-candidate-payload/v1";
+const SCHEMA = "aurotrone.install-smoke-candidate-payload/v1";
 const PAYLOAD_FILES = [
   { name: "candidate.tgz", role: "package" },
   { name: "candidate-pack.json", role: "package-metadata" },

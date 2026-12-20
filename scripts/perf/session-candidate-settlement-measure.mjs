@@ -107,11 +107,11 @@ registerHooks({
 const { setRuntimeConfigSnapshot, clearRuntimeConfigSnapshot } =
   await import("../../src/config/runtime-snapshot.ts");
 setRuntimeConfigSnapshot(config);
-const { runOAgentWriteTransaction, closeOAgentDatabasesAsync } =
-  await import("../../src/state/o-agent-db.ts");
-const { closeOStateDatabaseAsync } = await import("../../src/state/o-state-db.ts");
-const { resolveOAgentSqlitePath } =
-  await import("../../src/state/o-agent-db.paths.ts");
+const { runAurotroneAgentWriteTransaction, closeAurotroneAgentDatabasesAsync } =
+  await import("../../src/state/aurotrone-agent-db.ts");
+const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.ts");
+const { resolveAurotroneAgentSqlitePath } =
+  await import("../../src/state/aurotrone-agent-db.paths.ts");
 const { replaceTranscriptEventsSync } =
   await import("../../src/config/sessions/session-accessor.sqlite-transcript-write.test-support.ts");
 const { waitForSessionTranscriptIndexReconcilesInStateDir } =
@@ -127,7 +127,7 @@ const { readSessionHistoryPageInWorker } =
 const { historyLane, sessionStoreLane, rotateDatabaseWorkers } = await import(owner.href);
 const targets = agentIds.map((agentId) => ({
   agentId,
-  path: resolveOAgentSqlitePath({ agentId }),
+  path: resolveAurotroneAgentSqlitePath({ agentId }),
 }));
 const scope = (target) => ({
   agentId: target.agentId,
@@ -139,7 +139,7 @@ const scope = (target) => ({
 if (values.seed) {
   const seededAt = Date.now();
   for (const target of targets) {
-    runOAgentWriteTransaction(({ db }) => {
+    runAurotroneAgentWriteTransaction(({ db }) => {
       const node = db.prepare(`INSERT INTO session_nodes
         (session_key,current_session_id,entry_json,updated_at,status,entry_valid)
         VALUES (?,?,?,?,'done',1)`);
@@ -173,8 +173,8 @@ if (values.seed) {
     ]);
   }
   await waitForSessionTranscriptIndexReconcilesInStateDir(root);
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
 }
 const inventory = prepareSessionStoreTargetInventory(
   config,
@@ -413,7 +413,7 @@ try {
   inspector?.disconnect();
   client?.close();
   await gateway?.close({ reason: "Synthetic history benchmark complete", exitAfterClose: true });
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
   clearInterval(keepAlive);
 }

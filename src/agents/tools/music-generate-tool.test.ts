@@ -17,7 +17,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { createRequireRecord } from "../../../test/helpers/record.js";
 import { parseReplyDirectives } from "../../auto-reply/reply/reply-directives.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import * as webMedia from "../../media/web-media.js";
 import type { MusicGenerationProvider } from "../../music-generation/provider-types.js";
 import * as musicGenerationRuntime from "../../music-generation/runtime.js";
@@ -71,8 +71,8 @@ function parseGeneratedReply(text: string) {
 
 function musicConfig(
   music: { primary?: string; fallbacks?: string[]; timeoutMs?: number },
-  defaults: NonNullable<NonNullable<OConfig["agents"]>["defaults"]> = {},
-): OConfig {
+  defaults: NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]> = {},
+): AurotroneConfig {
   return { agents: { defaults: { ...defaults, mediaModels: { music } } } };
 }
 

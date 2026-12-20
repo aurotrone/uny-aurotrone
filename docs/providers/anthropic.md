@@ -421,7 +421,7 @@ view-only. See
 
   <Accordion title="Claude CLI OAuth session expired or could not be refreshed">
     Run `claude auth login` as the Gateway user on the Gateway host, then retry the
-    turn. Do not copy an OAuth token into O.
+    turn. Do not copy an OAuth token into Aurotrone.
   </Accordion>
 
   <Accordion title="401 errors / token suddenly invalid">

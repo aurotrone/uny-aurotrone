@@ -1,4 +1,4 @@
-import { ProviderHttpError } from "o/plugin-sdk/provider-http";
+import { ProviderHttpError } from "aurotrone/plugin-sdk/provider-http";
 import { describe, expect, it } from "vitest";
 import { annotateDirectImageAuthFailure } from "./image-generation-diagnostics.js";
 

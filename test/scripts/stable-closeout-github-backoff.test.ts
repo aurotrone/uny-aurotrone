@@ -9,7 +9,7 @@ import { resolveWorkflowBash } from "../helpers/workflow-bash.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 describe.skipIf(process.platform === "win32")("stable closeout GitHub backoff", () => {
   const workflow = parse(
-    readFileSync(".github/workflows/o-stable-main-closeout.yml", "utf8"),
+    readFileSync(".github/workflows/aurotrone-stable-main-closeout.yml", "utf8"),
   );
   const installers = ["resolve", "verify"].map((job) =>
     workflow.jobs[job].steps.find(
@@ -204,7 +204,7 @@ describe.skipIf(process.platform === "win32")("stable closeout GitHub backoff", 
     expect(result.stdout.includes("publication continued")).toBe(!failedUpload);
     expect(readFileSync(path.join(root, "uploads"), "utf8")).toBe(String(failedUpload || 2) + "\n");
     for (let call = 1; call <= (failedUpload || 2); call++) {
-      const asset = "o-2026.9.6-stable-main-closeout.json" + (call === 2 ? ".sha256" : "");
+      const asset = "aurotrone-2026.9.6-stable-main-closeout.json" + (call === 2 ? ".sha256" : "");
       expect(readFileSync(path.join(root, "upload-" + call), "utf8").split("\n")).toEqual([
         "release",
         "upload",

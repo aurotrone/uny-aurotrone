@@ -75,7 +75,7 @@ function snapshot(label: string, partial = false): ChannelsStatusSnapshot {
 
 function mountPairingToastHost() {
   vi.useFakeTimers();
-  const host = document.createElement("o-toast-host");
+  const host = document.createElement("aurotrone-toast-host");
   document.body.append(host);
   onTestFinished(() => {
     host.remove();
@@ -85,7 +85,7 @@ function mountPairingToastHost() {
 }
 
 async function expectTransientPairingReadToast(
-  host: HTMLElementTagNameMap["o-toast-host"],
+  host: HTMLElementTagNameMap["aurotrone-toast-host"],
   title: string,
 ) {
   await host.updateComplete;
@@ -151,8 +151,8 @@ it.each([false, true])(
     if (card) {
       expect(document.activeElement).toBe(card);
       card.click();
-      await waitForSolid(() => expect(find("o-modal-dialog")).not.toBeNull());
-      dialog = find("o-modal-dialog");
+      await waitForSolid(() => expect(find("aurotrone-modal-dialog")).not.toBeNull());
+      dialog = find("aurotrone-modal-dialog");
     }
     const recovered = f.channels.refresh();
     await waitForSolid(() => {
@@ -162,7 +162,7 @@ it.each([false, true])(
         expect(callouts.slice(0, 2)).toEqual(["callout warn", "callout danger"]);
         expect(find(".settings-control__sr-label[role='status']")).not.toBeNull();
         expect(find(".callout.warn")?.textContent).toContain("Slack probe unavailable");
-        expect(find("o-modal-dialog")).toBe(dialog);
+        expect(find("aurotrone-modal-dialog")).toBe(dialog);
       } else {
         expect(find(".settings-control__sr-label[role='status']")).toBeNull();
         expect(find(".settings-loading-skeleton")).toBeNull();
@@ -180,7 +180,7 @@ it.each([false, true])(
     });
     if (card) {
       expect(container.contains(card)).toBe(true);
-      expect(find("o-modal-dialog")).toBe(dialog);
+      expect(find("aurotrone-modal-dialog")).toBe(dialog);
     } else {
       expect(find(".channels-item__detail")).toBe(recommended);
     }

@@ -5,7 +5,7 @@ import { createDeferred } from "../../../test/helpers/promise.js";
 import { onTrustedMessageAuditEvent } from "../../audit/message-audit-events.js";
 import type { ChannelPlugin } from "../../channels/plugins/types.public.js";
 import { setRuntimeConfigSnapshot } from "../../config/config.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { getDeliveryQueueEntryStatus } from "../../infra/delivery-queue-sqlite.test-support.js";
 import { isDeliveryRecoveryRetryEligible } from "../../infra/delivery-recovery.shared.js";
 import { prepareDeferredDeliveryAdmission } from "../../infra/outbound/deferred-delivery-admission.js";
@@ -19,13 +19,13 @@ import {
   loadPendingDeliveries,
 } from "../../infra/outbound/delivery-queue.test-helpers.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../../plugins/runtime.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
 import { loadBundledPluginFacade } from "../../test-utils/bundled-plugin-public-surface.js";
 import { createTestRegistry } from "../../test-utils/channel-plugins.js";
 import {
-  type OTestState,
-  withOTestState,
-} from "../../test-utils/o-test-state.js";
+  type AurotroneTestState,
+  withAurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { createDeferredJsonResponse, createDiscordHttpFixture } from "./send.test-helpers.js";
 import type { GatewayRequestContext, GatewayRequestHandler, RespondFn } from "./types.js";
 
@@ -50,8 +50,8 @@ afterEach(() => {
   resetPluginRuntimeStateForTest();
 });
 
-async function createFixture(state: OTestState) {
-  const cfg: OConfig = {
+async function createFixture(state: AurotroneTestState) {
+  const cfg: AurotroneConfig = {
     agents: { defaults: { workspace: state.workspaceDir } },
     channels: {
       discord: {
@@ -113,7 +113,7 @@ describe("Gateway send through Discord's default request scheduler", () => {
     "preserves the %s caller across Discord 429 backoff and reopened-state recovery without replay",
     async (state) => {
       vi.useFakeTimers({ toFake: ["Date"] });
-      await withOTestState(
+      await withAurotroneTestState(
         { prefix: "discord-send-retry-", env: { DISCORD_API_URL: undefined } },
         async (testState) => {
           const fixture = await createFixture(testState);
@@ -148,7 +148,7 @@ describe("Gateway send through Discord's default request scheduler", () => {
             expect(fixture.post).toHaveBeenCalledTimes(state === "active" ? 2 : 1);
             expect(fixture.respond).toHaveBeenCalledOnce();
             expect(fixture.respond.mock.calls[0]?.[0]).toBe(state === "active");
-            closeOStateDatabaseForTest();
+            closeAurotroneStateDatabaseForTest();
             if (state === "active") {
               expect(fixture.respond.mock.calls[0]?.[1]).toMatchObject({ messageId: message.id });
               expect(await loadUnfinishedDelivery(intent.id, testState.stateDir)).toBeNull();
@@ -187,7 +187,7 @@ describe("Gateway send through Discord's default request scheduler", () => {
               if (unfinished && !unfinished.settlement) {
                 expect(recovery.recovered + recovery.failed).toBe(1);
               }
-              closeOStateDatabaseForTest();
+              closeAurotroneStateDatabaseForTest();
               expect(await loadUnfinishedDelivery(intent.id, testState.stateDir)).toBeNull();
               const finalStatus = getDeliveryQueueEntryStatus(
                 OUTBOUND_DELIVERY_QUEUE_NAME,
@@ -216,7 +216,7 @@ describe("Gateway send through Discord's default request scheduler", () => {
   );
 
   it("settles an accepted Discord response after the Gateway caller retires", async () =>
-    await withOTestState(
+    await withAurotroneTestState(
       { prefix: "discord-send-settlement-", env: { DISCORD_API_URL: undefined } },
       async (testState) => {
         const fixture = await createFixture(testState);

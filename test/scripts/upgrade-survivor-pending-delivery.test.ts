@@ -24,7 +24,7 @@ function fixture() {
   const root = tempDirs.make("legacy-delivery-proof-");
   const state = path.join(root, "state");
   const artifacts = path.join(root, "artifacts");
-  const database = path.join(state, "agents/ops/agent/o-agent.sqlite");
+  const database = path.join(state, "agents/ops/agent/aurotrone-agent.sqlite");
   const archive = path.join(state, "sessions.archived.json");
   const metadata = path.join(artifacts, "legacy-operator-pending-delivery.json");
   const witness = path.join(artifacts, "legacy-operator-pending-delivery-before-start.json");

@@ -38,7 +38,7 @@ function runFixture(options: Fixture = {}) {
   const packageRoot = path.join(npmRoot, "aurotrone");
   mkdirSync(bin);
   mkdirSync(packageRoot, { recursive: true });
-  const cli = path.join(packageRoot, "o.mjs");
+  const cli = path.join(packageRoot, "aurotrone.mjs");
   const body = `#!/usr/bin/env bash
 case "$1" in
   update) cat "$PAYLOAD"; printf '%s\\n' "$UPDATE_WARNING" >&2; exit "$UPDATE_EXIT" ;;
@@ -57,7 +57,7 @@ esac
   json(path.join(packageRoot, "package.json"), {
     name: options.manifestName ?? "aurotrone",
     version: options.manifestVersion ?? expected,
-    bin: { aurotrone: "o.mjs" },
+    bin: { aurotrone: "aurotrone.mjs" },
   });
   mkdirSync(path.join(packageRoot, "dist"));
   json(path.join(packageRoot, "dist/build-info.json"), {

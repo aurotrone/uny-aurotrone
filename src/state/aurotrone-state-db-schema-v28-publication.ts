@@ -1,5 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
-import { ensureColumn, tableExists, tableHasColumn } from "./o-state-db-schema-helpers.js";
+import { ensureColumn, tableExists, tableHasColumn } from "./aurotrone-state-db-schema-helpers.js";
 
 const publicationDraftTables = [
   "github_publication_requests",

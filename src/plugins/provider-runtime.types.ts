@@ -3,7 +3,7 @@ import type { ProviderSystemPromptContribution } from "../agents/system-prompt-c
 import type { ReplyPayload } from "../auto-reply/reply-payload.js";
 import type { ThinkLevel } from "../auto-reply/thinking.shared.js";
 import type { ModelProviderConfig } from "../config/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { ModelRegistry } from "../llm/model-registry.js";
 import type { ProviderSystemPromptContributionContext } from "./provider-authentication.types.js";
 import type { ProviderRuntimeModel } from "./provider-runtime-model.types.js";
@@ -25,7 +25,7 @@ export type ProviderResolveDynamicModelContext = ProviderPreferRuntimeResolvedMo
 export type ProviderPrepareDynamicModelContext = ProviderResolveDynamicModelContext;
 
 export type ProviderPreferRuntimeResolvedModelContext = {
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentDir?: string;
   workspaceDir?: string;
   provider: string;
@@ -43,7 +43,7 @@ export type ProviderNormalizeModelIdContext = Pick<
 >;
 
 export type ProviderNormalizeTransportContext = {
-  config?: OConfig;
+  config?: AurotroneConfig;
   workspaceDir?: string;
   provider: string;
   modelId?: string;
@@ -80,7 +80,7 @@ export type ProviderPreparedRuntimeAuth = {
 
 export type ProviderResolveUsageAuthContext = {
   signal?: AbortSignal;
-  config: OConfig;
+  config: AurotroneConfig;
   agentDir?: string;
   workspaceDir?: string;
   env: NodeJS.ProcessEnv;
@@ -117,7 +117,7 @@ export type ProviderResolvedUsageAuth = ProviderUsageAuthToken | { handled: true
 export type ProviderFetchUsageSnapshotContext = ProviderUsageAuthToken & {
   requiredAuthProfileId?: string;
   signal?: AbortSignal;
-  config: OConfig;
+  config: AurotroneConfig;
   agentDir?: string;
   workspaceDir?: string;
   env: NodeJS.ProcessEnv;
@@ -128,7 +128,7 @@ export type ProviderFetchUsageSnapshotContext = ProviderUsageAuthToken & {
 };
 
 export type ProviderAuthDoctorHintContext = {
-  config?: OConfig;
+  config?: AurotroneConfig;
   store: AuthProfileStore;
   provider: string;
   profileId?: string;

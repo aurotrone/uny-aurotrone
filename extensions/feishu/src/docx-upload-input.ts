@@ -7,7 +7,7 @@ import {
   estimateBase64DecodedBytes,
   extensionForMime,
   type OutboundMediaAccess,
-} from "o/plugin-sdk/media-runtime";
+} from "aurotrone/plugin-sdk/media-runtime";
 import { getFeishuRuntime } from "./runtime.js";
 
 type DocxUploadInput = {

@@ -5,9 +5,9 @@ import { pathToFileURL } from "node:url";
 import JSZip from "jszip";
 import { formatErrorMessage } from "../../../../src/infra/errors.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../../helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../../helpers/aurotrone-test-instance.js";
 import {
   type GatewayStabilityRuntimeOptions as GatewaySupportExportRuntimeOptions,
   parseGatewayStabilityRuntimeOptions as parseOptions,
@@ -41,7 +41,7 @@ type GatewaySupportExportSummary = {
 
 function parseCliJson<T>(
   label: string,
-  result: Awaited<ReturnType<OTestInstance["cli"]>>,
+  result: Awaited<ReturnType<AurotroneTestInstance["cli"]>>,
   parse: (value: unknown) => T = (value) => value as T,
 ): T {
   if (result.code !== 0) {
@@ -108,9 +108,9 @@ export async function runGatewaySupportExportRuntime(options: GatewaySupportExpo
   await fs.mkdir(options.artifactBase, { recursive: true });
   const writer = createWriter(options);
   const startedAt = Date.now();
-  let instance: OTestInstance | undefined;
+  let instance: AurotroneTestInstance | undefined;
   try {
-    instance = await createOTestInstance({
+    instance = await createAurotroneTestInstance({
       name: "qa-gateway-support-export",
       config: {
         diagnostics: { enabled: true },
@@ -160,7 +160,7 @@ export async function runGatewaySupportExportRuntime(options: GatewaySupportExpo
       "config/shape.json",
       "diagnostics.json",
       "health/gateway-health.json",
-      "logs/o-sanitized.jsonl",
+      "logs/aurotrone-sanitized.jsonl",
       "manifest.json",
       "status/gateway-status.json",
       "summary.md",

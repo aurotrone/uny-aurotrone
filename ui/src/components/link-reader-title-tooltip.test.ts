@@ -19,7 +19,7 @@ vi.mock(import("./link-reader-hovercard.ts"), async (original) => {
   return original();
 });
 
-const tag = "o-link-reader-hovercard-provider";
+const tag = "aurotrone-link-reader-hovercard-provider";
 const href = "https://github.com/aurotrone/aurotrone/issues/99815";
 const response = {
   url: href,
@@ -65,14 +65,14 @@ it("reserves supported GitHub titles through cold loading, failures, recovery an
     for (const record of records) {
       titleMounts.push(
         ...[...record.addedNodes].filter(
-          (node) => node instanceof Element && node.matches("o-tooltip"),
+          (node) => node instanceof Element && node.matches("aurotrone-tooltip"),
         ),
       );
     }
   });
   observer.observe(document.body, { childList: true, subtree: true });
   const tooltip = () =>
-    document.querySelector<HTMLElementTagNameMap["o-tooltip"]>("o-tooltip");
+    document.querySelector<HTMLElementTagNameMap["aurotrone-tooltip"]>("aurotrone-tooltip");
   const titleIsOpen = () =>
     Boolean(
       tooltip()
@@ -254,7 +254,7 @@ it("keeps rendered GitHub links free of native titles across preview closure and
   await vi.advanceTimersByTimeAsync(300);
   expect(document.querySelector(".link-reader-hovercard")).not.toBeNull();
   noNativeTitles();
-  expect(links[0]?.textContent).toBe("o/o#99815");
+  expect(links[0]?.textContent).toBe("aurotrone/aurotrone#99815");
   expect(anchor.textContent).toBe("the related issue");
   expect(links[2]?.querySelector("img")?.alt).toBe("Issue icon");
   expect(links[3]?.getAttribute("aria-label")).toBe("Issue details");
@@ -279,7 +279,7 @@ it("keeps rendered GitHub links free of native titles across preview closure and
   ordinary.focus();
   await vi.advanceTimersByTimeAsync(200);
   const tooltip =
-    document.querySelector<HTMLElementTagNameMap["o-tooltip"]>("o-tooltip");
+    document.querySelector<HTMLElementTagNameMap["aurotrone-tooltip"]>("aurotrone-tooltip");
   await settleTooltip(tooltip!);
   expect(tooltip?.content).toBe("Read the documentation");
   expect(

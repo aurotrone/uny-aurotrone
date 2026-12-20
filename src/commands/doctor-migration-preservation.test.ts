@@ -12,20 +12,20 @@ import * as pluginResources from "../plugins/doctor-contract-preparation.js";
 import {
   MEDIA_ROWS_MIGRATION_META_KEY,
   AUROTRONE_AGENT_SCHEMA_VERSION,
-} from "../state/o-agent-db-contract.js";
-import * as agentRegistry from "../state/o-agent-db-registry.js";
-import { closeOAgentDatabasesAsync } from "../state/o-agent-db.js";
-import { AUROTRONE_AGENT_SCHEMA_V24_SQL } from "../state/o-agent-schema-v24.test-support.js";
+} from "../state/aurotrone-agent-db-contract.js";
+import * as agentRegistry from "../state/aurotrone-agent-db-registry.js";
+import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db.js";
+import { AUROTRONE_AGENT_SCHEMA_V24_SQL } from "../state/aurotrone-agent-schema-v24.test-support.js";
 import {
-  assertOMigrationWitnessPreserved,
-  captureOMigrationWitness,
-} from "../state/o-migration-witness.js";
-import { getODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
+  assertAurotroneMigrationWitnessPreserved,
+  captureAurotroneMigrationWitness,
+} from "../state/aurotrone-migration-witness.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { parseUpdateRecoveryBackupManifest } from "./backup-verify-manifest.js";
 import { beginDoctorMaintenance } from "./doctor-maintenance.js";
 import { backupDoctorMigrationDatabases } from "./doctor-migration-backup.js";
@@ -84,9 +84,9 @@ it("preserves plugin rowids, views, and triggers as well as declared values", ()
     CREATE TABLE "" ("" TEXT);
     INSERT INTO "" VALUES ('empty identifiers');
   `);
-  const original = captureOMigrationWitness(database);
+  const original = captureAurotroneMigrationWitness(database);
   const check = () =>
-    assertOMigrationWitnessPreserved(original, captureOMigrationWitness(database));
+    assertAurotroneMigrationWitnessPreserved(original, captureAurotroneMigrationWitness(database));
   for (const mutation of [
     "UPDATE payload SET rowid = 8",
     "DROP VIEW payload_view",
@@ -108,17 +108,17 @@ it("excludes only the agent media repair completion row from retained metadata",
     INSERT INTO schema_meta (meta_key, role, schema_version, agent_id, created_at, updated_at)
     VALUES ('primary', 'agent', 24, 'main', 1, 1)`);
   const owner = { role: "agent", agentId: "main" } as const;
-  const original = captureOMigrationWitness(database, owner);
-  const opaqueOriginal = captureOMigrationWitness(database);
-  const check = (before = original, after = captureOMigrationWitness(database, owner)) =>
-    assertOMigrationWitnessPreserved(before, after);
+  const original = captureAurotroneMigrationWitness(database, owner);
+  const opaqueOriginal = captureAurotroneMigrationWitness(database);
+  const check = (before = original, after = captureAurotroneMigrationWitness(database, owner)) =>
+    assertAurotroneMigrationWitnessPreserved(before, after);
   database
     .prepare(`INSERT INTO schema_meta
     (meta_key, role, schema_version, agent_id, created_at, updated_at)
     VALUES (?, 'agent', 1, 'main', 2, 2)`)
     .run(MEDIA_ROWS_MIGRATION_META_KEY);
   expect(() => check()).not.toThrow();
-  expect(() => check(opaqueOriginal, captureOMigrationWitness(database))).toThrow(
+  expect(() => check(opaqueOriginal, captureAurotroneMigrationWitness(database))).toThrow(
     /retained database content: schema_meta/,
   );
   for (const mutation of [
@@ -132,7 +132,7 @@ it("excludes only the agent media repair completion row from retained metadata",
 });
 
 it("binds semantic preservation to original backups across a partial migration and retry", () =>
-  withOTestState({ scenario: "minimal" }, async (state) => {
+  withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     withDaemonRuntimePinStore(state.env, true, (db) => {
       db.exec(
         "INSERT INTO daemon_runtime_pins VALUES ('daemon-runtime-pin:fixture', 'malformed intent', 1)",
@@ -169,14 +169,14 @@ it("binds semantic preservation to original backups across a partial migration a
         "CREATE TABLE payload (id INTEGER PRIMARY KEY, value BLOB); INSERT INTO payload VALUES (1, x'00ff2a'); CREATE TABLE indexed(value TEXT); INSERT INTO indexed VALUES ('index-original'); CREATE INDEX payload_lookup ON indexed(value)",
       );
     }
-    const register = openOStateDatabase().db.prepare(
+    const register = openAurotroneStateDatabase().db.prepare(
       "INSERT INTO agent_databases (agent_id, path, schema_version, last_seen_at) VALUES (?, ?, 24, 1)",
     );
     for (const target of [externalAlias, external]) {
       register.run("external", target);
     }
-    await closeOAgentDatabasesAsync();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneAgentDatabasesAsync();
+    await closeAurotroneStateDatabaseAsync();
     vi.spyOn(pluginResources, "preparePluginDoctorMigrationBackupResources").mockImplementation(
       async () => ({
         resources: [
@@ -197,9 +197,9 @@ it("binds semantic preservation to original backups across a partial migration a
     expect(maintenance).toBeDefined();
     try {
       await maintenance!.run(async () => {
-        const scope = getODatabaseMaintenanceScope()!;
+        const scope = getAurotroneDatabaseMaintenanceScope()!;
         const capture = async (runId: string) => {
-          await closeOStateDatabaseAsync();
+          await closeAurotroneStateDatabaseAsync();
           const captured = await captureUpdateRecoveryBaseline({
             runId,
             installRoot: process.cwd(),
@@ -237,7 +237,7 @@ it("binds semantic preservation to original backups across a partial migration a
             configuredAgentDatabaseTargets: [{ agentId: "external", path: externalAlias }],
           });
         const registration = vi
-          .spyOn(agentRegistry, "registerOAgentDatabase")
+          .spyOn(agentRegistry, "registerAurotroneAgentDatabase")
           .mockImplementationOnce(() => {
             throw new Error("fixture registration interrupted");
           });
@@ -248,7 +248,7 @@ it("binds semantic preservation to original backups across a partial migration a
           AUROTRONE_AGENT_SCHEMA_VERSION,
         );
         const registryVersions = () =>
-          openOStateDatabase()
+          openAurotroneStateDatabase()
             .db.prepare(
               "SELECT schema_version FROM agent_databases WHERE agent_id = 'external' ORDER BY schema_version",
             )

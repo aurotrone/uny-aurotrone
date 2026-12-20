@@ -14,8 +14,8 @@ import {
   type GetObjectCommandOutput,
   type S3Client,
 } from "@aws-sdk/client-s3";
-import type { StorageBackend } from "o/plugin-sdk/plugin-entry";
-import { racePromiseWithAbortSignal } from "o/plugin-sdk/time-runtime";
+import type { StorageBackend } from "aurotrone/plugin-sdk/plugin-entry";
+import { racePromiseWithAbortSignal } from "aurotrone/plugin-sdk/time-runtime";
 import { describeR2Target, type R2Settings } from "./settings.js";
 
 const PART_BYTES = 64 * 1024 * 1024;

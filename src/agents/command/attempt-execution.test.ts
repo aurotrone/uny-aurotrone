@@ -136,7 +136,7 @@ describe("sessionTranscriptHasContent", () => {
       agentId: "audit",
       sessionId: "fallback-history",
       sessionKey: "agent:audit:main",
-      storePath: path.join(tmpDir, "o-agent.sqlite"),
+      storePath: path.join(tmpDir, "aurotrone-agent.sqlite"),
     };
     setRuntimeConfigSnapshot({ session: { store: target.storePath } });
     await upsertSessionEntryCore(target, { sessionId: target.sessionId, updatedAt: 1 });

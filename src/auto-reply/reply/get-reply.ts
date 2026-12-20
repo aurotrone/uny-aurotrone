@@ -16,7 +16,7 @@ import { resolveEffectiveAgentRuntime } from "../../agents/thinking-runtime.js";
 import { resolveAgentTimeoutMs } from "../../agents/timeout.js";
 import { DEFAULT_AGENT_WORKSPACE_DIR } from "../../agents/workspace.js";
 import { resolveChannelModelOverride } from "../../channels/model-overrides.js";
-import { type OConfig, getRuntimeConfig } from "../../config/config.js";
+import { type AurotroneConfig, getRuntimeConfig } from "../../config/config.js";
 import { isSessionWorkStartInvalidatedError } from "../../config/sessions/lifecycle.js";
 import { resolveSessionModelOverrideSource } from "../../config/sessions/model-override-provenance.js";
 import { racePromiseWithAbortSignal } from "../../infra/abort-signal.js";
@@ -97,7 +97,7 @@ const replyResolverTimingLog = createSubsystemLogger("auto-reply/reply-resolver-
 export async function getReplyFromConfig(
   ctx: MsgContext,
   options?: InternalGetReplyOptions,
-  configOverride?: OConfig,
+  configOverride?: AurotroneConfig,
 ): Promise<ReplyPayload | ReplyPayload[] | undefined> {
   return withReplySessionDiffBaseline((baseline) =>
     resolveReplyFromConfig(ctx, options, configOverride, baseline),
@@ -107,7 +107,7 @@ export async function getReplyFromConfig(
 async function resolveReplyFromConfig(
   ctx: MsgContext,
   options: InternalGetReplyOptions | undefined,
-  configOverride: OConfig | undefined,
+  configOverride: AurotroneConfig | undefined,
   baseline: ReplyDiffBaseline,
 ): Promise<ReplyPayload | ReplyPayload[] | undefined> {
   const operatorRefusal = readChannelOperatorRefusal(ctx);

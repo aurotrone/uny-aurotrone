@@ -192,14 +192,14 @@ export function createUsageExportRequest(
       const stamp = formatIsoDate(new Date());
       if (format === "json") {
         downloadTextFile(
-          `o-usage-${stamp}.json`,
+          `aurotrone-usage-${stamp}.json`,
           JSON.stringify(data, null, 2),
           "application/json;charset=utf-8",
         );
       } else {
         const kind = format === "sessions-csv" ? "sessions" : "daily";
         downloadTextFile(
-          `o-usage-${kind}-${stamp}.csv`,
+          `aurotrone-usage-${kind}-${stamp}.csv`,
           kind === "sessions" ? buildSessionsCsv(data.sessions) : buildDailyCsv(data.daily),
           "text/csv;charset=utf-8",
         );

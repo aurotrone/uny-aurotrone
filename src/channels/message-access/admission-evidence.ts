@@ -68,7 +68,7 @@ type ChannelIngressResolutionBinding = Readonly<{
 
 const CHANNEL_ADMISSION_EVIDENCE_MAX_CONTRIBUTIONS = 16;
 const CHANNEL_ADMISSION_EVIDENCE_MAX_AGE_MS = 30 * 24 * 60 * 60_000;
-const CONTEXT_ADMISSION = Symbol("o.channelContextAdmission");
+const CONTEXT_ADMISSION = Symbol("aurotrone.channelContextAdmission");
 
 export class ChannelAdmissionAudit {
   #enabled: boolean;

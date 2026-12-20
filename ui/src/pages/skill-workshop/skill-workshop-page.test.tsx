@@ -82,7 +82,7 @@ const loading = (page: HTMLElement) => page.querySelector(".settings-loading-ske
 const waitText = (page: HTMLElement, value: string) =>
   waitForSolid(() => expect(page.textContent).toContain(value));
 function mountToastHost() {
-  const host = document.body.appendChild(document.createElement("o-toast-host"));
+  const host = document.body.appendChild(document.createElement("aurotrone-toast-host"));
   onTestFinished(() => host.remove());
   return host;
 }

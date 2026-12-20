@@ -24,7 +24,7 @@ function expectRoots(env: NodeJS.ProcessEnv, root: string) {
   for (const [resolve, kind] of artifactDirs) {
     expect(resolve(env)).toBe(`${root}/${kind}`);
   }
-  expect(resolveInstalledPluginIndexStorePath({ env })).toBe(`${root}/state/o.sqlite`);
+  expect(resolveInstalledPluginIndexStorePath({ env })).toBe(`${root}/state/aurotrone.sqlite`);
   expect(resolveInstalledPluginIndexStateDatabaseOptions({ env }).env?.AUROTRONE_STATE_DIR).toBe(
     root,
   );
@@ -67,7 +67,7 @@ it("keeps generation project names compact for nested Windows runtime binaries",
   const projectName = path.basename(projectDir);
 
   expect(projectName).toMatch(
-    /^o-codex-[a-f0-9]{10}__o-generation__g-[a-f0-9]{16}$/u,
+    /^aurotrone-codex-[a-f0-9]{10}__aurotrone-generation__g-[a-f0-9]{16}$/u,
   );
 
   const nestedCodexBinaryPath = path.win32.join(

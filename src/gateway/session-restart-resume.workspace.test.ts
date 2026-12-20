@@ -19,7 +19,7 @@ import {
   withSessionEntryReadOnlyInWorker,
 } from "../config/sessions/session-entry-read-runtime.js";
 import * as storeCandidates from "../config/sessions/session-store-read-candidates.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as cloneRuntime from "../projects/project-clone-runtime.js";
 import * as projectClone from "../projects/project-clone.js";
 import {
@@ -28,7 +28,7 @@ import {
 } from "../projects/project-registry.js";
 import { registerClonedProjectRegistry } from "../projects/project-registry.test-support.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { closeProvider, listenProvider } from "./gateway-provider-fixture.test-support.js";
 import { decideChannelOwnerPrincipal } from "./operator-admission.js";
 import { captureChannelOperatorRunAuthority } from "./operator-run-authority.js";
@@ -212,7 +212,7 @@ it.for(
 )(
   "resumes only the original fresh clone ($store store, $source)",
   ({ store, source }, { signal }) =>
-    withOTestState({ scenario: "minimal" }, async ({ stateDir, workspaceDir }) => {
+    withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir, workspaceDir }) => {
       const { client, setup, cfg, target, entry, operatorSource, selected, setupDatabaseIdentity } =
         await prepareRestartSetup(store, stateDir, workspaceDir);
       const gitUrl = "https://github.com/example/restart.git";
@@ -304,7 +304,7 @@ it.for(
         .mockImplementation(async ({ target: destination }) => {
           await fs.cp(selected, destination, { recursive: true });
         });
-      let currentConfig: OConfig = cfg;
+      let currentConfig: AurotroneConfig = cfg;
       const starts: boolean[] = [];
       let pinned: typeof workspace.pendingWorktree;
       using checkout = vi
@@ -429,7 +429,7 @@ it.for(
 it.for(["default", "shared"])(
   "restart rejects setup saved for a redirected local registration (%s store)",
   (store, { signal }) =>
-    withOTestState({ scenario: "minimal" }, async ({ stateDir, workspaceDir }) => {
+    withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir, workspaceDir }) => {
       const { setup, cfg, target, entry, operatorSource, selected, setupDatabaseIdentity } =
         await prepareRestartSetup(store, stateDir, workspaceDir);
       const project = await registerProjectRegistry({ path: selected });
@@ -472,7 +472,7 @@ it.for(
 )(
   "resumes setup only for the admitted opening request after restart ($store store, $source)",
   ({ store, source }, { signal }) =>
-    withOTestState({ scenario: "minimal" }, async ({ stateDir, workspaceDir }) => {
+    withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir, workspaceDir }) => {
       const {
         setup,
         cfg,
@@ -631,7 +631,7 @@ it(
         state.workspaceDir,
         buildMockOpenAiResponsesProvider(await listenProvider(provider), "restart-workspace"),
       );
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: {
           ownership: "explicit",
           entries: { main: {} },

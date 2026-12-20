@@ -1,15 +1,15 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { expect, it } from "vitest";
 import { isSlackPluginAccountConfigured } from "./account-configured.js";
 import { inspectSlackAccount } from "./account-inspect.js";
 import { resolveSlackAccount } from "./accounts.js";
 
-type SlackConfig = NonNullable<OConfig["channels"]>["slack"];
+type SlackConfig = NonNullable<AurotroneConfig["channels"]>["slack"];
 const botToken = "test-bot-token";
 const appToken = "test-app-token";
 const missingToken = (id: string) => ({ source: "env" as const, provider: "default", id });
 const appRef = missingToken("MISSING_SLACK_APP_TOKEN");
-const config = (slack: SlackConfig): OConfig => ({ channels: { slack } });
+const config = (slack: SlackConfig): AurotroneConfig => ({ channels: { slack } });
 function expectAccount(slack: SlackConfig, expected: object, usable: boolean, envBotToken = "") {
   const account = inspectSlackAccount({
     cfg: config(slack),

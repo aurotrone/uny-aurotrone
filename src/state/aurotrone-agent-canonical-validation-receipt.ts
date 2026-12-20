@@ -9,11 +9,11 @@ import {
   publishSqliteDatabaseAdmission,
   type SqliteDatabaseAdmissionKey,
 } from "../infra/sqlite-database-admission.js";
-import { assertCanonicalSessionValidationSchema } from "./o-agent-canonical-validation-schema.js";
-import { CANONICAL_READY_COLUMN_DEFINITION } from "./o-agent-db-additive-columns.js";
-import { findOAgentDatabaseIdentity } from "./o-agent-db-identity.js";
-import type { DB } from "./o-agent-db.generated.js";
-import { ensureColumn, tableHasColumn } from "./o-state-db-schema-helpers.js";
+import { assertCanonicalSessionValidationSchema } from "./aurotrone-agent-canonical-validation-schema.js";
+import { CANONICAL_READY_COLUMN_DEFINITION } from "./aurotrone-agent-db-additive-columns.js";
+import { findAurotroneAgentDatabaseIdentity } from "./aurotrone-agent-db-identity.js";
+import type { DB } from "./aurotrone-agent-db.generated.js";
+import { ensureColumn, tableHasColumn } from "./aurotrone-state-db-schema-helpers.js";
 
 type ReceiptDatabase = { db: EngineConnection; agentId: string };
 const canonicalReceiptAdmission: SqliteDatabaseAdmissionKey<string | null> = {
@@ -23,20 +23,20 @@ const canonicalReceiptAdmission: SqliteDatabaseAdmissionKey<string | null> = {
   read: (value) => (value === null || typeof value === "string" ? value : undefined),
 };
 
-export function hasOAgentCanonicalValidationReceiptColumn(db: EngineConnection): boolean {
+export function hasAurotroneAgentCanonicalValidationReceiptColumn(db: EngineConnection): boolean {
   const { tableName, columnName } = CANONICAL_READY_COLUMN_DEFINITION;
   return tableHasColumn(db, tableName, columnName);
 }
 
 function physicalReceipt(database: ReceiptDatabase): string | undefined {
-  const physical = findOAgentDatabaseIdentity(database);
+  const physical = findAurotroneAgentDatabaseIdentity(database);
   if (!physical || typeof physical.identity !== "string") {
     return undefined;
   }
   return JSON.stringify([1, database.agentId, physical.identity, physical.birthtime]);
 }
 
-export function hasPersistedOAgentCanonicalValidation(database: ReceiptDatabase): boolean {
+export function hasPersistedAurotroneAgentCanonicalValidation(database: ReceiptDatabase): boolean {
   const receipt = physicalReceipt(database);
   return (
     receipt !== undefined &&
@@ -44,7 +44,7 @@ export function hasPersistedOAgentCanonicalValidation(database: ReceiptDatabase)
   );
 }
 
-export function loadOAgentCanonicalValidationReceipt(
+export function loadAurotroneAgentCanonicalValidationReceipt(
   database: ReceiptDatabase,
   observation?: { canonicalReady: string | null },
 ): boolean {
@@ -54,7 +54,7 @@ export function loadOAgentCanonicalValidationReceipt(
   }
   let persisted = getSqliteDatabaseAdmission(database.db, canonicalReceiptAdmission);
   if (persisted === undefined) {
-    if (!hasOAgentCanonicalValidationReceiptColumn(database.db)) {
+    if (!hasAurotroneAgentCanonicalValidationReceiptColumn(database.db)) {
       return false;
     }
     assertCanonicalSessionValidationSchema(database.db);
@@ -72,7 +72,7 @@ export function loadOAgentCanonicalValidationReceipt(
   return persisted === receipt;
 }
 
-export function recordOAgentCanonicalValidation(database: ReceiptDatabase): void {
+export function recordAurotroneAgentCanonicalValidation(database: ReceiptDatabase): void {
   if (!database.db.isTransaction) {
     throw new Error("Canonical validation receipt requires write admission");
   }
@@ -81,7 +81,7 @@ export function recordOAgentCanonicalValidation(database: ReceiptDatabase): void
     throw new Error("Canonical validation database owner is no longer current");
   }
   assertCanonicalSessionValidationSchema(database.db);
-  if (!hasOAgentCanonicalValidationReceiptColumn(database.db)) {
+  if (!hasAurotroneAgentCanonicalValidationReceiptColumn(database.db)) {
     const { tableName, columnName, dataType } = CANONICAL_READY_COLUMN_DEFINITION;
     ensureColumn(database.db, tableName, `${columnName} ${dataType}`);
   }
@@ -95,8 +95,8 @@ export function recordOAgentCanonicalValidation(database: ReceiptDatabase): void
   publishSqliteDatabaseAdmission(database.db, canonicalReceiptAdmission, receipt);
 }
 
-export function clearPersistedOAgentCanonicalValidation(database: ReceiptDatabase): void {
-  if (!hasOAgentCanonicalValidationReceiptColumn(database.db)) {
+export function clearPersistedAurotroneAgentCanonicalValidation(database: ReceiptDatabase): void {
+  if (!hasAurotroneAgentCanonicalValidationReceiptColumn(database.db)) {
     return;
   }
   executeSqliteQuerySync(

@@ -1,9 +1,9 @@
 import CoreMotion
 import Foundation
-import OKit
+import AurotroneKit
 
 final class MotionService: MotionServicing {
-    func activities(params: OMotionActivityParams) async throws -> OMotionActivityPayload {
+    func activities(params: AurotroneMotionActivityParams) async throws -> AurotroneMotionActivityPayload {
         guard CMMotionActivityManager.isActivityAvailable() else {
             throw NSError(domain: "Motion", code: 1, userInfo: [
                 NSLocalizedDescriptionKey: "MOTION_UNAVAILABLE: activity not supported on this device",
@@ -19,14 +19,14 @@ final class MotionService: MotionServicing {
         let limit = max(1, min(params.limit ?? 200, 1000))
 
         let manager = CMMotionActivityManager()
-        let mapped: [OMotionActivityEntry] = try await withCheckedThrowingContinuation { cont in
+        let mapped: [AurotroneMotionActivityEntry] = try await withCheckedThrowingContinuation { cont in
             manager.queryActivityStarting(from: start, to: end, to: OperationQueue()) { activity, error in
                 if let error {
                     cont.resume(throwing: error)
                 } else {
                     let formatter = ISO8601DateFormatter()
                     let entries = (activity ?? []).suffix(limit).map { entry in
-                        OMotionActivityEntry(
+                        AurotroneMotionActivityEntry(
                             startISO: formatter.string(from: entry.startDate),
                             endISO: formatter.string(from: end),
                             confidence: Self.confidenceString(entry.confidence),
@@ -42,10 +42,10 @@ final class MotionService: MotionServicing {
             }
         }
 
-        return OMotionActivityPayload(activities: mapped)
+        return AurotroneMotionActivityPayload(activities: mapped)
     }
 
-    func pedometer(params: OPedometerParams) async throws -> OPedometerPayload {
+    func pedometer(params: AurotronePedometerParams) async throws -> AurotronePedometerPayload {
         guard CMPedometer.isStepCountingAvailable() else {
             throw NSError(domain: "Motion", code: 2, userInfo: [
                 NSLocalizedDescriptionKey: "PEDOMETER_UNAVAILABLE: step counting not supported",
@@ -65,7 +65,7 @@ final class MotionService: MotionServicing {
                     cont.resume(throwing: error)
                 } else {
                     let formatter = ISO8601DateFormatter()
-                    let payload = OPedometerPayload(
+                    let payload = AurotronePedometerPayload(
                         startISO: formatter.string(from: start),
                         endISO: formatter.string(from: end),
                         steps: data?.numberOfSteps.intValue,
@@ -91,8 +91,8 @@ final class MotionService: MotionServicing {
     }
 
     private static func resolveRange(startISO: String?, endISO: String?) -> (Date, Date) {
-        let start = startISO.flatMap(OISO8601.date(from:)) ?? Calendar.current.startOfDay(for: Date())
-        let end = endISO.flatMap(OISO8601.date(from:)) ?? Date()
+        let start = startISO.flatMap(AurotroneISO8601.date(from:)) ?? Calendar.current.startOfDay(for: Date())
+        let end = endISO.flatMap(AurotroneISO8601.date(from:)) ?? Date()
         return (start, end)
     }
 

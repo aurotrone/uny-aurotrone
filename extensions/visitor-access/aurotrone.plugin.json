@@ -57,7 +57,7 @@
         "type": "string",
         "minLength": 1,
         "maxLength": 200,
-        "default": "Visitors (o-managed)",
+        "default": "Visitors (aurotrone-managed)",
         "description": "Exact name of the only policy this plugin may manage."
       },
       "defaultTtlDays": {

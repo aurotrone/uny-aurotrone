@@ -1,4 +1,4 @@
-import { filterStringEntries } from "o/plugin-sdk/string-coerce-runtime";
+import { filterStringEntries } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { CallBriefSchema, type CallBrief } from "./call-brief-schema.js";
 import type { CallRecord } from "./types.js";
 

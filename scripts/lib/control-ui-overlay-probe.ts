@@ -29,7 +29,7 @@ export async function probeColdLoadOverlays(
   > = {};
   for (const [name, triggerQuery, contentQuery] of overlays ??
     ([
-      ["reaction", "o-message-reaction-picker .trigger", ".chat-reaction-picker .palette"],
+      ["reaction", "aurotrone-message-reaction-picker .trigger", ".chat-reaction-picker .palette"],
       [
         "widget",
         ".chat-tool-card__widget-actions-trigger",

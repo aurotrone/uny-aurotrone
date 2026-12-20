@@ -1,8 +1,8 @@
 import { setImmediate as nextTurn } from "node:timers/promises";
 import { isDeepStrictEqual } from "node:util";
-import { embeddedAgentLog } from "o/plugin-sdk/agent-harness-registration";
-import { coerceErrorMessage } from "o/plugin-sdk/error-runtime";
-import { sanitizeTerminalText } from "o/plugin-sdk/text-chunking";
+import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-registration";
+import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { sanitizeTerminalText } from "aurotrone/plugin-sdk/text-chunking";
 import type { CodexThread } from "./app-server/protocol.js";
 import { CodexCatalogResponseTooLargeError } from "./app-server/rpc-error.js";
 import {

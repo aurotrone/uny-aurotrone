@@ -1,21 +1,21 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   createNonExitingRuntimeEnv,
   createQueuedWizardPrompter,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { CUSTOM_LOCAL_AUTH_MARKER } from "o/plugin-sdk/provider-auth";
-import type { OConfig, SecretInput } from "o/plugin-sdk/provider-auth";
-import type { ModelProviderConfig } from "o/plugin-sdk/provider-model-shared";
-import { resolveAgentModelPrimaryValue } from "o/plugin-sdk/provider-onboard";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { CUSTOM_LOCAL_AUTH_MARKER } from "aurotrone/plugin-sdk/provider-auth";
+import type { AurotroneConfig, SecretInput } from "aurotrone/plugin-sdk/provider-auth";
+import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
+import { resolveAgentModelPrimaryValue } from "aurotrone/plugin-sdk/provider-onboard";
 import type {
   ProviderAuthResult,
   ProviderAuthMethodNonInteractiveContext as SetupContext,
-} from "o/plugin-sdk/provider-setup";
-import { getRuntimeConfig } from "o/plugin-sdk/runtime-config-snapshot";
-import { withTempHome } from "o/plugin-sdk/test-env";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/provider-setup";
+import { getRuntimeConfig } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { withTempHome } from "aurotrone/plugin-sdk/test-env";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createModelProviderConfig } from "../../test-support/model-provider-config.test-support.js";
 import {
@@ -57,21 +57,21 @@ vi.mock("./models.fetch.js", () => ({
   ensureLmstudioModelLoaded: vi.fn(),
 }));
 
-vi.mock("o/plugin-sdk/provider-auth-runtime", async (original) => ({
-  ...(await original<typeof import("o/plugin-sdk/provider-auth-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/provider-auth-runtime", async (original) => ({
+  ...(await original<typeof import("aurotrone/plugin-sdk/provider-auth-runtime")>()),
   resolveApiKeyForProvider: resolveApiKeyForProviderMock,
   removeProviderAuthProfilesWithLock: removeProfiles,
 }));
 
-vi.mock("o/plugin-sdk/provider-setup", async (original) => ({
-  ...(await original<typeof import("o/plugin-sdk/provider-setup")>()),
+vi.mock("aurotrone/plugin-sdk/provider-setup", async (original) => ({
+  ...(await original<typeof import("aurotrone/plugin-sdk/provider-setup")>()),
   configureOpenAICompatibleSelfHostedProviderNonInteractive: configureProvider,
 }));
 
 afterAll(() => {
   vi.doUnmock("./models.fetch.js");
-  vi.doUnmock("o/plugin-sdk/provider-auth-runtime");
-  vi.doUnmock("o/plugin-sdk/provider-setup");
+  vi.doUnmock("aurotrone/plugin-sdk/provider-auth-runtime");
+  vi.doUnmock("aurotrone/plugin-sdk/provider-setup");
   vi.resetModules();
 });
 
@@ -79,8 +79,8 @@ afterEach(() => vi.unstubAllEnvs());
 
 function buildConfig(
   provider: Partial<ModelProviderConfig> = keyAuth,
-  config: Omit<OConfig, "models"> = {},
-): OConfig {
+  config: Omit<AurotroneConfig, "models"> = {},
+): AurotroneConfig {
   return {
     ...config,
     ...createModelProviderConfig({ lmstudio: { baseUrl, models: [], ...provider } }),
@@ -106,7 +106,7 @@ function listOnce(models: LmstudioModelWire[]): void {
 
 type ResolvedKey = { key: string; source: "flag" | "env" | "profile" };
 type NonInteractiveOptions = {
-  config?: OConfig;
+  config?: AurotroneConfig;
   opts?: Partial<SetupContext["opts"]>;
   key?: ResolvedKey | null;
 };
@@ -154,7 +154,7 @@ function wizard(textValues = [endpoint, "lmstudio-test-key"], confirmValues: boo
 
 const requireRecord = createRequireRecord("record", "expected-label-object");
 
-function providerOf(config: OConfig | ProviderAuthResult["configPatch"] | null | undefined) {
+function providerOf(config: AurotroneConfig | ProviderAuthResult["configPatch"] | null | undefined) {
   return requireRecord(config?.models?.providers?.lmstudio, "LM Studio provider");
 }
 
@@ -234,7 +234,7 @@ describe("lmstudio setup", () => {
     }
   });
 
-  const storedAuth: OConfig = {
+  const storedAuth: AurotroneConfig = {
     auth: {
       profiles: { "lmstudio:default": { provider: "lmstudio", mode: "api_key" } },
       order: { lmstudio: ["lmstudio:default"] },

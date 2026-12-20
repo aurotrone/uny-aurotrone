@@ -1,10 +1,10 @@
 import { createMemo, Show } from "solid-js";
-import type { OIdStatusResult } from "../../lib/o-id/types.ts";
+import type { AurotroneIdStatusResult } from "../../lib/aurotrone-id/types.ts";
 import { projectGateway } from "../../lib/reactive/application.ts";
 import { useApplication } from "../../lib/reactive/context.ts";
 import type { AppSidebarRenderHost } from "../app-sidebar-render.tsx";
 
-export function OIdAccessNavigation(props: { host: AppSidebarRenderHost }) {
+export function AurotroneIdAccessNavigation(props: { host: AppSidebarRenderHost }) {
   const gateway = projectGateway(useApplication().gateway);
   const connection = createMemo(
     () => {
@@ -22,7 +22,7 @@ export function OIdAccessNavigation(props: { host: AppSidebarRenderHost }) {
         return false;
       }
       const status = await client
-        .request<OIdStatusResult>("oId.status", {})
+        .request<AurotroneIdStatusResult>("aurotroneId.status", {})
         .catch(() => null);
       return (
         status !== null &&

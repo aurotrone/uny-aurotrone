@@ -4,11 +4,11 @@ import {
   createTestRegistry,
   setActivePluginRegistry,
   createStartAccountContext,
-} from "o/plugin-sdk/channel-test-helpers";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { ChannelAccountSnapshot } from "o/plugin-sdk/status-helpers";
-import { createMockIncomingRequest } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/channel-test-helpers";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { ChannelAccountSnapshot } from "aurotrone/plugin-sdk/status-helpers";
+import { createMockIncomingRequest } from "aurotrone/plugin-sdk/test-env";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createRuntimeSpies } from "../../test-support/runtime-spies.js";
 import { resolveNextcloudTalkAccount } from "./accounts.js";
@@ -213,7 +213,7 @@ describe("Nextcloud Talk monitor abort", () => {
         release.resolve();
         await dispatch;
         expect(res).toMatchObject({ statusCode: 200, writableEnded: true });
-        expect(res.getHeader("x-o-delivery-accepted")).toBe("durable");
+        expect(res.getHeader("x-aurotrone-delivery-accepted")).toBe("durable");
         expect(stopped).toBe(false);
         expect(registry.httpRoutes).toHaveLength(1);
         res.emit(terminalEvent);

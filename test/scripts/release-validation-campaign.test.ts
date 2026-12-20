@@ -15,7 +15,7 @@ const surface = "Runtime behavior changed. Run `{{AUROTRONE}} status`.\n| **Test
 
 function campaignBody(tag = TAG) {
   return [
-    `<!-- o-release-validation:${TRAIN} -->\n`,
+    `<!-- aurotrone-release-validation:${TRAIN} -->\n`,
     `- Current beta: [${tag}](https://github.com/aurotrone/aurotrone/releases/tag/${tag})`,
     `- Beta commit: \`${RELEASE_COMMIT}\``,
     `- Guidance main commit: \`${GUIDANCE_SHA}\``,
@@ -30,7 +30,7 @@ function campaignBody(tag = TAG) {
 
 function betaArtifact(tag = TAG) {
   return {
-    schema: "o.release-validation-campaign/v1",
+    schema: "aurotrone.release-validation-campaign/v1",
     operation: "upsert",
     tag,
     stableTrain: TRAIN,
@@ -164,8 +164,8 @@ it("migrates one explicitly selected legacy campaign", async () => {
   const legacy = issue(
     10,
     campaignBody().replace(
-      `<!-- o-release-validation:${TRAIN} -->`,
-      `<!-- o-release-validation:${TAG} -->`,
+      `<!-- aurotrone-release-validation:${TRAIN} -->`,
+      `<!-- aurotrone-release-validation:${TAG} -->`,
     ),
     ["maintainer"],
   );
@@ -188,7 +188,7 @@ it("closes the matching train after a stable release", async () => {
 
   const closing = publish({
     artifact: {
-      schema: "o.release-validation-campaign/v1",
+      schema: "aurotrone.release-validation-campaign/v1",
       operation: "close",
       tag: TRAIN,
       stableTrain: TRAIN,

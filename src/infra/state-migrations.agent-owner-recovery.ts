@@ -4,10 +4,10 @@ import { sameFileContentsSync } from "@aurotrone/fs-safe/advanced";
 import { isSessionArchiveArtifactName } from "../config/sessions/artifacts.js";
 import { resolveSqliteTranscriptArchiveDirectory } from "../config/sessions/session-accessor.sqlite-scope.js";
 import { normalizeAgentId } from "../routing/session-key.js";
-import { assertOAgentDatabaseOwner } from "../state/o-agent-db-maintenance.js";
-import { readExistingAgentSchemaMeta } from "../state/o-agent-db-schema-helpers.js";
-import { assertSupportedAgentMigrationSchemas } from "../state/o-agent-db-session-migrations.js";
-import type { OStateLeaseContext } from "../state/o-state-lease.js";
+import { assertAurotroneAgentDatabaseOwner } from "../state/aurotrone-agent-db-maintenance.js";
+import { readExistingAgentSchemaMeta } from "../state/aurotrone-agent-db-schema-helpers.js";
+import { assertSupportedAgentMigrationSchemas } from "../state/aurotrone-agent-db-session-migrations.js";
+import type { AurotroneStateLeaseContext } from "../state/aurotrone-state-lease.js";
 import { sameFileMutationFingerprint } from "./file-descriptor.js";
 import { FsSafeError } from "./fs-safe.js";
 import {
@@ -94,13 +94,13 @@ function assertEqualFileSets(copy: Target, owner: Target): void {
   }
 }
 
-function checkpoint(target: Target, maintenance: OStateLeaseContext): void {
+function checkpoint(target: Target, maintenance: AurotroneStateLeaseContext): void {
   maintenance.assertOwned();
   const database = openNodeSqliteDatabase(
     resolveExistingSqliteFileUri(fs.realpathSync.native(target.path)),
   );
   try {
-    assertOAgentDatabaseOwner(database, { agentId: target.agentId, pathname: target.path });
+    assertAurotroneAgentDatabaseOwner(database, { agentId: target.agentId, pathname: target.path });
     assertSupportedAgentMigrationSchemas(database, target.path, readSqliteUserVersion(database));
     maintenance.assertOwned();
     truncateSqliteWal(database, target.path);
@@ -149,7 +149,7 @@ export function hasMisplacedAgentDatabaseCopies(targets: readonly Target[]): boo
 
 export function recoverMisplacedAgentDatabaseCopies(params: {
   targets: readonly Target[];
-  maintenance: OStateLeaseContext;
+  maintenance: AurotroneStateLeaseContext;
 }): Map<string, Recovery> {
   const metadata = readTargetOwnerMetadata(params.targets);
   const results = new Map<string, Recovery>();

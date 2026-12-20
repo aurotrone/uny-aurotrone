@@ -17,9 +17,9 @@ import {
 import { listSessionStateEventsSince } from "../../sessions/session-state-events.js";
 import { createTestRegistry } from "../../test-utils/channel-plugins.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { sessionDeliveryChannel } from "../../utils/delivery-context.read.js";
 import { getReplyPayloadMetadata } from "../reply-payload.js";
 import type { MsgContext } from "../templating.js";
@@ -67,7 +67,7 @@ vi.mock("../../agents/prepared-model-catalog.js", () => ({
 }));
 // mock-isolation: Use a synthetic workspace inventory without reading operator workspace files.
 vi.mock("../../agents/workspace.js", () => ({
-  DEFAULT_AGENT_WORKSPACE_DIR: "/tmp/o-workspace",
+  DEFAULT_AGENT_WORKSPACE_DIR: "/tmp/aurotrone-workspace",
   ensureAgentWorkspace: mocks.ensureAgentWorkspace,
 }));
 registerGetReplyRuntimeOverrides(mocks);
@@ -107,7 +107,7 @@ function expectNativePayload(reply: Awaited<ReturnType<typeof getReplyFromConfig
 }
 
 describe("getReplyFromConfig fast test bootstrap", () => {
-  let state: OTestState;
+  let state: AurotroneTestState;
   let storePath: string;
   const config = (model = "openai/gpt-5.5") =>
     markCompleteReplyConfig({
@@ -140,7 +140,7 @@ describe("getReplyFromConfig fast test bootstrap", () => {
     ({ runPreparedReply: runPreparedReplyMock } = await import("./get-reply-run.js"));
   });
   beforeEach(async () => {
-    state = await createOTestState({
+    state = await createAurotroneTestState({
       label: "fast-reply",
       env: { AUROTRONE_TEST_FAST: "1" },
     });

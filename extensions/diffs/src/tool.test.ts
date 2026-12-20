@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PlaywrightDiffScreenshotter } from "./browser.runtime.js";
 import { resolveDiffsPluginDefaults } from "./config.js";
@@ -59,7 +59,7 @@ describe("diffs tool", () => {
       };
     });
     ({ createDiffsTool } = await import("./tool.js"));
-    fixture = await createDiffStoreHarness("o-diffs-tool-", { nativeKernel: true });
+    fixture = await createDiffStoreHarness("aurotrone-diffs-tool-", { nativeKernel: true });
   });
 
   afterEach(async () => {
@@ -86,7 +86,7 @@ describe("diffs tool", () => {
   }
 
   it("uses current public origin for retained tools after config reload", async () => {
-    let config: OConfig = { gateway: { publicOrigin: "https://first.example" } };
+    let config: AurotroneConfig = { gateway: { publicOrigin: "https://first.example" } };
     const registration = registerDiffsForTest({
       stateDir: path.join(path.dirname(fixture.rootDir), "state"),
       blobStore: fixture.blobStore,
@@ -208,7 +208,7 @@ describe("diffs tool", () => {
     const encoded = Buffer.from(viewer.html)
       .toString("utf8")
       .match(
-        /<script type="application\/json" data-o-diff-payload>([\s\S]*?)<\/script>/,
+        /<script type="application\/json" data-aurotrone-diff-payload>([\s\S]*?)<\/script>/,
       )?.[1];
     assert(encoded, "viewer payload missing");
     const payload = requireRecord(JSON.parse(encoded), "viewer payload");
@@ -221,7 +221,7 @@ describe("diffs tool", () => {
     const tool = createTool(
       {
         context: toolContext,
-        viewerBaseUrl: "https://example.com/o",
+        viewerBaseUrl: "https://example.com/aurotrone",
         defaults: {
           mode: "view",
           theme: "light",

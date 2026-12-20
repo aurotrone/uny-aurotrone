@@ -1,8 +1,8 @@
-package ai.o.app.node
+package ai.aurotrone.app.node
 
-import ai.o.app.BuildConfig
-import ai.o.app.SensitiveFeatureConfig
-import ai.o.app.gateway.InvokeResult
+import ai.aurotrone.app.BuildConfig
+import ai.aurotrone.app.SensitiveFeatureConfig
+import ai.aurotrone.app.gateway.InvokeResult
 import android.annotation.SuppressLint
 import android.app.ActivityManager
 import android.content.Context

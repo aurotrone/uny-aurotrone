@@ -29,7 +29,7 @@ async function sendRequest(token: string, method: "tools/list" | "tools/call") {
     token,
     headers: mcp.jsonHeaders({
       "x-session-key": "agent:main:archive-authority-spoofed",
-      "x-o-sender-is-owner": "true",
+      "x-aurotrone-sender-is-owner": "true",
     }),
     body: method === "tools/call" ? mcp.mcpToolCallBody("authority_probe") : mcp.mcpToolsListBody(),
   });

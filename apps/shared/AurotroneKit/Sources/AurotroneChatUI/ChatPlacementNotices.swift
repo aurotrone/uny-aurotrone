@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 import SwiftUI
 
 /// What the open chat's cloud session reports that matters while chatting
@@ -32,7 +32,7 @@ struct ChatPlacementNotices: Equatable {
     }
 
     /// The disk is read only while the session's device is active, as the sessions list does.
-    init(_ placement: OChatSessionEntry.Placement?) {
+    init(_ placement: AurotroneChatSessionEntry.Placement?) {
         self.install = placement?.workerRuntimeInstall.flatMap {
             try? GatewayPayloadDecoding.decode($0, as: RuntimeInstall.self)
         }
@@ -46,7 +46,7 @@ struct ChatPlacementNotices: Equatable {
 
     /// Preparing the session: a ring with the bytes while the update transfers, the spinner while it
     /// installs. Nothing to tap; it leaves when the reply starts.
-    var preparingStatus: OChatStatus? {
+    var preparingStatus: AurotroneChatStatus? {
         guard let install else { return nil }
         let installing = install.phase == "installing" || install.totalBytes <= 0
         let text = installing
@@ -55,9 +55,9 @@ struct ChatPlacementNotices: Equatable {
                 format: String(localized: "Preparing session · %@ of %@"),
                 Self.transferred(install.transferredBytes, of: install.totalBytes),
                 Self.bytes(install.totalBytes))
-        return OChatStatus(
+        return AurotroneChatStatus(
             id: Self.preparingID,
-            priority: OChatStatusPriority.preparingSession,
+            priority: AurotroneChatStatusPriority.preparingSession,
             text: text,
             tone: .progress,
             progress: installing ? nil : Double(install.transferredBytes) / Double(install.totalBytes),
@@ -66,11 +66,11 @@ struct ChatPlacementNotices: Equatable {
 
     /// A critically full disk can stop the agent, so it stays in the strip while it lasts; only the symbol is
     /// red, and there is nothing to tap from the phone.
-    var diskStatus: OChatStatus? {
+    var diskStatus: AurotroneChatStatus? {
         guard let disk, disk.status == "critical" else { return nil }
-        return OChatStatus(
+        return AurotroneChatStatus(
             id: Self.diskID,
-            priority: OChatStatusPriority.diskCritical,
+            priority: AurotroneChatStatusPriority.diskCritical,
             text: String(format: String(localized: "Cloud disk %lld%% full"), disk.usedPercent),
             tone: .critical,
             systemImage: "externaldrive.badge.exclamationmark",
@@ -78,9 +78,9 @@ struct ChatPlacementNotices: Equatable {
     }
 
     /// A disk that is getting full but still works: one toast when the chat opens, never a standing line.
-    var diskWarningToast: OToast? {
+    var diskWarningToast: AurotroneToast? {
         guard let disk, disk.status == "warning" else { return nil }
-        return OToast(
+        return AurotroneToast(
             String(
                 format: String(localized: "Cloud disk %lld%% full · %@ free"),
                 disk.usedPercent,
@@ -135,7 +135,7 @@ struct ChatPlacementStrip: ViewModifier {
         let active: Bool
     }
 
-    let viewModel: OChatViewModel
+    let viewModel: AurotroneChatViewModel
     @State private var visit = ChatDiskWarningVisit()
 
     func body(content: Content) -> some View {

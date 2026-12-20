@@ -1,7 +1,7 @@
 import AppKit
 import Foundation
 import JavaScriptCore
-import OKit
+import AurotroneKit
 import Testing
 import WebKit
 @testable import Aurotrone
@@ -220,7 +220,7 @@ struct DashboardGatewaysBridgeTests {
             auth: DashboardWindowAuth.unauthenticated,
             websiteDataStore: .nonPersistent(),
             tlsParams: params,
-            windowAutosaveName: "ODashboardWindow-Test-\(UUID().uuidString)",
+            windowAutosaveName: "AurotroneDashboardWindow-Test-\(UUID().uuidString)",
             requestBrowserProfileImportOffer: { _ in false })
         defer { controller.closeDashboard() }
 
@@ -340,7 +340,7 @@ struct DashboardManagerGatewayTargetTests {
                 token: "current",
                 password: nil),
             websiteDataStore: .nonPersistent(),
-            windowAutosaveName: "ODashboardWindow-Test-\(UUID().uuidString)",
+            windowAutosaveName: "AurotroneDashboardWindow-Test-\(UUID().uuidString)",
             requestBrowserProfileImportOffer: { _ in false })
         defer { controller.closeDashboard() }
         controller.show()
@@ -385,7 +385,7 @@ struct DashboardManagerGatewayTargetTests {
                     token: "current",
                     password: nil),
                 websiteDataStore: dataStore,
-                windowAutosaveName: "ODashboardWindow-Test-\(UUID().uuidString)",
+                windowAutosaveName: "AurotroneDashboardWindow-Test-\(UUID().uuidString)",
                 requestBrowserProfileImportOffer: { _ in false })
             defer { controller.closeDashboard() }
             let frame = NSRect(x: 180, y: 180, width: 960, height: 720)
@@ -425,7 +425,7 @@ struct DashboardManagerGatewayTargetTests {
             #expect(auxiliary.controller.window !== controller.window)
             #expect(auxiliary.controller.window?.frameAutosaveName != controller.window?.frameAutosaveName)
             let primaryAutosaveName = try #require(auxiliary.controller.window?.frameAutosaveName)
-            #expect(primaryAutosaveName.hasPrefix("ODashboardWindow-Test-"))
+            #expect(primaryAutosaveName.hasPrefix("AurotroneDashboardWindow-Test-"))
             #expect(!auxiliary.controller._testUpdateBridgeAvailable)
             #expect(auxiliary.controller.currentURL == replacementServer.url("/"))
             #expect(auxiliary.controller.webView.configuration.websiteDataStore === dataStore)
@@ -494,7 +494,7 @@ struct DashboardManagerGatewayTargetTests {
                 token: "current",
                 password: nil),
             websiteDataStore: .nonPersistent(),
-            windowAutosaveName: "ODashboardWindow-Test-\(UUID().uuidString)",
+            windowAutosaveName: "AurotroneDashboardWindow-Test-\(UUID().uuidString)",
             requestBrowserProfileImportOffer: { _ in false })
         defer { controller.closeDashboard() }
         let originalWindow = try #require(controller.window)
@@ -983,7 +983,7 @@ struct DashboardManagerGatewayTargetTests {
         #expect(manager.frontmostDashboardTarget == .profile(studio))
         let window = try #require(windows.first?.controller.window)
         let autosaveName = window.frameAutosaveName
-        #expect(autosaveName.hasPrefix("ODashboardWindow-Test-"))
+        #expect(autosaveName.hasPrefix("AurotroneDashboardWindow-Test-"))
         #expect(autosaveName.hasSuffix("-\(studio)"))
 
         await manager.openOrFocusDashboard(for: .profile(studio)).value
@@ -1000,7 +1000,7 @@ struct DashboardManagerGatewayTargetTests {
         #expect(newWindows.allSatisfy { $0.target == .profile(studio) && $0.controller.isWindowOpen })
         let newWindow = try #require(newWindows.first { $0.controller.window !== window }?.controller.window)
         #expect(newWindow.frameAutosaveName != autosaveName)
-        #expect(newWindow.frameAutosaveName.hasPrefix("ODashboardWindow-Test-"))
+        #expect(newWindow.frameAutosaveName.hasPrefix("AurotroneDashboardWindow-Test-"))
 
         let otherManager = DashboardManager._testMake(
             profileEndpointProvider: profileEndpoint,
@@ -1009,7 +1009,7 @@ struct DashboardManagerGatewayTargetTests {
         await otherManager._testOpenWindow(for: .profile(studio))
         let otherAutosaveName = try #require(otherManager._testAuxiliaryWindows().first?.controller.window?
             .frameAutosaveName)
-        #expect(otherAutosaveName.hasPrefix("ODashboardWindow-Test-"))
+        #expect(otherAutosaveName.hasPrefix("AurotroneDashboardWindow-Test-"))
         #expect(otherAutosaveName.hasSuffix("-\(studio)"))
         #expect(otherAutosaveName != autosaveName)
     }
@@ -1031,7 +1031,7 @@ struct DashboardManagerGatewayTargetTests {
             auth: DashboardWindowAuth.unauthenticated,
             websiteDataStore: store.dataStore,
             browserSessionLease: store.lease(for: session),
-            windowAutosaveName: "ODashboardWindow-Test-\(UUID().uuidString)",
+            windowAutosaveName: "AurotroneDashboardWindow-Test-\(UUID().uuidString)",
             requestBrowserProfileImportOffer: { _ in false })
         let manager = DashboardManager._testMake(
             automaticGatewayProfileRefreshEnabled: false,
@@ -1431,7 +1431,7 @@ struct DashboardPrimaryGatewayAdapterTests {
 
             try await adapter.apply(profileID: "studio")
 
-            let root = OConfigFile.loadDict()
+            let root = AurotroneConfigFile.loadDict()
             #expect(GatewayRemoteConfig.resolveGatewayUrl(root: root) == url)
             #expect(GatewayRemoteConfig.resolveTokenString(root: root) == "profile-token")
             #expect(GatewayRemoteConfig.resolvePasswordString(root: root) == nil)

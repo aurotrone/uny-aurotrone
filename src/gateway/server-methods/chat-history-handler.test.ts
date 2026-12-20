@@ -1,15 +1,23 @@
 import assert from "node:assert/strict";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { Value } from "typebox/value";
 import { expect, it, vi } from "vitest";
 import {
   GATEWAY_CLIENT_CAPS,
   GATEWAY_CLIENT_IDS,
 } from "../../../packages/gateway-protocol/src/client-info.js";
 import { validateChatHistoryParams } from "../../../packages/gateway-protocol/src/index.js";
+import { ChatHistoryDeltaResultSchema } from "../../../packages/gateway-protocol/src/schema/logs-chat.js";
 import { GATEWAY_OWNER_PROFILE_ID } from "../../../packages/gateway-protocol/src/schema/users.js";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
+import { loadChatHistory } from "../../../ui/src/pages/chat/chat-history.ts";
+import { makeChatHost } from "../../../ui/src/pages/chat/chat-host.test-support.ts";
+import {
+  applyChatCacheSnapshot,
+  cacheChatSessionSnapshot,
+} from "../../../ui/src/pages/chat/session-message-cache.ts";
 import { seedCanonicalAcpSessionMeta } from "../../acp/runtime/session-meta-fixture.test-support.js";
 import { createTestOperatorAuthority } from "../../agents/admitted-run-context.test-support.js";
 import { getChannelPlugin } from "../../channels/plugins/index.js";
@@ -17,7 +25,7 @@ import { captureRuntimeConfigAsyncReader } from "../../config/config.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import * as sessions from "../../config/sessions/session-accessor.js";
 import * as coldStorageRead from "../../config/sessions/session-cold-storage-read.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { captureActivePluginRegistrySnapshot } from "../../plugins/runtime.js";
 import { changeCanonicalUserChannelIdentity } from "../../state/user-channel-identity-operations.js";
 import * as modelAccounts from "../../state/user-model-accounts.js";
@@ -29,7 +37,7 @@ import {
   createChannelTestPluginBase,
   createTestRegistry,
 } from "../../test-utils/channel-plugins.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { registerChatAbortController } from "../chat-abort.js";
 import { withMentionInbox } from "../mention-inbox.test-support.js";
 import { serializeGatewayFrame } from "../serialized-json.js";
@@ -65,7 +73,7 @@ import { identifiedClient } from "./sessions-read-cache.test-support.js";
 import type { GatewayRequestContext, GatewayRequestHandlerOptions, RespondFn } from "./types.js";
 
 async function withHistoryState(run: () => Promise<void>) {
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     await captureRuntimeConfigAsyncReader()();
     await run();
   });
@@ -111,7 +119,7 @@ function createPersonalMetadataFixture() {
         },
       },
     },
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
   setRuntimeConfigSnapshot(config);
   const clients = new Set([client]);
   const metadata = { models: [], swarmEnabled: false };
@@ -172,7 +180,7 @@ it("serves notices to browser and native UI through worker history, startup, del
         display: false,
         content: `Private model prefix\n\n${guidance}`,
         provenance: { kind: "internal_system", sourceTool: "plugin:reviewer" },
-        __o: { pluginSteering: { ...plugin, displayText: guidance } },
+        __aurotrone: { pluginSteering: { ...plugin, displayText: guidance } },
       },
     });
     await sessions.appendTranscriptMessage(scope, {
@@ -202,7 +210,7 @@ it("serves notices to browser and native UI through worker history, startup, del
           expect(response.messages).toContainEqual(
             expect.objectContaining({
               ...visibleNote,
-              __o: expect.objectContaining({
+              __aurotrone: expect.objectContaining({
                 pluginSteering: expect.objectContaining(plugin),
               }),
             }),
@@ -221,13 +229,13 @@ it("serves notices to browser and native UI through worker history, startup, del
   }));
 
 it("chat.history reports the session agent's own verboseDefault", () =>
-  withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async (state) => {
+  withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async (state) => {
     const cfg = {
       agents: {
         defaults: { verboseDefault: "off" },
         entries: { main: {}, ops: { verboseDefault: "full" } },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     await state.writeConfig(cfg);
     setRuntimeConfigSnapshot(cfg);
     const context = await createHistoryReadContext({ getRuntimeConfig: () => cfg });
@@ -485,6 +493,175 @@ it.each(["chat.history", "chat.startup"] as const)(
   }),
 );
 
+it("reports only a saved silent reply at the active leaf to opted-in readers", () =>
+  withHistoryState(async () => {
+    const runId = "quiet-run";
+    const scope = await seedSession("silent-recovery", { status: "done", lastRunId: runId });
+    await appendText(scope, "Question", 1, "user", "question");
+    const context = await createHistoryReadContext();
+    const client = adminClient("silent-reader");
+    client.connect.client = {
+      ...client.connect.client,
+      id: GATEWAY_CLIENT_IDS.CONTROL_UI,
+      mode: "webchat",
+    };
+    const read = async (method = "chat.startup", cursor?: string) =>
+      expectSuccess(
+        await requestHistory(method, { sessionKey: scope.sessionKey, cursor }, context, client),
+      );
+    const initial = await read();
+    assert(typeof initial.deltaCursor === "string");
+    const append = (eventId: string, content: string, run = runId) =>
+      sessions.appendTranscriptMessage(scope, {
+        eventId,
+        message: { role: "assistant", content, stopReason: "end_turn", __aurotrone: { runId: run } },
+      });
+    await append("quiet", "NO_REPLY");
+    const legacy = await read();
+    expect(legacy.sessionInfo).toMatchObject({
+      sessionId: scope.sessionId,
+      lastRunId: runId,
+      status: "done",
+      hasActiveRun: false,
+      activeLeafEntryId: "quiet",
+    });
+    expect(legacy.sessionInfo).not.toHaveProperty("silentReplyRunId");
+    client.connect.caps = ["chat-history-silent-reply"];
+    expect(await read("chat.history", initial.deltaCursor)).toEqual({ kind: "reset" });
+    for (const method of ["chat.startup", "chat.history"]) {
+      const page = await read(method);
+      expect(page.messages).toEqual(legacy.messages);
+      expect(page.sessionInfo).toMatchObject({
+        silentReplyRunId: runId,
+        activeLeafEntryId: "quiet",
+      });
+    }
+    await append("empty", "");
+    expect((await read()).sessionInfo).not.toHaveProperty("silentReplyRunId");
+    await append("unrelated", "NO_REPLY", "different-run");
+    expect((await read()).sessionInfo).not.toHaveProperty("silentReplyRunId");
+    await append("delivered", "Delivered answer");
+    await append("after-answer", "NO_REPLY");
+    expect((await read()).sessionInfo).not.toHaveProperty("silentReplyRunId");
+  }));
+
+it.each([false, true])(
+  "distinguishes a silent reply from delivery outside a one-row page (delivered: %s)",
+  (delivered) =>
+    withHistoryState(async () => {
+      const runId = "bounded-run";
+      const scope = await seedSession("bounded-reply", { status: "done", lastRunId: runId });
+      const context = await createHistoryReadContext();
+      const client = adminClient("bounded-reader");
+      client.connect.client = {
+        ...client.connect.client,
+        id: GATEWAY_CLIENT_IDS.CONTROL_UI,
+        mode: "webchat",
+      };
+      client.connect.caps = ["chat-history-silent-reply"];
+      await appendText(scope, "Question", 1, "user", "question");
+      const append = (eventId: string, message: Record<string, unknown>) =>
+        sessions.appendTranscriptMessage(scope, {
+          eventId,
+          message: { ...message, __aurotrone: { runId } },
+        });
+      if (delivered) {
+        await append("delivered", {
+          role: "assistant",
+          content: "Here is your answer",
+          stopReason: "stop",
+        });
+      }
+      await append("call", {
+        role: "assistant",
+        stopReason: "toolUse",
+        content: [{ type: "toolCall", id: "read-1", name: "read", arguments: {} }],
+      });
+      await append("result", {
+        role: "toolResult",
+        toolName: "read",
+        toolCallId: "read-1",
+        content: [{ type: "text", text: "Read complete" }],
+      });
+      await append("quiet", { role: "assistant", content: "NO_REPLY", stopReason: "stop" });
+      const page = expectSuccess(
+        await requestHistory(
+          "chat.startup",
+          { sessionKey: scope.sessionKey, limit: 1 },
+          context,
+          client,
+        ),
+      );
+      expect(page.sessionInfo).toMatchObject({ lastRunId: runId, activeLeafEntryId: "quiet" });
+      expect(page.messages).toHaveLength(1);
+      if (delivered) {
+        expect(page.sessionInfo).not.toHaveProperty("silentReplyRunId");
+      } else {
+        expect(page.sessionInfo).toMatchObject({ silentReplyRunId: runId });
+      }
+    }),
+);
+
+it("keeps an unreceived command catalog out of an opted-in cursor delta", () =>
+  withHistoryState(async () => {
+    const session = await seedSession("cursor-catalog");
+    await appendText(session, "Retained", 1);
+    const commands = [{ name: "fixture", description: "x".repeat(24_000) }];
+    const context = await createHistoryReadContext({
+      readChatStartupProjection: async () => ({
+        commandsRevision: "current",
+        metadata: { commands, swarmEnabled: false },
+      }),
+    });
+    const client = adminClient("cursor-reader");
+    client.connect.client = {
+      ...client.connect.client,
+      id: GATEWAY_CLIENT_IDS.CONTROL_UI,
+      mode: "webchat",
+    };
+    const read = async (cursor?: string, revision?: string) =>
+      expectSuccess(
+        await requestHistory(
+          "chat.startup",
+          {
+            sessionKey: session.sessionKey,
+            cursor,
+            knownState: revision ? { commands: revision } : {},
+          },
+          context,
+          client,
+        ),
+      );
+    const initial = await read();
+    const cursor = initial.deltaCursor;
+    assert(typeof cursor === "string");
+    const legacy = await read(cursor);
+    expect(legacy).toMatchObject({ kind: "delta", messages: [], metadata: { commands } });
+    client.connect.caps = ["chat-cursor-commands-on-demand"];
+    const delta = await read(cursor);
+    expect(delta).toMatchObject({
+      kind: "delta",
+      deltaCursor: cursor,
+      messages: [],
+      sessionInfo: { sessionId: session.sessionId },
+    });
+    expect(delta.metadata).toMatchObject({ swarmEnabled: false });
+    expect(asOptionalRecord(delta.metadata)?.commands).toBeUndefined();
+    expect(asOptionalRecord(delta.stateRevision)?.commands).toBeUndefined();
+    expect(
+      Buffer.byteLength(serializeGatewayFrame({ type: "res", payload: legacy }).toString()) -
+        Buffer.byteLength(serializeGatewayFrame({ type: "res", payload: delta }).toString()),
+    ).toBeGreaterThan(24_000);
+    expect(await read(cursor, "stale")).toMatchObject({
+      metadata: { commands },
+      stateRevision: { commands: "current" },
+    });
+    const cached = await read(cursor, "current");
+    expect(asOptionalRecord(cached.metadata)?.commands).toBeUndefined();
+    expect(cached.stateRevision).toMatchObject({ commands: "current" });
+    expect(await read()).toMatchObject({ metadata: { commands } });
+  }));
+
 it.each(["", "First words."])(
   "publishes a run that starts during a cursor read (text %j)",
   (text) =>
@@ -675,7 +852,7 @@ it.each(["delta", "tail"] as const)(
               role: "assistant",
               content: [{ type: "text", text }],
               stopReason: "stop",
-              __o: { runId },
+              __aurotrone: { runId },
             },
           });
           handler.retireTranscript(
@@ -703,7 +880,7 @@ it.each(["delta", "tail"] as const)(
         const saved = {
           role: "assistant",
           content: [{ type: "text", text }],
-          __o: { id: "saved-first", runId },
+          __aurotrone: { id: "saved-first", runId },
         };
         expect(response).toMatchObject({
           messages: kind === "delta" ? [{ message: saved }] : [{ role: "user" }, saved],
@@ -724,6 +901,124 @@ it.each(["delta", "tail"] as const)(
       }
     }),
 );
+
+it("negotiates compact cursor envelopes without changing legacy or reset responses", () =>
+  withHistoryState(async () => {
+    const scope = await seedSession("compact-delta", { label: "Fixture ".repeat(250) });
+    await appendText(scope, "initial", 1, "user", "initial");
+    const context = await createHistoryReadContext();
+    const client = adminClient("compact-reader");
+    const call = async (cursor?: string) =>
+      expectSuccess(
+        await requestHistory(
+          "chat.history",
+          { sessionKey: scope.sessionKey, maxChars: 20_000, ...(cursor ? { cursor } : {}) },
+          context,
+          client,
+        ),
+      );
+    const initial = await call();
+    assert(typeof initial.deltaCursor === "string");
+    await appendText(scope, "first", 2, "user", "first");
+    await sessions.appendTranscriptMessage(scope, {
+      eventId: "second",
+      message: {
+        role: "assistant",
+        content: "second",
+        timestamp: 3,
+        __aurotrone: { runId: "run-compact" },
+      },
+    });
+    const legacy = await call(initial.deltaCursor);
+    client.connect.caps = ["chat-history-compact-delta-v1"];
+    const compact = await call(initial.deltaCursor);
+    expect(legacy.kind).toBe("delta");
+    expect(compact.kind).toBe("delta");
+    assert(Array.isArray(legacy.messages) && Array.isArray(compact.messages));
+    expect(legacy.messages).toHaveLength(2);
+    expect(compact.messages).toHaveLength(2);
+    for (let index = 0; index < 2; index++) {
+      const full = asOptionalRecord(legacy.messages[index]);
+      const row = asOptionalRecord(compact.messages[index]);
+      assert(full && row);
+      expect(full.session).toBeDefined();
+      expect(row).not.toHaveProperty("session");
+      expect(row).not.toHaveProperty("label");
+      expect(row).toMatchObject({
+        sessionKey: full.sessionKey,
+        agentId: full.agentId,
+        message: full.message,
+        messageId: full.messageId,
+        messageSeq: full.messageSeq,
+      });
+    }
+    const compactSecond = asOptionalRecord(compact.messages[1]);
+    const compactSecondMessage = asOptionalRecord(compactSecond?.message);
+    expect(asOptionalRecord(compactSecondMessage?.["__aurotrone"])?.runId).toBe("run-compact");
+    expect(compact.deltaCursor).toBe(legacy.deltaCursor);
+    const compactInfo = asOptionalRecord(compact.sessionInfo);
+    const legacyInfo = asOptionalRecord(legacy.sessionInfo);
+    assert(compactInfo && legacyInfo);
+    expect(compactInfo.snapshotAt).toEqual(expect.any(Number));
+    expect(legacyInfo.snapshotAt).toEqual(expect.any(Number));
+    const { snapshotAt: _compactAt, ...compactStableInfo } = compactInfo;
+    const { snapshotAt: _legacyAt, ...legacyStableInfo } = legacyInfo;
+    expect(compactStableInfo).toEqual(legacyStableInfo);
+    expect(compact.pendingInputs).toEqual(legacy.pendingInputs);
+    const serializedLegacy = JSON.parse(
+      serializeGatewayFrame({ type: "res", payload: legacy }).toString(),
+    ).payload;
+    const serializedCompact = JSON.parse(
+      serializeGatewayFrame({ type: "res", payload: compact }).toString(),
+    ).payload;
+    expect(Value.Check(ChatHistoryDeltaResultSchema, serializedLegacy)).toBe(true);
+    expect(Value.Check(ChatHistoryDeltaResultSchema, serializedCompact)).toBe(true);
+    const applyHistory = async (response: unknown) => {
+      const state = makeChatHost({
+        sessionKey: scope.sessionKey,
+        requestHandlers: { "chat.history": () => response },
+      });
+      const snapshot = {
+        deltaCursor: initial.deltaCursor as string,
+        messages: initial.messages as unknown[],
+        pagination: { hasMore: false, completeSnapshot: true } as const,
+        sessionId: scope.sessionId,
+      };
+      applyChatCacheSnapshot(state, snapshot);
+      cacheChatSessionSnapshot(
+        state.chatMessagesBySession!,
+        state,
+        { sessionKey: scope.sessionKey },
+        snapshot,
+      );
+      await loadChatHistory(state);
+      return state;
+    };
+    const legacyUi = await applyHistory(serializedLegacy);
+    const compactUi = await applyHistory(serializedCompact);
+    expect(compactUi.chatMessages).toEqual(legacyUi.chatMessages);
+    expect(compactUi.chatMessages).toHaveLength(3);
+    expect(compactUi.currentSessionId).toBe(scope.sessionId);
+    expect(compactUi.chatDisplayedLeafEntryId).toBe(legacyUi.chatDisplayedLeafEntryId);
+    const legacyBytes = Buffer.byteLength(JSON.stringify(serializedLegacy));
+    const compactBytes = Buffer.byteLength(JSON.stringify(serializedCompact));
+    expect(compactBytes).toBeLessThan(legacyBytes / 2);
+    assert(typeof compact.deltaCursor === "string");
+    const largeText = "large message ".repeat(700);
+    await appendText(scope, largeText, 4, "user", "large");
+    const compactLarge = await call(compact.deltaCursor);
+    client.connect.caps = [];
+    const legacyLarge = await call(compact.deltaCursor);
+    expect(compactLarge.kind).toBe("delta");
+    expect(JSON.stringify(compactLarge.messages)).toContain(largeText);
+    expect(Buffer.byteLength(JSON.stringify(compactLarge))).toBeLessThan(
+      Buffer.byteLength(JSON.stringify(legacyLarge)),
+    );
+    client.connect.caps = ["chat-history-compact-delta-v1"];
+    expect(await call("stale-cursor")).toEqual({ kind: "reset" });
+    client.connect.caps = [];
+    expect(await call("stale-cursor")).toEqual({ kind: "reset" });
+  }));
 
 it.each(["chat.history", "chat.startup"] as const)(
   "%s reuses measured history bytes while preserving the recovery boundary",
@@ -868,7 +1163,7 @@ it.each(["chat.history", "chat.startup"] as const)(
 );
 
 it("previews a retained personal account with read scope without changing its cleared default", () =>
-  withOTestState({ layout: "state-only", prepareProfileCatalog: true }, async () => {
+  withAurotroneTestState({ layout: "state-only", prepareProfileCatalog: true }, async () => {
     const { owner, authProfileId, metadata, readChatMetadata, request } =
       createPersonalMetadataFixture();
     using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
@@ -934,7 +1229,7 @@ it("reads the persisted session profile without contaminating neutral agent meta
   }));
 
 it("returns a typed selection error for an ownerless explicit fleet", async () => {
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: { ownership: "explicit", entries: { ops: {}, research: {} } },
   };
   const readChatMetadata = vi.fn();
@@ -1026,7 +1321,7 @@ it("projects manually linked Slack mentions for the captured account without rew
         role: "user",
         content: source,
         timestamp: 1,
-        __o: {
+        __aurotrone: {
           requesterOrigin: {
             sessionKey: scope.sessionKey,
             messageProvider: "slack",
@@ -1047,7 +1342,7 @@ it("projects manually linked Slack mentions for the captured account without rew
           role: "user",
           content: source,
           timestamp: 2,
-          __o: {
+          __aurotrone: {
             requesterOrigin: {
               sessionKey: scope.sessionKey,
               messageProvider: "slack",

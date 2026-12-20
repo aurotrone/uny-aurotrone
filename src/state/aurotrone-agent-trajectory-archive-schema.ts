@@ -1,5 +1,5 @@
 import { extractSqliteTableSchema } from "../infra/sqlite-schema-sql.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "./o-agent-schema.js";
+import { AUROTRONE_AGENT_SCHEMA_SQL } from "./aurotrone-agent-schema.js";
 
 const archiveStateSql = extractSqliteTableSchema(
   AUROTRONE_AGENT_SCHEMA_SQL,

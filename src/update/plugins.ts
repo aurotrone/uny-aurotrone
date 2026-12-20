@@ -1,15 +1,15 @@
 import { preparePostCorePluginConfig } from "../cli/update-cli/update-command-config.js";
 import { createPostCorePluginUpdateResult } from "../cli/update-cli/update-command-plugins-internals.js";
 import { updatePluginsAfterCoreUpdate } from "../cli/update-cli/update-command-plugins.js";
-import { resolveOPackageRoot } from "../infra/o-root.js";
+import { resolveAurotronePackageRoot } from "../infra/aurotrone-root.js";
 import type { UpdateChannel } from "../infra/update-channels.js";
 import { loadInstalledPluginIndexInstallRecords } from "../plugins/installed-plugin-index-records.js";
 import { withCommandProcessScope } from "../process/exec-spawn.js";
 import { createNonExitingRuntime } from "../runtime.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
-import { withExistingOStateDatabaseArtifactPreservingReadOnlyAsync } from "../state/o-state-db-readonly.js";
-import { readStateSchemaContentVersion } from "../state/o-state-db-schema-version.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
+import { withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync } from "../state/aurotrone-state-db-readonly.js";
+import { readStateSchemaContentVersion } from "../state/aurotrone-state-db-schema-version.js";
 import { readTrial } from "./store.js";
 
 export async function maintainPlugins(
@@ -20,7 +20,7 @@ export async function maintainPlugins(
   },
   bootInput?: NodeJS.ReadableStream,
 ) {
-  const schemaVersion = await withExistingOStateDatabaseArtifactPreservingReadOnlyAsync(
+  const schemaVersion = await withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync(
     ({ db }) => readStateSchemaContentVersion(db),
   );
   if (schemaVersion !== undefined && schemaVersion < AUROTRONE_STATE_SCHEMA_VERSION) {
@@ -39,7 +39,7 @@ export async function maintainPlugins(
       });
     }
   }
-  const root = await resolveOPackageRoot({
+  const root = await resolveAurotronePackageRoot({
     moduleUrl: import.meta.url,
     argv1: process.argv[1],
     cwd: process.cwd(),

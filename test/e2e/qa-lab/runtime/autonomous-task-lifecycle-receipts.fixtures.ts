@@ -68,7 +68,7 @@ export function stateDatabasePath(gateway: QaGatewayChild): string {
   if (!stateDir) {
     throw new Error("QA Gateway did not expose its isolated state directory");
   }
-  return path.join(stateDir, "state", "o.sqlite");
+  return path.join(stateDir, "state", "aurotrone.sqlite");
 }
 
 export function countExecutionContexts(gateway: QaGatewayChild): number {

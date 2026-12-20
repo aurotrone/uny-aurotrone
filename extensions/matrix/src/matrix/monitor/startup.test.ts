@@ -3,8 +3,8 @@ import type { MatrixProfileSyncResult } from "../profile.js";
 import type { MatrixOwnDeviceVerificationStatus } from "../sdk.js";
 import { runMatrixStartupMaintenance } from "./startup.js";
 const deps = vi.hoisted(() => ({
-  listStaleOMatrixDevices:
-    vi.fn<typeof import("../device-health.js").listStaleOMatrixDevices>(),
+  listStaleAurotroneMatrixDevices:
+    vi.fn<typeof import("../device-health.js").listStaleAurotroneMatrixDevices>(),
   syncMatrixOwnProfile: vi.fn<typeof import("../profile.js").syncMatrixOwnProfile>(),
   ensureMatrixStartupVerification:
     vi.fn<typeof import("./startup-verification.js").ensureMatrixStartupVerification>(),
@@ -13,7 +13,7 @@ const deps = vi.hoisted(() => ({
 }));
 vi.mock("../device-health.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../device-health.js")>()),
-  listStaleOMatrixDevices: deps.listStaleOMatrixDevices,
+  listStaleAurotroneMatrixDevices: deps.listStaleAurotroneMatrixDevices,
 }));
 vi.mock("../profile.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../profile.js")>()),
@@ -66,7 +66,7 @@ function createProfileSyncResult(
 }
 describe("runMatrixStartupMaintenance", () => {
   beforeEach(() => {
-    deps.listStaleOMatrixDevices.mockReset().mockReturnValue([]);
+    deps.listStaleAurotroneMatrixDevices.mockReset().mockReturnValue([]);
     deps.syncMatrixOwnProfile.mockReset().mockResolvedValue(createProfileSyncResult());
     deps.ensureMatrixStartupVerification.mockReset().mockResolvedValue({
       kind: "verified",
@@ -135,7 +135,7 @@ describe("runMatrixStartupMaintenance", () => {
   });
   it("reports stale devices, pending verification, and restored legacy backups", async () => {
     const params = createParams();
-    deps.listStaleOMatrixDevices.mockReturnValue([
+    deps.listStaleAurotroneMatrixDevices.mockReturnValue([
       { deviceId: "DEV123", displayName: "Aurotrone Device", current: false },
     ]);
     deps.ensureMatrixStartupVerification.mockResolvedValue({

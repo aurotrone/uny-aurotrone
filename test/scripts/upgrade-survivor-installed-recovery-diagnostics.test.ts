@@ -32,7 +32,7 @@ function fixture() {
       TMPDIR: root,
       NODE_OPTIONS: "--no-warnings",
       AUROTRONE_STATE_DIR: state,
-      AUROTRONE_CONFIG_PATH: path.join(state, "o.json"),
+      AUROTRONE_CONFIG_PATH: path.join(state, "aurotrone.json"),
     },
   };
 }
@@ -51,7 +51,7 @@ it("observes the refused notice without another service-manager command", () => 
   const specPath = path.join(f.root, "observer.json");
   const paramsPath = path.join(f.root, "handoff.json");
   const helper = path.join(f.root, "helper.cjs");
-  const stateDatabasePath = path.join(f.state, "o.sqlite");
+  const stateDatabasePath = path.join(f.state, "aurotrone.sqlite");
   const logPath = path.join(f.root, "helper.log");
   const noticeReceipt = path.join(f.root, "notice-receipt.json");
   const preservedNotice = path.join(f.root, "refused-notice.json");
@@ -71,7 +71,7 @@ it("observes the refused notice without another service-manager command", () => 
     runId: "run",
     handoffId: "handoff",
     action: "update",
-    commandArgv: [node, path.join(f.root, "o.mjs"), "update"],
+    commandArgv: [node, path.join(f.root, "aurotrone.mjs"), "update"],
     stateDatabasePath,
     logPath,
   });
@@ -139,12 +139,12 @@ it.each(["available", "unavailable", "published-failure"])(
         buildId,
         commit: "a".repeat(40),
       });
-      fs.writeFileSync(path.join(root, "o.mjs"), "");
+      fs.writeFileSync(path.join(root, "aurotrone.mjs"), "");
       fs.writeFileSync(path.join(root, "dist/cli/daemon-cli.js"), "export {};\n");
     }
     fs.writeFileSync(
       path.join(baseline, "dist/cli/daemon-cli.js"),
-      `globalThis[Symbol.for('o.workerCpuSources')] = {};
+      `globalThis[Symbol.for('aurotrone.workerCpuSources')] = {};
        ${publishedFailure ? `process.stderr.write(${JSON.stringify(privateData)}); throw new Error(${JSON.stringify(secret)});` : ""}
        export {};\n`,
     );
@@ -163,7 +163,7 @@ it.each(["available", "unavailable", "published-failure"])(
       import { fail } from './failing-worker-fixture.mjs';
       async function startManagedServiceUpdateHandoff() {
         setInterval(() => {}, 1000);
-        if (globalThis[Symbol.for('o.workerCpuSources')]) {
+        if (globalThis[Symbol.for('aurotrone.workerCpuSources')]) {
           throw new Error('Published runtime contaminated the candidate process');
         }
         try { fail(); } catch (cause) {
@@ -233,19 +233,19 @@ it.skipIf(process.platform === "win32")(
     fs.mkdirSync(path.join(harness, "scripts/e2e/lib"), { recursive: true });
     fs.symlinkSync(owner, path.join(harness, "scripts/e2e/lib/upgrade-survivor"), "dir");
     fs.writeFileSync(
-      path.join(harness, "scripts/lib/o-e2e-instance.sh"),
+      path.join(harness, "scripts/lib/aurotrone-e2e-instance.sh"),
       `
-    o_e2e_eval_test_state_from_b64() { :; }
-    o_test_state_create() { :; }
-    o_e2e_install_package() {
+    aurotrone_e2e_eval_test_state_from_b64() { :; }
+    aurotrone_test_state_create() { :; }
+    aurotrone_e2e_install_package() {
       "$FIXTURE_NODE" -e 'console.error(process.env.FIXTURE_SECRET); process.exit(23)' >"$1" 2>&1
     }
   `,
     );
     const script = fs
       .readFileSync(path.join(owner, "installed-recovery.sh"), "utf8")
-      .replaceAll("/tmp/o-release-harness", harness)
-      .replace("/tmp/o-installed-recovery", path.join(f.root, "runtime"));
+      .replaceAll("/tmp/aurotrone-release-harness", harness)
+      .replace("/tmp/aurotrone-installed-recovery", path.join(f.root, "runtime"));
     const result = runProcess(
       "/bin/bash",
       ["-c", script],

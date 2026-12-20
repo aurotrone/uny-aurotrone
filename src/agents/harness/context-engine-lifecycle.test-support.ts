@@ -1,4 +1,4 @@
-import type { AgentMessage } from "o/plugin-sdk/agent-core";
+import type { AgentMessage } from "aurotrone/plugin-sdk/agent-core";
 import { vi } from "vitest";
 import type { ContextEngine } from "../../context-engine/types.js";
 

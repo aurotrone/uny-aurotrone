@@ -5,7 +5,7 @@ import {
 } from "../config/io.invalid-config.js";
 import type { ConfigWriteOptions } from "../config/io.js";
 import { applyMergePatch, createMergePatch, mergePatchConflicts } from "../config/merge-patch.js";
-import type { ConfigFileSnapshot, OConfig } from "../config/types.o.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.aurotrone.js";
 import { ProviderAuthConfigApplyError } from "../shared/provider-auth-result.js";
 import { transformConfigWithPendingPluginInstalls } from "./install-record-commit.js";
 import {
@@ -15,7 +15,7 @@ import {
 
 const patchOptions = { mergeObjectArraysById: true };
 
-export function createProviderAuthConfigPatch(base: OConfig, next: OConfig) {
+export function createProviderAuthConfigPatch(base: AurotroneConfig, next: AurotroneConfig) {
   return createMergePatch(
     applyProviderAuthConfigPatchWithNormalization(base, {}),
     applyProviderAuthConfigPatchWithNormalization(next, {}),
@@ -24,14 +24,14 @@ export function createProviderAuthConfigPatch(base: OConfig, next: OConfig) {
 }
 
 export async function writeProviderAuthConfig(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   configSnapshot: ConfigFileSnapshot;
   configPatch: unknown;
   credentialsSaved: boolean;
-  finalizeConfig?: (next: OConfig, current: OConfig) => OConfig;
+  finalizeConfig?: (next: AurotroneConfig, current: AurotroneConfig) => AurotroneConfig;
   beforeCommit?: () => void;
   writeOptions?: ConfigWriteOptions;
-}): Promise<OConfig> {
+}): Promise<AurotroneConfig> {
   const configPatch = normalizeProviderAuthRows(params.configPatch);
   const loginConfig = applyProviderAuthConfigPatchWithNormalization(params.config, {});
   const sourceConfig = applyProviderAuthConfigPatchWithNormalization(
@@ -66,7 +66,7 @@ export async function writeProviderAuthConfig(params: {
             );
           }
           // SAFETY: The patch derives from typed config; the config owner validates it before writing.
-          next = applyMergePatch(next, configPatch, patchOptions) as OConfig;
+          next = applyMergePatch(next, configPatch, patchOptions) as AurotroneConfig;
         }
         next = params.finalizeConfig ? params.finalizeConfig(next, current) : next;
         next = applyProviderAuthConfigPatchWithNormalization(next, {});

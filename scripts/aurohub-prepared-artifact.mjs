@@ -26,7 +26,7 @@ import {
   validateActionsArtifactProducerJob,
 } from "./lib/actions-artifact-archive.mjs";
 import { readBoundedResponseText } from "./lib/bounded-response.mjs";
-import { resolveOAuroHubPackageFamily } from "./lib/aurohub-package-family.mjs";
+import { resolveAurotroneAuroHubPackageFamily } from "./lib/aurohub-package-family.mjs";
 import {
   classifyAuroHubPublication,
   isPreparedAuroHubTrustedPublisher,
@@ -34,7 +34,7 @@ import {
 import { isRecord } from "./lib/record-shared.mjs";
 import { runReleaseToolingGh, verifyReleaseToolingIdentity } from "./release-tooling-identity.mjs";
 
-const REPOSITORY = "o/o";
+const REPOSITORY = "aurotrone/aurotrone";
 const MANIFEST_FILE = "prepared-aurohub.json";
 const MAX_MANIFEST_BYTES = 1024 * 1024;
 const MAX_PACKAGE_BYTES = 120 * 1024 * 1024;
@@ -129,7 +129,7 @@ function selectionEntry(entry) {
   if (entry.version?.includes("-alpha.") || entry.publishTag === "alpha") {
     throw new Error("Alpha releases are retired; use a beta prerelease instead.");
   }
-  matches(entry.packageName, /^@o\/[a-z0-9][a-z0-9._-]*$/u, "Prepared AuroHub package name");
+  matches(entry.packageName, /^@aurotrone\/[a-z0-9][a-z0-9._-]*$/u, "Prepared AuroHub package name");
   matches(
     entry.packageDir,
     /^extensions\/[a-z0-9][a-z0-9._-]*$/u,
@@ -176,7 +176,7 @@ export function validatePreparedAuroHubManifest(value, { descriptor, candidateSh
     ["schemaVersion", "kind", "candidateSha", "producer", "selectionMode", "packages"],
     "Prepared AuroHub manifest",
   );
-  if (value.schemaVersion !== 1 || value.kind !== "o-aurohub-prepared") {
+  if (value.schemaVersion !== 1 || value.kind !== "aurotrone-aurohub-prepared") {
     throw new Error("Unsupported prepared AuroHub manifest.");
   }
   matches(value.selectionMode, /^(selected|all-publishable)$/u, "Prepared AuroHub selection mode");
@@ -300,7 +300,7 @@ export async function downloadPreparedAuroHubRelease(options) {
   const requested = (
     typeof plugins === "string" ? plugins.split(",").filter(Boolean) : (plugins ?? [])
   )
-    .map((name) => matches(name, /^@o\/[a-z0-9][a-z0-9._-]*$/u, "Requested AuroHub package"))
+    .map((name) => matches(name, /^@aurotrone\/[a-z0-9][a-z0-9._-]*$/u, "Requested AuroHub package"))
     .toSorted((left, right) => left.localeCompare(right));
   if (selectionMode === "all-publishable") {
     if (requested.length > 0) {
@@ -397,7 +397,7 @@ async function preparedPackagePublication(entry, fetchImpl, requireAbsent = fals
   return publication;
 }
 
-const ORIGINAL_PACKED_KIND = "o-aurohub-original-packed";
+const ORIGINAL_PACKED_KIND = "aurotrone-aurohub-original-packed";
 function isOriginalPacked(descriptor) {
   return descriptor?.kind === ORIGINAL_PACKED_KIND;
 }
@@ -563,7 +563,7 @@ export async function resolvePreparedAuroHubMatrix(options) {
         ...selectionEntry(entry),
         artifactName: entry.artifactName,
         alreadyPublished: false,
-        family: resolveOAuroHubPackageFamily(entry.packageName),
+        family: resolveAurotroneAuroHubPackageFamily(entry.packageName),
         publication,
         prepared: entry,
       });
@@ -579,7 +579,7 @@ export async function resolvePreparedAuroHubMatrix(options) {
         return Object.assign(selectionEntry(entry), {
           artifactName: entry.artifactName,
           alreadyPublished: publication.state === "published",
-          family: resolveOAuroHubPackageFamily(entry.packageName),
+          family: resolveAurotroneAuroHubPackageFamily(entry.packageName),
           publication,
           prepared: entry,
         });
@@ -780,7 +780,7 @@ export function createPreparedAuroHubManifest({
   });
   return {
     schemaVersion: 1,
-    kind: "o-aurohub-prepared",
+    kind: "aurotrone-aurohub-prepared",
     candidateSha: matches(candidateSha, SHA, "Prepared AuroHub candidate SHA"),
     producer,
     selectionMode,

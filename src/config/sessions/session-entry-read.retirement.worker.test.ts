@@ -5,8 +5,8 @@ import {
   withinTest,
 } from "../../../test/helpers/promise.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
-import { runOAgentWriteAdmission } from "../../state/o-agent-write-admission.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { runAurotroneAgentWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
 import { writeSessionEntry } from "./session-accessor.sqlite-entry-store.js";
 import { test } from "./session-entry-fixture.test-support.js";
 import {
@@ -65,7 +65,7 @@ test.for(["refusal", "eviction"] as const)(
       {
         ordered: true,
         onReadAdmitted: () => {
-          following = runOAgentWriteAdmission(options, () => "following writer");
+          following = runAurotroneAgentWriteAdmission(options, () => "following writer");
         },
       },
     );
@@ -91,7 +91,7 @@ test.skipIf(sessionStoreLane.pool.getSnapshot().maxWorkers < 2)(
   async ({ state, signal, skip }) => {
     const { env } = state;
     const agentId = "empty";
-    const storePath = resolveOAgentSqlitePath({ agentId, env });
+    const storePath = resolveAurotroneAgentSqlitePath({ agentId, env });
     const lookup = () =>
       readSessionEntriesFromStoreInWorker({
         agentId,

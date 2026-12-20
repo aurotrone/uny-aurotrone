@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const isProviderApiKeyConfiguredAsyncMock = vi.hoisted(() => vi.fn(async () => true));
 
-vi.mock("o/plugin-sdk/provider-auth", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/provider-auth")>()),
+vi.mock("aurotrone/plugin-sdk/provider-auth", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-auth")>()),
   isProviderApiKeyConfiguredAsync: isProviderApiKeyConfiguredAsyncMock,
 }));
 

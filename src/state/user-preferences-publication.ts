@@ -4,11 +4,11 @@ import { stageSqliteTransactionState } from "../infra/sqlite-post-commit.js";
 import type { RetainedWorkerTransactionAdmission } from "../infra/sqlite-worker-operation-settlement.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
-import type { OStateDatabaseReadAdmission } from "./o-state-db-async-lifecycle.js";
+import type { AurotroneStateDatabaseReadAdmission } from "./aurotrone-state-db-async-lifecycle.js";
 import {
-  registerOStateDatabaseLifecycleListener,
-  requireOStateDatabaseIdentity,
-} from "./o-state-db-cache.js";
+  registerAurotroneStateDatabaseLifecycleListener,
+  requireAurotroneStateDatabaseIdentity,
+} from "./aurotrone-state-db-cache.js";
 import { readUserProfileVersion } from "./user-profile-events.js";
 
 type PreferenceChange = { profileId: string; keys: readonly string[] };
@@ -19,10 +19,10 @@ type PreferencePublication = {
   readers: Set<Promise<void>>;
 };
 const publications = resolveGlobalSingleton(
-  Symbol.for("o.userPreferences.publications"),
+  Symbol.for("aurotrone.userPreferences.publications"),
   () => {
     const stores = new Map<string, PreferencePublication>();
-    registerOStateDatabaseLifecycleListener((event) => {
+    registerAurotroneStateDatabaseLifecycleListener((event) => {
       if (event.kind !== "opened" && event.identity) {
         stores.delete(event.identity.key);
       }
@@ -53,7 +53,7 @@ function affectsSidebarOrder(
 }
 
 export function readPublishedSidebarOrder(
-  admission: OStateDatabaseReadAdmission,
+  admission: AurotroneStateDatabaseReadAdmission,
   profileId: string,
   aliases: ReadonlySet<string>,
   load: () => Promise<readonly string[]>,
@@ -88,7 +88,7 @@ export function publishUserPreferencesChange(
   change?: PreferenceChange,
 ): void {
   const finish = beginPublication(
-    publication(requireOStateDatabaseIdentity({ db }).key),
+    publication(requireAurotroneStateDatabaseIdentity({ db }).key),
     change,
   );
   if (!stageSqliteTransactionState(db, { commit: finish, rollback: finish, invalidate: finish })) {
@@ -97,7 +97,7 @@ export function publishUserPreferencesChange(
 }
 
 export function beginUserPreferenceMutation(
-  admission: OStateDatabaseReadAdmission,
+  admission: AurotroneStateDatabaseReadAdmission,
   change?: PreferenceChange,
 ) {
   admission.assertCurrent();
@@ -148,7 +148,7 @@ async function readAfterPreferenceWrites<T>(
   return read();
 }
 
-export function captureUserPreferenceRead(admission: OStateDatabaseReadAdmission) {
+export function captureUserPreferenceRead(admission: AurotroneStateDatabaseReadAdmission) {
   const current = publication(admission.identity.key);
   return readAfterPreferenceWrites(current, () => {
     admission.assertCurrent();
@@ -167,7 +167,7 @@ export function captureUserPreferenceRead(admission: OStateDatabaseReadAdmission
 }
 
 export async function waitForUserPreferenceReadPermits(
-  admission: OStateDatabaseReadAdmission,
+  admission: AurotroneStateDatabaseReadAdmission,
 ) {
   const current = publication(admission.identity.key);
   while (current.readers.size) {
@@ -177,13 +177,13 @@ export async function waitForUserPreferenceReadPermits(
 }
 
 export function assertUserPreferenceWriteNotHeld(db: EngineConnection): void {
-  if (publication(requireOStateDatabaseIdentity({ db }).key).readers.size) {
+  if (publication(requireAurotroneStateDatabaseIdentity({ db }).key).readers.size) {
     throw new Error("Personal session pins are retained by session maintenance; retry the write.");
   }
 }
 
 export function retainUserPreferenceRead(
-  admission: OStateDatabaseReadAdmission,
+  admission: AurotroneStateDatabaseReadAdmission,
   isCurrent: () => boolean,
   operation: RetainedWorkerTransactionAdmission,
 ): void {

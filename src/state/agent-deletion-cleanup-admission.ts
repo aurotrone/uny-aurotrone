@@ -6,10 +6,10 @@ import type { SqliteWorkerAdmissionRequest } from "../infra/sqlite-worker-operat
 import type { RetainedWorkerTransactionAdmission } from "../infra/sqlite-worker-operation-settlement.js";
 import { recordWorkerMessage } from "../infra/worker-message-metrics.js";
 import { getAgentDeletionDatabaseCleanup } from "./agent-deletion-cleanup.js";
-import type { OAgentDatabaseOptions } from "./o-agent-db-contract.js";
+import type { AurotroneAgentDatabaseOptions } from "./aurotrone-agent-db-contract.js";
 
 export function captureAgentDeletionCleanupAdmission(
-  options: OAgentDatabaseOptions,
+  options: AurotroneAgentDatabaseOptions,
   operation: RetainedWorkerTransactionAdmission,
   assertSourceCurrent: () => void,
 ) {

@@ -7,7 +7,7 @@ import { readGatewayForcedRestartSummary, warnAboutGatewayRestartStorm } from ".
 const { findForeignLaunchdJobs } = vi.hoisted(() => ({
   findForeignLaunchdJobs: vi.fn(async () => [
     {
-      label: "ai.o.test.storm",
+      label: "ai.aurotrone.test.storm",
       keepAlive: true,
       gatewayActions: ["restart"],
       safeToRemove: true,
@@ -22,7 +22,7 @@ const warn = vi.fn();
 let env: NodeJS.ProcessEnv;
 
 beforeEach(() => {
-  env = { AUROTRONE_STATE_DIR: dirs.make("o-restart-storm-") };
+  env = { AUROTRONE_STATE_DIR: dirs.make("aurotrone-restart-storm-") };
   vi.useFakeTimers({ now: new Date("2026-09-01T12:00:00.000Z") });
   vi.clearAllMocks();
 });

@@ -3,7 +3,7 @@ import type { GatewayServiceCommandConfig } from "../../daemon/service-types.js"
 import { resolveUpdatedGatewayRestartPort } from "./update-command-service-plan.js";
 
 const command = (foreignServiceAccount?: string): GatewayServiceCommandConfig => ({
-  programArguments: ["/usr/bin/o", "gateway", "--port", "29171"],
+  programArguments: ["/usr/bin/aurotrone", "gateway", "--port", "29171"],
   ...(foreignServiceAccount ? { foreignServiceAccount } : {}),
 });
 

@@ -2,7 +2,7 @@ import {
   normalizeProviderId,
   normalizeProviderIdForAuth,
 } from "@aurotrone/model-catalog-core/provider-id";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { normalizePluginsConfig } from "../plugins/config-state.js";
 import { passesManifestOwnerBasePolicy } from "../plugins/manifest-owner-policy.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
@@ -31,7 +31,7 @@ import {
 
 export function createCliRuntimeModelAuthEvaluator(
   params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     authStore: AuthProfileStore;
     agentId?: string;
     metadataSnapshot?: PluginMetadataSnapshot;

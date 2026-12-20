@@ -1,7 +1,7 @@
 import { expectDefined } from "@aurotrone/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { stripAnsi } from "../../packages/terminal-core/src/ansi.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { GatewayProbeResult } from "../gateway/probe.js";
 import type { GatewayBonjourBeacon } from "../infra/bonjour-discovery.js";
 import type { SshResolvedConfig } from "../infra/ssh-config.js";
@@ -170,7 +170,7 @@ function requireSshForwardCall(index = 0): Record<string, unknown> {
   return call as Record<string, unknown>;
 }
 
-function makeRemoteGatewayConfig(url: string, token = "rtok", localToken = "ltok"): OConfig {
+function makeRemoteGatewayConfig(url: string, token = "rtok", localToken = "ltok"): AurotroneConfig {
   return {
     gateway: {
       mode: "remote",
@@ -197,7 +197,7 @@ function mockLocalTokenEnvRefConfig(envTokenId = "MISSING_GATEWAY_TOKEN") {
   } as never);
 }
 
-const localGatewayConfig = (token = "ltok", tls = false): OConfig => ({
+const localGatewayConfig = (token = "ltok", tls = false): AurotroneConfig => ({
   gateway: {
     mode: "local",
     auth: { mode: "token", token },
@@ -456,7 +456,7 @@ describe("gateway-status command", () => {
         config: {
           ...createSecretRefGatewayConfig({ gatewayMode: "remote" }),
           discovery: {
-            wideArea: { domain: "o.internal" },
+            wideArea: { domain: "aurotrone.internal" },
           },
         },
         issues: [],
@@ -625,7 +625,7 @@ describe("gateway-status command", () => {
   it.each([false, true])(
     "requires a resolved discovery host for ssh-auto (resolved=%s)",
     async (resolved) => {
-      await withEnvAsync({ USER: "aarav" }, async () => {
+      await withEnvAsync({ USER: "aurotrone" }, async () => {
         readBestEffortConfig.mockResolvedValueOnce(makeRemoteGatewayConfig("", "", "ltok"));
         discoverGatewayBeacons.mockResolvedValueOnce([
           { instanceName: "bad", tailnetDns: "-V" },
@@ -638,7 +638,7 @@ describe("gateway-status command", () => {
 
         expect(startSshPortForward).toHaveBeenCalledTimes(resolved ? 1 : 0);
         if (resolved) {
-          expect(requireSshForwardCall().target).toBe("aarav@goodhost:2222");
+          expect(requireSshForwardCall().target).toBe("aurotrone@goodhost:2222");
         }
       });
     },
@@ -649,19 +649,19 @@ describe("gateway-status command", () => {
     { host: "studio.example", ssh: "alias:22", port: 22, sshIdentity: undefined },
     { host: "studio.example", ssh: undefined, port: 22, sshIdentity: "/tmp/explicit_id" },
   ])("resolves SSH port and identity", async ({ host, ssh, port, sshIdentity }) => {
-    await withEnvAsync({ USER: "aarav" }, async () => {
+    await withEnvAsync({ USER: "aurotrone" }, async () => {
       readBestEffortConfig.mockResolvedValueOnce(
         makeRemoteGatewayConfig(`ws://${host.includes(":") ? `[${host}]` : host}:18789`),
       );
       resolveSshConfig.mockResolvedValueOnce({
-        user: "aarav",
+        user: "aurotrone",
         host,
         port,
         identityFiles: ["/tmp/id_ed25519"],
       });
       await run({ ssh, sshIdentity });
       expect(requireSshForwardCall()).toMatchObject({
-        target: `aarav@${host.includes(":") ? `[${host}]` : host}:${port}`,
+        target: `aurotrone@${host.includes(":") ? `[${host}]` : host}:${port}`,
         identity: sshIdentity ?? "/tmp/id_ed25519",
       });
     });

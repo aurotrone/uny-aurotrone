@@ -9,7 +9,7 @@ export function registerTabAccessEvents({
   scheduleTabsSync,
   detachDebugger,
   pauseTab,
-  removeTabFromOGroup,
+  removeTabFromAurotroneGroup,
   runAccessMutation,
 }) {
   const chrome = globalThis.chrome;
@@ -53,7 +53,7 @@ export function registerTabAccessEvents({
           await pauseTab(source.tabId);
         } else {
           policy.invalidateTab(source.tabId);
-          await removeTabFromOGroup(source.tabId);
+          await removeTabFromAurotroneGroup(source.tabId);
           scheduleTabsSync();
         }
       } finally {

@@ -8,7 +8,7 @@ import { createWebSearchTool } from "../agents/tools/web-search.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { listWebSearchProviders, runWebSearch } from "../web-search/runtime.js";
 import { pluginFixtureConfig } from "./loader-fixture-builders.test-support.js";
-import { loadOPlugins } from "./loader.js";
+import { loadAurotronePlugins } from "./loader.js";
 import { createPluginCache, retirePluginCache, withPluginCache } from "./plugin-cache.js";
 import { getPluginInstance } from "./plugin-instance-scope.js";
 import { drainTimeout } from "./plugin-instance.test-support.js";
@@ -35,7 +35,7 @@ it.each(["ordinary", "timed-out"] as const)(
     const readEvent = `${event}:read`;
     writeTree(pluginRoot, {
       "package.json": { name: "search-fixture", aurotrone: { extensions: ["./index.cjs"] } },
-      "o.plugin.json": {
+      "aurotrone.plugin.json": {
         id: "search-fixture",
         contracts: { webSearchProviders: ["fixture-search"] },
         configSchema: { type: "object", properties: {} },
@@ -60,7 +60,7 @@ module.exports = { id: "search-fixture", register(api) {
       tools: { web: { search: { provider: "fixture-search" } } },
     };
     const cache = createPluginCache();
-    const registry = withPluginCache(cache, () => loadOPlugins({ config }));
+    const registry = withPluginCache(cache, () => loadAurotronePlugins({ config }));
     const { plugins } = registry;
     const record = expectDefined(
       plugins.find((entry) => entry.id === "search-fixture"),
@@ -96,7 +96,7 @@ module.exports = { id: "search-fixture", register(api) {
       expect(readers).toHaveLength(50);
       expect(new Set(readers.map((reader) => reader.filename)).size).toBe(1);
       const filename = expectDefined(readers[0], "captured reader").filename;
-      expect(filename).toContain("o-plugin-build-");
+      expect(filename).toContain("aurotrone-plugin-build-");
       vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       retirement = instance.dispose();
       await nextTurn();
@@ -169,7 +169,7 @@ function writeSearchPlugin(
       : "";
   writeTree(path.join(dir, id), {
     "package.json": { name: id, aurotrone: { extensions: ["./index.cjs"] } },
-    "o.plugin.json": {
+    "aurotrone.plugin.json": {
       id,
       activation: { onStartup: false },
       contracts: { webSearchProviders: [id] },
@@ -230,7 +230,7 @@ it("registers unrecorded web-search providers once per generation and only for t
   ) =>
     withPluginCache(cache, () =>
       withPluginRuntimeGenerationRegistryScope(
-        loadOPlugins({
+        loadAurotronePlugins({
           config,
           onlyPluginIds: ["pinned-broker"],
           cache: true,
@@ -357,7 +357,7 @@ it("loads bundled and external delegates on demand for direct sandboxed web_sear
   const cache = createPluginCache();
   try {
     await withPluginCache(cache, async () => {
-      const generation = loadOPlugins({
+      const generation = loadAurotronePlugins({
         config,
         onlyPluginIds: ["bundled-broker"],
         cache: true,
@@ -436,7 +436,7 @@ it("keeps caller-wide plugin disablement when bundled compat applies to lazy web
   const cache = createPluginCache();
   try {
     await withPluginCache(cache, async () => {
-      const generation = loadOPlugins({
+      const generation = loadAurotronePlugins({
         config,
         onlyPluginIds: ["bundled-broker"],
         cache: true,

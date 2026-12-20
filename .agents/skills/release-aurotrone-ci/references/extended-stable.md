@@ -14,7 +14,7 @@ pnpm ci:full-release \
   --admission-workflow-sha "$PUBLISHER_SHA" \
   --admission-workflow-ref main \
   -f validation_purpose=publish \
-  -f publication_selection_json='{"route":"extended-stable","npmDistTag":"extended-stable","publishAurotroneNpm":true,"pluginPublishScope":"all-publishable","plugins":[]}' \
+  -f publication_selection_json='{"route":"extended-stable","npmDistTag":"extended-stable","publishOpenauroNpm":true,"pluginPublishScope":"all-publishable","plugins":[]}' \
   -f release_profile=stable \
   -f run_release_soak=true \
   -f fail_fast=false \

@@ -1,28 +1,28 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.AndroidScreenshotFixture
-import ai.o.app.AndroidScreenshotScene
-import ai.o.app.ChatDraft
-import ai.o.app.ChatDraftPlacement
-import ai.o.app.GatewayConnectionDisplay
-import ai.o.app.GatewayCredentials
-import ai.o.app.MainViewModel
-import ai.o.app.NodeApp
-import ai.o.app.NodeRuntime
-import ai.o.app.NodeRuntimeMode
-import ai.o.app.SecurePrefs
-import ai.o.app.bindNodeRuntimeTestFixture
-import ai.o.app.chat.ChatComposerOwner
-import ai.o.app.closeNodeRuntimeTestFixture
-import ai.o.app.drainWithMainLooper
-import ai.o.app.gateway.DeviceAuthStore
-import ai.o.app.gateway.DeviceIdentityStore
-import ai.o.app.gateway.GatewayEndpoint
-import ai.o.app.gateway.GatewayProxyCredentials
-import ai.o.app.gateway.GatewayProxySaveResult
-import ai.o.app.gateway.GatewayRegistryEntry
-import ai.o.app.gateway.GatewayRegistryEntryKind
-import ai.o.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.AndroidScreenshotFixture
+import ai.aurotrone.app.AndroidScreenshotScene
+import ai.aurotrone.app.ChatDraft
+import ai.aurotrone.app.ChatDraftPlacement
+import ai.aurotrone.app.GatewayConnectionDisplay
+import ai.aurotrone.app.GatewayCredentials
+import ai.aurotrone.app.MainViewModel
+import ai.aurotrone.app.NodeApp
+import ai.aurotrone.app.NodeRuntime
+import ai.aurotrone.app.NodeRuntimeMode
+import ai.aurotrone.app.SecurePrefs
+import ai.aurotrone.app.bindNodeRuntimeTestFixture
+import ai.aurotrone.app.chat.ChatComposerOwner
+import ai.aurotrone.app.closeNodeRuntimeTestFixture
+import ai.aurotrone.app.drainWithMainLooper
+import ai.aurotrone.app.gateway.DeviceAuthStore
+import ai.aurotrone.app.gateway.DeviceIdentityStore
+import ai.aurotrone.app.gateway.GatewayEndpoint
+import ai.aurotrone.app.gateway.GatewayProxyCredentials
+import ai.aurotrone.app.gateway.GatewayProxySaveResult
+import ai.aurotrone.app.gateway.GatewayRegistryEntry
+import ai.aurotrone.app.gateway.GatewayRegistryEntryKind
+import ai.aurotrone.app.ui.design.AuroDesignTheme
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -167,12 +167,12 @@ class SetupQrSelectionTest {
     val processing = AtomicBoolean(false)
     val handled = AtomicBoolean(false)
     val active = AtomicBoolean(true)
-    val valid = setupCode("wss://gateway.invalid/o")
+    val valid = setupCode("wss://gateway.invalid/aurotrone")
     // Exercise the existing CameraX callback without exporting a production test hook or
     // requiring camera hardware. Native image conversion and ML Kit are external boundaries.
     val analyze =
       Class
-        .forName("ai.o.app.ui.OnboardingFlowKt")
+        .forName("ai.aurotrone.app.ui.OnboardingFlowKt")
         .getDeclaredMethod(
           "analyzeSetupQrFrame",
           ImageProxy::class.java,
@@ -247,7 +247,7 @@ class SetupQrSelectionTest {
     capture("gallery-invalid-only")
     composeRule.onNodeWithTag("gateway-add-connect").assertDoesNotExist()
 
-    val valid = setupCode("wss://gateway.invalid/o")
+    val valid = setupCode("wss://gateway.invalid/aurotrone")
     chooseImage(
       null,
       " ",
@@ -258,7 +258,7 @@ class SetupQrSelectionTest {
     )
     // Capture before the assertion so an unchanged base also exports the incorrect error UI.
     capture("gallery-mixed-candidates")
-    composeRule.onNodeWithTag("gateway-add-preview").assertTextEquals("wss://gateway.invalid:443/o")
+    composeRule.onNodeWithTag("gateway-add-preview").assertTextEquals("wss://gateway.invalid:443/aurotrone")
     composeRule.onNodeWithText("Connect to this gateway?").assertIsDisplayed()
     composeRule.onNodeWithTag("gateway-add-connect").performScrollTo().assertIsEnabled()
     composeRule.runOnIdle {
@@ -292,7 +292,7 @@ class SetupQrSelectionTest {
     chooseImage(
       "https://unrelated.invalid/menu",
       setupCode("ws://insecure.invalid:18789"),
-      setupCode("wss://onboarding.invalid/o"),
+      setupCode("wss://onboarding.invalid/aurotrone"),
       setupCode("wss://other.invalid"),
       action = "Choose another image",
     )
@@ -312,7 +312,7 @@ class SetupQrSelectionTest {
           .single { it.host == "onboarding.invalid" }
       assertEquals(443, saved.port)
       assertEquals(true, saved.tls)
-      assertEquals("/o", saved.contextPath)
+      assertEquals("/aurotrone", saved.contextPath)
       assertFalse("A pending fixture TLS probe must not connect to a gateway", model.gatewayConnectionDisplay.value.isConnected)
     }
   }
@@ -445,7 +445,7 @@ class SetupQrSelectionTest {
         activity.activityResultRegistry.dispatchResult(
           request.requestCode,
           Activity.RESULT_OK,
-          Intent().setData(Uri.parse("content://ai.o.fixture/setup-qr")),
+          Intent().setData(Uri.parse("content://ai.aurotrone.fixture/setup-qr")),
         ),
       )
       result.setResult(rawValues.map(::barcode))

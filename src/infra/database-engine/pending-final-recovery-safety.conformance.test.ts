@@ -7,10 +7,10 @@ import {
   replaceSessionEntry,
 } from "../../config/sessions/session-accessor.js";
 import {
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { loadDeliveryQueueEntries } from "../delivery-queue-sqlite.js";
 import type { OutboundDeliveryResult } from "../outbound/deliver-types.js";
 import {
@@ -126,9 +126,9 @@ describe(`${engine} pending-final transport receipt safety`, () => {
     const payloads = options.payloads ?? [{ text: "final output" }];
     const context = { channel: "matrix", to: "!original:example", threadId: "original-thread" };
     const agent = withEngineStoreAdmission(() => {
-      const database = openOAgentDatabase({ agentId: "main" });
+      const database = openAurotroneAgentDatabase({ agentId: "main" });
       expect(isPostgresSqlConnection(database.db)).toBe(engine === "postgres");
-      expect(isPostgresSqlConnection(openOStateDatabase().db)).toBe(engine === "postgres");
+      expect(isPostgresSqlConnection(openAurotroneStateDatabase().db)).toBe(engine === "postgres");
       return database;
     });
     const scope = {
@@ -203,7 +203,7 @@ describe(`${engine} pending-final transport receipt safety`, () => {
         ...(invalid === "not-sent" ? { outcome: "not_sent" as const } : {}),
       };
       await settle(first);
-      await closeOAgentDatabasesAsync(tmpDir);
+      await closeAurotroneAgentDatabasesAsync(tmpDir);
       await settle({ channel: "matrix", messageId: "valid-last" }, "second");
       expect(receipt(scope)).toBeUndefined();
       expect(sessionEntry(scope)?.pendingFinalDelivery?.deliveries?.[1]?.receipt).toMatchObject({
@@ -232,7 +232,7 @@ describe(`${engine} pending-final transport receipt safety`, () => {
           send,
           true,
         );
-        await closeOAgentDatabasesAsync(tmpDir);
+        await closeAurotroneAgentDatabasesAsync(tmpDir);
       }
       const deliveries = sessionEntry(scope)?.pendingFinalDelivery?.deliveries;
       expect(deliveries).toMatchObject([

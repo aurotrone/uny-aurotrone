@@ -3,11 +3,11 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { expect, it } from "vitest";
 import { beginSessionEffect } from "../../sessions/session-controller.lifecycle.js";
-import { readOAgentDatabaseIdentity as databaseIdentity } from "../../state/o-agent-db-identity.js";
+import { readAurotroneAgentDatabaseIdentity as databaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
 import {
-  closeOAgentDatabaseByPath,
-  runOAgentWriteTransaction as writeTransaction,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabaseByPath,
+  runAurotroneAgentWriteTransaction as writeTransaction,
+} from "../../state/aurotrone-agent-db.js";
 import { migrateLegacyMainSessionKeys } from "./legacy-main-session-migration.js";
 import {
   databasePath,
@@ -184,7 +184,7 @@ it.each([
     }
     changed = true;
     if (phase === "destination-disposal") {
-      expect(closeOAgentDatabaseByPath(destination.databasePath)).toBe(true);
+      expect(closeAurotroneAgentDatabaseByPath(destination.databasePath)).toBe(true);
       return;
     }
     const target = phase.startsWith("destination-") ? destination : source;

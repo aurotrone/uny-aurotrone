@@ -1,4 +1,4 @@
-import { postJsonRequest } from "o/plugin-sdk/provider-http";
+import { postJsonRequest } from "aurotrone/plugin-sdk/provider-http";
 import { afterEach, expect, it, vi } from "vitest";
 import { createLazyXaiSpeechProvider } from "./lazy-capability-provider-factories.js";
 
@@ -17,8 +17,8 @@ vi.mock("./model-profiles/speech.generated.js", async (importOriginal) => {
   };
 });
 
-vi.mock("o/plugin-sdk/provider-http", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/provider-http")>()),
+vi.mock("aurotrone/plugin-sdk/provider-http", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-http")>()),
   postJsonRequest: vi.fn(async () => ({
     response: new Response("audio-bytes", { headers: { "content-type": "audio/mpeg" } }),
     release: vi.fn(),

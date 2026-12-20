@@ -48,7 +48,7 @@ export function wrapCrabboxNodeScript(
   return `$ErrorActionPreference = 'Stop'
 $node = Get-Command node -CommandType Application -ErrorAction SilentlyContinue
 if (-not $node) { throw 'Cloud worker requires Node.js on PATH; update the Crabbox Windows bootstrap image and reprovision the worker' }
-$scriptPath = Join-Path $env:TEMP ('o-' + [Guid]::NewGuid().ToString('N') + '.cjs')
+$scriptPath = Join-Path $env:TEMP ('aurotrone-' + [Guid]::NewGuid().ToString('N') + '.cjs')
 try {
   $source = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('${Buffer.from(script).toString("base64")}'))
   [IO.File]::WriteAllText($scriptPath, $source, [Text.UTF8Encoding]::new($false))

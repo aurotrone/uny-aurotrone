@@ -20,14 +20,14 @@ import {
   setPluginInstallRecordMapEntry,
 } from "../config/plugin-install-record-map.js";
 import { copyRuntimeConfigWriteApplication } from "../config/runtime-write-application.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { composeConfigWriteAssertions } from "../config/write-authority.js";
 import { realpathViaExistingPrefixSync } from "../infra/path-containment.js";
 import { canAccess } from "../infra/path-existence.js";
 import { isPathInside } from "../infra/path-guards.js";
 import { pluginCohortPublicationContext } from "../infra/update-plugin-cohort-context.js";
-import { resolveOStateDirForDatabasePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneStateDirForDatabasePath } from "../state/aurotrone-state-db.paths.js";
 import { resolveDefaultPluginNpmDir, resolvePluginNpmProjectsDir } from "./install-paths.js";
 import { assertPluginConfigActivationConsent } from "./install-record-activation.js";
 import {
@@ -66,8 +66,8 @@ export function getRetainedPluginInstallPublication(error: unknown) {
 }
 
 function unchangedPendingPluginInstallRecordIds(
-  config: OConfig,
-  baseConfig: OConfig,
+  config: AurotroneConfig,
+  baseConfig: AurotroneConfig,
 ): string[] {
   const pendingInstalls = config.plugins?.installs ?? {};
   return Object.entries(baseConfig.plugins?.installs ?? {})
@@ -78,9 +78,9 @@ function unchangedPendingPluginInstallRecordIds(
 }
 
 export function stripPendingPluginInstallRecords(
-  config: OConfig,
+  config: AurotroneConfig,
   pluginIds?: Iterable<string>,
-): OConfig {
+): AurotroneConfig {
   if (!pluginIds) {
     return withoutPluginInstallRecords(config);
   }
@@ -107,7 +107,7 @@ export function stripPendingPluginInstallRecords(
 }
 
 type ConfigCommit<T extends ConfigReplaceResult | void = ConfigReplaceResult | void> = (
-  config: OConfig,
+  config: AurotroneConfig,
   writeOptions?: ConfigWriteOptions,
 ) => Promise<T>;
 
@@ -202,7 +202,7 @@ function resolveRetainedManagedNpmInstallMarkerTarget(params: {
           plugins: {
             installs,
           },
-        } as OConfig,
+        } as AurotroneConfig,
         pluginId: params.pluginId,
         deleteFiles: true,
       },
@@ -331,7 +331,7 @@ async function commitPluginInstallRecordsWithWriter<T extends ConfigReplaceResul
     previousInstallRecords: Record<string, PluginInstallRecord>;
     nextInstallRecords: Record<string, PluginInstallRecord>;
   }>;
-  nextConfig: OConfig;
+  nextConfig: AurotroneConfig;
   recheckStagedActivation?: boolean;
   beforePersistentEffect?: () => void | Promise<void>;
   writeOptions?: ConfigWriteOptions;
@@ -479,7 +479,7 @@ async function commitPluginInstallRecordsWithWriter<T extends ConfigReplaceResul
           const { collectInstalledPluginSourceSnapshots } =
             await import("./plugin-source-snapshot-collection.js");
           await collectInstalledPluginSourceSnapshots(
-            resolveOStateDirForDatabasePath(lease.databasePath),
+            resolveAurotroneStateDirForDatabasePath(lease.databasePath),
           );
         } catch (error) {
           process.emitWarning(`Plugin source snapshot collection deferred: ${String(error)}`);
@@ -493,7 +493,7 @@ export async function commitPluginInstallRecordsWithConfig(params: {
   sourceSnapshots?: readonly PluginSourceSnapshotPublication[];
   previousInstallRecords?: Record<string, PluginInstallRecord>;
   nextInstallRecords: Record<string, PluginInstallRecord>;
-  nextConfig: OConfig;
+  nextConfig: AurotroneConfig;
   baseHash?: string;
   writeOptions?: ConfigWriteOptions;
   beforePersistentEffect?: () => void | Promise<void>;
@@ -525,7 +525,7 @@ export async function commitPluginInstallRecordsOnly(params: {
   sourceSnapshotRestorations?: readonly PluginSourceSnapshotIndexChange[];
   previousInstallRecords?: Record<string, PluginInstallRecord>;
   nextInstallRecords: Record<string, PluginInstallRecord>;
-  nextConfig: OConfig;
+  nextConfig: AurotroneConfig;
   verifyConfigFresh?: () => Promise<void>;
   beforePersistentEffect?: () => void | Promise<void>;
 }): Promise<InstalledPluginIndexWriteReceipt> {
@@ -553,8 +553,8 @@ type PluginConfigCommit = ConfigReplaceResult & {
 };
 
 async function commitConfigWriteWithPendingPluginInstalls(params: {
-  nextConfig: OConfig;
-  sourceConfig?: OConfig;
+  nextConfig: AurotroneConfig;
+  sourceConfig?: AurotroneConfig;
   writeOptions?: ConfigWriteOptions;
   commit: ConfigCommit<ConfigReplaceResult>;
 }): Promise<PluginConfigCommit> {

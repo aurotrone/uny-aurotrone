@@ -26,7 +26,7 @@ const rightClick = (element: Element) =>
     new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: 40, clientY: 60 }),
   );
 const modalButton = (text: string) =>
-  [...document.querySelectorAll<HTMLButtonElement>("o-modal-dialog button")].find(
+  [...document.querySelectorAll<HTMLButtonElement>("aurotrone-modal-dialog button")].find(
     (button) => button.textContent === text,
   )!;
 
@@ -113,7 +113,7 @@ it("offers agent sessions and settings without a create action, and confirms age
 
   (await openMenu(sidebar, "delete")).click();
   await vi.waitFor(() =>
-    expect(document.querySelector("o-modal-dialog")?.textContent).toContain(
+    expect(document.querySelector("aurotrone-modal-dialog")?.textContent).toContain(
       "Delete Harbor?",
     ),
   );
@@ -127,7 +127,7 @@ it("offers agent sessions and settings without a create action, and confirms age
       : previousRequest(...args),
   );
   (await openMenu(sidebar, "delete")).click();
-  await vi.waitFor(() => expect(document.querySelector("o-modal-dialog")).not.toBeNull());
+  await vi.waitFor(() => expect(document.querySelector("aurotrone-modal-dialog")).not.toBeNull());
   modalButton("Delete").click();
   await vi.waitFor(() => {
     expect(request).toHaveBeenCalledWith("agents.delete", {

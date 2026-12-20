@@ -1,7 +1,7 @@
-import type { ApprovalResolveResult } from "o/plugin-sdk/approval-gateway-runtime";
-import type { ChannelApprovalKind } from "o/plugin-sdk/approval-handler-runtime";
-import type { ExecApprovalDecision } from "o/plugin-sdk/approval-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import type { ApprovalResolveResult } from "aurotrone/plugin-sdk/approval-gateway-runtime";
+import type { ChannelApprovalKind } from "aurotrone/plugin-sdk/approval-handler-runtime";
+import type { ExecApprovalDecision } from "aurotrone/plugin-sdk/approval-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { msTeamsApprovalControls } from "./approval-card-actions.js";
 import { maybeHandleMSTeamsApprovalCardSubmit } from "./approval-card-submit.js";
@@ -11,7 +11,7 @@ import type { MSTeamsTurnContext } from "./sdk-types.js";
 
 const resolveApprovalOverGateway = vi.hoisted(() => vi.fn());
 
-vi.mock("o/plugin-sdk/approval-gateway-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/approval-gateway-runtime", () => ({
   resolveApprovalOverGateway,
 }));
 
@@ -72,7 +72,7 @@ function createContext(params: {
   nested?: boolean;
   value?: unknown;
 }): MSTeamsTurnContext {
-  const value = { oAction: "approval", token: params.token };
+  const value = { aurotroneAction: "approval", token: params.token };
   return {
     activity: {
       type: "message",
@@ -128,7 +128,7 @@ afterEach(() => {
 
 it.each([
   [{ intent: "deploy", environment: "prod" }, false],
-  [{ oAction: "approval" }, true],
+  [{ aurotroneAction: "approval" }, true],
 ] as const)("dispatches tokenless submit %j (handled=%s)", async (value, handled) => {
   await expect(submit(createContext({ value }))).resolves.toBe(handled);
   expect(resolveApprovalOverGateway).not.toHaveBeenCalled();

@@ -8,9 +8,9 @@ import {
 } from "../../infra/kysely-sync.js";
 import { coerceRequiredSqliteNumber as sqliteNumber } from "../../infra/sqlite-number.js";
 import { runSqliteReadSnapshotSync } from "../../infra/sqlite-transaction.js";
-import { isTranscriptOnlyOAssistantModel } from "../../shared/transcript-only-o-assistant.js";
-import type { OAgentDatabase } from "../../state/o-agent-db-contract.js";
-import type { DB } from "../../state/o-agent-db.generated.js";
+import { isTranscriptOnlyAurotroneAssistantModel } from "../../shared/transcript-only-aurotrone-assistant.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
+import type { DB } from "../../state/aurotrone-agent-db.generated.js";
 import type {
   LatestTranscriptAssistantMessage,
   LatestTranscriptAssistantText,
@@ -33,7 +33,7 @@ import {
 } from "./transcript-payload.js";
 
 export function readTranscriptEventAtSeqInTransaction(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   sessionId: string,
   seq: number,
 ): SessionTranscriptEventRow | undefined {
@@ -54,7 +54,7 @@ export function readTranscriptEventAtSeqInTransaction(
 }
 
 export function readTranscriptAppendIdentities(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   sessionId: string,
   eventIds: readonly string[],
   keys: readonly string[],
@@ -102,7 +102,7 @@ export function readTranscriptAppendIdentities(
 }
 
 export function hasSessionTranscriptMessageInDatabase(
-  database: Pick<OAgentDatabase, "db" | "path">,
+  database: Pick<AurotroneAgentDatabase, "db" | "path">,
   sessionId: string,
 ): boolean {
   const db = getNodeSqliteKysely<DB>(database.db);
@@ -167,7 +167,7 @@ export function findTranscriptEventInRows(
 }
 
 export function readTranscriptHeaderFromDatabase(
-  database: Pick<OAgentDatabase, "agentId" | "db" | "path">,
+  database: Pick<AurotroneAgentDatabase, "agentId" | "db" | "path">,
   sessionId: string,
 ): unknown {
   return readHotSessionTranscriptSnapshot(database, sessionId, "header", () => {
@@ -186,7 +186,7 @@ export function readTranscriptHeaderFromDatabase(
 }
 
 export function readLatestAssistantTextFromDatabase(
-  database: Pick<OAgentDatabase, "agentId" | "db" | "path">,
+  database: Pick<AurotroneAgentDatabase, "agentId" | "db" | "path">,
   scope: Pick<ResolvedTranscriptReadScope, "agentId" | "sessionId" | "sessionKey">,
 ): LatestTranscriptAssistantText | undefined {
   return runSqliteReadSnapshotSync(
@@ -248,7 +248,7 @@ export function readLatestAssistantMessageEvent(
   if (!message || message.role !== "assistant") {
     return undefined;
   }
-  if (isTranscriptOnlyOAssistantModel(message.provider, message.model)) {
+  if (isTranscriptOnlyAurotroneAssistantModel(message.provider, message.model)) {
     return undefined;
   }
   return {

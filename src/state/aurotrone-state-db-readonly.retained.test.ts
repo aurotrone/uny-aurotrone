@@ -5,11 +5,11 @@ import type { RetainedPreparedSqliteReadOnlyLocation } from "../infra/sqlite-rea
 import { createOwnedWorkerTaskPoolMock } from "../infra/worker-task-pool.mock.test-support.js";
 import type { WorkerTaskInput } from "../infra/worker-task-pool.types.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { expectCalls, makeReadSource } from "./o-state-db-fixtures.test-support.js";
+import { expectCalls, makeReadSource } from "./aurotrone-state-db-fixtures.test-support.js";
 import type {
-  OStateReadReply,
-  OStateReadRequest,
-} from "./o-state-read.types.js";
+  AurotroneStateReadReply,
+  AurotroneStateReadRequest,
+} from "./aurotrone-state-read.types.js";
 
 vi.hoisted(() => vi.resetModules());
 const prepareFresh = vi.hoisted(() => vi.fn());
@@ -21,11 +21,11 @@ beforeEach(() => {
 vi.mock("../infra/worker-task-pool.js", async (original) => ({
   ...(await original<typeof import("../infra/worker-task-pool.js")>()),
   createOwnedWorkerTaskPool: () =>
-    createOwnedWorkerTaskPoolMock<OStateReadRequest, OStateReadReply>({
-      runTask(input: WorkerTaskInput<OStateReadRequest>) {
+    createOwnedWorkerTaskPoolMock<AurotroneStateReadRequest, AurotroneStateReadReply>({
+      runTask(input: WorkerTaskInput<AurotroneStateReadRequest>) {
         taskCount++;
         return {
-          result: (async (): Promise<OStateReadReply> => {
+          result: (async (): Promise<AurotroneStateReadReply> => {
             const request = typeof input === "function" ? await input() : input;
             expect(request.command.type).toBe("admit");
             return { ok: true, type: "admit" };
@@ -35,9 +35,9 @@ vi.mock("../infra/worker-task-pool.js", async (original) => ({
       },
     }),
 }));
-vi.mock("./o-state-db-cache.js", async (original) => ({
-  ...(await original<typeof import("./o-state-db-cache.js")>()),
-  borrowOStateDatabaseForAsyncRead: vi.fn(),
+vi.mock("./aurotrone-state-db-cache.js", async (original) => ({
+  ...(await original<typeof import("./aurotrone-state-db-cache.js")>()),
+  borrowAurotroneStateDatabaseForAsyncRead: vi.fn(),
 }));
 vi.mock("../infra/sqlite-readonly-location.js", async (original) => ({
   ...(await original<typeof import("../infra/sqlite-readonly-location.js")>()),
@@ -49,17 +49,17 @@ vi.mock("../infra/sqlite-snapshot-source.js", async (original) => ({
   prepareSqliteReadOnlyLocation: vi.fn(),
 }));
 
-import { createODatabaseMaintenanceScope as createMaintenance } from "./o-state-db-async-lifecycle.js";
-import { closeOStateDatabaseByPathAsync as closePath } from "./o-state-db-cache.js";
+import { createAurotroneDatabaseMaintenanceScope as createMaintenance } from "./aurotrone-state-db-async-lifecycle.js";
+import { closeAurotroneStateDatabaseByPathAsync as closePath } from "./aurotrone-state-db-cache.js";
 import {
-  executeExistingOStateRead as readExisting,
+  executeExistingAurotroneStateRead as readExisting,
   withArtifactPreservingStateReads as preserveArtifacts,
-} from "./o-state-db-readonly.js";
+} from "./aurotrone-state-db-readonly.js";
 import {
-  closeOStateDatabaseAsync as closeState,
-  closeOStateDatabaseForTest as resetState,
-} from "./o-state-db.js";
-import * as readWorker from "./o-state-read-worker.js";
+  closeAurotroneStateDatabaseAsync as closeState,
+  closeAurotroneStateDatabaseForTest as resetState,
+} from "./aurotrone-state-db.js";
+import * as readWorker from "./aurotrone-state-read-worker.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
@@ -71,9 +71,9 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
 );
 
 function observeReaderRelease() {
-  const captureSource = readWorker.captureOStateReadSource;
+  const captureSource = readWorker.captureAurotroneStateReadSource;
   const released = vi.fn();
-  vi.spyOn(readWorker, "captureOStateReadSource").mockImplementation(() => {
+  vi.spyOn(readWorker, "captureAurotroneStateReadSource").mockImplementation(() => {
     const capturedSource = captureSource();
     return {
       createTransport: (...args) => capturedSource.createTransport(...args),
@@ -91,7 +91,7 @@ function observeReaderRelease() {
 
 it("retains failed preparation custody through a pending close and canonical retry", async () => {
   const released = observeReaderRelease();
-  const options = makeReadSource(tempDirs, "o-retained-read-");
+  const options = makeReadSource(tempDirs, "aurotrone-retained-read-");
   const preparationFailure = new Error("snapshot preparation failed after admission");
   const closeFailure = new Error("snapshot producer has not joined");
   const mapped = new Error("mapped preparation failure");

@@ -1,8 +1,8 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { normalizeAccountId, resolveAccountEntry } from "o/plugin-sdk/routing";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { normalizeAccountId, resolveAccountEntry } from "aurotrone/plugin-sdk/routing";
 
 export function migrateSlackChannelConfig(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   oldChannelId: string;
   newChannelId: string;

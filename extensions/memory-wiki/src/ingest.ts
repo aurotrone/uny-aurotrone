@@ -1,8 +1,8 @@
 import { isUtf8 } from "node:buffer";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { pathExists, readRegularFile } from "o/plugin-sdk/security-runtime";
-import { asNullableRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { pathExists, readRegularFile } from "aurotrone/plugin-sdk/security-runtime";
+import { asNullableRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { compileMemoryWikiVault } from "./compile.js";
 import type { ResolvedMemoryWikiConfig } from "./config.js";
 import { appendMemoryWikiLog } from "./log.js";

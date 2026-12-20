@@ -15,13 +15,13 @@ import { clearAgentRunContext, registerAgentRunContext } from "../../infra/agent
 import { requireNodeSqlite } from "../../infra/node-sqlite.js";
 import * as snapshots from "../../infra/sqlite-transaction.js";
 import { beginSessionEffect } from "../../sessions/session-controller.lifecycle.js";
-import { closeOAgentDatabasesAsync } from "../../state/o-agent-db.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import * as archiveWorkers from "./session-accessor.sqlite-archive.js";
 import { replaceSessionEntrySync } from "./session-accessor.sqlite-entry.js";
 import { replaceTranscriptEvents } from "./session-accessor.sqlite-transcript-write.test-support.js";
@@ -47,16 +47,16 @@ import { readPreparedSessionCompactionInWorker } from "./session-compaction-prep
 import { MAX_COMPRESSED_EVENT_BYTES } from "./transcript-payload-read.js";
 import { prepareColdTranscriptPayload } from "./transcript-payload.js";
 
-let state: OTestState;
+let state: AurotroneTestState;
 let fixture: Awaited<ReturnType<typeof createSessionColdStorageFixture>>;
 let seedPath: string;
 let aliasStorePath: string;
 
 beforeAll(async () => {
-  state = await createOTestState({ scenario: "minimal" });
+  state = await createAurotroneTestState({ scenario: "minimal" });
   fixture = await createSessionColdStorageFixture(state.statePath("selection.sqlite"));
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
   seedPath = state.statePath("selection-seed.sqlite");
   await fs.copyFile(fixture.scope.storePath, seedPath);
   aliasStorePath = state.statePath("alias", "selection.sqlite");
@@ -72,8 +72,8 @@ beforeEach(async () => {
 });
 afterEach(async () => {
   vi.restoreAllMocks();
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
 });
 afterAll(async () => {
   await state.cleanup();
@@ -329,6 +329,39 @@ function observeEmptyColdSelection(beforeMs: number, databaseOptions = fixture.o
     observer.mockRestore();
   }
 }
+
+it("keeps the last row limit when cold cleanup resumes and starts a new window at full size", async () => {
+  const store = await createSessionColdStorageFixture(state.statePath("resume-sweep.sqlite"));
+  const config = maintenanceConfig(store.scope.storePath);
+  const mutate = coldMutations.runColdMutation;
+  let resuming = false;
+  let resumedLimit: number | undefined;
+  let freshLimit: number | undefined;
+  vi.spyOn(coldMutations, "runColdMutation").mockImplementation(async (plan, ...rest) => {
+    if (plan.kind === "cold-sweep") {
+      if (plan.sessionId === historicalId && plan.afterSeq === undefined) {
+        if (!resuming) {
+          // Keep the index cleanup busy for the rest of this pass at five milliseconds per row.
+          return {
+            archivedTranscripts: 0,
+            externalizedTranscripts: 0,
+            restored: false,
+            sweep: { rows: plan.maxRows, elapsedMs: plan.maxRows * 5 },
+          };
+        }
+        resumedLimit ??= plan.maxRows;
+      } else if (plan.sessionId === currentId) {
+        freshLimit ??= plan.maxRows;
+      }
+    }
+    return mutate(plan, ...rest);
+  });
+  await expect(maintain(config)).resolves.toMatchObject({ archivedTranscripts: 1 });
+  resuming = true;
+  setTranscriptActivity(store.options, currentId);
+  await expect(maintain(config)).resolves.toMatchObject({ archivedTranscripts: 1 });
+  expect({ resumedLimit, freshLimit }).toEqual({ resumedLimit: 4, freshLimit: 256 });
+});
 
 it("skips logical-session protection on the next sweep after all old windows are archived", async () => {
   // Restoration keeps a per-store cooldown across database reopenings.
@@ -600,7 +633,7 @@ it("retains an embedded archive when its window gains an admitted owner after pr
       "UPDATE session_transcript_cold_archives SET storage = 'sqlite', archive_blob = ? WHERE session_id = ?",
     )
     .run(bytes, historicalId);
-  await closeOAgentDatabasesAsync();
+  await closeAurotroneAgentDatabasesAsync();
 
   const delayed = delayPreparation();
   const pending = maintain(config);
@@ -747,7 +780,7 @@ it("records a verdict only after a complete clean scan from the first row", asyn
     maxSeq,
   );
   db.exec("DROP TABLE session_transcript_cold_cleanup_marks");
-  await closeOAgentDatabasesAsync();
+  await closeAurotroneAgentDatabasesAsync();
   expect(selectColdCleanup(store)).toMatchObject({
     cleanupSessionIds: [],
     cleanupMarkVerdicts: [],
@@ -903,7 +936,7 @@ it("pins the cleanup rule that a verified mark stands for to its rule version", 
 it("does not install the mark table on a store without file archives", async () => {
   const store = await createSessionColdStorageFixture(state.statePath("quiet-marks.sqlite"));
   store.database().exec("DROP TABLE session_transcript_cold_cleanup_marks");
-  await closeOAgentDatabasesAsync();
+  await closeAurotroneAgentDatabasesAsync();
   expect(selectColdCleanup(store)).toMatchObject({
     cleanupSessionIds: [],
     cleanupMarkVerdicts: [],

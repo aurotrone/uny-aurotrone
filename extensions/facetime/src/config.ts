@@ -2,13 +2,13 @@ import {
   isRealtimeVoiceAgentConsultToolPolicy,
   REALTIME_VOICE_AGENT_CONSULT_TOOL_POLICIES,
   type RealtimeVoiceAgentConsultToolPolicy,
-} from "o/plugin-sdk/realtime-voice";
+} from "aurotrone/plugin-sdk/realtime-voice";
 import {
   asBoolean,
   asRecord,
   normalizeOptionalString,
   normalizeTrimmedStringList,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 type ProducedFaceTimeConfig = ReturnType<typeof resolveFaceTimeConfig>;
 type OptionalRealtimeFields = "provider" | "model" | "voice" | "instructions";

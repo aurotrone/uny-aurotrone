@@ -2,9 +2,9 @@ import nodePath from "node:path";
 import {
   clearMemoryPluginState,
   registerMemoryCorpusSupplement,
-} from "o/plugin-sdk/memory-host-core";
+} from "aurotrone/plugin-sdk/memory-host-core";
 import { afterEach, expect, it } from "vitest";
-import type { OConfig } from "../api.js";
+import type { AurotroneConfig } from "../api.js";
 import { resolveMemoryWikiAgentConfig, resolveMemoryWikiConfig } from "./config.js";
 import { createWikiCorpusSupplement } from "./corpus-supplement.js";
 import { assertToolDetailsRecord, registerMemoryCoreTools } from "./memory-core.test-support.js";
@@ -23,7 +23,7 @@ async function invoke(tool: ReturnType<typeof createWikiGetTool>, args: unknown)
 }
 
 it("isolates agent vaults through wiki tools and registered memory-core fallbacks", async () => {
-  const appConfig: OConfig = {
+  const appConfig: AurotroneConfig = {
     plugins: { enabled: false },
     agents: { entries: { "support-team": {}, marketing: {} } },
   };
@@ -114,7 +114,7 @@ it("isolates agent vaults through wiki tools and registered memory-core fallback
 
 function registerCorpus(
   config: ReturnType<typeof resolveMemoryWikiConfig>,
-  appConfig: OConfig,
+  appConfig: AurotroneConfig,
 ) {
   registerMemoryCorpusSupplement(
     "memory-wiki",
@@ -128,7 +128,7 @@ function registerCorpus(
 }
 
 it("enforces bridge ownership through registered corpus fallbacks", async () => {
-  const appConfig: OConfig = {
+  const appConfig: AurotroneConfig = {
     plugins: { enabled: false },
     agents: { entries: { main: {}, secondary: {} } },
   };

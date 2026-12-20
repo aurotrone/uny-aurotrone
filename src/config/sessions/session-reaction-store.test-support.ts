@@ -1,4 +1,4 @@
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import type { SessionAccessScope } from "./session-accessor.sqlite-contract.js";
 import { resolveSqliteScope, toDatabaseOptions } from "./session-accessor.sqlite-scope.js";
 import { listSessionReactionsInDatabase } from "./session-reaction-store.read.js";
@@ -10,7 +10,7 @@ export function listSessionReactions(
 ): Record<string, StoredMessageReactionSummary[]> {
   const resolved = resolveSqliteScope(scope);
   return listSessionReactionsInDatabase(
-    openOAgentDatabase(toDatabaseOptions(resolved)),
+    openAurotroneAgentDatabase(toDatabaseOptions(resolved)),
     resolved.sessionKey,
     params,
   );

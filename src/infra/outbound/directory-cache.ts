@@ -1,6 +1,6 @@
 import { resolveNonNegativeIntegerOption } from "@aurotrone/normalization-core/number-coercion";
 import type { ChannelDirectoryEntryKind, ChannelId } from "../../channels/plugins/types.public.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { monotonicNow } from "../../shared/monotonic-time.js";
 import { getOrCreateWeakOwnerMap } from "../../shared/weak-owner-map.js";
 import { pruneMapToMaxSize } from "../map-size.js";
@@ -24,7 +24,7 @@ export function buildDirectoryCacheKey(key: DirectoryCacheKey): string {
 }
 
 export class DirectoryCache<T> {
-  private cachesByConfig = new WeakMap<OConfig, Map<string, CacheEntry<T>>>();
+  private cachesByConfig = new WeakMap<AurotroneConfig, Map<string, CacheEntry<T>>>();
   private readonly ttlMs: number;
   private readonly maxSize: number;
 
@@ -33,13 +33,13 @@ export class DirectoryCache<T> {
     this.maxSize = Math.max(1, resolveNonNegativeIntegerOption(maxSize, 2000));
   }
 
-  get(key: string, cfg: OConfig): T | undefined {
+  get(key: string, cfg: AurotroneConfig): T | undefined {
     const cache = getOrCreateWeakOwnerMap(this.cachesByConfig, cfg);
     this.pruneExpired(cache, monotonicNow());
     return cache.get(key)?.value;
   }
 
-  set(key: string, value: T, cfg: OConfig): void {
+  set(key: string, value: T, cfg: AurotroneConfig): void {
     const cache = getOrCreateWeakOwnerMap(this.cachesByConfig, cfg);
     const now = monotonicNow();
     this.pruneExpired(cache, now);
@@ -48,7 +48,7 @@ export class DirectoryCache<T> {
     pruneMapToMaxSize(cache, this.maxSize);
   }
 
-  clearMatching(match: (key: string) => boolean, cfg: OConfig): void {
+  clearMatching(match: (key: string) => boolean, cfg: AurotroneConfig): void {
     const cache = this.cachesByConfig.get(cfg);
     if (!cache) {
       return;

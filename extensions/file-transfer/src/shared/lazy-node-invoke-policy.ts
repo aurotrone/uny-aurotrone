@@ -1,13 +1,13 @@
-import type { OPluginNodeInvokePolicy } from "o/plugin-sdk/plugin-entry";
+import type { AurotronePluginNodeInvokePolicy } from "aurotrone/plugin-sdk/plugin-entry";
 import { FILE_TRANSFER_NODE_INVOKE_COMMANDS } from "./node-invoke-policy-commands.js";
 
-export function createLazyFileTransferNodeInvokePolicy(): OPluginNodeInvokePolicy {
-  let policyPromise: Promise<OPluginNodeInvokePolicy> | undefined;
+export function createLazyFileTransferNodeInvokePolicy(): AurotronePluginNodeInvokePolicy {
+  let policyPromise: Promise<AurotronePluginNodeInvokePolicy> | undefined;
 
   return {
     commands: [...FILE_TRANSFER_NODE_INVOKE_COMMANDS],
     async handle(ctx) {
-      let policy: OPluginNodeInvokePolicy;
+      let policy: AurotronePluginNodeInvokePolicy;
       try {
         policyPromise ??= import("./node-invoke-policy.js").then(
           ({ createFileTransferNodeInvokePolicy }) => createFileTransferNodeInvokePolicy(),

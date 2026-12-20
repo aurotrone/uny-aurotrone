@@ -17,7 +17,7 @@ async function expectRoot(root: string, target: string, expected: string, strict
 }
 
 it("protects the physical Git directory from a nested workspace through parent aliases", async () => {
-  const root = tempDirs.make("o-nested-workspace-");
+  const root = tempDirs.make("aurotrone-nested-workspace-");
   const cwd = path.join(root, "project");
   const storage = path.join(cwd, "storage");
   await fs.mkdir(path.join(storage, "objects"), { recursive: true });
@@ -33,7 +33,7 @@ it("protects the physical Git directory from a nested workspace through parent a
 });
 
 it("keeps the checkout beneath separate Git storage writable without exposing its parent", async () => {
-  const storage = tempDirs.make("o-workspace-enclosing-storage-");
+  const storage = tempDirs.make("aurotrone-workspace-enclosing-storage-");
   const checkout = path.join(storage, "checkout");
   const root = path.join(checkout, "project");
   await fs.mkdir(root, { recursive: true });
@@ -49,7 +49,7 @@ it("keeps the checkout beneath separate Git storage writable without exposing it
 it.each(["regular", "symlinked"])(
   "distinguishes a nested checkout from both Git directories with a %s marker",
   async (layout) => {
-    const storage = tempDirs.make("o-nested-worktree-");
+    const storage = tempDirs.make("aurotrone-nested-worktree-");
     const checkout = path.join(storage, "checkout");
     const marker = path.join(checkout, ".git");
     const pointer = layout === "regular" ? marker : path.join(checkout, "pointer");
@@ -75,7 +75,7 @@ it.each(["regular", "symlinked"])(
 it.each(["regular", "symlinked"])(
   "preserves registered checkout content inside an enclosing workspace with a %s marker until unregistration",
   async (layout) => {
-    const parent = await fs.realpath(tempDirs.make("o-enclosing-workspace-"));
+    const parent = await fs.realpath(tempDirs.make("aurotrone-enclosing-workspace-"));
     const root = path.join(parent, "workspace");
     const alias = path.join(parent, "alias");
     const storage = path.join(root, "storage");
@@ -141,7 +141,7 @@ it.each(["regular", "symlinked"])(
 it.each(["common", "private"])(
   "keeps a checkout beneath relocated private storage editable while registered with an enclosing %s marker",
   async (layout) => {
-    const root = tempDirs.make("o-private-worktree-");
+    const root = tempDirs.make("aurotrone-private-worktree-");
     const storage = path.join(root, "storage");
     const admin = path.join(storage, "admin");
     const checkout = path.join(admin, "topic");
@@ -175,7 +175,7 @@ it.each(["common", "private"])(
 );
 
 it("keeps separate and symlinked markers out of sibling worktree admission", async () => {
-  const root = tempDirs.make("o-workspace-registration-");
+  const root = tempDirs.make("aurotrone-workspace-registration-");
   const common = path.join(root, "storage");
   const linked = path.join(root, process.platform === "win32" ? "linked" : "linked\ncheckout");
   const admin = path.join(common, "worktrees", "linked");
@@ -227,7 +227,7 @@ it("keeps separate and symlinked markers out of sibling worktree admission", asy
 });
 
 it("ignores oversized symlinked gitfiles and preserves spaces in directory names", async () => {
-  const root = tempDirs.make("o-workspace-pointer-");
+  const root = tempDirs.make("aurotrone-workspace-pointer-");
   const directory = process.platform === "win32" ? "git storage" : "storage ";
   const target = path.join(root, directory, "HEAD");
   await fs.mkdir(path.dirname(target));
@@ -244,7 +244,7 @@ it("ignores oversized symlinked gitfiles and preserves spaces in directory names
 it.each(["broken", "looping"])(
   "checks for Git storage beyond a %s objects symlink",
   async (link) => {
-    const root = tempDirs.make("o-workspace-broken-objects-");
+    const root = tempDirs.make("aurotrone-workspace-broken-objects-");
     const storage = path.join(root, "storage");
     await fs.mkdir(storage);
     await fs.writeFile(path.join(root, ".git"), "gitdir: storage\n");
@@ -264,7 +264,7 @@ it.each(["broken", "looping"])(
 it.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
   "checks the partner of an inaccessible Git storage component before excluding a project",
   async () => {
-    const root = tempDirs.make("o-workspace-inaccessible-");
+    const root = tempDirs.make("aurotrone-workspace-inaccessible-");
     const project = path.join(root, "project");
     const cache = path.join(root, "cache");
     const objects = path.join(project, "objects");
@@ -286,7 +286,7 @@ it.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
 );
 
 it("leaves ordinary files writable with missing or malformed Git markers", async () => {
-  const root = tempDirs.make("o-workspace-marker-");
+  const root = tempDirs.make("aurotrone-workspace-marker-");
   const target = path.join(root, "config");
   await expectRoot(root, target, root);
   await fs.writeFile(target, "created\n");

@@ -12,7 +12,7 @@ import { resolveLegacyAgentRosterOwner } from "../config/legacy.roster.js";
 import { findLegacyConfigRuleIssues } from "../config/legacy.shared.js";
 import { CONFIG_PATH } from "../config/paths.js";
 import { setAppliedRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withDoctorProgress } from "../flows/doctor-health-startup.js";
 import { formatDoctorProgressPhase } from "../infra/doctor-progress.js";
 import type { PreparedAgentDatabaseMigrationDiscovery } from "../infra/state-migrations.media-persistence-targets.js";
@@ -118,7 +118,7 @@ export async function loadAndMaybeMigrateDoctorConfig(params: {
         preflight.deferredPluginMigrations?.map((pending) => pending.pluginId) ?? [],
     }),
   );
-  const runWithCurrentPluginMetadata = <T>(config: OConfig, run: () => T): T => {
+  const runWithCurrentPluginMetadata = <T>(config: AurotroneConfig, run: () => T): T => {
     const soleAgentId = tryResolveSoleAgentId(config);
     return pluginMetadataSnapshotScope.run(
       {
@@ -141,7 +141,7 @@ export async function loadAndMaybeMigrateDoctorConfig(params: {
   let modelRetirementBlockers = ["model-retirement"];
   let channelWorkObserved = false;
   const configAdvisories: string[] = [];
-  let retiredModelRefConfig: Pick<OConfig, "agents" | "models"> | undefined;
+  let retiredModelRefConfig: Pick<AurotroneConfig, "agents" | "models"> | undefined;
   const doctorFixCommand = formatCliCommand("aurotrone doctor --fix");
   const changesPanelSink = createDoctorChangesPanelSink(shouldRepair);
   const configRepairWarnings: string[] = [...(preflight.warnings ?? [])];

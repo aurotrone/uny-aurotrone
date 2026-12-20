@@ -9,11 +9,11 @@ import {
 import { isPathInside } from "@aurotrone/fs-safe/path";
 import { resolveProfileStateDir } from "../cli/profile-utils.js";
 import { inspectLegacyOAuthSidecarsBeforeConfigRecovery } from "../commands/doctor-auth-legacy-paths.js";
-import type { OConfigWithLegacyRoster } from "../config/legacy.roster.js";
+import type { AurotroneConfigWithLegacyRoster } from "../config/legacy.roster.js";
 import { resolveLegacyStateDirs, resolveNewStateDir, resolveStateDir } from "../config/paths.js";
 import { inspectPersistedInstalledPluginIndexInstallRecordsSync } from "../plugins/installed-plugin-index-record-state.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
-import { withArtifactPreservingStateReads } from "../state/o-state-db-readonly.js";
+import { withArtifactPreservingStateReads } from "../state/aurotrone-state-db-readonly.js";
 import { resolveRequiredOsHomeDir, resolveUserPath } from "./home-dir.js";
 import { resolveIdentityPathViaExistingAncestorSync } from "./path-existence.js";
 import { resolveLegacyProfileMigrationExceptions } from "./state-migrations.profile-scope.js";
@@ -61,7 +61,7 @@ function resolveProfileWorkspaceIdentity(workspace: string): string {
 }
 
 function resolveConfiguredProfileWorkspace(params: {
-  config?: OConfigWithLegacyRoster;
+  config?: AurotroneConfigWithLegacyRoster;
   source: string;
   target: string;
   env?: NodeJS.ProcessEnv;
@@ -86,7 +86,7 @@ function resolveConfiguredProfileWorkspace(params: {
 }
 
 export function resolveLegacyProfileWorkspaceMigrationPaths(params: {
-  config?: OConfigWithLegacyRoster;
+  config?: AurotroneConfigWithLegacyRoster;
   env?: NodeJS.ProcessEnv;
   homedir?: () => string;
 }): { source: string; target: string } | undefined {
@@ -107,7 +107,7 @@ export function resolveLegacyProfileWorkspaceMigrationPaths(params: {
 }
 
 export function resolvePendingLegacyProfileWorkspaceMigrationPaths(params: {
-  config?: OConfigWithLegacyRoster;
+  config?: AurotroneConfigWithLegacyRoster;
   env?: NodeJS.ProcessEnv;
   homedir?: () => string;
 }): { source: string; target: string } | undefined {
@@ -116,7 +116,7 @@ export function resolvePendingLegacyProfileWorkspaceMigrationPaths(params: {
 }
 
 export function migrateLegacyProfileWorkspace(params: {
-  config?: OConfigWithLegacyRoster;
+  config?: AurotroneConfigWithLegacyRoster;
   env?: NodeJS.ProcessEnv;
   homedir?: () => string;
 }): { changes: string[]; warnings: string[]; notices?: string[] } {

@@ -41,7 +41,7 @@ async function setup(page: Page) {
     ],
   });
   await page.goto(suite.server.baseUrl + "chat");
-  const panel = page.locator("o-chat-pane .link-reader-panel:visible");
+  const panel = page.locator("aurotrone-chat-pane .link-reader-panel:visible");
   const read = panel.locator(".lr-content:not([hidden])");
   const opener = (url: string) =>
     page.locator("a.markdown-github-link[href=" + JSON.stringify(url) + "]");

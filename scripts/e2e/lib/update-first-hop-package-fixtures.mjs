@@ -296,7 +296,7 @@ export function packTransformedFixture(candidateTarball, outputTarball, transfor
   if (source === output || fs.existsSync(output)) {
     throw new Error("future fixture output must be a new tarball path");
   }
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "o-future-update-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-future-update-"));
   try {
     execFileSync("tar", ["-xzf", source, "-C", root]);
     const packageRoot = path.join(root, "package");
@@ -376,7 +376,7 @@ export function packUnsupportedAdmissionFixture(candidateTarball, outputTarball,
       if (manifest.aurotrone?.updateAdmissionProtocol !== 1) {
         throw new Error("unsupported-admission fixture requires admission protocol 1 input");
       }
-      delete manifest.o.updateAdmissionProtocol;
+      delete manifest.aurotrone.updateAdmissionProtocol;
       writeJson(manifestPath, manifest);
       const paths = resolveFixturePaths(root);
       const removed = new Set();
@@ -417,19 +417,19 @@ export function packFuturePluginFixture(
       !manifest.name.startsWith("@aurotrone/") ||
       (expectedName && manifest.name !== expectedName)
     ) {
-      throw new Error("future plugin fixture requires " + (expectedName || "an @o package"));
+      throw new Error("future plugin fixture requires " + (expectedName || "an @aurotrone package"));
     }
     if (
       typeof manifest.version !== "string" ||
       !/^\d{4}\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$/iu.test(
         manifest.version,
       ) ||
-      manifest.aurotrone?.build?.oVersion !== sourceVersion
+      manifest.aurotrone?.build?.aurotroneVersion !== sourceVersion
     ) {
       throw new Error("plugin package version and Aurotrone build cohort must match");
     }
     manifest.version = version;
-    manifest.o.build.oVersion = version;
+    manifest.aurotrone.build.aurotroneVersion = version;
     writeJson(manifestPath, manifest);
     return { name: manifest.name };
   });

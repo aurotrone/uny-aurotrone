@@ -19,11 +19,11 @@ import {
 } from "../plugins/loader.test-fixtures.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  initializeNativeOStateDatabase,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  initializeNativeAurotroneStateDatabase,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { captureEnv } from "../test-utils/env.js";
 import { ensureCliExecutionBootstrap } from "./command-execution-startup.js";
 import { resolveCliStartupPolicy } from "./command-startup-policy.js";
@@ -45,21 +45,21 @@ beforeEach(() => {
 });
 afterEach(async () => {
   try {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
   } finally {
     pathEnv.restore();
     resetConfigRuntimeState();
     resetNodeHostPluginRegistry();
     resetPluginLoaderTestStateForTest();
     clearPluginMetadataLifecycleCaches();
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
   }
 });
 
 function fixture() {
-  const root = fs.realpathSync(tempDirs.make("o-worker-bootstrap-"));
+  const root = fs.realpathSync(tempDirs.make("aurotrone-worker-bootstrap-"));
   const stateDir = path.join(root, "state");
   const configPath = path.join(root, "aurotrone.json");
   for (const [key, value] of Object.entries({
@@ -85,7 +85,7 @@ function fixture() {
     id: "fixture-channel",
     body: "module.exports = { id: 'fixture-channel', register() {} };",
   });
-  const manifestPath = path.join(channelPlugin.dir, "o.plugin.json");
+  const manifestPath = path.join(channelPlugin.dir, "aurotrone.plugin.json");
   const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
   writeJson(manifestPath, {
     ...manifest,
@@ -107,7 +107,7 @@ function fixture() {
   writeJson(configPath, config);
   return {
     root,
-    databasePath: path.join(stateDir, "state", "o.sqlite"),
+    databasePath: path.join(stateDir, "state", "aurotrone.sqlite"),
     configPath,
     config,
   };
@@ -176,9 +176,9 @@ describe("private node worker bootstrap", () => {
     }
     const before = fs.readFileSync(databasePath);
     if (throws) {
-      expect(initializeNativeOStateDatabase).toThrow();
+      expect(initializeNativeAurotroneStateDatabase).toThrow();
     } else {
-      expect(initializeNativeOStateDatabase()).toBeUndefined();
+      expect(initializeNativeAurotroneStateDatabase()).toBeUndefined();
     }
     expect(fs.readFileSync(databasePath)).toEqual(before);
   });
@@ -188,8 +188,8 @@ describe("private node worker bootstrap", () => {
     const includePath = path.join(root, "channels.json");
     writeJson(includePath, config.channels);
     writeJson(configPath, { ...config, channels: { $include: "channels.json" } });
-    openOStateDatabase();
-    closeOStateDatabaseForTest();
+    openAurotroneStateDatabase();
+    closeAurotroneStateDatabaseForTest();
     const filesBefore = readFiles(configPath, includePath, databasePath);
 
     expect(await readConfigFileSnapshot({ observe: false })).toMatchObject({
@@ -205,11 +205,11 @@ describe("private node worker bootstrap", () => {
     const pinned = getRuntimeConfig();
     expect(pinned.nodeHost).toEqual(config.nodeHost);
     expect(pinned.channels).toMatchObject(config.channels);
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     const allocateSnapshot = vi.spyOn(fs, "mkdtempSync").mockImplementation(() => {
       throw Object.assign(new Error("snapshot storage is full"), { code: "ENOSPC" });
     });
-    initializeNativeOStateDatabase();
+    initializeNativeAurotroneStateDatabase();
     expect(allocateSnapshot).not.toHaveBeenCalled();
     allocateSnapshot.mockRestore();
     await ensureNodeHostStateReady();
@@ -232,7 +232,7 @@ describe("private node worker bootstrap", () => {
         },
       })
       .close();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     expect(readFiles(configPath, includePath, databasePath)).toEqual(filesBefore);
   });
 

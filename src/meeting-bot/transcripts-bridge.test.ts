@@ -7,9 +7,9 @@ import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { withPluginRuntimeRegistryScope } from "../plugins/runtime/gateway-request-scope.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
 import { clearTranscriptCapturesForTest } from "../transcripts/capture.test-support.js";
 import type { TranscriptStartRequest } from "../transcripts/provider-types.js";
 import { TranscriptsStore } from "../transcripts/store.js";
@@ -29,7 +29,7 @@ let store: TranscriptsStore;
 let logger: MeetingTranscriptBridgeLogger;
 
 beforeEach(async () => {
-  stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-transcript-bridge-"));
+  stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-transcript-bridge-"));
   vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
   current = {
     id: "meeting-1",
@@ -56,8 +56,8 @@ afterEach(async () => {
   await clearTranscriptCapturesForTest();
   vi.useRealTimers();
   vi.restoreAllMocks();
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
   await fs.rm(stateDir, { force: true, recursive: true });
   vi.unstubAllEnvs();
 });

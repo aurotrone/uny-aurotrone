@@ -3,11 +3,11 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { setImmediate as nextTurn } from "node:timers/promises";
 import { notifyProviderStreamOpened } from "@aurotrone/ai/transports";
-import type { StreamFn } from "o/plugin-sdk/agent-core";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
 import {
   createAssistantMessageEventStream,
   type AssistantMessageEvent,
-} from "o/plugin-sdk/llm";
+} from "aurotrone/plugin-sdk/llm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { prepareModelRequestBody } from "../../../../packages/ai/src/transports/model-request-body.js";
 import { useAutoCleanupTempDirTracker } from "../../../../test/helpers/temp-dir.js";
@@ -112,7 +112,7 @@ async function collect(run: () => Promise<void>) {
   }
 }
 async function timeline(run: () => Promise<void>, flag: string | null = "1") {
-  const timelinePath = join(tempDirs.make("o-provider-timeline-"), "timeline.jsonl");
+  const timelinePath = join(tempDirs.make("aurotrone-provider-timeline-"), "timeline.jsonl");
   await withEnvAsync(
     { AUROTRONE_DIAGNOSTICS: flag ?? undefined, AUROTRONE_DIAGNOSTICS_TIMELINE_PATH: timelinePath },
     run,

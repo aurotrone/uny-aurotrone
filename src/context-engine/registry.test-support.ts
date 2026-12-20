@@ -1,5 +1,5 @@
 import { vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as pluginStateWorker from "../plugin-state/plugin-state-worker-client.js";
 import { requireActivePluginRegistry } from "../plugins/runtime.js";
 import { createDeferredCore } from "../shared/deferred.js";
@@ -21,7 +21,7 @@ type ContextEngineRegistryStateForTests = {
   quarantinedEngines: Map<string, ContextEngineRuntimeQuarantineForTests>;
 };
 
-const CONTEXT_ENGINE_REGISTRY_STATE = Symbol.for("o.contextEngineRegistryState");
+const CONTEXT_ENGINE_REGISTRY_STATE = Symbol.for("aurotrone.contextEngineRegistryState");
 
 function getContextEngineRegistryStateForTests(): ContextEngineRegistryStateForTests {
   return resolveGlobalSingleton<ContextEngineRegistryStateForTests>(
@@ -71,6 +71,6 @@ export function gateContextEngineHealthCleanupForTest() {
   return { reached, release, observer };
 }
 
-export function contextEngineConfig(engineId: string, owner: string): OConfig {
+export function contextEngineConfig(engineId: string, owner: string): AurotroneConfig {
   return { plugins: { allow: [owner], slots: { contextEngine: engineId } } };
 }

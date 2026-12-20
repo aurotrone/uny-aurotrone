@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createBundledBrowserPluginFixture } from "../../test/helpers/browser-bundled-plugin-fixture.js";
 import { createSilentPluginLogger as createTestLog } from "../../test/helpers/mock-logger.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { clearPluginLoaderCache } from "../plugins/loader.test-fixtures.js";
 import {
   disposePluginRegistryInstances,
@@ -46,7 +46,7 @@ describe("prepareGatewayPluginLoad browser plugin integration", () => {
         plugins: {
           allow: ["browser"],
         },
-      } as OConfig,
+      } as AurotroneConfig,
       workspaceDir: process.cwd(),
       log: createTestLog(),
       coreGatewayHandlers: {},

@@ -4,7 +4,7 @@ import { isGatewayProtocolResponseError } from "../../packages/gateway-client/sr
 import { settleOwedServiceDefinition } from "../cli/update-cli/update-command-owed.js";
 import { wakeUpdateRunWatcher } from "../gateway/update-run-watcher.js";
 import { servingGitReleaseSlot } from "../infra/git-release-paths.js";
-import { resolveOPackageRoot } from "../infra/o-root.js";
+import { resolveAurotronePackageRoot } from "../infra/aurotrone-root.js";
 import type { UpdateRunStepInput } from "../infra/update-run-mutation.types.js";
 import { createPluginMaintenanceRetry } from "../infra/update-run-notice.js";
 import { getUpdateRunAsync, getUpdateRunStatusAsync } from "../infra/update-run-reader.js";
@@ -58,7 +58,7 @@ export function schedulePluginMaintenance(observer: { pluginMaintenanceRunning?:
           import("../cli/plugins-lifecycle-client.js"),
           import("../cli/update-cli/update-command-plugins-internals.js"),
         ]);
-        const root = await resolveOPackageRoot({ moduleUrl: import.meta.url });
+        const root = await resolveAurotronePackageRoot({ moduleUrl: import.meta.url });
         if (!root) {
           throw new Error("Running release root not found");
         }
@@ -256,7 +256,7 @@ export async function announceReady(buildId: string | null): Promise<void> {
   }
   const { promise, resolve, reject } = Promise.withResolvers<Trial | null>();
   const onMessage = (message: unknown) => {
-    if (isRecord(message) && message.type === "o.trial" && "trial" in message) {
+    if (isRecord(message) && message.type === "aurotrone.trial" && "trial" in message) {
       // SAFETY: the launcher is the only peer on this private Node IPC channel and sends its trial record.
       resolve(message.trial as Trial | null);
     }
@@ -265,7 +265,7 @@ export async function announceReady(buildId: string | null): Promise<void> {
   process.on("message", onMessage);
   process.once("disconnect", onDisconnect);
   try {
-    process.send({ type: "o.ready", buildId }, (error) => {
+    process.send({ type: "aurotrone.ready", buildId }, (error) => {
       if (error) {
         reject(error);
       }

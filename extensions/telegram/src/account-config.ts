@@ -4,14 +4,14 @@ import {
   mergeAccountConfig,
   normalizeAccountId,
   resolveNormalizedAccountEntry,
-  type OConfig,
-} from "o/plugin-sdk/account-core";
-import { DEFAULT_ACCOUNT_ID } from "o/plugin-sdk/account-id";
-import type { TelegramAccountConfig } from "o/plugin-sdk/config-contracts";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
+  type AurotroneConfig,
+} from "aurotrone/plugin-sdk/account-core";
+import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/account-id";
+import type { TelegramAccountConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export function resolveTelegramAccountConfig(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   accountId: string,
 ): TelegramAccountConfig | undefined {
   const normalized = normalizeAccountId(accountId);
@@ -23,7 +23,7 @@ export function resolveTelegramAccountConfig(
 }
 
 export function mergeTelegramAccountConfig(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   accountId: string,
 ): TelegramAccountConfig {
   const channelConfig = cfg.channels?.telegram;
@@ -47,7 +47,7 @@ export function resolveTelegramLegacyWebhookListener(
 }
 
 function resolveTelegramBindingAccountId(
-  binding: NonNullable<OConfig["bindings"]>[number],
+  binding: NonNullable<AurotroneConfig["bindings"]>[number],
 ): string | null {
   const match = binding?.match;
   if (normalizeLowercaseStringOrEmpty(match?.channel) !== "telegram") {
@@ -60,7 +60,7 @@ function resolveTelegramBindingAccountId(
   return normalizeAccountId(accountId);
 }
 
-export function hasTelegramAccountConfig(cfg: OConfig, accountId: string): boolean {
+export function hasTelegramAccountConfig(cfg: AurotroneConfig, accountId: string): boolean {
   const normalized = normalizeAccountId(accountId);
   if (resolveTelegramAccountConfig(cfg, normalized)) {
     return true;

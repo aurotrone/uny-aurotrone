@@ -1,4 +1,4 @@
-import type { ChannelProgressDraftLine } from "o/plugin-sdk/channel-outbound";
+import type { ChannelProgressDraftLine } from "aurotrone/plugin-sdk/channel-outbound";
 import { describe, expect, it } from "vitest";
 import { buildSlackProgressStreamChunks } from "./progress-blocks.js";
 import { toolLine } from "./progress-blocks.test-helpers.js";
@@ -79,7 +79,7 @@ describe("native Slack reasoning card chunks", () => {
     });
     expect(chunks).toEqual([
       planUpdate("Working"),
-      { type: "task_update", id: "o_summary", title: "Working", status: "in_progress" },
+      { type: "task_update", id: "aurotrone_summary", title: "Working", status: "in_progress" },
       {
         type: "task_update",
         id: expect.stringMatching(/^reasoning_1_[a-f0-9]{8}$/u),

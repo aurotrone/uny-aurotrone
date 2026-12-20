@@ -8,24 +8,24 @@ const worker = vi.hoisted(() => ({
   lifecycle: vi.fn(),
 }));
 
-vi.mock("../state/o-state-db.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../state/o-state-db.js")>();
-  return { ...actual, registerOStateDatabaseLifecycleListener: worker.lifecycle };
+vi.mock("../state/aurotrone-state-db.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../state/aurotrone-state-db.js")>();
+  return { ...actual, registerAurotroneStateDatabaseLifecycleListener: worker.lifecycle };
 });
 
 // mock-isolation: Drive consent preparation through the fixture worker without opening real state.
-vi.mock("../state/o-state-worker-store.js", () => ({
-  runOStateWorkerOperation: worker.read,
+vi.mock("../state/aurotrone-state-worker-store.js", () => ({
+  runAurotroneStateWorkerOperation: worker.read,
 }));
 // mock-isolation: This fixture owns admission so it can explicitly revoke authority.
-vi.mock("../state/o-state-worker-context.js", () => ({
-  captureOStateWorkerContext: () => ({
+vi.mock("../state/aurotrone-state-worker-context.js", () => ({
+  captureAurotroneStateWorkerContext: () => ({
     admission: { assertCurrent: worker.assertCurrent },
   }),
 }));
 // mock-isolation: Reject any main-thread SQLite fallback instead of opening a real database.
-vi.mock("../state/o-state-db-readonly.js", () => ({
-  withExistingOStateDatabaseArtifactPreservingReadOnly: () => {
+vi.mock("../state/aurotrone-state-db-readonly.js", () => ({
+  withExistingAurotroneStateDatabaseArtifactPreservingReadOnly: () => {
     throw new Error("Consent preparation must not read SQLite on the main thread");
   },
 }));

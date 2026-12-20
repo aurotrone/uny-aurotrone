@@ -14,7 +14,7 @@ function observeDetailsSubmit(page: Page, expectCard: boolean) {
   return page
     .locator(".agent-chat__composer-combobox textarea")
     .evaluateHandle((textarea, cardExpected) => {
-      const pane = textarea.closest("o-chat-pane")!;
+      const pane = textarea.closest("aurotrone-chat-pane")!;
       const cardSelector =
         '[data-progress-card-placement="details"], .task-progress-details--mobile';
       const card = pane.querySelector<HTMLElement>(cardSelector);

@@ -69,7 +69,7 @@ async function expectFlatRootMarkerRejected(params: {
 
   const result = await withExtractedArchiveRoot({
     archivePath,
-    tempDirPrefix: "o-skill-aurohub-test-",
+    tempDirPrefix: "aurotrone-skill-aurohub-test-",
     timeoutMs: 120_000,
     rootMarkers: ["SKILL.md"],
     onExtracted: async () => ({ ok: true as const }),
@@ -111,7 +111,7 @@ async function trackInstall(workspaceDir: string, skillDir: string) {
 }
 
 async function fixture(content: string) {
-  const root = await tempDirs.make("o-skill-archive-");
+  const root = await tempDirs.make("aurotrone-skill-archive-");
   const workspaceDir = path.join(root, "workspace");
   const extractedRoot = path.join(root, "extracted");
   await writeSkill(extractedRoot, content);
@@ -135,7 +135,7 @@ describe("skill archive install", () => {
   it.runIf(process.platform !== "win32")(
     "preserves native local links and confines remote upload links",
     async () => {
-      const root = await fs.realpath(await tempDirs.make("o-skill-links-"));
+      const root = await fs.realpath(await tempDirs.make("aurotrone-skill-links-"));
       const source = path.join(root, "source");
       await fs.mkdir(source);
       await fs.writeFile(path.join(source, "SKILL.md"), "native links");
@@ -196,7 +196,7 @@ describe("skill archive install", () => {
   it.runIf(process.platform !== "win32")(
     "installs a streamed native tree without Skill Library import limits",
     async () => {
-      const root = await fs.realpath(await tempDirs.make("o-skill-native-apply-"));
+      const root = await fs.realpath(await tempDirs.make("aurotrone-skill-native-apply-"));
       const extractedRoot = path.join(root, "extracted");
       const assetsDir = path.join(extractedRoot, "assets");
       await fs.mkdir(path.join(extractedRoot, "empty"), { recursive: true });
@@ -253,7 +253,7 @@ describe("skill archive install", () => {
   ] as const)(
     "discovers a AuroHub install with root marker %s and delivers its instructions (%s)",
     async (marker, mode) => {
-      const root = await tempDirs.make("o-skill-archive-install-");
+      const root = await tempDirs.make("aurotrone-skill-archive-install-");
       const archivePath = path.join(root, "legacy.zip");
       const workspaceDir = path.join(root, "workspace");
       const slug = "legacy";
@@ -273,7 +273,7 @@ describe("skill archive install", () => {
 
       const result = await withExtractedArchiveRoot({
         archivePath,
-        tempDirPrefix: "o-skill-aurohub-test-",
+        tempDirPrefix: "aurotrone-skill-aurohub-test-",
         timeoutMs: 120_000,
         rootMarkers: auroHubMarkers,
         onExtracted: async (extractedRoot) =>
@@ -319,7 +319,7 @@ describe("skill archive install", () => {
     ["legacy/examples/demo", "", ["Legacy"]],
     ["skills/repo", "Repository", ["Legacy", "Repository"]],
   ] as const)("discovers a tracked legacy skill with %s", async (relative, name, expected) => {
-    const workspaceDir = await tempDirs.make("o-legacy-");
+    const workspaceDir = await tempDirs.make("aurotrone-legacy-");
     const dir = path.join(workspaceDir, "skills/legacy");
     await fs.mkdir(dir, { recursive: true });
     await fs.writeFile(path.join(dir, "skills.md"), skillFileContent("Legacy"));
@@ -335,7 +335,7 @@ describe("skill archive install", () => {
   it.each(["skills.md", "skill.md"])(
     "rejects flat-root %s with strict packed-root resolution",
     async (marker) => {
-      const root = await tempDirs.make("o-skill-archive-install-");
+      const root = await tempDirs.make("aurotrone-skill-archive-install-");
       if (marker === "skill.md") {
         const caseSensitive = await isCaseSensitiveFileSystem(root);
         if (!caseSensitive) {
@@ -465,7 +465,7 @@ describe("skill archive install", () => {
   it.each([false, true])(
     "keeps Gateway policy and host installation separate (blocked=%s)",
     async (blocked) => {
-      const root = await tempDirs.make("o-skill-host-install-");
+      const root = await tempDirs.make("aurotrone-skill-host-install-");
       const workspaceDir = path.join(root, "gateway");
       const hostWorkspace = path.join(root, "host");
       const extractedRoot = path.join(root, "source");
@@ -750,7 +750,7 @@ describe("skill archive install", () => {
   });
 
   it("refuses a deferred replacement without a live owner guard", async () => {
-    const root = await tempDirs.make("o-skill-deferred-owner-");
+    const root = await tempDirs.make("aurotrone-skill-deferred-owner-");
     const workspaceDir = path.join(root, "workspace");
     const extractedRoot = path.join(root, "extracted");
     const targetDir = path.join(workspaceDir, "skills", "guarded");

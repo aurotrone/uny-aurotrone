@@ -1,5 +1,5 @@
 #if os(iOS)
-import OKit
+import AurotroneKit
 import SwiftUI
 
 extension View {
@@ -8,8 +8,8 @@ extension View {
     }
 
     func chatReadingText() -> some View {
-        self.font(OChatTypography.settingsBody)
-            .foregroundStyle(Color(uiColor: OIOSBrand.strongText))
+        self.font(AurotroneChatTypography.settingsBody)
+            .foregroundStyle(Color(uiColor: AurotroneIOSBrand.strongText))
             .frame(maxWidth: .infinity, minHeight: 22, alignment: .leading)
             .padding(.horizontal, 18)
             .padding(.vertical, 15)
@@ -34,8 +34,8 @@ public struct ChatSection<Trailing: View, Content: View>: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(self.title)
-                .font(OChatTypography.settingsSubhead)
-                .foregroundStyle(Color(uiColor: OIOSBrand.tertiaryText))
+                .font(AurotroneChatTypography.settingsSubhead)
+                .foregroundStyle(Color(uiColor: AurotroneIOSBrand.tertiaryText))
                 .accessibilityAddTraits(.isHeader)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .overlay(alignment: Alignment(horizontal: .trailing, vertical: .firstTextBaseline)) { self.trailing }

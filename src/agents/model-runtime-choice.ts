@@ -1,6 +1,6 @@
 import { resolveCollapsedSessionAuthPinSource } from "../config/sessions/auth-profile-override-provenance.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import type { ProviderRuntimeModel } from "../plugins/provider-runtime-model.types.js";
 import { createLazyPromise } from "../shared/lazy-promise.js";
@@ -55,7 +55,7 @@ type PreparedModelChoice =
   | { kind: "unavailable"; error: string };
 
 export async function prepareModelChoice(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   workspaceDir?: string;
   raw: string;
@@ -342,7 +342,7 @@ export async function prepareModelChoice(params: {
 }
 
 export async function preparePublishedModelRuntimeChoice(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   workspaceDir?: string;
   provider: string;

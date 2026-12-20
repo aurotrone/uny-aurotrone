@@ -5,12 +5,12 @@ opens an outbound WebSocket; no inbound Gateway port or configured Gateway token
 or password is shared with the relay. Enable the plugin, follow any restart or
 reload instruction printed by the command, then run `aurotrone mcp-relay pair`.
 
-[Setup and security model](https://docs.o.ai/plugins/mcp-relay).
+[Setup and security model](https://docs.aurotrone.ai/plugins/mcp-relay).
 
 This version supports status, conversation listing, paginated conversation
 reading, sending messages, and bounded reply polling. Messages use ordinary
 operator input without a distinct `mcp-relay` transcript source label. A run
-blocked on approval remains `running`; answer approval prompts in O.
+blocked on approval remains `running`; answer approval prompts in Aurotrone.
 
 ChatGPT can also show the Gateway's full Control UI through the same outbound
 connection. The tokenless browser and every MCP operation use the grant's owner
@@ -29,7 +29,7 @@ on the Gateway and never go to the relay.
 ## Maintainer notes
 
 All production imports stay within this plugin, Node built-ins, and documented
-`o/plugin-sdk/*` exports. The service scheduler owns connection lifetimes,
+`aurotrone/plugin-sdk/*` exports. The service scheduler owns connection lifetimes,
 request deadlines, keepalive, and reconnects. CLI commands call the running
 Gateway; they never create their own identity or relay connection.
 
@@ -39,7 +39,7 @@ Gateway; they never create their own identity or relay connection.
 | Private identity and grant state   | `api.runtime.state.openKeyedStoreV2`, opening `assertCurrent`, `observe`, `compareAndApply`        | `src/plugin-sdk/plugin-state-runtime.ts`; `docs/plugins/sdk-runtime/state-and-system.md`, State namespaces                                                     |
 | Identity precedent                 | Reef stores private keys in plugin-scoped SQLite; this plugin uses Ed25519 PKCS8 and `node:crypto` | `extensions/reef/src/state.ts`; no private Reef imports                                                                                                        |
 | Outbound WebSocket                 | `WebSocket` from `plugin-sdk/websocket-runtime`                                                    | `src/plugin-sdk/websocket-runtime.ts`; `extensions/reef/src/transport.ts`                                                                                      |
-| Remote Control UI transport        | Service-owned `context.controlUiIngress`, `GatewayIngressSocketV1`                                 | `o/plugin-sdk/gateway-ingress`; `docs/plugins/sdk-gateway-ingress.md`                                                                                   |
+| Remote Control UI transport        | Service-owned `context.controlUiIngress`, `GatewayIngressSocketV1`                                 | `aurotrone/plugin-sdk/gateway-ingress`; `docs/plugins/sdk-gateway-ingress.md`                                                                                   |
 | Running-Gateway CLI                | `api.registerCli`, `callGatewayFromCli`, `api.registerGatewayMethod`                               | `src/plugin-sdk/gateway-runtime.ts`; `docs/plugins/sdk-runtime/gateway-and-nodes.md`; Reef CLI itself uses relay HTTP, so it is not the RPC precedent          |
 | Agent roster and default           | Principal-bound `request("agents.list", ...)`, configured default agent                            | `src/plugin-sdk/agent-scope-runtime.ts`; `docs/plugins/sdk-migration/how-to-migrate.md`, roster helpers                                                        |
 | Gateway version                    | `api.runtime.version`                                                                              | `docs/plugins/sdk-runtime.md`                                                                                                                                  |

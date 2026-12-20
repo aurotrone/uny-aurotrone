@@ -92,7 +92,7 @@ function attachRailPeek(host: AppSidebarRenderHost, rail: HTMLElement): () => vo
   };
   const over = (event: PointerEvent) => {
     if (!sidebar) {
-      sidebar = rail.closest("o-app-sidebar");
+      sidebar = rail.closest("aurotrone-app-sidebar");
       if (sidebar) {
         removeListeners.push(
           listen(sidebar, "pointerleave", leave),
@@ -217,7 +217,7 @@ export function renderSidebarRail(host: AppSidebarRenderHost): JSX.Element {
       host.invalidate();
     };
     return (
-      <o-tooltip prop:content={title()}>
+      <aurotrone-tooltip prop:content={title()}>
         <button
           ref={registerView(view)}
           type="button"
@@ -229,7 +229,7 @@ export function renderSidebarRail(host: AppSidebarRenderHost): JSX.Element {
         >
           <Icon name={sessions ? "sessions" : "users"} filled={viewPressed(view)} />
         </button>
-      </o-tooltip>
+      </aurotrone-tooltip>
     );
   };
   let pagesMenu: PopoverHandle | undefined;
@@ -325,7 +325,7 @@ export function renderSidebarRail(host: AppSidebarRenderHost): JSX.Element {
         onDrop={(event) => host.sessionOrganizer.handleSidebarZoneDrop(event)}
       >
         <For each={sectionPins()}>{renderPin}</For>
-        <o-tooltip prop:content={t("nav.pages")}>
+        <aurotrone-tooltip prop:content={t("nav.pages")}>
           <button
             ref={(element) => (moreButton = element)}
             type="button"
@@ -342,7 +342,7 @@ export function renderSidebarRail(host: AppSidebarRenderHost): JSX.Element {
           >
             <Icon name="moreHorizontal" />
           </button>
-        </o-tooltip>
+        </aurotrone-tooltip>
         <Show when={otherPins().length > 0}>
           <span class="sidebar-rail__separator" aria-hidden="true" />
         </Show>
@@ -445,7 +445,7 @@ function renderRailPin(
           when={owner()}
           fallback={
             <Show when={online()} fallback={<Icon name="users" />}>
-              {(user) => <o-viewer-avatar prop:user={user()} variant="footer" />}
+              {(user) => <aurotrone-viewer-avatar prop:user={user()} variant="footer" />}
             </Show>
           }
         >

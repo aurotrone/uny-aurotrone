@@ -1,5 +1,5 @@
-import type { ChannelIngressQueue } from "o/plugin-sdk/channel-outbound";
-import { closeOStateDatabaseForTest } from "o/plugin-sdk/plugin-state-test-runtime";
+import type { ChannelIngressQueue } from "aurotrone/plugin-sdk/channel-outbound";
+import { closeAurotroneStateDatabaseForTest } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { migrateLineLegacySpoolRows } from "./webhook-spool-migration.js";
 import { createLineWebhookSpool } from "./webhook-spool.js";
@@ -46,7 +46,7 @@ async function expectMigratedDelivery(queue: Queue, id: string) {
 }
 describe("LINE webhook spool upgrade migration", () => {
   afterEach(() => {
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
   });
   it.each(["partial", "claimed", "buried"] as const)(
     "delivers legacy-%s exactly once after recovering interrupted migration or upgrade state",

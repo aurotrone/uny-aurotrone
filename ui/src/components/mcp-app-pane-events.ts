@@ -1,14 +1,14 @@
 import type { ContentBlock } from "@modelcontextprotocol/client";
 
-export const WIDGET_PROMPT_EVENT = "o-widget-prompt";
+export const WIDGET_PROMPT_EVENT = "aurotrone-widget-prompt";
 export type WidgetPromptEventDetail = {
   text: string;
   widgetPrompt?: true;
 };
 
-export const MCP_APP_MESSAGE_EVENT = "o-mcp-app-message";
-export const MCP_APP_CONTEXT_EVENT = "o-mcp-app-context";
-export const MCP_APP_FILE_OPEN_EVENT = "o-mcp-app-file-open";
+export const MCP_APP_MESSAGE_EVENT = "aurotrone-mcp-app-message";
+export const MCP_APP_CONTEXT_EVENT = "aurotrone-mcp-app-context";
+export const MCP_APP_FILE_OPEN_EVENT = "aurotrone-mcp-app-file-open";
 export type McpAppMessageEventDetail = {
   sessionKey: string;
   viewId: string;

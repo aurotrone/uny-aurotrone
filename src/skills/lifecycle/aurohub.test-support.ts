@@ -241,7 +241,7 @@ export const unverifiedWeatherVerification: AuroHubSkillVerificationResponse = {
   signature: null,
   provenance: {
     source: "unavailable",
-    url: "https://github.com/o/skills/tree/unverified/weather",
+    url: "https://github.com/aurotrone/skills/tree/unverified/weather",
   },
 };
 

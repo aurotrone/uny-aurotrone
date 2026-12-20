@@ -38,13 +38,13 @@ function install(page: Page, scenario: ControlUiMockGatewayScenario = {}) {
     featureMethods: [
       "chat.metadata",
       "chat.startup",
-      "o.chat",
-      "o.chat.history",
-      "o.changes.list",
+      "aurotrone.chat",
+      "aurotrone.chat.history",
+      "aurotrone.changes.list",
     ],
     methodResponses: {
-      "o.chat.history": { turns: [] },
-      "o.changes.list": {
+      "aurotrone.chat.history": { turns: [] },
+      "aurotrone.changes.list": {
         entries: [
           {
             id: "config-audit:phone",
@@ -55,7 +55,7 @@ function install(page: Page, scenario: ControlUiMockGatewayScenario = {}) {
           },
         ],
       },
-      "o.chat": wizard,
+      "aurotrone.chat": wizard,
       ...scenario.methodResponses,
     },
   });
@@ -75,10 +75,10 @@ suite.define(() => {
   it("keeps the literal operation visible after Skip retires its controls", async () => {
     await suite.withPage(phone, async ({ page }) => {
       const question = "Apply this operation: set config agents.defaults.userTimezone to UTC?";
-      const gateway = await install(page, { deferredMethods: ["o.chat"] });
+      const gateway = await install(page, { deferredMethods: ["aurotrone.chat"] });
       await page.goto(suite.server.baseUrl + "custodian");
-      await gateway.waitForRequest("o.chat");
-      await gateway.resolveDeferred("o.chat", {
+      await gateway.waitForRequest("aurotrone.chat");
+      await gateway.resolveDeferred("aurotrone.chat", {
         sessionId: "custodian-retired-approval",
         reply: question,
         action: "none",
@@ -94,14 +94,14 @@ suite.define(() => {
         },
       });
       const card = page.locator(".custodian__option-card");
-      await gateway.deferNext("o.chat", { message: "no" });
+      await gateway.deferNext("aurotrone.chat", { message: "no" });
       await card.getByRole("button", { name: "Skip for now", exact: true }).click();
-      await expect.poll(async () => (await gateway.getRequests("o.chat")).length).toBe(2);
-      expect((await gateway.getRequests("o.chat")).at(-1)?.params).toMatchObject({
+      await expect.poll(async () => (await gateway.getRequests("aurotrone.chat")).length).toBe(2);
+      expect((await gateway.getRequests("aurotrone.chat")).at(-1)?.params).toMatchObject({
         message: "no",
         sessionId: "custodian-retired-approval",
       });
-      await gateway.resolveDeferred("o.chat", {
+      await gateway.resolveDeferred("aurotrone.chat", {
         sessionId: "custodian-retired-approval",
         reply: "Skipped. No change was made.",
         action: "none",
@@ -137,7 +137,7 @@ suite.define(() => {
         const question = `Apply this operation: set messages.responsePrefix to A  B${padding ? " ".repeat(padding) + "C" : ""}\n${"x".repeat(length)}?`;
         const gateway = await install(page, {
           methodResponses: {
-            "o.chat": {
+            "aurotrone.chat": {
               sessionId: "custodian-exact-approval",
               reply: `Review the complete value before applying it.\n\n${question}`,
               action: "none",
@@ -192,12 +192,12 @@ suite.define(() => {
         await no.scrollIntoViewIfNeeded();
         await expectInViewport(page, yes);
         await expectInViewport(page, no);
-        const prior = (await gateway.getRequests("o.chat")).length;
+        const prior = (await gateway.getRequests("aurotrone.chat")).length;
         await no.click();
         await expect
-          .poll(async () => (await gateway.getRequests("o.chat")).length)
+          .poll(async () => (await gateway.getRequests("aurotrone.chat")).length)
           .toBe(prior + 1);
-        expect((await gateway.getRequests("o.chat")).at(-1)?.params).toMatchObject({
+        expect((await gateway.getRequests("aurotrone.chat")).at(-1)?.params).toMatchObject({
           message: "no",
           sessionId: "custodian-exact-approval",
         });
@@ -209,9 +209,9 @@ suite.define(() => {
     await suite.withPage(phone, async ({ page }) => {
       const gateway = await install(page, {
         operatorScopes: ["operator.admin", "operator.read", "operator.write"],
-        deferredMethods: ["o.chat"],
+        deferredMethods: ["aurotrone.chat"],
         methodResponses: {
-          "o.chat.history": {
+          "aurotrone.chat.history": {
             turns: Array.from({ length: 16 }, (_, index) => ({
               role: index % 2 ? "assistant" : "user",
               text: "Earlier fieldwork conversation " + index,
@@ -221,10 +221,10 @@ suite.define(() => {
         },
       });
       await page.goto(suite.server.baseUrl + "custodian?intent=new-agent");
-      await gateway.waitForRequest("o.chat");
+      await gateway.waitForRequest("aurotrone.chat");
       const messages = page.locator(".custodian__messages");
       await messages.getByText("Earlier fieldwork conversation 15", { exact: true }).waitFor();
-      await gateway.resolveDeferred("o.chat", {
+      await gateway.resolveDeferred("aurotrone.chat", {
         sessionId: "e2e-new-agent-roles",
         reply:
           "Pick a role or describe your own.\n\n1. Chief of staff\n2. Researcher\n3. Writer\n4. Reviewer\n5. A small team\n6. Something custom",
@@ -246,7 +246,7 @@ suite.define(() => {
       });
       await page.locator(".custodian-surface textarea").fill("Keep this draft");
       expect(await messages.evaluate((element) => element.scrollTop)).toBe(0);
-      expect(await gateway.getRequests("o.chat")).toHaveLength(1);
+      expect(await gateway.getRequests("aurotrone.chat")).toHaveLength(1);
     });
   });
 
@@ -294,8 +294,8 @@ suite.define(() => {
         "channels.discord.accounts.production.guilds.123456789012345678.channels.234567890123456789.requireMention";
       await install(page, {
         methodResponses: {
-          "o.chat": { sessionId: "atlas-history", reply: "Ready.", action: "none" },
-          "o.changes.list": {
+          "aurotrone.chat": { sessionId: "atlas-history", reply: "Ready.", action: "none" },
+          "aurotrone.changes.list": {
             entries: [
               {
                 id: "config-audit:long-path",
@@ -340,7 +340,7 @@ suite.define(() => {
         const prefix = "NorthernHemisphereSpectrographCalibrationSharedInstrumentProfile";
         const gateway = await install(page, {
           methodResponses: {
-            "o.chat": {
+            "aurotrone.chat": {
               sessionId: "custodian-question-width",
               reply: "Select a calibration profile.",
               action: "none",
@@ -391,7 +391,7 @@ suite.define(() => {
         );
         expect(labelsFit).toBe(true);
         const violet = page.getByRole("radio", { name: prefix + "Violet", exact: true });
-        const prior = (await gateway.getRequests("o.chat")).length;
+        const prior = (await gateway.getRequests("aurotrone.chat")).length;
         if (input === "touch") {
           await violet.tap();
         } else {
@@ -401,9 +401,9 @@ suite.define(() => {
           await page.keyboard.press("Space");
         }
         await expect
-          .poll(async () => (await gateway.getRequests("o.chat")).length)
+          .poll(async () => (await gateway.getRequests("aurotrone.chat")).length)
           .toBe(prior + 1);
-        expect((await gateway.getRequests("o.chat")).at(-1)?.params).toMatchObject({
+        expect((await gateway.getRequests("aurotrone.chat")).at(-1)?.params).toMatchObject({
           message: "fixture-violet",
           sessionId: "custodian-question-width",
         });

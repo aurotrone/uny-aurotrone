@@ -5,8 +5,8 @@ import { promisify } from "node:util";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import * as commandExec from "../../process/exec.js";
-import { closeOStateDatabaseByPathAsync } from "../../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { git } from "./git-fixture.test-support.js";
 import { deleteRegistryWorktree, updateRegistryWorktree } from "./registry.js";
 import { getRegistryWorktree } from "./registry.test-support.js";
@@ -27,18 +27,18 @@ describe("interrupted ordinary worktree removal recovery", () => {
   let cleanupId: string | undefined;
   const stateDirs = useAutoCleanupTempDirTracker((cleanup) =>
     afterAll(async () => {
-      await closeOStateDatabaseByPathAsync(resolveOStateSqlitePath(env));
+      await closeAurotroneStateDatabaseByPathAsync(resolveAurotroneStateSqlitePath(env));
       cleanup();
     }),
   );
   beforeAll(() => {
-    env = { ...process.env, AUROTRONE_STATE_DIR: stateDirs.make("o-removal-state-") };
+    env = { ...process.env, AUROTRONE_STATE_DIR: stateDirs.make("aurotrone-removal-state-") };
   });
   const dirs = useAutoCleanupTempDirTracker((cleanup) =>
     afterEach(async ({ task }) => {
       vi.restoreAllMocks();
       if (task.result?.state !== "pass") {
-        await closeOStateDatabaseByPathAsync(resolveOStateSqlitePath(env));
+        await closeAurotroneStateDatabaseByPathAsync(resolveAurotroneStateSqlitePath(env));
       }
       if (cleanupId) {
         expect(hasLiveWorktreeRunLease(env, cleanupId)).toBe(false);
@@ -72,7 +72,7 @@ describe("interrupted ordinary worktree removal recovery", () => {
   const pinSnapshot = async () => {
     const update = execFileAsync("git", ["-C", repo, "update-ref", "--stdin"]);
     update.child.stdin?.end(
-      `update refs/o/snapshots/${record.id} ${snapshot}\nupdate refs/o/removals/${record.id} ${snapshot}\n`,
+      `update refs/aurotrone/snapshots/${record.id} ${snapshot}\nupdate refs/aurotrone/removals/${record.id} ${snapshot}\n`,
     );
     await update;
   };
@@ -86,7 +86,7 @@ describe("interrupted ordinary worktree removal recovery", () => {
 
   beforeEach(async () => {
     cleanupId = undefined;
-    root = await fs.realpath(dirs.make("o-removal-recovery-"));
+    root = await fs.realpath(dirs.make("aurotrone-removal-recovery-"));
     repo = await initialize(root);
     service = new ManagedWorktreeService({ env });
     record = await materializeManagedWorktreeFixture({
@@ -107,7 +107,7 @@ describe("interrupted ordinary worktree removal recovery", () => {
       .trim()
       .slice("gitdir: ".length);
     snapshot = fixtureSnapshot;
-    const snapshotRef = `refs/o/snapshots/${record.id}`;
+    const snapshotRef = `refs/aurotrone/snapshots/${record.id}`;
     await pinSnapshot();
     await updateRegistryWorktree(env, record.id, { snapshotRef, provisionedState: [] });
     await fs.unlink(path.join(record.path, ".git"));
@@ -128,8 +128,8 @@ describe("interrupted ordinary worktree removal recovery", () => {
     };
   };
   const pinsPreserved = async () => {
-    expect(await git(repo, "rev-parse", `refs/o/snapshots/${record.id}`)).toBe(snapshot);
-    expect(await git(repo, "rev-parse", `refs/o/removals/${record.id}`)).toBe(snapshot);
+    expect(await git(repo, "rev-parse", `refs/aurotrone/snapshots/${record.id}`)).toBe(snapshot);
+    expect(await git(repo, "rev-parse", `refs/aurotrone/removals/${record.id}`)).toBe(snapshot);
     expect(getRegistryWorktree(env, record.id)?.removedAt).toBeUndefined();
   };
 
@@ -137,11 +137,11 @@ describe("interrupted ordinary worktree removal recovery", () => {
     "reconstructs missing files without force and retains the original %s recovery point",
     async (kind) => {
       if (kind === "head") {
-        await git(repo, "update-ref", "-d", `refs/o/snapshots/${record.id}`);
+        await git(repo, "update-ref", "-d", `refs/aurotrone/snapshots/${record.id}`);
         snapshot = head;
-        record = { ...record, snapshotRef: `refs/o/snapshots/clean-v1/${record.id}` };
+        record = { ...record, snapshotRef: `refs/aurotrone/snapshots/clean-v1/${record.id}` };
         await git(repo, "update-ref", record.snapshotRef!, snapshot);
-        await git(repo, "update-ref", `refs/o/removals/${record.id}`, snapshot);
+        await git(repo, "update-ref", `refs/aurotrone/removals/${record.id}`, snapshot);
         await updateRegistryWorktree(env, record.id, { snapshotRef: record.snapshotRef });
       }
       const sibling = path.join(root, "sibling");
@@ -157,7 +157,7 @@ describe("interrupted ordinary worktree removal recovery", () => {
       });
       await expect(recover()).resolves.toMatchObject({
         removed: true,
-        snapshotRef: record.snapshotRef ?? `refs/o/snapshots/${record.id}`,
+        snapshotRef: record.snapshotRef ?? `refs/aurotrone/snapshots/${record.id}`,
       });
       await expect(fs.stat(record.path)).rejects.toMatchObject({ code: "ENOENT" });
       await expect(fs.stat(admin)).rejects.toMatchObject({ code: "ENOENT" });
@@ -169,7 +169,7 @@ describe("interrupted ordinary worktree removal recovery", () => {
           repo,
           "for-each-ref",
           "--format=%(refname)",
-          `refs/o/removals/${record.id}`,
+          `refs/aurotrone/removals/${record.id}`,
         ),
       ).toBe("");
       expect(getRegistryWorktree(env, record.id)?.removedAt).toEqual(expect.any(Number));
@@ -223,7 +223,7 @@ describe("interrupted ordinary worktree removal recovery", () => {
 
   it("refuses a live managed consumer before touching the partial checkout", async () => {
     await fs.writeFile(path.join(record.path, ".git"), `gitdir: ${admin}\n`);
-    await git(repo, "update-ref", "-d", `refs/o/removals/${record.id}`, snapshot);
+    await git(repo, "update-ref", "-d", `refs/aurotrone/removals/${record.id}`, snapshot);
     const lease = await runLease.acquireWorktreeRunLease(record.id, { env });
     try {
       await pinSnapshot();
@@ -271,7 +271,7 @@ describe("interrupted ordinary worktree removal recovery", () => {
             await fs.mkdir(record.path);
             await fs.writeFile(path.join(record.path, "foreign.txt"), foreignText);
           } else if (kind === "pending") {
-            await git(repo, "update-ref", `refs/o/removals/${record.id}`, head);
+            await git(repo, "update-ref", `refs/aurotrone/removals/${record.id}`, head);
           } else {
             await updateRegistryWorktree(
               env,
@@ -291,7 +291,7 @@ describe("interrupted ordinary worktree removal recovery", () => {
         expect(getRegistryWorktree(env, record.id)?.lastActiveAt).toBe(record.lastActiveAt + 1);
       }
       expect(getRegistryWorktree(env, record.id)?.removedAt).toBeUndefined();
-      expect(await git(repo, "rev-parse", `refs/o/snapshots/${record.id}`)).toBe(snapshot);
+      expect(await git(repo, "rev-parse", `refs/aurotrone/snapshots/${record.id}`)).toBe(snapshot);
       if (kind === "identity" || early) {
         const originalReadme = path.join(`${record.path}-original`, "README.md");
         expect(await fs.readFile(path.join(record.path, "foreign.txt"), "utf8")).toBe(foreignText);
@@ -359,8 +359,8 @@ describe("interrupted ordinary worktree removal recovery", () => {
     });
     await expect(recover()).rejects.toThrow("Worktree registry changed during recovery");
     expect(injected).toBe(true);
-    expect(await git(repo, "rev-parse", `refs/o/removals/${record.id}`)).toBe(snapshot);
-    expect(await git(repo, "rev-parse", `refs/o/snapshots/${record.id}`)).toBe(snapshot);
+    expect(await git(repo, "rev-parse", `refs/aurotrone/removals/${record.id}`)).toBe(snapshot);
+    expect(await git(repo, "rev-parse", `refs/aurotrone/snapshots/${record.id}`)).toBe(snapshot);
     expect(getRegistryWorktree(env, record.id)?.lastActiveAt).toBe(record.lastActiveAt + 1);
     await expect(fs.stat(record.path)).rejects.toMatchObject({ code: "ENOENT" });
   });
@@ -368,7 +368,7 @@ describe("interrupted ordinary worktree removal recovery", () => {
   it.each(["admission", "native"])(
     "preserves a foreign target when the pin becomes symbolic during %s finalization",
     async (stage) => {
-      const pending = `refs/o/removals/${record.id}`;
+      const pending = `refs/aurotrone/removals/${record.id}`;
       const foreign = "refs/tags/foreign-finalization";
       await git(repo, "update-ref", foreign, snapshot);
       const run = commandExec.runCommandWithTimeout;
@@ -398,7 +398,7 @@ describe("interrupted ordinary worktree removal recovery", () => {
       }
       fault.mockRestore();
       expect(await git(repo, "rev-parse", foreign)).toBe(snapshot);
-      expect(await git(repo, "rev-parse", `refs/o/snapshots/${record.id}`)).toBe(snapshot);
+      expect(await git(repo, "rev-parse", `refs/aurotrone/snapshots/${record.id}`)).toBe(snapshot);
       if (stage === "admission") {
         expect(await git(repo, "symbolic-ref", pending)).toBe(foreign);
         expect(getRegistryWorktree(env, record.id)?.removedAt).toEqual(expect.any(Number));
@@ -486,7 +486,7 @@ describe("interrupted ordinary worktree removal recovery", () => {
       await fs.rmdir(record.path);
       await service.list();
       const retiredAt = getRegistryWorktree(env, record.id)?.removedAt;
-      const pending = `refs/o/removals/${record.id}`;
+      const pending = `refs/aurotrone/removals/${record.id}`;
       if (reappeared) {
         await fs.mkdir(record.path);
         await fs.writeFile(path.join(record.path, "foreign.txt"), "new owner\n");
@@ -504,7 +504,7 @@ describe("interrupted ordinary worktree removal recovery", () => {
         await expect(fs.stat(admin)).rejects.toMatchObject({ code: "ENOENT" });
         expect(await git(repo, "branch", "--list", record.branch)).toBe("");
         expect(await git(repo, "for-each-ref", "--format=%(refname)", pending)).toBe("");
-        expect(await git(repo, "rev-parse", `refs/o/snapshots/${record.id}`)).toBe(snapshot);
+        expect(await git(repo, "rev-parse", `refs/aurotrone/snapshots/${record.id}`)).toBe(snapshot);
       }
       expect(getRegistryWorktree(env, record.id)?.removedAt).toBe(retiredAt);
     },
@@ -660,7 +660,7 @@ describe("interrupted ordinary worktree removal recovery", () => {
         expect(getRegistryWorktree(env, record.id)?.removedAt).toEqual(expect.any(Number));
       }
       await expect(recover()).resolves.toMatchObject({ removed: true });
-      expect(await git(repo, "rev-parse", `refs/o/snapshots/${record.id}`)).toBe(snapshot);
+      expect(await git(repo, "rev-parse", `refs/aurotrone/snapshots/${record.id}`)).toBe(snapshot);
     },
   );
 });

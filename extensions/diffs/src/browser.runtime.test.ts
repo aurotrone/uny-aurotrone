@@ -3,18 +3,18 @@ import type { IncomingMessage } from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import type {
-  OPluginApi,
-  OPluginToolContext,
-} from "o/plugin-sdk/plugin-entry";
+  AurotronePluginApi,
+  AurotronePluginToolContext,
+} from "aurotrone/plugin-sdk/plugin-entry";
 import type {
   PluginBlobEntry,
   PluginBlobStoreWithReceipts,
-} from "o/plugin-sdk/plugin-state-runtime";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { createMockServerResponse } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { createMockServerResponse } from "aurotrone/plugin-sdk/test-env";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { registerDiffsPlugin } from "./plugin.js";
 import { createTempDiffRoot } from "./test-helpers.js";
@@ -29,7 +29,7 @@ const toolContext = {
   messageChannel: "discord",
   agentAccountId: "default",
 };
-const browserConfig: OConfig = { browser: { executablePath: process.execPath } };
+const browserConfig: AurotroneConfig = { browser: { executablePath: process.execPath } };
 
 let PlaywrightDiffScreenshotter: typeof import("./browser.runtime.js").PlaywrightDiffScreenshotter;
 type ScreenshotParams = Parameters<
@@ -62,7 +62,7 @@ describe("PlaywrightDiffScreenshotter", () => {
       "process.platform descriptor",
     );
     ({ PlaywrightDiffScreenshotter } = await import("./browser.runtime.js"));
-    ({ rootDir, cleanup: cleanupRootDir } = await createTempDiffRoot("o-diffs-browser-"));
+    ({ rootDir, cleanup: cleanupRootDir } = await createTempDiffRoot("aurotrone-diffs-browser-"));
     outputPath = path.join(rootDir, "preview.png");
     launchMock.mockReset();
     playwrightExecutablePathMock.mockReset().mockReturnValue(path.join(rootDir, "chromium"));
@@ -188,11 +188,11 @@ describe("PlaywrightDiffScreenshotter", () => {
   });
 
   it("uses explicit tool config for viewer links and screenshot browser selection", async () => {
-    const processConfig: OConfig = {
+    const processConfig: AurotroneConfig = {
       gateway: { publicOrigin: "https://process.example" },
       browser: { executablePath: path.join(rootDir, "unavailable-browser") },
     };
-    const explicitConfig: OConfig = {
+    const explicitConfig: AurotroneConfig = {
       gateway: { publicOrigin: "https://explicit.example" },
       browser: { executablePath: process.execPath },
     };
@@ -262,9 +262,9 @@ function createRegistrationHarness(
 ) {
   let config = initialConfig;
   const registered: {
-    tool?: Parameters<OPluginApi["registerTool"]>[0];
-    toolOptions?: Parameters<OPluginApi["registerTool"]>[1];
-    httpHandler?: Parameters<OPluginApi["registerHttpRoute"]>[0]["handler"];
+    tool?: Parameters<AurotronePluginApi["registerTool"]>[0];
+    toolOptions?: Parameters<AurotronePluginApi["registerTool"]>[1];
+    httpHandler?: Parameters<AurotronePluginApi["registerHttpRoute"]>[0]["handler"];
   } = {};
   const on = vi.fn();
   const blobStore = createMemoryBlobStore();
@@ -295,7 +295,7 @@ function createRegistrationHarness(
   return {
     on,
     toolOptions: registered.toolOptions,
-    setConfig: (next: OConfig) => {
+    setConfig: (next: AurotroneConfig) => {
       config = next;
     },
     get: async (viewerPath: string, headers?: IncomingMessage["headers"]) => {
@@ -305,7 +305,7 @@ function createRegistrationHarness(
       );
       return res;
     },
-    render: async (context: OPluginToolContext = toolContext) => {
+    render: async (context: AurotronePluginToolContext = toolContext) => {
       const tool = expectDefined(registration(context), "diffs tool for context");
       if (Array.isArray(tool)) {
         throw new Error("expected one registered diffs tool");
@@ -328,7 +328,7 @@ const STARTUP_DIFFS_DEFAULTS = {
   lineSpacing: 2,
 };
 
-function createRuntimeConfig(config: Record<string, unknown>): OConfig {
+function createRuntimeConfig(config: Record<string, unknown>): AurotroneConfig {
   return {
     gateway: { port: 18789, bind: "loopback" },
     plugins: { entries: { diffs: { config } } },
@@ -338,7 +338,7 @@ function createRuntimeConfig(config: Record<string, unknown>): OConfig {
 describe("diffs plugin registration", () => {
   it("uses live runtime tool config through the registered tool factory", async () => {
     const startupConfig = {
-      viewerBaseUrl: "https://startup.example.com/o",
+      viewerBaseUrl: "https://startup.example.com/aurotrone",
       defaults: STARTUP_DIFFS_DEFAULTS,
     };
     const { render, get, setConfig } = createRegistrationHarness(startupConfig);

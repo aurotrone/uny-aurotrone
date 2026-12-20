@@ -11,7 +11,7 @@ const sample = (MemUsage = "128MiB / 2GiB", CPUPerc = "25.0%", ending = "\n") =>
   JSON.stringify({ MemUsage, CPUPerc }) + ending;
 
 function writeStats(contents: string): string {
-  const file = join(createTempDir("o-docker-stats-"), "stats.jsonl");
+  const file = join(createTempDir("aurotrone-docker-stats-"), "stats.jsonl");
   writeFileSync(file, contents);
   return file;
 }
@@ -110,8 +110,8 @@ it.each([0, 23])("relays kitchen-sink container warnings and preserves exit %s",
   writeFileSync(
     join(scripts, "lib", "frozen-target-compat.sh"),
     `
-o_resolve_frozen_plugin_harness_capabilities() { return 0; }
-o_append_frozen_plugin_harness_docker_env() { :; }
+aurotrone_resolve_frozen_plugin_harness_capabilities() { return 0; }
+aurotrone_append_frozen_plugin_harness_docker_env() { :; }
 `,
   );
   writeFileSync(
@@ -126,8 +126,8 @@ docker_e2e_docker_run_cmd() {
   printf '%s\\n' "$@" > "$FIXTURE_ARGS"
   for arg in "$@"; do
     case "$arg" in
-      *:/tmp/o-limits-summary.md)
-        printf 'container resource warning\\n' > "\${arg%:/tmp/o-limits-summary.md}"
+      *:/tmp/aurotrone-limits-summary.md)
+        printf 'container resource warning\\n' > "\${arg%:/tmp/aurotrone-limits-summary.md}"
         ;;
     esac
   done
@@ -158,6 +158,6 @@ docker_e2e_print_log() { cat "$1"; }
   expect(result.stdout).toContain("::warning file=scripts/e2e/kitchen-sink-rpc-walk.mts");
   const dockerArgs = readFileSync(args, "utf8");
   expect(dockerArgs).toContain("GITHUB_ACTIONS\n");
-  expect(dockerArgs).toContain("GITHUB_STEP_SUMMARY=/tmp/o-limits-summary.md\n");
+  expect(dockerArgs).toContain("GITHUB_STEP_SUMMARY=/tmp/aurotrone-limits-summary.md\n");
   expect(readFileSync(summary, "utf8")).toContain("container resource warning");
 });

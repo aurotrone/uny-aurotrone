@@ -13,7 +13,7 @@ assert(root && artifacts && stateDir && configPath, "Missing isolated survivor p
 const repository = path.join(root, "git-backups");
 const archive = path.join(root, "archive-backup.tar.gz");
 const beforePath = path.join(artifacts, "backup-schedule-before.json");
-const declarationKey = "o-backup-scheduled";
+const declarationKey = "aurotrone-backup-scheduled";
 
 function writeJson(file, value) {
   fs.writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`);
@@ -63,7 +63,7 @@ function schedule(label) {
 }
 
 function ledgerRows() {
-  return readDatabase(path.join(stateDir, "state", "o.sqlite"), (db) =>
+  return readDatabase(path.join(stateDir, "state", "aurotrone.sqlite"), (db) =>
     db
       .prepare(
         "SELECT id, created_at, archive_path, status, manifest_json FROM backup_runs ORDER BY created_at, id",

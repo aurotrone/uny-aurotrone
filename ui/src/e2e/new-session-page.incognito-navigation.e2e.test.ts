@@ -39,7 +39,7 @@ suite.define(() => {
           expect
             .poll(() =>
               page
-                .locator("o-new-session-page")
+                .locator("aurotrone-new-session-page")
                 .evaluate((element) => Reflect.get(element, "data")?.requestedAgentId),
             )
             .toBe(id);
@@ -86,7 +86,7 @@ suite.define(() => {
         await page.goBack();
         await waitForControlUiRoute(page, { routeId: "new-session", pathname: "/new" });
         await expectAgent("main");
-        await page.locator("o-new-session-page").evaluate(async (element) => {
+        await page.locator("aurotrone-new-session-page").evaluate(async (element) => {
           await Reflect.get(element, "updateComplete");
         });
         if (scenario.name === "incognito-settings") {

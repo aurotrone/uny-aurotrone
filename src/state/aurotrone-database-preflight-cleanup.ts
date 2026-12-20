@@ -7,7 +7,7 @@ import {
 import { deferSqliteSnapshotCleanupAfterRead } from "../infra/sqlite-readonly-location-cleanup.js";
 import type { PreparedSqliteReadOnlyLocation } from "../infra/sqlite-readonly-location.types.js";
 
-export async function cleanupOStatePreflight(options: {
+export async function cleanupAurotroneStatePreflight(options: {
   database: DatabaseSync | undefined;
   closeAdmission: (() => void) | undefined;
   snapshot: PreparedSqliteReadOnlyLocation | undefined;

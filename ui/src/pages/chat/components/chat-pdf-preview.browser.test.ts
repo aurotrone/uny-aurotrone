@@ -17,13 +17,13 @@ it.skipIf(!browserMode)("fills the sidebar content with a bounded native PDF rea
   const container = document.createElement("div");
   container.className = "side-panel__panel";
   container.style.cssText = "display:flex;width:480px;height:640px;";
-  const panel = document.createElement("o-chat-detail-panel") as DetailPanel;
+  const panel = document.createElement("aurotrone-chat-detail-panel") as DetailPanel;
   panel.className = "chat-sidebar";
   panel.content = {
     kind: "attachment",
     attachmentKind: "document",
     title: "brief.pdf",
-    src: "/__o__/assistant-media?mediaTicket=pdf-preview",
+    src: "/__aurotrone__/assistant-media?mediaTicket=pdf-preview",
     mimeType: "application/pdf",
     sizeBytes: 8_231,
   };

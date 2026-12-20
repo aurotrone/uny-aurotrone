@@ -676,7 +676,7 @@ export type { UnsettledRequesterChild } from "./subagent-registry-requester-yiel
 export const adoptSubagentRunForRequesterTurn =
   subagentLifecycleController.adoptSubagentRunForRequesterTurn;
 
-const SUBAGENT_REGISTRY_TEST_HANDLE = Symbol.for("o.subagentRegistryTestApi");
+const SUBAGENT_REGISTRY_TEST_HANDLE = Symbol.for("aurotrone.subagentRegistryTestApi");
 if (process.env.VITEST || process.env.NODE_ENV === "test") {
   (globalThis as Record<PropertyKey, unknown>)[SUBAGENT_REGISTRY_TEST_HANDLE] = {
     releaseSubagentRun: subagentRunManager.releaseSubagentRun,

@@ -71,10 +71,10 @@ if (mode === "seed") {
       },
     }),
   );
-  const { openOAgentDatabase, closeOAgentDatabasesAsync } =
-    await import("../../src/state/o-agent-db.js");
-  const { closeOStateDatabaseAsync, openOStateDatabase } =
-    await import("../../src/state/o-state-db.js");
+  const { openAurotroneAgentDatabase, closeAurotroneAgentDatabasesAsync } =
+    await import("../../src/state/aurotrone-agent-db.js");
+  const { closeAurotroneStateDatabaseAsync, openAurotroneStateDatabase } =
+    await import("../../src/state/aurotrone-state-db.js");
   const { resolveSqliteTranscriptArchiveDirectory } =
     await import("../../src/config/sessions/session-accessor.sqlite-scope.js");
   const { normalizeLegacySessionEntryDelivery } =
@@ -89,7 +89,7 @@ if (mode === "seed") {
   const now = Date.now();
   let databaseBytes = 0;
   for (const agentId of ids) {
-    const agent = openOAgentDatabase({ agentId, env: process.env });
+    const agent = openAurotroneAgentDatabase({ agentId, env: process.env });
     const archiveDir = resolveSqliteTranscriptArchiveDirectory({ agentId, path: agent.path });
     fs.mkdirSync(archiveDir, { recursive: true });
     const db = agent.db;
@@ -137,19 +137,19 @@ if (mode === "seed") {
       fs.writeFileSync(path.join(archiveDir, name), blob);
     }
     db.exec("COMMIT");
-    await closeOAgentDatabasesAsync(stateDir);
+    await closeAurotroneAgentDatabasesAsync(stateDir);
     databaseBytes += fs.statSync(agent.path).size;
   }
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   if (shape === "team") {
     const databaseScale = Number(process.env.SCHEMA_CROSSING_TEAM_SCALE ?? 1);
     assert.ok(databaseScale > 0 && databaseScale <= 1);
-    const shared = openOStateDatabase({ env: process.env });
+    const shared = openAurotroneStateDatabase({ env: process.env });
     const sharedPath = shared.path;
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     const paths = [
       sharedPath,
-      ...ids.map((id) => path.join(stateDir, "agents", id, "agent", "o-agent.sqlite")),
+      ...ids.map((id) => path.join(stateDir, "agents", id, "agent", "aurotrone-agent.sqlite")),
     ];
     for (const [index, pathname] of paths.entries()) {
       using db = new DatabaseSync(pathname);
@@ -221,13 +221,13 @@ if (mode === "seed") {
     console.log(JSON.stringify(fixture));
     process.exit(0);
   }
-  const sharedPath = path.join(stateDir, "state", "o.sqlite");
+  const sharedPath = path.join(stateDir, "state", "aurotrone.sqlite");
   fs.mkdirSync(path.dirname(sharedPath), { recursive: true });
   for (const suffix of ["", "-wal", "-shm"]) {
     fs.rmSync(sharedPath + suffix, { force: true });
   }
   using shared = new DatabaseSync(sharedPath);
-  shared.exec(fs.readFileSync("test/fixtures/sqlite/o-state-schema-v35.sql", "utf8"));
+  shared.exec(fs.readFileSync("test/fixtures/sqlite/aurotrone-state-schema-v35.sql", "utf8"));
   shared.exec(
     "PRAGMA user_version=35; INSERT INTO schema_meta VALUES('primary','global',35,NULL,'synthetic-schema-35',100,100);",
   );
@@ -236,7 +236,7 @@ if (mode === "seed") {
   writeConfigMachineStateInDatabase(shared, "state.schema.contentVersion", 35);
   const register = shared.prepare("INSERT INTO agent_databases VALUES(?,?,38,?,0)");
   for (const agentId of ids) {
-    register.run(agentId, `agents/${agentId}/agent/o-agent.sqlite`, now);
+    register.run(agentId, `agents/${agentId}/agent/aurotrone-agent.sqlite`, now);
   }
   const fixture = {
     agents,
@@ -257,7 +257,7 @@ if (mode === "seed") {
     await import("../../src/infra/client-credential-migration.js");
   const { runSqliteImmediateTransactionSync } =
     await import("../../src/infra/sqlite-transaction.js");
-  const sharedPath = path.join(stateDir, "state", "o.sqlite");
+  const sharedPath = path.join(stateDir, "state", "aurotrone.sqlite");
   {
     using shared = new DatabaseSync(sharedPath);
     runSqliteImmediateTransactionSync(shared, () =>
@@ -381,7 +381,7 @@ function readCanonicalContent() {
   const fixture = JSON.parse(fs.readFileSync(path.join(root, "fixture.json"), "utf8"));
   return Array.from({ length: fixture.agents }, (_, index) => {
     using db = new DatabaseSync(
-      path.join(stateDir, "agents", `synthetic-${index}`, "agent", "o-agent.sqlite"),
+      path.join(stateDir, "agents", `synthetic-${index}`, "agent", "aurotrone-agent.sqlite"),
       { readOnly: true },
     );
     const archives = [];

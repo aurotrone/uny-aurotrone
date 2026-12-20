@@ -4,7 +4,7 @@ import {
 } from "@aurotrone/normalization-core/string-coerce";
 import { DEFAULT_PROVIDER } from "../agents/defaults.js";
 import { normalizeProviderId } from "../agents/model-selection.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { WizardPrompter } from "../wizard/prompts.js";
 import type { ProviderAuthChoiceMetadata } from "./provider-auth-choices.js";
 import {
@@ -41,7 +41,7 @@ function resolveMethodById(
 }
 
 function resolveProviderWizardProviders(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
   providerRefs?: readonly string[];
@@ -70,7 +70,7 @@ function resolveProviderMethodChoiceValue(
 }
 
 export function resolveProviderModelPickerEntries(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
 }): ProviderModelPickerEntry[] {
@@ -203,8 +203,8 @@ export function resolveProviderPluginChoiceCore(params: {
 }
 
 export async function runProviderModelSelectedHookCore(params: {
-  config: OConfig;
-  configBeforeSetup?: OConfig;
+  config: AurotroneConfig;
+  configBeforeSetup?: AurotroneConfig;
   model: string;
   prompter: WizardPrompter;
   agentDir?: string;

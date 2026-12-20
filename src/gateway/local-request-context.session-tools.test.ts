@@ -33,7 +33,7 @@ import {
   listSessionEntriesCore,
   upsertSessionEntryCore,
 } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { drainSystemEvents } from "../infra/system-events.js";
 import {
   getPluginRuntimeGatewayRequestScope,
@@ -86,7 +86,7 @@ vi.mock("../browser-lifecycle-cleanup.js", () => ({
 const draftMessages = {
   messages: [expect.objectContaining({ content: "Alice's distinctive draft marker" })],
 };
-const toolOptions = (config: OConfig) => ({ config, agentSessionKey: REQUESTER });
+const toolOptions = (config: AurotroneConfig) => ({ config, agentSessionKey: REQUESTER });
 const sessionKeys = () =>
   listSessionEntriesCore({ agentId: "main" }).map((entry) => entry.sessionKey);
 function toolCall(id: string, name: string, args: Record<string, unknown> = {}) {
@@ -466,7 +466,7 @@ describe("built-in session tool role authority", () => {
           {
             role: "user",
             content: "Reproduce the attached fixture",
-            __o: { media: [{ url: "media://inbound/repro.txt", fileName: "repro.txt" }] },
+            __aurotrone: { media: [{ url: "media://inbound/repro.txt", fileName: "repro.txt" }] },
           },
           toolCall("read-fixture", "read"),
           {

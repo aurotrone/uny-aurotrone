@@ -54,8 +54,8 @@ afterEach(() => {
   clearSnapshots();
 });
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const agentDir = "/tmp/o-auth-snapshot-agent";
-const inheritedAuthDir = "/tmp/o-auth-snapshot-inherited";
+const agentDir = "/tmp/aurotrone-auth-snapshot-agent";
+const inheritedAuthDir = "/tmp/aurotrone-auth-snapshot-inherited";
 const acme = "acme:primary";
 const track = (cleanup: () => void) => cleanups.push(cleanup);
 function observeMaterializations(
@@ -273,8 +273,8 @@ describe("runtime auth profile snapshots", () => {
   it.each(["replace", "remove"] as const)(
     "invalidates inherited runtimes after a shared-store %s publishes the complete roster",
     (operation) => {
-      const sharedPath = "/tmp/o-auth-publication/state/o.sqlite";
-      const agentPath = "/tmp/o-auth-publication/agents/other/agent/o-agent.sqlite";
+      const sharedPath = "/tmp/aurotrone-auth-publication/state/aurotrone.sqlite";
+      const agentPath = "/tmp/aurotrone-auth-publication/agents/other/agent/aurotrone-agent.sqlite";
       const entry = (databasePath: string, key: string) => ({
         databasePath,
         agentDir: path.dirname(databasePath),
@@ -407,7 +407,7 @@ describe("runtime auth profile snapshots", () => {
   });
 
   it("keeps usage with the captured physical owner and matching credential", () => {
-    const siblingDir = "/tmp/o-auth-catalog-sibling";
+    const siblingDir = "/tmp/aurotrone-auth-catalog-sibling";
     const original = apiStore("owned-not-real");
     setSnapshot(original, agentDir);
     setUsage(original, siblingDir, {});
@@ -550,14 +550,14 @@ describe("runtime auth profile snapshots", () => {
 
   it("bounds persisted mutation lineage by owner and profile", () => {
     for (let index = 0; index <= testing.MAX_PERSISTED_MUTATION_OWNERS; index += 1) {
-      notePersistedMutation(`/tmp/o-mutation-owner-${index}`, {
+      notePersistedMutation(`/tmp/aurotrone-mutation-owner-${index}`, {
         credentialsChanged: true,
         stateChanged: false,
         profileIds: ["openai:default"],
       });
     }
     for (let index = 0; index <= testing.MAX_PERSISTED_MUTATION_PROFILES_PER_OWNER; index += 1) {
-      notePersistedMutation("/tmp/o-mutation-profile-owner", {
+      notePersistedMutation("/tmp/aurotrone-mutation-profile-owner", {
         credentialsChanged: true,
         stateChanged: false,
         profileIds: [`openai:${index}`],

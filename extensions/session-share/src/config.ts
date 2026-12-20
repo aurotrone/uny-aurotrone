@@ -1,5 +1,5 @@
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { sessionShareControlUiOrigin } from "./original-url.js";
 
 type SessionShareConfigSnapshot = ReturnType<PluginRuntime["config"]["current"]>;

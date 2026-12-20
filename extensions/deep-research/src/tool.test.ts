@@ -2,7 +2,7 @@ import { setTimeout } from "node:timers/promises";
 import {
   createCapturedPluginRegistration,
   createPluginRuntimeMock,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { describe, expect, it, vi } from "vitest";
 import type { ResearchRequest } from "./contract.js";
 import type { ResearchMemo } from "./jobs.js";

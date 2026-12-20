@@ -48,7 +48,7 @@ suite.define(() => {
         });
         await openModelSetup(page, suite.server.baseUrl);
         const defaults = page.locator(".model-providers__defaults");
-        const current = defaults.locator("o-select-picker .picker-select__trigger").first();
+        const current = defaults.locator("aurotrone-select-picker .picker-select__trigger").first();
         await current.waitFor();
         await expect.poll(() => current.textContent()).toContain("GPT-5");
         const currentConnection = await current.textContent();
@@ -57,7 +57,7 @@ suite.define(() => {
           .locator(`[data-candidate-kind="${kind}"]`)
           .getByRole("button", { name: "Test & use for this agent", exact: true });
         await retry.click();
-        const dialog = page.locator("o-modal-dialog");
+        const dialog = page.locator("aurotrone-modal-dialog");
         const success = page.locator(".model-setup-success");
         await dialog.getByText("Connection test failed.", { exact: false }).waitFor();
         expect(await success.count()).toBe(0);

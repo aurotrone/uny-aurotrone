@@ -1,10 +1,10 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeMock } from "o/plugin-sdk/plugin-test-runtime";
-import { setRuntimeConfigSnapshot } from "o/plugin-sdk/runtime-config-snapshot";
-import * as sessionStore from "o/plugin-sdk/session-store-runtime";
-import * as transcript from "o/plugin-sdk/session-transcript-runtime";
-import { withOTestState } from "o/plugin-sdk/test-state";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { setRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import * as sessionStore from "aurotrone/plugin-sdk/session-store-runtime";
+import * as transcript from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   createSessionShareNodeCommands,
@@ -17,7 +17,7 @@ afterEach(() => vi.restoreAllMocks());
 it.each([false, true])(
   "checks sharing after an in-process write before disclosing the transcript (revoked=%s)",
   async (revoked) => {
-    await withOTestState(
+    await withAurotroneTestState(
       { label: "session-share-node-read", scenario: "minimal" },
       async () => {
         const agentId = "main";
@@ -29,7 +29,7 @@ it.each([false, true])(
           ...scope,
           entry: { sessionId: "shared-session", updatedAt: 1, category: "team", label: title },
         });
-        const config: OConfig = {
+        const config: AurotroneConfig = {
           session: { store: storePath },
           plugins: { entries: { "session-share": { config: { share: { groups: ["team"] } } } } },
         };
@@ -79,10 +79,10 @@ it("registers one legacy and one optional catalog pair with strict options", asy
   const api = createTestPluginApi({ runtime: createPluginRuntimeMock() });
   const commands = createSessionShareNodeCommands(api);
   expect(commands.map(({ command }) => command)).toEqual([
-    "o.sessions.list.v1",
-    "o.sessions.read.v1",
-    "o.sessions.catalog.list.v1",
-    "o.sessions.catalog.read.v1",
+    "aurotrone.sessions.list.v1",
+    "aurotrone.sessions.read.v1",
+    "aurotrone.sessions.catalog.list.v1",
+    "aurotrone.sessions.catalog.read.v1",
   ]);
   await expect(commands[0]!.handle(JSON.stringify({ includeOriginalPath: true }))).rejects.toThrow(
     "Unknown session list parameter: includeOriginalPath",

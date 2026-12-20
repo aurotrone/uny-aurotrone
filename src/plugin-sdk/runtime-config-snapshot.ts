@@ -12,4 +12,4 @@ export {
   getRuntimeConfigSourceSnapshot,
 } from "../config/io.js";
 export { getRuntimeConfig } from "./runtime-config-legacy.js";
-export type { OConfig } from "../config/types.js";
+export type { AurotroneConfig } from "../config/types.js";

@@ -10,7 +10,7 @@ import type { WorkerMessageMetric } from "../../src/infra/worker-message-metrics
 import type { startGatewayBenchDiagnostics } from "./gateway-bench-diagnostics.ts";
 import type { GatewayWorkerCpuSnapshot } from "./gateway-bench-worker-profile.ts";
 
-export const GATEWAY_PROFILE_CHANNEL = "o-gateway-bench-profile";
+export const GATEWAY_PROFILE_CHANNEL = "aurotrone-gateway-bench-profile";
 export const GATEWAY_GC_TRACE_MARKER = "AUROTRONE_GATEWAY_BENCH_GC ";
 export const GATEWAY_HEAP_SAMPLE_INTERVAL = 32 * 1024;
 export const GATEWAY_CPU_SAMPLE_INTERVAL_MICROS = 1_000;

@@ -1,15 +1,15 @@
 import {
   pinExecToolTarget,
   type CodexScheduledToolProjectionFactory,
-} from "o/plugin-sdk/codex-mcp-projection";
-import { loadNodeExecAvailability } from "o/plugin-sdk/node-selection-runtime";
+} from "aurotrone/plugin-sdk/codex-mcp-projection";
+import { loadNodeExecAvailability } from "aurotrone/plugin-sdk/node-selection-runtime";
 import type { CodexRunAttemptParams } from "./attempt-params.js";
 import type { CodexPluginConfig } from "./config.js";
 import { normalizeCodexDynamicToolName } from "./dynamic-tool-profile.js";
 
-type OCodingToolsFactory =
-  (typeof import("o/plugin-sdk/agent-harness"))["createOCodingToolsAsync"];
-type ODynamicTool = Awaited<ReturnType<OCodingToolsFactory>>[number];
+type AurotroneCodingToolsFactory =
+  (typeof import("aurotrone/plugin-sdk/agent-harness"))["createAurotroneCodingToolsAsync"];
+type AurotroneDynamicTool = Awaited<ReturnType<AurotroneCodingToolsFactory>>[number];
 
 export const CODEX_NODE_EXEC_DYNAMIC_TOOL_NAME = "node_exec";
 export const CODEX_GATEWAY_EXEC_DYNAMIC_TOOL_NAME = "gateway_exec";
@@ -40,12 +40,12 @@ export function isCodexDynamicToolExcluded(
 export type NodeExecAvailabilityRef = { current?: ReturnType<typeof loadNodeExecAvailability> };
 
 export async function createNodeExecAliasDynamicTool(
-  execTool: ODynamicTool,
+  execTool: AurotroneDynamicTool,
   node?: string,
   discoverySignal?: AbortSignal,
   availabilityRef?: NodeExecAvailabilityRef,
   scope?: { config?: CodexRunAttemptParams["config"]; agentId: string },
-): Promise<ODynamicTool | undefined> {
+): Promise<AurotroneDynamicTool | undefined> {
   const pinnedNode = node?.trim();
   const availability = await (availabilityRef
     ? (availabilityRef.current ??= loadNodeExecAvailability(discoverySignal))
@@ -73,14 +73,14 @@ export async function createNodeExecAliasDynamicTool(
 
 export function createGatewayExecProjection(
   createProjection: CodexScheduledToolProjectionFactory,
-  execTool: ODynamicTool,
+  execTool: AurotroneDynamicTool,
   params: { processAliasAvailable: boolean; ask?: "always" },
-): ODynamicTool {
+): AurotroneDynamicTool {
   return createProjection(execTool, {
     kind: "exec",
     name: CODEX_GATEWAY_EXEC_DYNAMIC_TOOL_NAME,
     description:
-      "Run a shell command through Aurotrone on the Gateway host for O-managed Gateway environment access, including Secret Store agent-readable environment values and protected egress sentinels. Native Codex shell remains preferred for ordinary local work. This tool always uses Aurotrone host=gateway internally and follows Gateway exec approval and allowlist policy.",
+      "Run a shell command through Aurotrone on the Gateway host for Aurotrone-managed Gateway environment access, including Secret Store agent-readable environment values and protected egress sentinels. Native Codex shell remains preferred for ordinary local work. This tool always uses Aurotrone host=gateway internally and follows Gateway exec approval and allowlist policy.",
     followupText: params.processAliasAvailable
       ? "Use gateway_process (list/poll/log/write/send-keys/submit/paste/kill/clear/remove) for follow-up."
       : "Background session follow-up is unavailable because gateway_process is not exposed. Rerun without background=true and set yieldMs high enough to wait for completion.",
@@ -90,8 +90,8 @@ export function createGatewayExecProjection(
 
 export function createGatewayProcessProjection(
   createProjection: CodexScheduledToolProjectionFactory,
-  processTool: ODynamicTool,
-): ODynamicTool {
+  processTool: AurotroneDynamicTool,
+): AurotroneDynamicTool {
   return createProjection(processTool, {
     kind: "process",
     name: CODEX_GATEWAY_PROCESS_DYNAMIC_TOOL_NAME,
@@ -101,9 +101,9 @@ export function createGatewayProcessProjection(
 }
 
 export function createSandboxShellProjection(
-  tool: ODynamicTool,
+  tool: AurotroneDynamicTool,
   kind: "exec" | "process",
-): ODynamicTool {
+): AurotroneDynamicTool {
   const projected = {
     ...tool,
     name: `sandbox_${kind}`,
@@ -122,9 +122,9 @@ export function createSandboxShellProjection(
 }
 
 function withProcessFollowupText(
-  tool: ODynamicTool,
+  tool: AurotroneDynamicTool,
   followupText: string,
-): ODynamicTool["execute"] {
+): AurotroneDynamicTool["execute"] {
   return async (toolCallId, args, signal, onUpdate) => {
     const result = await tool.execute(toolCallId, args, signal, onUpdate);
     return {

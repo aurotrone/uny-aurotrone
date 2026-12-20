@@ -49,7 +49,7 @@ export const REPORT_SCRIPT = `(() => {
         if (window.parent === window || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
         // The authenticated host frame owns navigation; do not weaken its sandbox.
-        window.parent.postMessage({type: 'o-plugin-session-open', sessionKey: link.dataset.workSessionKey, ...(link.dataset.workSessionAgent ? {agentId: link.dataset.workSessionAgent} : {})}, location.origin);
+        window.parent.postMessage({type: 'aurotrone-plugin-session-open', sessionKey: link.dataset.workSessionKey, ...(link.dataset.workSessionAgent ? {agentId: link.dataset.workSessionAgent} : {})}, location.origin);
       });
     }
     query.addEventListener('change', event => { if (!fragmentTheme() && !storedTheme()) applyTheme(event.matches ? 'light' : 'dark', false); });

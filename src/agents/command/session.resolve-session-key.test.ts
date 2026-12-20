@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { retainLegacyDefaultAgentId } from "../../config/legacy.default-agent-owner.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
 import { createCanonicalAgentConfigFixture } from "../../test-utils/config-roster.js";
@@ -87,7 +87,7 @@ async function expectResolvedRequestSession(params: {
       session: {
         store: "/stores/{agentId}.json",
       },
-    } satisfies OConfig,
+    } satisfies AurotroneConfig,
     sessionId: params.sessionId,
   });
 
@@ -158,7 +158,7 @@ describe("resolveSessionKeyForRequest", () => {
         session: {
           store: "/stores/{agentId}.json",
         },
-      } satisfies OConfig,
+      } satisfies AurotroneConfig,
       sessionId: "resume-agent-1",
       agentId: "embedded-agent",
     });
@@ -208,7 +208,7 @@ describe("resolveSessionKeyForRequest", () => {
         defaults: { sessionStore: { agentId: "ops" } },
         entries: { research: {}, ops: {} },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
 
     await expect(
       resolveStoredSessionKeyForSessionId({
@@ -278,7 +278,7 @@ describe("resolveSessionKeyForRequest", () => {
         defaults: { sessionStore: { agentId: "ops" } },
         entries: { ops: {}, research: {} },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
 
     await expect(
       resolveSessionKeyForRequest({ cfg, agentId: "research", sessionKey: "global" }),
@@ -304,7 +304,7 @@ describe("resolveSessionKeyForRequest", () => {
         ownership: "explicit",
         entries: { ops: {}, research: {} },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
 
     await expect(
       resolveSessionKeyForRequest({ cfg, sessionKey: "global", sessionId: "missing-session" }),
@@ -325,7 +325,7 @@ describe("resolveSessionKeyForRequest", () => {
           ownership: "explicit",
           entries: { research: {}, ops: {} },
         },
-      } satisfies OConfig,
+      } satisfies AurotroneConfig,
       sessionId: "ops-session",
       agentId: "ops",
     });
@@ -353,7 +353,7 @@ describe("resolveSessionKeyForRequest", () => {
         ownership: "explicit",
         entries: { ops: {}, research: {} },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
 
     expect(
       await resolveSessionKeyForRequest({ cfg, agentId: "ops", sessionId: "duplicate-session" }),
@@ -407,7 +407,7 @@ describe("resolveSessionKeyForRequest", () => {
             ownership: "explicit",
             entries: { ops: {}, research: {} },
           },
-        } satisfies OConfig,
+        } satisfies AurotroneConfig,
         retainedOwner,
       );
 

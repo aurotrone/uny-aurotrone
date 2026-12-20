@@ -7,17 +7,17 @@ import {
   nativeRecoveryMlDsa87,
   prepareAuroBinding,
   proveOwnership,
-} from "../../../packages/o-id-protocol/src/index.js";
-import type { GatewayOIdConfig } from "../../config/types.gateway.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
+import type { GatewayAurotroneIdConfig } from "../../config/types.gateway.js";
 import { stateTest } from "../../plugin-state/plugin-state-fixtures.test-support.js";
-import { oIdHandlers } from "../server-methods/o-id.js";
+import { aurotroneIdHandlers } from "../server-methods/aurotrone-id.js";
 import { createContext } from "../server-plugin-in-process-dispatch.test-support.js";
 import { gatewayConnect } from "../server/client-fixtures.test-support.js";
 import { readStoredAuro } from "./auro-store.js";
 import { checkDeviceTokenPeer } from "./device-token-binding.js";
-import { createOIdService } from "./service.js";
+import { createAurotroneIdService } from "./service.js";
 import { ed25519PublicKeyHex, loadKeyFile } from "./tunnel-child/keyfile.js";
-import { isOIdScheduledPrincipalCurrent } from "./tunnel-principal.js";
+import { isAurotroneIdScheduledPrincipalCurrent } from "./tunnel-principal.js";
 import { tunnelKeyPath } from "./tunnel-runtime.js";
 
 const it = stateTest("id-production");
@@ -31,8 +31,8 @@ const config = {
   relayUrl: "https://relay.example.test/",
 };
 const v2 = { ...config, protocol: "v2" } as const;
-function service(stateDir: string, settings: GatewayOIdConfig) {
-  return createOIdService({
+function service(stateDir: string, settings: GatewayAurotroneIdConfig) {
+  return createAurotroneIdService({
     getConfig: () => settings,
     getGatewayServer: () => undefined,
     getStateDir: () => stateDir,
@@ -42,20 +42,20 @@ function service(stateDir: string, settings: GatewayOIdConfig) {
 
 async function requestStatus(
   owner: ReturnType<typeof service>,
-  settings: GatewayOIdConfig,
-  oIdPeerKey?: string,
+  settings: GatewayAurotroneIdConfig,
+  aurotroneIdPeerKey?: string,
 ) {
-  const method = "oId.status";
-  const context = createContext([], () => ({ gateway: { oId: settings } }));
+  const method = "aurotroneId.status";
+  const context = createContext([], () => ({ gateway: { aurotroneId: settings } }));
   const respond = vi.fn();
-  await oIdHandlers[method]!({
+  await aurotroneIdHandlers[method]!({
     req: { type: "req", id: "status", method, params: {} },
     params: {},
     client: {
       connect: gatewayConnect(["operator.read"]),
-      internal: { isLocalClient: true, oIdPeerKey },
+      internal: { isLocalClient: true, aurotroneIdPeerKey },
     },
-    context: { ...context, oIdService: owner },
+    context: { ...context, aurotroneIdService: owner },
     isWebchatConnect: () => false,
     respond,
   });
@@ -65,7 +65,7 @@ async function requestStatus(
 
 async function expectUnavailableStatus(
   owner: ReturnType<typeof service>,
-  settings: GatewayOIdConfig,
+  settings: GatewayAurotroneIdConfig,
   status: { state: "unconfigured"; missing: string[] } | { state: "failed"; reason: string },
 ) {
   for (const peer of [undefined, `iroh:${"ab".repeat(32)}`]) {
@@ -108,7 +108,7 @@ it("keeps the original unversioned v1 response and does not initialize v2 keys",
     }
   }
   expect(fetch).not.toHaveBeenCalled();
-  await expect(fs.stat(path.join(state.stateDir, "o-id"))).rejects.toMatchObject({
+  await expect(fs.stat(path.join(state.stateDir, "aurotrone-id"))).rejects.toMatchObject({
     code: "ENOENT",
   });
 });
@@ -208,9 +208,9 @@ it("requires local sign-in and account confirmation for the exact binding before
       peerKey: `iroh:${"ab".repeat(32)}`,
       authority: { v: 2, auroId: "studio", generation: "g1", grantId: "owner" },
     } as const;
-    expect(isOIdScheduledPrincipalCurrent(storedOwner)).toBeNull();
+    expect(isAurotroneIdScheduledPrincipalCurrent(storedOwner)).toBeNull();
     expect(await owner.linkSummary()).toStrictEqual({ version: 2, linked: false });
-    expect(isOIdScheduledPrincipalCurrent(storedOwner)).toBe(false);
+    expect(isAurotroneIdScheduledPrincipalCurrent(storedOwner)).toBe(false);
     const setup = (await owner.localSetup())!;
     const run = (params: unknown) => setup.run(connection.signal, params, guard);
     expect(await run(begin)).toBeNull();

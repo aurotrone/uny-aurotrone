@@ -1,8 +1,8 @@
-import "o/plugin-sdk/compiled-subprocess-testing";
+import "aurotrone/plugin-sdk/compiled-subprocess-testing";
 import { EventEmitter } from "node:events";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test-support.js";
 import { awaitStarted } from "./pw-tools-core.guard-test-support.js";
@@ -15,7 +15,7 @@ import {
 } from "./pw-tools-core.test-harness.js";
 
 const tmpDirMocks = vi.hoisted(() => ({
-  resolvePreferredOTmpDir: vi.fn(() => "/tmp/o"),
+  resolvePreferredAurotroneTmpDir: vi.fn(() => "/tmp/aurotrone"),
 }));
 const chromeMocks = vi.hoisted(() => ({
   getChromeWebSocketEndpoint: vi.fn(async () => ({
@@ -31,9 +31,9 @@ vi.mock("./client-fetch.js", () => clientFetchMocks);
 const sessionMocks = getPwToolsCoreSessionMocks();
 const navigationGuardMocks = getPwToolsCoreNavigationGuardMocks();
 
-const tmpDirModule = await import("o/plugin-sdk/temp-path");
-vi.spyOn(tmpDirModule, "resolvePreferredOTmpDir").mockImplementation(
-  tmpDirMocks.resolvePreferredOTmpDir,
+const tmpDirModule = await import("aurotrone/plugin-sdk/temp-path");
+vi.spyOn(tmpDirModule, "resolvePreferredAurotroneTmpDir").mockImplementation(
+  tmpDirMocks.resolvePreferredAurotroneTmpDir,
 );
 const mod = await import("./pw-tools-core.downloads.js");
 
@@ -69,11 +69,11 @@ describe("pw-tools-core", () => {
     for (const fn of Object.values({ ...tmpDirMocks, ...chromeMocks, ...clientFetchMocks })) {
       fn.mockClear();
     }
-    tmpDirMocks.resolvePreferredOTmpDir.mockReturnValue("/tmp/o");
+    tmpDirMocks.resolvePreferredAurotroneTmpDir.mockReturnValue("/tmp/aurotrone");
   });
 
   function withTempDir<T>(run: (tempDir: string) => Promise<T>) {
-    return () => run(tempDirs.make("o-browser-download-test-"));
+    return () => run(tempDirs.make("aurotrone-browser-download-test-"));
   }
 
   function requireSaveAsPath(saveAs: ReturnType<typeof vi.fn>): string {
@@ -286,7 +286,7 @@ describe("pw-tools-core", () => {
   );
 
   it("sanitizes suggested download filenames to prevent traversal escapes", async () => {
-    tmpDirMocks.resolvePreferredOTmpDir.mockReturnValue("/tmp/o-preferred");
+    tmpDirMocks.resolvePreferredAurotroneTmpDir.mockReturnValue("/tmp/aurotrone-preferred");
     const harness = createDownloadEventHarness();
     const saveAs = writer("download-content");
     const pending = waitForDownload();
@@ -297,7 +297,7 @@ describe("pw-tools-core", () => {
     const outPath = requireSaveAsPath(saveAs);
     expect(typeof outPath).toBe("string");
     const expectedRootedDownloadsDir = await fs.realpath(
-      path.resolve(path.join(path.sep, "tmp", "o-preferred", "downloads")),
+      path.resolve(path.join(path.sep, "tmp", "aurotrone-preferred", "downloads")),
     );
     const relativeStagedPath = path.relative(expectedRootedDownloadsDir, outPath);
     expect(relativeStagedPath.startsWith(`..${path.sep}`)).toBe(false);
@@ -310,7 +310,7 @@ describe("pw-tools-core", () => {
     await expectPathMissing(outPath);
     await expect(fs.readFile(res.path, "utf8")).resolves.toBe("download-content");
     expect(path.normalize(res.path)).toContain(
-      path.normalize(`${path.join("tmp", "o-preferred", "downloads")}${path.sep}`),
+      path.normalize(`${path.join("tmp", "aurotrone-preferred", "downloads")}${path.sep}`),
     );
   });
 });

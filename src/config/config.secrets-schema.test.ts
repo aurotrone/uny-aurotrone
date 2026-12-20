@@ -50,7 +50,7 @@ describe("config secret refs schema", () => {
           },
           vault: {
             source: "exec",
-            command: "/usr/local/bin/o-secret-resolver",
+            command: "/usr/local/bin/aurotrone-secret-resolver",
             args: ["resolve"],
           },
           store: { source: "store" },

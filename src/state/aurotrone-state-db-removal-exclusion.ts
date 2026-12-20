@@ -5,11 +5,11 @@ import {
   createSqliteLifecycleAggregateError,
   throwSqliteLifecycleErrors,
 } from "../infra/sqlite-lifecycle-errors.js";
-import type { ODatabaseMaintenanceScope } from "./o-state-db-async-lifecycle.js";
+import type { AurotroneDatabaseMaintenanceScope } from "./aurotrone-state-db-async-lifecycle.js";
 
 export function retainSqliteDatabaseRemovalExclusion(
   databasePath: string,
-  maintenance: ODatabaseMaintenanceScope,
+  maintenance: AurotroneDatabaseMaintenanceScope,
 ): void {
   if (!existsSync(databasePath)) {
     return;

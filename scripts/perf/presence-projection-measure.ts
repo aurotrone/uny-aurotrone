@@ -6,7 +6,7 @@ import { registerHooks, stripTypeScriptTypes } from "node:module";
 import { loadavg } from "node:os";
 import { setImmediate as nextTurn } from "node:timers/promises";
 import { parseArgs } from "node:util";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import type { GatewayClient } from "../../src/gateway/server-methods/types.js";
 import type { SessionRowProjection } from "../../src/gateway/session-row-projection.js";
 import type { SystemPresence } from "../../src/infra/system-presence.js";
@@ -41,7 +41,7 @@ hooks.deregister();
 assert(ownerLoaded, "The selected presence owner must be loaded");
 
 function fixture() {
-  let cfg: OConfig = {
+  let cfg: AurotroneConfig = {
     agents: { entries: { main: {} } },
     gateway: {
       roles: {
@@ -98,7 +98,7 @@ function fixture() {
         scopes: [
           audience === 0 ? "operator.admin" : audience === 4 ? "operator.pairing" : "operator.read",
         ],
-        client: { id: "o-control-ui", version: "test", platform: "test", mode: "webchat" },
+        client: { id: "aurotrone-control-ui", version: "test", platform: "test", mode: "webchat" },
       },
     };
     if (audience === 3) {

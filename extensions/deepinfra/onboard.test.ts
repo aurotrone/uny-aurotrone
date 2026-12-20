@@ -1,8 +1,8 @@
-import * as providerAuth from "o/plugin-sdk/provider-auth-runtime";
+import * as providerAuth from "aurotrone/plugin-sdk/provider-auth-runtime";
 import {
-  type OConfig,
+  type AurotroneConfig,
   resolveAgentModelPrimaryValue,
-} from "o/plugin-sdk/provider-onboard";
+} from "aurotrone/plugin-sdk/provider-onboard";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DEEPINFRA_BASE_URL } from "./media-models.js";
 import { applyDeepInfraConfig } from "./onboard.js";
@@ -10,7 +10,7 @@ import { DEEPINFRA_DEFAULT_MODEL_REF, DEEPINFRA_MODEL_CATALOG } from "./provider
 
 const { resolveEnvApiKey } = providerAuth;
 
-const emptyCfg: OConfig = {};
+const emptyCfg: AurotroneConfig = {};
 
 describe("DeepInfra provider config", () => {
   describe("applyDeepInfraConfig", () => {
@@ -18,7 +18,7 @@ describe("DeepInfra provider config", () => {
       const cost = { input: 7, output: 0, cacheRead: 0.7, cacheWrite: 0 };
       const ref = "deepinfra/fixture/authored";
       const model = { ...DEEPINFRA_MODEL_CATALOG[0]!, id: "fixture/authored", cost };
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         models: { providers: { deepinfra: { baseUrl: DEEPINFRA_BASE_URL, models: [model] } } },
         agents: {
           defaults: { model: { primary: ref }, models: { [ref]: { alias: "Authored" } } },

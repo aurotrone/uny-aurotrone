@@ -45,7 +45,7 @@ const original =
 it.each(["sqlite", "postgres"])(
   "retains console metadata through passive %s config admission and file fallback",
   async (engine) => {
-    const home = tempDirs.make("o-logs-console-");
+    const home = tempDirs.make("aurotrone-logs-console-");
     const stateDir = path.join(home, ".aurotrone");
     const configPath = path.join(stateDir, "aurotrone.json");
     const logFile = path.join(home, "console.jsonl");
@@ -92,7 +92,7 @@ it.each(["sqlite", "postgres"])(
         expectedLogs.map(([level, subsystem, message]) => ({ level, subsystem, message })),
       );
       expect(await fs.readFile(logFile, "utf8")).toBe(original);
-      const databasePath = path.join(stateDir, "state", "o.sqlite");
+      const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
       await expect(fs.access(databasePath)).rejects.toMatchObject({ code: "ENOENT" });
     } finally {
       try {

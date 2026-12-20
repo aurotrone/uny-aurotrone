@@ -1,4 +1,4 @@
-import OChatUI
+import AurotroneChatUI
 import SwiftUI
 
 /// The swipe-up preview at the top of Settings > Chat: a small chat whose transcript a finger pulls up
@@ -159,7 +159,7 @@ private struct ChatEndPullPreviewScreen: View {
         .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .strokeBorder(OBrand.border, lineWidth: 1)
+                .strokeBorder(AurotroneBrand.border, lineWidth: 1)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -176,7 +176,7 @@ private struct ChatEndPullPreviewScreen: View {
         let shape = UnevenRoundedRectangle(topLeadingRadius: 18 * lift, topTrailingRadius: 18 * lift)
         return self.page
             .clipShape(shape)
-            .overlay { shape.stroke(OBrand.border, lineWidth: 1).opacity(lift > 0.02 ? 1 : 0) }
+            .overlay { shape.stroke(AurotroneBrand.border, lineWidth: 1).opacity(lift > 0.02 ? 1 : 0) }
             .shadow(
                 color: .black.opacity(self.colorScheme == .dark ? 0.35 : 0.08),
                 radius: self.colorScheme == .dark ? 10 : 8,
@@ -184,7 +184,7 @@ private struct ChatEndPullPreviewScreen: View {
     }
 
     private var screenColor: Color {
-        self.colorScheme == .dark ? OBrand.canvas : Color(uiColor: .systemBackground)
+        self.colorScheme == .dark ? AurotroneBrand.canvas : Color(uiColor: .systemBackground)
     }
 
     // MARK: Chat
@@ -219,7 +219,7 @@ private struct ChatEndPullPreviewScreen: View {
 
     private var composer: some View {
         Capsule()
-            .strokeBorder(OBrand.border, lineWidth: 1)
+            .strokeBorder(AurotroneBrand.border, lineWidth: 1)
             .frame(height: 22)
             .padding(.horizontal, 10)
             .padding(.bottom, 10)
@@ -244,7 +244,7 @@ private struct ChatEndPullPreviewScreen: View {
                     ? 1 + 0.04 * self.phase.thresholdSettle + 0.06 * self.phase.thresholdPulse
                     : 0.92 + 0.08 * self.phase.pull)
                 Text(verbatim: self.destination.title)
-                    .font(OType.caption2)
+                    .font(AurotroneType.caption2)
                     .foregroundStyle(Color.primary.opacity(0.55))
                     .lineLimit(1)
                     .fixedSize()
@@ -272,7 +272,7 @@ private struct ChatEndPullPreviewScreen: View {
                 self.pageTitle(self.destination.title)
                 ForEach(0..<4, id: \.self) { row in
                     HStack(spacing: 8) {
-                        Circle().fill(OBrand.selection).frame(width: 14, height: 14)
+                        Circle().fill(AurotroneBrand.selection).frame(width: 14, height: 14)
                         VStack(alignment: .leading, spacing: 4) {
                             self.bar(width: [92, 74, 104, 66][row])
                             self.bar(width: [58, 80, 44, 70][row], opacity: 0.25)
@@ -345,15 +345,15 @@ private struct ChatEndPullPreviewScreen: View {
     }
 
     private var groupColor: Color {
-        self.colorScheme == .dark ? OBrand.surfaceMuted : Color(uiColor: .secondarySystemBackground)
+        self.colorScheme == .dark ? AurotroneBrand.surfaceMuted : Color(uiColor: .secondarySystemBackground)
     }
 
     // MARK: Pieces
 
     private func pageTitle(_ title: String) -> some View {
         Text(verbatim: title)
-            .font(OType.footnoteSemiBold)
-            .foregroundStyle(OBrand.textStrong)
+            .font(AurotroneType.footnoteSemiBold)
+            .foregroundStyle(AurotroneBrand.textStrong)
             .frame(maxWidth: .infinity)
             .padding(.top, 12)
             .padding(.bottom, 6)
@@ -369,7 +369,7 @@ private struct ChatEndPullPreviewScreen: View {
 
     private func bar(width: CGFloat, height: CGFloat = 5, opacity: Double = 0.45) -> some View {
         Capsule()
-            .fill(OBrand.textTertiary.opacity(opacity))
+            .fill(AurotroneBrand.textTertiary.opacity(opacity))
             .frame(width: width, height: height)
     }
 
@@ -378,7 +378,7 @@ private struct ChatEndPullPreviewScreen: View {
             if let avatar {
                 Image(uiImage: avatar).resizable().scaledToFill()
             } else {
-                Circle().fill(OBrand.textTertiary.opacity(0.35))
+                Circle().fill(AurotroneBrand.textTertiary.opacity(0.35))
             }
         }
         .frame(width: size, height: size)

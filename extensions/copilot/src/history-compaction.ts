@@ -2,7 +2,7 @@ import type { CopilotClient, CopilotSession, CreateSessionOptions } from "@micro
 import {
   buildAgentHookContextChannelFields,
   type AgentHarnessCompactParams,
-} from "o/plugin-sdk/agent-harness-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
 import { createCopilotAbortError } from "./prompt-error.js";
 
 export type CopilotHistoryCompactResult = Awaited<

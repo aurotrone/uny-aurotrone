@@ -87,7 +87,7 @@ export function createMcpBridgeFixture(bridgeMocks: {
       hello: gatewayHelloForMethods(["mcp.app.view"]),
     });
     Object.assign(gateway, {
-      connection: { gatewayUrl: "ws://gateway.example:8443/o" },
+      connection: { gatewayUrl: "ws://gateway.example:8443/aurotrone" },
       subscribeEvents(listener: (event: GatewayEventFrame) => void) {
         gatewayListeners.add(listener);
         gatewayEventsReady.resolve();

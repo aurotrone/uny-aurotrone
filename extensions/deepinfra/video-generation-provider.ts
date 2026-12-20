@@ -1,12 +1,12 @@
-import { resolveGeneratedMediaMaxBytes } from "o/plugin-sdk/media-generation-runtime";
+import { resolveGeneratedMediaMaxBytes } from "aurotrone/plugin-sdk/media-generation-runtime";
 import {
   detectMime,
   extensionForMime,
   mediaKindFromMime,
   normalizeMimeType,
-} from "o/plugin-sdk/media-mime";
-import { canonicalizeBase64, estimateBase64DecodedBytes } from "o/plugin-sdk/media-runtime";
-import { isProviderApiKeyConfiguredAsync } from "o/plugin-sdk/provider-auth";
+} from "aurotrone/plugin-sdk/media-mime";
+import { canonicalizeBase64, estimateBase64DecodedBytes } from "aurotrone/plugin-sdk/media-runtime";
+import { isProviderApiKeyConfiguredAsync } from "aurotrone/plugin-sdk/provider-auth";
 import {
   createProviderOperationDeadline,
   pollProviderOperationJson,
@@ -14,15 +14,15 @@ import {
   resolveProviderApiKeyHttpRequestConfig,
   resolveProviderOperationTimeoutMs,
   sanitizeConfiguredModelProviderRequest,
-} from "o/plugin-sdk/provider-http";
+} from "aurotrone/plugin-sdk/provider-http";
 import {
   asSafeIntegerInRange,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type {
   GeneratedVideoAsset,
   VideoGenerationProvider,
-} from "o/plugin-sdk/video-generation";
+} from "aurotrone/plugin-sdk/video-generation";
 import {
   DEEPINFRA_BASE_URL,
   DEEPINFRA_VIDEO_FALLBACK_MODELS,

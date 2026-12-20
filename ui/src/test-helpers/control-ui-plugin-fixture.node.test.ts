@@ -35,7 +35,7 @@ it("reuses the invocation's matching build while reading each caller's assets an
   ]);
   expect(buildPluginControlUi).not.toHaveBeenCalled();
   expect(first.catalog.plugins[0]?.entryUrl).toBe(
-    "/__o__/plugins/control-ui/shared/prepared/index.js",
+    "/__aurotrone__/plugins/control-ui/shared/prepared/index.js",
   );
   expect(first.catalog.inlineViews).toEqual([
     { pluginId: "shared", id: "details", label: "Details", version: 1 },
@@ -93,6 +93,6 @@ it.each([false, true])(
     expect(scenario.methodResponses?.["plugins.controlUi.list"]).toMatchObject({
       plugins: mixed ? [expect.objectContaining({ pluginId: "active" })] : [],
     });
-    expect(assets.has("/__o__/plugins/control-ui/settings/prepared/index.js")).toBe(true);
+    expect(assets.has("/__aurotrone__/plugins/control-ui/settings/prepared/index.js")).toBe(true);
   },
 );

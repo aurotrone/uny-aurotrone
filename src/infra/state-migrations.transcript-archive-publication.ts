@@ -4,9 +4,9 @@ import type { DatabaseSync } from "node:sqlite";
 import { replaceFileAtomicSync } from "@aurotrone/fs-safe/atomic";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { resolveSqliteTranscriptArchiveDirectory } from "../config/sessions/session-accessor.sqlite-scope.js";
-import { assertAgentDatabaseMaintenanceAuthority } from "../state/o-agent-db-maintenance-authority.js";
-import type { DB as OAgentKyselyDatabase } from "../state/o-agent-db.generated.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../state/o-state-db.js";
+import { assertAgentDatabaseMaintenanceAuthority } from "../state/aurotrone-agent-db-maintenance-authority.js";
+import type { DB as AurotroneAgentKyselyDatabase } from "../state/aurotrone-agent-db.generated.js";
+import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../state/aurotrone-state-db.js";
 import { VERSION } from "../version.js";
 import { sha256Hex } from "./crypto-digest.js";
 import {
@@ -25,7 +25,7 @@ const TRANSCRIPT_ARCHIVE_RECOVERY_KEY = "historical-canonical-transcript-archive
 export const TRANSCRIPT_ARCHIVE_MIGRATION_BATCH_SIZE = 32;
 
 type TranscriptArchivePublicationDatabase = Pick<
-  OAgentKyselyDatabase,
+  AurotroneAgentKyselyDatabase,
   "schema_meta" | "session_transcript_archives"
 >;
 

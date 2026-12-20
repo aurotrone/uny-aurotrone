@@ -1,4 +1,4 @@
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
 import { resolveDiscordRuntimeBindingConversationId } from "../conversation-identity.js";
 import type { User } from "../internal/discord.js";
 import { resolveDiscordConversationBindingRouteAsync } from "./conversation-binding-route.js";
@@ -10,7 +10,7 @@ import {
 } from "./route-resolution.js";
 
 const loadConversationRuntime = createLazyRuntimeModule(
-  () => import("o/plugin-sdk/conversation-binding-runtime"),
+  () => import("aurotrone/plugin-sdk/conversation-binding-runtime"),
 );
 
 export async function resolveDiscordPreflightRoute(params: {

@@ -18,7 +18,7 @@ describe("stageBundledPluginRuntime", () => {
   });
 
   it("copies files when Windows rejects runtime overlay symlinks", async () => {
-    await withTempDir("o-stage-runtime-", async (repoRoot) => {
+    await withTempDir("aurotrone-stage-runtime-", async (repoRoot) => {
       const sourceFile = path.join(repoRoot, "dist", "extensions", "acpx", "assets", "fixture.txt");
       await fs.promises.mkdir(path.dirname(sourceFile), { recursive: true });
       await fs.promises.writeFile(sourceFile, "asset-body\n", "utf8");
@@ -55,7 +55,7 @@ describe("stageBundledPluginRuntime", () => {
   });
 
   it("refuses to stage through a symlinked dist root", async () => {
-    await withTempDir("o-stage-runtime-", async (repoRoot) => {
+    await withTempDir("aurotrone-stage-runtime-", async (repoRoot) => {
       const targetDir = path.join(repoRoot, "gateway-dist");
       const pluginFile = path.join(targetDir, "extensions", "acpx", "index.js");
       await fs.promises.mkdir(path.dirname(pluginFile), { recursive: true });
@@ -97,7 +97,7 @@ function writeRuntimeFixture(repoRoot: string) {
   }
   return {
     runtimeRoot: path.join(repoRoot, "dist-runtime"),
-    aliasRoot: path.join(repoRoot, "dist/extensions/node_modules/o"),
+    aliasRoot: path.join(repoRoot, "dist/extensions/node_modules/aurotrone"),
   };
 }
 
@@ -109,7 +109,7 @@ describe("prepareBundledPluginRuntime", () => {
 
   it("admits a cold source checkout before its dependencies are installed", async (context) => {
     const command = createCommandFixture(context, "tree");
-    const repoRoot = command.createTempDir("o-cold-source-");
+    const repoRoot = command.createTempDir("aurotrone-cold-source-");
     const { collectRuntimeImportClosure } =
       await import("../../scripts/lib/runtime-import-closure.mts");
     const sourceRoot = process.cwd();
@@ -158,7 +158,7 @@ try {
       ]) {
         expect(fs.existsSync(path.join(repoRoot, entry)), entry).toBe(false);
       }
-      expect(fs.readdirSync(repoRoot).some((entry) => entry.startsWith(".o-runtime-"))).toBe(
+      expect(fs.readdirSync(repoRoot).some((entry) => entry.startsWith(".aurotrone-runtime-"))).toBe(
         false,
       );
     } finally {
@@ -167,7 +167,7 @@ try {
   });
 
   it("prepares both roots without mutation and publishes imports valid at their final paths", async () => {
-    await withTempDir("o-stage-runtime-", async (repoRoot) => {
+    await withTempDir("aurotrone-stage-runtime-", async (repoRoot) => {
       const { runtimeRoot, aliasRoot } = writeRuntimeFixture(repoRoot);
       const prepared = prepareBundledPluginRuntime({ repoRoot });
       expect(prepared.changed).toBe(true);
@@ -212,7 +212,7 @@ try {
 
   it("preserves canonical static assets without writing through staging links", async () => {
     vi.stubEnv("AUROTRONE_RUNTIME_POSTBUILD_STATIC_ASSETS", undefined);
-    await withTempDir("o-stage-runtime-", async (repoRoot) => {
+    await withTempDir("aurotrone-stage-runtime-", async (repoRoot) => {
       const { runtimeRoot, aliasRoot } = writeRuntimeFixture(repoRoot);
       const sourceRoot = path.join(repoRoot, "dist/extensions/demo");
       const staticAssets = ["index.html", "assets/app.js", "assets/app.css"].map((name) => ({
@@ -255,7 +255,7 @@ try {
   });
 
   it("detects stale mode even when every required path exists", async () => {
-    await withTempDir("o-stage-runtime-", async (repoRoot) => {
+    await withTempDir("aurotrone-stage-runtime-", async (repoRoot) => {
       const { runtimeRoot } = writeRuntimeFixture(repoRoot);
       stageBundledPluginRuntime({ repoRoot });
       fs.chmodSync(path.join(runtimeRoot, "extensions/demo/package.json"), 0o444);
@@ -266,14 +266,14 @@ try {
   });
 
   it("leaves both live roots intact when preparation fails", async () => {
-    await withTempDir("o-stage-runtime-", async (repoRoot) => {
+    await withTempDir("aurotrone-stage-runtime-", async (repoRoot) => {
       const { runtimeRoot, aliasRoot } = writeRuntimeFixture(repoRoot);
       stageBundledPluginRuntime({ repoRoot });
       const runtimeBefore = fs.statSync(runtimeRoot).ino;
       const aliasBefore = fs.statSync(aliasRoot).ino;
       const originalWrite = fs.writeFileSync.bind(fs);
       vi.spyOn(fs, "writeFileSync").mockImplementation((target, ...args) => {
-        if (String(target).includes(".o-runtime-")) {
+        if (String(target).includes(".aurotrone-runtime-")) {
           throw new Error("staging write failed");
         }
         return originalWrite(target, ...args);
@@ -281,7 +281,7 @@ try {
       expect(() => prepareBundledPluginRuntime({ repoRoot })).toThrow("staging write failed");
       expect(fs.statSync(runtimeRoot).ino).toBe(runtimeBefore);
       expect(fs.statSync(aliasRoot).ino).toBe(aliasBefore);
-      expect(fs.readdirSync(repoRoot).some((name) => name.startsWith(".o-runtime-"))).toBe(
+      expect(fs.readdirSync(repoRoot).some((name) => name.startsWith(".aurotrone-runtime-"))).toBe(
         false,
       );
       expect(fs.readdirSync(path.dirname(aliasRoot))).toEqual(["aurotrone"]);
@@ -289,7 +289,7 @@ try {
   });
 
   it("restores originals when alias publication fails", async () => {
-    await withTempDir("o-stage-runtime-", async (repoRoot) => {
+    await withTempDir("aurotrone-stage-runtime-", async (repoRoot) => {
       const { runtimeRoot, aliasRoot } = writeRuntimeFixture(repoRoot);
       stageBundledPluginRuntime({ repoRoot });
       fs.writeFileSync(path.join(runtimeRoot, "original.txt"), "original runtime");
@@ -313,7 +313,7 @@ try {
   });
 
   it("keeps live paths present when authority is revoked between root swaps", async () => {
-    await withTempDir("o-stage-runtime-", async (repoRoot) => {
+    await withTempDir("aurotrone-stage-runtime-", async (repoRoot) => {
       const { runtimeRoot, aliasRoot } = writeRuntimeFixture(repoRoot);
       stageBundledPluginRuntime({ repoRoot });
       fs.writeFileSync(path.join(runtimeRoot, "original.txt"), "original runtime");
@@ -340,7 +340,7 @@ try {
       expect(fs.statSync(aliasRoot).ino).toBe(aliasBefore);
       const retained = fs
         .readdirSync(repoRoot)
-        .find((name) => name.startsWith(".o-runtime-"));
+        .find((name) => name.startsWith(".aurotrone-runtime-"));
       expect(fs.readFileSync(path.join(repoRoot, retained!, "previous/original.txt"), "utf8")).toBe(
         "original runtime",
       );
@@ -348,7 +348,7 @@ try {
   });
 
   it("keeps supported Windows copy fallbacks unchanged", async () => {
-    await withTempDir("o-stage-runtime-", async (repoRoot) => {
+    await withTempDir("aurotrone-stage-runtime-", async (repoRoot) => {
       const { runtimeRoot } = writeRuntimeFixture(repoRoot);
       vi.spyOn(process, "platform", "get").mockReturnValue("win32");
       const symbolicLink = vi.spyOn(fs, "symlinkSync").mockImplementation(() => {

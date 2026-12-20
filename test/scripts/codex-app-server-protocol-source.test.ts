@@ -23,23 +23,23 @@ import {
 import { createScriptTestHarness } from "./test-helpers.js";
 
 const { createTempDir } = createScriptTestHarness();
-const originalOCodexRepo = process.env.AUROTRONE_CODEX_REPO;
+const originalAurotroneCodexRepo = process.env.AUROTRONE_CODEX_REPO;
 const schemaFixture = () =>
   new Map<string, unknown>(selectedCodexAppServerJsonSchemas.map((title) => [title, { title }]));
 const checkHeadroom = (freeBytes: number, minFreeBytes: number) =>
   validateCodexProtocolGenerationHeadroom({ freeBytes, minFreeBytes, pathLabel: "/repo" });
 
 afterEach(() => {
-  if (originalOCodexRepo === undefined) {
+  if (originalAurotroneCodexRepo === undefined) {
     delete process.env.AUROTRONE_CODEX_REPO;
   } else {
-    process.env.AUROTRONE_CODEX_REPO = originalOCodexRepo;
+    process.env.AUROTRONE_CODEX_REPO = originalAurotroneCodexRepo;
   }
 });
 
 function versionFixture(version: string, cargoVersion = version) {
-  const repoRoot = createTempDir("o-protocol-version-root-");
-  const codexRepo = createTempDir("o-protocol-version-codex-");
+  const repoRoot = createTempDir("aurotrone-protocol-version-root-");
+  const codexRepo = createTempDir("aurotrone-protocol-version-codex-");
   fs.mkdirSync(path.join(repoRoot, "extensions/codex"), { recursive: true });
   fs.mkdirSync(path.join(codexRepo, "codex-rs"), { recursive: true });
   fs.writeFileSync(
@@ -55,8 +55,8 @@ function versionFixture(version: string, cargoVersion = version) {
 
 describe("Codex app-server generated artifact staging", () => {
   it("copies JSON bytes and normalizes nested TypeScript files in one pass", async () => {
-    const sourceRoot = createTempDir("o-protocol-artifacts-source-");
-    const targetRoot = createTempDir("o-protocol-artifacts-target-");
+    const sourceRoot = createTempDir("aurotrone-protocol-artifacts-source-");
+    const targetRoot = createTempDir("aurotrone-protocol-artifacts-target-");
     const typescriptRoot = path.join(targetRoot, "typescript");
     const jsonRoot = path.join(targetRoot, "json");
     const rootTypeScript = `import type { Root } from "./Root";
@@ -91,7 +91,7 @@ export type Nullable = string | null;
   });
 
   it("materializes the upstream experimental precomputed export tree", async () => {
-    const root = createTempDir("o-protocol-precomputed-");
+    const root = createTempDir("aurotrone-protocol-precomputed-");
     const archivePath = path.join(root, "precomputed/app-server-exports-experimental.json.zst");
     fs.mkdirSync(path.dirname(archivePath), { recursive: true });
     fs.writeFileSync(
@@ -213,8 +213,8 @@ version = "9.9.9"
   });
 
   it("uses AUROTRONE_CODEX_REPO when provided", async () => {
-    const root = createTempDir("o-protocol-source-root-");
-    const codexRepo = createTempDir("o-protocol-source-codex-");
+    const root = createTempDir("aurotrone-protocol-source-root-");
+    const codexRepo = createTempDir("aurotrone-protocol-source-codex-");
     createProtocolSchema(codexRepo);
     process.env.AUROTRONE_CODEX_REPO = codexRepo;
 
@@ -225,16 +225,16 @@ version = "9.9.9"
   });
 
   it("finds the primary checkout sibling from a git worktree", async () => {
-    const parentDir = createTempDir("o-protocol-source-parent-");
-    const primaryO = path.join(parentDir, "aurotrone");
+    const parentDir = createTempDir("aurotrone-protocol-source-parent-");
+    const primaryAurotrone = path.join(parentDir, "aurotrone");
     const codexRepo = path.join(parentDir, "codex");
-    const worktreeRoot = createTempDir("o-protocol-source-worktree-");
-    fs.mkdirSync(path.join(primaryO, ".git", "worktrees", "codex-harness"), {
+    const worktreeRoot = createTempDir("aurotrone-protocol-source-worktree-");
+    fs.mkdirSync(path.join(primaryAurotrone, ".git", "worktrees", "codex-harness"), {
       recursive: true,
     });
     fs.writeFileSync(
       path.join(worktreeRoot, ".git"),
-      `gitdir: ${path.join(primaryO, ".git", "worktrees", "codex-harness")}\n`,
+      `gitdir: ${path.join(primaryAurotrone, ".git", "worktrees", "codex-harness")}\n`,
     );
     createProtocolSchema(codexRepo);
     delete process.env.AUROTRONE_CODEX_REPO;

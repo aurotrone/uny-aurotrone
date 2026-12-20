@@ -1,4 +1,4 @@
-import { normalizeAccountId } from "o/plugin-sdk/account-id";
+import { normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
 import {
   collectNestedChannelFieldAssignments,
   collectSimpleChannelFieldAssignments,
@@ -12,8 +12,8 @@ import {
   type ResolverContext,
   type SecretDefaults,
   type SecretTargetRegistryEntry,
-} from "o/plugin-sdk/channel-secret-basic-runtime";
-import { collectNestedChannelTtsAssignments } from "o/plugin-sdk/channel-secret-tts-runtime";
+} from "aurotrone/plugin-sdk/channel-secret-basic-runtime";
+import { collectNestedChannelTtsAssignments } from "aurotrone/plugin-sdk/channel-secret-tts-runtime";
 
 export function discordRealtimeVoiceSecretOwnerId(accountId: string, providerId: string): string {
   return `discord:voice:realtime:${normalizeAccountId(accountId)}:${providerId}`;

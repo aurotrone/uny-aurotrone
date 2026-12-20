@@ -39,7 +39,7 @@ sandboxes are separate; see [Code execution](/tools/code-execution).
 - **Executor**: the component that evaluates JavaScript and owns its
   continuation. Node is built in; QuickJS is a bundled plugin.
 - **Guest runtime**: the Node VM context or QuickJS-WASI VM running model code.
-- **Host bridge**: the JSON-only callback surface from guest code into O.
+- **Host bridge**: the JSON-only callback surface from guest code into Aurotrone.
 - **Catalog**: the run-scoped list of effective tools after policy, plugin,
   MCP, and client-tool resolution.
 - **Nested tool call**: a tool call made from guest code through the bridge.
@@ -148,7 +148,7 @@ reply ends.
 `store` and `load` use the same host bridge under both executors. Pending writes
 survive `wait` under both executors. When a cell settles `completed`, its
 non-empty write set is appended to the session transcript as one `custom` entry
-of type `o.code-mode-store`, recording sets, deletes, and per-key
+of type `aurotrone.code-mode-store`, recording sets, deletes, and per-key
 network-content provenance. Other outcomes discard the writes. If the append
 fails, the completed result carries a warning.
 

@@ -7,10 +7,10 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { readConfigFileSnapshot } from "../config/io.js";
 import { transformConfigFileWithRetry } from "../config/mutate.js";
 import { registerManagedRuntimeConfigWriteOwner } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withConfigWriteLock } from "../config/write-lock.js";
 import { acquireFileLock, FILE_LOCK_TIMEOUT_ERROR_CODE } from "../infra/file-lock.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { resolvePluginInstallDir } from "./install-paths.js";
 import { writePersistedInstalledPluginIndex } from "./installed-plugin-index-store-write.js";
 import { readPersistedInstalledPluginIndex } from "./installed-plugin-index-store.js";
@@ -29,7 +29,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
 });
@@ -65,7 +65,7 @@ async function createUninstallSourceFixture(
   });
   const retainedFile = path.join(pluginRoot, "keep.txt");
   fs.writeFileSync(retainedFile, "owned plugin bytes");
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     plugins: {
       entries: {
         [fixture.pluginId]: { enabled: true, config: { retainedUntilRemoval: true } },

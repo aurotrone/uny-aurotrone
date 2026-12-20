@@ -4,7 +4,7 @@ import { expect, it, vi } from "vitest";
 import { projectGatewaySessionEntry } from "../config/sessions/combined-store-gateway.js";
 import type { InternalSessionEntry as SessionEntry } from "../config/sessions/types.js";
 import * as sessionKeys from "../routing/session-key.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { filterSessionEntries } from "./session-list-filters.js";
 import { indexSessionRow } from "./session-row-projection-identities.js";
 import { createSessionRowLookup } from "./session-row-projection-materialize.js";
@@ -148,7 +148,7 @@ it("captures current published entries without preparing acquisition state", () 
 });
 
 it("reuses search fields across equal reads and refreshes replaced entries", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const context = buildSessionListRowMetadataContext({ now: 1 });
     let row: records.Row = { ...records.create(target, original), entry: original };
     const rebuild = vi.spyOn(display, "resolveGatewaySessionKind");
@@ -206,7 +206,7 @@ it("reuses search fields across equal reads and refreshes replaced entries", asy
 });
 
 it("keeps accepted facts and sharing revisions when database reads return equal entries", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const context = buildSessionListRowMetadataContext({ now: 1 });
     const row: records.Row = { ...records.create(target, original), entry: original };
     const facts: records.PreparedSessionRowDatabaseFacts = {

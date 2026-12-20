@@ -17,7 +17,7 @@ import type {
   ManagedWorktreeRunEndCleanup,
   RemoveManagedWorktreeResult,
 } from "../agents/worktrees/types.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { collectNestedErrorCandidates } from "../infra/error-graph-internal.js";
 import { defaultRuntime } from "../runtime.js";
 import { ExpectedCliError, throwExpectedCliError } from "./expected-cli-error.js";
@@ -33,7 +33,7 @@ function mutateWorktree<T>(
   run: (
     service: ManagedWorktreeService,
     guard: Pick<CreateManagedWorktreeParams, "signal" | "commitGuard">,
-    config: OConfig,
+    config: AurotroneConfig,
   ) => Promise<T>,
 ): Promise<T> {
   return runWithLocalStateOwner({
@@ -72,7 +72,7 @@ function mutateWorktree<T>(
           humanOutput:
             "A file or folder name prevents removal. Your pending changes are kept.\n" +
             "Rename the unsupported entry in the workspace, then retry removal.\n" +
-            "Learn more: https://docs.o.ai/concepts/managed-worktrees#snapshots-cleanup-and-restore",
+            "Learn more: https://docs.aurotrone.ai/concepts/managed-worktrees#snapshots-cleanup-and-restore",
           machineOutput: message,
           cause: error,
         });

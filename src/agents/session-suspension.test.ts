@@ -16,7 +16,7 @@ vi.mock("../config/sessions/session-accessor.js", () => sessionAccessorMocks);
 const sessionKeyResolverMocks = vi.hoisted(() => ({
   resolveStoredSessionKeyForSessionId: vi.fn(async () => ({
     sessionKey: "session-key",
-    storePath: "/tmp/o-session-suspension-test/sessions.json",
+    storePath: "/tmp/aurotrone-session-suspension-test/sessions.json",
   })),
 }));
 

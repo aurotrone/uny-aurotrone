@@ -174,7 +174,7 @@ const root = path.resolve(values["state-dir"]);
 const fixture: unknown = JSON.parse(
   readFileSync(path.join(root, "team-shape-summary.json"), "utf8"),
 );
-if (!isRecord(fixture) || fixture.format !== "o-team-shape-v1") {
+if (!isRecord(fixture) || fixture.format !== "aurotrone-team-shape-v1") {
   throw new Error("--state-dir must contain a generated team-shape fixture; never use live state");
 }
 if (
@@ -241,14 +241,14 @@ if (values["cheap-handlers"]) {
 if (values["transcript-reads"]) {
   cfg.plugins.entries.workboard = { enabled: true };
 }
-const previewUrl = "https://github.com/o-fixture/restart/issues/1";
+const previewUrl = "https://github.com/aurotrone-fixture/restart/issues/1";
 const previewTitle = "Synthetic post-restart issue";
 const catalogId = "synthetic-restart-catalog";
 const pluginDir = path.join(output, catalogId);
 if (!coldRowReads) {
   mkdirSync(pluginDir);
   writeFileSync(
-    path.join(pluginDir, "o.plugin.json"),
+    path.join(pluginDir, "aurotrone.plugin.json"),
     JSON.stringify({
       id: catalogId,
       activation: { onStartup: true },
@@ -305,7 +305,7 @@ if (isMainThread) {
   const rowOwnerPath = ${JSON.stringify(rowRefreshOwner)};
   const rowOwnerSha256 = ${JSON.stringify(rowRefreshOwnerSha256)};
   const rowCounts = { active: false, selectPage: 0, taskSamples: 0, taskMaxMs: 0, taskName: null, taskPhase: null };
-  Object.defineProperty(globalThis, Symbol.for('o.bench.cold-row-counts'), { value: rowCounts });
+  Object.defineProperty(globalThis, Symbol.for('aurotrone.bench.cold-row-counts'), { value: rowCounts });
   const admissionSamples = new Map();
   let admissionSampleCount = 0;
   let admissionOverflow = false;
@@ -320,7 +320,7 @@ if (isMainThread) {
   if (${startupAdmission}) {
     const { channel } = await import('node:diagnostics_channel');
     const methods = new Set(['models.list', 'sessions.subscribe', 'sessions.list', 'board.get', 'sessions.resolve', 'sessions.messages.subscribe', 'chat.startup']);
-    channel('o.gateway.rpc').subscribe((event) => {
+    channel('aurotrone.gateway.rpc').subscribe((event) => {
       if (!rowCounts.active || !methods.has(event.method)) return;
       if (event.phase === 'dispatch') recordAdmissionSample(event.method + ':queue_wait', event.queueWaitMs);
       if (event.phase === 'handler') {
@@ -372,7 +372,7 @@ if (isMainThread) {
       let source = stripTypeScriptTypes(readFileSync(new URL(url), 'utf8'));
       const selection = /const selectPage\\s*=\\s*\\(\\)\\s*=>\\s*\\{/;
       if (!selection.test(source)) throw new Error('Missing selectPage source counter hook');
-      source = source.replace(selection, '$&if (globalThis[Symbol.for("o.bench.cold-row-counts")].active) globalThis[Symbol.for("o.bench.cold-row-counts")].selectPage++;');
+      source = source.replace(selection, '$&if (globalThis[Symbol.for("aurotrone.bench.cold-row-counts")].active) globalThis[Symbol.for("aurotrone.bench.cold-row-counts")].selectPage++;');
       rowSelectionHookLoaded = true;
       return { ...loaded, source };
     }
@@ -380,7 +380,7 @@ if (isMainThread) {
       let source = stripTypeScriptTypes(readFileSync(new URL(url), 'utf8'));
       const task = /function runWithMainThreadTask\\s*\\([^)]*\\)\\s*\\{/;
       if (!task.test(source)) throw new Error('Missing runWithMainThreadTask source hook');
-      source = source.replace(task, '$&const probe = globalThis[Symbol.for("o.bench.cold-row-counts")]; if (probe.active) { const originalRun = run; run = () => { const at = performance.now(); try { return originalRun(); } finally { const ms = performance.now() - at; probe.taskSamples++; if (ms > probe.taskMaxMs) { probe.taskMaxMs = ms; probe.taskName = name.slice(0, 160); probe.taskPhase = phase?.slice(0, 160) ?? null; } } }; }');
+      source = source.replace(task, '$&const probe = globalThis[Symbol.for("aurotrone.bench.cold-row-counts")]; if (probe.active) { const originalRun = run; run = () => { const at = performance.now(); try { return originalRun(); } finally { const ms = performance.now() - at; probe.taskSamples++; if (ms > probe.taskMaxMs) { probe.taskMaxMs = ms; probe.taskName = name.slice(0, 160); probe.taskPhase = phase?.slice(0, 160) ?? null; } } }; }');
       rowTaskHookLoaded = true;
       return { ...loaded, source };
     }
@@ -388,7 +388,7 @@ if (isMainThread) {
       let source = stripTypeScriptTypes(readFileSync(new URL(url), 'utf8'));
       const span = /function measureDiagnosticsTimelineSpan(?:Sync)?\\s*\\([^)]*\\)\\s*\\{/g;
       if ([...source.matchAll(span)].length !== 2) throw new Error('Missing chat startup timeline span hooks');
-      source = source.replace(span, '$&using benchmarkSpan = globalThis[Symbol.for("o.bench.cold-row-counts")].startSpan(name);');
+      source = source.replace(span, '$&using benchmarkSpan = globalThis[Symbol.for("aurotrone.bench.cold-row-counts")].startSpan(name);');
       startupSpanHookLoaded = true;
       return { ...loaded, source };
     }
@@ -401,7 +401,7 @@ if (isMainThread) {
         let source = stripTypeScriptTypes(readFileSync(new URL(url), 'utf8'));
         const start = new RegExp('async function ' + boundary[0] + '\\\\s*\\\\([^)]*\\\\)\\\\s*\\\\{');
         if (!start.test(source)) throw new Error('Missing startup boundary hook: ' + boundary[0]);
-        source = source.replace(start, '$&using benchmarkSpan = globalThis[Symbol.for("o.bench.cold-row-counts")].startSpan("startup-boundary.' + boundary[1] + '");');
+        source = source.replace(start, '$&using benchmarkSpan = globalThis[Symbol.for("aurotrone.bench.cold-row-counts")].startSpan("startup-boundary.' + boundary[1] + '");');
         return { ...loaded, source };
       }
     }
@@ -550,9 +550,9 @@ if (isMainThread) {
   const transport = new MockAgent();
   transport.disableNetConnect();
   const github = transport.get('https://api.github.com');
-  const repository = '/repos/o-fixture/restart';
+  const repository = '/repos/aurotrone-fixture/restart';
   github.intercept({ path: repository, method: 'GET' }).reply(200, {
-    private: false, visibility: 'public', full_name: 'o-fixture/restart',
+    private: false, visibility: 'public', full_name: 'aurotrone-fixture/restart',
   }).persist();
   github.intercept({ path: repository + '/issues/1', method: 'GET' }).reply(() => {
     process.send?.({ channel: 'post-restart-burst-github-fixture', pid: process.pid });
@@ -600,13 +600,13 @@ if (isMainThread) {
   };
   process.on('message', (message) => {
     if (message?.channel === 'post-restart-burst-snapshot') {
-      const authority = globalThis[Symbol.for('o.benchmark.authorityCounts')];
+      const authority = globalThis[Symbol.for('aurotrone.benchmark.authorityCounts')];
       if (authority) authority.active = false;
       process.send?.({ channel: 'post-restart-burst-tasks', pid: process.pid,
         taskCounts: Object.fromEntries(taskCounts),
         authorityCounts: authority ? { counts: authority.counts, installed: authority.installed,
           startedAtEpochMs: authority.startedAtEpochMs, finishedAtEpochMs: Date.now(),
-          sourceOverlay: globalThis[Symbol.for('o.benchmark.sourceOverlay')] } : undefined });
+          sourceOverlay: globalThis[Symbol.for('aurotrone.benchmark.sourceOverlay')] } : undefined });
     }
   });
   let before = performance.eventLoopUtilization();
@@ -700,8 +700,8 @@ const env = {
   ...(!coldRowReads ? { OPENAI_API_KEY: "synthetic-fixture" } : {}),
   AUROTRONE_SKIP_CHANNELS: "1",
   AUROTRONE_PROFILE: `team-shape-${port}`,
-  AUROTRONE_SYSTEMD_UNIT: `o-gateway-team-shape-${port}`,
-  AUROTRONE_LAUNCHD_LABEL: `ai.o.team-shape-${port}`,
+  AUROTRONE_SYSTEMD_UNIT: `aurotrone-gateway-team-shape-${port}`,
+  AUROTRONE_LAUNCHD_LABEL: `ai.aurotrone.team-shape-${port}`,
   AUROTRONE_WINDOWS_TASK_NAME: `Aurotrone Gateway (team-shape-${port})`,
 };
 const cohort = randomUUID();
@@ -1376,7 +1376,7 @@ async function scrapeWriterMetrics(name: string) {
   writeFileSync(path.join(output, `${name}.prom`), metrics);
   const byClass: Record<string, { count: number; waitSeconds: number }> = {};
   for (const line of metrics.split("\n")) {
-    const match = /^o_worker_queue_wait_seconds_(sum|count)\{([^}]+)\} ([\d.e+-]+)$/.exec(
+    const match = /^aurotrone_worker_queue_wait_seconds_(sum|count)\{([^}]+)\} ([\d.e+-]+)$/.exec(
       line,
     );
     const labels = match?.[2];
@@ -2453,16 +2453,16 @@ async function measureRestartBurst(
     },
     transcriptQueueMetrics: metrics?.filter(
       (line) =>
-        /^o_worker_queue_wait_seconds_(sum|count)\{/.test(line) &&
+        /^aurotrone_worker_queue_wait_seconds_(sum|count)\{/.test(line) &&
         line.includes('kind="sessionTranscript"'),
     ),
     writerQueueMetrics: metrics?.filter(
       (line) =>
-        /^o_worker_queue_wait_seconds_(sum|count)\{/.test(line) &&
+        /^aurotrone_worker_queue_wait_seconds_(sum|count)\{/.test(line) &&
         line.includes('kind="sqlite_writer"'),
     ),
     rpcPhaseMetrics: metrics?.filter((line) =>
-      /^o_gateway_rpc_(admission|handler|first_response|queue_wait)_seconds_/.test(line),
+      /^aurotrone_gateway_rpc_(admission|handler|first_response|queue_wait)_seconds_/.test(line),
     ),
     cheapHandlerFixture: values["cheap-handlers"]
       ? {

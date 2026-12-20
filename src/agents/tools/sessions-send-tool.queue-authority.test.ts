@@ -4,7 +4,7 @@ import {
   replaceSessionEntry,
   resolveSessionTranscriptRuntimeTarget,
 } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { QuestionManager } from "../../gateway/question-manager.js";
 import { createDirectChatContext } from "../../gateway/server-chat.agent-events.test-helpers.js";
 import { handleGatewayRequest } from "../../gateway/server-methods.js";
@@ -25,7 +25,7 @@ import {
 import { setActivePluginRegistry } from "../../plugins/runtime.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createSessionConversationTestRegistry } from "../../test-utils/session-conversation-registry.js";
 import { createOperationalRunInstanceRef } from "../admitted-run-context.js";
 import { createCodingToolsGatewayCaller } from "../agent-tools.caller.js";
@@ -44,7 +44,7 @@ import { createEnteredGate } from "../entered-gate.test-support.js";
 import {
   createSessionsSendTestCaller,
   setSessionsSendTestActiveRun,
-} from "../o-tools.sessions-steering.test-support.js";
+} from "../aurotrone-tools.sessions-steering.test-support.js";
 import { guardSessionManager } from "../session-tool-result-guard-wrapper.js";
 import {
   createAssistant,
@@ -74,7 +74,7 @@ describe("sessions_send direct queue source authority", () => {
     "checks the %s source at the real final enqueue and preserves accepted input",
     async (source, error) => {
       const stateOptions = { scenario: "minimal", prepareProfileCatalog: true } as const;
-      await withOTestState(stateOptions, async (state) => {
+      await withAurotroneTestState(stateOptions, async (state) => {
         const crossAgent = source.startsWith("send-");
         const peerPolicy = source.startsWith("peer-");
         const asks = peerPolicy;
@@ -86,7 +86,7 @@ describe("sessions_send direct queue source authority", () => {
             entries: { main: { tools: { agentToAgent: { send: ["worker"] } } }, worker: {} },
           },
           tools: { sessions: { visibility: "all" }, agentToAgent: { enabled: true } },
-        } satisfies OConfig;
+        } satisfies AurotroneConfig;
         setRuntimeConfigSnapshot(cfg);
         setActivePluginRegistry(createSessionConversationTestRegistry());
         const requesterSessionKey = "agent:main:dashboard:queue-source";

@@ -4,9 +4,9 @@ import { afterEach, expect, it, vi } from "vitest";
 import { readConfigFileSnapshot } from "../config/config.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { runCommandWithTimeout } from "../process/exec.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { readPersistedInstalledPluginIndexInstallRecordsAsync } from "./installed-plugin-index-records.js";
-import { loadOPlugins } from "./loader.js";
+import { loadAurotronePlugins } from "./loader.js";
 import { installManagedPlugin } from "./management-mutations.js";
 import { disposePluginRegistryInstances } from "./runtime.js";
 import { buildPluginSnapshotReport } from "./status.js";
@@ -14,7 +14,7 @@ import { buildPluginSnapshotReport } from "./status.js";
 afterEach(() => vi.unstubAllEnvs());
 
 it("loads a pinned Git install without an invalid-provenance warning or official authority", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { label: "git-provenance", env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
     async (state) => {
       const id = "git-provenance-fixture";
@@ -26,7 +26,7 @@ it("loads a pinned Git install without an invalid-provenance warning or official
         version: "1.0.0",
         aurotrone: { extensions: ["index.cjs"] },
       });
-      await state.writeJson("source/o.plugin.json", {
+      await state.writeJson("source/aurotrone.plugin.json", {
         id,
         configSchema: { type: "object", properties: {} },
         contracts: { tools: [id] },
@@ -59,7 +59,7 @@ it("loads a pinned Git install without an invalid-provenance warning or official
         "-c",
         "user.name=Aurotrone Test",
         "-c",
-        "user.email=test@o.invalid",
+        "user.email=test@aurotrone.invalid",
         "-c",
         "commit.gpgsign=false",
         "commit",
@@ -84,7 +84,7 @@ it("loads a pinned Git install without an invalid-provenance warning or official
         (entry) => entry.id === id,
       );
       const dispatchHookAgentTurn = vi.fn();
-      const registry = loadOPlugins({
+      const registry = loadAurotronePlugins({
         config,
         cache: false,
         logger: { info() {}, warn() {}, error() {}, debug() {} },
@@ -116,7 +116,7 @@ it("loads a pinned Git install without an invalid-provenance warning or official
         [{ gitCommit: undefined }, "provenance-invalid"],
         [{ installPath: state.path("other") }, "record-missing"],
       ] satisfies Array<[Partial<PluginInstallRecord>, string]>) {
-        const invalid = loadOPlugins({
+        const invalid = loadAurotronePlugins({
           config: {
             ...config,
             plugins: { ...config.plugins, load: { paths: [record.installPath!] } },

@@ -8,15 +8,15 @@ import {
   runWithSessionActorStorage,
   type SessionActorStorageBinding,
 } from "../../config/sessions/session-actor-storage-binding.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { setActivePluginRegistry } from "../../plugins/runtime.js";
 import { AsyncWorkScope } from "../../shared/async-work-scope.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { createSessionConversationTestRegistry } from "../../test-utils/session-conversation-registry.js";
 import type { AgentToolGatewayRequestCaller } from "./in-process-gateway.js";
 import { createSessionsSendTool } from "./sessions-send-tool.js";
@@ -30,14 +30,14 @@ const config = {
   agents: { ownership: "explicit", entries: { main: {}, research: {}, native: {} } },
   session: { mainKey: "main", scope: "per-sender" },
   tools: { sessions: { visibility: "all" }, agentToAgent: { enabled: true } },
-} satisfies OConfig;
-let state: OTestState;
+} satisfies AurotroneConfig;
+let state: AurotroneTestState;
 let actor: SessionActorStorageBinding;
 const owners: ReturnType<typeof memorySessionActorOwners.get>[] = [];
 const handles: SessionActorStorageBinding[] = [];
 
 beforeAll(async () => {
-  state = await createOTestState({ scenario: "minimal", label: "sessions-send-incognito" });
+  state = await createAurotroneTestState({ scenario: "minimal", label: "sessions-send-incognito" });
   setRuntimeConfigSnapshot(config);
   setActivePluginRegistry(createSessionConversationTestRegistry());
   await replaceSessionEntry(
@@ -50,7 +50,7 @@ beforeAll(async () => {
   ] as const) {
     const owner = memorySessionActorOwners.get({
       agentId,
-      path: resolveIncognitoOAgentSqlitePath({ agentId, env: state.env }),
+      path: resolveIncognitoAurotroneAgentSqlitePath({ agentId, env: state.env }),
     });
     owners.push(owner);
     const handle = await owner.acquire({ database: owner.identity, sessionKey }, lifetime);

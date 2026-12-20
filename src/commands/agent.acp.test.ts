@@ -17,7 +17,7 @@ import { readAgentRunTerminalOutcome } from "../channels/turn/agent-run-terminal
 import { writeFixtureJsonSync } from "../cli/cli-fixtures.test-support.js";
 import * as configIoModule from "../config/io.js";
 import { loadTranscriptEvents } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withTempHomeCore as withTempHomeBase } from "../plugin-sdk/test-helpers/temp-home.js";
 import {
   onInternalSessionTranscriptUpdate,
@@ -129,9 +129,9 @@ const runtime = createThrowingTestRuntime();
 const runCommand = (opts: Partial<Parameters<typeof agentCommand>[0]> = {}) =>
   agentCommand({ message: "ping", sessionKey: "agent:codex:acp:test", ...opts }, runtime);
 
-type AcpConfig = Partial<NonNullable<OConfig["acp"]>>;
+type AcpConfig = Partial<NonNullable<AurotroneConfig["acp"]>>;
 function mockConfig(home: string, storePath: string, acpOverrides: AcpConfig) {
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     acp: {
       enabled: true,
       backend: "acpx",
@@ -201,7 +201,7 @@ async function withAcpSession(
       await fn();
     },
     {
-      prefix: "o-agent-acp-",
+      prefix: "aurotrone-agent-acp-",
       env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
     },
   );
@@ -348,7 +348,7 @@ it("streams ACP visible text with the committed assistant occurrence identity", 
       expect(committed.runId).toEqual(expect.any(String));
       expect(committed.message).toMatchObject({
         idempotencyKey: committed.runId,
-        __o: { runId: committed.runId },
+        __aurotrone: { runId: committed.runId },
         content: [{ type: "text", text: "book" }],
       });
       expect(await loadTranscriptEvents(committed.target)).toContainEqual(
@@ -395,7 +395,7 @@ async function setupConfiguredAcpAgent(
 ) {
   const cfg = configIoModule.loadConfig();
   const { workspace, ...defaults } = cfg.agents?.defaults ?? {};
-  const configured: OConfig = {
+  const configured: AurotroneConfig = {
     ...cfg,
     agents: {
       defaults: implicitWorkspace ? defaults : { ...defaults, workspace },

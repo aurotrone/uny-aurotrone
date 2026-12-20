@@ -1,10 +1,10 @@
 import Foundation
 
 @available(macOS 26, iOS 26, watchOS 26, tvOS 26, visionOS 26, *)
-extension OIDV2Channel {
+extension AurotroneIDV2Channel {
     public enum OwnerToolsChange: Sendable {
         case inviteNode(label: String, expiresAtMs: Int64)
-        case approve(join: OIDV2Join, request: AnyCodable, code: String)
+        case approve(join: AurotroneIDV2Join, request: AnyCodable, code: String)
         case revokeInvite(inviteID: String)
         case removeNode(peerKey: String)
     }
@@ -16,11 +16,11 @@ extension OIDV2Channel {
         digest: String,
         request: @MainActor (String, [String: AnyCodable]) async throws -> Data) async throws -> Data
     {
-        typealias JSON = OIDCanonicalJSON
+        typealias JSON = AurotroneIDCanonicalJSON
         guard self.context.role == .owner, revision > 0, !digest.isEmpty else {
-            throw OIDNodeEnrollmentError.notAdmitted
+            throw AurotroneIDNodeEnrollmentError.notAdmitted
         }
-        let method = "oId.membership"
+        let method = "aurotroneId.membership"
         var params: [String: JSON] = ["revision": .integer(Int64(revision)), "digest": .string(digest)]
         var target = JSON.null
         switch change {
@@ -38,7 +38,7 @@ extension OIDV2Channel {
                   fields["auroId"]?.encoded == JSON.string(self.context.auroID).encoded,
                   fields["generation"]?.encoded == JSON.string(self.context.generation).encoded
             else {
-                throw OIDNodeEnrollmentError.notAdmitted
+                throw AurotroneIDNodeEnrollmentError.notAdmitted
             }
             _ = try join.nodeDescription()
             params["action"] = .string("approve")

@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { parse } from "yaml";
 
-const workflow = parse(readFileSync(".github/workflows/o-stable-main-closeout.yml", "utf8"));
+const workflow = parse(readFileSync(".github/workflows/aurotrone-stable-main-closeout.yml", "utf8"));
 const script: string = workflow.jobs.verify.steps.find(
   (entry: { name: string }) => entry.name === "Verify the production website downloads",
 ).run;

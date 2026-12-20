@@ -4,8 +4,8 @@ import type { CapturedSessionEntryReadSource } from "../config/sessions/session-
 import type { SessionExactEntriesWorkerResult } from "../config/sessions/session-entry-read.types.js";
 import type { SessionMember } from "../config/sessions/session-membership-facts.types.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
-import type { AgentDatabaseRegistryChange } from "../state/o-agent-db-contract.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { AgentDatabaseRegistryChange } from "../state/aurotrone-agent-db-contract.js";
 import type { GatewaySessionStoreTarget } from "./session-utils-store.types.js";
 
 export type SessionSharingTarget = {
@@ -42,7 +42,7 @@ export type ExistingSessionMutationFacts = PreparedSessionSourceFacts & {
 };
 
 export type SessionFactsRequest = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionKey: string;
   agentId: string;
   followLifecycle?: boolean;
@@ -56,7 +56,7 @@ export type SessionFactsRead<Facts extends PreparedSessionMutationFacts> = {
   bindCreation(this: void, operation: SessionEntryCreationOperation): void;
   followRegistration?(this: void, change: AgentDatabaseRegistryChange): void;
   prepareRead(this: void): Promise<void> | undefined;
-  readCurrent(this: void, cfg: OConfig): Facts;
+  readCurrent(this: void, cfg: AurotroneConfig): Facts;
   release(this: void): void;
 };
 

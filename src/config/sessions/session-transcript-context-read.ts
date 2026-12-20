@@ -1,7 +1,7 @@
 import { isPromiseLike } from "@aurotrone/normalization-core/promise-like";
 import type { DatabaseFileIdentity } from "../../infra/sqlite-worker-identity.js";
 import type { UserTurnTranscriptAdmissionReceipt } from "../../sessions/user-turn-transcript.types.js";
-import { isSameOAgentDatabasePath } from "../../state/o-agent-db.paths.js";
+import { isSameAurotroneAgentDatabasePath } from "../../state/aurotrone-agent-db.paths.js";
 import type { SessionTranscriptRuntimeTarget } from "./session-accessor.types.js";
 import { captureSessionActorTranscriptRead } from "./session-actor-transcript-read.js";
 import type {
@@ -47,7 +47,7 @@ function assertCurrentInputAnchor(
   const admittedCurrent =
     current &&
     current.storePath !== admission.storePath &&
-    isSameOAgentDatabasePath(admission.storePath, current.storePath)
+    isSameAurotroneAgentDatabasePath(admission.storePath, current.storePath)
       ? { ...current, storePath: admission.storePath }
       : current;
   if (!sameTranscriptEntryAnchor(admission, admittedCurrent)) {

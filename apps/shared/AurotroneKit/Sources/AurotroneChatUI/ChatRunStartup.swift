@@ -48,7 +48,7 @@ struct ChatRunStartup: Equatable {
     }
 
     /// The Control UI's wording for the Gateway's startup phases (`chat.startupStatus.*`).
-    static func state(phase: String?, retry: OChatEventPayload.Retry?) -> State? {
+    static func state(phase: String?, retry: AurotroneChatEventPayload.Retry?) -> State? {
         if let retry {
             let text = String(format: String(localized: "Retrying… %lld/%lld"), retry.attempt, retry.maxAttempts)
             return .status(text, retrying: true)

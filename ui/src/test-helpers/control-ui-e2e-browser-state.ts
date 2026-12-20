@@ -14,19 +14,19 @@ export function readControlUiE2eBrowserState() {
   const windowState = window as Window & {
     __AUROTRONE_CONTROL_UI_E2E_LONG_FRAMES__?: () => unknown[];
     __AUROTRONE_CONTROL_UI_E2E_UNHANDLED_REJECTIONS__?: unknown[];
-    oControlUiE2eGateway?: Partial<
+    aurotroneControlUiE2eGateway?: Partial<
       Pick<ControlUiMockGateway, "requests" | "socketStates" | "socketUrls">
     >;
   };
   const query = (selector: string, root: ParentNode | null = document) =>
     root?.querySelector<HTMLElement>(selector) ?? null;
   const queryAll = (selector: string) => [...document.querySelectorAll(selector)];
-  const app = query("o-app");
-  const shell = query("o-app-shell");
+  const app = query("aurotrone-app");
+  const shell = query("aurotrone-app-shell");
   const runInspector = query("#activity-run-panel");
   const diagnostics: ReturnType<ControlUiReadiness["hook"]["diagnostics"]> | undefined =
-    window.oControlUi?.diagnostics();
-  const readiness = window.oControlUi?.snapshot();
+    window.aurotroneControlUi?.diagnostics();
+  const readiness = window.aurotroneControlUi?.snapshot();
   const agentsState = diagnostics?.roster;
   const gatewaySnapshot = diagnostics?.gateway;
   const customElementCounts: Record<string, number> = {};
@@ -64,12 +64,12 @@ export function readControlUiE2eBrowserState() {
           isSend: element === send,
         }
       : null;
-  const openTooltips = [...document.querySelectorAll<TooltipElement>("o-tooltip[open]")];
+  const openTooltips = [...document.querySelectorAll<TooltipElement>("aurotrone-tooltip[open]")];
   const sendLabel = send?.getAttribute("aria-label");
   const safeValue = (value: unknown, allowed: string[]) =>
     allowed.find((entry) => entry === value) ?? "unknown";
   const nullableBoolean = (value: unknown) => (typeof value === "boolean" ? value : null);
-  const agentPage = query("o-agents-page");
+  const agentPage = query("aurotrone-agents-page");
   const agentProperty = (key: string) => (agentPage ? Reflect.get(agentPage, key) : undefined);
   const selectedAgent = agentProperty("agentsSelectedId");
   const fileList = agentProperty("agentFilesList");
@@ -82,7 +82,7 @@ export function readControlUiE2eBrowserState() {
   const groupMode = groupElement("mode-dropdown");
   const groupMenu = groupElement("mode-menu", groupMode);
   const groupFolderPicker = groupElement("folder-popover");
-  const sidebar = document.querySelector<AppSidebarElement>("o-app-sidebar");
+  const sidebar = document.querySelector<AppSidebarElement>("aurotrone-app-sidebar");
   const sidebarView = sidebar?.querySelector("aside.sidebar");
   const sidebarSnapshot = sidebar
     ? {
@@ -110,10 +110,10 @@ export function readControlUiE2eBrowserState() {
           }
         : null,
       markdownTables: {
-        dialogDefined: customElements.get("o-modal-dialog") !== undefined,
+        dialogDefined: customElements.get("aurotrone-modal-dialog") !== undefined,
         expandButtons: queryAll(".chat-thread .markdown-table__expand").length,
         focusedExpandButton: document.activeElement?.matches(".markdown-table__expand") ?? false,
-        modals: queryAll("o-modal-dialog.markdown-table-modal")
+        modals: queryAll("aurotrone-modal-dialog.markdown-table-modal")
           .slice(0, 4)
           .map((host) => {
             const dialog = host.querySelector("dialog");
@@ -156,7 +156,7 @@ export function readControlUiE2eBrowserState() {
             }),
           }
         : null,
-      canvasWidgets: queryAll("o-canvas-widget-view")
+      canvasWidgets: queryAll("aurotrone-canvas-widget-view")
         .slice(0, 8)
         .map((widget) => ({
           loading: Boolean(widget.querySelector(".skeleton")),
@@ -285,10 +285,10 @@ export function readControlUiE2eBrowserState() {
       url: window.location.href,
     },
     mockGateway: {
-      installed: Boolean(windowState.oControlUiE2eGateway),
-      requests: copy(windowState.oControlUiE2eGateway?.requests ?? []),
-      socketStates: copy(windowState.oControlUiE2eGateway?.socketStates?.() ?? []),
-      socketUrls: copy(windowState.oControlUiE2eGateway?.socketUrls?.() ?? []),
+      installed: Boolean(windowState.aurotroneControlUiE2eGateway),
+      requests: copy(windowState.aurotroneControlUiE2eGateway?.requests ?? []),
+      socketStates: copy(windowState.aurotroneControlUiE2eGateway?.socketStates?.() ?? []),
+      socketUrls: copy(windowState.aurotroneControlUiE2eGateway?.socketUrls?.() ?? []),
     },
     unhandledRejections: copy(
       windowState["__AUROTRONE_CONTROL_UI_E2E_UNHANDLED_REJECTIONS__"] ?? [],

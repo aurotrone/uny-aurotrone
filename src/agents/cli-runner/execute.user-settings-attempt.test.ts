@@ -15,7 +15,7 @@ async function runWithUserSettingsAttempt(
   variant: "ordinary" | "restricted" | "isolated",
   signal: AbortSignal,
 ) {
-  const root = tempDirs.make("o-cli-user-settings-");
+  const root = tempDirs.make("aurotrone-cli-user-settings-");
   await fs.writeFile(
     path.join(root, "package.json"),
     JSON.stringify({ name: "@fixture/user-settings-cli", version: "0.60.0" }),
@@ -36,7 +36,7 @@ async function runWithUserSettingsAttempt(
       entrypoint: "command",
     },
     ...(variant === "restricted"
-      ? { cliToolAvailability: { native: [], Aurotrone: ["sessions_list"] } }
+      ? { cliToolAvailability: { native: [], openAuro: ["sessions_list"] } }
       : {}),
   });
   if (variant === "isolated") {

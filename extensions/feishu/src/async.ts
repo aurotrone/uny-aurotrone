@@ -1,6 +1,6 @@
-import { resolveTimerTimeoutMs } from "o/plugin-sdk/number-runtime";
-import { sleepWithAbort } from "o/plugin-sdk/runtime-env";
-import { racePromiseWithAbortSignal, raceWithTimeout } from "o/plugin-sdk/time-runtime";
+import { resolveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
+import { sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
+import { racePromiseWithAbortSignal, raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
 
 const RACE_TIMEOUT = Symbol("race-timeout");
 const RACE_ABORT = Symbol("race-abort");

@@ -14,12 +14,12 @@ your existing `api.registerProvider(...)` call. Part of the [Building provider
 plugins](/plugins/sdk-provider-plugins) guide.
 
 Bundled runtime adapters can create deferred promises with `createDeferred` from
-the private `o/plugin-sdk/concurrency-runtime` subpath. It returns
+the private `aurotrone/plugin-sdk/concurrency-runtime` subpath. It returns
 `promise`, `resolve`, and `reject` without loading logging or provider auth;
 the adapter retains responsibility for cancellation and terminal settlement.
 
 Speech providers can use `createSpeechDirectiveParser` from the lightweight
-`o/plugin-sdk/speech-provider` subpath. Map each override field to its
+`aurotrone/plugin-sdk/speech-provider` subpath. Map each override field to its
 policy key and accepted token aliases; optional field callbacks retain vendor
 validation and warning text. The shared parser handles alias dispatch and policy
 gating and returns an override patch. The host merges these patches into the
@@ -74,7 +74,7 @@ merging a nested value such as voice settings.
     counts as image and audio.
 
     OpenAI-compatible endpoints can use `createRemoteEmbeddingProvider`
-    from `o/plugin-sdk/memory-core-host-engine-embeddings`. Its optional
+    from `aurotrone/plugin-sdk/memory-core-host-engine-embeddings`. Its optional
     `buildRequestFields(kind)` callback returns extra JSON fields for
     `"query"` or `"document"` requests, such as `dimensions` or `input_type`.
     The shared factory always supplies the client's `model` and the original
@@ -92,7 +92,7 @@ merging a nested value such as voice settings.
     Uploads must use a replayable body such as the batch helper's `FormData`.
 
     Embedding adapters can use `resolveEmbeddingProviderSsrFPolicy` from
-    `o/plugin-sdk/memory-core-host-engine-embeddings` to apply the shared model
+    `aurotrone/plugin-sdk/memory-core-host-engine-embeddings` to apply the shared model
     provider network policy. Pass the embedding provider ID, API, effective base URL,
     and configured `request.allowPrivateNetwork` value; reuse the returned policy for
     embedding requests and batch upload, status, and download requests.
@@ -164,14 +164,14 @@ merging a nested value such as voice settings.
 
     Direct and catalog-scoped GenerateContent image consumers can share
     `buildGoogleImageGenerationBody` and `parseGoogleImageGenerationResponse`
-    from `o/plugin-sdk/image-generation`. The body helper preserves the
+    from `aurotrone/plugin-sdk/image-generation`. The body helper preserves the
     native inline-image and geometry mapping. The parser accepts an optional
     Base64 normalization callback so the direct Google plugin retains its
     ProtoJSON alphabet policy. Callers own credentials, model/route eligibility,
     complete HTTP delivery, cancellation and qualified output bounds.
 
     OpenAI-compatible image adapters can use `createOpenAiCompatibleImageGenerationProvider`
-    from `o/plugin-sdk/image-generation`. Adapters with custom request handling can
+    from `aurotrone/plugin-sdk/image-generation`. Adapters with custom request handling can
     use `inlineOpenAiCompatibleImageUrls` before `parseOpenAiCompatibleImageResponse`.
     The URL helper bounds downloads by `maxDownloads`, `maxBytes`, and the remaining
     operation budget returned by `timeoutMs`. It trusts only `providerUrl`'s origin
@@ -189,7 +189,7 @@ merging a nested value such as voice settings.
     follows the same `generate` / `edit` pattern.
 
     Bundled providers can use `normalizeVideoGenerationDuration({ durationSeconds })`
-    from the private `o/plugin-sdk/video-generation` subpath to round an
+    from the private `aurotrone/plugin-sdk/video-generation` subpath to round an
     optional duration and reject values outside 1–9007199254740991 seconds after
     rounding. Omission returns `undefined`; provider defaults remain provider-owned.
     Pass `supportedDurationSeconds` to the same helper to select the nearest allowed
@@ -296,14 +296,14 @@ merging a nested value such as voice settings.
     Set `catalogByModel[model].label` to a readable model name for catalog rows
     and reference-input errors. When rejecting unsupported visual references in
     direct provider calls, reuse `formatUnsupportedVideoReferenceInputError`
-    from `o/plugin-sdk/video-generation` for the same user-facing wording
+    from `aurotrone/plugin-sdk/video-generation` for the same user-facing wording
     as the runtime.
 
     The following [private-local helpers](/plugins/sdk-subpaths#compatibility-and-private-local-helpers)
     are supported only for bundled and separately published official plugins.
 
     For asynchronous provider jobs, `pollProviderOperation` from
-    `o/plugin-sdk/provider-http` shares the bounded polling loop while
+    `aurotrone/plugin-sdk/provider-http` shares the bounded polling loop while
     the plugin supplies its request, completion/failure checks, and wait function.
     Pass the operation `deadline` to keep polling until it expires; `maxAttempts`
     is the fallback when there is no finite deadline.
@@ -315,7 +315,7 @@ merging a nested value such as voice settings.
     reader exhausts that same deadline. It preserves the operation label and
     optional timeout in the shared error format.
 
-    `readGeneratedVideoAsset` from `o/plugin-sdk/media-generation-runtime`
+    `readGeneratedVideoAsset` from `aurotrone/plugin-sdk/media-generation-runtime`
     reads a response under a byte cap and derives the asset's MIME type and filename.
     Set `validateBinaryResponse` to reject non-video responses. An optional
     `overflowUrl` provides delivery only when the body exceeds that cap; malformed
@@ -387,7 +387,7 @@ merging a nested value such as voice settings.
     Aurotrone applies the agent and sandbox tool policy before this hook.
 
     In `wrapStreamFn`, reuse `createOpenAIHostedWebSearchWrapper` from
-    `o/plugin-sdk/provider-stream-shared` with the same eligibility
+    `aurotrone/plugin-sdk/provider-stream-shared` with the same eligibility
     predicate. It replaces a managed `web_search` function with the hosted
     declaration, admits only that hosted type through Code Mode, and raises
     `minimal` reasoning to the search-compatible `low`. It does not select
@@ -395,7 +395,7 @@ merging a nested value such as voice settings.
 
     Search tools limited to ten results can spread
     `WEB_SEARCH_QUERY_COUNT_PROPERTIES` from
-    `o/plugin-sdk/provider-web-search-contract` (or its config-only
+    `aurotrone/plugin-sdk/provider-web-search-contract` (or its config-only
     companion) into their schema's `properties`. Providers retain their own
     required fields, additional-property policy, and optional filters.
 
@@ -406,7 +406,7 @@ merging a nested value such as voice settings.
     fields that only apply to a sibling provider. Credentials remain described
     by `credentialPath` and use the existing masked credential editor.
 
-    Search providers using `o/plugin-sdk/provider-web-search` should
+    Search providers using `aurotrone/plugin-sdk/provider-web-search` should
     resolve `resolveSearchCacheTtlMs(searchConfig)` once per execution and
     pass that value to both `readCachedSearchPayload(cacheKey, ttlMs)` and
     `writeCachedSearchPayload(cacheKey, payload, ttlMs)`. A zero TTL bypasses

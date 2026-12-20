@@ -5,16 +5,16 @@ import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import * as processRole from "../infra/database-engine/admission-scope.js";
 import { withLiveStateReads } from "./artifact-preserving-state-reads.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./o-schema-versions.js";
-import { closeOStateDatabaseAsync } from "./o-state-db-cache.js";
-import { getOStatePredecessorSchema } from "./o-state-schema-runtime.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-schema-versions.js";
+import { closeAurotroneStateDatabaseAsync } from "./aurotrone-state-db-cache.js";
+import { getAurotroneStatePredecessorSchema } from "./aurotrone-state-schema-runtime.js";
 import { APPLIED_UPGRADE_PREFIX, UPGRADE_WORK_PREFIX } from "./state-upgrade-receipts.js";
 import { replayInterruptedStateUpgrade } from "./state-upgrade-replay.js";
 import { upgradeStateOnGatewayStart } from "./state-upgrade-startup.js";
 
 const dirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     vi.restoreAllMocks();
     cleanup();
   }),
@@ -29,8 +29,8 @@ it("replays a shipped plan replacing SQLite, adding a sidecar, and removing an o
   const appVersion = "2026.11.10";
   const workDir = path.join(stateDir, `${UPGRADE_WORK_PREFIX}${appVersion}-123-456`);
   const shadow = path.join(workDir, "state");
-  const live = path.join(stateDir, "state", "o.sqlite");
-  const next = path.join(shadow, "state", "o.sqlite");
+  const live = path.join(stateDir, "state", "aurotrone.sqlite");
+  const next = path.join(shadow, "state", "aurotrone.sqlite");
   const sidecar = path.join(stateDir, "upgrade-summary.json");
   const nextSidecar = path.join(shadow, "upgrade-summary.json");
   const removed = path.join(stateDir, "obsolete.txt");
@@ -84,8 +84,8 @@ it("retains the WAL commit from a shipped interrupted plan before the startup gu
   const appVersion = "2026.11.10";
   const workDir = path.join(stateDir, `.upgrade-${appVersion}-123-456`);
   const shadow = path.join(workDir, "state");
-  const live = path.join(stateDir, "state", "o.sqlite");
-  const next = path.join(shadow, "state", "o.sqlite");
+  const live = path.join(stateDir, "state", "aurotrone.sqlite");
+  const next = path.join(shadow, "state", "aurotrone.sqlite");
   fs.mkdirSync(path.dirname(live), { recursive: true });
   fs.mkdirSync(path.dirname(next), { recursive: true });
   fs.writeFileSync(env.AUROTRONE_CONFIG_PATH, JSON.stringify({ gateway: { mode: "local" } }));
@@ -93,7 +93,7 @@ it("retains the WAL commit from a shipped interrupted plan before the startup gu
   {
     using source = new DatabaseSync(path.join(root, "source.sqlite"));
     source.exec("PRAGMA journal_mode = WAL; PRAGMA wal_autocheckpoint = 0;");
-    source.exec(getOStatePredecessorSchema(41));
+    source.exec(getAurotroneStatePredecessorSchema(41));
     source.exec(`PRAGMA user_version = 41;
       INSERT INTO schema_meta (meta_key, role, schema_version, created_at, updated_at)
         VALUES ('primary', 'global', 41, 1, 1);
@@ -155,7 +155,7 @@ it("retains the WAL commit from a shipped interrupted plan before the startup gu
       return false;
     });
   });
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   using recovered = new DatabaseSync(live, { readOnly: true });
   expect(
     recovered
@@ -205,5 +205,5 @@ it("settles prior durable config intent before asking a guard that refuses the n
   expect(guarded).toBe(true);
   expect(fs.readFileSync(env.AUROTRONE_CONFIG_PATH, "utf8")).toBe(settled);
   expect(fs.existsSync(workDir)).toBe(false);
-  expect(fs.existsSync(path.join(stateDir, "state", "o.sqlite"))).toBe(false);
+  expect(fs.existsSync(path.join(stateDir, "state", "aurotrone.sqlite"))).toBe(false);
 });

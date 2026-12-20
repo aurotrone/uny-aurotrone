@@ -195,7 +195,7 @@ function orderResponsesAsyncToolResults(source: Context["messages"]): Context["m
   return ordered;
 }
 
-const responsesInputSource = Symbol("o.responsesInputSource");
+const responsesInputSource = Symbol("aurotrone.responsesInputSource");
 
 export function bindResponsesInputMessage(
   source: Extract<Context["messages"][number], { role: "user" }>,

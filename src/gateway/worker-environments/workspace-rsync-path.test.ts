@@ -28,12 +28,12 @@ it
   "crosses the real rsync and OpenSSH argv boundary for %s",
   async (mode) => {
     const directory = mode === "workspace-root";
-    const root = path.join(tempDirs.make("o-rsync-path-"), "paths with spaces");
+    const root = path.join(tempDirs.make("aurotrone-rsync-path-"), "paths with spaces");
     let home = path.join(root, "remote home");
     let workspace = path.join(home, ".aurotrone-worker/workspaces/env/session/1");
     const payload = directory ? "source dir/payload.txt" : "input.bin";
     const source = path.join(root, directory ? path.dirname(payload) : payload);
-    const tools = tempDirs.make("o-rsync-tools-");
+    const tools = tempDirs.make("aurotrone-rsync-tools-");
     await fs.mkdir(workspace, { recursive: true });
     await fs.mkdir(tools, { recursive: true });
     [home, workspace] = await Promise.all([fs.realpath(home), fs.realpath(workspace)]);

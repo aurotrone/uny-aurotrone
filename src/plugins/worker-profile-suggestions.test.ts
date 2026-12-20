@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createPluginMetadataSnapshotFixture } from "./plugin-metadata.test-support.js";
 
 const loadManifestMetadataSnapshot = vi.hoisted(() => vi.fn());
@@ -17,7 +17,7 @@ describe("worker profile discovery public artifact", () => {
   let root: string;
 
   beforeAll(() => {
-    root = fs.mkdtempSync(path.join(os.tmpdir(), "o-worker-profile-discovery-"));
+    root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-worker-profile-discovery-"));
     fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({ type: "module" }));
     fs.writeFileSync(path.join(root, "index.js"), 'throw new Error("runtime must stay lazy");\n');
     fs.writeFileSync(
@@ -68,7 +68,7 @@ describe("worker profile discovery public artifact", () => {
     { plugins: { entries: { fixture: { enabled: false } } } },
     { plugins: { deny: ["fixture"] } },
     { plugins: { allow: ["other"] } },
-  ] satisfies OConfig[])("respects disabled discovery owners: %j", async (config) => {
+  ] satisfies AurotroneConfig[])("respects disabled discovery owners: %j", async (config) => {
     expect(await resolveSuggestedWorkerProfile({ config })).toBeUndefined();
   });
 });

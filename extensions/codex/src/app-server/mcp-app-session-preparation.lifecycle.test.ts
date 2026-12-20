@@ -1,6 +1,6 @@
 import path from "node:path";
-import type { AgentHarnessSessionPreparationV1 } from "o/plugin-sdk/codex-mcp-projection";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import type { AgentHarnessSessionPreparationV1 } from "aurotrone/plugin-sdk/codex-mcp-projection";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import * as bindingConnection from "./binding-connection.js";
 import { hasCodexAppServerLiveThread } from "./client-runtime.js";
@@ -27,7 +27,7 @@ afterEach(() => {
 });
 
 async function fixture() {
-  const workspaceDir = tempDirs.make("o-mcp-app-cold-owner-");
+  const workspaceDir = tempDirs.make("aurotrone-mcp-app-cold-owner-");
   const agentDir = path.join(workspaceDir, "agent");
   const sessionKey = "agent:main:cold-app";
   const config = { session: { store: path.join(workspaceDir, "sessions.json") } };

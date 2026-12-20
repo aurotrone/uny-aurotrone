@@ -6,18 +6,18 @@ import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vites
 import { awaitGateBeforeSettlement, createDeferred } from "../../../test/helpers/promise.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
 import {
-  readOAgentDatabaseRegistryToken,
-  registerOAgentDatabase,
-  unregisterOAgentDatabase,
-} from "../../state/o-agent-db-registry.js";
+  readAurotroneAgentDatabaseRegistryToken,
+  registerAurotroneAgentDatabase,
+  unregisterAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db-registry.js";
 import {
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseByPathAsync,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseByPathAsync,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import {
   loadSessionEntryReadOnly,
@@ -46,7 +46,7 @@ import { useTempSessionsFixture } from "./test-helpers.js";
 afterAll(clearRuntimeConfigSnapshot);
 
 describe("transcript turn physical identity", () => {
-  const fixture = useTempSessionsFixture("o-transcript-identity-");
+  const fixture = useTempSessionsFixture("aurotrone-transcript-identity-");
   beforeEach(() => setRuntimeConfigSnapshot({}));
   const sessionId = "selected-window";
   const scope = (sessionKey = "global") => ({
@@ -55,7 +55,7 @@ describe("transcript turn physical identity", () => {
     sessionKey,
     storePath: fixture.storePath(),
   });
-  const database = () => openOAgentDatabase(toDatabaseOptions(resolveSqliteScope(scope())));
+  const database = () => openAurotroneAgentDatabase(toDatabaseOptions(resolveSqliteScope(scope())));
   const message = { role: "user", content: "Selected conversation" };
   const persist = (sessionKey: string) =>
     persistSessionTranscriptTurn(scope(sessionKey), {
@@ -183,7 +183,7 @@ describe("transcript turn physical identity", () => {
   it("selects current targets without main-thread stats across registry reassignment", async () => {
     const storePath = `${fixture.storePath()}.custom.json`;
     const databasePath = `${fixture.storePath()}.custom.sqlite`;
-    openOAgentDatabase({ agentId: "main", path: databasePath });
+    openAurotroneAgentDatabase({ agentId: "main", path: databasePath });
     const select = (agentId = "main") =>
       withSessionStoreTarget(
         {
@@ -213,8 +213,8 @@ describe("transcript turn physical identity", () => {
     );
     expect(await select()).toEqual(selected);
 
-    unregisterOAgentDatabase({ agentId: "main", path: databasePath });
-    registerOAgentDatabase({ agentId: "other", path: databasePath });
+    unregisterAurotroneAgentDatabase({ agentId: "main", path: databasePath });
+    registerAurotroneAgentDatabase({ agentId: "other", path: databasePath });
     const reassigned = await select();
     expect(reassigned.database.path).toBe(`${fixture.storePath()}.custom.main.sqlite`);
   });
@@ -225,7 +225,7 @@ describe("transcript turn physical identity", () => {
       { agentId: "main", storePath, sessionKey: "agent:main:global" },
       { sessionId, updatedAt: 1 },
     );
-    await closeOAgentDatabasesAsync();
+    await closeAurotroneAgentDatabasesAsync();
     const select = inventoryReader({ agents, session: { store: storePath } }, ["other"]);
     const selected = await select();
     expect(selected).toEqual({ available: true, targets: [] });
@@ -235,7 +235,7 @@ describe("transcript turn physical identity", () => {
       { agentId: "other", storePath, sessionKey: "agent:other:global" },
       { sessionId: "other-window", updatedAt: 2 },
     );
-    await closeOAgentDatabasesAsync();
+    await closeAurotroneAgentDatabasesAsync();
     expect(await select()).toEqual({
       available: true,
       targets: [{ agentId: "other", storePath }],
@@ -264,19 +264,19 @@ describe("transcript turn physical identity", () => {
       "other",
     ]);
     const siblingPath = `${fixture.storePath()}.family.other.sqlite`;
-    openOAgentDatabase({ agentId: "other", path: siblingPath });
+    openAurotroneAgentDatabase({ agentId: "other", path: siblingPath });
     const select = () =>
       prepareSessionStoreTargetInventoryRead(request).withRead(
         async (inventory) => inventory.agents[0]?.result,
       );
     expect(await select()).toEqual({ available: true, targets: [] });
-    const registry = readOAgentDatabaseRegistryToken();
+    const registry = readAurotroneAgentDatabaseRegistryToken();
 
     replaceSessionEntrySync(
       { agentId: "other", storePath: siblingPath, sessionKey: "agent:other:global" },
       { sessionId: "other-window", updatedAt: 1 },
     );
-    expect(readOAgentDatabaseRegistryToken()).toBe(registry);
+    expect(readAurotroneAgentDatabaseRegistryToken()).toBe(registry);
     expect(await select()).toEqual({
       available: true,
       targets: [{ agentId: "other", storePath }],
@@ -303,7 +303,7 @@ describe("transcript turn physical identity", () => {
     async (change) => {
       const target = { ...scope(), storePath: `${fixture.storePath()}.custom.json` };
       const databaseOptions = toDatabaseOptions(resolveSqliteScope(target));
-      const shared = openOStateDatabase();
+      const shared = openAurotroneStateDatabase();
       const run = sessionStoreLane.pool.run.bind(sessionStoreLane.pool);
       const selected = createDeferred();
       const resume = createDeferred();
@@ -317,7 +317,7 @@ describe("transcript turn physical identity", () => {
           reply.value.kind === "session-runtime-target"
         ) {
           reads++;
-          openOAgentDatabase({
+          openAurotroneAgentDatabase({
             ...databaseOptions,
             agentId: "main",
           });
@@ -338,8 +338,8 @@ describe("transcript turn physical identity", () => {
             pending,
             "Transcript target read settled before its first registration",
           );
-          await closeOStateDatabaseByPathAsync(shared.path);
-          openOStateDatabase();
+          await closeAurotroneStateDatabaseByPathAsync(shared.path);
+          openAurotroneStateDatabase();
         } finally {
           resume.resolve();
         }

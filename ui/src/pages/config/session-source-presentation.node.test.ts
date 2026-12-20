@@ -21,7 +21,7 @@ describe("bundled session source presentation", () => {
       const manifest = JSON.parse(
         readFileSync(
           new URL(
-            path.replace("control-ui.session-source.json", "o.plugin.json"),
+            path.replace("control-ui.session-source.json", "aurotrone.plugin.json"),
             import.meta.url,
           ),
           "utf8",

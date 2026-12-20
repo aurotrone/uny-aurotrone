@@ -6,7 +6,7 @@ import {
   readSessionSqliteMigrationManifest,
   writeSessionSqliteMigrationManifest,
 } from "../infra/session-sqlite-migration-manifest.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 
 export function reconcileNoCowRecoveryIdentities(params: {
   env: NodeJS.ProcessEnv;
@@ -20,7 +20,7 @@ export function reconcileNoCowRecoveryIdentities(params: {
     ]),
   );
   const warnings: string[] = [];
-  const sharedPath = canonicalMigrationFilePath(resolveOStateSqlitePath(params.env));
+  const sharedPath = canonicalMigrationFilePath(resolveAurotroneStateSqlitePath(params.env));
   const sharedBefore = previous.get(sharedPath);
   if (sharedBefore) {
     try {

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { resolveConfigForRead } from "../config/io.read-helpers.js";
 import {
   cloneConfigWithResolutionFacts,
@@ -14,16 +14,16 @@ import {
 import { analyzeCommandSecretAssignmentsFromSnapshot } from "./command-config.js";
 
 const talkPath = { path: keyPath, pathSegments: [...keySegments] };
-function analyzeTalk(sourceConfig: OConfig, resolvedConfig: OConfig) {
+function analyzeTalk(sourceConfig: AurotroneConfig, resolvedConfig: AurotroneConfig) {
   return analyzeCommandSecretAssignmentsFromSnapshot({
     sourceConfig,
     resolvedConfig,
     targetIds: new Set(["talk.providers.*.apiKey"]),
   });
 }
-function readSource(config: OConfig, env = {}) {
+function readSource(config: AurotroneConfig, env = {}) {
   const read = resolveConfigForRead(config, env);
-  const sourceConfig = read.resolvedConfigRaw as OConfig;
+  const sourceConfig = read.resolvedConfigRaw as AurotroneConfig;
   setConfigResolutionFacts(sourceConfig, read.resolutionFacts);
   return sourceConfig;
 }
@@ -31,7 +31,7 @@ function readSource(config: OConfig, env = {}) {
 it("quotes dotted provider keys in unresolved paths", () => {
   const sourceConfig = readSource({
     talk: { providers: { "acme.speech": { apiKey: "${TALK_API_KEY}" } } },
-  } as OConfig);
+  } as AurotroneConfig);
   const result = analyzeTalk(sourceConfig, sourceConfig);
 
   expect(result.unresolved).toEqual([

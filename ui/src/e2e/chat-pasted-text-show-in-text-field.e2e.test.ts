@@ -54,7 +54,7 @@ const history = <T extends ReturnType<typeof fact>>(media: T[], content = "", ti
   role: "user" as const,
   content,
   timestamp,
-  __o: { media },
+  __aurotrone: { media },
 });
 
 function historyLayout(element: Element, mobile: boolean) {
@@ -197,7 +197,7 @@ suite.define(() => {
           expect(await composers.first().inputValue()).toBe("Keep the other session draft.");
           expect(
             await page
-              .locator("o-chat-pane")
+              .locator("aurotrone-chat-pane")
               .first()
               .locator(".chat-attachment-thumb")
               .count(),
@@ -231,11 +231,11 @@ suite.define(() => {
         await page.keyboard.press(nativePasteShortcut);
         await page.waitForFunction((inputSelector) => {
           const input = document.querySelector<HTMLTextAreaElement>(inputSelector);
-          return Boolean(input?.value || document.querySelector("o-chat-pasted-text"));
+          return Boolean(input?.value || document.querySelector("aurotrone-chat-pasted-text"));
         }, selector);
         await expect.poll(() => composer.inputValue()).toBe(pasteText);
         expect(
-          await page.locator(".chat-attachments-preview o-chat-pasted-text").count(),
+          await page.locator(".chat-attachments-preview aurotrone-chat-pasted-text").count(),
         ).toBe(0);
 
         await composer.fill("Keep this draft");
@@ -341,7 +341,7 @@ suite.define(() => {
       });
       await fileCard.waitFor();
       const pastedCard = page.locator(
-        ".chat-attachments-preview o-chat-pasted-text .chat-attachment-thumb--file",
+        ".chat-attachments-preview aurotrone-chat-pasted-text .chat-attachment-thumb--file",
       );
       await button(pastedCard, pastedTextLabel).waitFor();
       for (const theme of ["dark", "light"]) {
@@ -351,7 +351,7 @@ suite.define(() => {
         expect(
           await pastedCard.evaluate((card) => {
             const other = document.querySelector(
-              ".chat-attachments-preview .chat-attachment-thumb--file:not(o-chat-pasted-text *)",
+              ".chat-attachments-preview .chat-attachment-thumb--file:not(aurotrone-chat-pasted-text *)",
             )!;
             const name = card.querySelector(".chat-attachment-file__name")!;
             const action = card.querySelector(".chat-attachment-text-action")!;
@@ -388,7 +388,7 @@ suite.define(() => {
         updatedAt: Date.now(),
       });
       await page
-        .locator("o-chat-pane.chat-pane-cache__pane--active")
+        .locator("aurotrone-chat-pane.chat-pane-cache__pane--active")
         .getByText("Refreshed paste session", { exact: true })
         .filter({ visible: true })
         .first()
@@ -397,10 +397,10 @@ suite.define(() => {
       await page.keyboard.press("Enter");
       await expect.poll(() => composer.inputValue()).toBe(`Keep this draft\n\n${pastedText}`);
       expect(
-        await page.locator(".chat-attachments-preview o-chat-pasted-text").count(),
+        await page.locator(".chat-attachments-preview aurotrone-chat-pasted-text").count(),
       ).toBe(0);
       expect(await fileCard.count()).toBe(1);
-      expect(await page.locator("o-chat-detail-panel:visible").count()).toBe(0);
+      expect(await page.locator("aurotrone-chat-detail-panel:visible").count()).toBe(0);
       expect(await gateway.getRequests("chat.send")).toHaveLength(0);
     });
   });
@@ -433,9 +433,9 @@ suite.define(() => {
       const chip = button(page, pastedTextLabel);
       await chip.focus();
       await page.keyboard.press("Enter");
-      const preview = page.locator("o-chat-detail-panel:visible");
+      const preview = page.locator("aurotrone-chat-detail-panel:visible");
       await preview.waitFor({ state: "visible" });
-      expect(await chip.evaluate((element) => element.closest("o-tooltip") === null)).toBe(
+      expect(await chip.evaluate((element) => element.closest("aurotrone-tooltip") === null)).toBe(
         true,
       );
       const content = preview.locator(".sidebar-attachment-preview__text");
@@ -474,7 +474,7 @@ suite.define(() => {
             const once = (target: EventTarget, event: string, run: () => void) =>
               target.addEventListener(event, run, { once: true });
             const database = await new Promise<IDBDatabase>((resolve, reject) => {
-              const request = indexedDB.open("o-control-ui");
+              const request = indexedDB.open("aurotrone-control-ui");
               once(request, "success", () => resolve(request.result));
               once(request, "error", () =>
                 reject(request.error ?? new Error("Could not open composer draft database")),
@@ -527,7 +527,7 @@ suite.define(() => {
         await page.reload();
         const chip = button(page, pastedTextLabel);
         await chip.click();
-        const preview = page.locator("o-chat-detail-panel:visible");
+        const preview = page.locator("aurotrone-chat-detail-panel:visible");
         await expectPastedText(preview);
         await composer.click();
         await button(page, "Send message").click();
@@ -591,7 +591,7 @@ suite.define(() => {
         .toEqual(["pasted-text-123.txt", "pasted-text-other.txt"]);
       const shell = page
         .locator(".chat-bubble")
-        .filter({ has: page.locator("o-chat-pasted-text") });
+        .filter({ has: page.locator("aurotrone-chat-pasted-text") });
       expect(await shell.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe(
         "rgba(0, 0, 0, 0)",
       );
@@ -609,7 +609,7 @@ suite.define(() => {
           aligned: true,
         });
       await chips.nth(1).click();
-      const preview = page.locator("o-chat-detail-panel:visible");
+      const preview = page.locator("aurotrone-chat-detail-panel:visible");
       const retry = button(preview, "Retry");
       await retry.waitFor();
       const download = preview.getByRole("link", { name: "Download renamed-note.md", exact: true });
@@ -634,7 +634,7 @@ suite.define(() => {
       });
       await page.goto(`${suite.server.baseUrl}chat`);
       await button(page, "Preserve the original UTF-8 te…").click();
-      const preview = page.locator("o-chat-detail-panel:visible");
+      const preview = page.locator("aurotrone-chat-detail-panel:visible");
       await preview
         .getByText(
           "Could not preview this file. Text previews require UTF-8 files up to 256 KiB. Download it to read the full file.",

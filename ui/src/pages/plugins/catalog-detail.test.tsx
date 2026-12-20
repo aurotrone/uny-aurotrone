@@ -172,7 +172,7 @@ const notice = {
   severity: "info" as const,
   message: "Uses older Aurotrone APIs. Migration date: Dec 31, 2026. Check for a plugin update.",
   removalDate: "2026-12-31",
-  migrationGuideUrl: "https://docs.o.ai/plugins/sdk-migration",
+  migrationGuideUrl: "https://docs.aurotrone.ai/plugins/sdk-migration",
   apis: [],
 };
 function renderNotice(overrides: Partial<typeof notice> = {}) {
@@ -185,7 +185,7 @@ it("localizes a mounted compatibility notice from its structured removal date", 
   const translation = vi.spyOn(i18n, "t").mockImplementation((key, params) => {
     if (i18n.getLocale() === "de") {
       if (key === "pluginsPage.compatibilityDeprecatedDated") {
-        return `Verwendet ältere O-APIs. Migrationsdatum: ${params?.date}.`;
+        return `Verwendet ältere Aurotrone-APIs. Migrationsdatum: ${params?.date}.`;
       }
       if (key === "pluginsPage.compatibilityDetails") {
         return "Mehr erfahren";
@@ -202,7 +202,7 @@ it("localizes a mounted compatibility notice from its structured removal date", 
   await i18n.setLocale("de");
   flush();
   expect(container.textContent).toBe(
-    "Verwendet ältere O-APIs. Migrationsdatum: 31. Dez. 2026. Mehr erfahren",
+    "Verwendet ältere Aurotrone-APIs. Migrationsdatum: 31. Dez. 2026. Mehr erfahren",
   );
 });
 

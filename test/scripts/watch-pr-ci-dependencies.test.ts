@@ -37,7 +37,7 @@ it.each<{ source: string; reason?: string }>([
   { source: "subdirectory", reason: "Not a repository top level" },
   { source: "sparse", reason: "Sparse checkout" },
 ])("selects the $source dependency context without changing the checkout", ({ source, reason }) => {
-  const root = tempDirs.make("o-watch-root-");
+  const root = tempDirs.make("aurotrone-watch-root-");
   const canonical = join(root, "canonical");
   const checkout = join(root, "checkout");
   const tooling = join(root, "tooling #root");
@@ -63,22 +63,22 @@ it.each<{ source: string; reason?: string }>([
         cwd === checkout ? canonical : cwd,
         ".git",
       ),
-      "config --path --get o.pr.toolingRoot":
+      "config --path --get aurotrone.pr.toolingRoot":
         source === "canonical" ? "" : "../tooling #root\n",
       "rev-parse --is-inside-work-tree": "true\n",
       "rev-parse --show-toplevel": source === "subdirectory" ? root : `${cwd}\n`,
       "config --bool --get core.sparseCheckout": source === "sparse" ? "true\n" : "",
       "remote get-url origin":
         cwd === checkout
-          ? "https://github.com/O/O.git\n"
-          : `git@github.com:${source === "different" ? "example/other" : "o/o"}.git\n`,
+          ? "https://github.com/Aurotrone/Aurotrone.git\n"
+          : `git@github.com:${source === "different" ? "example/other" : "aurotrone/aurotrone"}.git\n`,
     };
     if (!Object.hasOwn(responses, command)) {
       throw new Error(`Unexpected Git command: ${command}`);
     }
     if (command.endsWith("--git-common-dir")) {
       expect([checkout, canonical, tooling, root]).toContain(cwd);
-    } else if (command.endsWith("o.pr.toolingRoot")) {
+    } else if (command.endsWith("aurotrone.pr.toolingRoot")) {
       expect(cwd).toBe(canonical);
     } else {
       expect(source).not.toBe("canonical");
@@ -112,7 +112,7 @@ it.each<{ source: string; reason?: string }>([
 });
 
 it("loads fallback dependencies through the watcher child and preserves local resolution", () => {
-  const root = tempDirs.make("o-watch-dependencies-");
+  const root = tempDirs.make("aurotrone-watch-dependencies-");
   const { checkout, tooling, writePackage } = createToolingDependencyFixture(root, true);
   const manifest = {
     dependencies: { "fixture-pkg": "1.0.0" },

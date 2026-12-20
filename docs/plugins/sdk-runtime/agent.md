@@ -46,7 +46,7 @@ manual pairing as unavailable; do not fall back to raw pairing storage.
 
 ## Auth-profile resolution
 
-The experimental `o/plugin-sdk/agent-runtime` entrypoint exports
+The experimental `aurotrone/plugin-sdk/agent-runtime` entrypoint exports
 `resolveApiKeyForProfile(...)`. Its optional synchronous
 `validateOAuthCredential` callback runs for every OAuth candidate before it is
 used, adopted, persisted, or returned, including a legacy `provider:default`
@@ -59,7 +59,7 @@ rotate to another configured profile.
 
 ## Session visibility
 
-`o/plugin-sdk/session-visibility` is a private-local subpath for official
+`aurotrone/plugin-sdk/session-visibility` is a private-local subpath for official
 plugins and is not in the published SDK declarations. Third-party plugins should
 use public entrypoints.
 
@@ -78,7 +78,7 @@ checks.
 
 ## Session transcript hydration
 
-Import `SessionManager` from `o/plugin-sdk/agent-sessions`:
+Import `SessionManager` from `aurotrone/plugin-sdk/agent-sessions`:
 
 | Method                                                                           | Use                                                                                  |
 | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
@@ -125,7 +125,7 @@ separate identities even when their text is identical.
 
 Bundled native harnesses that publish with
 `publishSessionTranscriptUpdateByIdentity` from the private-local
-`o/plugin-sdk/session-transcript-runtime` subpath can include
+`aurotrone/plugin-sdk/session-transcript-runtime` subpath can include
 `update.assistantItemIds`: the `assistant` stream item IDs whose live display the
 row replaces. Capture the IDs before awaiting persistence, and publish only
 after the row commits or a receipt confirms an identical earlier write. An empty
@@ -167,7 +167,7 @@ user messages, arguments, summaries, or event counts cannot fit.
 
 ## Scoped session visibility
 
-`createSessionVisibilityChecker` from `o/plugin-sdk/session-visibility`
+`createSessionVisibilityChecker` from `aurotrone/plugin-sdk/session-visibility`
 supports narrow host-owned session grants through
 `registerScopedAccessProvider(syncProvider, { resolveAsync })`. Both callbacks
 receive `{ action, requesterSessionKey, targetSessionKey }` and return
@@ -192,7 +192,7 @@ awaited work.
 ## Context engine transcript cursor
 
 Context engines keep their own store in step with the host transcript through
-the typed `o/plugin-sdk/context-engine-transcript-runtime` subpath:
+the typed `aurotrone/plugin-sdk/context-engine-transcript-runtime` subpath:
 
 ```ts
 import {
@@ -201,7 +201,7 @@ import {
   type SessionTranscriptMessageEntry,
   type SessionTranscriptVisibleMessageDeltaParams,
   type SessionTranscriptVisibleMessageDeltaResult,
-} from "o/plugin-sdk/context-engine-transcript-runtime";
+} from "aurotrone/plugin-sdk/context-engine-transcript-runtime";
 
 const result = await readSessionTranscriptVisibleMessageDelta({
   agentId,
@@ -386,7 +386,7 @@ Each `SessionTranscriptMessageEntry` contains:
 
     Under `"required"` or `"optional"`, a final that trims to uppercase `NO_REPLY` ends the turn silently and discards anything written this turn that was not sent, so send confirmations first. One leading `NO_REPLY\n`, or a standalone `NO_REPLY` on the last non-empty line, is removed and the remaining text is delivered. Other forms are ordinary text. Empty output is not silence: the runtime runs a tool-free finalization pass.
 
-    For stored assistant text, `o/plugin-sdk/reply-runtime` exports `isSilentReplyText(text?: string)`, which checks only `text?.trim() === "NO_REPLY"`. Live delivery uses `meta.terminalReply` instead.
+    For stored assistant text, `aurotrone/plugin-sdk/reply-runtime` exports `isSilentReplyText(text?: string)`, which checks only `text?.trim() === "NO_REPLY"`. Live delivery uses `meta.terminalReply` instead.
 
     If your adapter delivers a final reply before the run returns, provide `resolveReplyDelivery(minimumAssistantMessageIndex?)`. Ignore receipts for inputs earlier than the supplied index, and return:
 
@@ -466,12 +466,12 @@ Each `SessionTranscriptMessageEntry` contains:
 
     **Reading entries.**
 
-    - `getSessionEntryAsync(...)` and `getSessionEntryByIdAsync(...)` are also exported from `o/plugin-sdk/session-store-runtime`. They return `undefined` for a missing entry; the by-ID result is `{ sessionKey, entry }`. An explicit `storePath` selects that store. Metadata does not authorize a later effect.
+    - `getSessionEntryAsync(...)` and `getSessionEntryByIdAsync(...)` are also exported from `aurotrone/plugin-sdk/session-store-runtime`. They return `undefined` for a missing entry; the by-ID result is `{ sessionKey, entry }`. An explicit `storePath` selects that store. Metadata does not authorize a later effect.
     - By-ID lookup returns the first exact match in session-key order, then trimmed IDs. Pass `orderBy: "updatedAt"` for the most recently updated match across both.
-    - For metadata scans, use `listSessionEntriesAsync(...)`, or `listSessionCatalogEntries(...)` from `o/plugin-sdk/session-catalog`. Both omit `skillsSnapshot`, `systemPromptReport`, and `sessionDiffBaseline`. The deprecated synchronous `listSessionEntries(...)` accepts `projection: "list"` (default `"full"`). Never write a projected entry back as a complete replacement.
+    - For metadata scans, use `listSessionEntriesAsync(...)`, or `listSessionCatalogEntries(...)` from `aurotrone/plugin-sdk/session-catalog`. Both omit `skillsSnapshot`, `systemPromptReport`, and `sessionDiffBaseline`. The deprecated synchronous `listSessionEntries(...)` accepts `projection: "list"` (default `"full"`). Never write a projected entry back as a complete replacement.
     - `getSessionEntry(...)` and `readSessionUpdatedAt(...)` are deprecated, supported through 2026-12-31, and removed in the first January 2027 stable release. Use `getSessionEntryAsync(...)` and `readSessionUpdatedAtAsync(...)`.
     - In optional-read error handlers, call `rethrowIncognitoSessionError(error)` so incognito-session refusals are not swallowed.
-    - `await getConversationSessionAsync(...)` from `o/plugin-sdk/session-store-runtime` reads the current binding for one transport address. Supply `agentId`, `channel`, `accountId`, `kind` (`direct`, `group`, or `channel`), and the ingress `peerId`, plus optional `threadId`, `storePath`, and `env`. It returns `{ sessionKey, sessionId }` or `undefined`, and never creates a session. The synchronous `getConversationSession(...)` is deprecated. Targeted Stop dispatch can provide `replyOptions.isCommandTargetCurrent`; a false result rejects a stale target.
+    - `await getConversationSessionAsync(...)` from `aurotrone/plugin-sdk/session-store-runtime` reads the current binding for one transport address. Supply `agentId`, `channel`, `accountId`, `kind` (`direct`, `group`, or `channel`), and the ingress `peerId`, plus optional `threadId`, `storePath`, and `env`. It returns `{ sessionKey, sessionId }` or `undefined`, and never creates a session. The synchronous `getConversationSession(...)` is deprecated. Targeted Stop dispatch can provide `replyOptions.isCommandTargetCurrent`; a false result rejects a stale target.
 
     **Patching entries.** Both helpers commit, so call only one per update and await it before reading back. See [session entry migration](/plugins/sdk-migration/how-to-migrate#prepare-session-entry-changes).
 
@@ -486,7 +486,7 @@ Each `SessionTranscriptMessageEntry` contains:
     - When patch authority can change while preparation awaits, pass `authority: { kind: "host", assertCurrent }`, or the host-provided source as `authority: { kind: "source", source }`. Conflicts reject without rerunning preparation.
     - `upsertSessionEntry(...)` also addresses sessions by identity. `patchSessionEntry` and the transaction-local callback guard are deprecated.
 
-    `captureSessionEntryCurrentCheckAsync(...)` from `o/plugin-sdk/session-binding-runtime` captures a currency check. Supply `fields` for the values the operation depends on, await `assertCurrent()` or `isCurrent()` right before the effect, and call `release()` in `finally`. Session identity and lifecycle are checked unless you pass `matchGeneration: false`. An optional `expected` entry rejects a changed selection. Pass `source` to worker-backed mutation authority, or `entryCurrent` to an owner that accepts a `SessionEntryCurrentCheck`; `source.assertScopeCurrent()` checks only host ownership. The synchronous `captureSessionEntryCurrentCheck(...)` is not available.
+    `captureSessionEntryCurrentCheckAsync(...)` from `aurotrone/plugin-sdk/session-binding-runtime` captures a currency check. Supply `fields` for the values the operation depends on, await `assertCurrent()` or `isCurrent()` right before the effect, and call `release()` in `finally`. Session identity and lifecycle are checked unless you pass `matchGeneration: false`. An optional `expected` entry rejects a changed selection. Pass `source` to worker-backed mutation authority, or `entryCurrent` to an owner that accepts a `SessionEntryCurrentCheck`; `source.assertScopeCurrent()` checks only host ownership. The synchronous `captureSessionEntryCurrentCheck(...)` is not available.
 
     **Creating sessions.** `createSessionEntry(...)` creates a new row and transcript and rejects an existing row. In `initialEntry`, a plugin may:
 
@@ -502,7 +502,7 @@ Each `SessionTranscriptMessageEntry` contains:
 
     **ACP sessions.**
 
-    - Call `resolveAcpSessionAvailability(...)` from `o/plugin-sdk/acp-runtime` before advertising an ACP-backed action, and again right before creating the session.
+    - Call `resolveAcpSessionAvailability(...)` from `aurotrone/plugin-sdk/acp-runtime` before advertising an ACP-backed action, and again right before creating the session.
     - ACP manager inputs accept an optional `agentId` for the Aurotrone session owner; `agent` selects the external harness. Pass the owner from `resolveSession(...)` to later calls, including controls and cleanup. `expectedOwnerKey` names the parent session.
     - Backends set `ownerAwareSessions: 1` on `AcpRuntime` to promise owner isolation for `ensureSession(...)` and `prepareFreshSession(...)`. Sessions that require isolation reject backends without it. `persistedHandle` is only for detecting old backend locators. Let migration-required errors propagate through reset and recovery.
     - Backends can return `AcpRuntimeConfigOptionResult` from `setConfigOption(...)`: a complete `configOptions` array of `{ id, category?, currentValue, options? }`, where `currentValue` is a string or boolean and select `options` contain `{ value }` entries or groups of `{ options: [{ value }] }`. Aurotrone reads the accepted thinking level from the `thought_level` category or a recognized thinking key. An empty array removes the override. Returning `void` keeps the requested value. Return the snapshot only after saving it; reject failed writes.
@@ -524,17 +524,17 @@ Each `SessionTranscriptMessageEntry` contains:
     Both options intersect. Missing profiles, names, logins, shortened references, and an empty `involvingProfileId` match nothing; omitting it selects all. In the synchronous `consume(entries)` callback, recheck config, groups, session IDs, and your own policy, then serialize without awaiting. Returning a Promise is rejected. Person selection grants no viewer access. See [session store entrypoints](/plugins/sdk-entrypoints#session-persistence).
 
     **Raw transcript events.** Import `loadTranscriptEvents` from
-    `o/plugin-sdk/session-store-runtime` and call
+    `aurotrone/plugin-sdk/session-store-runtime` and call
     `await loadTranscriptEvents({ agentId, sessionKey, sessionId, storePath })`.
     Use Gateway history for the conversation a user can see.
     `loadTranscriptEventsSync` is deprecated.
 
     `formatSqliteSessionFileMarker(...)`, `parseSqliteSessionFileMarker(...)`, and `sqliteSessionFileMarkerMatchesSession(...)` support code that still receives a `sessionFile` field. A parsed marker identifies a SQLite transcript, not a filesystem path.
 
-    `o/plugin-sdk/session-store-runtime` no longer exports the whole-store and transcript-path bridge or the `loadSessionStore` and `saveSessionStore` aliases; see the [supported-plugin cutoff](/plugins/compatibility#session-store-bridge-retirement).
+    `aurotrone/plugin-sdk/session-store-runtime` no longer exports the whole-store and transcript-path bridge or the `loadSessionStore` and `saveSessionStore` aliases; see the [supported-plugin cutoff](/plugins/compatibility#session-store-bridge-retirement).
 
     **Bundled integrations only.** The transcript helpers below belong to the
-    private-local `o/plugin-sdk/session-transcript-runtime` subpath, which
+    private-local `aurotrone/plugin-sdk/session-transcript-runtime` subpath, which
     has no public TypeScript declarations. External plugins can read events as
     above or [post a session notice](/plugins/sdk-runtime#background-session-notices).
 
@@ -547,14 +547,14 @@ Each `SessionTranscriptMessageEntry` contains:
     | `readSessionTranscriptRawDelta(...)`                                                           | Bounded `page`, `reset`, or `missing` result over raw events. Same cursor, `requiredBytes`, and limit rules as the [context engine cursor](#context-engine-transcript-cursor), with 1,000 events by default and a 10,000-event cap.                             |
     | `readSessionTranscriptVisibleMessageDelta(...)`                                                | Same shape over the active message branch.                                                                                                                                                                                                                     |
     | `readVisibleSessionTranscriptMessageEntries(...)`                                              | [Entries](#entries) whose `seq` orders results and cannot resume a read.                                                                                                                                                                                       |
-    | `readLatestAssistantTextByIdentity(...)`                                                       | Latest assistant text with whitespace kept, plus optional `oDelivery` facts (reply, voice, media, and TTS intent). Facts grant no delivery authority.                                                                                                   |
+    | `readLatestAssistantTextByIdentity(...)`                                                       | Latest assistant text with whitespace kept, plus optional `aurotroneDelivery` facts (reply, voice, media, and TTS intent). Facts grant no delivery authority.                                                                                                   |
     | `withSessionTranscriptWrite(...)`                                                              | Related writes; [await it](/plugins/sdk-migration/how-to-migrate#await-locked-transcript-preparation). `readMessageFacts({ idempotencyKeys })` looks up exact keys; `activeBranchOnly: true` excludes abandoned branches. `withSessionTranscriptWriteLock(...)` is deprecated. |
     | `appendSessionTranscriptMessageByIdentity(...)`                                                | Append a message already in the supported format.                                                                                                                                                                                                              |
     | `appendSessionTranscriptMessageByIdentityStrict(...)`                                          | One message for an existing session. Returns `kind: "result"`, `kind: "suppressed"`, or `{ kind: "rejected", reason: "session-rebound" }`.                                                                                                                  |
     | `appendSessionTranscriptMessagesByIdentity(...)`                                               | Atomic ordered batch; rejects if the session changed.                                                                                                                                                                                                          |
     | `appendSessionYieldContext(...)`                                                               | Store private resume context after a successful `sessions_yield`. Pass the session target, `message`, and an `assertCurrent` callback. Never call it for failed or revoked yields, and keep the message out of tool results and display.                         |
 
-    Do not create media-bearing user rows with top-level `MediaPath`, `MediaPaths`, `MediaUrl`, `MediaUrls`, `MediaType`, or `MediaTypes`. Channel ingress passes ordered facts through `MsgContext.media`, and the host stores them under `message.__o.media`.
+    Do not create media-bearing user rows with top-level `MediaPath`, `MediaPaths`, `MediaUrl`, `MediaUrls`, `MediaType`, or `MediaTypes`. Channel ingress passes ordered facts through `MsgContext.media`, and the host stores them under `message.__aurotrone.media`.
 
     Native command adapters that deliver outside the reply dispatcher call `recordDeliveredCommandExchange(...)` **after confirmed delivery**, never for previews, failed sends, or ordinary model replies. Pass `sessionKey`, optional `agentId`, `config` or `storePath`, the literal `commandText`, the visible `replyText`, a stable `commandId`, and a stable per-reply `replyId`. Capture `expectedSessionId` before sending; optional lifecycle and writer expectations and `assertCurrent` guard the target. It stores the command once across replies, redacts login URLs and credential codes, keeps `/btw` and `/side` ephemeral, and returns `ok: true` with the target and message ID or `ok: false` with a reason. When a native interaction also dispatches a command, use `scopeCommandTranscriptId(messageId, { channelId, accountId, conversationId })` for both replies and distinguish them with `replyId`.
 
@@ -618,7 +618,7 @@ Each `SessionTranscriptMessageEntry` contains:
     implementations your plugin confines; wildcard prefixes do not prove ownership.
 
     With sandboxing enabled, `prepareWorkspaceAuthority(...)` and
-    `resolveSandboxContext(...)` from `o/plugin-sdk/agent-harness-runtime`
+    `resolveSandboxContext(...)` from `aurotrone/plugin-sdk/agent-harness-runtime`
     must run in the process that owns the state directory. Otherwise they fail
     with `code: "GATEWAY_STATE_OWNER_REQUIRED"` before any sandbox change. Run the
     call inside that Gateway's plugin runtime, or stop the Gateway, wait for
@@ -628,7 +628,7 @@ Each `SessionTranscriptMessageEntry` contains:
 </AccordionGroup>
 
 Session Share uses the optional node catalog commands
-`o.sessions.catalog.list.v1` and `o.sessions.catalog.read.v1`,
+`aurotrone.sessions.catalog.list.v1` and `aurotrone.sessions.catalog.read.v1`,
 allowed on the receiver and advertised and approved on the source. Both accept
 `profileRelation`; list also accepts `includeOriginalPath`. The only source target
 is `{ type: "github-account", id: "123" }`, with relationship `owned` or

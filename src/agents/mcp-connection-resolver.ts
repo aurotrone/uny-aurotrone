@@ -10,7 +10,7 @@ import { getPluginRuntimeGatewayRequestScope } from "../plugins/runtime/gateway-
 import type {
   McpServerConnectionResolved,
   McpServerConnectionResolveContext,
-  OPluginMcpServerConnectionResolver,
+  AurotronePluginMcpServerConnectionResolver,
 } from "../plugins/types.js";
 import { McpConnectionAuthorityError } from "./mcp-connection-authority-error.js";
 import type { McpConnectionAuthority } from "./mcp-connection-authority.types.js";
@@ -85,7 +85,7 @@ function releaseResolverObservation(value: McpServerConnectionResolved | null): 
   }
 }
 
-type McpServerConnectionResolverEntry = OPluginMcpServerConnectionResolver & {
+type McpServerConnectionResolverEntry = AurotronePluginMcpServerConnectionResolver & {
   pluginId: string;
 };
 

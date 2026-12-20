@@ -28,17 +28,17 @@ import {
   runSessionMutation,
 } from "../sessions/session-controller.lifecycle.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
-import { readOAgentDatabaseIdentity } from "../state/o-agent-db-identity.js";
-import { closeOAgentDatabasesAsync } from "../state/o-agent-db-lifecycle.js";
+import { readAurotroneAgentDatabaseIdentity } from "../state/aurotrone-agent-db-identity.js";
+import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db-lifecycle.js";
 import {
-  openOAgentDatabase,
-  resolveOAgentSqlitePath,
-} from "../state/o-agent-db.js";
-import { runOAgentWriteAdmission } from "../state/o-agent-write-admission.js";
+  openAurotroneAgentDatabase,
+  resolveAurotroneAgentSqlitePath,
+} from "../state/aurotrone-agent-db.js";
+import { runAurotroneAgentWriteAdmission } from "../state/aurotrone-agent-write-admission.js";
 import { isUserProfileCatalogReady } from "../state/user-profile-list.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { registerChatAbortController } from "./chat-abort.js";
 import {
   assertChatSendWorkAdmissionCurrent,
@@ -103,7 +103,7 @@ it.each([
 ] as const)(
   "refuses a sharing locator retargeted $phase source preparation (listing=$listing)",
   ({ phase, listing }) =>
-    withOTestState({ scenario: "minimal" }, async (state) => {
+    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const sessionKey = "agent:main:sharing-locator";
       const original = state.statePath("original", "store.main.sqlite");
       const replacement = state.statePath("replacement", "store.main.sqlite");
@@ -113,8 +113,8 @@ it.each([
           { sessionId: "identical", updatedAt: 1, visibility: "shared" },
         );
       }
-      const database = openOAgentDatabase({ agentId: "main", path: original });
-      const identity = readOAgentDatabaseIdentity(database);
+      const database = openAurotroneAgentDatabase({ agentId: "main", path: original });
+      const identity = readAurotroneAgentDatabaseIdentity(database);
       const alias = state.statePath("selected");
       fs.symlinkSync(state.statePath("original"), alias, "junction");
       const retarget = () => {
@@ -182,7 +182,7 @@ it.each([
 ])(
   "admits missing $agentId $kind session authority without caller-thread SQL",
   ({ kind, agentId }) =>
-    withOTestState({ scenario: "minimal" }, async () => {
+    withAurotroneTestState({ scenario: "minimal" }, async () => {
       let cfg = rolePolicyConfig();
       if (kind === "global") {
         cfg = {
@@ -273,13 +273,13 @@ it.each([
 function invalidateSessionReadFacts(scope: { agentId: string; sessionKey: string }) {
   sessionChanges.invalidate({
     ...scope,
-    storePath: resolveOAgentSqlitePath(scope),
+    storePath: resolveAurotroneAgentSqlitePath(scope),
     factsInvalidated: true,
   });
 }
 
 it("does not replay an authorization consumer after its own effect changes the row", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     let cfg = rolePolicyConfig();
     const client = roleClient("write", "consumer-owner");
     const scope = session;
@@ -309,7 +309,7 @@ it.each([
 ] as const)(
   "stages $scopeName idle-rollover input while retaining lifecycle custody ($change)",
   ({ scopeName, change }) =>
-    withOTestState({ scenario: "minimal" }, async (state) => {
+    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const cfg = {
         ...rolePolicyConfig(),
         agents: { defaults: { workspace: state.workspaceDir } },
@@ -475,7 +475,7 @@ it.each([
 it.for([false, true])(
   "checks committed chat authority while an unrelated writer is held (revoked=%s)",
   (revoked, { signal }) =>
-    withOTestState({ scenario: "minimal" }, async () => {
+    withAurotroneTestState({ scenario: "minimal" }, async () => {
       const cfg = rolePolicyConfig();
       const client = roleClient("view", "contended-member");
       const scope = await memberSession(client);
@@ -485,7 +485,7 @@ it.for([false, true])(
         await removeSessionMember(scope, identityId);
       }
       const gate = createEnteredGate();
-      const writer = runOAgentWriteAdmission(scope, gate.wait);
+      const writer = runAurotroneAgentWriteAdmission(scope, gate.wait);
       const effect = vi.fn(() => "accepted");
       try {
         await withinTest(gate.entered, signal);
@@ -508,7 +508,7 @@ it.for([false, true])(
 );
 
 it("recognizes an offline writer's invitation without a resident Gateway catalog", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     const cfg = rolePolicyConfig();
     const owner = roleClient("view", "reminder-owner");
     const ownerId = owner.authenticatedUserProfile!.profileId;
@@ -527,7 +527,7 @@ it("recognizes an offline writer's invitation without a resident Gateway catalog
   }));
 
 it("keeps committing lifecycle facts authoritative over older published sharing", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     const cfg = rolePolicyConfig();
     const client = roleClient("view", "transaction-member");
     const scope = await memberSession(client);
@@ -554,7 +554,7 @@ it("keeps committing lifecycle facts authoritative over older published sharing"
 it.each(["worker-before-read", "reset-before-read", "owner-before-consume"] as const)(
   "retains admitted access but refuses changed custody (%s)",
   (boundary) =>
-    withOTestState({ scenario: "minimal" }, async () => {
+    withAurotroneTestState({ scenario: "minimal" }, async () => {
       const cfg = rolePolicyConfig();
       const client = roleClient("view", "worker-member");
       const scope = await memberSession(client);
@@ -583,7 +583,7 @@ it.each(["worker-before-read", "reset-before-read", "owner-before-consume"] as c
             : undefined;
         if (boundary.endsWith("before-consume") && !revoked && kind === "session-exact-entries") {
           revoked = true;
-          closing = runExternalClose(closeOAgentDatabasesAsync);
+          closing = runExternalClose(closeAurotroneAgentDatabasesAsync);
         }
         return reply;
       });
@@ -631,7 +631,7 @@ it.each(["worker-before-read", "reset-before-read", "owner-before-consume"] as c
 it.each(["membership", "routing", "policy"] as const)(
   "rechecks %s changes within the consuming frame",
   (change) =>
-    withOTestState({ scenario: "minimal" }, async () => {
+    withAurotroneTestState({ scenario: "minimal" }, async () => {
       let cfg = rolePolicyConfig();
       const client = roleClient("view", "scoped-member");
       const scope = await memberSession(client);
@@ -655,7 +655,7 @@ it.each(["membership", "routing", "policy"] as const)(
 it.each(["role", "agent", "sandbox", "unprepared-role"] as const)(
   "keeps admitted role facts but retains config/data fences (%s)",
   (change) =>
-    withOTestState({ scenario: "minimal" }, async () => {
+    withAurotroneTestState({ scenario: "minimal" }, async () => {
       let cfg = rolePolicyConfig();
       const client =
         change === "unprepared-role"

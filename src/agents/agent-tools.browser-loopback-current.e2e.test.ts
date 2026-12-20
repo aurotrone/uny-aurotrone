@@ -1,32 +1,32 @@
 import { afterEach, expect, it, vi } from "vitest";
 import "./test-helpers/fast-bash-tools.js";
 import "./test-helpers/fast-coding-tools.js";
-import "./test-helpers/fast-o-tools.js";
+import "./test-helpers/fast-aurotrone-tools.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../config/config.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { updateExecApprovals } from "../infra/exec-approvals-store.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { createAdmittedHostCapabilityTestFixture } from "./harness/host-capability.test-support.js";
-import * as AurotronePluginTools from "./o-plugin-tools.js";
-import { createOTools } from "./o-tools.js";
-import { resolveOPluginToolInputs } from "./o-tools.plugin-context.js";
+import * as openAuroPluginTools from "./aurotrone-plugin-tools.js";
+import { createAurotroneTools } from "./aurotrone-tools.js";
+import { resolveAurotronePluginToolInputs } from "./aurotrone-tools.plugin-context.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     cleanup();
   }),
 );
 
 async function withPreparedBrowserLoopback(
-  params: { runId: string; config: OConfig; abortSignal?: AbortSignal },
+  params: { runId: string; config: AurotroneConfig; abortSignal?: AbortSignal },
   run: (prepared: { assertCurrent: () => void }) => Promise<void> | void,
 ) {
   const stateDir = tempDirs.make("browser-loopback-policy-");
-  const context = captureOStateWorkerContext({
+  const context = captureAurotroneStateWorkerContext({
     env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
   });
   const publish = async (security: "full" | "deny") => {
@@ -48,10 +48,10 @@ async function withPreparedBrowserLoopback(
         config: params.config,
       });
     const plugins = vi
-      .spyOn(AurotronePluginTools, "resolveOPluginToolsForOptionsAsync")
+      .spyOn(openAuroPluginTools, "resolveAurotronePluginToolsForOptionsAsync")
       .mockResolvedValue([]);
     try {
-      vi.mocked(createOTools).mockClear();
+      vi.mocked(createAurotroneTools).mockClear();
       await hostCapabilities.createToolSurfaceAsync!(
         {
           config: params.config,
@@ -59,8 +59,8 @@ async function withPreparedBrowserLoopback(
         },
         { nativeLocalExecution: true },
       );
-      const { context: toolContext } = resolveOPluginToolInputs({
-        options: vi.mocked(createOTools).mock.calls.at(-1)?.[0],
+      const { context: toolContext } = resolveAurotronePluginToolInputs({
+        options: vi.mocked(createAurotroneTools).mock.calls.at(-1)?.[0],
       });
       expect(toolContext.browser.allowLocalLoopback).toBe(true);
       const assertCurrent = toolContext.browser.assertLocalLoopbackCurrent;
@@ -124,11 +124,11 @@ it("keeps Browser callable while requiring the live host's native execution decl
       config,
     });
   const plugins = vi
-    .spyOn(AurotronePluginTools, "resolveOPluginToolsForOptionsAsync")
+    .spyOn(openAuroPluginTools, "resolveAurotronePluginToolsForOptionsAsync")
     .mockResolvedValue([]);
   try {
     for (const nativeLocalExecution of [undefined, true] as const) {
-      vi.mocked(createOTools).mockClear();
+      vi.mocked(createAurotroneTools).mockClear();
       const tools = await hostCapabilities.createToolSurfaceAsync!(
         {
           config,
@@ -138,8 +138,8 @@ it("keeps Browser callable while requiring the live host's native execution decl
       );
       expect(tools.some((tool) => tool.name === "browser")).toBe(true);
       expect(tools.some((tool) => tool.name === "exec")).toBe(false);
-      const { context } = resolveOPluginToolInputs({
-        options: vi.mocked(createOTools).mock.calls.at(-1)?.[0],
+      const { context } = resolveAurotronePluginToolInputs({
+        options: vi.mocked(createAurotroneTools).mock.calls.at(-1)?.[0],
       });
       expect(context.browser.allowLocalLoopback).toBe(nativeLocalExecution === true);
     }

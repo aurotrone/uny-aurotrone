@@ -62,7 +62,7 @@ const baselineDir = path.join(state, "baseline");
 const sdk = Object.fromEntries(
   ["database-engine-worker-runtime", "feature-contract", "routing", "sqlite-worker-runtime"].map(
     (name) => [
-      `o/plugin-sdk/${name}`,
+      `aurotrone/plugin-sdk/${name}`,
       pathToFileURL(path.join(root, prefix, "plugin-sdk", `${name}${extension}`)).href,
     ],
   ),

@@ -11,11 +11,11 @@ import {
   projectRuntimeChangesOntoSource,
   projectSetupConfigChanges,
 } from "./source-value-projection.js";
-import type { OConfig } from "./types.js";
+import type { AurotroneConfig } from "./types.js";
 
-const immutableCaptures = new WeakMap<OConfig, OConfig>();
+const immutableCaptures = new WeakMap<AurotroneConfig, AurotroneConfig>();
 
-export function captureRuntimeConfig(config: OConfig): OConfig {
+export function captureRuntimeConfig(config: AurotroneConfig): AurotroneConfig {
   if (config === getRuntimeConfigSnapshot()) {
     return getRuntimeConfigSnapshot({ capture: true })!;
   }
@@ -35,7 +35,7 @@ export function captureRuntimeConfig(config: OConfig): OConfig {
   return captured;
 }
 
-export function projectConfigOntoRuntimeSourceSnapshot(config: OConfig): OConfig {
+export function projectConfigOntoRuntimeSourceSnapshot(config: AurotroneConfig): AurotroneConfig {
   const captured = getRuntimeConfigCapture(config);
   if (captured) {
     return captured.source;
@@ -72,10 +72,10 @@ export function projectConfigOntoRuntimeSourceSnapshot(config: OConfig): OConfig
 }
 
 export function projectLegacyRuntimeConfigWrite(
-  config: OConfig,
+  config: AurotroneConfig,
   runtimeSnapshot = getRuntimeConfigSnapshot(),
   sourceSnapshot = getRuntimeConfigSourceSnapshot(),
-): OConfig {
+): AurotroneConfig {
   if (!runtimeSnapshot || !sourceSnapshot) {
     return config;
   }
@@ -83,5 +83,5 @@ export function projectLegacyRuntimeConfigWrite(
     projectRuntimeChangesOntoSource(sourceSnapshot, runtimeSnapshot, config, {
       pruneUnauthoredDeletions: true,
     }),
-  ) ?? {}) as OConfig;
+  ) ?? {}) as AurotroneConfig;
 }

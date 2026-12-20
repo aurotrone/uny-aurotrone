@@ -111,7 +111,7 @@ function agentContext(client: GatewayBrowserClient) {
 
 function securityVerdicts() {
   return {
-    schema: "o.skills.security-verdicts.v1",
+    schema: "aurotrone.skills.security-verdicts.v1",
     items: [
       {
         registry: "https://aurohub.ai",
@@ -250,7 +250,7 @@ function mountSkillsPage(
     { wrapper: provider.wrapper },
   );
   let currentContext = context;
-  const page = () => mounted.container.querySelector("o-skills-page")!;
+  const page = () => mounted.container.querySelector("aurotrone-skills-page")!;
   flush();
   return {
     find: (selector: string) => page().querySelector<HTMLElement>(selector),

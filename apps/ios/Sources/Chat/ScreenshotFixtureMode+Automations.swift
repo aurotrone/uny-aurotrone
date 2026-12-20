@@ -1,5 +1,5 @@
 import Foundation
-import OProtocol
+import AurotroneProtocol
 
 /// Read-only answers for the automation detail in screenshot mode, matching `infoAutomations`.
 extension ScreenshotFixtureMode {
@@ -72,8 +72,8 @@ extension ScreenshotFixtureMode {
         case "cron.runs":
             value = ["entries": self.automationRuns(id)]
         case "cron.list":
-            // The same jobs Chat Info shows; without `--o-info-populated` the list is empty.
-            let populated = ProcessInfo.processInfo.arguments.contains("--o-info-populated")
+            // The same jobs Chat Info shows; without `--aurotrone-info-populated` the list is empty.
+            let populated = ProcessInfo.processInfo.arguments.contains("--aurotrone-info-populated")
             let jobs = (populated ? ["sweep", "release", "brief"] : []).compactMap { id -> [String: Any]? in
                 guard let job = self.automationDefinitions[id] else { return nil }
                 return [
@@ -107,7 +107,7 @@ extension ScreenshotFixtureMode {
 
     /// Enough extra rows for the Automations list to scroll under its header.
     static var longListJobs: [[String: Any]] {
-        guard ProcessInfo.processInfo.arguments.contains("--o-automations-long-list") else { return [] }
+        guard ProcessInfo.processInfo.arguments.contains("--aurotrone-automations-long-list") else { return [] }
         let names = [
             "Morning inbox summary", "Calendar conflicts check", "Dependency update review",
             "Weekly metrics digest", "Backup verification", "Support queue triage",

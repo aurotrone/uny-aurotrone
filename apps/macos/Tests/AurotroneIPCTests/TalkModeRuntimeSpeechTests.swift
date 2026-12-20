@@ -1,8 +1,8 @@
 import Foundation
-import OProtocol
+import AurotroneProtocol
 import Testing
 @testable import Aurotrone
-@testable import OKit
+@testable import AurotroneKit
 
 private enum RuntimeTestAudioCaptureError: Error {
     case inputUnavailable

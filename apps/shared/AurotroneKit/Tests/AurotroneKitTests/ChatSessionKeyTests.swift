@@ -1,4 +1,4 @@
-import OChatUI
+import AurotroneChatUI
 import Testing
 
 struct ChatSessionKeyTests {
@@ -17,6 +17,6 @@ struct ChatSessionKeyTests {
         current: String,
         matches: Bool)
     {
-        #expect(OChatSessionKey.matchesIncludingDefaultMainAlias(incoming, current) == matches)
+        #expect(AurotroneChatSessionKey.matchesIncludingDefaultMainAlias(incoming, current) == matches)
     }
 }

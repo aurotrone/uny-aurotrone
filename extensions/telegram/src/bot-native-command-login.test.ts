@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { setImmediate } from "node:timers/promises";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { RuntimeEnv } from "o/plugin-sdk/runtime-env";
-import type { getSessionEntryAsync, SessionEntry } from "o/plugin-sdk/session-store-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+import type { getSessionEntryAsync, SessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
 import {
   observeHostDataSql,
   useSessionStoreTempDirs,
-} from "o/plugin-sdk/sqlite-runtime-testing";
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createLoginResult,
@@ -106,9 +106,9 @@ vi.mock("./bot-native-commands.runtime.js", () => ({
     }) => ({ sessionKey: baseSessionKey, parentSessionKey }),
   ),
 }));
-vi.mock("o/plugin-sdk/session-store-runtime", async () => {
-  const actual = await vi.importActual<typeof import("o/plugin-sdk/session-store-runtime")>(
-    "o/plugin-sdk/session-store-runtime",
+vi.mock("aurotrone/plugin-sdk/session-store-runtime", async () => {
+  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/session-store-runtime")>(
+    "aurotrone/plugin-sdk/session-store-runtime",
   );
   return {
     ...actual,
@@ -125,7 +125,7 @@ function resetLoginCommandMocks() {
   sessionMocks.getSessionEntry
     .mockReset()
     .mockImplementation(async ({ sessionKey }) => sessionStore[sessionKey]);
-  sessionMocks.resolveStorePath.mockReset().mockReturnValue("/tmp/o-sessions.json");
+  sessionMocks.resolveStorePath.mockReset().mockReturnValue("/tmp/aurotrone-sessions.json");
   sessionMocks.prepareSessionEntryPatch.mockReset().mockImplementation(async (params) => {
     const current = sessionStore[params.sessionKey];
     if (!current) {
@@ -293,7 +293,7 @@ describe("registerTelegramNativeCommands /login", () => {
           allowFrom: { telegram: ["200"] },
           ownerAllowFrom: ["999"],
         },
-      } as OConfig,
+      } as AurotroneConfig,
       loginFlow,
     });
 

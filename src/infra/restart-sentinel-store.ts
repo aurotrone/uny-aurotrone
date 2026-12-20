@@ -1,7 +1,7 @@
 import { safeParseJson } from "@aurotrone/normalization-core";
 import type { Selectable } from "kysely";
 import { classifyUpdateOutcome } from "../shared/update-outcome-classification.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
 import {
   executeSqliteQuerySync,
   executeSqliteQueryTakeFirstSync,
@@ -51,7 +51,7 @@ export type ManagedHandoffSentinelOutcomeResult = {
 const RESTART_SENTINEL_KEY = "current";
 const RESTART_SENTINEL_REVISION_FLOOR_KEY = "revision-floor";
 const UPDATE_INSTALL_RECEIPT_KEY = "latest-update-install";
-type GatewayRestartSentinelDatabase = Pick<OStateKyselyDatabase, "gateway_restart_sentinel">;
+type GatewayRestartSentinelDatabase = Pick<AurotroneStateKyselyDatabase, "gateway_restart_sentinel">;
 type RestartSentinelRow = Omit<
   Selectable<GatewayRestartSentinelDatabase["gateway_restart_sentinel"]>,
   "sentinel_key" | "payload_json"

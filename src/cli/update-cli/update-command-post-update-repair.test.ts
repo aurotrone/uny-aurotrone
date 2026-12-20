@@ -15,7 +15,7 @@ import type { GatewayService, GatewayServiceState } from "../../daemon/service-t
 import { resolveGatewayService } from "../../daemon/service.js";
 import { createMockGatewayService } from "../../daemon/service.test-helpers.js";
 import { createRetainedPackageSwap } from "../../infra/package-update-swap.test-support.js";
-import * as tempRoot from "../../infra/tmp-o-dir.js";
+import * as tempRoot from "../../infra/tmp-aurotrone-dir.js";
 import * as stateSchemas from "../../infra/update-candidate-state.js";
 import { readUpdateStateSchemaVersions } from "../../infra/update-candidate-state.js";
 import { materializeUpdateCandidateStateWorker } from "../../infra/update-candidate-state.test-support.js";
@@ -31,7 +31,7 @@ import {
 import { defaultRuntime } from "../../runtime.js";
 import { classifyUpdateOutcome } from "../../shared/update-outcome-classification.js";
 import { restoreMocksAndEnvs } from "../../test-utils/mock-cleanup.js";
-import { writeOPackageFixture } from "./update-cli-package.test-support.js";
+import { writeAurotronePackageFixture } from "./update-cli-package.test-support.js";
 import { registerUnverifiedDefinitionRecoveryTests } from "./update-command-definition-recovery.test-support.js";
 import { withUpdateCommandExecutor } from "./update-command-executor.js";
 import type { FinishUpdateParams } from "./update-command-finish-types.js";
@@ -191,7 +191,7 @@ async function revalidateService(params: FinishUpdateParams, state: GatewayServi
 describe("post-activation failure settlement without inference", () => {
   beforeEach(async () => {
     vi.clearAllMocks();
-    vi.spyOn(tempRoot, "resolvePreferredOTmpDir").mockReturnValue(
+    vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(
       dirs.make("post-update-repair-native-"),
     );
     const actualService =
@@ -253,7 +253,7 @@ describe("post-activation failure settlement without inference", () => {
       const params = fixture();
       const run = params.opts.run!;
       const root = dirs.make("startup-package-");
-      const entry = await writeOPackageFixture(root, "2026.9.3", { entrySource: "" });
+      const entry = await writeAurotronePackageFixture(root, "2026.9.3", { entrySource: "" });
       const node = path.join(root, "node.exe");
       params.packageUpdateNodeRunner = path.join(root, "selected-node.exe");
       await fs.writeFile(node, "fixture runtime");
@@ -446,7 +446,7 @@ describe("post-activation failure settlement without inference", () => {
       const installedRoot = await fs.realpath(dirs.make("repair-installed-runtime-"));
       params.result.root = installedRoot;
       if (rollback !== "restored") {
-        await writeOPackageFixture(installedRoot, "2026.9.3");
+        await writeAurotronePackageFixture(installedRoot, "2026.9.3");
       }
       if (rollback === "unavailable") {
         params.result.mode = "git";
@@ -469,7 +469,7 @@ describe("post-activation failure settlement without inference", () => {
           [installedRoot, "2026.9.3"],
           [previousRoot, "2026.9.1"],
         ] as const) {
-          await writeOPackageFixture(root, version, {
+          await writeAurotronePackageFixture(root, version, {
             entryPath: path.join(root, "dist", "entry.js"),
             entrySource: "// fixture entrypoint\n",
           });
@@ -598,7 +598,7 @@ describe("post-activation failure settlement without inference", () => {
       vi.stubEnv("AUROTRONE_WINDOWS_TASK_NAME", "repair-plugin-fixture");
       run.env.AUROTRONE_WINDOWS_TASK_NAME = "repair-plugin-fixture";
       const root = await fs.realpath(dirs.make("repair-plugin-windows-candidate-"));
-      await writeOPackageFixture(root, "2026.9.3");
+      await writeAurotronePackageFixture(root, "2026.9.3");
       const state = stoppedService(
         run.env,
         {
@@ -752,10 +752,10 @@ describe("post-activation failure settlement without inference", () => {
         receipt === "migration-verified" ? await createRetainedPackageSwap(stateDir) : undefined;
       mocks.version = swap ? "2.0.0" : "2026.9.7";
       const root = swap?.packageRoot ?? path.join(stateDir, "candidate");
-      await writeOPackageFixture(root, mocks.version, { entrySource: "export {};\n" });
+      await writeAurotronePackageFixture(root, mocks.version, { entrySource: "export {};\n" });
       const scratch = path.join(root, "tmp");
       await fs.mkdir(scratch);
-      vi.spyOn(tempRoot, "resolvePreferredOTmpDir").mockReturnValue(scratch);
+      vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(scratch);
       params.root = root;
       const migration = receipt.startsWith("migration-");
       const localVersionOnly = receipt.startsWith("migration-local-");
@@ -774,8 +774,8 @@ describe("post-activation failure settlement without inference", () => {
         params.candidateSchemaVersions = { state: 18, agent: 23 };
         vi.spyOn(stateSchemas, "readUpdateStateSchemaVersions").mockImplementation(async () =>
           Object.entries({
-            "state/o.sqlite": 18,
-            "agents/main/agent/o-agent.sqlite": agentVersion,
+            "state/aurotrone.sqlite": 18,
+            "agents/main/agent/aurotrone-agent.sqlite": agentVersion,
             "client/credentials.sqlite": receipt === "migration-local-client-newer" ? 2 : 1,
             "control/services.sqlite": receipt === "migration-local-daemon-newer" ? 2 : 1,
           }).map(([file, userVersion]) => ({ path: path.join(stateDir, file), userVersion })),

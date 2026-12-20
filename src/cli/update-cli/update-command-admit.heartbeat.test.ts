@@ -12,10 +12,10 @@ import {
 } from "../../infra/update-admission-contract.js";
 import { parseUpdateAdmissionVerdict } from "../../infra/update-run-schema.js";
 import { defaultRuntime } from "../../runtime.js";
-import * as stateReadOnly from "../../state/o-state-db-readonly.js";
-import { withLegacyTemplateStateSchema } from "../../state/o-state-db-schema-v36-template-names.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
-import { withStateMigrationBackupForTest } from "../../state/o-state-schema.test-support.js";
+import * as stateReadOnly from "../../state/aurotrone-state-db-readonly.js";
+import { withLegacyTemplateStateSchema } from "../../state/aurotrone-state-db-schema-v36-template-names.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { withStateMigrationBackupForTest } from "../../state/aurotrone-state-schema.test-support.js";
 import { writeFixtureJsonSync } from "../cli-fixtures.test-support.js";
 import * as schemaPreflight from "./schema-preflight.js";
 import { updateAdmitCommand } from "./update-command-admit.js";
@@ -91,7 +91,7 @@ function fixture(scenario: Omit<Scenario, "name">, withDatabase = true) {
       installKind: "package",
       packageManager: "npm",
     },
-    target: { spec: "o@latest", version: null, source: "registry", channel: "stable" },
+    target: { spec: "aurotrone@latest", version: null, source: "registry", channel: "stable" },
     request: { yes: true, noRestart: false, acceptCapabilities: false, json: true },
     run: { id: "heartbeat-admission" },
     supervisor: { version: "2026.9.9", host: "fixture", pid: process.pid },
@@ -99,11 +99,11 @@ function fixture(scenario: Omit<Scenario, "name">, withDatabase = true) {
   const contextPath = path.join(home, "context.json");
   writeFixtureJsonSync(contextPath, context);
   if (withDatabase) {
-    using database = new DatabaseSync(path.join(state, "state", "o.sqlite"));
+    using database = new DatabaseSync(path.join(state, "state", "aurotrone.sqlite"));
     database.exec("BEGIN");
     database.exec(
       withLegacyTemplateStateSchema(
-        fs.readFileSync(new URL("../../state/o-state-schema.sql", import.meta.url), "utf8"),
+        fs.readFileSync(new URL("../../state/aurotrone-state-schema.sql", import.meta.url), "utf8"),
       ),
     );
     database.exec("PRAGMA user_version=20");
@@ -241,7 +241,7 @@ it.each(["absent", "file", "unreadable"] as const)(
       fs.unlinkSync(f.sourcePath);
     }
     {
-      using db = new DatabaseSync(resolveOStateSqlitePath());
+      using db = new DatabaseSync(resolveAurotroneStateSqlitePath());
       const oldKey = path.join(
         path.dirname(process.env.AUROTRONE_STATE_DIR!),
         "old",
@@ -300,7 +300,7 @@ it.each<Scenario>([
     );
     expect(next.agents?.entries?.main?.heartbeat).toBeUndefined();
     expect(fs.readFileSync(f.sourcePath)).toEqual(Buffer.from(scenario.source ?? source));
-    using database = new DatabaseSync(resolveOStateSqlitePath(), { readOnly: true });
+    using database = new DatabaseSync(resolveAurotroneStateSqlitePath(), { readOnly: true });
     expect(database.prepare("SELECT * FROM cron_job_scratch").all()).toEqual([
       {
         store_key: path.join(path.dirname(f.configPath), "cron", "jobs.json"),
@@ -448,7 +448,7 @@ it.each([
   expect(JSON.stringify(output.mock.calls)).not.toContain("private-invalid-value");
   expect(errors).not.toHaveBeenCalled();
   expect(f.snapshot()).toEqual(before);
-  expect(fs.existsSync(resolveOStateSqlitePath())).toBe(kind === "unsafe TMPDIR");
+  expect(fs.existsSync(resolveAurotroneStateSqlitePath())).toBe(kind === "unsafe TMPDIR");
 });
 
 it.each([
@@ -479,11 +479,11 @@ it.each([false, true])(
       scratch: incomplete ? "tasks:\n- name: inbox\n  interval: 1h\n" : source,
     });
     fs.unlinkSync(f.sourcePath);
-    const anchorPath = resolveOStateSqlitePath();
+    const anchorPath = resolveAurotroneStateSqlitePath();
     const storePath = path.join(path.dirname(anchorPath), "postgres-fixture.sqlite");
     fs.renameSync(anchorPath, storePath);
     const anchor = new DatabaseSync(anchorPath);
-    anchor.exec("CREATE TABLE o_engine_anchor (engine TEXT)");
+    anchor.exec("CREATE TABLE aurotrone_engine_anchor (engine TEXT)");
     anchor.close();
     vi.stubEnv("TEST_DATABASE_DSN", "postgresql://127.0.0.1:1/heartbeat_admission");
     writeFixtureJsonSync(f.configPath, {
@@ -499,7 +499,7 @@ it.each([false, true])(
       incompatible: [],
       indeterminate: [],
     });
-    const readStore: typeof stateReadOnly.withExistingOStateDatabaseReadOnly = (
+    const readStore: typeof stateReadOnly.withExistingAurotroneStateDatabaseReadOnly = (
       operation,
     ) => {
       const selectedPath = getDatabaseEngineInput("state") ? storePath : anchorPath;
@@ -510,12 +510,12 @@ it.each([false, true])(
         db.close();
       }
     };
-    vi.spyOn(stateReadOnly, "withExistingOStateDatabaseReadOnly").mockImplementation(
+    vi.spyOn(stateReadOnly, "withExistingAurotroneStateDatabaseReadOnly").mockImplementation(
       readStore,
     );
     vi.spyOn(
       stateReadOnly,
-      "withExistingOStateDatabaseArtifactPreservingReadOnlyAsync",
+      "withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync",
     ).mockImplementation(async (operation) => readStore(operation));
     await expectUnchangedHeartbeatAdmission(f, incomplete ? incompleteTasksMessage : undefined);
   },

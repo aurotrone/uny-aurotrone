@@ -7,7 +7,7 @@ import { CronService } from "../../cron/service.js";
 import { createNoopLogger } from "../../cron/service.test-harness.js";
 import { resolveCronOperatorExecutionRevision } from "../../cron/service/jobs-tool-policy.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { assertValidCronUpdatePatch, captureCronCreatorSession } from "./cron-input-validation.js";
 import { createHistoryJob } from "./cron-read.test-support.js";
@@ -17,7 +17,7 @@ import type { RespondFn } from "./types.js";
 
 describe("cron request validation", () => {
   it("authorizes the same failure topic that a cross-chat edit saves", async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const cron = new CronService(cronTestDeps({ storePath: state.path("cron", "jobs.json") }));
       try {
         const job = await cron.add({
@@ -93,7 +93,7 @@ describe("cron request validation", () => {
 it.each([false, true])(
   "refuses source-less participant system events, preserving ordinary creation (participant=%s)",
   async (participant) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       const sessionKey = "agent:main:invited";
       const client = createCronCallerClient("main", undefined, sessionKey);

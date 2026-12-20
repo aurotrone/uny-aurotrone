@@ -1,18 +1,18 @@
 /* @vitest-environment jsdom */
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
-import { startOIdFeatureLifetime } from "../../lib/o-id/feature-lifetime.ts";
+import { startAurotroneIdFeatureLifetime } from "../../lib/aurotrone-id/feature-lifetime.ts";
 import { createTestGatewayClient } from "../../test-helpers/gateway-client.ts";
 import { gatewayRequestError } from "../../test-helpers/gateway-errors.test-support.ts";
 import { cleanupSolid, mountSolid } from "../../test-helpers/mount-solid.ts";
 import { createSolidApplicationContextProvider } from "../../test-helpers/solid-application-context.tsx";
 import { waitForSolid } from "../../test-helpers/solid-settle.ts";
-import { OIdIdentity } from "./o-id-identity.tsx";
+import { AurotroneIdIdentity } from "./aurotrone-id-identity.tsx";
 import { createConnectedContext } from "./profile-page.test-support.tsx";
 
 let stopFeature: () => void;
 beforeEach(() => {
-  stopFeature = startOIdFeatureLifetime();
+  stopFeature = startAurotroneIdFeatureLifetime();
 });
 afterEach(() => {
   stopFeature();
@@ -31,7 +31,7 @@ function status(accountSignIn: "popup" | "device" | null, state = "on") {
 
 function mount(request: GatewayBrowserClient["request"]) {
   const { context } = createConnectedContext(request);
-  return mountSolid(() => <OIdIdentity />, {
+  return mountSolid(() => <AurotroneIdIdentity />, {
     wrapper: createSolidApplicationContextProvider(context).wrapper,
   });
 }
@@ -39,7 +39,7 @@ function mount(request: GatewayBrowserClient["request"]) {
 it("shows the linked account with its auro role and unlinks it", async () => {
   let linked: Array<{ email: string; owner: boolean }> = [{ email: "josh@id.test", owner: true }];
   const request = vi.fn(async (method: string, params?: Record<string, unknown>) => {
-    if (method === "oId.status") {
+    if (method === "aurotroneId.status") {
       return status("device");
     }
     if (params?.action === "unlink") {
@@ -54,13 +54,13 @@ it("shows the linked account with its auro role and unlinks it", async () => {
   );
   view.getByText("Unlink").click();
   await waitForSolid(() => expect(view.container.textContent).toContain("Not linked"));
-  expect(request).toHaveBeenCalledWith("oId.account", { action: "unlink" });
+  expect(request).toHaveBeenCalledWith("aurotroneId.account", { action: "unlink" });
   expect(view.getByText("Link")).toBeDefined();
 });
 
 it("shows an existing link without offering mutations over the tunnel", async () => {
   const request = vi.fn(async (method: string) =>
-    method === "oId.status"
+    method === "aurotroneId.status"
       ? { ...status(null), channel: "tunnel" }
       : { linked: [{ email: "josh@id.test", owner: true }] },
   ) as unknown as GatewayBrowserClient["request"];
@@ -78,19 +78,19 @@ it.each([
   ["a connection without a personal sign-in", status(null)],
 ])("says where linking works on %s, without a Link action", async (_name, current) => {
   const request = vi.fn(async (method: string) =>
-    method === "oId.status" ? current : { linked: [] },
+    method === "aurotroneId.status" ? current : { linked: [] },
   ) as unknown as GatewayBrowserClient["request"];
   const view = mount(request);
   await waitForSolid(() =>
     expect(view.container.textContent).toContain("Link over a personal sign-in"),
   );
   expect(view.queryByText("Link")).toBeNull();
-  expect(request).toHaveBeenCalledWith("oId.account", { action: "link_status" });
+  expect(request).toHaveBeenCalledWith("aurotroneId.account", { action: "link_status" });
 });
 
 it("keeps personal-sign-in guidance when the Gateway refuses a shared connection", async () => {
   const request = vi.fn(async (method: string) => {
-    if (method === "oId.status") {
+    if (method === "aurotroneId.status") {
       return status(null);
     }
     throw gatewayRequestError("INVALID_REQUEST", "Personal connection required", {
@@ -107,12 +107,12 @@ it("keeps personal-sign-in guidance when the Gateway refuses a shared connection
 
 it("is absent while the Labs switch is off", async () => {
   const request = vi.fn(async (method: string) =>
-    method === "oId.status" ? status("device", "off") : { linked: [] },
+    method === "aurotroneId.status" ? status("device", "off") : { linked: [] },
   ) as unknown as GatewayBrowserClient["request"];
   const view = mount(request);
-  await waitForSolid(() => expect(request).toHaveBeenCalledWith("oId.status", {}));
+  await waitForSolid(() => expect(request).toHaveBeenCalledWith("aurotroneId.status", {}));
   await waitForSolid(() => expect(view.container.textContent).not.toContain("Aurotrone ID"));
-  expect(request).not.toHaveBeenCalledWith("oId.account", expect.anything());
+  expect(request).not.toHaveBeenCalledWith("aurotroneId.account", expect.anything());
 
   stopFeature();
   const offline = vi.fn() as unknown as GatewayBrowserClient["request"];
@@ -129,7 +129,7 @@ it("holds the row's place while loading and retries a failed load", async () => 
     releaseStatus = resolve;
   });
   const request = vi.fn(async (method: string) => {
-    if (method === "oId.status") {
+    if (method === "aurotroneId.status") {
       await statusGate;
       if (failStatus) {
         throw new Error("gateway unavailable");
@@ -152,7 +152,7 @@ it("holds the row's place while loading and retries a failed load", async () => 
 });
 
 function holdSignIn() {
-  const storageKey = "o.oId.account";
+  const storageKey = "aurotrone.aurotroneId.account";
   const account = JSON.stringify({
     idToken: "fixture-only-token",
     exp: Math.floor(Date.now() / 1000) + 3600,
@@ -189,12 +189,12 @@ it("offers supported conflict recovery without merging profiles and clears the e
   view.getByText("Link").click();
   await waitForSolid(() => expect(view.queryByText("Unlink")).not.toBeNull());
   expect(view.container.querySelector('[role="alert"]')).toBeNull();
-  expect(request).toHaveBeenCalledWith("oId.account", {
+  expect(request).toHaveBeenCalledWith("aurotroneId.account", {
     action: "link_held",
     idToken: "fixture-only-token",
   });
   expect(request).not.toHaveBeenCalledWith("users.merge", expect.anything());
-  expect(request).not.toHaveBeenCalledWith("oId.account", { action: "unlink" });
+  expect(request).not.toHaveBeenCalledWith("aurotroneId.account", { action: "unlink" });
 });
 
 it("explains when self-linking requires a Auro owner's approval", async () => {

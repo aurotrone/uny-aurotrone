@@ -14,18 +14,18 @@ plugins](/plugins/sdk-channel-plugins) guide.
 
 ## Setup subpaths
 
-- `o/plugin-sdk/setup-runtime` covers the runtime-safe setup helpers:
+- `aurotrone/plugin-sdk/setup-runtime` covers the runtime-safe setup helpers:
   `createSetupTranslator`, import-safe setup patch adapters
   (`createPatchedAccountSetupAdapter`, `createEnvPatchedAccountSetupAdapter`,
   `createSetupInputPresenceValidator`), lookup-note output,
   `promptResolvedAllowFrom`, `splitSetupEntries`, and the delegated
   setup-proxy builders.
-- `o/plugin-sdk/channel-setup` covers the optional-install setup
+- `aurotrone/plugin-sdk/channel-setup` covers the optional-install setup
   builders plus a few setup-safe primitives: `createOptionalChannelSetupSurface`,
   `createOptionalChannelSetupAdapter`, `createOptionalChannelSetupWizard`,
   `DEFAULT_ACCOUNT_ID`, `createTopLevelChannelDmPolicy`,
   `setSetupChannelEnabled`, and `splitSetupEntries`.
-- Use the broader `o/plugin-sdk/setup` interface only when you also need
+- Use the broader `aurotrone/plugin-sdk/setup` interface only when you also need
   the heavier shared setup/config helpers such as
   `moveSingleAccountChannelSectionToDefaultAccount(...)`.
 
@@ -40,7 +40,7 @@ channel config schema and setup descriptors. Keep channel runtime `envVars` or
 local constants for operator-facing copy only.
 
 If your channel can appear in `status`, `channels list`, `channels status`, or
-SecretRef scans before the plugin runtime starts, add `o.setupEntry` in
+SecretRef scans before the plugin runtime starts, add `aurotrone.setupEntry` in
 `package.json`. That entrypoint should be safe to import in read-only command
 paths and should return the channel metadata, setup-safe config adapter,
 status adapter, and channel secret target metadata needed for those
@@ -58,7 +58,7 @@ setters, or lazy capability adapters.
 ## Account schemas and inheritance
 
 Use `buildChannelAccountSchemaParts` from
-`o/plugin-sdk/channel-config-schema`. Its `accountShape` leaves
+`aurotrone/plugin-sdk/channel-config-schema`. Its `accountShape` leaves
 `dmPolicy` and `groupPolicy` optional, so an omitted account policy inherits
 the channel root. Spread its `rootPolicyShape` into the root schema
 only: it defaults DMs to `pairing` and groups to `allowlist`. Do not apply
@@ -75,7 +75,7 @@ disabled-account filtering, and ordering relative to other refinements in the
 channel, since those rules differ between plugins.
 
 Use `mergeAccountConfig` or `resolveMergedAccountConfig` through the existing
-`o/plugin-sdk/account-helpers` export for runtime inheritance. Their
+`aurotrone/plugin-sdk/account-helpers` export for runtime inheritance. Their
 shared implementation lives at `src/config/channel-account-config.ts`;
 plugins must use the SDK import. Account fields replace root fields, including
 explicit empty collections. `nestedObjectKeys` selects shallow object merges;
@@ -89,7 +89,7 @@ selection, and other channel-specific account concerns in the plugin.
 ### Stored account-key selection
 
 Import `resolveAccountKey`, `resolveNormalizedAccountEntry`, and
-`ChannelAccountKeyPolicy` from `o/plugin-sdk/account-resolution`.
+`ChannelAccountKeyPolicy` from `aurotrone/plugin-sdk/account-resolution`.
 Use the selected stored key for writes so an edit preserves the operator's key
 spelling and updates the same entry that readers use.
 
@@ -149,15 +149,15 @@ object keys instead of writing an account that readers cannot select.
 For other hot channel paths, prefer the narrow helpers over broader legacy
 surfaces:
 
-- `o/plugin-sdk/account-core`, `o/plugin-sdk/account-id`,
-  `o/plugin-sdk/account-resolution`, and
-  `o/plugin-sdk/account-helpers` for multi-account config and
+- `aurotrone/plugin-sdk/account-core`, `aurotrone/plugin-sdk/account-id`,
+  `aurotrone/plugin-sdk/account-resolution`, and
+  `aurotrone/plugin-sdk/account-helpers` for multi-account config and
   default-account fallback
-- `o/plugin-sdk/inbound-envelope` and
-  `o/plugin-sdk/channel-inbound` for inbound route/envelope and
+- `aurotrone/plugin-sdk/inbound-envelope` and
+  `aurotrone/plugin-sdk/channel-inbound` for inbound route/envelope and
   record-and-dispatch wiring
 - `readAgentRunTerminalOutcome(dispatchResult)` from
-  `o/plugin-sdk/channel-inbound` when terminal reactions or status UI
+  `aurotrone/plugin-sdk/channel-inbound` when terminal reactions or status UI
   must distinguish a completed core agent run from a recovered failed run or a
   stopped one. It returns `"completed"`, `"failed"`, or `"aborted"` (the user
   stopped the run, for example with `/stop`; show it as stopped, not as a
@@ -167,19 +167,19 @@ surfaces:
   successful delivery of an error payload; the process-local carrier is not
   serialized to JSON.
 - `createInboundEventDeliveryCorrelation(...)` from
-  `o/plugin-sdk/inbound-event-delivery` when successful outbound sends must
+  `aurotrone/plugin-sdk/inbound-event-delivery` when successful outbound sends must
   retire an active inbound-event marker; create one tracker per channel and
   keep target matching in the channel plugin
-- `o/plugin-sdk/channel-targets` for target parsing helpers
-- `o/plugin-sdk/channel-outbound` for outbound identity/send delegates
+- `aurotrone/plugin-sdk/channel-targets` for target parsing helpers
+- `aurotrone/plugin-sdk/channel-outbound` for outbound identity/send delegates
   and typed payload planning
 - `buildThreadAwareOutboundSessionRoute(...)` from
-  `o/plugin-sdk/channel-core` when an outbound route should preserve
+  `aurotrone/plugin-sdk/channel-core` when an outbound route should preserve
   an explicit `replyToId`/`threadId` or recover the current `:thread:`
   session after the base session key still matches. Provider plugins can
   override precedence, suffix behavior, and thread id normalization when
   their platform has native thread delivery semantics.
-- `o/plugin-sdk/thread-bindings-runtime` for thread-binding lifecycle
+- `aurotrone/plugin-sdk/thread-bindings-runtime` for thread-binding lifecycle
   and adapter registration
 
 The `threading.resolveReplyTransport` hook receives the payload's optional

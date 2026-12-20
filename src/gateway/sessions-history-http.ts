@@ -15,7 +15,7 @@ import {
   type CapturedSessionActorStorageOwner,
 } from "../config/sessions/session-actor-storage-binding.js";
 import type { PaginatedSessionHistory } from "../config/sessions/session-history-types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import { normalizeSessionKeyPreservingOpaquePeerIds } from "../sessions/session-key-utils.js";
@@ -139,7 +139,7 @@ function resolveSessionHistoryHttpClient(
     preparedSessionProfile: requestAuth.preparedSessionProfile,
     internal: {
       operatorRoleActor: requestAuth.operatorRoleActor,
-      oIdPrincipal: requestAuth.oIdPrincipal,
+      aurotroneIdPrincipal: requestAuth.aurotroneIdPrincipal,
     },
   };
 }
@@ -147,7 +147,7 @@ function resolveSessionHistoryHttpClient(
 export async function handleSessionHistoryHttpRequest(
   req: IncomingMessage,
   res: ServerResponse,
-  opts: GatewayHttpRequestAuthOptions & { getCommittedRuntimeConfig?: () => OConfig },
+  opts: GatewayHttpRequestAuthOptions & { getCommittedRuntimeConfig?: () => AurotroneConfig },
 ): Promise<boolean> {
   const url = new URL(req.url ?? "/", "http://localhost");
   const sessionKeyResolution = resolveSessionHistoryPath(url);
@@ -203,7 +203,7 @@ export async function handleSessionHistoryHttpRequest(
 async function serveAuthorizedSessionHistory(
   req: IncomingMessage,
   res: ServerResponse,
-  opts: GatewayHttpRequestAuthOptions & { getCommittedRuntimeConfig?: () => OConfig },
+  opts: GatewayHttpRequestAuthOptions & { getCommittedRuntimeConfig?: () => AurotroneConfig },
   url: URL,
   sessionKey: string,
   authResult: NonNullable<Awaited<ReturnType<typeof authorizeScopedGatewayHttpRequestOrReply>>>,
@@ -286,7 +286,7 @@ async function serveAuthorizedSessionHistory(
     });
   const canReadHistory = (
     client: GatewayClient | null,
-    currentCfg: OConfig,
+    currentCfg: AurotroneConfig,
     selected: {
       agentId: string;
       canonicalKey: string;

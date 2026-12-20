@@ -1,22 +1,22 @@
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
 import type { ApplicationGateway } from "../../app/gateway.ts";
 import { retryControlUiImport } from "../../app/stale-chunk-reload.ts";
-import { registerOIdEnglish } from "../../i18n/locales/en-o-id.ts";
+import { registerAurotroneIdEnglish } from "../../i18n/locales/en-aurotrone-id.ts";
 import { copyToClipboard } from "../../lib/clipboard.ts";
 import { openExternalUrlSafe } from "../../lib/open-external-url.ts";
 import {
-  AurotroneIdAccount,
-  signInWithOId,
-  signOutOfOId,
-} from "../../lib/o-id/account.ts";
-import { usesMembership } from "../../lib/o-id/membership.ts";
-import { signOutOfRemoteOId } from "../../lib/o-id/remote-sign-out.ts";
+  openAuroIdAccount,
+  signInWithAurotroneId,
+  signOutOfAurotroneId,
+} from "../../lib/aurotrone-id/account.ts";
+import { usesMembership } from "../../lib/aurotrone-id/membership.ts";
+import { signOutOfRemoteAurotroneId } from "../../lib/aurotrone-id/remote-sign-out.ts";
 import type {
-  OIdPublication,
-  OIdSignedIn,
-  OIdStatusResult,
-} from "../../lib/o-id/types.ts";
-import { AurotroneIdUiError, type OIdErrorContext } from "../../lib/o-id/ui-error.ts";
+  AurotroneIdPublication,
+  AurotroneIdSignedIn,
+  AurotroneIdStatusResult,
+} from "../../lib/aurotrone-id/types.ts";
+import { openAuroIdUiError, type AurotroneIdErrorContext } from "../../lib/aurotrone-id/ui-error.ts";
 import { registerEnglishCatalog, t } from "../../lib/reactive/i18n.ts";
 import { showToast } from "../../lib/toast.ts";
 import { accessPageHref } from "../../pages/access/access-location.ts";
@@ -27,8 +27,8 @@ import type { MenuEntry } from "../solid/menu.tsx";
 import { StrokeIcon } from "../solid/stroke-icon.tsx";
 import { auroNameFromHostname } from "./auro-name.ts";
 
-registerEnglishCatalog(registerOIdEnglish);
-const VALUE_PREFIX = "o-id:";
+registerEnglishCatalog(registerAurotroneIdEnglish);
+const VALUE_PREFIX = "aurotrone-id:";
 const SIGN_IN = `${VALUE_PREFIX}sign-in`;
 const MAKE_REACHABLE = `${VALUE_PREFIX}make-reachable`;
 const APPROVE_DEVICE = `${VALUE_PREFIX}approve-device`;
@@ -41,44 +41,44 @@ const PUBLISH_KEYS = `${VALUE_PREFIX}publish-keys`;
 const RESET = `${VALUE_PREFIX}reset`;
 const UNLINK = `${VALUE_PREFIX}unlink`;
 
-export function AurotroneIdMenuIdentity(status: OIdStatusResult) {
+export function openAuroIdMenuIdentity(status: AurotroneIdStatusResult) {
   const identity = status.connection;
   if (status.channel === "tunnel") {
     if (identity?.kind === "member") {
       const role =
         identity.role === "operator"
-          ? t("oId.roleOperator")
+          ? t("aurotroneId.roleOperator")
           : identity.role === "viewer"
-            ? t("oId.roleViewer")
+            ? t("aurotroneId.roleViewer")
             : identity.role;
       return {
-        name: identity.email || t("oId.accountFallback"),
-        detail: t("oId.memberRoleOnAuro", {
+        name: identity.email || t("aurotroneId.accountFallback"),
+        detail: t("aurotroneId.memberRoleOnAuro", {
           role,
           auro: status.link.hostname
             ? auroNameFromHostname(status.link.hostname)
-            : t("oId.thisAuro"),
+            : t("aurotroneId.thisAuro"),
         }),
       };
     }
     if (identity?.kind !== "owner") {
-      return { name: t("oId.accountFallback"), detail: t("oId.encryptedConnection") };
+      return { name: t("aurotroneId.accountFallback"), detail: t("aurotroneId.encryptedConnection") };
     }
     const email = identity.accountEmail;
     const name = identity.accountName;
     return {
-      name: name || email || t("oId.accountFallback"),
-      detail: email ? `${email} · ${t("oId.ownerRole")}` : t("oId.ownerRole"),
+      name: name || email || t("aurotroneId.accountFallback"),
+      detail: email ? `${email} · ${t("aurotroneId.ownerRole")}` : t("aurotroneId.ownerRole"),
     };
   }
-  const account = AurotroneIdAccount();
+  const account = openAuroIdAccount();
   if (status.accountSignIn === "device") {
     return account
       ? {
-          name: account.name || account.email || t("oId.accountFallback"),
+          name: account.name || account.email || t("aurotroneId.accountFallback"),
           detail: account.email
-            ? `${account.email} · ${t("oId.menuTitle")}`
-            : t("oId.menuTitle"),
+            ? `${account.email} · ${t("aurotroneId.menuTitle")}`
+            : t("aurotroneId.menuTitle"),
         }
       : null;
   }
@@ -86,11 +86,11 @@ export function AurotroneIdMenuIdentity(status: OIdStatusResult) {
     const email = identity?.kind === "local" ? identity.accountEmail : null;
     const name = identity?.kind === "local" ? identity.accountName : null;
     return {
-      name: name || email || t("oId.accountFallback"),
-      detail: email ? `${email} · ${t("oId.localOperator")}` : t("oId.localOperator"),
+      name: name || email || t("aurotroneId.accountFallback"),
+      detail: email ? `${email} · ${t("aurotroneId.localOperator")}` : t("aurotroneId.localOperator"),
     };
   }
-  return { name: t("oId.localOperator"), detail: t("oId.thisComputer") };
+  return { name: t("aurotroneId.localOperator"), detail: t("aurotroneId.thisComputer") };
 }
 
 function statusRow(
@@ -103,10 +103,10 @@ function statusRow(
 ): MenuEntry {
   return {
     kind: "content",
-    id: `o-id-${id}`,
+    id: `aurotrone-id-${id}`,
     content: (
       <div
-        class="sidebar-o-id__status"
+        class="sidebar-aurotrone-id__status"
         data-attention={attention ? "true" : undefined}
         role={attention ? "status" : undefined}
       >
@@ -117,13 +117,13 @@ function statusRow(
         >
           <Icon name={icon} />
         </span>
-        <span class="sidebar-o-id__lines">
+        <span class="sidebar-aurotrone-id__lines">
           <span>{label}</span>
-          {detail ? <span class="sidebar-o-id__detail">{detail}</span> : undefined}
+          {detail ? <span class="sidebar-aurotrone-id__detail">{detail}</span> : undefined}
         </span>
         {online !== undefined ? (
-          <span class="sidebar-o-id__pill" data-online={online ? "true" : "false"}>
-            {t(online ? "oId.online" : "oId.offline")}
+          <span class="sidebar-aurotrone-id__pill" data-online={online ? "true" : "false"}>
+            {t(online ? "aurotroneId.online" : "aurotroneId.offline")}
           </span>
         ) : undefined}
       </div>
@@ -131,20 +131,20 @@ function statusRow(
   };
 }
 
-function makeReachableBlocker(status: OIdStatusResult): string | undefined {
+function makeReachableBlocker(status: AurotroneIdStatusResult): string | undefined {
   if (!status.remoteAccessSetup) {
     return t(
       status.accountSignIn === "device"
-        ? "oId.makeReachableAdminOnly"
-        : "oId.makeReachableLocalOnly",
+        ? "aurotroneId.makeReachableAdminOnly"
+        : "aurotroneId.makeReachableLocalOnly",
     );
   }
-  return status.services.loaderDomain ? undefined : t("oId.needsLoaderDomain");
+  return status.services.loaderDomain ? undefined : t("aurotroneId.needsLoaderDomain");
 }
 
 function keyAttentionEntries(
-  status: OIdStatusResult,
-  publication: OIdPublication | null | undefined,
+  status: AurotroneIdStatusResult,
+  publication: AurotroneIdPublication | null | undefined,
 ): MenuEntry[] {
   const failed = publication?.state === "failed" ? publication.code : undefined;
   const refused = status.status.state === "keys_refused";
@@ -169,20 +169,20 @@ function keyAttentionEntries(
   const entries = [
     statusRow(
       warning,
-      t(`oId.${label}`),
+      t(`aurotroneId.${label}`),
       "alertTriangle",
-      t(`oId.${detail}`),
+      t(`aurotroneId.${detail}`),
       undefined,
       true,
     ),
   ];
   if (warning === "needs-link-code") {
-    entries.push(renderSidebarMenuAction(PUBLISH_KEYS, t("oId.publishNewKeys"), "radio"));
+    entries.push(renderSidebarMenuAction(PUBLISH_KEYS, t("aurotroneId.publishNewKeys"), "radio"));
   }
   return entries;
 }
 
-function standbyRow(status: OIdStatusResult): MenuEntry | null {
+function standbyRow(status: AurotroneIdStatusResult): MenuEntry | null {
   if (status.status.state !== "standby" || (status.link.version === 2 && !status.link.linked)) {
     return null;
   }
@@ -198,34 +198,34 @@ function standbyRow(status: OIdStatusResult): MenuEntry | null {
   const quiet = !label;
   return statusRow(
     "standby",
-    t(`oId.${label ?? "standbyChecking"}`),
+    t(`aurotroneId.${label ?? "standbyChecking"}`),
     quiet ? "radio" : "alertTriangle",
-    t(`oId.${label ?? "standbyChecking"}Detail`, {
-      hostname: status.status.hostname ?? status.link.hostname ?? t("oId.thisAuro"),
+    t(`aurotroneId.${label ?? "standbyChecking"}Detail`, {
+      hostname: status.status.hostname ?? status.link.hostname ?? t("aurotroneId.thisAuro"),
     }),
     undefined,
     !quiet,
   );
 }
 
-function unlinkEntries(status: OIdStatusResult): MenuEntry[] {
+function unlinkEntries(status: AurotroneIdStatusResult): MenuEntry[] {
   if (status.link.version === 2 && !status.link.accountUnlinkUrl) {
     return [];
   }
   const gatewayKeyRefused =
     status.status.state === "keys_refused" && status.status.key !== "endpoint";
   return status.channel === "local_operator" && status.link.linked && !gatewayKeyRefused
-    ? [renderSidebarMenuAction(UNLINK, t("oId.unlinkFromOId"), "circleX")]
+    ? [renderSidebarMenuAction(UNLINK, t("aurotroneId.unlinkFromAurotroneId"), "circleX")]
     : [];
 }
 
-function isTunnelMember(status: OIdStatusResult): boolean {
+function isTunnelMember(status: AurotroneIdStatusResult): boolean {
   return status.channel === "tunnel" && status.connection?.kind === "member" && !status.owner;
 }
 
-export function AurotroneIdMenuEntries(
-  status: OIdStatusResult | null,
-  publication?: OIdPublication | null,
+export function openAuroIdMenuEntries(
+  status: AurotroneIdStatusResult | null,
+  publication?: AurotroneIdPublication | null,
   copied: () => boolean = () => false,
   canManageDevices = false,
 ): MenuEntry[] {
@@ -234,47 +234,47 @@ export function AurotroneIdMenuEntries(
   }
   const reset =
     canManageDevices && status.channel === "local_operator"
-      ? renderSidebarMenuAction(RESET, t("oId.resetRemoteAccess"), "key")
+      ? renderSidebarMenuAction(RESET, t("aurotroneId.resetRemoteAccess"), "key")
       : null;
   const enrollment =
     canManageDevices && status.channel
-      ? [renderSidebarMenuAction(ENROLL, t("oId.approveAnotherDevice"), "plus")]
+      ? [renderSidebarMenuAction(ENROLL, t("aurotroneId.approveAnotherDevice"), "plus")]
       : [];
   const membershipDevices =
     usesMembership(status.link) &&
     (isTunnelMember(status) ||
       (status.channel === "tunnel" && status.owner) ||
       (status.channel === "local_operator" && canManageDevices))
-      ? [renderSidebarMenuAction(DEVICES, t("oId.yourDevices"), "monitor")]
+      ? [renderSidebarMenuAction(DEVICES, t("aurotroneId.yourDevices"), "monitor")]
       : [];
   const standbyWarning = status.channel === "local_operator" ? standbyRow(status) : null;
-  if (status.channel !== "tunnel" && !AurotroneIdAccount()) {
+  if (status.channel !== "tunnel" && !openAuroIdAccount()) {
     const blocker = !status.accountSignIn
-      ? t("oId.signInLocalOnly")
+      ? t("aurotroneId.signInLocalOnly")
       : !status.services.clientId
-        ? t("oId.signInUnconfigured")
+        ? t("aurotroneId.signInUnconfigured")
         : undefined;
     return [
       ...(standbyWarning
         ? [
             {
               kind: "group" as const,
-              id: "o-id-standby",
-              class: "sidebar-o-id__card",
+              id: "aurotrone-id-standby",
+              class: "sidebar-aurotrone-id__card",
               items: [standbyWarning],
             },
           ]
         : []),
       {
         id: SIGN_IN,
-        label: t("oId.signIn"),
+        label: t("aurotroneId.signIn"),
         disabled: Boolean(blocker),
         render: (attributes) => (
           <button
             {...attributes}
             type="button"
             role="button"
-            class="oc-menu-item sidebar-o-id__card sidebar-o-id__status sidebar-o-id__sign-in"
+            class="oc-menu-item sidebar-aurotrone-id__card sidebar-aurotrone-id__status sidebar-aurotrone-id__sign-in"
             aria-description={blocker}
             disabled={attributes["aria-disabled"] === "true"}
           >
@@ -290,9 +290,9 @@ export function AurotroneIdMenuEntries(
                 <path d="m10 17 5-5-5-5M15 12H3M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
               </svg>
             </span>
-            <span class="sidebar-o-id__lines">
-              <span>{t("oId.signIn")}</span>
-              {blocker ? <span class="sidebar-o-id__detail">{blocker}</span> : undefined}
+            <span class="sidebar-aurotrone-id__lines">
+              <span>{t("aurotroneId.signIn")}</span>
+              {blocker ? <span class="sidebar-aurotrone-id__detail">{blocker}</span> : undefined}
             </span>
             {!blocker ? (
               <span class="oc-menu-item__details">
@@ -318,26 +318,26 @@ export function AurotroneIdMenuEntries(
     const connection = status.connection;
     const detail =
       connection?.kind === "owner"
-        ? t("oId.thisDevice", {
-            label: connection.deviceLabel || t("oId.unnamedDevice"),
+        ? t("aurotroneId.thisDevice", {
+            label: connection.deviceLabel || t("aurotroneId.unnamedDevice"),
           })
         : connection?.kind === "member" && connection.invitedBy
-          ? t("oId.invitedBy", {
+          ? t("aurotroneId.invitedBy", {
               owner:
                 connection.invitedBy.name ||
                 connection.invitedBy.email ||
-                t("oId.accountFallback"),
+                t("aurotroneId.accountFallback"),
             })
           : null;
-    card.push(statusRow("encrypted", t("oId.encryptedConnection"), "lock", detail));
-  } else if (status.link.linked && status.link.hostname && AurotroneIdAccount()) {
+    card.push(statusRow("encrypted", t("aurotroneId.encryptedConnection"), "lock", detail));
+  } else if (status.link.linked && status.link.hostname && openAuroIdAccount()) {
     const local = status.channel === "local_operator";
     if (local && status.status.state !== "keys_refused") {
       card.push({
         id: COPY_LINK,
-        label: t("oId.copyRemoteLink"),
+        label: t("aurotroneId.copyRemoteLink"),
         closeOnSelect: false,
-        class: "sidebar-o-id__card sidebar-o-id__linked",
+        class: "sidebar-aurotrone-id__card sidebar-aurotrone-id__linked",
         attributes: {
           "aria-description": status.link.hostname,
           get "data-copied"() {
@@ -345,32 +345,32 @@ export function AurotroneIdMenuEntries(
           },
         },
         content: (
-          <span class="sidebar-o-id__linked-content">
+          <span class="sidebar-aurotrone-id__linked-content">
             <span class="nav-item__icon" aria-hidden="true">
               <Icon name="radio" />
             </span>
-            <span class="sidebar-o-id__label">{t("oId.remoteAccessOn")}</span>
-            <span class="sidebar-o-id__trailing">
+            <span class="sidebar-aurotrone-id__label">{t("aurotroneId.remoteAccessOn")}</span>
+            <span class="sidebar-aurotrone-id__trailing">
               <span
-                class="sidebar-o-id__pill"
+                class="sidebar-aurotrone-id__pill"
                 data-online={status.status.tunnel?.relayOnline === true ? "true" : "false"}
               >
                 {t(
                   status.status.tunnel?.relayOnline === true
-                    ? "oId.online"
-                    : "oId.offline",
+                    ? "aurotroneId.online"
+                    : "aurotroneId.offline",
                 )}
               </span>
-              <span class="sidebar-o-id__copy" aria-hidden="true">
-                <span class="sidebar-o-id__copy-a">
+              <span class="sidebar-aurotrone-id__copy" aria-hidden="true">
+                <span class="sidebar-aurotrone-id__copy-a">
                   <Icon name="copy" />
                 </span>
-                <span class="sidebar-o-id__copy-b">
+                <span class="sidebar-aurotrone-id__copy-b">
                   <Icon name="check" />
                 </span>
               </span>
             </span>
-            <span class="sidebar-o-id__detail">{status.link.hostname}</span>
+            <span class="sidebar-aurotrone-id__detail">{status.link.hostname}</span>
           </span>
         ),
       });
@@ -379,7 +379,7 @@ export function AurotroneIdMenuEntries(
         card.push(
           statusRow(
             "reachable",
-            t("oId.remoteAccessOn"),
+            t("aurotroneId.remoteAccessOn"),
             "radio",
             status.link.hostname,
             status.status.tunnel?.relayOnline === true,
@@ -387,13 +387,13 @@ export function AurotroneIdMenuEntries(
         );
       }
       if (local) {
-        card.push(renderSidebarMenuAction(COPY_LINK, t("oId.copyRemoteLink"), "link"));
+        card.push(renderSidebarMenuAction(COPY_LINK, t("aurotroneId.copyRemoteLink"), "link"));
       }
     }
   } else {
     const blocker = makeReachableBlocker(status);
     card.push(
-      renderSidebarMenuAction(MAKE_REACHABLE, t("oId.makeReachable"), "radio", {
+      renderSidebarMenuAction(MAKE_REACHABLE, t("aurotroneId.makeReachable"), "radio", {
         disabled: Boolean(blocker),
         title: blocker,
         details: <Icon name="arrowRight" />,
@@ -403,14 +403,14 @@ export function AurotroneIdMenuEntries(
   const entries: MenuEntry[] = [
     {
       kind: "group",
-      id: "o-id-card",
+      id: "aurotrone-id-card",
       class:
         status.channel === "local_operator" &&
         status.link.linked &&
         status.status.state !== "keys_refused" &&
         status.status.state !== "standby"
           ? undefined
-          : "sidebar-o-id__card",
+          : "sidebar-aurotrone-id__card",
       items: card,
     },
     ...enrollment,
@@ -420,14 +420,14 @@ export function AurotroneIdMenuEntries(
       entries.push(reset);
     }
     entries.push(...unlinkEntries(status));
-  } else if (status.channel === "local_operator" && status.link.linked && AurotroneIdAccount()) {
+  } else if (status.channel === "local_operator" && status.link.linked && openAuroIdAccount()) {
     entries.push(...keyAttentionEntries(status, publication));
-    entries.push(renderSidebarMenuAction(MOVE_KEYS, t("oId.moveToNewKeys"), "key"));
+    entries.push(renderSidebarMenuAction(MOVE_KEYS, t("aurotroneId.moveToNewKeys"), "key"));
     entries.push(...unlinkEntries(status));
   } else if (
     status.remoteAccessSetup === "personal_admin" &&
     status.link.linked &&
-    AurotroneIdAccount()
+    openAuroIdAccount()
   ) {
     entries.push(...keyAttentionEntries(status, publication ?? status.publication));
   }
@@ -435,33 +435,33 @@ export function AurotroneIdMenuEntries(
     entries.push(...membershipDevices);
   } else if (isTunnelMember(status)) {
     entries.push(
-      renderSidebarMenuAction(APPROVE_DEVICE, t("oId.approveNewDevice"), "plus"),
-      renderSidebarMenuAction(DEVICES, t("oId.yourDevices"), "monitor"),
+      renderSidebarMenuAction(APPROVE_DEVICE, t("aurotroneId.approveNewDevice"), "plus"),
+      renderSidebarMenuAction(DEVICES, t("aurotroneId.yourDevices"), "monitor"),
     );
   } else if (
     status.owner &&
     status.link.version !== 2 &&
     status.link.linked &&
-    (status.channel === "tunnel" || AurotroneIdAccount())
+    (status.channel === "tunnel" || openAuroIdAccount())
   ) {
-    entries.push(renderSidebarMenuAction(DEVICES, t("oId.yourDevices"), "monitor"));
+    entries.push(renderSidebarMenuAction(DEVICES, t("aurotroneId.yourDevices"), "monitor"));
   }
   return entries;
 }
 
-export function AurotroneIdSignOutEntries(status: OIdStatusResult | null): MenuEntry[] {
+export function openAuroIdSignOutEntries(status: AurotroneIdStatusResult | null): MenuEntry[] {
   if (!status || status.status.state === "off") {
     return [];
   }
   const available =
     status.channel === "tunnel"
       ? Boolean(navigator.serviceWorker?.controller)
-      : Boolean(status.accountSignIn && AurotroneIdAccount());
+      : Boolean(status.accountSignIn && openAuroIdAccount());
   return available
     ? [
         {
           id: SIGN_OUT,
-          label: t("oId.signOut"),
+          label: t("aurotroneId.signOut"),
           class: "sidebar-customize-menu__item",
           icon: (
             <span class="nav-item__icon" aria-hidden="true">
@@ -470,17 +470,17 @@ export function AurotroneIdSignOutEntries(status: OIdStatusResult | null): MenuE
               </StrokeIcon>
             </span>
           ),
-          content: <span class="sidebar-customize-menu__text">{t("oId.signOut")}</span>,
+          content: <span class="sidebar-customize-menu__text">{t("aurotroneId.signOut")}</span>,
         },
       ]
     : [];
 }
 
-function openDialog(open: () => Promise<unknown>, context: OIdErrorContext = "open") {
+function openDialog(open: () => Promise<unknown>, context: AurotroneIdErrorContext = "open") {
   open().catch((error: unknown) =>
     showToast({
       severity: "error",
-      message: AurotroneIdUiError(error, context).message,
+      message: openAuroIdUiError(error, context).message,
       durationMs: 12_000,
     }),
   );
@@ -489,7 +489,7 @@ function openDialog(open: () => Promise<unknown>, context: OIdErrorContext = "op
 function startMakeReachable(
   client: GatewayBrowserClient,
   loaderDomain: string,
-  status: OIdStatusResult,
+  status: AurotroneIdStatusResult,
 ) {
   openDialog(async () =>
     (
@@ -497,7 +497,7 @@ function startMakeReachable(
     ).showMakeReachableDialog({
       client,
       loaderDomain,
-      signedIn: AurotroneIdAccount(),
+      signedIn: openAuroIdAccount(),
       linkProfile: status.remoteAccessSetup === "personal_admin",
     }),
   );
@@ -505,35 +505,35 @@ function startMakeReachable(
 
 function offerMakeReachable(
   client: GatewayBrowserClient,
-  status: OIdStatusResult | null,
+  status: AurotroneIdStatusResult | null,
   account: string,
 ) {
   const loaderDomain = status?.services.loaderDomain;
   if (!status || status.link.linked || !loaderDomain || makeReachableBlocker(status)) {
-    showToast({ severity: "success", message: t("oId.signedIn", { account }) });
+    showToast({ severity: "success", message: t("aurotroneId.signedIn", { account }) });
     return;
   }
   showToast({
     severity: "info",
-    message: t("oId.reachOffer", { account }),
-    actionLabel: t("oId.makeReachable"),
+    message: t("aurotroneId.reachOffer", { account }),
+    actionLabel: t("aurotroneId.makeReachable"),
     onAction: () => startMakeReachable(client, loaderDomain, status),
     durationMs: 30_000,
   });
 }
 
-function localSignedIn(status: OIdStatusResult): OIdSignedIn | null {
-  return status.channel === "local_operator" ? AurotroneIdAccount() : null;
+function localSignedIn(status: AurotroneIdStatusResult): AurotroneIdSignedIn | null {
+  return status.channel === "local_operator" ? openAuroIdAccount() : null;
 }
 
-function setupSignedIn(status: OIdStatusResult): OIdSignedIn | null {
-  return status.remoteAccessSetup ? AurotroneIdAccount() : null;
+function setupSignedIn(status: AurotroneIdStatusResult): AurotroneIdSignedIn | null {
+  return status.remoteAccessSetup ? openAuroIdAccount() : null;
 }
 
-export function selectOIdMenuValue(
+export function selectAurotroneIdMenuValue(
   value: string,
   context: {
-    status: OIdStatusResult | null;
+    status: AurotroneIdStatusResult | null;
     client: GatewayBrowserClient | null | undefined;
     basePath: string;
     deviceGateway?: ApplicationGateway;
@@ -573,21 +573,21 @@ export function selectOIdMenuValue(
       }
       showToast({
         severity: copied ? "success" : "error",
-        message: t(copied ? "oId.remoteLinkCopied" : "oId.remoteLinkCopyFailed"),
+        message: t(copied ? "aurotroneId.remoteLinkCopied" : "aurotroneId.remoteLinkCopyFailed"),
       });
     });
   } else if (value === SIGN_OUT) {
     if (status?.channel === "tunnel") {
-      openDialog(signOutOfRemoteOId, "signOut");
+      openDialog(signOutOfRemoteAurotroneId, "signOut");
     } else {
       openDialog(async () => {
         const confirmed = await showConfirmDialog({
-          title: t("oId.signOut"),
-          message: t("oId.signOutReachability"),
-          confirmLabel: t("oId.signOut"),
+          title: t("aurotroneId.signOut"),
+          message: t("aurotroneId.signOutReachability"),
+          confirmLabel: t("aurotroneId.signOut"),
         });
         if (confirmed) {
-          signOutOfOId();
+          signOutOfAurotroneId();
         }
       }, "signOut");
     }
@@ -603,13 +603,13 @@ export function selectOIdMenuValue(
       "signIn",
     );
   } else if (value === SIGN_IN && client && status.accountSignIn === "popup") {
-    signInWithOId({ client, basePath: context.basePath }).then(
+    signInWithAurotroneId({ client, basePath: context.basePath }).then(
       (signedIn) =>
-        offerMakeReachable(client, status, signedIn.email ?? t("oId.accountFallback")),
+        offerMakeReachable(client, status, signedIn.email ?? t("aurotroneId.accountFallback")),
       (error: unknown) =>
         showToast({
           severity: "error",
-          message: AurotroneIdUiError(error, "signIn").message,
+          message: openAuroIdUiError(error, "signIn").message,
           durationMs: 12_000,
         }),
     );
@@ -671,14 +671,14 @@ export function selectOIdMenuValue(
     if (signedIn) {
       openDialog(async () => {
         const { publishWithLinkCode } = await retryControlUiImport(
-          () => import("../../lib/o-id/rebind.ts"),
+          () => import("../../lib/aurotrone-id/rebind.ts"),
         );
         const { publication } = await publishWithLinkCode(client, signedIn);
         if (publication?.state === "failed") {
           throw Object.assign(new Error("Aurotrone ID publication failed"), publication);
         }
         context.onKeysChanged?.();
-        showToast({ severity: "success", message: t("oId.newKeysPublished") });
+        showToast({ severity: "success", message: t("aurotroneId.newKeysPublished") });
       }, "linkCode");
     }
   }

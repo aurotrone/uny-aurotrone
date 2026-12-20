@@ -24,7 +24,7 @@ const state = resolveGlobalSingleton<{
   adopted: Set<AdoptedProcess>;
   reaping: Promise<void> | undefined;
   reaper: NodeJS.Timeout | undefined;
-}>(Symbol.for("o.adoptedProcesses"), () => ({
+}>(Symbol.for("aurotrone.adoptedProcesses"), () => ({
   adopted: new Set<AdoptedProcess>(),
   reaping: undefined,
   reaper: undefined,

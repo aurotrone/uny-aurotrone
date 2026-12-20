@@ -1,5 +1,5 @@
-import type { PluginRuntime } from "o/plugin-sdk/channel-core";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/channel-core";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import type { CommandInteraction } from "../internal/discord.js";
 import { createDiscordVoiceCommand } from "./command.js";
 import { createDiscordRecordingFixture } from "./transcripts-recording.test-support.js";

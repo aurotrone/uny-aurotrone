@@ -1,9 +1,9 @@
 import type {
   AgentHarnessCompactParams,
   AgentHarnessV2,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { finiteSecondsToTimerSafeMilliseconds } from "o/plugin-sdk/number-runtime";
-import type { OPluginApi, OPluginServiceContext } from "../runtime-api.js";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { finiteSecondsToTimerSafeMilliseconds } from "aurotrone/plugin-sdk/number-runtime";
+import type { AurotronePluginApi, AurotronePluginServiceContext } from "../runtime-api.js";
 import { renderAgentCommand } from "./command-line.js";
 import { resolveAcpxPluginConfig } from "./config.js";
 import { harnessSessionKey } from "./harness-session-key.js";
@@ -180,8 +180,8 @@ export type AcpNativeSessionChat = Record<
 export function createAcpNativeSessionControls(params: {
   agent: keyof typeof NATIVE_TOOL_REQUIREMENTS;
   label: string;
-  api: OPluginApi;
-  getRuntime: (context: OPluginServiceContext) => Promise<CompleteAcpRuntime>;
+  api: AurotronePluginApi;
+  getRuntime: (context: AurotronePluginServiceContext) => Promise<CompleteAcpRuntime>;
 }) {
   const inspect = () => createAcpxAgentRegistry(params.api.pluginConfig).inspect(params.agent);
   const launch = () => {
@@ -194,14 +194,14 @@ export function createAcpNativeSessionControls(params: {
   return {
     installed: () => inspect()?.launch.kind === "installed",
     async list(chat: AcpNativeSessionChat, signal: AbortSignal, cursor?: string) {
-      const { listAgentSessions } = await import("@aurotrone/acpx-cli/runtime");
+      const { listAgentSessions } = await import("acpx/runtime");
       return await listAgentSessions({
         ...agentInspectionOptions(params.api.pluginConfig, launch(), signal, chat.cwd),
         cursor,
       });
     },
     async fork(chat: AcpNativeSessionChat, sessionId: string, signal: AbortSignal) {
-      const { forkAgentSession } = await import("@aurotrone/acpx-cli/runtime");
+      const { forkAgentSession } = await import("acpx/runtime");
       return await forkAgentSession({
         ...agentInspectionOptions(params.api.pluginConfig, launch(), signal, chat.cwd),
         sessionId,
@@ -238,8 +238,8 @@ export function createAcpAgentHarness(params: {
   label: string;
   isEnabled: () => boolean;
   shutdown: () => Promise<void> | void;
-  api: OPluginApi;
-  getRuntime: (context: OPluginServiceContext) => Promise<CompleteAcpRuntime>;
+  api: AurotronePluginApi;
+  getRuntime: (context: AurotronePluginServiceContext) => Promise<CompleteAcpRuntime>;
 }): AgentHarnessV2 {
   const id = `acp-${params.agent}`;
   const generation = new AbortController();
@@ -336,7 +336,7 @@ export function createAcpAgentHarness(params: {
   ): Promise<T> => {
     input.assertCurrent();
     const { createNativeSessionCommitFinalizer } =
-      await import("o/plugin-sdk/agent-harness-session-runtime");
+      await import("aurotrone/plugin-sdk/agent-harness-session-runtime");
     let committed = false;
     try {
       const mutation = {
@@ -459,7 +459,7 @@ export function createAcpAgentHarness(params: {
       const signal = AbortSignal.any([generation.signal, ctx.signal]);
       const signedIn = async () => {
         try {
-          const { inspectAgentModels } = await import("@aurotrone/acpx-cli/runtime");
+          const { inspectAgentModels } = await import("acpx/runtime");
           await inspectModels(
             modelInspectionOptions(cli.argv, signal),
             async (options) => await inspectAgentModels(options),
@@ -548,7 +548,7 @@ export function createAcpAgentHarness(params: {
         return { ok: true, compacted: false, reason: "No chat history to compact." };
       }
       const { resolveCompactionTimeoutMs } =
-        await import("o/plugin-sdk/agent-harness-runtime");
+        await import("aurotrone/plugin-sdk/agent-harness-runtime");
       const signal = input.abortSignal
         ? AbortSignal.any([generation.signal, input.abortSignal])
         : generation.signal;

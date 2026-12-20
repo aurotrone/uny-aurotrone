@@ -83,15 +83,15 @@ if (!isMainThread) {
     )?.[1];
     assert(preparation, "Could not resolve the cold-preparation dispatch import");
     const { prepareSessionColdBatchInWorker } = await import(new URL(preparation, entry).href);
-    const { OAgentDatabaseReadOnlyScope } =
-      await import("../../src/state/o-agent-db-readonly-scope.ts");
-    const { withOAgentDatabaseReadOnly } =
-      await import("../../src/state/o-agent-db-readonly.ts");
+    const { AurotroneAgentDatabaseReadOnlyScope } =
+      await import("../../src/state/aurotrone-agent-db-readonly-scope.ts");
+    const { withAurotroneAgentDatabaseReadOnly } =
+      await import("../../src/state/aurotrone-agent-db-readonly.ts");
     phase("preparationImports");
-    const scope = new OAgentDatabaseReadOnlyScope();
+    const scope = new AurotroneAgentDatabaseReadOnlyScope();
     try {
       await scope.run(input.databaseOptions, async () => {
-        const opened = withOAgentDatabaseReadOnly(() => true, input.databaseOptions);
+        const opened = withAurotroneAgentDatabaseReadOnly(() => true, input.databaseOptions);
         assert(opened.found, "Synthetic database must exist");
         phase("databaseAdmission");
         const result = await prepareSessionColdBatchInWorker(input);

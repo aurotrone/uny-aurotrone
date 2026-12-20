@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { setTimeout as sleep } from "node:timers/promises";
-import type { ChannelApprovalKind } from "o/plugin-sdk/approval-handler-runtime";
-import { normalizeUniqueStringEntries } from "o/plugin-sdk/string-coerce-runtime";
+import type { ChannelApprovalKind } from "aurotrone/plugin-sdk/approval-handler-runtime";
+import { normalizeUniqueStringEntries } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   resolveLiveQaApprovalDecision,
   waitForLiveQaApprovalDecision,

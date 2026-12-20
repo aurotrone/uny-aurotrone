@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import type { MsgContext } from "../auto-reply/templating.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { LinkModelConfig, LinkToolsConfig } from "../config/types.tools.js";
 import * as globals from "../globals.js";
 import { applyLinkUnderstanding } from "./apply.js";
@@ -24,7 +24,7 @@ vi.mock("../process/exec.js", async (importOriginal) => ({
 function cfg(
   entry: LinkModelConfig | LinkModelConfig[] = { type: "cli", command: "summarize" },
   options: Omit<LinkToolsConfig, "models"> = {},
-): OConfig {
+): AurotroneConfig {
   const models = Array.isArray(entry) ? entry : [entry];
   return { tools: { links: { enabled: true, ...options, models } } };
 }

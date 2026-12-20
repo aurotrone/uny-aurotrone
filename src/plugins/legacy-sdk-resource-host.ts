@@ -214,7 +214,7 @@ export class LegacyPluginSdkResourceHost {
 }
 
 const { hostContext, gatewayHosts, sharedStateWorkContext } = resolveGlobalSingleton(
-  Symbol.for("o.legacyPluginSdkResourceHosts"),
+  Symbol.for("aurotrone.legacyPluginSdkResourceHosts"),
   () => ({
     hostContext: new AsyncLocalStorage<LegacyPluginSdkResourceHost>(),
     sharedStateWorkContext: new AsyncLocalStorage<{
@@ -224,7 +224,7 @@ const { hostContext, gatewayHosts, sharedStateWorkContext } = resolveGlobalSingl
     gatewayHosts: new WeakMap<object, LegacyPluginSdkResourceHost>(),
   }),
 );
-const STANDALONE_HOST_KEY = Symbol.for("o.legacyPluginSdkStandaloneResourceHost");
+const STANDALONE_HOST_KEY = Symbol.for("aurotrone.legacyPluginSdkStandaloneResourceHost");
 
 export function bindLegacyPluginSdkResourceHost(
   resolver: object,

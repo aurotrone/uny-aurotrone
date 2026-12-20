@@ -3,8 +3,8 @@ import { readDatabasePathIdentity } from "../../infra/sqlite-worker-identity.js"
 import { createSqliteWorkerOperationAdmission } from "../../infra/sqlite-worker-operation-admission.js";
 import type { SqliteWorkerOperationSettlement } from "../../infra/sqlite-worker-operation-settlement.js";
 import { runSqliteWorkerStoreOperation } from "../../infra/sqlite-worker-store.js";
-import { runWithOStateLeasesWorker } from "../../state/o-state-lease-worker-operation.js";
-import type { OStateWorkerContext } from "../../state/o-state-worker-context.types.js";
+import { runWithAurotroneStateLeasesWorker } from "../../state/aurotrone-state-lease-worker-operation.js";
+import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
 import {
   WORKTREE_CAPACITY_RESERVATION_SCOPE,
   type WorktreeCapacityRequest,
@@ -19,7 +19,7 @@ export async function reserveWorktreeCapacity(params: {
   signal?: AbortSignal;
   assertCurrent: () => void;
 }): Promise<WorktreeCapacityResult> {
-  return await runWithOStateLeasesWorker(
+  return await runWithAurotroneStateLeasesWorker(
     params.leaseSet.leases,
     params.leaseSet.context,
     (scope, leases) =>
@@ -36,12 +36,12 @@ export async function reserveWorktreeCapacity(params: {
 }
 
 export async function releaseWorktreeCapacity(params: {
-  context: OStateWorkerContext;
+  context: AurotroneStateWorkerContext;
   key: string;
   assertCurrent: () => void;
 }): Promise<void> {
-  const { openOStateWorkerCleanupStore } =
-    await import("../../state/o-state-worker-store.js");
+  const { openAurotroneStateWorkerCleanupStore } =
+    await import("../../state/aurotrone-state-worker-store.js");
   const databasePath = params.context.admission.databasePath;
   const identity = await readDatabasePathIdentity(databasePath);
   if (identity.key !== params.context.admission.identity.key) {
@@ -53,7 +53,7 @@ export async function releaseWorktreeCapacity(params: {
     existingSchemaPath: params.context.existingSchemaPath,
     stateIntegrity: params.context.stateIntegrity,
   };
-  const store = await openOStateWorkerCleanupStore(
+  const store = await openAurotroneStateWorkerCleanupStore(
     databasePath,
     cleanupContext,
     params.assertCurrent,

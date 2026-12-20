@@ -9,7 +9,7 @@ import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-ss
 import { toSandboxProvisioningError } from "../agents/sandbox/provisioning-error.js";
 import * as workspaceSandbox from "../agents/workspace-sandbox.js";
 import { loadTranscriptEvents } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { readPersistedMediaFacts } from "../media/media-facts.js";
 import { resolveInboundMediaReference } from "../media/media-reference.js";
 import { initializeGlobalHookRunner } from "../plugins/hook-runner-global.js";
@@ -72,7 +72,7 @@ it(
         plugins: { enabled: false, slots: { memory: "none" } },
         tools: { profile: "minimal" },
         gateway: { auth: { mode: "token", token: "synthetic-attachment-recovery" } },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
       gateway = await startGatewayWithClient({
         cfg,
         configPath: state.configPath,

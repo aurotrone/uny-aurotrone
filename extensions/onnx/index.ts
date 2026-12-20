@@ -1,15 +1,15 @@
 import { pathToFileURL } from "node:url";
-import { definePluginEntry, type OConfig } from "o/plugin-sdk/plugin-entry";
+import { definePluginEntry, type AurotroneConfig } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   createPluginRuntimeProcessEntrypoint,
   resolveRuntimeWorkerUrl,
-} from "o/plugin-sdk/process-runtime";
+} from "aurotrone/plugin-sdk/process-runtime";
 import { findModel } from "./src/catalog.js";
 import { ConfigSchema, resolveOnnxConfig } from "./src/config.js";
 import { createPreparedOnnxProvider } from "./src/decisions.js";
 import { InferenceWorkerClient } from "./src/worker-client.js";
 
-function selectedModels(config: OConfig): string[] {
+function selectedModels(config: AurotroneConfig): string[] {
   const selectors = [
     config.agents?.defaults?.decisionModel,
     ...Object.values(config.agents?.entries ?? {}).map((agent) => agent.decisionModel),

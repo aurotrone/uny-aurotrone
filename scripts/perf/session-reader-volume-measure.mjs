@@ -38,7 +38,7 @@ const root = path.resolve(values.root);
 const fixture = JSON.parse(
   readFileSync(path.join(root, "usage-refresh-stats-fixture.json"), "utf8"),
 );
-assert.equal(fixture.format, "o-usage-refresh-stats-v1");
+assert.equal(fixture.format, "aurotrone-usage-refresh-stats-v1");
 assert(path.resolve(fixture.databasePath).startsWith(root + path.sep));
 const samples = Number(values.samples);
 const selected = Number(values.session);
@@ -80,8 +80,8 @@ if (values.flow === "repeat") {
 } else if (isMainThread) {
   assert.equal(values.flow, "kernel");
   if (values["prepare-identity"]) {
-    const { runOAgentWriteTransaction, closeOAgentDatabasesAsync } =
-      await import("../../src/state/o-agent-db.js");
+    const { runAurotroneAgentWriteTransaction, closeAurotroneAgentDatabasesAsync } =
+      await import("../../src/state/aurotrone-agent-db.js");
     const { writeSessionEntry } =
       await import("../../src/config/sessions/session-accessor.sqlite-entry-write.js");
     const paddingBytes = Number(values["identity-padding-bytes"]);
@@ -91,7 +91,7 @@ if (values.flow === "repeat") {
       .repeat(Math.ceil(paddingBytes / labelUnit.length))
       .slice(0, paddingBytes);
     for (let start = 0; start < fixture.sessions; start += 250) {
-      runOAgentWriteTransaction(
+      runAurotroneAgentWriteTransaction(
         (database) => {
           for (let index = start; index < Math.min(start + 250, fixture.sessions); index++) {
             const scope = target(index);
@@ -106,7 +106,7 @@ if (values.flow === "repeat") {
         { operationLabel: "synthetic identity fixture" },
       );
     }
-    await closeOAgentDatabasesAsync();
+    await closeAurotroneAgentDatabasesAsync();
     console.log(JSON.stringify({ prepared: fixture.sessions, labelBytes: label.length }));
   } else {
     assert(!(values.revision && values["baseline-file"]), "choose revision or baseline file");
@@ -178,8 +178,8 @@ if (values.flow === "repeat") {
   }
   const { withHistoryDatabase } =
     await import("../../src/config/sessions/session-transcript-worker-scopes.js");
-  const { withOAgentDatabaseReadOnly } =
-    await import("../../src/state/o-agent-db-readonly.js");
+  const { withAurotroneAgentDatabaseReadOnly } =
+    await import("../../src/state/aurotrone-agent-db-readonly.js");
   const { readSessionIdentityEvidenceInDatabase } =
     await import("../../src/config/sessions/session-accessor.sqlite-entry-availability.js");
   const { readSessionTranscriptBoundedActiveContextCore } =
@@ -190,7 +190,7 @@ if (values.flow === "repeat") {
     await import("../../src/config/sessions/session-transcript-accounting.js");
   const { runSqliteReadSnapshotSync } = await import("../../src/infra/sqlite-transaction.js");
   const { sqliteReaderCounter } = await import("../../src/infra/sqlite-reader-metrics.js");
-  const { closeOAgentDatabasesAsync } = await import("../../src/state/o-agent-db.js");
+  const { closeAurotroneAgentDatabasesAsync } = await import("../../src/state/aurotrone-agent-db.js");
   const { startCollectedHeapSampling, sumSampledHeapBytes } =
     await import("../lib/heap-sampling.ts");
   const location = { agentId: "main", path: fixture.databasePath };
@@ -202,7 +202,7 @@ if (values.flow === "repeat") {
   const identities = Array.from({ length: fixture.sessions }, (_, index) => target(index));
   const read = (index, warmup = false) =>
     withHistoryDatabase(location, operation, () => {
-      const result = withOAgentDatabaseReadOnly((database) => {
+      const result = withAurotroneAgentDatabaseReadOnly((database) => {
         if (values.operation === "identity") {
           return readSessionIdentityEvidenceInDatabase(
             database,
@@ -234,7 +234,7 @@ if (values.flow === "repeat") {
     await read(selected);
   }
   await withHistoryDatabase(location, operation, () =>
-    withOAgentDatabaseReadOnly(({ db }) => {
+    withAurotroneAgentDatabaseReadOnly(({ db }) => {
       db.exec("PRAGMA mmap_size=0; PRAGMA cache_size=-2048; PRAGMA shrink_memory");
     }, location),
   );
@@ -339,5 +339,5 @@ if (values.flow === "repeat") {
     },
     [],
   );
-  await closeOAgentDatabasesAsync();
+  await closeAurotroneAgentDatabasesAsync();
 }

@@ -11,8 +11,8 @@ import { freezeTrustedJsonSnapshot } from "../../shared/immutable-data.js";
 import {
   assertAgentDatabaseTerminalOpenAllowed,
   revalidateAgentDatabaseTerminalOpenAsync,
-} from "../../state/o-agent-db-terminal.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+} from "../../state/aurotrone-agent-db-terminal.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import { observeSessionTranscriptDatabase } from "./prepared-session-store.js";
 import {
   prepareSqliteTranscriptReadScope,
@@ -236,7 +236,7 @@ export function prepareSessionTranscriptHydration(
     const resolvedScope = await prepareSqliteTranscriptReadScope(target, signal);
     signal?.throwIfAborted();
     const options = toDatabaseOptions(resolvedScope);
-    const databasePath = resolveOAgentSqlitePath(options);
+    const databasePath = resolveAurotroneAgentSqlitePath(options);
     await revalidateAgentDatabaseTerminalOpenAsync(
       databasePath,
       () => signal?.throwIfAborted(),
@@ -271,7 +271,7 @@ export function prepareSessionTranscriptHydration(
     readOwnedSessionTranscriptState(target) ??
     (resolved?.sessionKey
       ? readSessionActorTranscriptStateFromReplica({
-          path: resolveOAgentSqlitePath(toDatabaseOptions(resolved)),
+          path: resolveAurotroneAgentSqlitePath(toDatabaseOptions(resolved)),
           sessionId: resolved.sessionId,
           sessionKey: resolved.sessionKey,
         })
@@ -352,7 +352,7 @@ export function prepareSessionTranscriptHydration(
     reuse?: SessionTranscriptHydrationReuse,
   ): Promise<PreparedSessionTranscriptHydration> => {
     const resolved = input.resolvedScope;
-    const databasePath = resolveOAgentSqlitePath(toDatabaseOptions(resolved));
+    const databasePath = resolveAurotroneAgentSqlitePath(toDatabaseOptions(resolved));
     observeSessionTranscriptDatabase(selectedTarget, databasePath);
     const retained = input.compaction ? undefined : retainedRead(input.transcript, resolved);
     if (retained) {

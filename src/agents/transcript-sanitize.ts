@@ -65,16 +65,16 @@ const GOOGLE_REASONING_APIS = new Set([
   "google-interactions",
   "google-vertex",
   "google-gemini-cli",
-  "o-google-generative-ai-transport",
+  "aurotrone-google-generative-ai-transport",
 ]);
 const ANTHROPIC_REASONING_APIS = new Set([
   "anthropic-messages",
   "bedrock-converse-stream",
-  "o-anthropic-messages-transport",
+  "aurotrone-anthropic-messages-transport",
 ]);
 const OPENAI_COMPLETIONS_APIS = new Set([
   "openai-completions",
-  "o-openai-completions-transport",
+  "aurotrone-openai-completions-transport",
 ]);
 const OPAQUE_REPLAY_TOKEN_RE = /^[A-Za-z0-9+/_-]+={0,2}$/;
 const OPENAI_REPLAY_CONTEXT_HASH_RE = /^[a-z0-9]{2,16}$/;
@@ -111,7 +111,7 @@ function isCustomProviderRoute(route: TranscriptAssistantRoute | undefined): boo
 
 function isGitHubCopilotResponsesRoute(route: TranscriptAssistantRoute | undefined): boolean {
   return (
-    (route?.api === "openai-responses" || route?.api === "o-openai-responses-transport") &&
+    (route?.api === "openai-responses" || route?.api === "aurotrone-openai-responses-transport") &&
     route.provider === "github-copilot"
   );
 }
@@ -207,7 +207,7 @@ const OPENAI_REASONING_REPLAY_METADATA_KEYS = new Set([
   "sessionHash",
   "authProfileHash",
 ]);
-const OPENAI_REASONING_REPLAY_METADATA_KEY = "__o_replay";
+const OPENAI_REASONING_REPLAY_METADATA_KEY = "__aurotrone_replay";
 
 function sanitizeOpenAIReasoningReplayMetadata(
   value: unknown,
@@ -403,7 +403,7 @@ function sanitizeTranscriptStructuredValue(
       (isOpenAIResponsesRoute(currentAssistantRoute) ||
         isCustomProviderRoute(currentAssistantRoute)) &&
       source.type === "thinking" &&
-      key === "oReasoningReplay"
+      key === "aurotroneReasoningReplay"
     ) {
       sanitizedField = sanitizeOpenAIReasoningReplayMetadata(item, currentAssistantRoute);
     }

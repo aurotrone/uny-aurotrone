@@ -51,7 +51,7 @@ function pushResult(overrides: Partial<PushTestResult> = {}): PushTestResult {
     ok: true,
     status: 200,
     tokenSuffix: "1234abcd",
-    topic: "ai.o.ios",
+    topic: "ai.aurotrone.ios",
     environment: "sandbox",
     transport: "direct",
     ...overrides,

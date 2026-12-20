@@ -446,7 +446,7 @@ describe("live meeting summaries", () => {
     });
     const bridge = createMeetingDurableTranscriptBridge({
       logger: { warn: vi.fn() },
-      options: { providerId: "meeting", providerName: "Meeting", stateDir, oConfig: cfg },
+      options: { providerId: "meeting", providerName: "Meeting", stateDir, aurotroneConfig: cfg },
     });
     await bridge.start(session, async () => {});
     try {

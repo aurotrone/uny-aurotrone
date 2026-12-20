@@ -10,9 +10,9 @@ import { transcriptEventJsonSql } from "../../config/sessions/transcript-payload
 import { getNodeSqliteKysely } from "../../infra/kysely-sync.js";
 import { resolveZstdCodec } from "../../infra/zstd-codec.js";
 import {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import {
   readCacheTtlCheckpoint,
@@ -42,7 +42,7 @@ async function withHistory(
 ) {
   await withSessionState(label, async ({ scope, state }) => {
     const source = SessionManager.open(scope);
-    const database = openOAgentDatabase({ agentId: "main", path: scope.storePath });
+    const database = openAurotroneAgentDatabase({ agentId: "main", path: scope.storePath });
     const snapshot = () =>
       database.db
         .prepare(`SELECT seq, event_json, event_zstd, event_utf8_bytes, navigation_json, created_at
@@ -97,7 +97,7 @@ it("retires prior-series operators through bounded and detached transcript reads
   await withHistory("context-system-prompt-series", async ({ scope, source, verifyRead }) => {
     source.appendMessage(makeUserMessage("Keep this question", 1));
     const appendOperator = (content: string, kind: "prompt-update" | "runtime-context") =>
-      source.appendCustomMessageEntry("o.system-update", content, false, {
+      source.appendCustomMessageEntry("aurotrone.system-update", content, false, {
         kind,
         turnScoped: kind === "runtime-context",
       });
@@ -110,11 +110,11 @@ it("retires prior-series operators through bounded and detached transcript reads
       routeKey: "synthetic-provider/model/api-key",
       historyId: null,
     };
-    source.appendCustomEntry("o.system-prompt", { ...series, restart: true });
+    source.appendCustomEntry("aurotrone.system-prompt", { ...series, restart: true });
     appendOperator("Current instructions", "prompt-update");
     appendOperator("Current facts", "runtime-context");
     const checkpoint = { ...series, restart: false };
-    source.appendCustomEntry("o.system-prompt", checkpoint);
+    source.appendCustomEntry("aurotrone.system-prompt", checkpoint);
     const expected = source.buildSessionContext();
     expect(expected.messages).toMatchObject([
       { role: "user", content: "Keep this question" },
@@ -133,7 +133,7 @@ it("retires prior-series operators through bounded and detached transcript reads
           restored
             .getBranch()
             .findLast(
-              (entry) => entry.type === "custom" && entry.customType === "o.system-prompt",
+              (entry) => entry.type === "custom" && entry.customType === "aurotrone.system-prompt",
             ),
         ).toMatchObject({ data: checkpoint });
       }
@@ -234,7 +234,7 @@ it("avoids text copies of omitted message objects when SQLite supports binary JS
       const omittedId = source.appendMessage(makeUserMessage(marker + "x".repeat(32_768), 1));
       source.appendMessage(makeUserMessage("latest request", 2));
       const expected = source.buildSessionContext().messages.slice(-1);
-      const database = openOAgentDatabase({ agentId: "main", path: scope.storePath });
+      const database = openAurotroneAgentDatabase({ agentId: "main", path: scope.storePath });
       const payload = transcriptEventJsonSql(database.db).compile(getNodeSqliteKysely(database.db));
       expect(
         database.db
@@ -279,7 +279,7 @@ it("budgets projected context without hydrating large private evidence", async (
     const privateText = "private-context-evidence:" + "x".repeat(32_768);
     source.appendMessage({
       ...makeUserMessage("keep the request", 1),
-      __o: { upstreamUserText: privateText },
+      __aurotrone: { upstreamUserText: privateText },
     } as Parameters<SessionManager["appendMessage"]>[0]);
     appendCalls(source, "read");
     source.appendMessage({
@@ -561,7 +561,7 @@ it.each(["sync", "async"])(
       const { anchor } = await source.appendMessageWithTranscriptAnchorAsync(
         toolResult("completed operation receipt: synthetic-42", "small", 1),
       );
-      const database = openOAgentDatabase({ agentId: "main", path: scope.storePath });
+      const database = openAurotroneAgentDatabase({ agentId: "main", path: scope.storePath });
       expect(
         database.db
           .prepare(`SELECT event.event_json, event.event_zstd IS NOT NULL AS compressed
@@ -572,7 +572,7 @@ it.each(["sync", "async"])(
           .get(scope.sessionId, largeResultId),
       ).toEqual({ event_json: null, compressed: 1 });
       const full = source.buildSessionContext();
-      runOAgentWriteTransaction(
+      runAurotroneAgentWriteTransaction(
         (writeDatabase) => {
           writeDatabase.db
             .prepare(`UPDATE transcript_events
@@ -841,7 +841,7 @@ it("gives a fork the session's tool-result projection checkpoint", async () => {
     appendCalls(source, "sent");
     appendResult(source, "sent");
     const frozen = { key: "tool:sent", sourceHash: "synthetic-hash" };
-    await source.appendCustomEntryAsync("o.cache-ttl", {
+    await source.appendCustomEntryAsync("aurotrone.cache-ttl", {
       prunedToolResults: [],
       ambiguousToolResultBaseKeys: [],
       frozenToolResults: [frozen],

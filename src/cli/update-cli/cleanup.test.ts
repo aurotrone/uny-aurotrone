@@ -84,7 +84,7 @@ const stopFirst =
   "Error: Stop the Gateway first (aurotrone --profile work gateway stop --force), then retry.";
 it.each([
   [new Error("inventory unavailable"), "Error: inventory unavailable"],
-  [new GatewayStateOwnerContentionError("/fixture/state/o.sqlite"), stopFirst],
+  [new GatewayStateOwnerContentionError("/fixture/state/aurotrone.sqlite"), stopFirst],
   [
     new DoctorSqliteMaintenanceLockUnavailableError(
       "update recovery cleanup",

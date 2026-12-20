@@ -17,7 +17,7 @@ import { readActiveTranscriptEntryAnchorAsync } from "../../../config/sessions/s
 import * as transcriptAnchors from "../../../config/sessions/session-transcript-anchor-read.js";
 import { runWithSessionTranscriptReadFence } from "../../../config/sessions/session-transcript-read-fence.js";
 import { waitForSessionTranscriptProjection } from "../../../config/sessions/session-transcript-reconcile.js";
-import type { OConfig } from "../../../config/types.js";
+import type { AurotroneConfig } from "../../../config/types.js";
 import {
   initializeGlobalHookRunner,
   resetGlobalHookRunner,
@@ -363,7 +363,7 @@ async function fixture(
     systemPrompt?: string;
     runtimeContext?: string;
     timeoutMs?: number;
-    config?: OConfig;
+    config?: AurotroneConfig;
     recorder?: UserTurnTranscriptRecorder;
     persistToolResultProjections?: () => Promise<void>;
     replayCurrentTranscript?: true | "with_tool_failure_instruction";
@@ -530,7 +530,7 @@ const completedCompactions = (events: AgentSessionEvent[]) =>
   events.filter((event) => event.type === "compaction_end" && event.outcome.status === "completed");
 
 describe("history guard compaction at the request boundary", () => {
-  const dirs = useSessionStoreTempDirs(afterAll, "o-history-guard-");
+  const dirs = useSessionStoreTempDirs(afterAll, "aurotrone-history-guard-");
   const guardModel = { ...model, contextWindow: 128_000 };
   const settings = () =>
     SettingsManager.inMemory({
@@ -983,7 +983,7 @@ describe("warm text compaction at the request boundary", () => {
         content: "current request",
         timestamp: 3,
         idempotencyKey: "retry:user",
-        __o: { modelPromptProjection: { version: 1, text: "current request" } },
+        __aurotrone: { modelPromptProjection: { version: 1, text: "current request" } },
       };
       await history.appendMessageAsync(message);
       const recorder = createUserTurnTranscriptRecorder({ message, target: () => undefined });
@@ -1801,12 +1801,12 @@ describe("idle summary held by keep-warm", () => {
   const heldFor = (manager: SessionManager) =>
     promptCacheKeepWarmState.held.get(idleKey, manager.getSessionTarget());
   const heldSummary = "Held summary: the codeword is copper.";
-  const idleOn: OConfig = { agents: { defaults: { compaction: { idle: true } } } };
+  const idleOn: AurotroneConfig = { agents: { defaults: { compaction: { idle: true } } } };
   afterEach(() => {
     promptCacheKeepWarmState.held.clear();
   });
 
-  const dirs = useSessionStoreTempDirs(afterAll, "o-held-compaction-");
+  const dirs = useSessionStoreTempDirs(afterAll, "aurotrone-held-compaction-");
   async function storedManager() {
     const scope = {
       agentId: "main",
@@ -1823,7 +1823,7 @@ describe("idle summary held by keep-warm", () => {
       endedAt?: number;
       firstKeptEntryId?: string;
       callableToolNames?: ReadonlySet<string>;
-      config?: OConfig;
+      config?: AurotroneConfig;
       toolSafe?: boolean;
       beforeBoundaryCompaction?: () => Promise<string>;
     } = {},
@@ -2280,7 +2280,7 @@ describe("idle summary held by keep-warm", () => {
       expect(manager.getBranch()).toContainEqual(
         expect.objectContaining({
           type: "custom",
-          customType: "o.system-prompt",
+          customType: "aurotrone.system-prompt",
           parentId: markerParent,
         }),
       );

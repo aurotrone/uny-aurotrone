@@ -1,12 +1,12 @@
 import { createHash, randomUUID } from "node:crypto";
 import { once } from "node:events";
-import { runInDetachedAsyncContext } from "o/plugin-sdk/concurrency-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { resolveGlobalSingleton } from "o/plugin-sdk/global-singleton";
-import { KeyedAsyncQueue } from "o/plugin-sdk/keyed-async-queue";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import type { OPluginService } from "o/plugin-sdk/plugin-entry";
-import { resolveStateDir } from "o/plugin-sdk/state-paths";
+import { runInDetachedAsyncContext } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { resolveGlobalSingleton } from "aurotrone/plugin-sdk/global-singleton";
+import { KeyedAsyncQueue } from "aurotrone/plugin-sdk/keyed-async-queue";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import type { AurotronePluginService } from "aurotrone/plugin-sdk/plugin-entry";
+import { resolveStateDir } from "aurotrone/plugin-sdk/state-paths";
 import { z } from "zod";
 import type { CodexStdioChild } from "./stdio-worker.js";
 import { terminateCodexAppServerOrphan } from "./transport-process-containment.js";
@@ -19,7 +19,7 @@ import {
 } from "./transport-process-snapshot.js";
 
 const loadPluginStateStoreRuntime = createLazyRuntimeModule(
-  () => import("o/plugin-sdk/plugin-state-store-runtime"),
+  () => import("aurotrone/plugin-sdk/plugin-state-store-runtime"),
 );
 
 const PROCESS_REGISTRATION_INSPECTION_MS = 10_000;
@@ -44,7 +44,7 @@ const registrationSchema = z
 type ProcessRegistration = z.infer<typeof registrationSchema>;
 const registrationCleanup = new WeakMap<object, Promise<void>>();
 const processReaper = resolveGlobalSingleton(
-  Symbol.for("o.codexAppServerProcessReaper"),
+  Symbol.for("aurotrone.codexAppServerProcessReaper"),
   () => new KeyedAsyncQueue(),
 );
 
@@ -141,7 +141,7 @@ async function sweepRegisteredCodexAppServerOrphans(
   }
 }
 
-export function createCodexAppServerProcessReaperService(): OPluginService {
+export function createCodexAppServerProcessReaperService(): AurotronePluginService {
   let pendingSweep: Promise<void> | undefined;
   return {
     id: "codex-app-server-process-reaper",

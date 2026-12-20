@@ -4,7 +4,7 @@ import { afterAll, afterEach, describe, expect, it } from "vitest";
 import { withEnv } from "../test-utils/env.js";
 import {
   cleanupPluginLoaderFixturesForTest,
-  loadOPlugins,
+  loadAurotronePlugins,
   makePluginLoaderTempDir,
   resetPluginLoaderTestStateForTest,
   useNoBundledPlugins,
@@ -47,7 +47,7 @@ describe("plugin compatibility snapshot notices", () => {
       expect(buildPluginCompatibilitySnapshotNotices(params)).toStrictEqual([]);
       expect(fs.existsSync(runtimeMarker)).toBe(false);
 
-      const registry = loadOPlugins(
+      const registry = loadAurotronePlugins(
         buildPluginRuntimeLoadOptions(resolvePluginRuntimeLoadContext(params), { cache: false }),
       );
       expect(fs.existsSync(runtimeMarker)).toBe(true);

@@ -2,9 +2,9 @@ import path from "node:path";
 import { afterAll, afterEach, beforeAll, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { acquireTestPortBlock, type TestPortClaim } from "../../test-utils/port-claims.js";
 import { writeFixtureJsonSync } from "../cli-fixtures.test-support.js";
 
@@ -24,7 +24,7 @@ export function useUpdateStatusStateFixture({
     await gatewayPort?.release();
   });
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     vi.clearAllMocks();
     vi.unstubAllEnvs();
   });
@@ -41,8 +41,8 @@ export function useUpdateStatusStateFixture({
       gateway: { mode: "local", auth: { mode: "none" }, port: gatewayPort.port },
       plugins: { enabled: false },
     });
-    const databasePath = openOStateDatabase().path;
-    await closeOStateDatabaseAsync();
+    const databasePath = openAurotroneStateDatabase().path;
+    await closeAurotroneStateDatabaseAsync();
     return databasePath;
   };
 }

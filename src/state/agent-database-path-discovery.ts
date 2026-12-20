@@ -19,6 +19,6 @@ export async function listDefaultAgentDatabasePaths(
     .filter((entry) => entry.isDirectory() || entry.isSymbolicLink())
     .map((entry) => ({
       agentId: entry.name,
-      path: path.resolve(stateDir, "agents", entry.name, "agent", "o-agent.sqlite"),
+      path: path.resolve(stateDir, "agents", entry.name, "agent", "aurotrone-agent.sqlite"),
     }));
 }

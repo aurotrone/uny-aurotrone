@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { Transport, JSONRPCMessage } from "@modelcontextprotocol/client";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { VERSION } from "../version.js";
 import type { SessionMcpRequesterScope } from "./agent-bundle-mcp-types.js";
@@ -32,7 +32,7 @@ export async function requestMcpEvent(params: {
   server: unknown;
   method: McpEventRequestMethod;
   params?: Record<string, unknown>;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   agentDir?: string;
   requesterScope?: SessionMcpRequesterScope;
   signal?: AbortSignal;

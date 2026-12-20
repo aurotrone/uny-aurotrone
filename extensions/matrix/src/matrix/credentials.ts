@@ -1,4 +1,4 @@
-import { normalizeAccountId } from "o/plugin-sdk/account-id";
+import { normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
 import { openMatrixCredentialsAsyncStore } from "./credentials-read.js";
 import {
   isMatrixCredentialRevocation,

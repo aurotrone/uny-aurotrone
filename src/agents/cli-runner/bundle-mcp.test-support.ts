@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import { afterAll, afterEach, beforeAll, beforeEach } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   createBundleMcpTempHarness,
   createBundleProbePlugin,
@@ -41,7 +41,7 @@ export function setupCliBundleMcpTestHarness(): void {
     envSnapshot = captureEnv(["AUROTRONE_BUNDLED_PLUGINS_DIR"]);
     const { tempHarness } = harness;
     const createDir = (kind: string) =>
-      tempHarness.createTempDir(`o-cli-bundle-mcp-${kind}-`);
+      tempHarness.createTempDir(`aurotrone-cli-bundle-mcp-${kind}-`);
     harness.bundleProbeHomeDir = await createDir("home");
     harness.bundleProbeWorkspaceDir = await createDir("workspace");
     setTestEnvValue("AUROTRONE_BUNDLED_PLUGINS_DIR", await createDir("bundled"));
@@ -80,7 +80,7 @@ lines.on("line", (line) => {
 }
 
 export function cliNativeMcpPolicyContext(
-  config: OConfig,
+  config: AurotroneConfig,
   sessionId: string,
   workspaceDir = cliBundleMcpHarness.bundleProbeWorkspaceDir,
 ) {
@@ -117,7 +117,7 @@ export async function prepareBundleProbeCliConfig(
 export function prepareNativeMcpTestConfig(params: {
   workspaceDir: string;
   sessionId: string;
-  config: OConfig;
+  config: AurotroneConfig;
   senderId?: string;
   sessionKey?: string;
   sandboxSessionKey?: string;

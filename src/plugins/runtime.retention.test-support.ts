@@ -48,7 +48,7 @@ function withFixtureEnvironment<T>(root: string, run: () => Promise<T>) {
 
 function writeManifest(root: string, additionalProperties?: false) {
   fs.writeFileSync(
-    path.join(root, "o.plugin.json"),
+    path.join(root, "aurotrone.plugin.json"),
     JSON.stringify({
       id: "retention-fixture",
       configSchema: {
@@ -71,13 +71,13 @@ function fixtureConfig(entry: string) {
 }
 
 function loadFixture(
-  loadOPlugins: (typeof import("./loader.js"))["loadOPlugins"],
+  loadAurotronePlugins: (typeof import("./loader.js"))["loadAurotronePlugins"],
   entry: string,
   previousRegistry?: ReturnType<typeof createEmptyPluginRegistry>,
 ) {
   const cache = createPluginCache();
   const registry = withPluginCache(cache, () =>
-    loadOPlugins({
+    loadAurotronePlugins({
       config: fixtureConfig(entry),
       pluginSdkResolution: "src",
       activate: false,
@@ -228,11 +228,11 @@ function createInspectionRetirement(
 }
 
 async function loadReplacement(root: string) {
-  const { loadOPlugins } = await import("./loader.js");
+  const { loadAurotronePlugins } = await import("./loader.js");
   const previous = createEmptyPluginRegistry();
   const reference = new WeakRef(previous);
   const { registry, cache } = loadFixture(
-    loadOPlugins,
+    loadAurotronePlugins,
     path.join(root, "index.cjs"),
     previous,
   );
@@ -242,11 +242,11 @@ async function loadReplacement(root: string) {
 }
 
 async function reloadDiagnosticSubscribers(root: string) {
-  const { loadOPlugins } = await import("./loader.js");
+  const { loadAurotronePlugins } = await import("./loader.js");
   const retired: WeakRef<object>[] = [];
   let current: Awaited<ReturnType<typeof load>> | undefined;
   async function load() {
-    const { registry, cache } = loadFixture(loadOPlugins, root);
+    const { registry, cache } = loadFixture(loadAurotronePlugins, root);
     const tool = registry.tools[0]?.factory({ config: {} });
     assert.ok(tool && !Array.isArray(tool));
     const result = await tool.execute("inspect", {});
@@ -354,16 +354,16 @@ switch (process.argv[2]) {
     break;
   }
   case "diagnostics": {
-    // o-temp-dir: allow -- standalone GC child joins registry cleanup below.
+    // aurotrone-temp-dir: allow -- standalone GC child joins registry cleanup below.
     const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "diagnostic-retention-")));
-    const sdkKey = Symbol.for("o.test.diagnostic-retention-sdk");
+    const sdkKey = Symbol.for("aurotrone.test.diagnostic-retention-sdk");
     Reflect.set(globalThis, sdkKey, { onDiagnosticEvent, onInternalDiagnosticEvent });
     try {
       writeManifest(root);
       fs.writeFileSync(
         path.join(root, "index.cjs"),
         `
-        const { onDiagnosticEvent, onInternalDiagnosticEvent } = globalThis[Symbol.for("o.test.diagnostic-retention-sdk")];
+        const { onDiagnosticEvent, onInternalDiagnosticEvent } = globalThis[Symbol.for("aurotrone.test.diagnostic-retention-sdk")];
         const evidence = { events: 0 };
         onDiagnosticEvent(() => evidence.events++);
         module.exports = { id: "retention-fixture", register(api) {
@@ -406,7 +406,7 @@ switch (process.argv[2]) {
   case "recovery-bundled-mjs": {
     const kind = process.argv[2].slice("recovery-".length);
     assert.ok(kind === "source" || kind === "bundled-cjs" || kind === "bundled-mjs");
-    // o-temp-dir: allow -- standalone GC child has no Vitest hooks and joins cleanup below.
+    // aurotrone-temp-dir: allow -- standalone GC child has no Vitest hooks and joins cleanup below.
     const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "recovery-retention-")));
     await inspectAfterFrameRelease(
       () => recoverOwner(root, kind),
@@ -430,7 +430,7 @@ switch (process.argv[2]) {
   case "inspection-loader":
   case "loader": {
     const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "plugin-retention-")));
-    const captureKey = Symbol.for("o.test.inspection-retention");
+    const captureKey = Symbol.for("aurotrone.test.inspection-retention");
     try {
       writeManifest(root, false);
       fs.writeFileSync(
@@ -438,7 +438,7 @@ switch (process.argv[2]) {
         `module.exports = {
         id: "retention-fixture",
         register(api) {
-          globalThis[Symbol.for("o.test.inspection-retention")]?.();
+          globalThis[Symbol.for("aurotrone.test.inspection-retention")]?.();
           api.registerTool({ name: "retention_fixture", label: "Retention fixture", description: "Returns a marker",
             parameters: { type: "object", properties: {} },
             execute: async () => ({ content: [{ type: "text", text: "current generation" }] }) });

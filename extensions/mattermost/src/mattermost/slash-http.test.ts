@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import {
   createPluginRuntimeMock,
   expectPairingReplyText,
-} from "o/plugin-sdk/channel-test-helpers";
-import { buildPairingReply } from "o/plugin-sdk/conversation-runtime";
-import { createMockIncomingRequest, createMockServerResponse } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/channel-test-helpers";
+import { buildPairingReply } from "aurotrone/plugin-sdk/conversation-runtime";
+import { createMockIncomingRequest, createMockServerResponse } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { RuntimeEnv } from "../../runtime-api.js";
 import { setMattermostRuntime } from "../runtime.js";

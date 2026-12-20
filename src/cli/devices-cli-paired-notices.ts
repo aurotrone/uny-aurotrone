@@ -55,16 +55,16 @@ export function findPairedDevicePendingNodeApprovalNotices(
   });
 }
 
-export function oIdSuffix(device: PairedDevice): string {
-  return device.managedBy === "o-id" ? " (Aurotrone ID)" : "";
+export function aurotroneIdSuffix(device: PairedDevice): string {
+  return device.managedBy === "aurotrone-id" ? " (Aurotrone ID)" : "";
 }
 
-export function formatOIdListNote(paired: PairedDevice[]): string | null {
-  return paired.some((device) => device.managedBy === "o-id")
+export function formatAurotroneIdListNote(paired: PairedDevice[]): string | null {
+  return paired.some((device) => device.managedBy === "aurotrone-id")
     ? "Browsers marked (Aurotrone ID) connect through Aurotrone ID. Manage them on the Access page."
     : null;
 }
 
-export function formatKeptOIdNote(count: number): string {
+export function formatKeptAurotroneIdNote(count: number): string {
   return `Kept ${count} Aurotrone ID browser${count === 1 ? "" : "s"}. Manage them on the Access page.`;
 }

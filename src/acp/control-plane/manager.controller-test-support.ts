@@ -1,4 +1,4 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { captureSessionTarget } from "../../sessions/session-controller.lifecycle.js";
 import {
   captureSessionControllerStop,
@@ -7,7 +7,7 @@ import {
 import { resolveSessionStorePathForAcp } from "../runtime/session-meta-store.js";
 
 type AcpControllerStopParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionKey: string;
   agentId?: string;
   reason?: string;

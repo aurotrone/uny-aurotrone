@@ -30,13 +30,13 @@ import {
   type RuntimeConfigWritePreparedCandidate,
 } from "./runtime-snapshot.js";
 import { publishRuntimeConfigWrite } from "./runtime-write-application.js";
-import type { ConfigFileSnapshot, OConfig } from "./types.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "./types.js";
 
 export async function finalizeCommittedConfigWrite(params: {
   io: ReturnType<typeof createConfigIO>;
   ioOptions: ConfigIoFactoryOptions;
   options: ConfigWriteOptions;
-  nextCfg: OConfig;
+  nextCfg: AurotroneConfig;
   writeResult: Awaited<ReturnType<ReturnType<typeof createConfigIO>["writeConfigFile"]>>;
   baseSnapshot: ConfigFileSnapshot;
   hadBothSnapshots: boolean;

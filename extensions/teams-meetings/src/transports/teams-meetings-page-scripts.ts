@@ -1,18 +1,18 @@
-import { MeetingPlatformAdapter } from "o/plugin-sdk/meeting-runtime";
+import { MeetingPlatformAdapter } from "aurotrone/plugin-sdk/meeting-runtime";
 import { TEAMS_MEETING_SELECTORS } from "./teams-meetings-selectors.js";
 import { teamsMeetingStatusPrelude } from "./teams-meetings-status-prejoin-source.js";
 import { normalizeTeamsMeetingUrlForReuse } from "./teams-meetings-urls.js";
 
 export const teamsMeetingPageScripts = MeetingPlatformAdapter.createPageScripts({
   platform: {
-    audioOutputElementIdPrefix: "o-teams-audio-output-",
+    audioOutputElementIdPrefix: "aurotrone-teams-audio-output-",
     manualActionReasonPrefix: "teams",
     displayName: "Teams",
     globals: {
-      audioOutputs: "__oTeamsAudioOutputs",
-      captionArchive: "__oTeamsCaptionArchive",
-      captions: "__oTeamsCaptions",
-      meeting: "__oTeamsMeeting",
+      audioOutputs: "__aurotroneTeamsAudioOutputs",
+      captionArchive: "__aurotroneTeamsCaptionArchive",
+      captions: "__aurotroneTeamsCaptions",
+      meeting: "__aurotroneTeamsMeeting",
     },
   },
   normalizeUrl: normalizeTeamsMeetingUrlForReuse,

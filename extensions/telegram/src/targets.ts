@@ -1,6 +1,6 @@
-import type { ChannelMessagingAdapter } from "o/plugin-sdk/core";
-import { collectErrorGraphCandidates, formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { parseStrictPositiveInteger } from "o/plugin-sdk/number-runtime";
+import type { ChannelMessagingAdapter } from "aurotrone/plugin-sdk/core";
+import { collectErrorGraphCandidates, formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
 
 export type TelegramTarget = {
   chatId: string;

@@ -14,7 +14,7 @@ suite.define(() => {
           const message = (label: string, id: string, seq: number, timestamp: number) => ({
             role: "assistant",
             timestamp,
-            __o: { id, seq },
+            __aurotrone: { id, seq },
             content: [
               { type: "text", text: "Here is the requested summary. ".repeat(25) },
               {

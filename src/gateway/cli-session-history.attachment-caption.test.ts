@@ -92,7 +92,7 @@ describe("Claude CLI attachment captions without an admission marker", () => {
       expect(merged.at(-1)).toMatchObject({
         role: "user",
         content: caption,
-        __o: { externalId: "native-user" },
+        __aurotrone: { externalId: "native-user" },
       });
       if (count) {
         const native = claudeUser([{ type: "text", text: prompt }, ...imageBlocks]);

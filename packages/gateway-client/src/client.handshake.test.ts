@@ -39,7 +39,7 @@ const nodeManifest = {
   computerUse: { version: 1 },
   workerRuns: {
     bundleHash: "a".repeat(64),
-    oVersion: "2026.8.12",
+    aurotroneVersion: "2026.8.12",
     protocolFeatures: ["worker-heartbeat-v1"],
   },
 };

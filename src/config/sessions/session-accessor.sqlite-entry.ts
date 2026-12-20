@@ -1,15 +1,15 @@
 import { normalizeInternalTurnContext } from "../../auto-reply/internal-turn-source.js";
 import { coerceRequiredSqliteNumber as sqliteNumber } from "../../infra/sqlite-number.js";
 import { emitSessionLifecycleEvent } from "../../sessions/session-lifecycle-events.js";
-import { readOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
-import { runOAgentWriteWithYieldingAdmission } from "../../state/o-agent-db-transaction.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import { runAurotroneAgentWriteWithYieldingAdmission } from "../../state/aurotrone-agent-db-transaction.js";
 import {
-  getOAgentDatabaseIfOpen,
-  openOAgentDatabase,
-  withOAgentDatabaseRuntime,
-} from "../../state/o-agent-db.js";
-import type { AgentDatabaseExecutionFileIdentity } from "../../state/o-agent-execution-contract.js";
-import { captureOAgentDatabaseExecution } from "../../state/o-agent-execution.js";
+  getAurotroneAgentDatabaseIfOpen,
+  openAurotroneAgentDatabase,
+  withAurotroneAgentDatabaseRuntime,
+} from "../../state/aurotrone-agent-db.js";
+import type { AgentDatabaseExecutionFileIdentity } from "../../state/aurotrone-agent-execution-contract.js";
+import { captureAurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution.js";
 import { prepareSessionMetaPatch } from "./metadata.js";
 import type {
   RecordInboundSessionMetaParams,
@@ -108,7 +108,7 @@ export function listSessionEntryRows(scope: SessionEntryListScope = {}): Session
     );
   }
   const resolved = resolveSqliteScope({ ...scope, sessionKey: "" });
-  const database = openOAgentDatabase(toDatabaseOptions(resolved));
+  const database = openAurotroneAgentDatabase(toDatabaseOptions(resolved));
   return listSqliteSessionEntriesFromDatabase(database, resolved, scope);
 }
 
@@ -121,7 +121,7 @@ export function readSessionUpdatedAtCore(scope: SessionAccessScope): number | un
     )?.updatedAt;
   }
   const resolved = resolveSqliteScope(scope);
-  const database = openOAgentDatabase(toDatabaseOptions(resolved));
+  const database = openAurotroneAgentDatabase(toDatabaseOptions(resolved));
   const row = readSessionEntryRow(database, resolved.sessionKey, "list")?.row;
   return row ? sqliteNumber(row.updated_at) : undefined;
 }
@@ -401,14 +401,14 @@ async function patchSqliteSessionEntrySnapshot(
   };
   const withDatabase = <T>(operation: () => T | Promise<T>) => {
     assertCurrent?.();
-    return !getOAgentDatabaseIfOpen(databaseOptions)
-      ? withOAgentDatabaseRuntime(databaseOptions, operation, assertCurrent)
+    return !getAurotroneAgentDatabaseIfOpen(databaseOptions)
+      ? withAurotroneAgentDatabaseRuntime(databaseOptions, operation, assertCurrent)
       : operation();
   };
   let writtenSource: AgentDatabaseExecutionFileIdentity | undefined;
   const creatingExecution =
     useWorker && !options.retainedExecution && targetIdentity.key.startsWith("path:")
-      ? captureOAgentDatabaseExecution(databaseOptions, {
+      ? captureAurotroneAgentDatabaseExecution(databaseOptions, {
           expectedCreationIdentity: targetIdentity,
         })
       : undefined;
@@ -488,7 +488,7 @@ async function patchSqliteSessionEntrySnapshot(
       }
       const patchNative = async () =>
         withDatabase(async () => {
-          const database = openOAgentDatabase(databaseOptions);
+          const database = openAurotroneAgentDatabase(databaseOptions);
           assertCapturedSource(database);
           const prepared = params.readSnapshot(database);
           const input = await prepare(prepared);
@@ -499,7 +499,7 @@ async function patchSqliteSessionEntrySnapshot(
             let result: SessionEntry | null = null;
             let committedSource: CapturedSessionEntryReadSource | undefined;
             let transcriptPredicate: SessionEntryPatchCommitted["transcriptPredicate"];
-            const publish = await runOAgentWriteWithYieldingAdmission(
+            const publish = await runAurotroneAgentWriteWithYieldingAdmission(
               (writeDatabase) => {
                 assertCapturedSource(writeDatabase);
                 options.workerGuard?.assertCurrent?.();
@@ -534,7 +534,7 @@ async function patchSqliteSessionEntrySnapshot(
                 if (!mutation.identity) {
                   return undefined;
                 }
-                const identity = readOAgentDatabaseIdentity(writeDatabase);
+                const identity = readAurotroneAgentDatabaseIdentity(writeDatabase);
                 writtenSource = {
                   kind: "file",
                   physicalIdentity: identity.identity,

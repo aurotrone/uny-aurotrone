@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createProviderHttpError, type fetchWithSsrFGuard } from "./o-runtime-network.js";
+import { createProviderHttpError, type fetchWithSsrFGuard } from "./aurotrone-runtime-network.js";
 import { withRemoteHttpResponse } from "./remote-http.js";
 
 describe("package withRemoteHttpResponse", () => {

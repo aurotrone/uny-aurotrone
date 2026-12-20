@@ -21,7 +21,7 @@ export function registerSessionsSpawnCompletionTests(setup: {
   it("declares completion policy and forwards quiet to hidden, ACP, and visible spawns", async () => {
     const input = { expectsCompletionMessage: false };
     setup.registerAcpBackendForTest();
-    await withTestDir({ prefix: "o-spawn-completion-" }, async (dir) => {
+    await withTestDir({ prefix: "aurotrone-spawn-completion-" }, async (dir) => {
       const callGateway = vi.fn(async () => ({
         key: "agent:main:dashboard:child",
         sessionId: "visible-child",

@@ -3,7 +3,7 @@ import { promisify } from "node:util";
 import { afterEach, expect, it } from "vitest";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { drainGlobalSingletonLifecycleState } from "../shared/global-singleton.js";
-import { drainAgentDatabaseResources } from "../state/o-agent-db-resources.js";
+import { drainAgentDatabaseResources } from "../state/aurotrone-agent-db-resources.js";
 import { resolveTestNodeExecPath } from "../test-utils/node-process.js";
 import { runClientCredentialOperationAsync } from "./client-credential-async.js";
 import { resolveClientCredentialStorePath } from "./client-credential-paths.js";

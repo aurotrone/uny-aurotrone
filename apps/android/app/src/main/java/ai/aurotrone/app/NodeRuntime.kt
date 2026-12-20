@@ -1,139 +1,139 @@
-package ai.o.app
+package ai.aurotrone.app
 
-import ai.o.app.chat.AndroidClientDatabases
-import ai.o.app.chat.ChatAgentSessionSelectionOwner
-import ai.o.app.chat.ChatCacheScope
-import ai.o.app.chat.ChatComposerOwner
-import ai.o.app.chat.ChatController
-import ai.o.app.chat.ChatReactionAccess
-import ai.o.app.chat.ChatSessionDeletion
-import ai.o.app.chat.ChatTranscriptCache
-import ai.o.app.chat.ChatWidgetResource
-import ai.o.app.chat.ChatWidgetSurfaceUrls
-import ai.o.app.chat.ChatWidgetUrlResolver
-import ai.o.app.chat.MainSessionBinding
-import ai.o.app.chat.MessageSpeechClient
-import ai.o.app.chat.MessageSpeechController
-import ai.o.app.chat.MessageSpeechState
-import ai.o.app.chat.OutgoingAttachment
-import ai.o.app.chat.PERSONAL_SESSION_PINS_CAPABILITY
-import ai.o.app.chat.SESSION_UNREAD_ACK_CAPABILITY
-import ai.o.app.chat.SelectedTalkTarget
-import ai.o.app.chat.SessionDiffSnapshot
-import ai.o.app.chat.SessionForkResult
-import ai.o.app.chat.SessionRewindResult
-import ai.o.app.gateway.DeviceAuthEntry
-import ai.o.app.gateway.DeviceAuthStore
-import ai.o.app.gateway.DeviceIdentityStore
-import ai.o.app.gateway.ErrorShape
-import ai.o.app.gateway.GATEWAY_CONNECT_TIMEOUT_MS
-import ai.o.app.gateway.GatewayConnectOptions
-import ai.o.app.gateway.GatewayDiscovery
-import ai.o.app.gateway.GatewayEndpoint
-import ai.o.app.gateway.GatewayEvent
-import ai.o.app.gateway.GatewayHelloSummary
-import ai.o.app.gateway.GatewayMethod
-import ai.o.app.gateway.GatewayProxyCredentials
-import ai.o.app.gateway.GatewayProxySaveResult
-import ai.o.app.gateway.GatewayRegistryEntry
-import ai.o.app.gateway.GatewayRegistryEntryKind
-import ai.o.app.gateway.GatewayRequestDefinitiveFailure
-import ai.o.app.gateway.GatewayRequestNotEnqueued
-import ai.o.app.gateway.GatewayRequestOutcomeUnknown
-import ai.o.app.gateway.GatewayRequestRejected
-import ai.o.app.gateway.GatewaySession
-import ai.o.app.gateway.GatewaySourcePreviewConfig
-import ai.o.app.gateway.GatewayTlsParams
-import ai.o.app.gateway.GatewayTlsProbeFailure
-import ai.o.app.gateway.GatewayTlsProbeResult
-import ai.o.app.gateway.GatewayTlsProbeRunner
-import ai.o.app.gateway.GatewayTlsTrustDecision
-import ai.o.app.gateway.GatewayUpdateAvailableSummary
-import ai.o.app.gateway.InvokeResult
-import ai.o.app.gateway.NativeControlUiCredential
-import ai.o.app.gateway.NetworkMonitor
-import ai.o.app.gateway.NodeEventSendOutcome
-import ai.o.app.gateway.buildNativeControlUiConnectAuth
-import ai.o.app.gateway.decideGatewayTlsTrust
-import ai.o.app.gateway.formatGatewayAuthority
-import ai.o.app.gateway.gatewayNetworkConnectError
-import ai.o.app.gateway.isGatewayTlsSystemTrustCandidate
-import ai.o.app.gateway.isTailscaleGatewayHost
-import ai.o.app.gateway.normalizeGatewayApprovalRequestId
-import ai.o.app.gateway.normalizeGatewayTlsFingerprintInput
-import ai.o.app.gateway.parseChatSendAck
-import ai.o.app.gateway.parseGatewayUpdateAvailableSummary
-import ai.o.app.gateway.probeGatewayTlsFingerprint
-import ai.o.app.gateway.resolveGatewaySourcePreviewConfig
-import ai.o.app.i18n.NativeText
-import ai.o.app.i18n.nativeString
-import ai.o.app.i18n.nativeText
-import ai.o.app.i18n.resolveNativeText
-import ai.o.app.i18n.resolveOptionalNativeText
-import ai.o.app.i18n.verbatimText
-import ai.o.app.node.CalendarHandler
-import ai.o.app.node.CallLogHandler
-import ai.o.app.node.CameraCaptureManager
-import ai.o.app.node.CameraHandler
-import ai.o.app.node.ConnectionManager
-import ai.o.app.node.ContactsHandler
-import ai.o.app.node.DebugHandler
-import ai.o.app.node.DeviceHandler
-import ai.o.app.node.DeviceNotificationListenerService
-import ai.o.app.node.InvokeDispatcher
-import ai.o.app.node.LocationCaptureManager
-import ai.o.app.node.LocationHandler
-import ai.o.app.node.MobileUiHandler
-import ai.o.app.node.MotionHandler
-import ai.o.app.node.NodeHostStatsReporter
-import ai.o.app.node.NodePresenceAliveBeacon
-import ai.o.app.node.NotificationsHandler
-import ai.o.app.node.PhotosHandler
-import ai.o.app.node.SmsHandler
-import ai.o.app.node.SmsManager
-import ai.o.app.node.SystemHandler
-import ai.o.app.node.TalkHandler
-import ai.o.app.node.invokeErrorFromThrowable
-import ai.o.app.node.parseJsonParamsObject
-import ai.o.app.node.readAndroidPermissionSnapshot
-import ai.o.app.node.resolveGatewayAccentArgb
-import ai.o.app.node.resolveGatewayThemeFamily
-import ai.o.app.node.resolveGatewayThemeMode
-import ai.o.app.node.resolveProfileAccentArgb
-import ai.o.app.systemagent.SystemAgentChatController
-import ai.o.app.systemagent.SystemAgentGatewayAccess
-import ai.o.app.voice.AndroidOnDeviceVoiceWakeRecognizer
-import ai.o.app.voice.GatewayTranscriptionSession
-import ai.o.app.voice.MicCaptureManager
-import ai.o.app.voice.PreviewVoiceWakeRecognizer
-import ai.o.app.voice.SystemSpeechSpeaker
-import ai.o.app.voice.TalkAudioPlayer
-import ai.o.app.voice.TalkFailureNotice
-import ai.o.app.voice.TalkModeManager
-import ai.o.app.voice.TalkPttOnceStart
-import ai.o.app.voice.TalkPttStopPayload
-import ai.o.app.voice.VoiceConversationRole
-import ai.o.app.voice.VoiceWakeManager
-import ai.o.app.voice.VoiceWakeMatch
-import ai.o.app.voice.VoiceWakePreferences
-import ai.o.app.voice.VoiceWakeSuppressionReason
-import ai.o.app.wear.WearProxyBridge
-import ai.o.app.wear.WearProxyController
-import ai.o.app.wear.WearProxyGatewayException
-import ai.o.app.wear.WearRealtimeAttemptOwner
-import ai.o.app.wear.WearRealtimeTalkController
-import ai.o.app.wear.projectWearAgentPulse
-import ai.o.app.wear.projectWearFullReply
-import ai.o.app.wear.wearConnectionFailure
-import ai.o.wear.shared.WearConnectionFailure
-import ai.o.wear.shared.WearMessage
-import ai.o.wear.shared.WearRealtimeTalkCodec
-import ai.o.wear.shared.WearRealtimeTalkSnapshot
-import ai.o.wear.shared.WearReplyText
-import ai.o.wear.shared.WearReplyTextPage
-import ai.o.wear.shared.WearReplyTextStatus
-import ai.o.wear.shared.isWearNotificationReplyTerminal
-import ai.o.wear.shared.wearSha256Hex
+import ai.aurotrone.app.chat.AndroidClientDatabases
+import ai.aurotrone.app.chat.ChatAgentSessionSelectionOwner
+import ai.aurotrone.app.chat.ChatCacheScope
+import ai.aurotrone.app.chat.ChatComposerOwner
+import ai.aurotrone.app.chat.ChatController
+import ai.aurotrone.app.chat.ChatReactionAccess
+import ai.aurotrone.app.chat.ChatSessionDeletion
+import ai.aurotrone.app.chat.ChatTranscriptCache
+import ai.aurotrone.app.chat.ChatWidgetResource
+import ai.aurotrone.app.chat.ChatWidgetSurfaceUrls
+import ai.aurotrone.app.chat.ChatWidgetUrlResolver
+import ai.aurotrone.app.chat.MainSessionBinding
+import ai.aurotrone.app.chat.MessageSpeechClient
+import ai.aurotrone.app.chat.MessageSpeechController
+import ai.aurotrone.app.chat.MessageSpeechState
+import ai.aurotrone.app.chat.OutgoingAttachment
+import ai.aurotrone.app.chat.PERSONAL_SESSION_PINS_CAPABILITY
+import ai.aurotrone.app.chat.SESSION_UNREAD_ACK_CAPABILITY
+import ai.aurotrone.app.chat.SelectedTalkTarget
+import ai.aurotrone.app.chat.SessionDiffSnapshot
+import ai.aurotrone.app.chat.SessionForkResult
+import ai.aurotrone.app.chat.SessionRewindResult
+import ai.aurotrone.app.gateway.DeviceAuthEntry
+import ai.aurotrone.app.gateway.DeviceAuthStore
+import ai.aurotrone.app.gateway.DeviceIdentityStore
+import ai.aurotrone.app.gateway.ErrorShape
+import ai.aurotrone.app.gateway.GATEWAY_CONNECT_TIMEOUT_MS
+import ai.aurotrone.app.gateway.GatewayConnectOptions
+import ai.aurotrone.app.gateway.GatewayDiscovery
+import ai.aurotrone.app.gateway.GatewayEndpoint
+import ai.aurotrone.app.gateway.GatewayEvent
+import ai.aurotrone.app.gateway.GatewayHelloSummary
+import ai.aurotrone.app.gateway.GatewayMethod
+import ai.aurotrone.app.gateway.GatewayProxyCredentials
+import ai.aurotrone.app.gateway.GatewayProxySaveResult
+import ai.aurotrone.app.gateway.GatewayRegistryEntry
+import ai.aurotrone.app.gateway.GatewayRegistryEntryKind
+import ai.aurotrone.app.gateway.GatewayRequestDefinitiveFailure
+import ai.aurotrone.app.gateway.GatewayRequestNotEnqueued
+import ai.aurotrone.app.gateway.GatewayRequestOutcomeUnknown
+import ai.aurotrone.app.gateway.GatewayRequestRejected
+import ai.aurotrone.app.gateway.GatewaySession
+import ai.aurotrone.app.gateway.GatewaySourcePreviewConfig
+import ai.aurotrone.app.gateway.GatewayTlsParams
+import ai.aurotrone.app.gateway.GatewayTlsProbeFailure
+import ai.aurotrone.app.gateway.GatewayTlsProbeResult
+import ai.aurotrone.app.gateway.GatewayTlsProbeRunner
+import ai.aurotrone.app.gateway.GatewayTlsTrustDecision
+import ai.aurotrone.app.gateway.GatewayUpdateAvailableSummary
+import ai.aurotrone.app.gateway.InvokeResult
+import ai.aurotrone.app.gateway.NativeControlUiCredential
+import ai.aurotrone.app.gateway.NetworkMonitor
+import ai.aurotrone.app.gateway.NodeEventSendOutcome
+import ai.aurotrone.app.gateway.buildNativeControlUiConnectAuth
+import ai.aurotrone.app.gateway.decideGatewayTlsTrust
+import ai.aurotrone.app.gateway.formatGatewayAuthority
+import ai.aurotrone.app.gateway.gatewayNetworkConnectError
+import ai.aurotrone.app.gateway.isGatewayTlsSystemTrustCandidate
+import ai.aurotrone.app.gateway.isTailscaleGatewayHost
+import ai.aurotrone.app.gateway.normalizeGatewayApprovalRequestId
+import ai.aurotrone.app.gateway.normalizeGatewayTlsFingerprintInput
+import ai.aurotrone.app.gateway.parseChatSendAck
+import ai.aurotrone.app.gateway.parseGatewayUpdateAvailableSummary
+import ai.aurotrone.app.gateway.probeGatewayTlsFingerprint
+import ai.aurotrone.app.gateway.resolveGatewaySourcePreviewConfig
+import ai.aurotrone.app.i18n.NativeText
+import ai.aurotrone.app.i18n.nativeString
+import ai.aurotrone.app.i18n.nativeText
+import ai.aurotrone.app.i18n.resolveNativeText
+import ai.aurotrone.app.i18n.resolveOptionalNativeText
+import ai.aurotrone.app.i18n.verbatimText
+import ai.aurotrone.app.node.CalendarHandler
+import ai.aurotrone.app.node.CallLogHandler
+import ai.aurotrone.app.node.CameraCaptureManager
+import ai.aurotrone.app.node.CameraHandler
+import ai.aurotrone.app.node.ConnectionManager
+import ai.aurotrone.app.node.ContactsHandler
+import ai.aurotrone.app.node.DebugHandler
+import ai.aurotrone.app.node.DeviceHandler
+import ai.aurotrone.app.node.DeviceNotificationListenerService
+import ai.aurotrone.app.node.InvokeDispatcher
+import ai.aurotrone.app.node.LocationCaptureManager
+import ai.aurotrone.app.node.LocationHandler
+import ai.aurotrone.app.node.MobileUiHandler
+import ai.aurotrone.app.node.MotionHandler
+import ai.aurotrone.app.node.NodeHostStatsReporter
+import ai.aurotrone.app.node.NodePresenceAliveBeacon
+import ai.aurotrone.app.node.NotificationsHandler
+import ai.aurotrone.app.node.PhotosHandler
+import ai.aurotrone.app.node.SmsHandler
+import ai.aurotrone.app.node.SmsManager
+import ai.aurotrone.app.node.SystemHandler
+import ai.aurotrone.app.node.TalkHandler
+import ai.aurotrone.app.node.invokeErrorFromThrowable
+import ai.aurotrone.app.node.parseJsonParamsObject
+import ai.aurotrone.app.node.readAndroidPermissionSnapshot
+import ai.aurotrone.app.node.resolveGatewayAccentArgb
+import ai.aurotrone.app.node.resolveGatewayThemeFamily
+import ai.aurotrone.app.node.resolveGatewayThemeMode
+import ai.aurotrone.app.node.resolveProfileAccentArgb
+import ai.aurotrone.app.systemagent.SystemAgentChatController
+import ai.aurotrone.app.systemagent.SystemAgentGatewayAccess
+import ai.aurotrone.app.voice.AndroidOnDeviceVoiceWakeRecognizer
+import ai.aurotrone.app.voice.GatewayTranscriptionSession
+import ai.aurotrone.app.voice.MicCaptureManager
+import ai.aurotrone.app.voice.PreviewVoiceWakeRecognizer
+import ai.aurotrone.app.voice.SystemSpeechSpeaker
+import ai.aurotrone.app.voice.TalkAudioPlayer
+import ai.aurotrone.app.voice.TalkFailureNotice
+import ai.aurotrone.app.voice.TalkModeManager
+import ai.aurotrone.app.voice.TalkPttOnceStart
+import ai.aurotrone.app.voice.TalkPttStopPayload
+import ai.aurotrone.app.voice.VoiceConversationRole
+import ai.aurotrone.app.voice.VoiceWakeManager
+import ai.aurotrone.app.voice.VoiceWakeMatch
+import ai.aurotrone.app.voice.VoiceWakePreferences
+import ai.aurotrone.app.voice.VoiceWakeSuppressionReason
+import ai.aurotrone.app.wear.WearProxyBridge
+import ai.aurotrone.app.wear.WearProxyController
+import ai.aurotrone.app.wear.WearProxyGatewayException
+import ai.aurotrone.app.wear.WearRealtimeAttemptOwner
+import ai.aurotrone.app.wear.WearRealtimeTalkController
+import ai.aurotrone.app.wear.projectWearAgentPulse
+import ai.aurotrone.app.wear.projectWearFullReply
+import ai.aurotrone.app.wear.wearConnectionFailure
+import ai.aurotrone.wear.shared.WearConnectionFailure
+import ai.aurotrone.wear.shared.WearMessage
+import ai.aurotrone.wear.shared.WearRealtimeTalkCodec
+import ai.aurotrone.wear.shared.WearRealtimeTalkSnapshot
+import ai.aurotrone.wear.shared.WearReplyText
+import ai.aurotrone.wear.shared.WearReplyTextPage
+import ai.aurotrone.wear.shared.WearReplyTextStatus
+import ai.aurotrone.wear.shared.isWearNotificationReplyTerminal
+import ai.aurotrone.wear.shared.wearSha256Hex
 import android.Manifest
 import android.content.Context
 import android.os.SystemClock
@@ -925,7 +925,7 @@ class NodeRuntime internal constructor(
     val token: String?,
     val bootstrapToken: String?,
     val password: String?,
-    val bootstrapHandoff: ai.o.app.gateway.GatewayBootstrapHandoff? = null,
+    val bootstrapHandoff: ai.aurotrone.app.gateway.GatewayBootstrapHandoff? = null,
   )
 
   /** Gateway page route and a short-lived signer owned by its native operator connection. */
@@ -1865,7 +1865,7 @@ class NodeRuntime internal constructor(
     try {
       operatorSession.request(GatewayMethod.SessionsSubscribe.rawValue, null)
     } catch (err: Throwable) {
-      Log.d("ORuntime", "sessions.subscribe failed: ${err.message ?: err::class.java.simpleName}")
+      Log.d("AurotroneRuntime", "sessions.subscribe failed: ${err.message ?: err::class.java.simpleName}")
     }
     syncSessionObserverVisibility()
   }
@@ -1875,7 +1875,7 @@ class NodeRuntime internal constructor(
       sessionObserverVisibility.sync()
     } catch (err: Throwable) {
       Log.d(
-        "ORuntime",
+        "AurotroneRuntime",
         "sessions.observer.visibility failed: ${err.message ?: err::class.java.simpleName}",
       )
     }
@@ -2900,7 +2900,7 @@ class NodeRuntime internal constructor(
             externalTranscriptCache?.clearGateway(stableId)
           }
         }.onFailure { err ->
-          Log.e("ORuntime", "Failed to purge gateway chat data before auth reset", err)
+          Log.e("AurotroneRuntime", "Failed to purge gateway chat data before auth reset", err)
           setStandaloneGatewayStatus("Failed: couldn't clear offline chat data. Retry sign out.")
         }.isSuccess
       if (!cacheCleared) return false
@@ -2940,7 +2940,7 @@ class NodeRuntime internal constructor(
         add(GatewayMethod.SessionReactionsList.rawValue)
         add(GatewayMethod.SessionReactionsSet.rawValue)
         if (AndroidScreenshotFixture.attentionEnabled) {
-          addAll(listOf("approval.get", "approval.resolve", "exec.approval.list", "plugin.approval.list", "o.approval.list"))
+          addAll(listOf("approval.get", "approval.resolve", "exec.approval.list", "plugin.approval.list", "aurotrone.approval.list"))
         }
         if (screenshotBranchesEnabled) {
           add("sessions.branches.list")
@@ -3208,7 +3208,7 @@ class NodeRuntime internal constructor(
               false
             }
           if (!sent && !loggedFailure) {
-            Log.w("ONode", "node.host.stats could not be published")
+            Log.w("AurotroneNode", "node.host.stats could not be published")
             loggedFailure = true
           }
           delay(NodeHostStatsReporter.INTERVAL_MS)
@@ -3270,7 +3270,7 @@ class NodeRuntime internal constructor(
       nodePresenceAliveLastSuccessAtMs = nowMs
     } else {
       Log.d(
-        "ONode",
+        "AurotroneNode",
         "node.presence.alive not handled: ${NodePresenceAliveBeacon.sanitizeReasonForLog(response?.reason)}",
       )
     }
@@ -4118,7 +4118,7 @@ class NodeRuntime internal constructor(
       } catch (_: CancellationException) {
         // Gateway-scope retirement owns state reset; never publish the old response.
       } catch (err: Throwable) {
-        Log.d("ORuntime", "voicewake.set failed: ${err.message ?: err::class.java.simpleName}")
+        Log.d("AurotroneRuntime", "voicewake.set failed: ${err.message ?: err::class.java.simpleName}")
         if (saveSeq == voiceWakeWordsSaveSeq.get() && isGatewayDataScopeCurrent(gatewayScope)) {
           _voiceWakeWordsSaving.value = false
           _voiceWakeWordsNoticeText.value = nativeText("Could not save wake words")
@@ -5383,7 +5383,7 @@ class NodeRuntime internal constructor(
       val removalStaged =
         runCatching { clientDatabases.stageGatewayRemoval(normalized) }
           .onFailure { err ->
-            Log.e("ORuntime", "Failed to stage forgotten gateway data removal", err)
+            Log.e("AurotroneRuntime", "Failed to stage forgotten gateway data removal", err)
             setStandaloneGatewayStatus("Failed: couldn't prepare offline gateway cleanup. Retry forget.")
           }.isSuccess
       if (!removalStaged) return false
@@ -5401,7 +5401,7 @@ class NodeRuntime internal constructor(
           prefs.clearNotificationForwardingSessionKey(normalized)
         }.onFailure { err ->
           runCatching { clientDatabases.cancelGatewayRemoval(normalized) }
-          Log.e("ORuntime", "Failed to retire forgotten gateway authentication", err)
+          Log.e("AurotroneRuntime", "Failed to retire forgotten gateway authentication", err)
           setStandaloneGatewayStatus("Failed: couldn't clear saved gateway authentication. Retry forget.")
         }.isSuccess
       if (!authRetired) return false
@@ -5414,7 +5414,7 @@ class NodeRuntime internal constructor(
           // The proxy account binding outlives a partial forget so leftover chat data stays bound to it.
           check(prefs.clearGatewayProxyCredentials(normalized)) { "Could not remove proxy account binding" }
         }.onFailure { err ->
-          Log.e("ORuntime", "Failed to purge forgotten gateway chat data", err)
+          Log.e("AurotroneRuntime", "Failed to purge forgotten gateway chat data", err)
           setStandaloneGatewayStatus("Failed: couldn't clear offline gateway data. Retry forget.")
         }.isSuccess
       if (!cacheCleared) return false
@@ -5427,7 +5427,7 @@ class NodeRuntime internal constructor(
           onSuccess = { true },
           onFailure = { err ->
             runCatching { clientDatabases.cancelGatewayRemoval(normalized) }
-            Log.e("ORuntime", "Failed to commit forgotten gateway registry removal", err)
+            Log.e("AurotroneRuntime", "Failed to commit forgotten gateway registry removal", err)
             setStandaloneGatewayStatus("Failed: couldn't remove the saved gateway. Retry forget.")
             false
           },
@@ -5559,7 +5559,7 @@ class NodeRuntime internal constructor(
   internal suspend fun loadChatSourceFavicon(
     config: GatewaySourcePreviewConfig,
     hostname: String,
-  ): ai.o.app.gateway.GatewayLoadedImage? {
+  ): ai.aurotrone.app.gateway.GatewayLoadedImage? {
     if (_gatewaySourcePreviewConfig.value !== config || !config.automaticallyFetchFavicons) return null
     if (mode == NodeRuntimeMode.ScreenshotFixture) return AndroidScreenshotFixture.loadSourceFavicon(hostname)
     val gatewayScope = captureGatewayDataScope() ?: return null
@@ -5927,7 +5927,7 @@ class NodeRuntime internal constructor(
     } catch (_: CancellationException) {
       // A replacement Gateway owns the next refresh.
     } catch (err: Throwable) {
-      Log.d("ORuntime", "voicewake.get failed: ${err.message ?: err::class.java.simpleName}")
+      Log.d("AurotroneRuntime", "voicewake.get failed: ${err.message ?: err::class.java.simpleName}")
     }
   }
 
@@ -6012,7 +6012,7 @@ class NodeRuntime internal constructor(
   ) {
     val kind = GatewayApprovalKind.entries.firstOrNull { event.startsWith("${it.eventPrefix}.approval.") } ?: return
     when (event) {
-      "exec.approval.requested", "plugin.approval.requested", "o.approval.requested" -> {
+      "exec.approval.requested", "plugin.approval.requested", "aurotrone.approval.requested" -> {
         if (kind != GatewayApprovalKind.Exec && captureGatewayMethods().approvalRpcFamily != GatewayApprovalRpcFamily.Canonical) return
         val approvalId = parseExecApprovalEventId(payloadJson)
         val discovered = payloadJson?.let { runCatching { parseGatewayExecApprovalListEntry(json.parseToJsonElement(it), kind) }.getOrNull() }
@@ -6033,7 +6033,7 @@ class NodeRuntime internal constructor(
         }
       }
 
-      "exec.approval.resolved", "plugin.approval.resolved", "o.approval.resolved" -> {
+      "exec.approval.resolved", "plugin.approval.resolved", "aurotrone.approval.resolved" -> {
         val approvalId = parseExecApprovalEventId(payloadJson) ?: return
         val methodsSnapshot = captureGatewayMethods()
         when (methodsSnapshot.approvalRpcFamily) {
@@ -7022,7 +7022,7 @@ class NodeRuntime internal constructor(
       modelCatalogRefreshGuard.publishGatewayRefresh(gatewayScope, refreshGeneration) {
         modelCatalogNeedsStatusRefresh = true
       }
-      Log.w("ORuntime", "Model catalog refresh failed: ${err::class.java.simpleName}")
+      Log.w("AurotroneRuntime", "Model catalog refresh failed: ${err::class.java.simpleName}")
     } finally {
       modelCatalogRefreshGuard.publishGatewayRefresh(gatewayScope, refreshGeneration) {
         modelCatalogRefresh = null
@@ -8518,7 +8518,7 @@ class NodeRuntime internal constructor(
       _sessionCatalogAvailable.value = sessionCatalogAvailableFor(advertisedMethods, _operatorScopes.value)
       _sessionDiffAvailable.value = GatewayMethod.SessionsDiff.rawValue in advertisedMethods
       _desktopObserveAvailable.value = GatewayMethod.DesktopObserve.rawValue in advertisedMethods
-      systemAgentChatSupported.value = GatewayMethod.AurotroneChat.rawValue in advertisedMethods
+      systemAgentChatSupported.value = GatewayMethod.OpenauroChat.rawValue in advertisedMethods
       gatewayMethodsEpoch.update { it + 1 }
     }
   }

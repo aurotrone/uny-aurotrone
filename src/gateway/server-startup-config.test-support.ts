@@ -5,7 +5,7 @@ import {
   getRuntimeAuthProfileStoreSnapshotsRevision,
   prepareRuntimeAuthProfileStoreSnapshots,
 } from "../agents/auth-profiles/runtime-snapshots.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createEmptyRuntimeWebToolsMetadata } from "../secrets/runtime-fast-path.js";
 import type { PreparedSecretsRuntimeSnapshot } from "../secrets/runtime.js";
 import { createRuntimeSecretsActivator } from "./server-startup-config.js";
@@ -25,7 +25,7 @@ export function createTestRuntimeSecretsActivator(
 }
 
 export function createMockRuntimeSecretsActivator(
-  prepare: (config: OConfig) => Promise<PreparedSecretsRuntimeSnapshot> = async (config) =>
+  prepare: (config: AurotroneConfig) => Promise<PreparedSecretsRuntimeSnapshot> = async (config) =>
     makePreparedSecretsSnapshot(config),
 ) {
   const prepareSnapshot = vi.fn<
@@ -36,7 +36,7 @@ export function createMockRuntimeSecretsActivator(
 }
 
 export function makePreparedSecretsSnapshot(
-  config: OConfig,
+  config: AurotroneConfig,
   overrides: Omit<Partial<PreparedSecretsRuntimeSnapshot>, "authStores"> & {
     authStores?: Parameters<typeof prepareRuntimeAuthProfileStoreSnapshots>[0];
   } = {},

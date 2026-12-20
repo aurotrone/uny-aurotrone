@@ -1,4 +1,4 @@
-import * as runtimeEnv from "o/plugin-sdk/runtime-env";
+import * as runtimeEnv from "aurotrone/plugin-sdk/runtime-env";
 import { afterEach, expect, it, vi } from "vitest";
 import { rememberIMessageReplyCache, resolveIMessageMessageId } from "./monitor-reply-cache.js";
 import {

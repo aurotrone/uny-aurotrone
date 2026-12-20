@@ -26,7 +26,7 @@ source "$SCRIPT_DIR/podman/common.sh"
 PLATFORM_NAME="$(uname -s 2>/dev/null || echo unknown)"
 
 run_podman_detached() {
-  o_host_timeout_cmd "$PODMAN_RUN_TIMEOUT" podman run "$@"
+  aurotrone_host_timeout_cmd "$PODMAN_RUN_TIMEOUT" podman run "$@"
 }
 
 ensure_safe_existing_regular_file() {
@@ -92,7 +92,7 @@ if [[ -z "$EFFECTIVE_HOME" ]]; then
   EFFECTIVE_HOME="$(resolve_user_home "$EFFECTIVE_USER")"
 fi
 if [[ "$(id -u)" -eq 0 ]]; then
-  fail "Run run-o-podman.sh as your normal user so Podman stays rootless."
+  fail "Run run-aurotrone-podman.sh as your normal user so Podman stays rootless."
 fi
 
 if [[ "${1:-}" == "setup-host" ]]; then
@@ -125,8 +125,8 @@ if [[ -f "$ENV_FILE" ]]; then
 fi
 
 WORKSPACE_DIR="${AUROTRONE_WORKSPACE_DIR:-$CONFIG_DIR/workspace}"
-CONTAINER_NAME="${AUROTRONE_PODMAN_CONTAINER:-o}"
-AUROTRONE_IMAGE="${AUROTRONE_PODMAN_IMAGE:-${AUROTRONE_IMAGE:-o:local}}"
+CONTAINER_NAME="${AUROTRONE_PODMAN_CONTAINER:-aurotrone}"
+AUROTRONE_IMAGE="${AUROTRONE_PODMAN_IMAGE:-${AUROTRONE_IMAGE:-aurotrone:local}}"
 PODMAN_PULL="${AUROTRONE_PODMAN_PULL:-never}"
 PODMAN_RUN_TIMEOUT="${AUROTRONE_PODMAN_RUN_TIMEOUT:-600s}"
 HOST_GATEWAY_PORT="${AUROTRONE_PODMAN_GATEWAY_HOST_PORT:-${AUROTRONE_GATEWAY_PORT:-18789}}"

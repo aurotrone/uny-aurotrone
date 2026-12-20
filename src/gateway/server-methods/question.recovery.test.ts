@@ -45,7 +45,7 @@ import {
 } from "../../sessions/session-controller.state.js";
 import { AsyncWorkScope } from "../../shared/async-work-scope.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createAgentRuntimeApprovalAuthorityValidator } from "../agent-runtime-approval-authority.js";
 import { QuestionManager } from "../question-manager.js";
 import { createQuestionHandlers } from "./question.js";
@@ -222,7 +222,7 @@ function startQuestionTool(toolCallId: string) {
 }
 
 it("keeps an accepted one-hour question alive through default diagnostic recovery", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const recovery = vi.fn(recoverStuckDiagnosticSession);
     startGatewayDiagnosticHeartbeat(
       createTestGatewayScheduler("fake-timers"),
@@ -268,7 +268,7 @@ function recover(target = operation, advanceMs = 930_000) {
 }
 
 it("keeps a replacement alive when a heartbeat expires its pending question", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const heartbeatAtMs = Date.now() + 900_000;
     const recovery = vi.fn(recoverStuckDiagnosticSession);
     const replacement: EmbeddedAgentQueueHandle = {
@@ -315,7 +315,7 @@ it("keeps a replacement alive when a heartbeat expires its pending question", as
 });
 
 it("keeps resumed question work alive when attention reporting settles the question", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const recovery = vi.fn(recoverStuckDiagnosticSession);
     startGatewayDiagnosticHeartbeat(
       createTestGatewayScheduler("fake-timers"),

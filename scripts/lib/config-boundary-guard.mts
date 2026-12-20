@@ -181,7 +181,7 @@ const BROAD_CONFIG_RUNTIME_GUARDS = [
 ].map((pattern) => ({
   pattern,
   replacement:
-    "use narrow plugin-sdk config subpaths instead of o/plugin-sdk/config-runtime",
+    "use narrow plugin-sdk config subpaths instead of aurotrone/plugin-sdk/config-runtime",
 }));
 
 export function collectDeprecatedInternalConfigApiViolations({
@@ -268,7 +268,7 @@ export function collectDeprecatedInternalConfigApiViolations({
       {
         pattern: /["']aurotrone\/plugin-sdk\/config-runtime["']/g,
         replacement:
-          "use narrow plugin-sdk config subpaths instead of o/plugin-sdk/config-runtime",
+          "use narrow plugin-sdk config subpaths instead of aurotrone/plugin-sdk/config-runtime",
       },
     ],
   );
@@ -285,7 +285,7 @@ export function collectDeprecatedInternalConfigApiViolations({
       {
         pattern:
           /ReturnType<typeof import\(["']aurotrone\/plugin-sdk\/(?:config-runtime|memory-core-host-runtime-core)["']\)\.(?:loadConfig|writeConfigFile)>/,
-        replacement: "use OConfig or the explicit mutation helper type",
+        replacement: "use AurotroneConfig or the explicit mutation helper type",
       },
     ],
     (source, pattern) =>

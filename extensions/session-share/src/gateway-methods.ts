@@ -1,6 +1,6 @@
-import { prepareGatewayPublicationReaderV1 } from "o/plugin-sdk/gateway-runtime";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { prepareGatewayPublicationReaderV1 } from "aurotrone/plugin-sdk/gateway-runtime";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   sessionShareGatewayDeviceIds,
   sessionShareGatewaySourceEnabled,
@@ -15,9 +15,9 @@ import {
   SESSION_SHARE_CATALOG_READ_COMMAND,
 } from "./node-commands.js";
 
-type Request = Parameters<Parameters<OPluginApi["registerGatewayMethod"]>[1]>[0];
+type Request = Parameters<Parameters<AurotronePluginApi["registerGatewayMethod"]>[1]>[0];
 
-export function registerSessionShareGatewayMethods(api: OPluginApi) {
+export function registerSessionShareGatewayMethods(api: AurotronePluginApi) {
   for (const [method, command] of [
     ["session-share.list", SESSION_SHARE_LIST_COMMAND],
     ["session-share.read", SESSION_SHARE_READ_COMMAND],

@@ -3,7 +3,7 @@ import "../modal-dialog.tsx";
 import { afterEach, expect, it, vi } from "vitest";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
 import { startNativeLinkRouting } from "../../app/native-link-routing.ts";
-import { startOIdFeatureLifetime } from "../../lib/o-id/feature-lifetime.ts";
+import { startAurotroneIdFeatureLifetime } from "../../lib/aurotrone-id/feature-lifetime.ts";
 import { cleanupSolid } from "../../test-helpers/mount-solid.ts";
 import { BROWSER_PANEL_TOGGLE_EVENT } from "../panel-toggle-contract.ts";
 import { showDeviceSignInDialog } from "./device-sign-in-dialog.tsx";
@@ -16,12 +16,12 @@ afterEach(() => {
 });
 
 it("opens Aurotrone ID in the system browser, not the in-app browser panel", async () => {
-  const endFeature = startOIdFeatureLifetime();
+  const endFeature = startAurotroneIdFeatureLifetime();
   const postLink = vi.fn();
   vi.stubGlobal("webkit", {
     messageHandlers: {
-      oLink: { postMessage: postLink },
-      oBrowser: { postMessage: vi.fn() },
+      aurotroneLink: { postMessage: postLink },
+      aurotroneBrowser: { postMessage: vi.fn() },
     },
   });
   const routing = startNativeLinkRouting();

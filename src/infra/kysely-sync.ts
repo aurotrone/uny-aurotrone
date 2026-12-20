@@ -29,7 +29,7 @@ import {
   type PostgresSqlConnection,
 } from "./sql-connection.js";
 import {
-  OPostgresDialect,
+  AurotronePostgresDialect,
   sqliteNumberSetFragments,
   sqliteStringSetEntriesFragments,
   sqliteStringSetFragments,
@@ -58,7 +58,7 @@ const compileOnlySqliteDialect = new SqliteDialect({
 });
 
 const postgresKyselyByDatabase = new WeakMap<PostgresSqlConnection, Kysely<unknown>>();
-const compileOnlyPostgresDialect = new OPostgresDialect({
+const compileOnlyPostgresDialect = new AurotronePostgresDialect({
   pool: async () => {
     throw new Error("getNodeSqliteKysely() returns a compile-only Kysely facade.");
   },

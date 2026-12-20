@@ -22,8 +22,8 @@ import {
 import { upsertSessionUpstreamLink } from "../sessions/session-upstream-links.js";
 import { readSessionUpstreamLinkInDatabase } from "../sessions/session-upstream-links.kernel.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import * as stateWorker from "../state/o-state-worker-store.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import * as stateWorker from "../state/aurotrone-state-worker-store.js";
 import { connectUserModelAccount, readUserModelAuthProfile } from "../state/user-model-accounts.js";
 import "../test-utils/prepare-compiled-subprocesses.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
@@ -71,7 +71,7 @@ async function prepareClosingGateway(signal: AbortSignal) {
   const kernel = fixture.kernels.get(port);
   assert(kernel);
   const options = { env: fixture.state.env };
-  const shared = openOStateDatabase(options).db;
+  const shared = openAurotroneStateDatabase(options).db;
   const accepted = createDeferredCore();
   const track = <T>(task: Promise<T>) => {
     pending.push(task);
@@ -90,7 +90,7 @@ async function prepareClosingGateway(signal: AbortSignal) {
     trackConnection<T>(run: () => Promise<T>) {
       return track(kernel.connectionWork.track(run));
     },
-    sql: (query: string) => openOStateDatabase(options).db.prepare(query),
+    sql: (query: string) => openAurotroneStateDatabase(options).db.prepare(query),
     holdCommand(type: string) {
       probe.command(stateWorker, async (command, executeOptions, scope) => {
         if (command.type === type) {
@@ -258,7 +258,7 @@ it("joins notice cleanup and upstream deletion after close prelude", async ({ si
       "SELECT notified_sequence FROM session_watch_cursors WHERE watcher_session_key = ? AND target_session_key = ?",
     ).get(watcher, target),
   ).toEqual({ notified_sequence: 3 });
-  const reopened = openOStateDatabase(options).db;
+  const reopened = openAurotroneStateDatabase(options).db;
   expect([
     readSessionUpstreamLinkInDatabase(reopened, deletedTarget, "main"),
     sql("SELECT 1 FROM session_watch_cursors WHERE watcher_session_key = ?").get(resetWatcher),

@@ -17,7 +17,7 @@ import * as pluginLifecycle from "../../plugins/plugin-lifecycle-lease.js";
 import { withCommandProcessScope } from "../../process/exec-spawn.js";
 import { expectCallCount as expectCalls } from "../../test-utils/mock-call-assertions.js";
 import { restoreMocksAndEnvs } from "../../test-utils/mock-cleanup.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { VERSION } from "../../version.js";
 import { createUpdateCliBaseSnapshot } from "./update-cli-config.test-support.js";
 import { createPostCorePluginUpdateResult } from "./update-command-plugins-internals.js";
@@ -303,7 +303,7 @@ describe("candidate convergence Doctor dispatch authority", () => {
         order.push("converge");
         return candidateResult({ changed: false });
       });
-      await withOTestState({ label: "current-core-channel" }, async (state) => {
+      await withAurotroneTestState({ label: "current-core-channel" }, async (state) => {
         const { runId } = createUpdateRun({ trigger: "cli" }, { env: state.env });
         await converge({
           coreAlreadyCurrent: true,
@@ -402,7 +402,7 @@ describe("candidate convergence Doctor dispatch authority", () => {
   it.each(["prepared source", "package"] as const)(
     "leaves unused plugin state untouched during %s runtime completion",
     async (installation) => {
-      const root = tempDirs.make("o-runtime-completion-");
+      const root = tempDirs.make("aurotrone-runtime-completion-");
       const state = path.join(root, "unavailable-state");
       await fs.writeFile(state, "not a state directory");
       await writeFixtureJson(path.join(root, "package.json"), { version: VERSION });
@@ -436,7 +436,7 @@ describe("candidate convergence Doctor dispatch authority", () => {
   ])(
     "compares the activated Git fact after convergence ($scenario, candidate=$candidateRuntime)",
     async ({ candidateRuntime, scenario }) => {
-      const root = tempDirs.make("o-git-verification-");
+      const root = tempDirs.make("aurotrone-git-verification-");
       const dist = path.join(root, "dist");
       const writer = path.join(dist, "io.write-fixture.mjs");
       const entry = path.join(dist, "entry.mjs");
@@ -592,7 +592,7 @@ await fs.writeFile(process.env.AUROTRONE_UPDATE_POST_CORE_RESULT_PATH, ${JSON.st
         "./update-command-resume.js",
       );
       mocks.convergeCandidate.mockImplementation(actualResume.convergePostCoreUpdatePlugins);
-      const result = await withOTestState(
+      const result = await withAurotroneTestState(
         { label: "declined-post-core-handoff" },
         async (state) => {
           const { runId } = createUpdateRun({ trigger: "cli" }, { env: state.env });

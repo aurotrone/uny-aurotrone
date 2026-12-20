@@ -43,7 +43,7 @@ the supplied code into `Paste setup code` and tap `Connect`.
 6. Confirm the `Notifications` permission shows `Granted`.
 
 If notifications were previously denied, use the row's `Open System Settings…`
-action to change the permission in iOS Settings, then return to O.
+action to change the permission in iOS Settings, then return to Aurotrone.
 
 ## Chat
 
@@ -112,7 +112,7 @@ Tell me when you can hear me.
 Name one animal.
 ```
 
-7. Listen for a spoken answer without reopening O.
+7. Listen for a spoken answer without reopening Aurotrone.
 
 Expected result: the assistant names an animal aloud while Aurotrone remains in
 the background. Reopen Aurotrone and confirm that response appears in chat and
@@ -276,5 +276,5 @@ medical advice.
 7. Tap `Send to Aurotrone`.
 
 Expected result: the Aurotrone share extension sends the shared Safari page to
-the live review Gateway and shows `Sent to O.` Returning to Aurotrone
+the live review Gateway and shows `Sent to Aurotrone.` Returning to Aurotrone
 and opening `Home` shows the shared `Example Domain` page or its URL in chat.

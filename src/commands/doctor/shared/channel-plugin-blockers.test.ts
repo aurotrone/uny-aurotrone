@@ -1,6 +1,6 @@
 import { expectDefined } from "@aurotrone/normalization-core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import * as manifestRegistry from "../../../plugins/manifest-registry.js";
 import { clearPluginMetadataLifecycleCaches } from "../../../plugins/plugin-metadata-lifecycle.js";
 import { createPluginManifestRecordFixture } from "../../../plugins/plugin-metadata.test-support.js";
@@ -49,7 +49,7 @@ function mockManifestPlugins(plugins: manifestRegistry.PluginManifestRecord[]) {
 const discordChannels = { discord: { enabled: true, token: "configured" } };
 const legacyChannels = { "legacy-chat": { token: "configured" } };
 const disabledDiscord = { discord: { enabled: false } };
-const workspaceSource: OConfig = {
+const workspaceSource: AurotroneConfig = {
   channels: { "workspace-chat": { enabled: true } },
   plugins: { allow: ["browser"], entries: { "workspace-chat": { enabled: true } } },
 };
@@ -60,10 +60,10 @@ const irc = () =>
 type ScanCase = [
   name: string,
   plugins: manifestRegistry.PluginManifestRecord[],
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   expected: Blocker[],
   env?: NodeJS.ProcessEnv,
-  source?: OConfig,
+  source?: AurotroneConfig,
   options?: Parameters<typeof scan>[3],
 ];
 

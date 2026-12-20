@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createWindowsCmdShimFixture } from "o/plugin-sdk/test-env";
+import { createWindowsCmdShimFixture } from "aurotrone/plugin-sdk/test-env";
 
 export async function createNativeModelPickerCliFixture(fixtureRoot: string) {
   const cliPath = path.join(fixtureRoot, process.platform === "win32" ? "claude.cjs" : "claude");

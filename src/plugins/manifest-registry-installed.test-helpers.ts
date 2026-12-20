@@ -11,7 +11,7 @@ export function createIndex(rootDir: string): InstalledPluginIndex {
     plugins: [
       {
         pluginId: "installed",
-        manifestPath: path.join(rootDir, "o.plugin.json"),
+        manifestPath: path.join(rootDir, "aurotrone.plugin.json"),
         manifestHash: "manifest-hash",
         source: path.join(rootDir, "index.ts"),
         rootDir,

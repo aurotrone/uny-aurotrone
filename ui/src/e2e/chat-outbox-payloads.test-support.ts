@@ -35,7 +35,7 @@ export const outboxPageOptions = {
 export const outboxButton = (target: Page | Locator, name: string) =>
   target.getByRole("button", { name, exact: true });
 export const outboxPaneFor = (page: Page) =>
-  page.locator('o-chat-pane[aria-hidden="false"]');
+  page.locator('aurotrone-chat-pane[aria-hidden="false"]');
 export const outboxComposerFor = (page: Page) =>
   outboxPaneFor(page).locator(".agent-chat__composer-combobox textarea");
 export const sendOutboxMessage = (page: Page) =>
@@ -53,7 +53,7 @@ export const expectOutboxPayload = async (page: Page, key: string) =>
 export async function readOutboxQueue(page: Page): Promise<ChatQueueItem[]> {
   return page.evaluate(() =>
     Object.keys(sessionStorage)
-      .filter((key) => key.startsWith("o.control.chatComposer.v4:"))
+      .filter((key) => key.startsWith("aurotrone.control.chatComposer.v4:"))
       .flatMap((key) => {
         const store = JSON.parse(sessionStorage.getItem(key)!) as {
           sessions: Record<string, { queue?: ChatQueueItem[] }>;
@@ -66,7 +66,7 @@ export async function readOutboxQueue(page: Page): Promise<ChatQueueItem[]> {
 export async function countOutboxPayloads(page: Page): Promise<number> {
   return page.evaluate(async () => {
     const database = await new Promise<IDBDatabase>((resolve, reject) => {
-      const request = indexedDB.open("o-control-ui");
+      const request = indexedDB.open("aurotrone-control-ui");
       request.onsuccess = () => resolve(request.result);
       request.addEventListener("error", () =>
         reject(request.error ?? new Error("IndexedDB request failed")),

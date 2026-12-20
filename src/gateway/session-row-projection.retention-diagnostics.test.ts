@@ -9,7 +9,7 @@ import {
   waitForDiagnosticEventsDrained,
   type DiagnosticEventPayload,
 } from "../infra/diagnostic-events.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { expectCollected } from "../test-utils/retention.js";
 import { prepareSessionRowPublication } from "./session-row-presentation.js";
 import {
@@ -52,7 +52,7 @@ it("samples the actual resident inventory and releases diagnostics with each pro
     return observed;
   }
   try {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const cfg = { agents: { entries: { main: {} } } };
       setRuntimeConfigSnapshot(cfg);
       const key = "agent:main:retention-diagnostic";

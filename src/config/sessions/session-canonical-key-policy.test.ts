@@ -8,8 +8,8 @@ import * as databaseAdmissions from "../../infra/sqlite-database-admission.js";
 import { withSqlitePostCommitPublications as withPublications } from "../../infra/sqlite-post-commit.js";
 import { admitSqliteSchema, runSqliteReadOperationSync } from "../../infra/sqlite-schema-facts.js";
 import { runSqliteDeferredTransactionSync as transaction } from "../../infra/sqlite-transaction.js";
-import { ensureSessionKeyContractSchemaInTransaction } from "../../state/o-agent-db-schema-helpers.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "../../state/o-agent-schema.js";
+import { ensureSessionKeyContractSchemaInTransaction } from "../../state/aurotrone-agent-db-schema-helpers.js";
+import { AUROTRONE_AGENT_SCHEMA_SQL } from "../../state/aurotrone-agent-schema.js";
 import {
   assertCanonicalSqliteSessionKeysCurrent,
   readCanonicalSessionMainKey as readKey,

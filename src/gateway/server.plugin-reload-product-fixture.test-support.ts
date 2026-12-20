@@ -49,7 +49,7 @@ export async function writePlugin(
     JSON.stringify({ name: PLUGIN, version: "1.0.0", aurotrone: { extensions: ["./index.cjs"] } }),
   );
   await fs.writeFile(
-    path.join(root, "o.plugin.json"),
+    path.join(root, "aurotrone.plugin.json"),
     JSON.stringify({
       id: PLUGIN,
       contracts: { tools: [TOOL] },
@@ -101,7 +101,7 @@ export async function definePluginReloadProductTest(
   const databasePath = process.env.AUROTRONE_TEST_PRIVATE_HANDOFF_PATH;
   if (databasePath) {
     assert.equal(
-      Reflect.get(globalThis, Symbol.for("o.test.privateHandoffGuard")),
+      Reflect.get(globalThis, Symbol.for("aurotrone.test.privateHandoffGuard")),
       databasePath,
     );
     assert.equal(path.resolve(databasePath), databasePath);
@@ -111,7 +111,7 @@ export async function definePluginReloadProductTest(
     ) as typeof import("@aurotrone/fs-safe/secure-temp-root");
     assert.equal(
       resolveSecureTempRoot({
-        preferredDir: "/tmp/o",
+        preferredDir: "/tmp/aurotrone",
         fallbackPrefix: "aurotrone",
         skipPreferredOnWindows: true,
       }),

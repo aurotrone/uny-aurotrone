@@ -195,7 +195,7 @@ describe("OpenAI Responses provider prompt observer", () => {
     const options = { ...sdkOptions, transport: "sse", reasoningEffort: "low" };
     sdkState.outcomes = ["resp_first", "resp_next"].map((id) => fixtures.completedSdkResponse(id));
     const first = await managedResult(model, context, options);
-    expect(first).toHaveProperty("oResponsesInputReplay.reasoning.prefixHash");
+    expect(first).toHaveProperty("aurotroneResponsesInputReplay.reasoning.prefixHash");
 
     context.messages.push(
       freezeJsonSnapshot(first),
@@ -206,7 +206,7 @@ describe("OpenAI Responses provider prompt observer", () => {
     const encoded = stringify.mock.calls.map(([value]) => value);
     stringify.mockRestore();
 
-    expect(second).toHaveProperty("oResponsesInputReplay.reasoning.prefixHash");
+    expect(second).toHaveProperty("aurotroneResponsesInputReplay.reasoning.prefixHash");
     expect(encoded.filter((value) => value === nextQuestion)).toHaveLength(1);
     expect(encoded.filter((value) => value === historicalToolText)).toHaveLength(0);
   });
@@ -369,8 +369,8 @@ describe("OpenAI Responses provider prompt observer", () => {
       },
     });
     const options = {
-      oCodeModeToolSurface: true,
-      oCodeModeAllowedHostedToolTypes: new Set(["web_search"]),
+      aurotroneCodeModeToolSurface: true,
+      aurotroneCodeModeAllowedHostedToolTypes: new Set(["web_search"]),
       onPayload: async (payload: unknown) => {
         await Promise.resolve();
         const request = payload as { metadata?: Record<string, string> };

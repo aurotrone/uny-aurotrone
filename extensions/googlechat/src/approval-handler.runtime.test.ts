@@ -1,10 +1,10 @@
 import type {
   ExecApprovalPendingView,
   ResolvedApprovalView,
-} from "o/plugin-sdk/approval-handler-runtime";
-import { resolveExecApprovalCommandDisplay } from "o/plugin-sdk/approval-reply-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+} from "aurotrone/plugin-sdk/approval-handler-runtime";
+import { resolveExecApprovalCommandDisplay } from "aurotrone/plugin-sdk/approval-reply-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { beforeEach, expect, it, vi } from "vitest";
 import type { ResolvedGoogleChatAccount } from "./accounts.js";
 import {
@@ -44,7 +44,7 @@ const account = {
   },
 } as ResolvedGoogleChatAccount;
 
-const cfg: OConfig = {
+const cfg: AurotroneConfig = {
   channels: {
     googlechat: { ...account.config, allowFrom: ["users/123"] },
   },
@@ -314,7 +314,7 @@ it("uses the named Chat action when app-url add-on principal binding is absent",
     },
   });
 
-  expect(JSON.stringify(pendingPayload.cardsV2)).toContain("o.approval");
+  expect(JSON.stringify(pendingPayload.cardsV2)).toContain("aurotrone.approval");
   expect(JSON.stringify(pendingPayload.cardsV2)).not.toContain(
     "https://chat-app.example.test/googlechat",
   );

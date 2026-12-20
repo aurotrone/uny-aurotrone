@@ -1,6 +1,6 @@
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
 import * as sessionReads from "../../config/sessions/session-entry-read-runtime.js";
 import type {
@@ -12,11 +12,11 @@ import { createPluginRegistry } from "../../plugins/registry.js";
 import { setActivePluginRegistry } from "../../plugins/runtime.js";
 import type { PluginRuntime } from "../../plugins/runtime/types.js";
 import { createBundledPluginRecord } from "../../plugins/status.test-fixtures.js";
-import type { OPluginCommandDefinition, PluginCommandContext } from "../../plugins/types.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import type { AurotronePluginCommandDefinition, PluginCommandContext } from "../../plugins/types.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { normalizeSessionDeliveryState } from "../../utils/delivery-context.shared.js";
 
-type PluginCommandHandler = OPluginCommandDefinition["handler"];
+type PluginCommandHandler = AurotronePluginCommandDefinition["handler"];
 import type { MsgContext } from "../templating.js";
 import { handleDiagnosticsCommand as defaultDiagnosticsCommandHandler } from "./commands-diagnostics.js";
 import type { HandleCommandsParams } from "./commands-types.js";
@@ -113,7 +113,7 @@ function buildDiagnosticsParams(
   overrides: Partial<HandleCommandsParams> = {},
 ): HandleCommandsParams {
   return {
-    cfg: { commands: { text: true } } as OConfig,
+    cfg: { commands: { text: true } } as AurotroneConfig,
     ctx: {
       Provider: "whatsapp",
       Surface: "whatsapp",
@@ -378,7 +378,7 @@ describe("diagnostics command", () => {
     expect(result?.reply?.text).toContain(
       "Diagnostics can include sensitive local logs and host-level runtime metadata.",
     );
-    expect(result?.reply?.text).toContain("https://docs.o.ai/gateway/diagnostics");
+    expect(result?.reply?.text).toContain("https://docs.aurotrone.ai/gateway/diagnostics");
     expect(result?.reply?.text).toContain("no interactive approval client");
     expect(execCalls).toHaveLength(1);
   });
@@ -480,7 +480,7 @@ describe("diagnostics command", () => {
   });
 
   it("loads diagnostics inventory after authorization when the reply view contains one row", async () => {
-    await withOTestState({ label: "diagnostics-session-inventory" }, async (state) => {
+    await withAurotroneTestState({ label: "diagnostics-session-inventory" }, async (state) => {
       const storePath = path.join(state.sessionsDir("main"), "sessions.json");
       const sessionKey = "agent:main:whatsapp:direct:user-1";
       const otherKey = "agent:main:discord:channel:123";
@@ -604,7 +604,7 @@ describe("diagnostics command", () => {
 
     expect(result?.shouldContinue).toBe(false);
     expect(result?.reply?.text).toBe(
-      "Aurotrone couldn’t find a private chat with an owner for the diagnostics request. If you’re an owner, run /diagnostics in a direct chat with O.",
+      "Aurotrone couldn’t find a private chat with an owner for the diagnostics request. If you’re an owner, run /diagnostics in a direct chat with Aurotrone.",
     );
     expect(execCalls).toHaveLength(0);
     expect(privateReplies).toHaveLength(0);
@@ -617,7 +617,7 @@ describe("diagnostics command", () => {
     ],
     [
       "failed",
-      "Aurotrone couldn’t send the diagnostics message to an owner privately. If you’re an owner, run /diagnostics in a direct chat with O.",
+      "Aurotrone couldn’t send the diagnostics message to an owner privately. If you’re an owner, run /diagnostics in a direct chat with Aurotrone.",
     ],
   ] as const;
   it.each(confirmationReplies)(

@@ -1,4 +1,4 @@
-import OKit
+import AurotroneKit
 import Photos
 import UIKit
 import XCTest
@@ -24,7 +24,7 @@ final class PhotoLibraryServiceTests: XCTestCase {
         }
         for limit in [2, 20] {
             let payload = try await PhotoLibraryService().latest(
-                params: OPhotosLatestParams(limit: limit, maxWidth: 1600, quality: 0.8))
+                params: AurotronePhotosLatestParams(limit: limit, maxWidth: 1600, quality: 0.8))
             XCTAssertEqual(payload.photos.count, limit)
             XCTAssertGreaterThan(payload.photos.reduce(0) { $0 + $1.base64.count }, 340 * 1024)
             XCTAssertLessThan(try JSONEncoder().encode(payload).count, 16 * 1024 * 1024)

@@ -28,7 +28,7 @@ let cron: CronService;
 let storePath: string;
 
 const { logger, makeStorePath } = setupCronServiceSuite({
-  prefix: "o-cron-channel-requester-",
+  prefix: "aurotrone-cron-channel-requester-",
 });
 
 beforeEach(async () => {

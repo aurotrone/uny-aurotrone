@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { runPluginRegisterSyncInRegistry } from "../plugins/loader-module-runtime.js";
 import { createPluginRecord } from "../plugins/loader-records.js";
 import { createTestPluginRegistry } from "../plugins/registry-runtime.test-helpers.js";
@@ -14,7 +14,7 @@ export const unavailable = <Reason extends UnavailableReason>(
 });
 
 export function createDecisionRegistry(
-  config: OConfig,
+  config: AurotroneConfig,
   provider: DecisionProviderV1 | DecisionProviderV2,
 ) {
   const builder = createTestPluginRegistry();

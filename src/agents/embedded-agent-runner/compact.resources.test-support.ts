@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import type { AgentCompactionConfig } from "../../config/types.agent-defaults.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createColdPluginFixture } from "../../plugins/test-helpers/cold-plugin-fixtures.js";
 import { makeProviderModelFixture } from "../test-helpers/provider-model-fixture.js";
 
@@ -52,7 +52,7 @@ export function createCompactionResourceProvider(options: {
       slots: { memory: "none" },
       entries: { [providerId]: { enabled: true } },
     },
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
   fs.writeFileSync(
     plugin.runtimeSource,
     `module.exports = {

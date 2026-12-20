@@ -1,7 +1,7 @@
 import type { MessagingToolSend } from "../../agents/embedded-agent-messaging.types.js";
 import { getChannelPlugin } from "../../channels/plugins/index.js";
 import type { ReplyToMode } from "../../config/types.base.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   setReplyPayloadMetadata,
   isRenderablePayload,
@@ -26,7 +26,7 @@ import {
 import type { AdmittedFollowupTurn } from "./reply-turn-admission.types.js";
 
 type FollowupDeliveryRoute = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   currentMessageId?: string;
   hasRepliedRef?: { value: boolean };
   implicitReplyToId?: string;

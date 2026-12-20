@@ -58,7 +58,7 @@ export function resolveResetWindowStart(entries: SessionEntry[]): number {
 }
 
 function stoppedPromptKey(message: object): string | undefined {
-  const abort = asOptionalRecord(asOptionalRecord(message)?.oAbort);
+  const abort = asOptionalRecord(asOptionalRecord(message)?.aurotroneAbort);
   return abort?.aborted === true && typeof abort.runId === "string"
     ? buildRunUserTurnIdempotencyKey(abort.runId)
     : undefined;

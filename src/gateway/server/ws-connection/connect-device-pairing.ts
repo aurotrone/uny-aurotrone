@@ -34,9 +34,9 @@ import {
 } from "../../device-token-client-lifecycle.js";
 import { normalizeNodeHostCompatibilityMetadata } from "../../node-legacy-protocol-filter.js";
 import { isScopelessNodePairingRequest } from "../../node-pairing-auto-approve.js";
-import { recordDeviceTokenPeer } from "../../o-id/device-token-binding.js";
-import { approveOIdNodePairing } from "../../o-id/node-pairing.js";
-import { browserChannelGuard } from "../../o-id/tunnel-principal.js";
+import { recordDeviceTokenPeer } from "../../aurotrone-id/device-token-binding.js";
+import { approveAurotroneIdNodePairing } from "../../aurotrone-id/node-pairing.js";
+import { browserChannelGuard } from "../../aurotrone-id/tunnel-principal.js";
 import { isNamedOperatorRoleEnforcementEnabled } from "../../operator-role-enforcement.js";
 import { normalizeChromeExtensionOrigin } from "../../origin-check.js";
 import { broadcastRejectedDevicePairing } from "../../pairing-events.js";
@@ -58,7 +58,7 @@ import {
 import { createGatewayConnectDeviceTokenPreparation } from "./connect-device-tokens.js";
 import { authorizeExistingGatewayDevice } from "./connect-existing-device.js";
 import { startGatewayNodePairingSshApproval } from "./connect-node-pairing-ssh.js";
-import { prepareOIdMemberConnect } from "./connect-o-id-member-grant.js";
+import { prepareAurotroneIdMemberConnect } from "./connect-aurotrone-id-member-grant.js";
 import {
   resolveLocalPairingApproval,
   resolvePairingApprovalPlan,
@@ -88,7 +88,7 @@ export async function authorizeGatewayConnectDevice(
       hasHumanIdentity: Boolean(
         state.authResult.user ||
         state.authResult.delegation ||
-        state.authResult.oId ||
+        state.authResult.aurotroneId ||
         state.remoteIngressPrincipal,
       ),
     });
@@ -145,7 +145,7 @@ export async function authorizeGatewayConnectDevice(
   } = state;
   const isConnectAuthorizationCurrent = () =>
     resolveGatewayConnectPolicyFailure(context, state) === undefined;
-  const memberRoleScopes = await prepareOIdMemberConnect(
+  const memberRoleScopes = await prepareAurotroneIdMemberConnect(
     context,
     state,
     isConnectAuthorizationCurrent,
@@ -178,7 +178,7 @@ export async function authorizeGatewayConnectDevice(
   const sharedSecretOwner =
     authMethod === "token" ||
     authMethod === "password" ||
-    (authMethod === "trusted-proxy" && authResult.oId?.kind === "owner");
+    (authMethod === "trusted-proxy" && authResult.aurotroneId?.kind === "owner");
   if (
     roleConfiguredHumanOperator &&
     configSnapshot.gateway?.roles?.default &&
@@ -193,7 +193,7 @@ export async function authorizeGatewayConnectDevice(
     });
     return undefined;
   }
-  const principal = authResult.oId;
+  const principal = authResult.aurotroneId;
   if (principal && principal.kind !== "node" && principal.authority && "v" in principal.authority) {
     if (state.startupPending) {
       await rejectGatewayStartupConnect(context);
@@ -385,25 +385,25 @@ export async function authorizeGatewayConnectDevice(
         broadcastRejectedDevicePairing(requestContext.broadcast, superseded, supersededResolvedAt);
       }
       let approved: Awaited<ReturnType<typeof approveDevicePairing>> | undefined;
-      const oIdNodePrincipal =
+      const aurotroneIdNodePrincipal =
         role === "node" &&
         connectParams.client.mode === "node" &&
         scopes.length === 0 &&
         reason === "not-paired" &&
         !existingPairedDevice &&
-        authResult.oId?.kind === "node"
-          ? authResult.oId
+        authResult.aurotroneId?.kind === "node"
+          ? authResult.aurotroneId
           : undefined;
       const inlineApprovalAttempted =
-        oIdNodePrincipal !== undefined ||
+        aurotroneIdNodePrincipal !== undefined ||
         operatorApprovalScopes !== null ||
         pairing.request.silent === true ||
         (role === "node" && reason === "role-upgrade" && plan.localApproval === "silent");
       if (inlineApprovalAttempted) {
-        if (oIdNodePrincipal) {
-          approved = await approveOIdNodePairing({
+        if (aurotroneIdNodePrincipal) {
+          approved = await approveAurotroneIdNodePairing({
             requestId: pairing.request.requestId,
-            principal: oIdNodePrincipal,
+            principal: aurotroneIdNodePrincipal,
             deviceId: device.id,
             publicKey: devicePublicKey,
             commands: connectParams.commands ?? [],
@@ -413,11 +413,11 @@ export async function authorizeGatewayConnectDevice(
             isCurrent: isConnectAuthorizationCurrent,
           });
         } else if (operatorApprovalScopes !== null && plan.operatorApprovalKind) {
-          if (authResult.oId) {
+          if (authResult.aurotroneId) {
             await recordDeviceTokenPeer({
               deviceId: device.id,
               role,
-              peerKey: authResult.oId.peerKey,
+              peerKey: authResult.aurotroneId.peerKey,
             });
           }
           approved = await approveDevicePairing(pairing.request.requestId, {
@@ -522,7 +522,7 @@ export async function authorizeGatewayConnectDevice(
         requestContext.broadcast("device.pair.requested", pairing.request, { dropIfSlow: true });
       }
       const sshVerifyStarted =
-        !authResult.oId &&
+        !authResult.aurotroneId &&
         startGatewayNodePairingSshApproval({
           context,
           state: { ...state, scopes, handoffBootstrapProfile },
@@ -743,7 +743,7 @@ export async function authorizeGatewayConnectDevice(
   const tokens =
     role === "operator"
       ? { deviceToken: null, bootstrapDeviceTokens: [], prepareDeviceTokens }
-      : await prepareDeviceTokens({ profileId: undefined, oIdMember: false });
+      : await prepareDeviceTokens({ profileId: undefined, aurotroneIdMember: false });
 
   return {
     ...state,

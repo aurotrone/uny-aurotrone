@@ -1,6 +1,6 @@
 import { tryResolveLegacyCompatibilityAgentId } from "../config/legacy.default-agent-owner.js";
 import { resolvePersistedSessionStoreOwnerForKey } from "../config/sessions/session-store-owner.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type {
   SessionEventSubscriberRegistry,
   SessionMessageSubscriberRegistry,
@@ -12,7 +12,7 @@ export function createSessionObserverAudience(params: {
   subscribers: SessionMessageSubscriberRegistry;
   sessionEventSubscribers?: SessionEventSubscriberRegistry;
   isVisible: (connId: string) => boolean;
-  getConfig: () => OConfig;
+  getConfig: () => AurotroneConfig;
 }) {
   const messageSubscriberKeys = (sessionKey: string, agentId: string): string[] => {
     const canonicalKeys = resolveSessionSubscriptionKeys(sessionKey, agentId);

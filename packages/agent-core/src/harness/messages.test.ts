@@ -7,7 +7,7 @@ import { convertToLlm, createCustomMessage } from "./messages.js";
 const timestamp = "2026-05-30T17:00:00.000Z";
 const userProjection = { role: "user", timestamp: Date.parse(timestamp) };
 const carrierProjection = { ...userProjection, runtimeContext: {}, runtimeContextCarrier: true };
-const carrierDetails = { source: "o-runtime-context", runtimeContextCarrier: true };
+const carrierDetails = { source: "aurotrone-runtime-context", runtimeContextCarrier: true };
 type Content = Message["content"];
 const textBlocks = (text: string) => [{ type: "text" as const, text }];
 const synthetic = (content: Content) => ({ ...userProjection, content, synthetic: true });
@@ -19,7 +19,7 @@ const facts = runtime("Aurotrone runtime context:\nfacts\nEnd Aurotrone runtime 
 function custom(
   content: Parameters<typeof createCustomMessage>[1],
   details: unknown = carrierDetails,
-  customType = "o.runtime-context",
+  customType = "aurotrone.runtime-context",
 ) {
   return createCustomMessage(customType, content, false, details, timestamp);
 }
@@ -75,7 +75,7 @@ it("preserves ordinary custom content ownership", () => {
 it.each([
   ["canonical", custom("facts"), facts],
   ["marker-only", custom("facts", { runtimeContextCarrier: true }), facts],
-  ["legacy", custom(legacy, { source: "o-runtime-context" }), runtime(textBlocks(legacy))],
+  ["legacy", custom(legacy, { source: "aurotrone-runtime-context" }), runtime(textBlocks(legacy))],
   [
     "extension content",
     custom("facts", { ...carrierDetails, source: "extension" }),

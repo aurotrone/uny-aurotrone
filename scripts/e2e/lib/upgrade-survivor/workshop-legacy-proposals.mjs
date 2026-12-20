@@ -43,7 +43,7 @@ const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const readJson = (filename) => JSON.parse(fs.readFileSync(filename, "utf8"));
 
 function databasePath(stateDir) {
-  return path.join(stateDir, "state", "o.sqlite");
+  return path.join(stateDir, "state", "aurotrone.sqlite");
 }
 
 export function seedWorkshopLegacyProposals(stateDir, artifactRoot) {
@@ -69,7 +69,7 @@ export function seedWorkshopLegacyProposals(stateDir, artifactRoot) {
       const supportBytes = `Preserved ${key} support.\n`;
       const bundle = path.posix.join(PROPOSALS_DIR, id, path.posix.dirname(draftFile));
       const record = {
-        schema: "o.skill-workshop.proposal.v1",
+        schema: "aurotrone.skill-workshop.proposal.v1",
         id,
         kind: "create",
         status,

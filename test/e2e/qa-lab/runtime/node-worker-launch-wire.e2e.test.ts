@@ -5,8 +5,8 @@ import { performance } from "node:perf_hooks";
 import { setTimeout as delay } from "node:timers/promises";
 import { promisify } from "node:util";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { GatewayClient } from "o/plugin-sdk/gateway-runtime";
-import { redactSensitiveText } from "o/plugin-sdk/logging-core";
+import { GatewayClient } from "aurotrone/plugin-sdk/gateway-runtime";
+import { redactSensitiveText } from "aurotrone/plugin-sdk/logging-core";
 import { describe, expect, it, onTestFailed } from "vitest";
 import { createQaGatewayChild } from "../../../../extensions/qa-lab/api.js";
 import type { AuditRunInspectResult } from "../../../../packages/gateway-protocol/src/index.js";
@@ -136,7 +136,7 @@ describe("node worker launch wire", () => {
       await runQaGatewayTestFixture(
         context,
         async ({ signal, createTempDir }) => {
-          const root = createTempDir("o-node-worker-launch-wire-");
+          const root = createTempDir("aurotrone-node-worker-launch-wire-");
           provider = await startMidturnProvider();
           markPhase("workspace publication");
           const published = (publishedResource = await createPublishedWireWorkspace(root));

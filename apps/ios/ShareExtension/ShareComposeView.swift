@@ -1,4 +1,4 @@
-import OKit
+import AurotroneKit
 import UIKit
 
 /// What the share sheet received, ready to draw.
@@ -124,7 +124,7 @@ final class ShareComposeView: UIView, UITextViewDelegate {
             name = agentName
             self.showsAppMark = false
             self.avatarView.image = nil
-            self.avatarView.backgroundColor = OIOSBrand.raisedSurface
+            self.avatarView.backgroundColor = AurotroneIOSBrand.raisedSurface
             self.avatarView.layer.cornerRadius = Metric.avatarSize / 2
             self.avatarView.layer.borderWidth = 1
             self.badgeLabel.text = text
@@ -298,9 +298,9 @@ final class ShareComposeView: UIView, UITextViewDelegate {
             let selected = key == self.selectedKey
             var configuration = UIButton.Configuration.filled()
             configuration.cornerStyle = .capsule
-            configuration.baseBackgroundColor = selected ? OIOSBrand.prominentFill : ShareColor.chipFill
+            configuration.baseBackgroundColor = selected ? AurotroneIOSBrand.prominentFill : ShareColor.chipFill
             configuration.baseForegroundColor = selected
-                ? OIOSBrand.prominentForeground : ShareColor.strongText
+                ? AurotroneIOSBrand.prominentForeground : ShareColor.strongText
             configuration.background.strokeColor = selected ? .clear : ShareColor.chipStroke
             configuration.background.strokeWidth = selected ? 0 : 0.5
             configuration.titleLineBreakMode = .byTruncatingTail
@@ -390,19 +390,19 @@ final class ShareComposeView: UIView, UITextViewDelegate {
         card.layer.borderColor = ShareColor.chipStroke.cgColor
 
         self.linkThumb.image = UIImage(systemName: "link")
-        self.linkThumb.tintColor = OIOSBrand.secondaryText
+        self.linkThumb.tintColor = AurotroneIOSBrand.secondaryText
         self.linkThumb.contentMode = .center
-        self.linkThumb.backgroundColor = OIOSBrand.raisedSurface
+        self.linkThumb.backgroundColor = AurotroneIOSBrand.raisedSurface
         self.linkThumb.clipsToBounds = true
         self.linkThumb.layer.cornerRadius = 6
         self.linkThumb.layer.cornerCurve = .continuous
 
         let titleLabel = self.label(title, font: ShareType.cardTitle, color: ShareColor.strongText)
-        let domainLabel = self.label(domain, font: ShareType.caption, color: OIOSBrand.secondaryText)
+        let domainLabel = self.label(domain, font: ShareType.caption, color: AurotroneIOSBrand.secondaryText)
         let globe = UIImageView(image: UIImage(
             systemName: "globe",
             withConfiguration: UIImage.SymbolConfiguration(font: ShareType.caption, scale: .small)))
-        globe.tintColor = OIOSBrand.secondaryText
+        globe.tintColor = AurotroneIOSBrand.secondaryText
         let domainRow = UIStackView(arrangedSubviews: [globe, domainLabel])
         domainRow.spacing = 4
         domainRow.alignment = .center
@@ -456,15 +456,15 @@ final class ShareComposeView: UIView, UITextViewDelegate {
 
         let paper = UIImageView(image: page ?? UIImage(systemName: "doc.text"))
         paper.contentMode = page == nil ? .center : .scaleAspectFill
-        paper.tintColor = OIOSBrand.secondaryText
-        paper.backgroundColor = page == nil ? OIOSBrand.raisedSurface : .white
+        paper.tintColor = AurotroneIOSBrand.secondaryText
+        paper.backgroundColor = page == nil ? AurotroneIOSBrand.raisedSurface : .white
         paper.clipsToBounds = true
         paper.layer.cornerRadius = 4
         paper.layer.borderWidth = 0.5
         paper.layer.borderColor = ShareColor.imageStroke.cgColor
         let nameLabel = self.label(name, font: ShareType.cardTitle, color: ShareColor.strongText)
         nameLabel.lineBreakMode = .byTruncatingMiddle
-        let detailLabel = self.label(detail, font: ShareType.caption, color: OIOSBrand.secondaryText)
+        let detailLabel = self.label(detail, font: ShareType.caption, color: AurotroneIOSBrand.secondaryText)
         let text = UIStackView(arrangedSubviews: [nameLabel, detailLabel])
         text.axis = .vertical
         text.spacing = 2
@@ -509,7 +509,7 @@ final class ShareComposeView: UIView, UITextViewDelegate {
     // MARK: - Setup
 
     private func configureSubviews() {
-        self.backgroundColor = OIOSBrand.canvas
+        self.backgroundColor = AurotroneIOSBrand.canvas
 
         var close = UIButton.Configuration.glass()
         close.cornerStyle = .capsule
@@ -540,17 +540,17 @@ final class ShareComposeView: UIView, UITextViewDelegate {
         self.nameLabel.accessibilityTraits.insert(.header)
         self.nameLabel.text = "Aurotrone"
 
-        self.card.backgroundColor = OIOSBrand.raisedSurface
+        self.card.backgroundColor = AurotroneIOSBrand.raisedSurface
         self.card.layer.cornerRadius = Metric.cardRadius
         self.card.layer.cornerCurve = .continuous
         self.card.layer.borderWidth = 0.5
-        self.card.layer.borderColor = OIOSBrand.border.cgColor
+        self.card.layer.borderColor = AurotroneIOSBrand.border.cgColor
         self.card.clipsToBounds = true
 
         self.toLabel.text = NSLocalizedString("To", comment: "Share extension label before the destination sessions")
         self.toLabel.font = ShareType.label
         self.toLabel.adjustsFontForContentSizeCategory = true
-        self.toLabel.textColor = OIOSBrand.secondaryText
+        self.toLabel.textColor = AurotroneIOSBrand.secondaryText
         self.toLabel.isAccessibilityElement = false
         self.chipScroll.showsHorizontalScrollIndicator = false
         self.chipScroll.alwaysBounceHorizontal = true
@@ -570,7 +570,7 @@ final class ShareComposeView: UIView, UITextViewDelegate {
         self.chipFade.startPoint = CGPoint(x: 0, y: 0.5)
         self.chipFade.endPoint = CGPoint(x: 1, y: 0.5)
         self.chipScroll.layer.mask = self.chipFade
-        self.rowDivider.backgroundColor = OIOSBrand.border
+        self.rowDivider.backgroundColor = AurotroneIOSBrand.border
 
         self.textView.font = ShareType.body
         self.textView.adjustsFontForContentSizeCategory = true
@@ -578,12 +578,12 @@ final class ShareComposeView: UIView, UITextViewDelegate {
         self.textView.backgroundColor = .clear
         self.textView.textContainerInset = UIEdgeInsets(top: 0, left: Metric.inset, bottom: 8, right: Metric.inset)
         self.textView.textContainer.lineFragmentPadding = 0
-        self.textView.tintColor = OIOSBrand.accent
+        self.textView.tintColor = AurotroneIOSBrand.accent
         self.textView.delegate = self
         self.textView.accessibilityIdentifier = "share-compose.draft"
         self.placeholderLabel.font = ShareType.body
         self.placeholderLabel.adjustsFontForContentSizeCategory = true
-        self.placeholderLabel.textColor = OIOSBrand.tertiaryText
+        self.placeholderLabel.textColor = AurotroneIOSBrand.tertiaryText
         self.placeholderLabel.isAccessibilityElement = false
 
         // The mic icon is a placeholder and does nothing yet; dictation comes with the redesigned composer.
@@ -604,7 +604,7 @@ final class ShareComposeView: UIView, UITextViewDelegate {
         self.statusIcon.setContentHuggingPriority(.required, for: .horizontal)
         self.statusLabel.font = ShareType.caption
         self.statusLabel.adjustsFontForContentSizeCategory = true
-        self.statusLabel.textColor = OIOSBrand.secondaryText
+        self.statusLabel.textColor = AurotroneIOSBrand.secondaryText
         self.statusLabel.numberOfLines = 0
         self.statusStack.axis = .horizontal
         self.statusStack.spacing = 6
@@ -746,8 +746,8 @@ final class ShareComposeView: UIView, UITextViewDelegate {
 
     /// Layer colors do not update for light and dark mode on their own.
     private func refreshLayerColors() {
-        self.card.layer.borderColor = OIOSBrand.border.cgColor
-        self.avatarView.layer.borderColor = (self.showsAppMark ? ShareColor.imageStroke : OIOSBrand.border)
+        self.card.layer.borderColor = AurotroneIOSBrand.border.cgColor
+        self.avatarView.layer.borderColor = (self.showsAppMark ? ShareColor.imageStroke : AurotroneIOSBrand.border)
             .cgColor
         for view in self.attachmentHost.subviews {
             self.refreshBorders(in: view)
@@ -793,7 +793,7 @@ enum ShareColor {
     }
 
     static let footerInk = UIColor { traits in
-        let text = OIOSBrand.text.resolvedColor(with: traits)
+        let text = AurotroneIOSBrand.text.resolvedColor(with: traits)
         return text.withAlphaComponent(0.68)
     }
 
@@ -864,7 +864,7 @@ final class ShareSendDisc: UIControl {
 
     private func render() {
         let active = self.isEnabled || self.phase != .idle
-        self.disc.backgroundColor = OIOSBrand.accent.withAlphaComponent(active ? 1 : 0.4)
+        self.disc.backgroundColor = AurotroneIOSBrand.accent.withAlphaComponent(active ? 1 : 0.4)
         self.disc.layer.borderColor = UIColor.white.withAlphaComponent(active ? 0.18 : 0).cgColor
         let symbol = self.phase == .sent ? "checkmark" : "arrow.up"
         let image = UIImage(

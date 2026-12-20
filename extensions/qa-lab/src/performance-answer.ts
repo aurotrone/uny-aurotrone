@@ -1,4 +1,4 @@
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { extractGatewayMessageText } from "./gateway-log-sentinel.js";
 
 export const QA_PERFORMANCE_EXPECTED_ANSWER = "QA_PERFORMANCE_OK";

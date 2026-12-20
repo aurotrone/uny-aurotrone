@@ -1,8 +1,8 @@
-import { projectAgentToolActivity } from "o/plugin-sdk/agent-harness-runtime";
-import type { PluginHookReplyPayloadSendingEvent } from "o/plugin-sdk/core";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { ReplyPayload } from "o/plugin-sdk/reply-payload";
-import { setReplyPayloadMetadata } from "o/plugin-sdk/reply-payload-testing";
+import { projectAgentToolActivity } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { PluginHookReplyPayloadSendingEvent } from "aurotrone/plugin-sdk/core";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-payload";
+import { setReplyPayloadMetadata } from "aurotrone/plugin-sdk/reply-payload-testing";
 import { describe, expect, it, vi } from "vitest";
 import {
   createTelegramDispatchHttpFixture,
@@ -580,7 +580,7 @@ describe("Telegram preview, presentation, and progress delivery through HTTP", (
         await tool(options, "exec", "exec-1", "start", { command: "echo fixture-private-token" });
         await http.waitForContaining("Exec", "sendMessage");
         await accepts(channelOptions, "Formatted summary", {
-          oToolProgressId: "tool:exec-1",
+          aurotroneToolProgressId: "tool:exec-1",
         });
         await options?.onCommandOutput?.({
           phase: "end",
@@ -641,12 +641,12 @@ describe("Telegram preview, presentation, and progress delivery through HTTP", (
             expect(card.match(/tokens/gu)).toHaveLength(1);
             await emitPreamble(options, "Checking the queued work");
             await accepts(channelOptions, "Agents summary", {
-              oToolProgressId: "tool:dynamic-1",
+              aurotroneToolProgressId: "tool:dynamic-1",
             });
             await tool(options, "agents_list", "dynamic-1");
           }
           await accepts(channelOptions, "Fast mode enabled", {
-            oProgressKind: "fast-mode-auto",
+            aurotroneProgressKind: "fast-mode-auto",
           });
           await http.waitForContaining("Fast mode enabled");
           const notices = http.texts().join("\n");

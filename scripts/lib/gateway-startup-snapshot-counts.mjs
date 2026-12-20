@@ -9,7 +9,7 @@ if (output) {
   const append = fs.appendFileSync;
   append(output, `${JSON.stringify({ kind: "observer", pid: process.pid, threadId })}\n`);
   const record = (kind, pathname, bytes = 0) => {
-    if (typeof pathname === "string" && pathname.includes("o-sqlite-readonly-")) {
+    if (typeof pathname === "string" && pathname.includes("aurotrone-sqlite-readonly-")) {
       append(output, `${JSON.stringify({ kind, pathname, bytes, pid: process.pid, threadId })}\n`);
     }
   };

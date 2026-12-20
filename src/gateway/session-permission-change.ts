@@ -1,7 +1,7 @@
 import { resolveGlobalMap } from "../shared/global-singleton.js";
 
 const pendingChanges = resolveGlobalMap<string, symbol>(
-  Symbol.for("o.sessionPermissionChanges"),
+  Symbol.for("aurotrone.sessionPermissionChanges"),
   "close-and-restart",
 );
 

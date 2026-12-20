@@ -1,6 +1,6 @@
 import Darwin
 import Foundation
-import OIPC
+import AurotroneIPC
 
 /// Only emitted by connect, before credentials or request bytes are sent.
 struct MacControlConnectionRefused: Error {}
@@ -154,7 +154,7 @@ struct MacControlClient {
         if bundle.pathExtension == "app", executable.deletingLastPathComponent().lastPathComponent == "MacOS" {
             return bundle
         }
-        return URL(fileURLWithPath: "/Applications/O.app")
+        return URL(fileURLWithPath: "/Applications/Aurotrone.app")
     }
 
     private func launchApp(deadline: ContinuousClock.Instant) throws {

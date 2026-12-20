@@ -172,7 +172,7 @@ Processes it left running (`cmd &`, `nohup`) become ordinary background sessions
 that do not survive a Gateway restart. `process kill` on a running durable command
 and `timeoutSeconds` stop the entire tree.
 
-On Linux, each command runs as a transient `o-proc-<opaque id>` user service
+On Linux, each command runs as a transient `aurotrone-proc-<opaque id>` user service
 outside the Gateway's cgroup, with `RemainAfterExit=yes` and
 `KillMode=control-group`. `process kill` stops it through `systemctl --user stop`.
 `timeoutSeconds` maps to `RuntimeMaxSec`. Durable work shares the
@@ -181,7 +181,7 @@ commands, and each new unit has hard RAM and swap bounds equal to the full share
 allowance. If a cleared unit still holds processes, its log stays at its original
 path until the unit is empty.
 
-On macOS, each command is a transient `ai.o.durable-proc.<opaque id>`
+On macOS, each command is a transient `ai.aurotrone.durable-proc.<opaque id>`
 launchd job in the user's `gui/<uid>` domain, loaded from a plist under
 `$AUROTRONE_STATE_DIR/processes/` rather than `~/Library/LaunchAgents`, so it is
 never reloaded at login. A small wrapper runs the command in its own process group,

@@ -1,16 +1,16 @@
 import {
   createChannelDeliveryAccumulator,
   type MessageReceipt,
-} from "o/plugin-sdk/channel-outbound";
-import type { OConfig, PluginRuntime } from "o/plugin-sdk/core";
-import { getAgentScopedMediaLocalRoots } from "o/plugin-sdk/media-runtime";
-import { resolveOutboundMediaAccessForConfig } from "o/plugin-sdk/outbound-media";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import type { AurotroneConfig, PluginRuntime } from "aurotrone/plugin-sdk/core";
+import { getAgentScopedMediaLocalRoots } from "aurotrone/plugin-sdk/media-runtime";
+import { resolveOutboundMediaAccessForConfig } from "aurotrone/plugin-sdk/outbound-media";
 import {
   deliverTextOrMediaReply,
   isReasoningReplyPayload,
   resolveSendableOutboundReplyParts,
-} from "o/plugin-sdk/reply-payload";
-import type { ReplyPayload } from "o/plugin-sdk/reply-runtime";
+} from "aurotrone/plugin-sdk/reply-payload";
+import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
 import { requiresMattermostMediaUpload, resolveMattermostPresentation } from "../normalize.js";
 import type { sendMessageMattermost } from "./send.js";
 
@@ -33,7 +33,7 @@ export function joinMattermostVisibleContent(contents: readonly (string | undefi
 
 export async function deliverMattermostReplyPayload(params: {
   core: PluginRuntime;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   payload: ReplyPayload;
   channelId: string;
   accountId: string;

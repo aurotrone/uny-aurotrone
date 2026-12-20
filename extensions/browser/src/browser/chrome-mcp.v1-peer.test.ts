@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { createOTestState, type OTestState } from "o/plugin-sdk/test-state";
+import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { withChromeMcpLease } from "./chrome-mcp-routing.js";
 import { closeChromeMcpSession, getChromeMcpPid } from "./chrome-mcp-session.js";
@@ -8,11 +8,11 @@ import { closeChromeMcpSession, getChromeMcpPid } from "./chrome-mcp-session.js"
 const peer = fileURLToPath(new URL("./chrome-mcp.v1-peer.fixture.mjs", import.meta.url));
 
 describe("Chrome MCP v1 stdio interoperability", () => {
-  let state: OTestState;
+  let state: AurotroneTestState;
   let profile: string;
 
   beforeEach(async () => {
-    state = await createOTestState({ prefix: "chrome-mcp-v1-peer-" });
+    state = await createAurotroneTestState({ prefix: "chrome-mcp-v1-peer-" });
     profile = state.root;
   });
 

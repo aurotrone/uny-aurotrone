@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { shellEscape } from "../../agents/sandbox/remote-shell-command.js";
 import { normalizeScpRemoteHost } from "../../infra/scp-host.js";
-import { resolvePreferredOTmpDir } from "../../infra/tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../../infra/tmp-aurotrone-dir.js";
 import { registerSecretValueForRedaction } from "../../logging/secret-redaction-registry.js";
 import type { WorkerSshEndpoint, WorkerSshIdentity } from "../../plugins/types.js";
 import type { CommandOptions } from "../../process/exec.js";
@@ -139,8 +139,8 @@ export async function prepareWorkerSsh(params: {
   const knownHosts = pinnedKnownHosts(endpoint.host, advertisedPorts, pinnedHostKey);
   const temporaryDir = await fs.mkdtemp(
     path.resolve(
-      resolvePreferredOTmpDir(),
-      params.temporaryDirectoryPrefix ?? "o-worker-ssh-",
+      resolvePreferredAurotroneTmpDir(),
+      params.temporaryDirectoryPrefix ?? "aurotrone-worker-ssh-",
     ),
   );
   try {

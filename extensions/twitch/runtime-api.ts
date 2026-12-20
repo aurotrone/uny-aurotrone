@@ -11,9 +11,9 @@ export type {
   ChannelResolveKind,
   ChannelResolveResult,
   ChannelStatusAdapter,
-} from "o/plugin-sdk/channel-contract";
-export type { ChannelPlugin } from "o/plugin-sdk/channel-core";
-export type { OutboundDeliveryResult } from "o/plugin-sdk/channel-send-result";
-export type { OConfig } from "o/plugin-sdk/config-contracts";
-export type { RuntimeEnv } from "o/plugin-sdk/runtime";
-export type { WizardPrompter } from "o/plugin-sdk/setup";
+} from "aurotrone/plugin-sdk/channel-contract";
+export type { ChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
+export type { OutboundDeliveryResult } from "aurotrone/plugin-sdk/channel-send-result";
+export type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+export type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime";
+export type { WizardPrompter } from "aurotrone/plugin-sdk/setup";

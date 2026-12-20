@@ -11,7 +11,7 @@ const invokeHelper = 'source "$1"; shift; run_apple_command_logged "$@"';
 
 describe.skipIf(process.platform === "win32")("Apple command log spool", () => {
   it.each([0, 65])("spools complete output and exit %s with a bounded tail", (code) => {
-    const root = tempDirs.make("o-xcode-test-logs-");
+    const root = tempDirs.make("aurotrone-xcode-test-logs-");
     const bin = path.join(root, "tools with spaces");
     const log = path.join(root, "results with spaces", "test.log");
     const trace = path.join(root, "trace.json");

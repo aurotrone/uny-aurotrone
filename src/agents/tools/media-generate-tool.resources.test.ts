@@ -10,7 +10,7 @@ import {
 } from "../../config/runtime-snapshot.js";
 import { resolveSessionStorePathCore } from "../../config/sessions/paths.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import * as mediaStore from "../../media/store.js";
 import * as webMedia from "../../media/web-media.js";
 import { writeFixtureJson } from "../../plugins/loader-fixture-builders.test-support.js";
@@ -73,7 +73,7 @@ function createNativeFixture(
   holdLookup = false,
 ) {
   const dir = makePluginLoaderTempDir();
-  const key = `__o_prepared_${kind}_${path.basename(dir)}`;
+  const key = `__aurotrone_prepared_${kind}_${path.basename(dir)}`;
   const connections: Array<{
     database: DatabaseSync;
     disposals: number;
@@ -191,12 +191,12 @@ module.exports = {
   },
 };`,
   });
-  writeFixtureJson(dir, "o.plugin.json", {
+  writeFixtureJson(dir, "aurotrone.plugin.json", {
     id,
     contracts: { [`${kind}GenerationProviders`]: [id] },
     configSchema: { type: "object", additionalProperties: false, properties: {} },
   });
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: { defaults: { mediaModels: { [kind]: { primary: `${id}/fixture-${kind}` } } } },
     plugins: { allow: [id], load: { paths: [plugin.file] }, slots: { memory: "none" } },
   };

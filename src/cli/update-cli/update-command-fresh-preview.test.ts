@@ -150,7 +150,7 @@ describe("update command admission with fresh state", () => {
     );
     fs.mkdirSync(frontend, { recursive: true });
     writeFreshJson(path.join(frontend, "package.json"), { name: "aurotrone", version });
-    const launcher = path.join(prefix, "o-launcher.mjs");
+    const launcher = path.join(prefix, "aurotrone-launcher.mjs");
     fs.writeFileSync(launcher, "");
     const slot = path.join(prefix, "aurotrone");
     fs.symlinkSync(selected, slot, "junction");
@@ -436,7 +436,7 @@ describe("update command admission with fresh state", () => {
     git(base, "init", "--bare", "--initial-branch=main", remote);
     git(source, "init", "--initial-branch=main");
     git(source, "config", "user.name", "Aurotrone Test");
-    git(source, "config", "user.email", "o@example.com");
+    git(source, "config", "user.email", "aurotrone@example.com");
     writeFreshJson(path.join(source, "package.json"), { name: "aurotrone", version: "2026.9.3" });
     git(source, "add", "package.json");
     git(source, "commit", "-m", "init");

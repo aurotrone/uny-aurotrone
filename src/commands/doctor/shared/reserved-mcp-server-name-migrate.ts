@@ -1,5 +1,5 @@
 import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 
 const RESERVED_MCP_SERVER_NAME = "__proto__";
 
@@ -10,10 +10,10 @@ function resolveMcpServers(raw: unknown, nodeHost: boolean): Record<string, unkn
 }
 
 export function migrateReservedMcpServerNames(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   sourceRaw: unknown = cfg,
 ): {
-  config: OConfig;
+  config: AurotroneConfig;
   changes: string[];
 } {
   const locations = [

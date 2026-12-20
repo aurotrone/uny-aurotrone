@@ -1,16 +1,16 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.BuildConfig
-import ai.o.app.GatewayConnectionDisplay
-import ai.o.app.GatewayConnectionProblem
-import ai.o.app.GatewayNodeCapabilityApproval
-import ai.o.app.gateway.normalizeGatewayApprovalRequestId
-import ai.o.app.i18n.nativeString
+import ai.aurotrone.app.BuildConfig
+import ai.aurotrone.app.GatewayConnectionDisplay
+import ai.aurotrone.app.GatewayConnectionProblem
+import ai.aurotrone.app.GatewayNodeCapabilityApproval
+import ai.aurotrone.app.gateway.normalizeGatewayApprovalRequestId
+import ai.aurotrone.app.i18n.nativeString
 import android.content.Context
 import android.os.Build
 
 /** App version label shared by diagnostics and gateway-facing Android metadata. */
-internal fun AurotroneAndroidVersionLabel(): String {
+internal fun openAuroAndroidVersionLabel(): String {
   val versionName = BuildConfig.VERSION_NAME.trim().ifEmpty { "dev" }
   return if (BuildConfig.DEBUG && !versionName.contains("dev", ignoreCase = true)) {
     "$versionName-dev"
@@ -121,7 +121,7 @@ internal fun buildGatewayDiagnosticsReport(
       "- gateway address: \$endpoint\n" +
       "- status/error: \$status",
     screen,
-    AurotroneAndroidVersionLabel(),
+    openAuroAndroidVersionLabel(),
     device,
     androidVersion,
     Build.VERSION.SDK_INT,

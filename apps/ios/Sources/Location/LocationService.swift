@@ -1,6 +1,6 @@
 import CoreLocation
 import Foundation
-import OKit
+import AurotroneKit
 import UIKit
 
 @MainActor
@@ -65,7 +65,7 @@ final class LocationService: NSObject, CLLocationManagerDelegate, ConcurrentLoca
     }
 
     func ensureAuthorization(
-        mode: OLocationMode,
+        mode: AurotroneLocationMode,
         isCurrent: @MainActor () -> Bool) async -> CLAuthorizationStatus
     {
         guard !Task.isCancelled, isCurrent() else { return self.authorizationStatus() }
@@ -95,8 +95,8 @@ final class LocationService: NSObject, CLLocationManagerDelegate, ConcurrentLoca
     }
 
     func currentLocation(
-        params: OLocationGetParams,
-        desiredAccuracy: OLocationAccuracy,
+        params: AurotroneLocationGetParams,
+        desiredAccuracy: AurotroneLocationAccuracy,
         maxAgeMs: Int?,
         timeoutMs: Int?) async throws -> CLLocation
     {

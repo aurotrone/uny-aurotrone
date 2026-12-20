@@ -1,5 +1,5 @@
-import type { AgentHarnessCompletionCustody } from "o/plugin-sdk/agent-harness-completion";
-import { readStringField as readString } from "o/plugin-sdk/string-coerce-runtime";
+import type { AgentHarnessCompletionCustody } from "aurotrone/plugin-sdk/agent-harness-completion";
+import { readStringField as readString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { readNativeTurnEnd } from "./native-subagent-history-recovery.js";
 import { assertNativeModelInputCompatible } from "./native-subagent-model-input.js";
 import {

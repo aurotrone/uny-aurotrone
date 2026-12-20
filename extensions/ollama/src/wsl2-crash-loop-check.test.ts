@@ -5,7 +5,7 @@ const { isWSL2SyncMock, runExecMock } = vi.hoisted(() => ({
   runExecMock: vi.fn(),
 }));
 
-vi.mock("o/plugin-sdk/runtime-env", () => ({
+vi.mock("aurotrone/plugin-sdk/runtime-env", () => ({
   isWSL2Sync: isWSL2SyncMock,
 }));
 
@@ -13,7 +13,7 @@ vi.mock("node:fs/promises", () => ({
   access: vi.fn(),
 }));
 
-vi.mock("o/plugin-sdk/process-runtime", () => ({ runExec: runExecMock }));
+vi.mock("aurotrone/plugin-sdk/process-runtime", () => ({ runExec: runExecMock }));
 
 import { access } from "node:fs/promises";
 import { checkWsl2CrashLoopRisk } from "./wsl2-crash-loop-check.js";

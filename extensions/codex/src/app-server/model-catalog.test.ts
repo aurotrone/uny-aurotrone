@@ -1,5 +1,5 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { AuthProfileStore } from "o/plugin-sdk/provider-auth";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { AuthProfileStore } from "aurotrone/plugin-sdk/provider-auth";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createCodexAppServerModelCatalog } from "./model-catalog.js";
 import { listAllCodexAppServerModels } from "./models.js";
@@ -18,7 +18,7 @@ const profiles = vi.hoisted((): { store: AuthProfileStore } => ({
 }));
 // mock-isolation: Exercise real profile selection against the catalog fixture, without host credential storage.
 vi.mock("./auth-profile.js", async () => {
-  const { resolveAuthProfileOrder } = await import("o/plugin-sdk/provider-auth");
+  const { resolveAuthProfileOrder } = await import("aurotrone/plugin-sdk/provider-auth");
   const { createCodexAuthProfileSelection } = await import("./auth-profile-selection.js");
   return createCodexAuthProfileSelection({
     ensureAuthProfileStoreAsync: async () => profiles.store,

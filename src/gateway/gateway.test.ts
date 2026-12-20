@@ -8,7 +8,7 @@ import { collectChangedPaths } from "../config/config-change-paths.js";
 import { clearRuntimeConfigSnapshot, getRuntimeConfig, writeConfigFile } from "../config/config.js";
 import { resetConfigOverrides, setConfigOverride } from "../config/runtime-overrides.js";
 import type { GatewayAuthConfig, GatewayTailscaleConfig } from "../config/types.gateway.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { loadDeviceAuthToken as readDeviceAuthTokenForTest } from "../infra/device-auth-store.js";
 import { loadOrCreateDeviceIdentity } from "../infra/device-identity.js";
 import { getPairedDevice } from "../infra/device-pairing.js";
@@ -58,7 +58,7 @@ async function writeWorkspacePlugin(params: {
   const pluginDir = path.join(params.workspaceDir, ".aurotrone", "extensions", params.id);
   await fs.mkdir(pluginDir, { recursive: true });
   await fs.writeFile(
-    path.join(pluginDir, "o.plugin.json"),
+    path.join(pluginDir, "aurotrone.plugin.json"),
     `${JSON.stringify(
       {
         id: params.id,
@@ -93,7 +93,7 @@ describe("gateway e2e", () => {
 
   it("pairs the local CLI before a runtime-token loopback gateway becomes ready", async () => {
     const { envSnapshot, tempHome } = await setupGatewayTempHome({
-      prefix: "o-gw-runtime-token-cli-pairing-",
+      prefix: "aurotrone-gw-runtime-token-cli-pairing-",
       minimalGateway: true,
     });
     let server: Awaited<ReturnType<typeof startGatewayServer>> | undefined;
@@ -101,7 +101,7 @@ describe("gateway e2e", () => {
       deleteTestEnvValue("AUROTRONE_GATEWAY_TOKEN");
       const configPath = await createGatewayConfigPath(tempHome);
       setTestEnvValue("AUROTRONE_CONFIG_PATH", configPath);
-      const initialConfig: OConfig = {
+      const initialConfig: AurotroneConfig = {
         gateway: { mode: "local", bind: "loopback" },
         logging: { level: "info" },
       };
@@ -124,7 +124,7 @@ describe("gateway e2e", () => {
         }),
       ).resolves.toEqual(expect.any(Object));
 
-      const persisted = JSON.parse(await fs.readFile(configPath, "utf8")) as OConfig;
+      const persisted = JSON.parse(await fs.readFile(configPath, "utf8")) as AurotroneConfig;
       expect(persisted.gateway?.auth?.token).toBeUndefined();
       const identity = loadOrCreateDeviceIdentity();
       expect(
@@ -149,7 +149,7 @@ describe("gateway e2e", () => {
     "preserves %s auth across a safe direct gateway reload",
     async (authSource) => {
       const { envSnapshot, tempHome } = await setupGatewayTempHome({
-        prefix: "o-gw-direct-reload-",
+        prefix: "aurotrone-gw-direct-reload-",
       });
       let server: Awaited<ReturnType<typeof startGatewayServer>> | undefined;
       let client: Awaited<ReturnType<typeof connectGatewayClient>> | undefined;
@@ -157,7 +157,7 @@ describe("gateway e2e", () => {
         deleteTestEnvValue("AUROTRONE_GATEWAY_TOKEN");
         const fileToken = nextGatewayId("direct-file-token");
         const overrideToken = nextGatewayId("direct-override-token");
-        const initialConfig: OConfig = {
+        const initialConfig: AurotroneConfig = {
           ...(authSource !== "generated"
             ? {
                 gateway: {
@@ -257,7 +257,7 @@ describe("gateway e2e", () => {
         const nextLoggingSource = {
           ...sourceBeforeLoggingEdit,
           logging: { ...sourceBeforeLoggingEdit.logging, level: "debug" },
-        } satisfies OConfig;
+        } satisfies AurotroneConfig;
         const loggingChanges = new Set<string>();
         collectChangedPaths(sourceBeforeLoggingEdit, nextLoggingSource, "", loggingChanges);
         expect([...loggingChanges]).toEqual(["logging.level"]);
@@ -284,11 +284,11 @@ describe("gateway e2e", () => {
                 dmPolicy: "disabled",
               },
             },
-          } satisfies OConfig;
+          } satisfies AurotroneConfig;
           await writeConfigFile(nextPolicySource);
           const persistedPolicyEdit = JSON.parse(
             await fs.readFile(configPath, "utf-8"),
-          ) as OConfig;
+          ) as AurotroneConfig;
           expect(persistedPolicyEdit.channels?.whatsapp?.dmPolicy).toBe("disabled");
           expect(getRuntimeConfig().channels?.whatsapp?.dmPolicy).toBe("open");
 
@@ -296,11 +296,11 @@ describe("gateway e2e", () => {
           const nextUnrelatedSource = {
             ...sourceBeforeUnrelatedWrite,
             ui: { seamColor: "#123456" },
-          } satisfies OConfig;
+          } satisfies AurotroneConfig;
           await writeConfigFile(nextUnrelatedSource);
           const persistedAfterUnrelatedWrite = JSON.parse(
             await fs.readFile(configPath, "utf-8"),
-          ) as OConfig;
+          ) as AurotroneConfig;
           expect(persistedAfterUnrelatedWrite.channels?.whatsapp?.dmPolicy).toBe("disabled");
           expect(persistedAfterUnrelatedWrite.ui?.seamColor).toBe("#123456");
         }
@@ -326,7 +326,7 @@ describe("gateway e2e", () => {
 
   it("refreshes direct hook target policy after hot reload", async () => {
     const { envSnapshot, tempHome } = await setupGatewayTempHome({
-      prefix: "o-gw-hook-policy-reload-",
+      prefix: "aurotrone-gw-hook-policy-reload-",
     });
     let server: Awaited<ReturnType<typeof startGatewayServer>> | undefined;
     try {
@@ -335,7 +335,7 @@ describe("gateway e2e", () => {
       const gatewayToken = nextGatewayId("hook-policy-gateway-token");
       const hookToken = nextGatewayId("hook-policy-token");
       const fixedSessionStore = path.join(tempHome, ".aurotrone", "sessions.json");
-      const initialConfig: OConfig = {
+      const initialConfig: AurotroneConfig = {
         agents: {
           ownership: "explicit",
           defaults: { sessionStore: { agentId: "old" } },
@@ -372,7 +372,7 @@ describe("gateway e2e", () => {
           { timeout: 5_000, interval: 50 },
         )
         .toBe("active");
-      const writeConfigAtomically = async (config: OConfig) => {
+      const writeConfigAtomically = async (config: AurotroneConfig) => {
         const stagedConfigPath = `${configPath}.next`;
         await fs.writeFile(stagedConfigPath, `${JSON.stringify(config, null, 2)}\n`, "utf8");
         await fs.rename(stagedConfigPath, configPath);
@@ -402,7 +402,7 @@ describe("gateway e2e", () => {
         body: { error: 'unknown agentId "new"' },
       });
 
-      const nextConfig: OConfig = {
+      const nextConfig: AurotroneConfig = {
         ...initialConfig,
         agents: {
           ownership: "explicit",
@@ -444,7 +444,7 @@ describe("gateway e2e", () => {
     { timeout: GATEWAY_E2E_TIMEOUT_MS },
     async () => {
       const { envSnapshot, tempHome } = await setupGatewayTempHome({
-        prefix: "o-gw-startup-auth-ref-",
+        prefix: "aurotrone-gw-startup-auth-ref-",
       });
       let server: Awaited<ReturnType<typeof startGatewayServer>> | undefined;
       let oldClient: Awaited<ReturnType<typeof connectGatewayClient>> | undefined;
@@ -519,13 +519,13 @@ describe("gateway e2e", () => {
 
   it("preserves runtime-seeded Control UI origins across a safe direct reload", async () => {
     const { envSnapshot, tempHome } = await setupGatewayTempHome({
-      prefix: "o-gw-direct-origins-",
+      prefix: "aurotrone-gw-direct-origins-",
     });
     const token = nextGatewayId("direct-origins-token");
     const configPath = await createGatewayConfigPath(tempHome);
     setTestEnvValue("AUROTRONE_CONFIG_PATH", configPath);
     const configIO = createConfigIO({ configPath });
-    const initialConfig: OConfig = {
+    const initialConfig: AurotroneConfig = {
       gateway: { auth: { mode: "token", token } },
       logging: { level: "info" },
     };
@@ -586,7 +586,7 @@ describe("gateway e2e", () => {
     { timeout: GATEWAY_E2E_TIMEOUT_MS },
     async () => {
       const { envSnapshot, tempHome, workspaceDir } = await setupGatewayTempHome({
-        prefix: "o-gw-mock-home-",
+        prefix: "aurotrone-gw-mock-home-",
       });
       const { baseUrl: openaiBaseUrl, restore } = installOpenAiResponsesMock();
 
@@ -677,7 +677,7 @@ describe("gateway e2e", () => {
     { timeout: GATEWAY_E2E_TIMEOUT_MS },
     async ({ signal }) => {
       const { envSnapshot, tempHome, workspaceDir } = await setupGatewayTempHome({
-        prefix: "o-gw-http-tools-home-",
+        prefix: "aurotrone-gw-http-tools-home-",
       });
 
       const token = nextGatewayId("http-tools-token");
@@ -764,7 +764,7 @@ module.exports = {
     { timeout: GATEWAY_E2E_TIMEOUT_MS },
     async () => {
       const { envSnapshot, tempHome } = await setupGatewayTempHome({
-        prefix: "o-wizard-home-",
+        prefix: "aurotrone-wizard-home-",
         minimalGateway: true,
       });
       deleteTestEnvValue("AUROTRONE_GATEWAY_TOKEN");
@@ -840,7 +840,7 @@ module.exports = {
         );
         expect(next.status).toBe("done");
 
-        const persisted = JSON.parse(await fs.readFile(configPath, "utf8")) as OConfig;
+        const persisted = JSON.parse(await fs.readFile(configPath, "utf8")) as AurotroneConfig;
         expect(persisted.gateway?.auth?.token).toBe(wizardToken);
       } finally {
         await disconnectGatewayClient(client);
@@ -879,7 +879,7 @@ module.exports = {
     { timeout: GATEWAY_E2E_TIMEOUT_MS },
     async () => {
       const { envSnapshot, tempHome } = await setupGatewayTempHome({
-        prefix: "o-wizard-channel-target-home-",
+        prefix: "aurotrone-wizard-channel-target-home-",
         minimalGateway: true,
       });
       const configPath = await createGatewayConfigPath(tempHome);
@@ -921,9 +921,9 @@ module.exports = {
     async () => {
       const envSnapshot = captureEnv([...GATEWAY_TEST_ENV_KEYS, "DISCORD_BOT_TOKEN"]);
 
-      const tempHome = await fs.mkdtemp(path.join(os.tmpdir(), "o-minimal-gateway-home-"));
+      const tempHome = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-minimal-gateway-home-"));
       const configPath = await createGatewayConfigPath(tempHome);
-      const bundledPluginsDir = path.join(tempHome, "o-test-no-bundled-extensions");
+      const bundledPluginsDir = path.join(tempHome, "aurotrone-test-no-bundled-extensions");
       setTestEnvValue("HOME", tempHome);
       setTestEnvValue("AUROTRONE_STATE_DIR", path.join(tempHome, ".aurotrone"));
       setTestEnvValue("AUROTRONE_CONFIG_PATH", configPath);

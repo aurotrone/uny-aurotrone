@@ -7,10 +7,10 @@ import {
 } from "../infra/exec-approvals-sqlite.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
 import type {
-  OStateDatabase,
-  OStateDatabaseOptions,
-} from "../state/o-state-db-contract.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
+  AurotroneStateDatabase,
+  AurotroneStateDatabaseOptions,
+} from "../state/aurotrone-state-db-contract.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
 import type { CronStandingGrantMintSpec } from "./operator-approval-standing-grants.types.js";
 import { mintCronStandingGrantLocked } from "./operator-approval-standing-grants.worker.js";
 import { operatorApprovalTerminalFields } from "./operator-approval-store.fields.js";
@@ -45,7 +45,7 @@ import type {
 } from "./operator-approval-store.types.js";
 
 function updateOperatorApprovalRow(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   id: string,
   fields: Updateable<OperatorApprovalDatabase["operator_approvals"]>,
 ): OperatorApprovalRow {
@@ -71,7 +71,7 @@ export function resolveOperatorApprovalInDatabase(params: {
   standingGrant?: { kind: "cron" } & CronStandingGrantMintSpec & {
       expiresAtMs: number | null;
     };
-  databaseOptions?: OStateDatabaseOptions;
+  databaseOptions?: AurotroneStateDatabaseOptions;
 }): ResolveOperatorApprovalResult {
   const id = requireApprovalId(params.id);
   const resolverId = normalizeNullableString(params.resolver.id);
@@ -79,7 +79,7 @@ export function resolveOperatorApprovalInDatabase(params: {
     params.runtimeEpoch === undefined
       ? undefined
       : requireString(params.runtimeEpoch, "operator approval runtime epoch");
-  return runOStateWriteTransaction((database) => {
+  return runAurotroneStateWriteTransaction((database) => {
     const nowMs = params.nowMs ?? Date.now();
     let row = selectOperatorApprovalRow(database, id);
     if (!row) {
@@ -164,14 +164,14 @@ export function forceDenyOperatorApprovalInDatabase(params: {
   expectedKind?: OperatorApprovalKind;
   runtimeEpoch?: string;
   nowMs?: number;
-  databaseOptions?: OStateDatabaseOptions;
+  databaseOptions?: AurotroneStateDatabaseOptions;
 }): ForceDenyOperatorApprovalResult {
   const id = requireApprovalId(params.id);
   const runtimeEpoch =
     params.runtimeEpoch === undefined
       ? undefined
       : requireString(params.runtimeEpoch, "operator approval runtime epoch");
-  return runOStateWriteTransaction((database) => {
+  return runAurotroneStateWriteTransaction((database) => {
     const nowMs = params.nowMs ?? Date.now();
     const row = selectOperatorApprovalRow(database, id);
     if (!row) {
@@ -223,9 +223,9 @@ export function forceDenyOperatorApprovalInDatabase(params: {
 
 export function expireDueOperatorApprovalsInDatabase(params: {
   nowMs?: number;
-  databaseOptions?: OStateDatabaseOptions;
+  databaseOptions?: AurotroneStateDatabaseOptions;
 }): TerminalizeOperatorApprovalsResult {
-  return runOStateWriteTransaction((database) => {
+  return runAurotroneStateWriteTransaction((database) => {
     const nowMs = params.nowMs ?? Date.now();
     const stateDb = getNodeSqliteKysely<OperatorApprovalDatabase>(database.db);
     const terminalFields = operatorApprovalTerminalFields("expired", "timeout", nowMs);
@@ -256,7 +256,7 @@ export function expireDueOperatorApprovalsInDatabase(params: {
 export function recoverOperatorApprovalsInDatabase(params: {
   runtimeEpoch: string;
   nowMs?: number;
-  database: OStateDatabase;
+  database: AurotroneStateDatabase;
 }): TerminalizeOperatorApprovalsResult & { pruned: number } {
   const runtimeEpoch = requireString(params.runtimeEpoch, "operator approval runtime epoch");
   const { database } = params;
@@ -325,7 +325,7 @@ export function consumeOperatorApprovalAllowOnceInDatabase(params: {
   runtimeEpoch?: string;
   redemptionWindowMs?: number;
   nowMs?: number;
-  databaseOptions?: OStateDatabaseOptions;
+  databaseOptions?: AurotroneStateDatabaseOptions;
 }): ConsumeOperatorApprovalResult {
   const id = requireApprovalId(params.id);
   const consumerId = requireString(params.consumerId, "operator approval consumer id");
@@ -336,7 +336,7 @@ export function consumeOperatorApprovalAllowOnceInDatabase(params: {
   if (params.redemptionWindowMs !== undefined && !isValidTimestamp(params.redemptionWindowMs)) {
     throw new Error("operator approval redemption window must be a non-negative safe integer");
   }
-  return runOStateWriteTransaction((database) => {
+  return runAurotroneStateWriteTransaction((database) => {
     const nowMs = params.nowMs ?? Date.now();
     const redemptionThresholdMs =
       params.redemptionWindowMs === undefined ? undefined : nowMs - params.redemptionWindowMs;

@@ -28,7 +28,7 @@ on:
   workflow_dispatch:
     inputs:
       sync_website:
-        description: Sync aurotrone.eu.cc after verification
+        description: Sync aurotrone.ai after verification
         required: false
         default: false
         type: boolean
@@ -544,30 +544,30 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 0
 
-      - name: Checkout aurotrone.eu.cc
+      - name: Checkout aurotrone.ai
         if: env.AUROTRONE_GH_TOKEN != ''
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: aurotrone/aurotrone.eu.cc
+          repository: aurotrone/aurotrone.ai
           ref: main
           token: ${{ env.AUROTRONE_GH_TOKEN }}
-          path: aurotrone.eu.cc
+          path: aurotrone.ai
           fetch-depth: 0
 
       - name: Sync installer scripts
         if: env.AUROTRONE_GH_TOKEN != ''
         run: |
           node aurotrone/scripts/build-installers.mjs aurotrone/dist/installers aurotrone
-          cp aurotrone/dist/installers/install.sh aurotrone.eu.cc/public/install.sh
-          cp aurotrone/dist/installers/install-cli.sh aurotrone.eu.cc/public/install-cli.sh
-          cp aurotrone/scripts/install.ps1 aurotrone.eu.cc/public/install.ps1
-          rm -f aurotrone.eu.cc/public/install.cmd
-          chmod +x aurotrone.eu.cc/public/install.sh aurotrone.eu.cc/public/install-cli.sh
+          cp aurotrone/dist/installers/install.sh aurotrone.ai/public/install.sh
+          cp aurotrone/dist/installers/install-cli.sh aurotrone.ai/public/install-cli.sh
+          cp aurotrone/scripts/install.ps1 aurotrone.ai/public/install.ps1
+          rm -f aurotrone.ai/public/install.cmd
+          chmod +x aurotrone.ai/public/install.sh aurotrone.ai/public/install-cli.sh
 
       - name: Check for changes
         if: env.AUROTRONE_GH_TOKEN != ''
         id: changes
-        working-directory: aurotrone.eu.cc
+        working-directory: aurotrone.ai
         run: |
           if git diff --quiet -- public/install.sh public/install-cli.sh public/install.ps1 public/install.cmd; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
@@ -589,7 +589,7 @@ jobs:
 
       - name: Verify website with synced installers
         if: steps.changes.outputs.changed == 'true'
-        working-directory: aurotrone.eu.cc
+        working-directory: aurotrone.ai
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
@@ -617,7 +617,7 @@ jobs:
       - name: Record validated website tree
         id: validated
         if: steps.changes.outputs.changed == 'true'
-        working-directory: aurotrone.eu.cc
+        working-directory: aurotrone.ai
         run: |
           set -euo pipefail
           git add public/install.sh public/install-cli.sh public/install.ps1
@@ -633,7 +633,7 @@ jobs:
         with:
           token: ${{ env.AUROTRONE_GH_TOKEN }}
           branch-token: ${{ env.AUROTRONE_GH_TOKEN }}
-          path: aurotrone.eu.cc
+          path: aurotrone.ai
           base: main
           branch: automation/installer-sync
           draft: false
@@ -655,7 +655,7 @@ jobs:
       - name: Merge and verify installer sync
         if: steps.changes.outputs.changed == 'true'
         timeout-minutes: 10
-        working-directory: aurotrone.eu.cc
+        working-directory: aurotrone.ai
         env:
           GH_TOKEN: ${{ env.AUROTRONE_GH_TOKEN }}
           PR_NUMBER: ${{ steps.sync-pr.outputs.pull-request-number }}
@@ -663,7 +663,7 @@ jobs:
           VALIDATED_TREE: ${{ steps.validated.outputs.tree }}
         run: |
           set -euo pipefail
-          repo=aurotrone/aurotrone.eu.cc
+          repo=aurotrone/aurotrone.ai
           if [[ -z "$PR_NUMBER" ]]; then
             git fetch --no-tags origin main
             git diff --exit-code "$VALIDATED_TREE" origin/main

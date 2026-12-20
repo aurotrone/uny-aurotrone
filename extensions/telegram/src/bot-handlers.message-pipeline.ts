@@ -1,15 +1,15 @@
 import type { Message } from "grammy/types";
-import { firstDefined, isSenderIdAllowed } from "o/plugin-sdk/allow-from";
-import { resolveChannelContextVisibilityMode } from "o/plugin-sdk/context-visibility-runtime";
-import { kindFromMime } from "o/plugin-sdk/media-runtime";
-import { resolveChannelMediaLimit } from "o/plugin-sdk/media-store";
-import type { ChannelReplayClaimHandle } from "o/plugin-sdk/persistent-dedupe";
+import { firstDefined, isSenderIdAllowed } from "aurotrone/plugin-sdk/allow-from";
+import { resolveChannelContextVisibilityMode } from "aurotrone/plugin-sdk/context-visibility-runtime";
+import { kindFromMime } from "aurotrone/plugin-sdk/media-runtime";
+import { resolveChannelMediaLimit } from "aurotrone/plugin-sdk/media-store";
+import type { ChannelReplayClaimHandle } from "aurotrone/plugin-sdk/persistent-dedupe";
 import {
   createRuntimeConfigReader,
   readRuntimeConfig as getRuntimeConfig,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import { createSubsystemLogger, danger } from "o/plugin-sdk/runtime-env";
-import { evaluateSupplementalContextVisibility } from "o/plugin-sdk/security-runtime";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { createSubsystemLogger, danger } from "aurotrone/plugin-sdk/runtime-env";
+import { evaluateSupplementalContextVisibility } from "aurotrone/plugin-sdk/security-runtime";
 import { expandTelegramAllowFromWithAccessGroups } from "./access-groups.js";
 import { resolveTelegramAccount, resolveTelegramMediaRuntimeOptions } from "./accounts.js";
 import { isTelegramCloudApiRoot } from "./api-root.js";

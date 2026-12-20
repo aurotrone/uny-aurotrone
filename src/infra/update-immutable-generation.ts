@@ -5,11 +5,11 @@ import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
 import { runCommandWithTimeout } from "../process/exec.js";
-import { parsePackageOSchemaVersions } from "../state/o-schema-versions.js";
+import { parsePackageAurotroneSchemaVersions } from "../state/aurotrone-schema-versions.js";
 import { requireDirectorySync, syncDirectory, syncDirectorySync } from "./directory-durability.js";
 import { hasErrnoCode } from "./errno.js";
 import { tryReadJson } from "./json-files.js";
-import { resolveOPackageRoot } from "./o-root.js";
+import { resolveAurotronePackageRoot } from "./aurotrone-root.js";
 import {
   packageActivationRuntimeIdentity,
   resolvePackageActivationAnchor,
@@ -23,7 +23,7 @@ import type { CommandRunner } from "./update-runner-types.js";
 
 export async function readImmutableSchemaContracts(record: ImmutableInstallRecord) {
   const read = async (root: string) =>
-    parsePackageOSchemaVersions(
+    parsePackageAurotroneSchemaVersions(
       JSON.parse(await fs.readFile(path.join(root, "package.json"), "utf8")),
     );
   const current = await read(record.descriptor.current.path);
@@ -373,7 +373,7 @@ function upgradeImmutableLauncher(params: {
   assertUpgrade();
   const stage = fsSync.mkdtempSync(path.join(bin, ".launcher-upgrade-"));
   const stageIdentity = fsSync.lstatSync(stage);
-  const backup = path.join(control, `o-gateway.v${params.version}`);
+  const backup = path.join(control, `aurotrone-gateway.v${params.version}`);
   const isExpectedBackup = (stat: Stats) =>
     stat.isFile() &&
     stat.uid === 0 &&
@@ -447,12 +447,12 @@ export async function installImmutableLauncher(params: {
       "Immutable launcher requires a root-owned external Node executable without whitespace in its path.",
     );
   }
-  const packageRoot = await resolveOPackageRoot({ moduleUrl: import.meta.url });
+  const packageRoot = await resolveAurotronePackageRoot({ moduleUrl: import.meta.url });
   if (!packageRoot) {
     throw new Error("Cannot locate the packaged immutable Gateway launcher.");
   }
   const source = await fs.readFile(
-    path.join(packageRoot, "scripts", "o-immutable-launcher.mjs"),
+    path.join(packageRoot, "scripts", "aurotrone-immutable-launcher.mjs"),
     "utf8",
   );
   const content = source.replace(/^#![^\n]*\n/u, `#!${runtime}\n`);
@@ -467,7 +467,7 @@ export async function installImmutableLauncher(params: {
   if (!binStat.isDirectory() || binStat.uid !== 0 || (binStat.mode & 0o022) !== 0) {
     throw new Error("Immutable launcher directory is not root-owned and protected.");
   }
-  const launcher = path.join(bin, "o-gateway");
+  const launcher = path.join(bin, "aurotrone-gateway");
   const handle = await fs.open(launcher, "wx", 0o755).catch(async (error: unknown) => {
     if (!hasErrnoCode(error, "EEXIST")) {
       throw error;

@@ -1,6 +1,6 @@
 import path from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createOCodingToolsAsync } from "../../agents/agent-tools.async.js";
+import { createAurotroneCodingToolsAsync } from "../../agents/agent-tools.async.js";
 import { makeBootstrapWarn, resolveBootstrapContextForRun } from "../../agents/bootstrap-files.js";
 import { resolveAgentRuntimePrompt } from "../../agents/runtime-prompt.js";
 import { ensureSandboxWorkspaceForSession } from "../../agents/sandbox/context.js";
@@ -15,9 +15,9 @@ import type { SkillSnapshot } from "../../skills/types.js";
 import { resolveCommandsSystemPromptBundle } from "./commands-system-prompt.js";
 import type { HandleCommandsParams } from "./commands-types.js";
 
-const { createOCodingToolsAsyncMock, logWarnMock, makeBootstrapWarnMock } = vi.hoisted(
+const { createAurotroneCodingToolsAsyncMock, logWarnMock, makeBootstrapWarnMock } = vi.hoisted(
   () => ({
-    createOCodingToolsAsyncMock: vi.fn(() => []),
+    createAurotroneCodingToolsAsyncMock: vi.fn(() => []),
     logWarnMock: vi.fn(),
     makeBootstrapWarnMock: vi.fn((params: { warn?: (message: string) => void }) => params.warn),
   }),
@@ -78,7 +78,7 @@ vi.mock("../../agents/system-prompt.js", () => ({
 
 // mock-isolation: Inspect prompt composition with fixture tools without initializing tool integrations.
 vi.mock("../../agents/agent-tools.async.js", () => ({
-  createOCodingToolsAsync: createOCodingToolsAsyncMock,
+  createAurotroneCodingToolsAsync: createAurotroneCodingToolsAsyncMock,
 }));
 
 vi.mock("../../tts/tts-settings.js", async (importOriginal) => ({
@@ -140,7 +140,7 @@ function sessionMetadata(prefix: string, spawnedBy = `agent:${prefix}`) {
 describe("resolveCommandsSystemPromptBundle", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    createOCodingToolsAsyncMock.mockReturnValue([]);
+    createAurotroneCodingToolsAsyncMock.mockReturnValue([]);
     vi.mocked(ensureSandboxWorkspaceForSession).mockResolvedValue(null);
     vi.mocked(resolveReusableWorkspaceSkillSnapshot).mockReturnValue({
       snapshot: { prompt: "", skills: [], resolvedSkills: [] },
@@ -224,7 +224,7 @@ describe("resolveCommandsSystemPromptBundle", () => {
       sessionKey: "agent:target:telegram:direct:target-session",
       sessionId: "target-session",
     });
-    expect(firstArg(vi.mocked(createOCodingToolsAsync))).toMatchObject({
+    expect(firstArg(vi.mocked(createAurotroneCodingToolsAsync))).toMatchObject({
       agentId: "target",
       sessionKey: "agent:target:telegram:direct:target-session",
       groupId: "target-group",
@@ -275,7 +275,7 @@ describe("resolveCommandsSystemPromptBundle", () => {
   });
 
   it("uses materialized sandbox library skill paths", async () => {
-    const root = "/tmp/o-command-sandbox-skills";
+    const root = "/tmp/aurotrone-command-sandbox-skills";
     const workspaceDir = path.join(root, "workspace");
     const skillsWorkspaceDir = path.join(root, "state", "sandbox-skills");
     const skillDir = path.join(skillsWorkspaceDir, "skills", "gog");
@@ -285,8 +285,8 @@ describe("resolveCommandsSystemPromptBundle", () => {
       description: "Gog skill",
       filePath: hostSkillPath,
       baseDir: path.dirname(hostSkillPath),
-      source: "o-library",
-      sourceInfo: createSyntheticSourceInfo(hostSkillPath, { source: "o-library" }),
+      source: "aurotrone-library",
+      sourceInfo: createSyntheticSourceInfo(hostSkillPath, { source: "aurotrone-library" }),
       disableModelInvocation: false,
     };
     const hostSnapshot: SkillSnapshot = {
@@ -356,7 +356,7 @@ describe("resolveCommandsSystemPromptBundle", () => {
   });
 
   it("uses config-backed prompt settings for the target agent", async () => {
-    createOCodingToolsAsyncMock.mockReturnValue([{ name: "sessions_spawn" }] as never);
+    createAurotroneCodingToolsAsyncMock.mockReturnValue([{ name: "sessions_spawn" }] as never);
     const params = makeParams();
     params.cfg = { agents: { defaults: { subagents: { delegationMode: "prefer" } } } };
 

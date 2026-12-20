@@ -3,7 +3,7 @@ import WebKit
 
 @MainActor
 final class DashboardAppLinkMessageHandler: NSObject, WKScriptMessageHandler {
-    static let name = "oAppLink"
+    static let name = "aurotroneAppLink"
     static let world = WKContentWorld.world(name: "Aurotrone App Links")
     weak var owner: DashboardWindowController?
 

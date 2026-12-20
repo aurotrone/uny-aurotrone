@@ -5,7 +5,7 @@ import { listDevicePairing } from "../infra/device-pairing.js";
 import type { DeviceAuthToken } from "../infra/device-pairing.types.js";
 import { verifyPairingToken } from "../infra/pairing-token.js";
 import { operatorScopeSatisfied } from "../shared/operator-scope-compat.js";
-import { checkDeviceTokenPeer } from "./o-id/device-token-binding.js";
+import { checkDeviceTokenPeer } from "./aurotrone-id/device-token-binding.js";
 import { verifyGatewayDeviceToken, type PairedDeviceAccess } from "./person-device-token.js";
 
 const CONTROL_UI_OPERATOR_READ_SCOPE = "operator.read";

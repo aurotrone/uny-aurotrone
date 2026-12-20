@@ -25,9 +25,9 @@ vi.mock("../../src/gateway/call.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../src/gateway/call.js")>()),
   callGateway: mocks.rpc,
 }));
-vi.mock("../helpers/o-test-instance.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../helpers/o-test-instance.js")>()),
-  createOTestInstance: async () => ({
+vi.mock("../helpers/aurotrone-test-instance.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../helpers/aurotrone-test-instance.js")>()),
+  createAurotroneTestInstance: async () => ({
     readiness: [],
     startGateway: async () => {},
     cleanup: async () => {},
@@ -45,11 +45,11 @@ let main: typeof import("../../scripts/android-release-e2e.js").main;
 let candidateSha: string;
 const originalExitCode = process.exitCode;
 const uiHelper =
-  "apps/android/release-validation/src/main/java/ai/o/releasevalidation/ReleaseValidationUi.kt";
+  "apps/android/release-validation/src/main/java/ai/aurotrone/releasevalidation/ReleaseValidationUi.kt";
 const phoneTest =
-  "apps/android/app/src/androidTest/java/ai/o/app/AndroidReleasePhoneTest.kt";
+  "apps/android/app/src/androidTest/java/ai/aurotrone/app/AndroidReleasePhoneTest.kt";
 const wearTest =
-  "apps/android/wear/src/androidTest/java/ai/o/wear/AndroidReleaseWearTest.kt";
+  "apps/android/wear/src/androidTest/java/ai/aurotrone/wear/AndroidReleaseWearTest.kt";
 function checkout(root: string) {
   initGit(root, { name: "Fixture", email: "fixture@example.invalid" });
   for (const fixture of [uiHelper, phoneTest, wearTest]) {
@@ -188,7 +188,7 @@ it.each([
       }
       return {
         cwd: options.candidateDir ?? "/synthetic/published-gateway",
-        entrypoint: ["o.mjs"],
+        entrypoint: ["aurotrone.mjs"],
         identity: { targetSha: options.targetSha },
       };
     });
@@ -215,7 +215,7 @@ it.each([
     let failWearLongReply: (() => void) | undefined;
     let wearContinueCount = 0;
     const traffic = Object.fromEntries(
-      ["request", "response", "event"].map((kind) => ["/o/wear/v1/" + kind, 1]),
+      ["request", "response", "event"].map((kind) => ["/aurotrone/wear/v1/" + kind, 1]),
     );
     vi.stubGlobal(
       "fetch",
@@ -294,7 +294,7 @@ it.each([
         apkPaths.push(apk);
         emit(
           args.includes("badging")
-            ? "package: name='ai.o.app.debug' versionCode='" +
+            ? "package: name='ai.aurotrone.app.debug' versionCode='" +
                 (apk.includes("/wear/") ? 2 : 1) +
                 "' versionName='fixture'"
             : "WearProxyListenerService",

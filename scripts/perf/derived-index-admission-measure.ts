@@ -12,7 +12,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { isMainThread, Worker } from "node:worker_threads";
 import { transformSync } from "esbuild";
-import type { OAgentDatabase } from "../../src/state/o-agent-db-contract.js";
+import type { AurotroneAgentDatabase } from "../../src/state/aurotrone-agent-db-contract.js";
 import { sumSampledHeapBytes } from "../lib/heap-sampling.ts";
 import { parseStrictIntegerOption } from "../lib/strict-integer-option.ts";
 
@@ -71,7 +71,7 @@ const observation: { diagnostics?: Record<string, unknown>; fullChecks: number }
   fullChecks: 0,
 };
 Object.assign(globalThis, { __indexAdmissionMeasure: observation });
-const openerUrl = sourceUrl("src/state/o-agent-db.ts");
+const openerUrl = sourceUrl("src/state/aurotrone-agent-db.ts");
 const integrityUrl = sourceUrl("src/infra/sqlite-integrity.ts");
 function replaceOnce(source: string, before: string, after: string): string {
   assert.equal(
@@ -195,14 +195,14 @@ if (values.mode === "run" || values.mode === "resume") {
   assert.equal(code, 0, "Measurement worker failed");
 } else {
   const {
-    openOAgentDatabase,
-    runOAgentWriteTransaction,
-    closeOAgentDatabasesAsync,
-  }: typeof import("../../src/state/o-agent-db.js") = await import(openerUrl);
-  const { closeOStateDatabaseAsync }: typeof import("../../src/state/o-state-db.js") =
-    await import(sourceUrl("src/state/o-state-db.ts"));
+    openAurotroneAgentDatabase,
+    runAurotroneAgentWriteTransaction,
+    closeAurotroneAgentDatabasesAsync,
+  }: typeof import("../../src/state/aurotrone-agent-db.js") = await import(openerUrl);
+  const { closeAurotroneStateDatabaseAsync }: typeof import("../../src/state/aurotrone-state-db.js") =
+    await import(sourceUrl("src/state/aurotrone-state-db.ts"));
   const record = (row: unknown) => console.log(`MEASURE ${JSON.stringify(row)}`);
-  const census = (db: OAgentDatabase["db"]) => {
+  const census = (db: AurotroneAgentDatabase["db"]) => {
     const counts = Object.fromEntries(
       [
         "session_nodes",
@@ -235,10 +235,10 @@ if (values.mode === "run" || values.mode === "resume") {
     }
     record({ phase: "prepare", bytes: statSync(options.path).size });
   } else if (values.mode === "seed") {
-    const { db } = openOAgentDatabase(options);
+    const { db } = openAurotroneAgentDatabase(options);
     const key = (i: number) => `agent:main:synthetic-${i}`;
     const id = (i: number) => `synthetic-${i}`;
-    runOAgentWriteTransaction(() => {
+    runAurotroneAgentWriteTransaction(() => {
       const node = db.prepare(
         "INSERT INTO session_nodes(session_key,current_session_id,entry_json,updated_at,entry_valid) VALUES(?,?,?,1,1)",
       );
@@ -291,7 +291,7 @@ if (values.mode === "run" || values.mode === "resume") {
     });
     const started = performance.now();
     for (let offset = 0; offset < number("rows"); offset += 2000) {
-      runOAgentWriteTransaction(
+      runAurotroneAgentWriteTransaction(
         () => {
           for (let i = offset; i < Math.min(offset + 2000, number("rows")); i++) {
             event.run(id(i % 10000), Math.floor(i / 10000) + 1, payload);
@@ -322,7 +322,7 @@ if (values.mode === "run" || values.mode === "resume") {
       }
     }
     writeFileSync(path.join(root, "census.json"), JSON.stringify(census(db)));
-    await closeOAgentDatabasesAsync();
+    await closeAurotroneAgentDatabasesAsync();
     record({
       phase: "fixture",
       bytes: statSync(options.path).size,
@@ -336,7 +336,7 @@ if (values.mode === "run" || values.mode === "resume") {
       seedMs: performance.now() - started,
     });
   } else if (values.mode === "hold") {
-    const { db } = openOAgentDatabase({ ...options, path: `${options.path}.alias` });
+    const { db } = openAurotroneAgentDatabase({ ...options, path: `${options.path}.alias` });
     db.exec("INSERT OR REPLACE INTO auth_profile_state VALUES ('crash-committed', '{}', 1)");
     db.exec(
       "BEGIN IMMEDIATE; INSERT INTO auth_profile_state VALUES ('crash-uncommitted', '{}', 1)",
@@ -345,11 +345,11 @@ if (values.mode === "run" || values.mode === "resume") {
     await new Promise(() => {});
   } else {
     if (staleLease) {
-      openOAgentDatabase(options);
+      openAurotroneAgentDatabase(options);
       if (!existsSync(`${options.path}.alias`)) {
         symlinkSync(options.path, `${options.path}.alias`);
       }
-      openOAgentDatabase({ ...options, path: `${options.path}.alias` });
+      openAurotroneAgentDatabase({ ...options, path: `${options.path}.alias` });
       const holder = fork(
         fileURLToPath(import.meta.url),
         [
@@ -383,7 +383,7 @@ if (values.mode === "run" || values.mode === "resume") {
           await exited;
         }
       }
-      await closeOAgentDatabasesAsync();
+      await closeAurotroneAgentDatabasesAsync();
     }
     const inspector = new Session();
     inspector.connect();
@@ -406,7 +406,7 @@ if (values.mode === "run" || values.mode === "resume") {
     observation.fullChecks = 0;
     observation.diagnostics = undefined;
     const started = performance.now();
-    const opened = openOAgentDatabase(options);
+    const opened = openAurotroneAgentDatabase(options);
     const wallMs = performance.now() - started;
     const cpu = process.cpuUsage(cpuBefore);
     const thread = process.threadCpuUsage(threadBefore);
@@ -452,7 +452,7 @@ if (values.mode === "run" || values.mode === "resume") {
       rssAfter: process.memoryUsage().rss,
       load,
     });
-    await closeOAgentDatabasesAsync();
+    await closeAurotroneAgentDatabasesAsync();
   }
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
 }

@@ -1,12 +1,12 @@
-package ai.o.app.wear
+package ai.aurotrone.app.wear
 
-import ai.o.wear.shared.WearConnectionFailure
-import ai.o.wear.shared.WearDecodeResult
-import ai.o.wear.shared.WearEventType
-import ai.o.wear.shared.WearMessage
-import ai.o.wear.shared.WearProtocol
-import ai.o.wear.shared.WearProtocolCodec
-import ai.o.wear.shared.WearRpcError
+import ai.aurotrone.wear.shared.WearConnectionFailure
+import ai.aurotrone.wear.shared.WearDecodeResult
+import ai.aurotrone.wear.shared.WearEventType
+import ai.aurotrone.wear.shared.WearMessage
+import ai.aurotrone.wear.shared.WearProtocol
+import ai.aurotrone.wear.shared.WearProtocolCodec
+import ai.aurotrone.wear.shared.WearRpcError
 import android.content.Context
 import android.os.SystemClock
 import com.google.android.gms.tasks.Task

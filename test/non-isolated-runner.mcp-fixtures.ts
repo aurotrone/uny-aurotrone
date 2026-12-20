@@ -3,7 +3,7 @@ import path from "node:path";
 export function mcpManagerFixtureFiles(repoRoot: string): Record<string, string> {
   const source = (name: string) => JSON.stringify(path.join(repoRoot, "src", name));
   const imports = `import { expect, it, vi } from "vitest";
-const key = Symbol.for("o.sessionMcpRuntimeManager");
+const key = Symbol.for("aurotrone.sessionMcpRuntimeManager");
 const probeKey = Symbol.for("fixture.sessionMcpManager");
 async function fixtureManager() {
   const { bindSessionMcpRuntimeTestScheduler, getSessionMcpRuntimeTestManager } = await import(${source("agents/agent-bundle-mcp-manager.test-support.ts")});
@@ -88,11 +88,11 @@ it("restores the MCP disposal spy and closes its real owner", () => {
 import path from "node:path";
 it("keeps run-owned resources when cancellation fails", async () => {
   const runState = await import(${source("agents/embedded-agent-runner/run-state.ts")});
-  const { openOStateDatabase } = await import(${source("state/o-state-db.ts")});
+  const { openAurotroneStateDatabase } = await import(${source("state/aurotrone-state-db.ts")});
   const manager = await fixtureManager();
   const lease = await manager.acquire({ sessionId: "cancel-failure", workspaceDir: process.cwd(), cfg: { plugins: { enabled: false }, mcp: { servers: { probe: { command: process.execPath } } } } });
   lease.releaseLease();
-  const database = openOStateDatabase({ env: { AUROTRONE_STATE_DIR: path.join(import.meta.dirname, "cancel-state") } });
+  const database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: path.join(import.meta.dirname, "cancel-state") } });
   const { createEmbeddedRunHandle, registerTestEmbeddedRun, clearTestEmbeddedRun } = await import(${source("agents/embedded-agent-runner/runs.test-support.ts")});
   const handle = createEmbeddedRunHandle({
     runId: "cancel-failure",
@@ -100,12 +100,12 @@ it("keeps run-owned resources when cancellation fails", async () => {
   });
   const baseline = {
     env: process.env.AUROTRONE_MCP_CANCEL_FIXTURE,
-    global: globalThis.__oMcpCancelFixture,
-    hasGlobal: Object.hasOwn(globalThis, "__oMcpCancelFixture"),
+    global: globalThis.__aurotroneMcpCancelFixture,
+    hasGlobal: Object.hasOwn(globalThis, "__aurotroneMcpCancelFixture"),
   };
   const probe = globalThis[probeKey] = { manager, runState, database, handle, clearTestEmbeddedRun, baseline, closes: 0 };
   vi.stubEnv("AUROTRONE_MCP_CANCEL_FIXTURE", "file-owned");
-  vi.stubGlobal("__oMcpCancelFixture", "file-owned");
+  vi.stubGlobal("__aurotroneMcpCancelFixture", "file-owned");
   const join = lease.runtime.joinCleanup.bind(lease.runtime);
   lease.runtime.joinCleanup = async () => { probe.closes++; await join(); };
   registerTestEmbeddedRun("cancel-failure", handle);
@@ -117,8 +117,8 @@ it("preserves active runs and their module, MCP and database owners after failed
   const runState = await import(${source("agents/embedded-agent-runner/run-state.ts")});
   try {
     expect(process.env.AUROTRONE_MCP_CANCEL_FIXTURE, "file environment must be restored after failed cancellation").toBe(probe.baseline.env);
-    expect(globalThis.__oMcpCancelFixture, "file global must be restored after failed cancellation").toBe(probe.baseline.global);
-    expect(Object.hasOwn(globalThis, "__oMcpCancelFixture")).toBe(probe.baseline.hasGlobal);
+    expect(globalThis.__aurotroneMcpCancelFixture, "file global must be restored after failed cancellation").toBe(probe.baseline.global);
+    expect(Object.hasOwn(globalThis, "__aurotroneMcpCancelFixture")).toBe(probe.baseline.hasGlobal);
     expect(probe.closes, "MCP disposal must not follow failed run cancellation").toBe(0);
     expect(globalThis[key]).toBe(probe.manager);
     expect(probe.database.db.isOpen).toBe(true);
@@ -127,8 +127,8 @@ it("preserves active runs and their module, MCP and database owners after failed
   } finally {
     probe.clearTestEmbeddedRun("cancel-failure", probe.handle);
     await probe.manager.disposeAll();
-    const { closeOStateDatabaseAsync } = await import(${source("state/o-state-db.ts")});
-    await closeOStateDatabaseAsync();
+    const { closeAurotroneStateDatabaseAsync } = await import(${source("state/aurotrone-state-db.ts")});
+    await closeAurotroneStateDatabaseAsync();
     delete globalThis[probeKey];
   }
 });

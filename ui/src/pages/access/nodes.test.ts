@@ -7,8 +7,8 @@ import {
   hasValidSignature,
   inviteSecretHash,
   parseNodeJoinLink,
-} from "../../../../packages/o-id-protocol/src/index.ts";
-import { ensureOwnerDeviceSigner } from "../../lib/o-id/device-key.ts";
+} from "../../../../packages/aurotrone-id-protocol/src/index.ts";
+import { ensureOwnerDeviceSigner } from "../../lib/aurotrone-id/device-key.ts";
 import { createNodeInvite, decideNodeInvite, removeNode } from "./nodes.ts";
 import type { Link, NodeInvite } from "./types.ts";
 
@@ -55,7 +55,7 @@ it("registers only a signed cap and proof key; builds the secret-bearing command
     .mockResolvedValue({ discoveryUrl: "https://discovery.example.test", version: "2026.11.5" });
   const made = await createNodeInvite(request, link, "Builder", "https://relay.example.test");
   const [method, params] = request.mock.calls[0]!;
-  expect(method).toBe("oId.authority");
+  expect(method).toBe("aurotroneId.authority");
   expect(Object.keys(params).toSorted()).toEqual(["action", "cap", "proofKey"]);
   expect(params.action).toBe("register_node_invite");
   expect(params.cap.type).toBe("NodeInviteCap");

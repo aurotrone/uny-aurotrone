@@ -1,7 +1,7 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.AppearanceThemeMode
-import ai.o.app.NodeRuntime
+import ai.aurotrone.app.AppearanceThemeMode
+import ai.aurotrone.app.NodeRuntime
 import android.content.res.Configuration
 import android.net.Uri
 import android.os.Looper
@@ -38,7 +38,7 @@ class ControlUiWebViewTest {
     val external = mutableListOf<String>()
     val url = "https://gateway.example.test/focus/browser?sessionKey=agent%3Amain%3Aproof&target=host&profile=aurotrone&targetId=t1"
     controller.get().setContent {
-      OTheme(themeMode = AppearanceThemeMode.System) {
+      AurotroneTheme(themeMode = AppearanceThemeMode.System) {
         ControlUiWebView(
           page = NodeRuntime.GatewayControlPage(baseUrl = "https://gateway.example.test", tlsFingerprintSha256 = null),
           url = url,
@@ -104,7 +104,7 @@ class ControlUiWebViewTest {
     var mode by mutableStateOf(AppearanceThemeMode.Dark)
     try {
       controller.get().setContent {
-        OTheme(themeMode = mode) {
+        AurotroneTheme(themeMode = mode) {
           TestControlUiWebView()
         }
       }
@@ -129,7 +129,7 @@ class ControlUiWebViewTest {
     val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
     try {
       controller.get().setContent {
-        OTheme(themeMode = AppearanceThemeMode.System) {
+        AurotroneTheme(themeMode = AppearanceThemeMode.System) {
           TestControlUiWebView()
         }
       }
@@ -156,7 +156,7 @@ class ControlUiWebViewTest {
   private fun mountControlUiWebView(themeMode: AppearanceThemeMode): MountedControlUiWebView {
     val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
     controller.get().setContent {
-      OTheme(themeMode = themeMode) {
+      AurotroneTheme(themeMode = themeMode) {
         TestControlUiWebView()
       }
     }

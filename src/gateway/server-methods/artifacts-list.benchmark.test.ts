@@ -8,9 +8,9 @@ import {
 } from "../../config/sessions/session-accessor.js";
 import { replaceTranscriptEvents } from "../../config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
 import { historyLane } from "../../config/sessions/session-transcript-worker-resources.js";
-import { closeOAgentDatabaseByPathAsync } from "../../state/o-agent-db-lifecycle.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { closeAurotroneAgentDatabaseByPathAsync } from "../../state/aurotrone-agent-db-lifecycle.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { artifactsHandlers } from "./artifacts.js";
 import type { RespondFn } from "./types.js";
@@ -18,11 +18,11 @@ import type { RespondFn } from "./types.js";
 it.each(["default", "custom", "configured alias", "selected alias"] as const)(
   "retains the artifact history reader between lists and closes its %s store",
   async (store) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const alias = store === "configured alias" || store === "selected alias";
       const physicalPath =
         store === "default"
-          ? resolveOAgentSqlitePath({ agentId: "main", env: state.env })
+          ? resolveAurotroneAgentSqlitePath({ agentId: "main", env: state.env })
           : state.statePath(alias ? "physical.sqlite" : "custom.sqlite");
       const selectedPath = state.statePath("custom.sqlite");
       const configuredPath = alias ? state.statePath("custom.json") : physicalPath;
@@ -55,7 +55,7 @@ it.each(["default", "custom", "configured alias", "selected alias"] as const)(
         },
       ]);
       await waitForSessionTranscriptProjection(scope);
-      await closeOAgentDatabaseByPathAsync(physicalPath, "main");
+      await closeAurotroneAgentDatabaseByPathAsync(physicalPath, "main");
       const context = createDirectChatContext({ getRuntimeConfig: () => config });
       const read = async () => {
         const respond = vi.fn<RespondFn>();
@@ -90,7 +90,7 @@ it.each(["default", "custom", "configured alias", "selected alias"] as const)(
         }
       };
       expect(claimSoleCustody).toThrow(/database is locked/);
-      await closeOAgentDatabaseByPathAsync(
+      await closeAurotroneAgentDatabaseByPathAsync(
         store === "selected alias" ? selectedPath : configuredPath,
         "main",
       );

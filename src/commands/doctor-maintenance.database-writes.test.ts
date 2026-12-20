@@ -10,25 +10,25 @@ import { readUpdatePhysicalDatabaseGenerations } from "../infra/update-physical-
 import { createUpdateRun } from "../infra/update-run-ledger.js";
 import { finishUpdateRun } from "../infra/update-run-write.js";
 import type { UpdateRunResult } from "../infra/update-runner-types.js";
-import { withOStateDatabaseReadOnly } from "../state/o-state-db-readonly.js";
+import { withAurotroneStateDatabaseReadOnly } from "../state/aurotrone-state-db-readonly.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { resolveDoctorUpdateAdmission } from "./doctor-maintenance-admission.js";
 import { beginDoctorRepair } from "./doctor-maintenance.admission.test-support.js";
 
 it.each([false, true])(
   "settles native idle WAL close and preserves foreign writes (foreign write: %s)",
   async (foreignWrite) => {
-    await withOTestState(
+    await withAurotroneTestState(
       { scenario: "external-service", label: "doctor-captured-wal" },
       async (state) => {
         const run = createUpdateRun({ trigger: "cli" }, { env: state.env });
         finishUpdateRun(run.runId, { status: "succeeded" }, { env: state.env });
-        const pathname = openOStateDatabase({ env: state.env }).path;
-        await closeOStateDatabaseAsync();
+        const pathname = openAurotroneStateDatabase({ env: state.env }).path;
+        await closeAurotroneStateDatabaseAsync();
         const child = spawnSync(
           process.execPath,
           [
@@ -54,12 +54,12 @@ it.each([false, true])(
         try {
           maintenance!.run(() => {
             expect(
-              withOStateDatabaseReadOnly(
+              withAurotroneStateDatabaseReadOnly(
                 ({ db }) => db.prepare("SELECT count(*) AS count FROM update_runs").get()?.count,
                 { env: state.env },
               ),
             ).toBe(1);
-            expect(openOStateDatabase({ env: state.env }).path).toBe(pathname);
+            expect(openAurotroneStateDatabase({ env: state.env }).path).toBe(pathname);
             admission.assertCurrent();
           });
           if (foreignWrite) {
@@ -105,11 +105,11 @@ it.each([false, true])(
 );
 
 it("refuses rollback attribution for a foreign write during Doctor maintenance", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { scenario: "external-service", label: "doctor-foreign-write" },
     async (state) => {
-      openOStateDatabase();
-      await closeOStateDatabaseAsync();
+      openAurotroneStateDatabase();
+      await closeAurotroneStateDatabaseAsync();
       const pathname = state.path("agent.sqlite");
       const seed = new DatabaseSync(pathname);
       seed.exec("CREATE TABLE evidence(value INTEGER); INSERT INTO evidence VALUES (1)");

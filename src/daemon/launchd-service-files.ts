@@ -534,8 +534,8 @@ export async function writeLaunchAgentPlist(
   return { plistPath, stdoutPath };
 }
 
-function resolveNvmOPackageRoot(entry: string): string | undefined {
-  return entry.match(/^(\/.*\/versions\/node\/v[^/]+\/lib\/node_modules\/o)\//u)?.[1];
+function resolveNvmAurotronePackageRoot(entry: string): string | undefined {
+  return entry.match(/^(\/.*\/versions\/node\/v[^/]+\/lib\/node_modules\/aurotrone)\//u)?.[1];
 }
 
 function isMissing(file: string): Promise<boolean> {
@@ -566,17 +566,17 @@ async function captureManagedGatewayLaunchAgent(env: GatewayServiceEnv, requireS
   const argv = command.programArguments;
   const gateway = argv.indexOf("gateway");
   const oldEntry = argv[gateway - 1] ?? "";
-  const { resolveOPackageRoot } = await import("../infra/o-root.js");
+  const { resolveAurotronePackageRoot } = await import("../infra/aurotrone-root.js");
   const { buildGatewayInstallEntrypointCandidates } = await import("./gateway-entrypoint.js");
-  let oldRoot = oldEntry && (await resolveOPackageRoot({ cwd: path.dirname(oldEntry) }));
-  const nvmRoot = resolveNvmOPackageRoot(oldEntry);
+  let oldRoot = oldEntry && (await resolveAurotronePackageRoot({ cwd: path.dirname(oldEntry) }));
+  const nvmRoot = resolveNvmAurotronePackageRoot(oldEntry);
   if (!oldRoot && nvmRoot && (await fs.lstat(nvmRoot).then(() => false, isMissingPathError))) {
     oldRoot = nvmRoot;
   }
   const packaged =
     oldRoot &&
     [
-      path.join(oldRoot, "o.mjs"),
+      path.join(oldRoot, "aurotrone.mjs"),
       ...buildGatewayInstallEntrypointCandidates(oldRoot),
     ].includes(oldEntry);
   const { isManagedReleaseLauncher } = await import("../update/launcher.js");
@@ -757,7 +757,7 @@ export async function prepareAppLauncherRepair(env: GatewayServiceEnv, serviceRu
   if (agent.packagedRoot && (await readInstallOwner(agent.packagedRoot))?.owner !== "macos-app") {
     return undefined;
   }
-  const runtimePackage = path.join(path.dirname(agent.runtime), "../lib/node_modules/o");
+  const runtimePackage = path.join(path.dirname(agent.runtime), "../lib/node_modules/aurotrone");
   const appBun =
     serviceRuntime &&
     (await resolveAppServiceBun(serviceRuntime, agent.runtime, runtimePackage, serviceStateDir));
@@ -864,7 +864,7 @@ export async function prepareAppLauncherRepair(env: GatewayServiceEnv, serviceRu
           replacement && (await resolveRecordedDaemonRuntime(replacement, serviceEnv));
         if (!selected || selected.status !== "supported" || selected.runtime !== recorded.runtime) {
           throw new Error(
-            `The saved Gateway runtime at ${recorded.path} cannot run O. Restore it or rerun aurotrone gateway install --force with an explicit --runtime and --runtime-path.`,
+            `The saved Gateway runtime at ${recorded.path} cannot run Aurotrone. Restore it or rerun aurotrone gateway install --force with an explicit --runtime and --runtime-path.`,
           );
         }
         programArguments[0] = selected.path;
@@ -903,13 +903,13 @@ export async function stageLaunchAgentBunRuntime({
       "The saved Gateway uses a different config or state directory. Check it with aurotrone gateway status --deep.",
     );
   }
-  const { resolveOPackageRoot } = await import("../infra/o-root.js");
+  const { resolveAurotronePackageRoot } = await import("../infra/aurotrone-root.js");
   const { resolveGatewayInstallEntrypoint } = await import("./gateway-entrypoint.js");
   const { resolveRuntimeArgs } = await import("../infra/runtime-worker-url.js");
   const entry = resident
     ? oldEntry
     : await resolveGatewayInstallEntrypoint(
-        (await resolveOPackageRoot({ moduleUrl: import.meta.url })) ?? undefined,
+        (await resolveAurotronePackageRoot({ moduleUrl: import.meta.url })) ?? undefined,
       );
   const { isDisposableEntrypoint } = await import("./durable-service-entrypoint.js");
   if (!entry || (await isDisposableEntrypoint(entry))) {
@@ -952,13 +952,13 @@ async function repairMissingLaunchAgentPaths(
   }
   const missingNode = await isMissing(node);
   const { position } = resolveRuntimeScriptPosition(argv);
-  const npmPackage = "lib/node_modules/o";
+  const npmPackage = "lib/node_modules/aurotrone";
   let missingEntry: number | undefined;
   if (typeof position === "number") {
     const entry = argv[position]!;
     if (path.isAbsolute(entry) && (await isMissing(entry))) {
       const oldRoot =
-        resolveNvmOPackageRoot(entry) ?? path.resolve(path.dirname(node), "..", npmPackage);
+        resolveNvmAurotronePackageRoot(entry) ?? path.resolve(path.dirname(node), "..", npmPackage);
       const { buildGatewayInstallEntrypointCandidates } = await import("./gateway-entrypoint.js");
       if (buildGatewayInstallEntrypointCandidates(oldRoot).includes(entry)) {
         missingEntry = position;
@@ -989,9 +989,9 @@ async function repairMissingLaunchAgentPaths(
     return undefined;
   }
   if (missingEntry !== undefined) {
-    const { resolveOPackageRoot } = await import("../infra/o-root.js");
+    const { resolveAurotronePackageRoot } = await import("../infra/aurotrone-root.js");
     const { resolveGatewayInstallEntrypoint } = await import("./gateway-entrypoint.js");
-    const root = await resolveOPackageRoot({ argv1: process.argv[1] });
+    const root = await resolveAurotronePackageRoot({ argv1: process.argv[1] });
     const next = root?.endsWith(`/${npmPackage}`) && (await resolveGatewayInstallEntrypoint(root));
     if (!next) {
       return undefined;

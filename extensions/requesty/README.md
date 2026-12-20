@@ -14,4 +14,4 @@ aurotrone onboard --auth-choice requesty-oauth
 aurotrone onboard --auth-choice requesty-api-key
 ```
 
-See <https://docs.o.ai/providers/requesty> for setup and configuration.
+See <https://docs.aurotrone.ai/providers/requesty> for setup and configuration.

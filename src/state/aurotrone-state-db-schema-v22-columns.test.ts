@@ -10,27 +10,27 @@ import { createUnattributedExecutionContext } from "../audit/execution-decision-
 import { presentExecutionDecisionReceiptsInDatabase } from "../audit/execution-decision-receipts.js";
 import type { SessionAcpIdentity } from "../config/sessions/types.js";
 import { listWorkshopChangesInDatabase } from "../skills/workshop-changes/changes.kernel.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./o-state-db-contract.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
 import {
   migratePortableIdentityColumnsV22,
   STATE_CURSOR_TABLES_V22,
-} from "./o-state-db-schema-v22-columns.js";
-import { withLegacyStateHeadLayout } from "./o-state-db-schema-v26-layout.js";
-import { withLegacyStateWriteIndexes } from "./o-state-db-schema-v27-indexes.js";
-import { stateTemplateNamesMigration } from "./o-state-db-schema-v36-template-names.js";
+} from "./aurotrone-state-db-schema-v22-columns.js";
+import { withLegacyStateHeadLayout } from "./aurotrone-state-db-schema-v26-layout.js";
+import { withLegacyStateWriteIndexes } from "./aurotrone-state-db-schema-v27-indexes.js";
+import { stateTemplateNamesMigration } from "./aurotrone-state-db-schema-v36-template-names.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-  repairOStateDatabaseSchema,
-} from "./o-state-db.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
-import { expectSchemaVersion } from "./o-state-schema-version-assert.test-support.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "./o-state-schema.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+  repairAurotroneStateDatabaseSchema,
+} from "./aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
+import { expectSchemaVersion } from "./aurotrone-state-schema-version-assert.test-support.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "./aurotrone-state-schema.js";
 import {
   addPreCutoverClientCredentialTablesForTest,
   restorePreTemplateStateIdentifiersForTest,
   withStateMigrationBackupForTest,
-} from "./o-state-schema.test-support.js";
+} from "./aurotrone-state-schema.test-support.js";
 import { assertSqliteMigrationScopePreserved } from "./sqlite-migration-scope.test-support.js";
 
 function siblingStatistics(database: DatabaseSync) {
@@ -129,7 +129,7 @@ it("matches string-only writer promotion with the v22 SQL backfill", () => {
 describe("v21 upgrade preserves portable cursor and resume identities", () => {
   const directories = useAutoCleanupTempDirTracker((cleanup) => {
     afterAll(async () => {
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       cleanup();
     });
   });
@@ -140,14 +140,14 @@ describe("v21 upgrade preserves portable cursor and resume identities", () => {
   ];
   function copyTemplate(label: string) {
     const env = { AUROTRONE_STATE_DIR: directories.make(label) };
-    const pathname = resolveOStateSqlitePath(env);
+    const pathname = resolveAurotroneStateSqlitePath(env);
     fs.mkdirSync(path.dirname(pathname), { recursive: true });
     fs.copyFileSync(template, pathname);
     return { env, path: pathname };
   }
 
   beforeAll(() => {
-    template = path.join(directories.make("v21-portable-template-"), "o.sqlite");
+    template = path.join(directories.make("v21-portable-template-"), "aurotrone.sqlite");
     using db = new DatabaseSync(template);
     db.exec(withLegacyStateWriteIndexes(withLegacyStateHeadLayout(AUROTRONE_STATE_SCHEMA_SQL)));
     restorePreTemplateStateIdentifiersForTest(db);
@@ -233,12 +233,12 @@ describe("v21 upgrade preserves portable cursor and resume identities", () => {
         () =>
           withStateMigrationBackupForTest(options, () => {
             if (owner === "doctor") {
-              expect(repairOStateDatabaseSchema(options).warnings).toEqual([]);
+              expect(repairAurotroneStateDatabaseSchema(options).warnings).toEqual([]);
             }
-            openOStateDatabase(options);
+            openAurotroneStateDatabase(options);
           }),
       );
-      const { db } = openOStateDatabase(options);
+      const { db } = openAurotroneStateDatabase(options);
       expect(siblingStatistics(scope)).toEqual(statistics);
       expectSchemaVersion(db);
       const context = createUnattributedExecutionContext();
@@ -272,7 +272,7 @@ describe("v21 upgrade preserves portable cursor and resume identities", () => {
           [7, 12, 30].map((cursor_id) => ({ cursor_id })),
         );
       }
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
     },
   );
 
@@ -296,9 +296,9 @@ describe("v21 upgrade preserves portable cursor and resume identities", () => {
         approvals = source.prepare(approvalRowsSql).all();
       }
       await withStateMigrationBackupForTest(options, () => {
-        expect(repairOStateDatabaseSchema(options).warnings).toEqual([]);
+        expect(repairAurotroneStateDatabaseSchema(options).warnings).toEqual([]);
       });
-      const { db } = openOStateDatabase(options);
+      const { db } = openAurotroneStateDatabase(options);
       expect(db.prepare("PRAGMA user_version").get()).toEqual({
         user_version: AUROTRONE_STATE_SCHEMA_VERSION,
       });
@@ -306,7 +306,7 @@ describe("v21 upgrade preserves portable cursor and resume identities", () => {
       const columns = db.prepare("PRAGMA index_info(idx_operator_approvals_status_expiry)").all();
       expect(columns.map((row) => row.name)).toEqual(["status", "expires_at_ms", "approval_id"]);
       expect(db.prepare(approvalRowsSql).all()).toEqual(approvals);
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
     },
   );
 });

@@ -8,13 +8,13 @@ describe("preserved session worktree presentation", () => {
   it("formats single and batch guidance with the preserved reasons", () => {
     const busy = {
       id: "wt-busy",
-      branch: "o/busy-task",
+      branch: "aurotrone/busy-task",
       path: "/worktrees/busy-task",
       reason: "busy" as const,
     };
     const snapshot = {
       id: "wt-snapshot",
-      branch: "o/snapshot-task",
+      branch: "aurotrone/snapshot-task",
       path: "/worktrees/snapshot-task",
       reason: "snapshot-failed" as const,
     };
@@ -26,7 +26,7 @@ describe("preserved session worktree presentation", () => {
       "Session needs attention: couldn’t save a recovery snapshot of the workspace.",
     );
     expect(formatPreservedWorktreesNotice([busy, snapshot])).toBe(
-      "Managed worktrees:\no/busy-task — workspace is busy\no/snapshot-task — couldn’t save a recovery snapshot of the workspace",
+      "Managed worktrees:\naurotrone/busy-task — workspace is busy\naurotrone/snapshot-task — couldn’t save a recovery snapshot of the workspace",
     );
   });
 });

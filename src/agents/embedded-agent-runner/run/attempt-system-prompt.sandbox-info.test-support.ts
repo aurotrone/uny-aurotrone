@@ -1,10 +1,10 @@
 import { vi, type MockInstance } from "vitest";
 import { writeSessionEntry } from "../../../config/sessions/session-accessor.sqlite-entry-store.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import * as approvals from "../../../infra/exec-approvals-store.js";
 import { saveExecApprovals } from "../../../infra/exec-approvals-store.test-support.js";
-import { openOAgentDatabase } from "../../../state/o-agent-db.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { openAurotroneAgentDatabase } from "../../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { prepareSystemAgentRunAdmission } from "../../admitted-run-context.js";
 import type { ExecElevatedDefaults } from "../../bash-tools.exec-types.js";
 import { createSandboxTestContext } from "../../sandbox/test-fixtures.js";
@@ -40,11 +40,11 @@ export async function withPromptFixture(
     approvalRead: MockInstance<typeof approvals.loadExecApprovalsReadOnlyAsync>;
   }) => Promise<void>,
 ) {
-  await withOTestState({ label: "prompt-elevation-read" }, async (state) => {
+  await withAurotroneTestState({ label: "prompt-elevation-read" }, async (state) => {
     const { workspaceDir } = state;
     const runId = "prompt-elevation";
     const sessionKey = "agent:main:prompt-elevation";
-    const database = openOAgentDatabase({ agentId: "main", env: state.env });
+    const database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
     writeSessionEntry(database, sessionKey, {
       sessionId: runId,
       updatedAt: 1,
@@ -59,7 +59,7 @@ export async function withPromptFixture(
       },
       session: { store: database.path },
       tools: { exec: { host: "gateway", mode: "full" } },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const admission = prepareSystemAgentRunAdmission(config, runId, "main", "system-prompt-test");
     const abort = new AbortController();
     const policyRead = vi.spyOn(sandboxInfo, "resolveEmbeddedSandboxInfoExecPolicy");

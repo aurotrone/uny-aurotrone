@@ -16,7 +16,7 @@ import {
   resolveSessionPluginTraceLines,
   type SessionEntry,
 } from "../../config/sessions.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { readLatestSessionUsageFromTranscriptAsync } from "../../gateway/session-transcript-usage.js";
 import { formatTokenCount } from "../../utils/token-format.js";
 import { normalizeVerboseLevel, type VerboseLevel } from "../thinking.js";
@@ -48,7 +48,7 @@ export async function buildReplyDiagnosticsPayload(params: {
     contextTokensUsed: number;
     promptTokens?: number;
   };
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   storePath?: string;
   userText?: string;
   resolvedVerboseLevel?: VerboseLevel;

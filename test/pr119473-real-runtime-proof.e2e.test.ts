@@ -16,7 +16,7 @@ it(
   "persists the first turn of a fresh SQLite-backed session across gateway restart",
   { timeout: 90_000 },
   async () => {
-    const fixture = await createFixture("o-pr119473-proof-", TOKEN);
+    const fixture = await createFixture("aurotrone-pr119473-proof-", TOKEN);
     let providerServer: ReturnType<typeof createServer> | undefined;
     let first: Awaited<ReturnType<typeof startGatewayWithClient>> | undefined;
     let second: Awaited<ReturnType<typeof startGatewayWithClient>> | undefined;

@@ -153,7 +153,7 @@ describe("exec safe-bin runtime policy", () => {
   it.runIf(process.platform !== "win32")(
     "refreshes trusted package-manager target dirs when safe-bin symlinks retarget",
     async () => {
-      await withTestDir({ prefix: "o-safe-bin-trusted-retarget-" }, async (root) => {
+      await withTestDir({ prefix: "aurotrone-safe-bin-trusted-retarget-" }, async (root) => {
         const trustedDir = path.join(root, "bin");
         const targetDir1 = path.join(root, "cellar", "jq", "1.7.1", "bin");
         const targetDir2 = path.join(root, "cellar", "jq", "1.8.0", "bin");
@@ -183,7 +183,7 @@ describe("exec safe-bin runtime policy", () => {
   it.runIf(process.platform !== "win32")(
     "does not derive target-dir trust from non-executable safe-bin links",
     async () => {
-      await withTestDir({ prefix: "o-safe-bin-trusted-nonexec-" }, async (root) => {
+      await withTestDir({ prefix: "aurotrone-safe-bin-trusted-nonexec-" }, async (root) => {
         const trustedDir = path.join(root, "bin");
         const nonExecutableDir = path.join(root, "targets", "nonexec");
         const directoryTarget = path.join(root, "targets", "directory");
@@ -217,7 +217,7 @@ describe("exec safe-bin runtime policy", () => {
     if (process.platform === "win32") {
       return;
     }
-    await withTestDir({ prefix: "o-safe-bin-runtime-" }, async (dir) => {
+    await withTestDir({ prefix: "aurotrone-safe-bin-runtime-" }, async (dir) => {
       await fs.chmod(dir, 0o777);
       const onWarning = vi.fn();
       await resolveExecSafeBinRuntimePolicy({

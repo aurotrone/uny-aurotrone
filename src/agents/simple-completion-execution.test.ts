@@ -225,7 +225,7 @@ it.each<ReasoningCase>([
   ["ultra", "xhigh"],
   ["adaptive", "medium"],
   [undefined, undefined],
-  ["off", "off", sonnet, "o-provider-simple:anthropic:production-sonnet"],
+  ["off", "off", sonnet, "aurotrone-provider-simple:anthropic:production-sonnet"],
 ])(
   "preserves transport reasoning %s as %s for %j",
   async (reasoning, expected, patch, preparedApi) => {
@@ -253,7 +253,7 @@ it("passes non-secret auth facts to preparation and executes its returned transp
     authFlow: "test-subscription",
   };
   const cfg = { plugins: { enabled: false } };
-  const preparedModel = { ...baseModel, api: "o-provider-simple:test" };
+  const preparedModel = { ...baseModel, api: "aurotrone-provider-simple:test" };
   mocks.prepareModel.mockReturnValueOnce(preparedModel);
   await complete({ model: baseModel, auth: selectedAuth, cfg });
   expect(mocks.prepareModel.mock.calls[0]?.[0]).toStrictEqual({

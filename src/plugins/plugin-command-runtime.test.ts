@@ -21,7 +21,7 @@ import {
   type PluginCommandNativeCandidate,
   type PluginCommandRuntime,
 } from "./plugin-command-runtime.js";
-import type { OPluginCommandDefinition } from "./plugin-command.types.js";
+import type { AurotronePluginCommandDefinition } from "./plugin-command.types.js";
 import { PluginInstance } from "./plugin-instance.js";
 import { createEmptyPluginRegistry } from "./registry-empty.js";
 import { markPluginRegistryRetired } from "./registry-lifecycle.js";
@@ -48,7 +48,7 @@ function registerCommand(
     channels?: string[];
     nativeNames?: Record<string, string>;
     acceptsArgs?: boolean;
-    activeRunSafe?: OPluginCommandDefinition["activeRunSafe"];
+    activeRunSafe?: AurotronePluginCommandDefinition["activeRunSafe"];
     handler?: (args?: string) => Promise<{ text: string }>;
   },
 ) {

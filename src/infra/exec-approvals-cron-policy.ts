@@ -1,10 +1,10 @@
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import {
-  registerOStateDatabaseAsyncResource,
-  requireOStateDatabaseIdentity,
-} from "../state/o-state-db-cache.js";
-import { executeExistingOStateRead } from "../state/o-state-db-readonly.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
+  registerAurotroneStateDatabaseAsyncResource,
+  requireAurotroneStateDatabaseIdentity,
+} from "../state/aurotrone-state-db-cache.js";
+import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
 import { resolveExecApprovalsDisplayPath } from "./exec-approvals-config.js";
 import type { ExecApprovalsFile, ExecAsk, ExecSecurity } from "./exec-approvals-core.js";
 import { maxAsk, minSecurity } from "./exec-approvals-policy.js";
@@ -21,12 +21,12 @@ type CronExecHostPolicyUse = {
   accepts: (file: ExecApprovalsFile) => boolean;
 };
 const cronPolicyUses = resolveGlobalSingleton(
-  Symbol.for("o.execApprovalsCronPolicyUses"),
+  Symbol.for("aurotrone.execApprovalsCronPolicyUses"),
   () => new Map<string, Set<CronExecHostPolicyUse>>(),
 );
 
 const pendingPolicyPublications = resolveGlobalSingleton(
-  Symbol.for("o.execApprovalsPendingPolicyPublications"),
+  Symbol.for("aurotrone.execApprovalsPendingPolicyPublications"),
   () => new Map<string, Set<ExecApprovalsFile>>(),
 );
 
@@ -51,7 +51,7 @@ export function retainCronPolicyPublication(key: string, file: ExecApprovalsFile
     }
     unregister();
   };
-  unregister = registerOStateDatabaseAsyncResource({
+  unregister = registerAurotroneStateDatabaseAsyncResource({
     async close(identity) {
       if (!identity || identity.key === key) {
         release();
@@ -62,7 +62,7 @@ export function retainCronPolicyPublication(key: string, file: ExecApprovalsFile
 }
 
 export async function prepareCronExecHostPolicyUse(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   params: {
     agentId: string;
     security: ExecSecurity;
@@ -120,7 +120,7 @@ export async function prepareCronExecHostPolicyUse(
     }
   };
   try {
-    unregister = registerOStateDatabaseAsyncResource({
+    unregister = registerAurotroneStateDatabaseAsyncResource({
       async close(identity) {
         if (!identity || identity.key === key) {
           use.initiating = false;
@@ -128,7 +128,7 @@ export async function prepareCronExecHostPolicyUse(
         }
       },
     });
-    const reply = await executeExistingOStateRead(
+    const reply = await executeExistingAurotroneStateRead(
       { path: context.admission.databasePath, env: context.environment },
       { type: "exec-approvals.read" },
       { context, current: true },
@@ -183,7 +183,7 @@ export function stageCronExecHostPolicyPublication(
   if (cronPolicyUses.size === 0) {
     return;
   }
-  const key = requireOStateDatabaseIdentity({ db }).key;
+  const key = requireAurotroneStateDatabaseIdentity({ db }).key;
   const affected = [...(cronPolicyUses.get(key) ?? [])].filter((use) => !use.accepts(file));
   if (affected.length === 0) {
     return;

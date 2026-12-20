@@ -1,4 +1,4 @@
-import { PluginStateOperationInvalidatedError } from "o/plugin-sdk/plugin-state-runtime";
+import { PluginStateOperationInvalidatedError } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import { canonicalBytes, sha256Hex } from "../protocol/canonical.js";
 import { fromBase64url } from "../protocol/encoding.js";
 import { REEF_ENVELOPE_MAX_AGE_SECONDS, seal, type Envelope } from "../protocol/envelope.js";

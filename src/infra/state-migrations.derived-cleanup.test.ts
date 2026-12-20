@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   coercePluginDoctorContractModule,
   type PluginDoctorContractModule,
@@ -35,7 +35,7 @@ it.each([
       path.resolve("extensions", pluginId, "doctor-contract-api.ts"),
     ),
   );
-  const stateDir = await tempDirs.make("o-derived-cleanup-");
+  const stateDir = await tempDirs.make("aurotrone-derived-cleanup-");
   const vaultRoot = path.join(stateDir, "vault");
   const isQmd = pluginId === "memory-core";
   const artifactPath = isQmd
@@ -46,7 +46,7 @@ it.each([
   if (!isQmd) {
     await fs.writeFile(artifactPath, artifactText);
   }
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     plugins: { entries: { "memory-wiki": { config: { vault: { path: vaultRoot } } } } },
   };
   const env = { ...process.env, HOME: stateDir, AUROTRONE_STATE_DIR: stateDir };

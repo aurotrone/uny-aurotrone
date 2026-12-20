@@ -1,13 +1,13 @@
 import os from "node:os";
 import path from "node:path";
-import { collectAccountCommandOwnerWarnings } from "o/plugin-sdk/channel-config-helpers";
+import { collectAccountCommandOwnerWarnings } from "aurotrone/plugin-sdk/channel-config-helpers";
 import type {
   ChannelDoctorAdapter,
   ChannelDoctorSequenceResult,
-} from "o/plugin-sdk/channel-contract";
-import { fileExists } from "o/plugin-sdk/file-access-runtime";
-import { resolveGatewayPort } from "o/plugin-sdk/gateway-config-runtime";
-import { resolveStateDir } from "o/plugin-sdk/state-paths";
+} from "aurotrone/plugin-sdk/channel-contract";
+import { fileExists } from "aurotrone/plugin-sdk/file-access-runtime";
+import { resolveGatewayPort } from "aurotrone/plugin-sdk/gateway-config-runtime";
+import { resolveStateDir } from "aurotrone/plugin-sdk/state-paths";
 import {
   isNextcloudTalkAccountConfigured,
   listNextcloudTalkAccountIds,
@@ -112,7 +112,7 @@ export const nextcloudTalkDoctor: ChannelDoctorAdapter = {
       const legacyPath = path.join(replayDir, `${sanitizeLegacyReplaySegment(accountId)}.json`);
       if (fileExists(legacyPath)) {
         throw new Error(
-          `Retired pre-July Nextcloud Talk replay state at ${legacyPath} was left unchanged. Install Aurotrone 2026.9.5, run "${doctorFixCommand}", then upgrade to latest. See https://docs.o.ai/install/updating#upgrading-very-old-versions.`,
+          `Retired pre-July Nextcloud Talk replay state at ${legacyPath} was left unchanged. Install Aurotrone 2026.9.5, run "${doctorFixCommand}", then upgrade to latest. See https://docs.aurotrone.ai/install/updating#upgrading-very-old-versions.`,
         );
       }
     }

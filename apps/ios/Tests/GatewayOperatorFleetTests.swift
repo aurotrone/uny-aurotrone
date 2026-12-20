@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 @testable import Aurotrone
-@testable import OKit
+@testable import AurotroneKit
 
 @Suite(.serialized)
 @MainActor
@@ -184,7 +184,7 @@ struct GatewayOperatorFleetTests {
                     caps: [],
                     commands: [],
                     permissions: [:],
-                    clientId: "o-ios",
+                    clientId: "aurotrone-ios",
                     clientMode: "node",
                     clientDisplayName: "Fleet Test",
                     includeDeviceIdentity: true,

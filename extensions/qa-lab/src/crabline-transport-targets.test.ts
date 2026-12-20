@@ -1,4 +1,4 @@
-import { fetchWithSsrFGuard } from "o/plugin-sdk/ssrf-runtime";
+import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
 import { describe, expect, it } from "vitest";
 import { withTransport } from "./crabline-transport.test-support.js";
 

@@ -9,7 +9,7 @@ import {
   type ConfigWriteAfterWrite,
   type RuntimeConfigWritePreparedCandidate,
 } from "./runtime-snapshot.js";
-import type { ConfigFileSnapshot, OConfig } from "./types.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "./types.js";
 
 export type RuntimeConfigWriteApplicationStatus =
   | "applied"
@@ -23,7 +23,7 @@ export type RuntimeConfigWriteApplicationStatus =
 
 export type RuntimeConfigWriteApplicationClaim = {
   settle: (status: RuntimeConfigWriteApplicationStatus) => void;
-  isCarriedBy?: (config: OConfig) => boolean;
+  isCarriedBy?: (config: AurotroneConfig) => boolean;
   prepare?: (assertCurrent: () => void) => Promise<void>;
   requireImmediateApplication?: boolean;
   runTransaction?: <T>(run: () => Promise<T>) => Promise<T>;
@@ -33,7 +33,7 @@ type RuntimeConfigWriteApplication = {
   result: Promise<RuntimeConfigWriteApplicationStatus>;
   readonly claimed: boolean;
   claim: () => RuntimeConfigWriteApplicationClaim | null;
-  recordConfigChange: (previous: OConfig, written: OConfig) => void;
+  recordConfigChange: (previous: AurotroneConfig, written: AurotroneConfig) => void;
 };
 
 const runtimeConfigWriteApplications = new WeakMap<object, RuntimeConfigWriteApplication>();
@@ -106,10 +106,10 @@ export function getRuntimeConfigWriteApplication(
 export function publishRuntimeConfigWrite(params: {
   configPath: string;
   snapshot: ConfigFileSnapshot;
-  sourceConfig: OConfig;
-  previousSourceConfig: OConfig;
-  writtenSourceConfig: OConfig;
-  runtimeConfig: OConfig;
+  sourceConfig: AurotroneConfig;
+  previousSourceConfig: AurotroneConfig;
+  writtenSourceConfig: AurotroneConfig;
+  runtimeConfig: AurotroneConfig;
   persistedHash: string;
   deferRuntimeActivation: boolean;
   preparedCandidates: ReadonlyMap<symbol, RuntimeConfigWritePreparedCandidate>;

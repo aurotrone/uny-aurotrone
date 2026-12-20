@@ -1,7 +1,7 @@
 import { err, ok } from "@aurotrone/normalization-core/result";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
-import { captureOAgentDatabaseExecutionAsync } from "../../state/o-agent-execution.js";
-import { runOAgentWorkerWrite } from "../../state/o-agent-write-admission.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { captureAurotroneAgentDatabaseExecutionAsync } from "../../state/aurotrone-agent-execution.js";
+import { runAurotroneAgentWorkerWrite } from "../../state/aurotrone-agent-write-admission.js";
 import { cloneEnvWithPlatformSemantics } from "../config-env-vars.js";
 import { resolveStateDir } from "../state-dir.js";
 import { SessionWorkStartInvalidatedError } from "./lifecycle.js";
@@ -75,7 +75,7 @@ export async function setSessionReactionAsync(
   env.AUROTRONE_STATE_DIR = resolveStateDir(env);
   const logical = resolveSqliteScope({ ...scope, storePath: undefined, env });
   const storePath =
-    logical.path ?? scope.storePath ?? resolveOAgentSqlitePath(toDatabaseOptions(logical));
+    logical.path ?? scope.storePath ?? resolveAurotroneAgentSqlitePath(toDatabaseOptions(logical));
   const { candidates } = await prepareSessionStoreReaderCandidates(storePath, {
     inspection: false,
     allowDirect: false,
@@ -85,12 +85,12 @@ export async function setSessionReactionAsync(
       { agentId: logical.agentId, storePath, env, candidates },
       async (selected, owner) => {
         const options = { ...selected.database, env };
-        const captured = captureOAgentDatabaseExecutionAsync(options).then(
+        const captured = captureAurotroneAgentDatabaseExecutionAsync(options).then(
           (execution) => ok(execution),
           (error: unknown) => err<never, unknown>(error),
         );
         try {
-          const result = await runOAgentWorkerWrite(options, async () => {
+          const result = await runAurotroneAgentWorkerWrite(options, async () => {
             const acquired = await captured;
             if (!acquired.ok) {
               throw acquired.error;

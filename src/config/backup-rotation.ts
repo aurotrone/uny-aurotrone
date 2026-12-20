@@ -45,7 +45,7 @@ export async function prepareConfigFileWrite(
     if (params.previousRaw !== null) {
       backup = await tempFile({
         rootDir: path.dirname(configPath),
-        prefix: "o-config-backup",
+        prefix: "aurotrone-config-backup",
         fileName: "original",
       });
       assertCurrent?.();

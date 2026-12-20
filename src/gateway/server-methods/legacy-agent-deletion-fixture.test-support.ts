@@ -10,10 +10,10 @@ export function seedLegacyAgentDeletionFixture(
   deleteFiles: boolean,
 ) {
   const stateDir = path.join(root, "state");
-  const stateDatabase = path.join(stateDir, "state", "o.sqlite");
+  const stateDatabase = path.join(stateDir, "state", "aurotrone.sqlite");
   const workspace = (agentId: string) => path.join(root, `workspace-${agentId}`);
   const agentDatabase = (agentId: string) =>
-    path.join(stateDir, "agents", agentId, "agent", "o-agent.sqlite");
+    path.join(stateDir, "agents", agentId, "agent", "aurotrone-agent.sqlite");
   const writeDatabase = (file: string, sql: string) => {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     const database = new DatabaseSync(file);
@@ -27,11 +27,11 @@ export function seedLegacyAgentDeletionFixture(
   writeDatabase(
     stateDatabase,
     fs
-      .readFileSync(new URL("o-state-v2026.9.9.sql", fixtureUrl), "utf8")
+      .readFileSync(new URL("aurotrone-state-v2026.9.9.sql", fixtureUrl), "utf8")
       .replaceAll("__FIXTURE_ROOT__", root.replaceAll("\\", "/").replaceAll("'", "''")) +
       `\nUPDATE agent_deletion_journal SET delete_files = ${Number(deleteFiles)};`,
   );
-  const agentSql = fs.readFileSync(new URL("o-agent-v2026.9.9.sql", fixtureUrl), "utf8");
+  const agentSql = fs.readFileSync(new URL("aurotrone-agent-v2026.9.9.sql", fixtureUrl), "utf8");
   for (const agentId of ["keeper", "doomed"]) {
     writeDatabase(agentDatabase(agentId), agentSql.replaceAll("keeper", agentId));
     fs.mkdirSync(path.join(stateDir, "agents", agentId, "sessions"), { recursive: true });

@@ -14,7 +14,7 @@ import { committedConfigFiles } from "../commands/committed-config.test-support.
 import { createConfigIO as createRealConfigIO } from "../config/io.factory.js";
 import { createConfigFileSnapshot } from "../config/io.snapshot-shared.js";
 import { materializeRuntimeConfig } from "../config/materialize.js";
-import type { ConfigFileSnapshot, OConfig } from "../config/types.o.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveGatewaySshRemotePort } from "../gateway/connection-details.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import type { PluginCompatibilityNotice } from "../plugins/status.js";
@@ -93,7 +93,7 @@ const validateGatewayWebSocketUrl = vi.hoisted(() =>
 
 const ensureWorkspaceAndSessions = vi.hoisted(() => vi.fn(async () => {}));
 const ensureOnboardingConfig = vi.hoisted(() =>
-  vi.fn(async ({ config, baseConfig }: { config: OConfig; baseConfig: OConfig }) => ({
+  vi.fn(async ({ config, baseConfig }: { config: AurotroneConfig; baseConfig: AurotroneConfig }) => ({
     config,
     configBase: baseConfig,
     agentId: "main",
@@ -101,7 +101,7 @@ const ensureOnboardingConfig = vi.hoisted(() =>
   })),
 );
 const replaceConfigFile = vi.hoisted(() =>
-  vi.fn<(params: { nextConfig: OConfig }) => Promise<{ nextConfig: OConfig }>>(),
+  vi.fn<(params: { nextConfig: AurotroneConfig }) => Promise<{ nextConfig: AurotroneConfig }>>(),
 );
 const resolveGatewayPort = vi.hoisted(() =>
   vi.fn((_cfg?: unknown, env?: NodeJS.ProcessEnv) => {
@@ -133,14 +133,14 @@ function providerFlag(
 }
 
 function storedRemote(
-  extra: Partial<NonNullable<NonNullable<OConfig["gateway"]>["remote"]>> = {},
+  extra: Partial<NonNullable<NonNullable<AurotroneConfig["gateway"]>["remote"]>> = {},
 ) {
   return {
     url: "wss://stored.example.com:18789",
     token: { source: "env", provider: "default", id: "STORED_GATEWAY_TOKEN" },
     password: { source: "env", provider: "default", id: "STORED_GATEWAY_PASSWORD" },
     ...extra,
-  } satisfies NonNullable<NonNullable<OConfig["gateway"]>["remote"]>;
+  } satisfies NonNullable<NonNullable<AurotroneConfig["gateway"]>["remote"]>;
 }
 
 function remotePromptCalls() {
@@ -151,7 +151,7 @@ function remotePromptCalls() {
   }));
 }
 
-function modelConfig(primary: string): OConfig {
+function modelConfig(primary: string): AurotroneConfig {
   return { agents: { defaults: { model: { primary } }, entries: { main: {} } } };
 }
 
@@ -199,12 +199,12 @@ function queueAuthChoices(agentDir: string, ...keys: string[]) {
   }
 }
 
-function verifiedConfig(index: number): OConfig {
+function verifiedConfig(index: number): AurotroneConfig {
   return expectDefined(verifySetupInferenceConfig.mock.calls[index]?.[0], "verification call")
     .config;
 }
 
-function persistedWizardConfigs(): OConfig[] {
+function persistedWizardConfigs(): AurotroneConfig[] {
   return replaceConfigFile.mock.calls.map(([params]) => params.nextConfig);
 }
 
@@ -333,7 +333,7 @@ vi.mock("../commands/onboard-agent.js", () => ({
     value?.trim() ? undefined : "Agent name is required.",
 }));
 vi.mock("../commands/onboard-helpers.js", () => ({
-  DEFAULT_WORKSPACE: "/tmp/o-workspace",
+  DEFAULT_WORKSPACE: "/tmp/aurotrone-workspace",
   applyWizardMetadata: (cfg: unknown) => cfg,
   summarizeExistingConfig: () => "summary",
   ensureWorkspaceAndSessions,
@@ -404,7 +404,7 @@ describe("runSetupWizard", () => {
   let suiteCase = 0;
 
   beforeAll(async () => {
-    suiteRoot = await fs.mkdtemp(path.join(os.tmpdir(), "o-onboard-suite-"));
+    suiteRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-onboard-suite-"));
   });
 
   afterAll(async () => {
@@ -419,7 +419,7 @@ describe("runSetupWizard", () => {
     return dir;
   }
 
-  function configSnapshot(config: OConfig, exists = true): ConfigFileSnapshot {
+  function configSnapshot(config: AurotroneConfig, exists = true): ConfigFileSnapshot {
     const sourceConfig = createCanonicalAgentConfigFixture(config).config;
     return createConfigFileSnapshot({
       path: "/tmp/.aurotrone/aurotrone.json",
@@ -443,11 +443,11 @@ describe("runSetupWizard", () => {
     );
   }
 
-  function readInitialConfig(config: OConfig, exists = true) {
+  function readInitialConfig(config: AurotroneConfig, exists = true) {
     readConfigFileSnapshot.mockResolvedValueOnce(configSnapshot(config, exists));
   }
 
-  function readImportedConfig(config: OConfig) {
+  function readImportedConfig(config: AurotroneConfig) {
     readInitialConfig({}, false);
     readConfigFileSnapshot.mockResolvedValue(configSnapshot(config));
   }
@@ -465,7 +465,7 @@ describe("runSetupWizard", () => {
       persistAuthProfiles: async () => {},
     }));
     setupChannels.mockReset().mockImplementation(async (cfg) => cfg);
-    runSearchSetupFlow.mockReset().mockImplementation(async (config: OConfig) => ({
+    runSearchSetupFlow.mockReset().mockImplementation(async (config: AurotroneConfig) => ({
       outcome: "completed",
       config,
     }));
@@ -480,7 +480,7 @@ describe("runSetupWizard", () => {
         gatewayToken: "test-token",
       },
     }));
-    let authoredConfig: OConfig | undefined;
+    let authoredConfig: AurotroneConfig | undefined;
     readConfigFileSnapshot
       .mockReset()
       .mockImplementation(async () =>
@@ -522,7 +522,7 @@ describe("runSetupWizard", () => {
     const agentDir = path.join(stateDir, "agents", "main", "agent");
     await fs.mkdir(agentDir, { recursive: true });
     {
-      using db = openNodeSqliteDatabase(path.join(agentDir, "o-agent.sqlite"));
+      using db = openNodeSqliteDatabase(path.join(agentDir, "aurotrone-agent.sqlite"));
       db.exec(
         "CREATE TABLE schema_meta(meta_key TEXT, role TEXT, schema_version INTEGER, agent_id TEXT);" +
           "INSERT INTO schema_meta VALUES ('primary','agent',43,'main'); PRAGMA user_version=43",
@@ -765,7 +765,7 @@ describe("runSetupWizard", () => {
     async (accepted) => {
       const currentWorkspace = await makeCaseDir("fleet-current-");
       const requestedWorkspace = await makeCaseDir("fleet-requested-");
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         ...(accepted ? { wizard: { securityAcknowledgedAt: "2026-06-30T00:00:00.000Z" } } : {}),
         agents: {
           ownership: "explicit",
@@ -826,9 +826,9 @@ describe("runSetupWizard", () => {
     const configured = {
       ...beforeConfig,
       channels: { matrix: { accounts: { ops: { enabled: true } } } },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const hook = vi.fn();
-    const isConfiguredWrite = (value: OConfig) =>
+    const isConfiguredWrite = (value: AurotroneConfig) =>
       value.channels?.matrix?.accounts?.ops?.enabled === true;
     setupChannels.mockImplementationOnce(async (_cfg, _runtime, _prompter, options) => {
       options?.onPostWriteHook?.({ channel: "matrix", accountId: "ops", run: hook });
@@ -952,7 +952,7 @@ describe("runSetupWizard", () => {
     expect(retry?.authChoice).toBe("demo-provider-two");
     expect(retry?.config.plugins?.entries).toEqual({ "demo-provider-plugin": { enabled: true } });
     expect(retry?.config.agents?.entries).toEqual({ main: {} });
-    expect(retry?.config.agents?.defaults?.workspace).toBe("/tmp/o-workspace");
+    expect(retry?.config.agents?.defaults?.workspace).toBe("/tmp/aurotrone-workspace");
   });
 
   it("resolves gateway.auth.password SecretRef for local setup probe", async () => {

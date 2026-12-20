@@ -16,12 +16,12 @@ import * as sessionAccessor from "../../config/sessions/session-accessor.js";
 import { memorySessionActorOwners } from "../../config/sessions/session-actor-memory-owner.js";
 import { createReplyOperation, type ReplyOperation } from "../../sessions/session-controller.js";
 import { captureSessionTarget } from "../../sessions/session-controller.target.js";
-import { disposeOAgentDatabaseByPath } from "../../state/o-agent-db-disposal.js";
+import { disposeAurotroneAgentDatabaseByPath } from "../../state/aurotrone-agent-db-disposal.js";
 import {
-  getOAgentDatabaseIfOpen,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+  getAurotroneAgentDatabaseIfOpen,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import { getReplyPayloadMetadata, isReplyPayloadTerminalContent } from "../reply-payload.js";
 import { recordTurnCompaction } from "./agent-runner-compaction-accounting.js";
 import { useReplyAccountingDatabase } from "./agent-runner-delivery-suite.test-support.js";
@@ -55,7 +55,7 @@ async function createFixture(
 ) {
   return createAgentAccountingPersistenceFixture({
     storePath: database.storePath,
-    root: options.root ?? tempDirs.make("o-context-pressure-"),
+    root: options.root ?? tempDirs.make("aurotrone-context-pressure-"),
     fixtureId: ++fixtureSequence,
     registerOperation: (operation) => operations.push(operation),
     ...options,
@@ -589,9 +589,9 @@ it.each([
 );
 
 it("keeps incognito accounting and final custody on the retained memory owner", async () => {
-  const root = tempDirs.make("o-native-completion-");
+  const root = tempDirs.make("aurotrone-native-completion-");
   const env = { AUROTRONE_STATE_DIR: root };
-  const nativePath = resolveIncognitoOAgentSqlitePath({ agentId: "main", env });
+  const nativePath = resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env });
   const options = { agentId: "main", env, path: nativePath };
   try {
     const fixture = await createFixture({
@@ -620,7 +620,7 @@ it("keeps incognito accounting and final custody on the retained memory owner", 
       },
     });
     expect(memorySessionActorOwners.read(options)).toBe(owner);
-    expect(getOAgentDatabaseIfOpen(options)).toBeUndefined();
+    expect(getAurotroneAgentDatabaseIfOpen(options)).toBeUndefined();
     expect(fs.existsSync(nativePath)).toBe(false);
   } finally {
     memorySessionActorOwners.closeDatabase(options);
@@ -701,8 +701,8 @@ it.each(["success", "publication-failure", "rollback"] as const)(
       if (outcome === "success") {
         context.replyOperation.complete();
         const { storePath } = database;
-        await disposeOAgentDatabaseByPath(storePath);
-        openOAgentDatabase({ agentId: "main", path: storePath });
+        await disposeAurotroneAgentDatabaseByPath(storePath);
+        openAurotroneAgentDatabase({ agentId: "main", path: storePath });
         expect(fixture.read()).toMatchObject(expected);
       }
     } finally {

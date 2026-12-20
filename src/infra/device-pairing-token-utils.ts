@@ -12,7 +12,7 @@ export function isPersonDeviceAuthToken(token: string | undefined): boolean {
 
 export function deviceAuthTokenForWire(entry: DeviceAuthToken): string {
   return entry.person
-    ? `${PERSON_DEVICE_TOKEN_PREFIX}${createHmac("sha256", entry.token).update("o-person-device").digest("base64url")}`
+    ? `${PERSON_DEVICE_TOKEN_PREFIX}${createHmac("sha256", entry.token).update("aurotrone-person-device").digest("base64url")}`
     : entry.token;
 }
 

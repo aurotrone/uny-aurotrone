@@ -4,7 +4,7 @@ import { writePersistedAuthProfileStoreRaw } from "../../agents/auth-profiles/sq
 import type { AuthProfileStore } from "../../agents/auth-profiles/types.js";
 import { getActiveSecretsRuntimeSnapshot } from "../../secrets/runtime.js";
 import { writeConfigMachineState } from "../../state/config-machine-state-write.js";
-import { runOStateWriteTransaction } from "../../state/o-state-db.js";
+import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
 import type { ModelAuthStatusResult } from "./models-auth-status.types.js";
 import {
   connectModelsReader,
@@ -65,7 +65,7 @@ it("publishes saved credentials and persisted removals before acknowledging an a
     expect.objectContaining({ providers: expect.any(Array) }),
   );
   writeConfigMachineState(SHARED_AUTH_STORE_STATE_KEY, { location: "state-db" });
-  runOStateWriteTransaction((database) => {
+  runAurotroneStateWriteTransaction((database) => {
     writePersistedAuthProfileStoreRaw(
       tokenStore("auth-refresh-shared", "proof"),
       undefined,

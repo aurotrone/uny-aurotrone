@@ -1,6 +1,6 @@
-import { redactToolPayloadText } from "o/plugin-sdk/logging-core";
-import { readProviderTextResponse } from "o/plugin-sdk/provider-http";
-import { ssrfPolicyFromPrivateNetworkOptIn } from "o/plugin-sdk/ssrf-runtime";
+import { redactToolPayloadText } from "aurotrone/plugin-sdk/logging-core";
+import { readProviderTextResponse } from "aurotrone/plugin-sdk/provider-http";
+import { ssrfPolicyFromPrivateNetworkOptIn } from "aurotrone/plugin-sdk/ssrf-runtime";
 
 export async function releaseNextcloudTalkGuardedResponse(params: {
   response: Response;

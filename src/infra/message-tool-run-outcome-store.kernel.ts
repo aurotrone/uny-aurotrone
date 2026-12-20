@@ -1,6 +1,6 @@
 import type { Insertable } from "kysely";
-import type { DB as OAgentKyselyDatabase } from "../state/o-agent-db.generated.js";
+import type { DB as AurotroneAgentKyselyDatabase } from "../state/aurotrone-agent-db.generated.js";
 
 export type MessageToolRunOutcomeInsert = Insertable<
-  OAgentKyselyDatabase["message_tool_run_outcomes"]
+  AurotroneAgentKyselyDatabase["message_tool_run_outcomes"]
 >;

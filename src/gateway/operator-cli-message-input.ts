@@ -1,4 +1,4 @@
-import { SUBAGENT_EXEC_ENV_VAR } from "../infra/o-exec-env.js";
+import { SUBAGENT_EXEC_ENV_VAR } from "../infra/aurotrone-exec-env.js";
 
 export function assertGatewayCliMessageContext(method: string): void {
   const subagentExec = process.env[SUBAGENT_EXEC_ENV_VAR] === "1";

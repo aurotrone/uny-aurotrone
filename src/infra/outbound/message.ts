@@ -17,7 +17,7 @@ import type { DurableMessageSendIntent } from "../../channels/message/types.js";
 import type { AnyChannelPlugin as ChannelPlugin } from "../../channels/plugins/types.plugin.js";
 import type { ChannelPollResult } from "../../channels/plugins/types.public.js";
 import { createChannelPartialDeliveryError } from "../../channels/turn/partial-delivery-error.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { normalizePollInput } from "../../polls.js";
 import { createLazyRuntimeModule } from "../../shared/lazy-runtime.js";
 import { GATEWAY_CLIENT_NAMES, normalizeMessageChannel } from "../../utils/message-channel.js";
@@ -119,7 +119,7 @@ type MessageSendParams = Pick<
     threadId?: string | number;
     dryRun?: boolean;
     payloads?: ReplyPayload[];
-    cfg?: OConfig;
+    cfg?: AurotroneConfig;
     gateway?: OutboundMessageGatewayOptionsInput;
     idempotencyKey?: string;
     /** @internal Channel plugin already selected and bootstrapped by the caller. */
@@ -248,7 +248,7 @@ export async function callMessageGateway<T>(params: {
   }
 }
 
-async function resolveMessageConfig(cfg?: OConfig): Promise<OConfig> {
+async function resolveMessageConfig(cfg?: AurotroneConfig): Promise<AurotroneConfig> {
   if (cfg) {
     return cfg;
   }
@@ -258,7 +258,7 @@ async function resolveMessageConfig(cfg?: OConfig): Promise<OConfig> {
 
 async function resolveDirectMessageTarget(
   params: Pick<MessageSendParams, "to" | "accountId">,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   channel: ChannelPlugin["id"],
   plugin: ChannelPlugin,
 ) {
@@ -281,7 +281,7 @@ async function resolveSendChannel(
     MessageSendParams,
     "channel" | "preparedPlugin" | "gateway" | "gatewayOwnedDelivery" | "dryRun"
   >,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ) {
   const plugin = params.preparedPlugin;
   const channel = plugin?.id ?? normalizeMessageChannel(params.channel);

@@ -1,5 +1,5 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createResolverContext } from "o/plugin-sdk/secret-ref-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createResolverContext } from "aurotrone/plugin-sdk/secret-ref-runtime";
 import { describe, expect, it } from "vitest";
 import {
   channelSecrets,
@@ -36,7 +36,7 @@ describe("Nostr public secret contract", () => {
             privateKey: { source: "env", provider: "default", id: "NOSTR_TEST_PRIVATE_KEY" },
           },
         },
-      } as OConfig;
+      } as AurotroneConfig;
       const config = structuredClone(sourceConfig);
       const context = createResolverContext({ sourceConfig, env: {} });
 
@@ -67,7 +67,7 @@ describe("Nostr public secret contract", () => {
             privateKey: { source, provider: "vault", id: "NOSTR_TEST_PRIVATE_KEY" },
           },
         },
-      } as OConfig;
+      } as AurotroneConfig;
       const context = createResolverContext({ sourceConfig, env: {} });
 
       collectRuntimeConfigAssignments({ config: structuredClone(sourceConfig), context });

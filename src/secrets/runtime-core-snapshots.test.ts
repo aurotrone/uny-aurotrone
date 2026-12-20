@@ -49,7 +49,7 @@ vi.mock("../plugins/provider-external-auth-core.js", () => ({
 
 const envRef = (id: string) => ({ source: "env", provider: "default", id }) as const;
 const OPENAI_ENV_KEY_REF = envRef("OPENAI_API_KEY");
-const agentDir = "/tmp/o-agent-main";
+const agentDir = "/tmp/aurotrone-agent-main";
 const providerConfig = (apiKey: string | SecretRef) => ({
   baseUrl: "https://api.openai.com/v1",
   apiKey,
@@ -256,7 +256,7 @@ describe("secrets runtime snapshot core lanes", () => {
         origin: "bundled",
         rootDir: "/test-plugin",
         source: "/test-plugin/index.ts",
-        manifestPath: "/test-plugin/o.plugin.json",
+        manifestPath: "/test-plugin/aurotrone.plugin.json",
         channels: [],
         providers: [`${authProviderId}-secondary`, authProviderId],
         cliBackends: [],
@@ -362,20 +362,20 @@ describe("secrets runtime snapshot core lanes", () => {
     expect(snapshot.warnings).toEqual([
       {
         code: "SECRETS_REF_OVERRIDES_PLAINTEXT",
-        path: "/tmp/o-agent-main.auth-profiles.openai:default.key",
+        path: "/tmp/aurotrone-agent-main.auth-profiles.openai:default.key",
         message: "auth-profiles openai:default: keyRef is set; runtime will ignore plaintext key.",
       },
       {
         code: "SECRETS_REF_OVERRIDES_PLAINTEXT",
-        path: "/tmp/o-agent-main.auth-profiles.github-copilot:default.token",
+        path: "/tmp/aurotrone-agent-main.auth-profiles.github-copilot:default.token",
         message:
           "auth-profiles github-copilot:default: tokenRef is set; runtime will ignore plaintext token.",
       },
       {
         code: "SECRETS_REF_IGNORED_INACTIVE_SURFACE",
-        path: "/tmp/o-agent-main.auth-profiles.custom:expired.token",
+        path: "/tmp/aurotrone-agent-main.auth-profiles.custom:expired.token",
         message:
-          "/tmp/o-agent-main.auth-profiles.custom:expired.token: auth profile is not eligible (expired); skipping resolution until it becomes eligible.",
+          "/tmp/aurotrone-agent-main.auth-profiles.custom:expired.token: auth profile is not eligible (expired); skipping resolution until it becomes eligible.",
       },
     ]);
     expect(snapshot.authStores[0]?.store.profiles).toMatchObject({

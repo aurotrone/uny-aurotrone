@@ -8,7 +8,7 @@ const { createTempDir } = createScriptTestHarness();
 
 describe("pruneDockerPluginDist", () => {
   it("refuses to prune plugin trees through a symlinked dist root", () => {
-    const rootDir = createTempDir("o-prune-docker-dist-symlink-");
+    const rootDir = createTempDir("aurotrone-prune-docker-dist-symlink-");
     const targetDir = path.join(rootDir, "gateway-dist");
     const pluginFile = path.join(targetDir, "extensions", "telegram", "index.js");
     fs.mkdirSync(path.dirname(pluginFile), { recursive: true });

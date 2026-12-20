@@ -13,7 +13,7 @@ import { clearRuntimeConfigSnapshot } from "../config/config.js";
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { loadSessionEntry } from "../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isTruthyEnvValue } from "../infra/env.js";
 import { clearPluginLoaderCache } from "../plugins/loader.test-fixtures.js";
 import { resetPluginRuntimeStateForTest } from "../plugins/runtime.js";
@@ -175,7 +175,7 @@ async function waitForAcpBackendReady(timeoutMs = CONNECT_TIMEOUT_MS): Promise<v
 }
 
 async function waitForSessionEntry(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionKey: string;
   timeoutMs?: number;
 }): Promise<SessionEntry> {
@@ -197,7 +197,7 @@ async function waitForSessionEntry(params: {
 }
 
 async function runOpenCodeThinkingControlProof(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   model: string;
   thinking: string;
   sessionKeys: string[];
@@ -254,7 +254,7 @@ async function runOpenCodeThinkingControlProof(params: {
 }
 
 async function runCodexThinkingControlProof(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   model: string;
   thinking: string;
   sessionKeys: string[];
@@ -340,7 +340,7 @@ function createConfig(params: {
   subagentModel?: string;
   thinking?: string;
   includePrimaryOnlyAcpAgent?: boolean;
-}): OConfig {
+}): AurotroneConfig {
   const subagents = params.subagentModel
     ? {
         allowAgents: ["*"],
@@ -422,7 +422,7 @@ describeLive("gateway live (ACP spawn defaults)", () => {
     "applies existing subagent defaults to live ACP spawns without leaking primary agent model",
     async () => {
       const previousEnv = snapshotAcpSpawnDefaultsLiveEnv();
-      const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "o-live-acp-spawn-"));
+      const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-live-acp-spawn-"));
       const tempConfigPath = path.join(tempRoot, "aurotrone.json");
       const tempStateDir = path.join(tempRoot, "state");
       const port = await getFreeGatewayPort();

@@ -12,8 +12,8 @@ import { callGateway } from "../../../gateway/call.js";
 import { racePromiseWithAbortSignal } from "../../../infra/abort-signal.js";
 import { onAgentEvent } from "../../../infra/agent-events.js";
 import { flushLogger, setLoggerOverride } from "../../../logging/logger.js";
-import { resolveOAgentSqlitePath } from "../../../state/o-agent-db.js";
-import { SQLITE_SESSION_WRITER_QUEUES } from "../../../state/o-agent-write-admission-state.js";
+import { resolveAurotroneAgentSqlitePath } from "../../../state/aurotrone-agent-db.js";
+import { SQLITE_SESSION_WRITER_QUEUES } from "../../../state/aurotrone-agent-write-admission-state.js";
 import { loadSubagentRegistryFromSqlite } from "./subagent-registry-state.fixture.test-support.js";
 import { readSubagentSessionStore } from "./subagent-registry.persistence.test-support.js";
 import { registerSubagentRun } from "./subagent-registry.test-helpers.js";
@@ -48,7 +48,7 @@ it("persists overlapping completion timing without warnings or duplicate announc
     return result;
   });
 
-  const storePath = resolveOAgentSqlitePath({ agentId: "main" });
+  const storePath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
   for (const [sessionKey, sessionId] of [
     [childSessionKey, "session-overlap"],
     [requesterSessionKey, "requester-overlap"],

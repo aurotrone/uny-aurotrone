@@ -69,7 +69,7 @@ completion invalidate the reader. Treat `revision` as an equality token only.
 
 ## Protected model egress for standalone commands
 
-`withConfiguredModelEgress` from `o/plugin-sdk/secret-egress-runtime`
+`withConfiguredModelEgress` from `aurotrone/plugin-sdk/secret-egress-runtime`
 runs a standalone command for an official plugin with a destination-bound
 credential sentinel instead of the real key. It resolves the provider's
 configured API-key SecretRef, including file-backed keys, and allows only the
@@ -79,7 +79,7 @@ and custom transports are unsupported. This is a private host binding for
 official plugins, not a third-party plugin API.
 
 ```typescript
-const { withConfiguredModelEgress } = await import("o/plugin-sdk/secret-egress-runtime");
+const { withConfiguredModelEgress } = await import("aurotrone/plugin-sdk/secret-egress-runtime");
 await withConfiguredModelEgress({ config, provider, model, signal }, async (egress) => {
   // Keep hostEnv on the credential-owning host for the authenticated bridge.
   // Send only sentinel, baseUrl, model, and public caBundle to the remote app.
@@ -98,7 +98,7 @@ Import the module only in the command execution path.
 
 ## Prepared simple completions
 
-The `o/plugin-sdk/simple-completion-runtime` helpers support preparing a
+The `aurotrone/plugin-sdk/simple-completion-runtime` helpers support preparing a
 model once and completing with it repeatedly. The host keeps the result's
 resources alive, so there is nothing to dispose. Preparation loads only the
 provider and inference plugins, not the agent's memory or context-engine
@@ -124,7 +124,7 @@ host cannot start another completion; prepare again.
 
 ## Low-level completions
 
-`resolveApiKeyForProfile` from `o/plugin-sdk/agent-runtime` returns a
+`resolveApiKeyForProfile` from `aurotrone/plugin-sdk/agent-runtime` returns a
 non-enumerable `readCurrentCredential` capability for personal accounts and for
 persisted shared or agent profiles using `chatgpt-token-sharing`. Keep it with
 the resolved token and call it synchronously right before dispatch. Validate the
@@ -133,7 +133,7 @@ absent, do not dispatch. Reconnecting a personal account invalidates old
 capabilities; an OAuth refresh returns the new credential. Other profiles return
 `null`.
 
-The `complete` and `completeSimple` helpers from `o/plugin-sdk/llm` accept
+The `complete` and `completeSimple` helpers from `aurotrone/plugin-sdk/llm` accept
 an optional fourth `assertCurrent` callback, called right before provider
 dispatch. A thrown error or an aborted `options.signal` prevents dispatch.
 
@@ -142,7 +142,7 @@ The `resolveOpenAIModelReasoningEfforts`, `resolveOpenAIReasoningEffortMap`, and
 OpenAI model's effort capabilities and configured native mappings.
 
 Native harnesses can use `selectSupportedReasoningEffort` from
-`o/plugin-sdk/agent-harness-attempt-runtime` with their validated effort order and
+`aurotrone/plugin-sdk/agent-harness-attempt-runtime` with their validated effort order and
 supported efforts. It keeps a supported request, otherwise chooses the next
 higher supported effort, or the highest available one.
 
@@ -290,7 +290,7 @@ higher supported effort, or the highest available one.
 
     OpenAI and Azure Responses accept a raw JSON Schema as `responseFormat` and
     wrap it in `text.format` with `type: "json_schema"` and the name
-    `o_response`. Native `json_schema`, `json_object`, and `text` formats
+    `aurotrone_response`. Native `json_schema`, `json_object`, and `text` formats
     are preserved; Chat Completions-style nested `json_schema` descriptors are
     flattened for Responses, including any supplied `strict` value.
 
@@ -340,7 +340,7 @@ higher supported effort, or the highest available one.
 ## Prepared completion SDK compatibility
 
 Prefer `api.runtime.llm.complete` for new plugin code. Existing callers of
-`o/plugin-sdk/simple-completion-runtime` can continue to prepare a model
+`aurotrone/plugin-sdk/simple-completion-runtime` can continue to prepare a model
 with `prepareSimpleCompletionModelForAgent` and execute it with
 `completeWithPreparedSimpleCompletionModel`.
 

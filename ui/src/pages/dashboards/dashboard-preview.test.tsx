@@ -11,7 +11,7 @@ const failure = vi.hoisted(() => ({ message: "Preview unavailable" }));
 
 // mock-isolation: Exercise the lazy error boundary without registering the Board renderer or its providers.
 vi.mock("../../components/board/board-document.tsx", () => ({
-  OBoardDocument() {
+  AurotroneBoardDocument() {
     throw new Error(failure.message);
   },
 }));

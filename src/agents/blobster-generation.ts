@@ -1,6 +1,6 @@
 import { html, parseFragment, type DefaultTreeAdapterMap } from "parse5";
 import { z } from "zod";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createLlmOperatorAuthorizationError } from "../plugins/runtime/runtime-llm-error.js";
 import type { AdmittedRunOperatorAuthority } from "./admitted-run-context.js";
 import { resolveAgentWorkspaceDir } from "./agent-scope.js";
@@ -217,7 +217,7 @@ export function renderBlobsterSvgFromDesignText(text: string): {
 }
 
 export async function generateBlobsterForAgent(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   prompt: string;
   assertCurrent: () => void;

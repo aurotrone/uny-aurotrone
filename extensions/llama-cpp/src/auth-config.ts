@@ -1,12 +1,12 @@
-import type { OConfig } from "o/plugin-sdk/provider-auth";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/provider-auth";
 import { LLAMA_CPP_PROVIDER_ID } from "./defaults.js";
 
 const LLAMA_CPP_DEFAULT_PROFILE_ID = `${LLAMA_CPP_PROVIDER_ID}:default`;
 
 export function buildLlamaCppAuthProfileRemovalPatch(
-  config: OConfig,
+  config: AurotroneConfig,
   profileId = LLAMA_CPP_DEFAULT_PROFILE_ID,
-): Partial<OConfig> {
+): Partial<AurotroneConfig> {
   const profileExists = Boolean(config.auth?.profiles?.[profileId]);
   const referencedOrders = Object.entries(config.auth?.order ?? {}).filter(([, ids]) =>
     ids.includes(profileId),
@@ -14,7 +14,7 @@ export function buildLlamaCppAuthProfileRemovalPatch(
   if (!profileExists && referencedOrders.length === 0) {
     return {};
   }
-  const authPatch: NonNullable<OConfig["auth"]> = {};
+  const authPatch: NonNullable<AurotroneConfig["auth"]> = {};
   if (profileExists) {
     Reflect.set(authPatch, "profiles", { [profileId]: undefined });
   }

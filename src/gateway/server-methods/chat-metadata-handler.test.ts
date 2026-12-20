@@ -13,17 +13,17 @@ import {
 } from "../../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
 import type { GatewayOperatorRoleDefinition } from "../../config/types.gateway.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { requireNodeSqlite } from "../../infra/node-sqlite.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import * as userModelAccounts from "../../state/user-model-accounts.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { ADMIN_SCOPE, READ_SCOPE, SESSION_READ_SCOPE } from "../operator-scopes.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { handleGatewayRequest } from "../server-methods.js";
@@ -42,7 +42,7 @@ import type { GatewayRequestContext, GatewayRequestHandlerOptions, RespondFn } f
 type MetadataFixture = ReturnType<typeof createPersonalMetadataFixture>;
 
 it("serves commands independently of another agent's remembered model list", async ({ signal }) => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const fixture = createOtherAgentChatMetadataFixture(signal);
     const { config, harness, request, entered, release, pending } = fixture;
     const context = createDirectChatContext({
@@ -195,9 +195,9 @@ function createPersonalMetadataFixture(
         },
       },
     },
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
   setRuntimeConfigSnapshot(config);
-  let currentConfig: OConfig = config;
+  let currentConfig: AurotroneConfig = config;
   const metadata = { models: [], swarmEnabled: false };
   const readChatMetadata = vi.fn<GatewayRequestContext["readChatMetadata"]>(async () => metadata);
   const context = createDirectChatContext({
@@ -217,7 +217,7 @@ function createPersonalMetadataFixture(
     config,
     context,
     role,
-    setConfig: (next: OConfig) => {
+    setConfig: (next: AurotroneConfig) => {
       currentConfig = next;
       setRuntimeConfigSnapshot(next);
     },
@@ -247,10 +247,10 @@ function createPersonalMetadataFixture(
 }
 
 function withMetadataFixture(
-  run: (fixture: MetadataFixture, state: OTestState) => Promise<void>,
+  run: (fixture: MetadataFixture, state: AurotroneTestState) => Promise<void>,
   scopes: GatewayOperatorRoleDefinition["scopes"] = [SESSION_READ_SCOPE],
 ) {
-  return withOTestState({ scenario: "minimal" }, async (state) => {
+  return withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const fixture = createPersonalMetadataFixture(scopes);
     using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
     await run(fixture, state);
@@ -259,7 +259,7 @@ function withMetadataFixture(
 
 async function publishFixture(
   fixture: MetadataFixture,
-  state: OTestState,
+  state: AurotroneTestState,
   role: Partial<GatewayOperatorRoleDefinition> = {},
 ) {
   Object.assign(fixture.role, role);
@@ -338,7 +338,7 @@ describe("chat metadata ownership", () => {
   );
 
   it("serves commands without preparing a catalog when the client reads models separately", async () => {
-    const config: OConfig = { agents: { entries: { main: {} } } };
+    const config: AurotroneConfig = { agents: { entries: { main: {} } } };
     const harness = createChatMetadataHarness(config);
     const context = createDirectChatContext({
       getRuntimeConfig: () => config,
@@ -396,9 +396,9 @@ describe("chat metadata ownership", () => {
   });
 
   it("creates and reuses a legacy requester profile through chat.metadata without host SQL", () =>
-    withOTestState({ layout: "state-only" }, async () => {
+    withAurotroneTestState({ layout: "state-only" }, async () => {
       ensureProfileForEmail("admitted@example.test");
-      const config: OConfig = { agents: { entries: { main: {} } } };
+      const config: AurotroneConfig = { agents: { entries: { main: {} } } };
       setRuntimeConfigSnapshot(config);
       const metadata = { models: [], swarmEnabled: false };
       const readChatMetadata = vi.fn<GatewayRequestContext["readChatMetadata"]>(
@@ -429,7 +429,7 @@ describe("chat metadata ownership", () => {
     }));
 
   it("previews a retained personal account with session read scope without changing its cleared default", () =>
-    withOTestState({ layout: "state-only" }, async () => {
+    withAurotroneTestState({ layout: "state-only" }, async () => {
       const fixture = createPersonalMetadataFixture([SESSION_READ_SCOPE]);
       using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
       const { owner, authProfileId, metadata, readChatMetadata } = fixture;
@@ -456,7 +456,7 @@ describe("chat metadata ownership", () => {
     }));
 
   it("rejects combining a personal draft preview with a persisted session selector", () =>
-    withOTestState({ layout: "state-only" }, async () => {
+    withAurotroneTestState({ layout: "state-only" }, async () => {
       const { authProfileId, readChatMetadata, request } = createPersonalMetadataFixture();
       const respond = await request({
         agentId: "main",
@@ -473,7 +473,7 @@ describe("chat metadata ownership", () => {
     }));
 
   it("reads saved and neutral metadata without host SQL or sharing the saved profile", () =>
-    withOTestState({ scenario: "minimal" }, async () => {
+    withAurotroneTestState({ scenario: "minimal" }, async () => {
       await captureRuntimeConfigAsyncReader()();
       const sessionKey = "agent:main:locked";
       await upsertSessionEntryCore(
@@ -735,7 +735,7 @@ describe("chat metadata dispatch authority", () => {
           const target = {
             agentId: "main",
             sessionKey: "agent:main:dashboard:incognito-metadata",
-            storePath: resolveIncognitoOAgentSqlitePath({ agentId: "main" }),
+            storePath: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main" }),
           };
           await upsertSessionEntryCore(
             target,

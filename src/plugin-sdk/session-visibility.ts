@@ -4,7 +4,7 @@ import {
   normalizeOptionalString,
 } from "../../packages/normalization-core/src/string-coerce.js";
 import { listAgentEntries } from "../agents/agent-roster.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { callGateway as defaultCallGateway } from "../gateway/call.js";
 import { matchesStarSegments } from "../shared/star-pattern.js";
 import {
@@ -116,7 +116,7 @@ async function resolveScopedSessionAccessAsync(
 
 export type SessionVisibilityRow = SessionVisibilityDecisionRow;
 
-export function resolveSessionToolsVisibility(cfg: OConfig): SessionToolsVisibility {
+export function resolveSessionToolsVisibility(cfg: AurotroneConfig): SessionToolsVisibility {
   const value = normalizeLowercaseStringOrEmpty(cfg.tools?.sessions?.visibility);
   if (value === "self" || value === "tree" || value === "agent" || value === "all") {
     return value;
@@ -125,7 +125,7 @@ export function resolveSessionToolsVisibility(cfg: OConfig): SessionToolsVisibil
 }
 
 export function resolveEffectiveSessionToolsVisibility(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sandboxed: boolean;
 }): SessionToolsVisibility {
   const visibility = resolveSessionToolsVisibility(params.cfg);
@@ -135,7 +135,7 @@ export function resolveEffectiveSessionToolsVisibility(params: {
   return resolveSandboxSessionToolsVisibility(params.cfg) === "spawned" ? "tree" : visibility;
 }
 
-export function resolveSandboxSessionToolsVisibility(cfg: OConfig): "spawned" | "all" {
+export function resolveSandboxSessionToolsVisibility(cfg: AurotroneConfig): "spawned" | "all" {
   return cfg.agents?.defaults?.sandbox?.sessionToolsVisibility ?? "spawned";
 }
 
@@ -191,7 +191,7 @@ function compileAgentAllowMatcher(patterns: string[]): (agentId: string) => bool
 }
 
 export function createAgentToAgentPolicy(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   options?: { sandboxed?: boolean },
 ): AgentToAgentPolicy {
   const enabled = cfg.tools?.agentToAgent?.enabled !== false;
@@ -340,7 +340,7 @@ export async function createSessionVisibilityGuard(
 }
 
 export async function createSessionHistoryVisibilityGuard(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   requesterAgentId: string;
   requesterSessionKey: string;
   sandboxed?: boolean;

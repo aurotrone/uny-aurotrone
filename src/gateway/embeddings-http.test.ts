@@ -14,7 +14,7 @@ import { createTestPluginApi } from "../plugin-sdk/plugin-test-api.js";
 import { withServer } from "../plugin-sdk/test-helpers/http-test-server.js";
 import type { EmbeddingInput } from "../plugins/embedding-provider-runtime-types.js";
 import type { MemoryEmbeddingProvider } from "../plugins/memory-embedding-providers.js";
-import type { OPluginDefinition } from "../plugins/plugin-definition.types.js";
+import type { AurotronePluginDefinition } from "../plugins/plugin-definition.types.js";
 import type { MemoryEmbeddingProviderAdapter } from "../plugins/registry-contribution-types.js";
 import { createPluginRegistry } from "../plugins/registry.js";
 import type { PluginRuntime } from "../plugins/runtime/types.js";
@@ -35,7 +35,7 @@ import {
 
 installGatewayTestHooks({ scope: "suite" });
 
-const WRITE_SCOPE_HEADER = { "x-o-scopes": "operator.write" };
+const WRITE_SCOPE_HEADER = { "x-aurotrone-scopes": "operator.write" };
 const INPUT_ERROR = "`input` must contain at least one non-empty string.";
 const USAGE_A = { promptTokens: 2, totalTokens: 3 };
 const USAGE_B = { promptTokens: 5, totalTokens: 6 };
@@ -196,7 +196,7 @@ const makeProvider = (overrides: Partial<MemoryEmbeddingProvider> = {}) => ({
 });
 
 const embeddingBody = (overrides: Record<string, unknown> = {}) =>
-  JSON.stringify({ model: "o/default", input: "hello", ...overrides });
+  JSON.stringify({ model: "aurotrone/default", input: "hello", ...overrides });
 
 const embeddingHeaders = (headers?: Record<string, string>) => ({
   authorization: "Bearer secret",
@@ -276,11 +276,11 @@ describe("OpenAI-compatible embeddings HTTP API (e2e)", () => {
     ]);
     const qualified = await post(
       { input: "hello again" },
-      { "x-o-model": "openai/text-embedding-3-small" },
+      { "x-aurotrone-model": "openai/text-embedding-3-small" },
     );
     expect(qualified.status).toBe(200);
     const qualifiedJson = (await qualified.json()) as { model?: string };
-    expect(qualifiedJson.model).toBe("o/default");
+    expect(qualifiedJson.model).toBe("aurotrone/default");
     expect(createProvider.mock.lastCall?.[0]).toMatchObject({
       provider: "openai",
       model: "text-embedding-3-small",
@@ -311,8 +311,8 @@ describe("OpenAI-compatible embeddings HTTP API (e2e)", () => {
     testState.agentsConfig = { entries: { main: {}, beta: {} } };
     resetConfigRuntimeState();
     const res = await post(
-      { model: "o/beta", encoding_format: "base64" },
-      { "x-o-agent-id": "beta" },
+      { model: "aurotrone/beta", encoding_format: "base64" },
+      { "x-aurotrone-agent-id": "beta" },
     );
     expect(res.status).toBe(200);
     const json = (await res.json()) as { data?: Array<{ embedding?: string }> };
@@ -348,9 +348,9 @@ describe("OpenAI-compatible embeddings HTTP API (e2e)", () => {
         message: expect.stringContaining("has no explicit owner"),
       },
     });
-    const header = await post({}, { "x-o-agent-id": "missing-agent" });
+    const header = await post({}, { "x-aurotrone-agent-id": "missing-agent" });
     await expectInvalidRequest(header, "Unknown agent 'missing-agent'.");
-    const model = await post({ model: "o/missing-agent" });
+    const model = await post({ model: "aurotrone/missing-agent" });
     await expectInvalidRequest(model, "Unknown agent 'missing-agent'.");
   });
 
@@ -366,7 +366,7 @@ describe("OpenAI-compatible embeddings HTTP API (e2e)", () => {
     {
       name: "an invalid agent target",
       body: { model: "ollama/nomic-embed-text" },
-      message: "Invalid `model`. Use `aurotrone` or `o/<agentId>`.",
+      message: "Invalid `model`. Use `aurotrone` or `aurotrone/<agentId>`.",
     },
   ])("rejects $name before creating a provider", async ({ body, message }) => {
     await expectInvalidRequest(await post(body), message);
@@ -395,7 +395,7 @@ describe("OpenAI-compatible embeddings HTTP API (e2e)", () => {
       });
       const res = await post(
         { input: ["a", "b"] },
-        override ? { "x-o-model": override } : undefined,
+        override ? { "x-aurotrone-model": override } : undefined,
       );
       const json = await expectEmbeddingData(res, [
         { object: "embedding", index: 0, embedding: [9.1, 9.2] },
@@ -444,7 +444,7 @@ describe("OpenAI-compatible embeddings HTTP API (e2e)", () => {
 
   it("projects native Ollama embeddings and rejects widths the model cannot produce", async () => {
     const { default: ollama } = await loadBundledPluginFacade<{
-      default: OPluginDefinition;
+      default: AurotronePluginDefinition;
     }>({
       pluginId: "ollama",
       artifactBasename: "index.js",
@@ -492,13 +492,13 @@ describe("OpenAI-compatible embeddings HTTP API (e2e)", () => {
     );
   });
 
-  it("rejects disallowed x-o-model provider overrides", async () => {
+  it("rejects disallowed x-aurotrone-model provider overrides", async () => {
     registerEmbeddingProvider({
       id: "ollama",
       transport: "remote",
       create: async () => ({ provider: null }),
     });
-    const res = await post({}, { "x-o-model": "ollama/nomic-embed-text" });
+    const res = await post({}, { "x-aurotrone-model": "ollama/nomic-embed-text" });
     await expectInvalidRequest(
       res,
       "This agent does not allow that embedding provider on `/v1/embeddings`.",
@@ -551,10 +551,10 @@ describe("OpenAI-compatible embeddings HTTP API (e2e)", () => {
                 "x-forwarded-for": "198.51.100.42",
                 "x-forwarded-proto": "https",
                 "x-forwarded-user": `${role}@embeddings.example.test`,
-                "x-o-scopes": role === "reader" ? "operator.read" : "operator.write",
-                ...(override ? { "x-o-model": override } : {}),
+                "x-aurotrone-scopes": role === "reader" ? "operator.read" : "operator.write",
+                ...(override ? { "x-aurotrone-model": override } : {}),
               },
-              body: embeddingBody({ model: model ?? "o/main" }),
+              body: embeddingBody({ model: model ?? "aurotrone/main" }),
             });
           createProvider.mockClear();
           embedBatch.mockClear();
@@ -567,7 +567,7 @@ describe("OpenAI-compatible embeddings HTTP API (e2e)", () => {
           expect(await denied.json()).toMatchObject({
             error: { type: "forbidden", message: "missing scope: operator.write" },
           });
-          const excludedAgent = await proxyPost("writer", undefined, "o/beta");
+          const excludedAgent = await proxyPost("writer", undefined, "aurotrone/beta");
           expect(excludedAgent.status).toBe(403);
           expect(await excludedAgent.json()).toMatchObject({
             error: { type: "forbidden", message: expect.stringContaining('agent "beta"') },
@@ -686,15 +686,15 @@ describe("OpenAI-compatible embeddings HTTP API (e2e)", () => {
     testState.agentsConfig = { entries: { main: {}, "cleanup-failure": {} } };
     resetConfigRuntimeState();
     closeProvider.mockRejectedValueOnce(new Error("close failed"));
-    const first = await post({ model: "o/cleanup-failure", input: "first" });
+    const first = await post({ model: "aurotrone/cleanup-failure", input: "first" });
     expect(first.status).toBe(200);
     for (const input of ["blocked", "still blocked"]) {
-      const blocked = await post({ model: "o/cleanup-failure", input });
+      const blocked = await post({ model: "aurotrone/cleanup-failure", input });
       expect(blocked.status).toBe(500);
     }
     expect(createProvider).toHaveBeenCalledTimes(1);
     expect(closeProvider).toHaveBeenCalledTimes(1);
-    await expectDefaultResponse(await post({ model: "o/main", input: "unaffected" }));
+    await expectDefaultResponse(await post({ model: "aurotrone/main", input: "unaffected" }));
   });
 
   it.each([
@@ -712,7 +712,7 @@ describe("OpenAI-compatible embeddings HTTP API (e2e)", () => {
         { input },
         {
           connection: "close",
-          ...(modelOverride ? { "x-o-model": model } : {}),
+          ...(modelOverride ? { "x-aurotrone-model": model } : {}),
         },
       );
     const firstPromise = request("first", "openai/model-a");

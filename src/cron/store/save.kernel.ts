@@ -3,10 +3,10 @@ import { normalizeOptionalString } from "@aurotrone/normalization-core/string-co
 import { executeSqliteQuerySync } from "../../infra/kysely-sync.js";
 import { isPostgresSqlConnection, type EngineConnection } from "../../infra/sql-connection.js";
 import { createSqliteSchemaEnsurer } from "../../infra/sqlite-schema-ensure.js";
-import type { OStateDatabase } from "../../state/o-state-db-contract.js";
-import { ensureStatePostgresFragment } from "../../state/o-state-db-engine.js";
-import { tableExists } from "../../state/o-state-db-schema-helpers.js";
-import { getOStateFeatureSchemaSql } from "../../state/o-state-feature-schema.js";
+import type { AurotroneStateDatabase } from "../../state/aurotrone-state-db-contract.js";
+import { ensureStatePostgresFragment } from "../../state/aurotrone-state-db-engine.js";
+import { tableExists } from "../../state/aurotrone-state-db-schema-helpers.js";
+import { getAurotroneStateFeatureSchemaSql } from "../../state/aurotrone-state-feature-schema.js";
 import { resolveCronJobConfigRevision } from "../config-revision.js";
 import { normalizeCronRuntimeAuthority } from "../runtime-authority.js";
 import type { CronJobState, CronStoredJob, CronStoreFile } from "../types.js";
@@ -44,7 +44,7 @@ import type {
 import type { CronAdmittedStoreTransactionHooks } from "./transaction-hooks.types.js";
 
 const ensureCronRuntimeAuthorityTable = createSqliteSchemaEnsurer(
-  () => getOStateFeatureSchemaSql(CRON_RUNTIME_AUTHORITY_TABLE),
+  () => getAurotroneStateFeatureSchemaSql(CRON_RUNTIME_AUTHORITY_TABLE),
   { tables: [CRON_RUNTIME_AUTHORITY_TABLE] },
 );
 
@@ -236,7 +236,7 @@ export function isCronRuntimeOnlySave(opts?: CronStoreSaveOptions): boolean {
 }
 
 export function saveCronStoreInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   storeKey: string,
   store: CronStoreFile,
   opts?: CronStoreSaveOptions,

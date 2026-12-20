@@ -11,8 +11,8 @@ import {
 import { resolveCurrentPairedDeviceNodeBinding } from "../../infra/device-pairing-node-state.js";
 import { setupPairedNode } from "../../infra/device-pairing-node.test-support.js";
 import { removePairedDeviceRole } from "../../infra/device-pairing.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { buildNodeEventContext, runtimeMocks } from "../server-node-events.test-support.js";
 import { nodeEventHandlers } from "./nodes.event.js";
 import { NodeEventHarness } from "./nodes.event.test-support.js";
@@ -26,7 +26,7 @@ it.each(
 )(
   "retains $event pairing authority when the node is $transition",
   async ({ event, transition }) => {
-    const state = await createOTestState({
+    const state = await createAurotroneTestState({
       label: "node-agent-admission",
       layout: "state-only",
     });
@@ -100,7 +100,7 @@ it.each([
   runtimeMocks.agentCommandFromGatewayIngress.mockReset().mockReturnValue(work.promise);
   const h = new NodeEventHarness();
   Object.assign(h.context, buildNodeEventContext(), { logGateway: { warn: h.warn } });
-  const client = h.register("share-connection", "share-node", "o-ios", "ios");
+  const client = h.register("share-connection", "share-node", "aurotrone-ios", "ios");
   try {
     const respond = await h.send(
       client,
@@ -138,7 +138,7 @@ it("admits an incognito share before the agent finishes and retains its actor cu
   const sessionKey = "agent:main:dashboard:incognito-share-admission";
   const location = {
     agentId: "main",
-    path: resolveIncognitoOAgentSqlitePath({
+    path: resolveIncognitoAurotroneAgentSqlitePath({
       agentId: "main",
       env: { AUROTRONE_STATE_DIR: "/synthetic-share-state" },
     }),

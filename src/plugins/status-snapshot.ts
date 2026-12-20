@@ -3,7 +3,7 @@ import { uniqueStrings } from "@aurotrone/normalization-core/string-normalizatio
 import { formatCliCommand } from "../cli/command-format.js";
 import { quoteCliArg } from "../cli/quote-cli-arg.js";
 import { getRuntimeConfig } from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isMissingPathError } from "../infra/errno.js";
 import { resolveUserPath } from "../utils.js";
 import {
@@ -51,7 +51,7 @@ export type PluginRegistryStatusReport = PluginRegistry & {
 };
 
 type PluginRegistrySnapshotReportParams = {
-  config?: OConfig;
+  config?: AurotroneConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
   logger?: PluginLogger;
@@ -68,7 +68,7 @@ function isMissingInstallPath(installPath: string): boolean {
 
 export function projectPluginInstallHealth<T extends PluginDependencyHealthRegistry>(
   registry: T,
-  params: { metadata: PluginMetadataSnapshot; config?: OConfig; env?: NodeJS.ProcessEnv },
+  params: { metadata: PluginMetadataSnapshot; config?: AurotroneConfig; env?: NodeJS.ProcessEnv },
   ownership = createInstalledPluginOwnershipResolver(params.metadata.index, params.env),
 ): T {
   const cache = getPluginMetadataSnapshotCache(params.metadata);

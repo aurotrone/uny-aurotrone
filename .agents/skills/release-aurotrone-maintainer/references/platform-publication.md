@@ -317,12 +317,12 @@ a legacy manifest derive their defaults from the root package version.
 
 ## Website
 
-`aurotrone/aurotrone.eu.cc` owns deployment and build-time companion download links.
+`aurotrone/aurotrone.ai` owns deployment and build-time companion download links.
 After macOS, Linux, or Windows assets publish, use its existing **Companion
 Downloads (deployed)** workflow, not an empty commit or a direct Vercel CLI deploy:
 
 ```bash
-gh workflow run companion-downloads-deployed.yml --repo aurotrone/aurotrone.eu.cc --ref main
+gh workflow run companion-downloads-deployed.yml --repo aurotrone/aurotrone.ai --ref main
 ```
 
 This is a deployment-capable operation: use it only under release/deployment
@@ -331,7 +331,7 @@ The project owner separately configures a production `main` Vercel Deploy Hook
 and stores its URL as the site's `VERCEL_COMPANION_DEPLOY_HOOK` repository secret.
 The workflow uses that credential; the operator does not need a Vercel CLI token.
 A CLI permission denial therefore does not establish that this route is unavailable.
-Follow the site's [deployment instructions](https://github.com/aurotrone/aurotrone.eu.ccaurotrone.eu.cc#companion-downloads)
+Follow the site's [deployment instructions](https://github.com/aurotrone/aurotrone.ai#companion-downloads)
 for setup and read-only download checks; never print or copy the hook URL into a PR.
 
 The workflow skips deployment when production is already current. Otherwise it

@@ -9,10 +9,10 @@ import type { CronJob } from "../packages/gateway-protocol/src/schema/cron.types
 import { loadOrCreateDeviceIdentity } from "../src/infra/device-identity.js";
 import { extractFirstTextBlock } from "../src/shared/chat-message-content.js";
 import { connectRestartClient } from "./gateway-restart.test-support.js";
-import type { OTestInstance } from "./helpers/o-test-instance.js";
+import type { AurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
 
 export function createScheduledRestartConnector(
-  instance: OTestInstance,
+  instance: AurotroneTestInstance,
   sessionKey: string,
   commandPrefix: string,
 ) {

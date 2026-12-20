@@ -1,5 +1,5 @@
 import { resolveExecCommandHighlighting } from "../config/exec-command-highlighting.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { ExecMode } from "../infra/exec-approvals-core.js";
 import { applyExecPolicyLayer } from "../infra/exec-policy.js";
 import { captureExecRequestOwners, withExecRequestOwners } from "../infra/exec-request-context.js";
@@ -8,7 +8,7 @@ import {
   getInstallationTarget,
   withInstallationTarget,
 } from "../infra/installation-target-context.js";
-import { mergeGatewayAgentCliPath } from "../infra/o-cli-shim.js";
+import { mergeGatewayAgentCliPath } from "../infra/aurotrone-cli-shim.js";
 import { createLazyImportLoader } from "../shared/lazy-promise.js";
 import { resolveAgentConfig } from "./agent-scope.js";
 import { bindAgentToolAvailability } from "./agent-tool-availability.js";
@@ -116,7 +116,7 @@ export function createLazyExecTool(
 }
 
 export function resolveModelExecCeilings(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   agentId?: string;
   modelProvider?: string;
   modelId?: string;
@@ -130,7 +130,7 @@ export function resolveModelExecCeilings(params: {
   );
 }
 
-export function resolveExecToolConfig(params: { cfg?: OConfig; agentId?: string }) {
+export function resolveExecToolConfig(params: { cfg?: AurotroneConfig; agentId?: string }) {
   const cfg = params.cfg;
   const globalExec = cfg?.tools?.exec;
   const agentExec =

@@ -87,7 +87,7 @@ final class GatewayConnectionStateUITests: XCTestCase {
         defer { app.terminate() }
         // Argument defaults save a manual Gateway at an unroutable TEST-NET-1 address.
         app.launchArguments = [
-            "--o-initial-tab", "chat", "--o-initial-destination", "chat", "-AppleLanguages", "(en)",
+            "--aurotrone-initial-tab", "chat", "--aurotrone-initial-destination", "chat", "-AppleLanguages", "(en)",
             "-gateway.onboardingComplete", "YES", "-gateway.hasConnectedOnce", "YES",
             "-onboarding.quickSetupDismissed", "YES", "-gateway.autoconnect", "YES",
             "-gateway.manual.enabled", "YES", "-gateway.manual.host", "192.0.2.10", "-gateway.manual.port", "18789",
@@ -111,8 +111,8 @@ final class GatewayConnectionStateUITests: XCTestCase {
 
     private func launchConnectionApp(_ app: XCUIApplication, setupCode: String) {
         app.launchArguments = [
-            "--o-reset-onboarding", "--o-initial-tab", "chat",
-            "--o-initial-destination", "chat", "-AppleLanguages", "(en)",
+            "--aurotrone-reset-onboarding", "--aurotrone-initial-tab", "chat",
+            "--aurotrone-initial-destination", "chat", "-AppleLanguages", "(en)",
         ]
         app.launch()
         submitGatewaySetupLink(in: app) { $0.typeText(setupCode) }

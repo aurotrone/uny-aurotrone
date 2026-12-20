@@ -115,7 +115,7 @@ suite.define(() => {
             role: "user",
             content: "Please check the layout.",
             timestamp: 1,
-            __o: {
+            __aurotrone: {
               id: "layout-user-1",
               runId: "layout-request",
               senderId: "profile-riley",
@@ -127,7 +127,7 @@ suite.define(() => {
             role: "user",
             content: "Keep the avatar where it is.",
             timestamp: 2,
-            __o: {
+            __aurotrone: {
               id: "layout-user-2",
               runId: "layout-request",
               senderId: "profile-riley",

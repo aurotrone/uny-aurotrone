@@ -1,10 +1,10 @@
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
 @testable import Aurotrone
 
 @MainActor
-struct MacNodeOIDSelectionStoreTests {
+struct MacNodeAurotroneIDSelectionStoreTests {
     @Test
     func `reopened selection retains enrollment identity but no credentials or dialing authority`() throws {
         let suite = "NodeSelectionTests.\(UUID().uuidString)"
@@ -12,14 +12,14 @@ struct MacNodeOIDSelectionStoreTests {
         defer { defaults.removePersistentDomain(forName: suite) }
         let database = URL(fileURLWithPath: "/unused-profile/node-enrollment.sqlite")
         let id = UUID()
-        let store = MacNodeOIDSelectionStore(defaults: defaults, databaseURL: database)
+        let store = MacNodeAurotroneIDSelectionStore(defaults: defaults, databaseURL: database)
         #expect(try store.load() == nil)
-        store.save(MacNodeOIDTarget(
+        store.save(MacNodeAurotroneIDTarget(
             hostname: "node.example.invalid",
             enrollmentID: id,
             databaseURL: database,
-            identityStore: OIDNodeIdentityKeychainStore(enrollmentID: id)))
-        let reopened = try MacNodeOIDSelectionStore(
+            identityStore: AurotroneIDNodeIdentityKeychainStore(enrollmentID: id)))
+        let reopened = try MacNodeAurotroneIDSelectionStore(
             defaults: #require(UserDefaults(suiteName: suite)), databaseURL: database)
         let selected = try #require(try reopened.load())
         #expect(selected.hostname == "node.example.invalid")
@@ -27,7 +27,7 @@ struct MacNodeOIDSelectionStoreTests {
         #expect(selected.databaseURL == database)
         #expect(selected.auroID == nil)
         #expect(selected.discoveryOrigin == nil)
-        #expect(defaults.dictionary(forKey: "o.mac.node.AurotroneID.target")?.keys.sorted() == [
+        #expect(defaults.dictionary(forKey: "aurotrone.mac.node.openAuroID.target")?.keys.sorted() == [
             "enrollmentID", "hostname",
         ])
         reopened.save(nil)
@@ -41,20 +41,20 @@ struct MacNodeOIDSelectionStoreTests {
         defer { defaults.removePersistentDomain(forName: suite) }
         let database = URL(fileURLWithPath: "/unused-profile/node-enrollment.sqlite")
         let id = UUID()
-        let target = try MacNodeOIDTarget(
+        let target = try MacNodeAurotroneIDTarget(
             hostname: "node.example.invalid",
             enrollmentID: id,
             databaseURL: database,
-            identityStore: OIDNodeIdentityKeychainStore(enrollmentID: id),
+            identityStore: AurotroneIDNodeIdentityKeychainStore(enrollmentID: id),
             auroID: "test-auro",
             discoveryOrigin: #require(URL(string: "https://discovery.example.invalid")))
-        MacNodeOIDSelectionStore(defaults: defaults, databaseURL: database).save(target)
-        let reopened = try MacNodeOIDSelectionStore(
+        MacNodeAurotroneIDSelectionStore(defaults: defaults, databaseURL: database).save(target)
+        let reopened = try MacNodeAurotroneIDSelectionStore(
             defaults: #require(UserDefaults(suiteName: suite)), databaseURL: database)
         let selected = try #require(try reopened.load())
         #expect(selected.matches(target))
         #expect(selected.databaseURL == database)
-        #expect(defaults.dictionary(forKey: "o.mac.node.AurotroneID.target")?.keys.sorted() == [
+        #expect(defaults.dictionary(forKey: "aurotrone.mac.node.openAuroID.target")?.keys.sorted() == [
             "auroID", "discoveryOrigin", "enrollmentID", "hostname",
         ])
         reopened.save(nil)
@@ -74,10 +74,10 @@ struct MacNodeOIDSelectionStoreTests {
         var saved = fields
         saved["hostname"] = "node.example.invalid"
         saved["enrollmentID"] = UUID().uuidString
-        defaults.set(saved, forKey: "o.mac.node.AurotroneID.target")
-        let store = MacNodeOIDSelectionStore(
+        defaults.set(saved, forKey: "aurotrone.mac.node.openAuroID.target")
+        let store = MacNodeAurotroneIDSelectionStore(
             defaults: defaults, databaseURL: URL(fileURLWithPath: "/unused-profile/node-enrollment.sqlite"))
-        #expect(throws: MacNodeOIDSelectionStore.LoadError.self) { try store.load() }
+        #expect(throws: MacNodeAurotroneIDSelectionStore.LoadError.self) { try store.load() }
     }
 
     @Test(arguments: ["not-a-uuid", ""])
@@ -87,9 +87,9 @@ struct MacNodeOIDSelectionStoreTests {
         defer { defaults.removePersistentDomain(forName: suite) }
         defaults.set(
             ["hostname": "node.example.invalid", "enrollmentID": id],
-            forKey: "o.mac.node.AurotroneID.target")
-        let store = MacNodeOIDSelectionStore(
+            forKey: "aurotrone.mac.node.openAuroID.target")
+        let store = MacNodeAurotroneIDSelectionStore(
             defaults: defaults, databaseURL: URL(fileURLWithPath: "/unused-profile/node-enrollment.sqlite"))
-        #expect(throws: MacNodeOIDSelectionStore.LoadError.self) { try store.load() }
+        #expect(throws: MacNodeAurotroneIDSelectionStore.LoadError.self) { try store.load() }
     }
 }

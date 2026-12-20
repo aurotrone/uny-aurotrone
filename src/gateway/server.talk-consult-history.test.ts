@@ -42,11 +42,11 @@ import { captureSessionControllerSettlement } from "../sessions/session-controll
 import { rpcSourceTesting } from "../sessions/session-lifecycle-admission.test-support.js";
 import { onInternalSessionTranscriptUpdate } from "../sessions/transcript-events.js";
 import { runOutsideAsyncWorkScope } from "../shared/async-work-scope.js";
-import { withOAgentDatabaseReadOnly } from "../state/o-agent-db-readonly.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  resolveOAgentSqlitePath,
-} from "../state/o-agent-db.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  resolveAurotroneAgentSqlitePath,
+} from "../state/aurotrone-agent-db.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import { REALTIME_VOICE_AGENT_CONSULT_TOOL_NAME } from "../talk/agent-consult-tool.js";
 import { createOrResumeClientVoiceSession } from "../talk/client-voice-session.js";
@@ -254,10 +254,10 @@ function transcriptMessages() {
   });
 }
 async function reopenTranscript() {
-  const databasePath = resolveOAgentSqlitePath(
+  const databasePath = resolveAurotroneAgentSqlitePath(
     toDatabaseOptions(resolveSqliteTranscriptReadScope(scope())),
   );
-  expect(await closeOAgentDatabaseByPathAsync(databasePath)).toBe(true);
+  expect(await closeAurotroneAgentDatabaseByPathAsync(databasePath)).toBe(true);
   clearSessionStoreCacheForTest();
 }
 function transcriptManager(params: Parameters<typeof embeddedAgent.runEmbeddedAgent>[0]) {
@@ -493,7 +493,7 @@ it("keeps read-only Talk operator consult scaffolding out of chat but in model h
   let modelReply = consultAnswer;
   let modelMessages: Parameters<SessionManager["appendMessage"]>[0][] = [
     Object.assign(assistantMessage(consultCommentary), {
-      oStreamFallback: {
+      aurotroneStreamFallback: {
         replacementText: consultCommentary,
         source: "segment",
         itemId: "consult-commentary",
@@ -591,7 +591,7 @@ it("keeps read-only Talk operator consult scaffolding out of chat but in model h
     provenance: { kind: "internal_system" },
   });
   expect(generated[0]).not.toHaveProperty("excludeFromContext");
-  const metadata = asOptionalRecord(generated[0]?.["__o"]);
+  const metadata = asOptionalRecord(generated[0]?.["__aurotrone"]);
   expect.soft(metadata?.senderIdentity).toBeUndefined();
   expect.soft(metadata?.senderIsOwner).not.toBe(true);
   expect
@@ -710,7 +710,7 @@ it.each(["before-final", "after-final"] as const)(
       ).toEqual([directAnswer]);
       const history = await historyMessages();
       await reopenTranscript();
-      const activity = withOAgentDatabaseReadOnly(
+      const activity = withAurotroneAgentDatabaseReadOnly(
         ({ db }) =>
           db
             .prepare(

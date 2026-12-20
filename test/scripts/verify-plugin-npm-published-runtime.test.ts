@@ -20,7 +20,7 @@ function runtimeErrors(aurotrone: Record<string, unknown>, files: string[], erro
   expect(
     collectPluginNpmPublishedRuntimeErrors({
       packageJson: { name: "runtime-entry-fixture", aurotrone },
-      files: ["package.json", "o.plugin.json", ...files],
+      files: ["package.json", "aurotrone.plugin.json", ...files],
     }),
   ).toEqual([`runtime-entry-fixture ${error}`]);
 }
@@ -95,19 +95,19 @@ it("flags reservation packages before they can pass plugin runtime verification"
       },
       files: ["package.json", "README.md"],
     }),
-  ).toEqual(["reservation@0.0.0 plugin npm package must include o.plugin.json"]);
+  ).toEqual(["reservation@0.0.0 plugin npm package must include aurotrone.plugin.json"]);
 });
 
 it.each([
   [
     { extensions: ["./index.ts", "./tools.ts"], runtimeExtensions: ["./dist/index.js"] },
     ["dist/index.js"],
-    "package.json o.runtimeExtensions length (1) must match o.extensions length (2)",
+    "package.json aurotrone.runtimeExtensions length (1) must match aurotrone.extensions length (2)",
   ],
   [
     { extensions: ["./src/index.ts"], runtimeExtensions: [" "] },
     ["src/index.ts", "dist/index.js"],
-    "package.json o.runtimeExtensions[0] must be a non-empty string",
+    "package.json aurotrone.runtimeExtensions[0] must be a non-empty string",
   ],
   [
     { ...runtimeExtension, setupEntry: "./setup-entry.ts" },
@@ -126,7 +126,7 @@ it.each([
   [
     { ...runtimeExtension, runtimeSetupEntry: "./dist/setup-entry.js" },
     ["dist/index.js", "dist/setup-entry.js"],
-    "package.json o.runtimeSetupEntry requires o.setupEntry",
+    "package.json aurotrone.runtimeSetupEntry requires aurotrone.setupEntry",
   ],
 ] satisfies Array<[Record<string, unknown>, string[], string]>)(
   "rejects invalid runtime entries (%#)",
@@ -169,7 +169,7 @@ it("rejects empty or unsupported npm readme metadata", () => {
 it.skipIf(process.platform === "win32")(
   "extracts a packed npm tarball before checking the published package runtime",
   () => {
-    const root = tempDirs.make("o-plugin-npm-packed-");
+    const root = tempDirs.make("aurotrone-plugin-npm-packed-");
     const source = path.join(root, "source");
     mkdirSync(path.join(source, "package/dist"), { recursive: true });
     writeFileSync(
@@ -181,7 +181,7 @@ it.skipIf(process.platform === "win32")(
       }),
     );
     writeFileSync(
-      path.join(source, "package/o.plugin.json"),
+      path.join(source, "package/aurotrone.plugin.json"),
       JSON.stringify({ id: "fixture" }),
     );
     writeFileSync(path.join(source, "package/dist/index.js"), "export {};\n");
@@ -204,8 +204,8 @@ case "$1" in
       if [ "$prev" = "--pack-destination" ]; then dest="$arg"; fi
       prev="$arg"
     done
-    cp '${fixtureTarball}' "$dest/o-fixture-plugin-1.0.0.tgz"
-    printf '%s\\n' "o-fixture-plugin-1.0.0.tgz"
+    cp '${fixtureTarball}' "$dest/aurotrone-fixture-plugin-1.0.0.tgz"
+    printf '%s\\n' "aurotrone-fixture-plugin-1.0.0.tgz"
     ;;
   view)
     printf '%s' '""'

@@ -21,7 +21,7 @@ import {
 } from "../config/sessions/session-accessor.js";
 import { replaceTranscriptEvents } from "../config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
 import { addSessionMember } from "../config/sessions/session-sharing-store.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   CONTROL_UI_ASSETS_BUILD_TIMEOUT_MS,
   ensureControlUiAssetsBuilt,
@@ -31,7 +31,7 @@ import {
   ensureCanonicalUserProfileForEmail,
   setCanonicalUserProfileRole,
 } from "../state/user-profile-writes.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
 import type { ResolvedGatewayAuth } from "./auth.js";
 import { computeInlineScriptHashes } from "./control-ui-csp.js";
@@ -69,7 +69,7 @@ const proxyHeaders = {
   host: "threads.example.test",
   "x-forwarded-for": "203.0.113.42",
   "x-forwarded-proto": "https",
-  "x-o-scopes": "operator.read",
+  "x-aurotrone-scopes": "operator.read",
 };
 
 const roleOptions = { onCommitted: invalidateOperatorRolePolicy };
@@ -77,7 +77,7 @@ const roleOptions = { onCommitted: invalidateOperatorRolePolicy };
 type HttpResult = { status: number; headers: IncomingHttpHeaders; body: string };
 
 function expectNoApp(response: HttpResult) {
-  for (const privateContent of ["<o-app", 'type="module"', privateTitle, privateMessage]) {
+  for (const privateContent of ["<aurotrone-app", 'type="module"', privateTitle, privateMessage]) {
     expect(response.body).not.toContain(privateContent);
   }
 }
@@ -97,7 +97,7 @@ function holdPreparedDocument() {
 }
 
 describe("real HTTP authentication to canonical thread app delivery", () => {
-  let state: Awaited<ReturnType<typeof createOTestState>> | undefined;
+  let state: Awaited<ReturnType<typeof createAurotroneTestState>> | undefined;
   const listeners: Awaited<
     ReturnType<typeof reserveTestPortListener<ReturnType<typeof createGatewayHttpServer>>>
   >[] = [];
@@ -148,13 +148,13 @@ describe("real HTTP authentication to canonical thread app delivery", () => {
     }
     const root = path.resolve("dist/control-ui");
     index = await readFile(path.join(root, "index.html"), "utf8");
-    expect(index).toContain("<o-app");
+    expect(index).toContain("<aurotrone-app");
     expect(index).toContain('type="module"');
-    state = await createOTestState({
+    state = await createAurotroneTestState({
       scenario: "minimal",
       label: "session-entry-real-auth",
     });
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { entries: { main: {} } },
       gateway: {
         publicOrigin: "https://threads.example.test",
@@ -266,12 +266,12 @@ describe("real HTTP authentication to canonical thread app delivery", () => {
         expect((await request(entry + "&probe=1", headers)).status).toBe(401);
         const app = await request(entry, headers);
         expect(app.status).toBe(200);
-        expect(app.body).toContain("<o-app");
-        expect(app.headers["x-o-session-entry"]).toBeUndefined();
+        expect(app.body).toContain("<aurotrone-app");
+        expect(app.headers["x-aurotrone-session-entry"]).toBeUndefined();
       }
       const nonSecure = await request(privatePath, { host: "gateway.lan" });
       expect(nonSecure.status).toBe(200);
-      expect(nonSecure.body).toContain("<o-app");
+      expect(nonSecure.body).toContain("<aurotrone-app");
       expect(nonSecure.body).not.toContain(privateMessage);
       const published = await request(publicPath);
       expect(published.status).toBe(200);
@@ -310,14 +310,14 @@ describe("real HTTP authentication to canonical thread app delivery", () => {
             expect(denied.status).toBe(403);
             expectNoApp(denied);
             expect(denied.headers.location).toBeUndefined();
-            expect(denied.headers["x-o-session-entry"]).toBeUndefined();
+            expect(denied.headers["x-aurotrone-session-entry"]).toBeUndefined();
           }
           expect(response.body).toContain("Session unavailable");
           continue;
         }
         expect(probe.status).toBe(204);
         expect(response.status).toBe(200);
-        expect(response.body).toContain("<o-app");
+        expect(response.body).toContain("<aurotrone-app");
         expect(response.body).toContain('type="module"');
         const moduleSource = index.match(/<script[^>]*type="module"[^>]*src="([^"]+)"/u)?.[1];
         expect(moduleSource).toBeTruthy();
@@ -331,7 +331,7 @@ describe("real HTTP authentication to canonical thread app delivery", () => {
         expect(response.headers).toMatchObject({
           "cache-control": "private, no-store",
           "content-encoding": "gzip",
-          "x-o-session-entry": "1",
+          "x-aurotrone-session-entry": "1",
         });
         expect(response.headers["content-security-policy"]).toContain(
           "connect-src 'self' ws: wss:",
@@ -367,7 +367,7 @@ describe("real HTTP authentication to canonical thread app delivery", () => {
     for (const route of [
       entry,
       entry + "&probe=1",
-      basePath + "/__o__/assistant-media?source=missing.png",
+      basePath + "/__aurotrone__/assistant-media?source=missing.png",
     ]) {
       const protectedResponse = await request(route);
       expect(protectedResponse.status).toBe(401);
@@ -389,7 +389,7 @@ describe("real HTTP authentication to canonical thread app delivery", () => {
         signal,
       );
       expect(prepared.current).toBe(true);
-      expect(prepared.body).toContain("<o-app");
+      expect(prepared.body).toContain("<aurotrone-app");
       expect(prepared.res.headersSent).toBe(false);
       await patchSessionEntryCore(privateScope, () => ({ visibility: "draft" }));
       expect(prepared.res.headersSent).toBe(false);

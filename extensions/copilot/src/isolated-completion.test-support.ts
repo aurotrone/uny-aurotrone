@@ -1,5 +1,5 @@
 import type { CopilotClient, SessionEvent } from "@microsoft/copilot-sdk";
-import type { AgentHarness } from "o/plugin-sdk/agent-harness-runtime";
+import type { AgentHarness } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import { vi } from "vitest";
 import { createCopilotAgentHarness } from "../harness.js";
 import type { CopilotClientPool } from "./runtime.js";

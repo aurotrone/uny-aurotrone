@@ -20,7 +20,7 @@ import { candidatePublicationFixture } from "./candidate-publication.test-suppor
 
 const sourceSha = "a".repeat(40);
 const toolingSha = "b".repeat(40);
-const repository = "o/o";
+const repository = "aurotrone/aurotrone";
 const runId = "100";
 const runAttempt = "2";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
@@ -29,14 +29,14 @@ const indexMediaType = "application/vnd.oci.image.index.v1+json";
 const defaultVersion = "2026.8.1-beta.2";
 const builtAt = "2026-09-01T00:00:00.000Z";
 const architectures = ["amd64", "arm64"];
-const registries = ["ghcr.io/o/o", "docker.io/o/o"];
+const registries = ["ghcr.io/aurotrone/aurotrone", "docker.io/aurotrone/aurotrone"];
 const workflowPath = (name: string) => `.github/workflows/${name}.yml`;
 const workflowRef = (name: string) => `${repository}/${workflowPath(name)}@refs/heads/main`;
 const readWorkflow = (name: string) => parse(readFileSync(workflowPath(name), "utf8"));
 const hash = (bytes: string | Buffer) => createHash("sha256").update(bytes).digest("hex");
 
 function temporaryDirectory() {
-  return tempDirs.make("o-docker-artifacts-");
+  return tempDirs.make("aurotrone-docker-artifacts-");
 }
 
 function writeJson(file: string, value: unknown) {
@@ -268,7 +268,7 @@ async function createPreparedRelease(
 
 async function createPublicationRetry(conclusion = "failure") {
   const fixture = await createPreparedRelease(false);
-  const workflow = workflowPath("o-release-publish");
+  const workflow = workflowPath("aurotrone-release-publish");
   fixture.manifest.producer.workflowRef = `${repository}/${workflow}@refs/heads/main`;
   fixture.run.path = fixture.attemptRun.path = workflow;
   fixture.attemptRun.status = "completed";
@@ -441,7 +441,7 @@ function publishPrepared(
     manifest,
     revalidateAuthority: () => {},
     payloadDirectory: path.join(root, "payloads"),
-    images: ["ghcr.io/o/o"],
+    images: ["ghcr.io/aurotrone/aurotrone"],
     verifyTag: vi.fn(),
     ...overrides,
   });
@@ -504,7 +504,7 @@ describe("prepared Docker publication", () => {
     const sleep = vi.fn();
 
     expect(
-      readDockerGithubJson("repos/o/o/actions/runs/100", {
+      readDockerGithubJson("repos/aurotrone/aurotrone/actions/runs/100", {
         runCommand,
         sleep,
         retryDelaysMs: [25],
@@ -521,7 +521,7 @@ describe("prepared Docker publication", () => {
     });
 
     expect(() =>
-      readDockerGithubJson("repos/o/o/actions/runs/100", {
+      readDockerGithubJson("repos/aurotrone/aurotrone/actions/runs/100", {
         runCommand,
         sleep: vi.fn(),
         retryDelaysMs: [0],
@@ -534,7 +534,7 @@ describe("prepared Docker publication", () => {
     const runCommand = vi.fn(() => "not-json");
 
     expect(() =>
-      readDockerGithubJson("repos/o/o/actions/runs/100", {
+      readDockerGithubJson("repos/aurotrone/aurotrone/actions/runs/100", {
         runCommand,
         sleep: vi.fn(),
         retryDelaysMs: [0],
@@ -689,7 +689,7 @@ describe("prepared Docker publication", () => {
         if (
           boundary === "first alias" &&
           args[2] === "create" &&
-          args.includes("ghcr.io/o/o:latest")
+          args.includes("ghcr.io/aurotrone/aurotrone:latest")
         ) {
           revoked = true;
         }
@@ -713,7 +713,7 @@ describe("prepared Docker publication", () => {
         expect(registryWrites(registry.calls)).toHaveLength(
           boundary === "alias preflight" ? 10 : 11,
         );
-        expect(registry.tags.has("ghcr.io/o/o:slim")).toBe(false);
+        expect(registry.tags.has("ghcr.io/aurotrone/aurotrone:slim")).toBe(false);
       }
     },
   );
@@ -825,7 +825,7 @@ describe("prepared Docker publication", () => {
     expect(output.split("\n")).toEqual(
       ["default", "slim", "browser"].map(
         (variant) =>
-          `${variant}=${tags.get(`ghcr.io/o/o:2026.8.1-beta.2-r20260901${variant === "default" ? "" : `-${variant}`}`)}`,
+          `${variant}=${tags.get(`ghcr.io/aurotrone/aurotrone:2026.8.1-beta.2-r20260901${variant === "default" ? "" : `-${variant}`}`)}`,
       ),
     );
     expect(promote).not.toHaveBeenCalled();

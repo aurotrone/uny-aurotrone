@@ -131,7 +131,7 @@ function observeChatSendCommentaryMedia(params: AssistantCommentaryMediaCustodyP
     ) {
       return;
     }
-    const delivery = asOptionalRecord(message.oDelivery);
+    const delivery = asOptionalRecord(message.aurotroneDelivery);
     const authoredMedia = new Set(
       Array.isArray(delivery?.mediaUrls)
         ? delivery.mediaUrls.filter((url): url is string => typeof url === "string")

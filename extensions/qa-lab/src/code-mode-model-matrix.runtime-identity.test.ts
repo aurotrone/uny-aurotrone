@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   parseCodeModeMatrixOptions,
@@ -15,7 +15,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 describe("Code Mode matrix runtime identity", () => {
   it("records Bun with the selected source after a cell failure", async () => {
     using _ = mockBunVersion("1.3.14");
-    const repoRoot = tempDirs.make("o-matrix-runtime-identity-");
+    const repoRoot = tempDirs.make("aurotrone-matrix-runtime-identity-");
     const sourceIdentity = {
       gitSha: "fixture-selected-source",
       sourceDirty: true,

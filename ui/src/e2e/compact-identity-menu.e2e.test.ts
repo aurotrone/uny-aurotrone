@@ -56,12 +56,12 @@ suite.define(() => {
         await page.addInitScript((initial) => {
           document.addEventListener(
             "DOMContentLoaded",
-            () => document.documentElement.classList.add("o-native-macos"),
+            () => document.documentElement.classList.add("aurotrone-native-macos"),
             { once: true },
           );
           Object.assign(window, {
             __AUROTRONE_NATIVE_GATEWAYS__: initial,
-            webkit: { messageHandlers: { oGateways: { postMessage() {} } } },
+            webkit: { messageHandlers: { aurotroneGateways: { postMessage() {} } } },
           });
         }, snapshot);
         await installMockGateway(page, { sessions: [], historyMessages: [] });

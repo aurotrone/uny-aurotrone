@@ -1,5 +1,5 @@
-import type { AnyAgentTool } from "o/plugin-sdk/plugin-entry";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
+import type { AnyAgentTool } from "aurotrone/plugin-sdk/plugin-entry";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
 import { vi } from "vitest";
 import type { WorkboardStore } from "../store.js";
 

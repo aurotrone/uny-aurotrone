@@ -58,7 +58,7 @@ it.each(["AUROTRONE_E2E_SKIP_BUILD", "AUROTRONE_E2E_USE_PREBUILT_DIST"] as const
 posixIt(
   "forwards output and SIGTERM through the runner process group",
   async ({ signal, onTestFinished }) => {
-    const fixtureDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-e2e-setup-group-"));
+    const fixtureDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-e2e-setup-group-"));
     const fixturePath = path.join(fixtureDir, "scripts", "prepare-vitest-runtime.mjs");
     const pidPaths = ["child.pid", "descendant.pid"].map((name) => path.join(fixtureDir, name));
     let cleanup = async () => fs.rmSync(fixtureDir, { force: true, recursive: true });

@@ -3,8 +3,8 @@ import {
   fetchWithSsrFGuard,
   shouldUseEnvHttpProxyForUrl,
   ssrfPolicyFromHttpBaseUrlAllowedHostname,
-} from "./o-runtime-network.js";
-import type { SsrFPolicy } from "./o-runtime-network.js";
+} from "./aurotrone-runtime-network.js";
+import type { SsrFPolicy } from "./aurotrone-runtime-network.js";
 
 const MEMORY_REMOTE_TRUSTED_ENV_PROXY_MODE = "trusted_env_proxy";
 

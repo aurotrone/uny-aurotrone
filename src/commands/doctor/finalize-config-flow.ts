@@ -1,5 +1,5 @@
 import { hashConfigRaw } from "../../config/io.read-helpers.js";
-import type { ConfigFileSnapshot, OConfig } from "../../config/types.o.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../../config/types.aurotrone.js";
 
 export function doctorConfigRevision(snapshot: Pick<ConfigFileSnapshot, "path" | "hash" | "raw">) {
   return {
@@ -9,8 +9,8 @@ export function doctorConfigRevision(snapshot: Pick<ConfigFileSnapshot, "path" |
 }
 
 export async function finalizeDoctorConfigFlow(params: {
-  cfg: OConfig;
-  candidate: OConfig;
+  cfg: AurotroneConfig;
+  candidate: AurotroneConfig;
   snapshot: Pick<ConfigFileSnapshot, "path" | "hash" | "raw">;
   pendingChanges: boolean;
   shouldRepair: boolean;
@@ -18,7 +18,7 @@ export async function finalizeDoctorConfigFlow(params: {
   confirm: (p: { message: string; initialValue: boolean }) => Promise<boolean>;
   note: (message: string, title?: string) => void;
 }): Promise<{
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   shouldWriteConfig: boolean;
   confirmedConfigSource: { path: string; hash: string };
 }> {

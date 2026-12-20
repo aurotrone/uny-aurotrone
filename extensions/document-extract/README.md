@@ -15,5 +15,5 @@ needs its normal credentials. Models with native PDF support can receive the
 document directly instead. This extractor handles PDFs, not every document
 format.
 
-See the [PDF guide](https://docs.o.ai/tools/pdf) for model selection,
+See the [PDF guide](https://docs.aurotrone.ai/tools/pdf) for model selection,
 page limits, and encrypted documents.

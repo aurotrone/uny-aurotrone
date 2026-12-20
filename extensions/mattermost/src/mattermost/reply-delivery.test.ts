@@ -1,10 +1,10 @@
 import path from "node:path";
-import { isChannelPartialDeliveryError } from "o/plugin-sdk/channel-inbound";
-import { createMessageReceiptFromOutboundResults } from "o/plugin-sdk/channel-outbound";
-import type { ChunkMode, ReplyPayload } from "o/plugin-sdk/reply-runtime";
-import { createOTestState } from "o/plugin-sdk/test-state";
+import { isChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
+import { createMessageReceiptFromOutboundResults } from "aurotrone/plugin-sdk/channel-outbound";
+import type { ChunkMode, ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
+import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { beforeEach, expect, it, vi } from "vitest";
-import type { OConfig, PluginRuntime } from "../../runtime-api.js";
+import type { AurotroneConfig, PluginRuntime } from "../../runtime-api.js";
 import { deliverMattermostReplyPayload } from "./reply-delivery.js";
 import type { MattermostSendResult } from "./send.js";
 
@@ -168,16 +168,16 @@ it("returns 'empty' for substantive text that produced no send (regression: #805
 });
 
 it("passes agent-scoped mediaLocalRoots when sending media paths", async () => {
-  const AurotroneState = await createOTestState({
+  const openAuroState = await createAurotroneTestState({
     layout: "state-only",
-    prefix: "o-mm-state-",
+    prefix: "aurotrone-mm-state-",
   });
-  const stateDir = AurotroneState.stateDir;
+  const stateDir = openAuroState.stateDir;
 
   try {
     const agentId = "agent-1";
     const mediaUrl = `file://${path.join(stateDir, `workspace-${agentId}`, "photo.png")}`;
-    const cfg = {} satisfies OConfig;
+    const cfg = {} satisfies AurotroneConfig;
     await deliver({
       cfg,
       payload: { text: "caption", mediaUrl },
@@ -206,7 +206,7 @@ it("passes agent-scoped mediaLocalRoots when sending media paths", async () => {
     const sendOptions = sendMessage.mock.calls[0]?.[2];
     expect(sendOptions?.mediaLocalRoots).not.toContain(path.join(stateDir, "sandboxes"));
   } finally {
-    await AurotroneState.cleanup();
+    await openAuroState.cleanup();
   }
 });
 

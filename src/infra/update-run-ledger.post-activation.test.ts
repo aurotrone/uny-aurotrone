@@ -3,9 +3,9 @@ import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { startUpdateRunWatcher, wakeUpdateRunWatcher } from "../gateway/update-run-watcher.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
@@ -22,14 +22,14 @@ import { recordUpdateRunStepAsync } from "./update-run-write.async.js";
 
 const tempDirs = createTempDirTracker();
 afterEach(async () => {
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
   tempDirs.cleanup();
   vi.unstubAllEnvs();
 });
 
 it("retains post-completion advice from a closed tick scope without reopening the update", async () => {
-  const stateDir = tempDirs.make("o-update-advice-");
+  const stateDir = tempDirs.make("aurotrone-update-advice-");
   vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
   const options = { env: { AUROTRONE_STATE_DIR: stateDir } };
   const run = createUpdateRun({ trigger: "control-ui" }, options);
@@ -100,7 +100,7 @@ it("retains post-completion advice from a closed tick scope without reopening th
 it.each(["completed", "failed"] as const)(
   "retains final postcompletion plugin %s without changing the core outcome",
   (status) => {
-    const stateDir = tempDirs.make("o-update-plugin-receipt-");
+    const stateDir = tempDirs.make("aurotrone-update-plugin-receipt-");
     vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
     const options = { env: { AUROTRONE_STATE_DIR: stateDir } };
     const run = createUpdateRun({ trigger: "control-ui" }, options);

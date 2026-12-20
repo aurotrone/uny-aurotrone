@@ -16,11 +16,11 @@ import { waitForSessionTranscriptIndexReconcile } from "../config/sessions/sessi
 import { createSessionTranscriptHeader } from "../config/sessions/transcript-header.js";
 import { sqliteWorkerOwnerProbe as probe } from "../infra/sqlite-worker-owner-probe.test-support.js";
 import * as sessionController from "../sessions/session-controller.lifecycle.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
-import * as agentExecution from "../state/o-agent-execution.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import * as stateWorker from "../state/o-state-worker-store.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import * as agentExecution from "../state/aurotrone-agent-execution.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import * as stateWorker from "../state/aurotrone-state-worker-store.js";
 import { makeClient } from "./server-broadcast.test-helpers.js";
 import { readClosedDatabase, createTestGate } from "./server-close.lifecycle.test-support.js";
 import { createGatewayMetadataCloseFixture } from "./server-close.metadata.test-support.js";
@@ -30,7 +30,7 @@ import type { GatewaySystemAgentSession } from "./server-methods/shared-types.js
 import { createSyntheticPluginRuntimeClient } from "./server-plugin-runtime-client.js";
 import * as sessionObserverModel from "./session-observer-model.js";
 
-type DatabaseExecution = ReturnType<typeof agentExecution.captureOAgentDatabaseExecution>;
+type DatabaseExecution = ReturnType<typeof agentExecution.captureAurotroneAgentDatabaseExecution>;
 type Kernel = Awaited<ReturnType<typeof createGatewayCloseRace>>["kernel"];
 function createDispatch(
   kernel: Kernel,
@@ -78,7 +78,7 @@ async function seedTranscript(
     ]),
   );
   await waitForSessionTranscriptIndexReconcile({ agentId: scope.agentId });
-  return openOAgentDatabase({ agentId: scope.agentId });
+  return openAurotroneAgentDatabase({ agentId: scope.agentId });
 }
 
 it("persists an accepted fork and queued rewind across the close prelude before retiring their database", async ({
@@ -115,12 +115,12 @@ it("persists an accepted fork and queued rewind across the close prelude before 
           options,
         ),
     });
-    const capture = agentExecution.captureOAgentDatabaseExecution;
-    vi.spyOn(agentExecution, "captureOAgentDatabaseExecution").mockImplementation(
+    const capture = agentExecution.captureAurotroneAgentDatabaseExecution;
+    vi.spyOn(agentExecution, "captureAurotroneAgentDatabaseExecution").mockImplementation(
       (...args) => wrapExecution(capture(...args)),
     );
-    const captureAsync = agentExecution.captureOAgentDatabaseExecutionAsync;
-    vi.spyOn(agentExecution, "captureOAgentDatabaseExecutionAsync").mockImplementation(
+    const captureAsync = agentExecution.captureAurotroneAgentDatabaseExecutionAsync;
+    vi.spyOn(agentExecution, "captureAurotroneAgentDatabaseExecutionAsync").mockImplementation(
       async (...args) => wrapExecution(await captureAsync(...args)),
     );
     const dispatch = createDispatch(kernel);
@@ -210,7 +210,7 @@ it("drains an accepted observer digest before closing its database", async ({ si
       { agentId: "main", sessionKey },
       { sessionId, lifecycleRevision: "observer-close-generation", updatedAt: 1 },
     );
-    const agent = openOAgentDatabase({ agentId: "main", env: fixture.state.env });
+    const agent = openAurotroneAgentDatabase({ agentId: "main", env: fixture.state.env });
     const { client } = makeClient("observer-close-client", "operator", ["operator.read"]);
     kernel.clients.add(client);
     removeClient = () => void kernel.clients.delete(client);
@@ -305,7 +305,7 @@ it("settles an accepted system-agent turn before Gateway close retires its audit
       defaults: { ...fixture.config.agents?.defaults, model: "openai/gpt-5.5" },
     };
     const { server, kernel } = await fixture.startServer();
-    const shared = openOStateDatabase({ env: fixture.state.env }).db;
+    const shared = openAurotroneStateDatabase({ env: fixture.state.env }).db;
     const sessionId = "accepted-system-agent-turn";
     const history: Array<{ role: "user" | "assistant"; text: string }> = [];
     const engine: GatewaySystemAgentSession["engine"] = {
@@ -345,7 +345,7 @@ it("settles an accepted system-agent turn before Gateway close retires its audit
       return workerScope.execute(command, executeOptions);
     });
     const dispatch = createDispatch(kernel, client);
-    const chat = (message: string) => dispatch("o.chat", { sessionId, message });
+    const chat = (message: string) => dispatch("aurotrone.chat", { sessionId, message });
     turning = chat("Accepted question");
     void turning.catch(() => undefined);
     await gate(recordingEntered.promise, turning, "Turn skipped audit persistence");
@@ -362,7 +362,7 @@ it("settles an accepted system-agent turn before Gateway close retires its audit
     await withinTest(Promise.all([turning.catch(() => undefined), closing]), signal);
     expect(shared.isOpen).toBe(false);
     const rows = readClosedDatabase(
-      resolveOStateSqlitePath(fixture.state.env),
+      resolveAurotroneStateSqlitePath(fixture.state.env),
       "SELECT payload_json FROM diagnostic_events WHERE scope = 'system-agent-transcript' ORDER BY sequence",
     );
     expect(rows.map((row) => JSON.parse(String(row.payload_json)))).toEqual([

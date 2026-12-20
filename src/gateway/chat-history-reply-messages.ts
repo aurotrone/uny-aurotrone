@@ -18,7 +18,7 @@ export async function projectChatHistoryWithReplies(
 ): Promise<Record<string, unknown>[]> {
   const originals: Record<string, unknown>[] = [];
   const references = messages.map((message) => {
-    const reply = asOptionalRecord(asOptionalRecord(message["__o"])?.replyToMessage);
+    const reply = asOptionalRecord(asOptionalRecord(message["__aurotrone"])?.replyToMessage);
     const original = asOptionalRecord(reply?.message);
     return original ? { reply, index: originals.push(original) - 1 } : undefined;
   });
@@ -32,8 +32,8 @@ export async function projectChatHistoryWithReplies(
     const original = projected[messages.length + reference.index];
     result[index] = {
       ...message,
-      __o: {
-        ...asOptionalRecord(message["__o"]),
+      __aurotrone: {
+        ...asOptionalRecord(message["__aurotrone"]),
         replyToMessage:
           jsonUtf8Bytes(original) > 8 * 1024
             ? { ok: false, unavailableReason: "oversized" }
@@ -47,9 +47,9 @@ export async function projectChatHistoryWithReplies(
 export function readChatHistoryReplyMessageId(message: unknown): string | undefined {
   const record = asOptionalRecord(message);
   return (
-    normalizeOptionalString(asOptionalRecord(record?.["__o"])?.replyToId) ??
+    normalizeOptionalString(asOptionalRecord(record?.["__aurotrone"])?.replyToId) ??
     (record?.role === "assistant"
-      ? normalizeOptionalString(asOptionalRecord(record.oDelivery)?.replyToId)
+      ? normalizeOptionalString(asOptionalRecord(record.aurotroneDelivery)?.replyToId)
       : undefined)
   );
 }
@@ -72,7 +72,7 @@ export async function attachChatHistoryReplyMessages(
   const result: unknown[] = [];
   for (const message of messages) {
     const record = asOptionalRecord(message);
-    const metadata = asOptionalRecord(record?.["__o"]);
+    const metadata = asOptionalRecord(record?.["__aurotrone"]);
     const messageId = readChatHistoryReplyMessageId(message);
     if (!record || !messageId || !params.sessionId) {
       result.push(message);
@@ -121,7 +121,7 @@ export async function attachChatHistoryReplyMessages(
             : { ok: false, unavailableReason: original.found ? "not_visible" : "not_found" };
       replies.set(messageId, reply);
     }
-    result.push({ ...record, __o: { ...metadata, replyToMessage: reply } });
+    result.push({ ...record, __aurotrone: { ...metadata, replyToMessage: reply } });
   }
   return result;
 }

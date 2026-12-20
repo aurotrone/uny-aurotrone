@@ -4,7 +4,7 @@ import {
   resolveWrappedOutputReservation,
   type TransportStream,
 } from "@aurotrone/ai/transports";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { getModelLlmRuntime } from "../llm/model-runtime-binding.js";
 import type { Api, Model } from "../llm/types.js";
 import {
@@ -31,7 +31,7 @@ import type { StreamFn } from "./runtime/index.js";
 
 export function registerProviderStreamForModel<TApi extends Api>(params: {
   model: Model<TApi>;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   agentDir?: string;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;

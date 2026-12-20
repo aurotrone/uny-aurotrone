@@ -64,7 +64,7 @@ const {
   retainLoadedPluginSourceCapture,
   retainPluginNativeCapturePath,
   sweeps,
-} = resolveGlobalSingleton(Symbol.for("o.pluginSourceCaptureInstances"), () => {
+} = resolveGlobalSingleton(Symbol.for("aurotrone.pluginSourceCaptureInstances"), () => {
   const instanceRoots = pluginSourceCaptureOwnedRoots;
   const nativeCustody = createPluginNativeCaptureCustody(instanceRoots);
   registerProcessExitCleanup(() => {

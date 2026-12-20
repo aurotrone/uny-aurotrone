@@ -54,7 +54,7 @@ Client replies with `connect`:
     "permissions": {},
     "auth": { "token": "…" },
     "locale": "en-US",
-    "userAgent": "o-cli/1.2.3",
+    "userAgent": "aurotrone-cli/1.2.3",
     "device": {
       "id": "device_fingerprint",
       "publicKey": "…",
@@ -199,7 +199,7 @@ Validating before send:
 
 ### Connection lifecycle and credentials
 
-`o.setup.verify` checks active config/restart state before and after live
+`aurotrone.setup.verify` checks active config/restart state before and after live
 inference. It returns `{ ok: false, status: "unavailable", error }` while saved
 settings are unapplied, restart work remains, or the verified runtime changes.
 Preserve the selected model and retry after application/restart. Standalone CLI
@@ -280,7 +280,7 @@ existing token's role and scopes before any local-backend pairing exception.
 A Gateway-owned launcher starts the worker process through
 [`aurotrone worker`](/cli/worker); it is not a manual registration command.
 Workers use a closed protocol through either the public
-`/__o__/worker` WebSocket path on the main TLS endpoint or the dedicated
+`/__aurotrone__/worker` WebSocket path on the main TLS endpoint or the dedicated
 loopback ingress reached through the gateway-owned, host-key-pinned SSH tunnel.
 The route selects worker mode before reading frames, so it never dispatches
 general auth, node events, operator RPCs, or plugin methods. Public admission
@@ -342,8 +342,11 @@ infer support from the protocol version or method list. Examples:
 
 ### Client capabilities
 
-Declare optional capabilities in `connect.params.caps`. Older Gateways ignore
-unsupported capability declarations.
+Older Gateways ignore unknown `connect.params.caps`.
+
+- `chat-history-compact-delta-v1` omits repeated session snapshots from cursor deltas.
+- `chat-cursor-commands-on-demand` lets Control UI fetch uncached cursor commands via `chat.metadata`.
+- `chat-history-silent-reply` lets history identify a saved silent reply at the active leaf via `sessionInfo.silentReplyRunId`. Never infer silence from `done`.
 
 Offer `long-operation-receipts-v1` only if the client waits for the final response
 after a [long-operation receipt](/gateway/protocol/transport#long-operation-receipts).
@@ -352,7 +355,7 @@ after a [long-operation receipt](/gateway/protocol/transport#long-operation-rece
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `hello-health-on-demand`   | Sends `snapshot.health: {}` instead of cached health; required snapshot fields, version counters, health RPCs, and events remain.                                                      |
 | `health-summary`           | Omits `agents` and `sessions` from health events and cached hello health. Other health fields remain; the `health` RPC retains full diagnostics.                                       |
-| `hello-presence-self`      | Sends only the connecting client's hello presence row. The presence event stream supplies the full roster, including the initial reset for `presence-deltas` clients.                  |
+| `hello-presence-self`      | Sends only the connecting client's hello presence row. The presence stream supplies the full roster unless [deferred](/gateway/protocol/presence#opt-in-presence-deltas).              |
 | `tool-events`              | Accepts structured tool lifecycle events.                                                                                                                                              |
 | `inline-widgets`           | Renders hosted inline widget tool results.                                                                                                                                             |
 | `no-question-input`        | Cannot collect structured answers; `ask_user` refuses its calls, so the agent asks in ordinary text (used by the ACP bridge).                                                          |
@@ -437,7 +440,7 @@ Capabilities do not grant authorization. For tools that require client capabilit
     "permissions": { "camera.capture": true, "screen.record": false },
     "auth": { "token": "…" },
     "locale": "en-US",
-    "userAgent": "o-ios/1.2.3",
+    "userAgent": "aurotrone-ios/1.2.3",
     "device": {
       "id": "device_fingerprint",
       "publicKey": "…",

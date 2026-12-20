@@ -59,7 +59,7 @@ final class ShareExtensionUITests: XCTestCase {
     }
 
     private func exerciseShare(mode: String?) throws {
-        let photos = try openOPhotoShareSheet()
+        let photos = try openAurotronePhotoShareSheet()
         let shareButton = photos.buttons["Share"].firstMatch
 
         let draft = photos.textViews["share-compose.draft"]
@@ -173,7 +173,7 @@ final class ShareExtensionUITests: XCTestCase {
 @MainActor
 extension XCTestCase {
     /// Shared Photos entry point for disconnected compose and paired-delivery proof.
-    func openOPhotoShareSheet() throws -> XCUIApplication {
+    func openAurotronePhotoShareSheet() throws -> XCUIApplication {
         let photos = XCUIApplication(bundleIdentifier: "com.apple.mobileslideshow")
         addUIInterruptionMonitor(withDescription: "Photos notifications") { alert in
             for title in ["Don’t Allow", "Don't Allow", "Not Now"] where alert.buttons[title].exists {
@@ -205,11 +205,11 @@ extension XCTestCase {
 
         // Target the share-sheet app cell explicitly; label-only matching can hit
         // other Aurotrone builds installed on the same simulator.
-        let AurotroneOption = photos.cells.matching(identifier: "shareCell")
+        let openAuroOption = photos.cells.matching(identifier: "shareCell")
             .matching(NSPredicate(format: "label BEGINSWITH 'Aurotrone'"))
             .firstMatch
-        XCTAssertTrue(AurotroneOption.waitForExistence(timeout: 10), "Aurotrone missing from share sheet")
-        AurotroneOption.tap()
+        XCTAssertTrue(openAuroOption.waitForExistence(timeout: 10), "Aurotrone missing from share sheet")
+        openAuroOption.tap()
 
         return photos
     }

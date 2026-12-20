@@ -1,5 +1,5 @@
-import { sha256Hex } from "o/plugin-sdk/node-crypto-runtime";
-import { normalizeAgentIdStrict, parseAgentSessionKey } from "o/plugin-sdk/routing";
+import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
+import { normalizeAgentIdStrict, parseAgentSessionKey } from "aurotrone/plugin-sdk/routing";
 
 export function resolveBrowserSessionKey(
   sessionKey: string | undefined,

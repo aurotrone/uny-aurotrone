@@ -1,4 +1,4 @@
-import { normalizeOptionalString as normalizeModel } from "o/plugin-sdk/string-coerce-runtime";
+import { normalizeOptionalString as normalizeModel } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   defaultQaModelForMode,
   normalizeQaProviderMode,

@@ -51,7 +51,7 @@ The budget uses the client IP resolved before the upgrade:
   `cloudflared` socket source narrowly and check that a safe `X-Forwarded-For`
   chain reaches the Gateway. `CF-Connecting-IP` is not used to select this
   budget. See [Cloudflare Tunnel and Access](/gateway/cloudflare-access).
-- **O-managed Tailscale Serve:** the dedicated private listener uses the
+- **Aurotrone-managed Tailscale Serve:** the dedicated private listener uses the
   client IP from Tailscale's rewritten `X-Forwarded-For`, not the loopback
   socket address or the Tailscale user login. Externally managed Serve targeting
   the ordinary listener follows the trusted-proxy rules above.
@@ -167,7 +167,7 @@ hardening does not classify that transport as a proxy. Do not use a same-host
 TCP forwarder as a remote-access security boundary; use managed Tailscale, SSH,
 or an HTTP reverse proxy configured as described above.
 
-O-managed Tailscale Serve and Funnel use a separate private loopback
+Aurotrone-managed Tailscale Serve and Funnel use a separate private loopback
 listener. Reaching that listener establishes the managed ingress path, and
 Tailscale's rewritten source address selects a normal non-exempt, resettable
 per-client bucket. Serve tokenless identity auth additionally requires a

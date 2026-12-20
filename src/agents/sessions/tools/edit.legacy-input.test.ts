@@ -15,7 +15,7 @@ const batch = [alpha, { ...pair, reason: "extra model metadata" }];
 const batchResult = "ALPHA\nafter\nomega\n";
 let tool: ReturnType<typeof createEditTool>, filePath: string;
 beforeEach(async () => {
-  const cwd = tempDirs.make("o-edit-legacy-");
+  const cwd = tempDirs.make("aurotrone-edit-legacy-");
   filePath = path.join(cwd, "example.txt");
   await fs.writeFile(filePath, original);
   tool = createEditTool(cwd);

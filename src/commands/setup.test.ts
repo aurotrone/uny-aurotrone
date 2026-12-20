@@ -1,11 +1,11 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withTempHome } from "o/plugin-sdk/test-env";
+import { withTempHome } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { writeFixtureJson } from "../cli/cli-fixtures.test-support.js";
 import { readConfigFileSnapshot } from "../config/config.js";
 import { replaceConfigFile } from "../config/mutate.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { setupCommand } from "./setup.js";
 import { createTestRuntime } from "./test-runtime-config-helpers.js";
 
@@ -84,7 +84,7 @@ describe("setupCommand", () => {
         const workspace = path.join(home, ".aurotrone", "workspace");
 
         await setupCommand({ workspace, json, skipBootstrap }, runtime);
-        const raw = JSON.parse(await fs.readFile(configPath, "utf-8")) as OConfig;
+        const raw = JSON.parse(await fs.readFile(configPath, "utf-8")) as AurotroneConfig;
 
         expect(raw).toMatchObject({
           agents: { defaults: { workspace }, entries: { main: {} } },
@@ -251,7 +251,7 @@ describe("setupCommand", () => {
 
       await setupCommand(undefined, runtime);
 
-      const config = JSON.parse(await readConfig()) as OConfig;
+      const config = JSON.parse(await readConfig()) as AurotroneConfig;
       expect(config.agents?.entries).toEqual({ main: {} });
     });
   });
@@ -328,7 +328,7 @@ describe("setupCommand", () => {
   it("gives an actionable error when baseline setup has no ambient owner", async () => {
     await withSetupHome(async (_home, { runtime, writeConfig }) => {
       const effects = await observeSetupOwners();
-      const preexisting: OConfig = {
+      const preexisting: AurotroneConfig = {
         agents: {
           ownership: "explicit",
           entries: { "agent-a": {}, "agent-b": {} },

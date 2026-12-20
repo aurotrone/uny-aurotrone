@@ -1,8 +1,8 @@
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalStringifiedId,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { warnPluginSdkDeprecation } from "o/plugin-sdk/thread-bindings-session-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { warnPluginSdkDeprecation } from "aurotrone/plugin-sdk/thread-bindings-session-runtime";
 import {
   listThreadBindingsBySessionKey,
   listThreadBindingsBySessionKeyAsync,

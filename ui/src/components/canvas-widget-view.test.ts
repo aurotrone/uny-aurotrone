@@ -43,7 +43,7 @@ import {
   commitWidget,
   setupCanvasWidgetTests,
 } from "./canvas-widget-view.test-support.ts";
-import { CanvasWidgetView, type OCanvasWidgetView } from "./canvas-widget-view.tsx";
+import { CanvasWidgetView, type AurotroneCanvasWidgetView } from "./canvas-widget-view.tsx";
 import { WIDGET_PROMPT_EVENT } from "./mcp-app-pane-events.ts";
 
 setupCanvasWidgetTests();
@@ -303,8 +303,8 @@ describe("Canvas widget view", () => {
         }),
       { wrapper: provider.wrapper },
     );
-    const view = mounted.container.querySelector<OCanvasWidgetView>(
-      "o-canvas-widget-view",
+    const view = mounted.container.querySelector<AurotroneCanvasWidgetView>(
+      "aurotrone-canvas-widget-view",
     )!;
     const interactive = await frameFor(view);
 
@@ -580,7 +580,7 @@ describe("Canvas widget view", () => {
         }),
       { wrapper: provider.wrapper },
     );
-    const view = mounted.container.querySelector<OCanvasWidgetView>(elementName)!;
+    const view = mounted.container.querySelector<AurotroneCanvasWidgetView>(elementName)!;
     await settle(view);
     expect(listenersAtLookup).toEqual([1]);
     expect(events.size).toBe(1);

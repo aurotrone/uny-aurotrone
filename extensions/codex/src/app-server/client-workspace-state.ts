@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
 import type { Stats } from "node:fs";
 import path from "node:path";
-import { pruneMapToMaxSize } from "o/plugin-sdk/collection-runtime";
-import { root as openSafeFilesystemRoot } from "o/plugin-sdk/file-access-runtime";
+import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
+import { root as openSafeFilesystemRoot } from "aurotrone/plugin-sdk/file-access-runtime";
 import { readCodexSessionMetaRecord } from "../session-catalog-provenance.js";
 import type { CodexAppServerClient } from "./client.js";
 import { isJsonObject, type JsonObject, type JsonValue } from "./protocol.js";

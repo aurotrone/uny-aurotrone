@@ -1,20 +1,20 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import path from "node:path";
 import { throwCollectedErrors } from "../infra/error-graph-internal.js";
-import type { OStateDatabaseOptions } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import type {
-  OStateLeasePreparedCommand,
-  OStateWorkerLeaseContext,
-} from "../state/o-state-lease-context.js";
+  AurotroneStateLeasePreparedCommand,
+  AurotroneStateWorkerLeaseContext,
+} from "../state/aurotrone-state-lease-context.js";
 import {
-  OStateLeaseError,
-  withOStateLease,
-  withOStateLeaseAsync,
-  type OStateAsyncLeaseContext,
-  type OStateLeaseContext,
-} from "../state/o-state-lease.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+  AurotroneStateLeaseError,
+  withAurotroneStateLease,
+  withAurotroneStateLeaseAsync,
+  type AurotroneStateAsyncLeaseContext,
+  type AurotroneStateLeaseContext,
+} from "../state/aurotrone-state-lease.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import {
   createPluginCache,
   retirePluginCache,
@@ -29,21 +29,21 @@ const DEFAULT_PLUGIN_LIFECYCLE_WAIT_MS = 10 * 60_000;
 
 export type PluginMetadataLeaseContext = {
   databasePath: string;
-  stateLease: OStateWorkerLeaseContext;
+  stateLease: AurotroneStateWorkerLeaseContext;
   assertCurrent(this: void): void;
   assertOwned(this: void): void | Promise<void>;
 };
 
-export type PluginLifecycleLeaseContext = OStateLeaseContext & {
+export type PluginLifecycleLeaseContext = AurotroneStateLeaseContext & {
   databasePath: string;
-  stateLease: OStateLeaseContext;
+  stateLease: AurotroneStateLeaseContext;
 };
 
 type PluginLifecycleRefusal = { current?: { error: unknown } };
 
 function createPluginLifecycleLeaseContext(
   databasePath: string,
-  lease: OStateLeaseContext,
+  lease: AurotroneStateLeaseContext,
   assertAuthority: (check: () => void) => void,
 ): PluginLifecycleLeaseContext {
   return {
@@ -66,7 +66,7 @@ type ActivePluginLifecycleLease = {
 );
 
 type PluginLifecycleLeaseOptions = Pick<
-  OStateDatabaseOptions,
+  AurotroneStateDatabaseOptions,
   "env" | "path" | "database"
 > & {
   schemaPolicy?: "existing";
@@ -74,7 +74,7 @@ type PluginLifecycleLeaseOptions = Pick<
   leaseMs?: number;
   waitMs?: number;
   processBound?: boolean;
-  prepareCommand?: OStateLeasePreparedCommand;
+  prepareCommand?: AurotroneStateLeasePreparedCommand;
   assertCurrent?: () => void;
 };
 
@@ -210,7 +210,7 @@ export async function withPluginArtifactCleanupLease<T>(
   if (hasPluginLifecycleLease()) {
     throw new Error("Plugin artifact cleanup must run outside runtime lifecycle work");
   }
-  const context = captureOStateWorkerContext({
+  const context = captureAurotroneStateWorkerContext({
     env: resolveLifecycleLeaseEnv(options.env),
   });
   const assertCurrent = () => {
@@ -222,7 +222,7 @@ export async function withPluginArtifactCleanupLease<T>(
     context.admission.databasePath,
     DEFAULT_PLUGIN_LIFECYCLE_WAIT_MS,
     (markAcquired) =>
-      withOStateLeaseAsync(
+      withAurotroneStateLeaseAsync(
         {
           ...PLUGIN_LIFECYCLE_LEASE_IDENTITY,
           leaseMs: DEFAULT_PLUGIN_LIFECYCLE_LEASE_MS,
@@ -298,11 +298,11 @@ export async function withPluginLifecycleLease<T>(
 
   const env = resolveLifecycleLeaseEnv(options.env);
   const databasePath = path.resolve(
-    options.database?.path ?? options.path ?? resolveOStateSqlitePath(env),
+    options.database?.path ?? options.path ?? resolveAurotroneStateSqlitePath(env),
   );
   if (active) {
     if (active.databasePath !== databasePath) {
-      throw new OStateLeaseError(
+      throw new AurotroneStateLeaseError(
         "nested plugin lifecycle lease cannot switch the shared state database",
         { code: "AUROTRONE_STATE_LEASE_INVALID_INPUT" },
       );
@@ -314,7 +314,7 @@ export async function withPluginLifecycleLease<T>(
 
   const waitMs = options.waitMs ?? DEFAULT_PLUGIN_LIFECYCLE_WAIT_MS;
   return await withPluginLifecycleLeaseDemand(databasePath, waitMs, (markAcquired) =>
-    withOStateLease(
+    withAurotroneStateLease(
       {
         ...PLUGIN_LIFECYCLE_LEASE_IDENTITY,
         prepareCommand: options.prepareCommand,
@@ -360,7 +360,7 @@ export async function withPluginLifecycleLeaseAsync<T>(
   assertCurrent();
   const env = resolveLifecycleLeaseEnv(options.env);
   const databasePath = path.resolve(
-    options.database?.path ?? options.path ?? resolveOStateSqlitePath(env),
+    options.database?.path ?? options.path ?? resolveAurotroneStateSqlitePath(env),
   );
   const runWithLease = async (lease: PluginMetadataLeaseContext) => {
     const owned: PluginMetadataLeaseContext = {
@@ -388,7 +388,7 @@ export async function withPluginLifecycleLeaseAsync<T>(
       (options.env !== undefined || options.path !== undefined || options.database !== undefined) &&
       active.databasePath !== databasePath
     ) {
-      throw new OStateLeaseError(
+      throw new AurotroneStateLeaseError(
         "nested plugin lifecycle lease cannot switch the shared state database",
         { code: "AUROTRONE_STATE_LEASE_INVALID_INPUT" },
       );
@@ -396,10 +396,10 @@ export async function withPluginLifecycleLeaseAsync<T>(
     await active.lease.assertOwned();
     return runWithLease(active.lease);
   }
-  const context = captureOStateWorkerContext({ env, path: databasePath });
+  const context = captureAurotroneStateWorkerContext({ env, path: databasePath });
   const waitMs = options.waitMs ?? DEFAULT_PLUGIN_LIFECYCLE_WAIT_MS;
   return withPluginLifecycleLeaseDemand(databasePath, waitMs, (markAcquired) =>
-    withOStateLeaseAsync(
+    withAurotroneStateLeaseAsync(
       {
         ...PLUGIN_LIFECYCLE_LEASE_IDENTITY,
         prepareCommand: options.prepareCommand,
@@ -411,7 +411,7 @@ export async function withPluginLifecycleLeaseAsync<T>(
         operationLabel: "plugins.lifecycle.lease",
       },
       context,
-      async (lease: OStateAsyncLeaseContext) => {
+      async (lease: AurotroneStateAsyncLeaseContext) => {
         markAcquired();
         const pluginLease: PluginMetadataLeaseContext = {
           databasePath,

@@ -12,7 +12,7 @@ import {
 } from "../../config/sessions/session-accessor.js";
 import { replaceTranscriptEvents } from "../../config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
 import * as transcriptReader from "../../config/sessions/session-transcript-anchor-read.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { buildAgentSessionPatch } from "../server-methods/agent-session-patch.js";
 import { prepareAgentSession } from "../server-methods/agent-session-prepare.js";
 import * as sessionReader from "../session-utils-store-worker.js";
@@ -73,7 +73,7 @@ function buildReusePatch(input: Partial<PatchParams>) {
 it.each(["killed", "failed"] as const)(
   "refreshes %s session reuse after a transcript append without replacing the prepared row",
   async (status) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const cfg = { session: { reset: { mode: "idle" as const, idleMinutes: 60 } } };
       await state.writeConfig(cfg);
       setRuntimeConfigSnapshot(cfg);
@@ -126,7 +126,7 @@ it.each(["killed", "failed"] as const)(
 );
 
 it("backfills the current candidate header while new windows start at the current time", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const scope = {
       agentId: "main",
       sessionId: "current-candidate",
@@ -207,7 +207,7 @@ it("preserves a legacy session's missing revision when reusing it", async () => 
 });
 
 it("keeps a concurrent replacement after preparing a rotation from the stored row", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const cfg = { session: { reset: { mode: "idle" as const, idleMinutes: 1 } } };
     await state.writeConfig(cfg);
     setRuntimeConfigSnapshot(cfg);
@@ -260,7 +260,7 @@ it("keeps a concurrent replacement after preparing a rotation from the stored ro
 });
 
 it("refuses a replaced expected session after the worker read yields", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const cfg = {};
     await state.writeConfig(cfg);
     setRuntimeConfigSnapshot(cfg);

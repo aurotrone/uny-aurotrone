@@ -3,7 +3,7 @@ import type {
   ChannelPlugin,
   ChannelThreadingToolContext,
 } from "../../channels/plugins/types.public.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { setActivePluginRegistry } from "../../plugins/runtime.js";
 import { createOutboundTestPlugin, createTestRegistry } from "../../test-utils/channel-plugins.js";
 import { annotateSourceDelivery } from "./message-action-result-acceptance.js";
@@ -75,7 +75,7 @@ const slackSourceContext = {
 function runSlackSourceReply(input: Partial<ActionInput>) {
   return runMessageAction(
     sourceInput(slackSourceContext, {
-      cfg: { channels: { slack: { enabled: true } } } as OConfig,
+      cfg: { channels: { slack: { enabled: true } } } as AurotroneConfig,
       sessionKey: "agent:main:slack:channel:C123",
       ...input,
       params: {
@@ -249,7 +249,7 @@ describe("runMessageAction core send routing", () => {
     };
     const result = await runMessageAction(
       sourceInput(toolContext, {
-        cfg: { channels: { telegram: { enabled: true } } } as OConfig,
+        cfg: { channels: { telegram: { enabled: true } } } as AurotroneConfig,
         params: {
           channel: "telegram",
           target: testCase.target,

@@ -1,14 +1,14 @@
 import path from "node:path";
-import { runPreparedInboundReply } from "o/plugin-sdk/channel-inbound";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { resolveAgentRoute as resolveProductionAgentRoute } from "o/plugin-sdk/routing";
+import { runPreparedInboundReply } from "aurotrone/plugin-sdk/channel-inbound";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { resolveAgentRoute as resolveProductionAgentRoute } from "aurotrone/plugin-sdk/routing";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { MSTeamsConfig, OConfig } from "../../runtime-api.js";
+import type { MSTeamsConfig, AurotroneConfig } from "../../runtime-api.js";
 import { resolveMSTeamsAccountConfig, withAccountScopedMSTeamsConfig } from "../accounts.js";
 import type { GraphThreadMessage } from "../graph-thread.js";
 import { createMSTeamsActivityHandler } from "../monitor-handler.js";
@@ -59,10 +59,10 @@ const dmAccount: MSTeamsConfig = {
   allowFrom: ["alice-aad"],
 };
 const openGroup: MSTeamsConfig = { groupPolicy: "open", requireMention: false };
-function accountsConfig(support: MSTeamsConfig, sales = support): OConfig {
+function accountsConfig(support: MSTeamsConfig, sales = support): AurotroneConfig {
   return { channels: { msteams: { enabled: true, accounts: { support, sales } } } };
 }
-function accountHandler(cfg: OConfig, listenerAccount: string, peer: string) {
+function accountHandler(cfg: AurotroneConfig, listenerAccount: string, peer: string) {
   const fixture = createMessageHandlerDeps(cfg, {
     accountId: listenerAccount,
     resolveAgentRoute: ({ accountId = "default" }) => ({
@@ -95,7 +95,7 @@ function activity(overrides: Partial<MSTeamsTurnContext["activity"]> = {}): MSTe
 function setup(
   config: MSTeamsConfig = openGroup,
   options: Parameters<typeof createMessageHandlerDeps>[1] = {},
-  extra: OConfig = {},
+  extra: AurotroneConfig = {},
 ) {
   const fixture = createMessageHandlerDeps(
     { ...extra, channels: { msteams: config } },
@@ -443,7 +443,7 @@ describe("msteams message authorization and supplemental context", () => {
       {},
       {
         accessGroups: {
-          "o-msteams-unresolved-allowlist": {
+          "aurotrone-msteams-unresolved-allowlist": {
             type: "message.senders",
             members: { msteams: ["22222222-2222-2222-2222-222222222222"] },
           },
@@ -710,7 +710,7 @@ describe("msteams message authorization and supplemental context", () => {
   });
 
   it("hydrates the canonical root once across replies through production routing (#66771)", async () => {
-    const cfg: OConfig = { agents: { entries: { main: {} } } };
+    const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
     const { handler, enqueueSystemEvent } = setup(
       { groupPolicy: "open" },
       {

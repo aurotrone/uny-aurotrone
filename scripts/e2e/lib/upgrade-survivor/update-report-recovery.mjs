@@ -13,11 +13,11 @@ import {
 } from "./worker-cell-package.mjs";
 
 const filename = fileURLToPath(import.meta.url);
-const helper = path.resolve(path.dirname(filename), "../../../lib/o-e2e-instance.sh");
+const helper = path.resolve(path.dirname(filename), "../../../lib/aurotrone-e2e-instance.sh");
 const syntheticUrl = "https://github.com/aurotrone/aurotrone/issues/999999999";
 const menu = "Choose the next action for this failed update";
-const submit = "Submit this sanitized report to o/o now?";
-const status = "Check whether this report was submitted to o/o?";
+const submit = "Submit this sanitized report to aurotrone/aurotrone now?";
+const status = "Check whether this report was submitted to aurotrone/aurotrone?";
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const readJson = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
 const quote = (value) => `'${String(value).replaceAll("'", "'\\''")}'`;
@@ -72,11 +72,11 @@ function runCli(ctx, label, args) {
     "/bin/bash",
     [
       "-c",
-      'source "$1"; shift; o_e2e_maybe_timeout "$AUROTRONE_E2E_COMMAND_TIMEOUT" "$@"',
+      'source "$1"; shift; aurotrone_e2e_maybe_timeout "$AUROTRONE_E2E_COMMAND_TIMEOUT" "$@"',
       "update-report-cli",
       helper,
       process.execPath,
-      path.join(ctx.packageRoot, "o.mjs"),
+      path.join(ctx.packageRoot, "aurotrone.mjs"),
       ...args,
     ],
     { env: cliEnv(), encoding: "utf8", maxBuffer: 16 * 1024 * 1024 },
@@ -131,7 +131,7 @@ async function fakeGh(cell, callsFile, args) {
     "--include",
     "--method",
     "POST",
-    "repos/o/o/issues",
+    "repos/aurotrone/aurotrone/issues",
     "--input",
     "-",
     "--jq",
@@ -145,7 +145,7 @@ async function fakeGh(cell, callsFile, args) {
     const body = JSON.parse(input);
     assert.equal(typeof body.title, "string");
     assert.equal(typeof body.body, "string");
-    const marker = body.body.match(/<!-- (o-report:[a-f0-9]{64}) -->/u)?.[1];
+    const marker = body.body.match(/<!-- (aurotrone-report:[a-f0-9]{64}) -->/u)?.[1];
     assert(marker, "POST lacks the product's report marker");
     call = { kind: "create", args, ...body, marker };
   } else {
@@ -160,7 +160,7 @@ async function fakeGh(cell, callsFile, args) {
     ]);
     assert.deepEqual(args.slice(8), ["--limit", "100", "--json", "url,title,body"]);
     assert.equal(input, "");
-    const marker = args[7].match(/^"(o-report:[a-f0-9]{64})" in:body$/u)?.[1];
+    const marker = args[7].match(/^"(aurotrone-report:[a-f0-9]{64})" in:body$/u)?.[1];
     assert(marker);
     call = { kind: "lookup", args, marker };
   }
@@ -214,12 +214,12 @@ async function drivePty(ctx, cell, bin, missing) {
     `printf '\\n${geometry}%s\\n' "$report_size"`,
     '[ "$report_size" = "50 160" ] || exit 1',
   ].join("; ");
-  const command = `${[process.execPath, path.join(ctx.packageRoot, "o.mjs"), "update", "--tag", `file:${missing}`, "--no-restart"].map(quote).join(" ")}; report_exit=$?; printf '\n${footer}%s\n' "$report_exit"; exit "$report_exit"`;
+  const command = `${[process.execPath, path.join(ctx.packageRoot, "aurotrone.mjs"), "update", "--tag", `file:${missing}`, "--no-restart"].map(quote).join(" ")}; report_exit=$?; printf '\n${footer}%s\n' "$report_exit"; exit "$report_exit"`;
   const child = spawn(
     "/bin/bash",
     [
       "-c",
-      'source "$1"; o_e2e_run_script_with_pty "$2" "$3"',
+      'source "$1"; aurotrone_e2e_run_script_with_pty "$2" "$3"',
       "update-report-pty",
       helper,
       `${prelude}; ${command}`,
@@ -378,7 +378,7 @@ async function run(ctx) {
   assert.equal(baseline.workspace, ctx.workspace);
   assert.equal(hash(fs.readFileSync(baseline.sentinel)), baseline.sentinelSha256);
   assert(
-    fs.existsSync(path.join(ctx.state, "state/o.sqlite")),
+    fs.existsSync(path.join(ctx.state, "state/aurotrone.sqlite")),
     "Candidate must have established state before report proof",
   );
   const expected = readJson(path.join(ctx.artifacts, "candidate-package-identity.json"));

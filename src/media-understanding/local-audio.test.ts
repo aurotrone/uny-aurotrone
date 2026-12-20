@@ -32,7 +32,7 @@ const whisperCandidate = (selection: Selection) =>
   selection.candidates.find(({ id }) => id === "whisper-cli");
 
 async function localModels() {
-  const root = tempDirs.make("o-local-audio-");
+  const root = tempDirs.make("aurotrone-local-audio-");
   const modelPath = path.join(root, "whisper.bin");
   const sherpaDir = path.join(root, "sherpa");
   await fs.writeFile(modelPath, "model");
@@ -42,7 +42,7 @@ async function localModels() {
 }
 
 async function whisperCommand() {
-  const root = tempDirs.make("o-local-audio-");
+  const root = tempDirs.make("aurotrone-local-audio-");
   const command = path.join(root, "whisper-cli");
   await fs.writeFile(command, "#!/bin/sh\n");
   await fs.chmod(command, 0o755);
@@ -67,7 +67,7 @@ afterEach(async () => {
 });
 
 it("prepares Whisper model files only for a resolved command", async () => {
-  const root = tempDirs.make("o-local-audio-preparation-");
+  const root = tempDirs.make("aurotrone-local-audio-preparation-");
   const modelPath = path.join(root, "whisper-model.bin");
   await fs.writeFile(modelPath, "synthetic model");
   for (const name of sherpaFiles) {
@@ -87,7 +87,7 @@ it("prepares Whisper model files only for a resolved command", async () => {
 
 it("expands home-directory shorthand in PATH entries containing delimiters", async () => {
   const homeName = `home${path.delimiter}extra`;
-  const tempDir = path.join(tempDirs.make("o-local-audio-"), homeName);
+  const tempDir = path.join(tempDirs.make("aurotrone-local-audio-"), homeName);
   await fs.mkdir(tempDir);
   const binDir = path.join(tempDir, "bin");
   const modelPath = path.join(tempDir, "whisper.bin");
@@ -123,7 +123,7 @@ it.each([true, false])("reports installed Whisper model readiness: %s", async (i
 });
 
 it("discovers Windows commands through case-insensitive PATH and PATHEXT values", async () => {
-  const availableDirectory = tempDirs.make("o-local-audio-windows-");
+  const availableDirectory = tempDirs.make("aurotrone-local-audio-windows-");
   const commandPath = path.join(availableDirectory, "whisper.audio");
   await fs.writeFile(commandPath, "synthetic executable");
   await withMockedPlatform("win32", async () => {
@@ -201,7 +201,7 @@ it("ranks observed acceleration ahead of merely capable Whisper and Parakeet", a
 });
 
 it("reads observations from the exact Windows whisper-cli.exe executable", async () => {
-  const root = tempDirs.make("o-local-audio-backend-");
+  const root = tempDirs.make("aurotrone-local-audio-backend-");
   const modelPath = path.join(root, "model.bin");
   await fs.writeFile(modelPath, "model");
   const command = path.join(root, "whisper-cli.exe");
@@ -229,7 +229,7 @@ it("reads observations from the exact Windows whisper-cli.exe executable", async
 });
 
 it("reports a dynamically linked CUDA runtime as capable but unobserved", async () => {
-  const tempDir = tempDirs.make("o-local-audio-");
+  const tempDir = tempDirs.make("aurotrone-local-audio-");
   const whisperModel = path.join(tempDir, "whisper.bin");
   await fs.writeFile(whisperModel, "model");
 

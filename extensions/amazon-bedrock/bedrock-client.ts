@@ -5,9 +5,9 @@ import {
 } from "@aws-sdk/client-bedrock-runtime";
 import { NodeHttpHandler } from "@smithy/node-http-handler";
 import type { HttpRequest } from "@smithy/types";
-import { createHttpProxyAgentsForTarget, type Model } from "o/plugin-sdk/llm";
-import type { ConverseProxyTransportFactory } from "o/plugin-sdk/provider-stream-family";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import { createHttpProxyAgentsForTarget, type Model } from "aurotrone/plugin-sdk/llm";
+import type { ConverseProxyTransportFactory } from "aurotrone/plugin-sdk/provider-stream-family";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveBedrockRuntimeAuth } from "./aws-credential-refresh.js";
 import type { BedrockOptions } from "./bedrock-options.js";
 

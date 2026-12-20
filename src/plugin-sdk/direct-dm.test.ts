@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { resolveImplicitMessageActionTarget } from "../infra/outbound/message-action-normalization.js";
 import type { PluginRuntime } from "../plugins/runtime/types.js";
 import {
@@ -12,7 +12,7 @@ import { resolveStableChannelMessageIngress } from "./channel-ingress-runtime.js
 
 const baseCfg = {
   commands: { useAccessGroups: true },
-} as unknown as OConfig;
+} as unknown as AurotroneConfig;
 
 function createDirectDmRuntime() {
   const channel = {
@@ -104,7 +104,7 @@ describe("channel-inbound direct-message helpers", () => {
             },
           },
         },
-      } as OConfig,
+      } as AurotroneConfig,
       channel: "nostr",
       accountId: "default",
       dmPolicy: "allowlist",
@@ -195,7 +195,7 @@ describe("channel-inbound direct-message helpers", () => {
 
   it("routes a targetless contextual reply to the inbound Reef peer", async () => {
     const { channel, runtime } = createDirectDmRuntime();
-    const cfg = { session: { store: "/tmp/direct-dm-session-store" } } satisfies OConfig;
+    const cfg = { session: { store: "/tmp/direct-dm-session-store" } } satisfies AurotroneConfig;
     const deliver = vi
       .fn<Parameters<typeof dispatchInboundDirectDmWithRuntime>[0]["deliver"]>()
       .mockResolvedValue(undefined);

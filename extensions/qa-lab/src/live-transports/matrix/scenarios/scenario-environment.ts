@@ -1,9 +1,9 @@
 import { setTimeout as sleep } from "node:timers/promises";
 import { isDeepStrictEqual } from "node:util";
-import type { ChannelAccountSnapshot } from "o/plugin-sdk/channel-contract";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { QaRunnerCliRegistration } from "o/plugin-sdk/qa-runner-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import type { ChannelAccountSnapshot } from "aurotrone/plugin-sdk/channel-contract";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { QaRunnerCliRegistration } from "aurotrone/plugin-sdk/qa-runner-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { readLiveQaChannelAccounts } from "../../shared/live-channel-status.js";
 import type { MatrixQaProvisionResult, MatrixQaRoomObserver } from "../substrate/client.js";
 import { buildMatrixQaConfig, type MatrixQaConfigOverrides } from "../substrate/config.js";
@@ -75,8 +75,8 @@ function arrayPreservesBaseEntries(base: unknown[], merged: unknown[]): boolean 
 }
 
 function createMatrixQaConfigPatch(
-  current: OConfig,
-  target: OConfig,
+  current: AurotroneConfig,
+  target: AurotroneConfig,
   accountId: string,
 ) {
   const accountPath = `channels.matrix.accounts.${accountId}`;
@@ -248,8 +248,8 @@ function isMatrixQaAccountReady(
 export function createMatrixQaScenarioEnvironment(params: MatrixQaScenarioEnvironmentParams) {
   const syncStreams: Partial<Record<"driver" | "observer", MatrixQaRoomObserver>> = {};
   let canary: MatrixQaCanaryArtifact | undefined;
-  let baselineConfig: OConfig | undefined;
-  const getAccount = (config: OConfig) =>
+  let baselineConfig: AurotroneConfig | undefined;
+  const getAccount = (config: AurotroneConfig) =>
     config.channels?.matrix?.accounts?.[params.accountId];
   let groupsBeforeE2eeIsolation: NonNullable<ReturnType<typeof getAccount>>["groups"];
   const resetObserverState = () => {
@@ -275,7 +275,7 @@ export function createMatrixQaScenarioEnvironment(params: MatrixQaScenarioEnviro
         timeoutMs: 60_000,
       },
     )) as {
-      config?: OConfig;
+      config?: AurotroneConfig;
     };
     if (!configSnapshot.config) {
       throw new Error("Matrix QA scenario requires config.get config");

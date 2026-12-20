@@ -11,10 +11,10 @@ import { restoreMocksAndEnvs } from "../test-utils/mock-cleanup.js";
 const { mocks, createDoctorRuntime, stubDoctorEnv } =
   await import("./doctor-health.test-support.js");
 {
-  const agents = await import("../state/o-agent-db.js");
-  const state = await import("../state/o-state-db.js");
-  await agents.closeOAgentDatabasesAsync();
-  await state.closeOStateDatabaseAsync();
+  const agents = await import("../state/aurotrone-agent-db.js");
+  const state = await import("../state/aurotrone-state-db.js");
+  await agents.closeAurotroneAgentDatabasesAsync();
+  await state.closeAurotroneStateDatabaseAsync();
   vi.resetModules();
 }
 const { withUpdateCommandExecutor } = await import("../cli/update-cli/update-command-executor.js");
@@ -25,7 +25,7 @@ const { beginDoctorMaintenance } = await import("../commands/doctor-maintenance.
 const { hashConfigRaw } = await import("../config/io.read-helpers.js");
 const { resolveStateDir } = await import("../config/paths.js");
 const { resolveConfiguredAgentDatabaseTargets } = await import("../config/sessions/targets.js");
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 const { migrateLegacyMediaPersistence } =
   await import("../infra/state-migrations.media-persistence.js");
 const { createLegacyStateMigrationStepReceipt } =
@@ -38,12 +38,12 @@ const { inspectUpdateRunDriver, readUpdateRunDriver } =
   await import("../infra/update-run-driver.js");
 const { createUpdateRun, listUpdateRuns } = await import("../infra/update-run-ledger.js");
 const { listAgentDatabaseAdmissionRefusals } = await import("../state/agent-database-admission.js");
-const { closeOAgentDatabasesAsync, openOAgentDatabase } =
-  await import("../state/o-agent-db.js");
-const databasePreflight = await import("../state/o-database-preflight.js");
-const { getODatabaseMaintenanceScope } =
-  await import("../state/o-state-db-async-lifecycle.js");
-const { closeOStateDatabaseAsync } = await import("../state/o-state-db.js");
+const { closeAurotroneAgentDatabasesAsync, openAurotroneAgentDatabase } =
+  await import("../state/aurotrone-agent-db.js");
+const databasePreflight = await import("../state/aurotrone-database-preflight.js");
+const { getAurotroneDatabaseMaintenanceScope } =
+  await import("../state/aurotrone-state-db-async-lifecycle.js");
+const { closeAurotroneStateDatabaseAsync } = await import("../state/aurotrone-state-db.js");
 const { resolveInitialDoctorHealthContributions } =
   await import("./doctor-health-contributions-initial.js");
 const { runDoctorHealthFlow } = await import("./doctor-health.js");
@@ -53,11 +53,11 @@ vi.mock("@aurotrone/proc-safe/identity", async (importOriginal) => {
   return { ...actual, readProcessAncestry: vi.fn(actual.readProcessAncestry) };
 });
 
-const { withOTestState } = await import("../test-utils/o-test-state.js");
+const { withAurotroneTestState } = await import("../test-utils/aurotrone-test-state.js");
 const withDoctorState: typeof import("./doctor-health.test-support.js").withDoctorState = (
   run,
   env,
-) => withOTestState({ scenario: "minimal", env }, run);
+) => withAurotroneTestState({ scenario: "minimal", env }, run);
 
 const repairOptions = { repair: true, nonInteractive: true };
 
@@ -116,7 +116,7 @@ it("preserves original config bytes before Doctor relocates and repairs legacy s
     let captured: ReturnType<typeof readCapturedConfig> | undefined;
     const loadConfig = configFlow.loadAndMaybeMigrateDoctorConfig;
     vi.spyOn(configFlow, "loadAndMaybeMigrateDoctorConfig").mockImplementation(async (params) => {
-      const scope = required(getODatabaseMaintenanceScope(), "Lost maintenance scope");
+      const scope = required(getAurotroneDatabaseMaintenanceScope(), "Lost maintenance scope");
       expect(scope.ownsSchemaMaintenance).toBe(true);
       scope.assertOwnerCurrent();
       expect(fs.existsSync(legacyRoot)).toBe(false);
@@ -177,7 +177,7 @@ it("reuses the admitted original capture and refuses changed evidence before Doc
       let baseline: Awaited<ReturnType<typeof captureUpdateRecoveryBaseline>>;
       try {
         baseline = await maintenance.run(() => {
-          const scope = required(getODatabaseMaintenanceScope(), "Lost capture scope");
+          const scope = required(getAurotroneDatabaseMaintenanceScope(), "Lost capture scope");
           return captureUpdateRecoveryBaseline({
             runId: run.runId,
             installRoot,
@@ -305,18 +305,18 @@ it("reuses the admitted original capture and refuses changed evidence before Doc
 
 it("shares one fleet preflight with Doctor admission and its health contribution", async () => {
   await withDoctorState(async (state) => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { entries: { main: {}, second: {}, third: {}, fourth: {} } },
     };
     await state.writeConfig(cfg);
     mocks.config.mockReturnValue(cfg);
     for (const agentId of Object.keys(cfg.agents!.entries!)) {
-      openOAgentDatabase({ agentId, env: state.env });
+      openAurotroneAgentDatabase({ agentId, env: state.env });
     }
-    await closeOAgentDatabasesAsync();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneAgentDatabasesAsync();
+    await closeAurotroneStateDatabaseAsync();
     installAdmissionContribution();
-    const inspect = vi.spyOn(databasePreflight, "preflightODatabaseSchemas");
+    const inspect = vi.spyOn(databasePreflight, "preflightAurotroneDatabaseSchemas");
     const runtime = createDoctorRuntime();
     await runDoctorHealthFlow(runtime, { nonInteractive: true });
 
@@ -336,7 +336,7 @@ it.each(["hardlink", "relocated-copy"] as const)(
       const cleanerDirectory = state.statePath("agents", "cleaner");
       const configuredAlias = state.statePath("agent-alias");
       const sessionAlias = state.statePath("session-alias");
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: {
           entries: { main: {}, cleaner: { agentDir: path.join(configuredAlias, "agent") } },
         },
@@ -344,10 +344,10 @@ it.each(["hardlink", "relocated-copy"] as const)(
           store: path.join(sessionAlias, "agents", "{agentId}", "sessions", "sessions.json"),
         },
       };
-      const ownerPath = openOAgentDatabase({ agentId: "main", env: state.env }).path;
-      await closeOAgentDatabasesAsync();
-      await closeOStateDatabaseAsync();
-      const physicalCopyPath = path.join(cleanerDirectory, "agent", "o-agent.sqlite");
+      const ownerPath = openAurotroneAgentDatabase({ agentId: "main", env: state.env }).path;
+      await closeAurotroneAgentDatabasesAsync();
+      await closeAurotroneStateDatabaseAsync();
+      const physicalCopyPath = path.join(cleanerDirectory, "agent", "aurotrone-agent.sqlite");
       fs.mkdirSync(path.dirname(physicalCopyPath), { recursive: true });
       if (kind === "hardlink") {
         fs.linkSync(ownerPath, physicalCopyPath);
@@ -360,13 +360,13 @@ it.each(["hardlink", "relocated-copy"] as const)(
       await state.writeConfig(cfg);
       mocks.config.mockReturnValue(cfg);
       installAdmissionContribution();
-      const inspect = vi.spyOn(databasePreflight, "preflightODatabaseSchemas");
+      const inspect = vi.spyOn(databasePreflight, "preflightAurotroneDatabaseSchemas");
       const loadConfig = configFlow.loadAndMaybeMigrateDoctorConfig;
       vi.spyOn(configFlow, "loadAndMaybeMigrateDoctorConfig").mockImplementation(async (params) => {
         const result = await loadConfig(params);
         if (kind === "relocated-copy") {
-          await closeOAgentDatabasesAsync();
-          await closeOStateDatabaseAsync();
+          await closeAurotroneAgentDatabasesAsync();
+          await closeAurotroneStateDatabaseAsync();
           fs.renameSync(originalRoot, relocatedRoot);
           fs.symlinkSync(relocatedRoot, originalRoot, "dir");
           process.env.AUROTRONE_STATE_DIR = relocatedRoot;
@@ -389,7 +389,7 @@ it.each(["hardlink", "relocated-copy"] as const)(
         };
       });
       const prepared = await prepareDoctorDatabasePreflight();
-      const refusedPath = path.join(configuredAlias, "agent", "o-agent.sqlite");
+      const refusedPath = path.join(configuredAlias, "agent", "aurotrone-agent.sqlite");
       expect(prepared.agentRefusals).toEqual([
         expect.objectContaining({
           agentId: "cleaner",
@@ -410,11 +410,11 @@ it.each(["hardlink", "relocated-copy"] as const)(
       );
       const currentCopyPath =
         kind === "relocated-copy"
-          ? path.join(relocatedRoot, "agents", "cleaner", "agent", "o-agent.sqlite")
+          ? path.join(relocatedRoot, "agents", "cleaner", "agent", "aurotrone-agent.sqlite")
           : physicalCopyPath;
       const backups = fs
         .readdirSync(path.dirname(currentCopyPath))
-        .filter((name) => name.startsWith("o-agent.sqlite.corrupt-"));
+        .filter((name) => name.startsWith("aurotrone-agent.sqlite.corrupt-"));
       if (kind === "hardlink") {
         expect(backups).toEqual([]);
         expect(fs.statSync(currentCopyPath).ino).toBe(fs.statSync(ownerPath).ino);

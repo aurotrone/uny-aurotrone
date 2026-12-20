@@ -6,10 +6,10 @@ import { createBackupArchive } from "../infra/backup-create.js";
 import { isolatedBackupCase, listArchiveEntries } from "../infra/backup-create.test-support.js";
 import { createGitBackup } from "../snapshot/git-backup.js";
 import { createLocalSqliteSnapshotProvider } from "../snapshot/local-repository.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/o-agent-db-contract.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "../state/o-agent-schema.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../state/o-state-schema.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
+import { AUROTRONE_AGENT_SCHEMA_SQL } from "../state/aurotrone-agent-schema.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "../state/aurotrone-state-schema.js";
 import { backupGitCreateCommand } from "./backup-git.js";
 import { backupRestoreCommand } from "./backup-restore.js";
 import { backupSqliteCreateCommand } from "./backup-sqlite.js";
@@ -18,7 +18,7 @@ import { backupCreateCommand } from "./backup.js";
 import { createTestRuntime } from "./test-runtime-config-helpers.js";
 
 const markerName = ".aurotrone-private-update-capture";
-const validMarker = "o-private-update-capture-v1\n";
+const validMarker = "aurotrone-private-update-capture-v1\n";
 
 async function linkDirectory(target: string, alias: string) {
   await fs.symlink(target, alias, process.platform === "win32" ? "junction" : "dir");
@@ -199,7 +199,7 @@ describe("private update capture exclusion", () => {
       await fs.rename(otherState, `${otherState}-renamed`);
       await writeFiles(healthy, {
         "healthy.txt": "ordinary workspace bytes",
-        "manifest.json": '{"schema":"o.update-capture.v1"}',
+        "manifest.json": '{"schema":"aurotrone.update-capture.v1"}',
       });
       const alias = path.join(home, "artifact-alias");
       await linkDirectory(moved, alias);
@@ -371,11 +371,11 @@ describe("private update capture exclusion", () => {
       const marker = path.join(marked, markerName);
       const databasePath = path.join(
         target,
-        role === "global" ? "o.sqlite" : "o-agent.sqlite",
+        role === "global" ? "aurotrone.sqlite" : "aurotrone-agent.sqlite",
       );
       createDatabase(databasePath, role === "global" ? "global" : "agent");
       const alias =
-        role === "global" ? path.join(marked, "o.sqlite") : path.join(marked, "agent");
+        role === "global" ? path.join(marked, "aurotrone.sqlite") : path.join(marked, "agent");
       await fs.symlink(
         role === "global" ? databasePath : target,
         alias,

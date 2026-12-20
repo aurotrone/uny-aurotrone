@@ -3,7 +3,7 @@ import {
   getDefaultAiTransportHost,
   type AiProviderRequestCapabilities,
 } from "@aurotrone/ai";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { configureAiTransportBaseHost } from "../llm/ai-transport-host.js";
 import {
   attachProviderAuthAuthority,
@@ -52,18 +52,18 @@ export function configureAiTransportRuntimeHost(): void {
       resolveProviderStream: (params) =>
         resolveProviderStreamFn({
           ...params,
-          config: params.config as OConfig | undefined,
+          config: params.config as AurotroneConfig | undefined,
           runtimeHandle: getModelProviderRuntimePluginHandle(params.context.model),
           context: {
             ...params.context,
-            config: params.context.config as OConfig | undefined,
+            config: params.context.config as AurotroneConfig | undefined,
             model: params.context.model as ProviderRuntimeModel,
           },
         }),
       resolveTransportTurnState: (params) =>
         resolveProviderTransportTurnStateWithPlugin({
           ...params,
-          config: params.config as OConfig | undefined,
+          config: params.config as AurotroneConfig | undefined,
           runtimeHandle: getModelProviderRuntimePluginHandle(params.context.model),
           context: {
             ...params.context,
@@ -71,7 +71,7 @@ export function configureAiTransportRuntimeHost(): void {
           },
         }),
       wrapSimpleCompletionStream: (params) => {
-        const config = params.config as OConfig | undefined;
+        const config = params.config as AurotroneConfig | undefined;
         const { defaultParams, modelParams, agentModelParams, agentParams } =
           resolveModelExtraParamSources({
             config,
@@ -85,7 +85,7 @@ export function configureAiTransportRuntimeHost(): void {
           runtimeHandle: getModelProviderRuntimePluginHandle(params.context.model),
           context: {
             ...params.context,
-            config: params.context.config as OConfig | undefined,
+            config: params.context.config as AurotroneConfig | undefined,
             model: params.context.model as ProviderRuntimeModel,
             modelParams: { ...modelParams, ...agentModelParams },
             modelCallUrgency: "background",

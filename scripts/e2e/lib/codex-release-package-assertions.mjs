@@ -24,7 +24,7 @@ export function assertCodexReleasePackageContract(params) {
     throw new Error(`unsupported Codex release platform: ${platform}/${arch}`);
   }
 
-  const candidate = readJson("/tmp/o-candidate-codex-package.json");
+  const candidate = readJson("/tmp/aurotrone-candidate-codex-package.json");
   const expectedVersion = candidate.dependencies?.["@openai/codex"];
   const pluginPackage = readJson(params.pluginPackageJson);
   const dependency = pluginPackage.dependencies?.["@openai/codex"];

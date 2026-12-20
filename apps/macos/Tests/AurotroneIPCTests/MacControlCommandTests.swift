@@ -1,7 +1,7 @@
 import Foundation
-import OIPC
+import AurotroneIPC
 import Testing
-@testable import OMacCLI
+@testable import AurotroneMacCLI
 
 struct MacControlCommandTests {
     @Test func `new command parsing routes globals and profile override without reading secrets`() throws {
@@ -95,7 +95,7 @@ struct MacControlCommandTests {
             #expect(throws: Error.self) { try MacControlOptions.parse(["--profile", invalid, "status"]) }
         }
         let bundle = MacControlClient
-            .applicationBundle(executableURL: URL(fileURLWithPath: "/Example/O.app/Contents/MacOS/o-mac"))
-        #expect(bundle.path == "/Example/O.app")
+            .applicationBundle(executableURL: URL(fileURLWithPath: "/Example/Aurotrone.app/Contents/MacOS/aurotrone-mac"))
+        #expect(bundle.path == "/Example/Aurotrone.app")
     }
 }

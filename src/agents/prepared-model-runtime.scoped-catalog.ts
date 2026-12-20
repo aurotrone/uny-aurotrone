@@ -8,8 +8,8 @@ import { MODEL_RUNTIME_PROVIDER_DISCOVERY_TIMEOUT_MS } from "./model-catalog-tim
 import type { ModelCatalogSnapshot } from "./model-catalog.types.js";
 import { captureModelsJsonSource } from "./models-config-state.js";
 import {
-  ensureOModelsJsonWithInput,
-  planOModelsJsonSourceWithInput,
+  ensureAurotroneModelsJsonWithInput,
+  planAurotroneModelsJsonSourceWithInput,
 } from "./models-config.core.js";
 import { loadPersistedPluginModelCatalogs } from "./plugin-model-catalog-execution.js";
 import type {
@@ -132,7 +132,7 @@ export async function prepareAgentCatalogSource(
   };
   const prepareSource = async () => {
     if (!persist) {
-      const source = await planOModelsJsonSourceWithInput(input.config, input.agentDir, {
+      const source = await planAurotroneModelsJsonSourceWithInput(input.config, input.agentDir, {
         ...options,
         ...(sourceOptions.authStore ? { authStore: sourceOptions.authStore } : {}),
       });
@@ -143,7 +143,7 @@ export async function prepareAgentCatalogSource(
       };
     }
     if (!input.readOnly) {
-      const { publishedSource } = await ensureOModelsJsonWithInput(
+      const { publishedSource } = await ensureAurotroneModelsJsonWithInput(
         input.config,
         input.agentDir,
         options,

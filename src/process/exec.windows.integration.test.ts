@@ -7,7 +7,7 @@ import {
   compileClaudeCliNativeLauncher,
   runClaudeCliNativeSpawnProof,
 } from "../../test/helpers/claude-cli-native-spawn-proof.js";
-import { createOTestInstance } from "../../test/helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "../../test/helpers/aurotrone-test-instance.js";
 import { awaitGateBeforeSettlement, withinTest } from "../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import {
@@ -144,12 +144,12 @@ describe.runIf(cliProofEnabled)("ordinary Claude CLI executable launch", () => {
   beforeAll(async () => {
     if (windows) {
       nativeLauncher = await compileClaudeCliNativeLauncher(
-        tempDirs.make("o-claude-native-"),
+        tempDirs.make("aurotrone-claude-native-"),
       );
     }
   }, 150_000);
   beforeAll(async () => {
-    const instance = await createOTestInstance({ name: "claude-cli-spawn-prepare" });
+    const instance = await createAurotroneTestInstance({ name: "claude-cli-spawn-prepare" });
     try {
       await instance.entrypoint();
     } finally {

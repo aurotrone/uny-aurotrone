@@ -3,7 +3,7 @@ import type { DatabaseSync } from "node:sqlite";
 
 export const AUROTRONE_AGENT_SCHEMA_V22_SQL = fs
   .readFileSync(
-    new URL("../../test/fixtures/sqlite/o-agent-schema-v21.sql", import.meta.url),
+    new URL("../../test/fixtures/sqlite/aurotrone-agent-schema-v21.sql", import.meta.url),
     "utf8",
   )
   .replace(
@@ -23,7 +23,7 @@ CREATE INDEX IF NOT EXISTS idx_agent_transcript_fts_rows_session
 `,
   );
 
-export function seedOAgentSchemaV22(database: DatabaseSync, agentId = "main"): void {
+export function seedAurotroneAgentSchemaV22(database: DatabaseSync, agentId = "main"): void {
   database.exec(AUROTRONE_AGENT_SCHEMA_V22_SQL);
   database.exec("PRAGMA user_version = 22");
   database

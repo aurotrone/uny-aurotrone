@@ -1,8 +1,8 @@
 import AppKit
 import Foundation
 import Observation
-import OChatUI
-import OKit
+import AurotroneChatUI
+import AurotroneKit
 import SwiftUI
 
 @MainActor
@@ -30,7 +30,7 @@ final class PostUpdateModel {
         }
     }
 
-    var mood: OMascotMood {
+    var mood: AurotroneMascotMood {
         switch self.phase {
         case .checking, .updating, .verifying, .notifying: .working
         case .deferred: .idle
@@ -140,8 +140,8 @@ enum PostUpdateNotificationOutcome: Equatable {
 @MainActor
 final class PostUpdateController: NSObject, NSWindowDelegate {
     static let shared = PostUpdateController()
-    static let updateGuideURL = URL(string: "https://docs.o.ai/install/updating")!
-    static let supportURL = URL(string: "https://community.o.ai/")!
+    static let updateGuideURL = URL(string: "https://docs.aurotrone.ai/install/updating")!
+    static let supportURL = URL(string: "https://community.aurotrone.ai/")!
 
     let model = PostUpdateModel()
     private var receipt: PostAppUpdateReceipt?
@@ -160,7 +160,7 @@ final class PostUpdateController: NSObject, NSWindowDelegate {
         guard !profile.isActive || BundledRuntime.isBundledApp else { return false }
         let pending = PostAppUpdateReceiptStore.pendingForLaunch(
             currentVersion: GatewayEnvironment.appVersionString(),
-            currentRuntimeBuildID: Bundle.main.infoDictionary?["ORuntimeBuildID"] as? String,
+            currentRuntimeBuildID: Bundle.main.infoDictionary?["AurotroneRuntimeBuildID"] as? String,
             onboardingSeen: AppStateStore.shared.onboardingSeen,
             allowsUpdateWorkflow: BundledRuntime.isBundledApp || !CLIInstallBuild.isDebug)
         // Receipts retain recovery and notification progress, not whether the current
@@ -721,16 +721,16 @@ final class PostUpdateController: NSObject, NSWindowDelegate {
         let session: PostUpdateSession
         do {
             guard let selected = try await Self.preferredNotificationSession(loadPage: { offset in
-                var params: [String: OKit.AnyCodable] = [
-                    "limit": OKit.AnyCodable(100),
-                    "includeGlobal": OKit.AnyCodable(false),
-                    "includeUnknown": OKit.AnyCodable(false),
-                    "configuredAgentsOnly": OKit.AnyCodable(true),
-                    "requireLastInteraction": OKit.AnyCodable(true),
-                    "sortBy": OKit.AnyCodable("lastInteractionAt"),
+                var params: [String: AurotroneKit.AnyCodable] = [
+                    "limit": AurotroneKit.AnyCodable(100),
+                    "includeGlobal": AurotroneKit.AnyCodable(false),
+                    "includeUnknown": AurotroneKit.AnyCodable(false),
+                    "configuredAgentsOnly": AurotroneKit.AnyCodable(true),
+                    "requireLastInteraction": AurotroneKit.AnyCodable(true),
+                    "sortBy": AurotroneKit.AnyCodable("lastInteractionAt"),
                 ]
                 if offset > 0 {
-                    params["offset"] = OKit.AnyCodable(offset)
+                    params["offset"] = AurotroneKit.AnyCodable(offset)
                 }
                 let data = try await GatewayConnection.shared.request(
                     method: "sessions.list",
@@ -756,9 +756,9 @@ final class PostUpdateController: NSObject, NSWindowDelegate {
             _ = try await GatewayConnection.shared.request(
                 method: "system-event",
                 params: [
-                    "text": OKit.AnyCodable(text),
-                    "sessionKey": OKit.AnyCodable(session.key),
-                    "wake": OKit.AnyCodable(true),
+                    "text": AurotroneKit.AnyCodable(text),
+                    "sessionKey": AurotroneKit.AnyCodable(session.key),
+                    "wake": AurotroneKit.AnyCodable(true),
                 ],
                 ifCurrentServerLease: serverLease)
             return .delivered
@@ -870,7 +870,7 @@ final class PostUpdateController: NSObject, NSWindowDelegate {
     }
 
     static func notificationSendFailureOutcome(_ error: Error) -> PostUpdateNotificationOutcome {
-        if error is OChatTransportSendError || error is GatewayResponseError {
+        if error is AurotroneChatTransportSendError || error is GatewayResponseError {
             return .retryLater
         }
         // The request may have committed before another transport failure was
@@ -1087,7 +1087,7 @@ extension PostUpdateController {
             ownsManagedRuntime: Self.ownsManagedRuntime(
                 connectionMode: runtimeMode,
                 programArguments: programArguments,
-                gatewayUpdateChannel: OConfigFile.gatewayUpdateChannel(),
+                gatewayUpdateChannel: AurotroneConfigFile.gatewayUpdateChannel(),
                 installPolicy: CLIInstallPolicy.storedPolicy(),
                 launchAgentWriteDisabled: GatewayLaunchAgentManager.isLaunchAgentWriteDisabled()))
     }

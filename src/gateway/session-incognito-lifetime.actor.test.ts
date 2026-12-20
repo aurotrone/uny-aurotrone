@@ -5,7 +5,7 @@ import { getSessionActorStorageBinding } from "../config/sessions/session-actor-
 import type { SessionActorStorageAuthority } from "../config/sessions/session-actor-storage-contract.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { resolveIncognitoOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import * as schedulerTest from "../test-utils/gateway-scheduler-clock.js";
 import { attachInitialGatewayLifetimeSidecars } from "./server-lifetime-sidecars.js";
 import * as deletion from "./server-methods/sessions-delete.js";
@@ -31,7 +31,7 @@ const context = {} as GatewayRequestContext;
 const actors: SessionActor[] = [];
 const sessionKey = "agent:main:dashboard:incognito-expiry";
 const day = 24 * 60 * 60_000;
-const memoryPath = (agentId = "main") => resolveIncognitoOAgentSqlitePath({ agentId, env });
+const memoryPath = (agentId = "main") => resolveIncognitoAurotroneAgentSqlitePath({ agentId, env });
 let time: ReturnType<typeof schedulerTest.createGatewaySchedulerClock>;
 let scheduler: ReturnType<typeof schedulerTest.createTestGatewayScheduler>;
 let sidecar: { stop(): Promise<void> | void } | undefined;

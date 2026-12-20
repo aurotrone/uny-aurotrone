@@ -9,8 +9,8 @@ import { ManagedWorktreeService } from "../../agents/worktrees/service.js";
 import { initializeManagedWorktreeTestRepository } from "../../agents/worktrees/service.test-support.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { resolveAssistantMediaPolicy } from "../assistant-media-policy.js";
 import { openAssistantMedia } from "../control-ui-assistant-media-read.js";
 import { withLocalWorkspaceProjection } from "../worker-environments/local-workspace-projection.js";
@@ -29,7 +29,7 @@ async function withLiveWorkspace(
   run: (fixture: Awaited<ReturnType<typeof prepareFixture>>) => Promise<void>,
   sandboxed = true,
 ) {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const fixture = await prepareFixture(state.workspaceDir, sandboxed);
     try {
       await run(fixture);
@@ -42,7 +42,7 @@ async function withLiveWorkspace(
 async function prepareFixture(root: string, sandboxed: boolean) {
   const repo = await initializeManagedWorktreeTestRepository(root);
   const sessionKey = "agent:main:live-file-reader";
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: { defaults: { sandbox: { mode: sandboxed ? "all" : "off", backend: "docker" } } },
   };
   setRuntimeConfigSnapshot(cfg);

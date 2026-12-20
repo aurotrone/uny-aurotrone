@@ -43,7 +43,7 @@ async function workspaceTools(spillOwner = freshOwner()) {
 
 async function spill(owner = freshOwner()) {
   const file = await writePrivateTempFile(
-    "o-tool-result",
+    "aurotrone-tool-result",
     "first\nsecond\nthird\nfourth\n",
     { owner },
   );
@@ -81,7 +81,7 @@ describe("session-owned spill reads", () => {
     const tools = await workspaceTools(owner);
     let file: string;
     if (scenario === "plugin path" || scenario === "unissued spill-like name") {
-      const prefix = scenario === "plugin path" ? "plugin" : "o-tool-result";
+      const prefix = scenario === "plugin path" ? "plugin" : "aurotrone-tool-result";
       file = path.join(tmpdir(), `${prefix}-${randomUUID()}.log`);
       await writeFile(file, "not issued by the private writer");
       cleanupPaths.push(file);
@@ -158,7 +158,7 @@ describe("session-owned spill reads", () => {
 
   it("admits a successfully created stream only to its owner", async () => {
     const owner = freshOwner();
-    const output = await openPrivateTempFileStream("o-exec", 1024, { owner });
+    const output = await openPrivateTempFileStream("aurotrone-exec", 1024, { owner });
     cleanupPaths.push(output.path);
     output.write("streamed content\n");
     expect(await output.close()).toBe(true);
@@ -185,7 +185,7 @@ describe("session-owned spill reads", () => {
   it("still admits a spill after the process forgets everything in memory", async () => {
     const owner = freshOwner();
     const file = await spill(owner);
-    const output = await openPrivateTempFileStream("o-exec", 1024, { owner });
+    const output = await openPrivateTempFileStream("aurotrone-exec", 1024, { owner });
     cleanupPaths.push(output.path);
     output.write("streamed\n");
     expect(await output.close()).toBe(true);

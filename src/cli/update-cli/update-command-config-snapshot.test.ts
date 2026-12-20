@@ -10,7 +10,7 @@ describe("update config snapshot isolation", () => {
   it.each(["home", "state", "explicit", "profile"] as const)(
     "snapshots the current %s selection after importing under another home",
     async (selection) => {
-      const root = fs.realpathSync(tempDirs.make("o-update-snapshot-"));
+      const root = fs.realpathSync(tempDirs.make("aurotrone-update-snapshot-"));
       const homeA = path.join(root, "A");
       const support = new URL("./update-command-config-snapshot.test-support.ts", import.meta.url);
       const result = await runCliProcessChild({

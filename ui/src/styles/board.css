@@ -1,12 +1,12 @@
-o-board-view {
+aurotrone-board-view {
   display: block;
   position: relative;
   min-width: 0;
   width: 100%;
 }
 
-.board-document__content > o-board-view,
-.board-session-surface__board > o-board-view {
+.board-document__content > aurotrone-board-view,
+.board-session-surface__board > aurotrone-board-view {
   display: block;
   flex: 1 1 0;
   min-width: 0;
@@ -152,7 +152,7 @@ o-board-view {
 }
 
 .board-grid[hidden],
-o-board-widget-cell[hidden] {
+aurotrone-board-widget-cell[hidden] {
   display: none;
 }
 
@@ -188,7 +188,7 @@ o-board-widget-cell[hidden] {
   z-index: 7;
 }
 
-o-board-widget-cell {
+aurotrone-board-widget-cell {
   display: contents;
 }
 
@@ -668,7 +668,7 @@ o-board-widget-cell {
     .sidebar-region [data-region="main"],
     .board-document__content
   )
-  o-board-view:has(> .board-view--single-full-width) {
+  aurotrone-board-view:has(> .board-view--single-full-width) {
   padding: 0;
 
   > .board-view {
@@ -697,8 +697,8 @@ o-board-widget-cell {
   }
 }
 
-.board-document__content > o-board-view:has(> .board-view--page),
-.board-session-surface__board > o-board-view:has(> .board-view--page) {
+.board-document__content > aurotrone-board-view:has(> .board-view--page),
+.board-session-surface__board > aurotrone-board-view:has(> .board-view--page) {
   height: 100%;
   overflow: hidden;
 

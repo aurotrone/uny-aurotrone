@@ -11,11 +11,11 @@ import {
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
 import { observeStatementEvents } from "../../infra/postgres-sync/sql.test-support.js";
 import { isPostgresSqlConnection } from "../../infra/sql-connection.js";
-import type { DB } from "../../state/o-agent-db.generated.js";
+import type { DB } from "../../state/aurotrone-agent-db.generated.js";
 import {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
 import { readSessionStateDeleteSnapshot } from "./session-accessor.sqlite-delete-snapshot.js";
 import { writeSessionEntry } from "./session-accessor.sqlite-entry-store.js";
 import { appendTranscriptEventsInTransaction } from "./session-accessor.sqlite-transcript-store.js";
@@ -29,13 +29,13 @@ describe.skipIf(!mixedAgentConnection)("PostgreSQL cold transcript selection", (
 
   it("preserves incoming references and bounds protection and cleanup reads", () => {
     const options = { agentId: "main" };
-    const database = admit(() => openOAgentDatabase(options));
+    const database = admit(() => openAurotroneAgentDatabase(options));
     expect(isPostgresSqlConnection(database.db)).toBe(true);
     const hotId = "hot-window";
     const coldId = "embedded-window";
     const referenceKey = "agent:main:reference";
     const { snapshot, archiveBytes } = admit(() =>
-      runOAgentWriteTransaction((writer) => {
+      runAurotroneAgentWriteTransaction((writer) => {
         const db = getNodeSqliteKysely<DB>(writer.db);
         for (const sessionId of [hotId, coldId]) {
           const sessionKey = `agent:main:${sessionId}`;
@@ -149,7 +149,7 @@ describe.skipIf(!mixedAgentConnection)("PostgreSQL cold transcript selection", (
       }
     }
     admit(() =>
-      runOAgentWriteTransaction((writer) => {
+      runAurotroneAgentWriteTransaction((writer) => {
         writeSessionEntry(writer, referenceKey, { sessionId: "reference-window", updatedAt: 1 });
       }, options),
     );
@@ -162,7 +162,7 @@ describe.skipIf(!mixedAgentConnection)("PostgreSQL cold transcript selection", (
     ]);
 
     admit(() =>
-      runOAgentWriteTransaction((writer) => {
+      runAurotroneAgentWriteTransaction((writer) => {
         const db = getNodeSqliteKysely<DB>(writer.db);
         executeSqliteQuerySync(
           writer.db,

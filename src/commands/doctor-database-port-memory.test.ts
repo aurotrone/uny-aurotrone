@@ -7,9 +7,9 @@ import { getScopedDatabaseEngineSelection } from "../infra/database-engine/conte
 import { captureGatewayStateOwner } from "../infra/gateway-state-owner.js";
 import type { getActiveMemorySearchManagerCore } from "../plugins/memory-runtime.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { rebuildPortedAgentMemory } from "./doctor-database-port-memory.js";
 
 const plugin = vi.hoisted(() => ({
@@ -31,9 +31,9 @@ vi.mock("./doctor-database-port-memory-concurrency.js", async (importOriginal) =
   };
 });
 
-let state: OTestState;
+let state: AurotroneTestState;
 beforeEach(async () => {
-  state = await createOTestState({ scenario: "minimal", prefix: "port-memory-" });
+  state = await createAurotroneTestState({ scenario: "minimal", prefix: "port-memory-" });
 });
 afterEach(async () => {
   plugin.open.mockReset();
@@ -59,7 +59,7 @@ function manager(overrides: Partial<MemorySearchManager> = {}): MemorySearchMana
 }
 
 async function agentStores(agents: string[]) {
-  const stores = agents.map((id) => path.join(state.agentDir(id), "o-agent.sqlite"));
+  const stores = agents.map((id) => path.join(state.agentDir(id), "aurotrone-agent.sqlite"));
   await Promise.all(stores.map((store) => fs.mkdir(path.dirname(store), { recursive: true })));
   return stores;
 }
@@ -96,7 +96,7 @@ it("rebuilds under fresh configured custody and keeps that custody through plugi
     onForeignOwner: "refuse",
     runLocal: async ({ config }) => {
       expect(config.agents?.entries?.main?.workspace).toBe(originalWorkspace);
-      previousOwner = captureGatewayStateOwner(state.statePath("state", "o.sqlite"));
+      previousOwner = captureGatewayStateOwner(state.statePath("state", "aurotrone.sqlite"));
       expect(previousOwner?.role).toBe("sqlite-maintenance");
       await state.writeConfig({
         agents: { entries: { main: { workspace: publishedWorkspace } } },
@@ -108,7 +108,7 @@ it("rebuilds under fresh configured custody and keeps that custody through plugi
   let memoryOwner: ReturnType<typeof captureGatewayStateOwner>;
   const selected = manager({
     sync: async () => {
-      memoryOwner = captureGatewayStateOwner(state.statePath("state", "o.sqlite"));
+      memoryOwner = captureGatewayStateOwner(state.statePath("state", "aurotrone.sqlite"));
       expect(memoryOwner?.role).toBe("agent-embedded");
       expect(memoryOwner?.ownerId).not.toBe(previousOwner?.ownerId);
       expect(getScopedDatabaseEngineSelection()?.effectiveEngines.agent).toBe("sqlite");
@@ -136,7 +136,7 @@ it("rebuilds under fresh configured custody and keeps that custody through plugi
   ]);
   expect(plugin.open).toHaveBeenCalledTimes(1);
   expect(() => memoryOwner?.assertCurrent()).toThrow();
-  expect(captureGatewayStateOwner(state.statePath("state", "o.sqlite"))).toBeUndefined();
+  expect(captureGatewayStateOwner(state.statePath("state", "aurotrone.sqlite"))).toBeUndefined();
 });
 
 it("reports one result per agent and continues after sync, dirty-state, and close failures", async () => {
@@ -183,11 +183,11 @@ it("reports one result per agent and continues after sync, dirty-state, and clos
 });
 
 it("does not open unrelated, unconfigured, or retained custom-path memory stores", async () => {
-  const current = path.join(state.agentDir("main"), "o-agent.sqlite");
-  const retained = path.join(state.agentDir("retired"), "o-agent.sqlite");
+  const current = path.join(state.agentDir("main"), "aurotrone-agent.sqlite");
+  const retained = path.join(state.agentDir("retired"), "aurotrone-agent.sqlite");
   const customDir = state.path("custom-agent");
-  const custom = path.join(customDir, "o-agent.sqlite");
-  const unrelated = path.join(state.agentDir("unrelated"), "o-agent.sqlite");
+  const custom = path.join(customDir, "aurotrone-agent.sqlite");
+  const unrelated = path.join(state.agentDir("unrelated"), "aurotrone-agent.sqlite");
   await Promise.all(
     [current, retained, custom, unrelated].map((store) =>
       fs.mkdir(path.dirname(store), { recursive: true }),
@@ -215,7 +215,7 @@ it("does not open unrelated, unconfigured, or retained custom-path memory stores
   expect(sync).toHaveBeenCalledWith({ reason: "cli", force: true });
   expect(close).toHaveBeenCalledTimes(1);
   await expect(
-    fs.stat(path.join(state.agentDir("custom"), "o-agent.sqlite")),
+    fs.stat(path.join(state.agentDir("custom"), "aurotrone-agent.sqlite")),
   ).rejects.toMatchObject({ code: "ENOENT" });
 });
 

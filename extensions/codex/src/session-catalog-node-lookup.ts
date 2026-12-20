@@ -1,4 +1,4 @@
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
 import { withTimeout } from "./app-server/timeout.js";
 import { rememberCodexCatalogCursor } from "./session-catalog-limits.js";
 import {

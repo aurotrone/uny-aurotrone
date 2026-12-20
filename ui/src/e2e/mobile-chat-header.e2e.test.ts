@@ -30,7 +30,7 @@ async function installFixture(page: Page, defaultWorkspace = false) {
           key: sessionKey,
           kind: "direct",
           label: title,
-          spawnedCwd: defaultWorkspace ? "/local/workspace-main" : "/repo/o",
+          spawnedCwd: defaultWorkspace ? "/local/workspace-main" : "/repo/aurotrone",
           updatedAt: 1,
           owner: {
             actor: {
@@ -44,8 +44,8 @@ async function installFixture(page: Page, defaultWorkspace = false) {
       ]),
       "sessions.files.list": {
         sessionKey,
-        root: "/repo/o",
-        files: [{ kind: "modified", name: "README.md", path: "/repo/o/README.md" }],
+        root: "/repo/aurotrone",
+        files: [{ kind: "modified", name: "README.md", path: "/repo/aurotrone/README.md" }],
         browser: { path: "", entries: [{ kind: "file", name: "README.md", path: "README.md" }] },
       },
     },

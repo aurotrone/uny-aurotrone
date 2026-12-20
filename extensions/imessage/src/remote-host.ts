@@ -1,5 +1,5 @@
 import fs from "node:fs/promises";
-import { normalizeScpRemoteHost } from "o/plugin-sdk/host-runtime";
+import { normalizeScpRemoteHost } from "aurotrone/plugin-sdk/host-runtime";
 import { expandIMessageUserPath } from "./cli-path.js";
 
 const ambiguousSshWrapper = Symbol("ambiguous-ssh-wrapper");
@@ -92,7 +92,7 @@ export async function resolveIMessageRemoteHost(params: {
   if (configured) {
     return configured;
   }
-  const { logVerbose } = await import("o/plugin-sdk/runtime-env");
+  const { logVerbose } = await import("aurotrone/plugin-sdk/runtime-env");
   if (params.remoteHost?.trim()) {
     logVerbose("imessage: ignoring unsafe configured remoteHost value");
   }

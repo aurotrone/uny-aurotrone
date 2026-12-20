@@ -6,7 +6,7 @@ import {
   registerProviderPlugins as registerProviders,
   requireRegisteredProvider as requireProvider,
 } from "../../test-utils/plugin-registration.js";
-import type { AuthProfileStore, OConfig } from "../provider-auth.js";
+import type { AuthProfileStore, AurotroneConfig } from "../provider-auth.js";
 
 const resolveCopilotRuntimeAuthMock = vi.hoisted(() => vi.fn());
 const discoverLocalModelsMock = vi.hoisted(() => vi.fn());
@@ -51,8 +51,8 @@ function installCatalogFetch(ids: string[]) {
 
 function providerConfig(
   id: string,
-  config: NonNullable<NonNullable<OConfig["models"]>["providers"]>[string],
-): OConfig {
+  config: NonNullable<NonNullable<AurotroneConfig["models"]>["providers"]>[string],
+): AurotroneConfig {
   return { models: { providers: { [id]: config } } };
 }
 
@@ -101,7 +101,7 @@ const noAuth = () => ({
   source: "none" as const,
 });
 
-function runSelfHostedCatalog(provider: ProviderHandle, config: OConfig = {}) {
+function runSelfHostedCatalog(provider: ProviderHandle, config: AurotroneConfig = {}) {
   const envName = provider.id === "vllm" ? "VLLM_API_KEY" : "SGLANG_API_KEY";
   const key = provider.id === "vllm" ? "env-vllm-key" : "env-sglang-key";
   const credential = { apiKey: envName, discoveryApiKey: key };
@@ -118,7 +118,7 @@ async function expectSelfHostedCatalog(
   provider: ProviderHandle,
   models: Array<{ id: string; name: string }>,
   baseUrl: string,
-  config: OConfig = {},
+  config: AurotroneConfig = {},
 ) {
   discoverLocalModelsMock.mockImplementationOnce(
     async (call: { onDiscoveryResult?: (result: unknown) => void }) => {
@@ -149,7 +149,7 @@ async function expectSelfHostedCatalog(
   });
 }
 
-function selfHostedConfig(providerId: string, model: string, baseUrl: string): OConfig {
+function selfHostedConfig(providerId: string, model: string, baseUrl: string): AurotroneConfig {
   return {
     ...providerConfig(providerId, {
       baseUrl,
@@ -178,7 +178,7 @@ function installDiscoveryHooks(options: DiscoveryContractOptions) {
   const providers = new Map<string, ProviderHandle>();
   beforeAll(async () => {
     vi.resetModules();
-    vi.doMock("o/plugin-sdk/provider-auth", async (importOriginal) => {
+    vi.doMock("aurotrone/plugin-sdk/provider-auth", async (importOriginal) => {
       const actual = await importOriginal<typeof import("../provider-auth.js")>();
       return {
         ...actual,
@@ -334,7 +334,7 @@ function describeSelfHostedDiscoveryContract(
               vllm: { apiKey: "VLLM_API_KEY", api: "openai-completions", models: [] },
             },
           },
-        } as unknown as OConfig);
+        } as unknown as AurotroneConfig);
       });
     }
 

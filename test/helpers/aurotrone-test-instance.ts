@@ -28,9 +28,9 @@ import {
 } from "../../src/process/exec-output.js";
 import type { ProcessExtinctionResult } from "../../src/process/supervisor/types.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../src/test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../src/test-utils/aurotrone-test-state.js";
 import { reserveTestPortListener } from "../../src/test-utils/port-claims.js";
 import { cleanupSessionStateForTest } from "../../src/test-utils/session-state-cleanup.js";
 import { sleep } from "../../src/utils.js";
@@ -40,14 +40,14 @@ import {
   formatLogs,
   readLogBuffer,
 } from "./bounded-child-output.js";
-import { createOTestProcess, type OTestProcess } from "./o-test-process.js";
+import { createAurotroneTestProcess, type AurotroneTestProcess } from "./aurotrone-test-process.js";
 import { runQaGatewayFixture } from "./qa-gateway-cleanup.js";
 import { createTempDirTracker } from "./temp-dir.js";
 import { beginUiE2ePhase } from "./ui-e2e-phase.js";
 
-type OTestStateOptions = NonNullable<Parameters<typeof createOTestState>[0]>;
+type AurotroneTestStateOptions = NonNullable<Parameters<typeof createAurotroneTestState>[0]>;
 
-type OTestInstanceOptions = {
+type AurotroneTestInstanceOptions = {
   name: string;
   cwd?: string;
   entrypoint?: string[];
@@ -57,7 +57,7 @@ type OTestInstanceOptions = {
   hookToken?: string;
   config?: Record<string, unknown>;
   env?: Record<string, string | undefined>;
-  state?: Omit<OTestStateOptions, "applyEnv" | "gateway" | "env" | "verifyCleanup">;
+  state?: Omit<AurotroneTestStateOptions, "applyEnv" | "gateway" | "env" | "verifyCleanup">;
   gatewayArgs?: string[];
   gatewayCommandPrefix?: string[];
   startTimeoutMs?: number;
@@ -67,7 +67,7 @@ type OTestInstanceOptions = {
   verifyCleanup?: (cleanup: () => Promise<void>) => Promise<void>;
 };
 
-type OTestInstanceCommandResult = {
+type AurotroneTestInstanceCommandResult = {
   code: number | null;
   signal: NodeJS.Signals | null;
   stdout: string;
@@ -91,7 +91,7 @@ export class GatewayStartupRefusedError extends Error {
   }
 }
 
-export type OTestInstance = {
+export type AurotroneTestInstance = {
   name: string;
   port: number;
   url: string;
@@ -100,17 +100,17 @@ export type OTestInstance = {
   homeDir: string;
   stateDir: string;
   configPath: string;
-  state: OTestState;
+  state: AurotroneTestState;
   stdout: string[];
   stderr: string[];
   readonly readiness: readonly GatewayReadinessDiagnostic[];
-  child?: OTestProcess;
+  child?: AurotroneTestProcess;
   env: NodeJS.ProcessEnv;
   entrypoint: () => Promise<string[]>;
   cli: (
     args: string[],
     options?: { timeoutMs?: number; execPath?: string },
-  ) => Promise<OTestInstanceCommandResult>;
+  ) => Promise<AurotroneTestInstanceCommandResult>;
   startGateway: () => Promise<void>;
   crashGateway: (exitSignal?: AbortSignal) => Promise<void>;
   stopGateway: () => Promise<void>;
@@ -169,7 +169,7 @@ const GATEWAY_MIGRATION_CONVERGENCE_MAX_RESTARTS = 1;
 const GATEWAY_MIGRATION_CONVERGENCE_REFUSAL_PREFIX =
   "Aurotrone plugin migration inputs changed during startup convergence;";
 const GATEWAY_MIGRATION_CONVERGENCE_RESTART_MARKER =
-  "[o-test-instance] restarting gateway after migration convergence refusal\n";
+  "[aurotrone-test-instance] restarting gateway after migration convergence refusal\n";
 const entrypointPromises = new Map<string, Promise<string[]>>();
 
 let gatewayProcessOwner: Promise<void> | undefined;
@@ -186,12 +186,12 @@ async function prepareGatewayProcessOwner() {
   process.once("exit", fixtures.cleanup);
   const bootstrap = await prepareGatewayMatrixProcessOwner(
     fileURLToPath(new URL("../../", import.meta.url)),
-    fixtures.make("o-gateway-owner-"),
+    fixtures.make("aurotrone-gateway-owner-"),
   );
   registerSealedRuntimeProcessEntrypoints("serviceChildRelay", bootstrap);
 }
 
-type OTestProcessReadiness = Pick<OTestProcess, "pid" | "exitCode" | "signalCode"> & {
+type AurotroneTestProcessReadiness = Pick<AurotroneTestProcess, "pid" | "exitCode" | "signalCode"> & {
   once: (event: "exit", listener: () => void) => unknown;
   off: (event: "exit", listener: () => void) => unknown;
 };
@@ -259,7 +259,7 @@ async function resolveGatewayEntrypoint(cwd: string): Promise<string[]> {
 
 async function reserveGatewayPort(
   port: number,
-  verifyCleanup?: OTestInstanceOptions["verifyCleanup"],
+  verifyCleanup?: AurotroneTestInstanceOptions["verifyCleanup"],
 ) {
   const server = net.createServer((socket) => socket.destroy());
   const release = () =>
@@ -292,7 +292,7 @@ export function formatGatewayReadinessDiagnostic(
   >,
 ): string {
   const { attempts, elapsedMs, lastProbe, lastFailedResponse, child } = diagnostic;
-  return `[o-test-instance] readiness ${JSON.stringify({
+  return `[aurotrone-test-instance] readiness ${JSON.stringify({
     attempts,
     elapsedMs,
     lastProbe,
@@ -322,7 +322,7 @@ export class GatewayAgentAdmissionError extends GatewayReadinessError {
 }
 
 async function waitForGatewayReady(
-  proc: OTestProcessReadiness,
+  proc: AurotroneTestProcessReadiness,
   chunksOut: string[],
   chunksErr: string[],
   port: number,
@@ -599,7 +599,7 @@ async function waitForGatewayReady(
   }
 }
 
-function hasChildExited(child: Pick<OTestProcess, "exitCode" | "signalCode">) {
+function hasChildExited(child: Pick<AurotroneTestProcess, "exitCode" | "signalCode">) {
   return child.exitCode !== null || child.signalCode !== null;
 }
 
@@ -700,9 +700,9 @@ function createInstanceEnv(params: {
   return env;
 }
 
-export async function createOTestInstance(
-  options: OTestInstanceOptions,
-): Promise<OTestInstance> {
+export async function createAurotroneTestInstance(
+  options: AurotroneTestInstanceOptions,
+): Promise<AurotroneTestInstance> {
   const cwd = options.cwd ?? process.cwd();
   const signal = options.signal;
   const verifyCleanup = options.verifyCleanup ?? ((cleanup: () => Promise<void>) => cleanup());
@@ -727,7 +727,7 @@ export async function createOTestInstance(
   let port: number;
   const gatewayToken = options.gatewayToken ?? `gateway-${options.name}-${randomUUID()}`;
   const hookToken = options.hookToken ?? `token-${options.name}-${randomUUID()}`;
-  let state: OTestState | undefined;
+  let state: AurotroneTestState | undefined;
   signal?.addEventListener("abort", closeAdmission, { once: true });
   try {
     signal?.throwIfAborted();
@@ -745,7 +745,7 @@ export async function createOTestInstance(
       reservation = { release: reserved.releaseListener };
     }
     signal?.throwIfAborted();
-    state = await createOTestState({
+    state = await createAurotroneTestState({
       label: options.name,
       layout: "home",
       ...options.state,
@@ -796,7 +796,7 @@ export async function createOTestInstance(
   });
   let child:
     | {
-        process: OTestProcess;
+        process: AurotroneTestProcess;
         ready: boolean;
         spawnedAtMs: number;
         started: Promise<void>;
@@ -805,7 +805,7 @@ export async function createOTestInstance(
     | undefined;
   let constructionCleanup: Promise<ProcessExtinctionResult> | undefined;
   const crashedChildren = new Set<NonNullable<typeof child>>();
-  const commands = new Set<Promise<OTestInstanceCommandResult>>();
+  const commands = new Set<Promise<AurotroneTestInstanceCommandResult>>();
   const reserveIdlePort = async () => {
     if (
       options.reserveIdlePort !== false &&
@@ -860,7 +860,7 @@ export async function createOTestInstance(
   ) => {
     const [command = process.execPath, ...prefixArgs] = options.gatewayCommandPrefix ?? [];
     signal?.throwIfAborted();
-    const owner = await createOTestProcess({
+    const owner = await createAurotroneTestProcess({
       argv: [command, ...prefixArgs, ...args],
       cwd,
       env,
@@ -891,7 +891,7 @@ export async function createOTestInstance(
     return owned;
   };
   const releaseGatewayChild = async (
-    target: OTestProcess,
+    target: AurotroneTestProcess,
     deadline: number,
   ): Promise<boolean> => {
     if (child?.process !== target) {
@@ -932,7 +932,7 @@ export async function createOTestInstance(
     );
   };
 
-  const instance: OTestInstance = {
+  const instance: AurotroneTestInstance = {
     name: options.name,
     port,
     url: `ws://127.0.0.1:${port}`,
@@ -1168,7 +1168,7 @@ export async function createOTestInstance(
           : null,
         listeners: await inspectPortListeners(port),
       };
-      return `[o-test-instance] gateway ${JSON.stringify(facts)}\n${formatLogs(
+      return `[aurotrone-test-instance] gateway ${JSON.stringify(facts)}\n${formatLogs(
         stdout,
         stderr,
         64 * 1024,
@@ -1215,7 +1215,7 @@ async function runCommand(params: {
   env: NodeJS.ProcessEnv;
   timeoutMs: number;
   signal?: AbortSignal;
-}): Promise<OTestInstanceCommandResult> {
+}): Promise<AurotroneTestInstanceCommandResult> {
   const [command, ...args] = params.args;
   if (!command) {
     throw new Error("missing command");

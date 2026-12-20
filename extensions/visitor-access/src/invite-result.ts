@@ -1,4 +1,4 @@
-import { resolveGatewayPublicOrigin } from "o/plugin-sdk/config-contracts";
+import { resolveGatewayPublicOrigin } from "aurotrone/plugin-sdk/config-contracts";
 import type { VisitorTarget } from "./cloudflare.js";
 import type { ActiveVisitorInvitation } from "./grant-record.js";
 import type { VisitorAccountSeats, VisitorInviteDetails } from "./tool-results.js";
@@ -73,7 +73,7 @@ export function visitorInviteResult({
         : `the GitHub account with ID ${target}`;
   const message = grant.note?.trim();
   const invitationText = [
-    inviter ? `${inviter} invited you to O.` : "You're invited to O.",
+    inviter ? `${inviter} invited you to Aurotrone.` : "You're invited to Aurotrone.",
     signInUrl
       ? `Sign in at ${signInUrl} with ${invitationIdentity}.`
       : `Ask ${inviter ?? "the person who invited you"} for the Aurotrone sign-in address, then sign in with ${invitationIdentity}.`,

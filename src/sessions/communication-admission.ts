@@ -1,6 +1,6 @@
 import { resolveSessionFullAccessConsent } from "../config/sessions/permission-selection.js";
 import type { InternalSessionEntry as SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   resolveSessionCommunicationPolicy,
   type EffectiveSessionCommunicationPolicy,
@@ -40,7 +40,7 @@ export function isSessionCommunicationExempt(params: {
 }
 
 export function planSessionCommunication(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   source: readonly CommunicationEndpoint[];
   target: readonly CommunicationEndpoint[];
   ownedTask: boolean;

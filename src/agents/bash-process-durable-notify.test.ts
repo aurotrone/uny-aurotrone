@@ -8,23 +8,23 @@ import {
 } from "../auto-reply/reply/session-event-target.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { writeSessionEntry } from "../config/sessions/session-accessor.sqlite-entry-store.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { prepareAdoptedDurableProcessNotification } from "./bash-process-durable-notify.js";
 import { createProcessSessionFixture } from "./bash-process-registry.test-helpers.js";
 import { withGatewayToolCallerIdentity } from "./tools/gateway-caller-context.js";
 
 it("adopts completion as host input and observes current notification policy", async () => {
-  await withOTestState({ label: "durable-exec-principal" }, async (state) => {
+  await withAurotroneTestState({ label: "durable-exec-principal" }, async (state) => {
     const sessionKey = "agent:main:durable-exec";
     const cfg = {
       agents: { entries: { main: {} } },
       commands: { ownerAllowFrom: ["456"] },
     };
     setRuntimeConfigSnapshot(cfg);
-    openOStateDatabase({ env: state.env });
-    const database = openOAgentDatabase({ agentId: "main", env: state.env });
+    openAurotroneStateDatabase({ env: state.env });
+    const database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
     writeSessionEntry(database, sessionKey, {
       sessionId: "durable-exec",
       updatedAt: Date.now(),
@@ -51,10 +51,10 @@ it("adopts completion as host input and observes current notification policy", a
 });
 
 it("adopts wakes by chat key across transcript successors, only for eligible sessions", async () => {
-  await withOTestState({ label: "durable-exec-eligibility" }, async (state) => {
+  await withAurotroneTestState({ label: "durable-exec-eligibility" }, async (state) => {
     setRuntimeConfigSnapshot({ agents: { entries: { main: {} } } });
-    openOStateDatabase({ env: state.env });
-    const database = openOAgentDatabase({ agentId: "main", env: state.env });
+    openAurotroneStateDatabase({ env: state.env });
+    const database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
     for (const [kind, extra, adopted] of [
       ["successor", { sessionId: "replacement" }, true],
       ["archived", { archivedAt: 1 }, false],

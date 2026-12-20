@@ -1,4 +1,4 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { runGitWorkerOperation } from "../../infra/git-worker.js";
 import { inspectManagedWorktreeCheckout } from "./checkout-inspection.js";
 import { deferWorktreeGcRecord } from "./gc-removal.js";
@@ -18,7 +18,7 @@ export async function autoRemovalProtectionReason(
   hasLiveLease: (id: string) => boolean,
   context: {
     env: NodeJS.ProcessEnv;
-    getConfig: () => OConfig;
+    getConfig: () => AurotroneConfig;
     signal?: AbortSignal;
     beforeRun?: () => void;
     now: number;

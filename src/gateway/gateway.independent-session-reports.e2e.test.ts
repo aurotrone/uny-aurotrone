@@ -385,7 +385,7 @@ it("lets only a direct owner turn create a top-level worker as the user and exch
         ? { kind: "external_user" }
         : { kind: "external_user", sourceTool: "sessions_send" },
     );
-    expect(entry["__o"]).toMatchObject({
+    expect(entry["__aurotrone"]).toMatchObject({
       senderIdentity: { type: "profile", id: owner?.id },
     });
     expect(entry.senderLabel).toBeUndefined();

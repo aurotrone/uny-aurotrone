@@ -1090,15 +1090,15 @@ function resolvePluginLeaf(profile, prepared, association) {
   const resolved = resolveAgentProfileV2(
     prepared,
     { providerId: provider, runtime, task, wireModelId, ...classScope },
-    { fallbackProfileId: "o/base", explicit: { profileId, source: "defaults-explicit" } },
+    { fallbackProfileId: "aurotrone/base", explicit: { profileId, source: "defaults-explicit" } },
   );
   if (
     !isDeepStrictEqual(
       resolved.ancestry.map((entry) => entry.profileId),
-      ["o/base", profileId],
+      ["aurotrone/base", profileId],
     ) ||
     resolved.requiredOwners.length ||
-    resolved.ownerSections.some((section) => section.profileId !== "o/base")
+    resolved.ownerSections.some((section) => section.profileId !== "aurotrone/base")
   ) {
     throw new Error(`Unsupported ${kind} ancestry or owner: ${profileId}`);
   }
@@ -1183,7 +1183,7 @@ function checkRetiredManifestDefaults(current) {
   if (!retired.length) {
     return;
   }
-  for (const path of globSync("extensions/*/o.plugin.json", { cwd: root })) {
+  for (const path of globSync("extensions/*/aurotrone.plugin.json", { cwd: root })) {
     const manifest = JSON.parse(readFileSync(new URL(path.replaceAll("\\", "/"), root), "utf8"));
     for (const { pluginId, provider, model, defaultThinkingLevel } of retired) {
       if (manifest.id !== pluginId) {
@@ -1217,13 +1217,13 @@ function checkHostChatSource(profile, exportStem) {
       },
     };
   } else if (exportStem === "SMALL") {
-    const embeddedDefaults = profile.spec["o.ai"]?.embedded?.chat?.defaults;
+    const embeddedDefaults = profile.spec["aurotrone.ai"]?.embedded?.chat?.defaults;
     if (
       !isDeepStrictEqual(profile.appliesTo, { runtimes: ["embedded"], tasks: ["chat"] }) ||
       !isDeepStrictEqual(embeddedDefaults?.tools, { catalog: "compact" }) ||
       !embeddedDefaults?.workspaceContext
     ) {
-      throw new Error("Invalid embedded context defaults for o/small");
+      throw new Error("Invalid embedded context defaults for aurotrone/small");
     }
     chat = {
       prompt: {
@@ -1242,7 +1242,7 @@ function checkHostChatSource(profile, exportStem) {
   } else {
     chat = { defaults: { reasoning: { level: defaults?.reasoning?.level } } };
   }
-  const parent = exportStem === "OPENAI_GPT5" ? "o/gpt-5" : "o/base";
+  const parent = exportStem === "OPENAI_GPT5" ? "aurotrone/gpt-5" : "aurotrone/base";
   if (
     profile.extends !== parent ||
     profile.requiredOwners?.length ||
@@ -1300,23 +1300,23 @@ export async function generateModelProfileModules(sources = profileSources) {
   });
   if (sources === profileSources) {
     if (base.extends || base.spec.common?.behavior || base.requiredOwners?.length) {
-      throw new Error("Unsupported built-in chat behavior or ancestry: o/base");
+      throw new Error("Unsupported built-in chat behavior or ancestry: aurotrone/base");
     }
     for (const { exportStem, association, profile } of entries) {
       if (
-        profile.spec["o.ai"]?.embedded?.chat?.defaults?.tools?.compactToolSearch !==
+        profile.spec["aurotrone.ai"]?.embedded?.chat?.defaults?.tools?.compactToolSearch !==
         undefined
       ) {
-        throw new Error("Only o/base can declare compact Tool Search defaults");
+        throw new Error("Only aurotrone/base can declare compact Tool Search defaults");
       }
       if (!association || "model" in association) {
         checkHostChatSource(profile, exportStem);
       }
     }
   }
-  const tools = base.spec["o.ai"].embedded.chat.defaults.tools;
+  const tools = base.spec["aurotrone.ai"].embedded.chat.defaults.tools;
   if (sources === profileSources && !tools.compactToolSearch) {
-    throw new Error("Missing compact Tool Search defaults in o/base");
+    throw new Error("Missing compact Tool Search defaults in aurotrone/base");
   }
   outputs.set(
     baseTarget,
@@ -1361,7 +1361,7 @@ export async function generateModelProfileModules(sources = profileSources) {
         throw new Error(`Invalid plugin ${kind} source: ${source}`);
       }
       const manifest = JSON.parse(
-        readFileSync(new URL(`extensions/${match[1]}/o.plugin.json`, root), "utf8"),
+        readFileSync(new URL(`extensions/${match[1]}/aurotrone.plugin.json`, root), "utf8"),
       );
       // A plugin can own speech without offering a chat provider, or vice versa.
       const providers = audio
@@ -1457,7 +1457,7 @@ export async function generateModelProfileModules(sources = profileSources) {
     const { provider } = manifestDefault;
     const models =
       typeof manifestDefault.model === "string" ? [manifestDefault.model] : manifestDefault.model;
-    const manifestPath = posix.join(posix.dirname(source), "../o.plugin.json");
+    const manifestPath = posix.join(posix.dirname(source), "../aurotrone.plugin.json");
     const manifestUrl = new URL(manifestPath, root);
     const original = outputs.get(manifestPath) ?? readFileSync(manifestUrl, "utf8");
     const manifest = JSON.parse(original);

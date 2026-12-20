@@ -25,7 +25,7 @@ suite.define(() => {
           .locator(".sidebar-recent-session__name")
           .filter({ hasText: "Design review" })
           .waitFor();
-        const sidebar = page.locator("o-app-sidebar");
+        const sidebar = page.locator("aurotrone-app-sidebar");
         const header = sidebar.locator(".sidebar-session-toolbar");
         const create = header.getByRole("link", { name: "New session", exact: true });
         await create.waitFor();

@@ -18,7 +18,7 @@ import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-ss
 import { awaitGateBeforeSettlement, withinTest } from "../../test/helpers/promise.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { persistAuthProfileBatch } from "../agents/auth-profiles/upsert-with-lock.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { loadCronJobsStore } from "../cron/store.js";
 import { flushLogger } from "../logging/logger.js";
 import { auroHubSecurityResponse } from "../plugins/aurohub.test-fixtures.js";
@@ -27,7 +27,7 @@ import { readPersistedInstalledPluginIndexInstallRecordsAsync } from "../plugins
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
 import { captureGatewayRootWorkReleaseObserver } from "../process/gateway-work-admission.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
 import {
   GatewayClient,
@@ -110,7 +110,7 @@ async function makeFixture(kind: Kind, label: string, effectFile?: string) {
             main: "index.cjs",
             aurotrone: { extensions: ["./index.cjs"] },
           }),
-          "o.plugin.json": JSON.stringify({
+          "aurotrone.plugin.json": JSON.stringify({
             id: dependencyId,
             contracts: { tools: [`${dependencyId.replaceAll("-", "_")}_tool`] },
             configSchema: { type: "object" },
@@ -251,7 +251,7 @@ function setRemoteFixtures(fixtures: Fixture[]) {
 it.for(["skill", "plugin", "aurohub-plugin"] as const)(
   "fences %s publication for read-only operators and finishes an Add admitted before revocation",
   async (kind, { signal }) => {
-    const state = await createOTestState({
+    const state = await createAurotroneTestState({
       label: `bundled-${kind}-authority`,
       env: {
         ...KERNEL_TEST_ENV,
@@ -611,7 +611,7 @@ it.for(["skill", "plugin", "aurohub-plugin"] as const)(
         })),
       });
       const effects = async (fixture: Fixture, workspace: string) => {
-        const cfg = JSON.parse(await fs.readFile(state.configPath, "utf8")) as OConfig;
+        const cfg = JSON.parse(await fs.readFile(state.configPath, "utf8")) as AurotroneConfig;
         const records = await readPersistedInstalledPluginIndexInstallRecordsAsync();
         const dependencyPath =
           kind !== "skill"

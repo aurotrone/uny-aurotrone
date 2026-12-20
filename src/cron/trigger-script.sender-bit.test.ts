@@ -5,7 +5,7 @@ import { createEmbeddedAgentRunnerOpenAiConfig } from "../agents/test-helpers/em
 import { AUTOMATIONS_TOOL_NAME } from "../agents/tools/automations-tool-name.js";
 import { setRuntimeConfigSnapshot } from "../config/config.js";
 import { loadSessionEntry, replaceSessionEntrySync } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { captureGatewayAuthPolicy } from "../gateway/auth-policy.js";
 import { decideTurnGrant } from "../gateway/operator-admission.js";
 import { prepareGatewayOperatorRunAuthority } from "../gateway/operator-run-authority.js";
@@ -94,7 +94,7 @@ afterEach(() => {
 });
 
 async function prepareConfig(namedRoles: boolean) {
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     models: createEmbeddedAgentRunnerOpenAiConfig(["gpt-4.1"]).models,
     agents: {
       defaults: { skipBootstrap: true, workspace: stateDir, model: "openai/gpt-4.1" },
@@ -153,7 +153,7 @@ type Case = {
 
 async function createJob(
   testCase: Case,
-  config: OConfig,
+  config: AurotroneConfig,
   fixture: ReturnType<typeof createCronFixture>,
 ): Promise<{ jobId: string; direct?: string }> {
   const { creator } = testCase;
@@ -265,7 +265,7 @@ async function createJob(
 
 async function runJob(
   jobId: string,
-  config: OConfig,
+  config: AurotroneConfig,
   fixture: ReturnType<typeof createCronFixture>,
 ) {
   const runtime = createCronScriptRuntime({ resolveGatewayContext: () => fixture.context });

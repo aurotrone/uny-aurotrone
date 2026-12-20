@@ -21,7 +21,7 @@ export {
 export { startLazyPluginServiceModule } from "../plugins/lazy-service-module.js";
 export type { LazyPluginServiceHandle } from "../plugins/lazy-service-module.js";
 export type {
-  OPluginApi,
+  AurotronePluginApi,
   PluginConversationBinding,
   PluginConversationBindingRequestParams,
   PluginConversationBindingRequestResult,
@@ -32,4 +32,4 @@ export type { PluginRuntime, RuntimeLogger } from "../plugins/runtime/types.js";
 
 export { getGlobalHookRunner } from "../plugins/hook-runner-global.js";
 export { getPluginCommandSpecs } from "../plugins/command-specs.js";
-export type { OPluginConfigSchema } from "../plugins/types.js";
+export type { AurotronePluginConfigSchema } from "../plugins/types.js";

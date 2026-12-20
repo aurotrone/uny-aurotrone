@@ -1,7 +1,7 @@
 # @aurotrone/comfy-provider
 
 Official ComfyUI image, video, and music generation provider plugin for
-O.
+Aurotrone.
 
 ## Install
 
@@ -17,7 +17,7 @@ Local ComfyUI workflows do not require credentials. Comfy Cloud workflows use
 
 Full workflow, model, and provider configuration:
 
-- https://docs.o.ai/providers/comfy
+- https://docs.aurotrone.ai/providers/comfy
 
 ## Package
 

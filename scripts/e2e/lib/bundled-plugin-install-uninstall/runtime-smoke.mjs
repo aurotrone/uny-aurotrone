@@ -111,9 +111,9 @@ export function createReadyLogScanner(file) {
 
 function loadManifest(pluginDir, pluginRoot) {
   const candidates = [
-    ...(isNonEmptyString(pluginRoot) ? [path.join(pluginRoot, "o.plugin.json")] : []),
-    path.join(process.cwd(), "dist", "extensions", pluginDir, "o.plugin.json"),
-    path.join(process.cwd(), "dist-runtime", "extensions", pluginDir, "o.plugin.json"),
+    ...(isNonEmptyString(pluginRoot) ? [path.join(pluginRoot, "aurotrone.plugin.json")] : []),
+    path.join(process.cwd(), "dist", "extensions", pluginDir, "aurotrone.plugin.json"),
+    path.join(process.cwd(), "dist-runtime", "extensions", pluginDir, "aurotrone.plugin.json"),
   ];
   const file = candidates.find((candidate) => fs.existsSync(candidate)) ?? candidates[0];
   if (!fs.existsSync(file)) {
@@ -695,7 +695,7 @@ export async function assertReadyzProbe(options) {
 }
 
 export async function rpcCall(method, params, options) {
-  const rpcStateDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-plugin-runtime-rpc-"));
+  const rpcStateDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-plugin-runtime-rpc-"));
   const args = [
     options.entrypoint,
     "gateway",
@@ -837,7 +837,7 @@ async function smokePlugin(pluginId, pluginDir, requiresConfig, pluginIndex, plu
   }
   writeConfig(config);
 
-  const logPath = `/tmp/o-plugin-runtime-${pluginIndex}-${pluginId}.log`;
+  const logPath = `/tmp/aurotrone-plugin-runtime-${pluginIndex}-${pluginId}.log`;
   await runGatewaySmoke(
     {
       entrypoint,
@@ -1133,7 +1133,7 @@ async function smokeTtsGlobalDisable(pluginId, pluginDir, provider, pluginIndex,
     return;
   }
   const port = resolveRuntimeSmokePort(pluginIndex, 1);
-  const logPath = `/tmp/o-plugin-runtime-${pluginIndex}-${pluginId}-tts-disabled.log`;
+  const logPath = `/tmp/aurotrone-plugin-runtime-${pluginIndex}-${pluginId}-tts-disabled.log`;
   await runGatewaySmoke(
     {
       logPath,
@@ -1172,7 +1172,7 @@ async function smokeOpenAiTts(pluginIndex) {
     return;
   }
   const port = resolveRuntimeSmokePort(pluginIndex, 2);
-  const logPath = `/tmp/o-plugin-runtime-${pluginIndex}-openai-tts-live.log`;
+  const logPath = `/tmp/aurotrone-plugin-runtime-${pluginIndex}-openai-tts-live.log`;
   await runGatewaySmoke(
     { entrypoint, port, logPath, skipChannels: true, pluginId: "openai:tts-live" },
     async (options) => {
@@ -1207,7 +1207,7 @@ async function smokeOpenAiTts(pluginIndex) {
 }
 
 export function createIsolatedStateEnv(label) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), `o-${label}-`));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), `aurotrone-${label}-`));
   const home = path.join(root, "home");
   const stateDir = path.join(home, ".aurotrone");
   fs.mkdirSync(stateDir, { recursive: true });

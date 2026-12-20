@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import type { QaGatewayChild } from "../../../../extensions/qa-lab/api.js";
 import { createCanvasDocument } from "../../../../src/canvas/documents.js";
-import type { OConfig } from "../../../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
 import { loadOrCreateDeviceIdentity } from "../../../../src/infra/device-identity.js";
 import { withEnvAsync } from "../../../../src/test-utils/env.js";
 import {
@@ -43,7 +43,7 @@ export async function proveHotReloadPluginPolicy({
   proveGroup: (prefix: string, run: () => Promise<void>) => Promise<void>;
   verifyContinuity: (prefix: string, observation: string) => Promise<void>;
 }) {
-  const initial = (await rpc<{ config: OConfig }>("config.get")).config;
+  const initial = (await rpc<{ config: AurotroneConfig }>("config.get")).config;
   const observations: Array<Record<string, unknown>> = [];
   const tool = async (name: string, args: unknown, sessionKey = SESSION_KEY) => {
     const response = await http("/tools/invoke", { tool: name, sessionKey, args });

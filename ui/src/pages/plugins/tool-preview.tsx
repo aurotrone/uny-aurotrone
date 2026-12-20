@@ -16,7 +16,7 @@ export function showPluginToolPreview(tool: PluginToolPreview, signal: AbortSign
   }
   return withPromiseModalHost<undefined>({ signal, value: undefined }, ({ render, finish }) => {
     render(() => (
-      <o-modal-dialog
+      <aurotrone-modal-dialog
         class="plugin-tool-dialog"
         label={tool.label}
         onModal-cancel={() => finish(undefined)}
@@ -58,7 +58,7 @@ export function showPluginToolPreview(tool: PluginToolPreview, signal: AbortSign
             {tool.description?.trim() ? <p>{tool.description}</p> : ""}
           </div>
         </article>
-      </o-modal-dialog>
+      </aurotrone-modal-dialog>
     ));
   });
 }

@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { resolveUsableAgentCredentialModes } from "./agent-auth-credentials.js";
 import type { ModelCatalogSnapshot } from "./model-catalog.types.js";
 import {
@@ -80,10 +80,10 @@ const preparedModelRuntimeMocks = vi.hoisted(() => ({
   createStaticCatalogResolver: vi.fn<CreateStaticCatalogResolver>(),
   discoverAuthStorage: vi.fn((..._args: unknown[]) => undefined as unknown),
   discoverModels: vi.fn(),
-  ensureOModelsJson: vi.fn(async (..._args: unknown[]) => ({})),
+  ensureAurotroneModelsJson: vi.fn(async (..._args: unknown[]) => ({})),
   loadAgentRuntimePluginRegistryHandle: vi.fn(),
   loadStaticCatalog: vi.fn<LoadStaticCatalog>(async () => []),
-  planOModelsJsonSource: vi.fn(async (...args: unknown[]) => ({
+  planAurotroneModelsJsonSource: vi.fn(async (...args: unknown[]) => ({
     agentDir: String(args[1]),
     modelsJsonContents: null,
     pluginCatalogs: [],
@@ -226,7 +226,7 @@ vi.mock("../plugins/synthetic-auth.runtime.js", async (importOriginal) => ({
 }));
 
 const agentScopeMocks = vi.hoisted(() => ({
-  listAgentEntries: (config: OConfig) =>
+  listAgentEntries: (config: AurotroneConfig) =>
     Object.entries(config.agents?.entries ?? {}).map(([id, entry]) =>
       Object.assign({}, entry, { id }),
     ),
@@ -242,10 +242,10 @@ const agentScopeMocks = vi.hoisted(() => ({
     (agentId === "default" ? "/tmp/unused-workspace" : `/tmp/workspace-${agentId}`),
   tryResolveConfiguredAgentWorkspaceDir: () => "/tmp/unused-workspace",
   tryResolveSystemAgentWorkspaceDir: () => "/tmp/unused-workspace",
-  resolveAmbientOwnerAgentId: (_config: OConfig, agentId?: string) => agentId ?? "default",
+  resolveAmbientOwnerAgentId: (_config: AurotroneConfig, agentId?: string) => agentId ?? "default",
   resolveDefaultAgentDir: vi.fn<() => string>(),
   resolveDefaultAgentId: () => "default",
-  resolveAgentConfig: (config: OConfig, agentId: string) =>
+  resolveAgentConfig: (config: AurotroneConfig, agentId: string) =>
     config.agents?.entries?.[agentId],
   resolveNativeModelPrimary: preparedModelRuntimeMocks.resolveNativeModelPrimary,
   resolveAgentModelFallbacksOverride: () => undefined,
@@ -389,17 +389,17 @@ vi.mock("./model-discovery-context.js", async (importOriginal) => {
   return { resolveModelWorkspaceDir, resolveModelPluginMetadataSnapshot: () => undefined };
 });
 
-vi.mock("../state/o-agent-execution.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../state/o-agent-execution.js")>()),
-  prepareOAgentDatabaseExecution: async () => {},
+vi.mock("../state/aurotrone-agent-execution.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../state/aurotrone-agent-execution.js")>()),
+  prepareAurotroneAgentDatabaseExecution: async () => {},
 }));
 
 // mock-isolation: Lifecycle fixtures control model planning/publication timing and failures without initializing real persistence state.
 vi.mock("./models-config.core.js", () => ({
-  ensureOModelsJsonWithInput: (...args: unknown[]) =>
-    preparedModelRuntimeMocks.ensureOModelsJson(...args),
-  planOModelsJsonSourceWithInput: (...args: unknown[]) =>
-    preparedModelRuntimeMocks.planOModelsJsonSource(...args),
+  ensureAurotroneModelsJsonWithInput: (...args: unknown[]) =>
+    preparedModelRuntimeMocks.ensureAurotroneModelsJson(...args),
+  planAurotroneModelsJsonSourceWithInput: (...args: unknown[]) =>
+    preparedModelRuntimeMocks.planAurotroneModelsJsonSource(...args),
 }));
 
 // mock-isolation: lifecycle fixtures supply prepared catalog facts without loading provider discovery.
@@ -439,12 +439,12 @@ export function getPreparedModelRuntimeMocks(): typeof preparedModelRuntimeMocks
 }
 
 export function usePreparedModelRuntimeHarness(
-  options: Parameters<typeof createOTestState>[0] = { label: "prepared-model-runtime" },
+  options: Parameters<typeof createAurotroneTestState>[0] = { label: "prepared-model-runtime" },
   beforeCleanup?: () => void | Promise<void>,
 ) {
-  let state: OTestState;
+  let state: AurotroneTestState;
   beforeEach(async () => {
-    state = await createOTestState(options);
+    state = await createAurotroneTestState(options);
     await resetPreparedModelRuntimeHarness(state);
   });
   afterEach(async ({ task }) => {
@@ -458,7 +458,7 @@ export function usePreparedModelRuntimeHarness(
       const result = createDeferred<Record<string, never>>();
       const pending: Promise<unknown>[] = [];
       const release = () => result.resolve({});
-      preparedModelRuntimeMocks.ensureOModelsJson.mockImplementationOnce(async () => {
+      preparedModelRuntimeMocks.ensureAurotroneModelsJson.mockImplementationOnce(async () => {
         started.resolve();
         return await result.promise;
       });
@@ -475,7 +475,7 @@ export function usePreparedModelRuntimeHarness(
         },
       };
     },
-    agentInput<Config extends OConfig>(agentId: string, config: Config) {
+    agentInput<Config extends AurotroneConfig>(agentId: string, config: Config) {
       return {
         agentId,
         config,
@@ -491,11 +491,11 @@ export function usePreparedModelRuntimeHarness(
 
 export function getPreparedModelRuntimeTestApi(): PreparedModelRuntimeTestApi {
   return (globalThis as Record<PropertyKey, unknown>)[
-    Symbol.for("o.preparedModelRuntimeTestApi")
+    Symbol.for("aurotrone.preparedModelRuntimeTestApi")
   ] as PreparedModelRuntimeTestApi;
 }
 
-export async function resetPreparedModelRuntimeHarness(state: OTestState): Promise<void> {
+export async function resetPreparedModelRuntimeHarness(state: AurotroneTestState): Promise<void> {
   await import("./prepared-model-runtime.js");
   await getPreparedModelRuntimeTestApi().resetPreparedModelRuntimeSnapshotsForTest();
   agentScopeMocks.resolveAgentDir
@@ -526,12 +526,12 @@ export async function resetPreparedModelRuntimeHarness(state: OTestState): Promi
     .mockReset()
     .mockImplementation(() => preparedModelRuntimeMocks.authStorage);
   preparedModelRuntimeMocks.discoverModels.mockReset();
-  preparedModelRuntimeMocks.ensureOModelsJson.mockReset();
+  preparedModelRuntimeMocks.ensureAurotroneModelsJson.mockReset();
   preparedModelRuntimeMocks.loadAgentRuntimePluginRegistryHandle
     .mockReset()
     .mockImplementation(() => createEmptyPluginRegistry());
   preparedModelRuntimeMocks.loadStaticCatalog.mockReset().mockResolvedValue([]);
-  preparedModelRuntimeMocks.planOModelsJsonSource.mockReset();
+  preparedModelRuntimeMocks.planAurotroneModelsJsonSource.mockReset();
   preparedModelRuntimeMocks.prepareStaticCatalog.mockReset().mockResolvedValue({ entries: [] });
   preparedModelRuntimeMocks.runPreparedModelCatalogWorker.mockReset().mockResolvedValue({
     entries: [],
@@ -552,7 +552,7 @@ export async function resetPreparedModelRuntimeHarness(state: OTestState): Promi
 }
 
 export async function cleanupPreparedModelRuntimeHarness(
-  state: OTestState,
+  state: AurotroneTestState,
   failed: boolean,
 ): Promise<void> {
   if (failed) {

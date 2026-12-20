@@ -1,17 +1,17 @@
 import type { Agent } from "node:https";
 import { createRequire } from "node:module";
 import * as Lark from "@larksuiteoapi/node-sdk";
-import { bufferToBlobPart } from "o/plugin-sdk/blob-runtime";
-import { isRecord } from "o/plugin-sdk/channel-secret-basic-runtime";
-import { PlatformMessageNotDispatchedError } from "o/plugin-sdk/error-runtime";
+import { bufferToBlobPart } from "aurotrone/plugin-sdk/blob-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/channel-secret-basic-runtime";
+import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
 import {
   readPluginPackageVersion,
   resolveAmbientNodeProxyAgent,
-} from "o/plugin-sdk/extension-shared";
+} from "aurotrone/plugin-sdk/extension-shared";
 import {
   captureEffectAuthority,
   captureChannelReadAuthority,
-} from "o/plugin-sdk/fetch-runtime";
+} from "aurotrone/plugin-sdk/fetch-runtime";
 import { resolveConfiguredHttpTimeoutMs } from "./client-timeout.js";
 import { captureFeishuSendContext } from "./send-context.js";
 import type { FeishuConfig, FeishuDomain, ResolvedFeishuAccount } from "./types.js";
@@ -19,7 +19,7 @@ import type { FeishuConfig, FeishuDomain, ResolvedFeishuAccount } from "./types.
 const require = createRequire(import.meta.url);
 const pluginVersion = readPluginPackageVersion({ require });
 
-const FEISHU_USER_AGENT = `o-feishu-builtin/${pluginVersion}/${process.platform}`;
+const FEISHU_USER_AGENT = `aurotrone-feishu-builtin/${pluginVersion}/${process.platform}`;
 const FEISHU_SDK_ORIGIN = "https://open.feishu.cn";
 
 const FEISHU_WS_CONFIG = {

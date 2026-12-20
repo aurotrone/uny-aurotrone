@@ -67,7 +67,7 @@ export type {
   MemorySource,
 } from "../../packages/memory-host-sdk/src/engine-storage.js";
 
-export { openOAgentDatabaseReadOnly } from "../state/o-agent-db-readonly.js";
+export { openAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly.js";
 export { getDatabaseEngineSelection } from "../infra/database-engine/context.js";
 export { isPostgresSqlConnection } from "../infra/sql-connection.js";
 export { DatabaseSearchCapabilityUnavailableError } from "../infra/database-engine/capability-unavailable.js";

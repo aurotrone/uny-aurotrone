@@ -286,7 +286,7 @@ it.each([
     expect(submittedPrompt.includes("fixture_allowed")).toBe(toolsAllow?.length !== 0);
     if (toolsAllow?.length === 0) {
       expect(submittedPrompt).not.toContain("### Deferred Tool Schemas");
-      expect(submittedPrompt).not.toContain("o.tools.call");
+      expect(submittedPrompt).not.toContain("aurotrone.tools.call");
     }
   },
 );

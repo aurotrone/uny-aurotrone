@@ -141,7 +141,7 @@ it("verifies the preserved service's explicit port instead of the config default
   readBestEffortConfig.mockResolvedValue({ gateway: { port: 18789, auth: { mode: "none" } } });
   const service = serviceObservation();
   service.state.command = {
-    programArguments: ["/synthetic/install/bin/o-gateway", "--port", "19678"],
+    programArguments: ["/synthetic/install/bin/aurotrone-gateway", "--port", "19678"],
   };
   mocks.inspect.mockResolvedValue(service);
   inspectPortUsage.mockImplementation(async (port) => ({

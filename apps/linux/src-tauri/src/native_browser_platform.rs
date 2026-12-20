@@ -1363,7 +1363,7 @@ mod mac_navigation_events {
 
     define_class!(
         #[unsafe(super = NSObject)]
-        #[name = "OTauriNavigationProxy"]
+        #[name = "AurotroneTauriNavigationProxy"]
         #[thread_kind = MainThreadOnly]
         #[ivars = NavigationState]
         struct NavigationProxy;
@@ -1519,7 +1519,7 @@ mod mac_observer {
 
     define_class!(
         #[unsafe(super = NSObject)]
-        #[name = "OTauriBrowserObserver"]
+        #[name = "AurotroneTauriBrowserObserver"]
         #[thread_kind = MainThreadOnly]
         #[ivars = Arc<dyn Fn() + Send + Sync>]
         struct BrowserObserver;
@@ -1636,7 +1636,7 @@ mod mac_download {
 
     define_class!(
         #[unsafe(super = NSObject)]
-        #[name = "OTauriBrowserDownloadDelegate"]
+        #[name = "AurotroneTauriBrowserDownloadDelegate"]
         #[thread_kind = MainThreadOnly]
         #[ivars = DownloadState]
         struct BrowserDownloadDelegate;
@@ -1856,7 +1856,7 @@ mod mac_download {
 }
 
 #[cfg(target_os = "linux")]
-const BROWSER_OVERLAY_NAME: &str = "o-dashboard-browser-overlay";
+const BROWSER_OVERLAY_NAME: &str = "aurotrone-dashboard-browser-overlay";
 
 /// Queue teardown before replacing the dashboard WebView. Native window children
 /// outlive an individual WebView, so leaving this wrapper behind would give the

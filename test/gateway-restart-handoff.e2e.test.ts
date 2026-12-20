@@ -19,9 +19,9 @@ import {
 } from "./helpers/gateway-restart-budget.js";
 import { startGatewayRestartProvider } from "./helpers/gateway-restart-provider.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "./helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "./helpers/aurotrone-test-instance.js";
 import { awaitGateBeforeSettlement, withinTest } from "./helpers/promise.js";
 import { runQaGatewayFixture } from "./helpers/qa-gateway-cleanup.js";
 import { useAutoCleanupTempDirTracker } from "./helpers/temp-dir.js";
@@ -51,7 +51,7 @@ it.skipIf(process.platform !== "linux")(
     const beforeExit = <T>(pending: Promise<T>, closed: Promise<unknown>, message: string) =>
       withinTest(awaitGateBeforeSettlement(pending, closed, message), signal);
     const provider = await startGatewayRestartProvider(signal);
-    let instance: OTestInstance | undefined;
+    let instance: AurotroneTestInstance | undefined;
     let client: GatewayClient | undefined;
     let nativeDeadline: NodeJS.Timeout | undefined;
     await runQaGatewayFixture(
@@ -77,7 +77,7 @@ it.skipIf(process.platform !== "linux")(
         );
         const model = buildMockOpenAiResponsesProvider(provider.baseUrl, "gpt-5.6-luna");
         const modelRef = `openai/${model.modelId}`;
-        instance = await createOTestInstance({
+        instance = await createAurotroneTestInstance({
           name: "restart-handoff",
           signal,
           startTimeoutMs: 120_000,
@@ -211,7 +211,7 @@ it.skipIf(process.platform !== "linux")(
         const rows = journal(instance.logs()).filter(
           (row) => row.at >= signaledAt && row.at <= exitedAt,
         );
-        const agentPath = path.join(instance.state.agentDir(), "o-agent.sqlite");
+        const agentPath = path.join(instance.state.agentDir(), "aurotrone-agent.sqlite");
         const cleanReceipts = rows
           .filter(
             (row) => row.path === agentPath && row.message.includes("clean-close receipt: clean"),
@@ -233,7 +233,7 @@ it.skipIf(process.platform !== "linux")(
         const agentWal = `${agentPath}-wal`;
         expect(existsSync(agentWal) ? statSync(agentWal).size : 0).toBe(0);
         const shared = openNodeSqliteDatabase(
-          instance.state.statePath("state", "o.sqlite"),
+          instance.state.statePath("state", "aurotrone.sqlite"),
           { readOnly: true },
         );
         const agent = openNodeSqliteDatabase(agentPath, { readOnly: true });

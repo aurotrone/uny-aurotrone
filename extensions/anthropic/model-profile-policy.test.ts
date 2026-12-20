@@ -1,4 +1,4 @@
-import type { ProviderModelProfileClassesContext } from "o/plugin-sdk/plugin-entry";
+import type { ProviderModelProfileClassesContext } from "aurotrone/plugin-sdk/plugin-entry";
 import { describe, expect, it } from "vitest";
 import { resolveModelProfileClasses } from "./model-profile-policy.js";
 import { resolveModelProfileClasses as resolveArtifactClasses } from "./provider-policy-api.js";

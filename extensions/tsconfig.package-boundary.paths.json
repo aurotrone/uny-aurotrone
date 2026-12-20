@@ -3,10 +3,10 @@
   "compilerOptions": {
     "rootDir": "..",
     "paths": {
-      "o/plugin-sdk/*": [
+      "aurotrone/plugin-sdk/*": [
         "../packages/plugin-sdk/dist/src/plugin-sdk/*.d.ts"
       ],
-      "o/plugin-sdk/browser-maintenance": [
+      "aurotrone/plugin-sdk/browser-maintenance": [
         "../packages/plugin-sdk/dist/extensions/browser/browser-maintenance.d.ts"
       ],
       "@aurotrone/qa-channel/api.js": [

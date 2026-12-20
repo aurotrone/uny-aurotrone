@@ -1,19 +1,19 @@
-import { resolveChannelMediaMaxBytes } from "o/plugin-sdk/account-helpers";
-import { createChannelPartialDeliveryError } from "o/plugin-sdk/channel-inbound";
+import { resolveChannelMediaMaxBytes } from "aurotrone/plugin-sdk/account-helpers";
+import { createChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
 import {
   createMessageReceiptFromOutboundResults,
   type ChannelMessageUnknownSendContext,
   type ChannelMessageUnknownSendReconciliationResult,
   type MessageReceipt,
-} from "o/plugin-sdk/channel-outbound";
-import { extensionForMime } from "o/plugin-sdk/media-mime";
-import { sha256Hex } from "o/plugin-sdk/node-crypto-runtime";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import { extensionForMime } from "aurotrone/plugin-sdk/media-mime";
+import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
 import {
   loadOutboundMediaFromUrl,
   type OutboundMediaLoadOptions,
-} from "o/plugin-sdk/outbound-media";
-import { normalizeTrimmedStringList } from "o/plugin-sdk/string-coerce-runtime";
-import { sanitizeAssistantVisibleText } from "o/plugin-sdk/text-chunking";
+} from "aurotrone/plugin-sdk/outbound-media";
+import { normalizeTrimmedStringList } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { sanitizeAssistantVisibleText } from "aurotrone/plugin-sdk/text-chunking";
 import { resolveClickClackAccountAsync } from "./accounts.js";
 import {
   ClickClackHttpError,
@@ -106,8 +106,8 @@ function mediaDeliveryNonces(params: Parameters<typeof durableDeliveryDigest>[0]
     return {};
   }
   return {
-    message: `o-media:${digest}`,
-    upload: `o-upload:${digest}`,
+    message: `aurotrone-media:${digest}`,
+    upload: `aurotrone-upload:${digest}`,
   };
 }
 
@@ -115,7 +115,7 @@ function textDeliveryNonce(
   params: Parameters<typeof durableDeliveryDigest>[0],
 ): string | undefined {
   const digest = durableDeliveryDigest(params);
-  return digest ? `o-text:${digest}` : undefined;
+  return digest ? `aurotrone-text:${digest}` : undefined;
 }
 
 async function attachUploadRetrySafe(params: {

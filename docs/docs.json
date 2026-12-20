@@ -151,7 +151,7 @@
       "destination": "/tools/show-widget"
     },
     {
-      "source": "/plugins/reference/o-id-access",
+      "source": "/plugins/reference/aurotrone-id-access",
       "destination": "/concepts/experimental-features#managing-remote-access"
     },
     {
@@ -360,7 +360,7 @@
     },
     {
       "source": "/cli/crestodian",
-      "destination": "/cli/o"
+      "destination": "/cli/aurotrone"
     },
     {
       "source": "/channels/bluebubbles",
@@ -383,11 +383,11 @@
       "destination": "/plugins/reference/fish-audio-speech"
     },
     {
-      "source": "/concepts/o-sdk",
+      "source": "/concepts/aurotrone-sdk",
       "destination": "/gateway/external-apps"
     },
     {
-      "source": "/reference/o-sdk-api-design",
+      "source": "/reference/aurotrone-sdk-api-design",
       "destination": "/gateway/external-apps"
     },
     {
@@ -428,7 +428,7 @@
     },
     {
       "source": "/pi-dev",
-      "destination": "https://github.com/aurotrone/aurotrone/blob/main/contributing/o-agent-runtime.md"
+      "destination": "https://github.com/aurotrone/aurotrone/blob/main/contributing/aurotrone-agent-runtime.md"
     },
     {
       "source": "/providers/modelstudio",
@@ -667,7 +667,7 @@
       "destination": "/channels/zalo"
     },
     {
-      "source": "/channels/o-zaloaurobot",
+      "source": "/channels/aurotrone-zaloaurobot",
       "destination": "/channels/zaloaurobot"
     },
     {
@@ -784,15 +784,15 @@
     },
     {
       "source": "/aurod",
-      "destination": "/start/o"
+      "destination": "/start/aurotrone"
     },
     {
       "source": "/start/aurod",
-      "destination": "/start/o"
+      "destination": "/start/aurotrone"
     },
     {
       "source": "/start/aurod/",
-      "destination": "/start/o"
+      "destination": "/start/aurotrone"
     },
     {
       "source": "/start/pairing",
@@ -891,7 +891,7 @@
       "destination": "/channels/telegram"
     },
     {
-      "source": "/channels/o-weixin",
+      "source": "/channels/aurotrone-weixin",
       "destination": "/channels/wechat"
     },
     {
@@ -1120,11 +1120,11 @@
     },
     {
       "source": "/showcase",
-      "destination": "https://o.ai/showcase"
+      "destination": "https://aurotrone.ai/showcase"
     },
     {
       "source": "/start/showcase",
-      "destination": "https://o.ai/showcase"
+      "destination": "https://aurotrone.ai/showcase"
     },
     {
       "source": "/signal",
@@ -1563,8 +1563,8 @@
       "destination": "https://github.com/aurotrone/aurotrone/blob/main/contributing/ci/local-proof.md#local-equivalents"
     },
     {
-      "source": "/ci/o-performance",
-      "destination": "https://github.com/aurotrone/aurotrone/blob/main/contributing/ci/scheduled-workflows.md#o-performance"
+      "source": "/ci/aurotrone-performance",
+      "destination": "https://github.com/aurotrone/aurotrone/blob/main/contributing/ci/scheduled-workflows.md#aurotrone-performance"
     },
     {
       "source": "/ci/full-release-validation",
@@ -1883,8 +1883,8 @@
       "destination": "https://github.com/aurotrone/aurotrone/blob/main/contributing/install/updating/implementation-background.md"
     },
     {
-      "source": "/o-agent-runtime",
-      "destination": "https://github.com/aurotrone/aurotrone/blob/main/contributing/o-agent-runtime.md"
+      "source": "/aurotrone-agent-runtime",
+      "destination": "https://github.com/aurotrone/aurotrone/blob/main/contributing/aurotrone-agent-runtime.md"
     },
     {
       "source": "/plugins/research-adapters",
@@ -1939,8 +1939,8 @@
       "destination": "https://github.com/aurotrone/aurotrone/blob/main/contributing/platforms/mac/dev-setup.md"
     },
     {
-      "source": "/platforms/mac/o-id-sign-in-testing",
-      "destination": "https://github.com/aurotrone/aurotrone/blob/main/contributing/platforms/mac/o-id-sign-in-testing.md"
+      "source": "/platforms/mac/aurotrone-id-sign-in-testing",
+      "destination": "https://github.com/aurotrone/aurotrone/blob/main/contributing/platforms/mac/aurotrone-id-sign-in-testing.md"
     },
     {
       "source": "/platforms/mobile-store-release-readiness",
@@ -2071,14 +2071,14 @@
                 "group": "Overview",
                 "pages": [
                   "index",
-                  "start/why-o",
-                  "start/why-o/the-trust-boundary",
-                  "start/why-o/policy-as-code",
-                  "start/why-o/identity-and-roles",
-                  "start/why-o/secrets",
-                  "start/why-o/versioned-state-guarded-upgrades",
-                  "start/why-o/provenance",
-                  "start/why-o/o-and-hermes-agent",
+                  "start/why-aurotrone",
+                  "start/why-aurotrone/the-trust-boundary",
+                  "start/why-aurotrone/policy-as-code",
+                  "start/why-aurotrone/identity-and-roles",
+                  "start/why-aurotrone/secrets",
+                  "start/why-aurotrone/versioned-state-guarded-upgrades",
+                  "start/why-aurotrone/provenance",
+                  "start/why-aurotrone/aurotrone-and-hermes-agent",
                   "concepts/features",
                   "start/hubs",
                   "start/docs-directory"
@@ -2094,7 +2094,7 @@
               {
                 "group": "Setup guides and reference",
                 "pages": [
-                  "start/o",
+                  "start/aurotrone",
                   "start/multiplayer",
                   "start/wizard-cli-reference",
                   "start/wizard-cli-automation"
@@ -3568,7 +3568,7 @@
                       "cli/backup",
                       "cli/migrate",
                       "cli/onboard",
-                      "cli/o",
+                      "cli/aurotrone",
                       "cli/reset",
                       "cli/setup",
                       "cli/storage",
@@ -3894,7 +3894,7 @@
               {
                 "group": "Technical reference",
                 "pages": [
-                  "reference/o-ai",
+                  "reference/aurotrone-ai",
                   "reference/token-use",
                   "reference/api-usage-costs",
                   "concepts/usage-tracking",
@@ -4070,7 +4070,7 @@
                   {
                     "group": "FAQ topics",
                     "pages": [
-                      "help/faq/what-is-o",
+                      "help/faq/what-is-aurotrone",
                       "help/faq/skills-and-automation",
                       "help/faq/sandboxing-and-memory",
                       "help/faq/where-things-live-on-disk",

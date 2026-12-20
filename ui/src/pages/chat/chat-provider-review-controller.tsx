@@ -507,7 +507,7 @@ export function ChatProviderReviewDialog(props: ProviderReviewViewProps) {
                     </Show>
                   </Show>
                 </div>
-                <o-modal-actions class="exec-approval-actions">
+                <aurotrone-modal-actions class="exec-approval-actions">
                   <button
                     ref={(element) => {
                       closeButton = element;
@@ -555,7 +555,7 @@ export function ChatProviderReviewDialog(props: ProviderReviewViewProps) {
                       )}
                     </button>
                   ) : null}
-                </o-modal-actions>
+                </aurotrone-modal-actions>
               </section>
             </ProviderReviewModal>
           </Loading>

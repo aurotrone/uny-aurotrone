@@ -5,7 +5,7 @@ import type {
   SqliteWorkerAdmissionFactory,
   SqliteWorkerAdmissionRequest,
 } from "../infra/sqlite-worker-operation-admission.js";
-import type { AgentDatabaseRegistryChange } from "./o-agent-db-contract.js";
+import type { AgentDatabaseRegistryChange } from "./aurotrone-agent-db-contract.js";
 
 export type AgentDatabaseGenerationClaim = {
   readonly identity: string;
@@ -32,7 +32,7 @@ export type AgentDatabaseRequestExecutionSource = {
   }): SqliteWorkerAdmissionFactory;
 };
 
-export type OAgentDatabaseAdmissionExecution = {
+export type AurotroneAgentDatabaseAdmissionExecution = {
   readonly agentId: string;
   readonly path: string;
   assertCurrent(): void;

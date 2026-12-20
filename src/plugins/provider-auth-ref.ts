@@ -2,7 +2,7 @@ import {
   normalizeOptionalString,
   normalizeStringifiedOptionalString,
 } from "@aurotrone/normalization-core/string-coerce";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { isValidEnvSecretRefId, type SecretRef } from "../config/types.secrets.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { encodeJsonPointerToken } from "../secrets/json-pointer.js";
@@ -41,7 +41,7 @@ export function extractEnvVarFromSourceLabel(source: string): string | undefined
 
 export function resolveDefaultProviderEnvVar(
   provider: string,
-  config?: OConfig,
+  config?: AurotroneConfig,
 ): string | undefined {
   const envVars = getProviderEnvVarsCore(provider, {
     ...(config ? { config } : {}),
@@ -51,7 +51,7 @@ export function resolveDefaultProviderEnvVar(
 }
 
 export function resolveRefFallbackInput(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   provider: string;
   preferredEnvVar?: string;
   env?: NodeJS.ProcessEnv;
@@ -84,7 +84,7 @@ export function resolveRefFallbackInput(params: {
 
 export async function promptSecretRefForSetup(params: {
   provider: string;
-  config: OConfig;
+  config: AurotroneConfig;
   prompter: WizardPrompter;
   preferredEnvVar?: string;
   copy?: SecretRefSetupPromptCopy;

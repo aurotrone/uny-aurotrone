@@ -223,7 +223,7 @@ function resolveSupportedLines(args: Map<string, string>) {
 
 export function resolveBaselines(args: Map<string, string>) {
   const requested = args.get("requested") ?? "";
-  const fallback = args.get("fallback") ?? "o@latest";
+  const fallback = args.get("fallback") ?? "aurotrone@latest";
   const requestedTokens = splitSpecs(requested);
   if (requestedTokens.length === 0) {
     return dedupeSpecs([fallback]);
@@ -250,7 +250,7 @@ export function resolveBaselines(args: Map<string, string>) {
       if (!parseVersionForTrain(minimumVersion)) {
         throw new Error(`invalid all-since baseline token: ${token}`);
       }
-      assertSupportedUpgradeSurvivorBaselineSpec(`o@${minimumVersion}`);
+      assertSupportedUpgradeSurvivorBaselineSpec(`aurotrone@${minimumVersion}`);
       resolved.push(...resolveAllSince(args, minimumVersion));
     } else {
       resolved.push(token);

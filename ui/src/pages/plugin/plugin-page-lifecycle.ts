@@ -22,7 +22,7 @@ import { openPreferredApplicationSession } from "../../lib/sessions/route-naviga
 import { postWidgetTheme, registerWidgetThemeFrame } from "../../lib/widget-theme.ts";
 
 type ControlUiPluginSessionOpenMessage = {
-  type: "o-plugin-session-open";
+  type: "aurotrone-plugin-session-open";
   sessionKey: string;
   agentId?: string;
 };
@@ -33,7 +33,7 @@ function isPluginSessionOpenMessage(value: unknown): value is ControlUiPluginSes
   }
   return (
     "type" in value &&
-    value.type === "o-plugin-session-open" &&
+    value.type === "aurotrone-plugin-session-open" &&
     "sessionKey" in value &&
     typeof value.sessionKey === "string" &&
     value.sessionKey.length > 0 &&

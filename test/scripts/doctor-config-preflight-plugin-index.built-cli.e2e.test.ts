@@ -2,25 +2,25 @@ import fs from "node:fs";
 import path from "node:path";
 import { expect, it } from "vitest";
 import { resolveDefaultAgentWorkspaceDir } from "../../src/agents/workspace-default.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import { hasActiveStartupMigrationLeaseForTest } from "../../src/infra/startup-migration-checkpoint.test-support.js";
 import { writePersistedInstalledPluginIndex } from "../../src/plugins/installed-plugin-index-store-write.js";
 import { readPersistedInstalledPluginIndexSync } from "../../src/plugins/installed-plugin-index-store.js";
 import { clearPluginMetadataLifecycleCaches } from "../../src/plugins/plugin-metadata-lifecycle.js";
 import { loadPluginMetadataSnapshot } from "../../src/plugins/plugin-metadata-snapshot.js";
 import { writeManagedNpmPlugin } from "../../src/plugins/test-helpers/managed-npm-plugin.js";
-import { closeOStateDatabaseForTest } from "../../src/state/o-state-db.js";
-import { createOTestInstance } from "../helpers/o-test-instance.js";
+import { closeAurotroneStateDatabaseForTest } from "../../src/state/aurotrone-state-db.js";
+import { createAurotroneTestInstance } from "../helpers/aurotrone-test-instance.js";
 function clearState() {
   clearPluginMetadataLifecycleCaches();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
 }
 
 it("starts with current metadata and refreshes the stale persisted index after readiness", async ({
   signal,
   onTestFinished,
 }) => {
-  const instance = await createOTestInstance({
+  const instance = await createAurotroneTestInstance({
     name: "doctor-plugin-index-persistence",
     env: { AUROTRONE_TEST_FAST: "1", AUROTRONE_TEST_MINIMAL_GATEWAY: undefined },
     startTimeoutMs: 90_000,
@@ -30,7 +30,7 @@ it("starts with current metadata and refreshes the stale persisted index after r
     clearState();
   });
 
-  const config = JSON.parse(fs.readFileSync(instance.configPath, "utf8")) as OConfig;
+  const config = JSON.parse(fs.readFileSync(instance.configPath, "utf8")) as AurotroneConfig;
   const pluginId = "legacy-doctor-index";
   const pluginDir = writeManagedNpmPlugin({
     stateDir: instance.stateDir,
@@ -42,9 +42,9 @@ it("starts with current metadata and refreshes the stale persisted index after r
   const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, "utf8")) as {
     aurotrone: Record<string, unknown>;
   };
-  packageJson.o.build = {
+  packageJson.aurotrone.build = {
     bundledDist: false,
-    oVersion: "2026.7.2",
+    aurotroneVersion: "2026.7.2",
     pluginSdkVersion: "2026.7.2",
   };
   fs.writeFileSync(packageJsonPath, JSON.stringify(packageJson), "utf8");

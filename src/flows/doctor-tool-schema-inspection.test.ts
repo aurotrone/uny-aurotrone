@@ -5,7 +5,7 @@ import * as mcpConfig from "../agents/agent-bundle-mcp-runtime-config.js";
 import { createMcpProofPluginRegistry } from "../agents/mcp-connection-resolver.test-fixtures.js";
 import { configFor, modelDefinition } from "../agents/model-auth.fixtures.test-support.js";
 import * as doctorMetadata from "../commands/doctor/shared/plugin-metadata-snapshot-scope.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as discovery from "../plugins/discovery.js";
 import * as manifests from "../plugins/manifest-registry.js";
 import {
@@ -19,7 +19,7 @@ import { resetPluginRuntimeStateForTest } from "../plugins/runtime.js";
 import { withPluginRuntimeRegistryScope } from "../plugins/runtime/gateway-request-scope.js";
 import * as pluginTools from "../plugins/tools.js";
 import { defaultRuntime } from "../runtime.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { CORE_HEALTH_CHECKS } from "./doctor-core-checks.js";
 import type { HealthFinding } from "./health-checks.js";
 
@@ -59,7 +59,7 @@ it.each([
       ...(withoutPluginTools ? [] : ["failed-tool", "fleet-tool"]),
       ...(providerOnly ? [providerPluginId] : []),
     ].toSorted();
-    await withOTestState(
+    await withAurotroneTestState(
       {
         env: {
           AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
@@ -100,7 +100,7 @@ it.each([
             version: "1.0.0",
             aurotrone: { extensions: ["./index.cjs"] },
           });
-          writeJson("o.plugin.json", {
+          writeJson("aurotrone.plugin.json", {
             id,
             contracts: {
               ...(id !== providerPluginId
@@ -164,7 +164,7 @@ module.exports = { id, register(api) {
                 ],
           },
         });
-        const cfg: OConfig = {
+        const cfg: AurotroneConfig = {
           agents: {
             ownership: "explicit",
             defaults: { systemAgent: { agentId: "alpha" }, model: "fixture/local" },
@@ -236,7 +236,7 @@ module.exports = { id, register(api) {
         vi.spyOn(pluginTools, "acquirePluginToolInspectionRegistry").mockImplementation(
           async (params) => {
             const inspection = await acquireInspection(params);
-            vi.spyOn(discovery, "discoverOPlugins").mockImplementation(rejectColdRead);
+            vi.spyOn(discovery, "discoverAurotronePlugins").mockImplementation(rejectColdRead);
             vi.spyOn(manifests, "loadPluginManifestRegistryCore").mockImplementation(
               rejectColdRead,
             );

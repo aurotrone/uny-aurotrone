@@ -27,19 +27,19 @@ import { readSessionTranscriptIndexStatus } from "../../config/sessions/session-
 import * as transcriptSearch from "../../config/sessions/session-transcript-search.js";
 import * as sessionTargets from "../../config/sessions/targets-runtime.js";
 import { timedMessageEvent } from "../../config/sessions/transcript-message.test-support.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { getSessionRowSelectionMetrics } from "../../infra/gateway-work-metrics.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
 import { WorkerTaskError } from "../../infra/worker-task-pool.js";
 import * as sessionKeyRouting from "../../routing/session-key.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import type { DB } from "../../state/o-agent-db.generated.js";
+import type { DB } from "../../state/aurotrone-agent-db.generated.js";
 import {
-  resolveOAgentSqlitePath,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
+  resolveAurotroneAgentSqlitePath,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { retainSessionListForegroundWork } from "../session-projection-work.js";
 import { getSessionRowProjection } from "../session-row-projection-access.js";
 import * as sessionLists from "../session-utils-list.js";
@@ -56,7 +56,7 @@ import type { GatewayClient, GatewayRequestContext, RespondFn } from "./types.js
 afterEach(() => vi.restoreAllMocks());
 
 async function withSearchState(run: () => Promise<void>) {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     try {
       await run();
     } finally {
@@ -136,7 +136,7 @@ async function seed(
 
 test("rejects rewritten agent selectors without changing search scope defaults", async () => {
   await withSearchState(async () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: {
         ownership: "explicit",
         defaults: { systemAgent: { agentId: "main" } },
@@ -181,7 +181,7 @@ test("rejects rewritten agent selectors without changing search scope defaults",
 
 test("guides recall past a current-session echo to an earlier anchored hit", async () => {
   await withSearchState(async () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { entries: { main: {} } },
       tools: { sessions: { visibility: "agent" } },
     };
@@ -255,7 +255,7 @@ test.each(["needle", "会"])(
         (email) => ensureProfileForEmail(email).id,
       );
       const text = "needle 明天下午开会讨论";
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: { entries: { main: {} } },
         tools: { sessions: { visibility: "all" } },
         gateway: {
@@ -356,7 +356,7 @@ test.each(["needle", "会"])(
 test("recall intersects tool visibility and sharing over mixed physical owners", async () => {
   await withSearchState(async () => {
     const viewer = ensureProfileForEmail("recall-mixed@example.test").id;
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: {
         entries: { main: {}, work: {} },
         defaults: { sandbox: { sessionToolsVisibility: "spawned" } },
@@ -476,7 +476,7 @@ test("recall intersects tool visibility and sharing over mixed physical owners",
 test("CJK recall finishes the text pass and retains timestamp-ordered top-N", async () => {
   await withSearchState(async () => {
     const owner = ensureProfileForEmail("recall-cjk@example.test").id;
-    const cfg: OConfig = { agents: { entries: { main: {} } } };
+    const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
     setRuntimeConfigSnapshot(cfg);
     const sessionKey = await seed("main", "cjk-order", owner);
     const timestamps = [800, 100, 700, 200, 300, 900].map((value) => Date.UTC(2026, 0, 1) + value);
@@ -509,7 +509,7 @@ test("CJK recall finishes the text pass and retains timestamp-ordered top-N", as
 test("recall keeps transcript order after a committed visibility change", async () => {
   await withSearchState(async () => {
     const viewer = ensureProfileForEmail("recall-commit@example.test").id;
-    const cfg: OConfig = { agents: { entries: { main: {} } } };
+    const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
     setRuntimeConfigSnapshot(cfg);
     const keys = [];
     for (const [index, timestamp] of [100, 300, 200].entries()) {
@@ -549,7 +549,7 @@ test.each([false, true])(
   async (sandboxed) => {
     await withSearchState(async () => {
       const owner = ensureProfileForEmail("recall-tree@example.test").id;
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: {
           entries: { main: {} },
           defaults: { sandbox: { sessionToolsVisibility: "spawned" } },
@@ -582,7 +582,7 @@ test.each([false, true])(
 test("agent recall searches only the requester's global transcript", async () => {
   await withSearchState(async () => {
     const owner = ensureProfileForEmail("recall-global@example.test").id;
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { entries: { main: {}, work: {} } },
       tools: { sessions: { visibility: "all" } },
     };
@@ -615,7 +615,7 @@ test("scope search reaches beyond 200 sessions and four agents with bounded matc
   await withSearchState(async () => {
     const owner = ensureProfileForEmail("search-owner@example.test").id;
     const agents = ["main", "second", "third", "fourth", "fifth"];
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: {
         ownership: "explicit",
         entries: Object.fromEntries(agents.map((id) => [id, {}])),
@@ -775,7 +775,7 @@ test("scope search preserves physical shared-store ownership, agent filters, and
     }
     const storePath = path.join(stateDir, "shared-search.sqlite");
     const owner = ensureProfileForEmail("shared-search@example.test").id;
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: {
         ownership: "explicit",
         entries: { main: {}, work_team: {}, workxteam: {} },
@@ -828,11 +828,11 @@ test("scope search preserves physical shared-store ownership, agent filters, and
   });
 });
 
-async function withColdSearchState(run: (cfg: OConfig, owner: string) => Promise<void>) {
+async function withColdSearchState(run: (cfg: AurotroneConfig, owner: string) => Promise<void>) {
   await withSearchState(async () => {
     const owner = ensureProfileForEmail("archive-search@example.test").id;
-    const storePath = resolveOAgentSqlitePath({ agentId: "main" });
-    const cfg: OConfig = {
+    const storePath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
+    const cfg: AurotroneConfig = {
       agents: { entries: { main: {} } },
       session: {
         store: storePath,
@@ -862,7 +862,7 @@ async function withColdSearchState(run: (cfg: OConfig, owner: string) => Promise
       );
       expect(current?.visibility).toBe("draft");
     }
-    runOAgentWriteTransaction(
+    runAurotroneAgentWriteTransaction(
       ({ db }) => {
         executeSqliteQuerySync(
           db,
@@ -895,7 +895,7 @@ test("scope reports only authorized cold transcripts without restoring them", as
     expect(
       await transcriptSearch.searchSessionTranscripts({
         agentId: "main",
-        storePath: resolveOAgentSqlitePath({ agentId: "main" }),
+        storePath: resolveAurotroneAgentSqlitePath({ agentId: "main" }),
         query: "needle",
         sessionKeys: ["agent:main:visible", "agent:main:hidden"],
       }),
@@ -1091,7 +1091,7 @@ test.each(["view", "invited"] as const)(
 test("recall tolerates unrelated chats completing turns during its worker read", async () => {
   await withSearchState(async () => {
     const owner = ensureProfileForEmail("recall-busy@example.test").id;
-    const cfg: OConfig = { agents: { entries: { main: {} } } };
+    const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
     setRuntimeConfigSnapshot(cfg);
     const visible = await seed("main", "busy-visible", owner, "needle");
     const busy: Array<{ sessionKey: string; sessionId: string }> = [];
@@ -1135,7 +1135,7 @@ test("recall tolerates unrelated chats completing turns during its worker read",
 test("recall keeps an authorized hit through a model catalog refresh without rereading", async () => {
   await withSearchState(async () => {
     const owner = ensureProfileForEmail("recall-catalog@example.test").id;
-    const cfg: OConfig = { agents: { entries: { main: {} } } };
+    const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
     setRuntimeConfigSnapshot(cfg);
     const visible = await seed("main", "catalog-visible", owner, "needle");
     const read = transcriptSearch.searchSessionTranscripts;
@@ -1158,7 +1158,7 @@ test("recall keeps an authorized hit through a model catalog refresh without rer
 test("recall still fails when the disclosure scope keeps changing during both read attempts", async () => {
   await withSearchState(async () => {
     const owner = ensureProfileForEmail("recall-fenced@example.test").id;
-    const cfg: OConfig = { agents: { entries: { main: {} } } };
+    const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
     setRuntimeConfigSnapshot(cfg);
     const key = await seed("main", "fenced-target", owner, "needle");
     const read = transcriptSearch.searchSessionTranscripts;
@@ -1190,7 +1190,7 @@ test.each(
   async (shape, certified) => {
     await withSearchState(async () => {
       const owner = ensureProfileForEmail("recall-rewrite@example.test").id;
-      const cfg: OConfig = { agents: { entries: { main: {} } } };
+      const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
       setRuntimeConfigSnapshot(cfg);
       const sessionId = "main-rewrite-target";
       const messageCount = shape === "suffix" ? 2 : 1;
@@ -1230,7 +1230,7 @@ test.each(
         timedMessageEvent("needle", "prefix", Date.now(), { role: "assistant", content: "needle" }),
       ];
       if (shape === "suffix") {
-        runOAgentWriteTransaction(
+        runAurotroneAgentWriteTransaction(
           (database) => replaceSqliteTranscriptEventsInTransaction(database, scope, events),
           { agentId: "main" },
         );
@@ -1241,7 +1241,7 @@ test.each(
         const result = await read(...args);
         if (!landed) {
           landed = true;
-          runOAgentWriteTransaction(
+          runAurotroneAgentWriteTransaction(
             (database) => {
               if (shape === "suffix") {
                 replaceSqliteTranscriptSuffixInTransaction(database, scope, {
@@ -1282,7 +1282,7 @@ test.each(
 test("selecting an earlier leaf invalidates the recall revision and truncated page", async () => {
   await withSearchState(async () => {
     const owner = ensureProfileForEmail("recall-branch@example.test").id;
-    const cfg: OConfig = { agents: { entries: { main: {} } } };
+    const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
     setRuntimeConfigSnapshot(cfg);
     const sessionKey = await seed("main", "main", owner);
     const scope = { agentId: "main", sessionKey, sessionId: "main-main" };
@@ -1328,7 +1328,7 @@ test("selecting an earlier leaf invalidates the recall revision and truncated pa
 test("recall keeps an existing hit without retrying on a same-session forward append", async () => {
   await withSearchState(async () => {
     const owner = ensureProfileForEmail("recall-forward@example.test").id;
-    const cfg: OConfig = { agents: { entries: { main: {} } } };
+    const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
     setRuntimeConfigSnapshot(cfg);
     const sessionKey = await seed("main", "main", owner);
     const scope = { agentId: "main", sessionKey, sessionId: "main-main" };

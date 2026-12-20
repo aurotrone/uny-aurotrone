@@ -34,7 +34,7 @@ import { writeSiblingTempFile } from "../infra/sibling-temp-file.js";
 import { createWorkerMutationAuthority } from "../infra/worker-mutation-authority.js";
 import { captureChannelReadScope } from "../shared/channel-read-authority.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import { pruneGeneratedHtmlProvenance } from "./generated-html-provenance.js";
 import { getMediaDir } from "./store-path.js";
 import { deleteInboundImageDerivatives } from "./store.image-derivatives.js";
@@ -208,7 +208,7 @@ async function prunePlaybackTranscodeCacheToSize(): Promise<void> {
 // Each turn owns a separate sweep root. Keep its original mtime so the next
 // sweep can expire it immediately after settlement, including after a restart.
 const activeInputRoots = resolveGlobalSingleton(
-  Symbol.for("o.media.activeInputRoots"),
+  Symbol.for("aurotrone.media.activeInputRoots"),
   () => new Set<string>(),
 );
 
@@ -312,7 +312,7 @@ export async function prunePlaybackTranscodeCache(): Promise<void> {
 }
 
 export async function pruneOutboundMedia(): Promise<void> {
-  const context = captureOStateWorkerContext();
+  const context = captureAurotroneStateWorkerContext();
   const outboundDir = resolveMediaScopedDir(OUTBOUND_STAGING_SUBDIR, "pruneOutboundMedia");
   await pruneMediaStore(
     {
@@ -326,7 +326,7 @@ export async function pruneOutboundMedia(): Promise<void> {
 }
 
 export async function cleanOldMedia(ttlMs = DEFAULT_TTL_MS, options: CleanOldMediaOptions = {}) {
-  const context = captureOStateWorkerContext();
+  const context = captureAurotroneStateWorkerContext();
   await pruneNonPlaybackMedia(ttlMs, options);
   await pruneGeneratedHtmlProvenance(context);
 }

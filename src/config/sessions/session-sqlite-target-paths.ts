@@ -29,19 +29,19 @@ export function resolveUnsuffixedSqliteTargetFromSessionStorePath(storePath: str
   }
   const sessionsDir = path.dirname(resolved);
   if (path.basename(resolved) !== "sessions.json") {
-    const sqliteBaseName = path.basename(resolved, path.extname(resolved)) || "o-agent";
+    const sqliteBaseName = path.basename(resolved, path.extname(resolved)) || "aurotrone-agent";
     return { path: path.join(sessionsDir, `${sqliteBaseName}.sqlite`) };
   }
   if (path.basename(sessionsDir) !== "sessions") {
-    return { path: path.join(sessionsDir, "o-agent.sqlite") };
+    return { path: path.join(sessionsDir, "aurotrone-agent.sqlite") };
   }
   const agentDir = path.dirname(sessionsDir);
   if (path.basename(path.dirname(agentDir)) !== "agents") {
-    return { path: path.join(sessionsDir, "o-agent.sqlite") };
+    return { path: path.join(sessionsDir, "aurotrone-agent.sqlite") };
   }
   return {
     agentId: normalizeAgentId(path.basename(agentDir)),
-    path: path.join(agentDir, "agent", "o-agent.sqlite"),
+    path: path.join(agentDir, "agent", "aurotrone-agent.sqlite"),
   };
 }
 
@@ -92,7 +92,7 @@ export function parseSqliteTargetSuffixIndex(fileName: string, prefix: string): 
 }
 
 function resolveAgentIdFromSqliteDatabasePath(databasePath: string): string | undefined {
-  if (path.basename(databasePath) !== "o-agent.sqlite") {
+  if (path.basename(databasePath) !== "aurotrone-agent.sqlite") {
     return undefined;
   }
   const agentDbDir = path.dirname(databasePath);

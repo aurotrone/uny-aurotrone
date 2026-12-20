@@ -12,7 +12,7 @@ import { runCliProcessChild } from "./cli-process-child.test-helpers.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 it("keeps saved credentials on the configured registry when skill metadata selects another", async () => {
-  const root = tempDirs.make("o-skill-registry-auth-");
+  const root = tempDirs.make("aurotrone-skill-registry-auth-");
   const workspace = path.join(root, "workspace");
   const skillDir = path.join(workspace, "skills", "weather");
   const configPath = path.join(root, "aurotrone.json");
@@ -114,7 +114,7 @@ it("keeps saved credentials on the configured registry when skill metadata selec
 });
 
 it("drains complete scanner reports before a failed verification exits", async () => {
-  const root = tempDirs.make("o-verify-output-");
+  const root = tempDirs.make("aurotrone-verify-output-");
   const configPath = path.join(root, "aurotrone.json");
   await fs.writeFile(configPath, JSON.stringify({ agents: { defaults: { workspace: root } } }));
   const scannerReports = {

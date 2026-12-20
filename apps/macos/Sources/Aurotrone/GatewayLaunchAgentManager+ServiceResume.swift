@@ -89,7 +89,7 @@ extension GatewayLaunchAgentManager {
             isInferredLegacyInstall: command.isInferredLegacyInstall == true,
             sourcePrefix: command.sourcePrefix,
             selectsRelease: command.sourcePrefix?.last == stateDirectory
-                .appendingPathComponent("git-install/o/o.mjs").path)
+                .appendingPathComponent("git-install/aurotrone/aurotrone.mjs").path)
         if let error = self.serviceCommandPathError(for: cli) { throw GatewayHostingError(message: error) }
         return cli
     }

@@ -1,7 +1,7 @@
 import type {
   PluginConversationBinding,
   PluginHookInboundClaimEvent,
-} from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/plugin-entry";
 import { threadStartResult } from "./app-server/codex-app-server.test-fixtures.js";
 import type { CodexAppServerBindingStore } from "./app-server/session-binding.js";
 import { handleCodexConversationBindingResolved } from "./conversation-binding-hooks.js";

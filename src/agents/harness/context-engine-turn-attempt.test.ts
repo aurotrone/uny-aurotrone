@@ -16,9 +16,9 @@ import { readClosedTranscriptTurnInDatabase } from "../../config/sessions/sessio
 import type { ContextEngine } from "../../context-engine/types.js";
 import { createUserTurnTranscriptRecorder } from "../../sessions/user-turn-transcript.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
-import { SQLITE_SESSION_WRITER_QUEUES } from "../../state/o-agent-write-admission-state.js";
-import * as workerWriteAdmission from "../../state/o-agent-write-admission.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { SQLITE_SESSION_WRITER_QUEUES } from "../../state/aurotrone-agent-write-admission-state.js";
+import * as workerWriteAdmission from "../../state/aurotrone-agent-write-admission.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import {
@@ -48,7 +48,7 @@ const sessionDirs = useSessionStoreTempDirs(
       await cleanup();
       clearRuntimeConfigSnapshot();
     }),
-  "o-context-turn-range-",
+  "aurotrone-context-turn-range-",
 );
 
 async function seedTurnSession(
@@ -70,10 +70,10 @@ function createDurableLease() {
   return { commitTurn, lease, warn: vi.fn() };
 }
 
-async function holdWorker(database: ReturnType<typeof openOAgentDatabase>) {
+async function holdWorker(database: ReturnType<typeof openAurotroneAgentDatabase>) {
   const admitted = createDeferredCore();
   const release = createDeferredCore();
-  const worker = workerWriteAdmission.runOAgentWorkerWrite(
+  const worker = workerWriteAdmission.runAurotroneAgentWorkerWrite(
     { agentId: database.agentId, path: database.path },
     async () => {
       admitted.resolve();
@@ -137,7 +137,7 @@ async function createAcceptedTurnFixture(
     logicalTurnId: "logical-turn",
     role: "user" as const,
   };
-  const database = openOAgentDatabase({
+  const database = openAurotroneAgentDatabase({
     agentId: target.agentId,
     path: admission.storePath,
   });
@@ -240,7 +240,7 @@ describe("accepted context-engine turn finalization", () => {
       expect.objectContaining({
         role: "user",
         content: "Include the correction",
-        __o: expect.objectContaining({ steerTargetRunId: "running-turn" }),
+        __aurotrone: expect.objectContaining({ steerTargetRunId: "running-turn" }),
       }),
       expect.objectContaining({ role: "assistant", content: "Corrected answer" }),
     ]);
@@ -537,9 +537,9 @@ describe("accepted context-engine turn finalization", () => {
       const { worker, release: releaseWorker } = await holdWorker(turn.database);
       const submitted = createDeferredCore();
       let writeStarted = false;
-      const enqueue = workerWriteAdmission.runOAgentWorkerWrite;
+      const enqueue = workerWriteAdmission.runAurotroneAgentWorkerWrite;
       const submission = vi
-        .spyOn(workerWriteAdmission, "runOAgentWorkerWrite")
+        .spyOn(workerWriteAdmission, "runAurotroneAgentWorkerWrite")
         .mockImplementation(<T>(...args: Parameters<typeof enqueue<T>>) => {
           const [options, run, timing, signal] = args;
           const targetWrite = !("target" in options) && options.path === turn.database.path;

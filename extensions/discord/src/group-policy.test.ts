@@ -1,5 +1,5 @@
-import type { ChannelGroupContext } from "o/plugin-sdk/channel-contract";
-import type { OConfig } from "o/plugin-sdk/core";
+import type { ChannelGroupContext } from "aurotrone/plugin-sdk/channel-contract";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/core";
 import { afterEach, describe, expect, it } from "vitest";
 import { setDiscordPolicyBindings } from "./channel-policy-state.js";
 import {
@@ -7,8 +7,8 @@ import {
   resolveDiscordGroupToolPolicy as toolPolicy,
 } from "./group-policy.js";
 
-function createCfg(discord: Record<string, unknown>): OConfig {
-  return { channels: { discord } } as OConfig;
+function createCfg(discord: Record<string, unknown>): AurotroneConfig {
+  return { channels: { discord } } as AurotroneConfig;
 }
 
 function guildConfig(guild: Record<string, unknown>) {
@@ -19,7 +19,7 @@ const denied = { requireMention: true, tools: { deny: ["exec"] } };
 const allowed = { requireMention: false, tools: { allow: ["exec"] } };
 const allow = (name: string) => ({ allow: [name] });
 
-function group(cfg: OConfig, groupId: string, senderId?: string, accountId?: string) {
+function group(cfg: AurotroneConfig, groupId: string, senderId?: string, accountId?: string) {
   return { cfg, groupSpace: "guild", groupId, senderId, accountId };
 }
 

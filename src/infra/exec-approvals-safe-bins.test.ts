@@ -139,12 +139,12 @@ describe("exec approvals safe bins", () => {
       resolution: {
         kind: "executable" as const,
         rawExecutable: "echo",
-        resolvedPath: "/opt/o-test/bin/echo",
+        resolvedPath: "/opt/aurotrone-test/bin/echo",
         executableName: "echo",
       },
       safeBins: resolveSafeBins(["echo"]),
       safeBinProfiles,
-      trustedSafeBinDirs: new Set(["/opt/o-test/bin"]),
+      trustedSafeBinDirs: new Set(["/opt/aurotrone-test/bin"]),
     };
     expect(await evaluateSafeBinApproval({ ...params, argv: ["echo", "hello"] })).toBe(true);
     expect(await evaluateSafeBinApproval({ ...params, argv: ["echo", "hello", "world"] })).toBe(

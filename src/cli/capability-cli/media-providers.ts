@@ -5,12 +5,12 @@ import {
 } from "../../../packages/media-generation-core/src/capability-model-ref.js";
 import { parseGenerationModelRef } from "../../../packages/media-generation-core/src/model-ref.js";
 import { resolveAgentDir } from "../../agents/agent-scope.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createAudioModelBearerResolver } from "./audio-model-bearer.js";
 
 async function listRuntimeGenerationProviders(
   kind: "image" | "video" | "music",
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ) {
   if (kind === "image") {
     return (await import("../../image-generation/runtime.js")).listRuntimeImageGenerationProviders({
@@ -27,7 +27,7 @@ async function listRuntimeGenerationProviders(
 
 export async function listGenerationProviders(
   kind: "image" | "video" | "music",
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string,
 ) {
   const providers = await listRuntimeGenerationProviders(kind, cfg);
@@ -85,7 +85,7 @@ export async function listGenerationProviders(
 
 export async function listUnderstandingProviders(
   kind: "audio" | "video",
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string,
 ) {
   const [

@@ -62,7 +62,7 @@ it.each([
       "sr-only",
     );
     expect(buttons[0]!.querySelector(".chat-details-subagents__spinner")).not.toBeNull();
-    expect(buttons[0]!.querySelector("o-elapsed-time")?.textContent).toBeTruthy();
+    expect(buttons[0]!.querySelector("aurotrone-elapsed-time")?.textContent).toBeTruthy();
     buttons[0]!.click();
     expect(openChild).toHaveBeenLastCalledWith("child-1");
     buttons[1]!.click();

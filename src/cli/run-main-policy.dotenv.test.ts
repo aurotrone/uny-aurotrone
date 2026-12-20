@@ -9,7 +9,7 @@ describe("shouldLoadCliDotEnv gateway.env fallback", () => {
   let root: string;
 
   beforeEach(() => {
-    root = fs.mkdtempSync(path.join(os.tmpdir(), "o-cli-dotenv-"));
+    root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-cli-dotenv-"));
     fs.mkdirSync(path.join(root, "home"));
     fs.mkdirSync(path.join(root, "work"));
     vi.spyOn(process, "cwd").mockReturnValue(path.join(root, "work"));
@@ -28,7 +28,7 @@ describe("shouldLoadCliDotEnv gateway.env fallback", () => {
   });
 
   it("loads dotenv when gateway.env is the only env file", () => {
-    writeHomeFile(".config/o/gateway.env", "AUROTRONE_GATEWAY_PASSWORD=from-fallback\n");
+    writeHomeFile(".config/aurotrone/gateway.env", "AUROTRONE_GATEWAY_PASSWORD=from-fallback\n");
 
     expect(shouldLoadCliDotEnv(true)).toBe(true);
     expect(shouldLoadCliDotEnv(false)).toBe(false);
@@ -45,7 +45,7 @@ describe("shouldLoadCliDotEnv gateway.env fallback", () => {
   });
 
   it("ignores the fallback under an explicit non-default state dir", () => {
-    writeHomeFile(".config/o/gateway.env", "AUROTRONE_GATEWAY_PASSWORD=from-fallback\n");
+    writeHomeFile(".config/aurotrone/gateway.env", "AUROTRONE_GATEWAY_PASSWORD=from-fallback\n");
     vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "custom-state"));
 
     expect(shouldLoadCliDotEnv(true)).toBe(false);
@@ -54,7 +54,7 @@ describe("shouldLoadCliDotEnv gateway.env fallback", () => {
   it("ignores the default gateway.env for a profile selected by environment", () => {
     vi.stubEnv("AUROTRONE_PROFILE", "work");
     vi.stubEnv("AUROTRONE_PROFILE_PROBE", undefined);
-    writeHomeFile(".config/o/gateway.env", "AUROTRONE_PROFILE_PROBE=from-gateway-env\n");
+    writeHomeFile(".config/aurotrone/gateway.env", "AUROTRONE_PROFILE_PROBE=from-gateway-env\n");
 
     expect(shouldLoadCliDotEnv(true)).toBe(false);
     loadCliDotEnv();

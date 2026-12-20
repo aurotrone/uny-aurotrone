@@ -1,7 +1,7 @@
 import path from "node:path";
 import { observeDiagnosticsTimelinePhases } from "../../infra/diagnostics-timeline.js";
 import { redactSensitiveText } from "../../logging/redact.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import type { WorkspaceStateGuard } from "../workspace-state-store.worker-contract.js";
 import { timeWorktreePreparationPhase } from "../worktrees/preparation-timing.js";
 import { resolveSandboxDependencyStore } from "./config-contract.js";
@@ -31,7 +31,7 @@ import {
 } from "./registry.js";
 import type { SandboxConfig, SandboxDockerConfig } from "./types.js";
 
-const CONTAINER_PREFIX = "o-deps-";
+const CONTAINER_PREFIX = "aurotrone-deps-";
 const SCOPE_PREFIX = "worktree-dependencies:";
 const DEPENDENCY_PHASE = "attempt.setup.sandbox.workspace_selection.prepare.reconcile.dependency";
 
@@ -52,10 +52,10 @@ function dependencyDockerConfig(cfg: SandboxConfig, image: string): SandboxDocke
     containerPrefix: CONTAINER_PREFIX,
     env: {
       CI: "1",
-      HOME: "/tmp/o-deps",
-      XDG_CONFIG_HOME: "/tmp/o-deps/config",
-      XDG_DATA_HOME: "/tmp/o-deps/data",
-      XDG_STATE_HOME: "/tmp/o-deps/state",
+      HOME: "/tmp/aurotrone-deps",
+      XDG_CONFIG_HOME: "/tmp/aurotrone-deps/config",
+      XDG_DATA_HOME: "/tmp/aurotrone-deps/data",
+      XDG_STATE_HOME: "/tmp/aurotrone-deps/state",
       ...(storeDir !== undefined ? { PNPM_CONFIG_STORE_DIR: storeDir } : {}),
     },
     setupCommand: undefined,
@@ -114,7 +114,7 @@ export async function retireSandboxDependencyTemplate(
   stateGuard?: WorkspaceStateGuard,
 ): Promise<void> {
   using phases = observeDiagnosticsTimelinePhases(`${DEPENDENCY_PHASE}.retire.registry`);
-  const context = captureOStateWorkerContext();
+  const context = captureAurotroneStateWorkerContext();
   const assertOwner = () => {
     context.admission.assertCurrent();
     rollbackGuard();
@@ -141,7 +141,7 @@ export async function retireSandboxDependencyBuilder(
   stateGuard?: WorkspaceStateGuard,
 ): Promise<void> {
   using phases = observeDiagnosticsTimelinePhases(`${DEPENDENCY_PHASE}.retire.lock`);
-  const context = captureOStateWorkerContext();
+  const context = captureAurotroneStateWorkerContext();
   await withSandboxRegistryEntryLock(
     candidate,
     async () => {
@@ -264,7 +264,7 @@ export async function prepareSandboxDependencyTemplate(params: {
     docker: identity.docker,
   });
   assertCurrent();
-  const context = captureOStateWorkerContext();
+  const context = captureAurotroneStateWorkerContext();
   return await withSandboxRegistrySettlement(context, async () => {
     const use = await acquireSandboxRuntimeUse(
       { scopeKey: `${SCOPE_PREFIX}${params.scopeKey}`, workspaceDir: directory },
@@ -337,7 +337,7 @@ export async function prepareSandboxDependencyTemplate(params: {
         /ENOSPC|no\s+space\s+left\s+on\s+device/iu.test(`${installed.stdout}\n${installed.stderr}`)
       ) {
         throw new SandboxDependencyPreparationError(
-          "Sandbox dependency installation ran out of space. Check free bytes and inodes in /tmp/o-deps and the workspace. For a full temporary pnpm store, set sandbox.docker.env.PNPM_CONFIG_STORE_DIR to a disk-backed workspace path, then retry.",
+          "Sandbox dependency installation ran out of space. Check free bytes and inodes in /tmp/aurotrone-deps and the workspace. For a full temporary pnpm store, set sandbox.docker.env.PNPM_CONFIG_STORE_DIR to a disk-backed workspace path, then retry.",
         );
       }
       const tail = redactSensitiveText(`${installed.stdout}\n${installed.stderr}`, {

@@ -1,27 +1,27 @@
 import type { SqliteWorkerCommand } from "../infra/sqlite-worker-contract.js";
 import { requestSqliteWorkerOperationAdmission } from "../infra/sqlite-worker-operation-admission.js";
-import { releaseExitedOAgentDatabaseLeaseInDatabase } from "./o-agent-db-lease-rows.js";
-import { requireOStateDatabaseIdentity } from "./o-state-db-cache.js";
-import type { OStateDatabase } from "./o-state-db-contract.js";
-import { runOStateWriteTransaction } from "./o-state-db.js";
-import type { OStateWorkerCleanupOperations } from "./o-state-worker-contract.js";
+import { releaseExitedAurotroneAgentDatabaseLeaseInDatabase } from "./aurotrone-agent-db-lease-rows.js";
+import { requireAurotroneStateDatabaseIdentity } from "./aurotrone-state-db-cache.js";
+import type { AurotroneStateDatabase } from "./aurotrone-state-db-contract.js";
+import { runAurotroneStateWriteTransaction } from "./aurotrone-state-db.js";
+import type { AurotroneStateWorkerCleanupOperations } from "./aurotrone-state-worker-contract.js";
 
 export function executeAgentDatabaseCleanupCommand(
   command: SqliteWorkerCommand<
-    Pick<OStateWorkerCleanupOperations, "agentDatabases.releaseExitedLease">
+    Pick<AurotroneStateWorkerCleanupOperations, "agentDatabases.releaseExitedLease">
   >,
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   env: NodeJS.ProcessEnv,
 ): void {
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     (current) => {
       if (
         current.path !== command.input.sharedStatePath ||
-        requireOStateDatabaseIdentity(current).key !== command.input.sharedStateIdentity
+        requireAurotroneStateDatabaseIdentity(current).key !== command.input.sharedStateIdentity
       ) {
         throw new Error("Retired agent cleanup cannot adopt a replacement shared database");
       }
-      releaseExitedOAgentDatabaseLeaseInDatabase(
+      releaseExitedAurotroneAgentDatabaseLeaseInDatabase(
         current.db,
         command.input,
         command.input.outcome,

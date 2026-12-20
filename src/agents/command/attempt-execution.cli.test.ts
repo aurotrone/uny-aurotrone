@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { registerGeneratedMediaTaskActivity } from "../../agents/media-generation-activity.js";
 import { persistAcpDispatchTranscript } from "../../auto-reply/reply/dispatch-acp-transcript.runtime.js";
@@ -24,7 +24,7 @@ import {
 import { clearSessionStoreCacheForTest } from "../../config/sessions/store-writer-state.js";
 import { applyAssistantDeliveryDirectives } from "../../config/sessions/transcript-assistant-delivery.js";
 import type { ModelDefinitionConfig } from "../../config/types.models.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveMcpLoopbackScopedTools } from "../../gateway/mcp-http.runtime.js";
 import { getAgentEventLifecycleGeneration } from "../../infra/agent-events.js";
 import type { PluginMetadataSnapshot } from "../../plugins/plugin-metadata-snapshot.types.js";
@@ -128,7 +128,7 @@ vi.mock("../cli-runner/cli-live-session-registry.js", () => ({
 
 vi.mock("../model-selection.js", async () => ({
   ...(await vi.importActual<typeof import("../model-selection.js")>("../model-selection.js")),
-  isCliProvider: (provider: string, _cfg?: OConfig) => {
+  isCliProvider: (provider: string, _cfg?: AurotroneConfig) => {
     const normalized = provider.trim().toLowerCase();
     return ["claude-cli", "codex-cli", "google-gemini-cli"].includes(normalized);
   },
@@ -227,7 +227,7 @@ function settledCliResult(
 }
 
 describe("CLI attempt execution", () => {
-  const fixtureRoot = createSuiteTempRootTracker({ prefix: "o-cli-attempt-suite-" });
+  const fixtureRoot = createSuiteTempRootTracker({ prefix: "aurotrone-cli-attempt-suite-" });
   let suiteRoot: string;
   let agentDir: string;
   let tmpDir: string;
@@ -241,12 +241,12 @@ describe("CLI attempt execution", () => {
     await fs.mkdir(agentDir, { recursive: true });
   });
 
-  async function runOEmbeddedAttemptForTest(
+  async function runAurotroneEmbeddedAttemptForTest(
     overrides: Omit<
       Partial<RunAgentAttemptOverrides>,
       "agentDir" | "workspaceDir" | "sessionEntry"
     > & {
-      config?: OConfig;
+      config?: AurotroneConfig;
       sessionEntry?: Partial<SessionEntry>;
       additionalSessionEntries?: Record<string, Partial<SessionEntry>>;
     } = {},
@@ -564,7 +564,7 @@ describe("CLI attempt execution", () => {
     runId: string;
     privateCompletion?: true;
     configuredSelection?: {
-      cfg: OConfig;
+      cfg: AurotroneConfig;
       opts: RunAgentAttemptParams["opts"];
       metadataSnapshot: PluginMetadataSnapshot;
     };
@@ -578,7 +578,7 @@ describe("CLI attempt execution", () => {
       import("../agent-command-execution-identity.js"),
       import("./run-embedded-attempt.js"),
     ]);
-    const cfg: OConfig = params.configuredSelection?.cfg ?? {
+    const cfg: AurotroneConfig = params.configuredSelection?.cfg ?? {
       agents: {
         defaults: { model: { primary: "claude-cli/sonnet", fallbacks: ["claude-cli/opus"] } },
       },
@@ -754,7 +754,7 @@ describe("CLI attempt execution", () => {
           },
     );
     const sessionStore = { [sessionKey]: sessionEntry };
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       session: { store: storePath },
       agents: {
         entries: { main: { workspace: tmpDir } },
@@ -1053,11 +1053,11 @@ describe("CLI attempt execution", () => {
   });
 
   function makeClaudeCliSessionEntry(
-    oSessionId: string,
+    aurotroneSessionId: string,
     cliSessionId: string,
   ): SessionEntry {
     return {
-      sessionId: oSessionId,
+      sessionId: aurotroneSessionId,
       updatedAt: Date.now(),
       cliSessionBindings: {
         "claude-cli": {
@@ -1405,7 +1405,7 @@ describe("CLI attempt execution", () => {
     });
     setTestEnvValue("HOME", homeDir);
     await fs.mkdir(projectsDir, { recursive: true });
-    const sessionEntry = makeClaudeCliSessionEntry("o-sid", cliSessionId);
+    const sessionEntry = makeClaudeCliSessionEntry("aurotrone-sid", cliSessionId);
     const { sessionStore, runCli } = await createCliSession(sessionKey, sessionEntry);
     hasClaudeSessionMock.mockReturnValue(true);
     runCliAgentMock.mockResolvedValueOnce(makeCliResult("ok", cliSessionId));
@@ -1420,7 +1420,7 @@ describe("CLI attempt execution", () => {
     expect(hasClaudeSessionMock).toHaveBeenCalledWith({
       backendId: "claude-cli",
       agentId: "main",
-      sessionId: "o-sid",
+      sessionId: "aurotrone-sid",
       sessionKey,
     });
     expectBindingIds(sessionStore, sessionKey, cliSessionId);
@@ -1430,7 +1430,7 @@ describe("CLI attempt execution", () => {
     name: string;
     entry?: Partial<SessionEntry>;
     profiles: () => Parameters<typeof saveTestAuthProfiles>[1];
-    order?: NonNullable<OConfig["auth"]>["order"];
+    order?: NonNullable<AurotroneConfig["auth"]>["order"];
     expectedProfile?: string;
     expectedSource?: "auto" | "user";
     error?: RegExp;
@@ -1484,7 +1484,7 @@ describe("CLI attempt execution", () => {
     },
   ])("$name", async ({ entry, profiles, order, expectedProfile, expectedSource, error }) => {
     const sessionKey = "agent:main:direct:gemini-cli-auth";
-    const sessionEntry = makeSessionEntry("o-session-gemini", entry);
+    const sessionEntry = makeSessionEntry("aurotrone-session-gemini", entry);
     const sessionStore = error
       ? { [sessionKey]: sessionEntry }
       : await seedSessionStore(sessionKey, sessionEntry);
@@ -1725,7 +1725,7 @@ describe("CLI attempt execution", () => {
         content: [{ type: "text", text: finalText }],
         stopReason,
       });
-      expect(messages[1]).toHaveProperty("oDelivery.mediaUrls", ["./report.png"]);
+      expect(messages[1]).toHaveProperty("aurotroneDelivery.mediaUrls", ["./report.png"]);
     },
   );
 
@@ -1751,7 +1751,7 @@ describe("CLI attempt execution", () => {
       expect.objectContaining({
         role: "user",
         content: "",
-        __o: {
+        __aurotrone: {
           media: [
             expect.objectContaining({
               path: "/media/inbound/image-1.png",
@@ -1832,7 +1832,7 @@ describe("CLI attempt execution", () => {
     const cli = provider === "claude-cli";
     const model = cli ? "opus" : "gpt-5.4";
     const sessionKey = `agent:main:direct:${provider}-announce`;
-    const sessionEntry = makeSessionEntry(`o-session-${provider}-announce`);
+    const sessionEntry = makeSessionEntry(`aurotrone-session-${provider}-announce`);
     const sessionStore = createSubagentAnnounceSessionStore(sessionKey, sessionEntry, testCase);
     await writeSessionStoreSeed(sessionStore);
     const selectedRunner = cli ? runCliAgentMock : runEmbeddedAgentMock;
@@ -1889,7 +1889,7 @@ describe("CLI attempt execution", () => {
       const runId = `run-command-fallback-delegation-${String(isFallbackRetry)}-${expected}`;
       const sessionKey = `agent:main:direct:${runId}`;
       const { runCli } = await createCliSession(sessionKey, makeSessionEntry(`session-${runId}`));
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         session: { store: storePath },
         ...cliRuntimeConfig("anthropic/claude-opus-4-7", "claude-cli"),
       };
@@ -1938,7 +1938,7 @@ describe("CLI attempt execution", () => {
           inputProvenance: { kind: "inter_session" as const, sourceTool },
         };
         if (backend === "embedded") {
-          const run = await runOEmbeddedAttemptForTest({ sessionKey, opts });
+          const run = await runAurotroneEmbeddedAttemptForTest({ sessionKey, opts });
           expect(run.sessionKey).toBe(sessionKey);
           expect(run.sandboxSessionKey).toBe(runtimePolicySessionKey);
         } else {
@@ -2013,7 +2013,7 @@ describe("CLI attempt execution", () => {
       });
       expect(fallbackRuntimeState.originRuntime).toBe("cli");
 
-      const fallbackArg = await runOEmbeddedAttemptForTest({
+      const fallbackArg = await runAurotroneEmbeddedAttemptForTest({
         isFallbackRetry: true,
         fallbackRuntimeState,
         opts: { images, bootstrapContextMode },
@@ -2072,7 +2072,7 @@ describe("CLI attempt execution", () => {
   });
 
   it("suppresses live stream output for hidden internal runs", async () => {
-    const embeddedArg = await runOEmbeddedAttemptForTest({
+    const embeddedArg = await runAurotroneEmbeddedAttemptForTest({
       opts: { lane: "subagent", sessionEffects: "internal" },
       runId: "internal-subagent-stream",
     });
@@ -2107,7 +2107,7 @@ describe("CLI attempt execution", () => {
       replyInstruction: "Review and continue.",
     }));
 
-    const embeddedArg = await runOEmbeddedAttemptForTest({
+    const embeddedArg = await runAurotroneEmbeddedAttemptForTest({
       runId,
       sessionKey: requesterSessionKey,
       modelOverride: "glm-4.5",
@@ -2156,7 +2156,7 @@ describe("CLI attempt execution", () => {
     const images = [{ type: "image" as const, data: "aGVsbG8=", mimeType: "image/png" }];
     const fallbackRuntimeState: NonNullable<RunAgentAttemptParams["fallbackRuntimeState"]> = {};
 
-    const firstArg = await runOEmbeddedAttemptForTest({
+    const firstArg = await runAurotroneEmbeddedAttemptForTest({
       runId: "raw-cli-shaped-origin",
       providerOverride: "claude-cli",
       modelOverride: "claude-opus-4-7",
@@ -2166,7 +2166,7 @@ describe("CLI attempt execution", () => {
     expect(fallbackRuntimeState.originRuntime).toBe("embedded");
     expect(firstArg.images).toEqual(images);
 
-    const retryArg = await runOEmbeddedAttemptForTest({
+    const retryArg = await runAurotroneEmbeddedAttemptForTest({
       runId: "raw-cli-shaped-origin-retry",
       providerOverride: "claude-cli",
       modelOverride: "claude-opus-4-7",
@@ -2220,7 +2220,7 @@ describe("CLI attempt execution", () => {
     }: RestrictedCompletion) => {
       const sessionKey = "agent:main:direct:claude-announce-unverified";
       const sessionEntry = makeSessionEntry(
-        "o-session-cli-announce-unverified",
+        "aurotrone-session-cli-announce-unverified",
         execHost ? { execHost } : {},
       );
       const sessionStore = seedChildLineage

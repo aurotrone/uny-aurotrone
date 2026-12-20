@@ -2,14 +2,14 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { OConfig, PluginRuntime } from "../runtime-api.js";
+import type { AurotroneConfig, PluginRuntime } from "../runtime-api.js";
 import { maybeCreateDynamicAgent } from "./dynamic-agent.js";
 import type { FeishuConfig } from "./types.js";
 
 let tempRoot: string;
 
 beforeEach(async () => {
-  tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "o-feishu-agent-"));
+  tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "aurotrone-feishu-agent-"));
 });
 
 afterEach(async () => {
@@ -19,9 +19,9 @@ afterEach(async () => {
 async function scenario(
   cfg = createConfig(),
   options: {
-    request?: OConfig;
-    mutation?: OConfig;
-    persisted?: OConfig;
+    request?: AurotroneConfig;
+    mutation?: AurotroneConfig;
+    persisted?: AurotroneConfig;
     call?: Parameters<typeof createAgent>[2];
   } = {},
 ) {
@@ -29,7 +29,7 @@ async function scenario(
   const commitConfig = vi.fn();
   const mutateConfigFile = vi.fn(
     async (params: {
-      mutate: (draft: OConfig, context: { snapshot: never; previousHash: null }) => unknown;
+      mutate: (draft: AurotroneConfig, context: { snapshot: never; previousHash: null }) => unknown;
     }) => {
       const draft = structuredClone(options.mutation ?? runtimeCfg);
       const result = await params.mutate(draft, { snapshot: {} as never, previousHash: null });
@@ -58,8 +58,8 @@ function createDynamicConfig() {
 }
 
 function createCanonicalAgentRoster(
-  entries: NonNullable<OConfig["agents"]>["entries"] = {},
-): OConfig["agents"] {
+  entries: NonNullable<AurotroneConfig["agents"]>["entries"] = {},
+): AurotroneConfig["agents"] {
   return {
     ownership: "explicit",
     defaults: { systemAgent: { agentId: "main" } },
@@ -69,8 +69,8 @@ function createCanonicalAgentRoster(
 
 function createConfig(
   feishu: Partial<FeishuConfig> = {},
-  entries: NonNullable<OConfig["agents"]>["entries"] = {},
-): OConfig {
+  entries: NonNullable<AurotroneConfig["agents"]>["entries"] = {},
+): AurotroneConfig {
   return {
     channels: { feishu: { dynamicAgentCreation: createDynamicConfig(), ...feishu } },
     agents: createCanonicalAgentRoster(entries),
@@ -103,7 +103,7 @@ async function expectNoDirectories() {
 }
 
 function createAgent(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   runtime: PluginRuntime,
   overrides: Partial<Omit<Parameters<typeof maybeCreateDynamicAgent>[0], "cfg" | "runtime">> = {},
 ) {
@@ -132,7 +132,7 @@ it.each([
         ? { dynamicAgentCreation: { ...createDynamicConfig(), maxAgents: 1 } }
         : {},
   );
-  const mutation: OConfig = {
+  const mutation: AurotroneConfig = {
     ...cfg,
     ...(policy === "non-peer route added inside lock"
       ? { bindings: [{ agentId: "main", match: { channel: "feishu", accountId: "default" } }] }
@@ -141,7 +141,7 @@ it.each([
         : {}),
   };
   const canCreateForConfig = vi
-    .fn<(cfg: OConfig) => Promise<boolean>>()
+    .fn<(cfg: AurotroneConfig) => Promise<boolean>>()
     .mockResolvedValueOnce(policy !== "ingress denied")
     .mockResolvedValue(policy !== "ingress revoked inside lock");
   const { result, commitConfig, mutateConfigFile } = await scenario(cfg, {
@@ -217,7 +217,7 @@ it("preserves concurrent runtime config when creating from a stale request snaps
   const currentCfg = {
     ...createConfig({}, { "feishu-ou_existing": existingAgent() }),
     bindings: [binding("feishu-ou_existing", undefined, "ou_existing")],
-  } as OConfig;
+  } as AurotroneConfig;
   const { result } = await scenario(currentCfg, {
     request: { agents: createCanonicalAgentRoster(), bindings: [] },
   });
@@ -251,7 +251,7 @@ it("returns runtime current binding even when config writes are disabled", async
     channels: { feishu: { configWrites: false } },
     agents: createCanonicalAgentRoster({ "feishu-ou_sender": existingAgent() }),
     bindings: [binding("feishu-ou_sender")],
-  } as OConfig;
+  } as AurotroneConfig;
   const { result, mutateConfigFile } = await scenario(currentCfg, {
     request: { agents: createCanonicalAgentRoster(), bindings: [] },
   });

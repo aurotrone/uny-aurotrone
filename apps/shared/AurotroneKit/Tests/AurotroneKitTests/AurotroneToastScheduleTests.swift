@@ -1,13 +1,13 @@
 import Foundation
-import OChatUI
+import AurotroneChatUI
 import Testing
 
-struct OToastScheduleTests {
+struct AurotroneToastScheduleTests {
     private let start = ContinuousClock.now
-    private let undo = OToast.Action(title: "Undo") {}
+    private let undo = AurotroneToast.Action(title: "Undo") {}
 
     @Test func `a plain toast leaves after two seconds`() {
-        var schedule = OToastSchedule()
+        var schedule = AurotroneToastSchedule()
         schedule.post(.copied(), at: self.start, assistiveTechnologyRunning: false)
 
         do { let expired = schedule.expire(at: self.start + .milliseconds(1999))
@@ -21,8 +21,8 @@ struct OToastScheduleTests {
     }
 
     @Test func `a toast with an action leaves after five seconds`() {
-        var schedule = OToastSchedule()
-        schedule.post(OToast("Archived", action: self.undo), at: self.start, assistiveTechnologyRunning: false)
+        var schedule = AurotroneToastSchedule()
+        schedule.post(AurotroneToast("Archived", action: self.undo), at: self.start, assistiveTechnologyRunning: false)
 
         do { let expired = schedule.expire(at: self.start + .milliseconds(4999))
             #expect(!expired)
@@ -33,10 +33,10 @@ struct OToastScheduleTests {
     }
 
     @Test func `a new toast replaces the current one and starts its own timer`() {
-        var schedule = OToastSchedule()
+        var schedule = AurotroneToastSchedule()
         let first = schedule.post(.copied(), at: self.start, assistiveTechnologyRunning: false)
         let second = schedule.post(
-            OToast("Archived", action: self.undo),
+            AurotroneToast("Archived", action: self.undo),
             at: self.start + .seconds(1),
             assistiveTechnologyRunning: false)
 
@@ -53,7 +53,7 @@ struct OToastScheduleTests {
     }
 
     @Test func `dismissing a replaced toast leaves the new one alone`() {
-        var schedule = OToastSchedule()
+        var schedule = AurotroneToastSchedule()
         let first = schedule.post(.copied(), at: self.start, assistiveTechnologyRunning: false)
         let second = schedule.post(.copied("Path copied"), at: self.start, assistiveTechnologyRunning: false)
 
@@ -64,7 +64,7 @@ struct OToastScheduleTests {
     }
 
     @Test func `a touch holds the timer and gives back the time left`() {
-        var schedule = OToastSchedule()
+        var schedule = AurotroneToastSchedule()
         schedule.post(.copied(), at: self.start, assistiveTechnologyRunning: false)
 
         schedule.hold(at: self.start + .milliseconds(500))
@@ -82,7 +82,7 @@ struct OToastScheduleTests {
     }
 
     @Test func `a toast posted under a finger waits for the finger to lift`() {
-        var schedule = OToastSchedule()
+        var schedule = AurotroneToastSchedule()
         schedule.post(.copied(), at: self.start, assistiveTechnologyRunning: false)
         schedule.hold(at: self.start)
         schedule.post(.copied("Path copied"), at: self.start + .seconds(1), assistiveTechnologyRunning: false)
@@ -97,9 +97,9 @@ struct OToastScheduleTests {
     }
 
     @Test func `with VoiceOver or Switch Control a toast with an action stays until dismissed`() {
-        var schedule = OToastSchedule()
+        var schedule = AurotroneToastSchedule()
         let id = schedule.post(
-            OToast("Archived", action: self.undo),
+            AurotroneToast("Archived", action: self.undo),
             at: self.start,
             assistiveTechnologyRunning: true)
 
@@ -111,15 +111,15 @@ struct OToastScheduleTests {
     }
 
     @Test func `with VoiceOver a toast without an action still leaves on time`() {
-        #expect(OToastSchedule.lifetime(for: .copied(), assistiveTechnologyRunning: true) == .seconds(2))
+        #expect(AurotroneToastSchedule.lifetime(for: .copied(), assistiveTechnologyRunning: true) == .seconds(2))
     }
 
     @MainActor
     @Test func `the presenter runs the action once and dismisses the toast`() throws {
         @MainActor final class Counter { var runs = 0 }
         let counter = Counter()
-        let presenter = OToastPresenter()
-        presenter.post(OToast("Archived", action: .init(title: "Undo") { counter.runs += 1 }))
+        let presenter = AurotroneToastPresenter()
+        presenter.post(AurotroneToast("Archived", action: .init(title: "Undo") { counter.runs += 1 }))
         let id = try #require(presenter.current?.id)
 
         presenter.performAction(id: id)
@@ -130,20 +130,20 @@ struct OToastScheduleTests {
     }
 
     @Test func `a one-sentence toast reads without a closing period`() {
-        #expect(OToast.failure("Couldn’t send your message.").text == "Couldn’t send your message")
-        #expect(OToast.copied("Command copied").text == "Command copied")
-        #expect(OToast("Couldn’t use the camera.", kind: .error).text == "Couldn’t use the camera")
+        #expect(AurotroneToast.failure("Couldn’t send your message.").text == "Couldn’t send your message")
+        #expect(AurotroneToast.copied("Command copied").text == "Command copied")
+        #expect(AurotroneToast("Couldn’t use the camera.", kind: .error).text == "Couldn’t use the camera")
         // An ellipsis and a message of more than one sentence keep their punctuation.
-        #expect(OToast("Saving...").text == "Saving...")
-        #expect(OToast("Saving…").text == "Saving…")
-        #expect(OToast.failure("Couldn’t connect. Check this host’s address.").text
+        #expect(AurotroneToast("Saving...").text == "Saving...")
+        #expect(AurotroneToast("Saving…").text == "Saving…")
+        #expect(AurotroneToast.failure("Couldn’t connect. Check this host’s address.").text
             == "Couldn’t connect. Check this host’s address.")
         // Other scripts close a sentence with their own mark, and a period inside a quoted name ends nothing.
-        #expect(OToast.failure("このセッションを開けませんでした。").text == "このセッションを開けませんでした")
-        #expect(OToast.failure("इस सत्र को नहीं खोला जा सका।").text == "इस सत्र को नहीं खोला जा सका")
-        #expect(OToast.failure("接続できません。アドレスを確認してください。").text
+        #expect(AurotroneToast.failure("このセッションを開けませんでした。").text == "このセッションを開けませんでした")
+        #expect(AurotroneToast.failure("इस सत्र को नहीं खोला जा सका।").text == "इस सत्र को नहीं खोला जा सका")
+        #expect(AurotroneToast.failure("接続できません。アドレスを確認してください。").text
             == "接続できません。アドレスを確認してください。")
-        #expect(OToast.failure("Couldn’t fork “Dr. Smith”.").text == "Couldn’t fork “Dr. Smith”")
-        #expect(OToast.failure("Couldn’t fork “Release notes”.").text == "Couldn’t fork “Release notes”")
+        #expect(AurotroneToast.failure("Couldn’t fork “Dr. Smith”.").text == "Couldn’t fork “Dr. Smith”")
+        #expect(AurotroneToast.failure("Couldn’t fork “Release notes”.").text == "Couldn’t fork “Release notes”")
     }
 }

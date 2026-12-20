@@ -15,7 +15,7 @@ import {
   resolveBootstrapTotalMaxChars,
   USER_BOOTSTRAP_MAX_CHARS,
 } from "../agents/embedded-agent-helpers/bootstrap.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
 let integerFormatter: Intl.NumberFormat | undefined;
 
@@ -41,7 +41,7 @@ function formatCauses(causes: Array<"per-file-limit" | "total-limit">): string {
 }
 
 export async function collectBootstrapFileSize(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   workspaceDir: string,
   agentId?: string,
 ) {
@@ -75,7 +75,7 @@ export async function collectBootstrapFileSize(
   };
 }
 
-export async function noteBootstrapFileSize(cfg: OConfig) {
+export async function noteBootstrapFileSize(cfg: AurotroneConfig) {
   const defaultAgentId = tryResolveDefaultAgentId(cfg);
   const agentIds = listAgentIds(cfg);
   let defaultAnalysis: ReturnType<typeof analyzeBootstrapBudget> | undefined;

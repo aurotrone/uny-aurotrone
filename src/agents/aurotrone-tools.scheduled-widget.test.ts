@@ -1,14 +1,14 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../config/io.js";
 import { isAgentToolExecutionAvailable } from "./agent-tool-availability.js";
-import { createOCodingTools, createOCodingToolsAsync } from "./agent-tools.js";
+import { createAurotroneCodingTools, createAurotroneCodingToolsAsync } from "./agent-tools.js";
 import { resolveEmbeddedAttemptToolConstructionPlan } from "./embedded-agent-runner/run/attempt-tool-construction-plan.js";
-import { createOTools } from "./o-tools.js";
-import { createOOnlyToolConstructionPlan } from "./test-helpers/tool-construction-plan.js";
+import { createAurotroneTools } from "./aurotrone-tools.js";
+import { createAurotroneOnlyToolConstructionPlan } from "./test-helpers/tool-construction-plan.js";
 import * as gateway from "./tools/in-process-gateway.js";
 
-vi.mock("./o-plugin-tools.js", () => ({
-  resolveOPluginToolsForOptions: () => [],
+vi.mock("./aurotrone-plugin-tools.js", () => ({
+  resolveAurotronePluginToolsForOptions: () => [],
 }));
 beforeEach(() => setRuntimeConfigSnapshot({}));
 afterEach(() => {
@@ -16,14 +16,14 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-function widget(tools: ReturnType<typeof createOTools>) {
+function widget(tools: ReturnType<typeof createAurotroneTools>) {
   return tools.find((candidate) => candidate.name === "show_widget");
 }
-function createWidget(options: Parameters<typeof createOTools>[0]) {
-  return widget(createOTools(options));
+function createWidget(options: Parameters<typeof createAurotroneTools>[0]) {
+  return widget(createAurotroneTools(options));
 }
 
-function expectPinnedOnlySchema(tools: ReturnType<typeof createOTools>): void {
+function expectPinnedOnlySchema(tools: ReturnType<typeof createAurotroneTools>): void {
   expect(widget(tools)?.requiredClientCaps).toBeUndefined();
   expect(widget(tools)).toMatchObject({
     parameters: { required: expect.arrayContaining(["pin"]), properties: { pin: { const: true } } },
@@ -41,15 +41,15 @@ it("applies tool policy to recovered dashboard authoring", async () => {
   const options = {
     sessionKey: "agent:main:dashboard:recovered",
     pinnedWidgetAuthoring: true,
-    toolConstructionPlan: createOOnlyToolConstructionPlan(),
+    toolConstructionPlan: createAurotroneOnlyToolConstructionPlan(),
   };
-  expectPinnedOnlySchema(createOCodingTools(options));
-  expectPinnedOnlySchema(await createOCodingToolsAsync({ ...options, clientCaps: [] }));
+  expectPinnedOnlySchema(createAurotroneCodingTools(options));
+  expectPinnedOnlySchema(await createAurotroneCodingToolsAsync({ ...options, clientCaps: [] }));
   for (const listingClientCaps of [[], ["tool-events"]]) {
-    const listed = widget(createOCodingTools({ ...options, listingClientCaps }));
+    const listed = widget(createAurotroneCodingTools({ ...options, listingClientCaps }));
     expect(listed && isAgentToolExecutionAvailable(listed)).toBe(false);
   }
-  const deniedTools = createOCodingTools({
+  const deniedTools = createAurotroneCodingTools({
     ...options,
     config: { tools: { deny: ["show_widget"] } },
   });
@@ -74,7 +74,7 @@ it.each([
 it("lets a server-authorized canvas cap select pinned widget authoring", () => {
   const toolsAllow = ["canvas"];
   const plan = resolveEmbeddedAttemptToolConstructionPlan({ toolsAllow });
-  const tools = createOCodingTools({
+  const tools = createAurotroneCodingTools({
     sessionKey: "agent:main:dashboard:scheduled",
     scheduledToolPolicy: { version: 1, mode: "trusted" },
     runtimeToolAllowlist: plan.runtimeToolAllowlist,
@@ -116,12 +116,12 @@ it("pins from a recovered turn that keeps the session's inline widget catalog", 
   expect(recovered?.description).toBe(recorded?.description);
   expect(
     widget(
-      createOCodingTools({
+      createAurotroneCodingTools({
         sessionKey: agentSessionKey,
         listingClientCaps: ["inline-widgets"],
         clientCaps: [],
         config: { tools: { deny: ["show_widget"] } },
-        toolConstructionPlan: createOOnlyToolConstructionPlan(),
+        toolConstructionPlan: createAurotroneOnlyToolConstructionPlan(),
       }),
     ),
   ).toBeUndefined();
@@ -146,7 +146,7 @@ it.each([undefined, []] as Array<string[] | undefined>)(
   "pins scheduled widgets without borrowing remembered inline capability (current: %j)",
   (clientCaps) => {
     expectPinnedOnlySchema(
-      createOTools({
+      createAurotroneTools({
         agentSessionKey: "agent:main:dashboard:scheduled",
         gatewayCallerScheduled: true,
         runtimeToolAllowlist: ["*"],

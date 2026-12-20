@@ -1,8 +1,8 @@
 import { realpathSync } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { isPathInside } from "o/plugin-sdk/file-access-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { isPathInside } from "aurotrone/plugin-sdk/file-access-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveQaLiveTurnTimeoutMs as liveTurnTimeoutMs } from "./live-timeout.js";
 import {
   getQaNativeWorkspaceBehavior,

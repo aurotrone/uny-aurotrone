@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import { expect, it } from "vitest";
-import type { OTestInstance } from "../../../test/helpers/o-test-instance.ts";
+import type { AurotroneTestInstance } from "../../../test/helpers/aurotrone-test-instance.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.ts";
 import { controlUiSessionUrl } from "../test-helpers/control-ui-e2e.ts";
@@ -18,7 +18,7 @@ import {
 } from "./control-ui-e2e-suite.test-support.ts";
 
 for (const stopMethod of ["button", "slash"] as const) {
-  let instance: OTestInstance;
+  let instance: AurotroneTestInstance;
   let provider: Awaited<ReturnType<typeof startBackgroundWorkProvider>>;
   const suite = createControlUiE2eSuite({
     name: `Composer ${stopMethod} Stop owns ordinary yielded execution through a real Gateway`,

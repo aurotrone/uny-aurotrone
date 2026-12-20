@@ -16,7 +16,7 @@ import { captureCronSchedulerWakeForTest } from "./service/scheduler-actor.test-
 import { createCronServiceState, type CronServiceState } from "./service/state.js";
 import { saveCronStore } from "./store.js";
 
-const { makeStorePath } = createCronStoreHarness({ prefix: "o-cron-tight-loop-" });
+const { makeStorePath } = createCronStoreHarness({ prefix: "aurotrone-cron-tight-loop-" });
 const now = Date.parse("2026-02-28T12:32:00.000Z");
 
 describe("cron scheduled wakes", () => {

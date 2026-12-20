@@ -2,10 +2,10 @@
 import SwiftUI
 
 /// Rows and reader use the dock's existing session-scoped snapshot and view model. Opening info does not subscribe.
-public struct OChatInfoPullRequests: View {
-    private let model: OChatViewModel
+public struct AurotroneChatInfoPullRequests: View {
+    private let model: AurotroneChatViewModel
     private let rows: [ChatActivityPullRequest]
-    public static func checkoutBranch(for model: OChatViewModel) -> OSessionPullRequestSnapshot.Branch? {
+    public static func checkoutBranch(for model: AurotroneChatViewModel) -> AurotroneSessionPullRequestSnapshot.Branch? {
         model.sessionPullRequests.flatMap { $0.key == model.sessionKey ? $0.snapshot.branch : nil }
     }
 
@@ -20,7 +20,7 @@ public struct OChatInfoPullRequests: View {
     @State private var selection: ChatActivitySheet?
     @ScaledMetric(relativeTo: .body) private var mark: CGFloat = 19
 
-    public init(model: OChatViewModel) {
+    public init(model: AurotroneChatViewModel) {
         self.model = model
         self.rows = model.linkedPullRequests
     }
@@ -42,7 +42,7 @@ public struct OChatInfoPullRequests: View {
         }
         .sheet(item: self.$selection) { sheet in
             ChatActivitySheetView(viewModel: self.model, sheet: sheet, onOpenChild: { _, _ in }, onHideProgress: {})
-                .AurotroneSheetHeaderEdge()
+                .openAuroSheetHeaderEdge()
         }
     }
 }
@@ -82,14 +82,14 @@ struct ChatPRListRow: View {
                         if let state {
                             ChatPRStateGlyph(state: state, size: self.mark)
                         } else {
-                            Image(systemName: "link").foregroundStyle(OChatTheme.muted)
+                            Image(systemName: "link").foregroundStyle(AurotroneChatTheme.muted)
                                 .frame(width: self.mark, height: self.mark)
                         }
                     }
                     .padding(.top, self.markInset)
                     VStack(alignment: .leading, spacing: 3) {
                         if let title = self.pr.title {
-                            Text(verbatim: title).font(OChatTypography.settingsBody)
+                            Text(verbatim: title).font(AurotroneChatTypography.settingsBody)
                                 .lineLimit(2).truncationMode(.tail)
                         }
                         HStack(spacing: 6) {
@@ -98,14 +98,14 @@ struct ChatPRListRow: View {
                             Spacer(minLength: 0)
                             if let dateLabel { Text(verbatim: dateLabel).fixedSize() }
                         }
-                        .font(OChatTypography.settingsFootnote)
-                        .foregroundStyle(OChatTheme.muted)
+                        .font(AurotroneChatTypography.settingsFootnote)
+                        .foregroundStyle(AurotroneChatTheme.muted)
                         .lineLimit(1).truncationMode(.tail)
                         if checkMark != nil || (self.pr.details?.additions ?? 0) > 0 ||
                             (self.pr.details?.deletions ?? 0) > 0
                         {
                             HStack(spacing: 6) {
-                                OChatLineCounts(
+                                AurotroneChatLineCounts(
                                     additions: self.pr.details?.additions,
                                     deletions: self.pr.details?.deletions)
                                 if let checkMark { ChatPRCheckMark(kind: checkMark) }
@@ -115,7 +115,7 @@ struct ChatPRListRow: View {
                     .fixedSize(horizontal: false, vertical: true)
                 }
                 Image(systemName: "chevron.forward").font(.caption.weight(.semibold))
-                    .foregroundStyle(OChatTheme.placeholder)
+                    .foregroundStyle(AurotroneChatTheme.placeholder)
             }
             .multilineTextAlignment(.leading)
             .padding(.horizontal, 16).padding(.vertical, 10)
@@ -133,7 +133,7 @@ struct ChatPRListRow: View {
         ].compactMap(\.self).joined(separator: ", ")))
     }
 
-    private static func lineCountsLabel(_ details: OSessionPullRequestSnapshot.PullRequest?) -> String? {
+    private static func lineCountsLabel(_ details: AurotroneSessionPullRequestSnapshot.PullRequest?) -> String? {
         let added = details?.additions.flatMap { n -> String? in
             guard n > 0 else { return nil }
             return n == 1 ? String(localized: "1 line added") : String(format: String(localized: "%lld lines added"), n)

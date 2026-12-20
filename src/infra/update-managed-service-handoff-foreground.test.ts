@@ -71,10 +71,10 @@ it.runIf(process.platform !== "win32").each([
   const root = await fs.realpath(tempDirs.make("foreground-handoff-"));
   const coordinator = path.join(root, "coordinator");
   await fs.mkdir(coordinator);
-  vi.spyOn(await import("./tmp-o-dir.js"), "resolvePreferredOTmpDir").mockReturnValue(
+  vi.spyOn(await import("./tmp-aurotrone-dir.js"), "resolvePreferredAurotroneTmpDir").mockReturnValue(
     coordinator,
   );
-  const fixturePath = path.join(root, "o.mjs");
+  const fixturePath = path.join(root, "aurotrone.mjs");
   const configPath = path.join(root, "aurotrone.json");
   const nativeProbePath = path.join(root, "native-recovery-probe");
   await fs.writeFile(
@@ -158,7 +158,7 @@ it.runIf(process.platform !== "win32").each([
       const handoff = await import(${JSON.stringify(resolveRuntimeWorkerUrl(updateExecutorEntrypoints.handoff).href)});
       const { readGatewayOwnerLease } = await import(${JSON.stringify(resolveRuntimeWorkerUrl(updateExecutorEntrypoints.gatewayOwnerLease).href)});
       const { resolvePathViaExistingAncestorSync } = await import(${JSON.stringify(resolveRuntimeWorkerUrl(updateExecutorEntrypoints.boundaryPath).href)});
-      const { resolveOStateSqlitePath } = await import(${JSON.stringify(resolveRuntimeWorkerUrl(updateExecutorEntrypoints.statePaths).href)});
+      const { resolveAurotroneStateSqlitePath } = await import(${JSON.stringify(resolveRuntimeWorkerUrl(updateExecutorEntrypoints.statePaths).href)});
       const { readControlPlaneUpdateSentinelMeta } = await import(${JSON.stringify(resolveRuntimeWorkerUrl(updateExecutorEntrypoints.sentinel).href)});
       const { createUpdateRun, getUpdateRun } = await import(${JSON.stringify(resolveRuntimeWorkerUrl(updateExecutorEntrypoints.ledger).href)});
       const stagePath = path.join(root, "staging"), activationPath = path.join(root, "activated");
@@ -229,7 +229,7 @@ it.runIf(process.platform !== "win32").each([
         const owner = readGatewayOwnerLease({ current: true });
         assert(owner && owner.state === "live" && owner.startedAt !== null);
         const origin = { owner: owner.owner, pid: owner.pid, host: owner.host, startedAt: owner.startedAt, port,
-          stateDatabasePath: resolvePathViaExistingAncestorSync(resolveOStateSqlitePath(process.env)),
+          stateDatabasePath: resolvePathViaExistingAncestorSync(resolveAurotroneStateSqlitePath(process.env)),
           configPath: resolvePathViaExistingAncestorSync(process.env.AUROTRONE_CONFIG_PATH) };
         if (mode === "stale-owner") origin.owner += "-stale";
         const paramsPath = ${JSON.stringify(paramsPath)}, scriptPath = ${JSON.stringify(scriptPath)};

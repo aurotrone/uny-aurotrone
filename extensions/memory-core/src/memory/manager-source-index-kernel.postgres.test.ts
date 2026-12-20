@@ -6,17 +6,17 @@ import {
   admitStoreSearch,
   openEngineStore,
   withEngineStoreAdmission,
-} from "o/plugin-sdk/database-engine-worker-runtime";
+} from "aurotrone/plugin-sdk/database-engine-worker-runtime";
 import {
   encodeMemoryEmbedding,
   isPostgresSqlConnection,
-} from "o/plugin-sdk/memory-core-host-engine-storage";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 import {
   openNodeSqliteDatabase,
   runSqliteImmediateTransactionSync,
-} from "o/plugin-sdk/sqlite-worker-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it } from "vitest";
 import { memoryTextSearchSchema, memoryVectorSearchSchema } from "./manager-search-schema.js";
 import {
@@ -27,7 +27,7 @@ import {
 } from "./manager-source-index-kernel.js";
 import { markMemoryVectorIndexClean } from "./manager-vector-rebuild-state.js";
 
-const configured = getEnvironmentData("o.test.workboard.connection");
+const configured = getEnvironmentData("aurotrone.test.workboard.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const sourceSchema = `
@@ -134,7 +134,7 @@ it.skipIf(!connection)(
         CREATE TRIGGER record_projection_change AFTER INSERT OR UPDATE OR DELETE
         ON memory_index_chunks_vec FOR EACH ROW EXECUTE FUNCTION pg_temp.record_projection_change()`);
       const parameterCounts: number[] = [];
-      const events = channel("o.database.statement");
+      const events = channel("aurotrone.database.statement");
       const observe = (event: unknown) => {
         if (isRecord(event) && event.engine === "postgres" && typeof event.sql === "string") {
           parameterCounts.push(event.sql.match(/\$\d+/g)?.length ?? 0);

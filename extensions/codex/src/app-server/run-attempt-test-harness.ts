@@ -7,16 +7,16 @@ import {
   resetAgentEventsForTest,
   runBeforeToolCallHook,
   type EmbeddedRunAttemptParamsV2,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { clearRuntimeAuthProfileStoreSnapshots } from "o/plugin-sdk/agent-runtime";
-import { setHostToolFactoryForTest } from "o/plugin-sdk/agent-runtime-test-contracts";
-import { resetDiagnosticEventsForTest } from "o/plugin-sdk/diagnostic-runtime";
-import type { ExecApprovalsFile } from "o/plugin-sdk/exec-approvals-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { clearInternalHooks, resetGlobalHookRunner } from "o/plugin-sdk/hook-runtime";
-import { clearMemoryPluginState } from "o/plugin-sdk/memory-core-host-runtime-core";
-import * as nodeSelectionRuntime from "o/plugin-sdk/node-selection-runtime";
-import { clearPluginCommands } from "o/plugin-sdk/plugin-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { clearRuntimeAuthProfileStoreSnapshots } from "aurotrone/plugin-sdk/agent-runtime";
+import { setHostToolFactoryForTest } from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
+import { resetDiagnosticEventsForTest } from "aurotrone/plugin-sdk/diagnostic-runtime";
+import type { ExecApprovalsFile } from "aurotrone/plugin-sdk/exec-approvals-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { clearInternalHooks, resetGlobalHookRunner } from "aurotrone/plugin-sdk/hook-runtime";
+import { clearMemoryPluginState } from "aurotrone/plugin-sdk/memory-core-host-runtime-core";
+import * as nodeSelectionRuntime from "aurotrone/plugin-sdk/node-selection-runtime";
+import { clearPluginCommands } from "aurotrone/plugin-sdk/plugin-runtime";
 import {
   createAgentHarnessHostCapabilitiesForTest,
   createEmptyPluginRegistry,
@@ -24,13 +24,13 @@ import {
   getActivePluginRegistry,
   runInHarnessToolAuthorityForTest,
   setActivePluginRegistry,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import { drainSessionDiskBudgetWorkers } from "o/plugin-sdk/sqlite-runtime-testing";
-import { resolvePreferredOTmpDir } from "o/plugin-sdk/temp-path";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { drainSessionDiskBudgetWorkers } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
 import { afterAll, afterEach, beforeEach, expect, vi } from "vitest";
 import { defaultCodexAppInventoryCache } from "./app-inventory-cache.js";
 import type { CodexRunAttemptParams as EmbeddedRunAttemptParams } from "./attempt-params.js";
@@ -118,9 +118,9 @@ function createHarnessHostCapabilities(
   });
 }
 
-vi.mock("o/plugin-sdk/exec-approvals-runtime", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/exec-approvals-runtime", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("o/plugin-sdk/exec-approvals-runtime")>();
+    await importOriginal<typeof import("aurotrone/plugin-sdk/exec-approvals-runtime")>();
   return {
     ...actual,
     loadExecApprovalsReadOnlyAsync: execApprovalsRuntimeMocks.loadExecApprovalsReadOnlyAsync,
@@ -442,7 +442,7 @@ export function createAgentLifecycleHarness(
 }
 
 export function threadStartResult(threadId = "thread-1", options: { cwd?: string } = {}) {
-  return createThreadStartResult(threadId, options.cwd ?? tempDir ?? "/tmp/o-codex-test");
+  return createThreadStartResult(threadId, options.cwd ?? tempDir ?? "/tmp/aurotrone-codex-test");
 }
 
 export function createAppServerHarness(
@@ -682,7 +682,7 @@ export function setupRunAttemptTestHooks(
     vi.stubEnv("CODEX_API_KEY", "");
     vi.stubEnv("OPENAI_API_KEY", "");
     stubCodexInferenceTransportEnv();
-    tempDir = tempDirs.make("o-codex-run-", resolvePreferredOTmpDir());
+    tempDir = tempDirs.make("aurotrone-codex-run-", resolvePreferredAurotroneTmpDir());
     if (options.isolateNativeSkillHome) {
       nativeSkillTestHome ??= tempDir;
       vi.stubEnv("HOME", nativeSkillTestHome);

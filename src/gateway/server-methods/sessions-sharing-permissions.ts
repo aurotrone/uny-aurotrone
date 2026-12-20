@@ -5,7 +5,7 @@ import type {
   SessionSharingIdentity,
 } from "../../../packages/gateway-protocol/src/schema/sessions-sharing.js";
 import { GATEWAY_OWNER_PROFILE_ID } from "../../../packages/gateway-protocol/src/schema/user-profile-constants.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { SessionWriteStartFacts } from "../../infra/exec-request-context.js";
 import { isIncognitoSessionKey } from "../../routing/session-key.js";
 import { intersectOperatorScopes } from "../../shared/operator-scope-compat.js";
@@ -17,7 +17,7 @@ import {
 } from "../../state/user-profile-list.js";
 import { stopWorkStartedBy } from "../chat-abort-stop-work.js";
 import { authorizeOperatorScopesForMethod } from "../method-scopes.js";
-import { oIdSubjectRolePolicy } from "../o-id/tunnel-principal.js";
+import { aurotroneIdSubjectRolePolicy } from "../aurotrone-id/tunnel-principal.js";
 import { operatorRoleSubject } from "../operator-role-enforcement.js";
 import {
   resolveOperatorRolePolicyForAssignment,
@@ -42,7 +42,7 @@ import { sharingStopTarget } from "./sessions-sharing-authority.js";
 import { sessionSuggestionAddPermissionError } from "./sessions-suggestions-access.js";
 import type { GatewayClient, GatewayRequestContext } from "./types.js";
 
-function currentMemberRole(identityId: string, cfg: OConfig) {
+function currentMemberRole(identityId: string, cfg: AurotroneConfig) {
   const profileId = readResidentUserProfileId(identityId);
   return profileId
     ? { profileId, policy: resolveOperatorRolePolicyForProfile(profileId, cfg) }
@@ -70,7 +70,7 @@ export async function stopWorkLosingSessionWrite(
     if (principalKind !== "owner" && current?.profileId !== identityId) {
       return undefined;
     }
-    const policy = oIdSubjectRolePolicy(
+    const policy = aurotroneIdSubjectRolePolicy(
       principalKind ? { kind: principalKind } : undefined,
       () => current?.policy,
     );
@@ -133,7 +133,7 @@ export async function stopWorkLosingSessionWrite(
       losesWrite({
         scopes: initiator.scopes,
         sessions: initiator.readCurrentRoleFacts?.().policy?.sessions,
-        principalKind: initiator.oIdPrincipal?.kind,
+        principalKind: initiator.aurotroneIdPrincipal?.kind,
         admittedSend: wasSessionSendAdmitted(initiator, target),
       }),
     lostWorkerWriteAccess: losesWrite,
@@ -143,13 +143,13 @@ export async function stopWorkLosingSessionWrite(
 export function resolveSessionMemberInvitationAccess(
   identityId: string,
   access: SessionMemberPermissionLevel | undefined,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ) {
   return resolveSessionInvitationAccess(currentMemberRole(identityId, cfg)?.policy, access);
 }
 
 export function hasInvitedSessionWriter(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   { target, membership, memberAccess }: PreparedSessionMutationFacts,
 ): boolean {
   if (!target) {
@@ -183,7 +183,7 @@ export function hasInvitedSessionWriter(
 }
 
 export function projectSessionMemberPermissions(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   client: GatewayClient | null;
   target: SessionSharingTarget;
   members: readonly SessionMemberEvidence[];
@@ -202,7 +202,7 @@ export function projectSessionMemberPermissions(params: {
       profileId: string;
       role: string | null;
       githubLogin: string | null;
-      oIdAccountIds?: readonly string[];
+      aurotroneIdAccountIds?: readonly string[];
       aliases: Set<string>;
     }
   >();
@@ -217,7 +217,7 @@ export function projectSessionMemberPermissions(params: {
         profileId: current.id,
         role: current.role ?? null,
         githubLogin: current.githubLogin ?? null,
-        oIdAccountIds: current.oIdAccountIds,
+        aurotroneIdAccountIds: current.aurotroneIdAccountIds,
         aliases: new Set<string>(),
       };
       profiles.set(current.id, profile);

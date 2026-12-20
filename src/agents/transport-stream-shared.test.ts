@@ -6,7 +6,7 @@ import {
   sanitizeTransportPayloadText,
 } from "@aurotrone/ai/transports";
 import OpenAI from "openai";
-import type { AssistantMessage } from "o/plugin-sdk/llm";
+import type { AssistantMessage } from "aurotrone/plugin-sdk/llm";
 import { describe, expect, it } from "vitest";
 import { normalizeTranscriptJsonValue } from "../config/sessions/transcript-json-normalize.js";
 import { classifyAssistantFailoverReason } from "./embedded-agent-helpers/assistant-message-failures.js";
@@ -58,12 +58,12 @@ describe("transport stream shared helpers", () => {
       mergeTransportHeaders(
         { accept: "text/event-stream", "user-agent": "configured", "x-base": "one" },
         { authorization: "Bearer token" },
-        { "User-Agent": "o/2026.9.1", "x-base": "two" },
+        { "User-Agent": "aurotrone/2026.9.1", "x-base": "two" },
       ),
     ).toEqual({
       accept: "text/event-stream",
       authorization: "Bearer token",
-      "User-Agent": "o/2026.9.1",
+      "User-Agent": "aurotrone/2026.9.1",
       "x-base": "two",
     });
     expect(mergeTransportHeaders(undefined, undefined)).toBeUndefined();

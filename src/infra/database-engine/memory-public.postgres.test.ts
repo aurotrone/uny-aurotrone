@@ -13,7 +13,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import { resolveDefaultSessionStorePath } from "../../config/sessions/paths.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type {
   OpenKeyedStoreOptions,
   PluginStateKeyedStore,
@@ -34,7 +34,7 @@ import { resolveDatabaseEngineSelection } from "./config.js";
 import { installDatabaseEngineSelection } from "./context.js";
 import { resetDatabaseEngineSelectionForTest } from "./context.test-support.js";
 
-const configured: unknown = getEnvironmentData("o.test.workboard.connection");
+const configured: unknown = getEnvironmentData("aurotrone.test.workboard.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const prefix = `mempublic_${randomUUID().replaceAll("-", "").slice(0, 10)}`;
 const keywordDatabase = `${prefix}_keyword`;
@@ -96,7 +96,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   }),
 );
 
-function config(provider = providerId): OConfig {
+function config(provider = providerId): AurotroneConfig {
   return {
     database: {
       engine: "postgres",
@@ -133,7 +133,7 @@ function embedding(input: EmbeddingInput): number[] {
 }
 
 async function managerFor(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   purpose: "cli" | "status" = "cli",
   agentId = "main",
   inspectSources = false,
@@ -155,7 +155,7 @@ async function runMemoryCommand(args: string[]) {
 }
 
 function admitStateAnchor(stateRoot: string) {
-  const pathname = path.join(stateRoot, "state", "o.sqlite");
+  const pathname = path.join(stateRoot, "state", "aurotrone.sqlite");
   const anchor = openNodeSqliteDatabase(pathname);
   admitSqliteSchema(anchor);
   stateAnchors.push(anchor);
@@ -163,7 +163,7 @@ function admitStateAnchor(stateRoot: string) {
 
 async function createStateRoot(stateRoot: string) {
   await fs.mkdir(path.join(stateRoot, "state"));
-  await fs.writeFile(path.join(stateRoot, "state", "o.sqlite"), "", { flag: "wx" });
+  await fs.writeFile(path.join(stateRoot, "state", "aurotrone.sqlite"), "", { flag: "wx" });
 }
 
 function selectStateRoot(stateRoot: string) {
@@ -177,7 +177,7 @@ async function selectEngine(url: string) {
   );
 }
 
-async function searchWithConfig(cfg: OConfig, agentId = "main") {
+async function searchWithConfig(cfg: AurotroneConfig, agentId = "main") {
   const manager = await managerFor(cfg, "cli", agentId);
   return manager.search("sapphire");
 }
@@ -275,7 +275,7 @@ describe.skipIf(!connection)("public PostgreSQL memory manager", () => {
         role: "user",
         content: "Amethyst remembers the private eastern observatory.",
         timestamp: new Date().toISOString(),
-        __o: { senderIsOwner: true },
+        __aurotrone: { senderIsOwner: true },
       },
     });
   });
@@ -306,7 +306,7 @@ describe.skipIf(!connection)("public PostgreSQL memory manager", () => {
     let namespace: string;
     {
       using anchor = openNodeSqliteDatabase(indexed.dbPath, { readOnly: true });
-      const row = anchor.prepare("SELECT schema FROM o_engine_anchor").get();
+      const row = anchor.prepare("SELECT schema FROM aurotrone_engine_anchor").get();
       assert(typeof row?.schema === "string");
       namespace = row.schema;
     }

@@ -16,7 +16,7 @@ import {
   PROGRESS_CARD_REFRESH_SOURCE_TOOL,
   type InputProvenance,
 } from "../../sessions/input-provenance.js";
-import { STOPPED_PARTIAL_MODEL_TAG } from "../../shared/transcript-only-o-assistant.js";
+import { STOPPED_PARTIAL_MODEL_TAG } from "../../shared/transcript-only-aurotrone-assistant.js";
 import { captureEnv, setTestEnvValue } from "../../test-utils/env.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import { prepareSystemAgentRunAdmission } from "../admitted-run-context.js";
@@ -24,7 +24,7 @@ import { buildAssistantMessage, buildUsageWithNoCost } from "../stream-message-s
 import { loadCliSessionPromptContext } from "./session-history.js";
 
 it("preserves unseen Claude exchanges and bounds", async ({ onTestFinished }) => {
-  const dirs = useSessionStoreTempDirs(onTestFinished, "o-cli-preserved-");
+  const dirs = useSessionStoreTempDirs(onTestFinished, "aurotrone-cli-preserved-");
   onTestFinished(clearRuntimeConfigSnapshot);
   setRuntimeConfigSnapshot({});
   const dir = dirs.make();
@@ -32,7 +32,7 @@ it("preserves unseen Claude exchanges and bounds", async ({ onTestFinished }) =>
     agentId: "main",
     sessionId: "history",
     sessionKey: "agent:main:history",
-    storePath: path.join(dir, "o-agent.sqlite"),
+    storePath: path.join(dir, "aurotrone-agent.sqlite"),
   };
   await upsertSessionEntryCore(target, { sessionId: target.sessionId, updatedAt: 1 });
   const admission = prepareSystemAgentRunAdmission({}, "preserved", "main", "history-test");
@@ -60,7 +60,7 @@ it("preserves unseen Claude exchanges and bounds", async ({ onTestFinished }) =>
           stopReason: "stop",
           usage: buildUsageWithNoCost({}),
         }),
-        __o: {
+        __aurotrone: {
           runId,
           importedFrom: "claude-cli",
           cliSessionId: "native-session",
@@ -103,7 +103,7 @@ it("preserves unseen Claude exchanges and bounds", async ({ onTestFinished }) =>
           usage: buildUsageWithNoCost({}),
         }),
         ...(stopped && {
-          oAbort: { aborted: true, origin: "rpc", runId: `stopped-${tick}` },
+          aurotroneAbort: { aborted: true, origin: "rpc", runId: `stopped-${tick}` },
         }),
       });
     await gatewayRow(8.25, "partial answer", true);
@@ -148,7 +148,7 @@ it("preserves unseen Claude exchanges and bounds", async ({ onTestFinished }) =>
       const saved = await saveMediaBuffer(png, "image/png");
       return append(tick, {
         ...makeUserMessage(caption, tick * 1000),
-        __o: {
+        __aurotrone: {
           media: [{ kind: "image", url: `media://inbound/${saved.id}` }],
           mediaImageLayout: { slots: [{ kind: "inline", factIndex: 0 }] },
         },
@@ -204,12 +204,12 @@ it("preserves unseen Claude exchanges and bounds", async ({ onTestFinished }) =>
     await append(32.375, {
       ...makeUserMessage("Use South instead", 32_375),
       idempotencyKey: "correction-1:user",
-      __o: { steerTargetRunId: "stopped-32.5" },
+      __aurotrone: { steerTargetRunId: "stopped-32.5" },
     });
     await append(32.4, {
       ...makeUserMessage("Keep the revised region in the title too", 32_400),
       idempotencyKey: "correction-2:user",
-      __o: { steerTargetRunId: "stopped-32.5" },
+      __aurotrone: { steerTargetRunId: "stopped-32.5" },
     });
     await gatewayRow(32.5, "Stopped partial", true);
     expect(await preserved({ cliSessionBinding: forkBinding })).toContain(
@@ -225,7 +225,7 @@ it("preserves unseen Claude exchanges and bounds", async ({ onTestFinished }) =>
       idempotencyKey: "channel-user:v1:spawning-input",
     });
     const steer = (tick: number, text: string, steerTargetRunId: string) =>
-      append(tick, { ...makeUserMessage(text, tick * 1000), __o: { steerTargetRunId } });
+      append(tick, { ...makeUserMessage(text, tick * 1000), __aurotrone: { steerTargetRunId } });
     const forkContext = (runId?: string, userEntryId = opening.messageId) =>
       preserved({
         forkRequesterUserEntryId: userEntryId,

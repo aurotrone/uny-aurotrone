@@ -20,7 +20,7 @@ import {
 } from "../ingress-attribution.js";
 import { isLoopbackAddress } from "../net.js";
 import { clearNodeWakeState } from "../node-wake-state.js";
-import { recordOIdTunnelConnection } from "../o-id/tunnel-connections.js";
+import { recordAurotroneIdTunnelConnection } from "../aurotrone-id/tunnel-connections.js";
 import {
   indexPluginNodeCapabilitySurfaces,
   reconcileClientPluginNodeCapabilities,
@@ -353,7 +353,7 @@ export function attachGatewayConnection(params: AttachGatewayConnectionParams) {
     lastHandshakePhase === "ws_upgrade_started" &&
     !hasReceivedPreauthFrame &&
     lastFrameType === undefined &&
-    normalizeLowercaseStringOrEmpty(requestUserAgent).startsWith("o/") &&
+    normalizeLowercaseStringOrEmpty(requestUserAgent).startsWith("aurotrone/") &&
     isLoopbackAddress(remoteAddr);
 
   const handleSocketClose = async (code: number, reason: Buffer) => {
@@ -551,10 +551,10 @@ export function attachGatewayConnection(params: AttachGatewayConnectionParams) {
     next.connectionSignal = connectionController.signal;
     client = next;
     clients.add(next);
-    if (next.internal?.oIdPeerKey) {
-      recordOIdTunnelConnection(
+    if (next.internal?.aurotroneIdPeerKey) {
+      recordAurotroneIdTunnelConnection(
         next.connId,
-        next.internal.oIdPeerKey,
+        next.internal.aurotroneIdPeerKey,
         connectionController.signal,
       );
     }

@@ -9,7 +9,7 @@ import { composeSessionSourceAssertion } from "../../../config/sessions/session-
 import type { Context, ImageContent } from "../../../llm/types.js";
 import { createUserTurnTranscriptRecorder } from "../../../sessions/user-turn-transcript.js";
 import { withEnvAsync } from "../../../test-utils/env.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import {
   prepareSystemAgentRunAdmission,
   resolveAdmittedRunActiveAssertion,
@@ -318,7 +318,7 @@ describe("submitEmbeddedAttemptPrompt", () => {
       buildRuntimeContextCustomMessage(text, [{ kind: "conversation-data", text }])!;
     const user = {
       ...userMessage("transcript prompt", 1, "same-turn"),
-      __o: { modelPromptProjection: { version: 1, text: "transcript prompt" } },
+      __aurotrone: { modelPromptProjection: { version: 1, text: "transcript prompt" } },
     };
     sessionManager.appendMessage(user);
     const carrier = contextMessage("original context");
@@ -381,12 +381,12 @@ describe("submitEmbeddedAttemptPrompt", () => {
     ["raw-probe", false],
     ["settled-finalization", false],
   ])("keeps the pre-turn transcript boundary: %s", async (scenario, excludeCurrentUser) => {
-    await withOTestState({ label: "prompt-boundary" }, async (state) => {
+    await withAurotroneTestState({ label: "prompt-boundary" }, async (state) => {
       const target = {
         agentId: "main",
         sessionId,
         sessionKey: `agent:main:prompt-boundary-${scenario}`,
-        storePath: path.join(state.agentDir("main"), "o-agent.sqlite"),
+        storePath: path.join(state.agentDir("main"), "aurotrone-agent.sqlite"),
       };
       await upsertSessionEntryCore(target, { sessionId, updatedAt: 1 });
       const sessionManager = SessionManager.open(target, state.workspaceDir);
@@ -630,12 +630,12 @@ describe("embedded provider dispatch admission", () => {
   it.each(["committed", "failed", "sync-failed"] as const)(
     "waits for fresh runtime admission before provider dispatch (%s)",
     async (outcome) => {
-      await withOTestState({ label: "prompt-admission" }, async (state) => {
+      await withAurotroneTestState({ label: "prompt-admission" }, async (state) => {
         const target = {
           agentId: "main",
           sessionId,
           sessionKey: "agent:main:prompt-admission",
-          storePath: path.join(state.agentDir("main"), "o-agent.sqlite"),
+          storePath: path.join(state.agentDir("main"), "aurotrone-agent.sqlite"),
         };
         await upsertSessionEntryCore(target, { sessionId, updatedAt: 1 });
         const message = userMessage("transcript prompt", 1, "prompt-admission:user");

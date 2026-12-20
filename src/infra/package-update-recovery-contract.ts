@@ -73,13 +73,13 @@ export const PackageTransactionDescriptorSchema = z
       value.packageName === ".." ||
       (value.shimBackupRoot === null) !== (value.shimBackupIdentity === null) ||
       path.dirname(value.backupRoot) !== parent ||
-      !path.basename(value.backupRoot).startsWith(".o.package-backup-") ||
+      !path.basename(value.backupRoot).startsWith(".aurotrone.package-backup-") ||
       value.stageRoot === value.liveRoot ||
       value.stageRoot.startsWith(`${value.liveRoot}${path.sep}`) ||
       value.liveRoot.startsWith(`${value.stageRoot}${path.sep}`) ||
       (value.shimBackupRoot !== null &&
         (path.dirname(value.shimBackupRoot) !== parent ||
-          !path.basename(value.shimBackupRoot).startsWith(".o.shim-backup-"))) ||
+          !path.basename(value.shimBackupRoot).startsWith(".aurotrone.shim-backup-"))) ||
       value.launchers.some((entry) => entry.previous !== null && !value.shimBackupRoot) ||
       value.interruptedLaunchers.some(
         (name) => !value.launchers.some((entry) => entry.name === name),

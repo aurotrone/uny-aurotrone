@@ -79,7 +79,7 @@ it.each([
 });
 it("keeps widget links without user activation away from the native link owner", async () => {
   const postMessage = vi.fn();
-  vi.stubGlobal("webkit", { messageHandlers: { oLink: { postMessage } } });
+  vi.stubGlobal("webkit", { messageHandlers: { aurotroneLink: { postMessage } } });
   stubUserActivation(false);
   const open = vi.spyOn(window, "open").mockReturnValue(null);
   await expect(handle("host.open", { url: "https://example.com/path" })).rejects.toThrow(
@@ -90,7 +90,7 @@ it("keeps widget links without user activation away from the native link owner",
 });
 it("spends the gesture on every native widget link open", async () => {
   const postMessage = vi.fn();
-  vi.stubGlobal("webkit", { messageHandlers: { oLink: { postMessage } } });
+  vi.stubGlobal("webkit", { messageHandlers: { aurotroneLink: { postMessage } } });
   const activation = stubUserActivation(true);
   const open = vi.spyOn(window, "open").mockReturnValue(null);
   const link = (path: string) => handle("host.open", { url: `https://example.com/${path}` });
@@ -108,7 +108,7 @@ it("spends the gesture on every native widget link open", async () => {
 });
 it("keeps widget links away from the native link owner when the gesture cannot be spent", async () => {
   const postMessage = vi.fn();
-  vi.stubGlobal("webkit", { messageHandlers: { oLink: { postMessage } } });
+  vi.stubGlobal("webkit", { messageHandlers: { aurotroneLink: { postMessage } } });
   const activation = stubUserActivation(true);
   const open = vi.spyOn(window, "open").mockReturnValue({} as Window);
   activation.showPicker.mockImplementationOnce(() => {});
@@ -127,7 +127,7 @@ it("does not retry a failed native post through the browser", async () => {
   const postMessage = vi.fn(() => {
     throw new Error("bridge unavailable");
   });
-  vi.stubGlobal("webkit", { messageHandlers: { oLink: { postMessage } } });
+  vi.stubGlobal("webkit", { messageHandlers: { aurotroneLink: { postMessage } } });
   stubUserActivation(true);
   const open = vi.spyOn(window, "open").mockReturnValue({} as Window);
   await expect(handle("host.open", { url: "https://example.com/path" })).rejects.toThrow(
@@ -138,7 +138,7 @@ it("does not retry a failed native post through the browser", async () => {
 });
 it("drops a widget link retired while its activation query is pending", async () => {
   const postMessage = vi.fn();
-  vi.stubGlobal("webkit", { messageHandlers: { oLink: { postMessage } } });
+  vi.stubGlobal("webkit", { messageHandlers: { aurotroneLink: { postMessage } } });
   const activation = stubUserActivation(true);
   const open = vi.spyOn(window, "open").mockReturnValue({} as Window);
   for (const answer of [true, false]) {
@@ -161,7 +161,7 @@ it("drops a widget link retired while its activation query is pending", async ()
 });
 it("spends one gesture across the widgets of a dashboard", async () => {
   const postMessage = vi.fn();
-  vi.stubGlobal("webkit", { messageHandlers: { oLink: { postMessage } } });
+  vi.stubGlobal("webkit", { messageHandlers: { aurotroneLink: { postMessage } } });
   stubUserActivation(true);
   vi.spyOn(window, "open").mockReturnValue(null);
   const link = (target: BoardWidgetBridgeOwner, path: string) =>
@@ -179,7 +179,7 @@ it("spends one gesture across the widgets of a dashboard", async () => {
 });
 it("opens one native widget link when requests race the activation check", async () => {
   const postMessage = vi.fn();
-  vi.stubGlobal("webkit", { messageHandlers: { oLink: { postMessage } } });
+  vi.stubGlobal("webkit", { messageHandlers: { aurotroneLink: { postMessage } } });
   stubUserActivation(true);
   vi.spyOn(window, "open").mockReturnValue(null);
   const activation = createDeferred<boolean>();
@@ -210,7 +210,7 @@ it.each([
   "never opens a non-HTTP(S) widget link natively or by popup: %s",
   async (url, error) => {
     const postMessage = vi.fn();
-    vi.stubGlobal("webkit", { messageHandlers: { oLink: { postMessage } } });
+    vi.stubGlobal("webkit", { messageHandlers: { aurotroneLink: { postMessage } } });
     const open = vi.spyOn(window, "open").mockReturnValue({} as Window);
     await expect(handle("host.open", { url })).rejects.toThrow(error);
     expect(postMessage).not.toHaveBeenCalled();
@@ -219,7 +219,7 @@ it.each([
 );
 it("never opens widget links for a forged or retired view ticket", async () => {
   const postMessage = vi.fn();
-  vi.stubGlobal("webkit", { messageHandlers: { oLink: { postMessage } } });
+  vi.stubGlobal("webkit", { messageHandlers: { aurotroneLink: { postMessage } } });
   stubUserActivation(true);
   const open = vi.spyOn(window, "open").mockReturnValue({} as Window);
   const link = (ticket: string) =>

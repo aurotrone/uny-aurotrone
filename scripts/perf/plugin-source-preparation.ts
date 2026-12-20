@@ -28,10 +28,10 @@ if (shape === "bundled-operations") {
   await fs.mkdir(pluginRoot, { recursive: true });
   await fs.writeFile(
     path.join(root, "package.json"),
-    JSON.stringify({ name: "aurotrone", version: "0.0.0", bin: { aurotrone: "o.mjs" } }),
+    JSON.stringify({ name: "aurotrone", version: "0.0.0", bin: { aurotrone: "aurotrone.mjs" } }),
   );
-  await fs.writeFile(path.join(root, "o.mjs"), "export {};\n");
-  process.argv[1] = path.join(root, "o.mjs");
+  await fs.writeFile(path.join(root, "aurotrone.mjs"), "export {};\n");
+  process.argv[1] = path.join(root, "aurotrone.mjs");
   delete process.env.AUROTRONE_BUNDLED_PLUGINS_DIR;
 }
 const ids = Array.from(
@@ -43,7 +43,7 @@ for (const id of ids) {
   const dir = path.join(pluginRoot, id);
   await fs.mkdir(dir);
   await fs.writeFile(
-    path.join(dir, "o.plugin.json"),
+    path.join(dir, "aurotrone.plugin.json"),
     JSON.stringify({
       id,
       configSchema: { type: "object", additionalProperties: false, properties: {} },
@@ -89,7 +89,7 @@ async function importOwner(name: string): Promise<Record<string, unknown>> {
   }
   return exports;
 }
-const { loadOPluginsAsync } = (await importOwner(
+const { loadAurotronePluginsAsync } = (await importOwner(
   "loader-runtime-load",
 )) as typeof import("../../src/plugins/loader-runtime-load.js");
 const { createPluginCache, withPluginCache } = (await importOwner(
@@ -99,7 +99,7 @@ const { withPluginSourceCaptureStorage } = (await importOwner(
   "plugin-source-capture-context",
 )) as typeof import("../../src/plugins/plugin-source-capture-context.js");
 for (const owner of [
-  loadOPluginsAsync,
+  loadAurotronePluginsAsync,
   createPluginCache,
   withPluginCache,
   withPluginSourceCaptureStorage,
@@ -137,7 +137,7 @@ try {
       { stateDir: process.env.AUROTRONE_STATE_DIR, placement: "state" },
       () =>
         withPluginCache(cache, () =>
-          loadOPluginsAsync({
+          loadAurotronePluginsAsync({
             activate: false,
             config: {
               plugins: {

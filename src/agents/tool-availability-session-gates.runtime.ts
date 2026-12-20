@@ -1,7 +1,7 @@
 import { normalizeChatType } from "../channels/chat-type.js";
 import { conversationIdentityFromSessionEntry } from "../config/sessions/conversation-identity.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { getSessionEntryAsync } from "../plugin-sdk/session-store-runtime-internal.js";
 import {
   deliveryContextFromSession,
@@ -12,7 +12,7 @@ import {
 import { resolveCliBackendConfig } from "./cli-backends.js";
 import { detectNodeClaudePlacement } from "./cli-runner/prepare-claude.js";
 import { selectAgentHarness } from "./harness/selection.js";
-import { agentHarnessExposesOTools } from "./harness/tool-surface.js";
+import { agentHarnessExposesAurotroneTools } from "./harness/tool-surface.js";
 import {
   isCliRuntimeAliasForProvider,
   resolveCliRuntimeExecutionProvider,
@@ -25,7 +25,7 @@ import type { ToolAvailabilityBlock } from "./tool-availability-explanation.js";
 import { resolveStaticToolInventoryRuntimeModelContext } from "./tools-effective-inventory.js";
 
 export function resolveRunToolSurfaceBlock(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   agentId: string;
   sessionKey?: string;
   provider: string;
@@ -82,7 +82,7 @@ export function resolveRunToolSurfaceBlock(params: {
       agentId: params.agentId,
       sessionKey: params.sessionKey,
     });
-    if (!agentHarnessExposesOTools(harness.id)) {
+    if (!agentHarnessExposesAurotroneTools(harness.id)) {
       return {
         stage: "harness",
         detail: `The ${harness.id} harness does not expose Aurotrone tools.`,
@@ -107,7 +107,7 @@ export function resolveRunToolSurfaceBlock(params: {
 }
 
 export async function prepareSessionToolGates(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   agentId: string;
   sessionKey: string;
 }) {

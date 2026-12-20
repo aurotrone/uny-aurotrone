@@ -1,4 +1,4 @@
-const warningFilterKey = Symbol.for("o.warning-filter");
+const warningFilterKey = Symbol.for("aurotrone.warning-filter");
 type EmitWarningArgs =
   | [warning: string | Error, ctor?: Function]
   | [warning: string | Error, type?: string, ctor?: Function]

@@ -8,41 +8,41 @@ import * as sqlite from "../infra/node-sqlite.js";
 import { readSqliteIntegrityFileIdentity } from "../infra/sqlite-file-generation.js";
 import * as integrityWorker from "../infra/sqlite-integrity-worker.js";
 import * as pidAlive from "../shared/pid-alive.js";
-import { disposeOAgentDatabaseByPath } from "./o-agent-db-disposal.js";
-import * as agentLeases from "./o-agent-db-lease.js";
+import { disposeAurotroneAgentDatabaseByPath } from "./aurotrone-agent-db-disposal.js";
+import * as agentLeases from "./aurotrone-agent-db-lease.js";
 import {
-  assertNoOAgentDatabaseLeases,
-  releaseOAgentDatabaseLease,
-} from "./o-agent-db-lease.js";
+  assertNoAurotroneAgentDatabaseLeases,
+  releaseAurotroneAgentDatabaseLease,
+} from "./aurotrone-agent-db-lease.js";
 import {
-  closeOAgentDatabaseByPath,
-  closeOAgentDatabasesForTest,
-  closeOAgentDatabasesAsync,
-  inspectOAgentDatabaseOwner,
-  listORegisteredAgentDatabases,
-  openOAgentDatabase,
-  withOAgentDatabaseAsync,
-  runOAgentWriteTransaction,
-  resolveOAgentSqlitePath,
-} from "./o-agent-db.js";
-import { stampAgentSchemaForTest } from "./o-agent-db.test-support.js";
-import { createODatabaseMaintenanceScope } from "./o-state-db-async-lifecycle.js";
+  closeAurotroneAgentDatabaseByPath,
+  closeAurotroneAgentDatabasesForTest,
+  closeAurotroneAgentDatabasesAsync,
+  inspectAurotroneAgentDatabaseOwner,
+  listAurotroneRegisteredAgentDatabases,
+  openAurotroneAgentDatabase,
+  withAurotroneAgentDatabaseAsync,
+  runAurotroneAgentWriteTransaction,
+  resolveAurotroneAgentSqlitePath,
+} from "./aurotrone-agent-db.js";
+import { stampAgentSchemaForTest } from "./aurotrone-agent-db.test-support.js";
+import { createAurotroneDatabaseMaintenanceScope } from "./aurotrone-state-db-async-lifecycle.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "./o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "./aurotrone-state-db.js";
 
-function openOAgentDatabaseAsync(
-  options: Parameters<typeof openOAgentDatabase>[0],
+function openAurotroneAgentDatabaseAsync(
+  options: Parameters<typeof openAurotroneAgentDatabase>[0],
   integrityCheck?: "full",
 ) {
-  const open = () => withOAgentDatabaseAsync(options, (database) => database);
+  const open = () => withAurotroneAgentDatabaseAsync(options, (database) => database);
   return integrityCheck === "full" ? withFullIntegrity(open) : open();
 }
 
-let fullIntegrity: ReturnType<typeof createODatabaseMaintenanceScope> | undefined;
+let fullIntegrity: ReturnType<typeof createAurotroneDatabaseMaintenanceScope> | undefined;
 function withFullIntegrity<T>(operation: () => T): T {
-  fullIntegrity ??= createODatabaseMaintenanceScope({ sqliteIntegrityCheck: "full" });
+  fullIntegrity ??= createAurotroneDatabaseMaintenanceScope({ sqliteIntegrityCheck: "full" });
   return fullIntegrity.run(operation);
 }
 
@@ -59,9 +59,9 @@ afterEach(async () => {
   }
   await fullIntegrity?.close();
   fullIntegrity = undefined;
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.unstubAllEnvs();
   for (const root of roots.splice(0)) {
     fs.rmSync(root, { recursive: true, force: true });
@@ -72,8 +72,8 @@ function seed(freshIdentity = false) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "agent-open-order-"));
   roots.push(root);
   const options = { agentId: "synthetic-owner", env: { AUROTRONE_STATE_DIR: root } };
-  openOStateDatabase({ env: options.env });
-  const database = openOAgentDatabase(options);
+  openAurotroneStateDatabase({ env: options.env });
+  const database = openAurotroneAgentDatabase(options);
   database.db.exec(`
     INSERT INTO memory_index_chunks
       (id,path,start_line,end_line,hash,model,text,embedding,updated_at)
@@ -83,12 +83,12 @@ function seed(freshIdentity = false) {
   `);
   expect(database.db.prepare("PRAGMA foreign_key_check").all()).toEqual([]);
   const pathname = database.path;
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
   if (freshIdentity) {
     fs.copyFileSync(pathname, `${pathname}.replacement`);
     fs.renameSync(`${pathname}.replacement`, pathname);
   }
-  agentLeases.invalidateOAgentDatabaseIntegrityBeforeMutation(pathname);
+  agentLeases.invalidateAurotroneAgentDatabaseIntegrityBeforeMutation(pathname);
   const writer = realOpen(pathname);
   independent.push(writer);
   writer.exec("PRAGMA foreign_keys=OFF;");
@@ -158,8 +158,8 @@ function tracePhysicalChecks(pathname: string, commit?: () => void) {
   return { events, didCommit: () => completed };
 }
 
-function ordinaryWrite(options: Parameters<typeof openOAgentDatabase>[0]) {
-  return runOAgentWriteTransaction((database) => {
+function ordinaryWrite(options: Parameters<typeof openAurotroneAgentDatabase>[0]) {
+  return runAurotroneAgentWriteTransaction((database) => {
     database.db
       .prepare(
         "INSERT INTO cache_entries (scope,key,value_json,updated_at) VALUES ('synthetic','proof','{}',1)",
@@ -175,7 +175,7 @@ describe("physical-open admission ordering", () => {
   it("exposes and writes after an external FK violation committed after its table FK check", () => {
     const { options, pathname, writer } = seed();
     const trace = tracePhysicalChecks(pathname, () => corruptForeignKey(writer));
-    const database = withFullIntegrity(() => openOAgentDatabase(options));
+    const database = withFullIntegrity(() => openAurotroneAgentDatabase(options));
     expect(trace.events).toEqual([
       "integrity-completed",
       "foreign-key-completed",
@@ -187,13 +187,13 @@ describe("physical-open admission ordering", () => {
 
   it("trusts a live cached handle but rejects the same FK violation during verification after disposal", async () => {
     const { options, pathname, writer } = seed();
-    const first = openOAgentDatabase(options);
+    const first = openAurotroneAgentDatabase(options);
     corruptForeignKey(writer);
-    expect(openOAgentDatabase(options)).toBe(first);
+    expect(openAurotroneAgentDatabase(options)).toBe(first);
     expect(ordinaryWrite(options)).toEqual({ n: 1 });
-    expect(await disposeOAgentDatabaseByPath(pathname, { env: options.env })).toBe(true);
-    agentLeases.invalidateOAgentDatabaseIntegrityBeforeMutation(pathname);
-    expect(() => withFullIntegrity(() => openOAgentDatabase(options))).toThrow(
+    expect(await disposeAurotroneAgentDatabaseByPath(pathname, { env: options.env })).toBe(true);
+    agentLeases.invalidateAurotroneAgentDatabaseIntegrityBeforeMutation(pathname);
+    expect(() => withFullIntegrity(() => openAurotroneAgentDatabase(options))).toThrow(
       /foreign_key_check failed/,
     );
   });
@@ -210,7 +210,7 @@ describe("physical-open admission ordering", () => {
         writer.exec("PRAGMA user_version=9999;");
       }
       const trace = tracePhysicalChecks(pathname);
-      expect(() => withFullIntegrity(() => openOAgentDatabase(options))).toThrow(
+      expect(() => withFullIntegrity(() => openAurotroneAgentDatabase(options))).toThrow(
         /belongs to agent replacement|schema role global|schema version 9999/,
       );
       expect(trace.events).toEqual([]);
@@ -324,22 +324,22 @@ describe("asynchronous canonical admission", () => {
 
   it("does not revoke another owner's pending admission while closing a registered path", async () => {
     const { options, pathname } = seed();
-    const opening = openOAgentDatabaseAsync(options);
-    expect(closeOAgentDatabaseByPath(pathname, "foreign-owner")).toBe(false);
+    const opening = openAurotroneAgentDatabaseAsync(options);
+    expect(closeAurotroneAgentDatabaseByPath(pathname, "foreign-owner")).toBe(false);
     const database = await opening;
     expect(database.db.isOpen).toBe(true);
-    expect(closeOAgentDatabaseByPath(pathname, options.agentId)).toBe(true);
+    expect(closeAurotroneAgentDatabaseByPath(pathname, options.agentId)).toBe(true);
     expect(database.db.isOpen).toBe(false);
   });
 
   it("keeps failed lease cleanup with its original agent owner", async () => {
     const { options, pathname, writer } = seed();
-    const state = openOStateDatabase({ env: options.env });
+    const state = openAurotroneStateDatabase({ env: options.env });
     writer.exec("PRAGMA user_version=999;");
     state.db.exec(`CREATE TEMP TRIGGER fail_owned_release BEFORE DELETE ON agent_database_leases
       BEGIN SELECT RAISE(ABORT, 'synthetic blocked release'); END`);
     try {
-      await expect(openOAgentDatabaseAsync(options)).rejects.toThrow(
+      await expect(openAurotroneAgentDatabaseAsync(options)).rejects.toThrow(
         "synthetic blocked release",
       );
     } finally {
@@ -347,9 +347,9 @@ describe("asynchronous canonical admission", () => {
     }
     const leases = () => state.db.prepare("SELECT lease_id FROM agent_database_leases;").all();
     expect(leases()).toHaveLength(1);
-    expect(closeOAgentDatabaseByPath(pathname, "foreign-owner")).toBe(false);
+    expect(closeAurotroneAgentDatabaseByPath(pathname, "foreign-owner")).toBe(false);
     expect(leases()).toHaveLength(1);
-    closeOAgentDatabaseByPath(pathname, options.agentId);
+    closeAurotroneAgentDatabaseByPath(pathname, options.agentId);
     expect(leases()).toEqual([]);
   });
 
@@ -365,7 +365,7 @@ describe("asynchronous canonical admission", () => {
           identity.mockReturnValue(2);
         },
       );
-      const opening = openOAgentDatabaseAsync(options, "full");
+      const opening = openAurotroneAgentDatabaseAsync(options, "full");
       if (initial === null) {
         await expect(opening).resolves.toMatchObject({ agentId: options.agentId });
       } else {
@@ -376,7 +376,7 @@ describe("asynchronous canonical admission", () => {
 
   it("rejects a lost original lease before publishing the checked handle", async () => {
     const { options, pathname } = seed();
-    const state = openOStateDatabase({ env: options.env });
+    const state = openAurotroneStateDatabase({ env: options.env });
     const check = integrityWorker.assertSqliteIntegrityInWorker;
     vi.spyOn(integrityWorker, "assertSqliteIntegrityInWorker").mockImplementation(
       async (...args) => {
@@ -385,10 +385,10 @@ describe("asynchronous canonical admission", () => {
           .prepare("SELECT lease_id FROM agent_database_leases WHERE path=?")
           .get(pathname);
         expect(lease).toBeDefined();
-        releaseOAgentDatabaseLease(String(lease?.lease_id), { env: options.env });
+        releaseAurotroneAgentDatabaseLease(String(lease?.lease_id), { env: options.env });
       },
     );
-    await expect(openOAgentDatabaseAsync(options, "full")).rejects.toThrow(
+    await expect(openAurotroneAgentDatabaseAsync(options, "full")).rejects.toThrow(
       /lost its runtime lease/,
     );
     expect(state.db.prepare("SELECT lease_id FROM agent_database_leases").all()).toEqual([]);
@@ -426,7 +426,7 @@ describe("asynchronous canonical admission", () => {
       const findings = writer.prepare("PRAGMA integrity_check").all();
       expect(findings).not.toEqual([{ integrity_check: "ok" }]);
       writer.close();
-      await expect(openOAgentDatabaseAsync(options, "full")).rejects.toThrow(
+      await expect(openAurotroneAgentDatabaseAsync(options, "full")).rejects.toThrow(
         /integrity_check failed.*aurotrone doctor --fix/,
       );
       const unchanged = realOpen(pathname, { readOnly: true });
@@ -446,7 +446,7 @@ describe("asynchronous canonical admission", () => {
     const originalEnv = { ...options.env };
     const nextRoot = fs.mkdtempSync(path.join(os.tmpdir(), "agent-open-next-owner-"));
     roots.push(nextRoot);
-    const state = openOStateDatabase({ env: originalEnv });
+    const state = openAurotroneStateDatabase({ env: originalEnv });
     const leases = () => state.db.prepare("SELECT lease_id FROM agent_database_leases").all();
     vi.stubEnv("AUROTRONE_STATE_DIR", originalEnv.AUROTRONE_STATE_DIR);
     const check = integrityWorker.assertSqliteIntegrityInWorker;
@@ -459,7 +459,7 @@ describe("asynchronous canonical admission", () => {
         await work;
       });
     try {
-      const opening = openOAgentDatabaseAsync(
+      const opening = openAurotroneAgentDatabaseAsync(
         {
           agentId: options.agentId,
           path: pathname,
@@ -470,14 +470,14 @@ describe("asynchronous canonical admission", () => {
       await expect(opening).resolves.toMatchObject({ path: pathname });
       expect(worker).toHaveBeenCalledOnce();
       expect(leases()).toHaveLength(1);
-      closeOAgentDatabaseByPath(pathname);
+      closeAurotroneAgentDatabaseByPath(pathname);
       expect(leases()).toEqual([]);
       expect(fs.readdirSync(nextRoot)).toEqual([]);
     } finally {
       options.env.AUROTRONE_STATE_DIR = originalEnv.AUROTRONE_STATE_DIR;
       vi.stubEnv("AUROTRONE_STATE_DIR", originalEnv.AUROTRONE_STATE_DIR);
       for (const lease of leases()) {
-        releaseOAgentDatabaseLease(String(lease.lease_id), { env: originalEnv });
+        releaseAurotroneAgentDatabaseLease(String(lease.lease_id), { env: originalEnv });
       }
     }
   });
@@ -486,15 +486,15 @@ describe("asynchronous canonical admission", () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "agent-open-empty-"));
     roots.push(root);
     const options = { agentId: "synthetic-new", env: { AUROTRONE_STATE_DIR: root } };
-    const original = openOAgentDatabase(options);
-    closeOAgentDatabaseByPath(original.path);
+    const original = openAurotroneAgentDatabase(options);
+    closeAurotroneAgentDatabaseByPath(original.path);
     fs.renameSync(path.dirname(original.path), `${path.dirname(original.path)}-retired`);
-    const pathname = resolveOAgentSqlitePath(options);
+    const pathname = resolveAurotroneAgentSqlitePath(options);
     const trace = tracePhysicalChecks(pathname);
-    const opening = openOAgentDatabaseAsync(options);
+    const opening = openAurotroneAgentDatabaseAsync(options);
     const beforeYield = {
       checks: [...trace.events],
-      owner: inspectOAgentDatabaseOwner(pathname),
+      owner: inspectAurotroneAgentDatabaseOwner(pathname),
     };
     const database = await opening;
     expect(beforeYield).toEqual({
@@ -505,7 +505,7 @@ describe("asynchronous canonical admission", () => {
       agent_id: options.agentId,
     });
     expect(ordinaryWrite(options)).toEqual({ n: 1 });
-    expect(listORegisteredAgentDatabases({ env: options.env })).toEqual([
+    expect(listAurotroneRegisteredAgentDatabases({ env: options.env })).toEqual([
       expect.objectContaining({ agentId: options.agentId, path: database.path }),
     ]);
   });
@@ -514,7 +514,7 @@ describe("asynchronous canonical admission", () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "agent-open-retained-pages-"));
     roots.push(root);
     const options = { agentId: "synthetic-retained", env: { AUROTRONE_STATE_DIR: root } };
-    const pathname = resolveOAgentSqlitePath(options);
+    const pathname = resolveAurotroneAgentSqlitePath(options);
     fs.mkdirSync(path.dirname(pathname), { recursive: true });
     const writer = realOpen(pathname);
     independent.push(writer);
@@ -530,7 +530,7 @@ describe("asynchronous canonical admission", () => {
     ).toEqual([]);
     writer.close();
     const check = vi.spyOn(integrityWorker, "assertSqliteIntegrityInWorker");
-    const database = await openOAgentDatabaseAsync(options);
+    const database = await openAurotroneAgentDatabaseAsync(options);
     expect(check).not.toHaveBeenCalled();
     expect(database.agentId).toBe(options.agentId);
     expect(ordinaryWrite(options)).toEqual({ n: 1 });
@@ -540,7 +540,7 @@ describe("asynchronous canonical admission", () => {
     const { options, writer } = seed();
     stampAgentSchemaForTest(writer, options.agentId, 18);
     const check = vi.spyOn(integrityWorker, "assertSqliteIntegrityInWorker");
-    await expect(openOAgentDatabaseAsync(options)).rejects.toThrow(
+    await expect(openAurotroneAgentDatabaseAsync(options)).rejects.toThrow(
       /uses schema version 18; stop active agents/,
     );
     expect(check).not.toHaveBeenCalled();
@@ -556,7 +556,7 @@ describe("asynchronous canonical admission", () => {
         corruptForeignKey(writer);
       },
     );
-    const database = await openOAgentDatabaseAsync(options, "full");
+    const database = await openAurotroneAgentDatabaseAsync(options, "full");
     expect(database.db.prepare("PRAGMA foreign_key_check").all()).toHaveLength(1);
     expect(ordinaryWrite(options)).toEqual({ n: 1 });
   });
@@ -573,23 +573,23 @@ describe("asynchronous canonical admission", () => {
         writer.exec("PRAGMA user_version=9999;");
       }
       const worker = vi.spyOn(integrityWorker, "assertSqliteIntegrityInWorker");
-      await expect(openOAgentDatabaseAsync(options, "full")).rejects.toThrow(
+      await expect(openAurotroneAgentDatabaseAsync(options, "full")).rejects.toThrow(
         /belongs to agent replacement|schema role global|schema version 9999/,
       );
       expect(worker).not.toHaveBeenCalled();
       expect(() =>
-        assertNoOAgentDatabaseLeases(options.agentId, { env: options.env }),
+        assertNoAurotroneAgentDatabaseLeases(options.agentId, { env: options.env }),
       ).not.toThrow();
     },
   );
 
   it("reopens an evicted validated database while a WAL writer remains active", async () => {
     const { options, pathname, writer } = seed();
-    openOAgentDatabase(options);
-    closeOAgentDatabaseByPath(pathname);
+    openAurotroneAgentDatabase(options);
+    closeAurotroneAgentDatabaseByPath(pathname);
     writer.exec("BEGIN IMMEDIATE;");
     try {
-      expect((await openOAgentDatabaseAsync(options)).db.isOpen).toBe(true);
+      expect((await openAurotroneAgentDatabaseAsync(options)).db.isOpen).toBe(true);
       expect(writer.isTransaction).toBe(true);
     } finally {
       writer.exec("ROLLBACK;");
@@ -600,11 +600,11 @@ describe("asynchronous canonical admission", () => {
   it("rejects an existing FK violation before publishing a writable handle", async () => {
     const { options, writer } = seed();
     corruptForeignKey(writer);
-    await expect(openOAgentDatabaseAsync(options, "full")).rejects.toThrow(
+    await expect(openAurotroneAgentDatabaseAsync(options, "full")).rejects.toThrow(
       /foreign_key_check failed/,
     );
     expect(() =>
-      assertNoOAgentDatabaseLeases(options.agentId, { env: options.env }),
+      assertNoAurotroneAgentDatabaseLeases(options.agentId, { env: options.env }),
     ).not.toThrow();
     expect(
       writer.prepare("SELECT count(*) AS n FROM cache_entries WHERE scope='synthetic'").get(),
@@ -613,11 +613,11 @@ describe("asynchronous canonical admission", () => {
 
   it("rechecks corruption after async handle disposal", async () => {
     const { options, pathname, writer } = seed();
-    await openOAgentDatabaseAsync(options);
-    expect(await disposeOAgentDatabaseByPath(pathname, { env: options.env })).toBe(true);
-    agentLeases.invalidateOAgentDatabaseIntegrityBeforeMutation(pathname);
+    await openAurotroneAgentDatabaseAsync(options);
+    expect(await disposeAurotroneAgentDatabaseByPath(pathname, { env: options.env })).toBe(true);
+    agentLeases.invalidateAurotroneAgentDatabaseIntegrityBeforeMutation(pathname);
     corruptForeignKey(writer);
-    await expect(openOAgentDatabaseAsync(options, "full")).rejects.toThrow(
+    await expect(openAurotroneAgentDatabaseAsync(options, "full")).rejects.toThrow(
       /foreign_key_check failed/,
     );
   });
@@ -634,18 +634,18 @@ describe("asynchronous canonical admission", () => {
       const native = check(...args).finally(() => {
         completed = true;
       });
-      drain = closeOAgentDatabasesAsync(options.env.AUROTRONE_STATE_DIR);
+      drain = closeAurotroneAgentDatabasesAsync(options.env.AUROTRONE_STATE_DIR);
       expect(completed).toBe(false);
       expect(() =>
-        assertNoOAgentDatabaseLeases(options.agentId, { env: options.env }),
+        assertNoAurotroneAgentDatabaseLeases(options.agentId, { env: options.env }),
       ).toThrow(/still open/);
       return native;
     });
-    await expect(openOAgentDatabaseAsync(options, "full")).rejects.toThrow(/revoked/);
+    await expect(openAurotroneAgentDatabaseAsync(options, "full")).rejects.toThrow(/revoked/);
     await drain;
     expect(completed).toBe(true);
     expect(() =>
-      assertNoOAgentDatabaseLeases(options.agentId, { env: options.env }),
+      assertNoAurotroneAgentDatabaseLeases(options.agentId, { env: options.env }),
     ).not.toThrow();
     writer.exec("BEGIN IMMEDIATE; ROLLBACK;");
   });
@@ -659,7 +659,7 @@ describe("asynchronous canonical admission", () => {
       );
       const check = integrityWorker.assertSqliteIntegrityInWorker;
       let source: DatabaseSync | undefined;
-      let replacement: ReturnType<typeof openOAgentDatabase> | undefined;
+      let replacement: ReturnType<typeof openAurotroneAgentDatabase> | undefined;
       vi.spyOn(sqlite, "openNodeSqliteDatabase").mockImplementation((location, dbOptions) => {
         const db = realOpen(location, dbOptions);
         if (location === pathname && !source) {
@@ -669,7 +669,7 @@ describe("asynchronous canonical admission", () => {
       });
       vi.spyOn(integrityWorker, "assertSqliteIntegrityInWorker").mockImplementation((...args) => {
         const native = check(...args);
-        replacement = openOAgentDatabase(options);
+        replacement = openAurotroneAgentDatabase(options);
         if (failClose && source) {
           const close = source.close.bind(source);
           let failed = false;
@@ -683,17 +683,17 @@ describe("asynchronous canonical admission", () => {
         }
         return native;
       });
-      await expect(openOAgentDatabaseAsync(options, "full")).rejects.toThrow(
+      await expect(openAurotroneAgentDatabaseAsync(options, "full")).rejects.toThrow(
         failClose ? /synthetic native close failure/ : /revoked/,
       );
       expect(replacement?.db.isOpen).toBe(true);
-      expect(openOAgentDatabase(options)).toBe(replacement);
+      expect(openAurotroneAgentDatabase(options)).toBe(replacement);
       expect(ordinaryWrite(options)).toEqual({ n: 1 });
       expect(source?.isOpen).toBe(failClose);
-      expect(closeOAgentDatabaseByPath(pathname)).toBe(true);
+      expect(closeAurotroneAgentDatabaseByPath(pathname)).toBe(true);
       expect(source?.isOpen).toBe(false);
       expect(() =>
-        assertNoOAgentDatabaseLeases(options.agentId, { env: options.env }),
+        assertNoAurotroneAgentDatabaseLeases(options.agentId, { env: options.env }),
       ).not.toThrow();
     },
   );
@@ -705,9 +705,9 @@ describe("failed-open cleanup ownership", () => {
     async (mode) => {
       const { options, pathname } = seed();
       const originalEnv = { ...options.env };
-      const state = openOStateDatabase({ env: originalEnv });
+      const state = openAurotroneStateDatabase({ env: originalEnv });
       const rows = () => state.db.prepare("SELECT lease_id FROM agent_database_leases;").all();
-      const release = vi.spyOn(agentLeases, "releaseOAgentDatabaseLease");
+      const release = vi.spyOn(agentLeases, "releaseAurotroneAgentDatabaseLease");
       release.mockImplementation(() => {
         throw new Error("synthetic lease release failure");
       });
@@ -719,13 +719,13 @@ describe("failed-open cleanup ownership", () => {
       };
       if (mode === "sync") {
         expect(() =>
-          openOAgentDatabase({ ...options, agentId: "other-owner", path: pathname }),
+          openAurotroneAgentDatabase({ ...options, agentId: "other-owner", path: pathname }),
         ).toThrow("synthetic lease release failure");
       } else {
-        const admission = openOAgentDatabaseAsync(options, "full");
+        const admission = openAurotroneAgentDatabaseAsync(options, "full");
         await Promise.all([
           expect(admission).rejects.toThrow("synthetic lease release failure"),
-          expect(closeOAgentDatabasesAsync()).rejects.toMatchObject(closeFailure),
+          expect(closeAurotroneAgentDatabasesAsync()).rejects.toMatchObject(closeFailure),
         ]);
       }
       expect(rows()).toHaveLength(1);
@@ -733,10 +733,10 @@ describe("failed-open cleanup ownership", () => {
       const nextRoot = fs.mkdtempSync(path.join(os.tmpdir(), "agent-close-next-owner-"));
       roots.push(nextRoot);
       options.env.AUROTRONE_STATE_DIR = nextRoot;
-      await expect(closeOAgentDatabasesAsync()).rejects.toMatchObject(closeFailure);
+      await expect(closeAurotroneAgentDatabasesAsync()).rejects.toMatchObject(closeFailure);
       expect(rows()).toEqual([originalLease]);
       release.mockRestore();
-      await closeOAgentDatabasesAsync();
+      await closeAurotroneAgentDatabasesAsync();
       expect(rows()).toEqual([]);
       expect(fs.readdirSync(nextRoot)).toEqual([]);
     },
@@ -745,8 +745,8 @@ describe("failed-open cleanup ownership", () => {
 
 it("checks the original lease while another shared-state WAL writer is active", () => {
   const { options } = seed();
-  const database = openOAgentDatabase(options);
-  const state = openOStateDatabase({ env: options.env });
+  const database = openAurotroneAgentDatabase(options);
+  const state = openAurotroneStateDatabase({ env: options.env });
   const row = state.db.prepare("SELECT lease_id FROM agent_database_leases;").get() as {
     lease_id: string;
   };
@@ -755,7 +755,7 @@ it("checks the original lease while another shared-state WAL writer is active", 
   blocker.exec("BEGIN IMMEDIATE;");
   try {
     expect(() =>
-      agentLeases.assertOAgentDatabaseLease(row.lease_id, {
+      agentLeases.assertAurotroneAgentDatabaseLease(row.lease_id, {
         agentId: database.agentId,
         path: database.path,
         env: options.env,
@@ -769,16 +769,16 @@ it("checks the original lease while another shared-state WAL writer is active", 
 it("joins only the pending admissions in the closing runtime root", async () => {
   const first = seed();
   const second = seed();
-  const firstOpen = openOAgentDatabaseAsync(first.options);
+  const firstOpen = openAurotroneAgentDatabaseAsync(first.options);
   const rejected = expect(firstOpen).rejects.toThrow("revoked");
-  const secondOpen = openOAgentDatabaseAsync(second.options);
-  await closeOAgentDatabasesAsync(first.options.env.AUROTRONE_STATE_DIR);
+  const secondOpen = openAurotroneAgentDatabaseAsync(second.options);
+  await closeAurotroneAgentDatabasesAsync(first.options.env.AUROTRONE_STATE_DIR);
   await rejected;
   const secondDatabase = await secondOpen;
   expect(secondDatabase.db.isOpen).toBe(true);
   expect(ordinaryWrite(second.options)).toEqual({ n: 1 });
   const leases = (options: typeof first.options) =>
-    openOStateDatabase({ env: options.env })
+    openAurotroneStateDatabase({ env: options.env })
       .db.prepare("SELECT lease_id FROM agent_database_leases;")
       .all();
   expect(leases(first.options)).toEqual([]);

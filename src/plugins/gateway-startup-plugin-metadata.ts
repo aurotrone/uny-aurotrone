@@ -1,6 +1,6 @@
 import { getConfiguredDecisionProviderIds } from "../agents/decision-model-setting.js";
 import type { AmbientEnvTriggerPolicy } from "../channels/config-presence.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { normalizePluginsConfigWithResolverCore } from "./config-normalization-shared.js";
 import { addRequiredAgentHarnessPluginIds } from "./gateway-startup-plugin-activation.js";
 import {
@@ -22,8 +22,8 @@ import { collectConfiguredWorkerProviderIds } from "./worker-provider-config.js"
 import { normalizeWorkerProviderIds } from "./worker-provider-id.js";
 
 export function resolveGatewayStartupMetadataPluginIds(params: {
-  config: OConfig;
-  activationSourceConfig?: OConfig;
+  config: AurotroneConfig;
+  activationSourceConfig?: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   index: InstalledPluginIndex;
   workerProviderIds?: readonly string[];
@@ -157,8 +157,8 @@ export function resolveGatewayStartupMetadataPluginIds(params: {
 }
 
 export function createGatewayStartupMetadataPluginIdScope(params: {
-  config: OConfig;
-  activationSourceConfig?: OConfig;
+  config: AurotroneConfig;
+  activationSourceConfig?: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   workerProviderIds?: readonly string[];
   platform?: NodeJS.Platform;

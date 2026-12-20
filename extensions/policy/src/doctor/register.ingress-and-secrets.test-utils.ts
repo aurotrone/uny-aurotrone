@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/health";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/health";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { collectPolicyEvidence } from "../policy-state.js";
 import {
@@ -44,7 +44,7 @@ async function runIngressPolicyScenario(channels: Record<string, unknown>) {
 }
 
 function configWithSandbox(
-  sandbox: NonNullable<NonNullable<OConfig["agents"]>["defaults"]>["sandbox"],
+  sandbox: NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>["sandbox"],
 ) {
   return configWithAgents({ defaults: { sandbox } });
 }
@@ -136,7 +136,7 @@ describe("registerPolicyDoctorChecks", () => {
 
     expectFindingsToInclude(result.findings, {
       checkId: "policy/ingress-group-mention-required",
-      ocPath: "oc://o.config/channels/telegram/groups/ops/topics/incidents/requireMention",
+      ocPath: "oc://aurotrone.config/channels/telegram/groups/ops/topics/incidents/requireMention",
     });
   });
 
@@ -168,7 +168,7 @@ describe("registerPolicyDoctorChecks", () => {
       expect.arrayContaining([
         expect.objectContaining({
           kind: "channelRequireMention",
-          source: 'oc://o.config/channels/telegram/groups/"*"/requireMention',
+          source: 'oc://aurotrone.config/channels/telegram/groups/"*"/requireMention',
           value: true,
         }),
       ]),
@@ -240,7 +240,7 @@ describe("registerPolicyDoctorChecks", () => {
     );
     expectFindingsToInclude(result.findings, {
       checkId: "policy/ingress-group-mention-required",
-      ocPath: "oc://o.config/channels/feishu/requireMention",
+      ocPath: "oc://aurotrone.config/channels/feishu/requireMention",
     });
   });
 
@@ -270,7 +270,7 @@ describe("registerPolicyDoctorChecks", () => {
 
     expectFindingsToInclude(result.findings, {
       checkId: "policy/ingress-dm-policy-unapproved",
-      ocPath: `oc://o.config/channels/${channel}/dmPolicy`,
+      ocPath: `oc://aurotrone.config/channels/${channel}/dmPolicy`,
     });
   });
 
@@ -345,14 +345,14 @@ describe("registerPolicyDoctorChecks", () => {
           accountId: "work",
           groupId: "ops",
           kind: "channelRequireMention",
-          source: "oc://o.config/channels/telegram/groups/ops/requireMention",
+          source: "oc://aurotrone.config/channels/telegram/groups/ops/requireMention",
           value: false,
         }),
         expect.objectContaining({
           accountId: "personal",
           groupId: "ops",
           kind: "channelRequireMention",
-          source: "oc://o.config/channels/telegram/groups/ops/requireMention",
+          source: "oc://aurotrone.config/channels/telegram/groups/ops/requireMention",
           value: false,
         }),
       ]),
@@ -361,12 +361,12 @@ describe("registerPolicyDoctorChecks", () => {
       result.findings,
       {
         checkId: "policy/ingress-group-mention-required",
-        ocPath: "oc://o.config/channels/telegram/groups/ops/requireMention",
+        ocPath: "oc://aurotrone.config/channels/telegram/groups/ops/requireMention",
         message: expect.stringContaining("account 'work'"),
       },
       {
         checkId: "policy/ingress-group-mention-required",
-        ocPath: "oc://o.config/channels/telegram/groups/ops/requireMention",
+        ocPath: "oc://aurotrone.config/channels/telegram/groups/ops/requireMention",
         message: expect.stringContaining("account 'personal'"),
       },
     );
@@ -424,7 +424,7 @@ describe("registerPolicyDoctorChecks", () => {
           accountId: "work",
           groupId: "ops",
           kind: "channelRequireMention",
-          source: "oc://o.config/channels/telegram/groups/ops/requireMention",
+          source: "oc://aurotrone.config/channels/telegram/groups/ops/requireMention",
           value: false,
         }),
       ]),
@@ -456,14 +456,14 @@ describe("registerPolicyDoctorChecks", () => {
           accountId: "work",
           groupId: "ops",
           kind: "channelRequireMention",
-          source: "oc://o.config/channels/slack/groups/ops/requireMention",
+          source: "oc://aurotrone.config/channels/slack/groups/ops/requireMention",
           value: false,
         }),
         expect.objectContaining({
           accountId: "personal",
           groupId: "ops",
           kind: "channelRequireMention",
-          source: "oc://o.config/channels/slack/groups/ops/requireMention",
+          source: "oc://aurotrone.config/channels/slack/groups/ops/requireMention",
           value: false,
         }),
       ]),
@@ -490,7 +490,7 @@ describe("registerPolicyDoctorChecks", () => {
         expect.objectContaining({
           id: "slack-work-dm-policy",
           kind: "channelDmPolicy",
-          source: "oc://o.config/channels/slack/dmPolicy",
+          source: "oc://aurotrone.config/channels/slack/dmPolicy",
           value: "allowlist",
         }),
       ]),
@@ -527,13 +527,13 @@ describe("registerPolicyDoctorChecks", () => {
       {
         checkId: "policy/network-private-access-enabled",
         severity: "error",
-        ocPath: "oc://o.config/browser/ssrfPolicy/dangerouslyAllowPrivateNetwork",
+        ocPath: "oc://aurotrone.config/browser/ssrfPolicy/dangerouslyAllowPrivateNetwork",
         requirement: "oc://policy.jsonc/network/privateNetwork/allow",
       },
       {
         checkId: "policy/network-private-access-enabled",
         severity: "error",
-        ocPath: "oc://o.config/tools/web/fetch/ssrfPolicy/allowIpv6UniqueLocalRange",
+        ocPath: "oc://aurotrone.config/tools/web/fetch/ssrfPolicy/allowIpv6UniqueLocalRange",
         requirement: "oc://policy.jsonc/network/privateNetwork/allow",
       },
     );
@@ -565,13 +565,13 @@ describe("registerPolicyDoctorChecks", () => {
       {
         checkId: "policy/secrets-unmanaged-provider",
         severity: "error",
-        ocPath: "oc://o.config/models/providers/anthropic/apiKey",
+        ocPath: "oc://aurotrone.config/models/providers/anthropic/apiKey",
         requirement: "oc://policy.jsonc/secrets/requireManagedProviders",
       },
       {
         checkId: "policy/secrets-denied-provider-source",
         severity: "error",
-        ocPath: "oc://o.config/secrets/providers/command",
+        ocPath: "oc://aurotrone.config/secrets/providers/command",
         requirement: "oc://policy.jsonc/secrets/denySources",
       },
     );
@@ -660,14 +660,14 @@ describe("registerPolicyDoctorChecks", () => {
     const evidence = collectPolicyEvidence(cfg);
 
     const expectedSources = [
-      "oc://o.config/models/providers/openai/request/auth/token",
-      "oc://o.config/models/providers/openai/request/tls/passphrase",
-      'oc://o.config/models/providers/"z.ai"/headers/Authorization',
-      "oc://o.config/plugins/entries/acpx/config/mcpServers/github/env/GITHUB_TOKEN",
-      "oc://o.config/tools/media/models/#0/request/auth/token",
-      "oc://o.config/tools/media/models/#0/request/tls/key",
-      "oc://o.config/tools/media/audio/request/auth/token",
-      "oc://o.config/tools/media/models/#1/request/auth/token",
+      "oc://aurotrone.config/models/providers/openai/request/auth/token",
+      "oc://aurotrone.config/models/providers/openai/request/tls/passphrase",
+      'oc://aurotrone.config/models/providers/"z.ai"/headers/Authorization',
+      "oc://aurotrone.config/plugins/entries/acpx/config/mcpServers/github/env/GITHUB_TOKEN",
+      "oc://aurotrone.config/tools/media/models/#0/request/auth/token",
+      "oc://aurotrone.config/tools/media/models/#0/request/tls/key",
+      "oc://aurotrone.config/tools/media/audio/request/auth/token",
+      "oc://aurotrone.config/tools/media/models/#1/request/auth/token",
     ];
     expect(evidence.secrets).toEqual(
       expect.arrayContaining(
@@ -685,43 +685,43 @@ describe("registerPolicyDoctorChecks", () => {
     const expectedFindings: Array<[string, string]> = [
       [
         "policy/secrets-unmanaged-provider",
-        "oc://o.config/models/providers/openai/request/auth/token",
+        "oc://aurotrone.config/models/providers/openai/request/auth/token",
       ],
       [
         "policy/secrets-denied-provider-source",
-        "oc://o.config/models/providers/openai/request/auth/token",
+        "oc://aurotrone.config/models/providers/openai/request/auth/token",
       ],
       [
         "policy/secrets-unmanaged-provider",
-        "oc://o.config/models/providers/openai/request/tls/passphrase",
+        "oc://aurotrone.config/models/providers/openai/request/tls/passphrase",
       ],
       [
         "policy/secrets-denied-provider-source",
-        "oc://o.config/models/providers/openai/request/tls/passphrase",
+        "oc://aurotrone.config/models/providers/openai/request/tls/passphrase",
       ],
       [
         "policy/secrets-unmanaged-provider",
-        'oc://o.config/models/providers/"z.ai"/headers/Authorization',
+        'oc://aurotrone.config/models/providers/"z.ai"/headers/Authorization',
       ],
       [
         "policy/secrets-denied-provider-source",
-        "oc://o.config/plugins/entries/acpx/config/mcpServers/github/env/GITHUB_TOKEN",
+        "oc://aurotrone.config/plugins/entries/acpx/config/mcpServers/github/env/GITHUB_TOKEN",
       ],
       [
         "policy/secrets-unmanaged-provider",
-        "oc://o.config/tools/media/models/#0/request/auth/token",
+        "oc://aurotrone.config/tools/media/models/#0/request/auth/token",
       ],
       [
         "policy/secrets-denied-provider-source",
-        "oc://o.config/tools/media/audio/request/auth/token",
+        "oc://aurotrone.config/tools/media/audio/request/auth/token",
       ],
       [
         "policy/secrets-unmanaged-provider",
-        "oc://o.config/tools/media/models/#1/request/auth/token",
+        "oc://aurotrone.config/tools/media/models/#1/request/auth/token",
       ],
       [
         "policy/secrets-unmanaged-provider",
-        "oc://o.config/tools/media/models/#0/request/tls/key",
+        "oc://aurotrone.config/tools/media/models/#0/request/tls/key",
       ],
     ];
     expect(result.findings).toEqual(
@@ -759,7 +759,7 @@ describe("registerPolicyDoctorChecks", () => {
           provenance: "secretRef",
           refSource: "env",
           refProvider: "vault",
-          source: "oc://o.config/models/providers/openai/apiKey",
+          source: "oc://aurotrone.config/models/providers/openai/apiKey",
         }),
       ]),
     );
@@ -788,7 +788,7 @@ describe("registerPolicyDoctorChecks", () => {
     expectFindingsToEqual(result.findings, {
       checkId: "policy/secrets-unmanaged-provider",
       severity: "error",
-      ocPath: "oc://o.config/models/providers/openai/apiKey",
+      ocPath: "oc://aurotrone.config/models/providers/openai/apiKey",
       requirement: "oc://policy.jsonc/secrets/requireManagedProviders",
     });
   });
@@ -831,11 +831,11 @@ describe("registerPolicyDoctorChecks", () => {
       result.findings,
       {
         checkId: "policy/secrets-unmanaged-provider",
-        ocPath: "oc://o.config/channels/feishu/encryptKey",
+        ocPath: "oc://aurotrone.config/channels/feishu/encryptKey",
       },
       {
         checkId: "policy/secrets-denied-provider-source",
-        ocPath: "oc://o.config/channels/feishu/encryptKey",
+        ocPath: "oc://aurotrone.config/channels/feishu/encryptKey",
       },
     );
   });
@@ -870,7 +870,7 @@ describe("registerPolicyDoctorChecks", () => {
           value: "rw",
           sandboxMode: "all",
           sandboxEnabled: true,
-          source: "oc://o.config/agents/defaults/sandbox/workspaceAccess",
+          source: "oc://aurotrone.config/agents/defaults/sandbox/workspaceAccess",
         }),
         expect.objectContaining({
           id: "reviewer-tool-apply_patch",
@@ -885,19 +885,19 @@ describe("registerPolicyDoctorChecks", () => {
       {
         checkId: "policy/agents-workspace-access-denied",
         severity: "error",
-        ocPath: "oc://o.config/agents/defaults/sandbox/workspaceAccess",
+        ocPath: "oc://aurotrone.config/agents/defaults/sandbox/workspaceAccess",
         requirement: "oc://policy.jsonc/agents/workspace/allowedAccess",
       },
       {
         checkId: "policy/agents-tool-not-denied",
         severity: "error",
-        ocPath: "oc://o.config/tools/deny",
+        ocPath: "oc://aurotrone.config/tools/deny",
         requirement: "oc://policy.jsonc/agents/workspace/denyTools",
       },
     );
     expectNoMatchingFinding(result.findings, {
       checkId: "policy/agents-tool-not-denied",
-      ocPath: "oc://o.config/agents/entries/reviewer/tools/deny",
+      ocPath: "oc://aurotrone.config/agents/entries/reviewer/tools/deny",
     });
   });
 
@@ -928,12 +928,12 @@ describe("registerPolicyDoctorChecks", () => {
         expect.objectContaining({
           id: "agents-defaults-tool-exec",
           denied: true,
-          source: "oc://o.config/tools/sandbox/tools/deny",
+          source: "oc://aurotrone.config/tools/sandbox/tools/deny",
         }),
         expect.objectContaining({
           id: "locked-tool-apply_patch",
           denied: true,
-          source: "oc://o.config/agents/entries/locked/tools/sandbox/tools/deny",
+          source: "oc://aurotrone.config/agents/entries/locked/tools/sandbox/tools/deny",
         }),
       ]),
     );
@@ -982,7 +982,7 @@ describe("registerPolicyDoctorChecks", () => {
     expectFindingsToEqual(result.findings, {
       checkId: "policy/agents-tool-not-denied",
       message: "agent 'locked' does not deny required tool 'exec'.",
-      ocPath: "oc://o.config/agents/entries/locked/tools/deny",
+      ocPath: "oc://aurotrone.config/agents/entries/locked/tools/deny",
       requirement: "oc://policy.jsonc/agents/workspace/denyTools",
     });
   });
@@ -1030,13 +1030,13 @@ describe("registerPolicyDoctorChecks", () => {
       {
         checkId: "policy/agents-workspace-access-denied",
         message: "agents.defaults sandbox mode 'non-main' is not allowed by policy.",
-        ocPath: "oc://o.config/agents/defaults/sandbox/mode",
+        ocPath: "oc://aurotrone.config/agents/defaults/sandbox/mode",
         requirement: "oc://policy.jsonc/agents/workspace/allowedAccess",
       },
       {
         checkId: "policy/agents-tool-not-denied",
         message: "agents.defaults does not deny required tool 'exec'.",
-        ocPath: "oc://o.config/tools/deny",
+        ocPath: "oc://aurotrone.config/tools/deny",
         requirement: "oc://policy.jsonc/agents/workspace/denyTools",
       },
     );
@@ -1060,7 +1060,7 @@ describe("registerPolicyDoctorChecks", () => {
     expectFindingsToEqual(result.findings, {
       checkId: "policy/agents-workspace-access-denied",
       message: "agents.defaults sandbox mode 'off' is not allowed by policy.",
-      ocPath: "oc://o.config/agents/defaults/sandbox/mode",
+      ocPath: "oc://aurotrone.config/agents/defaults/sandbox/mode",
       requirement: "oc://policy.jsonc/agents/workspace/allowedAccess",
     });
   });
@@ -1092,17 +1092,17 @@ describe("registerPolicyDoctorChecks", () => {
       result.findings,
       {
         checkId: "policy/agents-workspace-access-denied",
-        ocPath: "oc://o.config/agents/entries/sebby/sandbox/workspaceAccess",
+        ocPath: "oc://aurotrone.config/agents/entries/sebby/sandbox/workspaceAccess",
         requirement: "oc://policy.jsonc/agents/workspace/allowedAccess",
       },
       {
         checkId: "policy/agents-workspace-access-denied",
-        ocPath: "oc://o.config/agents/entries/sebby/sandbox/workspaceAccess",
+        ocPath: "oc://aurotrone.config/agents/entries/sebby/sandbox/workspaceAccess",
         requirement: "oc://policy.jsonc/scopes/sebby/agents/workspace/allowedAccess",
       },
     );
     expectNoMatchingFinding(result.findings, {
-      ocPath: "oc://o.config/agents/entries/buddy/sandbox/workspaceAccess",
+      ocPath: "oc://aurotrone.config/agents/entries/buddy/sandbox/workspaceAccess",
     });
   });
 
@@ -1124,11 +1124,11 @@ describe("registerPolicyDoctorChecks", () => {
     expect(result.findings).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          ocPath: "oc://o.config/agents/entries/sebby/sandbox/workspaceAccess",
+          ocPath: "oc://aurotrone.config/agents/entries/sebby/sandbox/workspaceAccess",
           requirement: "oc://policy.jsonc/scopes/workspace-lockdown/agents/workspace/allowedAccess",
         }),
         expect.objectContaining({
-          ocPath: "oc://o.config/agents/entries/buddy/sandbox/workspaceAccess",
+          ocPath: "oc://aurotrone.config/agents/entries/buddy/sandbox/workspaceAccess",
           requirement: "oc://policy.jsonc/scopes/workspace-lockdown/agents/workspace/allowedAccess",
         }),
       ]),
@@ -1221,12 +1221,12 @@ describe("registerPolicyDoctorChecks", () => {
       result.findings,
       {
         checkId: "policy/agents-workspace-access-denied",
-        ocPath: "oc://o.config/agents/list/#0/sandbox/workspaceAccess",
+        ocPath: "oc://aurotrone.config/agents/list/#0/sandbox/workspaceAccess",
         requirement: "oc://policy.jsonc/scopes/sebby/agents/workspace/allowedAccess",
       },
       {
         checkId: "policy/tools-exec-host-unapproved",
-        ocPath: "oc://o.config/agents/list/#0/tools/exec/host",
+        ocPath: "oc://aurotrone.config/agents/list/#0/tools/exec/host",
         requirement: "oc://policy.jsonc/scopes/sebby/tools/exec/allowHosts",
       },
     );
@@ -1246,12 +1246,12 @@ describe("registerPolicyDoctorChecks", () => {
       result.findings,
       {
         checkId: "policy/agents-workspace-access-denied",
-        ocPath: "oc://o.config/agents/defaults/sandbox/workspaceAccess",
+        ocPath: "oc://aurotrone.config/agents/defaults/sandbox/workspaceAccess",
         requirement: "oc://policy.jsonc/scopes/main/agents/workspace/allowedAccess",
       },
       {
         checkId: "policy/tools-exec-host-unapproved",
-        ocPath: "oc://o.config/tools/exec/host",
+        ocPath: "oc://aurotrone.config/tools/exec/host",
         requirement: "oc://policy.jsonc/scopes/main/tools/exec/allowHosts",
       },
     );
@@ -1271,17 +1271,17 @@ describe("registerPolicyDoctorChecks", () => {
       result.findings,
       {
         checkId: "policy/agents-workspace-access-denied",
-        ocPath: "oc://o.config/agents/defaults/sandbox/workspaceAccess",
+        ocPath: "oc://aurotrone.config/agents/defaults/sandbox/workspaceAccess",
         requirement: "oc://policy.jsonc/scopes/release-lockdown/agents/workspace/allowedAccess",
       },
       {
         checkId: "policy/tools-exec-host-unapproved",
-        ocPath: "oc://o.config/tools/exec/host",
+        ocPath: "oc://aurotrone.config/tools/exec/host",
         requirement: "oc://policy.jsonc/scopes/release-lockdown/tools/exec/allowHosts",
       },
     );
     expectNoMatchingFinding(result.findings, {
-      ocPath: "oc://o.config/agents/entries/support/sandbox/workspaceAccess",
+      ocPath: "oc://aurotrone.config/agents/entries/support/sandbox/workspaceAccess",
     });
   });
 
@@ -1321,22 +1321,22 @@ describe("registerPolicyDoctorChecks", () => {
       result.findings,
       {
         checkId: "policy/sandbox-mode-unapproved",
-        ocPath: "oc://o.config/agents/defaults/sandbox/mode",
+        ocPath: "oc://aurotrone.config/agents/defaults/sandbox/mode",
         requirement: "oc://policy.jsonc/sandbox/requireMode",
       },
       {
         checkId: "policy/sandbox-container-runtime-socket-mount",
-        ocPath: "oc://o.config/agents/defaults/sandbox/docker/binds/#0",
+        ocPath: "oc://aurotrone.config/agents/defaults/sandbox/docker/binds/#0",
         requirement: "oc://policy.jsonc/sandbox/containers/denyContainerRuntimeSocketMounts",
       },
       {
         checkId: "policy/sandbox-container-runtime-socket-mount",
-        ocPath: "oc://o.config/agents/defaults/sandbox/docker/binds/#2",
+        ocPath: "oc://aurotrone.config/agents/defaults/sandbox/docker/binds/#2",
         requirement: "oc://policy.jsonc/sandbox/containers/denyContainerRuntimeSocketMounts",
       },
       {
         checkId: "policy/sandbox-container-runtime-socket-mount",
-        ocPath: "oc://o.config/agents/defaults/sandbox/docker/binds/#3",
+        ocPath: "oc://aurotrone.config/agents/defaults/sandbox/docker/binds/#3",
         requirement: "oc://policy.jsonc/sandbox/containers/denyContainerRuntimeSocketMounts",
       },
     );
@@ -1402,12 +1402,12 @@ describe("registerPolicyDoctorChecks", () => {
         expect.objectContaining({
           kind: "containerMount",
           bindSurface: "browser",
-          source: "oc://o.config/agents/defaults/sandbox/browser/binds/#0",
+          source: "oc://aurotrone.config/agents/defaults/sandbox/browser/binds/#0",
         }),
         expect.objectContaining({
           kind: "containerNetwork",
           value: "host",
-          source: "oc://o.config/agents/defaults/sandbox/browser/network",
+          source: "oc://aurotrone.config/agents/defaults/sandbox/browser/network",
         }),
       ]),
     );
@@ -1415,15 +1415,15 @@ describe("registerPolicyDoctorChecks", () => {
       result.findings,
       {
         checkId: "policy/sandbox-container-host-network-denied",
-        ocPath: "oc://o.config/agents/defaults/sandbox/browser/network",
+        ocPath: "oc://aurotrone.config/agents/defaults/sandbox/browser/network",
       },
       {
         checkId: "policy/sandbox-container-mount-mode-required",
-        ocPath: "oc://o.config/agents/defaults/sandbox/browser/binds/#0",
+        ocPath: "oc://aurotrone.config/agents/defaults/sandbox/browser/binds/#0",
       },
       {
         checkId: "policy/sandbox-container-runtime-socket-mount",
-        ocPath: "oc://o.config/agents/defaults/sandbox/browser/binds/#0",
+        ocPath: "oc://aurotrone.config/agents/defaults/sandbox/browser/binds/#0",
       },
     );
   });

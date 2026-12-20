@@ -1,5 +1,5 @@
-import type { AgentToolResult } from "o/plugin-sdk/agent-core";
-import { jsonResult } from "o/plugin-sdk/channel-actions";
+import type { AgentToolResult } from "aurotrone/plugin-sdk/agent-core";
+import { jsonResult } from "aurotrone/plugin-sdk/channel-actions";
 import { resolveProfile } from "./browser/config.js";
 import {
   BROWSER_OPERATOR_CONTROL_MESSAGE,

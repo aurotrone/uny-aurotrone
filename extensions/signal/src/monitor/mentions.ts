@@ -3,11 +3,11 @@ import {
   implicitMentionKindWhen,
   matchesMentionPatterns,
   resolveInboundMentionDecision,
-} from "o/plugin-sdk/channel-inbound";
-import { resolveChannelGroupRequireMention } from "o/plugin-sdk/channel-policy";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { asPositiveSafeInteger } from "o/plugin-sdk/string-coerce-runtime";
-import { normalizeE164 } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/channel-inbound";
+import { resolveChannelGroupRequireMention } from "aurotrone/plugin-sdk/channel-policy";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { asPositiveSafeInteger } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { normalizeE164 } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { resolveSignalAccountConfig } from "../accounts.js";
 import { resolveSignalReplyContextWithPersistence } from "../reply-authors.js";
 import type {
@@ -67,7 +67,7 @@ function normalizeAccountPhone(account?: string | null) {
 }
 
 export async function resolveSignalMentionDecision(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   account: Pick<SignalEventHandlerDeps, "account" | "accountUuid" | "accountId">;
   agentId: string;
   groupId?: string;
@@ -111,7 +111,7 @@ export async function resolveSignalMentionDecision(params: {
     });
     quotesBot =
       quoted?.author !== undefined &&
-      quoted.sentByO === true &&
+      quoted.sentByAurotrone === true &&
       matchesBot(quoted.author, quoted.author.startsWith("+") ? quoted.author : undefined);
   }
   const canDetectMention = mentionRegexes.length > 0 || Boolean(botUuid || botPhone);

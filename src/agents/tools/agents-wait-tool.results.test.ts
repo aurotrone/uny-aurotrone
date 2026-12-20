@@ -2,7 +2,7 @@ import { expect, it, onTestFinished } from "vitest";
 import { mainSessionTarget } from "../../../test/helpers/main-session-target.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
 import { attachSessionTranscriptRunId } from "../../sessions/transcript-events.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { prepareAgentRunTerminalReply } from "../agent-run-terminal-reply.js";
 import { createCatalogCodeModeHarness, resetCodeModeTestState } from "../code-mode.test-support.js";
 import { SessionManager } from "../sessions/session-manager.js";
@@ -16,7 +16,7 @@ import { createAgentsWaitTool } from "./agents-wait-tool.js";
 
 it("collects every full answer beyond the transcript worker queue capacity through Code Mode", async () => {
   onTestFinished(resetCodeModeTestState);
-  await withOTestState(
+  await withAurotroneTestState(
     { env: { AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" } },
     async (state) => {
       const key = "agent:main:main";

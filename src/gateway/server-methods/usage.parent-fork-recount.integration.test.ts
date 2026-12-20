@@ -15,13 +15,13 @@ import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-
 import { refreshCostUsageCacheForAgent } from "../../infra/session-cost-usage-aggregation.js";
 import { readForkRecountCompleteInDatabase } from "../../infra/session-cost-usage-fork-recount.worker.js";
 import type { SessionsUsageResult } from "../../shared/usage-types.js";
-import type { DB } from "../../state/o-agent-db.generated.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
+import type { DB } from "../../state/aurotrone-agent-db.generated.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import {
   ensureSessionUsageTables,
   type UsageTablesDatabase,
-} from "../../state/o-agent-session-usage-schema.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+} from "../../state/aurotrone-agent-session-usage-schema.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { bindSessionRowProjection } from "../session-row-projection-access.js";
@@ -52,7 +52,7 @@ it.each(recountCases)("recounts %s forks once after an upgrade", async (kind) =>
     .spyOn(usageResultCache, "loadSessionsUsageSnapshotCached")
     .mockImplementation((snapshot) => snapshot.load());
   onTestFinished(() => uncached.mockRestore());
-  await withOTestState({ label }, async (state) => {
+  await withAurotroneTestState({ label }, async (state) => {
     await state.writeConfig({ plugins: { enabled: false } });
     await captureRuntimeConfigAsyncReader()();
     const storePath = path.join(state.sessionsDir("main"), "sessions.json");
@@ -64,7 +64,7 @@ it.each(recountCases)("recounts %s forks once after an upgrade", async (kind) =>
     };
     const at = Date.now() - 3_600_000;
     await upsertSessionEntryCore(scope, { sessionId: scope.sessionId, updatedAt: at });
-    const { db } = openOAgentDatabase({ agentId: "main" });
+    const { db } = openAurotroneAgentDatabase({ agentId: "main" });
     ensureSessionUsageTables(db);
     const report = async (): Promise<Totals> => {
       const config = getRuntimeConfig();
@@ -206,7 +206,7 @@ it.each(recountCases)("recounts %s forks once after an upgrade", async (kind) =>
       expect(await refresh()).toEqual(sum(PARENT, CHILD_TURN));
       expect(afterSweep).toEqual(PARENT);
       await cleanupSessionStateForTest({ stateDir: state.stateDir });
-      const reopened = openOAgentDatabase({ agentId: "main" });
+      const reopened = openAurotroneAgentDatabase({ agentId: "main" });
       expect(readForkRecountCompleteInDatabase(reopened.db)).toBe(true);
       expect(await refresh()).toEqual(sum(PARENT, CHILD_TURN));
       return;

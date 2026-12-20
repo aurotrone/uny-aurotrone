@@ -229,7 +229,7 @@ describe("memoryWikiPanel view", () => {
     expect(compactText(container.querySelector(".memory-wiki__preview-hint"))).toBe(
       "Showing the first chunk of this page (6001 total lines).",
     );
-    expect(container.querySelector("o-modal-dialog")).not.toBeNull();
+    expect(container.querySelector("aurotrone-modal-dialog")).not.toBeNull();
 
     const closePreviewButton = container.querySelector<HTMLButtonElement>(
       ".memory-wiki__preview-footer .btn",
@@ -237,8 +237,8 @@ describe("memoryWikiPanel view", () => {
     expect(closePreviewButton).toBeInstanceOf(HTMLButtonElement);
     expect(container.querySelector(".memory-wiki__preview-header button")).toBeNull();
     expect(
-      closePreviewButton?.closest("o-modal-actions")?.parentElement?.lastElementChild,
-    ).toBe(closePreviewButton?.closest("o-modal-actions"));
+      closePreviewButton?.closest("aurotrone-modal-actions")?.parentElement?.lastElementChild,
+    ).toBe(closePreviewButton?.closest("aurotrone-modal-actions"));
     closePreviewButton!.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     expect(props.onCloseWikiPreview).toHaveBeenCalledOnce();
   });

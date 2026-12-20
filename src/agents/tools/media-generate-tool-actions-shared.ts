@@ -3,7 +3,7 @@ import {
   synthesizeMediaGenerationCatalogEntries,
   type MediaGenerationCatalogKind,
 } from "../../../packages/media-generation-core/src/catalog.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { listLiveGenerationModels } from "../../media-generation/live-models.js";
 import { getProviderEnvVarsCore } from "../../secrets/provider-env-vars.js";
 import { listProfilesForProvider } from "../auth-profiles/profile-list.js";
@@ -85,8 +85,8 @@ type MediaGenerateProvider = {
   capabilities: unknown;
   capabilitiesByModel?: Readonly<Record<string, unknown>>;
   catalogByModel?: Readonly<Record<string, { capabilities?: unknown; modes?: readonly string[] }>>;
-  isConfigured?: (ctx: { cfg?: OConfig; agentDir?: string }) => boolean;
-  isConfiguredAsync?: (ctx: { cfg?: OConfig; agentDir?: string }) => Promise<boolean>;
+  isConfigured?: (ctx: { cfg?: AurotroneConfig; agentDir?: string }) => boolean;
+  isConfiguredAsync?: (ctx: { cfg?: AurotroneConfig; agentDir?: string }) => Promise<boolean>;
 };
 
 type MediaGenerateCapabilitySummaryOptions = {
@@ -98,9 +98,9 @@ export function createMediaGenerateProviderListAction<T extends MediaGeneratePro
   params: Pick<
     Parameters<typeof createMediaGenerateProviderListActionResult<T>>[0],
     "kind" | "emptyText" | "listModes" | "summarizeCapabilities"
-  > & { listProviders: (params: { config?: OConfig }) => T[] },
+  > & { listProviders: (params: { config?: AurotroneConfig }) => T[] },
 ) {
-  return (config?: OConfig, options?: MediaGenerateProviderAuth) =>
+  return (config?: AurotroneConfig, options?: MediaGenerateProviderAuth) =>
     createMediaGenerateProviderListActionResult({
       ...params,
       ...options,
@@ -147,7 +147,7 @@ export async function createMediaGenerateProviderListActionResult<
   kind: MediaGenerationCatalogKind;
   providers: TProvider[];
   emptyText: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   workspaceDir?: string;
   agentDir?: string;
   authStore?: AuthProfileStore;

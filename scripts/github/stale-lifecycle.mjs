@@ -14,7 +14,7 @@ import {
 } from "./barnacle-state.mjs";
 
 const DAY = 86_400_000;
-const CI_GATES = new Set(["o/ci-gate", "CI gate", "ci-gate"]);
+const CI_GATES = new Set(["aurotrone/ci-gate", "CI gate", "ci-gate"]);
 const PRODUCT_CHECKS = new Set(["checks-node-core", "check", "build-smoke", "build-artifacts"]);
 const WARN =
   "This pull request has been automatically marked as stale due to inactivity.\nPlease add updates or it will be closed.";

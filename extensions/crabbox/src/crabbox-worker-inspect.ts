@@ -1,13 +1,13 @@
-import { redactSensitiveText } from "o/plugin-sdk/logging-core";
+import { redactSensitiveText } from "aurotrone/plugin-sdk/logging-core";
 import type {
   WorkerResourceReceipt,
   WorkerRetentionPolicy,
-} from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/plugin-entry";
 import {
   isRecord,
   normalizeOptionalString as nonEmptyString,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { parseCrabboxJson, sanitizeCrabboxNotice } from "./crabbox-worker-command.js";
 import { parseCrabboxDurationMs } from "./crabbox-worker-profile.js";
 import { readCrabboxResourceReceipt } from "./crabbox-worker-resource-receipt.js";

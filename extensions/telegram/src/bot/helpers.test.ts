@@ -1,5 +1,5 @@
 import type { Message as TelegramMessage, MessageEntity } from "grammy/types";
-import { markdownToIR } from "o/plugin-sdk/text-chunking";
+import { markdownToIR } from "aurotrone/plugin-sdk/text-chunking";
 import { describe, expect, it, vi } from "vitest";
 import { describeReplyTarget, getTelegramTextParts, hasBotMention } from "./helpers.js";
 import { renderTelegramTextEntities } from "./inbound-text-entities.js";

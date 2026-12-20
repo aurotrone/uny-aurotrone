@@ -6,7 +6,7 @@ import type {
   BackupRunRetention,
 } from "../../packages/gateway-protocol/src/schema/backup.js";
 import { truncateOptionalText } from "../shared/text-truncate.js";
-import type { DB as OStateDatabase } from "./o-state-db.generated.js";
+import type { DB as AurotroneStateDatabase } from "./aurotrone-state-db.generated.js";
 
 export type {
   BackupRunRecord,
@@ -68,7 +68,7 @@ function parseRetention(value: unknown): BackupRunRetention | undefined {
 }
 
 export function parseBackupRun(
-  row: OStateDatabase["backup_runs"],
+  row: AurotroneStateDatabase["backup_runs"],
 ): BackupRunRecord | undefined {
   if (row.status !== "ok" && row.status !== "failed") {
     return undefined;

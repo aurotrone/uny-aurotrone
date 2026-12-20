@@ -14,11 +14,11 @@ import {
 } from "../../../config/sessions/session-accessor.sqlite-scope.js";
 import { resolvePhysicalSessionStorePath } from "../../../config/sessions/session-store-path.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-} from "../../../state/o-agent-db.js";
-import { openOStateDatabase } from "../../../state/o-state-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+} from "../../../state/aurotrone-agent-db.js";
+import { openAurotroneStateDatabase } from "../../../state/aurotrone-state-db.js";
 import { closeStateDatabaseForTest } from "../../../test-utils/database-cleanup.js";
 import { buildAgentRunTerminalOutcome } from "../../agent-run-terminal-outcome.js";
 import { prepareAgentRunTerminalReply } from "../../agent-run-terminal-reply.js";
@@ -119,11 +119,11 @@ it("reads a cold private envelope without changing delivery or processing receip
   await receipt.completeAsync(buildAgentRunTerminalOutcome({ status: "ok" }));
   receipt.finish("interrupted", "failed");
   await resetSubagentRegistryForTests({ persist: false });
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
   await closeStateDatabaseForTest();
-  const shared = openOStateDatabase().db;
-  const agent = openOAgentDatabase(toDatabaseOptions(resolveSqliteScope(scope))).db;
+  const shared = openAurotroneStateDatabase().db;
+  const agent = openAurotroneAgentDatabase(toDatabaseOptions(resolveSqliteScope(scope))).db;
   const rows = () => shared.prepare("SELECT * FROM subagent_runs ORDER BY run_id").all();
   const receipts = () => agent.prepare("SELECT * FROM session_input_completions").all();
   const before = rows();

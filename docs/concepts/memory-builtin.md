@@ -114,7 +114,7 @@ changing the model of an existing index.
 
 ## Supported embedding providers
 
-<!-- o-plugin-inventory:embedding-start -->
+<!-- aurotrone-plugin-inventory:embedding-start -->
 
 <!-- Generated from plugin manifests. Run `pnpm plugins:inventory:gen` to rebuild. -->
 
@@ -138,7 +138,7 @@ Run `aurotrone infer embedding providers` to see providers on this host.
 | `qianfan`        | [qianfan](/plugins/reference/qianfan)               | [Install separately](/plugins/reference/qianfan#distribution)        |
 | `voyage`         | [voyage](/plugins/reference/voyage)                 | [Install separately](/plugins/reference/voyage#distribution)         |
 
-<!-- o-plugin-inventory:embedding-end -->
+<!-- aurotrone-plugin-inventory:embedding-end -->
 
 Configured OpenAI-compatible `/v1/embeddings` endpoints are also supported
 through `openai-compatible`, which isn't a plugin manifest contract.
@@ -165,7 +165,7 @@ which support selective deletion after promotion. For coverage and limits, see
 [Memory provenance and deletion](/concepts/memory-provenance).
 
 - **Index location:** the owning agent database; SQLite uses
-  `~/.aurotrone/agents/<agentId>/agent/o-agent.sqlite`, while PostgreSQL keeps
+  `~/.aurotrone/agents/<agentId>/agent/aurotrone-agent.sqlite`, while PostgreSQL keeps
   a local anchor at that path and stores the index on the server.
 - **SQLite storage maintenance:** WAL sidecars are bounded with periodic and
   shutdown checkpoints.
@@ -476,7 +476,7 @@ aurotrone memory status --agent <agent-id> --deep
 ```
 
 <Warning>
-The index shares `o-agent.sqlite` with stored sessions, transcripts,
+The index shares `aurotrone-agent.sqlite` with stored sessions, transcripts,
 and other durable agent state. Never delete that database or its `-wal`, `-shm`,
 or `-journal` sidecars to reset memory. Memory indexing cannot reconstruct
 conversation history lost this way.

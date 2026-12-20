@@ -8,10 +8,10 @@ discovery of native Claude conversations.
 
 Run `aurotrone onboard` and choose **Anthropic API key** or **Claude CLI**. API
 access requires an Anthropic API key. The CLI route requires Claude Code to be
-installed and signed in on the host running O.
+installed and signed in on the host running Aurotrone.
 
 After setup, browse the available models with
 `aurotrone models list --provider anthropic`.
 
-See the [Anthropic guide](https://docs.o.ai/providers/anthropic) for
+See the [Anthropic guide](https://docs.aurotrone.ai/providers/anthropic) for
 authentication, model selection, and native session discovery.

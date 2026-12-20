@@ -9,7 +9,7 @@ export const REFUSAL_FILES = new Set([
   "src/gateway/github-publication-inspect-reader.ts",
   "src/gateway/github-publication-inspect.ts",
   "src/gateway/github-publication-requester.ts",
-  "src/gateway/o-id/tunnel-principal.ts",
+  "src/gateway/aurotrone-id/tunnel-principal.ts",
   "src/gateway/operator-admission.ts",
   "src/gateway/operator-run-recovery.ts",
   "src/gateway/remote-ingress-principal-recovery.ts",

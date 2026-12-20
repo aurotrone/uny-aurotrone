@@ -9,11 +9,11 @@ import { withServer } from "../plugin-sdk/test-helpers/http-test-server.js";
 import * as machineRows from "../state/config-machine-state-row.js";
 import * as machineState from "../state/config-machine-state-write.js";
 import { readConfigMachineState as readState } from "../state/config-machine-state.js";
-import { recordOStateDatabaseOpenFailure } from "../state/o-state-db-cache.js";
-import { withArtifactPreservingStateReads } from "../state/o-state-db-readonly.js";
-import * as stateReader from "../state/o-state-db-readonly.js";
-import * as stateDb from "../state/o-state-db.js";
-import { captureOStateWorkerContext as workerContext } from "../state/o-state-worker-context.js";
+import { recordAurotroneStateDatabaseOpenFailure } from "../state/aurotrone-state-db-cache.js";
+import { withArtifactPreservingStateReads } from "../state/aurotrone-state-db-readonly.js";
+import * as stateReader from "../state/aurotrone-state-db-readonly.js";
+import * as stateDb from "../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext as workerContext } from "../state/aurotrone-state-worker-context.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { observeMainThreadFs } from "../test-utils/main-thread-fs-spies.test-support.js";
 import "../test-utils/prepare-compiled-subprocesses.js";
@@ -39,7 +39,7 @@ const bundle = {
   models: [{ id: "claude-test", provider: "anthropic", pricing: { status: "unknown" } }],
 };
 
-const options = () => ({ path: path.join(tempDirs.make("o-refresh-"), "state.sqlite") });
+const options = () => ({ path: path.join(tempDirs.make("aurotrone-refresh-"), "state.sqlite") });
 let databaseOptions: ReturnType<typeof options>;
 async function expectRefresh(
   expected: Partial<Awaited<ReturnType<typeof refreshCatalog>>>,
@@ -162,7 +162,7 @@ describe("remote model catalog refresh", () => {
   });
 
   it("lets the caller release a contended writer while persistence waits", async () => {
-    const database = stateDb.openOStateDatabase(databaseOptions);
+    const database = stateDb.openAurotroneStateDatabase(databaseOptions);
     database.db.exec("PRAGMA busy_timeout=0");
     const competitor = new DatabaseSync(databaseOptions.path);
     const { port1, port2 } = new MessageChannel();
@@ -307,7 +307,7 @@ describe("remote model catalog store", () => {
           receiptFilesystemCalls += filesystem.count() - before;
         }
       });
-    using operations = vi.spyOn(stateReader, "executeExistingOStateRead");
+    using operations = vi.spyOn(stateReader, "executeExistingAurotroneStateRead");
     expect(await read()).toBeUndefined();
     expect(receipts).toHaveBeenCalled();
     expect(receiptFilesystemCalls).toBe(0);
@@ -333,7 +333,7 @@ describe("remote model catalog store", () => {
     await check(3, { expected: initial });
     expect(await read()).toEqual({ id: 1, ...initial, checked_at: 3 });
     expect(() =>
-      stateDb.runOStateWriteTransaction(() => {
+      stateDb.runAurotroneStateWriteTransaction(() => {
         put(currentKey, { ...initial, checked_at: 4 });
         throw new Error("rollback catalog");
       }, db),
@@ -347,7 +347,7 @@ describe("remote model catalog store", () => {
     put(legacyKey, { ...initial, checked_at: 5 });
     expect(await read()).toEqual({ id: 1, ...initial, checked_at: 5 });
     const beforeFailure = workerContext(db);
-    recordOStateDatabaseOpenFailure(db.path, new Error("catalog database refused"));
+    recordAurotroneStateDatabaseOpenFailure(db.path, new Error("catalog database refused"));
     await expect(readAsync(beforeFailure)).rejects.toThrow();
     await expect(read()).rejects.toThrow();
     expect(receiptFilesystemCalls).toBe(0);
@@ -377,7 +377,7 @@ describe("remote model catalog store", () => {
       });
     }
     put(previousKey, null);
-    const sql = stateDb.openOStateDatabase(db).db;
+    const sql = stateDb.openAurotroneStateDatabase(db).db;
     sql
       .prepare("UPDATE config_machine_state SET value_json = ? WHERE state_key = ?")
       .run("{", previousKey);

@@ -1,12 +1,12 @@
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveNativeModelPrimary } from "../agent-scope-config.js";
 import { splitTrailingAuthProfile } from "../model-ref-profile.js";
 import { resolveDefaultModelForAgent } from "../model-selection-config.js";
 import { resolveModelCatalogIdentityKey } from "../openai-model-routes.js";
 
 export function resolveSessionAuthProfilePreference(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   provider: string;
   modelId: string;

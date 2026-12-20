@@ -13,7 +13,7 @@ export function renderSolid(props: SolidRouteProps<SystemsRouteData>) {
   );
 }
 
-const sidebarNodes = new WeakMap<Systems, HTMLElementTagNameMap["o-systems-sidebar"]>();
+const sidebarNodes = new WeakMap<Systems, HTMLElementTagNameMap["aurotrone-systems-sidebar"]>();
 
 export function renderSidebar(data: SystemsRouteData | undefined) {
   if (!data) {
@@ -21,7 +21,7 @@ export function renderSidebar(data: SystemsRouteData | undefined) {
   }
   let sidebar = sidebarNodes.get(data.controller);
   if (!sidebar) {
-    sidebar = document.createElement("o-systems-sidebar");
+    sidebar = document.createElement("aurotrone-systems-sidebar");
     sidebar.controller = data.controller;
     sidebarNodes.set(data.controller, sidebar);
   }

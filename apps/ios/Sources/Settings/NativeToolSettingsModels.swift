@@ -1,6 +1,6 @@
 import Foundation
 import Observation
-import OKit
+import AurotroneKit
 
 enum NativeToolSettingsKind {
     case skills

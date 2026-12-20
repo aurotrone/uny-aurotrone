@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { getInternalToolResultContentSource } from "../../../packages/agent-core/src/internal-hooks.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { WorkerTaskError } from "../../infra/worker-task-pool.js";
 import * as pdfExtract from "../../media/pdf-extract.js";
 import * as webMedia from "../../media/web-media.js";
@@ -37,14 +37,14 @@ const { stubPdfToolInfra, createPdfModelRegistry } = createPdfToolInfraStub(comp
 const ANTHROPIC = "anthropic/claude-opus-4-6";
 const OPENAI = "openai/gpt-5.4-mini";
 const FALLBACK = "openai/gpt-5.4";
-const pdfConfig = (primary: string): OConfig => ({
+const pdfConfig = (primary: string): AurotroneConfig => ({
   agents: { defaults: { pdfModel: { primary } } },
 });
 type Options = Omit<NonNullable<Parameters<typeof createPdfTool>[0]>, "agentDir">;
 let agentDir: string;
 
 beforeEach(() => {
-  agentDir = tempDirs.make("o-pdf-");
+  agentDir = tempDirs.make("aurotrone-pdf-");
   resetPdfToolAuthEnv();
   completeMock.mockReset();
   const authStore = { version: 1, profiles: {} };
@@ -138,8 +138,8 @@ it("sends workspace-relative PDF bytes directly to a native provider", async () 
 });
 
 it("rejects paths outside the workspace", async () => {
-  const workspaceDir = tempDirs.make("o-pdf-ws-");
-  const outside = await writePdf("secret.pdf", tempDirs.make("o-pdf-out-"));
+  const workspaceDir = tempDirs.make("aurotrone-pdf-ws-");
+  const outside = await writePdf("secret.pdf", tempDirs.make("aurotrone-pdf-out-"));
   await expect(
     tool({ workspaceDir, fsPolicy: { workspaceOnly: true } }).execute("pdf", { pdf: outside }),
   ).rejects.toThrow(/not under an allowed directory/i);
@@ -151,7 +151,7 @@ it("rejects data URLs", async () => {
 });
 
 it("admits managed inbound refs under workspace-only policy", async () => {
-  const stateDir = tempDirs.make("o-pdf-inbound-");
+  const stateDir = tempDirs.make("aurotrone-pdf-inbound-");
   await writePdf("media/inbound/claim.pdf", stateDir);
   await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
     const { pdf, loadSpy } = await native({ fsPolicy: { workspaceOnly: true } }, false);
@@ -165,8 +165,8 @@ it("admits managed inbound refs under workspace-only policy", async () => {
 });
 
 it("resolves a producer-staged bare PDF handle", async () => {
-  const workspaceDir = tempDirs.make("o-pdf-sandbox-");
-  const stagedPath = "media/inbound/o-staged-proof/input-file_upload.pdf";
+  const workspaceDir = tempDirs.make("aurotrone-pdf-sandbox-");
+  const stagedPath = "media/inbound/aurotrone-staged-proof/input-file_upload.pdf";
   await writePdf(stagedPath, workspaceDir);
   const { pdf } = await native(
     {
@@ -365,7 +365,7 @@ it.each(["bedrock-converse-stream", "openai-completions"])(
       images: [],
     });
     completeMock.mockResolvedValue(summary("Bedrock summary"));
-    const config: OConfig =
+    const config: AurotroneConfig =
       api === "bedrock-converse-stream"
         ? {
             agents: { defaults: { model: "amazon-bedrock/text-1" } },

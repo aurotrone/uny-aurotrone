@@ -161,7 +161,7 @@ aurotrone memory status --agent <id>
 index. Both commands replace only the derived memory index.
 
 <Warning>
-The default `o-agent.sqlite` database also contains stored sessions,
+The default `aurotrone-agent.sqlite` database also contains stored sessions,
 transcripts, and other durable agent state. Never delete it or its `-wal`,
 `-shm`, or `-journal` sidecars to reset a memory index. Use `memory index --force`
 to rebuild, or [`memory reset`](/cli/memory#memory-reset) to clear the derived index and

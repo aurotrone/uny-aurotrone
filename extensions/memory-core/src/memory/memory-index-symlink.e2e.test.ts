@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it } from "vitest";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
@@ -10,7 +10,7 @@ describe("memory index CLI", () => {
   it.skipIf(process.platform === "win32")(
     "indexes regular memory files when USER.md is a symlink",
     async () => {
-      const root = tempDirs.make("o-memory-index-symlink-");
+      const root = tempDirs.make("aurotrone-memory-index-symlink-");
       const stateDir = path.join(root, "state");
       const workspaceDir = path.join(root, "workspace");
       const linkedUserPath = path.join(root, "shared-user.md");
@@ -30,7 +30,7 @@ describe("memory index CLI", () => {
 
       const result = spawnSync(
         process.execPath,
-        [path.resolve("o.mjs"), "memory", "index", "--agent", "main", "--force"],
+        [path.resolve("aurotrone.mjs"), "memory", "index", "--agent", "main", "--force"],
         {
           cwd: path.resolve("."),
           encoding: "utf8",

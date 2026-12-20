@@ -248,7 +248,7 @@ export async function retireExpiredManagedWorktreeSnapshot(input: {
         return false;
       }
       const assertRecordCurrent = accept(record);
-      if (!record.snapshotRef?.startsWith("refs/o/snapshots/exact-")) {
+      if (!record.snapshotRef?.startsWith("refs/aurotrone/snapshots/exact-")) {
         if (record.gcProtection && !params.retryDeferred) {
           return record.gcProtection;
         }
@@ -293,7 +293,7 @@ async function prepareExactSnapshotRetirement(params: {
 }) {
   const { record, expected, signal, assertCurrent } = params;
   const ref = record.snapshotRef;
-  if (expected.retainedSourceRef.startsWith("refs/heads/o/")) {
+  if (expected.retainedSourceRef.startsWith("refs/heads/aurotrone/")) {
     throw new Error(
       "Managed branches expire with their worktrees; choose an ordinary branch or remote-tracking retained source ref",
     );
@@ -302,8 +302,8 @@ async function prepareExactSnapshotRetirement(params: {
     expected.id !== record.id ||
     !ref ||
     ![
-      `refs/o/snapshots/${record.id}`,
-      `refs/o/snapshots/clean-v1/${record.id}`,
+      `refs/aurotrone/snapshots/${record.id}`,
+      `refs/aurotrone/snapshots/clean-v1/${record.id}`,
     ].includes(ref) ||
     expected.expectedSnapshotRef !== ref ||
     record.removedAt !== expected.expectedRemovedAt ||
@@ -356,7 +356,7 @@ async function prepareExactSnapshotRetirement(params: {
       throw new Error("Snapshot retirement ref OID changed");
     }
   }
-  const pendingRef = `refs/o/removals/${record.id}`;
+  const pendingRef = `refs/aurotrone/removals/${record.id}`;
   const pending = await runGit(
     record.repoRoot,
     ["show-ref", "--verify", "--quiet", pendingRef],
@@ -488,7 +488,7 @@ async function retireManagedWorktreeSnapshot(params: {
     );
     return;
   }
-  const exactRecord = record.snapshotRef?.startsWith("refs/o/snapshots/exact-");
+  const exactRecord = record.snapshotRef?.startsWith("refs/aurotrone/snapshots/exact-");
   const expirationToken = exactRecord ? randomUUID() : undefined;
   const assertClaim = expirationToken
     ? createWorktreeRemovalClaimsGuard(env, [record.id], expirationToken)
@@ -539,7 +539,7 @@ async function retireManagedWorktreeSnapshot(params: {
           assertProjectionCurrent();
         };
         if (await worktreePathExists(record.repoRoot)) {
-          const deletions = [`delete refs/o/removals/${record.id}\0\0`];
+          const deletions = [`delete refs/aurotrone/removals/${record.id}\0\0`];
           let assertDeletionCurrent = beforeRun;
           if (record.snapshotRef) {
             const found = await runGit(
@@ -576,7 +576,7 @@ async function retireManagedWorktreeSnapshot(params: {
               }
               if (
                 !snapshot &&
-                !record.snapshotRef.startsWith("refs/o/snapshots/exact-v1/")
+                !record.snapshotRef.startsWith("refs/aurotrone/snapshots/exact-v1/")
               ) {
                 throw new Error("Unsupported exact-state snapshot version; registry preserved");
               }

@@ -1,7 +1,7 @@
 import {
   isKeyFingerprint,
   type MailboxMessage,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import type { AuthorityRefusal } from "./authority-result.js";
 import type { DiscoveryClient } from "./discovery-client.js";
 
@@ -21,7 +21,7 @@ export async function handleStaleSeqRefusal(params: {
   log: StaleSeqLogger;
 }): Promise<void> {
   params.log.info(
-    `o-id: root statement refused for a stale seq (current ${params.currentSeq}); republishing`,
+    `aurotrone-id: root statement refused for a stale seq (current ${params.currentSeq}); republishing`,
   );
   await params.republish();
   const deviceFp = params.message.from.device_fp;
@@ -38,10 +38,10 @@ export async function handleStaleSeqRefusal(params: {
       event: "seq_conflict",
       ref: String(params.currentSeq),
     });
-    params.log.info(`o-id: told ${deviceFp} its statement used a stale seq`);
+    params.log.info(`aurotrone-id: told ${deviceFp} its statement used a stale seq`);
   } catch (error) {
     params.log.warn(
-      `o-id: could not mail the seq_conflict notice: ${error instanceof Error ? error.message : String(error)}`,
+      `aurotrone-id: could not mail the seq_conflict notice: ${error instanceof Error ? error.message : String(error)}`,
     );
   }
 }

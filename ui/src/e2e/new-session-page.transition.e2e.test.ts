@@ -133,7 +133,7 @@ async function assertCreateRecovery(page: Page, { width, content }: CreateRecove
   const startup = page.locator(".new-session-page__starting");
   const submittedPrompt = startup.locator(".chat-group.user");
   const announcement = page.locator(
-    '.new-session-page:visible > [role="status"][aria-live="polite"], o-pending-session-create:visible .chat-main__conversation > [role="status"][aria-live="polite"]',
+    '.new-session-page:visible > [role="status"][aria-live="polite"], aurotrone-pending-session-create:visible .chat-main__conversation > [role="status"][aria-live="polite"]',
   );
   const draftImage = page
     .locator(".chat-attachment-thumb")
@@ -171,9 +171,9 @@ async function assertCreateRecovery(page: Page, { width, content }: CreateRecove
     ],
   };
   expect(create.params).toMatchObject(submittedPayload);
-  await page.locator("o-pending-session-create").waitFor();
+  await page.locator("aurotrone-pending-session-create").waitFor();
   expect(new URL(page.url()).pathname).toBe("/new");
-  expect(await page.locator("o-chat-pane").count()).toBe(0);
+  expect(await page.locator("aurotrone-chat-pane").count()).toBe(0);
   expect(await gateway.getRequests("chat.startup")).toHaveLength(0);
   await expect.poll(() => submittedPrompt.isVisible()).toBe(true);
   if (content === "json") {
@@ -204,7 +204,7 @@ async function assertCreateRecovery(page: Page, { width, content }: CreateRecove
   expect(new URL(page.url()).pathname).toBe("/new");
   expect(await message.isVisible()).toBe(false);
   expect(await placeSelect.isVisible()).toBe(false);
-  const pendingChat = page.locator("o-pending-session-create");
+  const pendingChat = page.locator("aurotrone-pending-session-create");
   const header = width < 900 ? ".agent-chat__header--mobile" : ".chat-pane__header";
   expect(await pendingChat.locator(header).isVisible()).toBe(true);
   const followUpComposer = pendingChat.locator(".agent-chat__composer-combobox textarea");
@@ -215,7 +215,7 @@ async function assertCreateRecovery(page: Page, { width, content }: CreateRecove
   expect(await gateway.getRequests("sessions.create")).toHaveLength(1);
   expect(await gateway.getRequests("chat.send")).toHaveLength(0);
   await submittedPrompt.locator(".chat-message-image-button").click();
-  const attachmentViewer = page.locator("o-image-lightbox");
+  const attachmentViewer = page.locator("aurotrone-image-lightbox");
   await expectDecodedThumbnail(attachmentViewer.locator("img.image"));
   expect(await attachmentViewer.locator("img.image").getAttribute("src")).toBe(
     `data:image/png;base64,${imageContent}`,
@@ -387,7 +387,7 @@ suite.define(() => {
       await toast.getByRole("link", { name: "Open session", exact: true }).click();
       await expect.poll(() => new URL(page.url()).pathname).toBe(controlUiSessionPath(sessionKey));
       await waitForCommittedChatRoute(page);
-      await page.locator("o-chat-page").waitFor();
+      await page.locator("aurotrone-chat-page").waitFor();
     } finally {
       await context.close();
     }
@@ -413,7 +413,7 @@ suite.define(() => {
         Object.defineProperty(window, "webkit", {
           value: {
             messageHandlers: {
-              oNotifications: { postMessage: Reflect.get(window, "captureNativeNotice") },
+              aurotroneNotifications: { postMessage: Reflect.get(window, "captureNativeNotice") },
             },
           },
         });
@@ -445,7 +445,7 @@ suite.define(() => {
       const completion = page
         .locator(".app-toast")
         .getByRole("link", { name: "Open session", exact: true });
-      const phase = () => page.evaluate(() => window.oControlUi?.snapshot().gatewayPhase);
+      const phase = () => page.evaluate(() => window.aurotroneControlUi?.snapshot().gatewayPhase);
       await gateway.setOnline(false);
       await expect.poll(phase).toBe("reconnecting");
       expect(await completion.count()).toBe(0);
@@ -642,12 +642,12 @@ suite.define(() => {
           running: true,
           chatSurfaceReady: false,
         };
-        Reflect.set(globalThis, "__oSessionTransitionFrames", frames);
+        Reflect.set(globalThis, "__aurotroneSessionTransitionFrames", frames);
         const sample = () => {
           if (!frames.running) {
             return;
           }
-          const outlet = document.querySelector("o-router-outlet");
+          const outlet = document.querySelector("aurotrone-router-outlet");
           const handoffCover = outlet?.classList.contains("session-route-handoff") === true;
           const newSessionVisible = Boolean(
             document.querySelector(".new-session-page__starting")?.getClientRects().length,
@@ -683,7 +683,7 @@ suite.define(() => {
               (
                 Reflect.get(
                   globalThis,
-                  "__oSessionTransitionFrames",
+                  "__aurotroneSessionTransitionFrames",
                 ) as SessionTransitionFrames
               ).chatSurfaceReady,
           ),
@@ -709,7 +709,7 @@ suite.define(() => {
       const invalidFrames = await page.evaluate(() => {
         const frames = Reflect.get(
           globalThis,
-          "__oSessionTransitionFrames",
+          "__aurotroneSessionTransitionFrames",
         ) as SessionTransitionFrames;
         frames.running = false;
         return { invalid: frames.invalid, firstInvalid: frames.firstInvalid };
@@ -718,7 +718,7 @@ suite.define(() => {
       await gateway.resolveDeferred("sessions.list", createdSessionList);
       await gateway.resolveDeferred("chat.startup");
       await waitForCommittedChatRoute(page);
-      await page.locator("o-chat-page").waitFor();
+      await page.locator("aurotrone-chat-page").waitFor();
       await expect
         .poll(() =>
           page.evaluate(
@@ -762,7 +762,7 @@ suite.define(() => {
       releaseChatModule();
       await page
         .evaluate(() => {
-          const frames = Reflect.get(globalThis, "__oSessionTransitionFrames") as
+          const frames = Reflect.get(globalThis, "__aurotroneSessionTransitionFrames") as
             | SessionTransitionFrames
             | undefined;
           if (frames) {

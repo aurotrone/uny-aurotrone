@@ -19,20 +19,20 @@ import { setCanonicalSqliteSessionMainKey } from "../config/sessions/session-can
 import { addSessionMember } from "../config/sessions/session-sharing-store.native.js";
 import type { SessionEntry } from "../config/sessions/types.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
-import { readOAgentDatabaseIdentity } from "../state/o-agent-db-identity.js";
-import { registerOAgentDatabase } from "../state/o-agent-db-registry.js";
+import { readAurotroneAgentDatabaseIdentity } from "../state/aurotrone-agent-db-identity.js";
+import { registerAurotroneAgentDatabase } from "../state/aurotrone-agent-db-registry.js";
 import {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../state/o-agent-db.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../state/aurotrone-agent-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
 import { ensureUserProfilesSchema } from "../state/user-profiles-schema.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { createDirectChatContext } from "./server-chat.agent-events.test-helpers.js";
 import { withSessionMutationCommitGuard } from "./server-methods/session-mutation-guards.js";
 import type { SessionMutationAuthorization } from "./server-methods/types.js";
@@ -123,7 +123,7 @@ async function withSharingState(
   run: (fixture: ReturnType<typeof sharingFixture>) => Promise<void>,
   foreground = false,
 ) {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     ensureUserProfilesSchema({});
     using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
     using resources = new DisposableStack();
@@ -135,7 +135,7 @@ async function withSharingState(
     await run(fixture);
   });
 }
-function sharingFixture(state: OTestState, authorizations: DisposableStack) {
+function sharingFixture(state: AurotroneTestState, authorizations: DisposableStack) {
   const cfg = rolePolicyConfig();
   let projection: Awaited<ReturnType<typeof createSessionRowProjection>> | undefined;
   return {
@@ -211,8 +211,8 @@ it("retains sessions.send access during a worker writer update and rejects a vis
   await withSharingState(async ({ seed }) => {
     const { scope, shared, capture } = seed("agent:main:worker-send", "worker-send");
     const auth = await capture("sessions.send");
-    const database = openOAgentDatabase({ agentId: scope.agentId });
-    const identity = readOAgentDatabaseIdentity(database).identity;
+    const database = openAurotroneAgentDatabase({ agentId: scope.agentId });
+    const identity = readAurotroneAgentDatabaseIdentity(database).identity;
     if (typeof identity !== "string") {
       throw new Error("Expected durable worker session");
     }
@@ -262,8 +262,8 @@ it("keeps retained Goal Resume access during its successor's writer handoff", ()
     const run = authorization.retainForRun!();
     using _ = { [Symbol.dispose]: run.release };
     authorization.release?.();
-    const owner = openOAgentDatabase({ agentId: "main" });
-    const { identity } = readOAgentDatabaseIdentity(owner);
+    const owner = openAurotroneAgentDatabase({ agentId: "main" });
+    const { identity } = readAurotroneAgentDatabaseIdentity(owner);
     if (typeof identity !== "string") {
       throw new Error("Expected a file-backed session database");
     }
@@ -342,7 +342,7 @@ it.each(["resident", "fixed", "alias"] as const)(
       await using grantCleanup = new AsyncDisposableStack();
       grantCleanup.defer(() => grant.release());
       captured.release?.();
-      const database = openOStateDatabase();
+      const database = openAurotroneStateDatabase();
       const placements = createWorkerSessionPlacementStore({ database });
       const {
         generation,
@@ -423,8 +423,8 @@ it.each([false, true])(
         sessionId: shared.sessionId,
       });
       const authorization = await capture();
-      const owner = openOAgentDatabase({ agentId: "main" });
-      registerOAgentDatabase({ agentId: "main", path: owner.path });
+      const owner = openAurotroneAgentDatabase({ agentId: "main" });
+      registerAurotroneAgentDatabase({ agentId: "main", path: owner.path });
       expectCurrent(authorization);
       await refresh();
       const parse = vi.spyOn(JSON, "parse");
@@ -467,8 +467,8 @@ it.each(["before", "after"] as const)(
         { sessionId: "main-session", updatedAt: 1, visibility: "shared" },
       );
       const authorization = await capture();
-      const owner = openOAgentDatabase({ agentId: "main" });
-      runOAgentWriteTransaction(
+      const owner = openAurotroneAgentDatabase({ agentId: "main" });
+      runAurotroneAgentWriteTransaction(
         () => {
           if (opened === "before") {
             expectCurrent(authorization);

@@ -1,5 +1,5 @@
-import type { ProviderAuthMethod } from "o/plugin-sdk/plugin-entry";
-import type { ProviderPlugin } from "o/plugin-sdk/provider-model-shared";
+import type { ProviderAuthMethod } from "aurotrone/plugin-sdk/plugin-entry";
+import type { ProviderPlugin } from "aurotrone/plugin-sdk/provider-model-shared";
 import type { MiniMaxRegion } from "./oauth.js";
 import { resolveThinkingProfile } from "./provider-policy-api.js";
 

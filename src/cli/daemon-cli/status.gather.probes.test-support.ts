@@ -1,7 +1,7 @@
 import { assert, vi } from "vitest";
 import type { GatewayServiceInventory } from "../../daemon/inspect.js";
 import type { ForeignLaunchdJob } from "../../daemon/launchd-foreign-jobs.js";
-import type { StaleOUpdateLaunchdJob } from "../../daemon/launchd.js";
+import type { StaleAurotroneUpdateLaunchdJob } from "../../daemon/launchd.js";
 import * as gatewayBootLifecycle from "../../infra/gateway-boot-lifecycle.js";
 import type { PortConnections, PortUsage } from "../../infra/ports-types.js";
 import type { GatewayRestartHandoff } from "../../infra/restart-handoff.js";
@@ -88,8 +88,8 @@ export const inspectGatewayTlsCertificate = vi.fn(async (_cfg?: unknown) => ({
 export const findExtraGatewayServices = vi.fn<
   (_env?: unknown, _opts?: unknown) => Promise<GatewayServiceInventory>
 >(async () => ({ services: [], errors: [] }));
-export const findStaleOUpdateLaunchdJobs = vi.fn<
-  (env?: NodeJS.ProcessEnv) => Promise<StaleOUpdateLaunchdJob[]>
+export const findStaleAurotroneUpdateLaunchdJobs = vi.fn<
+  (env?: NodeJS.ProcessEnv) => Promise<StaleAurotroneUpdateLaunchdJob[]>
 >(async () => []);
 export const findForeignLaunchdJobs = vi.fn<
   (env?: NodeJS.ProcessEnv) => Promise<ForeignLaunchdJob[]>

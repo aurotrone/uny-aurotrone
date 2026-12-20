@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { lstatIfExists } from "o/plugin-sdk/path-existence-runtime";
+import { lstatIfExists } from "aurotrone/plugin-sdk/path-existence-runtime";
 import { hasExactKeys } from "../../chrome-extension/modules/strict-json.js";
 import {
   assertOwnedPath,
@@ -10,11 +10,11 @@ import {
 } from "./extension-install-layout.js";
 
 export const FOUNDATION_CHROME_WEB_STORE_EXTENSION_ID = "kcdjddhmeafeomebliikmbpblkmkfoig";
-export const FOUNDATION_CHROME_WEB_STORE_URL = `https://chromewebstore.google.com/detail/o/${FOUNDATION_CHROME_WEB_STORE_EXTENSION_ID}`;
+export const FOUNDATION_CHROME_WEB_STORE_URL = `https://chromewebstore.google.com/detail/aurotrone/${FOUNDATION_CHROME_WEB_STORE_EXTENSION_ID}`;
 const STORE_UPDATE_URL = "https://clients2.google.com/service/update2/crx";
 const OWNED_REQUEST = {
   external_update_url: STORE_UPDATE_URL,
-  oOwnership: "browser-store-install-v1",
+  aurotroneOwnership: "browser-store-install-v1",
 };
 
 export type ChromeStoreInstallRequest = {
@@ -47,14 +47,14 @@ async function inspectRequest(root: ChromeProductRoot): Promise<ChromeStoreInsta
     }
     const value: unknown = JSON.parse(await fs.readFile(target, "utf8"));
     if (
-      !hasExactKeys(value, ["external_update_url", "oOwnership"]) ||
+      !hasExactKeys(value, ["external_update_url", "aurotroneOwnership"]) ||
       value.external_update_url !== OWNED_REQUEST.external_update_url ||
-      value.oOwnership !== OWNED_REQUEST.oOwnership
+      value.aurotroneOwnership !== OWNED_REQUEST.aurotroneOwnership
     ) {
       return {
         ...result,
         state: "foreign",
-        issue: "Store install registration is not O-owned",
+        issue: "Store install registration is not Aurotrone-owned",
       };
     }
     return { ...result, state: "requested" };

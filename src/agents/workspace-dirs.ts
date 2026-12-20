@@ -1,9 +1,9 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveUserPath } from "../infra/home-dir.js";
 import { listAgentEntries, listAgentIds, resolveAgentWorkspaceDir } from "./agent-scope-config.js";
 
 export function listAgentWorkspaceDirs(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: NodeJS.ProcessEnv = process.env,
 ): string[] {
   return [
@@ -11,7 +11,7 @@ export function listAgentWorkspaceDirs(
   ];
 }
 
-export function listExplicitAgentWorkspaceDirs(cfg: OConfig): string[] {
+export function listExplicitAgentWorkspaceDirs(cfg: AurotroneConfig): string[] {
   const dirs = new Set<string>();
   for (const entry of listAgentEntries(cfg)) {
     const workspace = typeof entry.workspace === "string" ? entry.workspace.trim() : "";

@@ -1,11 +1,11 @@
 import {
   defineBundledChannelEntry,
   loadBundledEntryExportSync,
-} from "o/plugin-sdk/channel-entry-contract";
-import type { OPluginApi } from "o/plugin-sdk/channel-entry-contract";
+} from "aurotrone/plugin-sdk/channel-entry-contract";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/channel-entry-contract";
 
-function registerSlashCommandRoute(api: OPluginApi): void {
-  const register = loadBundledEntryExportSync<(api: OPluginApi) => void>(import.meta.url, {
+function registerSlashCommandRoute(api: AurotronePluginApi): void {
+  const register = loadBundledEntryExportSync<(api: AurotronePluginApi) => void>(import.meta.url, {
     specifier: "./slash-route-api.js",
     exportName: "registerSlashCommandRoute",
   });

@@ -30,7 +30,7 @@ beforeEach(() => {
 });
 
 function fixture(config: object, built = false, preferOver?: readonly string[]) {
-  const tempRoot = createGeneratedPluginTempRoot("o-bundled-plugin-");
+  const tempRoot = createGeneratedPluginTempRoot("aurotrone-bundled-plugin-");
   const root = built ? path.join(tempRoot, "dist") : tempRoot;
   const pluginDir = path.join(root, "extensions", "alpha");
   writeJsonFile(path.join(pluginDir, "package.json"), {
@@ -41,7 +41,7 @@ function fixture(config: object, built = false, preferOver?: readonly string[]) 
       channel: { ...channel, preferOver },
     },
   });
-  writeJsonFile(path.join(pluginDir, "o.plugin.json"), {
+  writeJsonFile(path.join(pluginDir, "aurotrone.plugin.json"), {
     id: "alpha",
     configSchema: built ? { type: "object", properties: {} } : { type: "object" },
     channels: ["alpha"],

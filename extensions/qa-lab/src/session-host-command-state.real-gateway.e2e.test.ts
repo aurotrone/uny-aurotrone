@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { GatewayClient } from "o/plugin-sdk/gateway-runtime";
+import { GatewayClient } from "aurotrone/plugin-sdk/gateway-runtime";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   GATEWAY_CLIENT_MODES,
@@ -153,7 +153,7 @@ suite.define(() => {
             const url = new URL("new", suite.server.baseUrl);
             url.searchParams.set("gatewayUrl", gateway.wsUrl);
             await page.goto(url.toString());
-            const confirmation = page.locator("o-gateway-url-confirmation");
+            const confirmation = page.locator("aurotrone-gateway-url-confirmation");
             await confirmation.waitFor();
             await confirmation.getByRole("button", { name: /^Switch to /u }).click();
 

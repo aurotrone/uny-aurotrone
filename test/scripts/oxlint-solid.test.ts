@@ -54,7 +54,7 @@ it("enforces Solid 2 rules across UI helpers and plugin views", () => {
   expected.set(path.relative(process.cwd(), dataFile).replaceAll("\\", "/"), []);
   const result = spawnSync(
     process.execPath,
-    ["scripts/run-oxlint.mjs", "--o-focused-config", "--format", "json", ...expected.keys()],
+    ["scripts/run-oxlint.mjs", "--aurotrone-focused-config", "--format", "json", ...expected.keys()],
     { encoding: "utf8" },
   );
   expect(result.error).toBeUndefined();

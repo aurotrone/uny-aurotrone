@@ -1,12 +1,12 @@
 import { expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   resolveSessionEventAgentScope as eventScope,
   resolveRequestedSessionAgentId as resolve,
   tryResolveSessionCompatibilityOwnerAgentId,
 } from "./session-request-agent.js";
 
-function fixedStoreConfig(owner: string): OConfig {
+function fixedStoreConfig(owner: string): AurotroneConfig {
   return {
     session: { store: "/tmp/shared.sqlite" },
     agents: {
@@ -17,7 +17,7 @@ function fixedStoreConfig(owner: string): OConfig {
   };
 }
 
-const explicitConfig: OConfig = {
+const explicitConfig: AurotroneConfig = {
   agents: { ownership: "explicit", entries: { ops: {}, research: {} } },
 };
 const invalidRequest = { ok: false, error: { code: "INVALID_REQUEST" } };
@@ -62,7 +62,7 @@ it("returns typed ownership results for arbitrary bare keys before canonicalizat
 it.each(["", "агент✨"])(
   "rejects explicit unrepresentable agent id %j instead of selecting main",
   (agentId) => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { ownership: "explicit", entries: { main: {}, ops: {} } },
     };
 

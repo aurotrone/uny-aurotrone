@@ -153,7 +153,7 @@ const identitySchema = z.object({
   ino: z.string().regex(/^\d+$/u),
 });
 const markerSchema = z.object({
-  owner: z.literal("o-sqlite-nocow-v1"),
+  owner: z.literal("aurotrone-sqlite-nocow-v1"),
   directory: z.string(),
   staging: identitySchema,
   files: z.array(
@@ -408,7 +408,7 @@ export async function repairDoctorSqliteNoCow(params: {
       backup = fs.mkdtempSync(`${directory}.nocow-backup-`);
       setSqliteDirectoryNoCow(backup);
       const marker = {
-        owner: "o-sqlite-nocow-v1",
+        owner: "aurotrone-sqlite-nocow-v1",
         directory,
         staging: fileIdentity(fs.statSync(backup, { bigint: true })),
         files: rewrites.map((pathname) => ({
@@ -511,7 +511,7 @@ export async function repairDoctorSqliteNoCow(params: {
         result.warnings.push(`NOCOW staging cleanup failed: ${String(cleanupError)}`);
       }
       result.warnings.push(
-        `SQLite NOCOW repair skipped for ${directory}: ${String(error)}. Originals remain in place or in ${backup ?? "their original directory"}. Required: GNU mv with --exchange/--no-copy, fuser (psmisc), getfacl/setfacl (acl). See https://docs.o.ai/reference/database-schemas/integrity-and-recovery#btrfs-and-nocow.`,
+        `SQLite NOCOW repair skipped for ${directory}: ${String(error)}. Originals remain in place or in ${backup ?? "their original directory"}. Required: GNU mv with --exchange/--no-copy, fuser (psmisc), getfacl/setfacl (acl). See https://docs.aurotrone.ai/reference/database-schemas/integrity-and-recovery#btrfs-and-nocow.`,
       );
     } finally {
       if (rewritten.size > 0) {

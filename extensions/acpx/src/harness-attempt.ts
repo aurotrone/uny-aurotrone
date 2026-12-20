@@ -4,19 +4,22 @@ import type {
   AcpRuntimeOptions,
   AcpRuntimeEvent as AcpxRuntimeEvent,
   AcpRuntimeTurnInput as AcpxRuntimeTurnInput,
-} from "@aurotrone/acpx-cli/runtime";
+} from "acpx/runtime";
 import {
   consumeAcpTurnStream,
   createLazyAcpElicitationHandler,
-} from "o/plugin-sdk/acp-runtime";
+} from "aurotrone/plugin-sdk/acp-runtime";
 import {
   convertToLlm,
   estimateTokens,
   IMAGE_BLOCK_TOKENS,
   serializeConversation,
   shouldCompact,
-} from "o/plugin-sdk/agent-core";
-import { buildCurrentInboundPrompt } from "o/plugin-sdk/agent-harness-attempt-runtime";
+} from "aurotrone/plugin-sdk/agent-core";
+import {
+  buildCurrentInboundPrompt,
+  createAgentHarnessAttemptLifecycle,
+} from "aurotrone/plugin-sdk/agent-harness-attempt-runtime";
 import {
   AgentHarnessPreflightError,
   awaitAgentEndSideEffects,
@@ -38,31 +41,31 @@ import {
   type AgentHarnessAttemptParamsV2,
   type EmbeddedRunAttemptResult,
   type AgentMessage,
-} from "o/plugin-sdk/agent-harness-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   type ContextHandoffRecord,
   createNativeSessionBindingScope,
   emitContextHandoff,
   selectNativeSwitchHistory,
   withContextHandoff,
-} from "o/plugin-sdk/agent-harness-session-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-session-runtime";
 import {
   buildSessionContext,
   type SessionEntry,
   SessionManager,
-} from "o/plugin-sdk/agent-sessions";
-import { toErrorObject } from "o/plugin-sdk/error-runtime";
-import { createSubsystemLogger } from "o/plugin-sdk/logging-core";
-import { asPositiveFiniteNumber } from "o/plugin-sdk/number-runtime";
-import { ProviderAuthFailure } from "o/plugin-sdk/provider-auth";
-import { DEFAULT_CONTEXT_TOKENS } from "o/plugin-sdk/provider-model-metadata";
-import { isSilentReplyText, SILENT_REPLY_TOKEN } from "o/plugin-sdk/reply-runtime";
-import { sleepWithAbort } from "o/plugin-sdk/retry-runtime";
-import { resolveStorePath } from "o/plugin-sdk/session-store-runtime";
-import { appendSessionTranscriptMessageByIdentityStrict } from "o/plugin-sdk/session-transcript-runtime";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { truncateUtf8Prefix, truncateUtf8Suffix } from "o/plugin-sdk/text-utility-runtime";
-import { racePromiseWithAbortSignal } from "o/plugin-sdk/time-runtime";
+} from "aurotrone/plugin-sdk/agent-sessions";
+import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/logging-core";
+import { asPositiveFiniteNumber } from "aurotrone/plugin-sdk/number-runtime";
+import { ProviderAuthFailure } from "aurotrone/plugin-sdk/provider-auth";
+import { DEFAULT_CONTEXT_TOKENS } from "aurotrone/plugin-sdk/provider-model-metadata";
+import { isSilentReplyText, SILENT_REPLY_TOKEN } from "aurotrone/plugin-sdk/reply-runtime";
+import { sleepWithAbort } from "aurotrone/plugin-sdk/retry-runtime";
+import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
+import { appendSessionTranscriptMessageByIdentityStrict } from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { truncateUtf8Prefix, truncateUtf8Suffix } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { racePromiseWithAbortSignal } from "aurotrone/plugin-sdk/time-runtime";
 import { ACPX_STALE_HANDLE, AcpRuntimeError, type AcpRuntimeTurnInput } from "../runtime-api.js";
 import {
   assertAgyDefaultMode,
@@ -118,7 +121,7 @@ function mayBecomeAcpSilentText(text: string): boolean {
 }
 
 const log = createSubsystemLogger("acpx");
-const LOOPBACK_TOOL_TITLE_PREFIXES = ["o_", "mcp_o_"];
+const LOOPBACK_TOOL_TITLE_PREFIXES = ["aurotrone_", "mcp_aurotrone_"];
 const ACP_ACTIVITY_GRACE_MS = 60_000;
 const ACP_QUIET_TOOL_MS = 15 * 60_000;
 const ACP_FINAL_USAGE_TIMEOUT_MS = 1_000;
@@ -432,7 +435,7 @@ function isSteeredInput(entry: SessionEntry) {
   if (entry.type !== "message" || entry.message.role !== "user") {
     return false;
   }
-  const internal: unknown = Reflect.get(entry.message, "__o");
+  const internal: unknown = Reflect.get(entry.message, "__aurotrone");
   return (
     internal !== null &&
     typeof internal === "object" &&
@@ -1484,7 +1487,29 @@ export async function runAcpHarnessAttempt(params: {
       }
     }
     assertActive();
+    const emit = (
+      update: AgentEvent,
+      assistantProjection?: { itemId: string; text: string; replace: boolean },
+    ) => {
+      const event = { runId: input.runId, sessionKey, sessionId: input.sessionId, ...update };
+      if (assistantProjection) {
+        emitAgentEventWithAssistantSourceIfCurrent(event, undefined, assistantProjection);
+      } else {
+        emitAgentEvent(event);
+      }
+      return input.onAgentEvent?.(update);
+    };
+    const { emitExecutionPhaseOnce } = createAgentHarnessAttemptLifecycle({
+      attempt: input,
+      backend: "acpx",
+      startedAtMs,
+      state: { lifecycleStarted: false, lifecycleTerminalEmitted: false },
+      emitEvent: async (event) => {
+        await emit(event);
+      },
+    });
     const promptText = promptParts.join(PART_SEPARATOR);
+    emitExecutionPhaseOnce("context_assembled", { phase: "context_assembled" });
     if (
       prepared.status.availableCommands?.some((command) => command.name === "compact") &&
       sameNativeContext &&
@@ -1549,7 +1574,7 @@ export async function runAcpHarnessAttempt(params: {
         return { outcome: "cancel" };
       }
     };
-    const oToolTitles = new Map(
+    const aurotroneToolTitles = new Map(
       toolNames.flatMap((name) =>
         LOOPBACK_TOOL_TITLE_PREFIXES.map((prefix) => [`${prefix}${name}`, name] as const),
       ),
@@ -1557,11 +1582,11 @@ export async function runAcpHarnessAttempt(params: {
     const onPermissionRequest: AcpPermissionHandler = async (request, context) => {
       replaySafe = false;
       // Prefer the exact tool name when the agent sends one: Antigravity titles
-      // Aurotrone calls "Run mcp_o_<tool>", and a native command's title
+      // Aurotrone calls "Run mcp_aurotrone_<tool>", and a native command's title
       // is its command line, so neither title may pass as an Aurotrone tool.
       const toolName = asOptionalRecord(request.raw.toolCall)?.name;
       if (
-        oToolTitles.has(
+        aurotroneToolTitles.has(
           typeof toolName === "string" ? toolName : (request.raw.toolCall.title ?? ""),
         )
       ) {
@@ -1586,19 +1611,8 @@ export async function runAcpHarnessAttempt(params: {
       delivery: input,
       isActive: () => !signal.aborted,
     });
-    const emit = (
-      update: AgentEvent,
-      assistantProjection?: { itemId: string; text: string; replace: boolean },
-    ) => {
-      const event = { runId: input.runId, sessionKey, sessionId: input.sessionId, ...update };
-      if (assistantProjection) {
-        emitAgentEventWithAssistantSourceIfCurrent(event, undefined, assistantProjection);
-      } else {
-        emitAgentEvent(event);
-      }
-      return input.onAgentEvent?.(update);
-    };
     let textBeforeTool = false;
+    let anonymousToolIndex = 0;
     const publishText = async (next: string) => {
       let replace = false;
       if (pendingNewAssistantStream) {
@@ -1639,6 +1653,9 @@ export async function runAcpHarnessAttempt(params: {
       publishedLength = next.length;
       hasPublishedAssistantText = true;
       textBeforeTool ||= Boolean((replace ? next : delta).trim());
+      if (next.trim()) {
+        emitExecutionPhaseOnce("assistant_output_started", { phase: "assistant_output_started" });
+      }
       await emit({
         stream: "assistant",
         data: {
@@ -1654,13 +1671,25 @@ export async function runAcpHarnessAttempt(params: {
     };
     const toolCalls = createAcpToolCallProjection({
       label: params.label,
-      oToolTitles,
+      aurotroneToolTitles,
       takeFollowsAssistantText: () => {
         const follows = textBeforeTool;
         textBeforeTool = false;
         return follows;
       },
       emit: async (update) => {
+        if (update.stream === "tool" && update.data.phase === "start") {
+          const toolCallId =
+            typeof update.data.toolCallId === "string" ? update.data.toolCallId : undefined;
+          const itemId = typeof update.data.itemId === "string" ? update.data.itemId : toolCallId;
+          const tool = typeof update.data.name === "string" ? update.data.name : undefined;
+          emitExecutionPhaseOnce(`tool:id:${toolCallId ?? itemId ?? toolUpdates.size}`, {
+            phase: "tool_execution_started",
+            ...(tool ? { tool } : {}),
+            ...(toolCallId ? { toolCallId } : {}),
+            ...(itemId ? { itemId } : {}),
+          });
+        }
         await emit(update);
         assertActive();
       },
@@ -1753,6 +1782,9 @@ export async function runAcpHarnessAttempt(params: {
             model: input.modelId,
             record: handoffRecord,
           });
+        }
+        if (!signal.aborted) {
+          emitExecutionPhaseOnce("turn_accepted", { phase: "turn_accepted" });
         }
         input.onExecutionStarted?.();
       },
@@ -1850,6 +1882,13 @@ export async function runAcpHarnessAttempt(params: {
             meta: event.text,
             isError: event.status === "failed",
           });
+          if (!event.toolCallId) {
+            anonymousToolIndex += 1;
+            emitExecutionPhaseOnce(`tool:anonymous:${anonymousToolIndex}`, {
+              phase: "tool_execution_started",
+              tool: event.title ?? event.kind ?? "tool",
+            });
+          }
           await toolCalls.observe(event);
           await input.onToolResult?.({ text: event.text });
         }

@@ -20,13 +20,13 @@ import { SqliteWorkerSlotCustody } from "../infra/sqlite-worker-request-custody.
 import { createDeferredCore, type Deferred } from "../shared/deferred.js";
 import { AgentDatabaseDeletionRefusedError } from "./agent-deletion-journal.js";
 import type {
-  OAgentDatabaseRegistrationCommit,
-  OAgentDatabaseRegistrationObserver,
-} from "./o-agent-db-contract.js";
-import type { AgentDatabaseExecutionOpen } from "./o-agent-execution-contract.js";
-import { OQuarantineReadCleanupError } from "./o-quarantine-error.js";
-import { expectCalls } from "./o-state-db-fixtures.test-support.js";
-import { hydrateOStateWorkerError } from "./o-state-worker-error.js";
+  AurotroneAgentDatabaseRegistrationCommit,
+  AurotroneAgentDatabaseRegistrationObserver,
+} from "./aurotrone-agent-db-contract.js";
+import type { AgentDatabaseExecutionOpen } from "./aurotrone-agent-execution-contract.js";
+import { AurotroneQuarantineReadCleanupError } from "./aurotrone-quarantine-error.js";
+import { expectCalls } from "./aurotrone-state-db-fixtures.test-support.js";
+import { hydrateAurotroneStateWorkerError } from "./aurotrone-state-worker-error.js";
 
 type AdmissionModule = typeof import("../infra/sqlite-worker-operation-admission.js");
 type FailedReply = Extract<SqliteWorkerReply, { ok: false }>;
@@ -46,7 +46,7 @@ const edge = vi.hoisted(() => {
       (
         options: unknown,
         lease: unknown,
-        registration?: OAgentDatabaseRegistrationObserver,
+        registration?: AurotroneAgentDatabaseRegistrationObserver,
       ) => typeof database
     >(),
     request: vi.fn<AdmissionModule["requestSqliteWorkerOperationAdmission"]>(),
@@ -126,38 +126,38 @@ vi.mock("../infra/sqlite-worker-broker-admission.js", async (importOriginal) => 
   ...(await importOriginal<typeof BrokerAdmissionModule>()),
   prepareSqliteWorkerActorContext: edge.forbidden,
 }));
-vi.mock("./o-agent-db.js", () => ({
-  openOAgentDatabase: edge.open,
-  getOAgentDatabaseIfOpen: () => edge.database,
+vi.mock("./aurotrone-agent-db.js", () => ({
+  openAurotroneAgentDatabase: edge.open,
+  getAurotroneAgentDatabaseIfOpen: () => edge.database,
 }));
-vi.mock("./o-agent-db-schema-refresh.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("./o-agent-db-schema-refresh.js")>()),
-  refreshOAgentDatabaseSchema: () => undefined,
+vi.mock("./aurotrone-agent-db-schema-refresh.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./aurotrone-agent-db-schema-refresh.js")>()),
+  refreshAurotroneAgentDatabaseSchema: () => undefined,
 }));
-vi.mock("./o-agent-db-identity.js", () => ({
-  readOAgentDatabaseIdentity: () => ({
+vi.mock("./aurotrone-agent-db-identity.js", () => ({
+  readAurotroneAgentDatabaseIdentity: () => ({
     identity: "fixture",
     incarnation: "fixture-incarnation",
     filename: edge.database.path,
   }),
 }));
-vi.mock("./o-agent-db-lease.js", () => ({
-  prepareOAgentDatabaseWorkerLease: () => ({ receipt: { leaseId: "fixture" } }),
+vi.mock("./aurotrone-agent-db-lease.js", () => ({
+  prepareAurotroneAgentDatabaseWorkerLease: () => ({ receipt: { leaseId: "fixture" } }),
 }));
 // mock-isolation: Synthetic admission owns the handle; this fixture observes borrow release only.
-vi.mock("./o-agent-db-borrower.js", () => ({
+vi.mock("./aurotrone-agent-db-borrower.js", () => ({
   retainAgentDatabase: () => edge.releaseAgent,
 }));
 // mock-isolation: Retirement closes only the synthetic handle; native lifecycle work is forbidden.
-vi.mock("./o-agent-db-lifecycle.js", () => ({
+vi.mock("./aurotrone-agent-db-lifecycle.js", () => ({
   closeAgentDatabaseByPathWithReceipt: edge.nativeClose,
 }));
-vi.mock("./o-state-db.js", () => ({
-  openOStateDatabase: () => ({ db: { isOpen: true, isTransaction: false } }),
+vi.mock("./aurotrone-state-db.js", () => ({
+  openAurotroneStateDatabase: () => ({ db: { isOpen: true, isTransaction: false } }),
 }));
-vi.mock("./o-state-db-cache.js", () => ({
-  requireOStateDatabaseIdentity: () => ({ key: "file:state" }),
-  retainOStateDatabase: () => ({
+vi.mock("./aurotrone-state-db-cache.js", () => ({
+  requireAurotroneStateDatabaseIdentity: () => ({ key: "file:state" }),
+  retainAurotroneStateDatabase: () => ({
     release: edge.releaseShared,
     releaseAsync: edge.releaseShared,
   }),
@@ -169,7 +169,7 @@ const input: AgentDatabaseExecutionOpen = {
   stateDatabasePath: "/synthetic/state.sqlite",
   environment: { AUROTRONE_STATE_DIR: "/synthetic" },
 };
-const receipt: OAgentDatabaseRegistrationCommit = {
+const receipt: AurotroneAgentDatabaseRegistrationCommit = {
   agentId: input.agentId,
   agentPath: input.databasePath,
   stateDatabasePath: input.stateDatabasePath,
@@ -194,7 +194,7 @@ function opening(
     id: ++nextId,
     actor,
     type: "open",
-    moduleUrl: new URL("./o-agent-execution.worker.ts", import.meta.url).href,
+    moduleUrl: new URL("./aurotrone-agent-execution.worker.ts", import.meta.url).href,
     databasePath: input.databasePath,
     input: serialize(input),
     ...overrides,
@@ -394,7 +394,7 @@ afterEach(async () => {
 });
 
 it("settles eager native factory creation synchronously", async () => {
-  const { createSqliteWorkerBackend } = await import("./o-agent-execution.worker.js");
+  const { createSqliteWorkerBackend } = await import("./aurotrone-agent-execution.worker.js");
   acceptOpen(true);
   const admission = admissionModule.createSqliteWorkerOperationAdmission((_request, grant) =>
     grant(),
@@ -487,7 +487,7 @@ it.each([
         expect(failure).toBe(refused);
       } else {
         expect(failure).not.toBe(refused);
-        const decoded = hydrateOStateWorkerError(failure);
+        const decoded = hydrateAurotroneStateWorkerError(failure);
         if (outcome === "ordinary closed") {
           expect(decoded).toMatchObject({ message: nativeError.message, code: "closed" });
         } else {
@@ -513,7 +513,7 @@ it.each([
 
 it("retains a typed quarantine opening failure after native retirement", async () => {
   const nativeFailure = new Error("synthetic native cleanup failure");
-  const cleanup = new OQuarantineReadCleanupError([nativeFailure], {
+  const cleanup = new AurotroneQuarantineReadCleanupError([nativeFailure], {
     kind: "agent",
     quarantinedAt: 1,
     reason: "synthetic quarantine decision",
@@ -527,14 +527,14 @@ it("retains a typed quarantine opening failure after native retirement", async (
   expect(reply.error.sharedState?.nodes.every((node) => !("quarantine" in node))).toBe(true);
 
   const rawFailure = await retiredFailure(reply, request, undefined, openingError.message);
-  const failure = hydrateOStateWorkerError(rawFailure);
+  const failure = hydrateAurotroneStateWorkerError(rawFailure);
   expect(isSqliteWorkerError(failure, "outcome-unknown")).toBe(true);
   expect(failure).toMatchObject({
     cause: {
       name: openingError.name,
       message: openingError.message,
       cause: {
-        name: "OQuarantineReadCleanupError",
+        name: "AurotroneQuarantineReadCleanupError",
         message: cleanup.message,
         cause: { message: nativeFailure.message },
         errors: [{ message: nativeFailure.message }],

@@ -1,5 +1,5 @@
 {
-  "schema": "o.release-qualification-policy/v1",
+  "schema": "aurotrone.release-qualification-policy/v1",
   "children": [
     {
       "key": "normalCi",
@@ -9,7 +9,7 @@
       "dispatchName": "Dispatch CI",
       "suffix": "-ci",
       "requiredJobs": [
-        "o/ci-gate"
+        "aurotrone/ci-gate"
       ]
     },
     {
@@ -51,7 +51,7 @@
     },
     {
       "key": "releaseChecksIndependent",
-      "workflow": "o-release-checks.yml",
+      "workflow": "aurotrone-release-checks.yml",
       "name": "Aurotrone Release Checks",
       "parentJobName": "Run release checks independent validation",
       "dispatchName": "Dispatch release checks independent phase",
@@ -62,7 +62,7 @@
     },
     {
       "key": "releaseChecksCandidate",
-      "workflow": "o-release-checks.yml",
+      "workflow": "aurotrone-release-checks.yml",
       "name": "Aurotrone Release Checks",
       "parentJobName": "Run release checks candidate validation",
       "dispatchName": "Dispatch release checks candidate phase",
@@ -73,7 +73,7 @@
     },
     {
       "key": "productPerformance",
-      "workflow": "o-performance.yml",
+      "workflow": "aurotrone-performance.yml",
       "name": "Aurotrone Performance",
       "parentJobName": "Run product performance evidence",
       "dispatchName": "Dispatch Aurotrone Performance",

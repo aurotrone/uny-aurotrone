@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { AGENT_ARGV_REGISTRY } from "@aurotrone/acpx-cli/agent-registry";
-import { createAgentRegistry, decodeAcpxRuntimeHandleState } from "@aurotrone/acpx-cli/runtime";
+import { AGENT_ARGV_REGISTRY } from "acpx/agent-registry";
+import { createAgentRegistry, decodeAcpxRuntimeHandleState } from "acpx/runtime";
 import {
   getAcpSessionManager,
   registerAcpRuntimeBackend,
@@ -10,9 +10,9 @@ import {
   testing,
   readAcpSessionEntry,
   readAcpSessionEntryAsync,
-} from "o/plugin-sdk/acp-runtime";
-import { createAdmittedHostCapabilityTestFixture } from "o/plugin-sdk/plugin-test-runtime";
-import type { OTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/acp-runtime";
+import { createAdmittedHostCapabilityTestFixture } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import type { AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, beforeAll, expect, it, vi, type TestContext } from "vitest";
 import {
   mcpServers,
@@ -59,7 +59,7 @@ function withOwner(
       restart: () => Promise<Manager>;
     },
   ) => Promise<void>,
-  options: (state: OTestState) => Promise<OwnerRuntimeOptions> = async () => ({}),
+  options: (state: AurotroneTestState) => Promise<OwnerRuntimeOptions> = async () => ({}),
   cfg = ownerConfig(),
 ) {
   const runPromise = withProcessRuntime(
@@ -294,13 +294,13 @@ it.for(["global", "shared-project"])(
         const sessions = path.join(root, "sessions");
         await fs.mkdir(sessions, { recursive: true });
         return {
-          oLegacyBareSessionKeys: new Set(
+          aurotroneLegacyBareSessionKeys: new Set(
             (await fs.readdir(sessions))
               .filter((name) => name.endsWith(".json"))
               .map((name) => decodeURIComponent(name.slice(0, -5))),
           ),
           pluginToolsMcpBridgeEnabled: true,
-          oToolsMcpBridgeEnabled: true,
+          aurotroneToolsMcpBridgeEnabled: true,
           mcpServers: mcpServers(),
         };
       },
@@ -313,9 +313,9 @@ it.for(["global", "shared-project"])(
 // prefix existed; the restarted runtime adds it and must still continue that conversation.
 function npxLaunchedOwner() {
   let launches = 0;
-  return async (state: OTestState) => {
+  return async (state: AurotroneTestState) => {
     const options = await npxOwnerOptions(state);
-    return launches++ === 0 ? { ...options, oWrapperRoot: undefined } : options;
+    return launches++ === 0 ? { ...options, aurotroneWrapperRoot: undefined } : options;
   };
 }
 
@@ -323,7 +323,7 @@ function npxLaunchedOwner() {
 // restarted runtime finds it installed and must still continue that conversation.
 function opencodeInstalledOwner() {
   let launches = 0;
-  return async (state: OTestState): Promise<OwnerRuntimeOptions> => {
+  return async (state: AurotroneTestState): Promise<OwnerRuntimeOptions> => {
     const bin = path.join(state.root, "bin");
     const wrapperRoot = path.join(state.root, "acpx");
     const agent = [process.execPath, ownerAgentScript, path.join(state.root, "peer")];
@@ -336,7 +336,7 @@ function opencodeInstalledOwner() {
     );
     vi.stubEnv("PATH", bin);
     return {
-      oWrapperRoot: wrapperRoot,
+      aurotroneWrapperRoot: wrapperRoot,
       agentRegistry: createAgentRegistry({
         overrides: { [harness]: [...(AGENT_ARGV_REGISTRY.opencode ?? [])] },
       }),
@@ -344,7 +344,7 @@ function opencodeInstalledOwner() {
   };
 }
 
-async function npxOwnerOptions(state: OTestState): Promise<OwnerRuntimeOptions> {
+async function npxOwnerOptions(state: AurotroneTestState): Promise<OwnerRuntimeOptions> {
   const pkg = path.join(state.root, "npx-fixture");
   const wrapperRoot = path.join(state.root, "acpx");
   await fs.mkdir(pkg, { recursive: true });
@@ -363,7 +363,7 @@ async function npxOwnerOptions(state: OTestState): Promise<OwnerRuntimeOptions> 
     { mode: 0o755 },
   );
   return {
-    oWrapperRoot: wrapperRoot,
+    aurotroneWrapperRoot: wrapperRoot,
     agentRegistry: createAgentRegistry({
       overrides: {
         [harness]: [

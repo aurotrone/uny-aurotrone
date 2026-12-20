@@ -1,16 +1,16 @@
-import { spawn as startOCliProcess } from "node:child_process";
+import { spawn as startAurotroneCliProcess } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { chmod, mkdir, mkdtemp, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { redactSensitiveText } from "o/plugin-sdk/logging-core";
-import { resolvePreferredOTmpDir } from "o/plugin-sdk/temp-path";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { redactSensitiveText } from "aurotrone/plugin-sdk/logging-core";
+import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
 import { createQaPosixCommandSettlement } from "../../../posix-command-settlement.js";
 import {
   killMatrixQaCliChild,
-  resolveMatrixQaOCliEntryPath,
+  resolveMatrixQaAurotroneCliEntryPath,
 } from "./scenario-runtime-cli-process.js";
 
 export type MatrixQaCliRunResult = {
@@ -77,7 +77,7 @@ function formatMatrixQaCliFailure(result: MatrixQaCliRunResult, reason: string) 
     .join("\n");
 }
 
-export function startMatrixQaOCli(params: {
+export function startMatrixQaAurotroneCli(params: {
   allowNonZero?: boolean;
   args: string[];
   cwd?: string;
@@ -86,13 +86,13 @@ export function startMatrixQaOCli(params: {
   timeoutMs: number;
 }): MatrixQaCliSession {
   const cwd = params.cwd ?? process.cwd();
-  const distEntryPath = resolveMatrixQaOCliEntryPath(cwd);
+  const distEntryPath = resolveMatrixQaAurotroneCliEntryPath(cwd);
   const stdout: Buffer[] = [];
   const stderr: Buffer[] = [];
   let closed = false;
   const completion = createDeferred<{ result: MatrixQaCliRunResult; error?: Error }>();
 
-  const child = startOCliProcess(process.execPath, [distEntryPath, ...params.args], {
+  const child = startAurotroneCliProcess(process.execPath, [distEntryPath, ...params.args], {
     cwd,
     detached: process.platform !== "win32",
     env: params.env,
@@ -219,10 +219,10 @@ export function startMatrixQaOCli(params: {
   };
 }
 
-export async function runMatrixQaOCli(
-  params: Parameters<typeof startMatrixQaOCli>[0],
+export async function runMatrixQaAurotroneCli(
+  params: Parameters<typeof startMatrixQaAurotroneCli>[0],
 ): Promise<MatrixQaCliRunResult> {
-  return await startMatrixQaOCli(params).wait();
+  return await startMatrixQaAurotroneCli(params).wait();
 }
 
 export async function assertMatrixQaPrivatePathMode(pathToCheck: string, label: string) {
@@ -235,7 +235,7 @@ export async function assertMatrixQaPrivatePathMode(pathToCheck: string, label: 
   }
 }
 
-export async function createMatrixQaOCliRuntime(params: {
+export async function createMatrixQaAurotroneCliRuntime(params: {
   artifactLabel: string;
   initialConfig: Record<string, unknown>;
   outputDir: string;
@@ -245,8 +245,8 @@ export async function createMatrixQaOCliRuntime(params: {
   const isE2eeSetup = params.kind === "e2ee-setup";
   const rootDir = await mkdtemp(
     path.join(
-      resolvePreferredOTmpDir(),
-      isE2eeSetup ? "o-matrix-e2ee-setup-qa-" : "o-matrix-cli-qa-",
+      resolvePreferredAurotroneTmpDir(),
+      isE2eeSetup ? "aurotrone-matrix-e2ee-setup-qa-" : "aurotrone-matrix-cli-qa-",
     ),
   );
   try {
@@ -296,7 +296,7 @@ export async function createMatrixQaOCliRuntime(params: {
         args: string[],
         opts: { allowNonZero?: boolean; stdin?: string; timeoutMs: number },
       ): Promise<MatrixQaCliRunResult> =>
-        await runMatrixQaOCli({
+        await runMatrixQaAurotroneCli({
           allowNonZero: opts.allowNonZero,
           args,
           env,
@@ -304,7 +304,7 @@ export async function createMatrixQaOCliRuntime(params: {
           timeoutMs: opts.timeoutMs,
         }),
       start: (args: string[], opts: { allowNonZero?: boolean; timeoutMs: number }) =>
-        startMatrixQaOCli({
+        startMatrixQaAurotroneCli({
           allowNonZero: opts.allowNonZero,
           args,
           env,

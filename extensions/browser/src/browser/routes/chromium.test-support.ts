@@ -33,7 +33,7 @@ export async function withChromiumPage(
   launchOptions?: Parameters<typeof launchChromium>[1],
 ) {
   const { context, cdpUrl } = await launchChromium(
-    chromiumTempDirs.make("o-browser-routes-"),
+    chromiumTempDirs.make("aurotrone-browser-routes-"),
     launchOptions,
   );
   try {

@@ -114,7 +114,7 @@ export async function cut(ctx: ReleaseContext): Promise<void> {
     throw new ReleaseRefusal(`Release cut ${tip} is incomplete.`, [
       shellCommand("git", ["switch", state.branch]),
       shellCommand("pnpm", ["release:prepare", "--", "--version", state.release, "--write"]),
-      `# Write CHANGELOG/${state.release}.md and CHANGELOG/records/${state.release}.md with $o-changelog-update`,
+      `# Write CHANGELOG/${state.release}.md and CHANGELOG/records/${state.release}.md with $aurotrone-changelog-update`,
       "pnpm changelog:check",
       shellCommand("git", ["commit", "-am", `chore(release): cut ${state.release}`]),
       "pnpm release:push",
@@ -173,7 +173,7 @@ async function reportWaitingChildren(ctx: ReleaseContext, reported: Set<string>)
       !isRecord(child.actor) ||
       child.actor.login !== "github-actions[bot]" ||
       typeof child.path !== "string" ||
-      !["plugin-npm-release.yml", "o-npm-release.yml"].some(
+      !["plugin-npm-release.yml", "aurotrone-npm-release.yml"].some(
         (workflow) => child.path === `.github/workflows/${workflow}`,
       ) ||
       typeof child.created_at !== "string" ||
@@ -360,7 +360,7 @@ async function candidateInputs(ctx: ReleaseContext): Promise<Map<string, string>
     full_release_validation_run_attempt: String(evidence.fullReleaseValidationRunAttempt),
     npm_dist_tag: "latest",
     plugin_publish_scope: "all-publishable",
-    publish_o_npm: "true",
+    publish_aurotrone_npm: "true",
   };
   if (Object.entries(expected).some(([key, value]) => inputs.get(key) !== value)) {
     throw new ReleaseRefusal(
@@ -390,7 +390,7 @@ export async function publish(ctx: ReleaseContext): Promise<void> {
     }
     const dispatched = await dispatchReleaseWorkflow(ctx, {
       phase: "publish",
-      workflow: lane === "validate" ? "o-macos-validate.yml" : "o-macos-publish.yml",
+      workflow: lane === "validate" ? "aurotrone-macos-validate.yml" : "aurotrone-macos-publish.yml",
       repo: state.releasesRepo,
       ref: "main",
       inputs: [
@@ -432,7 +432,7 @@ export async function publish(ctx: ReleaseContext): Promise<void> {
     inputs.delete("finalize_release_before_docker");
     const dispatched = await dispatchReleaseWorkflow(ctx, {
       phase: "publish",
-      workflow: "o-release-publish.yml",
+      workflow: "aurotrone-release-publish.yml",
       repo: state.repo,
       ref: requireValue(state.validate.toolingTag, "tooling tag"),
       inputs: [...inputs].map(([key, value]) => `${key}=${value}`),
@@ -461,7 +461,7 @@ export async function publish(ctx: ReleaseContext): Promise<void> {
   ];
   const reportedChildren = new Set<string>();
   await pollRelease(ctx, {
-    label: `npm visibility of o@${state.release}`,
+    label: `npm visibility of aurotrone@${state.release}`,
     timeoutMs: 2 * HOUR,
     next,
     probe: async () => {
@@ -471,7 +471,7 @@ export async function publish(ctx: ReleaseContext): Promise<void> {
       }
       const npm = await ctx.run(
         "npm",
-        ["view", `o@${state.release}`, "version", "--json", "--prefer-online"],
+        ["view", `aurotrone@${state.release}`, "version", "--json", "--prefer-online"],
         { allowFailure: true, dryRunStdout: JSON.stringify(state.release) },
       );
       if (

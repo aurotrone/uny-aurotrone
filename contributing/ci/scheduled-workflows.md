@@ -828,7 +828,7 @@ Both release CI and this strict audit publish the outcome, package count,
 duration, timestamp, and bounded failure reason in the job summary. A completed
 npm check covers npm bulk advisories only, not every upstream advisory source.
 
-The triage owner is **@aarav**, set on 2026-09-03 in
+The triage owner is **@aurotrone**, set on 2026-09-03 in
 [#137960](https://github.com/aurotrone/aurotrone/pull/137960). No `.github/CODEOWNERS`
 rule covers `.github/workflows/dependency-audit.yml`, so this line is the only
 record of that ownership.
@@ -996,5 +996,5 @@ that a production canary has closed. Never adopt a manual warning or shorten gra
 
 ## Related
 
-- [Install overview](https://docs.aurotrone.eu.cc/install)
-- [Release channels](https://docs.aurotrone.eu.cc/install/development-channels)
+- [Install overview](https://docs.aurotrone.ai/install)
+- [Release channels](https://docs.aurotrone.ai/install/development-channels)

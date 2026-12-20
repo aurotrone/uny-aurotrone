@@ -31,7 +31,7 @@ it("allows mkdirp when boundary open reports io for an existing directory", asyn
 it.each(["file", "directory", "hardlink"] as const)(
   "rejects pre-existing host %s escapes before content access",
   async (kind) => {
-    await withTempDir("o-fs-bridge-", async (stateDir) => {
+    await withTempDir("aurotrone-fs-bridge-", async (stateDir) => {
       const { workspaceDir, outsideFile } = await createHostEscapeFixture(stateDir);
       if (process.platform === "win32") {
         return;
@@ -64,7 +64,7 @@ it.each(["file", "directory", "hardlink"] as const)(
 );
 
 it.runIf(process.platform !== "win32")("rejects FIFO swaps at descriptor open", async () => {
-  await withTempDir("o-fs-bridge-fifo-swap-", async (stateDir) => {
+  await withTempDir("aurotrone-fs-bridge-fifo-swap-", async (stateDir) => {
     const workspaceDir = path.join(stateDir, "workspace");
     const filePath = path.join(workspaceDir, "live.pipe");
     await fs.mkdir(workspaceDir, { recursive: true });

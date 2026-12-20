@@ -149,7 +149,7 @@ it("omits SDK notices from plugin details while retaining actionable errors and 
         code: "deprecated-sdk-api",
         severity: "info",
         message: "Uses older Aurotrone APIs.",
-        migrationGuideUrl: "https://docs.o.ai/plugins/sdk-migration",
+        migrationGuideUrl: "https://docs.aurotrone.ai/plugins/sdk-migration",
         apis: [],
       },
     ],
@@ -354,7 +354,7 @@ it.each([false, true])(
       },
     });
     await waitForSolid(() =>
-      expect(container.querySelector("o-plugin-settings-editor")).not.toBeNull(),
+      expect(container.querySelector("aurotrone-plugin-settings-editor")).not.toBeNull(),
     );
     expect(container.textContent?.includes("This plugin has no configurable settings.")).toBe(
       known,

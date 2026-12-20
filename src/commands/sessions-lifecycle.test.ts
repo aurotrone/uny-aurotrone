@@ -312,7 +312,7 @@ describe("sessions lifecycle commands", () => {
       archived: [],
       worktreePreserved: {
         id: "wt-1",
-        branch: "o/active",
+        branch: "aurotrone/active",
         path: "/worktree",
         reason: "cleanup-failed",
       },

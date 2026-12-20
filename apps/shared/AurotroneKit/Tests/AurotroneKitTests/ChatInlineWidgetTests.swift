@@ -1,7 +1,7 @@
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 #if os(macOS) && canImport(WebKit)
 import AppKit
@@ -30,7 +30,7 @@ struct ChatInlineWidgetTests {
                 "render": "url",
                 "title": "Status",
                 "preferredHeight": 240,
-                "url": "/__o__/canvas/documents/widget-1/index.html",
+                "url": "/__aurotrone__/canvas/documents/widget-1/index.html",
                 "sandbox": "scripts"
               }
             }
@@ -38,12 +38,12 @@ struct ChatInlineWidgetTests {
         }
         """#.utf8)
 
-        let message = try JSONDecoder().decode(OChatMessage.self, from: data)
+        let message = try JSONDecoder().decode(AurotroneChatMessage.self, from: data)
         let preview = try #require(message.content.last?.preview)
-        #expect(preview.inlineWidgetPath == "/__o__/canvas/documents/widget-1/index.html")
+        #expect(preview.inlineWidgetPath == "/__aurotrone__/canvas/documents/widget-1/index.html")
         #expect(preview.inlineWidgetHeight == 240)
 
-        let unsafe = OChatCanvasPreview(
+        let unsafe = AurotroneChatCanvasPreview(
             kind: "canvas",
             surface: "assistant_message",
             render: "url",
@@ -56,32 +56,32 @@ struct ChatInlineWidgetTests {
     }
 
     @Test func `resolves only capability scoped widget documents`() {
-        let surface = "https://gateway.example/__o__/cap/token"
-        let target = "/__o__/canvas/documents/widget-1/index.html"
+        let surface = "https://gateway.example/__aurotrone__/cap/token"
+        let target = "/__aurotrone__/canvas/documents/widget-1/index.html"
 
-        #expect(OChatWidgetURLResolver.resolve(
+        #expect(AurotroneChatWidgetURLResolver.resolve(
             surfaceURL: surface,
             target: target)?.absoluteString ==
-            "https://gateway.example/__o__/cap/token/__o__/canvas/documents/widget-1/index.html")
-        #expect(OChatWidgetURLResolver.resolve(surfaceURL: "https://gateway.example", target: target) == nil)
-        #expect(OChatWidgetURLResolver.resolve(
+            "https://gateway.example/__aurotrone__/cap/token/__aurotrone__/canvas/documents/widget-1/index.html")
+        #expect(AurotroneChatWidgetURLResolver.resolve(surfaceURL: "https://gateway.example", target: target) == nil)
+        #expect(AurotroneChatWidgetURLResolver.resolve(
             surfaceURL: surface,
             target: "https://attacker.example/widget.html") == nil)
-        #expect(OChatWidgetURLResolver.resolve(
+        #expect(AurotroneChatWidgetURLResolver.resolve(
             surfaceURL: surface,
-            target: "/__o__/a2ui/index.html") == nil)
-        #expect(OChatWidgetURLResolver.resolve(
+            target: "/__aurotrone__/a2ui/index.html") == nil)
+        #expect(AurotroneChatWidgetURLResolver.resolve(
             surfaceURL: surface,
-            target: "/__o__/canvas/documents/%252e%252e/index.html") == nil)
-        #expect(OChatWidgetURLResolver.resolve(
+            target: "/__aurotrone__/canvas/documents/%252e%252e/index.html") == nil)
+        #expect(AurotroneChatWidgetURLResolver.resolve(
             surfaceURL: surface,
-            target: "/__o__/canvas/documents/%2525252525252525252525252525252525/index.html") == nil)
+            target: "/__aurotrone__/canvas/documents/%2525252525252525252525252525252525/index.html") == nil)
     }
 
     @Test func `resource equality ignores internal recovery metadata`() throws {
         let url = try #require(URL(string: "https://gateway.example/widget"))
-        let publicResource = OChatWidgetResource(url: url)
-        let trackedResource = OChatWidgetResource(
+        let publicResource = AurotroneChatWidgetResource(url: url)
+        let trackedResource = AurotroneChatWidgetResource(
             url: url,
             tlsFingerprintSHA256: nil,
             surfaceRole: .node,
@@ -91,46 +91,46 @@ struct ChatInlineWidgetTests {
     }
 
     @Test func `uses replacement route after capability refresh loses its lease`() async throws {
-        let target = "/__o__/canvas/documents/widget-1/index.html"
-        let oldSurface = "https://gateway.example/__o__/cap/old"
-        let newSurface = "https://gateway.example/__o__/cap/new"
-        let failedURL = try #require(OChatWidgetURLResolver.resolve(
+        let target = "/__aurotrone__/canvas/documents/widget-1/index.html"
+        let oldSurface = "https://gateway.example/__aurotrone__/cap/old"
+        let newSurface = "https://gateway.example/__aurotrone__/cap/new"
+        let failedURL = try #require(AurotroneChatWidgetURLResolver.resolve(
             surfaceURL: oldSurface,
             target: target))
-        let failedResource = OChatWidgetResource(url: failedURL)
+        let failedResource = AurotroneChatWidgetResource(url: failedURL)
         let probe = ChatWidgetRouteReconnectProbe(
             route: GatewayCanvasHostRoute(url: oldSurface, tlsFingerprintSHA256: nil),
             replacement: GatewayCanvasHostRoute(url: newSurface, tlsFingerprintSHA256: nil))
 
-        let resolved = await OChatWidgetURLResolver.resolveResource(
+        let resolved = await AurotroneChatWidgetURLResolver.resolveResource(
             target: target,
             replacing: failedResource,
             currentSurfaceRoutes: { await probe.current() },
             refreshNodeSurfaceRoute: { observed in await probe.reconnect(observed: observed) },
             refreshOperatorSurfaceRoute: { _ in nil })
 
-        #expect(resolved?.url == OChatWidgetURLResolver.resolve(surfaceURL: newSurface, target: target))
+        #expect(resolved?.url == AurotroneChatWidgetURLResolver.resolve(surfaceURL: newSurface, target: target))
         #expect(await probe.refreshCount == 1)
     }
 
     @Test func `accepts a same URL widget route when it acquires a TLS pin`() async throws {
-        let target = "/__o__/canvas/documents/widget-1/index.html"
-        let surface = "https://gateway.example/__o__/cap/token"
+        let target = "/__aurotrone__/canvas/documents/widget-1/index.html"
+        let surface = "https://gateway.example/__aurotrone__/cap/token"
         let newPin = String(repeating: "bb", count: 32)
-        let failedURL = try #require(OChatWidgetURLResolver.resolve(
+        let failedURL = try #require(AurotroneChatWidgetURLResolver.resolve(
             surfaceURL: surface,
             target: target))
         let probe = ChatWidgetRouteReconnectProbe(
             route: GatewayCanvasHostRoute(url: surface, tlsFingerprintSHA256: nil),
             replacement: GatewayCanvasHostRoute(url: surface, tlsFingerprintSHA256: newPin))
-        let initialResource = await OChatWidgetURLResolver.resolveResource(
+        let initialResource = await AurotroneChatWidgetURLResolver.resolveResource(
             target: target,
             replacing: nil,
             currentSurfaceRoutes: { await probe.current() },
             refreshNodeSurfaceRoute: { _ in nil },
             refreshOperatorSurfaceRoute: { _ in nil })
 
-        let resolved = await OChatWidgetURLResolver.resolveResource(
+        let resolved = await AurotroneChatWidgetURLResolver.resolveResource(
             target: target,
             replacing: initialResource,
             currentSurfaceRoutes: { await probe.current() },
@@ -143,73 +143,73 @@ struct ChatInlineWidgetTests {
     }
 
     @Test func `refreshes node once before trying the operator fallback`() async {
-        let target = "/__o__/canvas/documents/widget-1/index.html"
-        let oldSurface = "https://gateway.example/__o__/cap/old"
-        let newSurface = "https://gateway.example/__o__/cap/new"
-        let fallbackSurface = "https://operator.example/__o__/cap/fallback"
+        let target = "/__aurotrone__/canvas/documents/widget-1/index.html"
+        let oldSurface = "https://gateway.example/__aurotrone__/cap/old"
+        let newSurface = "https://gateway.example/__aurotrone__/cap/new"
+        let fallbackSurface = "https://operator.example/__aurotrone__/cap/fallback"
         let probe = ChatWidgetRouteReconnectProbe(
             route: GatewayCanvasHostRoute(url: oldSurface, tlsFingerprintSHA256: nil),
             replacement: GatewayCanvasHostRoute(url: newSurface, tlsFingerprintSHA256: nil),
             operatorRoute: GatewayCanvasHostRoute(url: fallbackSurface, tlsFingerprintSHA256: nil))
-        let initialNode = await OChatWidgetURLResolver.resolveResource(
+        let initialNode = await AurotroneChatWidgetURLResolver.resolveResource(
             target: target,
             replacing: nil,
             currentSurfaceRoutes: { await probe.current() },
             refreshNodeSurfaceRoute: { _ in nil },
             refreshOperatorSurfaceRoute: { _ in nil })
 
-        let refreshedNode = await OChatWidgetURLResolver.resolveResource(
+        let refreshedNode = await AurotroneChatWidgetURLResolver.resolveResource(
             target: target,
             replacing: initialNode,
             currentSurfaceRoutes: { await probe.current() },
             refreshNodeSurfaceRoute: { observed in await probe.reconnect(observed: observed) },
             refreshOperatorSurfaceRoute: { _ in nil })
 
-        #expect(refreshedNode?.url == OChatWidgetURLResolver.resolve(surfaceURL: newSurface, target: target))
+        #expect(refreshedNode?.url == AurotroneChatWidgetURLResolver.resolve(surfaceURL: newSurface, target: target))
 
-        let fallback = await OChatWidgetURLResolver.resolveResource(
+        let fallback = await AurotroneChatWidgetURLResolver.resolveResource(
             target: target,
             replacing: refreshedNode,
             currentSurfaceRoutes: { await probe.current() },
             refreshNodeSurfaceRoute: { observed in await probe.reconnect(observed: observed) },
             refreshOperatorSurfaceRoute: { _ in nil })
 
-        #expect(fallback?.url == OChatWidgetURLResolver.resolve(
+        #expect(fallback?.url == AurotroneChatWidgetURLResolver.resolve(
             surfaceURL: fallbackSurface,
             target: target))
         #expect(await probe.refreshCount == 1)
     }
 
     @Test func `refreshes the operator capability when the node route is unavailable`() async throws {
-        let target = "/__o__/canvas/documents/widget-1/index.html"
-        let oldSurface = "https://operator.example/__o__/cap/old"
-        let newSurface = "https://operator.example/__o__/cap/new"
-        let failedURL = try #require(OChatWidgetURLResolver.resolve(
+        let target = "/__aurotrone__/canvas/documents/widget-1/index.html"
+        let oldSurface = "https://operator.example/__aurotrone__/cap/old"
+        let newSurface = "https://operator.example/__aurotrone__/cap/new"
+        let failedURL = try #require(AurotroneChatWidgetURLResolver.resolve(
             surfaceURL: oldSurface,
             target: target))
-        let failedResource = OChatWidgetResource(url: failedURL)
+        let failedResource = AurotroneChatWidgetResource(url: failedURL)
         let probe = ChatWidgetOperatorRouteRefreshProbe(
             route: GatewayCanvasHostRoute(url: oldSurface, tlsFingerprintSHA256: nil),
             replacement: GatewayCanvasHostRoute(url: newSurface, tlsFingerprintSHA256: nil))
 
-        let resolved = await OChatWidgetURLResolver.resolveResource(
+        let resolved = await AurotroneChatWidgetURLResolver.resolveResource(
             target: target,
             replacing: failedResource,
             currentSurfaceRoutes: { await probe.current() },
             refreshNodeSurfaceRoute: { _ in nil },
             refreshOperatorSurfaceRoute: { observed in await probe.refresh(observed: observed) })
 
-        #expect(resolved?.url == OChatWidgetURLResolver.resolve(surfaceURL: newSurface, target: target))
+        #expect(resolved?.url == AurotroneChatWidgetURLResolver.resolve(surfaceURL: newSurface, target: target))
         #expect(await probe.refreshCount == 1)
     }
 
     @Test func `rejects a TLS pin on a cleartext widget route`() async {
-        let target = "/__o__/canvas/documents/widget-1/index.html"
+        let target = "/__aurotrone__/canvas/documents/widget-1/index.html"
         let route = GatewayCanvasHostRoute(
-            url: "http://gateway.example/__o__/cap/token",
+            url: "http://gateway.example/__aurotrone__/cap/token",
             tlsFingerprintSHA256: String(repeating: "aa", count: 32))
 
-        let resolved = await OChatWidgetURLResolver.resolveResource(
+        let resolved = await AurotroneChatWidgetURLResolver.resolveResource(
             target: target,
             replacing: nil,
             currentSurfaceRoutes: { (node: route, operatorSurface: nil) },
@@ -233,9 +233,9 @@ struct ChatInlineWidgetTests {
 
     @Test @MainActor func `widget snapshots reject a changed document or generation before capture`() throws {
         let fixture = try ChatInlineWidgetSnapshotFixture()
-        let replacement = try OChatWidgetResource(
+        let replacement = try AurotroneChatWidgetResource(
             url: #require(URL(string: "https://gateway.example/replacement")))
-        let changedPin = OChatWidgetResource(
+        let changedPin = AurotroneChatWidgetResource(
             url: fixture.resource.url,
             tlsFingerprintSHA256: String(repeating: "ab", count: 32))
 
@@ -251,8 +251,8 @@ struct ChatInlineWidgetTests {
         let oldURL = try #require(URL(string: "https://gateway.example/old"))
         let newURL = try #require(URL(string: "https://gateway.example/replacement"))
         let replacements = [
-            OChatWidgetResource(url: newURL),
-            OChatWidgetResource(url: oldURL, tlsFingerprintSHA256: String(repeating: "ab", count: 32)),
+            AurotroneChatWidgetResource(url: newURL),
+            AurotroneChatWidgetResource(url: oldURL, tlsFingerprintSHA256: String(repeating: "ab", count: 32)),
         ]
 
         for replacement in replacements {
@@ -368,7 +368,7 @@ struct ChatInlineWidgetTests {
 #if os(macOS) && canImport(WebKit)
 @MainActor
 private final class ChatInlineWidgetSnapshotFixture {
-    let resource: OChatWidgetResource
+    let resource: AurotroneChatWidgetResource
     let generation = UUID()
     let webView = ChatInlineWidgetDeferredSnapshotWebView(
         frame: .zero,
@@ -377,14 +377,14 @@ private final class ChatInlineWidgetSnapshotFixture {
     var outcomes: [ChatInlineWidgetSnapshotOutcome] = []
 
     init() throws {
-        self.resource = try OChatWidgetResource(
+        self.resource = try AurotroneChatWidgetResource(
             url: #require(URL(string: "https://gateway.example/old")))
     }
 
     func request(
         action: ChatInlineWidgetSnapshotRequest.Action = .copy,
         generation: UUID? = nil,
-        resource: OChatWidgetResource? = nil) -> ChatInlineWidgetSnapshotRequest
+        resource: AurotroneChatWidgetResource? = nil) -> ChatInlineWidgetSnapshotRequest
     {
         ChatInlineWidgetSnapshotRequest(
             action: action,
@@ -396,7 +396,7 @@ private final class ChatInlineWidgetSnapshotFixture {
         _ request: ChatInlineWidgetSnapshotRequest?,
         from webView: WKWebView? = nil,
         generation: UUID? = nil,
-        resource: OChatWidgetResource? = nil)
+        resource: AurotroneChatWidgetResource? = nil)
     {
         self.owner.capture(
             request,

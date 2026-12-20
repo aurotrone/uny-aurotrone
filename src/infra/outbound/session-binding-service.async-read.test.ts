@@ -1,7 +1,7 @@
 import {
   registerSessionBindingAdapterV2 as registerSdkSessionBindingAdapter,
   type SessionBindingAdapterV2,
-} from "o/plugin-sdk/thread-bindings-runtime";
+} from "aurotrone/plugin-sdk/thread-bindings-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { createAccountScopedBindingAdapterV2 } from "./session-binding-adapter.js";

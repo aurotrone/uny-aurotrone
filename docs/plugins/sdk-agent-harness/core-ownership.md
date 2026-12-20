@@ -62,7 +62,7 @@ After a harness confirms unsandboxed execution on the Gateway host, it can call 
 
 ### Workspace files on the harness host
 
-A trusted host plugin can serve `agents.files.list/get/set` and the `agents.update` identity form from a provisioned remote workspace. Use `AgentWorkspaceAccess` from `o/plugin-sdk/agent-workspace-runtime`, which takes the `stat`, `readFile`, and `writeFile` methods of an existing `SandboxFsBridge`.
+A trusted host plugin can serve `agents.files.list/get/set` and the `agents.update` identity form from a provisioned remote workspace. Use `AgentWorkspaceAccess` from `aurotrone/plugin-sdk/agent-workspace-runtime`, which takes the `stat`, `readFile`, and `writeFile` methods of an existing `SandboxFsBridge`.
 
 | Host lifecycle      | Action                                                                                    |
 | ------------------- | ----------------------------------------------------------------------------------------- |
@@ -85,7 +85,7 @@ This binding covers remote documents and bootstrap. It does not move the agent l
 
 ### Input attachments for a remote workspace
 
-A trusted Gateway plugin can supply `prepareTurnAttachments` on its `AgentWorkspaceAccess` binding. Before a harness attempt or Codex steering, core calls `prepareAgentWorkspaceAttachments` from `o/plugin-sdk/agent-workspace-runtime` and appends the returned Harness-path note to execution input only. Original media references and transcript text stay on Gateway.
+A trusted Gateway plugin can supply `prepareTurnAttachments` on its `AgentWorkspaceAccess` binding. Before a harness attempt or Codex steering, core calls `prepareAgentWorkspaceAttachments` from `aurotrone/plugin-sdk/agent-workspace-runtime` and appends the returned Harness-path note to execution input only. Original media references and transcript text stay on Gateway.
 
 `createWorkspaceAttachmentPreparer` implements the callback over a filesystem bridge with `createFileExclusive`. It reads only Gateway's media store, does not replace existing Harness copies, and keeps the 50 MiB staging allowance and higher configured limits. Supply `createBridge(assertCurrent, signal)` over your backend, and check that authority and signal before each transport command.
 
@@ -112,7 +112,7 @@ These declarations never relax allowlists, denylists, sandbox policy, or runtime
 
 When a restricted turn is rejected, switch the session to the embedded runtime or upgrade the harness. Core also rejects channel `/btw` side questions with a restrictive direct policy. Other `/btw` forks run only the read-only tools that the chat's policy allows.
 
-To resolve hosted `web_search` availability yourself, await `resolveWebSearchToolPolicyAsync(...)` from `o/plugin-sdk/agent-harness`. The synchronous `resolveWebSearchToolPolicy` reads only prepared facts and can throw `Session capability metadata requires worker preparation`.
+To resolve hosted `web_search` availability yourself, await `resolveWebSearchToolPolicyAsync(...)` from `aurotrone/plugin-sdk/agent-harness`. The synchronous `resolveWebSearchToolPolicy` reads only prepared facts and can throw `Session capability metadata requires worker preparation`.
 
 ### User-facing refusals
 
@@ -126,7 +126,7 @@ Core still forwards a compatible, explicitly selected or ordered Aurotrone auth 
 
 ### Native setup verification
 
-For profileless Models activation, a harness with `authBootstrap: "harness"` can implement `verifySetup(ctx): Promise<void>`. The context has `config`, `provider`, `modelId`, `workspaceDir`, `signal`, and `assertCurrent()`. Import its type from `o/plugin-sdk/agent-harness`.
+For profileless Models activation, a harness with `authBootstrap: "harness"` can implement `verifySetup(ctx): Promise<void>`. The context has `config`, `provider`, `modelId`, `workspaceDir`, `signal`, and `assertCurrent()`. Import its type from `aurotrone/plugin-sdk/agent-harness`.
 
 Confirm live access to the selected model without running a turn; a cached or bundled catalog is not enough. Recheck `assertCurrent()` before native I/O and after awaits, and close connections in `finally`. Credential-backed routes and harnesses without the hook use the normal inference probe.
 
@@ -198,12 +198,12 @@ Call `prepareAgentRunTerminalReply({ rawText })` once per terminal reply. It ret
 
 ### Prompt and session helpers
 
-All are exported from `o/plugin-sdk/agent-harness-runtime` unless noted.
+All are exported from `aurotrone/plugin-sdk/agent-harness-runtime` unless noted.
 
 | Helper                                                                 | Use                                                                                                                                                                                                                                                             |
 | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `buildHarnessVisibleReplyGuidance`                                     | Model-visible reply policy. Pass the delivery mode, message-tool availability, and resolved `requireExplicitMessageTarget` for each turn. Use its `buildUiPresentationPrompt` for stable UI guidance in a separate static prompt.                               |
-| `resolveSessionModelRef` (`o/plugin-sdk/model-session-runtime`) | Current model selection for auxiliary session control calls.                                                                                                                                                                                                    |
+| `resolveSessionModelRef` (`aurotrone/plugin-sdk/model-session-runtime`) | Current model selection for auxiliary session control calls.                                                                                                                                                                                                    |
 | `prepareAgentRuntimeAuth`                                              | Auth route and ordered credential attempts. When the model has no concrete transport, pass the published catalog's routes as `observedRoutes`. Keep the selected attempt's profile, API, and fallback restrictions so control calls use the same billing route. |
 | `hasGatewayToolRoutingContext()`                                       | Whether the caller or process owns Gateway routing. It does not check credentials or availability, and local embedded RPC contexts do not count.                                                                                                                |
 
@@ -214,7 +214,7 @@ All are exported from `o/plugin-sdk/agent-harness-runtime` unless noted.
 - `runtimePolicy.compatibleIds` lists the runtime ids the provider declares compatible with that route. An absent policy is not permission to assume support.
 - `requestTransportOverrides: "none"` means there is no authored request override to reproduce. `"present"` means authored headers, auth transport, proxy, TLS, local-service, private-network behavior, or request parameters exist. The values are not exposed.
 
-Harnesses with declarative rules can publish `routeSupport` during registration, including current executable or connection availability. `resolveAgentHarnessRouteRejection` from `o/plugin-sdk/agent-harness-registration` applies the same rules inside `supports(ctx)`.
+Harnesses with declarative rules can publish `routeSupport` during registration, including current executable or connection availability. `resolveAgentHarnessRouteRejection` from `aurotrone/plugin-sdk/agent-harness-registration` applies the same rules inside `supports(ctx)`.
 
 Return `{ supported: false, reason }` when the harness cannot reproduce the prepared transport. Add `fallbackRuntime: "aurotrone"` only when the built-in runtime can reproduce the exact request without dropping authored behavior. Omit it for provider, route, or authentication failures that must block execution.
 
@@ -222,8 +222,8 @@ When auth preparation yields several retry routes, one harness must support all 
 
 ### Compact skill catalogs
 
-`compactCatalogForSkillRead` from `o/plugin-sdk/agent-harness-runtime` keeps skill descriptions by default. Pass `false` as the second argument to show only skill names and location notes, for example when the harness also offers `skills_search`.
+`compactCatalogForSkillRead` from `aurotrone/plugin-sdk/agent-harness-runtime` keeps skill descriptions by default. Pass `false` as the second argument to show only skill names and location notes, for example when the harness also offers `skills_search`.
 
 ### Per-turn temporal context
 
-`buildTemporalContextText` from `o/plugin-sdk/agent-harness-runtime` renders the local date and time zone, using `agents.defaults.userTimezone` or the host zone. Call it each turn after the final tool surface is known, and pass `sessionStatusAvailable: true` only when that surface includes `session_status`. Put the result in per-turn context, not in stable thread instructions.
+`buildTemporalContextText` from `aurotrone/plugin-sdk/agent-harness-runtime` renders the local date and time zone, using `agents.defaults.userTimezone` or the host zone. Call it each turn after the final tool surface is known, and pass `sessionStatusAvailable: true` only when that surface includes `session_status`. Put the result in per-turn context, not in stable thread instructions.

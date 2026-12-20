@@ -5,7 +5,7 @@
     "onStartup": false
   },
   "name": "Claude Migration",
-  "description": "Imports Claude Code and Claude Desktop instructions, MCP servers, skills, and safe configuration into O.",
+  "description": "Imports Claude Code and Claude Desktop instructions, MCP servers, skills, and safe configuration into Aurotrone.",
   "contracts": {
     "migrationProviders": ["claude"]
   },

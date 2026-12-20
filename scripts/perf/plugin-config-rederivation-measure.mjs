@@ -72,7 +72,7 @@ const pluginFiles = ids.map((pluginId, i) => {
   const dir = path.join(root, pluginId);
   fs.mkdirSync(dir);
   fs.writeFileSync(
-    path.join(dir, "o.plugin.json"),
+    path.join(dir, "aurotrone.plugin.json"),
     JSON.stringify({
       id: pluginId,
       configSchema: { type: "object", additionalProperties: true },
@@ -240,7 +240,7 @@ try {
           const { result } = await inspector.post("Profiler.takePreciseCoverage");
           const counts = {
             loadPluginRegistryHandle: 0,
-            loadOPlugins: 0,
+            loadAurotronePlugins: 0,
             resolvePluginLoadCacheContext: 0,
             resolvePreparedPluginRegistrationConfigKey: 0,
             resolvePluginRegistrationConfigKey: 0,

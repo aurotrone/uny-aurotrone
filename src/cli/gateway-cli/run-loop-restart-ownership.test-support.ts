@@ -75,7 +75,7 @@ export function registerGatewayRestartOwnershipTests({
     const workerCpu = await import("../../infra/worker-cpu.js");
     const { startGatewayStateOwnerHeartbeat } =
       await import("../../infra/gateway-state-owner-heartbeat.js");
-    const lockPath = path.join(tempDirs.make("o-run-loop-owner-loss-"), "owner.lock");
+    const lockPath = path.join(tempDirs.make("aurotrone-run-loop-owner-loss-"), "owner.lock");
     fs.writeFileSync(lockPath, "owner");
     const createWorker = workerCpu.createCpuTrackedWorker;
     const observe = vi
@@ -126,7 +126,7 @@ export function registerGatewayRestartOwnershipTests({
     "keeps restart ownership inside a service cgroup (noRespawn=$noRespawn, cleanupCompletes=$cleanupCompletes)",
     async ({ noRespawn, cleanupCompletes }) => {
       if (noRespawn) {
-        process.env.AUROTRONE_SYSTEMD_UNIT = "o-gateway.service";
+        process.env.AUROTRONE_SYSTEMD_UNIT = "aurotrone-gateway.service";
         process.env.AUROTRONE_NO_RESPAWN = "1";
       }
       serviceBudget(true);
@@ -159,7 +159,7 @@ export function registerGatewayRestartOwnershipTests({
           expect(acquireLock).toHaveBeenCalledWith(
             expect.objectContaining({
               listenerMode: noRespawn ? "supervised" : "foreground",
-              supervisor: noRespawn ? { kind: "systemd", name: "o-gateway.service" } : null,
+              supervisor: noRespawn ? { kind: "systemd", name: "aurotrone-gateway.service" } : null,
             }),
           );
         } finally {
@@ -179,7 +179,7 @@ export function registerGatewayRestartOwnershipTests({
     "passes the remaining forced restart budget and reports %s cleanup before process exit",
     async (outcome) => {
       setPlatform("linux");
-      vi.stubEnv("AUROTRONE_SYSTEMD_UNIT", "o-gateway.service");
+      vi.stubEnv("AUROTRONE_SYSTEMD_UNIT", "aurotrone-gateway.service");
       vi.stubEnv("AUROTRONE_SUPERVISOR_MODE", "external");
       consumeIntent.mockResolvedValueOnce({ force: true });
       serviceBudget();

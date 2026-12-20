@@ -244,7 +244,7 @@ it("keeps repair pending with a real state owner and unavailable systemd inspect
   native.realOwner = true;
   const createdAt = "2026-10-19T12:00:00.000Z";
   const owner = acquireGatewayStateOwner({
-    databasePath: path.join(process.env.AUROTRONE_STATE_DIR!, "state", "o.sqlite"),
+    databasePath: path.join(process.env.AUROTRONE_STATE_DIR!, "state", "aurotrone.sqlite"),
     payload: {
       pid: process.pid,
       processNamespace: readGatewayLockProcessNamespace(),

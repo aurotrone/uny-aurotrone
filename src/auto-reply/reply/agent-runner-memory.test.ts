@@ -39,7 +39,7 @@ import {
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import { setActivePluginRegistry } from "../../plugins/runtime.js";
 import type { ReplyOperation } from "../../sessions/session-controller.js";
-import { closeOAgentDatabasesAsync } from "../../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
 import { runMemoryFlushIfNeeded as runMemoryFlushIfNeededRaw } from "./agent-runner-memory.js";
 import {
   compactionConfig,
@@ -174,12 +174,12 @@ describe("runMemoryFlushIfNeeded", () => {
   }
 
   beforeAll(async () => {
-    // o-temp-dir: allow removal must await the agent database drain below
-    suiteRoot = await fs.mkdtemp(path.join(os.tmpdir(), "o-memory-unit-"));
+    // aurotrone-temp-dir: allow removal must await the agent database drain below
+    suiteRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-memory-unit-"));
   });
 
   afterAll(async () => {
-    await closeOAgentDatabasesAsync(suiteRoot);
+    await closeAurotroneAgentDatabasesAsync(suiteRoot);
     await fs.rm(suiteRoot, { recursive: true, force: true });
   });
 

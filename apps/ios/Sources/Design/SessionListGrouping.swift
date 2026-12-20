@@ -1,6 +1,6 @@
 import Foundation
-import OChatUI
-import OKit
+import AurotroneChatUI
+import AurotroneKit
 
 /// Sessions list groups, in order. A session sits in one group only, and state wins over Pinned.
 enum SessionListGroup: String, CaseIterable, Hashable {
@@ -33,7 +33,7 @@ struct SessionListSection: Identifiable, Equatable {
     let nodes: [ChatSessionSidebarModel.Node]
 
     /// Every session the section lists, children included.
-    var sessions: [OChatSessionEntry] {
+    var sessions: [AurotroneChatSessionEntry] {
         self.nodes.flatMap(SessionFamilyRows.members)
     }
 }
@@ -43,7 +43,7 @@ struct SessionListSection: Identifiable, Equatable {
 enum SessionRowActivityMark: Equatable {
     case none, working, unread
 
-    init(session: OChatSessionEntry?) {
+    init(session: AurotroneChatSessionEntry?) {
         guard let session else {
             self = .none
             return
@@ -64,16 +64,16 @@ enum SessionRowStateLine: Equatable {
 enum SessionListGrouping {
     /// The session's own run, or a hidden subagent run it owns (the Control UI's Home and rows read
     /// `hasActiveSubagentRun` as the parent working: `app-sidebar-session-tree.ts:192`).
-    static func isWorking(_ session: OChatSessionEntry) -> Bool {
+    static func isWorking(_ session: AurotroneChatSessionEntry) -> Bool {
         session.hasActiveRun == true || session.hasActiveSubagentRun == true
     }
 
     /// Runs that ended badly and are not yet read: `status` from the session row, cleared by `unread`.
-    static func isUnseenFailure(_ session: OChatSessionEntry) -> Bool {
+    static func isUnseenFailure(_ session: AurotroneChatSessionEntry) -> Bool {
         session.unread == true && ["failed", "timeout"].contains(session.status ?? "")
     }
 
-    static func group(_ session: OChatSessionEntry, needsApproval: Bool) -> SessionListGroup {
+    static func group(_ session: AurotroneChatSessionEntry, needsApproval: Bool) -> SessionListGroup {
         if needsApproval || self.isUnseenFailure(session) { return .needsYou }
         if self.isWorking(session) { return .working }
         return session.pinned == true ? .pinned : .recent
@@ -81,7 +81,7 @@ enum SessionListGrouping {
 
     /// The Sessions page row's second line. One state wins: the approval, then an unseen failure, then
     /// running subagents. A plain run keeps a one-line row with its spinner.
-    static func stateLine(_ session: OChatSessionEntry, approval: OChatAttentionRequest?)
+    static func stateLine(_ session: AurotroneChatSessionEntry, approval: AurotroneChatAttentionRequest?)
         -> SessionRowStateLine?
     {
         if let approval { return .needsApproval(command: approval.preview.trimmedNonEmpty) }
@@ -111,9 +111,9 @@ enum SessionListGrouping {
     /// `held` keeps each listed key in the group it showed while a finger is on the list; new keys
     /// and fresh titles still apply at once, only the moves wait for the lift.
     static func sections(
-        _ sessions: [OChatSessionEntry],
+        _ sessions: [AurotroneChatSessionEntry],
         knownCategories: [String],
-        needsApproval: (OChatSessionEntry) -> Bool,
+        needsApproval: (AurotroneChatSessionEntry) -> Bool,
         held: [String: SessionListSection.ID]? = nil,
         personalPins: IOSSidebarPins? = nil,
         homeKeys: Set<String> = []) -> [SessionListSection]
@@ -125,7 +125,7 @@ enum SessionListGrouping {
             let id = held?[root.id] ?? self.placement(family: root, needsApproval: needsApproval)
             buckets[id, default: []].append(root)
         }
-        let categories = OChatSessionGroupCatalog.names(
+        let categories = AurotroneChatSessionGroupCatalog.names(
             catalog: nil,
             local: knownCategories,
             sessions: projected.filter { $0.pinned != true })
@@ -160,7 +160,7 @@ enum SessionListGrouping {
     /// Where a whole family sits: its own state first, then the top-level session's pin or group.
     static func placement(
         family: ChatSessionSidebarModel.Node,
-        needsApproval: (OChatSessionEntry) -> Bool) -> SessionListSection.ID
+        needsApproval: (AurotroneChatSessionEntry) -> Bool) -> SessionListSection.ID
     {
         let members = SessionFamilyRows.members(family)
         if members.contains(where: { needsApproval($0) || self.isUnseenFailure($0) }) { return .group(.needsYou) }
@@ -181,7 +181,7 @@ enum SessionListGrouping {
         return latest
     }
 
-    static func placement(_ session: OChatSessionEntry, needsApproval: Bool) -> SessionListSection.ID {
+    static func placement(_ session: AurotroneChatSessionEntry, needsApproval: Bool) -> SessionListSection.ID {
         let group = self.group(session, needsApproval: needsApproval)
         if group == .recent, let category = session.category?.trimmingCharacters(in: .whitespacesAndNewlines),
            !category.isEmpty

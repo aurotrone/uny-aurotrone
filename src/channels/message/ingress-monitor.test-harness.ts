@@ -1,7 +1,7 @@
 import { afterEach, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { resetGatewayWorkAdmission } from "../../process/gateway-work-admission.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
 import {
   createChannelIngressMonitor,
   type CreateChannelIngressMonitorOptions,
@@ -68,7 +68,7 @@ export function createMonitor(
 export function useIngressMonitorQueueFixture() {
   afterEach(() => {
     resetGatewayWorkAdmission();
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     vi.restoreAllMocks();
   });
 
@@ -77,13 +77,13 @@ export function useIngressMonitorQueueFixture() {
   return async function withQueue<T>(
     run: (queue: ChannelIngressQueue<StoredEvent>) => Promise<T>,
   ): Promise<T> {
-    const stateDir = tempDirs.make("o-ingress-monitor-");
+    const stateDir = tempDirs.make("aurotrone-ingress-monitor-");
     try {
       return await run(
         createChannelIngressQueue<StoredEvent>({ channelId: "test", accountId: "a", stateDir }),
       );
     } finally {
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
     }
   };
 }

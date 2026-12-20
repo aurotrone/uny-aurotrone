@@ -8,10 +8,10 @@ import { decodeLaunchAgentPlistFixture } from "../daemon/launchd-plist.test-supp
 import { resolveLaunchAgentPlistPath } from "../daemon/launchd-service-files.js";
 import { buildTaskScript } from "../daemon/schtasks-layout.js";
 import { withGatewayServiceInstallation } from "../infra/gateway-service-installation-context.js";
-import * as AurotroneRoot from "../infra/o-root.js";
+import * as openAuroRoot from "../infra/aurotrone-root.js";
 import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
 import * as exec from "../process/exec.js";
-import { assertGatewayServiceSchemaMigrationAllowed } from "../state/o-state-service-installation.js";
+import { assertGatewayServiceSchemaMigrationAllowed } from "../state/aurotrone-state-service-installation.js";
 import { resolveTestNodeExecPath } from "../test-utils/node-process.js";
 import { withMockedPlatform } from "../test-utils/vitest-spies.js";
 import { cliServiceInspectionImportEntrypoint } from "./cli-entrypoint.test-support.js";
@@ -35,7 +35,7 @@ it("inspects a service without loading service mutation or database ownership", 
         import { registerHooks } from "node:module";
         let loadedOwner = false;
         const hooks = registerHooks({ load(url, context, next) {
-          if (/\\/(?:daemon\\/service|state\\/o-state-db)\\.(?:ts|js)(?:[?#].*)?$/.test(url)) loadedOwner = true;
+          if (/\\/(?:daemon\\/service|state\\/aurotrone-state-db)\\.(?:ts|js)(?:[?#].*)?$/.test(url)) loadedOwner = true;
           return next(url, context);
         }});
         const { inspectCliGatewayServiceInstallation } = await import(${JSON.stringify(inspectionEntry.href)});
@@ -72,10 +72,10 @@ beforeEach(() => {
 it("skips the CLI package when service inspection cannot identify an installation", async () => {
   await withMockedPlatform("darwin", async () => {
     const home = dirs.make("service-without-package-");
-    const env = { HOME: home, AUROTRONE_LAUNCHD_LABEL: "ai.o.test" };
-    const cliRoot = await AurotroneRoot.resolveOPackageRoot({ moduleUrl: import.meta.url });
+    const env = { HOME: home, AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.test" };
+    const cliRoot = await openAuroRoot.resolveAurotronePackageRoot({ moduleUrl: import.meta.url });
     expect(cliRoot).toBeTruthy();
-    const lookup = vi.spyOn(AurotroneRoot, "resolveOPackageRoot");
+    const lookup = vi.spyOn(openAuroRoot, "resolveAurotronePackageRoot");
     const realpath = vi.spyOn(fs, "realpath");
 
     await expect(inspectCliGatewayServiceInstallation(env)).resolves.toBeUndefined();
@@ -109,11 +109,11 @@ it.each(["default", "home", "profile", "state", "argv", "windows", "windows-lowe
         AUROTRONE_HOME: path.join(home, "lab-home"),
         AUROTRONE_STATE_DIR: callerState,
         AUROTRONE_PROFILE: "lab",
-        AUROTRONE_LAUNCHD_LABEL: "ai.o.scope-test",
+        AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.scope-test",
         AUROTRONE_TASK_SCRIPT: path.join(home, "gateway.cmd"),
       };
       const root = path.join(home, "older-package");
-      const entry = path.join(root, "o.mjs");
+      const entry = path.join(root, "aurotrone.mjs");
       await fs.mkdir(root);
       await fs.writeFile(
         path.join(root, "package.json"),
@@ -128,7 +128,7 @@ it.each(["default", "home", "profile", "state", "argv", "windows", "windows-lowe
         ...(selector === "state" || selector === "windows"
           ? { AUROTRONE_STATE_DIR: callerState }
           : {}),
-        ...(selector === "windows-lowercase" ? { o_state_dir: callerState } : {}),
+        ...(selector === "windows-lowercase" ? { aurotrone_state_dir: callerState } : {}),
       };
       const service = {
         programArguments: [
@@ -167,12 +167,12 @@ it.each(["default", "home", "profile", "state", "argv", "windows", "windows-lowe
       expect(installation).toMatchObject({
         root,
         version: "2026.7.1",
-        databasePath: path.join(stateDir, "state", "o.sqlite"),
+        databasePath: path.join(stateDir, "state", "aurotrone.sqlite"),
       });
       withGatewayServiceInstallation({ installation }, () => {
         const migrate = () =>
           assertGatewayServiceSchemaMigrationAllowed(
-            path.join(callerState, "state", "o.sqlite"),
+            path.join(callerState, "state", "aurotrone.sqlite"),
             1,
             2,
           );
@@ -189,7 +189,7 @@ it.each(["default", "home", "profile", "state", "argv", "windows", "windows-lowe
 it("does not report an older service when its package tree forwards to this release", async () => {
   await withMockedPlatform("darwin", async () => {
     const home = dirs.make("forwarded-service-");
-    const env = { HOME: home, AUROTRONE_LAUNCHD_LABEL: "ai.o.forwarded-test" };
+    const env = { HOME: home, AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.forwarded-test" };
     const prefix = path.join(home, ".aurotrone", "git-install");
     const release = path.join(prefix, "releases", "r2", "aurotrone");
     await fs.mkdir(path.join(release, "dist"), { recursive: true });
@@ -199,12 +199,12 @@ it("does not report an older service when its package tree forwards to this rele
     );
     await fs.writeFile(path.join(release, "dist", "index.js"), "");
     await fs.symlink(path.relative(prefix, release), path.join(prefix, "aurotrone"));
-    const launcher = path.join(prefix, "o-launcher.mjs");
+    const launcher = path.join(prefix, "aurotrone-launcher.mjs");
     await fs.writeFile(launcher, "");
     const tree = path.join(home, "npm", "lib", "node_modules", "aurotrone");
     await fs.mkdir(tree, { recursive: true });
     await fs.writeFile(path.join(tree, "package.json"), '{"name":"aurotrone","version":"2026.7.1"}');
-    await fs.writeFile(path.join(tree, "o.mjs"), "");
+    await fs.writeFile(path.join(tree, "aurotrone.mjs"), "");
     await fs.writeFile(path.join(tree, "release-launcher-forward.mjs"), "");
     await fs.writeFile(path.join(tree, ".aurotrone-launcher"), `${launcher}\n`);
     const plist = resolveLaunchAgentPlistPath(env);
@@ -213,12 +213,12 @@ it("does not report an older service when its package tree forwards to this rele
       plist,
       buildLaunchAgentPlist({
         label: env.AUROTRONE_LAUNCHD_LABEL,
-        programArguments: [process.execPath, path.join(tree, "o.mjs"), "gateway"],
+        programArguments: [process.execPath, path.join(tree, "aurotrone.mjs"), "gateway"],
         stdoutPath: path.join(home, "stdout.log"),
         stderrPath: path.join(home, "stderr.log"),
       }),
     );
-    vi.spyOn(AurotroneRoot, "resolveOPackageRoot").mockResolvedValue(release);
+    vi.spyOn(openAuroRoot, "resolveAurotronePackageRoot").mockResolvedValue(release);
 
     await expect(inspectCliGatewayServiceInstallation(env)).resolves.toBeUndefined();
 

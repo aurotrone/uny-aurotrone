@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { resolveIncognitoOAgentSqlitePath } from "../state/o-agent-db.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.js";
 import { prepareAttemptSystemPromptAdditions } from "./embedded-agent-runner/run/attempt-system-prompt-additions.js";
 
 const { hasPairedCardRenderer } = vi.hoisted(() => ({
@@ -91,7 +91,7 @@ describe("progress card system prompt", () => {
   it("preserves incognito-first composition order", async () => {
     const prompt = await append({
       extraSystemPrompt: "Existing context.",
-      storePath: resolveIncognitoOAgentSqlitePath({ agentId: "main" }),
+      storePath: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main" }),
     });
     expect(prompt?.split("\n\n")).toEqual([
       "Existing context.",

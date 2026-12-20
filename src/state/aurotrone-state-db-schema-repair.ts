@@ -9,39 +9,39 @@ import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.j
 import {
   canRepairLegacyAuditEventsSchema,
   hasCanonicalAuditEventsSchema,
-} from "./o-state-db-audit-migration.js";
+} from "./aurotrone-state-db-audit-migration.js";
 import {
   CLIENT_CREDENTIAL_CUTOVER_SCHEMA_VERSION,
   AUROTRONE_STATE_STRICT_SCHEMA_VERSION,
   MEETING_TRANSCRIPT_START_TIME_SCHEMA_VERSION,
-  type OStateDatabaseSchemaMigration,
-} from "./o-state-db-contract.js";
-import * as operatorApprovalMigration from "./o-state-db-operator-approval-migration.js";
+  type AurotroneStateDatabaseSchemaMigration,
+} from "./aurotrone-state-db-contract.js";
+import * as operatorApprovalMigration from "./aurotrone-state-db-operator-approval-migration.js";
 import {
   ensureColumn,
   tableExists,
   tableHasColumn,
   tablePrimaryKeyColumns,
-} from "./o-state-db-schema-helpers.js";
-import { OStateDatabaseSchemaMigrationRequiredError } from "./o-state-db-schema-migration-required.js";
-import { FOLDED_SINGLETON_STATE_TABLES_V12 } from "./o-state-db-schema-v12-foldin.js";
-import { STATE_CURSOR_TABLES_V22 } from "./o-state-db-schema-v22-columns.js";
-import { needsPublicationDraftMigration } from "./o-state-db-schema-v28-publication.js";
-import { TEMPLATE_STATE_TABLE_RENAMES } from "./o-state-db-schema-v36-template-names.js";
-import { readStateSchemaContentVersion } from "./o-state-db-schema-version.js";
-import * as sessionWatchMigration from "./o-state-db-session-watch-migration.js";
+} from "./aurotrone-state-db-schema-helpers.js";
+import { AurotroneStateDatabaseSchemaMigrationRequiredError } from "./aurotrone-state-db-schema-migration-required.js";
+import { FOLDED_SINGLETON_STATE_TABLES_V12 } from "./aurotrone-state-db-schema-v12-foldin.js";
+import { STATE_CURSOR_TABLES_V22 } from "./aurotrone-state-db-schema-v22-columns.js";
+import { needsPublicationDraftMigration } from "./aurotrone-state-db-schema-v28-publication.js";
+import { TEMPLATE_STATE_TABLE_RENAMES } from "./aurotrone-state-db-schema-v36-template-names.js";
+import { readStateSchemaContentVersion } from "./aurotrone-state-db-schema-version.js";
+import * as sessionWatchMigration from "./aurotrone-state-db-session-watch-migration.js";
 import {
   hasRecognizedRetiredCommitmentsSchema,
   RETIRED_COMMITMENTS_SCHEMA_VERSION,
   RETIRED_DEAD_STATE_TABLES_V10,
   RETIRED_SKILL_CURATOR_TABLES_V11,
-} from "./o-state-db-table-retirements.js";
+} from "./aurotrone-state-db-table-retirements.js";
 import {
-  resolveOAgentDatabaseStoredPath,
-  resolveOStateDirForDatabasePath,
-} from "./o-state-db.paths.js";
-import { getOStatePredecessorSchema } from "./o-state-schema-runtime.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "./o-state-schema.js";
+  resolveAurotroneAgentDatabaseStoredPath,
+  resolveAurotroneStateDirForDatabasePath,
+} from "./aurotrone-state-db.paths.js";
+import { getAurotroneStatePredecessorSchema } from "./aurotrone-state-schema-runtime.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "./aurotrone-state-schema.js";
 
 export function normalizeSqliteText(db: DatabaseSync): void {
   const tables = db
@@ -89,7 +89,7 @@ export function normalizeSqliteText(db: DatabaseSync): void {
   }
 }
 
-type StateMigrationKind = OStateDatabaseSchemaMigration["kind"];
+type StateMigrationKind = AurotroneStateDatabaseSchemaMigration["kind"];
 let strictReadTables: readonly string[] | undefined;
 
 export const STATE_SCHEMA_MIGRATION_READ_TABLES: Record<StateMigrationKind, readonly string[]> = {
@@ -192,7 +192,7 @@ export function migrateWorkerPlacementExecutionModeSchema(
     ensureColumn(db, "worker_session_placements", definition);
   }
   const placementSchema = extractSqliteTableSchema(
-    getOStatePredecessorSchema(8),
+    getAurotroneStatePredecessorSchema(8),
     "worker_session_placements",
     { errorMessage: "Canonical worker placement schema block is missing" },
   );
@@ -265,7 +265,7 @@ function isDefaultAgentDatabasePath(pathname: string, agentId: string): boolean 
   const agentDir = path.dirname(pathname);
   const agentIdDir = path.dirname(agentDir);
   return (
-    path.basename(pathname) === "o-agent.sqlite" &&
+    path.basename(pathname) === "aurotrone-agent.sqlite" &&
     path.basename(agentDir) === "agent" &&
     path.basename(agentIdDir) === agentId &&
     path.basename(path.dirname(agentIdDir)) === "agents"
@@ -317,7 +317,7 @@ export function migrateAgentDatabaseRelativePaths(
     if (!path.isAbsolute(registeredPath)) {
       continue;
     }
-    const storedPath = resolveOAgentDatabaseStoredPath(databasePath, registeredPath);
+    const storedPath = resolveAurotroneAgentDatabaseStoredPath(databasePath, registeredPath);
     if (!path.isAbsolute(storedPath)) {
       if (hasPath.get(agentId, storedPath)) {
         retainNewerFacts.run(agentId, storedPath, registeredPath);
@@ -329,7 +329,7 @@ export function migrateAgentDatabaseRelativePaths(
       }
     }
   }
-  const stateDir = resolveOStateDirForDatabasePath(databasePath);
+  const stateDir = resolveAurotroneStateDirForDatabasePath(databasePath);
   for (const row of rows) {
     const agentId = row.agent_id;
     const registeredPath = row.path;
@@ -337,7 +337,7 @@ export function migrateAgentDatabaseRelativePaths(
       typeof agentId !== "string" ||
       typeof registeredPath !== "string" ||
       !path.isAbsolute(registeredPath) ||
-      !path.isAbsolute(resolveOAgentDatabaseStoredPath(databasePath, registeredPath))
+      !path.isAbsolute(resolveAurotroneAgentDatabaseStoredPath(databasePath, registeredPath))
     ) {
       continue;
     }
@@ -348,9 +348,9 @@ export function migrateAgentDatabaseRelativePaths(
         "agents",
         agentId,
         "agent",
-        "o-agent.sqlite",
+        "aurotrone-agent.sqlite",
       );
-      const counterpartStored = resolveOAgentDatabaseStoredPath(
+      const counterpartStored = resolveAurotroneAgentDatabaseStoredPath(
         databasePath,
         counterpartAbsolute,
       );
@@ -411,7 +411,7 @@ export function assertCanonicalStateSchemaShape(db: DatabaseSync, pathname: stri
   assertCanonicalAgentDatabasesPrimaryKey(db, pathname);
   if (!hasCanonicalAuditEventsSchema(db)) {
     if (canRepairLegacyAuditEventsSchema(db)) {
-      throw new OStateDatabaseSchemaMigrationRequiredError("audit-events-v2", pathname);
+      throw new AurotroneStateDatabaseSchemaMigrationRequiredError("audit-events-v2", pathname);
     }
     throw new SqliteSchemaMismatchError(
       `Aurotrone state database ${pathname} has a noncanonical audit event schema that cannot be repaired automatically; restore the canonical audit_events shape before retrying.`,
@@ -419,12 +419,12 @@ export function assertCanonicalStateSchemaShape(db: DatabaseSync, pathname: stri
   }
 }
 
-export function detectOStateDatabaseSchemaMigrationsFromDatabase(
+export function detectAurotroneStateDatabaseSchemaMigrationsFromDatabase(
   db: DatabaseSync,
   pathname: string,
-): OStateDatabaseSchemaMigration[] {
+): AurotroneStateDatabaseSchemaMigration[] {
   assertCanonicalAgentDatabasesPrimaryKey(db, pathname);
-  const migrations: OStateDatabaseSchemaMigration[] = [];
+  const migrations: AurotroneStateDatabaseSchemaMigration[] = [];
   const userVersion = readStateSchemaContentVersion(db);
   if (
     userVersion < RETIRED_COMMITMENTS_SCHEMA_VERSION &&

@@ -62,7 +62,7 @@ the Gateway reports recovery.
 | Key                                        | Type    | Default              | Description                                                                                                                             |
 | ------------------------------------------ | ------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | `gateway.controlUi.enabled`                | boolean | `true`               | Serve dashboard pages and assets. Hot-applies: disabling stops serving the UI while bots and existing Gateway connections keep running. |
-| `gateway.controlUi.basePath`               | string  | none (served at `/`) | URL prefix such as `/o`. Changing it requires a Gateway restart.                                                                 |
+| `gateway.controlUi.basePath`               | string  | none (served at `/`) | URL prefix such as `/aurotrone`. Changing it requires a Gateway restart.                                                                 |
 | `gateway.controlUi.root`                   | string  | `dist/control-ui`    | Filesystem root for UI assets. Changing it requires a Gateway restart.                                                                  |
 | `gateway.controlUi.experimental.templates` | boolean | `true`               | `false` hides [Templates](/web/control-ui/settings#templates) discovery and direct visits to its pages.                                 |
 
@@ -116,7 +116,7 @@ To suggest a feature, open **Help** in the sidebar account menu and choose
 **Suggest a feature**. The public GitHub form opens with only the title filled
 in; Aurotrone does not submit it.
 
-For setup help, use [official support](https://community.o.ai/). For
+For setup help, use [official support](https://community.aurotrone.ai/). For
 security concerns, use
 [private security reporting](https://github.com/aurotrone/aurotrone/security/policy).
 

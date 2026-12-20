@@ -16,7 +16,7 @@ const IDENTITY_MENU_LINKS: ReadonlyArray<{
   icon: IconName;
   labelKey: string;
 }> = [
-  { href: "https://docs.o.ai", icon: "book", labelKey: "common.docs" },
+  { href: "https://docs.aurotrone.ai", icon: "book", labelKey: "common.docs" },
   {
     href: OFFICIAL_SUPPORT_URL,
     icon: "messageSquare",
@@ -25,7 +25,7 @@ const IDENTITY_MENU_LINKS: ReadonlyArray<{
   { href: COMMUNITY_DISCORD_URL, icon: "users", labelKey: "agentChip.discord" },
   { href: SUGGEST_FEATURE_URL, icon: "messageSquarePlus", labelKey: "common.suggestFeature" },
   {
-    href: "https://docs.o.ai/releases",
+    href: "https://docs.aurotrone.ai/releases",
     icon: "scrollText",
     labelKey: "agentChip.viewChangelog",
   },

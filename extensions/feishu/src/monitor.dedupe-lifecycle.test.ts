@@ -2,11 +2,11 @@ import { EventDispatcher } from "@larksuiteoapi/node-sdk";
 import {
   createChannelIngressQueueForTests,
   observeChannelIngressQueueWrite,
-} from "o/plugin-sdk/channel-ingress-test-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createChannelReplayGuard } from "o/plugin-sdk/persistent-dedupe";
-import { createPluginRuntimeMock, createRuntimeEnv } from "o/plugin-sdk/plugin-test-runtime";
-import { withOTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createChannelReplayGuard } from "aurotrone/plugin-sdk/persistent-dedupe";
+import { createPluginRuntimeMock, createRuntimeEnv } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveFeishuAccount } from "./accounts.js";
 import { createFeishuBroadcastIngressSettlement } from "./bot-broadcast.js";
@@ -237,7 +237,7 @@ describe("Feishu account replay work ownership", () => {
   it.each(["message", "evicted-handler"] as const)(
     "joins %s settlement after transport ownership ends",
     (kind) =>
-      withOTestState({ label: "feishu-deferred-commit" }, async ({ stateDir }) => {
+      withAurotroneTestState({ label: "feishu-deferred-commit" }, async ({ stateDir }) => {
         const deferred = createDeferred<FeishuIngressLifecycle>();
         const commit = gated(() => true);
         const evicted = createDeferred<boolean>();
@@ -332,7 +332,7 @@ describe("Feishu account replay work ownership", () => {
   it.each(["meeting", "card-broadcast"] as const)(
     "joins an accepted %s commit and rejects new events after shutdown",
     (kind) =>
-      withOTestState({ label: `feishu-${kind}-commit` }, async ({ stateDir }) => {
+      withAurotroneTestState({ label: `feishu-${kind}-commit` }, async ({ stateDir }) => {
         const guard = createChannelReplayGuard<string>({
           dedupe: {
             ttlMs: 60_000,

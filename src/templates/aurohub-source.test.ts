@@ -161,7 +161,7 @@ async function prepareResolverFixture(
 
 beforeEach(async () => {
   vi.resetAllMocks();
-  const temp = await tempDirs.make("o-aurohub-catalog-");
+  const temp = await tempDirs.make("aurotrone-aurohub-catalog-");
   const extractedRoot = (fixtureRoot = path.join(temp, "extracted"));
   fixtureStateDir = path.join(temp, "state");
   const archivePath = path.join(temp, "catalog.auropack");

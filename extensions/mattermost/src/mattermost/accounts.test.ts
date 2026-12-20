@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../runtime-api.js";
+import type { AurotroneConfig } from "../../runtime-api.js";
 import {
   inspectMattermostAccount,
   listMattermostAccountIds,
@@ -8,7 +8,7 @@ import {
   resolveMattermostReplyToMode,
 } from "./accounts.js";
 
-function config(mattermost: NonNullable<OConfig["channels"]>["mattermost"]): OConfig {
+function config(mattermost: NonNullable<AurotroneConfig["channels"]>["mattermost"]): AurotroneConfig {
   return { channels: { mattermost } };
 }
 
@@ -30,7 +30,7 @@ describe("Mattermost accounts", () => {
       groupPolicy: "open",
       allowFrom: ["*"],
       groupAllowFrom: ["*"],
-    } satisfies NonNullable<NonNullable<OConfig["channels"]>["mattermost"]>;
+    } satisfies NonNullable<NonNullable<AurotroneConfig["channels"]>["mattermost"]>;
     const cfg = config({
       ...policy,
       accounts: {

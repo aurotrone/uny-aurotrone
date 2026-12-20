@@ -27,7 +27,7 @@ export interface ControlUiMockGatewayScenario
   bootstrapPreferences?: ControlUiBootstrapConfig["preferences"];
   awaitInitialRoster?: boolean;
   pluginAssetsRequireAuth?: boolean;
-  oIdEnabled?: boolean;
+  aurotroneIdEnabled?: boolean;
   audioRecordingsEnabled?: boolean;
   pluginSurfaceUrls?: Record<string, string>;
   attachmentMaxBytes?: number;
@@ -183,7 +183,7 @@ export function normalizeScenario(
   return {
     bootstrapPreferences: scenario.bootstrapPreferences,
     pluginAssetsRequireAuth: scenario.pluginAssetsRequireAuth ?? true,
-    oIdEnabled: scenario.oIdEnabled ?? false,
+    aurotroneIdEnabled: scenario.aurotroneIdEnabled ?? false,
     audioRecordingsEnabled: scenario.audioRecordingsEnabled ?? false,
     attachmentMaxBytes: scenario.attachmentMaxBytes ?? DEFAULT_MOCK_ATTACHMENT_MAX_BYTES,
     automaticallyFetchFavicons: scenario.automaticallyFetchFavicons ?? false,

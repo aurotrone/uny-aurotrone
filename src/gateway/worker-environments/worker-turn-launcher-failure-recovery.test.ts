@@ -18,7 +18,7 @@ import {
   type SessionPlacementAdmissionProvider,
 } from "../../agents/session-placement-admission.js";
 import { SessionTranscriptWriterClaimReboundError } from "../../config/sessions/transcript-write-context.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { NODE_WORKER_SUPERVISOR_LAUNCH_COMMAND } from "../../infra/node-commands.js";
 import { NODE_WORKER_SUPERVISOR_PROTOCOL_FEATURE } from "../../infra/node-runner-inventory.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
@@ -764,7 +764,7 @@ describe("worker turn launcher failure recovery", () => {
       ]);
       restoreGatewayEnv = () => gatewayEnv.restore();
       const stateDir = path.dirname(path.dirname(fx.database.path));
-      const gatewayConfigPath = path.join(stateDir, "o-gateway-proof.json");
+      const gatewayConfigPath = path.join(stateDir, "aurotrone-gateway-proof.json");
       process.env.AUROTRONE_STATE_DIR = stateDir;
       process.env.AUROTRONE_CONFIG_PATH = gatewayConfigPath;
       delete process.env.AUROTRONE_AGENT_DIR;
@@ -784,7 +784,7 @@ describe("worker turn launcher failure recovery", () => {
       const preConfig = configFor("main", preAgentDir, profileId);
       const postAgentId = "postdispatch";
       const postAgentDir = agentDirFor(postAgentId);
-      const gatewayConfig: OConfig = {
+      const gatewayConfig: AurotroneConfig = {
         ...preConfig,
         session: { store: fx.sessionTarget.storePath },
         agents: {

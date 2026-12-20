@@ -1,4 +1,4 @@
-import type { MigrationPlan } from "o/plugin-sdk/plugin-entry";
+import type { MigrationPlan } from "aurotrone/plugin-sdk/plugin-entry";
 import { describe, expect, it } from "vitest";
 import { applyHermesPlan } from "./apply.js";
 import { useHermesFixture } from "./test/migration-fixture.js";

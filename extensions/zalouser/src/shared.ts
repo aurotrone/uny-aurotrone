@@ -1,11 +1,11 @@
-import { describeAccountSnapshot } from "o/plugin-sdk/account-helpers";
-import { formatAllowFromLowercase } from "o/plugin-sdk/allow-from";
+import { describeAccountSnapshot } from "aurotrone/plugin-sdk/account-helpers";
+import { formatAllowFromLowercase } from "aurotrone/plugin-sdk/allow-from";
 import {
   adaptScopedAccountAccessor,
   createScopedChannelConfigAdapter,
-} from "o/plugin-sdk/channel-config-helpers";
-import { buildChannelConfigSchema } from "o/plugin-sdk/channel-config-schema";
-import type { ChannelPlugin } from "o/plugin-sdk/channel-core";
+} from "aurotrone/plugin-sdk/channel-config-helpers";
+import { buildChannelConfigSchema } from "aurotrone/plugin-sdk/channel-config-schema";
+import type { ChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
 import {
   listZalouserAccountIds,
   resolveDefaultZalouserAccountId,

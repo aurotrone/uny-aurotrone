@@ -111,7 +111,7 @@ it("keeps the namespace when profile and agent participants share an id", () => 
       ]}
     />
   ));
-  expect(container.querySelectorAll("o-tooltip")).toHaveLength(2);
+  expect(container.querySelectorAll("aurotrone-tooltip")).toHaveLength(2);
   expect(container.querySelector(".identity-avatar--agent")).not.toBeNull();
   expect(container.querySelector("[data-viewer-id]")).toBeNull();
 });

@@ -16,8 +16,8 @@ import {
   sqliteStringSet,
 } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
 import {
   projectMcpOAuthCredentialsStatus,
   type McpOAuthPrincipalStatus,
@@ -26,7 +26,7 @@ import { McpOAuthStoreCorruptionError } from "./mcp-oauth-store-error.js";
 import type { McpOAuthStore } from "./mcp-oauth-store.types.js";
 
 export type McpOAuthDatabase = Pick<
-  OStateKyselyDatabase,
+  AurotroneStateKyselyDatabase,
   "mcp_oauth_pending_authorizations" | "mcp_oauth_stores"
 >;
 

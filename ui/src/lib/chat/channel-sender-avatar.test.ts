@@ -17,7 +17,7 @@ const sender: SenderIdentity = {
 };
 const session: ChannelSenderAvatarSource = {
   key: "agent:main:main",
-  channelAvatarUrl: "/__o__/channel-avatar/agent%3Amain%3Amain?v=portrait-1",
+  channelAvatarUrl: "/__aurotrone__/channel-avatar/agent%3Amain%3Amain?v=portrait-1",
   origin: {
     provider: "telegram",
     accountId: "sample-bot",
@@ -60,8 +60,8 @@ describe("observed sender channel portraits", () => {
     "https://example.test/photo.png",
     "//example.test/photo.png",
     "/api/users/gateway-owner/avatar",
-    "/__o__/channel-avatar/another-session?v=portrait-1",
-    "/__o__/channel-avatar/agent%3Amain%3Amain",
+    "/__aurotrone__/channel-avatar/another-session?v=portrait-1",
+    "/__aurotrone__/channel-avatar/agent%3Amain%3Amain",
   ])("rejects a noncanonical or unbound route: %s", (channelAvatarUrl) => {
     expect(resolveChannelSenderAvatarUrl(sender, { ...session, channelAvatarUrl })).toBeNull();
   });

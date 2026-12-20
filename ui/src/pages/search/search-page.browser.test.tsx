@@ -37,7 +37,7 @@ describe("Search settings", () => {
   const providerNotice =
     "The search provider could not authenticate. Check its credentials and account access.";
   function mountToaster() {
-    const host = document.body.appendChild(document.createElement("o-toast-host"));
+    const host = document.body.appendChild(document.createElement("aurotrone-toast-host"));
     onTestFinished(() => host.remove());
     return host;
   }
@@ -969,7 +969,7 @@ describe("Search configuration lifecycle", () => {
     { label: "Search endpoint", phase: "pending reverted" },
     { label: "Example API key", phase: "rejected" },
   ])("blocks tests for a $phase $label save while allowing repair", async ({ label, phase }) => {
-    const toastHost = document.createElement("o-toast-host");
+    const toastHost = document.createElement("aurotrone-toast-host");
     document.body.append(toastHost);
     onTestFinished(() => toastHost.remove());
     const page = await mount();

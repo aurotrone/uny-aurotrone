@@ -138,12 +138,12 @@ registerHooks({
   },
 });
 
-const { withOTestState } = await import("../../src/test-utils/o-test-state.js");
+const { withAurotroneTestState } = await import("../../src/test-utils/aurotrone-test-state.js");
 const { createSubagentStoreRunFixture, persistRegistryFixture } =
   await import("../../src/agents/subagents/registry/subagent-registry-state.fixture.test-support.js");
 const { writeSessionEntry } =
   await import("../../src/config/sessions/session-accessor.sqlite-entry-store.js");
-const { runOAgentWriteTransaction } = await import("../../src/state/o-agent-db.js");
+const { runAurotroneAgentWriteTransaction } = await import("../../src/state/aurotrone-agent-db.js");
 const { setRuntimeConfigSnapshot } = await import("../../src/config/runtime-snapshot.js");
 const { createSessionRowProjection } = await import("../../src/gateway/session-row-projection.js");
 const { retainSessionListForegroundWork } =
@@ -172,11 +172,11 @@ console.log(
     node: process.version,
   }),
 );
-await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
   const cfg = { agents: { entries: { main: {} } }, plugins: { enabled: false } };
   setRuntimeConfigSnapshot(cfg);
   const rows = 45000;
-  runOAgentWriteTransaction(
+  runAurotroneAgentWriteTransaction(
     (database) => {
       const write = (sessionKey: string, archived: boolean, parentSessionKey?: string) =>
         writeSessionEntry(database, sessionKey, {

@@ -3,7 +3,7 @@ import { asOptionalRecord as record } from "@aurotrone/normalization-core/record
 import { listAgentEntries, resolveAgentWorkspaceDir } from "../agents/agent-scope-config.js";
 import { resolveAgentModelFallbackValues } from "../config/model-input.js";
 import type { AgentConfig } from "../config/types.agents.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { digestTemplateOwnedAgentConfig } from "./agent-config-ownership.js";
 import { digestTemplateValue } from "./digest.js";
 
@@ -19,7 +19,7 @@ class TemplateMigrationError extends Error {
   }
 }
 
-type ModelConfig = NonNullable<NonNullable<OConfig["agents"]>["defaults"]>["model"];
+type ModelConfig = NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>["model"];
 
 function modelPrimary(model: ModelConfig): string | undefined {
   if (typeof model === "string") {
@@ -51,7 +51,7 @@ function inheritPortableSettings<T extends object>(
   }
   return inherited;
 }
-function resolveMigrationAgentSettings(config: OConfig, agent: AgentConfig): AgentConfig {
+function resolveMigrationAgentSettings(config: AurotroneConfig, agent: AgentConfig): AgentConfig {
   const defaults = config.agents?.defaults;
   if (!defaults) {
     return agent;
@@ -168,7 +168,7 @@ export type TemplateToolPolicyCandidate = {
 };
 
 export function collectTemplateToolPolicyCandidates(
-  config: OConfig,
+  config: AurotroneConfig,
 ): TemplateToolPolicyCandidate[] {
   return listAgentEntries(config).flatMap((agent) => {
     const tools = agent.tools;

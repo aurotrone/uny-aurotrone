@@ -1,6 +1,6 @@
 import CoreGraphics
 import Foundation
-import OKit
+import AurotroneKit
 import PeekabooAutomationKit
 import PeekabooFoundation
 
@@ -84,10 +84,10 @@ final class ComputerScreenActionExecutor {
     }
 
     func perform(
-        _ params: OComputerActParams,
+        _ params: AurotroneComputerActParams,
         inputScopeId: UUID,
         checkExecutionAllowed: @MainActor () throws -> Void) async throws
-        -> OComputerActResult
+        -> AurotroneComputerActResult
     {
         try ComputerActionService.validateInputPermissions(ComputerControlPermissionSnapshot.probe())
         let display = try await resolveDisplay(params: params)
@@ -98,13 +98,13 @@ final class ComputerScreenActionExecutor {
             inputScopeId: inputScopeId,
             checkExecutionAllowed: checkExecutionAllowed)
         try checkExecutionAllowed()
-        return OComputerActResult(ok: true)
+        return AurotroneComputerActResult(ok: true)
     }
 
     // MARK: - Dispatch
 
     private func dispatch(
-        _ params: OComputerActParams,
+        _ params: AurotroneComputerActParams,
         display: ScreenCaptureDisplayGeometry,
         inputScopeId: UUID,
         checkExecutionAllowed: @MainActor () throws -> Void) async throws
@@ -214,7 +214,7 @@ final class ComputerScreenActionExecutor {
     }
 
     private func performScroll(
-        _ params: OComputerActParams,
+        _ params: AurotroneComputerActParams,
         display: ScreenCaptureDisplayGeometry,
         modifiers: CGEventFlags,
         checkExecutionAllowed: @MainActor () throws -> Void) async throws
@@ -244,7 +244,7 @@ final class ComputerScreenActionExecutor {
     // MARK: - Coordinate mapping
 
     private func requiredPoint(
-        _ params: OComputerActParams,
+        _ params: AurotroneComputerActParams,
         display: ScreenCaptureDisplayGeometry) throws -> CGPoint
     {
         guard let point = try point(params.x, params.y, params: params, display: display) else {
@@ -256,7 +256,7 @@ final class ComputerScreenActionExecutor {
     private func point(
         _ x: Double?,
         _ y: Double?,
-        params: OComputerActParams,
+        params: AurotroneComputerActParams,
         display: ScreenCaptureDisplayGeometry) throws -> CGPoint?
     {
         if x == nil, y == nil {
@@ -272,11 +272,11 @@ final class ComputerScreenActionExecutor {
         // the native source width, which could turn valid screenshot pixels into a
         // deterministic misclick.
         let refWidth = try Self.requiredReferenceWidth(params)
-        let capturedWidth = OComputerInputGeometry.capturedWidth(
+        let capturedWidth = AurotroneComputerInputGeometry.capturedWidth(
             refWidth: refWidth,
             sourceWidth: display.sourceWidth,
             sourceHeight: display.sourceHeight)
-        let mapped = OComputerInputGeometry.mapReferencePointToGlobal(
+        let mapped = AurotroneComputerInputGeometry.mapReferencePointToGlobal(
             x: x,
             y: y,
             capturedWidthPixels: capturedWidth,
@@ -293,7 +293,7 @@ final class ComputerScreenActionExecutor {
         guard withinX, withinY else { throw ComputerActionError.coordinateOutOfBounds }
         // Clamp the epsilon-tolerated rounding to strictly inside the selected
         // display so a far-edge coordinate cannot post onto an adjacent screen.
-        let clamped = OComputerInputGeometry.clampToDisplay(
+        let clamped = AurotroneComputerInputGeometry.clampToDisplay(
             x: mapped.x,
             y: mapped.y,
             display: geometry)
@@ -302,7 +302,7 @@ final class ComputerScreenActionExecutor {
 
     static func validatedCurrentCursorPoint(
         _ point: CGPoint?,
-        display: OComputerDisplayGeometry) throws -> CGPoint
+        display: AurotroneComputerDisplayGeometry) throws -> CGPoint
     {
         guard let point,
               point.x >= display.originX,
@@ -314,7 +314,7 @@ final class ComputerScreenActionExecutor {
     }
 
     static func validateHeldButtonTransition(
-        action: OComputerAction,
+        action: AurotroneComputerAction,
         leftButtonDown: Bool) throws
     {
         if action == .leftMouseUp, !leftButtonDown {
@@ -431,7 +431,7 @@ final class ComputerScreenActionExecutor {
     }
     #endif
 
-    private func resolveDisplay(params: OComputerActParams) async throws -> ScreenCaptureDisplayGeometry {
+    private func resolveDisplay(params: AurotroneComputerActParams) async throws -> ScreenCaptureDisplayGeometry {
         try await ScreenCaptureSupport.requirePermission()
         // Match ScreenSnapshotService display ordering so a computer.act
         // screenIndex targets the same display the model saw in screen.snapshot.
@@ -452,11 +452,11 @@ final class ComputerScreenActionExecutor {
         return resolved
     }
 
-    private static func usesScreenshotCoordinates(_ params: OComputerActParams) -> Bool {
+    private static func usesScreenshotCoordinates(_ params: AurotroneComputerActParams) -> Bool {
         params.x != nil || params.y != nil || params.fromX != nil || params.fromY != nil
     }
 
-    private static func requiredReferenceWidth(_ params: OComputerActParams) throws -> Int {
+    private static func requiredReferenceWidth(_ params: AurotroneComputerActParams) throws -> Int {
         guard let refWidth = params.refWidth, refWidth > 0 else {
             throw ComputerActionError.invalidReferenceWidth
         }
@@ -464,7 +464,7 @@ final class ComputerScreenActionExecutor {
     }
 
     static func validateDisplayFrame(
-        _ params: OComputerActParams,
+        _ params: AurotroneComputerActParams,
         currentFrameId: String) throws
     {
         guard self.usesScreenshotCoordinates(params) else { return }
@@ -633,7 +633,7 @@ final class ComputerScreenActionExecutor {
 
     #endif
 
-    private func rawScroll(direction: OComputerScrollDirection, amount: Int, flags: CGEventFlags) throws {
+    private func rawScroll(direction: AurotroneComputerScrollDirection, amount: Int, flags: CGEventFlags) throws {
         // Line units per tick match Peekaboo's non-smooth scroll (~5 lines).
         let lines = Int32(amount * 5)
         let (wheel1, wheel2): (Int32, Int32) = switch direction {
@@ -659,7 +659,7 @@ final class ComputerScreenActionExecutor {
     }
 }
 
-extension OComputerScrollDirection {
+extension AurotroneComputerScrollDirection {
     var peekabooDirection: PeekabooFoundation.ScrollDirection {
         switch self {
         case .up: .up

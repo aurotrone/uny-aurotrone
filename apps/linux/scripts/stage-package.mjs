@@ -26,14 +26,14 @@ export function stageInstalledPackage(installed, work, target, plan) {
   const previousManifest = fs.readFileSync(manifestPath);
   const manifest = JSON.parse(previousManifest);
   assert.equal(manifest.runtime?.flavor, "jit", "Packages can only be staged for the JIT desktop runtime");
-  const core = path.join(installed, "node_modules/o");
+  const core = path.join(installed, "node_modules/aurotrone");
   assert.equal(readJson(path.join(core, "package.json")).name, "aurotrone", "Expected the Aurotrone package");
   const require = createRequire(path.join(core, "package.json"));
   const platform = target.platform === "windows" ? "win32" : target.platform;
   assert.ok(require.resolve(`@openai/codex-${platform}-${target.arch}/package.json`),
     "The staged Codex platform package is missing");
   stampDesktopRuntimePlugins(core, plan);
-  fs.writeFileSync(path.join(core, "o-install-owner.json"), JSON.stringify({
+  fs.writeFileSync(path.join(core, "aurotrone-install-owner.json"), JSON.stringify({
     schemaVersion: 1,
     owner: "desktop-app",
     displayName: "Aurotrone desktop",
@@ -72,7 +72,7 @@ export function stageInstalledPackage(installed, work, target, plan) {
     }
   };
   record(destination);
-  manifest.runtime.entry = "package/node_modules/o/o.mjs";
+  manifest.runtime.entry = "package/node_modules/aurotrone/aurotrone.mjs";
   const serialized = `${JSON.stringify(manifest, null, 2)}\n`;
   fs.writeFileSync(manifestPath, serialized);
   resourceSize += Buffer.byteLength(serialized) - previousManifest.length;
@@ -84,12 +84,12 @@ export function stagePackage(root, work, target) {
   const commit = execFileSync("git", ["-C", root, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
   // Validate explicit release identity, while keeping every flavor self-contained.
   desktopRuntimeReleaseTag(root, readJson(path.join(root, "package.json")).version, commit);
-  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "o-tauri-package-"));
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-tauri-package-"));
   try {
-    const archive = path.join(scratch, "o.tgz");
-    execFileSync(process.execPath, [path.join(root, "scripts/package-o-for-docker.mjs"),
+    const archive = path.join(scratch, "aurotrone.tgz");
+    execFileSync(process.execPath, [path.join(root, "scripts/package-aurotrone-for-docker.mjs"),
       "--pnpm-pack", "--allow-unreleased-changelog", "--bundle-plugin", "codex",
-      "--output-dir", scratch, "--output-name", "o.tgz"], { cwd: root, stdio: "inherit" });
+      "--output-dir", scratch, "--output-name", "aurotrone.tgz"], { cwd: root, stdio: "inherit" });
     const plan = planDesktopRuntimePlugins(root, { pluginIds: ["codex"] });
     const installed = path.join(scratch, "installed");
     const home = path.join(scratch, "home");
@@ -111,7 +111,7 @@ export function stagePackage(root, work, target) {
       "--omit=dev", "--include=optional", "--no-audit", "--no-fund",
       `--os=${target.platform === "windows" ? "win32" : target.platform}`, `--cpu=${target.arch}`,
       // Naming the archive avoids npm unpacking it just to discover its package name.
-      `o@file:${archive}`] });
+      `aurotrone@file:${archive}`] });
     execFileSync(npm.command, npm.args, { cwd: scratch, stdio: "inherit", env: npm.env ?? env,
       windowsVerbatimArguments: npm.windowsVerbatimArguments });
     stageInstalledPackage(installed, work, target, plan);

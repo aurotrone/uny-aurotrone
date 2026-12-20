@@ -136,7 +136,7 @@ export function attachGatewayWsMessageHandler(params: GatewayWsMessageHandlerPar
       ? clientIp
       : undefined;
   const reportedClientIpSource =
-    ingressAttribution.kind === "o-id-tunnel"
+    ingressAttribution.kind === "aurotrone-id-tunnel"
       ? "none"
       : resolveNodePairingClientIpSource({
           reportedClientIp,
@@ -457,7 +457,7 @@ export function attachGatewayWsMessageHandler(params: GatewayWsMessageHandlerPar
             isLocalClient,
             enforceOriginCheckForAnyClient,
             remoteControlUiIngress: remoteIngress,
-            oIdTunnel: ingressAttribution.kind === "o-id-tunnel",
+            aurotroneIdTunnel: ingressAttribution.kind === "aurotrone-id-tunnel",
             managedTailscaleServe: isManagedTailscaleServeRequest(
               params.upgradeReq,
               ingressAttribution,

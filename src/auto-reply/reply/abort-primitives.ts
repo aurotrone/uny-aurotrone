@@ -4,7 +4,7 @@ import { normalizeCommandBody } from "../commands-registry-normalize.js";
 import type { CommandNormalizeOptions } from "../commands-registry.types.js";
 
 const ABORT_MEMORY = resolveGlobalMap<string, boolean>(
-  Symbol.for("o.abortMemory"),
+  Symbol.for("aurotrone.abortMemory"),
   "close-and-restart",
 );
 const ABORT_MEMORY_MAX = 2000;

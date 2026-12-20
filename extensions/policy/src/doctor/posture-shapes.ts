@@ -1,4 +1,4 @@
-import type { HealthFinding } from "o/plugin-sdk/health";
+import type { HealthFinding } from "aurotrone/plugin-sdk/health";
 import { POLICY_RULE_METADATA, type PolicyRuleMetadata } from "./metadata.js";
 import {
   createOrderedPolicyShape,

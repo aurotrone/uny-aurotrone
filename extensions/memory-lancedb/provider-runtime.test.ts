@@ -1,5 +1,5 @@
 import * as lancedb from "@lancedb/lancedb";
-import type { MemoryPluginCapability } from "o/plugin-sdk/memory-host-core";
+import type { MemoryPluginCapability } from "aurotrone/plugin-sdk/memory-host-core";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { memoryConfigSchema } from "./config.js";
 import { isMemoryRecallTimeoutError } from "./embeddings.js";
@@ -23,7 +23,7 @@ const ownerSession = (agentId = "alpha"): Authority => ({
 const reference = (id: string) => ({ providerId: "memory-lancedb", id });
 
 describe("memory-lancedb provider runtime", () => {
-  const { getDbPath } = installTmpDirHarness({ prefix: "o-memory-provider-" });
+  const { getDbPath } = installTmpDirHarness({ prefix: "aurotrone-memory-provider-" });
   const databases: MemoryDB[] = [];
   afterEach(async () => {
     vi.restoreAllMocks();

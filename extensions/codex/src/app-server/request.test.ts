@@ -2,17 +2,17 @@ import { execFile } from "node:child_process";
 import path from "node:path";
 import { promisify } from "node:util";
 import { isNativeError } from "node:util/types";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import { captureSessionEntryCurrentCheckAsync } from "o/plugin-sdk/session-binding-runtime";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { captureSessionEntryCurrentCheckAsync } from "aurotrone/plugin-sdk/session-binding-runtime";
 import {
   clearSessionStoreCacheForTest,
   upsertSessionEntry,
-} from "o/plugin-sdk/session-store-runtime";
-import { useSessionStoreTempDirs } from "o/plugin-sdk/sqlite-runtime-testing";
+} from "aurotrone/plugin-sdk/session-store-runtime";
+import { useSessionStoreTempDirs } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { codexControlRequest } from "../command-rpc.js";
 import type {
@@ -78,7 +78,7 @@ const nodePolicy = {
 };
 const sandboxEnvironment = {
   cwd: "/workspace",
-  environments: [{ environmentId: "o-sandbox-abc123", cwd: "/workspace" }],
+  environments: [{ environmentId: "aurotrone-sandbox-abc123", cwd: "/workspace" }],
 };
 function deferAcquisition<T>(once = true) {
   const entered = createDeferred<void>();
@@ -91,7 +91,7 @@ function deferAcquisition<T>(once = true) {
 }
 
 describe("requestCodexAppServerJson sandbox guard", () => {
-  const sessionDirs = useSessionStoreTempDirs(afterAll, "o-codex-preflight-");
+  const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-codex-preflight-");
   beforeEach(() => {
     setRuntimeConfigSnapshot({});
     for (const mock of [...Object.values(shared), ...Object.values(controlObservation)]) {

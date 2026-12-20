@@ -4,13 +4,13 @@ import {
   readRuntimeConfig,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as userProfiles from "../state/user-profile-list.js";
 import { ensureCanonicalUserProfileForEmail } from "../state/user-profile-writes.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import {
   createSessionObserverCompletion,
   SessionObserverOwnerRefusal,
@@ -18,9 +18,9 @@ import {
 import { observerState } from "./session-observer-state.test-support.js";
 import { modelMessage, preparedModel } from "./session-observer.test-utils.js";
 
-let testState: OTestState;
+let testState: AurotroneTestState;
 beforeEach(async () => {
-  testState = await createOTestState({ scenario: "minimal" });
+  testState = await createAurotroneTestState({ scenario: "minimal" });
 });
 afterEach(async () => {
   clearRuntimeConfigSnapshot();
@@ -37,7 +37,7 @@ it.each([
   "decides observation by the session owner's role (initial $initial, allow $allow)",
   async ({ initial, allow, attempts }) => {
     const profile = await ensureCanonicalUserProfileForEmail("observer-owner@example.test");
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { defaults: { model: "test/main", utilityModel: "test/utility" } },
       gateway: {
         roles: {

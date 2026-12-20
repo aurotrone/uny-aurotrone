@@ -5,7 +5,7 @@ import { promisify } from "node:util";
 import {
   resolveRuntimeWorkerArgv,
   resolveRuntimeWorkerUrl,
-} from "o/plugin-sdk/process-runtime";
+} from "aurotrone/plugin-sdk/process-runtime";
 import { expect, it } from "vitest";
 import { matrixConfigImportEntrypoints } from "./config-update-runtime.test-support.js";
 

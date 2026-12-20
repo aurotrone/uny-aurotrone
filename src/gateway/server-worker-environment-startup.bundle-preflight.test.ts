@@ -105,7 +105,7 @@ describe("cloud bundle target preflight", () => {
           tarballPath: "/synthetic/node.tgz",
           tarballSha256: "a".repeat(64),
           tarballBytes: 1,
-          oVersion: "2026.8.1",
+          aurotroneVersion: "2026.8.1",
           buildId: "fixture",
           install,
           platforms,

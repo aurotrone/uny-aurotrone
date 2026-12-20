@@ -41,10 +41,10 @@ function registerFileTests(storage: "local" | "remote") {
 
   beforeEach(() => {
     broadcast.mockReset();
-    workspace = fs.realpathSync(tempDirs.make("o-agent-files-"));
+    workspace = fs.realpathSync(tempDirs.make("aurotrone-agent-files-"));
     storageDir = workspace;
     if (storage === "remote") {
-      storageDir = fs.realpathSync(tempDirs.make("o-remote-agent-files-"));
+      storageDir = fs.realpathSync(tempDirs.make("aurotrone-remote-agent-files-"));
       remoteBridge = createRemoteShellSandboxFsBridge({
         sandbox: createSandbox({ workspaceDir: workspace, agentWorkspaceDir: workspace }),
         runtime: {
@@ -178,7 +178,7 @@ function registerFileTests(storage: "local" | "remote") {
     writeFile(original);
     const originalStorage = storageDir;
     const expectedWorkspace = workspace;
-    workspace = fs.realpathSync(tempDirs.make("o-replacement-workspace-"));
+    workspace = fs.realpathSync(tempDirs.make("aurotrone-replacement-workspace-"));
     storageDir = workspace;
     writeFile(edited);
     expectRpcFailure(

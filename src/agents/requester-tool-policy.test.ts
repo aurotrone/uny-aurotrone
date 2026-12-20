@@ -3,7 +3,7 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { prepareReplyToolAuthority } from "../auto-reply/reply/reply-tool-authority.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
 import type { InternalSessionEntry as SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   consumeSubagentCompletionToolHandoff,
   registerSubagentCompletionToolHandoff,
@@ -19,7 +19,7 @@ import { resolveWebSearchToolPolicy } from "./web-search-tool-policy.js";
 describe("resolveRequesterToolPolicies", () => {
   const requester = "agent:main:discord:direct:alice";
   const runtimeDeny = { deny: ["group:runtime", "group:fs"] };
-  const sessionDirs = useSessionStoreTempDirs(afterAll, "o-requester-policy-");
+  const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-requester-policy-");
   let tempDir: string;
   let storePath: string;
 
@@ -36,7 +36,7 @@ describe("resolveRequesterToolPolicies", () => {
     } as SessionEntry);
   }
 
-  function config(overrides: OConfig = {}): OConfig {
+  function config(overrides: AurotroneConfig = {}): AurotroneConfig {
     return {
       ...overrides,
       session: { ...overrides.session, store: storePath },
@@ -77,7 +77,7 @@ describe("resolveRequesterToolPolicies", () => {
     expect(result).toMatchObject({ delegated: false, requesterPolicySource: "current-request" });
   }
 
-  function workerConfig(overrides: OConfig = {}) {
+  function workerConfig(overrides: AurotroneConfig = {}) {
     return config({
       agents: {
         entries: {
@@ -379,7 +379,7 @@ describe("resolveRequesterToolPolicies", () => {
     await writeChild(childSessionKey);
     const cfg = config({ tools: { toolsBySender: { "*": { deny: ["web_search"] } } } });
 
-    const searchPolicy = (searchConfig: OConfig, sessionKey = childSessionKey) =>
+    const searchPolicy = (searchConfig: AurotroneConfig, sessionKey = childSessionKey) =>
       withPreparedSessionCapabilityRead(() =>
         resolveWebSearchToolPolicy({ config: searchConfig, agentId: "main", sessionKey }),
       );

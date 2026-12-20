@@ -5,7 +5,7 @@ import pLimit from "p-limit";
 import { resolveMergedModelProviderConfig } from "../config/model-provider-config.js";
 import { resolveConfigPath } from "../config/paths.js";
 import type { ModelProviderConfig } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { openRootFile, readFileDescriptorBounded } from "../infra/boundary-file-read.js";
 import { resolveUserPath } from "../infra/home-dir.js";
 import { LruCache } from "../infra/lru-cache.js";
@@ -130,7 +130,7 @@ function loadProviderIcon(
 export async function handleProviderIconHttpRequest(
   req: IncomingMessage,
   res: ServerResponse,
-  opts: GatewayHttpRequestAuthOptions & { config: OConfig; basePath?: string },
+  opts: GatewayHttpRequestAuthOptions & { config: AurotroneConfig; basePath?: string },
 ): Promise<boolean> {
   const url = req.url ? new URL(req.url, "http://localhost") : undefined;
   const parsed = parseControlUiResourcePath("providerIcon", url?.pathname, opts.basePath);

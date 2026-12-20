@@ -1,7 +1,7 @@
-package ai.o.app.chat
+package ai.aurotrone.app.chat
 
-import ai.o.app.gateway.ErrorShape
-import ai.o.app.gateway.GatewayRequestRejected
+import ai.aurotrone.app.gateway.ErrorShape
+import ai.aurotrone.app.gateway.GatewayRequestRejected
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
@@ -28,7 +28,7 @@ class ChatControllerTerminalAckTest {
     runTest {
       val key = "agent:main:main"
       val safe = "Setup code: [login code redacted]"
-      val canonical = """{"role":"assistant","content":[{"type":"text","text":"$safe"}],"__o":{"id":"pair-reply","runId":"pair-run"}}"""
+      val canonical = """{"role":"assistant","content":[{"type":"text","text":"$safe"}],"__aurotrone":{"id":"pair-reply","runId":"pair-run"}}"""
       val notices = mutableListOf<String>()
       val controller =
         createChatController(onAssistantReplyFinalized = { _, _, text -> notices += text }) { method, _ ->
@@ -42,7 +42,7 @@ class ChatControllerTerminalAckTest {
       controller.load(key)
       runCurrent()
       assertTrue(controller.sendMessageAwaitAcceptance("/pair", "off", emptyList()))
-      val privateMessage = """{"role":"assistant","content":[{"type":"text","text":"Setup code: synthetic-requester-code"}],"__o":{"id":"pair-reply","runId":"pair-run"},"oPrivateCommand":{"content":[{"type":"text","text":"$safe"}],"text":"$safe"}}"""
+      val privateMessage = """{"role":"assistant","content":[{"type":"text","text":"Setup code: synthetic-requester-code"}],"__aurotrone":{"id":"pair-reply","runId":"pair-run"},"aurotronePrivateCommand":{"content":[{"type":"text","text":"$safe"}],"text":"$safe"}}"""
       controller.handleGatewayEvent("chat", """{"state":"final","sessionKey":"$key","runId":"pair-run","message":$privateMessage}""")
       runCurrent()
       assertEquals(

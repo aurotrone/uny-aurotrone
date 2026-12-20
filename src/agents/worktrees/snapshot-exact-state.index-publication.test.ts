@@ -38,7 +38,7 @@ async function fixture(root: string) {
     sourceIdentity: { device: stat.dev.toString(), inode: stat.ino.toString() },
     retirementName: `.aurotrone-retiring-${"0".repeat(36)}`,
     head,
-    branch: "o/restored",
+    branch: "aurotrone/restored",
     branchHead: head,
     indexSha256: createHash("sha256").update(index.bytes).digest("hex"),
     index: { blob: index.oid, mode: 0o444, mtimeMs: 1_700_000_000_000 },
@@ -54,7 +54,7 @@ async function fixture(root: string) {
 
 describe.skipIf(process.platform === "win32")("exact-state index publication", () => {
   it("captures and restores a large blob with bounded Gateway buffers", async () => {
-    await withTempDir("o-exact-large-", async (root) => {
+    await withTempDir("aurotrone-exact-large-", async (root) => {
       const repo = await initializeGitFixture(root, "repo", "README.md", "base\n");
       const checkout = path.join(root, "restored");
       const head = await git(repo, "rev-parse", "HEAD");
@@ -162,7 +162,7 @@ describe.skipIf(process.platform === "win32")("exact-state index publication", (
   }, 30_000);
 
   it("does not write index bytes through links planted in the Git directory", async () => {
-    await withTempDir("o-exact-index-", async (root) => {
+    await withTempDir("aurotrone-exact-index-", async (root) => {
       const f = await fixture(root);
       const outside = path.join(root, "outside.txt");
       await fs.writeFile(outside, "outside bytes\n");
@@ -192,7 +192,7 @@ describe.skipIf(process.platform === "win32")("exact-state index publication", (
   });
 
   it("refuses a Git directory replaced while index files are published", async () => {
-    await withTempDir("o-exact-index-", async (root) => {
+    await withTempDir("aurotrone-exact-index-", async (root) => {
       const f = await fixture(root);
       const outside = path.join(root, "outside");
       let replaced = false;

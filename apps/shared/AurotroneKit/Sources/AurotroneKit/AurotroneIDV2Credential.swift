@@ -2,13 +2,13 @@ import CryptoKit
 import Foundation
 
 @available(macOS 26, iOS 26, watchOS 26, tvOS 26, visionOS 26, *)
-public struct OIDV2Credential: Sendable {
-    public let identity: OIDNodeIdentity
-    public let channel: OIDV2Channel
+public struct AurotroneIDV2Credential: Sendable {
+    public let identity: AurotroneIDNodeIdentity
+    public let channel: AurotroneIDV2Channel
     public let serverKey: String
     public let relayURL: URL
 
-    private let nodeRoute: OIDV2NodeRoute?
+    private let nodeRoute: AurotroneIDV2NodeRoute?
     public var isNode: Bool {
         self.channel.context.role == .node
     }
@@ -27,12 +27,12 @@ public struct OIDV2Credential: Sendable {
         return context.role == .owner
     }
 
-    private static let service = "ai.o.aurotrone-id-v2"
+    private static let service = "ai.aurotrone.aurotrone-id-v2"
 
     public static func forget(enrollmentID: UUID) {
         GenericPasswordKeychainStore.delete(service: self.service, account: enrollmentID.uuidString)
-        OIDV2NodeRoute.forget(enrollmentID: enrollmentID)
-        OIDV2Join.forgetPending(id: enrollmentID)
+        AurotroneIDV2NodeRoute.forget(enrollmentID: enrollmentID)
+        AurotroneIDV2Join.forgetPending(id: enrollmentID)
     }
 
     public static func restore(
@@ -40,7 +40,7 @@ public struct OIDV2Credential: Sendable {
         hostname: String,
         auroID: String,
         discoveryOrigin: URL,
-        store: OIDNodeNativeTrustStore) async throws -> Self
+        store: AurotroneIDNodeNativeTrustStore) async throws -> Self
     {
         try await self.load(
             enrollmentID: enrollmentID,
@@ -55,47 +55,47 @@ public struct OIDV2Credential: Sendable {
         hostname: String,
         auroID: String,
         discoveryOrigin: URL,
-        store: OIDNodeNativeTrustStore) async throws -> (credential: Self, secret: SymmetricKey, evidence: Data)
+        store: AurotroneIDNodeNativeTrustStore) async throws -> (credential: Self, secret: SymmetricKey, evidence: Data)
     {
         guard let record = try await store.savedEnrollment(hostname: hostname),
               record.enrollmentID == enrollmentID, record.discoveryOrigin == discoveryOrigin,
               let encoded = GenericPasswordKeychainStore.loadString(service: service, account: enrollmentID.uuidString)
-        else { throw OIDNodeEnrollmentError.invalidIdentity }
-        var bytes = try OIDNodeIdentity.decodeBase64URL(encoded, count: 128)
+        else { throw AurotroneIDNodeEnrollmentError.invalidIdentity }
+        var bytes = try AurotroneIDNodeIdentity.decodeBase64URL(encoded, count: 128)
         defer { bytes.resetBytes(in: 0..<bytes.count) }
         guard bytes.suffix(32).elementsEqual(SHA256.hash(data: record.evidence)) else {
-            throw OIDNodeEnrollmentError.invalidIdentity
+            throw AurotroneIDNodeEnrollmentError.invalidIdentity
         }
         let credential = try self.restore(
             evidence: record.evidence,
             secret: SymmetricKey(data: bytes.prefix(96)),
             hostname: hostname,
             auroID: auroID,
-            nodeRoute: { try OIDV2NodeRoute(enrollmentID: enrollmentID) })
+            nodeRoute: { try AurotroneIDV2NodeRoute(enrollmentID: enrollmentID) })
         guard credential.identity.peerKey == record.peerKey, credential.serverKey == record.serverKey,
-              credential.relayURL == record.relayURL else { throw OIDNodeEnrollmentError.invalidIdentity }
+              credential.relayURL == record.relayURL else { throw AurotroneIDNodeEnrollmentError.invalidIdentity }
         return (credential, SymmetricKey(data: bytes.prefix(96)), record.evidence)
     }
 
     public func resolveNodeChannel(
-        discovery: OIDDiscoveryAccount,
-        assertCurrent: @Sendable () throws -> Void = {}) async throws -> OIDV2Channel
+        discovery: AurotroneIDDiscoveryAccount,
+        assertCurrent: @Sendable () throws -> Void = {}) async throws -> AurotroneIDV2Channel
     {
-        guard self.isNode, let nodeRoute else { throw OIDNodeEnrollmentError.notAdmitted }
+        guard self.isNode, let nodeRoute else { throw AurotroneIDNodeEnrollmentError.notAdmitted }
         let context = self.channel.context
-        let path = try "/v2/auros/\(OIDV2Relay.segment(context.auroID))/node-route/\(nodeRoute.requestID)"
+        let path = try "/v2/auros/\(AurotroneIDV2Relay.segment(context.auroID))/node-route/\(nodeRoute.requestID)"
         let data = try await discovery.call("GET", path, bearer: nil, expectedStatus: 200)
-        let state = try OIDCanonicalJSON.parse(data).fields(["result", "auro"])
+        let state = try AurotroneIDCanonicalJSON.parse(data).fields(["result", "auro"])
         let result = try state["result"]!.fields(["ok", "grantId", "scopeDigest"])
-        let auro = try OIDV2Auro(state["auro"]!, accountID: nil)
+        let auro = try AurotroneIDV2Auro(state["auro"]!, accountID: nil)
         guard result["ok"] == .bool(true), result["grantId"] == .string(self.channel.grantID),
               result["scopeDigest"] == .string(self.channel.scopeDigest),
               auro.route.bindingDigest == self.channel.route.bindingDigest
         else {
-            throw OIDNodeEnrollmentError.notAdmitted
+            throw AurotroneIDNodeEnrollmentError.notAdmitted
         }
         try nodeRoute.accept(auro.route, enrolled: self.channel.route, assertCurrent: assertCurrent)
-        return OIDV2Channel(
+        return AurotroneIDV2Channel(
             device: self.channel.device,
             context: context,
             route: auro.route,
@@ -106,7 +106,7 @@ public struct OIDV2Credential: Sendable {
 
     public enum RouteUpdate: Sendable {
         case signed(String)
-        case discovered(OIDV2Auro)
+        case discovered(AurotroneIDV2Auro)
     }
 
     public static func updateRoute(
@@ -117,7 +117,7 @@ public struct OIDV2Credential: Sendable {
         discoveryOrigin: URL,
         databaseURL: URL) async throws -> UUID
     {
-        let source = OIDNodeNativeTrustStore(
+        let source = AurotroneIDNodeNativeTrustStore(
             databaseURL: databaseURL,
             enrollmentID: enrollmentID,
             assertCurrent: {})
@@ -131,7 +131,7 @@ public struct OIDV2Credential: Sendable {
         let next = try current.credential.updatingRoute(update, evidence: current.evidence)
         if next == current.evidence { return enrollmentID }
         let id = UUID()
-        let updated = OIDNodeNativeTrustStore(databaseURL: databaseURL, enrollmentID: id, assertCurrent: {})
+        let updated = AurotroneIDNodeNativeTrustStore(databaseURL: databaseURL, enrollmentID: id, assertCurrent: {})
         let credential = try self.restore(evidence: next, secret: current.secret, hostname: hostname, auroID: auroID)
         try await updated.saveV2Evidence(
             .init(
@@ -158,16 +158,16 @@ public struct OIDV2Credential: Sendable {
     }
 
     func updatingRoute(_ update: RouteUpdate, evidence: Data) throws -> Data {
-        typealias JSON = OIDCanonicalJSON
+        typealias JSON = AurotroneIDCanonicalJSON
         guard case var .object(record) = try JSON.parse(evidence), let approval = record["approval"],
-              case var .object(fields) = approval else { throw OIDNodeEnrollmentError.malformed }
+              case var .object(fields) = approval else { throw AurotroneIDNodeEnrollmentError.malformed }
         let current = self.channel.route
-        let route: OIDV2Route
+        let route: AurotroneIDV2Route
         let predecessor: JSON
         switch update {
         case let .signed(text):
-            let target = try OIDV2Target(approval)
-            route = try OIDV2Route(
+            let target = try AurotroneIDV2Target(approval)
+            route = try AurotroneIDV2Route(
                 binding: target.binding,
                 bindingDigest: current.bindingDigest,
                 context: target.context,
@@ -181,10 +181,10 @@ public struct OIDV2Credential: Sendable {
                   auro.context.accountID.utf8.elementsEqual(self.channel.context.accountID.utf8),
                   auro.route.revision > current.revision || auro.route.checkpoint == current.checkpoint
             else {
-                throw OIDNodeEnrollmentError.rollback
+                throw AurotroneIDNodeEnrollmentError.rollback
             }
             if let scope = auro.memberScope, scope != self.channel.scopeDigest {
-                guard case var .object(grant) = fields["grant"] else { throw OIDNodeEnrollmentError.malformed }
+                guard case var .object(grant) = fields["grant"] else { throw AurotroneIDNodeEnrollmentError.malformed }
                 grant["scopeDigest"] = .string(scope)
                 fields["grant"] = .object(grant)
                 record["scopeDigest"] = .string(scope)
@@ -211,24 +211,24 @@ public struct OIDV2Credential: Sendable {
         secret: SymmetricKey,
         hostname: String,
         auroID: String,
-        nodeRoute: () throws -> OIDV2NodeRoute? = { nil }) throws -> Self
+        nodeRoute: () throws -> AurotroneIDV2NodeRoute? = { nil }) throws -> Self
     {
-        let record = try OIDCanonicalJSON.parse(evidence).fields([
+        let record = try AurotroneIDCanonicalJSON.parse(evidence).fields([
             "v", "approval", "grantId", "scopeDigest", "keys", "peerKey", "route", "operationId",
         ])
-        guard record["v"] == .integer(2) else { throw OIDNodeEnrollmentError.unsupportedVersion }
-        let target = try OIDV2Target(record["approval"]!)
-        let keys = try OIDV2Keys(secret: secret)
+        guard record["v"] == .integer(2) else { throw AurotroneIDNodeEnrollmentError.unsupportedVersion }
+        let target = try AurotroneIDV2Target(record["approval"]!)
+        let keys = try AurotroneIDV2Keys(secret: secret)
         guard target.hostname == hostname, target.context.auroID.utf8.elementsEqual(auroID.utf8),
               record["keys"] == keys.device.keys, record["peerKey"] == .string(keys.peer.peerKey)
-        else { throw OIDNodeEnrollmentError.invalidIdentity }
+        else { throw AurotroneIDNodeEnrollmentError.invalidIdentity }
         let id = try record["grantId"]!.text()
         let scope = try record["scopeDigest"]!.text()
         try target.verifyGrant(id: id, scope: scope)
         let route = try target.verifiedRoute(record["route"]!.text())
         return try Self(
             identity: keys.peer,
-            channel: OIDV2Channel(
+            channel: AurotroneIDV2Channel(
                 device: keys.device,
                 context: target.context,
                 route: route,
@@ -243,10 +243,10 @@ public struct OIDV2Credential: Sendable {
     #if os(macOS) || os(iOS)
     public func confirmAdmission(accountID: String) async throws {
         guard !self.isNode, accountID.utf8.elementsEqual(self.channel.context.accountID.utf8) else {
-            throw OIDNodeEnrollmentError.notAdmitted
+            throw AurotroneIDNodeEnrollmentError.notAdmitted
         }
-        let endpoint = try await OIDNodeNativeEndpoint.bind(identity: self.identity, relayURL: self.relayURL)
-        let tunnel = OIDNodeTunnel(endpoint: endpoint, channel: self.channel, relayURL: self.relayURL)
+        let endpoint = try await AurotroneIDNodeNativeEndpoint.bind(identity: self.identity, relayURL: self.relayURL)
+        let tunnel = AurotroneIDNodeTunnel(endpoint: endpoint, channel: self.channel, relayURL: self.relayURL)
         do {
             try await tunnel.authenticate()
             await tunnel.shutdown()
@@ -262,19 +262,19 @@ public struct OIDV2Credential: Sendable {
         defer { bytes.resetBytes(in: 0..<bytes.count) }
         bytes.append(contentsOf: SHA256.hash(data: evidence))
         try GenericPasswordKeychainStore.saveStringResult(
-            OIDNodeIdentity.base64URL(bytes), service: Self.service, account: enrollmentID.uuidString).get()
+            AurotroneIDNodeIdentity.base64URL(bytes), service: Self.service, account: enrollmentID.uuidString).get()
     }
 }
 
 @available(macOS 26, iOS 26, watchOS 26, tvOS 26, visionOS 26, *)
-extension OIDV2Enrollment {
+extension AurotroneIDV2Enrollment {
     public func enroll(
         kit: String?,
         askOwner: Bool = false,
         withdrawing: @Sendable () -> Bool = { false },
-        session: OIDDiscoverySession,
+        session: AurotroneIDDiscoverySession,
         idToken: String,
-        discovery: OIDDiscoveryAccount,
+        discovery: AurotroneIDDiscoveryAccount,
         databaseURL: URL,
         confirm: @Sendable (String) async throws -> Bool,
         onStaged: @escaping @MainActor @Sendable (_ id: UUID, _ replacing: UUID?) throws -> Void) async throws -> UUID
@@ -289,12 +289,12 @@ extension OIDV2Enrollment {
             confirm: confirm,
             stage: { record, id, previous in
                 let evidence = record.encoded
-                let credential = try OIDV2Credential.restore(
+                let credential = try AurotroneIDV2Credential.restore(
                     evidence: evidence,
                     secret: self.keys.secret,
                     hostname: self.target.hostname,
                     auroID: self.target.auroID)
-                let store = OIDNodeNativeTrustStore(
+                let store = AurotroneIDNodeNativeTrustStore(
                     databaseURL: databaseURL,
                     enrollmentID: id,
                     assertCurrent: {})
@@ -308,11 +308,11 @@ extension OIDV2Enrollment {
                         evidence: evidence),
                     hostname: self.target.hostname)
                 await store.close()
-                try OIDV2Credential.retain(secret: self.keys.secret, evidence: evidence, enrollmentID: id)
+                try AurotroneIDV2Credential.retain(secret: self.keys.secret, evidence: evidence, enrollmentID: id)
                 do {
                     try await onStaged(id, previous)
                 } catch {
-                    OIDV2Credential.forget(enrollmentID: id)
+                    AurotroneIDV2Credential.forget(enrollmentID: id)
                     throw error
                 }
             })
@@ -320,45 +320,45 @@ extension OIDV2Enrollment {
 }
 
 @available(macOS 26, iOS 26, watchOS 26, tvOS 26, visionOS 26, *)
-public actor OIDV2DialRoute {
-    private var channel: OIDV2Channel
+public actor AurotroneIDV2DialRoute {
+    private var channel: AurotroneIDV2Channel
 
-    public init(_ channel: OIDV2Channel) {
+    public init(_ channel: AurotroneIDV2Channel) {
         self.channel = channel
     }
 
     public func resolve(
-        session: OIDDiscoverySession?,
-        discovery: OIDDiscoveryAccount,
-        persist: @Sendable (OIDV2Auro) async throws -> Void) async throws -> OIDV2Channel
+        session: AurotroneIDDiscoverySession?,
+        discovery: AurotroneIDDiscoveryAccount,
+        persist: @Sendable (AurotroneIDV2Auro) async throws -> Void) async throws -> AurotroneIDV2Channel
     {
         let context = self.channel.context
         guard let session, session.accountID.utf8.elementsEqual(context.accountID.utf8) else { return self.channel }
-        let owned: [OIDV2Auro]
+        let owned: [AurotroneIDV2Auro]
         do {
             owned = try await discovery.accessibleAuros(session)
-        } catch OIDNodeEnrollmentError.discoveryRejected(401) {
-            throw OIDNodeEnrollmentError.discoveryRejected(401)
+        } catch AurotroneIDNodeEnrollmentError.discoveryRejected(401) {
+            throw AurotroneIDNodeEnrollmentError.discoveryRejected(401)
         } catch {
             try Task.checkCancellation()
             return self.channel
         }
         try Task.checkCancellation()
         guard let auro = owned.first(where: { $0.auroID.utf8.elementsEqual(context.auroID.utf8) }) else {
-            throw OIDNodeEnrollmentError.notAdmitted
+            throw AurotroneIDNodeEnrollmentError.notAdmitted
         }
         guard auro.context.generation.utf8.elementsEqual(context.generation.utf8) else {
-            throw OIDNodeEnrollmentError.ownerReset
+            throw AurotroneIDNodeEnrollmentError.ownerReset
         }
         guard auro.context.role == context.role, auro.route.bindingDigest == self.channel.route.bindingDigest else {
-            throw OIDNodeEnrollmentError.notAdmitted
+            throw AurotroneIDNodeEnrollmentError.notAdmitted
         }
         let scope = auro.memberScope ?? self.channel.scopeDigest
         guard auro.route.revision > self.channel.route.revision ||
             (auro.route.checkpoint == self.channel.route.checkpoint && scope != self.channel.scopeDigest)
         else { return self.channel }
         try await persist(auro)
-        self.channel = OIDV2Channel(
+        self.channel = AurotroneIDV2Channel(
             device: self.channel.device,
             context: context,
             route: auro.route,

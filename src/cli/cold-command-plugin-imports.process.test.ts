@@ -34,7 +34,7 @@ it.each(Object.entries(commands))(
   "keeps an unrelated plugin runtime cold for %s",
   async (label, args) => {
     const needsMemoryOwner = label === "memory-status";
-    const root = directories.make(`o-cold-${label}-`);
+    const root = directories.make(`aurotrone-cold-${label}-`);
     const stateDir = path.join(root, "state");
     const workspaceDir = path.join(root, "workspace");
     const pluginDir = path.join(root, "cold-plugin");
@@ -51,12 +51,12 @@ it.each(Object.entries(commands))(
     if (needsMemoryOwner) {
       writeFixture(memoryOwnerDir, {
         "package.json": {
-          name: "@example/o-memory-owner",
+          name: "@example/aurotrone-memory-owner",
           version: "1.0.0",
           type: "commonjs",
           aurotrone: { extensions: ["./index.cjs"] },
         },
-        "o.plugin.json": {
+        "aurotrone.plugin.json": {
           id: "memory-owner",
           configSchema: { type: "object" },
           commandAliases: [{ name: "fixture-memory", kind: "runtime-slash", cliCommand: "memory" }],
@@ -142,7 +142,7 @@ function writeCliDiscoveryFixture(root: string, kind: "modern" | "legacy") {
     }),
   );
   fs.writeFileSync(
-    path.join(pluginDir, "o.plugin.json"),
+    path.join(pluginDir, "aurotrone.plugin.json"),
     JSON.stringify({
       id: pluginId,
       configSchema: { type: "object", additionalProperties: false, properties: {} },
@@ -214,7 +214,7 @@ it.each([
 ] as const)(
   "resolves $label without broadening plugin discovery",
   async ({ kind, owned, legacyPeer }) => {
-    const root = directories.make("o-cli-discovery-");
+    const root = directories.make("aurotrone-cli-discovery-");
     const fixture = writeCliDiscoveryFixture(root, kind);
     const legacy = legacyPeer
       ? writeCliDiscoveryFixture(path.join(root, "legacy-peer"), "legacy")

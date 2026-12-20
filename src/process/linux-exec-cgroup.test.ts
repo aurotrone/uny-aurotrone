@@ -121,7 +121,7 @@ vi.mock("./supervisor/adapters/child.js", async (importOriginal) => ({
   createChildAdapter: fixture.spawn,
 }));
 
-const root = "/sys/fs/cgroup/system.slice/o.service";
+const root = "/sys/fs/cgroup/system.slice/aurotrone.service";
 const exec = `${root}/agent-exec`;
 const unscoped = `${exec}/unscoped`;
 const MiB = 1024 ** 2;
@@ -167,7 +167,7 @@ beforeEach(() => {
   fixture.denied = "";
   fixture.writable = true;
   fixture.files = {
-    "/proc/self/cgroup": "0::/system.slice/o.service/gateway\n",
+    "/proc/self/cgroup": "0::/system.slice/aurotrone.service/gateway\n",
     [`${root}/cgroup.controllers`]: "cpu io memory pids\n",
     [`${root}/cgroup.procs`]: "",
   };
@@ -573,7 +573,7 @@ it.each(["owned", "internal", "external", "nested Gateway", "write failure"])(
         if (attempt) {
           if (mode === "nested Gateway") {
             fixture.files["/proc/self/cgroup"] =
-              "0::/system.slice/o.service/agent-exec/unscoped\n";
+              "0::/system.slice/aurotrone.service/agent-exec/unscoped\n";
             expect(await initializeGatewayExecCgroup("/nested-state")).toContain("unavailable");
           } else {
             await initializeGatewayExecCgroup("/state");
@@ -744,7 +744,7 @@ it.each(["flat service", "foreign scope", "missing controllers", "unwritable", "
     fixture.files[`${exec}/io.max`] = "9:127 rbps=1024 wbps=1024";
     fixture.files[`${root}/cgroup.subtree_control`] = "cpu io memory";
     if (failure === "flat service") {
-      fixture.files["/proc/self/cgroup"] = "0::/system.slice/o.service\n";
+      fixture.files["/proc/self/cgroup"] = "0::/system.slice/aurotrone.service\n";
     } else if (failure === "foreign scope") {
       fixture.files["/proc/self/cgroup"] = "0::/system.slice/other.scope/gateway\n";
     } else if (failure === "missing controllers") {
@@ -799,7 +799,7 @@ it("discovers helper placement once and refreshes only through startup", async (
   expect(getAgentExecCgroup()).toBeUndefined();
   await initializeGatewayExecCgroup("/state");
   expect(getAgentExecCgroup()).toBe(unscoped);
-  fixture.files["/proc/self/cgroup"] = "0::/system.slice/o.service/agent-exec\n";
+  fixture.files["/proc/self/cgroup"] = "0::/system.slice/aurotrone.service/agent-exec\n";
   expect(getAgentExecCgroup()).toBe(unscoped);
   fixture.writable = false;
   await initializeGatewayExecCgroup("/state");

@@ -10,7 +10,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 describe("failed update result output", () => {
   it("drains a noisy failure result before exiting so its recovery verdict reaches the helper", async () => {
-    const root = tempDirs.make("o-update-result-output-");
+    const root = tempDirs.make("aurotrone-update-result-output-");
     const state = path.join(root, "state");
     await fs.mkdir(state);
     const result = await runCliProcessChild({

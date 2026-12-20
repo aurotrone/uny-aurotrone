@@ -27,7 +27,7 @@ type BoardHttpOptions = {
 };
 
 function parseBoardWidgetPath(pathname: string): { sessionKey: string; name: string } | undefined {
-  const match = /^\/__o__\/board\/([^/]+)\/([^/]+)\/index\.html$/.exec(pathname);
+  const match = /^\/__aurotrone__\/board\/([^/]+)\/([^/]+)\/index\.html$/.exec(pathname);
   if (!match) {
     return undefined;
   }

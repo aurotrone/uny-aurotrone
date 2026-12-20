@@ -29,7 +29,7 @@ vi.mock("../daemon/runtime-paths.js", () => ({
 vi.mock("../daemon/program-args.js", () => ({
   AUROTRONE_WRAPPER_ENV_KEY: "AUROTRONE_WRAPPER",
   resolveGatewayProgramArguments: mocks.resolveGatewayProgramArguments,
-  resolveOWrapperPath: async () => undefined,
+  resolveAurotroneWrapperPath: async () => undefined,
 }));
 vi.mock("../daemon/service-env.js", () => ({
   buildServiceEnvironment: mocks.buildServiceEnvironment,
@@ -79,13 +79,13 @@ describe("Gateway install resident entrypoint", () => {
         const npmRoot = path.join(tmpDir, "npm", "lib", "node_modules", "aurotrone");
         fs.mkdirSync(path.join(npmRoot, "dist"), { recursive: true });
         fs.writeFileSync(path.join(npmRoot, "dist", "index.js"), "");
-        fs.writeFileSync(path.join(npmRoot, "o.mjs"), "");
+        fs.writeFileSync(path.join(npmRoot, "aurotrone.mjs"), "");
         process.argv = [process.execPath, path.join(npmRoot, "dist", "index.js")];
         for (const profile of ["first", "second"]) {
           const state = path.join(tmpDir, profile);
           const prefix = path.join(state, "git-install");
           const release = path.join(prefix, "releases", "active", "aurotrone");
-          const launcher = path.join(prefix, "o-launcher.mjs");
+          const launcher = path.join(prefix, "aurotrone-launcher.mjs");
           fs.mkdirSync(release, { recursive: true });
           if (layout !== "orphan") {
             fs.symlinkSync(
@@ -101,7 +101,7 @@ describe("Gateway install resident entrypoint", () => {
                 v: 2,
                 runId: "first-conversion",
                 phase: "pending",
-                target: "releases/active/o",
+                target: "releases/active/aurotrone",
                 previous: npmRoot,
                 version: "1.2.3",
                 createdAt: 0,
@@ -111,7 +111,7 @@ describe("Gateway install resident entrypoint", () => {
           }
           if (layout === "legacy") {
             fs.writeFileSync(
-              path.join(npmRoot, "o.mjs"),
+              path.join(npmRoot, "aurotrone.mjs"),
               gitReleaseForwardingEntry(launcher),
             );
           }
@@ -143,7 +143,7 @@ describe("Gateway install PATH preservation", () => {
       );
       mocks.buildServiceEnvironment.mockImplementation(serviceEnv.buildServiceEnvironment);
       const executable = "/opt/homebrew/bin/node";
-      const programArguments = [executable, "/opt/o/dist/index.js", "gateway"];
+      const programArguments = [executable, "/opt/aurotrone/dist/index.js", "gateway"];
       mocks.resolveGatewayProgramArguments.mockResolvedValue({ programArguments });
 
       const existingCommand = {
@@ -155,7 +155,7 @@ describe("Gateway install PATH preservation", () => {
       const plan = await buildPlan({
         platform: "darwin",
         runtimePath: executable,
-        serviceCli: { executable, entrypoint: "/Users/test/.local/bin/o" },
+        serviceCli: { executable, entrypoint: "/Users/test/.local/bin/aurotrone" },
         existingCommand,
         existingEnvironment: existingCommand.environment,
       });
@@ -186,15 +186,15 @@ describe("Gateway install PATH preservation", () => {
         fs.mkdirSync(path.join(packageRoot, "dist"), { recursive: true });
         fs.mkdirSync(path.join(packageRoot, "bin"));
         fs.writeFileSync(path.join(packageRoot, "package.json"), '{"name":"aurotrone"}');
-        fs.writeFileSync(path.join(packageRoot, "o.mjs"), "");
+        fs.writeFileSync(path.join(packageRoot, "aurotrone.mjs"), "");
         fs.writeFileSync(path.join(packageRoot, "dist", "index.js"), "");
         fs.symlinkSync(
-          path.join(packageRoot, "o.mjs"),
+          path.join(packageRoot, "aurotrone.mjs"),
           path.join(packageRoot, "bin", "aurotrone"),
         );
       }
       const executable = path.join(root, "runtime", "node");
-      const entrypoint = path.join(root, "retained", "o.mjs");
+      const entrypoint = path.join(root, "retained", "aurotrone.mjs");
       const originalArgv = process.argv;
       process.argv = [process.execPath, path.join(root, "installer", "src", "entry.ts")];
       try {
@@ -363,10 +363,10 @@ describe("Gateway install PATH preservation", () => {
     },
     {
       name: "a new installation with a shared runtime",
-      existingPath: "/opt/node/bin:/opt/o-a/bin:/usr/local/bin:/usr/bin:/bin",
-      nextPath: "/opt/node/bin:/opt/o-b/bin:/usr/local/bin:/usr/bin:/bin",
+      existingPath: "/opt/node/bin:/opt/aurotrone-a/bin:/usr/local/bin:/usr/bin:/bin",
+      nextPath: "/opt/node/bin:/opt/aurotrone-b/bin:/usr/local/bin:/usr/bin:/bin",
       expectedPath:
-        "/opt/o-b/bin:/opt/node/bin:/opt/o-a/bin:/usr/local/bin:/usr/bin:/bin",
+        "/opt/aurotrone-b/bin:/opt/node/bin:/opt/aurotrone-a/bin:/usr/local/bin:/usr/bin:/bin",
     },
     {
       name: "regenerated HOME tools beneath the service temporary root",
@@ -398,10 +398,10 @@ describe("Gateway install PATH preservation", () => {
       TMPDIR: "/tmp",
     });
     mocks.resolveGatewayProgramArguments.mockResolvedValue({
-      programArguments: ["/opt/node/bin/node", "/opt/o-b/dist/index.js", "gateway"],
+      programArguments: ["/opt/node/bin/node", "/opt/aurotrone-b/dist/index.js", "gateway"],
     });
     const existingCommand = {
-      programArguments: ["/opt/node/bin/node", "/opt/o-a/dist/index.js", "gateway"],
+      programArguments: ["/opt/node/bin/node", "/opt/aurotrone-a/dist/index.js", "gateway"],
       environment: { PATH: testCase.existingPath },
     };
     const plan = await buildPlan({
@@ -423,10 +423,10 @@ describe("Gateway install PATH preservation", () => {
         TMPDIR: "/tmp",
       });
       mocks.resolveGatewayProgramArguments.mockResolvedValue({
-        programArguments: ["/opt/node-b/bin/node", "/opt/o/dist/index.js", "gateway"],
+        programArguments: ["/opt/node-b/bin/node", "/opt/aurotrone/dist/index.js", "gateway"],
       });
       const existingCommand = {
-        programArguments: ["/opt/node-a/bin/node", "/opt/o/dist/index.js", "gateway"],
+        programArguments: ["/opt/node-a/bin/node", "/opt/aurotrone/dist/index.js", "gateway"],
         environment: { PATH: "/opt/node-a/bin:/Users/test/.local/bin:/opt/homebrew/bin:/usr/bin" },
       };
       const plan = await buildPlan({

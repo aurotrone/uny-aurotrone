@@ -1,6 +1,6 @@
 import "../../test-utils/prepare-compiled-subprocesses.js";
 import { registerGatewayThreadDatabaseProbeTests } from "../../../test/helpers/gateway-thread-database-probe.js";
-import { stateLeasePostgresRuntimeEntrypoint } from "../../state/o-state-lease-runtime.test-support.js";
+import { stateLeasePostgresRuntimeEntrypoint } from "../../state/aurotrone-state-lease-runtime.test-support.js";
 
 registerGatewayThreadDatabaseProbeTests({
   suiteName: "native plugin lifecycle leases",

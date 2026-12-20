@@ -729,7 +729,7 @@ export function TalkSettingsPage(props: TalkSettingsPageProps) {
     return () => voiceWake.flush();
   });
   return (
-    <o-talk-settings>
+    <aurotrone-talk-settings>
       <Talk
         presentationRetired={props.presentationRetired}
         nativeDeviceSettings={context.nativeDeviceSettings}
@@ -782,6 +782,6 @@ export function TalkSettingsPage(props: TalkSettingsPageProps) {
         )}
         editor={props.buildEditor?.()}
       />
-    </o-talk-settings>
+    </aurotrone-talk-settings>
   );
 }

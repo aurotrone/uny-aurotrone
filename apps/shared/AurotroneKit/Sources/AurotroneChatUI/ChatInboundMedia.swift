@@ -4,7 +4,7 @@ import Foundation
 /// through the Gateway's assistant-media route as thumbnails
 /// (ui/src/pages/chat/components/chat-message-local-media.ts:23-55,
 /// ui/src/app/assistant-media.ts:10-35); the iOS transport reads the same route.
-public enum OChatInboundMedia {
+public enum AurotroneChatInboundMedia {
     private static let prefix = "media://inbound/"
     /// The largest rendition (src/shared/chat-image-renditions.ts:1). The Gateway meets each
     /// rendition's byte budget only by halving the size (managed-image-thumbnail-cache.ts:18-46), so a
@@ -31,11 +31,11 @@ public enum OChatInboundMedia {
         return source
     }
 
-    /// `<origin><base>/__o__/assistant-media?source=…&variant=thumbnail&width=1920&v=4`, the
+    /// `<origin><base>/__aurotrone__/assistant-media?source=…&variant=thumbnail&width=1920&v=4`, the
     /// URL the web builds for an inbound image (chat-message-local-media.ts:39-55).
     public static func thumbnailURL(
         source: String,
-        context: OChatSourceContext,
+        context: AurotroneChatSourceContext,
         sessionKey: String,
         agentID: String?) -> URL?
     {
@@ -48,7 +48,7 @@ public enum OChatInboundMedia {
     }
 
     public static func tileThumbnailURL(
-        source: String, context: OChatSourceContext, sessionKey: String, agentID: String?) -> URL?
+        source: String, context: AurotroneChatSourceContext, sessionKey: String, agentID: String?) -> URL?
     {
         self.url(source: source, context: context, sessionKey: sessionKey, agentID: agentID, thumbnailWidth: 480)
     }
@@ -57,7 +57,7 @@ public enum OChatInboundMedia {
     /// reads (chat-message-local-media.ts:39-55 with no `variant`).
     public static func originalURL(
         source: String,
-        context: OChatSourceContext,
+        context: AurotroneChatSourceContext,
         sessionKey: String,
         agentID: String?) -> URL?
     {
@@ -66,7 +66,7 @@ public enum OChatInboundMedia {
 
     private static func url(
         source: String,
-        context: OChatSourceContext,
+        context: AurotroneChatSourceContext,
         sessionKey: String,
         agentID: String?,
         thumbnailWidth: Int?) -> URL?
@@ -80,7 +80,7 @@ public enum OChatInboundMedia {
             query += [("variant", "thumbnail"), ("width", String(thumbnailWidth)), ("v", "4")]
         }
         let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-._~"))
-        url.percentEncodedPath = context.basePath + "/__o__/assistant-media"
+        url.percentEncodedPath = context.basePath + "/__aurotrone__/assistant-media"
         url.percentEncodedQuery = query.map { name, value in
             "\(name)=\(value.addingPercentEncoding(withAllowedCharacters: allowed) ?? "")"
         }.joined(separator: "&")

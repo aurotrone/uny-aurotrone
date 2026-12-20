@@ -44,7 +44,7 @@ vi.mock("./exec-file.js", () => ({ execFileUtf8 }));
 
 import { readSystemdDefinitionMutationCapability } from "./systemd-definition-mutation.js";
 import { assertNoSystemSystemdOwnership } from "./systemd-system.js";
-const gatewayUnit = "o-gateway.service";
+const gatewayUnit = "aurotrone-gateway.service";
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -65,7 +65,7 @@ it.each([
 ])(
   "fails closed for $ownership system ownership before user inspection",
   async ({ ownership, kind }) => {
-    const unitName = "o-owned.service";
+    const unitName = "aurotrone-owned.service";
     state.systemctl = result(
       ownership === "loaded" ? "loaded" : "not-found",
       "manager-secret-canary",
@@ -73,8 +73,8 @@ it.each([
     );
 
     const capability = await readSystemdDefinitionMutationCapability({
-      HOME: "/home/o-test",
-      AUROTRONE_STATE_DIR: "/state/o-test",
+      HOME: "/home/aurotrone-test",
+      AUROTRONE_STATE_DIR: "/state/aurotrone-test",
       AUROTRONE_SYSTEMD_UNIT: unitName,
       AUROTRONE_SERVICE_KIND: "node",
     });
@@ -118,7 +118,7 @@ it("shares one timeout budget across system-manager ownership probes", async () 
 it.each(["exit", "timeout"] as const)(
   "accepts system-manager absence only after a completed query (%s)",
   async (termination) => {
-    const detail = "Unit o-gateway.service could not be found.";
+    const detail = "Unit aurotrone-gateway.service could not be found.";
     state.systemctl = { stdout: "", stderr: detail, code: 1, termination };
 
     const inspection = assertNoSystemSystemdOwnership(gatewayUnit);
@@ -167,7 +167,7 @@ it.each(["/etc", "/usr/lib"])("renders safe recovery for units in %s", async (pr
   });
   expect(String(error)).toContain("--force does not override system ownership");
   if (prefix === "/etc") {
-    expect(String(error)).toContain("systemctl disable --now o-gateway.service");
+    expect(String(error)).toContain("systemctl disable --now aurotrone-gateway.service");
     expect(String(error)).toContain(`rm ${unitPath}`);
   } else {
     expect(String(error)).toContain("uninstall or reconfigure the package, generator");

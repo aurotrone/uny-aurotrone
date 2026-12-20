@@ -52,7 +52,7 @@ function fixture() {
   const artifacts = path.join(root, "artifacts");
   const state = path.join(root, "state");
   fs.mkdirSync(artifacts);
-  fs.mkdirSync(path.join(root, "o-upgrade-survivor"));
+  fs.mkdirSync(path.join(root, "aurotrone-upgrade-survivor"));
   fs.mkdirSync(path.join(state, "state"), { recursive: true });
   return {
     root,
@@ -64,7 +64,7 @@ function fixture() {
       TMPDIR: root,
       NODE_OPTIONS: "--no-warnings",
       AUROTRONE_STATE_DIR: state,
-      AUROTRONE_CONFIG_PATH: path.join(state, "o.json"),
+      AUROTRONE_CONFIG_PATH: path.join(state, "aurotrone.json"),
       GATEWAY_AUTH_TOKEN_REF: "fixture-activation-token",
       AUROTRONE_UPGRADE_SURVIVOR_RUNTIME_ROOT: root,
       AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT: artifacts,
@@ -475,7 +475,7 @@ function pluginPolicyReceipt() {
 function policySuccessSummary(pluginPolicy: unknown) {
   return {
     status: "passed",
-    baseline: { spec: "o@2026.9.2", version: "2026.9.2" },
+    baseline: { spec: "aurotrone@2026.9.2", version: "2026.9.2" },
     candidate: { kind: "tarball", version: "2026.9.6" },
     scenario: "legacy-operator-state",
     installedVersion: "2026.9.6",
@@ -519,12 +519,12 @@ it("publishes the allowlisted sole-policy proof and redacted logs", () => {
   write(path.join(f.artifacts, "summary.json"), policySuccessSummary({ ...policy, privateBody }));
   write(path.join(f.artifacts, "webhooks-only-policy/result.json"), policy);
   write(path.join(f.artifacts, "webhooks-only-policy/update.json"), { warning: `token=${secret}` });
-  write(path.join(f.artifacts, "webhooks-only-policy/o.json"), { privateBody, secret });
+  write(path.join(f.artifacts, "webhooks-only-policy/aurotrone.json"), { privateBody, secret });
   const report = capture(f, "passed");
   expect(report.pluginPolicy).toEqual(policy);
   expect(JSON.parse(report.logs["webhooks-only-policy/result.json"])).toEqual(policy);
   expect(report.logs["webhooks-only-policy/update.json"]).not.toContain(secret);
-  expect(report.logs).not.toHaveProperty("webhooks-only-policy/o.json");
+  expect(report.logs).not.toHaveProperty("webhooks-only-policy/aurotrone.json");
 });
 
 it.each([
@@ -552,7 +552,7 @@ it.each(["failed", "passed"] as const)(
     const f = fixture();
     write(path.join(f.artifacts, "summary.json"), {
       status: "passed",
-      baseline: { spec: "o@2026.9.6", version: "2026.9.6" },
+      baseline: { spec: "aurotrone@2026.9.6", version: "2026.9.6" },
       candidate: { kind: "tarball", version: "2026.9.5" },
       scenario: "custom-plugin-siblings",
       installedVersion: "2026.9.5",
@@ -603,7 +603,7 @@ function integrityFixture(
     ...telemetry,
   };
   fs.writeFileSync(
-    path.join(f.root, "o-upgrade-survivor", "gateway.jsonl"),
+    path.join(f.root, "aurotrone-upgrade-survivor", "gateway.jsonl"),
     JSON.stringify({
       0: JSON.stringify({ subsystem: "update/package-integrity" }),
       1: observation,
@@ -623,7 +623,7 @@ it("captures only the actual baseline updater's released integrity envelope and 
     version: "2026.9.4",
     type: "module",
   });
-  const entry = path.join(f.root, "o.mjs");
+  const entry = path.join(f.root, "aurotrone.mjs");
   fs.writeFileSync(
     entry,
     `import fs from "node:fs";
@@ -640,7 +640,7 @@ const records = [facts,
   1: {...identity, ...event}, 2: event.event, message: event.event,
   _meta: {logLevelName: "DEBUG", path: ${JSON.stringify(privateBody)}}})));
 records.push({0: "{ordinary non-JSON log argument"});
-fs.writeFileSync(${JSON.stringify(path.join(f.root, "o-upgrade-survivor", "gateway.jsonl"))},
+fs.writeFileSync(${JSON.stringify(path.join(f.root, "aurotrone-upgrade-survivor", "gateway.jsonl"))},
   records.map(record => JSON.stringify(record)).join("\\n") + "\\n");
 process.exit(1);`,
   );
@@ -709,7 +709,7 @@ it.each(invalidIntegrityCases)(
   ({ identity, telemetry, boundary }) => {
     const f = integrityFixture(identity, telemetry);
     if (boundary) {
-      const log = path.join(f.root, "o-upgrade-survivor", "gateway.jsonl");
+      const log = path.join(f.root, "aurotrone-upgrade-survivor", "gateway.jsonl");
       const line = fs.readFileSync(log, "utf8");
       if (boundary === "symlink") {
         fs.renameSync(log, path.join(f.root, "outside.jsonl"));
@@ -952,13 +952,13 @@ it.each([
     version: "2026.9.5",
     type: "module",
   });
-  const entry = path.join(f.root, "o.mjs");
+  const entry = path.join(f.root, "aurotrone.mjs");
   const uid = process.getuid?.();
-  const doctorRoot = path.join(f.root, uid === undefined ? "aurotrone" : `o-${uid}`);
+  const doctorRoot = path.join(f.root, uid === undefined ? "aurotrone" : `aurotrone-${uid}`);
   fs.mkdirSync(doctorRoot, { mode: 0o700 });
   const resultPath = path.join(
     doctorRoot,
-    `o-update-doctor-${process.pid}-${randomUUID()}.json`,
+    `aurotrone-update-doctor-${process.pid}-${randomUUID()}.json`,
   );
   const result = {
     status: "error",
@@ -1081,7 +1081,7 @@ it("projects retained-import obligations and archive receipts without reading se
   const archive = path.join(f.state, "agents/main/session-sqlite-import-archive/retained.jsonl");
   write(store, { privateBody });
   fs.writeFileSync(transcript, privateBody);
-  const dbPath = path.join(f.state, "state/o.sqlite");
+  const dbPath = path.join(f.state, "state/aurotrone.sqlite");
   const db = new DatabaseSync(dbPath);
   db.exec(
     "PRAGMA user_version=20; CREATE TABLE migration_runs(id TEXT, status TEXT, report_json TEXT); CREATE TABLE migration_sources(migration_kind TEXT, source_path TEXT, source_sha256 TEXT, status TEXT, removed_source INTEGER, report_json TEXT);",
@@ -1118,7 +1118,7 @@ it("projects retained-import obligations and archive receipts without reading se
       {
         agentId: "main",
         storePath: store,
-        sqlitePath: path.join(f.state, "agents/main/agent/o-agent.sqlite"),
+        sqlitePath: path.join(f.state, "agents/main/agent/aurotrone-agent.sqlite"),
         validationBeforeArchive: "passed",
         plannedMoves: [{ kind: "transcript", sourcePath: transcript, archivePath: archive }],
         completedMoves: [],
@@ -1184,7 +1184,7 @@ it("omits unsafe files without following state or log symlinks", () => {
   const f = fixture();
   const outside = path.join(f.root, "outside");
   fs.writeFileSync(outside, privateBody);
-  fs.symlinkSync(outside, path.join(f.state, "state/o.sqlite"));
+  fs.symlinkSync(outside, path.join(f.state, "state/aurotrone.sqlite"));
   fs.symlinkSync(f.root, path.join(f.state, "session-sqlite-migration-runs"));
   fs.writeFileSync(path.join(f.root, "baseline-gateway.log"), privateBody);
   fs.symlinkSync(f.root, path.join(f.artifacts, "missing-load-path"));
@@ -1302,7 +1302,7 @@ it.each([false, true])(
   "preserves the WAL database family with existing sidecars: %s",
   (sidecars) => {
     const f = fixture();
-    const dbPath = path.join(f.state, "state/o.sqlite");
+    const dbPath = path.join(f.state, "state/aurotrone.sqlite");
     const database = new DatabaseSync(dbPath);
     try {
       database.exec(

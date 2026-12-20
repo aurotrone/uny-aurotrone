@@ -4,13 +4,13 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { flushLogger, getLogger, resetLogger, setLoggerOverride } from "../logging/logger.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
 import {
-  closeOStateDatabaseForTest,
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import * as stateWorker from "../state/o-state-worker-store.js";
+  closeAurotroneStateDatabaseForTest,
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import * as stateWorker from "../state/aurotrone-state-worker-store.js";
 import { acquireFileLockSync } from "./file-lock-manager.js";
 import { resolveGatewayStateOwnerPath } from "./gateway-state-owner.js";
 import {
@@ -31,17 +31,17 @@ function consumeGatewayRestartIntentPayload(
 }
 
 const tempDirs: string[] = [];
-type GatewayRestartIntentDatabase = Pick<OStateKyselyDatabase, "gateway_restart_intent">;
+type GatewayRestartIntentDatabase = Pick<AurotroneStateKyselyDatabase, "gateway_restart_intent">;
 
 function createIntentEnv(initialize = true): NodeJS.ProcessEnv {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "o-restart-intent-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-restart-intent-"));
   tempDirs.push(dir);
   const env = {
     ...process.env,
     AUROTRONE_STATE_DIR: dir,
   };
   if (initialize) {
-    openOStateDatabase({ env });
+    openAurotroneStateDatabase({ env });
   }
   return env;
 }
@@ -51,7 +51,7 @@ function legacyIntentPath(env: NodeJS.ProcessEnv): string {
 }
 
 function readIntentRow(env: NodeJS.ProcessEnv) {
-  const { db } = openOStateDatabase({ env });
+  const { db } = openAurotroneStateDatabase({ env });
   const stateDb = getNodeSqliteKysely<GatewayRestartIntentDatabase>(db);
   return executeSqliteQueryTakeFirstSync(
     db,
@@ -70,7 +70,7 @@ function insertIntentRow(
     reason?: string | null;
   },
 ) {
-  const { db } = openOStateDatabase({ env });
+  const { db } = openAurotroneStateDatabase({ env });
   const stateDb = getNodeSqliteKysely<GatewayRestartIntentDatabase>(db);
   const now = Date.now();
   executeSqliteQuerySync(
@@ -93,8 +93,8 @@ describe("gateway restart intent", () => {
     vi.restoreAllMocks();
     await flushLogger();
     resetLogger();
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     for (const dir of tempDirs.splice(0)) {
       fs.rmSync(dir, { force: true, recursive: true });
     }
@@ -103,7 +103,7 @@ describe("gateway restart intent", () => {
   it("warns with the storage error and keeps cleanup nonthrowing when deletion fails", () => {
     const env = createIntentEnv();
     expect(writeGatewayRestartIntentSync({ env, targetPid: process.pid })).toBe(true);
-    const { db } = openOStateDatabase({ env });
+    const { db } = openAurotroneStateDatabase({ env });
     db.exec(`CREATE TRIGGER deny_intent_cleanup BEFORE DELETE ON gateway_restart_intent
       BEGIN SELECT RAISE(ABORT, 'restart intent cleanup denied'); END`);
     const pending = readIntentRow(env);
@@ -143,7 +143,7 @@ describe("gateway restart intent", () => {
     expect(
       writeGatewayRestartIntentSync({ env, targetPid: process.pid, reason: "gateway.restart" }),
     ).toBe(true);
-    const { path: filename } = openOStateDatabase({ env });
+    const { path: filename } = openAurotroneStateDatabase({ env });
     const foreign = new DatabaseSync(filename);
     try {
       foreign.exec("BEGIN IMMEDIATE");
@@ -177,8 +177,8 @@ describe("gateway restart intent", () => {
     expect(
       writeGatewayRestartIntentSync({ env, targetPid: process.pid, reason: "gateway.restart" }),
     ).toBe(true);
-    const execute = stateWorker.runOStateWorkerOperation;
-    vi.spyOn(stateWorker, "runOStateWorkerOperation").mockImplementationOnce(
+    const execute = stateWorker.runAurotroneStateWorkerOperation;
+    vi.spyOn(stateWorker, "runAurotroneStateWorkerOperation").mockImplementationOnce(
       async (...args) => {
         await execute(...args);
         throw new Error("ordinary reply lost after native settlement");
@@ -190,9 +190,9 @@ describe("gateway restart intent", () => {
 
   it("records restart options while an older Gateway owns a pending-migration database", () => {
     const env = createIntentEnv();
-    const database = openOStateDatabase({ env });
+    const database = openAurotroneStateDatabase({ env });
     const filename = database.path;
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     const db = new DatabaseSync(filename);
     db.exec("PRAGMA user_version=15; UPDATE schema_meta SET schema_version=15");
     const before = db.prepare("SELECT * FROM sqlite_schema ORDER BY name").all();

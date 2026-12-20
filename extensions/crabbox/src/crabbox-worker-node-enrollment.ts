@@ -1,5 +1,5 @@
-import type { WorkerProvider } from "o/plugin-sdk/plugin-entry";
-import { shellEscape } from "o/plugin-sdk/string-normalization-runtime";
+import type { WorkerProvider } from "aurotrone/plugin-sdk/plugin-entry";
+import { shellEscape } from "aurotrone/plugin-sdk/string-normalization-runtime";
 import { createCrabboxXfceSessionEnvironment } from "./crabbox-worker-desktop-setup.js";
 import { createCrabboxNodeProcessRuntime } from "./crabbox-worker-node-process.js";
 import {
@@ -67,13 +67,13 @@ export function createCrabboxInspectedEnrollmentSetup(params: {
 process.stdout.write(JSON.stringify(value?.baseCommit === ${JSON.stringify(params.baseCommit)} ? value : null));`;
   return `set -eu
 ${CRABBOX_RUNTIME_NODE_PATH}
-o_completion=$(
+aurotrone_completion=$(
   unset ${Object.keys(params.enrollment.forwardedEnv).join(" ")}
   ${params.inspection}
 )
-o_completion=$(printf '%s' "$o_completion" | node -e ${shellEscape(verdict)})
-printf '%s' "$o_completion"
-if [ "$o_completion" != null ]; then
+aurotrone_completion=$(printf '%s' "$aurotrone_completion" | node -e ${shellEscape(verdict)})
+printf '%s' "$aurotrone_completion"
+if [ "$aurotrone_completion" != null ]; then
   (
 ${params.enrollment.command}
   ) >&2
@@ -205,10 +205,10 @@ const failureMessage = (artifact, failedPhase, code, origin) => "Cloud worker " 
 const setPhase = (next) => {
   if (phase === next) return;
   const now = performance.now();
-  if (phase) console.error("CRABBOX_TIMING:o-bootstrap-" + phase.toLowerCase().replaceAll(" ", "-") + ":" + Math.round(now - phaseStarted));
+  if (phase) console.error("CRABBOX_TIMING:aurotrone-bootstrap-" + phase.toLowerCase().replaceAll(" ", "-") + ":" + Math.round(now - phaseStarted));
   phaseStarted = now;
   phase = next;
-  console.error("CRABBOX_PHASE:o-bootstrap-" + next.toLowerCase().replaceAll(" ", "-"));
+  console.error("CRABBOX_PHASE:aurotrone-bootstrap-" + next.toLowerCase().replaceAll(" ", "-"));
 };
 setPhase("preparation");
 (async () => {
@@ -253,7 +253,7 @@ setPhase("preparation");
   };
   const runtimeRoot = path.join(home, ".aurotrone-worker", "node-runtimes");
   const runtimeDir = path.join(runtimeRoot, bootstrap.sha256);
-  const cli = path.join(runtimeDir, "node_modules", "aurotrone", "o.mjs");
+  const cli = path.join(runtimeDir, "node_modules", "aurotrone", "aurotrone.mjs");
   const pidFile = stateDir && path.join(stateDir, "node.pid");
   const launchFile = stateDir && path.join(stateDir, "node-launch.json");
   const setupFile = stateDir && path.join(stateDir, "setup-code");
@@ -395,7 +395,7 @@ setPhase("preparation");
     if (pin && !/^[a-f0-9]{64}$/.test(pin)) throw new Error("Cloud worker bootstrap TLS fingerprint is invalid");
     const transport = url.protocol === "https:" ? https : http;
     const request = transport.request(url, {
-      agent: false, ...(artifact.representation === "files" ? { method: "POST" } : {}), headers: { authorization: "Bearer " + token, ...(artifact.representation ? { "x-o-artifact": artifact.representation } : {}), ...(artifact.selection !== undefined ? { "content-type": "application/json", "content-length": String(Buffer.byteLength(JSON.stringify(artifact.selection))) } : {}), ...(offset ? { range: "bytes=" + offset + "-" } : {}) }, signal: downloadAbort.signal,
+      agent: false, ...(artifact.representation === "files" ? { method: "POST" } : {}), headers: { authorization: "Bearer " + token, ...(artifact.representation ? { "x-aurotrone-artifact": artifact.representation } : {}), ...(artifact.selection !== undefined ? { "content-type": "application/json", "content-length": String(Buffer.byteLength(JSON.stringify(artifact.selection))) } : {}), ...(offset ? { range: "bytes=" + offset + "-" } : {}) }, signal: downloadAbort.signal,
       ...(pin ? { rejectUnauthorized: false, session: Buffer.alloc(0) } : {}),
     });
     // The response/body readers still reject; keep errors observed between their awaits.
@@ -439,7 +439,7 @@ setPhase("preparation");
       }
       if (artifact.representation && artifact.bytes === undefined) {
         artifact.bytes = Number(response.headers["content-length"]);
-        artifact.sha256 = response.headers["x-o-content-sha256"];
+        artifact.sha256 = response.headers["x-aurotrone-content-sha256"];
         if (!Number.isSafeInteger(artifact.bytes) || artifact.bytes < 1 || artifact.bytes > 512 * 1024 * 1024 || !/^[a-f0-9]{64}$/.test(artifact.sha256)) throw new Error("Cloud worker runtime transfer identity is invalid; rebuild the Gateway");
       }
       if (response.statusCode === 200) {
@@ -611,7 +611,7 @@ setPhase("preparation");
         downloadAbort.signal.throwIfAborted();
         if (bootstrap.install === "npm") {
         let locked = false;
-        const warnUnlocked = (reason) => console.error("CRABBOX_WARNING:o-bootstrap-unlocked-install:" + reason);
+        const warnUnlocked = (reason) => console.error("CRABBOX_WARNING:aurotrone-bootstrap-unlocked-install:" + reason);
         if (installLock) {
           try {
             setPhase("lock download");
@@ -620,7 +620,7 @@ setPhase("preparation");
             if (assembledRuntime) {
               const lockPath = path.join(installDir, "package-lock.json");
               const lock = JSON.parse(fs.readFileSync(lockPath, "utf8"));
-              lock.packages["node_modules/o"].integrity = "sha512-" + assembledRuntime.integrity;
+              lock.packages["node_modules/aurotrone"].integrity = "sha512-" + assembledRuntime.integrity;
               fs.writeFileSync(lockPath, JSON.stringify(lock));
             }
             locked = true;

@@ -4,7 +4,7 @@ import { redactSensitiveUrlLikeString } from "@aurotrone/net-policy/redact-sensi
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
 import { sanitizeForLog } from "../../../packages/terminal-core/src/ansi.js";
 import { getAgentWorkspaceAccess } from "../../agents/workspace-access.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { acquireGitSource } from "../../infra/git-source.js";
 import { sanitizeHostExecEnv } from "../../infra/host-env-security.js";
@@ -36,7 +36,7 @@ type SkillSourceInstallParams = {
   force?: boolean;
   timeoutMs?: number;
   logger?: Logger;
-  config?: OConfig;
+  config?: AurotroneConfig;
   onInstallPolicyWarning?: InstallSafetyOverrides["onInstallPolicyWarning"];
 };
 
@@ -164,7 +164,7 @@ async function installGitSkill(params: SkillSourceInstallParams): Promise<Instal
     throw new Error(`Unsupported git skill spec: ${params.spec}`);
   }
 
-  return await withInstallWorkspace("o-git-skill-", async (tmpDir) => {
+  return await withInstallWorkspace("aurotrone-git-skill-", async (tmpDir) => {
     const repoDir = path.join(tmpDir, "repo");
     const exportDir = path.join(tmpDir, "export");
     params.logger?.info?.(

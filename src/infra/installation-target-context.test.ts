@@ -1,7 +1,7 @@
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { applyCliProfileEnv } from "../cli/profile.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   getInstallationTarget,
   installationTargetEnv,
@@ -13,7 +13,7 @@ describe("installation target ownership", () => {
   it.each(["default", "custom", "relative", "profile"])(
     "captures the canonical %s installation before selectors change",
     async (selector) => {
-      await withOTestState({ layout: "home" }, async (state) => {
+      await withAurotroneTestState({ layout: "home" }, async (state) => {
         const env: NodeJS.ProcessEnv = { HOME: state.home };
         let stateDir = state.stateDir;
         let configPath = state.configPath;

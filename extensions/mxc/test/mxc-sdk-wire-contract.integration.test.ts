@@ -2,8 +2,8 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
-import { tempWorkspace } from "o/plugin-sdk/temp-path";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import { tempWorkspace } from "aurotrone/plugin-sdk/temp-path";
 import { describe, expect, onTestFinished, test } from "vitest";
 import { resolveConfig } from "../src/config.js";
 import { createMxcSandboxBackendHandle } from "../src/mxc-backend.js";
@@ -32,7 +32,7 @@ describeOnWindows("MXC SDK wire contract", () => {
     mkdirSync(agentWorkspaceDir);
     const handle = createMxcSandboxBackendHandle({
       config: resolveConfig({ network: variant.network, timeoutSeconds: 30 }),
-      runtimeId: "o-mxc-wire-contract",
+      runtimeId: "aurotrone-mxc-wire-contract",
       workdir,
       agentWorkspaceDir,
       workspaceAccess: variant.workspaceAccess,

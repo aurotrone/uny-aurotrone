@@ -2,9 +2,9 @@ import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
 import { TranscriptsStore } from "../transcripts/store.js";
 import type { TranscriptUtterance } from "../transcripts/types.js";
 import {
@@ -19,15 +19,15 @@ type UtteranceHandler = (row: TranscriptUtterance) => void;
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     vi.useRealTimers();
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     cleanup();
   }),
 );
 
 it("retains provenance on existing utterance rows and subscriber replay, not on pending or observation-only revisions", async () => {
   vi.useFakeTimers({ now: new Date("2026-09-01T00:00:00.000Z") });
-  const stateDir = tempDirs.make("o-meeting-provenance-");
+  const stateDir = tempDirs.make("aurotrone-meeting-provenance-");
   const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
   const makeStore = () => new TranscriptsStore(path.join(stateDir, "transcripts"), { env });
   const store = makeStore();
@@ -124,8 +124,8 @@ it("retains provenance on existing utterance rows and subscriber replay, not on 
   }
 
   vi.useRealTimers();
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
   const reopened = makeStore();
   const descriptor = await reopened.readSession(session.id);
   expect(descriptor?.stoppedAt).toBeDefined();

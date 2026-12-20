@@ -45,7 +45,7 @@ function createHost(mode: "chip" | "roster" = "roster", snapshot?: Partial<Sideb
   const gateway = createGatewayHarness(createTestGatewayClient(async () => ({})));
   const context = createContext(gateway.gateway, createSessions("main", []));
   const container = document.createElement("div");
-  const props = document.createElement("o-app-sidebar") as AppSidebarElement;
+  const props = document.createElement("aurotrone-app-sidebar") as AppSidebarElement;
   props.sidebarAgentsMode = mode;
   const host = new AppSidebarOwner(context, props);
   host.sessionPullRequests = {
@@ -162,7 +162,7 @@ it("paints the restored roster and workspace before live data arrives", async ()
   await import("./sidebar-agent-roster.tsx");
   await waitForSolid(() =>
     expect(
-      dom.present('aside[data-snapshot-state="cached"]', "o-sidebar-agent-roster"),
+      dom.present('aside[data-snapshot-state="cached"]', "aurotrone-sidebar-agent-roster"),
     ).toEqual([true, true]),
   );
   await waitForSolid(() => expect(dom.text('[data-agent-group="main"]')).toContain("Harbor"));
@@ -337,7 +337,7 @@ it.each(["owner", "icon"] as const)(
       icon: kind === "icon" ? "book" : undefined,
       owner: { actor: { type: "human", id: "ada", label: "Ada" } },
     });
-    const chip = dom.query("o-session-owner-chip");
+    const chip = dom.query("aurotrone-session-owner-chip");
     flush();
     const content = dom.query(".session-glyph__content")!;
     const artwork = content.firstElementChild;
@@ -397,10 +397,10 @@ it("materializes the archive hint on hover without changing the action name", ()
   const name = archive.getAttribute("aria-label");
   const hint = archive.title;
   expect(hint).not.toBe("");
-  expect(dom.query("o-tooltip")).toBeNull();
+  expect(dom.query("aurotrone-tooltip")).toBeNull();
 
   archive.dispatchEvent(new MouseEvent("pointerover", { bubbles: true }));
-  const tooltip = document.querySelector("o-tooltip");
+  const tooltip = document.querySelector("aurotrone-tooltip");
   expect(tooltip?.content).toBe(hint);
   expect(archive.getAttribute("aria-label")).toBe(name);
 });
@@ -414,7 +414,7 @@ it("renders the saved chip identity before agent discovery without reviving anot
     brand: { ...emptySnapshot.brand, agentId: "main", name: "Harbor", textAvatar: "⚓" },
   });
   const update = mountObservedHost(host, container, renderSidebarAgentCard);
-  const card = dom.query("o-sidebar-agent-card");
+  const card = dom.query("aurotrone-sidebar-agent-card");
   expect(card).not.toBeNull();
   await waitForSolid(() => {
     expect(dom.query(".sidebar-workspace-header")).toBeNull();
@@ -423,13 +423,13 @@ it("renders the saved chip identity before agent discovery without reviving anot
     );
     expect(card!.querySelector("[data-avatar='⚓']")).not.toBeNull();
   });
-  expect(dom.query("o-tooltip")).toBeNull();
+  expect(dom.query("aurotrone-tooltip")).toBeNull();
   host.sessionKey = "agent:other:thread";
   context.agentSelection.set("other");
   update();
-  expect(dom.query("o-sidebar-agent-card")).toBeNull();
+  expect(dom.query("aurotrone-sidebar-agent-card")).toBeNull();
   expect(dom.query(".sidebar-workspace-header")).not.toBeNull();
-  expect(dom.query("o-tooltip")).toBeNull();
+  expect(dom.query("aurotrone-tooltip")).toBeNull();
 });
 
 it("keeps the rendered preview slot after caching without restoring live run authority", () => {

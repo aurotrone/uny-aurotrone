@@ -10,7 +10,7 @@ Deploy Aurotrone on Northflank with a one-click template and access it through t
 
 ## How to get started
 
-1. Click [Deploy Aurotrone](https://northflank.com/stacks/deploy-o) to open the template.
+1. Click [Deploy Aurotrone](https://northflank.com/stacks/deploy-aurotrone) to open the template.
 2. Create an [account on Northflank](https://app.northflank.com/signup) if you don't already have one.
 3. Click **Deploy Aurotrone now**.
 4. Set these required environment variables:
@@ -20,7 +20,7 @@ Deploy Aurotrone on Northflank with a one-click template and access it through t
 5. Click **Deploy stack** to build and run the Aurotrone template.
 6. Wait for the deployment to complete, then click **View resources**.
 7. Open the Aurotrone service.
-8. Open the public Aurotrone URL at `/o` and connect using the configured shared secret. This template uses `AUROTRONE_GATEWAY_TOKEN` by default; if you replace it with password auth, use that password instead.
+8. Open the public Aurotrone URL at `/aurotrone` and connect using the configured shared secret. This template uses `AUROTRONE_GATEWAY_TOKEN` by default; if you replace it with password auth, use that password instead.
 
 From the Northflank shell, run the read-only deployment preflight:
 
@@ -35,7 +35,7 @@ aurotrone doctor --json
 
 ## Connect a channel
 
-Use the Control UI at `/o`, or run `aurotrone onboard` via SSH for channel setup instructions:
+Use the Control UI at `/aurotrone`, or run `aurotrone onboard` via SSH for channel setup instructions:
 
 - [Telegram](/channels/telegram) (fastest, just a bot token)
 - [Discord](/channels/discord)

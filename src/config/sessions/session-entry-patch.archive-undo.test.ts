@@ -5,8 +5,8 @@ import {
   prepareSessionEntryPatch,
   upsertSessionEntry,
 } from "../../plugin-sdk/session-store-runtime.js";
-import { runOAgentWriteTransaction } from "../../state/o-agent-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { runAurotroneAgentWriteTransaction } from "../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { writeSessionEntry } from "./session-accessor.sqlite-entry-store.js";
 import {
   applySessionEntryOperation,
@@ -20,7 +20,7 @@ function archivedFixture() {
   const options = { agentId: f.scope.agentId, path: f.scope.storePath };
   const receipt = { digest: "test-archive-digest", expiresAt: Date.now() + 3_600_000 };
   const archive = (kind: "archive" | "undo") =>
-    runOAgentWriteTransaction(
+    runAurotroneAgentWriteTransaction(
       (database) =>
         writeSessionEntry(
           database,
@@ -38,7 +38,7 @@ function archivedFixture() {
 }
 
 it("preserves Archive Undo across omitted fields and rejected or null reducers", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const f = archivedFixture();
     const options = { skipMaintenance: true, preserveActivity: true };
     await applySessionEntryPatch({ ...f.scope, ...options, patch: { label: "SDK rename" } });
@@ -87,7 +87,7 @@ it("preserves Archive Undo across omitted fields and rejected or null reducers",
 it.each(["public-fields", "callback", "compound", "SDK upsert", "native replace"] as const)(
   "invalidates Archive Undo on a successful %s write even when the entry is unchanged",
   async (kind) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const f = archivedFixture();
       const options = { skipMaintenance: true, preserveActivity: true };
       await applySessionEntryOperation(
@@ -133,7 +133,7 @@ it.each(["public-fields", "callback", "compound", "SDK upsert", "native replace"
 );
 
 it.each(["raw", "typed"] as const)("Doctor %s rewrites retire only affected Undo", async (kind) => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const f = archivedFixture();
     const rewrite = (patch: { label?: string; pinnedAt?: number }) => {
       const target = { scope: f.scope, sessionKeys: [f.scope.sessionKey] };

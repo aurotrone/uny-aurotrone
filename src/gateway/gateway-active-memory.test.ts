@@ -15,14 +15,14 @@ import {
   readRequestText,
 } from "../../test/helpers/gateway-integration-fixtures.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../test/helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../test/helpers/aurotrone-test-instance.js";
 import { createDeferred, withinTest, withTestTimeout } from "../../test/helpers/promise.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { runQaGatewayTestFixture } from "../../test/helpers/qa-gateway-test-lifetime.js";
 import { loadSessionEntryReadOnly } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { generateStoredDeviceIdentity } from "../infra/device-identity-store.js";
 import {
   publicKeyRawBase64UrlFromEd25519Pem,
@@ -60,7 +60,7 @@ describe("Gateway Active Memory", () => {
     "keeps a grounded but terminally failed recall out of the main prompt",
     { timeout: 90_000 },
     (context) => {
-      let instance: OTestInstance | undefined;
+      let instance: AurotroneTestInstance | undefined;
       let client: GatewayClient | undefined;
       let providerServer: ReturnType<typeof createServer> | undefined;
       let tearingDown = false;
@@ -73,7 +73,7 @@ describe("Gateway Active Memory", () => {
           const repoRoot = process.cwd();
           await verifyBuiltGatewayHead(repoRoot, signal);
           signal.throwIfAborted();
-          const home = createTempDir("o-active-memory-gateway-");
+          const home = createTempDir("aurotrone-active-memory-gateway-");
           const workspace = path.join(home, "workspace");
           const memoryFact = "The user's usual lunch is ginger ramen.";
           const mainReply = "ACTIVE_MEMORY_RUNTIME_PROOF_OK";
@@ -196,8 +196,8 @@ describe("Gateway Active Memory", () => {
               },
             },
             tools: { profile: "full" },
-          } satisfies OConfig;
-          instance = await createOTestInstance({
+          } satisfies AurotroneConfig;
+          instance = await createAurotroneTestInstance({
             name: "active-memory-gateway",
             cwd: repoRoot,
             config: cfg,
@@ -283,7 +283,7 @@ describe("Gateway Active Memory", () => {
             agentId: "main",
             sessionKey,
             env: instance.env,
-            storePath: path.join(instance.state.agentDir("main"), "o-agent.sqlite"),
+            storePath: path.join(instance.state.agentDir("main"), "aurotrone-agent.sqlite"),
           });
           const statusLines = entry?.pluginDebugEntries?.find(
             (item) => item.pluginId === "active-memory",

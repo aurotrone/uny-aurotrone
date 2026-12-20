@@ -1,8 +1,8 @@
 import crypto from "node:crypto";
-import { pruneMapToMaxSize } from "o/plugin-sdk/collection-runtime";
-import type { PluginCommandContext } from "o/plugin-sdk/plugin-entry";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
+import type { PluginCommandContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { bindingStoreKey } from "./app-server/session-binding.js";
 import {
   codexDiagnosticsFeedbackState,
@@ -23,7 +23,7 @@ type ParsedDiagnosticsArgs =
   | { action: "cancel"; token: string }
   | { action: "usage" };
 
-const CODEX_DIAGNOSTICS_SOURCE = "o-diagnostics";
+const CODEX_DIAGNOSTICS_SOURCE = "aurotrone-diagnostics";
 const CODEX_DIAGNOSTICS_REASON_MAX_CHARS = 2048;
 const CODEX_DIAGNOSTICS_COOLDOWN_MS = 60_000;
 const CODEX_DIAGNOSTICS_ERROR_MAX_CHARS = 500;

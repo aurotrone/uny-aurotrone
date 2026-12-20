@@ -3,10 +3,10 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { expect, it } from "vitest";
 import {
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { runDoctorSessionSqlite } from "./doctor-session-sqlite.js";
 
 function malform(pathname: string) {
@@ -18,14 +18,14 @@ function malform(pathname: string) {
 it.each([{ agent: "main" }, { allAgents: true }])(
   "recovers a corrupt store in a custom agentDir (%o)",
   async (selection) => {
-    await withOTestState({ label: "doctor-native-recover" }, async (state) => {
+    await withAurotroneTestState({ label: "doctor-native-recover" }, async (state) => {
       const env = state.env;
       const agentDir = path.join(env.AUROTRONE_STATE_DIR!, "custom-main");
       fs.mkdirSync(agentDir, { recursive: true });
       const cfg = { agents: { entries: { main: { agentDir } } } };
-      const dbPath = path.join(agentDir, "o-agent.sqlite");
-      openOAgentDatabase({ agentId: "main", path: dbPath, env });
-      await closeOAgentDatabasesAsync();
+      const dbPath = path.join(agentDir, "aurotrone-agent.sqlite");
+      openAurotroneAgentDatabase({ agentId: "main", path: dbPath, env });
+      await closeAurotroneAgentDatabasesAsync();
       malform(dbPath);
 
       const report = await runDoctorSessionSqlite({ cfg, env, mode: "recover", ...selection });
@@ -40,7 +40,7 @@ it.each([{ agent: "main" }, { allAgents: true }])(
 );
 
 it("still recovers the default-layout store of an agent with a custom agentDir", async () => {
-  await withOTestState({ label: "doctor-native-recover-default" }, async (state) => {
+  await withAurotroneTestState({ label: "doctor-native-recover-default" }, async (state) => {
     const env = state.env;
     const agentDir = path.join(env.AUROTRONE_STATE_DIR!, "custom-main");
     fs.mkdirSync(agentDir, { recursive: true });
@@ -50,10 +50,10 @@ it("still recovers the default-layout store of an agent with a custom agentDir",
       "agents",
       "main",
       "agent",
-      "o-agent.sqlite",
+      "aurotrone-agent.sqlite",
     );
-    openOAgentDatabase({ agentId: "main", path: defaultPath, env });
-    await closeOAgentDatabasesAsync();
+    openAurotroneAgentDatabase({ agentId: "main", path: defaultPath, env });
+    await closeAurotroneAgentDatabasesAsync();
     malform(defaultPath);
 
     const report = await runDoctorSessionSqlite({ cfg, env, mode: "recover", agent: "main" });
@@ -63,7 +63,7 @@ it("still recovers the default-layout store of an agent with a custom agentDir",
 });
 
 it("recovers a corrupt custom agentDir store when the session store is also custom", async () => {
-  await withOTestState({ label: "doctor-native-recover-store" }, async (state) => {
+  await withAurotroneTestState({ label: "doctor-native-recover-store" }, async (state) => {
     const env = state.env;
     const agentDir = path.join(env.AUROTRONE_STATE_DIR!, "custom-main");
     fs.mkdirSync(agentDir, { recursive: true });
@@ -71,9 +71,9 @@ it("recovers a corrupt custom agentDir store when the session store is also cust
       session: { store: path.join(env.AUROTRONE_STATE_DIR!, "shared", "sessions.json") },
       agents: { entries: { main: { agentDir } } },
     };
-    const dbPath = path.join(agentDir, "o-agent.sqlite");
-    openOAgentDatabase({ agentId: "main", path: dbPath, env });
-    await closeOAgentDatabasesAsync();
+    const dbPath = path.join(agentDir, "aurotrone-agent.sqlite");
+    openAurotroneAgentDatabase({ agentId: "main", path: dbPath, env });
+    await closeAurotroneAgentDatabasesAsync();
     malform(dbPath);
 
     const report = await runDoctorSessionSqlite({ cfg, env, mode: "recover", agent: "main" });
@@ -85,7 +85,7 @@ it("recovers a corrupt custom agentDir store when the session store is also cust
 it.each([{ agent: "beta" }, { allAgents: true }])(
   "recovers a custom agentDir store for an agent that shares a session store (%o)",
   async (selection) => {
-    await withOTestState({ label: "doctor-native-recover-shared" }, async (state) => {
+    await withAurotroneTestState({ label: "doctor-native-recover-shared" }, async (state) => {
       const env = state.env;
       const agentDir = path.join(env.AUROTRONE_STATE_DIR!, "custom-beta");
       fs.mkdirSync(agentDir, { recursive: true });
@@ -93,9 +93,9 @@ it.each([{ agent: "beta" }, { allAgents: true }])(
         session: { store: path.join(env.AUROTRONE_STATE_DIR!, "shared", "shared.sqlite") },
         agents: { entries: { main: {}, beta: { agentDir } } },
       };
-      const dbPath = path.join(agentDir, "o-agent.sqlite");
-      openOAgentDatabase({ agentId: "beta", path: dbPath, env });
-      await closeOAgentDatabasesAsync();
+      const dbPath = path.join(agentDir, "aurotrone-agent.sqlite");
+      openAurotroneAgentDatabase({ agentId: "beta", path: dbPath, env });
+      await closeAurotroneAgentDatabasesAsync();
       malform(dbPath);
 
       const report = await runDoctorSessionSqlite({ cfg, env, mode: "recover", ...selection });

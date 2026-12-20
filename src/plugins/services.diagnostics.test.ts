@@ -8,7 +8,7 @@ import {
 } from "../infra/diagnostic-events.js";
 import { createEmptyPluginRegistry } from "./registry.js";
 import { startPluginServices } from "./services.test-support.js";
-import type { OPluginService } from "./types.js";
+import type { AurotronePluginService } from "./types.js";
 
 beforeEach(resetDiagnosticEventsForTest);
 afterEach(resetDiagnosticEventsForTest);
@@ -18,7 +18,7 @@ it.each([undefined, false])(
   async (includePrivateData) => {
     const received = vi.fn();
     const readPrivateData = vi.fn(() => "synthetic private error");
-    const service: OPluginService = {
+    const service: AurotronePluginService = {
       id: "diagnostics-otel",
       start: (ctx) => {
         ctx.internalDiagnostics!.onEvent(

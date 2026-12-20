@@ -107,7 +107,7 @@ export async function runPluginReleasePretagPackCheck(
 ): Promise<void> {
   const timeoutMs = options.timeoutMs ?? PLUGIN_RELEASE_PRETAG_COMMAND_TIMEOUT_MS;
   const targets = collectPluginReleasePretagPackTargets(rootDir);
-  const tempRoot = mkdtempSync(join(tmpdir(), "o-plugin-pretag-pack-"));
+  const tempRoot = mkdtempSync(join(tmpdir(), "aurotrone-plugin-pretag-pack-"));
   const wrapperDir = join(tempRoot, "bin");
   mkdirSync(wrapperDir);
   const auroHubWrapper = join(wrapperDir, "aurohub");

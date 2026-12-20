@@ -14,13 +14,13 @@ const profileMocks = vi.hoisted(() => ({
   })),
 }));
 
-vi.mock("o/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/runtime-config-snapshot")>()),
+vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")>()),
   readRuntimeConfig: () => ({ browser: {} }),
 }));
 
-vi.mock("o/plugin-sdk/process-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/process-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/process-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/process-runtime")>()),
   runCommandBuffered: vi.fn(async () => ({
     termination: "exit",
     code: 0,
@@ -28,7 +28,7 @@ vi.mock("o/plugin-sdk/process-runtime", async (importOriginal) => ({
   })),
 }));
 vi.mock("./chrome.js", () => ({
-  resolveOUserDataDir: () => profileMocks.managedUserDataDir,
+  resolveAurotroneUserDataDir: () => profileMocks.managedUserDataDir,
 }));
 vi.mock("./pw-ai-module.js", () => ({
   getPwAiModule: vi.fn(async () => ({
@@ -58,7 +58,7 @@ const platformDescriptor = Object.getOwnPropertyDescriptor(process, "platform")!
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function createSystemProfileFixture(): string {
-  const homeDir = tempDirs.make("o-system-profile-test-");
+  const homeDir = tempDirs.make("aurotrone-system-profile-test-");
   const root = path.join(homeDir, "Library", "Application Support", "Google", "Chrome");
   const profileDir = path.join(root, "Default", "Network");
   fs.mkdirSync(profileDir, { recursive: true });
@@ -95,8 +95,8 @@ function writeLocalState(root: string, info: Record<string, unknown>) {
 }
 
 function createManagedProfileFixture() {
-  profileMocks.managedUserDataDir = tempDirs.make("o-managed-profile-test-");
-  writeLocalState(profileMocks.managedUserDataDir, { o_mock_keychain: true });
+  profileMocks.managedUserDataDir = tempDirs.make("aurotrone-managed-profile-test-");
+  writeLocalState(profileMocks.managedUserDataDir, { aurotrone_mock_keychain: true });
   const profile = {
     driver: "aurotrone" as const,
     cdpUrl: "http://127.0.0.1:18800",
@@ -124,7 +124,7 @@ function expectSnapshotScratchRemoved() {
 beforeEach(() => {
   Object.defineProperty(process, "platform", { ...platformDescriptor, value: "darwin" });
   profileMocks.cookiesSetManyViaPlaywright.mockClear();
-  profileMocks.tempRoot = tempDirs.make("o-system-cookies-test-");
+  profileMocks.tempRoot = tempDirs.make("aurotrone-system-cookies-test-");
   vi.stubEnv("XDG_CACHE_HOME", profileMocks.tempRoot);
 });
 
@@ -137,7 +137,7 @@ afterEach(() => {
 it.skipIf(process.platform === "win32")(
   "keeps the event loop running while browser data access is parked",
   async () => {
-    const homeDir = tempDirs.make("o-system-profile-parked-");
+    const homeDir = tempDirs.make("aurotrone-system-profile-parked-");
     const root = path.join(homeDir, "Library", "Application Support", "Google", "Chrome");
     fs.mkdirSync(root, { recursive: true });
     const localState = path.join(root, "Local State");

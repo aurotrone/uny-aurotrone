@@ -15,11 +15,11 @@ import {
 import { writeConfigMachineState } from "../../state/config-machine-state-write.js";
 import { readConfigMachineState } from "../../state/config-machine-state.js";
 import {
-  closeOStateDatabaseByPathAsync,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+  closeAurotroneStateDatabaseByPathAsync,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import type { PluginCohortRecovery } from "../update-plugin-cohort-schema.js";
 import { createUpdateRun, getUpdateRun, recordUpdateRunStep } from "../update-run-ledger.js";
 import type { UpdateRecoveryRecord } from "../update-run-recovery-schema.js";
@@ -34,7 +34,7 @@ import { getPostgresPhysicalFacts } from "./physical-facts.js";
 import { readBackupEngineImage } from "./physical-store-inspection.js";
 import { resolveDatabaseFamilyEngines } from "./registry.js";
 
-const configured: unknown = getEnvironmentData("o.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 
 describe.skipIf(!connection)("PostgreSQL plugin cohort backup restoration", () => {
@@ -77,14 +77,14 @@ describe.skipIf(!connection)("PostgreSQL plugin cohort backup restoration", () =
       effectiveEngines: resolveDatabaseFamilyEngines(config),
       postgres: { connection: isolatedConnection, schemaPrefix: "cohort_restore" },
     };
-    await withOTestState({ label: "cohort-postgres-restore" }, async (state) => {
+    await withAurotroneTestState({ label: "cohort-postgres-restore" }, async (state) => {
       await state.writeConfig(config);
       await withDatabaseEngineSelection(selection, async () => {
-        const sourcePath = resolveOStateSqlitePath(state.env);
+        const sourcePath = resolveAurotroneStateSqlitePath(state.env);
         const opened = new Set([sourcePath]);
         const admitted = <T>(run: () => T) => withEngineStoreAdmission(run);
         const facts = admitted(() =>
-          getPostgresPhysicalFacts(openOStateDatabase({ env: state.env }).db),
+          getPostgresPhysicalFacts(openAurotroneStateDatabase({ env: state.env }).db),
         );
         if (!facts) {
           throw new Error("Fixture did not open the canonical PostgreSQL state owner");
@@ -108,7 +108,7 @@ describe.skipIf(!connection)("PostgreSQL plugin cohort backup restoration", () =
           expect(baselineIndex).toMatchObject({
             index: { installRecords: { fixture: { version: "1.0.0" } } },
           });
-          await closeOStateDatabaseByPathAsync(sourcePath);
+          await closeAurotroneStateDatabaseByPathAsync(sourcePath);
           expect(
             (
               await client.query<{ state_key: string }>(
@@ -214,7 +214,7 @@ describe.skipIf(!connection)("PostgreSQL plugin cohort backup restoration", () =
           const originalPairRows = await readPairRows(facts.namespace);
           expect(originalPairRows).toHaveLength(2);
           const restore = async (name: string) => {
-            const anchorPath = state.path(name, "state", "o.sqlite");
+            const anchorPath = state.path(name, "state", "aurotrone.sqlite");
             await fs.mkdir(path.dirname(anchorPath), { recursive: true, mode: 0o700 });
             opened.add(anchorPath);
             return {
@@ -241,7 +241,7 @@ describe.skipIf(!connection)("PostgreSQL plugin cohort backup restoration", () =
             });
             const options = { env: state.env, path: restored.anchorPath };
             const reopened = admitted(() =>
-              getPostgresPhysicalFacts(openOStateDatabase(options).db),
+              getPostgresPhysicalFacts(openAurotroneStateDatabase(options).db),
             );
             expect(reopened?.namespace).toBe(restored.result.namespace);
             expect(admitted(() => loadPluginCohortRecovery(runId, options))).toEqual(pair);
@@ -260,7 +260,7 @@ describe.skipIf(!connection)("PostgreSQL plugin cohort backup restoration", () =
               ),
             ).toBe(true);
             expect(await readPairRows(restored.result.namespace)).toEqual(originalPairRows);
-            await closeOStateDatabaseByPathAsync(restored.anchorPath);
+            await closeAurotroneStateDatabaseByPathAsync(restored.anchorPath);
           }
           expect(await readPairRows(facts.namespace)).toEqual(originalPairRows);
           admitted(() => deletePluginCohortRecovery(pair, fence, { env: state.env }));
@@ -285,7 +285,7 @@ describe.skipIf(!connection)("PostgreSQL plugin cohort backup restoration", () =
           ).toEqual({ generation: "live" });
         } finally {
           for (const pathname of opened) {
-            await closeOStateDatabaseByPathAsync(pathname);
+            await closeAurotroneStateDatabaseByPathAsync(pathname);
           }
         }
       });

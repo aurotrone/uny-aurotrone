@@ -5,7 +5,7 @@ import UIKit
 struct ChatMessagePhotoAlbum {
     struct Page {
         let item: ChatImageViewerItem
-        let content: OChatMessageContent
+        let content: AurotroneChatMessageContent
 
         var previewID: String {
             self.content.confirmedAlbumPreviewID ?? self.item.artifactId
@@ -14,7 +14,7 @@ struct ChatMessagePhotoAlbum {
 
     let pages: [Page]
 
-    init?(_ attachments: [OChatMessageContent]) {
+    init?(_ attachments: [AurotroneChatMessageContent]) {
         guard attachments.count >= 5 else { return nil }
         let pages = attachments.compactMap { attachment in
             ChatImageViewerItem.gallery(in: [attachment], sentPhotos: true).first.map {
@@ -26,8 +26,8 @@ struct ChatMessagePhotoAlbum {
     }
 
     static func preservePreviewIDs(
-        in incoming: inout [OChatMessageContent],
-        from previous: [OChatMessageContent])
+        in incoming: inout [AurotroneChatMessageContent],
+        from previous: [AurotroneChatMessageContent])
     {
         guard incoming.count >= 5, previous.count >= 5 else { return }
         let confirmed = incoming.indices.filter { incoming[$0].mediaKind == .image }
@@ -39,11 +39,11 @@ struct ChatMessagePhotoAlbum {
         var carriedIDs: [String] = []
         for (index, old) in zip(confirmed, prior) {
             let new = incoming[index]
-            guard let source = OChatInboundMedia.canonicalSource(new.url),
+            guard let source = AurotroneChatInboundMedia.canonicalSource(new.url),
                   sources.insert(source).inserted
             else { return }
             let carriedID: String
-            if let oldSource = OChatInboundMedia.canonicalSource(old.url) {
+            if let oldSource = AurotroneChatInboundMedia.canonicalSource(old.url) {
                 guard oldSource == source, let previewID = old.confirmedAlbumPreviewID else { return }
                 carriedID = previewID
             } else {
@@ -63,10 +63,10 @@ struct ChatMessagePhotoAlbum {
 }
 
 struct ChatMessagePhotoGrid: View {
-    @Environment(\.AurotroneChatGateway) private var gateway
-    @Environment(\.AurotroneChatColumn) private var column
+    @Environment(\.openAuroChatGateway) private var gateway
+    @Environment(\.openAuroChatColumn) private var column
     @Environment(\.imageComment) private var imageComment
-    @State private var visits: [String: OChatImageVisit] = [:]
+    @State private var visits: [String: AurotroneChatImageVisit] = [:]
     @State private var previews: [String: UIImage] = [:]
     @State private var removedPreviews: Set<String> = []
     @State private var failedPreviews: Set<String> = []
@@ -96,7 +96,7 @@ struct ChatMessagePhotoGrid: View {
                 .contains(where: { self.removedPreviews.contains($0.item.artifactId) })
             {
                 Text(String(localized: "Image removed."))
-                    .font(OChatTypography.footnote)
+                    .font(AurotroneChatTypography.footnote)
                     .foregroundStyle(.secondary)
             }
             if !failed.isEmpty {
@@ -125,12 +125,12 @@ struct ChatMessagePhotoGrid: View {
                 fillsProposal: true)
                 .id(id)
                 .frame(width: side, height: side)
-                .background(OChatTheme.assistantText.opacity(0.07))
+                .background(AurotroneChatTheme.assistantText.opacity(0.07))
                 .overlay {
                     if isLast {
                         Color.black.opacity(0.5)
                         Text(verbatim: "+\(self.album.pages.count - Self.tileCount)")
-                            .font(OChatTypography.headline.bold())
+                            .font(AurotroneChatTypography.headline.bold())
                             .monospacedDigit()
                             .foregroundStyle(.white)
                             .lineLimit(1)
@@ -147,7 +147,7 @@ struct ChatMessagePhotoGrid: View {
         .accessibilityValue(isLast ? count : "")
         .accessibilityHint(String(localized: "Opens the image full screen."))
         .task(id: "\(id):\(ready):\(self.retryGenerations[id, default: 0])") {
-            let visit = self.visits[id] ?? OChatImageVisit()
+            let visit = self.visits[id] ?? AurotroneChatImageVisit()
             self.visits[id] = visit
             await visit.display { await self.loadPreview(page, ready: ready) }
         }
@@ -192,10 +192,10 @@ struct ChatMessagePhotoGrid: View {
     /// A card-sized rendition: the bytes the phone holds, else the Gateway's smallest one.
     private static func preview(
         _ id: String,
-        local: OChatMediaData?,
+        local: AurotroneChatMediaData?,
         gateway: ChatGatewayResources?) async throws -> UIImage?
     {
-        let media: OChatMediaData? = if let local {
+        let media: AurotroneChatMediaData? = if let local {
             local
         } else {
             try await gateway?.loadImageThumbnail(id)

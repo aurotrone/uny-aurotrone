@@ -1,4 +1,4 @@
-import OKit
+import AurotroneKit
 import Testing
 @testable import Aurotrone
 
@@ -84,7 +84,7 @@ struct OnboardingQRCodeCompletionTests {
         host: "gateway.example.com",
         port: 443,
         tls: true,
-        contextPath: "/o",
+        contextPath: "/aurotrone",
         bootstrapToken: "bootstrap",
         token: nil,
         password: nil)
@@ -94,9 +94,9 @@ struct OnboardingQRCodeCompletionTests {
         completion.stage(Self.link)
 
         #expect(completion.destination(
-            connectedStableID: "manual|gateway.example.com|443|/o") == .mainUI)
+            connectedStableID: "manual|gateway.example.com|443|/aurotrone") == .mainUI)
         #expect(completion.destination(
-            connectedStableID: "manual|gateway.example.com|443|/o") == .successScreen)
+            connectedStableID: "manual|gateway.example.com|443|/aurotrone") == .successScreen)
     }
 
     @Test func `different gateway falls back to success screen and consumes scanned completion`() {
@@ -106,7 +106,7 @@ struct OnboardingQRCodeCompletionTests {
         #expect(completion.destination(
             connectedStableID: "manual|different.example.com|443") == .successScreen)
         #expect(completion.destination(
-            connectedStableID: "manual|gateway.example.com|443|/o") == .successScreen)
+            connectedStableID: "manual|gateway.example.com|443|/aurotrone") == .successScreen)
     }
 
     @Test func `cancelled scanned completion retains success screen for same gateway`() {
@@ -115,7 +115,7 @@ struct OnboardingQRCodeCompletionTests {
         completion.cancel()
 
         #expect(completion.destination(
-            connectedStableID: "manual|gateway.example.com|443|/o") == .successScreen)
+            connectedStableID: "manual|gateway.example.com|443|/aurotrone") == .successScreen)
     }
 
     @Test func `manual connection retains success screen`() {

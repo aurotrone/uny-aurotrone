@@ -139,7 +139,7 @@ function concurrencyPolicy(events: BurstEvent[]) {
   const cancel = events.map(([name, action, comment], index) => {
     const context = {
       eventName: name,
-      repository: "o/o",
+      repository: "aurotrone/aurotrone",
       runAttempt: 1,
       runId: 38349881260 + index,
       githubEvent: {

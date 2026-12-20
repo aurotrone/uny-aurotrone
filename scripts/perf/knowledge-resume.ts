@@ -55,7 +55,7 @@ const storageBaseSource = values["storage-base"]
   : undefined;
 registerHooks({
   resolve(specifier, context, nextResolve) {
-    const prefix = "o/plugin-sdk/";
+    const prefix = "aurotrone/plugin-sdk/";
     if (specifier.startsWith(prefix)) {
       return nextResolve(
         pathToFileURL(path.join(repo, "src/plugin-sdk", `${specifier.slice(prefix.length)}.ts`))

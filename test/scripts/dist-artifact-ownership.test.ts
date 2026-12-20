@@ -85,7 +85,7 @@ function write(root: string, relative: string, content: string) {
   return target;
 }
 
-function createCheckout(prefix = "o-dist-owner-") {
+function createCheckout(prefix = "aurotrone-dist-owner-") {
   const root = fs.realpathSync(fixture.createTempDir(prefix));
   write(root, "package.json", '{"type":"module"}');
   write(root, "pnpm-workspace.yaml", "packages: []\n");
@@ -759,7 +759,7 @@ describe.skipIf(process.platform === "win32")("dist artifact ownership", () => {
         const root = groups
           ? createDeclarationFixture(
               groups,
-              path.join(fs.realpathSync(fixture.createTempDir("o-dist-owner-")), "Project"),
+              path.join(fs.realpathSync(fixture.createTempDir("aurotrone-dist-owner-")), "Project"),
             ).root
           : createCheckout();
         if (!groups) {

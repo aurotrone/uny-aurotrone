@@ -6,7 +6,7 @@ import {
   modelSelectionShouldEnsureCodexPlugin,
   parseModelRefProvider,
 } from "../agents/openai-routing.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { redactToolPayloadText } from "../logging/redact.js";
 import type { PluginCapabilityConsentHandler } from "../plugins/capability-consent.js";
 import { enablePluginWithCapabilityConsent } from "../plugins/enable.js";
@@ -35,7 +35,7 @@ function parseModelRefId(model: string | undefined): string | undefined {
 
 function modelSelectionShouldEnsureCopilotRuntimePlugin(params: {
   model?: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
 }): boolean {
   if (parseModelRefProvider(params.model) !== GITHUB_COPILOT_PROVIDER_ID) {
     return false;
@@ -56,19 +56,19 @@ type RuntimePluginInstallDescriptor = {
   npmSpec: string;
   warningLabel: string;
   shouldEnsure: (params: RuntimePluginRepairParams) => boolean;
-  versionBoundToO?: boolean;
+  versionBoundToAurotrone?: boolean;
 };
 
 type RuntimePluginInstallResult =
-  | { ok: true; cfg: OConfig; required: boolean }
+  | { ok: true; cfg: AurotroneConfig; required: boolean }
   | { ok: false; status: "skipped" | "failed" | "timed_out"; message: string };
 
 type ModelSelectionRuntimePluginsResult =
-  | { ok: true; cfg: OConfig; codexInstalled: boolean }
+  | { ok: true; cfg: AurotroneConfig; codexInstalled: boolean }
   | { ok: false; message: string };
 
 type RuntimePluginEnsureParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   model?: string;
   agentId?: string;
   prompter: WizardPrompter;
@@ -82,7 +82,7 @@ type RuntimePluginEnsureParams = {
 };
 
 type RuntimePluginRepairParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   model?: string;
   agentId?: string;
   env?: NodeJS.ProcessEnv;
@@ -95,7 +95,7 @@ const CODEX_RUNTIME_PLUGIN_DESCRIPTOR: RuntimePluginInstallDescriptor = {
   label: "Codex",
   npmSpec: "@aurotrone/codex",
   warningLabel: "Codex",
-  versionBoundToO: true,
+  versionBoundToAurotrone: true,
   shouldEnsure: ({ cfg, model, agentId }) =>
     modelSelectionShouldEnsureCodexPlugin({ config: cfg, model, agentId }),
 };
@@ -122,7 +122,7 @@ const MUSE_RUNTIME_PLUGIN_DESCRIPTOR: RuntimePluginInstallDescriptor = {
 function finalizeRequiredRuntimePluginInstall(
   descriptor: RuntimePluginInstallDescriptor,
   result: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     installed: boolean;
     status: "installed" | "skipped" | "failed" | "timed_out";
     reason?: string;
@@ -217,7 +217,7 @@ async function ensureRuntimePluginForModelSelection(
         defaultChoice: "npm",
       },
       trustedSourceLinkedOfficialInstall: true,
-      ...(descriptor.versionBoundToO ? { versionBoundToO: true } : {}),
+      ...(descriptor.versionBoundToAurotrone ? { versionBoundToAurotrone: true } : {}),
     },
     prompter,
     runtime,

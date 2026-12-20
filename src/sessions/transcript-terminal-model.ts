@@ -32,7 +32,7 @@ export function isSessionTranscriptModelArtifact(value: unknown): boolean {
     message &&
     (isTranscriptArtifactProvider(message.provider) ||
       (message.excludeFromContext === true &&
-        asOptionalRecord(message["__o"])?.contextFreeCommand === true)),
+        asOptionalRecord(message["__aurotrone"])?.contextFreeCommand === true)),
   );
 }
 

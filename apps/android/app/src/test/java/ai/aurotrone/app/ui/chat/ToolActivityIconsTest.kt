@@ -1,7 +1,7 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
-import ai.o.app.chat.ToolDisplayConfig
-import ai.o.app.chat.unwrapToolCallForDisplay
+import ai.aurotrone.app.chat.ToolDisplayConfig
+import ai.aurotrone.app.chat.unwrapToolCallForDisplay
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Edit
@@ -25,7 +25,7 @@ class ToolActivityIconsTest {
   private val config =
     ToolDisplayConfig.parse(
       generateSequence(File(checkNotNull(System.getProperty("user.dir"))).absoluteFile) { it.parentFile }
-        .map { it.resolve("apps/shared/OKit/Sources/OKit/Resources/tool-display.json") }
+        .map { it.resolve("apps/shared/AurotroneKit/Sources/AurotroneKit/Resources/tool-display.json") }
         .first { it.isFile }
         .readText(),
     )

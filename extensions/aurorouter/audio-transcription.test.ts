@@ -1,9 +1,9 @@
-import "o/plugin-sdk/compiled-subprocess-testing";
+import "aurotrone/plugin-sdk/compiled-subprocess-testing";
 import fs from "node:fs/promises";
 import { createServer as createTcpServer, type AddressInfo, type Socket } from "node:net";
-import { createDeferred } from "o/plugin-sdk/concurrency-runtime";
-import { transcribeAudioFile } from "o/plugin-sdk/media-understanding-runtime";
-import { upsertAuthProfileAsync } from "o/plugin-sdk/provider-auth";
+import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { transcribeAudioFile } from "aurotrone/plugin-sdk/media-understanding-runtime";
+import { upsertAuthProfileAsync } from "aurotrone/plugin-sdk/provider-auth";
 import { describe, expect, it } from "vitest";
 import {
   respondPricingRequired,

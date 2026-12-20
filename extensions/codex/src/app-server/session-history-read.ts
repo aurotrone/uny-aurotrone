@@ -1,18 +1,18 @@
 import fs from "node:fs/promises";
-import type { AgentMessage } from "o/plugin-sdk/agent-harness-runtime";
-import type { SessionEntry } from "o/plugin-sdk/agent-sessions";
+import type { AgentMessage } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { SessionEntry } from "aurotrone/plugin-sdk/agent-sessions";
 import {
   readCodexSessionContext,
   SessionTranscriptReadFenceError,
   type SessionTranscriptContextVersion,
   type SessionTranscriptContextProjectionSource,
-} from "o/plugin-sdk/codex-session-transcript-runtime";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
+} from "aurotrone/plugin-sdk/codex-session-transcript-runtime";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
 import type {
   SessionTranscriptTargetParams,
   TranscriptTurnAdmission,
-} from "o/plugin-sdk/session-transcript-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   CodexHistoryRejection,
   codexHistoryRejectionReason,
@@ -22,7 +22,7 @@ import { sanitizeCodexHistoryImagePayloads } from "./image-payload-sanitizer.js"
 
 const loadAgentSessions = createLazyRuntimeModule(async () => {
   const { buildSessionContext, migrateSessionEntries, parseSessionEntries } =
-    await import("o/plugin-sdk/agent-sessions");
+    await import("aurotrone/plugin-sdk/agent-sessions");
   return { buildSessionContext, migrateSessionEntries, parseSessionEntries };
 });
 

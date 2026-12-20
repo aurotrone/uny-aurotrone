@@ -5,7 +5,7 @@ import { createRuntimeImportGraph } from "../../scripts/lib/runtime-import-closu
 import { runNodeScript } from "../../test/helpers/run-node-script.js";
 import { resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
 import { setupInferenceDetectionEntrypoint } from "../system-agent/setup-inference-detect-entrypoint.test-support.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 
 const repoRoot = path.resolve(import.meta.dirname, "../..");
 const completionSelectionEntries = [
@@ -17,7 +17,7 @@ const completionSelectionEntries = [
 const passivePathEntries = [
   "src/infra/path-existence.ts",
   "src/agents/auth-profiles/shared-main-dir.ts",
-  "src/state/o-state-db.paths.ts",
+  "src/state/aurotrone-state-db.paths.ts",
 ];
 const graph = createRuntimeImportGraph(
   repoRoot,
@@ -103,14 +103,14 @@ describe("gateway startup import boundaries", () => {
       "src/agents/auth-profiles/sqlite-json.ts",
       "src/state/config-machine-state.ts",
       "src/state/config-machine-state-async.ts",
-      "src/state/o-state-worker-context.ts",
+      "src/state/aurotrone-state-worker-context.ts",
     ]) {
       expect(modules).not.toContain(path.normalize(owner));
     }
   });
 
   it("publishes and reads the same auth owner in a cold process without database imports", async () => {
-    await withOTestState(
+    await withAurotroneTestState(
       { label: "auth-owner-cold-import", applyEnv: false },
       async (state) => {
         const entry = new URL("../agents/auth-profiles/path-resolve.ts", import.meta.url).href;
@@ -126,7 +126,7 @@ import { registerHooks } from "node:module";
 registerHooks({ resolve(specifier, context, nextResolve) {
   const resolved = nextResolve(specifier, context);
   if (["/path-resolve.async", "/path-resolve.native", "/sqlite-json",
-       "/config-machine-state", "/config-machine-state-async", "/o-state-worker-context"]
+       "/config-machine-state", "/config-machine-state-async", "/aurotrone-state-worker-context"]
       .some((owner) => [".ts", ".js"].some((extension) => resolved.url.endsWith(owner + extension)))) {
     throw new Error("Published auth ownership loaded database preparation");
   }
@@ -160,7 +160,7 @@ console.log("auth-owner-cold-import-ok");
   );
 
   it("resolves an explicit setup utility alias without loading completion execution", async () => {
-    await withOTestState(
+    await withAurotroneTestState(
       { label: "setup-selection-cold-import", applyEnv: false },
       async (state) => {
         await state.writeConfig({
@@ -229,7 +229,7 @@ console.log(JSON.stringify({ utilityModel: result.utilityModel, setupComplete: r
   });
 
   it("skips unused sandbox prewarming without loading worktree execution", async () => {
-    await withOTestState(
+    await withAurotroneTestState(
       { label: "prewarm-cold-import", applyEnv: false },
       async (state) => {
         const entry = new URL("./worker-environments/local-workspace-prewarm.ts", import.meta.url)

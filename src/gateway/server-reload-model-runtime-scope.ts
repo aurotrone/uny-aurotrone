@@ -10,7 +10,7 @@ import {
   resolveSelectedModelFallbacksOverride,
 } from "../config/model-input.js";
 import { compareCatalogInputs } from "../config/model-runtime-inputs.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { collectConfiguredProviderIds } from "../plugins/gateway-startup-plugin-config.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
 import { normalizeAgentId } from "../routing/session-key.js";
@@ -23,7 +23,7 @@ import {
   shouldRefreshContextWindowCache,
 } from "./config-reload-recovery.js";
 
-function modelAliasInputs(config: OConfig) {
+function modelAliasInputs(config: AurotroneConfig) {
   const { defaults, ...agents } = config.agents ?? {};
   const { models = {}, ...otherDefaults } = defaults ?? {};
   return { models, agents: { ...agents, defaults: otherDefaults } };
@@ -31,8 +31,8 @@ function modelAliasInputs(config: OConfig) {
 
 function isModelAliasOnlyReload(
   paths: readonly string[],
-  before: OConfig,
-  after: OConfig,
+  before: AurotroneConfig,
+  after: AurotroneConfig,
 ): boolean {
   if (
     !paths.every(
@@ -71,8 +71,8 @@ function isModelAliasOnlyReload(
 
 function haveSamePluginInputs(
   paths: readonly string[],
-  before: OConfig,
-  after: OConfig,
+  before: AurotroneConfig,
+  after: AurotroneConfig,
 ) {
   if (
     paths.every(
@@ -89,10 +89,10 @@ function haveSamePluginInputs(
 }
 
 export function createGatewayModelRuntimeReload() {
-  let pending: { config: OConfig; sourceConfig: OConfig } | undefined;
+  let pending: { config: AurotroneConfig; sourceConfig: AurotroneConfig } | undefined;
   return {
     hasPending: () => pending !== undefined,
-    prepare(plan: GatewayReloadPlan, previousConfig: OConfig, nextConfig: OConfig) {
+    prepare(plan: GatewayReloadPlan, previousConfig: AurotroneConfig, nextConfig: AurotroneConfig) {
       const baseline = pending ?? {
         config: previousConfig,
         sourceConfig: projectConfigOntoRuntimeSourceSnapshot(previousConfig),
@@ -174,8 +174,8 @@ function resolveReloadAgentIds(changedPaths: readonly string[]): ReadonlySet<str
 }
 
 export async function pruneRemovedProviderModelCatalogs(
-  previousConfig: OConfig,
-  nextConfig: OConfig,
+  previousConfig: AurotroneConfig,
+  nextConfig: AurotroneConfig,
 ): Promise<void> {
   const previousProviders = normalizeProviderMapKeys(previousConfig.models?.providers);
   const nextProviders = normalizeProviderMapKeys(nextConfig.models?.providers);
@@ -199,7 +199,7 @@ export function refreshModelRuntimeAfterHotReload({
   config,
   ...options
 }: {
-  config: OConfig;
+  config: AurotroneConfig;
   agentIds?: ReadonlySet<string>;
   retainNativeInventory?: boolean;
   preservePluginGenerations?: boolean;

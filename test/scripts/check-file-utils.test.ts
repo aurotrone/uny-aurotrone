@@ -19,7 +19,7 @@ vi.mock("node:child_process", async (importOriginal) => {
 
 const { createTempDir } = createScriptTestHarness();
 function fixture(...files: string[]) {
-  const root = createTempDir("o-check-file-utils-");
+  const root = createTempDir("aurotrone-check-file-utils-");
   writeFixtureFiles(root, Object.fromEntries(files.map((file) => [file, ""])));
   return root;
 }

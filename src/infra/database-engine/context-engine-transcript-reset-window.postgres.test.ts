@@ -15,7 +15,7 @@ import {
   type SessionTranscriptVisibleMessageDeltaParams,
 } from "../../plugin-sdk/context-engine-transcript-runtime.js";
 import { appendSessionTranscriptMessageByIdentity } from "../../plugin-sdk/session-transcript-runtime.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { dropPostgresTestSchemas } from "../postgres-sync/schema-cleanup.test-support.js";
 import { withEngineStoreAdmission } from "./admission-scope.js";
@@ -23,7 +23,7 @@ import { installDatabaseEngineSelection } from "./context.js";
 import { resetDatabaseEngineSelectionForTest } from "./context.test-support.js";
 import { resolveDatabaseFamilyEngines } from "./registry.js";
 
-const configured = getEnvironmentData("o.test.state.conformance.connection");
+const configured = getEnvironmentData("aurotrone.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const prefix = `resetwindow_${randomUUID().replaceAll("-", "").slice(0, 10)}`;
 const directories = useAutoCleanupTempDirTracker(afterAll);
@@ -67,7 +67,7 @@ describe.skipIf(!connection)("PostgreSQL context-engine reset-window reads", () 
       postgres: { connection: connection!, schemaPrefix: prefix },
     });
     await client.connect();
-    withEngineStoreAdmission(() => openOStateDatabase({ env: suiteEnv }));
+    withEngineStoreAdmission(() => openAurotroneStateDatabase({ env: suiteEnv }));
   });
 
   afterAll(async () => {

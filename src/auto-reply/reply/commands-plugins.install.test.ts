@@ -3,7 +3,7 @@ import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { withTempHome } from "../../config/home-env.test-harness.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { invokePluginArtifactInstallMock } from "../../plugins/test-helpers/install-fixtures.js";
 import { expectObjectFields, mockFirstObjectArg } from "../../test-utils/mock-call-assertions.js";
 import { createCommandWorkspaceHarness } from "./commands-filesystem.test-support.js";
@@ -71,15 +71,15 @@ vi.mock("../../plugins/management-service.js", async (importOriginal) => ({
   refreshManagedPluginMetadata: () => committedPluginMetadata(mocks.persist.mock.lastCall?.[0]),
 }));
 
-const workspaceHarness = createCommandWorkspaceHarness("o-command-plugins-install-");
+const workspaceHarness = createCommandWorkspaceHarness("aurotrone-command-plugins-install-");
 
 async function withInstallWorkspace(run: (workspaceDir: string, home: string) => Promise<void>) {
-  await withTempHome("o-command-plugins-home-", async (home) => {
+  await withTempHome("aurotrone-command-plugins-home-", async (home) => {
     await run(await workspaceHarness.createWorkspace(), home);
   });
 }
 
-const createInstallPolicyConfig = (): OConfig => ({
+const createInstallPolicyConfig = (): AurotroneConfig => ({
   commands: { text: true, plugins: true },
   plugins: { enabled: true },
   security: {
@@ -130,7 +130,7 @@ async function runInstall(
   commandBodyNormalized: string,
   workspaceDir: string,
   options: {
-    cfg?: OConfig;
+    cfg?: AurotroneConfig;
     gatewayClientScopes?: string[];
     senderIsOwner?: boolean;
   } = {},
@@ -293,24 +293,24 @@ describe("handleCommands /plugins install", () => {
   });
 
   it("allows plugin ids matched by the official catalog", async () => {
-    mockNpmPluginInstall("wecom-o-plugin", "@wecom/wecom-o-plugin", "2026.7.2");
+    mockNpmPluginInstall("wecom-aurotrone-plugin", "@wecom/wecom-aurotrone-plugin", "2026.7.2");
 
     await withInstallWorkspace(async (workspaceDir) => {
       const result = await runInstall(
-        "/plugins install wecom-o-plugin --accept-capabilities",
+        "/plugins install wecom-aurotrone-plugin --accept-capabilities",
         workspaceDir,
       );
 
-      expect(result?.reply?.text).toContain('Installed plugin "wecom-o-plugin"');
+      expect(result?.reply?.text).toContain('Installed plugin "wecom-aurotrone-plugin"');
       expectObjectFields(mockFirstObjectArg(mocks.npm), {
-        spec: "@wecom/wecom-o-plugin@2026.7.2",
-        expectedPluginId: "wecom-o-plugin",
+        spec: "@wecom/wecom-aurotrone-plugin@2026.7.2",
+        expectedPluginId: "wecom-aurotrone-plugin",
         trustedSourceLinkedOfficialInstall: true,
       });
-      expectPersistedInstall("wecom-o-plugin", {
+      expectPersistedInstall("wecom-aurotrone-plugin", {
         source: "npm",
-        spec: "@wecom/wecom-o-plugin@2026.7.2",
-        installPath: "/tmp/wecom-o-plugin",
+        spec: "@wecom/wecom-aurotrone-plugin@2026.7.2",
+        installPath: "/tmp/wecom-aurotrone-plugin",
         version: "2026.7.2",
       });
     });

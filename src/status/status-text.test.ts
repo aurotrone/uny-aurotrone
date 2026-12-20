@@ -56,12 +56,12 @@ import {
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import * as pluginRuntime from "../plugins/runtime.js";
 import { attachSessionTranscriptRunId } from "../sessions/transcript-events.js";
-import { closeOAgentDatabasesAsync } from "../state/o-agent-db-lifecycle.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db-lifecycle.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { normalizeSessionDeliveryState } from "../utils/delivery-context.shared.js";
 import { buildStatusText, buildStatusReplyParts } from "./status-text.js";
 
@@ -158,9 +158,9 @@ async function expectText(
   }
 }
 describe("prepared status", () => {
-  let state: OTestState;
+  let state: AurotroneTestState;
   beforeEach(async () => {
-    state = await createOTestState({ label: "status-text" });
+    state = await createAurotroneTestState({ label: "status-text" });
     mocks.cost
       .mockReset()
       .mockResolvedValue({ summaries: [null], cacheStatus: { status: "partial" } });
@@ -206,7 +206,7 @@ describe("prepared status", () => {
         expect(execute).toThrow("Unknown profile: unknown/missing");
         await expect(prepared(input)).rejects.toThrow("Unknown profile: unknown/missing");
       } else {
-        expect(execute().modelProfile.resolved.profileId).toBe("o/base");
+        expect(execute().modelProfile.resolved.profileId).toBe("aurotrone/base");
         await expect(prepared(input)).resolves.toHaveProperty(
           "text",
           expect.stringContaining("think low"),
@@ -220,7 +220,7 @@ describe("prepared status", () => {
     async (resolvedThinkLevel) => {
       await expectText(
         render({
-          cfg: { agents: { defaults: { modelProfile: "o/zai-glm-5-3" } } },
+          cfg: { agents: { defaults: { modelProfile: "aurotrone/zai-glm-5-3" } } },
           provider: "zai",
           model: "glm-5.2",
           thinkingCatalog: [
@@ -278,7 +278,7 @@ describe("prepared status", () => {
     "validates named status profiles only against concrete native identity: $name",
     async (fixture) => {
       const result = prepared({
-        cfg: { agents: { defaults: { modelProfile: fixture.profile ?? "o/openai-gpt-5" } } },
+        cfg: { agents: { defaults: { modelProfile: fixture.profile ?? "aurotrone/openai-gpt-5" } } },
         provider: fixture.provider,
         model: fixture.model,
         resolvedHarness: fixture.runtime ?? "codex",
@@ -341,7 +341,7 @@ describe("prepared status", () => {
     const nativeRuntime = "google-gemini-cli";
     await expect(
       prepared({
-        cfg: { agents: { defaults: { modelProfile: "o/google-gemini-3-5-flash" } } },
+        cfg: { agents: { defaults: { modelProfile: "aurotrone/google-gemini-3-5-flash" } } },
         provider,
         model,
         resolvedHarness: nativeRuntime,
@@ -1194,7 +1194,7 @@ describe("prepared status", () => {
     if (clear) {
       await replaceSessionEntry(target, { ...committed, ...SESSION_RUN_USAGE_CLEAR_PATCH });
     }
-    await closeOAgentDatabasesAsync(state.root);
+    await closeAurotroneAgentDatabasesAsync(state.root);
     const sessionEntry = loadSessionEntryReadOnly(target);
     expect(sessionEntry).toBeDefined();
     const read = vi.spyOn(transcriptUsage, "readRecentSessionUsageFromTranscriptAsync");
@@ -1225,7 +1225,7 @@ describe("prepared status", () => {
       await waitForSessionTranscriptProjection(target);
     };
     await appendUsage("x".repeat(300_000), 10, 2);
-    openOAgentDatabase({ agentId: target.agentId, path: target.storePath });
+    openAurotroneAgentDatabase({ agentId: target.agentId, path: target.storePath });
     const reads: string[] = [];
     observeHostDataSql((sql, database) => {
       if (

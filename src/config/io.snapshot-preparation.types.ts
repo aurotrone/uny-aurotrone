@@ -1,5 +1,5 @@
 import type { DeferredPluginMigration } from "../infra/deferred-plugin-migrations.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 import type {
   PreparedConfigValidationPluginMetadata,
   ValidateConfigWithPluginsResult,
@@ -17,9 +17,9 @@ export type ConfigSnapshotPreparationContext = {
 
 export type ConfigSnapshotMetadataLoader = {
   load: (
-    config: OConfig,
+    config: AurotroneConfig,
   ) => Pick<PreparedConfigValidationPluginMetadata, "manifestRegistry">;
-  loadAsync: (config: OConfig) => Promise<PreparedConfigValidationPluginMetadata>;
+  loadAsync: (config: AurotroneConfig) => Promise<PreparedConfigValidationPluginMetadata>;
 };
 
 export type ValidationRequest = {

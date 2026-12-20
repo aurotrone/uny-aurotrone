@@ -65,7 +65,7 @@ import {
 registerEnglishCatalog(registerUpdateActionsEnglish);
 registerEnglishCatalog(registerSettingsEnglish);
 
-const EARLIER_VERSION_DOCS = "https://docs.o.ai/cli/update/repair-and-recovery";
+const EARLIER_VERSION_DOCS = "https://docs.aurotrone.ai/cli/update/repair-and-recovery";
 
 function useCommand<T>(
   props: UpdatesViewProps,
@@ -822,7 +822,7 @@ function GatewayUpdates(props: UpdatesViewProps & { full: boolean; historyHref: 
       onClick={() => props.onDiagnoseFailure(props.update.diagnosableUpdateFailureId!)}
     >
       <Icon name="wandSparkles" />
-      {t("updates.history.now.askO")}
+      {t("updates.history.now.askAurotrone")}
     </button>
   );
 
@@ -1045,7 +1045,7 @@ function GatewayUpdates(props: UpdatesViewProps & { full: boolean; historyHref: 
               <Icon name="externalLink" />
             </a>
             <a
-              href="https://docs.o.ai/cli/update/repair-and-recovery"
+              href="https://docs.aurotrone.ai/cli/update/repair-and-recovery"
               target="_blank"
               rel="noreferrer"
             >

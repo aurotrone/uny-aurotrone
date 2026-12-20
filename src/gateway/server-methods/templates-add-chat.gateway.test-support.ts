@@ -5,11 +5,11 @@ import {
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import { getRuntimeConfigWriteApplication } from "../../config/runtime-write-application.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import type { DedupeEntry } from "../server-shared.js";
 import { createDeletionCron } from "./agents-delete.fixture.test-support.js";
 import { templatesAddHandlers } from "./templates-add.js";
@@ -17,8 +17,8 @@ import type { GatewayRequestHandlerOptions, RespondFn } from "./types.js";
 
 export async function withGateway(
   run: (gateway: {
-    state: OTestState;
-    config: () => OConfig;
+    state: AurotroneTestState;
+    config: () => AurotroneConfig;
     root: string;
     cron: ReturnType<typeof createDeletionCron>["cron"];
     cronAddCount: () => number;
@@ -27,11 +27,11 @@ export async function withGateway(
     status: (requestId: string, agentId: string, recoveryScope?: string) => Promise<unknown>;
     workspace: (agentId: string) => string;
   }) => Promise<void>,
-  entries: NonNullable<OConfig["agents"]>["entries"] = {},
-  tools?: OConfig["tools"],
+  entries: NonNullable<AurotroneConfig["agents"]>["entries"] = {},
+  tools?: AurotroneConfig["tools"],
   hostModels: ModelChoice[] | Error = [],
 ) {
-  await withOTestState(
+  await withAurotroneTestState(
     {
       label: "template-chat-add",
       env: {
@@ -42,7 +42,7 @@ export async function withGateway(
       },
     },
     async (state) => {
-      let config: OConfig = {
+      let config: AurotroneConfig = {
         ...(tools ? { tools } : {}),
         gateway: { controlUi: { experimental: { templates: true } } },
         agents: {
@@ -50,7 +50,7 @@ export async function withGateway(
           ...(Object.keys(entries).length > 0 ? { ownership: "explicit" as const } : {}),
           defaults: { model: "ollama/test-model" },
         },
-        plugins: { entries: { "expedia-o": { enabled: false } } },
+        plugins: { entries: { "expedia-aurotrone": { enabled: false } } },
       };
       await state.writeConfig(config);
       setRuntimeConfigSnapshot(config);

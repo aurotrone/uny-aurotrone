@@ -2,11 +2,11 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <capability
         android:name="custom.actions.intent.ASK_AUROTRONE"
-        app:queryPatterns="@array/ask_o_query_patterns">
+        app:queryPatterns="@array/ask_aurotrone_query_patterns">
         <intent
-            android:action="ai.o.app.action.ASK_AUROTRONE"
-            android:targetPackage="ai.o.app"
-            android:targetClass="ai.o.app.MainActivity">
+            android:action="ai.aurotrone.app.action.ASK_AUROTRONE"
+            android:targetPackage="ai.aurotrone.app"
+            android:targetClass="ai.aurotrone.app.MainActivity">
             <parameter
                 android:name="prompt"
                 android:key="prompt"

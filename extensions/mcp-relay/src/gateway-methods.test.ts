@@ -1,9 +1,9 @@
 import { IncomingMessage, ServerResponse } from "node:http";
 import { Socket } from "node:net";
-import type { GatewayRequestHandlerOptions } from "o/plugin-sdk/gateway-runtime";
-import type { OConfig, OPluginApi } from "o/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import type { GatewayRequestHandlerOptions } from "aurotrone/plugin-sdk/gateway-runtime";
+import type { AurotroneConfig, AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import plugin from "../index.js";
 import { consentAuthority, relayCaller } from "./caller.js";
@@ -13,10 +13,10 @@ import { CLIENT, createTransportFixture } from "./relay.test-helpers.js";
 import type { RelayGrantAuthority } from "./state.js";
 
 type Caller = NonNullable<GatewayRequestHandlerOptions["client"]>;
-type Method = Parameters<OPluginApi["registerGatewayMethod"]>[1];
+type Method = Parameters<AurotronePluginApi["registerGatewayMethod"]>[1];
 const REQUEST_ID = "A".repeat(43);
-const RELAY = "https://mcp.o.ai";
-const TEAM: OConfig = {
+const RELAY = "https://mcp.aurotrone.ai";
+const TEAM: AurotroneConfig = {
   gateway: {
     auth: { mode: "trusted-proxy" },
     roles: {
@@ -31,14 +31,14 @@ const TEAM: OConfig = {
     },
   },
 };
-const SINGLE_USER: OConfig = { gateway: { auth: { mode: "token" } } };
+const SINGLE_USER: AurotroneConfig = { gateway: { auth: { mode: "token" } } };
 
 function caller(scopes = ["operator.read", "operator.write"], profileId?: string): Caller {
   return {
     connect: {
       minProtocol: 3,
       maxProtocol: 3,
-      client: { id: "o-control-ui", version: "test", platform: "test", mode: "webchat" },
+      client: { id: "aurotrone-control-ui", version: "test", platform: "test", mode: "webchat" },
       role: "operator",
       scopes,
     },
@@ -87,7 +87,7 @@ async function harness(config = TEAM) {
   const transport = await createTransportFixture(undefined, { config: () => config });
   fixtures.push(transport);
   const methods = new Map<string, Method>();
-  const registerGatewayMethod = vi.fn<OPluginApi["registerGatewayMethod"]>(
+  const registerGatewayMethod = vi.fn<AurotronePluginApi["registerGatewayMethod"]>(
     (name, handler) => {
       methods.set(name, handler);
     },
@@ -360,7 +360,7 @@ describe("MCP relay Gateway consent and grant ownership", () => {
   });
 
   it("requires admin for single-user owner pairing and defaults to read/write", () => {
-    const config: OConfig = { gateway: { auth: { mode: "token" } } };
+    const config: AurotroneConfig = { gateway: { auth: { mode: "token" } } };
     expect(() => consentAuthority(relayCaller(caller(), config), undefined)).toThrow(
       "Your Gateway role cannot connect apps",
     );
@@ -377,7 +377,7 @@ describe("MCP relay Gateway consent and grant ownership", () => {
     const member = caller(undefined, "person-alice");
     member.internal = {
       authenticatedOperator: true,
-      oIdPrincipal: {
+      aurotroneIdPrincipal: {
         kind: "member",
         accountId: "synthetic-member",
         role: "operator",
@@ -441,7 +441,7 @@ describe("MCP relay Gateway consent and grant ownership", () => {
   );
 
   it("keeps identified callers person-bound with definitions alone and no explicit actor", async () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       gateway: { auth: { mode: "token" }, roles: { definitions: {} } },
     };
     const h = await harness(config);
@@ -485,7 +485,7 @@ describe("MCP relay Gateway consent and grant ownership", () => {
 
 describe("MCP relay connect entrypoint", () => {
   function routeHarness(basePath = "/control") {
-    const routes = new Map<string, Parameters<OPluginApi["registerHttpRoute"]>[0]>();
+    const routes = new Map<string, Parameters<AurotronePluginApi["registerHttpRoute"]>[0]>();
     const api = createTestPluginApi({
       id: "mcp-relay",
       config: { gateway: { controlUi: { basePath } } },
@@ -563,7 +563,7 @@ describe("MCP relay connect entrypoint", () => {
 });
 
 it("keeps owner consent available with definitions alone", () => {
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     gateway: {
       auth: { mode: "token" },
       roles: {

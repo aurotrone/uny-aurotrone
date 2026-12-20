@@ -4,13 +4,13 @@ import type { AdmittedRunOperatorAuthority } from "../agents/admitted-run-contex
 import { createOperationalRunInstanceRef } from "../agents/operational-run-instance.js";
 import { setRuntimeConfigSnapshot } from "../config/config.js";
 import type { GatewayOperatorRoleDefinition } from "../config/types.gateway.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { decideTurnGrant } from "../gateway/operator-admission.js";
 import { linkUserChannelIdentity } from "../state/user-channel-identities.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createTestCronOperatorSource } from "./execution-context.test-support.js";
 import type { CronStoredJob } from "./types.js";
 
@@ -115,7 +115,7 @@ describe("admitScheduledOccurrence", () => {
   ] as const)(
     "scopes Telegram senders for %s %s runs with route %j",
     async (trigger, sessionTarget, executionSessionDelivery, blocked) => {
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         bindings: [
           { agentId: "main", match: { channel: "telegram", accountId: "own" } },
           { agentId: "operations", match: { channel: "telegram", accountId: "OTHER" } },
@@ -213,7 +213,7 @@ describe("admitScheduledOccurrence", () => {
   });
 
   it("admits a stored profile requester through its named role", () =>
-    withOTestState({ scenario: "minimal" }, async () => {
+    withAurotroneTestState({ scenario: "minimal" }, async () => {
       readSessionEntryInWorker.mockResolvedValue({
         sessionId: "parent-session",
         lifecycleRevision: "rev-1",
@@ -237,7 +237,7 @@ describe("admitScheduledOccurrence", () => {
             },
           },
         },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
       setRuntimeConfigSnapshot(cfg);
       const profile = ensureProfileForEmail("scheduled-requester@example.test");
       using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
@@ -276,7 +276,7 @@ describe("admitScheduledOccurrence", () => {
     }));
 
   it("applies linked channel restrictions and preserves configured owners", () =>
-    withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       readSessionEntryInWorker.mockResolvedValue({
         sessionId: "parent-session",
         lifecycleRevision: "rev-1",
@@ -296,14 +296,14 @@ describe("admitScheduledOccurrence", () => {
         payload: { kind: "script", script: "return {};", toolsAllow: ["exec"] },
         toolsAllowProvenance: { version: 1, source: "authenticated-requester", channelRequester },
       });
-      const restricted: OConfig = {
+      const restricted: AurotroneConfig = {
         gateway: { auth: { identityScopes: { [email]: ["operator.read", "operator.cron"] } } },
       };
       const refusal = {
         status: "fail",
         error: expect.stringContaining("Your role on this Gateway does not allow it"),
       };
-      const cases: [OConfig, string[], Record<string, unknown>][] = [
+      const cases: [AurotroneConfig, string[], Record<string, unknown>][] = [
         [restricted, ["exec"], refusal],
         [restricted, ["sessions_history"], { status: "ready" }],
         [
@@ -615,13 +615,13 @@ describe("occurrence pause", () => {
       sessionId: "parent-session",
       lifecycleRevision: "rev-1",
       worktree: true,
-      spawnedCwd: "/nonexistent/o-test-worktree",
+      spawnedCwd: "/nonexistent/aurotrone-test-worktree",
     });
     const occurrence = await admit(linked);
     expect(occurrence.pause).toEqual({
       reason: "worktree-missing",
       parentSessionKey: PARENT_KEY,
-      worktreePath: "/nonexistent/o-test-worktree",
+      worktreePath: "/nonexistent/aurotrone-test-worktree",
     });
     occurrence.release();
   });

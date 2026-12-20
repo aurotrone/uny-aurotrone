@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { toErrorObject as toLintErrorObject } from "o/plugin-sdk/error-runtime";
+import { toErrorObject as toLintErrorObject } from "aurotrone/plugin-sdk/error-runtime";
 import {
   completeSimple,
   type Model,
@@ -7,15 +7,15 @@ import {
   type ProviderModel,
   type ProviderStreamFunction,
   type SimpleStreamOptions,
-} from "o/plugin-sdk/llm";
+} from "aurotrone/plugin-sdk/llm";
 import {
   createCapturedPluginRegistration,
   registerProviderPlugin,
   requireRegisteredProvider,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { normalizeTranscriptForMatch } from "o/plugin-sdk/provider-test-contracts";
-import type { RealtimeVoiceBridge } from "o/plugin-sdk/realtime-voice";
-import { isLiveTestEnabled } from "o/plugin-sdk/test-live";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { normalizeTranscriptForMatch } from "aurotrone/plugin-sdk/provider-test-contracts";
+import type { RealtimeVoiceBridge } from "aurotrone/plugin-sdk/realtime-voice";
+import { isLiveTestEnabled } from "aurotrone/plugin-sdk/test-live";
 import { describe, expect, it } from "vitest";
 import { hasTrustedFfmpegForLiveVoiceNote } from "../test-support/generation-live-test-helpers.js";
 import { createLiveValueTool } from "../test-support/live-value-tool.test-support.js";

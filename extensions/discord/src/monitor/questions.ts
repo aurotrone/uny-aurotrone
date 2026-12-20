@@ -1,5 +1,5 @@
 import { ComponentType } from "discord-api-types/v10";
-import { questionGatewayRuntime } from "o/plugin-sdk/question-gateway-runtime";
+import { questionGatewayRuntime } from "aurotrone/plugin-sdk/question-gateway-runtime";
 import type {
   BaseComponentInteraction,
   BaseMessageInteractiveComponent,

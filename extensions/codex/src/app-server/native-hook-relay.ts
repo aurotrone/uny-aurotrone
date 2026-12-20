@@ -4,19 +4,19 @@ import type {
   EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams,
   NativeHookRelayEvent,
   registerNativeHookRelay,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { emitTrustedDiagnosticEvent } from "o/plugin-sdk/diagnostic-runtime";
-import { toErrorObject } from "o/plugin-sdk/error-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { registerNativeHookRelayForBundledRuntime } from "o/plugin-sdk/native-hook-relay-runtime";
-import type { NativeHookRelayCommandPlan } from "o/plugin-sdk/native-hook-relay-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { emitTrustedDiagnosticEvent } from "aurotrone/plugin-sdk/diagnostic-runtime";
+import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { registerNativeHookRelayForBundledRuntime } from "aurotrone/plugin-sdk/native-hook-relay-runtime";
+import type { NativeHookRelayCommandPlan } from "aurotrone/plugin-sdk/native-hook-relay-runtime";
 import {
   addTimerTimeoutGraceMs,
   finiteSecondsToTimerSafeMilliseconds,
-} from "o/plugin-sdk/number-runtime";
-import { escapeRegExp } from "o/plugin-sdk/text-utility-runtime";
-import { racePromiseWithAbortSignal } from "o/plugin-sdk/time-runtime";
-import type { PluginHookToolContext } from "o/plugin-sdk/types";
+} from "aurotrone/plugin-sdk/number-runtime";
+import { escapeRegExp } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { racePromiseWithAbortSignal } from "aurotrone/plugin-sdk/time-runtime";
+import type { PluginHookToolContext } from "aurotrone/plugin-sdk/types";
 import type { CodexAppServerClient } from "./client.js";
 import { fingerprintCodexPolicy } from "./config-policy-json.js";
 import type { CodexAppServerRuntimeOptions } from "./config.js";

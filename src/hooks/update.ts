@@ -1,5 +1,5 @@
 import { expectDefined } from "@aurotrone/normalization-core";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   requestDeferredPackageDirInstall,
   resolvePackageDirInstallTransaction,
@@ -37,7 +37,7 @@ type HookPackUpdateIntegrityDriftParams = HookNpmIntegrityDriftParams & {
 };
 
 export async function updateNpmInstalledHookPacks(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   onInstallPolicyWarning?: InstallSafetyOverrides["onInstallPolicyWarning"];
   logger?: Parameters<typeof installHooksFromNpmSpec>[0]["logger"];
   hookIds?: string[];

@@ -4,7 +4,7 @@ import { messageToolOwnsVisibleReply } from "../../auto-reply/source-reply-deliv
 import { getRuntimeConfig } from "../../config/config.js";
 import { canonicalizeMainSessionAlias } from "../../config/sessions/main-session.js";
 import { sessionEntryForkedFromParent } from "../../config/sessions/session-entry-lineage.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   assertContextEngineHostSupport,
   buildGenericCliContextEngineHostSupport,
@@ -26,7 +26,7 @@ import {
 } from "../../gateway/mcp-http.runtime.js";
 import { buildMcpToolSchema } from "../../gateway/mcp-http.schema.js";
 import { getAgentRunContext } from "../../infra/agent-run-registry.js";
-import { buildSystemAgentToolsMcpServerConfig } from "../../mcp/o-tools-serve-config.js";
+import { buildSystemAgentToolsMcpServerConfig } from "../../mcp/aurotrone-tools-serve-config.js";
 import { CliBackendAuthProfilePreparationError } from "../../plugins/cli-backend-errors.js";
 import type {
   CliBackendPreparedExecution,
@@ -98,7 +98,7 @@ import { createMemoryScribeWork } from "../knowledge-memory-scribe.js";
 import type { ResolvedProviderAuth } from "../model-auth-runtime-shared.js";
 import { findModelByNativeAlias } from "../model-catalog-lookup.js";
 import { recordAdmittedModelRoutingDecision } from "../model-routing-decision.js";
-import type { OSharedToolsOptions } from "../o-tools.types.js";
+import type { AurotroneSharedToolsOptions } from "../aurotrone-tools.types.js";
 import {
   resolveRuntimeChannelPromptContext,
   resolveSessionPromptRoute,
@@ -255,7 +255,7 @@ async function prepareCliRunContextWithinReadFence(
           ...runConfig.agents,
           entries: { [sessionOwner]: {} },
         },
-      } satisfies OConfig);
+      } satisfies AurotroneConfig);
   const { started, startedMonotonicMs } = captureCliRunStartTime();
   const executionMode = params.executionMode ?? "agent";
   const isSideQuestion = executionMode === "side-question";
@@ -370,11 +370,11 @@ async function prepareCliRunContextWithinReadFence(
       ...params,
       cliToolAvailability: {
         native: params.cliToolAvailability.native,
-        Aurotrone: runtimeToolsAllowPolicy
+        openAuro: runtimeToolsAllowPolicy
           ? applyEmbeddedToolGrant([{ name: "skill_library" }], runtimeToolsAllowPolicy).map(
               ({ name }) => name,
             )
-          : params.cliToolAvailability.Aurotrone.filter((name) => name === "skill_library"),
+          : params.cliToolAvailability.openAuro.filter((name) => name === "skill_library"),
       },
     };
   }
@@ -626,7 +626,7 @@ async function prepareCliRunContextWithinReadFence(
     contextModelIds: [requestedContextModelId, normalizedContextModelId],
   });
   params = { ...params, modelHasVision: params.modelHasVision ?? modelHasVision };
-  let AurotroneHistoryMessages: unknown[] | undefined;
+  let openAuroHistoryMessages: unknown[] | undefined;
   const { turnAudience, promptBuildHookContext } = await prepareCliTurnHookContext(
     { ...params, config: runConfig },
     {
@@ -658,7 +658,7 @@ async function prepareCliRunContextWithinReadFence(
       promptBuildHookResult = await resolvePromptBuildHookResult({
         config: runConfig,
         prompt: params.prompt,
-        messages: (AurotroneHistoryMessages ??= await loadCliSessionHistoryMessages(params)),
+        messages: (openAuroHistoryMessages ??= await loadCliSessionHistoryMessages(params)),
         hookCtx: promptBuildHookContext,
         hookRunner: promptBuildHookRunner,
         beforePromptHooks: params.beforePrompt ? beforePromptHooks : undefined,
@@ -865,7 +865,7 @@ async function prepareCliRunContextWithinReadFence(
       ...params,
       cliToolAvailability: {
         native: params.cliToolAvailability?.native ?? [],
-        Aurotrone: hookFilteredProjectedTools.flatMap(toolPolicyNames),
+        openAuro: hookFilteredProjectedTools.flatMap(toolPolicyNames),
       },
     };
   }
@@ -876,7 +876,7 @@ async function prepareCliRunContextWithinReadFence(
   );
   const projectedTools = applyEmbeddedAttemptToolsAllow(
     hookFilteredProjectedTools,
-    params.cliToolAvailability?.Aurotrone,
+    params.cliToolAvailability?.openAuro,
   );
   params = withCliToolSearch(params, backendResolved.nativeToolSearch);
   const projectedToolNames = projectedTools.map((tool) => tool.name);
@@ -991,7 +991,7 @@ async function prepareCliRunContextWithinReadFence(
       ...params,
       cliToolAvailability: {
         ...params.cliToolAvailability,
-        Aurotrone: projectedToolNames,
+        openAuro: projectedToolNames,
       },
     };
   }
@@ -1087,7 +1087,7 @@ async function prepareCliRunContextWithinReadFence(
       activate: (
         captureKey: string,
         assertCurrent: () => void,
-        getCurrentUserMessages?: OSharedToolsOptions["getCurrentUserMessages"],
+        getCurrentUserMessages?: AurotroneSharedToolsOptions["getCurrentUserMessages"],
       ) => {
         const activated = activateMcpLoopbackClientGrantCapture({
           token: activeToken,
@@ -1464,7 +1464,7 @@ async function prepareCliRunContextWithinReadFence(
         `cli session reset: provider=${params.provider} reason=${invalidatedReason}`,
       );
     }
-    const { AurotroneReferences, preparedSkills } = await prepareCliPromptSources({
+    const { openAuroReferences, preparedSkills } = await prepareCliPromptSources({
       run: params,
       workspaceDir,
       cwd,
@@ -1509,8 +1509,8 @@ async function prepareCliRunContextWithinReadFence(
             customInlineButtonHint,
             messageToolHints,
             ownerNumbers: params.ownerNumbers,
-            docsPath: AurotroneReferences.docsPath ?? undefined,
-            sourcePath: AurotroneReferences.sourcePath ?? undefined,
+            docsPath: openAuroReferences.docsPath ?? undefined,
+            sourcePath: openAuroReferences.sourcePath ?? undefined,
             skillsPrompt: preparedSkills.prompt,
             tools: promptTools,
             capabilityToolNames: [...promptToolNames, ...nativeFileTools],
@@ -1531,7 +1531,7 @@ async function prepareCliRunContextWithinReadFence(
           modelDisplay,
           agentId: sessionAgentId,
           systemPrompt: builtSystemPrompt,
-          AurotroneMcpToolNames: systemAgentMcpConfig
+          openAuroMcpToolNames: systemAgentMcpConfig
             ? ["aurotrone"]
             : bundleMcpEnabled
               ? projectedToolNames
@@ -1589,7 +1589,7 @@ async function prepareCliRunContextWithinReadFence(
           tools: promptTools,
         })
       : undefined;
-    const shouldPrepareOHistoryPrompt =
+    const shouldPrepareAurotroneHistoryPrompt =
       !skipsTurnPreparation && (!reusableCliSessionId || allowRawTranscriptReseed);
     const authorizedPromptBuildResult = await runCliAuthorizedPromptBuild({
       hookRunner: promptBuildHookRunner,
@@ -1598,14 +1598,14 @@ async function prepareCliRunContextWithinReadFence(
       hookCtx: promptBuildHookContext,
       projectMemoryBudget,
       messages: async () =>
-        (AurotroneHistoryMessages ??= await loadCliSessionHistoryMessages(params)),
+        (openAuroHistoryMessages ??= await loadCliSessionHistoryMessages(params)),
       activeToolNames: promptToolNames,
       invalidatedReason,
       nativeSessionId: reusableCliSessionId,
       history: {
         replayed: Boolean(
           sessionPromptContext?.resumeContext ||
-          (shouldPrepareOHistoryPrompt && sessionPromptContext?.reseedMessages.length),
+          (shouldPrepareAurotroneHistoryPrompt && sessionPromptContext?.reseedMessages.length),
         ),
         gapNotice: Boolean(sessionPromptContext?.sessionGapContext),
       },
@@ -1695,7 +1695,7 @@ async function prepareCliRunContextWithinReadFence(
         promptForHooks = current.renderPrompt(promptForHooks, preferResumableText);
       }
     }
-    const historyInput = shouldPrepareOHistoryPrompt
+    const historyInput = shouldPrepareAurotroneHistoryPrompt
       ? await prepareCliSessionHistoryInput({
           messages: sessionPromptContext?.reseedMessages ?? [],
           prompt: historyPromptCurrentTurn,
@@ -1796,7 +1796,7 @@ async function prepareCliRunContextWithinReadFence(
         fallbackReason: params.modelRoutingProvenance?.fallbackReason,
       });
     }
-    const contextHandoff = shouldPrepareOHistoryPrompt
+    const contextHandoff = shouldPrepareAurotroneHistoryPrompt
       ? sessionPromptContext?.contextHandoff
       : undefined;
     const prepared: PreparedCliRunContext = {

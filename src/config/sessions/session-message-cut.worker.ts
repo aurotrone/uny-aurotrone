@@ -1,6 +1,6 @@
 import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
-import type { OAgentDatabase } from "../../state/o-agent-db-contract.js";
-import type { AgentWorkerOperationContext } from "../../state/o-agent-operation-context.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
+import type { AgentWorkerOperationContext } from "../../state/aurotrone-agent-operation-context.js";
 import { withSqliteSessionDeletionWorkerParticipant } from "./session-accessor.sqlite-deletion.js";
 import { readSessionIdentitySnapshot } from "./session-accessor.sqlite-entry-store.js";
 import { mutateSqliteSessionAtMessageInTransaction } from "./session-accessor.sqlite-message-cut.js";
@@ -24,7 +24,7 @@ export function preflightSessionMessageCut(
   input: SessionMessageCutPreflight,
   context: AgentWorkerOperationContext,
 ) {
-  const refuse = (database: OAgentDatabase) =>
+  const refuse = (database: AurotroneAgentDatabase) =>
     refuseInPlaceSessionMessageCutInDatabase(
       database,
       input.sessionId,
@@ -58,7 +58,7 @@ export function commitSessionMessageCut(
   context: AgentWorkerOperationContext,
   sourceRepositoryWorkspaceId?: string,
 ) {
-  const mutate = (database: OAgentDatabase) => {
+  const mutate = (database: AurotroneAgentDatabase) => {
     const intent = input.intent;
     const identityKeys = uniqueStrings([
       ...collectSessionEntryLookupKeys(intent.sourceKey),

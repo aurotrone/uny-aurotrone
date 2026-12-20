@@ -333,7 +333,7 @@ suite.define(() => {
       }
       await expect.poll(() => sessions.getAttribute("aria-pressed")).toBe("true");
       const collapse = page
-        .locator("o-app-sidebar")
+        .locator("aurotrone-app-sidebar")
         .getByRole("button", { name: "Collapse sidebar", exact: true });
       const toggleSidebar = async () => {
         for (const pressed of ["false", "true"]) {
@@ -736,7 +736,7 @@ suite.define(() => {
         await expect.poll(() => effort.getAttribute("data-chat-thinking-value")).toBe("high");
         expect(await needleAngle()).toBe(120);
         await slider.hover();
-        const openTooltips = page.locator("o-tooltip[open]");
+        const openTooltips = page.locator("aurotrone-tooltip[open]");
         await expect.poll(() => openTooltips.count()).toBe(0);
         expect(await slider.evaluate((node) => node === document.activeElement)).toBe(true);
         await effort.hover();

@@ -1,5 +1,5 @@
-import { isChannelPartialDeliveryError } from "o/plugin-sdk/channel-inbound";
-import type { ChannelMessageSendResult } from "o/plugin-sdk/channel-outbound";
+import { isChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
+import type { ChannelMessageSendResult } from "aurotrone/plugin-sdk/channel-outbound";
 import { expect, vi, type Mock } from "vitest";
 import type { sendSmsViaTwilio } from "./twilio.js";
 

@@ -52,7 +52,7 @@ it("renders CMD log setup with quoted paths", () => {
 });
 
 it("appends a profile-aware lifecycle audit line with stable key-value fields", () => {
-  const env = { AUROTRONE_STATE_DIR: tempDirs.make("o-lifecycle-audit-") };
+  const env = { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-lifecycle-audit-") };
   appendGatewayLifecycleAuditLog(env, { ...auditEntry, source: "safe-rpc", pid: 4242 });
   expect(readLog(env)).toMatch(
     /^\[[^\]]+\] aurotrone gateway lifecycle source=safe-rpc action=restart mode=deferred pid=4242 interactive=0\n$/,
@@ -60,14 +60,14 @@ it("appends a profile-aware lifecycle audit line with stable key-value fields", 
 });
 
 it("advertises the actual restart log when a POSIX state path contains a backslash", () => {
-  const dir = tempDirs.make("o-restart-path-");
+  const dir = tempDirs.make("aurotrone-restart-path-");
   const env = { HOME: dir, AUROTRONE_STATE_DIR: path.join(dir, String.raw`state\literal`) };
   appendGatewayLifecycleAuditLog(env, auditEntry);
 
   const hints = buildPlatformRuntimeLogHints({
     platform: "darwin",
     env,
-    systemdServiceName: "o-gateway",
+    systemdServiceName: "aurotrone-gateway",
     windowsTaskName: "Aurotrone Gateway",
   });
   const advertised = hints.find((hint) => hint.startsWith("Restart attempts: "));
@@ -76,7 +76,7 @@ it("advertises the actual restart log when a POSIX state path contains a backsla
 });
 
 it("does not throw when lifecycle audit logging fails", () => {
-  const stateDir = tempDirs.make("o-lifecycle-audit-fail-");
+  const stateDir = tempDirs.make("aurotrone-lifecycle-audit-fail-");
   const blocker = path.join(stateDir, "not-a-directory");
   fs.writeFileSync(blocker, "block");
 

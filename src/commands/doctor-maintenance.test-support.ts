@@ -1,6 +1,6 @@
 import { aroundEach, vi } from "vitest";
 import type { SystemdServiceReadBinding } from "../daemon/service-types.js";
-import * as tmpODir from "../infra/tmp-o-dir.js";
+import * as tmpAurotroneDir from "../infra/tmp-aurotrone-dir.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import * as timers from "../utils/sleep.js";
 
@@ -55,14 +55,14 @@ export function createDoctorMaintenanceFixture(overrides: Partial<DoctorMaintena
 export function useDoctorMaintenanceRuntimeDirectory(createDirectory: () => string) {
   aroundEach((runTest) => {
     const directory = createDirectory();
-    vi.spyOn(tmpODir, "resolvePreferredOTmpDir").mockReturnValue(directory);
+    vi.spyOn(tmpAurotroneDir, "resolvePreferredAurotroneTmpDir").mockReturnValue(directory);
     return runTest();
   });
 }
 
 export function stoppedSystemdBinding(onPassiveRead: () => void): SystemdServiceReadBinding {
-  const unit = "o-gateway.service";
-  const unitPath = "/org/freedesktop/systemd1/unit/o_2dgateway_2eservice";
+  const unit = "aurotrone-gateway.service";
+  const unitPath = "/org/freedesktop/systemd1/unit/aurotrone_2dgateway_2eservice";
   const properties: Record<string, unknown> = {
     Id: unit,
     LoadState: "loaded",

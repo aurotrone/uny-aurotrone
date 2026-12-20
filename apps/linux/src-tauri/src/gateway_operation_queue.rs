@@ -51,7 +51,7 @@ impl GatewayOperationQueue {
         let selection = Arc::new(Mutex::new(0));
         let current = Arc::clone(&selection);
         thread::Builder::new()
-            .name("o-gateway-operations".to_string())
+            .name("aurotrone-gateway-operations".to_string())
             .spawn(move || {
                 for request in receiver {
                     if matches!(request.operation, GatewayOperation::RecoverRemote { .. })

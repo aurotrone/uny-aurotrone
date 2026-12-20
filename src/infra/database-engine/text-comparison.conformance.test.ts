@@ -5,9 +5,9 @@ import {
   replaceMcpOAuthStoreInDatabase,
 } from "../../agents/mcp-oauth-store.kernel.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../../state/aurotrone-state-db.js";
 import { ensureMeetingTranscriptsSchema } from "../../transcripts/sqlite-schema.js";
 import {
   queryTranscriptReadEntries,
@@ -55,9 +55,9 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
       it("uses literal OAuth requester prefixes for keys and principal counts", () =>
         withEngineStoreAdmission(() => {
-          const database = openOStateDatabase();
+          const database = openAurotroneStateDatabase();
           const prefix = "portguard_%/";
-          runOStateWriteTransaction(
+          runAurotroneStateWriteTransaction(
             ({ db }) => {
               for (const key of [
                 `${prefix}authorized`,
@@ -85,11 +85,11 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
       it("finds case-insensitive literal substrings in transcript sessions and utterances", () =>
         withEngineStoreAdmission(() => {
-          const database = openOStateDatabase();
+          const database = openAurotroneStateDatabase();
           ensureMeetingTranscriptsSchema({ database });
           const providerId = "portguard-search";
           const textId = `${providerId}-b`;
-          runOStateWriteTransaction(
+          runAurotroneStateWriteTransaction(
             ({ db }) => {
               writeSession(db, `${providerId}-a`, "Budget NEEDLE_% review", providerId);
               const textSession = writeSession(db, textId, null, providerId);
@@ -125,7 +125,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
       it("deduplicates identified utterances with nullable fields without losing changed payloads", () =>
         withEngineStoreAdmission(() => {
-          const database = openOStateDatabase();
+          const database = openAurotroneStateDatabase();
           ensureMeetingTranscriptsSchema({ database });
           const sessionId = "portguard-dedupe";
           const full: TranscriptUtterance = {
@@ -136,7 +136,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
             speaker: { id: "speaker", label: "Synthetic speaker" },
             final: true,
           };
-          runOStateWriteTransaction(
+          runAurotroneStateWriteTransaction(
             ({ db }) => {
               const session = writeSession(db, sessionId, null, "portguard-dedupe");
               for (const [utterance, metadataJson] of [

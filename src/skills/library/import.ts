@@ -10,8 +10,8 @@ import {
   type SkillsLibraryImportParams,
 } from "../../../packages/gateway-protocol/src/schema/skill-library.js";
 import { withExtractedArchiveRoot } from "../../infra/install-flow.js";
-import { resolvePreferredOTmpDir } from "../../infra/tmp-o-dir.js";
-import type { OStateDatabaseOptions } from "../../state/o-state-db.js";
+import { resolvePreferredAurotroneTmpDir } from "../../infra/tmp-aurotrone-dir.js";
+import type { AurotroneStateDatabaseOptions } from "../../state/aurotrone-state-db.js";
 import { installSkillFromAuroHub } from "../lifecycle/aurohub.js";
 import { SkillLibraryError } from "../skill-library-error.js";
 import {
@@ -29,7 +29,7 @@ async function publishDirectory(
   authority: SkillLibraryAuthority,
   slug: string,
   directory: string,
-  options: OStateDatabaseOptions,
+  options: AurotroneStateDatabaseOptions,
   uploadId?: string,
 ) {
   const files = await readSkillLibraryTree(directory);
@@ -53,12 +53,12 @@ async function publishDirectory(
 export async function importSkillLibrary(
   authority: SkillLibraryAuthority,
   params: SkillsLibraryImportParams,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ) {
   const access = captureSkillLibraryAccess(authority, options);
   await access.read("profile", undefined);
   return withTempWorkspace(
-    { rootDir: resolvePreferredOTmpDir(), prefix: "o-library-source-" },
+    { rootDir: resolvePreferredAurotroneTmpDir(), prefix: "aurotrone-library-source-" },
     async ({ dir }) => {
       const installed = await installSkillFromAuroHub({
         workspaceDir: dir,
@@ -83,7 +83,7 @@ export async function importSkillLibrary(
 export async function uploadSkillLibrary(
   authority: SkillLibraryAuthority,
   params: SkillsLibraryUploadParams,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): Promise<SkillsLibraryUploadResult> {
   const access = captureSkillLibraryAccess(authority, options);
   if (params.action !== "commit") {
@@ -108,14 +108,14 @@ export async function uploadSkillLibrary(
     );
   }
   return withTempWorkspace(
-    { rootDir: resolvePreferredOTmpDir(), prefix: "o-library-import-" },
+    { rootDir: resolvePreferredAurotroneTmpDir(), prefix: "aurotrone-library-import-" },
     async ({ dir }) => {
       const archivePath = path.join(dir, "skill.zip");
       authority.assertFileMutationAllowed?.();
       await fs.writeFile(archivePath, bytes, { mode: 0o600, flag: "wx" });
       const result = await withExtractedArchiveRoot({
         archivePath,
-        tempDirPrefix: "o-library-extract-",
+        tempDirPrefix: "aurotrone-library-extract-",
         timeoutMs: 120_000,
         rootMarkers: ["SKILL.md"],
         limits: {

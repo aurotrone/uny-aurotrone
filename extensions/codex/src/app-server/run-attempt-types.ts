@@ -1,5 +1,5 @@
-import type { NativeHookRelayEvent } from "o/plugin-sdk/agent-harness-runtime";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
+import type { NativeHookRelayEvent } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
 import type { CodexRunAttemptParams } from "./attempt-params.js";
 import type { CodexAppServerBindingStore } from "./session-binding.js";
 import type { CodexAppServerClientFactory } from "./shared-client.js";

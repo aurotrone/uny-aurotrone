@@ -80,7 +80,7 @@ function copyUiFixture(root: string, extra: string[] = []): void {
     fs.mkdirSync(path.dirname(destination), { recursive: true });
     fs.copyFileSync(file, destination);
   }
-  const nativeModules = path.join(root, "node_modules", "@o");
+  const nativeModules = path.join(root, "node_modules", "@aurotrone");
   fs.mkdirSync(nativeModules, { recursive: true });
   fs.symlinkSync(procSafeRoot, path.join(nativeModules, "proc-safe"), "junction");
   writeFiles(root, {
@@ -168,7 +168,7 @@ function prepareBuildFixture(root: string, signal: AbortSignal, extra: string[] 
 }
 
 function processFixture(label: string) {
-  const root = fs.mkdtempSync(path.join(path.dirname(os.tmpdir()), `o-ui-${label}-`));
+  const root = fs.mkdtempSync(path.join(path.dirname(os.tmpdir()), `aurotrone-ui-${label}-`));
   const files = {
     ready: path.join(root, "ready"),
     runnerPid: path.join(root, "runner.pid"),
@@ -294,12 +294,12 @@ async function withUiProcessCleanup(
 
 describe("scripts/ui", () => {
   it("reads the UI checkout's HEAD when launched outside it", () => {
-    const root = fs.realpathSync(tempDirs.make("o-ui-git-identity-"));
+    const root = fs.realpathSync(tempDirs.make("aurotrone-ui-git-identity-"));
     copyUiFixture(root);
     const git = (...args: string[]) => execFileSync("git", args, { cwd: root, encoding: "utf8" });
     git("init", "-q");
     git("config", "user.name", "Aurotrone Tests");
-    git("config", "user.email", "o-tests@example.invalid");
+    git("config", "user.email", "aurotrone-tests@example.invalid");
     git("-c", "commit.gpgsign=false", "commit", "--allow-empty", "-qm", "fixture");
     const commit = git("rev-parse", "HEAD").trim();
     const modules = path.join(root, "ui/node_modules");
@@ -307,7 +307,7 @@ describe("scripts/ui", () => {
       writeUiPackageBin(modules, name, "console.log(process.env.GIT_COMMIT);\n");
     }
     const result = runNode(
-      tempDirs.make("o-ui-outside-"),
+      tempDirs.make("aurotrone-ui-outside-"),
       [path.join(root, "scripts/ui.js"), "build", "--help"],
       {
         env: mergeProcessEnv([process.env, { GIT_COMMIT: undefined, GIT_SHA: undefined }]),
@@ -367,8 +367,8 @@ describe("scripts/ui", () => {
   });
 
   it("detects direct execution through a junctioned script path", () => {
-    const realScriptPath = path.resolve("repo/o/scripts/ui.js");
-    const junctionScriptPath = path.resolve("linked/o/scripts/ui.js");
+    const realScriptPath = path.resolve("repo/aurotrone/scripts/ui.js");
+    const junctionScriptPath = path.resolve("linked/aurotrone/scripts/ui.js");
     const realpath = (entry: string) => (entry === junctionScriptPath ? realScriptPath : entry);
 
     expect(isDirectScriptExecution(junctionScriptPath, realScriptPath, realpath)).toBe(true);
@@ -377,7 +377,7 @@ describe("scripts/ui", () => {
   it.each(["build", "test"])(
     "runs %s from isolated dependencies without package shims",
     (action) => {
-      const root = fs.realpathSync(tempDirs.make("o-ui-layout-"));
+      const root = fs.realpathSync(tempDirs.make("aurotrone-ui-layout-"));
       const ui = path.join(root, "ui");
       const modules = path.join(ui, "node_modules");
       const forwarded = ["--help", "--mode", "fixture with spaces & symbols"];
@@ -435,7 +435,7 @@ process.exitCode = 0;\n`,
   ];
   const cacheRoots = ["default", "explicit"];
   it.for(cacheRoots)("checks source prerequisites with %s cache", async (cacheRoot, { signal }) => {
-    const root = fs.realpathSync(fixtureLifetime.createTempDir("o-ui-required-cache #"));
+    const root = fs.realpathSync(fixtureLifetime.createTempDir("aurotrone-ui-required-cache #"));
     const build = prepareBuildFixture(root, signal, [
       "scripts/lib/build-artifact-cache.mts",
       "scripts/lib/bundled-plugin-build-entries.mjs",
@@ -447,7 +447,7 @@ process.exitCode = 0;\n`,
     fs.mkdirSync(path.join(root, "extensions"));
     writeFiles(root, {
       "extensions/qa-lab/package.json": JSON.stringify({ name: "@aurotrone/qa-lab" }),
-      "extensions/qa-lab/o.plugin.json": JSON.stringify({ id: "qa-lab" }),
+      "extensions/qa-lab/aurotrone.plugin.json": JSON.stringify({ id: "qa-lab" }),
       "extensions/qa-lab/index.ts": "export {};\n",
       "ui/src/cache-only.test.ts": "export const fixture = 1;\n",
       "ui/src/consumed.test.ts": "export const fixture = 1;\n",
@@ -504,7 +504,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     expect(fs.readFileSync(cachedHtml, "utf8")).toBe(cachedSource);
     writeFiles(root, {
       "dist/extensions/qa-lab/package.json": JSON.stringify({ name: "@aurotrone/qa-lab" }),
-      "dist/extensions/qa-lab/o.plugin.json": JSON.stringify({ id: "qa-lab" }),
+      "dist/extensions/qa-lab/aurotrone.plugin.json": JSON.stringify({ id: "qa-lab" }),
     });
     expect(await run(0, true)).toContain("reused content cache");
     fs.appendFileSync(path.join(root, "ui/src/cache-only.test.ts"), "// changed test body\n");
@@ -524,7 +524,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         name: "@aurotrone/new-board",
         aurotrone: { controlUi: "browser.ts" },
       }),
-      "o.plugin.json": JSON.stringify({ id: "new-board" }),
+      "aurotrone.plugin.json": JSON.stringify({ id: "new-board" }),
     });
     expect(await run()).toContain("fixture-bundler-ran");
     writeFiles(root, {
@@ -532,7 +532,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         name: "@aurotrone/new-board",
         version: "1.0.0",
       }),
-      "dist/extensions/new-board/o.plugin.json": JSON.stringify({
+      "dist/extensions/new-board/aurotrone.plugin.json": JSON.stringify({
         id: "new-board",
         controlUi: { entry: "dist/control-ui/generation/index.js" },
       }),
@@ -545,13 +545,13 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     );
     expect(await run()).toContain("fixture-bundler-ran");
     for (const manifest of ["invalid JSON", JSON.stringify({ id: " " })]) {
-      writeFiles(root, { "dist/extensions/qa-lab/o.plugin.json": manifest });
+      writeFiles(root, { "dist/extensions/qa-lab/aurotrone.plugin.json": manifest });
       const refused = await run(1);
       expect(refused).not.toContain("fixture-bundler-ran");
       expect(refused).not.toContain("reused content cache");
     }
     writeFiles(root, {
-      "dist/extensions/qa-lab/o.plugin.json": JSON.stringify({ id: "qa-lab" }),
+      "dist/extensions/qa-lab/aurotrone.plugin.json": JSON.stringify({ id: "qa-lab" }),
     });
     expect(await run()).toContain("reused content cache");
     const output = path.join(root, "dist/control-ui/index.html");
@@ -573,7 +573,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const retiredOnly = scenario.startsWith("interrupted");
     const publishDenials = scenario.startsWith("EPERM") ? 100 : 0;
     const viteExit = scenario.startsWith("Vite") || retiredOnly ? 1 : 0;
-    const root = fs.realpathSync(fixtureLifetime.createTempDir("o-ui-publication-"));
+    const root = fs.realpathSync(fixtureLifetime.createTempDir("aurotrone-ui-publication-"));
     const build = prepareBuildFixture(root, signal);
     const output = path.join(root, "dist/control-ui");
     const deadPid = 2_147_483_647;
@@ -712,7 +712,7 @@ require("node:module").syncBuiltinESMExports();
   });
 
   it("checks the selected staged directory with both real validators", () => {
-    const root = tempDirs.make("o-ui-validators-");
+    const root = tempDirs.make("aurotrone-ui-validators-");
     const staging = path.join(root, "dist/control-ui.build-123-fixture");
     writeFiles(staging, {
       "index.html": '<script src="./assets/index.js"></script><link href="./assets/index.css">',

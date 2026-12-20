@@ -1,12 +1,12 @@
-import { parseStrictFiniteNumber, parseStrictInteger } from "o/plugin-sdk/number-runtime";
-import type { PluginCapabilityCatalogContext } from "o/plugin-sdk/plugin-entry";
-import { normalizeResolvedSecretInputString } from "o/plugin-sdk/secret-input";
+import { parseStrictFiniteNumber, parseStrictInteger } from "aurotrone/plugin-sdk/number-runtime";
+import type { PluginCapabilityCatalogContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { normalizeResolvedSecretInputString } from "aurotrone/plugin-sdk/secret-input";
 import type {
   SpeechProviderConfig,
   SpeechProviderPlugin,
   SpeechSynthesisRequest,
   SpeechVoiceOption,
-} from "o/plugin-sdk/speech";
+} from "aurotrone/plugin-sdk/speech";
 import {
   createSpeechDirectiveParser,
   MAX_AUDIO_BYTES,
@@ -15,7 +15,7 @@ import {
   normalizeSeed,
   requireInRange,
   resolveSpeechProviderApiKey,
-} from "o/plugin-sdk/speech-provider";
+} from "aurotrone/plugin-sdk/speech-provider";
 import {
   asBoolean,
   asFiniteNumber,
@@ -26,7 +26,7 @@ import {
   normalizeOptionalString as trimToUndefined,
   normalizeLowercaseStringOrEmpty,
   parseBooleanValue,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveElevenLabsApiKeyWithProfileFallback } from "./config-api.js";
 import { ELEVENLABS_SPEECH_DEFAULTS } from "./model-profiles/speech.generated.js";
 import { isValidElevenLabsVoiceId, normalizeElevenLabsBaseUrl } from "./shared.js";
@@ -106,9 +106,9 @@ async function requestElevenLabsTts(params: ElevenLabsTtsRequestParams, stream: 
       speed: voiceSettings.speed,
     },
   });
-  const { assertOkOrThrowProviderError } = await import("o/plugin-sdk/provider-http");
+  const { assertOkOrThrowProviderError } = await import("aurotrone/plugin-sdk/provider-http");
   const { fetchWithSsrFGuard, ssrfPolicyFromHttpBaseUrlAllowedHostname } =
-    await import("o/plugin-sdk/ssrf-runtime");
+    await import("aurotrone/plugin-sdk/ssrf-runtime");
   const result = await fetchWithSsrFGuard({
     url: url.toString(),
     init: {
@@ -135,7 +135,7 @@ async function requestElevenLabsTts(params: ElevenLabsTtsRequestParams, stream: 
 }
 
 async function elevenLabsTTS(params: ElevenLabsTtsRequestParams): Promise<Buffer> {
-  const { readProviderBinaryResponse } = await import("o/plugin-sdk/provider-http");
+  const { readProviderBinaryResponse } = await import("aurotrone/plugin-sdk/provider-http");
   const { response, release } = await requestElevenLabsTts(params, false);
   try {
     return await readProviderBinaryResponse(response, "ElevenLabs API error", "audio");
@@ -445,9 +445,9 @@ export function buildElevenLabsSpeechProvider({
       }
       const normalizedBaseUrl = normalizeElevenLabsBaseUrl(req.baseUrl ?? config?.baseUrl);
       const { assertOkOrThrowProviderError, readProviderJsonResponse } =
-        await import("o/plugin-sdk/provider-http");
+        await import("aurotrone/plugin-sdk/provider-http");
       const { fetchWithSsrFGuard, ssrfPolicyFromHttpBaseUrlAllowedHostname } =
-        await import("o/plugin-sdk/ssrf-runtime");
+        await import("aurotrone/plugin-sdk/ssrf-runtime");
       const voices: SpeechVoiceOption[] = [];
       const url = new URL(`${normalizedBaseUrl}/v2/voices`);
       url.searchParams.set("page_size", "100");
@@ -526,9 +526,9 @@ export function buildElevenLabsSpeechProvider({
         latencyTier: normalizeElevenLabsLatencyTier(overrides.latencyTier),
       });
       const { createBoundedProviderBinaryStream } =
-        await import("o/plugin-sdk/provider-binary-stream");
+        await import("aurotrone/plugin-sdk/provider-binary-stream");
       const { assertProviderBinaryResponseContent } =
-        await import("o/plugin-sdk/provider-http");
+        await import("aurotrone/plugin-sdk/provider-http");
       const { response, release } = await requestElevenLabsTts(params, true);
       try {
         assertProviderBinaryResponseContent(response, "ElevenLabs API error", "audio");

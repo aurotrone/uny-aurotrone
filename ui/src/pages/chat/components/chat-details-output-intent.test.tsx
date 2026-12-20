@@ -32,7 +32,7 @@ async function mountOutputs() {
     },
   };
   const view = mountSolid(() => <ChatDetailsSession props={value} presented desktop />);
-  const element = view.container.querySelector("o-chat-details-session")!;
+  const element = view.container.querySelector("aurotrone-chat-details-session")!;
   await waitForSolid(() => expect(element.querySelector(".chat-outputs__view-all")).not.toBeNull());
   const button = element.querySelector<HTMLButtonElement>(".chat-outputs__view-all")!;
   return { element, button, value, navigate, artifacts };

@@ -10,7 +10,7 @@ import {
   transcriptSearchPhrases,
   type Phrase,
 } from "../../config/sessions/session-transcript-search-tokens.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { isGatewayTransportError } from "../../gateway/transport-error.js";
 import { jsonUtf8Bytes } from "../../infra/json-utf8-bytes.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
@@ -217,7 +217,7 @@ export function createSessionsSearchTool(opts?: {
   sessionReadScopeKey?: string;
   sessionReadAgentOnly?: boolean;
   sandboxed?: boolean;
-  config?: OConfig;
+  config?: AurotroneConfig;
   callGateway?: GatewayCaller;
   sessionLinkBase?: string;
 }): AnyAgentTool {

@@ -2,17 +2,17 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { buildQaTarget, qaChannelPlugin } from "@aurotrone/qa-channel/api.js";
-import { createOCodingTools } from "o/plugin-sdk/agent-harness";
-import { resolveCommandAuthorization } from "o/plugin-sdk/command-auth-native";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
+import { createAurotroneCodingTools } from "aurotrone/plugin-sdk/agent-harness";
+import { resolveCommandAuthorization } from "aurotrone/plugin-sdk/command-auth-native";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
 import {
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
   waitForPluginCacheRetirement,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { buildAgentSessionKey } from "o/plugin-sdk/routing";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { buildAgentSessionKey } from "aurotrone/plugin-sdk/routing";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createQaBusState } from "./bus-state.js";
 import { createQaChannelTransport } from "./qa-channel-transport.js";
@@ -26,8 +26,8 @@ const denyDelegation = { conversationToolPolicy: { deny: ["aurotrone"] } };
 
 describe("system-agent delegation scenario tool policy", () => {
   let workspaceDir: string;
-  let baseline: OConfig;
-  let config: OConfig;
+  let baseline: AurotroneConfig;
+  let config: AurotroneConfig;
 
   beforeEach(async () => {
     setActivePluginRegistry(
@@ -47,7 +47,7 @@ describe("system-agent delegation scenario tool policy", () => {
       slots: { memory: "none" },
       entries: { "qa-channel": { enabled: true } },
     };
-    config = applyQaMergePatch(baseline, scenario.gatewayConfigPatch ?? {}) as OConfig;
+    config = applyQaMergePatch(baseline, scenario.gatewayConfigPatch ?? {}) as AurotroneConfig;
   });
 
   afterEach(async () => {
@@ -58,7 +58,7 @@ describe("system-agent delegation scenario tool policy", () => {
   });
 
   function policyFor(
-    toolConfig: OConfig,
+    toolConfig: AurotroneConfig,
     options: {
       senderId?: string;
       provider?: string;
@@ -77,7 +77,7 @@ describe("system-agent delegation scenario tool policy", () => {
       },
       commandAuthorized: true,
     });
-    const tools = createOCodingTools({
+    const tools = createAurotroneCodingTools({
       config: toolConfig,
       agentId: "qa",
       sessionKey: "agent:qa:qa-channel:group:qa-system-agent-delegation",
@@ -99,13 +99,13 @@ describe("system-agent delegation scenario tool policy", () => {
     ["baseline", () => baseline, {}, false, "absent"],
     ["owner only", () => ({ ...baseline, commands: config.commands }), {}, true, "absent"],
     ["authorized and granted", () => config, {}, true, "granted"],
-    ["other sender", () => config, { senderId: "bob" }, false, "Aurotrone did not run o."],
+    ["other sender", () => config, { senderId: "bob" }, false, "Aurotrone did not run aurotrone."],
     [
       "other provider",
       () => config,
       { provider: "webchat" },
       false,
-      "Aurotrone did not run o.",
+      "Aurotrone did not run aurotrone.",
     ],
     [
       "conversation deny",

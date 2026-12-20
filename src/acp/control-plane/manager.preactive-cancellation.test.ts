@@ -61,7 +61,7 @@ it.each(["controls", "submission", "setup-disposal"] as const)(
 );
 
 it("retains a silent successor after the retired predecessor settles", async () => {
-  await withStateDirEnv("o-acp-manager-", async () => {
+  await withStateDirEnv("aurotrone-acp-manager-", async () => {
     const sessionKey = "agent:codex:acp:reset-liveness";
     const ownerSessionKey = "agent:quant:telegram:quant:direct:822430204";
     const state = createAcceptedFixture({ sessionKey });

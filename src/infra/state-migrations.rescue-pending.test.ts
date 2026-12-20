@@ -18,9 +18,9 @@ function writeLegacyApproval(stateDir: string, owner: "crestodian" | "aurotrone"
 
 describe("legacy rescue pending cleanup", () => {
   it("discards both retired stores only during explicit doctor migration", () => {
-    const stateDir = tempDirs.make("o-rescue-migration-");
+    const stateDir = tempDirs.make("aurotrone-rescue-migration-");
     const crestodianPath = writeLegacyApproval(stateDir, "crestodian");
-    const oPath = writeLegacyApproval(stateDir, "aurotrone");
+    const aurotronePath = writeLegacyApproval(stateDir, "aurotrone");
 
     const runtimeDetection = detectLegacyRescuePending({ stateDir });
     expect(runtimeDetection.hasLegacy).toBe(false);
@@ -29,7 +29,7 @@ describe("legacy rescue pending cleanup", () => {
       warnings: [],
     });
     expect(fs.existsSync(crestodianPath)).toBe(true);
-    expect(fs.existsSync(oPath)).toBe(true);
+    expect(fs.existsSync(aurotronePath)).toBe(true);
 
     const doctorDetection = detectLegacyRescuePending({
       stateDir,
@@ -41,27 +41,27 @@ describe("legacy rescue pending cleanup", () => {
     expect(result.warnings).toEqual([]);
     expect(result.changes).toHaveLength(1);
     expect(fs.existsSync(crestodianPath)).toBe(false);
-    expect(fs.existsSync(oPath)).toBe(false);
+    expect(fs.existsSync(aurotronePath)).toBe(false);
     expect(detectLegacyRescuePending({ stateDir, doctorOnlyStateMigrations: true }).hasLegacy).toBe(
       false,
     );
   });
 
   it("recomputes fixed owner paths instead of trusting detection paths", () => {
-    const stateDir = tempDirs.make("o-rescue-migration-");
-    const oPath = writeLegacyApproval(stateDir, "aurotrone");
+    const stateDir = tempDirs.make("aurotrone-rescue-migration-");
+    const aurotronePath = writeLegacyApproval(stateDir, "aurotrone");
 
     discardLegacyRescuePending({
       detected: { hasLegacy: true, sourcePaths: [path.join(stateDir, "untrusted")] },
       stateDir,
     });
 
-    expect(fs.existsSync(oPath)).toBe(false);
+    expect(fs.existsSync(aurotronePath)).toBe(false);
   });
 
   it("refuses to traverse a symlinked owner directory", () => {
-    const stateDir = tempDirs.make("o-rescue-migration-");
-    const externalDir = tempDirs.make("o-rescue-migration-");
+    const stateDir = tempDirs.make("aurotrone-rescue-migration-");
+    const externalDir = tempDirs.make("aurotrone-rescue-migration-");
     const externalApproval = writeLegacyApproval(externalDir, "aurotrone");
     fs.symlinkSync(path.join(externalDir, "aurotrone"), path.join(stateDir, "aurotrone"));
 

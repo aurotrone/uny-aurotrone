@@ -55,8 +55,8 @@ const [
 ] = await Promise.all([
   import("../../src/gateway/server-startup-session-migration.js"),
   import("../../src/gateway/server-database-page-cache.js"),
-  import("../../src/state/o-state-db.js"),
-  import("../../src/state/o-agent-db.js"),
+  import("../../src/state/aurotrone-state-db.js"),
+  import("../../src/state/aurotrone-agent-db.js"),
   import("../../src/infra/diagnostic-events.js"),
 ]);
 const config = JSON.parse(fs.readFileSync(process.env.AUROTRONE_CONFIG_PATH!, "utf8"));
@@ -70,7 +70,7 @@ const log = {
 const databases = await prepareGatewayStartupSessions({ cfg: config, log });
 assert(databases.length > 0);
 const paths = [
-  path.join(root, "state", "o.sqlite"),
+  path.join(root, "state", "aurotrone.sqlite"),
   ...databases.map(({ database }) => database.path),
 ].filter(fs.existsSync);
 const sizes = paths.map((pathname) => ({
@@ -272,6 +272,6 @@ try {
   fs.statSync = originalStat;
   syncBuiltinESMExports();
   await broker.close();
-  await agents.closeOAgentDatabasesAsync(root);
-  await state.closeOStateDatabaseAsync();
+  await agents.closeAurotroneAgentDatabasesAsync(root);
+  await state.closeAurotroneStateDatabaseAsync();
 }

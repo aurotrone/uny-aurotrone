@@ -1,9 +1,9 @@
 import XCTest
 
-extension OSnapshotUITests {
+extension AurotroneSnapshotUITests {
     func testTranscriptSessionLinkOpensTargetOrShowsUnavailable() throws {
         self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: [
-            "--o-chat-switch-fixture", "--o-session-links-fixture",
+            "--aurotrone-chat-switch-fixture", "--aurotrone-session-links-fixture",
         ])
         let app = try XCTUnwrap(self.app)
         let missing = app.links["Previous plan"]
@@ -29,7 +29,7 @@ extension OSnapshotUITests {
     /// The Sessions page reads each row's title, then its one state line; rows with no state keep the title.
     func testSessionRowsReadTheirStateLine() throws {
         try XCTSkipIf(UIDevice.current.userInterfaceIdiom != .phone, "Phone Sessions page")
-        self.launchApp(for: Self.sessionRowsTarget, additionalArguments: ["--o-session-states-fixture"])
+        self.launchApp(for: Self.sessionRowsTarget, additionalArguments: ["--aurotrone-session-states-fixture"])
         let app = try XCTUnwrap(self.app)
         let fork = self.sessionRow("rows-fork-lander", in: app)
         XCTAssertTrue(fork.waitForExistence(timeout: 8))
@@ -58,7 +58,7 @@ extension OSnapshotUITests {
     func testSessionsSeparateGroupsMoreThanNeighboringRows() throws {
         try XCTSkipIf(UIDevice.current.userInterfaceIdiom != .phone, "Phone Sessions page")
         self.launchApp(for: Self.sessionRowsTarget, additionalArguments: [
-            "--o-session-states-fixture",
+            "--aurotrone-session-states-fixture",
             "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryL",
         ])
         let app = try XCTUnwrap(self.app)
@@ -74,7 +74,7 @@ extension OSnapshotUITests {
     func testSessionRowsHoldAtTheLargestTextSize() throws {
         try XCTSkipIf(UIDevice.current.userInterfaceIdiom != .phone, "Phone Sessions page")
         self.launchApp(for: Self.sessionRowsTarget, additionalArguments: [
-            "--o-session-states-fixture",
+            "--aurotrone-session-states-fixture",
             "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL",
         ])
         let app = try XCTUnwrap(self.app)
@@ -95,7 +95,7 @@ extension OSnapshotUITests {
     /// back on a scope without that section, and unchanged in the chat.
     func testSessionsHeaderDotOnlyForApprovalsTheListDoesNotShow() throws {
         try XCTSkipIf(UIDevice.current.userInterfaceIdiom != .phone, "Phone Sessions page")
-        self.launchApp(for: Self.sessionRowsTarget, additionalArguments: ["--o-session-states-fixture"])
+        self.launchApp(for: Self.sessionRowsTarget, additionalArguments: ["--aurotrone-session-states-fixture"])
         let app = try XCTUnwrap(self.app)
         XCTAssertTrue(self.sessionRow("rows-fork-lander", in: app).waitForExistence(timeout: 8))
         XCTAssertEqual(try XCTUnwrap(self.sidebarButton(in: app)).value as? String, "")
@@ -109,7 +109,7 @@ extension OSnapshotUITests {
         XCTAssertEqual(try XCTUnwrap(self.sidebarButton(in: app)).value as? String, "Needs approval")
         self.attachScreenshot(named: "sessions-header-snoozed")
 
-        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--o-session-states-fixture"])
+        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--aurotrone-session-states-fixture"])
         let chat = try XCTUnwrap(self.app)
         XCTAssertTrue(chat.buttons["RootTabs.Sidebar.Show"].firstMatch.waitForExistence(timeout: 8))
         XCTAssertEqual(try XCTUnwrap(self.sidebarButton(in: chat)).value as? String, "Needs approval")

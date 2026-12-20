@@ -21,7 +21,7 @@ import {
   setupSessionsSpawnGatewayMock,
   setSessionsSpawnConfigOverride,
   waitForSessionsSpawnEvent,
-} from "./o-tools.subagents.sessions-spawn.test-harness.js";
+} from "./aurotrone-tools.subagents.sessions-spawn.test-harness.js";
 import {
   getLatestLiveSubagentRunByChildSessionKey,
   getLatestSubagentRunByChildSessionKey,
@@ -123,7 +123,7 @@ it("retires the child's bundle MCP runtime after run-mode cleanup", async () => 
     await getOrCreateSessionMcpRuntime({
       sessionId: childSessionId,
       sessionKey: child.sessionKey,
-      workspaceDir: "/tmp/o-subagent-mcp-retire",
+      workspaceDir: "/tmp/aurotrone-subagent-mcp-retire",
       cfg: unopenedMcpConfig,
     });
     expect(getSessionMcpRuntimeTestManager().listSessionIds()).toContain(childSessionId);

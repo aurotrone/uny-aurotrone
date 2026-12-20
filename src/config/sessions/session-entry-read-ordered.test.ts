@@ -4,15 +4,15 @@ import { expect, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { createEnteredGate, createTestCheckpoint } from "../../agents/entered-gate.test-support.js";
 import {
-  openOAgentDatabase,
-  resolveOAgentSqlitePath,
-} from "../../state/o-agent-db.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+  openAurotroneAgentDatabase,
+  resolveAurotroneAgentSqlitePath,
+} from "../../state/aurotrone-agent-db.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import {
-  runOAgentWorkerWrite,
-  runOAgentWriteAdmission,
-} from "../../state/o-agent-write-admission.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+  runAurotroneAgentWorkerWrite,
+  runAurotroneAgentWriteAdmission,
+} from "../../state/aurotrone-agent-write-admission.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import { fenceUserProfileMutationAuthority } from "../../state/user-profile-events.js";
 import { prepareCurrentUserProfileIdentity } from "../../state/user-profile-reads.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
@@ -49,7 +49,7 @@ test.for(["empty", "empty-ordered", "memory", "mixed", "ordered"] as const)(
     const memoryScope = {
       agentId: "private",
       env: store.env,
-      storePath: resolveIncognitoOAgentSqlitePath({ agentId: "private", env: store.env }),
+      storePath: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "private", env: store.env }),
       sessionKey: "agent:private:secret",
     };
     const memoryInput = { ...memoryScope, sessionKeys: [memoryScope.sessionKey] };
@@ -127,7 +127,7 @@ test.for(["reject", "abort", "native-write"] as const)(
     try {
       await entered.waitBefore(reading, "Preparation did not begin");
       const next = vi.fn();
-      writer = runOAgentWriteAdmission(store.options, next);
+      writer = runAurotroneAgentWriteAdmission(store.options, next);
       expect(next).not.toHaveBeenCalled();
       if (failure === "abort") {
         controller.abort(new Error("Caller cancelled"));
@@ -152,7 +152,7 @@ test("settles pending profile identity preparation while agent custody stays hel
   store.replace();
   const options = { env: store.env };
   const profile = ensureProfileForEmail("person@example.test", options);
-  const context = captureOStateWorkerContext(options);
+  const context = captureAurotroneStateWorkerContext(options);
   const mutation = fenceUserProfileMutationAuthority(context.admission, {
     profiles: [profile.id],
     identities: [profile.id],
@@ -438,7 +438,7 @@ test("retains the foreground FIFO through a nested ordered read", async ({ store
   const entered = createTestCheckpoint();
   const ready = createDeferred();
   const order: string[] = [];
-  const outer = runOAgentWriteAdmission(options, async () => {
+  const outer = runAurotroneAgentWriteAdmission(options, async () => {
     entered.resolve();
     await ready.promise;
     await withSessionEntriesFromStoresInWorker(
@@ -453,7 +453,7 @@ test("retains the foreground FIFO through a nested ordered read", async ({ store
     expect(order).toEqual(["read"]);
   });
   await entered.waitBefore(outer, "Foreground admission did not begin");
-  const following = runOAgentWriteAdmission(options, () => {
+  const following = runAurotroneAgentWriteAdmission(options, () => {
     order.push("writer");
   });
   ready.resolve();
@@ -556,7 +556,7 @@ test("rejects an ordered read inside an active worker reservation", async ({ sto
   writeSessionEntry(database, sessionKey, { sessionId: "reserved", updatedAt: 1 });
   let consumed = false;
   const prepared = createTestCheckpoint();
-  const { pending } = await runOAgentWorkerWrite(options, async () => {
+  const { pending } = await runAurotroneAgentWorkerWrite(options, async () => {
     const read = withSessionEntriesFromStoresInWorker(
       [input],
       () => {
@@ -573,14 +573,14 @@ test("rejects an ordered read inside an active worker reservation", async ({ sto
 });
 
 test("rejects inherited store-order inversion", async ({ state: { env } }) => {
-  const first = openOAgentDatabase({ agentId: "first", env });
-  const second = openOAgentDatabase({ agentId: "second", env });
+  const first = openAurotroneAgentDatabase({ agentId: "first", env });
+  const second = openAurotroneAgentDatabase({ agentId: "second", env });
   const lower = first.path < second.path ? first : second;
   const higher = lower === first ? second : first;
   const sessionKey = `agent:${lower.agentId}:ordered-read`;
   writeSessionEntry(lower, sessionKey, { sessionId: "lower", updatedAt: 1 });
   await expect(
-    runOAgentWriteAdmission({ agentId: higher.agentId, path: higher.path, env }, () =>
+    runAurotroneAgentWriteAdmission({ agentId: higher.agentId, path: higher.path, env }, () =>
       withSessionEntriesFromStoresInWorker(
         [{ agentId: lower.agentId, storePath: lower.path, sessionKeys: [sessionKey], env }],
         () => {},
@@ -592,16 +592,16 @@ test("rejects inherited store-order inversion", async ({ state: { env } }) => {
 
 test("captures the physical source after its queued creation", async ({ state: { env } }) => {
   const database = { agentId: "cold-source", env };
-  const storePath = resolveOAgentSqlitePath(database);
+  const storePath = resolveAurotroneAgentSqlitePath(database);
   const sessionKey = "agent:cold-source:admitted-source";
   const writerEntered = createDeferred();
   const create = createDeferred();
   const readEntered = createTestCheckpoint();
   let capturedIdentity: { key: string; birthtime?: string } | undefined;
-  const writer = runOAgentWriteAdmission(database, async () => {
+  const writer = runAurotroneAgentWriteAdmission(database, async () => {
     writerEntered.resolve();
     await create.promise;
-    const opened = openOAgentDatabase(database);
+    const opened = openAurotroneAgentDatabase(database);
     writeSessionEntry(opened, sessionKey, { sessionId: "admitted-source", updatedAt: 1 });
   });
   await writerEntered.promise;

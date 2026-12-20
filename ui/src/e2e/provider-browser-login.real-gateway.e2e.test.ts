@@ -149,7 +149,7 @@ suite.define(() => {
         await page.getByLabel("Gateway secret", { exact: true }).waitFor();
         expect(await page.evaluate(() => window.isSecureContext)).toBe(true);
         await connectPairedGateway(page, fixture.instance);
-        const modal = page.locator("o-modal-dialog");
+        const modal = page.locator("aurotrone-modal-dialog");
         const modalButton = (name: string) => modal.getByRole("button", { name, exact: true });
         const closeModal = async (name: string) => {
           await modalButton(name).click();

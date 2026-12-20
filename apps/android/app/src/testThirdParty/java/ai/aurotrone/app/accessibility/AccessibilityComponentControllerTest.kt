@@ -1,4 +1,4 @@
-package ai.o.app.accessibility
+package ai.aurotrone.app.accessibility
 
 import android.content.ComponentName
 import android.content.pm.PackageManager
@@ -26,7 +26,7 @@ class AccessibilityComponentControllerTest {
   fun setEnabled_updatesServiceAndDevActivity() {
     val context = RuntimeEnvironment.getApplication()
     val packageManager = context.packageManager
-    val service = ComponentName(context, OAccessibilityService::class.java)
+    val service = ComponentName(context, AurotroneAccessibilityService::class.java)
     val activity = ComponentName(context, AccessibilityDevActivity::class.java)
     val controller = AccessibilityComponentController(context)
 

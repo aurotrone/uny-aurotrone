@@ -1,7 +1,7 @@
 import type { JSX } from "@solidjs/web";
 import { createSignal, onSettled } from "solid-js";
 import { widgetInspectionAnchor } from "../../../components/canvas-widget-inspection.ts";
-import type { OCanvasWidgetView } from "../../../components/canvas-widget-view.tsx";
+import type { AurotroneCanvasWidgetView } from "../../../components/canvas-widget-view.tsx";
 import { t } from "../../../lib/reactive/i18n.ts";
 import { listen } from "../../../lib/reactive/listener.ts";
 import { showToast } from "../../../lib/toast.ts";
@@ -22,7 +22,7 @@ export function widgetInspectionOutlineStyle(rect: DOMRect): JSX.CSSProperties {
 }
 
 export function createWidgetCommentInteraction(props: {
-  source: () => OCanvasWidgetView | undefined;
+  source: () => AurotroneCanvasWidgetView | undefined;
   title: () => string;
   enabled: () => boolean;
 }) {

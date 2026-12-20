@@ -1,15 +1,15 @@
 import type { ServerResponse } from "node:http";
-import type { ChannelMessageActionContext } from "o/plugin-sdk/channel-contract";
-import { sendDurableMessageBatch } from "o/plugin-sdk/channel-outbound";
+import type { ChannelMessageActionContext } from "aurotrone/plugin-sdk/channel-contract";
+import { sendDurableMessageBatch } from "aurotrone/plugin-sdk/channel-outbound";
 import {
   createOutboundTestPlugin,
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "o/plugin-sdk/channel-test-helpers";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { withServer } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createSlackActions } from "./channel-actions.js";
 import { slackOutbound } from "./outbound-adapter.js";
@@ -19,7 +19,7 @@ import { clearSlackThreadParticipationCache } from "./sent-thread-cache.js";
 const POST = "/api/chat.postMessage",
   OPEN = "/api/conversations.open";
 const REVOKED = "direct delivery is no longer active";
-function directOptions(cfg: OConfig, live = () => true) {
+function directOptions(cfg: AurotroneConfig, live = () => true) {
   const assertDirectAdapterHandoff = () => {
     if (!live()) {
       throw new Error(REVOKED);
@@ -29,8 +29,8 @@ function directOptions(cfg: OConfig, live = () => true) {
 }
 function withSlackApi(
   respond: (url: string, attempt: number, response: ServerResponse) => object | Promise<object>,
-  run: (cfg: OConfig, paths: string[]) => Promise<void>,
-  slack: NonNullable<OConfig["channels"]>["slack"] = {},
+  run: (cfg: AurotroneConfig, paths: string[]) => Promise<void>,
+  slack: NonNullable<AurotroneConfig["channels"]>["slack"] = {},
 ) {
   const paths: string[] = [];
   for (const key of ["HTTPS_PROXY", "HTTP_PROXY", "https_proxy", "http_proxy"]) {
@@ -86,7 +86,7 @@ it("keeps the accepted native post private and bound to Slack's physical destina
       });
       expect(result.content).toEqual([{ type: "text", text: JSON.stringify(result.details) }]);
       expect(JSON.stringify(result)).not.toContain("finished");
-      expect(Reflect.get(result, Symbol.for("o.messageAction.sentPost"))).toEqual({
+      expect(Reflect.get(result, Symbol.for("aurotrone.messageAction.sentPost"))).toEqual({
         channelId: "C456",
         teamId: "T123",
         messageIds: ["222.2"],
@@ -179,7 +179,7 @@ it("reuses the credential-scoped DM cache across direct sends", async () => {
   );
 });
 function interactiveAction(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   action: ChannelMessageActionContext["action"],
   params: Record<string, unknown>,
   assertDirectAdapterHandoff?: () => void,

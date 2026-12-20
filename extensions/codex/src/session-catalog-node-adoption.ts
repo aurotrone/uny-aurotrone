@@ -1,17 +1,17 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { KeyedAsyncQueue } from "o/plugin-sdk/keyed-async-queue";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
-import { parseAgentSessionKey } from "o/plugin-sdk/routing";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { KeyedAsyncQueue } from "aurotrone/plugin-sdk/keyed-async-queue";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+import { parseAgentSessionKey } from "aurotrone/plugin-sdk/routing";
 import {
   listSessionCatalogEntries,
   sessionCatalogAdoptedSessionKey,
   sessionCatalogAdoptedSourceKey,
   type SessionCatalogEntrySnapshot,
-} from "o/plugin-sdk/session-catalog";
-import { resolveStorePath } from "o/plugin-sdk/session-store-paths";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/session-catalog";
+import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-paths";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { CodexThread } from "./app-server/protocol.js";
 import { CatalogParamsError, MAX_SESSION_ID_LENGTH } from "./session-catalog-parsing.js";
 import type { CodexSessionCatalogSession } from "./session-catalog-types.js";
@@ -101,7 +101,7 @@ export function readNodeSessionMarker(
 const nodeAdoptionsByRevision = new WeakMap<
   object,
   {
-    config?: OConfig;
+    config?: AurotroneConfig;
     agentId?: string;
     includeInitializing?: boolean;
     adopted: ReadonlyMap<string, AdoptedSessionEntry>;
@@ -110,7 +110,7 @@ const nodeAdoptionsByRevision = new WeakMap<
 
 export function listNodeAdoptedSessionEntries(params: {
   agentId?: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   runtime: PluginRuntime;
   includeInitializing?: boolean;
   sessionEntries?: SessionCatalogEntrySnapshot;
@@ -178,7 +178,7 @@ export function listNodeAdoptedSessionEntries(params: {
 
 export function findNodeAdoptedSessionEntry(params: {
   agentId?: string;
-  config: OConfig;
+  config: AurotroneConfig;
   runtime: PluginRuntime;
   hostId: string;
   threadId: string;
@@ -207,7 +207,7 @@ export function nodeSessionMarker(params: {
 }
 
 export async function finalizeNodeAdoptedSession(params: {
-  api: OPluginApi;
+  api: AurotronePluginApi;
   adopted: AdoptedSessionEntry;
   marker: ReturnType<typeof nodeSessionMarker>;
 }): Promise<void> {
@@ -254,8 +254,8 @@ export async function finalizeNodeAdoptedSession(params: {
 
 export async function createOrReuseNodeAdoptedSession(params: {
   agentId: string;
-  api: OPluginApi;
-  config: OConfig;
+  api: AurotronePluginApi;
+  config: AurotroneConfig;
   hostId: string;
   nodeId: string;
   sourceHomeId: string;

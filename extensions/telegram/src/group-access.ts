@@ -1,13 +1,13 @@
-import { firstDefined, isSenderIdAllowed } from "o/plugin-sdk/allow-from";
+import { firstDefined, isSenderIdAllowed } from "aurotrone/plugin-sdk/allow-from";
 import type {
   ChannelGroupPolicy,
-  OConfig,
+  AurotroneConfig,
   TelegramAccountConfig,
   TelegramDirectConfig,
   TelegramGroupConfig,
   TelegramTopicConfig,
-} from "o/plugin-sdk/config-contracts";
-import { resolveOpenProviderRuntimeGroupPolicy } from "o/plugin-sdk/runtime-group-policy";
+} from "aurotrone/plugin-sdk/config-contracts";
+import { resolveOpenProviderRuntimeGroupPolicy } from "aurotrone/plugin-sdk/runtime-group-policy";
 import type { NormalizedAllowFrom } from "./bot-access.js";
 
 type TelegramGroupBaseBlockReason =
@@ -60,7 +60,7 @@ type TelegramGroupPolicyAccessResult =
 export const resolveTelegramRuntimeGroupPolicy = resolveOpenProviderRuntimeGroupPolicy;
 
 export const resolveTelegramEffectiveGroupPolicy = (params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   telegramCfg: TelegramAccountConfig;
   groupConfig?: TelegramGroupConfig;
   topicConfig?: TelegramTopicConfig;
@@ -83,13 +83,13 @@ export const resolveTelegramEffectiveGroupPolicy = (params: {
 export const evaluateTelegramGroupPolicyAccess = (params: {
   isGroup: boolean;
   chatId: string | number;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   telegramCfg: TelegramAccountConfig;
   topicConfig?: TelegramTopicConfig;
   groupConfig?: TelegramGroupConfig;
   effectiveGroupAllow: NormalizedAllowFrom;
   senderId?: string;
-  resolveGroupPolicy: (chatId: string | number, cfg: OConfig) => ChannelGroupPolicy;
+  resolveGroupPolicy: (chatId: string | number, cfg: AurotroneConfig) => ChannelGroupPolicy;
   enforceAllowlistAuthorization: boolean;
   allowEmptyAllowlistEntries: boolean;
 }): TelegramGroupPolicyAccessResult => {

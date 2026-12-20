@@ -117,12 +117,12 @@ export function AppsPage(props: { appSearch?: string }) {
         )
       : null;
   return (
-    <o-apps-page class={{ "mcp-app-workspace": Boolean(appRoute()) }}>
+    <aurotrone-apps-page class={{ "mcp-app-workspace": Boolean(appRoute()) }}>
       <Show
         when={appRoute()}
         fallback={
           <>
-            <HubPageHeader active="apps" docsUrl="https://docs.o.ai/platforms" />
+            <HubPageHeader active="apps" docsUrl="https://docs.aurotrone.ai/platforms" />
             <SettingsWorkspace>
               <Apps
                 onNavigate={(route) => context.navigate(route)}
@@ -155,6 +155,6 @@ export function AppsPage(props: { appSearch?: string }) {
           </Loading>
         </Errored>
       </Show>
-    </o-apps-page>
+    </aurotrone-apps-page>
   );
 }

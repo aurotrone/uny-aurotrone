@@ -403,7 +403,7 @@ describe("subagent registry context cleanup", () => {
   );
 
   it("preserves collector attachments when the registered owner is absent", async () => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("o-collector-cleanup-"));
+    vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-collector-cleanup-"));
     const attachmentId = "2d4a8398-4d5a-4c20-9c16-0a5f6627cf92";
     const entry = createSubagentRunRecord({ runId: "collector-cleanup", attachmentId });
     const attachmentDir = path.join(

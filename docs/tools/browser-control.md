@@ -47,7 +47,7 @@ Request rules:
   single-purpose routes.
 
 **Authentication:** if shared-secret gateway auth is configured, send
-`Authorization: Bearer <gateway token>`, `x-o-password: <gateway password>`, or
+`Authorization: Bearer <gateway token>`, `x-aurotrone-password: <gateway password>`, or
 HTTP Basic auth with that password. The API does **not** accept trusted-proxy or
 Tailscale Serve identity headers. With `gateway.auth.mode` set to `none` or
 `trusted-proxy`, these routes do not inherit those modes, so keep them loopback-only.
@@ -67,7 +67,7 @@ carry `reason: "navigation_blocked"`. You can always close such a tab, also with
 
 Clients that cannot represent partitioned cookies can request
 `GET /cookies?partition=unpartitioned`, also through `browser.request` and the public
-`o/plugin-sdk/gateway-runtime` client:
+`aurotrone/plugin-sdk/gateway-runtime` client:
 
 ```json
 {

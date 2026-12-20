@@ -112,7 +112,7 @@ function writeGeneratedChannelMetadata(repoDir: string, pluginId = "twitch"): vo
 }
 
 it("reads both flat and per-channel packed schema rows without running the source", () => {
-  const root = tempDirs.make("o-packed-channel-config-");
+  const root = tempDirs.make("aurotrone-packed-channel-config-");
   const row = { pluginId: "fixture", channelId: "channel", schema: channelSchema };
   const json = JSON.stringify(row);
   const split = Math.floor(json.length / 2);
@@ -180,7 +180,7 @@ function listNpmPackDryRunFiles(packageDir: string): string[] {
 }
 
 function makePublishableFixture(label: string, runtime = true) {
-  const repoDir = tempDirs.make(`o-plugin-${label}-`);
+  const repoDir = tempDirs.make(`aurotrone-plugin-${label}-`);
   const packageDir = join(repoDir, "extensions/diffs");
   writeJsonFile(join(packageDir, "package.json"), {
     name: "@aurotrone/diffs",
@@ -193,7 +193,7 @@ function makePublishableFixture(label: string, runtime = true) {
       release: { publishToNpm: true },
     },
   });
-  writeJsonFile(join(packageDir, "o.plugin.json"), { id: "diffs" });
+  writeJsonFile(join(packageDir, "aurotrone.plugin.json"), { id: "diffs" });
   writeFiles(packageDir, {
     "README.md": "# Diffs\n",
     "SKILL.md": "# Diffs Skill\n",
@@ -262,7 +262,7 @@ it.each([undefined, "MIT", "ISC"])(
 );
 
 function writeQaGatewayFixture(id: "qa-lab" | "qa-channel") {
-  const repoRoot = tempDirs.make("o-private-qa-manifest-");
+  const repoRoot = tempDirs.make("aurotrone-private-qa-manifest-");
   const packageDir = join(repoRoot, "extensions", id);
   const packageJson = {
     name: `@aurotrone/${id}`,
@@ -298,7 +298,7 @@ function writeQaGatewayFixture(id: "qa-lab" | "qa-channel") {
       : { channels: [id] }),
   };
   writeJsonFile(join(packageDir, "package.json"), packageJson);
-  writeJsonFile(join(packageDir, "o.plugin.json"), manifest);
+  writeJsonFile(join(packageDir, "aurotrone.plugin.json"), manifest);
   for (const source of [
     "index.ts",
     "api.ts",
@@ -411,7 +411,7 @@ function writePatchedRuntimeFixture(bundling = "default") {
     sourceManifest.optionalDependencies = { "local-runtime-dep": "1.0.0" };
   }
   if (optOut) {
-    sourceManifest.o.release.bundleRuntimeDependencies = false;
+    sourceManifest.aurotrone.release.bundleRuntimeDependencies = false;
     sourceManifest.bundleDependencies = ["local-runtime-dep"];
   }
   if (bundling === "partial") {
@@ -594,7 +594,7 @@ it.each(["recovered timeout", "ordinary failure", "exhausted timeout"])(
     const exhausted = scenario === "exhausted timeout";
     const ordinary = scenario === "ordinary failure";
     const packageDir = exhausted
-      ? join(tempDirs.make("o-plugin-npm-timeout-"), "extensions/whatsapp")
+      ? join(tempDirs.make("aurotrone-plugin-npm-timeout-"), "extensions/whatsapp")
       : "/tmp/plugin";
     const nodeModulesPath = join(packageDir, "node_modules");
     const timeoutError = Object.assign(new Error("timed out"), { code: "ETIMEDOUT" });
@@ -705,7 +705,7 @@ it.each(["recovered timeout", "ordinary failure"])(
 it.each(["providerCatalogEntry", "capabilityCatalogEntry"] as const)(
   "overlays manifest-only channel configs and restores catalog metadata (%s)",
   (catalogField) => {
-    const repoDir = tempDirs.make("o-plugin-npm-package-manifest-");
+    const repoDir = tempDirs.make("aurotrone-plugin-npm-package-manifest-");
     const packageDir = join(repoDir, "extensions/twitch");
     mkdirSync(packageDir, { recursive: true });
     const sourceManifest = {
@@ -721,7 +721,7 @@ it.each(["providerCatalogEntry", "capabilityCatalogEntry"] as const)(
       },
       configSchema: { type: "object", additionalProperties: false, properties: {} },
     };
-    writeJsonFile(join(packageDir, "o.plugin.json"), sourceManifest);
+    writeJsonFile(join(packageDir, "aurotrone.plugin.json"), sourceManifest);
     writeGeneratedChannelMetadata(repoDir);
 
     const resolved = resolveManifest({ repoRoot: repoDir, packageDir });
@@ -737,9 +737,9 @@ it.each(["providerCatalogEntry", "capabilityCatalogEntry"] as const)(
       },
     });
 
-    const originalText = readText(packageDir, "o.plugin.json");
+    const originalText = readText(packageDir, "aurotrone.plugin.json");
     const result = withManifest({ repoRoot: repoDir, packageDir }, (context) => {
-      const stagedManifest = readPackageJson(packageDir, "o.plugin.json");
+      const stagedManifest = readPackageJson(packageDir, "aurotrone.plugin.json");
       expect(stagedManifest.channelConfigs.twitch.description).toBe("Twitch chat integration");
       expect(context.packageJsonApplied).toBe(false);
       expect(stagedManifest[catalogField]).toBe("./catalog.ts");
@@ -747,14 +747,14 @@ it.each(["providerCatalogEntry", "capabilityCatalogEntry"] as const)(
     });
     expect(result).toBe("overlay-ran");
     expect(existsSync(join(packageDir, "package.json"))).toBe(false);
-    expect(readText(packageDir, "o.plugin.json")).toBe(originalText);
+    expect(readText(packageDir, "aurotrone.plugin.json")).toBe(originalText);
   },
 );
 
 it("restores both source manifests when the package overlay write fails", () => {
   const { repoDir, packageDir, params } = makePublishableFixture("npm-overlay-write-failure");
   writeGeneratedChannelMetadata(repoDir, "diffs");
-  const manifestPath = join(packageDir, "o.plugin.json");
+  const manifestPath = join(packageDir, "aurotrone.plugin.json");
   const packageJsonPath = join(packageDir, "package.json");
   writeFileSync(manifestPath, '{"id":"diffs"}\r\n');
   const originalManifest = readFileSync(manifestPath);
@@ -795,25 +795,25 @@ it.each(["qa-lab", "qa-channel"] as const)(
     const fixture = writeQaGatewayFixture(id);
     const { packageDir, packageJson, manifest, outputs } = fixture;
     const sourcePackageText = readText(packageDir, "package.json");
-    const sourceManifestText = readText(packageDir, "o.plugin.json");
+    const sourceManifestText = readText(packageDir, "aurotrone.plugin.json");
     withManifest(fixture, ({ packageDir: packedDir }) => {
       const packed = readPackageJson(packedDir);
-      const packedManifest = readPackageJson(packedDir, "o.plugin.json");
+      const packedManifest = readPackageJson(packedDir, "aurotrone.plugin.json");
       const files = listNpmPackDryRunFiles(packedDir);
       expect(packed).toMatchObject({
         name: packageJson.name,
         version: packageJson.version,
         private: true,
       });
-      expect(packed.peerDependencies.o).toBe(packageJson.o.compat.pluginApi);
-      expect(packed.o.extensions).toEqual([
+      expect(packed.peerDependencies.aurotrone).toBe(packageJson.aurotrone.compat.pluginApi);
+      expect(packed.aurotrone.extensions).toEqual([
         id === "qa-lab" ? "./dist/gateway-entry.js" : "./dist/index.js",
       ]);
-      expect(packed.o.runtimeExtensions).toEqual(packed.o.extensions);
+      expect(packed.aurotrone.runtimeExtensions).toEqual(packed.aurotrone.extensions);
       expectPackageFiles(files, [
         ...outputs.map((output) => `dist/${output}`),
         "dist/.setup/lazy.mjs",
-        "o.plugin.json",
+        "aurotrone.plugin.json",
       ]);
       expect(files.some((file) => file.endsWith(".ts") || file === "source-only-script.js")).toBe(
         false,
@@ -823,25 +823,25 @@ it.each(["qa-lab", "qa-channel"] as const)(
         undefined,
         undefined,
       ]);
-      expect(packed.o.build).toBeUndefined();
+      expect(packed.aurotrone.build).toBeUndefined();
       expect(packedManifest.cliCommands).toBeUndefined();
       expect(packedManifest.configSchema).toEqual(manifest.configSchema);
       expect(packedManifest.activation).toEqual(manifest.activation);
       if (id === "qa-lab") {
         expect(packed.dependencies).toEqual({});
-        expect(packed.o.setupEntry).toBeUndefined();
+        expect(packed.aurotrone.setupEntry).toBeUndefined();
         expect(packedManifest.contracts).toEqual(manifest.contracts);
         expect(packedManifest.toolMetadata).toEqual({ qa_restart_wait: { replaySafe: true } });
       } else {
         expect(packed.dependencies).toEqual({ typebox: "1.2.3", zod: "4.5.6" });
-        expect(packed.o.setupEntry).toBe("./dist/setup-entry.js");
-        expect(packed.o.runtimeSetupEntry).toBe(packed.o.setupEntry);
+        expect(packed.aurotrone.setupEntry).toBe("./dist/setup-entry.js");
+        expect(packed.aurotrone.runtimeSetupEntry).toBe(packed.aurotrone.setupEntry);
         expect(packedManifest.channels).toEqual(["qa-channel"]);
         expect(packedManifest.channelConfigs["qa-channel"].schema).toEqual(channelSchema);
       }
     });
     expect(readText(packageDir, "package.json")).toBe(sourcePackageText);
-    expect(readText(packageDir, "o.plugin.json")).toBe(sourceManifestText);
+    expect(readText(packageDir, "aurotrone.plugin.json")).toBe(sourceManifestText);
 
     const bundled = resolvePackageJson({
       ...fixture,
@@ -881,14 +881,14 @@ it.each(["missing", "another channel"])(
 
 it("refuses publication metadata for private Gateway fixtures before applying an overlay", () => {
   const fixture = writeQaGatewayFixture("qa-lab");
-  const original = readText(fixture.packageDir, "o.plugin.json");
+  const original = readText(fixture.packageDir, "aurotrone.plugin.json");
   expect(() =>
     resolveManifest({
       ...fixture,
       aurohubMetadataDir: "not-a-publication-source",
     }),
   ).toThrow("Private QA Gateway fixtures cannot use publication metadata");
-  expect(readText(fixture.packageDir, "o.plugin.json")).toBe(original);
+  expect(readText(fixture.packageDir, "aurotrone.plugin.json")).toBe(original);
 });
 
 it.for([
@@ -909,9 +909,9 @@ it.for([
     } = makePublishableFixture("npm-package-state-runtime", false);
     const sourcePackage = readPackageJson(packageDir);
     if (extension === "cjs") {
-      sourcePackage.o.build = { runtimeFormat: "cjs" };
+      sourcePackage.aurotrone.build = { runtimeFormat: "cjs" };
     }
-    sourcePackage.o.channel = {
+    sourcePackage.aurotrone.channel = {
       id: "diffs",
       configuredState: {
         specifier: "./configured-state",
@@ -924,7 +924,7 @@ it.for([
     };
     if (partial) {
       for (const metadataKey of ["configuredState", "persistedAuthState"] as const) {
-        sourcePackage.o.channel[metadataKey] = {
+        sourcePackage.aurotrone.channel[metadataKey] = {
           ...partial,
           env: { anyOf: ["SYNTHETIC_PLUGIN_TOKEN"] },
         };
@@ -958,7 +958,7 @@ it.for([
       ...(params.bundleDependencies ? { bundledDependencies: [] } : {}),
       files: [
         "dist/**",
-        "o.plugin.json",
+        "aurotrone.plugin.json",
         "README.md",
         "SKILL.md",
         "assets/icon.png",
@@ -969,7 +969,7 @@ it.for([
       peerDependencies: { aurotrone: ">=2026.4.30" },
       peerDependenciesMeta: { aurotrone: { optional: true } },
       aurotrone: {
-        ...sourcePackage.o,
+        ...sourcePackage.aurotrone,
         setupEntry: `./dist/setup-entry.${extension}`,
         runtimeSetupEntry: `./dist/setup-entry.${extension}`,
         runtimeExtensions: [`./dist/index.${extension}`],
@@ -979,7 +979,7 @@ it.for([
             Object.entries(stateProbes).map(([key, { file, exportName }]) => [
               key,
               partial
-                ? sourcePackage.o.channel[key]
+                ? sourcePackage.aurotrone.channel[key]
                 : { specifier: `./dist/${file}.${extension}`, exportName },
             ]),
           ),
@@ -1028,8 +1028,8 @@ it.for([
         expect(readText(packageRoot, activityPath)).toBe(activitySvg);
       }
       if (partial) {
-        const channel = readPackageJson(packageRoot).o.channel;
-        expect(channel).toEqual(sourcePackage.o.channel);
+        const channel = readPackageJson(packageRoot).aurotrone.channel;
+        expect(channel).toEqual(sourcePackage.aurotrone.channel);
         for (const metadataKey of ["configuredState", "persistedAuthState"] as const) {
           const probe = {
             entry: {
@@ -1062,7 +1062,7 @@ import { pathToFileURL } from "node:url";
 const root = ${JSON.stringify(packageRoot)};
 const pkg = JSON.parse(fs.readFileSync(root + "/package.json", "utf8"));
 for (const key of ["configuredState", "persistedAuthState"]) {
-  const state = pkg.o.channel[key];
+  const state = pkg.aurotrone.channel[key];
   const loaded = await import(new URL(state.specifier, pathToFileURL(root + "/")));
   if (loaded[state.exportName]?.() !== true) throw new Error("packed state checker failed: " + key);
 }
@@ -1078,7 +1078,7 @@ process.stdout.write("PACKED_PLUGIN_CHANNEL_STATE_OK\\n");
       writeJsonFile(join(packageDir, "package.json"), {
         ...sourcePackage,
         aurotrone: {
-          ...sourcePackage.o,
+          ...sourcePackage.aurotrone,
           channel: {
             id: "diffs",
             [metadataKey]: {
@@ -1210,7 +1210,7 @@ it.each([
   const { repoDir, packageDir, params, sourceManifest, installedDir, installedSource, artifacts } =
     writePatchedRuntimeFixture(bundling);
   if (bundling === "unchanged") {
-    delete sourceManifest.o.setupEntry;
+    delete sourceManifest.aurotrone.setupEntry;
     writeJsonFile(join(packageDir, "package.json"), sourceManifest);
     Object.assign(
       sourceManifest,
@@ -1343,7 +1343,7 @@ console.log(JSON.stringify({ path: path.join(destination, packed.filename) }));
     expect(published.dependencies).toEqual(sourceManifest.dependencies);
     expect(published.optionalDependencies).toEqual(sourceManifest.optionalDependencies);
     if (optOut) {
-      expect(published.o.release.bundleRuntimeDependencies).toBe(false);
+      expect(published.aurotrone.release.bundleRuntimeDependencies).toBe(false);
     }
     expect(published.bundledDependencies).toEqual(
       ["partial", "explicit-all"].includes(bundling) || bundling.startsWith("nested-")
@@ -1492,7 +1492,7 @@ it.each([
     writePatchedRuntimeFixture();
   const optOut = scenario.includes("opt-out");
   if (optOut) {
-    sourceManifest.o.release.bundleRuntimeDependencies = false;
+    sourceManifest.aurotrone.release.bundleRuntimeDependencies = false;
     if (scenario !== "bundle opt-out") {
       sourceManifest.bundledDependencies =
         scenario === "blanket opt-out bundle" ? true : ["unpatched-sibling"];
@@ -1580,7 +1580,7 @@ it("honors plugin package opt-out for bundled runtime dependencies", () => {
     ...source,
     dependencies: { "local-runtime-dep": "file:./deps/local-runtime-dep" },
     aurotrone: {
-      ...source.o,
+      ...source.aurotrone,
       release: { publishToNpm: true, bundleRuntimeDependencies: false },
     },
   });
@@ -1591,7 +1591,7 @@ it("honors plugin package opt-out for bundled runtime dependencies", () => {
   expect(resolved.packageJson?.devDependencies).toBeUndefined();
   expect(resolved.packageJson?.files).toEqual([
     "dist/**",
-    "o.plugin.json",
+    "aurotrone.plugin.json",
     "README.md",
     "SKILL.md",
     "skills/**",

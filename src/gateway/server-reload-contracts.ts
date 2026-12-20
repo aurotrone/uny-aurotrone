@@ -1,5 +1,5 @@
 import type { CliDeps } from "../cli/deps.types.js";
-import type { ConfigFileSnapshot, OConfig } from "../config/types.o.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import type { GatewayScheduler } from "../infra/gateway-scheduler.js";
 import type { GatewayRestartEmitter } from "../infra/restart.js";
@@ -45,8 +45,8 @@ export type GatewayHotReloadPublication = {
   hasNewerSourceObservation?: () => boolean;
   checkpoint?: () => Promise<void>;
   assertInvokerOwned?: () => void;
-  sourceConfig: OConfig;
-  prepareRestartRuntimeConfig?: () => Promise<OConfig>;
+  sourceConfig: AurotroneConfig;
+  prepareRestartRuntimeConfig?: () => Promise<AurotroneConfig>;
   runtimeEnv?: NodeJS.ProcessEnv;
 };
 
@@ -58,7 +58,7 @@ export type GatewayRestartTransactionResult = {
 };
 
 export type GatewayRestartRequestOptions = {
-  prepareRuntimeConfig?: () => Promise<OConfig>;
+  prepareRuntimeConfig?: () => Promise<AurotroneConfig>;
 };
 
 class GatewayHotReloadCancelledError extends Error {
@@ -144,10 +144,10 @@ export type GatewayReloadHandlerParams = {
   pruneInactiveChannelAccountState: (activeChannelIds: ReadonlySet<ChannelKind>) => void;
   getChannelAutostartSuppression?: ChannelManager["getAutostartSuppression"];
   stopPostReadySidecars?: () => Promise<void> | void;
-  reloadPluginServices?: (config: OConfig, serviceIds: ReadonlySet<string>) => Promise<void>;
+  reloadPluginServices?: (config: AurotroneConfig, serviceIds: ReadonlySet<string>) => Promise<void>;
   reloadPlugins: (params: {
-    nextConfig: OConfig;
-    sourceConfig: OConfig;
+    nextConfig: AurotroneConfig;
+    sourceConfig: AurotroneConfig;
     changedPaths: readonly string[];
     reloadPluginIds?: ReadonlySet<string>;
     restartServiceIds?: ReadonlySet<string>;
@@ -176,7 +176,7 @@ export type GatewayReloadHandlerParams = {
   onCronRestart?: () => void;
   requestRecoveryRestart?: GatewayRestartEmitter;
   restartRecoveryAvailable?: boolean;
-  assertRestartReady?: (config: OConfig) => Promise<void> | void;
+  assertRestartReady?: (config: AurotroneConfig) => Promise<void> | void;
 };
 
 export type ManagedGatewayConfigReloaderParams = Omit<
@@ -189,9 +189,9 @@ export type ManagedGatewayConfigReloaderParams = Omit<
   configRevisionProjector: import("./config-revision-token.js").GatewayConfigRevisionProjector;
   minimalTestGateway: boolean;
   onReloadEnabledChange?: (enabled: boolean) => void;
-  initialConfig: OConfig;
+  initialConfig: AurotroneConfig;
   initialPluginInstallRecords?: Record<string, PluginInstallRecord>;
-  initialCompareConfig?: OConfig;
+  initialCompareConfig?: AurotroneConfig;
   initialSnapshotRawHash: string | null;
   initialAuthoredConfig: unknown;
   initialIncludedPaths?: readonly string[];
@@ -207,25 +207,25 @@ export type ManagedGatewayConfigReloaderParams = Omit<
   };
   activateRuntimeSecrets: ActivateRuntimeSecrets;
   prepareConfigCandidate?: (params: {
-    runtimeConfig: OConfig;
-    sourceConfig: OConfig;
+    runtimeConfig: AurotroneConfig;
+    sourceConfig: AurotroneConfig;
   }) => Promise<{
-    runtimeConfig: OConfig;
-    compareConfig: OConfig;
-    reapplyRuntimeOverlays?: (config: OConfig) => OConfig;
-    reapplyCompareOverlays?: (config: OConfig) => OConfig;
+    runtimeConfig: AurotroneConfig;
+    compareConfig: AurotroneConfig;
+    reapplyRuntimeOverlays?: (config: AurotroneConfig) => AurotroneConfig;
+    reapplyCompareOverlays?: (config: AurotroneConfig) => AurotroneConfig;
   }>;
-  applyRuntimeConfigOverrides?: (config: OConfig) => OConfig;
-  resolveSharedGatewaySessionGenerationForConfig: (config: OConfig) => string | undefined;
+  applyRuntimeConfigOverrides?: (config: AurotroneConfig) => AurotroneConfig;
+  resolveSharedGatewaySessionGenerationForConfig: (config: AurotroneConfig) => string | undefined;
   sharedGatewaySessionGenerationState: SharedGatewaySessionGenerationState;
   clients: Iterable<SharedGatewayAuthClient>;
-  prepareTerminalConfig: (plan: GatewayReloadPlan, nextConfig: OConfig) => void;
+  prepareTerminalConfig: (plan: GatewayReloadPlan, nextConfig: AurotroneConfig) => void;
   reconcileRuntimePolicy: (
-    nextConfig: OConfig,
+    nextConfig: AurotroneConfig,
     phase: "committed" | "restart",
   ) => Promise<void> | void;
-  assertRuntimeSecurityConfig?: (config: OConfig, env?: NodeJS.ProcessEnv) => void;
-  commitRuntimePolicy: (nextConfig: OConfig) => void;
+  assertRuntimeSecurityConfig?: (config: AurotroneConfig, env?: NodeJS.ProcessEnv) => void;
+  commitRuntimePolicy: (nextConfig: AurotroneConfig) => void;
   acceptTerminalConfig: (options: { retireRejectedRestart: boolean }) => void;
 };
 

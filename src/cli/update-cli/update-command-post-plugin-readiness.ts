@@ -1,4 +1,4 @@
-import { resolveOCliInvocation } from "../../../cli-invocation.mjs";
+import { resolveAurotroneCliInvocation } from "../../../cli-invocation.mjs";
 import { UPDATE_POST_CORE_CONVERGENCE_ENV } from "../../commands/doctor/shared/update-phase.js";
 import { resolveStateDir } from "../../config/paths.js";
 import type { UpdateDoctorLintFinding } from "../../infra/update-doctor-lint-schema.js";
@@ -103,7 +103,7 @@ export async function applyPostPluginUpdateReadiness(params: {
   let executionFailure: string | undefined;
   let report: ReturnType<typeof parseUpdateDoctorLintReport>;
   try {
-    const invocation = resolveOCliInvocation({
+    const invocation = resolveAurotroneCliInvocation({
       execPath: params.nodeRunner ?? resolveNodeRunner(),
       entryPath: params.entryPath,
       execArgv: [],

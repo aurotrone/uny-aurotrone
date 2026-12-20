@@ -22,7 +22,7 @@ describe("update failure triage diagnostics", () => {
   let stateDir: string;
   let env: NodeJS.ProcessEnv;
   beforeEach(() => {
-    home = tempDirs.make("o-update-triage-");
+    home = tempDirs.make("aurotrone-update-triage-");
     stateDir = path.join(home, ".aurotrone");
     env = { HOME: home, AUROTRONE_STATE_DIR: stateDir };
   });
@@ -74,7 +74,7 @@ describe("update failure triage diagnostics", () => {
   });
 
   it.runIf(process.platform !== "win32")("rejects a writerless FIFO without blocking", async () => {
-    const directory = await fs.mkdtemp(path.join(os.tmpdir(), "o-triage-fifo-"));
+    const directory = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-triage-fifo-"));
     const inputPath = path.join(directory, "failure.fifo");
     execFileSync("mkfifo", [inputPath]);
     const reading = readTriageUpdateArtifact(inputPath, { env, stateDir });

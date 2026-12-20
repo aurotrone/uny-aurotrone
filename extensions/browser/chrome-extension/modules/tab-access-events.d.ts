@@ -32,6 +32,6 @@ export function registerTabAccessEvents(options: {
   scheduleTabsSync(): void;
   detachDebugger(tabId: number): Promise<void>;
   pauseTab(tabId: number): void | Promise<void>;
-  removeTabFromOGroup(tabId: number): void | Promise<void>;
+  removeTabFromAurotroneGroup(tabId: number): void | Promise<void>;
   runAccessMutation(task: () => void | Promise<void>): Promise<void>;
 }): void;

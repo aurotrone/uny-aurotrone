@@ -1,12 +1,12 @@
 import { assert, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ChannelPlugin } from "../../channels/plugins/types.plugin.js";
 import type { ChannelDirectoryEntry } from "../../channels/plugins/types.public.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { createChannelTestPluginBase } from "../../test-utils/channel-plugins.js";
 import { mockFirstRecordArg } from "../../test-utils/mock-call-assertions.js";
 type TargetResolverModule = typeof import("./target-resolver.js");
 type ResolutionOverrides = Partial<Parameters<TargetResolverModule["resolveChannelTarget"]>[0]>;
-const cfg = {} as OConfig;
+const cfg = {} as AurotroneConfig;
 
 let resetDirectoryCache: TargetResolverModule["resetDirectoryCache"];
 let resolveMessagingTarget: TargetResolverModule["resolveChannelTarget"];
@@ -247,7 +247,7 @@ describe("resolveMessagingTarget (directory fallback)", () => {
   it("defaults bare id-like targets to user for direct-only channel plugins", async () => {
     const directOnlyPlugin = {
       ...createChannelTestPluginBase({
-        id: "o-weixin",
+        id: "aurotrone-weixin",
         capabilities: { chatTypes: ["direct"] },
       }),
       messaging: {
@@ -258,7 +258,7 @@ describe("resolveMessagingTarget (directory fallback)", () => {
     } satisfies ChannelPlugin;
 
     const result = await expectOkResolution("wxid_abc123@im.wechat", {
-      channel: "o-weixin",
+      channel: "aurotrone-weixin",
       plugin: directOnlyPlugin,
     });
 

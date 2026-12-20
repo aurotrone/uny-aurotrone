@@ -136,7 +136,7 @@ function buildFeedback(
     refreshAction?: { label: string };
   },
 ): LoginFailureFeedback {
-  const docsHref = params.docsHref ?? "https://docs.o.ai/web/dashboard";
+  const docsHref = params.docsHref ?? "https://docs.aurotrone.ai/web/dashboard";
   const rawError = redactLoginFailureError(error);
   const translate = (key: string) => t(`${copy}.${key}`, params.stepParams);
   return {
@@ -192,7 +192,7 @@ export function resolveLoginFailureFeedback(
           ? "staleTitle"
           : "legacyTitle",
       stepKeys: [],
-      docsHref: "https://docs.o.ai/web/control-ui/connect-and-pair",
+      docsHref: "https://docs.aurotrone.ai/web/control-ui/connect-and-pair",
     });
   }
 
@@ -208,7 +208,7 @@ export function resolveLoginFailureFeedback(
           commands: ["aurotrone dashboard --json --browser-only"],
         },
       ],
-      docsHref: "https://docs.o.ai/cli/dashboard",
+      docsHref: "https://docs.aurotrone.ai/cli/dashboard",
     });
   }
 
@@ -217,7 +217,7 @@ export function resolveLoginFailureFeedback(
       kind: "profile-unavailable",
       tone: "pending",
       stepKeys: ["stepRetry", "stepAdmin"],
-      docsHref: "https://docs.o.ai/concepts/user-model#gateway-profile-and-github-credit",
+      docsHref: "https://docs.aurotrone.ai/concepts/user-model#gateway-profile-and-github-credit",
     });
   }
 
@@ -225,7 +225,7 @@ export function resolveLoginFailureFeedback(
     return buildFeedback(rawError, "login.failure.verifiedUserRequired", {
       kind: "verified-user-required",
       stepKeys: ["stepIdentity", "stepSharedSecret"],
-      docsHref: "https://docs.o.ai/gateway/operator-scopes",
+      docsHref: "https://docs.aurotrone.ai/gateway/operator-scopes",
     });
   }
 
@@ -235,7 +235,7 @@ export function resolveLoginFailureFeedback(
       tone: "warn",
       stepKeys: ["stepAdmin", "stepReconnect"],
       detailKeys: ["stepFindProfile"],
-      docsHref: "https://docs.o.ai/gateway/operator-scopes#named-operator-roles",
+      docsHref: "https://docs.aurotrone.ai/gateway/operator-scopes#named-operator-roles",
     });
   }
 
@@ -247,7 +247,7 @@ export function resolveLoginFailureFeedback(
       summaryKey: "serverUpdatedRefresh",
       refreshAction: { label: t("login.failure.protocol.refresh") },
       stepKeys: [],
-      docsHref: "https://docs.o.ai/web/control-ui",
+      docsHref: "https://docs.aurotrone.ai/web/control-ui",
     });
   }
 
@@ -262,7 +262,7 @@ export function resolveLoginFailureFeedback(
       titleKey: declined ? "declinedTitle" : "expiredTitle",
       summaryKey: declined ? "declinedSummary" : "expiredSummary",
       stepKeys: [],
-      docsHref: "https://docs.o.ai/web/control-ui/connect-and-pair",
+      docsHref: "https://docs.aurotrone.ai/web/control-ui/connect-and-pair",
     });
   }
 
@@ -274,7 +274,7 @@ export function resolveLoginFailureFeedback(
       kind: "pairing-required",
       tone: "pending",
       docsHref:
-        "https://docs.o.ai/web/control-ui/connect-and-pair#device-pairing-first-connection",
+        "https://docs.aurotrone.ai/web/control-ui/connect-and-pair#device-pairing-first-connection",
       titleKey: copy.titleKey,
       summaryKey: copy.summaryKey,
       primaryCommand: `aurotrone ${approve}`,
@@ -304,7 +304,7 @@ export function resolveLoginFailureFeedback(
     return buildFeedback(rawError, "login.failure.browserBlocked", {
       kind: "insecure-context",
       placement: "form",
-      docsHref: "https://docs.o.ai/web/control-ui/connect-and-pair#insecure-http",
+      docsHref: "https://docs.aurotrone.ai/web/control-ui/connect-and-pair#insecure-http",
       stepKeys: [],
     });
   }
@@ -312,7 +312,7 @@ export function resolveLoginFailureFeedback(
   if (shouldShowInsecureContextHint(rawError, lastErrorCode)) {
     return buildFeedback(rawError, "login.failure.insecure", {
       kind: "insecure-context",
-      docsHref: "https://docs.o.ai/web/control-ui/connect-and-pair#insecure-http",
+      docsHref: "https://docs.aurotrone.ai/web/control-ui/connect-and-pair#insecure-http",
       stepKeys: ["stepHttps", "stepAvoidDisable"],
     });
   }
@@ -324,7 +324,7 @@ export function resolveLoginFailureFeedback(
     return buildFeedback(rawError, "login.failure.origin", {
       kind: "origin-not-allowed",
       docsHref:
-        "https://docs.o.ai/web/control-ui/development#debugging%2Ftesting%3A-dev-server-%2B-remote-gateway",
+        "https://docs.aurotrone.ai/web/control-ui/development#debugging%2Ftesting%3A-dev-server-%2B-remote-gateway",
       stepKeys: [],
       detailKeys: ["stepAllowedOrigins", "stepFullOrigin", "stepRestart"],
     });
@@ -337,7 +337,7 @@ export function resolveLoginFailureFeedback(
     return buildFeedback(rawError, "login.failure.protocol", {
       kind: "protocol-mismatch",
       docsHref:
-        "https://docs.o.ai/web/control-ui/development#debugging%2Ftesting%3A-dev-server-%2B-remote-gateway",
+        "https://docs.aurotrone.ai/web/control-ui/development#debugging%2Ftesting%3A-dev-server-%2B-remote-gateway",
       refreshAction: { label: t("login.failure.protocol.refresh") },
       stepKeys: [
         { key: "stepDashboard", commands: ["aurotrone dashboard"] },
@@ -354,7 +354,7 @@ export function resolveLoginFailureFeedback(
       kind: "trusted-proxy",
       stepKeys: ["stepSignIn", "stepNoToken"],
       detailKeys: ["stepHeaders"],
-      docsHref: "https://docs.o.ai/gateway/trusted-proxy-auth",
+      docsHref: "https://docs.aurotrone.ai/gateway/trusted-proxy-auth",
     });
   }
   if (authHintKind === "required" || authHintKind === "failed") {

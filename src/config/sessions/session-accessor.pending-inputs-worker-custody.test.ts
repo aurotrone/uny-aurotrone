@@ -23,19 +23,19 @@ import {
 import { retireSessionControllerInput } from "../../sessions/session-controller.mailbox.js";
 import type { PersistedUserTurnMessage } from "../../sessions/user-turn-input.types.js";
 import type { StoreWriterTiming } from "../../shared/store-writer-queue.js";
-import { invalidateOAgentDatabaseValidation } from "../../state/o-agent-db-validation-cache.js";
+import { invalidateAurotroneAgentDatabaseValidation } from "../../state/aurotrone-agent-db-validation-cache.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
-import { runOAgentWorkerWrite } from "../../state/o-agent-write-admission.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
+import { runAurotroneAgentWorkerWrite } from "../../state/aurotrone-agent-write-admission.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { setUserProfileRole } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import { observeMainThreadFs } from "../../test-utils/main-thread-fs-spies.test-support.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import {
   appendTranscriptMessage as appendMessage,
@@ -97,20 +97,20 @@ async function authorize(
 
 describe("accepted input worker custody", () => {
   afterAll(clearRuntimeConfigSnapshot);
-  const fixture = useTempSessionsFixture("o-pending-worker-custody-");
+  const fixture = useTempSessionsFixture("aurotrone-pending-worker-custody-");
   let receipt: SessionPendingInputReceipt | undefined;
 
   afterEach(async () => {
     await finish(receipt);
     receipt = undefined;
-    closeOAgentDatabasesForTest();
+    closeAurotroneAgentDatabasesForTest();
   });
 
   it("appends, consumes, and finishes worker custody across a state-directory alias", async () => {
     setRuntimeConfigSnapshot({});
     const fixtureRoot = path.resolve(fixture.sessionsDir(), "../../..");
     const gateway = acquireGatewayStateOwner({
-      databasePath: resolveOStateSqlitePath({ AUROTRONE_STATE_DIR: fixtureRoot }),
+      databasePath: resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: fixtureRoot }),
       payload: {
         pid: process.pid,
         createdAt: new Date().toISOString(),
@@ -139,7 +139,7 @@ describe("accepted input worker custody", () => {
 
       const custody = receipt.run(() => captureCustody());
       assert(custody, "Expected captured worker custody");
-      const database = openOAgentDatabase(toDatabaseOptions(resolveSqliteScope(scope)));
+      const database = openAurotroneAgentDatabase(toDatabaseOptions(resolveSqliteScope(scope)));
       expect(custody.facts.databasePath).toBe(fs.realpathSync(database.path));
 
       const workerScope = { ...scope, storePath: custody.facts.databasePath };
@@ -213,7 +213,7 @@ describe("accepted input worker custody", () => {
             "agents",
             scope.agentId,
             "agent",
-            "o-agent.sqlite",
+            "aurotrone-agent.sqlite",
           ),
         });
         expect(() => receipt!.run(() => {})).toThrow(
@@ -244,7 +244,7 @@ describe("accepted input worker custody", () => {
         receipt = undefined;
       } finally {
         try {
-          await closeOAgentDatabasesAsync();
+          await closeAurotroneAgentDatabasesAsync();
         } finally {
           gateway.release();
         }
@@ -253,7 +253,7 @@ describe("accepted input worker custody", () => {
   });
 
   it("appends and finishes pending input through the memory session actor", async () => {
-    await withOTestState(
+    await withAurotroneTestState(
       { scenario: "minimal", prepareProfileCatalog: true },
       async ({ env }) => {
         const scope = {
@@ -319,7 +319,7 @@ describe("accepted input worker custody", () => {
 });
 
 it("refreshes every collected source after a non-revoking profile change", async () => {
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     const cfg = rolePolicyConfig();
     setRuntimeConfigSnapshot(cfg);
     const scope = {
@@ -380,7 +380,7 @@ it("refreshes every collected source after a non-revoking profile change", async
 it.each(["turn", "locked"] as const)(
   "keeps staged input and %s persistence under fresh authority without caller session SQL",
   async (writer) => {
-    await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       const cfg = rolePolicyConfig();
       setRuntimeConfigSnapshot(cfg);
       const client = roleClient("view", "custody-member");
@@ -431,7 +431,7 @@ it.each(["turn", "locked"] as const)(
         const run = <T>(operation: () => T) =>
           admitted!.runAsync ? admitted!.runAsync(operation) : admitted!.run(operation);
         const timing: StoreWriterTiming = {};
-        await run(() => runOAgentWorkerWrite(scope, async () => {}, timing));
+        await run(() => runAurotroneAgentWorkerWrite(scope, async () => {}, timing));
         expect(timing.reentrant).toBe(false);
         expect(
           await run(() =>
@@ -470,7 +470,7 @@ it.each(["turn", "locked"] as const)(
           ),
         ).rejects.toThrow();
         expect(dispatched).toBe(false);
-        const database = openOAgentDatabase(scope);
+        const database = openAurotroneAgentDatabase(scope);
         const original = database.db
           .prepare("SELECT entry_json, entry_valid FROM session_nodes WHERE session_key = ?")
           .get(scope.sessionKey);
@@ -502,7 +502,7 @@ it.each(["turn", "locked"] as const)(
 );
 
 it("refuses a stale shared reader without orphaning its source settlement capture", async () => {
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     const cfg = rolePolicyConfig();
     setRuntimeConfigSnapshot(cfg);
     const client = roleClient("view", "stale-reader-member");
@@ -524,14 +524,14 @@ it("refuses a stale shared reader without orphaning its source settlement captur
     assert(receipt?.runAsync, "Expected shared input authority");
     const authority = authorization.admittedInputAuthority!;
     const prepared = authority.withPreparedCurrent;
-    const database = openOAgentDatabase(toDatabaseOptions(resolveSqliteScope(scope))).path;
+    const database = openAurotroneAgentDatabase(toDatabaseOptions(resolveSqliteScope(scope))).path;
     using invalidation = vi
       .spyOn(authority, "withPreparedCurrent")
       .mockImplementation((facts, consume, assertCurrent) =>
         prepared(
           facts,
           () => {
-            invalidateOAgentDatabaseValidation(database, "a maintenance write");
+            invalidateAurotroneAgentDatabaseValidation(database, "a maintenance write");
             return consume();
           },
           assertCurrent,

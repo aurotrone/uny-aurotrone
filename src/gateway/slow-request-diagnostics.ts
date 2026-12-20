@@ -13,7 +13,7 @@ import { createStageTimingTracker } from "../shared/stage-timing.js";
 import { createPhaseTimings, emitRecordedPhaseTimings } from "./server-methods/phase-timings.js";
 
 export const SLOW_GATEWAY_REQUEST_MS = 1_000;
-const stages = channel("o.gateway.request.stages");
+const stages = channel("aurotrone.gateway.request.stages");
 
 export type SessionSubscribePhase =
   | "setup"

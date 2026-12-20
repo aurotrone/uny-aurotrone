@@ -8,7 +8,7 @@ import { omitDeferredPluginMigrationConfig } from "./deferred-plugin-migration-c
 import { applyImplicitAgentRosterDefaults } from "./implicit-agent-roster.js";
 import { materializeLegacyDefaultAgentRoles } from "./legacy.default-agent-roles.js";
 import { cloneConfigWithResolutionFacts } from "./resolution-facts.js";
-import type { OConfig } from "./types.js";
+import type { AurotroneConfig } from "./types.js";
 import { validateConfigObjectRaw } from "./validation-core.js";
 import {
   validatePreparedConfigWithPlugins,
@@ -27,7 +27,7 @@ export type ValidateConfigWithPluginsAsyncParams = Omit<
   "pluginMetadataSnapshot" | "loadPluginMetadataSnapshot"
 > & {
   loadPluginMetadataSnapshotAsync: (
-    config: OConfig,
+    config: AurotroneConfig,
   ) => Promise<PreparedConfigValidationPluginMetadata>;
 };
 
@@ -132,8 +132,8 @@ function validateConfigObjectWithPluginMode(
 
 type PreparedConfigWithPlugins = {
   ok: true;
-  migrated: OConfig;
-  parsedConfig: OConfig;
+  migrated: AurotroneConfig;
+  parsedConfig: AurotroneConfig;
 };
 
 function prepareConfigObjectWithPlugins(
@@ -142,7 +142,7 @@ function prepareConfigObjectWithPlugins(
 ): PreparedConfigWithPlugins | { ok: false; result: ValidateConfigWithPluginsResult } {
   const migrated = applyImplicitAgentRosterDefaults(
     omitDeferredPluginMigrationConfig(raw, params?.deferredPluginMigrations),
-  ) as OConfig;
+  ) as AurotroneConfig;
   const base = validateConfigObjectRaw(migrated, {
     sourceRaw: params?.sourceRaw,
     preservedLegacyRootKeys: params?.preservedLegacyRootKeys,
@@ -172,7 +172,7 @@ function finishConfigObjectWithPlugins(
 }
 
 export function materializeLegacyAgentOwnershipForActiveChannelsResult(
-  config: OConfig,
+  config: AurotroneConfig,
   legacyDefaultAgentId: string,
   env?: NodeJS.ProcessEnv,
   manifestRecords?: PluginManifestRegistry["plugins"],

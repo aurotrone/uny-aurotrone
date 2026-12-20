@@ -26,7 +26,7 @@ import { testing } from "./session-controller.test-support.js";
 import { createUserTurnTranscriptRecorder } from "./user-turn-transcript.js";
 import { createTestUserTurnTranscriptTarget } from "./user-turn-transcript.test-support.js";
 
-const dirs = useSessionStoreTempDirs(afterAll, "o-native-reply-authority-");
+const dirs = useSessionStoreTempDirs(afterAll, "aurotrone-native-reply-authority-");
 const sessionId = "synthetic-native-reply";
 const sessionKey = "agent:main:synthetic-native-reply";
 afterEach(() => {

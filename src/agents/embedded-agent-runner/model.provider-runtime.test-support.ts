@@ -299,7 +299,7 @@ export function createProviderRuntimeTestMock(options: ProviderRuntimeTestMockOp
       params.provider === "ollama"
         ? "Ollama requires authentication to be registered as a provider. " +
           'Set OLLAMA_API_KEY="ollama-local" (any value works) or run "aurotrone configure". ' +
-          "See: https://docs.o.ai/providers/ollama"
+          "See: https://docs.aurotrone.ai/providers/ollama"
         : undefined,
     runProviderDynamicModel: (params: ProviderContext<Omit<DynamicModelContext, "provider">>) =>
       handledDynamicProviders.has(params.provider)

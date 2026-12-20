@@ -3,14 +3,14 @@ import fsp from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { EMPTY_LEGACY_SESSION_SURFACES } from "../plugins/legacy-session-surfaces.types.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { captureEnv, setTestEnvValue } from "../test-utils/env.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "./kysely-sync.js";
 import {
@@ -38,8 +38,8 @@ describe("legacy Web Push Doctor migration", () => {
   let envSnapshot: ReturnType<typeof captureEnv> | undefined;
   const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
     afterEach(async () => {
-      await closeOStateDatabaseAsync();
-      closeOStateDatabaseForTest();
+      await closeAurotroneStateDatabaseAsync();
+      closeAurotroneStateDatabaseForTest();
       envSnapshot?.restore();
       envSnapshot = undefined;
       cleanup();
@@ -47,7 +47,7 @@ describe("legacy Web Push Doctor migration", () => {
   });
 
   beforeEach(() => {
-    stateDir = tempDirs.make("o-web-push-migration-");
+    stateDir = tempDirs.make("aurotrone-web-push-migration-");
     envSnapshot ??= captureEnv(["AUROTRONE_STATE_DIR", "AUROTRONE_VAPID_SUBJECT"]);
     setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
   });
@@ -67,7 +67,7 @@ describe("legacy Web Push Doctor migration", () => {
     return {
       publicKey: "legacy-public-key",
       privateKey: "legacy-private-key",
-      subject: "https://o.ai",
+      subject: "https://aurotrone.ai",
       ...overrides,
     };
   }
@@ -112,7 +112,7 @@ describe("legacy Web Push Doctor migration", () => {
   }
 
   function seedSubscription(endpointHash: string, value: WebPushSubscription): void {
-    const database = openOStateDatabase();
+    const database = openAurotroneStateDatabase();
     executeSqliteQuerySync(
       database.db,
       getNodeSqliteKysely<WebPushDatabase>(database.db)
@@ -204,7 +204,7 @@ describe("legacy Web Push Doctor migration", () => {
   });
 
   it("routes explicit Doctor repair through the Web Push SQLite importer", async () => {
-    const cfg: OConfig = {};
+    const cfg: AurotroneConfig = {};
     const env = {
       ...process.env,
       HOME: stateDir,
@@ -375,7 +375,7 @@ describe("legacy Web Push Doctor migration", () => {
     if (ancestor && process.platform === "win32") {
       return;
     }
-    const outside = tempDirs.make("o-web-push-outside-");
+    const outside = tempDirs.make("aurotrone-web-push-outside-");
     const { subscriptionsPath } = await writeSubscriptions([subscription()], undefined, outside);
     const link = path.join(stateDir, "push", ...(ancestor ? [] : ["web-push-subscriptions.json"]));
     await fsp.mkdir(path.dirname(link), { recursive: true });

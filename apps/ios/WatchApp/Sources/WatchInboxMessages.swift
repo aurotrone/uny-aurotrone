@@ -1,13 +1,13 @@
 import Foundation
-import OKit
+import AurotroneKit
 
-// Canonical transport leaf models live in OKit. The local envelope types
+// Canonical transport leaf models live in AurotroneKit. The local envelope types
 // below retain the existing Watch inbox persistence shape without `type`.
-typealias WatchPayloadType = OWatchPayloadType
-typealias WatchRiskLevel = OWatchRisk
-typealias WatchExecApprovalDecision = OWatchExecApprovalDecision
-typealias WatchExecApprovalTransportOutcome = OWatchExecApprovalOutcome
-typealias WatchExecApprovalCloseReason = OWatchExecApprovalCloseReason
+typealias WatchPayloadType = AurotroneWatchPayloadType
+typealias WatchRiskLevel = AurotroneWatchRisk
+typealias WatchExecApprovalDecision = AurotroneWatchExecApprovalDecision
+typealias WatchExecApprovalTransportOutcome = AurotroneWatchExecApprovalOutcome
+typealias WatchExecApprovalCloseReason = AurotroneWatchExecApprovalCloseReason
 typealias WatchOpaqueUTF8Key = ExactOpaqueIdentifierKey
 typealias WatchApprovalID = ExecApprovalIdentifier
 typealias WatchGatewayID = GatewayStableIdentifier
@@ -26,7 +26,7 @@ extension WatchExecApprovalIdentityKey {
     }
 }
 
-typealias WatchExecApprovalItem = OWatchExecApprovalItem
+typealias WatchExecApprovalItem = AurotroneWatchExecApprovalItem
 
 extension WatchExecApprovalItem {
     var ownerKey: WatchExecApprovalIdentityKey? {
@@ -71,10 +71,10 @@ struct WatchExecApprovalSnapshotMessage: Codable, Equatable {
     var requestGatewayStableID: String?
 }
 
-typealias WatchExecApprovalSnapshotRequestMessage = OWatchExecApprovalSnapshotRequestMessage
-typealias WatchExecApprovalSnapshotRequestItem = OWatchExecApprovalSnapshotRequestItem
-typealias WatchExecApprovalResolveMessage = OWatchExecApprovalResolveMessage
-typealias WatchAppCommand = OWatchAppCommand
+typealias WatchExecApprovalSnapshotRequestMessage = AurotroneWatchExecApprovalSnapshotRequestMessage
+typealias WatchExecApprovalSnapshotRequestItem = AurotroneWatchExecApprovalSnapshotRequestItem
+typealias WatchExecApprovalResolveMessage = AurotroneWatchExecApprovalResolveMessage
+typealias WatchAppCommand = AurotroneWatchAppCommand
 
 enum WatchStatusLocalizationKey: String {
     case connected
@@ -486,31 +486,31 @@ extension WatchExecApprovalDecision {
 struct WatchChatSessionIdentity: Hashable {
     var gatewayID: WatchGatewayID.Key?
     var sessionKey: WatchOpaqueUTF8Key
-    var deliveryContext: OWatchChatDeliveryContext?
+    var deliveryContext: AurotroneWatchChatDeliveryContext?
 }
 
 struct WatchAppSnapshotMessage: Equatable {
-    var gatewayStatus: OWatchAppStatus
+    var gatewayStatus: AurotroneWatchAppStatus
     var gatewayConnected: Bool
     var agentName: String
     var agentAvatarURL: String?
     var agentAvatarText: String?
     var sessionKey: String
     var gatewayStableID: String?
-    var talkStatus: OWatchAppStatus
+    var talkStatus: AurotroneWatchAppStatus
     var talkEnabled: Bool
     var talkListening: Bool
     var talkSpeaking: Bool
     var pendingApprovalCount: Int
     var chatItems: [WatchChatItem]?
-    var chatStatus: OWatchAppStatus?
+    var chatStatus: AurotroneWatchAppStatus?
     var sentAtMs: Int64?
     var snapshotId: String?
-    var chatDeliveryContext: OWatchChatDeliveryContext?
+    var chatDeliveryContext: AurotroneWatchChatDeliveryContext?
 
-    var validatedChatDeliveryContext: OWatchChatDeliveryContext? {
+    var validatedChatDeliveryContext: AurotroneWatchChatDeliveryContext? {
         guard let context = self.chatDeliveryContext,
-              (try? OWatchChatDeliveryCodec.validateContext(context)) != nil,
+              (try? AurotroneWatchChatDeliveryCodec.validateContext(context)) != nil,
               self.gatewayStableID?.utf8.elementsEqual(context.gatewayStableID.utf8) == true,
               self.sessionKey.utf8.elementsEqual(context.sessionKey.utf8)
         else { return nil }
@@ -551,7 +551,7 @@ extension WatchAppSnapshotMessage: Codable {
             gatewayStatus: Self.parseStatus(
                 payload["gatewayStatus"],
                 fallbackText: payload["gatewayStatusText"] as? String)
-                ?? OWatchAppStatus.decodeLegacyGateway(
+                ?? AurotroneWatchAppStatus.decodeLegacyGateway(
                     text: payload["gatewayStatusText"] as? String,
                     connected: gatewayConnected),
             gatewayConnected: gatewayConnected,
@@ -563,7 +563,7 @@ extension WatchAppSnapshotMessage: Codable {
             talkStatus: Self.parseStatus(
                 payload["talkStatus"],
                 fallbackText: payload["talkStatusText"] as? String)
-                ?? OWatchAppStatus.decodeLegacyTalk(
+                ?? AurotroneWatchAppStatus.decodeLegacyTalk(
                     text: payload["talkStatusText"] as? String,
                     enabled: talkEnabled,
                     listening: talkListening,
@@ -576,17 +576,17 @@ extension WatchAppSnapshotMessage: Codable {
             chatStatus: Self.parseStatus(
                 payload["chatStatus"],
                 fallbackText: payload["chatStatusText"] as? String)
-                ?? OWatchAppStatus.decodeLegacyChat(
+                ?? AurotroneWatchAppStatus.decodeLegacyChat(
                     code: payload["chatStatusCode"] as? String,
                     text: payload["chatStatusText"] as? String),
             sentAtMs: sentAtMs,
             snapshotId: snapshotId,
             chatDeliveryContext: (payload["chatDeliveryContext"] as? [String: Any])
-                .flatMap { try? OWatchChatDeliveryCodec.decodeContext($0) })
+                .flatMap { try? AurotroneWatchChatDeliveryCodec.decodeContext($0) })
     }
 
     static func localizedChatStatusText(
-        status: OWatchAppStatus?,
+        status: AurotroneWatchAppStatus?,
         chatCount: Int,
         hasAppSnapshot: Bool,
         localize: (WatchStatusLocalizationKey) -> String = { $0.localized }) -> String
@@ -624,37 +624,37 @@ extension WatchAppSnapshotMessage: Codable {
         self.sentAtMs = try container.decodeIfPresent(Int64.self, forKey: .sentAtMs)
         self.snapshotId = try container.decodeIfPresent(String.self, forKey: .snapshotId)
         self.chatDeliveryContext = try container.decodeIfPresent(
-            OWatchChatDeliveryContext.self, forKey: .chatDeliveryContext)
+            AurotroneWatchChatDeliveryContext.self, forKey: .chatDeliveryContext)
         let gatewayStatusText = try legacy.decodeIfPresent(String.self, forKey: .gatewayStatusText)
         let talkStatusText = try legacy.decodeIfPresent(String.self, forKey: .talkStatusText)
         let chatStatusCode = try legacy.decodeIfPresent(String.self, forKey: .chatStatusCode)
         let chatStatusText = try legacy.decodeIfPresent(String.self, forKey: .chatStatusText)
-        self.gatewayStatus = OWatchAppStatus.decode(
+        self.gatewayStatus = AurotroneWatchAppStatus.decode(
             from: container,
             forKey: .gatewayStatus,
             fallbackText: gatewayStatusText)
-            ?? OWatchAppStatus.decodeLegacyGateway(
+            ?? AurotroneWatchAppStatus.decodeLegacyGateway(
                 text: gatewayStatusText,
                 connected: self.gatewayConnected)
-        self.talkStatus = OWatchAppStatus.decode(
+        self.talkStatus = AurotroneWatchAppStatus.decode(
             from: container,
             forKey: .talkStatus,
             fallbackText: talkStatusText)
-            ?? OWatchAppStatus.decodeLegacyTalk(
+            ?? AurotroneWatchAppStatus.decodeLegacyTalk(
                 text: talkStatusText,
                 enabled: self.talkEnabled,
                 listening: self.talkListening,
                 speaking: self.talkSpeaking)
         self.chatStatus = (try? container.decode(
-            OWatchAppStatus.self,
-            forKey: .chatStatus)) ?? OWatchAppStatus.decodeLegacyChat(
+            AurotroneWatchAppStatus.self,
+            forKey: .chatStatus)) ?? AurotroneWatchAppStatus.decodeLegacyChat(
             code: chatStatusCode,
             text: chatStatusText)
     }
 
     private static func parseStatus(
         _ value: Any?,
-        fallbackText: String? = nil) -> OWatchAppStatus?
+        fallbackText: String? = nil) -> AurotroneWatchAppStatus?
     {
         guard let payload = value as? [String: Any],
               let rawCode = payload["code"] as? String
@@ -662,12 +662,12 @@ extension WatchAppSnapshotMessage: Codable {
             return nil
         }
         let verbatim = payload["verbatim"] as? String
-        guard let code = OWatchAppStatusCode(rawValue: rawCode) else {
+        guard let code = AurotroneWatchAppStatusCode(rawValue: rawCode) else {
             let legacyText = verbatim?.isEmpty == false ? verbatim : fallbackText
             guard let legacyText, !legacyText.isEmpty else { return nil }
-            return OWatchAppStatus(code: .legacy, verbatim: legacyText)
+            return AurotroneWatchAppStatus(code: .legacy, verbatim: legacyText)
         }
-        return OWatchAppStatus(
+        return AurotroneWatchAppStatus(
             code: code,
             localizationKey: payload["localizationKey"] as? String,
             arguments: payload["arguments"] as? [String] ?? [],
@@ -704,11 +704,11 @@ extension WatchAppSnapshotMessage: Codable {
     }
 }
 
-typealias WatchChatCompletionMessage = OWatchChatCompletionMessage
-typealias WatchChatItem = OWatchChatItem
-typealias WatchAppSnapshotRequestMessage = OWatchAppSnapshotRequestMessage
-typealias WatchAppCommandMessage = OWatchAppCommandMessage
-typealias WatchPromptAction = OWatchAction
+typealias WatchChatCompletionMessage = AurotroneWatchChatCompletionMessage
+typealias WatchChatItem = AurotroneWatchChatItem
+typealias WatchAppSnapshotRequestMessage = AurotroneWatchAppSnapshotRequestMessage
+typealias WatchAppCommandMessage = AurotroneWatchAppCommandMessage
+typealias WatchPromptAction = AurotroneWatchAction
 
 struct WatchNotifyMessage: Codable {
     var id: String?
@@ -723,7 +723,7 @@ struct WatchNotifyMessage: Codable {
     var expiresAtMs: Int64?
     var risk: String?
     var actions: [WatchPromptAction]
-    var chatDeliveryContext: OWatchChatDeliveryContext?
+    var chatDeliveryContext: AurotroneWatchChatDeliveryContext?
 }
 
 struct WatchExecApprovalRecord: Equatable, Identifiable {
@@ -775,7 +775,7 @@ extension WatchExecApprovalRecord: Codable {
     }
 }
 
-extension OWatchAppStatus {
+extension AurotroneWatchAppStatus {
     func localizedText(
         localize: (WatchStatusLocalizationKey) -> String = { $0.localized },
         localizePresentation: (String, [String]) -> String = { key, arguments in

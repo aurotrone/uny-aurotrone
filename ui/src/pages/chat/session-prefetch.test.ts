@@ -59,7 +59,7 @@ describe("session navigation intent prefetch", () => {
       toolCallId: "wait",
       toolName: "sessions_yield",
       content: [{ type: "text", text: "Waiting finished" }],
-      __o: { id: "wait-result", seq: 3 },
+      __aurotrone: { id: "wait-result", seq: 3 },
     };
     const request = async () => ({
       ...historyResult(sessionKey),
@@ -274,7 +274,7 @@ describe("session navigation intent prefetch", () => {
 
     updatePrefetch({ ...state, loadingSessionKeys: [] });
     host.dispatchEvent(
-      new CustomEvent("o-chat-transcript-loading-changed", { bubbles: true }),
+      new CustomEvent("aurotrone-chat-transcript-loading-changed", { bubbles: true }),
     );
     await advancePrefetch(300);
     expect(request.mock.calls.map(sessionKeyFromCall)).toEqual([
@@ -306,7 +306,7 @@ describe("session navigation intent prefetch", () => {
     const pane = host.firstElementChild as HTMLElement & { transcriptLoading: boolean };
     pane.transcriptLoading = true;
     pane.dispatchEvent(
-      new CustomEvent("o-chat-transcript-loading-changed", { bubbles: true }),
+      new CustomEvent("aurotrone-chat-transcript-loading-changed", { bubbles: true }),
     );
     read.resolve(stored);
     await settlePromises();
@@ -314,7 +314,7 @@ describe("session navigation intent prefetch", () => {
 
     pane.transcriptLoading = false;
     pane.dispatchEvent(
-      new CustomEvent("o-chat-transcript-loading-changed", { bubbles: true }),
+      new CustomEvent("aurotrone-chat-transcript-loading-changed", { bubbles: true }),
     );
     await advancePrefetch(300);
     expect(request.mock.calls.map(sessionKeyFromCall)).toEqual([sessionKey]);
@@ -409,7 +409,7 @@ describe("session navigation intent prefetch", () => {
     const priorMessages = Array.from({ length: 5 }, (_, index) => ({
       role: index % 2 === 0 ? "user" : "assistant",
       content: `prior-${index + 1}`,
-      __o: { id: `prior-${index + 1}`, seq: index + 1 },
+      __aurotrone: { id: `prior-${index + 1}`, seq: index + 1 },
     }));
     cacheChatSessionSnapshot(
       cache,

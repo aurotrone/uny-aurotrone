@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
-import { getFileLockProcessStartTime, isPidAlive } from "o/plugin-sdk/process-runtime";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import { getFileLockProcessStartTime, isPidAlive } from "aurotrone/plugin-sdk/process-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { type BrowserExecutable, isChromeExecutableFamilyMatch } from "./chrome.executables.js";
 import type { ResolvedBrowserProfile } from "./config.js";
 

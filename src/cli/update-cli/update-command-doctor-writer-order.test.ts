@@ -5,7 +5,7 @@ import { createDeferred } from "../../../test/helpers/promise.js";
 import { withDoctorConfigPreflightHome } from "../../commands/doctor-config-preflight.test-support.js";
 import { prepareWriterContext } from "../../commands/doctor-gateway-services.writer-order.test-support.js";
 import { readConfigFileSnapshot } from "../../config/config.js";
-import { writeOConfig } from "../../config/test-helpers.js";
+import { writeAurotroneConfig } from "../../config/test-helpers.js";
 import { runWriteConfigHealth } from "../../flows/doctor-health-contribution-runners.config.js";
 import { runGatewayServicesHealth } from "../../flows/doctor-health-contribution-runners.gateway.js";
 import {
@@ -15,7 +15,7 @@ import {
 } from "../../infra/update-doctor-result.js";
 import { recordCommandProcessFailure } from "../../process/exec-result.js";
 import { defaultRuntime } from "../../runtime.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { VERSION } from "../../version.js";
 import {
@@ -167,7 +167,7 @@ describe("update finalization waits for Doctor's config owner", () => {
     vi.spyOn(defaultRuntime, "error").mockImplementation(() => undefined);
   });
   afterEach(() => {
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     vi.restoreAllMocks();
   });
 
@@ -199,7 +199,7 @@ describe("update finalization waits for Doctor's config owner", () => {
                 path.join(root, "dist", "index.js"),
                 "// fixture entrypoint; transport is mocked\n",
               );
-              const configPath = await writeOConfig(home, {
+              const configPath = await writeAurotroneConfig(home, {
                 gateway: { mode: "local" },
                 plugins: { enabled: false },
               });

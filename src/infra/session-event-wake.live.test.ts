@@ -4,11 +4,11 @@ import path from "node:path";
 import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
 import { describe, expect, it, vi } from "vitest";
 import { assertGatewayAgentsAdmitted } from "../../test/helpers/gateway-agent-admission.js";
-import { createOTestInstance } from "../../test/helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "../../test/helpers/aurotrone-test-instance.js";
 import { isLiveTestEnabled, useLiveTestRuntimeConfig } from "../agents/live-test-helpers.js";
 import { mergeWorkspaceSetupState } from "../agents/workspace-state-store.js";
 import { ensureAgentWorkspace } from "../agents/workspace.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type { GatewayClient } from "../gateway/client.js";
 import {
   connectTestGatewayClient,
@@ -24,7 +24,7 @@ const describeLive = enabled ? describe : describe.skip;
 const TURN_TIMEOUT_MS = 180_000;
 const MODEL = "openai/gpt-5.6-luna";
 
-async function readMessages(config: OConfig, sessionKey: string): Promise<unknown[]> {
+async function readMessages(config: AurotroneConfig, sessionKey: string): Promise<unknown[]> {
   const { storePath, entry } = await loadGatewaySessionEntryReadOnlyInWorker({
     cfg: config,
     key: sessionKey,
@@ -97,7 +97,7 @@ describeLive("session event wake through a live Gateway", () => {
       if (!process.env.OPENAI_API_KEY?.trim()) {
         throw new Error("AUROTRONE_LIVE_SESSION_EVENT_WAKE requires OPENAI_API_KEY");
       }
-      const instance = await createOTestInstance({
+      const instance = await createAurotroneTestInstance({
         name: "live-session-event-wake",
         env: {
           ...Object.fromEntries(
@@ -143,7 +143,7 @@ describeLive("session event wake through a live Gateway", () => {
         if (busySibling) {
           await writeGateFixture(workspace, "sibling", siblingReply, 0);
         }
-        const config: OConfig = {
+        const config: AurotroneConfig = {
           gateway: {
             mode: "local",
             port: instance.port,

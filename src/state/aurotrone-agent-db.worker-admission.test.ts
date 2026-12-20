@@ -32,42 +32,42 @@ import { runWithAgentCreationClaim } from "./agent-creation-claim.js";
 import { AgentDatabaseSchemaAdmissionChangedError } from "./agent-database-admission-error.js";
 import { completeAgentDeletionJournalInDatabase } from "./agent-deletion-journal.js";
 import {
-  assertNoOAgentDatabaseLeases,
-  claimOAgentDatabaseLease,
-  releaseOAgentDatabaseLease,
-} from "./o-agent-db-lease.js";
-import { closeCachedOAgentDatabase } from "./o-agent-db-lifecycle.js";
-import { revokeAgentDatabaseResources } from "./o-agent-db-resources.js";
-import * as validationCache from "./o-agent-db-validation-cache.js";
+  assertNoAurotroneAgentDatabaseLeases,
+  claimAurotroneAgentDatabaseLease,
+  releaseAurotroneAgentDatabaseLease,
+} from "./aurotrone-agent-db-lease.js";
+import { closeCachedAurotroneAgentDatabase } from "./aurotrone-agent-db-lifecycle.js";
+import { revokeAgentDatabaseResources } from "./aurotrone-agent-db-resources.js";
+import * as validationCache from "./aurotrone-agent-db-validation-cache.js";
 import {
-  getOAgentDatabaseValidation as getValidation,
-  getOAgentDatabaseValidationForTransfer as transferValidation,
-  invalidateOAgentDatabaseValidation as invalidateValidation,
-} from "./o-agent-db-validation-cache.js";
-import { withWorkerAdmission } from "./o-agent-db-worker-admission.js";
-import { withOAgentDatabaseWrite as writeAgent } from "./o-agent-db-write.js";
+  getAurotroneAgentDatabaseValidation as getValidation,
+  getAurotroneAgentDatabaseValidationForTransfer as transferValidation,
+  invalidateAurotroneAgentDatabaseValidation as invalidateValidation,
+} from "./aurotrone-agent-db-validation-cache.js";
+import { withWorkerAdmission } from "./aurotrone-agent-db-worker-admission.js";
+import { withAurotroneAgentDatabaseWrite as writeAgent } from "./aurotrone-agent-db-write.js";
 import {
-  closeOAgentDatabaseByPathAsync as closeAgent,
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase as openAgent,
-  resolveOAgentSqlitePath as agentPath,
-} from "./o-agent-db.js";
-import type { AgentDatabaseRequestExecutionSource } from "./o-agent-execution-admission-contract.js";
+  closeAurotroneAgentDatabaseByPathAsync as closeAgent,
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase as openAgent,
+  resolveAurotroneAgentSqlitePath as agentPath,
+} from "./aurotrone-agent-db.js";
+import type { AgentDatabaseRequestExecutionSource } from "./aurotrone-agent-execution-admission-contract.js";
 import {
   readAgentDatabaseExecutionAuthority as isAuthorityCurrent,
   AgentDatabaseExecutionLifetime,
-} from "./o-agent-execution-authority.js";
-import { createAgentDatabaseNativeGeneration } from "./o-agent-execution-native.js";
-import { captureOAgentDatabaseExecution as captureExecution } from "./o-agent-execution.js";
-import { expectRow, readRow } from "./o-state-db-fixtures.test-support.js";
+} from "./aurotrone-agent-execution-authority.js";
+import { createAgentDatabaseNativeGeneration } from "./aurotrone-agent-execution-native.js";
+import { captureAurotroneAgentDatabaseExecution as captureExecution } from "./aurotrone-agent-execution.js";
+import { expectRow, readRow } from "./aurotrone-state-db-fixtures.test-support.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "./o-state-db.js";
-import { captureOStateWorkerContext } from "./o-state-worker-context.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "./aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "./aurotrone-state-worker-context.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 function makeOptions(prefix: string, agentId = "main") {
@@ -86,9 +86,9 @@ function replaceFile(pathname: string) {
 }
 
 function observePublications(observe: (path: string, publish: () => void) => void) {
-  const capture = validationCache.captureOAgentDatabaseAdmissionPublication;
+  const capture = validationCache.captureAurotroneAgentDatabaseAdmissionPublication;
   return vi
-    .spyOn(validationCache, "captureOAgentDatabaseAdmissionPublication")
+    .spyOn(validationCache, "captureAurotroneAgentDatabaseAdmissionPublication")
     .mockImplementation((target) => {
       const publish = capture(target);
       return (identity, received) => observe(target.path, () => publish(identity, received));
@@ -101,10 +101,10 @@ function countSessions({ db }: { db: EngineConnection }) {
 
 afterEach(async () => {
   vi.restoreAllMocks();
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
 });
 
 function observeCallerSchemaInspections(...pathnames: string[]) {
@@ -147,7 +147,7 @@ it.each(["before handoff", "after handoff"] as const)(
       expectedCreationIdentity: readDatabasePathIdentitySync(options.path),
     });
     const peer = openAgent({ agentId: "peer", env });
-    const context = captureOStateWorkerContext({ env });
+    const context = captureAurotroneStateWorkerContext({ env });
     const healthy = createAgentDatabaseNativeGeneration(
       peer.agentId,
       peer.path,
@@ -223,7 +223,7 @@ it("keeps a worker recreation private until its host creation claim joins native
     },
     { env },
   );
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     (database) =>
       completeAgentDeletionJournalInDatabase(database, deletion.agentId, deletion.operationId),
     { env },
@@ -247,7 +247,7 @@ it("keeps a worker recreation private until its host creation claim joins native
     );
   });
   expect(opened?.db.isOpen).toBe(false);
-  expect(() => assertNoOAgentDatabaseLeases(options.agentId, { env })).not.toThrow();
+  expect(() => assertNoAurotroneAgentDatabaseLeases(options.agentId, { env })).not.toThrow();
   using reader = openNodeSqliteDatabase(pathname, { readOnly: true });
   expectRow(reader, "SELECT state_json FROM auth_profile_state WHERE state_key='created'", {
     state_json: "{}",
@@ -256,7 +256,7 @@ it("keeps a worker recreation private until its host creation claim joins native
 
 it("admits cold storage in its worker and lends facts to every later native handle", async () => {
   const options = makeOptions("agent-admit-");
-  openOStateDatabase({ env: options.env });
+  openAurotroneStateDatabase({ env: options.env });
   const pathname = agentPath(options);
   const { inspections } = observeCallerSchemaInspections(pathname);
   const read = () =>
@@ -287,9 +287,9 @@ it("publishes freshly verified proof to a previously admitted alias after stale 
   const aliasPath = path.join(options.env.AUROTRONE_STATE_DIR, "alias.sqlite");
   fs.symlinkSync(canonical.path, aliasPath);
   const alias = openAgent({ ...options, path: aliasPath });
-  closeCachedOAgentDatabase(alias);
-  const staleLease = claimOAgentDatabaseLease({ ...options, path: canonical.path });
-  openOStateDatabase({ env: options.env })
+  closeCachedAurotroneAgentDatabase(alias);
+  const staleLease = claimAurotroneAgentDatabaseLease({ ...options, path: canonical.path });
+  openAurotroneStateDatabase({ env: options.env })
     .db.prepare("UPDATE agent_database_leases SET owner_start_time=-1 WHERE lease_id=?")
     .run(staleLease);
   canonical.db.exec("CREATE TABLE coldadmit_alias_fixture(value TEXT)");
@@ -302,7 +302,7 @@ it("publishes freshly verified proof to a previously admitted alias after stale 
     expect(observed.inspections).toEqual([]);
   } finally {
     observed.restore();
-    releaseOAgentDatabaseLease(staleLease, { env: options.env }, "read-only");
+    releaseAurotroneAgentDatabaseLease(staleLease, { env: options.env }, "read-only");
   }
 });
 
@@ -342,7 +342,7 @@ it.each([
   "idle-revoked",
 ] as const)("readmits a host handle with its retained worker after %s", async (change) => {
   const options = makeOptions("agent-retained-readmission-");
-  openOStateDatabase({ env: options.env });
+  openAurotroneStateDatabase({ env: options.env });
   let retainedExecution = captureExecution(options);
   try {
     const database = await writeAgent(options, (opened) => {
@@ -379,7 +379,7 @@ it.each([
       fs.symlinkSync(database.path, acquisitionPath);
     }
     if (!change.startsWith("warm-")) {
-      closeCachedOAgentDatabase(database);
+      closeCachedAurotroneAgentDatabase(database);
     }
     expect(database.db.isOpen).toBe(change.startsWith("warm-"));
     nativeClaim.assertCurrent();
@@ -468,15 +468,15 @@ it.each([
           "ALTER TABLE auth_profile_state RENAME COLUMN state_json TO drifted_state_json",
         );
       } else if (retainedExecution) {
-        closeCachedOAgentDatabase(database);
+        closeCachedAurotroneAgentDatabase(database);
       } else {
-        await closeOAgentDatabasesAsync();
+        await closeAurotroneAgentDatabasesAsync();
       }
       const metadataChange = change === "owner" || change.startsWith("metadata-");
       if (metadataChange) {
         await retainedExecution?.release();
         retainedExecution = undefined;
-        await closeOAgentDatabasesAsync();
+        await closeAurotroneAgentDatabasesAsync();
         replaceFile(pathname);
       }
       if (change === "replacement") {

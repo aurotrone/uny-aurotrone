@@ -1,6 +1,6 @@
 import type { OpenAIResponsesOptions } from "@aurotrone/ai/internal/openai";
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import type { Model } from "o/plugin-sdk/llm";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import type { Model } from "aurotrone/plugin-sdk/llm";
 import { expect, it } from "vitest";
 import { makeProviderModelFixture } from "../agents/test-helpers/provider-model-fixture.js";
 import { createAssistantMessageEventStream } from "../llm/utils/event-stream.js";
@@ -36,8 +36,8 @@ it("preserves native OpenAI hosted-search payload bytes and async replacement-ho
   const allowed = new Set<string>();
   const wrapped = createOpenAIHostedWebSearchWrapper(base, () => true);
   const options: Parameters<StreamFn>[2] &
-    Pick<OpenAIResponsesOptions, "oCodeModeAllowedHostedToolTypes"> = {
-    oCodeModeAllowedHostedToolTypes: allowed,
+    Pick<OpenAIResponsesOptions, "aurotroneCodeModeAllowedHostedToolTypes"> = {
+    aurotroneCodeModeAllowedHostedToolTypes: allowed,
   };
   await wrapped(model, { messages: [] }, options);
   const nativeWire =

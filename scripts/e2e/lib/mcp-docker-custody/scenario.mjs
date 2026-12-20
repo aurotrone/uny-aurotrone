@@ -55,7 +55,7 @@ async function waitForReady(directory, cli) {
 function startMcpCommand(stateDir, args) {
   const child = spawn(
     process.execPath,
-    ["/app/o.mjs", "--profile", "docker-custody", "mcp", ...args],
+    ["/app/aurotrone.mjs", "--profile", "docker-custody", "mcp", ...args],
     {
       cwd: "/app",
       env: {
@@ -94,7 +94,7 @@ async function exercise(mode) {
     "--name",
     name,
     "--label",
-    `o.test.mcp-custody=${runId}`,
+    `aurotrone.test.mcp-custody=${runId}`,
     "--volume",
     `${directory}:/proof`,
     "--volume",
@@ -120,7 +120,7 @@ async function exercise(mode) {
           unrelated: {
             command: "docker",
             args: ["run", "--rm", "-i", image, "true"],
-            env: { DOCKER_HOST: "unix:///tmp/o-no-daemon.sock" },
+            env: { DOCKER_HOST: "unix:///tmp/aurotrone-no-daemon.sock" },
           },
           ...(mode === "add"
             ? {}
@@ -169,7 +169,7 @@ async function exercise(mode) {
     let recoveredFrom;
     let unrelatedId;
     if (mode === "recovery") {
-      assert.equal(JSON.parse(labels["o.mcp.gateway"]).process.pid, cli.child.pid);
+      assert.equal(JSON.parse(labels["aurotrone.mcp.gateway"]).process.pid, cli.child.pid);
       unrelatedId = await docker([
         "run",
         "--detach",
@@ -177,7 +177,7 @@ async function exercise(mode) {
         "--name",
         `${name}-unrelated`,
         "--label",
-        `o.test.mcp-custody=${runId}`,
+        `aurotrone.test.mcp-custody=${runId}`,
         image,
         "node",
         "-e",
@@ -185,7 +185,7 @@ async function exercise(mode) {
       ]);
       assert.match(unrelatedId, /^[a-f0-9]{64}$/u);
       const [unrelated] = JSON.parse(await docker(["inspect", "--type", "container", unrelatedId]));
-      assert.equal(unrelated.Config.Labels["o.mcp.state"], undefined);
+      assert.equal(unrelated.Config.Labels["aurotrone.mcp.state"], undefined);
       assert.equal(unrelated.State.Running, true);
       assert(cli.child.kill("SIGKILL"), "the exact state-owning CLI must receive SIGKILL");
       const killed = await cli.done;
@@ -244,9 +244,9 @@ async function exercise(mode) {
       "",
       "CLI settlement must remove its exact container",
     );
-    assert(labels["o.mcp.state"], "transport must label its state namespace");
-    assert(labels["o.mcp.gateway"], "transport must record its owner");
-    assert(labels["o.mcp.launch"], "transport must label the launch");
+    assert(labels["aurotrone.mcp.state"], "transport must label its state namespace");
+    assert(labels["aurotrone.mcp.gateway"], "transport must record its owner");
+    assert(labels["aurotrone.mcp.launch"], "transport must label the launch");
     if (mode === "add" || mode === "configure") {
       const savedConfig = JSON.parse(
         await fs.readFile(path.join(stateDir, "aurotrone.json"), "utf8"),
@@ -315,7 +315,7 @@ try {
     "-aq",
     "--no-trunc",
     "--filter",
-    `label=o.test.mcp-custody=${runId}`,
+    `label=aurotrone.test.mcp-custody=${runId}`,
   ]);
   for (const id of remaining.split("\n").filter(Boolean)) {
     await docker(["rm", "--force", id]);

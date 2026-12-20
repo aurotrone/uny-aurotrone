@@ -1,10 +1,10 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { resolveFfmpegBin } from "o/plugin-sdk/media-ffmpeg";
-import { runFfmpeg } from "o/plugin-sdk/media-runtime";
-import type { SpeechProviderConfig, SpeechSynthesisRequest } from "o/plugin-sdk/speech-core";
-import { withTempDir } from "o/plugin-sdk/test-env";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { resolveFfmpegBin } from "aurotrone/plugin-sdk/media-ffmpeg";
+import { runFfmpeg } from "aurotrone/plugin-sdk/media-runtime";
+import type { SpeechProviderConfig, SpeechSynthesisRequest } from "aurotrone/plugin-sdk/speech-core";
+import { withTempDir } from "aurotrone/plugin-sdk/test-env";
 import { describe, expect, it } from "vitest";
 import { buildCliSpeechProvider } from "./speech-provider.js";
 
@@ -17,7 +17,7 @@ function firstOggPacketPrefix(buffer: Buffer, length: number): string {
 
 describeLive("buildCliSpeechProvider live", () => {
   it("synthesizes through a real local CLI fixture and ffmpeg", async () => {
-    await withTempDir("o-cli-tts-live-", async (dir) => {
+    await withTempDir("aurotrone-cli-tts-live-", async (dir) => {
       const script = path.join(dir, "copy-audio.mjs");
       const wavPath = path.join(dir, "source.wav");
       await runFfmpeg([
@@ -48,7 +48,7 @@ copyFileSync(${JSON.stringify(wavPath)}, process.argv[outIndex + 1]);
       const provider = buildCliSpeechProvider();
       const request: SpeechSynthesisRequest = {
         text: "hello world",
-        cfg: {} as OConfig,
+        cfg: {} as AurotroneConfig,
         providerConfig,
         providerOverrides: {},
         timeoutMs: 30_000,
@@ -92,7 +92,7 @@ copyFileSync(${JSON.stringify(wavPath)}, process.argv[outIndex + 1]);
 
     const result = await buildCliSpeechProvider().synthesize({
       text: "hello world",
-      cfg: {} as OConfig,
+      cfg: {} as AurotroneConfig,
       providerConfig,
       providerOverrides: {},
       timeoutMs: 30_000,
@@ -134,7 +134,7 @@ copyFileSync(${JSON.stringify(wavPath)}, process.argv[outIndex + 1]);
 
     const result = await buildCliSpeechProvider().synthesize({
       text: "hello world",
-      cfg: {} as OConfig,
+      cfg: {} as AurotroneConfig,
       providerConfig,
       providerOverrides: {},
       timeoutMs: 30_000,

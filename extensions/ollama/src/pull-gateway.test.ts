@@ -1,12 +1,12 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { registerOllamaPullGatewayMethods } from "./pull-gateway.js";
 
-type Handler = Parameters<OPluginApi["registerGatewayMethod"]>[1];
+type Handler = Parameters<AurotronePluginApi["registerGatewayMethod"]>[1];
 type HandlerOptions = Parameters<Handler>[0];
 
 const servers: Array<ReturnType<typeof createServer>> = [];
@@ -31,8 +31,8 @@ async function listen(handler: (request: IncomingMessage, response: ServerRespon
   return `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 }
 
-function setup(config: OConfig) {
-  const registerGatewayMethod = vi.fn<OPluginApi["registerGatewayMethod"]>();
+function setup(config: AurotroneConfig) {
+  const registerGatewayMethod = vi.fn<AurotronePluginApi["registerGatewayMethod"]>();
   registerOllamaPullGatewayMethods(createTestPluginApi({ registerGatewayMethod }));
   const handlers = new Map(registerGatewayMethod.mock.calls.map(([name, run]) => [name, run]));
   const broadcastToConnIds = vi.fn();
@@ -59,8 +59,8 @@ function setup(config: OConfig) {
   return { call, broadcastToConnIds, registerGatewayMethod };
 }
 
-function providerConfig(provider: string, baseUrl: string): OConfig {
-  return { models: { providers: { [provider]: { baseUrl, models: [] } } } } as OConfig;
+function providerConfig(provider: string, baseUrl: string): AurotroneConfig {
+  return { models: { providers: { [provider]: { baseUrl, models: [] } } } } as AurotroneConfig;
 }
 
 const lines = (...entries: unknown[]) => entries.map((entry) => `${JSON.stringify(entry)}\n`);
@@ -235,7 +235,7 @@ describe("ollama.pull.start", () => {
     ["a missing pull id", { provider: "ollama", model: "x" }],
     ["an extra field", { pullId: "a", provider: "ollama", model: "x", baseUrl: "http://evil" }],
   ])("rejects %s before contacting any server", async (_name, params) => {
-    const { call } = setup({} as OConfig);
+    const { call } = setup({} as AurotroneConfig);
 
     const { respond, result } = call("ollama.pull.start", params);
     await result;
@@ -248,7 +248,7 @@ describe("ollama.pull.start", () => {
   });
 
   it("registers both methods as administrator operations", () => {
-    const { registerGatewayMethod } = setup({} as OConfig);
+    const { registerGatewayMethod } = setup({} as AurotroneConfig);
 
     expect(
       registerGatewayMethod.mock.calls.map(([name, , options]) => [name, options?.scope]),

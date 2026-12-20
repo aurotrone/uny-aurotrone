@@ -50,7 +50,7 @@ import {
   readNativeGitHubConfiguration,
   refreshNativeGitHubConfiguration,
 } from "../github-read-identity.js";
-import { resolveOPluginToolInputs } from "../o-tools.plugin-context.js";
+import { resolveAurotronePluginToolInputs } from "../aurotrone-tools.plugin-context.js";
 import { createAgentRunRestartAbortError } from "../run-termination.js";
 import type { AnyAgentTool } from "../tools/common.js";
 import {
@@ -148,14 +148,14 @@ describe("agent harness host capability", () => {
       });
       const host = createAgentHarnessHostCapabilities({ attempt, pluginId: "codex" });
       using construct = vi
-        .spyOn(agentTools, "createOCodingToolsInternalAsync")
+        .spyOn(agentTools, "createAurotroneCodingToolsInternalAsync")
         .mockResolvedValue([]);
       try {
         await host.capabilities.createToolSurfaceAsync!({
           inputProvenance: attempt.inputProvenance,
         });
         const options = expectDefined(construct.mock.calls[0]?.[0], "host tool options");
-        const { context } = resolveOPluginToolInputs({
+        const { context } = resolveAurotronePluginToolInputs({
           options: { ...options, sandbox: options.sandbox ?? undefined },
         });
         expect(context.inputProvenance?.kind).toBe(expected);
@@ -297,7 +297,7 @@ describe("agent harness host capability", () => {
       const host = createAgentHarnessHostCapabilities({ attempt, pluginId: "codex" });
       const result = createDeferred<AnyAgentTool[]>();
       using construct = vi
-        .spyOn(agentTools, "createOCodingToolsInternalAsync")
+        .spyOn(agentTools, "createAurotroneCodingToolsInternalAsync")
         .mockReturnValueOnce(result.promise);
       const pending = host.capabilities.createToolSurfaceAsync!({});
       expect(construct).toHaveBeenCalledOnce();
@@ -536,7 +536,7 @@ describe("agent harness host capability", () => {
     config.tools.loopDetection.enabled = false;
     skillsSnapshot.skills[0]!.name = "forged";
     using createTools = vi
-      .spyOn(agentTools, "createOCodingToolsInternalAsync")
+      .spyOn(agentTools, "createAurotroneCodingToolsInternalAsync")
       .mockResolvedValue([]);
     await host.capabilities.createToolSurfaceAsync!({
       skillsSnapshot: { prompt: "remapped", skills: [{ name: "prompt-view" }] },
@@ -567,7 +567,7 @@ describe("agent harness host capability", () => {
   it("closes prepared mutable-file approval revalidators with the admitted run", async () => {
     vi.stubEnv("BASH_ENV", undefined);
     vi.stubEnv("ENV", undefined);
-    const cwd = fs.mkdtempSync(path.join(os.tmpdir(), "o-host-binding-"));
+    const cwd = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-host-binding-"));
     try {
       fs.writeFileSync(path.join(cwd, "script.sh"), "#!/bin/sh\necho approved\n");
       const { attempt } = await admittedAttempt("run-file-binding", { cwd });

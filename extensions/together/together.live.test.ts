@@ -1,6 +1,6 @@
-import { completeSimple, type Model } from "o/plugin-sdk/llm";
-import { isTruthyEnvValue } from "o/plugin-sdk/runtime-env";
-import { extractNonEmptyAssistantText as extractAssistantText } from "o/plugin-sdk/test-live";
+import { completeSimple, type Model } from "aurotrone/plugin-sdk/llm";
+import { isTruthyEnvValue } from "aurotrone/plugin-sdk/runtime-env";
+import { extractNonEmptyAssistantText as extractAssistantText } from "aurotrone/plugin-sdk/test-live";
 import { describe, expect, it } from "vitest";
 import { makeUserMessage } from "../test-support/message-fixtures.test-support.js";
 import { TOGETHER_BASE_URL, TOGETHER_MODEL_CATALOG } from "./models.js";

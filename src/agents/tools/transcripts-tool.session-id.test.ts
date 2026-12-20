@@ -3,10 +3,10 @@ import path from "node:path";
 import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
 import { expect, it } from "vitest";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { summarizeTranscripts } from "../../transcripts/summary.test-helpers.js";
 import { createTranscriptsTool } from "./transcripts-tool.js";
 import {
@@ -17,8 +17,8 @@ import {
 const testState = useTranscriptTestState();
 const note = "Keep the captured notes.";
 async function reopenDatabase() {
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
 }
 
 function createHarness() {
@@ -66,7 +66,7 @@ it("preserves historical overlong identities and existing notes during finalizat
   };
   const selector = `2026-07-01/${sessionId}`;
   await store.listSessionEntries();
-  const { db } = openOStateDatabase(databaseOptions);
+  const { db } = openAurotroneStateDatabase(databaseOptions);
   db.prepare(`INSERT INTO meeting_transcript_sessions
     (session_id, started_at, selector, session_slug, export_key, provider_id,
      source_json, created_at_ms, updated_at_ms) VALUES (?, ?, ?, ?, ?, ?, ?, 0, 0)`).run(
@@ -103,7 +103,7 @@ it("preserves historical overlong identities and existing notes during finalizat
   expect(
     JSON.parse(await fs.readFile(path.join(artifacts.sessionDir, "summary.json"), "utf8")),
   ).toEqual(summary);
-  const reopened = openOStateDatabase(databaseOptions).db;
+  const reopened = openAurotroneStateDatabase(databaseOptions).db;
   const row = reopened
     .prepare(
       "SELECT session_slug, export_key FROM meeting_transcript_sessions WHERE session_id = ?",

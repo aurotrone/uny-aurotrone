@@ -30,11 +30,11 @@ import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import {
   ensureCanonicalGatewayOwnerProfile,
-  ensureCanonicalUserProfileForOIdIdentity,
+  ensureCanonicalUserProfileForAurotroneIdIdentity,
   setCanonicalUserProfileRole,
 } from "../../state/user-profile-writes.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { captureGatewayAuthPolicy } from "../auth-policy.js";
 import { retainCronControlSource, restoreCronOperatorSource } from "../cron-operator-source.js";
 import { captureGatewayDeviceRevocation } from "../device-revocation.js";
@@ -59,32 +59,32 @@ import {
 } from "../server-plugin-in-process-dispatch.test-support.js";
 import { setDeviceTokenBindingOwner } from "./device-token-binding.js";
 import { MEMBER_ROLE_PRESETS } from "./member-role-presets.test-support.js";
-import { linkedAuro, serviceFor } from "./o-id.test-support.js";
+import { linkedAuro, serviceFor } from "./aurotrone-id.test-support.js";
 import {
-  setOIdMemberAccountLookup,
-  setOIdTunnelPrincipalLookup,
-  type OIdTunnelPrincipal,
+  setAurotroneIdMemberAccountLookup,
+  setAurotroneIdTunnelPrincipalLookup,
+  type AurotroneIdTunnelPrincipal,
 } from "./tunnel-principal.js";
 
 afterEach(() => {
   setDeviceTokenBindingOwner(undefined);
-  setOIdTunnelPrincipalLookup(undefined);
-  setOIdMemberAccountLookup(undefined);
+  setAurotroneIdTunnelPrincipalLookup(undefined);
+  setAurotroneIdMemberAccountLookup(undefined);
 });
 
 async function ownerDevices(stateDir: string, resolveDefaultAgentId = () => "main") {
   const config = {
-    gateway: { oId: { enabled: true }, roles: { definitions: MEMBER_ROLE_PRESETS } },
+    gateway: { aurotroneId: { enabled: true }, roles: { definitions: MEMBER_ROLE_PRESETS } },
     agents: { defaults: { workspace: path.join(stateDir, "workspace") } },
   };
   setRuntimeConfigSnapshot(config);
   const profile = await ensureCanonicalGatewayOwnerProfile("Synthetic owner");
-  const original: OIdTunnelPrincipal = {
+  const original: AurotroneIdTunnelPrincipal = {
     kind: "owner",
     peerKey: `iroh:${"ad".repeat(32)}`,
     authority: { auroId: "watch-auro", rootPub: "watch-root", listedSeq: 1 },
   };
-  const editor: OIdTunnelPrincipal = {
+  const editor: AurotroneIdTunnelPrincipal = {
     ...original,
     peerKey: `iroh:${"ae".repeat(32)}`,
     authority: { ...original.authority!, listedSeq: 2 },
@@ -93,18 +93,18 @@ async function ownerDevices(stateDir: string, resolveDefaultAgentId = () => "mai
     [original.peerKey, original],
     [editor.peerKey, editor],
   ]);
-  setOIdTunnelPrincipalLookup((key) => peers.get(key));
+  setAurotroneIdTunnelPrincipalLookup((key) => peers.get(key));
   const context = createContext([], () => config);
   context.resolveGatewayContext = () => context;
   const a = await recoveryFixture(stateDir, profile.id, {
     context,
     config,
-    oIdPrincipal: original,
+    aurotroneIdPrincipal: original,
   });
   const b = await recoveryFixture(stateDir, profile.id, {
     context,
     config,
-    oIdPrincipal: editor,
+    aurotroneIdPrincipal: editor,
   });
   const scheduler = createTestGatewayScheduler();
   const cron = new CronService({
@@ -122,7 +122,7 @@ async function ownerDevices(stateDir: string, resolveDefaultAgentId = () => "mai
 
 const edits = ["resume", "reschedule", "rename", "review"];
 it.each(edits)("narrows %s to the editor's access", async (action) => {
-  await withOTestState(
+  await withAurotroneTestState(
     { scenario: "minimal", prepareProfileCatalog: true },
     async ({ stateDir }) => {
       let defaultAgentId = "main";
@@ -131,7 +131,7 @@ it.each(edits)("narrows %s to the editor's access", async (action) => {
         () => defaultAgentId,
       );
       for (const { client } of [a, b]) {
-        client.connId = `${action}-${client.internal?.oIdPrincipal?.peerKey}`;
+        client.connId = `${action}-${client.internal?.aurotroneIdPrincipal?.peerKey}`;
         client.internal = {
           ...client.internal,
           authenticatedControlUi: true,
@@ -207,7 +207,7 @@ it.each(edits)("narrows %s to the editor's access", async (action) => {
         expect(active.schedule).toMatchObject(control.schedule ?? initial.schedule);
         expect(active.name).toBe(control.name ?? initial.name);
         expect(active.operatorSource?.source.snapshot).toMatchObject({
-          oIdPrincipal: original,
+          aurotroneIdPrincipal: original,
           scopes: ["operator.write"],
           controlUiAdmin: false,
           automationAdmin: false,
@@ -234,7 +234,7 @@ it.each(edits)("narrows %s to the editor's access", async (action) => {
         const noted = await read();
         expect(noted.operatorSource).toEqual(saved.operatorSource);
         const review = () => update({ payload }, resolveCronJobConfigRevision(noted));
-        setOIdTunnelPrincipalLookup((key) => {
+        setAurotroneIdTunnelPrincipalLookup((key) => {
           if (key === original.peerKey) {
             throw new Error("Original device lookup unavailable");
           }
@@ -242,7 +242,7 @@ it.each(edits)("narrows %s to the editor's access", async (action) => {
         });
         await expect(review()).rejects.toBeInstanceOf(GatewayOperatorAccessUnavailableError);
         expect(await read()).toEqual(noted);
-        setOIdTunnelPrincipalLookup((key) => peers.get(key));
+        setAurotroneIdTunnelPrincipalLookup((key) => peers.get(key));
         await createConversation();
         await review();
         expect((await read()).sourceConversation).toBeUndefined();
@@ -256,7 +256,7 @@ it.each(edits)("narrows %s to the editor's access", async (action) => {
           sourceGuard() {},
         });
         try {
-          expect(restored?.authority.oIdPrincipal).toEqual(editor);
+          expect(restored?.authority.aurotroneIdPrincipal).toEqual(editor);
           expect(restored?.authority.scopes).toEqual(["operator.write"]);
           expect(restored?.authority.grant.owner).toBe(false);
         } finally {
@@ -285,7 +285,7 @@ it.each(edits)("narrows %s to the editor's access", async (action) => {
 });
 
 it("seals watched-command executable edits to the editing device", async () => {
-  await withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
     const { original, editor, peers, context, a, b, scheduler, cron } =
       await ownerDevices(stateDir);
     const watch: CronSchedule = { kind: "on-exit", command: "original-command" };
@@ -343,13 +343,13 @@ it("seals watched-command executable edits to the editing device", async () => {
           { client: b.client, context, hasCurrentClientAuthority: () => peers.has(editor.peerKey) },
         );
         const saved = expectDefined(await cron.readJob(job.id), row.name);
-        expect(saved.operatorSource?.source.snapshot.oIdPrincipal?.peerKey, row.name).toBe(
+        expect(saved.operatorSource?.source.snapshot.aurotroneIdPrincipal?.peerKey, row.name).toBe(
           row.changed ? editor.peerKey : original.peerKey,
         );
         jobs.push({ id: job.id, changed: row.changed });
       }
       peers.delete(editor.peerKey);
-      setOIdTunnelPrincipalLookup((key) => peers.get(key));
+      setAurotroneIdTunnelPrincipalLookup((key) => peers.get(key));
       for (const row of jobs) {
         const job = expectDefined(await cron.readJob(row.id), "saved watch");
         const restore = restoreCronOperatorSource({
@@ -364,7 +364,7 @@ it("seals watched-command executable edits to the editing device", async () => {
           });
         } else {
           const admitted = await restore;
-          expect(admitted?.authority.oIdPrincipal?.peerKey).toBe(original.peerKey);
+          expect(admitted?.authority.aurotroneIdPrincipal?.peerKey).toBe(original.peerKey);
           admitted?.release();
         }
       }
@@ -408,23 +408,23 @@ it.each([
     const directAdmin = "directAdmin" in scenario && scenario.directAdmin;
     const editor = "editor" in scenario ? scenario.editor : undefined;
     const originalRevoked = "originalRevoked" in scenario && scenario.originalRevoked;
-    await withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
       const config = {
-        gateway: { oId: { enabled: true }, roles: { definitions: MEMBER_ROLE_PRESETS } },
+        gateway: { aurotroneId: { enabled: true }, roles: { definitions: MEMBER_ROLE_PRESETS } },
         agents: { defaults: { workspace: path.join(stateDir, "workspace") } },
       };
       setRuntimeConfigSnapshot(config);
       const profile =
         kind === "owner"
           ? await ensureCanonicalGatewayOwnerProfile("Synthetic owner")
-          : await ensureCanonicalUserProfileForOIdIdentity({
+          : await ensureCanonicalUserProfileForAurotroneIdIdentity({
               accountId: "condition-member",
               email: "condition-member@example.test",
             });
       if (kind === "member") {
         await setCanonicalUserProfileRole(profile.id, "operator");
       }
-      let principal: OIdTunnelPrincipal | undefined = {
+      let principal: AurotroneIdTunnelPrincipal | undefined = {
         ...(kind === "member"
           ? { kind, accountId: "condition-member", role: "operator" as const }
           : { kind }),
@@ -436,7 +436,7 @@ it.each([
         : undefined;
       using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
       const original = principal;
-      const editingPeer: OIdTunnelPrincipal | undefined = directAdmin
+      const editingPeer: AurotroneIdTunnelPrincipal | undefined = directAdmin
         ? {
             kind: "owner",
             peerKey: `iroh:${"ab".repeat(32)}`,
@@ -460,12 +460,12 @@ it.each([
           : editingPeer?.peerKey === key
             ? editingPeer
             : undefined;
-      setOIdMemberAccountLookup((accountId) =>
+      setAurotroneIdMemberAccountLookup((accountId) =>
         [principal, editingPeer].some(
           (peer) => peer?.kind === "member" && peer.accountId === accountId,
         ),
       );
-      setOIdTunnelPrincipalLookup(lookup);
+      setAurotroneIdTunnelPrincipalLookup(lookup);
       const context = createContext([
         [
           "cron.update",
@@ -477,7 +477,7 @@ it.each([
       const fixture = await recoveryFixture(stateDir, profile.id, {
         context,
         config,
-        oIdPrincipal: principal,
+        aurotroneIdPrincipal: principal,
         scopes: kind === "owner" ? ["operator.admin"] : ["operator.write"],
       });
       fixture.context.getRuntimeConfig = () => config;
@@ -576,7 +576,7 @@ it.each([
         }
         if (originalRevoked) {
           principal = undefined;
-          setOIdTunnelPrincipalLookup(lookup);
+          setAurotroneIdTunnelPrincipalLookup(lookup);
         }
         if (direct) {
           const client = createOperatorClient({
@@ -585,7 +585,7 @@ it.each([
           });
           client.internal = {
             authenticatedOperator: true,
-            oIdPrincipal: editingPeer ?? principal,
+            aurotroneIdPrincipal: editingPeer ?? principal,
             operatorAccessAuthority: null,
           };
           client.authPolicy = captureGatewayAuthPolicy(config, {
@@ -603,8 +603,8 @@ it.each([
               },
             ),
           ).resolves.toMatchObject({ id: job.id });
-          expect(cron.getJob(job.id)?.operatorSource?.source.snapshot.oIdPrincipal).toEqual(
-            fixture.snapshot.oIdPrincipal,
+          expect(cron.getJob(job.id)?.operatorSource?.source.snapshot.aurotroneIdPrincipal).toEqual(
+            fixture.snapshot.aurotroneIdPrincipal,
           );
           expect(cron.getJob(job.id)?.schedule).toMatchObject({
             kind: "every",
@@ -622,18 +622,18 @@ it.each([
         expect(effect).toHaveBeenCalledOnce();
         expect(payload).not.toHaveBeenCalled();
         principal = undefined;
-        setOIdTunnelPrincipalLookup(lookup);
+        setAurotroneIdTunnelPrincipalLookup(lookup);
         await cron.run(job.id, "force", { onTriggerDisposition: disposition });
         expect(disposition).toHaveBeenLastCalledWith("error");
         expect(effect).toHaveBeenCalledOnce();
         expect(payload).not.toHaveBeenCalled();
-        expect(observed?.oIdPrincipal).toEqual(fixture.snapshot.oIdPrincipal);
+        expect(observed?.aurotroneIdPrincipal).toEqual(fixture.snapshot.aurotroneIdPrincipal);
         expect(sender).toEqual(
           kind === "member" ? { senderIsOwner: false } : target === "main" ? undefined : {},
         );
       } finally {
         cron.stop();
-        setOIdTunnelPrincipalLookup(undefined);
+        setAurotroneIdTunnelPrincipalLookup(undefined);
       }
     });
   },
@@ -642,18 +642,18 @@ it.each([
 it.each(["member", "owner"] as const)(
   "keeps an admitted serialized OCID %s request while refusing stale source recovery",
   async (kind) => {
-    await withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
       setRuntimeConfigSnapshot({
-        gateway: { oId: { enabled: true }, roles: { definitions: MEMBER_ROLE_PRESETS } },
+        gateway: { aurotroneId: { enabled: true }, roles: { definitions: MEMBER_ROLE_PRESETS } },
       });
       const profile =
         kind === "owner"
           ? await ensureCanonicalGatewayOwnerProfile("Synthetic owner")
-          : await ensureCanonicalUserProfileForOIdIdentity({
+          : await ensureCanonicalUserProfileForAurotroneIdIdentity({
               accountId: "acct-recovery",
               email: "ocid-member@example.test",
             });
-      let current: OIdTunnelPrincipal | undefined =
+      let current: AurotroneIdTunnelPrincipal | undefined =
         kind === "owner"
           ? { kind, peerKey: `iroh:${"ca".repeat(32)}` }
           : {
@@ -671,18 +671,18 @@ it.each(["member", "owner"] as const)(
         listedSeq: 7,
         ...(kind === "owner" ? { ownerDevice: "recovery-owner-device" } : {}),
       };
-      setOIdMemberAccountLookup(
+      setAurotroneIdMemberAccountLookup(
         (accountId) => current?.kind === "member" && current.accountId === accountId,
       );
-      setOIdTunnelPrincipalLookup(() => current);
+      setAurotroneIdTunnelPrincipalLookup(() => current);
       try {
         const fixture = await recoveryFixture(stateDir, profile.id, {
-          oIdPrincipal: current,
+          aurotroneIdPrincipal: current,
           config:
             kind === "member"
               ? {
                   gateway: {
-                    oId: { enabled: true },
+                    aurotroneId: { enabled: true },
                     roles: {
                       default: "reader",
                       definitions: {
@@ -702,7 +702,7 @@ it.each(["member", "owner"] as const)(
         const savedSnapshot = JSON.stringify(fixture.snapshot);
         const snapshot = JSON.parse(savedSnapshot);
         current = structuredClone(current);
-        setOIdTunnelPrincipalLookup(() => current);
+        setAurotroneIdTunnelPrincipalLookup(() => current);
         const restored = await restoreGatewayOperatorSource({
           snapshot,
           context: fixture.context,
@@ -724,10 +724,10 @@ it.each(["member", "owner"] as const)(
             expect(restored.authority.scopes).toContain("operator.write");
           }
           const original = structuredClone(current);
-          setOIdTunnelPrincipalLookup(undefined);
+          setAurotroneIdTunnelPrincipalLookup(undefined);
           expectCurrent(restored.authority);
           await expect(fixture.restore()).rejects.toThrow();
-          setOIdTunnelPrincipalLookup(() => current);
+          setAurotroneIdTunnelPrincipalLookup(() => current);
           for (const authority of [
             { ...original.authority!, listedSeq: 8 },
             { ...original.authority!, auroId: "different-auro" },
@@ -762,27 +762,27 @@ it.each(["member", "owner"] as const)(
           restored.release();
         }
       } finally {
-        setOIdTunnelPrincipalLookup(undefined);
+        setAurotroneIdTunnelPrincipalLookup(undefined);
       }
     });
   },
 );
 
 it("keeps owner-only standing within the retained scope and fences control edits to it", async () => {
-  await withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
     setRuntimeConfigSnapshot({
       gateway: { roles: { definitions: MEMBER_ROLE_PRESETS } },
     });
-    const device: OIdTunnelPrincipal = {
+    const device: AurotroneIdTunnelPrincipal = {
       kind: "owner",
       peerKey: `iroh:${"ce".repeat(32)}`,
       authority: { auroId: "clamp-auro", rootPub: "clamp-root", listedSeq: 1 },
     };
-    setOIdTunnelPrincipalLookup(() => device);
+    setAurotroneIdTunnelPrincipalLookup(() => device);
     const context = createContext();
     const profile = await ensureCanonicalGatewayOwnerProfile("Synthetic owner");
     const fixture = (scopes: string[]) =>
-      recoveryFixture(stateDir, profile.id, { context, oIdPrincipal: device, scopes });
+      recoveryFixture(stateDir, profile.id, { context, aurotroneIdPrincipal: device, scopes });
     const broad = await fixture(["operator.admin"]);
     const narrow = await fixture(["operator.write"]);
     const handshake = broad.snapshot;
@@ -857,34 +857,34 @@ it("keeps owner-only standing within the retained scope and fences control edits
       expect(() => control.assertOperatorSourceCurrent?.()).toThrow("standing scope changed");
     } finally {
       cron.stop();
-      setOIdTunnelPrincipalLookup(undefined);
+      setAurotroneIdTunnelPrincipalLookup(undefined);
     }
   });
 });
 
 it.each([
-  { name: "Aurotrone ID browser", clientId: "o-control-ui", bound: true, keeps: true },
-  { name: "native client", clientId: "o-macos", bound: true, keeps: false },
+  { name: "Aurotrone ID browser", clientId: "aurotrone-control-ui", bound: true, keeps: true },
+  { name: "native client", clientId: "aurotrone-macos", bound: true, keeps: false },
   {
     name: "browser bound to another peer",
-    clientId: "o-control-ui",
+    clientId: "aurotrone-control-ui",
     bound: false,
     keeps: false,
   },
 ])(
   "keeps saved work running after token revocation: $keeps for $name",
   async ({ clientId, bound, keeps }) => {
-    await withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
-      const config = { gateway: { oId: { enabled: true } } };
+    await withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+      const config = { gateway: { aurotroneId: { enabled: true } } };
       setRuntimeConfigSnapshot(config);
       const profile = await ensureCanonicalGatewayOwnerProfile("Synthetic owner");
-      const browser: OIdTunnelPrincipal = {
+      const browser: AurotroneIdTunnelPrincipal = {
         kind: "owner",
         peerKey: `iroh:${"bf".repeat(32)}`,
         authority: { auroId: "signout-auro", rootPub: "signout-root", listedSeq: 2 },
       };
       const peers = new Map([[browser.peerKey, browser]]);
-      setOIdTunnelPrincipalLookup((key) => peers.get(key));
+      setAurotroneIdTunnelPrincipalLookup((key) => peers.get(key));
       setDeviceTokenBindingOwner({
         lookup: () => (bound ? browser.peerKey : `iroh:${"cc".repeat(32)}`),
         record: async () => {},
@@ -897,7 +897,7 @@ it.each([
         context,
         config,
         device: { ...pairedOperator(), clientId },
-        oIdPrincipal: browser,
+        aurotroneIdPrincipal: browser,
       });
       const restore = async () => {
         const restored = await fixture.restore();
@@ -924,7 +924,7 @@ it.each([
 );
 
 it("previews only jobs bound to the linked auro and root without starting the scheduler", async () => {
-  await withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
     const auro = await linkedAuro();
     const scheduler = createTestGatewayScheduler();
     const cron = new CronService({
@@ -937,14 +937,14 @@ it("previews only jobs bound to the linked auro and root without starting the sc
       runIsolatedAgentJob: async () => ({ status: "ok" }),
     });
     const { service } = serviceFor(auro.authority, undefined, undefined, {
-      scheduledWorkImpact: (lineage) => cron.AurotroneIdResetImpact(lineage),
+      scheduledWorkImpact: (lineage) => cron.openAuroIdResetImpact(lineage),
     });
     const impact = () => service.resetImpact("local_operator");
     const rootPub = auro.authority.current()!.authority!.anchor.root_pub;
     const snapshot = (id: string, root: string) =>
       makeCronStreamOperatorSnapshot({
         grant: { pluginId: "policy", grantId: "same-grant" },
-        oIdPrincipal: {
+        aurotroneIdPrincipal: {
           kind: "owner",
           peerKey: `iroh:${"ab".repeat(32)}`,
           authority: { auroId: id, rootPub: root, listedSeq: 1 },
@@ -1009,38 +1009,38 @@ it("previews only jobs bound to the linked auro and root without starting the sc
 });
 
 it("suspends only the reset lineage, revokes grants and requires fresh authority after restart", async () => {
-  await withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
     const config = {
-      gateway: { oId: { enabled: true }, roles: { definitions: MEMBER_ROLE_PRESETS } },
+      gateway: { aurotroneId: { enabled: true }, roles: { definitions: MEMBER_ROLE_PRESETS } },
       agents: { defaults: { workspace: path.join(stateDir, "workspace") } },
     };
     setRuntimeConfigSnapshot(config);
     const profile = await ensureCanonicalGatewayOwnerProfile("Synthetic owner");
     const lineage = { v: 2 as const, auroId: "current", generation: "old-generation" };
-    const owner: OIdTunnelPrincipal = {
+    const owner: AurotroneIdTunnelPrincipal = {
       kind: "owner",
       peerKey: `iroh:${"de".repeat(32)}`,
       authority: { ...lineage, grantId: "first" },
     };
-    const memberProfile = await ensureCanonicalUserProfileForOIdIdentity({
+    const memberProfile = await ensureCanonicalUserProfileForAurotroneIdIdentity({
       accountId: "reset-member",
       email: "reset-member@example.test",
     });
     await setCanonicalUserProfileRole(memberProfile.id, "operator");
     using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
     let live = owner;
-    const formerMember: OIdTunnelPrincipal = {
+    const formerMember: AurotroneIdTunnelPrincipal = {
       kind: "member",
       accountId: "reset-member",
       role: "operator",
       peerKey: `iroh:${"ac".repeat(32)}`,
       authority: { ...lineage, grantId: "first-member" },
     };
-    let activeMember: OIdTunnelPrincipal | undefined = formerMember;
-    setOIdMemberAccountLookup(
+    let activeMember: AurotroneIdTunnelPrincipal | undefined = formerMember;
+    setAurotroneIdMemberAccountLookup(
       (id) => activeMember?.kind === "member" && id === activeMember.accountId,
     );
-    setOIdTunnelPrincipalLookup((key) =>
+    setAurotroneIdTunnelPrincipalLookup((key) =>
       key === live.peerKey ? live : key === activeMember?.peerKey ? activeMember : undefined,
     );
     const context = createContext([], () => config);
@@ -1048,7 +1048,7 @@ it("suspends only the reset lineage, revokes grants and requires fresh authority
     const original = await recoveryFixture(stateDir, profile.id, {
       config,
       context,
-      oIdPrincipal: owner,
+      aurotroneIdPrincipal: owner,
     });
     const scheduler = createTestGatewayScheduler();
     const stopped = vi.fn(async () => {});
@@ -1115,7 +1115,7 @@ it("suspends only the reset lineage, revokes grants and requires fresh authority
           ...source,
           snapshot: {
             ...source.snapshot,
-            oIdPrincipal: {
+            aurotroneIdPrincipal: {
               ...owner,
               authority: { ...lineage, auroId: "other", grantId: "other" },
             },
@@ -1130,7 +1130,7 @@ it("suspends only the reset lineage, revokes grants and requires fresh authority
       const firstMember = await recoveryFixture(stateDir, memberProfile.id, {
         config,
         context,
-        oIdPrincipal: formerMember,
+        aurotroneIdPrincipal: formerMember,
         scopes: ["operator.write"],
       });
       const member = await cron.add(timer, {
@@ -1160,7 +1160,7 @@ it("suspends only the reset lineage, revokes grants and requires fresh authority
       });
       try {
         await expect(
-          cron.suspendOIdJobs(lineage, () => {
+          cron.suspendAurotroneIdJobs(lineage, () => {
             if (!current) {
               throw new Error("stale reset");
             }
@@ -1173,12 +1173,12 @@ it("suspends only the reset lineage, revokes grants and requires fresh authority
       expect(await cron.readJob(job.id)).toEqual(beforeJob);
       expect(await listCronStandingGrants()).toEqual(before);
       activeMember = undefined;
-      const suspend = () => cron.suspendOIdJobs(lineage, () => {});
+      const suspend = () => cron.suspendAurotroneIdJobs(lineage, () => {});
       expect(await suspend()).toEqual({ enabled: 3, disabled: 2, stopRequested: 0 });
       expect(stopped).toHaveBeenCalledTimes(5);
       const grants = await listCronStandingGrants();
       expect(grants.find((g) => g.cronJobId === job.id)).toMatchObject({
-        revokedBy: "o-id-reset",
+        revokedBy: "aurotrone-id-reset",
       });
       expect(grants.find((g) => g.cronJobId === local.id)).toEqual(
         before.find((g) => g.cronJobId === local.id),
@@ -1195,20 +1195,20 @@ it("suspends only the reset lineage, revokes grants and requires fresh authority
         schedule: job.schedule,
         payload: job.payload,
         operatorSource: job.operatorSource,
-        AurotroneIdSuspension: { ...lineage, wasEnabled: true },
+        openAuroIdSuspension: { ...lineage, wasEnabled: true },
       });
-      expect(cronJobReadView(suspended)).not.toHaveProperty("AurotroneIdSuspension");
+      expect(cronJobReadView(suspended)).not.toHaveProperty("openAuroIdSuspension");
       expect(cronJobReadView(suspended).reauthorizationRequired).toBe(true);
       await expect(
         restoreCronOperatorSource({ job, context, deliveryAttemptFence: null, sourceGuard() {} }),
       ).rejects.toThrow();
       expect(await cron.readJob(paused.id)).toMatchObject({
         enabled: false,
-        AurotroneIdSuspension: { wasEnabled: false },
+        openAuroIdSuspension: { wasEnabled: false },
       });
       expect(await cron.readJob(sandbox.id)).toMatchObject({
         enabled: false,
-        AurotroneIdSuspension: { wasEnabled: true },
+        openAuroIdSuspension: { wasEnabled: true },
       });
       expect(await suspend()).toMatchObject({ enabled: 3, disabled: 2 });
       expect(await listCronStandingGrants()).toEqual(grants);
@@ -1234,7 +1234,7 @@ it("suspends only the reset lineage, revokes grants and requires fresh authority
       const replacement = await recoveryFixture(stateDir, profile.id, {
         config,
         context,
-        oIdPrincipal: live,
+        aurotroneIdPrincipal: live,
       });
       await expect(enable(replacement.client, job.id)).rejects.toThrow(/reauthorize/i);
       await expect(enable(replacement.client, job.id, expectedConfigRevision)).rejects.toThrow(
@@ -1312,9 +1312,9 @@ it("suspends only the reset lineage, revokes grants and requires fresh authority
       });
       expect(await cron.readJob(member.id)).toMatchObject({
         enabled: false,
-        AurotroneIdSuspension: { wasEnabled: true },
+        openAuroIdSuspension: { wasEnabled: true },
       });
-      expect(await cron.readJob(paused.id)).not.toHaveProperty("AurotroneIdSuspension");
+      expect(await cron.readJob(paused.id)).not.toHaveProperty("openAuroIdSuspension");
       const localOperator = await recoveryFixture(stateDir, profile.id, {
         context,
         config,
@@ -1332,21 +1332,21 @@ it("suspends only the reset lineage, revokes grants and requires fresh authority
         skipped: [],
       });
       expect(await cron.readJob(disabled.id)).toMatchObject({ enabled: false });
-      expect(await cron.readJob(disabled.id)).not.toHaveProperty("AurotroneIdSuspension");
+      expect(await cron.readJob(disabled.id)).not.toHaveProperty("openAuroIdSuspension");
       expect((await list()).jobs.map((item) => item.id)).toEqual([sandbox.id]);
       const resumed = await cron.readJob(job.id);
       expect(resumed).toMatchObject({
         enabled: true,
-        operatorSource: { source: { snapshot: { oIdPrincipal: live } } },
+        operatorSource: { source: { snapshot: { aurotroneIdPrincipal: live } } },
       });
-      expect(resumed).not.toHaveProperty("AurotroneIdSuspension");
+      expect(resumed).not.toHaveProperty("openAuroIdSuspension");
       const suspendedStream = expectDefined(await cron.readJob(sandbox.id), "sandbox stream");
       await expect(
         enable(replacement.client, sandbox.id, resolveCronJobConfigRevision(suspendedStream)),
       ).rejects.toThrow(/reauthorize/i);
       expect(await cron.readJob(sandbox.id)).toMatchObject({
         enabled: false,
-        AurotroneIdSuspension: { wasEnabled: true },
+        openAuroIdSuspension: { wasEnabled: true },
       });
       activeMember = {
         ...formerMember,
@@ -1355,7 +1355,7 @@ it("suspends only the reset lineage, revokes grants and requires fresh authority
       const rejoined = await recoveryFixture(stateDir, memberProfile.id, {
         config,
         context,
-        oIdPrincipal: activeMember,
+        aurotroneIdPrincipal: activeMember,
         scopes: ["operator.write"],
       });
       rejoined.client.internal = { ...rejoined.client.internal, operatorAccessAuthority: null };
@@ -1379,7 +1379,7 @@ it("suspends only the reset lineage, revokes grants and requires fresh authority
       expect(await cron.readJob(member.id)).toMatchObject({
         enabled: true,
         operatorSource: {
-          source: { snapshot: { profileId: memberProfile.id, oIdPrincipal: activeMember } },
+          source: { snapshot: { profileId: memberProfile.id, aurotroneIdPrincipal: activeMember } },
         },
       });
       expect(await cron.readJob(paused.id)).toMatchObject({ enabled: false });
@@ -1392,7 +1392,7 @@ it("suspends only the reset lineage, revokes grants and requires fresh authority
 });
 
 it.each(["reset", "unlink"])("stops a forced run on %s and keeps history", async (action) => {
-  await withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
     const scheduler = createTestGatewayScheduler();
     const entered = Promise.withResolvers<AbortSignal>();
     const finish = Promise.withResolvers<void>();
@@ -1433,7 +1433,7 @@ it.each(["reset", "unlink"])("stops a forced run on %s and keeps history", async
             agentId: "main",
             sourceRunId: "run",
             snapshot: makeCronStreamOperatorSnapshot({
-              oIdPrincipal: {
+              aurotroneIdPrincipal: {
                 kind: "owner",
                 peerKey: `iroh:${"12".repeat(32)}`,
                 authority: { ...lineage, listedSeq: 1 },
@@ -1450,11 +1450,11 @@ it.each(["reset", "unlink"])("stops a forced run on %s and keeps history", async
         }),
       ]);
       if (action === "unlink") {
-        await cron.stopOIdRuns({ ...lineage, auroId: "other" });
+        await cron.stopAurotroneIdRuns({ ...lineage, auroId: "other" });
         expect(signal.aborted).toBe(false);
-        await cron.stopOIdRuns(lineage);
+        await cron.stopAurotroneIdRuns(lineage);
       } else {
-        expect(await cron.suspendOIdJobs(lineage, () => {})).toEqual({
+        expect(await cron.suspendAurotroneIdJobs(lineage, () => {})).toEqual({
           enabled: 0,
           disabled: 1,
           stopRequested: 1,
@@ -1471,9 +1471,9 @@ it.each(["reset", "unlink"])("stops a forced run on %s and keeps history", async
       const saved = await cron.readJob(job.id);
       expect(saved?.enabled).toBe(false);
       if (action === "unlink") {
-        expect(saved?.AurotroneIdSuspension).toBeUndefined();
+        expect(saved?.openAuroIdSuspension).toBeUndefined();
       } else {
-        expect(saved?.AurotroneIdSuspension).toMatchObject({ wasEnabled: false });
+        expect(saved?.openAuroIdSuspension).toMatchObject({ wasEnabled: false });
       }
     } finally {
       finish.resolve();

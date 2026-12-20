@@ -96,7 +96,7 @@ function installColdLoadProbes(
   const chatProbe = {
     installed: false,
     matches(host: unknown, owner: unknown): owner is ProbeInit.ChatProbeOwner {
-      return matchesOwner(host, owner, "o-chat-pane", "element", ["render"]);
+      return matchesOwner(host, owner, "aurotrone-chat-pane", "element", ["render"]);
     },
     record(tag: string, method: string, ms = 0) {
       const kinds = chatLifecycle.get(tag) ?? new Map();
@@ -139,9 +139,9 @@ function installColdLoadProbes(
       }
     },
     install() {
-      for (const host of document.querySelectorAll("o-chat-pane")) {
+      for (const host of document.querySelectorAll("aurotrone-chat-pane")) {
         if (host instanceof HTMLElement && !chatOwners.has(host)) {
-          throw new Error("Solid o-chat-pane owner registration was not captured");
+          throw new Error("Solid aurotrone-chat-pane owner registration was not captured");
         }
       }
       for (const record of chatOwners.values()) {
@@ -180,10 +180,10 @@ function installColdLoadProbes(
       }
       previousChatHookDescriptor = Object.getOwnPropertyDescriptor(
         globalThis,
-        "oRenderLifecycleTestHook",
+        "aurotroneRenderLifecycleTestHook",
       );
-      previousChatHook = Reflect.get(globalThis, "oRenderLifecycleTestHook");
-      Object.defineProperty(globalThis, "oRenderLifecycleTestHook", {
+      previousChatHook = Reflect.get(globalThis, "aurotroneRenderLifecycleTestHook");
+      Object.defineProperty(globalThis, "aurotroneRenderLifecycleTestHook", {
         configurable: true,
         writable: true,
         value: chatProbe.hook,
@@ -199,14 +199,14 @@ function installColdLoadProbes(
       }
       if (
         chatProbe.installed &&
-        Reflect.get(globalThis, "oRenderLifecycleTestHook") === chatProbe.hook
+        Reflect.get(globalThis, "aurotroneRenderLifecycleTestHook") === chatProbe.hook
       ) {
         if (previousChatHookDescriptor === undefined) {
-          Reflect.deleteProperty(globalThis, "oRenderLifecycleTestHook");
+          Reflect.deleteProperty(globalThis, "aurotroneRenderLifecycleTestHook");
         } else {
           Object.defineProperty(
             globalThis,
-            "oRenderLifecycleTestHook",
+            "aurotroneRenderLifecycleTestHook",
             previousChatHookDescriptor,
           );
         }
@@ -262,7 +262,7 @@ function installColdLoadProbes(
   const sidebarRegistration = {
     matches(host: unknown, owner: unknown): owner is ProbeInit.SolidSidebarProbeOwner {
       return (
-        matchesOwner(host, owner, "o-app-sidebar", "hostElement", [
+        matchesOwner(host, owner, "aurotrone-app-sidebar", "hostElement", [
           "invalidate",
           "prepareRender",
           "commitRender",
@@ -304,7 +304,7 @@ function installColdLoadProbes(
       }
       if (
         solidSidebarOwner &&
-        [...chatOwners.keys()].some((chatHost) => chatHost.localName === "o-chat-pane")
+        [...chatOwners.keys()].some((chatHost) => chatHost.localName === "aurotrone-chat-pane")
       ) {
         sidebarRegistration.restore();
       }
@@ -567,7 +567,7 @@ function installColdLoadProbes(
         frameProbe.install();
         chatProbe.install();
       }
-      const sidebar = document.querySelector("o-app-sidebar");
+      const sidebar = document.querySelector("aurotrone-app-sidebar");
       sidebarRegistration.restore();
       if (sidebar && !solidSidebarOwner) {
         throw new Error("Solid sidebar owner registration was not captured");

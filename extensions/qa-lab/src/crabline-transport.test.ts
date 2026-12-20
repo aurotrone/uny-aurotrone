@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { fetchWithSsrFGuard } from "o/plugin-sdk/ssrf-runtime";
-import { withTempDir } from "o/plugin-sdk/test-env";
+import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { withTempDir } from "aurotrone/plugin-sdk/test-env";
 import { describe, expect, it } from "vitest";
 import { createQaBusState } from "./bus-state.js";
 import { createQaCrablineTransportAdapter } from "./crabline-transport.js";
@@ -374,7 +374,7 @@ describe("crabline transport", () => {
             encryption: false,
             homeserver: expect.stringMatching(/^http:\/\/127\.0\.0\.1:\d+$/u),
             network: { dangerouslyAllowPrivateNetwork: true },
-            userId: "@o:matrix.test",
+            userId: "@aurotrone:matrix.test",
           },
         },
       });
@@ -386,7 +386,7 @@ describe("crabline transport", () => {
       expect(transport.createRuntimeEnvPatch?.()).toMatchObject({
         MATRIX_ACCESS_TOKEN: expect.any(String),
         MATRIX_BASE_URL: expect.stringMatching(/^http:\/\/127\.0\.0\.1:\d+$/u),
-        MATRIX_USER_ID: "@o:matrix.test",
+        MATRIX_USER_ID: "@aurotrone:matrix.test",
       });
 
       const roomId = "main";

@@ -2,9 +2,9 @@ import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, it } from "vitest";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../../test/helpers/o-test-instance.ts";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../../test/helpers/aurotrone-test-instance.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.ts";
 import { takeControlUiScreenshotFrame } from "../test-helpers/control-ui-e2e-screenshot.ts";
 import { controlUiSessionUrl, waitForControlUiRoute } from "../test-helpers/control-ui-e2e.ts";
@@ -14,7 +14,7 @@ import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts"
 
 const sessionKey = "agent:main:unrelated-route";
 const message = "Unrelated session fixture";
-let owner: OTestInstance;
+let owner: AurotroneTestInstance;
 let client: Awaited<ReturnType<typeof connectChatGateway>>;
 const suite = createControlUiE2eSuite({
   name: "Unknown links through a real Gateway",
@@ -30,7 +30,7 @@ const suite = createControlUiE2eSuite({
     },
   },
   async startServer() {
-    owner = await createOTestInstance({
+    owner = await createAurotroneTestInstance({
       name: "unknown-route",
       env: { AUROTRONE_TEST_MINIMAL_GATEWAY: undefined, VITEST: undefined, NODE_ENV: undefined },
       config: {
@@ -88,7 +88,7 @@ suite.define(() => {
           await page.goto(requested.href);
           await waitForControlUiGatewayReady(page);
           await page.waitForFunction(() => {
-            const state = window.oControlUi?.snapshot().route;
+            const state = window.aurotroneControlUi?.snapshot().route;
             return state?.status === "notFound" || state?.status === "success";
           });
           const notice = page.getByText("Page not found", { exact: true });

@@ -1,7 +1,7 @@
-import { DEFAULT_ACCOUNT_ID } from "o/plugin-sdk/account-id";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import type { RuntimeEnv } from "o/plugin-sdk/runtime-env";
-import { hasConfiguredSecretInput } from "o/plugin-sdk/setup";
+import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/account-id";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+import { hasConfiguredSecretInput } from "aurotrone/plugin-sdk/setup";
 import { resolveClickClackAccountAsync } from "./accounts.js";
 import { ClickClackHttpError, createClickClackClient } from "./http-client.js";
 import { findClickClackWorkspace } from "./resolve.js";
@@ -81,9 +81,9 @@ export async function checkClickClackSetupConnection(params: {
 }
 
 async function probeClickClackGatewayStatus(): Promise<string> {
-  let gateway: typeof import("o/plugin-sdk/gateway-runtime") | undefined;
+  let gateway: typeof import("aurotrone/plugin-sdk/gateway-runtime") | undefined;
   try {
-    gateway = await import("o/plugin-sdk/gateway-runtime");
+    gateway = await import("aurotrone/plugin-sdk/gateway-runtime");
     await gateway.callGatewayFromCli("health", { timeout: "1000", json: true }, undefined, {
       expectFinal: false,
       progress: false,

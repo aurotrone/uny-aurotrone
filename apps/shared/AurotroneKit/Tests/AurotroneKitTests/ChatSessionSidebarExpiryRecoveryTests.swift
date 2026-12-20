@@ -1,7 +1,7 @@
 import Foundation
-import struct OKit.GatewayResponseError
+import struct AurotroneKit.GatewayResponseError
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 extension ChatSessionSidebarQueryTests {
     @Test func `expired roster recovers missing membership after a transient list failure`() async throws {

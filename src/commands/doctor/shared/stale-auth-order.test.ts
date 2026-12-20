@@ -18,13 +18,13 @@ import {
   writePersistedAuthProfileStoreRaw,
 } from "../../../agents/auth-profiles/sqlite.js";
 import type { AuthProfileStore } from "../../../agents/auth-profiles/types.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { clearPluginMetadataLifecycleCaches } from "../../../plugins/plugin-metadata-lifecycle.js";
 import {
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-} from "../../../state/o-agent-db.js";
-import { closeOStateDatabaseForTest } from "../../../state/o-state-db.js";
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+} from "../../../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../../state/aurotrone-state-db.js";
 import { closeStateDatabaseForTest } from "../../../test-utils/database-cleanup.js";
 import { captureEnv } from "../../../test-utils/env.js";
 import {
@@ -89,8 +89,8 @@ function writeMainToken(stateDir: string): void {
 }
 
 function closeAuthDatabases(): void {
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
 }
 
 function registerAuthStore(
@@ -101,7 +101,7 @@ function registerAuthStore(
   state?: Parameters<typeof writePersistedAuthProfileStateRaw>[0],
 ) {
   const databasePath = resolveAuthProfileDatabasePath(agentDir);
-  const database = openOAgentDatabase({ agentId, env, path: databasePath });
+  const database = openAurotroneAgentDatabase({ agentId, env, path: databasePath });
   if (store) {
     writePersistedAuthProfileStoreRaw(store, agentDir, database);
   }
@@ -128,7 +128,7 @@ function registeredStore(
   return { customAgentDir, databasePath };
 }
 
-function declaredOrderConfig(ambiguous = false): OConfig {
+function declaredOrderConfig(ambiguous = false): AurotroneConfig {
   return {
     memory: {},
     auth: {
@@ -154,8 +154,8 @@ function mutateDatabase(databasePath: string, mutate: (db: DatabaseSync) => void
 
 function anthropicOrderConfig(
   profileId = "anthropic:missing",
-  entries?: NonNullable<OConfig["agents"]>["entries"],
-): OConfig {
+  entries?: NonNullable<AurotroneConfig["agents"]>["entries"],
+): AurotroneConfig {
   return {
     ...(entries ? { agents: { entries } } : {}),
     auth: { order: { anthropic: [profileId] } },
@@ -171,7 +171,7 @@ describe("maybeRepairStaleConfiguredAuthOrders", () => {
     maybeRepairStaleConfiguredAuthOrders({ cfg, env: environment });
   const expectNoRepair = async (cfg = anthropicOrderConfig(), environment = env) =>
     expect(await repair(cfg, environment)).toEqual({ config: cfg, changes: [] });
-  function warnings(cfg: OConfig, environment?: NodeJS.ProcessEnv) {
+  function warnings(cfg: AurotroneConfig, environment?: NodeJS.ProcessEnv) {
     return collectStaleConfiguredAuthOrderWarnings({
       cfg,
       doctorFixCommand: "aurotrone doctor --fix",
@@ -188,14 +188,14 @@ describe("maybeRepairStaleConfiguredAuthOrders", () => {
     expect(result.changes).toEqual([]);
     expect(result.warnings?.join("\n")).toContain(warning);
   }
-  async function expectRepaired(cfg: OConfig, environment = env) {
+  async function expectRepaired(cfg: AurotroneConfig, environment = env) {
     const result = await repair(cfg, environment);
     expect(result.config.auth?.order?.anthropic).toBeUndefined();
     expect(result.changes).toHaveLength(1);
     expect(result.warnings).toBeUndefined();
   }
   beforeEach(async () => {
-    stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-stale-auth-order-"));
+    stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-stale-auth-order-"));
     env = { AUROTRONE_STATE_DIR: stateDir };
     workAgentDir = path.join(stateDir, "agents", "work", "agent");
     process.env.AUROTRONE_STATE_DIR = stateDir;
@@ -241,7 +241,7 @@ describe("maybeRepairStaleConfiguredAuthOrders", () => {
       { profiles: { broken: null }, order: { anthropic: ["anthropic:missing"] } },
     ],
   ])("leaves malformed %s to config validation", async (_name, auth) => {
-    const cfg = { auth } as unknown as OConfig;
+    const cfg = { auth } as unknown as AurotroneConfig;
     await expectNoRepair(cfg);
     expect(await warnings(cfg)).toEqual([]);
   });
@@ -315,7 +315,7 @@ describe("maybeRepairStaleConfiguredAuthOrders", () => {
     const cfg = {
       agents: { entries: { work: {} } },
       auth: { order: { openai: ["openai:runtime-only"] } },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     writePersistedAuthProfileStoreRaw(
       createAuthProfileStoreFixture({
         "openai:main-seed": createApiKeyCredential("openai", "api-key"),
@@ -373,12 +373,12 @@ describe("maybeRepairStaleConfiguredAuthOrders", () => {
     writeMainToken(stateDir);
     const customAgentDir = path.join(stateDir, "custom-agents", "retained");
     const databasePath = resolveAuthProfileDatabasePath(customAgentDir);
-    openOAgentDatabase({ agentId: "retired", env, path: databasePath });
-    closeOAgentDatabasesForTest();
+    openAurotroneAgentDatabase({ agentId: "retired", env, path: databasePath });
+    closeAurotroneAgentDatabasesForTest();
     for (const pathname of resolveAuthProfileDatabaseFilePaths(customAgentDir)) {
       await fs.rm(pathname, { force: true });
     }
-    openOAgentDatabase({ agentId: "replacement", env, path: databasePath });
+    openAurotroneAgentDatabase({ agentId: "replacement", env, path: databasePath });
     closeAuthDatabases();
     await expectRepaired(anthropicOrderConfig("anthropic:missing", { main: {} }));
   });
@@ -440,7 +440,7 @@ describe("maybeRepairStaleConfiguredAuthOrders", () => {
           "claude-cli": ["claude-cli:removed"],
         },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const before = buildAuthHealthSummary({ cfg, store: childStore });
     const repaired = await repair(cfg);
     const after = buildAuthHealthSummary({ cfg: repaired.config, store: childStore });
@@ -460,7 +460,7 @@ describe("maybeRepairStaleConfiguredAuthOrders", () => {
       resolveAuthProfileOrder({ cfg: repaired.config, store: mainStore, provider: "anthropic" }),
     ).toEqual(["anthropic:oauth"]);
 
-    closeOAgentDatabasesForTest();
+    closeAurotroneAgentDatabasesForTest();
     await closeStateDatabaseForTest();
     mutateDatabase(resolveAuthProfileDatabasePath(workAgentDir), (db) =>
       db.exec("DROP TABLE auth_profile_state;"),
@@ -536,8 +536,8 @@ describe("maybeRepairStaleConfiguredAuthOrders", () => {
     writeMainToken(stateDir);
     await fs.mkdir(workAgentDir, { recursive: true });
     mutateDatabase(resolveAuthProfileDatabasePath(workAgentDir), (db) => {
-      db.exec(`CREATE TABLE o_engine_anchor (store_id TEXT, engine TEXT, schema TEXT);
-        INSERT INTO o_engine_anchor VALUES ('retained', 'postgres', 'retained_agent');`);
+      db.exec(`CREATE TABLE aurotrone_engine_anchor (store_id TEXT, engine TEXT, schema TEXT);
+        INSERT INTO aurotrone_engine_anchor VALUES ('retained', 'postgres', 'retained_agent');`);
     });
     await expectBlocked(anthropicOrderConfig("anthropic:missing", { work: {} }));
   });

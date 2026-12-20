@@ -1,4 +1,4 @@
-import { jsonResponse as json } from "o/plugin-sdk/test-env";
+import { jsonResponse as json } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { buildComfyConfig, registerComfyProviders } from "./test-helpers.js";
 
@@ -6,8 +6,8 @@ const { fetchMock, release } = vi.hoisted(() => ({
   fetchMock: vi.fn(),
   release: vi.fn(async () => {}),
 }));
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
   fetchWithSsrFGuard: fetchMock,
 }));
 

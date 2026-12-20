@@ -16,7 +16,7 @@ const list = {
 };
 
 function fixture(page: string, files: Record<string, string> = {}) {
-  const root = tempDirs.make("o-setting-ids-");
+  const root = tempDirs.make("aurotrone-setting-ids-");
   const all = {
     [PAGE]: page,
     "config/control-ui-setting-ids.txt": "providers.*\ntools.web.search.provider\n",
@@ -68,7 +68,7 @@ const PLUGIN_ROWS = `export const View = () => (
 function pluginFixture(view: string) {
   return fixture(NAMED, {
     [PLUGIN_VIEW]: view,
-    "extensions/whatsapp/o.plugin.json": PLUGIN_MANIFEST,
+    "extensions/whatsapp/aurotrone.plugin.json": PLUGIN_MANIFEST,
     "config/control-ui-setting-ids.txt":
       "plugin.whatsapp.linkedPhone\nproviders.*\ntools.web.search.provider\n",
   });
@@ -150,7 +150,7 @@ describe("check-control-ui-setting-ids", () => {
     );
     expect(undeclared).toEqual([
       expect.stringContaining(
-        "setting ID plugin.whatsapp.undeclared is not declared in extensions/whatsapp/o.plugin.json",
+        "setting ID plugin.whatsapp.undeclared is not declared in extensions/whatsapp/aurotrone.plugin.json",
       ),
     ]);
     const undrawn = checkSettingIds(
@@ -159,7 +159,7 @@ describe("check-control-ui-setting-ids", () => {
     );
     expect(undrawn).toEqual([
       expect.stringContaining(
-        "Setting ID plugin.whatsapp.linkedPhone is declared in extensions/whatsapp/o.plugin.json controlUi.settingsViews[].settings but no row draws it",
+        "Setting ID plugin.whatsapp.linkedPhone is declared in extensions/whatsapp/aurotrone.plugin.json controlUi.settingsViews[].settings but no row draws it",
       ),
     ]);
     const bare = checkSettingIds(pluginFixture(PLUGIN_ROWS.replace(` data-settings-info`, "")), {

@@ -142,7 +142,7 @@ For the full key index and the other top-level config domains, see [Configuratio
   ui: {
     seamColor: "#FF4500",
     prefs: {
-      theme: "assistant", // assistant | knot | dash | absolutely | tide | beacon | phosphor | crt | manuscript | rose | miami | custom
+      theme: "auro", // auro | knot | dash | absolutely | tide | beacon | phosphor | crt | manuscript | rose | miami | custom
       themeMode: "system", // light | dark | system
       locale: "en", // Control UI language; omit to follow the browser language
       chatShowThinking: true,

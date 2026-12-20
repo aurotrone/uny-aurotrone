@@ -5,17 +5,17 @@ import {
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
 import { resolveControlUiPaths } from "../../app/browser.ts";
 import { retryControlUiImport } from "../../app/stale-chunk-reload.ts";
-import { AurotroneIdAccount, readOIdSignOutGeneration } from "./account.ts";
-import type { OIdLinkOutcome } from "./device-sign-in.ts";
+import { openAuroIdAccount, readAurotroneIdSignOutGeneration } from "./account.ts";
+import type { AurotroneIdLinkOutcome } from "./device-sign-in.ts";
 
-export async function linkOIdToProfile(
+export async function linkAurotroneIdToProfile(
   client: GatewayBrowserClient,
-): Promise<OIdLinkOutcome | null> {
-  const signedIn = AurotroneIdAccount();
+): Promise<AurotroneIdLinkOutcome | null> {
+  const signedIn = openAuroIdAccount();
   if (signedIn) {
-    const signOutGeneration = readOIdSignOutGeneration();
+    const signOutGeneration = readAurotroneIdSignOutGeneration();
     try {
-      const result = await client.request<{ link: OIdLinkOutcome }>("oId.account", {
+      const result = await client.request<{ link: AurotroneIdLinkOutcome }>("aurotroneId.account", {
         action: "link_held",
         idToken: signedIn.idToken,
       });
@@ -27,7 +27,7 @@ export async function linkOIdToProfile(
       ) {
         throw error;
       }
-      if (readOIdSignOutGeneration() !== signOutGeneration) {
+      if (readAurotroneIdSignOutGeneration() !== signOutGeneration) {
         throw new Error("You signed out while linking was in progress. Sign in again.", {
           cause: error,
         });
@@ -35,7 +35,7 @@ export async function linkOIdToProfile(
     }
   }
   const { showDeviceSignInDialog } = await retryControlUiImport(
-    () => import("../../components/o-id/device-sign-in-dialog.tsx"),
+    () => import("../../components/aurotrone-id/device-sign-in-dialog.tsx"),
   );
   const done = await showDeviceSignInDialog({
     client,

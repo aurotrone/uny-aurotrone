@@ -1,9 +1,9 @@
-import { resolveExecModePolicy } from "o/plugin-sdk/exec-approvals-runtime";
+import { resolveExecModePolicy } from "aurotrone/plugin-sdk/exec-approvals-runtime";
 import {
   asNonArrayRecord,
   asBoolean as readBoolean,
   normalizeOptionalString as readString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   collectPolicyAgentContexts,
   ocPathSegment,
@@ -154,7 +154,7 @@ export function scanPolicyToolPosture(
       entries.push({
         id: `${context.id}-elevated-allow-from-${ocPathSegment(provider)}`,
         kind: "elevatedAllowFrom",
-        source: `${inherited ? "oc://o.config/tools" : context.toolsSourceBase}/elevated/allowFrom/${ocPathSegment(provider)}`,
+        source: `${inherited ? "oc://aurotrone.config/tools" : context.toolsSourceBase}/elevated/allowFrom/${ocPathSegment(provider)}`,
         scope: context.scope,
         ...(context.agentId === undefined ? {} : { agentId: context.agentId }),
         entries: localEntries.length > 0 ? localEntries : inheritedEntries,
@@ -171,7 +171,7 @@ export function scanPolicyToolPosture(
       const { suffix, sourceSuffix = suffix, inherited, value, ...evidence } = entry;
       entries.push({
         id: `${context.id}-${suffix.replaceAll("/", "-")}`,
-        source: `${inherited ? "oc://o.config/tools" : context.toolsSourceBase}/${sourceSuffix}`,
+        source: `${inherited ? "oc://aurotrone.config/tools" : context.toolsSourceBase}/${sourceSuffix}`,
         scope: context.scope,
         ...(context.agentId === undefined ? {} : { agentId: context.agentId }),
         ...(value === undefined ? {} : { value }),

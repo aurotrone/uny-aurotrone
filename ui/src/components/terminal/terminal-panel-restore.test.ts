@@ -25,15 +25,15 @@ import {
   terminalOpenResult,
   type CreateGhosttyTerminalMock,
 } from "./terminal-panel.test-support.ts";
-import type { OTerminalPanel } from "./terminal-panel.ts";
+import type { AurotroneTerminalPanel } from "./terminal-panel.ts";
 vi.mock("../../app/sw-refresh.runtime.ts", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../app/sw-refresh.runtime.ts")>()),
   refreshControlUiServiceWorker: vi.fn(async () => false),
 }));
-const STORAGE_KEY = "o.terminal.sessions.v1";
+const STORAGE_KEY = "aurotrone.terminal.sessions.v1";
 const createTerminal: CreateGhosttyTerminalMock = vi.fn();
 const PANEL_TAG = defineTestTerminalPanelElement(createTerminal);
-const mounted: OTerminalPanel[] = [];
+const mounted: AurotroneTerminalPanel[] = [];
 const terminals: ReturnType<typeof createTerminalController>[] = [];
 const releaseResponses: Array<() => void> = [];
 let verifyDisposal = false;
@@ -70,7 +70,7 @@ beforeEach(() => {
 });
 function mountPanel(
   client: TerminalGatewayClient,
-  props: Partial<OTerminalPanel> = {},
+  props: Partial<AurotroneTerminalPanel> = {},
   open = true,
 ) {
   const panel = mount(PANEL_TAG, { client, available: true, ...props }, open);
@@ -82,7 +82,7 @@ function attachResult(sessionId: string, buffer = "ready") {
 }
 const savedIds = () => JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? "[]") as string[];
 
-function updatePanel(panel: OTerminalPanel, props: Partial<OTerminalPanel>) {
+function updatePanel(panel: AurotroneTerminalPanel, props: Partial<AurotroneTerminalPanel>) {
   Object.assign(panel, props);
   return panel.updateComplete;
 }
@@ -613,7 +613,7 @@ describe("pending cancellation", () => {
         { sessionId: transition === "reconnect" ? "healthy" : "queued-session" },
       ]);
       expect(panel.querySelector(".tp-error")).toBeNull();
-      expect(JSON.parse(sessionStorage.getItem("o.terminal.sessions.v1") ?? "[]")).toEqual(
+      expect(JSON.parse(sessionStorage.getItem("aurotrone.terminal.sessions.v1") ?? "[]")).toEqual(
         transition === "reconnect"
           ? ["healthy"]
           : healthy

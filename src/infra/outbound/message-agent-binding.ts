@@ -2,7 +2,7 @@ import { normalizeOptionalString } from "@aurotrone/normalization-core/string-co
 import { normalizeChatType, type ChatType } from "../../channels/chat-type.js";
 import type { AnyChannelPlugin as ChannelPlugin } from "../../channels/plugins/types.plugin.js";
 import type { ChannelId } from "../../channels/plugins/types.public.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveFirstBoundAccountId } from "../../routing/bound-account-read.js";
 import { normalizeTargetForProvider } from "./target-normalization.js";
 
@@ -55,7 +55,7 @@ function inferPeerKindForAccountBinding(
 }
 
 export function resolveMessageAgentBinding(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string,
   channel: ChannelId,
   plugin: ChannelPlugin,

@@ -54,7 +54,7 @@ function commitFiles(root: string, message: string, files: Record<string, string
 
 function createFixture() {
   const template = (reviewFixtureTemplate ??= createReviewFixtureTemplate());
-  const root = tempDirs.make("o-pr-worktree-containment-");
+  const root = tempDirs.make("aurotrone-pr-worktree-containment-");
   cpSync(template.root, root, { recursive: true, mode: fsConstants.COPYFILE_FICLONE });
   git(root, "remote", "add", "origin", root);
   git(root, "fetch", "origin");
@@ -70,10 +70,10 @@ function createFixture() {
 }
 
 function createReviewFixtureTemplate() {
-  const root = templateDirs.make("o-pr-worktree-template-");
+  const root = templateDirs.make("aurotrone-pr-worktree-template-");
   git(root, "init", "--initial-branch=main");
   git(root, "config", "user.name", "Aurotrone Test");
-  git(root, "config", "user.email", "test@o.invalid");
+  git(root, "config", "user.email", "test@aurotrone.invalid");
   const baseSha = commitFiles(root, "base fixture", {
     "transition-a.txt": "base-a\n",
     "transition-b.txt": "base-b\n",

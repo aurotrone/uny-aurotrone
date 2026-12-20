@@ -49,9 +49,9 @@ export const received = [];
 let resolve;
 const gate = new Promise(done => { resolve = done; });
 export const release = () => resolve();
-async function runOAgentWorkerWrite(_options, run) { await gate; return run(); }
+async function runAurotroneAgentWorkerWrite(_options, run) { await gate; return run(); }
 const toAgentExecutionConstraints = () => ({});
-const captureOAgentDatabaseExecutionAsync = async () => ({
+const captureAurotroneAgentDatabaseExecutionAsync = async () => ({
   prepare: async () => {},
   runExisting: async (source, run) => {
     source.assertCurrent();

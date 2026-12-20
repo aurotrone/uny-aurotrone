@@ -6,7 +6,7 @@ import SQLite3
 import Security
 #endif
 
-struct ONativeStateAdmission {
+struct AurotroneNativeStateAdmission {
     struct DatabaseIdentity: Equatable {
         let device: dev_t
         let inode: ino_t
@@ -56,7 +56,7 @@ struct ONativeStateAdmission {
         let hash = digest.prefix(8).map { String(format: "%02x", $0) }.joined()
         return stateRoot
             .appendingPathComponent("tmp", isDirectory: true)
-            .appendingPathComponent("o-\(uid)", isDirectory: true)
+            .appendingPathComponent("aurotrone-\(uid)", isDirectory: true)
             .appendingPathComponent("state.\(hash).lock", isDirectory: false)
     }
 
@@ -77,7 +77,7 @@ struct ONativeStateAdmission {
         guard data.count <= 65536,
               let owner = try? JSONDecoder().decode(ProcessOwner.self, from: data), owner.pid > 0
         else {
-            throw ONativeStateError(
+            throw AurotroneNativeStateError(
                 stateOwnerBusy: "Aurotrone state ownership is being acquired; retry after maintenance")
         }
         if kill(owner.pid, 0) != 0, errno == ESRCH { return }
@@ -93,7 +93,7 @@ struct ONativeStateAdmission {
         }
         #endif
         guard owner.role == nil || owner.role == .gateway || owner.role == .agentEmbedded else {
-            throw ONativeStateError(
+            throw AurotroneNativeStateError(
                 stateOwnerBusy: "Aurotrone state is undergoing offline maintenance; retry when it finishes")
         }
     }
@@ -101,7 +101,7 @@ struct ONativeStateAdmission {
     static func databaseIdentity(at url: URL) throws -> DatabaseIdentity {
         var info = stat()
         guard stat(url.path, &info) == 0 else {
-            throw ONativeStateError("Native state database was moved or removed; reopen it before use")
+            throw AurotroneNativeStateError("Native state database was moved or removed; reopen it before use")
         }
         return DatabaseIdentity(device: info.st_dev, inode: info.st_ino)
     }
@@ -110,7 +110,7 @@ struct ONativeStateAdmission {
         var moved: Int32 = 0
         let result = sqlite3_file_control(database, "main", SQLITE_FCNTL_HAS_MOVED, &moved)
         guard (result == SQLITE_OK && moved == 0) || result == SQLITE_NOTFOUND else {
-            throw ONativeStateError("Native state database was moved or replaced; reopen it before use")
+            throw AurotroneNativeStateError("Native state database was moved or replaced; reopen it before use")
         }
     }
 

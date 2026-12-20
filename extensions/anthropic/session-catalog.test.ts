@@ -1,15 +1,15 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import type {
-  OPluginApi,
-  OPluginNodeHostCommand,
-} from "o/plugin-sdk/plugin-entry";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
-import { createPluginRuntimeMock } from "o/plugin-sdk/plugin-test-runtime";
-import type { SessionCatalogProvider as RegisteredSessionCatalogProvider } from "o/plugin-sdk/session-catalog";
+  AurotronePluginApi,
+  AurotronePluginNodeHostCommand,
+} from "aurotrone/plugin-sdk/plugin-entry";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import type { SessionCatalogProvider as RegisteredSessionCatalogProvider } from "aurotrone/plugin-sdk/session-catalog";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   desktopFixtureDataDir,
@@ -44,24 +44,24 @@ function bindTestCatalogOwner(provider: RegisteredSessionCatalogProvider): Sessi
   } as SessionCatalogProvider;
 }
 
-function registerClaudeSessionCatalog(api: OPluginApi): void {
+function registerClaudeSessionCatalog(api: AurotronePluginApi): void {
   registerClaudeSessionDiscovery({
     ...api,
     registerNodeHostCommand: api.registerNodeHostCommand ?? (() => {}),
   });
 }
 
-function createClaudeSessionNodeHostCommands(): OPluginNodeHostCommand[] {
-  const commands: OPluginNodeHostCommand[] = [];
+function createClaudeSessionNodeHostCommands(): AurotronePluginNodeHostCommand[] {
+  const commands: AurotronePluginNodeHostCommand[] = [];
   registerClaudeSessionDiscovery({
     id: "anthropic",
     config: {},
     runtime: createPluginRuntimeMock(),
     registerSessionCatalog: () => {},
-    registerNodeHostCommand: (command: OPluginNodeHostCommand) => {
+    registerNodeHostCommand: (command: AurotronePluginNodeHostCommand) => {
       commands.push(command);
     },
-  } as unknown as OPluginApi);
+  } as unknown as AurotronePluginApi);
   return commands;
 }
 
@@ -87,7 +87,7 @@ function captureCatalogProvider(runtime: PluginRuntime): SessionCatalogProvider 
     registerSessionCatalog: (candidate: RegisteredSessionCatalogProvider) => {
       provider = bindTestCatalogOwner(candidate);
     },
-  } as unknown as OPluginApi);
+  } as unknown as AurotronePluginApi);
   if (!provider) {
     throw new Error("expected Anthropic session catalog registration");
   }
@@ -104,7 +104,7 @@ const nodeHostMocks = await vi.hoisted(async () => {
 });
 
 // mock-isolation: Shared owner preserves real exports with fresh command-resolution mocks.
-vi.mock("o/plugin-sdk/node-host", nodeHostMocks.mockRuntime);
+vi.mock("aurotrone/plugin-sdk/node-host", nodeHostMocks.mockRuntime);
 
 const projectFile = (home: string, ...parts: string[]) =>
   path.join(home, ".claude", "projects", "-workspace", ...parts);
@@ -120,7 +120,7 @@ async function writeClaudeExecutable(directory: string, source = "#!/bin/sh\n"):
 }
 
 async function createHome(): Promise<string> {
-  const home = await fs.mkdtemp(path.join(os.tmpdir(), "o-claude-catalog-"));
+  const home = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-claude-catalog-"));
   homes.push(home);
   return home;
 }
@@ -199,7 +199,7 @@ function writeTranscript(
   });
 }
 
-function routedConfig(model = "claude-opus-4-8"): OConfig {
+function routedConfig(model = "claude-opus-4-8"): AurotroneConfig {
   return {
     agents: {
       defaults: { models: { [`anthropic/${model}`]: { agentRuntime: { id: "claude-cli" } } } },
@@ -254,7 +254,7 @@ async function writeDesktopSession(
   await writeDesktopMetadata(desktopFixtureDataDir(home), "fixture", {
     sessionId: DESKTOP_SESSION_ID,
     cliSessionId: sessionId,
-    cwd: "/work/o",
+    cwd: "/work/aurotrone",
     title: "Desktop session",
     ...metadata,
   });
@@ -740,7 +740,7 @@ describe("Claude session catalog", () => {
   );
 
   it("refreshes creation availability when a non-default Claude CLI route changes", () => {
-    let config: OConfig = {};
+    let config: AurotroneConfig = {};
     const provider = captureCatalogProvider(
       createPluginRuntimeMock({ config: { current: () => config } }),
     );
@@ -779,7 +779,7 @@ describe("Claude session catalog", () => {
           research: { ...research },
         },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const provider = captureCatalogProvider(
       createPluginRuntimeMock({ config: { current: () => config } }),
     );
@@ -1772,7 +1772,7 @@ describe("Claude session catalog", () => {
     const api = {
       runtime: {},
       registerSessionCatalog,
-    } as unknown as OPluginApi;
+    } as unknown as AurotronePluginApi;
     registerClaudeSessionCatalog(api);
     expect(registerSessionCatalog).toHaveBeenCalledWith(
       expect.objectContaining({ id: "claude", label: "Claude Code" }),

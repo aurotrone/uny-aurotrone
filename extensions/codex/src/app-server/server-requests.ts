@@ -1,8 +1,8 @@
-import { embeddedAgentLog } from "o/plugin-sdk/agent-harness-runtime";
-import { AsyncWorkScope } from "o/plugin-sdk/concurrency-runtime";
-import { coerceErrorMessage } from "o/plugin-sdk/error-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { addSafeTimeoutDelayGraceMs } from "o/plugin-sdk/number-runtime";
+import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { AsyncWorkScope } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { addSafeTimeoutDelayGraceMs } from "aurotrone/plugin-sdk/number-runtime";
 import { resolveDynamicToolServerRequestTimeoutMs } from "./dynamic-tool-execution.js";
 import { createCodexElicitationResponse } from "./elicitation-response.js";
 import { readCodexDynamicToolCallParams } from "./protocol-validators.js";

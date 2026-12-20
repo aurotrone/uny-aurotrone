@@ -7,10 +7,10 @@ import {
   requestSqliteWorkerOperationAdmission,
 } from "../infra/sqlite-worker-operation-admission.js";
 import {
-  runOStateWriteTransaction,
-  type OStateDatabase,
-  type OStateDatabaseOptions,
-} from "./o-state-db.js";
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabase,
+  type AurotroneStateDatabaseOptions,
+} from "./aurotrone-state-db.js";
 import {
   linkUserChannelIdentity,
   unlinkUserChannelIdentity,
@@ -50,7 +50,7 @@ export function readUserChannelIdentityResult<T>(operation: () => T): UserChanne
 
 export function executeUserChannelIdentityChange(
   input: UserChannelIdentityWorkerOperations["userProfiles.channelIdentity.change"]["input"],
-  options: OStateDatabaseOptions & { database: OStateDatabase },
+  options: AurotroneStateDatabaseOptions & { database: AurotroneStateDatabase },
 ): UserChannelIdentityWorkerOperations["userProfiles.channelIdentity.change"]["output"] {
   const subject = "identity" in input ? userChannelIdentitySubject(input.identity) : undefined;
   if (input.action !== "policy") {
@@ -79,7 +79,7 @@ export function executeUserChannelIdentityChange(
         deadlineMs: SQLITE_WORKER_ADMISSION_DEADLINE_MS,
       });
       return readUserChannelIdentityResult(() =>
-        runOStateWriteTransaction(
+        runAurotroneStateWriteTransaction(
           ({ db }) => {
             if (input.action === "policy" || input.action === "authorize") {
               mutationOptions.beforeChange();

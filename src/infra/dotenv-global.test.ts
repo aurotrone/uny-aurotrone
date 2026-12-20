@@ -10,7 +10,7 @@ import {
 import { fsSafeEnvInput } from "./fs-safe-env.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const tmpDir = () => tempDirs.make("o-dotenv-global-");
+const tmpDir = () => tempDirs.make("aurotrone-dotenv-global-");
 
 function tmpFile(name: string, contents: string | Buffer): string {
   const p = join(tmpDir(), name);

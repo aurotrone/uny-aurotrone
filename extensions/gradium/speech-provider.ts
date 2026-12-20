@@ -1,21 +1,21 @@
-import { normalizeResolvedSecretInputString } from "o/plugin-sdk/secret-input";
+import { normalizeResolvedSecretInputString } from "aurotrone/plugin-sdk/secret-input";
 import type {
   SpeechProviderConfig,
   SpeechProviderPlugin,
   SpeechSynthesisRequest,
   SpeechTelephonySynthesisRequest,
-} from "o/plugin-sdk/speech";
+} from "aurotrone/plugin-sdk/speech";
 import {
   buildGradiumSpeechRequestBody,
   createSpeechDirectiveParser,
   DEFAULT_GRADIUM_VOICE_ID,
   resolveGradiumSpeechPlaybackFormat,
   resolveSpeechProviderApiKey,
-} from "o/plugin-sdk/speech-provider";
+} from "aurotrone/plugin-sdk/speech-provider";
 import {
   asOptionalRecord,
   normalizeOptionalString as trimToUndefined,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 const DEFAULT_GRADIUM_BASE_URL = "https://api.gradium.ai";
 const GRADIUM_API_HOSTNAME = "api.gradium.ai";
@@ -85,15 +85,15 @@ async function synthesizeGradium(
     throw new Error("Gradium API key missing");
   }
   const { resolveGeneratedMediaMaxBytes } =
-    await import("o/plugin-sdk/media-generation-runtime");
+    await import("aurotrone/plugin-sdk/media-generation-runtime");
   const text = req.text;
   const voiceId = trimToUndefined(req.providerOverrides?.voiceId) ?? config.voiceId;
   const timeoutMs = req.timeoutMs;
   const maxBytes = resolveGeneratedMediaMaxBytes(req.cfg, "audio");
   const url = `${config.baseUrl}/api/post/speech/tts`;
   const { assertOkOrThrowProviderError, readProviderBinaryResponse } =
-    await import("o/plugin-sdk/provider-http");
-  const { fetchWithSsrFGuard } = await import("o/plugin-sdk/ssrf-runtime");
+    await import("aurotrone/plugin-sdk/provider-http");
+  const { fetchWithSsrFGuard } = await import("aurotrone/plugin-sdk/ssrf-runtime");
 
   const { response, release } = await fetchWithSsrFGuard({
     url,

@@ -1,5 +1,5 @@
 import { floorPositiveFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import type { SsrFPolicy } from "./o-runtime-network.js";
+import type { SsrFPolicy } from "./aurotrone-runtime-network.js";
 import type { RemoteEmbeddingRequestAuth } from "./remote-http.js";
 
 export type BatchHttpClientConfig = {

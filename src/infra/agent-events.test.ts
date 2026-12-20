@@ -887,7 +887,7 @@ describe("agent event routing after cancellation", () => {
   it("extends a retained v2026.9.4 scope without replacing its execution owner", async () => {
     const lifecycleGeneration = readGeneration();
     const storage = resolveGlobalSingleton(
-      Symbol.for("o.agentEvents.executionContext"),
+      Symbol.for("aurotrone.agentEvents.executionContext"),
       () =>
         new AsyncLocalStorage<{
           lifecycleGeneration: string;

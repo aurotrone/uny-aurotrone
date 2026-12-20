@@ -29,12 +29,12 @@ it.each([
     const { readBrowserRegistry, readRegistryEntry, updateBrowserRegistry, updateRegistry } =
       await import("../agents/sandbox/registry.js");
     const { setRuntimeConfigSnapshot } = await import("../config/config.js");
-    const { withOTestState } = await import("../test-utils/o-test-state.js");
+    const { withAurotroneTestState } = await import("../test-utils/aurotrone-test-state.js");
     const { sandboxListCommand, sandboxRecreateCommand } = await import("./sandbox.js");
     const { createThrowingTestRuntime } = await import("./test-runtime-config-helpers.js");
     const oldUri = "unix:///tmp/old-podman.sock";
     const newUri = "unix:///tmp/new-podman.sock";
-    await withOTestState(
+    await withAurotroneTestState(
       {
         label: "recreate-targets",
         layout: "state-only",
@@ -45,7 +45,7 @@ it.each([
         },
       },
       async () => {
-        const image = "o-sandbox:test";
+        const image = "aurotrone-sandbox:test";
         const common = { createdAtMs: 1, lastUsedAtMs: 1, image };
         setRuntimeConfigSnapshot({
           agents: {

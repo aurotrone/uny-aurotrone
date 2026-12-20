@@ -1,13 +1,13 @@
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import * as onboardInference from "../commands/onboard-inference.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { waitForPluginCacheRetirement } from "../plugins/plugin-cache.js";
 import { withPluginLifecycleLease } from "../plugins/plugin-lifecycle-lease.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
 import { detectAvailableSetupProviderIds } from "../plugins/provider-setup-availability.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { detectSetupInference } from "./setup-inference-detect.js";
 
 afterEach(async () => {
@@ -18,14 +18,14 @@ afterEach(async () => {
 it.each([false, true])(
   "retires repeated provider discovery after callback settlement (failed: %s)",
   (failed) =>
-    withOTestState({ label: "setup-discovery-lifetime" }, async (state) => {
+    withAurotroneTestState({ label: "setup-discovery-lifetime" }, async (state) => {
       const id = "discovery-lifetime-fixture";
       const nativeEvent = `${id}-${path.basename(state.root)}`;
       const observationEvent = `${nativeEvent}-observation`;
       const releaseEvent = `${nativeEvent}-release`;
       const nativeBefore = process.listenerCount(nativeEvent);
       const modelRef = `${id}/local-model`;
-      await state.writeJson(`extensions/${id}/o.plugin.json`, {
+      await state.writeJson(`extensions/${id}/aurotrone.plugin.json`, {
         id,
         providers: [id],
         configSchema: { type: "object", properties: {} },
@@ -65,7 +65,7 @@ it.each([false, true])(
         } };
       `,
       );
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         agents: { entries: { main: { workspace: state.workspaceDir } } },
         gateway: { mode: "local" },
         plugins: {

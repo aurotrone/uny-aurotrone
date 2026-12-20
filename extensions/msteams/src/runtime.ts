@@ -1,5 +1,5 @@
-import { createPluginRuntimeStore } from "o/plugin-sdk/runtime-store";
-import type { PluginRuntime } from "o/plugin-sdk/runtime-store";
+import { createPluginRuntimeStore } from "aurotrone/plugin-sdk/runtime-store";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
 
 const {
   setRuntime: setMSTeamsRuntime,

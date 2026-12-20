@@ -10,7 +10,7 @@ const fixture = [
   "const args = process.argv.slice(2);",
   'const calls = fs.readFileSync(callsPath, "utf8").trim().split("\\n").filter(Boolean).map(JSON.parse);',
   'fs.appendFileSync(callsPath, JSON.stringify(args) + "\\n");',
-  'const runPath = "repos/o/o/actions/runs/201";',
+  'const runPath = "repos/aurotrone/aurotrone/actions/runs/201";',
   "const runReads = calls.filter(call => call.includes(runPath)).length;",
   'const legacyReads = calls.filter(call => call[0] === "run").length;',
   "const current = Math.max(runReads, legacyReads - 1);",
@@ -21,7 +21,7 @@ const fixture = [
   '  process.stdout.write("HTTP/2 " + (unchanged ? "304 Not Modified" : "200 OK") + "\\r\\nETag: " + etag + "\\r\\n\\r\\n" + (unchanged ? "" : JSON.stringify(body)));',
   "}",
   'if (args[0] === "browse") console.log("https://github.com/aurotrone/aurotrone");',
-  'else if (args.includes("repos/o/o/pulls/42")) console.log(JSON.stringify({state: "open", html_url: "https://github.com/aurotrone/aurotrone/pull/42", mergeable: true, head: {sha: head}}));',
+  'else if (args.includes("repos/aurotrone/aurotrone/pulls/42")) console.log(JSON.stringify({state: "open", html_url: "https://github.com/aurotrone/aurotrone/pull/42", mergeable: true, head: {sha: head}}));',
   'else if (args.some(arg => arg.includes("/actions/workflows/ci.yml/runs"))) console.log(JSON.stringify({workflow_runs: [{id: 201}]}));',
   'else if (args[0] === "run") console.log(JSON.stringify({status: current >= 2 ? "completed" : "queued", conclusion: current >= 2 ? outcome : null}));',
   'else if (args.includes(runPath)) answer({id: 201, head_sha: sha, run_attempt: 1, status: runReads >= 2 ? "completed" : "queued", conclusion: runReads >= 2 ? outcome : null}, runReads >= 2 ? \'"run-b"\' : \'W/"run-a"\');',
@@ -33,7 +33,7 @@ describe.skipIf(process.platform === "win32")("conditional CI-run polling", () =
   it.each(["success", "failure", "head-moved"])(
     "revalidates unchanged run/jobs without losing %s transitions",
     async (outcome) => {
-      await withTempDir("o-ci-conditional-", async (root) => {
+      await withTempDir("aurotrone-ci-conditional-", async (root) => {
         const callsPath = join(root, "calls.jsonl");
         writeFileSync(callsPath, "");
         const program = [

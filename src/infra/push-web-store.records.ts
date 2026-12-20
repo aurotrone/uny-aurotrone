@@ -2,12 +2,12 @@ import { isHttpsUrl } from "@aurotrone/net-policy/url-protocol";
 import { safeParseJson } from "@aurotrone/normalization-core/json-coercion";
 import type { Insertable, Selectable } from "kysely";
 import type { WebPushDevicePreferences } from "../../packages/gateway-protocol/src/schema/push.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
 import { sha256HexPrefixCore } from "./crypto-digest.js";
 import { normalizeWebPushDevicePreferences } from "./push-web-preferences.js";
 
 export const WEB_PUSH_VAPID_STATE_KEY = "webPush.vapidKeys";
-export const DEFAULT_WEB_PUSH_VAPID_SUBJECT = "https://o.ai";
+export const DEFAULT_WEB_PUSH_VAPID_SUBJECT = "https://aurotrone.ai";
 const WEB_PUSH_MAX_ENDPOINT_LENGTH = 2048;
 const WEB_PUSH_MAX_KEY_LENGTH = 512;
 
@@ -49,7 +49,7 @@ export type VapidKeyPair = {
 };
 
 export type WebPushDatabase = Pick<
-  OStateKyselyDatabase,
+  AurotroneStateKyselyDatabase,
   | "config_machine_state"
   | "operator_approvals"
   | "web_push_approval_deliveries"

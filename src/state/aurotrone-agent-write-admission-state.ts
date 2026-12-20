@@ -15,7 +15,7 @@ export type AgentDatabaseWriteTiming = StoreWriterTiming & {
 };
 
 export const agentDatabaseWriteAdmissionState = resolveGlobalSingleton(
-  Symbol.for("o.agentDatabaseWriteAdmission"),
+  Symbol.for("aurotrone.agentDatabaseWriteAdmission"),
   (): {
     queues: Map<
       string,
@@ -31,6 +31,6 @@ export const agentDatabaseWriteAdmissionState = resolveGlobalSingleton(
 
 export const SQLITE_SESSION_WRITER_QUEUES = agentDatabaseWriteAdmissionState.queues;
 
-export function assertOAgentWriterReleased(operation: string): void {
+export function assertAurotroneAgentWriterReleased(operation: string): void {
   assertStoreWriterReleased(SQLITE_SESSION_WRITER_QUEUES, operation);
 }

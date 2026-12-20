@@ -2,10 +2,10 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { trackSqliteStatementExecutions } from "../../test/helpers/sqlite-statement-execution-counter.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-  type OStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+  type AurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { ensureUserProfilesSchema } from "../state/user-profiles-schema.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
 import {
@@ -29,19 +29,19 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
     restorers.splice(0).forEach((restore) => restore());
     vi.restoreAllMocks();
     admission.request.mockReset();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     cleanup();
   }),
 );
 
-let database: OStateDatabase;
+let database: AurotroneStateDatabase;
 let stateDir: string;
 let env = { AUROTRONE_STATE_DIR: "" };
 const runtime = { open: () => database, stateOptions: () => ({ path: database.path, env }) };
 beforeEach(() => {
   stateDir = tempDirs.make("web-push-profile-reads-");
   env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
-  database = openOStateDatabase({ env });
+  database = openAurotroneStateDatabase({ env });
 });
 function addProfile() {
   ensureUserProfilesSchema({ env, database });

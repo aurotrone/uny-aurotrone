@@ -269,7 +269,7 @@ it.each([1, 2].flatMap((count) => [false, true].map((server) => ({ count, server
       selectionAnnotation: { text: "x", comment: "Note", sessionKey: "main", start: 0, end: 1 },
     }));
     const media = attachments.map(({ fileName }) => ({ fileName }));
-    const message = { role: "user", content: " \n\t", __o: { media } };
+    const message = { role: "user", content: " \n\t", __aurotrone: { media } };
     const { container } = drawQueue(null, {
       queue: [{ id: "annotations", text: " \n\t", createdAt: 1, attachments }],
       displayQueue: server

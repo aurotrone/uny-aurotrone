@@ -77,16 +77,16 @@ export function bindPostgresVector(
         : undefined;
       const query = request.query({
         match: candidates
-          ? /* kysely-allow-raw: Only scoped, eligible prefilter IDs reach exact cosine reranking. */ sql<boolean>`${sql.ref(`${request.index.alias}.id`)} IN (SELECT id FROM o_vector_candidates)`
+          ? /* kysely-allow-raw: Only scoped, eligible prefilter IDs reach exact cosine reranking. */ sql<boolean>`${sql.ref(`${request.index.alias}.id`)} IN (SELECT id FROM aurotrone_vector_candidates)`
           : eligible,
         distance,
       });
       const candidateCte = candidates
-        ? sql`WITH o_vector_candidates AS MATERIALIZED (${candidates})`
+        ? sql`WITH aurotrone_vector_candidates AS MATERIALIZED (${candidates})`
         : sql``;
       const rows = executeSqliteQuerySync(db, {
         compile: () =>
-          sql`${candidateCte} SELECT * FROM (${query}) AS o_candidates LIMIT ${request.limit}`.compile(
+          sql`${candidateCte} SELECT * FROM (${query}) AS aurotrone_candidates LIMIT ${request.limit}`.compile(
             kysely,
           ),
       }).rows;
@@ -137,7 +137,7 @@ export function bindPostgresVector(
       const source = write(index);
       const statement =
         /* sqlite-allow-raw: PostgreSQL projection refresh derives from canonical source bytes. */ db.prepare(
-          `INSERT INTO ${pgSearchName(index.table)}(id, embedding) SELECT ${pgSearchName(source.key)}, o_vector(${pgSearchName(source.embedding)}, ${source.dimensions}) FROM ${pgSearchName(source.source)} WHERE ${pgSearchName(source.key)} = ? AND octet_length(${pgSearchName(source.embedding)}) > 0 ON CONFLICT (id) DO UPDATE SET embedding = excluded.embedding`,
+          `INSERT INTO ${pgSearchName(index.table)}(id, embedding) SELECT ${pgSearchName(source.key)}, aurotrone_vector(${pgSearchName(source.embedding)}, ${source.dimensions}) FROM ${pgSearchName(source.source)} WHERE ${pgSearchName(source.key)} = ? AND octet_length(${pgSearchName(source.embedding)}) > 0 ON CONFLICT (id) DO UPDATE SET embedding = excluded.embedding`,
         );
       for (const row of rows) {
         statement.run(row.id);

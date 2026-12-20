@@ -10,7 +10,7 @@ const tokenLine = `AUROTRONE_GATEWAY_TOKEN=${fixtureToken}\n`;
 const backends = ["openssl", "python3", "od"] as const;
 
 function runFixture(entrypoint: string, backend: (typeof backends)[number], exit: number) {
-  const root = createTempDir("o-podman-token-");
+  const root = createTempDir("aurotrone-podman-token-");
   const { config, command, run } = podmanFixture(root);
   const calls = path.join(root, "podman-calls");
   command("podman", 'printf "%s\\n" "$*" >> "$PODMAN_CALLS"');

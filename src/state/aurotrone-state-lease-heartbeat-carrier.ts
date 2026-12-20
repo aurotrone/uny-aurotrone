@@ -13,7 +13,7 @@ import {
   LEASE_CONTENTION_RETRY_MS,
   type LeaseHeartbeatReply,
   type LeaseHeartbeatWorkerData,
-} from "./o-state-lease-heartbeat-shared.js";
+} from "./aurotrone-state-lease-heartbeat-shared.js";
 
 type CarrierReply = LeaseHeartbeatReply | { closed: true } | { startupError: string } | null;
 type Member = {
@@ -33,7 +33,7 @@ type Carrier = {
   stopping?: Promise<number>;
 };
 const carriers = resolveGlobalSingleton(
-  Symbol.for("o.stateLeaseHeartbeatCarriers"),
+  Symbol.for("aurotrone.stateLeaseHeartbeatCarriers"),
   () => new Map<string, Carrier>(),
 );
 

@@ -1,4 +1,4 @@
-import { clearLiveCatalogCacheForTests } from "o/plugin-sdk/provider-catalog-live-runtime";
+import { clearLiveCatalogCacheForTests } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { buildChutesProvider } from "./api.js";
 import { CHUTES_MODEL_CATALOG as chutesCatalog, discoverChutesModels } from "./models.js";

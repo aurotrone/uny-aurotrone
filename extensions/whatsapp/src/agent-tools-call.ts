@@ -1,20 +1,20 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { normalizeAccountId } from "o/plugin-sdk/account-id";
-import { normalizeE164 } from "o/plugin-sdk/account-resolution";
+import { normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
+import { normalizeE164 } from "aurotrone/plugin-sdk/account-resolution";
 import {
   createActionGate,
   stringEnum,
   ToolAuthorizationError,
-} from "o/plugin-sdk/channel-actions";
-import type { AnyAgentTool, OPluginApi } from "o/plugin-sdk/core";
-import { safeStat } from "o/plugin-sdk/path-existence-runtime";
-import { mulawToPcm } from "o/plugin-sdk/realtime-voice";
-import { detectBinary } from "o/plugin-sdk/setup-tools";
-import { resolveOAuthDir } from "o/plugin-sdk/state-paths";
-import { shellEscape } from "o/plugin-sdk/string-normalization-runtime";
-import { resolvePreferredOTmpDir } from "o/plugin-sdk/temp-path";
-import { jsonResult } from "o/plugin-sdk/tool-results";
+} from "aurotrone/plugin-sdk/channel-actions";
+import type { AnyAgentTool, AurotronePluginApi } from "aurotrone/plugin-sdk/core";
+import { safeStat } from "aurotrone/plugin-sdk/path-existence-runtime";
+import { mulawToPcm } from "aurotrone/plugin-sdk/realtime-voice";
+import { detectBinary } from "aurotrone/plugin-sdk/setup-tools";
+import { resolveOAuthDir } from "aurotrone/plugin-sdk/state-paths";
+import { shellEscape } from "aurotrone/plugin-sdk/string-normalization-runtime";
+import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
+import { jsonResult } from "aurotrone/plugin-sdk/tool-results";
 import { Type, type Static } from "typebox";
 import { resolveWhatsAppAccount } from "./accounts.js";
 import { getWhatsAppConnectionController } from "./connection-controller-runtime-context.js";
@@ -56,7 +56,7 @@ const WhatsAppCallToolSchema = Type.Object(
 
 type WhatsAppCallToolParams = Static<typeof WhatsAppCallToolSchema>;
 
-export function registerWhatsAppCallTool(api: OPluginApi): void {
+export function registerWhatsAppCallTool(api: AurotronePluginApi): void {
   api.registerTool(
     (context): AnyAgentTool | null => {
       const cfg =
@@ -197,7 +197,7 @@ export function registerWhatsAppCallTool(api: OPluginApi): void {
               Math.ceil(audioDurationMs + MIN_CALL_WINDOW_MS),
             );
             const tempDir = await fs.mkdtemp(
-              path.join(resolvePreferredOTmpDir(), "o-whatsapp-call-"),
+              path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-whatsapp-call-"),
             );
             const audioPath = path.join(tempDir, "message.wav");
             try {

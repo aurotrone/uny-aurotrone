@@ -15,7 +15,7 @@ async function seedAccessOwnerDevice(page: Page) {
     const pair = await crypto.subtle.generateKey("Ed25519", false, ["sign", "verify"]);
     const raw = new Uint8Array(await crypto.subtle.exportKey("raw", pair.publicKey));
     await new Promise<void>((resolve, reject) => {
-      const open = indexedDB.open("o-id", 1);
+      const open = indexedDB.open("aurotrone-id", 1);
       open.addEventListener("upgradeneeded", () => open.result.createObjectStore("owner-devices"));
       open.addEventListener("error", () =>
         reject(open.error ?? new Error("Could not open fixture key store")),
@@ -73,16 +73,16 @@ suite.define(() => {
       },
       async ({ page }) => {
         const gateway = await installMockGateway(page, {
-          oIdEnabled: true,
+          aurotroneIdEnabled: true,
           operatorScopes: ["operator.admin", "operator.read", "operator.write"],
           methodResponses: {
-            "oId.status": {
+            "aurotroneId.status": {
               status: { state: "on" },
               owner: true,
               channel: "local_operator",
               link: { linked: true },
             },
-            "oId.people": { link: { linked: true } },
+            "aurotroneId.people": { link: { linked: true } },
           },
         });
         await page.goto(suite.server.baseUrl + "access");
@@ -124,7 +124,7 @@ suite.define(() => {
                 ready: false,
                 reason: "image_missing",
                 backend: "docker",
-                image: "o-sandbox:trixie-slim",
+                image: "aurotrone-sandbox:trixie-slim",
                 doctorBuilds: true,
               },
               admin: false,
@@ -178,15 +178,15 @@ suite.define(() => {
             },
           ],
         };
-        await gateway.setMethodResponse("oId.people", { link });
-        await gateway.emitGatewayEvent("oId.people.changed");
+        await gateway.setMethodResponse("aurotroneId.people", { link });
+        await gateway.emitGatewayEvent("aurotroneId.people.changed");
         const surface = page.locator(".ocid-access");
         const member = page.locator(".ocid-access__row--member").first();
         await expect
           .poll(() => member.getByRole("button", { name: "Remove", exact: true }).isEnabled())
           .toBe(true);
         await page
-          .locator("o-modal-dialog .exec-approval-card")
+          .locator("aurotrone-modal-dialog .exec-approval-card")
           .getByRole("button", { name: "Later" })
           .click();
         if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
@@ -233,7 +233,7 @@ suite.define(() => {
         const confirmAdmin = invite.getByRole("button", { name: "Confirm administrator invite" });
         await confirmAdmin.waitFor();
         expect(await invite.textContent()).toContain("change Gateway settings");
-        expect(await gateway.getRequests("oId.authority")).toEqual([]);
+        expect(await gateway.getRequests("aurotroneId.authority")).toEqual([]);
         if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
           const frame = await takeControlUiScreenshotFrame(page, invite, [confirmAdmin], {
             animations: "disabled",
@@ -304,7 +304,7 @@ suite.define(() => {
         await page.getByText("Request details", { exact: true }).click();
         await expectContained(surface);
         const nodeInviteLabel = "W".repeat(128);
-        await gateway.setMethodResponse("oId.people", {
+        await gateway.setMethodResponse("aurotroneId.people", {
           link: {
             ...link,
             nodeInvites: [
@@ -318,7 +318,7 @@ suite.define(() => {
             ],
           },
         });
-        await gateway.emitGatewayEvent("oId.people.changed");
+        await gateway.emitGatewayEvent("aurotroneId.people.changed");
         await surface.getByText(nodeInviteLabel, { exact: true }).waitFor();
         await expectContained(surface);
         await surface.getByRole("button", { name: "Review node", exact: true }).click();
@@ -330,15 +330,15 @@ suite.define(() => {
           .poll(() => node.getByRole("button", { name: "Remove node", exact: true }).isDisabled())
           .toBe(true);
         await expectContained(surface);
-        await gateway.setMethodResponse("oId.people", {
+        await gateway.setMethodResponse("aurotroneId.people", {
           link: { ...link, ownerDevices: [] },
         });
-        await gateway.emitGatewayEvent("oId.people.changed");
+        await gateway.emitGatewayEvent("aurotroneId.people.changed");
         await expect
           .poll(() => surface.getByRole("button", { name: "Remove", exact: true }).count())
           .toBe(0);
         await expectContained(surface);
-        expect(await gateway.getRequests("oId.authority")).toEqual([]);
+        expect(await gateway.getRequests("aurotroneId.authority")).toEqual([]);
       },
     );
   });
@@ -362,18 +362,18 @@ suite.define(() => {
         };
         const link = { linked: true, auroId: "synthetic-auro", rootPub: "ed25519:root" };
         const gateway = await installMockGateway(page, {
-          oIdEnabled: true,
+          aurotroneIdEnabled: true,
           operatorScopes: ["operator.admin", "operator.read", "operator.write"],
           methodResponses: {
-            "oId.status": { status, owner: true, channel: "tunnel", link },
-            "oId.people": { link },
+            "aurotroneId.status": { status, owner: true, channel: "tunnel", link },
+            "aurotroneId.people": { link },
           },
         });
         await page.goto(suite.server.baseUrl + "access");
         await page.locator(".ocid-access").waitFor();
         const devicePub = await seedAccessOwnerDevice(page);
         const now = Math.floor(Date.now() / 1000);
-        await gateway.setMethodResponse("oId.people", {
+        await gateway.setMethodResponse("aurotroneId.people", {
           link: {
             ...link,
             ownerDevices: [{ devicePub, label: "Synthetic browser", peerKeys: [], cert: {} }],
@@ -406,7 +406,7 @@ suite.define(() => {
             ],
           },
         });
-        await gateway.emitGatewayEvent("oId.people.changed");
+        await gateway.emitGatewayEvent("aurotroneId.people.changed");
         await page.evaluate(async () => {
           await document.fonts.ready;
         });
@@ -483,7 +483,7 @@ suite.define(() => {
             removeHit: member ? true : null,
           });
         }
-        expect(await gateway.getRequests("oId.authority")).toEqual([]);
+        expect(await gateway.getRequests("aurotroneId.authority")).toEqual([]);
         expect(await gateway.getRequests("users.setRole")).toEqual([]);
         expect(await page.locator(".ocid-access__confirmation").count()).toBe(0);
       },

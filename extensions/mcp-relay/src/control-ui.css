@@ -137,7 +137,7 @@
 }
 
 .mcp-connected-apps__dialog {
-  max-height: var(--o-modal-height-limit);
+  max-height: var(--aurotrone-modal-height-limit);
   overflow: auto;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);

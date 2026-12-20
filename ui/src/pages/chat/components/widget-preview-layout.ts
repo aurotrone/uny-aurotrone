@@ -9,7 +9,7 @@ export function isManagedCanvasDocumentPreview(preview: CanvasToolPreview): bool
   }
   try {
     const entry = new URL(entryUrl, "http://localhost");
-    const prefix = "/__o__/canvas/documents/";
+    const prefix = "/__aurotrone__/canvas/documents/";
     if (entry.origin !== "http://localhost" || !entry.pathname.startsWith(prefix)) {
       return false;
     }

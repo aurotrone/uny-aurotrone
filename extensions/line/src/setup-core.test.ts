@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/setup";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/setup";
 import { describe, expect, it } from "vitest";
 import { lineSetupAdapter } from "./setup-core.js";
 
@@ -11,14 +11,14 @@ type LineChannelConfig = {
 
 function applyLineSetup(
   input: Record<string, unknown>,
-  cfg: OConfig = {} as OConfig,
-): OConfig {
+  cfg: AurotroneConfig = {} as AurotroneConfig,
+): AurotroneConfig {
   return lineSetupAdapter.applyAccountConfig({ cfg, accountId: "default", input });
 }
 
 function appliedLineConfig(
   input: Record<string, unknown>,
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
 ): LineChannelConfig {
   return (applyLineSetup(input, cfg).channels?.line ?? {}) as LineChannelConfig;
 }

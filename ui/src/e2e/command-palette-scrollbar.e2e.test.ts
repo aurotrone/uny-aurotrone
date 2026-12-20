@@ -17,7 +17,7 @@ suite.define(() => {
       await page.goto(`${suite.server.baseUrl}new`);
       await page.locator(".agent-chat__composer-combobox > textarea").waitFor();
       await page.keyboard.press("ControlOrMeta+K");
-      const input = page.locator("o-command-palette .cmd-palette__input");
+      const input = page.locator("aurotrone-command-palette .cmd-palette__input");
       await input.fill("a".repeat(1000));
       await input.press("Control+Home");
       await expect.poll(() => input.evaluate((element) => element.clientHeight)).toBe(168);

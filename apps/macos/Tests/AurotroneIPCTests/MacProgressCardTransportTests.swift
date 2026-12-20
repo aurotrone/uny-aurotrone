@@ -1,7 +1,7 @@
 import ConcurrencyExtras
 import Foundation
-import OChatUI
-import OProtocol
+import AurotroneChatUI
+import AurotroneProtocol
 import Testing
 @testable import Aurotrone
 
@@ -116,7 +116,7 @@ struct MacProgressCardTransportTests {
                 }
                 do {
                     try await TestWait.value(of: request, "card action completion")
-                } catch OChatTransportSendError.notDispatched {
+                } catch AurotroneChatTransportSendError.notDispatched {
                     rejectedBeforeDispatch = true
                 }
                 #expect(rejectedBeforeDispatch)

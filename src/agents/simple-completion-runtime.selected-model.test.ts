@@ -1,8 +1,8 @@
 import { afterEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resetPluginLoaderTestStateForTest } from "../plugins/loader.test-fixtures.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { runIsolatedCompletion } from "./isolated-completion.js";
 import { resetPreparedModelRuntimeSnapshotsForTest } from "./prepared-model-runtime.test-support.js";
 import { ModelRegistry } from "./sessions/model-registry.js";
@@ -33,7 +33,7 @@ it.each([
 ] as const)(
   "normalizes initial $mode completion once without ambient runtime (API $api)",
   async ({ mode, api }) => {
-    await withOTestState({ label: "selected-completion" }, async (state) => {
+    await withAurotroneTestState({ label: "selected-completion" }, async (state) => {
       const requests: string[] = [];
       const credentials: Array<string | undefined> = [];
       let concurrent = false;
@@ -78,7 +78,7 @@ it.each([
           baseUrl,
         }),
       );
-      await state.writeJson("provider/o.plugin.json", {
+      await state.writeJson("provider/aurotrone.plugin.json", {
         id: provider,
         providers: [provider],
         configSchema: { type: "object", properties: {}, additionalProperties: false },
@@ -104,7 +104,7 @@ module.exports = {
 };
 `,
       );
-      const cfg: OConfig = completionConfig(
+      const cfg: AurotroneConfig = completionConfig(
         provider,
         {
           api,

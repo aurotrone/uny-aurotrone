@@ -5,10 +5,10 @@ import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js"
 import * as sqliteWorker from "../../infra/sqlite-worker-store.js";
 import { createDeferredCore as deferred } from "../../shared/deferred.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
-import * as stateWorker from "../../state/o-state-worker-store.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
+import * as stateWorker from "../../state/aurotrone-state-worker-store.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
 import { defaultSkillUploadStore as store } from "./upload-store.js";
 import {
@@ -19,13 +19,13 @@ import {
 const dirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     vi.restoreAllMocks();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     cleanup();
   }),
 );
 async function makeStore() {
-  const root = dirs.make("o-upload-lifetime-");
-  const databasePath = path.join(root, "o.sqlite");
+  const root = dirs.make("aurotrone-upload-lifetime-");
+  const databasePath = path.join(root, "aurotrone.sqlite");
   useSkillUploadStoreLocation(databasePath, root);
   const { uploadId } = await store.begin({ kind: "skill-archive", slug: "fixture", sizeBytes: 1 });
   await store.chunk({ uploadId, offset: 0, dataBase64: "YQ==" });
@@ -33,7 +33,7 @@ async function makeStore() {
   return { databasePath, uploadId };
 }
 function uploadState(databasePath: string, uploadId: string) {
-  return openOStateDatabase({ path: databasePath })
+  return openAurotroneStateDatabase({ path: databasePath })
     .db.prepare(`
     SELECT (SELECT count(*) FROM state_leases
       WHERE scope = 'skill-upload-install' AND lease_key = ?) AS leases,
@@ -44,7 +44,7 @@ function uploadState(databasePath: string, uploadId: string) {
 
 it("joins an accepted renewal and the install callback before closing and releasing its lease", async () => {
   const { databasePath, uploadId } = await makeStore();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   const intervals = vi.spyOn(globalThis, "setInterval");
   const renewalSettled = observeSkillUploadRenewal();
   const sql = observeMainThreadSql();
@@ -62,7 +62,7 @@ it("joins an accepted renewal and the install callback before closing and releas
     }
     heartbeat();
     const closed = vi.fn();
-    closing = closeOStateDatabaseAsync().then(closed);
+    closing = closeAurotroneStateDatabaseAsync().then(closed);
     await renewalSettled;
     expect(closed).not.toHaveBeenCalled();
     release.resolve();
@@ -81,8 +81,8 @@ it.each(["release", "close"] as const)("retries owner cleanup on %s failure", as
   const error = new Error(`injected ${failure} failure`);
   let opened = 0;
   let closed = 0;
-  const openCleanup = stateWorker.openOStateWorkerCleanupStore;
-  vi.spyOn(stateWorker, "openOStateWorkerCleanupStore").mockImplementation(
+  const openCleanup = stateWorker.openAurotroneStateWorkerCleanupStore;
+  vi.spyOn(stateWorker, "openAurotroneStateWorkerCleanupStore").mockImplementation(
     async (...args) => {
       if (++opened > 1 && failure === "close") {
         throw new Error("New cleanup admission is unavailable");
@@ -110,7 +110,7 @@ it.each(["release", "close"] as const)("retries owner cleanup on %s failure", as
   expect(uploadState(databasePath, uploadId)).toMatchObject({
     leases: failure === "release" ? 1 : 0,
   });
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   expect({ opened, closed }).toEqual({ opened: failure === "release" ? 2 : 1, closed: 2 });
   expect(uploadState(databasePath, uploadId)).toEqual({ leases: 0, present: 1 });
 });

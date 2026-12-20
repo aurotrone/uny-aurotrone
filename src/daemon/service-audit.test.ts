@@ -201,8 +201,8 @@ it.each(["current/bin", "aliases/default/bin"])(
   "accepts fnm without the equivalent %s",
   async (omitted) => {
     const env = {
-      HOME: "/tmp/o-testuser",
-      FNM_DIR: "/tmp/o-testuser/.local/share/fnm",
+      HOME: "/tmp/aurotrone-testuser",
+      FNM_DIR: "/tmp/aurotrone-testuser/.local/share/fnm",
     };
     const servicePath = minimalPath("linux", env)
       .split(":")
@@ -245,7 +245,7 @@ it.each([
 });
 it("classifies expired egress trust as repairable drift, not a custom setting", async () => {
   const expectedCommand = {
-    programArguments: ["/usr/bin/node", "/opt/o/o.mjs", "gateway"],
+    programArguments: ["/usr/bin/node", "/opt/aurotrone/aurotrone.mjs", "gateway"],
     environment: { PATH: "/usr/local/bin:/usr/bin:/bin", CUSTOM_SETTING: "retained" },
   };
   const result = await audit(
@@ -337,10 +337,10 @@ describe("auditGatewayServiceConfig systemd", () => {
   let home: string;
   let unitPath: string;
   beforeEach(() => {
-    home = tempDirs.make("o-service-audit-");
-    unitPath = path.join(home, ".config/systemd/user/o-audit.service");
+    home = tempDirs.make("aurotrone-service-audit-");
+    unitPath = path.join(home, ".config/systemd/user/aurotrone-audit.service");
   });
-  const env = () => ({ HOME: home, AUROTRONE_SYSTEMD_UNIT: "o-audit.service" });
+  const env = () => ({ HOME: home, AUROTRONE_SYSTEMD_UNIT: "aurotrone-audit.service" });
   const auditUnit = (timeoutMs?: number) => audit({}, { env: env(), timeoutMs });
   const network = ["After=network-online.target", "Wants=network-online.target", "RestartSec=5"];
   async function writeUnit(lines: string[]) {
@@ -434,7 +434,7 @@ describe("auditGatewayServiceConfig systemd", () => {
       "RestartUSec=5s",
       "KillMode=mixed",
       "TimeoutStopUSec=5min 30s",
-      "ControlGroup=/user.slice/user-1000.slice/user@1000.service/app.slice/o-audit.service",
+      "ControlGroup=/user.slice/user-1000.slice/user@1000.service/app.slice/aurotrone-audit.service",
     ]);
     execSystemctlMock.mockResolvedValue(
       nativeExit(
@@ -448,7 +448,7 @@ describe("auditGatewayServiceConfig systemd", () => {
     if (warned) {
       expectIssue(result, codes.systemdUserManagerStopTimeout, {
         message: expect.stringContaining(
-          "/etc/systemd/system/user@1000.service.d/zz-o-stop-timeout.conf",
+          "/etc/systemd/system/user@1000.service.d/zz-aurotrone-stop-timeout.conf",
         ),
         detail: "user@1000.service: 5s (system manager)",
       });
@@ -476,7 +476,7 @@ describe("auditGatewayServiceConfig systemd", () => {
     async (delegate, service, parent, missing, host) => {
       await drainingUnit();
       const user = "/user.slice/user-1234.slice/user@1234.service";
-      const group = `${user}/app.slice/o-audit.service`;
+      const group = `${user}/app.slice/aurotrone-audit.service`;
       manager([
         "LoadState=loaded",
         "ActiveState=active",
@@ -514,7 +514,7 @@ describe("auditGatewayServiceConfig systemd", () => {
   it("distinguishes recent delegation changes from persistent controller restrictions", async () => {
     await drainingUnit();
     const user = "/user.slice/user-1234.slice/user@1234.service";
-    const group = `${user}/app.slice/o-audit.service`;
+    const group = `${user}/app.slice/aurotrone-audit.service`;
     manager([
       "LoadState=loaded",
       "ActiveState=active",
@@ -547,7 +547,7 @@ describe("auditGatewayServiceConfig systemd", () => {
   it("keeps the generic delegation advice when the user-manager controllers are unreadable", async () => {
     await drainingUnit();
     const user = "/user.slice/user-1234.slice/user@1234.service";
-    const group = `${user}/app.slice/o-audit.service`;
+    const group = `${user}/app.slice/aurotrone-audit.service`;
     manager([
       "LoadState=loaded",
       "ActiveState=active",
@@ -684,7 +684,7 @@ describe("managed service environment drift", () => {
         environment: {
           AUROTRONE_SERVICE_MANAGED_ENV_KEYS: scenario.unrecorded ? "" : "TAVILY_API_KEY",
           tavily_api_key: "old-value",
-          ...(scenario.systemd ? { AUROTRONE_SYSTEMD_UNIT: "o-gateway.service" } : {}),
+          ...(scenario.systemd ? { AUROTRONE_SYSTEMD_UNIT: "aurotrone-gateway.service" } : {}),
         },
         environmentValueSources: scenario.source ? { TAVILY_API_KEY: scenario.source } : undefined,
       },
@@ -728,10 +728,10 @@ describe("managed service environment drift", () => {
 
 describe("auditGatewayServiceConfig node version inspection", () => {
   it("keeps other findings when a version directory is unreadable", async () => {
-    const home = tempDirs.make("o-node-inspect-");
+    const home = tempDirs.make("aurotrone-node-inspect-");
     const versionDir = path.join(home, ".nvm/versions/node/v24.16.0");
     const nodePath = path.join(home, ".nvm/versions/node/v24.22.1/bin/node");
-    const entrypointPath = path.join(versionDir, "lib/node_modules/o/dist/index.js");
+    const entrypointPath = path.join(versionDir, "lib/node_modules/aurotrone/dist/index.js");
     await fs.mkdir(path.dirname(nodePath), { recursive: true });
     await fs.writeFile(nodePath, "");
     await fs.mkdir(versionDir, { recursive: true });

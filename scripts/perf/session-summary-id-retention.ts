@@ -8,7 +8,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { PROTOCOL_VERSION } from "../../packages/gateway-protocol/src/version.ts";
 import { isRecord } from "../../packages/normalization-core/src/record-coerce.ts";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import { applyMockOpenAiModelConfig } from "../e2e/lib/fixtures/mock-openai-config.mjs";
 import { stopChild } from "../lib/gateway-bench-child.ts";
 import {
@@ -68,13 +68,13 @@ if (values.prepare) {
   ]);
   const { summary, env } = await generateTeamShapeFixture(options);
   process.env = env;
-  const { runOAgentWriteTransaction, closeOAgentDatabasesAsync } =
-    await import("../../src/state/o-agent-db.js");
-  const { closeOStateDatabaseAsync } = await import("../../src/state/o-state-db.js");
+  const { runAurotroneAgentWriteTransaction, closeAurotroneAgentDatabasesAsync } =
+    await import("../../src/state/aurotrone-agent-db.js");
+  const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
   const { readSessionEntryStore, writeSessionEntry } =
     await import("../../src/config/sessions/session-accessor.sqlite-entry-store.js");
   try {
-    runOAgentWriteTransaction(
+    runAurotroneAgentWriteTransaction(
       (database) => {
         for (const [sessionKey, entry] of Object.entries(readSessionEntryStore(database))) {
           const runId = `synthetic-summary-run-${entry.sessionId}`;
@@ -97,10 +97,10 @@ if (values.prepare) {
       { agentId: "main" },
     );
   } finally {
-    await closeOAgentDatabasesAsync();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneAgentDatabasesAsync();
+    await closeAurotroneStateDatabaseAsync();
   }
-  const config: OConfig = JSON.parse(readFileSync(configPath, "utf8"));
+  const config: AurotroneConfig = JSON.parse(readFileSync(configPath, "utf8"));
   const fixtures = writePluginFixtures(root, { count: 40 });
   applyMockOpenAiModelConfig(config, { mockPort, modelRef: "openai/gpt-4.1" });
   assert(config.models?.providers?.openai && config.agents?.defaults);
@@ -125,7 +125,7 @@ if (values.prepare) {
   const manifest: unknown = JSON.parse(readFileSync(manifestPath, "utf8"));
   assert(
     isRecord(manifest) &&
-      manifest.format === "o-team-shape-v1" &&
+      manifest.format === "aurotrone-team-shape-v1" &&
       manifest.sessionCount === 10000,
   );
   assert(
@@ -157,7 +157,7 @@ if (values.prepare) {
       TMPDIR: path.join(root, "tmp"),
       AUROTRONE_PROFILE: profile,
       AUROTRONE_LAUNCHD_LABEL: `ai.aurotrone.${profile}`,
-      AUROTRONE_SYSTEMD_UNIT: `o-gateway-${profile}`,
+      AUROTRONE_SYSTEMD_UNIT: `aurotrone-gateway-${profile}`,
       AUROTRONE_SKIP_CHANNELS: "1",
     },
   });

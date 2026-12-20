@@ -7,7 +7,7 @@ import {
   type APIMessageTopLevelComponent,
 } from "discord-api-types/v10";
 import { fromMarkdown } from "mdast-util-from-markdown";
-import { MediaFetchError } from "o/plugin-sdk/media-runtime";
+import { MediaFetchError } from "aurotrone/plugin-sdk/media-runtime";
 import { assert, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import {
   createDiscordLoopbackRest,
@@ -17,9 +17,9 @@ import {
   requestPath,
 } from "./send.test-harness.js";
 
-vi.mock("o/plugin-sdk/web-media", () => discordWebMediaMockFactory());
+vi.mock("aurotrone/plugin-sdk/web-media", () => discordWebMediaMockFactory());
 
-import { loadWebMedia } from "o/plugin-sdk/web-media";
+import { loadWebMedia } from "aurotrone/plugin-sdk/web-media";
 import { rememberDiscordDirectoryUser } from "./directory-cache.js";
 import { clearDiscordDirectoryCacheForTest } from "./directory-cache.test-support.js";
 import { DiscordError } from "./internal/rest.js";

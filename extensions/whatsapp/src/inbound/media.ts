@@ -1,7 +1,7 @@
 import type { Transform } from "node:stream";
 import type { proto, WAMessage } from "baileys";
-import { saveMediaStream, type SavedMedia } from "o/plugin-sdk/media-store";
-import { raceWithTimeout } from "o/plugin-sdk/time-runtime";
+import { saveMediaStream, type SavedMedia } from "aurotrone/plugin-sdk/media-store";
+import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
 import { identitiesOverlap } from "../identity.js";
 import type { createWaSocket } from "../session.js";
 import { extractContextInfo } from "./extract.js";

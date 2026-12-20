@@ -3,7 +3,7 @@ import {
   getRuntimeAuthProfileStoreCredentialsRevision,
   getRuntimeAuthProfileStoreSnapshotsRevision,
 } from "../agents/auth-profiles/runtime-snapshots.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { PluginInstanceUnavailableError } from "../plugins/plugin-instance-error.js";
 import { PluginInstance } from "../plugins/plugin-instance.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
@@ -19,10 +19,10 @@ import {
 const secretRef = { source: "env", provider: "default", id: "PREPARED_PLUGIN_KEY" } as const;
 const pluginId = "loaded-prepared-secret-owner";
 
-function configWithSecret(value: unknown, enabled = true): OConfig {
+function configWithSecret(value: unknown, enabled = true): AurotroneConfig {
   return {
     plugins: { entries: { [pluginId]: { enabled, config: { apiKey: value } } } },
-  } as OConfig;
+  } as AurotroneConfig;
 }
 
 function activate(value: string, enabled = true): void {

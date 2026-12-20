@@ -10,7 +10,7 @@ import { fixtureDescriptor } from "./port-provider-fixture.test-support.js";
 import { runProviderRoundtrip } from "./port-provider-roundtrip.test-support.js";
 import { materializeDatabasePort } from "./port.worker.js";
 
-const configured = getEnvironmentData("o.test.workboard.connection");
+const configured = getEnvironmentData("aurotrone.test.workboard.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const tempDirs = useAutoCleanupTempDirTracker(afterAll);
 

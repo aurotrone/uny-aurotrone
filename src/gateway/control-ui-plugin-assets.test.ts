@@ -18,11 +18,11 @@ import type { PluginRecord } from "../plugins/registry.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../plugins/runtime.js";
 import { withPluginRuntimeRegistryScope } from "../plugins/runtime/gateway-request-scope.js";
 import { createPluginRecord } from "../plugins/status.test-helpers.js";
-import { closeOStateDatabaseByPathAsync } from "../state/o-state-db-cache.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db-cache.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import * as userProfileCatalog from "../state/user-profile-list.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { registerPluginCompilerLifecycleTests } from "./control-ui-plugin-assets.compiler.suite.js";
 import {
   handleControlUiPluginAssetRequest,
@@ -172,7 +172,7 @@ function activateFixture(origin: PluginRecord["origin"] = "bundled") {
   });
   const manifest = (uiCapabilities: PluginRecord["uiCapabilities"], initial = false) =>
     fs.writeFileSync(
-      path.join(rootDir, "o.plugin.json"),
+      path.join(rootDir, "aurotrone.plugin.json"),
       JSON.stringify({
         id: record.id,
         configSchema: { type: "object", ...(initial ? { additionalProperties: false } : {}) },
@@ -433,7 +433,7 @@ it("hot-applies the native UI opt-out without replacing the backend plugin", asy
 
 it.each([
   { auth: AUTH_NONE, basePath: "" },
-  { auth: AUTH_TOKEN, basePath: "/o" },
+  { auth: AUTH_TOKEN, basePath: "/aurotrone" },
 ])(
   "reports and enforces native asset authentication for $auth.mode Gateways at '$basePath'",
   async ({ auth, basePath }) => {
@@ -442,7 +442,7 @@ it.each([
       async () => {
         activateFixture();
         const entry = (await listControlUiPluginCatalog()).plugins[0]!;
-        const assetPath = `${basePath}/__o__/plugins/control-ui/native-ui/`;
+        const assetPath = `${basePath}/__aurotrone__/plugins/control-ui/native-ui/`;
         expect(entry.entryUrl).toBe(`${assetPath}${entry.revision}/index.js`);
         expect(entry.styles).toEqual([`${assetPath}${entry.revision}/theme.css`]);
         const server = assetServer(basePath, auth);
@@ -492,7 +492,7 @@ it("limits native asset HTTP cookies to direct loopback origins", async () => {
   await withConfig(
     async () => {
       activateFixture();
-      const server = assetServer("/o");
+      const server = assetServer("/aurotrone");
       const cases = [
         { host: "127.0.0.1:18789", remoteAddress: "127.0.0.1", secure: false },
         { host: "[::1]:18789", remoteAddress: "::1", secure: false },
@@ -512,7 +512,7 @@ it("limits native asset HTTP cookies to direct loopback origins", async () => {
       ];
       for (const scenario of cases) {
         const request = createRequest({
-          path: "/o/control-ui-config.json",
+          path: "/aurotrone/control-ui-config.json",
           authorization: "Bearer test-token",
           ...scenario,
         });
@@ -528,7 +528,7 @@ it("limits native asset HTTP cookies to direct loopback origins", async () => {
           expect(response.res.statusCode, JSON.stringify(scenario)).toBe(200);
           expectCookie(
             response,
-            "/o/__o__/plugins/control-ui/native-ui/",
+            "/aurotrone/__aurotrone__/plugins/control-ui/native-ui/",
             scenario.secure,
           );
         } finally {
@@ -537,7 +537,7 @@ it("limits native asset HTTP cookies to direct loopback origins", async () => {
         }
       }
     },
-    { gateway: { controlUi: { basePath: "/o" }, trustedProxies: ["127.0.0.1", "::1"] } },
+    { gateway: { controlUi: { basePath: "/aurotrone" }, trustedProxies: ["127.0.0.1", "::1"] } },
   );
 });
 
@@ -555,7 +555,7 @@ it("keeps native asset cookies Secure for each independently present forwarded h
       ]) {
         for (const headerValue of ["present", ""]) {
           const request = createRequest({
-            path: "/o/control-ui-config.json",
+            path: "/aurotrone/control-ui-config.json",
             host: "localhost:18789",
             remoteAddress: "127.0.0.1",
             headers: { [header]: headerValue },
@@ -578,14 +578,14 @@ it("keeps native asset cookies Secure for each independently present forwarded h
         }
       }
     },
-    { gateway: { controlUi: { basePath: "/o" } } },
+    { gateway: { controlUi: { basePath: "/aurotrone" } } },
   );
 });
 
 it("keeps iframe grants Secure when native HTTP grants are allowed", () => {
-  const basePath = "/o";
+  const basePath = "/aurotrone";
   const response = createResponse();
-  const nativePath = `${basePath}/__o__/plugins/control-ui/native-ui/`;
+  const nativePath = `${basePath}/__aurotrone__/plugins/control-ui/native-ui/`;
   const framePath = `${basePath}/plugin-frame/`;
   const request = createRequest({
     path: `${basePath}/control-ui-config.json`,
@@ -680,7 +680,7 @@ it("serves hardlinked bundled assets, reloads a hardlinked manifest, and preserv
     fixture.write("index.js", nextSource);
     expect(await listControlUiPluginCatalog()).toEqual(first);
     expectBody(await read(entry.entryUrl), firstSource);
-    fixture.link("o.plugin.json", "linked-manifest.json");
+    fixture.link("aurotrone.plugin.json", "linked-manifest.json");
     const next = await reloadControlUiPluginCatalog("native-ui");
     expect(next.plugins[0]!.revision).not.toBe(entry.revision);
     expectBody(await read(next.plugins[0]!.entryUrl), nextSource);
@@ -711,14 +711,14 @@ it("serves hardlinked bundled assets, reloads a hardlinked manifest, and preserv
 });
 
 it("serves profile-bound cookie assets with a replaced profile catalog", async () => {
-  await withOTestState({ prefix: "native-ui-profile-cookie-" }, async () => {
+  await withAurotroneTestState({ prefix: "native-ui-profile-cookie-" }, async () => {
     activateFixture();
     const entry = (await listControlUiPluginCatalog()).plugins[0]!;
     const profile = ensureProfileForEmail("reader@example.test");
     const previous = await userProfileCatalog.prepareUserProfileCatalog();
     try {
-      const databasePath = resolveOStateSqlitePath();
-      await closeOStateDatabaseByPathAsync(databasePath);
+      const databasePath = resolveAurotroneStateSqlitePath();
+      await closeAurotroneStateDatabaseByPathAsync(databasePath);
       fs.renameSync(databasePath, `${databasePath}.previous`);
       fs.copyFileSync(`${databasePath}.previous`, databasePath);
       await withAssetServer(async (server) => {
@@ -734,7 +734,7 @@ it("serves profile-bound cookie assets with a replaced profile catalog", async (
 });
 
 it("refuses asset disclosure after response closure during profile preparation", async () => {
-  await withOTestState({ prefix: "native-ui-profile-authority-" }, async () => {
+  await withAurotroneTestState({ prefix: "native-ui-profile-authority-" }, async () => {
     await withConfig(async () => {
       activateFixture();
       const entry = (await listControlUiPluginCatalog()).plugins[0]!;
@@ -977,7 +977,7 @@ it("rejects a hardlinked workspace manifest on reload and retains the working bu
     const fixture = activateFixture("workspace");
     const first = await listControlUiPluginCatalog();
     expect(first.plugins).toHaveLength(1);
-    fixture.link("o.plugin.json", "linked-manifest.json");
+    fixture.link("aurotrone.plugin.json", "linked-manifest.json");
     const reloaded = await reloadControlUiPluginCatalog("native-ui");
     expectCatalogFailure(reloaded, first.plugins);
   }, customPlugins(true));
@@ -1058,7 +1058,7 @@ it("keeps native plugin assets and grants on the requesting dashboard mount", as
       fixture.write("index.js", 'import "./child.js";');
       fixture.write("child.js", firstSource);
       const [local] = (await listControlUiPluginCatalog()).plugins;
-      const prefix = "/__o__/plugins/control-ui/native-ui/";
+      const prefix = "/__aurotrone__/plugins/control-ui/native-ui/";
       expect(local?.entryUrl).toBe(`/console${prefix}${local?.revision}/index.js`);
       const principal = {
         kind: "owner",
@@ -1071,7 +1071,7 @@ it("keeps native plugin assets and grants on the requesting dashboard mount", as
           controlUiEnabled: true,
           controlUiBasePath: "/console",
           ingressTransport: {
-            kind: "o-id-tunnel",
+            kind: "aurotrone-id-tunnel",
             clientIp: "192.0.2.1",
             peerKey: principal.peerKey,
             resolveChannel: () => principal,
@@ -1099,7 +1099,7 @@ it("keeps native plugin assets and grants on the requesting dashboard mount", as
           clientId: GATEWAY_CLIENT_IDS.CONTROL_UI,
           mode: "webchat",
         }),
-        internal: { oIdPrincipal: principal },
+        internal: { aurotroneIdPrincipal: principal },
       };
       for (const method of ["plugins.controlUi.list", "plugins.controlUi.reload"]) {
         const respond = vi.fn<RespondFn>();

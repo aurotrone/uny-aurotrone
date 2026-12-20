@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfigWithLegacyRoster as Config } from "../config/legacy.roster.js";
+import type { AurotroneConfigWithLegacyRoster as Config } from "../config/legacy.roster.js";
 
 vi.unmock("../agents/agent-scope-config.js");
 
@@ -19,7 +19,7 @@ describe("security audit rosterless configs", () => {
 
   function audit(
     options: Parameters<typeof runSecurityAuditCore>[0],
-    rootDir = tempDirs.make("o-audit-roster-"),
+    rootDir = tempDirs.make("aurotrone-audit-roster-"),
   ) {
     const stateDir = path.join(rootDir, "state");
     const workspaceDir = path.join(rootDir, "workspace");
@@ -71,7 +71,7 @@ describe("security audit rosterless configs", () => {
   });
 
   it("scans every explicit fleet workspace without fabricating a legacy default workspace", async () => {
-    const rootDir = tempDirs.make("o-audit-explicit-workspaces-");
+    const rootDir = tempDirs.make("aurotrone-audit-explicit-workspaces-");
     const unusedDefaultsWorkspace = makeEscapingWorkspace(rootDir, "unused-defaults");
     const alphaWorkspace = makeEscapingWorkspace(rootDir, "alpha");
     const betaWorkspace = makeEscapingWorkspace(rootDir, "beta");

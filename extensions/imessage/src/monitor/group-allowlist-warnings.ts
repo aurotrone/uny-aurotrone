@@ -1,4 +1,4 @@
-import { createDedupeCache } from "o/plugin-sdk/dedupe-runtime";
+import { createDedupeCache } from "aurotrone/plugin-sdk/dedupe-runtime";
 
 const PER_CHAT_WARNING_CACHE_MAX_SIZE = 512;
 const startupWarned = new Set<string>();

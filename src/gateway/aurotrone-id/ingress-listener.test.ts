@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import WebSocket, { WebSocketServer } from "ws";
-import { syntheticPeerAddress } from "../../../packages/o-id-protocol/src/index.js";
+import { syntheticPeerAddress } from "../../../packages/aurotrone-id-protocol/src/index.js";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
@@ -18,13 +18,13 @@ import {
 import { prepareGatewayIngressAttribution } from "../ingress-attribution.js";
 import { isLocalDirectRequest } from "../net.js";
 import {
-  startOIdIngressListener,
-  type OIdIngressListener,
+  startAurotroneIdIngressListener,
+  type AurotroneIdIngressListener,
   type ResolveBrowserChannel,
 } from "./ingress-listener.js";
 import { MEMBER_ROLE_PRESETS } from "./member-role-presets.test-support.js";
 import { upstreamHeaders } from "./tunnel-child/headers.js";
-import { setOIdTunnelPrincipalResolver } from "./tunnel-principal.js";
+import { setAurotroneIdTunnelPrincipalResolver } from "./tunnel-principal.js";
 
 const PEER_KEY: `iroh:${string}` = `iroh:${"ab".repeat(32)}`;
 
@@ -35,7 +35,7 @@ type Seen = {
 };
 
 let dir: string | undefined;
-let started: OIdIngressListener | undefined;
+let started: AurotroneIdIngressListener | undefined;
 let gateway: http.Server | undefined;
 
 beforeEach(() =>
@@ -45,7 +45,7 @@ beforeEach(() =>
 );
 afterEach(async () => {
   clearRuntimeConfigSnapshot();
-  setOIdTunnelPrincipalResolver(undefined);
+  setAurotroneIdTunnelPrincipalResolver(undefined);
   await started?.close();
   gateway?.close();
   if (dir) {
@@ -97,8 +97,8 @@ async function setup(authenticate = false, channel?: ResolveBrowserChannel) {
     });
   });
   const log = { warn: vi.fn() };
-  started = await startOIdIngressListener({
-    socketPath: path.join(dir, "o-id", "ingress.sock"),
+  started = await startAurotroneIdIngressListener({
+    socketPath: path.join(dir, "aurotrone-id", "ingress.sock"),
     gatewayServer: () => gateway,
     channel,
     log,
@@ -126,21 +126,21 @@ describe("Aurotrone ID ingress listener", () => {
       peerKey: PEER_KEY,
       authority: { v: 2, auroId: "studio", generation: "g1", grantId: "grant" },
     } as const;
-    setOIdTunnelPrincipalResolver(async () => ({ kind: "owner", peerKey: PEER_KEY }));
+    setAurotroneIdTunnelPrincipalResolver(async () => ({ kind: "owner", peerKey: PEER_KEY }));
     const { listener, seen } = await setup(true, (id, peer) =>
       active && id === 17 && peer === PEER_KEY ? principal : undefined,
     );
     const base = {
-      "x-o-id-proxy-token": listener.proxyToken,
-      "x-o-id-peer-key": PEER_KEY,
+      "x-aurotrone-id-proxy-token": listener.proxyToken,
+      "x-aurotrone-id-peer-key": PEER_KEY,
     };
-    const field = "x-o-id-channel-id";
+    const field = "x-aurotrone-id-channel-id";
     const bound = { ...base, [field]: "17" };
     for (const headers of [
       base,
       { ...bound, [field]: "18" },
       { ...bound, [field]: "017" },
-      { ...bound, "x-o-id-peer-key": `iroh:${"cd".repeat(32)}` },
+      { ...bound, "x-aurotrone-id-peer-key": `iroh:${"cd".repeat(32)}` },
     ]) {
       expect((await request(listener.socketPath, headers)).status).toBe(403);
     }
@@ -148,7 +148,7 @@ describe("Aurotrone ID ingress listener", () => {
     expect((await request(listener.socketPath, bound)).status).toBe(200);
     expect(seen[0]?.req.rawHeaders).not.toContain(field);
     expect(seen[0]?.req.headersDistinct[field]).toBeUndefined();
-    expect(seen[0]?.auth?.oId).toEqual(principal);
+    expect(seen[0]?.auth?.aurotroneId).toEqual(principal);
     active = false;
     const received = seen[0]!;
     expect(
@@ -157,7 +157,7 @@ describe("Aurotrone ID ingress listener", () => {
         ingressAttribution: received.attribution,
         auth: { mode: "none", allowTailscale: false },
       }),
-    ).toMatchObject({ ok: false, reason: "o_id_not_admitted" });
+    ).toMatchObject({ ok: false, reason: "aurotrone_id_not_admitted" });
     const ws = new WebSocket(`ws+unix:${listener.socketPath}:/`, { headers: bound });
     const code = await new Promise<number>((resolve, reject) => {
       ws.on("unexpected-response", (_req, res) => {
@@ -175,19 +175,19 @@ describe("Aurotrone ID ingress listener", () => {
     principal = structuredClone(principal);
     active = true;
     expect((await request(listener.socketPath, bound)).status).toBe(200);
-    expect(seen[1]?.auth?.oId).toEqual(principal);
+    expect(seen[1]?.auth?.aurotroneId).toEqual(principal);
     expect(
       await authorizeHttpGatewayConnect({
         req: received.req,
         ingressAttribution: received.attribution,
         auth: { mode: "none", allowTailscale: false },
       }),
-    ).toMatchObject({ ok: false, reason: "o_id_not_admitted" });
+    ).toMatchObject({ ok: false, reason: "aurotrone_id_not_admitted" });
   });
 
   it("ignores proxy identity on real HTTP and WS ingress in trusted-proxy mode", async () => {
     const { seen, listener } = await setup(true);
-    setOIdTunnelPrincipalResolver(async (peerKey) => ({
+    setAurotroneIdTunnelPrincipalResolver(async (peerKey) => ({
       kind: "member",
       peerKey,
       accountId: "viewer-account",
@@ -223,12 +223,12 @@ describe("Aurotrone ID ingress listener", () => {
         });
       }
       const received = seen.at(-1)!;
-      expect(received.attribution.kind).toBe("o-id-tunnel");
+      expect(received.attribution.kind).toBe("aurotrone-id-tunnel");
       expect(received.auth).toMatchObject({
         ok: true,
         method: "trusted-proxy",
-        user: "o-id:viewer-account",
-        oId: { kind: "member", role: "viewer" },
+        user: "aurotrone-id:viewer-account",
+        aurotroneId: { kind: "member", role: "viewer" },
       });
       expect(received.req.headers["cf-access-jwt-assertion"]).toBeUndefined();
       expect(received.req.headers["tailscale-user-login"]).toBeUndefined();
@@ -246,7 +246,7 @@ describe("Aurotrone ID ingress listener", () => {
     using filesystem = observeMainThreadFs();
     await listener.close();
     await expect(fs.promises.stat(listener.socketPath)).rejects.toMatchObject({ code: "ENOENT" });
-    started = await startOIdIngressListener({
+    started = await startAurotroneIdIngressListener({
       socketPath: listener.socketPath,
       gatewayServer: () => gateway,
       log: { warn: vi.fn() },
@@ -259,50 +259,50 @@ describe("Aurotrone ID ingress listener", () => {
   it("marks relayed requests as tunnel traffic with the authenticated peer key, never as loopback", async () => {
     const { seen, listener } = await setup();
     const response = await request(listener.socketPath, {
-      "x-o-id-proxy-token": listener.proxyToken,
-      "x-o-id-peer-key": PEER_KEY,
+      "x-aurotrone-id-proxy-token": listener.proxyToken,
+      "x-aurotrone-id-peer-key": PEER_KEY,
       "x-forwarded-for": "fd69:726f:6800::1",
     });
     expect(response).toEqual({ status: 200, body: "gateway" });
     const { req, attribution } = seen[0]!;
     expect(attribution).toMatchObject({
-      kind: "o-id-tunnel",
+      kind: "aurotrone-id-tunnel",
       peerKey: PEER_KEY,
       clientIp: await syntheticPeerAddress(PEER_KEY),
-      rateLimit: { subject: { key: `o-id:${PEER_KEY}` } },
+      rateLimit: { subject: { key: `aurotrone-id:${PEER_KEY}` } },
     });
     expect(isLocalDirectRequest(req)).toBe(false);
-    expect(req.headers["x-o-id-proxy-token"]).toBeUndefined();
-    expect(req.headers["x-o-id-peer-key"]).toBeUndefined();
+    expect(req.headers["x-aurotrone-id-proxy-token"]).toBeUndefined();
+    expect(req.headers["x-aurotrone-id-peer-key"]).toBeUndefined();
     expect(req.rawHeaders.map((name) => name.toLowerCase())).not.toContain(
-      "x-o-id-proxy-token",
+      "x-aurotrone-id-proxy-token",
     );
   });
 
   it("keeps headersDistinct readable after the contract headers are stripped", async () => {
     const { seen, listener } = await setup();
     const response = await request(listener.socketPath, {
-      "x-o-id-proxy-token": listener.proxyToken,
-      "x-o-id-peer-key": PEER_KEY,
+      "x-aurotrone-id-proxy-token": listener.proxyToken,
+      "x-aurotrone-id-peer-key": PEER_KEY,
       "if-modified-since": "Sat, 31 Oct 2026 00:00:00 GMT",
     });
     expect(response.status).toBe(200);
     const { req } = seen[0]!;
     expect(req.headersDistinct["if-modified-since"]).toEqual(["Sat, 31 Oct 2026 00:00:00 GMT"]);
-    expect(req.headersDistinct["x-o-id-proxy-token"]).toBeUndefined();
-    expect(req.headersDistinct["x-o-id-peer-key"]).toBeUndefined();
+    expect(req.headersDistinct["x-aurotrone-id-proxy-token"]).toBeUndefined();
+    expect(req.headersDistinct["x-aurotrone-id-peer-key"]).toBeUndefined();
   });
 
   it.each<[string, (token: string) => Record<string, string>]>([
-    ["no token", () => ({ "x-o-id-peer-key": PEER_KEY })],
+    ["no token", () => ({ "x-aurotrone-id-peer-key": PEER_KEY })],
     [
       "a wrong token",
-      () => ({ "x-o-id-proxy-token": "x".repeat(43), "x-o-id-peer-key": PEER_KEY }),
+      () => ({ "x-aurotrone-id-proxy-token": "x".repeat(43), "x-aurotrone-id-peer-key": PEER_KEY }),
     ],
-    ["no peer key", (token) => ({ "x-o-id-proxy-token": token })],
+    ["no peer key", (token) => ({ "x-aurotrone-id-proxy-token": token })],
     [
       "a malformed peer key",
-      (token) => ({ "x-o-id-proxy-token": token, "x-o-id-peer-key": "iroh:ZZ" }),
+      (token) => ({ "x-aurotrone-id-proxy-token": token, "x-aurotrone-id-peer-key": "iroh:ZZ" }),
     ],
   ])("refuses a request with %s before the Gateway sees it", async (_label, headers) => {
     const { seen, listener, log } = await setup();
@@ -322,23 +322,23 @@ describe("Aurotrone ID ingress listener", () => {
         ws.on("error", () => {});
       });
     expect(
-      await open({ "x-o-id-proxy-token": "forged", "x-o-id-peer-key": PEER_KEY }),
+      await open({ "x-aurotrone-id-proxy-token": "forged", "x-aurotrone-id-peer-key": PEER_KEY }),
     ).toBe(403);
     expect(seen).toHaveLength(0);
     expect(
       await open({
-        "x-o-id-proxy-token": listener.proxyToken,
-        "x-o-id-peer-key": PEER_KEY,
+        "x-aurotrone-id-proxy-token": listener.proxyToken,
+        "x-aurotrone-id-peer-key": PEER_KEY,
       }),
     ).toBe(1000);
-    expect(seen[0]!.attribution.kind).toBe("o-id-tunnel");
+    expect(seen[0]!.attribution.kind).toBe("aurotrone-id-tunnel");
   });
 
   it("hands tunnel API requests to the API handler with the authenticated peer key", async () => {
     const { seen, listener } = await setup();
     await started!.close();
     const calls: string[] = [];
-    started = await startOIdIngressListener({
+    started = await startAurotroneIdIngressListener({
       socketPath: listener.socketPath,
       gatewayServer: () => gateway,
       log: { warn: vi.fn() },
@@ -350,7 +350,7 @@ describe("Aurotrone ID ingress listener", () => {
     const api = (headers: Record<string, string>) =>
       new Promise<{ status: number; body: string }>((resolve, reject) => {
         const req = http.request(
-          { socketPath: started!.socketPath, path: "/_o-id/v1/membership", headers },
+          { socketPath: started!.socketPath, path: "/_aurotrone-id/v1/membership", headers },
           (res) => {
             let body = "";
             res.on("data", (chunk) => (body += chunk));
@@ -362,26 +362,26 @@ describe("Aurotrone ID ingress listener", () => {
       });
     expect(
       await api({
-        "x-o-id-proxy-token": "x".repeat(43),
-        "x-o-id-peer-key": PEER_KEY,
+        "x-aurotrone-id-proxy-token": "x".repeat(43),
+        "x-aurotrone-id-peer-key": PEER_KEY,
       }),
     ).toMatchObject({ status: 403 });
     expect(calls).toEqual([]);
     expect(
       await api({
-        "x-o-id-proxy-token": started.proxyToken,
-        "x-o-id-peer-key": PEER_KEY,
+        "x-aurotrone-id-proxy-token": started.proxyToken,
+        "x-aurotrone-id-peer-key": PEER_KEY,
       }),
     ).toEqual({ status: 200, body: "api" });
-    expect(calls).toEqual([`/_o-id/v1/membership ${PEER_KEY}`]);
+    expect(calls).toEqual([`/_aurotrone-id/v1/membership ${PEER_KEY}`]);
     expect(seen).toHaveLength(0);
   });
 
   it("issues a new proxy token each time it starts", async () => {
     const first = (await setup()).listener.proxyToken;
     await started!.close();
-    started = await startOIdIngressListener({
-      socketPath: path.join(dir!, "o-id", "ingress.sock"),
+    started = await startAurotroneIdIngressListener({
+      socketPath: path.join(dir!, "aurotrone-id", "ingress.sock"),
       gatewayServer: () => gateway,
       log: { warn: vi.fn() },
     });

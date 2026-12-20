@@ -33,7 +33,7 @@ const safeDeny = { pluginHarnessToolPolicySafeDeniedTools: ["image_generate"] };
 const resumed = (threadId: string) => ({ threadId, lifecycle: { action: "resumed" } });
 
 async function createFixture(rejectStartNumber?: number, initialParams: Partial<Attempt> = {}) {
-  const tempDir = tempDirs.make("o-codex-restricted-continuation-");
+  const tempDir = tempDirs.make("aurotrone-codex-restricted-continuation-");
   resetCodexTestBindingStore();
   const workspaceDir = path.join(tempDir, "workspace");
   const attempt = createParams(path.join(tempDir, "session.jsonl"), workspaceDir);

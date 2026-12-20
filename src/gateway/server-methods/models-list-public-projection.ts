@@ -13,7 +13,7 @@ import {
   readAccountModelServiceTiers,
 } from "../../agents/model-catalog-service-tiers.js";
 import type { ModelCatalogEntry, ModelCatalogSnapshot } from "../../agents/model-catalog.types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { supportsOpenAIResponsesFastMode } from "../../llm/providers/openai-fast-mode.js";
 import type { ProviderCatalogOutcome } from "../../plugins/provider-catalog.types.js";
 import type { PluginRegistry } from "../../plugins/registry-types.js";
@@ -80,7 +80,7 @@ function resolveModelCatalogServiceTiers(params: {
 
 export function projectModelServiceTiers(
   params: Parameters<typeof resolveModelCatalogServiceTiers>[0] & {
-    config: OConfig;
+    config: AurotroneConfig;
     agentId?: string;
     pluginRegistry?: Pick<PluginRegistry, "agentHarnesses">;
   },

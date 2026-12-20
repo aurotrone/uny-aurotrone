@@ -1,8 +1,8 @@
 import Foundation
 import ImageIO
-import OKit
+import AurotroneKit
 
-public struct OChatSourceContext: Hashable, Sendable {
+public struct AurotroneChatSourceContext: Hashable, Sendable {
     public let gatewayURL: URL
     /// Percent-encoded mount shared by resource routing and dedicated-link matching.
     public let basePath: String
@@ -24,7 +24,7 @@ public struct OChatSourceContext: Hashable, Sendable {
 
 /// One connected route owns bootstrap discovery and its preference snapshot.
 /// Native adapters supply authenticated, bounded requests tied to that route.
-public actor OChatSourceResources {
+public actor AurotroneChatSourceResources {
     public typealias Request = @Sendable (URL, Int) async throws -> (Data, URLResponse)
     public typealias ConfigLoader = @Sendable () async -> Data?
     public typealias IsCurrent = @Sendable () async -> Bool
@@ -36,7 +36,7 @@ public actor OChatSourceResources {
     private let loadConfig: ConfigLoader
     private let isCurrent: IsCurrent
     private struct ContextSnapshot: Sendable {
-        let context: OChatSourceContext
+        let context: AurotroneChatSourceContext
         let resourceBaseURL: URL
     }
 
@@ -69,7 +69,7 @@ public actor OChatSourceResources {
         self.faviconOrder.removeAll()
     }
 
-    public func loadContext() async -> OChatSourceContext? {
+    public func loadContext() async -> AurotroneChatSourceContext? {
         await self.loadContextSnapshot()?.context
     }
 
@@ -182,7 +182,7 @@ public actor OChatSourceResources {
         guard let resourceBaseURL = components.url else { return nil }
         let mount = components.percentEncodedPath.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
         return ContextSnapshot(
-            context: OChatSourceContext(
+            context: AurotroneChatSourceContext(
                 gatewayURL: gatewayURL,
                 basePath: mount.isEmpty ? "" : "/" + mount,
                 publicOrigin: publicOrigin,
@@ -239,7 +239,7 @@ public actor OChatSourceResources {
               }),
               !host.hasPrefix("."), !host.hasSuffix("."), !host.contains("..")
         else { return nil }
-        return Self.appendResourcePath("/__o__/link-favicon/" + host, to: baseURL)
+        return Self.appendResourcePath("/__aurotrone__/link-favicon/" + host, to: baseURL)
     }
 
     private static func appendResourcePath(_ path: String, to baseURL: URL) -> URL? {

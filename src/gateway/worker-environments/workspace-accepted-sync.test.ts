@@ -77,7 +77,7 @@ function observeChild(
   let stderr = "";
   const lines = createInterface({ input: child.stderr });
   lines.on("line", (line) => {
-    if (onReady && line === "o-test:apply-ready") {
+    if (onReady && line === "aurotrone-test:apply-ready") {
       onReady();
     } else {
       stderr += `${line}\n`;
@@ -214,7 +214,7 @@ function createPublisher(
 }
 
 async function gatedApplyFixture(signal: AbortSignal, deadline: boolean) {
-  const root = tempDirs.make("o-accepted-apply-");
+  const root = tempDirs.make("aurotrone-accepted-apply-");
   const local = path.join(root, "local");
   let workspace = path.join(root, "workspace");
   const gate = path.join(root, "gate.fifo");
@@ -238,7 +238,7 @@ fs.renameSync = function(source, destination) {
     gated = true;
     // Open before readiness so an immediate release cannot discard the FIFO bytes.
     const gateReader = fs.openSync(process.env.AUROTRONE_TEST_GATE, "r");
-    fs.writeSync(2, "o-test:apply-ready\\n");
+    fs.writeSync(2, "aurotrone-test:apply-ready\\n");
     fs.readFileSync(gateReader);
     fs.closeSync(gateReader);
   }
@@ -395,7 +395,7 @@ describe("accepted workspace publication", () => {
   it.skipIf(process.platform === "win32")(
     "waits for the staging receiver group before promoting its inodes live",
     async ({ signal }) => {
-      const root = tempDirs.make("o-accepted-receiver-lock-");
+      const root = tempDirs.make("aurotrone-accepted-receiver-lock-");
       let home = path.join(root, "home");
       const local = path.join(root, "local");
       const workspaceRelative = ".aurotrone-worker/workspaces/env/session/1";

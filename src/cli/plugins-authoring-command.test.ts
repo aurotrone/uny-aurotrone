@@ -57,20 +57,20 @@ function createDemoMetadata(optional = false) {
 
 function sourceProject(
   id: string,
-  root = tempDirs.make(`o-plugin-${id}-`),
+  root = tempDirs.make(`aurotrone-plugin-${id}-`),
   toolName = `${id.replaceAll("-", "_")}_echo`,
 ) {
   const sourceDir = path.join(root, "src");
   fs.mkdirSync(sourceDir, { recursive: true });
   writeJsonFile(path.join(root, "package.json"), {
-    name: `o-plugin-${id}`,
+    name: `aurotrone-plugin-${id}`,
     type: "module",
     aurotrone: { extensions: ["./src/index.ts"] },
   });
   const entryPath = path.join(sourceDir, "index.ts");
   fs.writeFileSync(
     entryPath,
-    `import { defineToolPlugin } from "o/plugin-sdk/tool-plugin";
+    `import { defineToolPlugin } from "aurotrone/plugin-sdk/tool-plugin";
 
 export default defineToolPlugin({
   id: ${JSON.stringify(id)},
@@ -102,7 +102,7 @@ function interceptExit() {
 
 describe("plugin authoring commands", () => {
   beforeAll(async () => {
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-plugin-source-warm-"));
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-plugin-source-warm-"));
     try {
       const { entry: entryPath } = sourceProject("source-warm", tmpDir);
       await loadToolPlugin({ rootDir: tmpDir, entryPath });
@@ -210,7 +210,7 @@ describe("plugin authoring commands", () => {
     const generated = readJson(tmpDir, "package.json");
     const installed = await installPluginFromPath({
       path: tmpDir,
-      extensionsDir: tempDirs.make("o-plugin-entry-install-"),
+      extensionsDir: tempDirs.make("aurotrone-plugin-entry-install-"),
     });
     expect(installed.ok, installed.ok ? undefined : installed.error).toBe(true);
     expect(installed).toMatchObject({ pluginId: "entry-pairs" });
@@ -299,7 +299,7 @@ describe("plugin authoring commands", () => {
     const { root: rootDir, entry: entryPath } = sourceProject("browser-authoring");
     const packagePath = path.join(rootDir, "package.json");
     const packageJson = readJson(rootDir, "package.json");
-    packageJson.o.controlUi = "./browser.ts";
+    packageJson.aurotrone.controlUi = "./browser.ts";
     writeFixtureJsonSync(packagePath, packageJson);
     fs.writeFileSync(path.join(rootDir, "browser.ts"), 'export const label = "current";');
     fs.mkdirSync(path.join(rootDir, "node_modules"));
@@ -308,7 +308,7 @@ describe("plugin authoring commands", () => {
       path.join(rootDir, "node_modules/esbuild"),
       "dir",
     );
-    writeJsonFile(path.join(rootDir, "o.plugin.json"), {
+    writeJsonFile(path.join(rootDir, "aurotrone.plugin.json"), {
       channels: ["custom"],
       controlUi: {
         entry: "dist/control-ui/authored/index.js",
@@ -320,7 +320,7 @@ describe("plugin authoring commands", () => {
     });
     await runPluginsBuildCommand({ root: rootDir, entry: entryPath });
     await runPluginsBuildCommand({ root: rootDir, entry: entryPath, check: true });
-    const generatedPath = path.join(rootDir, "dist/o.plugin.json");
+    const generatedPath = path.join(rootDir, "dist/aurotrone.plugin.json");
     writeFixtureJsonSync(generatedPath, { controlUi: { entry: "dist/control-ui/stale/index.js" } });
     interceptExit();
     silenceRuntime("error");
@@ -330,7 +330,7 @@ describe("plugin authoring commands", () => {
     expect(fs.existsSync(generatedPath)).toBe(true);
     await runPluginsBuildCommand({ root: rootDir, entry: entryPath });
     expect(fs.existsSync(generatedPath)).toBe(false);
-    const authoredPath = path.join(rootDir, "o.plugin.json");
+    const authoredPath = path.join(rootDir, "aurotrone.plugin.json");
     const authoredBeforeFailure = fs.readFileSync(authoredPath, "utf8");
     const previousEntry = JSON.parse(authoredBeforeFailure).controlUi.entry;
     const previousAssets = fs.readFileSync(path.join(rootDir, previousEntry));
@@ -345,8 +345,8 @@ describe("plugin authoring commands", () => {
 
   it("preserves shared output when authoring a backend without browser source", async () => {
     const { root: rootDir, entry: entryPath } = sourceProject("backend-authoring");
-    const outside = tempDirs.make("o-plugin-shared-output-");
-    const outsideManifest = path.join(outside, "o.plugin.json");
+    const outside = tempDirs.make("aurotrone-plugin-shared-output-");
+    const outsideManifest = path.join(outside, "aurotrone.plugin.json");
     fs.writeFileSync(outsideManifest, '{"id":"other-project"}');
     fs.symlinkSync(
       outside,
@@ -358,7 +358,7 @@ describe("plugin authoring commands", () => {
   });
 
   it("keeps validation errors on stderr and sanitizes JSON paths", async () => {
-    const homeDir = tempDirs.make("o-plugin-invalid-json-home-");
+    const homeDir = tempDirs.make("aurotrone-plugin-invalid-json-home-");
     const rootDir = path.join(homeDir, "plugins", "invalid-json");
     fs.mkdirSync(rootDir, { recursive: true });
     fs.writeFileSync(path.join(rootDir, "package.json"), "{}\n");
@@ -375,11 +375,11 @@ describe("plugin authoring commands", () => {
     expect(writeJson).toHaveBeenCalledWith({
       valid: false,
       errors: [
-        "plugin manifest not found: $AUROTRONE_HOME/plugins/invalid-json/o.plugin.json",
+        "plugin manifest not found: $AUROTRONE_HOME/plugins/invalid-json/aurotrone.plugin.json",
       ],
     });
     expect(error).toHaveBeenCalledWith(
-      `plugin manifest not found: ${rootDir}/o.plugin.json`,
+      `plugin manifest not found: ${rootDir}/aurotrone.plugin.json`,
     );
     expect(log).not.toHaveBeenCalled();
     expect(exit).toHaveBeenCalledWith(1, { resetStream: process.stderr });
@@ -397,8 +397,8 @@ describe("plugin authoring commands", () => {
       const { root: tmpDir, entry: entryPath } = sourceProject("reordered-json");
       await runPluginsBuildCommand({ root: tmpDir, entry: entryPath });
 
-      const manifestPath = path.join(tmpDir, "o.plugin.json");
-      const manifest = readJson(tmpDir, "o.plugin.json") as Record<string, unknown>;
+      const manifestPath = path.join(tmpDir, "aurotrone.plugin.json");
+      const manifest = readJson(tmpDir, "aurotrone.plugin.json") as Record<string, unknown>;
       const configSchema = manifest.configSchema as Record<string, unknown>;
       writeJsonFile(manifestPath, {
         ...manifest,
@@ -410,7 +410,7 @@ describe("plugin authoring commands", () => {
         },
       });
       if (format === "JSON5") {
-        const authored = readText(tmpDir, "o.plugin.json")
+        const authored = readText(tmpDir, "aurotrone.plugin.json")
           .replace("{", "{ // Authored native manifest\n")
           .replace('"id":', "id:")
           .replace(/\n\}$/, ",\n}");
@@ -438,7 +438,7 @@ describe("plugin authoring commands", () => {
       expect(exit).not.toHaveBeenCalled();
       expect(error).not.toHaveBeenCalled();
       if (command === "build") {
-        expect(readJson(tmpDir, "o.plugin.json").uiHints).toEqual({
+        expect(readJson(tmpDir, "aurotrone.plugin.json").uiHints).toEqual({
           token: { label: "Authored label" },
         });
       } else {
@@ -504,7 +504,7 @@ describe("plugin authoring commands", () => {
       "Generated plugin metadata is out of date. Run aurotrone plugins build.",
     );
     expect(fs.readFileSync(packagePath, "utf8")).toBe(packageBefore);
-    expect(fs.existsSync(path.join(tmpDir, "o.plugin.json"))).toBe(false);
+    expect(fs.existsSync(path.join(tmpDir, "aurotrone.plugin.json"))).toBe(false);
   });
 
   it("reports stale manifest contracts", () => {
@@ -522,14 +522,14 @@ describe("plugin authoring commands", () => {
         packageManifest: { aurotrone: { extensions: ["./src/index.ts"] } },
       }),
     ).toEqual([
-      "o.plugin.json generated metadata is stale. Run aurotrone plugins build.",
-      "o.plugin.json contracts.tools is missing: demo_echo",
-      "o.plugin.json contracts.tools has no matching defineToolPlugin tool: other_tool",
+      "aurotrone.plugin.json generated metadata is stale. Run aurotrone plugins build.",
+      "aurotrone.plugin.json contracts.tools is missing: demo_echo",
+      "aurotrone.plugin.json contracts.tools has no matching defineToolPlugin tool: other_tool",
     ]);
   });
 
   it("reports missing entries with an author-facing path", async () => {
-    const tmpDir = tempDirs.make("o-plugin-missing-");
+    const tmpDir = tempDirs.make("aurotrone-plugin-missing-");
 
     await expect(
       loadToolPlugin({ rootDir: tmpDir, entryPath: path.join(tmpDir, "dist/index.js") }),
@@ -554,7 +554,7 @@ describe("plugin authoring commands", () => {
   );
 
   it("finishes a build from an absolute root after the launch directory is removed", async () => {
-    const tmpDir = tempDirs.make("o-plugin-deleted-cwd-build-");
+    const tmpDir = tempDirs.make("aurotrone-plugin-deleted-cwd-build-");
     const packagePath = path.join(tmpDir, "package.json");
     const { entry: entryPath } = sourceProject("deleted-cwd-build", tmpDir, "deleted_cwd_echo");
     const originalCwd = process.cwd();
@@ -576,20 +576,20 @@ describe("plugin authoring commands", () => {
     });
 
     await runPluginsBuildCommand({ root: tmpDir, entry: entryPath });
-    expect(fs.existsSync(path.join(tmpDir, "o.plugin.json"))).toBe(true);
-    expect(log).toHaveBeenCalledWith(`Wrote ${path.join(tmpDir, "o.plugin.json")}`);
+    expect(fs.existsSync(path.join(tmpDir, "aurotrone.plugin.json"))).toBe(true);
+    expect(log).toHaveBeenCalledWith(`Wrote ${path.join(tmpDir, "aurotrone.plugin.json")}`);
     expect(log).toHaveBeenCalledWith(`Updated ${packagePath}`);
     expect(cwdRemoved).toBe(true);
   });
 
   it("builds and checks metadata through a symlink project root", async () => {
-    const tmpDir = tempDirs.make("o-plugin-symlink-root-");
+    const tmpDir = tempDirs.make("aurotrone-plugin-symlink-root-");
     const projectDir = path.join(tmpDir, "project");
     fs.mkdirSync(projectDir);
     sourceProject("symlink-root", projectDir);
     const linkedRoot = path.join(tmpDir, "linked-project");
     fs.symlinkSync(projectDir, linkedRoot, process.platform === "win32" ? "junction" : "dir");
-    const manifestPath = path.join(projectDir, "o.plugin.json");
+    const manifestPath = path.join(projectDir, "aurotrone.plugin.json");
     fs.writeFileSync(manifestPath, '{"id":"previous"}\n');
     if (process.platform !== "win32") {
       fs.chmodSync(manifestPath, 0o640);
@@ -603,7 +603,7 @@ describe("plugin authoring commands", () => {
       expect(readJson(projectDir, "package.json")).toMatchObject({
         aurotrone: { extensions: ["./src/index.ts"] },
       });
-      expect(readJson(projectDir, "o.plugin.json")).toMatchObject({
+      expect(readJson(projectDir, "aurotrone.plugin.json")).toMatchObject({
         id: "symlink-root",
         contracts: { tools: ["symlink_root_echo"] },
       });
@@ -672,9 +672,9 @@ describe("plugin authoring commands", () => {
   it("reports a manifest rename failure after publishing package metadata", async () => {
     const { root: tmpDir, entry: entryPath } = sourceProject("manifest-failure");
     const packagePath = path.join(tmpDir, "package.json");
-    const manifestPath = path.join(tmpDir, "o.plugin.json");
+    const manifestPath = path.join(tmpDir, "aurotrone.plugin.json");
     const packageManifest = readJson(tmpDir, "package.json");
-    packageManifest.o.extensions = [];
+    packageManifest.aurotrone.extensions = [];
     writeFixtureJsonSync(packagePath, packageManifest);
     const packageBefore = fs.readFileSync(packagePath);
     const manifestBefore = '{\n  "id": "previous"\n}\n';
@@ -706,7 +706,7 @@ describe("plugin authoring commands", () => {
     });
     expect(fs.readFileSync(manifestPath, "utf8")).toBe(manifestBefore);
     expect(fs.readdirSync(tmpDir).toSorted()).toEqual([
-      "o.plugin.json",
+      "aurotrone.plugin.json",
       "package.json",
       "src",
     ]);
@@ -714,19 +714,19 @@ describe("plugin authoring commands", () => {
   });
 
   it("rejects an invalid feature id without blocking a corrected retry", async () => {
-    const projectDir = path.join(tempDirs.make("o-feature-invalid-id-"), "project");
+    const projectDir = path.join(tempDirs.make("aurotrone-feature-invalid-id-"), "project");
     const opts = { directory: projectDir, type: "feature" };
     await expect(runPluginsInitCommand("Invalid_ID", opts)).rejects.toThrow("Feature plugin ids");
     expect(fs.existsSync(projectDir)).toBe(false);
     await runPluginsInitCommand("valid-feature", opts);
-    expect(readJson(projectDir, "o.plugin.json")).toMatchObject({
+    expect(readJson(projectDir, "aurotrone.plugin.json")).toMatchObject({
       id: "valid-feature",
       reload: { turnHandover: true },
     });
   });
 
   it("finishes init with an absolute directory after the launch directory is removed", async () => {
-    const tmpDir = tempDirs.make("o-plugin-deleted-cwd-init-");
+    const tmpDir = tempDirs.make("aurotrone-plugin-deleted-cwd-init-");
     const projectDir = path.join(tmpDir, "demo");
     const log = vi.spyOn(defaultRuntime, "log").mockImplementation(() => {});
     vi.spyOn(process, "cwd").mockImplementation(() => {
@@ -734,13 +734,13 @@ describe("plugin authoring commands", () => {
     });
 
     await runPluginsInitCommand("@acme/demo", { directory: projectDir });
-    expect(readJson(projectDir, "package.json").name).toBe("@acme/o-plugin-demo");
-    expect(readJson(projectDir, "o.plugin.json").reload).toEqual({ turnHandover: true });
+    expect(readJson(projectDir, "package.json").name).toBe("@acme/aurotrone-plugin-demo");
+    expect(readJson(projectDir, "aurotrone.plugin.json").reload).toEqual({ turnHandover: true });
     expect(log).toHaveBeenCalledWith(`Created ${projectDir}`);
   });
 
   it("scaffolds a provider plugin project with AuroHub validation and release metadata", async () => {
-    const projectDir = path.join(tempDirs.make("o-provider-init-"), "plugin-init-test");
+    const projectDir = path.join(tempDirs.make("aurotrone-provider-init-"), "plugin-init-test");
 
     await runPluginsInitCommand("@acme/plugin-init-test", {
       directory: projectDir,
@@ -750,7 +750,7 @@ describe("plugin authoring commands", () => {
 
     const packageManifest = readJson(projectDir, "package.json");
     expect(packageManifest).toMatchObject({
-      name: "@acme/o-plugin-plugin-init-test",
+      name: "@acme/aurotrone-plugin-plugin-init-test",
       scripts: {
         build: "tsc -p tsconfig.json",
         test: "vitest run --config ./vitest.config.ts",
@@ -766,19 +766,19 @@ describe("plugin authoring commands", () => {
       aurotrone: {
         extensions: ["./dist/index.js"],
         install: {
-          aurohubSpec: "aurohub:@acme/o-plugin-plugin-init-test",
+          aurohubSpec: "aurohub:@acme/aurotrone-plugin-plugin-init-test",
           defaultChoice: "aurohub",
           minHostVersion: `>=${VERSION}`,
         },
         compat: { pluginApi: `>=${VERSION}` },
-        build: { oVersion: VERSION },
+        build: { aurotroneVersion: VERSION },
         release: { publishToAuroHub: true },
       },
     });
     expect(packageManifest.scripts).not.toHaveProperty("plugin:build");
     expect(packageManifest.scripts).not.toHaveProperty("plugin:validate");
 
-    const manifest = readJson(projectDir, "o.plugin.json");
+    const manifest = readJson(projectDir, "aurotrone.plugin.json");
     expect(manifest).toMatchObject({
       id: "@acme/plugin-init-test",
       name: "Plugin Init Test",
@@ -814,7 +814,7 @@ describe("plugin authoring commands", () => {
     expect(workflow).not.toContain("secrets: inherit");
     expect(workflow).toContain("workflow_dispatch:");
     expect(workflow).toContain(
-      "o/aurohub/.github/workflows/package-publish.yml@9d49df109d4ad3dc8a6ecf05d26b39f46d294721",
+      "aurotrone/aurohub/.github/workflows/package-publish.yml@9d49df109d4ad3dc8a6ecf05d26b39f46d294721",
     );
   });
 
@@ -834,7 +834,7 @@ describe("plugin authoring commands", () => {
   ])(
     "validates and packs native $id entries without registering",
     async ({ id, manifest, source }) => {
-      const rootDir = tempDirs.make(`o-${id}-`);
+      const rootDir = tempDirs.make(`aurotrone-${id}-`);
       fs.mkdirSync(path.join(rootDir, "dist"));
       fs.mkdirSync(path.join(rootDir, "node_modules"));
       fs.symlinkSync(
@@ -848,7 +848,7 @@ describe("plugin authoring commands", () => {
         type: "module",
         aurotrone: { extensions: ["./dist/index.js"] },
       });
-      writeJsonFile(path.join(rootDir, "o.plugin.json"), {
+      writeJsonFile(path.join(rootDir, "aurotrone.plugin.json"), {
         id,
         configSchema: { type: "object", additionalProperties: false, properties: {} },
         ...manifest,
@@ -860,20 +860,20 @@ describe("plugin authoring commands", () => {
         pluginId: id,
         errors: [],
       });
-      const out = path.join(tempDirs.make(`o-${id}-out-`), `${id}.tgz`);
+      const out = path.join(tempDirs.make(`aurotrone-${id}-out-`), `${id}.tgz`);
       const writeJson = silenceRuntime("writeJson");
       await runPluginsPackCommand({ root: rootDir, out, json: true });
       expect(writeJson).toHaveBeenCalledWith(expect.objectContaining({ pluginId: id, path: out }));
       expect(Reflect.get(globalThis, "__nativeRegistered")).toBeUndefined();
 
-      writeJsonFile(path.join(rootDir, "o.plugin.json"), {
+      writeJsonFile(path.join(rootDir, "aurotrone.plugin.json"), {
         id: "renamed",
         configSchema: { type: "object", additionalProperties: false, properties: {} },
         ...manifest,
       });
       expect((await collectPluginsValidationResult({ root: rootDir })).errors).toEqual(
         id === "native-channel"
-          ? ["o.plugin.json id (renamed) must match entry id (native-channel)"]
+          ? ["aurotrone.plugin.json id (renamed) must match entry id (native-channel)"]
           : [],
       );
     },

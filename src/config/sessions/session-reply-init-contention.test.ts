@@ -5,14 +5,14 @@ import { createEnteredGate } from "../../agents/entered-gate.test-support.js";
 import { finalizeInboundContext } from "../../auto-reply/reply/inbound-context.js";
 import { initSessionState } from "../../auto-reply/reply/session.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { loadReplySessionInitializationSnapshot } from "./session-accessor.reset.js";
 import * as archives from "./session-accessor.sqlite-archive.js";
 
 it("initializes twelve independent sessions while unrelated archive work is held", async ({
   signal,
 }) => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const initialize = (agentId: string, name: string) => {
       const storePath = path.join(state.sessionsDir(agentId), "sessions.json");
       return initSessionState({

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isStrictAgenticExecutionContractActive } from "./execution-contract.js";
 
 describe("isStrictAgenticExecutionContractActive", () => {
-  const emptyConfig: OConfig = {
+  const emptyConfig: AurotroneConfig = {
     agents: { entries: { main: {} } },
   };
 
@@ -16,7 +16,7 @@ describe("isStrictAgenticExecutionContractActive", () => {
   ] as const)(
     "resolves activation for %s",
     (_label, provider, modelId, executionContract, expected) => {
-      const config: OConfig = executionContract
+      const config: AurotroneConfig = executionContract
         ? {
             agents: {
               ...emptyConfig.agents,

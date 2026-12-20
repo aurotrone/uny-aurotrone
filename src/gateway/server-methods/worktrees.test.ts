@@ -17,9 +17,9 @@ import * as gitReads from "../../infra/git-read-cache.js";
 import { SqliteWorkerError } from "../../infra/sqlite-worker-contract.js";
 import { registerProjectRegistry, removeProjectRegistry } from "../../projects/project-registry.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../../state/aurotrone-state-db.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
@@ -32,8 +32,8 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 afterEach(async () => {
   vi.restoreAllMocks();
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
 });
 
 const record: ManagedWorktreeRecord = {
@@ -42,7 +42,7 @@ const record: ManagedWorktreeRecord = {
   repoFingerprint: "0123456789abcdef",
   repoRoot: "/repo",
   path: "/state/worktrees/0123456789abcdef/task-one",
-  branch: "o/task-one",
+  branch: "aurotrone/task-one",
   baseRef: "HEAD",
   ownerKind: "manual",
   createdAt: 1,
@@ -198,7 +198,7 @@ it("lists branches for admin clients and configured workspaces only", async () =
 });
 
 it("authorizes registered project aliases but not outside paths", async () => {
-  const root = tempDirs.make("o-branches-project-");
+  const root = tempDirs.make("aurotrone-branches-project-");
   const repoRoot = await fs.realpath(
     await initializeGitFixture(root, "registered", "README.md", "registered\n"),
   );

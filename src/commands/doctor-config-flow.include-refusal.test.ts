@@ -5,12 +5,12 @@ import { createModelVisibilityPolicy } from "../agents/model-visibility-policy.j
 import * as configModule from "../config/config.js";
 import { readConfigFileSnapshot, transformConfigFile } from "../config/config.js";
 import { hashConfigRaw } from "../config/io.read-helpers.js";
-import { writeOConfig } from "../config/test-helpers.js";
+import { writeAurotroneConfig } from "../config/test-helpers.js";
 import { runWriteConfigHealth } from "../flows/doctor-health-contribution-runners.config.js";
 import { beginGatewayBootLifecycle } from "../infra/gateway-boot-lifecycle.js";
 import { captureUpdateDoctorConfigWrites } from "../infra/update-doctor-result.js";
 import { UpdateRequesterRevokedError } from "../infra/update-requester-authority.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { prepareDoctorContext } from "./doctor-config-flow.test-support.js";
 import { withDoctorConfigPreflightHome } from "./doctor-config-preflight.test-support.js";
@@ -36,7 +36,7 @@ const discordEntry = {
 describe("doctor config persistence", () => {
   afterEach(() => {
     noteMock.mockClear();
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
   });
 
   it.each([
@@ -114,7 +114,7 @@ describe("doctor config persistence", () => {
     "refuses retired $name inputs before include repair or backup recovery",
     async ({ name, channels, fields }) => {
       await withDoctorConfigPreflightHome(async (home) => {
-        const configPath = await writeOConfig(home, {
+        const configPath = await writeAurotroneConfig(home, {
           channels: { $include: "./channels.json" },
           gateway: { mode: "local" },
           plugins: { enabled: false },
@@ -175,7 +175,7 @@ describe("doctor config persistence", () => {
     },
   ])("keeps canonical $name settings eligible for Doctor", async ({ channels }) => {
     await withDoctorConfigPreflightHome(async (home) => {
-      const configPath = await writeOConfig(home, {
+      const configPath = await writeAurotroneConfig(home, {
         channels,
         gateway: { mode: "local" },
         plugins: { enabled: false },
@@ -190,7 +190,7 @@ describe("doctor config persistence", () => {
     async (scenario) => {
       await withDoctorConfigPreflightHome(async (home) => {
         await withEnvAsync({ AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined }, async () => {
-          const configPath = await writeOConfig(home, {
+          const configPath = await writeAurotroneConfig(home, {
             agents: { entries: { main: {} } },
             channels: { msteams: { $include: "./teams.json" } },
             gateway: { mode: "local" },
@@ -272,7 +272,7 @@ describe("doctor config persistence", () => {
         await withEnvAsync(
           { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1", AUROTRONE_UPDATE_IN_PROGRESS: "1" },
           async () => {
-            const configPath = await writeOConfig(home, {
+            const configPath = await writeAurotroneConfig(home, {
               channels: { $include: "./channels.json" },
               gateway: { mode: "local" },
               plugins: { enabled: false },
@@ -301,7 +301,7 @@ describe("doctor config persistence", () => {
       await withEnvAsync(
         { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1", BROWSER_BIN: "/opt/example/browser-planning" },
         async () => {
-          const configPath = await writeOConfig(home, {
+          const configPath = await writeAurotroneConfig(home, {
             agents: { entries: { main: {} } },
             browser: { $include: "./browser.json" },
             messages: { queue: { allowCollaborativeSteering: true } },
@@ -390,7 +390,7 @@ describe("doctor config persistence", () => {
     async ({ shape, authority }) => {
       await withDoctorConfigPreflightHome(async (home) => {
         await withEnvAsync({ AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" }, async () => {
-          const configPath = await writeOConfig(home, {
+          const configPath = await writeAurotroneConfig(home, {
             agents: { $include: "./agents.json5" },
             messages: { queue: { allowCollaborativeSteering: true } },
             gateway: { mode: "local" },
@@ -524,7 +524,7 @@ describe("doctor config persistence", () => {
     async ({ authority, refusal }) => {
       await withDoctorConfigPreflightHome(async (home) => {
         await withEnvAsync({ AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" }, async () => {
-          const configPath = await writeOConfig(home, {
+          const configPath = await writeAurotroneConfig(home, {
             agents: { entries: { main: { $include: "./config/main-parent.json5" } } },
             messages: { queue: { allowCollaborativeSteering: true } },
             gateway: { mode: "local" },
@@ -593,7 +593,7 @@ describe("doctor config persistence", () => {
   it("creates a missing config using its recorded missing-file revision", async () => {
     await withDoctorConfigPreflightHome(async (home) => {
       await withEnvAsync({ AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" }, async () => {
-        const configPath = await writeOConfig(home, {});
+        const configPath = await writeAurotroneConfig(home, {});
         await fs.unlink(configPath);
         await using ctx = await prepareDoctorContext(configPath);
         expect(ctx.configResult.referenceSource).toBeUndefined();
@@ -620,7 +620,7 @@ describe("doctor config persistence", () => {
       await withDoctorConfigPreflightHome(async (home) => {
         await withEnvAsync({ AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" }, async () => {
           const included = refusal === "include-ownership";
-          const configPath = await writeOConfig(
+          const configPath = await writeAurotroneConfig(
             home,
             included
               ? {

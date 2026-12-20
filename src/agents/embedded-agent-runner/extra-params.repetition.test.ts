@@ -11,7 +11,7 @@ import {
 import { Agent } from "../../../packages/agent-core/src/agent.js";
 import { irregularPhraseLoop } from "../../../packages/agent-core/src/repetition-guard.test-fixtures.js";
 import type { StreamFn } from "../../../packages/agent-core/src/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { applyExtraParamsToAgent, resolvePreparedExtraParams } from "./extra-params.js";
 import { testing } from "./extra-params.test-support.js";
 
@@ -20,12 +20,12 @@ afterEach(() => testing.resetProviderRuntimeDepsForTest());
 
 const modelRef = `${model.provider}/${model.id}`;
 const marker = "[Repetitive output stopped]";
-const config: OConfig = {
+const config: AurotroneConfig = {
   agents: { defaults: { models: { [modelRef]: { params: { repetitionGuard: "aggressive" } } } } },
 };
 
 async function runConfiguredResponse(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   kind: "text" | "thinking" | "terminal" | "prepared" = "text",
   agentId?: string,
 ) {
@@ -116,7 +116,7 @@ describe("configured repetition protection", () => {
       expect(requests).toHaveLength(1);
       expect(agent.state.messages.at(-1)).toMatchObject({
         stopReason: "error",
-        errorCode: "o_repetitive_output",
+        errorCode: "aurotrone_repetitive_output",
         providerReplay: undefined,
         content: [
           { type: "text", text: "Earlier answer stays intact." },
@@ -171,7 +171,7 @@ describe("configured repetition protection", () => {
     const response = makeAssistantMessage([{ type: "text", text: irregularPhraseLoop }]);
     agent.streamFn = (selectedModel) => reply({ ...response, model: selectedModel.id });
     await agent.prompt("Repeat the test.");
-    expect(agent.state.messages.at(-1)).toMatchObject({ errorCode: "o_repetitive_output" });
+    expect(agent.state.messages.at(-1)).toMatchObject({ errorCode: "aurotrone_repetitive_output" });
     agent.state.model = { ...model, id: "another-model" };
     applyExtraParamsToAgent(agent, config, model.provider, agent.state.model.id);
     await agent.prompt("Deliver the data.");

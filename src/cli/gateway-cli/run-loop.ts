@@ -16,7 +16,7 @@ import { createSubsystemLogger } from "../../logging/subsystem.js";
 import type { GatewayDrainReason } from "../../process/gateway-work-admission.js";
 import { runWithProcessCleanupBudget } from "../../process/supervisor/cleanup-budget.js";
 import { drainGlobalSingletonLifecycleState } from "../../shared/global-singleton.js";
-import { releaseOStateDatabaseCustody } from "../../state/o-state-db-cache.js";
+import { releaseAurotroneStateDatabaseCustody } from "../../state/aurotrone-state-db-cache.js";
 import { shouldPreserveGatewayProcessArgv } from "../gateway-run-argv.js";
 import { handOffGatewayStartupSignals, registerSignalExitOwner } from "../signal-exit-barrier.js";
 import { measureGatewayBootstrapStep } from "../startup-trace.js";
@@ -58,7 +58,7 @@ export async function runGatewayLoop(params: GatewayRunLoopParams): Promise<numb
   const ownsProcessLifecycle = params.ownsProcessLifecycle === true;
   startDiagnosticsTimeline(ownsProcessLifecycle);
   if (process.title === "aurotrone" && !shouldPreserveGatewayProcessArgv(process.argv)) {
-    process.title = "o-gateway";
+    process.title = "aurotrone-gateway";
   }
   const initial = await prepareGatewayRunLoop(params, gatewayLog);
   const {
@@ -465,7 +465,7 @@ export async function runGatewayLoop(params: GatewayRunLoopParams): Promise<numb
     const isStandaloneUpdate = Boolean(foregroundHandoff) || (isUpdateRestart && !supervisorMode);
     if (isStandaloneUpdate) {
       await cleanup.drainProcessResources();
-      await releaseOStateDatabaseCustody();
+      await releaseAurotroneStateDatabaseCustody();
     }
     const respawn = isStandaloneUpdate
       ? eagerLifecycleRuntime.respawnGatewayProcessForUpdate(respawnOptions)

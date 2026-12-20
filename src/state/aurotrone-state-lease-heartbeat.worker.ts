@@ -17,16 +17,16 @@ import { exchangeSqliteDatabaseAdmissions } from "../infra/sqlite-worker-databas
 import { assertExistingDatabaseIdentity } from "../infra/sqlite-worker-identity.js";
 import { serveWorkerMemorySamples } from "../infra/worker-memory.js";
 import { getFileLockProcessStartTime } from "../shared/pid-alive.js";
-import { stateEngineInput } from "./o-state-db-engine-input.js";
+import { stateEngineInput } from "./aurotrone-state-db-engine-input.js";
 import {
   openTrackedStateDatabase,
   closeTrackedStateDatabase,
   readTrackedStateDatabaseIdentity,
-} from "./o-state-db-handle.js";
+} from "./aurotrone-state-db-handle.js";
 import {
-  createOStateLeaseLostError,
-  OStateLeaseError,
-} from "./o-state-lease-error.js";
+  createAurotroneStateLeaseLostError,
+  AurotroneStateLeaseError,
+} from "./aurotrone-state-lease-error.js";
 import {
   leaseHeartbeatState as state,
   leaseHeartbeatStartupPhase as startupPhase,
@@ -37,18 +37,18 @@ import {
   type LeaseHeartbeatReply,
   type LeaseHeartbeatParentMessage,
   type LeaseHeartbeatWorkerData,
-} from "./o-state-lease-heartbeat-shared.js";
+} from "./aurotrone-state-lease-heartbeat-shared.js";
 import {
   createStateLeaseRenewalScheduler,
   type StateLeaseRenewal,
   type StateLeaseRenewalOutcome,
-} from "./o-state-lease-renewal.worker.js";
+} from "./aurotrone-state-lease-renewal.worker.js";
 import {
-  readOStateLeaseExpiry,
-  readOStateLeaseLoss,
-  renewOStateLeaseInTransaction,
-} from "./o-state-lease-store.js";
-import { encodeOStateWorkerError } from "./o-state-worker-error.js";
+  readAurotroneStateLeaseExpiry,
+  readAurotroneStateLeaseLoss,
+  renewAurotroneStateLeaseInTransaction,
+} from "./aurotrone-state-lease-store.js";
+import { encodeAurotroneStateWorkerError } from "./aurotrone-state-worker-error.js";
 
 type HeartbeatRegistration = { registration: LeaseHeartbeatWorkerData; port: MessagePort };
 type HeartbeatDatabase = {
@@ -59,7 +59,7 @@ type HeartbeatDatabase = {
 };
 const databases = new Map<string, HeartbeatDatabase>();
 let openExistingStatePostgresConnection:
-  | typeof import("./o-state-db-engine.js").openExistingStatePostgresConnection
+  | typeof import("./aurotrone-state-db-engine.js").openExistingStatePostgresConnection
   | undefined;
 
 async function startHeartbeat(
@@ -71,13 +71,13 @@ async function startHeartbeat(
   let retainedDatabase: HeartbeatDatabase | undefined;
   const databaseKey = JSON.stringify([params.path, params.expectedIdentity]);
   const admissionFailure = (cause: unknown) =>
-    new OStateLeaseError("state lease heartbeat database admission failed", {
+    new AurotroneStateLeaseError("state lease heartbeat database admission failed", {
       code: "AUROTRONE_STATE_LEASE_STORAGE_FAILED",
       loss: { reason: "admission-failed" },
       cause,
     });
   const operationLoss = (error: unknown) =>
-    error instanceof OStateLeaseError && error.loss
+    error instanceof AurotroneStateLeaseError && error.loss
       ? error.loss
       : { reason: "storage-failed" as const };
   function withDatabaseAdmission<T>(operation: () => T): T {
@@ -226,7 +226,7 @@ async function startHeartbeat(
   const observeLoss = () => {
     try {
       return withDatabaseAdmission(() =>
-        readOStateLeaseLoss(retainedDatabase?.database ?? db, params.identity),
+        readAurotroneStateLeaseLoss(retainedDatabase?.database ?? db, params.identity),
       );
     } catch (error) {
       return operationLoss(error);
@@ -278,7 +278,7 @@ async function startHeartbeat(
             if (Atomics.load(shared, state.status) >= state.closed) {
               return undefined;
             }
-            return renewOStateLeaseInTransaction(
+            return renewAurotroneStateLeaseInTransaction(
               db,
               params.identity,
               params.leaseMs,
@@ -348,7 +348,7 @@ async function startHeartbeat(
         return Number(Atomics.load(shared, state.expiresAt));
       }
       assertDatabaseAccess();
-      expiresAt = readOStateLeaseExpiry(db, params.identity);
+      expiresAt = readAurotroneStateLeaseExpiry(db, params.identity);
       if (outcome && "error" in outcome && !isPostgresSqlConnection(db)) {
         retryAt = outcome.retryAt;
       }
@@ -478,20 +478,20 @@ async function startHeartbeat(
           ? renew(true, path)
           : withDatabaseAdmission(() =>
               withHeartbeatDatabase(() =>
-                observeDurableExpiry(readOStateLeaseExpiry(db, params.identity)),
+                observeDurableExpiry(readAurotroneStateLeaseExpiry(db, params.identity)),
               ),
             );
       if (expiresAt === undefined) {
         outcome = "no-current-owned-unexpired-row";
-        throw createOStateLeaseLostError(params.identity, undefined, observeLoss());
+        throw createAurotroneStateLeaseLostError(params.identity, undefined, observeLoss());
       }
       reply = { id: request.id, ok: true, expiresAt };
     } catch (cause) {
       lost = !isSqliteLockError(cause);
       const error =
-        cause instanceof OStateLeaseError
+        cause instanceof AurotroneStateLeaseError
           ? cause
-          : new OStateLeaseError(`failed to ${request.operation} state lease heartbeat`, {
+          : new AurotroneStateLeaseError(`failed to ${request.operation} state lease heartbeat`, {
               code: "AUROTRONE_STATE_LEASE_STORAGE_FAILED",
               loss: operationLoss(cause),
               cause,
@@ -501,7 +501,7 @@ async function startHeartbeat(
         id: request.id,
         ok: false,
         message: error.message,
-        payload: encodeOStateWorkerError(error),
+        payload: encodeAurotroneStateWorkerError(error),
       };
     }
     if (lost) {
@@ -532,7 +532,7 @@ async function startHeartbeat(
       installDatabaseEngineSelection(params.databaseEngineSelection);
     }
     if (stateEngineInput() && !openExistingStatePostgresConnection) {
-      openExistingStatePostgresConnection = (await import("./o-state-db-engine.js"))
+      openExistingStatePostgresConnection = (await import("./aurotrone-state-db-engine.js"))
         .openExistingStatePostgresConnection;
       if (
         Atomics.load(shared, state.status) !== state.starting ||

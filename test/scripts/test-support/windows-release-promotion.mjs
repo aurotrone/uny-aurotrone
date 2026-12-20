@@ -8,8 +8,8 @@ const SCRIPT = resolve("scripts/windows-release-promotion.mjs");
 const SHA = "d".repeat(40);
 const REF = "release-publish/" + SHA.slice(0, 12) + "-123";
 const TAG = "v2026.9.1";
-const REPOSITORY = "o/o";
-const NAMES = ["OCompanion-Setup-arm64.exe", "OCompanion-Setup-x64.exe"];
+const REPOSITORY = "aurotrone/aurotrone";
+const NAMES = ["AurotroneCompanion-Setup-arm64.exe", "AurotroneCompanion-Setup-x64.exe"];
 
 export const windowsPromotionCases = [
   ["final tag on npm beta", "npm-beta", 3, ""],
@@ -98,9 +98,9 @@ export function runWindowsPromotionCase([label, scenario, expectedUploads, refus
     const digests = Object.fromEntries(NAMES.map((name) => [name, "sha256:" + "a".repeat(64)]));
     const receipt = {
       version: 1,
-      kind: "o-release-approval",
+      kind: "aurotrone-release-approval",
       repository: REPOSITORY,
-      parentWorkflow: ".github/workflows/o-release-publish.yml",
+      parentWorkflow: ".github/workflows/aurotrone-release-publish.yml",
       parentRunId: "123",
       parentRunAttempt: "1",
       toolingRef: REF,
@@ -162,8 +162,8 @@ if (args[0] === "attestation") {
   const failed = parent && ["failed", "recovery"].includes(scenario);
   output = {
     id: parent ? 123 : 456, run_attempt: (parent ? changed && scenario === "after-upload-parent" : scenario === "child-attempt") ? 2 : 1,
-    head_branch: ref, head_sha: sha, repository: { full_name: "o/o" },
-    event: "workflow_dispatch", path: ".github/workflows/" + (parent ? "o-release-publish.yml" : "windows-node-release.yml") + "@refs/tags/" + ref,
+    head_branch: ref, head_sha: sha, repository: { full_name: "aurotrone/aurotrone" },
+    event: "workflow_dispatch", path: ".github/workflows/" + (parent ? "aurotrone-release-publish.yml" : "windows-node-release.yml") + "@refs/tags/" + ref,
     status: parent ? "completed" : "in_progress",
     conclusion: parent ? (failed ? "failure" : "success") : null,
   };
@@ -241,7 +241,7 @@ process.stdout.write(JSON.stringify(output));
     assert.equal(result.status, expectedUploads === 3 ? 0 : 1, label + ": " + result.stderr);
     assert.deepEqual(
       uploads,
-      [...NAMES, "OCompanion-SHA256SUMS.txt"].slice(0, expectedUploads),
+      [...NAMES, "AurotroneCompanion-SHA256SUMS.txt"].slice(0, expectedUploads),
       label,
     );
     if (refusal) {

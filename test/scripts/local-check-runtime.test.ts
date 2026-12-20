@@ -56,7 +56,7 @@ it("uses Go profiling without silently ignoring an explicit tsrs request", () =>
 });
 
 it("resolves repo tools from the primary checkout for dependency-less worktrees", () => {
-  const primaryRoot = createTempDir("o-primary-checkout-");
+  const primaryRoot = createTempDir("aurotrone-primary-checkout-");
   const cwd = path.join(primaryRoot, ".codex", "worktrees", "task", "aurotrone");
   const localPath = path.resolve(cwd, "node_modules", ".bin", "oxlint");
   const primaryPath = path.join(primaryRoot, "node_modules", ".bin", "oxlint");
@@ -72,7 +72,7 @@ it("resolves repo tools from the primary checkout for dependency-less worktrees"
 });
 
 it("creates a Windows junction once for declaration dependencies", () => {
-  const cwd = createTempDir("o-primary-toolchain-");
+  const cwd = createTempDir("aurotrone-primary-toolchain-");
   const primaryNodeModules = path.join(cwd, "installed");
   const localNodeModules = path.join(cwd, "node_modules");
   fs.mkdirSync(primaryNodeModules);
@@ -280,7 +280,7 @@ it("defaults only serialized npm preflight core lint on roomy CI hosts", () => {
 });
 
 it("keeps prep and oxlint resource policies separate", () => {
-  const cwd = createTempDir("o-oxlint-go-limit-");
+  const cwd = createTempDir("aurotrone-oxlint-go-limit-");
   fs.mkdirSync(path.join(cwd, ".git"));
   const capturePath = path.join(cwd, "children.jsonl");
   const oxlintPath = path.join(cwd, "node_modules", ".bin", "oxlint");
@@ -355,7 +355,7 @@ function fixture(native = false) {
   ]) {
     vi.stubEnv(key, undefined);
   }
-  const root = fs.realpathSync(createTempDir("o-toolchain-ownership-"));
+  const root = fs.realpathSync(createTempDir("aurotrone-toolchain-ownership-"));
   const checkout = path.join(root, "checkout");
   const configured = " modules";
   const modules = path.join(root, native ? "checkout/ modules" : "primary/node_modules");

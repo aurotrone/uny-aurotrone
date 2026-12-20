@@ -1,5 +1,5 @@
 import type { SessionToolOverrides } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { BundleMcpDiagnostic } from "../plugins/bundle-mcp.types.js";
 import type { PluginManifestRegistry } from "../plugins/manifest-registry.js";
 
@@ -26,7 +26,7 @@ export type LoadCodexBundleMcpThreadConfigParams = {
     signal?: AbortSignal;
   };
   preparationOnly?: true;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   toolsEnabled?: boolean;
   disableTools?: boolean;
   toolsAllow?: string[];

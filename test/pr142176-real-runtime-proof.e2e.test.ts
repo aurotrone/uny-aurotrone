@@ -74,7 +74,7 @@ it(
   "retries a pre-dispatch tool-call rejection through the real transport and recovers",
   { timeout: 90_000 },
   async () => {
-    const fixture = await createFixture("o-pr142176-proof-", TOKEN);
+    const fixture = await createFixture("aurotrone-pr142176-proof-", TOKEN);
     const { configPath } = fixture;
     let providerServer: ReturnType<typeof createServer> | undefined;
     let gateway: Awaited<ReturnType<typeof startGatewayWithClient>> | undefined;

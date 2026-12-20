@@ -4,7 +4,7 @@ import {
   resolveConfiguredAcpBindingSpecFromRecord,
 } from "../../acp/persistent-bindings.types.js";
 import type { AgentDefaultsConfig } from "../../config/types.agent-defaults.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import { clearActivePluginRegistry, setActivePluginRegistry } from "../../plugins/runtime.js";
 import { createChannelTestPluginBase } from "../../test-utils/channel-plugins.js";
@@ -23,7 +23,7 @@ const binding = {
     peer: { kind: "channel" as const, id: conversation.conversationId },
   },
 };
-function createConfig(options?: { accountId?: string; route?: boolean }): OConfig {
+function createConfig(options?: { accountId?: string; route?: boolean }): AurotroneConfig {
   const { type: _type, ...route } = binding;
   return {
     agents: { entries: { main: {}, codex: {} } },
@@ -57,7 +57,7 @@ function publishPlugin(matches = true) {
   setActivePluginRegistry(registry);
   return plugin;
 }
-const resolveRecord = (cfg: OConfig) =>
+const resolveRecord = (cfg: AurotroneConfig) =>
   bindingRegistry.resolveConfiguredBindingRecord({ cfg, ...conversation });
 beforeEach(() => setActivePluginRegistry(createEmptyPluginRegistry()));
 afterEach(() => clearActivePluginRegistry());
@@ -103,7 +103,7 @@ it("uses the current loaded channel plugin after replacement", () => {
 });
 
 const model = "ollama-cloud/glm-5.2:cloud";
-function thinkingConfig(defaults: AgentDefaultsConfig, thinkingDefault?: "high"): OConfig {
+function thinkingConfig(defaults: AgentDefaultsConfig, thinkingDefault?: "high"): AurotroneConfig {
   return {
     session: { mainKey: "main", scope: "per-sender" },
     agents: {

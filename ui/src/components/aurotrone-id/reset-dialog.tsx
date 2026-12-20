@@ -8,21 +8,21 @@ import {
   type ResetImpact,
   type ResetReplies,
   type ResetStatus,
-} from "../../../../src/shared/o-id-reset.ts";
+} from "../../../../src/shared/aurotrone-id-reset.ts";
 import type { GatewayBrowserClient, GatewayEventListener } from "../../api/gateway.ts";
 import type { ApplicationGateway } from "../../app/gateway.ts";
-import { registerOIdDialogsEnglish } from "../../i18n/locales/en-o-id-dialogs.ts";
-import { registerOIdEnglish } from "../../i18n/locales/en-o-id.ts";
+import { registerAurotroneIdDialogsEnglish } from "../../i18n/locales/en-aurotrone-id-dialogs.ts";
+import { registerAurotroneIdEnglish } from "../../i18n/locales/en-aurotrone-id.ts";
 import { copyToClipboard } from "../../lib/clipboard.ts";
 import { formatUiError } from "../../lib/format-error.ts";
-import { AurotroneIdFeatureSignal } from "../../lib/o-id/feature-lifetime.ts";
+import { openAuroIdFeatureSignal } from "../../lib/aurotrone-id/feature-lifetime.ts";
 import { registerEnglishCatalog, t } from "../../lib/reactive/i18n.ts";
 import { AutomationResetReview } from "../automation-reset-review.tsx";
 import { withPromiseModalHost } from "../promise-modal-host.ts";
 import { QrCode } from "../solid/qr-code.tsx";
 
-registerEnglishCatalog(registerOIdDialogsEnglish);
-registerEnglishCatalog(registerOIdEnglish);
+registerEnglishCatalog(registerAurotroneIdDialogsEnglish);
+registerEnglishCatalog(registerAurotroneIdEnglish);
 
 const labels = {
   idle: "resetLoading",
@@ -52,22 +52,22 @@ function Impact(props: { impact: ResetImpact; confirm: (checked: boolean) => voi
     ] as const;
   return (
     <>
-      <strong>{props.impact.hostname ?? t("oId.resetUnknown")}</strong>
-      <p>{t("oId.resetImpact")}</p>
+      <strong>{props.impact.hostname ?? t("aurotroneId.resetUnknown")}</strong>
+      <p>{t("aurotroneId.resetImpact")}</p>
       <dl class="id-reset__counts">
         <For each={counts()}>
           {([key, count]) => (
             <div>
-              <dt>{t(`oId.${key}`)}</dt>
-              <dd>{count ?? t("oId.resetUnknown")}</dd>
+              <dt>{t(`aurotroneId.${key}`)}</dt>
+              <dd>{count ?? t("aurotroneId.resetUnknown")}</dd>
             </div>
           )}
         </For>
       </dl>
-      <p>{t("oId.resetWork")}</p>
+      <p>{t("aurotroneId.resetWork")}</p>
       <label class="id-reset__confirm">
         <input type="checkbox" onChange={(event) => props.confirm(event.currentTarget.checked)} />
-        {t("oId.resetConfirm")}
+        {t("aurotroneId.resetConfirm")}
       </label>
     </>
   );
@@ -80,10 +80,10 @@ function Approval(props: { status: ResetStatus }) {
   };
   return (
     <>
-      <p>{t("oId.resetInstructions")}</p>
+      <p>{t("aurotroneId.resetInstructions")}</p>
       <Show when={props.status.code}>
         {(code) => (
-          <div class="o-id-approval__number">
+          <div class="aurotrone-id-approval__number">
             <span class="mono">{code()}</span>
           </div>
         )}
@@ -91,19 +91,19 @@ function Approval(props: { status: ResetStatus }) {
       <Show when={props.status.expiresAtMs}>
         {(expires) => (
           <span class="muted">
-            {t("oId.resetExpires", { time: new Date(expires()).toLocaleTimeString() })}
+            {t("aurotroneId.resetExpires", { time: new Date(expires()).toLocaleTimeString() })}
           </span>
         )}
       </Show>
       <Show when={props.status.approveUrl}>
         {(url) => (
           <div class="id-reset__approval">
-            <QrCode value={url()} size="116px" label={t("oId.resetQr")} />
+            <QrCode value={url()} size="116px" label={t("aurotroneId.resetQr")} />
             <div>
               <span class="mono">{url()}</span>
               <div class="id-reset__copy">
                 <button type="button" class="btn btn--sm" onClick={() => void copy(url())}>
-                  {t("oId.resetCopyUrl")}
+                  {t("aurotroneId.resetCopyUrl")}
                 </button>
                 <Show when={props.status.code}>
                   {(code) => (
@@ -132,9 +132,9 @@ export function showResetDialog({ gateway, client, revision }: ResetTarget) {
     gateway.snapshot.client === client &&
     gateway.connectionRevision === revision;
   const request = <A extends keyof ResetReplies>(action: A) =>
-    client.request<ResetReplies[A]>("oId.reset", { action });
+    client.request<ResetReplies[A]>("aurotroneId.reset", { action });
   return withPromiseModalHost<boolean>(
-    { signal: AurotroneIdFeatureSignal(), value: false },
+    { signal: openAuroIdFeatureSignal(), value: false },
     (modal) => {
       modal.render(() => {
         const [impact, setImpact] = createSignal<ResetImpact | null>(null);
@@ -218,7 +218,7 @@ export function showResetDialog({ gateway, client, revision }: ResetTarget) {
           } catch (cause) {
             if (!modal.settled) {
               setImpact(null);
-              setError(formatUiError(cause, t("oId.resetError")));
+              setError(formatUiError(cause, t("aurotroneId.resetError")));
             }
           } finally {
             active = false;
@@ -233,7 +233,7 @@ export function showResetDialog({ gateway, client, revision }: ResetTarget) {
         };
         const onGatewayEvent: GatewayEventListener = ({ event, payload }) => {
           if (
-            event === "oId.people.changed" &&
+            event === "aurotroneId.people.changed" &&
             asNullableRecord(payload)?.activityOnly !== true
           ) {
             void update("status");
@@ -253,18 +253,18 @@ export function showResetDialog({ gateway, client, revision }: ResetTarget) {
           };
         });
         return (
-          <o-modal-dialog
-            class="o-id-owner-dialog"
-            label={t("oId.resetRemoteAccess")}
+          <aurotrone-modal-dialog
+            class="aurotrone-id-owner-dialog"
+            label={t("aurotroneId.resetRemoteAccess")}
             onModal-cancel={close}
           >
-            <div class="exec-approval-card o-id-devices id-reset">
-              <h2 class="o-id-devices__title">{t("oId.resetRemoteAccess")}</h2>
+            <div class="exec-approval-card aurotrone-id-devices id-reset">
+              <h2 class="aurotrone-id-devices__title">{t("aurotroneId.resetRemoteAccess")}</h2>
               <div class="id-reset__body">
                 <Show when={error()}>
                   {(detail) => (
                     <div class="callout danger" role="alert">
-                      {t("oId.resetError")} {detail()}
+                      {t("aurotroneId.resetError")} {detail()}
                     </div>
                   )}
                 </Show>
@@ -274,15 +274,15 @@ export function showResetDialog({ gateway, client, revision }: ResetTarget) {
                     keyed
                     fallback={
                       <>
-                        <strong role="status">{t(`oId.${labels[state()]}`)}</strong>
+                        <strong role="status">{t(`aurotroneId.${labels[state()]}`)}</strong>
                         <Show when={state() === "waiting_keys"}>
                           <Approval status={status()} />
                         </Show>
                         <Show when={state() === "publication_pending"}>
-                          <p>{t("oId.resetClosed")}</p>
+                          <p>{t("aurotroneId.resetClosed")}</p>
                         </Show>
                         <Show when={state() === "published"}>
-                          <p>{t("oId.resetEnroll")}</p>
+                          <p>{t("aurotroneId.resetEnroll")}</p>
                           <AutomationResetReview gateway={gateway} />
                         </Show>
                         <Show when={status().error}>
@@ -300,7 +300,7 @@ export function showResetDialog({ gateway, client, revision }: ResetTarget) {
                   </Show>
                 </Show>
               </div>
-              <o-modal-actions class="exec-approval-actions">
+              <aurotrone-modal-actions class="exec-approval-actions">
                 <button type="button" class="btn" onClick={close}>
                   {t("common.close")}
                 </button>
@@ -311,7 +311,7 @@ export function showResetDialog({ gateway, client, revision }: ResetTarget) {
                     disabled={busy()}
                     onClick={() => void update("status")}
                   >
-                    {t("oId.resetCheck")}
+                    {t("aurotroneId.resetCheck")}
                   </button>
                 </Show>
                 <Show when={!error()}>
@@ -322,7 +322,7 @@ export function showResetDialog({ gateway, client, revision }: ResetTarget) {
                       disabled={busy() || confirmed() !== impact()}
                       onClick={() => void update("start")}
                     >
-                      {t("oId.resetStart")}
+                      {t("aurotroneId.resetStart")}
                     </button>
                   </Show>
                   <Show when={canCancelReset(state())}>
@@ -332,7 +332,7 @@ export function showResetDialog({ gateway, client, revision }: ResetTarget) {
                       disabled={busy()}
                       onClick={() => void update("cancel")}
                     >
-                      {t("oId.resetCancel")}
+                      {t("aurotroneId.resetCancel")}
                     </button>
                   </Show>
                   <Show when={state() !== "idle" && !resetInProgress(state())}>
@@ -342,13 +342,13 @@ export function showResetDialog({ gateway, client, revision }: ResetTarget) {
                       disabled={busy()}
                       onClick={() => void update("review")}
                     >
-                      {t(state() === "published" ? "oId.resetNew" : "common.retry")}
+                      {t(state() === "published" ? "aurotroneId.resetNew" : "common.retry")}
                     </button>
                   </Show>
                 </Show>
-              </o-modal-actions>
+              </aurotrone-modal-actions>
             </div>
-          </o-modal-dialog>
+          </aurotrone-modal-dialog>
         );
       });
     },

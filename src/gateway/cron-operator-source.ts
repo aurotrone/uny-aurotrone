@@ -16,8 +16,8 @@ import {
   operatorScopeSatisfied,
   intersectOperatorScopes,
 } from "../shared/operator-scope-compat.js";
-import { sameScheduleLineage } from "./o-id/schedule-lineage.js";
-import { isSameOIdTunnelPrincipal } from "./o-id/tunnel-principal.js";
+import { sameScheduleLineage } from "./aurotrone-id/schedule-lineage.js";
+import { isSameAurotroneIdTunnelPrincipal } from "./aurotrone-id/tunnel-principal.js";
 import {
   AutomationEditError,
   OperatorRefusalError,
@@ -46,7 +46,7 @@ export async function restoreCronOperatorSource(params: {
   deliveryAttemptFence: CronCompletionDeliveryFence | null;
   sourceGuard?: () => void;
 }) {
-  if (params.job.AurotroneIdSuspension) {
+  if (params.job.openAuroIdSuspension) {
     throw new CronOperatorSourceError("Reauthorize this automation after the Aurotrone ID reset.");
   }
   if (!params.job.operatorSource) {
@@ -94,17 +94,17 @@ export async function restoreCronOperatorSource(params: {
       if (
         context.resolveGatewayContext?.() !== context ||
         !current ||
-        current.AurotroneIdSuspension ||
+        current.openAuroIdSuspension ||
         current.operatorSource?.executionRevision !==
           resolveCronOperatorExecutionRevision(current) ||
         tryResolveCronJobEffectiveAgentId(current, context.cron.getDefaultAgentId()) !==
           source.agentId ||
         (target && target.agentId !== source.agentId) ||
         (source.kind !== "gateway" &&
-          ((current.payload.kind !== "agentTurn" && !source.snapshot.oIdPrincipal) ||
+          ((current.payload.kind !== "agentTurn" && !source.snapshot.aurotroneIdPrincipal) ||
             !(
               (policy?.mode === "account" && policy.ownerSessionKey === source.sessionKey) ||
-              (source.snapshot.oIdPrincipal &&
+              (source.snapshot.aurotroneIdPrincipal &&
                 current.schedule.kind === "stream" &&
                 current.payload.kind === "command")
             ) ||
@@ -219,8 +219,8 @@ export function retainCronControlSource<T extends CronSourceCapture>(params: {
   }
   const replaceRemovedDevice = params.ownerDeviceAction === "replace";
   if (replaceRemovedDevice) {
-    const original = previous.source.snapshot.oIdPrincipal;
-    const replacement = fresh?.snapshot.oIdPrincipal;
+    const original = previous.source.snapshot.aurotroneIdPrincipal;
+    const replacement = fresh?.snapshot.aurotroneIdPrincipal;
     if (
       !original?.authority ||
       !replacement?.authority ||
@@ -244,7 +244,7 @@ export function retainCronControlSource<T extends CronSourceCapture>(params: {
       ((params.job.schedule.kind === "on-exit" || params.patch.schedule.kind === "on-exit") &&
         !isDeepStrictEqual(params.job.schedule, params.patch.schedule)));
   const controlOnly =
-    !params.job.AurotroneIdSuspension &&
+    !params.job.openAuroIdSuspension &&
     !params.job.requiresOperatorSource &&
     !processDefinition &&
     (params.ownerDeviceAction === "control" ||
@@ -255,15 +255,15 @@ export function retainCronControlSource<T extends CronSourceCapture>(params: {
   if (
     !participantControl &&
     (!fresh ||
-      (previous.source.kind !== "gateway" && !previous.source.snapshot.oIdPrincipal))
+      (previous.source.kind !== "gateway" && !previous.source.snapshot.aurotroneIdPrincipal))
   ) {
     return params.capture;
   }
   const sameRequester =
     !participantControl && previous.source.snapshot.profileId === fresh?.snapshot.profileId;
-  const sameDevice = isSameOIdTunnelPrincipal(
-    previous.source.snapshot.oIdPrincipal,
-    fresh?.snapshot.oIdPrincipal,
+  const sameDevice = isSameAurotroneIdTunnelPrincipal(
+    previous.source.snapshot.aurotroneIdPrincipal,
+    fresh?.snapshot.aurotroneIdPrincipal,
   );
   if (sameRequester && !controlOnly && !replaceRemovedDevice) {
     return params.capture;

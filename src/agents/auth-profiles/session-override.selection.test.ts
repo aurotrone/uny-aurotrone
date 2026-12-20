@@ -5,8 +5,8 @@ import {
   replaceSessionEntry,
 } from "../../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
-import type { OTestState } from "../../test-utils/o-test-state.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   createApiKeyCredential,
   createOAuthRefreshCredential,
@@ -23,7 +23,7 @@ import {
 
 const OAUTH_PROFILE_ID = "openai:subscription";
 
-function withProfiles(run: (state: OTestState) => Promise<void>) {
+function withProfiles(run: (state: AurotroneTestState) => Promise<void>) {
   return withAuthState(async (state) => {
     authStoreMocks.state.hasSource = true;
     authStoreMocks.state.store = {
@@ -48,12 +48,12 @@ function automatic(overrides: Partial<SessionEntry> = {}) {
 }
 
 async function select(
-  state: OTestState,
+  state: AurotroneTestState,
   params: {
     sessionEntry?: SessionEntry;
     configuredProfileId?: string;
     modelId?: string;
-    cfg?: OConfig;
+    cfg?: AurotroneConfig;
   },
 ) {
   const sessionEntry = params.sessionEntry ?? { sessionId: "s1", updatedAt: 1 };
@@ -109,7 +109,7 @@ it.each(["openai:removed", "amazon-bedrock:default"])(
   (profileId) =>
     withProfiles(async (state) => {
       const missing = profileId === "openai:removed";
-      const cfg: OConfig = missing
+      const cfg: AurotroneConfig = missing
         ? {}
         : {
             auth: { profiles: { [profileId]: { provider: "amazon-bedrock", mode: "aws-sdk" } } },

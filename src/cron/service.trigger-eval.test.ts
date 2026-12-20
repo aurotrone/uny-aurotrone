@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
 import { operatorRecoverySnapshotFixture } from "../gateway/server/client-fixtures.test-support.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
@@ -170,7 +170,7 @@ async function runWhenDue(cron: CronService, jobId: string) {
 }
 
 function rejectCronRowWrite(jobId: string) {
-  const database = openOStateDatabase().db;
+  const database = openAurotroneStateDatabase().db;
   database.exec(`
     CREATE TRIGGER reject_watcher_row
     BEFORE UPDATE ON cron_jobs
@@ -261,7 +261,7 @@ async function finishWatcherRun(
   expect(readHistory(h.storePath, jobId)).toEqual(history);
   expect(inspectActiveCronRunReceipt({ storePath: h.storePath, jobId })).toBeUndefined();
   expect(
-    openOStateDatabase()
+    openAurotroneStateDatabase()
       .db.prepare("SELECT status FROM cron_run_receipts WHERE receipt_id = ?")
       .get(receipt.receiptId),
   ).toMatchObject({ status: "ok" });

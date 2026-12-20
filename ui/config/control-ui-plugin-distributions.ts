@@ -68,7 +68,7 @@ export function controlUiPluginDistributionsPlugin(repoRoot: string, inputs: Set
               }
               const manifest = JSON.parse(
                 fs.readFileSync(
-                  path.join(repoRoot, "extensions", entry.id, "o.plugin.json"),
+                  path.join(repoRoot, "extensions", entry.id, "aurotrone.plugin.json"),
                   "utf8",
                 ),
               );
@@ -95,7 +95,7 @@ export function controlUiPluginDistributionsPlugin(repoRoot: string, inputs: Set
       };
       for (const id of directories.toSorted()) {
         const rootDir = path.join(directory, id);
-        const manifestPath = path.join(rootDir, "o.plugin.json");
+        const manifestPath = path.join(rootDir, "aurotrone.plugin.json");
         if (!fs.existsSync(manifestPath)) {
           continue;
         }

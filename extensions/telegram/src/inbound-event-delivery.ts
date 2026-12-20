@@ -1,4 +1,4 @@
-import { createInboundEventDeliveryCorrelation } from "o/plugin-sdk/inbound-event-delivery";
+import { createInboundEventDeliveryCorrelation } from "aurotrone/plugin-sdk/inbound-event-delivery";
 import { parseTelegramTarget } from "./targets.js";
 
 export const telegramInboundEventDelivery = createInboundEventDeliveryCorrelation({

@@ -69,20 +69,20 @@ type SessionQueue = {
   wakeRetry?: { waiters: Map<() => void, number>; flush: (slots?: number) => void };
 };
 
-const SYSTEM_EVENT_QUEUES_KEY = Symbol.for("o.systemEvents.queues");
+const SYSTEM_EVENT_QUEUES_KEY = Symbol.for("aurotrone.systemEvents.queues");
 
 const receiptSettlements = resolveGlobalSingleton(
-  Symbol.for("o.systemEvents.receiptSettlements"),
+  Symbol.for("aurotrone.systemEvents.receiptSettlements"),
   () => new WeakMap<SystemEvent, (adopted: boolean) => void>(),
 );
 
 const wakeEvents = resolveGlobalSingleton(
-  Symbol.for("o.systemEvents.wakeEvents"),
+  Symbol.for("aurotrone.systemEvents.wakeEvents"),
   () => new WeakSet<SystemEvent>(),
 );
 
 const systemEventIdentities = resolveGlobalSingleton(
-  Symbol.for("o.systemEvents.identities"),
+  Symbol.for("aurotrone.systemEvents.identities"),
   () => new WeakMap<SystemEvent, string>(),
 );
 
@@ -115,7 +115,7 @@ type AutomationNoticeOwner = {
 };
 
 const turnOwners = resolveGlobalSingleton(
-  Symbol.for("o.systemEvents.turnOwners"),
+  Symbol.for("aurotrone.systemEvents.turnOwners"),
   () =>
     new WeakMap<
       SystemEvent,

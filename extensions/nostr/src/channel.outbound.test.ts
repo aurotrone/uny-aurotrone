@@ -1,12 +1,12 @@
 import {
   buildChannelInboundEventContext,
   type dispatchInboundDirectDm as DispatchInboundDirectDm,
-} from "o/plugin-sdk/channel-inbound";
+} from "aurotrone/plugin-sdk/channel-inbound";
 import {
   createPluginRuntimeMock,
   createStartAccountContext,
-} from "o/plugin-sdk/channel-test-helpers";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { nostrPlugin } from "./channel.js";
 import { getActiveNostrBuses, nostrOutboundAdapter, startNostrGatewayAccount } from "./gateway.js";
@@ -32,8 +32,8 @@ vi.mock("./nostr-bus.js", () => ({
   DEFAULT_RELAYS: ["wss://relay.example.com"],
   startNostrBus: mocks.startNostrBus,
 }));
-vi.mock("o/plugin-sdk/channel-inbound", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/channel-inbound")>()),
+vi.mock("aurotrone/plugin-sdk/channel-inbound", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/channel-inbound")>()),
   dispatchInboundDirectDm: mocks.dispatchInboundDirectDm,
 }));
 
@@ -65,7 +65,7 @@ async function startGateway({
   bus = createMockNostrBus(eventId),
 }: {
   account?: ReturnType<typeof buildResolvedNostrAccount>;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   bus?: Bus;
 } = {}) {
   const abort = new AbortController();
@@ -237,7 +237,7 @@ describe("nostr inbound", () => {
 });
 
 describe("nostr outbound", () => {
-  const project = (text: string, cfg: OConfig = {}) =>
+  const project = (text: string, cfg: AurotroneConfig = {}) =>
     nostrPlugin.outbound!.sanitizeText!({ text, payload: { text }, cfg });
 
   it("projects a trace-only reply to empty text, which sendText rejects", async () => {

@@ -80,8 +80,8 @@ export async function runInteractiveUpdateFailureAction(
           action === "browser"
             ? "Prepare a browser link to review and submit this report yourself?"
             : action === "status"
-              ? "Check whether this report was submitted to o/o?"
-              : "Submit this sanitized report to o/o now?",
+              ? "Check whether this report was submitted to aurotrone/aurotrone?"
+              : "Submit this sanitized report to aurotrone/aurotrone now?",
         initialValue: false,
       });
       if (isCancel(confirmed) || !confirmed) {

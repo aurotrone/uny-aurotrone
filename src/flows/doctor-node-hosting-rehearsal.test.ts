@@ -1,12 +1,12 @@
 import path from "node:path";
 import { expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { buildUpdateRehearsalPathEnv } from "../infra/update-rehearsal-paths.js";
 import { resolveInitialDoctorHealthContributions } from "./doctor-health-contributions-initial.js";
 import { runDoctorLintChecks } from "./doctor-lint-flow.js";
 
 it("keeps real onboarding warnings but omits the rehearsal's synthetic loopback finding", async () => {
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     gateway: { bind: "loopback", auth: { mode: "token", token: "synthetic-token" } },
     tools: { exec: { host: "node" } },
     plugins: { entries: { "device-pair": { enabled: false } } },

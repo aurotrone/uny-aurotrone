@@ -2,8 +2,8 @@ import { DatabaseSync } from "node:sqlite";
 import { afterEach, expect, it, vi } from "vitest";
 import { disposeNodeSqliteDependents } from "../infra/kysely-sync-cache-state.js";
 import { requestSqliteWorkerOperationAdmission } from "../infra/sqlite-worker-operation-admission.js";
-import { assertOStateLeasesWorkerOwnedInTransaction as assertOwned } from "./o-state-lease-worker.js";
-import type { OStateLeaseIdentity } from "./o-state-lease.types.js";
+import { assertAurotroneStateLeasesWorkerOwnedInTransaction as assertOwned } from "./aurotrone-state-lease-worker.js";
+import type { AurotroneStateLeaseIdentity } from "./aurotrone-state-lease.types.js";
 
 vi.mock("../infra/sqlite-worker-operation-admission.js", () => ({
   requestSqliteWorkerOperationAdmission: vi.fn(),
@@ -28,7 +28,7 @@ function fixture() {
   db.exec(
     "CREATE TABLE state_leases (scope TEXT, lease_key TEXT, owner TEXT, expires_at INTEGER); CREATE TABLE writes (value TEXT)",
   );
-  const identities: [OStateLeaseIdentity, OStateLeaseIdentity] = [
+  const identities: [AurotroneStateLeaseIdentity, AurotroneStateLeaseIdentity] = [
     { scope: "skill-collection", key: "main", owner: "collection-owner" },
     { scope: "skill-workshop-target", key: "main:target", owner: "target-owner" },
   ];

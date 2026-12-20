@@ -5,13 +5,13 @@ import {
 } from "agentprofiles";
 import { describe, expect, expectTypeOf, it } from "vitest";
 import { isRecordedModelFallbackStop } from "./model-fallback-stop.js";
-import { prepareOModelProfiles } from "./model-profile.js";
+import { prepareAurotroneModelProfiles } from "./model-profile.js";
 import type { PreparedModelProfile, PreparedTaskModelProfile } from "./model-profile.types.js";
 import { BASE_MODEL_PROFILE_YAML } from "./model-profiles/base.generated.js";
 import { resolveBuiltInModelProfile } from "./model-profiles/built-in.js";
 
 const route = { providerId: "fixture", canonicalModelId: "shared", runtime: "embedded" } as const;
-const baseId = "o/base";
+const baseId = "aurotrone/base";
 const leafId = "fixture/tasks";
 
 function prepareTasks(requiredOwners: AgentProfileV2Resource["requiredOwners"] = []) {
@@ -54,7 +54,7 @@ function prepareTasks(requiredOwners: AgentProfileV2Resource["requiredOwners"] =
       },
     },
   ];
-  return prepareOModelProfiles(
+  return prepareAurotroneModelProfiles(
     {
       schemaVersion: 2,
       profiles,
@@ -121,11 +121,11 @@ describe("task-aware model profiles", () => {
     expect(decision.context).toEqual(context);
     expect(decision.behavior).toBeUndefined();
     expect(decision.diagnostics).toContainEqual({
-      profileId: "o/qwen-4-max",
-      reason: "o/qwen-4-max:mismatch:task",
+      profileId: "aurotrone/qwen-4-max",
+      reason: "aurotrone/qwen-4-max:mismatch:task",
     });
     expect(decision).not.toHaveProperty("toolSearch");
-    expectFallbackStop(() => resolveBuiltInModelProfile(context, { agent: "o/qwen-4-max" }));
+    expectFallbackStop(() => resolveBuiltInModelProfile(context, { agent: "aurotrone/qwen-4-max" }));
   });
 
   it("checks only the selected task's requirements on a shared model", () => {
@@ -261,11 +261,11 @@ describe("task-aware model profiles", () => {
   });
 
   it("refuses an inherited embedded chat owner requirement for an embedded media task", () => {
-    const required = prepareTasks([{ namespace: "o.ai", schemaVersion: 1 }]);
+    const required = prepareTasks([{ namespace: "aurotrone.ai", schemaVersion: 1 }]);
     const error = expectFallbackStop(() => required({ ...route, task: "transcription" }));
     expect(error).toMatchObject({
       message:
-        "Model profile fixture/tasks requires unsupported owner o.ai schema version 1.",
+        "Model profile fixture/tasks requires unsupported owner aurotrone.ai schema version 1.",
     });
   });
 

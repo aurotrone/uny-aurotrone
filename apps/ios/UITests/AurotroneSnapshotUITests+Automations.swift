@@ -1,13 +1,13 @@
 import UIKit
 import XCTest
 
-extension OSnapshotUITests {
+extension AurotroneSnapshotUITests {
     /// Rows scrolled under a sidebar destination's bar fade out; they never meet an opaque band and a hairline.
     func testAutomationsListFadesUnderItsBar() throws {
         let target = ScreenshotTarget(initialTab: "chat", initialDestination: "cron", name: "automations-scroll-edge")
         for appearance in ["dark", "light"] {
             self.launchApp(for: target, appearance: appearance, additionalArguments: [
-                "--o-info-populated", "--o-automations-long-list",
+                "--aurotrone-info-populated", "--aurotrone-automations-long-list",
             ])
             let app = try XCTUnwrap(self.app)
             let add = app.buttons["New automation"]

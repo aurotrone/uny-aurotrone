@@ -6,7 +6,7 @@ import { openNodeSqliteDatabase } from "../node-sqlite.js";
 
 const localStores = new Map([
   [
-    path.join("state", "o-quarantine.sqlite"),
+    path.join("state", "aurotrone-quarantine.sqlite"),
     ["agent_integrity_verifications", "quarantined_databases"],
   ],
   [
@@ -38,14 +38,14 @@ export function inspectPostgresCliStore(database: string, stateDir: string, labe
   expect(
     db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name").all(),
     `${label} left application tables in ${relative}`,
-  ).toEqual((local ?? ["o_engine_anchor"]).map((name) => ({ name })));
+  ).toEqual((local ?? ["aurotrone_engine_anchor"]).map((name) => ({ name })));
   if (local) {
     if (relative === path.join("client", "credentials.sqlite")) {
       expect(db.prepare("PRAGMA user_version").get()).toEqual({ user_version: 1 });
     }
     return undefined;
   }
-  const identity = db.prepare("SELECT engine, schema FROM o_engine_anchor").get();
+  const identity = db.prepare("SELECT engine, schema FROM aurotrone_engine_anchor").get();
   expect(identity?.engine).toBe("postgres");
   return String(identity?.schema);
 }

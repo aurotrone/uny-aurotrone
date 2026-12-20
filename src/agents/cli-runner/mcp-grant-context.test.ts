@@ -17,7 +17,7 @@ function buildGrant(
     sourceReplyDeliveryMode: "message_tool_only",
     messageProvider: "telegram",
     currentChannelId: "telegram:chat123",
-    cliToolAvailability: { native: [], Aurotrone: ["message"] },
+    cliToolAvailability: { native: [], openAuro: ["message"] },
     ...overrides,
     ...(delegationCapability ? buildCliMcpDelegationCapabilityBinding(delegationCapability) : {}),
   } as RunCliAgentParams;
@@ -114,7 +114,7 @@ describe("buildCliMcpGrantContext", () => {
     { inputProvenance: { kind: "inter_session", sourceTool: "sessions_send" } },
     { sourceReplyDeliveryMode: "automatic" },
     { cliToolAvailability: undefined },
-    { cliToolAvailability: { native: [], Aurotrone: ["message", "read"] } },
+    { cliToolAvailability: { native: [], openAuro: ["message", "read"] } },
   ])("does not stamp source-only authority for %j", (overrides) => {
     const grant = buildGrant(overrides);
     expect(grant.sourceReplyOnly).toBeUndefined();

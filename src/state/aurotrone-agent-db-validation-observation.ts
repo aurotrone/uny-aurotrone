@@ -3,14 +3,14 @@ import path from "node:path";
 import { observeOwnedDirectory } from "../infra/owned-directory-observation.js";
 import { assertDatabaseFileIdentity } from "../infra/sqlite-worker-identity.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
-import type { OAgentDatabaseValidation } from "./o-agent-db-validation-facts.js";
+import type { AurotroneAgentDatabaseValidation } from "./aurotrone-agent-db-validation-facts.js";
 
 const validationObservations = resolveGlobalSingleton<
   Map<string, { close(): void; revalidate(): Promise<void>; ready?: Promise<void> }>
->(Symbol.for("o.agentDatabaseValidationObservations"), () => new Map());
+>(Symbol.for("aurotrone.agentDatabaseValidationObservations"), () => new Map());
 
 export function createAgentValidationObservation(
-  readValidation: (pathname: string) => OAgentDatabaseValidation | undefined,
+  readValidation: (pathname: string) => AurotroneAgentDatabaseValidation | undefined,
   invalidate: (pathname: string, identity: string) => void,
 ) {
   function releaseValidationObservation(pathname: string): void {

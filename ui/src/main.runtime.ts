@@ -1,4 +1,4 @@
-import { mountOApp } from "./app/app-root.tsx";
+import { mountAurotroneApp } from "./app/app-root.tsx";
 import type { prepareApplicationStartup } from "./app/bootstrap-connection.ts";
 import { bootstrapApplication } from "./app/bootstrap.ts";
 import type { EarlyApplicationGateway } from "./app/early-gateway.ts";
@@ -20,7 +20,7 @@ export async function startControlUi(
   initial: ReturnType<typeof prepareApplicationStartup>,
   earlyGateway?: EarlyApplicationGateway,
 ): Promise<void> {
-  const bootStyles = document.getElementById("o-boot-styles");
+  const bootStyles = document.getElementById("aurotrone-boot-styles");
   if (bootStyles instanceof HTMLLinkElement && bootStyles.media === "print") {
     if (!bootStyles.sheet && document.readyState !== "complete") {
       await new Promise<void>((resolve) => {
@@ -40,9 +40,9 @@ export async function startControlUi(
     needsIpadKeyboardAccessoryClearance(),
   );
   installKeyboardHints();
-  const root = document.getElementsByTagName("o-app").item(0);
+  const root = document.getElementsByTagName("aurotrone-app").item(0);
   if (root instanceof HTMLElement) {
-    mountOApp(root, bootstrapApplication(initial, earlyGateway));
+    mountAurotroneApp(root, bootstrapApplication(initial, earlyGateway));
   }
   const isProd = import.meta.env.PROD;
   const currentControlUiBuildId = CONTROL_UI_BUILD_INFO.buildId;
@@ -66,7 +66,7 @@ export async function startControlUi(
   if (isProd && ownsServiceWorker && "serviceWorker" in navigator) {
     const swUrl = new URL(inferControlUiPublicAssetPath("sw.js"), window.location.origin);
     swUrl.searchParams.set("v", currentControlUiBuildId);
-    if (document.documentElement.dataset.oProxySessionEntry === "true") {
+    if (document.documentElement.dataset.aurotroneProxySessionEntry === "true") {
       swUrl.searchParams.set("session-entry", "1");
     }
     const refresh = () =>

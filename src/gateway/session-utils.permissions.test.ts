@@ -1,7 +1,7 @@
 import { afterEach, expect, test, vi } from "vitest";
 import * as execDefaults from "../agents/exec-defaults.js";
 import { registerAgentHarness } from "../agents/harness/registry.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   initializeGlobalHookRunner,
   resetGlobalHookRunner,
@@ -17,7 +17,7 @@ test("listAgentsForGateway resolves only representable permission labels across 
   await withAgentPermissionState(async () => {
     for (const mode of ["all", "off", "non-main", "all"] as const) {
       using resolve = vi.spyOn(execDefaults, "resolveExecDefaults");
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         tools: { exec: { mode: "ask" } },
         agents: {
           defaults: { sandbox: { mode }, model: { primary: "openai/gpt-6-astra" } },

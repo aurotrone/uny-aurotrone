@@ -2,11 +2,11 @@ import {
   normalizeTrimmedStringList,
   uniqueStrings,
 } from "@aurotrone/normalization-core/string-normalization";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolvePathViaExistingAncestorSync, safeRealpathSync } from "../../infra/boundary-path.js";
 import { resolveUserPath } from "../../utils.js";
 
-export function resolveAllowedSkillSymlinkTargetRealPaths(config?: OConfig): string[] {
+export function resolveAllowedSkillSymlinkTargetRealPaths(config?: AurotroneConfig): string[] {
   const targetPaths = normalizeTrimmedStringList(config?.skills?.load?.allowSymlinkTargets)
     .map((dir) => tryRealpath(resolveUserPath(dir)))
     .filter((dir): dir is string => Boolean(dir));

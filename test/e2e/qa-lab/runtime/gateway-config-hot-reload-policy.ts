@@ -11,7 +11,7 @@ import type {
   QaBusState,
   QaGatewayChild,
 } from "../../../../extensions/qa-lab/api.js";
-import type { OConfig } from "../../../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
 import { waitForHotReloadFact } from "./gateway-config-hot-reload-fixtures.js";
 
 type PolicyProof = {
@@ -96,7 +96,7 @@ export async function proveHotReloadPolicy({
 }) {
   const root = await fs.mkdtemp(path.join(temporaryRoot, "policy-"));
   const observations: Array<Record<string, unknown>> = [];
-  const initial = (await rpc<{ config: OConfig }>("config.get")).config;
+  const initial = (await rpc<{ config: AurotroneConfig }>("config.get")).config;
   await proveGroup("tts", async () => {
     const speech = await startSpeechFixture();
     try {
@@ -422,7 +422,7 @@ export async function proveHotReloadChannelPolicy({
   patchChannels: PolicyProof["patch"];
 }) {
   const channel = "qa-channel";
-  const initial = (await rpc<{ config: OConfig }>("config.get")).config;
+  const initial = (await rpc<{ config: AurotroneConfig }>("config.get")).config;
   const inbound = async (id: string, text: string, senderId = "qa-operator", group = false) => {
     const message = await transport.sendInbound({
       conversation: { kind: group ? "channel" : "direct", id },

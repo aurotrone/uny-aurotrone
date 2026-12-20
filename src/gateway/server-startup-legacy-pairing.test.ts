@@ -9,11 +9,11 @@ import { getPairedDevice, listDevicePairing } from "../infra/device-pairing.js";
 import { autoMigrateLegacyState } from "../infra/state-migrations.doctor.js";
 import { EMPTY_LEGACY_SESSION_SURFACES } from "../plugins/legacy-session-surfaces.types.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
 import { runGatewayPostReadyStartupMaintenance } from "./server-startup-plugins.js";
 
 vi.mock("../channels/plugins/lifecycle-startup.js", () => ({
@@ -53,7 +53,7 @@ async function expectSources(suffix = "") {
 
 beforeEach(async () => {
   vi.clearAllMocks();
-  const home = temporary.make("o-doctor-pairing-boundary-");
+  const home = temporary.make("aurotrone-doctor-pairing-boundary-");
   stateDir = path.join(home, ".aurotrone");
   vi.stubEnv("HOME", home);
   vi.stubEnv("AUROTRONE_HOME", home);
@@ -76,9 +76,9 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  await closeOStateDatabaseAsync();
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
 });

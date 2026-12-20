@@ -2,21 +2,21 @@ import fs from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { expect, it, vi } from "vitest";
 import { acquireGatewayStateOwner } from "../infra/gateway-state-owner.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
-import { createODatabaseMaintenanceScope } from "./o-state-db-async-lifecycle.js";
-import { closeOStateDatabaseAsync } from "./o-state-db-cache.js";
-import { openOStateDatabase } from "./o-state-db.js";
-import { withOStateLease } from "./o-state-lease.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createAurotroneDatabaseMaintenanceScope } from "./aurotrone-state-db-async-lifecycle.js";
+import { closeAurotroneStateDatabaseAsync } from "./aurotrone-state-db-cache.js";
+import { openAurotroneStateDatabase } from "./aurotrone-state-db.js";
+import { withAurotroneStateLease } from "./aurotrone-state-lease.js";
 
 it.each(["retired", "replaced"] as const)(
   "releases the original lease after maintenance is %s",
   async (ending) => {
-    await withOTestState({ label: `lease-${ending}-maintenance` }, async ({ env }) => {
-      const database = openOStateDatabase({ env });
+    await withAurotroneTestState({ label: `lease-${ending}-maintenance` }, async ({ env }) => {
+      const database = openAurotroneStateDatabase({ env });
       const owner = acquireGatewayStateOwner({ databasePath: database.path });
       const retired = new Error("retired maintenance policy");
       let active = true;
-      const scope = createODatabaseMaintenanceScope({
+      const scope = createAurotroneDatabaseMaintenanceScope({
         schemaMaintenance: true,
         assertOwnerCurrent() {
           if (!active) {
@@ -37,7 +37,7 @@ it.each(["retired", "replaced"] as const)(
       };
       try {
         const operation = scope.run(() =>
-          withOStateLease(
+          withAurotroneStateLease(
             {
               scope: "core:test",
               key: ending,
@@ -51,7 +51,7 @@ it.each(["retired", "replaced"] as const)(
                 expect(() => scope.run(effect)).toThrow(retired);
                 throw retired;
               }
-              await closeOStateDatabaseAsync();
+              await closeAurotroneStateDatabaseAsync();
               fs.renameSync(database.path, original);
               fs.copyFileSync(original, database.path);
               replaced = true;
@@ -67,7 +67,7 @@ it.each(["retired", "replaced"] as const)(
           );
         }
         restore();
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
         const reader = new DatabaseSync(database.path, { readOnly: true });
         try {
           expect(

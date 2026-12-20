@@ -293,7 +293,7 @@ function BrowserDashboardWidgetContent(
   );
 }
 export const BrowserDashboardWidget = defineSolidBridge<BrowserWidgetProps>(
-  "o-browser-dashboard-widget",
+  "aurotrone-browser-dashboard-widget",
   BrowserDashboardWidgetContent,
   {
     properties: {
@@ -305,6 +305,6 @@ export const BrowserDashboardWidget = defineSolidBridge<BrowserWidgetProps>(
 );
 declare global {
   interface HTMLElementTagNameMap {
-    "o-browser-dashboard-widget": SolidBridgeElement<BrowserWidgetProps>;
+    "aurotrone-browser-dashboard-widget": SolidBridgeElement<BrowserWidgetProps>;
   }
 }

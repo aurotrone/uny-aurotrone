@@ -5,11 +5,11 @@ import {
   loadPluginManifestRegistryMock,
   loadPluginMetadataSnapshotMock,
 } from "../cli/plugins-cli-test-helpers.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
 export async function prepareRealInstallMetadata() {
   enablePluginInConfigMock.mockImplementation((...args: unknown[]) => {
-    const [cfg, pluginId] = args as [OConfig, string];
+    const [cfg, pluginId] = args as [AurotroneConfig, string];
     return {
       config: {
         ...cfg,

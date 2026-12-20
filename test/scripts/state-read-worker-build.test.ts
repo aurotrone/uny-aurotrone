@@ -12,8 +12,8 @@ import { createScriptTestHarness } from "./test-helpers.js";
 
 const configs = Array.isArray(buildConfigs) ? buildConfigs : [buildConfigs];
 const { createTempDir } = createScriptTestHarness();
-const handlersModule = "/src/state/o-state-read-handlers.ts";
-const registryModule = "/src/state/o-agent-db-registry.read.ts";
+const handlersModule = "/src/state/aurotrone-state-read-handlers.ts";
+const registryModule = "/src/state/aurotrone-agent-db-registry.read.ts";
 const migrationReadModule = "/src/infra/deferred-plugin-migrations.read.kernel.ts";
 const mixedStoreModule = "/src/agents/subagents/registry/subagent-registry.store.worker.ts";
 const streamModules = [
@@ -26,7 +26,7 @@ const hasModule = (ids: Iterable<string>, ...suffixes: string[]) =>
 it("preserves installed native and asset locations when filesystem helpers are bundled", () => {
   const require = createRequire(import.meta.url);
   const packageRoot = path.dirname(require.resolve("@aurotrone/fs-safe/package.json"));
-  const root = fs.realpathSync(createTempDir("o-reader-dependency-build-"));
+  const root = fs.realpathSync(createTempDir("aurotrone-reader-dependency-build-"));
   const result = execFileSync(
     process.execPath,
     [
@@ -54,8 +54,8 @@ it("preserves installed native and asset locations when filesystem helpers are b
 });
 
 it.each([
-  ["state/o-state-read.worker", ".js"],
-  ["worker/o-state-read.worker", ".mjs"],
+  ["state/aurotrone-state-read.worker", ".js"],
+  ["worker/aurotrone-state-read.worker", ".mjs"],
 ])(
   "keeps unrelated handlers out of %s startup",
   async (entryName, extension) => {
@@ -69,7 +69,7 @@ it.each([
       throw new Error(`Missing state read worker build config: ${entryName}`);
     }
     const buildDirs = createTempDirTracker();
-    const outDir = fs.realpathSync(buildDirs.make("o-state-read-build-"));
+    const outDir = fs.realpathSync(buildDirs.make("aurotrone-state-read-build-"));
     let bundles: Awaited<ReturnType<typeof build>>["bundles"] = [];
     let childrenJoined = true;
     try {
@@ -123,7 +123,7 @@ it.each([
       );
       expect(hasModule([...chunks.keys()].flatMap(renderedModules), handlersModule)).toBe(true);
       const owners = [
-        ...(entryName === "state/o-state-read.worker" ? [registryModule] : []),
+        ...(entryName === "state/aurotrone-state-read.worker" ? [registryModule] : []),
         ...streamModules,
         migrationReadModule,
       ];
@@ -143,7 +143,7 @@ it.each([
                 "/src/infra/deferred-plugin-migrations.ts",
                 "/src/infra/deferred-plugin-migrations.cohort.ts",
                 "/src/infra/update-run-recovery-store.ts",
-                "/src/state/o-state-db.ts",
+                "/src/state/aurotrone-state-db.ts",
               ]
             : owner === registryModule
               ? [handlersModule, "/src/state/backup-run-records.kernel.ts"]
@@ -155,7 +155,7 @@ it.each([
         expect(hasModule(loaded, owner), owner).toBe(true);
         expect(hasModule(loaded, ...excluded), owner).toBe(false);
       }
-      if (entryName === "worker/o-state-read.worker") {
+      if (entryName === "worker/aurotrone-state-read.worker") {
         const workerUrl = pathToFileURL(path.join(outDir, `${entryName}${extension}`)).href;
         for (const mode of ["restore", "export"] as const) {
           childrenJoined = false;

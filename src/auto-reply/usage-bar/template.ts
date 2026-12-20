@@ -26,7 +26,7 @@ function usageSegments() {
 }
 
 const DEFAULT_USAGE_BAR_TEMPLATE: UsageBarTemplate = {
-  schema: "o.usageBar.v1",
+  schema: "aurotrone.usageBar.v1",
   scales: {
     braille: "⠐⡀⡄⡆⡇⣇⣧⣷⣿",
     block: "░▏▎▍▌▋▊▉█",
@@ -235,7 +235,7 @@ async function clearUsageBarTemplateCacheForTest(): Promise<void> {
 }
 
 if (process.env.VITEST || process.env.NODE_ENV === "test") {
-  (globalThis as Record<PropertyKey, unknown>)[Symbol.for("o.usageBarTemplateTestApi")] = {
+  (globalThis as Record<PropertyKey, unknown>)[Symbol.for("aurotrone.usageBarTemplateTestApi")] = {
     clearUsageBarTemplateCacheForTest,
   };
 }

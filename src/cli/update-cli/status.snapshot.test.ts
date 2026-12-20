@@ -45,7 +45,7 @@ vi.mock("../../runtime.js", async (importOriginal) => ({
 vi.mock("../../infra/update-check.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../infra/update-check.js")>()),
   checkUpdateStatus: async () => ({
-    root: "/fixture/o",
+    root: "/fixture/aurotrone",
     installKind: "package",
     packageManager: "npm",
     registry: { latestVersion: "2026.9.8" },
@@ -53,7 +53,7 @@ vi.mock("../../infra/update-check.js", async (importOriginal) => ({
 }));
 vi.mock("./shared.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./shared.js")>()),
-  resolveUpdateRoot: async () => "/fixture/o",
+  resolveUpdateRoot: async () => "/fixture/aurotrone",
 }));
 vi.mock("../../commands/node-runtime-diagnostics.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../commands/node-runtime-diagnostics.js")>()),
@@ -65,7 +65,7 @@ vi.mock("../../daemon/service.js", async (importOriginal) => ({
 }));
 
 const createStateDatabase = useUpdateStatusStateFixture({
-  prefix: "o-update-status-snapshot-",
+  prefix: "aurotrone-update-status-snapshot-",
   isolateXdgCacheHome: true,
 });
 

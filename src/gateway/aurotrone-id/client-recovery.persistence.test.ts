@@ -36,7 +36,7 @@ import {
   verifyEnrollmentChallenge,
   type ClientRecoveryRequest,
   type ClientRecoveryContext,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import { createDefaultDeps } from "../../cli/deps.js";
 import {
   setRuntimeConfigSnapshot,
@@ -52,9 +52,9 @@ import * as workerAdmission from "../../infra/sqlite-worker-operation-admission.
 import { sqliteWorkerOwnerProbe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
 import { stateTest } from "../../plugin-state/plugin-state-fixtures.test-support.js";
 import { encodeGitHubPublicationRequester } from "../../state/github-publication-requester.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db-cache.js";
-import { captureOStateReadContext } from "../../state/o-state-worker-context.js";
-import * as stateWriter from "../../state/o-state-worker-store.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db-cache.js";
+import { captureAurotroneStateReadContext } from "../../state/aurotrone-state-worker-context.js";
+import * as stateWriter from "../../state/aurotrone-state-worker-store.js";
 import { prepareUserProfileRoleAuthority } from "../../state/user-channel-identity-operations.js";
 import { ensureCanonicalGatewayOwnerProfile } from "../../state/user-profile-writes.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
@@ -68,10 +68,10 @@ import {
 import { recoveryFixture } from "../operator-run-recovery.test-support.js";
 import { checkGatewayWsBrowserOrigin } from "../origin-check.js";
 import { createLazyGatewayCronState } from "../server-cron-lazy.js";
-import { oIdHandlers } from "../server-methods/o-id.js";
+import { aurotroneIdHandlers } from "../server-methods/aurotrone-id.js";
 import { createContext } from "../server-plugin-in-process-dispatch.test-support.js";
 import { gatewayConnect } from "../server/client-fixtures.test-support.js";
-import { createOIdAuthority } from "./authority.js";
+import { createAurotroneIdAuthority } from "./authority.js";
 import { createCeremonyRelay, type EnrollRelay } from "./ceremony-relay.js";
 import { auroOriginOfRecord } from "./auro-origin.js";
 import * as auroStore from "./auro-store.js";
@@ -89,12 +89,12 @@ import type { BindingApproval, LocalBindingOwner } from "./joint-binding.js";
 import * as authorityKey from "./live-authority-key.js";
 import type { LiveAuthorityInputs } from "./live-authority.js";
 import { createRegistrationLease } from "./registration-lease.js";
-import { createOIdService } from "./service.js";
+import { createAurotroneIdService } from "./service.js";
 import type { BrowserChannelAdmission, BrowserChannelStart } from "./tunnel-channel-owner.js";
 import { loadOrCreateEndpointKey } from "./tunnel-child/keyfile.js";
-import { setOIdTunnelPrincipalLookup } from "./tunnel-principal.js";
+import { setAurotroneIdTunnelPrincipalLookup } from "./tunnel-principal.js";
 
-const it = stateTest("o-id-client-recovery");
+const it = stateTest("aurotrone-id-client-recovery");
 const digest = (n: number) => bytesToBase64url(new Uint8Array(32).fill(n));
 async function provision(
   role: ClientRecoveryContext["role"],
@@ -227,7 +227,7 @@ async function setup(scheduler?: () => CronService | undefined, publication?: Gr
   };
   const store = { read: readStoredAuro, write: writeStoredAuro, clientRecovery: source };
   const open = async () => {
-    const authority = createOIdAuthority(store, undefined, undefined, scheduler);
+    const authority = createAurotroneIdAuthority(store, undefined, undefined, scheduler);
     await authority.load();
     return authority;
   };
@@ -400,7 +400,7 @@ for (const restart of [false, true]) {
       pending: null,
     });
     if (restart) {
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       enrollment = createEnrollment(await f.open());
     }
     await enrollment.serve(signal);
@@ -436,7 +436,7 @@ it("denies only the matching new member device and retires the challenge across 
   expect(await recovery.deny(pending, () => {})).toBe(true);
   expect(await recovery.deny(pending, () => {})).toBe(false);
   expect(recovery.status()).toEqual(original);
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   const reopened = await open();
   expect(reopened.current()?.client_trust?.subjects[1]).toMatchObject({
     devices: [],
@@ -451,7 +451,7 @@ it("reopens a pending member request and atomically installs one pair and owner 
   asMember();
   expect(await recovery.register("member")).toBe(true);
   const { pending, proof } = await request();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   const reopened = await open();
   const changed = vi.fn();
   reopened.onPeopleChanged(changed);
@@ -466,7 +466,7 @@ it("reopens a pending member request and atomically installs one pair and owner 
   member.grant = grant;
   expect(await Promise.all([complete(), complete()])).toEqual([true, false]);
   expect(changed).toHaveBeenCalledTimes(1);
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   const restored = await open();
   expect(await restored.clientRecovery.complete(connection, pending.operationId, proof)).toBe(
     false,
@@ -503,8 +503,8 @@ it("reopens a pending member request and atomically installs one pair and owner 
   expect((await readStoredAuro())?.client_trust?.notices).toEqual([]);
 });
 
-function previewService(authority: ReturnType<typeof createOIdAuthority>, stateDir: string) {
-  return createOIdService({
+function previewService(authority: ReturnType<typeof createAurotroneIdAuthority>, stateDir: string) {
+  return createAurotroneIdService({
     createAuthority: async () => authority,
     getStateDir: () => stateDir,
     getConfig: () => undefined,
@@ -536,7 +536,7 @@ function discoveryStub() {
       return discovery.head;
     },
   };
-  async function publish(authority: ReturnType<typeof createOIdAuthority>) {
+  async function publish(authority: ReturnType<typeof createAurotroneIdAuthority>) {
     discovery.revision = authority.current()!.client_trust!.revision;
     await authority.clientRecovery.publish(new AbortController().signal);
   }
@@ -632,11 +632,11 @@ async function armSignedReset(
 function resetCron(
   stateDir: string,
   scheduler: ReturnType<typeof createTestGatewayScheduler>,
-  resumeOIdSuspension?: () => Promise<void>,
+  resumeAurotroneIdSuspension?: () => Promise<void>,
   runIsolatedAgentJob?: ConstructorParameters<typeof CronService>[0]["runIsolatedAgentJob"],
-  retiringOIdLineage?: ConstructorParameters<
+  retiringAurotroneIdLineage?: ConstructorParameters<
     typeof CronService
-  >[0]["retiringOIdLineage"],
+  >[0]["retiringAurotroneIdLineage"],
 ) {
   return new CronService({
     scheduler,
@@ -648,8 +648,8 @@ function resetCron(
     admitScheduledOccurrence: ({ job }) =>
       admitScheduledOccurrence({ cfg: {}, job, agentId: "main", trigger: "cron" }),
     runIsolatedAgentJob: runIsolatedAgentJob ?? (async () => ({ status: "ok" })),
-    resumeOIdSuspension,
-    retiringOIdLineage,
+    resumeAurotroneIdSuspension,
+    retiringAurotroneIdLineage,
   });
 }
 
@@ -677,7 +677,7 @@ it("keeps a committed reset closed across restart until exact successor publicat
     expect(recovery.status()?.suspension).toEqual({ enabled: 0, disabled: 0, stopRequested: 0 });
     cron.stop();
     await cron.waitForIdle();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     const reopened = await open();
     const api = reopened.clientRecovery;
     const service = previewService(reopened, state.stateDir);
@@ -718,7 +718,7 @@ it("keeps a committed reset closed across restart until exact successor publicat
     await expect(api.publish(reset.signal)).resolves.toMatchObject({ state: "published" });
     cron.stop();
     await cron.waitForIdle();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     const published = (await open()).clientRecovery;
     expect(published.status()?.pendingResetOperationId).toBeUndefined();
     expect(await published.complete(connection, pending.operationId, proof)).toBe(false);
@@ -796,7 +796,7 @@ it("replaces only a rejoined member's independently approved grant and key", asy
   expect(await recovery.register("member")).toBe(false);
   member.grant.grantId = "rejoined";
   expect(await recovery.register("member")).toBe(true);
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   const restored = await open();
   expect(restored.current()?.client_trust?.subjects[1]).toEqual({
     registration: member.registration,
@@ -843,7 +843,7 @@ function addRemote(
         agentId: "main",
         sourceRunId: "original",
         snapshot: makeCronStreamOperatorSnapshot({
-          oIdPrincipal: {
+          aurotroneIdPrincipal: {
             kind: "owner",
             peerKey: `iroh:${"12".repeat(32)}`,
             authority: { ...lineage, grantId: "owner-1" },
@@ -912,7 +912,7 @@ it("recovers a reset interrupted at scheduler commit before starting timers, wit
     expect(executed).toHaveBeenCalledTimes(1);
     cron.stop();
     await cron.waitForIdle();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     const reopened = (await open()).clientRecovery;
     cron = resetCron(state.stateDir, scheduler, () => reopened.resumeSuspension());
     await expect(cron.start()).rejects.toThrow(/suspension pending/);
@@ -938,7 +938,7 @@ it("recovers a reset interrupted at scheduler commit before starting timers, wit
     await expect(reopened.publish(reset.signal)).rejects.toThrow();
     cron.stop();
     await cron.waitForIdle();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     const cfg = {
       cron: { enabled: true },
       agents: { defaults: { workspace: path.join(state.stateDir, "workspace") } },
@@ -954,7 +954,7 @@ it("recovers a reset interrupted at scheduler commit before starting timers, wit
       broadcast: () => {},
       resolveGatewayContext: () => context,
     }).cron;
-    context.oIdService = createOIdService({
+    context.aurotroneIdService = createAurotroneIdService({
       getConfig: () => undefined,
       getStateDir: () => state.stateDir,
       getGatewayServer: () => undefined,
@@ -970,12 +970,12 @@ it("recovers a reset interrupted at scheduler commit before starting timers, wit
       });
       expect(context.cron.getJob(remote.id)).toMatchObject({
         enabled: false,
-        AurotroneIdSuspension: { ...lineage, wasEnabled: true },
+        openAuroIdSuspension: { ...lineage, wasEnabled: true },
       });
       expect(context.cron.getJob(local.id)).toMatchObject({ enabled: true, name: local.name });
     } finally {
       await context.cron.stopAndDrain?.();
-      await context.oIdService.stop();
+      await context.aurotroneIdService.stop();
       clearRuntimeConfigSnapshot();
     }
   } finally {
@@ -1128,8 +1128,8 @@ it("distinguishes an unavailable v2 trust owner from an empty inventory after re
 }) => {
   state.applyEnv();
   await setup();
-  await closeOStateDatabaseAsync();
-  const authority = createOIdAuthority();
+  await closeAurotroneStateDatabaseAsync();
+  const authority = createAurotroneIdAuthority();
   await authority.load();
   const service = previewService(authority, state.stateDir);
   try {
@@ -1153,7 +1153,7 @@ it("distinguishes an unavailable v2 trust owner from an empty inventory after re
 it("retains a scheduled grant across a jointly signed key change", async ({ state }) => {
   state.applyEnv();
   const config = {
-    gateway: { oId: { enabled: true } },
+    gateway: { aurotroneId: { enabled: true } },
     agents: { defaults: { workspace: path.join(state.stateDir, "workspace") } },
   };
   setRuntimeConfigSnapshot(config);
@@ -1182,7 +1182,7 @@ it("retains a scheduled grant across a jointly signed key change", async ({ stat
     peerKey,
     authority: { ...scheduleLineageOfBinding(verified), grantId: owner.grant.grantId },
   });
-  setOIdTunnelPrincipalLookup((key) => (key === peerKey ? principal() : undefined));
+  setAurotroneIdTunnelPrincipalLookup((key) => (key === peerKey ? principal() : undefined));
   const context = createContext([], () => config);
   context.resolveGatewayContext = () => context;
   context.cron = cron;
@@ -1191,7 +1191,7 @@ it("retains a scheduled grant across a jointly signed key change", async ({ stat
     const fixture = await recoveryFixture(state.stateDir, profile.id, {
       config,
       context,
-      oIdPrincipal: principal(),
+      aurotroneIdPrincipal: principal(),
     });
     const job = await cron.add(timer, {
       operatorSource: {
@@ -1223,7 +1223,7 @@ it("retains a scheduled grant across a jointly signed key change", async ({ stat
         agentId: "main",
         sourceRunId: "v1",
         snapshot: makeCronStreamOperatorSnapshot({
-          oIdPrincipal: {
+          aurotroneIdPrincipal: {
             kind: "owner",
             peerKey,
             authority: { auroId: original.auroId, rootPub, listedSeq: 1 },
@@ -1268,7 +1268,7 @@ it("retains a scheduled grant across a jointly signed key change", async ({ stat
     );
     cron.stop();
     await cron.waitForIdle();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     cron = resetCron(state.stateDir, scheduler);
     context.cron = cron;
     const restored = await open();
@@ -1296,7 +1296,7 @@ it("retains a scheduled grant across a jointly signed key change", async ({ stat
     if (!saved) {
       throw new Error("job disappeared");
     }
-    expect(saved.operatorSource?.source.snapshot.oIdPrincipal).toEqual(principal());
+    expect(saved.operatorSource?.source.snapshot.aurotroneIdPrincipal).toEqual(principal());
     expect(JSON.stringify(saved)).not.toContain(pin);
     expect(JSON.stringify(saved)).not.toContain(originalKey);
     const restore = () =>
@@ -1321,7 +1321,7 @@ it("retains a scheduled grant across a jointly signed key change", async ({ stat
       await service.stop();
     }
   } finally {
-    setOIdTunnelPrincipalLookup(undefined);
+    setAurotroneIdTunnelPrincipalLookup(undefined);
     cron.stop();
     await scheduler.stop();
     clearRuntimeConfigSnapshot();
@@ -1333,7 +1333,7 @@ it("suspends only the retiring generation's scheduled work after a signed reset"
 }) => {
   state.applyEnv();
   const config = {
-    gateway: { oId: { enabled: true } },
+    gateway: { aurotroneId: { enabled: true } },
     agents: { defaults: { workspace: path.join(state.stateDir, "workspace") } },
   };
   setRuntimeConfigSnapshot(config);
@@ -1350,7 +1350,7 @@ it("suspends only the retiring generation's scheduled work after a signed reset"
     peerKey,
     authority: { ...scheduleLineageOfBinding(verified), grantId: owner.grant.grantId },
   });
-  setOIdTunnelPrincipalLookup((key) => (key === peerKey ? principal() : undefined));
+  setAurotroneIdTunnelPrincipalLookup((key) => (key === peerKey ? principal() : undefined));
   const gateway = createContext([], () => config);
   gateway.resolveGatewayContext = () => gateway;
   gateway.cron = cron;
@@ -1360,7 +1360,7 @@ it("suspends only the retiring generation's scheduled work after a signed reset"
     const fixture = await recoveryFixture(state.stateDir, profile.id, {
       config,
       context: gateway,
-      oIdPrincipal: principal(),
+      aurotroneIdPrincipal: principal(),
     });
     const job = await cron.add(timer, {
       operatorSource: {
@@ -1392,7 +1392,7 @@ it("suspends only the retiring generation's scheduled work after a signed reset"
         agentId: "main",
         sourceRunId: "v1",
         snapshot: makeCronStreamOperatorSnapshot({
-          oIdPrincipal: {
+          aurotroneIdPrincipal: {
             kind: "owner",
             peerKey,
             authority: { auroId: original.auroId, rootPub, listedSeq: 1 },
@@ -1404,19 +1404,19 @@ it("suspends only the retiring generation's scheduled work after a signed reset"
     expect((await reset.commit()).committed).toBe(true);
     verified = authority.current()!.client_trust!.binding;
     expect(verified.generation).toBe("g2");
-    setOIdTunnelPrincipalLookup((key) => (key === peerKey ? principal() : undefined));
+    setAurotroneIdTunnelPrincipalLookup((key) => (key === peerKey ? principal() : undefined));
     await expect(fixture.restore()).rejects.toThrow();
     for (const id of [job.id, stream.id]) {
       expect(await cron.readJob(id)).toMatchObject({
         enabled: false,
-        AurotroneIdSuspension: { v: 2, auroId: original.auroId, generation: original.generation },
+        openAuroIdSuspension: { v: 2, auroId: original.auroId, generation: original.generation },
       });
     }
     for (const id of [local.id, unrelated.id, legacy.id]) {
       expect(await cron.readJob(id)).toMatchObject({ enabled: true });
     }
   } finally {
-    setOIdTunnelPrincipalLookup(undefined);
+    setAurotroneIdTunnelPrincipalLookup(undefined);
     cron.stop();
     await scheduler.stop();
     clearRuntimeConfigSnapshot();
@@ -1454,7 +1454,7 @@ it("rejects an upgrade after the current registration is superseded and restores
   registration.holder = null;
   expect(await recovery.prepareBinding()).toBeNull();
   expect(await readStoredAuro()).toEqual(before);
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   registration.run = Symbol("restored run");
   registration.holder = Symbol("acquired");
   local.approved = null;
@@ -1509,7 +1509,7 @@ it("requires fresh local approval, signing key custody and both roles, not posse
   expect(await recovery.prepareBinding()).toBeNull();
   const outstanding = await prepareUpgrade();
   local.approved = outstanding.challenge;
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   expect(await (await open()).clientRecovery.commitBinding(outstanding.proof)).toBe(false);
   expect(await readStoredAuro()).toEqual(before);
 });
@@ -1643,9 +1643,9 @@ it("recovers an exact Discovery acknowledgment on startup and keeps route and gr
   expect(initial.checkpoint.membershipRevision).toBe(7);
   expect(JSON.stringify(sent)).not.toContain(owner.registration.recoveryKey);
   expect(JSON.stringify(sent)).not.toContain(owner.kit);
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   const restored = await open();
-  const service = createOIdService({
+  const service = createAurotroneIdService({
     createAuthority: async () => restored,
     getStateDir: () => state.stateDir,
     getConfig: () => ({
@@ -1727,7 +1727,7 @@ it("recovers an exact Discovery acknowledgment on startup and keeps route and gr
   registration.holder = null;
   await expect(publish()).rejects.toThrow();
   expect(sent).toHaveLength(4);
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   registration.run = Symbol("restart");
   const reopened = await open();
   const resume = () => reopened.clientRecovery.publish(signal);
@@ -1943,7 +1943,7 @@ it("keeps a signed reset closed through interrupted suspension and lost publicat
     expect(JSON.stringify(await readStoredAuro())).not.toContain(owner.kit);
     cron.stop();
     await cron.waitForIdle();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     installed = true;
     const reopened = (await open()).clientRecovery;
     expect(reopened.status()?.revision).toBe(1);
@@ -1969,7 +1969,7 @@ it("keeps a signed reset closed through interrupted suspension and lost publicat
       expect(concurrent).rejects.toThrow(/lost reset acknowledgment/),
     ]);
     expect(publishIfApproved).toHaveBeenCalledOnce();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     const final = (await open()).clientRecovery;
     const target = (await readStoredAuro())!.client_trust!.delivery!.pending!.target;
     const exact = {
@@ -2124,7 +2124,7 @@ function liveFixture(stateDir: string) {
   };
   let discovery = true;
   const open = (resetScheduler?: () => CronService) =>
-    createOIdService({
+    createAurotroneIdService({
       resetScheduler,
       v2: inputs,
       getStateDir: () => stateDir,
@@ -2245,7 +2245,7 @@ it("publishes a newer device on restart after losing a refresh acknowledgment", 
       delivery: { pending: { target: { checkpoint: { membershipRevision: 2 } } } },
     });
     await service.stop();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     f.acknowledgeUpdates();
     service = f.open();
     const live = (await service.liveAuthority())!;
@@ -2278,13 +2278,13 @@ it("resumes a stored GitHub requester after v2 authority hydration", async ({ st
       actor: { kind: "operator", profileId: profile.id },
       authenticationSource: "non-member",
       scopes: ["operator.admin"],
-      oIdPrincipal: principal,
+      aurotroneIdPrincipal: principal,
       grant: null,
     });
     const recover = () =>
       admitGitHubPublicationRequester(target, {
         stored,
-        getCommittedRuntimeConfig: () => ({ gateway: { oId: { enabled: true } } }),
+        getCommittedRuntimeConfig: () => ({ gateway: { aurotroneId: { enabled: true } } }),
       });
     await service.stop();
     f.discovery(false);
@@ -2340,7 +2340,7 @@ it("forgets a retired v2 installation on startup and accepts ordinary setup agai
     await expect(api.retire(f.identity.auroId)).rejects.toThrow("not retired");
     expect(api.status()).toBeDefined();
     await service.stop();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     let lease: ReturnType<typeof createRegistrationLease>;
     f.inputs.exclusiveRegistration = (signer) => {
       lease = createRegistrationLease({
@@ -2374,7 +2374,7 @@ it("forgets a retired v2 installation on startup and accepts ordinary setup agai
     expect(await service.linkSummary()).toEqual({ version: 2, linked: false });
     expect(await restored.setupKey(f.connection)).not.toBeNull();
     await service.stop();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     service = f.open();
     expect((await service.liveAuthority())?.status()).toBeUndefined();
   } finally {
@@ -2420,7 +2420,7 @@ for (const outcome of ["rejected", "acknowledgement lost"] as const) {
       const { profileId } = invite;
       expect(await prepareUserProfileRoleAuthority(profileId)).toBeDefined();
       await service.stop();
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       const acquire = vi.fn(async () => ({ status: "unlinked" }) as const);
       let lease: ReturnType<typeof createRegistrationLease>;
       f.inputs.exclusiveRegistration = (signer) => {
@@ -2471,7 +2471,7 @@ for (const outcome of ["rejected", "acknowledgement lost"] as const) {
         expect(attempts).toHaveBeenCalledOnce();
       }
       await service.stop();
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       service = f.open();
       expect((await service.liveAuthority())?.status()).toBeUndefined();
       expect(await prepareUserProfileRoleAuthority(profileId)).toBeUndefined();
@@ -2491,7 +2491,7 @@ it("delivers a saved kit-use notice when the restarted Gateway acquires registra
   try {
     const { request } = await enrollFirstOwner(f, service);
     await service.stop();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     const notify = vi.fn(async () => true);
     f.inputs.notifyOwners = notify;
     let lease: ReturnType<typeof createRegistrationLease>;
@@ -2611,12 +2611,12 @@ it("requires live owner approval for the signed peer and reports success only af
     ).rejects.toThrow("Disconnected");
     const incumbent = api.browserMembership()!;
     expect(incumbent.admitted).toEqual([peer(19)]);
-    const context = createContext([], () => ({ gateway: { oId: { enabled: true } } }));
+    const context = createContext([], () => ({ gateway: { aurotroneId: { enabled: true } } }));
     const params = { operationId, code: code.toLowerCase() };
-    const method = "oId.enrollment.approve";
+    const method = "aurotroneId.enrollment.approve";
     const approve = async (local: boolean) => {
       const respond = vi.fn();
-      await oIdHandlers[method]!({
+      await aurotroneIdHandlers[method]!({
         req: { id: "approve", type: "req", method, params },
         params,
         client: {
@@ -2624,8 +2624,8 @@ it("requires live owner approval for the signed peer and reports success only af
           internal: local
             ? { isLocalClient: true }
             : {
-                oIdPeerKey: peer(19),
-                oIdPrincipal: {
+                aurotroneIdPeerKey: peer(19),
+                aurotroneIdPrincipal: {
                   kind: "owner",
                   peerKey: peer(19),
                   authority: {
@@ -2639,7 +2639,7 @@ it("requires live owner approval for the signed peer and reports success only af
         },
         isWebchatConnect: () => false,
         respond,
-        context: { ...context, oIdService: service },
+        context: { ...context, aurotroneIdService: service },
       });
       return respond.mock.calls[0];
     };
@@ -2745,7 +2745,7 @@ it("resumes the approved live reset on fresh leases before and after Discovery a
   let service = f.open(() => cron);
   const restart = async (next: string) => {
     await service.stop();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     holder = next;
     f.rotate(next, (await readStoredAuro())?.client_trust?.binding.bindingDigest);
     service = f.open(() => cron);
@@ -2776,7 +2776,7 @@ it("resumes the approved live reset on fresh leases before and after Discovery a
     expect(api.status()?.revision).toBe(3);
     const localJob = await cron.add(timer);
     activeJob = markCronJobActive(oldJob.id, {
-      stateIdentityKey: captureOStateReadContext().admission.identity.key,
+      stateIdentityKey: captureAurotroneStateReadContext().admission.identity.key,
       storeKey: cron.getStoreKey(),
     });
     const waitForState = (reset: typeof api.reset, expected: "publication_pending" | "published") =>
@@ -2795,16 +2795,16 @@ it("resumes the approved live reset on fresh leases before and after Discovery a
     invalidated.abort();
     const refused = vi.fn();
     const params = { action: "start" };
-    await oIdHandlers["oId.reset"]!({
-      req: { id: "reset", type: "req", method: "oId.reset", params },
+    await aurotroneIdHandlers["aurotroneId.reset"]!({
+      req: { id: "reset", type: "req", method: "aurotroneId.reset", params },
       params,
       client: { connect: gatewayConnect(["operator.admin"]), internal: { isLocalClient: true } },
       isWebchatConnect: () => false,
       respond: refused,
       signal: invalidated.signal,
       context: {
-        ...createContext([], () => ({ gateway: { oId: { enabled: true } } })),
-        oIdService: service,
+        ...createContext([], () => ({ gateway: { aurotroneId: { enabled: true } } })),
+        aurotroneIdService: service,
       },
     });
     expect(refused).toHaveBeenCalledWith(false, undefined, expect.anything());
@@ -2865,11 +2865,11 @@ it("restores unsent setup, reconciles a lost reply, then restores enrollment wit
   const { connection, open } = f;
   const legacy = gatewayKeyPath(state.stateDir);
   const v1 = await loadOrCreateEndpointKey(legacy);
-  const keyPath = path.join(state.stateDir, "o-id", "gateway-v2.key");
+  const keyPath = path.join(state.stateDir, "aurotrone-id", "gateway-v2.key");
   let service = open();
   const restart = async () => {
     await service.stop();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     service = open();
     return service.liveAuthority();
   };
@@ -2962,14 +2962,14 @@ it("restores unsent setup, reconciles a lost reply, then restores enrollment wit
     expect(await service.publish()).toMatchObject({ state: "published" });
     expect(tunnel.push).toHaveBeenLastCalledWith(2, [peer(19)]);
     const browserOrigin = {
-      oIdTunnel: true,
+      aurotroneIdTunnel: true,
       requestHost: "example.test",
       origin: "https://example.test",
       isLocalClient: false,
     };
     expect(checkGatewayWsBrowserOrigin(browserOrigin, {})).toMatchObject({
       ok: true,
-      matchedBy: "o-id-auro",
+      matchedBy: "aurotrone-id-auro",
     });
     expect(
       checkGatewayWsBrowserOrigin({ ...browserOrigin, origin: "https://other.test" }, {}).ok,
@@ -3063,7 +3063,7 @@ it("restores unsent setup, reconciles a lost reply, then restores enrollment wit
     });
     expect(session.isCurrent()).toBe(false);
     const profile = await ensureCanonicalGatewayOwnerProfile("Synthetic owner");
-    const context = createContext([], () => ({ gateway: { oId: { enabled: true } } }));
+    const context = createContext([], () => ({ gateway: { aurotroneId: { enabled: true } } }));
     const principal = {
       kind: "owner" as const,
       peerKey: transport.clientKey,
@@ -3077,13 +3077,13 @@ it("restores unsent setup, reconciles a lost reply, then restores enrollment wit
     const snapshot = makeCronStreamOperatorSnapshot({
       profileId: profile.id,
       scopes: ["operator.admin"],
-      oIdPrincipal: principal,
+      aurotroneIdPrincipal: principal,
     });
     const resume = (saved = principal) =>
       restoreScheduledAutomationOperator({
         source: {
           kind: "gateway",
-          snapshot: { ...snapshot, oIdPrincipal: structuredClone(saved) },
+          snapshot: { ...snapshot, aurotroneIdPrincipal: structuredClone(saved) },
         },
         context,
         assertCurrent() {},
@@ -3151,7 +3151,7 @@ it("does not bootstrap a v2 signer from a v1 installation", async ({ state }) =>
     await expect(service.publish()).rejects.toThrow(/v2 installation/);
     expect(await readStoredAuro()).toEqual(legacy);
     await expect(
-      fs.stat(path.join(state.stateDir, "o-id", "gateway-v2.key")),
+      fs.stat(path.join(state.stateDir, "aurotrone-id", "gateway-v2.key")),
     ).rejects.toMatchObject({ code: "ENOENT" });
   } finally {
     await service.stop();
@@ -3173,7 +3173,7 @@ it("retires member and node grants and pairings together on unlink", async ({ st
 async function checkMemberAndNodeGrants(stateDir: string, action: "remove" | "unlink") {
   setRuntimeConfigSnapshot({
     gateway: {
-      oId: { enabled: true },
+      aurotroneId: { enabled: true },
       roles: {
         definitions: {
           reader: { scopes: ["operator.read"], agents: "*", sessions: { others: "view" } },
@@ -3413,7 +3413,7 @@ it("refuses a member device past the grant limit without changing durable author
     ).toBeNull();
   }
   expect(await readStoredAuro()).toEqual(before);
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   expect((await open()).current()?.client_trust?.subjects[1]?.devices).toHaveLength(
     MAX_MEMBER_PEER_KEYS,
   );

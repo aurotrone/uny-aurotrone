@@ -30,5 +30,5 @@ jobs:
 
       - name: Audit production dependencies
         run: |
-          echo 'Triage owner: @aarav. Investigate failures and rerun this strict audit to confirm recovery.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Triage owner: @aurotrone. Investigate failures and rerun this strict audit to confirm recovery.' >> "$GITHUB_STEP_SUMMARY"
           node scripts/pre-commit/pnpm-audit-prod.mjs --audit-level=high

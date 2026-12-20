@@ -21,15 +21,15 @@ vi.mock("./device-pairing-worker.js", () => ({
   },
 }));
 // mock-isolation: Use synthetic admission without inspecting the user's state directory.
-vi.mock("../state/o-state-worker-context.js", () => ({
-  captureOStateWorkerContext: () => ({
+vi.mock("../state/aurotrone-state-worker-context.js", () => ({
+  captureAurotroneStateWorkerContext: () => ({
     admission: { databasePath: "/synthetic/state.sqlite" },
   }),
 }));
 // mock-isolation: Own lifecycle notifications without registering process-global databases.
-vi.mock("../state/o-state-db-cache.js", () => ({
-  registerOStateDatabaseAsyncResource: vi.fn(),
-  registerOStateDatabaseLifecycleListener: (listener: (event: { kind: string }) => void) => {
+vi.mock("../state/aurotrone-state-db-cache.js", () => ({
+  registerAurotroneStateDatabaseAsyncResource: vi.fn(),
+  registerAurotroneStateDatabaseLifecycleListener: (listener: (event: { kind: string }) => void) => {
     owner.lifecycle.add(listener);
     return () => owner.lifecycle.delete(listener);
   },

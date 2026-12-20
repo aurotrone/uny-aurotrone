@@ -11,7 +11,7 @@ import {
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
 import { memorySessionActorOwners } from "../../config/sessions/session-actor-memory-owner.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   createAgentPreacceptRefusal,
   readAgentSelfHeldRefusal,
@@ -31,8 +31,8 @@ import { PluginInstance, type PluginReplacementOutcome } from "../../plugins/plu
 import { setActivePluginRegistry } from "../../plugins/runtime.js";
 import { withPluginRuntimeGatewayRequestScope } from "../../plugins/runtime/gateway-request-scope.js";
 import { createReplyTurnParticipants } from "../../sessions/session-controller.tool-authority.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createSessionConversationTestRegistry } from "../../test-utils/session-conversation-registry.js";
 import { createOperationalRunInstanceRef } from "../admitted-run-context.js";
 import {
@@ -129,8 +129,8 @@ it.each([
 ] as const)(
   "classifies the real factory caller before retention (parent-owned=%s, unobserved async=%s, implicit resume=%s, handoff=%s)",
   async (parentOwned, unobserved, implicitResume, handoffState) =>
-    withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
-      const config: OConfig = {
+    withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+      const config: AurotroneConfig = {
         agents: { ownership: "explicit", entries: { main: {} } },
         tools: { sessions: { visibility: "all" } },
       };
@@ -461,12 +461,12 @@ it.each([
   "handoff-failure",
   "target-reset",
 ] as const)("settles retained send at the %s boundary without a second replay", async (boundary) =>
-  withOTestState({ scenario: "minimal" }, async (state) => {
+  withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const currentness = /sandbox-(preparation|admission|effect|known-result|stable)-/.test(
       boundary,
     );
     const memory = boundary.endsWith("-memory");
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { ownership: "explicit", entries: { main: {} } },
       tools: { profile: "full" },
       ...(currentness
@@ -478,7 +478,7 @@ it.each([
       ...(memory
         ? {
             session: {
-              store: resolveIncognitoOAgentSqlitePath({ agentId: "main", env: state.env }),
+              store: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env: state.env }),
             },
           }
         : {}),
@@ -749,7 +749,7 @@ it.each([
 it.each([false, true])(
   "batches only the same selected participant (select Bob=%s)",
   async (selectBob) =>
-    withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       setRuntimeConfigSnapshot({
         agents: { ownership: "explicit", entries: { main: {} } },
         tools: { profile: "full" },

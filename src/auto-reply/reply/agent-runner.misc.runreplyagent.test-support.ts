@@ -39,7 +39,7 @@ export function sessionState(sessionKey: string, sessionEntry: SessionEntry) {
 export async function storedSession(
   overrides: Partial<SessionEntry> = {},
   sessionKey = "main",
-  tmp = tempDirs.make("o-reply-"),
+  tmp = tempDirs.make("aurotrone-reply-"),
 ) {
   const storePath = path.join(tmp, "sessions.json");
   const sessionEntry = sessionFixture(overrides);
@@ -209,7 +209,7 @@ vi.mock("../../utils/provider-utils.js", () => ({
 
 const loadCronStoreMock = vi.fn();
 vi.mock("../../cron/store.js", () => {
-  const resolveCronPath = (storePath?: string) => storePath ?? "/tmp/o-cron-store.json";
+  const resolveCronPath = (storePath?: string) => storePath ?? "/tmp/aurotrone-cron-store.json";
   return {
     loadCronJobsStore: (...args: unknown[]) => loadCronStoreMock(...args),
     loadCronStore: (...args: unknown[]) => loadCronStoreMock(...args),
@@ -254,7 +254,7 @@ type RunWithModelFallbackParams = TestModelFallbackRunnerParams & {
 };
 
 function setupAgentRunnerMocks(): void {
-  rootDir = tempDirs.make("o-run-reply-agent-");
+  rootDir = tempDirs.make("aurotrone-run-reply-agent-");
   vi.useRealTimers();
   registerCliBackendsForTest();
   clearRuntimeConfigSnapshot();

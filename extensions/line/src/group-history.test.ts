@@ -1,4 +1,4 @@
-import type { HistoryEntry } from "o/plugin-sdk/reply-history";
+import type { HistoryEntry } from "aurotrone/plugin-sdk/reply-history";
 import { describe, expect, it } from "vitest";
 import { reserveLineGroupHistory } from "./group-history.js";
 

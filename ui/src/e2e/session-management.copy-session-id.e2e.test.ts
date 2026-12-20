@@ -47,7 +47,7 @@ suite.define(() => {
       await row.hover();
       await row.click({ button: "right" });
 
-      const menuHost = page.locator("o-session-menu");
+      const menuHost = page.locator("aurotrone-session-menu");
       await openSessionMenuSubmenu(page, "Advanced");
       await openSessionMenuSubmenu(page, "Copy details");
       const copyItem = menuHost.getByRole("menuitem", { name: "Session ID", exact: true });

@@ -3,8 +3,8 @@ import { withConfigWriteLock } from "../../config/write-lock.js";
 import { normalizeUpdateChannel } from "../../infra/update-channels.js";
 import { withPluginLifecycleLease } from "../../plugins/plugin-lifecycle-lease.js";
 import { defaultRuntime } from "../../runtime.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
-import { assertOStateWriteAllowedAtPath } from "../../state/o-state-ownership-preflight.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { assertAurotroneStateWriteAllowedAtPath } from "../../state/aurotrone-state-ownership-preflight.js";
 import {
   admitNodeOnlyTrialRetirement,
   retireNodeOnlyPendingTrial,
@@ -184,8 +184,8 @@ export async function finishAlreadyCurrentUpdate(
         updateRun: params.opts.run,
       });
     }
-    await assertOStateWriteAllowedAtPath({
-      databasePath: resolveOStateSqlitePath(context.env),
+    await assertAurotroneStateWriteAllowedAtPath({
+      databasePath: resolveAurotroneStateSqlitePath(context.env),
       env: context.env,
     });
     const owned = await captureOwnedManagedUpdateContext({

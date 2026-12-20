@@ -3,9 +3,9 @@ import { setImmediate } from "node:timers/promises";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { outboundDeliveryNotifications } from "../delivery-queue-cache.js";
 import { captureDeliveryQueueStateContext } from "../delivery-queue-sqlite.js";
 import {
@@ -38,7 +38,7 @@ describe("outbound enqueue worker", () => {
   });
 
   const openState = (stateDir: string) =>
-    openOStateDatabase({ env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } });
+    openAurotroneStateDatabase({ env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } });
   const status = (queue: string, id: string) =>
     getDeliveryQueueEntryStatus(queue, id, fixtures.tmpDir());
   const seed = (queueName: string, entry: Parameters<typeof seedDeliveryQueueEntry>[0]["entry"]) =>
@@ -115,7 +115,7 @@ describe("outbound enqueue worker", () => {
   it("admits a cold enqueue without host data SQL", async () => {
     const stateDir = fixtures.tmpDir();
     openState(stateDir);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     const context = captureDeliveryQueueStateContext(stateDir);
     const sql = observeHostDataSql();
     let id: string;

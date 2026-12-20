@@ -11,7 +11,7 @@ import {
   getRuntimeConfigSourceSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/config.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { withTestDir } from "../../test-helpers/temp-dir.js";
 import { captureEnv, setTestEnvValue } from "../../test-utils/env.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
@@ -25,7 +25,7 @@ import { createSessionsSpawnTool } from "./sessions-spawn-tool.js";
 
 const report = "Seven blue boxes remain. Thursday delivery is confirmed.";
 const backendId = "spawn-effects-fixture";
-const config: OConfig = {
+const config: AurotroneConfig = {
   agents: {
     defaults: { subagents: { allowAgents: ["main"] } },
     entries: { main: { model: "openai/gpt-4.1" } },
@@ -47,7 +47,7 @@ const spawnTool = (options: Parameters<typeof createSessionsSpawnTool>[0] = {}) 
     ...options,
   });
 
-async function withSpawnConfig(cfg: OConfig, run: () => Promise<void>) {
+async function withSpawnConfig(cfg: AurotroneConfig, run: () => Promise<void>) {
   const previous = getRuntimeConfigSnapshot();
   const previousSource = getRuntimeConfigSourceSnapshot();
   const env = captureEnv(["AUROTRONE_STATE_DIR"]);

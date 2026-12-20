@@ -117,7 +117,7 @@ const methods = [
   "question.resolve",
   "exec.approval.list",
   "plugin.approval.list",
-  "o.approval.list",
+  "aurotrone.approval.list",
   "approval.get",
   "approval.resolve",
   "cron.list",
@@ -136,10 +136,10 @@ const events = [
   "question.requested",
   "question.resolved",
   "exec.approval.requested",
-  "o.approval.requested",
+  "aurotrone.approval.requested",
   "exec.approval.resolved",
   "plugin.approval.resolved",
-  "o.approval.resolved",
+  "aurotrone.approval.resolved",
   "tick",
 ];
 const staticReplies = {
@@ -267,7 +267,7 @@ async function handleRequest(req, res) {
       proposal.presentation.title = "Review workspace changes";
       proposal.presentation.description = "Check the proposed workspace update before proceeding.";
       approvals = [proposal];
-      broadcast("o.approval.requested", {
+      broadcast("aurotrone.approval.requested", {
         id: systemReviewID,
         approvalKind: "system-agent",
         request: { sessionKey: mainKey, agentId: "main" },
@@ -562,7 +562,7 @@ wss.on("connection", (ws) => {
         }
         reply({ applied, approval });
         if (applied) {
-          broadcast("o.approval.resolved", {
+          broadcast("aurotrone.approval.resolved", {
             id: approval.id,
             decision: approval.decision,
             ts: approval.resolvedAtMs,

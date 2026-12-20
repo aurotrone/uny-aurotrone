@@ -8,9 +8,9 @@ import type { AgentDatabaseMigrationTarget } from "../infra/state-migrations.med
 import { hasUpdateDoctorMigrationCapture } from "../infra/update-doctor-migration-context.js";
 import type { RuntimeEnv } from "../runtime.js";
 import { isArtifactPreservingStateRead } from "../state/artifact-preserving-state-reads.js";
-import { agentEngineInput } from "../state/o-agent-db-engine.js";
-import { stateEngineInput } from "../state/o-state-db-engine-input.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { agentEngineInput } from "../state/aurotrone-agent-db-engine.js";
+import { stateEngineInput } from "../state/aurotrone-state-db-engine-input.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import type { BackupSqliteSnapshotFact } from "./backup-resource-inventory.js";
 import type { DoctorDatabasePreflight } from "./doctor-database-preflight.js";
 import { decideDoctorPendingFromLiveStores } from "./doctor-live-store-pending.js";
@@ -66,10 +66,10 @@ export async function prepareDoctorMigrationBackups(params: {
 }
 
 async function resolveMigrationDatabaseTargets(schemas: DoctorDatabasePreflight) {
-  const { createOAgentDatabasePathMatcher } =
-    await import("../state/o-agent-db.paths.js");
+  const { createAurotroneAgentDatabasePathMatcher } =
+    await import("../state/aurotrone-agent-db.paths.js");
   const { normalizeAgentId } = await import("../routing/session-key.js");
-  const samePath = createOAgentDatabasePathMatcher();
+  const samePath = createAurotroneAgentDatabasePathMatcher();
   const discovery = schemas.agentDatabaseMigrationDiscovery?.discovery;
   return discovery?.schemaTargets.filter(
     ({ agentId, path: databasePath, realPath }) =>
@@ -99,7 +99,7 @@ export async function checkDoctorDatabaseMigrationsPending(params: {
   if (hasUnpreparedSchemas(schemas, undefined) || params.automaticRepair) {
     return "work";
   }
-  const sharedPath = resolveOStateSqlitePath(env);
+  const sharedPath = resolveAurotroneStateSqlitePath(env);
   const targets = await resolveMigrationDatabaseTargets(schemas);
   return decideDoctorPendingFromLiveStores(
     [sharedPath, ...(targets?.map((target) => target.path) ?? [])],
@@ -202,7 +202,7 @@ async function backupHeartbeatMigrationDatabases(
   if (!(await needsHeartbeatMigrationBackup(params))) {
     return { changes: [], warnings: [] };
   }
-  const sharedPath = resolveOStateSqlitePath(params.env);
+  const sharedPath = resolveAurotroneStateSqlitePath(params.env);
   return backupDoctorMigrationDatabases({
     env: params.env,
     check: params.check,

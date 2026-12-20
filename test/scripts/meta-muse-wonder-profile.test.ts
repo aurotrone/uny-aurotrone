@@ -12,14 +12,14 @@ const route = { provider: "meta", modelId, wireModelId: modelId, runtime: "muse"
 
 it("binds the native Muse Wonder default by exact model identity", () => {
   const { resolved } = prepareCandidateModelProfile(route).modelProfile;
-  const profileId = "o/meta-muse-wonder-1-0";
+  const profileId = "aurotrone/meta-muse-wonder-1-0";
   expect(resolved.profileId).toBe(profileId);
   expect(resolved.selection.source).toBe("model");
-  expect(resolved.ancestry.map((entry) => entry.profileId)).toEqual(["o/base", profileId]);
+  expect(resolved.ancestry.map((entry) => entry.profileId)).toEqual(["aurotrone/base", profileId]);
   expect(resolved.common?.behavior?.chat?.defaults?.reasoning).toEqual({ level: "high" });
   expect(resolved.origins["/behavior/chat/defaults/reasoning/level"]).toMatchObject({
     profileId,
-    packIdentity: "o/built-in",
+    packIdentity: "aurotrone/built-in",
     inherited: false,
   });
 
@@ -31,18 +31,18 @@ it("binds the native Muse Wonder default by exact model identity", () => {
     "muse-spark-1.2-preview",
   ]) {
     const other = prepareCandidateModelProfile({ ...route, modelId: id, wireModelId: id });
-    expect(other.modelProfile.resolved.profileId, id).toBe("o/base");
+    expect(other.modelProfile.resolved.profileId, id).toBe("aurotrone/base");
   }
   for (const other of [
     { ...route, provider: "other" },
     { ...route, modelId: "wonder", modelParams: { canonicalModelId: modelId } },
   ]) {
     const candidate = prepareCandidateModelProfile(other);
-    expect(candidate.modelProfile.resolved.profileId).toBe("o/base");
+    expect(candidate.modelProfile.resolved.profileId).toBe("aurotrone/base");
   }
   for (const [spark, expected] of [
-    ["muse-spark-1.3", "o/meta-muse-spark-1-3"],
-    ["muse-spark-1.2", "o/meta-muse-spark-standard"],
+    ["muse-spark-1.3", "aurotrone/meta-muse-spark-1-3"],
+    ["muse-spark-1.2", "aurotrone/meta-muse-spark-standard"],
   ] as const) {
     const sibling = prepareCandidateModelProfile({ ...route, modelId: spark, wireModelId: spark });
     expect(sibling.modelProfile.resolved.profileId, spark).toBe(expected);

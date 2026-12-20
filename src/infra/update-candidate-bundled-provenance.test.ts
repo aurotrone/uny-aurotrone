@@ -2,17 +2,17 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import * as bundledMetadata from "../plugins/bundled-plugin-metadata.js";
 import { loadPluginManifestRegistryCore } from "../plugins/manifest-registry.js";
 import * as pluginCacheFiles from "../plugins/plugin-cache-files.js";
 import { createPluginCache, withPluginCache } from "../plugins/plugin-cache.js";
-import { closeOStateDatabaseByPath } from "../state/o-state-db-cache.js";
+import { closeAurotroneStateDatabaseByPath } from "../state/aurotrone-state-db-cache.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import {
   copyUpdateCandidatePlugins,
   prepareUpdateCandidatePlugins,
@@ -32,7 +32,7 @@ async function writePlugin(directory: string, id: string, generation: string) {
     }),
   );
   await fs.writeFile(
-    path.join(directory, "o.plugin.json"),
+    path.join(directory, "aurotrone.plugin.json"),
     JSON.stringify({ id, configSchema: { type: "object" } }),
   );
   await fs.writeFile(
@@ -87,7 +87,7 @@ it.each([
     kind === "external path" || kind === "candidate escaping fallback with external install";
   const externalSource = externalInstall || kind === "source symlink escapes bundled directory";
   const sourcePlugin = externalSource ? path.join(root, "external", "demo") : livePlugin;
-  const shared = path.join(sourceState, "state", "o.sqlite");
+  const shared = path.join(sourceState, "state", "aurotrone.sqlite");
   let cleanupRehearsal: (() => Promise<void>) | undefined;
   try {
     for (const host of [liveHost, candidateHost]) {
@@ -152,22 +152,22 @@ it.each([
     const installRecords = {
       demo: { source: "path", installPath: locator, sourcePath: locator },
     } satisfies Record<string, PluginInstallRecord>;
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       plugins: {
         installs: installRecords,
         ...(kind === "entrypoint" ? { load: { paths: [locator] } } : {}),
       },
     };
-    const registry = openOStateDatabase({ env: { AUROTRONE_STATE_DIR: sourceState } }).db;
+    const registry = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: sourceState } }).db;
     registry
       .prepare(
         "INSERT INTO config_machine_state (state_key, value_json, updated_at_ms) VALUES (?, ?, ?)",
       )
       .run("plugins.installedIndex", JSON.stringify({ revision: 1, index: { installRecords } }), 1);
-    closeOStateDatabaseByPath(shared);
+    closeAurotroneStateDatabaseByPath(shared);
     const liveDatabase = await fs.readFile(shared);
     const liveEntry = await fs.readFile(path.join(sourcePlugin, "index.js"));
-    const inspect = (stateDir: string, bundledRoot: string, inspectedConfig: OConfig) =>
+    const inspect = (stateDir: string, bundledRoot: string, inspectedConfig: AurotroneConfig) =>
       withPluginCache(createPluginCache(), () =>
         loadPluginManifestRegistryCore({
           env: {
@@ -216,7 +216,7 @@ it.each([
     if (candidateMode !== undefined) {
       expect((await fs.stat(candidatePlugin)).mode).toBe(candidateMode);
     }
-    const copiedConfig: OConfig = JSON.parse(
+    const copiedConfig: AurotroneConfig = JSON.parse(
       await fs.readFile(rehearsal.configPath, "utf8"),
     );
     const candidate = inspect(rehearsal.stateDir, candidateBundled, {});
@@ -246,7 +246,7 @@ it.each([
       ),
     ).toEqual(sourceModes);
   } finally {
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     await cleanupRehearsal?.();
     await fs.rm(root, { recursive: true, force: true });
   }
@@ -351,7 +351,7 @@ it.each([false, true])(
             ]),
           )
         : { demo: { source: "path", installPath: sourcePlugin } };
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         plugins: {
           installs: installRecords,
           ...(!missing
@@ -359,7 +359,7 @@ it.each([false, true])(
             : {}),
         },
       };
-      const registry = openOStateDatabase({ env: { AUROTRONE_STATE_DIR: stateDir } }).db;
+      const registry = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: stateDir } }).db;
       registry
         .prepare(
           "INSERT INTO config_machine_state (state_key, value_json, updated_at_ms) VALUES (?, ?, ?)",
@@ -369,7 +369,7 @@ it.each([false, true])(
           JSON.stringify({ revision: 1, index: { installRecords } }),
           1,
         );
-      closeOStateDatabaseByPath(path.join(stateDir, "state", "o.sqlite"));
+      closeAurotroneStateDatabaseByPath(path.join(stateDir, "state", "aurotrone.sqlite"));
       await materializeUpdateCandidateStateWorker(candidateHost);
       const rehearsal = await prepareUpdateCandidateRehearsal({
         config,
@@ -383,7 +383,7 @@ it.each([false, true])(
         },
       });
       cleanup = rehearsal.cleanup;
-      const copied: OConfig = JSON.parse(await fs.readFile(rehearsal.configPath, "utf8"));
+      const copied: AurotroneConfig = JSON.parse(await fs.readFile(rehearsal.configPath, "utf8"));
       const projectedPaths = entries.map((name, index) =>
         missing
           ? copied.plugins?.installs?.[`demo/${name}`]?.installPath
@@ -422,7 +422,7 @@ it.each([false, true])(
         });
       }
     } finally {
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       await cleanup?.();
       await fs.rm(root, { recursive: true, force: true });
     }

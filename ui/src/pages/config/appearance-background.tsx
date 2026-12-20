@@ -64,7 +64,7 @@ export function AppearanceBackground() {
     }
   }
   return (
-    <o-appearance-background ref={(element) => (host = element)}>
+    <aurotrone-appearance-background ref={(element) => (host = element)}>
       <SessionBackground
         class="settings-background-preview"
         data-background-preview-canvas
@@ -125,6 +125,6 @@ export function AppearanceBackground() {
           fileInput = element;
         }}
       />
-    </o-appearance-background>
+    </aurotrone-appearance-background>
   );
 }

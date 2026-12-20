@@ -60,7 +60,7 @@ const enModelSetup = {
     prepare: {
       title: "Run a model locally",
       intro:
-        "Use a local model service or set up a private GGUF model on the computer running O.",
+        "Use a local model service or set up a private GGUF model on the computer running Aurotrone.",
       addWithoutSwitching:
         "Set up a local model without changing this agent’s primary. To switch, choose Test & use for this agent after setup.",
       ollamaButton: "Check & set up",

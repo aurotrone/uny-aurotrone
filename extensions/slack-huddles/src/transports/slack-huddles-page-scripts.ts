@@ -1,4 +1,4 @@
-import { MeetingPlatformAdapter } from "o/plugin-sdk/meeting-runtime";
+import { MeetingPlatformAdapter } from "aurotrone/plugin-sdk/meeting-runtime";
 import { SLACK_HUDDLE_SELECTORS } from "./slack-huddles-selectors.js";
 import {
   SLACK_HUDDLE_JOIN_SETTLE_MS,
@@ -8,14 +8,14 @@ import { normalizeSlackHuddleUrlForReuse } from "./slack-huddles-urls.js";
 
 export const slackHuddlePageScripts = MeetingPlatformAdapter.createPageScripts({
   platform: {
-    audioOutputElementIdPrefix: "o-slack-huddle-audio-output-",
+    audioOutputElementIdPrefix: "aurotrone-slack-huddle-audio-output-",
     manualActionReasonPrefix: "slack",
     displayName: "Slack huddle",
     globals: {
-      audioOutputs: "__oSlackHuddleAudioOutputs",
-      captionArchive: "__oSlackHuddleCaptionArchive",
-      captions: "__oSlackHuddleCaptions",
-      meeting: "__oSlackHuddle",
+      audioOutputs: "__aurotroneSlackHuddleAudioOutputs",
+      captionArchive: "__aurotroneSlackHuddleCaptionArchive",
+      captions: "__aurotroneSlackHuddleCaptions",
+      meeting: "__aurotroneSlackHuddle",
     },
   },
   normalizeUrl: normalizeSlackHuddleUrlForReuse,
@@ -36,18 +36,18 @@ export const slackHuddlePageScripts = MeetingPlatformAdapter.createPageScripts({
       const key = ${teamScoped} ? (match[1] || "unknown-team") + ":" + match[2] : match[2];
       const identity = "slack-huddle:" + key;
       if (rawUrl !== location.href) return identity;
-      const boundWorkspace = window.__oSlackHuddleWorkspaces?.[identity];
+      const boundWorkspace = window.__aurotroneSlackHuddleWorkspaces?.[identity];
       if (boundWorkspace && match[1] !== boundWorkspace) return "slack-huddle-other-workspace:" + key;
       // The URL names only the viewed channel. While a call is live, only Slack's membership header for
       // that channel (or this session's own settling Join) vouches for it; anything else fails closed.
       const hooks = ${ownershipHooks};
       const found = (list) => list.some((selector) => document.querySelector(selector));
-      const marker = window.__oSlackHuddle;
+      const marker = window.__aurotroneSlackHuddle;
       const settlingJoin = marker?.identity === identity && marker.joinRequested === true &&
         Date.now() - (marker.joinRequestedAt || 0) < ${SLACK_HUDDLE_JOIN_SETTLE_MS};
       if (found(hooks.inHuddle)) return identity;
       // Live captions always need membership; a live call without it passes only while our Join settles.
-      const captions = window.__oSlackHuddleCaptions;
+      const captions = window.__aurotroneSlackHuddleCaptions;
       const captionsActive = Boolean(captions && captions.finalized !== true);
       return captionsActive || (found(hooks.inCall) && !settlingJoin)
         ? "slack-huddle-unverified:" + key
@@ -87,13 +87,13 @@ export const slackHuddlePageScripts = MeetingPlatformAdapter.createPageScripts({
   audioOwnershipSource: ({ expectedIdentity, pageIdentitySource }) => `
       ${pageIdentitySource}
       const expectedIdentity = ${JSON.stringify(expectedIdentity)};
-      const state = window.__oSlackHuddle;
+      const state = window.__aurotroneSlackHuddle;
       // Audio never rides on the join-settle exception: Slack's header must show membership, and a
       // channel-only session must already be bound to its workspace.
       const member = ${JSON.stringify(SLACK_HUDDLE_SELECTORS.channelHeaderInHuddle)}
         .some((selector) => document.querySelector(selector));
       const workspaceBound = /^slack-huddle:[TE][A-Z0-9]+:/.test(expectedIdentity || "") ||
-        Boolean(window.__oSlackHuddleWorkspaces?.[expectedIdentity]);
+        Boolean(window.__aurotroneSlackHuddleWorkspaces?.[expectedIdentity]);
       return Boolean(expectedIdentity && state?.sessionId === sessionId &&
         state.identity === expectedIdentity && !state.leavePending &&
         meetingIdentity(location.href) === expectedIdentity && member && workspaceBound);
@@ -104,7 +104,7 @@ export const slackHuddlePageScripts = MeetingPlatformAdapter.createPageScripts({
     firstMatch(selectors.channelHeaderInHuddle));
   // A channel-only session must still hold its workspace binding (lost on reload) to press Leave.
   const workspaceBound = /^slack-huddle:[TE][A-Z0-9]+:/.test(expectedIdentity || "") ||
-    Boolean(window.__oSlackHuddleWorkspaces?.[expectedIdentity]);
+    Boolean(window.__aurotroneSlackHuddleWorkspaces?.[expectedIdentity]);
   const member = headerInHuddle && workspaceBound;
   const switchPrompt = Boolean(firstMatch(selectors.confirmation) || firstMatch(selectors.multiDevice));
   const leave = member && !switchPrompt ? firstMatch(selectors.leave) : undefined;

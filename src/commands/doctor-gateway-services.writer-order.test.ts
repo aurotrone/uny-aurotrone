@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as configModule from "../config/config.js";
 import { readConfigFileSnapshot, type ConfigFileSnapshot } from "../config/config.js";
 import { ConfigWritePostCommitError } from "../config/io.write-errors.js";
-import { writeOConfig } from "../config/test-helpers.js";
+import { writeAurotroneConfig } from "../config/test-helpers.js";
 import { runWriteConfigHealth } from "../flows/doctor-health-contribution-runners.config.js";
 import { runGatewayServicesHealth } from "../flows/doctor-health-contribution-runners.gateway.js";
 import {
@@ -13,7 +13,7 @@ import {
   readSecretStoreValue,
   writeSecretStoreEntry,
 } from "../secrets/store/secret-store.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { VERSION } from "../version.js";
 import { withDoctorConfigPreflightHome } from "./doctor-config-preflight.test-support.js";
@@ -99,7 +99,7 @@ function withGatewayServiceHome(run: (home: string) => Promise<void>, env: NodeJ
 const readText = (file: string) => fs.readFile(file, "utf8");
 const readFiles = (files: string[]) => Promise.all(files.map(readText));
 function planService(home: string, environment: Record<string, string> = {}) {
-  const programArguments = [process.execPath, path.join(home, "o.mjs"), "gateway"];
+  const programArguments = [process.execPath, path.join(home, "aurotrone.mjs"), "gateway"];
   service.readCommand.mockResolvedValue({ programArguments, environment });
   service.buildPlan.mockResolvedValue({ programArguments, environment: {} });
 }
@@ -127,7 +127,7 @@ describe("Doctor gateway config writer ordering", () => {
   });
   afterEach(async () => {
     vi.restoreAllMocks();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
   });
 
   it.each([false, true])(
@@ -135,7 +135,7 @@ describe("Doctor gateway config writer ordering", () => {
     async (existing) => {
       await withGatewayServiceHome(async (home) => {
         const token = "doctor-service-synthetic-credential";
-        const configPath = await writeOConfig(home, {
+        const configPath = await writeAurotroneConfig(home, {
           gateway: { mode: "local" },
           plugins: { enabled: false },
           secrets: { providers: { team: { source: "store" } } },
@@ -181,7 +181,7 @@ describe("Doctor gateway config writer ordering", () => {
     "uses Doctor's persisted baseline through service repair (%s)",
     async (outcome) => {
       await withGatewayServiceHome(async (home) => {
-        const configPath = await writeOConfig(home, {
+        const configPath = await writeAurotroneConfig(home, {
           gateway: { mode: "local" },
           plugins: { enabled: false },
         });
@@ -305,7 +305,7 @@ describe("Doctor gateway config writer ordering", () => {
           AUROTRONE_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR: defer,
         },
         async () => {
-          const configPath = await writeOConfig(home, {
+          const configPath = await writeAurotroneConfig(home, {
             meta: { lastTouchedVersion: legacyVersion },
             ...(model ? { agents: { defaults: { model } } } : {}),
             gateway: { mode: "local" },
@@ -342,7 +342,7 @@ describe("Doctor gateway config writer ordering", () => {
 
   it("refuses mixed include repairs before service changes after an earlier config commit", async () => {
     await withGatewayServiceHome(async (home) => {
-      const configPath = await writeOConfig(home, {
+      const configPath = await writeAurotroneConfig(home, {
         browser: { $include: "./browser.json" },
         gateway: { mode: "local" },
         plugins: { enabled: false },

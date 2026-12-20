@@ -67,7 +67,7 @@ function pendingSuggestion(
 
 function runtimePane(sessionKey: string, context = createInitializationContext()) {
   const pane = createPaneTestHost(
-    "o-chat-runtime-test",
+    "aurotrone-chat-runtime-test",
     ChatPaneRuntime,
   ) as unknown as TestChatPane;
   pane.sessionKey = sessionKey;

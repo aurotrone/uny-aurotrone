@@ -13,7 +13,7 @@ import { packToArchive } from "./test-helpers/archive-fixtures.js";
 import { createSyncSuiteTempRootTracker } from "./test-helpers/fs-fixtures.js";
 import { createBundleInstallFixtureFactory } from "./test-helpers/install-fixtures.js";
 
-const suiteTempRootTracker = createSyncSuiteTempRootTracker("o-plugin-install-path");
+const suiteTempRootTracker = createSyncSuiteTempRootTracker("aurotrone-plugin-install-path");
 const setupBundleInstallFixture = createBundleInstallFixtureFactory(
   suiteTempRootTracker.makeTempDir,
 );
@@ -29,7 +29,7 @@ function setupNativePluginInstallFixture() {
       aurotrone: { extensions: ["./dist/index.js"] },
     },
     "dist/index.js": "export {};\n",
-    "o.plugin.json": {
+    "aurotrone.plugin.json": {
       id: "symlink-plugin",
       configSchema: { type: "object", properties: {} },
     },
@@ -146,7 +146,7 @@ it("rejects managed plain file plugin installs through path install", async () =
     ok: false,
     code: PLUGIN_INSTALL_ERROR_CODE.UNSUPPORTED_PLAIN_FILE_PLUGIN,
     error:
-      "Plain file plugin installs are not supported. Install a plugin directory or archive that contains o.plugin.json, or list standalone plugin files in plugins.load.paths.",
+      "Plain file plugin installs are not supported. Install a plugin directory or archive that contains aurotrone.plugin.json, or list standalone plugin files in plugins.load.paths.",
   });
 });
 

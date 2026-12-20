@@ -177,33 +177,33 @@ const allScenarios: Scenario[] = [
     routeId,
     selector:
       routeId === "dashboards"
-        ? "o-dashboards-page .dashboard-preview o-board-document .board-document__content"
-        : `o-${routeId}-page`,
+        ? "aurotrone-dashboards-page .dashboard-preview aurotrone-board-document .board-document__content"
+        : `aurotrone-${routeId}-page`,
   })),
   {
     id: "new-session",
     routeId: "new-session",
-    selector: "o-new-session-page .new-session-page__message",
+    selector: "aurotrone-new-session-page .new-session-page__message",
   },
   {
     id: "appearance",
     routeId: "appearance",
-    selector: "o-config-page .settings-theme-grid [data-theme-id]",
+    selector: "aurotrone-config-page .settings-theme-grid [data-theme-id]",
     shortcut: "ControlOrMeta+Shift+Comma",
   },
   {
     id: "command-palette",
-    selector: "o-command-palette .cmd-palette__input",
+    selector: "aurotrone-command-palette .cmd-palette__input",
     shortcut: "ControlOrMeta+K",
   },
   {
     id: "debug-overlay",
-    selector: "o-debug-overlay .debug-overlay__body",
+    selector: "aurotrone-debug-overlay .debug-overlay__body",
     shortcut: "ControlOrMeta+Shift+D",
   },
   {
     id: "keyboard-shortcuts",
-    selector: "o-keyboard-shortcuts-dialog .shortcut-row",
+    selector: "aurotrone-keyboard-shortcuts-dialog .shortcut-row",
     shortcut: "ControlOrMeta+/",
   },
   {
@@ -369,7 +369,7 @@ async function rpcCounts(page: Page) {
     const counts: Record<string, number> = {};
     for (const request of (
       window as MockGatewayWindow
-    ).oControlUiE2eGateway?.findRequests() ?? []) {
+    ).aurotroneControlUiE2eGateway?.findRequests() ?? []) {
       counts[request.method] = (counts[request.method] ?? 0) + 1;
     }
     return counts;
@@ -393,7 +393,7 @@ async function prepareTarget(
   const target = page.locator(`.sidebar-pages [data-sidebar-entry="route:${scenario.routeId}"] a`);
   if (!(await target.isVisible())) {
     await page
-      .locator("o-app-sidebar")
+      .locator("aurotrone-app-sidebar")
       .getByRole("button", { name: "Pages", exact: true })
       .click();
   }
@@ -550,7 +550,7 @@ try {
             !["hidden", "collapse"].includes(getComputedStyle(element).visibility);
           let readyFrame = false;
           const observe = () => {
-            const snapshot = window.oControlUi?.snapshot();
+            const snapshot = window.aurotroneControlUi?.snapshot();
             const route = snapshot?.route;
             const bubbles = document.querySelectorAll(
               ".chat-pane-cache__pane--active .chat-bubble",
@@ -686,7 +686,7 @@ try {
                     performance.mark("navigation:start");
                     const ready = () => {
                       const element = document.querySelector(selector);
-                      const snapshot = window.oControlUi?.snapshot();
+                      const snapshot = window.aurotroneControlUi?.snapshot();
                       const route = snapshot?.route;
                       if (
                         (!routeId ||

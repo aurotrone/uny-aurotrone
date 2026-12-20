@@ -1,7 +1,7 @@
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { parseTelegramTargetForTest } from "../../../test/helpers/infra/telegram-targets.js";
 import type { ChannelOutboundAdapter } from "../../channels/plugins/types.public.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
 import { resolveMessageChannelSelection as selectConfiguredMessageChannel } from "../../infra/outbound/channel-selection.js";
 import {
@@ -125,7 +125,7 @@ beforeEach(() => {
       config: {
         listAccountIds: () => [],
         resolveAccount: () => ({}),
-        resolveAllowFrom: ({ cfg }: { cfg: OConfig }) =>
+        resolveAllowFrom: ({ cfg }: { cfg: AurotroneConfig }) =>
           (cfg.channels?.alpha as { allowFrom?: string[] } | undefined)?.allowFrom,
       },
     },
@@ -134,7 +134,7 @@ beforeEach(() => {
 
 afterEach(() => resetPluginRuntimeStateForTest());
 
-function makeCfg(overrides?: Partial<OConfig>): OConfig {
+function makeCfg(overrides?: Partial<AurotroneConfig>): AurotroneConfig {
   return { bindings: [], channels: {}, session: { store: "/tmp/test-store.json" }, ...overrides };
 }
 

@@ -2,7 +2,7 @@ import { expectDefined } from "@aurotrone/normalization-core";
 import { beforeEach, expect, it, vi } from "vitest";
 import { AgentSelectionRequiredError } from "../../agents/agent-scope-config.js";
 import type { runAuthProbes } from "../../commands/models/list.probe.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { GatewayRequestHandlerOptions } from "./types.js";
 
 type AuthProbeSummary = Awaited<ReturnType<typeof runAuthProbes>>;
@@ -39,7 +39,7 @@ function summary(results: AuthProbeSummary["results"]) {
   return { results };
 }
 
-async function probe(params: Record<string, unknown>, cfg: OConfig = {}) {
+async function probe(params: Record<string, unknown>, cfg: AurotroneConfig = {}) {
   const respond = vi.fn();
   const warn = vi.fn();
   await handler({
@@ -72,9 +72,9 @@ function target(
 }
 
 function modelConfig(
-  defaults: NonNullable<OConfig["agents"]>["defaults"],
-  writer?: NonNullable<NonNullable<OConfig["agents"]>["entries"]>[string],
-): OConfig {
+  defaults: NonNullable<AurotroneConfig["agents"]>["defaults"],
+  writer?: NonNullable<NonNullable<AurotroneConfig["agents"]>["entries"]>[string],
+): AurotroneConfig {
   return { agents: { defaults, ...(writer ? { entries: { main: {}, writer } } : {}) } };
 }
 
@@ -177,7 +177,7 @@ it.each(["retired", "   "])("rejects explicit unknown agentId %j", async (agentI
 });
 
 it("probes the requested provider so overrides and model selection resolve", async () => {
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     auth: {
       order: { byteplus: ["byteplus:plan"] },
     },
@@ -194,7 +194,7 @@ it("probes the requested provider so overrides and model selection resolve", asy
 });
 
 it("does not invent a native default for a harness-runtime agent", async () => {
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: { entries: { main: { runtime: { type: "acp" }, model: "harness/model" } } },
   };
   await probe({ provider: "openai" }, cfg);
@@ -256,7 +256,7 @@ it("names mixed probe routes and keeps preflight failures actionable", async () 
   );
   const cfg = {
     agents: { defaults: { model: { primary: "ollama/gemma4:latest" } } },
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
   const { respond } = await probe({ provider: "ollama" }, cfg);
   expectSuccess(respond, {
     provider: "ollama",

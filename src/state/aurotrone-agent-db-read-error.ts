@@ -2,26 +2,26 @@ import { isPostgresSqlConnection, type EngineConnection } from "../infra/sql-con
 import { sqlitePrimaryResultCode } from "../infra/sqlite-error-diagnostics.js";
 import { collectSqliteSchemaIssues } from "../infra/sqlite-schema-contract.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
-import { AGENT_SCHEMA_COMPATIBILITY } from "./o-agent-db-schema-compatibility.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "./o-agent-schema.js";
+import { AGENT_SCHEMA_COMPATIBILITY } from "./aurotrone-agent-db-schema-compatibility.js";
+import { AUROTRONE_AGENT_SCHEMA_SQL } from "./aurotrone-agent-schema.js";
 import { SessionMetadataUnavailableError } from "./session-metadata-unavailable-error.js";
 
 const settledReadOpenFailures = resolveGlobalSingleton(
-  Symbol.for("o.agentDatabaseSettledReadOpenFailures"),
+  Symbol.for("aurotrone.agentDatabaseSettledReadOpenFailures"),
   () => new WeakSet<object>(),
 );
 
-export function recordOAgentDatabaseReadOpenFailure(error: unknown): void {
+export function recordAurotroneAgentDatabaseReadOpenFailure(error: unknown): void {
   if (error !== null && typeof error === "object" && sqlitePrimaryResultCode(error) !== undefined) {
     settledReadOpenFailures.add(error);
   }
 }
 
-export function isOAgentDatabaseReadOpenFailure(error: unknown): boolean {
+export function isAurotroneAgentDatabaseReadOpenFailure(error: unknown): boolean {
   return error !== null && typeof error === "object" && settledReadOpenFailures.has(error);
 }
 
-export function classifyOAgentDatabaseReadError(
+export function classifyAurotroneAgentDatabaseReadError(
   db: EngineConnection,
   error: unknown,
 ): unknown {

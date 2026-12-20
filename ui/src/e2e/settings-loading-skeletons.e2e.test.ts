@@ -143,7 +143,7 @@ suite.define(() => {
         try {
           await page.goto(`${suite.server.baseUrl}settings/${id}`);
           await sidebar.request;
-          const header = page.locator(`o-${id}-page .content-header`);
+          const header = page.locator(`aurotrone-${id}-page .content-header`);
           await header.locator(".page-title").waitFor();
           await header.locator(".page-subtitle").waitFor();
           expect(await header.locator(".page-subtitle").textContent()).toBe(
@@ -179,7 +179,7 @@ suite.define(() => {
       await gateway.deferNext("models.authStatus");
       await gateway.deferNext("models.authStatus");
       await gateway.deferNext("models.authStatus");
-      const agentPicker = page.locator(".settings-sidebar__agent o-agent-select");
+      const agentPicker = page.locator(".settings-sidebar__agent aurotrone-agent-select");
       await agentPicker.locator(".agent-select__trigger").click();
       await agentPicker.getByRole("option", { name: "Reviewer", exact: true }).click();
       await expect
@@ -308,7 +308,7 @@ suite.define(() => {
     "keeps accepted Custodian history steady on reopen (empty: %s)",
     async (empty) => {
       await withPage(async (page) => {
-        const method = "o.changes.list";
+        const method = "aurotrone.changes.list";
         const result = {
           entries: empty
             ? []
@@ -435,7 +435,7 @@ suite.define(() => {
         });
         await page.goto(new URL("settings/secrets", suite.server.baseUrl).href);
         await gateway.waitForRequest("secrets.store.list");
-        const surface = page.locator("o-secrets-page");
+        const surface = page.locator("aurotrone-secrets-page");
         await surface.locator(".settings-loading-skeleton").waitFor();
         const empty = surface.getByText("No secrets yet.", { exact: false });
         expect(await empty.count()).toBe(0);

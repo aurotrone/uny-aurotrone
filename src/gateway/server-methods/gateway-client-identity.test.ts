@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { resolveSessionToolListingClientCaps } from "../../agents/o-tools.client-caps.js";
+import { resolveSessionToolListingClientCaps } from "../../agents/aurotrone-tools.client-caps.js";
 import { withGatewayToolCallerIdentity } from "../../agents/tools/gateway-caller-context.js";
 import { resolveCommandAuthorization } from "../../auto-reply/command-auth.js";
 import { finalizeInboundContext } from "../../auto-reply/reply/inbound-context.js";

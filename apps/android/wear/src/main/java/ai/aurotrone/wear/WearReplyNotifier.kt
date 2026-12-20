@@ -1,7 +1,7 @@
-package ai.o.wear
+package ai.aurotrone.wear
 
-import ai.o.wear.shared.isWearNotificationReplyTerminal
-import ai.o.wear.shared.wearSha256Hex
+import ai.aurotrone.wear.shared.isWearNotificationReplyTerminal
+import ai.aurotrone.wear.shared.wearSha256Hex
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.NotificationChannel
@@ -249,7 +249,7 @@ internal class WearReplyNotifier(
   }
 
   private companion object {
-    const val CHANNEL_ID = "o_wear_replies"
+    const val CHANNEL_ID = "aurotrone_wear_replies"
   }
 }
 
@@ -352,11 +352,11 @@ class WearReplyReceiver : BroadcastReceiver() {
   }
 }
 
-private const val EXTRA_INPUT_ID = "o_wear_input_id"
-internal const val EXTRA_SESSION_KEY = "o_wear_session_key"
-internal const val EXTRA_NOTIFICATION_TAG = "o_wear_notification_tag"
-internal const val EXTRA_PHONE_NODE_ID = "o_wear_phone_node_id"
-internal const val EXTRA_GATEWAY_ROUTE = "o_wear_gateway_route"
+private const val EXTRA_INPUT_ID = "aurotrone_wear_input_id"
+internal const val EXTRA_SESSION_KEY = "aurotrone_wear_session_key"
+internal const val EXTRA_NOTIFICATION_TAG = "aurotrone_wear_notification_tag"
+internal const val EXTRA_PHONE_NODE_ID = "aurotrone_wear_phone_node_id"
+internal const val EXTRA_GATEWAY_ROUTE = "aurotrone_wear_gateway_route"
 
 internal fun replyNotificationTag(
   sessionKey: String,
@@ -370,13 +370,13 @@ internal fun replyNotificationTag(
       message.timestamp != null -> "timestamp:${message.timestamp}\u0000${message.role}\u0000${message.text}"
       else -> "fallback:$fallbackIdentity"
     }
-  return "ai.o.wear.NOTIFICATION.${wearSha256Hex("$origin\u0000$sessionKey\u0000$messageIdentity")}"
+  return "ai.aurotrone.wear.NOTIFICATION.${wearSha256Hex("$origin\u0000$sessionKey\u0000$messageIdentity")}"
 }
 
 internal fun replyPendingIntentAction(
   sessionKey: String,
   notificationTag: String,
-): String = "ai.o.wear.REPLY.${wearSha256Hex("$sessionKey\u0000$notificationTag")}"
+): String = "ai.aurotrone.wear.REPLY.${wearSha256Hex("$sessionKey\u0000$notificationTag")}"
 
 internal fun notificationReplyIdempotencyKey(
   sessionKey: String,
@@ -384,6 +384,6 @@ internal fun notificationReplyIdempotencyKey(
   reply: String,
 ): String = "wear-notification-${wearSha256Hex("$sessionKey\u0000$notificationTag\u0000$reply")}"
 
-private const val LOG_TAG = "OWear"
+private const val LOG_TAG = "AurotroneWear"
 private const val NOTIFICATION_ID = 7301
 private const val REPLY_BROADCAST_TIMEOUT_MS = 5_000L

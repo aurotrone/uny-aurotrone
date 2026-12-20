@@ -58,7 +58,7 @@ aurotrone models auth login --provider anthropic --method cli --set-default
 
 This is two steps: log Claude Code into Anthropic on the host, then tell Aurotrone to route Anthropic models through the local `claude-cli` backend.
 
-The installed `claude` process reads and refreshes its own native login. By default, Aurotrone uses a non-secret route marker rather than copying its tokens. Set `CLAUDE_CONFIG_DIR` on the Gateway process and use the same directory for `claude auth login` to keep this login separate from your personal Claude CLI login. To share an existing file-backed login with separate settings instead, see [separate Claude configuration](/gateway/cli-backends#separate-claude-configuration). O-managed setup tokens and API keys remain separate credentials.
+The installed `claude` process reads and refreshes its own native login. By default, Aurotrone uses a non-secret route marker rather than copying its tokens. Set `CLAUDE_CONFIG_DIR` on the Gateway process and use the same directory for `claude auth login` to keep this login separate from your personal Claude CLI login. To share an existing file-backed login with separate settings instead, see [separate Claude configuration](/gateway/cli-backends#separate-claude-configuration). Aurotrone-managed setup tokens and API keys remain separate credentials.
 
 The gateway service must resolve `claude` on `PATH`. If a deployment needs a
 nonstandard executable path, register a wrapper through a
@@ -82,7 +82,7 @@ Works for any provider; writes the per-agent SQLite auth store and updates confi
 aurotrone models auth paste-token --provider openrouter
 ```
 
-Aurotrone reads auth profiles from each agent's `o-agent.sqlite`. Endpoint details (`baseUrl`, `api`, model ids, headers, timeouts) belong under `models.providers.<id>` in `aurotrone.json` or `models.json`, not in auth profiles.
+Aurotrone reads auth profiles from each agent's `aurotrone-agent.sqlite`. Endpoint details (`baseUrl`, `api`, model ids, headers, timeouts) belong under `models.providers.<id>` in `aurotrone.json` or `models.json`, not in auth profiles.
 
 If an older install still has `auth-profiles.json`, `auth-state.json`, or a flat shape like `{ "openrouter": { "apiKey": "..." } }`, run `aurotrone doctor --fix` to import it into SQLite; doctor keeps timestamped backups beside the original JSON files.
 

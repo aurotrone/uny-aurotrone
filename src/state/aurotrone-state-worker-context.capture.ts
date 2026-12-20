@@ -11,22 +11,22 @@ import {
   isArtifactPreservingStateRead,
   isLiveStateRead,
 } from "./artifact-preserving-state-reads.js";
-import { getODatabaseMaintenanceScope } from "./o-state-db-async-lifecycle.js";
-import { resolveLegacyCronDefaultStoreKey } from "./o-state-db-cron-identity-migration.js";
-import { captureOStateSchemaReadAdmission } from "./o-state-db-schema-policy.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
-import type { OStateWorkerContext } from "./o-state-worker-context.types.js";
+import { getAurotroneDatabaseMaintenanceScope } from "./aurotrone-state-db-async-lifecycle.js";
+import { resolveLegacyCronDefaultStoreKey } from "./aurotrone-state-db-cron-identity-migration.js";
+import { captureAurotroneStateSchemaReadAdmission } from "./aurotrone-state-db-schema-policy.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
+import type { AurotroneStateWorkerContext } from "./aurotrone-state-worker-context.types.js";
 
-export function captureOStateReadContextWithAdmission(
+export function captureAurotroneStateReadContextWithAdmission(
   pathname: string,
   captureAdmission: (
     pathname: string,
     preparedIdentity?: DatabasePathIdentity,
-  ) => OStateWorkerContext["admission"],
+  ) => AurotroneStateWorkerContext["admission"],
   knownIdentity: (pathname: string) => DatabasePathIdentity | undefined,
   preparedIdentity?: DatabasePathIdentity,
 ): Pick<
-  OStateWorkerContext,
+  AurotroneStateWorkerContext,
   | "admission"
   | "databaseEngineSelection"
   | "maintenanceScope"
@@ -37,13 +37,13 @@ export function captureOStateReadContextWithAdmission(
   | "artifactPreservingReads"
   | "liveStateReads"
 > & { assertPublicationCurrent: () => void } {
-  const schema = captureOStateSchemaReadAdmission(pathname);
+  const schema = captureAurotroneStateSchemaReadAdmission(pathname);
   const capturedAdmission = captureAdmission(pathname, preparedIdentity);
   const serviceInstallation = getGatewayServiceInstallation();
   const integrity = capturedAdmission.captureIntegrity?.();
   const assertPublicationCurrent = capturedAdmission.assertCurrent;
   let admission = capturedAdmission;
-  let runInCapturedSchemaScope: OStateWorkerContext["runInCapturedSchemaScope"];
+  let runInCapturedSchemaScope: AurotroneStateWorkerContext["runInCapturedSchemaScope"];
   if (schema) {
     const inCapturedScope = AsyncLocalStorage.snapshot();
     admission = {
@@ -70,7 +70,7 @@ export function captureOStateReadContextWithAdmission(
   }
   return {
     databaseEngineSelection: getDatabaseEngineSelection(),
-    maintenanceScope: getODatabaseMaintenanceScope(),
+    maintenanceScope: getAurotroneDatabaseMaintenanceScope(),
     admission,
     assertPublicationCurrent,
     existingSchemaPath: schema?.path,
@@ -86,20 +86,20 @@ export function captureOStateReadContextWithAdmission(
   };
 }
 
-export function captureOStateReadWorkerContextWithAdmission(
+export function captureAurotroneStateReadWorkerContextWithAdmission(
   options: { path?: string; env?: NodeJS.ProcessEnv },
-  captureAdmission: (pathname: string) => OStateWorkerContext["admission"],
+  captureAdmission: (pathname: string) => AurotroneStateWorkerContext["admission"],
   knownIdentity: (pathname: string) => DatabasePathIdentity | undefined,
-): OStateWorkerContext {
+): AurotroneStateWorkerContext {
   const source = options.env ?? process.env;
   const env = process.platform === "win32" ? cloneEnvWithPlatformSemantics(source) : source;
-  const environment: OStateWorkerContext["environment"] = {
+  const environment: AurotroneStateWorkerContext["environment"] = {
     AUROTRONE_STATE_DIR: resolveStateDir(env),
     ...(isGatewayExternallySupervised(env) ? { AUROTRONE_SUPERVISOR_MODE: "external" } : {}),
   };
   return {
-    ...captureOStateReadContextWithAdmission(
-      options.path ?? resolveOStateSqlitePath(environment),
+    ...captureAurotroneStateReadContextWithAdmission(
+      options.path ?? resolveAurotroneStateSqlitePath(environment),
       captureAdmission,
       knownIdentity,
     ),
@@ -107,16 +107,16 @@ export function captureOStateReadWorkerContextWithAdmission(
   };
 }
 
-export function captureOStateWorkerContextWithAdmission(
+export function captureAurotroneStateWorkerContextWithAdmission(
   options: {
     path?: string;
     env?: NodeJS.ProcessEnv;
     initializationAgentPaths?: readonly string[];
   },
-  captureAdmission: (pathname: string) => OStateWorkerContext["admission"],
+  captureAdmission: (pathname: string) => AurotroneStateWorkerContext["admission"],
   knownIdentity: (pathname: string) => DatabasePathIdentity | undefined,
-): OStateWorkerContext {
-  const context = captureOStateReadWorkerContextWithAdmission(
+): AurotroneStateWorkerContext {
+  const context = captureAurotroneStateReadWorkerContextWithAdmission(
     options,
     captureAdmission,
     knownIdentity,

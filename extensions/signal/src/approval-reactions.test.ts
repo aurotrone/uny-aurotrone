@@ -1,5 +1,5 @@
-import { addApprovalReactionHintToText } from "o/plugin-sdk/approval-reaction-runtime";
-import type { ExecApprovalReplyMetadata } from "o/plugin-sdk/approval-reply-runtime";
+import { addApprovalReactionHintToText } from "aurotrone/plugin-sdk/approval-reaction-runtime";
+import type { ExecApprovalReplyMetadata } from "aurotrone/plugin-sdk/approval-reply-runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   addSignalApprovalReactionHintToStructuredPayload,
@@ -14,7 +14,7 @@ const reactionStores = await vi.hoisted(() => import("./approval-reactions.test-
 const resolveApproval = vi.hoisted(() => vi.fn());
 
 // mock-isolation: Resolve approvals offline without loading the Gateway client.
-vi.mock("o/plugin-sdk/approval-gateway-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/approval-gateway-runtime", () => ({
   resolveApprovalOverGateway: resolveApproval,
 }));
 

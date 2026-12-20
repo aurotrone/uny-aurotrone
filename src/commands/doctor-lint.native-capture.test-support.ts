@@ -7,8 +7,8 @@ import { withCliProcessScope } from "../cli/runtime-cleanup-scope.js";
 import { closeCliResources } from "../cli/runtime-cleanup.js";
 import { withPluginSourceCaptureStorage } from "../plugins/plugin-source-capture-context.js";
 import { defaultRuntime } from "../runtime.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { runDoctorLintCliInProcess } from "./doctor-lint-runner.js";
 
@@ -61,11 +61,11 @@ void runCliWithExitFinalization({
   async run() {
     const originalState = process.env.AUROTRONE_STATE_DIR!;
     const observed = [await inspect()];
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     const privateState = process.argv[2]!;
-    const privateDatabase = resolveOStateSqlitePath({ AUROTRONE_STATE_DIR: privateState });
+    const privateDatabase = resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: privateState });
     fs.mkdirSync(path.dirname(privateDatabase), { recursive: true });
-    fs.copyFileSync(resolveOStateSqlitePath(), privateDatabase);
+    fs.copyFileSync(resolveAurotroneStateSqlitePath(), privateDatabase);
     try {
       observed.push(
         await withPluginSourceCaptureStorage(
@@ -74,7 +74,7 @@ void runCliWithExitFinalization({
         ),
       );
     } finally {
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       fs.rmSync(privateState, { recursive: true });
     }
     assert.notEqual(observed[0]!.image, observed[1]!.image);

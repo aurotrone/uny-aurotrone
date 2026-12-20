@@ -24,8 +24,8 @@ import {
 import { loadPluginCohortRecovery } from "../infra/update-run-recovery-store.js";
 import { beginUpdatePluginCohort } from "../plugins/update-cohort-recovery.js";
 import * as exec from "../process/exec.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { resolveRuntimeServiceVersion } from "../version.js";
 import { finalizeRestartUpdateRun } from "./server-restart-update-run.js";
 
@@ -70,7 +70,7 @@ function prepareManagedRestore(
 }
 
 afterEach(() => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   clearRuntimeConfigSnapshot();
   vi.unstubAllEnvs();
   runtimeBuildId = null;
@@ -83,7 +83,7 @@ describe("update restart verification ownership", () => {
     "launches post-ready cohort settlement with its private command environment (%s config)",
     async (layout) => {
       const { root } = executorFixture();
-      await withOTestState({ layout, applyEnv: true }, async (state) => {
+      await withAurotroneTestState({ layout, applyEnv: true }, async (state) => {
         await state.writeConfig({ plugins: { enabled: false } });
         await fs.mkdir(state.home, { recursive: true, mode: 0o700 });
         for (const key of ["HOME", "USERPROFILE", "AUROTRONE_HOME"]) {

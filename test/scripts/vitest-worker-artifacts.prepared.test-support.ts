@@ -52,7 +52,7 @@ registerFixtureSourceTransform({
   name:'prepared-worker-compiler',
   filter:fixtureSourceFileFilter([compiler,buildEntries,${JSON.stringify(compilerModuleUrl)}]),
   transform(url,readSource) {
-  const narrow = globalThis[Symbol.for('o.fixture.realCompiler')];
+  const narrow = globalThis[Symbol.for('aurotrone.fixture.realCompiler')];
   if(url===buildEntries && process.argv[1]===${JSON.stringify(compiler)} && process.argv[2]===${JSON.stringify(template)}) {
     const original=JSON.stringify(buildEntries+'?fixture-original');
     return 'export * from '+original+';import * as original from '+original+';'+
@@ -143,7 +143,7 @@ export const vitestWorkerDeclarationEntries = process.argv.includes("--preset=to
     `import * as compiler from ${JSON.stringify(compilerModuleUrl)};\nconst compile = compiler.build;\n${source}`,
   );
   return `import nodeModule from 'node:module';
-globalThis[Symbol.for('o.fixture.realCompiler')]=true;
+globalThis[Symbol.for('aurotrone.fixture.realCompiler')]=true;
 const replacements=${JSON.stringify(replacements)};
 nodeModule.registerHooks({resolve(specifier,context,nextResolve) {
   if(specifier==='tsdown') return {url:${JSON.stringify(pathToFileURL(wrapper).href)},format:'module',shortCircuit:true};

@@ -7,7 +7,7 @@ import { resolveManagedGitHubProfileDir } from "../agents/github-tool-profile-pa
 import { resolveDaemonRuntimePinStorePath } from "../daemon/runtime-pin-paths.js";
 import { resolveClientCredentialStorePath } from "../infra/client-credential-paths.js";
 import { resolveUpdateCaptureRoot } from "../infra/update-capture-paths.js";
-import { restorePrivateStateStoreModes } from "./o-state-db-permissions.js";
+import { restorePrivateStateStoreModes } from "./aurotrone-state-db-permissions.js";
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 const mode = (target: string) => fs.lstatSync(target).mode & 0o7777;
@@ -42,7 +42,7 @@ describe.runIf(process.platform !== "win32")("restorePrivateStateStoreModes", ()
         "./scripts/tsx.mjs",
         "--input-type=module",
         "-e",
-        'import { restorePrivateStateStoreModes } from "./src/state/o-state-db-permissions.ts"; restorePrivateStateStoreModes({ AUROTRONE_STATE_DIR: process.argv[1] });',
+        'import { restorePrivateStateStoreModes } from "./src/state/aurotrone-state-db-permissions.ts"; restorePrivateStateStoreModes({ AUROTRONE_STATE_DIR: process.argv[1] });',
         env.AUROTRONE_STATE_DIR,
       ],
       { encoding: "utf8", timeout: 10_000, killSignal: "SIGKILL" },

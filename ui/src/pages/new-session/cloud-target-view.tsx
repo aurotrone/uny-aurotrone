@@ -181,7 +181,7 @@ export function SessionMenuItem(props: { item: NativeSessionMenuItem; submitting
   return (
     <>
       {props.item.compact && (!props.item.hideDetails || accessibleBlocker()) ? (
-        <o-tooltip
+        <aurotrone-tooltip
           class="new-session-page__environment-details"
           placement="right-start"
           prop:openOnClick={Boolean(accessibleBlocker() || touchDetails())}
@@ -246,7 +246,7 @@ export function SessionMenuItem(props: { item: NativeSessionMenuItem; submitting
               </>
             )}
           </div>
-        </o-tooltip>
+        </aurotrone-tooltip>
       ) : (
         row()
       )}
@@ -332,7 +332,7 @@ function CloudProfileMenuItem(props: {
   return (
     <>
       {hasSubmenu() ? (
-        <o-tooltip
+        <aurotrone-tooltip
           class="new-session-page__environment-details new-session-page__cloud-config-card"
           placement="right"
           prop:openOnClick={true}
@@ -363,7 +363,7 @@ function CloudProfileMenuItem(props: {
               }}
             />
           </div>
-        </o-tooltip>
+        </aurotrone-tooltip>
       ) : (
         item()
       )}

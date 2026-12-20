@@ -13,11 +13,11 @@ import {
 } from "../cli/exec-approvals-local.js";
 import { runWithLocalStateOwner } from "../cli/local-state-owner.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import { withEngineStoreAdmission } from "./database-engine/admission-scope.js";
 import { resetDatabaseEngineSelectionForTest } from "./database-engine/context.test-support.js";
 import { getPostgresPhysicalFacts } from "./database-engine/physical-facts.js";
@@ -29,7 +29,7 @@ import {
 import { acquireGatewayLock } from "./gateway-lock.js";
 import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "./runtime-worker-url.js";
 
-const configured: unknown = getEnvironmentData("o.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const roots = useAutoCleanupTempDirTracker(afterEach);
 
@@ -51,7 +51,7 @@ describe.each(["sqlite", ...(connection ? ["postgres"] : [])])(
         allowlistSatisfied: true,
       },
     });
-    const inspect = <T>(run: (database: ReturnType<typeof openOStateDatabase>) => T) =>
+    const inspect = <T>(run: (database: ReturnType<typeof openAurotroneStateDatabase>) => T) =>
       runWithLocalStateOwner({
         method: "native-owner-fixture",
         params: {},
@@ -59,7 +59,7 @@ describe.each(["sqlite", ...(connection ? ["postgres"] : [])])(
         databaseEngine: "configured",
         runLocal: async () =>
           withEngineStoreAdmission(() => {
-            const database = openOStateDatabase();
+            const database = openAurotroneStateDatabase();
             namespace = getPostgresPhysicalFacts(database.db)?.namespace;
             return run(database);
           }),
@@ -96,7 +96,7 @@ describe.each(["sqlite", ...(connection ? ["postgres"] : [])])(
     });
 
     afterEach(async () => {
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       resetDatabaseEngineSelectionForTest();
       vi.unstubAllEnvs();
       if (namespace && connection) {
@@ -114,7 +114,7 @@ describe.each(["sqlite", ...(connection ? ["postgres"] : [])])(
     it("uses one policy for redacted reads, compare-and-swap replacement, and usage", async () => {
       const stored = await loadSnapshotLocal();
       await inspect((database) =>
-        runOStateWriteTransaction(
+        runAurotroneStateWriteTransaction(
           ({ db }) => {
             db.prepare(
               "UPDATE exec_approvals_config SET raw_json = ? WHERE config_key = 'current'",
@@ -192,13 +192,13 @@ describe.each(["sqlite", ...(connection ? ["postgres"] : [])])(
         target: "synthetic persistence failure",
         databaseEngine: "configured",
         runLocal: async ({ assertCurrent }) => {
-          const context = captureOStateWorkerContext();
+          const context = captureAurotroneStateWorkerContext();
           await commitNativeExecAuthorization(
             { ...input(), uses: [], authorization },
             assertCurrent,
             context,
           );
-          const { db } = withEngineStoreAdmission(() => openOStateDatabase());
+          const { db } = withEngineStoreAdmission(() => openAurotroneStateDatabase());
           withEngineStoreAdmission(() => {
             if (engine === "postgres") {
               db.exec(
@@ -245,7 +245,7 @@ describe.each(["sqlite", ...(connection ? ["postgres"] : [])])(
         snapshot.hash,
       );
       await inspect((database) =>
-        runOStateWriteTransaction(
+        runAurotroneStateWriteTransaction(
           ({ db }) => {
             db.prepare(
               "INSERT INTO agent_deletion_journal(agent_id, operation_id, agent_dir, workspace_dir, sessions_dir, created_at) VALUES (?, ?, ?, ?, ?, ?)",

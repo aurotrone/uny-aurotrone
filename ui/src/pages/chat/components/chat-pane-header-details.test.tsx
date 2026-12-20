@@ -27,7 +27,7 @@ it("retains closed Details through header updates without reading transcript fac
     setRef,
   };
   const mounted = mountChatPaneHeader([], { detailsControl });
-  const selector = ".chat-pane__header-trailing > .chat-pane__actions > o-chat-details";
+  const selector = ".chat-pane__header-trailing > .chat-pane__actions > aurotrone-chat-details";
   const details = mounted.container.querySelector<HTMLElement>(selector);
   expect(details).not.toBeNull();
   expect(reads).toBe(0);

@@ -14,12 +14,12 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { GatewayRequestContext } from "../gateway/server-methods/types.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { makeCronJob } from "./delivery.test-helpers.js";
 import { admitScheduledOccurrence } from "./execution-context-admission.js";
 import { TEST_SCHEDULED_OCCURRENCE } from "./scheduled-occurrence.test-support.js";
@@ -198,9 +198,9 @@ it.each([undefined, "required"] as const)(
 );
 
 it("applies the current requester's sandbox to old scripts and condition checks", async () => {
-  await withOTestState({ scenario: "minimal" }, async ({ workspaceDir }) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async ({ workspaceDir }) => {
     const profileId = ensureProfileForEmail("script-owner@example.test").id;
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { defaults: { workspace: workspaceDir } },
       gateway: {
         roles: {
@@ -242,7 +242,7 @@ it("applies the current requester's sandbox to old scripts and condition checks"
     };
     try {
       for (const mode of ["off", "all"] as const) {
-        const runConfig: OConfig = {
+        const runConfig: AurotroneConfig = {
           ...config,
           agents: { defaults: { ...config.agents?.defaults, sandbox: { mode } } },
         };

@@ -6,10 +6,10 @@ import { rowToAcpSessionMeta } from "../acp/runtime/session-meta-readonly.js";
 import { reconcileSessionWorktreeAvailability } from "../agents/worktrees/session-lifecycle.js";
 import { hasSameSessionRowFactsOwner } from "../config/sessions/session-row-facts-owner.js";
 import { normalizeStoreSessionKey } from "../config/sessions/store-entry.js";
-import { executeExistingOStateRead } from "../state/o-state-db-readonly.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import type { OStateReadResult } from "../state/o-state-read.types.js";
-import type { captureOStateReadWorkerContext } from "../state/o-state-worker-context.js";
+import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import type { AurotroneStateReadResult } from "../state/aurotrone-state-read.types.js";
+import type { captureAurotroneStateReadWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import {
   identity,
   type RetainedSessionRowDatabaseFacts,
@@ -25,9 +25,9 @@ export function prepareSessionRowSharedFacts({
   rows: readonly Row[];
   facts: ReadonlyMap<string, RetainedSessionRowDatabaseFacts>;
   env: NodeJS.ProcessEnv;
-  shared: ReturnType<typeof captureOStateReadWorkerContext>;
+  shared: ReturnType<typeof captureAurotroneStateReadWorkerContext>;
 }) {
-  const databasePath = resolveOStateSqlitePath(env);
+  const databasePath = resolveAurotroneStateSqlitePath(env);
   const sharedRows = rows.flatMap((row) => {
     const prepared = facts.get(identity(row));
     if (!prepared) {
@@ -70,7 +70,7 @@ export function prepareSessionRowSharedFacts({
   }
   return {
     assertCurrent: () => shared.admission.assertCurrent(),
-    reply: executeExistingOStateRead(
+    reply: executeExistingAurotroneStateRead(
       { env, path: databasePath },
       {
         type: "sessionRows.sharedFacts",
@@ -106,7 +106,7 @@ export function prepareSessionRowSharedFacts({
       { context: shared },
     ),
     async accept(
-      reply: Extract<OStateReadResult, { type: "sessionRows.sharedFacts" }> | undefined,
+      reply: Extract<AurotroneStateReadResult, { type: "sessionRows.sharedFacts" }> | undefined,
     ) {
       for (const [index, { prepared }] of sharedRows.entries()) {
         const sharedFacts = reply?.rows[index];

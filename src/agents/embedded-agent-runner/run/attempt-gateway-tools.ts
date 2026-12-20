@@ -1,6 +1,6 @@
 import { getGatewayContextResolver } from "../../../plugins/runtime/gateway-request-scope.js";
 import { isDispatchedUserTurnFallback } from "../../../sessions/user-turn-transcript-admission.js";
-import { agentHarnessExposesOTools } from "../../harness/tool-surface.js";
+import { agentHarnessExposesAurotroneTools } from "../../harness/tool-surface.js";
 import {
   createAdmittedGatewayToolCallerIdentity,
   withGatewayToolCallerIdentity,
@@ -66,7 +66,7 @@ export function withPreparedEmbeddedGatewayTools<T>(
     if (
       !attempt.disableTools &&
       attempt.sessionPersistence !== "detached" &&
-      agentHarnessExposesOTools(attempt.agentHarnessId) &&
+      agentHarnessExposesAurotroneTools(attempt.agentHarnessId) &&
       gateway &&
       !gateway.localEmbedded
     ) {

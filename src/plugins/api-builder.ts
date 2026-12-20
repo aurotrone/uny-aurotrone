@@ -1,14 +1,14 @@
-import { attachPluginApiFacades, type OPluginApiWithoutFacades } from "./api-facades.js";
+import { attachPluginApiFacades, type AurotronePluginApiWithoutFacades } from "./api-facades.js";
 import { createPluginInlineViewResult } from "./inline-view.js";
 import type { PluginRuntime } from "./runtime/types.js";
-import type { OPluginApi } from "./types.js";
+import type { AurotronePluginApi } from "./types.js";
 
 type BuildPluginApiParams = Omit<
-  OPluginApiWithoutFacades,
+  AurotronePluginApiWithoutFacades,
   keyof typeof pluginApiDefaultHandlers | "registerNodeCliFeature" | "runtimeSource" | "inlineView"
 > & {
   runtimeSource?: string;
-  handlers?: Partial<Pick<OPluginApiWithoutFacades, keyof typeof pluginApiDefaultHandlers>>;
+  handlers?: Partial<Pick<AurotronePluginApiWithoutFacades, keyof typeof pluginApiDefaultHandlers>>;
 };
 
 export const pluginApiDefaultHandlers = {
@@ -88,7 +88,7 @@ export const pluginApiDefaultHandlers = {
   registerMemoryPromptPreparation: () => {},
   registerMemoryCorpusSupplement: () => {},
   on: () => {},
-} satisfies Partial<OPluginApiWithoutFacades>;
+} satisfies Partial<AurotronePluginApiWithoutFacades>;
 const noopEntries = Object.entries(pluginApiDefaultHandlers);
 
 export function createUnavailableRuntime(
@@ -113,7 +113,7 @@ export function createUnavailableRuntime(
   });
 }
 
-export function buildPluginApi(params: BuildPluginApiParams): OPluginApi {
+export function buildPluginApi(params: BuildPluginApiParams): AurotronePluginApi {
   const handlers = params.handlers ?? {};
   const registrations = Object.fromEntries(
     noopEntries.map(([key, fallback]) => [
@@ -122,8 +122,8 @@ export function buildPluginApi(params: BuildPluginApiParams): OPluginApi {
       handlers[key as keyof typeof pluginApiDefaultHandlers] ?? fallback,
     ]),
     // SAFETY: Every declared method receives its typed handler or matching default.
-  ) as Pick<OPluginApiWithoutFacades, keyof typeof pluginApiDefaultHandlers>;
-  const api: OPluginApiWithoutFacades = {
+  ) as Pick<AurotronePluginApiWithoutFacades, keyof typeof pluginApiDefaultHandlers>;
+  const api: AurotronePluginApiWithoutFacades = {
     id: params.id,
     inlineView: (viewId, payload, options) =>
       createPluginInlineViewResult(params.id, viewId, payload, options),

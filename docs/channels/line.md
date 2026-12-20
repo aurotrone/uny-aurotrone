@@ -34,7 +34,7 @@ For a custom path, set `channels.line.webhookPath` or `channels.line.accounts.<i
 
 Enable **Webhook redelivery** in the LINE Developers Console so LINE re-sends events Aurotrone could not save. [LINE redelivery](https://developers.line.biz/en/docs/messaging-api/receiving-messages/#webhook-redelivery) is best effort; events may arrive late, out of order, or twice.
 
-- Aurotrone answers `200` only after an event is saved, with the header `x-o-delivery-accepted: durable`. Verification pings, standby-only batches, and errors omit the header. If saving fails, the webhook returns `500`.
+- Aurotrone answers `200` only after an event is saved, with the header `x-aurotrone-delivery-accepted: durable`. Verification pings, standby-only batches, and errors omit the header. If saving fails, the webhook returns `500`.
 - Events in one chat run in received order. A retrying event delays later events in that chat only.
 - Failed deliveries are retried with backoff, including after a Gateway restart. After 8 failed attempts the event is dead-lettered as `retry-limit-exceeded`.
 - `invalid-event`, `delivery-side-effects-committed`, and `authentication-failed` (LINE API 401/403) dead-letter immediately.

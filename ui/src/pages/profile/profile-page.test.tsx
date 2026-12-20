@@ -170,7 +170,7 @@ it("renders identity before Usage statistics and opens the usage page", async ()
   ).toHaveLength(1);
   const docsLink = page.querySelector<HTMLAnchorElement>(".page-subtitle a");
   expect(docsLink?.textContent?.trim()).toBe("Learn more");
-  expect(docsLink?.href).toBe("https://docs.o.ai/concepts/user-model");
+  expect(docsLink?.href).toBe("https://docs.aurotrone.ai/concepts/user-model");
   const usageRow = page.querySelector<HTMLAnchorElement>("a.settings-row--nav");
   expect(usageRow?.getAttribute("href")).toBe("/usage");
   expect(usageRow?.textContent).toContain("Usage statistics");
@@ -212,7 +212,7 @@ it("offers identity connection setup without profile RPCs or secret inputs for u
   expect(identity?.textContent).toContain("This connection has no personal profile");
   expect(identity?.textContent).toContain("Cloudflare Access, Tailscale Serve, or a trusted proxy");
   expect(
-    page.querySelector('a[href="https://docs.o.ai/concepts/user-model"]'),
+    page.querySelector('a[href="https://docs.aurotrone.ai/concepts/user-model"]'),
   ).not.toBeNull();
   expect(page.querySelector(".identity-name-control")).toBeNull();
   expect(page.querySelector('input[type="file"]')).toBeNull();
@@ -246,9 +246,9 @@ it("falls back to initials when no profile avatar route can be built", async () 
   context.gateway.connection.gatewayUrl = "file:///profile-preview";
   const page = mountProfilePage(context);
   await waitForFast(() =>
-    expect(page.querySelector("o-viewer-avatar")?.textContent?.trim()).toBe("AL"),
+    expect(page.querySelector("aurotrone-viewer-avatar")?.textContent?.trim()).toBe("AL"),
   );
-  expect(page.querySelector("o-viewer-avatar img")).toBeNull();
+  expect(page.querySelector("aurotrone-viewer-avatar img")).toBeNull();
 });
 
 it("falls back to the text avatar when the hero image fails to load", async () => {
@@ -565,7 +565,7 @@ it("bootstraps and refreshes the connected user's profile through users.self", a
     ),
   );
   const viewer = page.querySelector<HTMLElement & { user?: AuthenticatedUser }>(
-    "o-viewer-avatar",
+    "aurotrone-viewer-avatar",
   );
   expect(viewer?.user?.id).toBe(profile.id);
   expect(page.textContent).toContain("ada@example.test");
@@ -603,7 +603,7 @@ it("bootstraps and refreshes the connected user's profile through users.self", a
   displayNameInput.value = "Unsaved draft";
   displayNameInput.dispatchEvent(new Event("input", { bubbles: true }));
   flush();
-  const accountContext = page.querySelector("o-model-accounts");
+  const accountContext = page.querySelector("aurotrone-model-accounts");
   expect(accountContext?.textContent).not.toContain("Unsaved draft");
   stubProfileAvatarProcessing();
   const processAvatar = vi.spyOn(avatarProcessing, "processProfileAvatar");
@@ -629,7 +629,7 @@ it("bootstraps and refreshes the connected user's profile through users.self", a
   );
   expect(
     (
-      page.querySelector("o-viewer-avatar") as
+      page.querySelector("aurotrone-viewer-avatar") as
         | (HTMLElement & { user?: AuthenticatedUser })
         | null
     )?.user?.avatarUrl,
@@ -658,7 +658,7 @@ it("bootstraps and refreshes the connected user's profile through users.self", a
   await waitForFast(() =>
     expect(
       (
-        page.querySelector("o-viewer-avatar") as
+        page.querySelector("aurotrone-viewer-avatar") as
           | (HTMLElement & { user?: AuthenticatedUser })
           | null
       )?.user?.avatarUrl,
@@ -808,7 +808,7 @@ it("rechecks avatar upload policy after processing and rerenders on config updat
   );
   expect(rpcCalls(request, "users.setAvatar")).toHaveLength(0);
   expect(profileName(page)?.disabled).toBe(false);
-  expect(page.querySelector("o-viewer-avatar")).not.toBeNull();
+  expect(page.querySelector("aurotrone-viewer-avatar")).not.toBeNull();
   expect(page.querySelector(".identity-avatar-control .btn")).toBeNull();
   profileName(page)!.value = "Edited with uploads disabled";
   profileName(page)!.dispatchEvent(new Event("input", { bubbles: true }));
@@ -914,7 +914,7 @@ it("reconnects through the connection owner while retaining the last access summ
   expect(page.querySelector(".settings-row__value")?.textContent).toBe(scope);
 
   const reconnect = page.querySelector<HTMLButtonElement>("#settings-profile-access button");
-  const personalEditor = page.querySelector("o-personal-instructions");
+  const personalEditor = page.querySelector("aurotrone-personal-instructions");
   expect(personalEditor).not.toBeNull();
   expect(reconnect?.textContent?.trim()).toBe("Reconnect");
   reconnect?.click();
@@ -924,7 +924,7 @@ it("reconnects through the connection owner while retaining the last access summ
     scope,
   );
   expect(page.textContent).toContain("You have admin access.");
-  expect(page.querySelector("o-personal-instructions")).toBe(personalEditor);
+  expect(page.querySelector("aurotrone-personal-instructions")).toBe(personalEditor);
 
   harness.emitHello(gatewayHelloForMethods([], ["operator.read"]));
   harness.emitConnected(true);

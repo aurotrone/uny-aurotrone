@@ -9,9 +9,9 @@ import {
 import { createConfigIO } from "../config/io.factory.js";
 import { ExitError } from "../runtime.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
   trackDoctorPreflightCache,
@@ -30,7 +30,7 @@ it("admits a plugin config repair after core-valid selection and still refuses a
     await fs.mkdir(pluginRoot, { recursive: true });
     await fs.mkdir(stateDir, { recursive: true });
     const manifest = JSON.parse(
-      await fs.readFile("extensions/memory-wiki/o.plugin.json", "utf8"),
+      await fs.readFile("extensions/memory-wiki/aurotrone.plugin.json", "utf8"),
     );
     await fs.writeFile(
       path.join(pluginRoot, "package.json"),
@@ -38,7 +38,7 @@ it("admits a plugin config repair after core-valid selection and still refuses a
     );
     await fs.writeFile(path.join(pluginRoot, "index.js"), "export default {};\n");
     await fs.writeFile(
-      path.join(pluginRoot, "o.plugin.json"),
+      path.join(pluginRoot, "aurotrone.plugin.json"),
       JSON.stringify({
         id: manifest.id,
         configSchema: manifest.configSchema,
@@ -69,8 +69,8 @@ it("admits a plugin config repair after core-valid selection and still refuses a
           },
         };
         await fs.writeFile(configPath, JSON.stringify(config));
-        openOStateDatabase();
-        await closeOStateDatabaseAsync();
+        openAurotroneStateDatabase();
+        await closeAurotroneStateDatabaseAsync();
         const selected = await createConfigIO({
           observe: false,
           pluginValidation: "core-only",

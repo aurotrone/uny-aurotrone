@@ -2,30 +2,30 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { captureRuntimeConfigAsyncReader } from "../src/config/io.js";
-import type { OConfig } from "../src/config/types.o.js";
+import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
 import { disconnectGatewayClient } from "../src/gateway/test-helpers.e2e.js";
 import { buildMockOpenAiResponsesProvider } from "../src/gateway/test-openai-responses-model.js";
 import { upsertSessionEntry } from "../src/plugin-sdk/session-store-runtime.js";
-import { closeOAgentDatabasesForTest } from "../src/plugin-sdk/sqlite-runtime-testing.js";
+import { closeAurotroneAgentDatabasesForTest } from "../src/plugin-sdk/sqlite-runtime-testing.js";
 import { seedInstalledPluginIndex } from "../src/plugins/test-helpers/installed-plugin-index.js";
 import { connectProofClient } from "./helpers/gateway-integration-fixtures.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "./helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "./helpers/aurotrone-test-instance.js";
 
 const PLUGIN_ID = "codex";
 const SESSION_KEY = "agent:main:copied-codex-session";
 const VISIBLE_REPLY = "COPIED_CODEX_SESSION_RESUMED";
 const TEST_TIMEOUT_MS = 120_000;
-const instances: OTestInstance[] = [];
+const instances: AurotroneTestInstance[] = [];
 
 afterEach(async () => {
   await Promise.all(instances.splice(0).map(async (instance) => await instance.cleanup()));
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
 });
 
-function buildCopiedStateConfig(enabled: boolean | undefined): OConfig {
+function buildCopiedStateConfig(enabled: boolean | undefined): AurotroneConfig {
   const { config: provider } = buildMockOpenAiResponsesProvider(
     "https://example.invalid/v1",
     "proof-model",
@@ -46,12 +46,12 @@ function buildCopiedStateConfig(enabled: boolean | undefined): OConfig {
   };
 }
 
-async function installCodexHarnessFixture(stateDir: string, config: OConfig): Promise<void> {
+async function installCodexHarnessFixture(stateDir: string, config: AurotroneConfig): Promise<void> {
   const pluginDir = path.join(stateDir, "extensions", PLUGIN_ID);
   await fs.mkdir(pluginDir, { recursive: true });
   const writeMetadata = (name: string, value: unknown) =>
     fs.writeFile(path.join(pluginDir, name), JSON.stringify(value));
-  await writeMetadata("o.plugin.json", {
+  await writeMetadata("aurotrone.plugin.json", {
     id: PLUGIN_ID,
     name: "Copied Codex session proof",
     activation: { onStartup: false, onAgentHarnesses: [PLUGIN_ID] },
@@ -65,7 +65,7 @@ async function installCodexHarnessFixture(stateDir: string, config: OConfig): Pr
   });
   await fs.writeFile(
     path.join(pluginDir, "index.js"),
-    `import { createAgentHarnessAssistantMessage } from "o/plugin-sdk/agent-harness-attempt-runtime";
+    `import { createAgentHarnessAssistantMessage } from "aurotrone/plugin-sdk/agent-harness-attempt-runtime";
 export default {
       id: "codex",
       register(api) {
@@ -154,7 +154,7 @@ it.each([
         });
       }
     }
-    const instance = await createOTestInstance({
+    const instance = await createAurotroneTestInstance({
       name: "copied-codex-session-resume",
       config,
       env: {
@@ -181,7 +181,7 @@ it.each([
         agentHarnessId: "codex",
       },
     });
-    closeOAgentDatabasesForTest();
+    closeAurotroneAgentDatabasesForTest();
 
     await instance.startGateway();
     const client = await connectProofClient(instance, { requestTimeoutMs: 30_000 });

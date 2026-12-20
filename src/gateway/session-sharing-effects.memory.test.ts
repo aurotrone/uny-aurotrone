@@ -6,7 +6,7 @@ import { createEnteredGate } from "../agents/entered-gate.test-support.js";
 import { memorySessionActorOwners } from "../config/sessions/session-actor-memory-owner.js";
 import { withSessionActorStorage } from "../config/sessions/session-actor-storage-acquisition.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import { resolveIncognitoOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import { sessionSuggestionHandlers } from "./server-methods/sessions-suggestions.js";
 import { skillsLibraryHandlers } from "./server-methods/skills-library.js";
 import type { GatewayRequestHandlerOptions } from "./server-methods/types.js";
@@ -41,7 +41,7 @@ const authority = { assertCurrent() {}, authorize() {} };
 const lifetime = { assertCurrent() {}, assertReadable() {} };
 const location = {
   agentId: "main",
-  path: resolveIncognitoOAgentSqlitePath({ agentId: "main", env }),
+  path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }),
 };
 const handlers = {
   ...skillsLibraryHandlers,

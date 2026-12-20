@@ -7,7 +7,7 @@ import {
   inspectCronJobsForDoctor,
   repairCronJobsForDoctor,
 } from "../../src/commands/doctor/cron/store-repair.js";
-import type { OConfig } from "../../src/config/types.js";
+import type { AurotroneConfig } from "../../src/config/types.js";
 import { getCronJobsStoreRevision } from "../../src/cron/store.js";
 import type { CronStoredJob } from "../../src/cron/types.js";
 import type { EngineConnection } from "../../src/infra/sql-connection.js";
@@ -21,15 +21,15 @@ import type {
 } from "../../src/plugins/doctor-contract-module.js";
 import { readPluginDoctorContracts } from "../../src/plugins/doctor-contract-registry.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../../src/state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../../src/state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../../src/state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../src/state/aurotrone-state-db.paths.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../src/test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../src/test-utils/aurotrone-test-state.js";
 import { seedCronStoreInCurrentDatabase } from "../helpers/cron/store.js";
 
 afterEach(() => vi.restoreAllMocks());
@@ -62,8 +62,8 @@ function readRows(db: EngineConnection) {
 }
 
 type Fixture = {
-  state: OTestState;
-  scope: { config: OConfig; env: NodeJS.ProcessEnv };
+  state: AurotroneTestState;
+  scope: { config: AurotroneConfig; env: NodeJS.ProcessEnv };
   activeStore: string;
   retiredStore: string;
   untouchedStore: string;
@@ -75,7 +75,7 @@ async function withCronFixture(
   run: (fixture: Fixture) => Promise<void>,
   options: { activeDreaming?: boolean; additionalActiveJobs?: CronStoredJob[] } = {},
 ) {
-  await withOTestState({ label: "cron-doctor" }, async (state) => {
+  await withAurotroneTestState({ label: "cron-doctor" }, async (state) => {
     const activeStore = state.statePath("cron", "jobs.json");
     const retiredStore = state.statePath("retired", "cron", "jobs.json");
     const untouchedStore = state.statePath("operator", "jobs.json");
@@ -84,7 +84,7 @@ async function withCronFixture(
       description: "[managed-by=memory-core.short-term-promotion] legacy",
       payload: {
         kind: "systemEvent",
-        text: "__o_memory_core_short_term_promotion_dream__",
+        text: "__aurotrone_memory_core_short_term_promotion_dream__",
       },
     };
     for (const [storePath, jobs] of [
@@ -108,7 +108,7 @@ async function withCronFixture(
     ] as const) {
       seedCronStoreInCurrentDatabase(storePath, { version: 1, jobs: [...jobs] });
     }
-    runOStateWriteTransaction(({ db }) => {
+    runAurotroneStateWriteTransaction(({ db }) => {
       db.prepare("UPDATE cron_jobs SET sort_order = 17 WHERE store_key = ? AND job_id = ?").run(
         activeStore,
         "survivor",
@@ -135,8 +135,8 @@ async function withCronFixture(
       activeStore,
       retiredStore,
       untouchedStore,
-      databasePath: resolveOStateSqlitePath(state.env),
-      db: () => openOStateDatabase({ env: state.env }).db,
+      databasePath: resolveAurotroneStateSqlitePath(state.env),
+      db: () => openAurotroneStateDatabase({ env: state.env }).db,
     });
   });
 }
@@ -221,9 +221,9 @@ function revisions(fixture: Fixture) {
 
 describe("host Cron Doctor repair", () => {
   it("inspects absent and pre-cron databases without creating or migrating state", async () => {
-    await withOTestState({ label: "cron-doctor-absent" }, async (state) => {
+    await withAurotroneTestState({ label: "cron-doctor-absent" }, async (state) => {
       const scope = { config: {}, env: state.env };
-      const databasePath = resolveOStateSqlitePath(state.env);
+      const databasePath = resolveAurotroneStateSqlitePath(state.env);
       const before = await fs.readdir(state.stateDir);
       await expect(inspectCronJobsForDoctor(scope)).resolves.toEqual({
         jobs: [],
@@ -244,7 +244,7 @@ describe("host Cron Doctor repair", () => {
   it("includes inactive partitions and malformed definitions without repairing any row", async () => {
     await withCronFixture(async (fixture) => {
       const before = readRows(fixture.db());
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       const bytes = await fs.readFile(fixture.databasePath);
       const databaseDir = path.dirname(fixture.databasePath);
       const entries = (await fs.readdir(databaseDir)).toSorted();
@@ -302,7 +302,7 @@ describe("host Cron Doctor repair", () => {
       expect(readRows(fixture.db())).toEqual(before);
       const runtimeJson = '{ "nextRunAtMs": 1800000999999, "lastRunStatus": "error" }';
       afterBackup(() => {
-        runOStateWriteTransaction(({ db }) => {
+        runAurotroneStateWriteTransaction(({ db }) => {
           db.prepare(`UPDATE cron_jobs SET state_json = ?, runtime_updated_at_ms = 1800000000999
             WHERE store_key = ? AND job_id = 'survivor'`).run(runtimeJson, activeStore);
         });
@@ -368,7 +368,7 @@ describe("host Cron Doctor repair", () => {
           { store: fixture.activeStore, id: "duplicate", phase: "rem" },
           { store: fixture.retiredStore, id: "retired", phase: "rem" },
         ] as const;
-        runOStateWriteTransaction(({ db }) => {
+        runAurotroneStateWriteTransaction(({ db }) => {
           const seedPhase = db.prepare(`UPDATE cron_jobs SET name = ?, description = ?,
             job_json = json_set(job_json, '$.name', ?, '$.description', ?,
               '$.payload', json(?), '$.delivery', json(?))
@@ -383,7 +383,7 @@ describe("host Cron Doctor repair", () => {
               description,
               JSON.stringify({
                 kind: "systemEvent",
-                text: `__o_memory_core_${phase === "light" ? "light" : "rem"}_sleep__`,
+                text: `__aurotrone_memory_core_${phase === "light" ? "light" : "rem"}_sleep__`,
                 timeoutSeconds: 90,
                 toolsAllow: ["read"],
               }),
@@ -509,7 +509,7 @@ describe("host Cron Doctor repair", () => {
             active = false;
           }
           if (phase === "concurrent definition") {
-            runOStateWriteTransaction(({ db }) => {
+            runAurotroneStateWriteTransaction(({ db }) => {
               db.prepare(
                 "UPDATE cron_jobs SET job_json = job_json || ' ' WHERE job_id = 'operator'",
               ).run();

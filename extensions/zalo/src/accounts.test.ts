@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import nodePath from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   inspectZaloAccount,
@@ -13,7 +13,7 @@ import { zaloPlugin } from "./channel.js";
 import { resolveZaloToken } from "./token.js";
 import type { ZaloConfig } from "./types.js";
 
-const config = (zalo: ZaloConfig): OConfig => ({ channels: { zalo } });
+const config = (zalo: ZaloConfig): AurotroneConfig => ({ channels: { zalo } });
 const unresolvedRef = {
   source: "env" as const,
   provider: "default",
@@ -133,7 +133,7 @@ describe("resolveZaloToken", () => {
   );
 
   it("rejects symlinked token files", ({ skip }) => {
-    const dir = fs.mkdtempSync(nodePath.join(os.tmpdir(), "o-zalo-token-"));
+    const dir = fs.mkdtempSync(nodePath.join(os.tmpdir(), "aurotrone-zalo-token-"));
     try {
       const tokenFile = nodePath.join(dir, "token.txt");
       const tokenLink = nodePath.join(dir, "token-link.txt");

@@ -53,11 +53,11 @@ it.each([undefined, false, true])(
 it.each([undefined, false, true])(
   "projects Aurotrone ID only for explicit opt-in: %s",
   (enabled) => {
-    const result = resolveControlUiBootstrapPresentation({ gateway: { oId: { enabled } } });
+    const result = resolveControlUiBootstrapPresentation({ gateway: { aurotroneId: { enabled } } });
     if (enabled) {
-      expect(result).toHaveProperty("oIdEnabled", true);
+      expect(result).toHaveProperty("aurotroneIdEnabled", true);
     } else {
-      expect(result).not.toHaveProperty("oIdEnabled");
+      expect(result).not.toHaveProperty("aurotroneIdEnabled");
     }
   },
 );

@@ -17,13 +17,13 @@ import {
 } from "../infra/sqlite-worker-operation-admission.js";
 import { currentSqliteWorkerOperationAdmission } from "../infra/sqlite-worker-operation-settlement.js";
 import { assertSqliteWorkerRequestCustody } from "../infra/sqlite-writer-admission-client.js";
-import { admitAgentEngineSearchExtensions } from "./o-agent-db-engine.js";
-import type { readOAgentDatabaseIdentity } from "./o-agent-db-identity.js";
+import { admitAgentEngineSearchExtensions } from "./aurotrone-agent-db-engine.js";
+import type { readAurotroneAgentDatabaseIdentity } from "./aurotrone-agent-db-identity.js";
 import type {
   AgentDatabaseExecutionFileIdentity,
   AgentDatabaseFileExecutionIdentity,
-} from "./o-agent-execution-identity.types.js";
-import type { readAgentDatabaseRequestPreparation } from "./o-agent-execution-preparation.js";
+} from "./aurotrone-agent-execution-identity.types.js";
+import type { readAgentDatabaseRequestPreparation } from "./aurotrone-agent-execution-preparation.js";
 
 export function bindAgentDatabasePhysicalSources(
   preparation: ReturnType<typeof readAgentDatabaseRequestPreparation>,
@@ -50,7 +50,7 @@ export function acceptAgentDatabaseNativeFile(
   input: { databasePath: string; expectedIdentity?: AgentDatabaseExecutionFileIdentity },
   admittedIdentity: string,
   admittedBirthtime: string | undefined,
-  native: ReturnType<typeof readOAgentDatabaseIdentity>,
+  native: ReturnType<typeof readAurotroneAgentDatabaseIdentity>,
 ): AgentDatabaseFileExecutionIdentity {
   const key = `file:${native.identity}`;
   if (

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { createWizardPrompter } from "../../../test/helpers/wizard-prompter.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "../../routing/session-key.js";
 import { createChannelTestPluginBase } from "../../test-utils/channel-plugins.js";
 import {
@@ -28,18 +28,18 @@ type ChannelConfig = AccountConfig & {
 const mainCredentials = { botId: "test-main-bot-id", secret: "test-secret" };
 const alertCredentials = { botId: "test-alerts-bot-id", secret: "example-secret" };
 
-function getChannelConfig(cfg: OConfig): ChannelConfig {
+function getChannelConfig(cfg: AurotroneConfig): ChannelConfig {
   return ((cfg.channels as Record<string, unknown> | undefined)?.demo ?? {}) as ChannelConfig;
 }
 
-function resolveDefaultAccountId(cfg: OConfig): string {
+function resolveDefaultAccountId(cfg: AurotroneConfig): string {
   const channel = getChannelConfig(cfg);
   return normalizeAccountId(
     channel.defaultAccount ?? Object.keys(channel.accounts ?? {})[0] ?? DEFAULT_ACCOUNT_ID,
   );
 }
 
-function resolveLegacyAccount(cfg: OConfig): AccountConfig {
+function resolveLegacyAccount(cfg: AurotroneConfig): AccountConfig {
   const channel = getChannelConfig(cfg);
   return {
     ...channel,
@@ -47,7 +47,7 @@ function resolveLegacyAccount(cfg: OConfig): AccountConfig {
   };
 }
 
-function setLegacyAccount(cfg: OConfig, patch: AccountConfig): OConfig {
+function setLegacyAccount(cfg: AurotroneConfig, patch: AccountConfig): AurotroneConfig {
   const channel = getChannelConfig(cfg);
   const accountId = resolveDefaultAccountId(cfg);
   const accounts = channel.accounts;
@@ -57,7 +57,7 @@ function setLegacyAccount(cfg: OConfig, patch: AccountConfig): OConfig {
   return {
     ...cfg,
     channels: { ...cfg.channels, demo: updated },
-  } as OConfig;
+  } as AurotroneConfig;
 }
 
 function createLegacyPlugin(): ChannelSetupPlugin {
@@ -125,7 +125,7 @@ function configure(
 ) {
   return runSetupWizardConfigure({
     configure: buildChannelSetupWizardAdapterFromSetupWizard(setup).configure,
-    cfg: { channels: { demo: channel } } as OConfig,
+    cfg: { channels: { demo: channel } } as AurotroneConfig,
     prompter: queued.prompter,
     shouldPromptAccountIds: !accountOverrides,
     accountOverrides,
@@ -264,7 +264,7 @@ function createGroupPrompter(params: {
 }
 
 async function configureGroup(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   prompter: ReturnType<typeof createGroupPrompter>,
   groupAccess: Pick<GroupAccess, "setPolicy"> & Partial<GroupAccess>,
   finalize?: ChannelSetupWizard["finalize"],
@@ -290,7 +290,7 @@ async function configureGroup(
 
 describe("channel setup wizard group access", () => {
   it("keeps the config and continues finalization when access configuration is skipped", async () => {
-    const cfg: OConfig = {};
+    const cfg: AurotroneConfig = {};
     const setPolicy = vi.fn<GroupAccess["setPolicy"]>(({ cfg: current }) => current);
     const resolveAllowlist = vi.fn(async () => []);
     const applyAllowlist = vi.fn<NonNullable<GroupAccess["applyAllowlist"]>>(
@@ -344,7 +344,7 @@ describe("channel setup wizard group access", () => {
   );
 
   it("resolves entries before setting policy and applying the resolved allowlist", async () => {
-    const cfg: OConfig = {};
+    const cfg: AurotroneConfig = {};
     const calls: string[] = [];
     const resolved = ["C1", "C2"];
     const next = await configureGroup(

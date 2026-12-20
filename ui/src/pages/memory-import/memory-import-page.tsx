@@ -34,7 +34,7 @@ import { MemoryImport } from "./view.tsx";
 registerRouteSubtitlesEnglish();
 
 const SESSION_BACKFILL_BATCH_DAYS = 14;
-const MEMORY_IMPORT_DOCS_URL = "https://docs.o.ai/install/migrating";
+const MEMORY_IMPORT_DOCS_URL = "https://docs.aurotrone.ai/install/migrating";
 
 function showMemoryWriteError(
   operation: "import" | "apply" | "rollback",
@@ -703,7 +703,7 @@ export function MemoryImportPage() {
   }
 
   return (
-    <o-memory-import-page>
+    <aurotrone-memory-import-page>
       <SettingsPageHeader
         title={titleForRoute("memory-import")}
         subtitle={
@@ -792,6 +792,6 @@ export function MemoryImportPage() {
           }}
         />
       </SettingsWorkspace>
-    </o-memory-import-page>
+    </aurotrone-memory-import-page>
   );
 }

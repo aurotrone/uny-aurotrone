@@ -17,8 +17,8 @@ it.each(["DELETE", "WAL"])(
   async (journal) => {
     const root = fs.realpathSync(dirs.make("update-legacy-lease-"));
     const stateDir = path.join(root, "state");
-    const shared = path.join(stateDir, "state", "o.sqlite");
-    const agent = path.join(stateDir, "agents", "main", "agent", "o-agent.sqlite");
+    const shared = path.join(stateDir, "state", "aurotrone.sqlite");
+    const agent = path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite");
     const retained = path.join(stateDir, "retained", "plugin.sqlite");
     const pluginRoot = path.join(root, "installed-plugin");
     const backupRoot = path.join(root, "capture");
@@ -35,7 +35,7 @@ it.each(["DELETE", "WAL"])(
     );
     fs.writeFileSync(path.join(pluginRoot, "index.js"), "throw new Error('metadata only');");
     fs.writeFileSync(
-      path.join(pluginRoot, "o.plugin.json"),
+      path.join(pluginRoot, "aurotrone.plugin.json"),
       JSON.stringify({
         id: "lease-fixture",
         configSchema: { type: "object", properties: {} },

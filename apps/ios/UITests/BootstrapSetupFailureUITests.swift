@@ -22,7 +22,7 @@ final class BootstrapSetupFailureUITests: XCTestCase {
         let app = XCUIApplication()
         defer { app.terminate() }
         app.launchArguments += [
-            "--o-reset-onboarding",
+            "--aurotrone-reset-onboarding",
             "-AppleLanguages", "(en)",
             "-AppleLocale", "en_US",
             "-node.instanceId", "bootstrap-refusal-\(UUID().uuidString)",
@@ -32,7 +32,7 @@ final class BootstrapSetupFailureUITests: XCTestCase {
         ]
         if inSettings {
             app.launchArguments += [
-                "--o-initial-destination", "gateway",
+                "--aurotrone-initial-destination", "gateway",
                 "-gateway.onboardingComplete", "YES",
                 "-gateway.hasConnectedOnce", "YES",
                 "-onboarding.completed", "YES",

@@ -9,20 +9,20 @@ import {
   readSkillUsageInDatabase as readUsage,
   recordSkillUsageInDatabase as recordUsage,
 } from "../skills/runtime/skill-usage.kernel.js";
-import { stateV24Schema } from "./o-historical-imports.test-support.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./o-state-db-contract.js";
+import { stateV24Schema } from "./aurotrone-historical-imports.test-support.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
 import {
-  closeOStateDatabaseAsync as closeState,
-  openOStateDatabase as openState,
-  repairOStateDatabaseSchema as repairState,
-  runOStateWriteTransaction as writeState,
-} from "./o-state-db.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
+  closeAurotroneStateDatabaseAsync as closeState,
+  openAurotroneStateDatabase as openState,
+  repairAurotroneStateDatabaseSchema as repairState,
+  runAurotroneStateWriteTransaction as writeState,
+} from "./aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
 import {
-  readOStateLease as readLease,
-  renewOStateLeaseInTransaction as renewLease,
-} from "./o-state-lease-store.js";
-import { withStateMigrationBackupForTest as withBackup } from "./o-state-schema.test-support.js";
+  readAurotroneStateLease as readLease,
+  renewAurotroneStateLeaseInTransaction as renewLease,
+} from "./aurotrone-state-lease-store.js";
+import { withStateMigrationBackupForTest as withBackup } from "./aurotrone-state-schema.test-support.js";
 import { assertSqliteMigrationScopePreserved as assertScope } from "./sqlite-migration-scope.test-support.js";
 
 const legacySchema = stateV24Schema().replace(
@@ -57,7 +57,7 @@ function indexes(db: EngineConnection) {
 
 function legacyDatabase(refusePublication = false) {
   const env = { AUROTRONE_STATE_DIR: directories.make("write-index-v26-") };
-  const pathname = resolveOStateSqlitePath(env);
+  const pathname = resolveAurotroneStateSqlitePath(env);
   mkdirSync(path.dirname(pathname), { recursive: true });
   using db = new DatabaseSync(pathname);
   db.exec(legacySchema);

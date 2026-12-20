@@ -2,7 +2,7 @@ import { getEnvironmentData } from "node:worker_threads";
 import { describe, expect, it } from "vitest";
 import { createConformanceWorker } from "./conformance.test-support.js";
 
-const configured = getEnvironmentData("o.test.workboard.connection");
+const configured = getEnvironmentData("aurotrone.test.workboard.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 
 describe.skipIf(!connection)("offline database port", () => {

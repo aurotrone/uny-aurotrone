@@ -1,6 +1,6 @@
-import type { MigrationItem } from "o/plugin-sdk/migration";
-import { createMigrationItem } from "o/plugin-sdk/migration";
-import { isRecord, normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import type { MigrationItem } from "aurotrone/plugin-sdk/migration";
+import { createMigrationItem } from "aurotrone/plugin-sdk/migration";
+import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export const HERMES_REASON_ALREADY_CONFIGURED = "already configured";
 export const HERMES_REASON_DEFAULT_MODEL_CONFIGURED = "default model already configured";

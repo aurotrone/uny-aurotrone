@@ -1,7 +1,7 @@
 import { extractSqliteTableSchema } from "../infra/sqlite-schema-sql.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "./o-agent-schema.js";
+import { AUROTRONE_AGENT_SCHEMA_SQL } from "./aurotrone-agent-schema.js";
 
-export { AGENT_TOOL_USAGE_SCHEMA_VERSION } from "./o-schema-versions.js";
+export { AGENT_TOOL_USAGE_SCHEMA_VERSION } from "./aurotrone-schema-versions.js";
 export const AGENT_TOOL_USAGE_SQL = extractSqliteTableSchema(
   AUROTRONE_AGENT_SCHEMA_SQL,
   "agent_tool_usage",

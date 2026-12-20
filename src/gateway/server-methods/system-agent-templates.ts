@@ -27,7 +27,7 @@ export function withSystemAgentTemplateRequests(
         !client.connect.scopes?.includes(ADMIN_SCOPE)
       ) {
         throw new Error(
-          "Adding a Template requires an active administrator connection (operator.admin). Ask a Gateway administrator to review and install it in Pages → Templates or Settings → Ask O.",
+          "Adding a Template requires an active administrator connection (operator.admin). Ask a Gateway administrator to review and install it in Pages → Templates or Settings → Ask Aurotrone.",
         );
       }
     };

@@ -14,7 +14,7 @@ const onUnhandledRejection = (reason: unknown) => {
   unhandledRejections.push(reason);
 };
 beforeEach(() => {
-  target = path.join(tempDirs.make("o-raw-stream-test-"), "raw.jsonl");
+  target = path.join(tempDirs.make("aurotrone-raw-stream-test-"), "raw.jsonl");
   vi.stubEnv("AUROTRONE_RAW_STREAM", "true");
   vi.stubEnv("AUROTRONE_RAW_STREAM_PATH", target);
   process.on("unhandledRejection", onUnhandledRejection);

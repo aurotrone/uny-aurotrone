@@ -1,7 +1,7 @@
-import { readResponseWithLimit } from "o/plugin-sdk/response-limit-runtime";
-import type { SpeechVoiceOption } from "o/plugin-sdk/speech-core";
-import { truncateUtf16Safe } from "o/plugin-sdk/speech-provider";
-import type { SsrFPolicy } from "o/plugin-sdk/ssrf-runtime";
+import { readResponseWithLimit } from "aurotrone/plugin-sdk/response-limit-runtime";
+import type { SpeechVoiceOption } from "aurotrone/plugin-sdk/speech-core";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/speech-provider";
+import type { SsrFPolicy } from "aurotrone/plugin-sdk/ssrf-runtime";
 import { INWORLD_SPEECH_DEFAULTS } from "./model-profiles/speech.generated.js";
 
 const DEFAULT_INWORLD_BASE_URL = "https://api.inworld.ai";
@@ -87,7 +87,7 @@ async function requestInworldText<T>(
   const isTts = request.kind === "tts";
   const apiLabel = isTts ? "TTS" : "voices";
   const bodyLabel = isTts ? "TTS audio stream" : "voices response";
-  const { fetchWithSsrFGuard } = await import("o/plugin-sdk/ssrf-runtime");
+  const { fetchWithSsrFGuard } = await import("aurotrone/plugin-sdk/ssrf-runtime");
   const { response, release } = await fetchWithSsrFGuard({
     url: `${baseUrl}/${isTts ? "tts/v1/voice:stream" : "voices/v1/voices"}`,
     init: {
@@ -135,7 +135,7 @@ export async function inworldTTS(params: {
   timeoutMs?: number;
   signal?: AbortSignal;
 }): Promise<Buffer> {
-  const { canonicalizeBase64, MAX_AUDIO_BYTES } = await import("o/plugin-sdk/media-runtime");
+  const { canonicalizeBase64, MAX_AUDIO_BYTES } = await import("aurotrone/plugin-sdk/media-runtime");
   const modelId = params.modelId ?? DEFAULT_INWORLD_MODEL_ID;
   const requestBody = JSON.stringify({
     text: params.text,
@@ -214,7 +214,7 @@ export async function listInworldVoices(params: {
   baseUrl?: string;
   timeoutMs?: number;
 }): Promise<SpeechVoiceOption[]> {
-  const { MAX_AUDIO_BYTES } = await import("o/plugin-sdk/media-runtime");
+  const { MAX_AUDIO_BYTES } = await import("aurotrone/plugin-sdk/media-runtime");
   return await requestInworldText(params, { kind: "voices" }, MAX_AUDIO_BYTES, (voicesBody) => {
     let json: {
       voices?: Array<{

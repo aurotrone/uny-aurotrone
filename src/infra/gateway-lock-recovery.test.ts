@@ -27,7 +27,7 @@ function fixturePaths() {
   vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(root, "aurotrone.json"));
   const env = process.env;
   const paths = resolveGatewayLockPaths(env);
-  const databasePath = path.join(root, "state", "o.sqlite");
+  const databasePath = path.join(root, "state", "aurotrone.sqlite");
   return { env, paths, databasePath };
 }
 
@@ -188,7 +188,7 @@ describe("explicit Gateway lock recovery", () => {
     const uid = process.getuid?.();
     const legacyPath = path.join(
       tmpDir,
-      uid === undefined ? "aurotrone" : `o-${uid}`,
+      uid === undefined ? "aurotrone" : `aurotrone-${uid}`,
       path.basename(paths.configLockPath),
     );
     expect(legacyPath === paths.configLockPath).toBe(test.shared);
@@ -310,7 +310,7 @@ describe("explicit Gateway lock recovery", () => {
       vi.spyOn(os, "tmpdir").mockReturnValue(tmpDir);
       const legacyPath = path.join(
         tmpDir,
-        `o-${process.getuid?.()}`,
+        `aurotrone-${process.getuid?.()}`,
         path.basename(paths.configLockPath),
       );
       fs.mkdirSync(path.dirname(legacyPath), { recursive: true, mode: 0o700 });

@@ -5,9 +5,9 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { appendTranscriptMessage, loadSessionEntry } from "../config/sessions/session-accessor.js";
 import * as gitWorker from "../infra/git-worker.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { loadTestSessionPullRequests as loadControlUiSessionPullRequests } from "./control-ui-session-prs.test-support.js";
 import { disposeSessionReadContexts } from "./server-methods/sessions-read-cache.test-support.js";
@@ -32,17 +32,17 @@ afterEach(async () => {
   await disposeSessionReadContexts();
   projectCloneMocks.materialize.mockReset();
   dispatchInboundMessageMock.mockReset();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   testState.agentConfig = undefined;
   vi.unstubAllGlobals();
 });
 
 test("sessions.create retains a cloud repository across replay without creating a Gateway checkout", async () => {
-  const root = tempDirs.make("o-session-cloud-repository-");
+  const root = tempDirs.make("aurotrone-session-cloud-repository-");
   const workspace = path.join(root, "must-not-be-created");
   testState.agentConfig = { workspace };
   const { storePath } = await createSessionStoreDir();
-  const repository = { url: "git@github.com:O/O.git", ref: "release/next" };
+  const repository = { url: "git@github.com:Aurotrone/Aurotrone.git", ref: "release/next" };
   const created = await directSessionReq<{
     key: string;
     entry: { repositoryWorkspaceId: string };
@@ -65,8 +65,8 @@ test("sessions.create retains a cloud repository across replay without creating 
     expect(saved).not.toHaveProperty(field);
   }
   await disposeSessionReadContexts();
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
   const replayOptions = { ...controlUiClient, context: {} };
   const replay = await directSessionReq<{ entry: { repositoryWorkspaceId: string } }>(
     "sessions.create",
@@ -137,7 +137,7 @@ test("sessions.create retains a cloud repository across replay without creating 
       expect(preview.branch, JSON.stringify(preview)).toMatchObject({
         owner: "aurotrone",
         repo: "aurotrone",
-        branch: `o/${entry.repositoryWorkspaceId}`,
+        branch: `aurotrone/${entry.repositoryWorkspaceId}`,
       });
       expect(gitRead).not.toHaveBeenCalled();
       expect(fetchImpl).toHaveBeenCalled();

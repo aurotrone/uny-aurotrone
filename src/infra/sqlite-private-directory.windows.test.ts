@@ -70,7 +70,7 @@ describe.runIf(process.platform === "win32")("private SQLite directory creation 
   });
 
   it("creates protected directories without spawning PowerShell or a compiler", async () => {
-    const root = tempDirs.make("o-sqlite-private-directory-");
+    const root = tempDirs.make("aurotrone-sqlite-private-directory-");
     const asyncPath = path.join(root, "private 测试");
     await createPrivateSqliteDirectory(asyncPath);
     const syncPath = createPrivateSqliteTempDirectorySync(root, "sync-");
@@ -109,7 +109,7 @@ describe.runIf(process.platform === "win32")("private SQLite directory creation 
   it.each([null, 201, 202, 220, 280])(
     "creates reopenable private files with parent length %s",
     (parentLength) => {
-      const root = tempDirs.make("o-sqlite-private-long-");
+      const root = tempDirs.make("aurotrone-sqlite-private-long-");
       const parent =
         parentLength === null ? root : path.join(root, "p".repeat(parentLength - root.length - 1));
       if (parentLength !== null) {
@@ -129,7 +129,7 @@ describe.runIf(process.platform === "win32")("private SQLite directory creation 
   );
 
   it("protects a new file before its published-name descriptor opens and preserves an existing winner", () => {
-    const directory = tempDirs.make("o-private-file-");
+    const directory = tempDirs.make("aurotrone-private-file-");
     const file = path.join(directory, "private.sqlite");
     const open = fsSync.openSync;
     let inspected = false;
@@ -158,7 +158,7 @@ describe.runIf(process.platform === "win32")("private SQLite directory creation 
   });
 
   it("rejects a replacement published name without returning or removing the successor", () => {
-    const root = tempDirs.make("o-private-file-replaced-");
+    const root = tempDirs.make("aurotrone-private-file-replaced-");
     const file = path.join(root, "private.sqlite");
     const retained = path.join(root, "retained.sqlite");
     const open = fsSync.openSync;
@@ -180,7 +180,7 @@ describe.runIf(process.platform === "win32")("private SQLite directory creation 
   });
 
   it("rejects concurrent creation, existing files, and junctions without modifying them", async () => {
-    const root = tempDirs.make("o-sqlite-private-existing-");
+    const root = tempDirs.make("aurotrone-sqlite-private-existing-");
     const directory = path.join(root, "private");
     const attempts = await Promise.allSettled([
       createPrivateSqliteDirectory(directory),
@@ -204,7 +204,7 @@ describe.runIf(process.platform === "win32")("private SQLite directory creation 
   });
 
   it("reports native failure when the parent is a regular file", async () => {
-    const root = tempDirs.make("o-sqlite-private-failure-");
+    const root = tempDirs.make("aurotrone-sqlite-private-failure-");
     const regularFile = path.join(root, "parent-file");
     await fs.writeFile(regularFile, "not a directory");
     const failure = await createPrivateSqliteDirectory(path.join(regularFile, "child")).catch(

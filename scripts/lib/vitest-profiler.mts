@@ -19,8 +19,8 @@ export function isVitestProfileError(error: unknown) {
 
 declare module "vitest" {
   interface ProvidedContext {
-    oVitestProfileDir: string;
-    oVitestProfileRunner: string | undefined;
+    aurotroneVitestProfileDir: string;
+    aurotroneVitestProfileRunner: string | undefined;
   }
 }
 
@@ -30,7 +30,7 @@ export default async function setupVitestProfiles(root: TestProject) {
   state.onUnhandledError = (error) =>
     isVitestProfileError(error) || onUnhandledError?.call(state, error);
   const { normalizePath } = await import("vite");
-  const outputDir = root.getProvidedContext().oVitestProfileDir;
+  const outputDir = root.getProvidedContext().aurotroneVitestProfileDir;
   const runner = fileURLToPath(new URL("./vitest-profile-runner.mts", import.meta.url));
   const profiler = import.meta.url;
   const preload = `data:text/javascript,${encodeURIComponent(
@@ -39,7 +39,7 @@ export default async function setupVitestProfiles(root: TestProject) {
   for (const project of root.vitest.projects) {
     if (
       project.isBrowserEnabled() ||
-      !["forks", "o-forks", "threads"].includes(project.config.pool)
+      !["forks", "aurotrone-forks", "threads"].includes(project.config.pool)
     ) {
       throw new Error("Runner profiling supports fork and thread pools only.");
     }
@@ -52,7 +52,7 @@ export default async function setupVitestProfiles(root: TestProject) {
         allowedFiles.push(file);
       }
     }
-    project.provide("oVitestProfileRunner", project.config.runner);
+    project.provide("aurotroneVitestProfileRunner", project.config.runner);
     project.config.runner = runner;
     project.config.execArgv = [...project.config.execArgv, `--import=${preload}`];
   }
@@ -106,7 +106,7 @@ export async function startVitestProfile(outputDir: string, heap: boolean) {
   }
 }
 
-const WORKER_PROFILE = Symbol.for("o.vitestWorkerProfile");
+const WORKER_PROFILE = Symbol.for("aurotrone.vitestWorkerProfile");
 function workerProfileState() {
   return globalThis as typeof globalThis & {
     [WORKER_PROFILE]?: ReturnType<typeof startVitestProfile>;

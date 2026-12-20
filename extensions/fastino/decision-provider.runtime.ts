@@ -6,9 +6,9 @@ import {
   type DecisionProviderContextV2,
   type ProviderDecisionOutcomeV2,
   type DecisionEntry,
-} from "o/plugin-sdk/decisions";
-import { evaluateDecisionHttp } from "o/plugin-sdk/decisions-http-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/decisions";
+import { evaluateDecisionHttp } from "aurotrone/plugin-sdk/decisions-http-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 function text(value: DecisionEntry | undefined): string {
   return value == null ? "" : typeof value === "string" ? value : JSON.stringify(value);

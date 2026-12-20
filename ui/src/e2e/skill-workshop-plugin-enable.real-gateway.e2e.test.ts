@@ -5,9 +5,9 @@ import { expect, it } from "vitest";
 import type { GatewayClient } from "../../../src/gateway/client.ts";
 import { acquireGatewayTestClient } from "../../../test/helpers/gateway-client.ts";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../../test/helpers/o-test-instance.ts";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../../test/helpers/aurotrone-test-instance.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { evaluateControlUiContext } from "../test-helpers/control-ui-e2e-context.ts";
 import { recordControlUiE2eFailureFacts } from "../test-helpers/control-ui-e2e-diagnostics.ts";
@@ -19,13 +19,13 @@ import { disableWorkshopWhenIdle } from "./skill-workshop-plugin-enable.test-sup
 
 const PLUGIN_ID = "skill-workshop";
 
-let instance: OTestInstance;
+let instance: AurotroneTestInstance;
 let admin: GatewayClient;
 const suite = createControlUiE2eSuite({
   name: "Skill Workshop turned on from its page past a plugin allowlist",
   startServerBeforeBrowser: true,
   async startServer() {
-    const owner = await createOTestInstance({
+    const owner = await createAurotroneTestInstance({
       name: "skill-workshop-off",
       env: { AUROTRONE_TEST_MINIMAL_GATEWAY: "0" },
       config: {
@@ -87,7 +87,7 @@ async function pluginEnabled(): Promise<boolean | undefined> {
 
 async function openWorkshop(page: Page) {
   await evaluateControlUiContext(page, (context) => context.navigate("skill-workshop"));
-  await page.locator("o-skill-workshop-page").waitFor();
+  await page.locator("aurotrone-skill-workshop-page").waitFor();
 }
 
 suite.define(() => {

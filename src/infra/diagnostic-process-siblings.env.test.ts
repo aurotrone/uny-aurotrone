@@ -75,7 +75,7 @@ it("enforces the lock observation deadline after native argv inspection", async 
   vi.spyOn(performance, "now").mockImplementation(() => elapsedMs);
   mocks.darwinCommand.mockImplementation(() => {
     elapsedMs += 125;
-    return { argv: ["o-gateway"] };
+    return { argv: ["aurotrone-gateway"] };
   });
 
   await expect(
@@ -145,7 +145,7 @@ it.each([
     surface === "CLI netstat" ? "win32" : surface.startsWith("CLI fuser") ? "linux" : "darwin",
   );
   mocks.darwinCommand.mockImplementation((pid: number) =>
-    pid === 424242 ? { argv: ["o-gateway"] } : undefined,
+    pid === 424242 ? { argv: ["aurotrone-gateway"] } : undefined,
   );
   let portCleared = false;
   vi.spyOn(process, "kill").mockImplementation(() => {
@@ -182,7 +182,7 @@ it.each([
           lsofCalls += 1;
           return {
             status: lsofCalls > 1 ? 1 : 0,
-            stdout: lsofCalls > 1 ? "" : "p424242\nco-gateway\n",
+            stdout: lsofCalls > 1 ? "" : "p424242\ncaurotrone-gateway\n",
           };
         },
       );
@@ -193,7 +193,7 @@ it.each([
             throw Object.assign(new Error("missing"), { code: "ENOENT" });
           }
           if (command === "ps") {
-            return "node o.mjs gateway";
+            return "node aurotrone.mjs gateway";
           }
           if (command === "fuser") {
             mocks.probe.mockResolvedValue(

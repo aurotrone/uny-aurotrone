@@ -7,24 +7,24 @@ import { expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { readDatabasePathIdentitySync } from "../infra/sqlite-worker-identity.js";
 import { createSqliteWorkerOperationAdmission } from "../infra/sqlite-worker-operation-admission.js";
-import { closeOAgentDatabaseByPathAsync } from "./o-agent-db-lifecycle.js";
+import { closeAurotroneAgentDatabaseByPathAsync } from "./aurotrone-agent-db-lifecycle.js";
 import {
   createAgentCreationWitnessFixture as fixture,
   createAgentCreationWitnessSource as source,
-} from "./o-agent-execution.creation-fixture.test-support.js";
+} from "./aurotrone-agent-execution.creation-fixture.test-support.js";
 import {
-  captureOAgentDatabaseExecution as capture,
-  captureOAgentDatabaseExecutionAsync as captureAsync,
-} from "./o-agent-execution.js";
-import { openOStateDatabase } from "./o-state-db.js";
-import { captureOStateReadContext } from "./o-state-worker-context.js";
+  captureAurotroneAgentDatabaseExecution as capture,
+  captureAurotroneAgentDatabaseExecutionAsync as captureAsync,
+} from "./aurotrone-agent-execution.js";
+import { openAurotroneStateDatabase } from "./aurotrone-state-db.js";
+import { captureAurotroneStateReadContext } from "./aurotrone-state-worker-context.js";
 
 it("keeps cold async capture and borrower assertions off main-thread filesystem calls", async () => {
   const options = fixture();
   let publicationLookups = 0;
   let sharedPublicationLookups = 0;
   const observe = (target: unknown) => {
-    if (new Error().stack?.includes("publishOStateDatabaseWorkerAdmission")) {
+    if (new Error().stack?.includes("publishAurotroneStateDatabaseWorkerAdmission")) {
       sharedPublicationLookups++;
     }
     if (
@@ -104,7 +104,7 @@ it.each(["created", "replaced", "symlink"] as const)(
       const initial = capture(options);
       await initial.prepare(source());
       await initial.release();
-      await closeOAgentDatabaseByPathAsync(options.path, options.agentId);
+      await closeAurotroneAgentDatabaseByPathAsync(options.path, options.agentId);
     }
     const execution = await captureAsync(
       options,
@@ -199,7 +199,7 @@ it.each(["existing", "missing"] as const)(
     let successor: ReturnType<typeof capture> | undefined;
     try {
       await entered.promise;
-      await closeOAgentDatabaseByPathAsync(options.path, options.agentId);
+      await closeAurotroneAgentDatabaseByPathAsync(options.path, options.agentId);
       successor = capture(options);
       release.resolve();
       await refused;
@@ -360,11 +360,11 @@ it("prepares an explicit creation witness for a preexisting file without adding 
 
 it("refuses shared-state replacement at its cold native publication boundary", async () => {
   const options = fixture();
-  const shared = openOStateDatabase({ env: options.env });
+  const shared = openAurotroneStateDatabase({ env: options.env });
   shared.db.exec("PRAGMA wal_checkpoint(TRUNCATE)");
   const replacement = fs.readFileSync(shared.path);
   const retained = `${shared.path}.retained`;
-  const originalAdmission = captureOStateReadContext(shared.path).admission;
+  const originalAdmission = captureAurotroneStateReadContext(shared.path).admission;
   const originalIdentity = originalAdmission.identity.key;
   const execution = await captureAsync(options);
   let replaced = false;
@@ -411,7 +411,7 @@ it("refuses shared-state replacement at its cold native publication boundary", a
     expect(fs.readFileSync(shared.path)).toEqual(replacement);
     expect(fs.existsSync(options.path)).toBe(false);
     expect(originalAdmission.assertCurrent).toThrow(/admission changed/);
-    const freshAdmission = captureOStateReadContext(shared.path).admission;
+    const freshAdmission = captureAurotroneStateReadContext(shared.path).admission;
     expect(freshAdmission.identity.key).not.toBe(originalIdentity);
     expect(freshAdmission.identity).toEqual(readDatabasePathIdentitySync(shared.path));
     freshAdmission.assertCurrent();

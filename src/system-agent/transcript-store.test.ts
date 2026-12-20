@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import { withTestDir } from "../test-helpers/temp-dir.js";
 import { createSystemAgentTranscriptStore, readTranscriptTailAsync } from "./transcript-store.js";
 
@@ -7,17 +7,17 @@ const SYSTEM_AGENT_TRANSCRIPT_MAX_ENTRIES = 1_000;
 
 describe("system-agent transcript store", () => {
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
   });
 
   it("appends turns and returns a bounded tail oldest-first", async () => {
-    await withTestDir({ prefix: "o-system-agent-transcript-" }, async (stateDir) => {
+    await withTestDir({ prefix: "aurotrone-system-agent-transcript-" }, async (stateDir) => {
       const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
       const { appendTurn } = createSystemAgentTranscriptStore({ env });
       await appendTurn({ role: "assistant", text: "welcome", at: 1 });
       await appendTurn({ role: "user", text: "status", at: 2 });
       await appendTurn({ role: "assistant", text: "healthy", at: 2 });
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
 
       expect(await readTranscriptTailAsync(2, { env })).toEqual([
         { role: "user", text: "status", at: 2 },
@@ -28,7 +28,7 @@ describe("system-agent transcript store", () => {
   });
 
   it("prunes the oldest rows beyond the rolling retention limit", async () => {
-    await withTestDir({ prefix: "o-system-agent-transcript-prune-" }, async (stateDir) => {
+    await withTestDir({ prefix: "aurotrone-system-agent-transcript-prune-" }, async (stateDir) => {
       const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
       const { appendTurn } = createSystemAgentTranscriptStore({ env });
       for (let index = 0; index <= SYSTEM_AGENT_TRANSCRIPT_MAX_ENTRIES; index += 1) {
@@ -43,7 +43,7 @@ describe("system-agent transcript store", () => {
   });
 
   it("hides reset markers and seeds only turns after a marker within the tail window", async () => {
-    await withTestDir({ prefix: "o-system-agent-transcript-reset-" }, async (stateDir) => {
+    await withTestDir({ prefix: "aurotrone-system-agent-transcript-reset-" }, async (stateDir) => {
       const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
       const { appendTurn } = createSystemAgentTranscriptStore({ env });
       await appendTurn({ role: "user", text: "before reset", at: 1 });
@@ -51,7 +51,7 @@ describe("system-agent transcript store", () => {
       await appendTurn({ role: "reset", text: "", at: 3 });
       await appendTurn({ role: "user", text: "after reset", at: 4 });
       await appendTurn({ role: "assistant", text: "new answer", at: 5 });
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
 
       expect(await readTranscriptTailAsync(10, { env })).toEqual([
         { role: "user", text: "before reset", at: 1 },
@@ -68,7 +68,7 @@ describe("system-agent transcript store", () => {
 
   it("does not let a reset marker older than the requested tail truncate newer turns", async () => {
     await withTestDir(
-      { prefix: "o-system-agent-transcript-old-reset-" },
+      { prefix: "aurotrone-system-agent-transcript-old-reset-" },
       async (stateDir) => {
         const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
         const { appendTurn } = createSystemAgentTranscriptStore({ env });
@@ -77,7 +77,7 @@ describe("system-agent transcript store", () => {
         await appendTurn({ role: "user", text: "newer one", at: 3 });
         await appendTurn({ role: "assistant", text: "newer two", at: 4 });
         await appendTurn({ role: "user", text: "newer three", at: 5 });
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
 
         expect(await readTranscriptTailAsync(2, { afterLastReset: true, env })).toEqual([
           { role: "assistant", text: "newer two", at: 4 },

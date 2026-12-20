@@ -3,11 +3,11 @@ import type { WorkboardCard } from "@aurotrone/workboard-contract";
 import {
   isAgentLifecycleYieldedWaiting,
   resolveAgentRunLifecycleTerminalFacts,
-} from "o/plugin-sdk/agent-lifecycle";
-import { resolveGlobalSingleton } from "o/plugin-sdk/global-singleton";
-import { parseAgentSessionKey } from "o/plugin-sdk/routing";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
-import type { OPluginApi, OPluginService } from "../api.js";
+} from "aurotrone/plugin-sdk/agent-lifecycle";
+import { resolveGlobalSingleton } from "aurotrone/plugin-sdk/global-singleton";
+import { parseAgentSessionKey } from "aurotrone/plugin-sdk/routing";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { AurotronePluginApi, AurotronePluginService } from "../api.js";
 import {
   cleanupWorkboardCardWorktree,
   isWorkboardWorktreeCleanupCandidate,
@@ -30,7 +30,7 @@ const workboardLifecycleGatewayState = resolveGlobalSingleton<{
   abortSignal?: AbortSignal;
   onRunSettled?: WorkboardRunSettledHandler;
 }>(
-  Symbol.for("o.workboard.lifecycleGatewayState"),
+  Symbol.for("aurotrone.workboard.lifecycleGatewayState"),
   () => ({ ready: false }),
   (state) => {
     state.ready = false;
@@ -88,11 +88,11 @@ type WorkboardLifecycleMatchHandler = (input: {
 }) => Promise<void>;
 
 type WorkboardRunEvent = Parameters<
-  Parameters<OPluginApi["agent"]["events"]["registerAgentEventSubscription"]>[0]["handle"]
+  Parameters<AurotronePluginApi["agent"]["events"]["registerAgentEventSubscription"]>[0]["handle"]
 >[0];
 type WorkboardRunSettledHandler = (event: WorkboardRunEvent) => Promise<void>;
 
-type WorkboardLifecycleService = OPluginService & {
+type WorkboardLifecycleService = AurotronePluginService & {
   stop: () => void;
   onGatewayStart: (abortSignal?: AbortSignal) => void;
   onGatewayStop: () => void;
@@ -176,7 +176,7 @@ export async function syncWorkboardSubagentEnded(params: {
   store: WorkboardStore;
   runtime?: {
     worktrees: WorkboardWorktreeCleanupRuntime;
-    subagent: Pick<OPluginApi["runtime"]["subagent"], "waitForRun">;
+    subagent: Pick<AurotronePluginApi["runtime"]["subagent"], "waitForRun">;
   };
   event: {
     targetSessionKey: string;
@@ -311,9 +311,9 @@ function normalizeSession(value: unknown): WorkboardLifecycleSession | undefined
 }
 
 export async function readWorkboardLifecycleSessions(
-  gateway: Pick<OPluginApi["runtime"]["gateway"], "isAvailable"> & {
+  gateway: Pick<AurotronePluginApi["runtime"]["gateway"], "isAvailable"> & {
     request: (
-      ...args: Parameters<OPluginApi["runtime"]["gateway"]["request"]>
+      ...args: Parameters<AurotronePluginApi["runtime"]["gateway"]["request"]>
     ) => Promise<unknown>;
   },
   options: WorkboardLifecycleSessionReadOptions,

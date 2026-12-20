@@ -1,7 +1,7 @@
 import { resolveSessionPermissionCoreToolPolicy } from "../../agents/session-permission-exec-mode.js";
 import { resolveIngressWorkspaceOverrideForSessionRun } from "../../agents/spawned-context.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { SessionControllerInput } from "../../sessions/session-controller.contracts.js";
 import type { RuntimeMsgContext, TemplateContext } from "../templating.js";
 import type { InternalGetReplyOptions } from "./get-reply.types.js";
@@ -12,7 +12,7 @@ export async function stageReplyMedia(params: {
   sourceInput?: SessionControllerInput;
   ctx: RuntimeMsgContext;
   sessionCtx: TemplateContext;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   sessionKey: string;
   workspaceDir: string;

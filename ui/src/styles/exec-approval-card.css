@@ -514,7 +514,7 @@
   display: contents;
 }
 
-.exec-approval-card--mobile .exec-approval-actions:not(o-modal-actions) {
+.exec-approval-card--mobile .exec-approval-actions:not(aurotrone-modal-actions) {
   flex-direction: row;
   flex-wrap: nowrap;
 }
@@ -631,7 +631,7 @@
   color: var(--muted);
 }
 
-.exec-approval-card--command o-approval-countdown[data-urgent="true"] {
+.exec-approval-card--command aurotrone-approval-countdown[data-urgent="true"] {
   color: var(--accent);
 }
 

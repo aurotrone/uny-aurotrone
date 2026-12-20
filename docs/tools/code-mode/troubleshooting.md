@@ -102,7 +102,7 @@ not undo dispatched tools. Worker retirement reason `crash` covers native
 errors including heap exhaustion; `gc-thrash` means the GC watchdog retired the
 worker.
 
-Failure frames labeled `o-code-mode:user.js` use line numbers from the
+Failure frames labeled `aurotrone-code-mode:user.js` use line numbers from the
 submitted JavaScript, including after `wait`. Code Mode does not accept
 TypeScript or produce compiler diagnostics.
 

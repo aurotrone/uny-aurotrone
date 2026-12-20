@@ -6,9 +6,9 @@ import { expectDefined } from "@aurotrone/normalization-core";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import { acquireTestPortBlock, withEnvAsync, withTempDir } from "o/plugin-sdk/test-env";
-import { WebSocket } from "o/plugin-sdk/websocket-runtime";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { acquireTestPortBlock, withEnvAsync, withTempDir } from "aurotrone/plugin-sdk/test-env";
+import { WebSocket } from "aurotrone/plugin-sdk/websocket-runtime";
 import { afterEach, expect, it } from "vitest";
 import { relayTestKey } from "../../chrome-extension/relay-key.test-support.js";
 import { startBrowserControlServiceFromConfig } from "../control-service.js";

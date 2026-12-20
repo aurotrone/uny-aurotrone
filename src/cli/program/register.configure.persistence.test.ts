@@ -6,12 +6,12 @@ import { createWizardPrompter } from "../../../test/helpers/wizard-prompter.js";
 import type { ChannelSetupPlugin } from "../../channels/plugins/setup-wizard-types.js";
 import { createConfigIO, readConfigFileSnapshot } from "../../config/config.js";
 import { hashConfigRaw } from "../../config/io.read-helpers.js";
-import type { ConfigFileSnapshot } from "../../config/types.o.js";
+import type { ConfigFileSnapshot } from "../../config/types.aurotrone.js";
 import { coerceSecretRef } from "../../config/types.secrets.js";
 import { listSecretStoreEntries, readSecretStoreValue } from "../../secrets/store/secret-store.js";
 import { createChannelTestPluginBase } from "../../test-utils/channel-plugins.js";
 import { restoreAndClearMocks } from "../../test-utils/mock-cleanup.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import * as setupShared from "../../wizard/setup.shared.js";
 import { registerConfigureCommand } from "./register.configure.js";
 
@@ -65,7 +65,7 @@ vi.mock("../../commands/channel-setup/discovery.js", async (importOriginal) => (
 afterEach(restoreAndClearMocks);
 
 it("registered configure continues with canonical config after the committed-path channel callback", () =>
-  withOTestState(
+  withAurotroneTestState(
     {
       layout: "split",
       env: { SETUP_REPLY_PREFIX: "resolved prefix" },
@@ -177,7 +177,7 @@ it("registered configure continues with canonical config after the committed-pat
   ));
 
 it.each([false, true])("registered configure checks writability (read-only: %s)", (readOnly) =>
-  withOTestState(
+  withAurotroneTestState(
     { layout: "split", env: { AUROTRONE_CONFIG_READONLY: readOnly ? "1" : "0" } },
     async (state) => {
       await state.writeConfig({

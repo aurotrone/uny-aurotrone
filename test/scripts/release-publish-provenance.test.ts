@@ -12,7 +12,7 @@ const toolingSha = "b".repeat(40);
 it.each(["ordinary", "historical", "recovery", "wrong producer", "unbound producer"])(
   "projects authenticated publication artifacts: %s",
   (scenario) => {
-    const workflow = parse(readFileSync(".github/workflows/o-release-publish.yml", "utf8"));
+    const workflow = parse(readFileSync(".github/workflows/aurotrone-release-publish.yml", "utf8"));
     const step = workflow.jobs.resolve_release_target.steps.find(
       (entry: { name: string }) => entry.name === "Validate full release validation manifest",
     );
@@ -26,7 +26,7 @@ it.each(["ordinary", "historical", "recovery", "wrong producer", "unbound produc
     const manifestDirectory = join(directory, "full-release-validation-manifest");
     mkdirSync(manifestDirectory);
     const artifact = {
-      repository: "o/o",
+      repository: "aurotrone/aurotrone",
       runId: 300,
       runAttempt: 1,
       workflowPath: ".github/workflows/plugin-npm-release.yml",
@@ -51,7 +51,7 @@ it.each(["ordinary", "historical", "recovery", "wrong producer", "unbound produc
         ? {
             sourceAdmission: { candidateSha: sourceSha, runId: "200" },
             receiptRecovery: {
-              schema: "o.full-release-receipt-recovery/v1",
+              schema: "aurotrone.full-release-receipt-recovery/v1",
               candidateBinding: { request: { targetSha: sourceSha, toolingSha: sourceSha } },
               originalParent: { runId: "100" },
               children: { normalCi: { workflowRef: "release-ci/aaaaaaaaaaaa-100" } },
@@ -73,7 +73,7 @@ it.each(["ordinary", "historical", "recovery", "wrong producer", "unbound produc
         ...process.env,
         RUNNER_TEMP: directory,
         GITHUB_OUTPUT: output,
-        GITHUB_REPOSITORY: "o/o",
+        GITHUB_REPOSITORY: "aurotrone/aurotrone",
         EXPECTED_SHA: sourceSha,
         FULL_RELEASE_VALIDATION_RUN_ID: "200",
         FULL_RELEASE_VALIDATION_RUN_ATTEMPT: "1",
@@ -95,7 +95,7 @@ it.each(["ordinary", "historical", "recovery", "wrong producer", "unbound produc
 );
 
 it("checks npm lineage in the full authentication process after selecting its producer", () => {
-  const workflow = parse(readFileSync(".github/workflows/o-release-publish.yml", "utf8"));
+  const workflow = parse(readFileSync(".github/workflows/aurotrone-release-publish.yml", "utf8"));
   const steps = workflow.jobs.resolve_release_target.steps;
   const download = steps.findIndex((entry: { id: string }) => entry.id === "preflight_artifact");
   const authenticate = steps.findIndex((entry: { id: string }) => entry.id === "full_manifest");

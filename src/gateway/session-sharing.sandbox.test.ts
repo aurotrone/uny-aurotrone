@@ -2,23 +2,23 @@ import { afterEach, describe, expect, it, onTestFinished } from "vitest";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
 import { addSessionMember } from "../config/sessions/session-sharing-store.native.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
-import { linkOIdUserProfile } from "../state/user-profile-o-id.worker.js";
+import { linkAurotroneIdUserProfile } from "../state/user-profile-aurotrone-id.worker.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
-  setOIdMemberAccountLookup,
-  setOIdTunnelPrincipalLookup,
-} from "./o-id/tunnel-principal.js";
+  setAurotroneIdMemberAccountLookup,
+  setAurotroneIdTunnelPrincipalLookup,
+} from "./aurotrone-id/tunnel-principal.js";
 import type { GatewayClient, GatewayRequestContext } from "./server-methods/types.js";
 import { gatewayConnect, gatewayProfile } from "./server/client-fixtures.test-support.js";
 import { resolveSessionMutationAuthorizationAsync } from "./session-sharing-authorization-async.js";
 import { SessionMutationAuthorizationChangedError } from "./session-sharing.js";
 import { rolePolicyConfig } from "./session-sharing.test-utils.js";
 
-afterEach(() => closeOAgentDatabasesForTest());
+afterEach(() => closeAurotroneAgentDatabasesForTest());
 
 function sandboxRoleClient(role: "view" | "write"): GatewayClient {
   const profile = ensureProfileForEmail(`sandbox-required-${role}@example.test`);
@@ -34,7 +34,7 @@ describe("session sharing sandbox requirements", () => {
   it.each([false, true])(
     "session-run admission rejects unstamped targets without changing provenance (Aurotrone ID=%s)",
     (member) =>
-      withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+      withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
         const cfg = rolePolicyConfig();
         cfg.gateway!.roles!.definitions.view!.sandbox = "required";
         setRuntimeConfigSnapshot(cfg);
@@ -42,14 +42,14 @@ describe("session sharing sandbox requirements", () => {
         const maintainer = sandboxRoleClient("write");
         if (member) {
           delete cfg.gateway!.roles!.default;
-          cfg.gateway!.oId = { enabled: true };
+          cfg.gateway!.aurotroneId = { enabled: true };
           const principal = {
             kind: "member" as const,
             peerKey: "iroh:guest",
             accountId: "guest",
             role: "view",
           };
-          linkOIdUserProfile(
+          linkAurotroneIdUserProfile(
             {
               profileId: guest.authenticatedUserProfile!.profileId,
               accountId: principal.accountId,
@@ -57,12 +57,12 @@ describe("session sharing sandbox requirements", () => {
             },
             {},
           );
-          setOIdMemberAccountLookup((accountId) => accountId === principal.accountId);
-          guest.internal = { oIdPrincipal: principal };
-          setOIdTunnelPrincipalLookup(() => principal);
+          setAurotroneIdMemberAccountLookup((accountId) => accountId === principal.accountId);
+          guest.internal = { aurotroneIdPrincipal: principal };
+          setAurotroneIdTunnelPrincipalLookup(() => principal);
           onTestFinished(() => {
-            setOIdTunnelPrincipalLookup(undefined);
-            setOIdMemberAccountLookup(undefined);
+            setAurotroneIdTunnelPrincipalLookup(undefined);
+            setAurotroneIdMemberAccountLookup(undefined);
           });
         }
         using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };

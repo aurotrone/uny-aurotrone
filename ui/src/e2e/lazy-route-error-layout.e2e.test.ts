@@ -34,7 +34,7 @@ suite.define(() => {
         async ({ page }) => {
           const gateway = await installMockGateway(page, { sessionKey: initialSessionKey });
           await page.goto(controlUiSessionUrl(suite.server.baseUrl, initialSessionKey));
-          await page.locator("o-chat-pane").waitFor();
+          await page.locator("aurotrone-chat-pane").waitFor();
 
           await gateway.setMethodResponse("sessions.resolve", {
             __mockError: { code: "UNAVAILABLE", message: gatewayError },

@@ -1,15 +1,15 @@
 import { randomUUID } from "node:crypto";
-import { listDevicePairing } from "o/plugin-sdk/device-bootstrap";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
+import { listDevicePairing } from "aurotrone/plugin-sdk/device-bootstrap";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import type {
-  OPluginApi,
+  AurotronePluginApi,
   PluginCommandContext,
   PluginServiceSchedulerV1,
-} from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/plugin-entry";
 import {
   normalizeOptionalString,
   normalizeTrimmedStringList,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   DEVICE_PAIR_NOTIFY_MAX_SEEN_AGE_MS,
   DEVICE_PAIR_NOTIFY_SEEN_REQUEST_MAX_ENTRIES,
@@ -69,7 +69,7 @@ export function formatPendingRequests(pending: PendingPairingRequest[]): string 
   return lines.join("\n");
 }
 
-function openNotifySubscriberStore(api: OPluginApi) {
+function openNotifySubscriberStore(api: AurotronePluginApi) {
   return api.runtime.state.openKeyedStoreV2<NotifySubscription>({
     namespace: DEVICE_PAIR_NOTIFY_SUBSCRIBER_NAMESPACE,
     maxEntries: DEVICE_PAIR_NOTIFY_SUBSCRIBER_MAX_ENTRIES,
@@ -95,7 +95,7 @@ function resolveNotifyTarget(ctx: NotifyCommandContext): NotifyTarget | null {
 }
 
 async function registerNotifySubscriber(params: {
-  api: OPluginApi;
+  api: AurotronePluginApi;
   target: NotifyTarget;
   mode: NotifySubscription["mode"];
   refresh: boolean;
@@ -140,7 +140,7 @@ function shouldNotifySubscriberForRequest(
   return ts >= subscriber.addedAtMs;
 }
 
-async function notifyPendingPairingRequests(params: { api: OPluginApi }): Promise<boolean> {
+async function notifyPendingPairingRequests(params: { api: AurotronePluginApi }): Promise<boolean> {
   const subscriberStore = openNotifySubscriberStore(params.api);
   const seenRequestStore = params.api.runtime.state.openKeyedStore<NotifySeenRequest>({
     namespace: DEVICE_PAIR_NOTIFY_SEEN_REQUEST_NAMESPACE,
@@ -267,7 +267,7 @@ type NotifyCommandContext = Pick<
 >;
 
 export async function armPairNotifyOnce(params: {
-  api: OPluginApi;
+  api: AurotronePluginApi;
   ctx: NotifyCommandContext;
 }): Promise<boolean> {
   if (params.ctx.channel !== "telegram") {
@@ -289,7 +289,7 @@ export async function armPairNotifyOnce(params: {
 }
 
 export async function handleNotifyCommand(params: {
-  api: OPluginApi;
+  api: AurotronePluginApi;
   ctx: NotifyCommandContext;
   action: string;
 }): Promise<{ text: string }> {
@@ -365,7 +365,7 @@ export async function handleNotifyCommand(params: {
 }
 
 export function startPairingNotifier(
-  api: OPluginApi,
+  api: AurotronePluginApi,
   scheduler: PluginServiceSchedulerV1,
 ): void {
   if (scheduler.signal.aborted) {

@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { afterEach, expect } from "vitest";
-import { closeOStateDatabaseByPathAsync } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db.js";
 import { withTestDir } from "../test-helpers/temp-dir.js";
 import { createSqliteAcpEventLedger, type AcpEventLedger } from "./event-ledger.js";
 
@@ -14,8 +14,8 @@ type TestAcpLedgerHandle = {
 const testLedgerHandles: TestAcpLedgerHandle[] = [];
 
 export function createTestAcpEventLedger(): AcpEventLedger {
-  const tempDir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "o-acp-ledger-")));
-  const databasePath = path.join(tempDir, "o.sqlite");
+  const tempDir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-acp-ledger-")));
+  const databasePath = path.join(tempDir, "aurotrone.sqlite");
   testLedgerHandles.push({ tempDir });
   return createSqliteAcpEventLedger({ path: databasePath });
 }
@@ -23,12 +23,12 @@ export function createTestAcpEventLedger(): AcpEventLedger {
 export async function withTestAcpEventLedgerDatabase<T>(
   fn: (paths: { databasePath: string }) => T | Promise<T>,
 ): Promise<T> {
-  return await withTestDir({ prefix: "o-acp-ledger-" }, async (dir) => {
-    const databasePath = path.join(dir, "o.sqlite");
+  return await withTestDir({ prefix: "aurotrone-acp-ledger-" }, async (dir) => {
+    const databasePath = path.join(dir, "aurotrone.sqlite");
     try {
       return await fn({ databasePath });
     } finally {
-      await closeOStateDatabaseByPathAsync(databasePath);
+      await closeAurotroneStateDatabaseByPathAsync(databasePath);
     }
   });
 }
@@ -41,7 +41,7 @@ async function closeTestAcpEventLedgers(): Promise<void> {
   }
   for (const { tempDir } of handles) {
     try {
-      await closeOStateDatabaseByPathAsync(path.join(tempDir, "o.sqlite"));
+      await closeAurotroneStateDatabaseByPathAsync(path.join(tempDir, "aurotrone.sqlite"));
       fs.rmSync(tempDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 20 });
     } catch (error) {
       errors.push(error);

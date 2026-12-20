@@ -10,11 +10,11 @@ import {
 import { requireNodeSqlite } from "../../infra/node-sqlite.js";
 import { createSqliteWorkerOperationAdmission } from "../../infra/sqlite-worker-operation-admission.js";
 import { currentSqliteWorkerOperationAdmission } from "../../infra/sqlite-worker-operation-settlement.js";
-import { executeExistingOStateRead } from "../../state/o-state-db-readonly.js";
-import * as stateDatabase from "../../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
-import type { OStateWorkerOperations } from "../../state/o-state-worker-contract.js";
-import * as stateWorkerStore from "../../state/o-state-worker-store.js";
+import { executeExistingAurotroneStateRead } from "../../state/aurotrone-state-db-readonly.js";
+import * as stateDatabase from "../../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerOperations } from "../../state/aurotrone-state-worker-contract.js";
+import * as stateWorkerStore from "../../state/aurotrone-state-worker-store.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { expectNoMainThreadSql as withoutMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
 import { useWorktreeStateRoots } from "./state-fixture.test-support.js";
@@ -44,12 +44,12 @@ const retire = () => retain({ id: template.id, key: "retire", owner, unpublish: 
 
 function worker(databasePath?: string, revokeAtCommit = false) {
   const location = { env, path: databasePath };
-  const context = captureOStateWorkerContext(location);
+  const context = captureAurotroneStateWorkerContext(location);
   return {
-    read: (command: Parameters<typeof executeExistingOStateRead>[1]) =>
-      executeExistingOStateRead(location, command, { context, current: true }),
-    run: (operation: Parameters<typeof stateWorkerStore.runOStateWorkerOperation>[1]) =>
-      stateWorkerStore.runOStateWorkerOperation(context, operation, {
+    read: (command: Parameters<typeof executeExistingAurotroneStateRead>[1]) =>
+      executeExistingAurotroneStateRead(location, command, { context, current: true }),
+    run: (operation: Parameters<typeof stateWorkerStore.runAurotroneStateWorkerOperation>[1]) =>
+      stateWorkerStore.runAurotroneStateWorkerOperation(context, operation, {
         createAdmission: () => ({
           nativeLocations: [context.admission.databasePath],
           admission: createSqliteWorkerOperationAdmission((request, grant) => {
@@ -65,7 +65,7 @@ function worker(databasePath?: string, revokeAtCommit = false) {
 }
 
 beforeEach(() => {
-  const root = tempDirs.make("o-worktree-template-registry-");
+  const root = tempDirs.make("aurotrone-worktree-template-registry-");
   env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") };
   template = {
     cacheKey: "repository-volume",
@@ -119,9 +119,9 @@ it.each(["reserve", "retain", "ready", "release"] as const)(
           return registry.releaseTemplateReaderAsync(env, "held-reader", guard, authority);
       }
     };
-    const dispatch = stateWorkerStore.runOStateWorkerOperation;
+    const dispatch = stateWorkerStore.runAurotroneStateWorkerOperation;
     using _ = vi
-      .spyOn(stateWorkerStore, "runOStateWorkerOperation")
+      .spyOn(stateWorkerStore, "runAurotroneStateWorkerOperation")
       .mockImplementationOnce(async (...args) => {
         await fs.unlink(alias);
         await fs.symlink(other, alias, process.platform === "win32" ? "junction" : "dir");
@@ -152,7 +152,7 @@ it.each(["reserve", "retain", "ready", "release"] as const)(
 it("reads absent templates without writer queueing and recovers on the first mutation", async ({
   onTestFinished,
 }) => {
-  const { path: databasePath } = stateDatabase.openOStateDatabase({ env });
+  const { path: databasePath } = stateDatabase.openAurotroneStateDatabase({ env });
   await closeStateDatabaseForTest();
   await fs.rename(databasePath, `${databasePath}.template`);
   await fs.copyFile(`${databasePath}.template`, databasePath, fs.constants.COPYFILE_EXCL);
@@ -343,7 +343,7 @@ it("admits readers from ready generations and refuses retirement until they sett
 it("rechecks template reader custody after a busy BEGIN without replaying admission", async () => {
   await reserve();
   await ready(template.id, 20);
-  const database = stateDatabase.openOStateDatabase({ env });
+  const database = stateDatabase.openAurotroneStateDatabase({ env });
   const { port1, port2 } = new MessageChannel();
   const revoked = Object.assign(new Error("template custody revoked"), { errcode: 5 });
   const check = vi.fn(() => {
@@ -355,7 +355,7 @@ it("rechecks template reader custody after a busy BEGIN without replaying admiss
     owner: { port: port1, assertPhysicalSourceCurrent: check },
   };
   const write = vi
-    .spyOn(stateDatabase, "runOStateWriteTransaction")
+    .spyOn(stateDatabase, "runAurotroneStateWriteTransaction")
     .mockImplementationOnce(() => {
       throw Object.assign(new Error("busy BEGIN"), { errcode: 5 });
     });
@@ -423,9 +423,9 @@ it("keeps template rows and reader custody in the worker's selected database", a
   const selected = worker(selectedPath);
   await withoutMainThreadSql(async () => {
     await selected.run(async (scope) => {
-      const execute = <Key extends keyof OStateWorkerOperations>(
+      const execute = <Key extends keyof AurotroneStateWorkerOperations>(
         type: Key,
-        input: OStateWorkerOperations[Key]["input"],
+        input: AurotroneStateWorkerOperations[Key]["input"],
       ) => scope.execute({ type, input });
       await execute("worktrees.templates.reserve", template);
       expect(

@@ -2,7 +2,7 @@ import Darwin
 import Foundation
 
 /// Errors intentionally omit socket paths, HTTP headers and worker credentials.
-enum MacNodeOIDBridgeError: Error {
+enum MacNodeAurotroneIDBridgeError: Error {
     case unavailable
     case malformedRequest
     case limitExceeded
@@ -12,10 +12,10 @@ enum MacNodeOIDBridgeError: Error {
 /// One accepted descriptor, owned and closed by LocalSocketServer. Blocking Darwin I/O
 /// runs on dedicated dispatch queues, never the Swift cooperative executor. Shutdown
 /// wakes both queues without closing a descriptor that an operation is still using.
-final class MacNodeOIDBridgeIO: Sendable {
+final class MacNodeAurotroneIDBridgeIO: Sendable {
     private let descriptor: Int32
-    private let readQueue = DispatchQueue(label: "ai.o.node-bridge.read")
-    private let writeQueue = DispatchQueue(label: "ai.o.node-bridge.write")
+    private let readQueue = DispatchQueue(label: "ai.aurotrone.node-bridge.read")
+    private let writeQueue = DispatchQueue(label: "ai.aurotrone.node-bridge.write")
     static let blockBytes = 64 * 1024
 
     init(handle: FileHandle) throws {
@@ -33,7 +33,7 @@ final class MacNodeOIDBridgeIO: Sendable {
                 SO_SNDTIMEO,
                 &timeout,
                 socklen_t(MemoryLayout<timeval>.size)) == 0
-        else { throw MacNodeOIDBridgeError.unavailable }
+        else { throw MacNodeAurotroneIDBridgeError.unavailable }
     }
 
     /// Reads one bounded chunk; the caller supplies framing and retains any remainder.
@@ -48,7 +48,7 @@ final class MacNodeOIDBridgeIO: Sendable {
                 } while count < 0 && errno ==
                     EINTR
                 guard count > 0 else {
-                    continuation.resume(throwing: MacNodeOIDBridgeError.closed)
+                    continuation.resume(throwing: MacNodeAurotroneIDBridgeError.closed)
                     return
                 }
                 continuation.resume(returning: Data(bytes.prefix(count)))
@@ -76,7 +76,7 @@ final class MacNodeOIDBridgeIO: Sendable {
                     return true
                 }
                 if succeeded { continuation.resume() } else {
-                    continuation.resume(throwing: MacNodeOIDBridgeError.closed)
+                    continuation.resume(throwing: MacNodeAurotroneIDBridgeError.closed)
                 }
             }
         }
@@ -89,11 +89,11 @@ final class MacNodeOIDBridgeIO: Sendable {
 }
 
 /// Single-consumer buffered reader shared by HTTP framing and the upgraded WebSocket.
-actor MacNodeOIDBridgeReader {
-    private let io: MacNodeOIDBridgeIO
+actor MacNodeAurotroneIDBridgeReader {
+    private let io: MacNodeAurotroneIDBridgeIO
     private var buffer = Data()
 
-    init(io: MacNodeOIDBridgeIO) {
+    init(io: MacNodeAurotroneIDBridgeIO) {
         self.io = io
     }
 
@@ -102,12 +102,12 @@ actor MacNodeOIDBridgeReader {
         while true {
             if let range = self.buffer.range(of: delimiter) {
                 let count = self.buffer.distance(from: self.buffer.startIndex, to: range.upperBound)
-                guard count <= limit else { throw MacNodeOIDBridgeError.limitExceeded }
+                guard count <= limit else { throw MacNodeAurotroneIDBridgeError.limitExceeded }
                 let result = Data(self.buffer.prefix(count))
                 self.buffer.removeFirst(count)
                 return result
             }
-            guard self.buffer.count < limit else { throw MacNodeOIDBridgeError.limitExceeded }
+            guard self.buffer.count < limit else { throw MacNodeAurotroneIDBridgeError.limitExceeded }
             try await self.buffer.append(self.io.read())
         }
     }

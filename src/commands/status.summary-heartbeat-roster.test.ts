@@ -1,15 +1,15 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { testing as cliBackendsTesting } from "../agents/cli-backends.test-support.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createDefaultProactiveJob } from "../cron/default-proactive-job.js";
 import { saveProactiveJobsForTest } from "../cron/proactive-job.test-support.js";
 import { getStatusSummary } from "../status/summary.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 
 const AGENT_COUNT = 200;
 
-function makeFleetConfig(storePath: string, utilityModel?: string): OConfig {
-  const entries: NonNullable<OConfig["agents"]>["entries"] = {};
+function makeFleetConfig(storePath: string, utilityModel?: string): AurotroneConfig {
+  const entries: NonNullable<AurotroneConfig["agents"]>["entries"] = {};
   for (let index = 0; index < AGENT_COUNT; index += 1) {
     entries[`agent-${index}`] = {};
   }
@@ -23,7 +23,7 @@ function makeFleetConfig(storePath: string, utilityModel?: string): OConfig {
   };
 }
 
-function countRosterReads(cfg: OConfig): { cfg: OConfig; reads: () => number } {
+function countRosterReads(cfg: AurotroneConfig): { cfg: AurotroneConfig; reads: () => number } {
   let reads = 0;
   const agents = new Proxy(cfg.agents as object, {
     get(target, property, receiver) {
@@ -33,7 +33,7 @@ function countRosterReads(cfg: OConfig): { cfg: OConfig; reads: () => number } {
       return Reflect.get(target, property, receiver);
     },
   });
-  return { cfg: { ...cfg, agents: agents as OConfig["agents"] }, reads: () => reads };
+  return { cfg: { ...cfg, agents: agents as AurotroneConfig["agents"] }, reads: () => reads };
 }
 
 describe("getStatusSummary heartbeat roster", () => {
@@ -44,7 +44,7 @@ describe("getStatusSummary heartbeat roster", () => {
   it.each([undefined, "openai/gpt-test"])(
     "projects fleet status without re-walking the roster per agent (utility model: %s)",
     async (utilityModel) =>
-      withOTestState({ label: "status-job-roster" }, async (state) => {
+      withAurotroneTestState({ label: "status-job-roster" }, async (state) => {
         const storePath = state.statePath("sessions.json");
         const cfg = makeFleetConfig(storePath, utilityModel);
         const jobs = Object.keys(cfg.agents!.entries!).map((agentId) =>

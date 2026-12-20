@@ -6,7 +6,7 @@ import { prepareThinkingProfileFixture } from "../../src/agents/model-profile-th
 import { resolveModelRefWithConfiguredAliases } from "../../src/agents/model-selection-shared.js";
 import { resolveThinkingSelection } from "../../src/agents/model-thinking-default.js";
 import { applyModelDefaults } from "../../src/config/defaults.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import { runProviderStaticCatalog } from "../../src/plugins/provider-discovery.js";
 import {
   registerProviderPlugins,
@@ -17,19 +17,19 @@ import { loadBundledProviderPlugin } from "../helpers/media-generation/bundled-p
 const flashes = [
   {
     modelId: "gemini-3.8-flash",
-    profileId: "o/google-gemini-3-8-flash",
+    profileId: "aurotrone/google-gemini-3-8-flash",
     alias: "gemini-flash",
     offLevel: "low",
   },
   {
     modelId: "gemini-3.7-flash",
-    profileId: "o/google-gemini-3-7-flash",
+    profileId: "aurotrone/google-gemini-3-7-flash",
     alias: undefined,
     offLevel: "low",
   },
   {
     modelId: "gemini-3.6-flash",
-    profileId: "o/google-gemini-3-6-flash",
+    profileId: "aurotrone/google-gemini-3-6-flash",
     alias: undefined,
     offLevel: "minimal",
   },
@@ -98,11 +98,11 @@ it.each(flashes)("selects the exact embedded Google $modelId leaf", (flash) => {
   const { resolved } = query.preparedModelProfile.modelProfile;
   expect(resolved.profileId).toBe(profileId);
   expect(resolved.selection.source).toBe("model");
-  expect(resolved.ancestry.map((entry) => entry.profileId)).toEqual(["o/base", profileId]);
+  expect(resolved.ancestry.map((entry) => entry.profileId)).toEqual(["aurotrone/base", profileId]);
   expect(resolved.common?.behavior?.chat?.defaults?.reasoning).toEqual({ level: "medium" });
   expect(resolved.origins["/behavior/chat/defaults/reasoning/level"]).toMatchObject({
     profileId,
-    packIdentity: "o/built-in",
+    packIdentity: "aurotrone/built-in",
     inherited: false,
   });
   for (const other of [
@@ -113,7 +113,7 @@ it.each(flashes)("selects the exact embedded Google $modelId leaf", (flash) => {
     { ...candidate, runtime: "google-gemini-cli" },
   ]) {
     const sibling = prepareCandidateModelProfile(other).modelProfile.resolved;
-    expect(sibling.profileId).toBe("o/base");
+    expect(sibling.profileId).toBe("aurotrone/base");
   }
 });
 
@@ -161,7 +161,7 @@ it.each(requests)("sends $entry.modelId via $baseUrl with $api", async (params) 
   const { modelId } = entry;
   const flash = prepareFlash(entry);
   const { google, route, query } = flash;
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     ...query.cfg,
     models: { providers: { google: { baseUrl, api, models: [] } } },
   };

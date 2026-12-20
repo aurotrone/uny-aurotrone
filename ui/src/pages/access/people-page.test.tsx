@@ -46,7 +46,7 @@ describe("Access page", () => {
     );
     expect(container.textContent).toContain("On the computer that runs this auro");
     expect(container.textContent).not.toMatch(/Make reachable|Control UI/);
-    expect(request).not.toHaveBeenCalledWith("oId.people", {});
+    expect(request).not.toHaveBeenCalledWith("aurotroneId.people", {});
   });
 
   it("keeps invite expiry, permission ceiling, private sharing and owner approval explicit", async () => {
@@ -124,7 +124,7 @@ describe("Access page", () => {
     button(container, "Create invite link")!.click();
     await vi.waitFor(() =>
       expect(request).toHaveBeenCalledWith(
-        "oId.authority",
+        "aurotroneId.authority",
         expect.objectContaining({ action: "register_invite", existingProfileId: "person-mia" }),
       ),
     );
@@ -227,12 +227,12 @@ describe("Access page", () => {
     flush();
     button(container, "Create invite link")!.click();
     flush();
-    expect(request).not.toHaveBeenCalledWith("oId.authority", expect.anything());
+    expect(request).not.toHaveBeenCalledWith("aurotroneId.authority", expect.anything());
     expect(container.textContent).toContain("change Gateway settings");
     button(container, "Confirm administrator invite")!.click();
     await vi.waitFor(() =>
       expect(request).toHaveBeenCalledWith(
-        "oId.authority",
+        "aurotroneId.authority",
         expect.objectContaining({ action: "register_invite" }),
       ),
     );
@@ -271,9 +271,9 @@ describe("Access page", () => {
         ),
       });
       request.mockImplementation(async (method) =>
-        method === "oId.people"
+        method === "aurotroneId.people"
           ? { link: fresh.link }
-          : method === "oId.status"
+          : method === "aurotroneId.status"
             ? fresh
             : {},
       );
@@ -288,13 +288,13 @@ describe("Access page", () => {
       const confirmLabel = "Confirm administrator invite";
       await vi.waitFor(() => expect(button(container, confirmLabel)).toBeDefined());
       expect(container.textContent).toContain("change Gateway settings");
-      expect(request).not.toHaveBeenCalledWith("oId.authority", expect.anything());
+      expect(request).not.toHaveBeenCalledWith("aurotroneId.authority", expect.anything());
       expect(signAsOwner).not.toHaveBeenCalled();
       expect(signMembershipChange).not.toHaveBeenCalled();
       button(container, confirmLabel)!.click();
       await vi.waitFor(() =>
         expect(request).toHaveBeenCalledWith(
-          "oId.authority",
+          "aurotroneId.authority",
           expect.objectContaining({ action: "register_invite" }),
         ),
       );
@@ -306,7 +306,7 @@ describe("Access page", () => {
       { ...linked(), owner: false, connection: { kind: "member", role: "researcher" } },
     ]);
     await vi.waitFor(() => expect(container.textContent).toContain("Your role: researcher"));
-    expect(request).not.toHaveBeenCalledWith("oId.people", {});
+    expect(request).not.toHaveBeenCalledWith("aurotroneId.people", {});
     for (const label of [
       "Create invite link",
       "Change role",
@@ -379,7 +379,7 @@ describe("Access page", () => {
     create.click();
     await vi.waitFor(() =>
       expect(request).toHaveBeenCalledWith(
-        "oId.authority",
+        "aurotroneId.authority",
         expect.objectContaining({ action: "register_invite" }),
       ),
     );
@@ -395,7 +395,7 @@ describe("Access page", () => {
     await vi.waitFor(() => expect(button(container, "Remove Office")).toBeDefined());
     button(container, "Remove Office")!.click();
     await vi.waitFor(() =>
-      expect(request).toHaveBeenCalledWith("oId.authority", {
+      expect(request).toHaveBeenCalledWith("aurotroneId.authority", {
         action: "submit",
         statement: { signed: { op: "remove_node", peer_key: "iroh:node" } },
       }),
@@ -426,7 +426,7 @@ describe("Access page", () => {
       await vi.waitFor(() => expect(button(container, "Approve")?.disabled).toBe(false));
       button(container, "Approve")!.click();
       await vi.waitFor(() =>
-        expect(request).toHaveBeenCalledWith("oId.authority", {
+        expect(request).toHaveBeenCalledWith("aurotroneId.authority", {
           action: "submit",
           statement: {
             signed: {
@@ -528,7 +528,7 @@ describe("Access page", () => {
     await vi.waitFor(() => expect(button(container, "Remove")?.disabled).toBe(false));
     button(container, "Remove")!.click();
     await vi.waitFor(() => expect(button(container, "Remove Bob")).toBeDefined());
-    expect(request).not.toHaveBeenCalledWith("oId.authority", expect.anything());
+    expect(request).not.toHaveBeenCalledWith("aurotroneId.authority", expect.anything());
     expect(container.textContent).toContain(
       "Their devices disconnect now, and their running tasks stop.",
     );
@@ -537,7 +537,7 @@ describe("Access page", () => {
     );
     button(container, "Remove Bob")!.click();
     await vi.waitFor(() =>
-      expect(request).toHaveBeenCalledWith("oId.authority", {
+      expect(request).toHaveBeenCalledWith("aurotroneId.authority", {
         action: "submit",
         statement: { signed: { op: "remove", account_id: "acct-bob" } },
       }),
@@ -611,7 +611,7 @@ describe("Access page", () => {
     expect(first.textContent).toContain(
       "3 devices will be removed: this device and 2 devices it approved, directly or indirectly.",
     );
-    expect(request).not.toHaveBeenCalledWith("oId.authority", expect.anything());
+    expect(request).not.toHaveBeenCalledWith("aurotroneId.authority", expect.anything());
     button(first, "Cancel")!.click();
     flush();
     expect(first.querySelector('[role="note"]')).toBeNull();
@@ -619,7 +619,7 @@ describe("Access page", () => {
     flush();
     button(first, "Remove Chrome on Linux (11111111)")!.click();
     await vi.waitFor(() =>
-      expect(request).toHaveBeenCalledWith("oId.authority", {
+      expect(request).toHaveBeenCalledWith("aurotroneId.authority", {
         action: "submit",
         statement: { signed: { op: "revoke_device", peer_key: "iroh:a" } },
       }),
@@ -649,9 +649,9 @@ describe("Access page", () => {
     ]);
     await vi.waitFor(() => expect(button(container, "Remove")?.disabled).toBe(false));
     request.mockImplementation(async (method: string) =>
-      method === "oId.people"
+      method === "aurotroneId.people"
         ? { link: linked({ invites: [], members: [member], seq: 6 }).link }
-        : method === "oId.status"
+        : method === "aurotroneId.status"
           ? { ...linked(), link: { linked: true, hostname: "studio-e61zr.crabd.xyz" } }
           : {},
     );
@@ -693,7 +693,7 @@ describe("Access page", () => {
     await vi.waitFor(() => expect(harness.container.textContent).toContain(member.email));
     vi.useFakeTimers();
     const reads = () =>
-      harness.request.mock.calls.filter(([method]) => method === "oId.people").length;
+      harness.request.mock.calls.filter(([method]) => method === "aurotroneId.people").length;
     expect(reads()).toBe(1);
     harness.emit();
     await vi.advanceTimersByTimeAsync(100);
@@ -716,7 +716,7 @@ describe("Access page", () => {
     const held = Promise.withResolvers<unknown>();
     let reads = 0;
     harness.request.mockImplementation(async (method: string) => {
-      if (method === "oId.people") {
+      if (method === "aurotroneId.people") {
         reads += 1;
         return reads === 1
           ? held.promise
@@ -756,7 +756,7 @@ describe("Access page", () => {
     const held = Promise.withResolvers<unknown>();
     let reads = 0;
     harness.request.mockImplementation(async (method: string) => {
-      if (method === "oId.people") {
+      if (method === "aurotroneId.people") {
         reads += 1;
         return reads === 1
           ? held.promise
@@ -787,7 +787,7 @@ describe("Access page", () => {
 
     const retired = Promise.withResolvers<unknown>();
     harness.request.mockImplementation(async (method: string) =>
-      method === "oId.people" ? retired.promise : linked({ invites: [] }),
+      method === "aurotroneId.people" ? retired.promise : linked({ invites: [] }),
     );
     harness.emit();
     await vi.advanceTimersByTimeAsync(250);
@@ -847,13 +847,13 @@ describe("Access page", () => {
       const initialRequest = harness.request.getMockImplementation()!;
       let submitted = false;
       harness.request.mockImplementation(async (method: string) => {
-        if (method === "oId.authority") {
+        if (method === "aurotroneId.authority") {
           submitted = true;
           throw new Error(
             "handoff failed Bearer private-token https://example.test/#invite-secret",
           );
         }
-        if (committed && submitted && method === "oId.people") {
+        if (committed && submitted && method === "aurotroneId.people") {
           return {
             link: linked({
               invites: [],
@@ -903,7 +903,7 @@ describe("Access page", () => {
       await vi.waitFor(() => expect(harness.container.querySelector('[role="alert"]')).toBeNull());
       expect(Boolean(button(harness.container, "Approve"))).toBe(!committed);
       expect(
-        harness.request.mock.calls.filter(([method]) => method === "oId.authority"),
+        harness.request.mock.calls.filter(([method]) => method === "aurotroneId.authority"),
       ).toHaveLength(1);
     },
   );
@@ -915,7 +915,7 @@ describe("Access page", () => {
     harness.emit();
     const before = harness.request.mock.calls.length;
     harness.dispose();
-    expect(harness.events.get("oId.people.changed")?.size).toBe(0);
+    expect(harness.events.get("aurotroneId.people.changed")?.size).toBe(0);
     expect(harness.subscribers.size).toBe(0);
     await vi.advanceTimersByTimeAsync(1_000);
     expect(harness.request).toHaveBeenCalledTimes(before);

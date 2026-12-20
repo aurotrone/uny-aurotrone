@@ -6,8 +6,8 @@ import { DatabaseSync } from "node:sqlite";
 import { afterEach, expect, it } from "vitest";
 import { cleanupTempDirs, makeTempDir } from "../../test/helpers/temp-dir.js";
 import { redactSupportString } from "../logging/diagnostic-support-redaction.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/o-agent-db-contract.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
 import {
   formatEarlyGitReleaseRefusal,
   inspectEarlyGitReleaseSchemaChange as inspect,
@@ -28,7 +28,7 @@ const refuse = (
 };
 
 const rebuild = (link: string) => {
-  const quoted = `"${link}/git-install/lib/node_modules/o"`;
+  const quoted = `"${link}/git-install/lib/node_modules/aurotrone"`;
   return `oc_link= && git pull --ff-only && aurotrone gateway stop --force && pnpm install --frozen-lockfile && pnpm build && oc_link=$(readlink ${quoted} || true) && rm -f ${quoted} && aurotrone gateway install --force || { [ -z "$oc_link" ] || [ -L ${quoted} ] || ln -s "$oc_link" ${quoted}; aurotrone gateway start; false; }`;
 };
 
@@ -46,7 +46,7 @@ function install(params: {
   legacyLink?: boolean;
   registered?: boolean;
 }) {
-  const stateDir = makeTempDir(roots, "o-early-release-");
+  const stateDir = makeTempDir(roots, "aurotrone-early-release-");
   const prefix = path.join(stateDir, "git-install");
   const agents = (params.agents ?? [AUROTRONE_AGENT_SCHEMA_VERSION - 1]).map((version, index) => {
     const file = path.join(
@@ -54,13 +54,13 @@ function install(params: {
       params.registered === true ? "registered-agents" : "agents",
       `a${index}`,
       "agent",
-      "o-agent.sqlite",
+      "aurotrone-agent.sqlite",
     );
     sqlite(file, version);
     return file;
   });
   sqlite(
-    path.join(stateDir, "state", "o.sqlite"),
+    path.join(stateDir, "state", "aurotrone.sqlite"),
     params.state ?? AUROTRONE_STATE_SCHEMA_VERSION - 1,
     `CREATE TABLE agent_databases (path TEXT, agent_id TEXT);
      ${(params.registered === false ? [] : agents).map((file, index) => `INSERT INTO agent_databases VALUES ('${file}', 'a${index}');`).join("\n")}`,
@@ -80,7 +80,7 @@ function install(params: {
     });
     fs.mkdirSync(path.join(prefix, "lib", "node_modules"), { recursive: true });
     fs.symlinkSync(
-      "../../releases/git-a/lib/node_modules/o",
+      "../../releases/git-a/lib/node_modules/aurotrone",
       path.join(prefix, "lib", "node_modules", "aurotrone"),
     );
   }
@@ -120,7 +120,7 @@ it.runIf(process.platform !== "win32")(
   "names a link path the shell resolves to this state directory's link",
   () => {
     const { root, stateDir } = install({});
-    const home = makeTempDir(roots, "o-early-release-home-");
+    const home = makeTempDir(roots, "aurotrone-early-release-home-");
     const odd = path.join(home, 'state "$x" `y` \\z');
     fs.renameSync(stateDir, odd);
     const line = refuse(
@@ -147,7 +147,7 @@ it.runIf(process.platform !== "win32")(
     const line = refuse(root, { ...env, HOME: "/nonexistent-home" }, "linux")!
       .split("\n")
       .at(-1)!;
-    const bin = makeTempDir(roots, "o-early-release-bin-");
+    const bin = makeTempDir(roots, "aurotrone-early-release-bin-");
     const log = path.join(bin, "calls.log");
     for (const tool of ["git", "pnpm", "aurotrone"]) {
       fs.writeFileSync(
@@ -193,7 +193,7 @@ it.runIf(process.platform !== "win32")(
 
 it("survives the early updater's redaction of its check output unchanged", () => {
   const { root, stateDir, env } = install({});
-  const job = { status: "launchctl print gui/501/ai.o.update-recovery", log: "tail -f x" };
+  const job = { status: "launchctl print gui/501/ai.aurotrone.update-recovery", log: "tail -f x" };
   for (const home of [path.dirname(stateDir), "/nonexistent-home"]) {
     for (const recovery of [
       { started: false, reason: "no desktop login session" },
@@ -254,7 +254,7 @@ it("refuses when one agent store is older, registered or not", () => {
 
 it("finds the early release layout through a linked state directory", () => {
   const { root, stateDir } = install({});
-  const alias = path.join(makeTempDir(roots, "o-early-release-alias-"), "state");
+  const alias = path.join(makeTempDir(roots, "aurotrone-early-release-alias-"), "state");
   fs.symlinkSync(stateDir, alias);
   expect(refuse(root, { AUROTRONE_STATE_DIR: alias })).not.toBeNull();
 });
@@ -269,13 +269,13 @@ it("lets the early release updater through when nothing migrates or state is unr
   const postgres = install({ state: 0, agents: [] });
   expect(refuse(postgres.root, postgres.env)).toBeNull();
   const unreadable = install({});
-  fs.writeFileSync(path.join(unreadable.stateDir, "state", "o.sqlite"), "not a database");
+  fs.writeFileSync(path.join(unreadable.stateDir, "state", "aurotrone.sqlite"), "not a database");
   expect(refuse(unreadable.root, unreadable.env)).toBeNull();
 });
 
 it("reads a rollback-journal store with locks, so a writer's commit is not skipped", async () => {
   const { root, env, stateDir } = install({ state: AUROTRONE_STATE_SCHEMA_VERSION });
-  const file = path.join(stateDir, "agents", "a0", "agent", "o-agent.sqlite");
+  const file = path.join(stateDir, "agents", "a0", "agent", "aurotrone-agent.sqlite");
   const sql = `PRAGMA journal_mode = DELETE; BEGIN EXCLUSIVE; PRAGMA user_version = ${AUROTRONE_AGENT_SCHEMA_VERSION};`;
   const code = `const db = new (require("node:sqlite").DatabaseSync)(process.argv[1]); db.exec(process.argv[2]); console.log(); setTimeout(() => db.exec("COMMIT"), 300);`;
   const writer = spawn(process.execPath, ["-e", code, file, sql]);
@@ -298,7 +298,7 @@ it("never refuses another updater, which can finish a schema change", () => {
     expect(refuse(root, env)).toBeNull();
   }
   const { env } = install({});
-  const elsewhere = path.join(makeTempDir(roots, "o-early-other-"), "releases/x/build");
+  const elsewhere = path.join(makeTempDir(roots, "aurotrone-early-other-"), "releases/x/build");
   fs.mkdirSync(elsewhere, { recursive: true });
   expect(refuse(elsewhere, env)).toBeNull();
 });

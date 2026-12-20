@@ -1,5 +1,5 @@
 import { Buffer } from "node:buffer";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
 import { expect, test, vi } from "vitest";
 import { createEmbeddings } from "./embeddings.js";
 
@@ -13,7 +13,7 @@ vi.mock("openai", () => ({
   },
 }));
 
-vi.mock("o/plugin-sdk/runtime-env", () => ({
+vi.mock("aurotrone/plugin-sdk/runtime-env", () => ({
   ensureGlobalUndiciEnvProxyDispatcher: vi.fn(),
 }));
 

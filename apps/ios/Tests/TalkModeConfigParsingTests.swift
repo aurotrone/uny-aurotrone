@@ -1,7 +1,7 @@
 import AVFoundation
 import Foundation
-import OChatUI
-import OKit
+import AurotroneChatUI
+import AurotroneKit
 import os
 import Testing
 import XCTest

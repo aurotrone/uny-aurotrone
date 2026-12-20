@@ -1,7 +1,7 @@
 import path from "node:path";
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
 import { normalizeTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { isBundledSourceOverlayPath } from "../../plugins/bundled-source-overlays.js";
@@ -13,11 +13,11 @@ import type { PluginDiscoveryResult } from "../../plugins/discovery.js";
 import { isPluginSourceModulePath } from "../../plugins/native-module-require.js";
 import { pluginCacheExistsSync } from "../../plugins/plugin-cache-files.js";
 import { isSafeChannelEnvVarTriggerName } from "../../secrets/channel-env-var-names.js";
-import { isOStateDatabaseDefinitelyAbsent } from "../../state/o-state-db-readonly.js";
+import { isAurotroneStateDatabaseDefinitelyAbsent } from "../../state/aurotrone-state-db-readonly.js";
 import { loadChannelPluginModule, resolveExistingPluginModulePath } from "./module-loader.js";
 
 type ChannelPackageStateChecker = (params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
 }) => boolean;
 type ChannelPackageStateAsyncChecker = (
@@ -262,7 +262,7 @@ export function collectBundledChannelPackageStateLoadFailures(
 export function hasBundledChannelPackageState(params: {
   metadataKey: ChannelPackageStateMetadataKey;
   channelId: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   discovery?: PluginDiscoveryResult;
 }): boolean {
@@ -284,13 +284,13 @@ export function hasBundledChannelPackageState(params: {
 export function hasChannelPackageState(params: {
   entry: PluginChannelCatalogEntry;
   metadataKey: ChannelPackageStateMetadataKey;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
 }): boolean {
   if (
     params.metadataKey === "persistedAuthState" &&
     params.entry.channel.persistedAuthState?.backingStore === "plugin-state" &&
-    isOStateDatabaseDefinitelyAbsent(params.env)
+    isAurotroneStateDatabaseDefinitelyAbsent(params.env)
   ) {
     return false;
   }
@@ -317,7 +317,7 @@ async function hasChannelPackageStateAsync(
   if (
     params.metadataKey === "persistedAuthState" &&
     params.entry.channel.persistedAuthState?.backingStore === "plugin-state" &&
-    isOStateDatabaseDefinitelyAbsent(params.env)
+    isAurotroneStateDatabaseDefinitelyAbsent(params.env)
   ) {
     return false;
   }

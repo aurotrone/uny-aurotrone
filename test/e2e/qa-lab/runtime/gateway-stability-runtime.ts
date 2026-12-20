@@ -19,9 +19,9 @@ import {
   stopDiagnosticStabilityRecorder,
 } from "../../../../src/logging/diagnostic-stability.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../../helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../../helpers/aurotrone-test-instance.js";
 import {
   type GatewayStabilityRuntimeOptions,
   parseGatewayStabilityRuntimeOptions,
@@ -71,7 +71,7 @@ type GatewayStabilitySummary = {
 
 function parseCliJson<T>(
   label: string,
-  result: Awaited<ReturnType<OTestInstance["cli"]>>,
+  result: Awaited<ReturnType<AurotroneTestInstance["cli"]>>,
   parse: (value: unknown) => T = (value) => value as T,
 ): T {
   if (result.code !== 0) {
@@ -164,9 +164,9 @@ export async function runGatewayStabilityRuntime(options: GatewayStabilityRuntim
   await fs.mkdir(options.artifactBase, { recursive: true });
   const writer = createWriter(options);
   const startedAt = Date.now();
-  let instance: OTestInstance | undefined;
+  let instance: AurotroneTestInstance | undefined;
   try {
-    instance = await createOTestInstance({
+    instance = await createAurotroneTestInstance({
       name: "qa-gateway-stability",
       config: {
         diagnostics: { enabled: true },

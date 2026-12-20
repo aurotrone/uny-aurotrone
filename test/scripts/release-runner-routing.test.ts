@@ -46,7 +46,7 @@ it.each([
 
 it("keeps credentialed publishers on GitHub-hosted runners despite a reservation", () => {
   const publishers = `
-    o-release-publish o-release-promote o-npm-release plugin-npm-release
+    aurotrone-release-publish aurotrone-release-promote aurotrone-npm-release plugin-npm-release
     plugin-aurohub-release plugin-aurohub-new plugin-aurohub-postpublish docker-release
     vercel-container-registry-publish
   `
@@ -67,7 +67,7 @@ it("keeps credentialed publishers on GitHub-hosted runners despite a reservation
 });
 
 it("forwards reservations through reusable calls in both release orchestrators", () => {
-  for (const name of ["full-release-validation", "o-release-checks"]) {
+  for (const name of ["full-release-validation", "aurotrone-release-checks"]) {
     for (const [jobName, job] of Object.entries(workflow(name).jobs)) {
       const child = /^\.\/\.github\/workflows\/(.+)\.yml$/u.exec(job.uses ?? "")?.[1];
       if (!child || !workflow(child).on.workflow_call?.inputs?.runner_group) {

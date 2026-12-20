@@ -3,8 +3,8 @@ import os from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { replaceSessionEntry } from "../../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../../config/types.o.js";
-import { closeOAgentDatabasesAsync } from "../../../state/o-agent-db.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../../state/aurotrone-agent-db.js";
 import { prepareAttemptSystemPromptAdditions } from "../../embedded-agent-runner/run/attempt-system-prompt-additions.js";
 import { resolveEffectiveToolInventory } from "../../tools-effective-inventory.js";
 
@@ -23,7 +23,7 @@ vi.mock("../../auth-profiles/source-check.js", () => ({
 
 describe("subagent progress-card availability", () => {
   let tempDir: string;
-  let config: OConfig;
+  let config: AurotroneConfig;
   const parent = "agent:main:dashboard:parent";
   const children = [
     "agent:main:subagent:orchestrator",
@@ -33,7 +33,7 @@ describe("subagent progress-card availability", () => {
   ];
 
   beforeAll(async () => {
-    tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-child-progress-"));
+    tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-child-progress-"));
     const store = path.join(tempDir, "sessions.json");
     config = {
       session: { store },
@@ -60,7 +60,7 @@ describe("subagent progress-card availability", () => {
   });
 
   afterAll(async () => {
-    await closeOAgentDatabasesAsync(tempDir);
+    await closeAurotroneAgentDatabasesAsync(tempDir);
     await fs.rm(tempDir, { recursive: true, force: true });
   });
 

@@ -2,7 +2,7 @@ import {
   mapBatchEmbeddingsByIndex,
   sanitizeEmbeddingCacheHeaders,
   type MemoryEmbeddingProviderAdapter,
-} from "o/plugin-sdk/embedding-provider-adapter";
+} from "aurotrone/plugin-sdk/embedding-provider-adapter";
 import { OPENAI_DEFAULT_EMBEDDING_MODEL } from "./default-models.js";
 
 function resolveEmbeddingCacheExcludedHeaders(providerId: string, baseUrl: string): string[] {

@@ -237,7 +237,7 @@ suite.define(() => {
             (id) =>
               Object.entries(sessionStorage).some(
                 ([key, value]) =>
-                  key.startsWith("o.control.chatComposer.") && value.includes(id),
+                  key.startsWith("aurotrone.control.chatComposer.") && value.includes(id),
               ),
             runId,
           ),

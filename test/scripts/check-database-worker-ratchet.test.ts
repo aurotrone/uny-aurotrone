@@ -35,12 +35,12 @@ it.each([
   [
     "session-cold-storage-prepare.ts",
     "prepareSessionColdArchiveInWorker",
-    "withOAgentDatabaseReadOnly",
+    "withAurotroneAgentDatabaseReadOnly",
   ],
   [
     "session-cold-storage-prepare.ts",
     "prepareSessionColdBatchInWorker",
-    "withOAgentDatabaseReadOnly",
+    "withAurotroneAgentDatabaseReadOnly",
   ],
 ])(
   "proves the cold-storage kernel %s:%s only through reviewed entries",
@@ -87,14 +87,14 @@ it.each([
 it("preserves worker ownership through the synchronous agent read scope", () => {
   const sources = new Map([
     [
-      "src/state/o-agent-db-readonly.ts",
-      "export function withOAgentDatabaseReadOnly(operation) { return operation(database); }",
+      "src/state/aurotrone-agent-db-readonly.ts",
+      "export function withAurotroneAgentDatabaseReadOnly(operation) { return operation(database); }",
     ],
     [
       "src/config/sessions/session-cold-storage-prepare.ts",
-      `import { withOAgentDatabaseReadOnly } from '../../state/o-agent-db-readonly.js';
+      `import { withAurotroneAgentDatabaseReadOnly } from '../../state/aurotrone-agent-db-readonly.js';
        export function prepareSessionColdBatchInWorker() {
-         return withOAgentDatabaseReadOnly(() => executeSqliteQuerySync(query), options);
+         return withAurotroneAgentDatabaseReadOnly(() => executeSqliteQuerySync(query), options);
        }`,
     ],
     [
@@ -138,7 +138,7 @@ it.each([
 });
 
 function sourceFixture(sources: Record<string, string>) {
-  const root = tempDirs.make("o-sqlite-ratchet-");
+  const root = tempDirs.make("aurotrone-sqlite-ratchet-");
   const { write } = fixtureFiles(root);
   Object.entries(sources).forEach(([file, source]) => write(file, source));
   return { root, write };
@@ -318,10 +318,10 @@ it("classifies only the synchronous Doctor enrollment branch as one-shot", () =>
   const { root } = sourceFixture({
     [relative]: `export function enrollOwnedAuthProfileAuthorization(params) {
       if (params.context.maintenanceScope?.ownsSchemaMaintenance) {
-        runOAgentWriteTransaction(callback);
-        return () => runOAgentWriteTransaction(callback);
+        runAurotroneAgentWriteTransaction(callback);
+        return () => runAurotroneAgentWriteTransaction(callback);
       } else {
-        runOAgentWriteTransaction(callback);
+        runAurotroneAgentWriteTransaction(callback);
       }
     }`,
   });
@@ -340,7 +340,7 @@ it("limits unadmitted mutation classification to its synchronous guarded branch"
   });
   const guarded = `
 function advanceTranscriptMutationAtInTransaction(database) {
-  if (!findOAgentDatabaseIdentity(database)) {
+  if (!findAurotroneAgentDatabaseIdentity(database)) {
     executeSqliteQuerySync(query);
     return;
   }

@@ -7,7 +7,7 @@ import {
   StateDatabaseMaintenanceScopeError,
   StateDatabaseOfflineMaintenanceError,
 } from "../infra/gateway-state-owner-record.js";
-import { UpdateSchemaRefusalError } from "../state/o-update-schema-refusal.js";
+import { UpdateSchemaRefusalError } from "../state/aurotrone-update-schema-refusal.js";
 import { ExpectedCliError } from "./expected-cli-error.js";
 import {
   formatCliFailureLines,
@@ -70,7 +70,7 @@ it("preserves the typed schema refusal when a runner migration fails before Doct
   const databases = [
     {
       kind: "state" as const,
-      path: "/state/o.sqlite",
+      path: "/state/aurotrone.sqlite",
       foundVersion: 15,
       supportedVersion: 16,
     },
@@ -197,7 +197,7 @@ it.each([
   ],
   [
     new StateDatabaseOfflineMaintenanceError(
-      "/tmp/o.sqlite",
+      "/tmp/aurotrone.sqlite",
       "offline maintenance; retry when it finishes.",
     ),
     "offline maintenance; retry when it finishes.",

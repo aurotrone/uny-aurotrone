@@ -86,7 +86,7 @@ export async function preparedHarness(
       enabledPluginIds: [],
       workerBundleHash: support.BUNDLE_HASH,
       workerArchiveSha256: "b".repeat(64),
-      oVersion: support.BOOTSTRAP_RECEIPT.oVersion,
+      aurotroneVersion: support.BOOTSTRAP_RECEIPT.aurotroneVersion,
       protocolFeatures,
     },
   };

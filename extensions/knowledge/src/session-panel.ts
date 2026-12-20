@@ -2,8 +2,8 @@ import type {
   ControlUiHost,
   ControlUiPanel,
   ControlUiSession,
-} from "o/plugin-sdk/control-ui";
-import { createFeatureClient } from "o/plugin-sdk/feature-contract";
+} from "aurotrone/plugin-sdk/control-ui";
+import { createFeatureClient } from "aurotrone/plugin-sdk/feature-contract";
 import { browserContract } from "./browser-contract.js";
 import { coalesceChanges } from "./change-refresh.js";
 import type { FullOutputContract } from "./contract.js";

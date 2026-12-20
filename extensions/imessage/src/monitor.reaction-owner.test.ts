@@ -1,9 +1,9 @@
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import { createTestPluginServiceScheduler } from "o/plugin-sdk/plugin-test-api";
-import * as runtimeConfig from "o/plugin-sdk/runtime-config-snapshot";
-import * as bindings from "o/plugin-sdk/session-binding-runtime";
-import { peekSystemEventEntries } from "o/plugin-sdk/system-event-runtime";
-import { resetSystemEventsForTest } from "o/plugin-sdk/test-fixtures";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
+import * as runtimeConfig from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import * as bindings from "aurotrone/plugin-sdk/session-binding-runtime";
+import { peekSystemEventEntries } from "aurotrone/plugin-sdk/system-event-runtime";
+import { resetSystemEventsForTest } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, expect, it, vi } from "vitest";
 import { IMessageRpcClient, type createIMessageRpcClient } from "./client.js";
 import { createChatDbMessage } from "./monitor.last-route.test-support.js";
@@ -15,7 +15,7 @@ vi.mock("./client.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./client.js")>()),
   createIMessageRpcClient: createClient,
 }));
-vi.mock("o/plugin-sdk/transport-ready-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/transport-ready-runtime", () => ({
   waitForTransportReady: vi.fn(async () => {}),
 }));
 afterEach(() => {

@@ -1,5 +1,5 @@
 import { captureSessionEntryView } from "../config/sessions/session-entry-view.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { loadOrCreateProcessDeviceIdentityAsync } from "../infra/device-identity-async.js";
 import { withCurrentDevicePairingSnapshot } from "../infra/device-pairing-worker.js";
 import {
@@ -16,8 +16,8 @@ import {
 } from "./notification-authority.js";
 import type { NotificationDestination } from "./notification-delivery.js";
 import { renderNotificationCopy, type NotificationIntent } from "./notification-intent.js";
-import { prepareDeviceTokenBindingLookup } from "./o-id/device-token-binding.js";
-import { prepareOIdTunnelPrincipalLookup } from "./o-id/tunnel-principal.js";
+import { prepareDeviceTokenBindingLookup } from "./aurotrone-id/device-token-binding.js";
+import { prepareAurotroneIdTunnelPrincipalLookup } from "./aurotrone-id/tunnel-principal.js";
 import { resolveGlobalAwareNodeChatDeliveryKeys } from "./server-methods/chat-broadcast.js";
 import { resolveNodePushTransport } from "./server-methods/node-push-transport.js";
 import { resolveSessionStoreIdentity } from "./session-store-key.js";
@@ -28,7 +28,7 @@ const log = createSubsystemLogger("gateway/ios-push");
 type Requester = NonNullable<NotificationIntent["iosCompletion"]>;
 
 export function createIosCompletionDestination(
-  getRuntimeConfig: () => OConfig,
+  getRuntimeConfig: () => AurotroneConfig,
   isViewed: (deviceId: string, sessionKey: string) => boolean,
 ): NotificationDestination {
   function isViewedOnPhone(deviceId: string, sessionKeys: readonly string[]) {
@@ -43,7 +43,7 @@ export function createIosCompletionDestination(
       sessionKey: requester.sessionKey,
       agentId,
     });
-    const matchesRun = (cfg: OConfig) => {
+    const matchesRun = (cfg: AurotroneConfig) => {
       const aliases = resolveGlobalAwareNodeChatDeliveryKeys({
         cfg,
         sessionKey: run.canonicalKey,
@@ -68,7 +68,7 @@ export function createIosCompletionDestination(
     const [gateway, devicePeer, principal] = await Promise.all([
       loadOrCreateProcessDeviceIdentityAsync(),
       prepareDeviceTokenBindingLookup(),
-      prepareOIdTunnelPrincipalLookup(),
+      prepareAurotroneIdTunnelPrincipalLookup(),
     ]);
     const isCurrent = async () => {
       const profile = profileId ? await prepareUserProfileCatalog() : undefined;

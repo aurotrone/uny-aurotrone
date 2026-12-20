@@ -5,7 +5,7 @@ import { createDeferred } from "../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createInertRuntime } from "../cli/test-runtime-mock.js";
 import { makeBackupResult } from "../infra/backup-create.test-support.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { backupCreateCommand } from "./backup.js";
 import { createTestRuntime } from "./test-runtime-config-helpers.js";
 
@@ -38,7 +38,7 @@ describe("backupCreateCommand verification", () => {
     verifyBackupArchiveMock.mockReset();
     recordBackupRunOutcomeMock.mockReset();
     vi.stubEnv("AUROTRONE_STATE_DIR", roots.make("backup-verify-"));
-    const databasePath = resolveOStateSqlitePath();
+    const databasePath = resolveAurotroneStateSqlitePath();
     mkdirSync(path.dirname(databasePath), { recursive: true });
     writeFileSync(databasePath, "", { flag: "wx" });
   });
@@ -61,7 +61,7 @@ describe("backupCreateCommand verification", () => {
           {
             kind: "workspace",
             sourcePath: "/workspace",
-            displayPath: "~/Projects/o",
+            displayPath: "~/Projects/aurotrone",
             reason: "covered",
             coveredBy: "~/.aurotrone",
           },
@@ -72,12 +72,12 @@ describe("backupCreateCommand verification", () => {
     await backupCreateCommand(runtime);
     expect(runtime.log).toHaveBeenCalledExactlyOnceWith(
       [
-        "Backup archive: /tmp/o-backup.tar.gz",
+        "Backup archive: /tmp/aurotrone-backup.tar.gz",
         "Included 1 path:",
         "- state: ~/.aurotrone",
         "Skipped 1 path:",
-        "- workspace: ~/Projects/o (covered by ~/.aurotrone)",
-        "Created /tmp/o-backup.tar.gz",
+        "- workspace: ~/Projects/aurotrone (covered by ~/.aurotrone)",
+        "Created /tmp/aurotrone-backup.tar.gz",
         "Skipped 3 volatile files (live sessions, cron logs, queues, managed runtime paths, sockets, pid/tmp).",
         "Archive verification: passed",
       ].join("\n"),
@@ -88,7 +88,7 @@ describe("backupCreateCommand verification", () => {
     createBackupArchiveMock.mockResolvedValue(makeBackupResult({ verified: false }));
     verifyBackupArchiveMock.mockResolvedValue({
       ok: true,
-      archivePath: "/tmp/o-backup.tar.gz",
+      archivePath: "/tmp/aurotrone-backup.tar.gz",
     });
 
     const recording = createDeferred();
@@ -109,7 +109,7 @@ describe("backupCreateCommand verification", () => {
 
     expect(result.verified).toBe(true);
     expect(verifyBackupArchiveMock).toHaveBeenCalledExactlyOnceWith(
-      "/tmp/o-backup.tar.gz",
+      "/tmp/aurotrone-backup.tar.gz",
       [],
       expect.any(Function),
     );

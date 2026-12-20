@@ -72,7 +72,7 @@ Think Max.
       --local \
       --model ds4/deepseek-v4-flash \
       --thinking off \
-      --prompt "Reply with exactly: o-ds4-ok" \
+      --prompt "Reply with exactly: aurotrone-ds4-ok" \
       --json
     ```
 
@@ -236,7 +236,7 @@ aurotrone infer model run \
   --local \
   --model ds4/deepseek-v4-flash \
   --thinking off \
-  --prompt "Reply with exactly: o-ds4-ok" \
+  --prompt "Reply with exactly: aurotrone-ds4-ok" \
   --json
 ```
 

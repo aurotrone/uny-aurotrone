@@ -190,7 +190,7 @@ suite.define(() => {
             await expect
               .poll(() =>
                 page
-                  .locator(`#o-theme-palette-${theme}`)
+                  .locator(`#aurotrone-theme-palette-${theme}`)
                   .evaluate((link) => Boolean((link as HTMLLinkElement).sheet)),
               )
               .toBe(true);
@@ -211,7 +211,7 @@ suite.define(() => {
                 theme: document.documentElement.dataset.theme,
                 links: [
                   ...document.querySelectorAll<HTMLLinkElement>(
-                    'link[id^="o-theme-palette-"]',
+                    'link[id^="aurotrone-theme-palette-"]',
                   ),
                 ].map((link) => ({ href: link.href, loaded: Boolean(link.sheet) })),
                 accent: getComputedStyle(document.documentElement).getPropertyValue("--accent"),

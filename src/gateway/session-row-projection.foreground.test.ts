@@ -17,14 +17,14 @@ import {
   removeSessionMember,
 } from "../config/sessions/session-sharing-store.native.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resetGatewayWorkAdmission } from "../process/gateway-work-admission.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { emitSessionTranscriptUpdate } from "../sessions/transcript-events.js";
 import {
-  openOAgentDatabase,
-  resolveOAgentSqlitePath,
-} from "../state/o-agent-db.js";
+  openAurotroneAgentDatabase,
+  resolveAurotroneAgentSqlitePath,
+} from "../state/aurotrone-agent-db.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import { sessionByKeyReadHandlers } from "./server-methods/sessions-read-by-key.js";
 import {
@@ -56,7 +56,7 @@ afterEach(() => {
 });
 
 const cfg = { agents: { entries: { main: {} } } };
-async function seedPreview(sessionId: string, content: string, config?: OConfig) {
+async function seedPreview(sessionId: string, content: string, config?: AurotroneConfig) {
   const scope = { agentId: "main", sessionKey: `agent:main:${sessionId}`, sessionId };
   sessions.replaceSessionEntrySync(scope, { sessionId, updatedAt: 1 });
   await sessions.persistSessionTranscriptTurn(scope, {
@@ -160,7 +160,7 @@ it("keeps pending link preparation flat as unrelated dirty rows grow", async () 
 
 it("prepares a sidebar page's linked child from another agent before disclosure", ({ signal }) =>
   withSessionRowProjectionState(async (create) => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { ownership: "explicit", entries: { main: {}, other: {} } },
       gateway: {
         roles: {
@@ -240,7 +240,7 @@ it("prepares a sidebar page's linked child from another agent before disclosure"
       }
       return worker.readRowFacts(input);
     });
-    const storePath = resolveOAgentSqlitePath({ agentId: child.agentId });
+    const storePath = resolveAurotroneAgentSqlitePath({ agentId: child.agentId });
     sessionChanges.emit({ ...child, storePath, factsInvalidated: true });
     const reading = list();
     try {
@@ -278,7 +278,7 @@ it("retains transcript previews across metadata edits and consumes committed ali
   await withSessionRowProjectionState(async (create, state) => {
     setRuntimeConfigSnapshot(cfg);
     const { scope, query } = await seedPreview("metadata-preview", "Original preview", cfg);
-    const storePath = resolveOAgentSqlitePath({ agentId: scope.agentId, env: state.env });
+    const storePath = resolveAurotroneAgentSqlitePath({ agentId: scope.agentId, env: state.env });
     const aliasDirectory = state.path("transcript-alias");
     symlinkSync(
       path.dirname(storePath),
@@ -286,7 +286,7 @@ it("retains transcript previews across metadata edits and consumes committed ali
       process.platform === "win32" ? "junction" : "dir",
     );
     const aliasPath = path.join(aliasDirectory, path.basename(storePath));
-    openOAgentDatabase({ agentId: scope.agentId, path: aliasPath });
+    openAurotroneAgentDatabase({ agentId: scope.agentId, path: aliasPath });
     const projection = await create({ cfg, modelCatalog: [] });
 
     await projection.ensureMaterialized();

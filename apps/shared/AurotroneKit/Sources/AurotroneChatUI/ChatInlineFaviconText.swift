@@ -29,12 +29,12 @@ struct ChatInlineFaviconText: View {
 #if os(iOS)
 private struct ChatInlineFaviconRun: View {
     let render: @MainActor ((URL) -> CGImage?) -> Text
-    @Environment(\.AurotroneChatGateway) private var gateway
+    @Environment(\.openAuroChatGateway) private var gateway
     @State private var loaded: (scope: Scope, images: [String: CGImage])?
 
     private struct Scope: Equatable {
         let owner: ObjectIdentifier
-        let context: OChatSourceContext
+        let context: AurotroneChatSourceContext
     }
 
     private struct Request: Equatable {
@@ -50,7 +50,7 @@ private struct ChatInlineFaviconRun: View {
                   let host = url.host?.lowercased(), url.user == nil, url.password == nil,
                   host.contains("."), !host.contains(":"), !host.hasSuffix(".local"),
                   !host.allSatisfy({ $0.isNumber || $0 == "." }),
-                  OChatSessionLink.parse(url, context: context) == nil
+                  AurotroneChatSessionLink.parse(url, context: context) == nil
             else { return nil }
             hosts.insert(host)
             scope = Scope(owner: gateway.owner, context: context)

@@ -1,5 +1,5 @@
 import type { ServerResponse } from "node:http";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { resolveQaDebugRequestCursor } from "../shared/debug-request-cursor.js";
 import { writeJson } from "../shared/http-json.js";
 import type { QaMockContinuationCheckpoint, QaMockContinuationHold } from "../shared/types.js";

@@ -3,8 +3,8 @@
 import type {
   ControlUiChannelSettingsContext,
   ControlUiChannelSettingsSnapshot,
-} from "o/plugin-sdk/control-ui";
-import { asNullableRecord, readStringField } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/control-ui";
+import { asNullableRecord, readStringField } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { createMemo, For, Show, onSettled } from "solid-js";
 import { SettingsRow, SettingsStatus } from "./components.tsx";
 import type { createProfileController } from "./controller.ts";

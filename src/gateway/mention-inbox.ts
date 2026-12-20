@@ -10,7 +10,7 @@ import type {
   MentionInboxItem,
   MentionsListResult,
 } from "../../packages/gateway-protocol/src/index.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { deferSqlitePostCommitPublication } from "../infra/sqlite-post-commit.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { warnMentionInboxDeprecation } from "../plugins/compat/mention-inbox-deprecation.js";
@@ -20,10 +20,10 @@ import {
   sessionChanges,
 } from "../sessions/session-row-changes.js";
 import {
-  AurotroneStateDatabaseCache,
-  registerOStateDatabaseAsyncResource,
-} from "../state/o-state-db-cache.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+  openAuroStateDatabaseCache,
+  registerAurotroneStateDatabaseAsyncResource,
+} from "../state/aurotrone-state-db-cache.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import { onUserProfilesChanged, readUserProfileVersion } from "../state/user-profile-events.js";
 import { createHumanMentionPolicy, humanMentionDisplayLabel } from "./human-mention-policy.js";
 import {
@@ -63,7 +63,7 @@ const log = createSubsystemLogger("gateway/mentions");
 
 export function createMentionInbox(params: MentionInboxOptions): MentionInbox {
   const scheduler = params.scheduler.scope();
-  const context = captureOStateWorkerContext();
+  const context = captureAurotroneStateWorkerContext();
   let state = createMentionProjection({ head: { revision: -1, nextSequence: 0 }, sources: [] });
   const { readTarget, prepareTarget, prepareTargets, invalidateTargets } = createMentionTargetCache(
     {
@@ -206,7 +206,7 @@ export function createMentionInbox(params: MentionInboxOptions): MentionInbox {
     return changed || maintenance;
   }
 
-  function currentTarget(item: StoredMention, cfg: OConfig, projection = state) {
+  function currentTarget(item: StoredMention, cfg: AurotroneConfig, projection = state) {
     const { source, message } = item;
     const { senderProfileId } = message.content;
     if (projection.items.get(item.id) !== item || source.expiresAt <= scheduler.now()) {
@@ -259,7 +259,7 @@ export function createMentionInbox(params: MentionInboxOptions): MentionInbox {
 
   function readView(
     client: GatewayClient | null,
-    cfg: OConfig,
+    cfg: AurotroneConfig,
     remember: boolean,
     projection = state,
   ): Result<MentionsListResult, ErrorShape> {
@@ -500,7 +500,7 @@ export function createMentionInbox(params: MentionInboxOptions): MentionInbox {
     unregister();
   }
 
-  const unregister = registerOStateDatabaseAsyncResource({
+  const unregister = registerAurotroneStateDatabaseAsyncResource({
     async close(identity) {
       if (
         !identity ||
@@ -691,7 +691,7 @@ export function createMentionInbox(params: MentionInboxOptions): MentionInbox {
       }
       const captured = structuredClone(input);
       const record = () => void recordCommittedInputAsync(captured);
-      const database = AurotroneStateDatabaseCache.getOStateDatabaseIfOpenAtPath(
+      const database = openAuroStateDatabaseCache.getAurotroneStateDatabaseIfOpenAtPath(
         context.admission.identity.canonicalPath,
       );
       if (!database || !deferSqlitePostCommitPublication(database.db, record)) {

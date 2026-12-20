@@ -15,10 +15,10 @@ suite.define(() => {
   it("authenticates screenshot media and presents its HTTP failure", async () => {
     await suite.withPage(createControlUiE2eContextOptions(), async ({ page }) => {
       await page.addInitScript(() => {
-        localStorage.removeItem("o.browser.panel.v1");
+        localStorage.removeItem("aurotrone.browser.panel.v1");
       });
       let mediaRequest: { authorization: string; source: string | null } | null = null;
-      await page.route("**/__o__/assistant-media**", (route) => {
+      await page.route("**/__aurotrone__/assistant-media**", (route) => {
         const request = route.request();
         mediaRequest = {
           authorization: request.headers().authorization ?? "",

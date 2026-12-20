@@ -43,7 +43,7 @@ const childCopy = path.join(runtime, "dist/infra/fs-safe-copy.worker.actual.mjs"
 const ownerCopy = path.join(runtime, "dist/filesystem-native.mjs");
 fs.copyFileSync(child, childCopy);
 fs.copyFileSync(owner, ownerCopy);
-for (const asset of ["o-agent-schema.sql", "o-state-schema.sql"]) {
+for (const asset of ["aurotrone-agent-schema.sql", "aurotrone-state-schema.sql"]) {
   fs.copyFileSync(path.join(path.dirname(owner), asset), path.join(runtime, "dist", asset));
 }
 const wrapper = path.join(runtime, "dist/infra/fs-safe-copy.worker.js");

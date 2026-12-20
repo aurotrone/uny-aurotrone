@@ -2,8 +2,8 @@ import {
   registerRuntimeConfigSnapshotPreparer,
   type RuntimeConfigSnapshotPreparationContext,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
-import type { OStateDatabaseOptions } from "../state/o-state-db.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
 import { TEMPLATE_INSTALL_RECORD_ADOPTED_SCHEMA_VERSION } from "./provenance-agent-origin.js";
 import {
   templateSchemaVersionNotifications,
@@ -24,7 +24,7 @@ type PreparedTemplateToolPolicy =
   | { kind: "state-error"; error: unknown };
 const preparedTemplateToolPolicies = new WeakMap<object, PreparedTemplateToolPolicy>();
 let preparedCandidates: TemplateToolPolicyCandidate[] = [];
-let preparedStateOptions: OStateDatabaseOptions = {};
+let preparedStateOptions: AurotroneStateDatabaseOptions = {};
 
 export function markFrozenTemplateToolAllowPolicy(policy: object | undefined): void {
   if (policy) {
@@ -38,7 +38,7 @@ export function isFrozenTemplateToolAllowPolicy(policy: object | undefined): boo
 
 function applyPreparedTemplateToolPolicyConsent(
   candidates: readonly TemplateToolPolicyCandidate[] = preparedCandidates,
-  stateOptions: OStateDatabaseOptions = preparedStateOptions,
+  stateOptions: AurotroneStateDatabaseOptions = preparedStateOptions,
 ): void {
   const snapshot = readCachedTemplateInstallSchemaVersions(stateOptions);
   for (const candidate of candidates) {
@@ -108,15 +108,15 @@ export function matchTemplateConsent(
 }
 
 export function prepareCapturedTemplateToolPolicyConsent(
-  config: OConfig,
-  stateOptions: OStateDatabaseOptions,
+  config: AurotroneConfig,
+  stateOptions: AurotroneStateDatabaseOptions,
 ): void {
   applyPreparedTemplateToolPolicyConsent(collectTemplateToolPolicyCandidates(config), stateOptions);
 }
 
 function replaceTemplateToolPolicyCandidates(
   candidates: TemplateToolPolicyCandidate[],
-  stateOptions: OStateDatabaseOptions = {},
+  stateOptions: AurotroneStateDatabaseOptions = {},
 ): void {
   for (const candidate of preparedCandidates) {
     preparedTemplateToolPolicies.delete(candidate.tools);
@@ -125,13 +125,13 @@ function replaceTemplateToolPolicyCandidates(
   preparedStateOptions = stateOptions;
 }
 
-function prepareTemplateToolPolicyConsent(config: OConfig): void {
+function prepareTemplateToolPolicyConsent(config: AurotroneConfig): void {
   replaceTemplateToolPolicyCandidates(collectTemplateToolPolicyCandidates(config));
   applyPreparedTemplateToolPolicyConsent();
 }
 
 async function prepareTemplateToolPolicyConsentAsync(
-  config: OConfig,
+  config: AurotroneConfig,
   context: RuntimeConfigSnapshotPreparationContext,
 ): Promise<() => void> {
   const preparedSchemaVersions = await prepareTemplateInstallSchemaVersions({

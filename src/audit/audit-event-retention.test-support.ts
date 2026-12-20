@@ -1,8 +1,8 @@
 import { expect } from "vitest";
 import {
-  runOStateWriteTransaction,
-  type OStateDatabase,
-} from "../state/o-state-db.js";
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import {
   pruneExpiredAuditEventsInDatabase,
   recordAuditEventInDatabase,
@@ -32,11 +32,11 @@ export function progressInput(
   } as OutboundMessageProgressInput;
 }
 
-function auditStore(database: OStateDatabase) {
+function auditStore(database: AurotroneStateDatabase) {
   const options = { database };
   const rows = (selection: string, suffix = "", ...params: string[]) =>
     database.db.prepare(`SELECT ${selection} FROM audit_events ${suffix}`).all(...params);
-  const transaction = (action: () => void) => runOStateWriteTransaction(action, options);
+  const transaction = (action: () => void) => runAurotroneStateWriteTransaction(action, options);
   return {
     options,
     rows,
@@ -58,7 +58,7 @@ function auditStore(database: OStateDatabase) {
   };
 }
 
-function seedAuditEvents(database: OStateDatabase, occurredAt: number, count: number): void {
+function seedAuditEvents(database: AurotroneStateDatabase, occurredAt: number, count: number): void {
   auditStore(database).exec(
     `WITH digits(d) AS (VALUES (0),(1),(2),(3),(4),(5),(6),(7),(8),(9)),
             numbers(n) AS (
@@ -77,7 +77,7 @@ function seedAuditEvents(database: OStateDatabase, occurredAt: number, count: nu
   );
 }
 
-export function assertAuditOverflowRetention(database: OStateDatabase): void {
+export function assertAuditOverflowRetention(database: AurotroneStateDatabase): void {
   const { options, rows, number, sequence, exec } = auditStore(database);
   const occurredAt = Date.now();
   const retainedRows = 100_000 - 1_024;
@@ -112,7 +112,7 @@ export function assertAuditOverflowRetention(database: OStateDatabase): void {
   ]);
 }
 
-export function assertAuditRetentionCountDrift(database: OStateDatabase): void {
+export function assertAuditRetentionCountDrift(database: AurotroneStateDatabase): void {
   const { number, sequence, exec } = auditStore(database);
   const occurredAt = Date.now();
   seedAuditEvents(database, occurredAt, 99_999);
@@ -154,7 +154,7 @@ function auditRunInputs(runId: string, occurredAt = Date.now(), sourceSequence =
   return { start, finish };
 }
 
-export function assertAuditRunWarmWrite(database: OStateDatabase): void {
+export function assertAuditRunWarmWrite(database: AurotroneStateDatabase): void {
   const { options, runs } = auditStore(database);
   recordAuditEventInDatabase(auditRunInputs("warm-owner").start, options);
   const { start, finish } = auditRunInputs("warm-pair");
@@ -165,7 +165,7 @@ export function assertAuditRunWarmWrite(database: OStateDatabase): void {
   ]);
 }
 
-export function assertAuditRunReplay(database: OStateDatabase): void {
+export function assertAuditRunReplay(database: AurotroneStateDatabase): void {
   const { options, runs, sequence } = auditStore(database);
   for (const [name, hasStart, hasFinish, sequences, nextSequence] of [
     ["whole", true, true, [1, 2], 5],
@@ -199,7 +199,7 @@ export function assertAuditRunReplay(database: OStateDatabase): void {
   }
 }
 
-export function assertAuditRunAtomicity(database: OStateDatabase): void {
+export function assertAuditRunAtomicity(database: AurotroneStateDatabase): void {
   const { options, rows, number, sequence, transaction } = auditStore(database);
   const invalid = auditRunInputs("invalid-run");
   const rejectPair = () =>

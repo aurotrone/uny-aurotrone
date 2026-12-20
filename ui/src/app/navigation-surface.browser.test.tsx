@@ -53,10 +53,10 @@ describe.skipIf(!hasBrowserLayout)("navigation surface browser layout", () => {
 
     await vi.dynamicImportSettled();
     expect(document.querySelector(".refresh-notice")).not.toBeNull();
-    const refreshCardHost = document.querySelector("o-sidebar-update-card");
+    const refreshCardHost = document.querySelector("aurotrone-sidebar-update-card");
     const attentionHost = document.querySelector<
       HTMLElement & { updateComplete: Promise<boolean> }
-    >("o-sidebar-attention");
+    >("aurotrone-sidebar-attention");
     await attentionHost?.updateComplete;
     expect(attentionHost).not.toBeNull();
     expect(attentionHost?.querySelector(".sidebar-issues-button")).toBeNull();

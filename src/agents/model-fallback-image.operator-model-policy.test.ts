@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createTestOperatorAuthority } from "./admitted-run-context.test-support.js";
 import { runWithImageModelFallback } from "./model-fallback-image.js";
 import { prepareOperatorModelPolicy } from "./operator-model-policy.js";
 
-const cfg: OConfig = {
+const cfg: AurotroneConfig = {
   plugins: { enabled: false },
   agents: {
     entries: { main: {} },

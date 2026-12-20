@@ -192,7 +192,7 @@ function ActionRow(props: {
   children: JSX.Element;
 }) {
   return (
-    <Dynamic component={props.modal ? "o-modal-actions" : "div"} class={props.class}>
+    <Dynamic component={props.modal ? "aurotrone-modal-actions" : "div"} class={props.class}>
       {props.children}
     </Dynamic>
   );
@@ -229,11 +229,11 @@ function Answer(
         </Show>
       }
     >
-      <o-modal-actions class="channels-wizard__footer">
+      <aurotrone-modal-actions class="channels-wizard__footer">
         <Show when={props.busy} fallback={button}>
           <WizardBusyButton statusLabel={props.busyLabel ?? label()} />
         </Show>
-      </o-modal-actions>
+      </aurotrone-modal-actions>
     </Show>
   );
 }

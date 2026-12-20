@@ -20,15 +20,15 @@ const read = (root, file) => JSON.parse(fs.readFileSync(path.join(root, file), "
 
 for (const platform of ["linux", "windows", "darwin"]) {
   test(`stages same-commit Codex and ${platform} dependencies as verified resources`, (t) => {
-    // o-temp-dir: allow verifies raw Tauri resource publication
+    // aurotrone-temp-dir: allow verifies raw Tauri resource publication
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "tauri-package-"));
     t.after(() => fs.rmSync(root, { recursive: true, force: true }));
     const installed = path.join(root, "installed");
     const work = path.join(root, "work");
-    const core = "node_modules/o";
+    const core = "node_modules/aurotrone";
     const native = `node_modules/@openai/codex-${platform === "windows" ? "win32" : platform}-x64`;
     write(installed, `${core}/package.json`, { name: "aurotrone" });
-    write(installed, `${core}/o.mjs`, "export {};\n");
+    write(installed, `${core}/aurotrone.mjs`, "export {};\n");
     write(installed, `${core}/dist/build-info.json`, { commit });
     write(installed, `${core}/dist/plugin-sdk/index.d.ts`, "export declare const sdk: string;\n");
     write(installed, "node_modules/openai/package.json", { name: "openai", version: "7.30.1", main: "index.js" });
@@ -60,7 +60,7 @@ for (const platform of ["linux", "windows", "darwin"]) {
     };
     const build = JSON.parse(decode(`${core}/dist/build-info.json`));
     assert.deepEqual(build.stagedOfficialPlugins, { commit, pluginIds: ["codex"] });
-    const owner = decode(`${core}/o-install-owner.json`);
+    const owner = decode(`${core}/aurotrone-install-owner.json`);
     assert.deepEqual(JSON.parse(owner), {
       schemaVersion: 1,
       owner: "desktop-app",
@@ -69,7 +69,7 @@ for (const platform of ["linux", "windows", "darwin"]) {
     });
     assert.equal(decode(`${native}/vendor/codex`).toString(), "synthetic platform executable");
     const manifest = read(work, "manifest.json");
-    assert.deepEqual(manifest.runtime, { flavor: "jit", executable: "bin/bun", entry: "package/node_modules/o/o.mjs" });
+    assert.deepEqual(manifest.runtime, { flavor: "jit", executable: "bin/bun", entry: "package/node_modules/aurotrone/aurotrone.mjs" });
     assert.deepEqual(payloadWrites.toSorted(), platform === "linux"
       ? Object.keys(manifest.files).filter((file) => file.startsWith("package/")).toSorted()
       : []);
@@ -78,7 +78,7 @@ for (const platform of ["linux", "windows", "darwin"]) {
     assert.equal(fs.existsSync(path.join(work, "package/node_modules/openai/src/index.ts")), false);
     assert.equal(decode("node_modules/openai/src/README.md").toString(), "Retain source documentation.\n");
     assert.equal(manifest.files["bin/bun"], "existing-runtime-hash");
-    assert.equal(manifest.files[`package/${core}/o-install-owner.json`],
+    assert.equal(manifest.files[`package/${core}/aurotrone-install-owner.json`],
       createHash("sha256").update(owner).digest("hex"));
     assert.equal(manifest.files[`package/${native}/vendor/codex`],
       createHash("sha256").update("synthetic platform executable").digest("hex"));
@@ -90,10 +90,10 @@ for (const platform of ["linux", "windows", "darwin"]) {
 }
 
 test("never installs a loose package into an AOT payload", (t) => {
-  // o-temp-dir: allow verifies rejection before any package mutation
+  // aurotrone-temp-dir: allow verifies rejection before any package mutation
   const work = fs.mkdtempSync(path.join(os.tmpdir(), "tauri-aot-package-"));
   t.after(() => fs.rmSync(work, { recursive: true, force: true }));
-  const manifest = { runtime: { flavor: "aot", executable: "standalone/o" }, files: {} };
+  const manifest = { runtime: { flavor: "aot", executable: "standalone/aurotrone" }, files: {} };
   write(work, "manifest.json", manifest);
   assert.throws(() => stageInstalledPackage(path.join(work, "absent"), work, { platform: "linux", arch: "x64" }, {}), /only be staged for the JIT/);
   assert.deepEqual(read(work, "manifest.json"), manifest);
@@ -101,31 +101,31 @@ test("never installs a loose package into an AOT payload", (t) => {
 });
 
 test("rejects an installed package with the wrong identity before staging", (t) => {
-  // o-temp-dir: allow verifies the fresh archive identity before mutation
+  // aurotrone-temp-dir: allow verifies the fresh archive identity before mutation
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "tauri-package-identity-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const installed = path.join(root, "installed");
   const work = path.join(root, "work");
-  write(installed, "node_modules/o/package.json", { name: "unexpected-package" });
-  write(installed, "node_modules/o/dist/build-info.json", { commit });
-  write(installed, "node_modules/o/dist/extensions/codex/package.json", {
+  write(installed, "node_modules/aurotrone/package.json", { name: "unexpected-package" });
+  write(installed, "node_modules/aurotrone/dist/build-info.json", { commit });
+  write(installed, "node_modules/aurotrone/dist/extensions/codex/package.json", {
     aurotrone: { extensions: ["./index.js"] },
   });
-  write(installed, "node_modules/o/dist/extensions/codex/index.js", "export {};\n");
+  write(installed, "node_modules/aurotrone/dist/extensions/codex/index.js", "export {};\n");
   write(installed, "node_modules/@openai/codex-win32-x64/package.json", { name: "@openai/codex" });
   write(work, "manifest.json", { runtime: { flavor: "jit", executable: "bin/bun" }, files: { "bin/bun": "original" } });
   assert.throws(() => stageInstalledPackage(installed, work, { platform: "windows", arch: "x64" }, {
     commit, pluginIds: ["codex"],
   }), /Expected the Aurotrone package/);
-  assert.deepEqual(read(installed, "node_modules/o/package.json"), { name: "unexpected-package" });
-  assert.deepEqual(read(installed, "node_modules/o/dist/build-info.json"), { commit });
-  assert.equal(fs.existsSync(path.join(installed, "node_modules/o/o-install-owner.json")), false);
+  assert.deepEqual(read(installed, "node_modules/aurotrone/package.json"), { name: "unexpected-package" });
+  assert.deepEqual(read(installed, "node_modules/aurotrone/dist/build-info.json"), { commit });
+  assert.equal(fs.existsSync(path.join(installed, "node_modules/aurotrone/aurotrone-install-owner.json")), false);
   assert.deepEqual(read(work, "manifest.json"), { runtime: { flavor: "jit", executable: "bin/bun" }, files: { "bin/bun": "original" } });
   assert.equal(fs.existsSync(path.join(work, "package")), false);
 });
 
 test("exact release builds still stage their source package", (t) => {
-  // o-temp-dir: allow exercises the exact Git release boundary
+  // aurotrone-temp-dir: allow exercises the exact Git release boundary
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "tauri-release-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   execFileSync("git", ["init", "--quiet", root]);
@@ -133,7 +133,7 @@ test("exact release builds still stage their source package", (t) => {
     "commit", "--allow-empty", "-qm", "fixture"]);
   execFileSync("git", ["-C", root, "tag", "v2026.10.2"]);
   write(root, "package.json", { version: "2026.10.2" });
-  write(root, "scripts/package-o-for-docker.mjs", 'import fs from "node:fs"; fs.writeFileSync("package-builder-reached", "yes"); process.exit(42);');
+  write(root, "scripts/package-aurotrone-for-docker.mjs", 'import fs from "node:fs"; fs.writeFileSync("package-builder-reached", "yes"); process.exit(42);');
   const work = path.join(root, "resources");
   write(work, "manifest.json", { runtime: { flavor: "jit", executable: "bin/bun" }, files: { "bin/bun": "original" } });
   assert.throws(() => stagePackage(root, work, { platform: "linux", arch: "x64" }), { status: 42 });
@@ -144,7 +144,7 @@ test("exact release builds still stage their source package", (t) => {
 
 for (const platform of ["linux", "windows"]) {
   test(`tagless ${platform} release builds still stage their source package`, (t) => {
-    // o-temp-dir: allow exercises release staging through a shallow Git checkout
+    // aurotrone-temp-dir: allow exercises release staging through a shallow Git checkout
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "tauri-release-identity-"));
     t.after(() => fs.rmSync(root, { recursive: true, force: true }));
     const origin = path.join(root, "origin");
@@ -158,7 +158,7 @@ for (const platform of ["linux", "windows"]) {
     execFileSync("git", ["clone", "--quiet", "--depth=1", "--no-tags", pathToFileURL(origin).href, clone]);
     assert.equal(execFileSync("git", ["-C", clone, "tag", "--list"], { encoding: "utf8" }), "");
     const source = execFileSync("git", ["-C", clone, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
-    write(clone, "scripts/package-o-for-docker.mjs", 'import fs from "node:fs"; fs.writeFileSync("package-builder-reached", "yes"); process.exit(42);');
+    write(clone, "scripts/package-aurotrone-for-docker.mjs", 'import fs from "node:fs"; fs.writeFileSync("package-builder-reached", "yes"); process.exit(42);');
     const work = path.join(root, "resources");
     write(work, "manifest.json", { runtime: { flavor: "jit", executable: "bin/bun" }, files: { "bin/bun": "original" } });
     assert.throws(() => execFileSync(process.execPath, ["--input-type=module", "--eval",
@@ -174,7 +174,7 @@ for (const platform of ["linux", "windows"]) {
 }
 
 test("reuses npm tarballs across isolated same-commit package installs", async (t) => {
-  // o-temp-dir: allow verifies staging with tiny real npm artifacts
+  // aurotrone-temp-dir: allow verifies staging with tiny real npm artifacts
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "tauri package cache-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const source = path.join(root, "source");
@@ -182,7 +182,7 @@ test("reuses npm tarballs across isolated same-commit package installs", async (
   const native = path.join(root, "native");
   const cache = path.join(root, "cache");
   const nativeArchive = path.join(root, "codex.tgz");
-  const coreArchive = path.join(root, "o.tgz");
+  const coreArchive = path.join(root, "aurotrone.tgz");
   write(native, "package/package.json", { name: "@openai/codex-win32-x64", version: "1.0.0" });
   write(native, "package/vendor/codex.exe", "synthetic Windows executable\n");
   execFileSync("tar", ["-czf", nativeArchive, "-C", native, "package"]);
@@ -230,17 +230,17 @@ test("reuses npm tarballs across isolated same-commit package installs", async (
   const sourceCommit = execFileSync("git", ["-C", source, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
   write(source, "dist/build-info.json", { commit: sourceCommit });
   write(core, "package/package.json", manifest);
-  write(core, "package/o.mjs", "export {};\n");
-  fs.chmodSync(path.join(core, "package/o.mjs"), 0o755);
+  write(core, "package/aurotrone.mjs", "export {};\n");
+  fs.chmodSync(path.join(core, "package/aurotrone.mjs"), 0o755);
   write(core, "package/dist/build-info.json", { commit: sourceCommit });
   write(core, "package/dist/extensions/codex/package.json", { aurotrone: { extensions: ["./index.js"] } });
   write(core, "package/dist/extensions/codex/index.js", "export {};\n");
   execFileSync("tar", ["-czf", coreArchive, "-C", core, "package"]);
   // Supply independent package input without building the real Aurotrone workspace.
-  write(source, "scripts/package-o-for-docker.mjs", `
+  write(source, "scripts/package-aurotrone-for-docker.mjs", `
     import fs from "node:fs";
     import path from "node:path";
-    fs.copyFileSync(${JSON.stringify(coreArchive)}, path.join(process.argv[process.argv.indexOf("--output-dir") + 1], "o.tgz"));
+    fs.copyFileSync(${JSON.stringify(coreArchive)}, path.join(process.argv[process.argv.indexOf("--output-dir") + 1], "aurotrone.tgz"));
   `);
 
   const inherited = Object.fromEntries(Object.entries(process.env)
@@ -254,7 +254,7 @@ test("reuses npm tarballs across isolated same-commit package installs", async (
   for (const [index, [alias, cacheEnv]] of cases.entries()) {
     const entry = index === 2 ? "export const fresh = true;\n" : "export {};\n";
     if (index === 2) {
-      write(core, "package/o.mjs", entry);
+      write(core, "package/aurotrone.mjs", entry);
       execFileSync("tar", ["-czf", coreArchive, "-C", core, "package"]);
     }
     const work = path.join(root, `resources-${index}`);
@@ -275,7 +275,7 @@ test("reuses npm tarballs across isolated same-commit package installs", async (
           assert.equal(options.env.HOME, options.env.USERPROFILE);
           assert.notEqual(options.env.HOME, process.env.HOME);
           assert.equal(options.env.LOCALAPPDATA, undefined);
-          assert.ok(args.some((arg) => arg.includes("o@file:" + process.env.TMPDIR)));
+          assert.ok(args.some((arg) => arg.includes("aurotrone@file:" + process.env.TMPDIR)));
         }
         return original(command, args, options);
       };
@@ -295,10 +295,10 @@ test("reuses npm tarballs across isolated same-commit package installs", async (
     const [requests] = await counted;
     assert.equal(requests.tarballFetches, 1, `${alias} downloaded the already cached tarball`);
     const staged = read(work, "manifest.json");
-    const stagedCore = path.join(work, "package/node_modules/o");
-    assert.equal(fs.readFileSync(path.join(stagedCore, "o.mjs"), "utf8"), entry);
+    const stagedCore = path.join(work, "package/node_modules/aurotrone");
+    assert.equal(fs.readFileSync(path.join(stagedCore, "aurotrone.mjs"), "utf8"), entry);
     assert.equal(fs.readFileSync(path.join(stagedCore, "installed.txt"), "utf8"), "fresh install");
-    if (process.platform !== "win32") assert.equal(fs.statSync(path.join(stagedCore, "o.mjs")).mode & 0o777, 0o755);
+    if (process.platform !== "win32") assert.equal(fs.statSync(path.join(stagedCore, "aurotrone.mjs")).mode & 0o777, 0o755);
     assert.ok(staged.files["package/node_modules/@openai/codex-win32-x64/vendor/codex.exe"]);
     if (index === 2) assert.notDeepEqual(staged, expected);
     else if (expected) assert.deepEqual(staged, expected);

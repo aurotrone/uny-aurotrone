@@ -28,7 +28,7 @@ import type { ModelsListResult } from "../packages/gateway-protocol/src/schema/a
 import { asFiniteNumber } from "../packages/normalization-core/src/number-coercion.ts";
 import { isRecord } from "../packages/normalization-core/src/record-coerce.ts";
 import { sliceUtf16Safe } from "../packages/normalization-core/src/utf16-slice.ts";
-import type { OConfig } from "../src/config/types.o.js";
+import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
 import type { prepareExactAgentTurnWait } from "../src/gateway/agent-turn/agent-wait.js";
 import type { SessionsListResult } from "../src/gateway/session-utils.types.js";
 import { createDeferredCore } from "../src/shared/deferred.ts";
@@ -724,7 +724,7 @@ function readDiagnosticsTimelineSpans(
       const event: unknown = JSON.parse(line);
       if (
         !isRecord(event) ||
-        event.schemaVersion !== "o.diagnostics.v1" ||
+        event.schemaVersion !== "aurotrone.diagnostics.v1" ||
         typeof event.timestamp !== "string" ||
         !Number.isFinite(Date.parse(event.timestamp))
       ) {
@@ -1133,7 +1133,7 @@ function createTurnEvidence(toolEvents: boolean) {
           [details.status !== "completed", "tool-status-not-completed"],
           [details.exitCode !== 0, "tool-exit-not-zero"],
           [
-            output === undefined || !output.includes("o-draft-proof"),
+            output === undefined || !output.includes("aurotrone-draft-proof"),
             "tool-output-marker-missing",
           ],
         ] as const) {
@@ -1235,7 +1235,7 @@ function buildConfig(
       utilityModelRef: `openai/${UTILITY_MODEL_ID}`,
     });
     if (workspaceStress) {
-      const model = (config as OConfig).models?.providers?.openai?.models.find(
+      const model = (config as AurotroneConfig).models?.providers?.openai?.models.find(
         (entry) => entry.id === "gpt-5.6-luna",
       );
       if (!model) {
@@ -1264,14 +1264,14 @@ function buildConfig(
 }
 
 function configurePostgresBenchConfig(configPath: string): void {
-  const config: OConfig = JSON.parse(readFileSync(configPath, "utf8"));
+  const config: AurotroneConfig = JSON.parse(readFileSync(configPath, "utf8"));
   config.database = {
     engine: "postgres",
     postgres: {
       connection: { source: "env", provider: "default", id: POSTGRES_CONNECTION_ENV },
       schemaPrefix: `gwbench_${randomUUID().replaceAll("-", "").slice(0, 16)}`,
     },
-  } satisfies NonNullable<OConfig["database"]>;
+  } satisfies NonNullable<AurotroneConfig["database"]>;
   writeFileSync(configPath, JSON.stringify(config));
 }
 
@@ -2036,7 +2036,7 @@ async function runGatewaySample(
       throw new Error(`--postgres requires ${POSTGRES_CONNECTION_ENV}`);
     }
     const fixtureRoot = mkdtempSync(
-      path.join(realpathSync(tmpdir()), "o-gateway-concurrency-"),
+      path.join(realpathSync(tmpdir()), "aurotrone-gateway-concurrency-"),
     );
     root = fixtureRoot;
     cleanup.rootRemoved = false;
@@ -2107,7 +2107,7 @@ async function runGatewaySample(
                         name: "exec",
                         arguments: {
                           command:
-                            'for file in owned-directory-*.txt; do cat "$file" >/dev/null; grep -q synthetic "$file" || exit 1; done; sleep 2; echo o-draft-proof',
+                            'for file in owned-directory-*.txt; do cat "$file" >/dev/null; grep -q synthetic "$file" || exit 1; done; sleep 2; echo aurotrone-draft-proof',
                         },
                       },
                     },
@@ -2527,7 +2527,7 @@ async function runGatewaySample(
             "agents",
             agentId,
             "agent",
-            "o-agent.sqlite",
+            "aurotrone-agent.sqlite",
           );
           const sessions: SessionsListResult[] = [];
           let offset = 0;

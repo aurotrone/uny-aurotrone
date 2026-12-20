@@ -1,10 +1,10 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { slackSetupPlugin } from "./channel.setup.js";
 import { setSlackChannelAllowlist } from "./setup-shared.js";
 import { slackPluginBase as plugin, slackConfigAdapter } from "./shared.js";
-type SlackConfig = NonNullable<OConfig["channels"]>["slack"];
-const config = (slack: SlackConfig): OConfig => ({ channels: { slack } });
+type SlackConfig = NonNullable<AurotroneConfig["channels"]>["slack"];
+const config = (slack: SlackConfig): AurotroneConfig => ({ channels: { slack } });
 
 it("owns Slack native command name overrides", () => {
   const resolve = (commandKey: string) =>
@@ -57,7 +57,7 @@ describe("slackConfigAdapter", () => {
   it("keeps read-only accessors from resolving token SecretRefs", () => {
     const provider = (name: string) => ({
       source: "file" as const,
-      path: `/tmp/o-missing-slack-${name}-token`,
+      path: `/tmp/aurotrone-missing-slack-${name}-token`,
       mode: "singleValue" as const,
     });
     const cfg = {

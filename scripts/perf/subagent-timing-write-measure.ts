@@ -37,30 +37,30 @@ const sourceHash = createHash("sha256")
   .digest("hex");
 await activateBenchmarkBaseline(values["owner-dir"]);
 const [
-  { withOTestState },
-  { openOAgentDatabase, runOAgentWriteTransaction },
+  { withAurotroneTestState },
+  { openAurotroneAgentDatabase, runAurotroneAgentWriteTransaction },
   { readExactSessionEntryRow, writeSessionEntry },
   { persistSubagentSessionTiming },
   { onWorkerRequestMetrics },
   { setDiagnosticsEnabledForProcess, areDiagnosticsEnabledForProcess },
 ] = await Promise.all([
-  import("../../src/test-utils/o-test-state.js"),
-  import("../../src/state/o-agent-db.js"),
+  import("../../src/test-utils/aurotrone-test-state.js"),
+  import("../../src/state/aurotrone-agent-db.js"),
   import("../../src/config/sessions/session-accessor.sqlite-entry-store.js"),
   import("../../src/agents/subagents/registry/subagent-registry-helpers.js"),
   import("../../src/infra/worker-request-diagnostics.js"),
   import("../../src/infra/diagnostic-events.js"),
 ]);
-await withOTestState({ scenario: "minimal" }, async ({ env }) => {
+await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
   const { captureRuntimeConfigAsyncReader } = await import("../../src/config/io.js");
   await captureRuntimeConfigAsyncReader()();
-  const database = openOAgentDatabase({ agentId: "main", env });
+  const database = openAurotroneAgentDatabase({ agentId: "main", env });
   const options = { agentId: "main", path: database.path, env };
   const key = (index: number) => `agent:main:subagent:synthetic-timing-${index}`;
   const anchor = Date.UTC(2026, 9, 25);
   const startedAt = anchor - 1000;
   const active: InternalSessionEntry[] = [];
-  runOAgentWriteTransaction((current) => {
+  runAurotroneAgentWriteTransaction((current) => {
     for (let index = 0; index < sessions; index++) {
       const entry: InternalSessionEntry = {
         sessionId: `synthetic-timing-${index}`,

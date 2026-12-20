@@ -440,7 +440,7 @@ exec '${process.execPath}' "$@"
     expect(
       materializers.some(
         (entry) =>
-          entry.materializer.includes("o-pr-anchor-v3.") &&
+          entry.materializer.includes("aurotrone-pr-anchor-v3.") &&
           entry.cacheHash === f.cacheHash &&
           entry.revision === f.current,
       ),

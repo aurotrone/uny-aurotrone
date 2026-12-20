@@ -1,8 +1,8 @@
 import { constants as fsConstants } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { runExec } from "o/plugin-sdk/process-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { runExec } from "aurotrone/plugin-sdk/process-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   assertDirectoryIdentityStable,
   assertNotSymlink,

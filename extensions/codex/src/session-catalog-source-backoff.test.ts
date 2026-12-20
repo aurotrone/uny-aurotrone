@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
-import { resolveTestNodeExecPath } from "o/plugin-sdk/test-env";
+import { resolveTestNodeExecPath } from "aurotrone/plugin-sdk/test-env";
 import { describe, expect, it } from "vitest";
 import { CatalogParamsError } from "./session-catalog-parsing.js";
 import { CodexCatalogSourceBackoff } from "./session-catalog-source-backoff.js";

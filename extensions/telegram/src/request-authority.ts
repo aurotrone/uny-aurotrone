@@ -1,6 +1,6 @@
 import type { ApiClientOptions } from "grammy";
-import { collectErrorGraphCandidates, toErrorObject } from "o/plugin-sdk/error-runtime";
-import { captureEffectAuthority } from "o/plugin-sdk/fetch-runtime";
+import { collectErrorGraphCandidates, toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
+import { captureEffectAuthority } from "aurotrone/plugin-sdk/fetch-runtime";
 import type { Dispatcher } from "undici";
 
 const requestAuthority = Symbol("telegram.requestAuthority");

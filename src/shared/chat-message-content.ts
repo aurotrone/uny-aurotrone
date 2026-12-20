@@ -190,7 +190,7 @@ export function extractAssistantTranscriptSourceText(message: unknown): string |
 export function readTerminalSourceReplyDeliveryMirror(
   message: unknown,
 ): { sourceTurnId: string; toolCallId?: string } | undefined {
-  const delivery = asOptionalObjectRecord(asOptionalObjectRecord(message)?.oDeliveryMirror);
+  const delivery = asOptionalObjectRecord(asOptionalObjectRecord(message)?.aurotroneDeliveryMirror);
   if (!delivery) {
     return undefined;
   }
@@ -246,7 +246,7 @@ function assistantSilenceOverride(message: unknown): boolean | undefined {
     record.display === true ||
     readTerminalSourceReplyDeliveryMirror(message) ||
     hasPersistedMedia(message) ||
-    hasNonEmptyStringArray(asOptionalRecord(record.oDelivery)?.mediaUrls)
+    hasNonEmptyStringArray(asOptionalRecord(record.aurotroneDelivery)?.mediaUrls)
   ) {
     return false;
   }

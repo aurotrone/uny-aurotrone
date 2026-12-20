@@ -5,9 +5,9 @@ import { writeArtifacts as writeTree } from "./public-surface.test-support.js";
 import { cleanupTrackedTempDirs, makeTrackedTempDir } from "./test-helpers/fs-fixtures.js";
 
 const fixtureTempDirs: string[] = [];
-const fixtureRoot = makeTrackedTempDir("o-plugin-graceful", fixtureTempDirs);
+const fixtureRoot = makeTrackedTempDir("aurotrone-plugin-graceful", fixtureTempDirs);
 let tempDirIndex = 0;
-const { loadOPlugins, clearPluginLoaderCache } = await import("./loader.test-fixtures.js");
+const { loadAurotronePlugins, clearPluginLoaderCache } = await import("./loader.test-fixtures.js");
 const validationState = { status: "error", failurePhase: "validation" } as const;
 
 afterAll(() => cleanupTrackedTempDirs(fixtureTempDirs));
@@ -26,7 +26,7 @@ function writePlugin(
     params.configSchemaJson ?? JSON.stringify(params.configSchema ?? { type: "object" });
   writeTree(dir, {
     [filename]: params.body ?? `module.exports = { id: ${JSON.stringify(id)}, register() {} };`,
-    "o.plugin.json": `{"id":${JSON.stringify(id)},"configSchema":${configSchemaJson}}`,
+    "aurotrone.plugin.json": `{"id":${JSON.stringify(id)},"configSchema":${configSchemaJson}}`,
   });
   return { id, file: path.join(dir, filename) };
 }
@@ -34,11 +34,11 @@ function writePlugin(
 async function loadPlugins(
   plugins: ReturnType<typeof writePlugin>[],
   warnings?: string[],
-  previousRegistry?: NonNullable<Parameters<typeof loadOPlugins>[0]>["previousRegistry"],
+  previousRegistry?: NonNullable<Parameters<typeof loadAurotronePlugins>[0]>["previousRegistry"],
 ) {
   clearPluginLoaderCache();
   const allow = plugins.map(({ id }) => id);
-  return loadOPlugins({
+  return loadAurotronePlugins({
     cache: false,
     previousRegistry,
     config: {

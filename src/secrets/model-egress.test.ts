@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { publicCa, startProxy, useEgressProxyMock } from "./egress.test-support.js";
 import { withConfiguredModelEgress } from "./model-egress.js";
@@ -7,7 +7,7 @@ import { resolveSecretSentinel } from "./sentinel.js";
 
 const credential = "synthetic-model-egress-api-key";
 const apiKey = { source: "env", provider: "default", id: "MODEL_EGRESS_API_KEY" } as const;
-let config: OConfig;
+let config: AurotroneConfig;
 const { proxy } = useEgressProxyMock();
 
 beforeEach(() => {

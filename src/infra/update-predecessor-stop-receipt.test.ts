@@ -6,13 +6,13 @@ import * as serviceMaintenance from "../cli/update-cli/update-command-service-ma
 import * as stopPolicy from "../daemon/systemd-stop-policy.js";
 import * as gatewayCall from "../gateway/call.js";
 import { writeSecretStoreEntry } from "../secrets/store/secret-store.js";
-import { createODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
+import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { getODatabaseMaintenanceScope } from "../state/o-state-maintenance-context.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-maintenance-context.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { acquireGatewayLock } from "./gateway-lock.js";
 import { readGatewayOwnerLease } from "./gateway-owner-lease.js";
 import {
@@ -39,7 +39,7 @@ it
   ] as const)(
   "retains rollback safety through a predecessor stop receipt (%s)",
   async (interference) => {
-    await withOTestState({ scenario: "minimal", applyEnv: true }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal", applyEnv: true }, async (state) => {
       const { env, writeConfig } = state;
       const token = "synthetic-maintenance-probe-token"; // pragma: allowlist secret
       if (interference === "none") {
@@ -53,7 +53,7 @@ it
           },
         });
       }
-      const pathname = openOStateDatabase({ env }).path;
+      const pathname = openAurotroneStateDatabase({ env }).path;
       if (interference === "none") {
         await writeSecretStoreEntry({
           scope: { kind: "team" },
@@ -65,7 +65,7 @@ it
         });
       }
       const { runId } = createUpdateRun({ trigger: "control-ui" }, { env });
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       const predecessor =
         interference === "predecessor release"
           ? await acquireGatewayLock({
@@ -147,7 +147,7 @@ it
           const ledger = await import("./update-run-ledger.js");
           const record = ledger.recordUpdateRunStep;
           vi.spyOn(ledger, "recordUpdateRunStep").mockImplementationOnce((...args) => {
-            expect(getODatabaseMaintenanceScope()?.ownsSchemaMaintenance).toBe(true);
+            expect(getAurotroneDatabaseMaintenanceScope()?.ownsSchemaMaintenance).toBe(true);
             unrelatedWrite();
             return record(...args);
           });
@@ -174,7 +174,7 @@ it
           await capture.settle();
         } else {
           expect(await preparing).toBe(true);
-          await closeOStateDatabaseAsync();
+          await closeAurotroneStateDatabaseAsync();
           expect(warnings).toEqual(
             preCustodyDrift
               ? [
@@ -185,7 +185,7 @@ it
           if (interference === "after receipt") {
             unrelatedWrite();
           }
-          const resources = createODatabaseMaintenanceScope({
+          const resources = createAurotroneDatabaseMaintenanceScope({
             schemaMaintenance: true,
             assertOwnerCurrent() {},
             assertDatabaseAccess() {},
@@ -240,7 +240,7 @@ it
         );
       } finally {
         await predecessor?.release();
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
       }
     });
   },

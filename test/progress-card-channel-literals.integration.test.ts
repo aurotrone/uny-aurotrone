@@ -6,7 +6,7 @@ import {
 } from "../extensions/telegram/test-api.js";
 import { markdownToIR } from "../packages/markdown-core/src/ir.js";
 import { createSubscribedSessionHarness } from "../src/agents/embedded-agent-subscribe.e2e-harness.js";
-import { createOTools } from "../src/agents/o-tools.js";
+import { createAurotroneTools } from "../src/agents/aurotrone-tools.js";
 import type { InProcessGatewayCaller } from "../src/agents/tools/in-process-gateway.js";
 import { createChannelProgressDraftCompositor } from "../src/channels/progress-draft-compositor.js";
 import { normalizeAgentPlanSteps } from "../src/channels/streaming.js";
@@ -34,7 +34,7 @@ async function runRegisteredCard(markdown: string, pushPlanProgress: PushPlan) {
   gatewayCall.mockResolvedValue({
     card: { sessionKey: "agent:main:literal-test", revision: 1, updatedAt: 1, markdown },
   });
-  const tool = createOTools({
+  const tool = createAurotroneTools({
     agentSessionKey: "agent:main:literal-test",
     config: { tools: { allow: ["progress_card"] } },
   }).find((entry) => entry.name === "progress_card");

@@ -1,8 +1,8 @@
 export type { Command } from "commander";
-export type { OConfig } from "o/plugin-sdk/config-contracts";
-export { callGatewayFromCli } from "o/plugin-sdk/gateway-runtime";
-export { definePluginEntry } from "o/plugin-sdk/plugin-entry";
-export type { PluginRuntime } from "o/plugin-sdk/runtime-store";
+export type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+export { callGatewayFromCli } from "aurotrone/plugin-sdk/gateway-runtime";
+export { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
+export type { PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
 export { defaultQaRuntimeModelForMode } from "./src/model-selection.runtime.js";
 export {
   buildQaTarget,
@@ -20,7 +20,7 @@ export {
   searchQaBusMessages,
   sendQaBusMessage,
   setQaChannelRuntime,
-} from "o/plugin-sdk/qa-channel";
+} from "aurotrone/plugin-sdk/qa-channel";
 export {
   type QaBusAttachment,
   type QaBusConversation,
@@ -40,7 +40,7 @@ export {
   type QaBusStateSnapshot,
   type QaBusThread,
   type QaBusWaitForInput,
-} from "o/plugin-sdk/qa-channel-protocol";
+} from "aurotrone/plugin-sdk/qa-channel-protocol";
 export { createQaLiveLaneGateway } from "./src/live-transports/shared/live-gateway.runtime.js";
 export { runLiveTransportQaSuiteCommand } from "./src/live-transports/shared/live-transport-suite.runtime.js";
 export {

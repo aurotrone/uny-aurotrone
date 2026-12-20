@@ -43,7 +43,7 @@ async function openHistory(page: Page, key: string, label: string) {
 
 function titleSearchControls(page: Page) {
   const field = page.locator(".activity-feed__search input");
-  const expectBookmark = async (search: string, value: string, pathname = "/o/activity") => {
+  const expectBookmark = async (search: string, value: string, pathname = "/aurotrone/activity") => {
     await waitForControlUiRoute(page, {
       routeId: "activity",
       pathname,
@@ -71,7 +71,7 @@ async function openTitleSearch(page: Page) {
   ];
   const gateway = await installMockGateway(
     page,
-    { basePath: "/o" },
+    { basePath: "/aurotrone" },
     {
       requestHandlers: {
         "sessions.list": (params) => {
@@ -83,7 +83,7 @@ async function openTitleSearch(page: Page) {
       },
     },
   );
-  await page.goto(`${suite.server.baseUrl}o/activity`);
+  await page.goto(`${suite.server.baseUrl}aurotrone/activity`);
   return { ...titleSearchControls(page), gateway };
 }
 
@@ -485,7 +485,7 @@ suite.define(() => {
     await suite.withPage(
       { viewport: { width: 1280, height: 900 }, serviceWorkers: "block", locale: "en-US" },
       async ({ page }) => {
-        const activityPath = "/o/activity";
+        const activityPath = "/aurotrone/activity";
         const person = "profile-ada";
         const initialPath = activityPath;
         const nextPath = `${activityPath}/${person}`;
@@ -496,7 +496,7 @@ suite.define(() => {
         };
         const gateway = await installMockGateway(
           page,
-          { basePath: "/o" },
+          { basePath: "/aurotrone" },
           {
             requestHandlers: {
               "sessions.list": (params) => {

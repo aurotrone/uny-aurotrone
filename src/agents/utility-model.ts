@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   hasUtilityModelSeparationMigrationMarker,
   resolveLegacyImplicitPrimaryModelRef,
@@ -20,7 +20,7 @@ import {
 import { readUtilityModelSetting } from "./utility-model-setting.js";
 
 export function resolveConfiguredPrimaryModelForAgent(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
 }): string | undefined {
   const primary = resolveNativeModelPrimary(params.cfg, params.agentId)?.trim();
@@ -35,7 +35,7 @@ export function resolveConfiguredPrimaryModelForAgent(params: {
 }
 
 export function resolveConfiguredSetupModelForAgent(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   modelTarget?: "primary" | "utility";
 }): { modelRef: string; modelTarget?: "utility"; implicitPrimary?: true } | undefined {
@@ -57,7 +57,7 @@ export function resolveConfiguredSetupModelForAgent(params: {
     : undefined;
 }
 
-function readPublishedModelCatalog(params: { config: OConfig; agentId: string }) {
+function readPublishedModelCatalog(params: { config: AurotroneConfig; agentId: string }) {
   try {
     const owner = getPublishedPreparedModelCatalogOwnerSnapshot(params);
     return owner?.readFullModelCatalog?.() ?? owner?.modelCatalog;
@@ -66,7 +66,7 @@ function readPublishedModelCatalog(params: { config: OConfig; agentId: string })
   }
 }
 
-const publishedCatalogFor = (cfg: OConfig, agentId: string | undefined) =>
+const publishedCatalogFor = (cfg: AurotroneConfig, agentId: string | undefined) =>
   agentId ? () => readPublishedModelCatalog({ config: cfg, agentId }) : undefined;
 
 export function resolveAutomaticUtilityModelRef(
@@ -96,7 +96,7 @@ export function resolveUtilityModelRefForAgent(
 }
 
 export function resolveAutomaticUtilityRuntimeOverride(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   utilityProvider: string;
   utilityModelId: string;

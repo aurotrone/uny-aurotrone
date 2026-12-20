@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createMockGatewayService } from "../daemon/service.test-helpers.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { statusJsonCommand } from "./status-json.js";
 import { createTestRuntime } from "./test-runtime-config-helpers.js";
 
@@ -54,9 +54,9 @@ vi.mock("../daemon/node-service.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../daemon/node-service.js")>()),
   resolveNodeService: mocks.resolveNodeService,
 }));
-vi.mock("../infra/o-root.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../infra/o-root.js")>()),
-  resolveOPackageRoot: async () => null,
+vi.mock("../infra/aurotrone-root.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../infra/aurotrone-root.js")>()),
+  resolveAurotronePackageRoot: async () => null,
 }));
 
 vi.mock("../infra/update-channels.js", () => ({
@@ -214,9 +214,9 @@ describe("statusJsonCommand", () => {
 });
 
 it("includes local recovery copy bytes in status --json without retiring them", async () => {
-  await withOTestState({ label: "status-recovery-json", applyEnv: true }, async (state) => {
+  await withAurotroneTestState({ label: "status-recovery-json", applyEnv: true }, async (state) => {
     fs.mkdirSync(state.statePath("state"), { recursive: true });
-    const file = state.statePath("state", "o.sqlite.pre-startup-migration-old.bak");
+    const file = state.statePath("state", "aurotrone.sqlite.pre-startup-migration-old.bak");
     fs.writeFileSync(file, "original");
     mocks.scanStatusJsonFast.mockResolvedValueOnce({ ...createScanResult(), env: state.env });
     const payload = JSON.parse(await runJson());

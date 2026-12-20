@@ -25,9 +25,9 @@ import {
 } from "../../../helpers/gateway-websocket.js";
 import { writeOpenAiResponsesSse } from "../../../helpers/openai-responses-sse.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../../helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../../helpers/aurotrone-test-instance.js";
 import { createDeferred } from "../../../helpers/promise.js";
 import { runQaGatewayTestFixture } from "../../../helpers/qa-gateway-test-lifetime.js";
 
@@ -71,7 +71,7 @@ function userTexts(body: ProviderRequest): string[] {
   return allUserTexts(body).filter((text) => !isInternalRuntimeContextCarrierText(text));
 }
 
-async function connectOperator(gateway: OTestInstance, email: string, signal: AbortSignal) {
+async function connectOperator(gateway: AurotroneTestInstance, email: string, signal: AbortSignal) {
   const identity = loadOrCreateDeviceIdentity({
     path: gateway.state.statePath("proof-identities", email, "client", "credentials.sqlite"),
   });
@@ -147,7 +147,7 @@ async function connectOperator(gateway: OTestInstance, email: string, signal: Ab
       const nonce = await noncePromise;
       const signedAt = Date.now();
       const client = {
-        id: "o-control-ui" as const,
+        id: "aurotrone-control-ui" as const,
         version: VERSION,
         platform: "web",
         mode: "webchat" as const,
@@ -200,7 +200,7 @@ describe("Gateway provider review product proof", () => {
     const releaseBarrier = createDeferred();
     const cancelBarrier = () => barrierEntered.resolve();
     context.signal.addEventListener("abort", cancelBarrier, { once: true });
-    let gateway: OTestInstance | undefined;
+    let gateway: AurotroneTestInstance | undefined;
     let portClaim: Awaited<ReturnType<typeof acquireTestPortBlock>> | undefined;
     const clients: Awaited<ReturnType<typeof connectOperator>>[] = [];
     const server = createServer((request, response) => {
@@ -270,7 +270,7 @@ describe("Gateway provider review product proof", () => {
           server.listen(portClaim!.port, "127.0.0.1", resolve);
         });
         const baseUrl = `http://127.0.0.1:${portClaim.port}`;
-        const pluginDir = createTempDir("o-provider-review-proof-");
+        const pluginDir = createTempDir("aurotrone-provider-review-proof-");
         await fs.writeFile(
           path.join(pluginDir, "package.json"),
           JSON.stringify({
@@ -279,7 +279,7 @@ describe("Gateway provider review product proof", () => {
           }),
         );
         await fs.writeFile(
-          path.join(pluginDir, "o.plugin.json"),
+          path.join(pluginDir, "aurotrone.plugin.json"),
           JSON.stringify({
             id: "provider-review-proof",
             configSchema: {
@@ -302,7 +302,7 @@ describe("Gateway provider review product proof", () => {
             }
           };`,
         );
-        gateway = await createOTestInstance({
+        gateway = await createAurotroneTestInstance({
           name: "provider-review-product-proof",
           signal,
           verifyCleanup,

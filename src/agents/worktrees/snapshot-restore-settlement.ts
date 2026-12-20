@@ -42,7 +42,7 @@ export async function finishRestoredSnapshot(
     params.commitGuard?.();
     await requireGit(
       record.repoRoot,
-      ["update-ref", "-d", `refs/o/removals/${record.id}`],
+      ["update-ref", "-d", `refs/aurotrone/removals/${record.id}`],
       gitOptions,
     );
     await settleRestoredProjection(

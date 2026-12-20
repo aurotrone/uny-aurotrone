@@ -106,7 +106,7 @@ afterEach(() => vi.unstubAllEnvs());
 
 it("round-trips setup codes while canonicalizing their TLS fingerprint", () => {
   const payload = {
-    url: "wss://gateway.example:8443/o-gw",
+    url: "wss://gateway.example:8443/aurotrone-gw",
     bootstrapToken: "Bootstrap-AbC123",
     tlsFingerprint: "SHA256:" + COLON_TLS_FINGERPRINT,
     expiresAtMs: 20_000,

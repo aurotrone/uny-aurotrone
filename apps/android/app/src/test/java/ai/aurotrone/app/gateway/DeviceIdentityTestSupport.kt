@@ -1,12 +1,12 @@
-package ai.o.app.gateway
+package ai.aurotrone.app.gateway
 
-import ai.o.app.SecurePrefs
+import ai.aurotrone.app.SecurePrefs
 import android.content.Context
 
 internal fun testDeviceIdentityStore(context: Context): DeviceIdentityStore {
   val backing =
     context.getSharedPreferences(
-      "o.node.secure.test.device-identity",
+      "aurotrone.node.secure.test.device-identity",
       Context.MODE_PRIVATE,
     )
   return DeviceIdentityStore.withPrefs(

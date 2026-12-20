@@ -21,7 +21,7 @@ describe("resolveMxcLauncherPath", () => {
     const root = mkdtempSync(path.join(tmpdir(), "mxc-packed-plugin-"));
     try {
       writeFileSync(path.join(root, "package.json"), "{}");
-      writeFileSync(path.join(root, "o.plugin.json"), "{}");
+      writeFileSync(path.join(root, "aurotrone.plugin.json"), "{}");
       const distDir = path.join(root, "dist");
       fs.mkdirSync(distDir, { recursive: true });
       const launcher = path.join(distDir, "mxc-spawn-launcher.mjs");
@@ -38,7 +38,7 @@ describe("resolveMxcLauncherPath", () => {
     const root = mkdtempSync(path.join(tmpdir(), "mxc-bundled-plugin-"));
     try {
       writeFileSync(path.join(root, "package.json"), "{}");
-      writeFileSync(path.join(root, "o.plugin.json"), "{}");
+      writeFileSync(path.join(root, "aurotrone.plugin.json"), "{}");
       const launcher = path.join(root, "mxc-spawn-launcher.mjs");
       writeFileSync(launcher, "export {};\n");
       expect(resolveMxcLauncherPath(pathToFileURL(path.join(root, "index.js")).href)).toBe(
@@ -53,10 +53,10 @@ describe("resolveMxcLauncherPath", () => {
     const root = mkdtempSync(path.join(tmpdir(), "mxc-embedded-plugin-"));
     try {
       writeFileSync(path.join(root, "package.json"), "{}");
-      writeFileSync(path.join(root, "o.plugin.json"), "{}");
+      writeFileSync(path.join(root, "aurotrone.plugin.json"), "{}");
       const launcher = path.join(root, "mxc-spawn-launcher.mjs");
       vi.stubGlobal(
-        "__oStandaloneIsEmbeddedModule",
+        "__aurotroneStandaloneIsEmbeddedModule",
         (candidate: string) => candidate === launcher,
       );
       expect(resolveMxcLauncherPath(pathToFileURL(path.join(root, "index.js")).href)).toBe(
@@ -73,7 +73,7 @@ describe("resolveMxcLauncherPath", () => {
     const root = mkdtempSync(path.join(tmpdir(), "mxc-embedded-source-plugin-"));
     try {
       writeFileSync(path.join(root, "package.json"), "{}");
-      writeFileSync(path.join(root, "o.plugin.json"), "{}");
+      writeFileSync(path.join(root, "aurotrone.plugin.json"), "{}");
       fs.mkdirSync(path.join(root, "src"));
       writeFileSync(
         path.join(root, "src", "mxc-spawn-launcher.mjs"),
@@ -81,7 +81,7 @@ describe("resolveMxcLauncherPath", () => {
       );
       const launcher = path.join(root, "mxc-spawn-launcher.mjs");
       vi.stubGlobal(
-        "__oStandaloneIsEmbeddedModule",
+        "__aurotroneStandaloneIsEmbeddedModule",
         (candidate: string) => candidate === launcher,
       );
       expect(resolveMxcLauncherPath(pathToFileURL(path.join(root, "index.js")).href)).toBe(

@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { NodeRegistry } from "../../gateway/node-registry.js";
 import { recordRemoteNodeInfo, setSkillsRemoteRegistry } from "./remote.js";
 
@@ -38,10 +38,10 @@ export function setTestSkillsRemoteRegistry(
 }
 
 export function createRemoteSkillWorkspace(bin: string): {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   workspaceDir: string;
 } {
-  const workspaceDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-remote-skills-"));
+  const workspaceDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-remote-skills-"));
   const skillDir = path.join(workspaceDir, "skills", "remote-skill");
   fs.mkdirSync(skillDir, { recursive: true });
   fs.writeFileSync(
@@ -64,7 +64,7 @@ export function createRemoteSkillWorkspace(bin: string): {
           workspace: workspaceDir,
         },
       },
-    } satisfies OConfig,
+    } satisfies AurotroneConfig,
   };
 }
 

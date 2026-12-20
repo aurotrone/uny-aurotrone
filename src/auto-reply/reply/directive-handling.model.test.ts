@@ -114,7 +114,7 @@ vi.mock("../../plugins/provider-thinking.js", () => ({
 import { resolveAgentDir, resolveSessionAgentId } from "../../agents/agent-scope.js";
 import { modelDefinition, providerConfig } from "../../agents/model-auth.fixtures.test-support.js";
 import type { ModelAliasIndex } from "../../agents/model-selection.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
@@ -183,7 +183,7 @@ vi.mock("../../agents/prepared-model-catalog.js", () => {
     { provider: "localai", id: "ultra-chat", name: "Ultra Chat" },
   ];
   const loadOwner = (params: {
-    config: OConfig;
+    config: AurotroneConfig;
     agentId?: string;
     agentDir?: string;
     workspaceDir?: string;
@@ -252,11 +252,11 @@ function baseAliasIndex(): ModelAliasIndex {
   return { byAlias: new Map(), byKey: new Map() };
 }
 
-function baseConfig(): OConfig {
+function baseConfig(): AurotroneConfig {
   return {
     commands: { text: true },
     agents: { defaults: {} },
-  } as unknown as OConfig;
+  } as unknown as AurotroneConfig;
 }
 
 function createSessionEntry(overrides?: Partial<InternalSessionEntry>): InternalSessionEntry {
@@ -268,7 +268,7 @@ function createSessionEntry(overrides?: Partial<InternalSessionEntry>): Internal
   };
 }
 
-const sessionTempDirs = useSessionStoreTempDirs(afterEach, "o-directive-");
+const sessionTempDirs = useSessionStoreTempDirs(afterEach, "aurotrone-directive-");
 async function persistedSession(
   initial: Partial<InternalSessionEntry>,
   concurrent: Partial<SessionEntry>,
@@ -342,7 +342,7 @@ function createGptAliasIndex(): ModelAliasIndex {
 function resolveModelSelectionForCommand(params: {
   command: string;
   allowedModelKeys: Set<string>;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   agentId?: string;
 }) {
   return resolveModelSelectionFromDirective({
@@ -364,7 +364,7 @@ async function persistModelDirectiveForTest(params: {
   command: string;
   directiveOnly?: boolean;
   profiles?: Record<string, ApiKeyProfile>;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   aliasIndex?: ModelAliasIndex;
   allowedModelKeys?: string[];
   allowedModelCatalog?: ModelCatalogEntry[];
@@ -548,13 +548,13 @@ describe("/model chat UX", () => {
   it.each(["/model"])(
     "%s reads terminal fallback from the transcript scope, not the runtime-policy key",
     async (command) => {
-      const tempRoot = tempDirs.make("o-model-terminal-display-");
+      const tempRoot = tempDirs.make("aurotrone-model-terminal-display-");
       const stateDir = path.join(tempRoot, "state");
       await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
         const cfg = baseConfig();
         setRuntimeConfigSnapshot(cfg);
         const sessionKey = "agent:main:main";
-        const storePath = path.join(tempRoot, "custom-store", "o-agent.sqlite");
+        const storePath = path.join(tempRoot, "custom-store", "aurotrone-agent.sqlite");
         const scope = { agentId: "main", sessionKey, sessionId: "terminal-display", storePath };
         try {
           await replaceSessionEntry(
@@ -621,7 +621,7 @@ describe("/model chat UX", () => {
       rows.reverse();
     }
     const models = Object.fromEntries(rows.map(({ id, alias }) => [`lab/${id}`, { alias }]));
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { defaults: { models } },
       ...providerConfig("lab", {
         baseUrl: "https://lab.example/v1",

@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import { MessageChannel } from "node:worker_threads";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { withinTest } from "o/plugin-sdk/test-fixtures";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
 import { expect, it, vi } from "vitest";
 import type { LocalWatchCommand, LocalWatchEvent } from "../memory/local-watch-protocol.js";
 import { serveLocalMemoryWatches } from "./memory-watch.worker.js";
@@ -12,8 +12,8 @@ const observer = await vi.hoisted(async () => {
   return createMemoryObservationHarness();
 });
 const discovery = vi.hoisted(() => ({ pause: undefined as (() => Promise<void>) | undefined }));
-vi.mock("o/plugin-sdk/file-access-runtime", async (original) => {
-  const actual = await original<typeof import("o/plugin-sdk/file-access-runtime")>();
+vi.mock("aurotrone/plugin-sdk/file-access-runtime", async (original) => {
+  const actual = await original<typeof import("aurotrone/plugin-sdk/file-access-runtime")>();
   return {
     ...actual,
     watch: observer.watch,

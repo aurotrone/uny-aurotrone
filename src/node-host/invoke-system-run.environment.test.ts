@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import * as runtimeConfig from "../config/config.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { runCommand } from "./invoke-run-command.js";
 import { handleSystemRunInvoke } from "./invoke-system-run.js";
@@ -13,12 +13,12 @@ describe("node command service identity", () => {
   let stateDir = "";
 
   beforeAll(() => {
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     stateDir = tempDirs.make("node-child-state-");
   });
 
   afterAll(() => {
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     tempDirs.cleanup();
   });
 
@@ -28,8 +28,8 @@ describe("node command service identity", () => {
       const serviceEnv = {
         AUROTRONE_SERVICE_MARKER: "aurotrone",
         AUROTRONE_SERVICE_KIND: "node",
-        AUROTRONE_LAUNCHD_LABEL: "ai.o.node",
-        AUROTRONE_SYSTEMD_UNIT: "o-node",
+        AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.node",
+        AUROTRONE_SYSTEMD_UNIT: "aurotrone-node",
         AUROTRONE_WINDOWS_TASK_NAME: "Aurotrone Node",
         AUROTRONE_WINDOWS_TASK_HIDDEN_LAUNCHER: "1",
         AUROTRONE_TASK_SCRIPT_NAME: "node.cmd",

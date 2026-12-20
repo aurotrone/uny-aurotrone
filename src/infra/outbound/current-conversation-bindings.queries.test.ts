@@ -1,12 +1,12 @@
 import { aroundEach, expect, it, onTestFinished, vi } from "vitest";
 import { trackSqliteStatementExecutions } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../../state/aurotrone-state-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   bindCurrentConversationRecordAsync as bindRecord,
   deleteCurrentConversationBindingRecordsBySession as deleteBySession,
@@ -29,7 +29,7 @@ import type { SessionBindingRecord } from "./session-binding.types.js";
 
 aroundEach(async (runTest) => {
   try {
-    await withOTestState({ label: "current-bindings" }, runTest);
+    await withAurotroneTestState({ label: "current-bindings" }, runTest);
   } finally {
     vi.restoreAllMocks();
   }
@@ -52,7 +52,7 @@ function writeBinding(record: SessionBindingRecord) {
 }
 
 function readColumns(bindingId: string) {
-  return openOStateDatabase()
+  return openAurotroneStateDatabase()
     .db.prepare("SELECT * FROM current_conversation_bindings WHERE binding_id = ?")
     .get(bindingId);
 }
@@ -62,7 +62,7 @@ function publicationFacts(value: CurrentConversationBindingPublication) {
 }
 
 function countQueries(classify: (query: string) => "statement" | "freshness" | "selection" | null) {
-  const { db } = openOStateDatabase();
+  const { db } = openAurotroneStateDatabase();
   const execution = trackSqliteStatementExecutions(
     requireNativeSqliteDatabase(db),
     ["statement", "freshness", "selection"],
@@ -80,7 +80,7 @@ it("reads ordered binding selections and target batches in one statement after c
   const original = binding("current");
   const missing = binding("missing");
   writeBinding(original);
-  const { db } = openOStateDatabase();
+  const { db } = openAurotroneStateDatabase();
   const counts = countQueries(() => "statement");
   const refs = [missing.conversation, original.conversation, original.conversation];
   expect(readSelection(db, refs)).toEqual([null, original, original]);
@@ -114,7 +114,7 @@ it("invalidates warm main-thread binding rows after worker receipts and database
   writeBinding(original);
   const inspect = () => inspectRecords([original.conversation])[0];
   expect([inspect(), inspect()]).toEqual([original, original]);
-  const owned = openOStateDatabase();
+  const owned = openAurotroneStateDatabase();
   const counts = countQueries((query) => (freshnessQuery(query) ? "freshness" : null));
   const replacement = {
     ...original,
@@ -124,8 +124,8 @@ it("invalidates warm main-thread binding rows after worker receipts and database
   expect(await bindRecord({ record: replacement })).toEqual(replacement);
   expect(inspect()).toEqual(replacement);
   expect(counts.freshness).toBe(0);
-  await closeOStateDatabaseAsync();
-  expect(openOStateDatabase().db === owned.db).toBe(false);
+  await closeAurotroneStateDatabaseAsync();
+  expect(openAurotroneStateDatabase().db === owned.db).toBe(false);
   expect(inspect()).toEqual(replacement);
   expect(await removeRecords({ conversation: original.conversation })).toEqual([replacement]);
   expect(inspect()).toBeNull();
@@ -252,11 +252,11 @@ it("installs native binding facts after commit and discards nested rollback", as
     }
   });
   onTestFinished(() => unsubscribeFacts());
-  runOStateWriteTransaction(() => {
+  runAurotroneStateWriteTransaction(() => {
     writeBinding(first);
     expect(facts.size).toBe(0);
     expect(() =>
-      runOStateWriteTransaction(() => {
+      runAurotroneStateWriteTransaction(() => {
         writeBinding(discarded);
         throw new Error("rollback nested binding");
       }),
@@ -271,7 +271,7 @@ it("installs native binding facts after commit and discards nested rollback", as
   );
   expect(resolveRecord(discarded.conversation)).toBeNull();
   expect(() =>
-    runOStateWriteTransaction(() => {
+    runAurotroneStateWriteTransaction(() => {
       writeBinding(discarded);
       throw new Error("rollback outer binding");
     }),
@@ -291,7 +291,7 @@ it("publishes rebind, legacy repair, expiry and scoped deletion reverse-index in
     original.targetSessionKey,
     rebound.targetSessionKey,
   ]);
-  const { db } = openOStateDatabase();
+  const { db } = openAurotroneStateDatabase();
   db.prepare("UPDATE current_conversation_bindings SET binding_key = ? WHERE binding_id = ?").run(
     "old-receipt-key",
     original.bindingId,
@@ -342,7 +342,7 @@ it("publishes SQLite's actual binding and reverse-index keys for non-scalar text
     "demo\u241fdefault\u241f\u241freceipt-\ufffd",
   ]);
   expect(publications[0]!.sessionKeys).toEqual(["agent:main:receipt-\ufffd"]);
-  const { db } = openOStateDatabase();
+  const { db } = openAurotroneStateDatabase();
   expect(
     db.prepare("SELECT binding_key, target_session_key FROM current_conversation_bindings").get(),
   ).toEqual({

@@ -5,11 +5,11 @@ import { normalizeUniqueStringEntries } from "@aurotrone/normalization-core/stri
 import type { Selectable } from "kysely";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
 import {
-  runOStateWriteTransaction,
-  type OStateDatabase,
-} from "../state/o-state-db.js";
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import type { WorkerOperationHandlers } from "../state/worker-operation-registry.js";
 import {
   resolveAllowFromAccountId,
@@ -21,7 +21,7 @@ import type { PairingChannel, PairingRequestRecord } from "./pairing-store.types
 type PairingRequest = PairingRequestRecord;
 
 type PairingDatabase = Pick<
-  OStateKyselyDatabase,
+  AurotroneStateKyselyDatabase,
   "channel_pairing_allow_entries" | "channel_pairing_requests"
 >;
 type PairingRequestRow = Selectable<PairingDatabase["channel_pairing_requests"]>;
@@ -141,7 +141,7 @@ export function readChannelPairingRequests(
 }
 
 export function readChannelPairingSnapshotFromDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   channel: PairingChannel,
 ) {
   const db = getNodeSqliteKysely<PairingDatabase>(database.db);
@@ -219,7 +219,7 @@ export function readChannelPairingSnapshotFromDatabase(
 }
 
 export function writeChannelPairingStateToDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   channel: PairingChannel,
   state: ChannelPairingState,
 ): void {
@@ -278,7 +278,7 @@ export function updateChannelPairingStateSnapshot<T>(
   env: NodeJS.ProcessEnv,
   update: (state: ChannelPairingState) => T,
 ): T {
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     (database) => {
       const state = readChannelPairingSnapshotFromDatabase(database, channel).state;
       const result = update(state);

@@ -37,9 +37,9 @@ export function controlUiSessionUrl(
 }
 
 export async function navigateToControlUiSession(page: Page, sessionKey: string): Promise<void> {
-  await page.waitForFunction(() => window.oControlUi !== undefined);
+  await page.waitForFunction(() => window.aurotroneControlUi !== undefined);
   const expectedPathname = await page.evaluate((sessionPath) => {
-    const app: ControlUiReadiness["hook"] | undefined = window.oControlUi;
+    const app: ControlUiReadiness["hook"] | undefined = window.aurotroneControlUi;
     if (!app) {
       throw new Error("Control UI readiness hook is unavailable");
     }
@@ -52,8 +52,8 @@ export async function navigateToControlUiSession(page: Page, sessionKey: string)
   await page.waitForURL((url) => url.pathname === expectedPathname);
   await page.waitForFunction(
     (targetSessionKey) =>
-      window.oControlUi?.snapshot().routeReady === true &&
-      window.oControlUi.snapshot().sessionKey === targetSessionKey,
+      window.aurotroneControlUi?.snapshot().routeReady === true &&
+      window.aurotroneControlUi.snapshot().sessionKey === targetSessionKey,
     sessionKey,
   );
 }
@@ -65,5 +65,5 @@ export function controlUiBundledGatewayUrl(baseUrl: string): string {
 }
 
 export function controlUiBundledSettingsStorageKey(baseUrl: string): string {
-  return `o.control.settings.v1:${controlUiBundledGatewayUrl(baseUrl)}`;
+  return `aurotrone.control.settings.v1:${controlUiBundledGatewayUrl(baseUrl)}`;
 }

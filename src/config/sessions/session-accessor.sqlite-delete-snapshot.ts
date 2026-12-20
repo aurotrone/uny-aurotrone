@@ -6,9 +6,9 @@ import {
 } from "../../infra/kysely-sync.js";
 import { isPostgresSqlConnection, type EngineConnection } from "../../infra/sql-connection.js";
 import { coerceRequiredSqliteNumber as sqliteNumber } from "../../infra/sqlite-number.js";
-import type { OAgentDatabase } from "../../state/o-agent-db-contract.js";
-import { readOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
-import type { DB as OAgentKyselyDatabase } from "../../state/o-agent-db.generated.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import type { DB as AurotroneAgentKyselyDatabase } from "../../state/aurotrone-agent-db.generated.js";
 import { trajectoryLogPath } from "../../trajectory/runtime-log.js";
 import type { SessionStateDeletePlan } from "./session-accessor.sqlite-archive-types.js";
 import type { SessionStateDeleteSnapshot } from "./session-accessor.sqlite-delete-snapshot.types.js";
@@ -32,7 +32,7 @@ export function sqliteSessionStateDeleteSnapshotsEqual(
 }
 
 type SessionStateDeleteSnapshotDatabase = Pick<
-  OAgentKyselyDatabase,
+  AurotroneAgentKyselyDatabase,
   | "acp_parent_stream_events"
   | "session_windows"
   | "trajectory_runtime_events"
@@ -152,7 +152,7 @@ export function planSessionStateDeleteIfUnreferenced(params: {
   archiveTranscript?: boolean;
   reclaimCold?: boolean;
   archiveDirectory: string;
-  database: Pick<OAgentDatabase, "agentId" | "db" | "path">;
+  database: Pick<AurotroneAgentDatabase, "agentId" | "db" | "path">;
   reason?: "deleted" | "reset";
   referencedSessionIds: ReadonlySet<string>;
   sessionId: string;
@@ -161,7 +161,7 @@ export function planSessionStateDeleteIfUnreferenced(params: {
     return null;
   }
   const cold = readSessionColdTranscript(params.database.db, params.sessionId);
-  const durable = typeof readOAgentDatabaseIdentity(params.database).identity === "string";
+  const durable = typeof readAurotroneAgentDatabaseIdentity(params.database).identity === "string";
   const archiveTranscript = params.archiveTranscript !== false && durable;
   const reclaimCold = params.reclaimCold && durable;
   if (cold && !reclaimCold) {

@@ -23,7 +23,7 @@ const ttsPath = "voice.tts.providers.openai.apiKey";
 function prepare(discord: unknown, options: PrepareOptions = {}, config = {}) {
   return prepareSecretsRuntimeSnapshot({
     config: asConfig({ ...config, channels: { discord } }),
-    agentDirs: ["/tmp/o-agent-main"],
+    agentDirs: ["/tmp/aurotrone-agent-main"],
     loadAuthStore: () => loadAuthStoreWithProfiles({}),
     ...options,
   });
@@ -67,7 +67,7 @@ it.each([false, true])("resolves default token with explicit account=%s", async 
 it.skipIf(process.platform === "win32")(
   "resolves implicit default alongside named accounts",
   async () => {
-    await withTestDir({ prefix: "o-discord-secrets-" }, async (root) => {
+    await withTestDir({ prefix: "aurotrone-discord-secrets-" }, async (root) => {
       const secretsPath = path.join(root, "secrets.json");
       await fs.writeFile(
         secretsPath,

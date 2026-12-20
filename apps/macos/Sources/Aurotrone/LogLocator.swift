@@ -7,7 +7,7 @@ enum LogLocator {
         {
             return URL(fileURLWithPath: override)
         }
-        return URL(fileURLWithPath: "/tmp/o")
+        return URL(fileURLWithPath: "/tmp/aurotrone")
     }
 
     private static func ensureLogDirExists() {
@@ -20,12 +20,12 @@ enum LogLocator {
 
     /// Prefer the current state's structured logs; retain launchd and pre-migration logs as fallback.
     static func bestLogFile() -> URL? {
-        let stateDir = OPaths.stateDirURL
+        let stateDir = AurotronePaths.stateDirURL
         let directories = ProcessInfo.processInfo.environment["AUROTRONE_LOG_DIR"]?.isEmpty == false
             ? [self.logDir]
             : [
                 stateDir.appendingPathComponent("logs"),
-                stateDir.appendingPathComponent("tmp/o-\(getuid())"),
+                stateDir.appendingPathComponent("tmp/aurotrone-\(getuid())"),
                 self.logDir,
             ]
         return directories.lazy.compactMap { self.newestLogFile(in: $0) }.first
@@ -50,13 +50,13 @@ enum LogLocator {
     /// Path to use for launchd stdout/err.
     static var launchdLogPath: String {
         self.ensureLogDirExists()
-        return self.logDir.appendingPathComponent("o-stdout.log").path
+        return self.logDir.appendingPathComponent("aurotrone-stdout.log").path
     }
 
     /// Path to use for the Gateway launchd job stdout/err.
     static var launchdGatewayLogPath: String {
         self.ensureLogDirExists()
         let suffix = AppProfile.current.name.map { "-\($0)" } ?? ""
-        return self.logDir.appendingPathComponent("o-gateway\(suffix).log").path
+        return self.logDir.appendingPathComponent("aurotrone-gateway\(suffix).log").path
     }
 }

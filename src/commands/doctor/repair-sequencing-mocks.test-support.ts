@@ -1,5 +1,5 @@
 import { vi } from "vitest";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 
 const hoistedMocks = vi.hoisted(() => ({
   applyPluginAutoEnableAsync: vi.fn(),
@@ -12,7 +12,7 @@ const hoistedMocks = vi.hoisted(() => ({
   loadInstalledPluginIndex: vi.fn(),
   loadPluginMetadataSnapshot: vi.fn(),
   maybeRepairGroupAllowFromFallback: vi.fn(),
-  maybeRepairPluginOHostLinks: vi.fn(),
+  maybeRepairPluginAurotroneHostLinks: vi.fn(),
   migrateLegacyTailscaleProfileIdentities: vi.fn(),
   repairMergedGatewayOwnerProfile: vi.fn(),
   maybeMigrateAuthProfileJsonStoresToSqlite: vi.fn(),
@@ -43,7 +43,7 @@ vi.mock("../../config/io.plugin-metadata.js", () => ({
 }));
 
 vi.mock("../doctor-plugin-host-links.js", () => ({
-  maybeRepairPluginOHostLinks: hoistedMocks.maybeRepairPluginOHostLinks,
+  maybeRepairPluginAurotroneHostLinks: hoistedMocks.maybeRepairPluginAurotroneHostLinks,
 }));
 
 vi.mock("../doctor-plugin-registry.js", () => ({
@@ -111,7 +111,7 @@ vi.mock("../../plugins/provider-install-catalog.js", () => ({
 vi.mock("./shared/channel-doctor.js", () => ({
   collectChannelDoctorCompatibilityMutations:
     hoistedMocks.collectChannelDoctorCompatibilityMutations,
-  collectChannelDoctorRepairMutations: ({ cfg }: { cfg: OConfig }) => {
+  collectChannelDoctorRepairMutations: ({ cfg }: { cfg: AurotroneConfig }) => {
     const allowFrom = cfg.channels?.discord?.allowFrom as unknown[] | undefined;
     if (allowFrom?.[0] === 123) {
       return [
@@ -150,14 +150,14 @@ vi.mock("./shared/channel-doctor.js", () => ({
 }));
 
 vi.mock("./shared/empty-allowlist-scan.js", () => ({
-  scanEmptyAllowlistPolicyWarnings: (cfg: OConfig) =>
+  scanEmptyAllowlistPolicyWarnings: (cfg: AurotroneConfig) =>
     cfg.channels?.signal
       ? ["channels.signal.accounts.ops\u001B[31m-team\u001B[0m\r\nnext.dmPolicy warning"]
       : [],
 }));
 
 vi.mock("./shared/allowlist-policy-repair.js", () => ({
-  maybeRepairAllowlistPolicyAllowFrom: async (cfg: OConfig) => ({
+  maybeRepairAllowlistPolicyAllowFrom: async (cfg: AurotroneConfig) => ({
     config: cfg,
     changes: [],
   }),
@@ -168,7 +168,7 @@ vi.mock("./shared/allowfrom-fallback-migration.js", () => ({
 }));
 
 vi.mock("./shared/bundled-plugin-load-paths.js", () => ({
-  maybeRepairBundledPluginLoadPaths: (cfg: OConfig) => ({
+  maybeRepairBundledPluginLoadPaths: (cfg: AurotroneConfig) => ({
     config: cfg,
     changes: [],
   }),
@@ -184,7 +184,7 @@ vi.mock("./shared/stale-plugin-config.js", () => ({
 
 vi.mock("./shared/context-engine-plugin-id-selector.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./shared/context-engine-plugin-id-selector.js")>()),
-  maybeRepairContextEnginePluginIdSelector: (cfg: OConfig) => ({
+  maybeRepairContextEnginePluginIdSelector: (cfg: AurotroneConfig) => ({
     config: cfg,
     changes: [],
   }),
@@ -199,14 +199,14 @@ vi.mock("./shared/stale-auth-order.js", () => ({
 }));
 
 vi.mock("./shared/invalid-plugin-config.js", () => ({
-  maybeRepairInvalidPluginConfig: (cfg: OConfig) => ({
+  maybeRepairInvalidPluginConfig: (cfg: AurotroneConfig) => ({
     config: cfg,
     changes: [],
   }),
 }));
 
 vi.mock("./shared/exec-safe-bins.js", () => ({
-  maybeRepairExecSafeBinProfiles: (cfg: OConfig) => ({
+  maybeRepairExecSafeBinProfiles: (cfg: AurotroneConfig) => ({
     config: cfg,
     changes: [],
   }),

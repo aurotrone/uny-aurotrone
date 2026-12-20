@@ -8,8 +8,8 @@ import type {
   WorkerMessageKind,
 } from "../../src/infra/worker-message-metrics.ts";
 
-const observationChannel = channel("o.benchmark.worker-message");
-const taskReplyChannel = channel("o.benchmark.worker-task-reply");
+const observationChannel = channel("aurotrone.benchmark.worker-message");
+const taskReplyChannel = channel("aurotrone.benchmark.worker-task-reply");
 const scripts = new Set(
   Object.values(createRuntimeProcessEntrypoints(import.meta.url)).map((entry) =>
     basename(entry.distWorkerPath),
@@ -408,7 +408,7 @@ export function instrumentGatewayBenchWorkerSource(file: string, source: string)
       "  payloadBytes?: number | null,\n  requestClass?: string,\n  benchmarkScript?: string,\n): void {",
     );
     instrumented = `import { channel as benchmarkWorkerDiagnosticChannel } from "node:diagnostics_channel";
-const benchmarkWorkerMessageChannel = benchmarkWorkerDiagnosticChannel("o.benchmark.worker-message");
+const benchmarkWorkerMessageChannel = benchmarkWorkerDiagnosticChannel("aurotrone.benchmark.worker-message");
 ${instrumented}`;
   } else if (file === "worker-cpu.ts") {
     replace(
@@ -438,7 +438,7 @@ ${instrumented}`;
     );
     instrumented = `import { channel as benchmarkTaskDiagnosticChannel } from "node:diagnostics_channel";
 import { gatewayBenchTaskOperation as benchmarkTaskOperation } from ${JSON.stringify(import.meta.url)};
-const benchmarkTaskReplyChannel = benchmarkTaskDiagnosticChannel("o.benchmark.worker-task-reply");
+const benchmarkTaskReplyChannel = benchmarkTaskDiagnosticChannel("aurotrone.benchmark.worker-task-reply");
 ${instrumented}`;
   }
   return instrumented;

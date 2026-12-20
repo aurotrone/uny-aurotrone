@@ -1,6 +1,6 @@
-import OChatUI
-import OKit
-import OProtocol
+import AurotroneChatUI
+import AurotroneKit
+import AurotroneProtocol
 import SwiftUI
 
 /// Every artifact of the chat, newest first. Artifacts carry no date, so there are no period groups.
@@ -37,7 +37,7 @@ struct ChatInfoGallery: View {
                 .pickerStyle(.segmented).padding(.horizontal, 16).padding(.bottom, 8)
         }
         .scrollEdgeEffectStyle(.soft, for: .top)
-        .background((self.colorScheme == .dark ? OBrand.canvas : OBrand.surfaceMuted).ignoresSafeArea())
+        .background((self.colorScheme == .dark ? AurotroneBrand.canvas : AurotroneBrand.surfaceMuted).ignoresSafeArea())
         .navigationTitle(Text("Media and files"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
@@ -72,7 +72,7 @@ struct ChatInfoGallery: View {
                     self.row(item)
                 }
             }
-            .chatSectionSurface(OBrand.surfaceRaised)
+            .chatSectionSurface(AurotroneBrand.surfaceRaised)
             .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 24)
         }
     }
@@ -81,13 +81,13 @@ struct ChatInfoGallery: View {
         let supported = item.download["mode"]?.value as? String != "unsupported"
         return Button { self.requestedID = item.id } label: {
             HStack(spacing: 14) {
-                Image(systemName: ChatInfoMedia.symbol(for: item)).font(OType.body)
-                    .foregroundStyle(OBrand.textSecondary).frame(width: 22).accessibilityHidden(true)
+                Image(systemName: ChatInfoMedia.symbol(for: item)).font(AurotroneType.body)
+                    .foregroundStyle(AurotroneBrand.textSecondary).frame(width: 22).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(verbatim: item.title).font(OType.subhead).lineLimit(1).truncationMode(.middle)
+                    Text(verbatim: item.title).font(AurotroneType.subhead).lineLimit(1).truncationMode(.middle)
                     if let size = item.sizebytes {
                         Text(verbatim: ByteCountFormatter.string(fromByteCount: Int64(size), countStyle: .file))
-                            .font(OType.footnote).foregroundStyle(OBrand.textSecondary)
+                            .font(AurotroneType.footnote).foregroundStyle(AurotroneBrand.textSecondary)
                     }
                 }
                 Spacer(minLength: 0)
@@ -100,7 +100,7 @@ struct ChatInfoGallery: View {
     }
 
     private func empty(_ title: String, systemImage: String) -> some View {
-        OUnavailableView(systemImage: systemImage, title: title)
+        AurotroneUnavailableView(systemImage: systemImage, title: title)
             .containerRelativeFrame([.horizontal, .vertical])
     }
 }

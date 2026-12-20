@@ -3,12 +3,12 @@ import path from "node:path";
 import type { StatementSync } from "node:sqlite";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
-import { repairOStateDatabaseSchema } from "../state/o-state-db.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
+import { repairAurotroneStateDatabaseSchema } from "../state/aurotrone-state-db.js";
 import {
   addPreCutoverClientCredentialTablesForTest,
   withStateMigrationBackupForTest,
-} from "../state/o-state-schema.test-support.js";
+} from "../state/aurotrone-state-schema.test-support.js";
 import { resolveClientCredentialStorePath } from "./client-credential-paths.js";
 import { readClientCredentialReceipt } from "./client-credential-readiness.js";
 import { openClientCredentialCustody } from "./client-credential-store.js";
@@ -21,7 +21,7 @@ const dirs = useAutoCleanupTempDirTracker(afterEach);
 it("recovers pre-metadata v1 credentials after shared commit interrupts local completion", async () => {
   const stateDir = dirs.make("client-premetadata-migration-");
   const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
-  const sourcePath = path.join(stateDir, "state", "o.sqlite");
+  const sourcePath = path.join(stateDir, "state", "aurotrone.sqlite");
   writeLegacyStateSchemaV1(sourcePath);
   const identity = generateStoredDeviceIdentity(7);
   {
@@ -51,7 +51,7 @@ it("recovers pre-metadata v1 credentials after shared commit interrupts local co
   );
   try {
     const result = await withStateMigrationBackupForTest({ env }, () =>
-      repairOStateDatabaseSchema({ env }),
+      repairAurotroneStateDatabaseSchema({ env }),
     );
     expect(result.warnings).toEqual([]);
   } finally {
@@ -78,7 +78,7 @@ it("recovers pre-metadata v1 credentials after shared commit interrupts local co
     });
   }
   const recovered = await withStateMigrationBackupForTest({ env }, () =>
-    repairOStateDatabaseSchema({ env }),
+    repairAurotroneStateDatabaseSchema({ env }),
   );
   expect(recovered.warnings).toEqual([]);
   using local = openClientCredentialCustody(env, { migration: true })!;

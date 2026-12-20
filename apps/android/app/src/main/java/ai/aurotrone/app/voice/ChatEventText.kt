@@ -1,7 +1,7 @@
-package ai.o.app.voice
+package ai.aurotrone.app.voice
 
-import ai.o.app.asJsonStringOrNull
-import ai.o.app.asObjectOrNull
+import ai.aurotrone.app.asJsonStringOrNull
+import ai.aurotrone.app.asObjectOrNull
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject

@@ -2,10 +2,10 @@ import { getEnvironmentData } from "node:worker_threads";
 import {
   openNodeSqliteDatabase,
   type SqliteWorkerBackend,
-} from "o/plugin-sdk/sqlite-worker-runtime";
+} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
 import type { IMessageChatDbOperations } from "./chat-db.js";
 
-export const CHAT_DB_ADMISSION_GATE = "o.test.imessageChatDbAdmission";
+export const CHAT_DB_ADMISSION_GATE = "aurotrone.test.imessageChatDbAdmission";
 export type AdmissionGate = { gate: SharedArrayBuffer; phase: "open" | "read" };
 export type StorageOperations = {
   append: { input: string; output: undefined };

@@ -72,7 +72,7 @@ export default {
     type: "problem",
     messages: {
       unsafe:
-        "Recursive readdir can follow directory symlinks and exhaust memory. Use listDirectoryTreeStrict/listDirectoryTreeStrictSync from src/infra/directory-walk (plugins: o/plugin-sdk/file-access-runtime).",
+        "Recursive readdir can follow directory symlinks and exhaust memory. Use listDirectoryTreeStrict/listDirectoryTreeStrictSync from src/infra/directory-walk (plugins: aurotrone/plugin-sdk/file-access-runtime).",
       unverifiable:
         "Cannot verify nonrecursive readdir options. Use listDirectoryTreeStrict/listDirectoryTreeStrictSync, or pass statically known options with recursive:false (or no recursive option).",
     },

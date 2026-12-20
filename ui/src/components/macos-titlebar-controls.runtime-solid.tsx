@@ -31,7 +31,7 @@ function TitlebarButton(props: {
   class: string;
 }) {
   return (
-    <o-tooltip prop:content={props.label} prop:disabled={props.tooltip === false}>
+    <aurotrone-tooltip prop:content={props.label} prop:disabled={props.tooltip === false}>
       <Show when={props.shortcut}>
         {(combo) => (
           <span slot="content">
@@ -49,12 +49,12 @@ function TitlebarButton(props: {
       >
         <Icon name={props.icon} />
       </button>
-    </o-tooltip>
+    </aurotrone-tooltip>
   );
 }
 
 export const MacosTitlebarControls = defineSolidBridge<Props>(
-  "o-macos-titlebar-controls",
+  "aurotrone-macos-titlebar-controls",
   (props, host) => {
     host.style.display = "contents";
     return (

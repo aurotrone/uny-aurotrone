@@ -1,13 +1,13 @@
-import type { ProviderPlugin } from "o/plugin-sdk/provider-model-shared";
+import type { ProviderPlugin } from "aurotrone/plugin-sdk/provider-model-shared";
 import {
   decodeOpenAICodexJwtPayload,
   isFailedOAuthRefreshFence,
   resolveOpenAICodexAuthIdentity,
-} from "o/plugin-sdk/provider-oauth-runtime";
+} from "aurotrone/plugin-sdk/provider-oauth-runtime";
 import {
   asNonArrayRecord,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { createOpenAIProviderMetadata } from "./provider-metadata.js";
 import { resolveFastModeSupport, resolveServiceTiers } from "./provider-policy-api.js";
 import { isSIWCAuthFlow } from "./token-sharing.js";

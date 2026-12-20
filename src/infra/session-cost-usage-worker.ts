@@ -10,8 +10,8 @@ import {
   parseSqliteSessionFileMarker,
   type SqliteSessionFileMarker,
 } from "../config/sessions/legacy-sqlite-marker.js";
-import { withOAgentDatabaseReadOnly } from "../state/o-agent-db-readonly.js";
-import { encodeOStateWorkerError } from "../state/o-state-worker-error.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly.js";
+import { encodeAurotroneStateWorkerError } from "../state/aurotrone-state-worker-error.js";
 import { hasErrnoCode } from "./errno.js";
 import { formatErrorMessage } from "./errors.js";
 import {
@@ -288,7 +288,7 @@ export async function executeUsageCostWorker(
     missing: T,
     database = cacheDatabase,
   ): T => {
-    const result = withOAgentDatabaseReadOnly(({ db }) => read(db), {
+    const result = withAurotroneAgentDatabaseReadOnly(({ db }) => read(db), {
       ...database,
       env,
     });
@@ -1251,7 +1251,7 @@ export function usageCostWorkerFailure(
     ok: false,
     error: {
       message: toErrorObject(error, "Usage cost worker failed").message,
-      error: encodeOStateWorkerError(error, { includeOrdinary: true }),
+      error: encodeAurotroneStateWorkerError(error, { includeOrdinary: true }),
     },
   };
 }

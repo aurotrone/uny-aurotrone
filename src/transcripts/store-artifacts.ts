@@ -108,7 +108,7 @@ export async function writeTranscriptArtifactFile(params: {
   const target = await root(params.rootDir);
   const stage = await tempFile({
     rootDir: params.rootDir,
-    prefix: "o-transcript",
+    prefix: "aurotrone-transcript",
     fileName: params.fileName,
     onCleanupError(error) {
       throw error;

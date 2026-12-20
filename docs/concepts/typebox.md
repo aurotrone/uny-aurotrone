@@ -54,7 +54,7 @@ The authoritative advertised **discovery** inventory lives in `src/gateway/serve
 - Server handshake and method dispatch: `src/gateway/server-core-runtime.ts`
 - Node client: `src/gateway/client.ts`
 - Generated JSON Schema: `dist/protocol.schema.json` (build output, not committed)
-- Generated Swift models: SwiftPM/Xcode plugin output, or `apps/shared/OKit/.build/protocol/GatewayModels.swift` for repository tooling
+- Generated Swift models: SwiftPM/Xcode plugin output, or `apps/shared/AurotroneKit/.build/protocol/GatewayModels.swift` for repository tooling
 
 The derived selection uses lexical order of the full source export names **before** removing the `Schema` suffix. The migration and session-placement maps follow it in their own insertion order. This replaces the former manually ordered registration fragments; JSON definition order and Swift declaration placement can change without changing schema data or native declaration bodies.
 
@@ -65,7 +65,7 @@ Membership is now opt-out for eligible source exports: a new `*Schema` export in
 - `pnpm protocol:gen` writes JSON Schema (draft-07) to `dist/protocol.schema.json`.
 - `pnpm install` and `pnpm build` prepare native protocol models automatically. SwiftPM/Xcode and Gradle also generate their own build-owned sources and skip unchanged generation. Fresh full-repository source archives use these same entry points.
 - `pnpm protocol:gen:swift` generates Swift models in the shared package's ignored `.build/protocol` directory.
-- `pnpm protocol:gen:kotlin` generates Android models and constants under `apps/android/app/build/generated/o-protocol`.
+- `pnpm protocol:gen:kotlin` generates Android models and constants under `apps/android/app/build/generated/aurotrone-protocol`.
 - `pnpm protocol:check:swift` and `pnpm protocol:check:kotlin` bypass the cache, check the schema/version contract, and generate twice to verify determinism.
 - `pnpm protocol:check` checks the registry structure and all generated artifacts. Outputs are ignored build artifacts, not committed baselines. JSON Schema validation checks required frame definitions, frame ordering, the `type` discriminator mapping, and non-empty method metadata. Native validation checks protocol versions and Swift model/enum membership against the schema registry; native compatibility tests protect decoding and initializer contracts.
 
@@ -91,7 +91,7 @@ Connect (first message):
     "minProtocol": 3,
     "maxProtocol": 4,
     "client": {
-      "id": "o-macos",
+      "id": "aurotrone-macos",
       "displayName": "macos",
       "version": "1.0.0",
       "platform": "macos 15.1",

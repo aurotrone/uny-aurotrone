@@ -6,10 +6,10 @@ import { withAdminIngress } from "../channels/message-access/operator-authority.
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
 import type { GatewayOperatorRoleDefinition } from "../config/types.gateway.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { OperatorRefusalError } from "./operator-refusal.js";
 import { captureQueuedOperatorRecoverySource } from "./operator-run-recovery-source.js";
 import {
@@ -36,7 +36,7 @@ const roles = {
     scheduler: scope(["operator.cron"]),
     talker: scope(["operator.read", "operator.talk"]),
   },
-} satisfies NonNullable<NonNullable<OConfig["gateway"]>["roles"]>;
+} satisfies NonNullable<NonNullable<AurotroneConfig["gateway"]>["roles"]>;
 type Role = keyof typeof roles.definitions;
 type Start = (
   fixture: RecoveryFixture,
@@ -80,7 +80,7 @@ async function withRequester(
   role: Role,
   run: (fixture: RecoveryFixture, setRole: (next: Role) => void) => Promise<void>,
 ) {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const profile = ensureProfileForEmail(email);
     setUserProfileRole(profile.id, role);
     const fixture = await recoveryFixture(state.stateDir, profile.id, {

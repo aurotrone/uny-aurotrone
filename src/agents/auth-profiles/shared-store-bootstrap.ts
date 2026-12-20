@@ -24,14 +24,14 @@ import {
 } from "../../state/agent-database-admission.js";
 import { isArtifactPreservingStateRead } from "../../state/artifact-preserving-state-reads.js";
 import { writeConfigMachineState } from "../../state/config-machine-state-write.js";
-import { agentEngineInput, openAgentEngineStore } from "../../state/o-agent-db-engine.js";
-import type { DB as OAgentKyselyDatabase } from "../../state/o-agent-db.generated.js";
+import { agentEngineInput, openAgentEngineStore } from "../../state/aurotrone-agent-db-engine.js";
+import type { DB as AurotroneAgentKyselyDatabase } from "../../state/aurotrone-agent-db.generated.js";
 import {
-  withExistingOStateDatabaseArtifactPreservingReadOnly,
-  withExistingOStateDatabaseReadOnly,
-} from "../../state/o-state-db-readonly.js";
-import { tableExists } from "../../state/o-state-db-schema-helpers.js";
-import type { DB as OStateKyselyDatabase } from "../../state/o-state-db.generated.js";
+  withExistingAurotroneStateDatabaseArtifactPreservingReadOnly,
+  withExistingAurotroneStateDatabaseReadOnly,
+} from "../../state/aurotrone-state-db-readonly.js";
+import { tableExists } from "../../state/aurotrone-state-db-schema-helpers.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../../state/aurotrone-state-db.generated.js";
 import { resolveUserPath } from "../../utils.js";
 import { listLegacyAuthProfileSources } from "./legacy-source-files.js";
 import {
@@ -73,10 +73,10 @@ export function registerFreshSharedAuthStoreHandoff(
 }
 
 type SourceAuthDatabase = Pick<
-  OAgentKyselyDatabase,
+  AurotroneAgentKyselyDatabase,
   "auth_profile_store" | "auth_profile_state"
 >;
-type SharedAuthMigrationDatabase = Pick<OStateKyselyDatabase, "migration_sources">;
+type SharedAuthMigrationDatabase = Pick<AurotroneStateKyselyDatabase, "migration_sources">;
 
 export type SharedAuthLegacyStoreRow = { store_json: string; updated_at: number };
 export type SharedAuthLegacyStateRow = { state_json: string; updated_at: number };
@@ -289,8 +289,8 @@ export function hasPendingSharedAuthCleanup(
   behavior: { artifactPreservingReadOnly?: boolean } = {},
 ): boolean {
   const read = behavior.artifactPreservingReadOnly
-    ? withExistingOStateDatabaseArtifactPreservingReadOnly
-    : withExistingOStateDatabaseReadOnly;
+    ? withExistingAurotroneStateDatabaseArtifactPreservingReadOnly
+    : withExistingAurotroneStateDatabaseReadOnly;
   return (
     read(
       ({ db: database }) => {
@@ -345,7 +345,7 @@ function initializeFreshSharedAuthStore(env: NodeJS.ProcessEnv): void {
   if (ownership.location === "state-db" || inspectedLegacySharedAuthOwnerships.has(ownership)) {
     return;
   }
-  const sourcePath = path.join(resolveSharedMainAuthAgentDir(env), "o-agent.sqlite");
+  const sourcePath = path.join(resolveSharedMainAuthAgentDir(env), "aurotrone-agent.sqlite");
   try {
     if (listLegacyAuthProfileSources({ env }).length > 0) {
       inspectedLegacySharedAuthOwnerships.add(ownership);

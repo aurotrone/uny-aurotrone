@@ -9,10 +9,10 @@ import {
   getNodeSqliteKysely,
   prepareSqliteQuerySync,
 } from "../infra/kysely-sync.js";
-import { renewAgentDatabaseMaintenanceAuthorityIfPresent } from "./o-agent-db-lease.js";
-import type { DB } from "./o-agent-db.generated.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "./o-agent-schema.js";
-import { sessionEntrySnapshotsSchemaSql } from "./o-agent-session-snapshots-schema.js";
+import { renewAgentDatabaseMaintenanceAuthorityIfPresent } from "./aurotrone-agent-db-lease.js";
+import type { DB } from "./aurotrone-agent-db.generated.js";
+import { AUROTRONE_AGENT_SCHEMA_SQL } from "./aurotrone-agent-schema.js";
+import { sessionEntrySnapshotsSchemaSql } from "./aurotrone-agent-session-snapshots-schema.js";
 
 export function migrateSessionEntrySnapshotsInTransaction(database: DatabaseSync): void {
   // sqlite-allow-raw -- Versioned schema DDL precedes the typed data migration.

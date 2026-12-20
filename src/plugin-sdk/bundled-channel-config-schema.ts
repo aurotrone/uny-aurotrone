@@ -1,5 +1,5 @@
 import { z, type ZodObject, type ZodOptional, type ZodType } from "zod";
-import type { OConfig } from "./config-contracts.js";
+import type { AurotroneConfig } from "./config-contracts.js";
 import {
   createLazyFacadeObjectValue,
   loadBundledPluginPublicSurfaceModuleSyncCore,
@@ -42,7 +42,7 @@ export const SignalConfigSchema = createLegacyExternalChannelConfigSchema();
 /** @deprecated See SlackConfigSchema. */
 export const MSTeamsConfigSchema = createLegacyExternalChannelConfigSchema();
 
-type ChannelConfig = NonNullable<OConfig["channels"]>;
+type ChannelConfig = NonNullable<AurotroneConfig["channels"]>;
 type ConfigSchemaShape<TOutput extends object> = {
   -readonly [K in keyof TOutput]-?: Pick<TOutput, K> extends Required<Pick<TOutput, K>>
     ? ZodType<TOutput[K]>

@@ -7,7 +7,7 @@ import { createDeferredCore } from "../../shared/deferred.js";
 import { prepareUserGitHubConnection } from "../../state/user-github-connections.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   createPersonalGitHubOAuthLifecycle,
   type PersonalGitHubAction,
@@ -132,7 +132,7 @@ export async function withReadFixture(
     foreign?: boolean;
   } = {},
 ) {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     if (options.scopes) {
       await state.writeConfig({
         gateway: {

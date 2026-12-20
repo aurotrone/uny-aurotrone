@@ -13,12 +13,12 @@ import {
 } from "../../gateway/worker-environments/local-workspace-store.test-support.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
 import { defaultRuntime } from "../../runtime.js";
-import * as stateRead from "../../state/o-state-db-readonly.js";
-import type { DB } from "../../state/o-state-db.generated.js";
+import * as stateRead from "../../state/aurotrone-state-db-readonly.js";
+import type { DB } from "../../state/aurotrone-state-db.generated.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../../state/aurotrone-state-db.js";
 import { useStateDatabaseTempDirs } from "../../test-utils/state-database-temp-dirs.js";
 import * as worktreeGit from "./git.js";
 import { insertRegistryWorktreeProvisionedChunk } from "./provisioned-snapshot.test-support.js";
@@ -64,7 +64,7 @@ describe("Exact removed worktree snapshot retirement", () => {
   }
 
   beforeEach(async () => {
-    root = tempDirs.make("o-snapshot-retirement-");
+    root = tempDirs.make("aurotrone-snapshot-retirement-");
     repo = await initializeRepository(root);
     const stateDir = path.join(root, "state");
     vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
@@ -75,12 +75,12 @@ describe("Exact removed worktree snapshot retirement", () => {
     tree = await git("rev-parse", "HEAD^{tree}");
     const repository = await resolveRepository(repo);
     const id = "a0000000-0000-4000-8000-000000000001";
-    snapshotRef = `refs/o/snapshots/${id}`;
+    snapshotRef = `refs/aurotrone/snapshots/${id}`;
     record = makeWorktreeRecord(repository.repoRoot, id, {
       name: "retired",
       repoFingerprint: repository.fingerprint,
       path: path.join(root, "retired"),
-      branch: "o/retired",
+      branch: "aurotrone/retired",
       baseRef: "main",
       ownerId: "agent:main:test:snapshot-retirement",
       createdAt: removedAt - 100,
@@ -92,8 +92,8 @@ describe("Exact removed worktree snapshot retirement", () => {
     await git("update-ref", snapshotRef, snapshot);
     await git("update-ref", retainedRef, source);
     await insertRegistryWorktree(env, record, { provisionedPaths: [] });
-    const database = openOStateDatabase({ env });
-    expect(await fs.realpath(database.path)).toBe(path.join(stateDir, "state", "o.sqlite"));
+    const database = openAurotroneStateDatabase({ env });
+    expect(await fs.realpath(database.path)).toBe(path.join(stateDir, "state", "aurotrone.sqlite"));
     request = {
       id,
       expectedSnapshotRef: snapshotRef,
@@ -167,7 +167,7 @@ describe("Exact removed worktree snapshot retirement", () => {
   it.each(["capture", "head"])("retires only the exact CLI snapshot (%s)", async (kind) => {
     if (kind === "head") {
       await git("update-ref", "-d", snapshotRef);
-      snapshotRef = `refs/o/snapshots/clean-v1/${record.id}`;
+      snapshotRef = `refs/aurotrone/snapshots/clean-v1/${record.id}`;
       snapshot = source;
       await git("update-ref", snapshotRef, snapshot);
       await updateRegistryWorktree(env, record.id, { snapshotRef });
@@ -179,12 +179,12 @@ describe("Exact removed worktree snapshot retirement", () => {
       id: "a0000000-0000-4000-8000-000000000002",
       name: "foreign",
       path: path.join(root, "foreign"),
-      branch: "o/foreign",
-      snapshotRef: "refs/o/snapshots/a0000000-0000-4000-8000-000000000002",
+      branch: "aurotrone/foreign",
+      snapshotRef: "refs/aurotrone/snapshots/a0000000-0000-4000-8000-000000000002",
     };
     await insertRegistryWorktree(env, foreign, { provisionedPaths: [] });
     await git("update-ref", foreign.snapshotRef!, source);
-    const outcome = "refs/o/pr-merge-outcomes/123";
+    const outcome = "refs/aurotrone/pr-merge-outcomes/123";
     await git("update-ref", outcome, source);
 
     await cli.program.parseAsync(cli.argv);
@@ -212,7 +212,7 @@ describe("Exact removed worktree snapshot retirement", () => {
   });
 
   it("preserves exact-state recovery instead of treating it as a redundant ordinary snapshot", async () => {
-    const exactRef = `refs/o/snapshots/exact-v1/${record.id}`;
+    const exactRef = `refs/aurotrone/snapshots/exact-v1/${record.id}`;
     await git("update-ref", exactRef, snapshot);
     await updateRegistryWorktree(env, record.id, { snapshotRef: exactRef });
     const exactRecord = registry();
@@ -242,7 +242,7 @@ describe("Exact removed worktree snapshot retirement", () => {
 
   it("preserves an unknown run consumer", async () => {
     const scope = `worktree-run:${record.id}`;
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       ({ db }) => {
         const query = getNodeSqliteKysely<Pick<DB, "state_leases">>(db);
         executeSqliteQuerySync(
@@ -261,7 +261,7 @@ describe("Exact removed worktree snapshot retirement", () => {
     );
     await reject(/run\/removal consumer/);
     await expectPreserved();
-    const { db } = openOStateDatabase({ env });
+    const { db } = openAurotroneStateDatabase({ env });
     const leaseQuery = getNodeSqliteKysely<Pick<DB, "state_leases">>(db);
     expect(
       executeSqliteQuerySync(
@@ -277,7 +277,7 @@ describe("Exact removed worktree snapshot retirement", () => {
       const chunk = { worktreeId: record.id, path: "local.env", chunkIndex: 0 };
       const bytes = Buffer.from("private provisioned content");
       if (kind === "missing ledger") {
-        runOStateWriteTransaction(
+        runAurotroneStateWriteTransaction(
           ({ db }) => {
             executeSqliteQuerySync(
               db,
@@ -308,7 +308,7 @@ describe("Exact removed worktree snapshot retirement", () => {
   );
 
   it.each(["pending removal", "symbolic snapshot"])("preserves %s ref custody", async (kind) => {
-    const pending = `refs/o/removals/${record.id}`;
+    const pending = `refs/aurotrone/removals/${record.id}`;
     const symbolic = kind === "symbolic snapshot";
     if (symbolic) {
       await git("update-ref", "-d", snapshotRef);
@@ -353,10 +353,10 @@ describe("Exact removed worktree snapshot retirement", () => {
     const reads = observeLocalWorkspaceStoreSql();
     try {
       reads.calibrate();
-      const executeRead = stateRead.executeExistingOStateRead;
+      const executeRead = stateRead.executeExistingAurotroneStateRead;
       const projectionReplyBytes: number[] = [];
       const readReply = vi
-        .spyOn(stateRead, "executeExistingOStateRead")
+        .spyOn(stateRead, "executeExistingAurotroneStateRead")
         .mockImplementation(async (options, command, readOptions) => {
           const reply = await executeRead(options, command, readOptions);
           if (command.type.startsWith("localWorkspace.")) {
@@ -402,7 +402,7 @@ describe("Exact removed worktree snapshot retirement", () => {
           ? snapshotRef
           : kind === "retained source" || symbolic
             ? retainedRef
-            : `refs/o/removals/${record.id}`;
+            : `refs/aurotrone/removals/${record.id}`;
       beforeSnapshotDeletion(async () => {
         if (symbolic) {
           await git("symbolic-ref", target, snapshotRef);

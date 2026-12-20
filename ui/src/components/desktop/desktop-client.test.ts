@@ -96,8 +96,8 @@ describe("DesktopClient", () => {
 
   it("hands noVNC the remote-access loader's socket and sends only each view's bytes", async () => {
     const root = document.documentElement;
-    root.setAttribute("data-o-id-enabled", "true");
-    root.setAttribute("data-o-control-ui-base-path", "");
+    root.setAttribute("data-aurotrone-id-enabled", "true");
+    root.setAttribute("data-aurotrone-control-ui-base-path", "");
     const send = vi.fn();
     const carried = Object.assign(new FakeSocket("ws://auro.example.test/desktop/observe"), {
       send,
@@ -105,7 +105,7 @@ describe("DesktopClient", () => {
     const createWebSocket = vi.fn(() => carried);
     try {
       const { connect, instances } = setupClient();
-      vi.stubGlobal("__oTransport", { createWebSocket });
+      vi.stubGlobal("__aurotroneTransport", { createWebSocket });
       await connect({ wsUrl: "ws://auro.example.test/desktop/observe" });
       expect(createWebSocket).toHaveBeenCalledExactlyOnceWith(
         "ws://auro.example.test/desktop/observe",
@@ -119,8 +119,8 @@ describe("DesktopClient", () => {
       ]);
       expect((send.mock.calls[0] as [Uint8Array])[0].buffer.byteLength).toBe(2);
     } finally {
-      root.removeAttribute("data-o-id-enabled");
-      root.removeAttribute("data-o-control-ui-base-path");
+      root.removeAttribute("data-aurotrone-id-enabled");
+      root.removeAttribute("data-aurotrone-control-ui-base-path");
     }
   });
 

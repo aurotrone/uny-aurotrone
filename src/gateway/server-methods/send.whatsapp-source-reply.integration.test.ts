@@ -19,7 +19,7 @@ import {
 } from "../../config/sessions/session-accessor.js";
 import { readTranscriptEventMessage } from "../../config/sessions/session-accessor.sqlite-read.js";
 import { readSessionEntryReadOnlyInWorker } from "../../config/sessions/session-entry-read-runtime.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   claimAgentRunDelegatedAuthority,
   getActiveAgentRunDelegatedAuthority,
@@ -35,7 +35,7 @@ import { getActivePluginRegistry, resetPluginRuntimeStateForTest } from "../../p
 import { createPluginRuntime } from "../../plugins/runtime/index.js";
 import type { PluginHookHandlerMap } from "../../plugins/types.js";
 import { loadBundledPluginFacade } from "../../test-utils/bundled-plugin-public-surface.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createAgentRuntimeApprovalAuthorityValidator } from "../agent-runtime-approval-authority.js";
 import {
   mintMessageActionTurnCapability,
@@ -53,7 +53,7 @@ afterEach(() => {
 });
 
 it("mirrors a Gateway-delivered WhatsApp DM message-tool reply once without leaking cross-chat sends", async () => {
-  await withOTestState({ prefix: "whatsapp-source-reply-" }, async (state) => {
+  await withAurotroneTestState({ prefix: "whatsapp-source-reply-" }, async (state) => {
     const sourcePeer = "+12025550123";
     const otherPeer = "+12025550199";
     const sourceSessionKey = `agent:main:whatsapp:direct:${sourcePeer}`;
@@ -61,8 +61,8 @@ it("mirrors a Gateway-delivered WhatsApp DM message-tool reply once without leak
     const sessionId = "whatsapp-source-session";
     const runId = "whatsapp-source-run";
     const sourceTurnId = "whatsapp-source-turn-1";
-    const storePath = path.join(state.agentDir(), "o-agent.sqlite");
-    const cfg: OConfig = {
+    const storePath = path.join(state.agentDir(), "aurotrone-agent.sqlite");
+    const cfg: AurotroneConfig = {
       agents: { defaults: { workspace: state.workspaceDir } },
       session: { store: storePath, dmScope: "per-channel-peer" },
       channels: { whatsapp: { enabled: true } },
@@ -251,7 +251,7 @@ it("mirrors a Gateway-delivered WhatsApp DM message-tool reply once without leak
         {
           role: "assistant",
           content: [{ type: "text", text: "WA-HISTORY-42" }],
-          oDeliveryMirror: {
+          aurotroneDeliveryMirror: {
             kind: "message-tool-source-reply",
             final: true,
             sourceTurnId,
@@ -261,7 +261,7 @@ it("mirrors a Gateway-delivered WhatsApp DM message-tool reply once without leak
         {
           role: "assistant",
           content: [{ type: "text", text: "WA-APPROVED-43" }],
-          oDeliveryMirror: {
+          aurotroneDeliveryMirror: {
             kind: "message-tool-source-reply",
             final: true,
             sourceTurnId,

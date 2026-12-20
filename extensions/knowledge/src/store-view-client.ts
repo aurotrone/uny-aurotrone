@@ -3,7 +3,7 @@ import type {
   FeatureInput,
   FeatureOutput,
   FeatureRequestOptions,
-} from "o/plugin-sdk/feature-contract";
+} from "aurotrone/plugin-sdk/feature-contract";
 import { browserContract } from "./browser-contract.js";
 import type { FullOutputContract } from "./contract.js";
 

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTestModelDefinition as modelFixture } from "../commands/test-runtime-config-helpers.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { prepareBundledDiscoveryMode } from "../plugins/bundled-discovery-state.js";
 import {
   isPluginMetadataSnapshotCompatible,
@@ -35,7 +35,7 @@ const metadata = createPluginMetadataSnapshotFixture({
     },
   ],
 });
-const catalogConfig = (id = " latest "): OConfig => ({
+const catalogConfig = (id = " latest "): AurotroneConfig => ({
   models: {
     providers: {
       custom: {
@@ -49,7 +49,7 @@ function expectNoDiscovery() {
   expect(resolvePluginMetadataSnapshotAsync).not.toHaveBeenCalled();
   expect(prepareBundledDiscoveryMode).not.toHaveBeenCalled();
 }
-function catalogNeedsNormalization(after: OConfig, path?: string) {
+function catalogNeedsNormalization(after: AurotroneConfig, path?: string) {
   return shouldNormalizeConfigMutationProviderCatalogs({
     before: catalogConfig(),
     after,
@@ -113,7 +113,7 @@ describe("config mutation model normalization", () => {
     expectNoDiscovery();
   });
 
-  it.each<[string, OConfig, boolean]>([
+  it.each<[string, AurotroneConfig, boolean]>([
     ["gateway.mode", { gateway: { mode: "local" } }, false],
     ["agents.defaults.model", { agents: { defaults: { model: "openai/example" } } }, false],
     ["agents.defaults.workspace", { agents: { defaults: { workspace: "/new-workspace" } } }, false],
@@ -143,7 +143,7 @@ describe("config mutation model normalization", () => {
     });
     expect(
       await normalizeConfigMutationModelRefs(
-        wrap(agentModelFields(` ${model} `)) as OConfig,
+        wrap(agentModelFields(` ${model} `)) as AurotroneConfig,
       ),
     ).toEqual(wrap(agentModelFields(model)));
   });

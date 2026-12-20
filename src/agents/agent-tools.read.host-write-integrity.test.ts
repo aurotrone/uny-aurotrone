@@ -13,7 +13,7 @@ describe("unrestricted host tool writes", () => {
   afterEach(() => vi.restoreAllMocks());
 
   async function createFile(content: string) {
-    tempDir = tempDirs.make("o-host-write-");
+    tempDir = tempDirs.make("aurotrone-host-write-");
     const filePath = path.join(tempDir, "important.txt");
     await fs.writeFile(filePath, content);
     return filePath;
@@ -204,7 +204,7 @@ describe("unrestricted host tool writes", () => {
   it.runIf(process.platform === "linux")(
     "leaves failed first saves absent and retryable",
     async () => {
-      tempDir = tempDirs.make("o-host-first-save-");
+      tempDir = tempDirs.make("aurotrone-host-first-save-");
       const script = `
       import assert from "node:assert/strict";
       import { createHostWorkspaceWriteTool } from "./src/agents/agent-tools.read.ts";
@@ -250,7 +250,7 @@ describe("unrestricted host tool writes", () => {
   it.runIf(process.platform !== "win32")(
     "preserves a literal POSIX filename on first save",
     async () => {
-      tempDir = tempDirs.make("o-host-literal-");
+      tempDir = tempDirs.make("aurotrone-host-literal-");
       const filePath = path.join(tempDir, "a:notes.txt");
       await write(filePath, "notes");
       expect(await fs.readFile(filePath, "utf8")).toBe("notes");

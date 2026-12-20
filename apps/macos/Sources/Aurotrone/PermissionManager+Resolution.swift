@@ -1,5 +1,5 @@
-import OIPC
-import OKit
+import AurotroneIPC
+import AurotroneKit
 
 extension PermissionManager {
     @MainActor
@@ -21,7 +21,7 @@ extension PermissionManager {
             }
             guard try await enable(capability) else { return }
         }
-        var missingStates: [(Capability, OPermissionState)] = []
+        var missingStates: [(Capability, AurotronePermissionState)] = []
         for capability in capabilities {
             if let state = await self.missingState(capability) {
                 missingStates.append((capability, state))
@@ -39,7 +39,7 @@ extension PermissionManager {
                 SystemSettingsURLSupport.openFirst(SystemSettingsURLSupport.settingsCandidates(for: capability))
             case .notDetermined:
                 _ = await self.ensure([capability], interactive: true, isCurrent: isCurrent)
-            case .disabledInO:
+            case .disabledInAurotrone:
                 break
             }
         }

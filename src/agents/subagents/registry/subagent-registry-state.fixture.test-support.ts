@@ -1,10 +1,10 @@
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../../infra/kysely-sync.js";
-import type { DB as OStateKyselyDatabase } from "../../../state/o-state-db.generated.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../../../state/aurotrone-state-db.generated.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-  type OStateDatabase,
-} from "../../../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabase,
+} from "../../../state/aurotrone-state-db.js";
 import { publishSubagentRunsAfterAtomicStore } from "./subagent-registry-state.js";
 import { bindSubagentRunRecord, rowToSubagentRunRecord } from "./subagent-registry.store.codec.js";
 import { writeSubagentRunValuesInDatabase } from "./subagent-registry.store.kernel.js";
@@ -57,11 +57,11 @@ export function createSubagentStoreRunFixture(
 }
 
 export function loadSubagentRegistryFromSqlite(
-  database: Pick<OStateDatabase, "db"> = openOStateDatabase(),
+  database: Pick<AurotroneStateDatabase, "db"> = openAurotroneStateDatabase(),
 ): Map<string, SubagentRunRecord> {
   const rows = executeSqliteQuerySync(
     database.db,
-    getNodeSqliteKysely<Pick<OStateKyselyDatabase, "subagent_runs">>(database.db)
+    getNodeSqliteKysely<Pick<AurotroneStateKyselyDatabase, "subagent_runs">>(database.db)
       .selectFrom("subagent_runs")
       .selectAll()
       .orderBy("created_at", "asc")
@@ -86,14 +86,14 @@ function writeFixture(runs: Map<string, SubagentRunRecord>, changedRunIds?: read
     const entry = runs.get(id);
     return entry ? [bindSubagentRunRecord(entry)] : [];
   });
-  runOStateWriteTransaction((database) => {
+  runAurotroneStateWriteTransaction((database) => {
     writeSubagentRunValuesInDatabase(
       database,
       values,
       changedRunIds ? ids.filter((id) => !runs.has(id)) : [],
     );
     if (!changedRunIds) {
-      const stateDb = getNodeSqliteKysely<Pick<OStateKyselyDatabase, "subagent_runs">>(
+      const stateDb = getNodeSqliteKysely<Pick<AurotroneStateKyselyDatabase, "subagent_runs">>(
         database.db,
       );
       let deleteQuery = stateDb.deleteFrom("subagent_runs");

@@ -1,4 +1,4 @@
-import type { HealthFinding } from "o/plugin-sdk/health";
+import type { HealthFinding } from "aurotrone/plugin-sdk/health";
 import { execApprovalAllowlistExpectedShapeFinding } from "./exec-approval-rules.js";
 import {
   createOrderedPolicyShape,

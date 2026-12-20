@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { expectText } from "../test-utils/text-assertions.js";
 import { buildUpdateRunDebugReport } from "./update-run-debug-report.js";
 import { createUpdateRunRecordFixture } from "./update-run-record.test-support.js";
 
@@ -37,24 +38,24 @@ describe("buildUpdateRunDebugReport", () => {
             check: "npm",
             code: "install-failed",
             npmErrorCode: "E404",
-            packageSpec: "o@2026.12.2",
+            packageSpec: "aurotrone@2026.12.2",
             message: `npm failed in ${HOME}/project`,
           },
         ],
         stderrTail: [
           `npm error at ${HOME}/.npm/_logs/debug.log`,
-          `npm error request to https://ci:${PASSWORD}@npm.corp.example/o failed`,
+          `npm error request to https://ci:${PASSWORD}@npm.corp.example/aurotrone failed`,
           "npm error connect 10.20.30.40:443 getaddrinfo ENOTFOUND npm.corp.example",
           "npm error connect ENETUNREACH fd00:1234::10:443 at 10:43:22",
           `npm error token ${TOKEN}`,
-          "npm error see https://registry.npmjs.org/o",
+          "npm error see https://registry.npmjs.org/aurotrone",
         ].join("\n"),
       },
       { step: "staging-ok", status: "completed", stderrTail: "not a failed step: kept out" },
       {
         step: "outcome",
         status: "failed",
-        detail: "npm error code ETARGET\nnpm error notarget No matching version for o@9.9.9",
+        detail: "npm error code ETARGET\nnpm error notarget No matching version for aurotrone@9.9.9",
       },
     ]);
     expect(report.split("\n").slice(0, 3)).toEqual([
@@ -63,10 +64,10 @@ describe("buildUpdateRunDebugReport", () => {
       `- Run ID: \`${runId}\``,
     ]);
     expect(report).toContain("### stderr: outcome");
-    expect(report).toContain("No matching version for o@9.9.9");
+    expect(report).toContain("No matching version for aurotrone@9.9.9");
     expect(report).toContain("| prepare:install | failed | 38000 | 1 | exit | — |");
     expect(report).toContain("~/.npm/_logs/debug.log");
-    expect(report).toContain("https://registry.npmjs.org/o");
+    expect(report).toContain("https://registry.npmjs.org/aurotrone");
     expect(report).toContain("E404");
     expect(report).toContain("at 10:43:22");
     for (const secret of [
@@ -83,7 +84,7 @@ describe("buildUpdateRunDebugReport", () => {
   });
 
   it("masks a private host whose URL scheme falls before the 2 KB stderr cut", () => {
-    const url = "https://build-cache.corp.internal/o.tgz";
+    const url = "https://build-cache.corp.internal/aurotrone.tgz";
     const hostAndPath = url.slice("https://".length);
     const after = ` ${"z".repeat(2048 - hostAndPath.length - 1)}`;
     const report = build([
@@ -93,8 +94,7 @@ describe("buildUpdateRunDebugReport", () => {
         stderrTail: `${"fetch ".repeat(100)}${url}${after}`,
       },
     ]);
-    expect(report).toContain("<redacted-host>");
-    expect(report).not.toContain("corp.internal");
+    expectText(report, ["<redacted-host>"], ["corp.internal"]);
   });
 
   it("caps the report at 8 KB by truncating the oldest stderr first", () => {
@@ -105,9 +105,6 @@ describe("buildUpdateRunDebugReport", () => {
       { step: "check-release", status: "failed", stderrTail: `${"d".repeat(1990)} latest` },
     ]);
     expect(Buffer.byteLength(report)).toBeLessThanOrEqual(8 * 1024);
-    expect(report).toContain("latest");
-    expect(report).toContain("newer");
-    expect(report).toContain("[truncated]");
-    expect(report).not.toContain("old ");
+    expectText(report, ["latest", "newer", "[truncated]"], ["old "]);
   });
 });

@@ -8,7 +8,7 @@ const suite = createControlUiE2eSuite({
   name: "Control UI config open-file feedback mocked Gateway E2E",
   startServerBeforeBrowser: true,
 });
-const configPath = "/tmp/o-config-open-feedback/aurotrone.json";
+const configPath = "/tmp/aurotrone-config-open-feedback/aurotrone.json";
 const openerError = "No desktop opener is available.";
 
 async function openRawSettings(page: Page, response?: unknown) {

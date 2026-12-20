@@ -14,7 +14,7 @@ import type { AgentWorkspaceReadiness } from "../../agents/workspace-readiness.j
 import { extractExecDirective } from "../../auto-reply/reply/exec/directive.js";
 import { resolveChannelMessageToolMediaSourceParamKeysAsync } from "../../channels/plugins/message-action-discovery.js";
 import type { ChannelId, ChannelMessageActionName } from "../../channels/plugins/types.public.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { root } from "../../infra/fs-safe.js";
 import { createBoundedOutboundMediaReadFile } from "../../media/bounded-read-file.js";
 import { resolveChannelAccountMediaMaxMb } from "../../media/configured-max-bytes.js";
@@ -178,7 +178,7 @@ function buildActionMediaSourceParamKeys(extraParamKeys?: readonly string[]): st
 }
 
 type ExtraActionMediaSourceParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   action?: ChannelMessageActionName;
   args: Record<string, unknown>;
   channel?: string;
@@ -248,7 +248,7 @@ export async function waitForLocalMessageMedia(params: {
 }
 
 function resolveAttachmentMaxBytes(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel: ChannelId;
   accountId?: string | null;
 }): number | undefined {
@@ -395,7 +395,7 @@ export async function normalizeSandboxMediaSource(params: {
 }
 
 export async function hydrateAttachmentParamsForAction(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel: ChannelId;
   accountId?: string | null;
   args: Record<string, unknown>;

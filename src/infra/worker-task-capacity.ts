@@ -8,7 +8,7 @@ export {
 } from "@aurotrone/worker-runtime";
 
 export function getWorkerComputeCapacity() {
-  return resolveGlobalSingleton(Symbol.for("o.workerComputeCapacity"), () =>
+  return resolveGlobalSingleton(Symbol.for("aurotrone.workerComputeCapacity"), () =>
     createWorkerComputeCapacity(resolveWorkerComputeLimit()),
   );
 }

@@ -1,4 +1,4 @@
-import type { WorkerDesktopEndpoint } from "o/plugin-sdk/plugin-entry";
+import type { WorkerDesktopEndpoint } from "aurotrone/plugin-sdk/plugin-entry";
 
 const WINDOWS_POWERSHELL = String.raw`C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe`;
 const WINDOWS_DESKTOP_ROOT = String.raw`C:\ProgramData\Aurotrone\cloud-workers`;
@@ -13,12 +13,12 @@ function desktopDirectory(leaseId: string): string {
 }
 
 const sessionIdentity = String.raw`
-if (-not ('OActiveSession' -as [type])) {
+if (-not ('AurotroneActiveSession' -as [type])) {
   Add-Type @'
 using System;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
-public static class OActiveSession {
+public static class AurotroneActiveSession {
   [StructLayout(LayoutKind.Sequential)] struct Session { public int id; public IntPtr name; public int state; }
   [DllImport("wtsapi32.dll", SetLastError=true)] static extern bool WTSEnumerateSessions(IntPtr server, int reserved, int version, out IntPtr sessions, out int count);
   [DllImport("wtsapi32.dll")] static extern void WTSFreeMemory(IntPtr memory);
@@ -48,10 +48,10 @@ public static class OActiveSession {
 }
 '@
 }
-$consoleSession = [OActiveSession]::Get()
+$consoleSession = [AurotroneActiveSession]::Get()
 if ($consoleSession -le 0) { throw 'Cloud worker requires an active interactive Windows session; reprovision the desktop worker' }
 $userSid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
-if ($userSid -ne [OActiveSession]::UserSid($consoleSession)) { throw 'Cloud worker active Windows account changed; reprovision the desktop worker' }
+if ($userSid -ne [AurotroneActiveSession]::UserSid($consoleSession)) { throw 'Cloud worker active Windows account changed; reprovision the desktop worker' }
 `;
 
 function interactiveScript(script: string, preparation = ""): string {
@@ -160,19 +160,19 @@ $vncService = Get-Service -Name tvnserver
 $serviceCommand = (Get-ItemProperty -LiteralPath 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\tvnserver').ImagePath
 if ($serviceCommand -notmatch ('^"?' + [regex]::Escape($vncExecutable) + '"?\\s+-service$')) { throw 'Crabbox VNC service executable changed; reprovision the worker' }
 if ($vncService.Status -eq 'Running') {
-  if (-not ('OVncService' -as [type])) {
+  if (-not ('AurotroneVncService' -as [type])) {
     Add-Type @'
 using System;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
-public static class OVncService {
+public static class AurotroneVncService {
   [StructLayout(LayoutKind.Sequential)] struct Status { public uint type, state, accepted, error, specificError, checkpoint, waitHint, pid, flags; }
   [DllImport("advapi32.dll", SetLastError=true)] static extern bool QueryServiceStatusEx(IntPtr service, int level, out Status status, int size, out int needed);
   public static uint ProcessId(IntPtr service) { Status status; int needed; if (!QueryServiceStatusEx(service, 0, out status, Marshal.SizeOf(typeof(Status)), out needed)) throw new Win32Exception(Marshal.GetLastWin32Error()); return status.pid; }
 }
 '@
   }
-  $servicePid = [OVncService]::ProcessId($vncService.ServiceHandle.DangerousGetHandle())
+  $servicePid = [AurotroneVncService]::ProcessId($vncService.ServiceHandle.DangerousGetHandle())
   $serviceProcess = Get-CimInstance Win32_Process -Filter ('ProcessId=' + $servicePid) -OperationTimeoutSec 5
   Assert-VncProcess $serviceProcess '-service' 0 'S-1-5-18'
   $serviceBirth = $serviceProcess.CreationDate
@@ -180,12 +180,12 @@ public static class OVncService {
   if (@($listeners | Where-Object { $_.OwningProcess -ne $servicePid }).Count) { throw 'Cloud desktop VNC port belongs to another process' }
   $serviceProcess = Get-CimInstance Win32_Process -Filter ('ProcessId=' + $servicePid) -OperationTimeoutSec 5
   Assert-VncProcess $serviceProcess '-service' 0 'S-1-5-18'
-  if ($serviceProcess.CreationDate -ne $serviceBirth -or [OVncService]::ProcessId($vncService.ServiceHandle.DangerousGetHandle()) -ne $servicePid -or [OActiveSession]::Get() -ne $consoleSession -or [OActiveSession]::UserSid($consoleSession) -ne $userSid) { throw 'Cloud desktop changed before VNC service handover' }
+  if ($serviceProcess.CreationDate -ne $serviceBirth -or [AurotroneVncService]::ProcessId($vncService.ServiceHandle.DangerousGetHandle()) -ne $servicePid -or [AurotroneActiveSession]::Get() -ne $consoleSession -or [AurotroneActiveSession]::UserSid($consoleSession) -ne $userSid) { throw 'Cloud desktop changed before VNC service handover' }
   $vncService.Stop()
   $vncService.WaitForStatus([ServiceProcess.ServiceControllerStatus]::Stopped, [TimeSpan]::FromSeconds(15))
 } elseif ($vncService.Status -ne 'Stopped') { throw 'Crabbox VNC service is transitioning; reprovision the worker' }
 $existingVnc = Get-WorkerVnc $userSid $consoleSession
-if ([OActiveSession]::Get() -ne $consoleSession -or [OActiveSession]::UserSid($consoleSession) -ne $userSid) { throw 'Cloud desktop changed before VNC configuration' }
+if ([AurotroneActiveSession]::Get() -ne $consoleSession -or [AurotroneActiveSession]::UserSid($consoleSession) -ne $userSid) { throw 'Cloud desktop changed before VNC configuration' }
 Set-Service -Name tvnserver -StartupType Disabled
 $userKeyPath = 'Registry::HKEY_USERS\\' + $userSid + '\\Software\\TightVNC\\Server'
 if (-not $existingVnc) {
@@ -280,9 +280,9 @@ if ($child.HasExited) { throw 'Cloud worker terminal exited before becoming read
   [IO.File]::WriteAllText((Join-Path $directory 'terminal.ps1'), ${quote(terminal)}, [Text.UTF8Encoding]::new($false))
   $wallpaper = Join-Path $directory 'wallpaper.png'
   [IO.File]::WriteAllBytes($wallpaper, [Convert]::FromBase64String(${quote(wallpaperBase64)}))
-  if (-not ('OWallpaper' -as [type])) { Add-Type 'using System; using System.Runtime.InteropServices; public static class OWallpaper { [DllImport("user32.dll", CharSet=CharSet.Unicode, SetLastError=true)] public static extern bool SystemParametersInfo(uint action, uint parameter, string value, uint flags); }' }
+  if (-not ('AurotroneWallpaper' -as [type])) { Add-Type 'using System; using System.Runtime.InteropServices; public static class AurotroneWallpaper { [DllImport("user32.dll", CharSet=CharSet.Unicode, SetLastError=true)] public static extern bool SystemParametersInfo(uint action, uint parameter, string value, uint flags); }' }
   Assert-LaunchCurrent
-  if (-not [OWallpaper]::SystemParametersInfo(20, 0, $wallpaper, 3)) { throw 'Cloud worker wallpaper could not be applied' }
+  if (-not [AurotroneWallpaper]::SystemParametersInfo(20, 0, $wallpaper, 3)) { throw 'Cloud worker wallpaper could not be applied' }
   ${vncIdentity}
   $startedVnc = $null
   try {
@@ -389,7 +389,7 @@ child.once("spawn", () => {
   return `function runWindowsDesktopPowerShell(script) {
   const fs = require("node:fs");
   const path = require("node:path");
-  const directory = fs.mkdtempSync(path.join(require("node:os").tmpdir(), "o-desktop-"));
+  const directory = fs.mkdtempSync(path.join(require("node:os").tmpdir(), "aurotrone-desktop-"));
   try {
     const scriptPath = path.join(directory, "launch.ps1");
     fs.writeFileSync(scriptPath, script, "utf8");

@@ -3,17 +3,17 @@ import { expect, it, vi } from "vitest";
 import { captureRuntimeConfigAsyncReader, resetConfigRuntimeState } from "../config/config.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { loadSessionEntry, replaceSessionEntry } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as hostMemory from "../infra/host-memory.js";
 import * as workAdmission from "../process/gateway-work-admission.js";
 import { resetGatewayWorkAdmission } from "../process/gateway-work-admission.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
 } from "../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { clearCronJobActive, markCronJobActive, resetCronActiveJobs } from "./active-jobs.js";
 import { startCronMaintenance, stopCronMaintenance } from "./maintenance.js";
 import { saveCronStore } from "./store.js";
@@ -28,7 +28,7 @@ import {
 const DAY = 24 * 60 * 60_000;
 
 function insertHistory(id: string, status = "running", at = 1, runtime = "cron") {
-  runOStateWriteTransaction(({ db }) => {
+  runAurotroneStateWriteTransaction(({ db }) => {
     db.prepare(
       "INSERT INTO task_runs (task_id, runtime, source_id, owner_key, scope_kind, task, delivery_status, notify_policy, created_at, last_event_at, status) VALUES (?, ?, ?, '', 'system', 'legacy', 'not_applicable', 'silent', ?, ?, ?)",
     ).run(id, runtime, id, at, at, status);
@@ -36,13 +36,13 @@ function insertHistory(id: string, status = "running", at = 1, runtime = "cron")
 }
 
 function readHistory() {
-  return runOStateWriteTransaction(({ db }) => readCronRunRecordsInDatabase(db));
+  return runAurotroneStateWriteTransaction(({ db }) => readCronRunRecordsInDatabase(db));
 }
 
 it.each([false, true])(
   "runs Gateway retention after memory pressure clears (initial pressure=%s)",
   async (pressure) => {
-    await withOTestState(
+    await withAurotroneTestState(
       { layout: "state-only", prefix: "cron-maintenance-disabled-" },
       async (state) => {
         resetConfigRuntimeState();
@@ -58,7 +58,7 @@ it.each([false, true])(
         const delay = pressure ? 120_000 : 0;
         const admission = vi.spyOn(workAdmission, "runWithGatewayIndependentRootWorkAdmission");
         try {
-          const config: OConfig = {
+          const config: AurotroneConfig = {
             cron: { enabled: false },
             agents: { ownership: "explicit", entries: { main: {} } },
           };
@@ -119,7 +119,7 @@ it.each([false, true])(
             expect(readHistory().find((row) => row.id === id)?.status).toBe("running");
           }
           expect(
-            runOStateWriteTransaction(({ db }) =>
+            runAurotroneStateWriteTransaction(({ db }) =>
               db.prepare("SELECT status FROM task_runs WHERE task_id = 'retired-task'").get(),
             ),
           ).toEqual({ status: "running" });
@@ -129,7 +129,7 @@ it.each([false, true])(
             status: "interrupted",
             finishedAtMs: now + 5_000,
           });
-          await maintainCronRunHistory(captureOStateWorkerContext(), () => {});
+          await maintainCronRunHistory(captureAurotroneStateWorkerContext(), () => {});
           expect(readHistory().find((row) => row.id === "receipt-owned")?.status).toBe("lost");
           expect(readHistory().find((row) => row.id === "local-owned")?.status).toBe("lost");
         } finally {
@@ -148,14 +148,14 @@ it.each([false, true])(
 );
 
 it("does not reconcile or prune history when caller authority is retired before dispatch", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { layout: "state-only", prefix: "cron-maintenance-retired-" },
     async () => {
       insertHistory("orphan");
       insertHistory("expired", "succeeded");
       const before = readHistory();
       await expect(
-        maintainCronRunHistory(captureOStateWorkerContext(), () => {
+        maintainCronRunHistory(captureAurotroneStateWorkerContext(), () => {
           throw new Error("sweep retired");
         }),
       ).rejects.toThrow("sweep retired");
@@ -165,12 +165,12 @@ it("does not reconcile or prune history when caller authority is retired before 
 });
 
 it("recovers the first durable duplicate only within its existing Cron partition", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { layout: "state-only", prefix: "cron-maintenance-duplicates-" },
     async () => {
       const now = Date.now();
       const endedAt = now - 2 * DAY;
-      runOStateWriteTransaction(({ db }) => {
+      runAurotroneStateWriteTransaction(({ db }) => {
         const insert = db.prepare(
           "INSERT INTO task_runs (task_id, runtime, source_id, run_id, owner_key, scope_kind, task, delivery_status, notify_policy, created_at, ended_at, last_event_at, status, error, terminal_summary, detail_json) VALUES (?, 'cron', ?, ?, '', 'system', 'legacy', 'not_applicable', 'silent', ?, ?, ?, ?, ?, ?, ?)",
         );
@@ -214,7 +214,7 @@ it("recovers the first durable duplicate only within its existing Cron partition
       });
       const marker = markCronJobActive("live");
       try {
-        await maintainCronRunHistory(captureOStateWorkerContext(), () => {});
+        await maintainCronRunHistory(captureAurotroneStateWorkerContext(), () => {});
         const records = readHistory();
         for (const id of ["same-queued", "same-lost", "unscoped-queued"]) {
           expect(records.find((entry) => entry.id === id)).toMatchObject({
@@ -244,7 +244,7 @@ it("recovers the first durable duplicate only within its existing Cron partition
 });
 
 it("rearms parked retention from a committed worker history write", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { layout: "state-only", prefix: "cron-maintenance-receipt-" },
     async (state) => {
       resetGatewayWorkAdmission();

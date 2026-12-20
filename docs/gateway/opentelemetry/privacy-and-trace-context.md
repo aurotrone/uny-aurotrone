@@ -91,7 +91,7 @@ harness, tool execution, and skill use) carry:
 - `gen_ai.conversation.id`: the GenAI semantic-conventions attribute that
   Langfuse, LangWatch, Phoenix, and other vendor-neutral backends read for
   grouping, valued with the session id.
-- `o.session.id`: the same session id under the O-native key.
+- `aurotrone.session.id`: the same session id under the Aurotrone-native key.
 
 The value is the session id — the durable identifier Aurotrone assigns at
 session creation, not the session key — so backends group every turn of a
@@ -134,8 +134,8 @@ than attempting to fit the whole value after redaction. Every retained string
 is still redacted before truncation.
 
 The same setting also exports the bounded, redacted turn prompt and the model's
-final answer as `input.value` and `output.value` on `o.message.processed`,
-`o.harness.run`, and `o.run` spans. Operators who already enable
+final answer as `input.value` and `output.value` on `aurotrone.message.processed`,
+`aurotrone.harness.run`, and `aurotrone.run` spans. Operators who already enable
 `captureContent` receive these attributes after upgrading; see the
 [upgrade note](/gateway/opentelemetry/spans-and-events).
 
@@ -147,10 +147,10 @@ Commentary text never enters ordinary diagnostic logs or public diagnostic
 events.
 
 `toolInputs`/`toolOutputs` content is captured for the built-in agent
-runtime's tool executions (`o.content.tool_input` and
+runtime's tool executions (`aurotrone.content.tool_input` and
 `gen_ai.tool.call.arguments` on completed/error spans;
-`o.content.tool_output` and `gen_ai.tool.call.result` on completed
-spans). The `o.content.*` names remain the stable Aurotrone attribute
+`aurotrone.content.tool_output` and `gen_ai.tool.call.result` on completed
+spans). The `aurotrone.content.*` names remain the stable Aurotrone attribute
 names; the `gen_ai.tool.call.*` copies mirror them for semconv-native viewers.
 External harness tool calls (Codex, Claude CLI) emit
 `tool.execution.*` spans without content payloads. Captured content travels on a

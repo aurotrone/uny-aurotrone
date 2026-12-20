@@ -1,9 +1,9 @@
-import { normalizeAccountId } from "o/plugin-sdk/account-resolution";
-import type { ChannelMessageActionContext } from "o/plugin-sdk/channel-contract";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import { resolveOpenProviderRuntimeGroupPolicy } from "o/plugin-sdk/runtime-group-policy";
-import { normalizeOptionalLowercaseString } from "o/plugin-sdk/string-coerce-runtime";
+import { normalizeAccountId } from "aurotrone/plugin-sdk/account-resolution";
+import type { ChannelMessageActionContext } from "aurotrone/plugin-sdk/channel-contract";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { resolveOpenProviderRuntimeGroupPolicy } from "aurotrone/plugin-sdk/runtime-group-policy";
+import { normalizeOptionalLowercaseString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { ResolvedSlackAccount } from "./accounts.js";
 import type { SlackActionContext } from "./action-context.js";
 import { resolveSlackBoundChannelEntries } from "./channel-policy-state.js";
@@ -36,7 +36,7 @@ function normalizeConfiguredSlackDmUserId(value: unknown): string | undefined {
 
 export async function isSlackDmTargetConfigured(params: {
   account: ResolvedSlackAccount;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channelId: string;
   userId?: string;
 }): Promise<boolean> {
@@ -79,7 +79,7 @@ export function hasSlackRequesterAccount(
 
 export function resolveSlackChannelReadPolicy(params: {
   account: ResolvedSlackAccount;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channelId: string;
   teamId?: string;
   channelName?: string;
@@ -156,7 +156,7 @@ export function resolveSlackChannelReadPolicy(params: {
 
 export async function isSlackResolvedReadTargetAllowed(params: {
   account: ResolvedSlackAccount;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channelId: string;
   teamId?: string;
   conversationReadOrigin?: ConversationReadInvocationOrigin;

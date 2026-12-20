@@ -1,12 +1,12 @@
 import type { SkillLibrarySelection } from "../../../packages/gateway-protocol/src/schema/skill-library.js";
-import { executeExistingOStateRead } from "../../state/o-state-db-readonly.js";
-import type { OStateDatabaseOptions } from "../../state/o-state-db.js";
+import { executeExistingAurotroneStateRead } from "../../state/aurotrone-state-db-readonly.js";
+import type { AurotroneStateDatabaseOptions } from "../../state/aurotrone-state-db.js";
 
 export async function readSkillLibrarySelectionDescriptions(
   selections: readonly Pick<SkillLibrarySelection, "skillId" | "revision">[],
-  options: Pick<OStateDatabaseOptions, "path" | "env">,
+  options: Pick<AurotroneStateDatabaseOptions, "path" | "env">,
 ) {
-  const result = await executeExistingOStateRead(options, {
+  const result = await executeExistingAurotroneStateRead(options, {
     type: "skills.library.descriptions",
     input: selections.map(({ skillId, revision }) => ({ skillId, revision })),
   });
@@ -15,12 +15,12 @@ export async function readSkillLibrarySelectionDescriptions(
 
 export async function readSkillLibrarySelectionManifests(
   selections: readonly Pick<SkillLibrarySelection, "skillId" | "revision">[],
-  options: Pick<OStateDatabaseOptions, "path" | "env">,
+  options: Pick<AurotroneStateDatabaseOptions, "path" | "env">,
 ) {
   if (!selections.length) {
     return [];
   }
-  const result = await executeExistingOStateRead(options, {
+  const result = await executeExistingAurotroneStateRead(options, {
     type: "skills.library.manifests",
     input: selections.map(({ skillId, revision }) => ({ skillId, revision })),
   });

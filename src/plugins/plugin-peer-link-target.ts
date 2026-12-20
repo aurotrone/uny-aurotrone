@@ -11,7 +11,7 @@ export type PluginPeerLinkLogger = {
   warn?: (message: string) => void;
 };
 
-type OPeerLinkResult = "linked" | "skipped" | "unchanged";
+type AurotronePeerLinkResult = "linked" | "skipped" | "unchanged";
 
 export async function readSafePackageManifest(
   packageDir: string,
@@ -76,14 +76,14 @@ async function ensureRealNodeModulesDir(params: {
   return nodeModulesDir;
 }
 
-export async function linkOPeerDependency(params: {
+export async function linkAurotronePeerDependency(params: {
   hostRoot: string;
   installedDir: string;
   logger: PluginPeerLinkLogger;
   beforePersistentApply?: () => void;
   beforePersistentEffect?: () => void | Promise<void>;
   gitReleasePrefix?: string;
-}): Promise<OPeerLinkResult> {
+}): Promise<AurotronePeerLinkResult> {
   const modulesPath = path.join(params.installedDir, "node_modules");
   const nodeModulesDir = params.gitReleasePrefix
     ? modulesPath

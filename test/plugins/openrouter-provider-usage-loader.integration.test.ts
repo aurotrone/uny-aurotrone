@@ -1,8 +1,8 @@
-import { registerSingleProviderPlugin } from "o/plugin-sdk/plugin-test-runtime";
-import { withServer } from "o/plugin-sdk/test-env";
+import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import openrouterPlugin from "../../extensions/openrouter/index.js";
-import type { OConfig } from "../../src/config/config.js";
+import type { AurotroneConfig } from "../../src/config/config.js";
 import { loadProviderUsageSummary } from "../../src/infra/provider-usage.load.js";
 import type * as ProviderRuntime from "../../src/plugins/provider-runtime.js";
 
@@ -38,7 +38,7 @@ it("loads OpenRouter usage through the default loader and dispatcher-aware trans
     async (baseUrl) => {
       const config = {
         models: { providers: { openrouter: { baseUrl: `${baseUrl}/api/v1`, models: [] } } },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
       const provider = await registerSingleProviderPlugin(openrouterPlugin);
       resolveUsage.mockImplementation(async ({ context }) =>
         provider.fetchUsageSnapshot?.(context),

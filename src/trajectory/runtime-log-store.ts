@@ -8,9 +8,9 @@ import {
   sqliteSessionIdWriteScope,
 } from "../infra/sqlite-database-admission.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
-import type { OAgentDatabaseOptions } from "../state/o-agent-db-contract.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.paths.js";
-import type { AgentDatabaseExecutionScope } from "../state/o-agent-execution-contract.js";
+import type { AurotroneAgentDatabaseOptions } from "../state/aurotrone-agent-db-contract.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import type { AgentDatabaseExecutionScope } from "../state/aurotrone-agent-execution-contract.js";
 import { TRAJECTORY_RUNTIME_CAPTURE_MAX_BYTES } from "./paths.js";
 import { ARCHIVE_REGISTER_BATCH, TRAJECTORY_SETTLE_MS } from "./runtime-archive.sqlite.js";
 import {
@@ -150,7 +150,7 @@ export async function scanTrajectoryLogs(
   return runs;
 }
 
-function readSource(options: OAgentDatabaseOptions, sessionId?: string) {
+function readSource(options: AurotroneAgentDatabaseOptions, sessionId?: string) {
   return withSessionHistoryWorkerDatabase(options, (reader) =>
     reader.readTrajectoryLogSource({
       sessionId,
@@ -247,12 +247,12 @@ export function retainTrajectorySession(
 }
 
 export async function appendTrajectoryLog(
-  options: OAgentDatabaseOptions,
+  options: AurotroneAgentDatabaseOptions,
   input: SqliteTrajectoryRuntimeAppend & { maxRuntimeBytes: number },
   readPolicy: () => TrajectoryRuntimeRetentionPolicy,
   assertCurrent: () => void,
 ) {
-  const database = resolveOAgentSqlitePath(options);
+  const database = resolveAurotroneAgentSqlitePath(options);
   const file = trajectoryLogPath(database, input.sessionId);
   const limit = input.maxRuntimeBytes;
   const known = input.windowFacts;
@@ -384,7 +384,7 @@ export async function appendTrajectoryLog(
 type Execute = <T>(operation: (worker: AgentDatabaseExecutionScope) => Promise<T>) => Promise<T>;
 
 export function maintainTrajectoryLogs(...args: Parameters<typeof maintainLogs>) {
-  const database = resolveOAgentSqlitePath(args[0]);
+  const database = resolveAurotroneAgentSqlitePath(args[0]);
   return trajectoryLogQueue.enqueue(database, () =>
     maintainLogs(...args).finally(() => currentBudgetScans.delete(database)),
   );
@@ -411,14 +411,14 @@ export function oldestLoggedArchiveAge(
 }
 
 async function maintainLogs(
-  options: OAgentDatabaseOptions,
+  options: AurotroneAgentDatabaseOptions,
   execute: Execute,
   assertCurrent: () => void,
   now: number,
   policy: TrajectoryRuntimeRetentionPolicy,
   cleanup?: { sessionId: string; invalidate: () => void },
 ) {
-  const database = resolveOAgentSqlitePath(options);
+  const database = resolveAurotroneAgentSqlitePath(options);
   assertCurrent();
   let source;
   for (let batch = 1; ; batch++) {

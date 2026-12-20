@@ -1,15 +1,15 @@
-import { createAccountListHelpers } from "o/plugin-sdk/account-helpers";
+import { createAccountListHelpers } from "aurotrone/plugin-sdk/account-helpers";
 import {
   DEFAULT_ACCOUNT_ID,
   normalizeAccountId,
   normalizeOptionalAccountId,
-} from "o/plugin-sdk/account-id";
+} from "aurotrone/plugin-sdk/account-id";
 import {
   resolveAccountEntry,
   resolveListedDefaultAccountId,
-  type OConfig,
-} from "o/plugin-sdk/account-resolution";
-import { tryReadSecretFileSync } from "o/plugin-sdk/secret-file-runtime";
+  type AurotroneConfig,
+} from "aurotrone/plugin-sdk/account-resolution";
+import { tryReadSecretFileSync } from "aurotrone/plugin-sdk/secret-file-runtime";
 import type {
   LineAccountConfig,
   LineConfig,
@@ -77,7 +77,7 @@ function resolveLineCredential(params: {
 }
 
 export function resolveLineAccount(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string;
 }): ResolvedLineAccount {
   const cfg = params.cfg;
@@ -137,7 +137,7 @@ export function resolveLineAccount(params: {
   };
 }
 
-export function listLineAccountIds(cfg: OConfig): string[] {
+export function listLineAccountIds(cfg: AurotroneConfig): string[] {
   const lineConfig = cfg.channels?.line as LineConfig | undefined;
   const accounts = lineConfig?.accounts;
   const ids = new Set<string>();
@@ -159,7 +159,7 @@ export function listLineAccountIds(cfg: OConfig): string[] {
   return Array.from(ids);
 }
 
-export function resolveDefaultLineAccountId(cfg: OConfig): string {
+export function resolveDefaultLineAccountId(cfg: AurotroneConfig): string {
   return resolveListedDefaultAccountId({
     accountIds: listLineAccountIds(cfg),
     configuredDefaultAccountId: normalizeOptionalAccountId(

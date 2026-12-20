@@ -1,6 +1,6 @@
 import { deflateSync } from "node:zlib";
 import type { Chat, Message, User } from "grammy/types";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export const TELEGRAM_WIDGET_HTML_MAX_BYTES = 32_768;
 export const TELEGRAM_WIDGET_HTML_MAX_COMPRESSED_BYTES = 4_096;

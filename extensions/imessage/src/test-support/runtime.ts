@@ -1,28 +1,28 @@
 import fs from "node:fs";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
 import type {
   OpenKeyedStoreOptions,
   PluginStateSyncKeyedStore,
-} from "o/plugin-sdk/plugin-state-runtime";
-import * as initialStateRuntime from "o/plugin-sdk/plugin-state-test-runtime";
-import type { PluginRuntime } from "o/plugin-sdk/runtime-store";
-import { resolvePreferredOTmpDir } from "o/plugin-sdk/temp-path";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/plugin-state-runtime";
+import * as initialStateRuntime from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
+import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterAll, vi } from "vitest";
 import { setIMessageRuntime } from "../runtime.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterAll);
 
 afterAll(async () => {
-  const { closeOAgentDatabasesAsync, closeOStateDatabaseAsync } =
-    await import("o/plugin-sdk/sqlite-runtime-testing");
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  const { closeAurotroneAgentDatabasesAsync, closeAurotroneStateDatabaseAsync } =
+    await import("aurotrone/plugin-sdk/sqlite-runtime-testing");
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
 });
 
 function createIMessageTestEnv(): NodeJS.ProcessEnv & { AUROTRONE_STATE_DIR: string } {
   const stateDir = fs.realpathSync(
-    tempDirs.make("o-imessage-state-", resolvePreferredOTmpDir()),
+    tempDirs.make("aurotrone-imessage-state-", resolvePreferredAurotroneTmpDir()),
   );
   return { ...process.env, AUROTRONE_STATE_DIR: stateDir };
 }
@@ -116,10 +116,10 @@ export async function loadFreshIMessageReplyCacheForTest(options?: {
       await clear();
     }
   } else if (!options?.preservePersistentState) {
-    const { closeOStateDatabaseAsync } =
-      await import("o/plugin-sdk/sqlite-runtime-testing");
-    await closeOStateDatabaseAsync();
-    stateRuntime.closeOStateDatabaseForTest();
+    const { closeAurotroneStateDatabaseAsync } =
+      await import("aurotrone/plugin-sdk/sqlite-runtime-testing");
+    await closeAurotroneStateDatabaseAsync();
+    stateRuntime.closeAurotroneStateDatabaseForTest();
     imessageTestEnv = createIMessageTestEnv();
   }
   if (!options?.preservePersistentState) {
@@ -127,14 +127,14 @@ export async function loadFreshIMessageReplyCacheForTest(options?: {
   }
   stateRuntime.resetPluginStateStoreForTests({ closeDatabase: !options?.reuseDatabase });
   vi.resetModules();
-  stateRuntime = await import("o/plugin-sdk/plugin-state-test-runtime");
+  stateRuntime = await import("aurotrone/plugin-sdk/plugin-state-test-runtime");
   const { setIMessageRuntime: setFreshIMessageRuntime } = await import("../runtime.js");
   installRuntime(setFreshIMessageRuntime, { reuseDatabase: options?.reuseDatabase });
   return await import("../monitor-reply-cache.js");
 }
 
 export function installIMessageFailingStateRuntimeForTest(): void {
-  stateRuntime.closeOStateDatabaseForTest();
+  stateRuntime.closeAurotroneStateDatabaseForTest();
   imessageTestEnv = createIMessageTestEnv();
   installRuntime(setIMessageRuntime, { failStores: true });
 }

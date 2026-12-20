@@ -1,21 +1,21 @@
 import fs from "node:fs";
-import { getODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
 import type {
-  OStateDatabaseOptions,
-  OStateSchemaReadAdmission,
-} from "../state/o-state-db-contract.js";
-import { createOStateCurrentWarmReader } from "../state/o-state-db-current-reader.js";
-import { isStatePostgres } from "../state/o-state-db-engine.js";
+  AurotroneStateDatabaseOptions,
+  AurotroneStateSchemaReadAdmission,
+} from "../state/aurotrone-state-db-contract.js";
+import { createAurotroneStateCurrentWarmReader } from "../state/aurotrone-state-db-current-reader.js";
+import { isStatePostgres } from "../state/aurotrone-state-db-engine.js";
 import {
-  executeExistingOStateRead,
+  executeExistingAurotroneStateRead,
   withArtifactPreservingStateReads,
-  readCurrentOStateDatabaseContentVersion,
-  resolveOStateReadPath,
-} from "../state/o-state-db-readonly.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
-import type { DB } from "../state/o-state-db.generated.js";
-import { allowsMaintenanceLiveAuthorityReads } from "../state/o-state-maintenance-context.js";
-import type { OStateReadOptions } from "../state/o-state-read.types.js";
+  readCurrentAurotroneStateDatabaseContentVersion,
+  resolveAurotroneStateReadPath,
+} from "../state/aurotrone-state-db-readonly.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
+import { allowsMaintenanceLiveAuthorityReads } from "../state/aurotrone-state-maintenance-context.js";
+import type { AurotroneStateReadOptions } from "../state/aurotrone-state-read.types.js";
 import { getNodeSqliteKysely, iterateSqliteQuerySync } from "./kysely-sync.js";
 import { hasVerifiedLiveSqliteOwner } from "./sqlite-live-owner.js";
 import { withUpdateRunRead } from "./update-run-read-admission.js";
@@ -34,7 +34,7 @@ import {
 
 export function getUpdateRun(
   runId: string,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): UpdateRunRecord | undefined {
   return withUpdateRunRead(
     ({ db }) => (tableExists(db, "update_runs") ? readUpdateRunRecord(db, runId) : undefined),
@@ -43,12 +43,12 @@ export function getUpdateRun(
 }
 
 export function findActiveUpdateRun(
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): UpdateRunRecord | undefined {
   return withUpdateRunRead(({ db }) => readActiveUpdateRun(db), options);
 }
 
-export function readUpdateRunResolutionHistory(options: OStateDatabaseOptions = {}): {
+export function readUpdateRunResolutionHistory(options: AurotroneStateDatabaseOptions = {}): {
   failure?: UpdateRunRecord;
   outcome?: UpdateRunRecord;
 } {
@@ -79,7 +79,7 @@ export function readUpdateRunResolutionHistory(options: OStateDatabaseOptions = 
 
 export async function getUpdateRunAsync(
   runId: string,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): Promise<UpdateRunRecord | undefined> {
   return await withArtifactPreservingStateReads(() =>
     readUpdateRunAsync(runId, options, { preferIndependentWarmRead: true }),
@@ -88,7 +88,7 @@ export async function getUpdateRunAsync(
 
 export function getUpdateRunForProgressAsync(
   runId: string,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
   signal?: AbortSignal,
 ): Promise<UpdateRunRecord | undefined> {
   return readUpdateRunAsync(runId, options, { live: true, signal });
@@ -96,10 +96,10 @@ export function getUpdateRunForProgressAsync(
 
 async function readUpdateRunAsync(
   runId: string,
-  options: OStateDatabaseOptions,
-  readOptions: OStateReadOptions,
+  options: AurotroneStateDatabaseOptions,
+  readOptions: AurotroneStateReadOptions,
 ): Promise<UpdateRunRecord | undefined> {
-  const reply = await executeExistingOStateRead(
+  const reply = await executeExistingAurotroneStateRead(
     options,
     { type: "updateRuns.get", runId },
     readOptions,
@@ -112,8 +112,8 @@ async function readUpdateRunAsync(
 
 export function listUpdateRuns(
   input: UpdateRunListInput = {},
-  options: OStateDatabaseOptions & { allowNativeRead?: true } = {},
-  openStateSchemaReadAdmission?: OStateSchemaReadAdmission,
+  options: AurotroneStateDatabaseOptions & { allowNativeRead?: true } = {},
+  openStateSchemaReadAdmission?: AurotroneStateSchemaReadAdmission,
 ): UpdateRunRecord[] {
   return (
     withUpdateRunRead(
@@ -126,10 +126,10 @@ export function listUpdateRuns(
 
 export function createUpdateRunAdmissionReader(
   input: UpdateRunListInput,
-  options: OStateDatabaseOptions,
-  openStateSchemaReadAdmission: OStateSchemaReadAdmission,
+  options: AurotroneStateDatabaseOptions,
+  openStateSchemaReadAdmission: AurotroneStateSchemaReadAdmission,
 ): () => UpdateRunRecord[] {
-  const readWarm = createOStateCurrentWarmReader(
+  const readWarm = createAurotroneStateCurrentWarmReader(
     ({ db }) => readUpdateRuns(db, input),
     options,
     openStateSchemaReadAdmission,
@@ -145,8 +145,8 @@ export function createUpdateRunAdmissionReader(
       previous = undefined;
       return warm.value;
     }
-    const pathname = resolveOStateReadPath(options);
-    const scope = getODatabaseMaintenanceScope();
+    const pathname = resolveAurotroneStateReadPath(options);
+    const scope = getAurotroneDatabaseMaintenanceScope();
     if (
       (scope && allowsMaintenanceLiveAuthorityReads(scope, pathname)) ||
       (fs.existsSync(`${pathname}-wal`) &&
@@ -160,7 +160,7 @@ export function createUpdateRunAdmissionReader(
         openStateSchemaReadAdmission,
       );
     }
-    const version = readCurrentOStateDatabaseContentVersion(options);
+    const version = readCurrentAurotroneStateDatabaseContentVersion(options);
     if (version !== undefined && previous?.version === version) {
       return previous.runs;
     }
@@ -168,7 +168,7 @@ export function createUpdateRunAdmissionReader(
     const runs = listUpdateRuns(input, options, openStateSchemaReadAdmission);
     if (
       version !== undefined &&
-      version === readCurrentOStateDatabaseContentVersion(options)
+      version === readCurrentAurotroneStateDatabaseContentVersion(options)
     ) {
       previous = { version, runs };
     }
@@ -177,14 +177,14 @@ export function createUpdateRunAdmissionReader(
 }
 
 export async function getUpdateRunStatusAsync(
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): Promise<{ activeRun?: UpdateRunRecord; lastRun?: UpdateRunRecord }> {
   return readUpdateRunStatusAsync("updateRuns.status", options);
 }
 
 export async function getUpdateRunHistoryStatusAsync(
-  options: OStateDatabaseOptions = {},
-  readOptions: Pick<OStateReadOptions, "current"> = {},
+  options: AurotroneStateDatabaseOptions = {},
+  readOptions: Pick<AurotroneStateReadOptions, "current"> = {},
 ): Promise<{
   activeRun?: UpdateRunRecord;
   lastRun?: UpdateRunRecord;
@@ -195,10 +195,10 @@ export async function getUpdateRunHistoryStatusAsync(
 
 async function readUpdateRunStatusAsync(
   type: "updateRuns.status" | "updateRuns.historyStatus",
-  options: OStateDatabaseOptions,
-  readOptions: Pick<OStateReadOptions, "current"> = {},
+  options: AurotroneStateDatabaseOptions,
+  readOptions: Pick<AurotroneStateReadOptions, "current"> = {},
 ) {
-  const reply = await executeExistingOStateRead(
+  const reply = await executeExistingAurotroneStateRead(
     options,
     { type },
     { ...readOptions, preferIndependentWarmRead: true },
@@ -208,11 +208,11 @@ async function readUpdateRunStatusAsync(
 
 export async function listUpdateRunsAsync(
   input: UpdateRunListInput = {},
-  options: OStateDatabaseOptions = {},
-  readOptions: Pick<OStateReadOptions, "current"> = {},
+  options: AurotroneStateDatabaseOptions = {},
+  readOptions: Pick<AurotroneStateReadOptions, "current"> = {},
 ): Promise<UpdateRunRecord[]> {
   const reply = await withArtifactPreservingStateReads(() =>
-    executeExistingOStateRead(
+    executeExistingAurotroneStateRead(
       options,
       { type: "updateRuns.list", input: { ...input } },
       { ...readOptions, preferIndependentWarmRead: true },
@@ -225,7 +225,7 @@ export async function listUpdateRunsAsync(
 }
 
 export function getLatestUpdateFetchFailure(
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): UpdateFetchFailure | undefined {
   return withUpdateRunRead(({ db }) => {
     if (!tableExists(db, "update_runs")) {

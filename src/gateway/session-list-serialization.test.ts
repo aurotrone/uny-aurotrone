@@ -21,13 +21,13 @@ import { SESSION_TOTAL_TOKENS_VERSION } from "../config/sessions/types.js";
 import { claimAgentRunContext, releaseAgentRunContext } from "../infra/agent-run-registry.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../state/o-agent-db.js";
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../state/aurotrone-agent-db.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { prepareGatewayRecipientProfile } from "./expected-profile.js";
 import { serializeGatewayFrame } from "./serialized-json.js";
 import { registerRpcSourceForTest } from "./server-methods/rpc-source-fixtures.test-support.js";
@@ -77,7 +77,7 @@ async function withListReader(
     cfg: ReturnType<typeof rolePolicyConfig>;
   }) => Promise<void>,
 ) {
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     const cfg = rolePolicyConfig();
     const context = requestContext(cfg);
     const client = roleClient("view", id);
@@ -226,7 +226,7 @@ it.each(["sidebar", "dashboard"] as const)(
         const key = (i: number) =>
           sidebar ? `agent:main:dashboard:${id(i)}` : `agent:main:${id(i)}`;
         if (!sidebar) {
-          ensureBoardSchema(openOAgentDatabase({ agentId: "main" }));
+          ensureBoardSchema(openAurotroneAgentDatabase({ agentId: "main" }));
         }
         for (let i = 0; i < count; i++) {
           const scope = { agentId: "main", sessionKey: key(i) };
@@ -268,7 +268,7 @@ it.each(["sidebar", "dashboard"] as const)(
               });
             }
           } else {
-            runOAgentWriteTransaction(
+            runAurotroneAgentWriteTransaction(
               (database) => {
                 putBoardWidgetInDatabase(
                   database,

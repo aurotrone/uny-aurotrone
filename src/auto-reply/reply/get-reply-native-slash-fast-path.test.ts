@@ -4,7 +4,7 @@ import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js"
 import { testing as cliBackendsTesting } from "../../agents/cli-backends.test-support.js";
 import type { ModelCatalogSnapshot } from "../../agents/model-catalog.types.js";
 import * as preparedModelCatalog from "../../agents/prepared-model-catalog.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import {
   loadExactSessionEntry,
   loadSessionEntry,
@@ -12,9 +12,9 @@ import {
 } from "../../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../../state/aurotrone-agent-db.js";
 import { getReplyPayloadMetadata } from "../reply-payload.js";
 import { markCompleteReplyConfig } from "./get-reply-fast-path.test-support.js";
 import {
@@ -55,8 +55,8 @@ const { maybeResolveNativeSlashCommandFastReply } =
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     for (const root of tempDirs.dirs) {
-      await closeOAgentDatabasesAsync(root);
-      closeOAgentDatabasesForTest(root);
+      await closeAurotroneAgentDatabasesAsync(root);
+      closeAurotroneAgentDatabasesForTest(root);
     }
     cleanup();
   }),
@@ -109,7 +109,7 @@ describe("maybeResolveNativeSlashCommandFastReply", () => {
 
   async function resolveNativeDirectiveCommand(
     body: string,
-    config?: OConfig,
+    config?: AurotroneConfig,
     response: { shouldContinue: boolean; reply?: { text: string } } = { shouldContinue: true },
     preparedCatalog?: ModelCatalogSnapshot,
   ) {
@@ -119,9 +119,9 @@ describe("maybeResolveNativeSlashCommandFastReply", () => {
       config ??
       ({
         session: {
-          store: path.join(tempDirs.make("o-native-directive-"), "sessions.json"),
+          store: path.join(tempDirs.make("aurotrone-native-directive-"), "sessions.json"),
         },
-      } as OConfig);
+      } as AurotroneConfig);
     const result = await runTestNativeSlashFastReply({
       ctx: buildNativeCommandCtx(body, {
         BodyForAgent: body,
@@ -148,7 +148,7 @@ describe("maybeResolveNativeSlashCommandFastReply", () => {
       const result = await runTestNativeSlashFastReply({
         ctx: buildNativeCommandCtx(body, { SenderName: "Ada" }),
         cfg: markCompleteReplyConfig({
-          session: { store: path.join(tempDirs.make("o-wrapped-native-"), "sessions.json") },
+          session: { store: path.join(tempDirs.make("aurotrone-wrapped-native-"), "sessions.json") },
         }),
       });
       expect(result).toEqual({ handled: false });
@@ -203,7 +203,7 @@ describe("maybeResolveNativeSlashCommandFastReply", () => {
   });
 
   it("applies native /model runtime and session options", async () => {
-    const storePath = path.join(tempDirs.make("o-native-model-options-"), "sessions.json");
+    const storePath = path.join(tempDirs.make("aurotrone-native-model-options-"), "sessions.json");
     const { result } = await resolveNativeDirectiveCommand(
       `/model openai/gpt-5.5 --runtime codex -s`,
       {
@@ -230,7 +230,7 @@ describe("maybeResolveNativeSlashCommandFastReply", () => {
     ["unquoted", "/model openrouter/free"],
     ["quoted", '/model "openrouter/free"'],
   ])("applies %s native model selection before agent continuation", async (_kind, command) => {
-    const storePath = path.join(tempDirs.make("o-native-quoted-model-"), "sessions.json");
+    const storePath = path.join(tempDirs.make("aurotrone-native-quoted-model-"), "sessions.json");
     const modelCatalog: ModelCatalogSnapshot = {
       entries: [
         {
@@ -266,7 +266,7 @@ describe("maybeResolveNativeSlashCommandFastReply", () => {
 
   it("applies native model selections using the admitted catalog without rediscovery", async () => {
     vi.stubEnv("AUROTRONE_TEST_FAST", "0");
-    const storePath = path.join(tempDirs.make("o-native-prepared-model-"), "sessions.json");
+    const storePath = path.join(tempDirs.make("aurotrone-native-prepared-model-"), "sessions.json");
     vi.mocked(preparedModelCatalog.loadPreparedModelCatalogSnapshot).mockRejectedValue(
       new Error("native selection must not rediscover the prepared catalog"),
     );
@@ -331,7 +331,7 @@ describe("maybeResolveNativeSlashCommandFastReply", () => {
       { provider: "openai", id: "gpt-5.5", name: "Default model", reasoning: false },
       { provider: "fixture", id: "selected-model", name: "Selected model", reasoning: true },
     ]);
-    const storePath = path.join(tempDirs.make("o-native-status-thinking-"), "sessions.json");
+    const storePath = path.join(tempDirs.make("aurotrone-native-status-thinking-"), "sessions.json");
     const sessionKey = "agent:main:telegram:123";
     await replaceSessionEntry(
       { agentId: "main", sessionKey, storePath },
@@ -394,7 +394,7 @@ describe("maybeResolveNativeSlashCommandFastReply", () => {
       reply: { text: "⚙️ Compacted" },
     });
 
-    const storePath = path.join(tempDirs.make("o-native-override-"), "sessions.json");
+    const storePath = path.join(tempDirs.make("aurotrone-native-override-"), "sessions.json");
     await replaceSessionEntry(
       { agentId: "main", sessionKey: "agent:main:main", storePath },
       {
@@ -418,7 +418,7 @@ describe("maybeResolveNativeSlashCommandFastReply", () => {
       cfg: markCompleteReplyConfig(
         {
           session: { store: storePath },
-        } as OConfig,
+        } as AurotroneConfig,
         { runtimeMode: "full" },
       ),
       typing,
@@ -488,7 +488,7 @@ describe("maybeResolveNativeSlashCommandFastReply", () => {
       });
       const targetAgentId = testCase.targetAgentId ?? "main";
       const targetSessionKey = `agent:${targetAgentId}:main`;
-      const storePath = path.join(tempDirs.make("o-native-source-"), "sessions.json");
+      const storePath = path.join(tempDirs.make("aurotrone-native-source-"), "sessions.json");
       await replaceSessionEntry(
         { agentId: targetAgentId, sessionKey: targetSessionKey, storePath },
         {
@@ -545,7 +545,7 @@ describe("maybeResolveNativeSlashCommandFastReply", () => {
                   },
                 }
               : {}),
-          } as OConfig,
+          } as AurotroneConfig,
           { runtimeMode: "full" },
         ),
         agentId: targetAgentId,
@@ -586,7 +586,7 @@ describe("maybeResolveNativeSlashCommandFastReply", () => {
         session: {
           store: path.join(tempDirs.make(prefix), "sessions.json"),
         },
-      } as OConfig),
+      } as AurotroneConfig),
       agentId: "dev",
       typing,
     });
@@ -607,7 +607,7 @@ describe("maybeResolveNativeSlashCommandFastReply", () => {
         OriginatingChannel: "webchat",
         ChatType: "direct",
       },
-      "o-text-slash-",
+      "aurotrone-text-slash-",
     );
     const result = await pending;
 
@@ -633,7 +633,7 @@ describe("maybeResolveNativeSlashCommandFastReply", () => {
         Surface: "telegram",
         ChatType: "group",
       },
-      "o-external-text-slash-",
+      "aurotrone-external-text-slash-",
     );
     const result = await pending;
 
@@ -648,7 +648,7 @@ describe("maybeResolveNativeSlashCommandFastReply", () => {
   ])("rejects unauthorized native /$commandName before model selection", async (testCase) => {
     const { commandName, authorized } = testCase;
     const storePath = path.join(
-      tempDirs.make("o-native-slash-unauthorized-"),
+      tempDirs.make("aurotrone-native-slash-unauthorized-"),
       "sessions.json",
     );
     const sessionKey = "agent:main:telegram:slash:unauthorized";
@@ -671,7 +671,7 @@ describe("maybeResolveNativeSlashCommandFastReply", () => {
         ...("deniedByPolicy" in testCase
           ? { commands: { allowFrom: { "*": ["approved-sender"] } } }
           : {}),
-      } as OConfig),
+      } as AurotroneConfig),
       commandAuthorized: authorized,
     });
 
@@ -691,7 +691,7 @@ describe("maybeResolveNativeSlashCommandFastReply", () => {
   });
 
   it("does not mutate an archived session during native command initialization", async () => {
-    const storePath = path.join(tempDirs.make("o-native-slash-archived-"), "sessions.json");
+    const storePath = path.join(tempDirs.make("aurotrone-native-slash-archived-"), "sessions.json");
     const sessionKey = "agent:main:main";
     const archivedEntry = {
       sessionId: "archived-session",
@@ -708,7 +708,7 @@ describe("maybeResolveNativeSlashCommandFastReply", () => {
         Provider: "telegram",
         CommandTargetSessionKey: sessionKey,
       }),
-      cfg: markCompleteReplyConfig({ session: { store: storePath } } as OConfig),
+      cfg: markCompleteReplyConfig({ session: { store: storePath } } as AurotroneConfig),
     });
 
     expect(result).toEqual({
@@ -724,7 +724,7 @@ describe("maybeResolveNativeSlashCommandFastReply", () => {
   });
 
   it("persists fast-path session initialization before command mutation", async () => {
-    const storePath = path.join(tempDirs.make("o-native-slash-init-"), "sessions.json");
+    const storePath = path.join(tempDirs.make("aurotrone-native-slash-init-"), "sessions.json");
     const sessionKey = "agent:main:main";
     await replaceSessionEntry({ sessionKey, storePath }, {
       sessionId: "session-1",
@@ -752,7 +752,7 @@ describe("maybeResolveNativeSlashCommandFastReply", () => {
           Provider: "telegram",
           CommandTargetSessionKey: sessionKey,
         }),
-        cfg: markCompleteReplyConfig({ session: { store: storePath } } as OConfig),
+        cfg: markCompleteReplyConfig({ session: { store: storePath } } as AurotroneConfig),
       });
     } finally {
       nowSpy.mockRestore();

@@ -28,7 +28,7 @@ beforeEach(() => {
 
 describe("executable path helpers", () => {
   it("detects regular files and rejects directories", async () => {
-    await withTestDir({ prefix: "o-exec-path-" }, async (base) => {
+    await withTestDir({ prefix: "aurotrone-exec-path-" }, async (base) => {
       const filePath = path.join(base, "plain.txt");
       const dirPath = path.join(base, "dir");
       await fs.writeFile(filePath, "nope", "utf8");
@@ -41,7 +41,7 @@ describe("executable path helpers", () => {
   });
 
   it("resolves executables from PATH entries and cwd-relative paths", async () => {
-    await withTestDir({ prefix: "o-exec-path-" }, async (base) => {
+    await withTestDir({ prefix: "aurotrone-exec-path-" }, async (base) => {
       const binDir = path.join(base, "bin");
       const cwd = path.join(base, "cwd");
       await fs.mkdir(binDir, { recursive: true });
@@ -72,7 +72,7 @@ describe("executable path helpers", () => {
   ])(
     "preserves filesystem traversal in %s PATH entries with an %s executable",
     async (form, location) => {
-      const root = tempDirs.make("o-path-traversal-");
+      const root = tempDirs.make("aurotrone-path-traversal-");
       const configured = path.join(root, "configured");
       const actual = path.join(root, "actual");
       await fs.mkdir(configured);
@@ -99,7 +99,7 @@ describe("executable path helpers", () => {
   );
 
   it("preserves prepared directory boundaries without sharing serialized PATH cache entries", async () => {
-    const root = tempDirs.make("o-path-entries-");
+    const root = tempDirs.make("aurotrone-path-entries-");
     const directory = path.join(root, `tools${path.delimiter}extra`);
     await fs.mkdir(directory);
     const executable = path.join(directory, "runner");
@@ -111,7 +111,7 @@ describe("executable path helpers", () => {
   });
 
   it("memoizes PATH hits and misses until explicit invalidation", async () => {
-    await withTestDir({ prefix: "o-exec-path-" }, async (base) => {
+    await withTestDir({ prefix: "aurotrone-exec-path-" }, async (base) => {
       const binDir = path.join(base, "bin");
       await fs.mkdir(binDir);
       const executable = path.join(binDir, "runner");
@@ -138,7 +138,7 @@ describe("executable path helpers", () => {
   it.skipIf(process.platform === "win32")(
     "does not repopulate invalidated PATH facts after an async probe",
     async () => {
-      await withTestDir({ prefix: "o-exec-path-" }, async (binDir) => {
+      await withTestDir({ prefix: "aurotrone-exec-path-" }, async (binDir) => {
         const executable = path.join(binDir, "runner");
         await fs.writeFile(executable, "", { mode: 0o755 });
         const access = fs.access;
@@ -156,7 +156,7 @@ describe("executable path helpers", () => {
   );
 
   it("rechecks executable availability without replacing ordinary cached probes", async () => {
-    await withTestDir({ prefix: "o-exec-path-" }, async (binDir) => {
+    await withTestDir({ prefix: "aurotrone-exec-path-" }, async (binDir) => {
       const executable = path.join(binDir, "runner");
       await fs.writeFile(executable, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
       const env = { PATH: binDir };
@@ -172,7 +172,7 @@ describe("executable path helpers", () => {
   it.runIf(process.platform !== "win32").each(["bin", ".", ""])(
     "resolves PATH component %j against the requested cwd",
     async (pathEntry) => {
-      await withTestDir({ prefix: "o-exec-path-" }, async (base) => {
+      await withTestDir({ prefix: "aurotrone-exec-path-" }, async (base) => {
         const firstCwd = path.join(base, "first");
         const secondCwd = path.join(base, "second");
         const binDir = path.join(firstCwd, pathEntry);
@@ -195,7 +195,7 @@ describe("executable path helpers", () => {
     "keeps extensionless lookup explicit with PATHEXT %j",
     async (pathext) => {
       await withMockedPlatform("win32", async () => {
-        await withTestDir({ prefix: "o-exec-path-" }, async (binDir) => {
+        await withTestDir({ prefix: "aurotrone-exec-path-" }, async (binDir) => {
           const barePath = path.join(binDir, "runner");
           const commandPath = path.join(binDir, "runner.cmd");
           const env = { PATHEXT: pathext };
@@ -220,7 +220,7 @@ describe("executable path helpers", () => {
   );
 
   it("slides PATH hit and miss expiry for steady pollers", async () => {
-    await withTestDir({ prefix: "o-exec-path-" }, async (base) => {
+    await withTestDir({ prefix: "aurotrone-exec-path-" }, async (base) => {
       const binDir = path.join(base, "bin");
       await fs.mkdir(binDir);
       const executable = path.join(binDir, "runner");
@@ -253,7 +253,7 @@ describe("executable path helpers", () => {
   });
 
   it("does not reuse relative PATH probes after cwd changes", async ({ signal }) => {
-    await withTestDir({ prefix: "o-exec-path-" }, async (base) => {
+    await withTestDir({ prefix: "aurotrone-exec-path-" }, async (base) => {
       const firstCwd = path.join(base, "first");
       const secondCwd = path.join(base, "second");
       const relativeBin = "bin";
@@ -284,7 +284,7 @@ describe("executable path helpers", () => {
   });
 
   it("resolves absolute, home-relative, and Path-cased env executables", async () => {
-    await withTestDir({ prefix: "o-exec-path-" }, async (base) => {
+    await withTestDir({ prefix: "aurotrone-exec-path-" }, async (base) => {
       const homeDir = path.join(base, "home");
       const binDir = path.join(base, "bin");
       await fs.mkdir(homeDir, { recursive: true });
@@ -354,7 +354,7 @@ describe("executable path helpers", () => {
         }),
       ).toBeUndefined();
       expect(
-        resolveExecutablePath(String.raw`:/Users/demo/AI/system/o/git.exe`, {
+        resolveExecutablePath(String.raw`:/Users/demo/AI/system/aurotrone/git.exe`, {
           cwd: String.raw`C:\Users\demo\AI\system\aurotrone`,
         }),
       ).toBeUndefined();
@@ -365,7 +365,7 @@ describe("executable path helpers", () => {
 it.runIf(process.platform !== "win32")(
   "preserves whitespace cwd in PATH-relative executable resolution",
   async () => {
-    await withTestDir({ prefix: "o-exec-path-" }, async (base) => {
+    await withTestDir({ prefix: "aurotrone-exec-path-" }, async (base) => {
       const dirWithSpace = `${base}/data `;
       const dirNoSpace = `${base}/data`;
       await fs.mkdir(dirWithSpace, { recursive: true });
@@ -413,7 +413,7 @@ describe("resolveExecutable", () => {
     "resolves %s with extensions %j and env %j to %s on Windows",
     async (command, extensions, env, expected) => {
       await withMockedPlatform("win32", async () => {
-        await withTestDir({ prefix: "o-exec-path-" }, async (base) => {
+        await withTestDir({ prefix: "aurotrone-exec-path-" }, async (base) => {
           const binDir = path.join(base, "bin");
           await fs.mkdir(binDir, { recursive: true });
           for (const extension of extensions) {
@@ -439,7 +439,7 @@ describe("caller env PATHEXT propagation", () => {
   it.runIf(process.platform === "win32")(
     "accepts an explicit native executable when PATHEXT omits its suffix",
     async () => {
-      await withTestDir({ prefix: "o-explicit-exe-" }, async (base) => {
+      await withTestDir({ prefix: "aurotrone-explicit-exe-" }, async (base) => {
         const executable = path.join(base, "trusted-probe.exe");
         await fs.copyFile(process.execPath, executable);
         const env = { ...process.env, PATH: base, PATHEXT: ".CMD" };
@@ -459,7 +459,7 @@ describe("caller env PATHEXT propagation", () => {
   );
 
   it("keeps POSIX execute-permission checks for explicit native-looking paths", async () => {
-    await withTestDir({ prefix: "o-explicit-posix-" }, async (base) => {
+    await withTestDir({ prefix: "aurotrone-explicit-posix-" }, async (base) => {
       const executable = path.join(base, "trusted-probe.exe");
       await fs.writeFile(executable, "not executable\n", "utf8");
       const accessSpy = vi.spyOn(nodeFs, "accessSync").mockImplementation(() => {
@@ -504,7 +504,7 @@ describe("caller env PATHEXT propagation", () => {
     },
   ])("$name on Windows", async ({ resolve, found }) => {
     await withEnvAsync({ PATHEXT: ".TXT" }, async () => {
-      await withTestDir({ prefix: "o-exec-path-" }, async (bin) => {
+      await withTestDir({ prefix: "aurotrone-exec-path-" }, async (bin) => {
         const file = path.join(bin, "tool.ps1");
         await fs.writeFile(file, 'Write-Output "ok"\n', "utf8");
         withMockedPlatform("win32", () => {
@@ -515,7 +515,7 @@ describe("caller env PATHEXT propagation", () => {
   });
 
   it("keeps PATHEXT checks for non-native explicit PATH extensions", async () => {
-    await withTestDir({ prefix: "o-exec-path-" }, async (base) => {
+    await withTestDir({ prefix: "aurotrone-exec-path-" }, async (base) => {
       const binDir = path.join(base, "bin");
       await fs.mkdir(binDir, { recursive: true });
       const exePath = path.join(binDir, "tool.exe");

@@ -1,20 +1,20 @@
 import { setImmediate } from "node:timers/promises";
-import { createDeferred } from "o/plugin-sdk/concurrency-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
 import {
   createPluginRecord,
   createPluginRegistry,
   createPluginRuntimeMock,
   disposePluginRegistryInstances,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { withinTest } from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
 import { assert, expect, it, onTestFinished, vi } from "vitest";
 import { makeTelegramKeyedStoreTestMock } from "./bot.test-helpers.js";
 import { setTelegramRuntime } from "./runtime.js";
 import { createTelegramIngressWorker } from "./telegram-ingress-worker.js";
 import { writeTelegramUpdateOffset } from "./update-offset-store.js";
 
-vi.mock("o/plugin-sdk/process-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/process-runtime")>();
+vi.mock("aurotrone/plugin-sdk/process-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/process-runtime")>();
   return {
     ...actual,
     resolveRuntimeWorkerUrl: () =>

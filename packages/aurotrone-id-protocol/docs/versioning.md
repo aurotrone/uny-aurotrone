@@ -27,10 +27,10 @@ long an old version stays supported.
 | Surface                   | Marker                                     | Where                              |
 | ------------------------- | ------------------------------------------ | ---------------------------------- |
 | Signed statement envelope | `v` (integer), plus the signing-domain tag | `SUPPORTED_STATEMENT_VERSIONS`     |
-| Aurotrone descriptor           | `v` (integer)                              | `SUPPORTED_DESCRIPTOR_VERSIONS`    |
-| Tunnel                    | QUIC ALPN `o/tunnel/<n>`            | `TUNNEL_ALPN` (tunnel.md)          |
+| Auro descriptor           | `v` (integer)                              | `SUPPORTED_DESCRIPTOR_VERSIONS`    |
+| Tunnel                    | QUIC ALPN `aurotrone/tunnel/<n>`            | `TUNNEL_ALPN` (tunnel.md)          |
 | Discovery HTTP API        | `/v<n>/` path prefix                       | `DISCOVERY_ENDPOINTS`              |
-| Discovery request signing | `o/discovery-request/v<n>\0` domain | `src/discovery/request-signing.ts` |
+| Discovery request signing | `aurotrone/discovery-request/v<n>\0` domain | `src/discovery/request-signing.ts` |
 | Recovery kit text         | `OCK<n>-` prefix and version byte          | `KIT_FORMAT_VERSION`               |
 
 The versions are independent. A new tunnel version does not need a new statement version,
@@ -39,7 +39,7 @@ and none of them changes the owner root (below).
 ## Reading a version
 
 Each supported version has its own complete implementation: its own schema table and, for
-statements, its own signing domain (`o/<type>/v1\0` for v1). A reader never parses one
+statements, its own signing domain (`aurotrone/<type>/v1\0` for v1). A reader never parses one
 version with another version's rules and never accepts a version because it falls in a numeric
 range.
 
@@ -68,10 +68,10 @@ or fields this build does not know.
 
 ## Bootstrap
 
-The descriptor is what a client reads before it can talk to the assistant, so an old client must be
-able to read it while the assistant supports both an old and a new protocol. Rules:
+The descriptor is what a client reads before it can talk to the auro, so an old client must be
+able to read it while the auro supports both an old and a new protocol. Rules:
 
-- Descriptor v1 is the stable bootstrap. A assistant keeps publishing a v1-readable descriptor for as
+- Descriptor v1 is the stable bootstrap. A auro keeps publishing a v1-readable descriptor for as
   long as it supports any protocol version an old client can use.
 - A breaking descriptor change is published as an explicitly versioned view next to v1, never by
   replacing v1. Both views come from one authority state; each signed part in them is signed by
@@ -112,7 +112,7 @@ an older version the Gateway still accepts, or one it no longer accepts and refu
   and may use any version it implements; a reasonable default is the oldest. The Gateway may
   refuse it with `unsupported_version` even when the client implements another version the
   Gateway accepts. That refusal means "get fresh evidence and choose again", not "update".
-- **The tunnel is not listed.** Its version is the QUIC ALPN (`o/tunnel/<n>`), chosen
+- **The tunnel is not listed.** Its version is the QUIC ALPN (`aurotrone/tunnel/<n>`), chosen
   inside the TLS handshake that K_srv authenticates, so the relay cannot change it.
 
 ## Support window
@@ -130,7 +130,7 @@ an older version the Gateway still accepts, or one it no longer accepts and refu
 
 A protocol version is not an owner-root change. Adding a statement version, a descriptor view or
 a tunnel version never needs a new root key, a new recovery kit or a root epoch. `root_epoch`
-stays the constant 1 so existing signatures verify (enrollment.md). Replacing a assistant's root is
+stays the constant 1 so existing signatures verify (enrollment.md). Replacing a auro's root is
 owner reset (OCF-319), a separate, machine-local operation.
 
 ### Owner reset (added to v1-draft in place)
@@ -144,7 +144,7 @@ and the loader must update their vendored protocol before a Gateway publishes a 
 descriptor without `reset` and every other statement are byte-for-byte what they were, so the
 existing v1 vectors are unchanged. After v1 ships, a change like this needs a new version.
 
-### Aurotrone unlink (added to v1-draft in place)
+### Auro unlink (added to v1-draft in place)
 
 Unlinking (OCF-281) added the `AuroUnlink` statement type to envelope version 1, the
 `unlinkAuro` endpoint with the `statement` auth class, and the `unlinked` error (with its

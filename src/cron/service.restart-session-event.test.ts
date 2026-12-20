@@ -22,13 +22,13 @@ import {
   setActivePluginRegistry,
 } from "../plugins/runtime.js";
 import { drainGlobalSingletonLifecycleState } from "../shared/global-singleton.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { createChannelTestPluginBase, createTestRegistry } from "../test-utils/channel-plugins.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { normalizeSessionDeliveryState } from "../utils/delivery-context.shared.js";
 import { admitScheduledOccurrence } from "./execution-context-admission.js";
 import { readCronRunHistoryPageForTests } from "./run-history.test-support.js";
@@ -80,7 +80,7 @@ async function resetAfterRestart() {
 }
 
 async function prepareCronSessionFixture(
-  state: OTestState,
+  state: AurotroneTestState,
   hooks?: {
     onQueued?: () => void;
     onReplyCommitted?: (result: CronJobExecutionResult) => void;
@@ -89,7 +89,7 @@ async function prepareCronSessionFixture(
   const config = completionConfig(state.workspaceDir);
   setRuntimeConfigSnapshot(config);
   await state.writeConfig(config);
-  openOStateDatabase();
+  openAurotroneStateDatabase();
   await replaceSessionEntry(scope, sessionEntry());
   const storePath = state.statePath("cron", "jobs.json");
   const deps: Omit<CronServiceDeps, "scheduler"> = {
@@ -144,7 +144,7 @@ async function enqueueForeground(text: string, signal: AbortSignal) {
 it.for(["next-heartbeat", "now"] as const)(
   "records an unadopted %s event as interrupted once across restart",
   async (wakeMode, { signal }) => {
-    await withOTestState(
+    await withAurotroneTestState(
       { label: "cron-event-restart", env: { AUROTRONE_TEST_FAST: "0" } },
       async (state) => {
         const queued = createDeferred();
@@ -232,7 +232,7 @@ it.for(["next-heartbeat", "now"] as const)(
 it("finishes a queued Cron event only after its adopted turn and transport settle", async ({
   signal,
 }) => {
-  await withOTestState(
+  await withAurotroneTestState(
     { label: "cron-event-settlement", env: { AUROTRONE_TEST_FAST: "0" } },
     async (state) => {
       const onReplyCommitted = vi.fn();

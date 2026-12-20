@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-source scripts/lib/o-e2e-instance.sh
-o_e2e_eval_test_state_from_b64 "${AUROTRONE_TEST_STATE_FUNCTION_B64:?missing AUROTRONE_TEST_STATE_FUNCTION_B64}"
+source scripts/lib/aurotrone-e2e-instance.sh
+aurotrone_e2e_eval_test_state_from_b64 "${AUROTRONE_TEST_STATE_FUNCTION_B64:?missing AUROTRONE_TEST_STATE_FUNCTION_B64}"
 
 
 export npm_config_loglevel=error
@@ -10,7 +10,7 @@ export npm_config_audit=false
 export AUROTRONE_DISABLE_BUNDLED_PLUGINS=1
 
 package_tgz="${AUROTRONE_CURRENT_PACKAGE_TGZ:?missing AUROTRONE_CURRENT_PACKAGE_TGZ}"
-git_root="/tmp/o-git"
+git_root="/tmp/aurotrone-git"
 mkdir -p "$git_root"
 
 
@@ -19,24 +19,24 @@ node scripts/e2e/lib/package-git-fixture.mjs prepare "$git_root"
 (
   cd "$git_root"
 
-  if ! o_e2e_maybe_timeout "${AUROTRONE_E2E_NPM_INSTALL_TIMEOUT:-600s}" npm install --omit=dev --no-fund --no-audit >/tmp/o-git-install.log 2>&1; then
-    o_e2e_print_log /tmp/o-git-install.log >&2
+  if ! aurotrone_e2e_maybe_timeout "${AUROTRONE_E2E_NPM_INSTALL_TIMEOUT:-600s}" npm install --omit=dev --no-fund --no-audit >/tmp/aurotrone-git-install.log 2>&1; then
+    aurotrone_e2e_print_log /tmp/aurotrone-git-install.log >&2
     exit 1
   fi
   git init -q
-  git config user.email "docker-e2e@o.local"
+  git config user.email "docker-e2e@aurotrone.local"
   git config user.name "Aurotrone Docker E2E"
   git add -A --
   git commit -qm "test fixture"
 )
-npm_log="/tmp/o-doctor-switch-npm-install.log"
-if ! o_e2e_maybe_timeout "${AUROTRONE_E2E_NPM_INSTALL_TIMEOUT:-600s}" npm install -g --prefix /tmp/npm-prefix --omit=optional "$package_tgz" >"$npm_log" 2>&1; then
-  o_e2e_print_log "$npm_log"
+npm_log="/tmp/aurotrone-doctor-switch-npm-install.log"
+if ! aurotrone_e2e_maybe_timeout "${AUROTRONE_E2E_NPM_INSTALL_TIMEOUT:-600s}" npm install -g --prefix /tmp/npm-prefix --omit=optional "$package_tgz" >"$npm_log" 2>&1; then
+  aurotrone_e2e_print_log "$npm_log"
   exit 1
 fi
 
-npm_bin="/tmp/npm-prefix/bin/o"
-npm_root="/tmp/npm-prefix/lib/node_modules/o"
+npm_bin="/tmp/npm-prefix/bin/aurotrone"
+npm_root="/tmp/npm-prefix/lib/node_modules/aurotrone"
 export AUROTRONE_E2E_REDACTOR_MODULE="$npm_root/dist/plugin-sdk/logging-core.js"
 if [ -f "$npm_root/dist/index.mjs" ]; then
   npm_entry="$npm_root/dist/index.mjs"
@@ -49,7 +49,7 @@ if [ -f "$git_root/dist/index.mjs" ]; then
 else
   git_entry="$git_root/dist/index.js"
 fi
-git_cli="$git_root/o.mjs"
+git_cli="$git_root/aurotrone.mjs"
 
 update_doctor_env="AUROTRONE_UPDATE_IN_PROGRESS=1"
 update_doctor_env+=" AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE=1"
@@ -65,16 +65,16 @@ use_default_service_identity() {
 
   rm -rf \
     "$account_home/.aurotrone" \
-    "$account_home/.config/systemd/user/o-gateway.service" \
+    "$account_home/.config/systemd/user/aurotrone-gateway.service" \
     "$account_home/.config/fish" \
     "$account_home/.config/powershell" \
-    "$account_home/.local/bin/o-wrapper" \
-    "$account_home/o-wrapper-argv.log"
+    "$account_home/.local/bin/aurotrone-wrapper" \
+    "$account_home/aurotrone-wrapper-argv.log"
   export HOME="$account_home"
   export USERPROFILE="$account_home"
 
 
-  export XDG_RUNTIME_DIR="$account_home/.cache/o-doctor-switch-runtime"
+  export XDG_RUNTIME_DIR="$account_home/.cache/aurotrone-doctor-switch-runtime"
   export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
   unset AUROTRONE_HOME AUROTRONE_STATE_DIR AUROTRONE_CONFIG_PATH
 }
@@ -85,7 +85,7 @@ assert_entrypoint() {
   if ! node scripts/e2e/lib/doctor-install-switch/assert-exec-start.mjs \
     entrypoint "$unit_path" "$expected"; then
     if [ -n "${doctor_log:-}" ] && [ -f "$doctor_log" ]; then
-      o_e2e_print_log "$doctor_log"
+      aurotrone_e2e_print_log "$doctor_log"
     fi
     exit 1
   fi
@@ -137,8 +137,8 @@ run_logged_command() {
   local log_path="$1"
   local command_timeout="$2"
   shift 2
-  if ! o_e2e_maybe_timeout "$command_timeout" "$@" >"$log_path" 2>&1; then
-    o_e2e_print_log "$log_path"
+  if ! aurotrone_e2e_maybe_timeout "$command_timeout" "$@" >"$log_path" 2>&1; then
+    aurotrone_e2e_print_log "$log_path"
     exit 1
   fi
 }
@@ -153,7 +153,7 @@ run_doctor_preserving_service() {
   run_logged_command "$doctor_log" "$command_timeout" bash -c "$doctor_cmd"
   if [ "$(service_definition_fingerprint "$unit_path")" != "$before" ]; then
     echo "Doctor changed the installed service definition during maintenance"
-    o_e2e_print_log "$doctor_log"
+    aurotrone_e2e_print_log "$doctor_log"
     exit 1
   fi
 }
@@ -166,13 +166,13 @@ run_flow() {
   local doctor_cmd="$4"
   local switch_expected="$5"
   local switch_cmd="$6"
-  local install_log="/tmp/o-doctor-switch-${name}-install.log"
-  local doctor_log="/tmp/o-doctor-switch-${name}-doctor.log"
-  local switch_log="/tmp/o-doctor-switch-${name}-switch.log"
+  local install_log="/tmp/aurotrone-doctor-switch-${name}-install.log"
+  local doctor_log="/tmp/aurotrone-doctor-switch-${name}-doctor.log"
+  local switch_log="/tmp/aurotrone-doctor-switch-${name}-switch.log"
   local command_timeout="${AUROTRONE_DOCKER_DOCTOR_SWITCH_COMMAND_TIMEOUT:-900s}"
 
   echo "== Flow: $name =="
-  o_test_state_create "switch-${name}" empty
+  aurotrone_test_state_create "switch-${name}" empty
   use_default_service_identity
   export USER="testuser"
 
@@ -180,7 +180,7 @@ run_flow() {
   rm -f "$HOME/.zshrc" "$HOME/.bashrc" "$HOME/.bash_profile"
   rm -rf "$HOME/.config/fish" "$HOME/.config/powershell"
 
-  unit_path="$HOME/.config/systemd/user/o-gateway.service"
+  unit_path="$HOME/.config/systemd/user/aurotrone-gateway.service"
   if [ ! -f "$unit_path" ]; then
     echo "Missing unit file: $unit_path"
     exit 1
@@ -246,19 +246,19 @@ NODE
 
 run_cross_state_approval_flow() {
   local name="cross-state-approvals"
-  local automated_log="/tmp/o-doctor-switch-${name}-automated.log"
-  local direct_log="/tmp/o-doctor-switch-${name}-direct.log"
+  local automated_log="/tmp/aurotrone-doctor-switch-${name}-automated.log"
+  local direct_log="/tmp/aurotrone-doctor-switch-${name}-direct.log"
   local command_timeout="${AUROTRONE_DOCKER_DOCTOR_SWITCH_COMMAND_TIMEOUT:-900s}"
 
   echo "== Flow: $name =="
-  o_test_state_create "switch-${name}" empty
+  aurotrone_test_state_create "switch-${name}" empty
   export USER="testuser"
 
   local default_state_dir="$HOME/.aurotrone"
   local custom_state_dir="$HOME/custom-state"
   local exec_source="$default_state_dir/exec-approvals.json"
   local plugin_source="$default_state_dir/plugin-binding-approvals.json"
-  local state_database="$custom_state_dir/state/o.sqlite"
+  local state_database="$custom_state_dir/state/aurotrone.sqlite"
   mkdir -p "$default_state_dir" "$custom_state_dir"
   printf '%s\n' '{"version":1,"socket":{"token":"legacy-token"},"defaults":{"security":"deny","ask":"always"}}' >"$exec_source"
   printf '%s\n' '{"version":1,"approvals":[{"pluginRoot":"/plugins/codex-a","pluginId":"codex","channel":"telegram","accountId":"default","approvedAt":2345}]}' >"$plugin_source"
@@ -290,17 +290,17 @@ run_cross_state_approval_flow
 
 run_proxy_env_flow() {
   local name="proxy-env-cleanup"
-  local install_log="/tmp/o-doctor-switch-${name}-install.log"
-  local doctor_log="/tmp/o-doctor-switch-${name}-doctor.log"
-  local reinstall_log="/tmp/o-doctor-switch-${name}-reinstall.log"
+  local install_log="/tmp/aurotrone-doctor-switch-${name}-install.log"
+  local doctor_log="/tmp/aurotrone-doctor-switch-${name}-doctor.log"
+  local reinstall_log="/tmp/aurotrone-doctor-switch-${name}-reinstall.log"
   local command_timeout="${AUROTRONE_DOCKER_DOCTOR_SWITCH_COMMAND_TIMEOUT:-900s}"
 
   echo "== Flow: $name =="
-  o_test_state_create "switch-${name}" empty
+  aurotrone_test_state_create "switch-${name}" empty
   use_default_service_identity
   export USER="testuser"
 
-  unit_path="$HOME/.config/systemd/user/o-gateway.service"
+  unit_path="$HOME/.config/systemd/user/aurotrone-gateway.service"
   run_logged_command "$install_log" "$command_timeout" env \
     HTTP_PROXY="http://proxy.local:7890" \
     HTTPS_PROXY="https://proxy.local:7890" \
@@ -328,25 +328,25 @@ run_proxy_env_flow
 
 run_wrapper_flow() {
   local name="wrapper-persistence"
-  local install_log="/tmp/o-doctor-switch-${name}-install.log"
-  local reinstall_log="/tmp/o-doctor-switch-${name}-reinstall.log"
-  local env_repair_log="/tmp/o-doctor-switch-${name}-env-repair.log"
-  local doctor_log="/tmp/o-doctor-switch-${name}-doctor.log"
-  local clear_log="/tmp/o-doctor-switch-${name}-clear.log"
+  local install_log="/tmp/aurotrone-doctor-switch-${name}-install.log"
+  local reinstall_log="/tmp/aurotrone-doctor-switch-${name}-reinstall.log"
+  local env_repair_log="/tmp/aurotrone-doctor-switch-${name}-env-repair.log"
+  local doctor_log="/tmp/aurotrone-doctor-switch-${name}-doctor.log"
+  local clear_log="/tmp/aurotrone-doctor-switch-${name}-clear.log"
   local command_timeout="${AUROTRONE_DOCKER_DOCTOR_SWITCH_COMMAND_TIMEOUT:-900s}"
 
   echo "== Flow: $name =="
-  o_test_state_create "switch-${name}" empty
+  aurotrone_test_state_create "switch-${name}" empty
   use_default_service_identity
   export USER="testuser"
   mkdir -p "$HOME/.local/bin"
-  local wrapper="$HOME/.local/bin/o-wrapper"
+  local wrapper="$HOME/.local/bin/aurotrone-wrapper"
   node scripts/e2e/lib/doctor-install-switch/write-wrapper.mjs \
     "$wrapper" \
     "$npm_bin" \
-    "$HOME/o-wrapper-argv.log"
+    "$HOME/aurotrone-wrapper-argv.log"
 
-  local unit_path="$HOME/.config/systemd/user/o-gateway.service"
+  local unit_path="$HOME/.config/systemd/user/aurotrone-gateway.service"
 
   run_logged_command "$install_log" "$command_timeout" "$npm_bin" gateway install --wrapper "$wrapper" --force
   assert_exec_arg "$unit_path" 1 "$wrapper"
@@ -363,7 +363,7 @@ run_wrapper_flow() {
   assert_exec_arg "$unit_path" 1 "$wrapper"
   assert_env_value "$unit_path" "AUROTRONE_WRAPPER" "$wrapper"
 
-  sed -i "s#^Environment=AUROTRONE_WRAPPER=.*#Environment=AUROTRONE_WRAPPER=/tmp/stale-o-wrapper#" "$unit_path"
+  sed -i "s#^Environment=AUROTRONE_WRAPPER=.*#Environment=AUROTRONE_WRAPPER=/tmp/stale-aurotrone-wrapper#" "$unit_path"
   run_logged_command "$env_repair_log" "$command_timeout" "$npm_bin" gateway install --wrapper "$wrapper"
   assert_exec_arg "$unit_path" 1 "$wrapper"
   assert_env_value "$unit_path" "AUROTRONE_WRAPPER" "$wrapper"

@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import type {
   QaEvidenceOccurrence,
   QaEvidenceRttMeasurement,
@@ -72,8 +72,8 @@ export type QaSuiteRunParams = {
   evidenceContinuation?: QaEvidenceSummaryV3Json;
   onEvidence?: (summary: QaEvidenceSummaryV3Json) => void;
   repoRoot?: string;
-  sutOCommand?: QaGatewayChildCommand;
-  mutateConfig?: (cfg: OConfig) => OConfig;
+  sutAurotroneCommand?: QaGatewayChildCommand;
+  mutateConfig?: (cfg: AurotroneConfig) => AurotroneConfig;
   outputDir?: string;
   providerMode?: QaProviderMode;
   transportId?: QaTransportId;

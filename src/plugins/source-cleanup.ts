@@ -3,7 +3,7 @@ import { cloneEnvWithPlatformSemantics } from "../config/config-env-vars.js";
 import { createConfigIO } from "../config/io.factory.js";
 import { readCurrentConfigForPolicyCheck } from "../config/io.runtime.js";
 import { formatConfigIssueSummary } from "../config/issue-format.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withConfigSourceLocks } from "../config/write-lock.js";
 import { resolvePathViaExistingAncestorSync } from "../infra/boundary-path.js";
 import { isPluginSourcePathInUse } from "./installed-plugin-package-ownership.js";
@@ -15,7 +15,7 @@ export async function withPluginSourceCleanup<T>(
     configPath: string;
     env?: NodeJS.ProcessEnv;
     assertCurrent?: () => void;
-    isReferenced?: (config: OConfig) => boolean;
+    isReferenced?: (config: AurotroneConfig) => boolean;
   },
   run: (assertCurrent: () => void) => Promise<T>,
 ): Promise<T> {

@@ -23,8 +23,8 @@ import {
   waitForSessionTranscriptIndexReconcile,
 } from "../config/sessions/session-transcript-reconcile.js";
 import { readSessionTranscriptWatermarkAsync } from "../config/sessions/session-transcript-watermark.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
-import * as agentWriteAdmission from "../state/o-agent-write-admission.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import * as agentWriteAdmission from "../state/aurotrone-agent-write-admission.js";
 import { useSessionStoreTempDirs } from "../test-utils/session-state-cleanup.js";
 import {
   appendSessionTranscriptMessageByIdentity,
@@ -34,7 +34,7 @@ import {
   type SessionTranscriptReadParams,
 } from "./session-transcript-runtime.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-sdk-visible-transcript-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-sdk-visible-transcript-");
 const decodeCursor = (cursor: string) =>
   JSON.parse(Buffer.from(cursor, "base64url").toString("utf8")) as Record<string, unknown>;
 const rewriteCursor = (cursor: string, patch: Record<string, unknown>) =>
@@ -220,7 +220,7 @@ describe("session transcript visible cursor SDK", () => {
           : readSessionTranscriptVisibleMessageDelta({ ...scope, cursor, maxMessages: 10 });
       const first = await offThread(() => read());
       assert(first.kind === "page", "expected a populated delta");
-      await agentWriteAdmission.runOAgentWriteAdmission(
+      await agentWriteAdmission.runAurotroneAgentWriteAdmission(
         toDatabaseOptions(resolveSqliteTranscriptReadScope(scope)),
         () => {
           const foreign = new DatabaseSync(resolveSessionTranscriptDatabasePath(scope));
@@ -245,7 +245,7 @@ describe("session transcript visible cursor SDK", () => {
   );
 
   it("repairs a shared-store projection through its physical owner and retains logical cursors", async () => {
-    const database = openOAgentDatabase({
+    const database = openAurotroneAgentDatabase({
       agentId: "main",
       path: path.join(tempDir, "shared-history.sqlite"),
     });

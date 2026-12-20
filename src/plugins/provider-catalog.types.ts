@@ -5,7 +5,7 @@ import type {
 import type { ModelCatalogEntry } from "../agents/model-catalog.types.js";
 import type { ProviderAuthResolver } from "../agents/provider-auth-resolver.types.js";
 import type { ModelProviderConfig } from "../config/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { ProviderCatalogOutcome } from "./provider-catalog-outcome.js";
 import type { ProviderManifestModelDefaults } from "./provider-manifest-defaults.types.js";
 import type { ProviderBuildUnknownModelHintContext } from "./provider-transport.types.js";
@@ -20,7 +20,7 @@ export type ProviderConfiguredModelRef = { provider: string; modelId: string; ba
 export type ProviderCatalogContext = {
   signal?: AbortSignal;
   manifestModelDefaults?: ProviderManifestModelDefaults;
-  config: OConfig;
+  config: AurotroneConfig;
   agentDir?: string;
   workspaceDir?: string;
   env: NodeJS.ProcessEnv;
@@ -101,7 +101,7 @@ export type ProviderModernModelPolicyContext = {
 };
 
 export type ProviderAugmentModelCatalogContext = {
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentDir?: string;
   workspaceDir?: string;
   env: NodeJS.ProcessEnv;

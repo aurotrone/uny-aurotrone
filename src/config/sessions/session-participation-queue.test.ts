@@ -2,10 +2,10 @@ import { expect, it } from "vitest";
 import { executeSqliteQuerySync } from "../../infra/kysely-sync.js";
 import { withSqliteDatabaseWriteScope } from "../../infra/sqlite-database-admission.js";
 import {
-  closeOAgentDatabasesAsync,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+  closeAurotroneAgentDatabasesAsync,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { captureRuntimeConfigAsyncReader } from "../io.runtime.js";
 import { upsertSessionEntryCore } from "./session-accessor.js";
 import { getSessionKysely } from "./session-accessor.sqlite-scope.js";
@@ -24,7 +24,7 @@ it.each([
 ] as const)(
   "%s retires persisted participant custody only on commit before re-invite (alias=%s)",
   async (writer, mergedAlias) => {
-    await withOTestState({ layout: "state-only" }, async ({ env }) => {
+    await withAurotroneTestState({ layout: "state-only" }, async ({ env }) => {
       await captureRuntimeConfigAsyncReader()();
       const scope = { agentId: "main", env, sessionKey: "agent:main:participation" };
       await upsertSessionEntryCore(scope, { sessionId: "old", updatedAt: 1 });
@@ -42,7 +42,7 @@ it.each([
       const revokedProfileId = mergedAlias ? "participant" : undefined;
       addSessionMember(scope, { identityId, addedBy: "creator", access: "send" });
       const seed = (suffix: string) =>
-        runOAgentWriteTransaction((database) => {
+        runAurotroneAgentWriteTransaction((database) => {
           const db = getSessionKysely(database.db);
           for (const [name, sessionKey, sessionId, profileId] of [
             ["own", scope.sessionKey, "current", "participant"],
@@ -108,7 +108,7 @@ it.each([
           }
         }, scope);
       const read = () =>
-        runOAgentWriteTransaction(
+        runAurotroneAgentWriteTransaction(
           (database) =>
             executeSqliteQuerySync(
               database.db,
@@ -123,7 +123,7 @@ it.each([
         seed(operation);
         const beforeRollback = read();
         expect(() =>
-          runOAgentWriteTransaction(() => {
+          runAurotroneAgentWriteTransaction(() => {
             if (operation === "downgrade") {
               setSessionMemberAccess(scope, { identityId, access: "read", revokedProfileId });
             } else {
@@ -166,13 +166,13 @@ it.each([
             access: "send",
           });
         }
-        await closeOAgentDatabasesAsync();
+        await closeAurotroneAgentDatabasesAsync();
         for (const row of read()) {
           const retired =
             row.input_id.startsWith("own-") || /^child-(downgrade|remove)$/.test(row.input_id);
           expect(row.state).toBe(retired ? "cancelled" : "queued");
           expect(row.end_cause).toBe(retired ? "revoked" : null);
-          expect(JSON.parse(row.message_json)["__o"]?.participationRevoked).toBe(
+          expect(JSON.parse(row.message_json)["__aurotrone"]?.participationRevoked).toBe(
             retired || undefined,
           );
         }

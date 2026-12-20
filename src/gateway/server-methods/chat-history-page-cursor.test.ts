@@ -110,12 +110,12 @@ it("keeps every source fragment when a one-message tail is followed by older his
       {
         role: "assistant",
         content: [{ type: "text", text: "Commentary A" }],
-        oStreamFallback: { itemId: "fragment-a" },
+        aurotroneStreamFallback: { itemId: "fragment-a" },
       },
       {
         role: "assistant",
         content: [{ type: "text", text: "Commentary B" }],
-        oStreamFallback: { itemId: "fragment-b" },
+        aurotroneStreamFallback: { itemId: "fragment-b" },
       },
       { role: "assistant", content: [{ type: "text", text: "Final answer" }] },
     ]);
@@ -196,9 +196,9 @@ it.each(["anchor", "tail", "offset"] as const)(
 
 it("distinguishes silent and delivered activity across history pages", async () => {
   await withHistoryState(async () => {
-    const run = { __o: { runId: "background" } };
-    const other = { __o: { runId: "other" } };
-    const replied = { __o: { runId: "reply" } };
+    const run = { __aurotrone: { runId: "background" } };
+    const other = { __aurotrone: { runId: "other" } };
+    const replied = { __aurotrone: { runId: "reply" } };
     const intervening = [
       ...Array.from({ length: 99 }, () =>
         makeMessage("Checking another feed.", { ...other, stopReason: "toolUse" }),
@@ -218,7 +218,7 @@ it("distinguishes silent and delivered activity across history pages", async () 
     for (const selector of [{ offset: intervening.length + 5 }, { messageId: "message-0" }]) {
       const page = await read({ ...selector, limit: 2 });
       expect(page.messages).toMatchObject([
-        { __o: { id: "message-0", silentTurnActivity: true } },
+        { __aurotrone: { id: "message-0", silentTurnActivity: true } },
         { content: "New reply" },
       ]);
     }
@@ -230,7 +230,7 @@ it("distinguishes silent and delivered activity across history pages", async () 
     ]) {
       const page = await read(params);
       expect(page.messages).toHaveProperty("0.content", "Checking another feed.");
-      expect(page.messages).not.toHaveProperty("0.__o.silentTurnActivity");
+      expect(page.messages).not.toHaveProperty("0.__aurotrone.silentTurnActivity");
     }
   });
 });
@@ -416,11 +416,11 @@ it("keeps recovery context when an older cursor excludes the successful boundary
         content: [],
         stopReason: "error",
         errorMessage: "Temporary provider failure",
-        __o: { runId: "recovered-run" },
+        __aurotrone: { runId: "recovered-run" },
       },
       makeMessage("Recovered answer", {
         stopReason: "stop",
-        __o: { runId: "recovered-run" },
+        __aurotrone: { runId: "recovered-run" },
       }),
     ]);
     const initial = await read({ messageId: "message-2", limit: 1 });

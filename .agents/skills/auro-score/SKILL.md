@@ -1,9 +1,9 @@
 ---
-name: assistant-score
+name: auro-score
 description: Audit or refresh Aurotrone maturity scorecard docs from root taxonomy, maturity scores, and QA evidence artifacts without using maintainer discrawl data or committed inventory reports.
 ---
 
-# assistant-score
+# auro-score
 
 ## Authority
 
@@ -89,7 +89,7 @@ When asked to score or refresh a surface:
 
 1. Read the surface in `taxonomy.yaml`.
 2. Read the surface completeness rubric under
-   `.agents/skills/assistant-score/references/completeness/`.
+   `.agents/skills/auro-score/references/completeness/`.
 3. Gather public repo evidence from docs, source, tests, and QA scenario
    metadata.
 4. Prefer existing release profile `qa-evidence.json` artifacts for executed

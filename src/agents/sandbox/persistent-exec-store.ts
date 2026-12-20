@@ -2,8 +2,8 @@ import { createHash, randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import type { CronSandboxStreamSource } from "../../cron/store/stream-source-admission.js";
 import { createSqliteWorkerWriteAdmission } from "../../infra/sqlite-worker-store.js";
-import { executeExistingOStateRead } from "../../state/o-state-db-readonly.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+import { executeExistingAurotroneStateRead } from "../../state/aurotrone-state-db-readonly.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import type {
   SandboxPersistentExecExpected,
   SandboxPersistentExecQuery,
@@ -17,7 +17,7 @@ import type { DockerPersistentExecExtinctionProof } from "./persistent-exec.type
 export function createSandboxPersistentExecStore(
   options: { assertCurrent?: () => void; env?: NodeJS.ProcessEnv } = {},
 ) {
-  const context = captureOStateWorkerContext({ env: options.env });
+  const context = captureAurotroneStateWorkerContext({ env: options.env });
   const ownerToken = randomUUID();
   const assertOwned = () => {
     context.admission.assertCurrent();
@@ -31,9 +31,9 @@ export function createSandboxPersistentExecStore(
       executionGuard?.();
     };
     assertCurrent();
-    const { runOStateWorkerOperation } =
-      await import("../../state/o-state-worker-store.js");
-    return runOStateWorkerOperation(
+    const { runAurotroneStateWorkerOperation } =
+      await import("../../state/aurotrone-state-worker-store.js");
+    return runAurotroneStateWorkerOperation(
       context,
       (scope) => scope.execute({ type: "sandboxPersistentExec.write", input }),
       {
@@ -46,7 +46,7 @@ export function createSandboxPersistentExecStore(
   };
   const list = async (query: SandboxPersistentExecQuery = {}) => {
     assertOwned();
-    const reply = await executeExistingOStateRead(
+    const reply = await executeExistingAurotroneStateRead(
       { path: context.admission.databasePath, env: context.environment },
       { type: "sandboxPersistentExec.list", input: structuredClone(query) },
       { context, current: true },

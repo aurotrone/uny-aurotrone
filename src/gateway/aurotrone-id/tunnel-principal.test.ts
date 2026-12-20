@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   formatIrohEndpointKey,
   randomBytes,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
@@ -10,22 +10,22 @@ import {
 import type { GatewayOperatorRoleDefinition } from "../../config/types.gateway.js";
 import { authorizeWsControlUiGatewayConnect, authorizeHttpGatewayConnect } from "../auth.js";
 import type { GatewayIngressAttribution } from "../ingress-attribution.js";
-import { createOIdAuthority } from "./authority.js";
+import { createAurotroneIdAuthority } from "./authority.js";
 import { MEMBER_ROLE_PRESETS } from "./member-role-presets.test-support.js";
-import { linkedAuro } from "./o-id.test-support.js";
+import { linkedAuro } from "./aurotrone-id.test-support.js";
 import {
   operatorRecoveryPrincipalSchema,
-  AurotroneIdRecoveryPrincipalSchema,
+  openAuroIdRecoveryPrincipalSchema,
 } from "./tunnel-principal-schema.js";
 import {
-  isOIdTunnelPrincipalCurrent,
-  isSameOIdTunnelPrincipal,
-  prepareOIdTunnelPrincipal,
-  resolveOIdTunnelPrincipal,
-  setOIdTunnelPrincipalLookup,
-  oIdTunnelRolePolicy,
-  oIdTunnelUser,
-  setOIdTunnelPrincipalResolver,
+  isAurotroneIdTunnelPrincipalCurrent,
+  isSameAurotroneIdTunnelPrincipal,
+  prepareAurotroneIdTunnelPrincipal,
+  resolveAurotroneIdTunnelPrincipal,
+  setAurotroneIdTunnelPrincipalLookup,
+  aurotroneIdTunnelRolePolicy,
+  aurotroneIdTunnelUser,
+  setAurotroneIdTunnelPrincipalResolver,
 } from "./tunnel-principal.js";
 
 beforeEach(() =>
@@ -34,16 +34,16 @@ beforeEach(() =>
 
 afterEach(() => {
   clearRuntimeConfigSnapshot();
-  setOIdTunnelPrincipalResolver(undefined);
-  setOIdTunnelPrincipalLookup(undefined);
+  setAurotroneIdTunnelPrincipalResolver(undefined);
+  setAurotroneIdTunnelPrincipalLookup(undefined);
 });
 
 function tunnelAttribution(peerKey: string): GatewayIngressAttribution {
   return {
-    kind: "o-id-tunnel",
+    kind: "aurotrone-id-tunnel",
     peerKey,
     clientIp: "fd7a:115c:a1e0::1",
-    rateLimit: { subject: { key: `o-id:${peerKey}` }, resetOnSuccess: true },
+    rateLimit: { subject: { key: `aurotrone-id:${peerKey}` }, resetOnSuccess: true },
   };
 }
 
@@ -102,11 +102,11 @@ describe("Aurotrone ID tunnel principals", () => {
       role: "operator" as const,
     };
     const viewer = { ...operator, role: "viewer" as const };
-    expect(oIdTunnelRolePolicy(owner)).toBeUndefined();
-    expect(oIdTunnelUser(owner)).toBeUndefined();
-    expect(oIdTunnelUser(operator)).toBe("o-id:acct-op");
-    expect(oIdTunnelRolePolicy(operator)).toBeUndefined();
-    expect(oIdTunnelRolePolicy(viewer)).toBeUndefined();
+    expect(aurotroneIdTunnelRolePolicy(owner)).toBeUndefined();
+    expect(aurotroneIdTunnelUser(owner)).toBeUndefined();
+    expect(aurotroneIdTunnelUser(operator)).toBe("aurotrone-id:acct-op");
+    expect(aurotroneIdTunnelRolePolicy(operator)).toBeUndefined();
+    expect(aurotroneIdTunnelRolePolicy(viewer)).toBeUndefined();
   });
 
   it("authenticates listed members independently of their role label", async () => {
@@ -117,10 +117,10 @@ describe("Aurotrone ID tunnel principals", () => {
       role: "unconfigured-role",
       authority: { auroId: "auro", rootPub: "root", listedSeq: 1 },
     };
-    setOIdTunnelPrincipalResolver(async () => principal);
-    setOIdTunnelPrincipalLookup(() => principal);
-    expect(oIdTunnelRolePolicy(principal)).toBeUndefined();
-    expect(await resolveOIdTunnelPrincipal(principal.peerKey)).toEqual(principal);
+    setAurotroneIdTunnelPrincipalResolver(async () => principal);
+    setAurotroneIdTunnelPrincipalLookup(() => principal);
+    expect(aurotroneIdTunnelRolePolicy(principal)).toBeUndefined();
+    expect(await resolveAurotroneIdTunnelPrincipal(principal.peerKey)).toEqual(principal);
     for (const authorize of [authorizeWsControlUiGatewayConnect, authorizeHttpGatewayConnect]) {
       expect(
         await authorize({
@@ -130,8 +130,8 @@ describe("Aurotrone ID tunnel principals", () => {
         }),
       ).toMatchObject({ ok: true });
     }
-    expect(isOIdTunnelPrincipalCurrent(principal)).toBe(true);
-    await expect(prepareOIdTunnelPrincipal(principal)).resolves.toBeUndefined();
+    expect(isAurotroneIdTunnelPrincipalCurrent(principal)).toBe(true);
+    await expect(prepareAurotroneIdTunnelPrincipal(principal)).resolves.toBeUndefined();
   });
 
   it("retains opaque role labels in admitted device recovery records", async () => {
@@ -142,9 +142,9 @@ describe("Aurotrone ID tunnel principals", () => {
       role: "unconfigured-role",
       authority: { auroId: "auro", rootPub: "root", listedSeq: 1 },
     };
-    expect(AurotroneIdRecoveryPrincipalSchema.parse(principal)).toEqual(principal);
+    expect(openAuroIdRecoveryPrincipalSchema.parse(principal)).toEqual(principal);
     for (const role of ["", "Guest", "2guest", "a".repeat(65), "guest\n"]) {
-      expect(AurotroneIdRecoveryPrincipalSchema.safeParse({ ...principal, role }).success).toBe(
+      expect(openAuroIdRecoveryPrincipalSchema.safeParse({ ...principal, role }).success).toBe(
         false,
       );
     }
@@ -162,15 +162,15 @@ describe("Aurotrone ID tunnel principals", () => {
         "tunnel",
       ),
     ).toMatchObject({ ok: true });
-    const reloaded = createOIdAuthority(auro.store);
+    const reloaded = createAurotroneIdAuthority(auro.store);
     await reloaded.load();
-    setOIdTunnelPrincipalResolver((key) => reloaded.resolvePeer(key));
-    setOIdTunnelPrincipalLookup((key) => reloaded.currentPeer(key));
+    setAurotroneIdTunnelPrincipalResolver((key) => reloaded.resolvePeer(key));
+    setAurotroneIdTunnelPrincipalLookup((key) => reloaded.currentPeer(key));
     expect(reloaded.currentPeer(peer)).toMatchObject({ kind: "member", role: "unconfigured-role" });
-    expect(await resolveOIdTunnelPrincipal(peer)).toMatchObject({ kind: "member" });
-    const stored = AurotroneIdRecoveryPrincipalSchema.parse(reloaded.currentPeer(peer));
-    expect(isOIdTunnelPrincipalCurrent(stored)).toBe(true);
-    await expect(prepareOIdTunnelPrincipal(stored)).resolves.toBeUndefined();
+    expect(await resolveAurotroneIdTunnelPrincipal(peer)).toMatchObject({ kind: "member" });
+    const stored = openAuroIdRecoveryPrincipalSchema.parse(reloaded.currentPeer(peer));
+    expect(isAurotroneIdTunnelPrincipalCurrent(stored)).toBe(true);
+    await expect(prepareAurotroneIdTunnelPrincipal(stored)).resolves.toBeUndefined();
   });
 
   it("authenticates admitted tunnel peers as trusted-proxy principals in token mode", async () => {
@@ -179,9 +179,9 @@ describe("Aurotrone ID tunnel principals", () => {
     const member = `iroh:${"1b".repeat(32)}`;
     expect(
       await authorizeHttpGatewayConnect({ auth, ingressAttribution: tunnelAttribution(owner) }),
-    ).toMatchObject({ ok: false, reason: "o_id_not_admitted" });
+    ).toMatchObject({ ok: false, reason: "aurotrone_id_not_admitted" });
 
-    setOIdTunnelPrincipalResolver(async (peerKey) =>
+    setAurotroneIdTunnelPrincipalResolver(async (peerKey) =>
       peerKey === owner
         ? { kind: "owner", peerKey }
         : peerKey === member
@@ -190,17 +190,17 @@ describe("Aurotrone ID tunnel principals", () => {
     );
     expect(
       await authorizeHttpGatewayConnect({ auth, ingressAttribution: tunnelAttribution(owner) }),
-    ).toEqual({ ok: true, method: "trusted-proxy", oId: { kind: "owner", peerKey: owner } });
+    ).toEqual({ ok: true, method: "trusted-proxy", aurotroneId: { kind: "owner", peerKey: owner } });
     expect(
       await authorizeHttpGatewayConnect({ auth, ingressAttribution: tunnelAttribution(member) }),
-    ).toMatchObject({ ok: true, method: "trusted-proxy", user: "o-id:acct-m" });
+    ).toMatchObject({ ok: true, method: "trusted-proxy", user: "aurotrone-id:acct-m" });
     expect(
       await authorizeHttpGatewayConnect({
         auth,
         connectAuth: { token: "secret" },
         ingressAttribution: tunnelAttribution(`iroh:${"1c".repeat(32)}`),
       }),
-    ).toEqual({ ok: false, reason: "o_id_not_admitted" });
+    ).toEqual({ ok: false, reason: "aurotrone_id_not_admitted" });
     expect(
       await authorizeHttpGatewayConnect({
         auth,
@@ -227,20 +227,20 @@ it("retains the original signed listing across authority reload, not a later app
       invite_id: null,
     });
   expect(await auro.authority.submit(await add(), "tunnel")).toMatchObject({ ok: true });
-  const admitted = AurotroneIdRecoveryPrincipalSchema.parse(await auro.authority.resolvePeer(peer));
-  const owner = AurotroneIdRecoveryPrincipalSchema.parse(await auro.authority.resolvePeer(auro.w1));
-  const reloaded = createOIdAuthority(auro.store);
+  const admitted = openAuroIdRecoveryPrincipalSchema.parse(await auro.authority.resolvePeer(peer));
+  const owner = openAuroIdRecoveryPrincipalSchema.parse(await auro.authority.resolvePeer(auro.w1));
+  const reloaded = createAurotroneIdAuthority(auro.store);
   await reloaded.load();
-  setOIdTunnelPrincipalLookup((key) => reloaded.currentPeer(key));
+  setAurotroneIdTunnelPrincipalLookup((key) => reloaded.currentPeer(key));
   const serialized = JSON.stringify(admitted);
-  expect(isOIdTunnelPrincipalCurrent(JSON.parse(serialized))).toBe(true);
-  expect(isOIdTunnelPrincipalCurrent(owner)).toBe(true);
+  expect(isAurotroneIdTunnelPrincipalCurrent(JSON.parse(serialized))).toBe(true);
+  expect(isAurotroneIdTunnelPrincipalCurrent(owner)).toBe(true);
   const remove = await auro.sign({ op: "remove", account_id: "acct-durable" });
   expect(await auro.authority.submit(remove, "tunnel")).toMatchObject({ ok: true });
   expect(await auro.authority.submit(await add(), "tunnel")).toMatchObject({ ok: true });
-  setOIdTunnelPrincipalLookup((key) => auro.authority.currentPeer(key));
-  expect(isOIdTunnelPrincipalCurrent(admitted)).toBe(false);
-  expect(isOIdTunnelPrincipalCurrent(owner)).toBe(true);
+  setAurotroneIdTunnelPrincipalLookup((key) => auro.authority.currentPeer(key));
+  expect(isAurotroneIdTunnelPrincipalCurrent(admitted)).toBe(false);
+  expect(isAurotroneIdTunnelPrincipalCurrent(owner)).toBe(true);
 });
 
 it("does not use edited or deleted role labels as device authority", async () => {
@@ -250,8 +250,8 @@ it("does not use edited or deleted role labels as device authority", async () =>
     accountId: "custom",
     role: "guest",
   };
-  setOIdTunnelPrincipalResolver(async () => principal);
-  setOIdTunnelPrincipalLookup(() => principal);
+  setAurotroneIdTunnelPrincipalResolver(async () => principal);
+  setAurotroneIdTunnelPrincipalLookup(() => principal);
   const policy: GatewayOperatorRoleDefinition = {
     sessions: { others: "none" as const },
     agents: ["research"],
@@ -260,13 +260,13 @@ it("does not use edited or deleted role labels as device authority", async () =>
   setRuntimeConfigSnapshot({
     gateway: { roles: { definitions: { guest: policy, operator: policy } } },
   });
-  expect(await resolveOIdTunnelPrincipal(principal.peerKey)).toEqual(principal);
-  expect(oIdTunnelRolePolicy(principal)).toBeUndefined();
-  expect(oIdTunnelRolePolicy({ ...principal, role: "operator" })).toBeUndefined();
-  expect(isOIdTunnelPrincipalCurrent(principal)).toBe(true);
+  expect(await resolveAurotroneIdTunnelPrincipal(principal.peerKey)).toEqual(principal);
+  expect(aurotroneIdTunnelRolePolicy(principal)).toBeUndefined();
+  expect(aurotroneIdTunnelRolePolicy({ ...principal, role: "operator" })).toBeUndefined();
+  expect(isAurotroneIdTunnelPrincipalCurrent(principal)).toBe(true);
   setRuntimeConfigSnapshot({ gateway: { roles: { definitions: { operator: policy } } } });
-  expect(await resolveOIdTunnelPrincipal(principal.peerKey)).toEqual(principal);
-  expect(isOIdTunnelPrincipalCurrent(principal)).toBe(true);
+  expect(await resolveAurotroneIdTunnelPrincipal(principal.peerKey)).toEqual(principal);
+  expect(isAurotroneIdTunnelPrincipalCurrent(principal)).toBe(true);
 });
 
 it("requires an independently current peer, generation and grant for v2 operator recovery", () => {
@@ -279,11 +279,11 @@ it("requires an independently current peer, generation and grant for v2 operator
     authority,
   } as const;
   const saved = operatorRecoveryPrincipalSchema.parse(principal);
-  expect(AurotroneIdRecoveryPrincipalSchema.safeParse(principal).success).toBe(false);
-  expect(isOIdTunnelPrincipalCurrent(saved)).toBe(false);
-  setOIdTunnelPrincipalLookup(() => principal);
-  expect(isOIdTunnelPrincipalCurrent(saved)).toBe(true);
-  expect(isOIdTunnelPrincipalCurrent({ ...principal, authority: undefined })).toBe(false);
+  expect(openAuroIdRecoveryPrincipalSchema.safeParse(principal).success).toBe(false);
+  expect(isAurotroneIdTunnelPrincipalCurrent(saved)).toBe(false);
+  setAurotroneIdTunnelPrincipalLookup(() => principal);
+  expect(isAurotroneIdTunnelPrincipalCurrent(saved)).toBe(true);
+  expect(isAurotroneIdTunnelPrincipalCurrent({ ...principal, authority: undefined })).toBe(false);
   for (const other of [
     { ...principal, authority: { ...authority, generation: "g2" } },
     { ...principal, authority: { ...authority, grantId: "grant-b" } },
@@ -292,9 +292,9 @@ it("requires an independently current peer, generation and grant for v2 operator
     { ...principal, accountId: "other" },
     { ...principal, peerKey: `iroh:${"34".repeat(32)}` },
   ]) {
-    expect(isSameOIdTunnelPrincipal(saved, other)).toBe(false);
-    setOIdTunnelPrincipalLookup(() => other);
-    expect(isOIdTunnelPrincipalCurrent(saved)).toBe(false);
+    expect(isSameAurotroneIdTunnelPrincipal(saved, other)).toBe(false);
+    setAurotroneIdTunnelPrincipalLookup(() => other);
+    expect(isAurotroneIdTunnelPrincipalCurrent(saved)).toBe(false);
   }
 });
 

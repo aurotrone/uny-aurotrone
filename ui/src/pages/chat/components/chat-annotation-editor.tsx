@@ -226,8 +226,8 @@ export function showChatAnnotationEditor(options: {
     ? resolveChatCommentAnchor(anchor.bubbles, anchor.selection)?.range
     : undefined;
   if (sourceRange && typeof Highlight !== "undefined") {
-    CSS.highlights.set("o-comment", new Highlight(sourceRange));
-    listen(signal, "abort", () => CSS.highlights.delete("o-comment"), {
+    CSS.highlights.set("aurotrone-comment", new Highlight(sourceRange));
+    listen(signal, "abort", () => CSS.highlights.delete("aurotrone-comment"), {
       once: true,
     });
   }

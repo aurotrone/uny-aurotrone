@@ -17,9 +17,9 @@ import { isSilentAssistantTranscriptMessage } from "../../shared/chat-message-co
 import { freezeJsonSnapshot } from "../../shared/immutable-data.js";
 import { projectTranscriptForModel } from "../../shared/transcript-model-context.js";
 import {
-  isOAutomationResultMessage,
+  isAurotroneAutomationResultMessage,
   isExcludedFromModelReplay,
-} from "../../shared/transcript-only-o-assistant.js";
+} from "../../shared/transcript-only-aurotrone-assistant.js";
 import { stripStaleAssistantUsageBeforeLatestCompaction } from "../compaction-usage.js";
 import type { sanitizeSessionMessagesImages } from "../embedded-agent-helpers/images.js";
 import {
@@ -120,7 +120,7 @@ function normalizeAssistantReplayBlockContent(
       sanitizedContent.push(sanitizedBlock);
     }
   }
-  const spoken = message.oDelivery?.tts?.text;
+  const spoken = message.aurotroneDelivery?.tts?.text;
   if (
     spoken?.trim() &&
     !sanitizedContent.some((block) => {
@@ -145,7 +145,7 @@ function normalizeAssistantReplayBlockContent(
 
 function isBareDeliveryMirrorCandidate(next: AssistantReplayMessage): boolean {
   return (
-    !isOAutomationResultMessage(next) &&
+    !isAurotroneAutomationResultMessage(next) &&
     next.usage != null &&
     typeof next.usage === "object" &&
     !hasNonzeroUsage(normalizeUsage(next.usage)) &&

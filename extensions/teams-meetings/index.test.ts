@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { setImmediate } from "node:timers/promises";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { OPluginService } from "o/plugin-sdk/plugin-entry";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { AurotronePluginService } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   createMeetingPluginFixture,
   defineMeetingPluginSurfaceTests,
   useMeetingTestState,
-} from "o/plugin-sdk/test-fixtures";
-import { createOTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/test-fixtures";
+import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TEAMS_MEETINGS_CLI_METADATA } from "./cli-metadata.js";
 import plugin, { teamsMeetingsPlugin } from "./index.js";
@@ -16,7 +16,7 @@ const MEETING_URL =
   "https://teams.microsoft.com/l/meetup-join/19%3ameeting_owned%40thread.v2/0?context=%7b%7d";
 
 const fixture = createMeetingPluginFixture({
-  testState: useMeetingTestState(createOTestState),
+  testState: useMeetingTestState(createAurotroneTestState),
   plugin,
   id: "teams-meetings",
   name: "Microsoft Teams meetings",
@@ -54,7 +54,7 @@ describe("Microsoft Teams meetings plugin surface", () => {
         ok: true,
         sessionId,
       }));
-    const services: OPluginService[] = [];
+    const services: AurotronePluginService[] = [];
     const api = fixture.createApi({
       registerService(service) {
         if (service.apiVersion === undefined || service.apiVersion === 1) {

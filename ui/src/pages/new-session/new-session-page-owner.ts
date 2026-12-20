@@ -257,7 +257,7 @@ export class NewSessionPageOwner {
         this.context === context &&
         this.routeOwnerKey() === owner &&
         (document.activeElement === previousFocus || document.activeElement === document.body) &&
-        !document.AurotroneModalLayers?.size
+        !document.openAuroModalLayers?.size
       ) {
         focusComposerInput(this.submission.composerTextarea.getTextarea(), { preventScroll: true });
       }

@@ -4,9 +4,9 @@ import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { afterEach, describe, expect, it } from "vitest";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "./helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "./helpers/aurotrone-test-instance.js";
 
 const API_KEY = "aurorouter-e2e-secret";
 const MODEL_ID = "openai/gpt-5.5";
@@ -21,7 +21,7 @@ type CapturedRequest = {
   body?: Record<string, unknown>;
 };
 
-const instances: OTestInstance[] = [];
+const instances: AurotroneTestInstance[] = [];
 const routers: Awaited<ReturnType<typeof startFakeAuroRouter>>[] = [];
 
 afterEach(async () => {
@@ -33,7 +33,7 @@ describe("AuroRouter managed gateway contract", () => {
   it("boots from a SecretRef, reports truthful readiness, and routes an attributed agent turn", async () => {
     const router = await startFakeAuroRouter();
     routers.push(router);
-    const instance = await createOTestInstance({
+    const instance = await createAurotroneTestInstance({
       name: "aurorouter-managed-gateway",
       env: {
         AUROROUTER_API_KEY: API_KEY,
@@ -170,7 +170,7 @@ describe("AuroRouter managed gateway contract", () => {
 });
 
 async function waitForGatewayReadiness(
-  instance: OTestInstance,
+  instance: AurotroneTestInstance,
 ): Promise<{ ready: boolean; failing: string[] }> {
   const url = `http://127.0.0.1:${instance.port}/readyz`;
   for (let attempt = 0; attempt < 1_000; attempt += 1) {

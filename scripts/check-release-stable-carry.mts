@@ -35,7 +35,7 @@ export function checkPublishedStableCarry(
   const latest = isRecord(core?.state) ? core.state.latestVersion : undefined;
   const parsed = typeof latest === "string" ? parseReleaseVersion(latest) : null;
   if (!parsed || classifyReleaseTrain(parsed) !== "stable") {
-    throw new Error("Publication evidence has no observed previous stable for o@latest.");
+    throw new Error("Publication evidence has no observed previous stable for aurotrone@latest.");
   }
   const previous = `v${parsed.version}`;
   if (currentLatest !== previous) {

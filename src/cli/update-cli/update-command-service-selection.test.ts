@@ -79,7 +79,7 @@ it.each(cases)(
       }
       if (fault === "app owner") {
         await fs.writeFile(
-          path.join(recorded, "o-install-owner.json"),
+          path.join(recorded, "aurotrone-install-owner.json"),
           MACOS_APP_INSTALL_OWNER_MARKER,
         );
       }
@@ -155,7 +155,7 @@ it.each(cases)(
       if (fault === "app owner") {
         await expect(prepareUpdateCommand({ dryRun: true })).rejects.toMatchObject({
           name: "GatewayServiceUpdateOwnershipError",
-          message: "Managed by O.app. Update O.app to update this Gateway.",
+          message: "Managed by Aurotrone.app. Update Aurotrone.app to update this Gateway.",
           failureFacts: [expect.objectContaining({ code: "service-mutation-refused" })],
         });
         expect(pin).not.toHaveBeenCalled();

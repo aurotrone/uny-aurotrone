@@ -2,7 +2,7 @@
 import { once } from "node:events";
 import { createServer, type ServerResponse } from "node:http";
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   createQaBusState,
@@ -236,7 +236,7 @@ async function startProofProvider() {
   };
 }
 
-function configureProof(config: OConfig): OConfig {
+function configureProof(config: AurotroneConfig): AurotroneConfig {
   return {
     ...config,
     logging: { ...config.logging, level: "debug" },

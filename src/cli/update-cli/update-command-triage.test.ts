@@ -7,7 +7,7 @@ import { CONTROL_PLANE_UPDATE_SENTINEL_META_ENV } from "../../infra/update-contr
 import { POST_CORE_UPDATE_ENV } from "../../infra/update-post-core-context.js";
 import { defaultRuntime, ExitError } from "../../runtime.js";
 import { withEnvAsync } from "../../test-utils/env.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { writeFixtureJson } from "../cli-fixtures.test-support.js";
 import { expectMessages, expectMissing, expectNoCalls } from "./update-boundary.test-support.js";
 import { resultFixture, stepFixture } from "./update-command-fixtures.test-support.js";
@@ -40,7 +40,7 @@ const failedUpdate = resultFixture(undefined, {
 });
 
 async function createInstalledTriage(rejectRepair = false) {
-  const root = await fs.realpath(tempDirs.make("o-update-triage-"));
+  const root = await fs.realpath(tempDirs.make("aurotrone-update-triage-"));
   await fs.mkdir(path.join(root, "dist"));
   await fs.writeFile(
     path.join(root, "dist", "index.js"),
@@ -306,7 +306,7 @@ it
     vi.mocked(defaultRuntime.exit).mockImplementation((code) => {
       throw new ExitError(code);
     });
-    await withOTestState({ layout: "split" }, async (state) => {
+    await withAurotroneTestState({ layout: "split" }, async (state) => {
       const invocationCwd = state.path("operator-shell");
       const brokenStateDir = state.path("unusable-state");
       const receiptPath = state.path("agent-receipts.jsonl");

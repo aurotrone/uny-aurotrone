@@ -4,11 +4,11 @@ import {
   cancelPendingAgentQuestionForSession,
   claimPendingAgentQuestionAnswer,
   type setActiveEmbeddedRun,
-} from "o/plugin-sdk/agent-harness-runtime";
-import type { NativeSessionBindingAuthority } from "o/plugin-sdk/agent-harness-session-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { hasPromptImageInput } from "o/plugin-sdk/session-transcript-runtime";
-import { raceWithTimeout } from "o/plugin-sdk/time-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { NativeSessionBindingAuthority } from "aurotrone/plugin-sdk/agent-harness-session-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { hasPromptImageInput } from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
 import {
   isCodexAppServerIndeterminateRequestCancellationError,
   isCodexAppServerIndeterminateTransportError,

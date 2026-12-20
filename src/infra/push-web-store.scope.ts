@@ -4,16 +4,16 @@ import { createDeferredCore } from "../shared/deferred.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import { createKeyedFifoLeaseRegistry } from "../shared/keyed-fifo-lease.js";
 import {
-  registerOStateDatabaseAsyncResource,
-  registerOStateDatabaseLifecycleListener,
-} from "../state/o-state-db-cache.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
+  registerAurotroneStateDatabaseAsyncResource,
+  registerAurotroneStateDatabaseLifecycleListener,
+} from "../state/aurotrone-state-db-cache.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
 import type { BoundWebPushSubscription } from "./push-web-store.records.js";
 import { SQLITE_WORKER_MAX_REQUESTS_PER_WORKER } from "./sqlite-worker-broker.js";
 import { SQLITE_WORKER_MAX_MESSAGE_BYTES, SqliteWorkerError } from "./sqlite-worker-contract.js";
 import type { DatabasePathIdentity } from "./sqlite-worker-identity.js";
 
-type PendingOperation = { context: OStateWorkerContext; settled: Promise<void> };
+type PendingOperation = { context: AurotroneStateWorkerContext; settled: Promise<void> };
 type BindingPublication = {
   current: Map<string, BoundWebPushSubscription>;
   complete: boolean;
@@ -32,20 +32,20 @@ export type WebPushEventBindings = {
 
 const MAX_WEB_PUSH_RETAINED_BYTES = 64 * 1024 * 1024;
 
-const leases = createKeyedFifoLeaseRegistry(Symbol.for("o.webPushStoreLeases"));
-const admissions = resolveGlobalSingleton(Symbol.for("o.webPushStoreAdmissions"), () => {
+const leases = createKeyedFifoLeaseRegistry(Symbol.for("aurotrone.webPushStoreLeases"));
+const admissions = resolveGlobalSingleton(Symbol.for("aurotrone.webPushStoreAdmissions"), () => {
   const state = {
     count: 0,
     bytes: 0,
     pending: new Set<PendingOperation>(),
     publications: new Map<string, BindingPublication>(),
   };
-  registerOStateDatabaseLifecycleListener((event) => {
+  registerAurotroneStateDatabaseLifecycleListener((event) => {
     if (event.kind !== "opened") {
       state.publications.delete(event.identity?.canonicalPath ?? event.path);
     }
   });
-  registerOStateDatabaseAsyncResource({
+  registerAurotroneStateDatabaseAsyncResource({
     async close(identity?: DatabasePathIdentity) {
       await Promise.all(
         [...state.pending]
@@ -60,7 +60,7 @@ const admissions = resolveGlobalSingleton(Symbol.for("o.webPushStoreAdmissions")
 });
 
 async function runAdmittedScope<T>(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   input: unknown,
   operation: (releaseBudget: () => void) => Promise<T>,
   options?: { onAdmitted?: () => void; eventRead?: true },
@@ -108,7 +108,7 @@ async function runAdmittedScope<T>(
 }
 
 function runScope<T>(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   input: unknown,
   operation: (releaseBudget: () => void) => Promise<T>,
   options?: Parameters<typeof runAdmittedScope>[3],
@@ -127,9 +127,9 @@ function sameBinding(a: BoundWebPushSubscription, b: BoundWebPushSubscription): 
 }
 
 export function readWebPushEventBindings(
-  admission: OStateWorkerContext["admission"],
-  captureContext: () => OStateWorkerContext,
-  read: (context: OStateWorkerContext) => Promise<BoundWebPushSubscription[]>,
+  admission: AurotroneStateWorkerContext["admission"],
+  captureContext: () => AurotroneStateWorkerContext,
+  read: (context: AurotroneStateWorkerContext) => Promise<BoundWebPushSubscription[]>,
   mayNotify: (subscription: BoundWebPushSubscription) => boolean,
 ): Promise<WebPushEventBindings | undefined> {
   admission.assertCurrent();
@@ -205,7 +205,7 @@ export function readWebPushEventBindings(
 }
 
 export function runWebPushStoreMutation<T>(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   input: unknown,
   endpoint: string,
   operation: () => Promise<T>,
@@ -264,7 +264,7 @@ export function runWebPushStoreMutation<T>(
 export type WebPushSnapshotAction<T> = { start: () => T | Promise<T> };
 
 export async function useWebPushStoreSnapshot<Snapshot, T>(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   input: unknown,
   read: () => Promise<Snapshot>,
   prepare: (

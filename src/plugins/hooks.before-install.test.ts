@@ -8,7 +8,7 @@ const installEvent: PluginHookBeforeInstallEvent = {
   targetType: "skill",
   sourcePath: "/tmp/demo-skill",
   sourcePathKind: "directory",
-  origin: "o-workspace",
+  origin: "aurotrone-workspace",
   request: { kind: "skill-install", mode: "install" },
   builtinScan: { status: "ok", scannedFiles: 1, critical: 0, warn: 0, info: 0, findings: [] },
   skill: { installId: "deps" },
@@ -42,7 +42,7 @@ it("preserves findings in priority order and stops at the first install blocker"
   );
   await expect(
     runner.runBeforeInstall(installEvent, {
-      origin: "o-workspace",
+      origin: "aurotrone-workspace",
       targetType: "skill",
       requestKind: "skill-install",
     }),

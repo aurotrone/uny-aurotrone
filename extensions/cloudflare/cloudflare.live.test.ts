@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
-import type { StorageObjectInfo } from "o/plugin-sdk/plugin-entry";
-import { isSecretRef } from "o/plugin-sdk/secret-input";
-import { isLiveTestEnabled } from "o/plugin-sdk/test-live";
+import type { StorageObjectInfo } from "aurotrone/plugin-sdk/plugin-entry";
+import { isSecretRef } from "aurotrone/plugin-sdk/secret-input";
+import { isLiveTestEnabled } from "aurotrone/plugin-sdk/test-live";
 import { describe, expect, it } from "vitest";
 import { r2StorageProvider } from "./api.js";
 
@@ -22,7 +22,7 @@ async function* bytes(value: Uint8Array): AsyncIterable<Uint8Array> {
 
 describeLive("Cloudflare R2 storage live", () => {
   it("round-trips single and multipart objects without overwriting existing keys", async () => {
-    const prefix = `o-live/${randomUUID()}`;
+    const prefix = `aurotrone-live/${randomUUID()}`;
     const credentials = new Map([
       ["AUROTRONE_LIVE_R2_ACCESS_KEY_ID", accessKeyId],
       ["AUROTRONE_LIVE_R2_SECRET_ACCESS_KEY", secretAccessKey],

@@ -1,9 +1,9 @@
 import { readFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { resolve } from "node:path";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
-import { asRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+import { asRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { firstLine } from "./command-output.js";
 import type { FaceTimeConfig } from "./config.js";
 import { inspectFaceTimeDriver, type FaceTimeDriverStatus } from "./driver-setup.js";
@@ -69,7 +69,7 @@ function settingsAction(label: string, settingsPath: string) {
 const SETUP_ACTIONS = {
   "install-native-package": commandAction(
     "Install or reinstall the FaceTime native package with Homebrew",
-    "if brew list --versions o-facetime >/dev/null 2>&1; then brew reinstall o/tap/o-facetime; else brew install o/tap/o-facetime; fi",
+    "if brew list --versions aurotrone-facetime >/dev/null 2>&1; then brew reinstall aurotrone/tap/aurotrone-facetime; else brew install aurotrone/tap/aurotrone-facetime; fi",
   ),
   "install-xcode-tools": commandAction(
     "Install full Xcode in /Applications",
@@ -430,7 +430,7 @@ export async function runFaceTimeSetup(params: SetupParams): Promise<FaceTimeSet
     status: driverReady ? "ready" : "action-required",
     required: true,
     message: driverReady
-      ? "O-Mic and O-Feed driver is current"
+      ? "Aurotrone-Mic and Aurotrone-Feed driver is current"
       : !params.nativePackageReady
         ? "Install the FaceTime native package before setting up the audio driver"
         : driver.error

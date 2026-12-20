@@ -262,7 +262,7 @@ choose based on model access, hosted plugins, usage tracking, and permissions.
 
     Login's `--profile-id` requires offline login; the probe selects a profile
     with `--probe-profile`. A standalone `codex login` does not replace an
-    O-managed profile; see
+    Aurotrone-managed profile; see
     the [Codex authentication reference](/plugins/codex-harness/auth#auth-and-environment-isolation).
     Verify the model with a real request, since a listing or completed browser
     callback does not prove access. If sign-in still fails, report the sanitized

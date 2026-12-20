@@ -1,4 +1,4 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -11,7 +11,7 @@ class SettingsScreensNotificationAppsTest {
         launcherPackages = setOf("com.example.launcher"),
         recentPackages = listOf("com.example.recent", "com.example.launcher"),
         configuredPackages = setOf("com.example.configured"),
-        appPackageName = "ai.o.app",
+        appPackageName = "ai.aurotrone.app",
       )
 
     assertEquals(
@@ -24,10 +24,10 @@ class SettingsScreensNotificationAppsTest {
   fun resolveNotificationCandidatePackages_filtersBlankAndSelfPackages() {
     val packages =
       resolveNotificationCandidatePackages(
-        launcherPackages = setOf(" ", "ai.o.app"),
+        launcherPackages = setOf(" ", "ai.aurotrone.app"),
         recentPackages = listOf("com.example.recent", "  "),
-        configuredPackages = setOf("ai.o.app", "com.example.configured"),
-        appPackageName = "ai.o.app",
+        configuredPackages = setOf("ai.aurotrone.app", "com.example.configured"),
+        appPackageName = "ai.aurotrone.app",
       )
 
     assertEquals(setOf("com.example.recent", "com.example.configured"), packages)

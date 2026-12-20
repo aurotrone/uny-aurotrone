@@ -4,13 +4,13 @@ import type { GatewayBrowserClient } from "../../api/gateway.ts";
 import type { ApplicationGateway } from "../../app/gateway.ts";
 import { landDueMemberOnNewSession, memberWelcomeOwner } from "./member-welcome.ts";
 
-const KEY = "ui.oId.memberWelcomeAnswered";
+const KEY = "ui.aurotroneId.memberWelcomeAnswered";
 
 afterEach(() => {
   localStorage.clear();
-  document.documentElement.removeAttribute("data-o-id-enabled");
-  document.documentElement.removeAttribute("data-o-control-ui-base-path");
-  delete window["__oTransport"];
+  document.documentElement.removeAttribute("data-aurotrone-id-enabled");
+  document.documentElement.removeAttribute("data-aurotrone-control-ui-base-path");
+  delete window["__aurotroneTransport"];
 });
 
 function arrive(displayName: string | null, answeredInProfile = false) {
@@ -102,9 +102,9 @@ it("is never due for a member who chose a name", async () => {
 });
 
 it("offers neither composer nor welcome on an unsettled tunnel connection until its status is known", async () => {
-  document.documentElement.setAttribute("data-o-id-enabled", "true");
-  document.documentElement.setAttribute("data-o-control-ui-base-path", "");
-  window["__oTransport"] = {} as never;
+  document.documentElement.setAttribute("data-aurotrone-id-enabled", "true");
+  document.documentElement.setAttribute("data-aurotrone-control-ui-base-path", "");
+  window["__aurotroneTransport"] = {} as never;
   const tunnel = arrive("Sam Rivera");
   expect(tunnel.owner.state.kind).toBe("pending");
   await vi.waitFor(() => expect(tunnel.owner.state.kind).toBe("none"));
@@ -143,9 +143,9 @@ it("lands a due member on a new session once, and only from the default landing"
 });
 
 it("offers the composer when the member's own profile cannot be read", async () => {
-  document.documentElement.setAttribute("data-o-id-enabled", "true");
-  document.documentElement.setAttribute("data-o-control-ui-base-path", "");
-  window["__oTransport"] = {} as never;
+  document.documentElement.setAttribute("data-aurotrone-id-enabled", "true");
+  document.documentElement.setAttribute("data-aurotrone-control-ui-base-path", "");
+  window["__aurotroneTransport"] = {} as never;
   const { owner, gateway } = arrive("sam.rivera");
   expect(owner.state.kind).toBe("pending");
   const loadSelfProfile = vi.fn(async () => {
@@ -161,7 +161,7 @@ it("asks again after a reconnect when the first status read was lost", async () 
   let listener = () => {};
   let statusReads = 0;
   const request = vi.fn(async (method: string) => {
-    if (method !== "oId.status") {
+    if (method !== "aurotroneId.status") {
       return { status: "ok", entries: {} };
     }
     statusReads += 1;

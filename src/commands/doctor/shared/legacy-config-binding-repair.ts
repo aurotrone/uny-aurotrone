@@ -3,7 +3,7 @@ import { AgentSelectionRequiredError } from "../../../agents/agent-scope-config.
 import { resolveReadOnlyChannelPluginsForConfig } from "../../../channels/plugins/read-only.js";
 import { projectLegacyAgentRosterEntries } from "../../../config/legacy.roster.js";
 import type { AgentRouteBinding } from "../../../config/types.agents.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { resolveChannelAccountEntry } from "../../../routing/account-lookup.js";
 import { resolveAgentRoute } from "../../../routing/resolve-route.js";
 import {
@@ -57,7 +57,7 @@ export function repairUnownedChannelAccountBindings({
   config: cfg,
   sourceConfigBeforeMigrations,
 }: {
-  config: OConfig;
+  config: AurotroneConfig;
   sourceConfigBeforeMigrations: unknown;
 }): DoctorConfigMutationResult & { warnings?: string[] } {
   const input = resolveChannelAccountBindingRepairInput(cfg);

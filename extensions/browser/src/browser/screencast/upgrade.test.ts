@@ -1,7 +1,7 @@
 import { once } from "node:events";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { WebSocket } from "o/plugin-sdk/websocket-runtime";
+import { WebSocket } from "aurotrone/plugin-sdk/websocket-runtime";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { screencastParams } from "./test-support.js";
 import * as tokens from "./tokens.js";

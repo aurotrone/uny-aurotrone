@@ -9,7 +9,7 @@ import { normalizeToolPolicyName } from "../agents/tool-policy-shared.js";
 import { resolveControlUiAllowedOrigins } from "../config/gateway-control-ui-origins.js";
 import { hasUnresolvedConfigPath, resolveConfigSecretRef } from "../config/resolution-facts.js";
 import type { GatewayAuthConfig } from "../config/types.gateway.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveAuthRateLimitPolicy } from "../gateway/auth-rate-limit.js";
 import { resolveGatewayAuthForConfig } from "../gateway/auth-resolve.js";
 import { resolveGatewayAuthTokenSourceConflict } from "../gateway/auth-token-source-conflict.js";
@@ -21,7 +21,7 @@ import type { SecurityAuditFinding } from "./audit.types.js";
 import { collectCoreInsecureOrDangerousFlags } from "./core-dangerous-config-flags.js";
 import { DEFAULT_GATEWAY_HTTP_TOOL_DENY } from "./dangerous-tools.js";
 
-type CollectDangerousConfigFlags = (cfg: OConfig) => string[];
+type CollectDangerousConfigFlags = (cfg: AurotroneConfig) => string[];
 
 type CollectGatewayConfigFindingsOptions = {
   collectDangerousConfigFlags?: CollectDangerousConfigFlags;
@@ -29,8 +29,8 @@ type CollectGatewayConfigFindingsOptions = {
 };
 
 export function collectGatewayConfigFindings(
-  cfg: OConfig,
-  sourceConfig: OConfig,
+  cfg: AurotroneConfig,
+  sourceConfig: AurotroneConfig,
   env: NodeJS.ProcessEnv,
   options: CollectGatewayConfigFindingsOptions = {},
 ): SecurityAuditFinding[] {

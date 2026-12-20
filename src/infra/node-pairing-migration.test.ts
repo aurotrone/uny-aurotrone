@@ -13,7 +13,7 @@ import { getPairedDevice } from "./device-pairing.js";
 import { migrateLegacyNodePairingStore } from "./node-pairing-migration.js";
 import { resolvePairingPaths } from "./pairing-files.js";
 
-const state = usePairingState("o-node-pairing-migration-");
+const state = usePairingState("aurotrone-node-pairing-migration-");
 
 const deviceId = "canonical-node";
 async function fixture() {

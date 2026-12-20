@@ -1,6 +1,6 @@
 import ConcurrencyExtras
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
 @testable import Aurotrone
 
@@ -51,10 +51,10 @@ struct ComputerControlSettingsTests {
                     commands: [],
                     computerUse: MacNodeModeCoordinator.computerUseDescriptor(
                         provider: .peekaboo,
-                        commands: [OScreenCommand.snapshot.rawValue, OComputerCommand.act.rawValue],
+                        commands: [AurotroneScreenCommand.snapshot.rawValue, AurotroneComputerCommand.act.rawValue],
                         workerManifest: nil),
                     permissions: [:],
-                    clientId: "o-macos",
+                    clientId: "aurotrone-macos",
                     clientMode: "node",
                     clientDisplayName: name,
                     deviceIdentityProfile: .node,
@@ -138,7 +138,7 @@ struct ComputerControlSettingsTests {
 
     @Test func `bundled CUA locator accepts only a regular executable and never follows a symlink`() throws {
         let root = FileManager.default.temporaryDirectory
-            .appendingPathComponent("o-cua-artifact-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurotrone-cua-artifact-\(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager.default.removeItem(at: root) }
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         let binary = root.appendingPathComponent(CuaDriverArtifact.resourceName)
@@ -156,8 +156,8 @@ struct ComputerControlSettingsTests {
 
     @Test func `CUA worker endpoint uses versioned JSON with escaped paths`() throws {
         let endpoint = CuaDriverWorkerEndpoint(
-            socketPath: #"/tmp/o-"quoted"/cua.sock"#,
-            binaryPath: #"/Applications/O\Test.app/Contents/Resources/cua-driver"#)
+            socketPath: #"/tmp/aurotrone-"quoted"/cua.sock"#,
+            binaryPath: #"/Applications/Aurotrone\Test.app/Contents/Resources/cua-driver"#)
 
         let value = try endpoint.environmentValue()
         let decoded = try #require(

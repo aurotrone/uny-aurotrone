@@ -1,15 +1,15 @@
 #if os(macOS)
 import Foundation
-import OProtocol
+import AurotroneProtocol
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @MainActor
 struct ChatSessionSidebarBatchTests {
     private func connection(
         scopes: [String] = ["operator.admin"],
         personal: Bool = true,
-        request: @escaping (OChatGatewayRequest) async throws -> Data) throws -> OSessionMenuConnection
+        request: @escaping (AurotroneChatGatewayRequest) async throws -> Data) throws -> AurotroneSessionMenuConnection
     {
         let hello = try JSONDecoder().decode(HelloOk.self, from: JSONSerialization.data(withJSONObject: [
             "type": "hello-ok", "protocol": 3, "server": [:],
@@ -35,13 +35,13 @@ struct ChatSessionSidebarBatchTests {
             openWindow: { _ in })
     }
 
-    private func row(_ index: Int, fields: [String: Any] = [:]) throws -> OChatSessionEntry {
+    private func row(_ index: Int, fields: [String: Any] = [:]) throws -> AurotroneChatSessionEntry {
         let wire: [String: Any] = ["key": "agent:bulk:thread-\(index)", "sessionId": "id-\(index)", "agentId": "old"]
-        return try JSONDecoder().decode(OChatSessionEntry.self, from: JSONSerialization.data(
+        return try JSONDecoder().decode(AurotroneChatSessionEntry.self, from: JSONSerialization.data(
             withJSONObject: wire.merging(fields) { _, value in value }))
     }
 
-    private func params(_ request: OChatGatewayRequest) throws -> [String: Any] {
+    private func params(_ request: AurotroneChatGatewayRequest) throws -> [String: Any] {
         try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(request.params)) as? [String: Any])
     }
 
@@ -51,7 +51,7 @@ struct ChatSessionSidebarBatchTests {
         ])
     }
 
-    private func pinPatch(_ request: OChatGatewayRequest) throws -> [String] {
+    private func pinPatch(_ request: AurotroneChatGatewayRequest) throws -> [String] {
         let params = try self.params(request)
         #expect(request.method == "users.prefs.set")
         #expect(Set(params.keys) == ["entries", "expectedEntries"])
@@ -69,7 +69,7 @@ struct ChatSessionSidebarBatchTests {
         let batch = ChatSessionSidebarBatch()
         try await batch.refreshPins(connection)
         #expect(batch.sidebarEntries == ["session:b", "session:a"])
-        await #expect(throws: OPersonalPinError.self) {
+        await #expect(throws: AurotronePersonalPinError.self) {
             try await batch.movePin(key: "a", target: "b", after: false, connection: connection)
         }
         #expect(methods == ["config.get"])
@@ -109,7 +109,7 @@ struct ChatSessionSidebarBatchTests {
     @Test func `a self move is already satisfied only if its pin still exists`() throws {
         let entries = ["session:a", "route:usage", "session-rail:b"].map(AnyCodable.init)
         #expect(try ChatSessionSidebarBatch.movingPin(entries, key: "a", target: "a", after: true) == entries)
-        #expect(throws: OPersonalPinError.placementChanged) {
+        #expect(throws: AurotronePersonalPinError.placementChanged) {
             try ChatSessionSidebarBatch.movingPin(entries, key: "b", target: "b", after: true)
         }
     }
@@ -284,7 +284,7 @@ struct ChatSessionSidebarBatchTests {
         #expect(batch.notices.isEmpty)
 
         let target = source == "a" ? "b" : "a"
-        await #expect(throws: OPersonalPinError.placementChanged) {
+        await #expect(throws: AurotronePersonalPinError.placementChanged) {
             try await batch.movePin(key: source, target: target, after: false, connection: connection)
         }
         #expect(batch.notices == [String(localized: "Pin placement changed. Refresh the list and retry.")])
@@ -395,7 +395,7 @@ struct ChatSessionSidebarBatchTests {
         #expect(targets.sorted() == ["ops", "research"])
         #expect(deleted == [research])
         #expect(batch.errors.count == 1)
-        #expect(batch.errors[OChatSessionSidebarData.identity(ops)] != nil)
+        #expect(batch.errors[AurotroneChatSessionSidebarData.identity(ops)] != nil)
     }
 
     @Test func `missing personal identity clears the old display and refuses a drag without a write`() async throws {
@@ -494,7 +494,7 @@ struct ChatSessionSidebarBatchTests {
             count: 3))
         #expect(sizes == [100, 100, 5])
         #expect(success == rows.filter { $0.key != rows[101].key })
-        #expect(batch.errors == [OChatSessionSidebarData.identity(rows[101]): "Thread replaced"])
+        #expect(batch.errors == [AurotroneChatSessionSidebarData.identity(rows[101]): "Thread replaced"])
         #expect(groupNames.contains("Launch"))
     }
 
@@ -508,7 +508,7 @@ struct ChatSessionSidebarBatchTests {
         let batch = ChatSessionSidebarBatch()
         #expect(await batch.run(.newGroup("Launch"), rows: rows, mainKey: "main", connection: connection).isEmpty)
         #expect(calls == 0)
-        #expect(Set(batch.errors.keys) == Set(rows.map(OChatSessionSidebarData.identity)))
+        #expect(Set(batch.errors.keys) == Set(rows.map(AurotroneChatSessionSidebarData.identity)))
     }
 
     @Test func `failed new group catalog write reports every captured row without assigning any`() async throws {
@@ -522,7 +522,7 @@ struct ChatSessionSidebarBatchTests {
         let batch = ChatSessionSidebarBatch()
         #expect(await batch.run(.newGroup("Launch"), rows: rows, mainKey: "main", connection: connection).isEmpty)
         #expect(methods == ["sessions.groups.list", "sessions.groups.put"])
-        #expect(Set(batch.errors.keys) == Set(rows.map(OChatSessionSidebarData.identity)))
+        #expect(Set(batch.errors.keys) == Set(rows.map(AurotroneChatSessionSidebarData.identity)))
     }
 
     @Test func `existing group names skip writes and ordinary moves skip catalog requests`() async throws {
@@ -577,7 +577,7 @@ struct ChatSessionSidebarBatchTests {
         #expect(success.count == 204)
         #expect(success.first?.key == rows.first?.key)
         #expect(success.last?.key == rows.last?.key)
-        #expect(batch.errors == [OChatSessionSidebarData.identity(rows[101]): "Thread replaced"])
+        #expect(batch.errors == [AurotroneChatSessionSidebarData.identity(rows[101]): "Thread replaced"])
     }
 
     @Test func `later chunk failure keeps completed rows and identifies every undispatched row`() async throws {
@@ -594,14 +594,14 @@ struct ChatSessionSidebarBatchTests {
         let success = await batch.run(.category("Research"), rows: rows, mainKey: "main", connection: connection)
         #expect(calls == 2)
         #expect(success.map(\.key) == Array(rows.prefix(100)).map(\.key))
-        #expect(Set(batch.errors.keys) == Set(rows.dropFirst(100).map(OChatSessionSidebarData.identity)))
+        #expect(Set(batch.errors.keys) == Set(rows.dropFirst(100).map(AurotroneChatSessionSidebarData.identity)))
     }
 
     @Test func `lifecycle preflight rejects incomplete selection and allows running or archived roots`() async throws {
         let running = try self.row(0, fields: ["hasActiveRun": true])
         let missing = try self.row(1, fields: ["sessionId": NSNull()])
         let archived = try self.row(2, fields: ["archived": true])
-        var requests: [OChatGatewayRequest] = []
+        var requests: [AurotroneChatGatewayRequest] = []
         let connection = try self.connection { request in
             requests.append(request)
             let targets = try #require(self.params(request)["targets"] as? [[String: Any]])
@@ -660,7 +660,7 @@ struct ChatSessionSidebarBatchTests {
         }
         let batch = ChatSessionSidebarBatch()
         #expect(await batch.run(.delete, rows: rows, mainKey: "main", connection: connection) == [rows[0]])
-        #expect(Set(batch.errors.keys) == [OChatSessionSidebarData.identity(rows[1])])
+        #expect(Set(batch.errors.keys) == [AurotroneChatSessionSidebarData.identity(rows[1])])
         #expect(batch.notices.count == 1)
         #expect(batch.notices[0].contains("/fixture/release"))
     }
@@ -709,7 +709,7 @@ struct ChatSessionSidebarBatchTests {
             Data(#"{"ok":true,"key":"agent:bulk:thread-0","deleted":false,"archived":[]}"#.utf8)
         }
         #expect(await batch.run(.delete, rows: [rows[0]], mainKey: "main", connection: connection).isEmpty)
-        #expect(Set(batch.errors.keys) == [OChatSessionSidebarData.identity(rows[0])])
+        #expect(Set(batch.errors.keys) == [AurotroneChatSessionSidebarData.identity(rows[0])])
     }
 
     @Test(arguments: ["group:Ops", "recent"])
@@ -717,7 +717,7 @@ struct ChatSessionSidebarBatchTests {
         let pinned = try self.row(0, fields: ["pinned": true, "category": "Research"])
         let suite = "LegacyCategoryDrop.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
-        let model = OChatViewModel(
+        let model = AurotroneChatViewModel(
             sessionKey: pinned.key,
             transport: TestChatTransport(historyResponses: []),
             activeAgentId: "bulk",
@@ -728,9 +728,9 @@ struct ChatSessionSidebarBatchTests {
         }
         model.sessions = [pinned]
         let batch = ChatSessionSidebarBatch()
-        var requests: [OChatGatewayRequest] = []
+        var requests: [AurotroneChatGatewayRequest] = []
         func sidebar(methods: Set<String>, scopes: Set<String>) -> ChatSessionSidebar {
-            let connection = OSessionMenuConnection(
+            let connection = AurotroneSessionMenuConnection(
                 methods: methods,
                 scopes: scopes,
                 isCurrent: { true },
@@ -771,7 +771,7 @@ struct ChatSessionSidebarBatchTests {
 
     @Test func `drop destinations distinguish unpin from category removal and reject nonpinnable roots`() throws {
         let pinned = try self.row(0, fields: ["pinned": true, "category": "Research"])
-        func patch(_ row: OChatSessionEntry, _ section: String) throws -> NSDictionary? {
+        func patch(_ row: AurotroneChatSessionEntry, _ section: String) throws -> NSDictionary? {
             guard case let .mutation(value)? = ChatSessionSidebarBatch.drop(row, section: section),
                   let value else { return nil }
             return try JSONSerialization.jsonObject(with: JSONEncoder().encode(value)) as? NSDictionary
@@ -812,7 +812,7 @@ struct ChatSessionSidebarBatchTests {
         let source = try self.row(1, fields: ["agentId": "bulk"])
         let suite = "NamedPinDrop.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
-        let model = OChatViewModel(
+        let model = AurotroneChatViewModel(
             sessionKey: target.key,
             transport: TestChatTransport(historyResponses: []),
             activeAgentId: "bulk",

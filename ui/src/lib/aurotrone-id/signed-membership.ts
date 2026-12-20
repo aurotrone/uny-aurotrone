@@ -1,7 +1,7 @@
 import {
   canonicalize,
   type JsonValue,
-} from "../../../../packages/o-id-protocol/src/index.ts";
+} from "../../../../packages/aurotrone-id-protocol/src/index.ts";
 import { webKitHostWindow } from "../../app/native-webkit-bridge.ts";
 import type { AccessRequest } from "../../pages/access/access-host.ts";
 import { listen } from "../reactive/listener.ts";
@@ -29,7 +29,7 @@ function isNativeSigner(
 
 function nativeMembershipHandler(): unknown {
   const handlers = webKitHostWindow()?.webkit?.messageHandlers;
-  return handlers && Reflect.get(handlers, "oIdSignMembership");
+  return handlers && Reflect.get(handlers, "aurotroneIdSignMembership");
 }
 
 export function isNativeMembershipDashboard() {
@@ -63,7 +63,7 @@ function nativeMembershipSigner() {
 
 export async function signedMembership<T>(
   request: AccessRequest,
-  method: "oId.membership" | "oId.enrollment.approve",
+  method: "aurotroneId.membership" | "aurotroneId.enrollment.approve",
   params: Record<string, JsonValue>,
   review?: { request: JsonValue; role?: string },
 ) {
@@ -72,7 +72,7 @@ export async function signedMembership<T>(
   if (!native && (!controller || new URL(controller.scriptURL).pathname !== "/_loader/sw.js")) {
     return request<T>(method, params);
   }
-  const { statement } = await request<{ statement: Statement }>("oId.membership", {
+  const { statement } = await request<{ statement: Statement }>("aurotroneId.membership", {
     action: "prepare",
     method,
     params,

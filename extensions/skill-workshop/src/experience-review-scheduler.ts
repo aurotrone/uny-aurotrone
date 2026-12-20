@@ -1,14 +1,14 @@
-import { pruneMapToMaxSize } from "o/plugin-sdk/collection-runtime";
-import { runInDetachedAsyncContext } from "o/plugin-sdk/concurrency-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { isIncognitoSessionKey } from "o/plugin-sdk/routing";
+import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
+import { runInDetachedAsyncContext } from "aurotrone/plugin-sdk/concurrency-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { isIncognitoSessionKey } from "aurotrone/plugin-sdk/routing";
 import {
   isExpectedRunCancellation,
   isInternalSessionEffectsKey,
   resolveFailoverReasonFromError,
-} from "o/plugin-sdk/skill-workshop-host-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/skill-workshop-host-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveSkillWorkshopConfig } from "./config.js";
 import type { ReviewedSkillUse } from "./experience-review-prompt.js";
 import { workshopLog } from "./runtime.js";
@@ -54,7 +54,7 @@ type ExperienceReviewAgentContext = {
 export type SkillExperienceReviewParams = {
   event: ExperienceReviewAgentEndEvent;
   ctx: ExperienceReviewAgentContext;
-  config: OConfig;
+  config: AurotroneConfig;
   source?: ExperienceReviewSource;
   workshopMutated?: boolean;
 };
@@ -62,7 +62,7 @@ export type SkillExperienceReviewParams = {
 export type ExperienceReviewCandidate = {
   readOnly?: boolean;
   ctx: Pick<ExperienceReviewAgentContext, "runId">;
-  config: OConfig;
+  config: AurotroneConfig;
   source: ExperienceReviewSource;
   usedSkills?: ExperienceReviewAgentEndEvent["skillsUsed"];
   turnAborted?: boolean;

@@ -21,9 +21,9 @@ function makeApp(
     CFBundleShortVersionString: "2026.6.16",
   },
 ): string {
-  const dir = mkdtempSync(path.join(tmpdir(), "o-create-dmg-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "aurotrone-create-dmg-"));
   tempDirs.push(dir);
-  const app = path.join(dir, "O.app");
+  const app = path.join(dir, "Aurotrone.app");
   const contents = path.join(app, "Contents");
   mkdirSync(contents, { recursive: true });
   const dict = Object.entries(entries)
@@ -38,7 +38,7 @@ function makeApp(
 }
 
 function makeFakeDmgTools() {
-  const dir = mkdtempSync(path.join(tmpdir(), "o-create-dmg-tools-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "aurotrone-create-dmg-tools-"));
   tempDirs.push(dir);
   const bin = path.join(dir, "bin");
   const hdiutilLog = path.join(dir, "hdiutil.log");
@@ -174,10 +174,10 @@ function runScript(args: string[], env: NodeJS.ProcessEnv = {}) {
 
 function fixture(subdirectory = "") {
   const app = makeApp();
-  const root = mkdtempSync(path.join(tmpdir(), "o-create-dmg-output-"));
+  const root = mkdtempSync(path.join(tmpdir(), "aurotrone-create-dmg-output-"));
   tempDirs.push(root);
   const outputDir = path.join(root, subdirectory);
-  const output = path.join(outputDir, "O.dmg");
+  const output = path.join(outputDir, "Aurotrone.dmg");
   const tools = makeFakeDmgTools();
   return {
     outputDir,
@@ -194,7 +194,7 @@ function expectPrivateDmgMount(log: string): string {
   if (!runRoot || !mountPoint) {
     throw new Error("Expected a DMG attach command with image and mount paths");
   }
-  expect(path.relative(tmpdir(), runRoot)).toMatch(/^o-dmg\.[^/]+$/);
+  expect(path.relative(tmpdir(), runRoot)).toMatch(/^aurotrone-dmg\.[^/]+$/);
   expect(mountPoint).toBe(path.join(runRoot, "mount"));
   const detachTargets = Array.from(
     log.matchAll(/^detach (.+?)(?: -(?:quiet|force))?$/gm),
@@ -218,7 +218,7 @@ describe("create-dmg plist validation", () => {
     const script = readFileSync(scriptPath, "utf8");
     expect(script).toContain('DMG_LIMITS_PATH="$DMG_TEMP/resize-limits.txt"');
     expect(script).toContain('hdiutil resize -limits "$DMG_RW_PATH" >"$DMG_LIMITS_PATH"');
-    expect(script).not.toContain("/tmp/o-dmg-limits.txt");
+    expect(script).not.toContain("/tmp/aurotrone-dmg-limits.txt");
   });
 
   it.runIf(process.platform === "darwin")(
@@ -239,7 +239,7 @@ describe.runIf(process.platform === "darwin")("create-dmg ownership boundaries",
     "publishes to %s without touching caller siblings",
     (subdirectory) => {
       const { outputDir, output, tools, run } = fixture(subdirectory);
-      const sibling = path.join(outputDir, "O-rw.dmg");
+      const sibling = path.join(outputDir, "Aurotrone-rw.dmg");
       if (!subdirectory) {
         writeFileSync(output, "previous output", "utf8");
         writeFileSync(sibling, "caller owned", "utf8");

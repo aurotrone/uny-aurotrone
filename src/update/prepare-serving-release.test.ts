@@ -25,10 +25,10 @@ import {
 } from "../infra/update-runner-git-candidate.test-support.js";
 import * as processExec from "../process/exec.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { runReleaseUpdateCli } from "./cli.js";
 import * as installationIdentity from "./installation-identity.js";
 import * as prepareGitModule from "./prepare-git.js";
@@ -83,13 +83,13 @@ async function selectedRelease(failBuild = false) {
   await switchLink(path.relative(prefix, serving));
   await fs.appendFile(packagePath, "\n ");
   await fs.writeFile(path.join(fixture.checkout, "local-work.txt"), "uncommitted owner work\n");
-  openOStateDatabase({ env: process.env });
+  openAurotroneStateDatabase({ env: process.env });
   return { ...fixture, git, packagePath, prefix, serving, servingSha, updater, targetSha };
 }
 
 afterEach(async () => {
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
 });
 
 it.each([
@@ -141,7 +141,7 @@ it.each([
     await fs.writeFile(path.join(serving, added), "module.exports = 'local';\n");
     let releaseRoot = "";
     const git = (...args: string[]) => exec("git", ["-C", checkout, ...args]);
-    openOStateDatabase({ env: process.env });
+    openAurotroneStateDatabase({ env: process.env });
     if (selectedPackage) {
       const { runId } = await createUpdateRunAsync({ trigger: "cli", target: { kind: "package" } });
       await switchLink(serving);
@@ -151,7 +151,7 @@ it.each([
         phase: publication === "restored-package" ? "rolled-back" : "committed",
         target:
           publication === "restored-package"
-            ? "releases/failed/o"
+            ? "releases/failed/aurotrone"
             : path.relative(prefix, serving),
         previous:
           publication === "restored-package"
@@ -272,7 +272,7 @@ it("refuses full integrity on a forward switch without publishing or replaying e
   vi.spyOn(shared, "resolveUpdateRoot").mockResolvedValue(serving);
   await repository(false, ">=1", true);
   const releaseRoot = path.join(resolvePrefix(), "releases");
-  openOStateDatabase({ env: process.env });
+  openAurotroneStateDatabase({ env: process.env });
   const before = await listUpdateRunsAsync();
   for (const reapplyLocalOverrides of [false, true]) {
     const opts = {
@@ -327,7 +327,7 @@ it.each(["unbuildable", "older-schema"] as const)(
     await writeFixtureFiles(serving, {
       "package.json": JSON.stringify({ name: "aurotrone", version: servingVersion }),
     });
-    openOStateDatabase({ env: process.env });
+    openAurotroneStateDatabase({ env: process.env });
     const { runId } = await createUpdateRunAsync({ trigger: "cli" });
     const outcome = await prepareUpdate({
       runId,
@@ -362,7 +362,7 @@ it("replaces an unstarted first dev switch when the package switches to dev agai
   await writeFixtureFiles(serving, {
     "package.json": JSON.stringify({ name: "aurotrone", version: servingVersion }),
   });
-  openOStateDatabase({ env: process.env });
+  openAurotroneStateDatabase({ env: process.env });
   vi.spyOn(prepareGitModule, "prepareGit").mockImplementation(async (params) => {
     const releaseRoot = path.join(params.staging, "aurotrone");
     await exec("git", ["-C", checkout, "worktree", "add", "--detach", releaseRoot, sha]);
@@ -444,7 +444,7 @@ describe("preparing the selected Git release", () => {
     vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
     vi.stubEnv("GIT_COMMIT", "a".repeat(40));
     const { checkout, sha } = await repository(false, ">=1", true);
-    openOStateDatabase({ env: process.env });
+    openAurotroneStateDatabase({ env: process.env });
     const { runId } = await createUpdateRunAsync({ trigger: "cli" });
     const result = await prepareUpdate({
       runId,
@@ -647,7 +647,7 @@ describe("preparing the selected Git release", () => {
 
       vi.stubEnv("GIT_COMMIT", selection === "pinned" ? base : upstream);
       vi.stubEnv("GIT_COMMITTER_DATE", "2026-11-29T01:00:00Z");
-      openOStateDatabase({ env: process.env });
+      openAurotroneStateDatabase({ env: process.env });
       const run = await createUpdateRunAsync({ trigger: "cli" });
       const update = {
         runningRoot: checkout,
@@ -678,7 +678,7 @@ describe("preparing the selected Git release", () => {
       });
       const head = await git(release, "rev-parse", "HEAD");
       expect(await git(release, "show", "-s", "--format=%cn <%ce>", head)).toBe(
-        noIdentity ? "Aurotrone <o@localhost>" : "Prepare Fixture <prepare@example.invalid>",
+        noIdentity ? "Aurotrone <aurotrone@localhost>" : "Prepare Fixture <prepare@example.invalid>",
       );
       if (noIdentity) {
         await expect(git(checkout, "var", "GIT_COMMITTER_IDENT")).rejects.toMatchObject({
@@ -887,7 +887,7 @@ describe("preparing the selected Git release", () => {
       const stateAlias = path.join(root, "state-alias");
       await fs.symlink(path.dirname(prefix), stateAlias);
       vi.stubEnv("AUROTRONE_STATE_DIR", stateAlias);
-      const launcher = path.join(resolvePrefix(), "o-launcher.mjs");
+      const launcher = path.join(resolvePrefix(), "aurotrone-launcher.mjs");
       await fs.writeFile(launcher, "// resident launcher fixture\n");
       const current = path.relative(prefix, serving);
       await writeTrial({
@@ -907,7 +907,7 @@ describe("preparing the selected Git release", () => {
       await fs.writeFile(pinned, "");
       const alias = path.join(root, "gateway-entry");
       await fs.symlink(pinned, alias);
-      const sourcePath = path.join(root, ".config/systemd/user/o-gateway.service");
+      const sourcePath = path.join(root, ".config/systemd/user/aurotrone-gateway.service");
       const dropIn = sourcePath + ".d/operator.conf";
       const override = `[Service]\nExecStart=\nExecStart=${node} ${alias} gateway\n`;
       await fs.mkdir(path.dirname(dropIn), { recursive: true });
@@ -940,7 +940,7 @@ describe("preparing the selected Git release", () => {
       });
       expect(blocked.result).toMatchObject({ message: expect.stringContaining(launcher) });
       expect(blocked.record?.origin.nextAction).toContain(
-        "~/state-alias/git-install/o-launcher.mjs",
+        "~/state-alias/git-install/aurotrone-launcher.mjs",
       );
       expect(blocked.record?.origin.nextAction).toContain("drop-in");
       expect(blocked.record?.steps.filter(({ step }) => step.startsWith("prepare:"))).toEqual([]);
@@ -1044,7 +1044,7 @@ describe("preparing the selected Git release", () => {
       });
       await fs.writeFile(
         path.join(restored, ".aurotrone-launcher"),
-        `${path.join(fixture.prefix, state === "foreign-marker" ? "other-launcher.mjs" : "o-launcher.mjs")}\n`,
+        `${path.join(fixture.prefix, state === "foreign-marker" ? "other-launcher.mjs" : "aurotrone-launcher.mjs")}\n`,
       );
       await switchLink(path.relative(fixture.prefix, restored));
       await writeTrial({
@@ -1196,7 +1196,7 @@ describe("preparing the selected Git release", () => {
       path.join(serving, "package.json"),
       JSON.stringify({ name: "aurotrone", version: servingVersion }),
     );
-    openOStateDatabase({ env: process.env });
+    openAurotroneStateDatabase({ env: process.env });
     await switchLink(serving);
     const pendingRun = await createUpdateRunAsync({
       trigger: "cli",
@@ -1206,7 +1206,7 @@ describe("preparing the selected Git release", () => {
       v: 2,
       runId: pendingRun.runId,
       phase: "pending",
-      target: "releases/staged-dev/o",
+      target: "releases/staged-dev/aurotrone",
       previous: path.relative(prefix, serving),
       version: targetVersion,
       createdAt: 0,
@@ -1217,7 +1217,7 @@ describe("preparing the selected Git release", () => {
     vi.spyOn(targetModule, "resolveTarget").mockResolvedValueOnce({
       kind: "package",
       version: servingVersion,
-      spec: `o@${servingVersion}`,
+      spec: `aurotrone@${servingVersion}`,
     });
     const backRun = await createUpdateRunAsync({
       trigger: "cli",

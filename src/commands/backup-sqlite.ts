@@ -4,7 +4,7 @@ import { terminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { resolveConfiguredAgentId } from "../agents/agent-scope-config.js";
 import { throwExpectedCliError } from "../cli/expected-cli-error.js";
 import { captureRuntimeConfigAsyncReader, resolveStateDir } from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { isSqliteCorruptionError } from "../infra/sqlite-error-diagnostics.js";
 import { assertNotUpdateCapturePath } from "../infra/update-capture-paths.js";
@@ -13,7 +13,7 @@ import { type RuntimeEnv, writeRuntimeJson } from "../runtime.js";
 import { readBackupEngine } from "../snapshot/database-backup.js";
 import { createLocalSqliteSnapshotProvider } from "../snapshot/local-repository.js";
 import type { SnapshotDatabaseManifest } from "../snapshot/snapshot-provider.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { shortenHomePath } from "../utils.js";
 import {
   recordBackupOutcomeBestEffort,
@@ -37,7 +37,7 @@ export async function backupSqliteCreateCommand(
   options: BackupSqliteCreateOptions,
 ) {
   const repositoryPath = resolveRequiredBackupPath(options.repository, "--repository");
-  const globalPath = options.global === true ? resolveOStateSqlitePath() : undefined;
+  const globalPath = options.global === true ? resolveAurotroneStateSqlitePath() : undefined;
   if (globalPath) {
     assertNotUpdateCapturePath(globalPath, resolveStateDir());
   }
@@ -170,7 +170,7 @@ export async function backupSqliteRestoreCommand(
 
 async function resolveSnapshotDatabase(
   options: BackupSqliteCreateOptions,
-  config: OConfig,
+  config: AurotroneConfig,
   globalPath: string | undefined,
 ) {
   const rawAgentId = options.agent?.trim();

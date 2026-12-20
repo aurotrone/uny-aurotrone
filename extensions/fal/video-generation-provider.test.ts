@@ -1,14 +1,14 @@
-import { MAX_TIMER_TIMEOUT_MS } from "o/plugin-sdk/number-runtime";
-import * as providerAuth from "o/plugin-sdk/provider-auth-runtime";
-import type { VideoGenerationRequest } from "o/plugin-sdk/video-generation";
-import { generateVideo as generateRuntimeVideo } from "o/plugin-sdk/video-generation-runtime";
+import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
+import * as providerAuth from "aurotrone/plugin-sdk/provider-auth-runtime";
+import type { VideoGenerationRequest } from "aurotrone/plugin-sdk/video-generation";
+import { generateVideo as generateRuntimeVideo } from "aurotrone/plugin-sdk/video-generation-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildFalVideoGenerationProvider } from "./video-generation-provider.js";
 
 const { fetchGuardMock } = vi.hoisted(() => ({ fetchGuardMock: vi.fn() }));
 
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
   fetchWithSsrFGuard: fetchGuardMock,
 }));
 

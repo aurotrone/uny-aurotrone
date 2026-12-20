@@ -11,7 +11,7 @@ it("keeps serialized Gateway globals and storage out of the host realm", ({ gate
     "WebSocket",
     "JSON5",
     "__AUROTRONE_CONTROL_UI_BASE_PATH__",
-    "oControlUiE2eGateway",
+    "aurotroneControlUiE2eGateway",
   ];
   const descriptors = () => keys.map((key) => Object.getOwnPropertyDescriptor(globalThis, key));
   const before = descriptors();
@@ -21,7 +21,7 @@ it("keeps serialized Gateway globals and storage out of the host realm", ({ gate
 
   expect(gatewayPage.window).not.toBe(globalThis.window);
   expect(
-    Object.getOwnPropertyDescriptor(gatewayPage.window, "oControlUiE2eGateway")?.value,
+    Object.getOwnPropertyDescriptor(gatewayPage.window, "aurotroneControlUiE2eGateway")?.value,
   ).toBeDefined();
   expect(descriptors()).toEqual(before);
   expect(Object.entries(sessionStorage)).toEqual(hostStorage);
@@ -70,7 +70,7 @@ it("retires queued Gateway work and listeners when its page closes", async ({ ga
     setTimeout(resolve, 0);
   });
 
-  expect(storage.getItem("o.control-ui-e2e.configState")).toBeNull();
+  expect(storage.getItem("aurotrone.control-ui-e2e.configState")).toBeNull();
   expect(responses).toEqual([]);
   expect(listenerCalls).toBe(0);
 });

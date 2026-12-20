@@ -106,9 +106,9 @@ const nativeRequire = createRequire(import.meta.url);
 import.meta.require = (specifier) => { loaded.push(specifier); return nativeRequire(specifier); };
 const embedded = (specifier) => specifier === "node:path" ? ${JSON.stringify(override)} : undefined;
 const commonJsEntries = new Set();
-globalThis.__oStandaloneNativeResolve = () => undefined;
+globalThis.__aurotroneStandaloneNativeResolve = () => undefined;
 ${adapter.bootstrap.replace(replacement.search, replacement.replacement)}
-const load = globalThis.__oStandaloneCreateRequire(createRequire, import.meta.url);
+const load = globalThis.__aurotroneStandaloneCreateRequire(createRequire, import.meta.url);
 const before = loaded.slice();
 const answer = load("node:vm").runInNewContext("6 * 7");
 const file = load("./plain.cjs").value;
@@ -196,7 +196,7 @@ module.exports = value => value + " transformed";`;
         commonJsEntries: new Set(),
         embedded: (target: string) =>
           target === imageEntry ? imageEntry : embeddedPaths[path.relative(relocated, target)],
-        __oStandaloneRootUrl: pathToFileURL(relocated + path.sep).href,
+        __aurotroneStandaloneRootUrl: pathToFileURL(relocated + path.sep).href,
       });
       vm.runInContext(
         adapter.bootstrap

@@ -98,7 +98,7 @@ describe("buildAgentHarnessBasePrompt", () => {
     );
 
     expect(buildAgentHarnessBasePrompt({ toolNames, promptMode: "none" })).toBe(
-      "You are a personal assistant running inside O.",
+      "You are a personal assistant running inside Aurotrone.",
     );
   });
 });

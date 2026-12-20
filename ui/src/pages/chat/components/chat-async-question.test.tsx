@@ -52,11 +52,11 @@ function historicalQuestion(
     { title: "Which audience?", options: ["Engineers", "Everyone"] },
   ],
 ) {
-  return { role: "assistant", oAsyncDelivery: { itemId, questions } };
+  return { role: "assistant", aurotroneAsyncDelivery: { itemId, questions } };
 }
 
 function persisted<T>(message: T, id: string, seq: number, replyToId?: string) {
-  return { ...message, __o: { id, seq, replyToId } };
+  return { ...message, __aurotrone: { id, seq, replyToId } };
 }
 
 function question(itemId = "question-1", runId?: string) {
@@ -75,7 +75,7 @@ function terminal(runId?: string) {
     phase: "final_answer",
     stopReason: "stop",
     content: "Finished the requested work.",
-    __o: { id: `final-${runId ?? "legacy"}`, runTerminal: true },
+    __aurotrone: { id: `final-${runId ?? "legacy"}`, runTerminal: true },
   };
 }
 
@@ -164,12 +164,12 @@ it.each([
   { stopReason: "error" },
   { stopReason: "toolUse" },
   { phase: "commentary" },
-  { oAbort: { aborted: true } },
+  { aurotroneAbort: { aborted: true } },
   { provenance: { kind: "inter_session", sourceTool: "sessions_send" } },
   {
-    oStreamFallback: { source: "segment", itemId: "streaming", replacementText: "Working" },
+    aurotroneStreamFallback: { source: "segment", itemId: "streaming", replacementText: "Working" },
   },
-  { __o: { mirrorOrigin: "codex-app-server" } },
+  { __aurotrone: { mirrorOrigin: "codex-app-server" } },
 ])("does not retire reminders on an unsuccessful or nonterminal reply: %j", (overrides) => {
   expectPending(
     [question("old", "run-1"), terminal("run-1"), { ...terminal("run-2"), ...overrides }],
@@ -182,7 +182,7 @@ it("does not mistake an async final-answer item for a later run completion", () 
     present([
       question("old", "run-1"),
       terminal("run-1"),
-      { ...question("new", "run-2"), __o: { runTerminal: true } },
+      { ...question("new", "run-2"), __aurotrone: { runTerminal: true } },
     ]).pending,
   ).toHaveLength(2);
 });
@@ -194,7 +194,7 @@ it("requires a completed later human turn when old questions lack run identity",
   expectPending(
     [
       ...initial,
-      { ...user("One more constraint."), __o: { steerTargetRunId: "run-1" } },
+      { ...user("One more constraint."), __aurotrone: { steerTargetRunId: "run-1" } },
       terminal(),
     ],
     1,
@@ -259,7 +259,7 @@ it.each(["answered", "failed"] as const)(
     const submit = vi.fn(() => pending.promise);
     const state = presentationState();
     state.transcriptRenderContext.onAsyncQuestionSubmit = submit;
-    const questions = question().oAsyncDelivery;
+    const questions = question().aurotroneAsyncDelivery;
     const draw = () => {
       mounted = mountSolid(
         () => {
@@ -341,7 +341,7 @@ it("keeps a persisted answer resolved across remount and reconnect and displays 
   for (const epoch of [1, 2]) {
     const presentation = historyPresentation([historicalQuestion(), historicalAnswer], epoch);
     expect(presentation.pending).toEqual([]);
-    drawSummary(historicalQuestion().oAsyncDelivery, presentation);
+    drawSummary(historicalQuestion().aurotroneAsyncDelivery, presentation);
     expect(container.textContent).toContain("Everyone");
   }
 });
@@ -393,7 +393,7 @@ it("restores every answer in a multi-question submission with UTF-8-bounded quot
   };
   const presentation = historyPresentation([promptMessage, answer]);
   expect(presentation.pending).toHaveLength(0);
-  drawSummary(promptMessage.oAsyncDelivery, presentation);
+  drawSummary(promptMessage.aurotroneAsyncDelivery, presentation);
   expectSummary(["Two", "First line\nSecond line"]);
   expect(
     historyPresentation([
@@ -412,11 +412,11 @@ it.each([
   ({ replyToId, edited, confirmed }) => {
     const promptMessage = {
       ...historicalQuestion("ambiguous-multiline", [{ title: "First?" }, { title: "Second?" }]),
-      __o: { id: "question-source", seq: 1 },
+      __aurotrone: { id: "question-source", seq: 1 },
     };
     const answer = {
       ...historicalAnswer,
-      __o: { id: "saved-answer", seq: 2, replyToId },
+      __aurotrone: { id: "saved-answer", seq: 2, replyToId },
       content: edited
         ? "Edited in the outbox: use my earlier details."
         : "> First?\n\nQuote this:\n\n> Second?\n\nStill the first answer\n\n> Second?\n\nThe second answer",
@@ -424,7 +424,7 @@ it.each([
     for (const epoch of [1, 2]) {
       const presentation = historyPresentation([promptMessage, answer], epoch);
       expect(presentation.pending).toHaveLength(confirmed ? 0 : 1);
-      drawSummary(promptMessage.oAsyncDelivery, presentation);
+      drawSummary(promptMessage.aurotroneAsyncDelivery, presentation);
       expect(container.textContent?.includes("Answer sent")).toBe(confirmed);
       if (confirmed) {
         expectSummary([answer.content], ["Awaiting delivery confirmation"]);
@@ -525,9 +525,9 @@ it("does not use quoted text to override a canonical reply to an unrelated messa
 });
 
 it.each([
-  { id: "generated-ui-id", __o: { seq: 1 } },
-  { __o: { id: "unsequenced-source" } },
-  { __o: { id: "imported-source", seq: 1, importedFrom: "cli" } },
+  { id: "generated-ui-id", __aurotrone: { seq: 1 } },
+  { __aurotrone: { id: "unsequenced-source" } },
+  { __aurotrone: { id: "imported-source", seq: 1, importedFrom: "cli" } },
 ])("rejects noncanonical question source identities: %j", (source) => {
   expect(readAsyncQuestions({ ...question(), ...source })?.sourceMessageId).toBeUndefined();
 });

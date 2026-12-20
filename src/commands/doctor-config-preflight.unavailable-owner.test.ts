@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { readConfigFileSnapshot } from "../config/io.js";
-import { writeOConfig } from "../config/test-helpers.js";
+import { writeAurotroneConfig } from "../config/test-helpers.js";
 import {
   readDeferredPluginMigrations,
   recordDeferredPluginMigrations,
@@ -11,9 +11,9 @@ import {
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
 import { createPluginStateKeyedStore } from "../plugin-state/plugin-state-store.js";
 import { seedInstalledPluginIndex } from "../plugins/test-helpers/installed-plugin-index.js";
-import { closeOStateDatabaseByPathAsync } from "../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import { executeOStateWorker } from "../state/o-state-worker-store.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { executeAurotroneStateWorker } from "../state/aurotrone-state-worker-store.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { createDoctorPluginMigrationPreparation } from "./doctor-config-preflight-plugin-migrations.js";
 import { runDoctorConfigPreflight } from "./doctor-config-preflight.js";
@@ -63,7 +63,7 @@ async function installFixture(
       ? "module.exports = {};\n"
       : `module.exports = { id: "${id}", register() {} };\n`,
   );
-  await writeJson(path.join(root, "o.plugin.json"), {
+  await writeJson(path.join(root, "aurotrone.plugin.json"), {
     id,
     configSchema: { type: "object" },
     ...(stateMigrations ? { doctorContract: { stateMigrations: [{ id: "retained-state" }] } } : {}),
@@ -107,8 +107,8 @@ async function prepareMigrationOwner() {
 }
 
 async function readReceipt(home: string, pluginId: string) {
-  const databasePath = path.join(home, ".aurotrone", "state", "o.sqlite");
-  await closeOStateDatabaseByPathAsync(databasePath);
+  const databasePath = path.join(home, ".aurotrone", "state", "aurotrone.sqlite");
+  await closeAurotroneStateDatabaseByPathAsync(databasePath);
   const { DatabaseSync } = requireNodeSqlite();
   using db = new DatabaseSync(databasePath, { readOnly: true });
   const row = db
@@ -126,7 +126,7 @@ describe("unavailable plugin migration owners", () => {
         gateway: { mode: "local" as const },
         plugins: { entries: { [policyId]: { enabled: true } } },
       };
-      await writeOConfig(home, config);
+      await writeAurotroneConfig(home, config);
       const record = await installFixture(home, pluginId, "@fixture/mixed-upgrade-proof", "1.0.0");
       await seedInstalledPluginIndex({ [pluginId]: record }, { config });
       const available = await inspectPluginMigrationAvailability({
@@ -171,7 +171,7 @@ describe("unavailable plugin migration owners", () => {
     "keeps an authored empty legacy $kind protected during Doctor preparation",
     async ({ value: legacyValue }) => {
       await withHome(async (home) => {
-        await writeOConfig(home, {
+        await writeAurotroneConfig(home, {
           gateway: { mode: "local" },
           plugins: { enabled: false },
           legacyFixture: legacyValue,
@@ -193,16 +193,16 @@ describe("unavailable plugin migration owners", () => {
   );
   it("supersedes a replaced QQ Bot owner only after the official successor completes migration", async () => {
     await withHome(async (home) => {
-      const pluginId = "o-qqbot";
+      const pluginId = "aurotrone-qqbot";
       const config = {
         gateway: { mode: "local" as const },
         plugins: { allow: [pluginId], entries: { [pluginId]: { enabled: true } } },
       };
-      await writeOConfig(home, config);
+      await writeAurotroneConfig(home, config);
       const record = await installFixture(
         home,
         pluginId,
-        "@tencent-connect/o-qqbot",
+        "@tencent-connect/aurotrone-qqbot",
         "2.0.3",
         true,
       );
@@ -227,10 +227,10 @@ describe("unavailable plugin migration owners", () => {
       expect(await state.lookup("retained-input")).toBe("synthetic retained state");
       expect(await readReceipt(home, "qqbot")).toMatchObject({
         status: "superseded",
-        report: { reason: expect.stringContaining('Superseded by plugin "o-qqbot"') },
+        report: { reason: expect.stringContaining('Superseded by plugin "aurotrone-qqbot"') },
       });
       expect(
-        await executeOStateWorker(captureOStateWorkerContext(), {
+        await executeAurotroneStateWorker(captureAurotroneStateWorkerContext(), {
           type: "plugins.deferredMigrations.completions.read",
           input: undefined,
         }),
@@ -246,7 +246,7 @@ describe("unavailable plugin migration owners", () => {
     async (kind) => {
       await withHome(async (home) => {
         const config = { gateway: { mode: "local" }, plugins: { enabled: false } };
-        await writeOConfig(home, config);
+        await writeAurotroneConfig(home, config);
         await defer(makePending("webhooks", { configPaths: protectedConfig("webhooks") }));
         const configPath = path.join(home, ".aurotrone", "aurotrone.json");
         if (kind === "unreadable") {
@@ -272,7 +272,7 @@ describe("unavailable plugin migration owners", () => {
   it("settles empty, absent, and disabled protected config across repeated Doctor and startup reads", async () => {
     await withHome(async (home) => {
       const pluginIds = ["webhooks", "absent-fixture", "disabled-fixture"];
-      await writeOConfig(home, {
+      await writeAurotroneConfig(home, {
         gateway: { mode: "local" },
         plugins: {
           allow: ["other-plugin"],
@@ -322,7 +322,7 @@ describe("unavailable plugin migration owners", () => {
         const pluginId = "blocked-owner-fixture";
         const pluginPath = path.join(home, "local-plugin");
         await fs.mkdir(pluginPath);
-        await writeJson(path.join(pluginPath, "o.plugin.json"), {
+        await writeJson(path.join(pluginPath, "aurotrone.plugin.json"), {
           id: pluginId,
           configSchema: { type: "object" },
         });
@@ -332,7 +332,7 @@ describe("unavailable plugin migration owners", () => {
         );
         await fs.chmod(pluginPath, 0o777);
         try {
-          await writeOConfig(home, {
+          await writeAurotroneConfig(home, {
             gateway: { mode: "local" },
             plugins: {
               load: { paths: [pluginPath] },
@@ -370,7 +370,7 @@ describe("unavailable plugin migration owners", () => {
     await withHome(async (home) => {
       const pluginId = "webhooks";
       const config = { routes: [{ name: "retained-route", taskFlowId: "synthetic-flow" }] };
-      await writeOConfig(home, {
+      await writeAurotroneConfig(home, {
         gateway: { mode: "local" },
         plugins: { allow: ["other-plugin"], entries: { [pluginId]: { config } } },
       });

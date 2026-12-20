@@ -11,7 +11,7 @@ const portText = process.env.PORT;
 const token = process.env.AUROTRONE_GATEWAY_TOKEN;
 const appServerLog =
   process.env.AUROTRONE_CODEX_MEDIA_PATH_APP_SERVER_LOG ??
-  "/tmp/o-codex-media-path-app-server.jsonl";
+  "/tmp/aurotrone-codex-media-path-app-server.jsonl";
 const timeoutSeconds = readPositiveIntEnv("AUROTRONE_CODEX_MEDIA_PATH_TIMEOUT_SECONDS", 180);
 const logTailMaxBytes = readPositiveIntEnv(
   "AUROTRONE_CODEX_MEDIA_PATH_LOG_TAIL_MAX_BYTES",

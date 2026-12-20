@@ -2,30 +2,30 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { clearRuntimeAuthProfileStoreSnapshots } from "o/plugin-sdk/agent-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { PluginCommandContext, PluginCommandResult } from "o/plugin-sdk/plugin-entry";
+import { clearRuntimeAuthProfileStoreSnapshots } from "aurotrone/plugin-sdk/agent-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { PluginCommandContext, PluginCommandResult } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   createEmptyPluginRegistry,
   getActivePluginRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import {
   clearSessionStoreCacheForTest,
   upsertSessionEntry,
-} from "o/plugin-sdk/session-store-runtime";
+} from "aurotrone/plugin-sdk/session-store-runtime";
 import {
   cleanupSessionStateForTest,
-  closeOAgentDatabasesAsync,
-  closeOStateDatabaseAsync,
-} from "o/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneStateDatabaseAsync,
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, beforeEach, expect, vi } from "vitest";
 import * as computerUse from "./app-server/computer-use.js";
 import type { CodexAppServerStartOptions } from "./app-server/config.js";
@@ -81,8 +81,8 @@ async function cleanupCodexState(options: { restoreMocks?: boolean; stateDir?: s
   if (options.stateDir) {
     await cleanupSessionStateForTest({ stateDir: options.stateDir });
   } else {
-    await closeOAgentDatabasesAsync();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneAgentDatabasesAsync();
+    await closeAurotroneStateDatabaseAsync();
   }
   if (options.restoreMocks) {
     vi.restoreAllMocks();
@@ -153,14 +153,14 @@ export function useCodexCommandTestState(options: {
 
   beforeEach(() => {
     resetCodexTestBindingStore();
-    tempDir = tempDirs.make("o-codex-command-");
+    tempDir = tempDirs.make("aurotrone-codex-command-");
     vi.stubEnv("AUROTRONE_STATE_DIR", tempDir);
     setRuntimeConfigSnapshot({});
     options.onSetup(tempDir);
   });
   afterAll(async () => {
-    await closeOAgentDatabasesAsync();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneAgentDatabasesAsync();
+    await closeAurotroneStateDatabaseAsync();
   });
 }
 

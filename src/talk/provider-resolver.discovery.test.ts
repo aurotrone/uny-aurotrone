@@ -1,8 +1,8 @@
 import { afterAll, afterEach, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   cleanupPluginLoaderFixturesForTest,
-  loadOPlugins as loadPlugins,
+  loadAurotronePlugins as loadPlugins,
   resetPluginLoaderTestStateForTest,
 } from "../plugins/loader.test-fixtures.js";
 import { withEnv } from "../test-utils/env.js";
@@ -12,7 +12,7 @@ import { resolveConfiguredRealtimeVoiceProvider as resolveProvider } from "./pro
 
 function withVoiceProviders(
   run: (fixture: ReturnType<typeof voiceFixture>) => void,
-  policy: OConfig["plugins"] = {},
+  policy: AurotroneConfig["plugins"] = {},
 ) {
   const { cfg, env } = createVoiceProviderFixture(policy);
   return withEnv(env, () => run(voiceFixture(cfg)));
@@ -24,7 +24,7 @@ afterAll(cleanupPluginLoaderFixturesForTest);
 const ready = (...ids: string[]): Record<string, { ready: true }> =>
   Object.fromEntries(ids.map((id) => [id, { ready: true }]));
 const alias = "configured-voice-alias";
-function voiceFixture(cfg: OConfig) {
+function voiceFixture(cfg: AurotroneConfig) {
   return {
     cfg,
     resolve: (options: Omit<Parameters<typeof resolveProvider>[0], "cfg"> = {}) =>

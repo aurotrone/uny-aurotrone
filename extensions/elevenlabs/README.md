@@ -17,5 +17,5 @@ When you choose a transcription model for a Talk session, it takes precedence
 over the saved ElevenLabs `modelId`. Reconnecting keeps that choice for the
 session and leaves Voice Call settings unchanged.
 
-The [ElevenLabs guide](https://docs.o.ai/providers/elevenlabs) includes setup
+The [ElevenLabs guide](https://docs.aurotrone.ai/providers/elevenlabs) includes setup
 examples for each capability, including Voice Call and Google Meet integrations.

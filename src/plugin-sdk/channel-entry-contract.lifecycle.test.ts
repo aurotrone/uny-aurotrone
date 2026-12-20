@@ -18,7 +18,7 @@ function fixture(reference: string) {
     source,
     `
     const { fileURLToPath, pathToFileURL } = require('node:url');
-    const sdk = require('o/plugin-sdk/channel-entry-contract');
+    const sdk = require('aurotrone/plugin-sdk/channel-entry-contract');
     const url = pathToFileURL(__filename).href;
     exports.root = __dirname;
     exports.default = sdk.defineBundledChannelSetupEntry({

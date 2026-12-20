@@ -1,6 +1,6 @@
 type LogLevelName = "TRACE" | "DEBUG" | "INFO" | "WARN" | "ERROR" | "FATAL";
 
-const LOG_FILE = "/tmp/o/o-gateway.log";
+const LOG_FILE = "/tmp/aurotrone/aurotrone-gateway.log";
 
 const ENTRIES: ReadonlyArray<readonly [LogLevelName, string, string]> = [
   ["INFO", "gateway", "Gateway listening on 127.0.0.1:18789 with 3 channels and 12 plugins."],

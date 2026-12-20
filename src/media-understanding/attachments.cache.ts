@@ -356,7 +356,7 @@ export class MediaAttachmentCache {
     const bufferResult = await this.getBuffer(params);
     const extension = path.extname(bufferResult.fileName || "") || "";
     const tmpPath = buildRandomTempFilePath({
-      prefix: "o-media",
+      prefix: "aurotrone-media",
       extension,
     });
     this.stagedPaths.add(tmpPath);

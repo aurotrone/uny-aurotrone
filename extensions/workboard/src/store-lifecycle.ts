@@ -1,8 +1,8 @@
-import type { OPluginApi } from "../api.js";
+import type { AurotronePluginApi } from "../api.js";
 import type { WorkboardStore } from "./store.js";
 
 export function registerWorkboardStoreLifecycle(
-  api: OPluginApi,
+  api: AurotronePluginApi,
   store: WorkboardStore,
   stopServices?: () => void | Promise<void>,
 ): void {

@@ -12,6 +12,6 @@ export function hasBundledPluginStartupManifest(params: {
     return false;
   }
   const rootDir = path.join(bundledPluginsDir, params.pluginId);
-  const manifest = tryReadJsonSync(path.join(rootDir, "o.plugin.json"));
+  const manifest = tryReadJsonSync(path.join(rootDir, "aurotrone.plugin.json"));
   return isRecord(manifest) && manifest.id === params.pluginId;
 }

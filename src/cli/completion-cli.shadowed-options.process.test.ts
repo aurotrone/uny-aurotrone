@@ -36,7 +36,7 @@ describe("registered completion CLI with configured plugin option shadowing", ()
     nativeTest(
       `loads api.registerCli and preserves nearest option ownership in ${shell}`,
       async () => {
-        const root = tempDirs.make("o-completion-options-");
+        const root = tempDirs.make("aurotrone-completion-options-");
         const fixture = await writeCompletionPluginFixture(root);
         const result = await runCliProcessChild({
           nodeArgs: [

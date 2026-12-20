@@ -7,11 +7,11 @@ import {
   disconnectGatewayClient,
 } from "../../../../src/gateway/test-helpers.e2e.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../../helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../../helpers/aurotrone-test-instance.js";
 
-let instance: OTestInstance | undefined;
+let instance: AurotroneTestInstance | undefined;
 
 afterEach(async () => {
   await instance?.cleanup();
@@ -22,7 +22,7 @@ it(
   "refuses credential relinking for non-owners and preserves the owner wait flow",
   { timeout: 120_000 },
   async () => {
-    instance = await createOTestInstance({
+    instance = await createAurotroneTestInstance({
       name: "qa-whatsapp-login-authority",
       env: {
         AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(process.cwd(), "dist", "extensions"),

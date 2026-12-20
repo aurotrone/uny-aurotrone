@@ -13,7 +13,7 @@ import {
 import { deriveSessionMetaPatch } from "../../config/sessions/metadata.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.sqlite-entry.js";
 import { listSessionReactions } from "../../config/sessions/session-reaction-store.test-support.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createCurrentPromptReaction } from "../../gateway/current-prompt-reaction.js";
 import {
   resolveMessageActionTurnAuthorization as authorization,
@@ -31,7 +31,7 @@ import {
 } from "../../sessions/user-turn-transcript-admission.js";
 import { attachRuntimeUserTurnTranscriptContext } from "../../sessions/user-turn-transcript-runtime-context.js";
 import { createUserTurnTranscriptRecorder } from "../../sessions/user-turn-transcript.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { prepareSystemAgentRunAdmission as prepareRun } from "../admitted-run-context.js";
 import { isDeliveredMessageToolOnlySourceReplyResult } from "../embedded-agent-message-tool-source-reply.js";
 import { guardSessionManager } from "../session-tool-result-guard-wrapper.js";
@@ -58,12 +58,12 @@ function required<T>(value: T | undefined): T {
   return value;
 }
 
-let state: Awaited<ReturnType<typeof createOTestState>>;
+let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
 let run: ReturnType<typeof prepareRun>;
 let recorder: Recorder;
 let caller: ReturnType<typeof createAdmittedGatewayToolCallerIdentity>;
 let scope: { agentId: string; sessionKey: string; sessionId: string };
-let config: OConfig;
+let config: AurotroneConfig;
 let token: string;
 let runId: string;
 let index = 0;
@@ -72,7 +72,7 @@ const broadcast = vi.fn();
 const external = vi.fn<typeof messageActionRunner.runMessageAction>();
 
 beforeAll(async () => {
-  state = await createOTestState({ scenario: "minimal" });
+  state = await createAurotroneTestState({ scenario: "minimal" });
 });
 afterAll(async () => {
   await state.cleanup();

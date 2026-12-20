@@ -1,7 +1,7 @@
 import type { Result } from "@aurotrone/normalization-core/result";
 import { sanitizeTerminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { formatGatewayServiceInstallationDrift } from "../cli/daemon-cli/shared.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { resolveNodeService } from "../daemon/node-service.js";
 import { AUROTRONE_WRAPPER_ENV_KEY } from "../daemon/program-args.js";
 import { formatServiceLabel } from "../daemon/runtime-format.js";
@@ -17,7 +17,7 @@ import type { GatewayServiceLoadState, SystemdServiceReadTarget } from "../daemo
 import { readGatewayServiceState, resolveGatewayService } from "../daemon/service.js";
 import type { CallGatewayOptions } from "../gateway/call.js";
 import type { HeartbeatEventPayload } from "../infra/heartbeat-events.js";
-import { resolveOPackageRoot } from "../infra/o-root.js";
+import { resolveAurotronePackageRoot } from "../infra/aurotrone-root.js";
 import { resolveCommandProcessSignal, withCommandProcessScope } from "../process/exec-spawn.js";
 import type { RuntimeEnv } from "../runtime.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
@@ -31,8 +31,8 @@ import {
 } from "./status.gateway-probe-budget.js";
 
 export async function resolveStatusSecurityAudit(params: {
-  config: OConfig;
-  sourceConfig: OConfig;
+  config: AurotroneConfig;
+  sourceConfig: AurotroneConfig;
   timeoutMs?: number;
 }) {
   const { runSecurityAudit } = await import("../security/audit.runtime.js");
@@ -51,7 +51,7 @@ export async function resolveStatusUsageSummary(params: StatusUsageSummaryOption
 }
 
 type StatusGatewayQuery = {
-  config: OConfig;
+  config: AurotroneConfig;
   timeoutMs?: number;
   gatewayProbeDeadlineMs: number;
   callOverrides?: { url: string; token?: string; password?: string };
@@ -159,7 +159,7 @@ type ServiceStatusSummary = {
   label: string;
   installed: boolean | null;
   loadState: GatewayServiceLoadState;
-  managedByO: boolean;
+  managedByAurotrone: boolean;
   externallyManaged: boolean;
   loadedText: string;
   runtime: GatewayServiceRuntime | undefined;
@@ -173,7 +173,7 @@ async function buildDaemonStatusSummary(serviceLabel: "gateway" | "node", timeou
   const fallbackLabel = serviceLabel === "gateway" ? "Daemon" : "Node";
   const activePackageRoot =
     serviceLabel === "gateway"
-      ? await resolveOPackageRoot({ moduleUrl: import.meta.url, argv1: process.argv[1] })
+      ? await resolveAurotronePackageRoot({ moduleUrl: import.meta.url, argv1: process.argv[1] })
       : null;
   let summary: ServiceStatusSummary;
   try {
@@ -185,9 +185,9 @@ async function buildDaemonStatusSummary(serviceLabel: "gateway" | "node", timeou
         )
       : undefined;
     const wrapperPath = state.command?.environment?.[AUROTRONE_WRAPPER_ENV_KEY]?.trim();
-    const managedByO = state.installed;
-    const externallyManaged = !managedByO && state.running;
-    const installed = managedByO || externallyManaged;
+    const managedByAurotrone = state.installed;
+    const externallyManaged = !managedByAurotrone && state.running;
+    const installed = managedByAurotrone || externallyManaged;
     const loadedText = externallyManaged
       ? "running (externally managed)"
       : state.loadState.status === "loaded"
@@ -199,7 +199,7 @@ async function buildDaemonStatusSummary(serviceLabel: "gateway" | "node", timeou
       label: formatServiceLabel(service.label, state.runtime),
       installed,
       loadState: state.loadState,
-      managedByO,
+      managedByAurotrone,
       externallyManaged,
       loadedText,
       runtime: state.runtime,
@@ -218,7 +218,7 @@ async function buildDaemonStatusSummary(serviceLabel: "gateway" | "node", timeou
       label: fallbackLabel,
       installed: null,
       loadState: { status: "unknown", detail: String(error) },
-      managedByO: false,
+      managedByAurotrone: false,
       externallyManaged: false,
       loadedText: "unknown",
       runtime: undefined,
@@ -255,7 +255,7 @@ export async function reportStatusScanFailureUnlessInterrupted(
     return remaining;
   };
   const inspectInstallation = async () => {
-    const activeRoot = await resolveOPackageRoot({
+    const activeRoot = await resolveAurotronePackageRoot({
       moduleUrl: import.meta.url,
       argv1: process.argv[1],
       signal: resolveCommandProcessSignal(),
@@ -323,8 +323,8 @@ type StatusGatewayHealth = Awaited<ReturnType<typeof resolveStatusGatewayHealth>
 type StatusSecurityAudit = Awaited<ReturnType<typeof resolveStatusSecurityAudit>>;
 
 export async function resolveStatusRuntimeSnapshot(params: {
-  config: OConfig;
-  sourceConfig: OConfig;
+  config: AurotroneConfig;
+  sourceConfig: AurotroneConfig;
   timeoutMs?: number;
   gatewayProbeDeadlineMs: number;
   agentId?: string;
@@ -336,13 +336,13 @@ export async function resolveStatusRuntimeSnapshot(params: {
   includeSecurityAudit?: boolean;
   suppressHealthErrors?: boolean;
   resolveSecurityAudit?: (input: {
-    config: OConfig;
-    sourceConfig: OConfig;
+    config: AurotroneConfig;
+    sourceConfig: AurotroneConfig;
     timeoutMs?: number;
   }) => Promise<StatusSecurityAudit>;
   resolveUsage?: (input: StatusUsageSummaryOptions) => Promise<StatusUsageSummary>;
   resolveHealth?: (input: {
-    config: OConfig;
+    config: AurotroneConfig;
     timeoutMs?: number;
     gatewayProbeDeadlineMs: number;
   }) => Promise<StatusGatewayHealth>;

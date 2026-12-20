@@ -1,10 +1,10 @@
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
 import {
   createPluginRuntimeMock,
   createStartAccountContext,
-} from "o/plugin-sdk/channel-test-helpers";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createReplyDispatcher, settleReplyDispatcher } from "o/plugin-sdk/reply-runtime";
+} from "aurotrone/plugin-sdk/channel-test-helpers";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createReplyDispatcher, settleReplyDispatcher } from "aurotrone/plugin-sdk/reply-runtime";
 import { qaChannelPlugin } from "../../qa-channel/api.js";
 import { createQaBusState } from "./bus-state.js";
 import { createQaChannelTransport } from "./qa-channel-transport.js";

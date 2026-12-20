@@ -1,4 +1,4 @@
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import type { ModelApi } from "../provider-model-shared.js";
 
 export const EXPECTED_FALLBACKS = ["anthropic/claude-opus-4-5"] as const;
@@ -10,7 +10,7 @@ export function createLegacyProviderConfig(params: {
   modelName?: string;
   baseUrl?: string;
   apiKey?: string;
-}): OConfig {
+}): AurotroneConfig {
   return {
     models: {
       providers: {
@@ -32,10 +32,10 @@ export function createLegacyProviderConfig(params: {
         },
       },
     },
-  } as OConfig;
+  } as AurotroneConfig;
 }
 
-export function createConfigWithFallbacks(): OConfig {
+export function createConfigWithFallbacks(): AurotroneConfig {
   return {
     agents: {
       defaults: {

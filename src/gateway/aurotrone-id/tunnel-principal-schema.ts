@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { isMemberRole } from "../../../packages/o-id-protocol/src/statements/validate.js";
+import { isMemberRole } from "../../../packages/aurotrone-id-protocol/src/statements/validate.js";
 
 const listingLineageSchema = z.strictObject({
   auroId: z.string().min(1).max(256),
@@ -20,7 +20,7 @@ const member = z.strictObject({
   accountId: z.string().min(1).max(256),
   role: z.string().refine(isMemberRole, "Invalid member role name"),
 });
-export const AurotroneIdRecoveryPrincipalSchema = z.discriminatedUnion("kind", [
+export const openAuroIdRecoveryPrincipalSchema = z.discriminatedUnion("kind", [
   owner,
   z.strictObject({ kind: z.literal("node"), ...sourceFields }),
   member,

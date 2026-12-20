@@ -1,12 +1,12 @@
 import Foundation
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 struct ChatMentionPickerTests {
     @Test func `a picked name becomes a mention in the text that is sent`() {
         let picks = [ChatMentionPick(profileID: "j", name: "josh")]
         #expect(ChatMentionPick.mentions(in: "@josh can you take it?", picks: picks) == [
-            OChatHumanMention(profileId: "j", start: 0, end: 5),
+            AurotroneChatHumanMention(profileId: "j", start: 0, end: 5),
         ])
     }
 

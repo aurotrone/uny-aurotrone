@@ -12,7 +12,7 @@ import { listen } from "../lib/reactive/listener.ts";
 
 declare global {
   interface Window {
-    ["__oTransport"]?: { createWebSocket(url: string): WebSocket | undefined };
+    ["__aurotroneTransport"]?: { createWebSocket(url: string): WebSocket | undefined };
   }
 }
 
@@ -59,7 +59,7 @@ export async function probeGatewayReachability(
     const response = await fetch(probe, {
       cache: "no-store",
       credentials: "same-origin",
-      headers: { "X-O-Reachability-Probe": "1" },
+      headers: { "X-Aurotrone-Reachability-Probe": "1" },
       redirect: "error",
       signal,
     });
@@ -90,7 +90,7 @@ export function createBrowserGatewaySocket(
   const transportUrl = gatewayWebSocketTransportUrl(url);
   const socket =
     (hasEmbedderTransport()
-      ? window["__oTransport"]?.createWebSocket(transportUrl)
+      ? window["__aurotroneTransport"]?.createWebSocket(transportUrl)
       : undefined) ?? new WebSocket(transportUrl);
   const listeners = new AbortController();
   const listenerOptions = { signal: listeners.signal };

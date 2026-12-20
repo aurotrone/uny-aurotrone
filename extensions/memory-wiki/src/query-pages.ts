@@ -1,7 +1,7 @@
 import path from "node:path";
-import { runTasksWithConcurrency } from "o/plugin-sdk/concurrency-runtime";
-import { FsSafeError, root as fsRoot } from "o/plugin-sdk/security-runtime";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
+import { runTasksWithConcurrency } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { FsSafeError, root as fsRoot } from "aurotrone/plugin-sdk/security-runtime";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { listMemoryWikiPagePaths } from "./bounded-walk.js";
 import { scanWikiPageSummary } from "./markdown.js";
 import {

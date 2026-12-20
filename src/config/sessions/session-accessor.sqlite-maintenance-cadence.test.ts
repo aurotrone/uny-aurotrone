@@ -5,10 +5,10 @@ import { trackSqliteStatementExecutions } from "../../../test/helpers/sqlite-sta
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { runSqliteReadSnapshotSync } from "../../infra/sqlite-transaction.js";
 import {
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import {
   applySessionEntryReplacements,
@@ -52,14 +52,14 @@ const key = (index: number) => `agent:main:cadence-${index}`;
 afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
 });
 
 function createStore(entryCount: number, updatedAt = Date.now()) {
   const storePath = path.join(tempDirs.make("session-maintenance-cadence-"), "agent.sqlite");
   const options = { agentId: "main", path: storePath };
-  const database = openOAgentDatabase(options);
-  runOAgentWriteTransaction((owner) => {
+  const database = openAurotroneAgentDatabase(options);
+  runAurotroneAgentWriteTransaction((owner) => {
     for (let index = 0; index < entryCount; index += 1) {
       writeSessionEntry(owner, key(index), { sessionId: `cadence-${index}`, updatedAt });
     }
@@ -102,7 +102,7 @@ it("bounds expired-session SQL per maintenance request and drains the same archi
       preparedCounts.push(statements.counts.sql - before);
       preparedRows.push(statements.rowCounts.sql - beforeRows);
       before = statements.counts.sql;
-      const plan = runOAgentWriteTransaction((current) => prepared.apply(current), options);
+      const plan = runAurotroneAgentWriteTransaction((current) => prepared.apply(current), options);
       writerCounts.push(statements.counts.sql - before);
       expect(plan.archived).toBeLessThanOrEqual(64);
       archived.push(...plan.archivedEntries.map((entry) => entry.sessionKey));
@@ -133,7 +133,7 @@ it("pins age eligibility across pages and immediately revisits the next due boun
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(now);
   const { options, storePath } = createStore(64, now - 2_000);
-  runOAgentWriteTransaction((database) => {
+  runAurotroneAgentWriteTransaction((database) => {
     writeSessionEntry(database, key(64), { sessionId: "cadence-64", updatedAt: now - 999 });
   }, options);
   const operation = await createPlanningOperation(options, {
@@ -202,7 +202,7 @@ async function replaceEntryInDatabase(
 ) {
   const preservation = await prepareSessionMaintenancePreservation(storePath);
   try {
-    return runOAgentWriteTransaction(
+    return runAurotroneAgentWriteTransaction(
       (database) => {
         const sessionKey = key(index);
         const row = readExactSessionEntryRow(database, sessionKey);
@@ -321,7 +321,7 @@ it("reports a maintenance deadline without an unused revision snapshot", () => {
     archiveDashboardAfterMs: null,
     preserveRecentMs: null,
   };
-  runOAgentWriteTransaction(
+  runAurotroneAgentWriteTransaction(
     (current) => ageFacts.recordSessionEntryMaintenanceAgeFact(current, maintenance, now),
     options,
   );
@@ -365,7 +365,7 @@ it.each([
   (dashboardAge, recentAge) => {
     const now = Date.now();
     const { database, options } = createStore(1, now - 2 * DAY_MS);
-    runOAgentWriteTransaction((current) => {
+    runAurotroneAgentWriteTransaction((current) => {
       writeSessionEntry(current, "agent:main:dashboard:disabled", {
         sessionId: "disabled-dashboard",
         updatedAt: now - 3 * DAY_MS,
@@ -385,7 +385,7 @@ it.each([
         /\bage_namespaces\b/.test(sql) ? "dashboard" : /\bage_rows\b/.test(sql) ? "activity" : null,
     );
     try {
-      const fact = runOAgentWriteTransaction(
+      const fact = runAurotroneAgentWriteTransaction(
         (current) => ageFacts.recordSessionEntryMaintenanceAgeFact(current, maintenance, now),
         options,
       );
@@ -411,7 +411,7 @@ it.each([
   const preservation = await prepareSessionMaintenancePreservation(storePath);
   onTestFinished(preservation.dispose);
   const maintain = (trigger = false) =>
-    runOAgentWriteTransaction((database) => {
+    runAurotroneAgentWriteTransaction((database) => {
       if (trigger && !force) {
         writeSessionEntry(database, key(2), { sessionId: "cadence-2", updatedAt: Date.now() });
       }
@@ -522,7 +522,7 @@ it("does not retain an age fact from a rolled-back archive", async () => {
   const { options, storePath } = createStore(1, Date.now() - 31 * DAY_MS);
   const preservation = await prepareSessionMaintenancePreservation(storePath);
   onTestFinished(preservation.dispose);
-  const maintain = (database: ReturnType<typeof openOAgentDatabase>) =>
+  const maintain = (database: ReturnType<typeof openAurotroneAgentDatabase>) =>
     applySessionEntryMaintenance(database, {
       preservation: preservation.capture,
       archiveDirectory: path.join(path.dirname(storePath), "archives"),
@@ -530,14 +530,14 @@ it("does not retain an age fact from a rolled-back archive", async () => {
       storePath,
     });
   expect(() =>
-    runOAgentWriteTransaction((database) => {
+    runAurotroneAgentWriteTransaction((database) => {
       expect(maintain(database).archived).toBe(1);
       expect(maintain(database).archived).toBe(0);
       throw new Error("roll back archive");
     }, options),
   ).toThrow("roll back archive");
   expect(loadSessionEntry({ storePath, sessionKey: key(0) })?.archivedAt).toBeUndefined();
-  expect(runOAgentWriteTransaction(maintain, options).archived).toBe(1);
+  expect(runAurotroneAgentWriteTransaction(maintain, options).archived).toBe(1);
   expect(loadSessionEntry({ storePath, sessionKey: key(0) })).toMatchObject({
     archiveReason: "age-retention",
   });
@@ -579,7 +579,7 @@ it.each([
     archiveDashboardAfterMs: null,
     preserveRecentMs: null,
   };
-  const result = runOAgentWriteTransaction((database) => {
+  const result = runAurotroneAgentWriteTransaction((database) => {
     writeSessionEntry(database, "agent:main:main", {
       sessionId: "protected-primary",
       updatedAt: now - 100 * DAY_MS,
@@ -678,7 +678,7 @@ it.each(["dashboard", "recent"] as const)(
       archiveDashboardAfterMs: kind === "dashboard" ? 7 * DAY_MS : null,
       preserveRecentMs: kind === "recent" ? 7 * DAY_MS : null,
     };
-    runOAgentWriteTransaction((database) => {
+    runAurotroneAgentWriteTransaction((database) => {
       const write = (sessionKey: string, entry: Partial<SessionEntry> = {}, alias = false) =>
         writeSessionEntry(
           database,
@@ -746,7 +746,7 @@ it.each([0, Number.MAX_SAFE_INTEGER])(
       archiveDashboardAfterMs: 7 * DAY_MS,
       preserveRecentMs: 7 * DAY_MS,
     };
-    runOAgentWriteTransaction((database) => {
+    runAurotroneAgentWriteTransaction((database) => {
       writeSessionEntry(database, "agent:zeta:dashboard:active", {
         sessionId: "active-dashboard",
         updatedAt: now - 8 * DAY_MS,

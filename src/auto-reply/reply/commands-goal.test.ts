@@ -10,7 +10,7 @@ import { commandFixture } from "./commands-handler-fixture.test-support.js";
 import { parseInlineSessionDirectives } from "./directive-handling.parse.js";
 
 const sessionKey = "agent:main:web:main";
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-goal-command-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-goal-command-");
 
 async function seedGoalStore(status?: "active" | "paused", budgetLimited = false) {
   const storePath = path.join(sessionDirs.make(), "sessions.json");

@@ -12,7 +12,7 @@ import { commitConfirmedVisibleMessage } from "../../../sessions/confirmed-visib
 import { withSessionTurn } from "../../../sessions/session-controller.admission.js";
 import { runSessionMutation } from "../../../sessions/session-controller.lifecycle.js";
 import { AsyncWorkScope } from "../../../shared/async-work-scope.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { createEnteredGate } from "../../entered-gate.test-support.js";
 import { SessionManager } from "../../sessions/session-manager.js";
 import { taskCompletionEvents } from "../../subagent-test-fixtures.test-helpers.js";
@@ -25,12 +25,12 @@ vi.mock("../../../infra/outbound/message.js", async (importOriginal) => ({
 }));
 
 it("settles child delivery and records its result during the requester turn", ({ signal }) =>
-  withOTestState({ label: "direct-completion-mirror" }, async (state) => {
+  withAurotroneTestState({ label: "direct-completion-mirror" }, async (state) => {
     const target = {
       agentId: "main",
       sessionId: "requester",
       sessionKey: "agent:main:discord:direct:mirror-fixture",
-      storePath: path.join(state.agentDir("main"), "o-agent.sqlite"),
+      storePath: path.join(state.agentDir("main"), "aurotrone-agent.sqlite"),
     };
     const cfg = { session: { store: target.storePath } };
     await upsertSessionEntryCore(target, { sessionId: target.sessionId, updatedAt: 1 });
@@ -137,7 +137,7 @@ it("settles child delivery and records its result during the requester turn", ({
         expect.objectContaining({
           role: "assistant",
           model: "automation-result",
-          oAutomation: { kind: "subagent-completion" },
+          aurotroneAutomation: { kind: "subagent-completion" },
           content: [{ type: "text", text: "Synthetic child result" }],
         }),
       );

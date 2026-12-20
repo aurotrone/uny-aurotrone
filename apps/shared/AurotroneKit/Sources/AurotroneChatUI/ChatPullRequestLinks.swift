@@ -7,16 +7,16 @@ import UIKit
 /// Where this device opens a pull request: the chat's PR sheet or GitHub. GitHub opens the plain github.com
 /// link, so iOS shows it in the GitHub app when it is installed, or in the default browser otherwise.
 /// Settings › Coding sets it. Links in messages and the PR pills above the composer follow it.
-public enum OPullRequestOpenTarget: RawRepresentable, CaseIterable, Sendable {
-    case Aurotrone
+public enum AurotronePullRequestOpenTarget: RawRepresentable, CaseIterable, Sendable {
+    case openAuro
     case gitHub
 
-    public static let defaultsKey = "o.coding.openPullRequestsIn"
+    public static let defaultsKey = "aurotrone.coding.openPullRequestsIn"
 
     /// "browser" was an earlier choice that now reads as GitHub.
     public init?(rawValue: String) {
         switch rawValue {
-        case "aurotrone": self = .Aurotrone
+        case "aurotrone": self = .openAuro
         case "github", "browser": self = .gitHub
         default: return nil
         }
@@ -24,27 +24,27 @@ public enum OPullRequestOpenTarget: RawRepresentable, CaseIterable, Sendable {
 
     public var rawValue: String {
         switch self {
-        case .Aurotrone: "aurotrone"
+        case .openAuro: "aurotrone"
         case .gitHub: "github"
         }
     }
 
     /// An unset or unknown value opens the sheet.
     public static func stored(in defaults: UserDefaults = .standard) -> Self {
-        defaults.string(forKey: self.defaultsKey).flatMap(Self.init(rawValue:)) ?? .Aurotrone
+        defaults.string(forKey: self.defaultsKey).flatMap(Self.init(rawValue:)) ?? .openAuro
     }
 }
 
 /// Which pull request pills the chat shows above the composer, set in Settings › Coding and kept on this device
 /// only. Links to pull requests in messages open the same way under every choice.
-public enum OPullRequestPillFilter: String, CaseIterable, Sendable {
+public enum AurotronePullRequestPillFilter: String, CaseIterable, Sendable {
     case all
     case openAndDrafts = "open"
     case none
 
-    public static let defaultsKey = "o.coding.pullRequestPills"
+    public static let defaultsKey = "aurotrone.coding.pullRequestPills"
     /// The on/off switch that earlier builds used instead of this choice.
-    public static let legacySwitchKey = "o.coding.showPullRequestPills"
+    public static let legacySwitchKey = "aurotrone.coding.showPullRequestPills"
 
     /// An unset or unknown value shows every pill.
     public static func stored(in defaults: UserDefaults = .standard) -> Self {
@@ -173,7 +173,7 @@ struct ChatPRReaderPullRequest: Decodable {
     }
 
     /// Counts in the pills' terms: success passed, failure failed, pending running, neutral skipped.
-    var checkCounts: OSessionPullRequestSnapshot.Checks? {
+    var checkCounts: AurotroneSessionPullRequestSnapshot.Checks? {
         guard let checks, checks.state != "unavailable", !checks.items.isEmpty else { return nil }
         func count(_ state: String) -> Int {
             checks.items.count(where: { $0.state == state })
@@ -218,7 +218,7 @@ struct ChatPRReaderPullRequest: Decodable {
 extension View {
     /// On iPhone and iPad, links to pull requests inside this view open where Settings › Coding says.
     @ViewBuilder
-    func chatPullRequestLinks(_ viewModel: OChatViewModel) -> some View {
+    func chatPullRequestLinks(_ viewModel: AurotroneChatViewModel) -> some View {
         #if os(iOS)
         self.modifier(ChatPullRequestLinkSheet(viewModel: viewModel))
         #else
@@ -239,27 +239,27 @@ struct ChatPullRequestLinkAction {
 
 extension EnvironmentValues {
     /// Set by the chat on its transcript, so links to pull requests open where Settings › Coding says.
-    @Entry var AurotroneChatPullRequestLink: ChatPullRequestLinkAction?
+    @Entry var openAuroChatPullRequestLink: ChatPullRequestLinkAction?
 }
 
 /// A link to a GitHub pull request in the chat opens the same sheet as the PR pills, unless Settings › Coding sends
 /// pull requests to the GitHub app or the browser. Other links keep their usual handling.
 struct ChatPullRequestLinkSheet: ViewModifier {
-    let viewModel: OChatViewModel
+    let viewModel: AurotroneChatViewModel
     @Environment(\.openURL) private var openURL
     @State private var sheet: ChatActivitySheet?
 
     func body(content: Content) -> some View {
         content
-            .environment(\.AurotroneChatPullRequestLink, ChatPullRequestLinkAction { self.open($0) })
+            .environment(\.openAuroChatPullRequestLink, ChatPullRequestLinkAction { self.open($0) })
             .sheet(item: self.$sheet) { sheet in
                 ChatActivitySheetView(
                     viewModel: self.viewModel,
                     sheet: sheet,
                     onOpenChild: { _, _ in },
                     onHideProgress: {})
-                    .AurotroneSheetHeaderEdge()
-                    .environment(\.AurotroneChatPullRequestLink, nil)
+                    .openAuroSheetHeaderEdge()
+                    .environment(\.openAuroChatPullRequestLink, nil)
             }
             .onChange(of: self.viewModel.sessionKey) { _, _ in self.sheet = nil }
     }
@@ -294,7 +294,7 @@ struct ChatPullRequestLinkSheet: ViewModifier {
 enum ChatPullRequestOpener {
     /// Opens "url" on GitHub when that is the device's choice. Returns false when the choice is Aurotrone, so the
     /// caller presents the PR sheet.
-    static func openOutside(_ url: URL, target: OPullRequestOpenTarget = .stored()) -> Bool {
+    static func openOutside(_ url: URL, target: AurotronePullRequestOpenTarget = .stored()) -> Bool {
         guard target == .gitHub else { return false }
         // The plain link: iOS hands it to the GitHub app when installed, or to the default browser otherwise.
         UIApplication.shared.open(url)

@@ -3,7 +3,7 @@ import { resolveSessionStoreCompatibilityAgentId } from "../../config/legacy.def
 import { resolveSessionStorePathCore } from "../../config/sessions/paths.js";
 import { prepareSqliteTargetFromSessionStorePath } from "../../config/sessions/session-sqlite-target.js";
 import { isPerAgentSessionStoreConfig } from "../../config/sessions/session-store-config.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   listAgentDatabaseAdmissionRefusals,
   readAgentDatabaseAdmissionRefusal,
@@ -33,7 +33,7 @@ export const startupReadMethods = new Set([
 
 export function startupWriteAgents(
   params: { method: string; requestParams: unknown; context: GatewayRequestContext },
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ) {
   const refusals = listAgentDatabaseAdmissionRefusals();
   const targets = resolveSessionMutationTargets(params) ?? [];
@@ -79,7 +79,7 @@ export function startupWriteRefusal(agents: string[]) {
   );
 }
 
-export function startupReadAgents(method: string, requestParams: unknown, cfg: OConfig) {
+export function startupReadAgents(method: string, requestParams: unknown, cfg: AurotroneConfig) {
   const refusals = listAgentDatabaseAdmissionRefusals();
   const targets = resolveDirectSessionTargets(method, requestParams);
   if (targets.length > 0) {
@@ -112,7 +112,7 @@ export function startupReadAgents(method: string, requestParams: unknown, cfg: O
 export async function prepareStartupReadAgents(
   method: string,
   requestParams: unknown,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   signal: AbortSignal,
 ) {
   const agents = startupReadAgents(method, requestParams, cfg);
@@ -124,7 +124,7 @@ export async function prepareStartupReadAgents(
 
 async function prepareStartupAgentTargets(
   agents: string[],
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   signal: AbortSignal,
 ) {
   return [...new Set([...agents, ...(await prepareStartupStoreAgents(agents, cfg, signal))])];
@@ -132,7 +132,7 @@ async function prepareStartupAgentTargets(
 
 export async function prepareStartupStoreAgents(
   agents: string[],
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   signal: AbortSignal,
 ) {
   const targets = await Promise.all(

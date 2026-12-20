@@ -33,7 +33,7 @@ enum ChatCommandPaletteAction: String, CaseIterable {
 }
 
 enum ChatCommandPaletteItem: Identifiable {
-    case agent(OChatAgentChoice)
+    case agent(AurotroneChatAgentChoice)
     case thread(ChatSessionSidebarModel.Node)
     case action(ChatCommandPaletteAction)
 
@@ -65,12 +65,12 @@ enum ChatCommandPaletteModel {
     }
 
     static func items(
-        agents: [OChatAgentChoice],
+        agents: [AurotroneChatAgentChoice],
         activeAgentID: String?,
         sections: [ChatSessionSidebarModel.Section],
-        remote: [OChatSessionEntry],
+        remote: [AurotroneChatSessionEntry],
         query: String,
-        preview: (OChatSessionEntry) -> String?) -> [ChatCommandPaletteItem]
+        preview: (AurotroneChatSessionEntry) -> String?) -> [ChatCommandPaletteItem]
     {
         let searching = !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         func flatten(_ node: ChatSessionSidebarModel.Node) -> [ChatSessionSidebarModel.Node] {
@@ -92,7 +92,7 @@ enum ChatCommandPaletteModel {
             Int,
             ChatSessionSidebarModel.Node)? in
             let row = node.session
-            let agentID = row.agentId ?? OChatSessionKey.agentID(from: row.key) ?? activeAgentID
+            let agentID = row.agentId ?? AurotroneChatSessionKey.agentID(from: row.key) ?? activeAgentID
             let agent = agents.first { $0.id.caseInsensitiveCompare(agentID ?? "") == .orderedSame }
             let rank = self.matchRank(query, fields: [
                 ChatSessionSidebarModel.displayName(for: row), row.key, row.label, row.subject,
@@ -107,7 +107,7 @@ enum ChatCommandPaletteModel {
             }
             return lhs.1 < rhs.1
         }
-        let agentItems = agents.enumerated().compactMap { offset, agent -> (Int, Int, OChatAgentChoice)? in
+        let agentItems = agents.enumerated().compactMap { offset, agent -> (Int, Int, AurotroneChatAgentChoice)? in
             let rank = self.matchRank(query, fields: [agent.displayName, agent.id])
             return rank > 0 ? (rank, offset, agent) : nil
         }.sorted { $0.0 == $1.0 ? $0.1 < $1.1 : $0.0 > $1.0 }.map { ChatCommandPaletteItem.agent($0.2) }
@@ -127,17 +127,17 @@ enum ChatCommandPaletteModel {
 struct ChatCommandPaletteSearch {
     struct Request: Equatable {
         let query: String
-        let target: OChatSessionTarget
+        let target: AurotroneChatSessionTarget
     }
 
     private(set) var request: Request?
-    private var matches: [OChatSessionEntry] = []
-    private var owner: OChatSessionSidebarData?
-    private var read: OChatSessionSidebarData.Read?
+    private var matches: [AurotroneChatSessionEntry] = []
+    private var owner: AurotroneChatSessionSidebarData?
+    private var read: AurotroneChatSessionSidebarData.Read?
     private var matchIDs: [String] = []
     private(set) var isLoading = false
 
-    mutating func begin(_ request: Request, owner: OChatSessionSidebarData? = nil) {
+    mutating func begin(_ request: Request, owner: AurotroneChatSessionSidebarData? = nil) {
         self.owner = owner
         self.read = owner?.beginRead()
         self.matchIDs = []
@@ -146,7 +146,7 @@ struct ChatCommandPaletteSearch {
         self.isLoading = !request.query.isEmpty
     }
 
-    mutating func complete(_ matches: [OChatSessionEntry]) {
+    mutating func complete(_ matches: [AurotroneChatSessionEntry]) {
         if let owner, let read {
             self.matchIDs = owner.receive(matches, read: read)
         } else {
@@ -155,7 +155,7 @@ struct ChatCommandPaletteSearch {
         self.isLoading = false
     }
 
-    func rows(for request: Request) -> [OChatSessionEntry] {
+    func rows(for request: Request) -> [AurotroneChatSessionEntry] {
         guard self.request == request else { return [] }
         if let owner {
             return owner.scopeRevision == self.read?.scope ? owner.project(self.matchIDs) : []

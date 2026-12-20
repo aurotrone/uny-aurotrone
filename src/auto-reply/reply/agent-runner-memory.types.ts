@@ -1,5 +1,5 @@
 import type { InternalSessionEntry as SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { ReplyOperation } from "../../sessions/session-controller.js";
 import type { UserTurnTranscriptAdmissionReceipt } from "../../sessions/user-turn-transcript.types.js";
 import type { VerboseLevel } from "../thinking.js";
@@ -17,7 +17,7 @@ export type MemoryFlushRunParams = {
   recoveryContextTokenBudget?: number;
   compactionPending?: true;
   preflightAdmission?: UserTurnTranscriptAdmissionReceipt;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   followupRun: FollowupRun;
   promptForEstimate?: string;
   opts?: Pick<GetReplyOptions, "promptCacheKey" | "runId">;

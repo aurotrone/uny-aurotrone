@@ -1,14 +1,14 @@
-package ai.o.app
+package ai.aurotrone.app
 
-import ai.o.app.gateway.GatewayMethod
-import ai.o.app.gateway.GatewayRequestDefinitiveFailure
-import ai.o.app.gateway.GatewayRequestNotEnqueued
-import ai.o.app.gateway.GatewayRequestRejected
-import ai.o.app.gateway.GatewaySession
-import ai.o.app.i18n.NativeText
-import ai.o.app.i18n.joinedNativeText
-import ai.o.app.i18n.nativeText
-import ai.o.app.i18n.verbatimText
+import ai.aurotrone.app.gateway.GatewayMethod
+import ai.aurotrone.app.gateway.GatewayRequestDefinitiveFailure
+import ai.aurotrone.app.gateway.GatewayRequestNotEnqueued
+import ai.aurotrone.app.gateway.GatewayRequestRejected
+import ai.aurotrone.app.gateway.GatewaySession
+import ai.aurotrone.app.i18n.NativeText
+import ai.aurotrone.app.i18n.joinedNativeText
+import ai.aurotrone.app.i18n.nativeText
+import ai.aurotrone.app.i18n.verbatimText
 import android.util.Log
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope

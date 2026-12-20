@@ -10,7 +10,7 @@ sidebarTitle: "Node host"
 
 ## Remote node host (system.run)
 
-Use a **node host** to run commands on a machine other than the Gateway. The Gateway still receives messages and runs the model; it forwards `exec` calls to the node when `host=node` is selected. The node enforces its own [exec approvals](/tools/exec-approvals), stored in `~/.aurotrone/state/o.sqlite#exec_approvals_config`.
+Use a **node host** to run commands on a machine other than the Gateway. The Gateway still receives messages and runs the model; it forwards `exec` calls to the node when `host=node` is selected. The node enforces its own [exec approvals](/tools/exec-approvals), stored in `~/.aurotrone/state/aurotrone.sqlite#exec_approvals_config`.
 
 An approval covers one exact command, working directory, and session. For interpreter or runtime commands it also covers one local script file, and the run is denied if that file changes or cannot be identified. For broader interpreter use, choose sandboxing, separate hosts, or an explicit trusted allowlist/full workflow.
 
@@ -19,14 +19,14 @@ An approval covers one exact command, working directory, and session. For interp
 A Gateway can work for browser users but not for nodes. Run `aurotrone doctor` on the Gateway first, and check:
 
 - **Authentication:** Tailscale identity headers do not authenticate nodes, and a new node cannot supply `gateway.auth.mode: "trusted-proxy"` headers. To use a shared token, switch to token mode and set `gateway.auth.token` with a SecretRef. A trusted-proxy Gateway accepts `gateway.auth.password` only from direct loopback callers. See [mixed token configuration](/gateway/trusted-proxy-auth#mixed-token-configuration).
-- **Join URL:** with only `gateway.bind: "loopback"`, `aurotrone devices join-code` has no address to offer. For public HTTPS ingress, set `gateway.publicOrigin` to the proxy's origin. Tailscale Serve, `gateway.remote.url`, bind-derived addresses, and `plugins.entries.device-pair.config.publicUrl` take precedence over it. Remote join URLs require TLS; for plaintext LAN pairing, use a setup code. See [Join codes](/cli/devices#o-devices-join-code).
+- **Join URL:** with only `gateway.bind: "loopback"`, `aurotrone devices join-code` has no address to offer. For public HTTPS ingress, set `gateway.publicOrigin` to the proxy's origin. Tailscale Serve, `gateway.remote.url`, bind-derived addresses, and `plugins.entries.device-pair.config.publicUrl` take precedence over it. Remote join URLs require TLS; for plaintext LAN pairing, use a setup code. See [Join codes](/cli/devices#aurotrone-devices-join-code).
 - **Session runtime:** paired devices support the embedded Aurotrone runtime and authorized Codex `remote-exec`, not ACPX. Codex also needs `codex.exec-server.stdio.v1` in `gateway.nodes.commands.allow`; multi-agent rosters need `agents.ownership: "explicit"`. See [Codex on a paired device](/plugins/codex-harness/placement#run-codex-on-a-paired-device) and [runtime policy](/gateway/config-agents/runtime-and-cli-backends#runtime-policy).
-- **Reverse proxy or access edge:** the node must pass edge auth on the join request, the Gateway WebSocket, and the worker WebSocket. Keep WebSocket upgrade enabled for `/__o__/worker`. You can instead exempt `/j/*` and `/__o__/worker`, which check their own short-lived credentials. See [worker protocol](/gateway/protocol/handshake#worker-role-and-closed-protocol).
+- **Reverse proxy or access edge:** the node must pass edge auth on the join request, the Gateway WebSocket, and the worker WebSocket. Keep WebSocket upgrade enabled for `/__aurotrone__/worker`. You can instead exempt `/j/*` and `/__aurotrone__/worker`, which check their own short-lived credentials. See [worker protocol](/gateway/protocol/handshake#worker-role-and-closed-protocol).
 
 For a Gateway behind Cloudflare Access:
 
 1. In Cloudflare Zero Trust, create an Access service token and copy its Client ID and Client Secret.
-2. Add a **Service Auth** policy that accepts the token to the Access application protecting the Gateway, and to any separate applications for `/j/*` and `/__o__/worker`.
+2. Add a **Service Auth** policy that accepts the token to the Access application protecting the Gateway, and to any separate applications for `/j/*` and `/__aurotrone__/worker`.
 3. On the node, connect with the credentials:
 
    ```bash
@@ -84,7 +84,7 @@ Pass `--commands <ids>` to `aurotrone node run`, `aurotrone node install`, or `a
 
 ```bash
 aurotrone connect <join-url> --service \
-  --commands o.sessions.list.v1,o.sessions.read.v1
+  --commands aurotrone.sessions.list.v1,aurotrone.sessions.read.v1
 ```
 
 The flag is repeatable, and the list is saved: omitting it later keeps the saved list. Startup fails if none of the commands is available. An allowlist also disables computer use, skill scanning and publication, plugin-tool publication, MCP servers, and worker hosting. It does not enable a disabled plugin.
@@ -101,12 +101,12 @@ aurotrone node restart
 
 `node install` accepts the flags above except `--session-host`, plus `--runtime <node|bun>` (default: `node`) and `--force` to reinstall. Bun requires version 1.4.3+ with WAL-reset-safe `node:sqlite`; Node remains recommended. `node status`, `node stop`, and `node uninstall` are also available.
 
-`aurotrone --profile <name> node install` runs a separate service: `ai.o.node.<name>` on macOS, `o-node-<name>.service` on Linux, or `Aurotrone Node (<name>)` on Windows. Use the same `--profile` for its other commands.
+`aurotrone --profile <name> node install` runs a separate service: `ai.aurotrone.node.<name>` on macOS, `aurotrone-node-<name>.service` on Linux, or `Aurotrone Node (<name>)` on Windows. Use the same `--profile` for its other commands.
 
 `npx aurotrone node install` and `npx aurotrone connect <join-url> --service` install the release into `<state-dir>/npm`, so the service survives npm cache cleanup. To update or repair it, use the same profile and state directory (`AUROTRONE_STATE_DIR`):
 
 ```bash
-npx -y o@latest node install --force
+npx -y aurotrone@latest node install --force
 ```
 
 Replace `latest` with `beta` or an exact version if needed. Pairing is kept.

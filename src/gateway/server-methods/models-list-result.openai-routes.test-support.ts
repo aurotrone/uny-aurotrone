@@ -10,11 +10,11 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { PluginMetadataSnapshot } from "../../plugins/plugin-metadata-snapshot.types.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
 import type { PluginRegistry } from "../../plugins/registry-types.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   type PreparedGatewayModelCatalogSnapshot,
   registerGatewayModelCatalogPrivateAccess,
@@ -23,10 +23,10 @@ import { buildModelsListResult } from "./models-list-result.js";
 import type { GatewayClient, GatewayRequestContext, RespondFn } from "./types.js";
 
 export function withModelsListState<T>(
-  run: Parameters<typeof withOTestState<T>>[1],
-  options: Parameters<typeof withOTestState>[0] = {},
+  run: Parameters<typeof withAurotroneTestState<T>>[1],
+  options: Parameters<typeof withAurotroneTestState>[0] = {},
 ) {
-  return withOTestState({ layout: "state-only", prefix: "models-list-", ...options }, run);
+  return withAurotroneTestState({ layout: "state-only", prefix: "models-list-", ...options }, run);
 }
 
 export const modelAuthStore = (
@@ -72,7 +72,7 @@ type ListModelsParams = {
   publishedCatalog?: ModelCatalogEntry[];
   refresh?: boolean;
   staticEntries?: ModelCatalogEntry[];
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   discoveryModes?: Record<string, "refreshable" | "runtime" | "static">;
   catalogComplete?: boolean;
   catalogDiagnostics?: Pick<

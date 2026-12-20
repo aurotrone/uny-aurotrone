@@ -1,6 +1,6 @@
 import AppKit
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
 import WebKit
 @testable import Aurotrone
@@ -660,7 +660,7 @@ extension DashboardWindowOwnershipTests {
     private func waitForSessionEntry(_ controller: DashboardWindowController, path: String) async throws {
         try await DashboardTestWait.document(controller, "session entry for \(path)") {
             let entry = controller.webView.url.flatMap { URLComponents(url: $0, resolvingAgainstBaseURL: false) }
-            return entry?.path == "/__o__/session-entry" &&
+            return entry?.path == "/__aurotrone__/session-entry" &&
                 entry?.queryItems == [.init(name: "path", value: path)]
         }
     }

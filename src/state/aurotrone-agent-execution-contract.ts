@@ -7,28 +7,28 @@ import type { SqliteWorkerStore } from "../infra/sqlite-worker-contract.js";
 import type { DatabasePathIdentity } from "../infra/sqlite-worker-identity.js";
 import type { SqliteWorkerStateContext } from "../infra/sqlite-worker-state-context.js";
 import type { AgentCreationClaimWitness } from "./agent-creation-claim.js";
-import type { OAgentDatabase } from "./o-agent-db-contract.js";
+import type { AurotroneAgentDatabase } from "./aurotrone-agent-db-contract.js";
 import type {
   AgentDatabaseGenerationClaim,
   AgentDatabaseRequestExecutionSource,
-  OAgentDatabaseAdmissionExecution,
-} from "./o-agent-execution-admission-contract.js";
-import type { AgentDatabaseDomainOperations } from "./o-agent-execution-domain.js";
-import type { AgentDatabaseExecutionFileIdentity } from "./o-agent-execution-identity.types.js";
-import type { RegisteredAgentWorkerOperations } from "./o-agent-execution-operations.js";
+  AurotroneAgentDatabaseAdmissionExecution,
+} from "./aurotrone-agent-execution-admission-contract.js";
+import type { AgentDatabaseDomainOperations } from "./aurotrone-agent-execution-domain.js";
+import type { AgentDatabaseExecutionFileIdentity } from "./aurotrone-agent-execution-identity.types.js";
+import type { RegisteredAgentWorkerOperations } from "./aurotrone-agent-execution-operations.js";
 
 export type {
   AgentDatabaseFileExecutionIdentity,
   AgentDatabaseExecutionFileIdentity,
-} from "./o-agent-execution-identity.types.js";
+} from "./aurotrone-agent-execution-identity.types.js";
 
 export type AgentDatabaseNativeStore = SqliteWorkerStore<AgentDatabaseOperations>;
 export type AgentDatabaseExecutionScope = Pick<AgentDatabaseNativeStore, "execute">;
 
-export type OAgentDatabaseExecution = OAgentDatabaseAdmissionExecution & {
+export type AurotroneAgentDatabaseExecution = AurotroneAgentDatabaseAdmissionExecution & {
   onTerminal(listener: (reason: Error) => void): () => void;
   readonly fileIdentity: AgentDatabaseExecutionFileIdentity | undefined;
-  adoptNativeDatabase(database: OAgentDatabase): Promise<void>;
+  adoptNativeDatabase(database: AurotroneAgentDatabase): Promise<void>;
   capturePreparedGenerationClaim(): AgentDatabaseGenerationClaim | undefined;
   runExisting<T>(
     source: AgentDatabaseRequestExecutionSource,
@@ -61,7 +61,7 @@ export type AgentDatabaseFileExecutionOwner = {
     expectedCreationIdentity?: DatabasePathIdentity,
     requestedPath?: string,
     observedIdentity?: DatabasePathIdentity,
-  ): OAgentDatabaseExecution;
+  ): AurotroneAgentDatabaseExecution;
   closeIdle(): Promise<void>;
   retireForCleanup(): Promise<void>;
   close(): Promise<void>;

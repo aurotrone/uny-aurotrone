@@ -2,7 +2,7 @@ import {
   isValidGeminiEmbeddingValues,
   sanitizeGeminiEmbedding,
   type GeminiEmbeddingRequest,
-} from "o/plugin-sdk/embedding-native-runtime";
+} from "aurotrone/plugin-sdk/embedding-native-runtime";
 import {
   buildEmbeddingBatchGroupOptions,
   runEmbeddingBatchGroups,
@@ -14,8 +14,8 @@ import {
   resolveEmbeddingEndpointUrl,
   withRemoteHttpResponse,
   type EmbeddingBatchExecutionParams,
-} from "o/plugin-sdk/memory-core-host-engine-embeddings";
-import { sha256Hex as hashText } from "o/plugin-sdk/node-crypto-runtime";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
+import { sha256Hex as hashText } from "aurotrone/plugin-sdk/node-crypto-runtime";
 import {
   assertOkOrThrowProviderError,
   createProviderOperationDeadline,
@@ -23,7 +23,7 @@ import {
   readProviderJsonObjectResponse,
   resolveProviderOperationTimeoutMs,
   waitProviderOperationPollInterval,
-} from "o/plugin-sdk/provider-http";
+} from "aurotrone/plugin-sdk/provider-http";
 import type { GeminiEmbeddingClient } from "./embedding-provider.js";
 import { parseGeminiAuth } from "./gemini-auth.js";
 
@@ -192,7 +192,7 @@ export async function runGeminiEmbeddingBatches(
         )
         .join("\n");
       const displayName = `memory-embeddings-${hashText(String(Date.now()))}`;
-      const boundary = `o-${hashText(displayName)}`;
+      const boundary = `aurotrone-${hashText(displayName)}`;
       const jsonPart = JSON.stringify({
         file: {
           displayName,

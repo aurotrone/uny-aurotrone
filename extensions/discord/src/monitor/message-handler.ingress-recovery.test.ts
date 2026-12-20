@@ -6,15 +6,15 @@ import {
 
 installDiscordIngressTestRuntime();
 import assert from "node:assert/strict";
-import { createChannelIngressQueueForTests } from "o/plugin-sdk/channel-ingress-test-runtime";
-import { DEFAULT_INGRESS_RETRY_MAX_ATTEMPTS } from "o/plugin-sdk/channel-outbound";
-import * as channelOutbound from "o/plugin-sdk/channel-outbound";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createChannelIngressQueueForTests } from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
+import { DEFAULT_INGRESS_RETRY_MAX_ATTEMPTS } from "aurotrone/plugin-sdk/channel-outbound";
+import * as channelOutbound from "aurotrone/plugin-sdk/channel-outbound";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import { withOTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createAsyncGate as barrier } from "../../../test-support/async-gate.test-support.js";
 import { RequestClient } from "../internal/rest.js";
@@ -55,8 +55,8 @@ function prepareQueuedContext() {
 }
 
 async function withQueue(run: (queue: DiscordQueue) => Promise<void>): Promise<void> {
-  await withOTestState(
-    { layout: "state-only", prefix: "o-discord-recovery-", applyEnv: false },
+  await withAurotroneTestState(
+    { layout: "state-only", prefix: "aurotrone-discord-recovery-", applyEnv: false },
     ({ stateDir }) =>
       run(
         createChannelIngressQueueForTests<DiscordIngressPayload>({

@@ -1,5 +1,5 @@
-import { CODEX_APP_SERVER_AUTH_MARKER } from "o/plugin-sdk/agent-runtime";
-import type { ProviderFetchUsageSnapshotContext } from "o/plugin-sdk/plugin-entry";
+import { CODEX_APP_SERVER_AUTH_MARKER } from "aurotrone/plugin-sdk/agent-runtime";
+import type { ProviderFetchUsageSnapshotContext } from "aurotrone/plugin-sdk/plugin-entry";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { readCodexAppServerUsage } from "./request.js";
 import { fetchCodexAppServerUsageSnapshot } from "./usage.js";
@@ -12,7 +12,7 @@ const readUsage = vi.mocked(readCodexAppServerUsage);
 beforeEach(() => readUsage.mockReset());
 
 function usageContext(
-  overrides: Partial<ProviderFetchUsageSnapshotContext> = {},
+  overrides: Partial<ProviderFetchUsageSnapshotContext>,
 ): ProviderFetchUsageSnapshotContext {
   return {
     config: {},

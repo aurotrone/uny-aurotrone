@@ -35,7 +35,7 @@ function newState(
     cursor: options.cursor,
     snapshot: {
       history: { items: messages, messages, hasMore: false, windowReset: options.windowReset },
-      rawTranscriptSeq: options.rawTranscriptSeq ?? messages.at(-1)?.["__o"]?.seq ?? 0,
+      rawTranscriptSeq: options.rawTranscriptSeq ?? messages.at(-1)?.["__aurotrone"]?.seq ?? 0,
       turnBoundaryPending: options.turnBoundaryPending ?? false,
       assistantErrorPending: options.assistantErrorPending ?? false,
     },
@@ -83,7 +83,7 @@ describe("SessionHistorySseState", () => {
     expect(appended).toBeDefined();
     expect(appended?.messageSeq).toBe(2);
     expect(appended?.message).toMatchObject({
-      __o: { id: "message-user-2", idempotencyKey: "client-turn-2", seq: 2 },
+      __aurotrone: { id: "message-user-2", idempotencyKey: "client-turn-2", seq: 2 },
     });
   });
 
@@ -127,7 +127,7 @@ describe("SessionHistorySseState", () => {
     const appended = await appendAssistantText(state, "carried", 9);
 
     expect(appended?.messageSeq).toBe(9);
-    expect(state.snapshot().messages.at(-1)?.["__o"]?.seq).toBe(9);
+    expect(state.snapshot().messages.at(-1)?.["__aurotrone"]?.seq).toBe(9);
   });
 
   test("requests refresh when inline TTS supplement merges into an existing assistant message", async () => {
@@ -144,7 +144,7 @@ describe("SessionHistorySseState", () => {
           { type: "text", text: "Audio reply" },
           { type: "attachment", attachment: { ...attachment, url: "/tmp/tts.mp3" } },
         ],
-        oTtsSupplement: { textSha256, spokenText: visibleText },
+        aurotroneTtsSupplement: { textSha256, spokenText: visibleText },
       },
       3,
     );
@@ -154,7 +154,7 @@ describe("SessionHistorySseState", () => {
       {
         role: "assistant",
         content: [textContent(visibleText)[0], { type: "attachment", attachment }],
-        __o: { seq: 2 },
+        __aurotrone: { seq: 2 },
       },
     ]);
   });
@@ -166,7 +166,7 @@ describe("SessionHistorySseState", () => {
 
     expect(appended).toEqual({ shouldRefresh: true });
     expect(state.snapshot().messages).toHaveLength(1);
-    expect(state.snapshot().messages.at(-1)?.["__o"]?.seq).toBe(5);
+    expect(state.snapshot().messages.at(-1)?.["__aurotrone"]?.seq).toBe(5);
   });
 
   test("requests refresh when later assistant content repairs an inline stream error", async () => {
@@ -186,7 +186,7 @@ describe("SessionHistorySseState", () => {
     expect(sentinel?.message).toMatchObject({
       role: "assistant",
       content: [{ type: "text", text: "The agent run failed before producing a reply." }],
-      __o: { seq: 2 },
+      __aurotrone: { seq: 2 },
     });
     expect(await appendAssistantText(state, "actual fallback response", 3)).toEqual({
       shouldRefresh: true,
@@ -271,12 +271,12 @@ describe("SessionHistorySseState", () => {
           windowReset: reset === "initial",
         });
 
-        expect(state.snapshot().messages[0]?.["__o"]?.seq).toBe(7);
+        expect(state.snapshot().messages[0]?.["__aurotrone"]?.seq).toBe(7);
         const refreshed = await state.refreshAsync();
 
         expect(refreshed.hasMore).toBe(true);
         expect(refreshed.nextCursor).toBe(String(expectedSeq));
-        expect(refreshed.messages[0]?.["__o"]?.seq).toBe(expectedSeq);
+        expect(refreshed.messages[0]?.["__aurotrone"]?.seq).toBe(expectedSeq);
         expect(tailReadSpy).toHaveBeenCalledTimes(!cursor || reset ? 1 : 0);
         expect(pageReadSpy).toHaveBeenCalledTimes(cursor && reset !== "initial" ? 1 : 0);
         if (reset) {
@@ -312,13 +312,13 @@ describe("SessionHistorySseState", () => {
           ? { role, content: textContent("Compaction summary") }
           : userTextMessage("A real follow-up question", 4);
       expect(
-        (await appendMessage(state, message, 4))?.message?.["__o"]?.turnBoundary,
+        (await appendMessage(state, message, 4))?.message?.["__aurotrone"]?.turnBoundary,
       ).toBeUndefined();
       const text =
         role === "system" ? "Disk usage crossed 95 percent." : "should I fix points 1-4?";
       const appended = await appendAssistantText(state, text, 5);
-      expect(appended?.message).toMatchObject({ role: "assistant", __o: { seq: 5 } });
-      expect(appended?.message?.["__o"]?.turnBoundary).toBe(
+      expect(appended?.message).toMatchObject({ role: "assistant", __aurotrone: { seq: 5 } });
+      expect(appended?.message?.["__aurotrone"]?.turnBoundary).toBe(
         role === "system" ? true : undefined,
       );
     },
@@ -335,7 +335,7 @@ describe("SessionHistorySseState", () => {
         { role: "assistant", content: textContent("HEARTBEAT_OK") },
         {
           role: "custom",
-          customType: "o.runtime-context",
+          customType: "aurotrone.runtime-context",
           content: "secret runtime context",
           display: false,
         },

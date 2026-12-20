@@ -7,9 +7,9 @@ import {
   type SyncedPrefKey,
 } from "./server-prefs-state.ts";
 
-export const LAST_SEEN_KEY = "o.control.serverPrefs.v1";
-export const PENDING_KEY = "o.control.serverPrefs.pending.v1";
-const RETAINED_LOCAL_KEY = "o.control.serverPrefs.retained-local.v1";
+export const LAST_SEEN_KEY = "aurotrone.control.serverPrefs.v1";
+export const PENDING_KEY = "aurotrone.control.serverPrefs.pending.v1";
+const RETAINED_LOCAL_KEY = "aurotrone.control.serverPrefs.retained-local.v1";
 
 const navigationStorageKeys = {
   sidebarEntries: "railShortcuts",

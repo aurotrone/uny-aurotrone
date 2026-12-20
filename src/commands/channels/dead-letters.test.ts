@@ -2,20 +2,20 @@ import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest"
 import { createChannelIngressQueue } from "../../channels/message/ingress-queue.js";
 import { ExpectedCliError } from "../../cli/expected-cli-error.js";
 import { defaultRuntime } from "../../runtime.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createTestRuntime } from "../test-runtime-config-helpers.js";
 import {
   channelsDeadLettersListCommand,
   channelsDeadLettersResubmitCommand,
 } from "./dead-letters.js";
 
-const stateOptions = { layout: "state-only", prefix: "o-channel-dead-letters-" } as const;
+const stateOptions = { layout: "state-only", prefix: "aurotrone-channel-dead-letters-" } as const;
 
 async function withFailedEvent(
   scope: { channelId: string; accountId?: string },
   run: (queue: ReturnType<typeof createChannelIngressQueue<{ text: string }>>) => Promise<void>,
 ): Promise<void> {
-  await withOTestState(stateOptions, async () => {
+  await withAurotroneTestState(stateOptions, async () => {
     const queue = createChannelIngressQueue<{ text: string }>(scope);
     await queue.enqueue("event-1", { text: "recover me" });
     const claim = await queue.claim("event-1", { ownerId: "worker" });
@@ -75,7 +75,7 @@ describe("channel dead-letter commands", () => {
       { channel: " \t ", account: undefined },
     ].flatMap((selectors) => ["list", "resubmit"].map((command) => ({ selectors, command }))),
   )("rejects blank selectors at the $command boundary", async ({ selectors, command }) => {
-    await withOTestState(stateOptions, async () => {
+    await withAurotroneTestState(stateOptions, async () => {
       const options = { ...selectors, json: true };
       const action =
         command === "list"

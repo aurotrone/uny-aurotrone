@@ -41,9 +41,9 @@ const batch = (entries: [string, unknown][]) => [
 ];
 
 async function fixture(existingState = false) {
-  const root = roots.make("o-database-config-repair-");
+  const root = roots.make("aurotrone-database-config-repair-");
   const configPath = path.join(root, "aurotrone.json");
-  const statePath = path.join(root, "state", "o.sqlite");
+  const statePath = path.join(root, "state", "aurotrone.sqlite");
   const originalConfig = JSON.stringify({ database, gateway: { mode: "local" } });
   await fs.writeFile(configPath, originalConfig);
   if (existingState) {
@@ -67,7 +67,7 @@ async function fixture(existingState = false) {
     async checkState() {
       if (existingState) {
         expect(await fs.readFile(statePath)).toEqual(originalState);
-        expect(await fs.readdir(path.dirname(statePath))).toEqual(["o.sqlite"]);
+        expect(await fs.readdir(path.dirname(statePath))).toEqual(["aurotrone.sqlite"]);
       } else {
         await expect(fs.access(statePath)).rejects.toMatchObject({ code: "ENOENT" });
       }
@@ -200,7 +200,7 @@ it("validates the redirected source after selecting its engine", async () => {
   expect(result.code, result.stderr).toBe(1);
   expect(JSON.parse(result.stdout)).toMatchObject({ valid: false, path: targetPath });
   for (const dir of [bootstrapDir, targetDir]) {
-    await expect(fs.access(path.join(dir, "state", "o.sqlite"))).rejects.toMatchObject({
+    await expect(fs.access(path.join(dir, "state", "aurotrone.sqlite"))).rejects.toMatchObject({
       code: "ENOENT",
     });
   }

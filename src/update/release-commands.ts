@@ -134,7 +134,7 @@ async function runReleaseCommand(
       ? (await import("../gateway/windows-boot-plugin-command.js")).runWindowsBootPluginCommand
       : runCommandWithTimeout;
   const result = await runReleaseChildCommand(
-    [node, path.join(root, "o.mjs"), "update", ...args],
+    [node, path.join(root, "aurotrone.mjs"), "update", ...args],
     { cwd: root, baseEnv: childEnv, timeoutMs, killProcessTree: true, killGraceMs },
   );
   return {

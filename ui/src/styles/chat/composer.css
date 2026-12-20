@@ -73,7 +73,7 @@
 .agent-chat__composer-status {
   width: 100%;
   border: 1px solid var(--chat-composer-hairline, var(--border));
-  border-radius: calc(16px * var(--o-corner-radius-scale));
+  border-radius: calc(16px * var(--aurotrone-corner-radius-scale));
   corner-shape: superellipse(1.5);
   overflow: hidden;
   background: var(--composer-attached-surface, var(--chat-composer-surface));
@@ -682,7 +682,7 @@
   background-clip: padding-box;
 }
 
-.chat-talk-control > o-tooltip {
+.chat-talk-control > aurotrone-tooltip {
   display: inline-flex;
 }
 
@@ -1372,7 +1372,7 @@
   scrollbar-width: none;
 
   > .chat-selection-annotations__chip.chat-attachment-thumb {
-    --chat-attachment-radius: calc(var(--radius-md) * var(--o-corner-radius-scale));
+    --chat-attachment-radius: calc(var(--radius-md) * var(--aurotrone-corner-radius-scale));
 
     height: 30px;
     max-width: min(216px, 100%);
@@ -1406,7 +1406,7 @@
 
   .chat-comment-preview {
     .chat-selection-annotations__chip.chat-attachment-thumb {
-      --chat-attachment-radius: calc(var(--radius-md) * var(--o-corner-radius-scale));
+      --chat-attachment-radius: calc(var(--radius-md) * var(--aurotrone-corner-radius-scale));
 
       height: 30px;
       max-width: min(216px, 100%);
@@ -1488,7 +1488,7 @@
 }
 
 .chat-attachment-thumb {
-  --chat-attachment-radius: calc(14px * var(--o-corner-radius-scale));
+  --chat-attachment-radius: calc(14px * var(--aurotrone-corner-radius-scale));
 
   position: relative;
   flex: 0 0 auto;
@@ -3678,8 +3678,8 @@ html[dir="rtl"] .chat-attachments-preview .chat-attachment-loading__line > span 
   }
 
   .chat-controls__model-tooltip {
-    --o-tooltip-popup-show-duration: 0ms;
-    --o-tooltip-popup-hide-duration: 0ms;
+    --aurotrone-tooltip-popup-show-duration: 0ms;
+    --aurotrone-tooltip-popup-hide-duration: 0ms;
   }
 
   .chat-controls__model-option-copy,
@@ -3820,7 +3820,7 @@ html[dir="rtl"] .chat-attachments-preview .chat-attachment-loading__line > span 
   padding: 0;
   background: none;
 
-  & o-tooltip {
+  & aurotrone-tooltip {
     display: contents;
   }
 }

@@ -8,7 +8,7 @@ import {
 } from "../config/sessions/session-source-authority.js";
 import { retainSessionHistoryWorkerDatabase } from "../config/sessions/session-transcript-worker-runtime.js";
 import { captureSessionTranscriptStorageEnvironment } from "../config/sessions/transcript-target-binding.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { bindSessionEffectTransition } from "../sessions/session-controller.owner-context.js";
 import { captureSessionTarget } from "../sessions/session-controller.target.js";
 import { authorizeGatewaySessionCreation } from "./operator-role-policy.js";
@@ -131,16 +131,16 @@ export async function prepareSessionSharingSource(
 
 export function withPreparedSessionSharingSource(params: {
   targets: AuthorizedSessionMutationTarget[];
-  sourceConfig: OConfig;
+  sourceConfig: AurotroneConfig;
   request: Pick<SessionMutationAuthorizationParams, "method" | "preparedTargets"> & {
     context: Pick<SessionMutationAuthorizationParams["context"], "getRuntimeConfig">;
   };
   talk: ReturnType<typeof resolveTalkSessionTargetInput>;
-  assertTalkTargetCurrent: (cfg: OConfig) => PreparedTalkSessionTarget | undefined;
+  assertTalkTargetCurrent: (cfg: AurotroneConfig) => PreparedTalkSessionTarget | undefined;
   assertTargetCurrent: (
     target: SessionMutationTarget,
     expected: AuthorizedSessionMutationTarget | undefined,
-    cfg: OConfig,
+    cfg: AurotroneConfig,
     ensuredSessionId?: string,
     prepared?: PreparedSessionSharingTargetFacts,
     currentTalkTarget?: PreparedTalkSessionTarget,
@@ -298,7 +298,7 @@ export function createAdmittedSessionSharingAuthority(params: {
     typeof withPreparedSessionSharingSource
   >[0]["assertTargetCurrent"];
   changed: (sessionKey: string) => Error;
-  getConfig: () => OConfig;
+  getConfig: () => AurotroneConfig;
   withStorage: <T>(consume: () => T) => T;
 }) {
   const target = params.target;
@@ -336,7 +336,7 @@ export function createAdmittedSessionSharingAuthority(params: {
   };
   const assertAdmittedTargetCurrent = (
     selected: AuthorizedSessionMutationTarget,
-    cfg: OConfig,
+    cfg: AurotroneConfig,
     prepared?: Parameters<typeof params.assertTargetCurrent>[4],
   ) => {
     if (selected === target && isAdoptingEffectActive && !isAdoptingEffectActive()) {
@@ -403,7 +403,7 @@ export function captureSessionSharingTalkAuthority({
   authorizesAgentRun: boolean;
   preparedPolicy: ReturnType<typeof createSessionSharingConsumption>["policy"];
 }) {
-  return (cfg: OConfig): PreparedTalkSessionTarget | undefined => {
+  return (cfg: AurotroneConfig): PreparedTalkSessionTarget | undefined => {
     if (!input || !target) {
       return undefined;
     }

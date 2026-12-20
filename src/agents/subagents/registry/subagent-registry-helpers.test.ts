@@ -115,7 +115,7 @@ describe("safeRemoveAttachmentsDir", () => {
   });
 
   it("removes only the generated directory under the host-owned root", async () => {
-    const stateDir = tempDirs.make("o-attachment-state-");
+    const stateDir = tempDirs.make("aurotrone-attachment-state-");
     const attachmentId = "2d4a8398-4d5a-4c20-9c16-0a5f6627cf92";
     const childSessionKey = "agent:main:subagent:child";
     vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
@@ -142,8 +142,8 @@ describe("safeRemoveAttachmentsDir", () => {
   });
 
   it("ignores legacy workspace paths through an external symlink", async () => {
-    const workspaceDir = tempDirs.make("o-attachment-root-");
-    const externalDir = tempDirs.make("o-attachment-external-");
+    const workspaceDir = tempDirs.make("aurotrone-attachment-root-");
+    const externalDir = tempDirs.make("aurotrone-attachment-external-");
     const relDir = ".aurotrone/attachments/run-1";
     const externalSentinel = path.join(externalDir, "sentinel.txt");
     await fs.mkdir(path.join(workspaceDir, ".aurotrone"));

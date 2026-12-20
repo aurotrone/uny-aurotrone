@@ -34,7 +34,7 @@ function mountPane(
   sessionKey = "agent:main:main",
   transcriptLoading = false,
 ) {
-  const pane = Object.assign(document.createElement("o-chat-pane"), {
+  const pane = Object.assign(document.createElement("aurotrone-chat-pane"), {
     sessionKey,
     transcriptLoading,
   });
@@ -89,7 +89,7 @@ it.each(["pointerover", "focusin"] as const)(
     updatePrefetch(prefetchState(request, [row(intended, NOW - 1)]));
     await advance();
     expect(request).not.toHaveBeenCalled();
-    const sidebar = document.createElement("o-app-sidebar");
+    const sidebar = document.createElement("aurotrone-app-sidebar");
     shell.append(sidebar);
     intend(intended, sidebar, eventType);
     await advance();
@@ -153,7 +153,7 @@ it.each(["stored read", "cursor reset"])(
 
 it("excludes the Home pane beside the page without borrowing another app's panes", async () => {
   const home = mountPane();
-  const otherShell = document.createElement("o-app-shell");
+  const otherShell = document.createElement("aurotrone-app-shell");
   mountPane(otherShell, "agent:main:recent", true);
   document.body.append(otherShell);
   onTestFinished(() => otherShell.remove());
@@ -171,15 +171,15 @@ it.each(["commit", "remove"])(
     const home = mountPane();
     intend("agent:main:recent");
     home.transcriptLoading = true;
-    home.dispatchEvent(new Event("o-chat-transcript-loading-changed", { bubbles: true }));
+    home.dispatchEvent(new Event("aurotrone-chat-transcript-loading-changed", { bubbles: true }));
     await advance();
     expect(request).not.toHaveBeenCalled();
     if (completion === "commit") {
       home.transcriptLoading = false;
-      home.dispatchEvent(new Event("o-chat-transcript-loading-changed", { bubbles: true }));
+      home.dispatchEvent(new Event("aurotrone-chat-transcript-loading-changed", { bubbles: true }));
     } else {
       home.remove();
-      shell.dispatchEvent(new Event("o-chat-pane-lifecycle-changed"));
+      shell.dispatchEvent(new Event("aurotrone-chat-pane-lifecycle-changed"));
     }
     await advance();
     expect(request.mock.calls.map(sessionKeyFromCall)).toEqual(["agent:main:recent"]);

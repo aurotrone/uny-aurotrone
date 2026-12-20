@@ -26,7 +26,7 @@ it(
   "agent --local spawns a subagent, continues with its result, and exits with an MCP server configured",
   { timeout: 120_000 },
   async ({ onTestFailed }) => {
-    const root = tempDirs.make("o-local-subagent-spawn-");
+    const root = tempDirs.make("aurotrone-local-subagent-spawn-");
     const fixture = createCliProcessFixture(root, {
       TMPDIR: root,
       NO_COLOR: "1",

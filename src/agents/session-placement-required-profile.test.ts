@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
   assertRequiredPlacementSandbox,
@@ -10,7 +10,7 @@ import {
   type SessionPlacementAdmissionProvider,
 } from "./session-placement-admission.js";
 
-const state = vi.hoisted(() => ({ config: {} as OConfig }));
+const state = vi.hoisted(() => ({ config: {} as AurotroneConfig }));
 vi.mock("../config/config.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../config/config.js")>()),
   getRuntimeConfig: () => state.config,

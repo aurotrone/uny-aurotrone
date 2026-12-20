@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
 
 struct GatewayErrorsTests {
@@ -107,7 +107,7 @@ struct GatewayErrorsTests {
             userMessageOverride: "Approve the requested permissions on the gateway, then reconnect.",
             actionLabel: "Approve on gateway",
             actionCommand: "aurotrone devices approve req-123",
-            docsURLString: "https://docs.o.ai/gateway/pairing",
+            docsURLString: "https://docs.aurotrone.ai/gateway/pairing",
             retryableOverride: false,
             pauseReconnectOverride: true,
             clientMinProtocol: 4,
@@ -120,7 +120,7 @@ struct GatewayErrorsTests {
         #expect(error.ownerRaw == "gateway")
         #expect(error.titleOverride == "Additional permissions required")
         #expect(error.actionCommand == "aurotrone devices approve req-123")
-        #expect(error.docsURLString == "https://docs.o.ai/gateway/pairing")
+        #expect(error.docsURLString == "https://docs.aurotrone.ai/gateway/pairing")
         #expect(error.pauseReconnectOverride == true)
         #expect(error.clientMinProtocol == 4)
         #expect(error.clientMaxProtocol == 4)
@@ -493,10 +493,10 @@ struct GatewayErrorsTests {
     }
 
     @Test(arguments: [
-        ("_o-gw._tcp|local.|studio", "studio.local", true),
-        ("_o-gw._tcp|gw.example.com.|studio", "Studio.GW.example.com.", true),
-        ("_o-gw._tcp|local.|studio", "gateway.example.com", false),
-        ("_o-gw._tcp|gw.example.com.|studio", "gw.example.com.evil.test", false),
+        ("_aurotrone-gw._tcp|local.|studio", "studio.local", true),
+        ("_aurotrone-gw._tcp|gw.example.com.|studio", "Studio.GW.example.com.", true),
+        ("_aurotrone-gw._tcp|local.|studio", "gateway.example.com", false),
+        ("_aurotrone-gw._tcp|gw.example.com.|studio", "gw.example.com.evil.test", false),
     ])
     func `discovered pin offers rotation only for a host in its discovery domain`(
         storeKey: String, host: String, offersRotation: Bool)
@@ -592,7 +592,7 @@ struct GatewayErrorsTests {
         #expect(attempts == 1)
     }
 
-    private static let troubleshootingDocs = "https://docs.o.ai/gateway/troubleshooting"
+    private static let troubleshootingDocs = "https://docs.aurotrone.ai/gateway/troubleshooting"
 
     private static func transportProblem(
         kind: GatewayConnectionProblem.Kind,

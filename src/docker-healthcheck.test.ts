@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { closeHttpServer, listenLoopback } from "../test/helpers/gateway-integration-fixtures.js";
 import { TEST_TLS_CERT_PEM, TEST_TLS_KEY_PEM } from "../test/helpers/tls-fixture.js";
-import type { OConfig } from "./config/types.o.js";
+import type { AurotroneConfig } from "./config/types.aurotrone.js";
 import { readActiveGatewayLockPort } from "./infra/gateway-lock.js";
 import { withTestDir } from "./test-helpers/temp-dir.js";
 
@@ -15,7 +15,7 @@ vi.mock("./infra/gateway-lock.js", async (importOriginal) => ({
 
 describe("Docker healthcheck", () => {
   const fetch = vi.fn<typeof globalThis.fetch>();
-  const loadConfigAsync = vi.fn(async (): Promise<OConfig> => ({
+  const loadConfigAsync = vi.fn(async (): Promise<AurotroneConfig> => ({
     gateway: { port: 19002 },
   }));
   const createConfigIO = vi.fn(() => ({ loadConfigAsync }));

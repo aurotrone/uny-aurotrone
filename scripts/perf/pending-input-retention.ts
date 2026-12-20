@@ -27,7 +27,7 @@ const { setRuntimeConfigSnapshot, clearRuntimeConfigSnapshot } =
 const { upsertSessionEntryCore } = await import("../../src/config/sessions/session-accessor.js");
 const { stageSessionPendingInput, bindSessionPendingInputSources } =
   await import("../../src/config/sessions/session-accessor.pending-inputs.js");
-const { closeOAgentDatabasesAsync } = await import("../../src/state/o-agent-db.js");
+const { closeAurotroneAgentDatabasesAsync } = await import("../../src/state/aurotrone-agent-db.js");
 const scope = {
   agentId: "main",
   sessionKey: "agent:main:pending-retention",
@@ -114,6 +114,6 @@ try {
   }
 } finally {
   timers.splice(0).forEach(clearTimeout);
-  await closeOAgentDatabasesAsync();
+  await closeAurotroneAgentDatabasesAsync();
   clearRuntimeConfigSnapshot();
 }

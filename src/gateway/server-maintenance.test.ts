@@ -6,7 +6,7 @@ import { WORKTREE_GC_INTERVAL_MS } from "../agents/worktrees/service.js";
 import { SqliteSessionMutationConflictError } from "../config/sessions/session-mutation-conflict-error.js";
 import * as subagentArchive from "../config/sessions/session-subagent-archive.js";
 import * as sessionTargets from "../config/sessions/targets-runtime.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   isGatewayWorkAdmissionClosed,
   onGatewaySuspendAdmissionChange,
@@ -812,7 +812,7 @@ describe("startGatewayMaintenanceTimers", () => {
   it("updates attachment cleanup policy between sweeps without restarting maintenance", async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-03-22T00:00:01.234Z"));
-    let config: OConfig = { attachments: { ttlHours: 24 } };
+    let config: AurotroneConfig = { attachments: { ttlHours: 24 } };
 
     const timers = startGatewayMaintenanceTimers({
       ...createMaintenanceTimerDeps(),

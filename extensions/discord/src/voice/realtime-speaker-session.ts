@@ -1,5 +1,5 @@
-import type { DiscordAccountConfig, OConfig } from "o/plugin-sdk/config-contracts";
-import { toErrorObject } from "o/plugin-sdk/error-runtime";
+import type { DiscordAccountConfig, AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
 import {
   buildRealtimeVoiceSpeakExactMessage,
   createRealtimeVoiceSessionHarness,
@@ -15,10 +15,10 @@ import {
   type RealtimeVoiceTranscriptEntry,
   type RealtimeVoiceSessionHarness,
   type ResolvedRealtimeVoiceProvider,
-} from "o/plugin-sdk/realtime-voice";
-import { createSubsystemLogger } from "o/plugin-sdk/runtime-env";
-import { formatErrorMessage } from "o/plugin-sdk/ssrf-runtime";
-import { sliceUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/realtime-voice";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { sliceUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import type { DiscordVoiceIngressContext } from "./ingress.js";
 import { formatRealtimeInfoLog } from "./log-preview.js";
 import { DiscordRealtimeConsults, type AgentProxyConsultState } from "./realtime-consults.js";
@@ -46,7 +46,7 @@ type DiscordRealtimeVoiceConfig = NonNullable<DiscordAccountConfig["voice"]>["re
 
 export type DiscordRealtimeSessionParams = {
   accountId: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   discordConfig: DiscordAccountConfig;
   entry: VoiceSessionEntry;
   mode: Exclude<DiscordVoiceMode, "stt-tts">;

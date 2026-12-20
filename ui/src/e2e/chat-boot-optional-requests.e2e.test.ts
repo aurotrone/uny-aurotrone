@@ -42,7 +42,7 @@ suite.define(() => {
         const initialMessage = {
           role: "assistant",
           content: "Cold chat request proof.",
-          __o: { id: "boot-text", seq: 1 },
+          __aurotrone: { id: "boot-text", seq: 1 },
         };
         const gateway = await installMockGateway(page, {
           sessionKey,
@@ -67,7 +67,7 @@ suite.define(() => {
 
         const imageMessage = {
           role: "assistant",
-          __o: { id: "deferred-image", seq: 2 },
+          __aurotrone: { id: "deferred-image", seq: 2 },
           content: [
             { type: "text", text: "The image loads within this message." },
             {
@@ -123,7 +123,7 @@ suite.define(() => {
           message: "token mismatch",
           details: { code: ConnectErrorDetailCodes.AUTH_TOKEN_MISMATCH },
         });
-        await page.locator("o-login-gate").waitFor({ state: "visible" });
+        await page.locator("aurotrone-login-gate").waitFor({ state: "visible" });
         expect(loginRequests().length).toBeGreaterThan(0);
       },
     );

@@ -7,11 +7,11 @@ read_when:
 title: "Hostinger"
 ---
 
-Run a persistent Aurotrone Gateway on [Hostinger](https://www.hostinger.com/o). Choose a **1-Click** managed deployment, or a **VPS** install you administer yourself.
+Run a persistent Aurotrone Gateway on [Hostinger](https://www.hostinger.com/aurotrone). Choose a **1-Click** managed deployment, or a **VPS** install you administer yourself.
 
 ## Prerequisites
 
-- Hostinger account ([signup](https://www.hostinger.com/o))
+- Hostinger account ([signup](https://www.hostinger.com/aurotrone))
 - About 5-10 minutes
 
 ## Option A: 1-Click Aurotrone
@@ -20,10 +20,10 @@ Hostinger handles infrastructure, Docker, and automatic updates. Fastest path to
 
 <Steps>
   <Step title="Purchase and launch">
-    1. From the [Hostinger Aurotrone page](https://www.hostinger.com/o), choose a Managed Aurotrone plan and complete checkout.
+    1. From the [Hostinger Aurotrone page](https://www.hostinger.com/aurotrone), choose a Managed Aurotrone plan and complete checkout.
 
     <Note>
-    During checkout you can select **Ready-to-Use AI** credits. These credits are pre-purchased and integrated instantly inside O. You need no external accounts or API keys from other providers. You can start chatting right away. Alternatively, provide your own key from Anthropic, OpenAI, Google Gemini, or xAI during setup.
+    During checkout you can select **Ready-to-Use AI** credits. These credits are pre-purchased and integrated instantly inside Aurotrone. You need no external accounts or API keys from other providers. You can start chatting right away. Alternatively, provide your own key from Anthropic, OpenAI, Google Gemini, or xAI during setup.
     </Note>
 
   </Step>
@@ -48,10 +48,10 @@ More control over the server. Hostinger deploys Aurotrone via Docker on your VPS
 
 <Steps>
   <Step title="Purchase a VPS">
-    1. From the [Hostinger Aurotrone page](https://www.hostinger.com/o), choose an Aurotrone on VPS plan and complete checkout.
+    1. From the [Hostinger Aurotrone page](https://www.hostinger.com/aurotrone), choose an Aurotrone on VPS plan and complete checkout.
 
     <Note>
-    You can select **Ready-to-Use AI** credits during checkout. These credits are pre-purchased and integrated instantly inside O. You can start chatting without any external accounts or API keys from other providers.
+    You can select **Ready-to-Use AI** credits during checkout. These credits are pre-purchased and integrated instantly inside Aurotrone. You can start chatting without any external accounts or API keys from other providers.
     </Note>
 
   </Step>

@@ -12,7 +12,7 @@ import { isCanonicalAuroHubPackageName, portableTemplatePathKey } from "./schema
 import { MAX_MANAGED_FILE_BYTES } from "./source-limits.js";
 import type { TemplateDiagnostic, TemplateReadResult } from "./types.js";
 
-export const TEMPLATE_PROJECT_RESULT_SCHEMA_VERSION = "o.templateProject.v1" as const;
+export const TEMPLATE_PROJECT_RESULT_SCHEMA_VERSION = "aurotrone.templateProject.v1" as const;
 
 const MAX_PACKAGE_JSON_BYTES = 256 * 1024;
 const MAX_PROJECT_ENTRIES = 4096;
@@ -272,8 +272,8 @@ export async function validateTemplateProject(
     diagnostics.push(
       diagnostic(
         "project_manifest_must_be_template_markdown",
-        "package.json.o.template",
-        'A Template project must set o.template to "AURO.md".',
+        "package.json.aurotrone.template",
+        'A Template project must set aurotrone.template to "AURO.md".',
       ),
     );
   }

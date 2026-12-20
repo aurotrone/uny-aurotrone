@@ -15,7 +15,7 @@ import type { UpdateCommandOptions } from "./shared.js";
 
 export class UpdateCommandAbort extends Error {
   constructor() {
-    super("o-update-abort");
+    super("aurotrone-update-abort");
     this.name = "UpdateCommandAbort";
   }
 }

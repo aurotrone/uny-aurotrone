@@ -1,9 +1,9 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.chat.ChatQuestionDraft
-import ai.o.app.chat.ChatQuestionPrompt
-import ai.o.app.gateway.Question
-import ai.o.app.gateway.QuestionRecord
+import ai.aurotrone.app.chat.ChatQuestionDraft
+import ai.aurotrone.app.chat.ChatQuestionPrompt
+import ai.aurotrone.app.gateway.Question
+import ai.aurotrone.app.gateway.QuestionRecord
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals

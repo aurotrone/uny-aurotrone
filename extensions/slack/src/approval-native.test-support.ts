@@ -1,5 +1,5 @@
-import type { PluginApprovalRequest } from "o/plugin-sdk/approval-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { PluginApprovalRequest } from "aurotrone/plugin-sdk/approval-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { afterEach } from "vitest";
 import { registerSlackInstallationState } from "./installation-identity-state.js";
 
@@ -18,8 +18,8 @@ export function useSlackInstallations() {
 }
 
 export function buildConfig(
-  overrides?: Partial<NonNullable<NonNullable<OConfig["channels"]>["slack"]>>,
-): OConfig {
+  overrides?: Partial<NonNullable<NonNullable<AurotroneConfig["channels"]>["slack"]>>,
+): AurotroneConfig {
   return {
     channels: {
       slack: {
@@ -33,7 +33,7 @@ export function buildConfig(
         ...overrides,
       },
     },
-  } as OConfig;
+  } as AurotroneConfig;
 }
 
 export function buildPluginRequest(

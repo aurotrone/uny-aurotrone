@@ -61,7 +61,7 @@ function observeOwners(owners: Array<{ agentId: string; agentDir: string }>) {
 
 describe("agent directory registry", () => {
   it("detects registered ownership on either side of a cleanup boundary", () => {
-    const root = path.join("/tmp", `o-agent-dir-overlap-${process.pid}`);
+    const root = path.join("/tmp", `aurotrone-agent-dir-overlap-${process.pid}`);
     const agentDir = path.join(root, "agent");
     registerDir({ agentId: "current", agentDir });
 
@@ -69,7 +69,7 @@ describe("agent directory registry", () => {
       ownedByOther({ agentId: "deleted", pathname: root }),
       ownedByOther({
         agentId: "deleted",
-        pathname: path.join(agentDir, "o-agent.sqlite"),
+        pathname: path.join(agentDir, "aurotrone-agent.sqlite"),
       }),
       ownedByOther({ agentId: "current", pathname: root }),
     ]).toEqual([true, true, false]);
@@ -83,7 +83,7 @@ describe("agent directory registry", () => {
   ] as const)(
     "keeps %s ownership stable through a removed symlinked parent",
     async (_mode, lookup) => {
-      const root = tempDirs.make("o-agent-dir-registry-");
+      const root = tempDirs.make("aurotrone-agent-dir-registry-");
       const realRoot = path.join(root, "real");
       const linkedRoot = path.join(root, "linked");
       const realAgentDir = path.join(realRoot, "agent");
@@ -106,7 +106,7 @@ describe("agent directory registry", () => {
   );
 
   it("matches tilde paths against the effective custom home", () => {
-    const root = tempDirs.make("o-agent-dir-home-");
+    const root = tempDirs.make("aurotrone-agent-dir-home-");
     const customHome = path.join(root, "home");
     const agentDir = path.join(customHome, "agents", "main", "agent");
     const env = { HOME: customHome, AUROTRONE_HOME: customHome };
@@ -117,7 +117,7 @@ describe("agent directory registry", () => {
   });
 
   it("reuses observations across walks of more than 256 registered agents", () => {
-    const root = tempDirs.make("o-agent-dir-fleet-");
+    const root = tempDirs.make("aurotrone-agent-dir-fleet-");
     const fleet = Array.from({ length: 810 }, (_, index) => ({
       agentId: `fleet-${index}`,
       agentDir: path.join(root, `fleet-${index}`, "agent"),
@@ -143,7 +143,7 @@ describe("agent directory registry", () => {
   });
 
   it("retains ancestor watches when a named notification leaves directory identity unchanged", () => {
-    const agentDir = tempDirs.make("o-agent-dir-unchanged-");
+    const agentDir = tempDirs.make("aurotrone-agent-dir-unchanged-");
     using observed = observeOwners([{ agentId: "main", agentDir }]);
     const { watch, closes } = observed;
     const count = watch.mock.calls.length;
@@ -163,7 +163,7 @@ describe("agent directory registry", () => {
   it("resolves prepared identities once per recovery sweep without synchronous filesystem calls", async () => {
     vi.useFakeTimers({ toFake: ["Date", "performance", "setTimeout", "clearTimeout"] });
     vi.setSystemTime(0);
-    const root = tempDirs.make("o-agent-dir-recovery-");
+    const root = tempDirs.make("aurotrone-agent-dir-recovery-");
     const agentDir = path.join(root, "agents", "main", "agent");
     fs.mkdirSync(agentDir, { recursive: true });
     try {
@@ -187,7 +187,7 @@ describe("agent directory registry", () => {
   });
 
   it("retires ancestor watches on shutdown without losing registered ownership", async () => {
-    const agentDir = tempDirs.make("o-agent-dir-shutdown-");
+    const agentDir = tempDirs.make("aurotrone-agent-dir-shutdown-");
     using observed = observeOwners([{ agentId: "main", agentDir }]);
     const { closes } = observed;
     expect(closes.length).toBeGreaterThan(0);
@@ -202,7 +202,7 @@ describe("agent directory registry", () => {
     vi.useFakeTimers({
       toFake: ["Date", "performance", "setTimeout", "clearTimeout", "setInterval", "clearInterval"],
     });
-    const root = tempDirs.make("o-agent-dir-replaced-");
+    const root = tempDirs.make("aurotrone-agent-dir-replaced-");
     const original = path.join(root, "original");
     const replacement = path.join(root, "replacement");
     const alias = path.join(root, "alias");

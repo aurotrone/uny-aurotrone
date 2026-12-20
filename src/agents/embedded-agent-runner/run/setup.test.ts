@@ -3,7 +3,7 @@ import { resolveCompactionThreshold } from "../../../auto-reply/reply/memory-flu
 import { resolveContextTokens } from "../../../auto-reply/reply/model-selection-context.js";
 import type { SessionEntry } from "../../../config/sessions/types.js";
 import type { ModelDefinitionConfig } from "../../../config/types.models.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import type { ProviderRuntimeModel } from "../../../plugins/provider-runtime-model.types.js";
 import { AGENT_HARNESS_SESSION_ID_LOCKED_MESSAGE } from "../../../sessions/agent-harness-session-key.js";
 import { createNativeModelOwnedRuntimeModel } from "../../defaults.js";
@@ -48,7 +48,7 @@ function modelConfig(
   models: ModelDefinitionConfig[],
   provider = "openai",
   baseUrl = "https://api.openai.com/v1",
-): OConfig {
+): AurotroneConfig {
   return { models: { providers: { [provider]: { baseUrl, models } } } };
 }
 
@@ -505,7 +505,7 @@ describe("resolveEmbeddedRuntimeModelPolicy", () => {
 
   it("keeps the session-selected context window ahead of discovered and configured caps", () => {
     const runtimeModel = selectableModel("claude-sonnet-5", 272_000);
-    const resolve = (params: { cfg?: OConfig; contextWindow?: string }) =>
+    const resolve = (params: { cfg?: AurotroneConfig; contextWindow?: string }) =>
       modelPolicy({
         cfg: params.cfg,
         provider: "anthropic",

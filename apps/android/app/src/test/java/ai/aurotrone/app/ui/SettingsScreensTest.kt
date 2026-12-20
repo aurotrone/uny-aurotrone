@@ -1,17 +1,17 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.GatewayConnectionDisplay
-import ai.o.app.GatewayConnectionProblem
-import ai.o.app.GatewayCronJobSummary
-import ai.o.app.GatewayExecApprovalSummary
-import ai.o.app.GatewayNodeCapabilityApproval
-import ai.o.app.GatewayUsageProviderSummary
-import ai.o.app.GatewayUsageWindowSummary
-import ai.o.app.LocationMode
-import ai.o.app.appearanceAccentPalette
-import ai.o.app.gateway.GatewayEndpoint
-import ai.o.app.i18n.nativeText
-import ai.o.app.i18n.verbatimText
+import ai.aurotrone.app.GatewayConnectionDisplay
+import ai.aurotrone.app.GatewayConnectionProblem
+import ai.aurotrone.app.GatewayCronJobSummary
+import ai.aurotrone.app.GatewayExecApprovalSummary
+import ai.aurotrone.app.GatewayNodeCapabilityApproval
+import ai.aurotrone.app.GatewayUsageProviderSummary
+import ai.aurotrone.app.GatewayUsageWindowSummary
+import ai.aurotrone.app.LocationMode
+import ai.aurotrone.app.appearanceAccentPalette
+import ai.aurotrone.app.gateway.GatewayEndpoint
+import ai.aurotrone.app.i18n.nativeText
+import ai.aurotrone.app.i18n.verbatimText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -418,8 +418,8 @@ class SettingsScreensTest {
   private fun settingsScreensSource(): String {
     val candidates =
       listOf(
-        Path.of("src/main/java/ai/o/app/ui/SettingsScreens.kt"),
-        Path.of("apps/android/app/src/main/java/ai/o/app/ui/SettingsScreens.kt"),
+        Path.of("src/main/java/ai/aurotrone/app/ui/SettingsScreens.kt"),
+        Path.of("apps/android/app/src/main/java/ai/aurotrone/app/ui/SettingsScreens.kt"),
       )
     val path = candidates.firstOrNull(Files::exists) ?: error("SettingsScreens.kt not found")
     return Files.readString(path)

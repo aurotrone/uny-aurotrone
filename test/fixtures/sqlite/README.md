@@ -2,7 +2,7 @@
 
 Agent schemas 14 and 16 preserve the DDL from tags `v2026.7.2-beta.4` and
 `v2026.7.2-beta.6`. The historical media-migration test checks both digests.
-`o-agent-schema-v21.sql` freezes commit
+`aurotrone-agent-schema-v21.sql` freezes commit
 `f69617aa3818d805889692918ee7f51bef666597` as an independent schema-21 migration input.
 Agent schema 19 preserves commit
 `fb380bd4879be34aa160675d653560bb79690db9`, the last schema-19 commit before the
@@ -25,7 +25,7 @@ Test support reconstructs agent v14, v16, v19, v22, v24, v25, v27, and shared
 state v24 from frozen agent v21/v26 and shared state v35 SQL. SHA-256 checks
 pin each output. The published-driver Docker proof reads the raw v26 fixture.
 
-`o-state-v2026.7.1-2.sqlite.gz` is a deterministic fixture for the
+`aurotrone-state-v2026.7.1-2.sqlite.gz` is a deterministic fixture for the
 shared state database created by Aurotrone tag `v2026.7.1-2` at commit
 `0790d9f593ad30c940ed93b5872a8cf6d6f3cf8c`.
 
@@ -39,7 +39,7 @@ are fixed, the WAL is checkpointed, and the database is vacuumed before
 deterministic Node `gzipSync(raw, { level: 9, mtime: 0 })` compression.
 
 The sorted `sqlite_schema` rows are byte-identical to a database initialized
-from `src/state/o-state-schema.sql` at the commit above. Synthetic data
+from `src/state/aurotrone-state-schema.sql` at the commit above. Synthetic data
 and metadata normalization do not alter the released schema.
 
 Fixture contract:
@@ -56,7 +56,7 @@ Fixture contract:
 
 ## Legacy agent-deletion upgrade fixture
 
-`o-state-v2026.9.9.sql` and `o-agent-v2026.9.9.sql` preserve
+`aurotrone-state-v2026.9.9.sql` and `aurotrone-agent-v2026.9.9.sql` preserve
 synthetic databases produced and closed by the v2026.9.9 writers at
 `bcfc88812a35243893585dbeca87ca41b48272ca`. They contain shared schema 19 and
 agent schema 24, including an unfinished deletion with no `phase` column.

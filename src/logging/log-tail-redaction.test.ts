@@ -14,7 +14,7 @@ async function seed(
   content: string,
   logging: { redactSensitive?: "tools"; redactPatterns?: string[] } = { redactSensitive: "tools" },
 ) {
-  const dir = tempDirs.make("o-log-tail-");
+  const dir = tempDirs.make("aurotrone-log-tail-");
   file = path.join(dir, "configured.log");
   const config = path.join(dir, "aurotrone.json");
   await fs.writeFile(config, JSON.stringify({ logging }));
@@ -54,7 +54,7 @@ it.each(["password", "passwd", "token", "secret", "BRAVE_API_KEY"])(
 it("redacts raw auth headers before returning log lines", async () => {
   const headers = [
     ["Authorization: Basic c2VjcmV0OnBhc3M=", "Authorization: Basic ***"],
-    ["X-O-Token: supersecretgatewaytoken1234567890", "X-O-Token: supers…7890"],
+    ["X-Aurotrone-Token: supersecretgatewaytoken1234567890", "X-Aurotrone-Token: supers…7890"],
     [
       "x-pomerium-jwt-assertion: eyJheaderabcd.eyJpayloadabcd.signatureabcd123456",
       "x-pomerium-jwt-assertion: eyJhea…3456",

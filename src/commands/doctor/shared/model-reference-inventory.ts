@@ -11,11 +11,11 @@ import {
   resolveAllAgentSessionStoreTargetsSync,
   resolveConfiguredAgentDatabaseTargets,
 } from "../../../config/sessions/targets.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { prepareArtifactPreservingSqliteRead } from "../../../infra/sqlite-snapshot-source.js";
 import { createRetainedAgentDatabaseMatcher } from "../../../state/agent-deletion-discovery.js";
 import { isArtifactPreservingStateRead } from "../../../state/artifact-preserving-state-reads.js";
-import { getActiveOStateDatabaseReadSnapshotAsync } from "../../../state/o-state-db-readonly.js";
+import { getActiveAurotroneStateDatabaseReadSnapshotAsync } from "../../../state/aurotrone-state-db-readonly.js";
 import { readCronStoreSelectionForDoctor } from "../cron/default-store-selection.js";
 import { loadLegacyCronRepairState } from "../cron/legacy-repair.js";
 import { createDoctorModelRefResolver } from "./model-reference-resolver.js";
@@ -31,12 +31,12 @@ export type DoctorModelReferenceInventory = {
 };
 
 export async function inspectDoctorModelReferences(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   matches: (modelRef: string) => boolean;
 }): Promise<DoctorModelReferenceInventory> {
   const env = params.env ?? process.env;
-  await getActiveOStateDatabaseReadSnapshotAsync({ env });
+  await getActiveAurotroneStateDatabaseReadSnapshotAsync({ env });
   const resolve = createDoctorModelRefResolver(params.cfg);
   const refs = new Map<string, DoctorModelReference>();
   const warnings: string[] = [];

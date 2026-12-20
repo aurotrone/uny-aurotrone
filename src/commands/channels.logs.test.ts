@@ -63,8 +63,8 @@ describe("channelsLogsCommand", () => {
   let logPath: string;
 
   beforeEach(async () => {
-    tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-channels-logs-"));
-    logPath = path.join(tempDir, "o.log");
+    tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-channels-logs-"));
+    logPath = path.join(tempDir, "aurotrone.log");
     setLoggerOverride({ file: logPath });
     runtime.log.mockClear();
     runtime.error.mockClear();

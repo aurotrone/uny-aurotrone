@@ -1,12 +1,12 @@
 import { expect, it } from "vitest";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { withServer } from "../../plugin-sdk/test-helpers/http-test-server.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { runTtsVoices } from "./tts-runtime.js";
 
 it("lists voices with a saved API key while preserving an explicit TTS key", async () =>
-  withOTestState(
+  withAurotroneTestState(
     {
       env: {
         ELEVENLABS_API_KEY: undefined,
@@ -38,7 +38,7 @@ it("lists voices with a saved API key while preserving an explicit TTS key", asy
           );
         },
         async (baseUrl) => {
-          const cfg: OConfig = {
+          const cfg: AurotroneConfig = {
             tts: { provider: "elevenlabs", providers: { elevenlabs: { baseUrl } } },
           };
           await state.writeConfig(cfg);
@@ -48,7 +48,7 @@ it("lists voices with a saved API key while preserving an explicit TTS key", asy
           ]);
 
           expectedKey = "synthetic-config-key";
-          const explicit: OConfig = {
+          const explicit: AurotroneConfig = {
             tts: {
               provider: "elevenlabs",
               providers: { elevenlabs: { baseUrl, apiKey: expectedKey } },

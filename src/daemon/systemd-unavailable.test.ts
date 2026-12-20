@@ -40,7 +40,7 @@ describe.skipIf(process.platform === "win32")("systemd boot evidence", () => {
     "treats %s as affirmative absence only when known not booted",
     async (scenario) => {
       vi.spyOn(process, "platform", "get").mockReturnValue("linux");
-      const home = dirs.make("o-systemd-boot-");
+      const home = dirs.make("aurotrone-systemd-boot-");
       const file = path.join(home, "marker");
       await fs.writeFile(file, "not a directory");
       const link = path.join(home, "link");
@@ -79,7 +79,7 @@ describe.skipIf(process.platform === "win32")("systemd process availability", ()
   let env: GatewayServiceEnv;
   beforeEach(async () => {
     vi.spyOn(process, "platform", "get").mockReturnValue("linux");
-    dir = dirs.make("o-systemctl-");
+    dir = dirs.make("aurotrone-systemctl-");
     const address = `unix:path=${path.join(dir, "bus")}`;
     env = { HOME: dir, PATH: dir, XDG_RUNTIME_DIR: dir, DBUS_SESSION_BUS_ADDRESS: address };
     await commandFixture(
@@ -135,8 +135,8 @@ esac`,
     await commandFixture("systemctl", script);
     const result =
       scope === "user"
-        ? await execSystemctlUser(env, [probe, "o-gateway.service"], 5000)
-        : await execSystemctl([probe, "o-gateway.service"], env, 5000);
+        ? await execSystemctlUser(env, [probe, "aurotrone-gateway.service"], 5000)
+        : await execSystemctl([probe, "aurotrone-gateway.service"], env, 5000);
     const error = systemdInspectionError(result, "inspection failed");
     expect(error.message).toContain(
       `systemctl --${scope} ${probe}: exit 7; Failed to connect to user bus`,
@@ -283,22 +283,22 @@ esac`,
 
   it.each([false, true])("requires matching profile discovery: %s", async (matches) => {
     env = { ...env, AUROTRONE_PROFILE: "lisa" };
-    const unitName = "o-lisa.service";
+    const unitName = "aurotrone-lisa.service";
     const definition =
-      "[Unit]\nDescription=Aurotrone Gateway (profile: lisa)\n[Service]\nExecStart=/usr/bin/o gateway\n";
+      "[Unit]\nDescription=Aurotrone Gateway (profile: lisa)\n[Service]\nExecStart=/usr/bin/aurotrone gateway\n";
     const unitPath = await writeUnit(unitName, definition);
     await fs.writeFile(`${unitPath}.bak`, "[Unit]\nDescription=Previous gateway\n");
     if (matches) {
       await cleanupCommand("exit 0");
     }
     const { stdout, output } = captureOutput();
-    const name = matches ? unitName : "o-gateway-lisa.service";
+    const name = matches ? unitName : "aurotrone-gateway-lisa.service";
     const unitFile = path.join(path.dirname(unitPath), name);
     const target = { scope: "user" as const, unitName: name, unitPath: unitFile };
     const removal = uninstallUser({ env, stdout, target });
     if (!matches) {
       await expect(removal).rejects.toThrow(
-        /o-gateway-lisa\.service changed to o-lisa\.service/,
+        /aurotrone-gateway-lisa\.service changed to aurotrone-lisa\.service/,
       );
       await fs.access(unitPath);
       return;
@@ -306,7 +306,7 @@ esac`,
     expect(await removal).toMatchObject({ unitName, unitPath, removed: true, disabled: true });
     await absent(unitPath);
     await absent(`${unitPath}.bak`);
-    expect(await calls()).toContain("--user disable --now o-lisa.service");
+    expect(await calls()).toContain("--user disable --now aurotrone-lisa.service");
     expect(output()).toContain("Removed");
   });
 });

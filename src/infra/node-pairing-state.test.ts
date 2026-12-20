@@ -71,7 +71,7 @@ it("keeps pairing identity stable when the pending surface is approved", async (
 
 it("requires the current v2 node grant, peer and paired public key without a wire token", async () => {
   const authority = { v: 2 as const, auroId: "auro", generation: "g1", grantId: "node-1" };
-  const approval = { approvedVia: "o-id-node" as const, authority, peerKey: "peer" };
+  const approval = { approvedVia: "aurotrone-id-node" as const, authority, peerKey: "peer" };
   const paired = pairedNode({ tokens: { node: { ...token, approval } } });
   const input = { nodeId: paired.deviceId, publicKey: paired.publicKey, approval };
   mocks.getPairedDevice.mockResolvedValueOnce(paired);

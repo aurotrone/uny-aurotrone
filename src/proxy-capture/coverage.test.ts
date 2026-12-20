@@ -27,9 +27,9 @@ describe("debug proxy coverage report", () => {
 
     maybeWarnAboutDebugProxyCoverage(
       {
-        blobDir: "/tmp/o-debug-proxy-blobs",
-        certDir: "/tmp/o-debug-proxy-certs",
-        dbPath: "/tmp/o-debug-proxy.sqlite",
+        blobDir: "/tmp/aurotrone-debug-proxy-blobs",
+        certDir: "/tmp/aurotrone-debug-proxy-certs",
+        dbPath: "/tmp/aurotrone-debug-proxy.sqlite",
         enabled: true,
         proxyUrl: "http://127.0.0.1:8080",
         required: true,

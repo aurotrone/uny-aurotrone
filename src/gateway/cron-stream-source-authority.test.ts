@@ -3,7 +3,7 @@ import { expectDefined } from "@aurotrone/normalization-core";
 import { expect, it, vi } from "vitest";
 import { prepareInternalGetReplyOptions } from "../auto-reply/reply/get-reply.types.js";
 import { withAdminIngress } from "../channels/message-access/operator-authority.test-support.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { toPublicCronJob } from "../cron/public-job.js";
 import { CronService } from "../cron/service.js";
 import { resolveCronOperatorExecutionRevision } from "../cron/service/jobs-tool-policy.js";
@@ -27,7 +27,7 @@ import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
 } from "../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { prepareUserProfileCatalogForTest } from "../test-utils/user-profile-catalog.js";
 import { captureGatewayAuthPolicy } from "./auth-policy.js";
 import { restoreCronOperatorSource } from "./cron-operator-source.js";
@@ -39,9 +39,9 @@ import {
   settle,
 } from "./cron-stream-watchers.test-helpers.js";
 import {
-  setOIdTunnelPrincipalLookup,
-  type OIdTunnelPrincipal,
-} from "./o-id/tunnel-principal.js";
+  setAurotroneIdTunnelPrincipalLookup,
+  type AurotroneIdTunnelPrincipal,
+} from "./aurotrone-id/tunnel-principal.js";
 import { publishOperatorRoleConfigChange } from "./operator-role-policy.js";
 import type { OperatorRunRecoverySnapshot } from "./operator-run-recovery-source.codec.js";
 import { recoveryFixture, pairedOperator } from "./operator-run-recovery.test-support.js";
@@ -55,7 +55,7 @@ import {
   enforceSharedGatewaySessionGenerationForConfigWrite,
 } from "./server-shared-auth-generation.js";
 
-const principal = (peer: string): OIdTunnelPrincipal => ({
+const principal = (peer: string): AurotroneIdTunnelPrincipal => ({
   kind: "owner",
   peerKey: `iroh:${peer.repeat(32)}`,
   authority: { auroId: "stream-auro", rootPub: "stream-root", listedSeq: 1 },
@@ -82,11 +82,11 @@ function createCron(storePath: string) {
 }
 
 it("requires fresh custody for historical host streams and preserves configured local ownership", async () => {
-  await withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
     const owner = await ensureCanonicalGatewayOwnerProfile("Synthetic owner");
     const catalog = await prepareUserProfileCatalogForTest();
     using _ = { [Symbol.dispose]: catalog.release };
-    let cfg: OConfig = { gateway: { auth: { mode: "none" } } };
+    let cfg: AurotroneConfig = { gateway: { auth: { mode: "none" } } };
     const context = createContext([], () => cfg);
     context.resolveGatewayContext = () => context;
     const cron = createCron(path.join(stateDir, "cron", "jobs.json"));
@@ -146,7 +146,7 @@ it("requires fresh custody for historical host streams and preserves configured 
 });
 
 it("refuses the next native process while retaining sandbox stream payload admission", async () => {
-  await withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
     const profile = ensureProfileForEmail("native-stream-requester@example.test");
     setUserProfileRole(profile.id, "host");
     const context = createContext();
@@ -290,7 +290,7 @@ it("recovers a channel-created native stream under its original linked sender", 
   }));
 
 it("retains admitted stream grants across payload edits and recovery, but reauthorizes every fresh start", async () => {
-  await withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
     const profile = await ensureCanonicalGatewayOwnerProfile("Synthetic owner");
     const a = principal("da"),
       b = principal("db");
@@ -298,10 +298,10 @@ it("retains admitted stream grants across payload edits and recovery, but reauth
       [a.peerKey, a],
       [b.peerKey, b],
     ]);
-    setOIdTunnelPrincipalLookup((peer) => peers.get(peer));
+    setAurotroneIdTunnelPrincipalLookup((peer) => peers.get(peer));
     const context = createContext();
-    const first = await recoveryFixture(stateDir, profile.id, { context, oIdPrincipal: a });
-    const second = await recoveryFixture(stateDir, profile.id, { context, oIdPrincipal: b });
+    const first = await recoveryFixture(stateDir, profile.id, { context, aurotroneIdPrincipal: a });
+    const second = await recoveryFixture(stateDir, profile.id, { context, aurotroneIdPrincipal: b });
     const sharedOwner = new SharedGatewaySessionGenerationState({
       current: "stream-generation-a",
       required: null,
@@ -372,7 +372,7 @@ it("retains admitted stream grants across payload edits and recovery, but reauth
       await restarted.watchers.start(stored);
       expect(restarted.fake.spawn).toHaveBeenCalledOnce();
       peers.delete(a.peerKey);
-      setOIdTunnelPrincipalLookup((peer) => peers.get(peer));
+      setAurotroneIdTunnelPrincipalLookup((peer) => peers.get(peer));
       const recoveredRun = expectDefined(restarted.fake.runs[0], "recovered native process");
       expect(recoveredRun.cancel).not.toHaveBeenCalled();
       await restarted.watchers.start(stored);
@@ -454,7 +454,7 @@ it("retains admitted stream grants across payload edits and recovery, but reauth
       }
       cron.stop();
       recovered.stop();
-      setOIdTunnelPrincipalLookup(undefined);
+      setAurotroneIdTunnelPrincipalLookup(undefined);
     }
   });
 });
@@ -462,7 +462,7 @@ it("retains admitted stream grants across payload edits and recovery, but reauth
 it.each(["revoked", "unavailable"] as const)(
   "keeps admitted stream work and checks current access at the next start: %s",
   async (failure) => {
-    await withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
       const original = { pluginId: "stream-access", grantId: "original-stream-grant" };
       const controller = new AbortController();
       let unavailable = false;
@@ -607,7 +607,7 @@ it("refuses OCID recovery without the original private process source", async ()
       listedSeq: 2,
       ownerDevice: "host-owner",
     },
-  } satisfies OIdTunnelPrincipal;
+  } satisfies AurotroneIdTunnelPrincipal;
   const stored = job({
     operatorSource: {
       executionRevision: "source-revision",
@@ -633,7 +633,7 @@ it("refuses OCID recovery without the original private process source", async ()
           controlUiAdmin: true,
           localOperator: false,
           sourceIngress: "control-ui",
-          oIdPrincipal: savedPrincipal,
+          aurotroneIdPrincipal: savedPrincipal,
         },
       },
     },

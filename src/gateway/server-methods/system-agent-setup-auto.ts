@@ -7,7 +7,7 @@ import { resolveModelRuntimePolicy } from "../../agents/model-runtime-policy.js"
 import { resolveConfiguredPrimaryModelForAgent } from "../../agents/utility-model.js";
 import { readConfigFileSnapshot } from "../../config/config.js";
 import { applyMergePatch, createMergePatch } from "../../config/merge-patch.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { transformConfigWithPendingPluginInstalls } from "../../plugins/install-record-commit.js";
 import { resolvePluginMetadataSnapshot } from "../../plugins/plugin-metadata-snapshot.js";
 import { getAsyncWorkSignal } from "../../shared/async-work-scope.js";
@@ -259,7 +259,7 @@ async function autoSetup(): Promise<SystemAgentSetupAutoResult> {
                   );
                 }
                 // SAFETY: The patch comes from typed configs; the writer validates the result.
-                const nextConfig = applyMergePatch(current, patch) as OConfig;
+                const nextConfig = applyMergePatch(current, patch) as AurotroneConfig;
                 captureUndo(captureSetupInferenceFileUndo(latest, nextConfig));
                 return { nextConfig };
               },
@@ -287,7 +287,7 @@ async function autoSetup(): Promise<SystemAgentSetupAutoResult> {
     assertCurrent();
     try {
       await appendSystemAgentAuditEntry({
-        operation: "o.setup.auto",
+        operation: "aurotrone.setup.auto",
         summary: "Prepared the official Codex plugin for automatic setup",
         details: { source: "automatic-setup", pluginId: "codex" },
       });

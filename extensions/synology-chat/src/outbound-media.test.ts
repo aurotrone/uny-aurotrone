@@ -1,19 +1,19 @@
 import fs from "node:fs";
 import { expectDefined } from "@aurotrone/normalization-core";
-import type { HostedOutboundMediaChunkRecord } from "o/plugin-sdk/outbound-media";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
+import type { HostedOutboundMediaChunkRecord } from "aurotrone/plugin-sdk/outbound-media";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
 import type {
   OpenKeyedStoreOptions,
   PluginStateKeyedStore,
-} from "o/plugin-sdk/plugin-state-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
-import { resolvePreferredOTmpDir } from "o/plugin-sdk/temp-path";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
-import type { loadWebMedia as loadWebMediaType } from "o/plugin-sdk/web-media";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import type { loadWebMedia as loadWebMediaType } from "aurotrone/plugin-sdk/web-media";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   prepareSynologyHostedMedia,
@@ -25,20 +25,20 @@ import type { ResolvedSynologyChatAccount } from "./types.js";
 
 const loadWebMediaMock = vi.hoisted(() => vi.fn<typeof loadWebMediaType>());
 
-vi.mock("o/plugin-sdk/web-media", () => ({
+vi.mock("aurotrone/plugin-sdk/web-media", () => ({
   loadWebMedia: loadWebMediaMock,
 }));
 
 const testStateDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterAll(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     resetPluginStateStoreForTests();
     cleanup();
   });
 });
 const testStateDir = testStateDirs.make(
-  "o-synology-media-",
-  resolvePreferredOTmpDir(),
+  "aurotrone-synology-media-",
+  resolvePreferredAurotroneTmpDir(),
 );
 const testStateEnv: NodeJS.ProcessEnv = {
   ...process.env,
@@ -82,7 +82,7 @@ function withWrongToken(url: string) {
   const parsed = new URL(url, "http://localhost");
   const key = expectDefined(
     [...parsed.searchParams.keys()].find((param) =>
-      param.startsWith("__o_synology_media_token_"),
+      param.startsWith("__aurotrone_synology_media_token_"),
     ),
     "capability token",
   );
@@ -155,7 +155,7 @@ describe("Synology Chat hosted outbound media", () => {
   }
 
   beforeEach(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     resetPluginStateStoreForTests();
     fs.rmSync(testStateDir, { recursive: true, force: true });
     fs.mkdirSync(testStateDir, { recursive: true });
@@ -172,7 +172,7 @@ describe("Synology Chat hosted outbound media", () => {
   it("rejects long interior slash runs before serving hosted media promptly", async () => {
     const started = performance.now();
     const response = await get(
-      `/internal${"/".repeat(100_000)}synology?__o_synology_media_token_${"a".repeat(24)}=wrong`,
+      `/internal${"/".repeat(100_000)}synology?__aurotrone_synology_media_token_${"a".repeat(24)}=wrong`,
     );
     expect(performance.now() - started).toBeLessThan(1_000);
     expect(response.statusCode).toBe(404);
@@ -190,7 +190,7 @@ describe("Synology Chat hosted outbound media", () => {
       [credentialedUrl.toString(), "must be an absolute HTTPS URL"],
       [`${publicUrl}#fragment`, "must be an absolute HTTPS URL"],
       [
-        `${publicUrl}?__o_synology_media_token_existing=value`,
+        `${publicUrl}?__aurotrone_synology_media_token_existing=value`,
         "must not contain query parameters starting with",
       ],
     ] as const) {

@@ -41,14 +41,14 @@ describe("plugin hardlink policy", () => {
     expect(
       shouldRejectHardlinkedPluginFiles({
         origin: "config",
-        rootDir: "/nix/store/o-plugin",
+        rootDir: "/nix/store/aurotrone-plugin",
         env: nixEnv,
       }),
     ).toBe(false);
   });
 
   it("trusts only Nix-store roots in Nix mode for ownership checks", () => {
-    const rootDir = "/nix/store/o-plugin";
+    const rootDir = "/nix/store/aurotrone-plugin";
     expect(isTrustedNixStorePluginRoot({ rootDir, env: nixEnv })).toBe(true);
     expect(isTrustedNixStorePluginRoot({ rootDir, env: {} })).toBe(false);
     expect(isTrustedNixStorePluginRoot({ rootDir: "/nix/storefront", env: nixEnv })).toBe(false);

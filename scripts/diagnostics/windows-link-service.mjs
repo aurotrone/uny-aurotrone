@@ -133,7 +133,7 @@ async function childMain() {
   try {
     assert.equal(process.platform, "win32");
     assert.equal(process.version, "v24.22.1");
-    root = await fs.mkdtemp(path.join(os.tmpdir(), "o-link-service-"));
+    root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-link-service-"));
     const sourceDir = path.join(root, "sources");
     await fs.mkdir(sourceDir);
     const destinationDirs = [];

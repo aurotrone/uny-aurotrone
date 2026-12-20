@@ -83,10 +83,10 @@ const mocks = vi.hoisted(() => ({
   })),
 }));
 
-vi.mock("o/plugin-sdk/agent-harness", () => ({
+vi.mock("aurotrone/plugin-sdk/agent-harness", () => ({
   disposeRegisteredAgentHarnesses: mocks.disposeRegisteredAgentHarnesses,
 }));
-vi.mock("o/plugin-sdk/ssrf-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({
   fetchWithSsrFGuard: mocks.fetchWithSsrFGuard,
 }));
 // mock-isolation: lifecycle cleanup uses synthetic transports, not live Crabline clients.
@@ -283,7 +283,7 @@ describe("QA suite runtime parity result projection", () => {
       expect(report.pass).toBe(pass);
       expect(report.scenarios[1]).toMatchObject({
         status: pass ? "pass" : "fail",
-        oStatus: bothSkipped ? "skip" : "pass",
+        aurotroneStatus: bothSkipped ? "skip" : "pass",
         codexStatus: "skip",
         drift: pass ? "structural" : "failure-mode",
       });

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
-import type { OPluginServiceV2 } from "o/plugin-sdk/plugin-entry";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
-import { preparePluginStateGuard } from "o/plugin-sdk/plugin-state-runtime";
+import type { AurotronePluginServiceV2 } from "aurotrone/plugin-sdk/plugin-entry";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+import { preparePluginStateGuard } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import type {
   BeamPublicationOperations,
   BeamPublishInput,
@@ -41,7 +41,7 @@ export class BeamSourceOwnershipError extends Error {
 }
 
 export type BeamStore = {
-  catalogService: OPluginServiceV2;
+  catalogService: AurotronePluginServiceV2;
   getScreenshot?: (beamId: string, digest: string) => Promise<BeamScreenshot | undefined>;
   upload: (
     upload: BeamUpload,

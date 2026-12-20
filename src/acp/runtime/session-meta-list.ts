@@ -1,19 +1,19 @@
 import { withSessionEntryReadOnlyInWorker } from "../../config/sessions/session-entry-read-runtime.js";
 import { normalizeStoreSessionKey } from "../../config/sessions/store-entry.js";
-import type { OConfig } from "../../config/types.o.js";
-import { executeExistingOStateRead } from "../../state/o-state-db-readonly.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { executeExistingAurotroneStateRead } from "../../state/aurotrone-state-db-readonly.js";
 import { parseAcpDatabaseSessionKey, resolveReadableAcpSessionRow } from "./session-meta-keys.js";
 import { captureAcpSessionReadContext } from "./session-meta-read-context.js";
 import { rowToAcpSessionMeta } from "./session-meta-readonly.js";
 import { resolveSessionStorePathForAcp, type AcpSessionStoreEntry } from "./session-meta-store.js";
 
 export async function listAcpSessionEntries(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   databasePath?: string;
 }): Promise<AcpSessionStoreEntry[]> {
   const { cfg, env, databasePath, assertCurrent } = await captureAcpSessionReadContext(params);
-  const result = await executeExistingOStateRead(
+  const result = await executeExistingAurotroneStateRead(
     { env, path: databasePath },
     { type: "acpSessions.list" },
   );

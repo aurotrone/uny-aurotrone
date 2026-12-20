@@ -15,13 +15,13 @@ import { memorySessionActorOwners } from "../config/sessions/session-actor-memor
 import { isSessionRunActiveForKey } from "../sessions/session-controller.queries.js";
 import { rpcSourceTesting } from "../sessions/session-lifecycle-admission.test-support.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { resolveIncognitoOAgentSqlitePath } from "../state/o-agent-db.paths.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
 } from "../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createDirectChatContext } from "./server-chat.agent-events.test-helpers.js";
 import { attachInitialGatewayLifetimeSidecars } from "./server-lifetime-sidecars.js";
 import { handleChatSend } from "./server-methods/chat-send-handler.js";
@@ -81,10 +81,10 @@ async function withLifetime(
   ) => Promise<void>,
   creationStamp: "provided" | "omitted" = "provided",
 ) {
-  await withOTestState({ label: "incognito-lifetime" }, async (state) => {
+  await withAurotroneTestState({ label: "incognito-lifetime" }, async (state) => {
     await state.writeConfig(config);
     setRuntimeConfigSnapshot(config);
-    openOStateDatabase();
+    openAurotroneStateDatabase();
     const time = createGatewaySchedulerClock(Date.now());
     vi.spyOn(Date, "now").mockImplementation(time.clock.now);
     await upsertSessionEntryCore(ordinary, {
@@ -96,7 +96,7 @@ async function withLifetime(
       agentId: "main",
       sessionKey: "agent:main:dashboard:incognito-lifetime",
       sessionId: "incognito-lifetime",
-      storePath: resolveIncognitoOAgentSqlitePath({ agentId: "main" }),
+      storePath: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main" }),
     };
     try {
       await upsertSessionEntryCore(scope, {
@@ -171,7 +171,7 @@ it("does not replace its deadline or delete another Gateway's Incognito publicat
       sessionKey: scope.sessionKey,
       env: { ...process.env, AUROTRONE_STATE_DIR: path.join(stateDir, "other-gateway") },
     };
-    const foreignPath = resolveIncognitoOAgentSqlitePath(foreign);
+    const foreignPath = resolveIncognitoAurotroneAgentSqlitePath(foreign);
     expect(foreignPath).not.toBe(scope.storePath);
     const { deletes, deleted } = observeSessionDeletion();
     try {

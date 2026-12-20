@@ -228,7 +228,7 @@ it("refreshes header people for two invited members who never sent and removes a
   }));
   await settle();
   const ids = () => {
-    const facepile = container.querySelector("o-viewer-facepile.chat-pane__participants") as
+    const facepile = container.querySelector("aurotrone-viewer-facepile.chat-pane__participants") as
       | (HTMLElement & { staticParticipants?: { identity: { id: string } }[] })
       | null;
     return facepile?.staticParticipants?.map(({ identity }) => identity.id) ?? [];

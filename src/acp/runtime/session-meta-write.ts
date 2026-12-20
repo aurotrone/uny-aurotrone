@@ -17,12 +17,12 @@ import { readDatabasePathIdentitySync } from "../../infra/sqlite-worker-identity
 import type { SqliteWorkerOperationAdmission } from "../../infra/sqlite-worker-operation-admission.js";
 import type { RetainedWorkerTransactionAdmission } from "../../infra/sqlite-worker-operation-settlement.js";
 import { isIncognitoSessionKey } from "../../routing/session-key.js";
-import { toAgentExecutionConstraints } from "../../state/o-agent-execution-scope.js";
+import { toAgentExecutionConstraints } from "../../state/aurotrone-agent-execution-scope.js";
 import {
-  captureOAgentDatabaseExecution,
-  supportsOAgentDatabaseExecution,
-} from "../../state/o-agent-execution.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+  captureAurotroneAgentDatabaseExecution,
+  supportsAurotroneAgentDatabaseExecution,
+} from "../../state/aurotrone-agent-execution.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import type { AcpSessionControlConstraint } from "./session-meta-control.types.js";
 import { captureAcpSessionEntryBinding } from "./session-meta-entry.kernel.js";
 import type {
@@ -98,7 +98,7 @@ async function mutateAcpSessionMeta(
         path: readerScope.storePath,
         env: captured.env,
       };
-      if (!supportsOAgentDatabaseExecution(options)) {
+      if (!supportsAurotroneAgentDatabaseExecution(options)) {
         if (control) {
           throw new Error("ACP controlled metadata mutation requires its durable worker source");
         }
@@ -110,7 +110,7 @@ async function mutateAcpSessionMeta(
         });
       }
       const identity = readDatabasePathIdentitySync(options.path);
-      const context = captureOStateWorkerContext({
+      const context = captureAurotroneStateWorkerContext({
         path: captured.databasePath,
         env: captured.env,
       });
@@ -131,7 +131,7 @@ async function mutateAcpSessionMeta(
         throw new Error("ACP controlled metadata mutation does not match its prepared target");
       }
       const updatedAt = params.now?.() ?? Date.now();
-      const execution = captureOAgentDatabaseExecution(
+      const execution = captureAurotroneAgentDatabaseExecution(
         options,
         toAgentExecutionConstraints(identity),
       );

@@ -207,7 +207,7 @@ it.each([
   async ({ frame, forwarded }) => {
     const group = createGroup(forwarded ? { sessionKey } : undefined, {
       runId: "forwarded-tools",
-      __o: { id: "entry-read" },
+      __aurotrone: { id: "entry-read" },
       content: [
         readCall("parent-read", reportPath),
         ...(forwarded ? [readCall("child-read", "reports/styles.css", "parent-read")] : []),
@@ -384,7 +384,7 @@ it.each([
 const message = {
   role: "user",
   content: "Please review the release fixes.",
-  __o: { id: "original", senderIsOwner: true },
+  __aurotrone: { id: "original", senderIsOwner: true },
 };
 const viewers = [
   { userId: "alex", userName: "Alex", userAvatar: "AV" },
@@ -414,7 +414,7 @@ it.each([
   ["unqualified sender", "gutter", recordedSender],
   ["remote sender", "gutter", remoteSender],
 ] as const)("does not borrow viewer identity for %s", (_name, avatarPlacement, sender) => {
-  const input = sender ? { ...message, __o: sender } : message;
+  const input = sender ? { ...message, __aurotrone: sender } : message;
   const original = structuredClone(input);
   for (const viewer of sender ? [viewers[0]] : viewers) {
     view.render(groupFor(input), {

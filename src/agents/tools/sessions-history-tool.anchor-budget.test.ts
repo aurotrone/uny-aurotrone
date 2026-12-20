@@ -12,7 +12,7 @@ it("sessions_history preserves Unicode messages in an anchored window", async ()
   const messages = Array.from({ length: 3 }, (_, index) => ({
     role: index % 2 === 0 ? "user" : "assistant",
     content: `入口 🦊 "message ${index}"\n`,
-    __o: { id: `budget-${index}`, seq: index + 1 },
+    __aurotrone: { id: `budget-${index}`, seq: index + 1 },
   }));
   const tool = createSessionsHistoryTool({
     config: {},
@@ -39,7 +39,7 @@ it.each([
   const messages = blocks.map((count, index) => ({
     role: "assistant",
     content: Array.from({ length: count }, () => ({ type: "text", text: "x".repeat(4000) })),
-    __o: { id: String(index), seq: index + 1 },
+    __aurotrone: { id: String(index), seq: index + 1 },
   }));
   const { tool } = historyFixture((request) => {
     const { limit = messages.length } = request.params as { limit?: number };
@@ -53,7 +53,7 @@ it.each([
   const rows = details.messages as typeof messages;
   expect(rows).toContainEqual(messages[anchorIndex]);
   for (const row of rows) {
-    expect(row).toEqual(messages[row["__o"].seq - 1]);
+    expect(row).toEqual(messages[row["__aurotrone"].seq - 1]);
   }
   expect(details.bytes).toBe(Buffer.byteLength(JSON.stringify(details)));
   expect(details.bytes).toBeLessThanOrEqual(80 * 1024);
@@ -296,7 +296,7 @@ it.each([{ offset: 0 }, { messageId: "boundary" }])(
       role: "user",
       content: "€".repeat(10_000),
       timestamp: 1_700_000_000_000,
-      __o: {
+      __aurotrone: {
         id: "boundary",
         seq: 1,
         transport: { channel: "a2a", messageId: "inbound-42" },
@@ -346,18 +346,18 @@ it.each([{ offset: 0 }, { messageId: "boundary" }])(
         {
           role: "user",
           timestamp: message.timestamp,
-          __o: { ...message["__o"], reason: "oversized" },
+          __aurotrone: { ...message["__aurotrone"], reason: "oversized" },
         },
       ],
     });
     expect(oversized.bytes).toBeLessThanOrEqual(limit);
 
-    message["__o"].transport.messageId = "界".repeat(30_000);
+    message["__aurotrone"].transport.messageId = "界".repeat(30_000);
     const unbounded = await run();
     expect(unbounded.messages).toMatchObject([
-      { timestamp: message.timestamp, __o: { id: "boundary", seq: 1, reason: "oversized" } },
+      { timestamp: message.timestamp, __aurotrone: { id: "boundary", seq: 1, reason: "oversized" } },
     ]);
-    expect(unbounded.messages).not.toHaveProperty("0.__o.transport");
+    expect(unbounded.messages).not.toHaveProperty("0.__aurotrone.transport");
     expect(unbounded.bytes).toBeLessThanOrEqual(limit);
   },
 );
@@ -391,7 +391,7 @@ it.each(["narrowed", "clipped", "oversized"])(
           : kind === "clipped"
             ? "x".repeat(65000)
             : "🦊".repeat(30000),
-      __o: { id: `source-${seq}`, seq },
+      __aurotrone: { id: `source-${seq}`, seq },
     }));
     const { tool } = historyFixture((request) => {
       const {

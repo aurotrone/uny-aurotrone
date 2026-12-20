@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { requireValidConfigFileSnapshot } from "../commands/config-validation.js";
 import { readConfigFileSnapshot } from "../config/io.js";
 import { ExitError, type RuntimeEnv } from "../runtime.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { ensureValidConfigSnapshotForCli } from "./config-cli-validation.js";
 import { ensureConfigReady, testApi } from "./program/config-guard.js";
 
@@ -28,7 +28,7 @@ const missingInclude = "Failed to read include file: missing.json";
 const unreadableConfig = JSON.stringify({ $include: "missing.json" });
 
 function withConfig(raw: string, run: (host: ReturnType<typeof runtime>) => Promise<void>) {
-  return withOTestState({}, async (state) => {
+  return withAurotroneTestState({}, async (state) => {
     await fs.writeFile(state.configPath, raw);
     await run(runtime());
     expect(await fs.readFile(state.configPath, "utf8")).toBe(raw);

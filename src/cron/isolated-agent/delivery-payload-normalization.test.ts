@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { AssistantMessage } from "o/plugin-sdk/llm";
+import type { AssistantMessage } from "aurotrone/plugin-sdk/llm";
 import { assert, beforeEach, expect, it, vi } from "vitest";
 import { buildPayloads } from "../../agents/embedded-agent-runner/run/payloads.test-helpers.js";
 import {
@@ -72,7 +72,7 @@ it.each(["whatsapp", "telegram", "slack"] as const)(
         role: "assistant",
         stopReason: "stop",
         content: [{ type: "text", text: visibleText }],
-        oDelivery: { tts: { tagged: true, text: spokenText } },
+        aurotroneDelivery: { tts: { tagged: true, text: spokenText } },
       } as AssistantMessage,
     });
     const normalized = normalizeDirectCronDeliveryPayloads(
@@ -85,7 +85,7 @@ it.each(["whatsapp", "telegram", "slack"] as const)(
     assert(normalized.kind === "deliver", "expected deliverable canonical reply");
 
     const result = await maybeApplyTtsToCronPayloads({
-      cfg: createTtsConfig(`o-cron-speech-${randomUUID()}`),
+      cfg: createTtsConfig(`aurotrone-cron-speech-${randomUUID()}`),
       payloads: normalized.payload,
       delivery: { channel },
       agentId: "main",

@@ -64,7 +64,7 @@ const DERIVED_WORKSPACE_ROOT_PATHS = [
   ...TOOL_CACHE_ROOTS.map(([root]) => root),
   ".cache/vitest",
   ".cache/bun-transpiler",
-  ".cache/o/bun",
+  ".cache/aurotrone/bun",
   ".cache/ms-playwright",
   ".cache/convex/binaries",
   ".local/share/pnpm/store",
@@ -79,7 +79,7 @@ const RUNTIME_WORKSPACE_ROOT_PATHS = [".artifacts/dist-artifacts.lock", ".aurotr
 
 const DERIVED_WORKSPACE_FILE_NAMES = [".DS_Store"] as const;
 const DERIVED_WORKSPACE_FILE_SUFFIXES = [".pyc", ".pyo"] as const;
-export const WORKER_ATTACHMENT_DIRECTORY_PREFIX = "o-inbound-";
+export const WORKER_ATTACHMENT_DIRECTORY_PREFIX = "aurotrone-inbound-";
 const UUID_HEX = "[0-9a-f]";
 export const WORKER_ATTACHMENT_DIRECTORY_PATTERN =
   WORKER_ATTACHMENT_DIRECTORY_PREFIX +
@@ -104,7 +104,7 @@ function derivedWorkspaceSegmentPattern(includeLegacyAgp: boolean, includeLegacy
   ].join("|")})(?![^/])`;
 }
 
-export const IGNORED_WORKSPACE_BUILD_OUTPUT_ROOTS = ["dist", ".cache/o-bun"] as const;
+export const IGNORED_WORKSPACE_BUILD_OUTPUT_ROOTS = ["dist", ".cache/aurotrone-bun"] as const;
 
 export function isWorkspaceBuildOutput(relative: string): boolean {
   return IGNORED_WORKSPACE_BUILD_OUTPUT_ROOTS.some(

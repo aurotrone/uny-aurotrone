@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { normalizeProviderId } from "o/plugin-sdk/model-ref-parse";
+import { normalizeProviderId } from "aurotrone/plugin-sdk/model-ref-parse";
 
 export function splitDiscordModelRef(modelRef: string): { provider: string; model: string } | null {
   const trimmed = modelRef.trim();

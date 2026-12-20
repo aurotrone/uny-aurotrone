@@ -3,7 +3,7 @@ import type {
   SSEClientTransportOptions,
   FetchLike,
 } from "@modelcontextprotocol/client";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { logDebug } from "../logger.js";
 import type { SessionMcpRequesterScope } from "./agent-bundle-mcp-types.js";
 import { resolveMcpAuthProfileId, withMcpAuthProfileBearer } from "./mcp-auth-profile.js";
@@ -15,12 +15,12 @@ import {
 } from "./mcp-http-fetch.js";
 import {
   createMcpHttpErrorRedactor,
-  OSSEClientTransport,
-  OStreamableHTTPClientTransport,
+  AurotroneSSEClientTransport,
+  AurotroneStreamableHTTPClientTransport,
 } from "./mcp-http-transport.js";
 import { withMcpOAuthBearer } from "./mcp-oauth-fetch.js";
 import { operatorMcpOAuthIdentity, requesterMcpOAuthIdentity } from "./mcp-oauth-identity.js";
-import { OStdioClientTransport } from "./mcp-stdio-transport.js";
+import { AurotroneStdioClientTransport } from "./mcp-stdio-transport.js";
 import { resolveMcpTransportConfig } from "./mcp-transport-config.js";
 
 type ResolvedMcpTransport = {
@@ -30,12 +30,12 @@ type ResolvedMcpTransport = {
   supportsParallelToolCalls: boolean;
   detachStderr?: () => void;
 } & (
-  | { transportType: "stdio"; transport: OStdioClientTransport }
-  | { transportType: "sse"; transport: OSSEClientTransport }
-  | { transportType: "streamable-http"; transport: OStreamableHTTPClientTransport }
+  | { transportType: "stdio"; transport: AurotroneStdioClientTransport }
+  | { transportType: "sse"; transport: AurotroneSSEClientTransport }
+  | { transportType: "streamable-http"; transport: AurotroneStreamableHTTPClientTransport }
 );
 
-function attachStderrLogging(serverName: string, transport: OStdioClientTransport) {
+function attachStderrLogging(serverName: string, transport: AurotroneStdioClientTransport) {
   const stderr = transport.stderr;
   let reported = false;
   const onData = () => {
@@ -77,7 +77,7 @@ export function resolveMcpTransport(
   serverName: string,
   rawServer: unknown,
   options?: {
-    cfg?: OConfig;
+    cfg?: AurotroneConfig;
     agentDir?: string;
     prepareDataDir?: string;
     requesterScope?: SessionMcpRequesterScope;
@@ -97,7 +97,7 @@ export function resolveMcpTransport(
     supportsParallelToolCalls: resolved.supportsParallelToolCalls,
   };
   if (resolved.kind === "stdio") {
-    const transport = new OStdioClientTransport({
+    const transport = new AurotroneStdioClientTransport({
       command: resolved.command,
       args: resolved.args,
       env: resolved.env,
@@ -180,7 +180,7 @@ export function resolveMcpTransport(
       requestInit = { headers: requestHeaders };
     }
     return {
-      transport: new OStreamableHTTPClientTransport(
+      transport: new AurotroneStreamableHTTPClientTransport(
         endpoint,
         { requestInit, fetch: httpFetch },
         options?.modernClientCapabilities,
@@ -197,7 +197,7 @@ export function resolveMcpTransport(
     ? buildMcpHttpFetch({ ...httpFetchOptions, dedicatedConnection: true })
     : httpFetch;
   return {
-    transport: new OSSEClientTransport(
+    transport: new AurotroneSSEClientTransport(
       endpoint,
       {
         requestInit: resolved.auth === "oauth" || !hasHeaders ? undefined : { headers: sseHeaders },

@@ -1,7 +1,7 @@
 import path from "node:path";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { resolveStateDir } from "../config/state-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { normalizePluginsConfig, resolveMemorySlotDecision } from "../plugins/config-state.js";
 import { shouldRejectHardlinkedPluginFiles } from "../plugins/hardlink-policy.js";
 import {
@@ -52,7 +52,7 @@ function resolveReaderLocation(plugin: PluginManifestRecord, slot: string | null
 }
 
 export async function readLanceDbImportPage(
-  config: OConfig,
+  config: AurotroneConfig,
   agentId: string,
   cursor?: string,
   signal?: AbortSignal,

@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { prepareBinaryAvailability } from "../shared/config-eval.js";
-import { ensureOCliOnPath } from "./path-env.js";
+import { ensureAurotroneCliOnPath } from "./path-env.js";
 
 const state = vi.hoisted(() => ({
   dirs: new Set<string>(),
@@ -23,7 +23,7 @@ vi.mock("./env.js", () => ({
   isTruthyEnvValue: (value?: string) => value === "1" || value === "true",
 }));
 
-describe("ensureOCliOnPath", () => {
+describe("ensureAurotroneCliOnPath", () => {
   const envKeys = [
     "PATH",
     "AUROTRONE_PATH_BOOTSTRAPPED",
@@ -73,7 +73,7 @@ describe("ensureOCliOnPath", () => {
   });
 
   function setupAppCliRoot(name: string) {
-    const tmp = abs(`/tmp/o-path/${name}`);
+    const tmp = abs(`/tmp/aurotrone-path/${name}`);
     const appBinDir = path.join(tmp, "AppBin");
     const appCli = path.join(appBinDir, "aurotrone");
     setDir(tmp);
@@ -94,7 +94,7 @@ describe("ensureOCliOnPath", () => {
     }
     vi.spyOn(os, "homedir").mockReturnValue(params.homeDir);
     vi.spyOn(process, "platform", "get").mockReturnValue(params.platform);
-    ensureOCliOnPath();
+    ensureAurotroneCliOnPath();
     return (process.env.PATH ?? "").split(path.delimiter);
   }
 
@@ -113,10 +113,10 @@ describe("ensureOCliOnPath", () => {
   }
 
   it("discovers npm skill tools installed after startup and after restart", async () => {
-    const homeDir = tempDirs.make("o-npm-path-");
+    const homeDir = tempDirs.make("aurotrone-npm-path-");
     const execPath = process.execPath;
     const binDir = path.join(homeDir, ".aurotrone", "tools", "node", "npm", "bin");
-    const bin = "o-npm-path-probe";
+    const bin = "aurotrone-npm-path-probe";
     if (process.getuid) {
       vi.spyOn(process, "getuid").mockReturnValue(501);
     }
@@ -161,7 +161,7 @@ describe("ensureOCliOnPath", () => {
   });
 
   it("keeps the current runtime directory ahead of system PATH hardening", () => {
-    const tmp = abs("/tmp/o-path/case-runtime-dir");
+    const tmp = abs("/tmp/aurotrone-path/case-runtime-dir");
     const nodeBinDir = path.join(tmp, "node-bin");
     const nodeExec = path.join(nodeBinDir, "node");
     setDir(tmp);
@@ -183,7 +183,7 @@ describe("ensureOCliOnPath", () => {
   it("is idempotent", () => {
     process.env.PATH = "/bin";
     process.env.AUROTRONE_PATH_BOOTSTRAPPED = "1";
-    ensureOCliOnPath();
+    ensureAurotroneCliOnPath();
     expect(process.env.PATH).toBe("/bin");
   });
 
@@ -457,7 +457,7 @@ describe("ensureOCliOnPath", () => {
   it.each([".pnpm", "..cache"])(
     "ignores package-manager env roots derived from the active workspace (%s)",
     (packageManagerDir) => {
-      const homeDir = abs("/tmp/o-path/home");
+      const homeDir = abs("/tmp/aurotrone-path/home");
       const cwd = path.join(homeDir, "workspace");
       const appBinDir = path.join(homeDir, "app-bin");
       const appCli = path.join(appBinDir, "aurotrone");
@@ -501,7 +501,7 @@ describe("ensureOCliOnPath", () => {
   );
 
   it("ignores package-manager env roots whose existing parent resolves into the workspace", () => {
-    const homeDir = abs("/tmp/o-path/home");
+    const homeDir = abs("/tmp/aurotrone-path/home");
     const cwd = path.join(homeDir, "workspace");
     const appBinDir = path.join(homeDir, "app-bin");
     const appCli = path.join(appBinDir, "aurotrone");
@@ -565,7 +565,7 @@ describe("ensureOCliOnPath", () => {
     {
       name: "appends Linuxbrew dirs after system dirs",
       setup: () => {
-        const tmp = abs("/tmp/o-path/case-linuxbrew");
+        const tmp = abs("/tmp/aurotrone-path/case-linuxbrew");
         const execDir = path.join(tmp, "exec");
         setDir(tmp);
         setDir(execDir);

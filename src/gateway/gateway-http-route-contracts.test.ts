@@ -3,9 +3,9 @@ import { classifyNodeWorkspaceTransferPath } from "./gateway-http-route-contract
 
 describe("classifyNodeWorkspaceTransferPath", () => {
   it.each([
-    ["/__o__/worker-transfer", "namespace"],
-    ["/__o__/worker-transfer/v1/environments/worker%3A1/blobs/abc", "namespace"],
-    ["/__o__/worker-transfer-other", "outside"],
+    ["/__aurotrone__/worker-transfer", "namespace"],
+    ["/__aurotrone__/worker-transfer/v1/environments/worker%3A1/blobs/abc", "namespace"],
+    ["/__aurotrone__/worker-transfer-other", "outside"],
   ] as const)("classifies %s as %s", (pathname, expected) => {
     expect(classifyNodeWorkspaceTransferPath(pathname)).toBe(expected);
   });

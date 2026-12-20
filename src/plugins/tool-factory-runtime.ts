@@ -17,7 +17,7 @@ import { capturePluginLifecycleAuthority } from "./registry-lifecycle.js";
 import type { PluginRegistry, PluginToolRegistration } from "./registry-types.js";
 import { withPluginRuntimePluginScope } from "./runtime/gateway-request-scope.js";
 import { copyPluginToolMeta } from "./tool-metadata.js";
-import type { OPluginToolContext } from "./types.js";
+import type { AurotronePluginToolContext } from "./types.js";
 
 type PluginToolFactoryTiming = {
   pluginId: string;
@@ -50,7 +50,7 @@ export function bindPluginToolCallbacks(
   registry: PluginRegistry,
   tool: AnyAgentTool,
   assertInvocationCurrent?: () => void,
-  memoryAudience?: OPluginToolContext["memoryAudience"],
+  memoryAudience?: AurotronePluginToolContext["memoryAudience"],
   runId?: string,
   readActions?: readonly string[],
 ): AnyAgentTool {
@@ -205,7 +205,7 @@ export function createPluginToolFactoryResolver(logError: (message: string) => v
   return {
     resolve(
       entry: PluginToolRegistration,
-      ctx: OPluginToolContext,
+      ctx: AurotronePluginToolContext,
       declaredNames: string[],
     ) {
       let resolved: ReturnType<PluginToolRegistration["factory"]> = null;

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { createOIdAuthority } from "./authority.js";
-import { linkedAuro, memoryStore, serviceFor, TEST_K_SRV } from "./o-id.test-support.js";
+import { createAurotroneIdAuthority } from "./authority.js";
+import { linkedAuro, memoryStore, serviceFor, TEST_K_SRV } from "./aurotrone-id.test-support.js";
 
 const runtime = vi.hoisted(() => ({
   boundEndpointKey: undefined as (() => string | undefined) | undefined,
@@ -25,7 +25,7 @@ describe("tunnel child restarts for a linked auro", () => {
   it("stay on the bound K_srv after an uncertain write withdraws the authority", async () => {
     const auro = await linkedAuro();
     let uncertain = false;
-    const authority = createOIdAuthority({
+    const authority = createAurotroneIdAuthority({
       read: async () => {
         if (uncertain) {
           throw new Error("read unavailable");
@@ -104,7 +104,7 @@ describe("tunnel child restarts for a linked auro", () => {
         },
       };
       let service: ReturnType<typeof serviceFor>["service"] | undefined;
-      let owner: ReturnType<typeof createOIdAuthority> | undefined;
+      let owner: ReturnType<typeof createAurotroneIdAuthority> | undefined;
       const linking = linkedAuro(flaky, async (authority, stateDir, input) => {
         owner = authority;
         service = serviceFor(

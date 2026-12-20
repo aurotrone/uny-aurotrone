@@ -1,6 +1,6 @@
 import AppKit
-import ODiscovery
-import OKit
+import AurotroneDiscovery
+import AurotroneKit
 import SwiftUI
 import Synchronization
 import Testing

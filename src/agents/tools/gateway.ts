@@ -8,7 +8,7 @@ import {
 import { GATEWAY_SERVER_CAPS } from "../../../packages/gateway-protocol/src/server-capabilities.js";
 import { SYSTEM_RUN_EXECUTION_CONTEXT_CAPABILITY } from "../../../packages/gateway-protocol/src/system-run-execution-context.js";
 import { getRuntimeConfig, resolveGatewayPort } from "../../config/config.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   createAgentRuntimeExecutionLineageHandoff,
   readAgentRuntimeExecutionLineage,
@@ -67,7 +67,7 @@ export function readGatewayCallOptions(params: Record<string, unknown>): Gateway
 }
 
 function resolveDefaultGatewayTarget(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   envGatewayUrl?: string;
 }): GatewayTarget {
   if (params.envGatewayUrl) {

@@ -2,7 +2,7 @@ import path from "node:path";
 import { resolveStateDir } from "../config/paths.js";
 import { enqueueKeyedTask } from "../plugin-sdk/keyed-async-queue.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
-import { getODatabaseMaintenanceScope } from "../state/o-state-maintenance-context.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-maintenance-context.js";
 import { resolveClientCredentialStorePath } from "./client-credential-paths.js";
 import type {
   ClientCredentialOperation,
@@ -24,12 +24,12 @@ import { resolveDatabasePathKeyAsync } from "./sqlite-worker-identity.js";
 import type { WorkerTaskPool } from "./worker-task-pool.js";
 
 const queues = resolveGlobalSingleton(
-  Symbol.for("o.clientCredentialOperations"),
+  Symbol.for("aurotrone.clientCredentialOperations"),
   () => new Map<string, Promise<void>>(),
 );
 type CredentialPool = WorkerTaskPool<ClientCredentialWorkerInput, ClientCredentialWorkerResult>;
 const runtime = resolveGlobalSingleton(
-  Symbol.for("o.clientCredentialWorker"),
+  Symbol.for("aurotrone.clientCredentialWorker"),
   (): {
     pool?: CredentialPool;
     closing?: Promise<void>;
@@ -112,15 +112,15 @@ async function runClientCredentialTaskAsync(
     task: async () => {
       const offline = async () => {
         const [
-          { registerOAgentDatabaseReadCandidateResource },
-          { hydrateOStateWorkerError, retainOStateWorkerErrorPayload },
+          { registerAurotroneAgentDatabaseReadCandidateResource },
+          { hydrateAurotroneStateWorkerError, retainAurotroneStateWorkerErrorPayload },
           { acquireStateDatabaseSchemaLease, captureStateDatabaseAccess },
           { retainSqliteWriteAdmissionService },
           { createSqliteWorkerOperationAdmission },
           { WorkerTaskPool },
         ] = await Promise.all([
-          import("../state/o-agent-db-resources.js"),
-          import("../state/o-state-worker-error.js"),
+          import("../state/aurotrone-agent-db-resources.js"),
+          import("../state/aurotrone-state-worker-error.js"),
           import("./gateway-state-owner.js"),
           import("./sqlite-transaction.js"),
           import("./sqlite-worker-operation-admission.js"),
@@ -139,7 +139,7 @@ async function runClientCredentialTaskAsync(
           }
           resource = {
             access,
-            unregister: registerOAgentDatabaseReadCandidateResource({
+            unregister: registerAurotroneAgentDatabaseReadCandidateResource({
               path: databasePath,
               revoke() {
                 void closeClientCredentialWorker().catch(() => {});
@@ -149,7 +149,7 @@ async function runClientCredentialTaskAsync(
           };
           runtime.resources.set(databasePath, resource);
         }
-        const maintenance = getODatabaseMaintenanceScope();
+        const maintenance = getAurotroneDatabaseMaintenanceScope();
         const access = resource.access;
         const assertStateAccess = await access.prepareAccess({ maintenanceScope: maintenance });
         assertCurrent();
@@ -198,8 +198,8 @@ async function runClientCredentialTaskAsync(
               assertAccess();
               if (result.kind === "error") {
                 const error = new Error("Client credential operation failed");
-                retainOStateWorkerErrorPayload(error, result.error);
-                throw hydrateOStateWorkerError(error, { includeOrdinary: true });
+                retainAurotroneStateWorkerErrorPayload(error, result.error);
+                throw hydrateAurotroneStateWorkerError(error, { includeOrdinary: true });
               }
               return result;
             } catch (error) {
@@ -216,7 +216,7 @@ async function runClientCredentialTaskAsync(
           "Client credential operation and admission cleanup failed",
         );
       };
-      const maintenance = getODatabaseMaintenanceScope();
+      const maintenance = getAurotroneDatabaseMaintenanceScope();
       if (maintenance?.ownsSchemaMaintenance) {
         maintenance.assertAdmission();
       } else {

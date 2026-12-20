@@ -5,7 +5,7 @@ import {
   mixedAgentConnection,
   useMixedAgentPair,
 } from "../../infra/database-engine/mixed-agent.conformance.test-support.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { replaceSessionEntrySync } from "./session-accessor.sqlite-entry.js";
 import { createSessionActorWorkerFixture } from "./session-actor-worker.test-support.js";
 import { runSessionTurnResidentTests } from "./session-turn-resident.test-support.js";
@@ -22,7 +22,7 @@ describe.skipIf(!mixedAgentConnection)("PostgreSQL resident turn preparation", (
 
   runSessionTurnResidentTests(async (run) => {
     const fixture = withEngineStoreAdmission(() => {
-      const database = openOAgentDatabase({ agentId: "main" });
+      const database = openAurotroneAgentDatabase({ agentId: "main" });
       const sessionId = randomUUID();
       const scope = {
         agentId: "main",
@@ -32,7 +32,7 @@ describe.skipIf(!mixedAgentConnection)("PostgreSQL resident turn preparation", (
       };
       replaceSessionEntrySync(scope, { sessionId, updatedAt: 1, label: "initial" });
       return createSessionActorWorkerFixture({ database, scope }, (options) =>
-        withEngineStoreAdmission(() => openOAgentDatabase(options)),
+        withEngineStoreAdmission(() => openAurotroneAgentDatabase(options)),
       );
     });
     try {

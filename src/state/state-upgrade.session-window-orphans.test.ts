@@ -6,17 +6,17 @@ import { afterEach, expect, it, vi } from "vitest";
 import { openClientCredentialCustody } from "../infra/client-credential-store.js";
 import { acquireGatewayLock } from "../infra/gateway-lock.js";
 import { withLiveStateReads } from "./artifact-preserving-state-reads.js";
-import { closeOAgentDatabasesAsync } from "./o-agent-db-lifecycle.js";
-import { AUROTRONE_AGENT_SCHEMA_V24_SQL } from "./o-agent-schema-v24.test-support.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./o-schema-versions.js";
-import { closeOStateDatabaseAsync } from "./o-state-db-cache.js";
-import { openOStateDatabase } from "./o-state-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "./aurotrone-agent-db-lifecycle.js";
+import { AUROTRONE_AGENT_SCHEMA_V24_SQL } from "./aurotrone-agent-schema-v24.test-support.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./aurotrone-schema-versions.js";
+import { closeAurotroneStateDatabaseAsync } from "./aurotrone-state-db-cache.js";
+import { openAurotroneStateDatabase } from "./aurotrone-state-db.js";
 import { upgradeStateDirectory } from "./state-upgrade.js";
 
 const dirs: string[] = [];
 afterEach(async () => {
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
   for (const dir of dirs.splice(0)) {
@@ -25,7 +25,7 @@ afterEach(async () => {
 });
 
 it("preserves and removes orphan session windows when Gateway startup migrates a v24 agent store", async () => {
-  const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-orphan-window-"));
+  const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-orphan-window-"));
   dirs.push(stateDir);
   const env = {
     AUROTRONE_STATE_DIR: stateDir,
@@ -36,9 +36,9 @@ it("preserves and removes orphan session windows when Gateway startup migrates a
   }
   fs.writeFileSync(env.AUROTRONE_CONFIG_PATH, "{}");
   openClientCredentialCustody(env, { createIfMissing: true })?.close();
-  openOStateDatabase({ env });
-  await closeOStateDatabaseAsync();
-  const agentPath = path.join(stateDir, "agents", "main", "agent", "o-agent.sqlite");
+  openAurotroneStateDatabase({ env });
+  await closeAurotroneStateDatabaseAsync();
+  const agentPath = path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite");
   fs.mkdirSync(path.dirname(agentPath), { recursive: true });
   const readRows = (db: DatabaseSync) => ({
     nodes: db.prepare("SELECT session_key FROM session_nodes ORDER BY session_key").all(),
@@ -82,7 +82,7 @@ it("preserves and removes orphan session windows when Gateway startup migrates a
   }
   const recoveries = fs
     .readdirSync(path.dirname(agentPath))
-    .filter((name) => name.startsWith("o-session-window-recovery-"));
+    .filter((name) => name.startsWith("aurotrone-session-window-recovery-"));
   expect(recoveries).toHaveLength(1);
   using backup = new DatabaseSync(
     path.join(path.dirname(agentPath), recoveries[0]!, "database.sqlite"),

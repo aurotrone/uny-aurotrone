@@ -17,7 +17,7 @@ import { withGatewayToolCallerIdentity } from "../../agents/tools/gateway-caller
 import { toPluginCronChangedEvent } from "../../gateway/server-cron-plugin-job.js";
 import { onAgentEvent } from "../../infra/agent-events.js";
 import { expectObjectFields } from "../../test-utils/mock-call-assertions.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { resolveCronRunErrorReason } from "../run-error-reason.js";
 import { makeIsolatedAgentJobFixture, makeIsolatedAgentParamsFixture } from "./job-fixtures.js";
 import { setupRunCronIsolatedAgentTurnSuite } from "./run.suite-helpers.js";
@@ -308,7 +308,7 @@ describe("runCronIsolatedAgentTurn - meta.error status propagation", () => {
   ] as const)(
     "hands off a silent run unless agents_wait collected its terminal child ($child, collected: $collected)",
     ({ child, collected, handoff }) =>
-      withOTestState(
+      withAurotroneTestState(
         { env: { AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" } },
         async () => {
           await useRealOutcome();

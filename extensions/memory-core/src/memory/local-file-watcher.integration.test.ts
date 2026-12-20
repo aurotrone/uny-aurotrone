@@ -1,18 +1,18 @@
-import "o/plugin-sdk/compiled-subprocess-testing";
+import "aurotrone/plugin-sdk/compiled-subprocess-testing";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { writeFileSync } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import type { Worker } from "node:worker_threads";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { withinTest } from "o/plugin-sdk/test-fixtures";
-import { createOTestState } from "o/plugin-sdk/test-state";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
+import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { expect, it, vi } from "vitest";
 import { LocalMemoryFileWatcher } from "./local-file-watcher.js";
 
 const workers = vi.hoisted(() => [] as Worker[]);
-vi.mock("o/plugin-sdk/process-runtime", async (original) => {
-  const actual = await original<typeof import("o/plugin-sdk/process-runtime")>();
+vi.mock("aurotrone/plugin-sdk/process-runtime", async (original) => {
+  const actual = await original<typeof import("aurotrone/plugin-sdk/process-runtime")>();
   return {
     ...actual,
     createCpuTrackedWorker: (...args: Parameters<typeof actual.createCpuTrackedWorker>) => {
@@ -29,7 +29,7 @@ it("restores shared subscriptions after a worker crash and joins its final exit"
   const wait = <T>(work: Promise<T>) => withinTest(work, signal);
   const waitForEdits = (edits: ReturnType<typeof createDeferred<void>>[]) =>
     wait(Promise.all(edits.map((edit) => edit.promise)));
-  const state = await createOTestState({ label: "local-memory-worker" });
+  const state = await createAurotroneTestState({ label: "local-memory-worker" });
   const owners: LocalMemoryFileWatcher[] = [];
   const unavailable = vi.fn();
   const mode = process.versions.bun ? "poll" : "events";

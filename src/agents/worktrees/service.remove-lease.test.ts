@@ -25,9 +25,9 @@ let service: ManagedWorktreeService;
 let created: { id: string; path: string };
 
 beforeEach(async () => {
-  const root = tempDirs.make("o-remove-lease-");
+  const root = tempDirs.make("aurotrone-remove-lease-");
   repo = await initializeRepository(root);
-  env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "o-state") };
+  env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "aurotrone-state") };
   setRuntimeConfigSnapshot({}, {});
   service = new ManagedWorktreeService({ env });
   created = await service.create({

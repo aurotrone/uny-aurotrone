@@ -32,7 +32,7 @@ vi.mock("./cli-runner/execute.runtime.js", () => ({
   executePreparedCliRun: executePreparedCliRunMock,
 }));
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-cli-turn-usage-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-cli-turn-usage-");
 
 async function createTurn() {
   const root = sessionDirs.make();
@@ -40,7 +40,7 @@ async function createTurn() {
     agentId: "main",
     sessionId: "cli-turn-usage-session",
     sessionKey: "agent:main:cli-turn-usage",
-    storePath: path.join(root, "agents", "main", "agent", "o-agent.sqlite"),
+    storePath: path.join(root, "agents", "main", "agent", "aurotrone-agent.sqlite"),
   };
   await upsertSessionEntry({
     ...sessionTarget,
@@ -104,7 +104,7 @@ it.each(["interim", "final"] as const)(
           type: "result",
           result: "answer",
           usage: { total_tokens: 12 },
-          o_interim_result: kind === "interim",
+          aurotrone_interim_result: kind === "interim",
         },
       ),
     });
@@ -189,7 +189,7 @@ it.each(["empty", "room", "room-opt-out", "mirror", "receipt"] as const)(
         contextUsage: { state: "available", totalTokens: 27_379 },
       },
     });
-    expect(accounting).not.toHaveProperty("__o.externalId");
+    expect(accounting).not.toHaveProperty("__aurotrone.externalId");
     if (kind === "empty") {
       await runPreparedCliAgent(context);
     }

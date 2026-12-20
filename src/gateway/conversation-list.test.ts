@@ -24,17 +24,17 @@ import {
 } from "../config/sessions/session-accessor.sqlite-entry.js";
 import { historyLane } from "../config/sessions/session-transcript-worker-resources.js";
 import * as historyWorker from "../config/sessions/session-transcript-worker-runtime.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as channelResolution from "../infra/outbound/channel-resolution.js";
 import * as outboundSession from "../infra/outbound/outbound-session.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
-import { resolveIncognitoOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import { createChannelTestPluginBase } from "../test-utils/channel-plugins.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { runGatewayConversationList } from "./conversation-list.js";
 
 function outboundRoute(
@@ -279,11 +279,11 @@ describe("runGatewayConversationList", () => {
 });
 
 describe("worker conversation reads", () => {
-  let state: OTestState;
+  let state: AurotroneTestState;
   let storePath: string;
   const sessionKey = "agent:main:reef:channel:room";
   const sessionId = "conversation-read-session";
-  const config = (): OConfig => ({
+  const config = (): AurotroneConfig => ({
     agents: {
       defaults: { sessionStore: { agentId: "main" } },
       entries: { main: {}, other: {} },
@@ -294,9 +294,9 @@ describe("worker conversation reads", () => {
   const scope = () => ({ agentId: "main", storePath, sessionKey, sessionId });
 
   beforeAll(async () => {
-    state = await createOTestState({ scenario: "minimal" });
+    state = await createAurotroneTestState({ scenario: "minimal" });
     storePath = state.statePath("shared-conversations.sqlite");
-    openOAgentDatabase({ agentId: "physical-owner", path: storePath });
+    openAurotroneAgentDatabase({ agentId: "physical-owner", path: storePath });
     replaceSessionEntrySync(scope(), conversationEntry(sessionId));
   });
   afterEach(() => vi.restoreAllMocks());
@@ -315,7 +315,7 @@ describe("worker conversation reads", () => {
       const exact = await readConversation(scope(), ref);
       expect(exact).toMatchObject({ conversationRef: ref, sessionId, sessionKey, role: "primary" });
       expect(await resolveCurrentSessionPrimaryConversation(scope())).toEqual(exact);
-      const missing = state.statePath("absent", "o-agent.sqlite");
+      const missing = state.statePath("absent", "aurotrone-agent.sqlite");
       expect(await listConversations({ agentId: "main", storePath: missing })).toEqual([]);
       expect(observer.counts).toEqual(emptySqliteCounts());
       await expect(fs.stat(missing)).rejects.toMatchObject({ code: "ENOENT" });
@@ -370,7 +370,7 @@ describe("worker conversation reads", () => {
   it("keeps process-held incognito conversations with their memory owner", async () => {
     const memory = {
       agentId: "main",
-      storePath: resolveIncognitoOAgentSqlitePath({ agentId: "main", env: state.env }),
+      storePath: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env: state.env }),
       sessionKey: "agent:main:dashboard:incognito-conversation-read",
       sessionId: "incognito-conversation-read",
     };

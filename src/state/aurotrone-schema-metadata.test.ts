@@ -9,8 +9,8 @@ import {
   runSqliteReadOperationSync as readOperation,
   trackSqliteSchema,
 } from "../infra/sqlite-schema-facts.js";
-import { readExistingAgentSchemaMeta as readAgentMeta } from "./o-agent-db-metadata.js";
-import { assertOStateDatabaseOwner } from "./o-state-db-maintenance.js";
+import { readExistingAgentSchemaMeta as readAgentMeta } from "./aurotrone-agent-db-metadata.js";
+import { assertAurotroneStateDatabaseOwner } from "./aurotrone-state-db-maintenance.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => vi.restoreAllMocks());
@@ -35,7 +35,7 @@ describe.each(["agent", "global"] as const)("%s schema metadata", (role) => {
     role === "agent"
       ? readAgentMeta
       : (database: DatabaseSync) =>
-          assertOStateDatabaseOwner(database, { pathname: "fixture.sqlite" });
+          assertAurotroneStateDatabaseOwner(database, { pathname: "fixture.sqlite" });
   it("reads historical metadata without probing columns on success", () => {
     using database = createMetadata(role);
     database.exec("ALTER TABLE schema_meta DROP COLUMN app_version");
@@ -117,7 +117,7 @@ it.each(["invalid", -1, 0, 1.5, 2, Number.MAX_VALUE])(
 it.each(["transaction", "pinned snapshot"] as const)(
   "keeps raw ownership reads within a %s and observes foreign ownership after release",
   (snapshot) => {
-    const filename = path.join(tempDirs.make("o-schema-metadata-"), "agent.sqlite");
+    const filename = path.join(tempDirs.make("aurotrone-schema-metadata-"), "agent.sqlite");
     using writer = createMetadata("agent", filename);
     writer.exec("PRAGMA journal_mode=WAL");
     using reader = new DatabaseSync(filename, { readOnly: true });

@@ -1,7 +1,7 @@
 import process from "node:process";
 import { getHeapStatistics } from "node:v8";
 import { isForegroundGatewayRunArgv } from "../../gateway-run-argv.mjs";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isTruthyEnvValue } from "../infra/env.js";
 import {
   isUpdateCanaryStartupMilestone,
@@ -179,7 +179,7 @@ export function createGatewayDispatchStartupTrace(
   let timelineActivation: "unknown" | "enabled" | "disabled" = timelineModule
     ? "unknown"
     : "disabled";
-  let timelineConfig: OConfig | undefined;
+  let timelineConfig: AurotroneConfig | undefined;
   const pendingTimelineEvents: PendingTimelineEvent[] = [];
   let pendingTimelineWrites = Promise.resolve();
   const timelineName = (name: string) => `${source}.${name}`;
@@ -308,7 +308,7 @@ export function createGatewayDispatchStartupTrace(
       await flushPendingTimelineEvents();
       return timelineActivation === "unknown";
     },
-    async configureDiagnosticsTimeline(config: OConfig) {
+    async configureDiagnosticsTimeline(config: AurotroneConfig) {
       timelineConfig = config;
       await flushPendingTimelineEvents();
       await pendingTimelineWrites;
@@ -395,7 +395,7 @@ export function createGatewayDispatchStartupTrace(
 
 export async function configureCliStartupDiagnostics(
   traces: Array<ReturnType<typeof createGatewayDispatchStartupTrace> | undefined>,
-  readConfig?: () => Promise<OConfig>,
+  readConfig?: () => Promise<AurotroneConfig>,
 ): Promise<void> {
   const activeTraces = traces.filter(
     (trace): trace is ReturnType<typeof createGatewayDispatchStartupTrace> => Boolean(trace),

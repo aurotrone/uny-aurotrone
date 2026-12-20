@@ -1,5 +1,5 @@
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import { capturePluginRegistration } from "o/plugin-sdk/plugin-test-runtime";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import { capturePluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import plugin from "./index.js";
 
@@ -7,8 +7,8 @@ const { warnMock } = vi.hoisted(() => ({
   warnMock: vi.fn(),
 }));
 
-vi.mock("o/plugin-sdk/runtime-env", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/runtime-env")>()),
+vi.mock("aurotrone/plugin-sdk/runtime-env", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-env")>()),
   createSubsystemLogger: () => ({
     debug: vi.fn(),
     error: vi.fn(),
@@ -24,7 +24,7 @@ if (!wrapCloudflareAiGatewayProviderStream) {
 }
 
 afterAll(() => {
-  vi.doUnmock("o/plugin-sdk/runtime-env");
+  vi.doUnmock("aurotrone/plugin-sdk/runtime-env");
   vi.resetModules();
 });
 

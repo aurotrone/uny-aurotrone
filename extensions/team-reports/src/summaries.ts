@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
 import { z } from "zod";
 import type { TeamReportsConfig } from "./config.js";
 import type {
@@ -11,7 +11,7 @@ import type {
   SummaryDocument,
 } from "./types.js";
 
-export type SummaryLlm = Pick<OPluginApi["runtime"]["llm"], "complete">;
+export type SummaryLlm = Pick<AurotronePluginApi["runtime"]["llm"], "complete">;
 type SummaryLogger = Pick<SourceRuntime["logger"], "warn">;
 
 type SummaryResult = {

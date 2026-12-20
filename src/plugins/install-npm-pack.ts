@@ -21,7 +21,7 @@ import {
   type PluginNpmIntegrityDriftParams,
 } from "./install-types.js";
 
-const MANAGED_NPM_PACK_ARCHIVE_DIR = "_o-pack-archives";
+const MANAGED_NPM_PACK_ARCHIVE_DIR = "_aurotrone-pack-archives";
 
 export async function installPluginFromNpmPackArchive(
   params: Omit<

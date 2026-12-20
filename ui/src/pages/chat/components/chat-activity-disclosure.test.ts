@@ -130,7 +130,7 @@ it.each([true, false])(
     });
     const container = summaryContainer;
     expect(activity?.textContent).toContain("Read files");
-    expect(activity?.querySelector("[title], [data-tooltip], o-tooltip")).toBeNull();
+    expect(activity?.querySelector("[title], [data-tooltip], aurotrone-tooltip")).toBeNull();
     expect(activity?.getAttribute("aria-expanded")).toBe("false");
     expect(container.querySelectorAll(".chat-activity-group")).toHaveLength(1);
     expect(container.querySelector(".chat-tool-msg-body")).toBeNull();
@@ -261,7 +261,7 @@ it.each([
           timestamp: 2_200,
         }),
         runId,
-        __o: { runId },
+        __aurotrone: { runId },
       },
       createToolResultMessage("step", "exec", [{ type: "text", text: "Checked" }], {
         runId,
@@ -387,8 +387,8 @@ it("retires a live row hidden by its history projection without dropping its ima
       ],
       {
         runId,
-        __oToolStreamLive: true,
-        __oToolStreamItemEnded: hidden,
+        __aurotroneToolStreamLive: true,
+        __aurotroneToolStreamItemEnded: hidden,
         activity: hidden
           ? []
           : [

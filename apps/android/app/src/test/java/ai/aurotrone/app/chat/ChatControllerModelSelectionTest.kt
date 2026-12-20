@@ -1,14 +1,14 @@
-package ai.o.app.chat
+package ai.aurotrone.app.chat
 
-import ai.o.app.GatewayModelUnavailableReason
-import ai.o.app.gateway.ErrorShape
-import ai.o.app.gateway.GatewayRequestOutcomeUnknown
-import ai.o.app.gateway.GatewayRequestRejected
-import ai.o.app.gateway.GatewaySession
-import ai.o.app.ui.chat.ChatComposerTextDraftStore
-import ai.o.app.ui.chat.ChatModelPickerAction
-import ai.o.app.ui.chat.chatModelPickerAction
-import ai.o.app.ui.chat.chatModelPickerChoices
+import ai.aurotrone.app.GatewayModelUnavailableReason
+import ai.aurotrone.app.gateway.ErrorShape
+import ai.aurotrone.app.gateway.GatewayRequestOutcomeUnknown
+import ai.aurotrone.app.gateway.GatewayRequestRejected
+import ai.aurotrone.app.gateway.GatewaySession
+import ai.aurotrone.app.ui.chat.ChatComposerTextDraftStore
+import ai.aurotrone.app.ui.chat.ChatModelPickerAction
+import ai.aurotrone.app.ui.chat.chatModelPickerAction
+import ai.aurotrone.app.ui.chat.chatModelPickerChoices
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi

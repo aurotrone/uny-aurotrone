@@ -106,7 +106,7 @@
       "workerEntries": [
         "./src/voice/audio-worker.runtime.ts"
       ],
-      "oVersion": "2026.12.15",
+      "aurotroneVersion": "2026.12.15",
       "staticAssets": [
         {
           "source": "./assets/embedded-app-sdk.mjs",

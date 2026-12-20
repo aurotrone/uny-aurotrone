@@ -6,15 +6,15 @@ import { createReadonlySessionHistoryReader } from "../../gateway/session-histor
 import { clearNodeSqliteKyselyCacheForDatabase } from "../../infra/kysely-sync.js";
 import { runSqliteReadSnapshotSync } from "../../infra/sqlite-transaction.js";
 import {
-  OAgentDatabaseReadOnlyScope,
-  withScopedOAgentDatabaseReadOnly,
-} from "../../state/o-agent-db-readonly-scope.js";
+  AurotroneAgentDatabaseReadOnlyScope,
+  withScopedAurotroneAgentDatabaseReadOnly,
+} from "../../state/aurotrone-agent-db-readonly-scope.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-  type OAgentDatabase,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+  type AurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import {
@@ -47,7 +47,7 @@ async function seedHistory(sessionId: string) {
     sessionKey: `agent:main:${sessionId}`,
   };
   await seedTranscript(scope);
-  const database = openOAgentDatabase({ agentId: scope.agentId, env: scope.env });
+  const database = openAurotroneAgentDatabase({ agentId: scope.agentId, env: scope.env });
   return { scope, database };
 }
 
@@ -101,7 +101,7 @@ function observeQueries(nativeDb: ReturnType<typeof requireNativeSqliteDatabase>
 }
 
 function readHistoryWithQueryPlans(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   scope: SessionTranscriptReadScope,
 ) {
   const nativeDb = requireNativeSqliteDatabase(database.db);
@@ -214,7 +214,7 @@ it.each([false, true])(
           content: [{ type: "text", text: "Required background result" }],
         }),
         excludeFromContext: true,
-        oModelPlacement: "pending",
+        aurotroneModelPlacement: "pending",
       },
     });
     await persistHistory(scope, [
@@ -289,7 +289,7 @@ it.each([false, true])(
       );
     } finally {
       observed.restore();
-      await closeOAgentDatabaseByPathAsync(database.path);
+      await closeAurotroneAgentDatabaseByPathAsync(database.path);
       nativeJson.close();
     }
   },
@@ -298,7 +298,7 @@ it.each([false, true])(
 it("reads only appended metadata for a warm marker-heavy page and quoted messages", async () => {
   const { scope, database } = await seedHistory("incremental-history");
   insertSyntheticHistory(database, scope.sessionId, 2_000, true);
-  runOAgentWriteTransaction(
+  runAurotroneAgentWriteTransaction(
     (writeDatabase) => clearHistoryNavigation(writeDatabase, scope.sessionId),
     { agentId: database.agentId, path: database.path },
   );
@@ -307,7 +307,7 @@ it("reads only appended metadata for a warm marker-heavy page and quoted message
     transcript: { ...scope, sessionFile: scope.sessionKey, storePath: database.path },
     database: { agentId: database.agentId, path: database.path },
   };
-  const owner = new OAgentDatabaseReadOnlyScope();
+  const owner = new AurotroneAgentDatabaseReadOnlyScope();
   const reader = createReadonlySessionHistoryReader(target);
   const readPage = () =>
     owner.run(target.database, () =>
@@ -330,7 +330,7 @@ it("reads only appended metadata for a warm marker-heavy page and quoted message
       }),
     ]);
     const retained = owner.run(target.database, () =>
-      withScopedOAgentDatabaseReadOnly(({ db }) => db, target.database),
+      withScopedAurotroneAgentDatabaseReadOnly(({ db }) => db, target.database),
     );
     if (!retained.found) {
       throw new Error("Expected the retained history reader");

@@ -32,14 +32,14 @@ import {
 } from "./release-qualification-coverage.mjs";
 import { verifyReleaseToolingIdentity } from "./release-tooling-identity.mjs";
 
-export const QUALIFICATION_ADMISSION_WORKFLOW = ".github/workflows/o-release-prepare.yml";
+export const QUALIFICATION_ADMISSION_WORKFLOW = ".github/workflows/aurotrone-release-prepare.yml";
 export const QUALIFICATION_WORKFLOW = ".github/workflows/full-release-validation.yml";
 export const QUALIFICATION_ADMISSION_FILE = "qualification-admission.json";
 export const QUALIFICATION_ADMISSION_JOB = "Admit frozen candidate qualification";
 export const QUALIFICATION_ADMISSION_UPLOAD = "Upload immutable qualification admission";
-const REPOSITORY = "o/o";
-const REQUEST_KIND = "o.release-qualification-request/v1";
-const RECEIPT_KIND = "o.release-qualification-admission/v1";
+const REPOSITORY = "aurotrone/aurotrone";
+const REQUEST_KIND = "aurotrone.release-qualification-request/v1";
+const RECEIPT_KIND = "aurotrone.release-qualification-admission/v1";
 const MAX_BYTES = 256 * 1024;
 const MAX_ARCHIVE_BYTES = 512 * 1024;
 const SHA = /^[a-f0-9]{40}$/u;
@@ -486,7 +486,7 @@ function validateQualificationExemptionEvidence(exemption, runGh, downloadArchiv
     runAttempt: evidence.runAttempt,
     workflowSha: evidence.targetSha,
     workflowHeadBranch: evidence.workflowRef,
-    workflowPath: ".github/workflows/o-performance.yml",
+    workflowPath: ".github/workflows/aurotrone-performance.yml",
     workflowEvent: "workflow_dispatch",
     artifactId: evidence.artifactId,
     artifactName:
@@ -532,7 +532,7 @@ function validateQualificationExemptionEvidence(exemption, runGh, downloadArchiv
   requireValue(
     sha256 === evidence.receiptSha256 &&
       digest(canonical(payload)) === "sha256:" + sha256 &&
-      receipt.schema === "o.full-release-child-evidence/v1" &&
+      receipt.schema === "aurotrone.full-release-child-evidence/v1" &&
       receipt.repository === REPOSITORY &&
       receipt.role === "productPerformance" &&
       receipt.targetSha === evidence.targetSha &&

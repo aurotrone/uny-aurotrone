@@ -270,7 +270,7 @@ it.each([
   async ({ hasChildren, mode }) => {
     const connected = vi.fn();
     customElements.define(
-      `o-test-lazy-tool-child-${mode}`,
+      `aurotrone-test-lazy-tool-child-${mode}`,
       class extends HTMLElement {
         connectedCallback() {
           connected();
@@ -278,7 +278,7 @@ it.each([
       },
     );
     const card = { id: "lazy-parent", name: "exec", args: { command: "check" } };
-    const child = document.createElement(`o-test-lazy-tool-child-${mode}`);
+    const child = document.createElement(`aurotrone-test-lazy-tool-child-${mode}`);
     child.textContent = "Child";
     const [expanded, setExpanded] = createSignal(false);
     const { container } = mountSolid(() => (

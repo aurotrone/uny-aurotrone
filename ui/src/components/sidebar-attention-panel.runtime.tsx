@@ -91,17 +91,17 @@ export async function openSidebarAttentionItem(
     onNavigate?.(item.action.routeId);
     return;
   }
-  if (item.action.kind === "AurotroneIdStandby") {
+  if (item.action.kind === "openAuroIdStandby") {
     return;
   }
   if (
-    item.action.kind === "AurotroneIdBrowserApproval" ||
-    item.action.kind === "AurotroneIdRecovery"
+    item.action.kind === "openAuroIdBrowserApproval" ||
+    item.action.kind === "openAuroIdRecovery"
   ) {
     const client = context.gateway.snapshot.client;
     try {
       const { openOwnerInboxAction } = await retryControlUiImport(
-        () => import("../lib/o-id/open-browser-approval.ts"),
+        () => import("../lib/aurotrone-id/open-browser-approval.ts"),
       );
       await openOwnerInboxAction(
         context,
@@ -111,8 +111,8 @@ export async function openSidebarAttentionItem(
     } catch (error) {
       showToast({ message: formatUiError(error), severity: "error" });
     } finally {
-      if (item.action.kind === "AurotroneIdRecovery") {
-        context.sidebarAttention.refreshOId();
+      if (item.action.kind === "openAuroIdRecovery") {
+        context.sidebarAttention.refreshAurotroneId();
       }
     }
     return;
@@ -129,7 +129,7 @@ export async function openSidebarAttentionItem(
       const current = () =>
         context.gateway.snapshot.hello === hello &&
         isGatewayAvailable(context.gateway.snapshot) &&
-        canCallGatewayMethod(context.gateway.snapshot, "o.chat", "operator.admin") &&
+        canCallGatewayMethod(context.gateway.snapshot, "aurotrone.chat", "operator.admin") &&
         context.sidebarAttention.entries.some(
           (entry) =>
             entry.type === "attention" &&
@@ -550,7 +550,7 @@ export function SidebarAttentionPanel(
         aria-label={t("common.close")}
         onClick={slideOutAndClose}
       />
-      <o-menu-surface>
+      <aurotrone-menu-surface>
         <section
           ref={(element) => (panel = element)}
           id="sidebar-issues-panel"
@@ -716,7 +716,7 @@ export function SidebarAttentionPanel(
             </footer>
           </Show>
         </section>
-      </o-menu-surface>
+      </aurotrone-menu-surface>
     </SidebarAttentionFocusContext>
   );
 }

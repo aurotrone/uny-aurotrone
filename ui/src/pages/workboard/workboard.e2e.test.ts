@@ -47,7 +47,7 @@ async function chooseWorkboardDisplayOption(page: Page, option: string) {
 
 async function openWorkboardBoardPicker(page: Page) {
   await openWorkboardFilters(page);
-  const picker = page.locator("o-select-picker").filter({
+  const picker = page.locator("aurotrone-select-picker").filter({
     has: page.getByRole("button", { name: /^Filter by board:/u }),
   });
   await openPicker(picker);

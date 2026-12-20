@@ -1,22 +1,22 @@
-import { createAccountListHelpers } from "o/plugin-sdk/account-helpers";
+import { createAccountListHelpers } from "aurotrone/plugin-sdk/account-helpers";
 import {
   DEFAULT_ACCOUNT_ID,
   normalizeAccountId,
-  type OConfig,
+  type AurotroneConfig,
   resolveAccountEntry,
-} from "o/plugin-sdk/account-resolution";
-import type { GoogleChatAccountConfig } from "o/plugin-sdk/config-contracts";
-import { safeParseJsonWithSchema, safeParseWithSchema } from "o/plugin-sdk/extension-shared";
-import { mergePairLoopGuardConfig } from "o/plugin-sdk/pair-loop-guard-runtime";
-import { tryReadSecretFileSync } from "o/plugin-sdk/secret-file-runtime";
+} from "aurotrone/plugin-sdk/account-resolution";
+import type { GoogleChatAccountConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { safeParseJsonWithSchema, safeParseWithSchema } from "aurotrone/plugin-sdk/extension-shared";
+import { mergePairLoopGuardConfig } from "aurotrone/plugin-sdk/pair-loop-guard-runtime";
+import { tryReadSecretFileSync } from "aurotrone/plugin-sdk/secret-file-runtime";
 import {
   coerceSecretRef,
   isSecretRef,
   resolveSecretInputString,
   type SecretInputStringResolutionMode,
-} from "o/plugin-sdk/secret-input";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
-import { resolveUserPath } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/secret-input";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { resolveUserPath } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { z } from "zod";
 import { MAX_GOOGLE_CHAT_SERVICE_ACCOUNT_FILE_BYTES } from "./google-auth-limits.js";
 
@@ -60,7 +60,7 @@ const {
 export { listGoogleChatAccountIds, resolveDefaultGoogleChatAccountId };
 
 function mergeGoogleChatAccountConfig(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   accountId: string,
 ): GoogleChatAccountConfig {
   const raw = cfg.channels?.["googlechat"] ?? {};
@@ -88,7 +88,7 @@ function mergeGoogleChatAccountConfig(
 }
 
 export function resolveGoogleChatConfigAccessorAccount(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
 }): GoogleChatConfigAccessorAccount {
   const accountId = normalizeAccountId(
@@ -133,7 +133,7 @@ function resolveCredentialsFile(file: string, source: "file" | "env", configPath
 }
 
 function resolveCredentialsFromConfig(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
   account: GoogleChatAccountConfig;
   mode: SecretInputStringResolutionMode;
@@ -188,7 +188,7 @@ function resolveCredentialsFromConfig(params: {
 }
 
 function resolveGoogleChatAccountWithMode(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   mode: SecretInputStringResolutionMode;
 }): ResolvedGoogleChatAccount {
@@ -220,14 +220,14 @@ function resolveGoogleChatAccountWithMode(params: {
 }
 
 export function resolveGoogleChatAccount(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
 }): ResolvedGoogleChatAccount {
   return resolveGoogleChatAccountWithMode({ ...params, mode: "strict" });
 }
 
 export function inspectGoogleChatAccount(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
 }) {
   const account = resolveGoogleChatAccountWithMode({ ...params, mode: "inspect" });

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   createGenericTargetTestPlugin,
   createTargetsTestRegistry,
@@ -15,7 +15,7 @@ import { resolveDeliveryTarget } from "./delivery-target.js";
 import { resolveCronSourceDeliveryPlan } from "./source-delivery-plan.js";
 
 const snapshot = captureActivePluginRegistrySnapshot();
-const cfg: OConfig = {
+const cfg: AurotroneConfig = {
   agents: { defaults: { heartbeat: { target: "none", directPolicy: "block" } } },
   channels: { alpha: { enabled: true }, beta: { enabled: true } },
   commands: { ownerAllowFrom: ["alpha:user:alice", "beta:user:bob"] },

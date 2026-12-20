@@ -11,9 +11,9 @@ import {
   PluginCohortRecoveryWriteBindingSchema,
   type PluginCohortRecoveryWriteBinding,
 } from "../infra/update-plugin-cohort-schema.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
-import { assertOStateLeaseWorkerOwnedInTransaction } from "../state/o-state-lease-worker.js";
-import type { OStateLeaseIdentity } from "../state/o-state-lease.types.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+import { assertAurotroneStateLeaseWorkerOwnedInTransaction } from "../state/aurotrone-state-lease-worker.js";
+import type { AurotroneStateLeaseIdentity } from "../state/aurotrone-state-lease.types.js";
 import type { WorkerOperationHandlers } from "../state/worker-operation-registry.js";
 import { recordPluginCandidateInstallOwner } from "./candidate-install-owner.js";
 import {
@@ -41,10 +41,10 @@ import type { HostedOfficialExternalPluginCatalogSnapshot } from "./official-ext
 import { createPluginCache, withPluginCache } from "./plugin-cache.js";
 import type { PluginSourceAdmissionPublication } from "./plugin-source-admission.types.js";
 
-function indexWriteLease(identity: OStateLeaseIdentity): InstalledPluginIndexWriteLease {
+function indexWriteLease(identity: AurotroneStateLeaseIdentity): InstalledPluginIndexWriteLease {
   return {
     assertOwnedInTransaction(db, stage = "transaction") {
-      assertOStateLeaseWorkerOwnedInTransaction(db, identity, "write", stage);
+      assertAurotroneStateLeaseWorkerOwnedInTransaction(db, identity, "write", stage);
     },
   };
 }
@@ -54,7 +54,7 @@ export const pluginRuntimeOperations = {
     input: InstalledPluginIndexWriteOperations["plugins.metadata.index.snapshotCandidates"]["input"],
     { open },
   ): InstalledPluginIndexWriteOperations["plugins.metadata.index.snapshotCandidates"]["output"] =>
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       ({ db }) => {
         indexWriteLease(input.identity).assertOwnedInTransaction(db);
         return mutatePluginSnapshotCandidatesInDatabase(db, input);
@@ -127,7 +127,7 @@ export const pluginRuntimeOperations = {
     input: PluginBindingApprovalEntry,
     { open, stateOptions },
   ) =>
-    runOStateWriteTransaction(({ db }) => upsertPluginBindingApprovalInDatabase(db, input), {
+    runAurotroneStateWriteTransaction(({ db }) => upsertPluginBindingApprovalInDatabase(db, input), {
       database: open(),
       ...stateOptions(),
     }),
@@ -139,7 +139,7 @@ export const pluginRuntimeOperations = {
   ) => {
     const options = { database: open(), ...stateOptions() };
     try {
-      runOStateWriteTransaction(
+      runAurotroneStateWriteTransaction(
         ({ db }) => writeHostedCatalogSnapshotInDatabase(db, input.snapshot, input.now),
         options,
         input.snapshot.monotonic?.mode === "signed-feed" ? {} : { singleStatement: true },
@@ -156,28 +156,28 @@ export const pluginRuntimeOperations = {
     input: PluginSourceAdmissionPublication,
     { open, stateOptions },
   ) =>
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       ({ db }) => publishPluginSourceAdmissionInDatabase(db, input),
       { database: open(), ...stateOptions() },
     ),
   "plugins.deferredMigrations.record": (
     input: Omit<DeferredPluginMigrationRecordInput, "env"> & {
-      identity: OStateLeaseIdentity;
+      identity: AurotroneStateLeaseIdentity;
       pluginCohort?: PluginCohortRecoveryWriteBinding;
     },
     { open, stateOptions },
   ) => {
     const options = { database: open(), ...stateOptions() };
     try {
-      return runOStateWriteTransaction(
+      return runAurotroneStateWriteTransaction(
         ({ db }) => {
-          assertOStateLeaseWorkerOwnedInTransaction(db, input.identity);
+          assertAurotroneStateLeaseWorkerOwnedInTransaction(db, input.identity);
           const transitions = recordDeferredPluginMigrationsInTransaction(
             db,
             input,
             input.pluginCohort && PluginCohortRecoveryWriteBindingSchema.parse(input.pluginCohort),
           );
-          assertOStateLeaseWorkerOwnedInTransaction(db, input.identity, "write", "commit");
+          assertAurotroneStateLeaseWorkerOwnedInTransaction(db, input.identity, "write", "commit");
           return { kind: "recorded" as const, transitions };
         },
         options,

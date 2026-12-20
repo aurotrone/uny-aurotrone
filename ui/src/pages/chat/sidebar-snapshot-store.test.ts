@@ -22,7 +22,7 @@ import { SessionSnapshotStore } from "./session-snapshot-store.ts";
 /* @vitest-environment jsdom */
 import { writeSnapshotFixture } from "./session-snapshot.test-support.ts";
 
-const DB_NAME = "o-chat-snapshots";
+const DB_NAME = "aurotrone-chat-snapshots";
 const scope = {
   gatewayScope: "wss://sidebar.example",
   recoveryScope: "account-a",

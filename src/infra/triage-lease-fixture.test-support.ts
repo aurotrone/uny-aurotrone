@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterAll, beforeAll, vi } from "vitest";
 import { createFixtureLifetime } from "../../test/helpers/fixture-lifetime.js";
 import { resolveRuntimeWorkerUrl } from "./runtime-worker-url.js";
-import * as tempRoot from "./tmp-o-dir.js";
+import * as tempRoot from "./tmp-aurotrone-dir.js";
 import { triageTestRuntimeEntrypoints } from "./triage-runtime.test-support.js";
 
 export const triageLeaseFixtureLifetime = createFixtureLifetime();
@@ -21,7 +21,7 @@ export function useTriageLeaseDatabaseFixture() {
     triageLeaseFixtureLifetime.run(async () => {
       const directory = triageLeaseFixtureLifetime.createTempDir("triage-lease-coordinator-");
       const selector = vi
-        .spyOn(tempRoot, "resolvePreferredOTmpDir")
+        .spyOn(tempRoot, "resolvePreferredAurotroneTmpDir")
         .mockReturnValue(directory);
       restoreTempRoot = () => selector.mockRestore();
       const bootstrap = path.join(directory, "bootstrap.mjs");

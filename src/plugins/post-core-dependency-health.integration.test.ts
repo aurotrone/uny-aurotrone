@@ -11,7 +11,7 @@ import type { PluginInstallRecord } from "../config/types.plugins.js";
 import * as processExecution from "../process/exec.js";
 import { listKnownProviderAuthEnvVarNamesCore } from "../secrets/provider-env-vars.js";
 import { npmCommandArgs } from "../test-utils/npm-command.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { resolvePluginNpmProjectDir } from "./install-paths.js";
 import { withPluginInstallRoots } from "./install-root-context.js";
 import { installPluginFromNpmSpec } from "./install.js";
@@ -45,7 +45,7 @@ it.each([
   async (payload, workTimeoutMs) => {
     const expectedTimeoutMs = workTimeoutMs === null ? undefined : (workTimeoutMs ?? 120_000);
     const credentialKeys = listKnownProviderAuthEnvVarNamesCore({ config: {}, env: process.env });
-    await withOTestState(
+    await withAurotroneTestState(
       {
         label: `post-core-dependency-${payload}`,
         env: {
@@ -92,7 +92,7 @@ it.each([
           const projectRoot = resolvePluginNpmProjectDir({ npmDir, packageName });
           const protectedFiles = [
             ...["package.json", "package-lock.json"].map((file) => path.join(projectRoot, file)),
-            ...["package.json", "o.plugin.json", "dist/index.js"].map((file) =>
+            ...["package.json", "aurotrone.plugin.json", "dist/index.js"].map((file) =>
               path.join(installed.targetDir, file),
             ),
           ];

@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { expect, it } from "vitest";
 import {
   listSignalAccountIds,
@@ -7,7 +7,7 @@ import {
   type ResolvedSignalTransport,
 } from "./accounts.js";
 
-type Signal = NonNullable<NonNullable<OConfig["channels"]>["signal"]>;
+type Signal = NonNullable<NonNullable<AurotroneConfig["channels"]>["signal"]>;
 type Transport = NonNullable<Signal["transport"]>;
 type Native = Omit<Extract<Transport, { kind: "managed-native" }>, "kind">;
 type Check = [expected: Partial<ResolvedSignalTransport>, accountId?: string, exact?: boolean];
@@ -21,7 +21,7 @@ const account = (options: Native = {}) => ({ account: phone, transport: native(o
 const endpoint = <Kind extends "container" | "external-native">(kind: Kind, url: string) => ({
   transport: { kind, url },
 });
-const config = (signal: Signal): OConfig => ({ channels: { signal } });
+const config = (signal: Signal): AurotroneConfig => ({ channels: { signal } });
 const accounts = (entries: NonNullable<Signal["accounts"]>): Signal => ({ accounts: entries });
 const http = (url: string, host: string, port: number, id?: string): Check => [
   { kind: "managed-native", baseUrl: url, httpHost: host, httpPort: port },

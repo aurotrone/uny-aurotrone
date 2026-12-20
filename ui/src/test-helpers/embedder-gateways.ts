@@ -28,7 +28,7 @@ export function installEmbedderGatewayTestBridge() {
   document.body.append(frame);
   const parent = frame.contentWindow!;
   vi.stubGlobal("parent", parent);
-  document.documentElement.setAttribute("data-o-remote-ingress", "true");
+  document.documentElement.setAttribute("data-aurotrone-remote-ingress", "true");
   const postMessage = vi.spyOn(parent, "postMessage").mockImplementation(() => {});
   return {
     parent,
@@ -38,13 +38,13 @@ export function installEmbedderGatewayTestBridge() {
         new MessageEvent("message", {
           source: parent,
           origin: "https://embedder.example",
-          data: { type: "o.embedder.gateways", version: 1, snapshot },
+          data: { type: "aurotrone.embedder.gateways", version: 1, snapshot },
         }),
       );
     },
     dispose() {
       frame.remove();
-      document.documentElement.removeAttribute("data-o-remote-ingress");
+      document.documentElement.removeAttribute("data-aurotrone-remote-ingress");
       Reflect.deleteProperty(window, "__AUROTRONE_NATIVE_GATEWAYS__");
       vi.unstubAllGlobals();
     },

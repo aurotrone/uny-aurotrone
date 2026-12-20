@@ -1,9 +1,9 @@
 import { expect, it, vi } from "vitest";
 import { currentUpdateCheckLifecycle } from "../infra/update-check-lifecycle.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import { createCommandResult } from "../test-utils/npm-spec-install-test-helpers.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createDeferredGatewayUpdateCheck } from "./server-startup-update-check.js";
 
 const command = vi.hoisted(() => vi.fn());
@@ -15,7 +15,7 @@ vi.mock("../process/exec.js", async (importOriginal) => ({
 it.each([false, true])(
   "defers install probes until requested with checkOnStart=%s",
   async (checkOnStart) => {
-    const state = await createOTestState({ label: "startup-install-discovery" });
+    const state = await createAurotroneTestState({ label: "startup-install-discovery" });
     const scheduler = createTestGatewayScheduler();
     await import("../infra/update-startup.js");
     command
@@ -41,7 +41,7 @@ it.each([false, true])(
     } finally {
       await owner.stop();
       await scheduler.stop();
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       await state.cleanup();
     }
   },

@@ -1,4 +1,4 @@
-import { listQaRunnerCliContributions } from "o/plugin-sdk/qa-runner-runtime";
+import { listQaRunnerCliContributions } from "aurotrone/plugin-sdk/qa-runner-runtime";
 import { qaCliAction } from "../cli-options.js";
 import { discordQaCliRegistration } from "./discord/cli.js";
 import { matrixQaCliRegistration } from "./matrix/cli.js";

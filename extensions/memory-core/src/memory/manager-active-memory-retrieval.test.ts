@@ -1,17 +1,17 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import * as sessionMetadata from "o/plugin-sdk/memory-core-host-engine-sessions";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import * as sessionMetadata from "aurotrone/plugin-sdk/memory-core-host-engine-sessions";
 import {
   encodeMemoryEmbedding,
   loadSqliteVecExtension,
-} from "o/plugin-sdk/memory-core-host-engine-storage";
-import { resolveSessionTranscriptsDirForAgent } from "o/plugin-sdk/memory-core-host-runtime-core";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import { resolveSessionTranscriptsDirForAgent } from "aurotrone/plugin-sdk/memory-core-host-runtime-core";
 import {
   deleteSessionEntry,
   getSessionEntryAsync,
   upsertSessionEntry,
-} from "o/plugin-sdk/session-store-runtime";
+} from "aurotrone/plugin-sdk/session-store-runtime";
 import { afterEach, expect, it, vi } from "vitest";
 import { MemoryIndexDatabase } from "./manager-database-context.js";
 import {

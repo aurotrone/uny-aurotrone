@@ -72,17 +72,17 @@ function mockLauncherFiles(files: Map<string, string | Buffer>, fallback?: strin
 }
 const backupArguments = [
   "C:\\Node\\node.exe",
-  "C:\\OtherInstall\\o.mjs",
+  "C:\\OtherInstall\\aurotrone.mjs",
   "gateway",
   "--port",
   "19789",
 ];
-const backupCommand = '"C:\\Node\\node.exe" "C:\\OtherInstall\\o.mjs" gateway --port 19789';
+const backupCommand = '"C:\\Node\\node.exe" "C:\\OtherInstall\\aurotrone.mjs" gateway --port 19789';
 
 describe("readScheduledTaskCommand", () => {
   it("reads a direct registered executable without inventing a launcher", async () => {
     const action = {
-      path: "C:\\Aurotrone\\o.exe",
+      path: "C:\\Aurotrone\\aurotrone.exe",
       arguments: 'gateway run --label "literal ^! label"',
     };
     const taskName = "\\Custom\\Gateway";
@@ -114,8 +114,8 @@ describe("readScheduledTaskCommand", () => {
       const action = taskAction(
         "C:\\Node\\node.exe",
         kind === "environment expansion"
-          ? '"%AUROTRONE_HOME%\\o.mjs" gateway'
-          : '"C:\\Aurotrone\\o.mjs gateway',
+          ? '"%AUROTRONE_HOME%\\aurotrone.mjs" gateway'
+          : '"C:\\Aurotrone\\aurotrone.mjs gateway',
       );
       mockRegisteredTask([action], "\\Custom\\Gateway");
       await expect(
@@ -186,7 +186,7 @@ describe("readScheduledTaskCommand", () => {
       }
       const readFile = mockLauncherFiles(
         files,
-        '@echo off\r\n"C:\\Node\\node.exe" "C:\\DefaultInstall\\o.mjs" gateway --port 18789\r\n',
+        '@echo off\r\n"C:\\Node\\node.exe" "C:\\DefaultInstall\\aurotrone.mjs" gateway --port 18789\r\n',
       );
       const captured: string[] = [];
       const onEffectiveExecutable = vi.fn();
@@ -237,7 +237,7 @@ describe("readScheduledTaskCommand", () => {
       const script = [
         "@echo off",
         ...(scriptCwd ? [`cd /d "${scriptCwd}"`] : []),
-        '"C:\\Node\\node.exe" "C:\\Aurotrone\\o.mjs" gateway --port 18789 < NUL',
+        '"C:\\Node\\node.exe" "C:\\Aurotrone\\aurotrone.mjs" gateway --port 18789 < NUL',
       ].join("\r\n");
       const files = new Map([[scriptPath, script]]);
       mockLauncherFiles(files);
@@ -261,7 +261,7 @@ describe("readScheduledTaskCommand", () => {
   );
 
   async function writeScheduledTaskScript(lines: string[], encoding: "utf8" | "gbk" = "utf8") {
-    const tmpDir = temporary.make("o-schtasks-test-");
+    const tmpDir = temporary.make("aurotrone-schtasks-test-");
     const env = {
       USERPROFILE: tmpDir,
       AUROTRONE_PROFILE: "default",

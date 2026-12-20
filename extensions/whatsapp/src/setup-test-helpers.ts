@@ -1,15 +1,15 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   createQueuedWizardPrompter,
   runSetupWizardFinalize,
-} from "o/plugin-sdk/plugin-test-runtime";
-import type { RuntimeEnv } from "o/plugin-sdk/runtime-env";
-import { DEFAULT_ACCOUNT_ID } from "o/plugin-sdk/setup";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/setup";
 import { expect } from "vitest";
 import { createRuntimeSpies } from "../../test-support/runtime-spies.js";
 import { whatsappSetupWizard } from "./setup-surface.js";
 
-type WhatsAppSetupConfig = Pick<OConfig, "channels">;
+type WhatsAppSetupConfig = Pick<AurotroneConfig, "channels">;
 
 type WizardPromptHarness = Record<"text" | "select" | "note", (...args: unknown[]) => unknown>;
 
@@ -19,7 +19,7 @@ const WHATSAPP_OWNER_NUMBER = "15555550123";
 
 export async function runFinalizeWithHarness(params: {
   harness: ReturnType<typeof createQueuedWizardPrompter>;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   runtime?: RuntimeEnv;
   forceAllowFrom?: boolean;
   accountId?: string;
@@ -45,8 +45,8 @@ export function createSeparatePhoneHarness(selectValues: string[]) {
 }
 
 export function whatsappConfig(
-  whatsapp: NonNullable<NonNullable<OConfig["channels"]>["whatsapp"]>,
-): OConfig {
+  whatsapp: NonNullable<NonNullable<AurotroneConfig["channels"]>["whatsapp"]>,
+): AurotroneConfig {
   return { channels: { whatsapp } };
 }
 

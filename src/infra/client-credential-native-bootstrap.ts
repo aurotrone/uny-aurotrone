@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import type { DatabaseSync } from "node:sqlite";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../state/o-state-schema.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "../state/aurotrone-state-schema.js";
 import { readGeneratedSqliteCatalog } from "../state/postgres-schema.generated/sqlite-catalogs.js";
 import {
   sourceRows,

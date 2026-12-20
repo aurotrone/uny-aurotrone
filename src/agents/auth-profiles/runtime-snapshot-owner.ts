@@ -1,7 +1,7 @@
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { isSecretRef } from "../../config/types.secrets.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { cloneAuthProfileStore } from "./clone.js";
 import { AUTH_STORE_VERSION } from "./constants.js";
 import { observeCanonicalAuthProfileCredentials } from "./credential-observation.js";
@@ -327,8 +327,8 @@ export function resolveRuntimeAuthSharedOwnerPath(
     return snapshot.sharedDatabasePath;
   }
   return location === "state-db"
-    ? resolveOStateSqlitePath({ AUROTRONE_STATE_DIR: snapshot.scope.stateDir })
-    : path.join(snapshot.scope.sharedMainDir, "o-agent.sqlite");
+    ? resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: snapshot.scope.stateDir })
+    : path.join(snapshot.scope.sharedMainDir, "aurotrone-agent.sqlite");
 }
 
 export function runtimeAuthSharedOwnerRebound(

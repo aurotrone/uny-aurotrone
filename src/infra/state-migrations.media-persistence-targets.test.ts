@@ -4,21 +4,21 @@ import { afterEach, beforeEach, expect, it } from "vitest";
 import { cleanupTempDirs, makeTempDir } from "../../test/helpers/temp-dir.js";
 import { completeAgentDeletionJournalInDatabase } from "../state/agent-deletion-journal.js";
 import {
-  registerOAgentDatabase,
-  unregisterOAgentDatabase,
-} from "../state/o-agent-db-registry.js";
+  registerAurotroneAgentDatabase,
+  unregisterAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db-registry.js";
 import {
-  closeOAgentDatabasesForTest,
-  listORegisteredAgentDatabases,
+  closeAurotroneAgentDatabasesForTest,
+  listAurotroneRegisteredAgentDatabases,
   AUROTRONE_AGENT_SCHEMA_VERSION,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
-import { assertODatabasesReady } from "../state/o-database-preflight.js";
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
+import { assertAurotroneDatabasesReady } from "../state/aurotrone-database-preflight.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
 import { beginAgentDeletionJournal } from "../test-utils/agent-deletion-journal.js";
 import { requireNodeSqlite } from "./node-sqlite.js";
 import { migrateLegacyMediaPersistence } from "./state-migrations.media-persistence.js";
@@ -32,11 +32,11 @@ let stateDir: string;
 let env: NodeJS.ProcessEnv;
 const tempDir = () => fs.realpathSync.native(makeTempDir(tempDirs, "media-targets-"));
 const registrations = (includeIncompatibleSchemaVersions = false) =>
-  listORegisteredAgentDatabases({ env, includeIncompatibleSchemaVersions });
+  listAurotroneRegisteredAgentDatabases({ env, includeIncompatibleSchemaVersions });
 const ready = (configuredAgentDatabaseTargets: { agentId: string; path: string }[] = []) =>
-  assertODatabasesReady({ env, operation: "doctor", configuredAgentDatabaseTargets });
+  assertAurotroneDatabasesReady({ env, operation: "doctor", configuredAgentDatabaseTargets });
 const register = (agentId: string, pathname: string, schemaVersion = PREVIOUS_VERSION) =>
-  registerOAgentDatabase({ agentId, path: pathname, env, schemaVersion });
+  registerAurotroneAgentDatabase({ agentId, path: pathname, env, schemaVersion });
 
 function createLegacyAgentDatabase(params: { agentId?: string; path?: string } = {}): string {
   return createLegacyDatabaseFixture({
@@ -73,8 +73,8 @@ beforeEach(() => {
   env = { AUROTRONE_STATE_DIR: stateDir };
 });
 afterEach(() => {
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
   cleanupTempDirs(tempDirs);
 });
 
@@ -95,7 +95,7 @@ it("migrates surviving owners beside retained hardlinks", async () => {
     },
     { env },
   );
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     (database) => {
       completeAgentDeletionJournalInDatabase(database, deletedId, "delete-shared-owner");
     },
@@ -111,9 +111,9 @@ it("migrates surviving owners beside retained hardlinks", async () => {
 
 it("refreshes registrations after committed schema upgrades", async () => {
   const agentId = "retired";
-  const databasePath = path.join(stateDir, "retained", "o-agent.sqlite");
-  openOAgentDatabase({ agentId, env, path: databasePath });
-  closeOAgentDatabasesForTest();
+  const databasePath = path.join(stateDir, "retained", "aurotrone-agent.sqlite");
+  openAurotroneAgentDatabase({ agentId, env, path: databasePath });
+  closeAurotroneAgentDatabasesForTest();
   register(agentId, databasePath, AUROTRONE_AGENT_SCHEMA_VERSION - 1);
   expect(registrations()).toEqual([]);
   expect(await migrateLegacyMediaPersistence({ env })).toEqual({ changes: [], warnings: [] });
@@ -124,13 +124,13 @@ it("resolves registered dot-dot paths through filesystem traversal", async () =>
   const symlinkTarget = path.join(stateDir, "external", "subdir");
   fs.mkdirSync(symlinkTarget, { recursive: true });
   fs.symlinkSync(symlinkTarget, path.join(stateDir, "link"), "dir");
-  const filesystemPath = path.join(stateDir, "external", "x", "o-agent.sqlite");
-  const lexicalPath = path.join(stateDir, "x", "o-agent.sqlite");
+  const filesystemPath = path.join(stateDir, "external", "x", "aurotrone-agent.sqlite");
+  const lexicalPath = path.join(stateDir, "x", "aurotrone-agent.sqlite");
   for (const databasePath of [filesystemPath, lexicalPath]) {
     createLegacyAgentDatabase({ path: databasePath });
-    unregisterOAgentDatabase({ agentId: "main", env, path: databasePath });
+    unregisterAurotroneAgentDatabase({ agentId: "main", env, path: databasePath });
   }
-  const registeredPath = `${path.join(stateDir, "link")}${path.sep}..${path.sep}x${path.sep}o-agent.sqlite`;
+  const registeredPath = `${path.join(stateDir, "link")}${path.sep}..${path.sep}x${path.sep}aurotrone-agent.sqlite`;
   expect(fs.realpathSync.native(registeredPath)).toBe(filesystemPath);
   expect(path.resolve(registeredPath)).toBe(lexicalPath);
   register("main", registeredPath);
@@ -152,7 +152,7 @@ it.each([
       : migrateHistoricalTranscriptDirectives;
   const foreignStateDir = tempDir();
   const foreignPath = (directory: string) =>
-    path.join(foreignStateDir, directory, "main", "agent", "o-agent.sqlite");
+    path.join(foreignStateDir, directory, "main", "agent", "aurotrone-agent.sqlite");
   const databasePath = foreignPath(`agents\n${String.fromCharCode(0x1b)}[31mforged`);
   const sanitizedDatabasePath = foreignPath("agentsforged");
   createLegacyAgentDatabase({ path: databasePath });
@@ -199,9 +199,9 @@ it.each([
 });
 
 it("prefers configured owners over stale registrations", async () => {
-  const databasePath = path.join(tempDir(), "o-agent.sqlite");
+  const databasePath = path.join(tempDir(), "aurotrone-agent.sqlite");
   createLegacyAgentDatabase({ agentId: "new", path: databasePath });
-  unregisterOAgentDatabase({ agentId: "new", env, path: databasePath });
+  unregisterAurotroneAgentDatabase({ agentId: "new", env, path: databasePath });
   register("old", databasePath);
   const configuredAgentDatabaseTargets = [{ agentId: "new", path: databasePath }];
   await expect(ready(configuredAgentDatabaseTargets)).rejects.toThrow(/uses schema version 16/);
@@ -216,11 +216,11 @@ it("prefers configured owners over stale registrations", async () => {
 });
 
 it("preserves missing registrations while pruning archived registrations", async () => {
-  const missingPath = path.join(stateDir, "agents", "missing", "agent", "o-agent.sqlite");
-  const archivedPath = path.join(stateDir, "imports", "archived", "o-agent.sqlite");
+  const missingPath = path.join(stateDir, "agents", "missing", "agent", "aurotrone-agent.sqlite");
+  const archivedPath = path.join(stateDir, "imports", "archived", "aurotrone-agent.sqlite");
   fs.mkdirSync(path.dirname(archivedPath), { recursive: true });
   fs.writeFileSync(archivedPath, "archived fixture");
-  const state = openOStateDatabase({ env });
+  const state = openAurotroneStateDatabase({ env });
   const insert = state.db.prepare(
     "INSERT INTO agent_databases(agent_id,path,schema_version,last_seen_at,size_bytes) VALUES(?,?,?,?,?)",
   );

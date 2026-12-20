@@ -11,7 +11,7 @@ import { getRuntimeConfig } from "../config/io.js";
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { readSessionEntryReadOnlyInWorker } from "../config/sessions/session-entry-read-runtime.js";
 import { captureSessionEntryMetadataRead } from "../config/sessions/session-entry-source-authority.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { normalizeAgentId, parseAgentSessionKey } from "../routing/session-key.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
 import { isIncognitoSessionKey } from "../shared/incognito-session-key.js";
@@ -19,7 +19,7 @@ import { OPERATOR_APPROVAL_MAX_AUDIENCE_SESSION_KEYS } from "./operator-approval
 import { resolveSessionStoreAgentId, resolveSessionStoreKey } from "./session-store-key.js";
 
 async function resolveApprovalSessionAudience(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   persisted: boolean,
   source: string,
   sourceAgentId?: string | null,
@@ -104,7 +104,7 @@ async function resolveApprovalSessionAudience(
 }
 
 function canonicalizeApprovalSourceStreamKey(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   sessionKey: string,
   sourceAgentId?: string | null,
 ): string {

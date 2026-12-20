@@ -3,14 +3,14 @@ import { note } from "../../packages/terminal-core/src/note.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
 import { readOnlyOpenWouldCreateSqliteSidecars } from "../infra/sqlite-files.js";
 import {
-  planOAgentDatabasePathRepairs,
-  repairOAgentDatabasePaths,
-} from "../state/o-agent-db-path-repair.js";
-import { invalidateRegisteredAgentDatabasesMemo } from "../state/o-agent-db-registry-listing.js";
-import { withExistingOStateDatabaseCurrentReadOnly } from "../state/o-state-db-readonly.js";
-import type { DB } from "../state/o-state-db.generated.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  planAurotroneAgentDatabasePathRepairs,
+  repairAurotroneAgentDatabasePaths,
+} from "../state/aurotrone-agent-db-path-repair.js";
+import { invalidateRegisteredAgentDatabasesMemo } from "../state/aurotrone-agent-db-registry-listing.js";
+import { withExistingAurotroneStateDatabaseCurrentReadOnly } from "../state/aurotrone-state-db-readonly.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { isUpdateDoctorLintPass } from "./doctor/shared/update-phase.js";
 
 export function noteDoctorAgentDatabasePathHealth(params: {
@@ -20,8 +20,8 @@ export function noteDoctorAgentDatabasePathHealth(params: {
   if (!params.shouldRepair || !agentDatabasePathRepairsMayExist(params.env)) {
     return [];
   }
-  const report = runOStateWriteTransaction(
-    (database) => repairOAgentDatabasePaths(database, isUpdateDoctorLintPass(params.env)),
+  const report = runAurotroneStateWriteTransaction(
+    (database) => repairAurotroneAgentDatabasePaths(database, isUpdateDoctorLintPass(params.env)),
     { env: params.env },
     { operationLabel: "doctor.agent-database-paths" },
   );
@@ -35,11 +35,11 @@ export function noteDoctorAgentDatabasePathHealth(params: {
   return report.warnings;
 }
 
-function countOAgentDatabasePathRepairs(env: NodeJS.ProcessEnv): number {
+function countAurotroneAgentDatabasePathRepairs(env: NodeJS.ProcessEnv): number {
   return (
-    withExistingOStateDatabaseCurrentReadOnly(
+    withExistingAurotroneStateDatabaseCurrentReadOnly(
       ({ db, path }) =>
-        planOAgentDatabasePathRepairs(
+        planAurotroneAgentDatabasePathRepairs(
           path,
           executeSqliteQuerySync(
             db,
@@ -56,11 +56,11 @@ function countOAgentDatabasePathRepairs(env: NodeJS.ProcessEnv): number {
 }
 
 function agentDatabasePathRepairsMayExist(env: NodeJS.ProcessEnv): boolean {
-  const statePath = resolveOStateSqlitePath(env);
+  const statePath = resolveAurotroneStateSqlitePath(env);
   try {
     return (
       (existsSync(statePath) && readOnlyOpenWouldCreateSqliteSidecars(statePath)) ||
-      countOAgentDatabasePathRepairs(env) > 0
+      countAurotroneAgentDatabasePathRepairs(env) > 0
     );
   } catch {
     return true;

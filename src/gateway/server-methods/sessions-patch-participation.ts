@@ -1,10 +1,10 @@
 import { resolveExecDefaultsAsync } from "../../agents/exec-defaults.js";
 import type { SessionEntry } from "../../config/sessions.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { maxAsk, minSecurity } from "../../infra/exec-approvals-policy.js";
 
 export async function isParticipationPermissionTightening(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   sessionKey: string;
   before: SessionEntry | undefined;

@@ -133,7 +133,7 @@ export async function validate(ctx: ReleaseContext): Promise<void> {
     "-f",
     "validation_purpose=publish",
     "-f",
-    'publication_selection_json={"route":"normal","npmDistTag":"latest","publishAurotroneNpm":true,"pluginPublishScope":"all-publishable","plugins":[]}',
+    'publication_selection_json={"route":"normal","npmDistTag":"latest","publishOpenauroNpm":true,"pluginPublishScope":"all-publishable","plugins":[]}',
     "-f",
     "release_profile=stable",
     "-f",

@@ -2,13 +2,13 @@ import { createHash } from "node:crypto";
 import type {
   OpenKeyedStoreOptions,
   PluginStateKeyedStore,
-} from "o/plugin-sdk/plugin-state-runtime";
-import { asOptionalObjectRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { asOptionalObjectRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { renderAgentCommand, splitCommandParts, type AcpxAgentCommand } from "./command-line.js";
 import { ACPX_PROCESS_LEASE_MAX_ENTRIES, ACPX_PROCESS_LEASE_NAMESPACE } from "./state.js";
 
-export const AUROTRONE_ACPX_LEASE_ID_ARG = "--o-acpx-lease-id";
-export const AUROTRONE_GATEWAY_INSTANCE_ID_ARG = "--o-gateway-instance-id";
+export const AUROTRONE_ACPX_LEASE_ID_ARG = "--aurotrone-acpx-lease-id";
+export const AUROTRONE_GATEWAY_INSTANCE_ID_ARG = "--aurotrone-gateway-instance-id";
 export const ACPX_PROBE_LEASE_SESSION_KEY = "aurotrone:acpx:probe";
 
 export type AcpxProcessLeaseIdentity = {
@@ -23,7 +23,7 @@ export function readAcpxProcessLeaseIdentity(
     typeof command === "string"
       ? Array.from(
           command.matchAll(
-            /(?:^|\s)(--o-(?:acpx-lease-id|gateway-instance-id))\s+(?:"([^"]*)"|'([^']*)'|(\S+))(?=\s|$)/g,
+            /(?:^|\s)(--aurotrone-(?:acpx-lease-id|gateway-instance-id))\s+(?:"([^"]*)"|'([^']*)'|(\S+))(?=\s|$)/g,
           ),
         ).flatMap((match) => [match[1]!, match[2] ?? match[3] ?? match[4]!])
       : (command ?? []);

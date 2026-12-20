@@ -14,10 +14,10 @@ import {
 } from "../config/sessions/session-accessor.sqlite-read.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import {
-  closeOAgentDatabasesForTest as closeDatabases,
+  closeAurotroneAgentDatabasesForTest as closeDatabases,
   AUROTRONE_AGENT_SCHEMA_VERSION,
-  resolveOAgentSqlitePath,
-} from "../state/o-agent-db.js";
+  resolveAurotroneAgentSqlitePath,
+} from "../state/aurotrone-agent-db.js";
 import { sessionDeliveryRoute } from "../utils/delivery-context.read.js";
 import {
   writeJson,
@@ -176,7 +176,7 @@ it("repairs legacy transcript and route shapes at the import boundary", async ()
     expect.any(String),
   );
   closeDatabases();
-  const migrated = openNodeSqliteDatabase(resolveOAgentSqlitePath(scope), {
+  const migrated = openNodeSqliteDatabase(resolveAurotroneAgentSqlitePath(scope), {
     readOnly: true,
   });
   try {

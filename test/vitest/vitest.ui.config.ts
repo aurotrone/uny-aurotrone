@@ -29,7 +29,7 @@ export function createUiVitestConfig(env?: Record<string, string | undefined>): 
     env,
     exclude,
     excludeUnitFastTests: false,
-    includeORuntimeSetup: false,
+    includeAurotroneRuntimeSetup: false,
     intersectIncludeFile: true,
     isolate: false,
     name: "ui",

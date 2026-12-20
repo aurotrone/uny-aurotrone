@@ -106,7 +106,7 @@ export function PluginInstallAction(props: PluginInstallActionProps): SolidJSX.E
         )
       : 0;
   return (
-    <o-plugin-install-action
+    <aurotrone-plugin-install-action
       open={open() && Boolean(props.progress)}
       ref={(element) => {
         host = Object.assign(element, { dismiss });
@@ -291,20 +291,20 @@ export function PluginInstallAction(props: PluginInstallActionProps): SolidJSX.E
           </Popover>
         ) : undefined}
       </span>
-    </o-plugin-install-action>
+    </aurotrone-plugin-install-action>
   );
 }
 
 declare global {
   interface HTMLElementTagNameMap {
-    "o-plugin-install-action": PluginInstallActionElement;
+    "aurotrone-plugin-install-action": PluginInstallActionElement;
   }
 }
 
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "o-plugin-install-action": HTMLAttributes<HTMLElement> & { open?: boolean };
+      "aurotrone-plugin-install-action": HTMLAttributes<HTMLElement> & { open?: boolean };
     }
   }
 }

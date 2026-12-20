@@ -116,7 +116,7 @@ describe("ModelSetupPage catalog icons", () => {
       ).toBe("blob:acme-icon");
     });
     expect(fetchMock).toHaveBeenCalledWith(
-      `/o/__o__/catalog-icon/${encodeURIComponent(customIconUrl)}`,
+      `/aurotrone/__aurotrone__/catalog-icon/${encodeURIComponent(customIconUrl)}`,
       expect.objectContaining({ credentials: "same-origin" }),
     );
     expect(page.innerHTML).not.toContain(customIconUrl);
@@ -139,13 +139,13 @@ describe("ModelSetupPage catalog icons", () => {
     };
     const { context, client, request } = createContext();
     request.mockImplementation(async (method: string) => {
-      if (method === "o.setup.prepare.start") {
+      if (method === "aurotrone.setup.prepare.start") {
         return { sessionId: "prepare-session", done: false, status: "running" };
       }
       if (method === "wizard.next") {
         return { done: true, status: "done" };
       }
-      if (method === "o.setup.detect") {
+      if (method === "aurotrone.setup.detect") {
         return installed;
       }
       return {};
@@ -159,13 +159,13 @@ describe("ModelSetupPage catalog icons", () => {
     pageButton(page, '[data-prepare-choice="llama-cpp"] button')?.click();
 
     await waitForFast(() => {
-      expect(callsFor(request, "o.setup.detect")).toHaveLength(1);
+      expect(callsFor(request, "aurotrone.setup.detect")).toHaveLength(1);
     });
     await new Promise((resolve) => {
       setTimeout(resolve, 50);
     });
     expect(request).not.toHaveBeenCalledWith(
-      "o.setup.activate.start",
+      "aurotrone.setup.activate.start",
       expect.anything(),
       expect.anything(),
     );
@@ -189,8 +189,8 @@ describe("ModelSetupPage catalog icons", () => {
         hash = "hash-2";
         return { config, hash };
       },
-      "o.setup.activate.start": () => {
-        order.push("o.setup.activate.start");
+      "aurotrone.setup.activate.start": () => {
+        order.push("aurotrone.setup.activate.start");
         config = { ...config, configuredModel: "openai/gpt-5" };
         hash = "hash-3";
         return activated("openai/gpt-5");
@@ -206,7 +206,7 @@ describe("ModelSetupPage catalog icons", () => {
     pageButton(page, '[data-candidate-kind="codex-cli"] button')?.click();
 
     await vi.waitFor(() => {
-      expect(order).toEqual(["config.set", "o.setup.activate.start", "config.get"]);
+      expect(order).toEqual(["config.set", "aurotrone.setup.activate.start", "config.get"]);
     });
     expect(runtimeConfig.state).toMatchObject({
       configSnapshot: { hash: "hash-3" },
@@ -235,7 +235,7 @@ describe("ModelSetupPage catalog icons", () => {
 
     await waitForText(page, "Couldn’t set up the model. Try again.");
     expect(request).not.toHaveBeenCalledWith(
-      "o.setup.auth.start",
+      "aurotrone.setup.auth.start",
       expect.anything(),
       expect.anything(),
     );
@@ -253,7 +253,7 @@ describe("ModelSetupPage catalog icons", () => {
         return sourceConfigSnapshot();
       }
       order.push(method);
-      if (method === "o.setup.auth.start") {
+      if (method === "aurotrone.setup.auth.start") {
         return { sessionId: "wizard-session", done: false, status: "running" };
       }
       if (method === "wizard.next" && nextCount++ === 0) {
@@ -272,7 +272,7 @@ describe("ModelSetupPage catalog icons", () => {
       if (method === "wizard.cancel") {
         return { status: "running" };
       }
-      if (method === "o.setup.detect") {
+      if (method === "aurotrone.setup.detect") {
         return configuredDetection("provider/model");
       }
       throw new Error(`Unexpected method ${method}`);
@@ -292,7 +292,7 @@ describe("ModelSetupPage catalog icons", () => {
     await Promise.resolve();
     expect(order).not.toContain("competing-mutation");
 
-    pageButton(page, "o-modal-dialog .oc-dialog__close")?.click();
+    pageButton(page, "aurotrone-modal-dialog .oc-dialog__close")?.click();
     await page.updateComplete;
     await waitForText(page, "finishing");
     expect(page.querySelector(".wizard-step__progress")).not.toBeNull();
@@ -316,7 +316,7 @@ describe("ModelSetupPage catalog icons", () => {
     );
     const step = { id: "provider-key", type: "text" as const, message: "Provider key" };
     mockRequests(request, {
-      "o.setup.auth.start": async () => {
+      "aurotrone.setup.auth.start": async () => {
         startEntered.resolve();
         await releaseStart.promise;
         return { sessionId: "wizard-session", done: false, status: "running" };
@@ -334,7 +334,7 @@ describe("ModelSetupPage catalog icons", () => {
     authButton(page, "provider-auth")!.click();
     await startEntered.promise;
     await waitForFast(() =>
-      expect(page.querySelector<HTMLDialogElement>("o-modal-dialog dialog")?.open).toBe(
+      expect(page.querySelector<HTMLDialogElement>("aurotrone-modal-dialog dialog")?.open).toBe(
         true,
       ),
     );
@@ -343,7 +343,7 @@ describe("ModelSetupPage catalog icons", () => {
     const input = page.querySelector<HTMLInputElement>("#model-setup-wizard-text-input")!;
     await waitForFast(() => {
       expect(input.disabled).toBe(true);
-      expect(page.querySelector<HTMLDialogElement>("o-modal-dialog dialog")?.open).toBe(
+      expect(page.querySelector<HTMLDialogElement>("aurotrone-modal-dialog dialog")?.open).toBe(
         true,
       );
     });
@@ -356,7 +356,7 @@ describe("ModelSetupPage catalog icons", () => {
     expect(input.value).toBe("draft-key");
     expect(input.disabled).toBe(true);
     page
-      .querySelector<HTMLFormElement>("o-modal-dialog form")!
+      .querySelector<HTMLFormElement>("aurotrone-modal-dialog form")!
       .dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
     expect(callsFor(request, "wizard.next")).toHaveLength(2);
     answerRefresh.resolve();
@@ -407,7 +407,7 @@ describe("ModelSetupPage catalog icons", () => {
       gatewayRestartRequired: true as const,
     };
     mockRequests(request, {
-      "o.setup.auth.start": () => ({
+      "aurotrone.setup.auth.start": () => ({
         sessionId: "warning-auth",
         done: false,
         status: "running",

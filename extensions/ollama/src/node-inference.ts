@@ -1,22 +1,22 @@
-import { jsonResult } from "o/plugin-sdk/channel-actions";
-import { formatErrorMessage as errorMessage } from "o/plugin-sdk/error-runtime";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
+import { jsonResult } from "aurotrone/plugin-sdk/channel-actions";
+import { formatErrorMessage as errorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
 import {
   readFiniteNumberParam,
   readPositiveIntegerParam,
   readStringParam,
-} from "o/plugin-sdk/param-readers";
+} from "aurotrone/plugin-sdk/param-readers";
 import type {
   AnyAgentTool,
-  OPluginApi,
-  OPluginNodeHostCommand,
-} from "o/plugin-sdk/plugin-entry";
+  AurotronePluginApi,
+  AurotronePluginNodeHostCommand,
+} from "aurotrone/plugin-sdk/plugin-entry";
 import {
   readProviderJsonResponse,
   readResponseTextLimited,
-} from "o/plugin-sdk/provider-http";
-import { fetchWithSsrFGuard } from "o/plugin-sdk/ssrf-runtime";
-import { asFiniteNumber, asNullableRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-http";
+import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { asFiniteNumber, asNullableRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { OLLAMA_DEFAULT_BASE_URL } from "./defaults.js";
 import {
   DEFAULT_INFERENCE_TIMEOUT_MS,
@@ -57,7 +57,7 @@ type NodeModel = {
 };
 
 type NodeSummary = Awaited<
-  ReturnType<OPluginApi["runtime"]["nodes"]["list"]>
+  ReturnType<AurotronePluginApi["runtime"]["nodes"]["list"]>
 >["nodes"][number];
 
 function readNodeCommandParams(paramsJSON?: string | null): Record<string, unknown> {
@@ -137,7 +137,7 @@ async function discoverOllamaNodeModels(baseUrl = OLLAMA_DEFAULT_BASE_URL, signa
 
 export function createOllamaNodeHostCommands(options?: {
   baseUrl?: string;
-}): OPluginNodeHostCommand[] {
+}): AurotronePluginNodeHostCommand[] {
   const baseUrl = options?.baseUrl ?? OLLAMA_DEFAULT_BASE_URL;
   return [
     {
@@ -331,7 +331,7 @@ function parseInvokePayload(raw: unknown): Record<string, unknown> {
 }
 
 async function invokeNode(
-  api: OPluginApi,
+  api: AurotronePluginApi,
   nodeId: string,
   command: string,
   params: Record<string, unknown>,
@@ -350,7 +350,7 @@ async function invokeNode(
   return parseInvokePayload(raw);
 }
 
-export function createOllamaNodeInferenceTool(api: OPluginApi): AnyAgentTool {
+export function createOllamaNodeInferenceTool(api: AurotronePluginApi): AnyAgentTool {
   return {
     ...ollamaNodeInferenceToolDefinition,
     execute: async (_toolCallId, args, signal) => {

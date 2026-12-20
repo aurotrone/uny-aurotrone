@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
-import * as agentHarnessRuntime from "o/plugin-sdk/agent-harness-runtime";
-import { withPluginRuntimeRegistryScope } from "o/plugin-sdk/channel-test-helpers";
+import * as agentHarnessRuntime from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { withPluginRuntimeRegistryScope } from "aurotrone/plugin-sdk/channel-test-helpers";
 import {
   createPluginRecord,
   createPluginRegistry,
   createPluginRuntimeMock,
   disposePluginRegistryInstances,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { describe, expect, it, vi } from "vitest";
 import { readAttemptTerminal } from "./attempt-terminal.test-helper.js";
 import { setCodexTestToolFactory } from "./host-capability.test-support.js";

@@ -12,7 +12,7 @@ import { loadSqliteTrajectoryRuntimeEvents } from "./runtime-store.sqlite.js";
 import { createTrajectoryRuntimeRecorder } from "./runtime.js";
 import type { TrajectoryBundleManifest } from "./types.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-trajectory-command-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-trajectory-command-");
 
 async function seedSession(
   root: string,

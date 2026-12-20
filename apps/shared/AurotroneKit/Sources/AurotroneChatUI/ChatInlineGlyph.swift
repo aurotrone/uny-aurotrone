@@ -26,7 +26,7 @@ enum ChatInlineGlyph {
         let side: CGFloat = if #available(iOS 26, *) {
             CTFontGetCapHeight(font.resolve(in: environment.fontResolutionContext).ctFont)
         } else {
-            OChatTypography.bodyUIFont.capHeight
+            AurotroneChatTypography.bodyUIFont.capHeight
         }
         let format = UIGraphicsImageRendererFormat.preferred()
         if let favicon {
@@ -58,7 +58,7 @@ enum ChatInlineGlyph {
         let cap: CGFloat = if #available(iOS 26, *) {
             CTFontGetCapHeight(font.resolve(in: environment.fontResolutionContext).ctFont)
         } else {
-            OChatTypography.bodyUIFont.capHeight
+            AurotroneChatTypography.bodyUIFont.capHeight
         }
         let side = (cap * 1.45).rounded()
         let image = self.initialsImage(name, hue: hue, side: side)
@@ -66,7 +66,7 @@ enum ChatInlineGlyph {
     }
 
     static func initialsImage(_ name: String, hue: Int, side: CGFloat) -> UIImage {
-        let letters = OChatParticipantColors.initials(for: name)
+        let letters = AurotroneChatParticipantColors.initials(for: name)
         let format = UIGraphicsImageRendererFormat.preferred()
         let key = "\(letters)/\(hue)/\(side)/\(format.scale)" as NSString
         if let cached = self.initialsCache.object(forKey: key) {
@@ -74,7 +74,7 @@ enum ChatInlineGlyph {
         }
         let size = CGSize(width: side, height: side)
         let image = UIGraphicsImageRenderer(size: size, format: format).image { _ in
-            UIColor(OChatParticipantColors.initialsFill(hue: hue)).setFill()
+            UIColor(AurotroneChatParticipantColors.initialsFill(hue: hue)).setFill()
             UIBezierPath(ovalIn: CGRect(origin: .zero, size: size)).fill()
             let label = NSAttributedString(string: letters, attributes: [
                 .font: UIFont.systemFont(ofSize: side * (letters.count > 1 ? 0.38 : 0.48), weight: .semibold),

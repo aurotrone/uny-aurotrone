@@ -1,4 +1,4 @@
-import { createReplyDispatcher } from "o/plugin-sdk/reply-runtime";
+import { createReplyDispatcher } from "aurotrone/plugin-sdk/reply-runtime";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import { createFeishuReplyDispatcher } from "./reply-dispatcher.js";
 import { installReplyRuntime } from "./reply-dispatcher.test-support.js";

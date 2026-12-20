@@ -218,7 +218,7 @@ it("wires the dependency-free decision before conditional setup", () => {
     expect(
       evaluateWorkflowCondition(setup.if, {
         eventName: "pull_request",
-        repository: "o/o",
+        repository: "aurotrone/aurotrone",
         runAttempt: 1,
         steps: { "npm-lock-scope": { outputs: { skip: decision }, outcome: "success" } },
       }),

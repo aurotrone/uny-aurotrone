@@ -4,7 +4,7 @@ import { cloneEnvWithPlatformSemantics } from "../../config/config-env-vars.js";
 import { resolveStateDir } from "../../config/paths.js";
 import { resolveSqliteInspectionSignal } from "../../infra/sqlite-readonly-worker-context.js";
 import { warnPluginSdkDeprecation } from "../../plugins/sdk-deprecation.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import {
   AuthProfileCredentialPublicationPendingError,
   captureAuthProfileCredentialAuthority,
@@ -215,11 +215,11 @@ export function createAuthProfileStoreRuntimeReader({
     const personalProfileId =
       !scope.isolated && profileId && isUserModelAuthProfileId(profileId) ? profileId : undefined;
     const needsSharedStore = !effectiveAgentDir || !inheritedAuthDir;
-    let sharedContext: ReturnType<typeof captureOStateWorkerContext> | undefined;
+    let sharedContext: ReturnType<typeof captureAurotroneStateWorkerContext> | undefined;
     let sharedPreparationFailure: { error: unknown } | undefined;
     try {
       if (needsSharedStore || personalProfileId || effect) {
-        sharedContext = captureOStateWorkerContext({ env });
+        sharedContext = captureAurotroneStateWorkerContext({ env });
       }
     } catch (error) {
       sharedPreparationFailure = { error };

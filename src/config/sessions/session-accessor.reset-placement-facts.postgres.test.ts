@@ -6,9 +6,9 @@ import {
   useMixedAgentPair,
 } from "../../infra/database-engine/mixed-agent.conformance.test-support.js";
 import {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
 import { loadTranscriptEventsFromDatabase } from "./session-accessor.sqlite-read.js";
 import { appendSessionResetBoundary } from "./session-accessor.sqlite-reset-boundary.js";
 import { appendTranscriptEventsInTransaction } from "./session-accessor.sqlite-transcript-store.js";
@@ -20,7 +20,7 @@ describe.skipIf(!mixedAgentConnection)("PostgreSQL reset after a placed backgrou
     const options = { agentId: "main", env: process.env };
     const sessionId = `placed-${reason}`;
     const scope = { ...options, sessionKey: `agent:main:${sessionId}`, sessionId };
-    const database = admit(() => openOAgentDatabase(options));
+    const database = admit(() => openAurotroneAgentDatabase(options));
     const at = (seconds: number) => new Date(Date.UTC(2026, 11, 2, 0, 0, seconds)).toISOString();
     const assistant = (text: string) => ({
       role: "assistant",
@@ -58,7 +58,7 @@ describe.skipIf(!mixedAgentConnection)("PostgreSQL reset after a placed backgrou
           provider: "aurotrone",
           model: "automation-result",
           excludeFromContext: true,
-          oModelPlacement: "pending",
+          aurotroneModelPlacement: "pending",
         },
       },
       {
@@ -78,7 +78,7 @@ describe.skipIf(!mixedAgentConnection)("PostgreSQL reset after a placed backgrou
       },
     ];
     admit(() =>
-      runOAgentWriteTransaction((writer) => {
+      runAurotroneAgentWriteTransaction((writer) => {
         appendTranscriptEventsInTransaction(writer, scope, events);
         appendSessionResetBoundary(
           writer,

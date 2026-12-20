@@ -38,9 +38,9 @@ import {
 import { SqliteJsonlReadBudgetExceededError } from "../infra/sqlite-jsonl-budget-error.js";
 import {
   SqliteCoordinatorError,
-  OStateExternalOwnershipError,
-  OStateOwnershipError,
-  OStateOwnershipMetadataError,
+  AurotroneStateExternalOwnershipError,
+  AurotroneStateOwnershipError,
+  AurotroneStateOwnershipMetadataError,
 } from "../infra/sqlite-lifecycle-errors.js";
 import { SqliteSchemaVersionError } from "../infra/sqlite-user-version.js";
 import { StartupMaintenanceRequiredError } from "../infra/startup-maintenance-required.js";
@@ -58,9 +58,9 @@ import { SecretStoreValidationError } from "../secrets/store/secret-store-valida
 import { ModelSelectionLockedError } from "../sessions/model-selection-error.js";
 import { SkillUploadRequestError } from "../skills/lifecycle/upload-store-error.js";
 import { SkillLibraryError, type SkillLibraryErrorCode } from "../skills/skill-library-error.js";
-import { OAgentDatabaseMediaMigrationRequiredError } from "./o-agent-db-migration-required.js";
-import { OStateDatabaseSchemaMigrationRequiredError } from "./o-state-db-schema-migration-required.js";
-import { OStateLeaseError } from "./o-state-lease-error.js";
+import { AurotroneAgentDatabaseMediaMigrationRequiredError } from "./aurotrone-agent-db-migration-required.js";
+import { AurotroneStateDatabaseSchemaMigrationRequiredError } from "./aurotrone-state-db-schema-migration-required.js";
+import { AurotroneStateLeaseError } from "./aurotrone-state-lease-error.js";
 import { SessionMetadataUnavailableError } from "./session-metadata-unavailable-error.js";
 
 function messageOnlyErrors<K extends string>(errors: Record<K, new (message: string) => Error>) {
@@ -78,7 +78,7 @@ const MESSAGE_ONLY_ERRORS = messageOnlyErrors({
   "skill-upload-request": SkillUploadRequestError,
   "state-database-access": StateDatabaseAccessError,
   coordinator: SqliteCoordinatorError,
-  ownership: OStateOwnershipError,
+  ownership: AurotroneStateOwnershipError,
   "newer-schema": SqliteSchemaVersionError,
   "jsonl-read-budget": SqliteJsonlReadBudgetExceededError,
   "range-error": RangeError,
@@ -157,12 +157,12 @@ type ErrorVariant =
     }
   | {
       type: "state-lease";
-      leaseCode: OStateLeaseError["code"];
-      leaseLoss: OStateLeaseError["loss"];
+      leaseCode: AurotroneStateLeaseError["code"];
+      leaseLoss: AurotroneStateLeaseError["loss"];
     }
   | {
       type: "state-migration";
-      kind: OStateDatabaseSchemaMigrationRequiredError["kind"];
+      kind: AurotroneStateDatabaseSchemaMigrationRequiredError["kind"];
       pathname: string;
     }
   | { type: "agent-media-migration"; pathname: string; schemaVersion: number }
@@ -318,23 +318,23 @@ export function identifyError(error: Error): ErrorIdentity {
   if (error instanceof StateDatabaseMaintenanceScopeError) {
     return { type: "state-maintenance-scope" };
   }
-  if (error instanceof OStateLeaseError) {
+  if (error instanceof AurotroneStateLeaseError) {
     return { type: "state-lease", leaseCode: error.code, leaseLoss: error.loss };
   }
-  if (error instanceof OStateOwnershipMetadataError) {
+  if (error instanceof AurotroneStateOwnershipMetadataError) {
     return { type: "ownership-metadata", databasePath: error.databasePath };
   }
-  if (error instanceof OStateExternalOwnershipError) {
+  if (error instanceof AurotroneStateExternalOwnershipError) {
     return {
       type: "external-ownership",
       databasePath: error.databasePath,
       managerId: error.managerId,
     };
   }
-  if (error instanceof OStateDatabaseSchemaMigrationRequiredError) {
+  if (error instanceof AurotroneStateDatabaseSchemaMigrationRequiredError) {
     return { type: "state-migration", kind: error.kind, pathname: error.pathname };
   }
-  if (error instanceof OAgentDatabaseMediaMigrationRequiredError) {
+  if (error instanceof AurotroneAgentDatabaseMediaMigrationRequiredError) {
     return {
       type: "agent-media-migration",
       pathname: error.pathname,
@@ -422,9 +422,9 @@ export function createError(node: ErrorIdentity & { message: string }): Error {
     case "state-maintenance-scope":
       return new StateDatabaseMaintenanceScopeError("");
     case "ownership-metadata":
-      return new OStateOwnershipMetadataError(node.databasePath, "");
+      return new AurotroneStateOwnershipMetadataError(node.databasePath, "");
     case "external-ownership":
-      return new OStateExternalOwnershipError(node.databasePath, node.managerId);
+      return new AurotroneStateExternalOwnershipError(node.databasePath, node.managerId);
     case "plugin-blob":
       return new PluginBlobStoreError(node.message, {
         code: node.blobCode,
@@ -432,16 +432,16 @@ export function createError(node: ErrorIdentity & { message: string }): Error {
         ...(node.path === undefined ? {} : { path: node.path }),
       });
     case "state-lease":
-      return new OStateLeaseError(node.message, {
+      return new AurotroneStateLeaseError(node.message, {
         code: node.leaseCode,
         loss: node.leaseLoss,
       });
     case "maintenance":
       return new StartupMaintenanceRequiredError(node.kind, node.message);
     case "state-migration":
-      return new OStateDatabaseSchemaMigrationRequiredError(node.kind, node.pathname);
+      return new AurotroneStateDatabaseSchemaMigrationRequiredError(node.kind, node.pathname);
     case "agent-media-migration":
       break;
   }
-  return new OAgentDatabaseMediaMigrationRequiredError(node.pathname, node.schemaVersion);
+  return new AurotroneAgentDatabaseMediaMigrationRequiredError(node.pathname, node.schemaVersion);
 }

@@ -16,10 +16,10 @@ import {
   resolveMergedModelProviderConfig,
 } from "../config/model-provider-config.js";
 import type { ModelDefinitionConfig } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { normalizeOptionalSecretInput } from "../utils/normalize-secret-input.js";
 import type { WizardPrompter } from "../wizard/prompts.js";
-import { listOPluginManifestMetadata } from "./manifest-metadata-scan.js";
+import { listAurotronePluginManifestMetadata } from "./manifest-metadata-scan.js";
 import { applyAuthProfileConfig } from "./provider-auth-helpers.js";
 import type { ProviderNonInteractiveApiKeyResult } from "./provider-auth-types.js";
 import { resolveSelfHostedModelReasoning } from "./provider-self-hosted-discovery.js";
@@ -31,7 +31,7 @@ export {
   SELF_HOSTED_DEFAULT_MAX_TOKENS,
 } from "../agents/self-hosted-provider-defaults.js";
 
-export function applyProviderDefaultModel(cfg: OConfig, modelRef: string): OConfig {
+export function applyProviderDefaultModel(cfg: AurotroneConfig, modelRef: string): AurotroneConfig {
   const existingModel = cfg.agents?.defaults?.model;
   const fallbacks = typeof existingModel === "object" ? existingModel?.fallbacks : undefined;
 
@@ -59,13 +59,13 @@ type OpenAICompatibleSelfHostedProviderOptions = {
 
 function buildOpenAICompatibleSelfHostedProviderConfig(
   params: OpenAICompatibleSelfHostedProviderOptions & {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     providerId: string;
     baseUrl: string;
     providerApiKey: string;
     modelId: string;
   },
-): { config: OConfig; modelRef: string; profileId: string } {
+): { config: AurotroneConfig; modelRef: string; profileId: string } {
   const provider = resolveMergedModelProviderConfig(params.cfg, params.providerId);
   const model = findConfiguredProviderModel(provider, params.providerId, params.modelId);
   const savedProvider =
@@ -134,7 +134,7 @@ function buildOpenAICompatibleSelfHostedProviderConfig(
 }
 
 type OpenAICompatibleSelfHostedProviderSetupParams = OpenAICompatibleSelfHostedProviderOptions & {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   prompter: WizardPrompter;
   providerId: string;
   providerLabel: string;
@@ -201,7 +201,7 @@ function isProviderOwnedSyntheticAuthMarker(
   const matchesProvider = (provider: string) =>
     normalizeProviderId(provider) === normalizedProvider;
   const normalizedValue = resolved.key.trim();
-  return listOPluginManifestMetadata().some(
+  return listAurotronePluginManifestMetadata().some(
     ({ origin, manifest }) =>
       origin === "bundled" &&
       normalizeTrimmedStringList(manifest.providers).some(matchesProvider) &&
@@ -215,7 +215,7 @@ export async function configureOpenAICompatibleSelfHostedProviderNonInteractive(
   params: Omit<OpenAICompatibleSelfHostedProviderSetupParams, "cfg" | "prompter"> & {
     ctx: ProviderAuthMethodNonInteractiveContext;
   },
-): Promise<OConfig | null> {
+): Promise<AurotroneConfig | null> {
   const baseUrl = normalizeBaseUrl(
     normalizeOptionalSecretInput(params.ctx.opts.customBaseUrl),
     params.defaultBaseUrl,

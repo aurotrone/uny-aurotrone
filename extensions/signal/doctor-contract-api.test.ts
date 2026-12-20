@@ -1,6 +1,6 @@
 import { expectDefined } from "@aurotrone/normalization-core";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { moveSingleAccountChannelSectionToDefaultAccount } from "o/plugin-sdk/setup";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { moveSingleAccountChannelSectionToDefaultAccount } from "aurotrone/plugin-sdk/setup";
 import { describe, expect, it, vi } from "vitest";
 import { legacyConfigRules, normalizeCompatibilityConfig } from "./doctor-contract-api.js";
 import { resolveSignalAccount } from "./src/accounts.js";
@@ -8,7 +8,7 @@ import { migrateLegacySignalTransportConfig } from "./src/config-compat.js";
 import { signalDoctor } from "./src/doctor.js";
 import { signalSetupAdapter } from "./src/setup-core.js";
 
-function signalConfig(entry: Record<string, unknown>): OConfig {
+function signalConfig(entry: Record<string, unknown>): AurotroneConfig {
   return { channels: { signal: entry } } as never;
 }
 
@@ -21,7 +21,7 @@ describe("Signal Doctor account key repair", () => {
       textChunkLimit: 321,
       replyToMode: "off" as const,
     };
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       channels: {
         signal: { accounts: { "Work Phone": entry, personal: { enabled: false } } },
         telegram: { accounts: { "Work Phone": { enabled: false } } },
@@ -44,7 +44,7 @@ describe("Signal Doctor account key repair", () => {
   it.each(["Work Phone", "Default.", "!!!"])(
     "normalizeCompatibilityConfig and doctor preserve an account without its own number for %s",
     async (key) => {
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         channels: {
           signal: { account: "+12025550123", accounts: { [key]: { enabled: false } } },
         },
@@ -73,7 +73,7 @@ describe("Signal Doctor account key repair", () => {
         "Work Phone": { account: "+12025550123" },
         [key]: { account: "+12025550124" },
       };
-      const cfg: OConfig = { channels: { signal: { accounts } } };
+      const cfg: AurotroneConfig = { channels: { signal: { accounts } } };
       const result = normalizeCompatibilityConfig({ cfg });
       expect(result.config.channels?.signal?.accounts).toEqual(accounts);
       expect(result.changes).toEqual([]);
@@ -84,7 +84,7 @@ describe("Signal Doctor account key repair", () => {
   );
 
   it("normalizeCompatibilityConfig keeps root transport while normalizing accounts with owned numbers", () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       channels: {
         signal: {
           transport: { kind: "external-native", url: "http://127.0.0.1:18996" },

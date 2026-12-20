@@ -1,7 +1,7 @@
 import SwiftUI
 
 extension EnvironmentValues {
-    @Entry var AurotroneCompletedMarkdownCache: ChatCompletedMarkdownCache?
+    @Entry var openAuroCompletedMarkdownCache: ChatCompletedMarkdownCache?
 }
 
 /// A mounted row keeps its current result, including live text. The transcript may also retain

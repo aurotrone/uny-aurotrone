@@ -132,7 +132,7 @@ function runGh(engine: (typeof engines)[number], env: NodeJS.ProcessEnv, cwd?: s
 
 it("bounds failed and asynchronous GitHub attempts within each command", async () => {
   const fixture = makeFixture();
-  const args = ["api", "repos/o/o/actions/runs/1"];
+  const args = ["api", "repos/aurotrone/aurotrone/actions/runs/1"];
   await gh.withGithubRequestBudget(2, async (budget) => {
     fixture.env.FAKE_GH_REJECT = "1";
     expect(() => gh.execPlainGh(args, fixture.options)).toThrow();

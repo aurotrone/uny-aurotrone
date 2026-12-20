@@ -91,13 +91,13 @@ async function mountCard(
   const { container } = mountSolid(
     () =>
       createComponent(McpServersCard, {
-        docsUrl: "https://docs.o.ai/tools/mcp",
+        docsUrl: "https://docs.aurotrone.ai/tools/mcp",
       }),
     { wrapper: createSolidApplicationContextProvider(context).wrapper },
   );
   flush();
   const card = expectDefined(
-    container.querySelector<HTMLElement>("o-mcp-servers-card"),
+    container.querySelector<HTMLElement>("aurotrone-mcp-servers-card"),
     "MCP servers card",
   );
   return { card, context, harness, connection };
@@ -302,7 +302,7 @@ it("starts the selected connector and keeps a usable link when the popup is bloc
   flush();
   expect(card.querySelector(".wizard-step__external-link")).toBe(link);
   actionButton(card, "Cancel").click();
-  await waitForFast(() => expect(card.querySelector("o-modal-dialog")).toBeNull());
+  await waitForFast(() => expect(card.querySelector("aurotrone-modal-dialog")).toBeNull());
   await waitForFast(() => expect(actionButton(card, "Sign in").disabled).toBe(false));
 });
 it("offers sign-in on the open card after a saved grant is cleared elsewhere", async ({
@@ -396,7 +396,7 @@ it.each(unavailableLoginCases)(
       enabledSwitch(card, "docs").click();
       expect(harness.patch).not.toHaveBeenCalled();
     }
-    expect(card.querySelector("o-modal-dialog")).toBeNull();
+    expect(card.querySelector("aurotrone-modal-dialog")).toBeNull();
     expect(request.mock.calls.map(([method]) => method)).toEqual(["mcp.authStatus"]);
     expect(open).not.toHaveBeenCalled();
   },
@@ -450,7 +450,7 @@ it.each(["target replacement", "agent selection", "disconnect", "capability drop
     lateNext.resolve({ done: true, status: "done" });
     await lateNext.promise;
     flush();
-    expect(card.querySelector("o-modal-dialog")).toBeNull();
+    expect(card.querySelector("aurotrone-modal-dialog")).toBeNull();
     expect(card.textContent).not.toContain("Signed in");
     expect(replacementRequest.mock.calls.map(([method]) => method)).toEqual(
       change === "target replacement" ? ["mcp.authStatus"] : [],
@@ -532,7 +532,7 @@ it.each([
   expect(card.querySelector(".settings-empty")?.textContent).toContain("No MCP servers yet.");
   const setupLink = card.querySelector<HTMLAnchorElement>(".settings-empty a");
   expect(setupLink).toMatchObject({
-    href: "https://docs.o.ai/tools/mcp",
+    href: "https://docs.aurotrone.ai/tools/mcp",
     target: "_blank",
     rel: "noopener noreferrer",
   });

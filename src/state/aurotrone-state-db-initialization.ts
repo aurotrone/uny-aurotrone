@@ -3,11 +3,11 @@ import path from "node:path";
 import { readAgentStorePathsFromConfig } from "../config/agent-store-source.js";
 import { ignoreMissingPath } from "../infra/errno.js";
 import { resolveSqliteDatabaseFilePaths } from "../infra/sqlite-files.js";
-import { resolveOAgentDatabaseDiscoveryPaths } from "./o-agent-db-discovery-paths.js";
+import { resolveAurotroneAgentDatabaseDiscoveryPaths } from "./aurotrone-agent-db-discovery-paths.js";
 import {
-  resolveOStateDirForDatabasePath,
+  resolveAurotroneStateDirForDatabasePath,
   resolveQuarantineStorePath,
-} from "./o-state-db.paths.js";
+} from "./aurotrone-state-db.paths.js";
 
 export type StateDatabaseInitialization = {
   kind: "fresh" | "existing" | "unavailable";
@@ -27,7 +27,7 @@ export function prepareStateDatabaseInitialization(
     ) {
       return { kind: "existing" };
     }
-    const stateDir = resolveOStateDirForDatabasePath(pathname);
+    const stateDir = resolveAurotroneStateDirForDatabasePath(pathname);
     const candidates = new Set([
       ...initializationAgentPaths,
       ...readAgentStorePathsFromConfig(env, stateDir),
@@ -53,7 +53,7 @@ export function prepareStateDatabaseInitialization(
       ) {
         return { kind: "unavailable" };
       }
-      for (const candidate of resolveOAgentDatabaseDiscoveryPaths({
+      for (const candidate of resolveAurotroneAgentDatabaseDiscoveryPaths({
         agentDir,
         agentId: entry.name,
         env,

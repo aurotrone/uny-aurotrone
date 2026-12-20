@@ -20,8 +20,8 @@ it("keeps first-party generated Swift findings while removing dependency-only fi
 
   const dependency = "apps/macos/.build/checkouts/dependency/Sources/Example.swift";
   const generated =
-    "apps/macos/.build/plugins/outputs/okit/OProtocol/destination/GenerateGatewayProtocol/GatewayModels.swift";
-  const handwritten = "apps/macos/Sources/O/GatewayConnection.swift";
+    "apps/macos/.build/plugins/outputs/aurotronekit/AurotroneProtocol/destination/GenerateGatewayProtocol/GatewayModels.swift";
+  const handwritten = "apps/macos/Sources/Aurotrone/GatewayConnection.swift";
   const finding = (ruleId: string, ...locations: string[]) => ({
     ruleId,
     locations: locations.map((uri) => ({ physicalLocation: { artifactLocation: { uri } } })),

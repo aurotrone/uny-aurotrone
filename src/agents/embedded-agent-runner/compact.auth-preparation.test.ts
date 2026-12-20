@@ -36,7 +36,7 @@ const [
   import("../../plugins/provider-runtime.js"),
   import("../../config/runtime-snapshot.js"),
 ]);
-const tempDirs = useSessionStoreTempDirs(afterAll, "o-compaction-auth-");
+const tempDirs = useSessionStoreTempDirs(afterAll, "aurotrone-compaction-auth-");
 
 async function prepareCompactionParams() {
   const workspaceDir = tempDirs.make();

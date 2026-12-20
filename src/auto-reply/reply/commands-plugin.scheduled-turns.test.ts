@@ -169,11 +169,11 @@ describe("requester-admitted scheduled commands", () => {
     });
   });
   it("stores only the tools the requester may call as the schedule's ceiling", async () => {
-    const original = agentTools.createOCodingToolsInternalAsync;
+    const original = agentTools.createAurotroneCodingToolsInternalAsync;
     const required = new Set(["automations", "sessions_spawn", "agents_wait"]);
     let refused: string | undefined;
     using _ = vi
-      .spyOn(agentTools, "createOCodingToolsInternalAsync")
+      .spyOn(agentTools, "createAurotroneCodingToolsInternalAsync")
       .mockImplementation(async (...args) => {
         const surface = await original(...args);
         refused ??= surface.find((tool) => !required.has(tool.name))?.name;

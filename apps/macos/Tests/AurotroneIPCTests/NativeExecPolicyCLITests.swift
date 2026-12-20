@@ -72,7 +72,7 @@ struct NativeExecPolicyCLITests {
         let bundle = try self.makeBundle(in: root)
         let runtime = bundle.bundleURL.appendingPathComponent("Contents/Resources/runtime")
         try FileManager.default.removeItem(at: runtime.appendingPathComponent(
-            failure == "build" ? "lib/node_modules/o/dist/build-info.json" : "bin/bun"))
+            failure == "build" ? "lib/node_modules/aurotrone/dist/build-info.json" : "bin/bun"))
         let external = try self.makeExternalCLI(in: root)
         await #expect(throws: MacNodeHostWorker.WorkerError.self) {
             try await NativeExecPolicyOwner.launch(
@@ -104,7 +104,7 @@ struct NativeExecPolicyCLITests {
         let app = root.appendingPathComponent("Relocated.app")
         let contents = app.appendingPathComponent("Contents")
         let runtime = contents.appendingPathComponent("Resources/runtime")
-        let package = runtime.appendingPathComponent("lib/node_modules/o")
+        let package = runtime.appendingPathComponent("lib/node_modules/aurotrone")
         try FileManager.default.createDirectory(
             at: contents.appendingPathComponent("MacOS"),
             withIntermediateDirectories: true)
@@ -116,12 +116,12 @@ struct NativeExecPolicyCLITests {
             withIntermediateDirectories: true)
         let commit = String(repeating: "a", count: 40)
         let info: [String: Any] = [
-            "CFBundleIdentifier": "ai.o.policy-fixture",
+            "CFBundleIdentifier": "ai.aurotrone.policy-fixture",
             "CFBundlePackageType": "APPL",
             "CFBundleShortVersionString": "2026.11.2",
-            "OGitCommit": commit,
-            "OBuildTimestamp": "2026-11-02T00:00:00Z",
-            "ORuntimeBuildID": "policy-fixture",
+            "AurotroneGitCommit": commit,
+            "AurotroneBuildTimestamp": "2026-11-02T00:00:00Z",
+            "AurotroneRuntimeBuildID": "policy-fixture",
         ]
         try PropertyListSerialization.data(fromPropertyList: info, format: .xml, options: 0)
             .write(to: contents.appendingPathComponent("Info.plist"))
@@ -139,7 +139,7 @@ struct NativeExecPolicyCLITests {
         printf 'diagnostic\\n' >&2
         printf '%s\\n' "$request" "$AUROTRONE_STATE_DIR" "$AUROTRONE_CONFIG_PATH" \\
           "$AUROTRONE_PROFILE" "$AUROTRONE_SQLITE_LIBRARY" "$PRESERVED" "$@"
-        """.write(to: package.appendingPathComponent("o.mjs"), atomically: true, encoding: .utf8)
+        """.write(to: package.appendingPathComponent("aurotrone.mjs"), atomically: true, encoding: .utf8)
         return try #require(Bundle(url: app))
     }
 }

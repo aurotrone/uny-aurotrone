@@ -9,7 +9,7 @@ import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import * as sessionEntryReads from "../config/sessions/session-entry-read-runtime.js";
 import * as sessionInventory from "../config/sessions/session-transcript-worker-resources.js";
 import { resolveStateDir } from "../config/state-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { makeCronJob } from "../cron/delivery.test-helpers.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import * as mentionWorker from "./mention-inbox-worker.js";
@@ -38,7 +38,7 @@ afterEach(() => vi.restoreAllMocks());
 
 type Fixture = Parameters<Parameters<typeof withMentionInbox>[0]>[0];
 
-function sessionContext(f: Fixture, cfg: OConfig) {
+function sessionContext(f: Fixture, cfg: AurotroneConfig) {
   return {
     mentionInbox: f.inbox,
     getRuntimeConfig: () => cfg,
@@ -47,7 +47,7 @@ function sessionContext(f: Fixture, cfg: OConfig) {
   };
 }
 
-function emitSettlement(f: Fixture, cfg: OConfig) {
+function emitSettlement(f: Fixture, cfg: AurotroneConfig) {
   emitSessionsChanged(
     sessionContext(f, cfg),
     { sessionKey: SESSION_KEY, agentId: "main", reason: "agent.input.settled" },
@@ -233,7 +233,7 @@ it.each(["activity summary", "runtime settlement", "automation", "sharing revoca
 );
 
 it("refreshes 50 mention views without repeated warm preparation after viewer and session changes", async () => {
-  const cfg: OConfig = {};
+  const cfg: AurotroneConfig = {};
   await withMentionInbox(
     async (f) => {
       const countCheckpoints = async (client: GatewayClient = f.bobClient) => {

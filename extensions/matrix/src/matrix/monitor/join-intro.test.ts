@@ -2,7 +2,7 @@ import { EventEmitter } from "node:events";
 import { ClientEvent, createClient, MatrixEvent } from "matrix-js-sdk/lib/matrix.js";
 import { Room, RoomEvent } from "matrix-js-sdk/lib/models/room.js";
 import { SyncState } from "matrix-js-sdk/lib/sync.js";
-import { reportChannelRoomJoin } from "o/plugin-sdk/channel-join-intro-runtime";
+import { reportChannelRoomJoin } from "aurotrone/plugin-sdk/channel-join-intro-runtime";
 import { describe, expect, it, vi } from "vitest";
 import type { CoreConfig } from "../../types.js";
 import type { MatrixAuth } from "../client.js";
@@ -17,7 +17,7 @@ import { createDirectRoomTracker } from "./direct.js";
 import { registerMatrixMonitorEvents } from "./events.js";
 import { createMatrixRoomInfoResolver } from "./room-info.js";
 
-vi.mock("o/plugin-sdk/channel-join-intro-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/channel-join-intro-runtime", () => ({
   reportChannelRoomJoin: vi.fn(async () => ({ kind: "posted" })),
 }));
 

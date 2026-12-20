@@ -12,7 +12,7 @@ describe("skills descriptor formatting", () => {
   let envSnapshot: ReturnType<typeof captureEnv>;
   beforeAll(() => {
     envSnapshot = captureEnv(["AUROTRONE_BUNDLED_SKILLS_DIR"]);
-    process.env.AUROTRONE_BUNDLED_SKILLS_DIR = tempDirs.make("o-bundled-skills-test-");
+    process.env.AUROTRONE_BUNDLED_SKILLS_DIR = tempDirs.make("aurotrone-bundled-skills-test-");
   });
   afterAll(() => envSnapshot.restore());
 

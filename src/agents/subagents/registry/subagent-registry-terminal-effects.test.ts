@@ -16,7 +16,7 @@ import {
   resetGatewayWorkAdmission,
 } from "../../../process/gateway-work-admission.js";
 import { createDeferredCore } from "../../../shared/deferred.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { retireSessionMcpRuntime } from "../../agent-bundle-mcp-tools.js";
 import { createEnteredGate } from "../../entered-gate.test-support.js";
 import { SessionManager } from "../../sessions/session-manager.js";
@@ -108,7 +108,7 @@ it("keeps an accepted cancellation when restart cannot establish a child end tim
 it.each(["confirmed", "unconfirmed", "ordinary"] as const)(
   "preserves a visible transcript only for restart cleanup (%s)",
   (result) =>
-    withOTestState({ label: "restart-kept-transcript" }, async (state) => {
+    withAurotroneTestState({ label: "restart-kept-transcript" }, async (state) => {
       setRuntimeConfigSnapshot({});
       const child = {
         agentId: "main",

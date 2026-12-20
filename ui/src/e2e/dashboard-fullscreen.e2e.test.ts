@@ -63,7 +63,7 @@ const boardSnapshot = {
     makeWidget("status", "Status", 0),
     {
       ...makeWidget("permissions", "Permissions", 1),
-      declared: { tools: ["o.data.read"], netOrigins: [] },
+      declared: { tools: ["aurotrone.data.read"], netOrigins: [] },
     },
   ],
 };
@@ -116,7 +116,7 @@ async function rememberMainTab(page: Page): Promise<void> {
 
 async function openFocusFromDashboards(page: Page, focusPath: string): Promise<void> {
   await page.goto(`${suite.server.baseUrl}dashboards`);
-  await page.locator("o-app-shell").waitFor();
+  await page.locator("aurotrone-app-shell").waitFor();
   await page.goto(`${suite.server.baseUrl}${focusPath}`);
 }
 
@@ -154,7 +154,7 @@ suite.define(() => {
       await installMockGateway(page);
       await openFocusFromDashboards(page, "focus/not-supported");
       await page.getByRole("alert").getByText("This focused view is not supported.").waitFor();
-      expect(await page.locator("o-app-shell").count()).toBe(0);
+      expect(await page.locator("aurotrone-app-shell").count()).toBe(0);
       await closeFocusedView(page, "Back");
     });
   });
@@ -185,13 +185,13 @@ suite.define(() => {
       expect(await gateway.getRequests("sessions.describe")).toHaveLength(0);
       const initialSessionListCount = (await gateway.getRequests("sessions.list")).length;
       await gateway.resolveDeferred("sessions.resolve", resolvedSession);
-      const document = page.locator("o-board-document");
-      await document.locator("o-board-view").waitFor();
+      const document = page.locator("aurotrone-board-document");
+      await document.locator("aurotrone-board-view").waitFor();
 
       expect(await gateway.getRequests("sessions.resolve")).toHaveLength(1);
       expect(await gateway.getRequests("sessions.describe")).toHaveLength(0);
       expect(await gateway.getRequests("sessions.list")).toHaveLength(initialSessionListCount);
-      expect(await page.locator("o-app-shell").count()).toBe(0);
+      expect(await page.locator("aurotrone-app-shell").count()).toBe(0);
       expect(await page.locator(".agent-chat").count()).toBe(0);
       expect((await gateway.getRequests("board.get"))[0]?.params).toEqual({
         sessionKey,
@@ -265,7 +265,7 @@ suite.define(() => {
           },
         });
         await page.goto(`${suite.server.baseUrl}${initialFocusPath}`);
-        const board = page.locator("o-board-document");
+        const board = page.locator("aurotrone-board-document");
         const tabs = board.getByRole("tab");
         const more = board.getByRole("button", { name: "More dashboard tabs" });
         await board.getByRole("tab", { name: "Overview" }).waitFor();
@@ -301,7 +301,7 @@ suite.define(() => {
         const snapshot = { ...boardSnapshot, tabs: boardSnapshot.tabs.slice(0, 1), widgets: cards };
         const gateway = await installBoard(page, { methodResponses: { "board.get": snapshot } });
         await openFocusFromDashboards(page, initialFocusPath);
-        const document = page.locator("o-board-document");
+        const document = page.locator("aurotrone-board-document");
         const close = document.getByRole("button", { name: "Close dashboard", exact: true });
         const options = document.locator(".board-widget__menu-trigger");
         await options.first().tap();
@@ -362,15 +362,15 @@ suite.define(() => {
         await installBoard(page);
 
         await page.goto(`${suite.server.baseUrl}${initialFocusPath}`);
-        const dashboardDocument = page.locator("o-board-document");
-        await dashboardDocument.locator("o-board-view").waitFor();
+        const dashboardDocument = page.locator("aurotrone-board-document");
+        await dashboardDocument.locator("aurotrone-board-view").waitFor();
 
-        expect(await page.locator("o-app-shell").count()).toBe(0);
+        expect(await page.locator("aurotrone-app-shell").count()).toBe(0);
         expect(
           await dashboardDocument.getByRole("button", { name: "Close dashboard" }).count(),
         ).toBe(0);
         const horizontalOverflow = await page.evaluate(() => {
-          const board = document.querySelector("o-board-view");
+          const board = document.querySelector("aurotrone-board-view");
           return {
             document: document.documentElement.scrollWidth - document.documentElement.clientWidth,
             board: board ? board.scrollWidth - board.clientWidth : null,
@@ -449,7 +449,7 @@ suite.define(() => {
           });
 
           await page.goto(`${suite.server.baseUrl}${initialFocusPath}`);
-          const board = page.locator("o-board-document o-board-view");
+          const board = page.locator("aurotrone-board-document aurotrone-board-view");
           const frame = page.locator(
             '.board-widget[data-widget-name="long-dashboard"] .board-widget__frame',
           );
@@ -659,7 +659,7 @@ suite.define(() => {
             });
             await rememberMainTab(page);
             await page.goto(controlUiSessionUrl(suite.server.baseUrl, sessionKey, "dashboard"));
-            const board = page.locator(".board-session-surface o-board-view");
+            const board = page.locator(".board-session-surface aurotrone-board-view");
             const frame = board.locator('[data-widget-name="status"] .board-widget__frame');
             await expectWidgetReady(board, frame);
             const document = page
@@ -670,7 +670,7 @@ suite.define(() => {
             await expect
               .poll(() =>
                 frame.evaluate(
-                  (node) => node.clientHeight - node.closest("o-board-view")!.clientHeight,
+                  (node) => node.clientHeight - node.closest("aurotrone-board-view")!.clientHeight,
                 ),
               )
               .toBeGreaterThan(0);
@@ -852,7 +852,7 @@ suite.define(() => {
         historyMessages: Array.from({ length: 24 }, (_, index) => ({
           role: index % 2 ? "assistant" : "user",
           content: `Release checkpoint ${index + 1}`,
-          __o: { id: `checkpoint-${index}`, seq: index + 1 },
+          __aurotrone: { id: `checkpoint-${index}`, seq: index + 1 },
         })),
         methodResponses: { "board.get": singleWidget },
       });
@@ -873,7 +873,7 @@ suite.define(() => {
       );
       const frameInsets = () =>
         frame.evaluate((element) => {
-          const board = element.closest("o-board-view")!;
+          const board = element.closest("aurotrone-board-view")!;
           const outer = board.getBoundingClientRect();
           const inner = element.getBoundingClientRect();
           return {
@@ -969,7 +969,7 @@ suite.define(() => {
       expect(await gateway.getRequests("sessions.resolve")).toHaveLength(1);
       expect(await gateway.getRequests("sessions.describe")).toHaveLength(0);
       expect(await gateway.getRequests("board.get")).toHaveLength(0);
-      expect(await page.locator("o-board-document").count()).toBe(0);
+      expect(await page.locator("aurotrone-board-document").count()).toBe(0);
       await closeFocusedView(page, "Close dashboard");
     });
   });
@@ -1002,7 +1002,7 @@ suite.define(() => {
       await page.keyboard.press("Tab");
       await gateway.setMethodResponse("sessions.resolve", { ...violet, ok: true });
       await page.keyboard.press("Enter");
-      await page.locator("o-board-document").waitFor();
+      await page.locator("aurotrone-board-document").waitFor();
       expect((await gateway.waitForRequest("board.get")).params).toMatchObject({
         sessionKey: violet.key,
       });
@@ -1025,7 +1025,7 @@ suite.define(() => {
       await violetLink.waitFor();
       expect(await violetLink.evaluate((link) => document.activeElement === link)).toBe(false);
       await page.goto(`${suite.server.baseUrl}dashboards`);
-      await page.locator("o-app-shell").waitFor();
+      await page.locator("aurotrone-app-shell").waitFor();
       await page.goBack();
       await violetLink.waitFor();
       expect(await violetLink.evaluate((link) => document.activeElement === link)).toBe(false);
@@ -1115,8 +1115,8 @@ suite.define(() => {
 
       await openFocusFromDashboards(page, initialFocusPath);
       await page.getByText("This session could not be found.", { exact: true }).waitFor();
-      expect(await page.locator("o-app-shell").count()).toBe(0);
-      expect(await page.locator("o-board-document").count()).toBe(0);
+      expect(await page.locator("aurotrone-app-shell").count()).toBe(0);
+      expect(await page.locator("aurotrone-board-document").count()).toBe(0);
       expect(await gateway.getRequests("board.get")).toHaveLength(0);
       await closeFocusedView(page, "Close dashboard");
     });
@@ -1136,7 +1136,7 @@ suite.define(() => {
       const alert = page.getByRole("alert");
       await alert.waitFor();
       await expect.poll(() => alert.textContent()).toContain("session routing is unavailable");
-      expect(await page.locator("o-app-shell").count()).toBe(0);
+      expect(await page.locator("aurotrone-app-shell").count()).toBe(0);
       await closeFocusedView(page, "Close dashboard");
     });
   });

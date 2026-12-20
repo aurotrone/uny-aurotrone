@@ -1,5 +1,5 @@
 import { Command } from "commander";
-import { MAX_TIMER_TIMEOUT_MS } from "o/plugin-sdk/number-runtime";
+import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
 import { describe, expect, it } from "vitest";
 import { zoomMeetingsPlugin } from "../index.js";
 

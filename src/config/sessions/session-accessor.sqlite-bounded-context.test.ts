@@ -8,13 +8,13 @@ import { makeAgentAssistantMessage } from "../../agents/test-helpers/agent-messa
 import { requireNodeSqlite } from "../../infra/node-sqlite.js";
 import { withSqliteReaderOwner } from "../../infra/sqlite-reader-lifecycle.js";
 import { runSqliteReadSnapshotSync } from "../../infra/sqlite-transaction.js";
-import { openOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly.js";
+import { openAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
 import {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { captureRuntimeConfigAsyncReader } from "../io.runtime.js";
 import {
   appendTranscriptEvent,
@@ -121,7 +121,7 @@ function readContext(scope: Scope, maxBytes = 1024, maxEvents = 10) {
 }
 
 async function withBoundedContextScope(run: (scope: Scope) => Promise<void>): Promise<void> {
-  await withOTestState({ label: "bounded-transcript-context" }, async (state) => {
+  await withAurotroneTestState({ label: "bounded-transcript-context" }, async (state) => {
     await captureRuntimeConfigAsyncReader()();
     const scope = {
       agentId: "main",
@@ -143,7 +143,7 @@ it("keeps bounded hydration identical with complete, partial and absent active f
 }) => {
   const compare = async (ids: string[], maxEvents = 1) => {
     await waitProjection(scope);
-    const database = openOAgentDatabase({ agentId: scope.agentId });
+    const database = openAurotroneAgentDatabase({ agentId: scope.agentId });
     const { db } = database;
     const countFacts = () =>
       db
@@ -181,7 +181,7 @@ it("keeps bounded hydration identical with complete, partial and absent active f
       content: [{ type: "text" as const, text: "Retained background result" }],
     }),
     excludeFromContext: true,
-    oModelPlacement: "pending",
+    aurotroneModelPlacement: "pending",
   };
   await persist(scope, [
     user("root", null),
@@ -228,13 +228,13 @@ it("reports slow hydration scan shape without formatting fast reads or draining 
         content: [],
       }),
       excludeFromContext: true,
-      oModelPlacement: "pending",
+      aurotroneModelPlacement: "pending",
     }),
     user("large", "pending", "x".repeat(4096)),
     user("tail", "large"),
   ]);
   await waitProjection(scope);
-  const opened = openOAgentDatabaseReadOnly({ agentId: scope.agentId });
+  const opened = openAurotroneAgentDatabaseReadOnly({ agentId: scope.agentId });
   assert(opened.found);
   const database = opened.database;
   const counter = trackSqliteStatementExecutions(
@@ -347,7 +347,7 @@ it("does not acquire unrelated excluded history while selecting background depen
   );
   await persist(scope, [...excluded, user("anchor", `${marker}-15`), user("tail", "anchor")]);
   await waitProjection(scope);
-  const { db } = openOAgentDatabase({ agentId: scope.agentId });
+  const { db } = openAurotroneAgentDatabase({ agentId: scope.agentId });
   const acquisition = observePayloadAcquisition(db, marker, () => {
     expect(eventIds(readContext(scope, 16384, 1).events)).toEqual([scope.sessionId, "tail"]);
   });
@@ -365,7 +365,7 @@ it.for([false, true])(
       user("tail", "old-15"),
     ]);
     await waitProjection(scope);
-    runOAgentWriteTransaction(
+    runAurotroneAgentWriteTransaction(
       (database) => {
         clearHistoryNavigation(database, scope.sessionId);
         if (unindexedHeader) {
@@ -378,7 +378,7 @@ it.for([false, true])(
       },
       { agentId: scope.agentId },
     );
-    const database = openOAgentDatabaseReadOnly({ agentId: scope.agentId });
+    const database = openAurotroneAgentDatabaseReadOnly({ agentId: scope.agentId });
     assert(database.found);
     const nativeJson = new (requireNodeSqlite().DatabaseSync)(":memory:");
     const validJson = nativeJson.prepare("SELECT json_valid(?) AS valid");
@@ -494,7 +494,7 @@ it.for(["identity", "compressed"] as const)(
       assistant("b", "a", content),
       user("c", "b", content),
     ]);
-    const { db } = openOAgentDatabase({ agentId: scope.agentId });
+    const { db } = openAurotroneAgentDatabase({ agentId: scope.agentId });
     expect(
       db
         .prepare("SELECT count(*) AS count FROM transcript_events WHERE event_zstd IS NOT NULL")
@@ -543,11 +543,11 @@ it.for(["header", "compaction"] as const)(
       });
       await waitProjection(scope);
     }
-    runOAgentWriteTransaction(
+    runAurotroneAgentWriteTransaction(
       (database) => clearHistoryNavigation(database, scope.sessionId),
       { agentId: scope.agentId },
     );
-    const { db } = openOAgentDatabase({ agentId: scope.agentId });
+    const { db } = openAurotroneAgentDatabase({ agentId: scope.agentId });
     const acquisition = observePayloadAcquisition(db, marker, () => {
       if (kind === "header") {
         expect(() => readContext(scope)).toThrow(
@@ -577,7 +577,7 @@ it("keeps escaped legacy IDs distinct from SQLite replacement strings", async ({
     escaped,
     replacement,
   ]);
-  const database = openOAgentDatabase({ agentId: scope.agentId });
+  const database = openAurotroneAgentDatabase({ agentId: scope.agentId });
   expect(
     database.db
       .prepare("SELECT COUNT(*) AS count FROM transcript_event_identities WHERE session_id = ?")
@@ -608,7 +608,7 @@ it("selects imported headers and retention anchors before later indexed duplicat
     storedMessage("reply", "cut", "assistant", "Original reply."),
   ];
   await seedImportedTranscript(scope, events);
-  const database = openOAgentDatabase({ agentId: scope.agentId });
+  const database = openAurotroneAgentDatabase({ agentId: scope.agentId });
   expect(
     database.db
       .prepare("SELECT COUNT(*) AS count FROM transcript_event_identities WHERE session_id = ?")
@@ -660,7 +660,7 @@ it("keeps the latest compaction ahead of superseded checkpoints and newer rows",
   const systemPrompt = (id: string, parentId: string, data: Record<string, unknown>) =>
     appendTranscriptEvent(scope, {
       type: "custom",
-      customType: "o.system-prompt",
+      customType: "aurotrone.system-prompt",
       id,
       parentId,
       timestamp: "2026-08-30T00:00:00.000Z",
@@ -827,7 +827,7 @@ it("keeps later unindexed feedback payloads outside an admitted context read", a
   const details: unknown = JSON.parse(
     `${"[".repeat(1_001)}${JSON.stringify(privateText)}${"]".repeat(1_001)}`,
   );
-  const { recordChannelFeedbackEvent } = await import("o/plugin-sdk/channel-inbound");
+  const { recordChannelFeedbackEvent } = await import("aurotrone/plugin-sdk/channel-inbound");
   expect(
     await recordChannelFeedbackEvent({
       cfg: { session: { store: scope.storePath } },
@@ -843,7 +843,7 @@ it("keeps later unindexed feedback payloads outside an admitted context read", a
     }),
   ).toBe(true);
   await waitProjection(scope);
-  const { db } = openOAgentDatabase({ agentId: scope.agentId });
+  const { db } = openAurotroneAgentDatabase({ agentId: scope.agentId });
   const acquisition = observePayloadAcquisition(db, marker, () => {
     runWithSessionTranscriptReadFence({ ...anchor, logicalTurnId: "current", role: "user" }, () => {
       const context = readContext(scope, 1024, 10);
@@ -858,7 +858,7 @@ it("keeps repeated visits on one snapshot and expires their reader on return", a
   scope,
 }) => {
   await persist(scope, [user("seed", null, "before")]);
-  const database = openOAgentDatabase(scope);
+  const database = openAurotroneAgentDatabase(scope);
   const { DatabaseSync } = requireNodeSqlite();
   const writer = new DatabaseSync(database.path);
   let savedVisit: ((visitor: (event: unknown) => void) => void) | undefined;
@@ -890,7 +890,7 @@ it.for(["json", "sql", "compressed", "consumer"] as const)(
       assistant("middle", "oldest"),
       user("newest", "middle"),
     ]);
-    const database = openOAgentDatabase(scope);
+    const database = openAurotroneAgentDatabase(scope);
     const failure = new Error("consumer stopped");
     const malformed = '{"old":}';
     let parseFailure: Error | undefined;

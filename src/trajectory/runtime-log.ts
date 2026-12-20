@@ -20,8 +20,8 @@ import { SqliteJsonlReadBudgetExceededError } from "../infra/sqlite-jsonl-budget
 import { deferSqlitePostCommitPublication } from "../infra/sqlite-post-commit.js";
 import { fileLogRevision, fileLogTransport } from "../logging/logger-file-transport.js";
 import { KeyedAsyncQueue } from "../plugin-sdk/keyed-async-queue.js";
-import type { OAgentDatabase } from "../state/o-agent-db-contract.js";
-import { readOAgentDatabaseIdentity } from "../state/o-agent-db-identity.js";
+import type { AurotroneAgentDatabase } from "../state/aurotrone-agent-db-contract.js";
+import { readAurotroneAgentDatabaseIdentity } from "../state/aurotrone-agent-db-identity.js";
 import { TRAJECTORY_RUNTIME_CAPTURE_MAX_BYTES } from "./paths.js";
 import {
   readTrajectoryPayload,
@@ -434,11 +434,11 @@ export function publishTrajectoryLog(
   return fileLogTransport.writeBatch({ file, replace: [block], assertCurrent });
 }
 
-export function deferTrajectoryLogRemoval(database: OAgentDatabase, sessionId: string) {
+export function deferTrajectoryLogRemoval(database: AurotroneAgentDatabase, sessionId: string) {
   if (isPostgresSqlConnection(database.db)) {
     return;
   }
-  const { canonicalPath } = readOAgentDatabaseIdentity(database);
+  const { canonicalPath } = readAurotroneAgentDatabaseIdentity(database);
   const file = trajectoryLogPath(canonicalPath, sessionId);
   if (
     statSync(file, { throwIfNoEntry: false }) ||

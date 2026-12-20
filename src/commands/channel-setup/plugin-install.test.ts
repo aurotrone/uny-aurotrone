@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { createRequireRecord, bundledPluginRoot } from "o/plugin-sdk/test-fixtures";
+import { createRequireRecord, bundledPluginRoot } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { createPluginManifestRecordFixture } from "../../plugins/plugin-metadata.test-support.js";
@@ -77,23 +77,23 @@ vi.mock("../../plugins/bundled-sources.js", () => ({
 
 vi.mock("../../plugins/loader.js", () => {
   const load = vi.fn();
-  return { loadOPlugins: load, loadPluginRegistryHandle: load };
+  return { loadAurotronePlugins: load, loadPluginRegistryHandle: load };
 });
 
-const discoverOPlugins = vi.fn((_args?: unknown) => ({
+const discoverAurotronePlugins = vi.fn((_args?: unknown) => ({
   candidates: [] as PluginCandidate[],
   diagnostics: [],
 }));
 vi.mock("../../plugins/discovery.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../plugins/discovery.js")>()),
-  discoverOPlugins: (args: unknown) => discoverOPlugins(args),
+  discoverAurotronePlugins: (args: unknown) => discoverAurotronePlugins(args),
 }));
 
 import type { ChannelPluginCatalogEntry } from "../../channels/plugins/catalog.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import type { PluginCandidate } from "../../plugins/discovery.js";
 import { PLUGIN_INSTALL_ERROR_CODE } from "../../plugins/install-types.js";
-import { loadOPlugins } from "../../plugins/loader.js";
+import { loadAurotronePlugins } from "../../plugins/loader.js";
 import type { PluginManifestRecord } from "../../plugins/manifest-registry.js";
 import { clearPluginMetadataLifecycleCaches } from "../../plugins/plugin-metadata-lifecycle.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry.js";
@@ -179,19 +179,19 @@ function createManifestRecord(
     id,
     syntheticAuthRefs: [],
     nonSecretAuthMarkers: [],
-    rootDir: `/tmp/o-test/${id}`,
-    source: `/tmp/o-test/${id}/index.ts`,
-    manifestPath: `/tmp/o-test/${id}/o.plugin.json`,
+    rootDir: `/tmp/aurotrone-test/${id}`,
+    source: `/tmp/aurotrone-test/${id}/index.ts`,
+    manifestPath: `/tmp/aurotrone-test/${id}/aurotrone.plugin.json`,
     ...rest,
   });
 }
 
-function loadSetupSnapshot(cfg: OConfig, pluginId?: string) {
+function loadSetupSnapshot(cfg: AurotroneConfig, pluginId?: string) {
   return loadChannelSetupPluginRegistrySnapshotForChannel({
     cfg,
     runtime: makeRuntime(),
     channel: "external-chat",
-    workspaceDir: "/tmp/o-workspace",
+    workspaceDir: "/tmp/aurotrone-workspace",
     ...(pluginId ? { pluginId } : {}),
   });
 }
@@ -206,7 +206,7 @@ beforeEach(() => {
     autoEnabledReasons: {},
   }));
   resolveBundledPluginSources.mockReturnValue(new Map());
-  discoverOPlugins.mockReturnValue({ candidates: [], diagnostics: [] });
+  discoverAurotronePlugins.mockReturnValue({ candidates: [], diagnostics: [] });
   getChannelPluginCatalogEntry.mockReturnValue(undefined);
   listChannelPluginCatalogEntries.mockReturnValue([]);
   loadPluginManifestRegistryCore.mockReturnValue({ plugins: [], diagnostics: [] });
@@ -223,7 +223,7 @@ afterEach(() => {
 });
 
 function createLocalPluginFixture(pluginId = "bundled-chat") {
-  const workspaceDir = tempDirs.make("o-channel-plugin-");
+  const workspaceDir = tempDirs.make("aurotrone-channel-plugin-");
   const localPath = path.join(workspaceDir, bundledPluginRoot("bundled-chat"));
   fs.mkdirSync(path.join(workspaceDir, ".git"));
   fs.mkdirSync(localPath, { recursive: true });
@@ -238,7 +238,7 @@ async function runInitialValueForChannel(channel: "dev" | "beta") {
   const runtime = makeRuntime();
   const select = vi.fn((async <T extends string>() => "skip" as T) as WizardPrompter["select"]);
   const prompter = makePrompter({ select: select as unknown as WizardPrompter["select"] });
-  const cfg: OConfig = { update: { channel } };
+  const cfg: AurotroneConfig = { update: { channel } };
   const { workspaceDir } = createLocalPluginFixture();
 
   await ensureChannelSetupPluginInstalled({
@@ -283,10 +283,10 @@ function requireSelectOptions(select: MockWithCalls) {
   return requireArray(requireMockCallArg(select, 0).options, "select options");
 }
 
-function expectLoadOPluginFields(expected: Record<string, unknown>, callIndex = 0) {
+function expectLoadAurotronePluginFields(expected: Record<string, unknown>, callIndex = 0) {
   expectRecordFields(
-    requireMockCallArg(vi.mocked(loadOPlugins), callIndex),
-    "loadOPlugins args",
+    requireMockCallArg(vi.mocked(loadAurotronePlugins), callIndex),
+    "loadAurotronePlugins args",
     expected,
   );
 }
@@ -298,7 +298,7 @@ describe("ensureChannelSetupPluginInstalled", () => {
       select: vi.fn(async () => "npm") as WizardPrompter["select"],
       confirm: vi.fn(async () => true),
     });
-    const cfg: OConfig = { plugins: { allow: ["bundled-chat"] } };
+    const cfg: AurotroneConfig = { plugins: { allow: ["bundled-chat"] } };
     installPluginFromNpmSpec.mockResolvedValue({
       ok: true,
       pluginId: "bundled-chat",
@@ -333,7 +333,7 @@ describe("ensureChannelSetupPluginInstalled", () => {
       select: vi.fn(async () => "npm") as WizardPrompter["select"],
       confirm: vi.fn(async () => true),
     });
-    const profileStateDir = tempDirs.make("o-ledger-channel-");
+    const profileStateDir = tempDirs.make("aurotrone-ledger-channel-");
     process.env.AUROTRONE_STATE_DIR = profileStateDir;
     installPluginFromNpmSpec.mockResolvedValue({
       ok: true,
@@ -361,7 +361,7 @@ describe("ensureChannelSetupPluginInstalled", () => {
       select: vi.fn(async () => "local") as WizardPrompter["select"],
       confirm: vi.fn(async () => true),
     });
-    const cfg: OConfig = {};
+    const cfg: AurotroneConfig = {};
     const { workspaceDir, localPath, runtimeMarker } = createLocalPluginFixture();
 
     const result = await ensureChannelSetupPluginInstalled({
@@ -383,7 +383,7 @@ describe("ensureChannelSetupPluginInstalled", () => {
       select: vi.fn(async () => "local") as WizardPrompter["select"],
       confirm: vi.fn(async () => true),
     });
-    const cfg: OConfig = {};
+    const cfg: AurotroneConfig = {};
     const { workspaceDir } = createLocalPluginFixture("@vendor/external-chat-plugin");
 
     const result = await ensureChannelSetupPluginInstalled({
@@ -410,7 +410,7 @@ describe("ensureChannelSetupPluginInstalled", () => {
   it("does not default to bundled local path when an external catalog overrides the npm spec", async () => {
     const runtime = makeRuntime();
     const { prompter, select } = makeSkipInstallPrompter();
-    const cfg: OConfig = { update: { channel: "beta" } };
+    const cfg: AurotroneConfig = { update: { channel: "beta" } };
     mockBundledChatSource();
 
     await ensureChannelSetupPluginInstalled({
@@ -480,7 +480,7 @@ describe("ensureChannelSetupPluginInstalled", () => {
       note,
       confirm,
     });
-    const cfg: OConfig = {};
+    const cfg: AurotroneConfig = {};
     const { workspaceDir, localPath } = createLocalPluginFixture();
     installPluginFromNpmSpec.mockResolvedValue({
       ok: false,
@@ -520,10 +520,10 @@ describe("ensureChannelSetupPluginInstalled", () => {
     async (acceptCapabilities) => {
       const runtime = makeRuntime();
       const { prompter, select, confirm } = makeSkipInstallPrompter(acceptCapabilities);
-      const cfg: OConfig = {};
+      const cfg: AurotroneConfig = {};
       const npmOnlyEntry: ChannelPluginCatalogEntry = {
         id: "wecom",
-        pluginId: "wecom-o-plugin",
+        pluginId: "wecom-aurotrone-plugin",
         meta: {
           id: "wecom",
           label: "WeCom",
@@ -537,8 +537,8 @@ describe("ensureChannelSetupPluginInstalled", () => {
       };
       installPluginFromNpmSpec.mockResolvedValue({
         ok: true,
-        pluginId: "wecom-o-plugin",
-        targetDir: "/tmp/wecom-o-plugin",
+        pluginId: "wecom-aurotrone-plugin",
+        targetDir: "/tmp/wecom-aurotrone-plugin",
       });
       resolveBundledPluginSources.mockReturnValue(new Map());
 
@@ -553,7 +553,7 @@ describe("ensureChannelSetupPluginInstalled", () => {
       expect(select).not.toHaveBeenCalled();
       expect(confirm).toHaveBeenCalledOnce();
       expect(result.installed).toBe(acceptCapabilities);
-      expect(result.pluginId).toBe("wecom-o-plugin");
+      expect(result.pluginId).toBe("wecom-aurotrone-plugin");
       if (!acceptCapabilities) {
         expect(result.cfg).toBe(cfg);
         expect(runtime.error).toHaveBeenCalledWith(expect.stringMatching(/capabilit/i));
@@ -562,7 +562,7 @@ describe("ensureChannelSetupPluginInstalled", () => {
   );
 
   it("loads setup snapshots from the auto-enabled config snapshot", async () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       plugins: {},
       channels: { "external-chat": { enabled: true } } as never,
     };
@@ -573,7 +573,7 @@ describe("ensureChannelSetupPluginInstalled", () => {
           "external-chat": { enabled: true },
         },
       },
-    } as OConfig;
+    } as AurotroneConfig;
     applyPluginAutoEnable.mockReturnValue({
       config: autoEnabledConfig,
       changes: [],
@@ -586,7 +586,7 @@ describe("ensureChannelSetupPluginInstalled", () => {
       config: cfg,
       env: process.env,
     });
-    expectLoadOPluginFields({
+    expectLoadAurotronePluginFields({
       config: autoEnabledConfig,
       activationSourceConfig: cfg,
       autoEnabledReasons: {},
@@ -595,42 +595,42 @@ describe("ensureChannelSetupPluginInstalled", () => {
   });
 
   it("falls back to the bundled plugin for untrusted workspace shadows", async () => {
-    const cfg: OConfig = {};
+    const cfg: AurotroneConfig = {};
     getChannelPluginCatalogEntry
       .mockReturnValueOnce({ pluginId: "evil-external-chat-shadow", origin: "workspace" })
       .mockReturnValueOnce({ pluginId: "@vendor/external-chat-plugin", origin: "bundled" });
 
     await loadSetupSnapshot(cfg);
 
-    expectLoadOPluginFields({
+    expectLoadAurotronePluginFields({
       config: cfg,
       activationSourceConfig: cfg,
       autoEnabledReasons: {},
-      workspaceDir: "/tmp/o-workspace",
+      workspaceDir: "/tmp/aurotrone-workspace",
       cache: false,
       onlyPluginIds: ["@vendor/external-chat-plugin"],
       includeSetupOnlyChannelPlugins: true,
       channelPluginLoadIntent: "setup",
     });
     expect(getChannelPluginCatalogEntry).toHaveBeenNthCalledWith(1, "external-chat", {
-      workspaceDir: "/tmp/o-workspace",
+      workspaceDir: "/tmp/aurotrone-workspace",
     });
     expect(getChannelPluginCatalogEntry).toHaveBeenNthCalledWith(2, "external-chat", {
-      workspaceDir: "/tmp/o-workspace",
+      workspaceDir: "/tmp/aurotrone-workspace",
       env: undefined,
       excludePluginRefs: [{ pluginId: "evil-external-chat-shadow", origin: "workspace" }],
     });
   });
 
   it("scopes snapshots by activation-declared channel ownership when direct channel lists are empty", async () => {
-    const cfg: OConfig = {};
+    const cfg: AurotroneConfig = {};
     let sawTrustedCandidate = false;
-    discoverOPlugins.mockReturnValue({
+    discoverAurotronePlugins.mockReturnValue({
       candidates: [
         {
           idHint: "custom-external-chat-plugin",
-          source: "/tmp/o-test/custom-external-chat-plugin/index.ts",
-          rootDir: "/tmp/o-test/custom-external-chat-plugin",
+          source: "/tmp/aurotrone-test/custom-external-chat-plugin/index.ts",
+          rootDir: "/tmp/aurotrone-test/custom-external-chat-plugin",
           origin: "bundled",
         },
       ],
@@ -640,7 +640,7 @@ describe("ensureChannelSetupPluginInstalled", () => {
       if (
         isRecord(args) &&
         args.config === cfg &&
-        args.workspaceDir === "/tmp/o-workspace" &&
+        args.workspaceDir === "/tmp/aurotrone-workspace" &&
         Array.isArray(args.candidates)
       ) {
         sawTrustedCandidate ||= args.candidates.some((candidate) => {
@@ -663,7 +663,7 @@ describe("ensureChannelSetupPluginInstalled", () => {
 
     await loadSetupSnapshot(cfg);
 
-    expectLoadOPluginFields({
+    expectLoadAurotronePluginFields({
       onlyPluginIds: ["custom-external-chat-plugin"],
     });
     expect(sawTrustedCandidate).toBe(true);
@@ -706,26 +706,26 @@ describe("ensureChannelSetupPluginInstalled", () => {
   ] satisfies Array<{
     name: string;
     origin: "bundled" | "workspace" | "global";
-    cfg: OConfig;
+    cfg: AurotroneConfig;
   }>)("does not trust $name activation-only ownership", async ({ cfg, origin }) => {
     mockActivationOnlyPlugin({ id: "external-chat-plugin", origin });
 
     await loadSetupSnapshot(cfg);
 
-    expect(loadOPlugins).toHaveBeenCalledTimes(1);
-    expect(requireMockCallArg(vi.mocked(loadOPlugins), 0).onlyPluginIds).toStrictEqual([]);
+    expect(loadAurotronePlugins).toHaveBeenCalledTimes(1);
+    expect(requireMockCallArg(vi.mocked(loadAurotronePlugins), 0).onlyPluginIds).toStrictEqual([]);
   });
 
   it("scopes snapshots by plugin id when channel and plugin ids differ", async () => {
-    const cfg: OConfig = {};
+    const cfg: AurotroneConfig = {};
 
     await loadSetupSnapshot(cfg, "@vendor/external-chat-plugin");
 
-    expectLoadOPluginFields({
+    expectLoadAurotronePluginFields({
       config: cfg,
       activationSourceConfig: cfg,
       autoEnabledReasons: {},
-      workspaceDir: "/tmp/o-workspace",
+      workspaceDir: "/tmp/aurotrone-workspace",
       cache: false,
       onlyPluginIds: ["@vendor/external-chat-plugin"],
       includeSetupOnlyChannelPlugins: true,

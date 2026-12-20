@@ -1,4 +1,4 @@
-import { requestUrl } from "o/plugin-sdk/test-env";
+import { requestUrl } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { addMattermostReaction, removeMattermostReaction } from "./reactions.js";
 import {
@@ -10,7 +10,7 @@ const fetchFixture = await vi.hoisted(async () =>
   (await import("./fetch.test-support.js")).createMattermostFetchFixture(),
 );
 // mock-isolation: Preserve real exports while binding fetch to this suite's transport fixture.
-vi.mock("o/plugin-sdk/ssrf-runtime", fetchFixture.mockRuntime);
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", fetchFixture.mockRuntime);
 
 let cfg: ReturnType<typeof createMattermostTestConfig>;
 beforeEach(() => {

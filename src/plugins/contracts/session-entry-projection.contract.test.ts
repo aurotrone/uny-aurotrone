@@ -1,5 +1,5 @@
 import path from "node:path";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
 import { listSessionEntriesCore } from "../../config/sessions/session-accessor.js";
 import { withTempConfig } from "../../gateway/test-temp-config.js";
@@ -35,7 +35,7 @@ function extensionNamespace(entry: Record<string, unknown>, pluginId: string, na
   return requireRecord(pluginExtensions[namespace], `${pluginId}.${namespace} state`);
 }
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-host-hooks-slot-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-host-hooks-slot-");
 
 async function withProjectionSessionStore(
   run: (fixture: {

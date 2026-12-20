@@ -1,16 +1,16 @@
 import { readDatabasePathIdentitySync } from "../../infra/sqlite-worker-identity.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import { captureAuthProfileCredentialAuthority } from "../../state/user-model-account-authority.js";
 import { loadPersistedAuthProfileStore } from "./persisted.js";
 import { captureAuthProfileStorePersistenceSnapshot } from "./store.js";
 
 export function retainPersistedCredential(agentDir: string, selectedProfileId: string) {
-  const shared = openOStateDatabase();
+  const shared = openAurotroneStateDatabase();
   const { databasePath } = captureAuthProfileStorePersistenceSnapshot(agentDir).owner;
   const source = readDatabasePathIdentitySync(databasePath);
   const authority = captureAuthProfileCredentialAuthority(
-    captureOStateWorkerContext({ path: shared.path }),
+    captureAurotroneStateWorkerContext({ path: shared.path }),
     { databasePath, identity: `${source.key}:${source.birthtime ?? ""}` },
     selectedProfileId,
   );

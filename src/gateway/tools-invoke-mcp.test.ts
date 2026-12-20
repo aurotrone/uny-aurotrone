@@ -3,7 +3,7 @@ import { withSessionMcpCallerAuthority } from "../agents/agent-bundle-mcp-reques
 import type { AnyAgentTool } from "../agents/tools/common.js";
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
 import type { SessionToolOverrides } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createPluginToolAllowlist } from "../plugins/tool-grant-allowlist.js";
 import { setPluginToolMeta } from "../plugins/tool-metadata.js";
 import { resolveGatewayScopedTools } from "./tool-resolution.js";
@@ -11,7 +11,7 @@ import { withToolsInvokeTestState } from "./tools-invoke-http.test-support.js";
 import { invokeGatewayTool } from "./tools-invoke-shared.js";
 
 const runtime = vi.hoisted(() => ({
-  cfg: {} as OConfig,
+  cfg: {} as AurotroneConfig,
   coreExecute: vi.fn(async () => ({ core: true })),
   mcpExecute: vi.fn(async () => ({ content: [{ type: "text", text: "meetings" }] })),
   diagnostics: undefined as { serverName: string; message: string }[] | undefined,
@@ -28,8 +28,8 @@ vi.mock("../config/config.js", () => ({ getRuntimeConfig: () => runtime.cfg }));
 // mock-isolation: Same isolated config for readers that import the IO owner directly.
 vi.mock("../config/io.js", () => ({ getRuntimeConfig: () => runtime.cfg }));
 // mock-isolation: Inert tools use the production plugin opt-in matcher.
-vi.mock("../agents/o-tools.js", () => ({
-  createOToolsAsync: async (options?: { pluginToolAllowlist?: string[] }) => [
+vi.mock("../agents/aurotrone-tools.js", () => ({
+  createAurotroneToolsAsync: async (options?: { pluginToolAllowlist?: string[] }) => [
     { name: "session_status", parameters: { type: "object" }, execute: runtime.coreExecute },
     ...runtime.pluginToolNames
       .filter((name) => {
@@ -112,7 +112,7 @@ beforeEach(() => {
         other: { url: "https://other.example.test/mcp" },
       },
     },
-  } as OConfig;
+  } as AurotroneConfig;
   runtime.acquire.mockImplementation(async () => ({ runtime: {} }));
   runtime.materialize.mockImplementation(async () => ({
     tools: runtime.diagnostics ? [] : [createMcpTool("list_meetings")],
@@ -152,7 +152,7 @@ describe("tools.invoke configured MCP tools", () => {
   it.each([
     { profile: "minimal", alsoAllow: ["optional_plugin_tool", "granola__list_meetings"] },
     { profile: "full" },
-  ] satisfies NonNullable<OConfig["tools"]>[])(
+  ] satisfies NonNullable<AurotroneConfig["tools"]>[])(
     "preserves explicit plugin and MCP grants: %j",
     async (tools) => {
       await withToolsInvokeTestState({ label: "mcp-invoke-grant" }, async () => {

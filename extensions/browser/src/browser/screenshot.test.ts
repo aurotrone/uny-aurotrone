@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
-import { getImageMetadata } from "o/plugin-sdk/media-runtime";
-import { createSolidPngBuffer } from "o/plugin-sdk/test-fixtures";
+import { getImageMetadata } from "aurotrone/plugin-sdk/media-runtime";
+import { createSolidPngBuffer } from "aurotrone/plugin-sdk/test-fixtures";
 import { describe, expect, it } from "vitest";
 import { normalizeBrowserScreenshot } from "./screenshot.js";
 

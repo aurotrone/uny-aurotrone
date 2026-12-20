@@ -36,9 +36,9 @@ const mocks = vi.hoisted(() => ({
   check: vi.fn(),
   attach: vi.fn(),
 }));
-vi.mock("../infra/o-root.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../infra/o-root.js")>()),
-  resolveOPackageRoot: async () => mocks.root,
+vi.mock("../infra/aurotrone-root.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../infra/aurotrone-root.js")>()),
+  resolveAurotronePackageRoot: async () => mocks.root,
 }));
 vi.mock("../infra/install-owner.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../infra/install-owner.js")>()),
@@ -84,12 +84,12 @@ afterEach(async () => {
 });
 
 it("restores an empty launcher when resuming a pending app trial", async () => {
-  state = await fs.mkdtemp(path.join(os.tmpdir(), "o-publish-app-"));
+  state = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-publish-app-"));
   const env = { ...process.env, AUROTRONE_STATE_DIR: state };
   const prefix = resolvePrefix(env);
-  mocks.root = path.join(state, "runtime/new-build/lib/node_modules/o");
-  const serving = path.join(state, "runtime/old-build/lib/node_modules/o");
-  const release = path.join(prefix, "releases/new-build/o");
+  mocks.root = path.join(state, "runtime/new-build/lib/node_modules/aurotrone");
+  const serving = path.join(state, "runtime/old-build/lib/node_modules/aurotrone");
+  const release = path.join(prefix, "releases/new-build/aurotrone");
   await Promise.all([serving, release].map((dir) => fs.mkdir(dir, { recursive: true })));
   await fs.symlink(path.relative(prefix, serving), path.join(prefix, "aurotrone"));
   const pending: Trial = {
@@ -127,15 +127,15 @@ async function publishTrial(env: NodeJS.ProcessEnv) {
 }
 
 async function seedPublication(converted = false) {
-  state = await fs.mkdtemp(path.join(os.tmpdir(), "o-publish-app-"));
+  state = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-publish-app-"));
   vi.stubEnv("AUROTRONE_STATE_DIR", state);
   vi.stubEnv("AUROTRONE_LAUNCHER_IPC", "");
   const env = process.env;
   const prefix = resolvePrefix(env);
-  mocks.root = path.join(state, "runtime", mocks.buildId, "lib/node_modules/o");
+  mocks.root = path.join(state, "runtime", mocks.buildId, "lib/node_modules/aurotrone");
   const serving = converted
-    ? path.join(prefix, "releases/old-build/o")
-    : path.join(state, "old/o");
+    ? path.join(prefix, "releases/old-build/aurotrone")
+    : path.join(state, "old/aurotrone");
   await fs.mkdir(mocks.root, { recursive: true });
   await fs.writeFile(path.join(mocks.root, "package.json"), "{}");
   await fs.mkdir(serving, { recursive: true });
@@ -202,7 +202,7 @@ it("publishes the same app release after an interrupted copy", async () => {
 
   await expect(publishAppRelease(env)).resolves.toMatchObject({ phase: "pending" });
   expect(copy).toHaveBeenCalledTimes(2);
-  expect(await fs.readdir(path.join(prefix, "releases/new-build/o"))).toEqual([
+  expect(await fs.readdir(path.join(prefix, "releases/new-build/aurotrone"))).toEqual([
     "package.json",
   ]);
 });
@@ -246,7 +246,7 @@ async function seedDirectAppGateway() {
   const { env, prefix } = await seedPublication(true);
   const stateDir = path.dirname(prefix);
   vi.stubEnv("HOME", stateDir);
-  vi.stubEnv("AUROTRONE_LAUNCHD_LABEL", "org.o.test-launcher");
+  vi.stubEnv("AUROTRONE_LAUNCHD_LABEL", "org.aurotrone.test-launcher");
   vi.spyOn(supervision, "assertGatewayServiceMutationAllowed").mockImplementation(() => {});
   vi.spyOn(launchdSystem, "assertNoSystemLaunchDaemonOwnership").mockResolvedValue();
   const trial = { ...(await publishTrial(env)), phase: "restoring" } as const;

@@ -6,7 +6,7 @@ import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { describe, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement, withinTest } from "../../test/helpers/promise.js";
 import { mergeAcceptedSessionSpawnsForRun } from "../agents/accepted-session-spawn.js";
-import { createOCodingToolsAsync } from "../agents/agent-tools.js";
+import { createAurotroneCodingToolsAsync } from "../agents/agent-tools.js";
 import * as embeddedAgent from "../agents/embedded-agent.js";
 import {
   createAdmittedGatewayToolCallerIdentity,
@@ -29,7 +29,7 @@ import {
   loadSessionEntry,
 } from "../config/sessions/session-accessor.js";
 import { resolveSessionPublicShare } from "../config/sessions/session-public-share.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as channelOutbound from "../plugin-sdk/channel-outbound.js";
 import * as ssrfRuntime from "../plugin-sdk/ssrf-runtime.js";
 import {
@@ -218,7 +218,7 @@ describe("X publication production-owner composition", () => {
     signal,
     onTestFailed,
   }) => {
-    const channels: OConfig["channels"] = {
+    const channels: AurotroneConfig["channels"] = {
       x: {
         userId: "100",
         username: "proofbot",
@@ -236,7 +236,7 @@ describe("X publication production-owner composition", () => {
     };
     clearRuntimeConfigSnapshot();
     const baseConfig = await captureRuntimeConfigAsyncReader()();
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       ...baseConfig,
       agents: {
         defaults: {
@@ -462,7 +462,7 @@ describe("X publication production-owner composition", () => {
       const key = expectDefined(params.sessionKey, "admitted session key");
       const child = key.includes(":dashboard:");
       const createTools = () =>
-        createOCodingToolsAsync({
+        createAurotroneCodingToolsAsync({
           config: params.config,
           agentId: child ? "coder" : "main",
           sessionKey: key,
@@ -484,7 +484,7 @@ describe("X publication production-owner composition", () => {
             includeBaseCodingTools: true,
             includeShellTools: true,
             includeChannelTools: false,
-            includeOTools: !child,
+            includeAurotroneTools: !child,
             includePluginTools: false,
           },
         });
@@ -864,7 +864,7 @@ describe("X publication production-owner composition", () => {
           );
           expect(response.res.statusCode, response.getBody()).toBe(200);
           expect(response.getBody()).toContain("X publication composition: durable child answer.");
-          expect(response.getBody()).not.toContain("o-app");
+          expect(response.getBody()).not.toContain("aurotrone-app");
         }
       }
     } finally {

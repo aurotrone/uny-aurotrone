@@ -66,7 +66,7 @@ export function compareSessionActiveSteerInput(input: {
   requestIdentity?: string;
   message: string;
 }): boolean | "unverifiable" | undefined {
-  const stored = asOptionalRecord(input.submitted["__o"]?.activeSteer);
+  const stored = asOptionalRecord(input.submitted["__aurotrone"]?.activeSteer);
   if (!input.intent) {
     return stored ? true : undefined;
   }
@@ -85,7 +85,7 @@ export function compareSessionActiveSteerInput(input: {
   ) {
     return true;
   }
-  const identity = input.submitted["__o"]?.chatRequestIdentity;
+  const identity = input.submitted["__aurotrone"]?.chatRequestIdentity;
   if (typeof identity === "string") {
     return identity !== input.requestIdentity;
   }

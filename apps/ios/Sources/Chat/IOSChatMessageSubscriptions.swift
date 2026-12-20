@@ -1,25 +1,25 @@
 import Foundation
-import OChatUI
-import OKit
-import OProtocol
+import AurotroneChatUI
+import AurotroneKit
+import AurotroneProtocol
 
 /// The server stores message subscriptions on the operator socket, not on a SwiftUI presentation.
 actor IOSChatMessageSubscriptions {
-    private var owners: [UUID: OChatSessionTarget] = [:]
+    private var owners: [UUID: AurotroneChatSessionTarget] = [:]
     private var route: GatewayNodeSessionRoute?
-    private var subscribed: Set<OChatSessionTarget> = []
+    private var subscribed: Set<AurotroneChatSessionTarget> = []
     private var tail: Task<Void, Error>?
     private var rejectsOpeningPage = false
 
     @discardableResult
     func update(
         owner: UUID,
-        target: OChatSessionTarget?,
+        target: AurotroneChatSessionTarget?,
         gateway: GatewayNodeSession,
-        requestingOpeningPage: Bool = false) async throws -> OChatOpeningPage?
+        requestingOpeningPage: Bool = false) async throws -> AurotroneChatOpeningPage?
     {
         let previous = self.tail
-        let attach = Task<(page: OChatOpeningPage?, retired: Set<OChatSessionTarget>), Error> {
+        let attach = Task<(page: AurotroneChatOpeningPage?, retired: Set<AurotroneChatSessionTarget>), Error> {
             _ = await previous?.result
             self.owners[owner] = target
             guard let route = await gateway.currentRoute() else {
@@ -33,11 +33,11 @@ actor IOSChatMessageSubscriptions {
                 self.rejectsOpeningPage = false
                 self.subscribed.removeAll()
             }
-            var page: OChatOpeningPage?
+            var page: AurotroneChatOpeningPage?
             let desired = Set(self.owners.values)
             // Attach before retiring: the visible chat must receive its events even if release fails.
             for scope in desired.subtracting(self.subscribed) {
-                let request = OChatGatewayRequests.subscribeSessionMessages(
+                let request = AurotroneChatGatewayRequests.subscribeSessionMessages(
                     sessionKey: scope.sessionKey, agentID: scope.agentID)
                 let approvals = await Self.mayReceiveApprovals(gateway: gateway, route: route)
                 var params = request.params
@@ -90,7 +90,7 @@ actor IOSChatMessageSubscriptions {
             let retired = try await attach.value.retired
             guard let route = self.route else { return }
             for scope in retired {
-                let subscription = OChatGatewayRequests.subscribeSessionMessages(
+                let subscription = AurotroneChatGatewayRequests.subscribeSessionMessages(
                     sessionKey: scope.sessionKey, agentID: scope.agentID)
                 _ = try await gateway.request(
                     method: "sessions.messages.unsubscribe",
@@ -106,11 +106,11 @@ actor IOSChatMessageSubscriptions {
         return nil
     }
 
-    private static func decodeOpeningPage(_ data: Data) -> OChatHistoryPayload? {
+    private static func decodeOpeningPage(_ data: Data) -> AurotroneChatHistoryPayload? {
         struct Response: Decodable {
             struct History: Decodable {
                 let ok: Bool
-                let payload: OChatHistoryPayload?
+                let payload: AurotroneChatHistoryPayload?
             }
 
             let subscribed: Bool

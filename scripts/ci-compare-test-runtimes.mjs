@@ -161,7 +161,7 @@ function main() {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
     options: {
-      repo: { type: "string", default: "o/o" },
+      repo: { type: "string", default: "aurotrone/aurotrone" },
       "log-file": { type: "string" },
       "save-log": { type: "string" },
       json: { type: "boolean" },

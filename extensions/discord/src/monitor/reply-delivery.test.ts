@@ -1,8 +1,8 @@
 import { expectDefined } from "@aurotrone/normalization-core";
-import { createSubscribedSessionHarness } from "o/plugin-sdk/agent-runtime-test-contracts";
-import { isChannelPartialDeliveryError } from "o/plugin-sdk/channel-inbound";
-import { createMessageReceiptFromOutboundResults } from "o/plugin-sdk/channel-outbound";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import { createSubscribedSessionHarness } from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
+import { isChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
+import { createMessageReceiptFromOutboundResults } from "aurotrone/plugin-sdk/channel-outbound";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { beforeAll, beforeEach, expect, it, vi } from "vitest";
 import type { RequestClient } from "../internal/discord.js";
 
@@ -16,8 +16,8 @@ const sendVoiceMessageDiscordMock = vi.hoisted(() =>
   vi.fn<typeof import("../send.js").sendVoiceMessageDiscord>(),
 );
 
-vi.mock("o/plugin-sdk/channel-outbound", async (original) => ({
-  ...(await original<typeof import("o/plugin-sdk/channel-outbound")>()),
+vi.mock("aurotrone/plugin-sdk/channel-outbound", async (original) => ({
+  ...(await original<typeof import("aurotrone/plugin-sdk/channel-outbound")>()),
   sendDurableMessageBatch: sendDurableMessageBatchMock,
 }));
 
@@ -30,7 +30,7 @@ vi.mock("../send.js", async (original) => ({
 let deliverDiscordReply: typeof import("./reply-delivery.js").deliverDiscordReply;
 
 type DeliverParams = Record<string, unknown> & {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   formatting?: unknown;
   deps?: Record<string, (...args: unknown[]) => Promise<unknown>>;
 };
@@ -38,7 +38,7 @@ type DeliverParams = Record<string, unknown> & {
 const firstDeliverParams = () =>
   expectDefined(sendDurableMessageBatchMock.mock.calls[0]?.[0], "outbound batch");
 
-const cfg: OConfig = { channels: { discord: { token: "test-token" } } };
+const cfg: AurotroneConfig = { channels: { discord: { token: "test-token" } } };
 const sentMessage = { messageId: "msg-1", channelId: "channel-1" };
 
 const deliveryDefaults = {
@@ -304,7 +304,7 @@ it("passes media roots and explicit off-mode payload reply tags to shared outbou
   await deliver(replies, {
     target: "channel:202",
     replyToMode: "off",
-    mediaLocalRoots: ["/tmp/o-media"],
+    mediaLocalRoots: ["/tmp/aurotrone-media"],
   });
 
   const params = firstDeliverParams();
@@ -312,7 +312,7 @@ it("passes media roots and explicit off-mode payload reply tags to shared outbou
   expect(params).toMatchObject({
     replyToId: undefined,
     replyToMode: "off",
-    mediaAccess: { localRoots: ["/tmp/o-media"] },
+    mediaAccess: { localRoots: ["/tmp/aurotrone-media"] },
   });
 });
 

@@ -34,7 +34,7 @@ let home: string;
 
 beforeEach(() => {
   vi.clearAllMocks();
-  home = tempDirs.make("o-doctor-launchagent-");
+  home = tempDirs.make("aurotrone-doctor-launchagent-");
   mockProcessPlatform("darwin");
 });
 
@@ -59,9 +59,9 @@ async function install(label: string, disabled: boolean) {
 
 it.each([
   [undefined, "aurotrone gateway start"],
-  ["dev.o.custom", "AUROTRONE_LAUNCHD_LABEL=dev.o.custom aurotrone gateway start"],
+  ["dev.aurotrone.custom", "AUROTRONE_LAUNCHD_LABEL=dev.aurotrone.custom aurotrone gateway start"],
 ])("diagnoses disabled %s without activation", async (override, command) => {
-  const label = override ?? "ai.o.gateway";
+  const label = override ?? "ai.aurotrone.gateway";
   const env = {
     HOME: home,
     AUROTRONE_STATE_DIR: path.join(home, "state"),
@@ -89,7 +89,7 @@ it.each([
 });
 
 it("leaves an installed and enabled service unchanged", async () => {
-  const env = await install("dev.o.other-state", false);
+  const env = await install("dev.aurotrone.other-state", false);
   const ctx = createDoctorHealthFlowContext({ env, healthOk: true });
 
   await runGatewayDaemonHealth(ctx);
@@ -109,7 +109,7 @@ it.each([
   "starts a held Gateway only on an interactive Yes: %j",
   async ({ options, tty, answer, asks }) => {
     const terminal = createCliTtyMock([process.stdin]);
-    const env = await install("ai.o.prompt", true);
+    const env = await install("ai.aurotrone.prompt", true);
     try {
       for (const [key, value] of Object.entries(env)) {
         vi.stubEnv(key, value);

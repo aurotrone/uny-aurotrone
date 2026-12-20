@@ -1,4 +1,4 @@
-import { GOOGLE_VIDEO_SLOT_OMISSION } from "o/plugin-sdk/provider-transport-runtime";
+import { GOOGLE_VIDEO_SLOT_OMISSION } from "aurotrone/plugin-sdk/provider-transport-runtime";
 
 const GOOGLE_REQUEST_BYTES_EXCLUSIVE = 20_000_000;
 

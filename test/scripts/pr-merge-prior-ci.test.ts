@@ -33,7 +33,7 @@ function expectResult(
 }
 function expectNoIntent(f: Fixture) {
   expect(
-    f.git(["for-each-ref", "--format=%(refname)", "refs/o/pr-merge-outcomes/123"]),
+    f.git(["for-each-ref", "--format=%(refname)", "refs/aurotrone/pr-merge-outcomes/123"]),
   ).toBe("");
 }
 function delegate(f: ReturnType<typeof preExistingCandidate>) {
@@ -259,7 +259,7 @@ describePosix("explicit prior-CI admin landing", () => {
       state.priorCi.missingCheck = "Security Review";
       if (fault === "missing") {
         state.priorCi.nativeMissingResult = true;
-        state.restContexts = ["o/ci-gate"];
+        state.restContexts = ["aurotrone/ci-gate"];
       } else {
         state.restRequiredApp = null;
         state.priorCi.nativeResultApp = 999;
@@ -464,7 +464,7 @@ describePosix("explicit prior-CI admin landing", () => {
     expect(body).toContain(f.head);
     expect(body).toContain(landed);
     expect(body).toContain(`actual parent \`${f.base}\``);
-    expect(body).toContain(`<!-- o-merge:${refused.attempt} -->`);
+    expect(body).toContain(`<!-- aurotrone-merge:${refused.attempt} -->`);
     expect.soft(body).toContain("This attempt sent no merge request");
     expect
       .soft(body)
@@ -688,7 +688,7 @@ describePosix("explicit prior-CI admin landing", () => {
       expectResult(
         f,
         f.verifyPriorCi(f.path),
-        allowed ? undefined : "o/dependency-review approval is no longer current",
+        allowed ? undefined : "aurotrone/dependency-review approval is no longer current",
       );
     },
   );
@@ -761,10 +761,10 @@ describePosix("explicit prior-CI admin landing", () => {
     ["missing-job", "security-fast must pass independently"],
     ["duplicate-job", "security-fast must pass independently"],
     ["missing-status", "current combined CI/security status is required"],
-    ["missing-guard", "unsuccessful o/security-sensitive-review"],
-    ["failed-guard", "unsuccessful o/security-sensitive-review"],
-    ["foreign-publisher", "unsuccessful o/ci-gate"],
-    ["stale-status", "unsuccessful o/ci-gate"],
+    ["missing-guard", "unsuccessful aurotrone/security-sensitive-review"],
+    ["failed-guard", "unsuccessful aurotrone/security-sensitive-review"],
+    ["foreign-publisher", "unsuccessful aurotrone/ci-gate"],
+    ["stale-status", "unsuccessful aurotrone/ci-gate"],
     ["foreign-workflow", "successful protected Security Review publisher is required"],
     ["new-publisher-attempt", "publisher attempt identity changed"],
     ["changed-publisher-source", "publisher source differs from the current owner"],

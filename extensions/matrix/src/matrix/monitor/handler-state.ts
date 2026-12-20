@@ -1,6 +1,6 @@
-import { isDangerousNameMatchingEnabled } from "o/plugin-sdk/dangerous-name-runtime";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
-import type { RuntimeEnv } from "o/plugin-sdk/runtime";
+import { isDangerousNameMatchingEnabled } from "aurotrone/plugin-sdk/dangerous-name-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime";
 import type { CoreConfig } from "../../types.js";
 import {
   resolveMatrixAccountAllowlistConfig,

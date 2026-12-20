@@ -8,7 +8,7 @@ the platform differences listed below are retained.
 ## Swift decision table
 
 The reference selector is `selectConnectAuth` in
-[`GatewayChannel.swift`](../shared/OKit/Sources/OKit/GatewayChannel.swift).
+[`GatewayChannel.swift`](../shared/AurotroneKit/Sources/AurotroneKit/GatewayChannel.swift).
 Explicit credentials are trimmed; empty values count as absent. Evaluate these
 rows in order:
 
@@ -65,10 +65,10 @@ The lifecycle owners are `completeSuccessfulGatewayAuthHandoff` in
 
 ## Android durable handoff
 
-[`GatewaySession.kt`](app/src/main/java/ai/o/app/gateway/GatewaySession.kt)
+[`GatewaySession.kt`](app/src/main/java/ai/aurotrone/app/gateway/GatewaySession.kt)
 selects fresh bootstrap before a stored device token. The wire regression is
 `connect_prefersFreshBootstrapTokenOverStoredDeviceToken` in
-[`GatewaySessionInvokeTest.kt`](app/src/test/java/ai/o/app/gateway/GatewaySessionInvokeTest.kt).
+[`GatewaySessionInvokeTest.kt`](app/src/test/java/ai/aurotrone/app/gateway/GatewaySessionInvokeTest.kt).
 
 Stored-device-token retry requires `canRetryWithDeviceToken: true` from the
 Gateway, plus the existing endpoint trust, token-presence, and retry-budget
@@ -78,7 +78,7 @@ advice, including after a manual reconnect. The two-connect wire regression is
 `connect_requiresExplicitDeviceTokenRetryPermission`; its allowed fixture uses
 the `v2026.7.1-beta.1` rejection shape.
 
-[`DeviceAuthStore.kt`](app/src/main/java/ai/o/app/gateway/DeviceAuthStore.kt)
+[`DeviceAuthStore.kt`](app/src/main/java/ai/aurotrone/app/gateway/DeviceAuthStore.kt)
 commits each role token and its metadata together and returns the actual durable
 write result. The session records the final write result for each role in this
 hello; receipt alone and preexisting tokens do not establish fresh handoff.
@@ -90,7 +90,7 @@ A stale hello keeps its socket, but its persistence is refused; mismatch clears
 and recovery recommits follow the same stored-token rule. The wire regression is
 `bootstrapHandoff_staleStoredOperatorHelloCannotOverwriteFreshOperatorToken`.
 
-[`SecurePrefs.kt`](app/src/main/java/ai/o/app/SecurePrefs.kt) then commits
+[`SecurePrefs.kt`](app/src/main/java/ai/aurotrone/app/SecurePrefs.kt) then commits
 the existing credential bundle with only the consumed bootstrap removed. Token
 and password fields are preserved. A failed commit restores the previous
 in-memory values, because Android can publish a failed disk write in memory.
@@ -98,12 +98,12 @@ Missing roles or failed writes retain bootstrap in saved credentials and in the
 session intent; the current socket can remain connected, but a later rejected
 bootstrap requires setup repair.
 
-[`GatewayBootstrapHandoff.kt`](app/src/main/java/ai/o/app/gateway/GatewayBootstrapHandoff.kt)
+[`GatewayBootstrapHandoff.kt`](app/src/main/java/ai/aurotrone/app/gateway/GatewayBootstrapHandoff.kt)
 owns retirement authority for one connection intent. Every new runtime intent
 invalidates that authority before socket cleanup. A preference revision also
 fences every setup save/reset, including replacement with identical token bytes.
 Successful retirement clears the session's reconnect bootstrap and the active
-[`NodeRuntime.kt`](app/src/main/java/ai/o/app/NodeRuntime.kt) auth view.
+[`NodeRuntime.kt`](app/src/main/java/ai/aurotrone/app/NodeRuntime.kt) auth view.
 Reconnect and relaunch then select the stored role tokens. Revision and handoff
 state are in memory only; encrypted preference keys and serialized formats do
 not change.
@@ -122,7 +122,7 @@ so this recovery applies to that saved-credential rejection, not an inferred age
 Explicit setup input never receives this recovery permission, even if its bytes
 match a saved token. It follows bootstrap auth and surfaces rejection instead of
 falling back to old device access. The normal setup owner,
-[`MainViewModel.kt`](app/src/main/java/ai/o/app/MainViewModel.kt), drains and
+[`MainViewModel.kt`](app/src/main/java/ai/aurotrone/app/MainViewModel.kt), drains and
 resets old role credentials before saving replacement setup input; this also
 preserves the distinction across process death during setup.
 

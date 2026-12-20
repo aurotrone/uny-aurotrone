@@ -3,8 +3,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 const callGatewayFromCliMock = vi.hoisted(() => vi.fn());
 
-vi.mock("o/plugin-sdk/meeting-runtime", async (importOriginal) => {
-  const original = await importOriginal<typeof import("o/plugin-sdk/meeting-runtime")>();
+vi.mock("aurotrone/plugin-sdk/meeting-runtime", async (importOriginal) => {
+  const original = await importOriginal<typeof import("aurotrone/plugin-sdk/meeting-runtime")>();
   const adapter = original.MeetingPlatformAdapter;
   const defineBrowserMeetingPlugin: typeof adapter.defineBrowserMeetingPlugin = (spec) =>
     adapter.defineBrowserMeetingPlugin({

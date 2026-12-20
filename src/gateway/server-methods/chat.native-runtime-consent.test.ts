@@ -6,13 +6,13 @@ import {
   useNativeProcessFixture,
 } from "../../agents/harness/acp-native-process.test-support.js";
 import * as replyInitialization from "../../config/sessions/session-accessor.reset.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { listSessionEntries, upsertSessionEntry } from "../../plugin-sdk/session-store-runtime.js";
 import { readVisibleSessionTranscriptMessageEntries } from "../../plugin-sdk/session-transcript-runtime.js";
 import { rpcSourceTesting } from "../../sessions/session-lifecycle-admission.test-support.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { sharingPolicyClient } from "../session-sharing.test-utils.js";
 import { coreGatewayHandlers } from "./core-handlers.js";
@@ -26,11 +26,11 @@ vi.mock("./chat-send-admission.js", () => ({
 useNativeProcessFixture();
 
 async function withNative(
-  run: (config: OConfig, client: GatewayClient) => Promise<void>,
-  prepare?: (config: OConfig) => GatewayClient,
+  run: (config: AurotroneConfig, client: GatewayClient) => Promise<void>,
+  prepare?: (config: AurotroneConfig) => GatewayClient,
 ) {
-  await withOTestState({ label: "chat-native-consent" }, async (state) => {
-    const config: OConfig = {
+  await withAurotroneTestState({ label: "chat-native-consent" }, async (state) => {
+    const config: AurotroneConfig = {
       tools: { profile: "full", deny: ["browser"] },
       agents: {
         defaults: {
@@ -58,7 +58,7 @@ function nativeClient(scopes = ["operator.admin"], user?: string): GatewayClient
 }
 
 function sendNative(
-  config: OConfig,
+  config: AurotroneConfig,
   client: GatewayClient,
   sessionKey = "agent:main:main",
   isWebchat = true,

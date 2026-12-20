@@ -2,7 +2,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
 import { getRuntimeConfig } from "../config/io.js";
 import type { SessionEntry } from "../config/sessions.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isPersonDeviceAuthToken } from "../infra/device-pairing-token-utils.js";
 import { intersectOperatorScopes } from "../shared/operator-scope-compat.js";
 import {
@@ -55,7 +55,7 @@ import type { GatewayHttpRequestAuthOptions } from "./http-request-authority.js"
 import {
   assertRemoteControlUiIngressCurrent,
   getRemoteControlUiIngressContext,
-  isOIdBrowserChannelRequest,
+  isAurotroneIdBrowserChannelRequest,
   prepareGatewayIngressAttribution,
   PROXY_ATTRIBUTION_REQUIRED_REASON,
 } from "./ingress-attribution.js";
@@ -153,7 +153,7 @@ function resolveControlUiReadOperatorScopes(
       trustDeclaredOperatorScopes: true,
       ...authenticatedRequest,
     });
-    return authResult.oId || authResult.delegation
+    return authResult.aurotroneId || authResult.delegation
       ? scopes
       : intersectOperatorScopes(["operator.sessions.read"], scopes);
   }
@@ -205,7 +205,7 @@ async function checkHttpOperatorCredentials(
     Boolean(token) &&
     (auth.mode !== "trusted-proxy" || personalCredential) &&
     auth.mode !== "none" &&
-    ingressAttribution.kind !== "o-id-tunnel";
+    ingressAttribution.kind !== "aurotrone-id-tunnel";
   const queryKey =
     params.usesQueryToken && ingressAttribution.kind === "direct-local" && auth.mode !== "none"
       ? buildRateLimitIdentityKey(
@@ -243,7 +243,7 @@ async function checkHttpOperatorCredentials(
       personalCredential &&
       authResult.ok &&
       authResult.method === "trusted-proxy" &&
-      !authResult.oId &&
+      !authResult.aurotroneId &&
       !authResult.delegation;
     if (
       (!authResult.ok || personalProxyCredential) &&
@@ -295,7 +295,7 @@ async function checkHttpOperatorCredentials(
               : tailscaleIdentity?.login,
         );
         if (verified) {
-          if (verified.person && getHeader(params.req, "x-o-scopes") !== undefined) {
+          if (verified.person && getHeader(params.req, "x-aurotrone-scopes") !== undefined) {
             verified.scopes = intersectOperatorScopes(
               verified.scopes,
               resolveTrustedHttpOperatorScopes(params.req, { trustDeclaredOperatorScopes: true }),
@@ -524,7 +524,7 @@ export function setControlUiPluginAuthCookieForRequest(
   req: IncomingMessage,
   res: ServerResponse,
   authGeneration: string | undefined,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   authenticatedScopes: readonly string[],
   authenticatedProfileId?: string,
   pairedDeviceAccess?: import("./person-device-token.js").PairedDeviceAccess,
@@ -532,7 +532,7 @@ export function setControlUiPluginAuthCookieForRequest(
   if (hasGatewayDelegationClaim(req, cfg.gateway?.auth?.trustedProxy?.userHeader)) {
     return [];
   }
-  const basePath = isOIdBrowserChannelRequest(req) ? "" : cfg.gateway?.controlUi?.basePath;
+  const basePath = isAurotroneIdBrowserChannelRequest(req) ? "" : cfg.gateway?.controlUi?.basePath;
   const grants = listControlUiPluginTabAuthGrants(authenticatedScopes, basePath);
   if (grants.length > 0) {
     return setControlUiPluginAuthCookie(res, grants, {
@@ -667,7 +667,7 @@ export async function authorizeScopedGatewayHttpRequestOrReply(
     operatorMethod: string;
   },
 ): Promise<{
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   requestAuth: AuthorizedGatewayHttpRequest;
   operatorScopes: string[];
 } | null> {
@@ -702,7 +702,7 @@ export function resolveTrustedHttpOperatorScopes(
   const ingress = getRemoteControlUiIngressContext(req);
   if (ingress) {
     const scopes = ingress.resolvePrincipal().scopes;
-    const header = getHeader(req, "x-o-scopes");
+    const header = getHeader(req, "x-aurotrone-scopes");
     return header === undefined
       ? scopes
       : intersectOperatorScopes(
@@ -717,7 +717,7 @@ export function resolveTrustedHttpOperatorScopes(
     return [];
   }
 
-  const headerValue = getHeader(req, "x-o-scopes");
+  const headerValue = getHeader(req, "x-aurotrone-scopes");
   const scopes =
     headerValue === undefined
       ? [...CLI_DEFAULT_OPERATOR_SCOPES]
@@ -749,7 +749,7 @@ export function authorizeOpenAiCompatibleHttpModelOverride(
   req: IncomingMessage,
   requestAuth: AuthorizedGatewayHttpRequest,
 ): { allowed: true } | { allowed: false; missingScope: typeof ADMIN_SCOPE } {
-  const requestedModelOverride = normalizeOptionalString(getHeader(req, "x-o-model"));
+  const requestedModelOverride = normalizeOptionalString(getHeader(req, "x-aurotrone-model"));
   if (!requestedModelOverride || resolveOpenAiCompatibleHttpSenderIsOwner(req, requestAuth)) {
     return { allowed: true };
   }

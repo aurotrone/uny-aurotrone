@@ -6,15 +6,15 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import type { RetainedPreparedSqliteReadOnlyLocation } from "../infra/sqlite-readonly-location.types.js";
 import * as snapshotWorker from "../infra/sqlite-readonly-worker.js";
 import * as snapshots from "../infra/sqlite-snapshot-source.js";
-import { preflightODatabaseSchemas } from "./o-database-preflight.js";
-import { withOStateDatabaseReadSnapshot } from "./o-state-db-readonly.js";
+import { preflightAurotroneDatabaseSchemas } from "./aurotrone-database-preflight.js";
+import { withAurotroneStateDatabaseReadSnapshot } from "./aurotrone-state-db-readonly.js";
 
 const directories = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => vi.restoreAllMocks());
 
 it("lets Doctor cancel a pending lazy schema snapshot without blocking signal delivery", async () => {
   const env = { AUROTRONE_STATE_DIR: directories.make("doctor-lazy-cancellation-") };
-  const pathname = path.join(env.AUROTRONE_STATE_DIR, "state", "o.sqlite");
+  const pathname = path.join(env.AUROTRONE_STATE_DIR, "state", "aurotrone.sqlite");
   fs.mkdirSync(path.dirname(pathname));
   fs.writeFileSync(pathname, "pending inspection source");
   const controller = new AbortController();
@@ -39,8 +39,8 @@ it("lets Doctor cancel a pending lazy schema snapshot without blocking signal de
     };
   });
   await expect(
-    withOStateDatabaseReadSnapshot(
-      () => preflightODatabaseSchemas({ env, scope: "state", signal: controller.signal }),
+    withAurotroneStateDatabaseReadSnapshot(
+      () => preflightAurotroneDatabaseSchemas({ env, scope: "state", signal: controller.signal }),
       { env, lazy: true, signal: controller.signal },
     ),
   ).rejects.toBe(cancelled);

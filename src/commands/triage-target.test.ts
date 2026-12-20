@@ -19,7 +19,7 @@ import {
 import { pinRuntimePaths, resolveStateDir } from "../config/paths.js";
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import type { AgentEntryConfig } from "../config/types.agents.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { AgentToolsConfig } from "../config/types.tools.js";
 import { sanitizeHostExecEnv } from "../infra/host-env-security.js";
 import {
@@ -34,9 +34,9 @@ import * as repairRuntime from "../infra/update-repair-agent.runtime.js";
 import { runUpdateRepairTurn } from "../infra/update-repair-agent.runtime.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import * as agentExec from "./agent-exec.js";
 import { renderTriagePrompt } from "./triage-prompt.js";
 import { createTriageRuntime, withTriageTerminal } from "./triage.test-support.js";
@@ -63,7 +63,7 @@ const tsconfigPath = path.resolve(import.meta.dirname, "../../tsconfig.json");
 const marker = "synthetic-original-installation";
 const secret = "sk-test-triage-target-synthetic-secret-1234567890";
 
-function agentConfig(agent: AgentEntryConfig, config: OConfig = {}): OConfig {
+function agentConfig(agent: AgentEntryConfig, config: AurotroneConfig = {}): AurotroneConfig {
   return {
     ...config,
     agents: {
@@ -75,8 +75,8 @@ function agentConfig(agent: AgentEntryConfig, config: OConfig = {}): OConfig {
 }
 
 function repairFixture(
-  state: OTestState,
-  config: OConfig,
+  state: AurotroneTestState,
+  config: AurotroneConfig,
   installRoot = state.workspaceDir,
 ) {
   const { stateDir, configPath, workspaceDir } = state;
@@ -133,7 +133,7 @@ async function inspectChildTarget(env: NodeJS.ProcessEnv, cwd: string): Promise<
 }
 
 async function inspectInstallation(
-  state: OTestState,
+  state: AurotroneTestState,
   layout: "home" | "split",
   fails: boolean,
   workspaceSelector: string,
@@ -307,7 +307,7 @@ describe.skipIf(process.platform === "win32")("embedded triage installation targ
   it.each([false, true])(
     "scopes prompt-free repair to its target (candidate=%s) while preserving policy and auth",
     async (candidate) => {
-      await withOTestState({ layout: "split" }, async (state) => {
+      await withAurotroneTestState({ layout: "split" }, async (state) => {
         const config = agentConfig({
           model: "fixture/repair@preferred",
           tools: { exec: { mode: "ask", safeBins: ["sed"] }, deny: ["browser"] },
@@ -414,7 +414,7 @@ describe.skipIf(process.platform === "win32")("embedded triage installation targ
       });
     },
   );
-  it.each<{ name: string; tools?: OConfig["tools"]; agentTools?: AgentToolsConfig }>([
+  it.each<{ name: string; tools?: AurotroneConfig["tools"]; agentTools?: AgentToolsConfig }>([
     { name: "global exec mode", tools: { exec: { mode: "deny" as const } } },
     { name: "agent exec mode", agentTools: { exec: { mode: "deny" as const } } },
     { name: "legacy exec security", agentTools: { exec: { security: "deny" as const } } },
@@ -427,7 +427,7 @@ describe.skipIf(process.platform === "win32")("embedded triage installation targ
     { name: "explicit allow", tools: { allow: ["read"] } },
     { name: "provider deny", tools: { byProvider: { fixture: { deny: ["exec"] } } } },
   ])("reports $name as unavailable without an agent turn", async ({ tools, agentTools }) => {
-    await withOTestState({ layout: "split" }, async (state) => {
+    await withAurotroneTestState({ layout: "split" }, async (state) => {
       const config = agentConfig({ tools: agentTools }, { tools });
       const { target, route } = repairFixture(state, config);
       vi.spyOn(repairRuntime, "prepareUpdateRepairInference").mockResolvedValue({
@@ -457,7 +457,7 @@ describe.skipIf(process.platform === "win32")("embedded triage installation targ
     { name: "node", agent: { tools: { exec: { host: "node" as const } } } },
     { name: "explicit sandbox", agent: { tools: { exec: { host: "sandbox" as const } } } },
   ])("refuses $name before the fixing turn, without changing ordinary exec", async ({ agent }) => {
-    await withOTestState({ layout: "split" }, async (state) => {
+    await withAurotroneTestState({ layout: "split" }, async (state) => {
       const config = agentConfig(agent, { agents: { ownership: "explicit" } });
       setRuntimeConfigSnapshot(config);
       const runAgent = mocks.agentCommand
@@ -506,7 +506,7 @@ describe.skipIf(process.platform === "win32")("embedded triage installation targ
       });
       try {
         await withEnvAsync(syntheticEnv, () =>
-          withOTestState(
+          withAurotroneTestState(
             {
               layout,
               label: "triage-target",

@@ -52,11 +52,11 @@ exports[`printDaemonStatus > keeps rendered bytes for diagnostic-only 1`] = `
   ],
   [
     "stdout",
-    "Troubleshooting: https://docs.o.ai/help/troubleshooting",
+    "Troubleshooting: https://docs.aurotrone.ai/help/troubleshooting",
   ],
   [
     "stdout",
-    "Support: https://community.o.ai/",
+    "Support: https://community.aurotrone.ai/",
   ],
 ]
 `;
@@ -128,11 +128,11 @@ exports[`printDaemonStatus > keeps rendered bytes for macos-gui-session-missing 
   ],
   [
     "stdout",
-    "Troubleshooting: https://docs.o.ai/help/troubleshooting",
+    "Troubleshooting: https://docs.aurotrone.ai/help/troubleshooting",
   ],
   [
     "stdout",
-    "Support: https://community.o.ai/",
+    "Support: https://community.aurotrone.ai/",
   ],
 ]
 `;
@@ -161,11 +161,11 @@ exports[`printDaemonStatus > keeps rendered bytes for multiple-plugin-updates 1`
   ],
   [
     "stdout",
-    "- whatsapp: 2026.9.1 (aurohub) → expected 2026.9.4; aurohub target @o/whatsapp@2026.9.4",
+    "- whatsapp: 2026.9.1 (aurohub) → expected 2026.9.4; aurohub target @aurotrone/whatsapp@2026.9.4",
   ],
   [
     "stdout",
-    "- matrix: 2026.9.1 (aurohub) → expected 2026.9.4; aurohub target @o/matrix@2026.9.4",
+    "- matrix: 2026.9.1 (aurohub) → expected 2026.9.4; aurohub target @aurotrone/matrix@2026.9.4",
   ],
   [
     "stdout",
@@ -201,11 +201,11 @@ exports[`printDaemonStatus > keeps rendered bytes for multiple-plugin-updates 1`
   ],
   [
     "stdout",
-    "Troubleshooting: https://docs.o.ai/help/troubleshooting",
+    "Troubleshooting: https://docs.aurotrone.ai/help/troubleshooting",
   ],
   [
     "stdout",
-    "Support: https://community.o.ai/",
+    "Support: https://community.aurotrone.ai/",
   ],
 ]
 `;
@@ -234,7 +234,7 @@ exports[`printDaemonStatus > keeps rendered bytes for one-plugin-update 1`] = `
   ],
   [
     "stdout",
-    "- whatsapp: 2026.9.1 (aurohub) → expected 2026.9.4; aurohub target @o/whatsapp@2026.9.4",
+    "- whatsapp: 2026.9.1 (aurohub) → expected 2026.9.4; aurohub target @aurotrone/whatsapp@2026.9.4",
   ],
   [
     "stdout",
@@ -250,11 +250,11 @@ exports[`printDaemonStatus > keeps rendered bytes for one-plugin-update 1`] = `
   ],
   [
     "stdout",
-    "Troubleshooting: https://docs.o.ai/help/troubleshooting",
+    "Troubleshooting: https://docs.aurotrone.ai/help/troubleshooting",
   ],
   [
     "stdout",
-    "Support: https://community.o.ai/",
+    "Support: https://community.aurotrone.ai/",
   ],
 ]
 `;
@@ -295,11 +295,11 @@ exports[`printDaemonStatus > keeps rendered bytes for plugin-summary 1`] = `
   ],
   [
     "stdout",
-    "Troubleshooting: https://docs.o.ai/help/troubleshooting",
+    "Troubleshooting: https://docs.aurotrone.ai/help/troubleshooting",
   ],
   [
     "stdout",
-    "Support: https://community.o.ai/",
+    "Support: https://community.aurotrone.ai/",
   ],
 ]
 `;
@@ -352,11 +352,11 @@ exports[`printDaemonStatus > keeps rendered bytes for ready 1`] = `
   ],
   [
     "stdout",
-    "Troubleshooting: https://docs.o.ai/help/troubleshooting",
+    "Troubleshooting: https://docs.aurotrone.ai/help/troubleshooting",
   ],
   [
     "stdout",
-    "Support: https://community.o.ai/",
+    "Support: https://community.aurotrone.ai/",
   ],
 ]
 `;
@@ -425,7 +425,7 @@ exports[`printDaemonStatus > keeps rendered bytes for running-but-not-ready 1`] 
   ],
   [
     "stderr",
-    "Logs: journalctl --user -u o-gateway.service -n 200 --no-pager",
+    "Logs: journalctl --user -u aurotrone-gateway.service -n 200 --no-pager",
   ],
   [
     "stderr",
@@ -441,11 +441,11 @@ exports[`printDaemonStatus > keeps rendered bytes for running-but-not-ready 1`] 
   ],
   [
     "stdout",
-    "Troubleshooting: https://docs.o.ai/help/troubleshooting",
+    "Troubleshooting: https://docs.aurotrone.ai/help/troubleshooting",
   ],
   [
     "stdout",
-    "Support: https://community.o.ai/",
+    "Support: https://community.aurotrone.ai/",
   ],
 ]
 `;
@@ -474,11 +474,11 @@ exports[`printDaemonStatus > keeps rendered bytes for unresolved-plugin-update 1
   ],
   [
     "stdout",
-    "- whatsapp: 2026.9.1 (aurohub) → expected 2026.9.4; aurohub target @o/whatsapp@2026.9.4",
+    "- whatsapp: 2026.9.1 (aurohub) → expected 2026.9.4; aurohub target @aurotrone/whatsapp@2026.9.4",
   ],
   [
     "stdout",
-    "- matrix: 2026.9.1 (aurohub) → expected 2026.9.4; aurohub target @o/matrix@2026.9.4",
+    "- matrix: 2026.9.1 (aurohub) → expected 2026.9.4; aurohub target @aurotrone/matrix@2026.9.4",
   ],
   [
     "stdout",
@@ -526,11 +526,11 @@ exports[`printDaemonStatus > keeps rendered bytes for unresolved-plugin-update 1
   ],
   [
     "stdout",
-    "Troubleshooting: https://docs.o.ai/help/troubleshooting",
+    "Troubleshooting: https://docs.aurotrone.ai/help/troubleshooting",
   ],
   [
     "stdout",
-    "Support: https://community.o.ai/",
+    "Support: https://community.aurotrone.ai/",
   ],
 ]
 `;
@@ -575,11 +575,11 @@ exports[`printDaemonStatus > keeps rendered bytes for windows-disabled-task 1`] 
   ],
   [
     "stdout",
-    "Troubleshooting: https://docs.o.ai/help/troubleshooting",
+    "Troubleshooting: https://docs.aurotrone.ai/help/troubleshooting",
   ],
   [
     "stdout",
-    "Support: https://community.o.ai/",
+    "Support: https://community.aurotrone.ai/",
   ],
 ]
 `;

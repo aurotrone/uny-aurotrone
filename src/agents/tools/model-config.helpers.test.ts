@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { withPluginMetadataSnapshotScope } from "../../plugins/current-plugin-metadata-snapshot.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
 import type { AuthProfileCredential, AuthProfileStore } from "../auth-profiles/types.js";
@@ -35,7 +35,7 @@ vi.mock("../model-auth.js", async (importOriginal) => {
 
 const MODEL = "gpt-5.5";
 
-function providerConfig(provider = "hatchery", key = "sk-configured"): OConfig {
+function providerConfig(provider = "hatchery", key = "sk-configured"): AurotroneConfig {
   const entry = {
     baseUrl: provider === "openai" ? "https://api.openai.com/v1" : "https://example.com/v1",
     apiKey: key,
@@ -104,7 +104,7 @@ afterEach(() => {
 
 describe("hasProviderAuthForTool", () => {
   it("does not select direct or subscription agent credentials for plugin scope", () => {
-    const cfg: OConfig = {};
+    const cfg: AurotroneConfig = {};
     const metadata = createPluginMetadataSnapshotFixture({
       plugins: [
         {
@@ -127,7 +127,7 @@ describe("hasProviderAuthForTool", () => {
     );
   });
   it("accepts env-key plugin provider auth only when config reaches env resolution", () => {
-    const cfg = { models: { providers: {} } } as OConfig;
+    const cfg = { models: { providers: {} } } as AurotroneConfig;
     expect(hasProviderAuthForTool({ provider: "acme", cfg, workspaceDir: "/ws" })).toBe(true);
     expect(authMocks.resolveEnvApiKey).toHaveBeenCalledWith("acme", undefined, {
       config: cfg,
@@ -196,7 +196,7 @@ describe("resolveOpenAiImageMediaCandidate", () => {
     ).toEqual(drop);
   });
 
-  it.each<[string, Profiles, Decision, OConfig?]>([
+  it.each<[string, Profiles, Decision, AurotroneConfig?]>([
     ["token-only subscription", { "openai:token": token("openai") }, codexSubstitute],
     ["direct API key", { "openai:api-key": apiKey("openai") }, openAiKeep],
     [

@@ -38,13 +38,13 @@ function createEntry(name: string, description = name): SkillEntry {
       description,
       filePath: `/app/skills/${name}/SKILL.md`,
       baseDir: `/app/skills/${name}`,
-      source: "o-workspace",
+      source: "aurotrone-workspace",
     }),
     frontmatter: {},
   };
 }
 
-const promptWorkspace = "/tmp/o";
+const promptWorkspace = "/tmp/aurotrone";
 const snapshotOf = (entries: SkillEntry[]) => buildSkillSnapshot(promptWorkspace, { entries });
 const resolve = (params: Omit<Parameters<typeof resolveSkillsPrompt>[0], "workspaceDir">) =>
   resolveSkillsPrompt({ workspaceDir: promptWorkspace, ...params });
@@ -189,7 +189,7 @@ describe("resolveSkillsPrompt", () => {
   });
 
   it("preserves captured skill content during degraded prompt filtering", async () => {
-    const workspaceDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-skill-prompt-"));
+    const workspaceDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-skill-prompt-"));
     const write = (name: string, description: string) =>
       writeSkill({ dir: path.join(workspaceDir, "skills", name), name, description });
     await write("cold-skill", "Captured cold");

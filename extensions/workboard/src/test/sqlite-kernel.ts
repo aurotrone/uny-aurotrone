@@ -1,5 +1,5 @@
-import { resolveRuntimeWorkerUrl } from "o/plugin-sdk/process-runtime";
-import { readSqliteDatabaseWriteTokenForPath } from "o/plugin-sdk/sqlite-runtime";
+import { resolveRuntimeWorkerUrl } from "aurotrone/plugin-sdk/process-runtime";
+import { readSqliteDatabaseWriteTokenForPath } from "aurotrone/plugin-sdk/sqlite-runtime";
 import type { WorkboardKeyedStore } from "../persistence-types.js";
 import { workboardSqliteBackendEntrypoint } from "../sqlite-backend-entrypoint.test-support.js";
 import {

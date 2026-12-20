@@ -13,18 +13,18 @@ import {
 import { openNodeSqliteDatabase } from "../../infra/node-sqlite.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import {
-  closeOAgentDatabaseByPathAsync as closeDatabase,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
-import * as executionOwner from "../../state/o-agent-execution.js";
+  closeAurotroneAgentDatabaseByPathAsync as closeDatabase,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
+import * as executionOwner from "../../state/aurotrone-agent-execution.js";
 import {
-  runOAgentWorkerWrite as runWorkerWrite,
-  runOAgentWriteAdmission as holdWriter,
-} from "../../state/o-agent-write-admission.js";
+  runAurotroneAgentWorkerWrite as runWorkerWrite,
+  runAurotroneAgentWriteAdmission as holdWriter,
+} from "../../state/aurotrone-agent-write-admission.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { loadSessionEntryForAdmission as loadAdmission } from "./session-accessor.sqlite-entry-admission.js";
 import {
   loadSessionEntry,
@@ -41,12 +41,12 @@ import {
 import { addSessionMember } from "./session-sharing-store.native.js";
 import { promptReport } from "./system-prompt-report.test-support.js";
 
-let state: OTestState;
+let state: AurotroneTestState;
 const noop = () => {};
 const revoked = /released|closed|revoked/iu;
 const requestFor = (scope: SessionAccessScope) => ({ sessionKeys: [scope.sessionKey] });
 beforeAll(async () => {
-  state = await createOTestState({ scenario: "minimal" });
+  state = await createAurotroneTestState({ scenario: "minimal" });
 });
 afterAll(async () => {
   await state.cleanup();
@@ -61,7 +61,7 @@ function fixture(name: string) {
   };
   const entry = { sessionId: name, lifecycleRevision: "original", updatedAt: 1 };
   seed(scope, entry);
-  const database = openOAgentDatabase(toDatabaseOptions(resolveSqliteScope(scope)));
+  const database = openAurotroneAgentDatabase(toDatabaseOptions(resolveSqliteScope(scope)));
   return { scope, entry, database };
 }
 
@@ -80,9 +80,9 @@ async function startGatedRead(scope: SessionAccessScope, assertCurrent = noop) {
   const entered = createTestCheckpoint();
   const release = createDeferredCore();
   let armed = false;
-  const capture = executionOwner.captureOAgentDatabaseExecutionAsync;
+  const capture = executionOwner.captureAurotroneAgentDatabaseExecutionAsync;
   const intercept = vi
-    .spyOn(executionOwner, "captureOAgentDatabaseExecutionAsync")
+    .spyOn(executionOwner, "captureAurotroneAgentDatabaseExecutionAsync")
     .mockImplementation(async (...args) => {
       const execution = await capture(...args);
       const runExisting = execution.runExisting.bind(execution);
@@ -414,7 +414,7 @@ it("refuses malformed folded candidate state while retaining the healthy request
   seed(scope, { sessionId: "healthy", updatedAt: 1 });
   seed({ ...scope, sessionKey: folded }, { sessionId: "broken", updatedAt: 1 });
   expect(loadExact(scope)?.entry.sessionId).toBe("healthy");
-  const database = openOAgentDatabase(scope);
+  const database = openAurotroneAgentDatabase(scope);
   const { reader } = await admitCohort(scope);
   const read = () =>
     reader.withRead(requestFor(scope), noop, (cohort) =>

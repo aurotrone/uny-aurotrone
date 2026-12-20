@@ -19,7 +19,7 @@ import { createAgentIdentityCapability } from "../lib/agents/identity.ts";
 import { createAgentCapability } from "../lib/agents/index.ts";
 import type { ChannelCapability, createChannelCapability } from "../lib/channels/index.ts";
 import { createRuntimeConfigCapability } from "../lib/config/runtime-config-capability.ts";
-import { landDueMemberOnNewSession } from "../lib/o-id/member-welcome.ts";
+import { landDueMemberOnNewSession } from "../lib/aurotrone-id/member-welcome.ts";
 import { createSessionCapability } from "../lib/sessions/index.ts";
 import { openPreferredApplicationSession } from "../lib/sessions/route-navigation.ts";
 import { parseAgentSessionKey } from "../lib/sessions/session-key.ts";
@@ -593,7 +593,7 @@ export function bootstrapApplication(
         () => {
           let stopLanding: (() => void) | undefined;
           const start = () => {
-            if (!stopLanding && startsApplicationRouter && config.current.oIdEnabled) {
+            if (!stopLanding && startsApplicationRouter && config.current.aurotroneIdEnabled) {
               stopLanding = landDueMemberOnNewSession(gateway, {
                 isDefaultLanding: async () =>
                   firstRunDefaultLanding &&

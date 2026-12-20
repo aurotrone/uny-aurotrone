@@ -20,7 +20,7 @@ vi.mock(import("./abort-operation.js"), async (importOriginal) => ({
   stopSubagentsForRequester: stopChildren,
 }));
 
-const dirs = createSuiteTempRootTracker({ prefix: "o-stop-reply-" });
+const dirs = createSuiteTempRootTracker({ prefix: "aurotrone-stop-reply-" });
 const sessionKey = "agent:main:slack:group:g12345678";
 
 beforeAll(() => dirs.setup());

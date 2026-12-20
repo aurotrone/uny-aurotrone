@@ -25,23 +25,23 @@ import {
   recordUpdateRunStep,
 } from "../infra/update-run-ledger.js";
 import { buildUpdateDoctorEnv } from "../infra/update-runner-doctor.js";
-import { persistAgentSchemaMetadata } from "../state/o-agent-db-metadata-write.js";
+import { persistAgentSchemaMetadata } from "../state/aurotrone-agent-db-metadata-write.js";
 import {
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
   AUROTRONE_AGENT_SCHEMA_VERSION,
-} from "../state/o-agent-db.js";
-import { removeCanonicalValidationFromHistoricalAgentFixture } from "../state/o-agent-db.test-support.js";
-import { restoreEmptyV21StorageForHistoricalFixture } from "../state/o-agent-schema-v21.test-support.js";
+} from "../state/aurotrone-agent-db.js";
+import { removeCanonicalValidationFromHistoricalAgentFixture } from "../state/aurotrone-agent-db.test-support.js";
+import { restoreEmptyV21StorageForHistoricalFixture } from "../state/aurotrone-agent-schema-v21.test-support.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { VERSION } from "../version.js";
 import {
   createBuiltRuntime,
@@ -92,7 +92,7 @@ export function registerLegacyDriverTests(modes: readonly LegacyDriverMode[]) {
     return createBuiltRuntime(root, undefined, { copyDirectories: true, emptyExtensions: true });
   }
 
-  async function runDriver(mode: LegacyDriverMode, state: OTestState) {
+  async function runDriver(mode: LegacyDriverMode, state: AurotroneTestState) {
     await state.writeConfig({
       plugins: { enabled: false },
       agents: {
@@ -101,12 +101,12 @@ export function registerLegacyDriverTests(modes: readonly LegacyDriverMode[]) {
       },
       gateway: { mode: "local", auth: { mode: "none" } },
     });
-    const agentPath = openOAgentDatabase({ agentId: "main" }).path;
-    const sharedPath = openOStateDatabase().path;
+    const agentPath = openAurotroneAgentDatabase({ agentId: "main" }).path;
+    const sharedPath = openAurotroneStateDatabase().path;
     const run = createUpdateRun({ trigger: "cli", before: { version: "2026.9.2" } });
     recordUpdateRunStep(run.runId, { step: "aurotrone doctor", status: "in_progress" });
-    closeOAgentDatabasesForTest();
-    closeOStateDatabaseForTest();
+    closeAurotroneAgentDatabasesForTest();
+    closeAurotroneStateDatabaseForTest();
     {
       using legacy = new DatabaseSync(agentPath);
       restoreEmptyV21StorageForHistoricalFixture(legacy);
@@ -137,13 +137,13 @@ export function registerLegacyDriverTests(modes: readonly LegacyDriverMode[]) {
     let runtimeRoot = managed
       ? createRollbackRuntime(state.root)
       : (unmanagedRollbackRuntimeRoot ??= createRollbackRuntime(
-          fs.realpathSync(tempDirs.createTempDir("o-doctor-rollback-runtime-")),
+          fs.realpathSync(tempDirs.createTempDir("aurotrone-doctor-rollback-runtime-")),
         ));
     let managedRoot = runtimeRoot;
     if (relocatesRuntime) {
       const project = state.path("pnpm", "global", "5");
       const packageRoot = (version: string) =>
-        path.join(project, ".pnpm", `o@${version}`, "node_modules", "aurotrone");
+        path.join(project, ".pnpm", `aurotrone@${version}`, "node_modules", "aurotrone");
       const previous = packageRoot("2026.9.2");
       const current = packageRoot(VERSION);
       fs.mkdirSync(path.dirname(current), { recursive: true });
@@ -324,7 +324,7 @@ export function registerLegacyDriverTests(modes: readonly LegacyDriverMode[]) {
   it.each(modes)(
     "keeps the shipped 9.2 rollback window read-only and validates private state: %s",
     (mode) =>
-      withOTestState(
+      withAurotroneTestState(
         {
           scenario: "minimal",
           env: {
@@ -351,7 +351,7 @@ export function registerLegacyHeartbeatDriverTests() {
   let runtimeRoot: string;
   beforeAll(() => {
     runtimeRoot = createBuiltRuntime(
-      fs.realpathSync(dirs.createTempDir("o-heartbeat-driver-runtime-")),
+      fs.realpathSync(dirs.createTempDir("aurotrone-heartbeat-driver-runtime-")),
       undefined,
       { emptyExtensions: true },
     );
@@ -367,7 +367,7 @@ export function registerLegacyHeartbeatDriverTests() {
   ])(
     "migrates heartbeat with $version updater markers (config=$explicitConfig, fix=$repair)",
     async ({ version, explicitConfig, repair }) => {
-      await withOTestState(
+      await withAurotroneTestState(
         {
           scenario: "minimal",
           env: {
@@ -411,7 +411,7 @@ export function registerLegacyHeartbeatDriverTests() {
             gateway: { mode: "local", auth: { mode: "none" } },
           });
           const original = fs.readFileSync(state.configPath, "utf8");
-          const databasePath = openOStateDatabase().path;
+          const databasePath = openAurotroneStateDatabase().path;
           if (!explicitConfig || repair) {
             const monitor = makeCronJob({
               id: "published-monitor",
@@ -425,7 +425,7 @@ export function registerLegacyHeartbeatDriverTests() {
               version: 1,
               jobs: [monitor],
             });
-            await closeOStateDatabaseAsync();
+            await closeAurotroneStateDatabaseAsync();
             using legacy = new DatabaseSync(databasePath);
             const row = legacy
               .prepare("SELECT job_json FROM cron_jobs WHERE job_id = ?")
@@ -438,7 +438,7 @@ export function registerLegacyHeartbeatDriverTests() {
               )
               .run(JSON.stringify(definition), monitor.id);
           } else {
-            await closeOStateDatabaseAsync();
+            await closeAurotroneStateDatabaseAsync();
           }
           const jobsQuery = "SELECT * FROM cron_jobs ORDER BY store_key, sort_order, job_id";
           const [originalJobs] = queryAgent(databasePath, [jobsQuery]);

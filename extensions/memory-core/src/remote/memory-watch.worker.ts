@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import path from "node:path";
 import type { MessagePort } from "node:worker_threads";
-import { formatErrorMessage, toErrorObject } from "o/plugin-sdk/error-runtime";
+import { formatErrorMessage, toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
 import { MemoryFileWatcher } from "../memory/file-watcher.js";
 import type { LocalWatchCommand, LocalWatchEvent } from "../memory/local-watch-protocol.js";
 

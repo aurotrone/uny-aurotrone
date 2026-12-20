@@ -11,11 +11,11 @@ title: "Database layout"
 
 | Scope                    | Default path                                               | Contents                                                                                                        |
 | ------------------------ | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Global control plane     | `~/.aurotrone/state/o.sqlite`                        | Shared configuration state, registries, approvals, plugin state, and shared runtime state                       |
-| Per-agent data plane     | `~/.aurotrone/agents/<agentId>/agent/o-agent.sqlite` | Sessions, transcripts, memory indexes, auth state, conversation state, and agent-scoped runtime state           |
+| Global control plane     | `~/.aurotrone/state/aurotrone.sqlite`                        | Shared configuration state, registries, approvals, plugin state, and shared runtime state                       |
+| Per-agent data plane     | `~/.aurotrone/agents/<agentId>/agent/aurotrone-agent.sqlite` | Sessions, transcripts, memory indexes, auth state, conversation state, and agent-scoped runtime state           |
 | Local client credentials | `<resolved-client-root>/client/credentials.sqlite`         | Client private identities, device and Gateway-scoped token caches, native socket secrets, and migration receipt |
 
-The client root is local even when the Gateway uses PostgreSQL or runs remotely. CLI clients normally use the selected state directory. The macOS app uses `~/Library/Application Support/O` and its exec-host state root. iOS and its extensions use their application containers. See [client migration and recovery](/reference/database-schemas/versioning#local-client-credentials).
+The client root is local even when the Gateway uses PostgreSQL or runs remotely. CLI clients normally use the selected state directory. The macOS app uses `~/Library/Application Support/Aurotrone` and its exec-host state root. iOS and its extensions use their application containers. See [client migration and recovery](/reference/database-schemas/versioning#local-client-credentials).
 
 On Windows, plain drive or UNC paths and their extended-length (`\\?\`) spellings identify the same database.
 
@@ -78,7 +78,7 @@ Look for `database page-cache residency` in the journal. Sampling needs write pe
 
 ### Session reactions
 
-The per-agent `session_reactions` table stores message reactions, keyed by `session_key`, `session_id`, `message_id`, `emoji`, and `identity_id`, with an optional label and creation time. `message_id` is the transcript event ID shown as `__o.id`. Reactions never change transcripts. They are deleted with their session, and a reset leaves the old instance's reactions inactive. Do not treat the table as secret storage. A downgrade keeps the table but disables Control UI reactions.
+The per-agent `session_reactions` table stores message reactions, keyed by `session_key`, `session_id`, `message_id`, `emoji`, and `identity_id`, with an optional label and creation time. `message_id` is the transcript event ID shown as `__aurotrone.id`. Reactions never change transcripts. They are deleted with their session, and a reset leaves the old instance's reactions inactive. Do not treat the table as secret storage. A downgrade keeps the table but disables Control UI reactions.
 
 ### Session run outcomes and liveness
 
@@ -100,7 +100,7 @@ A scheduled run placed under a parent session stores an optional private `schedu
 
 ### User-turn model prompt projections
 
-A stored user message may include the private field `__o.modelPromptProjection: { version: 1, text: string }`. It holds the first model-facing text, including text added or replaced by prompt hooks, so a replay sends the same prompt. `content` keeps the original user text.
+A stored user message may include the private field `__aurotrone.modelPromptProjection: { version: 1, text: string }`. It holds the first model-facing text, including text added or replaced by prompt hooks, so a replay sends the same prompt. `content` keeps the original user text.
 
 **The projection is stored without secret masking.** It never changes after capture. Compaction removes it with its source message.
 
@@ -245,7 +245,7 @@ Do not delete a reservation to clear a provider error: it is the recovery record
 
 ## Package-publication recovery receipt
 
-A package-only update keeps one recovery record in the `package_activation` table of `<installation-parent>/.o.package-activation-<install-key-hash>.control/operation.sqlite`, next to its `recovery.mjs` helper. This is not the shared state database. A finished operation leaves one small completion receipt. Legacy journal layouts are refused and stay with the version that created them.
+A package-only update keeps one recovery record in the `package_activation` table of `<installation-parent>/.aurotrone.package-activation-<install-key-hash>.control/operation.sqlite`, next to its `recovery.mjs` helper. This is not the shared state database. A finished operation leaves one small completion receipt. Legacy journal layouts are refused and stay with the version that created them.
 
 ## Immutable installation preparation
 
@@ -270,7 +270,7 @@ Descriptor version 3 may include an inspection-only policy. It records intended 
 
 Each pin has a full commit `sha` and the recorded directory `identity`. `keepVerifiedGenerations` counts the most recently verified generations.
 
-The current package manifest does not advertise version 3, so installing it does not enable inspection. Adoption needs an installed build whose `package.json` declares `o.immutableInstallDescriptorVersion: 3`. Then pass `--inspect-release-retention` with `--enable-activation --previous-updater-stopped` and the original installation bindings. Do not add the marker manually. Adoption keeps the previous launcher as `o-gateway.v2`.
+The current package manifest does not advertise version 3, so installing it does not enable inspection. Adoption needs an installed build whose `package.json` declares `aurotrone.immutableInstallDescriptorVersion: 3`. Then pass `--inspect-release-retention` with `--enable-activation --previous-updater-stopped` and the original installation bindings. Do not add the marker manually. Adoption keeps the previous launcher as `aurotrone-gateway.v2`.
 
 The control database stores the inventory:
 

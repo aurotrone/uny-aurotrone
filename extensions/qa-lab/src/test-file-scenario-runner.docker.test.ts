@@ -45,7 +45,7 @@ const commandResult = (exitCode = 0, stdout = "", stderr = "") => ({ exitCode, s
 
 function candidateManifest(repoRoot?: string, registry = false, packageName = "candidate.tgz") {
   return {
-    schema: "o.qa-docker-candidate/v1",
+    schema: "aurotrone.qa-docker-candidate/v1",
     schemaVersion: 1,
     sourceSha: "a".repeat(40),
     candidate: repoRoot
@@ -140,7 +140,7 @@ it("prepares the exact Docker lane union in a sanitized bound environment", asyn
     expect(command.env).not.toHaveProperty("AUROTRONE_DOCKER_ALL_BUILD");
     expect(command.env).not.toHaveProperty("AUROTRONE_CURRENT_PACKAGE_TGZ");
     expect(command.env).not.toHaveProperty("AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR");
-    return writeDockerCandidateManifest(command, candidateManifest(repoRoot, true, "o.tgz"));
+    return writeDockerCandidateManifest(command, candidateManifest(repoRoot, true, "aurotrone.tgz"));
   });
   const env = await prepare(repoRoot, {
     env: {
@@ -166,7 +166,7 @@ it("prepares the exact Docker lane union in a sanitized bound environment", asyn
     KEEP_ME: "yes",
     AUROTRONE_DOCKER_E2E_REPO_ROOT: repoRoot,
     AUROTRONE_DOCKER_E2E_SELECTED_SHA: "a".repeat(40),
-    AUROTRONE_CURRENT_PACKAGE_TGZ: path.join(repoRoot, "o.tgz"),
+    AUROTRONE_CURRENT_PACKAGE_TGZ: path.join(repoRoot, "aurotrone.tgz"),
     AUROTRONE_CURRENT_PACKAGE_VERSION: "2026.8.1",
     AUROTRONE_CURRENT_PACKAGE_SHA256: "b".repeat(64),
     AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR: path.join(repoRoot, "registry"),

@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { prepareModelPromptProjection } from "../sessions/user-turn-transcript.message.js";
-import { STOPPED_PARTIAL_MODEL_TAG } from "../shared/transcript-only-o-assistant.js";
+import { STOPPED_PARTIAL_MODEL_TAG } from "../shared/transcript-only-aurotrone-assistant.js";
 import { validateAnthropicTurns, validateGeminiTurns } from "./embedded-agent-helpers/turns.js";
 import { castAgentMessages as asMessages } from "./test-helpers/agent-message-fixtures.js";
 import { textToolResult } from "./test-helpers/sparse-transcript.test-support.js";
@@ -56,7 +56,7 @@ it("merges a stopped partial into a neighbouring reply without its zero usage or
     model: "gateway-injected",
     usage: { input: 0, output: 0 },
     stopReason: "stop",
-    oAbort: { aborted: true, origin: "rpc", runId: "run-1" },
+    aurotroneAbort: { aborted: true, origin: "rpc", runId: "run-1" },
   };
   expect(validateGeminiTurns(asMessages([reply, stopped]))).toEqual([
     {
@@ -102,7 +102,7 @@ it.each([0, 1] as const)(
       user("before"),
       user("after"),
     ];
-    const invalid = { ...messages[index], __o: { modelPromptProjection: { version: 99 } } };
+    const invalid = { ...messages[index], __aurotrone: { modelPromptProjection: { version: 99 } } };
     messages[index] = invalid;
     expect(validateAnthropicTurns(asMessages(messages))).toMatchObject([
       { role: "user", content: [text("before"), text("after")] },

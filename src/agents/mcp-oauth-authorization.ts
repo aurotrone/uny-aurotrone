@@ -1,5 +1,5 @@
-import { withOStateLeaseAsync } from "../state/o-state-lease.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { withAurotroneStateLeaseAsync } from "../state/aurotrone-state-lease.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import { McpConnectionAuthorityError } from "./mcp-connection-authority-error.js";
 import type { McpConnectionAuthority } from "./mcp-connection-authority.types.js";
 import {
@@ -16,7 +16,7 @@ export async function captureMcpOAuthAuthorization(params: {
 }): Promise<McpConnectionAuthority> {
   const storeKey = params.identity.storeKey;
   const assertCaller = params.assertCurrent;
-  const context = captureOStateWorkerContext();
+  const context = captureAurotroneStateWorkerContext();
   const assertSource = () => {
     assertCaller();
     try {
@@ -50,7 +50,7 @@ export async function captureMcpOAuthAuthorization(params: {
       throw new McpConnectionAuthorityError("retired");
     }
     if (!store.authorizationId) {
-      await withOStateLeaseAsync(
+      await withAurotroneStateLeaseAsync(
         { scope: "core:mcp-oauth", key: storeKey, leaseMs: 60_000, waitMs: 30_000 },
         context,
         (lease) =>

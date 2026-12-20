@@ -1,5 +1,5 @@
-import { resolveMergedModelProviderConfig } from "o/plugin-sdk/provider-catalog-shared";
-import type { ProviderPlugin } from "o/plugin-sdk/provider-model-shared";
+import { resolveMergedModelProviderConfig } from "aurotrone/plugin-sdk/provider-catalog-shared";
+import type { ProviderPlugin } from "aurotrone/plugin-sdk/provider-model-shared";
 
 export default {
   id: "bifrost",
@@ -20,7 +20,7 @@ export default {
       const auth = ctx.resolveProviderApiKey("bifrost");
       const [{ listBifrostModels }, { runLiveProviderCatalog }] = await Promise.all([
         import("./models.js"),
-        import("o/plugin-sdk/provider-catalog-live-runtime"),
+        import("aurotrone/plugin-sdk/provider-catalog-live-runtime"),
       ]);
       const result = await runLiveProviderCatalog({
         providerId: "bifrost",

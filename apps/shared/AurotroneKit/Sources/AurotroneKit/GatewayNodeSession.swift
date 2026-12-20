@@ -1,6 +1,6 @@
 import CryptoKit
 import Foundation
-import OProtocol
+import AurotroneProtocol
 import OSLog
 
 private struct NodeInvokeRequestPayload: Codable {
@@ -397,7 +397,7 @@ public actor GatewayNodeSession {
             timeoutMs: Self.pluginSurfaceRefreshTimeoutMs)
     }
 
-    // periphery:ignore - Shipped public refresh API; keep until a breaking OKit window.
+    // periphery:ignore - Shipped public refresh API; keep until a breaking AurotroneKit window.
     @discardableResult
     public func refreshPluginSurfaceUrl(surface: String, timeoutSeconds: Int = 8) async -> String? {
         let trimmedSurface = surface.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -483,7 +483,7 @@ public actor GatewayNodeSession {
         await self.refreshPluginSurfaceUrl(surface: "canvas", replacing: observedURL)
     }
 
-    // periphery:ignore - Shipped public refresh API; keep until a breaking OKit window.
+    // periphery:ignore - Shipped public refresh API; keep until a breaking AurotroneKit window.
     @discardableResult
     public func refreshCanvasHostUrl(timeoutSeconds: Int = 8) async -> String? {
         await self.refreshPluginSurfaceUrl(surface: "canvas", timeoutSeconds: timeoutSeconds)
@@ -1061,7 +1061,7 @@ extension GatewayNodeSession {
                 response: BridgeInvokeResponse(
                     id: request.id,
                     ok: false,
-                    error: ONodeError(
+                    error: AurotroneNodeError(
                         code: .notReady,
                         message: "Node lifecycle transition in progress")),
                 channel: channel,
@@ -1121,7 +1121,7 @@ extension GatewayNodeSession {
             return BridgeInvokeResponse(
                 id: request.id,
                 ok: false,
-                error: ONodeError(code: .unavailable, message: "node invoke cancelled"))
+                error: AurotroneNodeError(code: .unavailable, message: "node invoke cancelled"))
         }
         let response = await withTaskCancellationHandler {
             await task.value
@@ -1195,7 +1195,7 @@ extension GatewayNodeSession {
         BridgeInvokeResponse(
             id: requestId,
             ok: false,
-            error: ONodeError(
+            error: AurotroneNodeError(
                 code: .unavailable,
                 message: self.staleRouteInvokeMessage))
     }
@@ -1227,7 +1227,7 @@ extension GatewayNodeSession {
                 return BridgeInvokeResponse(
                     id: request.id,
                     ok: false,
-                    error: ONodeError(
+                    error: AurotroneNodeError(
                         code: .invalidRequest,
                         message: "INVALID_REQUEST: computer.act idempotency key reused with different parameters"))
             }
@@ -1261,7 +1261,7 @@ extension GatewayNodeSession {
             return BridgeInvokeResponse(
                 id: request.id,
                 ok: false,
-                error: ONodeError(
+                error: AurotroneNodeError(
                     code: .unavailable,
                     message: "UNAVAILABLE: computer.act receipt capacity exhausted"))
         }
@@ -1438,7 +1438,7 @@ extension GatewayNodeSession {
         return true
     }
 
-    private func decodeEventPayload<T: Decodable>(from payload: OProtocol.AnyCodable) throws -> T {
+    private func decodeEventPayload<T: Decodable>(from payload: AurotroneProtocol.AnyCodable) throws -> T {
         do {
             let data = try encoder.encode(payload)
             return try self.decoder.decode(T.self, from: data)

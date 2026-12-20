@@ -1,7 +1,7 @@
-import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "o/plugin-sdk/account-resolution";
-import type { ChannelDoctorConfigMutation } from "o/plugin-sdk/channel-contract";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { isRecord, normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "aurotrone/plugin-sdk/account-resolution";
+import type { ChannelDoctorConfigMutation } from "aurotrone/plugin-sdk/channel-contract";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveSignalAccountKey } from "./account-selection.js";
 import type { SignalTransportConfig } from "./account-types.js";
 import {
@@ -316,9 +316,9 @@ function shouldMaterializeTransport(entries: Record<string, unknown>[], index: n
 }
 
 export function clearLegacySignalTransportFieldsForAccount(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
-}): OConfig {
+}): AurotroneConfig {
   const next = structuredClone(params.cfg);
   const signal = next.channels?.signal as unknown;
   if (!isRecord(signal)) {
@@ -347,7 +347,7 @@ export function clearLegacySignalTransportFieldsForAccount(params: {
   return next;
 }
 
-function hasContainerTransportWithoutEffectiveAccount(cfg: OConfig): boolean {
+function hasContainerTransportWithoutEffectiveAccount(cfg: AurotroneConfig): boolean {
   const signal = cfg.channels?.signal as unknown;
   if (!isRecord(signal)) {
     return false;
@@ -394,13 +394,13 @@ function hasContainerTransportWithoutEffectiveAccount(cfg: OConfig): boolean {
 }
 
 function pendingSignalTransportMigration(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   warning: string,
 ): ChannelDoctorConfigMutation {
   return { config: cfg, changes: [], warnings: [warning] };
 }
 
-function prepareLegacySignalTransportMigration(cfg: OConfig):
+function prepareLegacySignalTransportMigration(cfg: AurotroneConfig):
   | ChannelDoctorConfigMutation
   | {
       signal: Record<string, unknown>;
@@ -455,7 +455,7 @@ function prepareLegacySignalTransportMigration(cfg: OConfig):
 }
 
 function finishLegacySignalTransportMigration(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   entries: Record<string, unknown>[],
   resolvedTransports: Array<SignalTransportConfig | undefined>,
 ): ChannelDoctorConfigMutation {
@@ -568,7 +568,7 @@ function finishLegacySignalTransportMigration(
 }
 
 export async function migrateLegacySignalTransportConfig(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   detect?: DetectTransport;
 }): Promise<ChannelDoctorConfigMutation> {
   const prepared = prepareLegacySignalTransportMigration(params.cfg);
@@ -614,7 +614,7 @@ export async function migrateLegacySignalTransportConfig(params: {
 }
 
 export function migrateLegacySignalTransportConfigSync(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): ChannelDoctorConfigMutation {
   const prepared = prepareLegacySignalTransportMigration(cfg);
   if ("config" in prepared) {

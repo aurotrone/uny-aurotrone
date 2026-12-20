@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { HarnessContextEngine as ContextEngine } from "o/plugin-sdk/agent-harness-runtime";
+import type { HarnessContextEngine as ContextEngine } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import { describe, expect, it, vi } from "vitest";
 import { setupRunAttemptTestHooks, tempDir } from "./run-attempt-test-harness.js";
 import {

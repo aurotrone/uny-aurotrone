@@ -1,4 +1,4 @@
-export type { OConfig } from "../../../../src/config/types.o.js";
+export type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
 export {
   hasConfiguredSecretInput,
   normalizeResolvedSecretInputString,

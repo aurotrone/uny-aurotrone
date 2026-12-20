@@ -17,8 +17,8 @@ import { loadExactSessionEntryReadOnly } from "../../config/sessions/session-acc
 import { emitAgentEvent } from "../../infra/agent-events.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import * as writerQueue from "../../shared/store-writer-queue.js";
-import { SQLITE_SESSION_WRITER_QUEUES } from "../../state/o-agent-write-admission-state.js";
-import * as stateOperation from "../../state/o-state-worker-operation.js";
+import { SQLITE_SESSION_WRITER_QUEUES } from "../../state/aurotrone-agent-write-admission-state.js";
+import * as stateOperation from "../../state/aurotrone-state-worker-operation.js";
 
 const fixture = useSubagentControlFixture();
 const runs = createControlRunFixture(() => fixture.stateDir);
@@ -84,8 +84,8 @@ it.for(["before commit", "after commit"] as const)(
       }
       return result;
     });
-    const runState = stateOperation.runWithOStateWorkerStore;
-    vi.spyOn(stateOperation, "runWithOStateWorkerStore").mockImplementation(
+    const runState = stateOperation.runWithAurotroneStateWorkerStore;
+    vi.spyOn(stateOperation, "runWithAurotroneStateWorkerStore").mockImplementation(
       (store, context, operation, ...rest) =>
         runState(
           store,

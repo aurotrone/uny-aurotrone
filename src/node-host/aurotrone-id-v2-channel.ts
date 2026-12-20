@@ -1,13 +1,13 @@
-import type { Connection } from "../../crates/o-iroh-node/index.js";
+import type { Connection } from "../../crates/aurotrone-iroh-node/index.js";
 import {
   beginBrowserChannel,
   nativeMlDsa87,
-} from "../../packages/o-id-protocol/src/index.js";
-import { FrameReader, writeFrame } from "../gateway/o-id/tunnel-child/frames.js";
-import { CHANNEL_BYTES, isChannelBytes } from "../gateway/o-id/tunnel-ipc.js";
-import type { NodeV2Identity } from "./o-id-v2-identity.js";
-import type { verifyNodeV2Route } from "./o-id-v2-route.js";
-import type { NodeV2Target } from "./o-id-v2-target.js";
+} from "../../packages/aurotrone-id-protocol/src/index.js";
+import { FrameReader, writeFrame } from "../gateway/aurotrone-id/tunnel-child/frames.js";
+import { CHANNEL_BYTES, isChannelBytes } from "../gateway/aurotrone-id/tunnel-ipc.js";
+import type { NodeV2Identity } from "./aurotrone-id-v2-identity.js";
+import type { verifyNodeV2Route } from "./aurotrone-id-v2-route.js";
+import type { NodeV2Target } from "./aurotrone-id-v2-target.js";
 
 export async function admitNodeV2(
   conn: Connection,

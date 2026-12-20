@@ -10,9 +10,9 @@ const pinnedSpec = (requestedSpec: string, resolvedSpec: string) =>
     resolution: { name, version, resolvedSpec },
     pinResolvedRegistrySpec: true,
   });
-const previousInstallPath = "/tmp/o/npm/projects/alpha-v1/node_modules/alpha";
-const nextInstallPath = "/tmp/o/npm/projects/alpha-v2/node_modules/alpha";
-const adjacentPath = "/tmp/o/npm/projects/beta/node_modules/beta";
+const previousInstallPath = "/tmp/aurotrone/npm/projects/alpha-v1/node_modules/alpha";
+const nextInstallPath = "/tmp/aurotrone/npm/projects/alpha-v2/node_modules/alpha";
+const adjacentPath = "/tmp/aurotrone/npm/projects/beta/node_modules/beta";
 const npmInstall = (installPath: string, spec = "alpha@1.0.0") => ({
   source: "npm" as const,
   spec,
@@ -31,7 +31,7 @@ it("clears stale AuroHub trust metadata when a later install omits it", () => {
   const identity = {
     pluginId: "demo",
     source: "aurohub" as const,
-    installPath: "/tmp/o/plugins/demo",
+    installPath: "/tmp/aurotrone/plugins/demo",
     aurohubUrl: "https://aurohub.ai",
     aurohubPackage: "demo",
     aurohubFamily: "code-plugin" as const,

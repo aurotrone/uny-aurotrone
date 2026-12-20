@@ -1,4 +1,4 @@
-import { parseRetryAfterHeaderSeconds } from "o/plugin-sdk/retry-runtime";
+import { parseRetryAfterHeaderSeconds } from "aurotrone/plugin-sdk/retry-runtime";
 
 function isBrowserbaseUrl(url: string): boolean {
   if (!/^https?:\/\//i.test(url.trim())) {

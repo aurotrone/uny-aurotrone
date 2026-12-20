@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
 import { defineCodexBuildState } from "../build-state.js";
 import type { CodexAppServerClient } from "./client.js";
 import type { CodexAppServerStartOptions } from "./config-contracts.js";
@@ -26,7 +26,7 @@ import { CODEX_RESPONSES_OAUTH_PROVIDER, type CodexResponsesOAuth } from "./resp
 import type { CodexBindingAuthority, CodexAppServerThreadBinding } from "./session-binding.js";
 import { resolveCodexAppServerSpawnEnv } from "./transport-stdio.js";
 
-const loadSsrfRuntime = createLazyRuntimeModule(() => import("o/plugin-sdk/ssrf-runtime"));
+const loadSsrfRuntime = createLazyRuntimeModule(() => import("aurotrone/plugin-sdk/ssrf-runtime"));
 const loadInferenceProxy = createLazyRuntimeModule(() => import("./inference-proxy.js"));
 const loadNativeSubagentMonitor = createLazyRuntimeModule(
   () => import("./native-subagent-monitor.js"),
@@ -55,7 +55,7 @@ type Owner = {
   oauth?: CodexResponsesOAuth;
 };
 const owners = defineCodexBuildState(
-  "o.codexAppServerInferenceOwners",
+  "aurotrone.codexAppServerInferenceOwners",
   () => new WeakMap<CodexAppServerClient, Owner>(),
 )();
 const MAX_ROUTES = 8;

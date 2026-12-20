@@ -43,7 +43,7 @@ setup** keeps the full guided flow. `aurotrone setup` runs the same flow
 ([Setup](/cli/setup) covers the `--baseline` config-only variant).
 
 <Info>
-On a fresh install, run `npx o@latest` and choose **Quick start** for the
+On a fresh install, run `npx aurotrone@latest` and choose **Quick start** for the
 browser dashboard. Reopen it later with `aurotrone dashboard`.
 Docs: [Dashboard](/web/dashboard).
 </Info>
@@ -61,7 +61,7 @@ model/auth, remote Gateway, channel pairing, daemon, skill, or import setup.
 `--install-daemon` also selects the classic flow and installs the background
 service in one step. The guided picker does not open the classic wizard.
 `aurotrone onboard --modern` is a compatibility alias for
-[Aurotrone](/cli/o) with the same inference gate as `aurotrone setup`:
+[Aurotrone](/cli/aurotrone) with the same inference gate as `aurotrone setup`:
 verified inference starts the assistant, and an interactive failure returns to
 guided inference setup.
 
@@ -347,7 +347,7 @@ for you). Non-interactive flags: `--role`, `--model`, `--agent-dir`, `--bind`,
 
 ## macOS app onboarding
 
-Open O.app to set up a Gateway on this Mac and connect an AI model.
+Open Aurotrone.app to set up a Gateway on this Mac and connect an AI model.
 The app includes its own runtime; you do not need Node or a package manager.
 [Download Aurotrone for macOS](/platforms/macos#download) first.
 
@@ -376,7 +376,7 @@ These operating-system prompts can appear during setup; their timing can vary.
 
 <Steps>
 <Step title="Approve macOS warning">
-The first time you open O.app, macOS asks you to approve a downloaded
+The first time you open Aurotrone.app, macOS asks you to approve a downloaded
 app. Click **Open** to continue.
 
 <Frame>
@@ -384,7 +384,7 @@ app. Click **Open** to continue.
 </Frame>
 </Step>
 <Step title="Approve find local networks">
-macOS may ask whether **Aurotrone** or **bun** (the runtime in O.app's
+macOS may ask whether **Aurotrone** or **bun** (the runtime in Aurotrone.app's
 bundled Gateway) may find devices on your local network. A Gateway on this Mac
 does not need Local Network access. The prompt can appear when you choose
 **Nearby**, connect directly to a Gateway on your network, or when this Mac's
@@ -483,7 +483,7 @@ saved conversation with Auro, your default agent, with the lobster avatar
 unless you named it during setup. Your configured model introduces itself; you
 don't need to type first. With a local Gateway, the welcome can show up to three
 optional plugin cards: Aurotrone compares the names of apps on the Gateway's Mac
-with O-published document, productivity, inbox, and scheduling plugins in
+with Aurotrone-published document, productivity, inbox, and scheduling plugins in
 the public AuroHub catalog and shows the most downloaded matches. The comparison
 runs locally; it does not send your app list to AuroHub or the model, install a
 plugin, or sign in to an app. With no matches, the welcome shows general
@@ -543,7 +543,7 @@ or Vertex AI. The optional Gemini CLI runtime requires a Gemini API key profile.
 | Mode         | What it uses                                                               |
 | ------------ | -------------------------------------------------------------------------- |
 | **Reuse**    | Your existing Codex login, threads, and `config.toml` on the Gateway host. |
-| **Separate** | An O-owned login and agent home.                                    |
+| **Separate** | An Aurotrone-owned login and agent home.                                    |
 
 When automatic setup selects an existing Codex ChatGPT or API-key login, it
 uses **Reuse**; Codex keeps handling authentication and token refresh. Without

@@ -722,13 +722,13 @@ try {
               await waitForTalkReady(page);
               if (transport === "gateway-relay") {
                 await page.evaluate(() => {
-                  const mockGateway = (window as MockGatewayWindow).oControlUiE2eGateway!;
+                  const mockGateway = (window as MockGatewayWindow).aurotroneControlUiE2eGateway!;
                   mockGateway.setRequestHandler(
                     "talk.session.cancelOutput",
                     ({ params, respond }) => {
                       respond(
-                        window.oTalkBench.cancelOutput(
-                          params as Parameters<Window["oTalkBench"]["cancelOutput"]>[0],
+                        window.aurotroneTalkBench.cancelOutput(
+                          params as Parameters<Window["aurotroneTalkBench"]["cancelOutput"]>[0],
                         ),
                       );
                     },
@@ -736,8 +736,8 @@ try {
                   mockGateway.setRequestHandler(
                     "talk.session.appendAudio",
                     ({ params, respond }) => {
-                      window.oTalkBench.recordPcmAppend(
-                        params as Parameters<Window["oTalkBench"]["recordPcmAppend"]>[0],
+                      window.aurotroneTalkBench.recordPcmAppend(
+                        params as Parameters<Window["aurotroneTalkBench"]["recordPcmAppend"]>[0],
                       );
                       respond({});
                     },
@@ -946,18 +946,18 @@ try {
                 await page.getByRole("button", { name: "Stop voice input", exact: true }).waitFor();
               } else {
                 await page.waitForFunction(() =>
-                  Boolean(window.oTalkBench.peer?.remoteDescription),
+                  Boolean(window.aurotroneTalkBench.peer?.remoteDescription),
                 );
                 await page.evaluate(() => {
-                  if (!window.oTalkBench.peer) {
+                  if (!window.aurotroneTalkBench.peer) {
                     throw new Error("Synthetic Talk peer was not created");
                   }
-                  window.oTalkBench.peer.channel.dispatchEvent(new Event("open"));
+                  window.aurotroneTalkBench.peer.channel.dispatchEvent(new Event("open"));
                 });
                 await page.getByRole("button", { name: "Stop voice input", exact: true }).waitFor();
                 await page.waitForFunction(() => document.querySelector("audio")?.paused === false);
                 playback = await page.waitForFunction(() => {
-                  const attempts = window.oTalkBench.playbackStartLatenciesMs;
+                  const attempts = window.aurotroneTalkBench.playbackStartLatenciesMs;
                   if (!attempts.length || !attempts.every((value) => value >= 0)) {
                     return undefined;
                   }
@@ -1114,7 +1114,7 @@ try {
                 try {
                   await page.evaluate(
                     ({ phase, externalTranscripts: external }) =>
-                      window.oTalkBench.setState(phase, external),
+                      window.aurotroneTalkBench.setState(phase, external),
                     {
                       phase:
                         transport === "gateway-relay" && state === "responding"
@@ -1125,7 +1125,7 @@ try {
                   );
                   if (externalTranscripts) {
                     const seed = await page.evaluate(() =>
-                      window.oTalkBench.deliverTranscriptChunk(false),
+                      window.aurotroneTalkBench.deliverTranscriptChunk(false),
                     );
                     await page.waitForFunction(
                       (token) =>
@@ -1149,7 +1149,7 @@ try {
                           element.blur();
                         }
                       });
-                    await page.locator("o-tooltip[open]").waitFor({ state: "detached" });
+                    await page.locator("aurotrone-tooltip[open]").waitFor({ state: "detached" });
                   }
                   await new Promise((resolve) => {
                     setTimeout(resolve, 350);
@@ -1168,7 +1168,7 @@ try {
                     );
                   }
                   if (state === "responding" && transport === "gateway-relay") {
-                    await page.evaluate(() => window.oTalkBench.setState("responding"));
+                    await page.evaluate(() => window.aurotroneTalkBench.setState("responding"));
                   }
                   if (state === "responding" && transport === "webrtc") {
                     await page
@@ -1211,15 +1211,15 @@ try {
                       }
                     }
                     await page
-                      .locator("o-tooltip")
+                      .locator("aurotrone-tooltip")
                       .filter({ has: stop })
                       .locator('.tooltip-surface[data-phase="open"]')
                       .waitFor({ state: "visible" });
                   }
                   const nativeAudio = suspendNativeAudio
                     ? await page.evaluate(async () => ({
-                        beforeSuspension: window.oTalkBench.readNativeAudioState(),
-                        atStart: await window.oTalkBench.suspendNativeAudio(),
+                        beforeSuspension: window.aurotroneTalkBench.readNativeAudioState(),
+                        atStart: await window.aurotroneTalkBench.suspendNativeAudio(),
                       }))
                     : undefined;
                   row.nativeAudio = { enabled: suspendNativeAudio, ...nativeAudio };
@@ -1238,7 +1238,7 @@ try {
                     tracing = true;
                     await cdp.send("Profiler.enable");
                     await cdp.send("Profiler.start");
-                    await page.evaluate(() => performance.mark("o-talk-sample"));
+                    await page.evaluate(() => performance.mark("aurotrone-talk-sample"));
                     const reportedLayers = latestLayers;
                     if (!reportedLayers) {
                       throw new Error("LayerTree did not report layers for the Talk sample");
@@ -1307,7 +1307,7 @@ try {
                   }
                   await page.evaluate(
                     ({ frames, observeTranscripts, observeTooltips, focusedStop }) =>
-                      window.oTalkBench.start(
+                      window.aurotroneTalkBench.start(
                         frames,
                         observeTranscripts,
                         observeTooltips,
@@ -1341,7 +1341,7 @@ try {
                       offeredAt.push(performance.now() - start);
                       await page.evaluate(
                         (expectedHidden) =>
-                          window.oTalkBench.deliverTranscriptChunk(expectedHidden),
+                          window.aurotroneTalkBench.deliverTranscriptChunk(expectedHidden),
                         hidden,
                       );
                       offeredChunks++;
@@ -1369,7 +1369,7 @@ try {
                   };
                   const proof = await page.evaluate(
                     ({ readExternalTranscript, checkNativeAudio }) => {
-                      const snapshot = window.oTalkBench;
+                      const snapshot = window.aurotroneTalkBench;
                       if (readExternalTranscript) {
                         snapshot.readTranscriptDom();
                       }
@@ -1473,7 +1473,7 @@ try {
                     .map((time, index) => time - proof.frameTimes[index]!);
                   const traceEvents = events.map(prepareColdLoadTraceEvent);
                   const mainThread = traceEvents.find(
-                    ({ name }) => name === "o-talk-sample",
+                    ({ name }) => name === "aurotrone-talk-sample",
                   );
                   if (values.trace && !mainThread) {
                     throw new Error("Missing Talk page main-thread trace marker");
@@ -1546,8 +1546,8 @@ try {
                   const pcm =
                     transport === "gateway-relay"
                       ? await page.evaluate(async () => {
-                          await window.oTalkBench.settlePcmAppends();
-                          return window.oTalkBench.readPcm();
+                          await window.aurotroneTalkBench.settlePcmAppends();
+                          return window.aurotroneTalkBench.readPcm();
                         })
                       : undefined;
                   if (pcm) {
@@ -1718,7 +1718,7 @@ try {
                       throw new Error("Candidate rendered transcript chunks while hidden");
                     }
                     if (windowId !== undefined) {
-                      await page.evaluate(() => window.oTalkBench.armReveal());
+                      await page.evaluate(() => window.aurotroneTalkBench.armReveal());
                       const beforeReveal = await metrics(cdp);
                       const revealStartedAt = performance.now();
                       await cdp.send("Browser.setWindowBounds", {
@@ -1732,23 +1732,23 @@ try {
                       });
                       const visibleObservedAfterMs = performance.now() - revealStartedAt;
                       await page.waitForFunction(
-                        () => window.oTalkBench.reveal?.transcriptDomAtMs !== undefined,
+                        () => window.aurotroneTalkBench.reveal?.transcriptDomAtMs !== undefined,
                         undefined,
                         { polling: 50 },
                       );
                       const observedAfterMs = performance.now() - revealStartedAt;
                       await page.waitForFunction(
-                        () => window.oTalkBench.reveal?.secondFrameAtMs !== undefined,
+                        () => window.aurotroneTalkBench.reveal?.secondFrameAtMs !== undefined,
                         undefined,
                         { polling: 50 },
                       );
                       const browserReveal = await page.evaluate(() => {
-                        const reveal = window.oTalkBench.reveal;
+                        const reveal = window.aurotroneTalkBench.reveal;
                         if (
                           !reveal ||
                           reveal.transcriptDomAtMs === undefined ||
                           reveal.secondFrameAtMs === undefined ||
-                          window.oTalkBench.transcriptPendingChunks !== 0
+                          window.aurotroneTalkBench.transcriptPendingChunks !== 0
                         ) {
                           throw new Error("Browser reveal did not complete transcript catchup");
                         }
@@ -1772,8 +1772,8 @@ try {
                         ...revealCpu,
                         observedChunks: await page.evaluate(
                           () =>
-                            window.oTalkBench.transcriptChunks -
-                            window.oTalkBench.transcriptPendingChunks,
+                            window.aurotroneTalkBench.transcriptChunks -
+                            window.aurotroneTalkBench.transcriptPendingChunks,
                         ),
                       };
                       row.hiddenAndReveal = {
@@ -1828,7 +1828,7 @@ try {
               if (transport === "gateway-relay") {
                 await page.waitForFunction(
                   () => {
-                    const value = window.oTalkBench.readPcmCleanup();
+                    const value = window.aurotroneTalkBench.readPcmCleanup();
                     return (
                       value.contexts.length >= 2 &&
                       value.contexts.every((state) => state === "closed") &&
@@ -1839,11 +1839,11 @@ try {
                   undefined,
                   { polling: 25 },
                 );
-                const before = await page.evaluate(() => window.oTalkBench.readPcmCleanup());
+                const before = await page.evaluate(() => window.aurotroneTalkBench.readPcmCleanup());
                 await new Promise((resolve) => {
                   setTimeout(resolve, ((2 * 4096) / 24_000) * 1000 + 50);
                 });
-                const after = await page.evaluate(() => window.oTalkBench.readPcmCleanup());
+                const after = await page.evaluate(() => window.aurotroneTalkBench.readPcmCleanup());
                 await writeFile(
                   path.join(artifactDir, `${browserPrefix}.pcm-cleanup.json`),
                   JSON.stringify({ before, after }, null, 2),

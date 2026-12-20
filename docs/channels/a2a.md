@@ -17,7 +17,7 @@ Add the bundled plugin to your Aurotrone configuration and define a separate bea
   channels: {
     a2a: {
       enabled: true,
-      advertisedUrl: "https://o.example.com",
+      advertisedUrl: "https://aurotrone.example.com",
       peers: {
         hermes: {
           token: "${A2A_HERMES_TOKEN}",
@@ -171,7 +171,7 @@ task failed. This does not change error reporting on human-facing channels.
 | `rateLimitPerMinute`         | number   | `30`     | Sliding-window request limit per peer; `0` disables the limit.                 |
 | `exposeAgents`               | string[] | all      | Agent IDs advertised as Agent Card skills.                                     |
 | `peers`                      | object   | `{}`     | Trusted peers keyed by lowercase names up to 64 characters.                    |
-| `peers.<name>.token`         | string   | required | Bearer token required when this peer sends requests to O.               |
+| `peers.<name>.token`         | string   | required | Bearer token required when this peer sends requests to Aurotrone.               |
 | `peers.<name>.url`           | string   | -        | Peer JSON-RPC endpoint for outbound messages.                                  |
 | `peers.<name>.outboundToken` | string   | -        | Bearer token Aurotrone sends to the configured peer URL.                        |
 

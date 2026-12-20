@@ -1,6 +1,6 @@
 import { emitSessionLifecycleEvent } from "../../sessions/session-lifecycle-events.js";
-import type { OAgentDatabase } from "../../state/o-agent-db-contract.js";
-import { deferOAgentPostCommitPublication } from "../../state/o-agent-db.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
+import { deferAurotroneAgentPostCommitPublication } from "../../state/aurotrone-agent-db.js";
 import {
   assertLifecycleTargetSnapshotUnchanged,
   sqliteSessionEntriesEqual,
@@ -16,7 +16,7 @@ import { clearSessionPublicShare, resolveSessionPublicShare } from "./session-pu
 import type { SessionResetCommit } from "./session-reset.types.js";
 
 export function applySessionResetInDatabase(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   input: SessionResetCommit,
   projection?: Parameters<typeof appendSessionResetBoundary>[4],
 ) {
@@ -50,7 +50,7 @@ export function applySessionResetInDatabase(
   });
   const publicShareRevoked = clearPublication && Boolean(resolveSessionPublicShare(current?.entry));
   if (publicShareRevoked) {
-    deferOAgentPostCommitPublication(database, () => {
+    deferAurotroneAgentPostCommitPublication(database, () => {
       emitSessionLifecycleEvent({
         agentId: input.agentId,
         sessionKey: input.target.canonicalKey,

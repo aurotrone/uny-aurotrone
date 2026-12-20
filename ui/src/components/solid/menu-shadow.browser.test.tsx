@@ -66,8 +66,8 @@ it.each(["open", "closed"] as const)("navigates menus inside a %s shadow root", 
     await expect.poll(() => root.activeElement).toBe(archive);
     replacementRoot.append(container);
     await Promise.resolve();
-    expect(root.querySelector("[data-o-overlay-style]")).toBeNull();
-    expect(replacementRoot.querySelectorAll("[data-o-overlay-style]")).toHaveLength(2);
+    expect(root.querySelector("[data-aurotrone-overlay-style]")).toBeNull();
+    expect(replacementRoot.querySelectorAll("[data-aurotrone-overlay-style]")).toHaveLength(2);
     expect(getComputedStyle(child.querySelector("kbd")!).borderRadius).toBe("4px");
     trigger.focus();
     await userEvent.keyboard("{ArrowDown}");
@@ -75,7 +75,7 @@ it.each(["open", "closed"] as const)("navigates menus inside a %s shadow root", 
     expect(getComputedStyle(surface).position).toBe("fixed");
     expect(surface.getBoundingClientRect().width).toBeGreaterThan(0);
     view.unmount();
-    expect(replacementRoot.querySelector("[data-o-overlay-style]")).toBeNull();
+    expect(replacementRoot.querySelector("[data-aurotrone-overlay-style]")).toBeNull();
   } finally {
     view.unmount();
     host.remove();

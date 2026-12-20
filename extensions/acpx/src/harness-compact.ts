@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
-import type { AcpRuntimeTurnInput as AcpxRuntimeTurnInput } from "@aurotrone/acpx-cli/runtime";
-import { consumeAcpTurnStream } from "o/plugin-sdk/acp-runtime";
-import type { AgentHarnessCompactResult } from "o/plugin-sdk/agent-harness-runtime";
+import type { AcpRuntimeTurnInput as AcpxRuntimeTurnInput } from "acpx/runtime";
+import { consumeAcpTurnStream } from "aurotrone/plugin-sdk/acp-runtime";
+import type { AgentHarnessCompactResult } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import type { AcpRuntimeHandle, AcpRuntimeTurnInput } from "../runtime-api.js";
 import type { CompleteAcpRuntime } from "./runtime-proxy.js";
 

@@ -1,6 +1,6 @@
 import { expectDefined } from "@aurotrone/normalization-core";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OTestState } from "../../test-utils/o-test-state.js";
+import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createSubagentRunRecord } from "../subagent-test-fixtures.test-helpers.js";
 import type { SubagentRunRecord } from "../subagents/registry/subagent-registry.types.js";
 import { makeAssistantMessageFixture } from "../test-helpers/assistant-message-fixtures.js";
@@ -18,7 +18,7 @@ import {
   loadSharedRunIntegrationHarness,
 } from "./run.shared-integration-harness.test-support.js";
 
-let state: OTestState;
+let state: AurotroneTestState;
 let runEmbeddedAgent: Awaited<ReturnType<typeof loadSharedRunIntegrationHarness>>;
 
 describe("sessions_yield orchestration", () => {
@@ -221,7 +221,7 @@ describe("sessions_yield orchestration", () => {
       async (registration) => {
         const registry = await import("../subagents/registry/subagent-registry.test-helpers.js");
         const { createRequesterYieldCallback } =
-          await import("../o-tools.requester-yield.js");
+          await import("../aurotrone-tools.requester-yield.js");
         const { createSessionsYieldTool } = await import("../tools/sessions-yield-tool.js");
         const { buildEmbeddedRunPayloads } =
           await vi.importActual<typeof import("./run/payloads.js")>("./run/payloads.js");
@@ -384,7 +384,7 @@ describe("sessions_yield orchestration", () => {
   });
 
   it("does not announce a scheduler-owned yield as the automation's reply", async () => {
-    const { createRequesterYieldCallback } = await import("../o-tools.requester-yield.js");
+    const { createRequesterYieldCallback } = await import("../aurotrone-tools.requester-yield.js");
     const { createSessionsYieldTool } = await import("../tools/sessions-yield-tool.js");
     const params = { ...createOverflowRunParams(state), runId: "scheduled-turn" };
     mockedRunEmbeddedAttempt.mockImplementationOnce(async () => {

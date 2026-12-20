@@ -2,13 +2,13 @@ import {
   createMeetingBrowserFixture,
   defineMeetingSessionFlowTests,
   useMeetingTestState,
-} from "o/plugin-sdk/test-fixtures";
-import { createOTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/test-fixtures";
+import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { describe, vi } from "vitest";
 import { teamsMeetingsPlugin } from "../index.js";
 
 const resolveTeamsMeetingsConfig = teamsMeetingsPlugin.config.resolveConfig;
-const testState = useMeetingTestState(createOTestState);
+const testState = useMeetingTestState(createAurotroneTestState);
 
 const URL =
   "https://teams.microsoft.com/l/meetup-join/19%3ameeting_runtime%40thread.v2/0?context=%7b%22Tid%22%3a%22one%22%7d";

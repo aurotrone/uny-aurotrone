@@ -27,13 +27,13 @@ const overrides = new Map<string, string>([
     }`,
   ],
   [
-    source("../../infra/tmp-o-dir.ts"),
+    source("../../infra/tmp-aurotrone-dir.ts"),
     process.env.AUROTRONE_TEST_LEGACY_TEMP_FALLBACK === "1"
-      ? `import {resolvePreferredOTmpDir as actual} from ${JSON.stringify(source("../../infra/tmp-o-dir.ts") + "?fixture-original")};
-         export function resolvePreferredOTmpDir() {
+      ? `import {resolvePreferredAurotroneTmpDir as actual} from ${JSON.stringify(source("../../infra/tmp-aurotrone-dir.ts") + "?fixture-original")};
+         export function resolvePreferredAurotroneTmpDir() {
            return actual({preferredDir:${JSON.stringify(scratch + "/unavailable-preferred")}});
          }`
-      : `export function resolvePreferredOTmpDir() {return ${JSON.stringify(scratch)};}`,
+      : `export function resolvePreferredAurotroneTmpDir() {return ${JSON.stringify(scratch)};}`,
   ],
   [
     source("./update-command-convergence.ts"),

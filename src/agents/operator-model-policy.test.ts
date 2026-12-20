@@ -3,7 +3,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { freezeJsonSnapshot } from "../shared/immutable-data.js";
 import type { ModelManifestNormalizationContext } from "./model-ref-shared.js";
 import * as modelSelection from "./model-selection-shared.js";
@@ -16,7 +16,7 @@ import {
   restoreOperatorModelPolicySnapshot,
 } from "./operator-model-policy.js";
 
-const cfg: OConfig = {
+const cfg: AurotroneConfig = {
   agents: {
     defaults: {
       systemAgent: { agentId: "shared" },
@@ -213,7 +213,7 @@ it("admits configured models of every kind under a policy without an allow list,
     expect(requests.map((ref) => composed?.allows(ref) ?? true)).toEqual(expected);
   }
 
-  const single: OConfig = { agents: { defaults: { model: "vendor/only" } } };
+  const single: AurotroneConfig = { agents: { defaults: { model: "vendor/only" } } };
   const source = prepareOperatorModelPolicy({
     cfg: single,
     policy: { allow: ["vendor/only"] },
@@ -265,7 +265,7 @@ it("shares agent selection work across interleaved roles, agents, and metadata g
   ).toBe(false);
   expect(prepare("other")?.models).toEqual([{ provider: "vendor", model: "other" }]);
   expect(prepare("shared", scopedMetadata)?.models[0]?.model).toBe("scoped/primary");
-  const replacement = freezeJsonSnapshot<OConfig>({
+  const replacement = freezeJsonSnapshot<AurotroneConfig>({
     agents: { entries: { shared: { model: "vendor/replacement" } } },
   });
   expect(

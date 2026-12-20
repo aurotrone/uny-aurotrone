@@ -7,9 +7,9 @@ import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const head = "a".repeat(40);
 const otherHead = "b".repeat(40);
-const prefix = "/repos/o/o";
+const prefix = "/repos/aurotrone/aurotrone";
 const at = (time: string) => `2026-01-01T${time}:00Z`;
-const repository = { full_name: "o/o", default_branch: "main" };
+const repository = { full_name: "aurotrone/aurotrone", default_branch: "main" };
 const pullRequest = {
   number: 42,
   state: "open",
@@ -68,7 +68,7 @@ const changedPull = (number = 42, sha = head) => ({
 const completed = (patch: Partial<typeof completedRun>) => ({ ...completedRun, ...patch });
 function recordedPullRequest(number: number) {
   return {
-    context: "o/ci-gate",
+    context: "aurotrone/ci-gate",
     description: `PR #${number}: Checking security review`,
     state: "pending",
     ...creator(),
@@ -106,7 +106,7 @@ function gateStatus(state: string, created_at: string, patch: object = {}) {
   return { ...recordedPullRequest(42), state, created_at, ...patch };
 }
 const settledGate = (created_at: string) =>
-  gateStatus("success", created_at, { context: "O/CI-Gate" });
+  gateStatus("success", created_at, { context: "Aurotrone/CI-Gate" });
 
 type Reply = { body: unknown; status?: number; headers?: Record<string, string> };
 type Trace = {
@@ -196,7 +196,7 @@ globalThis.fetch = async (url, options = {}) => {
       env: {
         PATH: process.env.PATH,
         GITHUB_TOKEN: "test-token",
-        GITHUB_REPOSITORY: "o/o",
+        GITHUB_REPOSITORY: "aurotrone/aurotrone",
         GITHUB_EVENT_PATH: eventFile,
         GITHUB_EVENT_NAME: options.eventName ?? "workflow_run",
         GITHUB_OUTPUT: outputFile,
@@ -275,7 +275,7 @@ function pendingPublication(pr = 42, sha = head) {
     path: publishPath(sha),
     hadOutput: false,
     body: {
-      context: "o/ci-gate",
+      context: "aurotrone/ci-gate",
       description: `PR #${pr}: Review scheduled; CI and security review have not completed`,
       state: "pending",
     },

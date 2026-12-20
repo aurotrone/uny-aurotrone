@@ -8,7 +8,7 @@ import {
 } from "../../packages/gateway-protocol/src/client-info.js";
 import { ConnectErrorDetailCodes } from "../../packages/gateway-protocol/src/connect-error-details.js";
 import { requestExitAfterOneShotOutput } from "../cli/one-shot-exit.js";
-import { captureRuntimeConfigAsyncReader, type OConfig } from "../config/config.js";
+import { captureRuntimeConfigAsyncReader, type AurotroneConfig } from "../config/config.js";
 import { copyConfigResolutionFactsExcept } from "../config/resolution-facts.js";
 import { GatewayClientRequestError } from "../gateway/client.js";
 import { resolveGatewayCredentialsWithSecretInputs } from "../gateway/credentials-secret-inputs.js";
@@ -29,7 +29,7 @@ import { VERSION } from "../version.js";
 import {
   configureNodeHost,
   loadNodeHostConfig,
-  refreshNodeHostOIdTarget,
+  refreshNodeHostAurotroneIdTarget,
   type NodeHostGatewayConfig,
 } from "./config.js";
 import { startNodeHostConnection } from "./connection.js";
@@ -52,9 +52,9 @@ import {
   watchNodeHostParentStdin,
 } from "./launcher-client.js";
 import {
-  dialableNodeHostOIdTarget,
-  sameNodeHostOIdScope,
-} from "./o-id-target.js";
+  dialableNodeHostAurotroneIdTarget,
+  sameNodeHostAurotroneIdScope,
+} from "./aurotrone-id-target.js";
 import { prepareNodeHostRuntime } from "./runtime.js";
 import { ensureNodeHostStateReady } from "./startup-state-readiness.js";
 
@@ -100,7 +100,7 @@ const NODE_HOST_EXIT_ON_RECONNECT_PAUSE_CODES: ReadonlySet<string> = new Set([
 ]);
 
 async function resolveNodeHostGatewayCredentials(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   savedGateway?: NodeHostGatewayConfig;
   gatewayCandidates: readonly NodeHostGatewayConfig[];
   deviceId: string;
@@ -139,7 +139,7 @@ async function resolveNodeHostGatewayCredentials(params: {
   });
 }
 
-function buildNodeHostLocalAuthConfig(config: OConfig): OConfig {
+function buildNodeHostLocalAuthConfig(config: AurotroneConfig): AurotroneConfig {
   if (!config.gateway?.remote?.token && !config.gateway?.remote?.password) {
     return config;
   }
@@ -157,7 +157,7 @@ function buildNodeHostLocalAuthConfig(config: OConfig): OConfig {
 
 export async function loadResumableNodeHostGateway(): Promise<NodeHostGatewayConfig | undefined> {
   const gateway = (await loadNodeHostConfig())?.gateway;
-  if (gateway?.kind === "o-id") {
+  if (gateway?.kind === "aurotrone-id") {
     return gateway;
   }
   const identity = gateway ? await loadDeviceIdentityIfPresentAsync() : null;
@@ -223,7 +223,7 @@ export async function runNodeHost(opts: NodeHostRunOptions): Promise<{ connected
       cloudflareAccess: opts.gatewayCloudflareAccess,
     };
   if (
-    plannedGateway.kind === "o-id" &&
+    plannedGateway.kind === "aurotrone-id" &&
     (opts.gatewayBootstrapToken || opts.gatewayAuthFromEnv || opts.gatewayCandidates?.length)
   ) {
     throw new Error(
@@ -337,7 +337,7 @@ export async function runNodeHost(opts: NodeHostRunOptions): Promise<{ connected
   logInfo(`node-host: advertised commands: ${preparedRuntime.manifest.commands.join(", ")}`);
   const deviceIdentity = resumeIdentity ?? (await loadOrCreateDeviceIdentityAsync());
   const { token, password } =
-    gateway.kind === "o-id" || gatewayBootstrapToken || reuseDeviceTokenOnly
+    gateway.kind === "aurotrone-id" || gatewayBootstrapToken || reuseDeviceTokenOnly
       ? {}
       : await resolveNodeHostGatewayCredentials({
           config: cfg,
@@ -352,7 +352,7 @@ export async function runNodeHost(opts: NodeHostRunOptions): Promise<{ connected
   let autoUpdateStart: Promise<void> | undefined;
   let autoUpdater: { stop: () => Promise<void>; wake: () => void } | undefined;
   const persistWinningGateway = (winningGateway: NodeHostGatewayConfig) => {
-    if (resumeConfig || gateway.kind === "o-id") {
+    if (resumeConfig || gateway.kind === "aurotrone-id") {
       return;
     }
     void configureNodeHost({
@@ -367,28 +367,28 @@ export async function runNodeHost(opts: NodeHostRunOptions): Promise<{ connected
   };
 
   const tunnel =
-    gateway.kind === "o-id" && gateway.oId
-      ? await import("./o-id-transport.js").then(({ startNodeTunnelTransport }) =>
+    gateway.kind === "aurotrone-id" && gateway.aurotroneId
+      ? await import("./aurotrone-id-transport.js").then(({ startNodeTunnelTransport }) =>
           startNodeTunnelTransport({
-            target: dialableNodeHostOIdTarget(gateway.oId!),
+            target: dialableNodeHostAurotroneIdTarget(gateway.aurotroneId!),
             readTarget: async () => {
               const current = await loadNodeHostConfig();
               if (
                 current?.nodeId !== nodeId ||
-                current.gateway?.kind !== "o-id" ||
-                !current.gateway.oId
+                current.gateway?.kind !== "aurotrone-id" ||
+                !current.gateway.aurotroneId
               ) {
                 throw new Error("Aurotrone ID node target changed; restart the node host");
               }
-              const target = current.gateway.oId;
-              const initial = gateway.oId!;
-              if (!sameNodeHostOIdScope(target, initial)) {
+              const target = current.gateway.aurotroneId;
+              const initial = gateway.aurotroneId!;
+              if (!sameNodeHostAurotroneIdScope(target, initial)) {
                 throw new Error("Aurotrone ID node target changed; restart the node host");
               }
-              return dialableNodeHostOIdTarget(target);
+              return dialableNodeHostAurotroneIdTarget(target);
             },
             persistTarget: (target, expected) =>
-              refreshNodeHostOIdTarget({ nodeId, expected, target }),
+              refreshNodeHostAurotroneIdTarget({ nodeId, expected, target }),
             onTerminal: (error) => {
               writeStderrLine(error.message);
               void finish(1);

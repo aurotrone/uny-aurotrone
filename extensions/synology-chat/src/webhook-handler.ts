@@ -3,14 +3,14 @@ import * as querystring from "node:querystring";
 import type {
   ChannelIngressContextBinding,
   ResolvedChannelMessageIngress,
-} from "o/plugin-sdk/channel-ingress-runtime";
-import { pruneMapToMaxSize } from "o/plugin-sdk/collection-runtime";
-import { writeJsonWithoutCharset as respondJson } from "o/plugin-sdk/http-response-runtime";
+} from "aurotrone/plugin-sdk/channel-ingress-runtime";
+import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
+import { writeJsonWithoutCharset as respondJson } from "aurotrone/plugin-sdk/http-response-runtime";
 import {
   asOptionalRecord,
   normalizeLowercaseStringOrEmpty,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { safeParseJson } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { safeParseJson } from "aurotrone/plugin-sdk/text-utility-runtime";
 import {
   beginWebhookRequestPipelineOrReject,
   createFixedWindowRateLimiter,
@@ -20,8 +20,8 @@ import {
   resolveRequestClientIp,
   requestBodyErrorToText,
   type FixedWindowRateLimiter,
-} from "o/plugin-sdk/webhook-ingress";
-import { sendHttpRequestRejection } from "o/plugin-sdk/webhook-request-guards";
+} from "aurotrone/plugin-sdk/webhook-ingress";
+import { sendHttpRequestRejection } from "aurotrone/plugin-sdk/webhook-request-guards";
 import * as synologyClient from "./client.js";
 import { validateToken, authorizeUserForDmWithIngress, sanitizeInput } from "./security.js";
 import type { SynologyWebhookPayload, ResolvedSynologyChatAccount } from "./types.js";
@@ -129,7 +129,7 @@ function extractTokenFromHeaders(req: IncomingMessage): string | undefined {
   const explicit =
     firstNonEmptyString(req.headers["x-synology-token"]) ??
     firstNonEmptyString(req.headers["x-webhook-token"]) ??
-    firstNonEmptyString(req.headers["x-o-token"]);
+    firstNonEmptyString(req.headers["x-aurotrone-token"]);
   if (explicit) {
     return explicit;
   }
@@ -174,7 +174,7 @@ function parsePayload(
   };
 }
 
-const SYNOLOGY_WEBHOOK_ACCEPTED_HEADER = "x-o-delivery-accepted";
+const SYNOLOGY_WEBHOOK_ACCEPTED_HEADER = "x-aurotrone-delivery-accepted";
 const SYNOLOGY_WEBHOOK_ACCEPTED_VALUE = "durable";
 
 export interface WebhookHandlerDeps {

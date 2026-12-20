@@ -30,7 +30,7 @@ it("selects node-worker process proofs for their owners without static test impo
     "src/worker/worker-process.ts",
     "src/gateway/node-registry.ts",
     "src/cli/node-cli/register.ts",
-    "src/agents/o-plugin-tools.ts",
+    "src/agents/aurotrone-plugin-tools.ts",
   ];
   const helper = "src/gateway/worker-environments/worker-turn-launcher.test-support.ts";
   const nestedHelper = "src/node-host/test-support/worker-fixture.ts";

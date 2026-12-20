@@ -12,7 +12,7 @@ import { AUTH_STORE_VERSION } from "../../agents/auth-profiles/constants.js";
 import { buildOAuthRefreshFailureLoginCommand } from "../../agents/auth-profiles/oauth-refresh-failure.js";
 import { getPreparedRuntimeAuthProfileStoreSnapshot } from "../../agents/auth-profiles/store.js";
 import type { AuthProfileStore } from "../../agents/auth-profiles/types.js";
-import { BUILTIN_AGENT_HARNESS_METADATA } from "../../agents/harness/builtin-o-metadata.js";
+import { BUILTIN_AGENT_HARNESS_METADATA } from "../../agents/harness/builtin-aurotrone-metadata.js";
 import {
   prepareModelCatalogDecisions,
   resolveCatalogDecisionRuntime,

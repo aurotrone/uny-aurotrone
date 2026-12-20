@@ -1,4 +1,4 @@
-:is(.systems-desktop .desktop-toolbar, o-desktop-panel .desktop-touch-toolbar)
+:is(.systems-desktop .desktop-toolbar, aurotrone-desktop-panel .desktop-touch-toolbar)
   select.desktop-sizing {
   display: inline-block;
   width: max-content;
@@ -6,7 +6,7 @@
   max-width: 100%;
   white-space: nowrap;
 }
-:is(.systems-desktop .desktop-toolbar, o-desktop-panel .desktop-touch-toolbar)
+:is(.systems-desktop .desktop-toolbar, aurotrone-desktop-panel .desktop-touch-toolbar)
   .desktop-sizing::after {
   display: block;
   height: 0;
@@ -16,7 +16,7 @@
   letter-spacing: normal;
 }
 
-o-desktop-panel {
+aurotrone-desktop-panel {
   .desktop-apps {
     display: flex;
     min-width: 0;
@@ -445,8 +445,8 @@ o-desktop-panel {
       min-height: 44px;
     }
   }
-  .desktop-presentation--desktop .desktop-picker:has(> o-panel-empty-state),
-  .desktop-presentation--mobile .desktop-picker:has(> o-panel-empty-state) {
+  .desktop-presentation--desktop .desktop-picker:has(> aurotrone-panel-empty-state),
+  .desktop-presentation--mobile .desktop-picker:has(> aurotrone-panel-empty-state) {
     padding: 0;
   }
   .desktop-status-surface {

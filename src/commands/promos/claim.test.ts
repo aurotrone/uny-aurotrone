@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import { beforeEach, expect, it, vi } from "vitest";
-import type { OConfig, TransformConfigFileParams } from "../../config/config.js";
+import type { AurotroneConfig, TransformConfigFileParams } from "../../config/config.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
 import type { RuntimeEnv } from "../../runtime.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 
 const mocks = vi.hoisted(() => ({
   fetch: vi.fn(),
@@ -97,7 +97,7 @@ const promotion = {
 };
 const offer = (overrides: Record<string, unknown>) =>
   mocks.fetch.mockResolvedValue({ ...promotion, ...overrides });
-const snapshot = (config: OConfig = {}) => ({
+const snapshot = (config: AurotroneConfig = {}) => ({
   valid: true,
   hash: "hash-1",
   sourceConfig: config,
@@ -193,7 +193,7 @@ it.each([
 });
 
 it.each([
-  ["unknown auth choice", () => mocks.choice.mockReturnValue(undefined), /Update O/],
+  ["unknown auth choice", () => mocks.choice.mockReturnValue(undefined), /Update Aurotrone/],
   [
     "wrong provider",
     () => mocks.choice.mockReturnValue({ ...authChoice, providerId: "other" }),
@@ -226,7 +226,7 @@ it("rechecks the window after authentication before updating model config", asyn
 });
 
 it("preserves env references across auth before a withdrawn offer", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     {
       label: "promo-auth-env",
       env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1", AUROTRONE_TEST_PROMO_PREFIX: "before-auth" },
@@ -242,7 +242,7 @@ it("preserves env references across auth before a withdrawn offer", async () => 
       mocks.fetch
         .mockResolvedValueOnce(promotion)
         .mockResolvedValueOnce({ ...promotion, active: false });
-      mocks.applyAuth.mockImplementation(async ({ config }: { config: OConfig }) => {
+      mocks.applyAuth.mockImplementation(async ({ config }: { config: AurotroneConfig }) => {
         expect(config.messages?.responsePrefix).toBe("before-auth");
         await Promise.resolve();
         process.env.AUROTRONE_TEST_PROMO_PREFIX = "after-auth";

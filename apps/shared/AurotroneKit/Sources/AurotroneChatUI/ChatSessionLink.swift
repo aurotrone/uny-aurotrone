@@ -1,7 +1,7 @@
 import Foundation
 
 /// The session URL grammar used by the Control UI and the Gateway's sessionLinkRule.
-public struct OChatSessionLink: Hashable, Sendable {
+public struct AurotroneChatSessionLink: Hashable, Sendable {
     public enum Reference: Hashable, Sendable {
         case main
         case key(String)
@@ -16,7 +16,7 @@ public struct OChatSessionLink: Hashable, Sendable {
     public let reference: Reference
 
     public static func parse(
-        _ url: URL, context: OChatSourceContext?, mainKey: String = "main") -> Self?
+        _ url: URL, context: AurotroneChatSourceContext?, mainKey: String = "main") -> Self?
     {
         guard let parts = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return nil }
         if parts.scheme?.lowercased() == "agent" { return self.key(url.absoluteString) }

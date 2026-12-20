@@ -1,4 +1,4 @@
-export const UPDATE_CANARY_PROGRESS_PREFIX = "o-update-canary-progress: ";
+export const UPDATE_CANARY_PROGRESS_PREFIX = "aurotrone-update-canary-progress: ";
 export const UPDATE_CANARY_PROGRESS_ARGS = ["--update-canary", "--update-canary"] as const;
 
 export function supportsUpdateCanaryProgress(argv: readonly string[]): boolean {

@@ -21,7 +21,7 @@ beforeEach(() => {
 
 describe("toRelativeWorkspacePath (windows semantics)", () => {
   it.each([
-    "c:/users/user/o/Memory/Log.txt",
+    "c:/users/user/aurotrone/Memory/Log.txt",
     "\\\\?\\C:\\Users\\User\\Aurotrone\\Memory\\Log.txt",
   ])("preserves relative case for %s", (candidate) => {
     withMockedWindowsPlatform(() => {

@@ -1,4 +1,4 @@
-import { createCapturedPluginRegistration } from "o/plugin-sdk/plugin-test-runtime";
+import { createCapturedPluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { describe, expect, it } from "vitest";
 import plugin from "./index.js";
 

@@ -3,10 +3,10 @@ import {
   jsonResult,
   readStringParam,
   resolveReactionMessageId,
-} from "o/plugin-sdk/channel-actions";
-import type { ChannelMessageActionAdapter } from "o/plugin-sdk/channel-contract";
-import { parseStrictNonNegativeInteger } from "o/plugin-sdk/number-runtime";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/channel-actions";
+import type { ChannelMessageActionAdapter } from "aurotrone/plugin-sdk/channel-contract";
+import { parseStrictNonNegativeInteger } from "aurotrone/plugin-sdk/number-runtime";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { listEnabledSignalAccounts, resolveSignalAccount } from "./accounts.js";
 import { normalizeSignalReactionRecipient } from "./normalize.js";
 import { resolveSignalReactionLevel } from "./reaction-level.js";

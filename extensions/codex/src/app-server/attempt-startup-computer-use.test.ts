@@ -1,4 +1,4 @@
-import { AgentHarnessPreflightError } from "o/plugin-sdk/agent-harness-runtime";
+import { AgentHarnessPreflightError } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import { describe, expect, it, vi } from "vitest";
 import { setupStartupLifecycle } from "./attempt-startup-lifecycle.test-support.js";
 import {

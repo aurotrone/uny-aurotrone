@@ -38,7 +38,7 @@ export type ApprovalDecisionEvent = Readonly<{
 }>;
 
 const state = resolveGlobalSingleton(
-  Symbol.for("o.approvalDecisionEvents"),
+  Symbol.for("aurotrone.approvalDecisionEvents"),
   () => ({
     sources: new WeakMap<object, ApprovalAuditSource>(),
     reviewers: new WeakMap<object, string>(),

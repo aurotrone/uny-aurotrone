@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { closeOAgentDatabasesAsync } from "../../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
 import {
   prepareCompactionScenario,
   setCliCompactionTestDeps,
@@ -12,7 +12,7 @@ describe("runCliTurnCompactionLifecycle backend ownership", () => {
   let tmpDir: string;
 
   beforeEach(async () => {
-    tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-cli-compaction-owner-"));
+    tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-cli-compaction-owner-"));
     setCliCompactionTestDeps({
       resolveCliBackendConfig: () => null,
     });
@@ -20,7 +20,7 @@ describe("runCliTurnCompactionLifecycle backend ownership", () => {
 
   afterEach(async () => {
     vi.restoreAllMocks();
-    await closeOAgentDatabasesAsync(tmpDir);
+    await closeAurotroneAgentDatabasesAsync(tmpDir);
     await fs.rm(tmpDir, { recursive: true, force: true });
   });
 

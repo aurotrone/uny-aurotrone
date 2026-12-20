@@ -45,7 +45,7 @@ export function UsagePageShell(props: {
     <>
       <HubPageHeader
         active="usage"
-        docsUrl="https://docs.o.ai/concepts/usage-tracking"
+        docsUrl="https://docs.aurotrone.ai/concepts/usage-tracking"
         actions={
           phone() ? (
             <FloatingHeaderActions fallback={props.phoneActions}>

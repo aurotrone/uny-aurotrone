@@ -56,7 +56,7 @@ it("loads eligible visible icons and reloads retained rows without retrying fail
   flush();
   expect(icon?.classList.contains("skeleton")).toBe(false);
   expect(fetchIcon).toHaveBeenCalledWith(
-    expect.stringContaining("/__o__/plugin-icon/workboard"),
+    expect.stringContaining("/__aurotrone__/plugin-icon/workboard"),
     expect.objectContaining({ method: "GET" }),
   );
   const initialRow = workboard();

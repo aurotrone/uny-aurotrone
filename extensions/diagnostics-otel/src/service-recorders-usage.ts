@@ -1,10 +1,10 @@
 import { SpanStatusCode } from "@opentelemetry/api";
-import { normalizeDiagnosticValue } from "o/plugin-sdk/diagnostic-runtime";
+import { normalizeDiagnosticValue } from "aurotrone/plugin-sdk/diagnostic-runtime";
 import type {
   DiagnosticEventMetadata,
   DiagnosticEventPayload,
-} from "o/plugin-sdk/diagnostic-runtime";
-import { redactSensitiveText } from "o/plugin-sdk/security-runtime";
+} from "aurotrone/plugin-sdk/diagnostic-runtime";
+import { redactSensitiveText } from "aurotrone/plugin-sdk/security-runtime";
 import { assignOtelContentAttr } from "./service-content-normalization.js";
 import type { DiagnosticHandlers } from "./service-events.js";
 import {
@@ -16,8 +16,8 @@ import type { MessageDeliveryDiagnosticEvent } from "./service-types.js";
 
 export function createUsageRecorders(runtime: DiagnosticsRecorderRuntime) {
   const messageDeliveryAttrs = (evt: MessageDeliveryDiagnosticEvent): Record<string, string> => ({
-    "o.channel": normalizeDiagnosticValue(evt.channel),
-    "o.delivery.kind": normalizeDiagnosticValue(evt.deliveryKind, "other"),
+    "aurotrone.channel": normalizeDiagnosticValue(evt.channel),
+    "aurotrone.delivery.kind": normalizeDiagnosticValue(evt.deliveryKind, "other"),
   });
 
   function recordMessageDeliveryFinished(
@@ -29,9 +29,9 @@ export function createUsageRecorders(runtime: DiagnosticsRecorderRuntime) {
   ) {
     const attrs = {
       ...messageDeliveryAttrs(evt),
-      "o.outcome": evt.type === "message.delivery.error" ? "error" : "completed",
+      "aurotrone.outcome": evt.type === "message.delivery.error" ? "error" : "completed",
       ...(evt.type === "message.delivery.error"
-        ? { "o.errorCategory": normalizeDiagnosticValue(evt.errorCategory, "other") }
+        ? { "aurotrone.errorCategory": normalizeDiagnosticValue(evt.errorCategory, "other") }
         : {}),
     };
     runtime.messageDeliveryDurationHistogram.record(evt.durationMs, attrs);
@@ -39,11 +39,11 @@ export function createUsageRecorders(runtime: DiagnosticsRecorderRuntime) {
       return;
     }
     const span = runtime.spanWithDuration(
-      "o.message.delivery",
+      "aurotrone.message.delivery",
       {
         ...attrs,
         ...(evt.type === "message.delivery.completed"
-          ? { "o.delivery.result_count": evt.resultCount }
+          ? { "aurotrone.delivery.result_count": evt.resultCount }
           : {}),
       },
       evt.durationMs,
@@ -61,12 +61,12 @@ export function createUsageRecorders(runtime: DiagnosticsRecorderRuntime) {
   return {
     "model.usage"(evt, metadata, { hostPluginId }) {
       const attrs = {
-        "o.channel": evt.channel ?? "unknown",
-        "o.agent": normalizeDiagnosticValue(evt.agentId),
-        "o.provider": evt.provider ?? "unknown",
-        "o.model": evt.model ?? "unknown",
-        ...(evt.purpose ? { "o.purpose": evt.purpose } : {}),
-        ...(evt.runtimeKind ? { "o.runtime.kind": evt.runtimeKind } : {}),
+        "aurotrone.channel": evt.channel ?? "unknown",
+        "aurotrone.agent": normalizeDiagnosticValue(evt.agentId),
+        "aurotrone.provider": evt.provider ?? "unknown",
+        "aurotrone.model": evt.model ?? "unknown",
+        ...(evt.purpose ? { "aurotrone.purpose": evt.purpose } : {}),
+        ...(evt.runtimeKind ? { "aurotrone.runtime.kind": evt.runtimeKind } : {}),
       };
       const genAiAttrs: Record<string, string> = {
         "gen_ai.operation.name": "chat",
@@ -88,7 +88,7 @@ export function createUsageRecorders(runtime: DiagnosticsRecorderRuntime) {
         if (!amount) {
           continue;
         }
-        runtime.tokensCounter.add(amount, { ...attrs, "o.token": tokenType });
+        runtime.tokensCounter.add(amount, { ...attrs, "aurotrone.token": tokenType });
         if (tokenType === "input" || tokenType === "output") {
           runtime.genAiTokenUsageHistogram.record(amount, {
             ...genAiAttrs,
@@ -106,7 +106,7 @@ export function createUsageRecorders(runtime: DiagnosticsRecorderRuntime) {
       for (const kind of ["limit", "used"] as const) {
         const amount = evt.context?.[kind];
         if (amount) {
-          runtime.contextHistogram.record(amount, { ...attrs, "o.context": kind });
+          runtime.contextHistogram.record(amount, { ...attrs, "aurotrone.context": kind });
         }
       }
 
@@ -119,19 +119,19 @@ export function createUsageRecorders(runtime: DiagnosticsRecorderRuntime) {
           (usage.input ?? 0) + (usage.cacheRead ?? 0) + (usage.cacheWrite ?? 0));
       const spanAttrs: Record<string, string | number> = {
         ...attrs,
-        ...(evt.usageReport ? { "o.usage.state": evt.usageReport.state } : {}),
+        ...(evt.usageReport ? { "aurotrone.usage.state": evt.usageReport.state } : {}),
         ...(!unavailable
           ? {
-              "o.tokens.input": usage.input ?? 0,
-              "o.tokens.output": usage.output ?? 0,
-              "o.tokens.cache_read": usage.cacheRead ?? 0,
-              "o.tokens.cache_write": usage.cacheWrite ?? 0,
-              "o.tokens.total": usage.total ?? 0,
+              "aurotrone.tokens.input": usage.input ?? 0,
+              "aurotrone.tokens.output": usage.output ?? 0,
+              "aurotrone.tokens.cache_read": usage.cacheRead ?? 0,
+              "aurotrone.tokens.cache_write": usage.cacheWrite ?? 0,
+              "aurotrone.tokens.total": usage.total ?? 0,
             }
           : {}),
       };
       if (metadata.trusted && metadata.internal && hostPluginId) {
-        spanAttrs["o.plugin"] = normalizeDiagnosticValue(hostPluginId);
+        spanAttrs["aurotrone.plugin"] = normalizeDiagnosticValue(hostPluginId);
       }
       assignGenAiSpanIdentityAttrs(spanAttrs, evt);
       runtime.addRunAttrs(spanAttrs, evt);
@@ -144,7 +144,7 @@ export function createUsageRecorders(runtime: DiagnosticsRecorderRuntime) {
         usage.cacheWrite,
       );
 
-      const span = runtime.spanWithDuration("o.model.usage", spanAttrs, evt.durationMs, {
+      const span = runtime.spanWithDuration("aurotrone.model.usage", spanAttrs, evt.durationMs, {
         parentContext: runtime.activeTrustedParentContext(evt, metadata),
         endTimeMs: evt.ts,
       });
@@ -152,15 +152,15 @@ export function createUsageRecorders(runtime: DiagnosticsRecorderRuntime) {
     },
     "webhook.received"(evt) {
       const attrs = {
-        "o.channel": evt.channel ?? "unknown",
-        "o.webhook": evt.updateType ?? "unknown",
+        "aurotrone.channel": evt.channel ?? "unknown",
+        "aurotrone.webhook": evt.updateType ?? "unknown",
       };
       runtime.webhookReceivedCounter.add(1, attrs);
     },
     "webhook.processed"(evt) {
       const attrs = {
-        "o.channel": normalizeDiagnosticValue(evt.channel),
-        "o.webhook": normalizeDiagnosticValue(evt.updateType),
+        "aurotrone.channel": normalizeDiagnosticValue(evt.channel),
+        "aurotrone.webhook": normalizeDiagnosticValue(evt.updateType),
       };
       if (typeof evt.durationMs === "number") {
         runtime.webhookDurationHistogram.record(evt.durationMs, attrs);
@@ -170,7 +170,7 @@ export function createUsageRecorders(runtime: DiagnosticsRecorderRuntime) {
       }
       const spanAttrs: Record<string, string | number> = { ...attrs };
       const span = runtime.spanWithDuration(
-        "o.webhook.processed",
+        "aurotrone.webhook.processed",
         spanAttrs,
         evt.durationMs,
       );
@@ -178,8 +178,8 @@ export function createUsageRecorders(runtime: DiagnosticsRecorderRuntime) {
     },
     "webhook.error"(evt) {
       const attrs = {
-        "o.channel": normalizeDiagnosticValue(evt.channel),
-        "o.webhook": normalizeDiagnosticValue(evt.updateType),
+        "aurotrone.channel": normalizeDiagnosticValue(evt.channel),
+        "aurotrone.webhook": normalizeDiagnosticValue(evt.updateType),
       };
       runtime.webhookErrorCounter.add(1, attrs);
       if (!runtime.tracesEnabled) {
@@ -188,9 +188,9 @@ export function createUsageRecorders(runtime: DiagnosticsRecorderRuntime) {
       const redactedError = redactSensitiveText(evt.error);
       const spanAttrs: Record<string, string | number> = {
         ...attrs,
-        "o.error": redactedError,
+        "aurotrone.error": redactedError,
       };
-      const span = runtime.tracer.startSpan("o.webhook.error", {
+      const span = runtime.tracer.startSpan("aurotrone.webhook.error", {
         attributes: spanAttrs,
       });
       span.setStatus({ code: SpanStatusCode.ERROR, message: redactedError });
@@ -198,8 +198,8 @@ export function createUsageRecorders(runtime: DiagnosticsRecorderRuntime) {
     },
     "message.queued"(evt) {
       const attrs = {
-        "o.channel": normalizeDiagnosticValue(evt.channel),
-        "o.source": normalizeDiagnosticValue(evt.source),
+        "aurotrone.channel": normalizeDiagnosticValue(evt.channel),
+        "aurotrone.source": normalizeDiagnosticValue(evt.source),
       };
       runtime.messageQueuedCounter.add(1, attrs);
       if (typeof evt.queueDepth === "number") {
@@ -208,14 +208,14 @@ export function createUsageRecorders(runtime: DiagnosticsRecorderRuntime) {
     },
     "message.received"(evt) {
       runtime.messageReceivedCounter.add(1, {
-        "o.channel": normalizeDiagnosticValue(evt.channel),
-        "o.source": normalizeDiagnosticValue(evt.source),
+        "aurotrone.channel": normalizeDiagnosticValue(evt.channel),
+        "aurotrone.source": normalizeDiagnosticValue(evt.source),
       });
     },
     "message.dispatch.started"(evt, metadata) {
       const attrs = {
-        "o.channel": normalizeDiagnosticValue(evt.channel),
-        "o.source": normalizeDiagnosticValue(evt.source),
+        "aurotrone.channel": normalizeDiagnosticValue(evt.channel),
+        "aurotrone.source": normalizeDiagnosticValue(evt.source),
       };
       runtime.messageDispatchStartedCounter.add(1, attrs);
       if (!runtime.tracesEnabled) {
@@ -228,7 +228,7 @@ export function createUsageRecorders(runtime: DiagnosticsRecorderRuntime) {
       runtime.trackInternalOrTrustedSpan(
         evt,
         metadata,
-        runtime.spanWithDuration("o.message.processed", attrs, undefined, {
+        runtime.spanWithDuration("aurotrone.message.processed", attrs, undefined, {
           parentContext: runtime.internalOrTrustedExplicitParentContext(evt, metadata),
           startTimeMs: evt.ts,
         }),
@@ -236,18 +236,18 @@ export function createUsageRecorders(runtime: DiagnosticsRecorderRuntime) {
     },
     "message.dispatch.completed"(evt) {
       const attrs = {
-        "o.channel": normalizeDiagnosticValue(evt.channel),
-        "o.outcome": evt.outcome,
-        "o.reason": normalizeDiagnosticValue(evt.reason, "none"),
-        "o.source": normalizeDiagnosticValue(evt.source),
+        "aurotrone.channel": normalizeDiagnosticValue(evt.channel),
+        "aurotrone.outcome": evt.outcome,
+        "aurotrone.reason": normalizeDiagnosticValue(evt.reason, "none"),
+        "aurotrone.source": normalizeDiagnosticValue(evt.source),
       };
       runtime.messageDispatchCompletedCounter.add(1, attrs);
       runtime.messageDispatchDurationHistogram.record(evt.durationMs, attrs);
     },
     "message.processed"(evt, metadata, privateData) {
       const attrs = {
-        "o.channel": normalizeDiagnosticValue(evt.channel),
-        "o.outcome": evt.outcome ?? "unknown",
+        "aurotrone.channel": normalizeDiagnosticValue(evt.channel),
+        "aurotrone.outcome": evt.outcome ?? "unknown",
       };
       runtime.messageProcessedCounter.add(1, attrs);
       if (typeof evt.durationMs === "number") {
@@ -259,7 +259,7 @@ export function createUsageRecorders(runtime: DiagnosticsRecorderRuntime) {
       const spanAttrs: Record<string, string | number> = { ...attrs };
       runtime.addRunAttrs(spanAttrs, evt);
       if (evt.reason) {
-        spanAttrs["o.reason"] = normalizeDiagnosticValue(evt.reason, "unknown");
+        spanAttrs["aurotrone.reason"] = normalizeDiagnosticValue(evt.reason, "unknown");
       }
       if (runtime.captureContent) {
         assignOtelContentAttr(spanAttrs, "input.value", privateData.messageContent?.userPrompt);
@@ -268,7 +268,7 @@ export function createUsageRecorders(runtime: DiagnosticsRecorderRuntime) {
       const trackedSpan = runtime.getTrackedInternalOrTrustedSpan(evt, metadata);
       const span =
         trackedSpan ??
-        runtime.spanWithDuration("o.message.processed", spanAttrs, evt.durationMs, {
+        runtime.spanWithDuration("aurotrone.message.processed", spanAttrs, evt.durationMs, {
           parentContext: runtime.internalOrTrustedExplicitParentContext(evt, metadata),
           endTimeMs: evt.ts,
         });
@@ -291,7 +291,7 @@ export function createUsageRecorders(runtime: DiagnosticsRecorderRuntime) {
       const span = runtime.trackInternalOrTrustedSpan(
         evt,
         metadata,
-        runtime.spanWithDuration("o.run", spanAttrs, undefined, {
+        runtime.spanWithDuration("aurotrone.run", spanAttrs, undefined, {
           parentContext: runtime.activeTrustedParentContext(evt, metadata),
           startTimeMs: evt.ts,
         }),

@@ -3,13 +3,13 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { expectDefined } from "@aurotrone/normalization-core";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { trackSqliteStatementExecutions } from "../../test/helpers/sqlite-statement-execution-counter.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { captureEnv, setTestEnvValue } from "../test-utils/env.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   loadCronJobsStoreWithConfigJobs,
   loadCronStore,
@@ -34,11 +34,11 @@ describe("resolveCronStorePath", () => {
   });
 
   it("uses AUROTRONE_HOME for tilde expansion", () => {
-    setTestEnvValue("AUROTRONE_HOME", "/srv/o-home");
+    setTestEnvValue("AUROTRONE_HOME", "/srv/aurotrone-home");
     setTestEnvValue("HOME", "/home/other");
 
     const result = resolveCronStorePath("~/cron/jobs.json");
-    expect(result).toBe(path.resolve("/srv/o-home", "cron", "jobs.json"));
+    expect(result).toBe(path.resolve("/srv/aurotrone-home", "cron", "jobs.json"));
   });
 });
 
@@ -154,7 +154,7 @@ describe("cron store", () => {
     await saveCronJobsStore(storePath, store, { transactionHooks: { afterCommit } });
     expect(afterCommit).toHaveBeenCalledOnce();
 
-    const database = openOStateDatabase().db;
+    const database = openAurotroneStateDatabase().db;
     database.exec(
       "CREATE TEMP TRIGGER reject_cron_post_commit BEFORE UPDATE ON cron_jobs BEGIN SELECT RAISE(ABORT, 'cron update rejected'); END",
     );
@@ -174,7 +174,7 @@ describe("cron store", () => {
     const surviving = makeStore("surviving-second", true).jobs[0];
     surviving.state = { nextRunAtMs: 987_654 };
     await saveCronStore(storePath, { version: 1, jobs: [malformed, surviving] });
-    openOStateDatabase()
+    openAurotroneStateDatabase()
       .db.prepare(
         "UPDATE cron_jobs SET job_json = json_set(job_json, '$.schedule.kind', ?) WHERE store_key = ? AND job_id = ?",
       )
@@ -196,11 +196,11 @@ describe("cron store", () => {
   });
 
   it("rejects alias-only job identities without replacing existing rows", async () => {
-    await withOTestState({ label: "cron-canonical-identity" }, async (state) => {
+    await withAurotroneTestState({ label: "cron-canonical-identity" }, async (state) => {
       const storePath = state.statePath("cron", "jobs.json");
       const store = makeStore("retained", true);
       await saveCronStore(storePath, store);
-      const database = openOStateDatabase().db;
+      const database = openAurotroneStateDatabase().db;
       const rows = () =>
         database
           .prepare("SELECT * FROM cron_jobs WHERE store_key = ? ORDER BY job_id")
@@ -228,7 +228,7 @@ describe("cron store", () => {
     expectDefined(first.jobs[0], "prior job").description = "x".repeat(128 * 1024);
     await saveCronStore(store.storePath, first);
     const counter = trackSqliteStatementExecutions(
-      requireNativeSqliteDatabase(openOStateDatabase().db),
+      requireNativeSqliteDatabase(openAurotroneStateDatabase().db),
       ["priorRows"],
       (sql) => (/^select\b/i.test(sql) && sql.includes('"cron_jobs"') ? "priorRows" : null),
     );
@@ -255,7 +255,7 @@ describe("cron store", () => {
     const first = expectDefined(makeStore("legacy", true).jobs[0], "legacy fixture");
     const second = expectDefined(makeStore("healthy", true).jobs[0], "healthy fixture");
     await saveCronStore(storePath, { version: 1, jobs: [first, second] });
-    const db = openOStateDatabase().db;
+    const db = openAurotroneStateDatabase().db;
     db.prepare(
       "UPDATE cron_jobs SET job_json = json_set(job_json, '$.delivery', json(?)), sort_order = 10 WHERE store_key = ? AND job_id = 'legacy'",
     ).run(JSON.stringify({ mode: "unsupported", to: "authored-target" }), cronStoreKey(storePath));
@@ -375,7 +375,7 @@ describe("cron store", () => {
 
     await saveCronStore(store.storePath, payload);
 
-    const queuedRow = openOStateDatabase()
+    const queuedRow = openAurotroneStateDatabase()
       .db.prepare("SELECT state_json FROM cron_jobs WHERE job_id = ?")
       .get(job.id) as { state_json: string };
     const queuedState = JSON.parse(queuedRow.state_json) as Record<string, unknown>;
@@ -582,7 +582,7 @@ describe("cron store", () => {
 
     await saveCronStore(storePath, { version: 1, jobs: [job] });
 
-    const row = openOStateDatabase()
+    const row = openAurotroneStateDatabase()
       .db.prepare("SELECT job_json FROM cron_jobs WHERE job_id = ?")
       .get(job.id) as { job_json: string };
     expect(JSON.parse(row.job_json).delivery.failureDestination).toEqual({

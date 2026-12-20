@@ -17,7 +17,7 @@ it("keeps conflict roots registered across updates and retires replaced roots", 
     content: "Workspace conflict",
     details: {
       paths: ["src/local.ts"],
-      stagedResultRef: "refs/o/worker-results/claim-registration",
+      stagedResultRef: "refs/aurotrone/worker-results/claim-registration",
     },
     timestamp: 1,
   };

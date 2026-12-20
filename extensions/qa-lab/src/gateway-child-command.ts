@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { existsSync, writeSync } from "node:fs";
 import path from "node:path";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   appendQaChildOutput,
   appendQaChildOutputTail,

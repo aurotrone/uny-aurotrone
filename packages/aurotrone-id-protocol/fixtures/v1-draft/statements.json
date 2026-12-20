@@ -7,7 +7,7 @@
     "secret_hex": "2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a",
     "proof_key_hex": "b6c8d6e0f8bde25889f7cd6cf568c0111ff44cc26c32afd25f4b9495b1ce5e03",
     "proof": "958d933bd4af9946b352fb2bc2c1bc15488a57abd79aacf7e3ea1ebe9f69739c",
-    "link": "o-node://join#i=ffeeddccbbaa99887766554433221100.KioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKio&c=0123456789abcdef0123456789abcdef&r=78507385d3954325c65cba1a10e2e4a09cc56fe20da6b0cc66c477be22a6b7b0&h=studio-k7x2q.crabd.me&relay=https%3A%2F%2Frelay.example.test%2F"
+    "link": "aurotrone-node://join#i=ffeeddccbbaa99887766554433221100.KioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKio&c=0123456789abcdef0123456789abcdef&r=78507385d3954325c65cba1a10e2e4a09cc56fe20da6b0cc66c477be22a6b7b0&h=studio-k7x2q.crabd.me&relay=https%3A%2F%2Frelay.example.test%2F"
   },
   "kit": {
     "secret_hex": "000102030405060708090a0b0c0d0e0f",

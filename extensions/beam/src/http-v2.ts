@@ -1,14 +1,14 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import type { GatewayRequestAuthorityV1 } from "o/plugin-sdk/gateway-request-authority";
-import { sendJsonNoStore } from "o/plugin-sdk/http-response-runtime";
-import { buildHostedOutboundMediaResponseHeaders } from "o/plugin-sdk/outbound-media";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import type { GatewayRequestAuthorityV1 } from "aurotrone/plugin-sdk/gateway-request-authority";
+import { sendJsonNoStore } from "aurotrone/plugin-sdk/http-response-runtime";
+import { buildHostedOutboundMediaResponseHeaders } from "aurotrone/plugin-sdk/outbound-media";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   isJsonContentType,
   isRequestBodyLimitError,
   readRequestBodyWithLimit,
-} from "o/plugin-sdk/webhook-ingress";
-import { sendHttpRequestRejection } from "o/plugin-sdk/webhook-request-guards";
+} from "aurotrone/plugin-sdk/webhook-ingress";
+import { sendHttpRequestRejection } from "aurotrone/plugin-sdk/webhook-request-guards";
 import { BEAM_SEND_RETENTION_SECONDS } from "../continuation-operation-api.js";
 import { BEAM_PACKET_ABI, parseBeamPacket } from "../packet-contract/packet-v2.generated.js";
 import type {

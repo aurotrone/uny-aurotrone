@@ -1,4 +1,4 @@
-o-systems-page {
+aurotrone-systems-page {
   display: contents;
 }
 /* Systems keeps the chat shell (content--chat clips), but its page scrolls like Sessions. */
@@ -31,10 +31,10 @@ o-systems-page {
 }
 
 /* Header: the Sessions column, but the subtitle carries live status here. */
-o-systems-page .sessions-hub-header {
+aurotrone-systems-page .sessions-hub-header {
   flex: 0 0 auto;
 }
-o-systems-page .sessions-hub-header .page-subtitle {
+aurotrone-systems-page .sessions-hub-header .page-subtitle {
   display: block;
   margin-top: 4px;
 }
@@ -434,7 +434,7 @@ button.systems-card:hover {
   border-radius: var(--radius-md);
   overflow: hidden;
 
-  & > o-desktop-panel {
+  & > aurotrone-desktop-panel {
     flex: 1;
     min-width: 0;
   }
@@ -757,7 +757,7 @@ button.systems-card:hover {
   .systems-workspace {
     padding-inline: 16px;
   }
-  o-systems-page
+  aurotrone-systems-page
     .content-header.hub-page-header.hub-page-header--stacked.sessions-hub-header {
     padding-inline: 16px;
   }

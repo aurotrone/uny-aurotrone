@@ -1,5 +1,5 @@
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { WorkerProviderError } from "../../plugins/capability-provider.types.js";
 import { normalizeCapabilityProviderId } from "../../plugins/provider-registry-shared.js";
 import { DEVICE_WORKER_PROVIDER_ID } from "./device-provider-identity.js";
@@ -45,7 +45,7 @@ export function workerInferenceMetadata(environment: WorkerInferenceProfile): {
 }
 
 export function workerInferenceProfileError(
-  config: OConfig,
+  config: AurotroneConfig,
   profileId: string,
   required = false,
 ): string | undefined {

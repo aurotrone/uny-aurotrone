@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { root } from "@aurotrone/fs-safe/root";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { isMissingPathError } from "../infra/errno.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { resolveNpmCommand } from "../infra/npm-command.js";
-import { readOManagedNpmRootOverrides } from "../infra/npm-managed-root.js";
+import { readAurotroneManagedNpmRootOverrides } from "../infra/npm-managed-root.js";
 import { pathMayExistSync } from "../infra/path-existence.js";
 import { createSafeNpmInstallEnv } from "../infra/safe-package-install.js";
 import { runCommandWithTimeout } from "../process/exec.js";
@@ -18,7 +18,7 @@ import {
   resolvePluginInstallDir,
   resolvePluginNpmProjectsDir,
 } from "./install-paths.js";
-import { relinkOPeerDependenciesInManagedNpmRoot } from "./plugin-peer-link.js";
+import { relinkAurotronePeerDependenciesInManagedNpmRoot } from "./plugin-peer-link.js";
 import { defaultSlotIdForKey, resolveRetainedContextEngineIds } from "./slots.js";
 import {
   isUninstallPathInsideOrEqual,
@@ -96,7 +96,7 @@ export type PluginUninstallDirectoryRemoval = {
 type PluginUninstallPlanResult =
   | {
       ok: true;
-      config: OConfig;
+      config: AurotroneConfig;
       pluginId: string;
       runtimePluginIds: string[];
       actions: UninstallActions;
@@ -340,7 +340,7 @@ function isLinkedPathInstallRecord(installRecord: PluginInstallRecord | undefine
 }
 
 type UninstallPluginParams = {
-  config: OConfig;
+  config: AurotroneConfig;
   pluginId: string;
   channelIds?: string[];
   deleteFiles?: boolean;
@@ -542,7 +542,7 @@ export async function applyPluginUninstallDirectoryRemoval(
       );
     }
     try {
-      const managedOverrides = await readOManagedNpmRootOverrides();
+      const managedOverrides = await readAurotroneManagedNpmRootOverrides();
       const warning = await pruneManagedNpmPeerDependenciesAfterUninstall({
         npmRoot: removal.cleanup.npmRoot,
         packageName: removal.cleanup.packageName,
@@ -559,7 +559,7 @@ export async function applyPluginUninstallDirectoryRemoval(
       );
     }
     try {
-      await relinkOPeerDependenciesInManagedNpmRoot({
+      await relinkAurotronePeerDependenciesInManagedNpmRoot({
         npmRoot: removal.cleanup.npmRoot,
         logger: {
           warn: (message) => warnings.push(message),

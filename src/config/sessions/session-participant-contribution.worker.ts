@@ -1,7 +1,7 @@
 import { executeSqliteQuerySync } from "../../infra/kysely-sync.js";
 import { withSqliteDatabaseWriteScope } from "../../infra/sqlite-database-admission.js";
 import { stageSqliteTransactionState } from "../../infra/sqlite-post-commit.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import type { SessionAccessScope } from "./session-accessor.sqlite-contract.js";
 import { sessionEntryCaches } from "./session-accessor.sqlite-entry-cache-state.js";
 import {
@@ -20,7 +20,7 @@ import {
 import type { SessionParticipantRecordInput } from "./session-sharing-store.types.js";
 
 export function prepareSessionParticipantContribution(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   scope: SessionAccessScope,
   params: SessionParticipantRecordInput,
 ) {

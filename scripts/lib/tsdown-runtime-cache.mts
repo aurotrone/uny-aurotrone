@@ -138,7 +138,7 @@ export function cacheTsdownRuntimeConfigs(configs: UserConfig[]): UserConfig[] {
       config.plugins = [
         config.plugins,
         {
-          name: "o-runtime-cache-inputs",
+          name: "aurotrone-runtime-cache-inputs",
           buildEnd(error) {
             if (error) {
               return;

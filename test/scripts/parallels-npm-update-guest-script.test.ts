@@ -22,7 +22,7 @@ function smokeOptions(platform: "linux" | "macos" = "linux") {
     "--api-key-env",
     "OPENAI_API_KEY",
     "--package-spec",
-    "o@latest",
+    "aurotrone@latest",
     "--update-target",
     "local-main",
   ]);
@@ -32,7 +32,7 @@ describe("Parallels npm update guest scripts", () => {
   it.runIf(process.platform !== "win32")(
     "uses the selected Windows VM for same-guest update transport",
     async () => {
-      const root = tempDirs.make("o-parallels-windows-selection-");
+      const root = tempDirs.make("aurotrone-parallels-windows-selection-");
       const logPath = path.join(root, "prlctl.log");
       const prlctlPath = path.join(root, "prlctl");
       writeFileSync(
@@ -60,7 +60,7 @@ describe("Parallels npm update guest scripts", () => {
   );
 
   it.each(["write", "chmod"] as const)("removes guest update scripts when %s fails", (phase) => {
-    const root = tempDirs.make("o-parallels-npm-update-");
+    const root = tempDirs.make("aurotrone-parallels-npm-update-");
     const logPath = path.join(root, "prlctl.log");
     const guestScriptPath = path.join(root, "guest-script");
     const uploadedScriptPath = path.join(root, "uploaded-script");
@@ -72,16 +72,16 @@ set -euo pipefail
 log_path=${JSON.stringify(logPath)}
 printf '%s\\n' "$*" >>"$log_path"
 args=" $* "
-if [[ "$args" == *" /usr/bin/tee /tmp/o-parallels-npm-update-linux-"* ]]; then
+if [[ "$args" == *" /usr/bin/tee /tmp/aurotrone-parallels-npm-update-linux-"* ]]; then
   head -c ${phase === "write" ? 4 : 11} >${JSON.stringify(guestScriptPath)}
   cp ${JSON.stringify(guestScriptPath)} ${JSON.stringify(uploadedScriptPath)}
   ${phase === "write" ? 'printf "write denied\\n" >&2; exit 7' : "exit 0"}
 fi
-if [[ "$args" == *" /bin/chmod 755 /tmp/o-parallels-npm-update-linux-"* ]]; then
+if [[ "$args" == *" /bin/chmod 755 /tmp/aurotrone-parallels-npm-update-linux-"* ]]; then
   echo "chmod denied" >&2
   exit 7
 fi
-if [[ "$args" == *" /bin/rm -f /tmp/o-parallels-npm-update-linux-"* ]]; then
+if [[ "$args" == *" /bin/rm -f /tmp/aurotrone-parallels-npm-update-linux-"* ]]; then
   printf 'cleanup\\n' >>"$log_path"
   rm -f ${JSON.stringify(guestScriptPath)}
   exit 0
@@ -103,7 +103,7 @@ exit 1
           smoke["writeGuestScript"](
             "Linux VM",
             "echo update",
-            "o-parallels-npm-update-linux",
+            "aurotrone-parallels-npm-update-linux",
           ),
         ).toThrow(new RegExp(`failed to ${phase} guest script .+: ${phase} denied`));
       },
@@ -114,10 +114,10 @@ exit 1
       phase === "write" ? "echo" : "echo update",
     );
     expect(existsSync(guestScriptPath)).toBe(false);
-    expect(log.includes("/bin/chmod 755 /tmp/o-parallels-npm-update-linux-")).toBe(
+    expect(log.includes("/bin/chmod 755 /tmp/aurotrone-parallels-npm-update-linux-")).toBe(
       phase === "chmod",
     );
-    expect(log).toContain("/bin/rm -f /tmp/o-parallels-npm-update-linux-");
+    expect(log).toContain("/bin/rm -f /tmp/aurotrone-parallels-npm-update-linux-");
     expect(log.match(/^cleanup$/gm)).toHaveLength(1);
   });
 
@@ -126,7 +126,7 @@ exit 1
     async (outcome) => {
       const chownFailed = outcome === "chown";
       const exitCode = chownFailed ? 0 : outcome;
-      const root = tempDirs.make("o-parallels-npm-update-");
+      const root = tempDirs.make("aurotrone-parallels-npm-update-");
       const logPath = path.join(root, "prlctl.log");
       const runArgsPath = path.join(root, "run-args");
       const uploadedScriptPath = path.join(root, "uploaded-script");
@@ -143,23 +143,23 @@ if [[ "$args" == *" --current-user whoami "* ]]; then
   printf 'desktop-user\\n'
   exit 0
 fi
-if [[ "$args" == *" /usr/bin/tee /tmp/o-parallels-npm-update-macos-"* ]]; then
+if [[ "$args" == *" /usr/bin/tee /tmp/aurotrone-parallels-npm-update-macos-"* ]]; then
   tee ${JSON.stringify(uploadedScriptPath)} >${JSON.stringify(guestScriptPath)}
   exit 0
 fi
-if [[ "$args" == *" /bin/chmod 700 /tmp/o-parallels-npm-update-macos-"* ]]; then
+if [[ "$args" == *" /bin/chmod 700 /tmp/aurotrone-parallels-npm-update-macos-"* ]]; then
   exit 0
 fi
-if [[ "$args" == *" /usr/sbin/chown desktop-user /tmp/o-parallels-npm-update-macos-"* ]]; then
+if [[ "$args" == *" /usr/sbin/chown desktop-user /tmp/aurotrone-parallels-npm-update-macos-"* ]]; then
   ${chownFailed ? 'printf "chown denied\\n" >&2; exit 7' : "exit 0"}
 fi
-if [[ "$args" == *" /bin/bash /tmp/o-parallels-npm-update-macos-"* ]]; then
+if [[ "$args" == *" /bin/bash /tmp/aurotrone-parallels-npm-update-macos-"* ]]; then
   printf '%s\\0' "$@" >${JSON.stringify(runArgsPath)}
   printf 'update-output\\n'
   printf 'update-diagnostic\\n' >&2
   exit ${exitCode}
 fi
-if [[ "$args" == *" /bin/rm -f /tmp/o-parallels-npm-update-macos-"* ]]; then
+if [[ "$args" == *" /bin/rm -f /tmp/aurotrone-parallels-npm-update-macos-"* ]]; then
   rm -f ${JSON.stringify(guestScriptPath)}
   exit 0
 fi
@@ -197,7 +197,7 @@ await new NpmUpdateSmoke(options)["guestMacos"]("echo update", 30_000, {
             expect(result.status, result.stderr).toBe(1);
             expect(result.stderr).toContain("chown denied\n");
             expect(result.stderr).toMatch(
-              /error: command failed \(7\): [^\n]+ exec macOS Tahoe \/usr\/sbin\/chown desktop-user \/tmp\/o-parallels-npm-update-macos-/,
+              /error: command failed \(7\): [^\n]+ exec macOS Tahoe \/usr\/sbin\/chown desktop-user \/tmp\/aurotrone-parallels-npm-update-macos-/,
             );
             return;
           }
@@ -227,7 +227,7 @@ await new NpmUpdateSmoke(options)["guestMacos"]("echo update", 30_000, {
           "/usr/bin/env",
           expect.stringMatching(/^PATH=/),
           "/bin/bash",
-          expect.stringMatching(/^\/tmp\/o-parallels-npm-update-macos-/),
+          expect.stringMatching(/^\/tmp\/aurotrone-parallels-npm-update-macos-/),
         ]);
         expect(output.join("")).toContain("update-output\n");
         expect(output.join("")).toContain("update-diagnostic\n");
@@ -236,17 +236,17 @@ await new NpmUpdateSmoke(options)["guestMacos"]("echo update", 30_000, {
       expect(existsSync(guestScriptPath)).toBe(false);
       const log = readFileSync(logPath, "utf8");
       expect(log).toContain("--current-user whoami");
-      expect(log).toContain("/usr/bin/tee /tmp/o-parallels-npm-update-macos-");
-      expect(log).toContain("/bin/chmod 700 /tmp/o-parallels-npm-update-macos-");
+      expect(log).toContain("/usr/bin/tee /tmp/aurotrone-parallels-npm-update-macos-");
+      expect(log).toContain("/bin/chmod 700 /tmp/aurotrone-parallels-npm-update-macos-");
       expect(log).toContain("/usr/sbin/chown desktop-user");
       expect(
-        log.match(/\/bin\/bash \/tmp\/o-parallels-npm-update-macos-/g) ?? [],
+        log.match(/\/bin\/bash \/tmp\/aurotrone-parallels-npm-update-macos-/g) ?? [],
       ).toHaveLength(chownFailed ? 0 : 1);
-      expect(log.match(/\/bin\/rm -f \/tmp\/o-parallels-npm-update-macos-/g)).toHaveLength(
+      expect(log.match(/\/bin\/rm -f \/tmp\/aurotrone-parallels-npm-update-macos-/g)).toHaveLength(
         1,
       );
       expect(log.trim().split("\n").at(-1)).toMatch(
-        /^exec macOS Tahoe \/bin\/rm -f \/tmp\/o-parallels-npm-update-macos-/,
+        /^exec macOS Tahoe \/bin\/rm -f \/tmp\/aurotrone-parallels-npm-update-macos-/,
       );
     },
   );
@@ -276,7 +276,7 @@ fi`,
   ] as const)(
     "resolves macOS desktop $field on spaced mounted volumes",
     ({ field, script, expected }) => {
-      const root = tempDirs.make("o-parallels-npm-update-");
+      const root = tempDirs.make("aurotrone-parallels-npm-update-");
       const prlctlPath = path.join(root, "prlctl");
       writeFileSync(
         prlctlPath,

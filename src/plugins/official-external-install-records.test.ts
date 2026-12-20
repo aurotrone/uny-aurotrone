@@ -120,25 +120,25 @@ describe("trusted official npm install records", () => {
     const record = npmInstall("@aurotrone/qqbot", "1.9.0");
     const expected = {
       expectedIntegrity: QQBOT_EXPECTED_INTEGRITY,
-      npmSpec: "@tencent-connect/o-qqbot@2.0.3",
-      pluginId: "o-qqbot",
+      npmSpec: "@tencent-connect/aurotrone-qqbot@2.0.3",
+      pluginId: "aurotrone-qqbot",
       replaceNpmPackage: true,
     };
 
-    expect(resolveNpm({ pluginId: "o-qqbot", record })).toEqual(expected);
+    expect(resolveNpm({ pluginId: "aurotrone-qqbot", record })).toEqual(expected);
     expect(resolveNpm({ pluginId: "qqbot", record })).toEqual({
       ...expected,
-      replacementPluginId: "o-qqbot",
+      replacementPluginId: "aurotrone-qqbot",
     });
     const replacement = (expectedPluginId: string, expectedReplacementPluginId: string) =>
       isReplacement({ expectedPluginId, expectedReplacementPluginId });
-    expect(replacement("qqbot", "o-qqbot")).toBe(true);
+    expect(replacement("qqbot", "aurotrone-qqbot")).toBe(true);
     expect(replacement("fish-audio", "fish-audio-speech")).toBe(false);
   });
 
   it.each([
-    ["o-qqbot", { resolvedName: "@vendor/qqbot" }],
-    ["qqbot", { sourcePath: "/tmp/o-qqbot" }],
+    ["aurotrone-qqbot", { resolvedName: "@vendor/qqbot" }],
+    ["qqbot", { sourcePath: "/tmp/aurotrone-qqbot" }],
   ] as const)("rejects %s migration with invalid provenance %j", (pluginId, override) => {
     expect(
       resolveNpm({
@@ -149,16 +149,16 @@ describe("trusted official npm install records", () => {
   });
 
   it.each<[string, Partial<PluginInstallRecord>, boolean]>([
-    ["@tencent-connect/o-qqbot", {}, true],
-    ["@vendor/o-qqbot", { resolvedName: "@tencent-connect/o-qqbot" }, false],
-    ["@tencent-connect/o-qqbot", { artifactKind: "npm-pack" }, false],
+    ["@tencent-connect/aurotrone-qqbot", {}, true],
+    ["@vendor/aurotrone-qqbot", { resolvedName: "@tencent-connect/aurotrone-qqbot" }, false],
+    ["@tencent-connect/aurotrone-qqbot", { artifactKind: "npm-pack" }, false],
   ])(
     "drops a catalog duplicate only for unanimous npm identity %s %j",
     (name, override, expected) => {
       expect(
         isDuplicate({
           pluginId: "qqbot",
-          replacementPluginId: "o-qqbot",
+          replacementPluginId: "aurotrone-qqbot",
           replacementRecord: npmInstall(name, "2.0.1", override),
         }),
       ).toBe(expected);

@@ -27,19 +27,19 @@ import { createDeferredCore } from "../shared/deferred.js";
 import { runInDetachedAsyncContext } from "../shared/detached-async-context.js";
 import { scheduleAbsoluteDeadline } from "../utils/absolute-deadline.js";
 import {
-  createOStateLeaseLostError,
+  createAurotroneStateLeaseLostError,
   formatLeaseRenewalError,
   isRetryableLeaseRenewalError,
-  OStateLeaseError,
-} from "./o-state-lease-error.js";
+  AurotroneStateLeaseError,
+} from "./aurotrone-state-lease-error.js";
 import {
   acquireLeaseHeartbeatCarrier,
   type LeaseHeartbeatCarrier,
-} from "./o-state-lease-heartbeat-carrier.js";
+} from "./aurotrone-state-lease-heartbeat-carrier.js";
 import {
   createLeaseHeartbeatCleanup,
   type LeaseHeartbeatCleanup,
-} from "./o-state-lease-heartbeat-cleanup.js";
+} from "./aurotrone-state-lease-heartbeat-cleanup.js";
 import {
   createLeaseHeartbeatState,
   leaseHeartbeatState as state,
@@ -50,19 +50,19 @@ import {
   type LeaseHeartbeatRenewalFailure,
   type LeaseHeartbeatRequest,
   type LeaseHeartbeatWorkerData,
-} from "./o-state-lease-heartbeat-shared.js";
-import type { OStateWorkerContext } from "./o-state-worker-context.types.js";
+} from "./aurotrone-state-lease-heartbeat-shared.js";
+import type { AurotroneStateWorkerContext } from "./aurotrone-state-worker-context.types.js";
 import {
-  hydrateOStateWorkerError,
-  retainOStateWorkerErrorPayload,
-} from "./o-state-worker-error.js";
+  hydrateAurotroneStateWorkerError,
+  retainAurotroneStateWorkerErrorPayload,
+} from "./aurotrone-state-worker-error.js";
 
-export type { LeaseHeartbeatCleanup } from "./o-state-lease-heartbeat-cleanup.js";
+export type { LeaseHeartbeatCleanup } from "./aurotrone-state-lease-heartbeat-cleanup.js";
 
 const MIN_WORKER_OPERATION_TIMEOUT_MS = 1_000;
 const leaseLog = createSubsystemLogger("state/lease");
 
-export function startOStateLeaseTimer(params: {
+export function startAurotroneStateLeaseTimer(params: {
   identity: { scope: string; key: string };
   observation: BigInt64Array<SharedArrayBuffer>;
   leaseMs: number;
@@ -195,7 +195,7 @@ type PendingHeartbeatRequest = {
   timer?: ReturnType<typeof setTimeout>;
 };
 
-export function startOStateLeaseHeartbeat(
+export function startAurotroneStateLeaseHeartbeat(
   params: Omit<
     LeaseHeartbeatWorkerData,
     | "shared"
@@ -206,8 +206,8 @@ export function startOStateLeaseHeartbeat(
     | "lossPort"
     | "databaseEngineSelection"
   > & {
-    identity: Parameters<typeof createOStateLeaseLostError>[0];
-    startupContext?: OStateWorkerContext;
+    identity: Parameters<typeof createAurotroneStateLeaseLostError>[0];
+    startupContext?: AurotroneStateWorkerContext;
     retainCleanup?: (cleanup: LeaseHeartbeatCleanup) => void;
     expiresAt: number;
     onLost: (error: Error) => void;
@@ -284,7 +284,7 @@ export function startOStateLeaseHeartbeat(
     return loss ? ` (lossPath=${loss.path}, lossOutcome=${loss.outcome})` : "";
   };
   const lost = (cause: Error, loss = readWorkerLoss()?.leaseLoss) => {
-    const error = createOStateLeaseLostError(params.identity, cause, loss);
+    const error = createAurotroneStateLeaseLostError(params.identity, cause, loss);
     error.message += `: ${cause.message}`;
     return error;
   };
@@ -295,7 +295,7 @@ export function startOStateLeaseHeartbeat(
     lossReported = true;
     const loss = readWorkerLoss()?.leaseLoss;
     const error =
-      loss && !(cause instanceof OStateLeaseError && cause.loss) ? lost(cause, loss) : cause;
+      loss && !(cause instanceof AurotroneStateLeaseError && cause.loss) ? lost(cause, loss) : cause;
     error.message += lossDetail();
     Atomics.store(shared, state.status, state.lost);
     clearStartupTimers();
@@ -620,9 +620,9 @@ export function startOStateLeaseHeartbeat(
     if (!reply.ok) {
       const error = new Error(reply.message);
       if (reply.payload) {
-        retainOStateWorkerErrorPayload(error, reply.payload);
+        retainAurotroneStateWorkerErrorPayload(error, reply.payload);
       }
-      const hydrated = hydrateOStateWorkerError(error);
+      const hydrated = hydrateAurotroneStateWorkerError(error);
       hydrated.message += lossDetail();
       deferred.reject(hydrated);
       return;

@@ -4,15 +4,15 @@ import path from "node:path";
 import { releaseErrorSignatures } from "../../../../scripts/e2e/lib/release-scenarios/error-signatures.mjs";
 import { hasUnjoinedWork } from "../../../../scripts/lib/managed-child-process.mts";
 import { hasErrnoCode } from "../../../../src/infra/errno.js";
-import { createOTestInstance } from "../../../helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "../../../helpers/aurotrone-test-instance.js";
 import { prepareReleaseDoctorMigrationFixture } from "../../../helpers/sqlite-sessions-transcripts-flip-proof.js";
 
 const [packageRoot, output] = process.argv.slice(2);
 assert(packageRoot && output, "Expected the installed package root and a fresh receipt path");
-const instance = await createOTestInstance({
+const instance = await createAurotroneTestInstance({
   name: "release-doctor-migration",
   cwd: packageRoot,
-  entrypoint: [path.join(packageRoot, "o.mjs")],
+  entrypoint: [path.join(packageRoot, "aurotrone.mjs")],
   config: { gateway: { mode: "local" } },
   env: {
     NODE_ENV: undefined,

@@ -22,7 +22,7 @@ import {
 import { replaceTranscriptEventsSync } from "../../config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { createNestedToolActivity } from "../../sessions/nested-tool-activity.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { withMockedPlatform } from "../../test-utils/vitest-spies.js";
 import { makeAgentAssistantMessage } from "../test-helpers/agent-message-fixtures.js";
@@ -40,7 +40,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
 );
 
 function createScope(sessionId: string) {
-  const dir = tempDirs.make("o-session-manager-");
+  const dir = tempDirs.make("aurotrone-session-manager-");
   return { dir, scope: sessionScope(path.join(dir, "sessions.json"), sessionId) };
 }
 
@@ -77,7 +77,7 @@ async function expectRejectedAppend(
 describe("SessionManager.open", () => {
   it("commits ordered metadata and custom messages with Windows environment semantics off-thread", async () => {
     const { dir, scope: target } = createScope("metadata-worker");
-    target.storePath = path.join(dir, "agents", "main", "agent", "o-agent.sqlite");
+    target.storePath = path.join(dir, "agents", "main", "agent", "aurotrone-agent.sqlite");
     const manager = SessionManager.open(target, dir);
     const sql = observeHostDataSql();
     const cloneEnv = configEnv.cloneEnvWithPlatformSemantics;
@@ -86,7 +86,7 @@ describe("SessionManager.open", () => {
       const captured = withMockedPlatform("win32", () =>
         cloneEnv({
           ...rest,
-          O_State_Dir: AUROTRONE_STATE_DIR,
+          Aurotrone_State_Dir: AUROTRONE_STATE_DIR,
         }),
       );
       expect(() => serialize(captured)).toThrow(
@@ -439,7 +439,7 @@ describe("SessionManager stale-parent rebase", () => {
 
   it("continues a prepared assistant across a visible context-free command pair without replaying it", async () => {
     const { dir, target, manager, persist, events } = await setup();
-    const metadata = { excludeFromContext: true, __o: { contextFreeCommand: true } };
+    const metadata = { excludeFromContext: true, __aurotrone: { contextFreeCommand: true } };
     await persist("status-user", { ...makeUserMessage("/status", 2), ...metadata });
     await persist(
       "status-assistant",
@@ -469,12 +469,12 @@ describe("SessionManager stale-parent rebase", () => {
     {
       name: "marked-only",
       kind: "assistant",
-      metadata: { __o: { contextFreeCommand: true } },
+      metadata: { __aurotrone: { contextFreeCommand: true } },
     },
     {
       name: "nonboolean-marker",
       kind: "nested-tool",
-      metadata: { excludeFromContext: true, __o: { contextFreeCommand: "true" } },
+      metadata: { excludeFromContext: true, __aurotrone: { contextFreeCommand: "true" } },
     },
   ])(
     "rejects a stale prepared $kind after a newer user turn ($name)",
@@ -521,7 +521,7 @@ describe("SessionManager stale-parent rebase", () => {
     const { target, manager, persist, events } = await setup();
     await persist("intermediate-assistant", rebaseAssistant("late"));
     const beforeBranch = branchIds(manager);
-    const { db } = openOAgentDatabase({
+    const { db } = openAurotroneAgentDatabase({
       agentId: target.agentId,
       path: resolveSessionTranscriptDatabasePath(target),
     });

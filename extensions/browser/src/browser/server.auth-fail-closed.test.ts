@@ -1,4 +1,4 @@
-import { withServer } from "o/plugin-sdk/test-env";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { startBrowserControlServerFromConfig, stopBrowserControlServer } from "../server.js";
 import { getFreePort } from "./test-port.js";
@@ -14,13 +14,13 @@ const mocks = vi.hoisted(() => ({
   shouldAutoGenerateBrowserAuth: vi.fn(() => true),
 }));
 
-vi.mock("o/plugin-sdk/runtime-config-snapshot", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async (importOriginal) => {
   const loadConfig = () => ({
     browser: { enabled: true },
     gateway: { auth: { mode: mocks.gatewayAuthMode, token: mocks.gatewayAuthToken } },
   });
   return {
-    ...(await importOriginal<typeof import("o/plugin-sdk/runtime-config-snapshot")>()),
+    ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")>()),
     readRuntimeConfig: loadConfig,
     captureRuntimeConfigAsyncReader: () => async () => loadConfig(),
     loadConfig,

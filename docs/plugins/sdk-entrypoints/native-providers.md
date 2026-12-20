@@ -42,7 +42,7 @@ supports them; a lower `minHostVersion` does not override that API requirement.
 
 ## Computer Use providers
 
-**Import:** `o/plugin-sdk/computer-use`
+**Import:** `aurotrone/plugin-sdk/computer-use`
 
 Node-local Computer Use plugins register one provider through
 `registerComputerUseProvider(api, provider)`. The helper owns the

@@ -1,12 +1,12 @@
 import { expectDefined } from "@aurotrone/normalization-core";
 import { afterAll, expect, it, vi } from "vitest";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.js";
+import type { AurotroneConfig } from "../../config/types.js";
 import { setGatewayPluginMetadataSnapshot } from "../../plugins/current-plugin-metadata-snapshot.js";
 import { clearCurrentPluginMetadataSnapshot } from "../../plugins/current-plugin-metadata-state.js";
 import { loadPluginMetadataSnapshot } from "../../plugins/plugin-metadata-snapshot.js";
 import { withPluginRuntimeGenerationScope } from "../../plugins/runtime/generation-scope.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { prepareSystemAgentRunAdmission } from "../admitted-run-context.js";
 import { configFor, modelDefinition } from "../model-auth.fixtures.test-support.js";
 import {
@@ -36,7 +36,7 @@ vi.mock("./run/attempt-session-runtime-prepare.js", () => ({
   },
 }));
 
-const state = await createOTestState({ label: "rooted-prepared-runtime" });
+const state = await createAurotroneTestState({ label: "rooted-prepared-runtime" });
 afterAll(async () => {
   await resetPreparedModelRuntimeSnapshotsForTest();
   clearCurrentPluginMetadataSnapshot();
@@ -48,7 +48,7 @@ const toolsAllow = ["read", "write", "session_status", "llm-task", "memory-core"
 async function publishProofRuntime() {
   const taskWorkspace = state.statePath("cron-task");
   await state.writeText("cron-task/task.txt", "task fixture");
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     ...configFor("proof", "http://127.0.0.1:1/v1", {
       apiKey: "synthetic-proof-key",
       api: "openai-completions",

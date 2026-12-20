@@ -1,4 +1,4 @@
-import { withOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
 import {
   readSessionEntrySelectionInDatabase,
   readSessionKeyBySessionIdInDatabase,
@@ -15,7 +15,7 @@ import type {
 export function readSessionRuntimeTargetWorkerRequest(
   request: SessionRuntimeTargetWorkerInput,
 ): SessionRuntimeTargetWorkerResult {
-  const read = withOAgentDatabaseReadOnly(
+  const read = withAurotroneAgentDatabaseReadOnly(
     (database) => {
       const { agentId, sessionId, storePath } = request.scope;
       const persistedSessionKey = readSessionKeyBySessionIdInDatabase(database, sessionId);

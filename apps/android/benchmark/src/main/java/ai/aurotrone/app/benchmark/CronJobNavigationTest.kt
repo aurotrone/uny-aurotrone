@@ -1,4 +1,4 @@
-package ai.o.app.benchmark
+package ai.aurotrone.app.benchmark
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -24,8 +24,8 @@ class CronJobNavigationTest {
     device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
     device.executeShellCommand("am force-stop $packageName")
     device.executeShellCommand(
-      "am start -W -n $packageName/ai.o.app.MainActivity " +
-        "--ez o.screenshotMode true --es o.screenshotScene settings",
+      "am start -W -n $packageName/ai.aurotrone.app.MainActivity " +
+        "--ez aurotrone.screenshotMode true --es aurotrone.screenshotScene settings",
     )
     assertNotNull(device.wait(Until.findObject(By.text("Settings")), waitTimeoutMs))
   }

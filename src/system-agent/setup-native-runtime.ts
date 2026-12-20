@@ -3,7 +3,7 @@ import { resolveAgentWorkspaceDir } from "../agents/agent-scope.js";
 import { getRegisteredAgentHarness } from "../agents/harness/registry.js";
 import { requestNativeRuntimeConsent } from "../agents/harness/setup-consent.js";
 import { applyMergePatch } from "../config/merge-patch.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { validateConfigObjectRaw } from "../config/validation-core.js";
 import { isPlainObject } from "../infra/plain-object.js";
 import { createPluginCache } from "../plugins/plugin-cache.js";
@@ -55,7 +55,7 @@ export async function setupNativeRuntime(params: {
       "The runtime configuration is invalid. Review its settings before enabling it.",
     );
   }
-  const staged: OConfig = {
+  const staged: AurotroneConfig = {
     ...config,
     plugins: {
       ...config.plugins,

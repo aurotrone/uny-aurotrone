@@ -1,7 +1,7 @@
 import CoreGraphics
 import Foundation
-import OChatUI
-import OKit
+import AurotroneChatUI
+import AurotroneKit
 import SwiftUI
 
 extension RootTabs {
@@ -171,7 +171,7 @@ extension RootTabs {
     }
 
     static func requestedInitialSidebarVisibility(arguments: [String]) -> Bool? {
-        guard let value = arguments.drop(while: { $0 != "--o-sidebar-visibility" }).dropFirst().first
+        guard let value = arguments.drop(while: { $0 != "--aurotrone-sidebar-visibility" }).dropFirst().first
         else { return nil }
         switch value.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() {
         case "visible", "show", "shown", "open", "true", "1":

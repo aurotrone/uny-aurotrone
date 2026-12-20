@@ -5,10 +5,10 @@ import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const resolverPath = path.resolve("scripts/secrets/o-bws-resolver.mjs");
+const resolverPath = path.resolve("scripts/secrets/aurotrone-bws-resolver.mjs");
 
 function resolveWithBws(script: string[], ids: string[], env: NodeJS.ProcessEnv = {}) {
-  const fakeBwsPath = path.join(tempDirs.make("o-bws-resolver-"), "bws");
+  const fakeBwsPath = path.join(tempDirs.make("aurotrone-bws-resolver-"), "bws");
   writeFileSync(fakeBwsPath, ["#!/usr/bin/env node", ...script].join("\n"), { mode: 0o755 });
   chmodSync(fakeBwsPath, 0o755);
   const result = spawnSync(process.execPath, [resolverPath], {
@@ -26,7 +26,7 @@ function resolveWithBws(script: string[], ids: string[], env: NodeJS.ProcessEnv 
   return JSON.parse(result.stdout);
 }
 
-describe("o-bws-resolver", () => {
+describe("aurotrone-bws-resolver", () => {
   it("forwards the self-hosted server URL without inheriting unrelated variables", () => {
     const result = resolveWithBws(
       [

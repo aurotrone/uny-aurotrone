@@ -1,7 +1,7 @@
-import { createMessageReceiptFromOutboundResults } from "o/plugin-sdk/channel-outbound";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createRuntimeEnv } from "o/plugin-sdk/plugin-test-runtime";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import { createMessageReceiptFromOutboundResults } from "aurotrone/plugin-sdk/channel-outbound";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createRuntimeEnv } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { slackPlugin } from "./channel.js";
 import { registerSlackInstallationState } from "./installation-identity-state.js";
@@ -19,12 +19,12 @@ function route(
   params: Omit<
     Parameters<NonNullable<typeof messaging.resolveOutboundSessionRoute>>[0],
     "cfg" | "agentId"
-  > & { cfg?: OConfig },
+  > & { cfg?: AurotroneConfig },
 ) {
   return messaging.resolveOutboundSessionRoute!({ cfg: {}, agentId: "main", ...params });
 }
 
-function slackConfig(slack: NonNullable<OConfig["channels"]>["slack"]): OConfig {
+function slackConfig(slack: NonNullable<AurotroneConfig["channels"]>["slack"]): AurotroneConfig {
   return { channels: { slack } };
 }
 
@@ -79,7 +79,7 @@ beforeEach(() => {
   mocks.writeClient.mockClear();
 });
 
-async function getSlackConfiguredState(cfg: OConfig) {
+async function getSlackConfiguredState(cfg: AurotroneConfig) {
   const account = slackPlugin.config.resolveAccount(cfg, "default");
   const inspectedAccount = slackPlugin.config.inspectAccount?.(cfg, "default") ?? account;
   return {

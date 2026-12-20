@@ -71,7 +71,7 @@ suite.define(() => {
               "users.background.get": { status: "ok", asset, preference },
             },
           });
-          await page.route("**/__o__/users/background/*", (route) =>
+          await page.route("**/__aurotrone__/users/background/*", (route) =>
             route.fulfill({ status: 200, contentType: "image/jpeg", body: bytes }),
           );
           const sync = async () => {
@@ -87,11 +87,11 @@ suite.define(() => {
           };
           const newPageGeometry = async () => {
             await page
-              .locator(".new-session-page o-session-background img")
+              .locator(".new-session-page aurotrone-session-background img")
               .waitFor({ state: "visible" });
             return await page.evaluate(() => {
               const background = document.querySelector<HTMLElement>(
-                ".new-session-page o-session-background",
+                ".new-session-page aurotrone-session-background",
               )!;
               const canvas = document.querySelector<HTMLElement>(".content--new-session")!;
               const composer = document.querySelector<HTMLElement>(
@@ -175,7 +175,7 @@ suite.define(() => {
           const slider = section.getByRole("slider", { name: "Image visibility" });
           await slider.focus();
           await slider.press("ArrowLeft");
-          const peek = page.locator("o-appearance-background[data-background-preview]");
+          const peek = page.locator("aurotrone-appearance-background[data-background-preview]");
           await peek.waitFor();
           await page.locator("[data-background-preview-canvas] img").waitFor({ state: "visible" });
           const preview = await page.locator("[data-background-preview-canvas]").boundingBox();
@@ -202,7 +202,7 @@ suite.define(() => {
             await sync();
             await page.goto(suite.server.baseUrl + "chat");
             await page
-              .locator(".sidebar-region__background o-session-background img")
+              .locator(".sidebar-region__background aurotrone-session-background img")
               .waitFor({ state: "visible" });
             await readWritingSurface();
             const surfaces = await page.evaluate(() => {

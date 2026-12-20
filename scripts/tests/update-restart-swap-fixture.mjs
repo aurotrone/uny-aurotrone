@@ -146,7 +146,7 @@ export async function createDiskSwap(sourceRoot, base) {
   const globalRoot = path.join(prefix, "lib/node_modules");
   const root = path.join(globalRoot, "aurotrone");
   const stagePrefix = path.join(base, "stage");
-  const stagedRoot = path.join(stagePrefix, "lib/node_modules/o");
+  const stagedRoot = path.join(stagePrefix, "lib/node_modules/aurotrone");
   for (const [directory, version, chunk] of [
     [root, "2026.9.3", "old-142102.mjs"],
     [stagedRoot, "2026.9.4", "new-142102.mjs"],

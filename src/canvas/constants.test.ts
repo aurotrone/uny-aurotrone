@@ -7,12 +7,12 @@ import {
 
 describe("core canvas contracts", () => {
   it("keeps document auth scoped to the stable Canvas path", () => {
-    expect(isCanvasDocumentHttpPath("/__o__/canvas/documents/cv_1/index.html")).toBe(true);
-    expect(isCanvasDocumentHttpPath("/__o__/canvas/index.html")).toBe(false);
+    expect(isCanvasDocumentHttpPath("/__aurotrone__/canvas/documents/cv_1/index.html")).toBe(true);
+    expect(isCanvasDocumentHttpPath("/__aurotrone__/canvas/index.html")).toBe(false);
     expect(
       resolveCanvasNodeCapability([
         "/encoded-path",
-        "/__o__/canvas/documents/cv_1/index.html",
+        "/__aurotrone__/canvas/documents/cv_1/index.html",
       ]),
     ).toEqual({ surface: "canvas", scopeKey: "canvas:canvas" });
   });

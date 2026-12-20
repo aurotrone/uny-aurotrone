@@ -2,16 +2,16 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
 import { readConfigMachineState } from "../state/config-machine-state.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { migrateLegacyConfigMachineState } from "./state-migrations.config-machine-state.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 let env: NodeJS.ProcessEnv;
 beforeEach(() => {
-  env = { ...process.env, AUROTRONE_STATE_DIR: tempDirs.make("o-config-machine-state-") };
+  env = { ...process.env, AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-config-machine-state-") };
 });
 afterEach(() => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
 });
 
 describe("legacy config machine-state migration", () => {

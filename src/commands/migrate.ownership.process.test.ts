@@ -6,7 +6,7 @@ import { runStateOwnerCli, stateOwnerEnv } from "../cli/cli-process-fixture.test
 const roots = useAutoCleanupTempDirTracker(afterEach);
 
 it("retains and seals migration ownership after uncertain child cleanup until process exit", async () => {
-  const root = roots.make("o-migration-uncertain-");
+  const root = roots.make("aurotrone-migration-uncertain-");
   const env = stateOwnerEnv(root);
   await fs.mkdir(env.AUROTRONE_STATE_DIR!, { recursive: true });
   await fs.writeFile(env.AUROTRONE_CONFIG_PATH!, "{}\n");

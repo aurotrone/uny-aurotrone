@@ -10,13 +10,13 @@ Contribution guide: [`CONTRIBUTING.md`](CONTRIBUTING.md)
 
 Aurotrone started as a personal playground to learn AI and build something genuinely useful:
 an assistant that can run real tasks on a real computer.
-It evolved through several names and shells: built through several iterations before reaching Aurotrone.
+It evolved through several names and shells: Warelay -> Aurotrone -> Moltbot -> Aurotrone.
 
 The goal: a personal assistant that is easy to use, supports a wide range of platforms, and respects privacy and security.
 
 Aurotrone is a great personal assistant and a great team assistant.
 A personal install is yours alone; a shared Gateway is a place people work together, so the same session can carry several humans, their credit, and their history.
-We build Aurotrone with Aurotrone on [team.aurotrone.eu.cc](https://team.aurotrone.eu.cc), and we sometimes invite visitors there.
+We build Aurotrone with Aurotrone on [team.aurotrone.ai](https://team.aurotrone.ai), and we sometimes invite visitors there.
 
 Run Aurotrone locally or on your own infrastructure.
 Hosted services and shared sign-in should simplify setup and account linking, but stay optional.
@@ -80,7 +80,7 @@ Privacy follows the same default rule.
 Aurotrone sends no tracking identifiers to the project. Usage analytics and telemetry attribution require operator opt-in, except for the bounded update checks and update-outcome reports described below.
 This rule governs what leaves your install. It is not a rule about shared Gateways: when you join a team Gateway, the people you share it with see the work you do there, and features like Git co-author credit exist to attribute that work to you.
 The setup wizard offers optional anonymous feature statistics, with no selected by default. Update checks and bounded terminal update-outcome reports are on by default under the existing update-request controls: `update.checkOnStart: false` or `AUROTRONE_NO_AUTO_UPDATE=1` disables both. Feature-statistics opt-out and `DO_NOT_TRACK` do not disable these update requests. Outcomes contain release versions and fixed platform, installation, timing-bucket, verification, and failure categories, never identifiers, raw logs, or diagnostic prose. An outcome payload is sent only after the configured receiver advertises support for isolated outcome storage.
-See [Usage telemetry and update checks](https://docs.aurotrone.eu.cc/gateway/telemetry).
+See [Usage telemetry and update checks](https://docs.aurotrone.ai/gateway/telemetry).
 
 ## Plugins & Memory
 

@@ -22,7 +22,7 @@ import {
   writeRestartToolCall,
 } from "./gateway-restart.test-support.js";
 import { writeOpenAiResponsesText } from "./helpers/openai-responses-sse.js";
-import { createOTestInstance } from "./helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
 import { createDeferred } from "./helpers/promise.js";
 import { runQaGatewayFixture } from "./helpers/qa-gateway-cleanup.js";
 
@@ -121,7 +121,7 @@ it.skipIf(process.platform === "win32")(
     });
     const model = buildMockOpenAiResponsesProvider(`http://127.0.0.1:${reservation.claim.port}/v1`);
     const base = restartResumeConfig(model);
-    const instance = await createOTestInstance({
+    const instance = await createAurotroneTestInstance({
       name: "gateway-interrupted-completion",
       signal,
       config: { ...base, tools: { ...base.tools, allow: ["sessions_spawn"] } },
@@ -163,7 +163,7 @@ it.skipIf(process.platform === "win32")(
     });
     const readChildRun = () => {
       assert(childKey);
-      const db = openNodeSqliteDatabase(path.join(instance.stateDir, "state", "o.sqlite"), {
+      const db = openNodeSqliteDatabase(path.join(instance.stateDir, "state", "aurotrone.sqlite"), {
         readOnly: true,
       });
       try {
@@ -181,7 +181,7 @@ it.skipIf(process.platform === "win32")(
     };
     const readCompletionInput = () => {
       const db = openNodeSqliteDatabase(
-        path.join(instance.state.agentDir("main"), "o-agent.sqlite"),
+        path.join(instance.state.agentDir("main"), "aurotrone-agent.sqlite"),
         { readOnly: true },
       );
       try {
@@ -203,7 +203,7 @@ it.skipIf(process.platform === "win32")(
           agentId: "main",
           sessionKey: rootKey,
           sessionId: session.sessionId,
-          storePath: path.join(agentDir, "o-agent.sqlite"),
+          storePath: path.join(agentDir, "aurotrone-agent.sqlite"),
         })?.events ?? []
       );
     };

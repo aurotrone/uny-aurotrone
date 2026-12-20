@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import { executeOStateWorker } from "../state/o-state-worker-store.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { executeAurotroneStateWorker } from "../state/aurotrone-state-worker-store.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import { resolveCronJobConfigRevision } from "./config-revision.js";
 import {
@@ -91,7 +91,7 @@ function readTasks(harness: Harness) {
 }
 
 function rejectCronRowWrite(jobId: string) {
-  const database = openOStateDatabase().db;
+  const database = openAurotroneStateDatabase().db;
   database.exec(`
     CREATE TRIGGER reject_cadence_row
     BEFORE UPDATE ON cron_jobs
@@ -117,7 +117,7 @@ async function finishWithPendingCronRow(
   const endedAtMs = options.endedAtMs ?? atMs + 1_000;
   const result: RunResult = options.result ?? { status: "ok", summary: "Completed once." };
   const job = harness.cron.getJob(harness.job.id)!;
-  const context = captureOStateWorkerContext();
+  const context = captureAurotroneStateWorkerContext();
   const storeKey = cronStoreKey(harness.storePath);
   const request = {
     jobId: job.id,
@@ -126,13 +126,13 @@ async function finishWithPendingCronRow(
     configRevision: resolveCronJobConfigRevision(job),
   };
   vi.setSystemTime(atMs);
-  const requested = await executeOStateWorker(context, {
+  const requested = await executeAurotroneStateWorker(context, {
     type: "cron.requestRuns",
     input: { storeKey, nowMs: atMs, requests: [request] },
   });
   expect(requested.rejected).toEqual([]);
   expect(requested.accepted).toHaveLength(1);
-  const activated = await executeOStateWorker(context, {
+  const activated = await executeAurotroneStateWorker(context, {
     type: "cron.drainQueue",
     input: { storeKey, nowMs: atMs, requests: [request], maxConcurrentRuns: 1 },
   });
@@ -147,7 +147,7 @@ async function finishWithPendingCronRow(
         ? endedAtMs + 30_000
         : atMs + HOUR;
   vi.setSystemTime(endedAtMs);
-  await executeOStateWorker(context, {
+  await executeAurotroneStateWorker(context, {
     type: "cron.recordRun",
     input: {
       storeKey,
@@ -209,7 +209,7 @@ async function restartAndRecover(
     inspectActiveCronRunReceipt({ storePath: harness.storePath, jobId: harness.job.id }),
   ).toBeUndefined();
   expect(
-    openOStateDatabase()
+    openAurotroneStateDatabase()
       .db.prepare("SELECT status FROM cron_run_receipts WHERE receipt_id = ?")
       .get(pending.receipt.receiptId),
   ).toMatchObject({ status: pending.entry.status });

@@ -13,7 +13,7 @@ assert(cut && dir && layout, "Crash fixture requires cut, directory and layout")
 const plainStage = layout === "swap" || layout === "journal";
 
 const temporary = (file: unknown) =>
-  path.basename(String(file)).startsWith(".o.release-link-");
+  path.basename(String(file)).startsWith(".aurotrone.release-link-");
 const interrupt = (when: boolean) => {
   if (!when) {
     return;
@@ -38,7 +38,7 @@ const params = await stagePackageRelease(
   fixture,
   "2026.12.1",
   "build-new",
-  plainStage ? path.join(fixture.globalRoot, ".o.update-stage-fixture") : undefined,
+  plainStage ? path.join(fixture.globalRoot, ".aurotrone.update-stage-fixture") : undefined,
 );
 if (layout === "journal") {
   const worker = path.join(

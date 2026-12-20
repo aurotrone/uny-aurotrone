@@ -4,9 +4,9 @@ import {
   createChannelIngressMonitor,
   type ChannelIngressMonitorDeliveryResult,
   type ChannelIngressMonitorLifecycle,
-} from "o/plugin-sdk/channel-outbound";
-import type { RuntimeEnv } from "o/plugin-sdk/runtime-env";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { isChannelTarget } from "./normalize.js";
 import { parseIrcLine, parseIrcPrefix } from "./protocol.js";
 import { getIrcRuntime } from "./runtime.js";

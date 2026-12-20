@@ -52,7 +52,7 @@ import unitFastRootConfig from "./vitest/vitest.unit-fast-root.config.ts";
 import { createUnitFastVitestConfig } from "./vitest/vitest.unit-fast.config.ts";
 
 const defaultPool = process.platform === "win32" ? "forks" : "threads";
-const patternFiles = createPatternFileHelper("o-vitest-projects-config-");
+const patternFiles = createPatternFileHelper("aurotrone-vitest-projects-config-");
 const scopedGatewayMethodsIsolatedTestFiles = `chat-metadata-runtime.cache agent
   agent.visitor-access board.runtime-boundaries chat.reset-visible-yield
   environments.pairing-snapshot health.owner-routing sessions.send-yield-resume
@@ -516,7 +516,7 @@ describe("projects vitest config", () => {
     expect(testConfig).toMatchObject({ environment: "jsdom", isolate: false });
     expect(normalizeConfigPath(testConfig.runner)).toBe("test/non-isolated-runner.ts");
     const setupFiles = normalizeConfigPaths(testConfig.setupFiles);
-    expect(setupFiles).not.toContain("test/setup-o-runtime.ts");
+    expect(setupFiles).not.toContain("test/setup-aurotrone-runtime.ts");
     expect(setupFiles).toContain("ui/src/test-helpers/dom.setup.ts");
   });
 

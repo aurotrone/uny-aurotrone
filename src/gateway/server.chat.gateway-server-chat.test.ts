@@ -324,7 +324,7 @@ describe("gateway server chat", () => {
     async ({ method, message }) => {
       const sessionKey = `agent:main:dashboard:test-${method}`;
       const runId = `idem-sessions-${method}-1`;
-      const dir = await fs.mkdtemp(path.join(os.tmpdir(), `o-sessions-${method}-`));
+      const dir = await fs.mkdtemp(path.join(os.tmpdir(), `aurotrone-sessions-${method}-`));
       testState.sessionStorePath = path.join(dir, "sessions.json");
       try {
         await writeSessionStore({
@@ -353,7 +353,7 @@ describe("gateway server chat", () => {
         );
         expect(users).toHaveLength(1);
         const user = expectRecordFields(users[0], { role: "user" });
-        expectRecordFields(user["__o"], {
+        expectRecordFields(user["__aurotrone"], {
           seq: res.payload?.messageSeq,
           idempotencyKey: `${runId}:user`,
         });
@@ -574,7 +574,7 @@ describe("gateway server chat", () => {
   });
 
   test("sessions.send creates a configured agent main session before sending", async () => {
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "o-sessions-send-agent-"));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-sessions-send-agent-"));
     testState.sessionStorePath = path.join(dir, "sessions.json");
     testState.agentsConfig = {
       entries: { main: {}, orion: {} },
@@ -607,7 +607,7 @@ describe("gateway server chat", () => {
   });
 
   test("sessions.abort stops active dashboard runs", async () => {
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "o-sessions-abort-"));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-sessions-abort-"));
     testState.sessionStorePath = path.join(dir, "sessions.json");
     try {
       await writeSessionStore({
@@ -683,7 +683,7 @@ describe("gateway server chat", () => {
     }
   });
   test("sessions.abort resolves active runs by runId without a caller session key", async () => {
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "o-sessions-abort-runid-"));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-sessions-abort-runid-"));
     testState.sessionStorePath = path.join(dir, "sessions.json");
     try {
       await writeSessionStore({

@@ -1,6 +1,6 @@
 import Foundation
 import Observation
-import OKit
+import AurotroneKit
 import os
 
 struct GatewayIngressAuthorization: Sendable {

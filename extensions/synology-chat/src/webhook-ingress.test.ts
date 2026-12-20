@@ -2,9 +2,9 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import {
-  closeOStateDatabaseForTest,
+  closeAurotroneStateDatabaseForTest,
   createChannelIngressQueueForTests,
-} from "o/plugin-sdk/channel-ingress-test-runtime";
+} from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createSynologyIngressMonitor,
@@ -51,7 +51,7 @@ type Ingress = ReturnType<typeof createSynologyIngressMonitor>;
 type StartIngress = (dispatch: SynologyIngressDispatch) => Ingress;
 
 async function withQueue(run: (queue: SynologyIngressQueue, start: StartIngress) => Promise<void>) {
-  const created = await fs.mkdtemp(path.join(os.tmpdir(), "o-synology-ingress-"));
+  const created = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-synology-ingress-"));
   const stateDir = await fs.realpath(created);
   const queue = createChannelIngressQueueForTests<SynologyIngressPayload>({
     channelId: "synology-chat",
@@ -74,7 +74,7 @@ async function withQueue(run: (queue: SynologyIngressQueue, start: StartIngress)
     await run(queue, start);
   } finally {
     await Promise.all(monitors.map((ingress) => ingress.stop()));
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     await fs.rm(stateDir, { recursive: true, force: true });
   }
 }
@@ -85,7 +85,7 @@ const defer: SynologyIngressDispatch = (_event, lifecycle) => {
 };
 
 afterEach(() => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.restoreAllMocks();
 });
 

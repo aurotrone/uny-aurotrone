@@ -1,67 +1,67 @@
 import CryptoKit
 import Foundation
 
-enum OIDStatement {
-    static func sign(_ type: String, body: OIDCanonicalJSON, signer: OIDNodeIdentity) throws
-        -> OIDCanonicalJSON
+enum AurotroneIDStatement {
+    static func sign(_ type: String, body: AurotroneIDCanonicalJSON, signer: AurotroneIDNodeIdentity) throws
+        -> AurotroneIDCanonicalJSON
     {
-        let signature = try signer.sign(Data("o/\(type)/v1\0".utf8) + body.encoded)
+        let signature = try signer.sign(Data("aurotrone/\(type)/v1\0".utf8) + body.encoded)
         return .object([
             "v": .integer(1),
             "type": .string(type),
             "body": body,
             "signer": .string(signer.signingKey),
             "alg": .string("ed25519"),
-            "sig": .string(OIDNodeIdentity.base64URL(signature)),
+            "sig": .string(AurotroneIDNodeIdentity.base64URL(signature)),
         ])
     }
 
     static func fingerprint(_ key: String) throws -> String {
         let prefix = key.hasPrefix("iroh:") ? "iroh:" : "ed25519:"
-        return try "fp:" + OIDNodeIdentity.hex(SHA256.hash(data: OIDNodeIdentity.unhex(
+        return try "fp:" + AurotroneIDNodeIdentity.hex(SHA256.hash(data: AurotroneIDNodeIdentity.unhex(
             key,
             prefix: prefix)))
     }
 
-    static func peerKeyProof(accountID: String, device: OIDNodeIdentity, peer: OIDNodeIdentity, ts: Int64)
+    static func peerKeyProof(accountID: String, device: AurotroneIDNodeIdentity, peer: AurotroneIDNodeIdentity, ts: Int64)
         throws -> String
     {
-        let parts = OIDCanonicalJSON.object([
+        let parts = AurotroneIDCanonicalJSON.object([
             "account_id": .string(accountID),
             "device_pub": .string(device.signingKey),
             "peer_key": .string(peer.peerKey),
             "ts": .integer(ts),
         ])
-        return try OIDNodeIdentity
-            .base64URL(peer.sign(Data("o/peer-key-proof/v1\0".utf8) + parts.encoded))
+        return try AurotroneIDNodeIdentity
+            .base64URL(peer.sign(Data("aurotrone/peer-key-proof/v1\0".utf8) + parts.encoded))
     }
 }
 
-enum OIDRecoveryKit {
+enum AurotroneIDRecoveryKit {
     private static let alphabet = Array("0123456789ABCDEFGHJKMNPQRSTVWXYZ".utf8)
 
     static func decode(_ text: String) throws -> Data {
         let compact = text.filter { !$0.isWhitespace && $0 != "-" }.uppercased()
-        guard compact.hasPrefix("OCK1") else { throw OIDNodeEnrollmentError.malformed }
+        guard compact.hasPrefix("OCK1") else { throw AurotroneIDNodeEnrollmentError.malformed }
         var payload = try Self.crockford(String(compact.dropFirst(4)), count: 19)
         defer { payload.resetBytes(in: 0..<payload.count) }
         let body = payload.prefix(17)
         guard body.first == 1, Data(SHA256.hash(data: body).prefix(2)) == payload.suffix(2) else {
-            throw OIDNodeEnrollmentError.malformed
+            throw AurotroneIDNodeEnrollmentError.malformed
         }
         return Data(body.dropFirst())
     }
 
-    static func root(_ text: String) throws -> OIDNodeIdentity {
+    static func root(_ text: String) throws -> AurotroneIDNodeIdentity {
         var secret = try Self.decode(text)
         defer { secret.resetBytes(in: 0..<secret.count) }
         var seed = HKDF<SHA256>.deriveKey(
             inputKeyMaterial: SymmetricKey(data: secret),
-            salt: Data("o/owner-root/v1".utf8),
+            salt: Data("aurotrone/owner-root/v1".utf8),
             info: Data("ed25519-seed".utf8),
             outputByteCount: 32).withUnsafeBytes { Data($0) }
         defer { seed.resetBytes(in: 0..<seed.count) }
-        return try OIDNodeIdentity(seed: seed)
+        return try AurotroneIDNodeIdentity(seed: seed)
     }
 
     private static func crockford(_ text: String, count: Int) throws -> Data {
@@ -71,35 +71,35 @@ enum OIDRecoveryKit {
         for var byte in text.utf8 {
             if byte == UInt8(ascii: "I") || byte == UInt8(ascii: "L") { byte = UInt8(ascii: "1") }
             if byte == UInt8(ascii: "O") { byte = UInt8(ascii: "0") }
-            guard let value = alphabet.firstIndex(of: byte) else { throw OIDNodeEnrollmentError.malformed }
+            guard let value = alphabet.firstIndex(of: byte) else { throw AurotroneIDNodeEnrollmentError.malformed }
             buffer = ((buffer << 5) | UInt32(value)) & 0xFFFF
             bits += 5
             if bits >= 8 {
                 bits -= 8
-                guard out.count < count else { throw OIDNodeEnrollmentError.malformed }
+                guard out.count < count else { throw AurotroneIDNodeEnrollmentError.malformed }
                 out.append(UInt8((buffer >> UInt32(bits)) & 0xFF))
             }
         }
-        guard out.count == count else { throw OIDNodeEnrollmentError.malformed }
+        guard out.count == count else { throw AurotroneIDNodeEnrollmentError.malformed }
         return out
     }
 }
 
-struct OIDSASNewDevice {
+struct AurotroneIDSASNewDevice {
     let requestID: String
-    let start: OIDCanonicalJSON
+    let start: AurotroneIDCanonicalJSON
     let commit: String
     private let ephemeral: Curve25519.KeyAgreement.PrivateKey
 
-    init(start: OIDCanonicalJSON, requestID: String, ephemeral: Curve25519.KeyAgreement.PrivateKey = .init()) {
+    init(start: AurotroneIDCanonicalJSON, requestID: String, ephemeral: Curve25519.KeyAgreement.PrivateKey = .init()) {
         self.requestID = requestID
         self.start = start
         self.ephemeral = ephemeral
-        self.commit = OIDNodeIdentity.hex(SHA256.hash(
+        self.commit = AurotroneIDNodeIdentity.hex(SHA256.hash(
             data: ephemeral.publicKey.rawRepresentation + start.encoded))
     }
 
-    var startData: OIDCanonicalJSON {
+    var startData: AurotroneIDCanonicalJSON {
         guard case var .object(fields) = self.start else { return self.start }
         fields["request_id"] = nil
         fields["commit"] = .string(self.commit)
@@ -107,17 +107,17 @@ struct OIDSASNewDevice {
     }
 
     var ephemeralPublicHex: String {
-        OIDNodeIdentity.hex(self.ephemeral.publicKey.rawRepresentation)
+        AurotroneIDNodeIdentity.hex(self.ephemeral.publicKey.rawRepresentation)
     }
 
     func accepted(ephemeralE: String, devicePubE: String) throws -> Accepted {
-        let raw = try OIDNodeIdentity.unhex(ephemeralE)
+        let raw = try AurotroneIDNodeIdentity.unhex(ephemeralE)
         let peer = try Curve25519.KeyAgreement.PublicKey(rawRepresentation: raw)
         let shared = try self.ephemeral.sharedSecretFromKeyAgreement(with: peer).withUnsafeBytes { Data($0) }
-        let transcript = Data(SHA256.hash(data: OIDCanonicalJSON.object([
+        let transcript = Data(SHA256.hash(data: AurotroneIDCanonicalJSON.object([
             "start": self.start,
             "commit": .string(self.commit),
-            "eph_e": .string(OIDNodeIdentity.hex(raw)),
+            "eph_e": .string(AurotroneIDNodeIdentity.hex(raw)),
             "eph_n": .string(self.ephemeralPublicHex),
             "device_pub_e": .string(devicePubE),
         ]).encoded))
@@ -129,12 +129,12 @@ struct OIDSASNewDevice {
         let transcript: Data
 
         var code: String {
-            let bytes = Self.derive(self.sharedSecret, info: "o/sas/v1", transcript: self.transcript, count: 4)
+            let bytes = Self.derive(self.sharedSecret, info: "aurotrone/sas/v1", transcript: self.transcript, count: 4)
             let value = bytes.withUnsafeBytes { $0.loadUnaligned(as: UInt32.self).bigEndian }
             return String(format: "%06u", value % 1_000_000)
         }
 
-        func open(nonce: String, ciphertext: String) -> OIDCanonicalJSON? {
+        func open(nonce: String, ciphertext: String) -> AurotroneIDCanonicalJSON? {
             guard let nonceBytes = Self.unhexAny(nonce), let sealed = Self.unhexAny(ciphertext), sealed.count >= 16,
                   let box = try? AES.GCM.SealedBox(
                       nonce: AES.GCM.Nonce(data: nonceBytes),
@@ -142,22 +142,22 @@ struct OIDSASNewDevice {
                       tag: sealed.suffix(16))
             else { return nil }
             let key = SymmetricKey(data: Self.derive(
-                self.sharedSecret, info: "o/sas-mac/v1", transcript: self.transcript, count: 32))
+                self.sharedSecret, info: "aurotrone/sas-mac/v1", transcript: self.transcript, count: 32))
             guard let plain = try? AES.GCM.open(box, using: key) else { return nil }
-            return try? OIDCanonicalJSON.parse(plain)
+            return try? AurotroneIDCanonicalJSON.parse(plain)
         }
 
         private static func derive(_ secret: Data, info: String, transcript: Data, count: Int) -> Data {
             HKDF<SHA256>.deriveKey(
                 inputKeyMaterial: SymmetricKey(data: secret),
                 salt: Data(),
-                info: Data((info + OIDNodeIdentity.hex(transcript)).utf8),
+                info: Data((info + AurotroneIDNodeIdentity.hex(transcript)).utf8),
                 outputByteCount: count).withUnsafeBytes { Data($0) }
         }
 
         private static func unhexAny(_ text: String) -> Data? {
             guard text.count.isMultiple(of: 2), text.count <= 131_072,
-                  OIDNodeEnrollmentLink.matches(text, "^[0-9a-f]*$") else { return nil }
+                  AurotroneIDNodeEnrollmentLink.matches(text, "^[0-9a-f]*$") else { return nil }
             var result = Data(capacity: text.count / 2)
             var index = text.startIndex
             while index < text.endIndex {

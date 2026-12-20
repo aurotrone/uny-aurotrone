@@ -1,7 +1,7 @@
 import type { DatabasePathIdentity } from "../../infra/sqlite-worker-identity.js";
 import type { PluginStateNativeBindingPlan } from "../../plugin-state/plugin-state-native-binding.types.js";
 import type { PluginStateCommitReceipt } from "../../plugin-state/plugin-state-publication.js";
-import type { OStateWorkerErrorPayload } from "../../state/o-state-worker-error.js";
+import type { AurotroneStateWorkerErrorPayload } from "../../state/aurotrone-state-worker-error.js";
 import type { SessionEntryReplacementPublication } from "./session-accessor.sqlite-entry-cache.types.js";
 import type {
   SqliteSessionReclamationPlan,
@@ -40,7 +40,7 @@ export type SessionNativeBindingReceipt = {
   bindings: ("pending" | "absent" | "deleted" | "restored")[];
   pluginState?: PluginStateCommitReceipt | { kind: "unknown"; identity: string | symbol };
   receipt?: SessionEntryPatchReceipt;
-  compensationFailure?: OStateWorkerErrorPayload;
+  compensationFailure?: AurotroneStateWorkerErrorPayload;
 };
 
 export type SessionNativeBindingCandidate = {

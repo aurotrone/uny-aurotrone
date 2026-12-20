@@ -1,6 +1,6 @@
 import type { messagingApi } from "@line/bot-sdk";
-import type { ChannelMessageActionAdapter } from "o/plugin-sdk/channel-contract";
-import type { ChannelOutboundAdapter } from "o/plugin-sdk/channel-send-result";
+import type { ChannelMessageActionAdapter } from "aurotrone/plugin-sdk/channel-contract";
+import type { ChannelOutboundAdapter } from "aurotrone/plugin-sdk/channel-send-result";
 import {
   normalizeMessagePresentation,
   renderMessagePresentationFallbackText,
@@ -10,17 +10,17 @@ import {
   type MessagePresentation,
   type MessagePresentationAction,
   type MessagePresentationBlock,
-} from "o/plugin-sdk/interactive-runtime";
+} from "aurotrone/plugin-sdk/interactive-runtime";
 import {
   resolveAskUserQuestionOptionIndex,
   resolveAskUserQuestionOptionIndices,
   type AskUserQuestionOptionIndices,
-} from "o/plugin-sdk/reply-payload";
-import type { ReplyPayload } from "o/plugin-sdk/reply-runtime";
+} from "aurotrone/plugin-sdk/reply-payload";
+import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
 import {
   isRecord,
   normalizeLowercaseStringOrEmpty,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { hasLineCredentials } from "./account-helpers.js";
 import { resolveLineAccount } from "./accounts.js";
 import { messageAction, postbackAction, truncateLineActionLabel, type Action } from "./actions.js";

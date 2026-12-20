@@ -1,19 +1,19 @@
 import CryptoKit
 import Foundation
 import Testing
-@testable import OKit
+@testable import AurotroneKit
 
-struct OIDNodeIdentityTests {
+struct AurotroneIDNodeIdentityTests {
     private enum HandoffError: Error { case interrupted }
 
     @Test(arguments: [false, true])
     func `native handoff preserves signing identity`(throwsDuringHandoff: Bool) async throws {
         let expectedSeed = Data((0..<32).map { UInt8($0) })
-        let identity = try OIDNodeIdentity(seed: expectedSeed)
+        let identity = try AurotroneIDNodeIdentity(seed: expectedSeed)
         let peerKey = identity.peerKey
         let signingKey = identity.signingKey
         let publicKey = try Curve25519.Signing.PublicKey(rawRepresentation:
-            OIDNodeIdentity.unhex(peerKey, prefix: "iroh:"))
+            AurotroneIDNodeIdentity.unhex(peerKey, prefix: "iroh:"))
         let message = Data("native handoff identity regression".utf8)
         #expect(try publicKey.isValidSignature(identity.sign(message), for: message))
 

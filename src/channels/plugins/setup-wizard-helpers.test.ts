@@ -1,10 +1,10 @@
 import {
   resolveSetupWizardAllowFromEntries,
   resolveSetupWizardGroupAllowlist,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { afterAll, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createWizardPrompter } from "../../../test/helpers/wizard-prompter.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../../plugins/runtime.js";
 import { DEFAULT_ACCOUNT_ID } from "../../routing/session-key.js";
 import { createTestRegistry } from "../../test-utils/channel-plugins.js";
@@ -211,7 +211,7 @@ describe("setup wizard helpers", () => {
           }
         : { work: { enabled: false, botToken: "new-bot", appToken: "new-app" } },
     };
-    const cfg: OConfig = { channels: { [channel]: section } };
+    const cfg: AurotroneConfig = { channels: { [channel]: section } };
     const next = setup.patchChannelConfigForAccount({
       cfg,
       channel,
@@ -223,7 +223,7 @@ describe("setup wizard helpers", () => {
     expect(cfg.channels?.[channel]).toEqual(section);
   });
   it("updates enabled and keeps existing channel fields", () => {
-    const cfg: OConfig = { channels: { discord: { enabled: true, token: "abc" } } };
+    const cfg: AurotroneConfig = { channels: { discord: { enabled: true, token: "abc" } } };
 
     const next = setup.setSetupChannelEnabled(cfg, "discord", false);
     expect(next.channels?.discord).toMatchObject({ enabled: false, token: "abc" });

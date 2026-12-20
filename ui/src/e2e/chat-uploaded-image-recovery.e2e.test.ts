@@ -26,7 +26,7 @@ suite.define(() => {
           let metadataRequests = 0;
           let imageRequests = 0;
           let retry = false;
-          await page.route("**/__o__/assistant-media?**", async (route) => {
+          await page.route("**/__aurotrone__/assistant-media?**", async (route) => {
             const request = route.request();
             const query = new URL(request.url()).searchParams;
             const target = [query.get("source"), request.method(), query.has("allow")];
@@ -54,7 +54,7 @@ suite.define(() => {
               {
                 role: "user",
                 content: [{ type: "text", text: prompt }],
-                __o: {
+                __aurotrone: {
                   id: "upload",
                   seq: 1,
                   media: [{ path: source, contentType: "image/png", fileName: "a.png" }],

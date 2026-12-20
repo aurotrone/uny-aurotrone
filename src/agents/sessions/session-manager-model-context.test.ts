@@ -19,8 +19,8 @@ import { runWithSessionTranscriptReadFence } from "../../config/sessions/session
 import { waitForSessionTranscriptProjection } from "../../config/sessions/session-transcript-reconcile.js";
 import { WorkerTaskPool } from "../../infra/worker-task-pool.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { makeAgentAssistantMessage } from "../test-helpers/agent-message-fixtures.js";
 import {
   afterModelRead,
@@ -58,7 +58,7 @@ function withoutPayload<T>(markers: string[], read: () => T): T {
 }
 
 function fingerprint(scope: Parameters<typeof SessionManager.open>[0]) {
-  const database = openOAgentDatabase({ agentId: scope.agentId, path: scope.storePath });
+  const database = openAurotroneAgentDatabase({ agentId: scope.agentId, path: scope.storePath });
   const hash = createHash("sha256");
   for (const row of database.db
     .prepare("SELECT event_json FROM transcript_events WHERE session_id = ? ORDER BY seq")
@@ -147,7 +147,7 @@ it("acquires a long sparse context with bounded queries and preserved message or
       { type: "session", version: CURRENT_SESSION_VERSION, id: scope.sessionId, cwd: "/synthetic" },
       ...messages,
     ]);
-    const database = openOAgentDatabase({ agentId: "main", path: scope.storePath });
+    const database = openAurotroneAgentDatabase({ agentId: "main", path: scope.storePath });
     const prototype = Object.getPrototypeOf(database.db.prepare("SELECT 1")) as StatementSync;
     const iterate = vi.spyOn(prototype, "iterate");
     const get = vi.spyOn(prototype, "get");
@@ -260,7 +260,7 @@ it.each([
           (message) => message.role === "user" && message.content === "kept",
         );
         assert(retainedUser);
-        expect(Reflect.get(retainedUser, Symbol.for("o.sessionHistoryPrelude"))).toBe(true);
+        expect(Reflect.get(retainedUser, Symbol.for("aurotrone.sessionHistoryPrelude"))).toBe(true);
       }
       detached.appendMessage(makeUserMessage("review only", 6));
       expect(fingerprint(scope)).toBe(before);
@@ -339,7 +339,7 @@ it.each([
             ? makeUserMessage("synthetic retained text", 1)
             : toolResult("synthetic retained text", "paired", 1)),
         excludeFromContext: true,
-        __o: { upstreamUserText: "private-retained:" + "x".repeat(256 * 1024) },
+        __aurotrone: { upstreamUserText: "private-retained:" + "x".repeat(256 * 1024) },
       };
       const retained = source.appendMessage(message);
       if (boundary === "reset") {
@@ -375,9 +375,9 @@ it.each([
 );
 
 it("keeps durable model reads non-persisting", async () => {
-  await withOTestState({ label: "model-readonly" }, async (state) => {
+  await withAurotroneTestState({ label: "model-readonly" }, async (state) => {
     const scope = sessionScope(
-      path.join(state.agentDir("main"), "o-agent.sqlite"),
+      path.join(state.agentDir("main"), "aurotrone-agent.sqlite"),
       "readonly",
     );
     expect(readModel(scope).messages).toEqual([]);
@@ -399,7 +399,7 @@ it("keeps durable model reads non-persisting", async () => {
     expect(await readModelAsync(scope)).toEqual(view.buildSessionContext());
     expect(view.buildSessionContext()).toEqual(source.buildSessionContext());
     expect(view.isPersisted()).toBe(false);
-    const database = openOAgentDatabase({ agentId: "main", path: scope.storePath });
+    const database = openAurotroneAgentDatabase({ agentId: "main", path: scope.storePath });
     database.db
       .prepare("UPDATE session_transcript_index_state SET needs_rebuild = 1 WHERE session_id = ?")
       .run(scope.sessionId);
@@ -584,14 +584,14 @@ it.each(["details", "text", "duplicate-object", "late-array-call"])(
           1,
         ),
         isError: true,
-        ...(marker === "details" ? { details: { oSyntheticMissingToolResult: true } } : {}),
+        ...(marker === "details" ? { details: { aurotroneSyntheticMissingToolResult: true } } : {}),
       });
       source.appendMessage(toolResult("real output", "repeat", 2));
       source.appendMessage(toolResult("orphan-body:" + "x".repeat(512 * 1024), "orphan", 3));
       source.appendResetBoundary("new", firstKept);
       if (marker === "duplicate-object") {
         await waitForSessionTranscriptProjection(scope);
-        const database = openOAgentDatabase({ agentId: "main", path: scope.storePath });
+        const database = openAurotroneAgentDatabase({ agentId: "main", path: scope.storePath });
         const content = `{"part":{"type":"text","text":"ordinary"},"part":{"type":"text","text":${JSON.stringify(LEGACY_MISSING_TOOL_RESULT_TEXT)}}}`;
         database.db
           .prepare(
@@ -658,7 +658,7 @@ it("refills warmed context when a prompt restart retires a suffix entry", async 
     for (let index = 1; index <= 4; index++) {
       source.appendMessage(makeUserMessage(`question-${index}`, index));
     }
-    source.appendCustomMessageEntry("o.system-update", "old prompt", false, {
+    source.appendCustomMessageEntry("aurotrone.system-update", "old prompt", false, {
       kind: "prompt-update",
     });
     const limits = { maxBytes: 1_000_000, maxEvents: 4 };
@@ -667,7 +667,7 @@ it("refills warmed context when a prompt restart retires a suffix entry", async 
     expect(warmed.messages).toHaveLength(4);
     expect(warmed.messages[0]).toMatchObject({ content: "question-2" });
 
-    source.appendCustomEntry("o.system-prompt", { restart: true });
+    source.appendCustomEntry("aurotrone.system-prompt", { restart: true });
     const expected = source.buildSessionContext();
     expect(expected.messages).toHaveLength(4);
     expect(expected.messages[0]).toMatchObject({ content: "question-1" });

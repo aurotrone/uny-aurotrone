@@ -20,14 +20,14 @@ import {
   type ThinkLevel,
   type ThinkingCatalogEntry,
 } from "../../src/auto-reply/thinking.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import { registerSingleProviderPlugin } from "../../src/plugin-sdk/plugin-test-runtime.js";
 import { attachModelProviderRuntimePluginHandle } from "../../src/plugins/provider-hook-runtime.js";
 import { resolveProviderModelProfilePolicy } from "../../src/plugins/provider-model-profiles.js";
 import { loadBundledPluginFacade } from "../../src/test-utils/bundled-plugin-public-surface.js";
 
 const provider = "openrouter";
-const profileId = "o/openrouter-deepseek-v4";
+const profileId = "aurotrone/openrouter-deepseek-v4";
 const flash = "deepseek/deepseek-v4-flash";
 const pro = "deepseek/deepseek-v4-pro";
 const route = {
@@ -45,7 +45,7 @@ beforeAll(async () => {
   plugin = await registerSingleProviderPlugin(entry.default);
 });
 
-function candidate(modelId: string, wireModelId = modelId, cfg: OConfig = {}) {
+function candidate(modelId: string, wireModelId = modelId, cfg: AurotroneConfig = {}) {
   const policy = resolveProviderModelProfilePolicy({
     provider,
     runtimeHandle: { provider, modelId, plugin },
@@ -179,7 +179,7 @@ async function request(
   expect(JSON.stringify(body)).not.toContain("cache_control");
   expect(body).not.toHaveProperty("thinking");
   expect(body).not.toHaveProperty("reasoning_effort");
-  expect(JSON.stringify(body)).not.toMatch(/o\/|modelProfile|requestedProfileDefault/u);
+  expect(JSON.stringify(body)).not.toMatch(/aurotrone\/|modelProfile|requestedProfileDefault/u);
   return body;
 }
 
@@ -189,14 +189,14 @@ it.each([flash, pro])("preserves the complete fallback request for %s", async (m
   expect(resolved.profileId).toBe(profileId);
   expect(resolved.selection.source).toBe("class");
   expect(resolved.common?.behavior?.chat?.defaults?.reasoning).toEqual({ level: "high" });
-  expect(resolved.ancestry.map((entry) => entry.profileId)).toEqual(["o/base", profileId]);
+  expect(resolved.ancestry.map((entry) => entry.profileId)).toEqual(["aurotrone/base", profileId]);
   expect(resolved.origins["/behavior/chat/defaults/reasoning/level"]).toMatchObject({
     profileId,
-    packIdentity: "o/built-in",
+    packIdentity: "aurotrone/built-in",
     inherited: false,
   });
   expect(toolSearch?.origins.searchDefaultLimit).toMatchObject({
-    profileId: "o/base",
+    profileId: "aurotrone/base",
     inherited: true,
   });
   const legacy = resolveThinkingSelectionForModel({ ...params, preparedModelProfile: undefined });
@@ -208,9 +208,9 @@ it.each([flash, pro])("preserves the complete fallback request for %s", async (m
   expect(body).toMatchObject({ model: modelId, reasoning: { effort: "high" } });
   expect(body).not.toHaveProperty("store");
   const base = candidate(modelId, modelId, {
-    agents: { defaults: { modelProfile: "o/base" } },
+    agents: { defaults: { modelProfile: "aurotrone/base" } },
   });
-  expect(base.preparedModelProfile.modelProfile.resolved.profileId).toBe("o/base");
+  expect(base.preparedModelProfile.modelProfile.resolved.profileId).toBe("aurotrone/base");
   expect(body).toEqual(await request(modelId, legacy.level, route.baseUrl, base));
   expect(body).toEqual(await request(modelId, legacy.level));
   expect(body).toEqual(await request(modelId));
@@ -219,7 +219,7 @@ it.each([flash, pro])("preserves the complete fallback request for %s", async (m
 it("retains the existing GPT-5 prompt class when a V4 suffix overlaps", () => {
   const params = candidate("deepseek/deepseek-v4-flash:gpt-5");
   expect(params.preparedModelProfile.modelProfile.resolved).toMatchObject({
-    profileId: "o/gpt-5",
+    profileId: "aurotrone/gpt-5",
     selection: { source: "class" },
   });
   expect(resolveThinkingSelectionForModel(params)).toEqual({
@@ -490,7 +490,7 @@ it("restricts both automatic and explicit selection to OpenRouter V4 embedded ch
     { ...params, modelId: "deepseek/deepseek-v3.2" },
   ]) {
     expect(prepareCandidateModelProfile(input).modelProfile.resolved.profileId).toBe(
-      "o/base",
+      "aurotrone/base",
     );
     expect(() =>
       prepareCandidateModelProfile({

@@ -1,7 +1,7 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { definePluginEntry } from "o/plugin-sdk/plugin-entry";
-import { resolveGpt5SystemPromptContribution } from "o/plugin-sdk/provider-model-metadata";
-import { buildProviderToolCompatFamilyHooks } from "o/plugin-sdk/provider-tools";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
+import { resolveGpt5SystemPromptContribution } from "aurotrone/plugin-sdk/provider-model-metadata";
+import { buildProviderToolCompatFamilyHooks } from "aurotrone/plugin-sdk/provider-tools";
 import { buildOpenAIDecisionProvider } from "./decision-provider.js";
 import { buildOpenAIImageGenerationProvider } from "./image-generation-provider.js";
 import { openaiMediaUnderstandingProvider } from "./media-understanding-provider.js";
@@ -49,7 +49,7 @@ export default definePluginEntry({
         api.registrationMode === "full"
           ? acquireOpenAIQuicksilverBrowserSessionBroker(
               {
-                getConfig: () => api.runtime.config.current() as OConfig,
+                getConfig: () => api.runtime.config.current() as AurotroneConfig,
                 logger: api.logger,
               },
               context,

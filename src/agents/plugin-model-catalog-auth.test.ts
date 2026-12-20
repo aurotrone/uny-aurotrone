@@ -2,17 +2,17 @@ import { DatabaseSync } from "node:sqlite";
 import { expect, it, vi } from "vitest";
 import * as machineState from "../state/config-machine-state.js";
 import {
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseByPathAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseByPathAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { withRestoredMocks } from "../test-utils/vitest-spies.js";
 import * as persistedAuth from "./auth-profiles/persisted.js";
 import { writeAuthProfileJsonCell } from "./auth-profiles/sqlite-json-write.js";
@@ -51,8 +51,8 @@ function authOwner(
   return { databasePath, kind, credentials };
 }
 
-async function seedAuthRows(state: OTestState, local: unknown = localStore) {
-  const shared = openOStateDatabase({ env: state.env });
+async function seedAuthRows(state: AurotroneTestState, local: unknown = localStore) {
+  const shared = openAurotroneStateDatabase({ env: state.env });
   const insert = shared.db.prepare(
     "INSERT INTO config_machine_state (state_key, value_json, updated_at_ms) VALUES (?, ?, ?)",
   );
@@ -60,16 +60,16 @@ async function seedAuthRows(state: OTestState, local: unknown = localStore) {
   insert.run("authProfiles.store", JSON.stringify(sharedStore), 1);
   const agentDir = state.agentDir("helper");
   const localPath = resolveAuthProfileDatabasePath(agentDir);
-  const agent = openOAgentDatabase({ agentId: "helper", path: localPath, env: state.env });
+  const agent = openAurotroneAgentDatabase({ agentId: "helper", path: localPath, env: state.env });
   writeAuthProfileJsonCell(agent.db, "store", "agent", local);
-  await closeOAgentDatabasesAsync(state.root);
-  await closeOStateDatabaseByPathAsync(shared.path);
+  await closeAurotroneAgentDatabasesAsync(state.root);
+  await closeAurotroneStateDatabaseByPathAsync(shared.path);
   return { agentDir, localPath, sharedPath: shared.path };
 }
 
 it("captures cold shared and local credentials from the explicit root through workers", () =>
-  withOTestState({ label: "catalog-auth-ambient" }, async () => {
-    await withOTestState(
+  withAurotroneTestState({ label: "catalog-auth-ambient" }, async () => {
+    await withAurotroneTestState(
       { label: "catalog-auth-explicit", applyEnv: false },
       async (state) => {
         const { agentDir, localPath, sharedPath } = await seedAuthRows(state);
@@ -99,7 +99,7 @@ it("captures cold shared and local credentials from the explicit root through wo
   }));
 
 it("refuses an unreadable local store instead of publishing a partial auth snapshot", () =>
-  withOTestState({ label: "catalog-auth-unreadable" }, async (state) => {
+  withAurotroneTestState({ label: "catalog-auth-unreadable" }, async (state) => {
     const { agentDir, localPath } = await seedAuthRows(state, {
       version: 1,
       profiles: "invalid-profile-map",
@@ -112,7 +112,7 @@ it("refuses an unreadable local store instead of publishing a partial auth snaps
     });
   }));
 it("returns committed rows when credential stripping skips invalid planned catalogs", () =>
-  withOTestState({ label: "catalog-auth-receipt" }, async (state) => {
+  withAurotroneTestState({ label: "catalog-auth-receipt" }, async (state) => {
     const agentDir = state.agentDir("helper");
     const databasePath = resolveAuthProfileDatabasePath(agentDir);
     const catalogContents = (provider: string, apiKey?: string) =>
@@ -136,7 +136,7 @@ it("returns committed rows when credential stripping skips invalid planned catal
         [encode("stale")]: catalogContents("stale"),
       },
     });
-    await closeOAgentDatabasesAsync();
+    await closeAurotroneAgentDatabasesAsync();
     {
       using database = new DatabaseSync(databasePath);
       database

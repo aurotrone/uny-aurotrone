@@ -145,7 +145,7 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-describe("o-router-outlet chat ownership", () => {
+describe("aurotrone-router-outlet chat ownership", () => {
   it.each(["error", "notFound", "unmatched location"] as const)(
     "retains only the active launcher across %s recovery",
     async (failure) => {

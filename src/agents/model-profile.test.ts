@@ -7,13 +7,13 @@ import {
 import { assert, describe, expect, it } from "vitest";
 import { resolveCodeModeConfig } from "./code-mode-runtime.js";
 import { isRecordedModelFallbackStop } from "./model-fallback-stop.js";
-import { prepareOModelProfiles } from "./model-profile.js";
+import { prepareAurotroneModelProfiles } from "./model-profile.js";
 import { BASE_MODEL_PROFILE_YAML } from "./model-profiles/base.generated.js";
 import { resolveBuiltInModelProfile } from "./model-profiles/built-in.js";
 import { PLUGIN_MODEL_PROFILE_BINDINGS } from "./model-profiles/plugin-bindings.generated.js";
 import { resolveToolSearchConfig } from "./tool-search-config.js";
 
-const baseProfileId = "o/base";
+const baseProfileId = "aurotrone/base";
 const selectedContext = {
   runtime: "embedded",
   task: "chat",
@@ -39,7 +39,7 @@ function fixtureProfile(
 
 function toolSearchOwner(toolSearch: Record<string, unknown>) {
   return {
-    "o.ai": {
+    "aurotrone.ai": {
       schemaVersion: 1,
       embedded: { chat: { defaults: { tools: { toolSearch } } } },
     },
@@ -61,7 +61,7 @@ function prepareFixture(
   profiles: Record<string, unknown>[],
   bindings: Record<string, unknown>[] = [],
 ) {
-  return prepareOModelProfiles(fixtureRegistry(profiles, bindings), {
+  return prepareAurotroneModelProfiles(fixtureRegistry(profiles, bindings), {
     fallbackProfileId: baseProfileId,
     packIdentities: { [baseProfileId]: "fixture-base" },
   });
@@ -110,27 +110,27 @@ describe("Aurotrone model profiles", () => {
       maxSearchLimit: 3,
     };
     const child = fixtureProfile("compact", {
-      "o.ai": {
+      "aurotrone.ai": {
         schemaVersion: 1,
         embedded: { chat: { defaults: { tools: { compactToolSearch } } } },
       },
     });
     expect(() => prepareFixture([child])).toThrow(
-      "Invalid o.ai settings in model profile o/compact.",
+      "Invalid aurotrone.ai settings in model profile aurotrone/compact.",
     );
   });
 
   it("projects Code Mode inheritance and field origins only for embedded chat", () => {
     const codeProfile = (codeMode: Record<string, unknown>) =>
       fixtureProfile("code", {
-        "o.ai": {
+        "aurotrone.ai": {
           schemaVersion: 1,
           embedded: { chat: { defaults: { tools: { codeMode } } } },
         },
       });
     const resolve = prepareFixture([codeProfile({ timeoutMs: 2345 })]);
     expect(resolve(selectedContext).codeMode.defaults).toEqual(resolveCodeModeConfig());
-    const selection = { agent: "o/code" };
+    const selection = { agent: "aurotrone/code" };
     const { codeMode } = resolve(selectedContext, selection);
     expect(codeMode.defaults).toMatchObject({
       enabled: "auto",
@@ -138,7 +138,7 @@ describe("Aurotrone model profiles", () => {
       maxSearchLimit: 50,
     });
     expect(codeMode.origins).toMatchObject({
-      timeoutMs: { kind: "profile", profileId: "o/code", inherited: false },
+      timeoutMs: { kind: "profile", profileId: "aurotrone/code", inherited: false },
       executor: { kind: "base", profileId: baseProfileId, inherited: true },
     });
     expect(Object.isFrozen(codeMode.defaults)).toBe(true);
@@ -146,12 +146,12 @@ describe("Aurotrone model profiles", () => {
     const native = resolve({ ...selectedContext, runtime: "native-fixture" }, selection);
     expect(native).not.toHaveProperty("codeMode");
     expect(() => prepareFixture([codeProfile({ timeoutMs: 0 })])).toThrow(
-      "Invalid o.ai settings in model profile o/code.",
+      "Invalid aurotrone.ai settings in model profile aurotrone/code.",
     );
   });
 
   it("binds the authored Opus 5.5 default only to embedded Anthropic chat", () => {
-    const profileId = "o/anthropic-opus-5-5";
+    const profileId = "aurotrone/anthropic-opus-5-5";
     const context = {
       ...selectedContext,
       providerId: "anthropic",
@@ -169,7 +169,7 @@ describe("Aurotrone model profiles", () => {
     expect(resolved.common?.behavior?.chat?.defaults?.reasoning).toEqual({ level: "medium" });
     expect(resolved.origins["/behavior/chat/defaults/reasoning/level"]).toMatchObject({
       profileId,
-      packIdentity: "o/built-in",
+      packIdentity: "aurotrone/built-in",
       inherited: false,
     });
     expect(
@@ -183,19 +183,19 @@ describe("Aurotrone model profiles", () => {
   it.each([
     {
       modelId: "deepseek-v4-flash",
-      profileId: "o/deepseek-v4-flash",
+      profileId: "aurotrone/deepseek-v4-flash",
     },
     {
       modelId: "deepseek-v4-flash-vision-exp",
-      profileId: "o/deepseek-v4-flash-vision-exp",
+      profileId: "aurotrone/deepseek-v4-flash-vision-exp",
     },
     {
       modelId: "deepseek-v4-pro",
-      profileId: "o/deepseek-v4-pro",
+      profileId: "aurotrone/deepseek-v4-pro",
     },
     {
       modelId: "deepseek-flash",
-      profileId: "o/deepseek-flash",
+      profileId: "aurotrone/deepseek-flash",
     },
   ])(
     "binds $modelId only to its direct embedded DeepSeek chat identity",
@@ -217,7 +217,7 @@ describe("Aurotrone model profiles", () => {
       expect(resolved.common?.behavior?.chat?.defaults?.reasoning).toEqual({ level: "high" });
       expect(resolved.origins["/behavior/chat/defaults/reasoning/level"]).toMatchObject({
         profileId,
-        packIdentity: "o/built-in",
+        packIdentity: "aurotrone/built-in",
         inherited: false,
       });
       for (const other of [
@@ -248,7 +248,7 @@ describe("Aurotrone model profiles", () => {
           resolveAgentProfileV2(portable, flash, { fallbackProfileId: baseProfileId }).profileId,
         ).toBe(baseProfileId);
         expect(resolveBuiltInModelProfile(flash).resolved).toMatchObject({
-          profileId: `o/${sibling}`,
+          profileId: `aurotrone/${sibling}`,
           selection: { source: "model" },
         });
       }
@@ -269,11 +269,11 @@ describe("Aurotrone model profiles", () => {
       canonicalModelId: "deepseek-v4-pro",
       wireModelId: "deepseek-v4-flash",
     });
-    expect(resolved.profileId).toBe("o/deepseek-v4-pro");
+    expect(resolved.profileId).toBe("aurotrone/deepseek-v4-pro");
     expect(resolved.selection.source).toBe("model");
     expect(resolved.origins["/behavior/chat/defaults/reasoning/level"]).toMatchObject({
-      profileId: "o/deepseek-v4-pro",
-      packIdentity: "o/built-in",
+      profileId: "aurotrone/deepseek-v4-pro",
+      packIdentity: "aurotrone/built-in",
       inherited: false,
     });
   });
@@ -284,7 +284,7 @@ describe("Aurotrone model profiles", () => {
   ])(
     "binds $family 5.5 $level to embedded Anthropic chat and inherits Tool Search",
     ({ family, level }) => {
-      const profileId = `o/anthropic-${family}-5-5`;
+      const profileId = `aurotrone/anthropic-${family}-5-5`;
       const context = {
         ...selectedContext,
         providerId: "anthropic",
@@ -302,7 +302,7 @@ describe("Aurotrone model profiles", () => {
       expect(resolved.common?.behavior?.chat?.defaults?.reasoning).toEqual({ level });
       expect(resolved.origins["/behavior/chat/defaults/reasoning/level"]).toMatchObject({
         profileId,
-        packIdentity: "o/built-in",
+        packIdentity: "aurotrone/built-in",
         inherited: false,
       });
       expect(toolSearch.defaults).toMatchObject({
@@ -349,7 +349,7 @@ describe("Aurotrone model profiles", () => {
       wireModelId: modelId,
     };
     const { resolved } = resolveBuiltInModelProfile(context);
-    expect(resolved.profileId).toBe("o/ollama-cloud-thinking");
+    expect(resolved.profileId).toBe("aurotrone/ollama-cloud-thinking");
     expect(resolved.common?.behavior?.chat?.defaults?.reasoning?.level).toBe("off");
     expect(resolved.selection.source).toBe("model");
     for (const other of [
@@ -365,15 +365,15 @@ describe("Aurotrone model profiles", () => {
   it.each([
     ...["glm-5-turbo", "glm-5v-turbo", "glm-5.1"].map((modelId) => ({
       modelId,
-      profileId: "o/zai-glm-binary",
+      profileId: "aurotrone/zai-glm-binary",
       level: "off",
     })),
-    { modelId: "glm-5.2", profileId: "o/zai-glm-5-2", level: "off" },
-    { modelId: "glm-5.3", profileId: "o/zai-glm-5-3", level: "max" },
-    { modelId: "glm-5.3-flash", profileId: "o/zai-glm-5-3", level: "max" },
-    { modelId: "glm-5.3-flashx", profileId: "o/zai-glm-5-3", level: "max" },
-    { modelId: "glm-5.3-flashx-legal", profileId: "o/zai-glm-5-3", level: "max" },
-    { modelId: "glm-5.4", profileId: "o/zai-glm-5-4", level: "max" },
+    { modelId: "glm-5.2", profileId: "aurotrone/zai-glm-5-2", level: "off" },
+    { modelId: "glm-5.3", profileId: "aurotrone/zai-glm-5-3", level: "max" },
+    { modelId: "glm-5.3-flash", profileId: "aurotrone/zai-glm-5-3", level: "max" },
+    { modelId: "glm-5.3-flashx", profileId: "aurotrone/zai-glm-5-3", level: "max" },
+    { modelId: "glm-5.3-flashx-legal", profileId: "aurotrone/zai-glm-5-3", level: "max" },
+    { modelId: "glm-5.4", profileId: "aurotrone/zai-glm-5-4", level: "max" },
   ])(
     "binds the authored $modelId default only to its exact Z.AI model",
     ({ modelId, profileId, level }) => {
@@ -393,7 +393,7 @@ describe("Aurotrone model profiles", () => {
       expect(resolved.common?.behavior?.chat?.defaults?.reasoning).toEqual({ level });
       expect(resolved.origins["/behavior/chat/defaults/reasoning/level"]).toMatchObject({
         profileId,
-        packIdentity: "o/built-in",
+        packIdentity: "aurotrone/built-in",
         inherited: false,
       });
       for (const other of [
@@ -412,7 +412,7 @@ describe("Aurotrone model profiles", () => {
   );
 
   it("binds only the direct embedded MiniMax M3.1 Flash profile by canonical identity", () => {
-    const profileId = "o/minimax-m31-flash";
+    const profileId = "aurotrone/minimax-m31-flash";
     const context = {
       ...selectedContext,
       providerId: "minimax",
@@ -429,7 +429,7 @@ describe("Aurotrone model profiles", () => {
     expect(resolved.common?.behavior?.chat?.defaults?.reasoning).toEqual({ level: "max" });
     expect(resolved.origins["/behavior/chat/defaults/reasoning/level"]).toMatchObject({
       profileId,
-      packIdentity: "o/built-in",
+      packIdentity: "aurotrone/built-in",
       inherited: false,
     });
     expect(toolSearch.defaults).toMatchObject({ searchDefaultLimit: 8, maxSearchLimit: 20 });
@@ -455,12 +455,12 @@ describe("Aurotrone model profiles", () => {
       canonicalModelId: "MiniMax-M3",
       wireModelId: "proxy/selected-flash",
     });
-    expect(resolved.profileId).toBe("o/minimax-m3");
+    expect(resolved.profileId).toBe("aurotrone/minimax-m3");
     expect(resolved.selection.source).toBe("model");
     expect(resolved.common?.behavior?.chat?.defaults?.reasoning).toEqual({ level: "adaptive" });
     expect(resolved.origins["/behavior/chat/defaults/reasoning/level"]).toMatchObject({
-      profileId: "o/minimax-m3",
-      packIdentity: "o/built-in",
+      profileId: "aurotrone/minimax-m3",
+      packIdentity: "aurotrone/built-in",
       inherited: false,
     });
   });
@@ -468,7 +468,7 @@ describe("Aurotrone model profiles", () => {
   it.each(["flash", "max"])(
     "binds Qwen 3.8 %s separately for direct and Token Plan canonical identities",
     (variant) => {
-      const profileId = `o/qwen-3-8-${variant}`;
+      const profileId = `aurotrone/qwen-3-8-${variant}`;
       const context = {
         ...selectedContext,
         providerId: "qwen",
@@ -485,7 +485,7 @@ describe("Aurotrone model profiles", () => {
       expect(resolved.common?.behavior?.chat?.defaults?.reasoning).toEqual({ level: "xhigh" });
       expect(resolved.origins["/behavior/chat/defaults/reasoning/level"]).toMatchObject({
         profileId,
-        packIdentity: "o/built-in",
+        packIdentity: "aurotrone/built-in",
         inherited: false,
       });
       expect(toolSearch.defaults.searchDefaultLimit).toBe(8);
@@ -495,7 +495,7 @@ describe("Aurotrone model profiles", () => {
       });
       const tokenPlan = { ...context, providerId: "qwen-token-plan" };
       expect(resolveBuiltInModelProfile(tokenPlan).resolved.profileId).toBe(
-        `o/qwen-token-plan-qwen-3-8-${variant}`,
+        `aurotrone/qwen-token-plan-qwen-3-8-${variant}`,
       );
       for (const other of [
         { ...context, canonicalModelId: "qwen4-max-preview" },
@@ -513,7 +513,7 @@ describe("Aurotrone model profiles", () => {
   );
 
   it("keeps direct Qwen4 Max and Token Plan high on distinct embedded leaves", () => {
-    const profileId = "o/qwen-4-max";
+    const profileId = "aurotrone/qwen-4-max";
     const context = {
       ...selectedContext,
       providerId: "qwen",
@@ -529,7 +529,7 @@ describe("Aurotrone model profiles", () => {
     expect(resolved.common?.behavior?.chat?.defaults?.reasoning).toEqual({ level: "high" });
     expect(resolved.origins["/behavior/chat/defaults/reasoning/level"]).toMatchObject({
       profileId,
-      packIdentity: "o/built-in",
+      packIdentity: "aurotrone/built-in",
       inherited: false,
     });
     expect(toolSearch.defaults.searchDefaultLimit).toBe(8);
@@ -541,7 +541,7 @@ describe("Aurotrone model profiles", () => {
       ...context,
       providerId: "qwen-token-plan",
     }).resolved;
-    expect(tokenPlan.profileId).toBe("o/qwen-token-plan-qwen-4-max");
+    expect(tokenPlan.profileId).toBe("aurotrone/qwen-token-plan-qwen-4-max");
     expect(tokenPlan.selection.source).toBe("model");
     expect(tokenPlan.common?.behavior?.chat?.defaults?.reasoning).toEqual({ level: "high" });
     expect(tokenPlan.origins["/behavior/chat/defaults/reasoning/level"]).toMatchObject({
@@ -562,7 +562,7 @@ describe("Aurotrone model profiles", () => {
         ...context,
         canonicalModelId: `qwen3.8-${variant}`,
       }).resolved;
-      expect(sibling.profileId).toBe(`o/qwen-3-8-${variant}`);
+      expect(sibling.profileId).toBe(`aurotrone/qwen-3-8-${variant}`);
       expect(sibling.common?.behavior?.chat?.defaults?.reasoning).toEqual({ level: "xhigh" });
     }
   });
@@ -574,16 +574,16 @@ describe("Aurotrone model profiles", () => {
     const other = fixtureProfile("other", toolSearchOwner({ maxSearchLimit: 6 }));
     const resolve = prepareFixture(
       [leaf, other],
-      [{ profileId: "o/leaf", selector: { canonicalModelId: "model" } }],
+      [{ profileId: "aurotrone/leaf", selector: { canonicalModelId: "model" } }],
     );
     const { resolved, toolSearch } = resolve(selectedContext, {
-      agent: "o/leaf",
-      defaults: "o/other",
+      agent: "aurotrone/leaf",
+      defaults: "aurotrone/other",
     });
     expect(resolved.selection.source).toBe("agent-explicit");
     expect(toolSearch.defaults).toMatchObject({ searchDefaultLimit: 3, maxSearchLimit: 20 });
     expect(toolSearch.origins.searchDefaultLimit).toMatchObject({
-      profileId: "o/leaf",
+      profileId: "aurotrone/leaf",
       kind: "profile",
       inherited: false,
     });
@@ -594,15 +594,15 @@ describe("Aurotrone model profiles", () => {
       packIdentity: "fixture-base",
     });
     expect(
-      resolve(selectedContext, { agent: "auto", defaults: "o/other" }).resolved,
-    ).toMatchObject({ profileId: "o/leaf", selection: { source: "model" } });
+      resolve(selectedContext, { agent: "auto", defaults: "aurotrone/other" }).resolved,
+    ).toMatchObject({ profileId: "aurotrone/leaf", selection: { source: "model" } });
     expect(resolve({ ...selectedContext, wireModelId: "scoped/model-01" }).resolved.profileId).toBe(
       baseProfileId,
     );
   });
 
   it("keeps one inherited chat prompt usable across embedded, native, and foreign consumers", () => {
-    const profileId = "o/shared-prompt";
+    const profileId = "aurotrone/shared-prompt";
     const prompt = { instructions: { text: "Portable fixture guidance." } };
     const leaf = fixtureProfile("shared-prompt", { common: { behavior: { chat: { prompt } } } });
     const resolve = prepareFixture([leaf]);
@@ -633,7 +633,7 @@ describe("Aurotrone model profiles", () => {
     ]);
     expect(foreign.requiredOwners).toEqual([]);
     expect(foreign.ownerSections).toMatchObject([
-      { profileId: baseProfileId, namespace: "o.ai", value: { schemaVersion: 1 } },
+      { profileId: baseProfileId, namespace: "aurotrone.ai", value: { schemaVersion: 1 } },
     ]);
   });
 
@@ -645,7 +645,7 @@ describe("Aurotrone model profiles", () => {
   ] as const)(
     "lets a $task profile inherit the base through the canonical resolver",
     ({ task, behavior }) => {
-      const profileId = "o/portable-task";
+      const profileId = "aurotrone/portable-task";
       const leaf = fixtureProfile(
         "portable-task",
         { common: { behavior } },
@@ -669,7 +669,7 @@ describe("Aurotrone model profiles", () => {
   it("rejects an invalid optional Aurotrone owner section at preparation", () => {
     expect(() =>
       prepareFixture([fixtureProfile("typo", toolSearchOwner({ maxSearch: 2 }))]),
-    ).toThrow("Invalid o.ai settings in model profile o/typo.");
+    ).toThrow("Invalid aurotrone.ai settings in model profile aurotrone/typo.");
   });
 
   it("reports an unmet selected owner requirement without selecting the base", () => {
@@ -680,34 +680,34 @@ describe("Aurotrone model profiles", () => {
     );
     const resolve = prepareFixture(
       [leaf],
-      [{ profileId: "o/unavailable", selector: { canonicalModelId: "model" } }],
+      [{ profileId: "aurotrone/unavailable", selector: { canonicalModelId: "model" } }],
     );
     const error = captureProfileError(() => resolve(selectedContext));
     expect(error).toBeInstanceOf(Error);
     expect(error).toMatchObject({
       message:
-        "Model profile o/unavailable requires unsupported owner external.example schema version 1.",
+        "Model profile aurotrone/unavailable requires unsupported owner external.example schema version 1.",
     });
     expect(isRecordedModelFallbackStop(error)).toBe(true);
   });
 
   it("keeps an ancestor's explicit owner requirement mandatory for native chat", () => {
-    const requiredOwners = [{ namespace: "o.ai", schemaVersion: 1 }];
+    const requiredOwners = [{ namespace: "aurotrone.ai", schemaVersion: 1 }];
     const parent = fixtureProfile("embedded-required", toolSearchOwner({ searchDefaultLimit: 4 }), {
       requiredOwners,
     });
-    const leaf = fixtureProfile("required-leaf", {}, { extends: "o/embedded-required" });
+    const leaf = fixtureProfile("required-leaf", {}, { extends: "aurotrone/embedded-required" });
     const resolve = prepareFixture([parent, leaf]);
-    const embedded = resolve(selectedContext, { agent: "o/required-leaf" });
+    const embedded = resolve(selectedContext, { agent: "aurotrone/required-leaf" });
     expect(embedded.resolved.requiredOwners).toEqual(requiredOwners);
     expect(embedded.toolSearch.defaults.searchDefaultLimit).toBe(4);
     expect(() =>
       resolve(
         { ...selectedContext, runtime: "native-fixture" },
-        { agent: "o/required-leaf" },
+        { agent: "aurotrone/required-leaf" },
       ),
     ).toThrow(
-      "Model profile o/required-leaf requires unsupported owner o.ai schema version 1.",
+      "Model profile aurotrone/required-leaf requires unsupported owner aurotrone.ai schema version 1.",
     );
   });
 
@@ -717,13 +717,13 @@ describe("Aurotrone model profiles", () => {
     });
     const resolve = prepareFixture(
       [leaf],
-      [{ profileId: "o/needs-capability", selector: { canonicalModelId: "model" } }],
+      [{ profileId: "aurotrone/needs-capability", selector: { canonicalModelId: "model" } }],
     );
     const error = captureProfileError(() => resolve({ ...selectedContext, runtime }));
     expect(error).toBeInstanceOf(Error);
     expect(error).toMatchObject({
       message:
-        "The selected route does not satisfy model profile o/needs-capability requirements.",
+        "The selected route does not satisfy model profile aurotrone/needs-capability requirements.",
     });
     expect(isRecordedModelFallbackStop(error)).toBe(true);
     const supportedCapabilities = new Set(["tool-calls"]);
@@ -735,6 +735,6 @@ describe("Aurotrone model profiles", () => {
             capabilities?.every((capability) => supportedCapabilities.has(capability)) === true,
         },
       ).resolved.profileId,
-    ).toBe("o/needs-capability");
+    ).toBe("aurotrone/needs-capability");
   });
 });

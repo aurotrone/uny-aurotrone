@@ -1,5 +1,5 @@
 import Foundation
-import OProtocol
+import AurotroneProtocol
 import Testing
 @testable import Aurotrone
 
@@ -79,7 +79,7 @@ private actor VoiceWakeSyncRecorder {
 @Suite(.serialized, .testWaitLimit)
 @MainActor
 struct VoiceWakeGlobalSettingsSyncTests {
-    private func voiceWakeChangedEvent(payload: OProtocol.AnyCodable) -> EventFrame {
+    private func voiceWakeChangedEvent(payload: AurotroneProtocol.AnyCodable) -> EventFrame {
         EventFrame(
             type: "event",
             event: "voicewake.changed",
@@ -98,7 +98,7 @@ struct VoiceWakeGlobalSettingsSyncTests {
 
     @Test func `applies voice wake changed event to app state`() async {
         let previous = await applyTriggersAndCapturePrevious(["before"])
-        let evt = self.voiceWakeChangedEvent(payload: OProtocol.AnyCodable(["triggers": [
+        let evt = self.voiceWakeChangedEvent(payload: AurotroneProtocol.AnyCodable(["triggers": [
             "aurotrone",
             "computer",
         ]]))
@@ -115,7 +115,7 @@ struct VoiceWakeGlobalSettingsSyncTests {
 
     @Test func `ignores voice wake changed event with invalid payload`() async {
         let previous = await applyTriggersAndCapturePrevious(["before"])
-        let evt = self.voiceWakeChangedEvent(payload: OProtocol.AnyCodable(["unexpected": 123]))
+        let evt = self.voiceWakeChangedEvent(payload: AurotroneProtocol.AnyCodable(["unexpected": 123]))
 
         VoiceWakeGlobalSettingsSync.shared.handle(push: .event(evt))
 

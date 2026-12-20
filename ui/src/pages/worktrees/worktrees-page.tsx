@@ -54,7 +54,7 @@ export function WorktreesPage() {
     (notify) => new WorktreesModel(() => context, notify),
     (model) => model,
   );
-  return <o-worktrees-page>{renderWorktreesView(owner, view.read)}</o-worktrees-page>;
+  return <aurotrone-worktrees-page>{renderWorktreesView(owner, view.read)}</aurotrone-worktrees-page>;
 }
 
 export function renderWorktreesView(model: WorktreesModel, view: () => WorktreesModel) {

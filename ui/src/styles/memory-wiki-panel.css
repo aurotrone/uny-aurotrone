@@ -6,7 +6,7 @@
   display: flex;
   flex-direction: column;
   width: min(1120px, 100%);
-  height: min(840px, var(--o-modal-height-limit));
+  height: min(840px, var(--aurotrone-modal-height-limit));
   min-height: 0;
   overflow: hidden;
 }

@@ -135,7 +135,7 @@ rules still apply. The wizard never promotes chat allowlists automatically or
 replaces an existing owner.
 
 <Note>
-WhatsApp's login QR links a WhatsApp account to O. DM access requests
+WhatsApp's login QR links a WhatsApp account to Aurotrone. DM access requests
 approve people who message that account. These are separate flows.
 </Note>
 
@@ -178,7 +178,7 @@ Access groups are documented in detail here: [Access groups](/channels/access-gr
 
 For channels that use Aurotrone's pairing API, state is stored in the shared SQLite
 database at
-`~/.aurotrone/state/o.sqlite`:
+`~/.aurotrone/state/aurotrone.sqlite`:
 
 - pending requests in `channel_pairing_requests`
 - approved senders in `channel_pairing_allow_entries`
@@ -347,7 +347,7 @@ approval.
 
 ### Node pairing state storage
 
-Stored in the shared SQLite state database at `~/.aurotrone/state/o.sqlite`:
+Stored in the shared SQLite state database at `~/.aurotrone/state/aurotrone.sqlite`:
 
 - pending device pairing requests (short-lived; they expire after 5 minutes)
 - paired devices + tokens

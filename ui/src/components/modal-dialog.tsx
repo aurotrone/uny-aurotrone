@@ -32,9 +32,9 @@ type ModalDialogMethods = {
   getOverlayContainer(): HTMLElement | null;
 };
 
-export type OModalDialog = SolidBridgeElement<ModalDialogProperties, ModalDialogMethods>;
+export type AurotroneModalDialog = SolidBridgeElement<ModalDialogProperties, ModalDialogMethods>;
 
-type ModalDialogAttributes = SolidJSX.HTMLAttributes<OModalDialog> & {
+type ModalDialogAttributes = SolidJSX.HTMLAttributes<AurotroneModalDialog> & {
   label: string;
   manual?: boolean;
   "native-browser-backdrop"?: boolean;
@@ -47,7 +47,7 @@ type ModalDialogAttributes = SolidJSX.HTMLAttributes<OModalDialog> & {
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "o-modal-dialog": ModalDialogAttributes;
+      "aurotrone-modal-dialog": ModalDialogAttributes;
     }
   }
 }
@@ -56,8 +56,8 @@ type ModalState = {
   policy?: ModalPolicy;
   returnTarget?: { value: HTMLElement | null };
 };
-const states = new WeakMap<OModalDialog, ModalState>();
-function stateFor(host: OModalDialog): ModalState {
+const states = new WeakMap<AurotroneModalDialog, ModalState>();
+function stateFor(host: AurotroneModalDialog): ModalState {
   let state = states.get(host);
   if (!state) {
     state = {};
@@ -70,7 +70,7 @@ const scrollLocks = new WeakMap<Document, Set<HTMLElement>>();
 
 function setModalLayer(host: HTMLElement, open: boolean) {
   const doc = host.ownerDocument;
-  const layers = (doc.AurotroneModalLayers ??= new Set<HTMLElement>());
+  const layers = (doc.openAuroModalLayers ??= new Set<HTMLElement>());
   const wasOpen = layers.size > 0;
   layers.delete(host);
   if (open) {
@@ -83,7 +83,7 @@ function setModalLayer(host: HTMLElement, open: boolean) {
   }
 }
 
-function acquirePresentation(host: OModalDialog): () => void {
+function acquirePresentation(host: AurotroneModalDialog): () => void {
   const doc = host.ownerDocument;
   const releaseScrollLockStyles = retainShadowStyles(doc, [modalScrollLockStyles]);
   let locks = scrollLocks.get(doc);
@@ -137,7 +137,7 @@ type ModalPolicy = {
   disconnect(): void;
 };
 
-function createModalPolicy(host: OModalDialog): ModalPolicy {
+function createModalPolicy(host: AurotroneModalDialog): ModalPolicy {
   let dialog!: HTMLDialogElement;
   let mounted = false;
   let disposed = false;
@@ -496,7 +496,7 @@ function createModalPolicy(host: OModalDialog): ModalPolicy {
 }
 
 export const ModalDialog = defineSolidBridge<ModalDialogProperties, ModalDialogMethods>(
-  "o-modal-dialog",
+  "aurotrone-modal-dialog",
   (props, host) => {
     const policy = createModalPolicy(host);
     return (
@@ -570,10 +570,10 @@ export const ModalDialog = defineSolidBridge<ModalDialogProperties, ModalDialogM
   },
 );
 
-export const OModalDialog = ModalDialog.Element;
+export const AurotroneModalDialog = ModalDialog.Element;
 
 declare global {
   interface HTMLElementTagNameMap {
-    "o-modal-dialog": OModalDialog;
+    "aurotrone-modal-dialog": AurotroneModalDialog;
   }
 }

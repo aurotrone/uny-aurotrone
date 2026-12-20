@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createNonExitingRuntimeEnv } from "../test-utils/plugin-runtime-env.js";
 import { gatewayAuthTokenCommand } from "./gateway-auth-token.js";
 
@@ -28,10 +28,10 @@ const runtime = vi.mocked(createNonExitingRuntimeEnv());
 
 const tokenRef = { source: "env", provider: "default", id: "GATEWAY_TOKEN" } as const;
 const tokenConfig = { gateway: { auth: { mode: "token", token: tokenRef } } } as const;
-function setConfig(sourceConfig: OConfig) {
+function setConfig(sourceConfig: AurotroneConfig) {
   mocks.readConfigFileSnapshot.mockResolvedValue({ valid: true, sourceConfig, config: {} });
 }
-function setResolvedConfig(resolvedConfig: OConfig) {
+function setResolvedConfig(resolvedConfig: AurotroneConfig) {
   mocks.resolveCommandSecretRefsViaGateway.mockResolvedValue({
     resolvedConfig,
     diagnostics: [],

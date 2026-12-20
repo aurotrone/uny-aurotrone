@@ -7,7 +7,7 @@ import {
 } from "../config/model-provider-config.js";
 import { projectOmlxModelDefaults } from "../config/omlx-model-defaults.js";
 import type { ModelDefinitionConfig } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { ProviderModelRouteCandidate } from "../plugin-sdk/provider-model-types.js";
 import {
   resolveProviderModelCatalogId,
@@ -47,7 +47,7 @@ type ModelCatalogLogicalOverrides = Partial<
 >;
 
 export function createConfiguredModelCatalogOverridesResolver(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 }): (
   entry: Pick<ModelCatalogEntry, "provider" | "id">,
 ) => ModelCatalogLogicalOverrides | undefined {

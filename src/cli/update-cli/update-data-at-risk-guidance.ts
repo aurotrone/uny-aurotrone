@@ -1,4 +1,4 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveGatewayService, type GatewayService } from "../../daemon/service.js";
 import {
   verifyUpdateStateConsistency,
@@ -22,7 +22,7 @@ export type ObservedGateway = { running?: boolean; version?: string };
 export async function observeGatewayForGuidance(params: {
   service: GatewayService;
   env: NodeJS.ProcessEnv;
-  config?: OConfig;
+  config?: AurotroneConfig;
   timeoutMs?: number;
 }): Promise<ObservedGateway> {
   try {

@@ -3,7 +3,7 @@ import { readDirectoryIdentity, sameFileIdentity } from "@aurotrone/fs-safe/adva
 import { measureCliCommandStartup } from "../cli/command-startup-timing.js";
 import type { BestEffortConfigSnapshot } from "../config/io.js";
 import { resolveStateDir } from "../config/state-dir.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { resolveGatewayAuthTokenSourceConflict } from "../gateway/auth-token-source-conflict.js";
 import type { collectChannelStatusIssues as collectChannelStatusIssuesFn } from "../infra/channels-status-issues.js";
 import { resolveOsSummary } from "../infra/os-summary.js";
@@ -32,8 +32,8 @@ export type StatusScanOverviewResult = {
   recoveryCopies?: import("./recovery-disk-usage.js").RecoveryDiskUsage;
   env?: NodeJS.ProcessEnv;
   skipColdStartNetworkChecks: boolean;
-  cfg: OConfig;
-  sourceConfig: OConfig;
+  cfg: AurotroneConfig;
+  sourceConfig: AurotroneConfig;
   configDiagnostics: BestEffortConfigSnapshot["configDiagnostics"];
   secretDiagnostics: string[];
   osSummary: ReturnType<typeof resolveOsSummary>;
@@ -133,8 +133,8 @@ export async function collectStatusScanOverview(params: {
   fetchGitUpdate?: boolean;
   includeRegistryUpdate?: boolean;
   resolveHasConfiguredChannels?: (
-    cfg: OConfig,
-    sourceConfig: OConfig,
+    cfg: AurotroneConfig,
+    sourceConfig: AurotroneConfig,
   ) => boolean | Promise<boolean>;
   includeChannelsData?: boolean;
   includeLiveChannelStatus?: boolean;

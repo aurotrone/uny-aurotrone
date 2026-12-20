@@ -19,11 +19,11 @@ function seedState(sessions: number, events: number, cronJobs: number, pluginRoo
   const root = tempDirs.make("survivor-doctor-state-");
   for (const [relative, tables] of [
     [
-      "agents/main/agent/o-agent.sqlite",
+      "agents/main/agent/aurotrone-agent.sqlite",
       { session_nodes: sessions, transcript_events: events },
     ],
-    ["agents/ops/agent/o-agent.sqlite", { session_nodes: 0, transcript_events: 0 }],
-    ["state/o.sqlite", { cron_jobs: cronJobs }],
+    ["agents/ops/agent/aurotrone-agent.sqlite", { session_nodes: 0, transcript_events: 0 }],
+    ["state/aurotrone.sqlite", { cron_jobs: cronJobs }],
   ] as const) {
     const file = path.join(root, relative);
     mkdirSync(path.dirname(file), { recursive: true });
@@ -66,10 +66,10 @@ it.each([
   const artifacts = tempDirs.make("survivor-doctor-budget-");
   const clock = path.join(artifacts, "clock");
   writeFileSync(clock, "0");
-  const script = `source scripts/lib/o-e2e-instance.sh
+  const script = `source scripts/lib/aurotrone-e2e-instance.sh
 ${assertIdempotence}
 date() { cat "$CLOCK"; }
-o_e2e_maybe_timeout() {
+aurotrone_e2e_maybe_timeout() {
   printf '%s' "$ELAPSED" >"$CLOCK"
 }
 node() {

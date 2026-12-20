@@ -1,10 +1,10 @@
 import ConcurrencyExtras
 import Foundation
-import OChatUI
+import AurotroneChatUI
 import Testing
 import WebKit
 @testable import Aurotrone
-@testable import OKit
+@testable import AurotroneKit
 
 func gatewayBrowserSessionFixture(
     origin: String = "https://gateway.example.test/",
@@ -467,9 +467,9 @@ struct MacGatewayBrowserSessionStoreTests {
                 let firstStoreID = first.chatStoreID
                 let outboxA = try #require(MacChatTranscriptCache.store(
                     databaseDirectoryURL: directory, gatewayID: firstStoreID))
-                let attachment = OChatOutboxAttachment(
+                let attachment = AurotroneChatOutboxAttachment(
                     type: "file", mimeType: "text/plain", fileName: "account-a.txt", data: Data("private-a".utf8))
-                #expect(await outboxA.enqueueCommand(OChatOutboxCommand(
+                #expect(await outboxA.enqueueCommand(AurotroneChatOutboxCommand(
                     id: UUID().uuidString,
                     sessionKey: "main",
                     text: "Queued by account A",

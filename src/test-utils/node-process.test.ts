@@ -8,7 +8,7 @@ import { withTempDir } from "./temp-dir.js";
 it.skipIf(process.platform === "win32").each(["Bun shim", "unsupported Node"])(
   "skips %s and resolves supported Node from the child environment",
   async (candidate) => {
-    await withTempDir("o-node-process-", async (tempDir) => {
+    await withTempDir("aurotrone-node-process-", async (tempDir) => {
       const nodeExecPath = resolveTestNodeExecPath();
       const shimPath = path.join(tempDir, "node");
       await fs.writeFile(

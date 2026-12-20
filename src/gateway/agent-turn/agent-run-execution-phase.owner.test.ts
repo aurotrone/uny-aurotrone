@@ -32,7 +32,7 @@ import {
   rpcSourceTesting,
 } from "../../sessions/session-lifecycle-admission.test-support.js";
 import { classifySessionStateActor } from "../../sessions/session-state-events.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { isWebchatClient } from "../../utils/message-channel.js";
 import { readGatewayAccessRevision } from "../gateway-access-revision.js";
 import { createChatAbortContext } from "../server-methods/chat.abort.test-helpers.js";
@@ -84,7 +84,7 @@ vi.mock("../../agents/command/runtime-loaders.js", async (importOriginal) => ({
 
 describe("startAgentRunExecution Gateway ownership", () => {
   it("reads the workspace after resuming from a retired same-session preparation", async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const execution = createExecution();
       const sessionKey = "agent:main:resumed-workspace";
       execution.params.resolvedSessionKey = sessionKey;

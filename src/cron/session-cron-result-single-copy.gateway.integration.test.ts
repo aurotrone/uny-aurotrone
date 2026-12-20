@@ -6,11 +6,11 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { anthropicTextTurn } from "../../test/anthropic-text-turn.test-support.js";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
 import { modelDefinition } from "../agents/model-auth.fixtures.test-support.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resetGatewayTestState } from "../gateway/gateway.test-support.js";
 import { disconnectGatewayClient, startGatewayWithClient } from "../gateway/test-helpers.e2e.js";
 import { createAuthorityGatewayTestEnv } from "../gateway/test-helpers.env.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import type { CronRunLogEntry } from "./run-log-types.js";
 import type { CronJob, CronJobCreate } from "./types.js";
 
@@ -43,12 +43,12 @@ function replyFor(turns: Turn[]): string {
 
 describe.each<Api>(["openai-responses", "anthropic-messages"])("%s", (api) => {
   const requests: Turn[][] = [];
-  let state: Awaited<ReturnType<typeof createOTestState>>;
+  let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
   let endpoint: ReturnType<typeof createServer>;
   let gateway: Awaited<ReturnType<typeof startGatewayWithClient>>;
 
   beforeAll(async () => {
-    state = await createOTestState({
+    state = await createAurotroneTestState({
       label: `cron-single-copy-${api}`,
       env: { ...createAuthorityGatewayTestEnv(), AUROTRONE_SKIP_CRON: undefined },
     });
@@ -116,7 +116,7 @@ describe.each<Api>(["openai-responses", "anthropic-messages"])("%s", (api) => {
       plugins: { enabled: false, slots: { memory: "none" } },
       cron: { enabled: false },
       update: { checkOnStart: false },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     gateway = await startGatewayWithClient({
       cfg,
       configPath: state.configPath,

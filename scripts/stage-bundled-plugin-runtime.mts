@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import {
-  ensureOExtensionAlias,
+  ensureAurotroneExtensionAlias,
   writeRuntimeModuleWrapper,
 } from "./lib/bundled-plugin-sdk-alias.mjs";
 import { assertRealOutputRoot } from "./lib/output-root-guard.mjs";
@@ -111,7 +111,7 @@ function shouldCopyRuntimeFile(relativePath: string) {
     isBundledSkillRuntimePath(relativePath) ||
     isPathOrNestedPath(relativePath, "README.md") ||
     isPathOrNestedPath(relativePath, "package.json") ||
-    isPathOrNestedPath(relativePath, "o.plugin.json") ||
+    isPathOrNestedPath(relativePath, "aurotrone.plugin.json") ||
     isPathOrNestedPath(relativePath, ".codex-plugin/plugin.json") ||
     isPathOrNestedPath(relativePath, ".claude-plugin/plugin.json") ||
     isPathOrNestedPath(relativePath, ".cursor-plugin/plugin.json") ||
@@ -180,7 +180,7 @@ function generateBundledPluginRuntime(repoRoot: string, runtimeRoot: string, ali
     return;
   }
   fs.mkdirSync(runtimeExtensionsRoot, { recursive: true });
-  ensureOExtensionAlias({ repoRoot, distExtensionsRoot, aliasDir });
+  ensureAurotroneExtensionAlias({ repoRoot, distExtensionsRoot, aliasDir });
 
   for (const dirent of fs.readdirSync(distExtensionsRoot, { withFileTypes: true })) {
     if (!dirent.isDirectory() || dirent.name === "node_modules") {

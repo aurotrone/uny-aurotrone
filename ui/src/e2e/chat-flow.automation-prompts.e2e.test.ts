@@ -103,10 +103,10 @@ suite.define(() => {
       const common = { runId, name: "automations", parentToolCallId: "code-mode" };
       return {
         role: "custom",
-        customType: "o.nested-tool.v1",
+        customType: "aurotrone.nested-tool.v1",
         display: true,
         timestamp: Date.now(),
-        __o: { id, seq, runId },
+        __aurotrone: { id, seq, runId },
         content: [
           { ...common, type: "toolCall", id, arguments: args },
           { ...common, type: "toolResult", toolName: "automations", toolCallId: id, ...result },
@@ -161,7 +161,7 @@ suite.define(() => {
       content: [{ type: "text", text: answer }],
       stopReason: "stop",
       timestamp: Date.now(),
-      __o: { id: "final", seq: 5, runId },
+      __aurotrone: { id: "final", seq: 5, runId },
     };
     await gateway.setHistoryMessages([
       persistedText("user", "Set up a weekly digest for onboarding readiness.", {

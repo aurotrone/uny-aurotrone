@@ -44,7 +44,7 @@ jobs:
         with:
           args: >-
             --no-progress
-            --base-url https://docs.aurotrone.eu.cc
+            --base-url https://docs.aurotrone.ai
             --exclude-all-private
             --accept '100..=399,401,403,429,500..=599'
             --accept-timeouts
@@ -77,7 +77,7 @@ jobs:
         run: >-
           lychee
           --no-progress
-          --base-url https://docs.aurotrone.eu.cc
+          --base-url https://docs.aurotrone.ai
           --exclude-all-private
           --accept '100..=300,302..=307,309..=599'
           --accept-timeouts

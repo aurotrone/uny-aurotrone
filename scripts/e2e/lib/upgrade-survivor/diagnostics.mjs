@@ -505,10 +505,10 @@ function readDoctorResult(
     }
     const directory = path.dirname(resultPath);
     const uid = process.getuid?.();
-    const fallback = path.join(tmpdir(), uid === undefined ? "aurotrone" : `o-${uid}`);
+    const fallback = path.join(tmpdir(), uid === undefined ? "aurotrone" : `aurotrone-${uid}`);
     if (
-      ![...(process.platform === "win32" ? [] : ["/tmp/o"]), fallback].includes(directory) ||
-      !/^o-update-doctor-\d+-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.json$/iu.test(
+      ![...(process.platform === "win32" ? [] : ["/tmp/aurotrone"]), fallback].includes(directory) ||
+      !/^aurotrone-update-doctor-\d+-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.json$/iu.test(
         path.basename(resultPath),
       )
     ) {
@@ -759,7 +759,7 @@ function projectMigrationSections(read, sanitize) {
 
 function assertNativeSqliteObservationSafe(handles, label) {
   const database = handles.find(({ file }) =>
-    file.endsWith(`${path.sep}state${path.sep}o.sqlite`),
+    file.endsWith(`${path.sep}state${path.sep}aurotrone.sqlite`),
   );
   if (!database) {
     return;
@@ -780,10 +780,10 @@ function assertNativeSqliteObservationSafe(handles, label) {
 }
 
 const sqliteObservationFiles = [
-  "state/o.sqlite",
-  "state/o.sqlite-wal",
-  "state/o.sqlite-shm",
-  "state/o.sqlite-journal",
+  "state/aurotrone.sqlite",
+  "state/aurotrone.sqlite-wal",
+  "state/aurotrone.sqlite-shm",
+  "state/aurotrone.sqlite-journal",
 ];
 
 function openObservationSources(handles, root, files, requireDatabase = false) {
@@ -960,7 +960,7 @@ function sessionMigrationProjection(raw, kind, runId, sanitize = (text) => text)
   }
   const value = JSON.parse(raw);
   const manifest = kind === "manifest";
-  const version = manifest ? value.AurotroneVersion : value.version;
+  const version = manifest ? value.openAuroVersion : value.version;
   if (
     value.runId !== runId ||
     typeof version !== "string" ||
@@ -1189,7 +1189,7 @@ function armPostCoreCapture() {
       return;
     }
     const relative = path.relative(tmp, resultPath);
-    if (!/^o-update-post-core-[A-Za-z0-9_-]+\/plugins\.json$/.test(relative)) {
+    if (!/^aurotrone-update-post-core-[A-Za-z0-9_-]+\/plugins\.json$/.test(relative)) {
       return;
     }
     ownedPath(tmp, path.dirname(relative));
@@ -1302,7 +1302,7 @@ async function pluginIdentities(stateRoot, artifactRoot) {
           return result;
         };
         const packagePathMatches = entry.packageJson?.path === "package.json";
-        const manifestPathMatches = entry.manifestPath === path.join(root, "o.plugin.json");
+        const manifestPathMatches = entry.manifestPath === path.join(root, "aurotrone.plugin.json");
         identity.package = fingerprint(
           "package.json",
           packagePathMatches ? entry.packageJson.hash : undefined,
@@ -1310,7 +1310,7 @@ async function pluginIdentities(stateRoot, artifactRoot) {
         );
         identity.package.recordedPathMatches = entry.packageJson?.path ? packagePathMatches : null;
         identity.manifest = fingerprint(
-          "o.plugin.json",
+          "aurotrone.plugin.json",
           manifestPathMatches ? entry.manifestHash : undefined,
           ["id", "version"],
         );
@@ -1528,7 +1528,7 @@ function capturePackageIntegrity(observationRoot) {
   try {
     const raw = readOwned(
       process.env.HOME,
-      path.join("o-upgrade-survivor", "gateway.jsonl"),
+      path.join("aurotrone-upgrade-survivor", "gateway.jsonl"),
       "package integrity",
     );
     if (raw === null) {
@@ -1784,7 +1784,7 @@ async function capture(artifactRoot, phase, exitStatus, signal = "", observation
   }
   const unit = readOwned(
     process.env.HOME,
-    ".config/systemd/user/o-gateway.service",
+    ".config/systemd/user/aurotrone-gateway.service",
     "service unit",
   );
   if (unit !== null) {
@@ -1949,7 +1949,7 @@ function publishedDeferredSchemaDoctor(snapshot, sanitize) {
   if (
     snapshot.scenario !== "legacy-operator-state" ||
     snapshot.updateRestartMode !== "manual" ||
-    proof.relativePath !== "state/o.sqlite" ||
+    proof.relativePath !== "state/aurotrone.sqlite" ||
     proof.baselineVersion !== snapshot.baseline.version ||
     proof.baselineVersion !== "2026.9.2" ||
     proof.candidateVersion !== snapshot.candidate.version ||

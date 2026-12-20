@@ -1,7 +1,7 @@
 import { setImmediate as nextTurn } from "node:timers/promises";
 import { WebAPIHTTPError, WebAPIPlatformError } from "@slack/web-api";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { describe, expect, it, vi } from "vitest";
 import { encodeSlackApprovalAction } from "../../approval-actions.js";
 import { getSlackRuntime } from "../../runtime.js";
@@ -1264,7 +1264,7 @@ describe("registerSlackInteractionEvents", () => {
       body: actionBody({ text: "Question", blocks: [] }),
       action: button(
         "aurotrone:question_button:1:2",
-        "o_reply_buttons_1",
+        "aurotrone_reply_buttons_1",
         `slq1:${questionId}:1`,
         "Production",
       ),
@@ -1285,7 +1285,7 @@ describe("registerSlackInteractionEvents", () => {
 
   it("cleans stale typed buttons and shows the canonical first-answer winner", async () => {
     currentMessage([
-      section("Current approval header", "o_approval_header"),
+      section("Current approval header", "aurotrone_approval_header"),
       section("Command preview"),
       ...approvalButtonBlocks("req-123", "exec", "allow-once"),
       ...approvalButtonBlocks("req-123", "exec", "deny"),
@@ -1894,8 +1894,8 @@ describe("registerSlackInteractionEvents", () => {
         { userId: "U444" },
         {
           number_block: { number_input: valueInput("number_input", "42.5") },
-          email_block: { email_input: valueInput("email_text_input", "team@o.ai") },
-          url_block: { url_input: valueInput("url_text_input", "https://docs.o.ai") },
+          email_block: { email_input: valueInput("email_text_input", "team@aurotrone.ai") },
+          url_block: { url_input: valueInput("url_text_input", "https://docs.aurotrone.ai") },
           richtext_block: {
             richtext_input: {
               type: "rich_text_input",
@@ -1919,11 +1919,11 @@ describe("registerSlackInteractionEvents", () => {
     });
     expectRecordFields(inputByActionId(inputs, "email_input"), {
       inputKind: "email",
-      inputEmail: "team@o.ai",
+      inputEmail: "team@aurotrone.ai",
     });
     expectRecordFields(inputByActionId(inputs, "url_input"), {
       inputKind: "url",
-      inputUrl: "https://docs.o.ai/",
+      inputUrl: "https://docs.aurotrone.ai/",
     });
     expectRecordFields(inputByActionId(inputs, "richtext_input"), {
       inputKind: "rich_text",

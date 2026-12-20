@@ -43,7 +43,7 @@ function installAdapterOwnedChannel() {
 }
 
 async function seedSession() {
-  stateDir = tempDirs.make("o-system-event-binding-");
+  stateDir = tempDirs.make("aurotrone-system-event-binding-");
   const storePath = path.join(stateDir, "sessions.json");
   await replaceSessionEntry(
     { storePath, sessionKey: SESSION_KEY },

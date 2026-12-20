@@ -18,7 +18,7 @@ import {
   startSessionControllerInterruption,
 } from "../sessions/session-controller.lifecycle.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
 import type { WorkerPlacementSessionWorkCancellation } from "./server-worker-placement-cancel.js";
 import {
   createPlacementTestHold,
@@ -370,7 +370,7 @@ describe("dispatch Stop before provider allocation", () => {
           to: "reclaimed",
           expectedGeneration: current.generation,
         });
-        runOStateWriteTransaction(
+        runAurotroneStateWriteTransaction(
           ({ db }) => {
             db.prepare("DELETE FROM worker_environments WHERE environment_id = ?").run(
               "old-environment",

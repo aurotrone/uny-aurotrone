@@ -11,14 +11,14 @@ describe("Control UI service worker cache versioning", () => {
   it("announces only to legacy root/chat clients without reloading older settings tabs", async () => {
     const client = (url: string) => ({ url, postMessage: vi.fn(), navigate: vi.fn() });
     const included = [
-      client("https://control.example/o/"),
-      client("https://control.example/o/chat/main/session?mode=compact#latest"),
+      client("https://control.example/aurotrone/"),
+      client("https://control.example/aurotrone/chat/main/session?mode=compact#latest"),
     ];
     const excluded = [
-      client("https://control.example/o/settings/appearance"),
-      client("https://control.example/o/config?raw=1#editor"),
-      client("https://control.example/o-other/chat"),
-      client("https://other.example/o/chat/main/session"),
+      client("https://control.example/aurotrone/settings/appearance"),
+      client("https://control.example/aurotrone/config?raw=1#editor"),
+      client("https://control.example/aurotrone-other/chat"),
+      client("https://other.example/aurotrone/chat/main/session"),
     ];
     const listeners = new Map<string, (event: ActivateEventStub) => void>();
     const cacheDelete = vi.fn(async () => true);
@@ -31,12 +31,12 @@ describe("Control UI service worker cache versioning", () => {
       caches: {
         delete: cacheDelete,
         match: async (_url: string, { cacheName }: { cacheName: string }) =>
-          cacheName.startsWith("o-control-") ? {} : undefined,
+          cacheName.startsWith("aurotrone-control-") ? {} : undefined,
         keys: async () => [
-          "o-control-oldest",
-          "o-control-older",
-          "o-control-previous",
-          "o-control-new-build",
+          "aurotrone-control-oldest",
+          "aurotrone-control-older",
+          "aurotrone-control-previous",
+          "aurotrone-control-new-build",
           "other-cache",
         ],
       },
@@ -44,8 +44,8 @@ describe("Control UI service worker cache versioning", () => {
         addEventListener: (type: string, listener: (event: ActivateEventStub) => void) =>
           listeners.set(type, listener),
         clients,
-        location: { href: "https://control.example/o/sw.js?v=new-build" },
-        registration: { scope: "https://control.example/o/" },
+        location: { href: "https://control.example/aurotrone/sw.js?v=new-build" },
+        registration: { scope: "https://control.example/aurotrone/" },
       },
     });
     new vm.Script(fs.readFileSync(serviceWorkerPath, "utf8")).runInContext(context);
@@ -58,8 +58,8 @@ describe("Control UI service worker cache versioning", () => {
     await expect(activation).resolves.toBeUndefined();
     expect(clients.claim).toHaveBeenCalledBefore(clients.matchAll);
     expect(cacheDelete.mock.calls).toEqual([
-      ["o-control-oldest"],
-      ["o-control-older"],
+      ["aurotrone-control-oldest"],
+      ["aurotrone-control-older"],
     ]);
     for (const page of included) {
       expect(page.postMessage).toHaveBeenCalledExactlyOnceWith(
@@ -104,8 +104,8 @@ describe("Control UI service worker cache versioning", () => {
 
 describe("Control UI service worker notification scope", () => {
   const rootScope = "https://control.example/";
-  const nestedScope = "https://control.example/o/";
-  const nestedScopeWithoutSlash = "https://control.example/o";
+  const nestedScope = "https://control.example/aurotrone/";
+  const nestedScopeWithoutSlash = "https://control.example/aurotrone";
 
   function scenario(
     name: string,
@@ -131,7 +131,7 @@ describe("Control UI service worker notification scope", () => {
   const latest = `${nestedScope}${latestRoute}`;
   const current = `${nestedScope}${currentRoute}`;
   const stale = `${nestedScope}chat?session=7`;
-  const sibling = "https://control.example/o-other/chat";
+  const sibling = "https://control.example/aurotrone-other/chat";
   const approval = "approve/exec%3A1#gatewayUrl=wss%3A%2F%2Fgateway.example";
   const question = "ask/question%3A1#gatewayUrl=wss%3A%2F%2Fgateway.example";
   const scenarios: NotificationClickScenario[] = [
@@ -208,16 +208,16 @@ describe("Control UI service worker notification scope", () => {
       },
     ),
     scenario("opens exact empty slashless scope", nestedScopeWithoutSlash, []),
-    scenario("excludes cross-origin window", nestedScope, ["https://outside.example/o/"], {
+    scenario("excludes cross-origin window", nestedScope, ["https://outside.example/aurotrone/"], {
       focusedClientIndex: -1,
       openedUrl: nestedScope,
     }),
     scenario("rejects cross-origin target", nestedScope, [], {
-      target: "https://outside.example/o/chat",
+      target: "https://outside.example/aurotrone/chat",
     }),
     ...[nestedScope, nestedScopeWithoutSlash].map((scope) =>
       scenario(`rejects sibling target under ${scope}`, scope, [sibling], {
-        target: "/o-other/chat",
+        target: "/aurotrone-other/chat",
         focusedClientIndex: -1,
         openedUrl: scope,
       }),
@@ -230,7 +230,7 @@ describe("Control UI service worker notification scope", () => {
     scenario(
       "excludes sibling-prefix window",
       nestedScope,
-      ["https://control.example/o-other/"],
+      ["https://control.example/aurotrone-other/"],
       {
         focusedClientIndex: -1,
         openedUrl: nestedScope,
@@ -329,7 +329,7 @@ describe("Control UI service worker notification scope", () => {
 
   it("requests sound while preserving quiet same-tag approval replacements", async () => {
     const worker = createNotificationServiceWorker(nestedScope, []);
-    const tag = "o-approval-exec:replacement";
+    const tag = "aurotrone-approval-exec:replacement";
 
     const requested = await worker.dispatchPush({
       title: "Aurotrone approval requested",

@@ -17,27 +17,27 @@ import { noteStateIntegrity } from "../commands/doctor-state-integrity.js";
 import { detectTelegramGeneralTopicConversationRepairs } from "../commands/doctor-telegram-general-topic-conversations.js";
 import { maybeRepairCodexSessionRoutes } from "../commands/doctor/shared/codex-route-session-repair.js";
 import { assertSessionStoreMigrationComplete } from "../config/sessions/startup-migration.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { EMPTY_LEGACY_SESSION_SURFACES } from "../plugins/legacy-session-surfaces.types.js";
 import { completeAgentDeletionJournalInDatabase } from "../state/agent-deletion-journal.js";
 import {
-  registerOAgentDatabase,
-  unregisterOAgentDatabase,
-} from "../state/o-agent-db-registry.js";
+  registerAurotroneAgentDatabase,
+  unregisterAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db-registry.js";
 import {
-  closeOAgentDatabasesForTest,
+  closeAurotroneAgentDatabasesForTest,
   AUROTRONE_AGENT_SCHEMA_VERSION,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
 import {
-  assertODatabasesReady,
-  preflightODatabaseSchemas,
-} from "../state/o-database-preflight.js";
+  assertAurotroneDatabasesReady,
+  preflightAurotroneDatabaseSchemas,
+} from "../state/aurotrone-database-preflight.js";
 import {
-  closeOStateDatabaseForTest,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseForTest,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { beginAgentDeletionJournal } from "../test-utils/agent-deletion-journal.js";
 import { projectExistingAgentDatabaseTargets } from "./session-sqlite-migration-readers.js";
 import { autoMigrateLegacyState } from "./state-migrations.doctor.js";
@@ -57,8 +57,8 @@ const note = vi.hoisted(() => vi.fn());
 vi.mock("../../packages/terminal-core/src/note.js", () => ({ note }));
 
 afterEach(() => {
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.unstubAllEnvs();
   note.mockClear();
 });
@@ -67,7 +67,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 describe("Doctor with a deleted agent database", () => {
   let stateDir: string;
   let env: NodeJS.ProcessEnv;
-  let cfg: OConfig;
+  let cfg: AurotroneConfig;
   beforeEach(() => {
     stateDir = fs.realpathSync.native(tempDirs.make("doctor-deleted-agent-"));
     env = { AUROTRONE_STATE_DIR: stateDir };
@@ -104,7 +104,7 @@ describe("Doctor with a deleted agent database", () => {
       { env },
     );
     if (!deleteFiles) {
-      runOStateWriteTransaction(
+      runAurotroneStateWriteTransaction(
         (database) => completeAgentDeletionJournalInDatabase(database, agentId, operationId),
         { env },
       );
@@ -171,17 +171,17 @@ describe("Doctor with a deleted agent database", () => {
         const customDb = new DatabaseSync(fixture);
         customDb.exec("DELETE FROM schema_meta");
         customDb.close();
-        unregisterOAgentDatabase({ agentId: "unknown", path: custom, env });
+        unregisterAurotroneAgentDatabase({ agentId: "unknown", path: custom, env });
         stores.push(custom);
         cfg.session = { store: custom };
       }
-      closeOStateDatabaseForTest();
-      const database = new DatabaseSync(resolveOStateSqlitePath(env));
+      closeAurotroneStateDatabaseForTest();
+      const database = new DatabaseSync(resolveAurotroneStateSqlitePath(env));
       database.exec("DROP TABLE agent_deletion_journal");
       database.close();
       const bytes = stores.map((file) => fs.readFileSync(file));
       let prepared: PreparedAgentDatabaseMigrationDiscovery | undefined;
-      const preflight = await preflightODatabaseSchemas({
+      const preflight = await preflightAurotroneDatabaseSchemas({
         env,
         configuredAgentDatabaseTargets: [{ agentId: "main", path: stores[0]! }],
         configuredAgentDatabaseCandidatePaths: unknownOwner ? [custom] : [],
@@ -228,9 +228,9 @@ describe("Doctor with a deleted agent database", () => {
 
   it("repairs a configured survivor when only the deleted owner's registration remains", async () => {
     const databasePath = legacyDatabase({});
-    registerOAgentDatabase({ agentId: "retired", path: databasePath, env });
+    registerAurotroneAgentDatabase({ agentId: "retired", path: databasePath, env });
     deleteAgent("retired", path.dirname(databasePath), "delete-retired");
-    unregisterOAgentDatabase({ agentId: "main", path: databasePath, env });
+    unregisterAurotroneAgentDatabase({ agentId: "main", path: databasePath, env });
     expect(
       projectExistingAgentDatabaseTargets(
         [
@@ -244,7 +244,7 @@ describe("Doctor with a deleted agent database", () => {
     expect(await repairCanonicalSessionKeys({ apply: true, cfg, env })).toMatchObject({
       scannedStores: 1,
     });
-    unregisterOAgentDatabase({ agentId: "main", path: databasePath, env });
+    unregisterAurotroneAgentDatabase({ agentId: "main", path: databasePath, env });
     const activeAlias = path.join(stateDir, "active-alias.sqlite");
     fs.linkSync(databasePath, activeAlias);
     try {
@@ -272,7 +272,7 @@ describe("Doctor with a deleted agent database", () => {
   it("keeps a configured inheritance owner's credentials when it is deleted after detection", async () => {
     const sourcePath = legacyDatabase({
       agentId: "ops",
-      path: path.join(stateDir, "agents", "ops", "agent", "o-agent.sqlite"),
+      path: path.join(stateDir, "agents", "ops", "agent", "aurotrone-agent.sqlite"),
     });
     storeCredentials(sourcePath, "synthetic-owner-key");
     const detected = await detectSharedAuthStoreMigration({
@@ -291,7 +291,7 @@ describe("Doctor with a deleted agent database", () => {
     expect(result).toMatchObject({ changes: [], outcome: "skipped" });
     expect(result.warnings.join("\n")).toContain("held for agent ops");
     expect(fs.readFileSync(sourcePath)).toEqual(bytes);
-    using state = new DatabaseSync(resolveOStateSqlitePath(env), { readOnly: true });
+    using state = new DatabaseSync(resolveAurotroneStateSqlitePath(env), { readOnly: true });
     expect(
       state
         .prepare(
@@ -304,7 +304,7 @@ describe("Doctor with a deleted agent database", () => {
   it("records shared auth as held for deleted main even with a surviving physical registration", async () => {
     const sourcePath = legacyDatabase({
       agentId: "alive",
-      path: path.join(stateDir, "agents", "main", "agent", "o-agent.sqlite"),
+      path: path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite"),
     });
     storeCredentials(sourcePath, "synthetic-retained-main-key");
     deleteAgent("main", path.dirname(sourcePath), "delete-shared-auth");
@@ -333,7 +333,7 @@ describe("Doctor with a deleted agent database", () => {
     const activePath = legacyDatabase({});
     const retiredDir = path.join(stateDir, "agents", "retired", "agent");
     fs.mkdirSync(retiredDir, { recursive: true });
-    const retiredPath = path.join(retiredDir, "o-agent.sqlite");
+    const retiredPath = path.join(retiredDir, "aurotrone-agent.sqlite");
     fs.linkSync(activePath, retiredPath);
     deleteAgent("retired", retiredDir, "delete-credential-alias", false, "retired-workspace");
     const catalogPath = path.join(retiredDir, "models.json");
@@ -377,7 +377,7 @@ describe("Doctor with a deleted agent database", () => {
                   ? tempDirs.make("doctor-retained-custom-")
                   : path.join(stateDir, "agents", "old-name"),
                 "agent",
-                "o-agent.sqlite",
+                "aurotrone-agent.sqlite",
               ),
             }
           : {}),
@@ -391,7 +391,7 @@ describe("Doctor with a deleted agent database", () => {
       fs.writeFileSync(retainedStore, retainedStoreBytes);
       deleteAgent("retired", agentDir, "delete-retired", deleteFiles);
       if (!registered) {
-        unregisterOAgentDatabase({ agentId: "retired", path: retainedPath, env });
+        unregisterAurotroneAgentDatabase({ agentId: "retired", path: retainedPath, env });
       }
       const before = fs.readFileSync(retainedPath);
       const candidatePath =
@@ -402,7 +402,7 @@ describe("Doctor with a deleted agent database", () => {
         fs.linkSync(retainedPath, candidatePath);
       }
       let prepared: PreparedAgentDatabaseMigrationDiscovery | undefined;
-      const preflight = await preflightODatabaseSchemas({
+      const preflight = await preflightAurotroneDatabaseSchemas({
         env,
         configuredAgentDatabaseTargets: [],
         configuredAgentDatabaseCandidatePaths: [candidatePath],
@@ -474,14 +474,14 @@ describe("Doctor with a deleted agent database", () => {
           });
         }
         await expect(
-          assertODatabasesReady({
+          assertAurotroneDatabasesReady({
             env,
             operation: "doctor",
             configuredAgentDatabaseTargets: [],
           }),
         ).resolves.toBeUndefined();
         await expect(
-          assertODatabasesReady({ env, operation: "gateway-restart" }),
+          assertAurotroneDatabasesReady({ env, operation: "gateway-restart" }),
         ).resolves.toBeUndefined();
         expect(() =>
           assertSessionStoreMigrationComplete({ cfg, env, operation: "doctor" }),
@@ -489,7 +489,7 @@ describe("Doctor with a deleted agent database", () => {
         expect(fs.readFileSync(retainedStore, "utf8")).toBe(retainedStoreBytes);
         expect(fs.readFileSync(retainedPath).equals(before)).toBe(true);
       }
-      expect(() => openOAgentDatabase({ agentId: "retired", env })).toThrow(
+      expect(() => openAurotroneAgentDatabase({ agentId: "retired", env })).toThrow(
         "unavailable while agent retired is deleted",
       );
     },

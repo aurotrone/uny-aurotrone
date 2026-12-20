@@ -9,7 +9,7 @@ import {
   type SessionSourceAssertion,
 } from "../../config/sessions/session-source-authority.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { ProviderModelRouteAuthRequirement } from "../../plugin-sdk/provider-model-types.js";
 import { resolveProviderModelRoutes } from "../../plugins/provider-model-routes.js";
 import { shouldPreserveUnavailableSessionAuthProfileOverride } from "../../sessions/auth-profile-preservation.js";
@@ -58,7 +58,7 @@ type SessionAuthProfileOverrideResult = {
 };
 
 function profileAuthRequirement(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   store: AuthProfileStore | undefined;
   profileId: string;
 }): ProviderModelRouteAuthRequirement | undefined {
@@ -167,7 +167,7 @@ async function persistSessionAuthProfileOverrideState(
 }
 
 function isProfileForProvider(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   providers: readonly string[];
   profileId: string;
   store: AuthProfileStore;
@@ -192,7 +192,7 @@ function isProfileForProvider(params: {
 }
 
 function resolveSessionAuthProfileOverrideCompatibility(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentDir: string;
   entry: SessionEntry;
   store: AuthProfileStore;
@@ -236,7 +236,7 @@ function uniqueProviders(provider: string, acceptedProviderIds?: readonly string
 }
 
 export async function resolveUserLinkedAuthProfile(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentDir: string;
   provider: string;
   requesterProfileId: string;
@@ -567,7 +567,7 @@ type SessionAuthSelection = {
 };
 
 export async function resolveSessionAuthSelection(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   provider: string;
   modelId: string;
   agentId: string;

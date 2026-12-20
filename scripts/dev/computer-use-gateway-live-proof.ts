@@ -22,7 +22,7 @@ import { parseArgs } from "node:util";
 import { asOptionalRecord as record } from "@aurotrone/normalization-core/record-coerce";
 import { GatewayClient } from "../../packages/gateway-client/src/index.js";
 import { GATEWAY_CLIENT_IDS } from "../../packages/gateway-protocol/src/client-info.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import type { GatewayComputerStatus } from "../../src/gateway/desktop/computer-service.js";
 import {
   parseComputerActResult,
@@ -190,8 +190,8 @@ function editor(state: ComputerActResult) {
   return { element: elements[0], observationId: observation.observationId };
 }
 
-// o-temp-dir: allow live proof owns a disposable installation and HOME, not operator state.
-const scratch = await mkdtemp(path.join(os.tmpdir(), "o-gateway-computer-proof-"));
+// aurotrone-temp-dir: allow live proof owns a disposable installation and HOME, not operator state.
+const scratch = await mkdtemp(path.join(os.tmpdir(), "aurotrone-gateway-computer-proof-"));
 const token = randomBytes(32).toString("hex");
 const redact = (value: string) => value.replaceAll(token, "[isolated Gateway token]");
 const failures: string[] = [];
@@ -275,7 +275,7 @@ const closeExecution = async () => {
 try {
   const port = await freePort();
   const configPath = path.join(scratch, "aurotrone.json");
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     gateway: {
       mode: "local",
       bind: "loopback",
@@ -326,7 +326,7 @@ try {
   }
   phase("starting isolated Gateway with managed desktop and no node");
   child = runtime
-    ? spawn(runtime, ["o.mjs", "gateway", "run"], {
+    ? spawn(runtime, ["aurotrone.mjs", "gateway", "run"], {
         cwd: repoRoot,
         env,
         stdio: ["ignore", "pipe", "pipe"],

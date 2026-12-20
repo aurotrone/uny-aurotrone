@@ -2,7 +2,7 @@ import {
   encodeMemoryEmbedding,
   ensureMemoryIndexSchema,
   requireNodeSqlite,
-} from "o/plugin-sdk/memory-core-host-engine-storage";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 import { describe, expect, it } from "vitest";
 import { readMemoryIndex } from "./manager-index-read.js";
 import type { MemoryIndexMeta } from "./manager-reindex-state.js";

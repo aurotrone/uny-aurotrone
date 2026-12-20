@@ -28,7 +28,7 @@ function readAuthDatabase(dbPath, label, read) {
 }
 
 function readSharedAuthProfileStore(stateDir) {
-  const dbPath = path.join(stateDir, "state", "o.sqlite");
+  const dbPath = path.join(stateDir, "state", "aurotrone.sqlite");
   if (!fs.existsSync(dbPath)) {
     return { ownsStore: false, text: "" };
   }
@@ -71,7 +71,7 @@ export function readSharedAuthProfileStoreText(stateDir) {
 }
 
 function readLegacyPrimaryAuthProfileStoreText(stateDir) {
-  const dbPath = path.join(stateDir, "agents", "main", "agent", "o-agent.sqlite");
+  const dbPath = path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite");
   if (!fs.existsSync(dbPath)) {
     return "";
   }
@@ -95,7 +95,7 @@ export function assertNoLegacyPrimaryAuthRows(stateDir) {
   if (!readSharedAuthProfileStore(stateDir).ownsStore) {
     return;
   }
-  const dbPath = path.join(stateDir, "agents", "main", "agent", "o-agent.sqlite");
+  const dbPath = path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite");
   if (!fs.existsSync(dbPath)) {
     return;
   }

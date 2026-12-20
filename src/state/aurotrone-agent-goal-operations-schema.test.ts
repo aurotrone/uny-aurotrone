@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "./o-agent-schema.js";
+import { AUROTRONE_AGENT_SCHEMA_SQL } from "./aurotrone-agent-schema.js";
 
 it("keeps the retired goal operations table in the agent schema", () => {
   expect(AUROTRONE_AGENT_SCHEMA_SQL).toContain(

@@ -1,15 +1,15 @@
-import { normalizeOptionalAccountId } from "o/plugin-sdk/account-core";
+import { normalizeOptionalAccountId } from "aurotrone/plugin-sdk/account-core";
 import {
   jsonResult,
   readPositiveIntegerParam,
   readStringOrNumberParam,
-} from "o/plugin-sdk/channel-actions";
-import type { ChannelMessageActionContext } from "o/plugin-sdk/channel-contract";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { captureChannelReadAuthority } from "o/plugin-sdk/fetch-runtime";
-import { parseStrictPositiveInteger } from "o/plugin-sdk/number-runtime";
-import { createRuntimeConfigReader } from "o/plugin-sdk/runtime-config-snapshot";
-import { resolveStorePath } from "o/plugin-sdk/session-store-runtime";
+} from "aurotrone/plugin-sdk/channel-actions";
+import type { ChannelMessageActionContext } from "aurotrone/plugin-sdk/channel-contract";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { captureChannelReadAuthority } from "aurotrone/plugin-sdk/fetch-runtime";
+import { parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
+import { createRuntimeConfigReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
 import { inspectTelegramAccount } from "./account-inspect.js";
 import { resolveTelegramAccountOwnerAgentId } from "./account-owner.js";
 import {
@@ -107,7 +107,7 @@ function resolveReadScope(
 
 export async function readTelegramHistoryAction(
   params: Record<string, unknown>,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   context?: TelegramHistoryReadContext,
 ) {
   const assertReadAuthority = captureChannelReadAuthority();

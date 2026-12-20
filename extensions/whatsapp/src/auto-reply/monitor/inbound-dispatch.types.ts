@@ -1,7 +1,7 @@
 import type {
   ChannelInboundTurnPlan,
   hasVisibleInboundReplyDispatch,
-} from "o/plugin-sdk/channel-inbound";
+} from "aurotrone/plugin-sdk/channel-inbound";
 import type { createChannelMessageReplyPipeline, getReplyFromConfig } from "./runtime-api.js";
 
 export type ChannelReplyOnModelSelected = NonNullable<

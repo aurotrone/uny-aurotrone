@@ -84,7 +84,7 @@ function runCorrection(
     "}",
     "pr_gh_writer_login() { echo fixture; }",
     "pr_gh_plain() {",
-    '  if [ "$1" = api ] && [ "$2" = orgs/o/memberships/fixture ]; then',
+    '  if [ "$1" = api ] && [ "$2" = orgs/aurotrone/memberships/fixture ]; then',
     '    printf \'{"state":"active","role":"admin"}\\n\'',
     '  else fixture_gh_plain "$@"; fi',
     "}",

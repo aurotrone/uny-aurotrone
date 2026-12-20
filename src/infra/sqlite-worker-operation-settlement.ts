@@ -58,7 +58,7 @@ function isNativeSettlementReceipt(
 }
 
 const nativeCommitReceipts = resolveGlobalSingleton(
-  Symbol.for("o.sqliteWorkerNativeCommitReceipts"),
+  Symbol.for("aurotrone.sqliteWorkerNativeCommitReceipts"),
   () =>
     new WeakMap<
       SqliteWorkerOperationContext,
@@ -209,7 +209,7 @@ export type WorkerAdmissionScope = {
   schemaMaintenancePath?: string;
 };
 export const currentSqliteWorkerOperationAdmission = resolveGlobalSingleton(
-  Symbol.for("o.sqliteWorkerOperationAdmission"),
+  Symbol.for("aurotrone.sqliteWorkerOperationAdmission"),
   () => new AsyncLocalStorage<WorkerAdmissionScope>(),
 );
 

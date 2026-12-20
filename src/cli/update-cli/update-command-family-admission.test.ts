@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { createTestConfigSnapshot } from "../../commands/test-runtime-config-helpers.js";
-import * as tempRoot from "../../infra/tmp-o-dir.js";
+import * as tempRoot from "../../infra/tmp-aurotrone-dir.js";
 import { createUpdateRun } from "../../infra/update-run-ledger.js";
 import { writeFixtureJson } from "../cli-fixtures.test-support.js";
 import { executeMutableUpdate } from "./update-command-execution.js";
@@ -34,7 +34,7 @@ describe("family admission precedes mutable update preparation", () => {
     "refuses a global-PG-only %s candidate before prepare, stop or capture",
     async (route) => {
       const root = fixtures.get(route)!;
-      vi.spyOn(tempRoot, "resolvePreferredOTmpDir").mockReturnValue(
+      vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(
         path.join(root, "leases"),
       );
       const env = { AUROTRONE_STATE_DIR: root };

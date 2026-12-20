@@ -3,7 +3,7 @@ import { expectDefined } from "@aurotrone/normalization-core";
 import { Command } from "commander";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { resetConfigRuntimeState } from "../config/config.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import type { GatewayClientOptions } from "../gateway/client.js";
 import { authorizeOperatorScopesForMethod } from "../gateway/method-scopes.js";
 import { deviceHandlers } from "../gateway/server-methods/devices.js";
@@ -24,9 +24,9 @@ import {
 import { listDirectoryTreeStrict } from "../infra/directory-walk.js";
 import type { GatewayLockIdentity } from "../infra/gateway-lock.js";
 import { normalizeDeviceAuthScopes } from "../shared/device-auth.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { createSuiteTempRootTracker } from "../test-helpers/temp-dir.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
 import { registerDevicesCli } from "./devices-cli.js";
 
@@ -37,7 +37,7 @@ const transport = vi.hoisted(() => ({
     >(),
   runtime: { log: vi.fn(), error: vi.fn(), writeJson: vi.fn(), exit: vi.fn() },
   activeOwner: vi.fn<() => Promise<GatewayLockIdentity | undefined>>(),
-  readConfig: vi.fn<() => OConfig>(),
+  readConfig: vi.fn<() => AurotroneConfig>(),
 }));
 
 vi.mock("../infra/gateway-lock.js", async (importOriginal) => ({
@@ -83,7 +83,7 @@ vi.mock("../gateway/client.js", async (importOriginal) => ({
   },
 }));
 
-const roots = createSuiteTempRootTracker({ prefix: "o-devices-cli-scopes-" });
+const roots = createSuiteTempRootTracker({ prefix: "aurotrone-devices-cli-scopes-" });
 const targetDeviceId = "device-1";
 const warn = vi.fn();
 
@@ -95,7 +95,7 @@ beforeEach(async () => {
   vi.stubEnv("AUROTRONE_STATE_DIR", await roots.make());
 });
 afterEach(() => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   resetConfigRuntimeState();
   vi.unstubAllEnvs();
 });
@@ -283,7 +283,7 @@ it("does not attempt rotation when listing fails", async () => {
 });
 
 it("resolves PostgreSQL before a device-list fallback can open local state", async () => {
-  await withOTestState({ label: "devices-pg-fallback" }, async (state) => {
+  await withAurotroneTestState({ label: "devices-pg-fallback" }, async (state) => {
     await state.writeConfig({
       database: {
         engine: "postgres",

@@ -306,7 +306,7 @@ it.each(["assistant", "managed", "omitted", "standalone", "aliases"] as const)(
       if (kind !== "assistant") {
         const headers = new Headers(init?.headers);
         expect(headers.has("Authorization")).toBe(false);
-        expect(headers.has("x-o-requester-session-key")).toBe(false);
+        expect(headers.has("x-aurotrone-requester-session-key")).toBe(false);
       }
       return kind === "assistant" ? Response.json({ available: true }) : imageResponse();
     });
@@ -368,7 +368,7 @@ it("retries signed artifact downloads without forwarding gateway or requester cr
     expect(requestUrl).toBe(`${ticketedUrl.replace(/\/full(?=\?)/u, "/thumbnail")}&v=5&width=480`);
     const headers = new Headers(init?.headers);
     expect(headers.has("Authorization")).toBe(false);
-    expect(headers.has("x-o-requester-session-key")).toBe(false);
+    expect(headers.has("x-aurotrone-requester-session-key")).toBe(false);
   }
   expect(imageElement()?.getAttribute("src")).toMatch(/^blob:/u);
 });
@@ -677,7 +677,7 @@ describe("message attachment availability", () => {
   const availabilityTicket = (mediaTicket: string) => ticketResponse(mediaTicket, 60_000);
   it("does not reuse another message's available ticket for the same source", async () => {
     vi.useFakeTimers();
-    const source = "/tmp/o/" + crypto.randomUUID() + ".png";
+    const source = "/tmp/aurotrone/" + crypto.randomUUID() + ".png";
     const fetchMock = vi
       .fn<typeof fetch>()
       .mockResolvedValueOnce(availabilityTicket("readable-message-ticket"))
@@ -713,7 +713,7 @@ describe("message attachment availability", () => {
     vi.useFakeTimers();
     const startedAt = Date.parse("2026-09-19T12:00:00Z");
     vi.setSystemTime(startedAt);
-    const source = "/tmp/o/" + crypto.randomUUID() + ".png";
+    const source = "/tmp/aurotrone/" + crypto.randomUUID() + ".png";
     const retry = createDeferred<Response>();
     let renewalSignal: AbortSignal | undefined;
     const fetchMock = vi

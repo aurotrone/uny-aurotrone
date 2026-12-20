@@ -42,7 +42,7 @@ function catalogReadPool(): CatalogReadPool {
     resolveRuntimeProcessEntrypointUrl("pluginModelCatalogRead"),
   );
   const pools = resolveGlobalMap<string, CatalogReadPool>(
-    Symbol.for("o.pluginModelCatalogReadPools"),
+    Symbol.for("aurotrone.pluginModelCatalogReadPools"),
     async (retainedPools) => {
       await Promise.all([...retainedPools.values()].map((pool) => pool.close()));
       retainedPools.clear();

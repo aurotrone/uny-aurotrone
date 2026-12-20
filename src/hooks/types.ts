@@ -9,7 +9,7 @@ export type HookInstallSpec = {
   bins?: string[];
 };
 
-export type OHookMetadata = RequirementsMetadata & {
+export type AurotroneHookMetadata = RequirementsMetadata & {
   always?: boolean;
   hookKey?: string;
   emoji?: string;
@@ -24,7 +24,7 @@ export type ParsedHookFrontmatter = Record<string, string>;
 export type Hook = {
   name: string;
   description: string;
-  source: "o-bundled" | "o-managed" | "o-workspace" | "o-plugin";
+  source: "aurotrone-bundled" | "aurotrone-managed" | "aurotrone-workspace" | "aurotrone-plugin";
   pluginId?: string;
   filePath: string;
   baseDir: string;
@@ -36,7 +36,7 @@ export type HookSource = Hook["source"];
 export type HookEntry = {
   hook: Hook;
   frontmatter: ParsedHookFrontmatter;
-  metadata?: OHookMetadata;
+  metadata?: AurotroneHookMetadata;
   invocation?: { enabled: boolean };
 };
 

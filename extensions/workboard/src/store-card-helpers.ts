@@ -11,8 +11,8 @@ import {
   type WorkboardRunAttempt,
   type WorkboardStatus,
 } from "@aurotrone/workboard-contract";
-import { safeEqualSecret } from "o/plugin-sdk/security-runtime";
-import { isRecord, normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import { safeEqualSecret } from "aurotrone/plugin-sdk/security-runtime";
+import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   BLOCKED_TOO_LONG_MS,
   MAX_CARD_ATTEMPTS,

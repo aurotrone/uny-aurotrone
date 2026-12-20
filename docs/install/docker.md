@@ -33,18 +33,18 @@ Hosting mutually untrusted users? Run a separate Gateway for each trust boundary
     This builds the Gateway image locally as `aurotrone:local`. To use a pre-built image instead:
 
     ```bash
-    export AUROTRONE_IMAGE="ghcr.io/o/o:latest"
+    export AUROTRONE_IMAGE="ghcr.io/aurotrone/aurotrone:latest"
     ./scripts/docker/setup.sh
     ```
 
-    Pre-built images are published first to the [GitHub Container Registry](https://github.com/aurotrone/aurotrone/pkgs/container/o). GHCR is the primary registry for release automation, pinned deployments, and provenance checks. The same release publishes a Docker Hub mirror at `o/o`:
+    Pre-built images are published first to the [GitHub Container Registry](https://github.com/aurotrone/aurotrone/pkgs/container/aurotrone). GHCR is the primary registry for release automation, pinned deployments, and provenance checks. The same release publishes a Docker Hub mirror at `aurotrone/aurotrone`:
 
     ```bash
-    export AUROTRONE_IMAGE="o/o:latest"
+    export AUROTRONE_IMAGE="aurotrone/aurotrone:latest"
     ./scripts/docker/setup.sh
     ```
 
-    Use `ghcr.io/o/o` or `o/o` and avoid unofficial mirrors, which don't share Aurotrone's release timing or retention policy. Version-specific tags include releases such as `2026.9.3` and prereleases such as `2026.9.1-beta.1`. Stable releases move `latest` and `main`; trailing-month Gateway releases move only `extended-stable`. Variants include `slim`, `main-slim`, `extended-stable-slim`, `latest-browser`, `main-browser`, and `extended-stable-browser`. The default images bundle the `codex` and `diagnostics-otel` plugins. A `-browser` variant also ships with Chromium baked in for the [Gateway-controlled browser](/install/docker#using-the-control-ui-browser). The agent sandbox browser uses a separate image.
+    Use `ghcr.io/aurotrone/aurotrone` or `aurotrone/aurotrone` and avoid unofficial mirrors, which don't share Aurotrone's release timing or retention policy. Version-specific tags include releases such as `2026.9.3` and prereleases such as `2026.9.1-beta.1`. Stable releases move `latest` and `main`; trailing-month Gateway releases move only `extended-stable`. Variants include `slim`, `main-slim`, `extended-stable-slim`, `latest-browser`, `main-browser`, and `extended-stable-browser`. The default images bundle the `codex` and `diagnostics-otel` plugins. A `-browser` variant also ships with Chromium baked in for the [Gateway-controlled browser](/install/docker#using-the-control-ui-browser). The agent sandbox browser uses a separate image.
 
   </Step>
 
@@ -52,8 +52,8 @@ Hosting mutually untrusted users? Run a separate Gateway for each trust boundary
     On offline hosts, transfer and load the image first:
 
     ```bash
-    docker load -i o-image.tar
-    export AUROTRONE_IMAGE="ghcr.io/o/o:latest"
+    docker load -i aurotrone-image.tar
+    export AUROTRONE_IMAGE="ghcr.io/aurotrone/aurotrone:latest"
     ./scripts/docker/setup.sh --offline
     ```
 
@@ -71,7 +71,7 @@ Hosting mutually untrusted users? Run a separate Gateway for each trust boundary
     - creates the legacy auth-profile secret key directory
     - starts the Gateway via Docker Compose
 
-    Pre-start onboarding and config writes run through `o-gateway` directly (with `--no-deps --entrypoint node`), since `o-cli` shares the Gateway's network and PID namespaces and only works once the Gateway container exists.
+    Pre-start onboarding and config writes run through `aurotrone-gateway` directly (with `--no-deps --entrypoint node`), since `aurotrone-cli` shares the Gateway's network and PID namespaces and only works once the Gateway container exists.
 
   </Step>
 
@@ -81,7 +81,7 @@ Hosting mutually untrusted users? Run a separate Gateway for each trust boundary
     Need the URL again?
 
     ```bash
-    docker compose run --rm o-cli dashboard --no-open
+    docker compose run --rm aurotrone-cli dashboard --no-open
     ```
 
     With a custom `AUROTRONE_GATEWAY_PORT`, replace port `18789` in the printed URL with your host port before opening it in the browser; keep the rest of the URL intact. Dashboard commands inside either container use the internal listener port.
@@ -93,13 +93,13 @@ Hosting mutually untrusted users? Run a separate Gateway for each trust boundary
   <Step title="Configure channels (optional)">
     ```bash
     # WhatsApp (QR)
-    docker compose run --rm o-cli channels login
+    docker compose run --rm aurotrone-cli channels login
 
     # Telegram
-    docker compose run --rm o-cli channels add --channel telegram --token "<token>"
+    docker compose run --rm aurotrone-cli channels add --channel telegram --token "<token>"
 
     # Discord
-    docker compose run --rm o-cli channels add --channel discord --token "<token>"
+    docker compose run --rm aurotrone-cli channels add --channel discord --token "<token>"
     ```
 
     Docs: [WhatsApp](/channels/whatsapp), [Telegram](/channels/telegram), [Discord](/channels/discord)
@@ -118,7 +118,7 @@ For a new installation, use the official browser-equipped image with the normal
 Compose setup; no custom Dockerfile is needed:
 
 ```bash
-export AUROTRONE_IMAGE="ghcr.io/o/o:latest-browser"
+export AUROTRONE_IMAGE="ghcr.io/aurotrone/aurotrone:latest-browser"
 ./scripts/docker/setup.sh
 ```
 
@@ -128,9 +128,9 @@ in its `.env` to the browser variant, then pull and recreate the Gateway using
 the same Compose files and overlays as your current deployment:
 
 ```bash
-docker compose pull o-gateway o-cli
-docker compose stop o-gateway
-docker compose up -d o-gateway
+docker compose pull aurotrone-gateway aurotrone-cli
+docker compose stop aurotrone-gateway
+docker compose up -d aurotrone-gateway
 ```
 
 Keep your existing volumes, ports, and other settings. Do not rerun setup with an
@@ -249,7 +249,7 @@ TELEGRAM_BOT_TOKEN=<bot-token>
 then run onboarding and channel provisioning without a pseudo-TTY and start the Gateway:
 
 ```bash
-docker compose run -T --rm --no-deps --entrypoint node o-gateway \
+docker compose run -T --rm --no-deps --entrypoint node aurotrone-gateway \
   dist/index.js onboard --non-interactive --accept-risk --skip-health \
   --mode local \
   --auth-choice openai-api-key \
@@ -258,9 +258,9 @@ docker compose run -T --rm --no-deps --entrypoint node o-gateway \
   --gateway-token-ref-env AUROTRONE_GATEWAY_TOKEN \
   --skip-channels \
   --no-install-daemon
-docker compose run -T --rm --no-deps --entrypoint node o-gateway \
+docker compose run -T --rm --no-deps --entrypoint node aurotrone-gateway \
   dist/index.js channels add --channel telegram --use-env
-docker compose up -d o-gateway
+docker compose up -d aurotrone-gateway
 ```
 
 The channel command fails before changing config if a plugin-declared environment variable is missing. Keep `TELEGRAM_BOT_TOKEN` in `.env` after bootstrap: `--use-env` leaves credential lookup to the environment without copying the token into `aurotrone.json`, and the running Gateway needs the same variable. When channel config changes after startup, the Gateway's config watcher hot-reloads the affected channel automatically.
@@ -279,11 +279,11 @@ docker build \
   --build-arg "GIT_COMMIT=${BUILD_GIT_COMMIT}" \
   --build-arg "AUROTRONE_BUILD_TIMESTAMP=${BUILD_TIMESTAMP}" \
   -t aurotrone:local -f Dockerfile .
-docker compose run --rm --no-deps --entrypoint node o-gateway \
+docker compose run --rm --no-deps --entrypoint node aurotrone-gateway \
   dist/index.js onboard --mode local --no-install-daemon
-docker compose run --rm --no-deps --entrypoint node o-gateway \
+docker compose run --rm --no-deps --entrypoint node aurotrone-gateway \
   dist/index.js config set --batch-json '[{"path":"gateway.mode","value":"local"},{"path":"gateway.bind","value":"lan"}]'
-docker compose up -d o-gateway
+docker compose up -d aurotrone-gateway
 ```
 
 The Docker context excludes `.git`. Pass the source identity as build arguments
@@ -310,9 +310,9 @@ starting its replacement. Boot needs exclusive ownership of that state.
 For Compose, use the same files and overlays as your running deployment:
 
 ```bash
-docker compose pull o-gateway o-cli
-docker compose stop o-gateway
-docker compose up -d o-gateway
+docker compose pull aurotrone-gateway aurotrone-cli
+docker compose stop aurotrone-gateway
+docker compose up -d aurotrone-gateway
 ```
 
 In Docker Swarm, keep `replicas: 1` and use `update_config.order: stop-first` and
@@ -345,7 +345,7 @@ with `HOME=/state` and `AUROTRONE_STATE_DIR=/state`, provide these mounts:
 
 | Path                                                                   | Purpose                                                                                                  | Storage                             |
 | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------------- |
-| `/state`                                                               | SQLite databases and sidecars, credentials, and state ownership locks under `/state/tmp/o-<uid>/` | Persistent writable volume          |
+| `/state`                                                               | SQLite databases and sidecars, credentials, and state ownership locks under `/state/tmp/aurotrone-<uid>/` | Persistent writable volume          |
 | Configured workspace directories, such as `/workspace`                 | Agent files and workspace migrations                                                                     | Persistent writable volume          |
 | `/state/.cache` or the absolute directory selected by `XDG_CACHE_HOME` | Private SQLite snapshot staging                                                                          | Writable volume or tmpfs            |
 | `/tmp`                                                                 | Runtime temporary files and the container activation marker                                              | Writable tmpfs                      |
@@ -461,8 +461,8 @@ same image once with `aurotrone doctor --fix` as the container command, using th
 same state/config mounts the Gateway uses:
 
 ```bash
-docker run --rm -v <o-state>:/home/node/.aurotrone <image> aurotrone doctor --fix
-podman run --rm -v <o-state>:/home/node/.aurotrone <image> aurotrone doctor --fix
+docker run --rm -v <aurotrone-state>:/home/node/.aurotrone <image> aurotrone doctor --fix
+podman run --rm -v <aurotrone-state>:/home/node/.aurotrone <image> aurotrone doctor --fix
 ```
 
 After doctor finishes, restart the Gateway container with its default command.
@@ -478,7 +478,7 @@ After the container is running again, run the read-only deployment preflight
 against the same mounted state:
 
 ```bash
-docker compose run --rm o-cli doctor --json
+docker compose run --rm aurotrone-cli doctor --json
 ```
 
 ### Source-built images with selected plugins
@@ -490,7 +490,7 @@ dependencies, links each selected plugin's own runtime dependencies under its
 packaged root in `/app/dist/extensions/<id>`, and includes the selected plugin
 runtime in the image. Source checkouts also compile first-party plugins
 published separately with
-`o.build.bundledDist: false`; that marker still preserves the plugin's
+`aurotrone.build.bundledDist: false`; that marker still preserves the plugin's
 external npm or AuroHub ownership and does not change either artifact contract.
 Unknown, invalid, or ambiguous ids fail the image build. If a selected plugin
 declares `requiresPlugins`, include each required plugin that the image does
@@ -500,7 +500,7 @@ with its viewer. The build fails if a required plugin is missing. The Control UI
 build uses the same selection, even when an earlier build left plugin assets
 in the output directory.
 
-Custom package builds using `scripts/package-o-for-docker.mjs --bundle-plugin`
+Custom package builds using `scripts/package-aurotrone-for-docker.mjs --bundle-plugin`
 retain each selected plugin's declared npm bundles from its own installation,
 including their installed runtime dependencies and local patches. Packaging does
 not change the checkout's dependency links or shared package store.
@@ -546,7 +546,7 @@ build_gateway_image() {
     --build-arg AUROTRONE_INSTALL_BROWSER= \
     --provenance=mode=max \
     --sbom=true \
-    --tag "${REGISTRY}/o-${gateway}:${SOURCE_SHA}" \
+    --tag "${REGISTRY}/aurotrone-${gateway}:${SOURCE_SHA}" \
     --push \
     .
 }
@@ -564,8 +564,8 @@ mutable source-SHA tag:
 
 ```bash
 docker buildx imagetools inspect \
-  "${REGISTRY}/o-clickclack:${SOURCE_SHA}"
-# Deploy: registry.example.com/fakeco/o-clickclack@sha256:<manifest-digest>
+  "${REGISTRY}/aurotrone-clickclack:${SOURCE_SHA}"
+# Deploy: registry.example.com/fakeco/aurotrone-clickclack@sha256:<manifest-digest>
 ```
 
 These images are for standalone OCI-based Gateways and generic Docker users.
@@ -583,7 +583,7 @@ OpenTelemetry export is outbound from the Gateway container to your OTLP collect
 ```bash
 export AUROTRONE_EXTENSIONS="diagnostics-otel"
 export OTEL_EXPORTER_OTLP_ENDPOINT="http://otel-collector:4318"
-export OTEL_SERVICE_NAME="o-gateway"
+export OTEL_SERVICE_NAME="aurotrone-gateway"
 ./scripts/docker/setup.sh
 ```
 
@@ -618,7 +618,7 @@ Use `/startupz` for an orchestrator startup or readiness check so a failed chann
 Authenticated deep health snapshot:
 
 ```bash
-docker compose exec o-gateway sh -lc 'node dist/index.js gateway health --token "$AUROTRONE_GATEWAY_TOKEN"'
+docker compose exec aurotrone-gateway sh -lc 'node dist/index.js gateway health --token "$AUROTRONE_GATEWAY_TOKEN"'
 ```
 
 ## Detailed topics
@@ -648,7 +648,7 @@ docker compose exec o-gateway sh -lc 'node dist/index.js gateway health --token 
   - <a id="enable-agent-sandbox-for-docker-gateway" />[Enable agent sandbox for Docker gateway](/install/docker/compose-operations#enable-agent-sandbox-for-docker-gateway)
   - <a id="automation-ci-non-interactive" />[Automation / CI (non-interactive)](/install/docker/compose-operations#automation-ci-non-interactive)
   - <a id="shared-network-security-note" />[Shared-network security note](/install/docker/compose-operations#shared-network-security-note)
-  - <a id="docker-desktop-dns-failures-in-o-cli" />[Docker Desktop DNS failures in o-cli](/install/docker/compose-operations#docker-desktop-dns-failures-in-o-cli)
+  - <a id="docker-desktop-dns-failures-in-aurotrone-cli" />[Docker Desktop DNS failures in aurotrone-cli](/install/docker/compose-operations#docker-desktop-dns-failures-in-aurotrone-cli)
   - <a id="permissions-and-eacces" />[Permissions and EACCES](/install/docker/compose-operations#permissions-and-eacces)
   - <a id="faster-rebuilds" />[Faster rebuilds](/install/docker/compose-operations#faster-rebuilds)
   - <a id="power-user-container-options" />[Power-user container options](/install/docker/compose-operations#power-user-container-options)
@@ -689,7 +689,7 @@ From the tooling checkout:
 
 ```bash
 node --import ./scripts/tsx.mjs scripts/compose-installed-runtime.mts \
---package /path/to/o.tgz \
+--package /path/to/aurotrone.tgz \
 --package-receipt /path/to/package-receipt.json \
 --dependency-root /path/to/linux-dependencies \
 --dependency-manifest /path/to/linux-dependencies.jsonl \
@@ -759,9 +759,9 @@ Its `archive-bound` result is not a full directory verification. The recipe adds
 digest inside the build, and only then extracts it. Changes to unchecked `app/`
 bytes cannot enter this route; a changed archive fails before extraction.
 
-The JSON recipe names the maintained Dockerfile, `o-runtime` target,
+The JSON recipe names the maintained Dockerfile, `aurotrone-runtime` target,
 `AUROTRONE_RUNTIME_ASSETS=installed-runtime-assets` build argument, and
-`o_installed_runtime` named context pointing at the composition root.
+`aurotrone_installed_runtime` named context pointing at the composition root.
 Pass these to Buildx from the pinned tooling checkout. Keep the context unchanged
 through consumption, then verify it again. The default source-build route is
 unchanged. The installed-assets stage runs finalization with networking disabled;

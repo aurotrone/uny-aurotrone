@@ -26,7 +26,7 @@ afterEach(() => {
 });
 
 function fixture() {
-  const root = element("o-app");
+  const root = element("aurotrone-app");
   const owner = new ControlUiReadiness(root);
   onTestFinished(() => owner.disconnect());
   const runtime = {
@@ -93,10 +93,10 @@ it("publishes the new generation only after the retiring MCP route releases its 
     expect(outlet.querySelector("[data-destination]")).toBeNull();
     expect(outlet.presentationSettled).toBe(false);
     expect(owner.hook.snapshot().routeReady).toBe(false);
-    expect(root.hasAttribute("data-o-ready")).toBe(false);
+    expect(root.hasAttribute("data-aurotrone-ready")).toBe(false);
     teardown.resolve();
     await waitForSolid(() =>
-      expect(root.getAttribute("data-o-ready")).toBe(
+      expect(root.getAttribute("data-aurotrone-ready")).toBe(
         String(owner.hook.snapshot().generation),
       ),
     );
@@ -123,7 +123,7 @@ it("does not publish a route commit while its adapter still shows loading", asyn
   await Promise.resolve();
   await Promise.resolve();
   expect(owner.hook.snapshot().routeReady).toBe(false);
-  expect(root.hasAttribute("data-o-ready")).toBe(false);
+  expect(root.hasAttribute("data-aurotrone-ready")).toBe(false);
 });
 
 it.each(["resolve", "reject"])(
@@ -138,7 +138,7 @@ it.each(["resolve", "reject"])(
     const generation = owner.hook.snapshot().generation;
     const expectCurrent = () => {
       expect(owner.hook.snapshot().ready).toBe(true);
-      expect(root.getAttribute("data-o-ready")).toBe(String(generation));
+      expect(root.getAttribute("data-aurotrone-ready")).toBe(String(generation));
     };
     await waitForSolid(expectCurrent);
     if (outcome === "reject") {
@@ -222,7 +222,7 @@ it("waits for a visible lazy sidebar to connect, without blocking hidden navigat
   document.body.append(root);
   const get = customElements.get.bind(customElements);
   vi.spyOn(customElements, "get").mockImplementation((name) =>
-    name === "o-app-sidebar" ? HTMLElement : get(name),
+    name === "aurotrone-app-sidebar" ? HTMLElement : get(name),
   );
   const { owner, dispose } = createRoot((disposeRoot) => ({
     dispose: disposeRoot,

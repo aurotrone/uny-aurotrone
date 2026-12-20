@@ -6,12 +6,12 @@ import {
 } from "../../agents/run-termination.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { replaceSessionEntrySync } from "../../config/sessions/session-accessor.sqlite-entry.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { clearAgentRunContext } from "../../infra/agent-run-registry.js";
 import { loadOrCreateProcessDeviceIdentityAsync } from "../../infra/device-identity-async.js";
 import * as sessionLifecycle from "../../sessions/session-controller.lifecycle.js";
 import { rpcSourceTesting } from "../../sessions/session-lifecycle-admission.test-support.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { admitChatSend } from "./chat-send-admission.js";
 import { prepareChatAdmission } from "./chat-send-admission.test-support.js";
@@ -30,7 +30,7 @@ vi.mock("../../logging/subsystem.js", async (importOriginal) => {
 });
 
 it.aroundEach((runTest) =>
-  withOTestState({ label: "chat-admission" }, async () => {
+  withAurotroneTestState({ label: "chat-admission" }, async () => {
     await loadOrCreateProcessDeviceIdentityAsync();
     await runTest();
   }),
@@ -41,7 +41,7 @@ function seedSession(sessionKey: string, sessionId: string) {
   replaceSessionEntrySync({ agentId: "main", sessionKey }, { sessionId, updatedAt: 1 });
 }
 
-async function prepareLocalAdmission(name: string, getRuntimeConfig: () => OConfig) {
+async function prepareLocalAdmission(name: string, getRuntimeConfig: () => AurotroneConfig) {
   const cfg = getRuntimeConfig();
   setRuntimeConfigSnapshot(cfg, cfg);
   const sessionKey = `agent:main:dashboard:${name}`;
@@ -69,7 +69,7 @@ function cleanupAdmission(
 it.each(["restart", "stop", "interruption", "timeout"] as const)(
   "preserves client retry only when an unstarted chat admission is interrupted by %s",
   async (reason) => {
-    const cfg: OConfig = { agents: mainAgents() };
+    const cfg: AurotroneConfig = { agents: mainAgents() };
     const params = await prepareLocalAdmission("pending-restart", () => cfg);
     const { session, sessionKey, context, runId, respond } = params;
     const target = {
@@ -144,7 +144,7 @@ it.each(["restart", "stop", "interruption", "timeout"] as const)(
 );
 
 it("names the timeout when a pending chat reservation expires before admission", async () => {
-  const cfg: OConfig = { agents: mainAgents() };
+  const cfg: AurotroneConfig = { agents: mainAgents() };
   const params = await prepareLocalAdmission("pending-expiry", () => cfg);
   const { session, sessionKey, runId } = params;
   const target = { scope: session.storePath, identities: [sessionKey, session.backingSessionId] };
@@ -184,7 +184,7 @@ it("names the timeout when a pending chat reservation expires before admission",
   }
 });
 
-it.each<[name: string, patch: OConfig, allowed: boolean]>([
+it.each<[name: string, patch: AurotroneConfig, allowed: boolean]>([
   [
     "unrelated plugin settings",
     {
@@ -210,7 +210,7 @@ it.each<[name: string, patch: OConfig, allowed: boolean]>([
   ["harness enablement", { plugins: { entries: { codex: { enabled: false } } } }, false],
   ["plugin slot", { plugins: { slots: { contextEngine: "other" } } }, false],
 ])("rechecks prepared chat facts across a reload of %s", async (_name, patch, allowed) => {
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: mainAgents(),
     plugins: {
       entries: {

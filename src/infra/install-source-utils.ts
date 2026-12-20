@@ -27,7 +27,7 @@ import {
   resolveNpmJsonEntries,
   type NpmSpecResolution,
 } from "./npm-registry-spec.js";
-import { resolvePreferredOTmpDir } from "./tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "./tmp-aurotrone-dir.js";
 
 export function formatNpmCommandFailureOutput(result: SpawnResult): string {
   const detail = result.stderr.trim() || result.stdout.trim();
@@ -63,7 +63,7 @@ async function runNpmMetadataCommand(
   args: readonly string[],
   options: { timeoutMs: number; signal?: AbortSignal; killProcessTree?: boolean },
 ): Promise<SpawnResult> {
-  return await withInstallWorkspace("o-npm-metadata-", async (cwd) => {
+  return await withInstallWorkspace("aurotrone-npm-metadata-", async (cwd) => {
     await fs.writeFile(path.join(cwd, "package.json"), "{}\n", "utf-8");
     return await runCommandWithTimeout(resolveNpmCommand(args), {
       ...options,
@@ -145,7 +145,7 @@ export function normalizeNpmViewMetadata(value: unknown, spec: string): NpmSpecR
     integrity:
       normalizeOptionalString(entry["dist.integrity"]) ?? normalizeOptionalString(dist.integrity),
     shasum: normalizeOptionalString(entry["dist.shasum"]) ?? normalizeOptionalString(dist.shasum),
-    ...(isRecord(entry.aurotrone) ? { packageO: entry.aurotrone } : {}),
+    ...(isRecord(entry.aurotrone) ? { packageAurotrone: entry.aurotrone } : {}),
   };
 }
 
@@ -177,7 +177,7 @@ export async function resolveNpmSpecMetadata(params: {
     if (parseNpmErrorCode(raw) === "E404") {
       return {
         ok: false,
-        error: `Package not found on npm: ${params.spec}. See https://docs.o.ai/tools/plugin for installable plugins.`,
+        error: `Package not found on npm: ${params.spec}. See https://docs.aurotrone.ai/tools/plugin for installable plugins.`,
       };
     }
     return { ok: false, error: `npm view failed: ${raw}`, category: "metadata-env" };
@@ -210,7 +210,7 @@ export async function withInstallWorkspace<T>(
   prefix: string,
   fn: (tmpDir: string) => Promise<T>,
 ): Promise<T> {
-  const rootDir = resolvePreferredOTmpDir();
+  const rootDir = resolvePreferredAurotroneTmpDir();
   return await withTempWorkspace({ rootDir, prefix }, async (tmp) => fn(tmp.dir));
 }
 
@@ -334,7 +334,7 @@ export async function packNpmSpecToArchive(params: {
     if (parseNpmErrorCode(raw) === "E404") {
       return {
         ok: false,
-        error: `Package not found on npm: ${params.spec}. See https://docs.o.ai/tools/plugin for installable plugins.`,
+        error: `Package not found on npm: ${params.spec}. See https://docs.aurotrone.ai/tools/plugin for installable plugins.`,
       };
     }
     return { ok: false, error: `npm pack failed: ${raw}` };

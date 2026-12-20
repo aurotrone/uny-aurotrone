@@ -29,7 +29,7 @@ import {
 import { pluginInstanceInvocation } from "./plugin-instance-invocation.js";
 import { getPluginInstance } from "./plugin-instance-scope.js";
 import type { PluginOrigin } from "./plugin-origin.types.js";
-import { installOInternalCorePackageNativeResolver } from "./plugin-sdk-native-resolver.js";
+import { installAurotroneInternalCorePackageNativeResolver } from "./plugin-sdk-native-resolver.js";
 import { resolvePluginRuntimeRecord } from "./runtime-context.js";
 import { getPluginRuntimeGatewayRequestScope } from "./runtime/gateway-request-scope.js";
 import {
@@ -135,8 +135,8 @@ function createJitiImportCachePlugin(babel: {
           if (calls.length === 0) {
             return;
           }
-          const cache = program.scope.generateUidIdentifier("oJitiImports");
-          const load = program.scope.generateUidIdentifier("oJitiImport");
+          const cache = program.scope.generateUidIdentifier("aurotroneJitiImports");
+          const load = program.scope.generateUidIdentifier("aurotroneJitiImport");
           for (const call of calls) {
             call.replaceWith(
               babel.types.callExpression(babel.types.identifier(load.name), call.node.arguments),
@@ -338,7 +338,7 @@ export function getCachedPluginModuleLoader(
   if (cached) {
     return cached;
   }
-  installOInternalCorePackageNativeResolver({ moduleUrl: params.importerUrl });
+  installAurotroneInternalCorePackageNativeResolver({ moduleUrl: params.importerUrl });
   const loader = createPluginModuleLoader({
     ...cacheEntry,
     cache,

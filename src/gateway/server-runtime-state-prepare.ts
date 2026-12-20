@@ -5,7 +5,7 @@ import type { ChannelId } from "../channels/plugins/types.public.js";
 import { createDefaultDeps } from "../cli/deps.js";
 import { getRuntimeConfig } from "../config/io.js";
 import { resolveStateDir } from "../config/state-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { loadOrCreateProcessDeviceIdentityAsync } from "../infra/device-identity-async.js";
 import { readDevicePairingNodeSnapshot } from "../infra/device-pairing-store-readonly.js";
 import type { GatewayScheduler } from "../infra/gateway-scheduler.js";
@@ -26,8 +26,8 @@ import {
   failsAgentDatabaseReadiness,
   listAgentDatabaseAdmissionRefusals,
 } from "../state/agent-database-admission.js";
-import { AurotroneStateDatabaseCache } from "../state/o-state-db-cache.js";
-import { resolveDatabasePath } from "../state/o-state-db.paths.js";
+import { openAuroStateDatabaseCache } from "../state/aurotrone-state-db-cache.js";
+import { resolveDatabasePath } from "../state/aurotrone-state-db.paths.js";
 import { createGatewayAuthRateLimiter } from "./auth-rate-limit.js";
 import { resolveGatewayAuth } from "./auth.js";
 import { createDesktopSessionRegistry } from "./desktop/session-registry.js";
@@ -38,12 +38,12 @@ import {
 } from "./methods/core-method-policy.js";
 import { isLoopbackHost } from "./net.js";
 import { createNodeReapprovalCoordinator } from "./node-reapproval-coordinator.js";
-import { oIdAttentionIntent } from "./notification-intent.js";
+import { aurotroneIdAttentionIntent } from "./notification-intent.js";
 import {
-  resolveOIdOwnerAccount,
-  resolveOIdOwnerProfile,
-} from "./o-id/owner-account.js";
-import { createOIdService } from "./o-id/service.js";
+  resolveAurotroneIdOwnerAccount,
+  resolveAurotroneIdOwnerProfile,
+} from "./aurotrone-id/owner-account.js";
+import { createAurotroneIdService } from "./aurotrone-id/service.js";
 import { GatewayOperatorAccessUnavailableError } from "./operator-access-policy.js";
 import { createGatewayConnectionState } from "./server-connection-state.js";
 import { createGatewayControlUiRootLifecycle } from "./server-control-ui-root.js";
@@ -372,7 +372,7 @@ export async function prepareGatewayKernelState(params: {
       env: process.env,
       tailscaleMode,
     });
-  const resolveSharedGatewaySessionGenerationForConfig = (config: OConfig) =>
+  const resolveSharedGatewaySessionGenerationForConfig = (config: AurotroneConfig) =>
     resolveSharedGatewaySessionGeneration(
       resolveGatewayAuth({
         authConfig: config.gateway?.auth,
@@ -497,7 +497,7 @@ export async function prepareGatewayKernelState(params: {
     ...startupCheckerDeps,
     getEventLoopHealth: readinessEventLoopHealth.snapshot,
     getStateDatabaseFailure: () =>
-      AurotroneStateDatabaseCache.getOStateDatabaseRecordedFailure(resolveDatabasePath()),
+      openAuroStateDatabaseCache.getAurotroneStateDatabaseRecordedFailure(resolveDatabasePath()),
     getAgentDatabaseAdmissionRefusals: () => {
       const cfg = getRuntimeConfig();
       return listAgentDatabaseAdmissionRefusals().filter((refusal) =>
@@ -522,24 +522,24 @@ export async function prepareGatewayKernelState(params: {
     }),
   );
   const transportBridge = createGatewayTransportBridge();
-  const oIdService = createOIdService({
-    v2: opts.AurotroneIdAuthority,
+  const aurotroneIdService = createAurotroneIdService({
+    v2: opts.openAuroIdAuthority,
     memberRolePresets: bootstrap.memberRolePresets,
     resetScheduler: () => resolvePluginGatewayContext()?.cron,
     scheduledWorkImpact: (lineage) =>
-      resolvePluginGatewayContext()?.cron.AurotroneIdResetImpact?.(lineage) ?? null,
-    getConfig: () => getRuntimeConfig().gateway?.oId,
+      resolvePluginGatewayContext()?.cron.openAuroIdResetImpact?.(lineage) ?? null,
+    getConfig: () => getRuntimeConfig().gateway?.aurotroneId,
     getStateDir: () => resolveStateDir(),
     getGatewayServer: () => transportBridge.current()?.httpServer,
-    log: log.child("o-id"),
+    log: log.child("aurotrone-id"),
     onOwnerAttention: async (item, isCurrent) => {
-      const ownerAccountId = resolveOIdOwnerAccount();
+      const ownerAccountId = resolveAurotroneIdOwnerAccount();
       try {
-        const owner = await resolveOIdOwnerProfile();
-        const intent = oIdAttentionIntent({
+        const owner = await resolveAurotroneIdOwnerProfile();
+        const intent = aurotroneIdAttentionIntent({
           item,
           ownerProfileId: owner?.profileId,
-          isOwnerCurrent: () => resolveOIdOwnerAccount() === ownerAccountId,
+          isOwnerCurrent: () => resolveAurotroneIdOwnerAccount() === ownerAccountId,
           isCurrent,
         });
         if (item.kind === "kit-used") {
@@ -548,12 +548,12 @@ export async function prepareGatewayKernelState(params: {
         connectionState.deliverNotification(intent);
         return true;
       } catch (error) {
-        log.warn(`o-id: owner alert skipped: ${String(error)}`);
+        log.warn(`aurotrone-id: owner alert skipped: ${String(error)}`);
         return false;
       }
     },
   });
-  void oIdService.loadTokenBindings();
+  void aurotroneIdService.loadTokenBindings();
   const presencePublisher = createPresencePublisher({
     scheduler,
     broadcast: connectionState.broadcast,
@@ -635,7 +635,7 @@ export async function prepareGatewayKernelState(params: {
     desktopSessionRegistry,
     nodeDesktopStreamBroker,
     hostDesktopService,
-    oIdService,
+    aurotroneIdService,
     gatewayComputerService,
     channelLogs,
     channelRuntimeEnvs,

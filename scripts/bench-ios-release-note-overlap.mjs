@@ -171,7 +171,7 @@ async function archive(label) {
       "--",
       "xcodebuild",
       "-project",
-      "apps/ios/O.xcodeproj",
+      "apps/ios/Aurotrone.xcodeproj",
       "-scheme",
       "Aurotrone",
       "-configuration",
@@ -302,7 +302,7 @@ try {
     "apps/ios/build/Version.xcconfig",
     "apps/ios/build/AppStoreRelease.xcconfig",
     "apps/ios/SwiftSources.input.xcfilelist",
-    "apps/ios/O.xcodeproj/project.pbxproj",
+    "apps/ios/Aurotrone.xcodeproj/project.pbxproj",
   ]) {
     preparedInputs.update(input).update(fs.readFileSync(path.join(root, input)));
   }

@@ -4,7 +4,7 @@ import {
   CONTROL_UI_USER_AVATAR_PATH_SUFFIX,
 } from "./control-ui-user-avatar-route.js";
 
-const CONTROL_UI_ASSISTANT_MEDIA_PREFIX = "/__o__/assistant-media";
+const CONTROL_UI_ASSISTANT_MEDIA_PREFIX = "/__aurotrone__/assistant-media";
 
 export function resolveAssistantMediaRoutePath(basePath?: string): string {
   const normalizedBasePath =
@@ -14,16 +14,16 @@ export function resolveAssistantMediaRoutePath(basePath?: string): string {
 
 const CONTROL_UI_RESOURCE_PREFIXES = {
   agentAvatar: "/avatar",
-  catalogIcon: "/__o__/catalog-icon",
-  channelAvatar: "/__o__/channel-avatar",
-  linkFavicon: "/__o__/link-favicon",
-  pluginIcon: "/__o__/plugin-icon",
-  providerIcon: "/__o__/provider-icon",
-  pluginActivityIcon: "/__o__/plugin-activity-icon",
-  pluginThemeArt: "/__o__/plugin-theme-art",
-  projectIcon: "/__o__/project-icon",
+  catalogIcon: "/__aurotrone__/catalog-icon",
+  channelAvatar: "/__aurotrone__/channel-avatar",
+  linkFavicon: "/__aurotrone__/link-favicon",
+  pluginIcon: "/__aurotrone__/plugin-icon",
+  providerIcon: "/__aurotrone__/provider-icon",
+  pluginActivityIcon: "/__aurotrone__/plugin-activity-icon",
+  pluginThemeArt: "/__aurotrone__/plugin-theme-art",
+  projectIcon: "/__aurotrone__/project-icon",
   userAvatar: CONTROL_UI_USER_AVATAR_PATH_PREFIX.slice(0, -1),
-  workspaceIcon: "/__o__/workspace-icon",
+  workspaceIcon: "/__aurotrone__/workspace-icon",
 } as const;
 
 export type ControlUiResourceRoute = keyof typeof CONTROL_UI_RESOURCE_PREFIXES;
@@ -116,7 +116,7 @@ export function matchControlUiResourceUrl(
   if (!value.startsWith("/") || value.startsWith("//") || value.includes("\\")) {
     return undefined;
   }
-  const origin = "http://o.invalid";
+  const origin = "http://aurotrone.invalid";
   const parsed = URL.parse(value, origin);
   if (parsed?.origin !== origin || `${parsed.pathname}${parsed.search}${parsed.hash}` !== value) {
     return undefined;

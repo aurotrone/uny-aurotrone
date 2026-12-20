@@ -2,7 +2,7 @@ import type { InternalToolExecutionPreparer } from "../../packages/agent-core/sr
 import { createDeferredCore } from "../shared/deferred.js";
 import type { AgentToolResult } from "./runtime/index.js";
 
-const INTERNAL_EXECUTION_CONTROL = Symbol("oInternalExecutionControl");
+const INTERNAL_EXECUTION_CONTROL = Symbol("aurotroneInternalExecutionControl");
 
 type Paused = { args: unknown; hookAdjustment?: { input: unknown; output: unknown } };
 

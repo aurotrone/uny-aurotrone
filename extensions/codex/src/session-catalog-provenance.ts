@@ -1,7 +1,7 @@
 import { lstat } from "node:fs/promises";
 import path from "node:path";
 import { constants, createZstdDecompress } from "node:zlib";
-import { root as openSafeFilesystemRoot } from "o/plugin-sdk/file-access-runtime";
+import { root as openSafeFilesystemRoot } from "aurotrone/plugin-sdk/file-access-runtime";
 import { isJsonObject, type JsonObject } from "./app-server/protocol.js";
 import type { CodexCatalogPageDiagnostics } from "./session-catalog-diagnostics.js";
 import type { CodexCatalogNativeThread } from "./session-catalog-types.js";
@@ -147,7 +147,7 @@ export async function readCodexSessionMetaRecord(
   return undefined;
 }
 
-export async function isOManagedCodexThread(
+export async function isAurotroneManagedCodexThread(
   thread: CodexCatalogNativeThread,
   localSessionsRoot: string | undefined,
   diagnostics?: CodexCatalogPageDiagnostics | null,

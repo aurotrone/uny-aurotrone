@@ -45,7 +45,7 @@ export function getDocsPath(): string {
 }
 
 interface PackageJson {
-  oConfig?: {
+  aurotroneConfig?: {
     name?: string;
     configDir?: string;
   };
@@ -56,5 +56,5 @@ const pkg: PackageJson = workerVersion
   ? {}
   : (JSON.parse(readFileSync(join(getPackageDir(), "package.json"), "utf-8")) as PackageJson); // SAFETY: The package owns this metadata contract.
 
-export const APP_NAME: string = pkg.oConfig?.name || "aurotrone";
-export const CONFIG_DIR_NAME: string = pkg.oConfig?.configDir || ".aurotrone";
+export const APP_NAME: string = pkg.aurotroneConfig?.name || "aurotrone";
+export const CONFIG_DIR_NAME: string = pkg.aurotroneConfig?.configDir || ".aurotrone";

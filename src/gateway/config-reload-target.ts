@@ -8,7 +8,7 @@ import {
   hashRuntimeConfigValue,
   type resolveConfigWriteFollowUp,
 } from "../config/runtime-snapshot.js";
-import type { ConfigFileSnapshot, OConfig } from "../config/types.o.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.aurotrone.js";
 import { loadGatewayStartupPluginPlan } from "../plugins/gateway-startup-plugin-loader.js";
 import { withPluginInstallRecords } from "../plugins/installed-plugin-index-records.js";
 import { diffConfigPaths, diffGatewayConfigPaths } from "./config-diff.js";
@@ -28,7 +28,7 @@ import type {
 } from "./config-reload.types.js";
 import { resolveGatewayStartupPluginActivationConfig } from "./plugin-activation-runtime-config.js";
 
-async function planGatewayPluginIds(runtimeConfig: OConfig, sourceConfig: OConfig) {
+async function planGatewayPluginIds(runtimeConfig: AurotroneConfig, sourceConfig: AurotroneConfig) {
   const env = process.env;
   const metadataSnapshot = await resolveConfigWidePluginMetadataSnapshotAsync({
     config: sourceConfig,
@@ -54,11 +54,11 @@ async function planGatewayPluginIds(runtimeConfig: OConfig, sourceConfig: OConfi
 const INDEPENDENT_NOOP_SECTIONS = ["meta", "logging", "talk", "tui", "ui"] as const;
 
 function projectIndependentConfigEdit(
-  applied: OConfig,
+  applied: AurotroneConfig,
   snapshot: ConfigFileSnapshot,
-  next: OConfig,
-  appliedRuntime: OConfig,
-  nextRuntime: OConfig,
+  next: AurotroneConfig,
+  appliedRuntime: AurotroneConfig,
+  nextRuntime: AurotroneConfig,
   activationIds?: readonly string[],
   mixedEdit = false,
 ) {
@@ -105,7 +105,7 @@ function projectIndependentConfigEdit(
   if (!sections.length) {
     return undefined;
   }
-  const project = (base: OConfig, candidate: OConfig) => {
+  const project = (base: AurotroneConfig, candidate: AurotroneConfig) => {
     const result = { ...base };
     const fields: Record<string, unknown> = result;
     const candidateFields: Readonly<Record<string, unknown>> = candidate;
@@ -125,9 +125,9 @@ function projectIndependentConfigEdit(
 }
 
 function projectPluginActivation(
-  applied: OConfig,
-  deferred: OConfig,
-  next: OConfig,
+  applied: AurotroneConfig,
+  deferred: AurotroneConfig,
+  next: AurotroneConfig,
   ids: readonly string[],
   mixedEdit: boolean,
 ) {
@@ -137,7 +137,7 @@ function projectPluginActivation(
   if (!entries || !pending || !selected || !ids.length) {
     return undefined;
   }
-  const otherIds = (config: OConfig) =>
+  const otherIds = (config: AurotroneConfig) =>
     config.plugins?.allow?.filter((id) => !ids.includes(id)) ?? [];
   if (
     (!applied.plugins?.allow?.length && next.plugins?.allow?.length) ||
@@ -198,9 +198,9 @@ export async function prepareConfigReloadTarget(params: {
   activationIds?: readonly string[];
   mixedEdit?: boolean;
   followUp: ReturnType<typeof resolveConfigWriteFollowUp>;
-  currentConfig: OConfig;
-  currentCompareConfig: OConfig;
-  currentRuntimeEnvSourceConfig: OConfig;
+  currentConfig: AurotroneConfig;
+  currentCompareConfig: AurotroneConfig;
+  currentRuntimeEnvSourceConfig: AurotroneConfig;
 }) {
   const {
     opts,
@@ -240,13 +240,13 @@ export async function prepareConfigReloadTarget(params: {
           params.mixedEdit,
         )
       : undefined;
-  const prepareCandidate = (runtimeConfig: OConfig, sourceConfig: OConfig) =>
+  const prepareCandidate = (runtimeConfig: AurotroneConfig, sourceConfig: AurotroneConfig) =>
     opts.prepareConfigCandidate?.({
       runtimeConfig,
       sourceConfig,
       previousSourceConfig: currentRuntimeEnvSourceConfig,
     });
-  const diffCompare = (config: OConfig) =>
+  const diffCompare = (config: AurotroneConfig) =>
     diffGatewayConfigPaths(currentCompareConfig, config, listConfigReloadRefinementPrefixes());
   const preparedProjection = projected
     ? await prepareCandidate(projected.runtimeConfig, projected.sourceConfig)
@@ -294,8 +294,8 @@ export async function prepareConfigReloadTarget(params: {
 
 export function resolveConfigReloadDelta(
   target: Awaited<ReturnType<typeof prepareConfigReloadTarget>>,
-  currentConfig: OConfig,
-  currentCompareConfig: OConfig,
+  currentConfig: AurotroneConfig,
+  currentCompareConfig: AurotroneConfig,
   currentPluginInstallRecords: PluginInstallRecords,
   nextPluginInstallRecords: PluginInstallRecords,
 ) {
@@ -351,7 +351,7 @@ export function resolveConfigReloadDelta(
 
 export function settleIndependentConfigApplications(
   candidate: GatewayConfigReloadCandidate | null | undefined,
-  nextSourceConfig: OConfig,
+  nextSourceConfig: AurotroneConfig,
   applicationStatus: void | GatewayHotReloadApplication,
   reason: string,
 ) {

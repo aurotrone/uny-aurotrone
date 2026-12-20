@@ -1,4 +1,4 @@
-import type { ResolvedApprovalView } from "o/plugin-sdk/approval-handler-runtime";
+import type { ResolvedApprovalView } from "aurotrone/plugin-sdk/approval-handler-runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { matrixApprovalNativeRuntime } from "./approval-handler.runtime.js";
 import {
@@ -144,7 +144,7 @@ describe("matrixApprovalNativeRuntime", () => {
     expect(String(text)).toContain("deploy");
     const extraContent = (options as { extraContent?: Record<string, unknown> } | undefined)
       ?.extraContent;
-    expect(extraContent?.["com.o.approval"]).toEqual({
+    expect(extraContent?.["com.aurotrone.approval"]).toEqual({
       version: 1,
       type: "approval.request",
       state: "pending",

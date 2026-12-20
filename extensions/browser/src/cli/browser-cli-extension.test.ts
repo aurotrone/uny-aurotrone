@@ -1,5 +1,5 @@
 import { Command } from "commander";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { installChromeExtensionBootstrap } from "../browser/extension-install.js";
 import { relayKeyIdFromHex } from "../browser/extension-relay/auth-v2-crypto.js";
@@ -11,11 +11,11 @@ const rejectRuntimeImport = vi.hoisted(() => () => {
 // mock-isolation: fail if metadata commands load the browser control runtime.
 vi.mock("../control-service.js", rejectRuntimeImport);
 // mock-isolation: fail if metadata commands load the agent execution runtime.
-vi.mock("o/plugin-sdk/agent-harness-runtime", rejectRuntimeImport);
+vi.mock("aurotrone/plugin-sdk/agent-harness-runtime", rejectRuntimeImport);
 // mock-isolation: fail if metadata commands load the media execution runtime.
-vi.mock("o/plugin-sdk/media-runtime", rejectRuntimeImport);
+vi.mock("aurotrone/plugin-sdk/media-runtime", rejectRuntimeImport);
 // mock-isolation: fail if metadata commands load the media understanding runtime.
-vi.mock("o/plugin-sdk/media-understanding-runtime", rejectRuntimeImport);
+vi.mock("aurotrone/plugin-sdk/media-understanding-runtime", rejectRuntimeImport);
 
 const relayMocks = vi.hoisted(() => {
   const relayKey = Buffer.from(Array.from({ length: 32 }, (_, i) => (1 + i * 17) & 0xff)).toString(
@@ -31,9 +31,9 @@ const installMocks = vi.hoisted(() => ({
   uninstallChromeExtensionNativeHosts: vi.fn(),
 }));
 
-const configMocks = vi.hoisted(() => ({ read: vi.fn<() => OConfig>() }));
-vi.mock("o/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/runtime-config-snapshot")>()),
+const configMocks = vi.hoisted(() => ({ read: vi.fn<() => AurotroneConfig>() }));
+vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")>()),
   captureRuntimeConfigAsyncReader: () => async () => configMocks.read(),
 }));
 
@@ -117,7 +117,7 @@ describe("browser extension pairing Gateway URL", () => {
       async (params: Parameters<typeof installChromeExtensionBootstrap>[0]) => {
         params.onProgress?.("Pre-registered the native host for Chromium.");
         params.onProgress?.(
-          "Native bootstrap is ready. Add Aurotrone from the Chrome Web Store. For development, load unpacked from /stable/o-extension.",
+          "Native bootstrap is ready. Add Aurotrone from the Chrome Web Store. For development, load unpacked from /stable/aurotrone-extension.",
         );
         return createExtensionStatus();
       },
@@ -230,11 +230,11 @@ describe("browser extension pairing Gateway URL", () => {
       browserUrl: `http://127.0.0.1:${port}`,
       wsEndpoint: `ws://127.0.0.1:${port}/cdp`,
       auth: {
-        label: "o.browser-relay.auth",
+        label: "aurotrone.browser-relay.auth",
         version: 2,
         keyId: relayKeyIdFromHex(relayMocks.relayKey),
-        challengeUrl: `http://127.0.0.1:${port}/_o/relay/auth/v2/challenge`,
-        completeUrl: `http://127.0.0.1:${port}/_o/relay/auth/v2/complete`,
+        challengeUrl: `http://127.0.0.1:${port}/_aurotrone/relay/auth/v2/challenge`,
+        completeUrl: `http://127.0.0.1:${port}/_aurotrone/relay/auth/v2/complete`,
         role: "cdp",
         transport: "connection",
         method: "SEQUENCE",

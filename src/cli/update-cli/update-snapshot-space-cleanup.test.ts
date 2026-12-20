@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import type { UpdateStepResult } from "../../infra/update-step-result.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { writeSucceededUpdateCopies } from "./update-recovery-copies.test-support.js";
 import { assessSnapshotCapacityOfferingCleanup } from "./update-snapshot-space-cleanup.js";
@@ -33,7 +33,7 @@ beforeEach(() => {
     Date.UTC(2026, 9, 1),
     Date.UTC(2026, 9, 2),
   ]) as [string, string];
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   answer.value = true;
   answer.asked = [];
 });
@@ -48,7 +48,7 @@ afterEach(async () => {
     }
   }
   await cleanupSessionStateForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
 });

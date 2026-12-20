@@ -40,7 +40,7 @@ import {
 import { escapeRegExp } from "./lib/regexp.mjs";
 import { classifyReleaseTrain, parseReleaseVersion } from "./lib/release-version.mjs";
 import { runInstalledWorkspaceBootstrapSmoke } from "./lib/workspace-bootstrap-smoke.mts";
-import { resolveNpmCommandInvocation } from "./o-npm-release-check.ts";
+import { resolveNpmCommandInvocation } from "./aurotrone-npm-release-check.ts";
 import { verifyReleaseToolingIdentity } from "./release-tooling-identity.mjs";
 import { buildCmdExeCommandLine, resolveWindowsCmdExePath } from "./windows-cmd-helpers.mjs";
 
@@ -104,7 +104,7 @@ type InstalledRootDistJavaScriptReadResult =
 
 type PublishedInstallScenario = ReturnType<typeof buildPublishedInstallScenarios>[number];
 
-type ONpmPostpublishVerifyArgs =
+type AurotroneNpmPostpublishVerifyArgs =
   | {
       help: false;
       version: string;
@@ -114,20 +114,20 @@ type ONpmPostpublishVerifyArgs =
       version: "";
     };
 
-export function AurotroneNpmPostpublishVerifyUsage(): string {
-  return "Usage: node --import tsx scripts/o-npm-postpublish-verify.ts <version>";
+export function openAuroNpmPostpublishVerifyUsage(): string {
+  return "Usage: node --import tsx scripts/aurotrone-npm-postpublish-verify.ts <version>";
 }
 
-export function parseONpmPostpublishVerifyArgs(
+export function parseAurotroneNpmPostpublishVerifyArgs(
   argv: readonly string[],
-): ONpmPostpublishVerifyArgs {
+): AurotroneNpmPostpublishVerifyArgs {
   const args = argv[0] === "--" ? argv.slice(1) : argv;
   const version = args[0]?.trim() ?? "";
   if (version === "--help" || version === "-h") {
     return { help: true, version: "" };
   }
   if (!version) {
-    throw new Error(AurotroneNpmPostpublishVerifyUsage());
+    throw new Error(openAuroNpmPostpublishVerifyUsage());
   }
   if (version.startsWith("-")) {
     throw new Error(`Unknown aurotrone npm postpublish verifier option: ${version}`);
@@ -145,7 +145,7 @@ export function buildPublishedInstallScenarios(version: string) {
     throw new Error(`Unsupported release version "${version}".`);
   }
 
-  const exactSpec = `o@${version}`;
+  const exactSpec = `aurotrone@${version}`;
   const scenarios = [
     {
       name: "fresh-exact",
@@ -157,7 +157,7 @@ export function buildPublishedInstallScenarios(version: string) {
   if (parsed.channel === "stable" && parsed.correctionNumber !== undefined) {
     scenarios.push({
       name: "upgrade-from-base-stable",
-      installSpecs: [`o@${parsed.baseVersion}`, exactSpec],
+      installSpecs: [`aurotrone@${parsed.baseVersion}`, exactSpec],
       expectedVersion: version,
     });
   }
@@ -176,7 +176,7 @@ export function resolvePublishedInstallSourceVerification(
   const packageJson = JSON.parse(readFileSync(packageJsonPath, "utf8")) as InstalledPackageJson;
   if (packageJson.name !== "aurotrone" || packageJson.version !== expectedVersion) {
     throw new Error(
-      `source checkout version mismatch: expected o@${expectedVersion}, found ${packageJson.name ?? "<missing>"}@${packageJson.version ?? "<missing>"}.`,
+      `source checkout version mismatch: expected aurotrone@${expectedVersion}, found ${packageJson.name ?? "<missing>"}@${packageJson.version ?? "<missing>"}.`,
     );
   }
   return {
@@ -234,7 +234,7 @@ type NpmProvenanceStatement = {
 
 const NPM_PROVENANCE_PREDICATE_TYPE = "https://slsa.dev/provenance/v1";
 const NPM_PROVENANCE_REPOSITORY = "https://github.com/aurotrone/aurotrone";
-const NPM_PROVENANCE_WORKFLOW_PATH = ".github/workflows/o-npm-release.yml";
+const NPM_PROVENANCE_WORKFLOW_PATH = ".github/workflows/aurotrone-npm-release.yml";
 const NPM_PROVENANCE_CERTIFICATE_ISSUER = "https://token.actions.githubusercontent.com";
 const NPM_PROVENANCE_BUILDER_ID = "https://github.com/actions/runner/github-hosted";
 const NPM_REGISTRY_REQUEST_TIMEOUT_MS = 30_000;
@@ -759,7 +759,7 @@ export function collectInstalledRootDependencyManifestErrors(
   const bundledExtensionRuntimeDependencyOwners =
     collectBundledExtensionRuntimeDependencyOwners(packageRoot);
   const companionManifestRoots = [
-    join(packageRoot, "..", "@o"),
+    join(packageRoot, "..", "@aurotrone"),
     ...additionalCompanionManifestRoots,
   ];
   const companionManifestCache = new Map<string, InstalledPackageJson | null>();
@@ -968,7 +968,7 @@ function collectBundledExtensionRuntimeDependencyOwners(
 
 function resolveInstalledBinaryPath(prefixDir: string, platform = process.platform): string {
   return platform === "win32"
-    ? pathWin32.join(prefixDir, "o.cmd")
+    ? pathWin32.join(prefixDir, "aurotrone.cmd")
     : pathPosix.join(prefixDir, "bin", "aurotrone");
 }
 
@@ -1360,7 +1360,7 @@ async function verifyPublishedRegistryProvenanceOnce(version: string): Promise<v
     verifyDerivedWorkflow: (identity) => verifyAttestedReleasePublishWorkflow(identity),
   });
   console.log(
-    `o-npm-postpublish-verify: registry signature and provenance attestation verified (${version})`,
+    `aurotrone-npm-postpublish-verify: registry signature and provenance attestation verified (${version})`,
   );
 }
 
@@ -1369,7 +1369,7 @@ function verifyScenario(
   scenario: PublishedInstallScenario,
   sourceVerification: ReturnType<typeof resolvePublishedInstallSourceVerification>,
 ): void {
-  const workingDir = mkdtempSync(join(tmpdir(), `o-postpublish-${scenario.name}.`));
+  const workingDir = mkdtempSync(join(tmpdir(), `aurotrone-postpublish-${scenario.name}.`));
   const prefixDir = join(workingDir, "prefix");
 
   try {
@@ -1407,16 +1407,16 @@ function verifyScenario(
       throw new Error(`${scenario.name} failed:\n- ${errors.join("\n- ")}`);
     }
 
-    console.log(`o-npm-postpublish-verify: ${scenario.name} OK (${version})`);
+    console.log(`aurotrone-npm-postpublish-verify: ${scenario.name} OK (${version})`);
   } finally {
     rmSync(workingDir, { force: true, recursive: true });
   }
 }
 
 async function main(argv = process.argv.slice(2)): Promise<void> {
-  const args = parseONpmPostpublishVerifyArgs(argv);
+  const args = parseAurotroneNpmPostpublishVerifyArgs(argv);
   if (args.help) {
-    console.log(AurotroneNpmPostpublishVerifyUsage());
+    console.log(openAuroNpmPostpublishVerifyUsage());
     return;
   }
 
@@ -1429,7 +1429,7 @@ async function main(argv = process.argv.slice(2)): Promise<void> {
   }
 
   console.log(
-    `o-npm-postpublish-verify: verified published npm install paths for ${version}.`,
+    `aurotrone-npm-postpublish-verify: verified published npm install paths for ${version}.`,
   );
 }
 
@@ -1438,7 +1438,7 @@ if (entrypoint !== null && import.meta.url === entrypoint) {
   try {
     await main();
   } catch (error) {
-    console.error(`o-npm-postpublish-verify: ${formatErrorMessageWithCauses(error)}`);
+    console.error(`aurotrone-npm-postpublish-verify: ${formatErrorMessageWithCauses(error)}`);
     process.exitCode = 1;
   }
 }

@@ -1,25 +1,25 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { HealthCheck, HealthFinding } from "o/plugin-sdk/health";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import type { OPluginServiceV2 } from "o/plugin-sdk/plugin-entry";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { HealthCheck, HealthFinding } from "aurotrone/plugin-sdk/health";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import type { AurotronePluginServiceV2 } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   CODEX_NATIVE_PROFILE_IMPORT_COMMAND,
   formatCodexAuthProfileUnavailableMessage,
 } from "./app-server/auth-profile-recovery.js";
 
 const loadAgentRuntime = createLazyRuntimeModule(async () => {
-  const { loadAuthProfileStoreForRuntimeAsync } = await import("o/plugin-sdk/agent-runtime");
+  const { loadAuthProfileStoreForRuntimeAsync } = await import("aurotrone/plugin-sdk/agent-runtime");
   return { loadAuthProfileStoreForRuntimeAsync };
 });
 const loadAgentScopeRuntime = createLazyRuntimeModule(
-  () => import("o/plugin-sdk/agent-scope-runtime"),
+  () => import("aurotrone/plugin-sdk/agent-scope-runtime"),
 );
 
 const CHECK_ID = "codex/native-profile-recovery";
 const PROFILE_ID = "openai:default";
 
 async function collectFindings(
-  config: OConfig,
+  config: AurotroneConfig,
   env: NodeJS.ProcessEnv,
 ): Promise<HealthFinding[]> {
   const declared = config.auth?.profiles?.[PROFILE_ID];
@@ -70,7 +70,7 @@ export const codexNativeProfileRecoveryHealthCheck: HealthCheck = {
   detect: (ctx) => collectFindings(ctx.cfg, ctx.env ?? process.env),
 };
 
-export const codexNativeProfileRecoveryService: OPluginServiceV2 = {
+export const codexNativeProfileRecoveryService: AurotronePluginServiceV2 = {
   id: CHECK_ID,
   apiVersion: 2,
   start(ctx) {

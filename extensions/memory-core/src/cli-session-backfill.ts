@@ -1,4 +1,4 @@
-import { runWithLocalStateOwner } from "o/plugin-sdk/cli-state-owner";
+import { runWithLocalStateOwner } from "aurotrone/plugin-sdk/cli-state-owner";
 import {
   assertSessionBackfillRollbackOptions,
   type MemorySessionBackfillOptions,

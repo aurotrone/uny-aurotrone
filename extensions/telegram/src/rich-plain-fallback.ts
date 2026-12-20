@@ -1,5 +1,5 @@
-import { formatErrorMessage } from "o/plugin-sdk/ssrf-runtime";
-import { chunkTextForOutbound } from "o/plugin-sdk/text-chunking";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { chunkTextForOutbound } from "aurotrone/plugin-sdk/text-chunking";
 import type { TelegramRichBlocksDegradationReason } from "./rich-block-model.js";
 
 const RICH_ENTITY_INVALID_RE = /RICH_MESSAGE_[A-Z_]+_INVALID/i;

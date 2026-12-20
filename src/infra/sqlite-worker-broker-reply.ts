@@ -3,13 +3,13 @@ import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
 import { sleepWithAbort } from "@aurotrone/retry";
 import { createDeferredCore } from "../shared/deferred.js";
 import { notifyListeners } from "../shared/listeners.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../state/o-state-db-contract.js";
-import { resolveQuarantineStorePath } from "../state/o-state-db.paths.js";
+import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../state/aurotrone-state-db-contract.js";
+import { resolveQuarantineStorePath } from "../state/aurotrone-state-db.paths.js";
 import {
-  retainOStateWorkerErrorPayload,
-  hydrateOStateWorkerError,
-  type OStateWorkerErrorPayload,
-} from "../state/o-state-worker-error.js";
+  retainAurotroneStateWorkerErrorPayload,
+  hydrateAurotroneStateWorkerError,
+  type AurotroneStateWorkerErrorPayload,
+} from "../state/aurotrone-state-worker-error.js";
 import { acquireWithWait } from "./acquire-with-wait.js";
 import { StateDatabaseAdmissionPendingError } from "./gateway-state-owner-errors.js";
 import {
@@ -321,16 +321,16 @@ function decodeSqliteWorkerReplyError(
     ...(error.code === undefined ? {} : { code: error.code }),
   });
   if (error.sharedState) {
-    retainOStateWorkerErrorPayload(failure, error.sharedState);
-    return hydrateOStateWorkerError(failure, { includeOrdinary: true });
+    retainAurotroneStateWorkerErrorPayload(failure, error.sharedState);
+    return hydrateAurotroneStateWorkerError(failure, { includeOrdinary: true });
   }
   return failure;
 }
 
-function decodeSqliteWorkerCleanupError(payload: OStateWorkerErrorPayload): Error {
+function decodeSqliteWorkerCleanupError(payload: AurotroneStateWorkerErrorPayload): Error {
   const failure = new Error("SQLite worker native cleanup failed");
-  retainOStateWorkerErrorPayload(failure, payload);
-  return hydrateOStateWorkerError(failure, { includeOrdinary: true });
+  retainAurotroneStateWorkerErrorPayload(failure, payload);
+  return hydrateAurotroneStateWorkerError(failure, { includeOrdinary: true });
 }
 
 export function receiveSqliteWorkerReply(

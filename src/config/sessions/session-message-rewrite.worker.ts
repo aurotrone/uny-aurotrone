@@ -7,8 +7,8 @@ import {
   resolveTerminalAssistantTranscriptRunId,
 } from "../../sessions/transcript-events.js";
 import { prepareModelPromptProjection } from "../../sessions/user-turn-transcript.message.js";
-import type { OAgentDatabase } from "../../state/o-agent-db-contract.js";
-import type { AgentWorkerOperationContext } from "../../state/o-agent-operation-context.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
+import type { AgentWorkerOperationContext } from "../../state/aurotrone-agent-operation-context.js";
 import type {
   SessionTranscriptContextVersion,
   SessionTranscriptWriteScope,
@@ -258,7 +258,7 @@ function withLockedCustody<T>(
 
 function prepareLockedTranscriptAppend(
   input: LockedTranscriptTarget & { options: LockedMessageOptions },
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
 ) {
   assertLockedTranscriptWriteAllowed(database, input.scope, input.fence);
   const key = readMessageIdempotencyKey(input.options.message);
@@ -416,7 +416,7 @@ export function commitSessionTranscriptEvent(
 export function applySessionTranscriptEvent<T>(
   input: SessionMessageRewriteOperations["session.transcript.event.append"]["input"],
   { writeTransaction }: AgentWorkerOperationContext,
-  publish: (database: OAgentDatabase, candidate: SessionTranscriptEventCommitted) => T,
+  publish: (database: AurotroneAgentDatabase, candidate: SessionTranscriptEventCommitted) => T,
 ) {
   const event: TranscriptEvent = JSON.parse(input.eventJson);
   assertNonMessageTranscriptEvent(event);
@@ -472,7 +472,7 @@ function commitSessionTranscriptCorrection(
 }
 
 export function applySessionTranscriptCorrection(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   input: SessionMessageRewriteOperations["session.transcript.correct"]["input"],
 ): SessionTranscriptCorrectionCommitted {
   assertLockedTranscriptWriteAllowed(database, input.scope, input.fence);
@@ -522,7 +522,7 @@ export function prepareSessionMessageRewrite(
 
 function assertMessageRewriteAllowed(
   input: SessionMessageRewriteSelection,
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   facts: SessionActorRewriteFacts | undefined,
 ): string | undefined {
   const { scope, target, expectedEntry } = input;
@@ -565,7 +565,7 @@ function assertMessageRewriteAllowed(
 
 function prepareMessageRewrite(
   input: SessionMessageRewriteSelection,
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
 ): SessionMessageRewriteSnapshot | null {
   const { scope, target } = input;
   let seq: number;
@@ -633,7 +633,7 @@ export function applySessionMessageRewrite<T>(
   input: SessionMessageRewriteInput,
   { writeTransaction }: AgentWorkerOperationContext,
   publish: (
-    database: OAgentDatabase,
+    database: AurotroneAgentDatabase,
     candidate: SessionMessageRewriteCommitted,
     current: SessionMessageRewriteSnapshot | null,
   ) => T,
@@ -642,7 +642,7 @@ export function applySessionMessageRewrite<T>(
   return writeTransaction(
     "session.transcript.message-rewrite",
     "Transcript rewrite",
-    (database: OAgentDatabase) => {
+    (database: AurotroneAgentDatabase) => {
       const facts = readSessionActorRewriteFacts(
         database,
         input.scope,

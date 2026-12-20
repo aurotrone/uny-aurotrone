@@ -97,7 +97,7 @@ points elsewhere. Ambient Enterprise tokens still require a matching issuer.
 
 Use **Settings → Profile → GitHub accounts** to see **My GitHub**, the **Shared agent account** (`tools.github`), and every agent's account together. Every agent without its own account uses the shared agent account; an agent's account, own or shared, serves its commands, its authenticated dashboard data, and **Publish PR** unless you choose My GitHub. Administrators change the shared account there, and give one agent its own account (`agents.entries.<id>.tools.github`) from that agent's row; the shared account and other agents stay unchanged. **Agents → Tools** shows the selected agent's account read-only. A personal connection is separate from `tools.github`: it supports explicitly selected Gateway-brokered publication and does not change agent shell credentials, shared defaults, or verified sign-in identity. See [GitHub connections](/concepts/user-model#github-connections).
 
-Aurotrone displays a one-time user code with a **Copy code** button beside it; clicking the code selects it in full for manual copying. Open the fixed `https://github.com/login/device` link, paste the code, and approve `repo`, `workflow`, `read:org`, and `gist`. The latter two are part of GitHub CLI's minimum classic-token contract. The Gateway owns the device code, token exchange, account verification, private managed `gh` profile, and rotating refresh token. Setup and refresh do not return credentials in browser responses or place them in config, logs, command arguments, transcripts, or the model runtime environment. O-owned local exec receives an access token only through its private process-launch environment, as described below.
+Aurotrone displays a one-time user code with a **Copy code** button beside it; clicking the code selects it in full for manual copying. Open the fixed `https://github.com/login/device` link, paste the code, and approve `repo`, `workflow`, `read:org`, and `gist`. The latter two are part of GitHub CLI's minimum classic-token contract. The Gateway owns the device code, token exchange, account verification, private managed `gh` profile, and rotating refresh token. Setup and refresh do not return credentials in browser responses or place them in config, logs, command arguments, transcripts, or the model runtime environment. Aurotrone-owned local exec receives an access token only through its private process-launch environment, as described below.
 
 OAuth access tokens expire after about eight hours. The Gateway refreshes them before expiry, verifies the durable GitHub account ID, and atomically replaces the credential inside the same private profile. Settings shows **Reconnect required** when the refresh token expires or GitHub rejects it. Refresh never blocks Gateway startup.
 
@@ -133,7 +133,7 @@ Omitting `agents.entries.<id>.tools.github` inherits the system identity. An age
 
 Managed identity selects the `gh` CLI/API account and optional Git author/committer metadata. Aurotrone prepares a non-secret overlay containing the private `GH_CONFIG_DIR`, ambient token scrubs, and configured author fields. For local execution, it does not install a credential helper, rewrite SSH remotes, add HTTP authorization headers, or otherwise override an existing repository's Git network credentials. Commands still use the existing `gh` on `PATH`, including any operator-managed protection or caching wrapper.
 
-For O-owned `exec` with `host=gateway`, including Pi `exec` and Codex `gateway_exec`, the local launch owner reads and validates the selected profile immediately before each process launch. It pins `GH_HOST` to that profile's host and places the access token only in the matching private child credential family: `GH_TOKEN` for `github.com` and `*.ghe.com`, or `GH_ENTERPRISE_TOKEN` for GitHub Enterprise Server. The other family and both `GITHUB_TOKEN` and `GITHUB_ENTERPRISE_TOKEN` are cleared; `GH_HOST` is a default, not a restriction on explicit CLI host selection. Approval payloads and shared run environments remain non-secret. A missing, tokenless, wrong-host, or insecure profile refuses the local execution before the command starts instead of permitting native-keyring fallback. This also applies to commands that might invoke `gh` indirectly. Reconnect or change the GitHub Identity selection before retrying.
+For Aurotrone-owned `exec` with `host=gateway`, including Pi `exec` and Codex `gateway_exec`, the local launch owner reads and validates the selected profile immediately before each process launch. It pins `GH_HOST` to that profile's host and places the access token only in the matching private child credential family: `GH_TOKEN` for `github.com` and `*.ghe.com`, or `GH_ENTERPRISE_TOKEN` for GitHub Enterprise Server. The other family and both `GITHUB_TOKEN` and `GITHUB_ENTERPRISE_TOKEN` are cleared; `GH_HOST` is a default, not a restriction on explicit CLI host selection. Approval payloads and shared run environments remain non-secret. A missing, tokenless, wrong-host, or insecure profile refuses the local execution before the command starts instead of permitting native-keyring fallback. This also applies to commands that might invoke `gh` indirectly. Reconnect or change the GitHub Identity selection before retrying.
 
 On Linux and macOS, `gh` and `git` invoked through `PATH` in a running Gateway-host command automatically pick up the refreshed credential. If the profile becomes unavailable, those invocations keep using the launch token and print recovery instructions. `$GH_TOKEN` and `$GH_ENTERPRISE_TOKEN` in the running shell keep their launch values. If your script sends the token directly, obtain it privately with `gh auth token` for each request.
 
@@ -332,7 +332,7 @@ redacted native reason. A fetch timeout, failed object inventory, and objects
 still missing after a successful fetch are reported separately. A commit-fetch
 timeout directs you to a new session in the PR's base project, where Git can reuse
 its history, instead of repeating the same full-history download. Successful
-commit acquisitions retain `refs/o/fetched/<sha>` in the source repository
+commit acquisitions retain `refs/aurotrone/fetched/<sha>` in the source repository
 so later fetches can advertise the acquired history even before PR preparation
 finishes. Content-only hydration does not create these refs.
 
@@ -618,7 +618,7 @@ Omitting it or setting it to `false` keeps the existing sandbox behavior:
 `GH_CONFIG_DIR` is absent, and `GH_TOKEN` and `GITHUB_TOKEN` are blanked.
 
 With the opt-in, Aurotrone mounts only that agent's selected managed profile
-read-only at `/o/github` through the existing sandbox bind plumbing and
+read-only at `/aurotrone/github` through the existing sandbox bind plumbing and
 sets `GH_CONFIG_DIR` to that container path. Sandboxed exec receives the same
 configured Git author and committer metadata as host exec. The launch owner
 validates the profile immediately before each exec launch and forwards its

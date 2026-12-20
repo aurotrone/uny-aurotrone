@@ -3,7 +3,7 @@ import type {
   ChannelThreadingToolContext,
 } from "../../channels/plugins/types.public.js";
 import { scheduledDiscordReadAccount } from "../../channels/scheduled-discord-read.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { MessageActionAuthorization } from "../../gateway/message-action-turn-capability.js";
 import { resolveMessageChannelSelection } from "../../infra/outbound/channel-selection.js";
 import { hasExternalRouteParam } from "../../infra/outbound/internal-source-reply.js";
@@ -15,7 +15,7 @@ import { readToolStringParam } from "./common.js";
 
 export async function prepareMessageActionAccount(input: {
   grant?: MessageActionAuthorization["scheduled"];
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   params: Record<string, unknown>;
   action: ChannelMessageActionName;
   requestedChannel?: string;

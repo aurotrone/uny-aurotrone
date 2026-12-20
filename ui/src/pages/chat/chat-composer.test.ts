@@ -337,7 +337,7 @@ it("replaces the composer with the archived-session notice", async () => {
     messages: [
       {
         role: "assistant",
-        oAsyncDelivery: {
+        aurotroneAsyncDelivery: {
           itemId: "audience",
           questions: [{ title: "Which audience?" }],
         },
@@ -360,7 +360,7 @@ it("replaces the composer with the archived-session notice", async () => {
   const banner = query(".agent-chat__disabled-banner");
   expect(
     query(
-      ".agent-chat__input, textarea, o-chat-question-panel, .agent-chat__typing-indicator--outside",
+      ".agent-chat__input, textarea, aurotrone-chat-question-panel, .agent-chat__typing-indicator--outside",
     ),
   ).toBeNull();
   banner?.querySelector<HTMLButtonElement>("button")?.click();
@@ -834,13 +834,13 @@ it("keeps every concurrent gateway question reachable", async () => {
     ],
   });
 
-  const panel = query<ChatQuestionCard>("o-chat-question-card")!;
+  const panel = query<ChatQuestionCard>("aurotrone-chat-question-card")!;
   expect(panel.props!.model.questions[0]?.question).toBe("First prompt");
   expect(panel.props!.model.requestPosition).toEqual({ current: 1, total: 2 });
 
   panel.props!.onNextRequest?.();
   await waitForSolid(() => {
-    const nextPanel = query<ChatQuestionCard>("o-chat-question-card")!;
+    const nextPanel = query<ChatQuestionCard>("aurotrone-chat-question-card")!;
     expect(nextPanel.props!.model.questions[0]?.question).toBe("Second prompt");
     expect(nextPanel.props!.model.requestPosition).toEqual({ current: 2, total: 2 });
   });

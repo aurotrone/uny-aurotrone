@@ -73,7 +73,7 @@ export const chatPendingInputsOwnHandlers: GatewayRequestHandlers = {
             pending.state !== "cancelled" ||
             pending.endCause !== "revoked" ||
             pending.message.display === false ||
-            asOptionalRecord(asOptionalRecord(pending.message["__o"])?.requesterOrigin)
+            asOptionalRecord(asOptionalRecord(pending.message["__aurotrone"])?.requesterOrigin)
               ?.operatorProfileId !== profileId
           ) {
             respond(true, { text: null });

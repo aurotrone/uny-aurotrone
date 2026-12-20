@@ -1,6 +1,6 @@
 import { normalizeCsvOrLooseStringList } from "@aurotrone/normalization-core/string-normalization";
 import type { SystemAgentToolOptions } from "../agents/tools/system-agent-tool.js";
-import { resolveOPackageRootSync } from "../infra/o-root.js";
+import { resolveAurotronePackageRootSync } from "../infra/aurotrone-root.js";
 import { resolvePackageRuntimeProcessEntrypointUrl } from "../infra/runtime-process-package-url.js";
 import { resolveRuntimeWorkerArgv } from "../infra/runtime-worker-url.js";
 import type { BundleMcpConfig } from "../plugins/bundle-mcp.types.js";
@@ -15,21 +15,21 @@ export const AUROTRONE_TOOLS_MCP_SYSTEM_AGENT_PROPOSAL_ENV =
 const APPROVAL_ARMED_OPERATOR_ONLY_VALUE = "operator-only";
 
 const AUROTRONE_TOOLS_MCP_TOOL_IDS = ["cron", "aurotrone"] as const;
-export type OToolsMcpToolId = (typeof AUROTRONE_TOOLS_MCP_TOOL_IDS)[number];
+export type AurotroneToolsMcpToolId = (typeof AUROTRONE_TOOLS_MCP_TOOL_IDS)[number];
 
-function isOToolsMcpToolId(value: string): value is OToolsMcpToolId {
+function isAurotroneToolsMcpToolId(value: string): value is AurotroneToolsMcpToolId {
   return (AUROTRONE_TOOLS_MCP_TOOL_IDS as readonly string[]).includes(value);
 }
 
-export function resolveOToolsMcpToolSelection(
+export function resolveAurotroneToolsMcpToolSelection(
   env: NodeJS.ProcessEnv = process.env,
-): OToolsMcpToolId[] {
+): AurotroneToolsMcpToolId[] {
   const raw = env[AUROTRONE_TOOLS_MCP_TOOLS_ENV]?.trim();
   if (!raw) {
     return ["cron"];
   }
   const entries = normalizeCsvOrLooseStringList(raw);
-  const selection = entries.filter(isOToolsMcpToolId);
+  const selection = entries.filter(isAurotroneToolsMcpToolId);
   if (selection.length === 0 || selection.length !== entries.length) {
     throw new Error(
       `${AUROTRONE_TOOLS_MCP_TOOLS_ENV} must be a comma list of: ${AUROTRONE_TOOLS_MCP_TOOL_IDS.join(", ")}`,
@@ -38,7 +38,7 @@ export function resolveOToolsMcpToolSelection(
   return selection;
 }
 
-export function resolveOToolsMcpSystemAgentSurface(
+export function resolveAurotroneToolsMcpSystemAgentSurface(
   env: NodeJS.ProcessEnv = process.env,
 ): SystemAgentToolOptions["surface"] {
   const raw = env[AUROTRONE_TOOLS_MCP_SYSTEM_AGENT_SURFACE_ENV]?.trim();
@@ -51,7 +51,7 @@ export function resolveOToolsMcpSystemAgentSurface(
   throw new Error(`${AUROTRONE_TOOLS_MCP_SYSTEM_AGENT_SURFACE_ENV} must be "cli" or "gateway"`);
 }
 
-export function resolveOToolsMcpSystemAgentApproval(env: NodeJS.ProcessEnv = process.env): {
+export function resolveAurotroneToolsMcpSystemAgentApproval(env: NodeJS.ProcessEnv = process.env): {
   approvalArmed: boolean;
   proposalRef: { current?: string };
   operatorApprovalOnly?: boolean;
@@ -65,19 +65,19 @@ export function resolveOToolsMcpSystemAgentApproval(env: NodeJS.ProcessEnv = pro
   };
 }
 
-function resolveOToolsServeCommand(): { command: string; args: string[] } {
-  const packageRoot = resolveOPackageRootSync({
+function resolveAurotroneToolsServeCommand(): { command: string; args: string[] } {
+  const packageRoot = resolveAurotronePackageRootSync({
     argv1: process.argv[1],
     moduleUrl: import.meta.url,
     cwd: process.cwd(),
   });
   if (!packageRoot) {
-    throw new Error("o-tools MCP: could not resolve the Aurotrone package root");
+    throw new Error("aurotrone-tools MCP: could not resolve the Aurotrone package root");
   }
   return {
     command: process.execPath,
     args: resolveRuntimeWorkerArgv(
-      resolvePackageRuntimeProcessEntrypointUrl("oToolsServe", packageRoot),
+      resolvePackageRuntimeProcessEntrypointUrl("aurotroneToolsServe", packageRoot),
     ),
   };
 }
@@ -85,17 +85,17 @@ function resolveOToolsServeCommand(): { command: string; args: string[] } {
 export function buildSystemAgentToolsMcpServerConfig(
   options: SystemAgentToolOptions,
 ): BundleMcpConfig {
-  const entry = resolveOToolsServeCommand();
+  const entry = resolveAurotroneToolsServeCommand();
   const pendingProposal = options.proposalRef?.current;
   return {
     mcpServers: {
       aurotrone: {
         command: entry.command,
         args: options.agentId
-          ? [...entry.args, "--o-agent-id", options.agentId]
+          ? [...entry.args, "--aurotrone-agent-id", options.agentId]
           : entry.args,
         env: {
-          [AUROTRONE_TOOLS_MCP_TOOLS_ENV]: "aurotrone" satisfies OToolsMcpToolId,
+          [AUROTRONE_TOOLS_MCP_TOOLS_ENV]: "aurotrone" satisfies AurotroneToolsMcpToolId,
           [AUROTRONE_TOOLS_MCP_SYSTEM_AGENT_SURFACE_ENV]: options.surface,
           ...(options.operatorApprovalOnly === true
             ? {

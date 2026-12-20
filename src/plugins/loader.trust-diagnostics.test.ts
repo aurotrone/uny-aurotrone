@@ -10,11 +10,11 @@ import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { normalizeAuroHubSha256Integrity } from "../infra/aurohub-integrity.js";
 import { resetPluginStateStoreForTests } from "../plugin-state/plugin-state-store.js";
 import { drainGlobalSingletonLifecycleState } from "../shared/global-singleton.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { refreshPersistedInstalledPluginIndex } from "./installed-plugin-index-store-write.js";
 import { writeFixtureJson } from "./loader-fixture-builders.test-support.js";
-import { clearPluginRegistryLoadCache, loadOPlugins } from "./loader.js";
+import { clearPluginRegistryLoadCache, loadAurotronePlugins } from "./loader.js";
 import {
   cleanupPluginLoaderFixturesForTest,
   makePluginLoaderTempDir,
@@ -39,7 +39,7 @@ if (!agentMailIntegrity) {
 
 afterEach(async () => {
   try {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     resetPluginStateStoreForTests();
     resetPluginLoaderTestStateForTest();
   } finally {
@@ -67,7 +67,7 @@ describe("recorded plugin trust diagnostics", () => {
     }
     const warn = vi.fn();
     const load = (plugin = first, activate = true, install?: PluginInstallRecord) => {
-      const registry = loadOPlugins({
+      const registry = loadAurotronePlugins({
         config: {
           plugins: {
             load: { paths: [plugin.file] },
@@ -315,7 +315,7 @@ describe("recorded plugin trust diagnostics", () => {
           report: snapshot,
         })!.plugin;
         const warn = vi.fn();
-        const registry = loadOPlugins({
+        const registry = loadAurotronePlugins({
           config,
           cache: false,
           logger: { info() {}, warn, error() {}, debug() {} },
@@ -326,7 +326,7 @@ describe("recorded plugin trust diagnostics", () => {
         expect(inspected.trust).toEqual(loaded.trust);
         expect(loaded.trust).toMatchObject({
           reason,
-          registryPath: path.join(stateDir, "state", "o.sqlite"),
+          registryPath: path.join(stateDir, "state", "aurotrone.sqlite"),
           origin: "global",
         });
         expect(loaded.status).toBe("loaded");
@@ -362,7 +362,7 @@ describe("recorded plugin trust diagnostics", () => {
             stateDir,
             prompter: { shouldRepair: true },
           });
-          const repaired = loadOPlugins({ config, cache: false }).plugins.find(
+          const repaired = loadAurotronePlugins({ config, cache: false }).plugins.find(
             (entry) => entry.id === pluginId,
           )!;
           const inspectedAfter = buildPluginSnapshotReport({ config }).plugins.find(
@@ -415,7 +415,7 @@ describe("recorded plugin trust diagnostics", () => {
       }),
     );
     for (const plugin of plugins) {
-      writeFixtureJson(plugin.dir, "o.plugin.json", {
+      writeFixtureJson(plugin.dir, "aurotrone.plugin.json", {
         id: plugin.id,
         configSchema: { type: "object" },
         contracts: { tools: [plugin.id] },
@@ -426,7 +426,7 @@ describe("recorded plugin trust diagnostics", () => {
         ok: true as const,
         runId: "unexpected-hook-run",
       }));
-      const registry = loadOPlugins({
+      const registry = loadAurotronePlugins({
         config: {
           plugins: {
             allow: plugins.map(({ id }) => id),
@@ -465,7 +465,7 @@ describe("recorded plugin trust diagnostics", () => {
       } finally {
         vi.useRealTimers();
         await disposePluginRegistryInstances(registry);
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
       }
     });
   });

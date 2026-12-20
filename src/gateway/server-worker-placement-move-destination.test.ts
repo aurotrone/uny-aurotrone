@@ -4,7 +4,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createGatewayWorkerPlacementMoveDestinationResolver } from "./server-worker-placement-move-destination.js";
 import { resolveGatewaySessionStoreTargetInWorker } from "./session-utils-store-worker.js";
 import { bindDeviceWorkerAvailability } from "./worker-environments/device-provider.js";
@@ -65,7 +65,7 @@ it.each<[WorkerPlacementMoveTarget, boolean, string, object?]>([
 ])(
   "validates worker move destination %j (device-capable runtime: %s)",
   (target, supported, expectedError, requirement = DEVICE_REQUIREMENT) =>
-    withOTestState({ scenario: "minimal" }, async (state) => {
+    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const sessionId = "session-move-source";
       const source = { generation: 4, environmentId: "environment-source", ownerEpoch: 2 };
       const worktree = { id: "worktree-recovery", ownerId: SESSION_KEY, path: state.root };

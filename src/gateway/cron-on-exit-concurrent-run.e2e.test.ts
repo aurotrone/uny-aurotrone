@@ -11,7 +11,7 @@ import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { quoteCliArg } from "../cli/quote-cli-arg.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { deleteTestEnvValue } from "../test-utils/env.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createChatFixture } from "./gateway-chat-fixture.test-support.js";
 import { kernelGatewayTestStateOptions } from "./test-helpers.env.js";
 
@@ -19,7 +19,7 @@ it.skipIf(process.platform === "win32")(
   "runs a watched exit after a concurrent Run Now settles through the Gateway",
   { timeout: 120_000 },
   async ({ signal }) => {
-    await withOTestState(
+    await withAurotroneTestState(
       kernelGatewayTestStateOptions("cron-exit-concurrent-run"),
       async (state) => {
         const receipts = await openFixtureReceiptChannel();

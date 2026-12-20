@@ -1,22 +1,22 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import type {
-  OConfig,
+  AurotroneConfig,
   ProviderAuthMethod,
   ProviderPrepareDynamicModelContext,
-} from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/plugin-entry";
 import {
   capturePluginRegistration,
   createNonExitingRuntimeEnv,
   createQueuedWizardPrompter,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { CUSTOM_LOCAL_AUTH_MARKER } from "o/plugin-sdk/provider-auth";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { CUSTOM_LOCAL_AUTH_MARKER } from "aurotrone/plugin-sdk/provider-auth";
 import type {
   ModelDefinitionConfig,
   ModelProviderConfig,
-} from "o/plugin-sdk/provider-model-shared";
+} from "aurotrone/plugin-sdk/provider-model-shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import plugin from "./index.js";
 import { LMSTUDIO_LOCAL_API_KEY_PLACEHOLDER } from "./src/defaults.js";
@@ -64,11 +64,11 @@ function makeProvider(overrides?: Partial<ModelProviderConfig>): ModelProviderCo
   };
 }
 
-function configuredModels(models: unknown): OConfig {
-  return { models: { providers: { lmstudio: { models } } } } as unknown as OConfig;
+function configuredModels(models: unknown): AurotroneConfig {
+  return { models: { providers: { lmstudio: { models } } } } as unknown as AurotroneConfig;
 }
 
-function withProvider(lmstudio = makeProvider()): OConfig {
+function withProvider(lmstudio = makeProvider()): AurotroneConfig {
   return { models: { mode: "merge", providers: { lmstudio } } };
 }
 
@@ -216,7 +216,7 @@ describe("lmstudio plugin", () => {
     { mode: "configured", baseUrl },
   ])("detects a reachable $mode service without loaded models", async ({ mode, baseUrl: url }) => {
     mockReachableModels();
-    const config: OConfig =
+    const config: AurotroneConfig =
       mode === "configured"
         ? withProvider(makeProvider({ baseUrl: url.replace("/v1", "/api/v1/"), models: [] }))
         : {};
@@ -335,7 +335,7 @@ describe("lmstudio plugin", () => {
     expect(
       provider.augmentModelCatalog?.({
         config,
-        agentDir: "/tmp/o",
+        agentDir: "/tmp/aurotrone",
         env: {},
         entries: [],
       }),

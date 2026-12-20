@@ -131,7 +131,7 @@ describePosix("correction authority through native merge admission", () => {
       state.pr.headRefOid = hosted;
       if (mode === "github_pending") {
         pendingGates(f, hosted);
-        state.requiredCheckName = "o/ci-gate";
+        state.requiredCheckName = "aurotrone/ci-gate";
         state.gates = "pending";
       }
       f.save(state);
@@ -153,7 +153,7 @@ describePosix("correction authority through native merge admission", () => {
     const f = correctionFixture();
     pendingGates(f, fault === "stale-gates" ? f.base : f.head);
     const state = f.state();
-    state.requiredCheckName = fault === "missing-gate" ? "CI" : "o/ci-gate";
+    state.requiredCheckName = fault === "missing-gate" ? "CI" : "aurotrone/ci-gate";
     state.gates = fault === "failed-check" ? "fail" : "pending";
     if (fault === "final-review") {
       state.tamperCorrectionAtFinalReview = true;
@@ -260,7 +260,7 @@ describePosix("correction authority through native merge admission", () => {
     expect(f.run(true).output).toContain("needs an independent READY review");
     expect(f.state().mutations).toBe(0);
 
-    const workflowBinding = f.git(["rev-parse", "refs/o/pr-workflow-bindings/123"]);
+    const workflowBinding = f.git(["rev-parse", "refs/aurotrone/pr-workflow-bindings/123"]);
     const workflowSource = JSON.parse(f.git(["show", `${workflowBinding}:binding.json`])).source;
     review.correction.proofPublication = {
       version: 1,
@@ -315,7 +315,7 @@ describePosix("correction authority through native merge admission", () => {
     Object.assign(state, {
       mode: "pending",
       gates: "pending",
-      requiredCheckName: "o/ci-gate",
+      requiredCheckName: "aurotrone/ci-gate",
     });
     state.pr.mergeStateStatus = "BLOCKED";
     f.save(state);

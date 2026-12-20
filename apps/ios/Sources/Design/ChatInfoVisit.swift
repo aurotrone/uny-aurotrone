@@ -1,13 +1,13 @@
-import OChatUI
-import OKit
-import OProtocol
+import AurotroneChatUI
+import AurotroneKit
+import AurotroneProtocol
 import SwiftUI
 
 /// The last complete catalogs belong to the chat, not to a push onto the navigation stack.
 @MainActor @Observable
 final class ChatInfoCatalog {
     struct Scope: Equatable {
-        let target: OChatSessionTarget
+        let target: AurotroneChatSessionTarget
         let isProfile: Bool
         let sessionID: String?
         let profileID: String?
@@ -18,7 +18,7 @@ final class ChatInfoCatalog {
     let id = UUID()
     var media: ChatInfoRead<[ArtifactSummary]> = .loading
     var automations: ChatInfoRead<ChatInfoAutomationPage> = .loading
-    var usage: OChatContextUsage?
+    var usage: AurotroneChatContextUsage?
 
     init(scope: Scope) {
         self.scope = scope
@@ -31,8 +31,8 @@ struct ChatInfoVisit: Hashable {
     enum Kind { case chat, mainProfile }
 
     let id = UUID()
-    let model: OChatViewModel
-    let target: OChatSessionTarget
+    let model: AurotroneChatViewModel
+    let target: AurotroneChatSessionTarget
     let kind: Kind
     var isProfile: Bool {
         self.kind != .chat
@@ -41,16 +41,16 @@ struct ChatInfoVisit: Hashable {
     let agentName: String
     let badge: String
     let avatar: UIImage?
-    let session: OChatSessionEntry?
+    let session: AurotroneChatSessionEntry?
     let environment: ChatInfoEnvironment?
-    let pullRequests: OChatInfoPullRequests?
+    let pullRequests: AurotroneChatInfoPullRequests?
     let checkoutChanges: ChatInfoCheckoutChanges?
     let reviewsChanges: Bool
-    let catalogTarget: OChatSessionTarget
+    let catalogTarget: AurotroneChatSessionTarget
     let catalogGatewayID: String?
 
     @MainActor init(
-        model: OChatViewModel,
+        model: AurotroneChatViewModel,
         kind: Kind,
         agentName: String,
         badge: String,
@@ -64,7 +64,7 @@ struct ChatInfoVisit: Hashable {
         self.target = model.currentSessionTarget
         self.kind = kind
         self.catalogGatewayID = gatewayID
-        self.catalogTarget = OChatSessionTarget(
+        self.catalogTarget = AurotroneChatSessionTarget(
             sessionKey: model.sessionKey,
             agentID: agentID)
         self.agentName = agentName
@@ -72,8 +72,8 @@ struct ChatInfoVisit: Hashable {
         self.avatar = avatar
         self.session = kind == .chat ? model.activeSessionEntry() : nil
         if kind == .chat {
-            let feed = OChatInfoPullRequests(model: model)
-            let branch = OChatInfoPullRequests.checkoutBranch(for: model)
+            let feed = AurotroneChatInfoPullRequests(model: model)
+            let branch = AurotroneChatInfoPullRequests.checkoutBranch(for: model)
             self.environment = ChatInfoEnvironment(session: self.session, feedBranch: branch?.branch)
             self.reviewsChanges = reviewsChanges && self.environment != nil
             self.checkoutChanges = !self.reviewsChanges && (branch?.additions != nil || branch?.deletions != nil)
@@ -88,7 +88,7 @@ struct ChatInfoVisit: Hashable {
         }
     }
 
-    static func offersArchive(isProfile: Bool, session: OChatSessionEntry?, mainSessionKey: String) -> Bool {
+    static func offersArchive(isProfile: Bool, session: AurotroneChatSessionEntry?, mainSessionKey: String) -> Bool {
         guard !isProfile, let session else { return false }
         return ChatSessionSidebarModel.canArchiveSession(session, mainSessionKey: mainSessionKey)
     }
@@ -120,7 +120,7 @@ struct ChatInfoCheckoutChanges: Equatable {
 
 /// Preload one summary for the selected checkout. Each visit freezes the available counts before showing the page.
 struct ChatInfoCheckoutRead: Hashable {
-    let target: OChatSessionTarget
+    let target: AurotroneChatSessionTarget
     let gatewayID: String?
     let presentationID: UUID
     let branch: String?
@@ -149,7 +149,7 @@ struct ChatInfoEnvironment: Equatable {
     let branch: String?
     let worktree: Bool
 
-    init?(session: OChatSessionEntry?, feedBranch: String?) {
+    init?(session: AurotroneChatSessionEntry?, feedBranch: String?) {
         self.project = session?.projectId?.trimmedNonEmpty ?? session.flatMap { entry in
             // A plain agent workspace or exec CWD is not a repository or a configured project.
             guard (entry.repository?["url"]?.value as? String)?.trimmedNonEmpty != nil ||

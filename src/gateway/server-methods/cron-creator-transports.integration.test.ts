@@ -11,14 +11,14 @@ import {
   loadSessionEntry,
   replaceSessionEntrySync,
 } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   bindGatewayContextResolver,
   clearGatewayContextResolver,
   withPluginRuntimeGatewayRequestScope,
 } from "../../plugins/runtime/gateway-request-scope.js";
 import { extractFirstTextBlock } from "../../shared/chat-message-content.js";
-import { linkOIdUserProfile } from "../../state/user-profile-o-id.worker.js";
+import { linkAurotroneIdUserProfile } from "../../state/user-profile-aurotrone-id.worker.js";
 import { setUserProfileRole } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import {
@@ -35,12 +35,12 @@ import {
   revokeMcpLoopbackClientGrant,
 } from "../mcp-grant-store.js";
 import { closeMcpLoopbackServer, ensureMcpLoopbackServer } from "../mcp-http.js";
-import { MEMBER_ROLE_PRESETS } from "../o-id/member-role-presets.test-support.js";
+import { MEMBER_ROLE_PRESETS } from "../aurotrone-id/member-role-presets.test-support.js";
 import {
-  setOIdMemberAccountLookup,
-  setOIdTunnelPrincipalLookup,
-  type OIdTunnelPrincipal,
-} from "../o-id/tunnel-principal.js";
+  setAurotroneIdMemberAccountLookup,
+  setAurotroneIdTunnelPrincipalLookup,
+  type AurotroneIdTunnelPrincipal,
+} from "../aurotrone-id/tunnel-principal.js";
 import { decideTurnGrant } from "../operator-admission.js";
 import { prepareGatewayOperatorRunAuthority } from "../operator-run-authority.js";
 import { hasGatewayAdminScope } from "../operator-scopes.js";
@@ -70,7 +70,7 @@ vi.mock("../../agents/node-exec-availability.js", () => ({
   loadNodeExecAvailability: async () => ({ cacheKey: "no-nodes", isAvailable: () => false }),
 }));
 
-let config: OConfig;
+let config: AurotroneConfig;
 let fixture: ReturnType<typeof heldCron>;
 const timedPayload = { kind: "agentTurn", message: "Check status", timeoutSeconds: 0 };
 
@@ -96,7 +96,7 @@ function boundTo(contextFixture: ReturnType<typeof createCronFixture>, run: Requ
   }) satisfies RequesterRun<void>;
 }
 
-function heldCron(testConfig: OConfig) {
+function heldCron(testConfig: AurotroneConfig) {
   const entered = createTestCheckpoint();
   const release = createDeferred();
   let hold = false;
@@ -140,8 +140,8 @@ function heldCron(testConfig: OConfig) {
 
 installRequesterCronAuthorityTestHooks();
 afterEach(() => {
-  setOIdTunnelPrincipalLookup(undefined);
-  setOIdMemberAccountLookup(undefined);
+  setAurotroneIdTunnelPrincipalLookup(undefined);
+  setAurotroneIdMemberAccountLookup(undefined);
 });
 beforeEach(async () => {
   config = {
@@ -664,7 +664,7 @@ it.each([
   async ({ scope, ocid, target }) => {
     const profile = ensureProfileForEmail("scoped-cron@example.test");
     const client = createOperatorClient({ profileId: profile.id, scopes: [scope] });
-    const principal: OIdTunnelPrincipal = {
+    const principal: AurotroneIdTunnelPrincipal = {
       kind: "member",
       peerKey: `iroh:${"ec".repeat(32)}`,
       accountId: "script-creator",
@@ -673,14 +673,14 @@ it.each([
     };
     if (ocid) {
       setUserProfileRole(profile.id, "operator");
-      linkOIdUserProfile(
+      linkAurotroneIdUserProfile(
         { profileId: profile.id, accountId: principal.accountId, email: null },
         {},
       );
-      setOIdMemberAccountLookup((accountId) => accountId === principal.accountId);
+      setAurotroneIdMemberAccountLookup((accountId) => accountId === principal.accountId);
       config.gateway = {
         ...config.gateway,
-        oId: { enabled: true },
+        aurotroneId: { enabled: true },
         roles: {
           ...config.gateway?.roles,
           definitions: {
@@ -690,11 +690,11 @@ it.each([
         },
       };
       setRuntimeConfigSnapshot(config);
-      setOIdTunnelPrincipalLookup(() => principal);
+      setAurotroneIdTunnelPrincipalLookup(() => principal);
     }
     client.internal = {
       authenticatedOperator: true,
-      ...(ocid ? { oIdPrincipal: principal } : {}),
+      ...(ocid ? { aurotroneIdPrincipal: principal } : {}),
     };
     client.authPolicy = captureGatewayAuthPolicy(config, {
       role: "operator",
@@ -774,7 +774,7 @@ it.each([
                 expect(converted.operatorSource?.source.snapshot.scopes).toEqual([scope]);
               }
               if (ocid) {
-                expect(jobs[0]?.operatorSource?.source.snapshot.oIdPrincipal).toEqual(
+                expect(jobs[0]?.operatorSource?.source.snapshot.aurotroneIdPrincipal).toEqual(
                   principal,
                 );
               }
@@ -785,7 +785,7 @@ it.each([
     } finally {
       original.release();
       if (ocid) {
-        setOIdTunnelPrincipalLookup(undefined);
+        setAurotroneIdTunnelPrincipalLookup(undefined);
       }
     }
   },
@@ -1072,7 +1072,7 @@ it.each(["admin", "caller", "non-admin"] as const)(
       scopes: [scenario === "non-admin" ? "operator.write" : "operator.admin"],
     });
     client.connect.client = {
-      id: "o-macos",
+      id: "aurotrone-macos",
       mode: "ui",
       version: "test",
       platform: "macOS",

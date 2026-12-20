@@ -334,9 +334,9 @@ describe("Route path contracts", () => {
     [memoryTabFromPath, "/settings/memory/memories/extra", ""],
     [routeIdFromPath, "/settings/memory/unknown", ""],
     [routeIdFromPath, "/settings/memory/memories/extra", ""],
-    [pluginCatalogIdFromPath, "/plugins/o/linear/extra", ""],
-    [pluginCatalogIdFromPath, "/plugins/o/%2Flinear", ""],
-    [pluginCatalogIdFromPath, "/plugins/o/..", ""],
+    [pluginCatalogIdFromPath, "/plugins/aurotrone/linear/extra", ""],
+    [pluginCatalogIdFromPath, "/plugins/aurotrone/%2Flinear", ""],
+    [pluginCatalogIdFromPath, "/plugins/aurotrone/..", ""],
     [pluginSettingsIdFromPath, "/settings/plugins/discover", ""],
     [pluginSettingsIdFromPath, "/settings/plugins/calendar/extra", ""],
     [templateCatalogPackageNameFromPath, "/templates/@aurotrone/workflow-operator/extra", ""],
@@ -345,8 +345,8 @@ describe("Route path contracts", () => {
     [routeIdFromPath, "/agents", ""],
     [terminalSessionIdFromPath, "/terminal/%ZZ", ""],
     [routeIdFromPath, "/terminal/%ZZ", ""],
-    [terminalSessionIdFromPath, "/other/terminal/id", "/o"],
-    [routeIdFromPath, "/other/terminal/id", "/o"],
+    [terminalSessionIdFromPath, "/other/terminal/id", "/aurotrone"],
+    [routeIdFromPath, "/other/terminal/id", "/aurotrone"],
   ] as const) {
     it(`${read.name} rejects ${path} under ${basePath || "the root mount"}`, () => {
       expect(read(path, basePath)).toBeNull();
@@ -400,8 +400,8 @@ describe("Route path contracts", () => {
 
   it("maps readable catalog links to the unchanged identity", () => {
     const id = "ch_QG9wZW5jbGF3L2xpbmVhcg";
-    expect(pathForPluginCatalogEntry(id)).toBe("/plugins/o/linear");
-    expect(pluginCatalogIdFromPath("/plugins/o/linear")).toBe(id);
+    expect(pathForPluginCatalogEntry(id)).toBe("/plugins/aurotrone/linear");
+    expect(pluginCatalogIdFromPath("/plugins/aurotrone/linear")).toBe(id);
     expect(pluginCatalogIdFromPath("/plugins/" + id)).toBe(id);
     expect(pathForPluginCatalogEntry("local_bGluZWFy")).toBe("/plugins/local_bGluZWFy");
     expect(pathForPluginCatalogEntry("ch_bWF0cml4")).toBe("/plugins/ch_bWF0cml4");
@@ -409,7 +409,7 @@ describe("Route path contracts", () => {
 
   it("round-trips encoded plugin ids under a configured base path", () => {
     const pathname = pathForPluginSettings("@aurotrone/calendar", "/ui");
-    expect(pathname).toBe("/ui/settings/plugins/%40o%2Fcalendar");
+    expect(pathname).toBe("/ui/settings/plugins/%40aurotrone%2Fcalendar");
     expect(pluginSettingsIdFromPath(pathname, "/ui")).toBe("@aurotrone/calendar");
     expect(routeIdFromPath(pathname, "/ui")).toBe("plugin-settings");
     expect(inferBasePathFromPathname(pathname)).toBe("/ui");
@@ -432,7 +432,7 @@ describe("Route path contracts", () => {
       expect(routeIdFromPath(pathname, "/ui")).toBe("templates");
       expect(dynamicRouteFromPath(pathname, "/ui")).toEqual([
         "templates",
-        "__oTemplatesPath",
+        "__aurotroneTemplatesPath",
         pathname,
       ]);
     },
@@ -458,7 +458,7 @@ describe("Route path contracts", () => {
     },
   );
 
-  it.each(["/o"])("resolves terminal paths under %s", (basePath) => {
+  it.each(["/aurotrone"])("resolves terminal paths under %s", (basePath) => {
     expect(routeIdFromPath(`${basePath}/terminal`, basePath)).toBe("terminal");
     const path = pathForTerminalSession("pty:one ?#%", basePath);
     expect(path).toBe(`${basePath}/terminal/pty%3Aone%20%3F%23%25`);

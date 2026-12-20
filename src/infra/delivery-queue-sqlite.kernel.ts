@@ -4,7 +4,7 @@ import {
   DIRECT_CRON_DELIVERY_COMPLETION_RETENTION,
 } from "../cron/run-id.js";
 import type { CronRunDeliveryReceipt } from "../cron/store/run-receipt.types.js";
-import type { OStateDatabase } from "../state/o-state-db-contract.js";
+import type { AurotroneStateDatabase } from "../state/aurotrone-state-db-contract.js";
 import { chunkItems } from "../utils/chunk-items.js";
 import {
   type FailedDeliveryQueueHealth,
@@ -54,7 +54,7 @@ export function deliveryQueueEntryNotFoundError(
 
 export function upsertDeliveryQueueEntryInDatabase(
   params: Omit<UpsertDeliveryQueueEntryParams, "stateDir">,
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
 ): boolean {
   return upsertBoundDeliveryQueueEntryInDatabase(bindDeliveryQueueEntry(params), database);
 }
@@ -62,7 +62,7 @@ export function upsertDeliveryQueueEntryInDatabase(
 type DeliveryQueueOwner = { status: DeliveryQueueStoredStatus; settlementPending?: true };
 
 export function getDeliveryQueueEntryOwnersInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   queueNames: readonly string[],
   id: string,
 ): Map<string, DeliveryQueueOwner> {
@@ -70,7 +70,7 @@ export function getDeliveryQueueEntryOwnersInDatabase(
 }
 
 export function getDeliveryQueueEntriesOwnersInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   queueNames: readonly string[],
   ids: readonly string[],
 ): Map<string, Map<string, DeliveryQueueOwner>> {
@@ -80,12 +80,12 @@ export function getDeliveryQueueEntriesOwnersInDatabase(
   return runSqliteImmediateTransactionSync(
     database.db,
     () => selectDeliveryQueueEntryOwners(database, queueNames, ids),
-    { databaseLabel: "o-state", operationLabel: "read delivery queue status" },
+    { databaseLabel: "aurotrone-state", operationLabel: "read delivery queue status" },
   );
 }
 
 export function inspectDeliveryQueueReceiptInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   input: { queueName: string; id: string; includePending: boolean },
 ) {
   return runSqliteImmediateTransactionSync(
@@ -108,7 +108,7 @@ export function inspectDeliveryQueueReceiptInDatabase(
             : null,
       };
     },
-    { databaseLabel: "o-state", operationLabel: "read delivery queue receipt" },
+    { databaseLabel: "aurotrone-state", operationLabel: "read delivery queue receipt" },
   );
 }
 
@@ -145,7 +145,7 @@ export function readCompletedCronDeliveryInDatabase(
 }
 
 function selectDeliveryQueueEntryOwners(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   queueNames: readonly string[],
   ids: readonly string[],
 ): Map<string, Map<string, DeliveryQueueOwner>> {
@@ -217,7 +217,7 @@ function selectDeliveryQueueEntryOwners(
 }
 
 export function loadDeliveryQueueEntriesInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   queueName: string,
 ): DeliveryQueueEntryState[] {
   const rows = executeSqliteQuerySync(
@@ -230,7 +230,7 @@ export function loadDeliveryQueueEntriesInDatabase(
 }
 
 export function deleteDeliveryQueueEntryInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   queueName: string,
   id: string,
 ): void {
@@ -246,7 +246,7 @@ export function deleteDeliveryQueueEntryInDatabase(
 }
 
 export function completeDeliveryQueueEntryInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   queueName: string,
   id: string,
 ): void {
@@ -256,7 +256,7 @@ export function completeDeliveryQueueEntryInDatabase(
 }
 
 function pruneBoundedDeliveryQueueTombstones(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   queueName: string,
   retention: ReturnType<typeof parseDeliveryQueueCompletionRetention>,
 ): void {
@@ -268,13 +268,13 @@ function pruneBoundedDeliveryQueueTombstones(
           queueName,
           idPrefix: retention.idPrefix,
         }),
-      { databaseLabel: "o-state", operationLabel: "read delivery queue status" },
+      { databaseLabel: "aurotrone-state", operationLabel: "read delivery queue status" },
     );
   }
 }
 
 export function completeLoadedDeliveryQueueEntryInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   queueName: string,
   id: string,
   current: DeliveryQueueEntryState | null,
@@ -313,7 +313,7 @@ export function completeLoadedDeliveryQueueEntryInDatabase(
 }
 
 export function updateDeliveryQueueEntryInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   queueName: string,
   id: string,
   update: (entry: DeliveryQueueEntryState) => DeliveryQueueEntryState,
@@ -330,7 +330,7 @@ export type ReserveDeliveryQueueAttemptResult =
   | { status: "exhausted"; attemptCount: number };
 
 export function reserveDeliveryQueueEntryAttemptInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   params: {
     queueName: string;
     id: string;
@@ -376,7 +376,7 @@ export function reserveDeliveryQueueEntryAttemptInDatabase(
 }
 
 export function countFailedDeliveryQueueEntriesInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
 ): FailedDeliveryQueueHealth {
   const queueDb = getNodeSqliteKysely<DeliveryQueueDatabase>(database.db);
   const rows = executeSqliteQuerySync(
@@ -419,7 +419,7 @@ export function countFailedDeliveryQueueEntriesInDatabase(
 }
 
 export function countPendingDeliveryQueueEntriesInDatabase(
-  database: Pick<OStateDatabase, "db">,
+  database: Pick<AurotroneStateDatabase, "db">,
   queueNames: readonly string[],
 ): number {
   const queueDb = getNodeSqliteKysely<DeliveryQueueDatabase>(database.db);
@@ -435,7 +435,7 @@ export function countPendingDeliveryQueueEntriesInDatabase(
 }
 
 export function pruneExpiredDeliveryQueueTombstonesInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
 ): void {
   pruneDeliveryQueueTombstoneAges(database.db, Date.now());
 }
@@ -471,7 +471,7 @@ export function prepareDeliveryQueueTerminalEntry(
 }
 
 export function terminalizePendingDeliveryQueueEntryInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   prepared: ReturnType<typeof prepareDeliveryQueueTerminalEntry>,
 ): TerminalizePendingDeliveryQueueEntryResult {
   const { queueName, id, expectedJson, failedEntry, now, expectedStatus, retention } = prepared;

@@ -62,7 +62,7 @@ describe("GA OAuth offer broker", () => {
       model: "gpt-realtime-2.1",
       instructions: "Use tools.",
       audio: { output: { voice: "cedar" } },
-      tools: [{ type: "function", name: "o_agent_consult", parameters: {} }],
+      tools: [{ type: "function", name: "aurotrone_agent_consult", parameters: {} }],
     };
     const reservation = await reserveOAuth(realtime, defaultAuth, { voice: "cedar", gaSession });
     const response = await offer(realtime, reservation.clientSecret);

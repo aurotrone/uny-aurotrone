@@ -1,6 +1,6 @@
 # @aurotrone/tokenjuice
 
-Official Tokenjuice output compaction plugin for O.
+Official Tokenjuice output compaction plugin for Aurotrone.
 
 Tokenjuice compacts noisy Aurotrone `exec` and `bash` tool results in embedded runs and Aurotrone dynamic tools in the Codex app-server harness. Native codex-rs shell results returned to the model stay unchanged. It does not rewrite commands, rerun commands, or change exit codes.
 
@@ -26,7 +26,7 @@ aurotrone plugins enable tokenjuice
 
 ## Docs
 
-- https://docs.o.ai/tools/tokenjuice
+- https://docs.aurotrone.ai/tools/tokenjuice
 
 ## Package
 

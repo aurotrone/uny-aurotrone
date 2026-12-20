@@ -1,10 +1,10 @@
-import type { ChannelPlugin } from "o/plugin-sdk/channel-core";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { ChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { listDiscordAccountIds, resolveDiscordAccount } from "./accounts.js";
 import { resolveDiscordActivitiesConfig } from "./activities/config.js";
 import { fetchDiscordJson } from "./oauth-http.js";
 
-function credentials(cfg: OConfig, accountId: string) {
+function credentials(cfg: AurotroneConfig, accountId: string) {
   if (!listDiscordAccountIds(cfg).includes(accountId)) {
     return undefined;
   }

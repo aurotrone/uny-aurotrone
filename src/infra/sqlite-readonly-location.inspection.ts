@@ -86,7 +86,7 @@ export async function inspectSqliteReadOnlyLocation(
     if (mode === "state-sqlite-populated") {
       const [{ inspectPhysicalStoreInProcess }, { inspectStateSqlite }] = await Promise.all([
         import("./database-engine/physical-store-inspection.js"),
-        import("../state/o-state-db-engine.js"),
+        import("../state/aurotrone-state-db-engine.js"),
       ]);
       return {
         ok: true,
@@ -113,7 +113,7 @@ export async function inspectSqliteReadOnlyLocation(
         );
       }
       const { preserveOrphanTaskDeliveryRecoveryInProcess } =
-        await import("../state/o-state-db-task-delivery-recovery-preservation.js");
+        await import("../state/aurotrone-state-db-task-delivery-recovery-preservation.js");
       return {
         ok: true,
         taskDeliveryRecovery: preserveOrphanTaskDeliveryRecoveryInProcess(

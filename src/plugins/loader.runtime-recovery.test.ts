@@ -9,11 +9,11 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { resetPluginStateStoreForTests } from "../plugin-state/plugin-state-store.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { observeMainThreadFs } from "../test-utils/main-thread-fs-spies.test-support.js";
 import {
@@ -30,7 +30,7 @@ import {
   callFixtureGatewayMethod,
 } from "./loader-fixture-builders.test-support.js";
 import type { PluginLoadOptions } from "./loader-types.js";
-import { loadOPlugins, acquirePluginRegistryForInspection } from "./loader.js";
+import { loadAurotronePlugins, acquirePluginRegistryForInspection } from "./loader.js";
 import {
   makePluginLoaderTempDir,
   resetPluginLoaderTestStateForTest,
@@ -77,7 +77,7 @@ describe("runtime recovery", () => {
   });
 
   function load(options: PluginLoadOptions) {
-    const registry = loadOPlugins({ activate: false, cache: false, ...options });
+    const registry = loadAurotronePlugins({ activate: false, cache: false, ...options });
     registries.push(registry);
     return registry;
   }
@@ -168,7 +168,7 @@ describe("runtime recovery", () => {
           }
         };`,
       });
-      const configWith = (marker = "original", fail = false): OConfig => ({
+      const configWith = (marker = "original", fail = false): AurotroneConfig => ({
         plugins: {
           allow: [id],
           slots: { memory: "none" },
@@ -178,9 +178,9 @@ describe("runtime recovery", () => {
       });
       const config = configWith();
       const context = { config, workspaceDir: root };
-      const manifestPath = path.join(plugin.dir, "o.plugin.json");
+      const manifestPath = path.join(plugin.dir, "aurotrone.plugin.json");
       const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
-      writeFixtureJson(plugin.dir, "o.plugin.json", {
+      writeFixtureJson(plugin.dir, "aurotrone.plugin.json", {
         ...manifest,
         contracts: { tools: ["recovery_inbound_probe"] },
       });
@@ -595,7 +595,7 @@ describe("module recovery", () => {
     const writeEntry = (value: number) =>
       fs.writeFileSync(
         entry,
-        `import { emptyPluginConfigSchema } from "o/plugin-sdk/plugin-entry";
+        `import { emptyPluginConfigSchema } from "aurotrone/plugin-sdk/plugin-entry";
        export const value: number = ${value};
        export const schema = emptyPluginConfigSchema().jsonSchema;`,
       );
@@ -671,7 +671,7 @@ describe("module recovery", () => {
 
 describe("main-thread inspection authority", () => {
   const PLUGIN_ID = "main-inspection-authority";
-  const authority = Symbol.for("o.test.mainInspectionAuthority");
+  const authority = Symbol.for("aurotrone.test.mainInspectionAuthority");
 
   type AuthoritySlot = {
     evaluations: number;
@@ -686,7 +686,7 @@ describe("main-thread inspection authority", () => {
     vi.restoreAllMocks();
     Reflect.deleteProperty(globalThis, authority);
     try {
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       resetPluginStateStoreForTests();
       resetPluginLoaderTestStateForTest();
     } finally {
@@ -721,7 +721,7 @@ describe("main-thread inspection authority", () => {
       type: "module",
       aurotrone: { extensions: ["./index.mjs"] },
     });
-    writeFixtureJson(pluginDir, "o.plugin.json", {
+    writeFixtureJson(pluginDir, "aurotrone.plugin.json", {
       id: PLUGIN_ID,
       configSchema: EMPTY_PLUGIN_SCHEMA,
       providers: ["fixture-provider"],
@@ -729,7 +729,7 @@ describe("main-thread inspection authority", () => {
     for (const [name, source] of Object.entries(files)) {
       fs.writeFileSync(path.join(pluginDir, name), source);
     }
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: {
         ownership: "explicit",
         defaults: { systemAgent: { agentId: "main" } },
@@ -806,7 +806,7 @@ describe("main-thread inspection authority", () => {
   it("reuses only published workspace code while preserving inspection authority and capture lifetime", async () => {
     await withInstalledEsmPlugin(
       {
-        "index.mjs": `const slot = (globalThis[Symbol.for("o.test.mainInspectionAuthority")] ??= {
+        "index.mjs": `const slot = (globalThis[Symbol.for("aurotrone.test.mainInspectionAuthority")] ??= {
   evaluations: 0, registrations: 0, effects: 0, gate: Promise.withResolvers(),
 });
 slot.evaluations++;

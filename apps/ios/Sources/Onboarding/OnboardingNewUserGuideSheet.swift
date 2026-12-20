@@ -3,8 +3,8 @@ import SwiftUI
 /// First-run help for people who installed the app without an Aurotrone Gateway yet.
 /// Onboarding offers it only while no Gateway has ever been saved on this device.
 struct OnboardingNewUserGuideSheet: View {
-    static let setupGuideURL = URL(string: "https://docs.o.ai/start/getting-started#pair-your-iphone-or-ipad")!
-    static let connectionHelpURL = URL(string: "https://docs.o.ai/platforms/ios#quick-start-pair-+-connect")!
+    static let setupGuideURL = URL(string: "https://docs.aurotrone.ai/start/getting-started#pair-your-iphone-or-ipad")!
+    static let connectionHelpURL = URL(string: "https://docs.aurotrone.ai/platforms/ios#quick-start-pair-+-connect")!
 
     @Environment(\.openURL) private var openURL
 
@@ -12,11 +12,11 @@ struct OnboardingNewUserGuideSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 Text("First, set up Aurotrone on a computer")
-                    .font(OType.title2)
+                    .font(AurotroneType.title2)
                     .fixedSize(horizontal: false, vertical: true)
 
                 Text("Aurotrone runs on a Mac, Windows or Linux computer you own. This app connects to it.")
-                    .font(OType.body)
+                    .font(AurotroneType.body)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 10)
@@ -44,7 +44,7 @@ struct OnboardingNewUserGuideSheet: View {
                     self.openURL(Self.connectionHelpURL)
                 } label: {
                     Text("Connection help")
-                        .font(OType.subheadSemiBold)
+                        .font(AurotroneType.subheadSemiBold)
                         .foregroundStyle(.primary)
                 }
                 .buttonStyle(.plain)
@@ -53,17 +53,17 @@ struct OnboardingNewUserGuideSheet: View {
                 VStack(spacing: 10) {
                     ShareLink(item: Self.setupGuideURL) {
                         Text("Send setup guide to my computer")
-                            .font(OType.subheadSemiBold)
+                            .font(AurotroneType.subheadSemiBold)
                     }
-                    .buttonStyle(OPrimaryActionButtonStyle())
+                    .buttonStyle(AurotronePrimaryActionButtonStyle())
 
                     Button {
                         self.openURL(Self.setupGuideURL)
                     } label: {
                         Text("Open setup guide")
-                            .font(OType.subheadSemiBold)
+                            .font(AurotroneType.subheadSemiBold)
                     }
-                    .buttonStyle(OSecondaryActionButtonStyle(height: 54))
+                    .buttonStyle(AurotroneSecondaryActionButtonStyle(height: 54))
                 }
                 .padding(.top, 36)
             }
@@ -83,24 +83,24 @@ private struct OnboardingNewUserGuideStep: View {
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
             Text(verbatim: "\(self.number)")
-                .font(OType.subheadSemiBold)
+                .font(AurotroneType.subheadSemiBold)
                 .foregroundStyle(.primary)
                 .frame(width: 30, height: 30)
                 .background {
                     Circle()
-                        .fill(OBrand.activationNeutralInsetSurface)
+                        .fill(AurotroneBrand.activationNeutralInsetSurface)
                 }
                 .overlay {
                     Circle()
-                        .stroke(OBrand.activationNeutralStroke, lineWidth: 0.6)
+                        .stroke(AurotroneBrand.activationNeutralStroke, lineWidth: 0.6)
                 }
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(self.title)
-                    .font(OType.subheadSemiBold)
+                    .font(AurotroneType.subheadSemiBold)
                 Text(self.detail)
-                    .font(OType.footnote)
+                    .font(AurotroneType.footnote)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }

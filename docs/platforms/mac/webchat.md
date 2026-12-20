@@ -241,21 +241,21 @@ configured `ws://`/`wss://` route or app-managed SSH tunnel in remote mode.
 ## Launch and debugging
 
 Run these from the repository root after `./scripts/package-mac-app.sh` builds
-`dist/O.app`.
+`dist/Aurotrone.app`.
 
 - Manual: menu bar → **Open Dashboard**.
-- Auto-open: `dist/O.app/Contents/MacOS/O --chat` (`--webchat` is a
+- Auto-open: `dist/Aurotrone.app/Contents/MacOS/Aurotrone --chat` (`--webchat` is a
   legacy alias).
 - Background automation:
 
   ```bash
-  dist/O.app/Contents/MacOS/O --no-activate --chat
+  dist/Aurotrone.app/Contents/MacOS/Aurotrone --no-activate --chat
   ```
 
   `--no-activate` keeps app windows behind the active app. Combine it with
   `--chat` or `--dashboard`; `--background-only` still suppresses automatic
   windows. Capture a window with `screencapture -l <windowId>`. Through Launch
-  Services, use `open -g -n dist/O.app --args --no-activate --chat`.
+  Services, use `open -g -n dist/Aurotrone.app --args --no-activate --chat`.
   Permission prompts, file dialogs, interactive Keychain access, and external
   navigation are deferred; relaunch without the flag for those.
 
@@ -279,7 +279,7 @@ Run these from the repository root after `./scripts/package-mac-app.sh` builds
 - Unread state clears after a session's history loads. Update all connected apps
   before relying on manual unread markers.
 - Offline storage: sessions and transcripts are cached per Gateway in
-  `~/Library/Application Support/O/databases/gateway-cache.sqlite`;
+  `~/Library/Application Support/Aurotrone/databases/gateway-cache.sqlite`;
   pending commands and routing state are in `client-state.sqlite` in the same
   directory.
 - Remote mode forwards only the Gateway WebSocket control port over SSH.

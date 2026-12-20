@@ -57,7 +57,7 @@ describe("plugin.approval.request delivery routing (real gateway)", () => {
     deleteTestEnvValue("AUROTRONE_GATEWAY_PASSWORD");
 
     tempHome = await fs.mkdtemp(
-      path.join(os.tmpdir(), "o-plugin-approval-turn-source-e2e-"),
+      path.join(os.tmpdir(), "aurotrone-plugin-approval-turn-source-e2e-"),
     );
     hookExecutionPath = path.join(tempHome, "approval-hook-executions.log");
     await fs.writeFile(hookExecutionPath, "");
@@ -93,7 +93,7 @@ describe("plugin.approval.request delivery routing (real gateway)", () => {
       }),
     );
     await fs.writeFile(
-      path.join(pluginDir, "o.plugin.json"),
+      path.join(pluginDir, "aurotrone.plugin.json"),
       JSON.stringify({
         id: "approval-route-probe",
         configSchema: { type: "object", additionalProperties: false },

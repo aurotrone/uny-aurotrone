@@ -231,7 +231,7 @@ struct DashboardSandboxNavigationTests {
         controller.dispatchNativeCommand(.newSession)
         // A previous same-URL document's queued notification is only a wakeup.
         _ = try await controller.webView.evaluateJavaScript(
-            "window.webkit.messageHandlers.oCommands.postMessage({type: 'commands-state'}); null")
+            "window.webkit.messageHandlers.aurotroneCommands.postMessage({type: 'commands-state'}); null")
         #expect(try await controller.webView.evaluateJavaScript("window.commands.length") as? Int == 0)
         #expect(controller._testPendingNativeCommands == [.newSession])
         _ = try await controller.webView.evaluateJavaScript("window.mountShell(); null")
@@ -315,7 +315,7 @@ struct DashboardSandboxNavigationTests {
         "https://widgets.example/mcp-app-sandbox%2f",
     ])
     func `sandbox navigation requires a trusted dashboard subframe`(_ address: String) throws {
-        let dashboard = try #require(URL(string: "https://o.example/control/"))
+        let dashboard = try #require(URL(string: "https://aurotrone.example/control/"))
         let sandbox = try #require(URL(string: address))
         #expect(ControlUIDocumentHost.shouldAllowNavigation(
             to: sandbox, dashboardURL: dashboard, isMainFrame: false, isTrustedDashboardSource: true))
@@ -330,14 +330,14 @@ struct DashboardSandboxNavigationTests {
         "custom://widgets.example/mcp-app-sandbox",
     ])
     func `sandbox navigation rejects unsafe schemes`(_ address: String) throws {
-        let dashboard = try #require(URL(string: "https://o.example/control/"))
+        let dashboard = try #require(URL(string: "https://aurotrone.example/control/"))
         let sandbox = try #require(URL(string: address))
         #expect(!ControlUIDocumentHost.shouldAllowNavigation(
             to: sandbox, dashboardURL: dashboard, isMainFrame: false, isTrustedDashboardSource: true))
     }
 
     @Test func `sandbox navigation rejects user information`() throws {
-        let dashboard = try #require(URL(string: "https://o.example/control/"))
+        let dashboard = try #require(URL(string: "https://aurotrone.example/control/"))
         var sandbox = try #require(URLComponents(string: "https://widgets.example/mcp-app-sandbox"))
         sandbox.user = "fixture-user"
         #expect(try !ControlUIDocumentHost.shouldAllowNavigation(
@@ -350,12 +350,12 @@ struct DashboardSandboxNavigationTests {
 
     @Test(arguments: ["/control/", "/team%20space/"])
     func `dashboard source trust preserves the browser pathname`(_ mountPath: String) throws {
-        let dashboard = try #require(URL(string: "https://o.example\(mountPath)"))
+        let dashboard = try #require(URL(string: "https://aurotrone.example\(mountPath)"))
         let descendant = try #require(URL(string: "chat", relativeTo: dashboard)?.absoluteURL)
         #expect(ControlUIDocumentHost.allowedPath(for: dashboard) == mountPath)
         #expect(ControlUIDocumentHost.isTrustedLinkSource(dashboard, dashboardURL: dashboard))
         #expect(ControlUIDocumentHost.isTrustedLinkSource(descendant, dashboardURL: dashboard))
-        let encodedSeparator = try #require(URL(string: "https://o.example\(mountPath.dropLast())%2Fchat"))
+        let encodedSeparator = try #require(URL(string: "https://aurotrone.example\(mountPath.dropLast())%2Fchat"))
         #expect(!ControlUIDocumentHost.isTrustedLinkSource(encodedSeparator, dashboardURL: dashboard))
     }
 

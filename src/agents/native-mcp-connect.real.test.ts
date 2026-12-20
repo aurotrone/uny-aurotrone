@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { connectMcpClient, disposeMcpClient } from "./mcp-client-lifecycle.js";
 import { McpStdioFrameDecoder } from "./mcp-stdio-frame-decoder.js";
-import { OStdioClientTransport } from "./mcp-stdio-transport.js";
+import { AurotroneStdioClientTransport } from "./mcp-stdio-transport.js";
 import { observeNativeMcpProbe } from "./native-mcp-connect.js";
 
 const require = createRequire(import.meta.url);
@@ -44,7 +44,7 @@ transport.onmessage = (message) => {
           { name: "probe-test", version: "1" },
           { versionNegotiation: { mode: legacy ? "legacy" : "auto" } },
         );
-        const transport = new OStdioClientTransport({
+        const transport = new AurotroneStdioClientTransport({
           command: process.execPath,
           args: [serverPath],
           ...(mode === "oversize" ? { decoder: new McpStdioFrameDecoder(128, "transport") } : {}),

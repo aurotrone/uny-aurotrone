@@ -7,7 +7,7 @@ import type { SubagentRunReadRecord } from "../agents/subagents/registry/subagen
 import type { SubagentRunRecord } from "../agents/subagents/registry/subagent-registry.types.js";
 import type { ExecutionIdentityInspectionQuery } from "../audit/execution-identity-inspection.types.js";
 import type { ChannelIngressReadCommand } from "../channels/message/ingress-queue-read-contract.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { CronScratchReadCommand } from "../cron/scratch-contract.js";
 import type { CronRunReceiptCurrentReadCommand } from "../cron/store/run-receipt.types.js";
 import type { PlacementGrantReadInput } from "../gateway/operator-approval-placement-grants.read.worker.js";
@@ -41,18 +41,18 @@ import type {
   GitHubPublicationReceiptTarget,
   RepositoryGitHubPublicationReceiptTarget,
 } from "./github-publication-read.types.js";
-import type { OAgentDatabaseRegistryReadResult } from "./o-agent-db-contract.js";
-import type { OStateDatabaseOptions } from "./o-state-db-contract.js";
+import type { AurotroneAgentDatabaseRegistryReadResult } from "./aurotrone-agent-db-contract.js";
+import type { AurotroneStateDatabaseOptions } from "./aurotrone-state-db-contract.js";
 import type {
   RegisteredStateReadCommand,
   RegisteredStateReadResult,
-} from "./o-state-read-operation-registry.js";
+} from "./aurotrone-state-read-operation-registry.js";
 import type {
-  prepareOStateReadSnapshotSource,
+  prepareAurotroneStateReadSnapshotSource,
   StateReadSnapshotSource,
-} from "./o-state-read-snapshot-source.js";
-import type { OStateWorkerContext } from "./o-state-worker-context.types.js";
-import type { OStateWorkerErrorPayload } from "./o-state-worker-error.js";
+} from "./aurotrone-state-read-snapshot-source.js";
+import type { AurotroneStateWorkerContext } from "./aurotrone-state-worker-context.types.js";
+import type { AurotroneStateWorkerErrorPayload } from "./aurotrone-state-worker-error.js";
 import type { RepositoryWorkspaceOwner } from "./session-repository-workspaces.types.js";
 import type { UserBackgroundReadCommand } from "./user-background.types.js";
 import type { UserProfileAvatarReadCommand } from "./user-profiles-avatar.types.js";
@@ -61,16 +61,16 @@ import type {
   CachedGitHubIdentityBinding,
 } from "./user-profiles.types.js";
 
-export type OStateReadSnapshotScope = RetainedReadScope & {
+export type AurotroneStateReadSnapshotScope = RetainedReadScope & {
   readSource(): StateReadSnapshotSource | undefined;
   prepareSource?: () => Promise<void>;
-  forkSource: Awaited<ReturnType<typeof prepareOStateReadSnapshotSource>>["forkSource"];
+  forkSource: Awaited<ReturnType<typeof prepareAurotroneStateReadSnapshotSource>>["forkSource"];
   recoverRollbackJournal: () => void;
   env: NodeJS.ProcessEnv;
   callerSignal?: AbortSignal;
 };
 
-export type StateReadScopeOptions = OStateDatabaseOptions & {
+export type StateReadScopeOptions = AurotroneStateDatabaseOptions & {
   admissionTimeoutMs?: number;
   allowStartupRollbackRecovery?: true;
   lazy?: boolean;
@@ -78,8 +78,8 @@ export type StateReadScopeOptions = OStateDatabaseOptions & {
   signal?: AbortSignal;
 };
 
-export type OStateReadLocation = {
-  context: OStateWorkerContext;
+export type AurotroneStateReadLocation = {
+  context: AurotroneStateWorkerContext;
   location: string;
   checkFreshAdmission: boolean;
   expectedIdentity?: string;
@@ -88,12 +88,12 @@ export type OStateReadLocation = {
   checkSnapshotRequirement?: true;
 };
 
-export type OStateReadAuthority = {
+export type AurotroneStateReadAuthority = {
   signal: AbortSignal;
   assertCurrent(this: void): void;
 };
 
-export type OStateReadCommand =
+export type AurotroneStateReadCommand =
   | TranscriptExportCommand
   | RegisteredStateReadCommand
   | { type: "localWorkspace.manifest"; input: LocalWorkspaceManifestInput }
@@ -173,7 +173,7 @@ export type OStateReadCommand =
   | { type: "agentDeletionJournal.status"; agentId: string }
   | { type: "agentDeletionJournal.retainedIds" }
   | { type: "sessionGroups.snapshot" }
-  | { type: "sessionGroups.members"; cfg: OConfig }
+  | { type: "sessionGroups.members"; cfg: AurotroneConfig }
   | { type: "onboardingRecommendations.read"; configKey: string }
   | { type: "userProfiles.reconcile"; profileId: string }
   | { type: "userProfiles.identity"; profileId: string }
@@ -254,7 +254,7 @@ export type OStateReadCommand =
       sessionIds: readonly string[];
       conflictBindings: readonly WorkerPlacementConflictBinding[];
     };
-export type OStateReadRequest = {
+export type AurotroneStateReadRequest = {
   context: SqliteWorkerStateContext;
   databasePath: string;
   location: string;
@@ -264,16 +264,16 @@ export type OStateReadRequest = {
   postgresSnapshot?: string;
   checkSnapshotRequirement?: true;
   exportPostgresSnapshot?: true;
-  command: OStateReadCommand;
+  command: AurotroneStateReadCommand;
 };
 type ReadResult<Reply> = Reply extends { ok: true } ? Omit<Reply, "ok" | "sourceAdmitted"> : Reply;
 
-export type OStateReadResult =
+export type AurotroneStateReadResult =
   | ReturnType<typeof import("../infra/update-run-status-snapshot.js").readUpdateRunStatusSnapshot>
   | ReadResult<
       ReturnType<
         Awaited<
-          ReturnType<typeof import("./o-state-read-handlers.js").prepareOStateRead>
+          ReturnType<typeof import("./aurotrone-state-read-handlers.js").prepareAurotroneStateRead>
         >
       >
     >
@@ -288,44 +288,44 @@ export type OStateReadResult =
     }
   | {
       type: "subagents.sessionList";
-      unavailable: { message: string; error: OStateWorkerErrorPayload | undefined };
+      unavailable: { message: string; error: AurotroneStateWorkerErrorPayload | undefined };
     }
   | { type: "subagents.restore"; count: number };
 
-export type OStateReadReply = (
-  | ({ ok: true; sourceAdmitted: true } & OStateReadResult)
+export type AurotroneStateReadReply = (
+  | ({ ok: true; sourceAdmitted: true } & AurotroneStateReadResult)
   | { ok: true; type: "admit" }
   | { ok: true; type: "source.snapshotRequired" }
   | {
       ok: true;
       type: "agentDatabaseRegistry.read";
       sourceAdmitted?: true;
-      result: OAgentDatabaseRegistryReadResult;
+      result: AurotroneAgentDatabaseRegistryReadResult;
     }
   | {
       ok: false;
       sourceAdmitted?: true;
       message: string;
-      error: OStateWorkerErrorPayload | undefined;
+      error: AurotroneStateWorkerErrorPayload | undefined;
     }
 ) & {
-  nativeCleanupFailure?: { error: OStateWorkerErrorPayload | undefined };
+  nativeCleanupFailure?: { error: AurotroneStateWorkerErrorPayload | undefined };
 };
 
-export type OStateReadOutcome =
-  | { value: Extract<OStateReadReply, { ok: true }> }
+export type AurotroneStateReadOutcome =
+  | { value: Extract<AurotroneStateReadReply, { ok: true }> }
   | { error: unknown; sourceAdmitted?: boolean };
 
-type OStateReadPhase = "before-read" | "read" | "unobserved";
-export type OStateReadReceipt = { phase: OStateReadPhase };
-export type OStateReadOptions = {
+type AurotroneStateReadPhase = "before-read" | "read" | "unobserved";
+export type AurotroneStateReadReceipt = { phase: AurotroneStateReadPhase };
+export type AurotroneStateReadOptions = {
   signal?: AbortSignal;
-  context?: OStateWorkerContext;
+  context?: AurotroneStateWorkerContext;
   current?: boolean;
   live?: true;
   preferIndependentWarmRead?: true;
   snapshotPreparation?: "awaited";
-  mapError?: (error: unknown, phase: OStateReadPhase) => unknown;
+  mapError?: (error: unknown, phase: AurotroneStateReadPhase) => unknown;
 } & (
   | {
       onChunk?: (value: unknown) => void;
@@ -346,7 +346,7 @@ export type RetainedReadScope = {
   close(): Promise<void>;
 };
 
-export type OStateReadOnlyDatabase = {
+export type AurotroneStateReadOnlyDatabase = {
   db: EngineConnection;
   path: string;
 };

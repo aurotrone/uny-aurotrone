@@ -1,4 +1,4 @@
-import OProtocol
+import AurotroneProtocol
 
 public struct GatewayAttachmentLimits: Sendable, Equatable {
     public static let legacyClientFallback = Self(maxBytes: frameSafeMaxBytes(), maxImageBytes: 5_000_000)

@@ -272,7 +272,7 @@ it.each(
 it("retires idle history workers under critical pressure after active scopes release custody", async () => {
   const clock = vi.spyOn(performance, "now").mockReturnValue(0);
   useAdmittedHistoryReader();
-  const pressure = channel("o.memory.critical");
+  const pressure = channel("aurotrone.memory.critical");
   const request = input();
   const retirement = createDeferredCore();
   const unregistered = createDeferredCore();

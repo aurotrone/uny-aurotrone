@@ -1,9 +1,9 @@
 import path from "node:path";
 import { expect, it } from "vitest";
-import { closeOAgentDatabasesAsync } from "../../state/o-agent-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
-import type { OConfig } from "../types.o.js";
+import type { AurotroneConfig } from "../types.aurotrone.js";
 import { runSessionsCleanup } from "./cleanup-service.js";
 import { appendUserMessage } from "./cleanup-service.test-support.js";
 import {
@@ -13,8 +13,8 @@ import {
 } from "./session-accessor.js";
 
 it("preserves binding-routed DM sessions and history across cleanup and reopening", async () => {
-  await withOTestState({}, async (state) => {
-    const cfg: OConfig = {
+  await withAurotroneTestState({}, async (state) => {
+    const cfg: AurotroneConfig = {
       agents: { entries: { main: {}, other: {} } },
       session: {
         dmScope: "main",
@@ -109,7 +109,7 @@ it("preserves binding-routed DM sessions and history across cleanup and reopenin
     }
     const applied = await cleanup(false);
     expect(applied.appliedSummaries[0]?.dmScopeRetired).toBe(retired.length);
-    await closeOAgentDatabasesAsync(state.root);
+    await closeAurotroneAgentDatabasesAsync(state.root);
     for (const key of retained) {
       expect(loadSessionEntry(scope(key))?.sessionId).toBe(sessionId(key));
       expect(loadTranscriptEventsSync({ ...scope(key), sessionId: sessionId(key) })).toEqual(

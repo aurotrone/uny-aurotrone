@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { removeModelAuthProfileSelections } from "./auth-logout-selections.js";
 
 describe("utility model auth selection cleanup", () => {
   it("strips removed profiles throughout a utility chain and preserves independent agent pins", () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: {
         defaults: {
           utilityModel: {

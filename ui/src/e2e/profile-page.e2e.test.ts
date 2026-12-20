@@ -81,14 +81,14 @@ suite.define(() => {
     page: Page,
     methodResponses: Record<string, unknown> = {},
     presenceUsers = testPresenceUsers,
-    AurotroneIdEnabled = false,
+    openAuroIdEnabled = false,
   ) {
     const scenario: ControlUiMockGatewayScenario = {
       basePath,
       presenceUsers,
       featureMethods: [
         ...defaultControlUiFeatureMethods,
-        ...(AurotroneIdEnabled ? ["oId.status", "oId.account"] : []),
+        ...(openAuroIdEnabled ? ["aurotroneId.status", "aurotroneId.account"] : []),
       ],
       methodResponses: {
         "users.self": { profile: testProfile },
@@ -100,13 +100,13 @@ suite.define(() => {
       },
     };
     const gateway = await installMockGateway(page, scenario);
-    if (AurotroneIdEnabled) {
+    if (openAuroIdEnabled) {
       await page.route("**" + CONTROL_UI_BOOTSTRAP_CONFIG_PATH, (route) =>
         route.fulfill({
           contentType: "application/json",
           body: JSON.stringify({
             ...createControlUiMockBootstrapConfig(scenario),
-            oIdEnabled: true,
+            aurotroneIdEnabled: true,
           }),
         }),
       );
@@ -121,7 +121,7 @@ suite.define(() => {
       const gateway = await openProfilePage(
         page,
         {
-          "oId.status": {
+          "aurotroneId.status": {
             status: { state: "on" },
             link: { linked: true, hostname: "studio-test.auros.example.test" },
             channel: "tunnel",
@@ -129,7 +129,7 @@ suite.define(() => {
             remoteAccessSetup: null,
             services: { issuerUrl: null, discoveryUrl: null, loaderDomain: null },
           },
-          "oId.account": { linked: [{ email: "test@example.com", owner: true }] },
+          "aurotroneId.account": { linked: [{ email: "test@example.com", owner: true }] },
         },
         testPresenceUsers,
         true,
@@ -137,9 +137,9 @@ suite.define(() => {
       const identity = page.locator("#settings-profile-identity");
       await expect(identity.getByText("Aurotrone ID", { exact: true })).toBeVisible();
       await expect(identity.getByText("Loading…", { exact: true })).toHaveCount(0);
-      await screenshot(page, "o-id-tunnel.png");
+      await screenshot(page, "aurotrone-id-tunnel.png");
       await expect(identity).toContainText("test@example.com · Owner of studio");
-      await gateway.waitForRequest("oId.account", { match: { action: "link_status" } });
+      await gateway.waitForRequest("aurotroneId.account", { match: { action: "link_status" } });
       await expect(identity.getByRole("button", { name: "Unlink", exact: true })).toHaveCount(0);
       await expect(
         identity.getByRole("button", { name: "Link Aurotrone ID", exact: true }),
@@ -287,7 +287,7 @@ suite.define(() => {
         "img-src 'self' data: blob:",
       );
 
-      const profileAvatar = el("#settings-profile-identity o-viewer-avatar img");
+      const profileAvatar = el("#settings-profile-identity aurotrone-viewer-avatar img");
       await profileAvatar.waitFor({ timeout: 10_000 });
       const imageUrl = await profileAvatar.getAttribute("src");
       expect(imageUrl).toMatch(/^blob:/u);
@@ -301,7 +301,7 @@ suite.define(() => {
       ).toBe(false);
 
       await page.getByRole("button", { name: "Back to app" }).click();
-      const sidebarAvatar = el(".sidebar-identity-card o-viewer-avatar img");
+      const sidebarAvatar = el(".sidebar-identity-card aurotrone-viewer-avatar img");
       await sidebarAvatar.waitFor({ timeout: 10_000 });
       await expect.poll(() => avatarRequests.length).toBe(1);
       expect(avatarRequests[0]).toEqual({
@@ -376,9 +376,9 @@ suite.define(() => {
       });
       const discord = page.locator("#settings-profile-identity .settings-row").filter({
         has: page.locator(".settings-row__title", { hasText: "Discord account" }),
-        hasNot: page.locator("o-select-picker"),
+        hasNot: page.locator("aurotrone-select-picker"),
       });
-      const account = page.locator("o-select-picker").filter({
+      const account = page.locator("aurotrone-select-picker").filter({
         has: page.getByRole("button", { name: /^Discord account:/u }),
       });
       await expect(discord).toContainText("Verified");

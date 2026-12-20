@@ -2,11 +2,11 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { setTimeout as delay } from "node:timers/promises";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { toErrorObject } from "o/plugin-sdk/error-runtime";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeMock } from "o/plugin-sdk/plugin-test-runtime";
-import { upsertAuthProfileAsync } from "o/plugin-sdk/provider-auth";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { upsertAuthProfileAsync } from "aurotrone/plugin-sdk/provider-auth";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   executeGoogleResearch,
@@ -59,7 +59,7 @@ it.skipIf(!live)(
         keyRef: { source: "env", provider: "default", id: keyName },
       },
     });
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       auth: { profiles: { [profileId]: { provider: "google", mode: "api_key" } } },
     };
     activateSecretsRuntimeSnapshot(

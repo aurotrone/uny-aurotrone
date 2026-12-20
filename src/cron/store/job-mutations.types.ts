@@ -31,7 +31,7 @@ type CronJobMutationOptions = Pick<
   offerOwnerProfileId?: string | null;
   expectedOfferedOwner?: string;
   requireOwnerReauthorization?: true;
-  reauthorizeOId?: true;
+  reauthorizeAurotroneId?: true;
   operatorSourceCaptured?: true;
   adoptPersonalOwner?: CronStoredJob["owner"];
   captured: boolean;
@@ -53,10 +53,10 @@ export type CronReauthorizationResult = {
 };
 
 export type CronJobMutation =
-  | { kind: "reauthorize-o-id"; jobs: CronReauthorization[] }
+  | { kind: "reauthorize-aurotrone-id"; jobs: CronReauthorization[] }
   | {
-      kind: "suspend-o-id";
-      lineage: import("../service/o-id-impact.js").OIdScheduleLineage;
+      kind: "suspend-aurotrone-id";
+      lineage: import("../service/aurotrone-id-impact.js").AurotroneIdScheduleLineage;
     }
   | {
       kind: "add";

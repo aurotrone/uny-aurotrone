@@ -98,7 +98,7 @@ import {
 import * as responsesJsonProjection from "./openai-responses-json-projection.js";
 
 const initialHost = getAiTransportHost();
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-responses-transcript-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-responses-transcript-");
 const model = makeProviderModel("openai-responses", "openai", "gpt-5.6-luna", {
   name: "GPT-5.6 Luna",
   baseUrl: "https://api.openai.com/v1",
@@ -182,7 +182,7 @@ async function run(
     reasoningEffort?: "low" | "medium" | "high";
     transport?: "sse" | "websocket-cached";
     asyncToolExecution?: boolean;
-    oCodeModeToolSurface?: boolean;
+    aurotroneCodeModeToolSurface?: boolean;
   },
   requestModel: Model = model,
 ): Promise<AssistantMessage> {
@@ -195,7 +195,7 @@ async function run(
     transport: options.transport ?? "sse",
     reasoningEffort: options.reasoningEffort ?? "low",
     asyncToolExecution: options.asyncToolExecution,
-    oCodeModeToolSurface: options.oCodeModeToolSurface,
+    aurotroneCodeModeToolSurface: options.aurotroneCodeModeToolSurface,
     onPayload: options.onPayload,
     signal: options.signal,
   } as never);
@@ -218,17 +218,17 @@ describe("native OpenAI Responses SSE continuation", () => {
           turn += 1;
           return {
             headers: {
-              "x-o-session-id": context.sessionId ?? "",
-              "x-o-turn-id": `turn-${turn}`,
-              "x-o-turn-attempt": "1",
+              "x-aurotrone-session-id": context.sessionId ?? "",
+              "x-aurotrone-turn-id": `turn-${turn}`,
+              "x-aurotrone-turn-attempt": "1",
             },
             metadata: {
-              o_session_id: context.sessionId ?? "",
-              o_turn_id: `turn-${turn}`,
-              o_turn_attempt: "1",
-              o_transport: context.transport,
+              aurotrone_session_id: context.sessionId ?? "",
+              aurotrone_turn_id: `turn-${turn}`,
+              aurotrone_turn_attempt: "1",
+              aurotrone_transport: context.transport,
             },
-            websocket: { headers: { "x-o-session-id": context.sessionId ?? "" } },
+            websocket: { headers: { "x-aurotrone-session-id": context.sessionId ?? "" } },
           };
         },
       },
@@ -295,7 +295,7 @@ describe("native OpenAI Responses SSE continuation", () => {
       }
       const result = await stream.result();
       expect(result.stopReason).toBe("stop");
-      expect(result).toHaveProperty("oResponsesInputReplay.reasoning.prefixHash");
+      expect(result).toHaveProperty("aurotroneResponsesInputReplay.reasoning.prefixHash");
       return result;
     };
     messages.push(freezeJsonSnapshot(await request()), freezeJsonSnapshot(userMessage("next", 2)));
@@ -325,7 +325,7 @@ describe("native OpenAI Responses SSE continuation", () => {
     const firstUser = userMessage(history, 1);
     configureAiTransportHost({ ...getAiTransportHost(), requiresManagedTransport: () => true });
     const first = await run({ messages: [firstUser] }, { onPayload }, astra);
-    expect(first).toHaveProperty("oResponsesInputReplay.reasoning.prefixHash");
+    expect(first).toHaveProperty("aurotroneResponsesInputReplay.reasoning.prefixHash");
     cleanupSessionResources();
     configureAiTransportHost({ ...getAiTransportHost(), requiresManagedTransport: () => false });
     const hashUpdate = vi.spyOn(Hash.prototype, "update");
@@ -341,7 +341,7 @@ describe("native OpenAI Responses SSE continuation", () => {
           ([value]) => typeof value === "string" && value.includes(history),
         ),
       ).toHaveLength(1);
-      expect(result).toHaveProperty("oResponsesInputReplay.reasoning.prefixHash");
+      expect(result).toHaveProperty("aurotroneResponsesInputReplay.reasoning.prefixHash");
       expect(sseState.requests[1]?.input).toHaveLength(3);
     } finally {
       hashUpdate.mockRestore();
@@ -412,7 +412,7 @@ describe("native OpenAI Responses SSE continuation", () => {
     const request = sseState.requests[1] as responsesContinuation.ResponsesContinuationRequest;
     const terminal = completedEvent("resp_prefix_2", "second answer").response.output;
     expect(second).toHaveProperty(
-      "oResponsesInputReplay.reasoning.prefixHash",
+      "aurotroneResponsesInputReplay.reasoning.prefixHash",
       responsesContinuation.responsesContinuationPrefixFingerprint(request.input ?? [], terminal),
     );
     expect(request.input).toHaveProperty("0.content.0.text", text);
@@ -493,8 +493,8 @@ describe("native OpenAI Responses SSE continuation", () => {
 
       expect(second.stopReason).toBe("stop");
       expect(sseState.clientHeaders).toMatchObject([
-        { "x-o-turn-id": "turn-1" },
-        { "x-o-turn-id": "turn-2" },
+        { "x-aurotrone-turn-id": "turn-1" },
+        { "x-aurotrone-turn-id": "turn-2" },
       ]);
       expect(sseState.clientHeaders.map((headers) => headers.session_id)).toEqual([
         "session-1",
@@ -617,7 +617,7 @@ describe("native OpenAI Responses SSE continuation", () => {
         cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
       },
       content: [{ type: "toolCall" as const, id: `call_${id}`, name: "lookup", arguments: {} }],
-      oResponsesInputReplay: {
+      aurotroneResponsesInputReplay: {
         timing: {
           ...buildProviderReplayContext(requestModel, {
             sessionId: scenario === "other session" && id === "original" ? "other" : "session-1",
@@ -711,16 +711,16 @@ describe("native OpenAI Responses SSE continuation", () => {
         timestamp: 2,
       });
       if (scenario !== "unmarked yield") {
-        marker("o.sessions_yield");
+        marker("aurotrone.sessions_yield");
       }
       add(userMessage("wake"));
-      marker("o.runtime-context");
+      marker("aurotrone.runtime-context");
       const error = {
         ...last,
         stopReason: "error" as const,
         content: scenario === "partial error" ? last.content : [],
         responseId: undefined,
-        oResponsesInputReplay: undefined,
+        aurotroneResponsesInputReplay: undefined,
       };
       add(error);
       marker("run-failed-before-reply");
@@ -731,7 +731,7 @@ describe("native OpenAI Responses SSE continuation", () => {
       add(assistant("resumed"));
       add({
         role: "custom",
-        customType: scenario === "unknown custom" ? "unrelated" : "o.nested-tool.v1",
+        customType: scenario === "unknown custom" ? "unrelated" : "aurotrone.nested-tool.v1",
         display: false,
         content: "activity",
         timestamp: 3,
@@ -765,7 +765,7 @@ describe("native OpenAI Responses SSE continuation", () => {
         ...last,
         content: [],
         responseId: undefined,
-        oResponsesInputReplay: undefined,
+        aurotroneResponsesInputReplay: undefined,
         stopReason: "error" as const,
         errorMessage: "rejected",
       };
@@ -775,7 +775,7 @@ describe("native OpenAI Responses SSE continuation", () => {
     const convert = vi.fn(host.transformTransportMessages);
     configureAiTransportHost({ ...host, transformTransportMessages: convert });
     if (scenario.startsWith("fixed reply")) {
-      const { oResponsesInputReplay: _timing, ...fixed } = last;
+      const { aurotroneResponsesInputReplay: _timing, ...fixed } = last;
       const redactsAmbiguous =
         scenario === "fixed reply with final policy redacting ambiguous assistant" ||
         scenario === "fixed reply with final policy copying truncated text";
@@ -837,7 +837,7 @@ describe("native OpenAI Responses SSE continuation", () => {
         : userMessage("continue"),
     );
     if (scenario === "fixed reply rebuilt without trailing commentary") {
-      const { oResponsesInputReplay: _timing, ...commentary } = last;
+      const { aurotroneResponsesInputReplay: _timing, ...commentary } = last;
       messages.push({
         ...commentary,
         responseId: "progress",
@@ -857,7 +857,7 @@ describe("native OpenAI Responses SSE continuation", () => {
         ...last,
         responseId: "fixed",
         stopReason: "length" as const,
-        oResponsesInputReplay: {
+        aurotroneResponsesInputReplay: {
           afterResponseId: "two",
           before: [
             responsesInputFingerprint({
@@ -903,10 +903,10 @@ describe("native OpenAI Responses SSE continuation", () => {
           item.role === "assistant" && item.responseId === "two"
             ? {
                 ...last,
-                oResponsesInputReplay: {
-                  ...last.oResponsesInputReplay,
+                aurotroneResponsesInputReplay: {
+                  ...last.aurotroneResponsesInputReplay,
                   timing: {
-                    ...last.oResponsesInputReplay.timing,
+                    ...last.aurotroneResponsesInputReplay.timing,
                     items: [
                       {
                         index: 0,
@@ -2039,7 +2039,7 @@ describe("native OpenAI Responses SSE continuation", () => {
         { messages: [userMessage("call", 1)], tools: [functionTool("exec"), functionTool("wait")] },
         {
           asyncToolExecution: enabled,
-          oCodeModeToolSurface: codeMode,
+          aurotroneCodeModeToolSurface: codeMode,
           onPayload: (payload) => ({
             ...payload,
             ...(multiAgent ? { multi_agent: { enabled: true } } : {}),

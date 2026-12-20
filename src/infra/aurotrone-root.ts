@@ -1,29 +1,29 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { getPluginCache } from "../plugins/plugin-cache.js";
-import { AurotroneRootFs, AurotroneRootFsSync } from "./o-root.fs.runtime.js";
+import { openAuroRootFs, openAuroRootFsSync } from "./aurotrone-root.fs.runtime.js";
 import { resolvePackageReleaseSlotForRootSync } from "./package-release-slot-path.js";
 import { runtimeProcessExternalPackageEntrypoints } from "./runtime-process-manifest.js";
 
 type PackageRootOptions = { cwd?: string; argv1?: string; moduleUrl?: string };
 
 const PNPM_VERSIONED_AUROTRONE_ENTRY_PATTERN =
-  /^(.*?)([\\/])node_modules\2\.pnpm\2o@[^\\/]+\2node_modules\2o\2.+$/;
+  /^(.*?)([\\/])node_modules\2\.pnpm\2aurotrone@[^\\/]+\2node_modules\2aurotrone\2.+$/;
 
-export function rewritePnpmVersionedOEntryPath(entryPath: string): string {
+export function rewritePnpmVersionedAurotroneEntryPath(entryPath: string): string {
   return entryPath.replace(
     PNPM_VERSIONED_AUROTRONE_ENTRY_PATTERN,
-    `$1$2node_modules$2o$2${runtimeProcessExternalPackageEntrypoints.cliLauncher}`,
+    `$1$2node_modules$2aurotrone$2${runtimeProcessExternalPackageEntrypoints.cliLauncher}`,
   );
 }
 
-export function resolveOInstallationRootSync(
+export function resolveAurotroneInstallationRootSync(
   runningRoot: string,
   argv1: string | undefined,
 ): string {
   const launcherRoot = argv1 ? findPackageRootSync(path.dirname(path.resolve(argv1))) : null;
   const pnpmRoot = path.dirname(
-    rewritePnpmVersionedOEntryPath(
+    rewritePnpmVersionedAurotroneEntryPath(
       path.join(runningRoot, runtimeProcessExternalPackageEntrypoints.cliLauncher),
     ),
   );
@@ -33,7 +33,7 @@ export function resolveOInstallationRootSync(
     }
     try {
       if (
-        AurotroneRootFsSync.realpathSync(candidate) === AurotroneRootFsSync.realpathSync(runningRoot)
+        openAuroRootFsSync.realpathSync(candidate) === openAuroRootFsSync.realpathSync(runningRoot)
       ) {
         return candidate;
       }
@@ -56,7 +56,7 @@ async function readPackageName(dir: string, signal?: AbortSignal): Promise<strin
   }
   try {
     const name = parsePackageName(
-      await AurotroneRootFs.readFile(packageJsonPath, { encoding: "utf-8", signal }),
+      await openAuroRootFs.readFile(packageJsonPath, { encoding: "utf-8", signal }),
     );
     signal?.throwIfAborted();
     packageNameCache.set(packageJsonPath, name);
@@ -75,7 +75,7 @@ function readPackageNameSync(dir: string): string | null {
     return packageNameCache.get(packageJsonPath) ?? null;
   }
   try {
-    const name = parsePackageName(AurotroneRootFsSync.readFileSync(packageJsonPath, "utf-8"));
+    const name = parsePackageName(openAuroRootFsSync.readFileSync(packageJsonPath, "utf-8"));
     packageNameCache.set(packageJsonPath, name);
     return name;
   } catch {
@@ -120,7 +120,7 @@ function candidateDirsFromArgv1(argv1: string): string[] {
   const candidates: string[] = [];
 
   try {
-    const resolved = AurotroneRootFsSync.realpathSync(normalized);
+    const resolved = openAuroRootFsSync.realpathSync(normalized);
     if (resolved !== normalized) {
       candidates.push(path.dirname(resolved));
     }
@@ -154,7 +154,7 @@ function preparePackageRootSearch(opts: PackageRootOptions, preserveInventory: b
   };
 }
 
-export async function resolveOPackageRoot(
+export async function resolveAurotronePackageRoot(
   opts: PackageRootOptions & { signal?: AbortSignal; checkDeadline?: () => void },
 ): Promise<string | null> {
   opts.signal?.throwIfAborted();
@@ -173,7 +173,7 @@ export async function resolveOPackageRoot(
   return search.complete(null);
 }
 
-export function resolveOPackageRootsSync(opts: PackageRootOptions): string[] {
+export function resolveAurotronePackageRootsSync(opts: PackageRootOptions): string[] {
   const candidates = buildCandidates(opts);
   const cacheKey = candidates.join("\0");
   const searches = getPluginCache().sdk.packageSearches;
@@ -194,7 +194,7 @@ export function resolveOPackageRootsSync(opts: PackageRootOptions): string[] {
   return [...roots];
 }
 
-export function resolveOPackageRootSync(opts: PackageRootOptions): string | null {
+export function resolveAurotronePackageRootSync(opts: PackageRootOptions): string | null {
   const search = preparePackageRootSearch(opts, false);
   if (search.first !== undefined) {
     return search.first;

@@ -17,9 +17,9 @@ import {
 import { createOpenAiResponsesModelConfig } from "../../test/helpers/openai-responses-model-fixture.js";
 import { writeOpenAiResponsesSse } from "../../test/helpers/openai-responses-sse.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../test/helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../test/helpers/aurotrone-test-instance.js";
 
 const ABORT_CAUSE = "session_status tool validation failed: invalid arguments";
 const modelId = "gpt-acp-abort-cause";
@@ -43,7 +43,7 @@ it(
   "shows the carried tool-validation cause before cancelled settlement",
   { timeout: 120_000 },
   async ({ signal }) => {
-    let instance: OTestInstance | undefined;
+    let instance: AurotroneTestInstance | undefined;
     let acpProcess: ChildProcessWithoutNullStreams | undefined;
     let acpClosed = Promise.resolve();
     let providerRequestCount = 0;
@@ -70,7 +70,7 @@ it(
       defaults.workspace = process.cwd();
       defaults.models = { [modelRef]: { params: { transport: "sse", openaiWsWarmup: false } } };
       config.tools = { codeMode: { enabled: false }, toolSearch: false };
-      instance = await createOTestInstance({
+      instance = await createAurotroneTestInstance({
         name: "acp-abort-cause",
         config,
         env: {

@@ -208,7 +208,11 @@ function PaletteSearch(props: {
         ? t("palette.searchFailed")
         : current().sessionSearchPartial
           ? t("palette.searchPartial")
-          : null,
+          : current().sessionSearchTruncation === "more"
+            ? t("palette.searchMore")
+            : current().sessionSearchTruncation === "none-recent"
+              ? t("palette.searchNoneRecent")
+              : null,
     ].filter((notice): notice is string => Boolean(notice));
   const searchSettled = () =>
     Boolean(current().searchQuery.trim()) &&
@@ -428,7 +432,7 @@ export function CommandPaletteView(props: { readProps: () => CommandPaletteProps
     (current().draft.hasPrompt ? undefined : t("palette.promptRequired"));
   return (
     <>
-      <o-modal-dialog
+      <aurotrone-modal-dialog
         prop:initialFocus={() => initialInput}
         native-browser-backdrop
         class="cmd-palette-overlay palette"
@@ -576,7 +580,7 @@ export function CommandPaletteView(props: { readProps: () => CommandPaletteProps
                     <PaletteSessionModel draft={current().draft} revision={current()} />
                   </div>
                   <div class="agent-chat__composer-actions">
-                    <o-tooltip prop:content={reason()} placement="bottom-end">
+                    <aurotrone-tooltip prop:content={reason()} placement="bottom-end">
                       <Show when={!reason()}>
                         <span slot="content">
                           <ShortcutHint
@@ -606,7 +610,7 @@ export function CommandPaletteView(props: { readProps: () => CommandPaletteProps
                           <Icon name="loader" />
                         </Show>
                       </button>
-                    </o-tooltip>
+                    </aurotrone-tooltip>
                   </div>
                 </div>
               </div>
@@ -650,7 +654,7 @@ export function CommandPaletteView(props: { readProps: () => CommandPaletteProps
             </Show>
           </CommandPaletteDock>
         </div>
-      </o-modal-dialog>
+      </aurotrone-modal-dialog>
       <PaletteSessionAuxiliary draft={current().draft} revision={current()} />
       <ImageLightboxItemView item={image()} onClose={() => setImage(null)} />
     </>

@@ -17,7 +17,7 @@ describe("aurotrone probes", () => {
   });
 
   it("distinguishes a missing command from an unsuccessful version probe", async () => {
-    expect(await probeLocalCommand("o-test-missing-command-703e8602")).toMatchObject({
+    expect(await probeLocalCommand("aurotrone-test-missing-command-703e8602")).toMatchObject({
       found: false,
       failure: "not-found",
     });

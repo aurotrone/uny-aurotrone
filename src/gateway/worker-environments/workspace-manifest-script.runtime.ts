@@ -23,7 +23,7 @@ type CaptureWitness = {
   stdout: string;
 };
 let previousCapture: CaptureWitness | undefined;
-const captureDiagnostics = channel("o.workspace.capture.step");
+const captureDiagnostics = channel("aurotrone.workspace.capture.step");
 const digest = (bytes: string | Buffer) => createHash("sha256").update(bytes).digest("hex");
 const keyFor = (input: CaptureInput, memo = input.memo) =>
   digest(JSON.stringify([input.argv, input.home, input.maxHashMemoBytes, memo]));

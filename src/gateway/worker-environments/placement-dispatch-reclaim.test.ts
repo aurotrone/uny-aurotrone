@@ -5,9 +5,9 @@ import { setRuntimeConfigSnapshot } from "../../config/io.js";
 import { runSessionMutation } from "../../sessions/session-controller.lifecycle.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import {
-  openOStateDatabase,
-  type OStateDatabase,
-} from "../../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  type AurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { useStateDatabaseTempDirs } from "../../test-utils/state-database-temp-dirs.js";
 import { coordinateWorkerPlacementDispatch } from "./placement-dispatch-coordinator.js";
 import {
@@ -34,13 +34,13 @@ const it = createCommandTest();
 
 describe("worker placement dispatch reclaim", () => {
   let root: string;
-  let database: OStateDatabase;
+  let database: AurotroneStateDatabase;
   let placementStore: PlacementStore;
 
   beforeEach(async () => {
     setRuntimeConfigSnapshot({});
-    root = tempDirs.make("o-dispatch-");
-    database = openOStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+    root = tempDirs.make("aurotrone-dispatch-");
+    database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
     placementStore = createWorkerSessionPlacementStore({ database, now: () => 1_000 });
   });
 
@@ -171,7 +171,7 @@ describe("worker placement dispatch reclaim", () => {
   it("orders activation and fenced reclaim while retaining a keep-local conflict", async () => {
     const priorConflict = {
       paths: ["notes.md"],
-      stagedResultRef: "refs/o/worker-results/prior-conflict",
+      stagedResultRef: "refs/aurotrone/worker-results/prior-conflict",
     };
     const harness = await unchangedHarness({ priorWorkspaceResultConflict: priorConflict });
     await expect(harness.service.dispatch(REQUEST)).resolves.toMatchObject({
@@ -442,7 +442,7 @@ describe("worker placement dispatch reclaim", () => {
     expectPlacement(placementStore, "reclaimed", {
       workspaceResultConflict: {
         paths: ["src/local.ts"],
-        stagedResultRef: expect.stringMatching(/^refs\/o\/worker-results\/reclaim-/u),
+        stagedResultRef: expect.stringMatching(/^refs\/aurotrone\/worker-results\/reclaim-/u),
         totalCount: 1,
       },
     });
@@ -452,7 +452,7 @@ describe("worker placement dispatch reclaim", () => {
       sessionKey: REQUEST.sessionKey,
       agentId: REQUEST.agentId,
       paths: ["src/local.ts"],
-      stagedResultRef: expect.stringMatching(/^refs\/o\/worker-results\/reclaim-/u),
+      stagedResultRef: expect.stringMatching(/^refs\/aurotrone\/worker-results\/reclaim-/u),
       totalCount: 1,
     });
     expect(await placementStore.listPendingWorkspaceResultsAsync()).toEqual([]);
@@ -519,7 +519,7 @@ describe("worker placement dispatch reclaim", () => {
       await placementStore.markWorkspaceResultPending(claim);
       placementStore.recordWorkspaceResultConflict(claim, {
         paths: ["conflicted.txt"],
-        stagedResultRef: `refs/o/worker-results/${claim.claimId}`,
+        stagedResultRef: `refs/aurotrone/worker-results/${claim.claimId}`,
       });
       await placementStore.acceptWorkspaceResult(claim);
       await placementStore.completeWorkspaceResultAndReleaseTurn(claim);
@@ -721,7 +721,7 @@ describe("worker placement dispatch reclaim", () => {
       const writeFailure = failure.startsWith("write");
       const priorConflict = {
         paths: [writeFailure && afterApply ? "notes.md" : "data.txt"],
-        stagedResultRef: "refs/o/worker-results/prior-conflict",
+        stagedResultRef: "refs/aurotrone/worker-results/prior-conflict",
       };
       const harness = await createHarness(database, placementStore, {
         ...(failure !== "lease-after" ? { priorWorkspaceResultConflict: priorConflict } : {}),

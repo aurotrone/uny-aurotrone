@@ -32,9 +32,9 @@ const GLOBAL_PRUNE_INTERVAL_MS = 5_000;
 
 function getState(): SkipCacheState {
   const globalStore = globalThis as typeof globalThis & {
-    oFallbackSkipCacheState?: SkipCacheState;
+    aurotroneFallbackSkipCacheState?: SkipCacheState;
   };
-  return (globalStore.oFallbackSkipCacheState ??= {
+  return (globalStore.aurotroneFallbackSkipCacheState ??= {
     buckets: new Map(),
     lastGlobalPruneAtMs: 0,
   });

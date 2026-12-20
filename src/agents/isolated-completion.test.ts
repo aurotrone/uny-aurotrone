@@ -1,6 +1,6 @@
 import { performance } from "node:perf_hooks";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { AgentRunDelegatedAuthority } from "../infra/agent-run-registry.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
 import { expectNoCalls } from "../test-utils/mock-call-assertions.js";
@@ -125,7 +125,7 @@ function pausedHarness(stage: PreparationStage, version: "v1" | "v2" = "v2") {
 it.each([false, true])(
   "routes an automatic utility completion with provider auth=%s",
   async (auth) => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: {
         defaults: {
           model: "anthropic/claude-opus-5",
@@ -382,7 +382,7 @@ describe("runIsolatedCompletion", () => {
         provider: "claude-cli",
         modelProvider: "anthropic",
         isolatedCompletion: true,
-        cliToolAvailability: { native: [], Aurotrone: [] },
+        cliToolAvailability: { native: [], openAuro: [] },
       });
     },
   );
@@ -617,7 +617,7 @@ describe("runIsolatedCompletion", () => {
         executionMode: "side-question",
         isolatedCompletion: true,
         disableTools: true,
-        cliToolAvailability: { native: [], Aurotrone: [] },
+        cliToolAvailability: { native: [], openAuro: [] },
         isolatedCompletionPurpose: purpose ?? "isolated-completion",
         disableCliLiveSession: true,
         timeoutMs: expect.any(Number),

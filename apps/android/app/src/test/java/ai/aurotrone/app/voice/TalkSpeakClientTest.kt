@@ -1,8 +1,8 @@
-package ai.o.app.voice
+package ai.aurotrone.app.voice
 
-import ai.o.app.gateway.ErrorShape
-import ai.o.app.gateway.GatewayErrorDetails
-import ai.o.app.gateway.RpcResult
+import ai.aurotrone.app.gateway.ErrorShape
+import ai.aurotrone.app.gateway.GatewayErrorDetails
+import ai.aurotrone.app.gateway.RpcResult
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals

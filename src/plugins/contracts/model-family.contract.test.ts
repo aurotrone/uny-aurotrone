@@ -23,7 +23,7 @@ function readBundledCatalogProviders(): Array<[string, RawCatalogProvider]> {
     throw new Error("unable to list bundled plugin files from git");
   }
   return files
-    .filter((file) => /^extensions\/[^/]+\/o\.plugin\.json$/.test(file))
+    .filter((file) => /^extensions\/[^/]+\/aurotrone\.plugin\.json$/.test(file))
     .flatMap((file) => {
       const manifest = JSON.parse(fs.readFileSync(path.join(repoRoot, file), "utf8")) as {
         modelCatalog?: { providers?: Record<string, RawCatalogProvider> };

@@ -1,6 +1,6 @@
 import Contacts
 import EventKit
-import OKit
+import AurotroneKit
 import Testing
 @testable import Aurotrone
 
@@ -11,7 +11,7 @@ import Testing
         await expectPermissionError(
             code: "CALENDAR_PERMISSION_REQUIRED",
             performing: {
-                _ = try await service.events(params: OCalendarEventsParams())
+                _ = try await service.events(params: AurotroneCalendarEventsParams())
             })
     }
 
@@ -31,7 +31,7 @@ import Testing
         await expectPermissionError(
             code: "REMINDERS_PERMISSION_REQUIRED",
             performing: {
-                _ = try await service.list(params: ORemindersListParams())
+                _ = try await service.list(params: AurotroneRemindersListParams())
             })
     }
 
@@ -41,7 +41,7 @@ import Testing
         await expectPermissionError(
             code: "REMINDERS_PERMISSION_REQUIRED",
             performing: {
-                _ = try await service.add(params: ORemindersAddParams(title: "Follow up"))
+                _ = try await service.add(params: AurotroneRemindersAddParams(title: "Follow up"))
             })
     }
 
@@ -51,7 +51,7 @@ import Testing
         await expectPermissionError(
             code: "CONTACTS_PERMISSION_REQUIRED",
             performing: {
-                _ = try await service.search(params: OContactsSearchParams(query: "Ada"))
+                _ = try await service.search(params: AurotroneContactsSearchParams(query: "Ada"))
             })
     }
 
@@ -61,13 +61,13 @@ import Testing
         await expectPermissionError(
             code: "CONTACTS_PERMISSION_REQUIRED",
             performing: {
-                _ = try await service.add(params: OContactsAddParams(givenName: "Ada"))
+                _ = try await service.add(params: AurotroneContactsAddParams(givenName: "Ada"))
             })
     }
 }
 
-private func calendarAddParams() -> OCalendarAddParams {
-    OCalendarAddParams(
+private func calendarAddParams() -> AurotroneCalendarAddParams {
+    AurotroneCalendarAddParams(
         title: "Review",
         startISO: "2026-07-03T09:00:00Z",
         endISO: "2026-07-03T09:30:00Z")

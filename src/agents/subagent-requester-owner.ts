@@ -1,10 +1,10 @@
 import { tryResolveLegacyCompatibilityAgentId } from "../config/legacy.default-agent-owner.js";
 import { resolvePersistedSessionStoreOwnerForKey } from "../config/sessions/session-store-owner.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { parseAgentSessionKey } from "../routing/session-key.js";
 
 export function resolveSubagentRequesterAgentId(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   entry: { requesterSessionKey: string; requesterAgentId?: string },
 ): string | undefined {
   if (entry.requesterAgentId) {

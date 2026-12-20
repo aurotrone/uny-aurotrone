@@ -1,5 +1,5 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { loadPluginInstanceForTest } from "o/plugin-sdk/plugin-test-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { loadPluginInstanceForTest } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { afterAll, beforeAll } from "vitest";
 
 type LoadedPlugin = Awaited<ReturnType<typeof loadPluginInstanceForTest>>;
@@ -42,8 +42,8 @@ export function useWorkshopPluginScope() {
 
 export function workshopPluginConfig(
   settings: Record<string, unknown>,
-  base: OConfig = {},
-): OConfig {
+  base: AurotroneConfig = {},
+): AurotroneConfig {
   return {
     ...base,
     plugins: {

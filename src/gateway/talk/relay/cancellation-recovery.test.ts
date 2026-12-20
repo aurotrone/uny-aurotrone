@@ -80,7 +80,7 @@ async function createFixture(transportOverrides: Partial<RealtimeVoiceBridge> = 
       request.onToolCall?.({
         itemId: "call-1",
         callId: "call-1",
-        name: "o_agent_consult",
+        name: "aurotrone_agent_consult",
         args: { question: "Save a summary to notes.txt" },
       });
     },

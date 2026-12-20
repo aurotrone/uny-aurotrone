@@ -23,7 +23,7 @@ export default defineConfig({
     maxWorkers: 1,
     setupFiles: [
       ...new Set(
-        [...(baseTest.setupFiles ?? []), "test/setup-o-runtime.ts"].map(resolveRepoRootPath),
+        [...(baseTest.setupFiles ?? []), "test/setup-aurotrone-runtime.ts"].map(resolveRepoRootPath),
       ),
     ],
     include: [

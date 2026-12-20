@@ -113,8 +113,8 @@ export async function retainUpdateDoctorProcesses(
   writeReceipt(file, receipt);
   let root: string | null | undefined;
   if (!receipt.namespace) {
-    const { resolveOPackageRoot } = await import("./o-root.js");
-    root = await resolveOPackageRoot({
+    const { resolveAurotronePackageRoot } = await import("./aurotrone-root.js");
+    root = await resolveAurotronePackageRoot({
       moduleUrl: import.meta.url,
       argv1: process.argv[1],
       cwd: process.cwd(),

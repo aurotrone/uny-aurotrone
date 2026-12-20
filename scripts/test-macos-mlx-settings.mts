@@ -15,7 +15,7 @@ import { NativeCiBudget } from "./lib/native-ci-budget.mts";
 const stableSHA = "847611dcaa3bf0e2783335f961dd1fd0580e4d9f";
 const overlays = [
   "test/helpers/macos-mlx-settings-producer.ts",
-  "apps/macos/Tests/OIPCTests/MLXSettingsUpgradeTests.swift",
+  "apps/macos/Tests/AurotroneIPCTests/MLXSettingsUpgradeTests.swift",
 ];
 const sha256 = (file: string) => createHash("sha256").update(fs.readFileSync(file)).digest("hex");
 
@@ -24,7 +24,7 @@ await runWithFailedTrailer("macos-mlx-settings", async () => {
   assert(
     env.GITHUB_ACTIONS === "true" &&
       env.CI === "true" &&
-      env.GITHUB_REPOSITORY === "o/o" &&
+      env.GITHUB_REPOSITORY === "aurotrone/aurotrone" &&
       process.platform === "darwin",
   );
   assert.equal(process.version, "v24.24.0");
@@ -35,7 +35,7 @@ await runWithFailedTrailer("macos-mlx-settings", async () => {
   const runnerTemp = fs.realpathSync(env.RUNNER_TEMP!);
   const proofDir = fs.realpathSync(proofPath);
   assert(proofDir.startsWith(runnerTemp + path.sep) && !fs.lstatSync(proofPath).isSymbolicLink());
-  const scratch = fs.mkdtempSync(path.join(runnerTemp, "o-mlx-settings-"));
+  const scratch = fs.mkdtempSync(path.join(runnerTemp, "aurotrone-mlx-settings-"));
   const stable = path.join(scratch, "stable");
   const capturePath = path.join(scratch, "command-output");
   let canRemove = true;

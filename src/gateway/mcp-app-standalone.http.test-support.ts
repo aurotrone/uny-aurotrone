@@ -79,7 +79,7 @@ export const policyContext = { getRuntimeConfig: () => policyConfig };
 export const policyEntry: SessionEntry = { sessionId: "runtime-session", updatedAt: 1 };
 export const policyServer: McpServerConfig = { command: "demo" };
 const ports = { gatewayPort: 18_789, sandboxPort: 18_790, policyContext };
-const viewPath = "/__o__/mcp-app/view";
+const viewPath = "/__aurotrone__/mcp-app/view";
 const catalog = appCatalog(
   "demo",
   [
@@ -192,7 +192,7 @@ export async function startStandaloneHttp(
 }
 
 export async function createSerializedHost(options: StandaloneHostBrowserOptions = {}) {
-  const shell = await request({ url: "/__o__/mcp-app" });
+  const shell = await request({ url: "/__aurotrone__/mcp-app" });
   const source = expectDefined(
     /<script>([\s\S]+)<\/script>/u.exec(String(shell.end.mock.calls[0]?.[0]))?.[1],
     "standalone shell script missing",

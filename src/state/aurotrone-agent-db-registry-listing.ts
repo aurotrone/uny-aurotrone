@@ -25,27 +25,27 @@ import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import {
   AUROTRONE_AGENT_SCHEMA_VERSION,
   type AgentDatabaseRegistryChange,
-  type OAgentDatabaseRegistryReadResult,
-  type OAgentDatabaseRegistrationCommit,
-  type ORegisteredAgentDatabase,
-} from "./o-agent-db-contract.js";
-import { readOAgentDatabaseIdentity } from "./o-agent-db-identity.js";
+  type AurotroneAgentDatabaseRegistryReadResult,
+  type AurotroneAgentDatabaseRegistrationCommit,
+  type AurotroneRegisteredAgentDatabase,
+} from "./aurotrone-agent-db-contract.js";
+import { readAurotroneAgentDatabaseIdentity } from "./aurotrone-agent-db-identity.js";
 import {
   hasUnavailableMissingSqlitePath,
   readRegisteredAgentDatabaseRows,
-} from "./o-agent-db-registry.read.js";
+} from "./aurotrone-agent-db-registry.read.js";
 import {
   isStateDatabaseReadAdmissionInvalidatedError,
-  type OStateDatabaseReadAdmission,
-} from "./o-state-db-async-lifecycle.js";
-import type { OStateDatabaseOptions } from "./o-state-db-contract.js";
+  type AurotroneStateDatabaseReadAdmission,
+} from "./aurotrone-state-db-async-lifecycle.js";
+import type { AurotroneStateDatabaseOptions } from "./aurotrone-state-db-contract.js";
 import {
-  withExistingOStateDatabaseArtifactPreservingReadOnlyAsync,
-  withExistingOStateDatabaseReadOnly,
-  executeExistingOStateRead,
-} from "./o-state-db-readonly.js";
-import { resolveDatabasePath } from "./o-state-db.paths.js";
-import { captureOStateReadContext } from "./o-state-worker-context.js";
+  withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync,
+  withExistingAurotroneStateDatabaseReadOnly,
+  executeExistingAurotroneStateRead,
+} from "./aurotrone-state-db-readonly.js";
+import { resolveDatabasePath } from "./aurotrone-state-db.paths.js";
+import { captureAurotroneStateReadContext } from "./aurotrone-state-worker-context.js";
 type AgentDatabaseRegistrySource = {
   agentId: string;
   path: string;
@@ -61,7 +61,7 @@ export type AgentDatabaseRegistryMutation = {
 
 type AgentDatabaseRegistryMutationFilter = (
   mutation: AgentDatabaseRegistryMutation,
-  entries: readonly ORegisteredAgentDatabase[] | undefined,
+  entries: readonly AurotroneRegisteredAgentDatabase[] | undefined,
 ) => boolean;
 
 function registeredPathKey(source: {
@@ -76,11 +76,11 @@ function registeredPathKey(source: {
   };
 }
 
-export function hasRegisteredOAgentDatabasePath(
+export function hasRegisteredAurotroneAgentDatabasePath(
   database: { db: EngineConnection; agentId: string; path: string },
-  options: OStateDatabaseOptions,
+  options: AurotroneStateDatabaseOptions,
 ): boolean {
-  const { identity } = readOAgentDatabaseIdentity(database);
+  const { identity } = readAurotroneAgentDatabaseIdentity(database);
   return (
     getOrLoadSqliteDatabaseAdmissionForPath(
       resolveDatabasePath(options),
@@ -99,7 +99,7 @@ type RegistryTransition = {
 type AgentDatabaseRegistryMemo = {
   pathname: string;
   token: symbol;
-  entries?: readonly ORegisteredAgentDatabase[];
+  entries?: readonly AurotroneRegisteredAgentDatabase[];
   transition?: RegistryTransition;
   next?: AgentDatabaseRegistryMemo;
 };
@@ -108,12 +108,12 @@ const registry = resolveGlobalSingleton<{
   memo?: AgentDatabaseRegistryMemo;
   pending: Map<symbol, RegistryTransition & { pathname: string }>;
   publications: WeakSet<SessionRowChange>;
-}>(Symbol.for("o.agentDatabaseRegistryMemo"), () => ({
+}>(Symbol.for("aurotrone.agentDatabaseRegistryMemo"), () => ({
   pending: new Map(),
   publications: new WeakSet(),
 }));
 
-export function emitOAgentDatabaseRegistryChange(
+export function emitAurotroneAgentDatabaseRegistryChange(
   agentId: string,
   database?: EngineConnection,
 ): void {
@@ -122,12 +122,12 @@ export function emitOAgentDatabaseRegistryChange(
   sessionChanges.emit(change, database);
 }
 
-export function isOAgentDatabaseRegistryChange(change: SessionRowChange): boolean {
+export function isAurotroneAgentDatabaseRegistryChange(change: SessionRowChange): boolean {
   return registry.publications.has(change);
 }
 
 function activateRegisteredAgentDatabasesMemo(
-  options: OStateDatabaseOptions,
+  options: AurotroneStateDatabaseOptions,
 ): AgentDatabaseRegistryMemo {
   const pathname = resolveDatabasePath(options);
   if (registry.memo?.pathname !== pathname) {
@@ -136,14 +136,14 @@ function activateRegisteredAgentDatabasesMemo(
   return registry.memo;
 }
 
-export function readOAgentDatabaseRegistryToken(
-  options: OStateDatabaseOptions = {},
+export function readAurotroneAgentDatabaseRegistryToken(
+  options: AurotroneStateDatabaseOptions = {},
 ): symbol {
   return activateRegisteredAgentDatabasesMemo(options).token;
 }
 
 export function invalidateRegisteredAgentDatabasesMemo(
-  options: OStateDatabaseOptions,
+  options: AurotroneStateDatabaseOptions,
 ): AgentDatabaseRegistryChange | undefined {
   return advanceRegisteredAgentDatabasesMemo(resolveDatabasePath(options));
 }
@@ -200,11 +200,11 @@ function captureRegistryMutation(
   }
 }
 
-export async function prepareOAgentDatabaseRegistryRemoval(
+export async function prepareAurotroneAgentDatabaseRegistryRemoval(
   agentId: string,
-  options: OStateDatabaseOptions,
+  options: AurotroneStateDatabaseOptions,
 ): Promise<() => void> {
-  const read = await prepareOAgentDatabaseRegistrySnapshotRead({
+  const read = await prepareAurotroneAgentDatabaseRegistrySnapshotRead({
     ...options,
     includeIncompatibleSchemaVersions: true,
   }).read();
@@ -221,11 +221,11 @@ export async function prepareOAgentDatabaseRegistryRemoval(
       mutation,
       phase: "commit",
     });
-    emitOAgentDatabaseRegistryChange(agentId);
+    emitAurotroneAgentDatabaseRegistryChange(agentId);
   };
 }
 
-export function recordOAgentDatabaseRegistryMutation(
+export function recordAurotroneAgentDatabaseRegistryMutation(
   database: { db: EngineConnection; path: string },
   kind: AgentDatabaseRegistryMutation["kind"],
   sources: readonly { agentId: string; path: string; schemaVersion?: number }[],
@@ -252,7 +252,7 @@ export function recordOAgentDatabaseRegistryMutation(
 }
 
 export type AgentDatabaseRegistration = ReturnType<
-  typeof captureOAgentDatabaseRegistration
+  typeof captureAurotroneAgentDatabaseRegistration
 > & {
   nativeSettlement?: Promise<SqliteWorkerOperationSettlement>;
 };
@@ -285,12 +285,12 @@ export async function settleAgentRegistration<T>(
   return result.value;
 }
 
-export function captureOAgentDatabaseRegistration(params: {
+export function captureAurotroneAgentDatabaseRegistration(params: {
   kind?: AgentDatabaseRegistryMutation["kind"];
   agentId: string;
   agentPath: string;
   capturedIdentity?: DatabasePathIdentity;
-  admission: OStateDatabaseReadAdmission;
+  admission: AurotroneStateDatabaseReadAdmission;
   assertPublicationCurrent?: () => void;
   onRegistryChange?: (change: AgentDatabaseRegistryChange) => void;
 }) {
@@ -321,7 +321,7 @@ export function captureOAgentDatabaseRegistration(params: {
       }
       throw error;
     }
-    emitOAgentDatabaseRegistryChange(params.agentId);
+    emitAurotroneAgentDatabaseRegistryChange(params.agentId);
   };
   return {
     begin() {
@@ -333,7 +333,7 @@ export function captureOAgentDatabaseRegistration(params: {
         advance("begin");
       }
     },
-    recordCommitted(receipt: OAgentDatabaseRegistrationCommit) {
+    recordCommitted(receipt: AurotroneAgentDatabaseRegistrationCommit) {
       if (
         finished ||
         !active ||
@@ -400,16 +400,16 @@ export function captureOAgentDatabaseRegistration(params: {
 }
 
 function cloneRegisteredAgentDatabases(
-  entries: readonly ORegisteredAgentDatabase[],
+  entries: readonly AurotroneRegisteredAgentDatabase[],
   options: AgentDatabaseRegistryListOptions,
-): ORegisteredAgentDatabase[] {
+): AurotroneRegisteredAgentDatabase[] {
   const cloned = entries.map((entry) => ({ ...entry }));
   return options.includeIncompatibleSchemaVersions
     ? cloned
     : cloned.filter((entry) => entry.schemaVersion >= AUROTRONE_AGENT_SCHEMA_VERSION);
 }
 
-type AgentDatabaseRegistryListOptions = OStateDatabaseOptions & {
+type AgentDatabaseRegistryListOptions = AurotroneStateDatabaseOptions & {
   includeIncompatibleSchemaVersions?: boolean;
 };
 
@@ -427,19 +427,19 @@ export function isAgentDatabaseRegistryChangedError(error: unknown): boolean {
 export function readRegisteredAgentDatabases(
   options: AgentDatabaseRegistryListOptions,
   artifactPreserving: false,
-): ORegisteredAgentDatabase[];
+): AurotroneRegisteredAgentDatabase[];
 export function readRegisteredAgentDatabases(
   options: AgentDatabaseRegistryListOptions,
   artifactPreserving: true,
-): Promise<ORegisteredAgentDatabase[]>;
+): Promise<AurotroneRegisteredAgentDatabase[]>;
 export function readRegisteredAgentDatabases(
   options: AgentDatabaseRegistryListOptions,
   artifactPreserving: boolean,
-): ORegisteredAgentDatabase[] | Promise<ORegisteredAgentDatabase[]> {
+): AurotroneRegisteredAgentDatabase[] | Promise<AurotroneRegisteredAgentDatabase[]> {
   const pathname = resolveDatabasePath(options);
   const read = ({ db }: { db: EngineConnection }) =>
     readRegisteredAgentDatabaseRows(db, pathname, artifactPreserving);
-  const finish = (entries: ORegisteredAgentDatabase[] | undefined) => {
+  const finish = (entries: AurotroneRegisteredAgentDatabase[] | undefined) => {
     if (entries === undefined) {
       if (hasUnavailableMissingSqlitePath(pathname)) {
         throw new Error(`Aurotrone state database ${pathname} is unavailable.`);
@@ -451,15 +451,15 @@ export function readRegisteredAgentDatabases(
       : entries.filter((entry) => entry.schemaVersion >= AUROTRONE_AGENT_SCHEMA_VERSION);
   };
   return artifactPreserving
-    ? withExistingOStateDatabaseArtifactPreservingReadOnlyAsync(read, options).then(finish)
-    : finish(withExistingOStateDatabaseReadOnly(read, options));
+    ? withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync(read, options).then(finish)
+    : finish(withExistingAurotroneStateDatabaseReadOnly(read, options));
 }
 
-export async function inspectORegisteredAgentDatabases(
+export async function inspectAurotroneRegisteredAgentDatabases(
   options: AgentDatabaseRegistryListOptions = {},
-): Promise<ORegisteredAgentDatabase[]> {
+): Promise<AurotroneRegisteredAgentDatabase[]> {
   if (getDatabaseEngineInput("state")) {
-    const read = await executeExistingOStateRead(
+    const read = await executeExistingAurotroneStateRead(
       options,
       { type: "agentDatabaseRegistry.read" },
       { current: true },
@@ -472,9 +472,9 @@ export async function inspectORegisteredAgentDatabases(
   return readRegisteredAgentDatabases(options, true);
 }
 
-export function listORegisteredAgentDatabases(
+export function listAurotroneRegisteredAgentDatabases(
   options: AgentDatabaseRegistryListOptions = {},
-): ORegisteredAgentDatabase[] {
+): AurotroneRegisteredAgentDatabase[] {
   const memo = activateRegisteredAgentDatabasesMemo(options);
   const entries = (memo.entries ??= readRegisteredAgentDatabases(
     { ...options, includeIncompatibleSchemaVersions: true },
@@ -483,10 +483,10 @@ export function listORegisteredAgentDatabases(
   return cloneRegisteredAgentDatabases(entries, options);
 }
 
-export async function listORegisteredAgentDatabasesAsync(
+export async function listAurotroneRegisteredAgentDatabasesAsync(
   options: AgentDatabaseRegistryListOptions = {},
-): Promise<ORegisteredAgentDatabase[]> {
-  const snapshot = await prepareOAgentDatabaseRegistrySnapshotRead(options).read();
+): Promise<AurotroneRegisteredAgentDatabase[]> {
+  const snapshot = await prepareAurotroneAgentDatabaseRegistrySnapshotRead(options).read();
   if (snapshot.result.status !== "available") {
     throw new Error(`Aurotrone state database ${resolveDatabasePath(options)} is unavailable.`);
   }
@@ -497,7 +497,7 @@ type AgentDatabaseRegistryWitness = {
   memo: AgentDatabaseRegistryMemo;
   assertCurrent: () => void;
   followRegistration: (change: AgentDatabaseRegistryChange) => void;
-  acceptEntries: (entries: readonly ORegisteredAgentDatabase[]) => void;
+  acceptEntries: (entries: readonly AurotroneRegisteredAgentDatabase[]) => void;
 };
 
 function createRegistrySnapshotReader(
@@ -507,7 +507,7 @@ function createRegistrySnapshotReader(
     unchangedBy?: AgentDatabaseRegistryMutationFilter,
   ) => AgentDatabaseRegistryWitness,
   assertAdmissionCurrent: () => void,
-): ReturnType<typeof prepareOAgentDatabaseRegistrySnapshotRead>["read"] {
+): ReturnType<typeof prepareAurotroneAgentDatabaseRegistrySnapshotRead>["read"] {
   const inCapturedScope = AsyncLocalStorage.snapshot();
   return async (signal, unchangedBy) => {
     for (;;) {
@@ -519,7 +519,7 @@ function createRegistrySnapshotReader(
       let entries = options.fresh ? undefined : memo.entries;
       if (!entries) {
         const reply = await inCapturedScope(() =>
-          executeExistingOStateRead(
+          executeExistingAurotroneStateRead(
             options,
             { type: "agentDatabaseRegistry.read" },
             { signal, current: options.fresh },
@@ -553,7 +553,7 @@ function createRegistrySnapshotReader(
   };
 }
 
-export function prepareOAgentDatabaseRegistrySnapshotRead(
+export function prepareAurotroneAgentDatabaseRegistrySnapshotRead(
   inputOptions: AgentDatabaseRegistryListOptions & {
     fresh?: true;
   } = {},
@@ -566,7 +566,7 @@ export function prepareOAgentDatabaseRegistrySnapshotRead(
     signal?: AbortSignal,
     unchangedBy?: AgentDatabaseRegistryMutationFilter,
   ): Promise<{
-    result: OAgentDatabaseRegistryReadResult;
+    result: AurotroneAgentDatabaseRegistryReadResult;
     assertCurrent: () => void;
     followRegistration: (change: AgentDatabaseRegistryChange) => void;
   }>;
@@ -579,7 +579,7 @@ export function prepareOAgentDatabaseRegistrySnapshotRead(
       env,
       path: resolveDatabasePath({ ...inputOptions, env }),
     };
-    const assertAdmissionCurrent = captureOStateReadContext(options.path).admission
+    const assertAdmissionCurrent = captureAurotroneStateReadContext(options.path).admission
       .assertCurrent;
     const captureWitness = (filter = unchangedBy) => {
       const memo = activateRegisteredAgentDatabasesMemo(options);
@@ -669,7 +669,7 @@ export function prepareOAgentDatabaseRegistrySnapshotRead(
         memo,
         assertCurrent,
         followRegistration,
-        acceptEntries(entries: readonly ORegisteredAgentDatabase[]) {
+        acceptEntries(entries: readonly AurotroneRegisteredAgentDatabase[]) {
           referenceEntries = entries;
         },
       };

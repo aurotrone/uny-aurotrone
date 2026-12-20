@@ -1,4 +1,4 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { ProviderRouteOverridePresence } from "../../plugin-sdk/provider-model-types.js";
 import {
   AUTO_AGENT_RUNTIME_ID,
@@ -24,7 +24,7 @@ export function resolveAgentHarnessPolicy(
     modelApi?: string | null;
     modelBaseUrl?: unknown;
     requestTransportOverrides?: ProviderRouteOverridePresence;
-    config?: OConfig;
+    config?: AurotroneConfig;
     env?: NodeJS.ProcessEnv;
     resolveOpenAIProviderRoutes?: Parameters<typeof resolveOpenAIImplicitAgentRuntime>[1];
   } & AgentRuntimePolicyScope,

@@ -4,7 +4,7 @@ import {
   NixModeConfigMutationError,
 } from "../../config/config-write-guard.js";
 import { ConfigMutationConflictError } from "../../config/mutation-conflict.js";
-import type { ConfigFileSnapshot } from "../../config/types.o.js";
+import type { ConfigFileSnapshot } from "../../config/types.aurotrone.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { UpdateDoctorError } from "../../infra/update-doctor-result.js";
 import {

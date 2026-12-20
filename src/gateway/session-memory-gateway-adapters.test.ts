@@ -21,7 +21,7 @@ import {
   captureSessionEntrySourceAssertion,
 } from "../config/sessions/session-entry-source-authority.js";
 import { sessionEntryCommitGuardOptions } from "../config/sessions/session-source-authority.js";
-import { resolveIncognitoOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import {
   assertAssistantMediaPolicyCurrent,
   resolveAssistantMediaPolicy,
@@ -96,7 +96,7 @@ async function fixture(key = sessionKey) {
   const agentId = key.split(":")[1]!;
   const owner = memorySessionActorOwners.get({
     agentId,
-    path: resolveIncognitoOAgentSqlitePath({ agentId, env }),
+    path: resolveIncognitoAurotroneAgentSqlitePath({ agentId, env }),
   });
   const actor = await owner.acquire(
     { sessionKey: key, database: owner.identity },
@@ -270,7 +270,7 @@ it("projects unbound memory watches from current facts with the existing recipie
       maxProtocol: 1,
       role: "operator",
       scopes: ["operator.admin"],
-      client: { id: "o-control-ui", version: "test", platform: "test", mode: "webchat" },
+      client: { id: "aurotrone-control-ui", version: "test", platform: "test", mode: "webchat" },
     },
   };
   expect(project(client)).toEqual([
@@ -333,7 +333,7 @@ it("retains the memory transcript source through managed media reads and refuses
     messages: [
       {
         eventId: "media-message",
-        message: { role: "assistant", content: "Media", __o: { id: "media-message" } },
+        message: { role: "assistant", content: "Media", __aurotrone: { id: "media-message" } },
       },
     ],
   });

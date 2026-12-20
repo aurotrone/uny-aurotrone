@@ -1,4 +1,4 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 
 export function createCliRuntimeExecutionProviderMock() {
   return ({
@@ -7,7 +7,7 @@ export function createCliRuntimeExecutionProviderMock() {
     modelId,
   }: {
     provider?: string;
-    cfg?: OConfig;
+    cfg?: AurotroneConfig;
     modelId?: string;
   }) => {
     const key = provider && modelId ? `${provider}/${modelId}` : undefined;

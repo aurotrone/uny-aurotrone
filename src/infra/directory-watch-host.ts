@@ -31,7 +31,7 @@ const state = resolveGlobalSingleton<{
   host?: Host;
   nextId: number;
   remote?: (path: string, listener: Listener, recursive: boolean) => DirectoryWatch;
-}>(Symbol.for("o.directoryWatchHost"), () => ({ nextId: 0 }));
+}>(Symbol.for("aurotrone.directoryWatchHost"), () => ({ nextId: 0 }));
 const MAX_RETIRED_WATCHES = 64;
 
 function reportWatchError(

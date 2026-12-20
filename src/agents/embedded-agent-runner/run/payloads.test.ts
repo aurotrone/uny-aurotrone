@@ -1,4 +1,4 @@
-import type { AssistantMessage } from "o/plugin-sdk/llm";
+import type { AssistantMessage } from "aurotrone/plugin-sdk/llm";
 import { describe, expect, it } from "vitest";
 import { getReplyPayloadMetadata } from "../../../auto-reply/reply-payload.js";
 import type { InteractiveReply, MessagePresentation } from "../../../interactive/payload.js";
@@ -334,13 +334,13 @@ describe("buildEmbeddedRunPayloads tool-error warnings", () => {
 
   it("strips NO_REPLY text but keeps voice media directives", () => {
     const payloads = buildPayloads({
-      assistantTexts: ["NO_REPLY\nMEDIA:/tmp/o/tts-a/voice-a.opus\n[[audio_as_voice]]"],
+      assistantTexts: ["NO_REPLY\nMEDIA:/tmp/aurotrone/tts-a/voice-a.opus\n[[audio_as_voice]]"],
     });
 
     expect(payloads).toMatchObject([
       {
-        mediaUrl: "/tmp/o/tts-a/voice-a.opus",
-        mediaUrls: ["/tmp/o/tts-a/voice-a.opus"],
+        mediaUrl: "/tmp/aurotrone/tts-a/voice-a.opus",
+        mediaUrls: ["/tmp/aurotrone/tts-a/voice-a.opus"],
         audioAsVoice: true,
         text: undefined,
       },
@@ -401,7 +401,7 @@ describe("buildEmbeddedRunPayloads delivery recovery", () => {
         role: "assistant",
         stopReason: "stop",
         content: [{ type: "text", text: "Recovered answer" }],
-        oDelivery: {
+        aurotroneDelivery: {
           audioAsVoice: true,
           replyToCurrent: true,
           replyToId: "message-7",

@@ -11,7 +11,7 @@ import {
   prepareConfiguredRuntimeModels,
 } from "../agents/prepared-model-runtime.configured.js";
 import type { ModelDefinitionConfig, ModelProviderConfig } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { buildCatalogModel } from "../plugin-sdk/provider-catalog.test-support.js";
 import { createPluginMetadataSnapshotFixture } from "./plugin-metadata.test-support.js";
 import {
@@ -42,7 +42,7 @@ function catalogReader(metadata: RuntimeParams["metadataSnapshot"]) {
     read(
       preparedStaticProviderCatalog: RuntimeParams["preparedStaticProviderCatalog"],
       configuredModelRefs: RuntimeParams["configuredModelRefs"],
-      config: OConfig = {},
+      config: AurotroneConfig = {},
     ) {
       return prepareConfiguredRuntimeModels({
         config,
@@ -138,7 +138,7 @@ it("shares a workspace catalog across configured and implicit agent reads", asyn
       ];
     }),
   );
-  const config: OConfig = { agents: { entries: agents } };
+  const config: AurotroneConfig = { agents: { entries: agents } };
   const prepared = await prepareImplicitProviderStaticCatalog({
     config,
     env: {},

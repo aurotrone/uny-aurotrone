@@ -7,11 +7,11 @@ import type { SqliteWorkerBackend } from "../../infra/sqlite-worker-contract.js"
 import { readDatabasePathIdentitySync } from "../../infra/sqlite-worker-identity.js";
 import { getSqliteWorkerStateContext } from "../../infra/sqlite-worker-state-context.js";
 import {
-  getOAgentDatabaseIfOpen,
-  resolveOAgentSqlitePath,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
-import type { AgentDatabaseAdmissionRestriction } from "../../state/o-agent-execution-domain.js";
+  getAurotroneAgentDatabaseIfOpen,
+  resolveAurotroneAgentSqlitePath,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
+import type { AgentDatabaseAdmissionRestriction } from "../../state/aurotrone-agent-execution-domain.js";
 import type {
   SessionTranscriptWriteScope,
   SessionTranscriptContextVersion,
@@ -67,17 +67,17 @@ export function bindSqliteWorkerBackend(
   const { fence } = target;
   const resolved = { ...target.resolved, env: getSqliteWorkerStateContext().environment };
   const options = toDatabaseOptions(resolved);
-  const pathname = resolveOAgentSqlitePath(options);
+  const pathname = resolveAurotroneAgentSqlitePath(options);
   const sameOwner = sqlPublicationAnchor(context.database).location()
     ? readDatabasePathIdentitySync(pathname).canonicalPath === context.databasePath
     : pathname === context.databasePath &&
-      getOAgentDatabaseIfOpen(options)?.db === context.database;
+      getAurotroneAgentDatabaseIfOpen(options)?.db === context.database;
   if (!sameOwner) {
     throw new Error("Transcript report target changed its database owner");
   }
   resolved.path = context.databasePath;
   options.path = context.databasePath;
-  const database = getOAgentDatabaseIfOpen(options);
+  const database = getAurotroneAgentDatabaseIfOpen(options);
   if (!database || database.db !== context.database || database.path !== context.databasePath) {
     throw new Error("Transcript report lost its canonical database owner");
   }
@@ -135,7 +135,7 @@ export function bindSqliteWorkerBackend(
           { operationLabel: "session.transcript.report.prepare" },
         );
       }
-      return runOAgentWriteTransaction<
+      return runAurotroneAgentWriteTransaction<
         Result<TranscriptReportCommit, TranscriptAppendRefusal>
       >(
         (current) => {

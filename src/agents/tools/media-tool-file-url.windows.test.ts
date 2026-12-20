@@ -2,12 +2,12 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import * as imageRuntime from "../../image-generation/runtime.js";
 import * as mediaStore from "../../media/store.js";
 import { expectDefined } from "../../plugin-sdk/expect-runtime.js";
 import { withTempDir } from "../../test-utils/temp-dir.js";
-import { createOTools } from "../o-tools.js";
+import { createAurotroneTools } from "../aurotrone-tools.js";
 import { createImageGenerateTool } from "./image-generate-tool.js";
 import * as mediaProviders from "./media-generation-tool-providers.js";
 import * as pdfNativeProviders from "./pdf-native-providers.js";
@@ -29,7 +29,7 @@ vi.mock("../../llm/stream.js", async () => {
 vi.mock("../provider-stream.js", () => ({ registerProviderStreamForModel: vi.fn() }));
 
 // mock-isolation: this fixture discovers only the built-in media tools, not installed plugins.
-vi.mock("../o-plugin-tools.js", () => ({ resolveOPluginToolsForOptions: () => [] }));
+vi.mock("../aurotrone-plugin-tools.js", () => ({ resolveAurotronePluginToolsForOptions: () => [] }));
 
 const { stubPdfToolInfra } = createPdfToolInfraStub(completeMock);
 const ONE_PIXEL_PNG = Buffer.from(
@@ -37,7 +37,7 @@ const ONE_PIXEL_PNG = Buffer.from(
   "base64",
 );
 
-function requireTool(tools: ReturnType<typeof createOTools>, name: "view_image" | "pdf") {
+function requireTool(tools: ReturnType<typeof createAurotroneTools>, name: "view_image" | "pdf") {
   return expectDefined(
     tools.find((tool) => tool.name === name),
     `registered ${name} tool`,
@@ -57,7 +57,7 @@ describe.runIf(process.platform === "win32")("host-local media tool file URLs", 
 
   it("loads Unicode and space file URLs through registered image and PDF tools", async () => {
     await withTempPdfAgentDir((agentDir) =>
-      withTempDir("o-media-file-url-Å ", async (workspaceDir) => {
+      withTempDir("aurotrone-media-file-url-Å ", async (workspaceDir) => {
         const imagePath = path.join(workspaceDir, "café image.png");
         const pdfPath = path.join(workspaceDir, "résumé document.pdf");
         await fs.writeFile(imagePath, ONE_PIXEL_PNG);
@@ -65,13 +65,13 @@ describe.runIf(process.platform === "win32")("host-local media tool file URLs", 
         await stubPdfToolInfra({ mockLoad: false });
         vi.spyOn(pdfNativeProviders, "anthropicAnalyzePdf").mockResolvedValue("native summary");
 
-        const config: OConfig = {
+        const config: AurotroneConfig = {
           agents: {
             entries: { main: {} },
             defaults: { pdfModel: { primary: "anthropic/claude-opus-4-6" } },
           },
-        } as OConfig;
-        const tools = createOTools({
+        } as AurotroneConfig;
+        const tools = createAurotroneTools({
           agentDir,
           workspaceDir,
           config,

@@ -19,7 +19,7 @@ import {
 
 const collect = globalThis.gc;
 assert.ok(collect);
-const directory = await mkdtemp(path.join(tmpdir(), "o-provider-tls-"));
+const directory = await mkdtemp(path.join(tmpdir(), "aurotrone-provider-tls-"));
 const stopObserving = observeOutboundHttpBodies();
 try {
   const ca = await ensureDebugProxyCa(directory);

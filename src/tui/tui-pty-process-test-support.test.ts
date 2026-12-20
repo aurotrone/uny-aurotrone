@@ -11,7 +11,7 @@ it("launches the built CLI without loading source TUI fixtures", async () => {
   await withEnvAsync({ AUROTRONE_TUI_PTY_USE_BUILT_CLI: "1" }, async () => {
     const { buildTuiProcessArgs } = await import("./tui-pty-process-test-support.js");
     expect(await buildTuiProcessArgs(["chat", "--local"])).toEqual([
-      path.join(process.cwd(), "o.mjs"),
+      path.join(process.cwd(), "aurotrone.mjs"),
       "chat",
       "--local",
     ]);

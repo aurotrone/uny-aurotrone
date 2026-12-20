@@ -1,8 +1,8 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 
 const prepareModelRuntimeSnapshotMock = vi.fn(async (_params: unknown) => ({}));
-const collectConfiguredRefs = vi.fn((_config: OConfig, agentId: string) => [
+const collectConfiguredRefs = vi.fn((_config: AurotroneConfig, agentId: string) => [
   { value: agentId === "main" ? "openai/gpt-5.4" : "anthropic/sonnet-4.6" },
 ]);
 const hydrate = vi.fn();
@@ -13,7 +13,7 @@ const refreshPreparedModelRuntimeSnapshotsMock = vi.fn<
 vi.mock("../agents/agent-scope.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../agents/agent-scope.js")>()),
   listAgentIds: () => ["main", "secondary"],
-  resolveAgentDir: (_config: OConfig, agentId: string) => `/tmp/${agentId}`,
+  resolveAgentDir: (_config: AurotroneConfig, agentId: string) => `/tmp/${agentId}`,
   resolveDefaultAgentDir: () => "/tmp/agent",
   resolveAgentWorkspaceDir: () => "/tmp/workspace",
   resolveDefaultAgentId: () => "default",
@@ -52,7 +52,7 @@ describe("gateway startup model runtime publication", () => {
   it.each([undefined, "/tmp/explicit-workspace"])(
     "publishes startup lifecycle owners with workspace %s",
     async (workspaceDir) => {
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: { defaults: { model: { primary: "openai/gpt-5.4" } } },
       };
       await publishConfiguredModelRuntimeSnapshots({ cfg, workspaceDir });
@@ -81,7 +81,7 @@ describe("gateway startup model runtime publication", () => {
               },
             },
           },
-        } as OConfig,
+        } as AurotroneConfig,
       }),
     ).rejects.toBe(error);
   });

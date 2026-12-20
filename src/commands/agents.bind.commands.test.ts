@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ChannelPlugin } from "../channels/plugins/types.public.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { defaultRuntime } from "../runtime.js";
 import {
   loadFreshAgentsBindCommandModuleForTest,
@@ -49,7 +49,7 @@ const update = (operation: "bind" | "unbind" | "list", options: UpdateOptions) =
   operation === "list"
     ? commands.agentsBindingsCommand(options)
     : commands.agentsUpdateBindingsCommand(operation, options);
-const setConfig = (config: OConfig) =>
+const setConfig = (config: AurotroneConfig) =>
   readConfigFileSnapshotMock.mockResolvedValue({ ...baseConfigSnapshot, config });
 const expectWriteOptions = (options: { allowConfigSizeDrop?: boolean }) =>
   expect(replaceConfigFileMock.mock.lastCall?.[0]).toHaveProperty("writeOptions", {
@@ -61,7 +61,7 @@ const route = (channel: string, accountId?: string, agentId = "main") => ({
   agentId,
   match: { channel, ...(accountId ? { accountId } : {}) },
 });
-const conflictConfig: OConfig = {
+const conflictConfig: AurotroneConfig = {
   agents: { entries: { ops: { workspace: "/tmp/ops" } } },
   bindings: [route("telegram", "ops")],
 };
@@ -95,7 +95,7 @@ describe("agents bind/unbind commands", () => {
   });
 
   it("uses the persisted default ops for bind and unbind", async () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { ...explicitAgents, defaults: { systemAgent: { agentId: "ops" } } },
     };
     setConfig(config);
@@ -127,7 +127,7 @@ describe("agents bind/unbind commands", () => {
       bindings: [{ ...route("telegram", "default", "ops"), match: { channel: "Telegram" } }],
     });
     await update("unbind", { agent: "ops", bind: ["telegram:default"] });
-    const written = writeConfigFileMock.mock.calls.at(-1)?.[0] as OConfig;
+    const written = writeConfigFileMock.mock.calls.at(-1)?.[0] as AurotroneConfig;
     expect(written.bindings ?? []).toEqual([]);
   });
 

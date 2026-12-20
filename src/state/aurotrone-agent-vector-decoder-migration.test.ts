@@ -1,7 +1,7 @@
 import type { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./o-agent-db-contract.js";
-import { assertOMigrationWitnessPreserved as assertWitnessPreserved } from "./o-migration-witness.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./aurotrone-agent-db-contract.js";
+import { assertAurotroneMigrationWitnessPreserved as assertWitnessPreserved } from "./aurotrone-migration-witness.js";
 import {
   agentWitness as captureWitness,
   migrationFixture,

@@ -1,5 +1,5 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createChannelReplayGuard } from "o/plugin-sdk/persistent-dedupe";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createChannelReplayGuard } from "aurotrone/plugin-sdk/persistent-dedupe";
 import { expect, it, vi } from "vitest";
 import { createFeishuBroadcastIngressSettlement } from "./bot-broadcast.js";
 

@@ -1,7 +1,7 @@
 import { asOptionalObjectRecord } from "@aurotrone/normalization-core/record-coerce";
 import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
 import { getChannelStreamingConfigObject } from "../../channels/streaming-config-readers.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { normalizeAccountId } from "../../routing/account-id.js";
 import {
   isExecCompletionInputProvenance,
@@ -10,7 +10,7 @@ import {
 import { isInternalMessageChannel, normalizeMessageChannel } from "../../utils/message-channel.js";
 
 function isChannelStreamingModeOff(
-  config: OConfig | undefined,
+  config: AurotroneConfig | undefined,
   channel: string | null | undefined,
   accountId?: string | null,
 ): boolean {
@@ -42,7 +42,7 @@ function isChannelStreamingModeOff(
 }
 
 export function resolveProgressCardVisibleInChat(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   channel?: string | null;
   accountId?: string | null;
   explicitVisibleInChat?: boolean;

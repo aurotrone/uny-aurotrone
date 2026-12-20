@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { createSolidPngBuffer } from "../../test/helpers/image-fixtures.js";
 import { awaitGateBeforeSettlement, createDeferred } from "../../test/helpers/promise.js";
@@ -17,7 +17,7 @@ import {
   type SessionTranscriptRuntimeTarget,
 } from "../config/sessions/session-accessor.js";
 import { SessionTranscriptWriterClaimReboundError } from "../config/sessions/transcript-write-context.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   markMcpLoopbackRequestFinished,
   markMcpLoopbackRequestStarted,
@@ -96,7 +96,7 @@ vi.mock("../tts/tts-settings.js", async (importOriginal) => ({
   buildTtsSystemPromptHintAsync: vi.fn(async () => undefined),
 }));
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-cli-hooks-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-cli-hooks-");
 let sessionFileEnvSnapshot: ReturnType<typeof captureEnv> | undefined;
 
 function createSessionFixture(params?: {
@@ -246,7 +246,7 @@ async function warmedPluginContext(
     admission.close();
   };
   try {
-    await executePreparedCliRun({ ...context, AurotroneHistoryPrompt: undefined }, undefined);
+    await executePreparedCliRun({ ...context, openAuroHistoryPrompt: undefined }, undefined);
     context.requiredClaudeLiveSessionGeneration = liveHandle?.generation;
     return {
       context: { ...context, ...captureCliRunStartTime() },
@@ -481,7 +481,7 @@ describe("runCliAgent reliability", () => {
       sessionKey: "agent:main:old-claude",
       runId: "run-old-claude",
       cliSessionId: "old-claude-session",
-      AurotroneHistoryPrompt: CLI_RESEED_PROMPT,
+      openAuroHistoryPrompt: CLI_RESEED_PROMPT,
     });
     onTestFinished((await admitPreparedContext(context)).close);
     const result = await runPreparedCliAgent(
@@ -519,7 +519,7 @@ describe("runCliAgent reliability", () => {
     await manager.appendMessageAsync({ role: "user", content: "Watch the fleet", timestamp: 1 });
     const checkpoint = {
       ...assistant("claude-cli", "test-model", "Watching"),
-      __o: {
+      __aurotrone: {
         runId: "watch-fleet",
         importedFrom: "claude-cli",
         cliSessionId: "native-session",
@@ -535,7 +535,7 @@ describe("runCliAgent reliability", () => {
         "delivery-mirror",
         "Fleet check could not run: no account is signed in.",
       ),
-      oDeliveryMirror: { kind: "plugin-notice", pluginId: "cron", type: "system-notice" },
+      aurotroneDeliveryMirror: { kind: "plugin-notice", pluginId: "cron", type: "system-notice" },
     };
     await manager.appendMessageAsync(notice);
     const context = checkpointContext({
@@ -647,7 +647,7 @@ describe("runCliAgent reliability", () => {
         sessionKey: "agent:main:resume-token-boundary",
         runId: "run-resume-token-boundary",
         cliSessionId: "existing-session",
-        AurotroneHistoryPrompt: CLI_RESEED_PROMPT,
+        openAuroHistoryPrompt: CLI_RESEED_PROMPT,
       },
       true,
     );
@@ -677,7 +677,7 @@ describe("runCliAgent reliability", () => {
       sessionKey: "agent:main:direct",
       runId: "run-direct-retry",
       cliSessionId: "stale-cli-session",
-      AurotroneHistoryPrompt: CLI_RESEED_PROMPT,
+      openAuroHistoryPrompt: CLI_RESEED_PROMPT,
     });
     context.preparedBackend.backend = {
       ...context.preparedBackend.backend,
@@ -977,7 +977,7 @@ describe("runCliAgent reliability", () => {
       sessionKey,
       runId: `run-unresolved-${external ? "external" : dryRun ? "dry-run" : "internal"}`,
       ...(dryRun
-        ? { cliSessionId: "stale-cli-session", AurotroneHistoryPrompt: CLI_RESEED_PROMPT }
+        ? { cliSessionId: "stale-cli-session", openAuroHistoryPrompt: CLI_RESEED_PROMPT }
         : {}),
     });
     if (!dryRun) {
@@ -1107,7 +1107,7 @@ describe("runCliAgent reliability", () => {
       sessionKey: "agent:main:subagent:retained-format",
       runId: "run-retained-format",
       cliSessionId: "retained-cli-session",
-      AurotroneHistoryPrompt: CLI_RESEED_PROMPT,
+      openAuroHistoryPrompt: CLI_RESEED_PROMPT,
     });
     context.preparedBackend.backend = {
       ...context.preparedBackend.backend,
@@ -1199,7 +1199,7 @@ describe("runCliAgent reliability", () => {
           sessionKey: "agent:main:subagent:retry",
           runId,
           cliSessionId: "stale-cli-session",
-          AurotroneHistoryPrompt: CLI_RESEED_PROMPT,
+          openAuroHistoryPrompt: CLI_RESEED_PROMPT,
         });
         if (reason === "format") {
           Object.assign(context.preparedBackend.backend, {
@@ -1391,7 +1391,7 @@ describe("runCliAgent reliability", () => {
       vi.mocked(cliTranscript.claudeCliSessionTranscriptHasContent).mockResolvedValue(true);
       const context = makeClaudePreparedContext({
         model: "claude-opus-4-6",
-        AurotroneHistoryPrompt: CLI_RESEED_PROMPT,
+        openAuroHistoryPrompt: CLI_RESEED_PROMPT,
       });
       context.preparedBackend.backend.sessionMode = "always";
       const onUserMessagePersisted = vi.fn();
@@ -1706,7 +1706,7 @@ describe("runCliAgent reliability", () => {
     });
     expect(JSON.stringify(blockedLine)).not.toContain("secret prompt");
     expect(JSON.stringify(blockedLine)).not.toContain("matched secret prompt");
-    const blockedMetadata = requireRecord(blockedMessage["__o"], "blocked metadata");
+    const blockedMetadata = requireRecord(blockedMessage["__aurotrone"], "blocked metadata");
     const blockedState = requireRecord(blockedMetadata.beforeAgentRunBlocked, "blocked state");
     expect(blockedState.blockedBy).toBe("policy-plugin");
     expect(blockedState).not.toHaveProperty("reason");
@@ -1929,7 +1929,7 @@ describe("runCliAgent reliability", () => {
       sessionKey: "agent:main:main",
       runId: "run-retry-success",
       cliSessionId: "thread-123",
-      AurotroneHistoryPrompt:
+      openAuroHistoryPrompt:
         "Continue this conversation using the Aurotrone transcript below.\n\nUser: recovered history\n\n<next_user_message>\nhi\n</next_user_message>",
     });
     context.preparedBackend.backend.freshSessionRecovery = "invalidated-only";
@@ -1975,7 +1975,7 @@ describe("runCliAgent reliability", () => {
           sessionKey: "agent:main:plugin-resume-recovery",
           runId: "run-plugin-resume-recovery",
           cliSessionId: "warm-session",
-          AurotroneHistoryPrompt: CLI_RESEED_PROMPT,
+          openAuroHistoryPrompt: CLI_RESEED_PROMPT,
         },
         async function* (execution, attempt) {
           if (attempt === 2) {
@@ -2270,7 +2270,7 @@ describe("runCliAgent reliability", () => {
       const fixture = await warmedPluginContext(
         {
           runId: `run-plugin-fail-closed-${name.replaceAll(" ", "-")}`,
-          AurotroneHistoryPrompt: CLI_RESEED_PROMPT,
+          openAuroHistoryPrompt: CLI_RESEED_PROMPT,
         },
         async function* (execution) {
           yield { type: "system", subtype: "init", session_id: "warm-session" };
@@ -2298,7 +2298,7 @@ describe("runCliAgent reliability", () => {
     const { dir, sessionFile, sessionTarget } = createSessionFixture({
       history: [{ role: "user", content: "earlier ask" }],
     });
-    const config: OConfig = { agents: { defaults: { workspace: dir } } };
+    const config: AurotroneConfig = { agents: { defaults: { workspace: dir } } };
     cliBackendsTesting.setDepsForTest({
       resolvePluginSetupCliBackend: () => undefined,
       resolveRuntimeCliBackends: () => [

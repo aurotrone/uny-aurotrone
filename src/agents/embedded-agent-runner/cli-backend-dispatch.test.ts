@@ -96,7 +96,7 @@ function baseRunParams(overrides: Partial<CliDispatchParams> = {}): CliDispatchP
       agentId: "main",
       sessionId: overrides.sessionId ?? "recall-session",
       sessionKey: overrides.sessionKey ?? "agent:main:recall",
-      storePath: "/tmp/recall/o-agent.sqlite",
+      storePath: "/tmp/recall/aurotrone-agent.sqlite",
     },
     sessionFile: "/tmp/recall/session.jsonl",
     workspaceDir: "/tmp/recall/workspace",
@@ -331,7 +331,7 @@ describe("runEmbeddedAgentViaCliBackendIfEligible execution", () => {
     async ({ automatic, runtime }) => {
       const config = {
         agents: {
-          defaults: { modelProfile: "o/gpt-5" },
+          defaults: { modelProfile: "aurotrone/gpt-5" },
           entries: { main: { modelProfile: automatic ? "auto" : undefined } },
         },
       };
@@ -362,7 +362,7 @@ describe("runEmbeddedAgentViaCliBackendIfEligible execution", () => {
           selection: selected.selection,
           modelProfile: {
             resolved: {
-              profileId: automatic ? "o/base" : "o/gpt-5",
+              profileId: automatic ? "aurotrone/base" : "aurotrone/gpt-5",
               context: {
                 providerId: "anthropic",
                 canonicalModelId: "claude-opus-4-8",
@@ -388,7 +388,7 @@ describe("runEmbeddedAgentViaCliBackendIfEligible execution", () => {
     setRuntimeConfigSnapshot({});
     onTestFinished(clearRuntimeConfigSnapshot);
     const dir = tempDirs.make();
-    const sessionTarget = sessionTargetFor(path.join(dir, "o-agent.sqlite"));
+    const sessionTarget = sessionTargetFor(path.join(dir, "aurotrone-agent.sqlite"));
     await upsertSessionEntryCore(sessionTarget, {
       sessionId: sessionTarget.sessionId,
       updatedAt: 1,
@@ -428,7 +428,7 @@ describe("runEmbeddedAgentViaCliBackendIfEligible execution", () => {
   });
 
   it("maps the embedded run onto a one-shot restricted CLI run", async () => {
-    const sessionTarget = sessionTargetFor("/tmp/recall/custom/o-agent.sqlite");
+    const sessionTarget = sessionTargetFor("/tmp/recall/custom/aurotrone-agent.sqlite");
     const params = baseRunParams({
       sessionTarget,
       toolsAllow: ["memory_search", "memory_get", "notes_retrieve_context"],
@@ -459,7 +459,7 @@ describe("runEmbeddedAgentViaCliBackendIfEligible execution", () => {
       requireExplicitMessageTarget: true,
       cliToolAvailability: {
         native: [],
-        Aurotrone: ["memory_search", "memory_get", "notes_retrieve_context"],
+        openAuro: ["memory_search", "memory_get", "notes_retrieve_context"],
       },
     });
     expect(cliParams).not.toHaveProperty("toolsAllow");
@@ -512,7 +512,7 @@ describe("runEmbeddedAgentViaCliBackendIfEligible execution", () => {
     });
     const cliParams = runCliAgent.mock.calls[0]?.[0] as RunCliAgentParams;
     expect(cliParams.sessionFile).toBe(`in-memory:${sessionManager.getSessionId()}`);
-    expect(cliParams.cliToolAvailability).toEqual({ native: [], Aurotrone: ["read", "ls"] });
+    expect(cliParams.cliToolAvailability).toEqual({ native: [], openAuro: ["read", "ls"] });
     const grant = buildCliMcpGrantContext({
       run: cliParams,
       config: {},
@@ -564,7 +564,7 @@ describe("runEmbeddedAgentViaCliBackendIfEligible execution", () => {
               content: [{ type: "text", text: "OK" }],
             }),
             {
-              __o: {
+              __aurotrone: {
                 importedFrom: "claude-cli",
                 cliSessionId: sameNativeSession ? "native-source" : "native-older",
                 externalId: finalReply,
@@ -587,7 +587,7 @@ describe("runEmbeddedAgentViaCliBackendIfEligible execution", () => {
       if (!sameNativeSession || !nativeFileExists) {
         expect(cliParams.controlOperation).toBeUndefined();
         expect(cliParams.cliSessionId).toBeUndefined();
-        expect(cliParams.cliToolAvailability).toEqual({ native: [], Aurotrone: ["read"] });
+        expect(cliParams.cliToolAvailability).toEqual({ native: [], openAuro: ["read"] });
         return;
       }
       expect(cliParams).toMatchObject({
@@ -613,7 +613,7 @@ describe("runEmbeddedAgentViaCliBackendIfEligible execution", () => {
       });
       expect(
         isCliNativeToolCallable(
-          { ...cliParams, cliToolAvailability: { native: ["WebSearch"], Aurotrone: [] } },
+          { ...cliParams, cliToolAvailability: { native: ["WebSearch"], openAuro: [] } },
           "WebSearch",
           {},
         ),
@@ -709,18 +709,18 @@ describe("runEmbeddedAgentViaCliBackendIfEligible execution", () => {
     runCliAgent.mockImplementation(async (cliParams: { runId: string }) => {
       emitTool(cliParams.runId, {
         phase: "result",
-        name: "mcp__o__memory_search",
+        name: "mcp__aurotrone__memory_search",
         result: { content: [] },
         isError: false,
         resultContentSource: "network",
       });
       emitTool(cliParams.runId, {
         phase: "result",
-        name: "mcp__o__memory_get",
+        name: "mcp__aurotrone__memory_get",
         result: { details: { status: "error" } },
         isError: false,
       });
-      emitTool("other-run", { phase: "result", name: "mcp__o__memory_get", isError: true });
+      emitTool("other-run", { phase: "result", name: "mcp__aurotrone__memory_get", isError: true });
       return cliRunResult();
     });
 
@@ -733,7 +733,7 @@ describe("runEmbeddedAgentViaCliBackendIfEligible execution", () => {
 
     emitTool(params.runId, {
       phase: "result",
-      name: "mcp__o__memory_search",
+      name: "mcp__aurotrone__memory_search",
       isError: false,
     });
     expect(observed).toHaveLength(2);
@@ -757,13 +757,13 @@ describe("runEmbeddedAgentViaCliBackendIfEligible execution", () => {
         });
         emitTool(cliParams.runId, {
           phase: "start",
-          name: "mcp__o__memory_search",
+          name: "mcp__aurotrone__memory_search",
           toolCallId: "call-1",
           args: { query: "wings" },
         });
         emitTool(cliParams.runId, {
           phase: "result",
-          name: "mcp__o__memory_search",
+          name: "mcp__aurotrone__memory_search",
           toolCallId: "call-1",
           result: { content: [] },
           isError: false,
@@ -832,7 +832,7 @@ describe("detached CLI transcript ownership", () => {
     "does not mirror a detached turn into durable metadata (existing: %s)",
     async (existing) => {
       const root = tempDirs.make();
-      const storePath = path.join(root, "final", "o-agent.sqlite");
+      const storePath = path.join(root, "final", "aurotrone-agent.sqlite");
       const params = baseRunParams({
         agentId: "main",
         sessionPersistence: "detached",

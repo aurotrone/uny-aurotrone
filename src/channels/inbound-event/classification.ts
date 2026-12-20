@@ -1,5 +1,5 @@
 import { resolveAgentConfig } from "../../agents/agent-scope.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { ConversationFacts } from "../turn/types.js";
 import type { InboundEventKind } from "./kind.js";
 
@@ -33,7 +33,7 @@ export function classifyChannelInboundEvent(
 }
 
 export function resolveUnmentionedGroupInboundPolicy(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId?: string;
 }): InboundEventKind {
   const agentGroupChat = params.agentId

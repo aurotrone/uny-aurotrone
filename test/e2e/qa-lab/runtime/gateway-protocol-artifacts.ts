@@ -341,7 +341,7 @@ async function packAndInspectProtocol(params: {
     await fs.readFile(path.join(unpackedRoot, "protocol.schema.json"), "utf8"),
   ) as ProtocolSchemaDocument;
   const consumerRoot = await fs.mkdtemp(
-    path.join(os.tmpdir(), "o-gateway-protocol-consumer-"),
+    path.join(os.tmpdir(), "aurotrone-gateway-protocol-consumer-"),
   );
   const consumerInspectionPath = path.join(consumerRoot, "inspection.json");
   const inspection = await (async () => {
@@ -349,7 +349,7 @@ async function packAndInspectProtocol(params: {
       await fs.writeFile(
         path.join(consumerRoot, "package.json"),
         `${JSON.stringify({
-          name: "o-gateway-protocol-artifact-consumer",
+          name: "aurotrone-gateway-protocol-artifact-consumer",
           private: true,
           type: "module",
         })}\n`,
@@ -438,7 +438,7 @@ async function compileAndRunSwiftProtocolModels(params: {
     cwd: params.repoRoot,
   });
   const anyCodableSource = await fs.readFile(
-    path.join(params.repoRoot, "apps/shared/OKit/Sources/OProtocol/AnyCodable.swift"),
+    path.join(params.repoRoot, "apps/shared/AurotroneKit/Sources/AurotroneProtocol/AnyCodable.swift"),
     "utf8",
   );
   await fs.writeFile(anyCodablePath, anyCodableSource, "utf8");
@@ -502,7 +502,7 @@ async function runGatewayProtocolArtifactsProducer(
         "packages/gateway-protocol/src/schema/protocol-schemas.ts",
         "scripts/protocol-gen.ts",
         "scripts/protocol-gen-swift.ts",
-        "apps/shared/OKit/Tests/OKitTests/GatewayProtocolGeneratedModelsTests.swift",
+        "apps/shared/AurotroneKit/Tests/AurotroneKitTests/GatewayProtocolGeneratedModelsTests.swift",
       ],
       docsRefs: ["docs/gateway/protocol.md", "contributing/reference/test/local.md"],
       id: "gateway-protocol-artifacts",

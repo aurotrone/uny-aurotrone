@@ -62,7 +62,7 @@ describe("scripts/pr wrappers", () => {
   itPosix("authenticates dependency-cache recovery without packages or developer authority", () => {
     const fixture = makeMismatchedWrapperRepo({ toolingOnly: true });
     rmSync(join(fixture.canonical, "node_modules"), { recursive: true });
-    const cache = join(realpathSync(fixture.env.HOME), ".cache/o/pr-dependencies/v3");
+    const cache = join(realpathSync(fixture.env.HOME), ".cache/aurotrone/pr-dependencies/v3");
     withDependencyCacheLock(cache, () => {});
     const database = join(cache, "lifetime.sqlite");
     const db = new DatabaseSync(database);
@@ -151,7 +151,7 @@ describe("scripts/pr wrappers", () => {
 
   itPosix("preserves a real hot journal when extracted recovery refuses the ledger", () => {
     const fixture = makeMismatchedWrapperRepo({ toolingOnly: true });
-    const cache = join(realpathSync(fixture.env.HOME), ".cache/o/pr-dependencies/v3");
+    const cache = join(realpathSync(fixture.env.HOME), ".cache/aurotrone/pr-dependencies/v3");
     const key = "a".repeat(64);
     createSettledPrCacheEntry(cache, key);
     const database = join(cache, "lifetime.sqlite");
@@ -277,7 +277,7 @@ process.kill(process.pid, "SIGKILL");
     parkCanonicalOffAnchor(fixture);
     let { anchor } = materializeAnchor(fixture);
     if (legacy) {
-      const retained = anchor.replace("o-pr-anchor-v3.", "o-pr-anchor.");
+      const retained = anchor.replace("aurotrone-pr-anchor-v3.", "aurotrone-pr-anchor.");
       renameSync(anchor, retained);
       anchor = retained;
     }
@@ -396,7 +396,7 @@ process.kill(process.pid, "SIGKILL");
       const fixture = recoveryFixture();
       rmSync(join(fixture.modules, "zod"));
       chmodSync(fixture.modules, 0o2775);
-      chmodSync(join(fixture.modules, "@o"), 0o1775);
+      chmodSync(join(fixture.modules, "@aurotrone"), 0o1775);
       fixture.plan.anchor.projection = fixture.projection(fixture.modules);
       expect(fixture.validate().status).toBe(78);
       const original = fixture.projection(fixture.modules);
@@ -421,8 +421,8 @@ process.kill(process.pid, "SIGKILL");
       expect(fixture.projection(receipt.stage)).toEqual(original);
       expect(fixture.identity(fixture.modules)).toEqual(receipt.installed);
       expect(fixture.identity(fixture.modules).mode).toBe(original[""]?.mode);
-      expect(fixture.identity(join(fixture.modules, "@o")).mode).toBe(
-        original["@o"]?.mode,
+      expect(fixture.identity(join(fixture.modules, "@aurotrone")).mode).toBe(
+        original["@aurotrone"]?.mode,
       );
       for (const [name, target] of Object.entries(fixture.plan.donor.packages)) {
         expect(readlinkSync(join(fixture.modules, name))).toBe(target);
@@ -521,7 +521,7 @@ process.kill(process.pid, "SIGKILL");
       const canonicalHead = fixture.git(fixture.canonical, ["rev-parse", "HEAD"]).stdout;
       fixture.git(fixture.canonical, [
         "config",
-        "o.pr.toolingRoot",
+        "aurotrone.pr.toolingRoot",
         join(fixture.root, "invalid-config-root"),
       ]);
       const { anchor, result } = materializeAnchor(fixture, {
@@ -626,7 +626,7 @@ if (process.env.PR_TEST_INSTALL_GATE) {
   }
 
   function privateToolingDonor(fixture: ReturnType<typeof makeFrozenDependencyFixture>) {
-    const cache = join(fixture.env.HOME!, ".cache/o/pr-dependencies/v3");
+    const cache = join(fixture.env.HOME!, ".cache/aurotrone/pr-dependencies/v3");
     const donorEntry = join(cache, "a".repeat(64));
     withDependencyCacheLock(cache, () => {});
     mkdirSync(donorEntry, { mode: 0o700 });
@@ -641,14 +641,14 @@ if (process.env.PR_TEST_INSTALL_GATE) {
     "recovers the next scripts/pr invocation after SIGKILL during %s",
     (phase) => {
       const fixture = makeFrozenDependencyFixture();
-      const cache = join(fixture.env.HOME!, ".cache/o/pr-dependencies/v3");
+      const cache = join(fixture.env.HOME!, ".cache/aurotrone/pr-dependencies/v3");
       let anchor;
       if (phase === "install") {
         const installer = join(fixture.bin, "pnpm");
         writeFileSync(
           installer,
           `${readScript(installer)}
-const anchor = fs.readdirSync(${JSON.stringify(fixture.root)}).find(name => name.startsWith("o-pr-anchor-v3."));
+const anchor = fs.readdirSync(${JSON.stringify(fixture.root)}).find(name => name.startsWith("aurotrone-pr-anchor-v3."));
 if (!anchor) throw new Error("Missing actual wrapper anchor");
 const creator = Number(anchor.split(".")[1]);
 process.kill(creator, "SIGKILL");
@@ -658,7 +658,7 @@ process.kill(process.pid, "SIGKILL");
         );
         const killed = fixture.run({ AUROTRONE_PR_TOOLING_ROOT: fixture.tooling });
         expect(killed.signal, killed.stdout + killed.stderr).toBe("SIGKILL");
-        const anchors = matchingEntries(fixture.root, "o-pr-anchor-v3.");
+        const anchors = matchingEntries(fixture.root, "aurotrone-pr-anchor-v3.");
         expect(anchors).toHaveLength(1);
         anchor = join(fixture.root, anchors[0]!);
         expect(readdirSync(cache).filter((name) => name.startsWith("install-"))).toHaveLength(1);
@@ -698,7 +698,7 @@ DatabaseSync.prototype.exec = function(sql) {
       const resumed = runWrapper(fixture, ["unknown-command"], "canonical", { env: fixture.env });
       expect(resumed.status, resumed.stdout + resumed.stderr).toBe(2);
       expect(resumed.stderr).not.toContain("dependency cache cleanup failed");
-      expect(matchingEntries(fixture.root, "o-pr-anchor-v3.")).toEqual([]);
+      expect(matchingEntries(fixture.root, "aurotrone-pr-anchor-v3.")).toEqual([]);
       expect(prCacheEntries(cache)).toHaveLength(phase === "install" ? 0 : 1);
       for (const key of prCacheEntries(cache)) {
         expect(readPrCacheState(join(cache, key))).toEqual({
@@ -917,7 +917,7 @@ closeSync(fd);
       const result = runCommand("/bin/bash", ["-c", shell, wrapper], fixture.env, fixture.linked);
       expect(result.stdout.trim()).toBe("141");
       collectFinishedDependencies(fixture);
-      const cache = join(fixture.env.HOME!, ".cache/o/pr-dependencies/v3");
+      const cache = join(fixture.env.HOME!, ".cache/aurotrone/pr-dependencies/v3");
       const state = readPrCacheState(join(cache, prCacheEntries(cache)[0]!));
       expect(state).toMatchObject({ anchors: [], settled: true });
     },
@@ -935,7 +935,7 @@ closeSync(fd);
         expect(result.stderr).toContain("running wrapper code materialized from");
       }
       expect(jsonLines(calls)).toHaveLength(1);
-      const cache = join(fixture.env.HOME!, ".cache/o/pr-dependencies/v3");
+      const cache = join(fixture.env.HOME!, ".cache/aurotrone/pr-dependencies/v3");
       const entry = prCacheEntries(cache)[0]!;
       expect(realpathSync(join(cache, entry, "node_modules/tsx"))).toBe(fixture.expected);
       expect(existsSync(join(cache, entry, "packages/markdown-core/package.json"))).toBe(true);
@@ -1006,7 +1006,7 @@ closeSync(fd);
 
       const materialize = (revision: string) => {
         const anchor = realpathSync(
-          mkdtempSync(join(fixture.root, `o-pr-anchor-v3.${process.pid}.`)),
+          mkdtempSync(join(fixture.root, `aurotrone-pr-anchor-v3.${process.pid}.`)),
         );
         const archive = join(fixture.root, "shared-source.tar");
         fixture.git(fixture.canonical, [
@@ -1047,7 +1047,7 @@ closeSync(fd);
       };
       const firstRevision = fixture.gitText(["rev-parse", "HEAD"]);
       const first = materialize(firstRevision);
-      const cache = join(fixture.env.HOME!, ".cache/o/pr-dependencies/v3");
+      const cache = join(fixture.env.HOME!, ".cache/aurotrone/pr-dependencies/v3");
       const entries = prCacheEntries(cache);
       expect(entries).toHaveLength(1);
       const installation = realpathSync(join(cache, entries[0]!));
@@ -1180,7 +1180,7 @@ closeSync(fd);
     expect(projected.length).toBeGreaterThan(0);
     expect(projected.every((call) => call.holds > 0)).toBe(true);
     expect(existsSync(marker)).toBe(false);
-    expect(matchingEntries(fixture.root, "o-pr-anchor-v3.")).toEqual([]);
+    expect(matchingEntries(fixture.root, "aurotrone-pr-anchor-v3.")).toEqual([]);
     expect(readPrCacheState(donorEntry).anchors).toEqual([]);
   });
 
@@ -1238,12 +1238,12 @@ EOF_HELD_PROJECTION
       expect(readPrCacheState(receipt.entry).anchors).toEqual([]);
       expect(readPrCacheState(receipt.entry).settled).toBe(true);
       expect(readPrCacheState(donorEntry).anchors).toEqual([]);
-      expect(matchingEntries(fixture.root, "o-pr-anchor-v3.")).toEqual([]);
+      expect(matchingEntries(fixture.root, "aurotrone-pr-anchor-v3.")).toEqual([]);
       expect(
         fixture.gitText([
           "for-each-ref",
           "--format=%(refname)",
-          "refs/o/pr-operation-locks/123",
+          "refs/aurotrone/pr-operation-locks/123",
         ]),
       ).toBe("");
     },
@@ -1266,10 +1266,10 @@ EOF_HELD_PROJECTION
         expect(result.status, result.stdout + result.stderr).toBe(2);
         collectFinishedDependencies(fixture);
         expect(result.stderr).toContain("running wrapper code materialized from");
-        expect(matchingEntries(fixture.root, "o-pr-anchor-v3.")).toEqual([]);
+        expect(matchingEntries(fixture.root, "aurotrone-pr-anchor-v3.")).toEqual([]);
       }
       expect(jsonLines(fixture.calls)).toHaveLength(1);
-      const cache = join(cacheOwner, "o/pr-dependencies/v3");
+      const cache = join(cacheOwner, "aurotrone/pr-dependencies/v3");
       const entries = prCacheEntries(cache);
       expect(entries).toHaveLength(1);
       expect(readPrCacheState(join(cache, entries[0]!)).anchors).toEqual([]);
@@ -1314,7 +1314,7 @@ EOF_HELD_PROJECTION
         expect(code, creator.errors()).toBe(2);
         expect(creator.errors()).toContain("running wrapper code materialized from");
       }
-      const cache = join(fixture.env.HOME!, ".cache/o/pr-dependencies/v3");
+      const cache = join(fixture.env.HOME!, ".cache/aurotrone/pr-dependencies/v3");
       collectFinishedDependencies(fixture);
       expect(prCacheEntries(cache)).toHaveLength(1);
       expect(readdirSync(cache).toSorted()).toEqual(
@@ -1324,7 +1324,7 @@ EOF_HELD_PROJECTION
       expect(realpathSync(join(cache, prCacheEntries(cache)[0]!, "node_modules/tsx"))).toBe(
         fixture.expected,
       );
-      expect(matchingEntries(fixture.root, "o-pr-anchor-v3.")).toEqual([]);
+      expect(matchingEntries(fixture.root, "aurotrone-pr-anchor-v3.")).toEqual([]);
       expect(readPrCacheState(join(cache, prCacheEntries(cache)[0]!)).anchors).toEqual([]);
       expect(readPrCacheState(join(cache, prCacheEntries(cache)[0]!)).settled).toBe(true);
       const previousCalls = existsSync(fixture.materializerCalls)

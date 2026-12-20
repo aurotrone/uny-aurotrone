@@ -67,7 +67,7 @@ function isAlive(pid: number): boolean {
 it.skipIf(process.platform === "win32")(
   "starts a session's stdio server only when that session calls it",
   async () => {
-    const dir = tempDirs.make("o-mcp-lazy-stdio-");
+    const dir = tempDirs.make("aurotrone-mcp-lazy-stdio-");
     const logPath = path.join(dir, "starts.log");
     const serverPath = path.join(dir, "server.mjs");
     const wrapperPath = path.join(dir, "runner.sh");
@@ -202,7 +202,7 @@ function sameProcesses(tree: ReturnType<typeof readFixtureTree>) {
 it.skipIf(process.platform !== "linux").each([false, true])(
   "observes cancellation before the first tool dispatch with a surviving borrower=%s",
   async (survives) => {
-    const dir = tempDirs.make("o-mcp-first-use-");
+    const dir = tempDirs.make("aurotrone-mcp-first-use-");
     const filePath = path.join(dir, "server.mjs");
     const pidPath = path.join(dir, "server.pid");
     const releasePath = path.join(dir, "answer-list");

@@ -26,7 +26,7 @@ import {
 import { usePluginTempDir } from "./test-helpers/fs-fixtures.js";
 import { writeManagedNpmPlugin } from "./test-helpers/managed-npm-plugin.js";
 
-const makeTempDir = usePluginTempDir(afterEach, "o-plugin-status", () => {
+const makeTempDir = usePluginTempDir(afterEach, "aurotrone-plugin-status", () => {
   vi.restoreAllMocks();
   clearPluginMetadataLifecycleCaches();
 });
@@ -221,7 +221,7 @@ describe("buildPluginRegistrySnapshotReport", () => {
     const fixture = createColdPluginFixture({
       rootDir: tempRoot,
       pluginId: "indexed-demo",
-      packageName: "@example/o-indexed-demo",
+      packageName: "@example/aurotrone-indexed-demo",
       packageVersion: "9.8.7",
       manifest: {
         version: "1.2.3",

@@ -1,8 +1,8 @@
 import { promises as fs } from "node:fs";
 import os from "node:os";
 import nodePath from "node:path";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import { MediaFetchError } from "o/plugin-sdk/media-runtime";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import { MediaFetchError } from "aurotrone/plugin-sdk/media-runtime";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
   createAllowlistedAccount,
@@ -182,10 +182,10 @@ it.each([
   ["normalized sender", "inspect this receipt", ["NC-TALK:User-1"], false],
   ["wildcard sender", "inspect this receipt", ["*"], false],
   ["attachment-only room", "", ["user-1"], true],
-  ["mentioned room", "@o inspect this receipt", ["user-1"], true],
+  ["mentioned room", "@aurotrone inspect this receipt", ["user-1"], true],
 ] as const)("stages %s", async (_name, text, senders, group) => {
   const { core, receive, inbound, media } = install();
-  const mentioned = text.startsWith("@o");
+  const mentioned = text.startsWith("@aurotrone");
   roomKindMock.mockResolvedValue(group ? "group" : "direct");
   core.channel.mentions.buildMentionRegexes = vi.fn(() => [/@aurotrone/i]);
   core.channel.mentions.matchesMentionPatterns = vi.fn(() => mentioned);

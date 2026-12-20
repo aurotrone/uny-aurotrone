@@ -1,6 +1,6 @@
 import { Container } from "@cloudflare/containers";
 
-interface OContainerEnv {
+interface AurotroneContainerEnv {
   ANTHROPIC_API_KEY?: string;
   DISCORD_BOT_TOKEN?: string;
   LITESTREAM_ACCESS_KEY_ID: string;
@@ -25,7 +25,7 @@ const OPTIONAL_SECRET_NAMES = [
   "TELEGRAM_BOT_TOKEN",
 ] as const;
 
-function buildContainerEnv(env: OContainerEnv): Record<string, string> {
+function buildContainerEnv(env: AurotroneContainerEnv): Record<string, string> {
   const containerEnv: Record<string, string> = {
     LITESTREAM_ACCESS_KEY_ID: env.LITESTREAM_ACCESS_KEY_ID,
     LITESTREAM_BUCKET: env.LITESTREAM_BUCKET,
@@ -51,14 +51,14 @@ function buildContainerEnv(env: OContainerEnv): Record<string, string> {
   return containerEnv;
 }
 
-export class OContainer extends Container<OContainerEnv> {
+export class AurotroneContainer extends Container<AurotroneContainerEnv> {
   override defaultPort = 8080;
   override pingEndpoint = "localhost/healthz";
   override sleepAfter = "10m";
 
   private readonly webhookOnly: boolean;
 
-  constructor(ctx: unknown, env: OContainerEnv) {
+  constructor(ctx: unknown, env: AurotroneContainerEnv) {
     super(ctx, env);
     this.envVars = buildContainerEnv(env);
     this.webhookOnly = env.AUROTRONE_WEBHOOK_ONLY === "true";

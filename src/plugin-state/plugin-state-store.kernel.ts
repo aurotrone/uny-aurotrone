@@ -16,7 +16,7 @@ import {
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { isPostgresSqlConnection } from "../infra/sql-connection.js";
 import { coerceRequiredSqliteNumber, normalizeSqliteNumber } from "../infra/sqlite-number.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
 import { createPluginStateError, parseStoredJson } from "./plugin-state-error.js";
 import { pluginStatePublication } from "./plugin-state-publication.js";
 import type {
@@ -37,7 +37,7 @@ export function isRetainedPluginStateNamespace(namespace: string): boolean {
 }
 export const PLUGIN_STATE_EXPIRY_BATCH_ROWS = 1_024;
 
-type PluginStateStoreDatabase = Pick<OStateKyselyDatabase, "plugin_state_entries">;
+type PluginStateStoreDatabase = Pick<AurotroneStateKyselyDatabase, "plugin_state_entries">;
 
 export type PluginStateRow = Selectable<PluginStateStoreDatabase["plugin_state_entries"]>;
 export type PluginStateReadRow = Omit<PluginStateRow, "plugin_id" | "namespace">;

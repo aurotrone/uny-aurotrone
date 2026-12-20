@@ -3,7 +3,7 @@ import path from "node:path";
 import { sanitizeSurrogates } from "@aurotrone/ai/internal/shared";
 import { stableStringify } from "@aurotrone/normalization-core";
 import { resolveStateDir } from "../config/paths.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isIncognitoSessionKey } from "../shared/incognito-session-key.js";
 import { resolveUserPath } from "../utils.js";
 import { parseBooleanValue } from "../utils/boolean.js";
@@ -48,7 +48,7 @@ type CacheTracePayload = Partial<Omit<CacheTraceEvent, "messages">> & {
 };
 
 type CacheTraceInit = AgentTraceBase & {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
 };
 
 const writers = new Map<string, QueuedFileWriter>();

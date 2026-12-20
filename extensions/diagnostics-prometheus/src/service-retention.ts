@@ -16,7 +16,7 @@ export function recordSessionRetention(
 ) {
   if (evt.type === "sessions.event.rows.reset") {
     store.counter(
-      "o_session_event_rows_reset_total",
+      "aurotrone_session_event_rows_reset_total",
       "Retained session-event wire baselines retired by cause.",
       { cause: evt.cause },
       evt.count,
@@ -25,25 +25,25 @@ export function recordSessionRetention(
   }
   if (evt.type === "sessions.projection.retention") {
     store.gauge(
-      "o_session_projection_owners",
+      "aurotrone_session_projection_owners",
       "Live resident session-row projections.",
       {},
       evt.projections,
     );
     store.gauge(
-      "o_session_projection_rows_retained_entries",
+      "aurotrone_session_projection_rows_retained_entries",
       "Resident entries in session-row projection maps.",
       {},
       evt.entries,
     );
     store.gauge(
-      "o_session_projection_rows_retained_bytes",
+      "aurotrone_session_projection_rows_retained_bytes",
       "Bounded estimate of data reachable from resident session-row maps; excludes closure and native storage.",
       {},
       evt.estimatedBytes,
     );
     store.gauge(
-      "o_session_projection_rows_estimate_truncated",
+      "aurotrone_session_projection_rows_estimate_truncated",
       "Projections whose retained-data estimate reached a bound or unsupported value.",
       {},
       evt.truncatedProjections,
@@ -52,19 +52,19 @@ export function recordSessionRetention(
   }
   if (evt.type === "sessions.list.retention") {
     store.gauge(
-      "o_sessions_list_retained_views",
+      "aurotrone_sessions_list_retained_views",
       "Retained session-list views across all publications.",
       {},
       evt.views,
     );
     store.gauge(
-      "o_sessions_list_retained_refs",
+      "aurotrone_sessions_list_retained_refs",
       "Row references and selection entries retained by session-list views.",
       {},
       evt.refs,
     );
     store.gauge(
-      "o_sessions_list_retained_bytes",
+      "aurotrone_sessions_list_retained_bytes",
       "Estimated memory retained by session-list views.",
       {},
       evt.estimatedBytes,
@@ -72,13 +72,13 @@ export function recordSessionRetention(
     return;
   }
   store.gauge(
-    "o_session_event_rows_retained_entries",
+    "aurotrone_session_event_rows_retained_entries",
     "Session-event field-hash vectors retained across all connections.",
     {},
     evt.entries,
   );
   store.gauge(
-    "o_session_event_rows_retained_bytes",
+    "aurotrone_session_event_rows_retained_bytes",
     "Estimated memory retained by session-event field-hash vectors.",
     {},
     evt.estimatedBytes,

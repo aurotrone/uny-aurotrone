@@ -30,7 +30,7 @@ it("snapshots retained import.meta and records a named parse warning shared with
     }),
   );
   await fs.writeFile(
-    path.join(plugin, "o.plugin.json"),
+    path.join(plugin, "aurotrone.plugin.json"),
     JSON.stringify({
       id: "esm-fixture",
       configSchema: { type: "object" },

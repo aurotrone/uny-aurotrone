@@ -1,4 +1,4 @@
-import * as network from "o/plugin-sdk/ssrf-runtime";
+import * as network from "aurotrone/plugin-sdk/ssrf-runtime";
 import { vi } from "vitest";
 
 export function mockMatrixQaHttp(fetchImpl: typeof fetch) {

@@ -1,25 +1,25 @@
 import type { MessageMetadata } from "@slack/types";
 import type { Block, ChatPostMessageResponse, KnownBlock, WebClient } from "@slack/web-api";
-import { bufferToBlobPart } from "o/plugin-sdk/blob-runtime";
+import { bufferToBlobPart } from "aurotrone/plugin-sdk/blob-runtime";
 import {
   extractErrorCode,
   PlatformMessageNotDispatchedError,
   readErrorName,
-} from "o/plugin-sdk/error-runtime";
-import { buildTimeoutAbortSignal } from "o/plugin-sdk/extension-shared";
-import { withTrustedEnvProxyGuardedFetchMode } from "o/plugin-sdk/fetch-runtime";
-import { extensionForMime } from "o/plugin-sdk/media-mime";
-import type { OutboundMediaAccess } from "o/plugin-sdk/media-runtime";
-import { loadOutboundMediaFromUrl } from "o/plugin-sdk/outbound-media";
-import { retryAsync } from "o/plugin-sdk/retry-runtime";
-import { logVerbose, sleepWithAbort } from "o/plugin-sdk/runtime-env";
-import { fetchWithSsrFGuard, type SsrFPolicy } from "o/plugin-sdk/ssrf-runtime";
+} from "aurotrone/plugin-sdk/error-runtime";
+import { buildTimeoutAbortSignal } from "aurotrone/plugin-sdk/extension-shared";
+import { withTrustedEnvProxyGuardedFetchMode } from "aurotrone/plugin-sdk/fetch-runtime";
+import { extensionForMime } from "aurotrone/plugin-sdk/media-mime";
+import type { OutboundMediaAccess } from "aurotrone/plugin-sdk/media-runtime";
+import { loadOutboundMediaFromUrl } from "aurotrone/plugin-sdk/outbound-media";
+import { retryAsync } from "aurotrone/plugin-sdk/retry-runtime";
+import { logVerbose, sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
+import { fetchWithSsrFGuard, type SsrFPolicy } from "aurotrone/plugin-sdk/ssrf-runtime";
 import {
   asOptionalObjectRecord,
   isRecord,
   normalizeLowercaseStringOrEmpty,
   normalizeTrimmedStringList,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { formatSlackError, getSlackWebApiErrorData } from "./errors.js";
 import { buildSlackLiteralText } from "./literal-text.js";
 import {

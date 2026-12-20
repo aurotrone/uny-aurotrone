@@ -1,13 +1,13 @@
 import { readConfigMachineStateRowInDatabase } from "../state/config-machine-state.js";
-import type { OStateDatabaseOptions } from "../state/o-state-db-contract.js";
-import { withExistingOStateDatabaseReadOnly } from "../state/o-state-db-readonly.js";
+import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db-contract.js";
+import { withExistingAurotroneStateDatabaseReadOnly } from "../state/aurotrone-state-db-readonly.js";
 
 // oxlint-disable-next-line typescript/no-unnecessary-type-parameters -- Tests own the JSON shape for each persisted key.
 export function readConfigMachineStateWithMetadata<T>(
   key: string,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): { value: T; updatedAtMs: number } | undefined {
-  return withExistingOStateDatabaseReadOnly(({ db }) => {
+  return withExistingAurotroneStateDatabaseReadOnly(({ db }) => {
     const row = readConfigMachineStateRowInDatabase(db, key);
     // SAFETY: Each test supplies the JSON shape written by the key's owner.
     return row

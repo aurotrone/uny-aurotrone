@@ -6,7 +6,7 @@ import {
 
 const sidebarBrand = controlUiStatusSidebarBrand.replace(
   /(<g fill="currentColor" transform="[^"]+">).*?(?=<\/g><\/symbol>$)/u,
-  '$1<use href="#o-wordmark-letters"/>',
+  '$1<use href="#aurotrone-wordmark-letters"/>',
 );
 
 export function inlineControlUiStatusSidebar(html: string): string {

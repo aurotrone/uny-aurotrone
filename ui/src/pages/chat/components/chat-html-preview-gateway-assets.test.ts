@@ -6,11 +6,11 @@ import { readGatewayDocumentAssets } from "./chat-html-preview-gateway-assets.ts
 afterEach(() => vi.unstubAllGlobals());
 
 it("reads relative resources beside a Gateway document on this origin only", async () => {
-  const documentUrl = "/__o__/cap/token/__o__/canvas/documents/cv/index.html";
+  const documentUrl = "/__aurotrone__/cap/token/__aurotrone__/canvas/documents/cv/index.html";
   const bodies: Record<string, Response> = {
-    [`${window.location.origin}/__o__/cap/token/__o__/canvas/documents/cv/style.css`]:
+    [`${window.location.origin}/__aurotrone__/cap/token/__aurotrone__/canvas/documents/cv/style.css`]:
       new Response("body{color:red}", { headers: { "content-type": "text/css; charset=utf-8" } }),
-    [`${window.location.origin}/__o__/cap/token/__o__/canvas/documents/cv/big.png`]:
+    [`${window.location.origin}/__aurotrone__/cap/token/__aurotrone__/canvas/documents/cv/big.png`]:
       new Response(new Uint8Array(1024 * 1024 + 1)),
   };
   const fetch = vi.fn(

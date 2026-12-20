@@ -1,9 +1,9 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDiscordPluginBase, discordConfigAdapter } from "./shared.js";
 
 const makePlugin = () => createDiscordPluginBase({ setupContract: {} as never });
-const config = (discord: NonNullable<OConfig["channels"]>["discord"]): OConfig => ({
+const config = (discord: NonNullable<AurotroneConfig["channels"]>["discord"]): AurotroneConfig => ({
   channels: { discord },
 });
 
@@ -55,7 +55,7 @@ describe("discordConfigAdapter", () => {
   it("ignores retired nested dm.allowFrom", () => {
     const cfg = {
       channels: { discord: { accounts: { default: { dm: { allowFrom: ["456"] } } } } },
-    } as OConfig;
+    } as AurotroneConfig;
 
     expect(discordConfigAdapter.resolveAllowFrom?.({ cfg, accountId: "default" })).toEqual([]);
   });
@@ -66,7 +66,7 @@ describe("discordConfigAdapter", () => {
         providers: {
           discord_token: {
             source: "file",
-            path: "/tmp/o-missing-discord-token",
+            path: "/tmp/aurotrone-missing-discord-token",
             mode: "singleValue",
           },
         },
@@ -78,7 +78,7 @@ describe("discordConfigAdapter", () => {
           defaultTo: "1498959610751750304",
         },
       },
-    } as OConfig;
+    } as AurotroneConfig;
 
     expect(discordConfigAdapter.resolveAllowFrom?.({ cfg, accountId: "default" })).toEqual([
       "1128540374256849009",

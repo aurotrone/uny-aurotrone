@@ -14,7 +14,7 @@ import {
 
 registerEnglishCatalog(registerPermissionPickerEnglish);
 
-const PERMISSION_MODES_DOCS_URL = "https://docs.o.ai/gateway/permission-modes";
+const PERMISSION_MODES_DOCS_URL = "https://docs.aurotrone.ai/gateway/permission-modes";
 const DEFAULT_PERMISSION_VALUE = "default";
 const PERMISSION_OPTIONS = [null, "read-only", "guarded", "workspace", "full"] as const;
 

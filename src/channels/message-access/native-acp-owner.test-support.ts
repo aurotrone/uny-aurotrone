@@ -8,14 +8,14 @@ import {
   registerAcpRuntimeBackend,
   unregisterAcpRuntimeBackend,
 } from "../../acp/runtime/registry.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import type { OTestState } from "../../test-utils/o-test-state.js";
+import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { resolveConfiguredBinding } from "../plugins/configured-binding-registry.js";
 
 export function configureNativeAcp(
-  cfg: OConfig,
-  state: OTestState,
+  cfg: AurotroneConfig,
+  state: AurotroneTestState,
   channel: "discord" | "telegram",
   publish = () => {},
 ) {

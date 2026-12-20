@@ -6,30 +6,30 @@ import { createWorkerSessionPlacementStore } from "../gateway/worker-environment
 import { loadStatePortDescriptor } from "../infra/database-engine/state-port-descriptor.js";
 import { runSqliteReadOperationSync } from "../infra/sqlite-schema-facts.js";
 import { useStateDatabaseTempDirs } from "../test-utils/state-database-temp-dirs.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./o-state-db-contract.js";
-import { stateEngineSchema } from "./o-state-db-engine.js";
-import { stateTemplateNamesMigration } from "./o-state-db-schema-v36-template-names.js";
-import { stateWorkerResourceReceiptMigration } from "./o-state-db-schema-v37-resource-receipts.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
+import { stateEngineSchema } from "./aurotrone-state-db-engine.js";
+import { stateTemplateNamesMigration } from "./aurotrone-state-db-schema-v36-template-names.js";
+import { stateWorkerResourceReceiptMigration } from "./aurotrone-state-db-schema-v37-resource-receipts.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-  repairOStateDatabaseSchema,
-} from "./o-state-db.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
-import { inspectStateDatabaseSchema } from "./o-state-schema-preflight.js";
-import { withStateMigrationBackupForTest } from "./o-state-schema.test-support.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+  repairAurotroneStateDatabaseSchema,
+} from "./aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
+import { inspectStateDatabaseSchema } from "./aurotrone-state-schema-preflight.js";
+import { withStateMigrationBackupForTest } from "./aurotrone-state-schema.test-support.js";
 import { createSessionRepositoryWorkspaceStore } from "./session-repository-workspaces.js";
 import { assertSqliteMigrationScopePreserved } from "./sqlite-migration-scope.test-support.js";
 
 const directories = useStateDatabaseTempDirs();
 const predecessor = readFileSync(
-  new URL("../../test/fixtures/sqlite/o-state-schema-v35.sql", import.meta.url),
+  new URL("../../test/fixtures/sqlite/aurotrone-state-schema-v35.sql", import.meta.url),
   "utf8",
 );
 const workspaceId = "00000000-0000-4000-8000-000000000001";
 function legacyDatabase(refuse = false, repositoryPresent = true) {
   const env = { AUROTRONE_STATE_DIR: directories.make("repository-authority-v37-") };
-  const pathname = resolveOStateSqlitePath(env);
+  const pathname = resolveAurotroneStateSqlitePath(env);
   mkdirSync(path.dirname(pathname), { recursive: true });
   using db = new DatabaseSync(pathname);
   db.exec(predecessor);
@@ -42,7 +42,7 @@ function legacyDatabase(refuse = false, repositoryPresent = true) {
     "INSERT INTO worker_session_placements (session_id, agent_id, session_key, state, created_at_ms, updated_at_ms, state_changed_at_ms) VALUES ('session', 'main', 'agent:main:repository', 'local', 1, 1, 1);",
   );
   db.prepare(
-    "INSERT INTO worker_workspace_pending_results (session_id, environment_id, owner_epoch, placement_generation, claim_id, run_id, gateway_instance_id, workspace_accepted_at_ms, staged_result_ref, repository_workspace_id, created_at_ms) VALUES ('session', 'original-environment', 1, 0, 'claim', 'run', 'old-gateway', 42, 'refs/o/worker-results/accepted', ?, 1)",
+    "INSERT INTO worker_workspace_pending_results (session_id, environment_id, owner_epoch, placement_generation, claim_id, run_id, gateway_instance_id, workspace_accepted_at_ms, staged_result_ref, repository_workspace_id, created_at_ms) VALUES ('session', 'original-environment', 1, 0, 'claim', 'run', 'old-gateway', 42, 'refs/aurotrone/worker-results/accepted', ?, 1)",
   ).run(workspaceId);
   if (repositoryPresent) {
     db.prepare(
@@ -85,12 +85,12 @@ it.each(["runtime", "doctor", "absent-repository"] as const)(
         ],
         () => {
           if (owner === "doctor") {
-            expect(repairOStateDatabaseSchema(f.options).warnings).toEqual([]);
+            expect(repairAurotroneStateDatabaseSchema(f.options).warnings).toEqual([]);
           }
-          openOStateDatabase(f.options);
+          openAurotroneStateDatabase(f.options);
         },
       );
-      const database = openOStateDatabase(f.options);
+      const database = openAurotroneStateDatabase(f.options);
       expect(database.db.prepare("PRAGMA user_version").get()).toEqual({
         user_version: AUROTRONE_STATE_SCHEMA_VERSION,
       });
@@ -120,15 +120,15 @@ it.each(["runtime", "doctor", "absent-repository"] as const)(
             .get(),
         ).toBeUndefined();
       }
-      await closeOStateDatabaseAsync();
-      const reopened = openOStateDatabase(f.options);
+      await closeAurotroneStateDatabaseAsync();
+      const reopened = openAurotroneStateDatabase(f.options);
       const [pending] = await createWorkerSessionPlacementStore({
         database: reopened,
       }).listPendingWorkspaceResultsAsync();
       expect(pending).toMatchObject({
         repositoryWorkspaceId: workspaceId,
         workspaceAcceptedAtMs: 42,
-        stagedResultRef: "refs/o/worker-results/accepted",
+        stagedResultRef: "refs/aurotrone/worker-results/accepted",
       });
       expect(pending).not.toHaveProperty("repositoryDiskAuthority");
       if (f.repository) {
@@ -143,9 +143,9 @@ it.each(["runtime", "doctor", "absent-repository"] as const)(
 it("rolls back authority DDL and both schema markers on publication refusal", async () => {
   const f = legacyDatabase(true);
   await expect(
-    withStateMigrationBackupForTest(f.options, () => openOStateDatabase(f.options)),
+    withStateMigrationBackupForTest(f.options, () => openAurotroneStateDatabase(f.options)),
   ).rejects.toThrow("fixture publication refusal");
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   using db = new DatabaseSync(f.pathname, { readOnly: true });
   expect(db.prepare("PRAGMA user_version").get()).toEqual({ user_version: 37 });
   expect(db.prepare("SELECT schema_version FROM schema_meta").get()).toEqual({
@@ -180,8 +180,8 @@ it.each(["repository", "pending"] as const)(
   async (kind) => {
     const f = legacyDatabase();
     await withStateMigrationBackupForTest(f.options, async () => {
-      openOStateDatabase(f.options);
-      await closeOStateDatabaseAsync();
+      openAurotroneStateDatabase(f.options);
+      await closeAurotroneStateDatabaseAsync();
       const table =
         kind === "repository"
           ? "session_repository_workspaces"
@@ -190,7 +190,7 @@ it.each(["repository", "pending"] as const)(
         kind === "repository" ? "disk_authority_json" : "repository_disk_authority_json";
       using offline = new DatabaseSync(f.pathname);
       offline.prepare("UPDATE " + table + " SET " + column + " = ''").run();
-      const reopened = openOStateDatabase(f.options);
+      const reopened = openAurotroneStateDatabase(f.options);
       const result =
         kind === "repository"
           ? createSessionRepositoryWorkspaceStore({ path: f.pathname }).get(workspaceId)

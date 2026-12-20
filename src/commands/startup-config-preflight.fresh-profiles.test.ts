@@ -11,15 +11,15 @@ import { acquireGatewayLock } from "../infra/gateway-lock.js";
 import { migrateDaemonRuntimePins } from "../infra/state-migrations.daemon-runtime-pins.js";
 import { readConfigMachineState } from "../state/config-machine-state.js";
 import {
-  closeOStateDatabaseAsync,
-  prepareOStateDatabaseSchema,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseAsync,
+  prepareAurotroneStateDatabaseSchema,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { beginDoctorMaintenance } from "./doctor-maintenance.js";
 import { runNonInteractiveSetup } from "./onboard-non-interactive.js";
 import { setupCommand } from "./setup.js";
@@ -27,7 +27,7 @@ import { runStartupConfigPreflight } from "./startup-config-preflight.js";
 import { createTestRuntime } from "./test-runtime-config-helpers.js";
 
 const producers = ["gateway", "baseline setup", "non-interactive setup"] as const;
-async function createProfile(creation: (typeof producers)[number], state: OTestState) {
+async function createProfile(creation: (typeof producers)[number], state: AurotroneTestState) {
   if (creation === "baseline setup") {
     await setupCommand({ workspace: state.workspaceDir, skipBootstrap: true }, createTestRuntime());
   } else if (creation === "non-interactive setup") {
@@ -54,10 +54,10 @@ async function createProfile(creation: (typeof producers)[number], state: OTestS
 it.each([...producers, "native bootstrap"] as const)(
   "creates %s profiles without pending runtime-pin migration before the Gateway serves",
   async (creation) => {
-    await withOTestState({ label: "fresh-runtime-pins" }, async (state) => {
+    await withAurotroneTestState({ label: "fresh-runtime-pins" }, async (state) => {
       await createProfile(creation === "native bootstrap" ? "gateway" : creation, state);
       if (creation === "native bootstrap") {
-        const databasePath = resolveOStateSqlitePath(state.env);
+        const databasePath = resolveAurotroneStateSqlitePath(state.env);
         const nativeRows = seedMacNodeWorkerProofState(databasePath);
         const maintenance = await beginDoctorMaintenance({
           root: null,
@@ -67,13 +67,13 @@ it.each([...producers, "native bootstrap"] as const)(
         expect(maintenance).toBeDefined();
         try {
           const migrated = await maintenance!.run(() =>
-            prepareOStateDatabaseSchema({ env: state.env }, "doctor"),
+            prepareAurotroneStateDatabaseSchema({ env: state.env }, "doctor"),
           );
           expect(migrated.warnings).toEqual([]);
         } finally {
           await maintenance!.release();
         }
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
         const database = new DatabaseSync(databasePath, { readOnly: true });
         try {
           expect(
@@ -93,8 +93,8 @@ it.each([...producers, "native bootstrap"] as const)(
 );
 
 it.each(producers)("preserves legacy runtime pin handoff through %s", async (creation) => {
-  await withOTestState({ label: "legacy-runtime-pins" }, async (state) => {
-    runOStateWriteTransaction(
+  await withAurotroneTestState({ label: "legacy-runtime-pins" }, async (state) => {
+    runAurotroneStateWriteTransaction(
       ({ db }) =>
         db
           .prepare("INSERT INTO config_machine_state VALUES (?, ?, ?)")
@@ -138,7 +138,7 @@ it.each(producers)("preserves legacy runtime pin handoff through %s", async (cre
 it.each(["copied", "complete"] as const)(
   "preserves an existing foreign-source %s receipt at Gateway startup",
   async (phase) => {
-    await withOTestState({ label: "retained-runtime-pins" }, async (state) => {
+    await withAurotroneTestState({ label: "retained-runtime-pins" }, async (state) => {
       withDaemonRuntimePinStore(state.env, true, (db) => {
         db.prepare("INSERT INTO daemon_runtime_pin_migration VALUES (1, ?, ?, 123)").run(
           "retained-source.sqlite",

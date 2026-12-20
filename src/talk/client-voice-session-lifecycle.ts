@@ -12,18 +12,18 @@ import {
 import { getProcessCleanupBudget } from "../process/supervisor/cleanup-budget.js";
 import { GatewayRetainedWorkScope, type AsyncWorkScope } from "../shared/async-work-scope.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { registerOStatePathAsyncResource } from "../state/o-state-db-cache.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
+import { registerAurotroneStatePathAsyncResource } from "../state/aurotrone-state-db-cache.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
 
 const current = new AsyncLocalStorage<{
-  context: OStateWorkerContext;
+  context: AurotroneStateWorkerContext;
   scope: AsyncWorkScope;
   active: boolean;
 }>();
 const lifetimes = new Map<string, ReturnType<typeof createLifetime>>();
 
-function createLifetime({ admission }: OStateWorkerContext) {
+function createLifetime({ admission }: AurotroneStateWorkerContext) {
   const work = new GatewayRetainedWorkScope(undefined, {
     abortPendingAfterMs: () => {
       const budget = getProcessCleanupBudget();
@@ -35,7 +35,7 @@ function createLifetime({ admission }: OStateWorkerContext) {
     reason: "[talk] voice session persistence shutdown grace expired; abort requested",
   });
   const owner = {
-    matchesDatabase(context: OStateWorkerContext) {
+    matchesDatabase(context: AurotroneStateWorkerContext) {
       const identity = context.admission.identity;
       return (
         admission.identity.key === identity.key &&
@@ -50,7 +50,7 @@ function createLifetime({ admission }: OStateWorkerContext) {
     },
     scope: () => work.scope,
   };
-  const unregister = registerOStatePathAsyncResource(admission, async () => {
+  const unregister = registerAurotroneStatePathAsyncResource(admission, async () => {
     await work.beginDrainAll();
     if (work.hasGateways) {
       work.reopen();
@@ -66,7 +66,7 @@ function createLifetime({ admission }: OStateWorkerContext) {
   return owner;
 }
 
-function lifetime(context: OStateWorkerContext) {
+function lifetime(context: AurotroneStateWorkerContext) {
   let owner = lifetimes.get(context.admission.coordinationKey);
   if (!owner) {
     owner = [...lifetimes.values()].find((candidate) => candidate.matchesDatabase(context));
@@ -78,18 +78,18 @@ function lifetime(context: OStateWorkerContext) {
 
 export function captureClientVoiceSessionSettlementContext(
   env: NodeJS.ProcessEnv,
-): OStateWorkerContext {
+): AurotroneStateWorkerContext {
   const inherited = current.getStore()?.context;
   const selected =
     inherited && inherited.environment.AUROTRONE_STATE_DIR === env.AUROTRONE_STATE_DIR
       ? inherited
-      : captureOStateWorkerContext({ env });
+      : captureAurotroneStateWorkerContext({ env });
   return { ...captureSqliteWorkerStateContext(selected), admission: selected.admission };
 }
 
-export function captureClientVoiceSessionSettlement(source?: OStateWorkerContext) {
+export function captureClientVoiceSessionSettlement(source?: AurotroneStateWorkerContext) {
   const inherited = current.getStore();
-  const selected = source ?? inherited?.context ?? captureOStateWorkerContext();
+  const selected = source ?? inherited?.context ?? captureAurotroneStateWorkerContext();
   const inheritedSource =
     inherited && matchesSettlementContext(inherited.context, selected) ? inherited : undefined;
   if (inheritedSource && !inheritedSource.active) {
@@ -126,7 +126,7 @@ export function captureClientVoiceSessionSettlement(source?: OStateWorkerContext
 export async function withClientVoiceSessionSettlement<T>(
   run: () => Promise<T>,
   onAdmissionFailure?: (error: unknown) => Promise<T>,
-  source?: OStateWorkerContext,
+  source?: AurotroneStateWorkerContext,
 ): Promise<T> {
   let accepted: ReturnType<typeof captureClientVoiceSessionSettlement> | undefined;
   let entered = false;
@@ -147,8 +147,8 @@ export async function withClientVoiceSessionSettlement<T>(
 }
 
 function matchesSettlementContext(
-  left: OStateWorkerContext,
-  right: OStateWorkerContext,
+  left: AurotroneStateWorkerContext,
+  right: AurotroneStateWorkerContext,
 ) {
   return (
     left.admission.coordinationKey === right.admission.coordinationKey &&
@@ -158,7 +158,7 @@ function matchesSettlementContext(
 }
 
 export function assertClientVoiceSessionSettlementCurrent(
-  source?: OStateWorkerContext,
+  source?: AurotroneStateWorkerContext,
 ): void {
   const accepted = current.getStore();
   if (accepted && (!source || matchesSettlementContext(accepted.context, source))) {
@@ -170,7 +170,7 @@ export function assertClientVoiceSessionSettlementCurrent(
 }
 
 export function prepareClientVoiceSessionClose() {
-  return lifetime(captureOStateWorkerContext()).retainGateway();
+  return lifetime(captureAurotroneStateWorkerContext()).retainGateway();
 }
 
 export async function withClientVoiceSessionResources<T>(

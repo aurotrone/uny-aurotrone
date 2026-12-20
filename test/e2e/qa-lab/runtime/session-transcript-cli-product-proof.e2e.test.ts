@@ -3,17 +3,17 @@ import path from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { captureRuntimeConfigAsyncReader } from "../../../../src/config/io.js";
 import { upsertSessionEntryCore } from "../../../../src/config/sessions/session-accessor.js";
-import { closeOAgentDatabasesForTest } from "../../../../src/state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../../../../src/state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../../../../src/state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../../../../src/state/aurotrone-state-db.js";
 import { TranscriptsStore } from "../../../../src/transcripts/store.js";
 import type { TranscriptSessionDescriptor } from "../../../../src/transcripts/types.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../../helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../../helpers/aurotrone-test-instance.js";
 
 const SESSION_KEY = "agent:main:qa:missing-transcript";
 const SESSION_ID = "qa-missing-transcript";
@@ -34,12 +34,12 @@ type TranscriptPathJson = {
   selector: string;
 };
 
-let instance: OTestInstance | undefined;
+let instance: AurotroneTestInstance | undefined;
 
 async function closeDatabases() {
-  closeOAgentDatabasesForTest();
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
 }
 
 afterEach(async () => {
@@ -59,7 +59,7 @@ async function cliJson<T>(...args: string[]): Promise<T> {
 }
 
 it("manages canonical sessions and transcript artifacts through the CLI", async () => {
-  instance = await createOTestInstance({ name: "qa-session-transcript-cli" });
+  instance = await createAurotroneTestInstance({ name: "qa-session-transcript-cli" });
   instance.state.applyEnv();
   await captureRuntimeConfigAsyncReader()();
   await upsertSessionEntryCore(

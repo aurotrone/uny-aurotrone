@@ -3,20 +3,20 @@ import path from "node:path";
 import {
   createRuntimeEnv,
   createTestWizardPrompter,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
   acquireTestPortBlock,
   jsonResponse,
   requestUrl,
   withStateDirEnv,
-} from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import { resolveAuthProfileOrder } from "../../agents/auth-profiles/order.js";
 import { loadPersistedAuthProfileStore } from "../../agents/auth-profiles/persisted.js";
 import { upsertAuthProfileAsync } from "../../agents/auth-profiles/profiles.js";
 import { loadAuthProfileStoreWithoutExternalProfilesAsync } from "../../agents/auth-profiles/store-runtime.js";
 import { writeFixtureJson } from "../../cli/cli-fixtures.test-support.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { unstubGlobalsAndEnvs } from "../../test-utils/mock-cleanup.js";
 import { createTestModelDefinition } from "../test-runtime-config-helpers.js";
 import { runModelsAuthLoginFlowCore } from "./auth.js";
@@ -173,7 +173,7 @@ it.each(["xai", "x-ai"])(
       const profileId = result.profiles[0]?.profileId ?? "";
       const agentDir = path.join(stateDir, "agents", "main", "agent");
       expect(loadPersistedAuthProfileStore(agentDir)?.order).toBeUndefined();
-      const saved: OConfig = JSON.parse(await fs.readFile(configPath, "utf8"));
+      const saved: AurotroneConfig = JSON.parse(await fs.readFile(configPath, "utf8"));
       expect(saved.auth).toEqual({
         profiles: {
           "xai:manual": { provider: keyProvider, mode: "api_key" },

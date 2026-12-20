@@ -17,7 +17,7 @@ const { authorize } = vi.hoisted(() => ({ authorize: vi.fn() }));
 vi.mock("./http-utils.js", () => ({ authorizeControlUiReadRequestOrReply: authorize }));
 
 const SVG = '<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0h20v10H0z"/></svg>';
-const ART_PATH = "/__o__/plugin-theme-art/%40scope%2Fpack/neon/hat/beret";
+const ART_PATH = "/__aurotrone__/plugin-theme-art/%40scope%2Fpack/neon/hat/beret";
 const WEBP = Buffer.from("UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==", "base64");
 
 function snapshot(svg = SVG, enabled = true, background = WEBP) {
@@ -157,7 +157,7 @@ describe("plugin theme artwork HTTP", () => {
     const write = await request(ART_PATH, { method: "POST" });
     expect(write.res.statusCode).toBe(405);
     expect(write.setHeader).toHaveBeenCalledWith("Allow", "GET, HEAD");
-    expect((await request("/__o__/plugin-icon/pack")).handled).toBe(false);
+    expect((await request("/__aurotrone__/plugin-icon/pack")).handled).toBe(false);
     expect(authorize).not.toHaveBeenCalled();
   });
 

@@ -1,6 +1,6 @@
-package ai.o.app.gateway
+package ai.aurotrone.app.gateway
 
-import ai.o.app.SecurePrefs
+import ai.aurotrone.app.SecurePrefs
 import android.content.Context
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -20,7 +20,7 @@ import java.util.UUID
 @Config(sdk = [34])
 class DeviceIdentityStoreTest {
   private val app get() = RuntimeEnvironment.getApplication()
-  private val legacyFile get() = File(app.filesDir, "o/identity/device.json")
+  private val legacyFile get() = File(app.filesDir, "aurotrone/identity/device.json")
 
   @Before
   fun setUp() {

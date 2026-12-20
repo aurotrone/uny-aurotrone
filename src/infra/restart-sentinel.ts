@@ -1,17 +1,17 @@
 import { sliceUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
 import { formatCliCommand } from "../cli/command-format.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
-import { executeExistingOStateRead } from "../state/o-state-db-readonly.js";
-import type { OStateReadCommand } from "../state/o-state-read.types.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
+import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
+import type { AurotroneStateReadCommand } from "../state/aurotrone-state-read.types.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
 import {
-  executeOStateWorker,
-  runOStateWorkerOperation,
-} from "../state/o-state-worker-store.js";
+  executeAurotroneStateWorker,
+  runAurotroneStateWorkerOperation,
+} from "../state/aurotrone-state-worker-store.js";
 import { resolveRuntimeServiceCommit, resolveRuntimeServiceVersion } from "../version.js";
 import { formatErrorMessage } from "./errors.js";
-import { resolveOPackageRoot } from "./o-root.js";
+import { resolveAurotronePackageRoot } from "./aurotrone-root.js";
 import type { RestartSentinelPayload } from "./restart-sentinel-codec.js";
 import type {
   ManagedHandoffSentinelIdentity,
@@ -46,7 +46,7 @@ export function formatDoctorNonInteractiveHint(
 
 async function runRestartSentinelOperation<Key extends keyof RestartSentinelWorkerOperations>(
   command: { type: Key; input: RestartSentinelWorkerOperations[Key]["input"] },
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   assertProducerCurrent?: () => void,
   existingOnly = false,
 ): Promise<RestartSentinelWorkerOperations[Key]["output"]> {
@@ -56,7 +56,7 @@ async function runRestartSentinelOperation<Key extends keyof RestartSentinelWork
     assertProducerCurrent?.();
   };
   try {
-    const result = await runOStateWorkerOperation(
+    const result = await runAurotroneStateWorkerOperation(
       context,
       async (scope) => ({ value: await scope.execute(captured) }),
       {
@@ -83,9 +83,9 @@ export async function inspectManagedHandoffSentinel(
   env: NodeJS.ProcessEnv = process.env,
   assertCurrent?: () => void,
 ): Promise<{ sentinel: RestartSentinel | null; revision: number | null }> {
-  const context = captureOStateWorkerContext({ env });
+  const context = captureAurotroneStateWorkerContext({ env });
   assertCurrent?.();
-  const reply = await executeExistingOStateRead(
+  const reply = await executeExistingAurotroneStateRead(
     { env: context.environment, path: context.admission.databasePath },
     { type: "restartSentinel.managedHandoffInspect", input: { ...input } },
     { context, current: true },
@@ -105,7 +105,7 @@ export function recordManagedHandoffSentinelOutcome(
 ): Promise<ManagedHandoffSentinelOutcomeResult> {
   return runRestartSentinelOperation(
     { type: "restartSentinel.managedHandoffOutcome", input },
-    captureOStateWorkerContext({ env }),
+    captureAurotroneStateWorkerContext({ env }),
     assertCurrent,
     true,
   );
@@ -118,7 +118,7 @@ export async function writeRestartSentinel(
 ): Promise<RestartSentinel> {
   return runRestartSentinelOperation(
     { type: "restartSentinel.write", input: payload },
-    captureOStateWorkerContext({ env }),
+    captureAurotroneStateWorkerContext({ env }),
     assertProducerCurrent,
   );
 }
@@ -135,7 +135,7 @@ export async function writeRestartSentinelIfUnchanged(params: {
         type: "restartSentinel.writeIfUnchanged",
         input: { payload: params.payload, expectedRevision: params.expectedRevision },
       },
-      captureOStateWorkerContext(),
+      captureAurotroneStateWorkerContext(),
       () => {
         if (!params.isCurrent()) {
           throw retired;
@@ -156,7 +156,7 @@ export async function readRestartSentinelSnapshot(env: NodeJS.ProcessEnv = proce
 }> {
   const reply = await readSentinelState(
     { type: "restartSentinel.snapshot", input: undefined },
-    captureOStateWorkerContext({ env }),
+    captureAurotroneStateWorkerContext({ env }),
   );
   if (!reply) {
     throw new Error("Restart sentinel snapshot unavailable");
@@ -170,7 +170,7 @@ export async function finalizeUpdateRestartSentinelRunningVersion(
   commit = resolveRuntimeServiceCommit(),
   runningRoot?: string | null,
 ): Promise<RestartSentinel | null> {
-  const context = captureOStateWorkerContext({ env });
+  const context = captureAurotroneStateWorkerContext({ env });
   const snapshot = await readCurrentRestartSentinel(() => context, false);
   if (!snapshot || snapshot.payload.kind !== "update") {
     return null;
@@ -179,7 +179,7 @@ export async function finalizeUpdateRestartSentinelRunningVersion(
   const expectedRoot = snapshotRoot === undefined ? null : resolveUpdateInstallRoot(snapshotRoot);
   const discoveredRoot = expectedRoot
     ? (runningRoot ??
-      (await resolveOPackageRoot({
+      (await resolveAurotronePackageRoot({
         moduleUrl: import.meta.url,
         argv1: process.argv[1],
       })))
@@ -217,7 +217,7 @@ export async function markUpdateRestartSentinelFailure(
 ): Promise<RestartSentinel | null> {
   return runRestartSentinelOperation(
     { type: "restartSentinel.markFailure", input: { reason, expectedOwner } },
-    captureOStateWorkerContext({ env }),
+    captureAurotroneStateWorkerContext({ env }),
   );
 }
 
@@ -227,13 +227,13 @@ export async function clearRestartSentinelIfRevision(
 ): Promise<boolean> {
   return runRestartSentinelOperation(
     { type: "restartSentinel.clear", input: expectedRevision },
-    captureOStateWorkerContext({ env }),
+    captureAurotroneStateWorkerContext({ env }),
   );
 }
 
 async function readSentinelState<
   Command extends Extract<
-    OStateReadCommand,
+    AurotroneStateReadCommand,
     {
       type:
         | "restartSentinel.current"
@@ -241,11 +241,11 @@ async function readSentinelState<
         | "restartSentinel.installReceipt";
     }
   >,
->(command: Command, context: OStateWorkerContext, existingOnly = false) {
+>(command: Command, context: AurotroneStateWorkerContext, existingOnly = false) {
   if (!existingOnly) {
-    await executeOStateWorker(context, { type: "restartSentinel.admit", input: undefined });
+    await executeAurotroneStateWorker(context, { type: "restartSentinel.admit", input: undefined });
   }
-  const reply = await executeExistingOStateRead(
+  const reply = await executeExistingAurotroneStateRead(
     { env: context.environment, path: context.admission.databasePath },
     command,
     { context },
@@ -262,7 +262,7 @@ function currentSentinel(current: RestartSentinelRowState | undefined): RestartS
 }
 
 async function readCurrentRestartSentinel(
-  resolveContext: () => OStateWorkerContext,
+  resolveContext: () => AurotroneStateWorkerContext,
   existingOnly: boolean,
   action: "read" | "check" = "read",
 ): Promise<RestartSentinel | null> {
@@ -282,13 +282,13 @@ async function readCurrentRestartSentinel(
 export function readRestartSentinel(
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<RestartSentinel | null> {
-  return readCurrentRestartSentinel(() => captureOStateWorkerContext({ env }), false);
+  return readCurrentRestartSentinel(() => captureAurotroneStateWorkerContext({ env }), false);
 }
 
 export function readRestartSentinelReadOnly(
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<RestartSentinel | null> {
-  return readCurrentRestartSentinel(() => captureOStateWorkerContext({ env }), true);
+  return readCurrentRestartSentinel(() => captureAurotroneStateWorkerContext({ env }), true);
 }
 
 async function readUpdateInstallReceiptPayload(
@@ -297,7 +297,7 @@ async function readUpdateInstallReceiptPayload(
   try {
     const reply = await readSentinelState(
       { type: "restartSentinel.installReceipt", input: undefined },
-      captureOStateWorkerContext({ env }),
+      captureAurotroneStateWorkerContext({ env }),
     );
     return reply?.sentinel?.payload ?? null;
   } catch (err) {
@@ -333,7 +333,7 @@ export async function readVerifiedGitUpdateReceipt(
 export async function hasRestartSentinel(env: NodeJS.ProcessEnv = process.env): Promise<boolean> {
   return (
     (await readCurrentRestartSentinel(
-      () => captureOStateWorkerContext({ env }),
+      () => captureAurotroneStateWorkerContext({ env }),
       false,
       "check",
     )) !== null

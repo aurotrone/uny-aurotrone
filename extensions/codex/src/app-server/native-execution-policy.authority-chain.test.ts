@@ -1,20 +1,20 @@
-import "o/plugin-sdk/compiled-subprocess-testing";
+import "aurotrone/plugin-sdk/compiled-subprocess-testing";
 import { Worker } from "node:worker_threads";
-import { createRequiredExecRuntimeContract } from "o/plugin-sdk/agent-runtime-test-contracts";
+import { createRequiredExecRuntimeContract } from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import {
   patchSessionEntry,
   resolveStorePath,
   upsertSessionEntry,
-} from "o/plugin-sdk/session-store-runtime";
+} from "aurotrone/plugin-sdk/session-store-runtime";
 import {
-  closeOAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesAsync,
   useSessionStoreTempDirs,
-} from "o/plugin-sdk/sqlite-runtime-testing";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createCodexDynamicToolBridge } from "./dynamic-tools.js";
 import { prepareCodexNativeExecutionPolicy } from "./native-execution-policy.js";
@@ -40,7 +40,7 @@ it.each(["metadata during selection", "policy revoked", "session replaced"] as c
       ...target,
       entry: { sessionId: "original", updatedAt: 1, execHost: "gateway" },
     });
-    await closeOAgentDatabasesAsync(stateDir);
+    await closeAurotroneAgentDatabasesAsync(stateDir);
 
     let publication: Promise<void> | undefined;
     // oxlint-disable-next-line typescript/unbound-method -- forwarding preserves the worker receiver.

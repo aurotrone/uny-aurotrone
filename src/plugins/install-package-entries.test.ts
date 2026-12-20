@@ -6,7 +6,7 @@ import { resolvePluginInstallDir } from "./install-paths.js";
 import { installPluginFromPath, PLUGIN_INSTALL_ERROR_CODE } from "./install.js";
 import { createSyncSuiteTempRootTracker } from "./test-helpers/fs-fixtures.js";
 
-const temps = createSyncSuiteTempRootTracker("o-plugin-install-entries");
+const temps = createSyncSuiteTempRootTracker("aurotrone-plugin-install-entries");
 const pluginId = "entry-plugin";
 const moduleSource = "export {};\n";
 const sourceEntry = "./src/index.ts";
@@ -57,7 +57,7 @@ it.each<EntryCase>([
     "blank extension",
     [runtimeEntry, " "],
     [runtimeEntry],
-    ["o.extensions[1]", "non-empty string"],
+    ["aurotrone.extensions[1]", "non-empty string"],
   ],
   [
     "missing compiled output",
@@ -89,7 +89,7 @@ it.each<EntryCase>([
     "blank runtime",
     [sourceEntry],
     [sourceEntry, runtimeEntry],
-    ["o.runtimeExtensions[0]", "non-empty string"],
+    ["aurotrone.runtimeExtensions[0]", "non-empty string"],
     { runtimeExtensions: [" "] },
   ],
   [

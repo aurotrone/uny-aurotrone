@@ -5,15 +5,15 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { gunzipSync, gzipSync } from "node:zlib";
 
-const PLUGIN_SDK_API_RELEASE_EVIDENCE_SCHEMA = "o.plugin-sdk-api-release-evidence/v1";
+const PLUGIN_SDK_API_RELEASE_EVIDENCE_SCHEMA = "aurotrone.plugin-sdk-api-release-evidence/v1";
 const PLUGIN_SDK_API_RELEASE_EVIDENCE_SET_SCHEMA =
-  "o.plugin-sdk-api-release-evidence-set/v1";
+  "aurotrone.plugin-sdk-api-release-evidence-set/v1";
 
 const PLUGIN_SDK_API_RELEASE_POOLED_EVIDENCE_SET_SCHEMA =
-  "o.plugin-sdk-api-release-evidence-set/v2";
-const PLUGIN_SDK_API_DIFF_SET_SCHEMA = "o.plugin-sdk-api-diff-set/v1";
+  "aurotrone.plugin-sdk-api-release-evidence-set/v2";
+const PLUGIN_SDK_API_DIFF_SET_SCHEMA = "aurotrone.plugin-sdk-api-diff-set/v1";
 
-const ENCODED_SDK_SCHEMA = "o.plugin-sdk-api-encoded/v1";
+const ENCODED_SDK_SCHEMA = "aurotrone.plugin-sdk-api-encoded/v1";
 const MAX_ENCODED_SDK_BYTES = 16 * 1024 * 1024;
 const MAX_EXPANDED_SDK_BYTES = 64 * 1024 * 1024;
 

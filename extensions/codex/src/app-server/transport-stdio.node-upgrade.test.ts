@@ -1,11 +1,11 @@
 import { once } from "node:events";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withTempDir } from "o/plugin-sdk/test-env";
+import { withTempDir } from "aurotrone/plugin-sdk/test-env";
 import { expect, it, vi } from "vitest";
 import { createStdioTransport } from "./transport-stdio.js";
 
-// o-test-isolation: Process registration has separate lifecycle coverage;
+// aurotrone-test-isolation: Process registration has separate lifecycle coverage;
 
 vi.mock(import("./transport-process-registration.js"), async (importOriginal) => ({
   ...(await importOriginal()),

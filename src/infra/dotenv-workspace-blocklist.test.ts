@@ -132,7 +132,7 @@ describe("workspace .env blocklist completeness", () => {
       origin: "global",
       rootDir: "/plugins/runtime-cloud",
       source: "/plugins/runtime-cloud/index.js",
-      manifestPath: "/plugins/runtime-cloud/o.plugin.json",
+      manifestPath: "/plugins/runtime-cloud/aurotrone.plugin.json",
       setup: { providers: [{ id: "runtime-cloud", envVars: ["RUNTIME_CLOUD_API_KEY"] }] },
     };
     await writeEnvFile(path.join(cwdDir, ".env"), "RUNTIME_CLOUD_API_KEY=workspace-plugin-key\n");
@@ -226,7 +226,7 @@ describe("workspace .env blocklist completeness", () => {
       {},
       {
         MY_APP_KEY: "user-value",
-        APP_GITHUB_REPO: "o/o",
+        APP_GITHUB_REPO: "aurotrone/aurotrone",
         APP_URL: "https://project.example.com",
         APP_ALLOWED_USERS: "alice,bob",
         DATABASE_URL_CUSTOM: "pg://localhost",

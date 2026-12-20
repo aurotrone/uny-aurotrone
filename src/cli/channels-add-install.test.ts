@@ -23,7 +23,7 @@ async function expectInstallFailure(
   cause: string,
   privateText?: string,
 ) {
-  await withTempHome("o-channels-add-", async (home) => {
+  await withTempHome("aurotrone-channels-add-", async (home) => {
     const configPath = path.join(home, "aurotrone.json");
     const catalogPath = path.join(home, "catalog.json");
     const workspace = path.join(home, "workspace");

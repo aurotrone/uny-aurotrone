@@ -7,7 +7,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../../../config/runtime-snapshot.js";
 import { resolvePhysicalSessionStorePath } from "../../../config/sessions/session-store-path.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { buildRuntimeFactsContext } from "../../runtime-facts-prompt.js";
 import type { SubagentRunRecordOverrides } from "../../subagent-test-fixtures.test-helpers.js";
 import { buildActiveSubagentRuntimeContext } from "./subagent-active-context.js";
@@ -65,8 +65,8 @@ afterEach(async () => {
 it.each(["same", "replaced", "unknown"] as const)(
   "keeps pending child context bound to the parent store: %s",
   async (store) => {
-    const directory = tempDirs.make("o-child-context-store-");
-    const original: OConfig = {
+    const directory = tempDirs.make("aurotrone-child-context-store-");
+    const original: AurotroneConfig = {
       session: { store: path.join(directory, "original.sqlite") },
     };
     const storePath = resolvePhysicalSessionStorePath({ sessionKey: parent }, original);

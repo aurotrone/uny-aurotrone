@@ -1,9 +1,9 @@
 import {
   inferToolMetaFromArgs,
   projectAgentToolActivity,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { onInternalDiagnosticEvent } from "o/plugin-sdk/diagnostic-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { onInternalDiagnosticEvent } from "aurotrone/plugin-sdk/diagnostic-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { handleCodexAppServerApprovalRequest } from "./approval-bridge.js";
 import { terminateCodexBackgroundTerminals } from "./attempt-client-cleanup.js";
 import { isCodexAppServerApprovalRequest } from "./client.js";
@@ -62,8 +62,8 @@ export function createCodexAttemptServerRequestController(
     state,
     turnIdRef,
     userInputBridgeRef,
-    AurotroneDynamicToolExecutions,
-    pendingODynamicToolCompletionIds,
+    openAuroDynamicToolExecutions,
+    pendingAurotroneDynamicToolCompletionIds,
     noteProgress,
   } = turnRuntime;
   const {
@@ -79,7 +79,7 @@ export function createCodexAttemptServerRequestController(
     }
     refreshDrain ??= createDeferred<void>();
     state.pluginRuntimeRefreshStop = refreshDrain.promise;
-    if (!refreshStopping && pendingODynamicToolCompletionIds.size === 0) {
+    if (!refreshStopping && pendingAurotroneDynamicToolCompletionIds.size === 0) {
       refreshStopping = true;
       state.pendingTerminalDynamicToolRelease = undefined;
       turnRuntime.steeringQueueRef.current?.cancel();
@@ -174,7 +174,7 @@ export function createCodexAttemptServerRequestController(
       if (!call || call.threadId !== resourceState.thread.threadId || call.turnId !== turnId) {
         return undefined;
       }
-      const replayedExecution = AurotroneDynamicToolExecutions.get(call);
+      const replayedExecution = openAuroDynamicToolExecutions.get(call);
       if (replayedExecution) {
         if (call.tool === "autoreview") {
           setExecutionTimeoutMs?.(
@@ -192,7 +192,7 @@ export function createCodexAttemptServerRequestController(
       }
       const toolCallOrdinal = allocateCodexToolOutcomeOrdinal?.(call.callId);
       markCurrentTurnRequestProgress();
-      pendingODynamicToolCompletionIds.add(call.callId);
+      pendingAurotroneDynamicToolCompletionIds.add(call.callId);
       trajectoryRecorder?.recordEvent("tool.call", {
         threadId: call.threadId,
         turnId: call.turnId,
@@ -267,7 +267,7 @@ export function createCodexAttemptServerRequestController(
         { include: DYNAMIC_TOOL_TERMINAL_DIAGNOSTIC_TYPES },
       );
       try {
-        const { execution } = AurotroneDynamicToolExecutions.claim(call, async () => {
+        const { execution } = openAuroDynamicToolExecutions.claim(call, async () => {
           await projector?.transcriptCheckpoint.flush();
           diagnostics.started();
           const response = await handleDynamicToolCallWithTimeout({
@@ -360,7 +360,7 @@ export function createCodexAttemptServerRequestController(
         if (!terminalDiagnosticObserved && !diagnostics.hasPendingTerminal()) {
           diagnostics.terminal(response, toolDurationMs);
         }
-        pendingODynamicToolCompletionIds.delete(call.callId);
+        pendingAurotroneDynamicToolCompletionIds.delete(call.callId);
         if (params.pluginRuntimeRefreshPending?.()) {
           await settlePluginRuntimeRefresh(turnId);
         } else {
@@ -368,7 +368,7 @@ export function createCodexAttemptServerRequestController(
         }
         return protocolResponse as JsonValue;
       } catch (error) {
-        pendingODynamicToolCompletionIds.delete(call.callId);
+        pendingAurotroneDynamicToolCompletionIds.delete(call.callId);
         recordDynamicToolResult({
           call,
           response: { contentItems: [], success: false },

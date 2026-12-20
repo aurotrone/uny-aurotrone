@@ -139,7 +139,7 @@ describe("Desktop host setup guidance", () => {
     );
     await waitForSolid(() => expect(panel.textContent).toContain("Screen Sharing is available"));
     expect(panel.textContent).toContain(
-      "Desktop access is off on the computer running O. This panel connects to that computer, not the device running your browser.",
+      "Desktop access is off on the computer running Aurotrone. This panel connects to that computer, not the device running your browser.",
     );
     expect(panel.textContent).toContain(
       "Enable it to view and control the screen of the machine running your Gateway.",

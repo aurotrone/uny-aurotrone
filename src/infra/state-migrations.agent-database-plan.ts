@@ -5,30 +5,30 @@ import { storeReadsNeedCopies } from "../commands/doctor-live-store-pending.js";
 import type { DoctorMaintenancePending } from "../commands/doctor-maintenance-pending.js";
 import { resolveSqliteTranscriptArchiveDirectory } from "../config/sessions/session-accessor.sqlite-scope.js";
 import { isArtifactPreservingStateRead } from "../state/artifact-preserving-state-reads.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/o-agent-db-contract.js";
-import { agentEngineInput } from "../state/o-agent-db-engine.js";
-import { agentDatabaseLifecycle } from "../state/o-agent-db-lifecycle.js";
-import { assertOAgentDatabaseOwner } from "../state/o-agent-db-maintenance.js";
-import { hasCurrentAgentSchemaMetadata } from "../state/o-agent-db-metadata-write.js";
-import { agentDatabasePermissionsNeedRepair } from "../state/o-agent-db-permissions.js";
-import { openOAgentDatabaseReadOnly } from "../state/o-agent-db-readonly-open.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
+import { agentEngineInput } from "../state/aurotrone-agent-db-engine.js";
+import { agentDatabaseLifecycle } from "../state/aurotrone-agent-db-lifecycle.js";
+import { assertAurotroneAgentDatabaseOwner } from "../state/aurotrone-agent-db-maintenance.js";
+import { hasCurrentAgentSchemaMetadata } from "../state/aurotrone-agent-db-metadata-write.js";
+import { agentDatabasePermissionsNeedRepair } from "../state/aurotrone-agent-db-permissions.js";
+import { openAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly-open.js";
 import {
   invalidateRegisteredAgentDatabasesMemo,
-  listORegisteredAgentDatabases,
-} from "../state/o-agent-db-registry-listing.js";
+  listAurotroneRegisteredAgentDatabases,
+} from "../state/aurotrone-agent-db-registry-listing.js";
 import {
-  assertOAgentCurrentRuntimeSchema,
+  assertAurotroneAgentCurrentRuntimeSchema,
   hasPendingCurrentVersionAgentDatabaseMigration,
   hasPendingSessionKeyContractSchema,
-} from "../state/o-agent-db-schema-helpers.js";
+} from "../state/aurotrone-agent-db-schema-helpers.js";
 import {
   hasPendingSessionAdditiveSchema,
   hasPendingSessionEntryValidity,
-} from "../state/o-agent-db-session-migrations.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "../state/o-agent-schema.js";
-import { readODatabaseQuarantineFailure } from "../state/o-quarantine-store.js";
-import { agentReaderFloor } from "../state/o-schema-versions.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../state/o-state-db-contract.js";
+} from "../state/aurotrone-agent-db-session-migrations.js";
+import { AUROTRONE_AGENT_SCHEMA_SQL } from "../state/aurotrone-agent-schema.js";
+import { readAurotroneDatabaseQuarantineFailure } from "../state/aurotrone-quarantine-store.js";
+import { agentReaderFloor } from "../state/aurotrone-schema-versions.js";
+import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../state/aurotrone-state-db-contract.js";
 import { resolveSchemaMigrationIntegrityCheck } from "../state/schema-migration-backup-scope.js";
 import { isTruthyEnvValue } from "./env.js";
 import { findCanonicalSqliteIndexDrift } from "./sqlite-index-schema.js";
@@ -155,7 +155,7 @@ function finish(
 function readRegisteredAgentDatabases(env: NodeJS.ProcessEnv) {
   try {
     invalidateRegisteredAgentDatabasesMemo({ env });
-    return listORegisteredAgentDatabases({ env, includeIncompatibleSchemaVersions: true });
+    return listAurotroneRegisteredAgentDatabases({ env, includeIncompatibleSchemaVersions: true });
   } catch {
     return undefined;
   }
@@ -170,7 +170,7 @@ async function planAgentDatabaseMaintenance(
       PreparedAgentDatabaseMigrationDiscovery,
       "versionMigrations" | "preparedTranscriptArchives"
     >;
-    registered?: ReturnType<typeof listORegisteredAgentDatabases>;
+    registered?: ReturnType<typeof listAurotroneRegisteredAgentDatabases>;
     isSessionEntryStatePrepared?: (target: AgentDatabaseMigrationTarget) => boolean;
   },
 ): Promise<AgentDatabaseMaintenancePlan> {
@@ -197,7 +197,7 @@ async function planAgentDatabaseMaintenance(
   conditions.quarantine = readCondition(
     () =>
       agentDatabaseLifecycle.terminal.peek(target.path) !== undefined ||
-      readODatabaseQuarantineFailure("agent", target.path, { env, fresh: true }) !==
+      readAurotroneDatabaseQuarantineFailure("agent", target.path, { env, fresh: true }) !==
         undefined,
   );
   conditions.permissions = readCondition(() =>
@@ -215,9 +215,9 @@ async function planAgentDatabaseMaintenance(
           ),
         );
 
-  let opened: ReturnType<typeof openOAgentDatabaseReadOnly>;
+  let opened: ReturnType<typeof openAurotroneAgentDatabaseReadOnly>;
   try {
-    opened = openOAgentDatabaseReadOnly({ agentId: target.agentId, env, path: target.path });
+    opened = openAurotroneAgentDatabaseReadOnly({ agentId: target.agentId, env, path: target.path });
   } catch {
     conditions["schema-version"] = "work";
     return finish(target, conditions);
@@ -230,9 +230,9 @@ async function planAgentDatabaseMaintenance(
   try {
     // SAFETY: the engine check above returned early for every non-native store.
     const database = handle.db as DatabaseSync;
-    let metadata: ReturnType<typeof assertOAgentDatabaseOwner>;
+    let metadata: ReturnType<typeof assertAurotroneAgentDatabaseOwner>;
     try {
-      metadata = assertOAgentDatabaseOwner(database, {
+      metadata = assertAurotroneAgentDatabaseOwner(database, {
         agentId: target.agentId,
         pathname: target.path,
       });
@@ -276,7 +276,7 @@ async function planAgentDatabaseMaintenance(
         ).length > 0,
     );
     conditions["runtime-schema"] = readCondition(() => {
-      assertOAgentCurrentRuntimeSchema(database, {
+      assertAurotroneAgentCurrentRuntimeSchema(database, {
         agentId: target.agentId,
         pathname: target.path,
       });

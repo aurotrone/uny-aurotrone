@@ -71,7 +71,7 @@ export function installTeamScaleSidebarPresentation(input: {
   event: string;
   sessions: Record<string, unknown>;
 }) {
-  const gateway = Reflect.get(window, "oControlUiE2eGateway");
+  const gateway = Reflect.get(window, "aurotroneControlUiE2eGateway");
   gateway.setRequestHandler(
     input.method,
     ({
@@ -102,11 +102,11 @@ export function installSidebarCachedParitySettings(groups: string[]) {
     JSON.stringify(groups.slice(0, 5).map((group) => `category:${group}`)),
   );
   localStorage.setItem(
-    `o.control.sidebarSessionOwnerFilter.v1:${scope}:team-person-001`,
+    `aurotrone.control.sidebarSessionOwnerFilter.v1:${scope}:team-person-001`,
     "involving-me",
   );
   localStorage.setItem(
-    `o.control.sidebarEmptyGroups.v1:${scope}:user:team-person-001`,
+    `aurotrone.control.sidebarEmptyGroups.v1:${scope}:user:team-person-001`,
     "always",
   );
 }

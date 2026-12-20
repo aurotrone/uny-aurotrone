@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
-import type { OIdService } from "../o-id/service.js";
-import { handleOIdDeviceMail } from "./o-id-device-mail.js";
+import type { AurotroneIdService } from "../aurotrone-id/service.js";
+import { handleAurotroneIdDeviceMail } from "./aurotrone-id-device-mail.js";
 import type { GatewayRequestHandlerOptions } from "./types.js";
 
 const relay = vi.hoisted(() => ({ failure: new Error("unset") as Error }));
 // mock-isolation: the relay's own wire contract is covered by device-mail-relay.test.ts.
-vi.mock("../o-id/device-mail-relay.js", () => ({
+vi.mock("../aurotrone-id/device-mail-relay.js", () => ({
   relayDeviceMail: async () => {
     throw relay.failure;
   },
@@ -19,7 +19,7 @@ async function failedCall(failure: Error) {
   const warn = vi.fn();
   let response: { ok: boolean; error?: { code: string; retryable?: boolean } } | undefined;
   const link = { linked: true, auroId: "12".repeat(16), ownerDevices: [] };
-  await handleOIdDeviceMail(
+  await handleAurotroneIdDeviceMail(
     {
       params: { operation: "receive", body: "", after: "0", idToken, signature },
       client: { internal: { isLocalClient: true } },
@@ -28,7 +28,7 @@ async function failedCall(failure: Error) {
       },
       context: {
         getRuntimeConfig: () => ({
-          gateway: { oId: { discoveryUrl: "https://discovery.example.test" } },
+          gateway: { aurotroneId: { discoveryUrl: "https://discovery.example.test" } },
         }),
         logGateway: { warn },
       },
@@ -36,7 +36,7 @@ async function failedCall(failure: Error) {
     {
       prepareOwnerClientCheck: async () => () => true,
       linkStatus: async () => link,
-    } as unknown as OIdService,
+    } as unknown as AurotroneIdService,
   );
   return { response: response!, lines: warn.mock.calls.map(([line]) => String(line)) };
 }
@@ -47,7 +47,7 @@ describe("owner-device mail relay failures", () => {
     const { response, lines } = await failedCall(aborted);
     expect(response).toMatchObject({ ok: false, error: { code: "UNAVAILABLE", retryable: true } });
     expect(lines).toEqual([
-      "o-id: device mail receive failed: AbortError: This operation was aborted",
+      "aurotrone-id: device mail receive failed: AbortError: This operation was aborted",
     ]);
   });
 
@@ -57,7 +57,7 @@ describe("owner-device mail relay failures", () => {
     });
     const { lines } = await failedCall(failure);
     expect(lines).toEqual([
-      "o-id: device mail receive failed: TypeError: fetch failed (ECONNRESET)",
+      "aurotrone-id: device mail receive failed: TypeError: fetch failed (ECONNRESET)",
     ]);
   });
 });

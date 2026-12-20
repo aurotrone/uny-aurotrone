@@ -1,25 +1,25 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { Context, Model } from "o/plugin-sdk/llm";
+import type { Context, Model } from "aurotrone/plugin-sdk/llm";
 import type {
-  OPluginApi,
+  AurotronePluginApi,
   ProviderReplaySessionEntry,
   ProviderSanitizeReplayHistoryContextV2,
-} from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/plugin-entry";
 import {
   registerProviderPlugin,
   requireRegisteredProvider,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { createCapturedThinkingConfigStream } from "o/plugin-sdk/provider-test-contracts";
-import { createFixtureLifetime } from "o/plugin-sdk/test-env";
-import { makeAgentAssistantMessage } from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { createCapturedThinkingConfigStream } from "aurotrone/plugin-sdk/provider-test-contracts";
+import { createFixtureLifetime } from "aurotrone/plugin-sdk/test-env";
+import { makeAgentAssistantMessage } from "aurotrone/plugin-sdk/test-fixtures";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { buildGoogleGeminiCliProvider } from "./gemini-cli-provider.js";
 import googleProviderDiscovery from "./provider-discovery.js";
 import { buildGoogleProvider } from "./provider-registration.js";
 
 const googleProviderPlugin = {
-  register(api: OPluginApi) {
+  register(api: AurotronePluginApi) {
     api.registerProvider(buildGoogleProvider());
     api.registerProvider(buildGoogleGeminiCliProvider());
   },
@@ -128,7 +128,7 @@ describe("google provider plugin hooks", () => {
     },
   );
 
-  it("keeps the Gemini CLI runtime without O-owned OAuth surfaces", async () => {
+  it("keeps the Gemini CLI runtime without Aurotrone-owned OAuth surfaces", async () => {
     const { providers } = await registerGoogleProviders();
     const cliProvider = requireRegisteredProvider(providers, "google-gemini-cli");
 
@@ -145,7 +145,7 @@ describe("google provider plugin hooks", () => {
     const lifetime = createFixtureLifetime();
     onTestFinished(() => lifetime.cleanup());
     return lifetime.run(async () => {
-      const tempDir = lifetime.createTempDir("o-google-vertex-config-key-");
+      const tempDir = lifetime.createTempDir("aurotrone-google-vertex-config-key-");
       const credentialsPath = path.join(tempDir, "application_default_credentials.json");
       await writeFile(credentialsPath, adc, "utf8");
       const { providers } = await registerGoogleProviders();
@@ -189,7 +189,7 @@ describe("google provider plugin hooks", () => {
     const lifetime = createFixtureLifetime();
     onTestFinished(() => lifetime.cleanup());
     return lifetime.run(async () => {
-      const tempDir = lifetime.createTempDir("o-google-vertex-cloud-sdk-");
+      const tempDir = lifetime.createTempDir("aurotrone-google-vertex-cloud-sdk-");
       const cloudSdkDir = path.join(tempDir, "cloud-sdk");
       const homeCredentialsDir = path.join(tempDir, "home", ".config", "gcloud");
       await Promise.all([
@@ -351,7 +351,7 @@ describe("google provider plugin hooks", () => {
     ).toEqual(expect.any(Function));
   });
 
-  it("advertises adaptive thinking for Gemini dynamic thinking", async () => {
+  it("advertises adaptive thinking only for Gemini 2.5 dynamic thinking models", async () => {
     const { providers } = await registerGoogleProviders();
     const provider = requireRegisteredProvider(providers, "google");
     if (!provider.resolveThinkingProfile) {
@@ -363,12 +363,23 @@ describe("google provider plugin hooks", () => {
       provider: "google",
       modelId: "gemini-3.1-pro-preview",
     } as never);
+    const gemini4Profile = resolveThinkingProfile({
+      provider: "google",
+      modelId: "gemini-4-carbon",
+    } as never);
+    const gemma4Profile = resolveThinkingProfile({
+      provider: "google",
+      modelId: "gemma-4-26b-a4b-it",
+      reasoning: true,
+    } as never);
     const gemini25Profile = resolveThinkingProfile({
       provider: "google",
       modelId: "gemini-2.5-flash",
     } as never);
 
-    expect(gemini3Profile?.levels).toEqual(levels(["off", "low", "medium", "adaptive", "high"]));
+    expect(gemini3Profile?.levels).toEqual(levels(["off", "low", "medium", "high"]));
+    expect(gemini4Profile?.levels).toEqual(levels(["off", "minimal", "low", "medium", "high"]));
+    expect(gemma4Profile?.levels).toEqual(levels(["off", "minimal", "low", "medium", "high"]));
     expect(gemini25Profile?.levels).toEqual(
       levels(["off", "minimal", "low", "medium", "adaptive", "high"]),
     );

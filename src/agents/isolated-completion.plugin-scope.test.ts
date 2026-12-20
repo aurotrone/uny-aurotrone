@@ -18,7 +18,7 @@ const {
 const { clearActivePluginRegistry, disposePluginRegistryInstances } =
   await import("../plugins/runtime.js");
 
-const contextEvaluation = Symbol.for("o.test.isolatedContextEvaluation");
+const contextEvaluation = Symbol.for("aurotrone.test.isolatedContextEvaluation");
 const { resolveIsolatedCompletionRuntime } = await import("./isolated-completion-route.js");
 const mocks = fixtures.isolatedCompletionMocks;
 
@@ -32,13 +32,13 @@ afterAll(cleanupPluginLoaderFixturesForTest);
 
 function writeManifest(plugin: ReturnType<typeof writePlugin>, metadata: object) {
   const manifest = { id: plugin.id, ...metadata, configSchema: { type: "object" } };
-  writeFileSync(path.join(plugin.dir, "o.plugin.json"), JSON.stringify(manifest));
+  writeFileSync(path.join(plugin.dir, "aurotrone.plugin.json"), JSON.stringify(manifest));
 }
 
 function unloadedPlugin(id: string) {
   return writePlugin({
     id,
-    body: `globalThis[Symbol.for("o.test.isolatedContextEvaluation")] = true;
+    body: `globalThis[Symbol.for("aurotrone.test.isolatedContextEvaluation")] = true;
       throw new Error("Prompt-only inference must not load ${id}");`,
   });
 }

@@ -5,17 +5,17 @@ import { migrateLegacyConfigForTest as migrate } from "./legacy-config-migrate.a
 it.each([
   {
     name: "the allowlist entry Aurotrone ID activation added",
-    plugins: { allow: ["browser", "o-id-access", "telegram"] },
+    plugins: { allow: ["browser", "aurotrone-id-access", "telegram"] },
     expected: { allow: ["browser", "telegram"] },
   },
   {
     name: "deny, disabled entry, and spelling variants",
     plugins: {
       allow: ["browser"],
-      deny: [" O-ID-Access ", "telegram"],
+      deny: [" Aurotrone-ID-Access ", "telegram"],
       entries: {
-        "o-id-access": { enabled: false },
-        "O-ID-Access": { enabled: true },
+        "aurotrone-id-access": { enabled: false },
+        "Aurotrone-ID-Access": { enabled: true },
         browser: { enabled: true, config: { headless: true } },
       },
     },

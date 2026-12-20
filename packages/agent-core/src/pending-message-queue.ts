@@ -1,5 +1,5 @@
 import { separateRequestInputs } from "./internal-hooks.js";
-import { isOSystemUpdateMessage } from "./operator-messages.js";
+import { isAurotroneSystemUpdateMessage } from "./operator-messages.js";
 import type { AgentMessage, QueueMode } from "./types.js";
 
 export class PendingMessageQueue {
@@ -60,7 +60,7 @@ export class PendingMessageQueue {
 
   peek(): readonly AgentMessage[] {
     const messages = (this.inFlight.length > 0 ? this.inFlight : this.messages).filter(
-      (message) => !isOSystemUpdateMessage(message),
+      (message) => !isAurotroneSystemUpdateMessage(message),
     );
     const boundary = messages.findIndex(
       (message) => this.afterTool.has(message) || separateRequestInputs.has(message),
@@ -81,7 +81,7 @@ export class PendingMessageQueue {
   }
 
   hasItems(): boolean {
-    return this.messages.some((message) => !isOSystemUpdateMessage(message));
+    return this.messages.some((message) => !isAurotroneSystemUpdateMessage(message));
   }
 
   hasPending(predicate: (message: AgentMessage) => boolean): boolean {
@@ -92,7 +92,7 @@ export class PendingMessageQueue {
 
   hasUndeliveredInput(): boolean {
     const input = (message: AgentMessage) =>
-      !isOSystemUpdateMessage(message) && !this.cancelled.has(message);
+      !isAurotroneSystemUpdateMessage(message) && !this.cancelled.has(message);
     const held = this.inFlight.filter(input);
     if (held.length > 0) {
       return held.some((message) => !this.submitted.has(message));
@@ -102,7 +102,7 @@ export class PendingMessageQueue {
   }
 
   drain(): AgentMessage[] {
-    const input = this.messages.filter((message) => !isOSystemUpdateMessage(message));
+    const input = this.messages.filter((message) => !isAurotroneSystemUpdateMessage(message));
     let count = this.mode === "all" ? input.length : 1;
     const separate = input.findIndex((message) => separateRequestInputs.has(message));
     if (separate >= 0) {
@@ -112,11 +112,11 @@ export class PendingMessageQueue {
     if (boundary > 0) {
       count = Math.min(count, boundary);
     }
-    return this.drainMatching(count, (message) => !isOSystemUpdateMessage(message));
+    return this.drainMatching(count, (message) => !isAurotroneSystemUpdateMessage(message));
   }
 
   drainContext(): AgentMessage[] {
-    return this.drainMatching(Infinity, isOSystemUpdateMessage);
+    return this.drainMatching(Infinity, isAurotroneSystemUpdateMessage);
   }
 
   private drainMatching(

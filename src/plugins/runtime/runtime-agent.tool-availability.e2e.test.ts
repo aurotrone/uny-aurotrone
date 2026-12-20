@@ -3,12 +3,12 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { upsertSessionEntry } from "../../plugin-sdk/session-store-runtime.js";
 import { withStateDirEnv } from "../../test-helpers/state-dir-env.js";
 import {
   cleanupPluginLoaderFixturesForTest,
-  loadOPlugins,
+  loadAurotronePlugins,
   resetPluginLoaderTestStateForTest,
   useNoBundledPlugins,
   writePlugin,
@@ -26,7 +26,7 @@ afterEach(() => {
 afterAll(cleanupPluginLoaderFixturesForTest);
 
 function loadProbePlugin(
-  policy: OConfig,
+  policy: AurotroneConfig,
   bundledPluginIds: readonly string[] = [],
 ): PluginRuntime["agent"] {
   if (bundledPluginIds.length === 0) {
@@ -38,7 +38,7 @@ function loadProbePlugin(
     id: PLUGIN_ID,
     registration: `globalThis.${RUNTIME_KEY} = api.runtime;`,
   });
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     ...policy,
     agents: {
       ...policy.agents,
@@ -51,7 +51,7 @@ function loadProbePlugin(
       entries: Object.fromEntries(bundledPluginIds.map((id) => [id, { enabled: true }])),
     },
   };
-  const registry = loadOPlugins({
+  const registry = loadAurotronePlugins({
     cache: false,
     workspaceDir: plugin.dir,
     config,
@@ -67,7 +67,7 @@ function loadProbePlugin(
 
 describe("api.runtime.agent.explainToolAvailability", () => {
   it("names the blocking stage and config path for each policy layer", async () => {
-    await withStateDirEnv("o-tool-availability-", async () => {
+    await withStateDirEnv("aurotrone-tool-availability-", async () => {
       const agent = loadProbePlugin({
         tools: {
           allow: ["read", "browser", "web_search", PLUGIN_ID],
@@ -122,7 +122,7 @@ describe("api.runtime.agent.explainToolAvailability", () => {
   });
 
   it("reports the provider profile and sandbox policy of a session", async () => {
-    await withStateDirEnv("o-tool-availability-", async () => {
+    await withStateDirEnv("aurotrone-tool-availability-", async () => {
       const agent = loadProbePlugin({
         tools: {
           byProvider: { openai: { profile: "minimal" } },
@@ -159,7 +159,7 @@ describe("api.runtime.agent.explainToolAvailability", () => {
     });
   });
   it("matches account-scoped group policy through the session's delivery route", async () => {
-    await withStateDirEnv("o-tool-availability-", async () => {
+    await withStateDirEnv("aurotrone-tool-availability-", async () => {
       const groupId = "-100123";
       const agent = loadProbePlugin({
         channels: {
@@ -212,7 +212,7 @@ describe("api.runtime.agent.explainToolAvailability", () => {
     });
   });
   it("matches account-scoped direct policy through the channel's direct-policy adapter", async () => {
-    await withStateDirEnv("o-tool-availability-", async () => {
+    await withStateDirEnv("aurotrone-tool-availability-", async () => {
       const agent = loadProbePlugin(
         {
           channels: {

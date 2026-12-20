@@ -27,7 +27,7 @@ import type {
 } from "../../auto-reply/templating.js";
 import type { GroupKeyResolution } from "../../config/sessions/types.js";
 import type { DmScope } from "../../config/types.base.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type {
   DeliverOutboundPayloadsParams,
   DurableFinalDeliveryRequirements,
@@ -173,7 +173,7 @@ export type ChannelTurnDurableDeliveryOptions = Pick<
   DeliverOutboundPayloadsParams,
   "deps" | "formatting" | "identity" | "mediaAccess" | "replyToMode" | "silent" | "threadId"
 > & {
-  prepareRuntimeHandoff?: (cfg: OConfig) => OConfig;
+  prepareRuntimeHandoff?: (cfg: AurotroneConfig) => AurotroneConfig;
   to?: string | null;
   replyToId?: string | null;
   requiredCapabilities?: DurableFinalDeliveryRequirements;
@@ -287,7 +287,7 @@ type ChannelTurnContext = {
 };
 
 export type AssembledChannelTurn = ChannelTurnContext & {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   dispatchReplyWithBufferedBlockDispatcher: DispatchReplyWithBufferedBlockDispatcher;
   delivery: ChannelEventDeliveryAdapter;
@@ -356,7 +356,7 @@ export type ChannelTurnResolved<
 > =
   | ChannelTurnPlan<TDelivery>
   | (RoutedChannelTurn<InboundPreparedChannelTurn<TDispatchResult>> & {
-      cfg: OConfig;
+      cfg: AurotroneConfig;
     })
   | AssembledChannelTurn
   | InboundPreparedChannelTurn<TDispatchResult>;

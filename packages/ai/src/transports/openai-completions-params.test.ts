@@ -135,7 +135,7 @@ it.each(["raw override", "hook addition", "workspace"] as const)(
       ...["STABLE", "DYNAMIC", "PERMISSION"].flatMap((section) => [
         `<!-- aurotrone:attempt:${section} -->`,
         `${section} authored content`,
-        `<!-- /o:attempt:${section} -->`,
+        `<!-- /aurotrone:attempt:${section} -->`,
       ]),
     ].join("\n");
     const opaque =
@@ -803,7 +803,7 @@ describe("OpenAI completions sampling and response format", () => {
     expect(
       buildOpenAICompletionsParams(model, emptyContext(), { responseFormat: schema })
         .response_format,
-    ).toEqual({ type: "json_schema", json_schema: { name: "o_response", schema } });
+    ).toEqual({ type: "json_schema", json_schema: { name: "aurotrone_response", schema } });
     const withTools = buildOpenAICompletionsParams(model, toolContext(), {
       responseFormat: schema,
     });

@@ -22,8 +22,8 @@ Use these hubs to discover more of the documentation, including deep dives and r
 - [Docs directory](/start/docs-directory)
 - [Configuration](/gateway/configuration)
 - [Configuration examples](/gateway/configuration-examples)
-- [Aurotrone assistant](/start/o)
-- [Lore](/start/getting-started)
+- [Aurotrone assistant](/start/aurotrone)
+- [Lore](/start/lore)
 
 ## Installation + updates
 

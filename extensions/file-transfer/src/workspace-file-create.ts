@@ -1,9 +1,9 @@
 import crypto from "node:crypto";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { OPluginServiceContext } from "o/plugin-sdk/plugin-entry";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { AurotronePluginServiceContext } from "aurotrone/plugin-sdk/plugin-entry";
 
 export async function createWorkspaceFile(options: {
-  openDuplex: NonNullable<OPluginServiceContext["openNodeDuplex"]>;
+  openDuplex: NonNullable<AurotronePluginServiceContext["openNodeDuplex"]>;
   nodeId: string;
   path: string;
   data: Buffer;

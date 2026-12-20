@@ -5,7 +5,7 @@ Gateway WebSocket protocol.
 
 The current wire protocol is version 4. General clients must use v4; authenticated
 node clients and lightweight connectivity checks may use the N-1 window during rolling upgrades.
-See the [Gateway protocol specification](https://docs.o.ai/gateway/protocol)
+See the [Gateway protocol specification](https://docs.aurotrone.ai/gateway/protocol)
 for transport, authentication, roles, scopes, and complete frame examples.
 
 ## Versioning
@@ -30,7 +30,7 @@ npm install --save-exact @aurotrone/gateway-protocol@2026.8.1
 ```
 
 This release declares Node.js `>=22.19.0`. See the
-[installation guide](https://docs.o.ai/gateway/clients#install-the-packages)
+[installation guide](https://docs.aurotrone.ai/gateway/clients#install-the-packages)
 for the matching client package, package/wire-version rules, and recovery from
 reserved `0.0.0` artifacts. Test it with the Gateway version you deploy; the root
 `aurotrone` CLI has its own package versions and dist-tags.

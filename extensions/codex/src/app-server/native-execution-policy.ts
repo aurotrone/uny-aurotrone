@@ -3,20 +3,20 @@ import {
   isSubagentSessionKey,
   resolveSubagentCapabilities,
   type resolveSandboxContext,
-} from "o/plugin-sdk/agent-harness-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   resolveAgentConfig,
   tryResolveDefaultAgentId,
-} from "o/plugin-sdk/agent-scope-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { normalizeAgentId, parseAgentSessionKey } from "o/plugin-sdk/routing";
-import { resolvePreparedSandboxRuntimeStatus } from "o/plugin-sdk/sandbox";
+} from "aurotrone/plugin-sdk/agent-scope-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { normalizeAgentId, parseAgentSessionKey } from "aurotrone/plugin-sdk/routing";
+import { resolvePreparedSandboxRuntimeStatus } from "aurotrone/plugin-sdk/sandbox";
 import {
   captureSessionEntryCurrentCheckAsync,
   composeSessionEntryCommitGuards,
   type PreparedSessionSourceAssertion,
-} from "o/plugin-sdk/session-binding-runtime";
-import type { SessionEntry } from "o/plugin-sdk/session-store-runtime";
+} from "aurotrone/plugin-sdk/session-binding-runtime";
+import type { SessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
 import type { CodexRunAttemptParams } from "./attempt-params.js";
 
 type ExecHost = "sandbox" | "gateway" | "node";
@@ -203,7 +203,7 @@ export function resolveCodexNodeExecToolOverrides(
 }
 
 export function resolveCodexNativeExecutionPolicy(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   sessionEntry: SessionEntry | null;
   sessionKey?: string;
   sessionId?: string;

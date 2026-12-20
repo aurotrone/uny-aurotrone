@@ -18,10 +18,10 @@ import { makeUserMessage } from "../../../test/helpers/user-message.js";
 import { modelDefinition } from "../../agents/model-auth.fixtures.test-support.js";
 import { SessionManager } from "../../agents/sessions/session-manager.js";
 import { makeAssistantMessageFixture } from "../../agents/test-helpers/assistant-message-fixtures.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { AssistantMessage } from "../../llm/types.js";
 import { upsertSessionEntry } from "../../plugin-sdk/session-store-runtime.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { disconnectGatewayClient, startGatewayWithClient } from "../test-helpers.e2e.js";
 import { createPluginEnabledGatewayTestEnv } from "../test-helpers.env.js";
 
@@ -39,7 +39,7 @@ function readStoredRows(storePath: string, sessionId: string) {
 }
 
 it("chat.send replays synthetic repairs through session history and the registered messages transport", async () => {
-  const state = await createOTestState({
+  const state = await createAurotroneTestState({
     label: "chat-send-synthetic-repair",
     env: createPluginEnabledGatewayTestEnv(),
   });
@@ -108,7 +108,7 @@ it("chat.send replays synthetic repairs through session history and the register
       plugins: { allow: ["anthropic"], slots: { memory: "none" } },
       skills: { allowBundled: [] },
       tools: { allow: ["read"] },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     await state.writeConfig(cfg);
     const { client, server } = await startGatewayWithClient({
       cfg,
@@ -127,7 +127,7 @@ it("chat.send replays synthetic repairs through session history and the register
             agentId: "main",
             sessionId,
             sessionKey,
-            storePath: path.join(state.agentDir(), "o-agent.sqlite"),
+            storePath: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
           };
           await upsertSessionEntry({
             ...target,

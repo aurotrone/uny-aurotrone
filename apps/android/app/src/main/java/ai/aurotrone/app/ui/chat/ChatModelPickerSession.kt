@@ -1,8 +1,8 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
-import ai.o.app.chat.ChatComposerOwner
-import ai.o.app.ui.FoldAwareSheetState
-import ai.o.app.ui.WindowDisplayFeatureSnapshot
+import ai.aurotrone.app.chat.ChatComposerOwner
+import ai.aurotrone.app.ui.FoldAwareSheetState
+import ai.aurotrone.app.ui.WindowDisplayFeatureSnapshot
 import android.app.Activity
 import android.os.Handler
 import android.os.Looper

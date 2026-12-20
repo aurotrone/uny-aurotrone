@@ -1,5 +1,5 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { readMigrationConfigPath } from "o/plugin-sdk/migration";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { readMigrationConfigPath } from "aurotrone/plugin-sdk/migration";
 import { expect, it } from "vitest";
 import { legacyConfigRules, normalizeCompatibilityConfig } from "./doctor-contract-api.js";
 import { parsePolicy } from "./src/stores-config.js";
@@ -14,9 +14,9 @@ const config = (maintenance: Record<string, unknown>) =>
         },
       },
     },
-  }) as OConfig;
+  }) as AurotroneConfig;
 
-const flagged = (cfg: OConfig) =>
+const flagged = (cfg: AurotroneConfig) =>
   legacyConfigRules.filter((rule) => rule.match(readMigrationConfigPath(cfg, rule.path)));
 
 it("removes the retired reviewJobId and keeps the rest of the Knowledge config", () => {
@@ -36,7 +36,7 @@ it("removes the retired reviewJobId and keeps the rest of the Knowledge config",
 });
 
 it("leaves configs without the retired key unchanged", () => {
-  for (const cfg of [config({ schedule: "30 3 * * *" }), {} as OConfig]) {
+  for (const cfg of [config({ schedule: "30 3 * * *" }), {} as AurotroneConfig]) {
     expect(flagged(cfg)).toHaveLength(0);
     expect(normalizeCompatibilityConfig({ cfg })).toStrictEqual({ config: cfg, changes: [] });
   }

@@ -6,9 +6,9 @@ import MarkdownIt from "markdown-it";
 import anchor from "markdown-it-anchor";
 import { parse } from "yaml";
 
-/** @public Consumed by o/docs mdx-ish.mjs through the docs-sync support contract. */
+/** @public Consumed by aurotrone/docs mdx-ish.mjs through the docs-sync support contract. */
 export const markerPrefix = "AUROTRONE_DOCS_MARKER";
-/** @public Consumed by o/docs mdx-ish.mjs through the docs-sync support contract. */
+/** @public Consumed by aurotrone/docs mdx-ish.mjs through the docs-sync support contract. */
 export const inlineMarkerPrefix = "AUROTRONE_DOCS_INLINE";
 const knownBlocks = new Map([
   ["AccordionGroup", ["accordion-group", ""]],
@@ -183,7 +183,7 @@ function cardGridClass(rawAttrs) {
   return `card-grid oc-card-cols-${cols}`;
 }
 
-/** @public Consumed by o/docs mdx-ish.mjs through the docs-sync support contract. */
+/** @public Consumed by aurotrone/docs mdx-ish.mjs through the docs-sync support contract. */
 export function parseAttrs(raw) {
   /** @type {Record<string, string>} */
   const attrs = {};
@@ -211,7 +211,7 @@ function escapeAttr(value) {
 
 const inlineLines = new WeakMap();
 
-/** @public Consumed by o/docs mdx-ish.mjs through the docs-sync support contract. */
+/** @public Consumed by aurotrone/docs mdx-ish.mjs through the docs-sync support contract. */
 export function createDocsMarkdown(options = {}) {
   const md = new MarkdownIt({ html: true, linkify: false, typographer: false, ...options }).use(
     anchor,
@@ -520,7 +520,7 @@ function readHtmlTargets(chunks) {
   return { ids, links };
 }
 
-/** @public Consumed by o/docs assets.mjs through the docs-sync support contract. */
+/** @public Consumed by aurotrone/docs assets.mjs through the docs-sync support contract. */
 export function resolveDocsFragment(hash, ids) {
   const raw = hash.startsWith("#") ? hash.slice(1) : hash;
   if (ids.has(raw)) {
@@ -534,7 +534,7 @@ export function resolveDocsFragment(hash, ids) {
   }
 }
 
-/** @public Consumed by o/docs mdx-ish.mjs through the docs-sync support contract. */
+/** @public Consumed by aurotrone/docs mdx-ish.mjs through the docs-sync support contract. */
 export function parseDocsDocument(markdown, md = createDocsMarkdown(), options = {}) {
   const env = options.mapLink ? { trackSourceLines: true } : {};
   const parsed = parseFrontmatter(markdown);
@@ -758,7 +758,7 @@ export function parseDocsDocument(markdown, md = createDocsMarkdown(), options =
 const openingDelimiter = /^---[ \t]*\r?\n/u;
 const closingDelimiter = /\r?\n---[ \t]*(?:\r?\n|$)/u;
 
-/** @public Consumed by o/docs build.mjs and smoke.mjs through docs sync. */
+/** @public Consumed by aurotrone/docs build.mjs and smoke.mjs through docs sync. */
 export function parseFrontmatter(source) {
   const input = String(source).replace(/^\uFEFF/u, "");
   const opening = input.match(openingDelimiter);
@@ -788,7 +788,7 @@ function relativeDocsHref(href, { pageRoute } = {}) {
   if (!pageRoute || /^(?:[#/?]|[a-z][a-z0-9+.-]*:)/i.test(href)) {
     return href;
   }
-  const url = new URL(href, `https://docs.o.ai${pageRoute}`);
+  const url = new URL(href, `https://docs.aurotrone.ai${pageRoute}`);
   if (/\.[^/]+$/.test(url.pathname) && !/\.mdx?$/.test(url.pathname)) {
     return href;
   }
@@ -796,7 +796,7 @@ function relativeDocsHref(href, { pageRoute } = {}) {
   return `${target}${url.search}${url.hash}`;
 }
 
-/** @public Consumed by o/docs mdx-ish.mjs through docs sync. */
+/** @public Consumed by aurotrone/docs mdx-ish.mjs through docs sync. */
 export function rewriteDocsRelativeLinks(html, options) {
   return html.replace(/<(?:a|span)\b[^>]*>/g, (tag) =>
     tag.replace(/\b(href|data-href)=(['"])(.*?)\2/g, (_, attr, quote, href) => {

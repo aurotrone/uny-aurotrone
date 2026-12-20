@@ -1,9 +1,9 @@
 import type {
   AgentHarnessSessionDeletionMutation,
   AgentHarnessSessionDeletionParams,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { createNativeSessionBindingLifecycleV2 } from "o/plugin-sdk/agent-harness-session-runtime";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createNativeSessionBindingLifecycleV2 } from "aurotrone/plugin-sdk/agent-harness-session-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
 import {
   bindingSchema,
   readRecord,

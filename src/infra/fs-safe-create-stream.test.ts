@@ -7,7 +7,7 @@ import { root } from "./fs-safe.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 it("publishes complete streamed contents exclusively through the root facade", async () => {
-  const dir = tempDirs.make("o-fs-safe-stream-");
+  const dir = tempDirs.make("aurotrone-fs-safe-stream-");
   const scoped = await root(dir);
   const target = path.join(dir, "payload.txt");
   async function* input() {
@@ -30,7 +30,7 @@ it("publishes complete streamed contents exclusively through the root facade", a
 });
 
 it("does not publish a stream that exceeds the byte budget", async () => {
-  const dir = tempDirs.make("o-fs-safe-stream-limit-");
+  const dir = tempDirs.make("aurotrone-fs-safe-stream-limit-");
   const scoped = await root(dir);
   async function* input() {
     yield Buffer.from("oversized");

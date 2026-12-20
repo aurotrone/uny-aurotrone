@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { isIrohBuildCurrent } from "../src/infra/iroh-native-build.ts";
 
 if (import.meta.main) {
-  const crateDir = fileURLToPath(new URL("../crates/o-iroh-node/", import.meta.url));
+  const crateDir = fileURLToPath(new URL("../crates/aurotrone-iroh-node/", import.meta.url));
   if (isIrohBuildCurrent(crateDir)) {
     console.log("iroh binding is current; skipping build.");
   } else {

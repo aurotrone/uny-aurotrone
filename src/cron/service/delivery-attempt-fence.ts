@@ -1,4 +1,4 @@
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import {
   isCronActiveJobMarkerCurrent,
   isCronSelfRemovalCurrent,
@@ -27,7 +27,7 @@ export function createCronCompletionDeliveryFence(params: {
   settlingRestart?: true;
 }): CronCompletionDeliveryFence {
   const { state, handle, activeJobMarker, signal } = params;
-  const context = captureOStateWorkerContext();
+  const context = captureAurotroneStateWorkerContext();
   const generation = state.lifecycleGeneration;
   const defaultAgentId = () => state.deps.resolveDefaultAgentId?.() ?? state.deps.defaultAgentId;
   const admittedDefaultAgentId = defaultAgentId();

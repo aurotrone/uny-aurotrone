@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 import * as historyReaders from "../config/sessions/session-transcript-worker-readers.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
 import { createGatewayCloseRace } from "./server-close.race.test-support.js";
 
 it("joins an accepted Board read across the close prelude before closing its worker", async ({
@@ -15,7 +15,7 @@ it("joins an accepted Board read across the close prelude before closing its wor
       name: "status",
       content: { kind: "html", html: "accepted" },
     });
-    const database = openOAgentDatabase({ agentId: "main", env: race.fixture.state.env }).db;
+    const database = openAurotroneAgentDatabase({ agentId: "main", env: race.fixture.state.env }).db;
     const create = historyReaders.createSessionHistoryWorkerReaders;
     let readSettled = false;
     const interception = vi

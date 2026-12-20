@@ -14,13 +14,13 @@ import {
   loadTranscriptEvents,
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { persistGatewaySessionLifecycleEvent } from "../../gateway/session-lifecycle-state.js";
 import { onAgentEvent } from "../../infra/agent-events.js";
 import type { PluginRuntime } from "../../plugins/runtime/types.js";
 import { createUserTurnTranscriptRecorder } from "../../sessions/user-turn-transcript.js";
 import { loadBundledPluginFacade } from "../../test-utils/bundled-plugin-public-surface.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import type { ReplyPayload } from "../types.js";
 import { setupExecutionSuite } from "./agent-runner-execution-suite.test-support.js";
 import { createFollowupRun } from "./agent-runner-execution.test-support.js";
@@ -36,7 +36,7 @@ const discord = await loadBundledPluginFacade<{
   loadDiscordQueuedAdmissionFixture: () => Promise<{
     prepareDiscordQueuedAdmission: (params: {
       runtime: PluginRuntime;
-      cfg: OConfig;
+      cfg: AurotroneConfig;
       sessionKey: string;
       messageId: string;
       thread?: boolean;
@@ -55,7 +55,7 @@ it("records revoked Discord followups once without model or channel effects", as
     flush.mockRestore();
   });
   const { prepareDiscordQueuedAdmission } = await discord.loadDiscordQueuedAdmissionFixture();
-  await withOTestState({ label: "discord-queued-admission" }, async (testState) => {
+  await withAurotroneTestState({ label: "discord-queued-admission" }, async (testState) => {
     for (const scenario of [
       "immediate",
       "queued-allowed",
@@ -74,7 +74,7 @@ it("records revoked Discord followups once without model or channel effects", as
       const messageId = failed ? "500000000000000005" : "400000000000000004";
       const storePath = testState.statePath("agents", "main", "sessions", "sessions.json");
       const scope = { agentId: "main", sessionKey, storePath };
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         session: { store: storePath },
         messages: {
           groupChat: { unmentionedInbound: roomEvent ? "room_event" : "user_request" },

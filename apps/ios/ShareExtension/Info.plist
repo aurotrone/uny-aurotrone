@@ -45,7 +45,7 @@
 		<key>NSExtensionPrincipalClass</key>
 		<string>$(PRODUCT_MODULE_NAME).ShareViewController</string>
 	</dict>
-	<key>OAppGroupIdentifier</key>
+	<key>AurotroneAppGroupIdentifier</key>
 	<string>$(AUROTRONE_ACTIVE_APP_GROUP_ID)</string>
 	<key>UIAppFonts</key>
 	<array>

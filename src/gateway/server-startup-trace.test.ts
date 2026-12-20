@@ -145,12 +145,12 @@ describe("gateway startup trace", () => {
 
       const progress = stderr.mock.calls
         .map(([line]) => String(line))
-        .filter((line) => line.startsWith("o-update-canary-progress: "));
+        .filter((line) => line.startsWith("aurotrone-update-canary-progress: "));
       expect(progress).toEqual(
         updateCanary && markers >= 2
           ? [
-              "o-update-canary-progress: config.snapshot\n",
-              "o-update-canary-progress: http.bound\n",
+              "aurotrone-update-canary-progress: config.snapshot\n",
+              "aurotrone-update-canary-progress: http.bound\n",
             ]
           : [],
       );

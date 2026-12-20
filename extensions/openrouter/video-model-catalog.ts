@@ -1,28 +1,28 @@
-import { normalizeOptionalTrimmedStringRecord } from "o/plugin-sdk/collection-input-runtime";
+import { normalizeOptionalTrimmedStringRecord } from "aurotrone/plugin-sdk/collection-input-runtime";
 import type {
   UnifiedModelCatalogEntry,
   UnifiedModelCatalogProviderContext,
-} from "o/plugin-sdk/plugin-entry";
-import { resolveApiKeyForProvider } from "o/plugin-sdk/provider-auth-runtime";
-import { getCachedLiveCatalogValue } from "o/plugin-sdk/provider-catalog-shared";
+} from "aurotrone/plugin-sdk/plugin-entry";
+import { resolveApiKeyForProvider } from "aurotrone/plugin-sdk/provider-auth-runtime";
+import { getCachedLiveCatalogValue } from "aurotrone/plugin-sdk/provider-catalog-shared";
 import {
   assertOkOrThrowHttpError,
   readProviderJsonArrayFieldResponse,
   resolveProviderHttpRequestConfig,
   sanitizeConfiguredModelProviderRequest,
-} from "o/plugin-sdk/provider-http";
+} from "aurotrone/plugin-sdk/provider-http";
 import {
   asOptionalRecord,
   isRecord,
   normalizeOptionalString,
   normalizeTrimmedStringList,
   normalizeUniqueTrimmedStringList,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type {
   VideoGenerationModelCapabilitiesContext,
   VideoGenerationProviderCapabilities,
   VideoGenerationResolution,
-} from "o/plugin-sdk/video-generation";
+} from "aurotrone/plugin-sdk/video-generation";
 import { OPENROUTER_BASE_URL } from "./provider-catalog.js";
 import { fetchOpenRouterVideoGet } from "./video-http.js";
 

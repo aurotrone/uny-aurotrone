@@ -10,7 +10,7 @@ import { getAgentEventLifecycleGeneration } from "../infra/agent-events.js";
 import { loadAndActivateRootPluginRegistry } from "../plugins/loader.js";
 import { clearActivePluginRegistry } from "../plugins/runtime.js";
 import { createUserTurnTranscriptRecorder } from "../sessions/user-turn-transcript.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { prepareSystemAgentRunAdmission } from "./admitted-run-context.js";
 import { bindSessionMcpRuntimeTestScheduler } from "./agent-bundle-mcp-manager.test-support.js";
 import { runEmbeddedAgent } from "./embedded-agent-runner.js";
@@ -40,7 +40,7 @@ it.each([
     const codeMode = arm === "code-mode";
     const cold =
       arm === "overflow" || arm === "different-model" || arm === "scheduled-different-profile";
-    await withOTestState({ label: "flush-wire" }, async (state) => {
+    await withAurotroneTestState({ label: "flush-wire" }, async (state) => {
       await bindSessionMcpRuntimeTestScheduler();
       const model = "flush-wire-model";
       const provider = "openai";
@@ -118,7 +118,7 @@ it.each([
         sessionId,
         sessionKey,
         agentId: "main",
-        storePath: path.join(state.agentDir(), "o-agent.sqlite"),
+        storePath: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
       };
       const entry = { sessionId, updatedAt: 1, lifecycleRevision: "source-revision" };
       await upsertSessionEntryCore(target, entry);
@@ -299,7 +299,7 @@ it.each([
           expect(requests).toHaveLength(3);
           return;
         }
-        expect(source!.prompt_cache_key).toMatch(/^o-[0-9a-f]{32}$/);
+        expect(source!.prompt_cache_key).toMatch(/^aurotrone-[0-9a-f]{32}$/);
         expect(flush.prompt_cache_key).toBe(source!.prompt_cache_key);
         expect(JSON.stringify(flush.tools)).toBe(JSON.stringify(source!.tools));
         expect(JSON.stringify(flush.messages.slice(0, source!.messages.length))).toBe(

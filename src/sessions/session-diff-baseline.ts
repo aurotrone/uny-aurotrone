@@ -7,7 +7,7 @@ import {
 import { patchSessionEntryCore } from "../config/sessions/session-accessor.js";
 import { createSessionDiffBaselineCaptureClaim } from "../config/sessions/session-diff-baseline-capture.js";
 import type { InternalSessionEntry, SessionDiffBaseline } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { logVerbose } from "../globals.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { resolveGlobalMap } from "../shared/global-singleton.js";
@@ -15,7 +15,7 @@ import { getOrCreatePromise } from "../shared/lazy-promise.js";
 import { resolveSessionGitWorkspace } from "./session-git-workspace.js";
 
 const captureInFlight = resolveGlobalMap<string, Promise<InternalSessionEntry>>(
-  Symbol.for("o.sessionDiffBaselineCaptureInFlight"),
+  Symbol.for("aurotrone.sessionDiffBaselineCaptureInFlight"),
   async (captures) => {
     await Promise.allSettled(captures.values());
     captures.clear();
@@ -51,7 +51,7 @@ export function shouldCaptureSessionDiffBaseline(
 }
 
 export async function ensureSessionDiffBaseline(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   cwd: string;
   entry: InternalSessionEntry;

@@ -149,7 +149,7 @@ it.each(["advanced", "security"] as const)(
       expect(split).not.toHaveBeenCalled();
       publishConfigSource(context.runtimeConfig);
       publishConfigSource(context.config);
-      context.config.current.oIdEnabled = false;
+      context.config.current.aurotroneIdEnabled = false;
       publishConfigSource(context.config);
       expect(analyze).not.toHaveBeenCalled();
       expect(split).not.toHaveBeenCalled();
@@ -198,7 +198,7 @@ it.each(["advanced", "security"] as const)(
       expect(analyze).not.toHaveBeenCalled();
 
       for (const enabled of [true, false]) {
-        context.config.current.oIdEnabled = enabled;
+        context.config.current.aurotroneIdEnabled = enabled;
         publishConfigSource(context.config);
         expect(analyze).toHaveBeenCalledOnce();
         expect(view.page.querySelector('input[aria-label="Synthetic scoped value"]')).toBe(field);

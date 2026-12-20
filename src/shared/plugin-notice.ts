@@ -1,10 +1,10 @@
 import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
 import { isPluginInlineViewVersion } from "./plugin-inline-view.js";
 import {
-  isODeliveryMirrorAssistantMessage,
+  isAurotroneDeliveryMirrorAssistantMessage,
   AUROTRONE_TRANSCRIPT_ARTIFACT_API,
   PLUGIN_NOTICE_KIND,
-} from "./transcript-only-o-assistant.js";
+} from "./transcript-only-aurotrone-assistant.js";
 
 export type PluginNotice = {
   kind: typeof PLUGIN_NOTICE_KIND;
@@ -16,12 +16,12 @@ export type PluginNotice = {
 
 export function readPluginNoticeView(message: unknown) {
   const row = asOptionalRecord(message);
-  const marker = asOptionalRecord(row?.oDeliveryMirror);
+  const marker = asOptionalRecord(row?.aurotroneDeliveryMirror);
   const data = asOptionalRecord(marker?.data);
   if (
     marker?.kind === PLUGIN_NOTICE_KIND &&
     row?.api === AUROTRONE_TRANSCRIPT_ARTIFACT_API &&
-    isODeliveryMirrorAssistantMessage(row) &&
+    isAurotroneDeliveryMirrorAssistantMessage(row) &&
     typeof marker.pluginId === "string" &&
     typeof marker.type === "string" &&
     isPluginInlineViewVersion(marker.viewVersion) &&
@@ -37,7 +37,7 @@ export function readPluginNoticeData(
   pluginId: string,
   type: string,
 ): Record<string, unknown> | undefined {
-  const marker = asOptionalRecord(asOptionalRecord(message)?.oDeliveryMirror);
+  const marker = asOptionalRecord(asOptionalRecord(message)?.aurotroneDeliveryMirror);
   if (marker?.kind !== PLUGIN_NOTICE_KIND || marker.pluginId !== pluginId || marker.type !== type) {
     return undefined;
   }

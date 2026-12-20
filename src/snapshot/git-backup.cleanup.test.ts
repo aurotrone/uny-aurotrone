@@ -51,7 +51,7 @@ it.each([
 ] as const)(
   "reports $operation $workspace cleanup $cleanup failures without replacing its primary outcome (failure=$failure)",
   async ({ operation, failure, cleanup, workspace }) => {
-    const root = roots.make("o-git-backup-test-");
+    const root = roots.make("aurotrone-git-backup-test-");
     const { stateDir, database } = createStateDatabaseFixture(root);
     const repositoryPath = path.join(root, "repository");
     const targetPath = path.join(root, "restored.sqlite");
@@ -77,7 +77,7 @@ it.each([
       const warning = vi.spyOn(console, "error").mockImplementation(() => {});
       if (!codec) {
         workspaceCleanup.failure = {
-          prefix: `o-git-${workspace}-`,
+          prefix: `aurotrone-git-${workspace}-`,
           retained,
           cleanup:
             cleanup === "rename"

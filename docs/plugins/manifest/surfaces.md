@@ -22,12 +22,12 @@ This is the plugin's identity artwork for catalogs, settings, channel setup, and
 installation cards. Tool previews may also use branding for installed third-party
 plugins. The Gateway's optional `hasToolBrandIcon` field in `plugins.list` is true only
 when an icon source is available, the plugin is not bundled, and its recorded
-registry identity resolves to a known AuroHub publisher other than O.
+registry identity resolves to a known AuroHub publisher other than Aurotrone.
 Package names and npm scopes do not establish the publisher. Missing, pending,
 or unavailable publisher metadata leaves branding ineligible; publisher facts
 are prepared and cached with the managed plugin catalog, not fetched per tool.
 
-Bundled and O-published plugins retain separate
+Bundled and Aurotrone-published plugins retain separate
 [inline activity icons](#inline-activity-icons), so improving a chat glyph does
 not change the plugin's branding elsewhere. For an MCP tool attributed to an
 installed, non-bundled plugin, chat can use its plugin icon when no activity
@@ -54,7 +54,7 @@ non-empty `legacyConfigRules`, a `normalizeCompatibilityConfig` function, or
 
 `providerRenames` declares provider routing migrations as
 `{ from, to, baseUrl }` entries, using `PluginDoctorProviderRename` from
-`o/plugin-sdk/runtime-doctor-migrations`. Both provider IDs must belong
+`aurotrone/plugin-sdk/runtime-doctor-migrations`. Both provider IDs must belong
 to the plugin. The host matches the source provider's URL origin, moves its
 catalog, and rewrites model references through the shared Doctor owners.
 Doctor repairs cron and session references before publishing the provider
@@ -134,7 +134,7 @@ recovery CLI.
 
 Export one `registerRecoveryCli` function from `doctor-contract-api`, typed as
 `PluginDoctorRecoveryCliRegistrar` from
-`o/plugin-sdk/runtime-doctor-migrations`. The host calls it once per
+`aurotrone/plugin-sdk/runtime-doctor-migrations`. The host calls it once per
 declared subtree with `program` already mounted at that exact path, `parentPath`,
 selected `config`, `env`, `stateDir`, and
 `context.openPluginStateKeyedStore`. The store adapter is bound to this plugin;
@@ -224,7 +224,7 @@ plugin after changing its artwork.
 
 ## Themes
 
-Declare portable themes in `o.plugin.json` to make them available in
+Declare portable themes in `aurotrone.plugin.json` to make them available in
 Settings → Appearance and the agent's [theme tool](/tools/theme). The same
 catalog serves both surfaces. Theme discovery reads static JSON and does not
 execute plugin code or depend on the advanced native UI opt-out.
@@ -275,7 +275,7 @@ Each theme may declare `icons` and `hats`, maps of artwork IDs to relative `.svg
 and `critters`, a map of artwork IDs to objects containing `source` and optional
 `title` and `crossMs`. Each map allows at most 8 entries. Artwork IDs must match
 `^[a-z0-9][a-z0-9_-]{0,31}$`; duplicates and collisions with the corresponding
-built-in brand icon (`assistant`, `mark`), hat, or critter catalog are manifest errors. `title` is untranslated
+built-in brand icon (`auro`, `mark`), hat, or critter catalog are manifest errors. `title` is untranslated
 hover text of at most 60 printable characters. `crossMs` is an integer from
 5000 through 90000, defaulting to 12000 milliseconds.
 
@@ -325,10 +325,10 @@ diagnostic; other plugin capabilities remain available.
 
 The source JSON also accepts optional presentation fields. They belong in the definition referenced by `themes[].source`, alongside `name`, `description`, and the palettes:
 
-- `mascot`: `"assistant"` (the default) or `"none"`; `"none"` defaults to neutral branding and hides the resident lobster and visiting lobster strangers. Ordinary critters can still cross the composer ledge when Lobster visits is enabled, and the toggle stays unchanged.
-- `brandName`: a trimmed display name of 1–80 printable characters; defaults to “O.”
-- `brandIcon`: `"assistant"`, `"mark"`, or an ID from this theme's declared `icons` map. Omission follows `mascot`: assistant for `"assistant"`, mark for `"none"`. An ID declared only as a hat or critter is not a brand icon.
-- `workingIndicator`: `"assistant"`, `"dots"`, `"brand"` (the selected brand icon), or `"none"`. Omission uses assistant for the assistant mascot and dots otherwise; it does not change long-wait phrases.
+- `mascot`: `"auro"` (the default) or `"none"`; `"none"` defaults to neutral branding and hides the resident lobster and visiting lobster strangers. Ordinary critters can still cross the composer ledge when Lobster visits is enabled, and the toggle stays unchanged.
+- `brandName`: a trimmed display name of 1–80 printable characters; defaults to “Aurotrone.”
+- `brandIcon`: `"auro"`, `"mark"`, or an ID from this theme's declared `icons` map. Omission follows `mascot`: auro for `"auro"`, mark for `"none"`. An ID declared only as a hat or critter is not a brand icon.
+- `workingIndicator`: `"auro"`, `"dots"`, `"brand"` (the selected brand icon), or `"none"`. Omission uses auro for the auro mascot and dots otherwise; it does not change long-wait phrases.
 - `lobsterdex` and `communityLinks`: booleans controlling their respective navigation entries; each defaults to `true` independently of the mascot. These are presentation choices, not deletion or authorization controls.
 - `workingPhrases`: up to 24 literal, untranslated long-wait status phrases. Each phrase is trimmed, must contain 1–24 characters, and cannot contain control characters or duplicate another trimmed phrase. Omit it to keep the default vocabulary; use `[]` to hide long-wait phrases.
 - `critters`: up to 8 unique IDs from the built-in `"penguin"` and `"fedora"` catalog or this theme's declared `critters` map, adding occasional visitors to ordinary composer ledge traffic while Lobster visits is enabled. Omit it or use `[]` for no theme-supplied critters. Unknown IDs and duplicates are rejected.
@@ -479,11 +479,11 @@ plugin can recreate.
 }
 ```
 
-Aurotrone includes these servers only while the owning plugin is enabled. A declaration can also set `enabled: false` to advertise an optional server without activating it. Disabled defaults do not replace an active declaration from another plugin. For an optional native-plugin capability, `enabledByConfig: ["hub", "enabled"]` activates the server only when that path inside the owning plugin’s config is exactly `true`. Omitted, false, invalid, or missing paths keep the server inactive. This O-only field is consumed before transport handoff; it never reads another plugin’s config. Relative `command`, `args`, `cwd`, and `workingDirectory` paths resolve from the plugin root. User configuration remains authoritative: `mcp.servers.<name>` can replace a plugin default or set `enabled: false` to omit it. To opt in to a disabled default, configure the complete server definition under `mcp.servers.<name>` with `enabled: true`. MCP App rendering and server-tool calls still require the normal MCP Apps setting and effective tool policy; declaring a server does not bypass either boundary.
+Aurotrone includes these servers only while the owning plugin is enabled. A declaration can also set `enabled: false` to advertise an optional server without activating it. Disabled defaults do not replace an active declaration from another plugin. For an optional native-plugin capability, `enabledByConfig: ["hub", "enabled"]` activates the server only when that path inside the owning plugin’s config is exactly `true`. Omitted, false, invalid, or missing paths keep the server inactive. This Aurotrone-only field is consumed before transport handoff; it never reads another plugin’s config. Relative `command`, `args`, `cwd`, and `workingDirectory` paths resolve from the plugin root. User configuration remains authoritative: `mcp.servers.<name>` can replace a plugin default or set `enabled: false` to omit it. To opt in to a disabled default, configure the complete server definition under `mcp.servers.<name>` with `enabled: true`. MCP App rendering and server-tool calls still require the normal MCP Apps setting and effective tool policy; declaring a server does not bypass either boundary.
 
 ## UI capabilities
 
-Declare `uiCapabilities` in `o.plugin.json` to describe what the plugin adds
+Declare `uiCapabilities` in `aurotrone.plugin.json` to describe what the plugin adds
 to the Aurotrone interface. The plugin detail page shows these kinds in its
 **Capabilities** section before installation and while the plugin is disabled or
 enabled. Display reads static manifest or catalog metadata without executing
@@ -594,7 +594,7 @@ host refuses any row ID its view did not declare. IDs continue
 `plugin.<plugin id>.`; a key may end in `.*` for one row per item. See
 [Setting IDs](/plugins/feature-plugins#setting-ids).
 
-Use `package.json.o.controlUi` for the source entry and let
+Use `package.json.aurotrone.controlUi` for the source entry and let
 `aurotrone plugins build` generate this declaration. Native UI executes with the
 browser application's trust; it is distinct from the scoped dashboard widget
 bindings below. See [Feature plugins](/plugins/feature-plugins) for authoring,
@@ -780,7 +780,7 @@ For a channel plugin, `configSchema` and `channelConfigs` describe different pat
 
 Non-bundled plugins that declare `channels[]` should also declare matching `channelConfigs` entries. Without them, Aurotrone can still load the plugin, but cold-path config schema, setup, and Control UI surfaces cannot know the channel-owned option shape or display-only UI hints until plugin runtime executes.
 
-`channelConfigs.<channel-id>.commands.nativeCommandsAutoEnabled` and `nativeSkillsAutoEnabled` can declare static `auto` defaults for command config checks that run before channel runtime loads. Bundled channels can also publish the same defaults through `package.json#o.channel.commands` alongside their other package-owned channel catalog metadata.
+`channelConfigs.<channel-id>.commands.nativeCommandsAutoEnabled` and `nativeSkillsAutoEnabled` can declare static `auto` defaults for command config checks that run before channel runtime loads. Bundled channels can also publish the same defaults through `package.json#aurotrone.channel.commands` alongside their other package-owned channel catalog metadata.
 
 ```json
 {

@@ -3,7 +3,7 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   cleanupPluginLoaderFixturesForTest,
   resetPluginLoaderTestStateForTest,
@@ -11,14 +11,14 @@ import {
 import { cleanupNativeFixture } from "../plugins/native-resource.test-support.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
 import { createColdPluginFixture } from "../plugins/test-helpers/cold-plugin-fixtures.js";
-import { closeOAgentDatabasesAsync } from "../state/o-agent-db.js";
-import { closeOStateDatabaseByPathAsync } from "../state/o-state-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { shortenHomePath } from "../utils.js";
 import {
   resolveSharedAuthStoreOwnership,
@@ -67,7 +67,7 @@ function preparedAuth(snapshot: RuntimeLease["snapshot"]) {
 }
 
 function coldInput(
-  state: OTestState,
+  state: AurotroneTestState,
   agentId = "main",
   providerId = provider,
 ): PreparedModelRuntimeInput {
@@ -102,7 +102,7 @@ function observeSql(resources: AsyncDisposableStack) {
 }
 
 function persistProfiles(
-  state: OTestState,
+  state: AurotroneTestState,
   profiles: AuthProfileStore["profiles"],
   agentDir?: string,
 ) {
@@ -135,7 +135,7 @@ it.each([
 ])(
   "keeps SQLite through catalog projection ($outcome, releaseBeforeCallback=$releaseBeforeCallback)",
   async ({ outcome, releaseBeforeCallback }) => {
-    await withOTestState({ label: "catalog-projection-resources" }, async (state) => {
+    await withAurotroneTestState({ label: "catalog-projection-resources" }, async (state) => {
       const pluginId = "catalog-projection-provider";
       const pluginRoot = state.path("plugin");
       const emptyBundled = state.path("empty-bundled");
@@ -175,7 +175,7 @@ module.exports = {
 };
 `,
       );
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         agents: { defaults: { workspace: state.workspaceDir } },
         plugins: {
           load: { paths: [pluginRoot] },
@@ -274,7 +274,7 @@ module.exports = {
 );
 
 it.each([false, true])("prepares scoped model auth and labels (env-only=%s)", async (envOnly) => {
-  await withOTestState(
+  await withAurotroneTestState(
     { label: "scoped-model-catalog-auth", scenario: "minimal" },
     async (state) => {
       const providerId = envOnly ? "env-only-fixture" : provider;
@@ -311,7 +311,7 @@ it.each([false, true])("prepares scoped model auth and labels (env-only=%s)", as
       } else {
         persistProfiles(state, { [profileId]: profile }, agentDir);
         expect(getRuntimeAuthProfileStoreSnapshotCore(agentDir)).toBeUndefined();
-        await closeOAgentDatabasesAsync(state.stateDir);
+        await closeAurotroneAgentDatabasesAsync(state.stateDir);
         observation = observeSql(resources);
       }
       resources.defer(async () => {
@@ -368,8 +368,8 @@ it.each([false, true])("prepares scoped model auth and labels (env-only=%s)", as
 it.each(["explicit root", "ambient changes after capture"] as const)(
   "keeps cold model auth on its requested environment: %s",
   async (scenario) => {
-    await withOTestState({ label: "model-auth-ambient" }, async (ambient) => {
-      await withOTestState(
+    await withAurotroneTestState({ label: "model-auth-ambient" }, async (ambient) => {
+      await withAurotroneTestState(
         { label: "model-auth-selected", applyEnv: false },
         async (selected) => {
           const profileId = `${provider}:shared`;
@@ -381,14 +381,14 @@ it.each(["explicit root", "ambient changes after capture"] as const)(
             expect(resolveSharedAuthStoreOwnership(state.env)).toEqual({ location: "state-db" });
             const sharedPath = resolveSharedAuthStorePath(state.env);
             expect(getRuntimeAuthProfileStoreSnapshotAtDatabasePath(sharedPath)).toBeUndefined();
-            await closeOStateDatabaseByPathAsync(sharedPath);
+            await closeAurotroneStateDatabaseByPathAsync(sharedPath);
           }
           const input = coldInput(selected, "reader");
           const { agentDir } = input;
           persistProfiles(selected, {}, agentDir);
           expect(getRuntimeAuthProfileStoreSnapshotCore(agentDir)).toBeUndefined();
-          await closeOAgentDatabasesAsync(ambient.stateDir);
-          await closeOAgentDatabasesAsync(selected.stateDir);
+          await closeAurotroneAgentDatabasesAsync(ambient.stateDir);
+          await closeAurotroneAgentDatabasesAsync(selected.stateDir);
           const hold = scenario === "ambient changes after capture";
           const enteredGate = createEnteredGate();
           const readShared = authRows.readSharedAuthProfileRows;

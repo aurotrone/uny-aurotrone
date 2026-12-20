@@ -8,7 +8,7 @@ import {
   type FixtureReceiptChannel,
 } from "../../test/helpers/fixture-receipts.js";
 import { awaitGateBeforeSettlement, withinTest } from "../../test/helpers/promise.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { loadGatewayModelCatalogSnapshot } from "../gateway/server-model-catalog.js";
 import { getPluginMetadataSnapshotCache, retirePluginCache } from "../plugins/plugin-cache.js";
 import { createDeferredCore } from "../shared/deferred.js";
@@ -89,7 +89,7 @@ function currentRuntime(fixture: Fleet, index = 0) {
 function refreshFleet(
   fixture: Fleet,
   agentIds?: Set<string>,
-  config: OConfig = fixture.config,
+  config: AurotroneConfig = fixture.config,
 ) {
   return refreshPreparedModelRuntimeSnapshots(config, {
     catalogMode: "static",
@@ -164,7 +164,7 @@ afterAll(async () => {
 });
 
 function installCatalogWorkerProbe(source: string) {
-  const probe = path.join(makeTempDir("o-catalog-routes-"), "probe.cjs");
+  const probe = path.join(makeTempDir("aurotrone-catalog-routes-"), "probe.cjs");
   fs.writeFileSync(probe, source);
   vi.stubEnv(
     "NODE_OPTIONS",
@@ -182,7 +182,7 @@ const workerFailureWarnings = () =>
 
 describe("Gateway catalog worker pool", () => {
   beforeEach(() => {
-    vi.stubEnv("CODEX_HOME", makeTempDir("o-worker-empty-codex-"));
+    vi.stubEnv("CODEX_HOME", makeTempDir("aurotrone-worker-empty-codex-"));
   });
   it.skipIf(Boolean(process.versions.bun))(
     "removes live nested worker routes on catalog retirement",
@@ -511,7 +511,7 @@ describe("Gateway catalog worker pool", () => {
         for (const next of ["B", "A"]) {
           const previous = current();
           if (identity === "source") {
-            const config: OConfig =
+            const config: AurotroneConfig =
               next === "A"
                 ? fixture.config
                 : {

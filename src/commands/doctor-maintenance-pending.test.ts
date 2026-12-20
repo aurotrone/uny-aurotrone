@@ -11,13 +11,13 @@ import {
   databaseFixture,
   supportedVersions,
 } from "../state/database-preflight-fixtures.test-support.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/o-agent-db-contract.js";
-import { closeOAgentDatabasesAsync } from "../state/o-agent-db.js";
-import { AUROTRONE_AGENT_SCHEMA_V26_SQL } from "../state/o-agent-schema-v25.test-support.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
+import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db.js";
+import { AUROTRONE_AGENT_SCHEMA_V26_SQL } from "../state/aurotrone-agent-schema-v25.test-support.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { beginAgentDeletionJournal } from "../test-utils/agent-deletion-journal.js";
 import {
   checkDoctorAgentDeletionJournalPending,
@@ -35,8 +35,8 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 afterEach(async () => {
   closeDatabases();
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
 });
@@ -190,8 +190,8 @@ describe("database migrations check", () => {
   it("reports a pending agent schema migration as work until the step migrates it", async () => {
     const env = { AUROTRONE_STATE_DIR: tempDirs.make("doctor-pending-migrations-") };
     vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR);
-    const statePath = openOStateDatabase({ env }).path;
-    const agentPath = path.join(env.AUROTRONE_STATE_DIR, "agents/main/agent/o-agent.sqlite");
+    const statePath = openAurotroneStateDatabase({ env }).path;
+    const agentPath = path.join(env.AUROTRONE_STATE_DIR, "agents/main/agent/aurotrone-agent.sqlite");
     fs.mkdirSync(path.dirname(agentPath), { recursive: true });
     {
       using legacy = new DatabaseSync(agentPath);
@@ -258,14 +258,14 @@ describe("agent deletion journal check", () => {
         agentId: "aurotrone",
         operationId: "unusable-deletion",
         agentDir: path.dirname(agentPath),
-        workspaceDir: path.join(env.AUROTRONE_STATE_DIR, "workspace-o"),
+        workspaceDir: path.join(env.AUROTRONE_STATE_DIR, "workspace-aurotrone"),
         sessionsDir: path.join(env.AUROTRONE_STATE_DIR, "agents", "aurotrone", "sessions"),
         deleteFiles: false,
         databasePaths: [],
       },
       { env },
     );
-    const statePath = openOStateDatabase({ env }).path;
+    const statePath = openAurotroneStateDatabase({ env }).path;
     const cfg = { agents: { entries: { main: {} } }, plugins: { enabled: false } };
     const preflight = await prepareDoctorDatabasePreflight({ cfg });
     const before = snapshotStores([statePath]);

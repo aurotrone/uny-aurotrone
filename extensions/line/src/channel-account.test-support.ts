@@ -1,7 +1,7 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import type { LineConfig, ResolvedLineAccount } from "./types.js";
 
-export function lineConfig(line: LineConfig): OConfig {
+export function lineConfig(line: LineConfig): AurotroneConfig {
   return { channels: { line } };
 }
 

@@ -14,15 +14,15 @@ import { readBoardHtml } from "../../boards/board-store.test-support.js";
 import { peekSystemEventEntries, resetSystemEventsForTest } from "../../infra/system-events.js";
 import { resetPluginRuntimeStateForTest } from "../../plugins/runtime.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../../state/aurotrone-state-db.js";
 import { verifyBoardViewTicket } from "../board-view-ticket.js";
-import { setOIdAuroOriginResolver } from "../o-id/auro-origin.js";
+import { setAurotroneIdAuroOriginResolver } from "../aurotrone-id/auro-origin.js";
 import { createRemoteControlUiIngressTestContext } from "../remote-control-ui.test-support.js";
 import { makeClient } from "../server-broadcast.test-helpers.js";
 import * as sessionObserverModel from "../session-observer-model.js";
@@ -217,7 +217,7 @@ describe("board gateway methods", () => {
       const widget = findWidget(first, name);
       expect(widget).toMatchObject({
         frameUrl: expect.stringMatching(
-          new RegExp(`^/__o__/board/agent%3Amain%3Amain/${name}/index\\.html\\?bt=v1\\.`),
+          new RegExp(`^/__aurotrone__/board/agent%3Amain%3Amain/${name}/index\\.html\\?bt=v1\\.`),
         ),
         viewTicket: expect.stringMatching(/^v1\./u),
         viewTicketTtlMs: 1_200_000,
@@ -229,15 +229,15 @@ describe("board gateway methods", () => {
     for (const name of ["app", "rejected"]) {
       expect(findWidget(first, name)).not.toHaveProperty("frameUrl");
     }
-    client.browserOrigin = { oIdTunnel: true };
+    client.browserOrigin = { aurotroneIdTunnel: true };
     const unlinked = await get();
     for (const name of ["plain", "status"]) {
       const widget = findWidget(unlinked, name);
       expect(widget.sandboxUrl).toBe(findWidget(first, name).sandboxUrl);
       expect(widget).not.toHaveProperty("sandboxShellHtml");
     }
-    setOIdAuroOriginResolver(() => "https://studio-k7x2q.crabd.xyz");
-    onTestFinished(() => setOIdAuroOriginResolver(undefined));
+    setAurotroneIdAuroOriginResolver(() => "https://studio-k7x2q.crabd.xyz");
+    onTestFinished(() => setAurotroneIdAuroOriginResolver(undefined));
     const linked = await get();
     for (const name of ["plain", "status"]) {
       const widget = findWidget(linked, name);
@@ -251,7 +251,7 @@ describe("board gateway methods", () => {
       );
       expect(widget.sandboxShellHtml).toBe(buildSandboxHostDocument(csp).html);
     }
-    client.browserOrigin = { oIdTunnel: false };
+    client.browserOrigin = { aurotroneIdTunnel: false };
     const directLinked = await get();
     for (const name of ["plain", "status"]) {
       expect(findWidget(directLinked, name).sandboxUrl).toBe(findWidget(first, name).sandboxUrl);
@@ -264,7 +264,7 @@ describe("board gateway methods", () => {
       expect(widget.frameUrl).not.toBe(findWidget(first, name).frameUrl);
       expect(new URL(widget.frameUrl!)).toMatchObject({
         origin: "https://ui.example.test",
-        pathname: `/__o__/board/agent%3Amain%3Amain/${name}/index.html`,
+        pathname: `/__aurotrone__/board/agent%3Amain%3Amain/${name}/index.html`,
       });
       expect(widget).toMatchObject({ sandboxOrigin: "https://sandbox.example.test" });
       expect(new URL(widget.sandboxUrl!)).toMatchObject({
@@ -529,10 +529,10 @@ describe("website dashboard authoring", () => {
   };
 
   afterEach(async () => {
-    await closeOAgentDatabasesAsync();
-    closeOAgentDatabasesForTest();
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneAgentDatabasesAsync();
+    closeAurotroneAgentDatabasesForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
   });
 
   function createWebsiteHarness() {
@@ -566,8 +566,8 @@ describe("website dashboard authoring", () => {
       widgets: [{ ...website, contentOwner: "plugin", sizeW: 12, grantState: "none" }],
     });
 
-    await closeOAgentDatabasesAsync();
-    closeOAgentDatabasesForTest();
+    await closeAurotroneAgentDatabasesAsync();
+    closeAurotroneAgentDatabasesForTest();
     const reloaded = await invoke("board.get", { sessionKey });
     const board = reloaded.mock.calls[0]?.[1];
     expect(board).toMatchObject({ revision: 1, widgets: [{ props: create.props }] });

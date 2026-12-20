@@ -1,9 +1,9 @@
 import { isUtf8 } from "node:buffer";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { timestampMsToIsoString } from "o/plugin-sdk/number-runtime";
-import { canAccess } from "o/plugin-sdk/path-existence-runtime";
-import { FsSafeError, root as fsRoot } from "o/plugin-sdk/security-runtime";
+import { timestampMsToIsoString } from "aurotrone/plugin-sdk/number-runtime";
+import { canAccess } from "aurotrone/plugin-sdk/path-existence-runtime";
+import { FsSafeError, root as fsRoot } from "aurotrone/plugin-sdk/security-runtime";
 import {
   decodeWikiPageUtf8,
   preserveHumanNotesBlock,

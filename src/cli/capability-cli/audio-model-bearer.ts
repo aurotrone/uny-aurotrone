@@ -1,10 +1,10 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveSecretInputRef } from "../../config/types.secrets.js";
 import type { ResolveModelBearerToken } from "../../media-understanding/provider-execution.js";
 import { canResolveEnvSecretRefInReadOnlyPath } from "../../plugin-sdk/secret-ref-readonly.internal.js";
 
 export function createAudioModelBearerResolver(
-  config: OConfig,
+  config: AurotroneConfig,
   agentId: string,
   commandName: "infer audio transcribe" | "infer audio providers",
 ): ResolveModelBearerToken {

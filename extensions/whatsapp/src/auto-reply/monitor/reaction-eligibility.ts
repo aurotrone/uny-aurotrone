@@ -1,6 +1,6 @@
-import { resolveAgentIdentity } from "o/plugin-sdk/agent-runtime";
-import { shouldAckReaction } from "o/plugin-sdk/channel-feedback";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import { resolveAgentIdentity } from "aurotrone/plugin-sdk/agent-runtime";
+import { shouldAckReaction } from "aurotrone/plugin-sdk/channel-feedback";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { getSenderIdentity } from "../../identity.js";
 import type { AdmittedWebInboundMessage } from "../../inbound/types.js";
 import { resolveWhatsAppReactionLevel } from "../../reaction-level.js";
@@ -10,7 +10,7 @@ import { resolveGroupActivationFor } from "./group-activation.js";
 const DISABLED_REACTION = { status: "disabled" } as const;
 
 export async function resolveWhatsAppReactionEligibility(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   msg: AdmittedWebInboundMessage;
   agentId: string;
   sessionKey: string;

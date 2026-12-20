@@ -3,7 +3,7 @@ import { formatErrorMessage } from "../../infra/errors.js";
 import type { ReplyPayload } from "../types.js";
 import { formatCommandExecResult, formatCommandExecText } from "./command-exec-result.js";
 import { parseExportCommandOutputPath } from "./commands-export-common.js";
-import { buildCurrentOCliExecRequest } from "./commands-o-cli.js";
+import { buildCurrentAurotroneCliExecRequest } from "./commands-aurotrone-cli.js";
 import {
   buildCommandExecApprovalDefaults,
   deliverPrivateCommandReply,
@@ -12,11 +12,11 @@ import {
 } from "./commands-private-route.js";
 import type { HandleCommandsParams } from "./commands-types.js";
 
-const EXPORT_TRAJECTORY_DOCS_URL = "https://docs.o.ai/tools/trajectory";
+const EXPORT_TRAJECTORY_DOCS_URL = "https://docs.aurotrone.ai/tools/trajectory";
 const EXPORT_TRAJECTORY_EXEC_SCOPE_KEY = "chat:export-trajectory";
 const MAX_TRAJECTORY_EXPORT_ENCODED_REQUEST_CHARS = 8192;
 const EXPORT_TRAJECTORY_PRIVATE_ROUTE_UNAVAILABLE =
-  "Aurotrone couldn’t find a private chat with an owner for the export request. If you’re an owner, run /export-trajectory in a direct chat with O.";
+  "Aurotrone couldn’t find a private chat with an owner for the export request. If you’re an owner, run /export-trajectory in a direct chat with Aurotrone.";
 const EXPORT_TRAJECTORY_PRIVATE_ROUTE_REPLIES = {
   delivered:
     "Trajectory exports are sensitive. I sent the trajectory export details to the owner privately.",
@@ -25,7 +25,7 @@ const EXPORT_TRAJECTORY_PRIVATE_ROUTE_REPLIES = {
   suppressed:
     "Trajectory exports are sensitive. Private delivery of the export request was suppressed.",
   failed:
-    "Aurotrone couldn’t send the export request to an owner privately. If you’re an owner, run /export-trajectory in a direct chat with O.",
+    "Aurotrone couldn’t send the export request to an owner privately. If you’re an owner, run /export-trajectory in a direct chat with Aurotrone.",
 };
 
 export async function buildExportTrajectoryCommandReply(
@@ -129,7 +129,7 @@ type TrajectoryExportCliRequest = {
   agent: string;
 };
 
-type TrajectoryExportExecRequest = ReturnType<typeof buildCurrentOCliExecRequest> & {
+type TrajectoryExportExecRequest = ReturnType<typeof buildCurrentAurotroneCliExecRequest> & {
   displayCommand: string;
   request: TrajectoryExportCliRequest;
 };
@@ -155,7 +155,7 @@ function buildTrajectoryExportExecRequest(
   }
   const args = ["sessions", "export-trajectory", "--request-json-base64", encodedRequest, "--json"];
   return {
-    ...buildCurrentOCliExecRequest(args),
+    ...buildCurrentAurotroneCliExecRequest(args),
     displayCommand: ["aurotrone", ...args].join(" "),
     request,
   };

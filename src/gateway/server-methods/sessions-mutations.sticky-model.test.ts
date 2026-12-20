@@ -12,18 +12,18 @@ import type { SessionEntry } from "../../config/sessions.js";
 import { resolveResetPreservedSelection } from "../../config/sessions/reset-preserved-selection.js";
 import type { AgentEntryConfig } from "../../config/types.agents.js";
 import type { GatewayOperatorRoleDefinition } from "../../config/types.gateway.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { PluginMetadataSnapshot } from "../../plugins/plugin-metadata-snapshot.types.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { closeOAgentDatabasesForTest } from "../../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../../state/aurotrone-agent-db.js";
 import * as userModelAccounts from "../../state/user-model-accounts.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import type { GatewayClient, GatewayRequestContext, RespondFn } from "./types.js";
 
 const pluginMetadata = vi.hoisted(() => ({
@@ -89,11 +89,11 @@ const defaultConfig = {
     defaults: { model: "anthropic/claude-opus-4-6" },
     entries: defaultAgents,
   },
-} satisfies OConfig;
+} satisfies AurotroneConfig;
 
-let cfg: OConfig;
-let persistedConfig: OConfig | undefined;
-let AurotroneTestState: OTestState;
+let cfg: AurotroneConfig;
+let persistedConfig: AurotroneConfig | undefined;
+let openAuroTestState: AurotroneTestState;
 let accountOwnerId: string;
 let otherPersonId: string;
 let personalAuthProfileId: string;
@@ -117,7 +117,7 @@ const personalPin = () => ({
 });
 
 function catalogSnapshot(entries = modelCatalog) {
-  return createSessionMutationCatalog(cfg, AurotroneTestState, entries);
+  return createSessionMutationCatalog(cfg, openAuroTestState, entries);
 }
 
 function context(clients = new Set<TestClient>()) {
@@ -241,7 +241,7 @@ function queueRuntimeSelection(sessionKey: string) {
 }
 
 beforeAll(async () => {
-  AurotroneTestState = await createOTestState({ scenario: "minimal" });
+  openAuroTestState = await createAurotroneTestState({ scenario: "minimal" });
   accountOwnerId = ensureProfileForEmail("personal-owner@example.test").id;
   otherPersonId = ensureProfileForEmail("other-person@example.test").id;
   personalAuthProfileId = userModelAccounts.connectUserModelAccount({
@@ -281,7 +281,7 @@ beforeEach(() => {
   effects.mutateConfigFileWithRetry
     .mockReset()
     .mockImplementation(
-      async (params: { mutate: (draft: OConfig, context: unknown) => unknown }) => {
+      async (params: { mutate: (draft: AurotroneConfig, context: unknown) => unknown }) => {
         const draft = structuredClone(cfg);
         const result = await params.mutate(draft, {});
         persistedConfig = draft;
@@ -292,8 +292,8 @@ beforeEach(() => {
 
 afterAll(async () => {
   profileCatalog?.release();
-  closeOAgentDatabasesForTest();
-  await AurotroneTestState.cleanup();
+  closeAurotroneAgentDatabasesForTest();
+  await openAuroTestState.cleanup();
 });
 
 registerSessionNativeRuntimeConsentTests({
@@ -748,7 +748,7 @@ it("validates and persists context windows from the selected runtime", async () 
     contextWindows: [{ id: "64k", label: "64K", contextWindow: 64_000 }],
     contextWindowDefault: "64k",
   };
-  const snapshot = createSessionMutationCatalog(cfg, AurotroneTestState, [base], [base, native]);
+  const snapshot = createSessionMutationCatalog(cfg, openAuroTestState, [base], [base, native]);
   const sessionKey = "agent:main:runtime-window-patch";
   const { seed, read } = sessionMutationFixture(sessionKey);
   const patch = (params: Record<string, unknown>) =>

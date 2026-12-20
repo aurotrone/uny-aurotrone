@@ -7,8 +7,8 @@ title: "Crabbox plugin reference"
 
 <!-- Generated file. Do not edit by hand.
 Run `pnpm plugins:inventory:gen` to rebuild it. Hand-written text survives only
-between the o-plugin-reference:manual-start and
-o-plugin-reference:manual-end comment markers. -->
+between the aurotrone-plugin-reference:manual-start and
+aurotrone-plugin-reference:manual-end comment markers. -->
 
 Cloud worker provider and lease-backed sandbox backend for the Crabbox CLI.
 
@@ -23,7 +23,7 @@ Cloud worker provider and lease-backed sandbox backend for the Crabbox CLI.
 - Contracts: `tools`, `workerProfileSuggestions`, `workerProviders`
 - Skills
 
-<!-- o-plugin-reference:manual-start -->
+<!-- aurotrone-plugin-reference:manual-start -->
 
 ## Configure
 
@@ -161,4 +161,4 @@ evicting the oldest completed results first. Canceling a local command does not 
 the remote machine was released. Refresh **Fleet** before retrying interrupted
 work. **History** reads records kept by the Crabbox CLI.
 
-<!-- o-plugin-reference:manual-end -->
+<!-- aurotrone-plugin-reference:manual-end -->

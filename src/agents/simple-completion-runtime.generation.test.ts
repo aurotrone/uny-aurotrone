@@ -129,7 +129,7 @@ beforeEach(() => {
   const modelRegistry = ModelRegistry.inMemory(authStorage);
   preparedModelRuntime = {
     ...createEmptyPreparedModelRuntimeFixture({
-      agentDir: "/tmp/o-agent",
+      agentDir: "/tmp/aurotrone-agent",
       config: {},
       metadataSnapshot: createPluginMetadataSnapshotFixture(),
       createStores: () => ({ authStorage, modelRegistry }),
@@ -212,7 +212,7 @@ it("keeps route rematerialization and runtime auth on the supplied generation", 
     agentId: "main",
     provider: "openai",
     modelId: "gpt-5.5",
-    agentDir: "/tmp/o-agent",
+    agentDir: "/tmp/aurotrone-agent",
     modelResolver,
   });
 

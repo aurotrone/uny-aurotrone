@@ -6,7 +6,7 @@ import { loadavg } from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { GCProfiler } from "node:v8";
-import type { DB } from "../../src/state/o-agent-db.generated.js";
+import type { DB } from "../../src/state/aurotrone-agent-db.generated.js";
 import { startCollectedHeapSampling } from "../lib/heap-sampling.ts";
 import { parseStrictIntegerOption } from "../lib/strict-integer-option.ts";
 
@@ -29,8 +29,8 @@ process.env.AUROTRONE_HOME = path.join(root, "home");
 process.env.AUROTRONE_CONFIG_PATH = path.join(root, "aurotrone.json");
 process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS = "1";
 process.env.TMPDIR = path.join(root, "tmp");
-const agent = await import("../../src/state/o-agent-db.js");
-const state = await import("../../src/state/o-state-db.js");
+const agent = await import("../../src/state/aurotrone-agent-db.js");
+const state = await import("../../src/state/aurotrone-state-db.js");
 const { executeSqliteQuerySync, executeSqliteQueryTakeFirstSync, getNodeSqliteKysely } =
   await import("../../src/infra/kysely-sync.js");
 const { readSessionColdTranscript } =
@@ -79,7 +79,7 @@ async function prepare() {
   );
   const sessions = numberOption(values.sessions, "sessions");
   const count = numberOption(values.events, "events");
-  const database = agent.openOAgentDatabase(options);
+  const database = agent.openAurotroneAgentDatabase(options);
   const rows = Array.from({ length: count }, (_, seq) => {
     const text = `Synthetic result ${seq}. ${"Read file line: café 雪 🦞. ".repeat(seq % 4 === 2 ? 128 : 32)}`;
     const message =
@@ -130,7 +130,7 @@ async function prepare() {
   };
   for (let index = 0; index < sessions; index++) {
     const id = sessionId(index);
-    agent.runOAgentWriteTransaction(({ db }) => {
+    agent.runAurotroneAgentWriteTransaction(({ db }) => {
       const query = getNodeSqliteKysely<DB>(db);
       const key = `agent:synthetic:${id}`;
       executeSqliteQuerySync(
@@ -236,7 +236,7 @@ async function prepare() {
 }
 
 function removeNavigation() {
-  agent.runOAgentWriteTransaction(({ db }) => {
+  agent.runAurotroneAgentWriteTransaction(({ db }) => {
     const query = getNodeSqliteKysely<DB>(db);
     const ids = query.selectFrom("session_transcript_cold_archives").select("session_id");
     executeSqliteQuerySync(
@@ -251,7 +251,7 @@ function removeNavigation() {
 }
 
 function footprint() {
-  const database = agent.openOAgentDatabase(options);
+  const database = agent.openAurotroneAgentDatabase(options);
   const query = getNodeSqliteKysely<
     DB & {
       dbstat: { name: string; pgsize: number; payload: number; unused: number };
@@ -321,7 +321,7 @@ function storage() {
   const candidate = footprint();
   let previous: ReturnType<typeof footprint> | undefined;
   try {
-    agent.runOAgentWriteTransaction(() => {
+    agent.runAurotroneAgentWriteTransaction(() => {
       removeNavigation();
       previous = footprint();
       throw rollback;
@@ -348,7 +348,7 @@ async function measure() {
   assert(globalThis.gc, "Run with --expose-gc");
   const fixture = readFixture();
   const iterations = numberOption(values.iterations, "iterations");
-  const database = agent.openOAgentDatabase(options);
+  const database = agent.openAurotroneAgentDatabase(options);
   const { backfillSessionColdNavigationInTransaction } =
     await import("../../src/config/sessions/session-cold-storage-navigation.js");
   const { readCurrentProjectionSnapshot } =
@@ -367,7 +367,7 @@ async function measure() {
       query.selectFrom("transcript_events").select("seq").where("session_id", "=", id).limit(1),
     );
     if (!existing) {
-      agent.runOAgentWriteTransaction((current) => {
+      agent.runAurotroneAgentWriteTransaction((current) => {
         backfillSessionColdNavigationInTransaction(
           current,
           readSessionColdTranscript(current.db, id)!,
@@ -492,6 +492,6 @@ try {
           : assert.fail("Unknown --action");
   console.log(JSON.stringify(result));
 } finally {
-  await agent.closeOAgentDatabasesAsync();
-  await state.closeOStateDatabaseAsync();
+  await agent.closeAurotroneAgentDatabasesAsync();
+  await state.closeAurotroneStateDatabaseAsync();
 }

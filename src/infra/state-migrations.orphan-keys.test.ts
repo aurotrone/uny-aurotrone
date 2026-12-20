@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type * as DoctorContractRegistry from "../plugins/doctor-contract-registry.js";
 import { EMPTY_LEGACY_SESSION_SURFACES } from "../plugins/legacy-session-surfaces.types.js";
 import {
@@ -49,11 +49,11 @@ const entry = (id: string, updatedAt: number) => ({ sessionId: id, updatedAt });
 const OPS_WORK_CONFIG = {
   session: { mainKey: "work" },
   agents: { entries: { ops: {} } },
-} as OConfig;
+} as AurotroneConfig;
 
 async function migrateFixtureState(
   stateDir: string,
-  cfg: OConfig = OPS_WORK_CONFIG,
+  cfg: AurotroneConfig = OPS_WORK_CONFIG,
   additionalAgentIds?: readonly string[],
 ) {
   return migrateOrphanedSessionKeys({
@@ -70,11 +70,11 @@ describe("migrateOrphanedSessionKeys", () => {
   let stateDir: string;
   const agentStore = (agentId: string) =>
     path.join(stateDir, "agents", agentId, "sessions", "sessions.json");
-  const configuredStore = (store: string): OConfig => ({
+  const configuredStore = (store: string): AurotroneConfig => ({
     session: { store },
     agents: { entries: { ops: {} } },
   });
-  const sharedConfig = (store: string): OConfig => ({
+  const sharedConfig = (store: string): AurotroneConfig => ({
     session: { mainKey: "work", store },
     agents: { entries: { main: {}, ops: {} } },
   });
@@ -227,7 +227,7 @@ describe("migrateOrphanedSessionKeys", () => {
     });
     const configuredStorePath = path.join(tmpDir, "configured-sessions.json");
     fs.symlinkSync(standardStorePath, configuredStorePath);
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       ...configuredStore(configuredStorePath),
       plugins: { entries: { "voice-call": { config: { agentId: "voice" } } } },
     };
@@ -254,7 +254,7 @@ describe("migrateOrphanedSessionKeys", () => {
     const cfg = {
       session: { scope: "global", store: configuredStorePath },
       agents: { entries: { main: {} } },
-    } as OConfig;
+    } as AurotroneConfig;
 
     const result = await migrateFixtureState(stateDir, cfg);
 
@@ -310,7 +310,7 @@ describe("migrateOrphanedSessionKeys", () => {
           Array.from({ length: agentCount }, (_, index) => [`agent-${index}`, {}]),
         ),
       },
-    } as OConfig;
+    } as AurotroneConfig;
     using statSpy = vi.spyOn(fs, "statSync");
     expect(await migrateFixtureState(stateDir, cfg)).toEqual({ changes: [], warnings: [] });
     const storeProbes = statSpy.mock.calls.filter(([candidate]) =>
@@ -337,7 +337,7 @@ describe("migrateOrphanedSessionKeys", () => {
     source: Record<string, ReturnType<typeof entry>>;
     present: Record<string, string>;
     absent: string[];
-    config?: OConfig;
+    config?: AurotroneConfig;
     changes?: number;
     warnings: number;
   }>([

@@ -1,7 +1,7 @@
 import type { Server } from "node:http";
-import { collectErrorGraphCandidates } from "o/plugin-sdk/error-runtime";
-import { registerUnhandledRejectionHandler } from "o/plugin-sdk/runtime-env";
-import { asOptionalObjectRecord, readStringField } from "o/plugin-sdk/string-coerce-runtime";
+import { collectErrorGraphCandidates } from "aurotrone/plugin-sdk/error-runtime";
+import { registerUnhandledRejectionHandler } from "aurotrone/plugin-sdk/runtime-env";
+import { asOptionalObjectRecord, readStringField } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   getExtensionRelayModule,
   getGatewayExtensionRelayModule,

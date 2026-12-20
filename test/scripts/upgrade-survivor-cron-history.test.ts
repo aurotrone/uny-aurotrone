@@ -10,7 +10,7 @@ import {
 } from "../../scripts/e2e/lib/upgrade-survivor/legacy-operator-cron-history.mjs";
 import { migrateLegacyCronRunLogsToTaskRuns } from "../../src/infra/state-migrations.cron-run-logs.js";
 import { packToArchive } from "../../src/plugins/test-helpers/archive-fixtures.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../../src/state/o-state-schema.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "../../src/state/aurotrone-state-schema.js";
 import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 import {
   readJson,
@@ -46,7 +46,7 @@ async function prepare(version = "2026.9.4") {
     });
     writeJson(path.join(directory, "dist/build-info.json"), { fixture: directory });
   }
-  const databasePath = path.join(stateDir, "state/o.sqlite");
+  const databasePath = path.join(stateDir, "state/aurotrone.sqlite");
   const db = new DatabaseSync(databasePath);
   db.exec(AUROTRONE_STATE_SCHEMA_SQL);
   db.exec(`PRAGMA user_version = ${schema}`);
@@ -57,8 +57,8 @@ async function prepare(version = "2026.9.4") {
   const tarball = path.join(root, "candidate.tgz");
   await packToArchive({ pkgDir: candidate, outDir: root, outName: "candidate.tgz" });
   seedCronHistory(stateDir, artifacts, baseline, tarball);
-  const entry = path.join(candidate, "o.mjs");
-  const updater = path.join(baseline, "o.mjs");
+  const entry = path.join(candidate, "aurotrone.mjs");
+  const updater = path.join(baseline, "aurotrone.mjs");
   const preloads = [path.resolve("scripts/tsx.mjs"), diagnostics, helper].flatMap((file) => [
     "--import",
     file,

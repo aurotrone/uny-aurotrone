@@ -5,7 +5,7 @@ import {
   observeSqliteWorkerCommittedFacts,
   type SqliteWorkerAdmissionFactory,
 } from "../infra/sqlite-worker-operation-admission.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
 import { createStateDomainPublication } from "../state/state-domain-publication.js";
 import type { WorkspaceStateSnapshot } from "./workspace-state-types.js";
 
@@ -48,7 +48,7 @@ export function readWorkspaceStateReceipt(facts: unknown) {
 }
 
 export function withWorkspaceStatePublication(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   createAdmission: SqliteWorkerAdmissionFactory,
   onCommitted?: (facts: ReturnType<typeof readWorkspaceStateReceipt>) => void,
 ): SqliteWorkerAdmissionFactory {

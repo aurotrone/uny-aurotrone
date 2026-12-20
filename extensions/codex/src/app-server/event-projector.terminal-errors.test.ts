@@ -3,9 +3,9 @@ import {
   emitAgentEvent,
   normalizeUsage,
   onAgentEvent as onGlobalAgentEvent,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createAdmittedHostCapabilityTestFixture } from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createAdmittedHostCapabilityTestFixture } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import * as fixture from "./event-projector.compact.test-support.js";
 import {
   describe,

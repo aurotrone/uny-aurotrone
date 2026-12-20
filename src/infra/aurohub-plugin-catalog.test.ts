@@ -83,7 +83,7 @@ it.each([false, true])(
       const result = fetchAuroHubPluginCatalog({
         ...registry,
         query: "memory",
-        searchSource: "o-control-ui",
+        searchSource: "aurotrone-control-ui",
         category: "memory",
         limit: 5,
       });
@@ -104,7 +104,7 @@ it.each([false, true])(
         q: "memory",
         category: "memory",
         limit: "5",
-        ...(disabled ? {} : { searchSource: "o-control-ui" }),
+        ...(disabled ? {} : { searchSource: "aurotrone-control-ui" }),
       });
     });
   },

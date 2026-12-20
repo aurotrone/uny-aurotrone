@@ -1,4 +1,4 @@
-import { selectSupportedReasoningEffort } from "o/plugin-sdk/agent-harness-attempt-runtime";
+import { selectSupportedReasoningEffort } from "aurotrone/plugin-sdk/agent-harness-attempt-runtime";
 import type { CodexRunAttemptParams } from "./attempt-params.js";
 
 const CODEX_REASONING_EFFORTS = ["minimal", "low", "medium", "high", "xhigh", "max"] as const;

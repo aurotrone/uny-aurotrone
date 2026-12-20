@@ -4,13 +4,13 @@ import { awaitGateBeforeSettlement, createDeferred } from "../../../test/helpers
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { requireNodeSqlite } from "../../infra/node-sqlite.js";
 import { drainGlobalSingletonLifecycleState } from "../../shared/global-singleton.js";
-import { requireOStateDatabaseIdentity } from "../../state/o-state-db-cache.js";
-import type { OStateDatabase } from "../../state/o-state-db.js";
+import { requireAurotroneStateDatabaseIdentity } from "../../state/aurotrone-state-db-cache.js";
+import type { AurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
@@ -46,8 +46,8 @@ describe("worker placement authority retained boundaries", () => {
       vi.restoreAllMocks();
       try {
         await drainGlobalSingletonLifecycleState();
-        await closeOStateDatabaseAsync();
-        closeOStateDatabaseForTest();
+        await closeAurotroneStateDatabaseAsync();
+        closeAurotroneStateDatabaseForTest();
         cleanup();
       } finally {
         vi.unstubAllEnvs();
@@ -55,10 +55,10 @@ describe("worker placement authority retained boundaries", () => {
     }),
   );
 
-  let database: OStateDatabase;
+  let database: AurotroneStateDatabase;
   beforeEach(() => {
     vi.stubEnv("AUROTRONE_STATE_DIR", roots.make("placement-projection-"));
-    database = openOStateDatabase();
+    database = openAurotroneStateDatabase();
   });
 
   it("derives inference from an environment with a recorded resource receipt", async () => {
@@ -100,7 +100,7 @@ describe("worker placement authority retained boundaries", () => {
     const scheduler = createTestGatewayScheduler(time.clock);
     const node = createNodeWorkerBundleTestNode();
     node.workerHost.bundleRetention = 1;
-    const build = { bundleHash: "b".repeat(64), oVersion: "2026.10.10" };
+    const build = { bundleHash: "b".repeat(64), aurotroneVersion: "2026.10.10" };
     const preparing = createDeferred();
     const prepared = createDeferred<typeof build>();
     let holdPreparation = false;
@@ -198,7 +198,7 @@ describe("worker placement authority retained boundaries", () => {
       gatewayInstanceId: "previous-gateway",
       recoveryRequestedAtMs: 11,
       workspaceAcceptedAtMs: 12,
-      stagedResultRef: "refs/o/worker-results/reclaimed",
+      stagedResultRef: "refs/aurotrone/worker-results/reclaimed",
       createdAtMs: 0,
     });
     database.db
@@ -271,16 +271,16 @@ describe("worker placement authority retained boundaries", () => {
     const { store, placement, identity } = await activePlacement("pending");
     const claim = await store.claimTurn(placementClaim(placement, "pending"));
     await store.markWorkspaceResultPending(claim);
-    const stagedResultRef = `refs/o/worker-results/${claim.claimId}`;
+    const stagedResultRef = `refs/aurotrone/worker-results/${claim.claimId}`;
     await store.recordStagedWorkspaceResult(claim, stagedResultRef);
     store.recordWorkspaceResultConflict(claim, { paths: ["changed.txt"], stagedResultRef });
     const draining = await store.startWorkspaceResultDrain(claim);
     const pendingResult = (await store.listPendingWorkspaceResultsAsync("pending"))[0];
 
     vi.stubEnv("AUROTRONE_STATE_DIR", roots.make("placement-projection-other-"));
-    const other = createWorkerSessionPlacementStore({ database: openOStateDatabase() });
+    const other = createWorkerSessionPlacementStore({ database: openAurotroneStateDatabase() });
     const requested = await other.startDispatch(identity);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
 
     requireNodeSqlite();
     const counters = observeMainThreadSql({ includeClose: true });
@@ -300,7 +300,7 @@ describe("worker placement authority retained boundaries", () => {
       (await other.readProjection([identity.sessionId])).placements.get(identity.sessionId),
     ).toEqual(requested);
 
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     expect(await store.readEnvironmentOwner(placement.environmentId)).toMatchObject({
       sessionId: identity.sessionId,
       state: "draining",
@@ -363,7 +363,7 @@ describe("worker placement authority retained boundaries", () => {
           gatewayInstanceId: "previous-gateway",
           recoveryRequestedAtMs: current ? null : 11,
           workspaceAcceptedAtMs: null,
-          stagedResultRef: current ? null : `refs/o/worker-results/${sessionId}`,
+          stagedResultRef: current ? null : `refs/aurotrone/worker-results/${sessionId}`,
           ...(repositoryColumn && current ? { repositoryWorkspaceId } : {}),
           createdAtMs: 0,
         });
@@ -534,7 +534,7 @@ describe("worker placement authority retained boundaries", () => {
         runId: "settling-run",
       });
       const placement = store.get(session.sessionId)!;
-      const identity = requireOStateDatabaseIdentity({ db: database.db });
+      const identity = requireAurotroneStateDatabaseIdentity({ db: database.db });
       for (const settlement of ["rollback", "commit", "invalidate"] as const) {
         const sessionRead = await store.prepareRuntimeRefresh(session.sessionId);
         const publication = stagePlacementTurnClaimWorkerPublication(
@@ -563,7 +563,7 @@ describe("worker placement authority retained boundaries", () => {
       }
       const closing = await store.prepareMaintenancePlacements();
       try {
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
         expect(() => closing.assertCurrent()).toThrow();
       } finally {
         closing.release();

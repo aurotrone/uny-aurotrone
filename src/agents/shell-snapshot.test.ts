@@ -39,7 +39,7 @@ function setSnapshotStateForTest(stateDir: string, home: string): void {
 describe("exec shell snapshots", () => {
   const tempDirs = useAutoCleanupTempDirTracker(afterEach);
   let envSnapshot: ReturnType<typeof captureEnv>;
-  const makeDir = () => tempDirs.make("o-snapshot-");
+  const makeDir = () => tempDirs.make("aurotrone-snapshot-");
   const setup = (shell: string) => {
     const home = makeDir(),
       stateDir = makeDir(),

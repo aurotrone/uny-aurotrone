@@ -1,5 +1,5 @@
-import { createSubsystemLogger } from "o/plugin-sdk/logging-core";
-import { extractErrorCode } from "o/plugin-sdk/security-runtime";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/logging-core";
+import { extractErrorCode } from "aurotrone/plugin-sdk/security-runtime";
 import { resolveProfile, type ResolvedBrowserProfile } from "../config.js";
 import {
   getProfileLifecycle,

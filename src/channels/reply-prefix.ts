@@ -5,7 +5,7 @@ import {
   resolveModelResponsePrefixContext,
   type ResponsePrefixContext,
 } from "../auto-reply/reply/response-prefix-template.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
 type ModelSelectionContext = Parameters<NonNullable<GetReplyOptions["onModelSelected"]>>[0];
 
@@ -22,7 +22,7 @@ export type ReplyPrefixOptions = Pick<
 >;
 
 export function createReplyPrefixContext(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   channel?: string;
   accountId?: string;

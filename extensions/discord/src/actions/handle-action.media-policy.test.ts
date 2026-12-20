@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as discordGuildActionRuntime from "../send.js";
 import { handleDiscordMessageAction } from "./handle-action.js";
@@ -17,11 +17,11 @@ vi.mock("../send.js", async (importOriginal) => {
   return { ...actual, ...guildActionMocks };
 });
 
-const senderRoots = ["/srv/o/workspace-sender"] as const;
+const senderRoots = ["/srv/aurotrone/workspace-sender"] as const;
 const mediaReadFile = async () => Buffer.from("png");
 const mediaAccess = { localRoots: senderRoots, readFile: mediaReadFile };
 
-const cfg: OConfig = {
+const cfg: AurotroneConfig = {
   channels: {
     discord: { token: "tok", actions: { emojiUploads: true, stickerUploads: true, events: true } },
   },
@@ -58,10 +58,10 @@ describe("Discord guild media actions forward the sender-scoped media policy", (
     await handleDiscordMessageAction({
       ...senderContext,
       action,
-      params: { guildId: "guild-1", media: "/srv/o/workspace/other.png", ...params },
+      params: { guildId: "guild-1", media: "/srv/aurotrone/workspace/other.png", ...params },
     });
     const call = vi.mocked(upload).mock.calls[0];
-    expect(call?.[0]).toMatchObject({ mediaUrl: "/srv/o/workspace/other.png" });
+    expect(call?.[0]).toMatchObject({ mediaUrl: "/srv/aurotrone/workspace/other.png" });
     expectSenderMediaPolicy(call?.[1]);
   });
 
@@ -75,12 +75,12 @@ describe("Discord guild media actions forward the sender-scoped media policy", (
         startTime: "2026-01-01T00:00:00.000Z",
         location: "online",
         eventType: "external",
-        image: "/srv/o/workspace/other.png",
+        image: "/srv/aurotrone/workspace/other.png",
       },
     });
 
     const call = vi.mocked(discordGuildActionRuntime.resolveEventCoverImage).mock.calls[0];
-    expect(call?.[0]).toBe("/srv/o/workspace/other.png");
+    expect(call?.[0]).toBe("/srv/aurotrone/workspace/other.png");
     expectSenderMediaPolicy(call?.[1]);
   });
 });

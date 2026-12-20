@@ -1,7 +1,7 @@
 import {
   createDefaultModelsPresetAppliers,
-  type OConfig,
-} from "o/plugin-sdk/provider-onboard";
+  type AurotroneConfig,
+} from "aurotrone/plugin-sdk/provider-onboard";
 import {
   buildKimiCodingProvider,
   KIMI_CODING_BASE_URL,
@@ -13,7 +13,7 @@ export const KIMI_CODING_MODEL_REF = KIMI_MODEL_REF;
 
 export const { applyConfig: applyKimiCodeConfig } = createDefaultModelsPresetAppliers({
   primaryModelRef: KIMI_MODEL_REF,
-  resolveParams: (cfg: OConfig) => {
+  resolveParams: (cfg: AurotroneConfig) => {
     const defaultModel = buildKimiCodingProvider().models.find(
       ({ id }) => id === KIMI_CODING_DEFAULT_MODEL_ID,
     );

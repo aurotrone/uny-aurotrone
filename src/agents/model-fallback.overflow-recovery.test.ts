@@ -1,6 +1,6 @@
 import { describe, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { ContextEngine } from "../context-engine/types.js";
 import { wrapRunWithTestPreparedAdmission } from "./admitted-run-context.test-support.js";
 import { classifyEmbeddedAgentRunResultForModelFallback } from "./embedded-agent-runner/result-fallback-classifier.js";
@@ -51,7 +51,7 @@ beforeAll(async () => {
   });
   // mock-isolation: Synthetic model fixtures must not write a runtime model catalog.
   vi.doMock("./models-config.js", () => ({
-    ensureOModelsJson: vi.fn(async () => ({ wrote: false })),
+    ensureAurotroneModelsJson: vi.fn(async () => ({ wrote: false })),
   }));
   // mock-isolation: Provider attempts use fixed models without provider discovery or network I/O.
   vi.doMock("./embedded-agent-runner/model.js", () => ({
@@ -167,7 +167,7 @@ describe("context overflow model fallback", () => {
   const overloaded = () => new FailoverError("temporarily overloaded", { reason: "overloaded" });
   const attemptedModels = (run: { mock: { calls: unknown[][] } }) =>
     run.mock.calls.map((call) => call[1]);
-  function makeConfig(fallbacks = ["capped", "fit-first", "fit-second"]): OConfig {
+  function makeConfig(fallbacks = ["capped", "fit-first", "fit-second"]): AurotroneConfig {
     const model = {
       primary: "fixture-overflow/primary",
       fallbacks: fallbacks.map((id) => `fixture-overflow/${id}`),

@@ -1,12 +1,12 @@
-import OKit
+import AurotroneKit
 import SwiftUI
 
-extension OBrand {
+extension AurotroneBrand {
     /// Grouped rows on a page. Light keeps the system's white row. Dark lifts it to the raised surface,
     /// because the system's dark row is the same tone as the chat background and would disappear on it.
     static let pageRow = Color(uiColor: UIColor { traits in
         traits.userInterfaceStyle == .dark
-            ? OIOSBrand.raisedSurface.resolvedColor(with: traits)
+            ? AurotroneIOSBrand.raisedSurface.resolvedColor(with: traits)
             : UIColor.secondarySystemGroupedBackground.resolvedColor(with: traits)
     })
 }
@@ -14,16 +14,16 @@ extension OBrand {
 /// The grouped list of a page opened from the sidebar: the chat's background behind rows that keep
 /// their contrast on it. Use it instead of an inset grouped `List`, which starts on the system's
 /// black (dark) or gray (light) grouped background.
-struct OPageList<Content: View>: View {
+struct AurotronePageList<Content: View>: View {
     @ViewBuilder var content: Content
 
     var body: some View {
         List {
             // A row that sets its own background (a clear tip or progress row) keeps it: the nearer modifier wins.
-            self.content.listRowBackground(OBrand.pageRow)
+            self.content.listRowBackground(AurotroneBrand.pageRow)
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
-        .background(OProBackground())
+        .background(AurotroneProBackground())
     }
 }

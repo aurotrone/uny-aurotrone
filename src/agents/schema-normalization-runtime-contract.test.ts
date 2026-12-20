@@ -1,11 +1,11 @@
-import type { StreamFn } from "o/plugin-sdk/agent-core";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
 import {
   createNativeOpenAIResponsesModel as responseModel,
   createParameterFreeTool,
   createPermissiveTool as permissiveTool,
   createStrictCompatibleTool as strictTool,
   normalizedParameterFreeSchema as emptySchema,
-} from "o/plugin-sdk/agent-runtime-test-contracts";
+} from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
 import { expect, it } from "vitest";
 import { createOpenAIResponsesContextManagementWrapper } from "../llm/providers/stream-wrappers/openai.js";
 import { buildProviderToolCompatFamilyHooks } from "../plugin-sdk/provider-tools.js";

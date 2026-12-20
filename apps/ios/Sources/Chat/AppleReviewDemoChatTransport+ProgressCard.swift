@@ -1,6 +1,6 @@
 import Foundation
-import OChatUI
-import OProtocol
+import AurotroneChatUI
+import AurotroneProtocol
 
 extension LocalFixtureChatTransport {
     func gatewayAdvertisesMethod(_ method: String) async -> Bool? {
@@ -14,7 +14,7 @@ extension LocalFixtureChatTransport {
     func refreshProgressCard(
         sessionKey _: String,
         agentID _: String?,
-        idempotencyKey _: String) async throws -> OChatProgressCardRefreshResult
+        idempotencyKey _: String) async throws -> AurotroneChatProgressCardRefreshResult
     {
         guard ActivityPillsFixture.isEnabled else { throw CancellationError() }
         try await Task.sleep(for: .seconds(60))

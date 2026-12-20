@@ -144,7 +144,7 @@ it("shares the Models row order and opens advanced choices without changing conf
   expect(
     container
       .querySelector("#agent-decision-help")
-      ?.closest("o-tooltip")
+      ?.closest("aurotrone-tooltip")
       ?.querySelector('[slot="content"]')?.textContent,
   ).toBe("Use the global decision model, choose an override, or disable decisions for this agent.");
   expect(onModelChange).not.toHaveBeenCalled();
@@ -322,7 +322,7 @@ function renderFallbacks(canUpdateConfig = true) {
     overview: { modelCatalog: catalog, onModelFallbacksChange },
   });
   openChain(container);
-  const field = container.querySelector<HTMLElement>("o-multi-select.agent-fallbacks");
+  const field = container.querySelector<HTMLElement>("aurotrone-multi-select.agent-fallbacks");
   assert(field, "Missing fallback field");
   return { field, input: field.querySelector<HTMLInputElement>("input"), onModelFallbacksChange };
 }
@@ -397,7 +397,7 @@ it.each([
   await choosePickerValue(picker, nextFallback);
   expect(onSubagentModelChange).toHaveBeenLastCalledWith("beta", nextFallback);
   if ("subagents" in beta) {
-    await choosePickerValue(picker, "__o_inherit_subagent__");
+    await choosePickerValue(picker, "__aurotrone_inherit_subagent__");
     expect(onSubagentModelChange).toHaveBeenLastCalledWith("beta", null);
   }
 });
@@ -496,7 +496,7 @@ it.each(["model", "utilityModel"] as const)(
     expect(onChange).toHaveBeenLastCalledWith("beta", [nextFallback, tail]);
     await choosePickerValue(picker, "");
     expect(onChange).toHaveBeenLastCalledWith("beta", []);
-    await choosePickerValue(picker, "__o_inherit_fallback__");
+    await choosePickerValue(picker, "__aurotrone_inherit_fallback__");
     expect(onChange).toHaveBeenLastCalledWith("beta", null);
   },
 );

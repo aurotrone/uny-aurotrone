@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "./config.js";
+import type { AurotroneConfig } from "./config.js";
 import { resolveChannelContextVisibilityMode } from "./context-visibility.js";
 
 describe("resolveChannelContextVisibilityMode", () => {
@@ -37,7 +37,7 @@ describe("resolveChannelContextVisibilityMode", () => {
           },
         },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     expect(
       resolveChannelContextVisibilityMode({
         cfg,
@@ -58,7 +58,7 @@ describe("resolveChannelContextVisibilityMode", () => {
           channels: {
             defaults: { contextVisibility: "allowlist_quote" },
           },
-        } satisfies OConfig,
+        } satisfies AurotroneConfig,
         channel: "signal",
       }),
     ).toBe("allowlist_quote");

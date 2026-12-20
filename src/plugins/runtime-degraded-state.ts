@@ -24,7 +24,7 @@ export type PluginVerificationFailureReason =
   | "invalid-bundle-manifest"
   | "missing-main-entry"
   | "missing-extension-entry"
-  | "missing-o-peer-link";
+  | "missing-aurotrone-peer-link";
 
 type PluginVerificationDiagnostic = {
   readonly kind: "plugin-verification";
@@ -109,7 +109,7 @@ export function toPublicPluginVerificationDiagnostic(
   diagnostic: PluginVerificationDiagnostic,
 ): PublicPluginVerificationDiagnostic {
   const detail =
-    diagnostic.reason === "missing-o-peer-link"
+    diagnostic.reason === "missing-aurotrone-peer-link"
       ? 'Plugin declares peerDependency "aurotrone", but its host peer link is missing or invalid.'
       : diagnostic.installPath
         ? diagnostic.detail.replaceAll(diagnostic.installPath, "<plugin-install>")

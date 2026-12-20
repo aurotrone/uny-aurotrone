@@ -1,7 +1,7 @@
 import type { MsgContext } from "../auto-reply/templating.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 
-const directInput = Symbol.for("o.directChannelInput");
+const directInput = Symbol.for("aurotrone.directChannelInput");
 type InputContext = MsgContext & { [directInput]?: object };
 const inputs = resolveGlobalSingleton(
   directInput,

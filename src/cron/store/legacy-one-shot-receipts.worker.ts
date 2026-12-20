@@ -1,7 +1,7 @@
 import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
 import { executeSqliteQuerySync, sqliteStringSet } from "../../infra/kysely-sync.js";
 import type { EngineConnection } from "../../infra/sql-connection.js";
-import { tableExists } from "../../state/o-state-db-schema-helpers.js";
+import { tableExists } from "../../state/aurotrone-state-db-schema-helpers.js";
 import { parseAbsoluteTimeMs } from "../parse.js";
 import { normalizeCronRunDiagnosticsCore } from "../run-diagnostics-normalize.js";
 import { createCronExecutionId } from "../run-id.js";

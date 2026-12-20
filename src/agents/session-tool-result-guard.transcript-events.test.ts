@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import { setImmediate as yieldToEventLoop } from "node:timers/promises";
-import { SessionManager } from "o/plugin-sdk/agent-sessions";
-import { upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
-import { closeOAgentDatabasesForTest } from "o/plugin-sdk/sqlite-runtime-testing";
+import { SessionManager } from "aurotrone/plugin-sdk/agent-sessions";
+import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import { closeAurotroneAgentDatabasesForTest } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { transformMessages } from "../../packages/ai/src/transcript-transform.js";
 import { createDeferred } from "../../test/helpers/promise.js";
@@ -22,7 +22,7 @@ import {
   persistCompactionBoundaryWithSessionEntryAsync,
 } from "../config/sessions/session-accessor.js";
 import { applyAssistantDeliveryDirectives } from "../config/sessions/transcript-assistant-delivery.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { projectInFlightRunSnapshot } from "../gateway/chat-inflight-snapshot.js";
 import { createAgentEventTestHarness } from "../gateway/server-chat.agent-events.test-harness.js";
 import { subscribeAgentEvents } from "../gateway/server-chat.agent-events.test-helpers.js";
@@ -43,9 +43,9 @@ import {
 } from "../sessions/transcript-events.js";
 import { createUserTurnTranscriptRecorder } from "../sessions/user-turn-transcript.js";
 import {
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
 import { createAssistantErrorTranscript } from "./assistant-error-transcript.js";
 import { normalizeAssistantReplayContent } from "./embedded-agent-runner/replay-history.js";
 import { createSubscribedSessionHarness } from "./embedded-agent-subscribe.e2e-harness.js";
@@ -115,16 +115,16 @@ function collectUpdates() {
 
 async function openPersistedSessionManager(
   lifecycleRevision?: string,
-  config: OConfig = {},
+  config: AurotroneConfig = {},
 ) {
-  const root = tempDirs.make("o-transcript-events-");
+  const root = tempDirs.make("aurotrone-transcript-events-");
   setRuntimeConfigSnapshot(config);
   const sessionId = `session-${fixtureId++}`;
   const target = {
     agentId: "main",
     sessionId,
     sessionKey: `agent:main:${sessionId}`,
-    storePath: path.join(root, "agents", "main", "agent", "o-agent.sqlite"),
+    storePath: path.join(root, "agents", "main", "agent", "aurotrone-agent.sqlite"),
   };
   const sessionEntry = { sessionId, updatedAt: Date.now(), lifecycleRevision };
   await upsertSessionEntry({
@@ -152,8 +152,8 @@ afterEach(async () => {
   while (listeners.length > 0) {
     listeners.pop()?.();
   }
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
   clearRuntimeConfigSnapshot();
 });
 
@@ -296,7 +296,7 @@ describe("guardSessionManager transcript updates", () => {
       content: [{ type: "text", text: "opaque(abcdefghijklmnopqrst)" }, toolCall],
       stopReason: "toolUse",
     });
-    const { db } = openOAgentDatabase({ agentId: target.agentId, path: target.storePath });
+    const { db } = openAurotroneAgentDatabase({ agentId: target.agentId, path: target.storePath });
     const exec = db.exec.bind(db);
     let injected = false;
     const execSpy = vi.spyOn(db, "exec").mockImplementation((statement) => {
@@ -316,8 +316,8 @@ describe("guardSessionManager transcript updates", () => {
     } finally {
       execSpy.mockRestore();
     }
-    await closeOAgentDatabasesAsync(root);
-    closeOAgentDatabasesForTest(root);
+    await closeAurotroneAgentDatabasesAsync(root);
+    closeAurotroneAgentDatabasesForTest(root);
     const entries = SessionManager.open(target).getBranch();
     expect(entries.map(({ id, parentId }) => ({ id, parentId }))).toEqual([
       { id: baseId, parentId: null },
@@ -354,8 +354,8 @@ describe("guardSessionManager transcript updates", () => {
       .getBranch()
       .filter((entry) => entry.type === "compaction");
     expect(compactions).toMatchObject([
-      { __o: { runId: "run-first", itemId: "compaction-run-first" } },
-      { __o: { runId: "run-second", itemId: "compaction-run-second" } },
+      { __aurotrone: { runId: "run-first", itemId: "compaction-run-first" } },
+      { __aurotrone: { runId: "run-second", itemId: "compaction-run-second" } },
     ]);
     expect(loadSessionEntry(target)?.compactionCount).toBe(2);
   });
@@ -476,8 +476,8 @@ describe("guardSessionManager transcript updates", () => {
     expect(admitted).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ entryId, idempotencyKey: message.idempotencyKey }),
     );
-    await closeOAgentDatabasesAsync();
-    closeOAgentDatabasesForTest();
+    await closeAurotroneAgentDatabasesAsync();
+    closeAurotroneAgentDatabasesForTest();
     const persisted = SessionManager.open(target, root)
       .getBranch()
       .filter((entry) => entry.type === "message");
@@ -556,7 +556,7 @@ describe("guardSessionManager transcript updates", () => {
       role: "user" as const,
       content: [{ type: "text" as const, text: "Hi @Taylor" }],
       timestamp: 1,
-      __o: { humanMentions: [{ profileId: "profile-taylor", start: 3, end: 10 }] },
+      __aurotrone: { humanMentions: [{ profileId: "profile-taylor", start: 3, end: 10 }] },
     };
     installWriteHook(({ message: runtimeMessage }) => {
       if (runtimeMessage.role === "user" && Array.isArray(runtimeMessage.content)) {
@@ -569,7 +569,7 @@ describe("guardSessionManager transcript updates", () => {
     expect(guarded.getEntry(entryId)).toMatchObject({
       message: { role: "user", content: [{ type: "text", text: "Hi @Morgan" }] },
     });
-    expect(guarded.getEntry(entryId)).not.toHaveProperty("message.__o.humanMentions");
+    expect(guarded.getEntry(entryId)).not.toHaveProperty("message.__aurotrone.humanMentions");
   });
 
   it.each(["appendMessage", "appendMessageAsync"] as const)(
@@ -667,11 +667,11 @@ describe("guardSessionManager transcript updates", () => {
     guardSessionManager(sm).appendMessage(assistantText("unowned reply"));
     expect(updates[0]?.message).toMatchObject({
       content: [{ type: "text", text: "first reply\nMEDIA:./first.json" }],
-      oDelivery: { mediaUrls: ["./first.json"] },
+      aurotroneDelivery: { mediaUrls: ["./first.json"] },
     });
     expect(updates[1]?.message).toMatchObject({ stopReason: "error" });
     expect(
-      updates.slice(1).some(({ message }) => Reflect.has(message as object, "oDelivery")),
+      updates.slice(1).some(({ message }) => Reflect.has(message as object, "aurotroneDelivery")),
     ).toBe(false);
     expect(
       updates.map(({ messageId, messageSeq, runId }) => ({ messageId, messageSeq, runId })),
@@ -707,8 +707,8 @@ describe("append-only assistant errors with deferred display", () => {
     owner.clear();
     manager.appendMessage(assistantText("Recovered", { timestamp: 2 }));
     owner.settle(false);
-    await closeOAgentDatabasesAsync();
-    closeOAgentDatabasesForTest();
+    await closeAurotroneAgentDatabasesAsync();
+    closeAurotroneAgentDatabasesForTest();
     const messages = persistedMessages();
     expect(messages).toMatchObject([
       expected,
@@ -736,7 +736,7 @@ describe("append-only assistant errors with deferred display", () => {
   it("preserves the original partial text and media when recovery succeeds", async () => {
     const { messages, owner, manager } = await setup();
     const facts = {
-      __o: {
+      __aurotrone: {
         media: [{ url: "https://example.invalid/report.pdf", contentType: "application/pdf" }],
       },
     };
@@ -765,7 +765,7 @@ describe("append-only assistant errors with deferred display", () => {
         stopReason: "error",
         errorMessage: "terminal failure",
       }),
-      oDisplayContent: [displayText, attachment],
+      aurotroneDisplayContent: [displayText, attachment],
     };
     failed.usage = { ...failed.usage, output: 7, totalTokens: 7 };
     const expected = structuredClone(failed);

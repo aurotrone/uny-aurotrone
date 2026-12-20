@@ -80,7 +80,7 @@ async function runWorkerTurn(
         );
       }
     }
-    const runId = `ask-o-worker-${randomUUID()}`;
+    const runId = `ask-aurotrone-worker-${randomUUID()}`;
     const admission = prepareSystemAgentRunAdmission(
       config,
       runId,
@@ -117,7 +117,7 @@ async function runWorkerTurn(
         toolExecutionAllow: [],
         disableTrajectory: true,
         prompt: [
-          "You are Ask O. Give concise setup and troubleshooting guidance. You cannot inspect the Gateway, run tools, or change settings.",
+          "You are Ask Aurotrone. Give concise setup and troubleshooting guidance. You cannot inspect the Gateway, run tools, or change settings.",
           message?.trim() || "Welcome the user in one sentence and ask what they need help with.",
         ].join("\n\n"),
       });
@@ -128,7 +128,7 @@ async function runWorkerTurn(
       }
       const reply = extractAgentRunText(result);
       if (!reply) {
-        throw new Error("Ask Aurotrone finished without an answer. Retry Ask O.");
+        throw new Error("Ask Aurotrone finished without an answer. Retry Ask Aurotrone.");
       }
       return reply;
     } finally {

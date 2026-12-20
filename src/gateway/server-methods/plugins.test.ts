@@ -110,7 +110,7 @@ describe("plugin management Gateway handlers", () => {
   it("returns observed SDK compatibility per plugin without changing runtime state", async () => {
     const warning = vi.spyOn(process, "emitWarning").mockImplementation(() => {});
     try {
-      const pending = "o/plugin-sdk/agent-runtime";
+      const pending = "aurotrone/plugin-sdk/agent-runtime";
       recordPluginSdkDeprecatedImport("deprecated-sdk-fixture", pending);
       withPluginRuntimePluginScope({ pluginId: "deprecated-sdk-fixture" }, () =>
         warnPluginSdkDeprecation({
@@ -733,7 +733,7 @@ describe("plugin management Gateway handlers", () => {
 
   it.each([
     { intent: "all", searchSource: undefined },
-    { intent: "all", searchSource: "o-control-ui" },
+    { intent: "all", searchSource: "aurotrone-control-ui" },
     { intent: "bundled", searchSource: undefined },
   ])(
     "keeps local results private in $intent search with attribution $searchSource",

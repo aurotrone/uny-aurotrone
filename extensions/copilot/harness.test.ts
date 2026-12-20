@@ -2,14 +2,14 @@ import type { CopilotClient, CreateSessionOptions } from "@microsoft/copilot-sdk
 import {
   attachModelProviderRequestTransport,
   type AgentHarness,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   initializeGlobalHookRunner,
   resetGlobalHookRunner,
-} from "o/plugin-sdk/hook-runtime";
-import { createMockPluginRegistry } from "o/plugin-sdk/plugin-test-runtime";
-import { useAutoCleanupTempDirTracker, withEnvAsync } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/hook-runtime";
+import { createMockPluginRegistry } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { useAutoCleanupTempDirTracker, withEnvAsync } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CopilotSessionBinding } from "./harness.js";
 import {
@@ -235,7 +235,7 @@ describe("Copilot harness", () => {
       content: [{ type: "text" as const, text: "final answer" }],
       stopReason: "stop" as const,
     };
-    const marked = { ...assistant, __o: { turnTainted: true } };
+    const marked = { ...assistant, __aurotrone: { turnTainted: true } };
     const reply = { assistantTexts: ["final answer"], currentAttemptCompletedAssistant: assistant };
     nextSession("sdk");
     mocks.attempt.mockResolvedValueOnce(asCompleteAttemptResult(reply));
@@ -537,7 +537,7 @@ describe("Copilot harness", () => {
       { type: "text", text: "Done." },
     ]);
     expect(f.createSession.mock.calls[0]?.[0]).toMatchObject({
-      model: "o/prepared-model",
+      model: "aurotrone/prepared-model",
       github: { capi: { enabled: false } },
       inference: {
         providers: [
@@ -739,9 +739,9 @@ describe("Copilot harness", () => {
 
   it("persists validated bindings across restart and resets despite SDK deletion failure", async () => {
     const { createPluginStateKeyedStoreForTests: open, resetPluginStateStoreForTests: clear } =
-      await import("o/plugin-sdk/plugin-state-test-runtime");
-    const { closeOStateDatabaseAsync: close } =
-      await import("o/plugin-sdk/sqlite-runtime-testing");
+      await import("aurotrone/plugin-sdk/plugin-state-test-runtime");
+    const { closeAurotroneStateDatabaseAsync: close } =
+      await import("aurotrone/plugin-sdk/sqlite-runtime-testing");
     const options = {
       namespace: "sdk-sessions",
       maxEntries: 5000,
@@ -1028,7 +1028,7 @@ describe("Copilot harness", () => {
     f.establish("sdk", {
       config: {
         ...CONFIG,
-        model: "o/" + model.id,
+        model: "aurotrone/" + model.id,
         inference: { providers: [provider], models: [model] },
       },
     });

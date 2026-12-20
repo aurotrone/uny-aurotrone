@@ -1,4 +1,4 @@
-import type { ProviderThinkingProfile } from "o/plugin-sdk/plugin-entry";
+import type { ProviderThinkingProfile } from "aurotrone/plugin-sdk/plugin-entry";
 import { isFireworksKimiModelId } from "./model-id.js";
 
 const FIREWORKS_KIMI_THINKING_PROFILE = {

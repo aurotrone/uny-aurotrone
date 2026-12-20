@@ -4,7 +4,7 @@ import {
   normalizeTrimmedStringList,
   normalizeOptionalString,
   sortUniqueStrings,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { createSlackReadClient } from "./client.js";
 import { formatSlackError } from "./errors.js";
 

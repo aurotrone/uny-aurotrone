@@ -11,21 +11,21 @@ import {
 } from "../infra/device-identity.js";
 import { approveDevicePairing } from "../infra/device-pairing-approval.js";
 import { getPairedDevice, requestDevicePairing } from "../infra/device-pairing.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { withStateDirEnv } from "../test-helpers/state-dir-env.js";
 import { READ_SCOPE } from "./operator-scopes.js";
 import { ensureStartupLocalCliPairing } from "./startup-local-cli-pairing.js";
 
 afterEach(() => {
   vi.restoreAllMocks();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
 });
 
 describe("startup local CLI pairing", () => {
   it("creates and reuses a local CLI pairing off the main thread with canonical Windows metadata", async () => {
     const platform = vi.spyOn(process, "platform", "get").mockReturnValue("win32");
 
-    await withStateDirEnv("o-startup-local-cli-pairing-", async () => {
+    await withStateDirEnv("aurotrone-startup-local-cli-pairing-", async () => {
       const observer = observeParentSqlite();
       try {
         await expect(ensureStartupLocalCliPairing()).resolves.toBe("created");
@@ -52,12 +52,12 @@ describe("startup local CLI pairing", () => {
   });
 
   it("does not report a limited existing operator token as admin-ready", async () => {
-    await withStateDirEnv("o-startup-local-cli-pairing-", async () => {
+    await withStateDirEnv("aurotrone-startup-local-cli-pairing-", async () => {
       const identity = loadOrCreateDeviceIdentity();
       const request = await requestDevicePairing({
         deviceId: identity.deviceId,
         publicKey: publicKeyRawBase64UrlFromPem(identity.publicKeyPem),
-        clientId: "o-cli",
+        clientId: "aurotrone-cli",
         clientMode: "cli",
         role: "operator",
         scopes: [READ_SCOPE],

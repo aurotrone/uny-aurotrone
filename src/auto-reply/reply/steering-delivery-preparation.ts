@@ -13,7 +13,7 @@ import {
   resolveSessionEntryCandidates,
 } from "../../config/sessions/store-entry.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import { registerOAgentDatabaseAsyncResource } from "../../state/o-agent-db-resources.js";
+import { registerAurotroneAgentDatabaseAsyncResource } from "../../state/aurotrone-agent-db-resources.js";
 import {
   MessageInjectionPolicyMismatchError,
   MessageInjectionTargetUnavailableError,
@@ -155,7 +155,7 @@ export function prepareSteeringDelivery(params: {
             before?.sessionId === after?.sessionId &&
             before?.lifecycleRevision === after?.lifecycleRevision,
         });
-        unregister = registerOAgentDatabaseAsyncResource({
+        unregister = registerAurotroneAgentDatabaseAsyncResource({
           agentId: read.database.agentId,
           path: read.database.path,
           revoke: release,

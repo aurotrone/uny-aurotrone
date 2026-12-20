@@ -4,8 +4,8 @@ import fs from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
 import type { SpawnedStdioRuntimeConnection } from "@microsoft/copilot-sdk";
-import type { AgentHarnessRuntimeArtifactBinding } from "o/plugin-sdk/agent-harness-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import type { AgentHarnessRuntimeArtifactBinding } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { fingerprintCopilotPackage, loadCopilotSdkWithIdentity } from "./sdk-loader.js";
 
 function runtimePlatform(): string {

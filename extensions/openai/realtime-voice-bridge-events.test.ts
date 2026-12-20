@@ -1,5 +1,5 @@
-import type { RealtimeVoiceBridgeEvent } from "o/plugin-sdk/realtime-voice";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import type { RealtimeVoiceBridgeEvent } from "aurotrone/plugin-sdk/realtime-voice";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildOpenAIRealtimeVoiceProvider } from "./realtime-voice-provider.js";
 
@@ -7,13 +7,13 @@ const mocks = await vi.hoisted(async () => {
   const { createOpenAIRealtimeMockState } = await import("./realtime-voice-test-support.js");
   return createOpenAIRealtimeMockState();
 });
-vi.mock("o/plugin-sdk/websocket-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/websocket-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/websocket-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/websocket-runtime")>()),
   WebSocket: mocks.FakeWebSocket,
 }));
 
 // mock-isolation: Playback event tests use synthetic credentials; host auth storage is outside this transport fixture.
-vi.mock("o/plugin-sdk/provider-auth", () => ({
+vi.mock("aurotrone/plugin-sdk/provider-auth", () => ({
   isProviderAuthProfileConfigured: mocks.isProviderAuthProfileConfiguredMock,
   isProviderAuthProfileConfiguredAsync: mocks.isProviderAuthProfileConfiguredMock,
   resolveProviderAuthProfileApiKey: mocks.resolveProviderAuthProfileApiKeyMock,
@@ -462,14 +462,14 @@ describe("OpenAI realtime voice bridge tools", () => {
     emitServerEvent(socket, {
       type: "response.function_call_arguments.delta",
       item_id: "item_tool_1",
-      name: "o_agent_consult",
+      name: "aurotrone_agent_consult",
       call_id: "call_1",
       delta: '{"question":"provisional',
     });
     emitServerEvent(socket, {
       type: "response.function_call_arguments.done",
       item_id: "item_tool_1",
-      name: "o_agent_consult",
+      name: "aurotrone_agent_consult",
       call_id: "call_1",
       arguments: '{"question":"still provisional"}',
     });
@@ -477,14 +477,14 @@ describe("OpenAI realtime voice bridge tools", () => {
       type: "conversation.item.done",
       item: toolItem({
         status: undefined,
-        name: "o_agent_consult",
+        name: "aurotrone_agent_consult",
         arguments: '{"question":"not terminal"}',
       }),
     });
     expect(onToolCall).not.toHaveBeenCalled();
 
     const completed = completedResponse([
-      toolItem({ name: "o_agent_consult", arguments: '{"question":"delegate this"}' }),
+      toolItem({ name: "aurotrone_agent_consult", arguments: '{"question":"delegate this"}' }),
     ]);
     emitServerEvent(socket, completed);
     emitServerEvent(socket, completed);
@@ -493,7 +493,7 @@ describe("OpenAI realtime voice bridge tools", () => {
     expect(onToolCall).toHaveBeenCalledWith({
       itemId: "item_tool_1",
       callId: "call_1",
-      name: "o_agent_consult",
+      name: "aurotrone_agent_consult",
       args: { question: "delegate this" },
     });
   });
@@ -508,7 +508,7 @@ describe("OpenAI realtime voice bridge tools", () => {
         "invalid",
         toolItem({
           status: "incomplete",
-          name: "o_agent_consult",
+          name: "aurotrone_agent_consult",
           arguments: '{"question":"unfinished"}',
         }),
       ]),

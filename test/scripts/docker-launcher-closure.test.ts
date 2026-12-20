@@ -46,7 +46,7 @@ it.each(["dependency-inputs", "runtime"])(
     await fs.writeFile(path.join(root, "package.json"), JSON.stringify({ version: "2026.10.3" }));
     const { stdout } = await promisify(execFile)(
       resolveTestNodeExecPath(),
-      [path.join(root, "o.mjs"), "--version"],
+      [path.join(root, "aurotrone.mjs"), "--version"],
       {
         cwd: root,
         env: { HOME: root, CFFIXED_USER_HOME: root, TMPDIR: root },
@@ -59,7 +59,7 @@ it.each(["dependency-inputs", "runtime"])(
 it("imports install hooks from the Docker dependency inputs without dependencies or lifecycle effects", async () => {
   const root = tempDirs.make("docker-install-hook-closure-");
   await copyDockerStageModules("dependency-inputs", root);
-  const pending = path.join(root, ".o-lifecycle-pending");
+  const pending = path.join(root, ".aurotrone-lifecycle-pending");
   await fs.writeFile(pending, "pending\n");
   const entry = path.join(root, "import-hooks.mjs");
   await fs.writeFile(

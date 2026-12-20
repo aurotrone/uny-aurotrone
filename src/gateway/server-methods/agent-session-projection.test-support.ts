@@ -1,5 +1,5 @@
 import { expectDefined } from "@aurotrone/normalization-core/expect";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { buildProjectedAgentRunIndex } from "../../infra/agent-run-registry.js";
 import type { SessionRowReadView } from "../session-row-prepared-read.js";
 import type { SessionRowProjection } from "../session-row-projection.js";
@@ -8,7 +8,7 @@ import type { GatewaySessionRow } from "../session-utils.types.js";
 import { getAgentTestStorePath } from "./agent.user-turn-recorder.test-support.js";
 
 export function createAgentTestSessionRowProjection(
-  getConfig: () => OConfig,
+  getConfig: () => AurotroneConfig,
   session?: { agentId: string; row: GatewaySessionRow },
 ): SessionRowProjection {
   const projection = createSessionRowProjectionFixture({

@@ -4,9 +4,9 @@ import {
   requestSqliteWorkerOperationAdmission,
   takeSqliteWorkerOperationAdmissionAttachment,
 } from "../../infra/sqlite-worker-operation-admission.js";
-import type { OStateDatabase } from "../../state/o-state-db-contract.js";
-import { withExistingOStateDatabaseArtifactPreservingReadOnly } from "../../state/o-state-db-readonly.js";
-import { runOStateWriteTransaction } from "../../state/o-state-db.js";
+import type { AurotroneStateDatabase } from "../../state/aurotrone-state-db-contract.js";
+import { withExistingAurotroneStateDatabaseArtifactPreservingReadOnly } from "../../state/aurotrone-state-db-readonly.js";
+import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
 import type {
   WorkerOperationContext,
   WorkerOperationHandlers,
@@ -19,7 +19,7 @@ import * as kernel from "./ingress-queue.kernel.js";
 import type { ChannelIngressListInput } from "./ingress-queue.types.js";
 
 type Mutation<Input, Result> = (
-  db: OStateDatabase["db"],
+  db: AurotroneStateDatabase["db"],
   input: Input,
   now: () => number,
 ) => Result;
@@ -50,7 +50,7 @@ function write<Input, Result>(apply: Mutation<Input, Result>, claim = false) {
       }
       transitionClock = attachment;
     }
-    return runOStateWriteTransaction(
+    return runAurotroneStateWriteTransaction(
       ({ db }) => {
         let admitted = false;
         const admitTransaction = () => {
@@ -82,12 +82,12 @@ export const channelIngressOperations = {
     input: ChannelIngressListInput & { readOnly: boolean },
     { open, stateOptions },
   ) => {
-    const read = ({ db }: Pick<OStateDatabase, "db">) => {
+    const read = ({ db }: Pick<AurotroneStateDatabase, "db">) => {
       const select = () => kernel.listChannelIngressRowsInDatabase(db, input);
       return input.status === "pending" ? runSqliteReadSnapshotSync(db, select) : select();
     };
     return input.readOnly
-      ? (withExistingOStateDatabaseArtifactPreservingReadOnly(read, stateOptions()) ?? [])
+      ? (withExistingAurotroneStateDatabaseArtifactPreservingReadOnly(read, stateOptions()) ?? [])
       : read(open());
   },
   "channelIngress.claimSnapshot": (

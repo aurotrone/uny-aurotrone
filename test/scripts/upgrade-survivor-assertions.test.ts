@@ -32,7 +32,7 @@ const testBashExecPath = process.platform === "darwin" ? "/bin/bash" : "bash";
 const ASSERTIONS_PATH = "scripts/e2e/lib/upgrade-survivor/assertions.mjs";
 
 it("requires durable legacy delivery recovery when the resident launcher bypasses the service shim", () => {
-  withTempDirSync({ prefix: "o-resident-delivery-" }, (root) => {
+  withTempDirSync({ prefix: "aurotrone-resident-delivery-" }, (root) => {
     const env = {
       ...process.env,
       AUROTRONE_STATE_DIR: root,
@@ -62,7 +62,7 @@ it("requires durable legacy delivery recovery when the resident launcher bypasse
         ],
       }),
     );
-    const database = join(root, "agents/ops/agent/o-agent.sqlite");
+    const database = join(root, "agents/ops/agent/aurotrone-agent.sqlite");
     mkdirSync(join(database, ".."), { recursive: true });
     using db = new DatabaseSync(database);
     db.exec(
@@ -104,7 +104,7 @@ it("requires durable legacy delivery recovery when the resident launcher bypasse
 it.each(["(params) {", "(e) {", "(e){"])(
   "injects the upgrade deadline into a built plugin owner %s",
   (signature) => {
-    withTempDirSync({ prefix: "o-upgrade-deadline-" }, (root) => {
+    withTempDirSync({ prefix: "aurotrone-upgrade-deadline-" }, (root) => {
       const dist = join(root, "dist");
       mkdirSync(dist);
       writeFileSync(
@@ -146,7 +146,7 @@ await assert.rejects(updatePluginsAfterCoreUpdate({ configWriteOptions: {} }), {
 function selectFrozenUpgradeOracle(
   root: string,
   version: string,
-  baseline = "o@2026.8.35",
+  baseline = "aurotrone@2026.8.35",
   workingVersion?: string,
 ) {
   const selectedRoot = join(root, "selected");
@@ -286,7 +286,7 @@ function runJsonAssertion(command: string, value: unknown, ...args: string[]) {
 }
 
 function runJsonTextAssertion(command: string, contents: string, ...args: string[]) {
-  const root = mkdtempSync(join(tmpdir(), "o-upgrade-json-"));
+  const root = mkdtempSync(join(tmpdir(), "aurotrone-upgrade-json-"));
   const file = join(root, "result.json");
   writeFileSync(file, contents);
   const result = spawnSync(
@@ -324,7 +324,7 @@ function withPluginResult(patch: Record<string, unknown>) {
 function missingCodexUpdateResult(source: "npm" | "aurohub" | "fallback") {
   const finalMessage =
     source === "npm"
-      ? 'Failed to install missing configured plugin "codex" from @aurotrone/codex: Package not found on npm: @aurotrone/codex@2026.9.4. See https://docs.o.ai/tools/plugin for installable plugins.'
+      ? 'Failed to install missing configured plugin "codex" from @aurotrone/codex: Package not found on npm: @aurotrone/codex@2026.9.4. See https://docs.aurotrone.ai/tools/plugin for installable plugins.'
       : 'Failed to install missing configured plugin "codex" from aurohub:@aurotrone/codex: Package not found on AuroHub.';
   const messages =
     source === "fallback"
@@ -809,7 +809,7 @@ function writeMigratedSessionState(stateDir: string): undefined {
   mkdirSync(agentSessionsDir, { recursive: true });
   mkdirSync(agentDbDir, { recursive: true });
 
-  const db = new DatabaseSync(join(agentDbDir, "o-agent.sqlite"));
+  const db = new DatabaseSync(join(agentDbDir, "aurotrone-agent.sqlite"));
   try {
     db.exec(`
       CREATE TABLE session_nodes (
@@ -902,7 +902,7 @@ function writeLegacyCacheSessionState(
   stateDir: string,
   options: { empty?: boolean; includePrompt?: boolean; replaceNodes?: boolean } = {},
 ) {
-  const dbPath = join(stateDir, "agents", "main", "agent", "o-agent.sqlite");
+  const dbPath = join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite");
   const db = new DatabaseSync(dbPath);
   try {
     if (options.replaceNodes) {
@@ -930,7 +930,7 @@ function writeLegacyCacheSessionState(
 }
 
 function writeLegacySessionEntriesState(stateDir: string): void {
-  const dbPath = join(stateDir, "agents", "main", "agent", "o-agent.sqlite");
+  const dbPath = join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite");
   const db = new DatabaseSync(dbPath);
   try {
     db.exec(`
@@ -956,12 +956,12 @@ function writeLegacySessionEntriesState(stateDir: string): void {
 
 function writeSharedRuntimeCaches(stateDir: string, versioned = false): void {
   const roots = ["discord", "telegram", "whatsapp"].map((plugin) =>
-    join(plugin, ".o-runtime-deps-copy-stale"),
+    join(plugin, ".aurotrone-runtime-deps-copy-stale"),
   );
   if (versioned) {
     roots.push(
       ...["discord", "feishu", "telegram", "whatsapp"].map(
-        (plugin) => `o-2026.6.1-${plugin}`,
+        (plugin) => `aurotrone-2026.6.1-${plugin}`,
       ),
     );
   }
@@ -976,7 +976,7 @@ function runSessionStateAssertion(
   setup: (stateDir: string) => NodeJS.ProcessEnv | undefined,
   options: { scenario?: string; commands?: string[] } = {},
 ): void {
-  withTempDirSync({ prefix: "o-upgrade-survivor-session-state-" }, (root) => {
+  withTempDirSync({ prefix: "aurotrone-upgrade-survivor-session-state-" }, (root) => {
     const stateDir = join(root, "state");
     const workspace = join(root, "workspace");
     mkdirSync(join(stateDir, "agents", "main", "sessions"), { recursive: true });
@@ -1008,7 +1008,7 @@ function seedSessionSourceFixture(stateDir: string, scenario = "base", missingPa
   const env = {
     ...process.env,
     AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_CONFIG_PATH: join(root, "o.json"),
+    AUROTRONE_CONFIG_PATH: join(root, "aurotrone.json"),
     AUROTRONE_TEST_WORKSPACE_DIR: join(root, "workspace"),
     AUROTRONE_UPGRADE_SURVIVOR_SCENARIO: scenario,
     AUROTRONE_UPGRADE_SURVIVOR_UPDATE_RESTART_MODE: "manual",
@@ -1040,7 +1040,7 @@ printf '%s' "\${AUROTRONE_UPGRADE_SURVIVOR_MISSING_LOAD_PATH_SEEDED:-}"
 }
 
 function assertConfiguredPluginState(params: { installPath?: string } = {}): void {
-  withTempDirSync({ prefix: "o-upgrade-survivor-" }, (root) => {
+  withTempDirSync({ prefix: "aurotrone-upgrade-survivor-" }, (root) => {
     const stateDir = join(root, "state");
     const workspace = join(root, "workspace");
     const matrixInstallDir = params.installPath ?? join(stateDir, "extensions", "matrix");
@@ -1103,8 +1103,8 @@ function assertConfig(params: {
   stage?: "baseline" | "survival";
   updateChannel?: string;
 }): void {
-  withTempDirSync({ prefix: "o-upgrade-survivor-config-" }, (root) => {
-    const configPath = join(root, "o.json");
+  withTempDirSync({ prefix: "aurotrone-upgrade-survivor-config-" }, (root) => {
+    const configPath = join(root, "aurotrone.json");
     const coveragePath = join(root, "coverage.json");
     writeJson(configPath, params.config);
     writeJson(coveragePath, {
@@ -1165,7 +1165,7 @@ function assertCompanionPluginRecords(
     isolateAssertionRuntime?: boolean;
   } = {},
 ): void {
-  withTempDirSync({ prefix: "o-upgrade-survivor-companions-" }, (root) => {
+  withTempDirSync({ prefix: "aurotrone-upgrade-survivor-companions-" }, (root) => {
     const stateDir = join(root, "state");
     const version = "2026.8.1";
     const discordInstallPath = join(
@@ -1174,7 +1174,7 @@ function assertCompanionPluginRecords(
       "projects",
       "discord",
       "node_modules",
-      "@o",
+      "@aurotrone",
       "discord",
     );
     const codexInstallPath = join(
@@ -1183,7 +1183,7 @@ function assertCompanionPluginRecords(
       "projects",
       "codex",
       "node_modules",
-      "@o",
+      "@aurotrone",
       "codex",
     );
     const whatsappInstallPath = join(stateDir, "extensions", "whatsapp");
@@ -1319,12 +1319,12 @@ function assertCompanionPluginRecords(
 
 describe("upgrade survivor assertions", () => {
   it.each([
-    ["2026.8.35", true, "o@2026.9.2", ""],
-    ["2026.9.3", false, "o@2026.8.35", "2026.8.35"],
+    ["2026.8.35", true, "aurotrone@2026.9.2", ""],
+    ["2026.9.3", false, "aurotrone@2026.8.35", "2026.8.35"],
   ])(
     "selects upgrade assertion ownership from immutable target %s",
     (version, selected, baseline, workingVersion) => {
-      withTempDirSync({ prefix: "o-upgrade-oracle-" }, (root) => {
+      withTempDirSync({ prefix: "aurotrone-upgrade-oracle-" }, (root) => {
         const proof = selectFrozenUpgradeOracle(root, version, baseline, workingVersion);
         expect(proof.result.status, proof.result.stderr).toBe(0);
         expect(proof.oracle).toBe(
@@ -1340,10 +1340,10 @@ describe("upgrade survivor assertions", () => {
         );
         if (selected) {
           expect(proof.trustedAssertions).toBe(
-            "/tmp/o-release-harness/scripts/e2e/lib/upgrade-survivor/assertions.mjs",
+            "/tmp/aurotrone-release-harness/scripts/e2e/lib/upgrade-survivor/assertions.mjs",
           );
           expect(proof.trustedDiagnostics).toBe(
-            "/tmp/o-release-harness/scripts/e2e/lib/upgrade-survivor/diagnostics.mjs",
+            "/tmp/aurotrone-release-harness/scripts/e2e/lib/upgrade-survivor/diagnostics.mjs",
           );
           expect(proof.mounts.join("\n")).not.toContain("upgrade-survivor-trusted");
           expect(readFileSync(join(proof.stagedScenario!, "assertions.mjs"), "utf8")).toBe(
@@ -1362,7 +1362,7 @@ describe("upgrade survivor assertions", () => {
           mkdirSync(artifacts);
           writeJson(join(artifacts, "summary.json"), {
             status: "passed",
-            baseline: { spec: baseline, version: baseline.slice("o@".length) },
+            baseline: { spec: baseline, version: baseline.slice("aurotrone@".length) },
             candidate: { kind: "package", version },
             scenario: "base",
             installedVersion: version,
@@ -1398,11 +1398,11 @@ publishDiagnostics(artifacts, destination, value => value, "passed");`,
             ? [
                 "-v",
                 expect.stringMatching(
-                  /o-upgrade-scenario\.[^/]+:\/app\/scripts\/e2e\/lib\/upgrade-survivor:ro$/u,
+                  /aurotrone-upgrade-scenario\.[^/]+:\/app\/scripts\/e2e\/lib\/upgrade-survivor:ro$/u,
                 ),
                 "-v",
                 expect.stringContaining(
-                  "/extensions/qa-lab/update-oracle.ts:/tmp/o-release-harness/extensions/qa-lab/update-oracle.ts:ro",
+                  "/extensions/qa-lab/update-oracle.ts:/tmp/aurotrone-release-harness/extensions/qa-lab/update-oracle.ts:ro",
                 ),
                 "-v",
                 expect.stringMatching(
@@ -1467,7 +1467,7 @@ publishDiagnostics(artifacts, destination, value => value, "passed");`,
   ])(
     "classifies baseline shared state for $name",
     ({ sdkPath, declaresTypes, runtime, failure }) => {
-      withTempDirSync({ prefix: "o-upgrade-baseline-sdk-" }, (root) => {
+      withTempDirSync({ prefix: "aurotrone-upgrade-baseline-sdk-" }, (root) => {
         const packageRoot = join(root, "package");
         const stateDir = join(root, "state");
         const version = "1.0.0";
@@ -1568,7 +1568,7 @@ publishDiagnostics(artifacts, destination, value => value, "passed");`,
             store.profiles["anthropic:default"].access = "changed-access";
           }
           mkdirSync(join(stateDir, "state"), { recursive: true });
-          const db = new DatabaseSync(join(stateDir, "state", "o.sqlite"));
+          const db = new DatabaseSync(join(stateDir, "state", "aurotrone.sqlite"));
           try {
             db.exec(`
               CREATE TABLE config_machine_state (state_key PRIMARY KEY, value_json);
@@ -1617,7 +1617,7 @@ publishDiagnostics(artifacts, destination, value => value, "passed");`,
             );
             writeFileSync(join(archive, "summary.md"), "Shipped transcript summary\n");
             mkdirSync(join(stateDir, "state"), { recursive: true });
-            const db = new DatabaseSync(join(stateDir, "state", "o.sqlite"));
+            const db = new DatabaseSync(join(stateDir, "state", "aurotrone.sqlite"));
             try {
               db.exec(`
               CREATE TABLE meeting_transcript_sessions (session_id, started_at, next_utterance_seq);
@@ -1729,7 +1729,7 @@ process.stdout.write(sessionDir + "\\n");
   });
 
   it("allows token rotation and requires each reconnect to use the newest stored token", () => {
-    const root = mkdtempSync(join(tmpdir(), "o-mobile-pairing-evidence-"));
+    const root = mkdtempSync(join(tmpdir(), "aurotrone-mobile-pairing-evidence-"));
     const phases = ["baseline", "candidate-first", "candidate-restart", "final"];
     const hashes = ["a", "b", "c", "d", "e"].map((value) => value.repeat(64));
     const files = phases.map((phase, index) => {
@@ -1804,7 +1804,7 @@ process.stdout.write(sessionDir + "\\n");
   });
 
   it.each(["base"])("seeds recent ordered session timestamps for %s", (scenario) => {
-    withTempDirSync({ prefix: "o-upgrade-survivor-seed-" }, (root) => {
+    withTempDirSync({ prefix: "aurotrone-upgrade-survivor-seed-" }, (root) => {
       const stateDir = join(root, "state");
       const workspace = join(root, "workspace");
       mkdirSync(stateDir, { recursive: true });
@@ -1891,7 +1891,7 @@ process.stdout.write(sessionDir + "\\n");
   });
 
   it("requires every baseline cron SQLite specimen before update", () => {
-    withTempDirSync({ prefix: "o-upgrade-survivor-cron-" }, (root) => {
+    withTempDirSync({ prefix: "aurotrone-upgrade-survivor-cron-" }, (root) => {
       const stateDir = join(root, "state");
       const workspace = join(root, "workspace");
       const env = {
@@ -1909,7 +1909,7 @@ process.stdout.write(sessionDir + "\\n");
       });
       expect(seeded.status, seeded.stderr).toBe(0);
       mkdirSync(join(stateDir, "state"), { recursive: true });
-      const db = new DatabaseSync(join(stateDir, "state", "o.sqlite"));
+      const db = new DatabaseSync(join(stateDir, "state", "aurotrone.sqlite"));
       db.exec("CREATE TABLE cron_jobs(job_id TEXT PRIMARY KEY, job_json TEXT NOT NULL)");
       for (let index = 0; index < 6; index++) {
         db.prepare("INSERT INTO cron_jobs VALUES (?, ?)").run(`cron-${index}`, "{}");
@@ -2183,7 +2183,7 @@ process.stdout.write(sessionDir + "\\n");
             const sentinel = join(
               stateDir,
               "plugin-runtime-deps",
-              "o-2026.6.1-feishu",
+              "aurotrone-2026.6.1-feishu",
               "node_modules",
               "stale-sentinel",
               "package.json",
@@ -2213,7 +2213,7 @@ process.stdout.write(sessionDir + "\\n");
   it.each([false, true])("preserves frozen inline ACP metadata (shared database: %s)", (shared) => {
     runSessionStateAssertion(
       (stateDir) => {
-        const env = seedSessionSourceFixture(stateDir, "acpx-o-tools-bridge");
+        const env = seedSessionSourceFixture(stateDir, "acpx-aurotrone-tools-bridge");
         const storePath = join(stateDir, "agents", "main", "sessions", "sessions.json");
         const legacy = JSON.parse(readFileSync(storePath, "utf8"));
         const store = createMigratedSessionStore();
@@ -2225,12 +2225,12 @@ process.stdout.write(sessionDir + "\\n");
         });
         if (shared) {
           mkdirSync(join(stateDir, "state"), { recursive: true });
-          const db = new DatabaseSync(join(stateDir, "state", "o.sqlite"));
+          const db = new DatabaseSync(join(stateDir, "state", "aurotrone.sqlite"));
           db.close();
         }
         return env;
       },
-      { scenario: "acpx-o-tools-bridge" },
+      { scenario: "acpx-aurotrone-tools-bridge" },
     );
   });
 
@@ -2253,7 +2253,7 @@ process.stdout.write(sessionDir + "\\n");
       setup: (stateDir) => {
         writeMigratedSessionState(stateDir);
         const db = new DatabaseSync(
-          join(stateDir, "agents", "main", "agent", "o-agent.sqlite"),
+          join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite"),
         );
         try {
           db.exec("DELETE FROM session_nodes;");
@@ -2294,7 +2294,7 @@ process.stdout.write(sessionDir + "\\n");
       setup: (stateDir) => {
         const agentDbDir = join(stateDir, "agents", "main", "agent");
         mkdirSync(agentDbDir, { recursive: true });
-        const db = new DatabaseSync(join(agentDbDir, "o-agent.sqlite"));
+        const db = new DatabaseSync(join(agentDbDir, "aurotrone-agent.sqlite"));
         try {
           db.exec("CREATE TABLE unrelated_state (key TEXT PRIMARY KEY);");
         } finally {
@@ -2318,7 +2318,7 @@ process.stdout.write(sessionDir + "\\n");
   it.each(["queued", "cli-failed", "wrong-reply"])(
     "requires a completed persisted managed serving reply (%s)",
     (outcome) => {
-      withTempDirSync({ prefix: "o-survivor-serving-turn-" }, (root) => {
+      withTempDirSync({ prefix: "aurotrone-survivor-serving-turn-" }, (root) => {
         const bin = join(root, "bin");
         mkdirSync(bin);
         writeFileSync(
@@ -2390,7 +2390,7 @@ process.stdout.write(JSON.stringify(result));
       runSessionStateAssertion((stateDir) => {
         writeMigratedSessionState(stateDir);
         const db = new DatabaseSync(
-          join(stateDir, "agents", "main", "agent", "o-agent.sqlite"),
+          join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite"),
         );
         try {
           db.prepare("UPDATE session_nodes SET entry_json = ? WHERE session_key = ?").run(
@@ -2420,7 +2420,7 @@ process.stdout.write(JSON.stringify(result));
       runSessionStateAssertion((stateDir) => {
         writeMigratedSessionState(stateDir);
         const db = new DatabaseSync(
-          join(stateDir, "agents", "main", "agent", "o-agent.sqlite"),
+          join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite"),
         );
         try {
           db.prepare("UPDATE session_nodes SET entry_json = ? WHERE session_key = ?").run(
@@ -2438,7 +2438,7 @@ process.stdout.write(JSON.stringify(result));
 
   it("accepts AuroHub npm-pack installs only inside the managed extensions root", () => {
     expect(() => assertConfiguredPluginState()).not.toThrow();
-    withTempDirSync({ prefix: "o-upgrade-survivor-outside-" }, (root) => {
+    withTempDirSync({ prefix: "aurotrone-upgrade-survivor-outside-" }, (root) => {
       expect(() =>
         assertConfiguredPluginState({ installPath: join(root, "outside-matrix") }),
       ).toThrow(/managed extensions root/);

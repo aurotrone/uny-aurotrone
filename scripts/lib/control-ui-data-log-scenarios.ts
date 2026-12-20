@@ -240,7 +240,7 @@ export const dataLogScenarios: readonly InteractionScenario[] = [
       });
       const after = (await gateway.getRequests("logs.tail")).length;
       const refresh = page
-        .locator("o-logs-page")
+        .locator("aurotrone-logs-page")
         .getByRole("button", { name: "Refresh", exact: true });
       if (await refresh.isVisible()) {
         await refresh.click();

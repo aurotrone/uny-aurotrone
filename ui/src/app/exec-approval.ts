@@ -271,7 +271,7 @@ export function parseApprovalResolvedEvent(event: string, payload: unknown): { i
   if (
     (event !== "exec.approval.resolved" &&
       event !== "plugin.approval.resolved" &&
-      event !== "o.approval.resolved") ||
+      event !== "aurotrone.approval.resolved") ||
     !isRecord(payload)
   ) {
     return null;
@@ -289,7 +289,7 @@ export function parseApprovalRequestedEvent(
       ? "exec"
       : event === "plugin.approval.requested"
         ? "plugin"
-        : event === "o.approval.requested"
+        : event === "aurotrone.approval.requested"
           ? "system-agent"
           : undefined;
   return kind ? parseApprovalRequested(kind, payload) : null;
@@ -314,7 +314,7 @@ export async function loadSystemAgentApprovalEvidence(
   id: string,
   proposalHash: string,
 ): Promise<string | null> {
-  const pending = await client.request("o.approval.list", {});
+  const pending = await client.request("aurotrone.approval.list", {});
   if (!Array.isArray(pending)) {
     return null;
   }
@@ -452,7 +452,7 @@ export async function refreshPendingApprovalQueue(
     const [execResult, pluginResult, systemAgentResult] = await Promise.allSettled([
       client.request("exec.approval.list", {}),
       client.request("plugin.approval.list", {}),
-      client.request("o.approval.list", {}),
+      client.request("aurotrone.approval.list", {}),
     ]);
     const refreshedApprovals = [
       ...readRefreshedApprovals(execResult, "exec", state.execApprovalQueue),

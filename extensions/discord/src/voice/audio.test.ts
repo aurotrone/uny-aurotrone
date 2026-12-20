@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { PassThrough, Readable } from "node:stream";
-import { resamplePcm } from "o/plugin-sdk/realtime-voice";
+import { resamplePcm } from "aurotrone/plugin-sdk/realtime-voice";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { spawnMock, voiceWorkspaceFixture } = vi.hoisted(() => ({
@@ -17,15 +17,15 @@ vi.mock("node:child_process", async (importOriginal) => ({
   ...(await importOriginal<typeof import("node:child_process")>()),
   spawn: spawnMock,
 }));
-vi.mock("o/plugin-sdk/media-ffmpeg", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/media-ffmpeg")>()),
+vi.mock("aurotrone/plugin-sdk/media-ffmpeg", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/media-ffmpeg")>()),
   resolveFfmpegBin: () => "ffmpeg",
 }));
-vi.mock("o/plugin-sdk/temp-path", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/temp-path")>();
+vi.mock("aurotrone/plugin-sdk/temp-path", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/temp-path")>();
   return {
     ...actual,
-    resolvePreferredOTmpDir: () => voiceWorkspaceFixture.rootDir,
+    resolvePreferredAurotroneTmpDir: () => voiceWorkspaceFixture.rootDir,
     tempWorkspace: async (options: Parameters<typeof actual.tempWorkspace>[0]) => {
       const workspace = await actual.tempWorkspace({
         ...options,
@@ -175,8 +175,6 @@ describe("createDiscordOpusPlaybackStream child stream errors", () => {
     const error = await errorSeen;
     const stderrText = error.message.replace(/^ffmpeg exited with code 1: /, "");
     expect(stderrText).toBe("é".repeat(4095));
-    expect(Buffer.byteLength(stderrText)).toBeLessThanOrEqual(8192);
-    expect(stderrText).not.toContain("\uFFFD");
   });
 });
 
@@ -185,7 +183,7 @@ describe("Discord voice WAV workspace ownership", () => {
     run: (params: { rootDir: string }) => Promise<void>,
   ): Promise<void> {
     const rootDir = await fs.realpath(
-      await fs.mkdtemp(path.join(os.tmpdir(), "o-discord-voice-workspace-")),
+      await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-discord-voice-workspace-")),
     );
     voiceWorkspaceFixture.rootDir = rootDir;
     voiceWorkspaceFixture.writeError = undefined;

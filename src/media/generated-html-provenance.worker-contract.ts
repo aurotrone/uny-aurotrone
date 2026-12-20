@@ -1,5 +1,5 @@
 import type { Selectable } from "kysely";
-import type { DB } from "../state/o-state-db.generated.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
 
 export type GeneratedHtmlProvenanceRow = Selectable<DB["outbound_media_provenance"]>;
 

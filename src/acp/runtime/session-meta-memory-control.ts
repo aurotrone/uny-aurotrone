@@ -1,9 +1,9 @@
 import type { SessionActorStorageBinding } from "../../config/sessions/session-actor-storage-binding.js";
 import type { SessionAcpMeta, SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { sessionChanges, type SessionRowFacts } from "../../sessions/session-row-changes.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
-import { captureOStateReadContext } from "../../state/o-state-worker-context.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { captureAurotroneStateReadContext } from "../../state/aurotrone-state-worker-context.js";
 import {
   matchesAcpSessionRuntimeLocator,
   resolveAcpSessionControlOwner,
@@ -50,8 +50,8 @@ async function prepareBoundMemoryAcpSessionControlRead(
 ) {
   const captured = await captureAcpSessionReadContext(params);
   const target = resolveSessionStorePathForAcp({ ...params, ...captured });
-  const shared = captureOStateReadContext(
-    captured.databasePath ?? resolveOStateSqlitePath(captured.env),
+  const shared = captureAurotroneStateReadContext(
+    captured.databasePath ?? resolveAurotroneStateSqlitePath(captured.env),
   );
   let active = true;
   let initialEntry: ReturnType<typeof captureAcpSessionEntryBinding> | null | undefined;
@@ -97,7 +97,7 @@ async function prepareBoundMemoryAcpSessionControlRead(
       install(fact, selectedEntry);
     }
   });
-  const assertCurrent = (_cfg: OConfig) => {
+  const assertCurrent = (_cfg: AurotroneConfig) => {
     if (!active) {
       throw new Error("ACP control read was released");
     }
@@ -114,7 +114,7 @@ async function prepareBoundMemoryAcpSessionControlRead(
     return entry;
   };
   const readCurrent = async (
-    cfg: OConfig,
+    cfg: AurotroneConfig,
   ): Promise<{
     session: AcpSessionStoreEntry;
     entry: SessionEntry | undefined;
@@ -166,7 +166,7 @@ async function prepareBoundMemoryAcpSessionControlRead(
       initialRead,
       readCurrent,
       assertCurrent,
-      assertAcpCurrent(cfg: OConfig, runtimeLocator?: AcpSessionRuntimeLocator) {
+      assertAcpCurrent(cfg: AurotroneConfig, runtimeLocator?: AcpSessionRuntimeLocator) {
         assertCurrent(cfg);
         if (
           !metadata?.acp ||

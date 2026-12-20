@@ -1,5 +1,5 @@
 import { beforeAll, beforeEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
 import type {
   EmbeddedRunAttemptParams,
@@ -26,7 +26,7 @@ const runEmbeddedAttemptMock =
 const fallbackMocks = createFallbackE2eMocks((params) => runEmbeddedAttemptMock(params));
 // mock-isolation: keep model config writes out of the isolated fallback workspace.
 vi.mock("./models-config.js", () => ({
-  ensureOModelsJson: vi.fn(async () => ({ wrote: false })),
+  ensureAurotroneModelsJson: vi.fn(async () => ({ wrote: false })),
 }));
 
 let runEmbeddedEntryFallback: Awaited<ReturnType<typeof createEmbeddedFallbackEntryRunner>>;
@@ -53,7 +53,7 @@ async function runCommand(
     fallbacksOverride?: string[];
     runId?: string;
     sessionId?: string;
-    config?: OConfig;
+    config?: AurotroneConfig;
   } = {},
 ) {
   const steps: ModelFallbackStepFields[] = [];
@@ -199,7 +199,7 @@ function safetyRefusal(category: string) {
     });
 }
 
-function refusalRecoveryOff(): OConfig {
+function refusalRecoveryOff(): AurotroneConfig {
   const cfg = makeModelFallbackConfig();
   return {
     ...cfg,

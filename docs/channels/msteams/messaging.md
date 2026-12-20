@@ -86,7 +86,7 @@ For proactive sends into a stored channel conversation (queued tool-call replies
 
 ### Thread context preservation
 
-When `replyStyle: "thread"` is in effect and the bot was @mentioned from inside a channel thread, Aurotrone re-attaches the original thread root to the outbound conversation reference (`19:...@thread.tacv2;messageid=<root>`) so the reply lands inside the same thread. This holds for both live (in-turn) sends and proactive sends made after the Bot Framework turn context has expired (e.g., long-running agents, queued tool-call replies via `mcp__o__message`).
+When `replyStyle: "thread"` is in effect and the bot was @mentioned from inside a channel thread, Aurotrone re-attaches the original thread root to the outbound conversation reference (`19:...@thread.tacv2;messageid=<root>`) so the reply lands inside the same thread. This holds for both live (in-turn) sends and proactive sends made after the Bot Framework turn context has expired (e.g., long-running agents, queued tool-call replies via `mcp__aurotrone__message`).
 
 The thread root is taken from the stored `threadId` on the conversation reference. Older stored references that predate `threadId` fall back to `activityId` (whatever inbound activity last seeded the conversation), so existing deployments keep working without a re-seed.
 
@@ -198,7 +198,7 @@ Per-user sharing is more secure since only chat participants can access the file
 
 ### Files stored location
 
-Uploaded files are stored in a `/OShared/` folder in the resolved or configured SharePoint site's default document library.
+Uploaded files are stored in a `/AurotroneShared/` folder in the resolved or configured SharePoint site's default document library.
 
 ## Formatting
 

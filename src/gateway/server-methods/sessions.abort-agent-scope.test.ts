@@ -12,7 +12,7 @@ import {
   replaceSessionEntrySync,
 } from "../../config/sessions/session-accessor.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { bindSessionRowProjection } from "../session-row-projection-access.js";
 import { createWorkerInferenceCancellationService } from "../worker-environments/inference-control.test-helpers.js";
 import { workerService } from "./environments.test-support.js";
@@ -210,7 +210,7 @@ describe("sessions.abort agent scope", () => {
     const context = createContext({
       extra: { loadGatewayModelCatalog: vi.fn().mockResolvedValue([]) },
     });
-    const sessionKey = "agent:main:o-weixin:direct:user";
+    const sessionKey = "agent:main:aurotrone-weixin:direct:user";
     const handle = createEmbeddedRunHandle({ runId: "run-channel-active" });
     attachActiveEmbeddedRun("sess-weixin", handle, sessionKey);
     onTestFinished(() => detachActiveEmbeddedRun("sess-weixin", handle, sessionKey));
@@ -227,7 +227,7 @@ describe("sessions.abort agent scope", () => {
       expect.objectContaining({
         sessions: [
           expect.objectContaining({
-            key: "agent:main:o-weixin:direct:user",
+            key: "agent:main:aurotrone-weixin:direct:user",
             sessionId: "sess-weixin",
             hasActiveRun: true,
           }),
@@ -258,7 +258,7 @@ describe("sessions.abort agent scope", () => {
   );
 
   it("kills controlled subagents after the parent run has already ended", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot(createContext().getRuntimeConfig());
       try {
         await useRealChatAbortHandlerOnce();
@@ -385,7 +385,7 @@ describe("sessions.abort agent scope", () => {
   });
 
   it("reports reply-only aborts as aborted without a fabricated run id", async () => {
-    const key = "agent:main:o-weixin:direct:wechat-user";
+    const key = "agent:main:aurotrone-weixin:direct:wechat-user";
     const broadcastToConnIds = vi.fn();
     const weixinOperation = createPhysicalOperation({
       sessionKey: key,
@@ -441,7 +441,7 @@ describe("sessions.abort agent scope", () => {
   });
 
   it.each([true, false])("clears key-addressed queues (persisted=%s)", async (persisted) => {
-    const key = "agent:main:o-weixin:direct:queued-user";
+    const key = "agent:main:aurotrone-weixin:direct:queued-user";
     await useRealChatAbortHandlerOnce();
     mockSession(persisted ? "queued-session" : undefined);
     const queued = createQueuedRun(key, "queued-session");
@@ -499,13 +499,13 @@ describe("sessions.abort agent scope", () => {
     mockChatSuccess({ ok: true, aborted: false, runIds: [] });
     mockSession("persisted-session");
     const queued = createQueuedRun(
-      "agent:main:o-weixin:direct:wechat-user",
+      "agent:main:aurotrone-weixin:direct:wechat-user",
       "persisted-session",
     );
     const context = createContext();
 
     const respond = await abort(
-      { key: "agent:main:o-weixin:direct:wechat-user", runId: "missing-run" },
+      { key: "agent:main:aurotrone-weixin:direct:wechat-user", runId: "missing-run" },
       context,
     );
 
@@ -654,7 +654,7 @@ describe("sessions.abort agent scope", () => {
   });
 
   it("protects bare global when its fixed-store owner is inferred", async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const context = createContext({
         extra: {
           getRuntimeConfig: () => fixedStoreOwnershipConfig(state.statePath("shared.sqlite")),

@@ -1,9 +1,9 @@
 import type {
   CliBackendParseJsonlEvent,
   CliBackendParseJsonlLifecycleEvent,
-} from "o/plugin-sdk/cli-backend";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { findCodeRegions, isInsideCode, type CodeRegion } from "o/plugin-sdk/text-chunking";
+} from "aurotrone/plugin-sdk/cli-backend";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { findCodeRegions, isInsideCode, type CodeRegion } from "aurotrone/plugin-sdk/text-chunking";
 
 const CLAUDE_RAW_TOOL_OUTPUT_ERROR =
   "Claude CLI returned malformed tool output (invalid request format): raw tool protocol appeared as assistant text. Aurotrone refused to persist or deliver it.";

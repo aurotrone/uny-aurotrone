@@ -1,7 +1,7 @@
 import { validateDottedDecimalIPv4Input } from "@aurotrone/net-policy/ipv4";
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
 import { formatCliCommand } from "../../../cli/command-format.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { resolveSecretInputRef } from "../../../config/types.secrets.js";
 import { provisionGatewayTokenStoreRef } from "../../../gateway/auth-token-store-ref.js";
 import type { RuntimeEnv } from "../../../runtime.js";
@@ -11,12 +11,12 @@ import { rejectOnboardingOption } from "../../onboard-options.js";
 import type { OnboardOptions } from "../../onboard-types.js";
 
 export async function applyNonInteractiveGatewayConfig(params: {
-  nextConfig: OConfig;
+  nextConfig: AurotroneConfig;
   opts: OnboardOptions;
   runtime: RuntimeEnv;
   defaultPort: number;
 }): Promise<{
-  nextConfig: OConfig;
+  nextConfig: AurotroneConfig;
   port: number;
   bind: string;
   authMode: string;

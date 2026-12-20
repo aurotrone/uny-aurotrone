@@ -8,9 +8,9 @@ import {
   isHostScopedAgentToolActive,
   resolveContextEngineOwnerPluginId,
   runHarnessContextEngineMaintenance,
-} from "o/plugin-sdk/agent-harness-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
-  buildCodexOPromptContext,
+  buildCodexAurotronePromptContext,
   prepareCodexWatchedSessionsContext,
   readMirroredSessionHistoryMessages,
   renderCodexSkillsInstructions,
@@ -29,7 +29,7 @@ import type { CodexAttemptTools } from "./run-attempt-tool-setup.js";
 import type { CodexContextEngineThreadBootstrapProjection } from "./thread-context-engine.js";
 import {
   buildDeveloperInstructions,
-  resolveCodexOBaseInstructions,
+  resolveCodexAurotroneBaseInstructions,
 } from "./thread-prompt.js";
 import { CODEX_DIRECT_TOOL_ENDPOINT_THREAD_CONFIG } from "./thread-requests.js";
 
@@ -215,7 +215,7 @@ export async function prepareCodexAttemptContext(
     agentWorkspaceDeveloperInstructions,
   );
   const startupBinding = connection.mutable.startupBinding;
-  const AurotroneBaseInstructions = resolveCodexOBaseInstructions(runtimeParams, {
+  const openAuroBaseInstructions = resolveCodexAurotroneBaseInstructions(runtimeParams, {
     preparedRuntimePrompt,
     config: attemptTools.directToolEndpoint ? CODEX_DIRECT_TOOL_ENDPOINT_THREAD_CONFIG : undefined,
     dynamicTools: toolBridge.specs,
@@ -233,8 +233,8 @@ export async function prepareCodexAttemptContext(
       connection.assertCurrent();
     },
   });
-  const buildOPromptContext = (includeWorkspaceReferences: boolean) =>
-    buildCodexOPromptContext({
+  const buildAurotronePromptContext = (includeWorkspaceReferences: boolean) =>
+    buildCodexAurotronePromptContext({
       params: runtimeParams,
       workspacePromptContext: includeWorkspaceReferences
         ? workspaceBootstrapContext.promptContext
@@ -280,8 +280,8 @@ export async function prepareCodexAttemptContext(
     workspaceBootstrapContext,
     agentWorkspaceDeveloperInstructions,
     baseDeveloperInstructions,
-    AurotroneBaseInstructions,
-    buildOPromptContext,
+    openAuroBaseInstructions,
+    buildAurotronePromptContext,
     skillsInstructions,
     refreshableInstructions,
     promptState,

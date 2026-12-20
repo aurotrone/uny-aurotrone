@@ -7,13 +7,13 @@ final class ChatSourcePreviewState {
     private struct PartLinks {
         let messageID: UUID
         let role: String
-        let content: [OChatMessageContent]
+        let content: [AurotroneChatMessageContent]
         let ownsFooter: Bool
         let stopReason: String?
         let errorMessage: String?
         let links: [URL]
 
-        init(_ message: OChatMessage, links: [URL]) {
+        init(_ message: AurotroneChatMessage, links: [URL]) {
             self.messageID = message.id
             self.role = message.role
             self.content = message.content
@@ -24,7 +24,7 @@ final class ChatSourcePreviewState {
         }
 
         /// Visible text reads the footer's error text, so it is part of the key.
-        func matches(_ message: OChatMessage) -> Bool {
+        func matches(_ message: AurotroneChatMessage) -> Bool {
             self.role == message.role && self.content == message.content &&
                 self.ownsFooter == message.presentationOwnsFooter &&
                 self.stopReason == message.stopReason && self.errorMessage == message.errorMessage
@@ -32,22 +32,22 @@ final class ChatSourcePreviewState {
     }
 
     /// Favicon leaves key their loads on this value, so it changes only when the context does.
-    private(set) var context: OChatSourceContext?
+    private(set) var context: AurotroneChatSourceContext?
     private(set) var previews: [UUID: [ChatSourcePreview]] = [:]
     @ObservationIgnored private var projector = ChatSourcePreviewProjector()
-    @ObservationIgnored private var messages: [OChatMessage] = []
+    @ObservationIgnored private var messages: [AurotroneChatMessage] = []
     @ObservationIgnored private var task: Task<Void, Never>?
     /// Split rows come from the narrated transcript, not from update(), so each
     /// part's links are checked against the part's own visible-text inputs on read.
     @ObservationIgnored private var partLinks: [UUID: PartLinks] = [:]
 
-    func update(_ messages: [OChatMessage]) {
+    func update(_ messages: [AurotroneChatMessage]) {
         self.messages = messages
         self.previews = self.projector.project(messages, context: self.context)
         self.partLinks = self.partLinks.filter { self.previews[$0.value.messageID]?.isEmpty == false }
     }
 
-    func previews(for message: OChatMessage, isVisible: () -> Bool = { true }) -> [ChatSourcePreview] {
+    func previews(for message: AurotroneChatMessage, isVisible: () -> Bool = { true }) -> [ChatSourcePreview] {
         guard let previews = self.previews[message.id], isVisible() else { return [] }
         guard message.presentationBlockIndex != nil else { return previews }
         let links: [URL]
@@ -62,7 +62,7 @@ final class ChatSourcePreviewState {
 
     /// The current context stays in place until the new one lands, so a refresh that finds the
     /// same context changes nothing and one that finds a new context changes it once.
-    func refresh(_ load: @escaping @MainActor @Sendable () async -> OChatSourceContext?) {
+    func refresh(_ load: @escaping @MainActor @Sendable () async -> AurotroneChatSourceContext?) {
         self.task?.cancel()
         self.task = Task { [weak self] in
             let context = await load()
@@ -79,15 +79,15 @@ final class ChatSourcePreviewState {
         self.apply(nil)
     }
 
-    private func apply(_ context: OChatSourceContext?) {
+    private func apply(_ context: AurotroneChatSourceContext?) {
         guard context != self.context else { return }
         self.context = context
         self.update(self.messages)
     }
 }
 
-extension OChatViewModel {
-    public var sourceLinkContext: OChatSourceContext? {
+extension AurotroneChatViewModel {
+    public var sourceLinkContext: AurotroneChatSourceContext? {
         self.sourcePreviewState.context
     }
 
@@ -97,7 +97,7 @@ extension OChatViewModel {
         }
     }
 
-    func sourcePreviews(for message: OChatMessage) -> [ChatSourcePreview] {
+    func sourcePreviews(for message: AurotroneChatMessage) -> [ChatSourcePreview] {
         guard let runID = message.transcriptRunID else { return [] }
         return self.sourcePreviewState.previews(for: message) { !self.ownsLiveTelemetryRun(runID) }
     }

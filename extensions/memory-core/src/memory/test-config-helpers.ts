@@ -1,6 +1,6 @@
-import type { OConfig } from "o/plugin-sdk/memory-core-host-engine-foundation";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
 
-export function isolateMemoryManagerTestConfig(cfg: OConfig): OConfig {
+export function isolateMemoryManagerTestConfig(cfg: AurotroneConfig): AurotroneConfig {
   return {
     ...cfg,
     plugins: {

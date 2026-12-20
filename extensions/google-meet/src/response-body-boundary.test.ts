@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("o/plugin-sdk/ssrf-runtime", async () => {
-  const actual = await vi.importActual<typeof import("o/plugin-sdk/ssrf-runtime")>(
-    "o/plugin-sdk/ssrf-runtime",
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async () => {
+  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>(
+    "aurotrone/plugin-sdk/ssrf-runtime",
   );
   return {
     ...actual,

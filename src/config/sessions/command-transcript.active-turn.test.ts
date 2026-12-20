@@ -1,5 +1,5 @@
-import { upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
-import { createOTestState } from "o/plugin-sdk/test-state";
+import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { readVisibleSessionTranscriptMessageEntries } from "../../plugin-sdk/session-transcript-runtime.js";
@@ -11,7 +11,7 @@ import { recordDeliveredCommandExchange } from "./command-transcript.js";
 afterEach(() => controllerTesting.resetSessionControllerForTest());
 
 it("records a mid-turn exchange as context after the active turn settles", async () => {
-  const state = await createOTestState({ label: "command-active-turn", applyEnv: false });
+  const state = await createAurotroneTestState({ label: "command-active-turn", applyEnv: false });
   onTestFinished(() => state.cleanup());
   const storePath = state.path("sessions.json");
   const target = { agentId: "main", storePath, sessionKey: "agent:main:telegram:group:g1" };
@@ -62,7 +62,7 @@ it("records a mid-turn exchange as context after the active turn settles", async
 });
 
 it("scopes the active-turn check to the store being written", async () => {
-  const state = await createOTestState({ label: "command-shared-key", applyEnv: false });
+  const state = await createAurotroneTestState({ label: "command-shared-key", applyEnv: false });
   onTestFinished(() => state.cleanup());
   const sessionKey = "agent:main:telegram:group:g2";
   const [busyStore, idleStore] = [state.path("busy.json"), state.path("idle.json")];
@@ -106,7 +106,7 @@ it("scopes the active-turn check to the store being written", async () => {
 });
 
 it("records once its own store's turn settles while another store stays busy", async () => {
-  const state = await createOTestState({ label: "command-own-store", applyEnv: false });
+  const state = await createAurotroneTestState({ label: "command-own-store", applyEnv: false });
   onTestFinished(() => state.cleanup());
   const sessionKey = "agent:main:telegram:group:g3";
   const [ownStore, otherStore] = [state.path("own.json"), state.path("other.json")];

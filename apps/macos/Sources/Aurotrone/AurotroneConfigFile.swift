@@ -2,9 +2,9 @@ import CoreFoundation
 import CryptoKit
 import Darwin
 import Foundation
-import OProtocol
+import AurotroneProtocol
 
-enum OConfigFile {
+enum AurotroneConfigFile {
     private struct ConfigReadIdentity: Equatable {
         let path: String
         let data: Data
@@ -51,7 +51,7 @@ enum OConfigFile {
     /// A missing file is an empty config; an existing unreadable or invalid file is not.
     static func loadDictIfReadable() -> [String: Any]? {
         self.fileLock.withLock {
-            let url = OPaths.configURL
+            let url = AurotronePaths.configURL
             var info = stat()
             if lstat(url.path, &info) != 0 {
                 return errno == ENOENT ? [:] : nil
@@ -84,7 +84,7 @@ enum OConfigFile {
             let output = AppHostedGatewayAuth.persisting(token: token, in: root ?? [:])
             guard self.saveDict(output, preserveExistingKeys: true, allowGatewayAuthMutation: true) else {
                 throw GatewayHostingError(message: "Could not save the local Gateway authentication token. " +
-                    "Check that \(OPaths.configURL.path) is writable, then retry setup.")
+                    "Check that \(AurotronePaths.configURL.path) is writable, then retry setup.")
             }
         }
     }
@@ -120,7 +120,7 @@ enum OConfigFile {
             if ProcessInfo.processInfo.isNixMode, !ProcessInfo.processInfo.isRunningTests {
                 return false
             }
-            let url = OPaths.configURL
+            let url = AurotronePaths.configURL
             var pathInfo = stat()
             let configMissing: Bool
             if lstat(url.path, &pathInfo) == 0 {
@@ -266,7 +266,7 @@ enum OConfigFile {
     }
 }
 
-extension OConfigFile {
+extension AurotroneConfigFile {
     private static func normalizedPluginConfigId(_ value: Any?) -> String? {
         (value as? String)?.nonEmpty?.lowercased()
     }
@@ -339,7 +339,7 @@ extension OConfigFile {
         return allow.isEmpty || allow.contains(pluginId)
     }
 
-    static func gatewayPort(root: [String: Any] = OConfigFile.loadDict()) -> Int? {
+    static func gatewayPort(root: [String: Any] = AurotroneConfigFile.loadDict()) -> Int? {
         guard let gateway = root["gateway"] as? [String: Any] else { return nil }
         if let number = gateway["port"] as? NSNumber, number.intValue > 0 {
             return number.intValue
@@ -385,7 +385,7 @@ extension OConfigFile {
     private static func initializeNativeSessionCatalogPreferences(_ root: inout [String: Any]) -> Bool {
         let bundle: Bundle? = if Bundle.main.bundleURL.pathExtension == "app" {
             Bundle.main.resourceURL
-                .map { $0.appendingPathComponent("O_O.bundle") }
+                .map { $0.appendingPathComponent("Aurotrone_Aurotrone.bundle") }
                 .flatMap(Bundle.init(url:))
         } else {
             Bundle.module
@@ -697,7 +697,7 @@ extension OConfigFile {
     private static func appendConfigAudit(event: String, fields: [String: Any]) {
         var record: [String: Any] = [
             "ts": ISO8601DateFormatter().string(from: Date()),
-            "source": "macos-o-config-file",
+            "source": "macos-aurotrone-config-file",
             "event": event,
             "pid": ProcessInfo.processInfo.processIdentifier,
             "argv": Array(ProcessInfo.processInfo.arguments.prefix(8)),
@@ -711,7 +711,7 @@ extension OConfigFile {
         var line = Data()
         line.append(data)
         line.append(0x0A)
-        let logURL = OPaths.stateDirURL
+        let logURL = AurotronePaths.stateDirURL
             .appendingPathComponent("logs", isDirectory: true)
             .appendingPathComponent(self.configAuditFileName, isDirectory: false)
         do {

@@ -9,11 +9,11 @@ import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { SQLITE_READONLY_CHILD_ARG } from "../infra/runtime-process-entrypoints.js";
 import { adoptPreparedLocation } from "../infra/sqlite-readonly-location-cleanup.js";
 import { runSqliteReadOnlyWorker } from "../infra/sqlite-readonly-worker.js";
-import { closeOAgentDatabasesAsync } from "../state/o-agent-db-lifecycle.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
-import { closeOStateDatabaseByPathAsync } from "../state/o-state-db-cache.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db-lifecycle.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db-cache.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { runDoctorHealthFlow } from "./doctor-health.js";
 
 const { mocks, createDoctorConfig } = await import("./doctor-health.test-support.js");
@@ -38,7 +38,7 @@ afterEach(() => {
 it.skipIf(process.platform !== "linux")(
   "joins Doctor's inspection child and database handles before rewriting both stores",
   () =>
-    withOTestState(
+    withAurotroneTestState(
       {
         scenario: "external-service",
         label: "doctor-health-nocow",
@@ -57,8 +57,8 @@ it.skipIf(process.platform !== "linux")(
         mocks.config.mockReturnValue(cfg);
         mocks.packageRoot.mockReturnValue(undefined);
         const openStores = () => [
-          openOStateDatabase(),
-          openOAgentDatabase({ agentId: "main" }),
+          openAurotroneStateDatabase(),
+          openAurotroneAgentDatabase({ agentId: "main" }),
         ];
         const seeded = openStores();
         for (const database of seeded) {
@@ -67,8 +67,8 @@ it.skipIf(process.platform !== "linux")(
           );
         }
         const paths = seeded.map((database) => database.path);
-        await closeOAgentDatabasesAsync(state.stateDir);
-        await closeOStateDatabaseByPathAsync(paths[0]!);
+        await closeAurotroneAgentDatabasesAsync(state.stateDir);
+        await closeAurotroneStateDatabaseByPathAsync(paths[0]!);
         const originalInodes = paths.map((pathname) => fs.statSync(pathname).ino);
         let readerClosed = false;
         let handles: typeof seeded = [];

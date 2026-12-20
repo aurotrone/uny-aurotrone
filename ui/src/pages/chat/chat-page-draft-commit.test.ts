@@ -50,7 +50,7 @@ class DraftCommitPane extends HTMLElement {
   }
 }
 
-customElements.define("o-chat-pane", DraftCommitPane);
+customElements.define("aurotrone-chat-pane", DraftCommitPane);
 
 afterEach(() => {
   childCommit = undefined;
@@ -63,12 +63,12 @@ it("keeps a route draft until its pane commits it", async () => {
   vi.stubGlobal("sessionStorage", createStorageMock());
   stubMatchMedia(false);
   window.history.replaceState({}, "", "/chat/main");
-  const page = document.createElement("o-chat-page");
+  const page = document.createElement("aurotrone-chat-page");
   const { replace } = setNavigationContext(page);
   page.data = { sessionKey: "agent:main:main" };
   document.body.append(page);
   await page.updateComplete;
-  const pane = page.querySelector<DraftCommitPane>("o-chat-pane")!;
+  const pane = page.querySelector<DraftCommitPane>("aurotrone-chat-pane")!;
   await pane.updateComplete;
   expect(pane.querySelector("textarea")?.value).toBe("Scoped Home draft");
 

@@ -1,10 +1,10 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { SqliteSchemaIssue } from "../infra/sqlite-schema-contract.js";
 import type { PreparedAgentDatabaseMigrationDiscovery } from "../infra/state-migrations.media-persistence-targets.js";
 import type { AgentDatabaseAdmissionRefusal } from "./agent-database-admission.js";
-import type { OSchemaVersions } from "./o-schema-versions.js";
-import type { OStateSchemaReadAdmission } from "./o-state-db-contract.js";
-import type { OExternalStateOwnership } from "./o-state-ownership.js";
+import type { AurotroneSchemaVersions } from "./aurotrone-schema-versions.js";
+import type { AurotroneStateSchemaReadAdmission } from "./aurotrone-state-db-contract.js";
+import type { AurotroneExternalStateOwnership } from "./aurotrone-state-ownership.js";
 
 export type AgentDatabasePreflightStats = {
   schemaProcessCount: number;
@@ -14,7 +14,7 @@ export type AgentDatabasePreflightStats = {
   agentPreflightMs?: number;
 };
 
-export type IncompatibleODatabase = {
+export type IncompatibleAurotroneDatabase = {
   kind: "agent" | "state";
   path: string;
   agentId?: string;
@@ -24,7 +24,7 @@ export type IncompatibleODatabase = {
   readerFloor?: number;
 };
 
-export type IndeterminateODatabase = {
+export type IndeterminateAurotroneDatabase = {
   kind: "agent" | "state";
   path: string;
   reason: string;
@@ -41,50 +41,50 @@ export type DeferredStateSchemaPublication = {
   message: string;
 };
 
-export type ODatabaseSchemaPreflight = {
-  incompatible: IncompatibleODatabase[];
-  indeterminate: IndeterminateODatabase[];
+export type AurotroneDatabaseSchemaPreflight = {
+  incompatible: IncompatibleAurotroneDatabase[];
+  indeterminate: IndeterminateAurotroneDatabase[];
   agentRefusals?: AgentDatabaseAdmissionRefusal[];
-  pendingMigrations?: Omit<IncompatibleODatabase, "writerAppVersion">[];
+  pendingMigrations?: Omit<IncompatibleAurotroneDatabase, "writerAppVersion">[];
   readReadyAgentPaths?: string[];
   deferredSchemaPublications?: DeferredStateSchemaPublication[];
 };
 
-export type OStateSchemaPreflightResult = {
+export type AurotroneStateSchemaPreflightResult = {
   databasePath: string;
   foundVersion: number | null;
   contentVersion?: number;
   deferredPublication?: DeferredStateSchemaPublication;
   issues: SqliteSchemaIssue[];
-  ownership: OExternalStateOwnership | null;
+  ownership: AurotroneExternalStateOwnership | null;
   reason?: string;
   requiresWrite: boolean;
-  schema: "o.state-schema-preflight.v1";
+  schema: "aurotrone.state-schema-preflight.v1";
   status: "exact" | "startup-repairable" | "migration-required" | "incompatible" | "indeterminate";
   targetVersion: number;
 };
 
-export type OAgentSchemaPreflightResult = Omit<
-  OStateSchemaPreflightResult,
+export type AurotroneAgentSchemaPreflightResult = Omit<
+  AurotroneStateSchemaPreflightResult,
   "schema" | "ownership" | "status"
 > & {
-  schema: "o.agent-schema-preflight.v1";
+  schema: "aurotrone.agent-schema-preflight.v1";
   agentId: string;
   status: "exact" | "incompatible" | "indeterminate";
 };
 
-export type ODatabaseSchemaPreflightOperation =
+export type AurotroneDatabaseSchemaPreflightOperation =
   | "doctor"
   | "gateway-restart"
   | "gateway-startup";
 
 export type StartupStateSchemaReader = () =>
   | ReturnType<
-      typeof import("./o-agent-schema-inspection-worker.js").createAgentSchemaInspectionWorker
+      typeof import("./aurotrone-agent-schema-inspection-worker.js").createAgentSchemaInspectionWorker
     >
   | undefined;
 
-export type ODatabasePreflightOptions = {
+export type AurotroneDatabasePreflightOptions = {
   takeStateSchemaReader?: StartupStateSchemaReader;
   env: NodeJS.ProcessEnv;
   onAgentDatabaseChecked?: (candidates: number) => Promise<void>;
@@ -97,7 +97,7 @@ export type ODatabasePreflightOptions = {
   signal?: AbortSignal;
   preserveSourceArtifacts?: boolean;
   skipCorruptAgentStores?: boolean;
-  supportedVersions?: OSchemaVersions;
+  supportedVersions?: AurotroneSchemaVersions;
   verifyCurrentSchemaShape?: boolean;
   requireStartupMigrationReadiness?: boolean;
   reuseStartupSchemaPreparation?: boolean;
@@ -109,23 +109,23 @@ export type ODatabasePreflightOptions = {
   configuredAgentDatabaseCandidatePaths?: readonly string[];
   nativeAgentDatabaseOwners?: ReadonlyMap<string, string | undefined>;
   inspectHeldAgentDatabaseTargets?: readonly { agentId: string; path: string }[];
-  agentAdmissionConfig?: OConfig;
-  openStateSchemaReadAdmission?: OStateSchemaReadAdmission;
+  agentAdmissionConfig?: AurotroneConfig;
+  openStateSchemaReadAdmission?: AurotroneStateSchemaReadAdmission;
 };
 
-export type ODatabaseReadinessOptions = {
+export type AurotroneDatabaseReadinessOptions = {
   takeStateSchemaReader?: StartupStateSchemaReader;
   env: NodeJS.ProcessEnv;
   onAgentInspection?: (stats: AgentDatabasePreflightStats) => void;
-  onRegisteredAgentDatabases?: ODatabasePreflightOptions["onRegisteredAgentDatabases"];
+  onRegisteredAgentDatabases?: AurotroneDatabasePreflightOptions["onRegisteredAgentDatabases"];
 } & (
   | {
       operation: "doctor";
       configuredAgentDatabaseTargets: readonly { agentId: string; path: string }[];
-      config?: OConfig;
+      config?: AurotroneConfig;
       onDeferredSchemaPublication?: (publication: DeferredStateSchemaPublication) => void;
-      onVerified?: (schemas: ODatabaseSchemaPreflight) => void;
+      onVerified?: (schemas: AurotroneDatabaseSchemaPreflight) => void;
     }
-  | { operation: "gateway-restart"; config?: OConfig }
-  | { operation: "gateway-startup"; config: OConfig }
+  | { operation: "gateway-restart"; config?: AurotroneConfig }
+  | { operation: "gateway-startup"; config: AurotroneConfig }
 );

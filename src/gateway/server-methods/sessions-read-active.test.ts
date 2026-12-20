@@ -17,7 +17,7 @@ import {
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
 import { resolvePhysicalSessionStorePath } from "../../config/sessions/session-store-path.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { emitAgentEventForRunContext, resetAgentEventsForTest } from "../../infra/agent-events.js";
 import { registerAgentRunCapacityWait } from "../../infra/agent-run-capacity-wait.js";
 import {
@@ -34,8 +34,8 @@ import {
 } from "../../sessions/session-controller.js";
 import * as controllerState from "../../sessions/session-controller.state.js";
 import { rpcSourceTesting } from "../../sessions/session-lifecycle-admission.test-support.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { registerChatAbortController } from "../chat-abort.js";
 import { observeSessionRowBackfill } from "../session-row-backfill.test-support.js";
 import { getSessionRowProjection } from "../session-row-projection-access.js";
@@ -56,7 +56,7 @@ import {
 import { addReadSubagent, sessionReader } from "./sessions-read-fixture.test-support.js";
 
 function sourceRegistrar(
-  config: OConfig,
+  config: AurotroneConfig,
   storePathFor = (agentId: string) => resolvePhysicalSessionStorePath({ agentId }, config),
 ) {
   return async (
@@ -129,8 +129,8 @@ afterEach(async () => {
 });
 
 it("selects current work before pagination and represents an isolated cron run once", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
-    const config: OConfig = {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    const config: AurotroneConfig = {
       agents: { entries: { main: {}, work: {} } },
     };
     setRuntimeConfigSnapshot(config);
@@ -251,8 +251,8 @@ it("selects current work before pagination and represents an isolated cron run o
 });
 
 it("pages working child agents ahead of newer finished sessions within the parent scope", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
-    const config: OConfig = { agents: { entries: { main: {}, work: {} } } };
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    const config: AurotroneConfig = { agents: { entries: { main: {}, work: {} } } };
     setRuntimeConfigSnapshot(config);
     const { context, list } = sessionReader(config);
     const parent = "agent:main:dashboard:parent";
@@ -337,8 +337,8 @@ it("pages working child agents ahead of newer finished sessions within the paren
 });
 
 it("derives archived coordinator work only from visible descendants at every depth", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
-    const config: OConfig = { agents: { entries: { main: {} } } };
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    const config: AurotroneConfig = { agents: { entries: { main: {} } } };
     setRuntimeConfigSnapshot(config);
     const parent = "agent:main:dashboard:parent";
     const now = Date.now();
@@ -394,8 +394,8 @@ it("derives archived coordinator work only from visible descendants at every dep
 });
 
 it("wakes both filtered child windows at a visible descendant's registration deadline", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
-    const config: OConfig = { agents: { entries: { main: {} } } };
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    const config: AurotroneConfig = { agents: { entries: { main: {} } } };
     setRuntimeConfigSnapshot(config);
     const started = Date.now();
     const expires = started + 2 * 60 * 60 * 1000;
@@ -451,8 +451,8 @@ it("wakes both filtered child windows at a visible descendant's registration dea
 it.each(["global", "unknown"] as const)(
   "keeps %s activity with its agent when physical stores share a session ID",
   async (sessionKey) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
-      const config: OConfig = {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+      const config: AurotroneConfig = {
         agents: { entries: { main: {}, ops: {} } },
         session: { scope: "global", store: state.statePath("{agentId}.sqlite") },
       };
@@ -515,10 +515,10 @@ it.each(["global", "unknown"] as const)(
 it.for(["global", "unknown"] as const)(
   "keeps active %s owners and their physical transcript, board, and sharing rows distinct",
   async (sentinel, { signal }) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const now = Date.now();
       const agents = ["main", "ops", "research", "private"] as const;
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         session: { scope: "global", store: state.statePath("{agentId}.sqlite") },
         agents: { entries: Object.fromEntries(agents.map((id) => [id, {}])) },
       };
@@ -531,7 +531,7 @@ it.for(["global", "unknown"] as const)(
       for (const [index, agentId] of agents.entries()) {
         const sessionId = `${sentinel}-${agentId}`;
         const storePath = storePathFor(agentId);
-        openOAgentDatabase({ agentId, path: storePath });
+        openAurotroneAgentDatabase({ agentId, path: storePath });
         const scope = { agentId, storePath, sessionKey: sentinel };
         const entry = await upsertSessionEntryCore(scope, {
           sessionId,
@@ -718,7 +718,7 @@ it.for(["global", "unknown"] as const)(
 it.each([{ activeMinutes: 1 }, { activeOnly: true }])(
   "reuses resident rows across concurrent filtered requests: %j",
   async (filter: SessionsListParams) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const { clock, config } = await seedSessionsWithActivityTimes();
       const context = requestContext(config);
       await sourceRegistrar(config)("active-run", "agent:main:active", "main-active");
@@ -743,7 +743,7 @@ it.each([{ activeMinutes: 1 }, { activeOnly: true }])(
 it.each(["settled", "replaced"] as const)(
   "refills active work after the selected run is %s during projection",
   async (transition) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const config = await seedSessions();
       const context = requestContext(config);
       const { list } = sessionReader(config, "viewer@example.com", context);
@@ -799,7 +799,7 @@ it.each(["settled", "replaced"] as const)(
 it.each([false, true])(
   "refreshes the active model across aliased keys after list projection yields (known=%s)",
   async (known) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const config = await seedSessions();
       const context = requestContext(config);
       const sessionKey = "agent:main:active";
@@ -838,7 +838,7 @@ it.each(
 )(
   "reconciles a completed fallback during projection ($selection selection, $storedStatus status)",
   async ({ selection, storedStatus }) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const config = await seedSessions();
       config.agents = {
         ...config.agents,

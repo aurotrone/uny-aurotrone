@@ -14,8 +14,8 @@ import { resolveControlUiPaths } from "./browser.ts";
 import { canReloadControlUiDocument } from "./document-reload-guard.ts";
 import { trackForegroundActivity } from "./foreground-activity.ts";
 
-const RELOAD_GUARD_STORAGE_KEY = "o.controlUi.staleChunkReloadBuildId";
-const RENDER_RELOAD_STORAGE_KEY = "o.controlUi.renderErrorReloadAttempted";
+const RELOAD_GUARD_STORAGE_KEY = "aurotrone.controlUi.staleChunkReloadBuildId";
+const RENDER_RELOAD_STORAGE_KEY = "aurotrone.controlUi.renderErrorReloadAttempted";
 const ATTEMPT_COOLDOWN_MS = 5_000;
 const DOCUMENT_PROBE_TIMEOUT_MS = 10_000;
 const BUILD_RELOAD_JITTER_MS = 2_000;
@@ -97,7 +97,7 @@ export async function retryFailedControlUiImport<T>(
 }
 
 export function reloadControlUiDocument(url = new URL(window.location.href)): void {
-  url.searchParams.set("o_mount_recovery", String(Date.now()));
+  url.searchParams.set("aurotrone_mount_recovery", String(Date.now()));
   window.location.replace(url.href);
 }
 
@@ -121,7 +121,7 @@ function probeControlUiDocument(): Promise<{ sameBuild: boolean } | null> {
     try {
       const response = await fetch(controlUiDocumentUrl(), {
         cache: "no-store",
-        headers: { "X-O-Reachability-Probe": "1" },
+        headers: { "X-Aurotrone-Reachability-Probe": "1" },
         redirect: "manual",
         signal: controller.signal,
       });
@@ -475,7 +475,7 @@ export function installMissingStylesheetRecovery(): () => void {
 
   function checkStylesheet() {
     if (
-      getComputedStyle(document.documentElement).getPropertyValue("--o-css-ok").trim() ===
+      getComputedStyle(document.documentElement).getPropertyValue("--aurotrone-css-ok").trim() ===
       "1"
     ) {
       return;

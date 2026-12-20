@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { racePromiseWithAbortSignal } from "../../infra/abort-signal.js";
 import { withTimeout } from "../../infra/fs-safe.js";
-import { resolvePreferredOTmpDir } from "../../infra/tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../../infra/tmp-aurotrone-dir.js";
 import type { CommandOptions, SpawnResult } from "../../process/exec.js";
 import { withGitProcessOperation } from "../../process/spawn-diagnostics.js";
 import { createPendingPromiseTracker } from "../../shared/pending-promises.js";
@@ -238,7 +238,7 @@ export function createWorkerWorkspaceActions(
     });
     request.authorize?.();
     const temporaryDirectory = await fs.mkdtemp(
-      path.join(resolvePreferredOTmpDir(), "o-worker-workspace-sync-"),
+      path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-worker-workspace-sync-"),
     );
     try {
       const receiverContext = {
@@ -455,7 +455,7 @@ export function createWorkerWorkspaceActions(
       "Worker tunnel did not reconnect within the workspace reconciliation timeout",
     );
     const temporaryDirectory = await fs.mkdtemp(
-      path.join(resolvePreferredOTmpDir(), "o-worker-workspace-reconcile-"),
+      path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-worker-workspace-reconcile-"),
     );
     const stagingRoot = path.join(temporaryDirectory, "staging");
     const manifestRoot = path.join(temporaryDirectory, "manifests");

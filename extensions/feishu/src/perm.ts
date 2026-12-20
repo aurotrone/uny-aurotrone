@@ -1,5 +1,5 @@
 import { Type } from "typebox";
-import type { OPluginApi } from "../runtime-api.js";
+import type { AurotronePluginApi } from "../runtime-api.js";
 import { assertFeishuApiSuccess } from "./api-response.js";
 import { registerFeishuTool } from "./tool-registration.js";
 import { feishuExternalToolResult as jsonResult, unknownToolActionResult } from "./tool-result.js";
@@ -30,7 +30,7 @@ const Permission = Type.Union([
   Type.Literal("full_access"),
 ]);
 
-export function registerFeishuPermTools(api: OPluginApi) {
+export function registerFeishuPermTools(api: AurotronePluginApi) {
   registerFeishuTool(api, {
     family: "perm",
     name: "feishu_perm",

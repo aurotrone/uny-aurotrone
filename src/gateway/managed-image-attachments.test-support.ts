@@ -13,11 +13,11 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import type { ReplyMediaAttachment } from "../auto-reply/reply-payload.js";
 import * as brokerReply from "../infra/sqlite-worker-broker-reply.js";
 import {
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
-import { closeOStateDatabaseByPathAsync } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import {
   insertManagedImageRecord,
   MANAGED_OUTGOING_ORIGINALS_SUBDIR,
@@ -179,17 +179,17 @@ export async function requireManagedOriginalPath(
 
 export function prepareAgentSessionStore(stateDir: string, agentId: string): void {
   const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
-  openOAgentDatabase({ agentId, env });
-  closeOAgentDatabasesForTest();
+  openAurotroneAgentDatabase({ agentId, env });
+  closeAurotroneAgentDatabasesForTest();
 }
 
 export async function prepareManagedSessionStore(stateDir: string): Promise<string> {
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
   const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
   const storePath = path.join(stateDir, "sessions.sqlite");
   const scope = { agentId: "main", env, sessionKey: "agent:main:main", storePath };
   await replaceTestSessionEntry(scope, { sessionId: "sess-1", updatedAt: Date.now() });
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
   const { loadExactSessionEntryReadOnlyResult } =
     await import("../config/sessions/session-accessor.sqlite-entry-availability.js");
   expect(loadExactSessionEntryReadOnlyResult(scope)).toMatchObject({
@@ -213,10 +213,10 @@ export function usePreparedManagedImageState(params: {
   const suiteDirs = useAutoCleanupTempDirTracker((cleanup) =>
     afterAll(async () => {
       if (stateDir) {
-        await closeOStateDatabaseByPathAsync(
-          resolveOStateSqlitePath({ AUROTRONE_STATE_DIR: stateDir }),
+        await closeAurotroneStateDatabaseByPathAsync(
+          resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: stateDir }),
         );
-        closeOAgentDatabasesForTest();
+        closeAurotroneAgentDatabasesForTest();
       }
       cleanup();
     }),

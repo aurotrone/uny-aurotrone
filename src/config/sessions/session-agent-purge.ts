@@ -1,10 +1,10 @@
 import { isMainThread } from "node:worker_threads";
-import { readOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import {
   captureAgentDeletionDatabaseExecution,
-  supportsOAgentDatabaseExecution,
-} from "../../state/o-agent-execution.js";
+  supportsAurotroneAgentDatabaseExecution,
+} from "../../state/aurotrone-agent-execution.js";
 import { publishSessionStateArchives } from "./session-accessor.sqlite-archive-store.js";
 import { materializeSessionStateDeletePlans } from "./session-accessor.sqlite-archive.js";
 import type {
@@ -64,7 +64,7 @@ export async function purgeDeletedAgentSessionEntries(
   );
   const database = { ...toDatabaseOptions(resolved), path: resolved.path };
   const execution =
-    isMainThread && supportsOAgentDatabaseExecution(database)
+    isMainThread && supportsAurotroneAgentDatabaseExecution(database)
       ? await captureAgentDeletionDatabaseExecution(database)
       : undefined;
   const selection = {
@@ -95,7 +95,7 @@ export async function purgeDeletedAgentSessionEntries(
       : await runExclusiveSqliteSessionWrite(
           resolved,
           async () =>
-            prepareSessionAgentPurgeInDatabase(openOAgentDatabase(database), selection),
+            prepareSessionAgentPurgeInDatabase(openAurotroneAgentDatabase(database), selection),
           "session.agent-purge.prepare",
         );
     execution?.assertCurrent();
@@ -141,7 +141,7 @@ export async function purgeDeletedAgentSessionEntries(
                       );
                       const publish = prepareCommittedSessionEntryRemovals(
                         resolved.agentId,
-                        readOAgentDatabaseIdentity(current).identity,
+                        readAurotroneAgentDatabaseIdentity(current).identity,
                         prepared.entryRemovals,
                       );
                       assertCurrent();

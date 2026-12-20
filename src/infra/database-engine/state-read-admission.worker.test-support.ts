@@ -6,22 +6,22 @@ import { legacySessionMigrationReadOperations } from "../../config/sessions/lega
 import {
   ensureStatePostgresFragment,
   openExistingStatePostgresConnection,
-} from "../../state/o-state-db-engine.js";
-import { openExistingOStateWriter } from "../../state/o-state-db-existing-write.js";
-import { withOStateReadOnlyLocation } from "../../state/o-state-db-read-connection.js";
+} from "../../state/aurotrone-state-db-engine.js";
+import { openExistingAurotroneStateWriter } from "../../state/aurotrone-state-db-existing-write.js";
+import { withAurotroneStateReadOnlyLocation } from "../../state/aurotrone-state-db-read-connection.js";
 import {
   tableExists,
   readTableColumns,
   tablePrimaryKeyColumns,
-} from "../../state/o-state-db-schema-helpers.js";
-import { PostgresSchemaAdmissionUnavailableError } from "../../state/o-state-db-schema-version.js";
+} from "../../state/aurotrone-state-db-schema-helpers.js";
+import { PostgresSchemaAdmissionUnavailableError } from "../../state/aurotrone-state-db-schema-version.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../../state/o-state-db.js";
-import { getOStateFeatureSchemaSql } from "../../state/o-state-feature-schema.js";
-import { postgresStateReadSnapshot } from "../../state/o-state-postgres-snapshot-context.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../../state/aurotrone-state-db.js";
+import { getAurotroneStateFeatureSchemaSql } from "../../state/aurotrone-state-feature-schema.js";
+import { postgresStateReadSnapshot } from "../../state/aurotrone-state-postgres-snapshot-context.js";
 import { ensureUserBackgroundSchema } from "../../state/user-background.store.js";
 import { isPostgresSqlConnection } from "../sql-connection.js";
 import { withSqliteDatabaseAdmissionExchange } from "../sqlite-database-admission-context.js";
@@ -62,7 +62,7 @@ const admissionPort = (initial as { admissionPort?: unknown })?.admissionPort;
 if (!(admissionPort instanceof MessagePort)) {
   throw new Error("State admission fixture requires its owner's relay");
 }
-const statements = channel("o.database.statement");
+const statements = channel("aurotrone.database.statement");
 let callbackCalls = 0;
 let transactions = 0;
 let paused = false;
@@ -171,7 +171,7 @@ try {
                   }
                 }
                 if (input.operation) {
-                  const database = openOStateDatabase({ env: input.environment });
+                  const database = openAurotroneStateDatabase({ env: input.environment });
                   statements.subscribe(listener);
                   if (input.operation === "ensure") {
                     ensureUserBackgroundSchema({ env: input.environment });
@@ -180,10 +180,10 @@ try {
                       .get();
                   }
                   if (input.operation === "existing-write") {
-                    const writer = openExistingOStateWriter(
+                    const writer = openExistingAurotroneStateWriter(
                       { path: input.path, env: input.environment },
                       {
-                        schemaSql: getOStateFeatureSchemaSql("config_machine_state"),
+                        schemaSql: getAurotroneStateFeatureSchemaSql("config_machine_state"),
                         operationLabel: "fixture.existing-write",
                       },
                     );
@@ -200,7 +200,7 @@ try {
                     }
                   }
                   if (input.operation === "write") {
-                    return runOStateWriteTransaction(
+                    return runAurotroneStateWriteTransaction(
                       ({ db }) => {
                         callbackCalls++;
                         return { present: tableExists(db, "config_machine_state") };
@@ -208,7 +208,7 @@ try {
                       { database, env: input.environment },
                     );
                   }
-                  return runOStateWriteTransaction(
+                  return runAurotroneStateWriteTransaction(
                     ({ db }) => {
                       callbackCalls++;
                       db.prepare("SELECT 1 AS fixture_checkpoint").get();
@@ -228,7 +228,7 @@ try {
                   );
                 }
                 statements.subscribe(listener);
-                return withOStateReadOnlyLocation(
+                return withAurotroneStateReadOnlyLocation(
                   ({ db }) => {
                     callbackCalls++;
                     if (input.throwFromCallback) {
@@ -280,7 +280,7 @@ try {
   });
 } finally {
   statements.unsubscribe(listener);
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   admissionPort.close();
   port.close();
 }

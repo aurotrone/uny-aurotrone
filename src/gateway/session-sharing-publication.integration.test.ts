@@ -15,7 +15,7 @@ import { bindGatewayContextResolver } from "../plugins/runtime/gateway-request-s
 import { withSessionTurn } from "../sessions/session-controller.admission.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { prepareGatewayRecipientProfile } from "./expected-profile.js";
 import { operatorSessionCap, resolveGatewayOperatorRoleActor } from "./operator-role-policy.js";
 import { createOperatorRecoveryFixture } from "./operator-run-recovery.test-support.js";
@@ -45,7 +45,7 @@ it.each([
 ] as const)(
   "admitted work finishes after sharing publication; the next start checks current access: %s",
   async (change) => {
-    await withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
       const ctx = createContext();
       ctx.getSessionEventSubscriberConnIds = () => new Set();
       const profile = ensureProfileForEmail("member@example.test");

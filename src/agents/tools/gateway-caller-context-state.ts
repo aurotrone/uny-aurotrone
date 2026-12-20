@@ -6,7 +6,7 @@ export type GatewayToolCallerModelSource = Readonly<{
 }>;
 
 // Source-hosted Gateways and built plugins must consume the same admitted caller.
-const key = Symbol.for("o.gatewayToolCaller");
+const key = Symbol.for("aurotrone.gatewayToolCaller");
 const source = new AsyncContext<GatewayToolCallerModelSource>(key);
 
 export function createGatewayToolCallerStorage<T extends GatewayToolCallerModelSource>() {

@@ -99,7 +99,7 @@ const unreadable = {
   stdout: "",
   status: 3,
   signal: null,
-  stderr: JSON.stringify({ code: "EACCES", path: "/Users/jdoe/acme/state/o.sqlite" }),
+  stderr: JSON.stringify({ code: "EACCES", path: "/Users/jdoe/acme/state/aurotrone.sqlite" }),
 };
 
 it.each([
@@ -111,7 +111,7 @@ it.each([
     vi.spyOn(childProcess, "spawnSync").mockReturnValue(result);
     let failure: unknown;
     try {
-      probeSqliteDatabaseHeaders(["/Users/jdoe/acme/state/o.sqlite"]);
+      probeSqliteDatabaseHeaders(["/Users/jdoe/acme/state/aurotrone.sqlite"]);
     } catch (error) {
       failure = error;
     }

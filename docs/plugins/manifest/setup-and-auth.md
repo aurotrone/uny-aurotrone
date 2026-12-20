@@ -143,11 +143,11 @@ Use `setup` for metadata that setup and onboarding need before runtime loads.
 | `providers`        | `object[]` | Provider setup descriptors.                                                                                                                                                                          |
 | `cliBackends`      | `string[]` | Setup-time backend ids. Top-level `cliBackends` still describes CLI inference backends.                                                                                                              |
 | `configMigrations` | `string[]` | Config migration ids owned by this plugin's setup surface.                                                                                                                                           |
-| `requiresRuntime`  | `boolean`  | `true`: setup also runs `setup-api`. `false`: descriptors are sufficient, and Aurotrone never runs `setup-api` or `o.setupEntry` (shipping one causes a diagnostic). Omitted: legacy fallback. |
+| `requiresRuntime`  | `boolean`  | `true`: setup also runs `setup-api`. `false`: descriptors are sufficient, and Aurotrone never runs `setup-api` or `aurotrone.setupEntry` (shipping one causes a diagnostic). Omitted: legacy fallback. |
 
 Keep normalized `setup.providers[].id` and `setup.cliBackends[]` values unique across plugins. Ambiguous ownership blocks setup lookup.
 
-Without an explicit `o.setupEntry`, Aurotrone looks for `setup-api` at the package root or in package-local `dist/`. Diagnostics report providers or CLI backends that `setup-api` registers without a matching manifest declaration.
+Without an explicit `aurotrone.setupEntry`, Aurotrone looks for `setup-api` at the package root or in package-local `dist/`. Diagnostics report providers or CLI backends that `setup-api` registers without a matching manifest declaration.
 
 `setup.providers[].authMethods` can produce simple setup choices when there is no setup entry or `requiresRuntime` is `false`. Use `providerAuthChoices` for custom labels, CLI flags, onboarding scope, and assistant metadata.
 

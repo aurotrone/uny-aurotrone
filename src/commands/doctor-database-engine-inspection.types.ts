@@ -1,10 +1,10 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { DatabaseStoreDiagnostic } from "../infra/database-engine/diagnostics.js";
 import type { BackupEngine } from "../infra/database-engine/physical-store.js";
 import type { DatabaseEngineFamily, DatabaseEngineId } from "../infra/database-engine/types.js";
 
 export type DoctorDatabaseEngineInspectionInput = {
-  config: OConfig;
+  config: AurotroneConfig;
   stateDir: string;
   env: NodeJS.ProcessEnv;
 };

@@ -2,9 +2,9 @@ import { gunzipSync } from "node:zlib";
 import {
   captureChannelReadAuthority,
   captureEffectAuthority,
-} from "o/plugin-sdk/fetch-runtime";
-import { clampTimerTimeoutMs, resolveTimerTimeoutMs } from "o/plugin-sdk/number-runtime";
-import { readResponseWithLimit } from "o/plugin-sdk/response-limit-runtime";
+} from "aurotrone/plugin-sdk/fetch-runtime";
+import { clampTimerTimeoutMs, resolveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
+import { readResponseWithLimit } from "aurotrone/plugin-sdk/response-limit-runtime";
 import { getDiscordEndpointRuntime, type DiscordEndpointRuntime } from "../endpoint-runtime.js";
 import { captureDiscordRequestAuthority } from "./request-authority.js";
 import { serializeRequestBody, type RequestData } from "./rest-body.js";

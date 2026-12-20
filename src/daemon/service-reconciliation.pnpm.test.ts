@@ -17,7 +17,7 @@ it.each([false, true])(
     const home = path.join(f.env.HOME!, "pnpm");
     const globalRoot = path.join(home, "global/v11");
     const project = path.join(globalRoot, "active");
-    const activeRoot = path.join(project, "node_modules/o");
+    const activeRoot = path.join(project, "node_modules/aurotrone");
     await fs.mkdir(activeRoot, { recursive: true });
     await fs.writeFile(
       path.join(activeRoot, "package.json"),
@@ -32,7 +32,7 @@ it.each([false, true])(
     const oldGlobal = foreign ? path.join(f.env.HOME!, "foreign/global/v11") : globalRoot;
     const retired = path.join(
       oldGlobal,
-      "active/node_modules/.pnpm/o@2026.8.35/node_modules/o",
+      "active/node_modules/.pnpm/aurotrone@2026.8.35/node_modules/aurotrone",
     );
     f.command.programArguments = ["/usr/bin/node", path.join(retired, "dist/index.js"), "gateway"];
     await fs.writeFile(f.sourcePath, buildSystemdUnit(f.command));

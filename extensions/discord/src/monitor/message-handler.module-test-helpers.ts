@@ -1,4 +1,4 @@
-import type { MockFn } from "o/plugin-sdk/plugin-test-runtime";
+import type { MockFn } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { afterEach, beforeEach, vi } from "vitest";
 import * as preflightRuntime from "./message-handler.preflight.js";
 import { processDiscordMessage } from "./message-handler.process.js";

@@ -59,7 +59,7 @@ const gatewayConfigCheck: CoreHealthCheck = {
       findings.push({
         checkId: "core/doctor/gateway-config",
         category: "fix-now",
-        docsUrl: "https://docs.o.ai/gateway/configuration",
+        docsUrl: "https://docs.aurotrone.ai/gateway/configuration",
         severity: "warning",
         message: "gateway.mode is unset; gateway start will be blocked.",
         path: "gateway.mode",
@@ -71,7 +71,7 @@ const gatewayConfigCheck: CoreHealthCheck = {
       findings.push({
         checkId: "core/doctor/gateway-config",
         category: "fix-now",
-        docsUrl: "https://docs.o.ai/gateway/configuration",
+        docsUrl: "https://docs.aurotrone.ai/gateway/configuration",
         severity: "warning",
         message:
           "gateway.auth.token and gateway.auth.password are both configured while gateway.auth.mode is unset; auth selection is ambiguous.",
@@ -95,7 +95,7 @@ const commandOwnerCheck: CoreHealthCheck = {
       {
         checkId: "core/doctor/command-owner",
         category: "recommended",
-        docsUrl: "https://docs.o.ai/tools/slash-commands",
+        docsUrl: "https://docs.aurotrone.ai/tools/slash-commands",
         severity: "info",
         message:
           "No command owner is configured. Owner-only commands (/diagnostics, /export-trajectory, /config, exec approvals) have no allowed sender.",
@@ -122,7 +122,7 @@ const hooksModelCheck: CoreHealthCheck = {
       const finding: HealthFinding = {
         checkId: "core/doctor/hooks-model",
         category: "fix-now",
-        docsUrl: "https://docs.o.ai/automation/cron-jobs/gmail",
+        docsUrl: "https://docs.aurotrone.ai/automation/cron-jobs/gmail",
         severity: "warning",
         path: "hooks.gmail.model",
         message:
@@ -158,7 +158,7 @@ const legacyStateCheck: CoreHealthCheck = {
       ...detected.preview.map((line): HealthFinding => ({
         checkId: "core/doctor/legacy-state",
         category: "fix-now",
-        docsUrl: "https://docs.o.ai/cli/doctor/state-migrations",
+        docsUrl: "https://docs.aurotrone.ai/cli/doctor/state-migrations",
         severity: "warning",
         message: line.replace(/^- /, ""),
         path: detected.stateDir,
@@ -167,7 +167,7 @@ const legacyStateCheck: CoreHealthCheck = {
       ...detected.warnings.map((warning): HealthFinding => ({
         checkId: "core/doctor/legacy-state",
         category: "fix-now",
-        docsUrl: "https://docs.o.ai/cli/doctor/state-migrations",
+        docsUrl: "https://docs.aurotrone.ai/cli/doctor/state-migrations",
         severity: "warning",
         message: warning,
         path: detected.stateDir,
@@ -292,7 +292,7 @@ const openAIOAuthTlsCheck: CoreHealthCheck = {
       noteTextToFinding({
         checkId: "core/doctor/oauth-tls",
         category: "fix-now",
-        docsUrl: "https://docs.o.ai/help/troubleshooting",
+        docsUrl: "https://docs.aurotrone.ai/help/troubleshooting",
         severity: "warning",
         text: fix,
       }),
@@ -315,7 +315,7 @@ const legacyWhatsAppCrontabCheck: CoreHealthCheck = {
       noteTextToFinding({
         checkId: "core/doctor/legacy-whatsapp-crontab",
         category: "recommended",
-        docsUrl: "https://docs.o.ai/cli/doctor/checks",
+        docsUrl: "https://docs.aurotrone.ai/cli/doctor/checks",
         severity: "warning",
         text: warning,
       }),
@@ -384,7 +384,7 @@ const telegramGeneralTopicConversationsCheck: CoreHealthCheck = {
     return repairs.map((repair) => ({
       checkId: TELEGRAM_GENERAL_TOPIC_CONVERSATIONS_CHECK_ID,
       category: "fix-now",
-      docsUrl: "https://docs.o.ai/channels/telegram",
+      docsUrl: "https://docs.aurotrone.ai/channels/telegram",
       severity: "warning" as const,
       message: `Agent ${repair.agentId} has a stale Telegram General-topic conversation identity.`,
       target: repair.agentId,
@@ -431,7 +431,7 @@ const gatewayPlatformNotesCheck: CoreHealthCheck = {
       noteTextToFinding({
         checkId: "core/doctor/gateway-services/platform-notes",
         category: "recommended",
-        docsUrl: "https://docs.o.ai/cli/doctor/recovery",
+        docsUrl: "https://docs.aurotrone.ai/cli/doctor/recovery",
         severity: "warning",
         text: warning,
       }),
@@ -536,7 +536,7 @@ function unavailableSkillToFinding(skill: SkillStatusEntry): HealthFinding {
   return {
     checkId: "core/doctor/skills-readiness",
     category: "recommended",
-    docsUrl: "https://docs.o.ai/tools/skills",
+    docsUrl: "https://docs.aurotrone.ai/tools/skills",
     severity: "warning",
     message: `${skill.name} is allowed but unavailable: ${formatMissingSkillSummary(skill)}.`,
     path: skillReadinessPath(skill),
@@ -606,7 +606,7 @@ const workspaceSuggestionsCheck: CoreHealthCheck = {
           noteTextToFinding({
             checkId: "core/doctor/workspace-suggestions",
             category: "recommended",
-            docsUrl: "https://docs.o.ai/concepts/agent-workspace",
+            docsUrl: "https://docs.aurotrone.ai/concepts/agent-workspace",
             severity: "info",
             text: `${prefix}${text}`,
             ...(labelAgent ? { target: agentId } : {}),

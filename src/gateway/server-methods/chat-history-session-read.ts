@@ -8,7 +8,7 @@ import type {
   ChatHistoryPageParams,
 } from "../../config/sessions/session-history-types.js";
 import { readSessionHistoryPageInWorker } from "../../config/sessions/session-history-worker-runtime.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { measureDiagnosticsTimelineSpan } from "../../infra/diagnostics-timeline.js";
 import { isIncognitoSessionKey, scopeLegacySessionKeyToAgent } from "../../routing/session-key.js";
 import { prepareChatHistoryResponsePage } from "../chat-history-response-page.js";
@@ -59,7 +59,7 @@ export function buildUnsavedHistoryRow({
 export async function readChatHistoryRequestPage(
   params: ChatHistoryPageParams,
   request: Pick<GatewayRequestHandlerOptions, "respond" | "signal"> & {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     method: ChatHistoryMethod;
     deltaCursor?: string;
     pendingFailure?: { runId: string };
@@ -143,7 +143,7 @@ export async function prepareChatHistorySessionRead({
     unavailable("session rows are initializing; reload the conversation");
     return undefined;
   }
-  const queries = (cfg: OConfig) => {
+  const queries = (cfg: AurotroneConfig) => {
     const requested = resolveRequestedSessionAgentId(cfg, sessionKey, agentIdOverride, "read");
     if (!requested.ok) {
       return [];

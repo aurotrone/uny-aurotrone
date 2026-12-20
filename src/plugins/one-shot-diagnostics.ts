@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { AsyncWorkScope, captureAsyncWorkTracker } from "../shared/async-work-scope.js";
 import { getBoundLegacyPluginSdkResourceHost } from "./legacy-sdk-resource-host.js";
@@ -13,7 +13,7 @@ export type OneShotDiagnosticsHandle = {
   stop: () => Promise<void>;
 };
 
-function suppressOtelStdoutLogSink(config: OConfig): OConfig {
+function suppressOtelStdoutLogSink(config: AurotroneConfig): AurotroneConfig {
   const diagnostics = config.diagnostics;
   const otel = diagnostics?.otel;
   if (otel?.logs !== true || (otel.logsExporter !== "stdout" && otel.logsExporter !== "both")) {
@@ -32,13 +32,13 @@ function suppressOtelStdoutLogSink(config: OConfig): OConfig {
   };
 }
 
-function isOtelExportConfigured(config: OConfig): boolean {
+function isOtelExportConfigured(config: AurotroneConfig): boolean {
   const diagnostics = config.diagnostics;
   return Boolean(diagnostics && diagnostics.enabled !== false && diagnostics.otel?.enabled);
 }
 
 export async function startOneShotDiagnosticsExporters(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   suppressStdoutDiagnosticLogs?: boolean;
 }): Promise<OneShotDiagnosticsHandle | null> {
   const config =

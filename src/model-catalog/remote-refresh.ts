@@ -1,12 +1,12 @@
-import type { OConfig } from "../config/types.o.js";
-import { compareOVersions } from "../config/version.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { compareAurotroneVersions } from "../config/version.js";
 import { readResponseWithLimit } from "../infra/http-body.js";
 import {
   fetchConfiguredLocalOriginWithSsrFGuard,
   fetchWithSsrFGuard,
 } from "../infra/net/fetch-guard.js";
-import type { OStateDatabaseOptions } from "../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import { VERSION } from "../version.js";
 import { bundledCatalogGeneratedAt } from "./bundled-catalog-stamp.js";
 import {
@@ -53,7 +53,7 @@ function assertCompatibleMinVersion(bundle: RemoteModelCatalogWireBundle): void 
   if (!bundle.minVersion) {
     return;
   }
-  const comparison = compareOVersions(VERSION, bundle.minVersion);
+  const comparison = compareAurotroneVersions(VERSION, bundle.minVersion);
   if (comparison === null) {
     throw new Error(`invalid remote catalog minVersion: ${bundle.minVersion}`);
   }
@@ -64,7 +64,7 @@ function assertCompatibleMinVersion(bundle: RemoteModelCatalogWireBundle): void 
   }
 }
 
-function isExplicitLocalHttpUrl(config: OConfig, url: string): boolean {
+function isExplicitLocalHttpUrl(config: AurotroneConfig, url: string): boolean {
   if (!config.models?.catalogRefresh?.url) {
     return false;
   }
@@ -78,10 +78,10 @@ function isExplicitLocalHttpUrl(config: OConfig, url: string): boolean {
 }
 
 export async function refreshRemoteModelCatalog(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   force?: boolean;
   signal?: AbortSignal;
-  databaseOptions?: Pick<OStateDatabaseOptions, "path" | "env" | "initializationAgentPaths">;
+  databaseOptions?: Pick<AurotroneStateDatabaseOptions, "path" | "env" | "initializationAgentPaths">;
 }): Promise<RemoteModelCatalogRefreshResult> {
   if (!isRemoteModelCatalogRefreshEnabled(params.config)) {
     return { status: "disabled", providers: 0, models: 0 };
@@ -89,7 +89,7 @@ export async function refreshRemoteModelCatalog(params: {
   const databaseOptions = params.databaseOptions ?? {};
   const now = Date.now();
   try {
-    const context = captureOStateWorkerContext(databaseOptions);
+    const context = captureAurotroneStateWorkerContext(databaseOptions);
     const url = resolveRemoteCatalogUrl(params.config);
     params.signal?.throwIfAborted();
     const stored = await readRemoteModelCatalogAsync(context);

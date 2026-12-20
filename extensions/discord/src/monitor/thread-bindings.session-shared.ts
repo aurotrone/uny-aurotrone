@@ -1,4 +1,4 @@
-import { normalizeAccountId } from "o/plugin-sdk/routing";
+import { normalizeAccountId } from "aurotrone/plugin-sdk/routing";
 import {
   commitBindingRecord,
   updateBindingRecordSync,

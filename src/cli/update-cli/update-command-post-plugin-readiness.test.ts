@@ -25,8 +25,8 @@ async function inspect(
     outcome instanceof Error ? Promise.reject(outcome) : Promise.resolve(processResult(outcome)),
   );
   return applyPostPluginUpdateReadiness({
-    root: "/synthetic/o",
-    entryPath: "/synthetic/o/dist/index.js",
+    root: "/synthetic/aurotrone",
+    entryPath: "/synthetic/aurotrone/dist/index.js",
     nodeRunner: process.execPath,
     timeoutMs: 5_000,
     pluginUpdate: createPostCorePluginUpdateResult({ status }),

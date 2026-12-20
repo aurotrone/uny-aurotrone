@@ -1,24 +1,24 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import type { listDevicePairing as listDevicePairingFn } from "o/plugin-sdk/device-bootstrap";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import type { listDevicePairing as listDevicePairingFn } from "aurotrone/plugin-sdk/device-bootstrap";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import type {
   OpenKeyedStoreOptions,
   PluginStateKeyedStore,
-} from "o/plugin-sdk/plugin-state-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreV2ForTests,
-  openOStateDatabase,
+  openAurotroneStateDatabase,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
   createTestPluginServiceScheduler,
   createTestPluginApi,
-} from "o/plugin-sdk/plugin-test-api";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
+} from "aurotrone/plugin-sdk/plugin-test-api";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   DEVICE_PAIR_NOTIFY_MAX_SEEN_AGE_MS,
@@ -36,8 +36,8 @@ const listDevicePairingMock = vi.hoisted(() =>
   vi.fn<typeof listDevicePairingFn>(async () => ({ pending: [], paired: [] })),
 );
 
-vi.mock("o/plugin-sdk/device-bootstrap", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/device-bootstrap")>()),
+vi.mock("aurotrone/plugin-sdk/device-bootstrap", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/device-bootstrap")>()),
   listDevicePairing: listDevicePairingMock,
 }));
 
@@ -49,7 +49,7 @@ function createNotifier(api: Parameters<typeof startPairingNotifier>[0]) {
 }
 
 afterAll(() => {
-  vi.doUnmock("o/plugin-sdk/device-bootstrap");
+  vi.doUnmock("aurotrone/plugin-sdk/device-bootstrap");
   vi.resetModules();
 });
 
@@ -67,7 +67,7 @@ describe("device-pair notify persistence", () => {
 
   afterEach(async () => {
     vi.useRealTimers();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     resetPluginStateStoreForTests();
     await fs.rm(stateDir, { recursive: true, force: true });
   });
@@ -225,7 +225,7 @@ describe("device-pair notify persistence", () => {
       mode: "persistent",
       addedAtMs: 1,
     };
-    const { db } = openOStateDatabase({ env });
+    const { db } = openAurotroneStateDatabase({ env });
     const insert = db.prepare(
       "INSERT INTO plugin_state_entries (plugin_id, namespace, entry_key, value_json, created_at, expires_at) VALUES ('device-pair', ?, ?, ?, 1, ?)",
     );
@@ -252,7 +252,7 @@ describe("device-pair notify persistence", () => {
 
   it.each([false, true])("validates subscriber corruption (selected: %s)", async (selected) => {
     const subscriber: NotifySubscription = { to: "chat-123", mode: "once", addedAtMs: 1 };
-    const { db } = openOStateDatabase({ env });
+    const { db } = openAurotroneStateDatabase({ env });
     const insert = db.prepare(
       "INSERT INTO plugin_state_entries (plugin_id, namespace, entry_key, value_json, created_at, expires_at) VALUES ('device-pair', ?, ?, ?, 1, NULL)",
     );

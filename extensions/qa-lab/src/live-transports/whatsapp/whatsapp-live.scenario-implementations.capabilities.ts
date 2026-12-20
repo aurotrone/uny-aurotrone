@@ -1,4 +1,4 @@
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import type { WhatsAppQaScenarioImplementation } from "./whatsapp-live.contracts.js";
 import {
   callWhatsAppGatewayMessageAction,
@@ -51,7 +51,7 @@ function createWhatsAppOutboundPollScenario(
           });
           return `${group ? "group " : ""}poll observed with ${poll.poll?.options.length ?? 0} options`;
         },
-        input: `${group ? "oqa reply" : "Reply"} with only this exact marker before ${group ? "group " : ""}outbound poll check: ${token}`,
+        input: `${group ? "aurotroneqa reply" : "Reply"} with only this exact marker before ${group ? "group " : ""}outbound poll check: ${token}`,
         target,
       };
     },
@@ -125,7 +125,7 @@ export const whatsappCapabilityScenarios = {
     buildRun: (token) => ({
       afterReply: async (_reply, context) =>
         await runWhatsAppOutboundMediaChecks(context, token, "group"),
-      input: `oqa reply with only this exact marker before group outbound media checks: ${token}`,
+      input: `aurotroneqa reply with only this exact marker before group outbound media checks: ${token}`,
       target: "group",
     }),
   }),
@@ -147,7 +147,7 @@ export const whatsappCapabilityScenarios = {
         });
         return "gateway send delivered audio media to the group";
       },
-      input: `oqa reply with only this exact marker before group outbound audio check: ${token}`,
+      input: `aurotroneqa reply with only this exact marker before group outbound audio check: ${token}`,
       target: "group",
     }),
   }),

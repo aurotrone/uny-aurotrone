@@ -146,7 +146,7 @@ export function fingerprintPluginRuntimeArtifactFiles({
     throw new Error(`plugin runtime entry is unavailable: ${pluginId}`);
   }
   const hash = crypto.createHash("sha256");
-  hash.update("o-plugin-runtime-artifact-v1\0");
+  hash.update("aurotrone-plugin-runtime-artifact-v1\0");
   hash.update(sourceRelativePath ? normalizeRelativePath(sourceRelativePath) : "<no-source>");
   hash.update("\0");
   if (embeddedImage !== undefined) {

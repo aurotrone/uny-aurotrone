@@ -1,16 +1,16 @@
 import {
   buildLiveModelProviderConfig,
   readLiveModelCatalogStringField,
-} from "o/plugin-sdk/provider-catalog-live-runtime";
-import { buildManifestModelProviderConfig } from "o/plugin-sdk/provider-catalog-shared";
-import type { ModelDefinitionConfig } from "o/plugin-sdk/provider-model-shared";
-import { ssrfPolicyFromHttpBaseUrlAllowedHostname } from "o/plugin-sdk/ssrf-runtime";
+} from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import { buildManifestModelProviderConfig } from "aurotrone/plugin-sdk/provider-catalog-shared";
+import type { ModelDefinitionConfig } from "aurotrone/plugin-sdk/provider-model-shared";
+import { ssrfPolicyFromHttpBaseUrlAllowedHostname } from "aurotrone/plugin-sdk/ssrf-runtime";
 import {
   asPositiveSafeInteger,
   isRecord,
   normalizeLowercaseStringOrEmpty,
-} from "o/plugin-sdk/string-coerce-runtime";
-import manifest from "./o.plugin.json" with { type: "json" };
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 
 const KILOCODE_MANIFEST_CATALOG = manifest.modelCatalog.providers.kilocode;
 const KILOCODE_DEFAULT_MODEL = buildManifestModelProviderConfig({

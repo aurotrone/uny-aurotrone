@@ -40,8 +40,8 @@ export function installWidgetReadiness() {
     const provider = event as Event & { context?: unknown; contextTarget?: HTMLElement };
     if (
       helloObserverAttachedMs !== null ||
-      provider.context !== "o.application" ||
-      provider.contextTarget?.localName !== "o-app"
+      provider.context !== "aurotrone.application" ||
+      provider.contextTarget?.localName !== "aurotrone-app"
     ) {
       return;
     }
@@ -50,7 +50,7 @@ export function installWidgetReadiness() {
     try {
       consumer.dispatchEvent(
         Object.assign(new Event("context-request", { bubbles: true, composed: true }), {
-          context: "o.application",
+          context: "aurotrone.application",
           contextTarget: consumer,
           subscribe: false,
           callback: (context: ApplicationContext) => {
@@ -99,7 +99,7 @@ export function installWidgetReadiness() {
   };
   const observeFrame = (frame: HTMLIFrameElement) => {
     if (
-      !frame.matches(".board-widget__frame, o-board-view mcp-app-view iframe") ||
+      !frame.matches(".board-widget__frame, aurotrone-board-view mcp-app-view iframe") ||
       boardFrames.has(frame)
     ) {
       return;
@@ -128,7 +128,7 @@ export function installWidgetReadiness() {
         } else if (node instanceof Element) {
           node
             .querySelectorAll<HTMLIFrameElement>(
-              ".board-widget__frame, o-board-view mcp-app-view iframe",
+              ".board-widget__frame, aurotrone-board-view mcp-app-view iframe",
             )
             .forEach(observeFrame);
         }
@@ -175,7 +175,7 @@ export function installWidgetReadiness() {
       return;
     }
     for (const [kind, selector] of [
-      ["board", ".board-widget__frame, o-board-view mcp-app-view iframe"],
+      ["board", ".board-widget__frame, aurotrone-board-view mcp-app-view iframe"],
       ["inline", ".chat-tool-card__preview-frame"],
     ] as const) {
       const frames = [...document.querySelectorAll<HTMLIFrameElement>(selector)];
@@ -200,7 +200,7 @@ export function installWidgetReadiness() {
     const connect = rpcs.find((rpc) => rpc.method === "connect");
     const boardFetches = performance
       .getEntriesByType("resource")
-      .filter((entry) => new URL(entry.name).pathname.startsWith("/__o__/board/"))
+      .filter((entry) => new URL(entry.name).pathname.startsWith("/__aurotrone__/board/"))
       .map((entry) => ({ startMs: entry.startTime, endMs: entry.startTime + entry.duration }));
     return {
       measurement:

@@ -4,9 +4,9 @@ import { stateTest } from "../plugin-state/plugin-state-fixtures.test-support.js
 import { writeWizardConfigFile } from "../wizard/setup.shared.js";
 import { createConfigIO } from "./io.js";
 import { replaceConfigFile } from "./mutate.js";
-import type { OConfig } from "./types.js";
+import type { AurotroneConfig } from "./types.js";
 
-const it = stateTest("o-id-activation");
+const it = stateTest("aurotrone-id-activation");
 for (const writer of ["replace", "wizard", "io"] as const) {
   it(`${writer} installs member role presets in the activation write without changing plugin policy`, async ({
     state,
@@ -14,7 +14,7 @@ for (const writer of ["replace", "wizard", "io"] as const) {
     state.applyEnv();
     const plugins = { allow: ["browser"] };
     await state.writeConfig({ plugins });
-    const next: OConfig = { plugins, gateway: { oId: { enabled: true } } };
+    const next: AurotroneConfig = { plugins, gateway: { aurotroneId: { enabled: true } } };
     if (writer === "replace") {
       await replaceConfigFile({ sourceConfig: next });
     } else if (writer === "wizard") {
@@ -22,7 +22,7 @@ for (const writer of ["replace", "wizard", "io"] as const) {
     } else {
       await createConfigIO().writeConfigFile(next);
     }
-    const saved: OConfig = JSON.parse(await fs.readFile(state.configPath, "utf8"));
+    const saved: AurotroneConfig = JSON.parse(await fs.readFile(state.configPath, "utf8"));
     expect(saved.plugins).toEqual(plugins);
     expect(Object.keys(saved.gateway?.roles?.definitions ?? {}).toSorted()).toEqual([
       "admin",
@@ -31,7 +31,7 @@ for (const writer of ["replace", "wizard", "io"] as const) {
       "viewer",
     ]);
     await replaceConfigFile({
-      sourceConfig: { ...saved, gateway: { ...saved.gateway, oId: { enabled: false } } },
+      sourceConfig: { ...saved, gateway: { ...saved.gateway, aurotroneId: { enabled: false } } },
     });
     expect(JSON.parse(await fs.readFile(state.configPath, "utf8")).plugins).toEqual(saved.plugins);
   });

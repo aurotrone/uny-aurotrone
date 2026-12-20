@@ -18,10 +18,10 @@ import {
 import { writeSecretStoreEntry } from "../secrets/store/secret-store.js";
 import * as secretStore from "../secrets/store/secret-store.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
   createGatewaySchedulerClock,
@@ -88,7 +88,7 @@ function sidecarFixture() {
 }
 
 function createStateDir(): string {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "o-sidecars-")));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-sidecars-")));
   roots.push(root);
   return root;
 }
@@ -107,7 +107,7 @@ async function writeStoredSecret(name: string, value: string): Promise<void> {
 afterEach(async () => {
   vi.useRealTimers();
   vi.restoreAllMocks();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   clearRuntimeConfigSnapshot();
   for (const root of roots.splice(0)) {
     fs.rmSync(root, { recursive: true, force: true });
@@ -139,7 +139,7 @@ describe("gateway lifetime sidecars", () => {
       await attach();
       await clock.wake();
       expect(await Promise.all(sweeps)).toEqual([0]);
-      const context = captureOStateWorkerContext();
+      const context = captureAurotroneStateWorkerContext();
       const openIndex = openingMessages.mock.calls.findIndex(([message]) => {
         const request = asOptionalRecord(message);
         return request?.type === "open" && request.databasePath === context.admission.databasePath;
@@ -155,7 +155,7 @@ describe("gateway lifetime sidecars", () => {
       expect(await Promise.all(sweeps)).toEqual([0, 0]);
       expect(secretStore.getSecretStoreExpiryDeadline()).toEqual(expect.any(Number));
       await writeStoredSecret(handoff, "synthetic-expired-handoff");
-      openOStateDatabase()
+      openAurotroneStateDatabase()
         .db.prepare("UPDATE secret_store_entries SET created_at_ms = ? WHERE name = ?")
         .run(Date.now() - 11 * 60_000, handoff);
       const holder = holdStateDatabaseWriteTransaction(context.admission.databasePath, 5_000);
@@ -209,7 +209,7 @@ describe("gateway lifetime sidecars", () => {
           expect(sweeps).toHaveLength(3);
         });
         expect(
-          openOStateDatabase()
+          openAurotroneStateDatabase()
             .db.prepare("SELECT COUNT(*) AS count FROM secret_store_entries WHERE name = ?")
             .get(handoff),
         ).toEqual({ count: 0 });

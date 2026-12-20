@@ -7,7 +7,7 @@ import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { GATEWAY_CLIENT_CAPS } from "../packages/gateway-protocol/src/client-info.js";
 import type { ChatPendingInputsPage } from "../packages/gateway-protocol/src/index.js";
-import type { OConfig } from "../src/config/types.o.js";
+import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
 import { GatewayClient, type GatewayClientOptions } from "../src/gateway/client.js";
 import { buildMockOpenAiResponsesProvider } from "../src/gateway/test-openai-responses-model.js";
 import { RUNTIME_CONTEXT_HEADER } from "../src/llm/types.js";
@@ -23,9 +23,9 @@ import { readRequestText } from "./helpers/gateway-integration-fixtures.js";
 import { startOpenAiResponsesModelServer } from "./helpers/openai-responses-model-fixture.js";
 import { writeOpenAiResponsesText } from "./helpers/openai-responses-sse.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "./helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "./helpers/aurotrone-test-instance.js";
 import { createDeferred } from "./helpers/promise.js";
 
 type FirstResponseKind = "final" | "sequential-tools" | "tool";
@@ -56,7 +56,7 @@ const STEERING_PLUGIN_ID = "gateway-steering-tools";
 const STEERING_ADMISSION_PLUGIN_ID = "gateway-steering-admission";
 const STEERING_GATE_TOOL = "steering_gate";
 const STEERING_TAIL_TOOL = "steering_tail";
-const instances: OTestInstance[] = [];
+const instances: AurotroneTestInstance[] = [];
 const clients: GatewayChatClient[] = [];
 const diagnosticsClients: GatewayClient[] = [];
 const cleanupDirs: string[] = [];
@@ -243,7 +243,7 @@ async function writeSteeringAdmissionPlugin(
     },
     [
       'import { appendFileSync } from "node:fs";',
-      'import { Agent } from "o/plugin-sdk/agent-core";',
+      'import { Agent } from "aurotrone/plugin-sdk/agent-core";',
       "export default {",
       `  id: ${JSON.stringify(STEERING_ADMISSION_PLUGIN_ID)},`,
       "  register() {",
@@ -269,7 +269,7 @@ function createConfig(params: {
   modelServer: MockModelServer;
   steeringTools?: SteeringToolsFixture;
   steeringAdmission?: SteeringAdmissionFixture;
-}): OConfig {
+}): AurotroneConfig {
   const provider = buildMockOpenAiResponsesProvider(
     `${params.modelServer.baseUrl}/v1`,
     "steer-fifo",
@@ -313,7 +313,7 @@ function createConfig(params: {
 }
 
 async function connectDiagnosticsClient(
-  instance: OTestInstance,
+  instance: AurotroneTestInstance,
   cliMode = false,
   onEvent?: GatewayClientOptions["onEvent"],
 ): Promise<GatewayClient> {
@@ -360,7 +360,7 @@ async function createGatewayFixture(
     observeSteering?: string;
   } = {},
 ) {
-  const fixtureDir = await mkdtemp(path.join(tmpdir(), `o-${name}-`));
+  const fixtureDir = await mkdtemp(path.join(tmpdir(), `aurotrone-${name}-`));
   cleanupDirs.push(fixtureDir);
   const steeringTools = options.withSteeringTools
     ? await writeSteeringToolsPlugin(fixtureDir, options.steeringGateMode ?? "execute")
@@ -370,7 +370,7 @@ async function createGatewayFixture(
     : undefined;
   const modelServer = await startMockModelServer(options.holdSecondResponse);
   modelServers.push(modelServer);
-  const instance = await createOTestInstance({
+  const instance = await createAurotroneTestInstance({
     name,
     gatewayToken: "steer-fifo-token",
     config: createConfig({ fixtureDir, modelServer, steeringTools, steeringAdmission }),
@@ -460,7 +460,7 @@ function directChat(
   });
 }
 
-function redactedFixtureLogs(instance: OTestInstance): string {
+function redactedFixtureLogs(instance: AurotroneTestInstance): string {
   return instance
     .logs()
     .replaceAll("steer-fifo-token", "[REDACTED]")

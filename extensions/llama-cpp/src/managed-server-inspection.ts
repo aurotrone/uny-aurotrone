@@ -1,10 +1,10 @@
 import {
   readProviderJsonResponse,
   readProviderTextResponse,
-} from "o/plugin-sdk/provider-http";
-import { ssrfPolicyFromHttpBaseUrlAllowedOrigin } from "o/plugin-sdk/ssrf-runtime";
-import { fetchConfiguredLocalOriginWithSsrFGuard } from "o/plugin-sdk/ssrf-runtime-internal";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-http";
+import { ssrfPolicyFromHttpBaseUrlAllowedOrigin } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { fetchConfiguredLocalOriginWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime-internal";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 async function fetchEndpoint(
   url: string,

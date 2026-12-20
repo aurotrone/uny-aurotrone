@@ -21,7 +21,7 @@ import { getPreparedModelCatalogSnapshot } from "../agents/prepared-model-catalo
 import { resolveEffectiveAgentRuntime } from "../agents/thinking-runtime.js";
 import type { SessionEntrySummary } from "../config/sessions/session-accessor.js";
 import type { SessionAcpMeta, SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { resolveStoredSessionKeyForAgentStore } from "../gateway/session-store-key.js";
 import { getCurrentPluginMetadataSnapshot } from "../plugins/current-plugin-metadata-snapshot.js";
 import { parseAgentSessionKey } from "../routing/session-key.js";
@@ -39,7 +39,7 @@ const staticModelCatalogResolverLoader = createLazyImportLoader(async () => {
   };
 });
 
-async function createStatusModelContextResolver(cfg: OConfig) {
+async function createStatusModelContextResolver(cfg: AurotroneConfig) {
   const { resolveManifestModel, createProviderContextResolver } =
     await staticModelCatalogResolverLoader.load();
   const resolveProviderContext = createProviderContextResolver({ cfg });
@@ -110,7 +110,7 @@ async function createStatusModelContextResolver(cfg: OConfig) {
 }
 
 function resolveConfiguredStatusModelRef(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   defaultProvider: string;
   agentId?: string;
 }): { provider: string; model: string } | undefined {
@@ -180,7 +180,7 @@ function resolveSessionModelRef(
 }
 
 function resolveStatusAcpSession(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId?: string;
   sessionKey: string;
 }) {
@@ -199,7 +199,7 @@ function resolveStatusAcpSession(params: {
 }
 
 async function readSessionRuntimeMetadata(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   candidates: readonly SessionEntrySummary[],
 ) {
   return readAcpSessionMetaForEntries({
@@ -216,7 +216,7 @@ async function readSessionRuntimeMetadata(
 }
 
 function resolveSessionRuntime(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   entry?: SessionEntry;
   provider: string;
   model: string;

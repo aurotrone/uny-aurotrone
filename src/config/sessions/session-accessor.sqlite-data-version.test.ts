@@ -8,13 +8,13 @@ import {
 } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { requireNodeSqlite } from "../../infra/node-sqlite.js";
 import { listUsageCountedTranscriptStats } from "../../infra/session-cost-usage-collection.test-support.js";
-import { openOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly-open.js";
+import { openAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly-open.js";
 import {
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-  resolveOAgentSqlitePath,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+  resolveAurotroneAgentSqlitePath,
+} from "../../state/aurotrone-agent-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import { normalizeSessionDeliveryState } from "../../utils/delivery-context.shared.js";
@@ -73,7 +73,7 @@ const sessionDirs = useSessionStoreTempDirs(
       vi.unstubAllEnvs();
       clearRuntimeConfigSnapshot();
     }),
-  "o-entry-cache-",
+  "aurotrone-entry-cache-",
 );
 
 beforeEach(() => {
@@ -168,9 +168,9 @@ it("reopens pre-device-folder entries through the codec, full accessor, and list
     worktree: { id: "previous-worktree", branch: "main", repoRoot: "/repo" },
     modelOverride: "previous-model",
   };
-  const database = openOAgentDatabase(scope);
+  const database = openAurotroneAgentDatabase(scope);
   insertRaw(requireNativeSqliteDatabase(database.db), scope.sessionKey, previousEntry);
-  await closeOAgentDatabasesAsync(scope.env.AUROTRONE_STATE_DIR);
+  await closeAurotroneAgentDatabasesAsync(scope.env.AUROTRONE_STATE_DIR);
   parseSessionEntryCalls.mockClear();
 
   const full = loadSessionEntry(scope);
@@ -188,7 +188,7 @@ it("reopens pre-device-folder entries through the codec, full accessor, and list
   expect(loadExactSessionEntryReadOnly({ ...scope, clone: false })?.entry).toEqual(listed);
 
   await upsertSessionEntryCore(scope, { ...full!, label: "Continued after upgrade" });
-  await closeOAgentDatabasesAsync(scope.env.AUROTRONE_STATE_DIR);
+  await closeAurotroneAgentDatabasesAsync(scope.env.AUROTRONE_STATE_DIR);
   const continued = loadSessionEntry(scope);
   expect(continued).toMatchObject({
     ...previousEntry,
@@ -200,7 +200,7 @@ it("reopens pre-device-folder entries through the codec, full accessor, and list
 });
 it("reads archived and pinned windows with a single scan of session nodes", () => {
   const { scope, put } = createFixture("agent:main:archived");
-  const database = openOAgentDatabase(scope);
+  const database = openAurotroneAgentDatabase(scope);
   for (const name of ["archived", "pinned", "active", "excluded"]) {
     const key = `agent:main:${name}`;
     put(key, { sessionId: name, previousSessionId: `previous-${name}` });
@@ -240,14 +240,14 @@ it("reads archived and pinned windows with a single scan of session nodes", () =
 });
 it("reads retained candidate windows freshly and honors owner exclusions", () => {
   const scope = createSessionScope("reference-window-candidates");
-  const database = openOAgentDatabase(scope);
+  const database = openAurotroneAgentDatabase(scope);
   insertRaw(requireNativeSqliteDatabase(database.db), scope.sessionKey, {
     sessionId: "current",
     updatedAt: 1,
   });
   readReferencedSessionIds(database);
   const ids = Array.from({ length: 1201 }, (_, index) => `history-${index}`);
-  runOAgentWriteTransaction((current) => {
+  runAurotroneAgentWriteTransaction((current) => {
     current.db
       .prepare("UPDATE session_nodes SET archived_at = 1 WHERE session_key = ?")
       .run(scope.sessionKey);
@@ -312,7 +312,7 @@ it.each(["plugin-owned-state", "promoted-slots"] as const)(
     await upsertSessionEntryCore(siblingScope, { ...entry, sessionId: "plugin-cleanup-sibling" });
     const siblingBefore = loadSessionEntry(siblingScope);
     expect(siblingBefore).toBeDefined();
-    const database = openOAgentDatabase(scope);
+    const database = openAurotroneAgentDatabase(scope);
 
     parseSessionEntryCalls.mockClear();
     expect(
@@ -342,7 +342,7 @@ it("looks up a plugin cleanup target and folded session IDs before reading plugi
   put(scope.sessionKey, { sessionId: "selected", pluginExtensions });
   put("agent:main:alias", { sessionId: "AGENT:MAIN:\u212Aey", pluginExtensions });
   put("agent:main:unrelated", { sessionId: "other", pluginExtensions });
-  const database = openOAgentDatabase(scope);
+  const database = openAurotroneAgentDatabase(scope);
   const observe = observeSqliteReadSql(requireNodeSqlite().StatementSync.prototype);
   using _ = { [Symbol.dispose]: observe.restore };
   const result = readSessionEntryList({
@@ -382,7 +382,7 @@ it("omits saved prompts from usage inventory while preserving full transcript re
   });
   const event = { type: "session", id: sessionId };
   expect(appendTranscriptEventSync({ ...scope, sessionId }, event).ok).toBe(true);
-  const database = openOAgentDatabase(scope);
+  const database = openAurotroneAgentDatabase(scope);
   const inventoryParams = { storePath: database.path, sessionsDir: path.dirname(database.path) };
 
   parseSessionEntryCalls.mockClear();
@@ -420,9 +420,9 @@ it("omits saved prompts from usage inventory while preserving full transcript re
 
 it("keeps same-path caches isolated by live connection", async () => {
   const scope = await seed("connection-identity");
-  const primary = openOAgentDatabase(scope);
+  const primary = openAurotroneAgentDatabase(scope);
   const first = listedEntry(scope);
-  const opened = openOAgentDatabaseReadOnly(scope);
+  const opened = openAurotroneAgentDatabaseReadOnly(scope);
   if (!opened.found) {
     throw new Error("Expected the existing agent database");
   }
@@ -450,8 +450,8 @@ it("does not revalidate session nodes after a same-connection transcript write",
   const scope = await seed("transcript-write", sessionEntry("first", "before"));
   const sibling = { ...scope, sessionKey: `${scope.sessionKey}-sibling` };
   await upsertSessionEntryCore(sibling, sessionEntry("second", "sibling"));
-  await closeOAgentDatabasesAsync(scope.env.AUROTRONE_STATE_DIR);
-  openOAgentDatabase(scope);
+  await closeAurotroneAgentDatabasesAsync(scope.env.AUROTRONE_STATE_DIR);
+  openAurotroneAgentDatabase(scope);
   const first = listingEntries(scope);
 
   expect(
@@ -471,7 +471,7 @@ it("does not revalidate session nodes after a same-connection transcript write",
 
 it("adds a native insertion to a warm snapshot preserving borrowed siblings", async () => {
   const scope = await seed("write-through-insert");
-  openOAgentDatabase(scope);
+  openAurotroneAgentDatabase(scope);
   const existing = listingEntries(scope).get(scope.sessionKey);
   const inserted = { ...scope, sessionKey: "agent:main:inserted" };
   replaceSessionEntrySync(inserted, sessionEntry("inserted", "new", 2));
@@ -487,7 +487,7 @@ it("rejects a transcript write after its persisted owner changes", async () => {
   const scope = await seed("transcript-owner-conflict", { sessionId });
 
   expect(() =>
-    runOAgentWriteTransaction((database) => {
+    runAurotroneAgentWriteTransaction((database) => {
       ensureTranscriptSessionRoot(
         database,
         { ...scope, sessionId, sessionKey: "agent:main:stale-owner" },
@@ -496,7 +496,7 @@ it("rejects a transcript write after its persisted owner changes", async () => {
     }, scope),
   ).toThrow("resolve the transcript target again before retrying");
 
-  const database = openOAgentDatabase(scope);
+  const database = openAurotroneAgentDatabase(scope);
   expect(
     database.db
       .prepare("SELECT session_key, entry_valid FROM session_nodes ORDER BY session_key")
@@ -516,7 +516,7 @@ it("bypasses the cache in a transaction and reuses the persisted snapshot after 
   expect(borrowedBefore.label).toBe("before");
 
   expect(() =>
-    runOAgentWriteTransaction((database) => {
+    runAurotroneAgentWriteTransaction((database) => {
       database.db
         .prepare("UPDATE session_nodes SET entry_json = ?, updated_at = 2 WHERE session_key = ?")
         .run(
@@ -551,11 +551,11 @@ function createFixture(sessionKey = "agent:main:plain") {
     byId: (sessionId: string) =>
       loadSessionEntryByIdReadOnly({ ...scope, sessionId, projection: "list" }),
     setJson: (key: string, json: string) =>
-      openOAgentDatabase(scope)
+      openAurotroneAgentDatabase(scope)
         .db.prepare("UPDATE session_nodes SET entry_json = ? WHERE session_key = ?")
         .run(json, key),
     retain: (sessionId: string) =>
-      runOAgentWriteTransaction(
+      runAurotroneAgentWriteTransaction(
         (database) =>
           ensureTranscriptSessionRoot(
             database,
@@ -571,7 +571,7 @@ it("omits saved prompts from metadata reads and transcript batches", async () =>
   const { scope, put, read } = createFixture();
   const { sessionKey } = scope;
   expect(read("list")).toBeUndefined();
-  expect(fs.existsSync(resolveOAgentSqlitePath(scope))).toBe(false);
+  expect(fs.existsSync(resolveAurotroneAgentSqlitePath(scope))).toBe(false);
   const savedPrompt = "saved prompt ".repeat(40_000);
   put(sessionKey, {
     lifecycleRevision: "original",
@@ -585,15 +585,15 @@ it("omits saved prompts from metadata reads and transcript batches", async () =>
   recordSessionParticipant(scope, { identity: { type: "profile", id: "person" }, promptedAt: 10 });
   const { skillsSnapshot: _saved, systemPromptReport: _report, ...expected } = read()!;
   const queries = trackSqliteStatementExecutions(
-    requireNativeSqliteDatabase(openOAgentDatabase(scope).db),
+    requireNativeSqliteDatabase(openAurotroneAgentDatabase(scope).db),
     ["entries"],
     (sql) => (/(?:from|join)\s+"session_nodes"/i.test(sql) ? "entries" : null),
   );
   using _ = { [Symbol.dispose]: queries.restore };
   const maintenance = () =>
     readSessionTranscriptMaintenance(
-      openOAgentDatabase(scope),
-      { ...scope, storePath: resolveOAgentSqlitePath(scope), sessionId: sessionKey },
+      openAurotroneAgentDatabase(scope),
+      { ...scope, storePath: resolveAurotroneAgentSqlitePath(scope), sessionId: sessionKey },
       { operation: "version" },
     );
   expect(maintenance()).toMatchObject({
@@ -607,7 +607,7 @@ it("omits saved prompts from metadata reads and transcript batches", async () =>
   expect(queries.textBytes.entries).toBeLessThan(2048);
   queries.textBytes.entries = 0;
   queries.counts.entries = 0;
-  runOAgentWriteTransaction((writer) => {
+  runAurotroneAgentWriteTransaction((writer) => {
     expect(
       appendEvents(writer, resolveSqliteTranscriptScope({ ...scope, sessionId: sessionKey }), [
         { type: "custom", id: "first", parentId: null, data: "synthetic" },
@@ -636,7 +636,7 @@ it("validates a folded sibling before selecting or preparing the exact opaque ta
   const sibling = sessionKey.toLowerCase();
   [sessionKey, sibling].forEach((key) => put(key));
   read();
-  const database = openOAgentDatabase(scope);
+  const database = openAurotroneAgentDatabase(scope);
   markCanonicalSessionValidationPending(database, [sibling]);
   const delivery = normalizeSessionDeliveryState({
     context: { channel: "matrix", to: "!Mixed:example.org" },
@@ -745,7 +745,7 @@ it("preserves delivery JSON semantics, retained windows, and invalid-row failure
     JSON.stringify({ ...entry, groupId: "opaque-\ud800" }),
     '{"sessionId":"source","updatedAt":1}',
   ];
-  const database = openOAgentDatabase(scope);
+  const database = openAurotroneAgentDatabase(scope);
   const keys = cases.map((_, index) => `agent:main:case-${index}`);
   keys.forEach((key) => put(key, entry));
   retain("retained");

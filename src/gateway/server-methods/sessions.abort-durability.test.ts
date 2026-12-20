@@ -31,11 +31,11 @@ import {
 import { createReplyOperation } from "../../sessions/session-controller.operation.js";
 import { captureSessionTarget } from "../../sessions/session-controller.target.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../../state/o-agent-db.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../../state/aurotrone-agent-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import * as abortLifecycle from "../chat-abort-lifecycle-internal.js";
 import { registerChatAbortController } from "../chat-abort.js";
 import { serializeGatewayFrame } from "../serialized-json.js";
@@ -85,9 +85,9 @@ function withAbortSession(
     controllerTarget: ReturnType<typeof captureSessionTarget>;
   }) => Promise<void>,
 ) {
-  return withOTestState({ label: "abort-durability" }, async (state) => {
+  return withAurotroneTestState({ label: "abort-durability" }, async (state) => {
     const stateOwner = acquireGatewayStateOwner({
-      databasePath: resolveOStateSqlitePath(state.env),
+      databasePath: resolveAurotroneStateSqlitePath(state.env),
       payload: gatewayOwnerPayload(state, readGatewayLockProcessNamespace),
     });
     await using _ = {
@@ -277,8 +277,8 @@ it.each([
           return;
         }
         expect(responseRows[0]).toMatchObject({ status: "killed", abortedLastRun: true });
-        await closeOAgentDatabasesAsync(root);
-        closeOAgentDatabasesForTest(root);
+        await closeAurotroneAgentDatabasesAsync(root);
+        closeAurotroneAgentDatabasesForTest(root);
         expect(loadSessionEntry({ ...target, readConsistency: "latest" })).toMatchObject({
           status: "killed",
           abortedLastRun: true,

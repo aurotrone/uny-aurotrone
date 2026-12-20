@@ -10,15 +10,15 @@ import {
 } from "../infra/kysely-sync.js";
 import { withSqliteWriteAdmissionService } from "../infra/sqlite-transaction.js";
 import * as workerAdmission from "../infra/sqlite-worker-operation-admission.js";
-import * as stateReads from "../state/o-state-db-readonly.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
+import * as stateReads from "../state/aurotrone-state-db-readonly.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-  type OStateDatabaseOptions,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabaseOptions,
+} from "../state/aurotrone-state-db.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
 import { deviceDecision } from "./operator-approval-resolution.test-support.js";
 import {
@@ -38,7 +38,7 @@ import { decodeOperatorApprovalRow } from "./operator-approval-store.rows.js";
 import { createOperatorApproval as approval } from "./operator-approval-store.test-support.js";
 import { operatorApprovalOperations } from "./operator-approval-store.worker.js";
 
-type OperatorApprovalDatabase = Pick<OStateKyselyDatabase, "operator_approvals">;
+type OperatorApprovalDatabase = Pick<AurotroneStateKyselyDatabase, "operator_approvals">;
 type NewOperatorApproval = Parameters<typeof insertOperatorApproval>[0]["approval"];
 const OPERATOR_APPROVAL_TERMINAL_RETENTION_MS = 30 * 24 * 60 * 60_000;
 
@@ -49,24 +49,24 @@ async function getOperatorApproval(params: Parameters<typeof getOperatorApproval
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterAll(async () => {
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     cleanup();
   }),
 );
-let suiteDatabaseOptions: OStateDatabaseOptions | undefined;
+let suiteDatabaseOptions: AurotroneStateDatabaseOptions | undefined;
 
-function createDatabaseOptions(): OStateDatabaseOptions {
-  const stateDir = tempDirs.make("o-operator-approval-");
+function createDatabaseOptions(): AurotroneStateDatabaseOptions {
+  const stateDir = tempDirs.make("aurotrone-operator-approval-");
   return { env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } };
 }
 
-function getSuiteDatabaseOptions(): OStateDatabaseOptions {
+function getSuiteDatabaseOptions(): AurotroneStateDatabaseOptions {
   return (suiteDatabaseOptions ??= createDatabaseOptions());
 }
 
-function rawApprovalRow(options: OStateDatabaseOptions, id: string) {
-  const database = openOStateDatabase(options);
+function rawApprovalRow(options: AurotroneStateDatabaseOptions, id: string) {
+  const database = openAurotroneStateDatabase(options);
   const stateDb = getNodeSqliteKysely<OperatorApprovalDatabase>(database.db);
   return executeSqliteQueryTakeFirstSync(
     database.db,
@@ -95,8 +95,8 @@ describe("operator approval store", () => {
     if (!suiteDatabaseOptions) {
       return;
     }
-    await closeOStateDatabaseAsync();
-    runOStateWriteTransaction((database) => {
+    await closeAurotroneStateDatabaseAsync();
+    runAurotroneStateWriteTransaction((database) => {
       const stateDb = getNodeSqliteKysely<OperatorApprovalDatabase>(database.db);
       executeSqliteQuerySync(database.db, stateDb.deleteFrom("operator_approvals"));
     }, suiteDatabaseOptions);
@@ -238,7 +238,7 @@ describe("operator approval store", () => {
     const databaseOptions = getSuiteDatabaseOptions();
     const selection = { audienceSessionKey: "agent:main:target", nowMs: 2_000, databaseOptions };
     await listPendingOperatorApprovals(selection);
-    using reads = vi.spyOn(stateReads, "executeExistingOStateRead");
+    using reads = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
     for (const id of ["😀", "\uE000", "a"]) {
       await insertOperatorApproval({
         approval: approval(id, { audienceSessionKeys: [selection.audienceSessionKey] }),
@@ -262,7 +262,7 @@ describe("operator approval store", () => {
     const expected = ["\uE000", "😀"];
     expect((await listPendingOperatorApprovals(selection)).map((row) => row.id)).toEqual(expected);
     expect(reads).not.toHaveBeenCalled();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     expect((await listPendingOperatorApprovals(selection)).map((row) => row.id)).toEqual(expected);
     expect(reads).toHaveBeenCalled();
   });
@@ -287,7 +287,7 @@ describe("operator approval store", () => {
       for (const id of ["a-corrupt", "b-match", "c-match"]) {
         await insertOperatorApproval({ approval: approval(id), databaseOptions });
       }
-      const database = openOStateDatabase(databaseOptions);
+      const database = openAurotroneStateDatabase(databaseOptions);
       const stateDb = getNodeSqliteKysely<OperatorApprovalDatabase>(database.db);
       executeSqliteQuerySync(
         database.db,
@@ -338,7 +338,7 @@ describe("operator approval store", () => {
       approval: approval("lock-delayed-clock", { createdAtMs, expiresAtMs }),
       databaseOptions,
     });
-    const database = openOStateDatabase(databaseOptions);
+    const database = openAurotroneStateDatabase(databaseOptions);
     const writer = new DatabaseSync(database.path);
     using clock = vi.spyOn(Date, "now").mockReturnValue(createdAtMs);
     using _ = vi
@@ -707,8 +707,8 @@ describe("operator approval store", () => {
       approval: approval("current", { runtimeEpoch: "runtime-b" }),
       databaseOptions,
     });
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
 
     const result = await recoverOperatorApprovalsOnStartup({
       runtimeEpoch: "runtime-b",
@@ -759,7 +759,7 @@ describe("operator approval store", () => {
       approval: approval("corrupt", { createdAtMs: 5_000 }),
       databaseOptions,
     });
-    const database = openOStateDatabase(databaseOptions);
+    const database = openAurotroneStateDatabase(databaseOptions);
     const stateDb = getNodeSqliteKysely<OperatorApprovalDatabase>(database.db);
     executeSqliteQuerySync(
       database.db,
@@ -795,7 +795,7 @@ describe("operator approval store", () => {
     await resolveOperatorApproval(
       deviceDecision("forged-denied", "deny", "reviewer", 2_000, databaseOptions),
     );
-    const database = openOStateDatabase(databaseOptions);
+    const database = openAurotroneStateDatabase(databaseOptions);
     const stateDb = getNodeSqliteKysely<OperatorApprovalDatabase>(database.db);
     database.db.exec("PRAGMA ignore_check_constraints = ON");
     executeSqliteQuerySync(

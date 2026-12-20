@@ -4,11 +4,11 @@ import { beforeEach, expect, it, onTestFinished } from "vitest";
 import { getSessionBindingService } from "../infra/outbound/session-binding-service.js";
 import { drainGlobalSingletonLifecycleState } from "../shared/global-singleton.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
 import { createChannelTestPluginBase, createTestRegistry } from "../test-utils/channel-plugins.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   detachPluginConversationBinding as detach,
   getCurrentPluginConversationBinding as current,
@@ -31,8 +31,8 @@ function installGenericBindingChannel(): void {
 }
 
 async function closeState() {
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
 }
 
 async function approve(
@@ -48,7 +48,7 @@ beforeEach(async () => {
   const registrySnapshot = captureActivePluginRegistrySnapshot();
   await drainGlobalSingletonLifecycleState();
   await closeState();
-  const state = await createOTestState({
+  const state = await createAurotroneTestState({
     label: "plugin-binding-sqlite",
     layout: "state-only",
   });

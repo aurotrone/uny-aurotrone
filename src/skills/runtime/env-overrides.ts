@@ -1,5 +1,5 @@
 import { sanitizeEnvVars, validateEnvVarValue } from "../../agents/sandbox/sanitize-env-vars.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { normalizeResolvedSecretInputString } from "../../config/types.secrets.js";
 import {
   isDangerousHostEnvOverrideVarName,
@@ -150,7 +150,7 @@ function normalizeValidSkillEnvName(rawKey: string | null | undefined): string |
 
 function applySkillConfigEnvOverrides(params: {
   updates: string[];
-  config?: OConfig;
+  config?: AurotroneConfig;
   primaryEnv?: string | null;
   requiredEnv?: string[] | null;
   skillKey: string;
@@ -230,7 +230,7 @@ function createEnvReverter(updates: string[]) {
   };
 }
 
-export function applySkillEnvOverrides(params: { skills: SkillEntry[]; config?: OConfig }) {
+export function applySkillEnvOverrides(params: { skills: SkillEntry[]; config?: AurotroneConfig }) {
   const { skills } = params;
   const config = resolveSkillRuntimeConfig(params.config);
   const updates: string[] = [];
@@ -250,7 +250,7 @@ export function applySkillEnvOverrides(params: { skills: SkillEntry[]; config?: 
 
 export function applySkillEnvOverridesFromSnapshot(params: {
   snapshot?: SkillSnapshot;
-  config?: OConfig;
+  config?: AurotroneConfig;
 }) {
   const { snapshot } = params;
   const config = resolveSkillRuntimeConfig(params.config);

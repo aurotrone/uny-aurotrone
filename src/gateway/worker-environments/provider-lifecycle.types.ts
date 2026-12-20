@@ -1,5 +1,5 @@
 import type { WorkerAdmissionHandshake } from "../../../packages/gateway-protocol/src/schema/worker-admission.js";
-import type { OConfig } from "../../config/types.js";
+import type { AurotroneConfig } from "../../config/types.js";
 import type { SecretRef } from "../../config/types.secrets.js";
 import type {
   WorkerNodeEnrollment,
@@ -39,7 +39,7 @@ export type WorkerProviderLifecycleInputOptions = {
     nodeId: string,
     options: { signal: AbortSignal; assertCurrent: () => void },
   ) => Promise<void>;
-  getConfig: () => OConfig;
+  getConfig: () => AurotroneConfig;
   resolveProvider: (providerId: string) => WorkerProvider | undefined;
   prepareInstallation: (
     install: WorkerInstallationArtifact["install"],

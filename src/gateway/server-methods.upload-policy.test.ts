@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { createEnteredGate } from "../agents/entered-gate.test-support.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createGatewayMethodRegistry } from "./methods/registry.js";
 import {
   authorizationClient,
@@ -35,7 +35,7 @@ const uploads: Array<[string, Record<string, unknown>]> = [
   ["message.action", { params: { mediaUrls: ["data:image/png;base64,cGljdHVyZQ=="] } }],
 ];
 
-function setup(config: OConfig = {}, synthetic = false) {
+function setup(config: AurotroneConfig = {}, synthetic = false) {
   const client = authorizationClient(
     "upload-test",
     ["operator.admin"],
@@ -74,7 +74,7 @@ function setup(config: OConfig = {}, synthetic = false) {
   return {
     handler,
     dispatch,
-    setConfig: (next: OConfig) => {
+    setConfig: (next: AurotroneConfig) => {
       currentConfig = next;
     },
   };

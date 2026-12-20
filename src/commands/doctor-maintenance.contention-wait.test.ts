@@ -13,21 +13,21 @@ import { DoctorMaintenanceRefusalError } from "../infra/update-doctor-result.js"
 import { createUpdateRun, recordUpdateRunStep } from "../infra/update-run-ledger.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  withOStateStartupMigrationCheckpointDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  withAurotroneStateStartupMigrationCheckpointDatabase,
+} from "../state/aurotrone-state-db.js";
 import { beginDoctorMaintenance } from "./doctor-maintenance.js";
 import { mockDoctorMaintenancePollClock } from "./doctor-maintenance.test-support.js";
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 
 afterEach(async () => {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
 });
 
 const FALLBACK_DEADLINE_MS = 1_200_000;
@@ -37,9 +37,9 @@ function holdState(role: GatewayLockRole, update: boolean, pid = process.ppid) {
   vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
   vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(stateDir, "aurotrone.json"));
   vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", update ? "1" : "");
-  withOStateStartupMigrationCheckpointDatabase(() => {});
-  closeOStateDatabaseForTest();
-  const databasePath = path.join(stateDir, "state", "o.sqlite");
+  withAurotroneStateStartupMigrationCheckpointDatabase(() => {});
+  closeAurotroneStateDatabaseForTest();
+  const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
   const holder = acquireGatewayStateOwner({
     databasePath,
     payload: {
@@ -130,7 +130,7 @@ it.each([
         startedAtMs: 1_000,
         endedAtMs: 1_000 + rehearsalMs,
       });
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
     }
     const doctor = state.startDoctor(startMs);
     await doctor.firstWait;

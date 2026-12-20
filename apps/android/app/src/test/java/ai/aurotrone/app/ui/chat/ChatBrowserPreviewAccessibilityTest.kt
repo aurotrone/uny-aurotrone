@@ -1,8 +1,8 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
-import ai.o.app.NodeRuntime
-import ai.o.app.chat.ChatBrowserTab
-import ai.o.app.ui.OTheme
+import ai.aurotrone.app.NodeRuntime
+import ai.aurotrone.app.chat.ChatBrowserTab
+import ai.aurotrone.app.ui.AurotroneTheme
 import android.app.Application
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
@@ -48,7 +48,7 @@ class ChatBrowserPreviewAccessibilityTest {
   @Test
   fun previewHasItsOwnNameAndButtonRoleWithoutChangingHeaderOrPointerActions() {
     composeRule.setContent {
-      OTheme {
+      AurotroneTheme {
         ChatBrowserCard(tab, "agent:main:travel", page, true, true, 600.dp, onClose = {})
       }
     }

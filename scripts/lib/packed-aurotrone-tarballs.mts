@@ -9,7 +9,7 @@ export function validatePackedTarballOutputName(value: string) {
   }
 }
 
-export async function cleanPackedOTarballs(outputDir: string) {
+export async function cleanPackedAurotroneTarballs(outputDir: string) {
   let entries: string[];
   try {
     entries = await fs.readdir(outputDir);
@@ -22,29 +22,29 @@ export async function cleanPackedOTarballs(outputDir: string) {
   }
   await Promise.all(
     entries
-      .filter((entry) => /^o-[A-Za-z0-9._-]+\.tgz$/u.test(entry))
+      .filter((entry) => /^aurotrone-[A-Za-z0-9._-]+\.tgz$/u.test(entry))
       .map((entry) => fs.rm(path.join(outputDir, entry), { force: true })),
   );
 }
 
-function resolvePackedOFileName(value: string) {
+function resolvePackedAurotroneFileName(value: string) {
   const filename = value.trim();
   if (
     !filename.endsWith(".tgz") ||
-    (!filename.startsWith("o-") && !/[\\/:]/u.test(filename))
+    (!filename.startsWith("aurotrone-") && !/[\\/:]/u.test(filename))
   ) {
     return "";
   }
-  if (!/^o-[A-Za-z0-9._-]+\.tgz$/u.test(filename)) {
+  if (!/^aurotrone-[A-Za-z0-9._-]+\.tgz$/u.test(filename)) {
     throw new Error(`npm pack reported unsafe Aurotrone tarball filename: ${filename}`);
   }
   return filename;
 }
 
-export async function newestOTarball(outputDir: string, packOutput: string) {
+export async function newestAurotroneTarball(outputDir: string, packOutput: string) {
   let fromOutput = "";
   for (const line of packOutput.split(/\r?\n/u)) {
-    const filename = resolvePackedOFileName(line);
+    const filename = resolvePackedAurotroneFileName(line);
     if (filename) {
       fromOutput = filename;
     }
@@ -57,7 +57,7 @@ export async function newestOTarball(outputDir: string, packOutput: string) {
   const packed = entries
     .filter((entry) => {
       try {
-        return resolvePackedOFileName(entry) === entry;
+        return resolvePackedAurotroneFileName(entry) === entry;
       } catch {
         return false;
       }

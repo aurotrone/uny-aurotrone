@@ -6,7 +6,7 @@ import { finalizeInboundContext } from "./inbound-context.js";
 import { initSessionState } from "./session.js";
 import { writeSessionStore } from "./test/session.test-support.js";
 
-const tempDirs = useSessionStoreTempDirs(afterAll, "o-automation-activity-");
+const tempDirs = useSessionStoreTempDirs(afterAll, "aurotrone-automation-activity-");
 
 it.each([true, false])(
   "preserves recency only for a scheduled check (automation=%s)",

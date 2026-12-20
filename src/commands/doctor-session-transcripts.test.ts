@@ -11,7 +11,7 @@ import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { readMigrationArtifactIdentity } from "../infra/session-sqlite-migration-artifact.js";
 import * as migration from "../infra/session-sqlite-migration-manifest.js";
 import { resolveTargetSqlitePath } from "../infra/session-sqlite-migration-readers.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   detectSessionTranscriptHealthIssues as detect,
   sessionTranscriptIssueToHealthFinding,
@@ -23,7 +23,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => vi.restoreAllMocks());
 
 function writeTranscript(entries: unknown[] | string): string {
-  const filePath = path.join(tempDirs.make("o-doctor-transcripts-"), "session.jsonl");
+  const filePath = path.join(tempDirs.make("aurotrone-doctor-transcripts-"), "session.jsonl");
   vi.spyOn(sessionDirs, "resolveAgentSessionDirs").mockResolvedValue([path.dirname(filePath)]);
   fs.writeFileSync(
     filePath,
@@ -96,7 +96,7 @@ afterEach(() => note.mockClear());
 it.each([true, false])(
   "reports missing legacy indexes as informational only when canonical transcript bytes match (%s)",
   async (complete) => {
-    await withOTestState({ label: "doctor-missing-index" }, async (state) => {
+    await withAurotroneTestState({ label: "doctor-missing-index" }, async (state) => {
       const sessions = state.sessionsDir("main");
       fs.mkdirSync(sessions, { recursive: true });
       const storePath = path.join(sessions, "sessions.json");

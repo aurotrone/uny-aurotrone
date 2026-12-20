@@ -24,7 +24,7 @@ const port = 18789;
 const reply = (value) => console.log(JSON.stringify(value));
 
 if (args[0] === "setup" && args[1] === "--terminal-path") {
-  const launcher = path.join(prefix, "bin/o");
+  const launcher = path.join(prefix, "bin/aurotrone");
   assert.deepEqual(args, ["setup", "--terminal-path", launcher]);
   const info = lstatSync(launcher);
   assert.ok(
@@ -39,7 +39,7 @@ if (args[0] === "setup" && args[1] === "--terminal-path") {
   assert.deepEqual(args, ["setup", "--baseline", "--json"]);
   assert.deepEqual(
     JSON.parse(readFileSync(terminal)),
-    { launcher: path.join(prefix, "bin/o") },
+    { launcher: path.join(prefix, "bin/aurotrone") },
     "each fresh setup attempt must qualify terminal exposure before baseline setup",
   );
   const configPath = path.join(prefix, "aurotrone.json");

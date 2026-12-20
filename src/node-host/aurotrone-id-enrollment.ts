@@ -10,14 +10,14 @@ import {
   type NodeJoinLink,
   type SendNodeMailRequest,
   type StatementSigner,
-} from "../../packages/o-id-protocol/src/index.js";
+} from "../../packages/aurotrone-id-protocol/src/index.js";
 import { sleepWithAbort } from "../../packages/retry/src/index.js";
 import {
   assessNodeDescriptor,
   nodeDiscoveryCall,
   NodeDiscoveryError,
-} from "./o-id-discovery.js";
-import type { NodeV1Target, SavedNodeV1Target } from "./o-id-target.js";
+} from "./aurotrone-id-discovery.js";
+import type { NodeV1Target, SavedNodeV1Target } from "./aurotrone-id-target.js";
 
 export async function enrollNode(params: {
   link: NodeJoinLink;

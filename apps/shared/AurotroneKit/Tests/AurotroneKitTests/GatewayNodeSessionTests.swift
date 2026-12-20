@@ -1,9 +1,9 @@
 import CryptoKit
 import Foundation
-import OProtocol
+import AurotroneProtocol
 import Synchronization
 import Testing
-@testable import OKit
+@testable import AurotroneKit
 
 extension NSLock {
     fileprivate func withLock<T>(_ body: () -> T) -> T {
@@ -837,7 +837,7 @@ private func macNodeOptions(caps: [String] = [], commands: [String] = []) -> Gat
     nodeConnectOptions(
         caps: caps,
         commands: commands,
-        clientId: "o-macos",
+        clientId: "aurotrone-macos",
         clientDisplayName: "macOS Test")
 }
 
@@ -848,7 +848,7 @@ private func canvasRefreshPayload(url: String) -> [String: Any] {
 private func nodeConnectOptions(
     caps: [String] = [],
     commands: [String] = [],
-    clientId: String = "o-ios-test",
+    clientId: String = "aurotrone-ios-test",
     clientDisplayName: String = "iOS Test",
     deviceIdentityProfile: GatewayDeviceIdentityProfile = .primary,
     includeDeviceIdentity: Bool = false,
@@ -873,7 +873,7 @@ private func nodeConnectOptions(
 private func operatorConnectOptions(
     scopes: [String] = ["operator.read"],
     caps: [String] = [],
-    clientId: String = "o-ios-test",
+    clientId: String = "aurotrone-ios-test",
     clientMode: String = "ui",
     includeDeviceIdentity: Bool = false,
     deviceAuthGatewayID: String? = nil) -> GatewayConnectOptions
@@ -1263,8 +1263,8 @@ struct GatewayNodeSessionTests {
     @Test func `operator canvas refresh uses the operator surface method`() async throws {
         let (session, gateway) = makeGatewaySessionPair()
         let options = operatorConnectOptions(
-            caps: [OGatewayClientCapability.inlineWidgets],
-            clientId: "o-ios")
+            caps: [AurotroneGatewayClientCapability.inlineWidgets],
+            clientId: "aurotrone-ios")
 
         try await gateway.connectForTest(testURL("ws://gateway.example.invalid"), options: options, session: session)
 
@@ -1276,7 +1276,7 @@ struct GatewayNodeSessionTests {
         let request = try #require(task.sentRequests(method: "plugin.surface.refresh").first)
         try task.emitResponse(
             id: #require(request["id"] as? String),
-            payload: canvasRefreshPayload(url: "http://gateway.example.invalid/__o__/cap/operator-token"))
+            payload: canvasRefreshPayload(url: "http://gateway.example.invalid/__aurotrone__/cap/operator-token"))
 
         #expect(await refreshed?.hasSuffix("/operator-token") == true)
         #expect(task.sentRequestCount(method: "node.pluginSurface.refresh") == 0)
@@ -1304,7 +1304,7 @@ struct GatewayNodeSessionTests {
         let requestID = try #require(request["id"] as? String)
         task.emitResponse(
             id: requestID,
-            payload: canvasRefreshPayload(url: "http://gateway.example.invalid/__o__/cap/new-token"))
+            payload: canvasRefreshPayload(url: "http://gateway.example.invalid/__aurotrone__/cap/new-token"))
 
         let values = await (first, second, third)
         #expect(values.0 == values.1)
@@ -1336,7 +1336,7 @@ struct GatewayNodeSessionTests {
         let request = try #require(task.sentRequests(method: "node.pluginSurface.refresh").first)
         try task.emitResponse(
             id: #require(request["id"] as? String),
-            payload: canvasRefreshPayload(url: "http://gateway.example.invalid/__o__/cap/new-token"))
+            payload: canvasRefreshPayload(url: "http://gateway.example.invalid/__aurotrone__/cap/new-token"))
 
         #expect(await longWait?.hasSuffix("/new-token") == true)
         #expect(task.sentRequestCount(method: "node.pluginSurface.refresh") == 1)
@@ -1359,7 +1359,7 @@ struct GatewayNodeSessionTests {
         let request = try #require(task.sentRequests(method: "node.pluginSurface.refresh").last)
         try task.emitResponse(
             id: #require(request["id"] as? String),
-            payload: canvasRefreshPayload(url: "http://gateway.example.invalid/__o__/cap/retry-token"))
+            payload: canvasRefreshPayload(url: "http://gateway.example.invalid/__aurotrone__/cap/retry-token"))
 
         let retryValue = await retry
         #expect(retryValue?.hasSuffix("/retry-token") == true)
@@ -1386,7 +1386,7 @@ struct GatewayNodeSessionTests {
         let request = try #require(task.sentRequests(method: "node.pluginSurface.refresh").last)
         try task.emitResponse(
             id: #require(request["id"] as? String),
-            payload: canvasRefreshPayload(url: "http://gateway.example.invalid/__o__/cap/retry-token"))
+            payload: canvasRefreshPayload(url: "http://gateway.example.invalid/__aurotrone__/cap/retry-token"))
 
         let retryValue = await retry
         #expect(retryValue?.hasSuffix("/retry-token") == true)
@@ -1407,7 +1407,7 @@ struct GatewayNodeSessionTests {
         let seedRequest = try #require(task.sentRequests(method: "node.pluginSurface.refresh").first)
         try task.emitResponse(
             id: #require(seedRequest["id"] as? String),
-            payload: canvasRefreshPayload(url: "http://gateway.example.invalid/__o__/cap/old-token"))
+            payload: canvasRefreshPayload(url: "http://gateway.example.invalid/__aurotrone__/cap/old-token"))
         let oldURL = try #require(await seeded)
 
         async let rotated = gateway.refreshCanvasHostUrl(replacing: oldURL)
@@ -1418,7 +1418,7 @@ struct GatewayNodeSessionTests {
         #expect(rotateParams["observedUrl"] as? String == oldURL)
         try task.emitResponse(
             id: #require(rotateRequest["id"] as? String),
-            payload: canvasRefreshPayload(url: "http://gateway.example.invalid/__o__/cap/new-token"))
+            payload: canvasRefreshPayload(url: "http://gateway.example.invalid/__aurotrone__/cap/new-token"))
         let newURL = try #require(await rotated)
 
         let laggingURL = await gateway.refreshCanvasHostUrl(replacing: oldURL)
@@ -1512,14 +1512,14 @@ struct GatewayNodeSessionTests {
     @Test
     func `watch approval warning text is optional and round trips`() throws {
         let legacy = try JSONDecoder().decode(
-            OWatchExecApprovalItem.self,
+            AurotroneWatchExecApprovalItem.self,
             from: Data(#"{"id":"approval","commandText":"echo ok","allowedDecisions":["deny"]}"#.utf8))
         #expect(legacy.warningText == nil)
 
         var current = legacy
         current.warningText = "Review shell expansion"
         let decoded = try JSONDecoder().decode(
-            OWatchExecApprovalItem.self,
+            AurotroneWatchExecApprovalItem.self,
             from: JSONEncoder().encode(current))
         #expect(decoded.warningText == "Review shell expansion")
     }
@@ -1527,8 +1527,8 @@ struct GatewayNodeSessionTests {
     @Test
     func `watch approval recovery schema carries exact resolution attempt identifiers`() throws {
         let resetAttemptID = "\u{0085}reset-attempt\u{0085}"
-        let prompt = OWatchExecApprovalPromptMessage(
-            approval: OWatchExecApprovalItem(
+        let prompt = AurotroneWatchExecApprovalPromptMessage(
+            approval: AurotroneWatchExecApprovalItem(
                 id: "approval",
                 commandText: "echo ok"),
             resetResolutionAttemptId: resetAttemptID)
@@ -1542,13 +1542,13 @@ struct GatewayNodeSessionTests {
 
         let approvalID = "\u{0085}held-approval\u{0085}"
         let activeAttemptID = "\u{0085}active-attempt\u{0085}"
-        let request = OWatchExecApprovalSnapshotRequestMessage(
+        let request = AurotroneWatchExecApprovalSnapshotRequestMessage(
             requestId: "request",
-            heldApprovals: [OWatchExecApprovalSnapshotRequestItem(
+            heldApprovals: [AurotroneWatchExecApprovalSnapshotRequestItem(
                 approvalId: approvalID,
                 activeResolutionAttemptId: activeAttemptID)])
         let decoded = try JSONDecoder().decode(
-            OWatchExecApprovalSnapshotRequestMessage.self,
+            AurotroneWatchExecApprovalSnapshotRequestMessage.self,
             from: JSONEncoder().encode(request))
         #expect(decoded.heldApprovals.count == 1)
         #expect(Array(decoded.heldApprovals[0].approvalId.utf8) == Array(approvalID.utf8))
@@ -1750,7 +1750,7 @@ struct GatewayNodeSessionTests {
 
         func retireBeforeDetachedAdmission(to gateway: isolated GatewayNodeSession) async {
             await gateway._test_handlePush(
-                nodeInvokePush(id: "stale-computer", command: OComputerCommand.act.rawValue),
+                nodeInvokePush(id: "stale-computer", command: AurotroneComputerCommand.act.rawValue),
                 socketGeneration: 1)
             await gateway.disconnect()
         }
@@ -1762,7 +1762,7 @@ struct GatewayNodeSessionTests {
             session: session,
             onInvoke: onInvoke)
         let replacementSocket = try #require(session.latestTask())
-        replacementSocket.emitInvokeRequest(id: "current-computer", command: OComputerCommand.act.rawValue)
+        replacementSocket.emitInvokeRequest(id: "current-computer", command: AurotroneComputerCommand.act.rawValue)
         await replacementSocket.waitForSentRequests(method: "node.invoke.result", count: 1)
         #expect(replacementSocket.sentRequestCount(method: "node.invoke.result") == 1)
 
@@ -1792,7 +1792,7 @@ struct GatewayNodeSessionTests {
                     return BridgeInvokeResponse(
                         id: request.id,
                         ok: false,
-                        error: ONodeError(
+                        error: AurotroneNodeError(
                             code: .unavailable,
                             message: "UNAVAILABLE: canceled before native admission"))
                 }
@@ -1822,15 +1822,15 @@ struct GatewayNodeSessionTests {
     }
 
     @Test(arguments: [
-        OComputerCommand.act.rawValue,
-        OCameraCommand.ptzControl.rawValue,
-        OTalkCommand.pttStart.rawValue,
+        AurotroneComputerCommand.act.rawValue,
+        AurotroneCameraCommand.ptzControl.rawValue,
+        AurotroneTalkCommand.pttStart.rawValue,
     ])
     func `route switch cancels queued device work and waits for invoke cleanup`(command: String) async throws {
         let (session, gateway) = makeGatewaySessionPair()
         let invokeGate = AsyncGate()
         let cancellations = DisconnectProbe()
-        let options = nodeConnectOptions(commands: [command], clientId: "o-macos")
+        let options = nodeConnectOptions(commands: [command], clientId: "aurotrone-macos")
 
         try await gateway.connectForTest(
             testURL("ws://first.example.invalid"),
@@ -1844,7 +1844,7 @@ struct GatewayNodeSessionTests {
                 return BridgeInvokeResponse(
                     id: request.id,
                     ok: false,
-                    error: ONodeError(code: .unavailable, message: "UNAVAILABLE: route changed"))
+                    error: AurotroneNodeError(code: .unavailable, message: "UNAVAILABLE: route changed"))
             })
         let socket = try #require(session.latestTask())
         socket.emitInvokeRequest(id: "queued-device-work", command: command)
@@ -1872,12 +1872,12 @@ struct GatewayNodeSessionTests {
     }
 
     @Test(arguments: [
-        OComputerCommand.act.rawValue,
-        OCameraCommand.ptzControl.rawValue,
-        OTalkCommand.pttStart.rawValue,
-        OSystemCommand.notify.rawValue,
-        OChatCommand.push.rawValue,
-        OWatchCommand.notify.rawValue,
+        AurotroneComputerCommand.act.rawValue,
+        AurotroneCameraCommand.ptzControl.rawValue,
+        AurotroneTalkCommand.pttStart.rawValue,
+        AurotroneSystemCommand.notify.rawValue,
+        AurotroneChatCommand.push.rawValue,
+        AurotroneWatchCommand.notify.rawValue,
     ])
     func `node invoke cancellation retires suspended side effects and preserves callbacks`(
         command: String) async throws
@@ -1887,7 +1887,7 @@ struct GatewayNodeSessionTests {
         let taskCancellations = DisconnectProbe()
         let admissions = DisconnectProbe()
         let callback = NodeInvokeControlProbe()
-        let options = nodeConnectOptions(commands: [command], clientId: "o-macos")
+        let options = nodeConnectOptions(commands: [command], clientId: "aurotrone-macos")
 
         try await gateway.connectForTest(
             testURL("ws://gateway.example.invalid"),
@@ -1900,7 +1900,7 @@ struct GatewayNodeSessionTests {
                     return BridgeInvokeResponse(
                         id: request.id,
                         ok: false,
-                        error: ONodeError(code: .unavailable, message: "UNAVAILABLE: canceled"))
+                        error: AurotroneNodeError(code: .unavailable, message: "UNAVAILABLE: canceled"))
                 }
                 await admissions.record(request.id)
                 return BridgeInvokeResponse(id: request.id, ok: true)
@@ -1932,10 +1932,10 @@ struct GatewayNodeSessionTests {
         let (session, gateway) = makeGatewaySessionPair()
         let cancellation = InvokeCancellationFlag()
         let admissions = DisconnectProbe()
-        let command = OCameraCommand.ptzControl.rawValue
+        let command = AurotroneCameraCommand.ptzControl.rawValue
         try await gateway.connectForTest(
             testURL("ws://gateway.example.invalid"),
-            options: nodeConnectOptions(commands: [command], clientId: "o-macos"),
+            options: nodeConnectOptions(commands: [command], clientId: "aurotrone-macos"),
             session: session,
             onInvoke: { request in
                 #expect(cancellation.isCancelled(), "The cancel event must precede native admission")
@@ -1979,9 +1979,9 @@ struct GatewayNodeSessionTests {
     }
 
     @Test(arguments: [
-        OSystemCommand.notify.rawValue,
-        OChatCommand.push.rawValue,
-        OWatchCommand.notify.rawValue,
+        AurotroneSystemCommand.notify.rawValue,
+        AurotroneChatCommand.push.rawValue,
+        AurotroneWatchCommand.notify.rawValue,
     ])
     func `route replacement cancels notification work without awaiting its permission callback`(
         command: String) async throws
@@ -1990,7 +1990,7 @@ struct GatewayNodeSessionTests {
         let permission = AsyncGate()
         let settled = DisconnectProbe()
         let cancellation = InvokeCancellationFlag()
-        let options = nodeConnectOptions(commands: [command], clientId: "o-ios")
+        let options = nodeConnectOptions(commands: [command], clientId: "aurotrone-ios")
         try await gateway.connectForTest(
             testURL("ws://first.example.invalid"),
             options: options,
@@ -2167,7 +2167,7 @@ struct GatewayNodeSessionTests {
         let error = try #require(params["error"] as? [String: Any])
         #expect(params["id"] as? String == "during-lifecycle")
         #expect(params["ok"] as? Bool == false)
-        #expect(error["code"] as? String == ONodeErrorCode.notReady.rawValue)
+        #expect(error["code"] as? String == AurotroneNodeErrorCode.notReady.rawValue)
         #expect(error["message"] as? String == "Node lifecycle transition in progress")
         #expect(await invocations.values() == [])
 
@@ -2726,7 +2726,7 @@ struct GatewayNodeSessionTests {
     @Test
     func `route bound node event request distinguishes handled and legacy acknowledgements`() async throws {
         let (session, gateway) = makeGatewaySessionPair()
-        let options = nodeConnectOptions(clientId: "o-macos-test", clientDisplayName: "macOS Test")
+        let options = nodeConnectOptions(clientId: "aurotrone-macos-test", clientDisplayName: "macOS Test")
 
         try await gateway.connectForTest(testURL("ws://gateway.example.invalid"), options: options, session: session)
         let route = try #require(await gateway.currentRoute())
@@ -3003,7 +3003,7 @@ struct GatewayNodeSessionTests {
                         return BridgeInvokeResponse(
                             id: request.id,
                             ok: false,
-                            error: ONodeError(
+                            error: AurotroneNodeError(
                                 code: .unavailable,
                                 message: "UNSUPPORTED: system.run unavailable"))
                     }
@@ -3041,7 +3041,7 @@ struct GatewayNodeSessionTests {
         let blockedParams = try #require(blockedResult["params"] as? [String: Any])
         #expect(blockedParams["ok"] as? Bool == false)
         let error = try #require(blockedParams["error"] as? [String: Any])
-        #expect(error["code"] as? String == ONodeErrorCode.unavailable.rawValue)
+        #expect(error["code"] as? String == AurotroneNodeErrorCode.unavailable.rawValue)
 
         await gateway.disconnect()
     }
@@ -3177,7 +3177,7 @@ struct GatewayNodeSessionTests {
         let mismatchParams = try #require(mismatch["params"] as? [String: Any])
         let mismatchError = try #require(mismatchParams["error"] as? [String: Any])
         #expect(mismatchParams["ok"] as? Bool == false)
-        #expect(mismatchError["code"] as? String == ONodeErrorCode.invalidRequest.rawValue)
+        #expect(mismatchError["code"] as? String == AurotroneNodeErrorCode.invalidRequest.rawValue)
         #expect(await probe.count() == 1)
 
         await gateway.disconnect()
@@ -3229,7 +3229,7 @@ struct GatewayNodeSessionTests {
                     return BridgeInvokeResponse(
                         id: request.id,
                         ok: false,
-                        error: ONodeError(
+                        error: AurotroneNodeError(
                             code: .unavailable,
                             message: "UNAVAILABLE: node route changed before dispatch"))
                 })
@@ -3342,7 +3342,7 @@ struct GatewayNodeSessionTests {
             testURL("wss://dashboard-auth.example.invalid"),
             options: operatorConnectOptions(
                 scopes: scopes,
-                clientId: "o-ios",
+                clientId: "aurotrone-ios",
                 includeDeviceIdentity: true,
                 deviceAuthGatewayID: gatewayID),
             session: socket)
@@ -3357,7 +3357,7 @@ struct GatewayNodeSessionTests {
         let auth = try #require(response["auth"] as? [String: String])
         let device = try #require(response["device"] as? [String: Any])
 
-        #expect(client["id"] as? String == "o-ios")
+        #expect(client["id"] as? String == "aurotrone-ios")
         #expect(client["mode"] as? String == "ui")
         #expect(auth == ["deviceToken": "accepted-dashboard-grant"])
         #expect(response["scopes"] as? [String] == scopes)
@@ -3515,7 +3515,7 @@ struct GatewayNodeSessionTests {
                     String(repeating: "=", count: (4 - signatureText.count % 4) % 4)))
             let key = try Curve25519.Signing
                 .PublicKey(rawRepresentation: #require(Data(base64Encoded: identity.publicKey)))
-            let expectedPayload = "v2|\(identity.deviceId)|o-ios-test|node|node||1800000000000||nonce-1"
+            let expectedPayload = "v2|\(identity.deviceId)|aurotrone-ios-test|node|node||1800000000000||nonce-1"
             #expect(key.isValidSignature(signature, for: Data(expectedPayload.utf8)))
 
             let stored = try #require(DeviceAuthStore.loadToken(
@@ -3622,7 +3622,7 @@ struct GatewayNodeSessionTests {
         ])
         let gateway = GatewayNodeSession()
         let options = nodeConnectOptions(
-            clientId: "o-ios",
+            clientId: "aurotrone-ios",
             clientDisplayName: "Aurotrone Share",
             deviceIdentityProfile: .shareExtension,
             includeDeviceIdentity: true,
@@ -4128,19 +4128,19 @@ struct GatewayNodeSessionTests {
     @Test
     func `normalize canvas host url preserves explicit secure canvas port`() {
         let normalized = GatewayPluginSurfaceURL.canonicalize(
-            raw: "https://canvas.example.com:9443/__o__/cap/token",
+            raw: "https://canvas.example.com:9443/__aurotrone__/cap/token",
             against: URL(string: "wss://gateway.example.com"))
 
-        #expect(normalized == "https://canvas.example.com:9443/__o__/cap/token")
+        #expect(normalized == "https://canvas.example.com:9443/__aurotrone__/cap/token")
     }
 
     @Test
     func `normalize canvas host url backfills gateway host for loopback canvas`() {
         let normalized = GatewayPluginSurfaceURL.canonicalize(
-            raw: "http://127.0.0.1:18789/__o__/cap/token",
+            raw: "http://127.0.0.1:18789/__aurotrone__/cap/token",
             against: URL(string: "wss://gateway.example.com:7443"))
 
-        #expect(normalized == "https://gateway.example.com:7443/__o__/cap/token")
+        #expect(normalized == "https://gateway.example.com:7443/__aurotrone__/cap/token")
     }
 
     @Test
@@ -4164,7 +4164,7 @@ struct GatewayNodeSessionTests {
         let session = FakeGatewayWebSocketSession()
         let options = operatorConnectOptions(
             scopes: ["operator.read", "operator.talk"],
-            clientId: "o-watchos",
+            clientId: "aurotrone-watchos",
             clientMode: "node")
         let cases = [
             ("wss://gateway.example.invalid", "https://gateway.example.invalid/plugins/openai/realtime/calls"),
@@ -4244,15 +4244,15 @@ struct GatewayNodeSessionTests {
 
         #expect(GatewayPluginSurfaceURL.tlsFingerprintForSurface(
             fingerprint,
-            surfaceURL: "https://gateway.example.com:7443/__o__/cap/token",
+            surfaceURL: "https://gateway.example.com:7443/__aurotrone__/cap/token",
             gatewayURL: gateway) == fingerprint)
         #expect(GatewayPluginSurfaceURL.tlsFingerprintForSurface(
             fingerprint,
-            surfaceURL: "https://canvas.example.com:7443/__o__/cap/token",
+            surfaceURL: "https://canvas.example.com:7443/__aurotrone__/cap/token",
             gatewayURL: gateway) == nil)
         #expect(GatewayPluginSurfaceURL.tlsFingerprintForSurface(
             fingerprint,
-            surfaceURL: "https://gateway.example.com:9443/__o__/cap/token",
+            surfaceURL: "https://gateway.example.com:9443/__aurotrone__/cap/token",
             gatewayURL: gateway) == nil)
     }
 

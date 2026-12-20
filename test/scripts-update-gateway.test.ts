@@ -70,7 +70,7 @@ const calls = () =>
     : [];
 
 beforeEach(() => {
-  scratch = fs.mkdtempSync(path.join(os.tmpdir(), "o-update-gateway-"));
+  scratch = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-update-gateway-"));
   workdir = path.join(scratch, "checkout");
   shimDir = path.join(scratch, "bin");
   invocationLog = path.join(scratch, "calls");
@@ -430,7 +430,7 @@ process.exitCode = await runUpdateGatewayBuild(...process.argv.slice(2));
         `
 const fs = require('node:fs');
 const path = require('node:path');
-const names = fs.readdirSync('.').filter(name => name.startsWith('dist.o-update-'));
+const names = fs.readdirSync('.').filter(name => name.startsWith('dist.aurotrone-update-'));
 if (names.length !== 1) throw new Error('Expected exactly one owned staged dist');
 fs.writeFileSync(path.join(names[0],'candidate','.buildstamp'), JSON.stringify({head:'invalid'}));
 `,
@@ -471,7 +471,7 @@ fs.writeFileSync(path.join(names[0],'candidate','.buildstamp'), JSON.stringify({
         expect(calls().some((call) => call.startsWith("restart:"))).toBe(false);
         expect(fs.readFileSync(dependency, "utf8")).toBe("original dependency\n");
         expect(fs.readFileSync(path.join(workdir, "dist/marker"), "utf8")).toBe("old");
-        expect(fs.readdirSync(workdir).some((name) => name.includes(".o-update-"))).toBe(
+        expect(fs.readdirSync(workdir).some((name) => name.includes(".aurotrone-update-"))).toBe(
           true,
         );
         return;
@@ -497,20 +497,20 @@ fs.writeFileSync(path.join(names[0],'candidate','.buildstamp'), JSON.stringify({
       expect(fs.readFileSync(path.join(workdir, "dist/marker"), "utf8")).toBe(
         published ? "new" : "old",
       );
-      const backups = fs.readdirSync(workdir).filter((name) => name.includes(".o-update-"));
+      const backups = fs.readdirSync(workdir).filter((name) => name.includes(".aurotrone-update-"));
       expect(backups.length > 0).toBe(mode === "restart-failed");
       expect(calls()).not.toContain("live-install");
       if (mode === "restart-failed") {
         const retained = new Map(
           backups.map((name) => [name, fs.statSync(path.join(workdir, name)).ino]),
         );
-        const retainedMarker = backups.find((name) => name.startsWith("dist.o-update-"))!;
+        const retainedMarker = backups.find((name) => name.startsWith("dist.aurotrone-update-"))!;
         const originalMarker = path.join(workdir, retainedMarker, "previous/marker");
         expect(fs.readFileSync(originalMarker, "utf8")).toBe("old");
         const observation = path.join(scratch, "retry-inputs");
         fs.appendFileSync(
           runtimeWriter,
-          '\nfs.writeFileSync(process.env.UPDATE_TEST_RETRY_INPUTS, JSON.stringify(fs.readdirSync(".").filter(name => name.includes(".o-update-"))));\n',
+          '\nfs.writeFileSync(process.env.UPDATE_TEST_RETRY_INPUTS, JSON.stringify(fs.readdirSync(".").filter(name => name.includes(".aurotrone-update-"))));\n',
         );
         const retry = runUpdater({
           AUROTRONE_UPDATE_STOP_CMD: "refuse-stop",
@@ -526,7 +526,7 @@ fs.writeFileSync(path.join(names[0],'candidate','.buildstamp'), JSON.stringify({
         expect(
           fs
             .readdirSync(workdir)
-            .filter((name) => name.includes(".o-update-"))
+            .filter((name) => name.includes(".aurotrone-update-"))
             .toSorted(),
         ).toEqual(backups.toSorted());
       }
@@ -574,7 +574,7 @@ fs.writeFileSync(path.join(names[0],'candidate','.buildstamp'), JSON.stringify({
       expect(git(workdir, "rev-parse", "HEAD")).toBe(original);
       expect(fs.readFileSync(dependency, "utf8")).toBe("original dependency\n");
       expect(calls()).not.toContain("unexpected-restart");
-      expect(fs.readdirSync(workdir).some((name) => name.includes(".o-update-"))).toBe(true);
+      expect(fs.readdirSync(workdir).some((name) => name.includes(".aurotrone-update-"))).toBe(true);
     },
   );
 
@@ -613,7 +613,7 @@ fs.writeFileSync(path.join(names[0],'candidate','.buildstamp'), JSON.stringify({
       } else {
         expect(calls()).toContain("pack-cleanup-refused");
         expect(result.stderr.match(/Git update pack could not be removed:/gu)).toHaveLength(1);
-        expect(fs.readdirSync(workdir).some((name) => name.includes(".o-update-"))).toBe(
+        expect(fs.readdirSync(workdir).some((name) => name.includes(".aurotrone-update-"))).toBe(
           false,
         );
       }

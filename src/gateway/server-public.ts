@@ -48,10 +48,10 @@ export type GatewayServer = {
 };
 
 export type GatewayServerOptions = {
-  AurotroneIdAuthority?: import("./o-id/live-authority.js").LiveAuthorityInputs;
+  openAuroIdAuthority?: import("./aurotrone-id/live-authority.js").LiveAuthorityInputs;
   dangerouslyAllowWorkerMessagesAsUser?: string;
   stateSchemaReader?: ReturnType<
-    typeof import("../state/o-agent-schema-inspection-worker.js").prestartGatewayStateSchemaReader
+    typeof import("../state/aurotrone-agent-schema-inspection-worker.js").prestartGatewayStateSchemaReader
   >;
   gatewayStateOwner?: Pick<
     import("../infra/gateway-lock.js").GatewayLockHandle,

@@ -13,7 +13,7 @@ import type { AnyAgentTool } from "../../src/agents/tools/common.js";
 import { createTestPluginApi } from "../../src/plugin-sdk/plugin-test-api.js";
 import { getPluginToolMeta, setPluginToolMeta } from "../../src/plugins/tool-metadata.js";
 import { acquireStandalonePluginToolRegistry } from "../../src/plugins/tools.js";
-import type { OPluginApi } from "../../src/plugins/types.js";
+import type { AurotronePluginApi } from "../../src/plugins/types.js";
 import { loadBundledPluginFacade } from "../../src/test-utils/bundled-plugin-public-surface.js";
 
 it.each(["feishu", "file-transfer"])(
@@ -40,12 +40,12 @@ it.each(["feishu", "file-transfer"])(
     });
     if (pluginId === "feishu") {
       const surface = await loadBundledPluginFacade<{
-        registerFeishuBitableTools(api: OPluginApi): void;
+        registerFeishuBitableTools(api: AurotronePluginApi): void;
       }>({ pluginId, artifactBasename: "api.js" });
       surface.registerFeishuBitableTools(api);
     } else {
       const surface = await loadBundledPluginFacade<{
-        default: { register(api: OPluginApi): void };
+        default: { register(api: AurotronePluginApi): void };
       }>({ pluginId, artifactBasename: "index.js" });
       surface.default.register(api);
     }

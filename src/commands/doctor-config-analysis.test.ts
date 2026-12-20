@@ -6,7 +6,7 @@ import {
   createConfigResolutionFacts,
   setConfigResolutionFacts,
 } from "../config/resolution-facts.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withEnv } from "../test-utils/env.js";
 import {
   noteConfigAdvisories,
@@ -41,20 +41,20 @@ function expectContains(message: unknown, fragments: string[]) {
   }
 }
 
-async function collectWarnings(cfg: OConfig): Promise<string[]> {
+async function collectWarnings(cfg: AurotroneConfig): Promise<string[]> {
   await noteConfigAdvisories(cfg, (_config, run) => run());
   return noteMock.mock.calls.map(([message]) => String(message));
 }
 
 async function collectImplicitFallbackClobberWarnings(cfg: unknown): Promise<string[]> {
-  return (await collectWarnings(cfg as OConfig)).flatMap((body) => body.split(/\n(?=- )/));
+  return (await collectWarnings(cfg as AurotroneConfig)).flatMap((body) => body.split(/\n(?=- )/));
 }
 
 describe("doctor config analysis helpers", () => {
   it.each(["missing", "pending"] as const)(
     "reports %s hook credentials with guidance without exposing or rewriting the token",
     (kind) => {
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         hooks: { enabled: true, token: "synthetic-private-hook-value" },
       };
       setConfigResolutionFacts(
@@ -104,7 +104,7 @@ describe("doctor config analysis helpers", () => {
     const cfg = retainLegacyDefaultAgentId(
       {
         agents: { ownership: "explicit", entries: { ops: {}, research: {} } },
-      } satisfies OConfig,
+      } satisfies AurotroneConfig,
       "ops",
     );
 
@@ -122,7 +122,7 @@ describe("doctor config analysis helpers", () => {
       api: "openai-completions" as const,
       models: [],
     };
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       models: { providers: { opencode: provider, "opencode-go": provider } },
     };
 
@@ -215,7 +215,7 @@ describe("collectImplicitFallbackClobberWarnings", () => {
     agents: { defaults: { model }, list },
   });
   it("warns when a canonical agent model suppresses default fallbacks", async () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: {
         defaults: { model: defaults },
         entries: { ops: { model: { primary: "openai/gpt-5.3" } } },
@@ -284,7 +284,7 @@ describe("deprecated configured models", () => {
       },
     });
     const model = { primary: "fixture/old", fallbacks: ["fixture/legacy", "fixture/family/new"] };
-    const cfg: OConfig = { agents: { defaults: { model } } };
+    const cfg: AurotroneConfig = { agents: { defaults: { model } } };
     const original = structuredClone(cfg);
     expect(await collectWarnings(cfg)).toEqual([
       [
@@ -302,12 +302,12 @@ describe("deprecated configured models", () => {
   it("warns with the Google catalog reason and leaves configured refs unchanged", async () => {
     const manifest = JSON.parse(
       readFileSync(
-        new URL("../../extensions/google/o.plugin.json", import.meta.url),
+        new URL("../../extensions/google/aurotrone.plugin.json", import.meta.url),
         "utf8",
       ),
     );
     manifestPlugins.push({ ...manifest, origin: "bundled" });
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: {
         defaults: {
           model: { primary: "google/gemini-2.5-pro", fallbacks: ["google/gemini-2.5-flash-lite"] },
@@ -333,7 +333,7 @@ describe("origin warnings", () => {
     ...(identity ? { oauth: { identity } } : {}),
   });
   const mcp = { servers: { docs: server("per-requester") } };
-  it.each<[string, OConfig, string[]]>([
+  it.each<[string, AurotroneConfig, string[]]>([
     [
       "sandbox proxy origin",
       { gateway: { auth: { mode: "trusted-proxy" } } },

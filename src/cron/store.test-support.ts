@@ -50,7 +50,7 @@ export function createStorePathFixture() {
   let caseId = 0;
 
   beforeAll(async () => {
-    fixtureRoot = await fs.mkdtemp(path.join(os.tmpdir(), "o-cron-store-"));
+    fixtureRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-cron-store-"));
   });
 
   afterAll(async () => {

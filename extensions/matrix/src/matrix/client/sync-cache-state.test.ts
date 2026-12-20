@@ -1,5 +1,5 @@
-import { createPluginStateSyncKeyedStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
+import { createPluginStateSyncKeyedStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { expect, it, vi } from "vitest";
 import {
   MATRIX_SYNC_CACHE_VERSION,
@@ -54,7 +54,7 @@ it("keeps a committed snapshot across equal flushes and publishes only changed s
 
   expect(store.register.mock.calls.map(([key]) => key)).toEqual(["current:meta"]);
   expect(store.delete).not.toHaveBeenCalled();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   const read = () =>
     readPersistedStoreFromStore({
       storageRootDir: fixture.root,

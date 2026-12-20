@@ -1,5 +1,5 @@
-import { embeddedAgentLog, AUROTRONE_VERSION } from "o/plugin-sdk/agent-harness-runtime";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import { embeddedAgentLog, AUROTRONE_VERSION } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { parse as parseSemver } from "semver";
 import { CODEX_APP_SERVER_OPT_OUT_NOTIFICATION_METHODS } from "./notification-policy.js";
 import type { CodexInitializeParams, CodexInitializeResponse } from "./protocol.js";

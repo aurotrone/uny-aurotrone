@@ -6,7 +6,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { expect, vi, type Mock } from "vitest";
 import { patchSessionEntryCore } from "../config/sessions/session-accessor.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { getSessionRepositoryWorkspaceStore } from "../state/session-repository-workspaces.js";
 import { GitHubPublicationRecoveryPendingError } from "./github-publication-failure.js";
 import {
@@ -205,7 +205,7 @@ export async function createRepositoryPublicationFixture(
     const raw = JSON.stringify({ version: 1, baseCommit, baseTree, workspaceTree, entries });
     await fs.writeFile(path.join(publicationStagingRoot, "snapshot.json"), raw);
     const publicationDigest = "sha256:" + createHash("sha256").update(raw).digest("hex");
-    const ref = "refs/o/worker-results/" + suffix;
+    const ref = "refs/aurotrone/worker-results/" + suffix;
     payloads.set(ref, { publicationStagingRoot, publicationDigest });
     if (accept) {
       workspace = await store.acceptCheckpoint({
@@ -349,7 +349,7 @@ export async function createRepositoryPublicationFixture(
       throw new Error("Unexpected GitHub endpoint " + endpoint);
     },
   );
-  const placements = createWorkerSessionPlacementStore({ database: openOStateDatabase() });
+  const placements = createWorkerSessionPlacementStore({ database: openAurotroneStateDatabase() });
   const coordinator = createTestGitHubPublicationCoordinator({ placements });
   return {
     remote,

@@ -12,7 +12,7 @@ import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot
 import {
   isArtifactPreservingStateRead,
   withSynchronousArtifactPreservingStateSnapshot,
-} from "../state/o-state-db-readonly.js";
+} from "../state/aurotrone-state-db-readonly.js";
 import { DuplicateAgentDirError, findDuplicateAgentDirs } from "./agent-dirs.js";
 import { applyConfigEnvVars, cloneEnvWithPlatformSemantics } from "./config-env-vars.js";
 import { applyImplicitAgentRosterDefaults } from "./implicit-agent-roster.js";
@@ -45,7 +45,7 @@ import { formatConfigIssueSummary } from "./issue-format.js";
 import { copyConfigResolutionFacts, setConfigResolutionFacts } from "./resolution-facts.js";
 import { applyConfigOverrides } from "./runtime-overrides.js";
 import { resolveShellEnvExpectedKeys } from "./shell-env-expected-keys.js";
-import type { ConfigFileSnapshot, OConfig } from "./types.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "./types.js";
 import {
   validateConfigObjectWithPlugins,
   validateConfigObjectWithPluginsAsync,
@@ -89,7 +89,7 @@ export function createConfigIoContext(
     return snapshot;
   }
 
-  function shouldLoadShellEnv(config: OConfig, env: NodeJS.ProcessEnv): boolean {
+  function shouldLoadShellEnv(config: AurotroneConfig, env: NodeJS.ProcessEnv): boolean {
     return (
       (shouldEnableShellEnvFallback(env) || config.env?.shellEnv?.enabled === true) &&
       options.shellEnvFallback !== "defer" &&
@@ -98,10 +98,10 @@ export function createConfigIoContext(
   }
 
   async function finalizeLoadedRuntimeConfigAsync(
-    config: OConfig,
+    config: AurotroneConfig,
     metadata: ReturnType<typeof createValidationPluginMetadataSnapshotLoader>,
     assertCurrent?: () => void,
-  ): Promise<OConfig> {
+  ): Promise<AurotroneConfig> {
     if (!metadata.getSnapshot()) {
       const env = cloneEnvWithPlatformSemantics(deps.env);
       applyConfigEnvVars(config, env);
@@ -119,7 +119,7 @@ export function createConfigIoContext(
       : finalizeLoadedRuntimeConfig(config);
   }
 
-  function finalizeLoadedRuntimeConfig(cfg: OConfig): OConfig {
+  function finalizeLoadedRuntimeConfig(cfg: AurotroneConfig): AurotroneConfig {
     const duplicates = findDuplicateAgentDirs(cfg, pathResolution);
     if (duplicates.length > 0) {
       throw new DuplicateAgentDirError(duplicates);
@@ -145,7 +145,7 @@ export function createConfigIoContext(
     let snapshot: PluginMetadataSnapshot | undefined;
     let pending: Promise<PreparedConfigValidationPluginMetadata> | undefined;
     return {
-      load: (config: OConfig) => {
+      load: (config: AurotroneConfig) => {
         snapshot ??= resolveConfigWidePluginMetadataSnapshot({
           config,
           env: params.env,
@@ -153,7 +153,7 @@ export function createConfigIoContext(
         });
         return { manifestRegistry: snapshot.manifestRegistry };
       },
-      loadAsync: (config: OConfig) =>
+      loadAsync: (config: AurotroneConfig) =>
         (pending ??= (async () => {
           snapshot ??= await resolveConfigWidePluginMetadataSnapshotAsync({
             config,
@@ -177,7 +177,7 @@ export function createConfigIoContext(
     includeFileHashes?: Record<string, string>,
     includeFileTargets?: Record<string, string>,
     baseEnv: NodeJS.ProcessEnv = deps.env,
-  ): OConfig {
+  ): AurotroneConfig {
     const env = cloneEnvWithPlatformSemantics(baseEnv);
     const resolvedIncludes = resolveConfigIncludesForRead(
       candidate,

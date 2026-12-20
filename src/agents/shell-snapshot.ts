@@ -10,7 +10,7 @@ import { isDangerousHostInheritedEnvVarName } from "../infra/host-env-security.j
 import { LruCache } from "../infra/lru-cache.js";
 import { resolveRuntimeProcessEntrypointUrl } from "../infra/runtime-process-url.js";
 import { resolveRuntimeWorkerArgv } from "../infra/runtime-worker-url.js";
-import { resolvePreferredOTmpDir } from "../infra/tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
 import { killProcessTree } from "../process/kill-tree.js";
 import { withChildProcessOperation } from "../process/spawn-diagnostics.js";
 import { spawnPlacedAgentShell } from "../process/spawn-utils.js";
@@ -211,7 +211,7 @@ async function validateSnapshot(
 async function captureShellSnapshot(opts: ShellSnapshotWrapOptions): Promise<string | null> {
   const shellName = path.basename(opts.shell);
   const directory = await fs.mkdtemp(
-    path.join(resolvePreferredOTmpDir(), "o-shell-snapshot-"),
+    path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-shell-snapshot-"),
   );
   try {
     await fs.chmod(directory, 0o700);

@@ -12,9 +12,9 @@ import {
   coerceRequiredSqliteNumber as sqliteNumber,
   normalizeSqliteNumber,
 } from "../infra/sqlite-number.js";
-import { hasOStateTablesBeyondStartupCheckpoint } from "../state/o-state-db-schema-helpers.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { hasAurotroneStateTablesBeyondStartupCheckpoint } from "../state/aurotrone-state-db-schema-helpers.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import type {
   PluginBlobEntry,
   PluginBlobEntryInfo,
@@ -29,8 +29,8 @@ export const MAX_PLUGIN_BLOB_BYTES_PER_ENTRY = 100 * 1024 * 1024;
 export const MAX_PLUGIN_BLOB_BYTES_PER_PLUGIN = 512 * 1024 * 1024;
 export const MAX_PLUGIN_BLOB_ENTRIES_PER_PLUGIN = 50_000;
 
-type PluginBlobTable = OStateKyselyDatabase["plugin_blob_entries"];
-type PluginBlobDatabase = Pick<OStateKyselyDatabase, "plugin_blob_entries">;
+type PluginBlobTable = AurotroneStateKyselyDatabase["plugin_blob_entries"];
+type PluginBlobDatabase = Pick<AurotroneStateKyselyDatabase, "plugin_blob_entries">;
 type PluginBlobStoredInfo = InferResult<ReturnType<typeof blobInfoQuery>>[number];
 
 export type BlobWriteParams = {
@@ -55,7 +55,7 @@ function createError(
   return new PluginBlobStoreError(params.message, {
     code: params.code,
     operation: params.operation,
-    path: params.path ?? resolveOStateSqlitePath(params.env ?? process.env),
+    path: params.path ?? resolveAurotroneStateSqlitePath(params.env ?? process.env),
     cause: params.cause,
   });
 }
@@ -66,7 +66,7 @@ export function wrapPluginBlobError(
   fallbackCode: PluginBlobStoreErrorCode,
   message: string,
   env?: NodeJS.ProcessEnv,
-  databasePath = resolveOStateSqlitePath(env ?? process.env),
+  databasePath = resolveAurotroneStateSqlitePath(env ?? process.env),
 ): PluginBlobStoreError {
   return error instanceof PluginBlobStoreError
     ? error
@@ -94,7 +94,7 @@ function readBlobInDatabase<T>(
       error instanceof Error &&
       hasErrnoCode(error, "ERR_SQLITE_ERROR") &&
       error.message === "no such table: plugin_blob_entries" &&
-      !hasOStateTablesBeyondStartupCheckpoint(db)
+      !hasAurotroneStateTablesBeyondStartupCheckpoint(db)
     ) {
       return undefined;
     }

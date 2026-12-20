@@ -1,14 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import * as terminalNote from "../../packages/terminal-core/src/note.js";
 import { createChannelIngressQueue } from "../channels/message/ingress-queue.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { noteChannelIngressDeadLetters } from "./doctor-channel-ingress.js";
 
 describe("noteChannelIngressDeadLetters", () => {
   afterEach(() => vi.restoreAllMocks());
   it("mentions affected channel accounts and the inspection command", async () => {
-    await withOTestState(
-      { layout: "state-only", prefix: "o-doctor-ingress-" },
+    await withAurotroneTestState(
+      { layout: "state-only", prefix: "aurotrone-doctor-ingress-" },
       async ({ stateDir }) => {
         const queue = createChannelIngressQueue<{ text: string }>({
           channelId: "telegram",

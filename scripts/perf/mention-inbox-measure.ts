@@ -76,7 +76,7 @@ const counts = {
   sidebarUnchanged: 0,
 };
 const hooks: string[] = [];
-const observerKey = Symbol.for("o.bench.mention-counts");
+const observerKey = Symbol.for("aurotrone.bench.mention-counts");
 Object.defineProperty(globalThis, observerKey, { value: counts });
 const originalTarget = new URL("../../src/gateway/mention-inbox-targets.ts", import.meta.url).href;
 registerHooks({
@@ -114,7 +114,7 @@ registerHooks({
       assert(pattern.test(source), `missing source counter hook: ${name}`);
       source = source.replace(
         pattern,
-        `$1globalThis[Symbol.for("o.bench.mention-counts")].${name}++;\n`,
+        `$1globalThis[Symbol.for("aurotrone.bench.mention-counts")].${name}++;\n`,
       );
       hooks.push(name);
     }
@@ -275,7 +275,7 @@ async function connect(email: string, index: number) {
   );
   const deviceId = createHash("sha256").update(Buffer.from(publicKey, "base64url")).digest("hex");
   const client = {
-    id: "o-control-ui",
+    id: "aurotrone-control-ui",
     version: "dev",
     platform: "web",
     mode: "webchat",

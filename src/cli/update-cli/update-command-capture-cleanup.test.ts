@@ -24,7 +24,7 @@ import {
   recordUpdateRunVerification,
 } from "../../infra/update-run-ledger.js";
 import { defaultRuntime } from "../../runtime.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { writeFixtureJsonSync } from "../cli-fixtures.test-support.js";
@@ -33,7 +33,7 @@ import { updateCleanupCommand } from "./cleanup.js";
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(async () => {
   await cleanupSessionStateForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.restoreAllMocks();
 });
 
@@ -153,7 +153,7 @@ async function withCaptureHistory(
     fs.writeFileSync(path.join(captures.incomplete, "manifest.json.partial"), "pending");
     captures.unattributed = writeCapture(root, "doctor-unrecorded", true);
     captures.unmarked = writeCapture(root, "c0ffee00-0000-4000-8000-000000000000", true, false);
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     await run(captures, root);
   });
 }

@@ -1,11 +1,11 @@
-import { fetchWithSsrFGuard } from "o/plugin-sdk/ssrf-runtime";
+import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
 import { beforeEach, expect, it, vi } from "vitest";
 import { scryUrbitPath } from "./channel-ops.js";
 import { urbitFetch } from "./fetch.js";
 
-vi.mock("o/plugin-sdk/ssrf-runtime", async () => ({
-  ...(await vi.importActual<typeof import("o/plugin-sdk/ssrf-runtime")>(
-    "o/plugin-sdk/ssrf-runtime",
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async () => ({
+  ...(await vi.importActual<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>(
+    "aurotrone/plugin-sdk/ssrf-runtime",
   )),
   fetchWithSsrFGuard: vi.fn(),
 }));

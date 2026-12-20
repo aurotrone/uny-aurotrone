@@ -7,7 +7,7 @@ export async function installAssistantMediaCacheMiss(page: Page) {
       const cache = init?.cache ?? (input instanceof Request ? input.cache : undefined);
       if (cache === "only-if-cached") {
         const request = new Request(input, init);
-        if (new URL(request.url).pathname.endsWith("/__o__/assistant-media")) {
+        if (new URL(request.url).pathname.endsWith("/__aurotrone__/assistant-media")) {
           document.documentElement.dataset.mediaCacheRead = JSON.stringify({
             cache: request.cache,
             mode: request.mode,

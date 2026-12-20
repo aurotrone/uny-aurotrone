@@ -1,8 +1,8 @@
 import { expect, it } from "vitest";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../../test/helpers/o-test-instance.ts";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../../test/helpers/aurotrone-test-instance.ts";
 import { createRequireRecord } from "../../../test/helpers/record.js";
 import type { ConfigSnapshot } from "../api/types.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.ts";
@@ -22,7 +22,7 @@ const models = [
   "forest",
   "granite",
 ].map((id) => ({ id, name: id }));
-let owner: OTestInstance;
+let owner: AurotroneTestInstance;
 let client: Awaited<ReturnType<typeof connectChatGateway>> | undefined;
 const suite = createControlUiE2eSuite({
   name: "Model picker search with a real Gateway",
@@ -36,7 +36,7 @@ const suite = createControlUiE2eSuite({
     },
   },
   async startServer() {
-    owner = await createOTestInstance({
+    owner = await createAurotroneTestInstance({
       name: "model-picker-search",
       env: { AUROTRONE_TEST_MINIMAL_GATEWAY: undefined, VITEST: undefined, NODE_ENV: undefined },
       config: {

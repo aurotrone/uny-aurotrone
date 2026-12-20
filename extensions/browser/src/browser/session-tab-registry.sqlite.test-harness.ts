@@ -1,23 +1,23 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import type {
   OpenKeyedStoreOptions,
   PluginStateKeyedStore,
   PluginStateSyncKeyedStore,
-} from "o/plugin-sdk/plugin-state-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreForTests,
   createPluginStateSyncKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import { importFreshModule } from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { importFreshModule } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, vi } from "vitest";
 import { registerBrowserPlugin } from "../../plugin-registration.js";
-import type { OPluginApi } from "../../runtime-api.js";
+import type { AurotronePluginApi } from "../../runtime-api.js";
 import { useAutoCleanupTempDirTracker } from "../../test-support.js";
 import type { closeTrackedCdpTarget } from "./cdp.helpers.js";
 import type { RegistryModule } from "./session-tab-registry.sqlite.test-helpers.js";
@@ -39,15 +39,15 @@ vi.mock("./cdp.helpers.js", async (importOriginal) => ({
 export function clearProcessLocalTabState(): void {
   const state = globalThis as Record<symbol, unknown>;
   for (const name of [
-    "o.browser.session-tabs.volatile",
-    "o.browser.session-tabs.volatile-cleanup",
-    "o.browser.session-tabs.active-durable-keys",
-    "o.browser.session-tabs.cold-native-activity",
-    "o.browser.session-tabs.interaction-storage-keys",
-    "o.browser.session-tabs.exact-interaction-storage-keys",
-    "o.browser.session-tabs.volatile-aliases",
-    "o.browser.session-tabs.exact-volatile-aliases",
-    "o.browser.session-tabs.deferred-diagnostics",
+    "aurotrone.browser.session-tabs.volatile",
+    "aurotrone.browser.session-tabs.volatile-cleanup",
+    "aurotrone.browser.session-tabs.active-durable-keys",
+    "aurotrone.browser.session-tabs.cold-native-activity",
+    "aurotrone.browser.session-tabs.interaction-storage-keys",
+    "aurotrone.browser.session-tabs.exact-interaction-storage-keys",
+    "aurotrone.browser.session-tabs.volatile-aliases",
+    "aurotrone.browser.session-tabs.exact-volatile-aliases",
+    "aurotrone.browser.session-tabs.deferred-diagnostics",
   ]) {
     delete state[Symbol.for(name)];
   }
@@ -81,7 +81,7 @@ export function installSessionTabRegistrySqliteHarness() {
           state: {
             openKeyedStore,
           },
-        } as unknown as OPluginApi["runtime"],
+        } as unknown as AurotronePluginApi["runtime"],
       }),
     );
     await ensureBrowserSessionTabStoreReady();
@@ -98,7 +98,7 @@ export function installSessionTabRegistrySqliteHarness() {
   beforeEach(async () => {
     clearRuntimeConfigSnapshot();
     clearProcessLocalTabState();
-    process.env.AUROTRONE_STATE_DIR = tempDirs.make("o-browser-tabs-");
+    process.env.AUROTRONE_STATE_DIR = tempDirs.make("aurotrone-browser-tabs-");
     resetPluginStateStoreForTests();
     await installRuntime();
     openStore().clear();
@@ -137,6 +137,6 @@ export function setBrowserProfileConfig(): void {
         },
       },
     },
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
   setRuntimeConfigSnapshot(config, config);
 }

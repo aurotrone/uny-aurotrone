@@ -2,12 +2,12 @@ import { readAcpSessionCommand } from "../acp/runtime/session-meta-read.worker.j
 import { getRegistryWorktreesInDatabase } from "../agents/worktrees/registry-read.kernel.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { runSqliteReadSnapshotSync } from "../infra/sqlite-transaction.js";
-import type { OStateReadCommand } from "./o-state-read.types.js";
+import type { AurotroneStateReadCommand } from "./aurotrone-state-read.types.js";
 import { findSessionRepositoryWorkspaceInDatabase } from "./session-repository-workspaces.kernel.js";
 
 export function readSessionRowsSharedFacts(
   db: EngineConnection,
-  command: Extract<OStateReadCommand, { type: "sessionRows.sharedFacts" }>,
+  command: Extract<AurotroneStateReadCommand, { type: "sessionRows.sharedFacts" }>,
 ) {
   const readSharedFacts = () => {
     const acp = readAcpSessionCommand(db, {

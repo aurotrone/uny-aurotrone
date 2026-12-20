@@ -83,7 +83,7 @@ describe("agent cleanup timeout", () => {
     const result = runCleanup({
       runId: "run-1",
       sessionId: "session-1",
-      step: "o-trajectory-flush",
+      step: "aurotrone-trajectory-flush",
       env: { AUROTRONE_TRAJECTORY_FLUSH_TIMEOUT_MS: "25000" },
     });
 
@@ -92,7 +92,7 @@ describe("agent cleanup timeout", () => {
     await vi.advanceTimersByTimeAsync(1);
     await expect(result).resolves.toBeUndefined();
     expect(log.warn).toHaveBeenCalledExactlyOnceWith(
-      "agent cleanup timed out: runId=run-1 sessionId=session-1 step=o-trajectory-flush timeoutMs=25000",
+      "agent cleanup timed out: runId=run-1 sessionId=session-1 step=aurotrone-trajectory-flush timeoutMs=25000",
     );
   });
 

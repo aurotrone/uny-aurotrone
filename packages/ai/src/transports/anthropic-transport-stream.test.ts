@@ -262,7 +262,7 @@ describe("anthropic transport stream", () => {
       model: { headers: { "user-agent": "configured-client/1.0", "X-Provider": "anthropic" } },
       options: {
         apiKey: "sk-ant-api",
-        headers: { "User-Agent": "o/2026.9.1", "X-Call": "1" },
+        headers: { "User-Agent": "aurotrone/2026.9.1", "X-Call": "1" },
         stop: ["User:", "Assistant:"],
       },
       headers: {
@@ -271,7 +271,7 @@ describe("anthropic transport stream", () => {
         "content-type": "application/json",
         accept: "application/json",
         "anthropic-dangerous-direct-browser-access": "true",
-        "user-agent": "o/2026.9.1",
+        "user-agent": "aurotrone/2026.9.1",
         "X-Provider": "anthropic",
         "X-Call": "1",
         "anthropic-beta": "fine-grained-tool-streaming-2025-05-14",
@@ -309,7 +309,7 @@ describe("anthropic transport stream", () => {
       ...makeAnthropicTransportModel(overrides),
       ...(guarded
         ? {
-            [Symbol.for("o.modelProviderRequestTransport")]: {
+            [Symbol.for("aurotrone.modelProviderRequestTransport")]: {
               proxy: { mode: "explicit-proxy", url: "http://proxy.example:8443" },
               tls: { ca: "synthetic-ca-pem" },
             },

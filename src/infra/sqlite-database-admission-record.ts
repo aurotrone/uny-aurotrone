@@ -34,7 +34,7 @@ export {
   readSqliteDatabaseAdmissionIdentity,
 };
 
-const decodedValue = Symbol.for("o.sqliteDatabaseAdmission.decodedValue");
+const decodedValue = Symbol.for("aurotrone.sqliteDatabaseAdmission.decodedValue");
 
 export type AdmissionFactValue = {
   value: unknown;
@@ -77,7 +77,7 @@ export type ScopedWriteRevision = {
 
 const MAX_WRITE_SCOPE_BYTES = 1024 * 1024;
 const scopeRetention = resolveGlobalSingleton(
-  Symbol.for("o.sqliteDatabaseWriteScopeRetention"),
+  Symbol.for("aurotrone.sqliteDatabaseWriteScopeRetention"),
   () => new WeakMap<Map<string, ScopedWriteRevision>, { bytes: number; retired: Set<string> }>(),
 );
 const writeScopeBytes = (key: string) => key.length * 2 + 256;

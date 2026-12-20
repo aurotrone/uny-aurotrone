@@ -668,7 +668,7 @@ describe("exec-command-resolution", () => {
         resolveExecutionTargetCandidatePath(
           {
             kind: "executable",
-            rawExecutable: String.raw`:/Users/demo/AI/system/o`,
+            rawExecutable: String.raw`:/Users/demo/AI/system/aurotrone`,
             executableName: "aurotrone",
           },
           String.raw`C:\Users\demo\AI\system\aurotrone`,

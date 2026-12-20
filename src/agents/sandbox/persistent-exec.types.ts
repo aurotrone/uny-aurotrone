@@ -25,7 +25,7 @@ export function dockerPersistentExecContainerName(attemptId: string): string {
   if (!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/u.test(attemptId)) {
     throw new Error("Invalid sandbox stream attempt identity; custody retained.");
   }
-  return `o-stream-${attemptId}`;
+  return `aurotrone-stream-${attemptId}`;
 }
 
 export function parseDockerPersistentExecTarget(value: unknown): DockerPersistentExecTarget {

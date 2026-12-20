@@ -1,5 +1,5 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ChannelType } from "../internal/discord.js";
 import { EMPTY_DISCORD_TEST_CONFIG } from "../test-support/config.js";
@@ -10,8 +10,8 @@ const { generateConversationLabelMock } = vi.hoisted(() => ({
   generateConversationLabelMock: vi.fn(),
 }));
 
-vi.mock("o/plugin-sdk/reply-dispatch-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/reply-dispatch-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/reply-dispatch-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/reply-dispatch-runtime")>()),
   generateConversationLabel: generateConversationLabelMock,
 }));
 
@@ -153,7 +153,7 @@ describe("maybeCreateDiscordAutoThread", () => {
     const cfg = {
       ...generatedParams().cfg,
       channels: { modelByChannel: { discord: { thread1: "openai/gpt-4.1-mini" } } },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     await maybeCreateDiscordAutoThread(generatedParams({ cfg }));
 
     await flushAsyncWork();

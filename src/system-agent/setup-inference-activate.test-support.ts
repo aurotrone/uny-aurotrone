@@ -20,7 +20,7 @@ import * as modelAuth from "../agents/model-auth.js";
 import * as runtimePlugins from "../agents/runtime-plugins.js";
 import * as onboardInference from "../commands/onboard-inference.js";
 import * as codexRuntimePlugin from "../commands/runtime-plugin-install.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { GatewayClient } from "../gateway/server-methods/client-types.js";
 import { modelsAuthLoginHandlers } from "../gateway/server-methods/models-auth-login.js";
 import { whenAdmittedWizardSessionSettled } from "../gateway/server-methods/setup-admission.js";
@@ -60,7 +60,7 @@ export const credential = {
 type RunParams = Parameters<typeof embeddedAgent.runEmbeddedAgent>[0];
 
 export function setupLoginSession(
-  config: () => OConfig,
+  config: () => AurotroneConfig,
   params: { sessionId: string; authChoice: string; agentId?: string },
   clientOptions: Pick<GatewayClient, "connId" | "connectionSignal"> = { connId: params.sessionId },
 ) {
@@ -195,7 +195,7 @@ export async function fixture(
           keyRef: { source: "env", provider: "default", id: "SETUP_ACTIVATION_FIXTURE_KEY" },
         }
       : credential;
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     meta: { migrations: { utilityModelSeparation: true } },
     gateway: { mode: "local" },
     plugins: { slots: { memory: "none" } },

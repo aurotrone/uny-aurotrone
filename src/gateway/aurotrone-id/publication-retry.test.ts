@@ -7,10 +7,10 @@ import {
   randomBytes,
   signStatement,
   type SignedStatement,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import { createEnteredGate } from "../../agents/entered-gate.test-support.js";
 import { DiscoveryRequestError } from "./discovery-client.js";
-import { linkedAuro, nowSeconds, type LinkedAuro } from "./o-id.test-support.js";
+import { linkedAuro, nowSeconds, type LinkedAuro } from "./aurotrone-id.test-support.js";
 import {
   createPublicationRetry,
   PUBLICATION_REFRESH_MS,
@@ -340,7 +340,7 @@ describe("publication retry (OCF-313)", () => {
 });
 
 async function revocationOfD1(auro: LinkedAuro) {
-  const { fingerprint } = await import("../../../packages/o-id-protocol/src/index.js");
+  const { fingerprint } = await import("../../../packages/aurotrone-id-protocol/src/index.js");
   return await signStatement(
     "Revocation",
     {

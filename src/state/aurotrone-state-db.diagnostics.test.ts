@@ -1,10 +1,10 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { withSqliteReaderOwner } from "../infra/sqlite-reader-lifecycle.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "./o-state-db.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "./aurotrone-state-db.js";
 
 const warn = vi.hoisted(() => vi.fn());
 vi.mock("../logging/subsystem.js", async (importOriginal) => {
@@ -21,15 +21,15 @@ vi.mock("../logging/subsystem.js", async (importOriginal) => {
 afterEach(() => warn.mockClear());
 
 it("attributes shared-state holds to the worker command unless the owner supplies a label", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { layout: "state-only", prefix: "state-write-diagnostics-" },
     async () => {
-      const database = openOStateDatabase();
+      const database = openAurotroneStateDatabase();
       warn.mockClear();
       withSqliteReaderOwner({ operation: "pluginState.register", ownerKind: "worker" }, () => {
         for (const operationLabel of [undefined, "plugin-state.import"]) {
           expect(
-            runOStateWriteTransaction(
+            runAurotroneStateWriteTransaction(
               () => "committed",
               { database },
               {

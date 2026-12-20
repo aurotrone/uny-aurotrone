@@ -7,7 +7,7 @@ import {
   installPrivateUpdateHandoffStore,
   writePrivateUpdateHandoffChildGuard,
 } from "../../../test/helpers/private-update-handoff-store.js";
-import type { OConfig } from "../../config/types.js";
+import type { AurotroneConfig } from "../../config/types.js";
 import {
   encodePackageActivationLauncher,
   openPackageActivationJournal,
@@ -27,15 +27,15 @@ import { seedInstalledPluginIndex } from "../../plugins/test-helpers/installed-p
 import { CommandProcessCleanupError } from "../../process/exec-result.js";
 import * as processRunner from "../../process/exec.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { prepareCandidateAuthorityRuntime } from "./update-command-candidate-authority.test-support.js";
 import { withUpdateCommandExecutor } from "./update-command-executor.js";
 import { continuePostCoreUpdateInFreshProcess } from "./update-command-post-core.js";
 
 const lifetime = createFixtureLifetime();
-let state: OTestState;
+let state: AurotroneTestState;
 let packageRoot: string;
 let candidateRoot: string;
 
@@ -58,7 +58,7 @@ ${setup}
 
 beforeAll(async () => {
   state = await lifetime.acquire(() =>
-    createOTestState({
+    createAurotroneTestState({
       label: "post-core-admission",
       env: {
         AUROTRONE_PROFILE: undefined,
@@ -137,7 +137,7 @@ it.skipIf(process.platform === "win32")(
       const guardedEnv = writePrivateUpdateHandoffChildGuard(databasePath, control)(state.env);
       vi.stubEnv("NODE_OPTIONS", guardedEnv.NODE_OPTIONS);
       vi.stubEnv("BUN_OPTIONS", guardedEnv.BUN_OPTIONS);
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         plugins: { enabled: false, slots: { memory: "none" } },
         update: { channel: "stable" },
       };

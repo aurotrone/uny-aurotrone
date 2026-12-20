@@ -19,7 +19,7 @@ export const additionalDialogScenes: Scene[] = [
     label: "Retained file draft recovery (one blocked update, repeated review)",
     route: "new-session",
     path: "/new",
-    ready: "o-new-session-page",
+    ready: "aurotrone-new-session-page",
     scenario: {
       featureMethods: [...baseScenario.featureMethods!, "sessions.files.set"],
       historyMessages: [{ role: "assistant", content: "Review `notes.md`.", timestamp: 1 }],
@@ -80,7 +80,7 @@ export const additionalDialogScenes: Scene[] = [
     label: "Browser HTTP sign-in recovery (native 30-second expiry cadence)",
     route: "new-session",
     path: "/new",
-    ready: "o-new-session-page",
+    ready: "aurotrone-new-session-page",
     scenario: {
       historyMessages: [
         {
@@ -116,7 +116,7 @@ export const additionalDialogScenes: Scene[] = [
             await route.fallback();
           }
         });
-        await page.context().route("**/__o__/assistant-media?**", async (route) => {
+        await page.context().route("**/__aurotrone__/assistant-media?**", async (route) => {
           const params = new URL(route.request().url()).searchParams;
           const metadata = params.get("meta") === "1";
           await route.fulfill(

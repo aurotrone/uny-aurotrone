@@ -80,7 +80,7 @@ const RestoreConflictSchema = z.object({
   reason: z.string(),
   sourcePath: AbsolutePathSchema,
 });
-const GithubIssueMarkerSchema = z.string().regex(/^o-report:[a-f0-9]{64}$/u);
+const GithubIssueMarkerSchema = z.string().regex(/^aurotrone-report:[a-f0-9]{64}$/u);
 const MigrationGithubIssueSchema = z.object({
   marker: GithubIssueMarkerSchema,
   status: z.literal("attempted"),
@@ -161,7 +161,7 @@ const MigrationManifestSchema = z
       })
       .optional(),
     manifestVersion: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
-    AurotroneVersion: z.string().min(1),
+    openAuroVersion: z.string().min(1),
     restore: z
       .object({
         attemptedAt: z.string().min(1),
@@ -206,7 +206,7 @@ export function createSessionSqliteMigrationRun(
   const manifestPath = path.join(resolveSessionSqliteMigrationRunsDir(env), `${runId}.json`);
   const manifest: SessionSqliteMigrationManifest = {
     manifestVersion: 3,
-    AurotroneVersion: VERSION,
+    openAuroVersion: VERSION,
     runId,
     startedAt: new Date().toISOString(),
     targets: targets.map((target) => ({

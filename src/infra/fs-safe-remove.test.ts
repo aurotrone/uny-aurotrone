@@ -27,7 +27,7 @@ describe("removePathWithinRoot", () => {
   it.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
     "preserves traversal permission errors as ordinary cleanup I/O failures",
     async () => {
-      const rootDir = await tempDirs.make("o-remove-permission-");
+      const rootDir = await tempDirs.make("aurotrone-remove-permission-");
       const blocked = path.join(rootDir, "blocked");
       const leaf = path.join(blocked, "child", "leaf.txt");
       await fs.mkdir(path.dirname(leaf), { recursive: true });
@@ -56,7 +56,7 @@ describe("removePathWithinRoot", () => {
   ] as const)(
     "preserves $input path semantics while removing a $kind beside a literal tilde",
     async ({ kind, input }) => {
-      const root = await fs.realpath(await tempDirs.make("o-fs-safe-tilde-"));
+      const root = await fs.realpath(await tempDirs.make("aurotrone-fs-safe-tilde-"));
       const literalRoot = path.join(root, "~");
       const name = kind === "tree" ? "tree" : "note.txt";
       const literalTarget = path.join(literalRoot, name);
@@ -115,7 +115,7 @@ describe("removePathWithinRoot", () => {
   );
 
   it.each([false, true])("removes a deep tree only with recursive=%s", async (recursive) => {
-    const root = await tempDirs.make("o-fs-safe-root-");
+    const root = await tempDirs.make("aurotrone-fs-safe-root-");
     const tree = path.join(root, "tree");
     const childPath = path.join(tree, "child.txt");
     await fs.mkdir(path.join(tree, "b-dir"), { recursive: true });
@@ -144,7 +144,7 @@ describe("removePathWithinRoot", () => {
   it.each([undefined, 8, 15])(
     "checks authority once per mutation and retains refusal at call %s",
     async (refuseAt) => {
-      const root = await tempDirs.make("o-fs-safe-authority-cost-");
+      const root = await tempDirs.make("aurotrone-fs-safe-authority-cost-");
       const tree = path.join(root, "tree");
       await fs.mkdir(path.join(tree, "a", "b"), { recursive: true });
       for (let index = 0; index < 10; index += 1) {
@@ -219,7 +219,7 @@ describe("removePathWithinRoot", () => {
     { kind: "file", force: undefined },
     { kind: "directory", force: false },
   ])("handles a captured $kind disappearing with force=$force", async ({ kind, force }) => {
-    const root = await fs.realpath(await tempDirs.make("o-fs-safe-missing-leaf-"));
+    const root = await fs.realpath(await tempDirs.make("aurotrone-fs-safe-missing-leaf-"));
     const tree = path.join(root, "tree");
     const first = path.join(tree, "a.txt");
     const vanished = path.join(tree, "b");
@@ -272,7 +272,7 @@ describe("removePathWithinRoot", () => {
   });
 
   it("rejects an equal-byte replacement of a captured sibling instead of treating it as absent", async () => {
-    const root = await fs.realpath(await tempDirs.make("o-fs-safe-replaced-leaf-"));
+    const root = await fs.realpath(await tempDirs.make("aurotrone-fs-safe-replaced-leaf-"));
     const tree = path.join(root, "tree");
     const first = path.join(tree, "a.txt");
     const replaced = path.join(tree, "b.txt");
@@ -317,7 +317,7 @@ describe("removePathWithinRoot", () => {
   ])(
     "preserves a $name authority refusal when a captured sibling also disappears",
     async ({ refusal }) => {
-      const root = await fs.realpath(await tempDirs.make("o-fs-safe-missing-owner-"));
+      const root = await fs.realpath(await tempDirs.make("aurotrone-fs-safe-missing-owner-"));
       const tree = path.join(root, "tree");
       const first = path.join(tree, "a.txt");
       const vanished = path.join(tree, "b.txt");
@@ -377,7 +377,7 @@ describe("removePathWithinRoot", () => {
       returned: () => Object.assign(() => undefined, { then: (resolve: () => void) => resolve() }),
     },
   ])("rejects a $name assertion before any recursive filesystem effect", async ({ returned }) => {
-    const root = await tempDirs.make("o-fs-safe-async-owner-");
+    const root = await tempDirs.make("aurotrone-fs-safe-async-owner-");
     const tree = path.join(root, "tree");
     await fs.mkdir(tree);
     await fs.writeFile(path.join(tree, "retained.txt"), "original");
@@ -401,7 +401,7 @@ describe("removePathWithinRoot", () => {
   });
 
   it("consumes a delayed assertion rejection after refusing synchronously", async () => {
-    const root = await tempDirs.make("o-fs-safe-delayed-owner-");
+    const root = await tempDirs.make("aurotrone-fs-safe-delayed-owner-");
     const target = path.join(root, "retained.txt");
     await fs.writeFile(target, "original");
     const assertion = createDeferred();
@@ -427,7 +427,7 @@ describe("removePathWithinRoot", () => {
   });
 
   it("ignores an ordinary synchronous false return from a mutation assertion", async () => {
-    const root = await tempDirs.make("o-fs-safe-sync-owner-");
+    const root = await tempDirs.make("aurotrone-fs-safe-sync-owner-");
     const target = path.join(root, "target.txt");
     await fs.writeFile(target, "owned");
     const assertBeforeMutation = vi.fn(() => false);
@@ -441,8 +441,8 @@ describe("removePathWithinRoot", () => {
   });
 
   it("stops sorted recursive removal at a symlink and preserves later entries", async () => {
-    const root = await tempDirs.make("o-fs-safe-root-");
-    const outside = await tempDirs.make("o-fs-safe-outside-");
+    const root = await tempDirs.make("aurotrone-fs-safe-root-");
+    const outside = await tempDirs.make("aurotrone-fs-safe-outside-");
     const tree = path.join(root, "tree");
     await fs.mkdir(tree);
     await fs.writeFile(path.join(outside, "keep.txt"), "outside");
@@ -473,7 +473,7 @@ describe("removePathWithinRoot", () => {
     { missing: "parent", force: false },
     { missing: "root", force: true },
   ] as const)("handles a missing $missing with force=$force", async ({ missing, force }) => {
-    const parent = await tempDirs.make("o-fs-safe-root-");
+    const parent = await tempDirs.make("aurotrone-fs-safe-root-");
     const root = missing === "root" ? path.join(parent, "missing-root") : parent;
     const relativePath =
       missing === "parent" ? path.join("missing-parent", "target.txt") : "target.txt";
@@ -493,7 +493,7 @@ describe("removePathWithinRoot", () => {
   });
 
   it("rejects symlink and junction targets", async () => {
-    const root = await tempDirs.make("o-fs-safe-root-");
+    const root = await tempDirs.make("aurotrone-fs-safe-root-");
     const realDir = path.join(root, "real");
     const aliasDir = path.join(root, "alias");
     await fs.mkdir(realDir, { recursive: true });
@@ -516,8 +516,8 @@ describe("removePathWithinRoot", () => {
   });
 
   it("unlinks package symlink and junction leaves without traversing their targets", async () => {
-    const root = await tempDirs.make("o-fs-safe-root-");
-    const outside = await tempDirs.make("o-fs-safe-outside-");
+    const root = await tempDirs.make("aurotrone-fs-safe-root-");
+    const outside = await tempDirs.make("aurotrone-fs-safe-outside-");
     await fs.mkdir(path.join(root, "tree"));
     await fs.writeFile(path.join(outside, "retained.txt"), "outside");
     await createRebindableDirectoryAlias({
@@ -541,7 +541,7 @@ describe("removePathWithinRoot", () => {
     { name: "undefined", refusal: undefined },
     { name: "ENOENT", refusal: Object.assign(new Error("owner missing"), { code: "ENOENT" }) },
   ])("retains a one-shot $name refusal before a recursive leaf mutation", async ({ refusal }) => {
-    const root = await tempDirs.make("o-fs-safe-root-");
+    const root = await tempDirs.make("aurotrone-fs-safe-root-");
     const tree = path.join(root, "tree");
     await fs.mkdir(tree);
     await fs.writeFile(path.join(tree, "a.txt"), "first");
@@ -587,7 +587,7 @@ describe("removePathWithinRoot", () => {
   });
 
   it("does not adopt a replaced parent between recursive leaf operations", async () => {
-    const root = await tempDirs.make("o-fs-safe-root-");
+    const root = await tempDirs.make("aurotrone-fs-safe-root-");
     const tree = path.join(root, "tree");
     const retained = path.join(root, "retained");
     await fs.mkdir(tree);
@@ -621,7 +621,7 @@ describe("removePathWithinRoot", () => {
   it.each(["unchanged", "replaced"] as const)(
     "preserves a sharing failure without retrying while its captured target remains %s",
     async (targetState) => {
-      const root = await tempDirs.make("o-fs-safe-root-");
+      const root = await tempDirs.make("aurotrone-fs-safe-root-");
       const target = path.join(root, "target.txt");
       const retained = path.join(root, "retained.txt");
       await fs.writeFile(target, "original");
@@ -671,7 +671,7 @@ describe("removePathWithinRoot", () => {
   it.each(["file", "directory"] as const)(
     "rejects a replacement %s immediately after the original removal reports EIO",
     async (kind) => {
-      const root = await fs.realpath(await tempDirs.make("o-fs-safe-retirement-"));
+      const root = await fs.realpath(await tempDirs.make("aurotrone-fs-safe-retirement-"));
       const target = path.join(root, "target");
       const retained = path.join(root, "retained");
       if (kind === "directory") {
@@ -729,7 +729,7 @@ describe("removePathWithinRoot", () => {
   it.runIf(process.platform === "win32")(
     "preserves a file held without delete sharing until its native handle closes",
     async () => {
-      const root = await tempDirs.make("o-fs-safe-held-");
+      const root = await tempDirs.make("aurotrone-fs-safe-held-");
       const target = path.join(root, "held.txt");
       const sentinel = path.join(root, "sentinel.txt");
       await fs.writeFile(target, "held contents");
@@ -770,7 +770,7 @@ describe("removePathWithinRoot", () => {
   it.runIf(process.platform === "win32")(
     "removes a tree containing a file with the native read-only attribute",
     async () => {
-      const root = await tempDirs.make("o-fs-safe-readonly-");
+      const root = await tempDirs.make("aurotrone-fs-safe-readonly-");
       const tree = path.join(root, "tree");
       const target = path.join(tree, "readonly.txt");
       const sentinel = path.join(root, "sentinel.txt");
@@ -823,10 +823,10 @@ describe("removePathWithinRoot", () => {
   it.runIf(process.platform === "win32")(
     "does not delete through a rebound junction during recursive removal",
     async () => {
-      const root = await tempDirs.make("o-fs-safe-root-");
+      const root = await tempDirs.make("aurotrone-fs-safe-root-");
       const nestedDir = path.join(root, "tree", "nested");
       const leafPath = path.join(nestedDir, "leaf.txt");
-      const outside = await tempDirs.make("o-fs-safe-outside-");
+      const outside = await tempDirs.make("aurotrone-fs-safe-outside-");
       const outsideFile = path.join(outside, "leaf.txt");
       await fs.mkdir(nestedDir, { recursive: true });
       await fs.writeFile(leafPath, "leaf");

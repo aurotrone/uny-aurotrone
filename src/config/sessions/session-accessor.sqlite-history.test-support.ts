@@ -2,7 +2,7 @@ import { afterAll, afterEach, beforeEach, vi } from "vitest";
 import { runSqliteImmediateTransactionSync } from "../../infra/sqlite-transaction.js";
 import { createNestedToolActivity } from "../../sessions/nested-tool-activity.js";
 import type { TranscriptAnchorPageOptions } from "../../sessions/transcript-anchor-page.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import { persistSessionTranscriptTurn } from "./session-accessor.js";
 import { withRecentSessionTranscriptActiveEventsInSnapshot } from "./session-accessor.sqlite-active-events-read.js";
@@ -50,7 +50,7 @@ export function historyActivity(
   });
 }
 
-export function clearHistoryNavigation(database: OAgentDatabase, sessionId: string) {
+export function clearHistoryNavigation(database: AurotroneAgentDatabase, sessionId: string) {
   database.db
     .prepare(`UPDATE transcript_events
     SET navigation_type = NULL, navigation_custom_type = NULL,
@@ -88,7 +88,7 @@ export function useHistoryEventScope() {
   const env: NodeJS.ProcessEnv = {};
   const sessionId = "history-events-test";
   const scope = { agentId: "main", env, sessionId, sessionKey: `agent:main:${sessionId}` };
-  const sessionDirs = useSessionStoreTempDirs(afterAll, "o-history-events-");
+  const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-history-events-");
   afterEach(() => vi.restoreAllMocks());
   beforeEach(() => {
     scope.env = { ...process.env, AUROTRONE_STATE_DIR: sessionDirs.make() };
@@ -102,7 +102,7 @@ export function historyEventId(entry: { event: unknown } | undefined): unknown {
 }
 
 export function insertSyntheticHistory(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   sessionId: string,
   count: number,
   boundaries = false,

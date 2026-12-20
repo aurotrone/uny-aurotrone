@@ -9,7 +9,7 @@ import { type ControlUiPluginOwner, ControlUiPluginRuntime } from "./control-ui-
 it.each(["load", "error", "abort"] as const)(
   "fetches assets concurrently and gates activation on CSS %s",
   async (result) => {
-    const prefix = "/__o__/plugins/control-ui/fixture/one/";
+    const prefix = "/__aurotrone__/plugins/control-ui/fixture/one/";
     const entryUrl = new URL(`${prefix}${result}.js`, window.location.href).href;
     const activate = vi.fn();
     const evaluated = vi.fn();

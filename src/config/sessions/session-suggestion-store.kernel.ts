@@ -5,8 +5,8 @@ import {
   executeSqliteQueryTakeFirstSync,
   getNodeSqliteKysely,
 } from "../../infra/kysely-sync.js";
-import type { DB as OAgentKyselyDatabase } from "../../state/o-agent-db.generated.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import type { DB as AurotroneAgentKyselyDatabase } from "../../state/aurotrone-agent-db.generated.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { readSessionEntryInstanceId } from "./session-accessor.sqlite-entry-identity.js";
 import { sessionMetadataExpectedEntryMatches } from "./session-accessor.sqlite-owner.js";
 import type {
@@ -29,9 +29,9 @@ import {
 } from "./session-suggestion-policy.js";
 import { SessionWorkStartInvalidatedError } from "./work-start-error.js";
 
-type SuggestionDatabase = Pick<OAgentKyselyDatabase, "session_suggestions">;
+type SuggestionDatabase = Pick<AurotroneAgentKyselyDatabase, "session_suggestions">;
 
-function suggestionDb(database: Pick<OAgentDatabase, "db">) {
+function suggestionDb(database: Pick<AurotroneAgentDatabase, "db">) {
   return getNodeSqliteKysely<SuggestionDatabase>(database.db);
 }
 
@@ -55,7 +55,7 @@ function toSuggestion(row: {
 }
 
 function assertSessionTarget(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   sessionKey: string,
   params: { expectedSessionId?: string; expectedEntry?: SessionMetadataExpectedEntry },
 ): void {
@@ -78,7 +78,7 @@ function assertSessionTarget(
 }
 
 function pruneResolvedSessionSuggestions(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   sessionKey: string,
 ): void {
   const db = suggestionDb(database);
@@ -101,7 +101,7 @@ function pruneResolvedSessionSuggestions(
 }
 
 export function addSessionSuggestionInDatabase(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   sessionKey: string,
   params: SessionSuggestionAddParams,
 ): StoredSessionSuggestion {
@@ -162,7 +162,7 @@ export function addSessionSuggestionInDatabase(
 }
 
 export function listSessionSuggestionsInDatabase(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   sessionKey: string,
   params: SessionSuggestionListParams = {},
 ): StoredSessionSuggestion[] {
@@ -183,7 +183,7 @@ export function listSessionSuggestionsInDatabase(
 }
 
 export function claimSessionSuggestionDispatchInDatabase(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   sessionKey: string,
   params: SessionSuggestionClaimParams,
 ): SessionSuggestionDispatchClaim | null {
@@ -244,7 +244,7 @@ export function claimSessionSuggestionDispatchInDatabase(
 }
 
 export function releaseSessionSuggestionDispatchInDatabase(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   sessionKey: string,
   params: SessionSuggestionReleaseParams,
 ): boolean {
@@ -263,7 +263,7 @@ export function releaseSessionSuggestionDispatchInDatabase(
 }
 
 export function finalizeSessionSuggestionClaimInDatabase(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   sessionKey: string,
   params: SessionSuggestionFinalizeParams,
 ): StoredSessionSuggestion | null {

@@ -1,9 +1,9 @@
-import type { StreamFn } from "o/plugin-sdk/agent-core";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
 import {
   createAssistantMessageEventStream,
   type AssistantMessage,
   type Model,
-} from "o/plugin-sdk/llm";
+} from "aurotrone/plugin-sdk/llm";
 import { createZeroUsageFixture } from "./test-helpers/usage-fixtures.js";
 
 export const toolSearchTestModel: Model = {

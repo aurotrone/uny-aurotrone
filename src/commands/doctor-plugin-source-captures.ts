@@ -1,14 +1,14 @@
 import { note } from "../../packages/terminal-core/src/note.js";
 import { quoteCliArg } from "../cli/quote-cli-arg.js";
 import { resolveStateDir } from "../config/state-dir.js";
-import { inspectOtherOProcesses } from "../infra/o-process-census.js";
+import { inspectOtherAurotroneProcesses } from "../infra/aurotrone-process-census.js";
 import { hasPluginNativeCaptureReclaimCandidates } from "../plugins/plugin-source-capture-directory.js";
 import {
   inspectLegacyPluginSourceCaptureRoots,
   pruneLegacyPluginSourceCaptures,
   pruneUnreferencedPluginNativeCaptures,
 } from "../plugins/plugin-source-capture-report.js";
-import { getODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
 import { formatBytes } from "./doctor-disk-space.js";
 import type { DoctorMaintenancePending } from "./doctor-maintenance-pending.js";
 import { inspectDoctorTemporaryDirectories } from "./doctor/shared/temporary-directories.js";
@@ -35,7 +35,7 @@ export async function noteLegacyPluginSourceCaptures(
   const report = await inspectLegacyPluginSourceCaptureRoots(resolveStateDir(env), directories);
   warnings.push(...report.warnings);
   const lines: string[] = [];
-  const maintenance = getODatabaseMaintenanceScope();
+  const maintenance = getAurotroneDatabaseMaintenanceScope();
   const assertCurrent = () => {
     if (!maintenance?.ownsSchemaMaintenance) {
       throw new Error("Doctor does not hold Gateway maintenance; captures were preserved.");
@@ -44,7 +44,7 @@ export async function noteLegacyPluginSourceCaptures(
   };
   const assertLegacyUnowned = () => {
     assertCurrent();
-    const census = inspectOtherOProcesses();
+    const census = inspectOtherAurotroneProcesses();
     if ("error" in census) {
       throw new Error(census.error);
     }

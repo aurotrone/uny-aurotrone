@@ -1,17 +1,17 @@
 import path from "node:path";
 import process from "node:process";
-import { resolveAcpSessionAvailability } from "o/plugin-sdk/acp-runtime";
-import { resolveSessionAgentIdsStrict } from "o/plugin-sdk/agent-scope-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { resolveNodeHostExecutable } from "o/plugin-sdk/node-host";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
+import { resolveAcpSessionAvailability } from "aurotrone/plugin-sdk/acp-runtime";
+import { resolveSessionAgentIdsStrict } from "aurotrone/plugin-sdk/agent-scope-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { resolveNodeHostExecutable } from "aurotrone/plugin-sdk/node-host";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   createSessionCatalogFamily,
   createSessionCatalogNodeHostBindings,
   type SessionCatalogSession,
-} from "o/plugin-sdk/session-catalog";
-import { createAcpSessionCatalogAdoption } from "o/plugin-sdk/session-catalog-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/session-catalog";
+import { createAcpSessionCatalogAdoption } from "aurotrone/plugin-sdk/session-catalog-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   OPENCODE_LOCAL_SESSION_HOST_ID as LOCAL_HOST_ID,
   OPENCODE_NODE_INVOKE_TIMEOUT_MS as NODE_TIMEOUT_MS,
@@ -71,8 +71,8 @@ function assertOpenCodeLocalAccess(hostId: string, allowProcessHomeFallback?: bo
   }
 }
 
-function currentOpenCodeCatalogConfig(api: OPluginApi): OConfig {
-  return api.runtime.config.current() as OConfig;
+function currentOpenCodeCatalogConfig(api: AurotronePluginApi): AurotroneConfig {
+  return api.runtime.config.current() as AurotroneConfig;
 }
 
 async function loadContinuableOpenCodeSession(threadId: string): Promise<SessionCatalogSession> {
@@ -88,7 +88,7 @@ async function loadContinuableOpenCodeSession(threadId: string): Promise<Session
 }
 
 function createOpenCodeNodeHostBindings() {
-  const available = ({ config, env }: { config: OConfig; env: NodeJS.ProcessEnv }) =>
+  const available = ({ config, env }: { config: AurotroneConfig; env: NodeJS.ProcessEnv }) =>
     isOpenCodeSessionCatalogEnabled(config.plugins?.entries?.opencode?.config) &&
     Boolean(
       resolveNodeHostExecutable("opencode", {
@@ -118,7 +118,7 @@ function createOpenCodeNodeHostBindings() {
   });
 }
 
-export function registerOpenCodeSessionCatalog(api: OPluginApi): void {
+export function registerOpenCodeSessionCatalog(api: AurotronePluginApi): void {
   if (!isOpenCodeSessionCatalogEnabled(api.pluginConfig)) {
     return;
   }

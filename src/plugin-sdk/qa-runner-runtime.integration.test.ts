@@ -26,7 +26,7 @@ function writePlugin(id: string, commandName: string, description?: string, inst
       typeof value === "string" ? value : JSON.stringify(value),
       "utf8",
     );
-  write("o.plugin.json", {
+  write("aurotrone.plugin.json", {
     id,
     qaRunners: [{ commandName, ...(description ? { description } : {}) }],
     configSchema: { type: "object", additionalProperties: false, properties: {} },
@@ -45,7 +45,7 @@ function writePlugin(id: string, commandName: string, description?: string, inst
 
 beforeEach(() => {
   resetQaRunnerRuntimeState();
-  stateDir = tempDirs.make("o-qa-runner-state-");
+  stateDir = tempDirs.make("aurotrone-qa-runner-state-");
   fs.writeFileSync(path.join(stateDir, "aurotrone.json"), '{"plugins":{}}', "utf8");
   vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(stateDir, "aurotrone.json"));
   vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
@@ -98,7 +98,7 @@ it("requires linked runners to expose the dedicated QA surface", () => {
 });
 
 it("ignores operator runner metadata and state during private QA discovery", () => {
-  const stateDatabasePath = path.join(stateDir, "o.sqlite");
+  const stateDatabasePath = path.join(stateDir, "aurotrone.sqlite");
   const stateDatabaseSentinel = "operator-state-must-remain-unopened";
 
   writePlugin("operator-runner", "operator-sentinel", undefined, false);

@@ -29,8 +29,8 @@ function fixture(root = roots.make("compiler-input-snapshot-")) {
   put("packages/local/src/index.ts", "export const dependency = 1;\n");
   put("packages/local/dist/index.js", "export const built = 1;\n");
   put(".cache/vitest/ignored.json", "{}");
-  put(".cache/o-vitest-fs-cache/slots/project/0/_metadata.json", "{}");
-  put(".cache/o-node-compile-cache/runtime/compiled", "compiled bytes");
+  put(".cache/aurotrone-vitest-fs-cache/slots/project/0/_metadata.json", "{}");
+  put(".cache/aurotrone-node-compile-cache/runtime/compiled", "compiled bytes");
   fs.mkdirSync(path.join(root, "node_modules"));
   const link = (target: string, name: string) =>
     fs.symlinkSync(path.join(root, target), path.join(root, name), linkType);
@@ -135,7 +135,7 @@ it.each([
   expect(f.signature(after)).toBe(f.signature(f.snapshot()));
 });
 
-it.each([".tmp", ".o/tmp"])("ignores disappearing packages in %s", async (dir) => {
+it.each([".tmp", ".aurotrone/tmp"])("ignores disappearing packages in %s", async (dir) => {
   const f = fixture();
   const original = f.signature(f.snapshot());
   const scratch = path.join(f.root, dir, "fixture-package");
@@ -157,7 +157,7 @@ it.each([".tmp", ".o/tmp"])("ignores disappearing packages in %s", async (dir) =
   }
 });
 
-it.each(["o-vitest-fs-cache", "o-node-compile-cache"])(
+it.each(["aurotrone-vitest-fs-cache", "aurotrone-node-compile-cache"])(
   "still hashes explicitly captured inputs under %s",
   (directory) => {
     const f = fixture();
@@ -347,8 +347,8 @@ it("preloads sibling subtrees while the ordered visitor waits on a deeper direct
   expect(active).toBe(0);
   expect(observed.has(path.join(f.root, ".artifacts"))).toBe(false);
   expect(observed.has(path.join(f.root, ".cache/vitest"))).toBe(false);
-  expect(observed.has(path.join(f.root, ".cache/o-vitest-fs-cache"))).toBe(false);
-  expect(observed.has(path.join(f.root, ".cache/o-node-compile-cache"))).toBe(false);
+  expect(observed.has(path.join(f.root, ".cache/aurotrone-vitest-fs-cache"))).toBe(false);
+  expect(observed.has(path.join(f.root, ".cache/aurotrone-node-compile-cache"))).toBe(false);
   const synchronous = f.snapshot();
   for (const outputRoot of [undefined, path.join(f.root, "packages/local/dist")]) {
     expect(f.signature(snapshot, outputRoot)).toBe(f.signature(synchronous, outputRoot));

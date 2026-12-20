@@ -16,7 +16,7 @@ import type {
 import type { resetSessionEntryLifecycle } from "../../config/sessions/session-accessor.lifecycle.js";
 import type { stageSessionPendingInput } from "../../config/sessions/session-accessor.pending-inputs.js";
 import type { readTranscriptMutationStateInTransaction } from "../../config/sessions/session-accessor.sqlite-transcript-state.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import { createSessionAccessorMockReset } from "./agent.session-accessor-fixtures.test-support.js";
@@ -61,7 +61,7 @@ const mocks = vi.hoisted(() => ({
   resolveAgentExplicitRecipientSession: vi.fn(async () => ({})),
   readAcpSessionMetaAsync: vi.fn<typeof readAcpSessionMetaAsync>(async () => undefined),
   listAgentIds: vi.fn(() => ["main"]),
-  loadConfigReturn: {} as OConfig,
+  loadConfigReturn: {} as AurotroneConfig,
   userTurnStorePath: undefined as string | undefined,
   loadVoiceWakeRoutingConfig: vi.fn(),
   resolveVoiceWakeRouteByTrigger: vi.fn(),
@@ -83,7 +83,7 @@ export function getAgentTestMocks() {
   return agentTestMocks;
 }
 
-function withAgentTestModel(cfg: OConfig): OConfig {
+function withAgentTestModel(cfg: AurotroneConfig): AurotroneConfig {
   if (cfg.agents?.defaults?.model) {
     return cfg;
   }
@@ -98,8 +98,8 @@ function withAgentTestModel(cfg: OConfig): OConfig {
 }
 
 export function resolveAgentTestConfig(
-  input: OConfig = mocks.loadConfigReturn,
-): OConfig {
+  input: AurotroneConfig = mocks.loadConfigReturn,
+): AurotroneConfig {
   const cfg = withAgentTestModel(input);
   if (cfg.agents?.entries) {
     return cfg;
@@ -414,8 +414,8 @@ vi.mock("../../agents/agent-scope.js", async () => {
         sessionAgentId: agentId ?? parsedAgentId ?? fallbackAgentId ?? "main",
       };
     },
-    resolveAgentConfig: (cfg: OConfig, agentId: string) => cfg.agents?.entries?.[agentId],
-    resolveAgentWorkspaceDir: (cfg: OConfig, agentId?: string) =>
+    resolveAgentConfig: (cfg: AurotroneConfig, agentId: string) => cfg.agents?.entries?.[agentId],
+    resolveAgentWorkspaceDir: (cfg: AurotroneConfig, agentId?: string) =>
       (agentId ? cfg.agents?.entries?.[agentId]?.workspace : undefined) ??
       cfg?.agents?.defaults?.workspace ??
       "/tmp/workspace",

@@ -19,7 +19,7 @@ function request(candidateSha = "b".repeat(40), referenceSha = "a".repeat(40)): 
     schemaVersion: 1,
     policy: "approved-fast-track-v1",
     action: "Approve skipping release validation",
-    repository: "o/o",
+    repository: "aurotrone/aurotrone",
     releaseTag: "v2026.11.2",
     channel: "latest",
     candidateSha,
@@ -28,7 +28,7 @@ function request(candidateSha = "b".repeat(40), referenceSha = "a".repeat(40)): 
       targetSha: referenceSha,
     },
     delta: { commits: 1, added: 1, deleted: 0 },
-    artifacts: [{ name: "o.tgz", digest }],
+    artifacts: [{ name: "aurotrone.tgz", digest }],
     publicationScope: ["npm:aurotrone:latest"],
     run: { id: "123", attempt: "1" },
     requestId: "00000000-0000-4000-8000-000000000001",
@@ -81,7 +81,7 @@ it("binds all immutable review fields while treating artifact and scope lists as
   const changes = [
     { candidateSha: "c".repeat(40) },
     { reference: { ...original.reference, targetSha: "c".repeat(40) } },
-    { artifacts: [{ name: "o.tgz", digest: `sha256:${"b".repeat(64)}` }] },
+    { artifacts: [{ name: "aurotrone.tgz", digest: `sha256:${"b".repeat(64)}` }] },
     { publicationScope: ["docker:aurotrone:latest"] },
     { run: { id: "124", attempt: "1" } },
     { run: { id: "123", attempt: "2" } },
@@ -121,8 +121,8 @@ it.each([
   { releaseTag: "v2026.11.2", channel: "extended-stable" },
   {
     artifacts: [
-      { name: "o.tgz", digest },
-      { name: "o.tgz", digest },
+      { name: "aurotrone.tgz", digest },
+      { name: "aurotrone.tgz", digest },
     ],
   },
   { publicationScope: ["npm:aurotrone:latest", "npm:aurotrone:latest"] },

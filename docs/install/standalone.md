@@ -22,16 +22,16 @@ does not replace the Mac app release or qualify macOS 15 support.
 ## Build the default JIT executable
 
 Use the repository's pinned package manager and the production Bun pin in
-`scripts/lib/o-bun.json`. Install dependencies and finish the runtime build
+`scripts/lib/aurotrone-bun.json`. Install dependencies and finish the runtime build
 before compiling the standalone executable:
 
 ```bash
 pnpm install
 pnpm build
-scripts/stage-o-bun.sh ./standalone-compiler darwin arm64
+scripts/stage-aurotrone-bun.sh ./standalone-compiler darwin arm64
 ./standalone-compiler/bin/bun scripts/build-bun-standalone.mjs ./standalone-jit
-./standalone-jit/o --version
-./standalone-jit/o --help
+./standalone-jit/aurotrone --version
+./standalone-jit/aurotrone --help
 ```
 
 This example targets Apple silicon. The builder supports macOS and Linux hosts;
@@ -239,7 +239,7 @@ Both output directories must be fresh, separate, and outside each other. The
 builder compiles both executables before publishing either output. The support
 artifact has `mode: "jit"` and `build.flavor: "support"`; the AOT artifact has
 `mode: "aot"` and `build.flavor: "standard"`. Compare `build.id`,
-`o.commit`, `build.pluginSetSha256`, and `build.moduleGraphSha256` before
+`aurotrone.commit`, `build.pluginSetSha256`, and `build.moduleGraphSha256` before
 reproducing an issue. Matching a version string alone is insufficient.
 
 `--support-output` accepts emitted-JavaScript AOT (`--compile-aot`). It rejects
@@ -317,12 +317,12 @@ Set `EMBEDDED_PLUGIN_IDS` to the comma-separated IDs for the complete embedded
 set, including required core plugins. The list is
 independent of `--bytecode` or `--compile-aot`. Duplicate IDs are collapsed;
 unknown IDs and empty list elements fail before the runtime snapshot is copied.
-IDs come from `o.plugin.json`, which can differ from the source directory
+IDs come from `aurotrone.plugin.json`, which can differ from the source directory
 name. The selected plugins must already be present in `dist/extensions`; run
 `pnpm build` first.
 
 Selected plugins follow the normal discovery entry contract. A plugin without
-`package.json` or an `o.extensions` declaration uses its default index
+`package.json` or an `aurotrone.extensions` declaration uses its default index
 entry. Invalid or empty declarations still fail, and runtime and setup entries
 must be present in the compiled image.
 
@@ -473,7 +473,7 @@ adoption is a separate reviewed app change; all current app defaults remain JIT.
 Install a complete standalone artifact as the managed Gateway runtime with:
 
 ```sh
-./standalone-aot/o gateway install --runtime standalone --runtime-path /absolute/path/to/standalone-aot/o
+./standalone-aot/aurotrone gateway install --runtime standalone --runtime-path /absolute/path/to/standalone-aot/aurotrone
 ```
 
 The service launches `<executable> gateway ...` directly. It does not add a loose
@@ -493,7 +493,7 @@ reference it. Desktop applications own this handoff for their bundled artifacts.
 The standalone executable is not a package-manager or git installation.
 `aurotrone update` refuses to modify it and displays a next step: update the owning
 desktop application, or rebuild and replace the standalone output.
-The generated `runtime/o-install-owner.json` marker uses the existing
+The generated `runtime/aurotrone-install-owner.json` marker uses the existing
 install-owner contract. Gateway/UI update requests follow the same boundary,
 automatic package updates are disabled, and `aurotrone update status` can still
 report the host-managed installation.

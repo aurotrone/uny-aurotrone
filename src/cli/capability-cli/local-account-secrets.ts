@@ -1,11 +1,11 @@
 import { resolveAgentDir } from "../../agents/agent-scope.js";
 import { assertAuthProfileStoreAgentOwner } from "../../agents/auth-profiles/sqlite.js";
 import { getRuntimeConfigSourceSnapshot } from "../../config/config.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { getActiveSecretsRuntimeConfigSnapshot } from "../../secrets/runtime-state.js";
 
 export async function prepareLocalCapabilityAccountSecrets(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
 }): Promise<void> {
   const agentDir = resolveAgentDir(params.cfg, params.agentId);

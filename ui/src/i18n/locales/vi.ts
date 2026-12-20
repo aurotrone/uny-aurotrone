@@ -1,1 +1,1 @@
-export { default as vi } from "virtual:o-control-ui-locale/vi";
+export { default as vi } from "virtual:aurotrone-control-ui-locale/vi";

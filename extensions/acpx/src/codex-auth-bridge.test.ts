@@ -62,7 +62,7 @@ function runConfigured(wrapperPath: string, script: string, leaseId: string, max
     process.execPath,
     [
       wrapperPath,
-      "--o-run-configured",
+      "--aurotrone-run-configured",
       process.execPath,
       script,
       AUROTRONE_ACPX_LEASE_ID_ARG,
@@ -218,9 +218,9 @@ describe("prepareAcpxCodexAuthConfig", () => {
         }),
       },
       [
-        "--o-acpx-lease-id",
+        "--aurotrone-acpx-lease-id",
         "lease-1",
-        "--o-gateway-instance-id",
+        "--aurotrone-gateway-instance-id",
         "gateway-1",
         AUROTRONE_CODEX_CONFIG_ARG,
         JSON.stringify({ model_providers: { custom: { wire_api: "responses" } } }),

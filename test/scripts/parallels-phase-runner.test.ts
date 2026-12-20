@@ -26,7 +26,7 @@ async function captureFailedPhaseTail(runner: PhaseRunner, text: string): Promis
 
 it("keeps the truncated phase tail UTF-8 safe when the byte cut splits a character", async () => {
   const tail = await captureFailedPhaseTail(
-    new PhaseRunner(tempRoots.make("o-parallels-phase-runner-"), 128),
+    new PhaseRunner(tempRoots.make("aurotrone-parallels-phase-runner-"), 128),
     `${"x".repeat(50)}😀${"y".repeat(79)}`,
   );
 

@@ -1,5 +1,5 @@
-import type { AgentDatabaseRequestExecutionSource } from "../../state/o-agent-execution-admission-contract.js";
-import type { OAgentDatabaseExecution } from "../../state/o-agent-execution-contract.js";
+import type { AgentDatabaseRequestExecutionSource } from "../../state/aurotrone-agent-execution-admission-contract.js";
+import type { AurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution-contract.js";
 import { captureNativeSessionWorkerDeletion } from "./session-accessor.sqlite-deletion.js";
 import type {
   ReclamationDatabaseOptions,
@@ -25,7 +25,7 @@ import { runSessionNativeBindingWorkerOperation } from "./session-native-binding
 export function readSessionMaintenanceArchiveSizesInWorker(
   database: ReclamationDatabaseOptions,
   sessionIds: string[],
-  execution: OAgentDatabaseExecution,
+  execution: AurotroneAgentDatabaseExecution,
   assertCurrent: () => void,
 ): Promise<Map<string, number>> {
   return withSessionEntryWorker(
@@ -48,7 +48,7 @@ export function readSessionMaintenanceArchiveSizesInWorker(
 
 export async function refreshSessionMaintenanceStatisticsInWorker(
   database: ReclamationDatabaseOptions,
-  execution: OAgentDatabaseExecution,
+  execution: AurotroneAgentDatabaseExecution,
   assertCurrent: () => void,
   readCustody?: AgentDatabaseRequestExecutionSource["readCustody"],
 ): Promise<void> {
@@ -73,7 +73,7 @@ export async function refreshSessionMaintenanceStatisticsInWorker(
 
 export function finalizeSessionMaintenanceInWorker(
   plan: SessionMaintenanceFinalizationPlan,
-  execution: OAgentDatabaseExecution,
+  execution: AurotroneAgentDatabaseExecution,
   assertCurrent: () => void,
   readCustody?: AgentDatabaseRequestExecutionSource["readCustody"],
   onMcpCommit?: (release: SessionMaintenanceMcpRelease) => void,

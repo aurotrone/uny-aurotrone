@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { normalizePluginsConfig, resolveEffectivePluginActivationState } from "./config-state.js";
 import { isPluginEnabledByDefaultForPlatform } from "./default-enablement.js";
 import { loadPluginManifestRegistryCore } from "./manifest-registry.js";
@@ -10,7 +10,7 @@ type EnabledPluginRecord = Pick<
   "id" | "origin" | "packageName" | "trustedOfficialInstall" | "channelIds"
 >;
 
-export function listEnabledPluginRecords(config: OConfig): EnabledPluginRecord[] {
+export function listEnabledPluginRecords(config: AurotroneConfig): EnabledPluginRecord[] {
   const registry = getActivePluginRegistry();
   if (registry) {
     return registry.plugins.filter(

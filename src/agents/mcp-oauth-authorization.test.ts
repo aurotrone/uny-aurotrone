@@ -3,13 +3,13 @@ import { expect, it, vi } from "vitest";
 import * as workerAdmission from "../infra/sqlite-worker-operation-admission.js";
 import type { SqliteWorkerOperationSettlement } from "../infra/sqlite-worker-operation-settlement.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
-import type { OStateAsyncLeaseContext } from "../state/o-state-lease-context.js";
-import { createOStateLeaseWorkerOwner } from "../state/o-state-lease-worker-owner.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import * as stateWorker from "../state/o-state-worker-store.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import type { AurotroneStateAsyncLeaseContext } from "../state/aurotrone-state-lease-context.js";
+import { createAurotroneStateLeaseWorkerOwner } from "../state/aurotrone-state-lease-worker-owner.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import * as stateWorker from "../state/aurotrone-state-worker-store.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { McpConnectionAuthorityError } from "./mcp-connection-authority-error.js";
 import { captureMcpOAuthAuthorization } from "./mcp-oauth-authorization.js";
 import { requesterMcpOAuthIdentity } from "./mcp-oauth-identity.js";
@@ -59,7 +59,7 @@ const clear = () =>
   );
 
 it("binds legacy requester grants, preserves refresh, and never revives logout or replacement handles", async () => {
-  await withOTestState({ label: "mcp-oauth-authorization" }, async () => {
+  await withAurotroneTestState({ label: "mcp-oauth-authorization" }, async () => {
     await expect(capture()).rejects.toThrow(retired);
     seedMcpOAuthStoreForTest(identity.storeKey, {
       tokens: { access_token: "fixture-expired", token_type: "Bearer" },
@@ -131,7 +131,7 @@ it("binds legacy requester grants, preserves refresh, and never revives logout o
     disposed.dispose();
     expect(disposed.assertCurrent).toThrow(retired);
     sql.expectIdle();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     sql.clear();
     expect(afterLogout.assertCurrent).toThrow(retired);
     const reopened = await retain(resources);
@@ -142,7 +142,7 @@ it("binds legacy requester grants, preserves refresh, and never revives logout o
 });
 
 it("fences before the actual commit grant and restores authority only after a known rollback", async () => {
-  await withOTestState({ label: "mcp-oauth-authority-grant" }, async () => {
+  await withAurotroneTestState({ label: "mcp-oauth-authority-grant" }, async () => {
     await save();
     using resources = new DisposableStack();
     const retained = await retain(resources);
@@ -186,7 +186,7 @@ it("fences before the actual commit grant and restores authority only after a kn
 });
 
 it("reads foreign credential changes and refuses pending or uncertain owner facts", async () => {
-  await withOTestState({ label: "mcp-oauth-authority-foreign" }, async () => {
+  await withAurotroneTestState({ label: "mcp-oauth-authority-foreign" }, async () => {
     seedGrant("fixture-foreign-original");
     using resources = new DisposableStack();
     const retained = await retain(resources);
@@ -195,7 +195,7 @@ it("reads foreign credential changes and refuses pending or uncertain owner fact
     await expect(retained.revalidate()).rejects.toThrow(retired);
     expect(retained.assertCurrent).toThrow(retired);
     const current = await retain(resources);
-    const context = captureOStateWorkerContext();
+    const context = captureAurotroneStateWorkerContext();
     const writer = retainMcpOAuthAuthorizationState(context.admission, identity.storeKey);
     resources.defer(() => writer.release());
     const staleRead = writer.prepareRead();
@@ -216,12 +216,12 @@ it("reads foreign credential changes and refuses pending or uncertain owner fact
 });
 
 it("retains the canonical clear fence when native settlement is unknown despite result failure", async () => {
-  await withOTestState({ label: "mcp-oauth-authority-unknown" }, async () => {
+  await withAurotroneTestState({ label: "mcp-oauth-authority-unknown" }, async () => {
     seedGrant("fixture-unknown");
     using resources = new DisposableStack();
     const retained = await retain(resources);
-    const context = captureOStateWorkerContext();
-    const lease: OStateAsyncLeaseContext = {
+    const context = captureAurotroneStateWorkerContext();
+    const lease: AurotroneStateAsyncLeaseContext = {
       signal: new AbortController().signal,
       assertCurrent() {},
       async assertOwned() {},
@@ -232,7 +232,7 @@ it("retains the canonical clear fence when native settlement is unknown despite 
       key: identity.storeKey,
       owner: "fixture-owner",
     };
-    const nativeOwner = createOStateLeaseWorkerOwner({
+    const nativeOwner = createAurotroneStateLeaseWorkerOwner({
       lease,
       identity: leaseIdentity,
       databasePath: context.admission.databasePath,
@@ -241,7 +241,7 @@ it("retains the canonical clear fence when native settlement is unknown despite 
     const settlement = createDeferredCore<SqliteWorkerOperationSettlement>();
     const deliveryError = new Error("fixture native result lost");
     const spy = vi
-      .spyOn(stateWorker, "runOStateWorkerOperation")
+      .spyOn(stateWorker, "runAurotroneStateWorkerOperation")
       .mockImplementation(async (_context, _operation, options) => {
         if (!options?.createAdmission) {
           throw new Error("Expected canonical lease admission");

@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { assert, beforeEach, expect, it, vi } from "vitest";
 import { createTavilyWebSearchProvider } from "../web-search-contract-api.js";
 import { captureTavilyTools } from "./tavily-tools.test-support.js";
@@ -13,7 +13,7 @@ vi.mock("./tavily-client.js", () => ({
   runTavilyExtract,
 }));
 
-function configWithWebSearch(webSearch: Record<string, unknown>): OConfig {
+function configWithWebSearch(webSearch: Record<string, unknown>): AurotroneConfig {
   return { plugins: { entries: { tavily: { config: { webSearch } } } } };
 }
 

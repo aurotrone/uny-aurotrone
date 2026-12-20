@@ -6,7 +6,7 @@ import {
   setConfigResolutionFacts,
 } from "./resolution-facts.js";
 import { describeConfigSnapshotInputChange } from "./snapshot-inputs.js";
-import type { ConfigFileSnapshot, OConfig } from "./types.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "./types.js";
 
 const snapshot: ConfigFileSnapshot = {
   path: "/config/aurotrone.json",
@@ -28,7 +28,7 @@ describe("config snapshot input identity", () => {
   function resolveTokenSnapshot(env: NodeJS.ProcessEnv): ConfigFileSnapshot {
     const parsed = { gateway: { auth: { token: "${TOKEN}" } } };
     const { resolvedConfigRaw, resolutionFacts } = resolveConfigForRead(parsed, env);
-    const sourceConfig = resolvedConfigRaw as OConfig;
+    const sourceConfig = resolvedConfigRaw as AurotroneConfig;
     setConfigResolutionFacts(sourceConfig, resolutionFacts);
     return {
       ...snapshot,

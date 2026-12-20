@@ -64,7 +64,7 @@ path.
 
     - Check the selected agent's profile and explicit `tools.alsoAllow` grants.
       Under a restrictive profile, listing plugin tools in `config.toolsAllow`
-      alone does not authorize them. Use the scoped [Lossless Aurotrone example](/concepts/active-memory/memory-tools#lossless-assistant).
+      alone does not authorize them. Use the scoped [Lossless Auro example](/concepts/active-memory/memory-tools#lossless-auro).
     - Check explicit denies and provider, agent, and sandbox tool policies.
       `alsoAllow` extends the profile; it does not override those restrictions.
       Provider-specific profiles have their own `alsoAllow` configuration.
@@ -72,7 +72,7 @@ path.
       names. Active Memory can use only the intersection of this list and the
       parent agent's effective tools. Keep `memory_search` when using Remember
       across conversations.
-    - Use `aurotrone plugins inspect lossless-assistant --runtime --json` to check
+    - Use `aurotrone plugins inspect lossless-auro --runtime --json` to check
       registration. A tool listed there is registered, but that output does not
       prove the parent agent or Active Memory is authorized to call it.
 

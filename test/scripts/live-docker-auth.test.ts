@@ -26,10 +26,10 @@ function runBash(
 
 const sourceAuth = "source scripts/lib/live-docker-auth.sh";
 const printArgs = "printf '%s\\n' \"${ARGS[@]}\"";
-const initArgs = [sourceAuth, "ARGS=()", "o_live_init_docker_run_args ARGS 42s", printArgs];
+const initArgs = [sourceAuth, "ARGS=()", "aurotrone_live_init_docker_run_args ARGS 42s", printArgs];
 
 function makeTimeoutBin(command = "timeout", plain = false) {
-  const dir = tempDirs.make("o-live-docker-auth-timeout-");
+  const dir = tempDirs.make("aurotrone-live-docker-auth-timeout-");
   writeExecutable(
     path.join(dir, command),
     [
@@ -62,7 +62,7 @@ function runDockerRunArgs(pathPrefix: string) {
     "export AUROTRONE_DOCKER_E2E_AVAILABLE_CPUS=32",
     "unset AUROTRONE_LIVE_DOCKER_PIDS_LIMIT AUROTRONE_DOCKER_E2E_PIDS_LIMIT",
     "ARGS=()",
-    "o_live_init_docker_run_args ARGS 42s || exit $?",
+    "aurotrone_live_init_docker_run_args ARGS 42s || exit $?",
     printArgs,
   ];
   return runBash(script, { PATH: pathPrefix });
@@ -80,13 +80,13 @@ describe("scripts/lib/live-docker-auth.sh", () => {
   it("reads positive integer env values before live Docker setup", () => {
     const result = runBash([
       sourceAuth,
-      'fallback="$(o_live_read_positive_int_env AUROTRONE_LIVE_SAMPLE_SECONDS 180)"',
-      'leading_zero="$(AUROTRONE_LIVE_SAMPLE_SECONDS=008 o_live_read_positive_int_env AUROTRONE_LIVE_SAMPLE_SECONDS 180)"',
+      'fallback="$(aurotrone_live_read_positive_int_env AUROTRONE_LIVE_SAMPLE_SECONDS 180)"',
+      'leading_zero="$(AUROTRONE_LIVE_SAMPLE_SECONDS=008 aurotrone_live_read_positive_int_env AUROTRONE_LIVE_SAMPLE_SECONDS 180)"',
       'printf "%s\\n%s\\n" "$fallback" "$leading_zero"',
     ]);
     const invalid = runBash([
       sourceAuth,
-      "AUROTRONE_LIVE_SAMPLE_SECONDS=30s o_live_read_positive_int_env AUROTRONE_LIVE_SAMPLE_SECONDS 180",
+      "AUROTRONE_LIVE_SAMPLE_SECONDS=30s aurotrone_live_read_positive_int_env AUROTRONE_LIVE_SAMPLE_SECONDS 180",
     ]);
 
     expect(result.status).toBe(0);
@@ -96,18 +96,18 @@ describe("scripts/lib/live-docker-auth.sh", () => {
   });
 
   it("collects default and disabled auth under Bash 3 nounset", () => {
-    const homeDir = tempDirs.make("o-live-docker-auth-home-");
+    const homeDir = tempDirs.make("aurotrone-live-docker-auth-home-");
     const result = runBash(
       [
         "set -euo pipefail",
         sourceAuth,
         "unset AUROTRONE_DOCKER_AUTH_DIRS DOCKER_HOME_DIR",
-        'o_live_collect_auth_for_providers ","',
-        "o_live_finalize_auth_mounts",
+        'aurotrone_live_collect_auth_for_providers ","',
+        "aurotrone_live_finalize_auth_mounts",
         '[[ -n "$AUTH_DIRS_CSV" && -n "$AUTH_FILES_CSV" && "${#EXTERNAL_AUTH_MOUNTS[@]}" == 0 ]]',
         "AUROTRONE_DOCKER_AUTH_DIRS=none",
-        "o_live_collect_auth_for_providers openai",
-        "o_live_finalize_auth_mounts",
+        "aurotrone_live_collect_auth_for_providers openai",
+        "aurotrone_live_finalize_auth_mounts",
         '[[ -z "$AUTH_DIRS_CSV" && -z "$AUTH_FILES_CSV" && "${#EXTERNAL_AUTH_MOUNTS[@]}" == 0 ]]',
       ],
       { HOME: homeDir },
@@ -117,8 +117,8 @@ describe("scripts/lib/live-docker-auth.sh", () => {
   });
 
   it("prestages selected auth and preserves equivalent external mounts", () => {
-    const homeDir = tempDirs.make("o-live-docker-auth-source-");
-    const dockerHomeDir = tempDirs.make("o-live-docker-auth-target-");
+    const homeDir = tempDirs.make("aurotrone-live-docker-auth-source-");
+    const dockerHomeDir = tempDirs.make("aurotrone-live-docker-auth-target-");
     const authFiles = { ".gemini/token": "gemini-token\n", ".codex/auth.json": "codex-token\n" };
     for (const [file, contents] of Object.entries(authFiles)) {
       mkdirSync(path.dirname(path.join(homeDir, file)), { recursive: true });
@@ -131,8 +131,8 @@ describe("scripts/lib/live-docker-auth.sh", () => {
         sourceAuth,
         "unset AUROTRONE_DOCKER_AUTH_DIRS",
         "DOCKER_AUTH_PRESTAGED=0",
-        'o_live_collect_auth_for_providers "openai, gemini"',
-        "o_live_finalize_auth_mounts",
+        'aurotrone_live_collect_auth_for_providers "openai, gemini"',
+        "aurotrone_live_finalize_auth_mounts",
         'printf "dirs=%s\\nfiles=%s\\nprestaged=%s\\n" "$AUTH_DIRS_CSV" "$AUTH_FILES_CSV" "$DOCKER_AUTH_PRESTAGED"',
         'printf "%s\\n" "${EXTERNAL_AUTH_MOUNTS[@]}"',
       ],
@@ -178,12 +178,12 @@ describe("scripts/lib/live-docker-auth.sh", () => {
   });
 
   it("prepares bind ownership with resource limits disabled under nounset", () => {
-    const dir = tempDirs.make("o-live-bind-dir-");
+    const dir = tempDirs.make("aurotrone-live-bind-dir-");
     const result = runBash(
       [
         sourceAuth,
         "docker() { printf '%s\\0' \"$@\"; }",
-        'o_live_chown_bind_dirs_for_container_user fixture-image 1000:1000 "$1"',
+        'aurotrone_live_chown_bind_dirs_for_container_user fixture-image 1000:1000 "$1"',
       ],
       {
         AUROTRONE_LIVE_DOCKER_DISABLE_RESOURCE_LIMITS: "1",
@@ -198,7 +198,7 @@ describe("scripts/lib/live-docker-auth.sh", () => {
     const args = result.stdout.split("\0").slice(0, -1);
     expect(args).toEqual(
       expect.arrayContaining([
-        `${dir}:/o-bind-dir-0`,
+        `${dir}:/aurotrone-bind-dir-0`,
         "AUROTRONE_BIND_DIR_USER=1000:1000",
         "fixture-image",
       ]),
@@ -222,7 +222,7 @@ describe("scripts/lib/live-docker-auth.sh", () => {
   });
 
   it("fails fast when no timeout wrapper is available", () => {
-    const binDir = tempDirs.make("o-live-docker-auth-no-timeout-");
+    const binDir = tempDirs.make("aurotrone-live-docker-auth-no-timeout-");
 
     const result = runDockerRunArgs(binDir);
     expect(result.status).toBe(127);

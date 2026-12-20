@@ -12,7 +12,7 @@ describe("Mac node worker entry", () => {
     expect(
       resolveMacNodeWorkerArgv([
         "/runtime/bin/node",
-        "/runtime/o/dist/mac-node-worker.js",
+        "/runtime/aurotrone/dist/mac-node-worker.js",
         "--profile",
         "work",
         "node",
@@ -23,7 +23,7 @@ describe("Mac node worker entry", () => {
       profile: "work",
       argv: [
         "/runtime/bin/node",
-        "/runtime/o/dist/mac-node-worker.js",
+        "/runtime/aurotrone/dist/mac-node-worker.js",
         "node",
         "worker",
         ...args,
@@ -41,7 +41,7 @@ describe("Mac node worker entry", () => {
     expect(() =>
       resolveMacNodeWorkerArgv([
         "/runtime/bin/node",
-        "/runtime/o/dist/mac-node-worker.js",
+        "/runtime/aurotrone/dist/mac-node-worker.js",
         ...args,
       ]),
     ).toThrow("Private macOS worker accepts only: node worker");

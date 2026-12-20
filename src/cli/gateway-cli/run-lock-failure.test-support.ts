@@ -16,7 +16,7 @@ async function withReadOnlyDatabase(
   run: (databasePath: string, options: GatewayLockOptions) => Promise<void>,
 ) {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), "gateway-readonly-"));
-  const databasePath = path.join(root, "state", "o.sqlite");
+  const databasePath = path.join(root, "state", "aurotrone.sqlite");
   const options: GatewayLockOptions = {
     env: { AUROTRONE_STATE_DIR: root },
     allowInTests: true,
@@ -123,7 +123,7 @@ export function registerGatewayLockFailureTests(f: {
   ])(
     "reports %s with database-specific guidance only in database context (%s)",
     async (code, remedy) => {
-      const databasePath = "/synthetic/state/o.sqlite";
+      const databasePath = "/synthetic/state/aurotrone.sqlite";
       f.runGatewayLoop.mockRejectedValueOnce(
         new GatewayLockError(
           "failed to acquire gateway state ownership",

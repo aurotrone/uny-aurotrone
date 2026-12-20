@@ -8,7 +8,7 @@ import { raceWithTimeout } from "../../packages/retry/src/index.js";
 import { runtimeProcessEntrypoints } from "./runtime-process-entrypoints.js";
 import { resolveRuntimeWorkerUrl } from "./runtime-worker-url.js";
 
-const closeProbe = channel("o.sqlite.close-probe");
+const closeProbe = channel("aurotrone.sqlite.close-probe");
 
 type SqliteCloseProbeResult = Readonly<{
   explicitSqliteCloseReleasesNativeResources: boolean;
@@ -53,7 +53,7 @@ export async function probeSqliteNativeClose(): Promise<SqliteCloseProbeResult> 
   let deadline: NodeJS.Timeout | undefined;
   let result: SqliteCloseProbeResult;
   try {
-    directory = await mkdtemp(join(tmpdir(), "o-sqlite-close-"));
+    directory = await mkdtemp(join(tmpdir(), "aurotrone-sqlite-close-"));
     directory = await realpath(directory);
     closeProbe.publish({ phase: "start" });
     worker = new Worker(resolveRuntimeWorkerUrl(runtimeProcessEntrypoints.sqliteCloseProbe), {

@@ -1,4 +1,4 @@
-import { questionGatewayRuntime } from "o/plugin-sdk/question-gateway-runtime";
+import { questionGatewayRuntime } from "aurotrone/plugin-sdk/question-gateway-runtime";
 import { expect, it, vi } from "vitest";
 import type { Question } from "../../packages/gateway-protocol/src/index.js";
 import { deliverAgentHarnessQuestionPrompt } from "../agents/harness/user-input-bridge.js";

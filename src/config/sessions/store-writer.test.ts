@@ -9,7 +9,7 @@ describe("session store writer", () => {
   });
 
   it("does not leak active writer state to async children after the writer returns", async () => {
-    const storePath = "/tmp/o-store.json";
+    const storePath = "/tmp/aurotrone-store.json";
     const order: string[] = [];
     const childReleased = createDeferred();
     let child: Promise<string> = Promise.resolve("not-started");

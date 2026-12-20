@@ -1,32 +1,32 @@
 import Foundation
 import Observation
-import OKit
+import AurotroneKit
 import Synchronization
 import XCTest
 @testable import Aurotrone
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @MainActor
 final class TranscriptForeignSessionProjectionTests: XCTestCase {
     func testForeignRowPatchDoesNotInvalidateTheOpenHistory() async {
-        let model = OChatViewModel(
+        let model = AurotroneChatViewModel(
             sessionKey: "agent:main:a",
             transport: LocalFixtureChatTransport(fixture: .appScreenshots))
         defer { model.detachTransport() }
-        let a = OChatSessionEntry(
+        let a = AurotroneChatSessionEntry(
             key: "agent:main:a",
             kind: "direct",
             agentId: "main",
             sessionId: "a",
             label: "Reader")
-        var b = OChatSessionEntry(
+        var b = AurotroneChatSessionEntry(
             key: "agent:main:b",
             kind: "direct",
             agentId: "main",
             sessionId: "b",
             label: "Other")
         model.sessions = [a, b]
-        model.replaceMessages([OChatMessage(
+        model.replaceMessages([AurotroneChatMessage(
             role: "assistant",
             content: [.init(type: "text", text: "Reader A")],
             timestamp: nil)])
@@ -71,7 +71,7 @@ final class TranscriptForeignSessionProjectionTests: XCTestCase {
         XCTAssertFalse(foreignHistory.withLock { $0 })
         let ownChange = Mutex(false)
         _ = withObservationTracking { readHistory() } onChange: { ownChange.withLock { $0 = true } }
-        model.replaceMessages([OChatMessage(
+        model.replaceMessages([AurotroneChatMessage(
             role: "assistant",
             content: [.init(type: "text", text: "Reader A updated")],
             timestamp: nil)])

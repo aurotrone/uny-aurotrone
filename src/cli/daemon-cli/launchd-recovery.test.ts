@@ -18,7 +18,7 @@ vi.mock("../../daemon/launchd.js", () => ({
   launchAgentPlistExists,
   repairLaunchAgentBootstrap,
   resolveLaunchAgentLabel: (env: Record<string, string | undefined>) =>
-    env.AUROTRONE_LAUNCHD_LABEL ?? "ai.o.gateway",
+    env.AUROTRONE_LAUNCHD_LABEL ?? "ai.aurotrone.gateway",
 }));
 
 // mock-isolation: System-service ownership is an injected scenario, not the host's state.
@@ -50,7 +50,7 @@ describe("recoverInstalledLaunchAgent", () => {
     launchAgentPlistExists.mockResolvedValue(false);
 
     await expect(recover()).resolves.toBeNull();
-    expect(assertNoSystemLaunchDaemonOwnership).toHaveBeenCalledWith("ai.o.gateway");
+    expect(assertNoSystemLaunchDaemonOwnership).toHaveBeenCalledWith("ai.aurotrone.gateway");
     expect(repairLaunchAgentBootstrap).not.toHaveBeenCalled();
   });
 
@@ -85,11 +85,11 @@ describe("recoverInstalledLaunchAgent", () => {
   it("surfaces system ownership even when no user LaunchAgent plist exists", async () => {
     launchAgentPlistExists.mockResolvedValue(false);
     assertNoSystemLaunchDaemonOwnership.mockRejectedValue(
-      new Error("System LaunchDaemon system/ai.o.gateway owns this label"),
+      new Error("System LaunchDaemon system/ai.aurotrone.gateway owns this label"),
     );
 
     await expect(recover()).rejects.toThrow(
-      "System LaunchDaemon system/ai.o.gateway owns this label",
+      "System LaunchDaemon system/ai.aurotrone.gateway owns this label",
     );
     expect(launchAgentPlistExists).not.toHaveBeenCalled();
   });

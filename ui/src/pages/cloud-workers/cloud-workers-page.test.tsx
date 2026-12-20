@@ -77,7 +77,7 @@ function mountProfiles(
     runtimeConfig,
     view,
     page: expectDefined(
-      view.container.querySelector("o-cloud-workers-page"),
+      view.container.querySelector("aurotrone-cloud-workers-page"),
       "Cloud workers page",
     ),
   };
@@ -120,7 +120,7 @@ it("links separately to the cloud worker docs and the Crabbox backend reference"
       ?.getAttribute("href");
   try {
     await waitForSolid(() =>
-      expect(hrefFor("Docs")).toBe("https://docs.o.ai/gateway/cloud-workers"),
+      expect(hrefFor("Docs")).toBe("https://docs.aurotrone.ai/gateway/cloud-workers"),
     );
     expectDefined(
       page.querySelector<HTMLElement>(".settings-disclosure > summary"),

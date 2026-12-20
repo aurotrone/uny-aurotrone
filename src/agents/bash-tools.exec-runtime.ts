@@ -681,7 +681,7 @@ export async function runExecProcess({
     }
     if (!opts.sandbox && !durable) {
       session.outputFile = await runInDetachedAsyncContext(() =>
-        openPrivateTempFileStream("o-exec", EXEC_OUTPUT_FILE_MAX_BYTES, {
+        openPrivateTempFileStream("aurotrone-exec", EXEC_OUTPUT_FILE_MAX_BYTES, {
           owner: opts.spillOwner,
         }),
       );

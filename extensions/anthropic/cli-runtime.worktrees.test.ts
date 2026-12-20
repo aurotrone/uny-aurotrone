@@ -1,4 +1,4 @@
-import { CliBackendWorktreeRefusalError } from "o/plugin-sdk/cli-backend";
+import { CliBackendWorktreeRefusalError } from "aurotrone/plugin-sdk/cli-backend";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   collectClaudeCli,
@@ -45,7 +45,7 @@ for await (const line of createInterface({ input: process.stdin })) {
     created = message.response;
     if (created.subtype === "error") finish({ created });
     else hook("PreToolUse", { cwd: created.response.hookSpecificOutput.worktreePath,
-      tool_name: "mcp__o__write", tool_input: { path: "relative.txt", content: "child" } });
+      tool_name: "mcp__aurotrone__write", tool_input: { path: "relative.txt", content: "child" } });
   } else if (message.response.request_id === "PreToolUse") {
     bound = message.response;
     hook("WorktreeRemove", { worktree_path: created.response.hookSpecificOutput.worktreePath });
@@ -61,7 +61,7 @@ it("returns the host-created path and delegates lossless removal", async () => {
   const remove = vi.fn(async () => ({ removed: false }));
   const bindMcpToolCall = vi.fn(async ({ input }: { input: Record<string, unknown> }) => ({
     ...input,
-    __o_workspace_binding: "host-binding",
+    __aurotrone_workspace_binding: "host-binding",
   }));
   const context = await harness.context(fixture, {
     worktrees: { create, remove, bindMcpToolCall },
@@ -91,7 +91,7 @@ it("returns the host-created path and delegates lossless removal", async () => {
     response: {
       hookSpecificOutput: {
         hookEventName: "PreToolUse",
-        updatedInput: { path: "relative.txt", __o_workspace_binding: "host-binding" },
+        updatedInput: { path: "relative.txt", __aurotrone_workspace_binding: "host-binding" },
       },
     },
   });
@@ -228,8 +228,8 @@ it("keeps the worktree capability active after a workflow's launch result", asyn
   );
   const results = (await collectClaudeCli(context)).filter((record) => record.type === "result");
   expect(results).toHaveLength(2);
-  expect(results[0]).toMatchObject({ o_interim_result: true });
-  expect(results[1]).not.toHaveProperty("o_interim_result");
+  expect(results[0]).toMatchObject({ aurotrone_interim_result: true });
+  expect(results[1]).not.toHaveProperty("aurotrone_interim_result");
   expect(create).toHaveBeenCalledOnce();
   expect(bindMcpToolCall).toHaveBeenCalledWith(
     expect.objectContaining({ cwd: "/host-approved/workflow-task" }),

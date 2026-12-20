@@ -18,16 +18,16 @@ import { currentSqliteWorkerOperationAdmission } from "../infra/sqlite-worker-op
 import { createDeferredCore } from "../shared/deferred.js";
 import { AgentDatabaseExecutionAdmissionClosedError } from "./agent-database-admission-error.js";
 import type { AgentDeletionWorkerGuard } from "./agent-deletion-worker-contract.js";
-import type { AgentDatabaseRegistryChange } from "./o-agent-db-contract.js";
-import type { OAgentDatabaseWorkerLeaseReceipt } from "./o-agent-db-lease.js";
-import type { OAgentDatabaseValidation } from "./o-agent-db-validation-cache.js";
-import type { AgentDatabaseRequestExecutionSource } from "./o-agent-execution-admission-contract.js";
-import type { OStateDatabaseReadAdmission } from "./o-state-db-async-lifecycle.js";
+import type { AgentDatabaseRegistryChange } from "./aurotrone-agent-db-contract.js";
+import type { AurotroneAgentDatabaseWorkerLeaseReceipt } from "./aurotrone-agent-db-lease.js";
+import type { AurotroneAgentDatabaseValidation } from "./aurotrone-agent-db-validation-cache.js";
+import type { AgentDatabaseRequestExecutionSource } from "./aurotrone-agent-execution-admission-contract.js";
+import type { AurotroneStateDatabaseReadAdmission } from "./aurotrone-state-db-async-lifecycle.js";
 import {
-  publishOStateDatabaseWorkerAdmission,
-  requireOStateDatabaseIdentity,
-} from "./o-state-db-cache.js";
-import type { OStateDatabase } from "./o-state-db-contract.js";
+  publishAurotroneStateDatabaseWorkerAdmission,
+  requireAurotroneStateDatabaseIdentity,
+} from "./aurotrone-state-db-cache.js";
+import type { AurotroneStateDatabase } from "./aurotrone-state-db-contract.js";
 
 export function readAgentDatabaseRequestPreparation(): {
   readCustody?: readonly SessionStoreReadCustody[];
@@ -176,15 +176,15 @@ export function createSharedAgentDatabasePreparation(assertCurrent: () => void) 
 
 export function receiveAgentDatabaseSharedOwnerReceipt(
   facts: Record<string, unknown>,
-  admission: OStateDatabaseReadAdmission,
+  admission: AurotroneStateDatabaseReadAdmission,
   leaseId: string,
   source: { agentId: string; path: string },
-): OAgentDatabaseWorkerLeaseReceipt {
+): AurotroneAgentDatabaseWorkerLeaseReceipt {
   const sharedIdentity = facts.identity;
   if (!isRecord(sharedIdentity) || typeof sharedIdentity.canonicalPath !== "string") {
     throw new Error("Agent worker lost its shared-state identity");
   }
-  publishOStateDatabaseWorkerAdmission(admission, {
+  publishAurotroneStateDatabaseWorkerAdmission(admission, {
     ...readDatabaseFileIdentity(sharedIdentity),
     canonicalPath: sharedIdentity.canonicalPath,
   });
@@ -207,14 +207,14 @@ export function receiveAgentDatabaseSharedOwnerReceipt(
 }
 
 export function prepareAgentDatabaseSharedOwner(
-  sharedDatabase: OStateDatabase,
+  sharedDatabase: AurotroneStateDatabase,
   lease: {
-    receipt: OAgentDatabaseWorkerLeaseReceipt;
-    validation?: OAgentDatabaseValidation;
+    receipt: AurotroneAgentDatabaseWorkerLeaseReceipt;
+    validation?: AurotroneAgentDatabaseValidation;
     integrityRevoked?: boolean;
   },
 ): void {
-  const sharedIdentity = requireOStateDatabaseIdentity(sharedDatabase);
+  const sharedIdentity = requireAurotroneStateDatabaseIdentity(sharedDatabase);
   const operation = expectDefined(
     currentSqliteWorkerOperationAdmission.getStore(),
     "Shared-state native admission",
@@ -244,7 +244,7 @@ export function prepareAgentDatabaseSharedOwner(
     );
     // SAFETY: this private port receives only the host's typed validation receipt.
     const preparation = receiveMessageOnPort(port1)?.message as {
-      validation?: OAgentDatabaseValidation;
+      validation?: AurotroneAgentDatabaseValidation;
       integrityRevoked: boolean;
     };
     lease.validation = preparation.validation;

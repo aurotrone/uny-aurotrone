@@ -3,8 +3,8 @@ import {
   createAccountListHelpers,
   hasConfiguredAccountValue,
   normalizeAccountId,
-} from "o/plugin-sdk/account-core";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/account-core";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import type { CoreConfig, NextcloudTalkAccountConfig } from "./src/types.js";
 
 type NextcloudAccount = NonNullable<NonNullable<CoreConfig["channels"]>["nextcloud-talk"]>;
@@ -33,7 +33,7 @@ export function hasConfiguredNextcloudAccount(
 }
 
 export function hasConfiguredNextcloudTalkChannelState(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
 }): boolean {
   // SAFETY: Nextcloud Talk's registered channel schema owns its account-config shape.

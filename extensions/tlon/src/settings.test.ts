@@ -15,7 +15,7 @@ function createMockSettingsApi(settings: Record<string, unknown>, logs?: string[
   const handlers: SubscriptionHandlers = {};
   const api = {
     async scry() {
-      return { all: { aurobot: { tlon: settings } } };
+      return { all: { moltbot: { tlon: settings } } };
     },
     async subscribe(params: SubscriptionHandlers) {
       handlers.event = params.event;
@@ -28,7 +28,7 @@ function createMockSettingsApi(settings: Record<string, unknown>, logs?: string[
       handlers.event?.({
         "settings-event": {
           [remove ? "del-entry" : "put-entry"]: {
-            desk: "aurobot",
+            desk: "moltbot",
             "bucket-key": "tlon",
             "entry-key": key,
             value,
@@ -38,7 +38,7 @@ function createMockSettingsApi(settings: Record<string, unknown>, logs?: string[
     emitDirect: async (key: string, value: unknown) =>
       handlers.event?.({
         "put-entry": {
-          desk: "aurobot",
+          desk: "moltbot",
           "bucket-key": "tlon",
           "entry-key": key,
           value,

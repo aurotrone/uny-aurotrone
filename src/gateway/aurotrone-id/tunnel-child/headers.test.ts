@@ -10,8 +10,8 @@ const facts = {
 
 describe("tunnel ingress headers", () => {
   it.each(["http", "ws"] as const)("only forwards a trusted %s channel ID", (kind) => {
-    const headers: [string, string][] = [["X-O-Id-Channel-Id", "42"]];
-    const name = "x-o-id-channel-id";
+    const headers: [string, string][] = [["X-Aurotrone-Id-Channel-Id", "42"]];
+    const name = "x-aurotrone-id-channel-id";
     expect(upstreamHeaders(headers, facts, kind)[name]).toBeUndefined();
     expect(upstreamHeaders(headers, { ...facts, channelId: 7 }, kind)[name]).toBe("7");
   });
@@ -20,11 +20,11 @@ describe("tunnel ingress headers", () => {
     const headers = upstreamHeaders(
       [
         ["Host", "auro.example.test"],
-        ["X-O-Id-Peer-Key", `iroh:${"00".repeat(32)}`],
-        ["X-O-Id-Proxy-Token", "forged"],
+        ["X-Aurotrone-Id-Peer-Key", `iroh:${"00".repeat(32)}`],
+        ["X-Aurotrone-Id-Proxy-Token", "forged"],
         ["X-Forwarded-For", "127.0.0.1"],
         ["X-Forwarded-User", "mallory"],
-        ["X-O-Scopes", "operator.admin"],
+        ["X-Aurotrone-Scopes", "operator.admin"],
         ["Remote-User", "mallory"],
         ["CF-Access-Authenticated-User-Email", "mallory@example.test"],
         ["CF-Access-JWT-Assertion", "untrusted-assertion"],
@@ -46,8 +46,8 @@ describe("tunnel ingress headers", () => {
       host: "auro.example.test",
       "accept-encoding": "gzip",
       cookie: ["a=1", "b=2"],
-      "x-o-id-peer-key": facts.peerKey,
-      "x-o-id-proxy-token": "boot-token",
+      "x-aurotrone-id-peer-key": facts.peerKey,
+      "x-aurotrone-id-proxy-token": "boot-token",
       "x-forwarded-for": facts.peerAddress,
       "x-forwarded-proto": "https",
       "x-forwarded-host": "auro.example.test",

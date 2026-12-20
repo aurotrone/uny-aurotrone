@@ -29,8 +29,8 @@ export function ElapsedTime(props: {
         );
   });
   return (
-    <o-elapsed-time class={props.class} style="display: contents">
+    <aurotrone-elapsed-time class={props.class} style="display: contents">
       {label()}
-    </o-elapsed-time>
+    </aurotrone-elapsed-time>
   );
 }

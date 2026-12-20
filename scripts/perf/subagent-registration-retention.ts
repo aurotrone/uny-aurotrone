@@ -43,9 +43,9 @@ await mkdir(path.dirname(output), { recursive: true });
 const fixtureRoot = await mkdtemp(path.join(path.dirname(output), "registration-state-"));
 process.env.AUROTRONE_STATE_DIR = path.join(fixtureRoot, "state");
 process.env.AUROTRONE_CONFIG_PATH = path.join(fixtureRoot, "config.json");
-const ownerUrl = new URL("../../src/state/o-agent-db-registry-listing.ts", import.meta.url);
+const ownerUrl = new URL("../../src/state/aurotrone-agent-db-registry-listing.ts", import.meta.url);
 const sourceFile = values["source-dir"]
-  ? path.resolve(values["source-dir"], "src/state/o-agent-db-registry-listing.ts")
+  ? path.resolve(values["source-dir"], "src/state/aurotrone-agent-db-registry-listing.ts")
   : fileURLToPath(ownerUrl);
 let overrideLoaded = false;
 if (values["source-dir"]) {
@@ -61,9 +61,9 @@ if (values["source-dir"]) {
   });
 }
 const {
-  prepareOAgentDatabaseRegistrySnapshotRead: prepare,
+  prepareAurotroneAgentDatabaseRegistrySnapshotRead: prepare,
   invalidateRegisteredAgentDatabasesMemo: invalidate,
-} = await import("../../src/state/o-agent-db-registry-listing.js");
+} = await import("../../src/state/aurotrone-agent-db-registry-listing.js");
 assert(!values["source-dir"] || overrideLoaded, "Requested baseline source was not loaded");
 type Authority = Pick<ReturnType<typeof prepare>, "assertCurrent" | "followRegistration">;
 const options = { path: path.join(fixtureRoot, "state", "state.sqlite") };

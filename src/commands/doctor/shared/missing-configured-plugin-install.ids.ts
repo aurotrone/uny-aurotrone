@@ -1,6 +1,6 @@
 import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
 import { listRawChannelPluginCatalogEntries } from "../../../channels/plugins/catalog.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { resolveConfiguredChannelPresencePolicy } from "../../../plugins/channel-plugin-ids.js";
 import { collectConfiguredMemoryEmbeddingProviderIds } from "../../../plugins/gateway-startup-plugin-ids.js";
 import { collectConfiguredSpeechProviderIds } from "../../../plugins/gateway-startup-speech-providers.js";
@@ -27,7 +27,7 @@ function addConfiguredPluginId(ids: Set<string>, value: unknown): void {
 }
 
 export function collectConfiguredPluginIds(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env?: NodeJS.ProcessEnv,
 ): Set<string> {
   const ids = new Set<string>();
@@ -75,7 +75,7 @@ export function collectConfiguredPluginIds(
   return ids;
 }
 
-export function collectBlockedPluginIds(cfg: OConfig): Set<string> {
+export function collectBlockedPluginIds(cfg: AurotroneConfig): Set<string> {
   const ids = new Set<string>();
   const deny = cfg.plugins?.deny;
   if (Array.isArray(deny)) {
@@ -93,7 +93,7 @@ export function collectBlockedPluginIds(cfg: OConfig): Set<string> {
 }
 
 export function collectConfiguredChannelIds(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env?: NodeJS.ProcessEnv,
 ): Set<string> {
   if (asNullableRecord(cfg.plugins)?.enabled === false) {
@@ -115,7 +115,7 @@ export function collectConfiguredChannelIds(
 }
 
 export function collectEffectiveConfiguredChannelOwnerPluginIds(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   snapshot: PluginMetadataSnapshot;
   configuredChannelIds: ReadonlySet<string>;

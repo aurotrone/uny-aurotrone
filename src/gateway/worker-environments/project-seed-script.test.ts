@@ -14,7 +14,7 @@ import { gitMaintenanceEnvironment } from "../../infra/git-maintenance-env.js";
 import { createProjectSeedScript } from "./project-seed-script.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const url = "https://github.com/o/synthetic-preparation.git";
+const url = "https://github.com/aurotrone/synthetic-preparation.git";
 const token = "synthetic-inherited-project-token";
 const execFileAsync = promisify(execFile);
 const read = (file: string) => fs.readFile(file, "utf8");

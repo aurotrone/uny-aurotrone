@@ -6,7 +6,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import * as guardedFetch from "../infra/net/fetch-guard.js";
-import * as tmpRoot from "../infra/tmp-o-dir.js";
+import * as tmpRoot from "../infra/tmp-aurotrone-dir.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
 import { installPluginFromMarketplace } from "./marketplace.js";
 import { writeMarketplaceManifest } from "./marketplace.test-support.js";
@@ -33,10 +33,10 @@ it.for([
 ])(
   "bounds a $kind archive through the real guarded marketplace download",
   async ({ startDrip, minimumChunks }, { signal }) => {
-    const rootDir = tempDirs.make("o-marketplace-native-");
+    const rootDir = tempDirs.make("aurotrone-marketplace-native-");
     const downloadDir = path.join(rootDir, "downloads");
     await fs.mkdir(downloadDir);
-    vi.spyOn(tmpRoot, "resolvePreferredOTmpDir").mockReturnValue(downloadDir);
+    vi.spyOn(tmpRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(downloadDir);
     const realGuard = guardedFetch.fetchWithSsrFGuard;
     vi.spyOn(guardedFetch, "fetchWithSsrFGuard").mockImplementation((params) =>
       realGuard({ ...params, policy: { ...params.policy, allowPrivateNetwork: true } }),

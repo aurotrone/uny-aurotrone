@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import * as gitExec from "../../infra/git-exec.js";
 import { flushLogger, resetLogger, setLoggerOverride } from "../../logging/logger.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
 import {
   expectPrivateMetadata,
   gitCommonDirectory,
@@ -36,7 +36,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
     runLeaseTesting.resetForTest();
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     cleanup();
   });
 });
@@ -148,7 +148,7 @@ it("defers each missing-object checkout on its own capped backoff without blocki
     expect(retry.retryAt).toBeLessThanOrEqual(Date.now() + 2 * hour);
   }
 
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   await git(repo, "checkout", "--detach", "main^");
   const sibling = (
     await materialize(["a-unpushed"], { repoFingerprint: records[0]!.repoFingerprint })
@@ -211,7 +211,7 @@ it("records nested repositories as terminal preserved checkouts across restart",
     attempts: 1,
     retryAt: null,
   });
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   const gc = await makeService(env).gc();
   expect(gc.removed).toEqual([]);
   expect(gc.failedCount).toBe(0);
@@ -283,7 +283,7 @@ it("caps permission failures and preserves bytes until an explicit repaired retr
       await setRetryAt(env, record!.id, Date.now() - 1);
     }
   }
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   await makeService(env).gc();
   expect(attempts).toBe(3);
   expect(await read(record!.path)).toBe("retained changes\n");
@@ -375,7 +375,7 @@ it.each([
     } else if (damage === "unpromised") {
       const record = records[0]!;
       await git(record.path, "config", "user.name", "Aurotrone Test");
-      await git(record.path, "config", "user.email", "o-test@example.invalid");
+      await git(record.path, "config", "user.email", "aurotrone-test@example.invalid");
       await fs.writeFile(path.join(record.path, "README.md"), "local-only blob\n");
       await git(record.path, "add", "README.md");
       await git(record.path, "commit", "-m", "local change");
@@ -531,7 +531,7 @@ it.each(["idle", "retired"] as const)(
     expect(first?.retryAt).toBeGreaterThanOrEqual(attemptStarted + 2 * hour);
     expect(first?.retryAt).toBeLessThanOrEqual(Date.now() + 2 * hour);
     const delayed = await setRetryAt(env, record.id, Date.now() + hour);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     expect((await gc()).outcome).toBe("deferred");
     expect(attempts).toBe(1);
     expect(retryState(env, record.id)).toEqual(delayed);

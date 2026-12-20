@@ -19,7 +19,7 @@ const writeHistory = (file: string, ...entry: Parameters<typeof history>) =>
   fs.writeFile(file, history(...entry));
 
 const messageShape = (externalId: string, content: unknown) => ({
-  __o: { externalId },
+  __aurotrone: { externalId },
   content,
 });
 
@@ -93,7 +93,7 @@ it("reads changed Claude sources and preserves discovery precedence", () =>
     await fs.appendFile(filePath, `\n${history("appended-user", "appended")}`, "utf8");
     const appended = await read();
     expect(appended).toHaveLength(4);
-    expect(appended.map((message) => message["__o"])).toContainEqual(
+    expect(appended.map((message) => message["__aurotrone"])).toContainEqual(
       expect.objectContaining({ externalId: "appended-user" }),
     );
 
@@ -172,7 +172,7 @@ it("bounds oversized Claude messages and continues after malformed records", () 
           type: "tool_result",
           tool_use_id: "tool-1",
           content: omitted,
-          __o: { truncated: true, reason: "oversized" },
+          __aurotrone: { truncated: true, reason: "oversized" },
         },
       ]),
       messageShape("visible-after-oversized", "visible"),

@@ -7,7 +7,7 @@ import {
   normalizeUniqueStringEntries,
   normalizeUniqueTrimmedStringList,
 } from "@aurotrone/normalization-core/string-normalization";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   NODE_AGENT_CLI_CLAUDE_RUN_COMMAND,
   NODE_BROWSER_PROXY_COMMANDS,
@@ -343,7 +343,7 @@ function hasTalkSurface(node?: NodeCommandPolicyNode): boolean {
 }
 
 function resolveNodeCommandAllowlistInternal(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   node?: NodeCommandPolicyNode,
   source: "device" | "pairing" | "ssh" = "device",
 ): Set<string> {
@@ -403,20 +403,20 @@ function resolveNodeCommandAllowlistInternal(
 }
 
 export function resolveNodeCommandAllowlist(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   node?: NodeCommandPolicyNode,
 ): Set<string> {
   return resolveNodeCommandAllowlistInternal(cfg, node);
 }
 
-export function resolveSshNodeCommands(cfg: OConfig) {
+export function resolveSshNodeCommands(cfg: AurotroneConfig) {
   return resolveNodeCommandAllowlistInternal(cfg, undefined, "ssh").has("system.run")
     ? ["system.run"]
     : [];
 }
 
 export function resolveNodePairingCommandAllowlist(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   node?: NodeCommandPolicyNode,
 ): Set<string> {
   return resolveNodeCommandAllowlistInternal(cfg, node, "pairing");

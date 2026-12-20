@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { EmbeddedBlockChunker } from "o/plugin-sdk/agent-runtime";
+import { EmbeddedBlockChunker } from "aurotrone/plugin-sdk/agent-runtime";
 import {
   type ChannelProgressDraftLine,
   createChannelProgressDraftCompositor,
@@ -9,18 +9,18 @@ import {
   resolveChannelStreamingBlockEnabled,
   resolveChannelStreamingPreviewCommandText,
   resolveChannelStreamingProgressNarration,
-} from "o/plugin-sdk/channel-outbound";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { getGlobalHookRunner } from "o/plugin-sdk/plugin-runtime";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { getGlobalHookRunner } from "aurotrone/plugin-sdk/plugin-runtime";
 import {
   resolveSendableOutboundReplyParts,
   type ReplyPayload,
-} from "o/plugin-sdk/reply-payload";
-import type { ReplyDispatchRuntimeInfo } from "o/plugin-sdk/reply-runtime";
+} from "aurotrone/plugin-sdk/reply-payload";
+import type { ReplyDispatchRuntimeInfo } from "aurotrone/plugin-sdk/reply-runtime";
 import {
   stripInlineDirectiveTagsForDelivery,
   stripReasoningTagsFromText,
-} from "o/plugin-sdk/text-chunking";
+} from "aurotrone/plugin-sdk/text-chunking";
 import { createDiscordDraftStream } from "../draft-stream.js";
 import type { RequestClient } from "../internal/discord.js";
 import {
@@ -33,10 +33,10 @@ type DraftReplyReference = {
   peek: () => string | undefined;
 };
 
-type DiscordConfig = NonNullable<OConfig["channels"]>["discord"];
+type DiscordConfig = NonNullable<AurotroneConfig["channels"]>["discord"];
 
 export function createDiscordDraftPreviewController(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   discordConfig: DiscordConfig;
   accountId: string;
   abortSignal?: AbortSignal;

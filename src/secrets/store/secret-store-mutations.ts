@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { registerSecretValueForRedaction } from "../../logging/secret-redaction-registry.js";
-import type { OStateDatabaseOptions } from "../../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
-import { runOStateWorkerOperation } from "../../state/o-state-worker-store.js";
+import type { AurotroneStateDatabaseOptions } from "../../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { runAurotroneStateWorkerOperation } from "../../state/aurotrone-state-worker-store.js";
 import { secretStoreWriteAdmission as admission } from "./secret-store-admission.js";
 import { observeSecretStoreMutation } from "./secret-store-changes.js";
 import { assertSecretStoreValue } from "./secret-store-validation.js";
@@ -22,7 +22,7 @@ export type SecretStoreWriteParams = Omit<KernelWriteParams, "database"> & Worke
 export type SecretStoreBatchWriteParams = Omit<KernelBatchParams, "database"> & WorkerWriteOptions;
 
 function write(params: SecretStoreBatchWriteParams, capturePrevious: boolean) {
-  const context = captureOStateWorkerContext(params.database);
+  const context = captureAurotroneStateWorkerContext(params.database);
   const { database: _database, assertCurrent, ...input } = params;
   const captured = structuredClone(input);
   const now = Date.now();
@@ -33,7 +33,7 @@ function write(params: SecretStoreBatchWriteParams, capturePrevious: boolean) {
     }
   }
   const result = observeSecretStoreMutation(
-    runOStateWorkerOperation(
+    runAurotroneStateWorkerOperation(
       context,
       async (scope) => {
         const results = await scope.execute({
@@ -78,10 +78,10 @@ export async function writeSecretStoreEntry(params: SecretStoreWriteParams) {
 export async function deleteSecretStoreEntry(
   params: Pick<SecretStoreWriteParams, "scope" | "name" | "database" | "assertCurrent">,
 ): Promise<void> {
-  const context = captureOStateWorkerContext(params.database);
+  const context = captureAurotroneStateWorkerContext(params.database);
   const input = { scope: { ...params.scope }, name: params.name, now: Date.now() };
   await observeSecretStoreMutation(
-    runOStateWorkerOperation(
+    runAurotroneStateWorkerOperation(
       context,
       (owner) =>
         owner.execute({
@@ -120,7 +120,7 @@ export async function writeSecretStoreEntryWithRollback(params: SecretStoreWrite
     rollback: () => {
       const now = Date.now();
       return (rollback ??= observeSecretStoreMutation(
-        runOStateWorkerOperation(
+        runAurotroneStateWorkerOperation(
           pending.context,
           (owner) =>
             owner.execute({
@@ -147,12 +147,12 @@ export async function writeSecretStoreEntryForConfigRef(params: {
   value: string;
   updatedBy: string;
   assertCurrent?: () => void;
-  database?: Pick<OStateDatabaseOptions, "path" | "env">;
+  database?: Pick<AurotroneStateDatabaseOptions, "path" | "env">;
 }): Promise<string> {
   registerSecretValueForRedaction(params.value);
   assertSecretStoreValue(params.value, "secret", params.baseName);
-  const context = captureOStateWorkerContext(params.database);
-  const { name } = await runOStateWorkerOperation(
+  const context = captureAurotroneStateWorkerContext(params.database);
+  const { name } = await runAurotroneStateWorkerOperation(
     context,
     (scope) =>
       scope.execute({
@@ -178,9 +178,9 @@ export async function updateSecretStoreAllowedHosts(
     expectedEntry?: SecretStoreAllowedHostsExpectation;
   },
 ): Promise<void> {
-  const context = captureOStateWorkerContext(params.database);
+  const context = captureAurotroneStateWorkerContext(params.database);
   const { database: _database, assertCurrent, ...input } = params;
-  await runOStateWorkerOperation(
+  await runAurotroneStateWorkerOperation(
     context,
     (owner) =>
       owner.execute({

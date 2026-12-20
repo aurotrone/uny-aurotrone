@@ -8,7 +8,7 @@ export function readSessionMessageDisplayContent(message: unknown): {
 } {
   const record = readRecord(message);
   const content = typeof message === "string" ? message : record?.content;
-  const media = readRecord(record?.["__o"])?.media;
+  const media = readRecord(record?.["__aurotrone"])?.media;
   let hasNonText = Array.isArray(media) && media.length > 0;
   const texts: string[] = [];
   for (const block of Array.isArray(content) ? content : [content]) {
@@ -40,7 +40,7 @@ export function projectSessionTerminalReplyMessage(message: unknown): unknown {
     return message;
   }
   const content = record.content.filter(
-    (block) => readRecord(block)?.oStatusNotice !== true,
+    (block) => readRecord(block)?.aurotroneStatusNotice !== true,
   );
   if (content.length === record.content.length || content.length === 0) {
     return message;

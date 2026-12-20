@@ -9,8 +9,8 @@ const suite = createControlUiE2eSuite({
 });
 
 const emptyStatus = {
-  workspaceDir: "/tmp/o-e2e/workspace",
-  managedSkillsDir: "/tmp/o-e2e/skills",
+  workspaceDir: "/tmp/aurotrone-e2e/workspace",
+  managedSkillsDir: "/tmp/aurotrone-e2e/skills",
   skills: [],
 };
 const installRef = "skills-sh:openai/skills/pdf";

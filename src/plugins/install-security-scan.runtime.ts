@@ -3,9 +3,9 @@ import path from "node:path";
 import { walkDirectory } from "@aurotrone/fs-safe/walk";
 import { parseStrictPositiveInteger } from "@aurotrone/normalization-core/number-coercion";
 import { terminalText } from "../../packages/terminal-core/src/safe-text.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage } from "../infra/errors.js";
-import { resolveOPackageRootSync } from "../infra/o-root.js";
+import { resolveAurotronePackageRootSync } from "../infra/aurotrone-root.js";
 import {
   runInstallPolicy,
   type InstallPolicyOrigin,
@@ -123,7 +123,7 @@ function pathContainsNodeModulesSegment(relativePath: string): boolean {
     .includes("node_modules");
 }
 
-function isPackageRootOPeerSymlink(segments: string[]): boolean {
+function isPackageRootAurotronePeerSymlink(segments: string[]): boolean {
   return (
     (segments.length === 2 && segments[0] === "node_modules" && segments[1] === "aurotrone") ||
     (segments.length === 3 &&
@@ -145,23 +145,23 @@ function isManagedNpmRootPackagePeerSymlink(segments: string[]): boolean {
   ) {
     return false;
   }
-  return isPackageRootOPeerSymlink(segments.slice(packageEndIndex));
+  return isPackageRootAurotronePeerSymlink(segments.slice(packageEndIndex));
 }
 
-function isTrustedOPeerSymlink(params: {
+function isTrustedAurotronePeerSymlink(params: {
   allowManagedNpmRootPackagePeerSymlinks?: boolean;
   relativePath: string;
 }): boolean {
   const segments = params.relativePath.split(/[\\/]+/);
   return (
-    isPackageRootOPeerSymlink(segments) ||
+    isPackageRootAurotronePeerSymlink(segments) ||
     (params.allowManagedNpmRootPackagePeerSymlinks === true &&
       isManagedNpmRootPackagePeerSymlink(segments))
   );
 }
 
-async function resolveTrustedHostORootRealPath(): Promise<string | null> {
-  const hostRoot = resolveOPackageRootSync({
+async function resolveTrustedHostAurotroneRootRealPath(): Promise<string | null> {
+  const hostRoot = resolveAurotronePackageRootSync({
     argv1: process.argv[1],
     cwd: process.cwd(),
     moduleUrl: import.meta.url,
@@ -172,13 +172,13 @@ async function resolveTrustedHostORootRealPath(): Promise<string | null> {
   return await fs.realpath(hostRoot).catch(() => path.resolve(hostRoot));
 }
 
-function isTrustedHostOPath(params: {
+function isTrustedHostAurotronePath(params: {
   resolvedTargetPath: string;
-  trustedHostORootRealPath: string | null;
+  trustedHostAurotroneRootRealPath: string | null;
 }): boolean {
   return (
-    params.trustedHostORootRealPath !== null &&
-    isPathInside(params.trustedHostORootRealPath, params.resolvedTargetPath)
+    params.trustedHostAurotroneRootRealPath !== null &&
+    isPathInside(params.trustedHostAurotroneRootRealPath, params.resolvedTargetPath)
   );
 }
 
@@ -187,7 +187,7 @@ async function inspectNodeModulesSymlinkTarget(params: {
   rootRealPath: string;
   symlinkPath: string;
   symlinkRelativePath: string;
-  trustedHostORootRealPath: string | null;
+  trustedHostAurotroneRootRealPath: string | null;
 }): Promise<void> {
   let resolvedTargetPath: string;
   try {
@@ -203,13 +203,13 @@ async function inspectNodeModulesSymlinkTarget(params: {
 
   if (!isPathInside(params.rootRealPath, resolvedTargetPath)) {
     if (
-      isTrustedOPeerSymlink({
+      isTrustedAurotronePeerSymlink({
         allowManagedNpmRootPackagePeerSymlinks: params.allowManagedNpmRootPackagePeerSymlinks,
         relativePath: params.symlinkRelativePath,
       }) &&
-      isTrustedHostOPath({
+      isTrustedHostAurotronePath({
         resolvedTargetPath,
-        trustedHostORootRealPath: params.trustedHostORootRealPath,
+        trustedHostAurotroneRootRealPath: params.trustedHostAurotroneRootRealPath,
       })
     ) {
       return;
@@ -260,7 +260,7 @@ async function validatePackageDependencyBoundaries(params: {
   const limits = resolvePackageTraversalLimits();
   const rootDir = params.rootDir;
   const rootRealPath = await fs.realpath(rootDir).catch(() => rootDir);
-  const trustedHostORootRealPath = await resolveTrustedHostORootRealPath();
+  const trustedHostAurotroneRootRealPath = await resolveTrustedHostAurotroneRootRealPath();
   let directories = 1;
   const { failedDirs } = await walkDirectory(rootDir, {
     symlinks: "include",
@@ -271,7 +271,7 @@ async function validatePackageDependencyBoundaries(params: {
             rootRealPath,
             symlinkPath: entry.path,
             symlinkRelativePath: entry.relativePath,
-            trustedHostORootRealPath,
+            trustedHostAurotroneRootRealPath,
           }).then(() => false)
         : false,
     descend: (entry) => {
@@ -392,11 +392,11 @@ function resolvePolicySource(params: {
         return { kind: "local-path", authority: "user", mutable: true, network: false };
       case "upload":
         return { kind: "upload", authority: "user", mutable: false, network: false };
-      case "o-bundled":
+      case "aurotrone-bundled":
         return { kind: "bundled", authority: "aurotrone", mutable: false, network: false };
-      case "o-managed":
+      case "aurotrone-managed":
         return { kind: "managed", authority: "user", mutable: true, network: false };
-      case "o-extra":
+      case "aurotrone-extra":
         return { kind: "local-path", authority: "user", mutable: true, network: false };
       default:
         return { kind: "workspace", authority: "user", mutable: true, network: false };
@@ -418,7 +418,7 @@ function resolvePolicySource(params: {
   return { kind: "local-path", authority: "unknown", mutable: true, network: false };
 }
 
-function shouldBypassOInstallFriction(params: {
+function shouldBypassAurotroneInstallFriction(params: {
   source?: InstallPolicySource;
   trustedSourceLinkedOfficialInstall?: boolean;
 }): boolean {
@@ -439,7 +439,7 @@ function shouldBypassOInstallFriction(params: {
 
 async function runOperatorInstallPolicy(
   params: Omit<Parameters<typeof runBeforeInstallHook>[0], "installLabel" | "origin" | "plugin"> & {
-    config?: OConfig;
+    config?: AurotroneConfig;
     onInstallPolicyWarning?: InstallSafetyOverrides["onInstallPolicyWarning"];
     origin: InstallPolicyOrigin;
     plugin?: Omit<PluginHookBeforeInstallPlugin, "contentType"> & {
@@ -571,7 +571,7 @@ type InstallPolicyAndHookRequest = Omit<
   Parameters<typeof runBeforeInstallHook>[0],
   "installLabel" | "origin"
 > & {
-  config?: OConfig;
+  config?: AurotroneConfig;
   hookOrigin: string;
   installLabel: string;
   onInstallPolicyWarning?: InstallSafetyOverrides["onInstallPolicyWarning"];
@@ -596,7 +596,7 @@ async function runInstallPolicyAndHook(
 }
 
 type PluginInstallPolicyParams = {
-  config?: OConfig;
+  config?: AurotroneConfig;
   logger: InstallScanLogger;
   mode?: "install" | "update";
   onInstallPolicyWarning?: InstallSafetyOverrides["onInstallPolicyWarning"];
@@ -647,7 +647,7 @@ async function scanPluginArtifact(
     sourcePathKind: "directory",
     requestKind,
     plugin,
-    skipHook: shouldBypassOInstallFriction({
+    skipHook: shouldBypassAurotroneInstallFriction({
       source: params.source,
       trustedSourceLinkedOfficialInstall: bundle
         ? undefined
@@ -708,7 +708,7 @@ async function warnPluginRuntimeCompatibility(
 export async function scanInstalledPackageDependencyTreeRuntime(params: {
   additionalPackageDirs?: string[];
   allowManagedNpmRootPackagePeerSymlinks?: boolean;
-  config?: OConfig;
+  config?: AurotroneConfig;
   dependencyScanRootDir?: string;
   logger: InstallScanLogger;
   mode?: "install" | "update";
@@ -728,7 +728,7 @@ export async function scanInstalledPackageDependencyTreeRuntime(params: {
   const limits = resolvePackageTraversalLimits();
   const boundaryDir = dependencyScanRootDir ?? installedPackageDir;
   const boundaryRealPath = await fs.realpath(boundaryDir).catch(() => path.resolve(boundaryDir));
-  const trustedHostORootRealPath = await resolveTrustedHostORootRealPath();
+  const trustedHostAurotroneRootRealPath = await resolveTrustedHostAurotroneRootRealPath();
   const graph = await collectInstalledRuntimePackageGraph({
     packageDir: installedPackageDir,
     additionalPackageDirs,
@@ -741,9 +741,9 @@ export async function scanInstalledPackageDependencyTreeRuntime(params: {
       if (
         allowManagedNpmRootPackagePeerSymlinks === true &&
         dependencyName === "aurotrone" &&
-        isTrustedHostOPath({
+        isTrustedHostAurotronePath({
           resolvedTargetPath: realPath,
-          trustedHostORootRealPath,
+          trustedHostAurotroneRootRealPath,
         })
       ) {
         return false;
@@ -824,7 +824,7 @@ export async function preflightPluginGitInstallPolicyRuntime(
 }
 
 export async function evaluateSkillInstallPolicyRuntime(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   installId: string;
   installSpec?: SkillInstallSpecMetadata;
   logger: InstallScanLogger;
@@ -858,6 +858,6 @@ export async function evaluateSkillInstallPolicyRuntime(params: {
     requestMode: params.mode ?? "install",
     requestedSpecifier: params.requestedSpecifier,
     skill,
-    skipHook: shouldBypassOInstallFriction({ source: params.source }),
+    skipHook: shouldBypassAurotroneInstallFriction({ source: params.source }),
   });
 }

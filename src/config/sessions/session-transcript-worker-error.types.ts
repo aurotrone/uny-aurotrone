@@ -1,8 +1,8 @@
-import type { OStateWorkerErrorPayload } from "../../state/o-state-worker-error.js";
+import type { AurotroneStateWorkerErrorPayload } from "../../state/aurotrone-state-worker-error.js";
 import type { SessionTranscriptStorageUnavailableError } from "./session-transcript-projection-error.js";
 
 export type SessionTranscriptWorkerReadError =
-  | { kind: "read-error"; message: string; payload: OStateWorkerErrorPayload }
+  | { kind: "read-error"; message: string; payload: AurotroneStateWorkerErrorPayload }
   | { kind: "cold"; sessionId: string }
   | { kind: "projection"; sessionId: string; reason?: "window-changed" }
   | { kind: "fence"; message: string }

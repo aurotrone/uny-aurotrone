@@ -4,14 +4,14 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { createCommandResult } from "../test-utils/npm-spec-install-test-helpers.js";
 import type { PreparedNodeRuntimeUpdate } from "./auto-update-install.js";
 import { pruneNodeRuntimeReleases, startNodeHostAutoUpdate } from "./auto-update.js";
 import { useNodeUpdateRuntime } from "./auto-update.test-support.js";
 
 const mocks = vi.hoisted(() => ({
-  config: {} as OConfig,
+  config: {} as AurotroneConfig,
   readConfig: vi.fn(),
   lstat: vi.fn(),
   packageRoot: vi.fn(),
@@ -34,8 +34,8 @@ vi.mock("../config/io.js", () => ({
   createConfigIO: () => ({ readConfigFileSnapshot: mocks.readConfig }),
 }));
 vi.mock("../config/paths.js", () => ({ resolveStateDir: () => "/synthetic-node-state" }));
-vi.mock("../infra/o-root.js", () => ({
-  resolveOPackageRoot: mocks.packageRoot,
+vi.mock("../infra/aurotrone-root.js", () => ({
+  resolveAurotronePackageRoot: mocks.packageRoot,
 }));
 vi.mock("../infra/update-check.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../infra/update-check.js")>()),
@@ -61,7 +61,7 @@ const candidate: PreparedNodeRuntimeUpdate = {
   version: "2026.9.18",
   runtimeRoot: "/synthetic-node-state/node-runtime/releases/2026.9.18-integrity",
   packageRoot:
-    "/synthetic-node-state/node-runtime/releases/2026.9.18-integrity/lib/node_modules/o",
+    "/synthetic-node-state/node-runtime/releases/2026.9.18-integrity/lib/node_modules/aurotrone",
   integrity: "sha512-synthetic-fixture",
 };
 const controllers: Array<ReturnType<typeof startNodeHostAutoUpdate>> = [];
@@ -137,7 +137,7 @@ beforeEach(() => {
     config: mocks.config,
   }));
   mocks.launcherChild.mockReturnValue(true);
-  mocks.packageRoot.mockResolvedValue("/synthetic-installed-o");
+  mocks.packageRoot.mockResolvedValue("/synthetic-installed-aurotrone");
   mocks.installKind.mockResolvedValue("package");
   mocks.discover.mockResolvedValue({ tag: "latest", version: candidate.version });
   mocks.lstat.mockRejectedValue(
@@ -192,7 +192,7 @@ describe("node auto-update controller", () => {
     ["startup check setting", true, "package", { update: { checkOnStart: false } }],
     ["dev channel", true, "package", { update: { channel: "dev" } }],
     ["extended-stable channel", true, "package", { update: { channel: "extended-stable" } }],
-  ] satisfies [string, boolean, string, OConfig][])(
+  ] satisfies [string, boolean, string, AurotroneConfig][])(
     "does not schedule updates for %s",
     async (_label, launcher, kind, config) => {
       mocks.launcherChild.mockReturnValue(launcher);

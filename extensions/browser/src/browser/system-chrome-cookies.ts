@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
-import { runCommandBuffered } from "o/plugin-sdk/process-runtime";
-import { openNodeSqliteDatabase } from "o/plugin-sdk/sqlite-runtime";
+import { runCommandBuffered } from "aurotrone/plugin-sdk/process-runtime";
+import { openNodeSqliteDatabase } from "aurotrone/plugin-sdk/sqlite-runtime";
 import type { Cookie } from "playwright-core";
 
 export const SUPPORTED_SYSTEM_BROWSERS = ["chrome", "brave", "edge", "chromium"] as const;

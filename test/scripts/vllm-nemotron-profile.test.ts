@@ -22,7 +22,7 @@ const model: ProviderRuntimeModel = makeProviderModelFixture<"openai-completions
   baseUrl: "https://vllm.example/v1",
   reasoning: true,
 });
-const profileId = "o/vllm-nemotron-3-super";
+const profileId = "aurotrone/vllm-nemotron-3-super";
 const off = { requestedLevel: "off", level: "off", supported: true };
 const low = { requestedLevel: "low", level: "low", supported: true };
 const disabled = { enable_thinking: false, force_nonempty_content: true };
@@ -95,12 +95,12 @@ describe("vLLM Nemotron Super thinking", () => {
     expect(resolved.profileId).toBe(profileId);
     expect(resolved.selection.source).toBe("model");
     expect(resolved.ancestry.map((entry) => entry.profileId)).toStrictEqual([
-      "o/base",
+      "aurotrone/base",
       profileId,
     ]);
     expect(resolved.origins["/behavior/chat/defaults/reasoning/level"]).toMatchObject({
       profileId,
-      packIdentity: "o/built-in",
+      packIdentity: "aurotrone/built-in",
       inherited: false,
     });
     expect(resolved.common?.behavior?.chat?.defaults?.reasoning?.level).toBe("off");
@@ -189,7 +189,7 @@ describe("vLLM Nemotron Super thinking", () => {
   ])("keeps unbound route %j unchanged", (override) => {
     const candidate = { ...model, ...override };
     const prepared = prepare(candidate);
-    expect(prepared.modelProfile.resolved.profileId).toBe("o/base");
+    expect(prepared.modelProfile.resolved.profileId).toBe("aurotrone/base");
     const previous = select(candidate);
     const selected = select(candidate, prepared);
     expect(selected).toStrictEqual(previous);
@@ -203,7 +203,7 @@ describe("vLLM Nemotron Super thinking", () => {
     (id) => {
       const candidate = { ...model, id };
       const prepared = prepare(candidate);
-      expect(prepared.modelProfile.resolved.profileId).toBe("o/base");
+      expect(prepared.modelProfile.resolved.profileId).toBe("aurotrone/base");
       expect(select(candidate, prepared)).toStrictEqual(off);
       expect(payload(candidate, "off")).toStrictEqual({ chat_template_kwargs: disabled });
       expect(payload(candidate, "low")).toStrictEqual({});
@@ -218,7 +218,7 @@ describe("vLLM Nemotron Super thinking", () => {
   );
 
   it("rejects runtime and prepared identity mismatches", () => {
-    expect(prepare(model, "native").modelProfile.resolved.profileId).toBe("o/base");
+    expect(prepare(model, "native").modelProfile.resolved.profileId).toBe("aurotrone/base");
     for (const mismatch of [
       { provider: "other" },
       { modelId: "yk_nemotron-3-super" },

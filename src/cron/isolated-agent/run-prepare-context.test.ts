@@ -54,7 +54,7 @@ function prepareRun({ cancelBeforeExecution = false } = {}) {
   lease.run(instance.wrap(() => undefined));
   const agentSessionKey = "agent:main:cron:cancelled";
   const sessionKey = agentSessionKey + ":run:prepared-run";
-  const storePath = "/tmp/cron-lease-owner/o-agent.sqlite";
+  const storePath = "/tmp/cron-lease-owner/aurotrone-agent.sqlite";
   let sessionPreparationEffect: SessionEffectRef | undefined;
   resolvePreparation.mockResolvedValue({
     ok: true,

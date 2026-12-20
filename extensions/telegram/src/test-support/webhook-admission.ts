@@ -1,6 +1,6 @@
-import { createChannelIngressQueueForTests as createChannelIngressQueue } from "o/plugin-sdk/channel-ingress-test-runtime";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createChannelIngressQueueForTests as createChannelIngressQueue } from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 
 export function createTelegramWebhookIdleAdmissionFixture(resolveStateDir: () => string) {
   const enqueueGate = createDeferred<void>();

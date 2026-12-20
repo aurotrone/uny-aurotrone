@@ -1,4 +1,4 @@
-import { observeHostDataSql } from "o/plugin-sdk/sqlite-runtime-testing";
+import { observeHostDataSql } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createAsyncGate as barrier } from "../../test-support/async-gate.test-support.js";
 import {

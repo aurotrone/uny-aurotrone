@@ -6,7 +6,7 @@ public final class GatewayDiscoveryBrowserSession {
     private var browsers: [String: NWBrowser] = [:]
     private var states: [String: NWBrowser.State] = [:]
     private var generation: UInt64 = 0
-    private let browserQueue = DispatchQueue(label: "ai.o.discovery.control", qos: .userInitiated)
+    private let browserQueue = DispatchQueue(label: "ai.aurotrone.discovery.control", qos: .userInitiated)
 
     public init() {}
 
@@ -22,11 +22,11 @@ public final class GatewayDiscoveryBrowserSession {
         guard !self.isRunning else { return }
         self.generation &+= 1
         let generation = self.generation
-        for domain in OBonjour.gatewayServiceDomains {
+        for domain in AurotroneBonjour.gatewayServiceDomains {
             let parameters = NWParameters.tcp
             parameters.includePeerToPeer = true
             let browser = NWBrowser(
-                for: .bonjour(type: OBonjour.gatewayServiceType, domain: domain),
+                for: .bonjour(type: AurotroneBonjour.gatewayServiceType, domain: domain),
                 using: parameters)
             browser.stateUpdateHandler = { [weak self] state in
                 Task { @MainActor in

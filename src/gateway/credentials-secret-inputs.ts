@@ -2,7 +2,7 @@ import {
   cloneConfigWithResolutionFacts,
   resolveConfigSecretRef,
 } from "../config/resolution-facts.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   getDatabaseEngineSelection,
   withDatabaseEngineSelection,
@@ -34,11 +34,11 @@ type GatewayCredentialSecretInputOptions = Omit<
   Parameters<typeof resolveGatewayCredentialsFromConfig>[0],
   "cfg"
 > & {
-  config: OConfig;
+  config: AurotroneConfig;
 };
 
 async function resolveConfiguredGatewaySecretInput(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   path: SupportedGatewaySecretInputPath;
   env: NodeJS.ProcessEnv;
 }): Promise<string | undefined> {
@@ -88,7 +88,7 @@ async function resolveConfiguredGatewaySecretInput(params: {
 }
 
 async function resolveConfiguredDatabaseEngineSelection(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   path: SupportedGatewaySecretInputPath;
   env: NodeJS.ProcessEnv;
 }) {
@@ -101,7 +101,7 @@ async function resolveConfiguredDatabaseEngineSelection(params: {
 }
 
 function hasConfiguredGatewaySecretRef(
-  config: OConfig,
+  config: AurotroneConfig,
   path: SupportedGatewaySecretInputPath,
 ): boolean {
   return Boolean(
@@ -137,7 +137,7 @@ function localAuthModeAllowsGatewaySecretInputPath(params: {
 function canGatewaySecretInputPathWin(params: {
   options: GatewayCredentialSecretInputOptions;
   env: NodeJS.ProcessEnv;
-  config: OConfig;
+  config: AurotroneConfig;
   path: SupportedGatewaySecretInputPath;
 }): boolean {
   if (!hasConfiguredGatewaySecretRef(params.config, params.path)) {

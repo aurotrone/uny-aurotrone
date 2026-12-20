@@ -37,8 +37,8 @@ import {
 vi.mock("../../lib/toast.ts", () => ({ showToast: vi.fn() }));
 // mock-isolation: Board widgets have their own tests; isolate their rendering from pane settings and menus.
 vi.mock("../../components/board/board-view.tsx", () => {
-  if (!customElements.get("o-board-view")) {
-    customElements.define("o-board-view", class extends HTMLElement {});
+  if (!customElements.get("aurotrone-board-view")) {
+    customElements.define("aurotrone-board-view", class extends HTMLElement {});
   }
   return {};
 });
@@ -148,7 +148,7 @@ describe("dashboard default activation and personal layout persistence", () => {
     const resolveBoard = vi.spyOn(pane, "resolveBoardView").mockReturnValue(board);
     const menu = expectDefined(pane.pageBoardWidgetMenu(state.sidebarLayout), "page menu");
     const selectItem = vi.fn();
-    const view = Object.assign(document.createElement("o-board-view"), {
+    const view = Object.assign(document.createElement("aurotrone-board-view"), {
       snapshot: board.snapshot,
       session: { sessionKey: key, agentId: "main" },
       selectPageWidgetMenuItem: selectItem,

@@ -4,7 +4,7 @@ import { expect, it, vi } from "vitest";
 import { upsertSessionEntryCore } from "../../../config/sessions/session-accessor.js";
 import * as workerAdmission from "../../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../../infra/sqlite-worker-owner-probe.test-support.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import type { AgentMessage } from "../../runtime/index.js";
 import { SessionManager } from "../../sessions/session-manager.js";
 import { makeAgentAssistantMessage } from "../../test-helpers/agent-message-fixtures.js";
@@ -14,12 +14,12 @@ import { normalizeCompactionRecoveryTranscriptTail } from "./attempt-transcript-
 it.each(["yield", "compaction"] as const)(
   "recovers %s without publishing ahead of durable history",
   async (mode) => {
-    await withOTestState({ label: "transcript-recovery" }, async (state) => {
+    await withAurotroneTestState({ label: "transcript-recovery" }, async (state) => {
       const target = {
         agentId: "main",
         sessionId: "recovery",
         sessionKey: "agent:main:recovery",
-        storePath: path.join(state.agentDir(), "o-agent.sqlite"),
+        storePath: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
       };
       await upsertSessionEntryCore(target, { sessionId: target.sessionId, updatedAt: 1 });
       const reopen = () => SessionManager.openAsync(target);

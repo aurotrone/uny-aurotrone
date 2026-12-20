@@ -1,4 +1,4 @@
-import type { OAgentDatabaseClaim } from "../../state/o-agent-db-identity.js";
+import type { AurotroneAgentDatabaseClaim } from "../../state/aurotrone-agent-db-identity.js";
 import type { SessionEntryTargetPatchScope } from "./session-accessor.types.js";
 import type { SessionActor, SessionActorLifetime } from "./session-actor-contract.js";
 import type { SessionAdmissionTransition } from "./session-admission-transition.types.js";
@@ -20,4 +20,4 @@ export type ActorSessionAdmissionClaim = {
   release(): Promise<void>;
 };
 
-export type SessionAdmissionDatabaseClaim = OAgentDatabaseClaim | ActorSessionAdmissionClaim;
+export type SessionAdmissionDatabaseClaim = AurotroneAgentDatabaseClaim | ActorSessionAdmissionClaim;

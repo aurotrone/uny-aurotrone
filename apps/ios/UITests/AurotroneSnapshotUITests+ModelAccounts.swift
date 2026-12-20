@@ -1,11 +1,11 @@
 import XCTest
 
 /// Provider accounts in the model sheet, against the app's local sign-in fixture (no real provider).
-extension OSnapshotUITests {
+extension AurotroneSnapshotUITests {
     func testProviderDetailShowsAccessStatusModelsAndSupportedActions() throws {
         for appearance in ["light", "dark"] {
             launchApp(for: Self.chatScreenshotTarget, appearance: appearance, additionalArguments: [
-                "--o-model-sign-in-fixture", "provider-detail",
+                "--aurotrone-model-sign-in-fixture", "provider-detail",
             ])
             let app = try XCTUnwrap(self.app)
             let chip = inlineModelChip(in: app)
@@ -51,7 +51,7 @@ extension OSnapshotUITests {
 
     func testProviderDetailKeepsOtherSignInsWhenRemovingOne() throws {
         launchApp(for: Self.chatScreenshotTarget, additionalArguments: [
-            "--o-model-sign-in-fixture", "provider-detail-actions", "--o-model-sign-in-wait", "0",
+            "--aurotrone-model-sign-in-fixture", "provider-detail-actions", "--aurotrone-model-sign-in-wait", "0",
         ])
         let app = try XCTUnwrap(self.app)
         let chip = inlineModelChip(in: app)
@@ -101,7 +101,7 @@ extension OSnapshotUITests {
 
     func testProviderDetailRemovalFailureStaysWithItsAction() throws {
         launchApp(for: Self.chatScreenshotTarget, additionalArguments: [
-            "--o-model-sign-in-fixture", "provider-detail-actions", "--o-model-sign-in-wait", "0",
+            "--aurotrone-model-sign-in-fixture", "provider-detail-actions", "--aurotrone-model-sign-in-wait", "0",
         ])
         let app = try XCTUnwrap(self.app)
         let chip = inlineModelChip(in: app)
@@ -200,7 +200,7 @@ extension OSnapshotUITests {
     func testModelSheetRootFlagsProviderThatNeedsSignIn() throws {
         self.launchApp(
             for: Self.chatScreenshotTarget,
-            additionalArguments: ["--o-model-sign-in-fixture", "ordinary"])
+            additionalArguments: ["--aurotrone-model-sign-in-fixture", "ordinary"])
         let app = try XCTUnwrap(self.app)
         let chip = self.inlineModelChip(in: app)
         XCTAssertTrue(chip.waitForExistence(timeout: 8))
@@ -295,7 +295,7 @@ extension OSnapshotUITests {
     private func openProviderAccounts(scenario: String = "ordinary", expanded: Bool = false) throws -> XCUIApplication {
         self.launchApp(
             for: Self.chatScreenshotTarget,
-            additionalArguments: ["--o-model-sign-in-fixture", scenario])
+            additionalArguments: ["--aurotrone-model-sign-in-fixture", scenario])
         let app = try XCTUnwrap(self.app)
         let chip = self.inlineModelChip(in: app)
         XCTAssertTrue(chip.waitForExistence(timeout: 8))

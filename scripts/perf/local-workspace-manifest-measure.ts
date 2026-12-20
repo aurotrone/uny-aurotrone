@@ -61,15 +61,15 @@ type LegacyProjectionSeed = Omit<
 >;
 
 async function seedState(rawManifest: string, paths: string[]) {
-  const { openOStateDatabase, closeOStateDatabaseAsync } =
-    await import("../../src/state/o-state-db.js");
+  const { openAurotroneStateDatabase, closeAurotroneStateDatabaseAsync } =
+    await import("../../src/state/aurotrone-state-db.js");
   const { withLocalWorkspaceStore } =
     await import("../../src/gateway/worker-environments/local-workspace-store.js");
   const { drainGlobalSingletonLifecycleState } =
     await import("../../src/shared/global-singleton.js");
   const { buildCacheInputPaths } =
     await import("../../src/gateway/worker-environments/workspace-path-exclusions.js");
-  openOStateDatabase({ env });
+  openAurotroneStateDatabase({ env });
   try {
     return await withLocalWorkspaceStore({ worktreeId: id, env }, async (store) => {
       const row: LegacyProjectionSeed = {
@@ -127,7 +127,7 @@ async function seedState(rawManifest: string, paths: string[]) {
       return { revision: store.get()!.revision, resultingRoot };
     });
   } finally {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     await drainGlobalSingletonLifecycleState();
   }
 }
@@ -456,10 +456,10 @@ if (mode === "seed-candidate") {
   let storeTask: Promise<void> | undefined;
   const committing = process.env.AUROTRONE_BENCH_COMMIT === "1";
   {
-    const { openOStateDatabase } = await import("../../src/state/o-state-db.js");
+    const { openAurotroneStateDatabase } = await import("../../src/state/aurotrone-state-db.js");
     const { withLocalWorkspaceStore } =
       await import("../../src/gateway/worker-environments/local-workspace-store.js");
-    openOStateDatabase({ env });
+    openAurotroneStateDatabase({ env });
     const { createDeferredCore } = await import("../../src/shared/deferred.js");
     const ready = createDeferredCore<LocalWorkspaceStore>();
     const done = createDeferredCore();
@@ -500,7 +500,7 @@ if (mode === "seed-candidate") {
       ),
     );
     const workers = identities.filter((worker) =>
-      worker.script.startsWith("o-state-read.worker"),
+      worker.script.startsWith("aurotrone-state-read.worker"),
     );
     assert.equal(workers.length, 1, "measurement requires one active state-read worker");
     const worker = workers[0];

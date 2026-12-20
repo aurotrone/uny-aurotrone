@@ -100,7 +100,7 @@ export function installInstanceBindingProbeCoordinator(options?: {
 }): InstanceBindingProbeCoordinator {
   const ids = new WeakMap<object, number>();
   let nextId = 1;
-  const channelName = `o.test.gatewayInstanceBindingProbe.${randomUUID()}`;
+  const channelName = `aurotrone.test.gatewayInstanceBindingProbe.${randomUUID()}`;
   const coordinator: InstanceBindingProbeCoordinator = {
     channelName,
     ...(options?.reportReloadSettlement ? { reportReloadSettlement: true } : {}),
@@ -150,7 +150,7 @@ export async function writeInstanceBindingProbePlugin(
     })}\n`,
   );
   await fs.writeFile(
-    path.join(pluginDir, "o.plugin.json"),
+    path.join(pluginDir, "aurotrone.plugin.json"),
     `${JSON.stringify({
       id: "instance-binding-probe",
       name: "Startup plugin",
@@ -243,7 +243,7 @@ export async function writeChannelBindingProbePlugin(
     }),
   );
   await fs.writeFile(
-    path.join(pluginDir, "o.plugin.json"),
+    path.join(pluginDir, "aurotrone.plugin.json"),
     JSON.stringify({
       id: "instance-binding-channels",
       channels: channelIds,

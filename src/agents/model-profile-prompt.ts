@@ -1,5 +1,5 @@
 import type { AgentProfileV2PromptSource, AgentProfileV2Resolved } from "agentprofiles";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { ProviderSystemPromptContributionContext } from "../plugins/provider-authentication.types.js";
 import { resolveGpt5PromptOverlayMode } from "./gpt5-prompt-overlay.js";
 import { recordModelFallbackStop } from "./model-fallback-stop.js";
@@ -96,13 +96,13 @@ export function prepareModelProfilePrompt(
 
 export function resolveModelProfilePrompt(
   prompt: PreparedModelProfilePrompt | undefined,
-  config: OConfig | undefined,
+  config: AurotroneConfig | undefined,
   providerId: string | undefined,
 ): ProviderSystemPromptContribution | undefined {
   const contribution = prompt?.contribution;
   if (
     !contribution ||
-    prompt?.origins.sectionReplacements?.interaction_style !== "o/gpt-5" ||
+    prompt?.origins.sectionReplacements?.interaction_style !== "aurotrone/gpt-5" ||
     resolveGpt5PromptOverlayMode(config, undefined, { providerId }) !== "off"
   ) {
     return contribution;

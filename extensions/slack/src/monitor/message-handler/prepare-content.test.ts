@@ -1,5 +1,5 @@
 import type { RichTextElement } from "@slack/types";
-import { projectChannelCommandText } from "o/plugin-sdk/channel-inbound";
+import { projectChannelCommandText } from "aurotrone/plugin-sdk/channel-inbound";
 import { describe, expect, it } from "vitest";
 import { resolveSlackMessageContent } from "./prepare-content.js";
 

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type { PluginManifestRegistry } from "../plugins/manifest-registry.js";
 import type { PluginManifestSecretInputPath } from "../plugins/manifest-types.js";
 import type { PluginOrigin } from "../plugins/types.js";
@@ -23,12 +23,12 @@ vi.mock("../plugins/bundled-plugin-metadata.js", () => ({
   listBundledPluginMetadata: () => [],
 }));
 
-function asConfig(value: unknown): OConfig {
-  return { agents: { entries: { main: {} } }, ...(value as OConfig) };
+function asConfig(value: unknown): AurotroneConfig {
+  return { agents: { entries: { main: {} } }, ...(value as AurotroneConfig) };
 }
 
 function makeContext(
-  sourceConfig: OConfig,
+  sourceConfig: AurotroneConfig,
   manifestRegistry?: Pick<PluginManifestRegistry, "plugins">,
 ): ResolverContext {
   return createResolverContext({
@@ -51,12 +51,12 @@ function createPluginConfig(
   config: Record<string, unknown>,
   entry: Record<string, unknown> = { enabled: true },
   plugins: Record<string, unknown> = {},
-): OConfig {
+): AurotroneConfig {
   return asConfig({ plugins: { ...plugins, entries: { [pluginId]: { ...entry, config } } } });
 }
 
 function collectAssignments(
-  config: OConfig,
+  config: AurotroneConfig,
   origins?: Array<[string, PluginOrigin]>,
   context = makeContext(config),
 ): ResolverContext {

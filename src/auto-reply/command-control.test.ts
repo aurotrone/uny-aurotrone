@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { clearPluginCommands, registerPluginCommand } from "../plugins/commands.js";
 import { setActivePluginRegistry } from "../plugins/runtime.js";
 import { createOutboundTestPlugin, createTestRegistry } from "../test-utils/channel-plugins.js";
@@ -22,7 +22,7 @@ afterEach(() => {
   clearPluginCommands();
 });
 
-function authorize(ctx: MsgContext, cfg: OConfig, commandAuthorized = true) {
+function authorize(ctx: MsgContext, cfg: AurotroneConfig, commandAuthorized = true) {
   return resolveCommandAuthorization({ ctx, cfg, commandAuthorized });
 }
 
@@ -150,7 +150,7 @@ describe("resolveCommandAuthorization", () => {
     const cfg = {
       commands: { ownerAllowFrom: ["whatsapp:+15551234567"] },
       channels: { whatsapp: { allowFrom: ["*"] } },
-    } as OConfig;
+    } as AurotroneConfig;
     const resolveSender = (senderId: string) =>
       authorize(
         {
@@ -186,7 +186,7 @@ describe("resolveCommandAuthorization", () => {
     );
     const cfg = {
       channels: { discord: {} },
-    } as OConfig;
+    } as AurotroneConfig;
 
     const ctx = {
       Provider: "discord",
@@ -206,13 +206,13 @@ describe("resolveCommandAuthorization", () => {
   it("does not infer a provider from channel allowlists for webchat command contexts", () => {
     const cfg = {
       channels: { whatsapp: { allowFrom: ["+15551234567"] } },
-    } as OConfig;
+    } as AurotroneConfig;
 
     const ctx = {
       Provider: "webchat",
       Surface: "webchat",
       OriginatingChannel: "webchat",
-      SenderId: "o-control-ui",
+      SenderId: "aurotrone-control-ui",
     } as MsgContext;
 
     const auth = authorize(ctx, cfg);
@@ -254,7 +254,7 @@ describe("resolveCommandAuthorization", () => {
           : { From: "discord:123456789012345678" }),
         SenderId: "123456789012345678",
       } as MsgContext,
-      { commands: { ownerAllowFrom: [owner] } } as OConfig,
+      { commands: { ownerAllowFrom: [owner] } } as AurotroneConfig,
     );
 
     expect(auth.providerId).toBe(expectedProvider);
@@ -265,7 +265,7 @@ describe("resolveCommandAuthorization", () => {
     const cfg = {
       commands: { allowFrom: { whatsapp: ["+15551234567"] } },
       channels: { whatsapp: { allowFrom: ["+15551234567"] } },
-    } as OConfig;
+    } as AurotroneConfig;
 
     const auth = authorize(
       {
@@ -290,7 +290,7 @@ describe("resolveCommandAuthorization", () => {
         },
       },
       channels: { whatsapp: { allowFrom: ["+different"] } },
-    } as OConfig;
+    } as AurotroneConfig;
 
     function makeWhatsAppContext(senderId: string): MsgContext {
       return {
@@ -324,7 +324,7 @@ describe("resolveCommandAuthorization", () => {
           },
         },
         channels: { whatsapp: { allowFrom: ["*"] } },
-      } as OConfig;
+      } as AurotroneConfig;
 
       const globalUserCtx = {
         Provider: "whatsapp",
@@ -358,7 +358,7 @@ describe("resolveCommandAuthorization", () => {
           },
         },
         channels: { telegram: { allowFrom: ["*"] } },
-      } as OConfig;
+      } as AurotroneConfig;
 
       const auth = authorize(
         nativeGroupContext("telegram", "telegram:999", "999") as MsgContext,
@@ -378,7 +378,7 @@ describe("resolveCommandAuthorization", () => {
           },
         },
         channels: { discord: { allowFrom: ["*"] } },
-      } as OConfig;
+      } as AurotroneConfig;
 
       const auth = authorize(
         nativeGroupContext("discord", "discord:helper", "helper") as MsgContext,
@@ -432,7 +432,7 @@ describe("resolveCommandAuthorization", () => {
             SenderId: senderId,
             SenderE164: senderE164,
           } as MsgContext,
-          { commands: { allowFrom } } as unknown as OConfig,
+          { commands: { allowFrom } } as unknown as AurotroneConfig,
           false,
         );
 
@@ -496,7 +496,7 @@ describe("resolveCommandAuthorization", () => {
           cfg: {
             commands: { allowFrom: { [allowKey]: ["123"] } },
             channels: { [channelId]: channelConfig },
-          } as OConfig,
+          } as AurotroneConfig,
           commandAuthorized,
         };
         const auth = resolveCommandAuthorization(params);
@@ -539,7 +539,7 @@ describe("resolveCommandAuthorization", () => {
               },
             },
           },
-        } as OConfig,
+        } as AurotroneConfig,
       );
 
       expect(auth.ownerList).toEqual([]);
@@ -564,7 +564,7 @@ describe("resolveCommandAuthorization", () => {
               allowFrom: ["123"],
             },
           },
-        } as OConfig,
+        } as AurotroneConfig,
       );
       expect(warn).toHaveBeenCalledTimes(1);
       const warning = String(warn.mock.calls[0]?.[0] ?? "");
@@ -600,7 +600,7 @@ describe("resolveCommandAuthorization", () => {
         ...(provider === "telegram" ? { From: "telegram:12345" } : {}),
         GatewayClientScopes: [scope],
       } as MsgContext,
-      {} as OConfig,
+      {} as AurotroneConfig,
     );
     expect(auth.senderIsOwner).toBe(expectedOwner);
   });
@@ -668,7 +668,7 @@ describe("control command parsing", () => {
     });
 
     expect(shouldComputeCommandAuthorized("/ pair qr")).toBe(true);
-    expect(shouldComputeCommandAuthorized("@o / pair qr")).toBe(true);
+    expect(shouldComputeCommandAuthorized("@aurotrone / pair qr")).toBe(true);
     expect(shouldComputeCommandAuthorized("hey / pair qr")).toBe(true);
 
     clearPluginCommands();
@@ -682,7 +682,7 @@ describe("control command parsing", () => {
       }),
     ).toBe(false);
     expect(
-      hasControlCommand("/help@o", undefined, {
+      hasControlCommand("/help@aurotrone", undefined, {
         botUsername: "aurotrone",
       }),
     ).toBe(true);

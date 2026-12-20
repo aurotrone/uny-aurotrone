@@ -11,7 +11,7 @@ struct DeviceInfoHelperTests {
 
     @Test func `build metadata prefers canonical iOS version`() {
         let metadata = DeviceInfoHelper.buildMetadata(infoDictionary: [
-            "OCanonicalVersion": "2026.7.10",
+            "AurotroneCanonicalVersion": "2026.7.10",
             "CFBundleShortVersionString": "2026.7.9",
             "CFBundleVersion": "42",
         ])

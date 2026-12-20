@@ -111,7 +111,7 @@ it(
   },
   async ({ signal }) => {
     vi.spyOn(backoff, "sleepWithAbort").mockImplementation(async (_, sig) => sig?.throwIfAborted());
-    const root = tempDirs.make("o-xai-fallback-");
+    const root = tempDirs.make("aurotrone-xai-fallback-");
     const state = path.join(root, "state");
     const workspace = path.join(root, "workspace");
     await Promise.all([state, workspace].map((directory) => fs.mkdir(directory)));

@@ -7,7 +7,7 @@ import {
   resetPluginStateStoreForTests,
 } from "../plugin-sdk/plugin-state-test-runtime.js";
 import { loadBundledPluginFacade } from "../test-utils/bundled-plugin-public-surface.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { pluginInstanceInvocation } from "./plugin-instance-invocation.js";
 import { getPluginInstance } from "./plugin-instance-scope.js";
 import { markPluginRegistryActive, markPluginRegistryRetired } from "./registry-lifecycle.js";
@@ -58,9 +58,9 @@ beforeAll(async () => {
 });
 
 async function createMatrixSpawnFixture() {
-  const state = await createOTestState({
+  const state = await createAurotroneTestState({
     layout: "state-only",
-    prefix: "o-matrix-binding-owner-",
+    prefix: "aurotrone-matrix-binding-owner-",
   });
   onTestFinished(() => state.cleanup());
   resetPluginStateStoreForTests();

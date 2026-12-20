@@ -5,8 +5,8 @@ import {
   getNodeSqliteKysely,
 } from "../../infra/kysely-sync.js";
 import type { EngineConnection } from "../../infra/sql-connection.js";
-import { ensureSecretStoreSchema } from "../../state/o-state-db-schema-additive.js";
-import type { DB } from "../../state/o-state-db.generated.js";
+import { ensureSecretStoreSchema } from "../../state/aurotrone-state-db-schema-additive.js";
+import type { DB } from "../../state/aurotrone-state-db.generated.js";
 import type {
   WorkerOperationHandlers,
   WorkerWriteOperationContext,

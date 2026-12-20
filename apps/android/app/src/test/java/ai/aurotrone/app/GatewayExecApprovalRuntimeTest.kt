@@ -1,10 +1,10 @@
-package ai.o.app
+package ai.aurotrone.app
 
-import ai.o.app.gateway.ErrorShape
-import ai.o.app.gateway.GatewayErrorDetails
-import ai.o.app.gateway.GatewayRequestRejected
-import ai.o.app.gateway.GatewaySession
-import ai.o.app.i18n.verbatimText
+import ai.aurotrone.app.gateway.ErrorShape
+import ai.aurotrone.app.gateway.GatewayErrorDetails
+import ai.aurotrone.app.gateway.GatewayRequestRejected
+import ai.aurotrone.app.gateway.GatewaySession
+import ai.aurotrone.app.i18n.verbatimText
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -55,7 +55,7 @@ class GatewayExecApprovalRuntimeTest {
   fun clearPlainPrefs() {
     RuntimeEnvironment
       .getApplication()
-      .getSharedPreferences("o.node", android.content.Context.MODE_PRIVATE)
+      .getSharedPreferences("aurotrone.node", android.content.Context.MODE_PRIVATE)
       .edit()
       .clear()
       .commit()
@@ -64,7 +64,7 @@ class GatewayExecApprovalRuntimeTest {
   @Test
   fun globalApprovalKindsKeepSessionAttributionAcrossDetailRefreshAndResolve() =
     runBlocking {
-      val gateway = createGateway(unifiedMethods + setOf("plugin.approval.list", "o.approval.list"))
+      val gateway = createGateway(unifiedMethods + setOf("plugin.approval.list", "aurotrone.approval.list"))
       val runtime = gateway.runtime
       val pluginReads = AtomicInteger()
 
@@ -166,7 +166,7 @@ class GatewayExecApprovalRuntimeTest {
           }
         val gateway =
           createGateway(
-            unifiedMethods + setOf("plugin.approval.list", "o.approval.list"),
+            unifiedMethods + setOf("plugin.approval.list", "aurotrone.approval.list"),
             retained + retained.map { it.copy(id = "${it.id}-expired", expiresAtMs = 1) },
           )
         val runtime = gateway.runtime
@@ -471,7 +471,7 @@ class GatewayExecApprovalRuntimeTest {
   fun cancelledApprovalRefreshPreservesOwnerStateWithoutPublishingFailure() =
     runBlocking {
       for (cancelledKind in GatewayApprovalKind.entries) {
-        val gateway = createGateway(unifiedMethods + setOf("plugin.approval.list", "o.approval.list"), listOf(approvalSummary()))
+        val gateway = createGateway(unifiedMethods + setOf("plugin.approval.list", "aurotrone.approval.list"), listOf(approvalSummary()))
         val runtime = gateway.runtime
         gateway.controlRuntimeTime()
         gateway.respond = { request ->
@@ -1673,7 +1673,7 @@ class GatewayExecApprovalRuntimeTest {
     approvals: List<GatewayExecApprovalSummary> = emptyList(),
   ): NodeRuntimeGatewayTestFixture {
     val app = RuntimeEnvironment.getApplication()
-    val securePrefs = app.getSharedPreferences("o.node.approval.runtime.test.${UUID.randomUUID()}", android.content.Context.MODE_PRIVATE)
+    val securePrefs = app.getSharedPreferences("aurotrone.node.approval.runtime.test.${UUID.randomUUID()}", android.content.Context.MODE_PRIVATE)
     val runtime = NodeRuntime(app, SecurePrefs(app, securePrefsOverride = securePrefs))
     val gateway = NodeRuntimeGatewayTestFixture(runtime)
     gateways += gateway

@@ -7,9 +7,9 @@ import {
 } from "../../../../extensions/qa-lab/src/live-transports/shared/credential-lease.runtime.js";
 import { formatErrorMessage } from "../../../../src/infra/errors.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../../helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../../helpers/aurotrone-test-instance.js";
 import { createQaScriptEvidenceWriter } from "./script-evidence.js";
 
 const STARTUP_TIMEOUT_MS = 30_000;
@@ -28,14 +28,14 @@ type TelegramRuntimeOptions = {
 };
 
 type TelegramProductStartupInstance = Pick<
-  OTestInstance,
+  AurotroneTestInstance,
   "child" | "cleanup" | "logs" | "startGateway"
 >;
 
 type TelegramRuntimeDependencies = {
   acquireCredential: (env: NodeJS.ProcessEnv) => Promise<TelegramCredentialLease>;
   createInstance: (
-    options: Parameters<typeof createOTestInstance>[0],
+    options: Parameters<typeof createAurotroneTestInstance>[0],
   ) => Promise<TelegramProductStartupInstance>;
   startCredentialHeartbeat: (lease: TelegramCredentialLease) => TelegramCredentialLeaseHeartbeat;
 };
@@ -70,7 +70,7 @@ const defaultDependencies: TelegramRuntimeDependencies = {
       parsePayload: parseTelegramCredentialPayload,
     });
   },
-  createInstance: createOTestInstance,
+  createInstance: createAurotroneTestInstance,
   startCredentialHeartbeat: (lease) => startQaCredentialLeaseHeartbeat(lease),
 };
 

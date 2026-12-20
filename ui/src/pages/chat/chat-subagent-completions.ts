@@ -43,7 +43,7 @@ function rebuildProjectedCompletion(source: unknown, completions: readonly Subag
   return continuation
     ? {
         ...receipt,
-        __o: { ...receipt["__o"], continuation: { source: continuation } },
+        __aurotrone: { ...receipt["__aurotrone"], continuation: { source: continuation } },
       }
     : receipt;
 }
@@ -64,7 +64,7 @@ export function omitRepeatedSubagentStops(items: ChatItem[]): ChatItem[] {
   const suppressed = new Set<ToolCard>();
   for (const [index, item] of items.entries()) {
     const message = item.kind === "message" ? asOptionalRecord(item.message) : undefined;
-    if (!message || asOptionalRecord(message["__o"])?.catalogSource === true) {
+    if (!message || asOptionalRecord(message["__aurotrone"])?.catalogSource === true) {
       continue;
     }
     for (const card of extractToolCardsCached(message)) {
@@ -146,10 +146,10 @@ function insertCollectedSubagentCompletions(
       continue;
     }
     const raw = asOptionalRecord(item.message);
-    if (asOptionalRecord(raw?.["__o"])?.catalogSource === true) {
+    if (asOptionalRecord(raw?.["__aurotrone"])?.catalogSource === true) {
       continue;
     }
-    if (raw?.["__oToolStreamLive"] && raw["__oToolStreamResultReceived"] !== true) {
+    if (raw?.["__aurotroneToolStreamLive"] && raw["__aurotroneToolStreamResultReceived"] !== true) {
       continue;
     }
     if (!raw) {
@@ -198,7 +198,7 @@ function insertCollectedSubagentCompletions(
           timestamp,
           derived: true,
         });
-        message["__o"] = { ...message["__o"], id: key };
+        message["__aurotrone"] = { ...message["__aurotrone"], id: key };
         completed.push({ key, message });
       }
       return completed;
@@ -312,8 +312,8 @@ export function projectSubagentCompletions(
           ...item,
           message: {
             ...message,
-            __o: {
-              ...asOptionalRecord(message?.["__o"]),
+            __aurotrone: {
+              ...asOptionalRecord(message?.["__aurotrone"]),
               continuation: { source: continuation.source },
             },
           },

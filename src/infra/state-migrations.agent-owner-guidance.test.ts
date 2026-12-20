@@ -12,14 +12,14 @@ import {
 } from "../state/agent-database-admission.js";
 import { withAgentDatabaseStartupAdmission } from "../state/agent-database-startup.js";
 import { withLiveStateReads } from "../state/artifact-preserving-state-reads.js";
-import { invalidateOAgentDatabaseIntegrityBeforeMutation } from "../state/o-agent-db-lease.js";
+import { invalidateAurotroneAgentDatabaseIntegrityBeforeMutation } from "../state/aurotrone-agent-db-lease.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
-import { assertODatabasesReady } from "../state/o-database-preflight.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
+import { assertAurotroneDatabasesReady } from "../state/aurotrone-database-preflight.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { discoverDatabases } from "../state/state-upgrade-databases.js";
 import { upgradeStateOnGatewayStart } from "../state/state-upgrade-startup.js";
 import { migrateLegacyMediaPersistence } from "./state-migrations.media-persistence.js";
@@ -31,8 +31,8 @@ import { migrationStepInput } from "./state-migrations.step.test-support.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => {
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.unstubAllEnvs();
 });
 
@@ -43,17 +43,17 @@ it.each([
   vi.stubEnv("AUROTRONE_PROFILE", profile);
   vi.stubEnv("AUROTRONE_CONTAINER_HINT", undefined);
   const env = { AUROTRONE_STATE_DIR: tempDirs.make("agent-database-recovery-") };
-  const pathname = openOAgentDatabase({ agentId, env }).path;
-  await closeOAgentDatabaseByPathAsync(pathname, agentId);
-  closeOStateDatabaseForTest();
+  const pathname = openAurotroneAgentDatabase({ agentId, env }).path;
+  await closeAurotroneAgentDatabaseByPathAsync(pathname, agentId);
+  closeAurotroneStateDatabaseForTest();
   const damaged = fs.readFileSync(pathname);
   damaged.write("XXXXXXXXX", 0);
-  invalidateOAgentDatabaseIntegrityBeforeMutation(pathname);
+  invalidateAurotroneAgentDatabaseIntegrityBeforeMutation(pathname);
   fs.writeFileSync(pathname, damaged);
   const command = `aurotrone${profile ? ` --profile ${profile}` : ""} doctor --session-sqlite recover --session-sqlite-agent ${agentId}`;
   const config = { agents: { entries: { [agentId]: {} }, defaults: { systemAgent: { agentId } } } };
   await withAgentDatabaseStartupAdmission(
-    () => assertODatabasesReady({ env, operation: "gateway-startup", config }),
+    () => assertAurotroneDatabasesReady({ env, operation: "gateway-startup", config }),
     { deferInspections: false },
   );
   expect
@@ -70,18 +70,18 @@ it.each([
 
 it("classifies a corrupt agent database once at the opener", async () => {
   const env = { AUROTRONE_STATE_DIR: tempDirs.make("agent-database-owner-") };
-  const pathname = openOAgentDatabase({ agentId: "beta", env }).path;
-  await closeOAgentDatabaseByPathAsync(pathname, "beta");
-  invalidateOAgentDatabaseIntegrityBeforeMutation(pathname);
+  const pathname = openAurotroneAgentDatabase({ agentId: "beta", env }).path;
+  await closeAurotroneAgentDatabaseByPathAsync(pathname, "beta");
+  invalidateAurotroneAgentDatabaseIntegrityBeforeMutation(pathname);
   fs.writeFileSync(pathname, Buffer.alloc(4096, "X"));
   let refused: unknown;
   try {
-    openOAgentDatabase({ agentId: "beta", env });
+    openAurotroneAgentDatabase({ agentId: "beta", env });
   } catch (error) {
     refused = error;
   }
   expect(refused).toBeInstanceOf(AgentDatabaseAdmissionError);
-  expect(() => openOAgentDatabase({ agentId: "beta", env })).toThrow(refused as Error);
+  expect(() => openAurotroneAgentDatabase({ agentId: "beta", env })).toThrow(refused as Error);
   expect(listAgentDatabaseAdmissionRefusals({ env })).toEqual([
     (refused as AgentDatabaseAdmissionError).refusal,
   ]);
@@ -89,17 +89,17 @@ it("classifies a corrupt agent database once at the opener", async () => {
 
 it.each(["main", "beta"])("starts with corrupt %s but fails the update canary", async (agentId) => {
   const env = { AUROTRONE_STATE_DIR: tempDirs.make("agent-database-canary-") };
-  const healthy = openOAgentDatabase({ agentId: agentId === "main" ? "beta" : "main", env });
-  const pathname = openOAgentDatabase({ agentId, env }).path;
-  await closeOAgentDatabaseByPathAsync(healthy.path);
-  await closeOAgentDatabaseByPathAsync(pathname, agentId);
-  closeOStateDatabaseForTest();
-  invalidateOAgentDatabaseIntegrityBeforeMutation(pathname);
+  const healthy = openAurotroneAgentDatabase({ agentId: agentId === "main" ? "beta" : "main", env });
+  const pathname = openAurotroneAgentDatabase({ agentId, env }).path;
+  await closeAurotroneAgentDatabaseByPathAsync(healthy.path);
+  await closeAurotroneAgentDatabaseByPathAsync(pathname, agentId);
+  closeAurotroneStateDatabaseForTest();
+  invalidateAurotroneAgentDatabaseIntegrityBeforeMutation(pathname);
   fs.writeFileSync(pathname, Buffer.alloc(4096, "X"));
   const config = { agents: { entries: { main: {}, beta: {} } } };
   const ready = (updateCanary: boolean) =>
     withAgentDatabaseStartupAdmission(
-      () => assertODatabasesReady({ env, operation: "gateway-startup", config }),
+      () => assertAurotroneDatabasesReady({ env, operation: "gateway-startup", config }),
       { deferInspections: false, updateCanary },
     );
   await ready(false);
@@ -117,12 +117,12 @@ it("fails the update canary on a malformed agent store by naming the agent, not 
     agents: { entries: { main: {}, beta: {} } },
   };
   fs.writeFileSync(configPath, JSON.stringify(config));
-  const healthy = openOAgentDatabase({ agentId: "main", env });
-  const pathname = openOAgentDatabase({ agentId: "beta", env }).path;
-  await closeOAgentDatabaseByPathAsync(healthy.path);
-  await closeOAgentDatabaseByPathAsync(pathname, "beta");
-  closeOStateDatabaseForTest();
-  invalidateOAgentDatabaseIntegrityBeforeMutation(pathname);
+  const healthy = openAurotroneAgentDatabase({ agentId: "main", env });
+  const pathname = openAurotroneAgentDatabase({ agentId: "beta", env }).path;
+  await closeAurotroneAgentDatabaseByPathAsync(healthy.path);
+  await closeAurotroneAgentDatabaseByPathAsync(pathname, "beta");
+  closeAurotroneStateDatabaseForTest();
+  invalidateAurotroneAgentDatabaseIntegrityBeforeMutation(pathname);
   const checkpoint = new DatabaseSync(pathname);
   checkpoint.exec("PRAGMA wal_checkpoint(TRUNCATE)");
   checkpoint.close();
@@ -142,7 +142,7 @@ it("fails the update canary on a malformed agent store by naming the agent, not 
       withLiveStateReads(async () => {
         try {
           await upgradeStateOnGatewayStart(env, () => true);
-          await assertODatabasesReady({ env, operation: "gateway-startup", config });
+          await assertAurotroneDatabasesReady({ env, operation: "gateway-startup", config });
         } catch (error) {
           rethrowStartupConfigFailure(error);
         }
@@ -156,23 +156,23 @@ it("fails the update canary on a malformed agent store by naming the agent, not 
   expect(failure).toBeInstanceOf(Error);
   const message = (failure as Error).message;
   expect(message).toContain("--session-sqlite-agent beta");
-  expect(message).not.toContain(`${stateDir}/state/o.sqlite`);
+  expect(message).not.toContain(`${stateDir}/state/aurotrone.sqlite`);
   expect(message).not.toContain("backup restore");
 });
 
 it("fails the update canary on a corrupt leftover agent store", async () => {
   const env = { AUROTRONE_STATE_DIR: tempDirs.make("agent-database-canary-leftover-") };
-  const healthy = openOAgentDatabase({ agentId: "main", env });
-  const pathname = openOAgentDatabase({ agentId: "ghost", env }).path;
-  await closeOAgentDatabaseByPathAsync(healthy.path);
-  await closeOAgentDatabaseByPathAsync(pathname, "ghost");
-  closeOStateDatabaseForTest();
-  invalidateOAgentDatabaseIntegrityBeforeMutation(pathname);
+  const healthy = openAurotroneAgentDatabase({ agentId: "main", env });
+  const pathname = openAurotroneAgentDatabase({ agentId: "ghost", env }).path;
+  await closeAurotroneAgentDatabaseByPathAsync(healthy.path);
+  await closeAurotroneAgentDatabaseByPathAsync(pathname, "ghost");
+  closeAurotroneStateDatabaseForTest();
+  invalidateAurotroneAgentDatabaseIntegrityBeforeMutation(pathname);
   fs.writeFileSync(pathname, Buffer.alloc(4096, "X"));
   const config = { agents: { entries: { main: {} } } };
   const ready = (updateCanary: boolean) =>
     withAgentDatabaseStartupAdmission(
-      () => assertODatabasesReady({ env, operation: "gateway-startup", config }),
+      () => assertAurotroneDatabasesReady({ env, operation: "gateway-startup", config }),
       { deferInspections: false, updateCanary },
     );
   await discoverDatabases(env.AUROTRONE_STATE_DIR, config, env, { skipCorruptAgentStores: true });
@@ -182,10 +182,10 @@ it("fails the update canary on a corrupt leftover agent store", async () => {
 
 it("fails the update canary on every distinct refusal for one agent", async () => {
   const env = { AUROTRONE_STATE_DIR: tempDirs.make("agent-database-canary-mixed-") };
-  const pathname = openOAgentDatabase({ agentId: "main", env }).path;
-  await closeOAgentDatabaseByPathAsync(pathname, "main");
-  closeOStateDatabaseForTest();
-  invalidateOAgentDatabaseIntegrityBeforeMutation(pathname);
+  const pathname = openAurotroneAgentDatabase({ agentId: "main", env }).path;
+  await closeAurotroneAgentDatabaseByPathAsync(pathname, "main");
+  closeAurotroneStateDatabaseForTest();
+  invalidateAurotroneAgentDatabaseIntegrityBeforeMutation(pathname);
   const writer = new DatabaseSync(pathname);
   writer.prepare("UPDATE schema_meta SET agent_id = ? WHERE meta_key = 'primary'").run("foreign");
   writer.close();
@@ -195,7 +195,7 @@ it("fails the update canary on every distinct refusal for one agent", async () =
   });
   const config = { agents: { entries: { main: {} } } };
   const canary = withAgentDatabaseStartupAdmission(
-    () => assertODatabasesReady({ env, operation: "gateway-startup", config }),
+    () => assertAurotroneDatabasesReady({ env, operation: "gateway-startup", config }),
     { deferInspections: false, updateCanary: true },
   );
   await expect(canary).rejects.toThrow(
@@ -211,11 +211,11 @@ it.each([
   "keeps corrupt $agentId visible to discovery; readiness fails: $failsReadiness",
   async ({ agentId, failsReadiness }) => {
     const env = { AUROTRONE_STATE_DIR: tempDirs.make("agent-database-leftover-") };
-    const pathname = openOAgentDatabase({ agentId, env }).path;
-    await closeOAgentDatabaseByPathAsync(pathname, agentId);
-    invalidateOAgentDatabaseIntegrityBeforeMutation(pathname);
+    const pathname = openAurotroneAgentDatabase({ agentId, env }).path;
+    await closeAurotroneAgentDatabaseByPathAsync(pathname, agentId);
+    invalidateAurotroneAgentDatabaseIntegrityBeforeMutation(pathname);
     fs.writeFileSync(pathname, Buffer.alloc(4096, "X"));
-    expect(() => openOAgentDatabase({ agentId, env })).toThrow(AgentDatabaseAdmissionError);
+    expect(() => openAurotroneAgentDatabase({ agentId, env })).toThrow(AgentDatabaseAdmissionError);
     const refusals = listAgentDatabaseAdmissionRefusals({ env });
     expect(refusals.map((refusal) => refusal.agentId)).toEqual([agentId]);
     const config = { agents: { entries: { main: {} } } };
@@ -247,12 +247,12 @@ it.each([
 
 it("keeps a managed restart strict for a corrupt agent that cannot be isolated", async () => {
   const env = { AUROTRONE_STATE_DIR: tempDirs.make("agent-database-restart-") };
-  const pathname = openOAgentDatabase({ agentId: "main", env }).path;
-  await closeOAgentDatabaseByPathAsync(pathname, "main");
-  closeOStateDatabaseForTest();
-  invalidateOAgentDatabaseIntegrityBeforeMutation(pathname);
+  const pathname = openAurotroneAgentDatabase({ agentId: "main", env }).path;
+  await closeAurotroneAgentDatabaseByPathAsync(pathname, "main");
+  closeAurotroneStateDatabaseForTest();
+  invalidateAurotroneAgentDatabaseIntegrityBeforeMutation(pathname);
   fs.writeFileSync(pathname, Buffer.alloc(4096, "X"));
   await expect(
-    assertODatabasesReady({ env, operation: "gateway-restart", config: {} }),
+    assertAurotroneDatabasesReady({ env, operation: "gateway-restart", config: {} }),
   ).rejects.toThrow();
 });

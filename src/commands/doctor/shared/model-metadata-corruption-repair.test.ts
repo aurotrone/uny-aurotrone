@@ -3,11 +3,11 @@ import { expectDefined } from "@aurotrone/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import * as audit from "../../../config/io.audit.js";
 import { hashConfigRaw } from "../../../config/io.read-helpers.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { createTestConfigSnapshot } from "../../test-runtime-config-helpers.js";
 import { repairSnapshotModelMetadata } from "./model-metadata-corruption-repair.js";
 
-const configPath = path.resolve("/tmp/o-model-metadata-corruption.json");
+const configPath = path.resolve("/tmp/aurotrone-model-metadata-corruption.json");
 const preservedModel = {
   id: "gpt-5.6-sol",
   name: "gpt-5.6-sol",
@@ -16,7 +16,7 @@ const preservedModel = {
   api: "openai-chatgpt-responses" as const,
 };
 type WriteRecord = Extract<audit.ConfigAuditRecord, { event: "config.write" }>;
-function corruptedConfig(): OConfig {
+function corruptedConfig(): AurotroneConfig {
   const model = {
     ...preservedModel,
     reasoning: false,
@@ -89,7 +89,7 @@ function writeRecord(raw: string, overrides?: Partial<WriteRecord>): WriteRecord
 afterEach(() => vi.restoreAllMocks());
 
 function repair(
-  config: OConfig,
+  config: AurotroneConfig,
   {
     parsed = config,
     record,
@@ -97,7 +97,7 @@ function repair(
   }: {
     parsed?: unknown;
     record?: Partial<WriteRecord>;
-    plannedConfig?: OConfig;
+    plannedConfig?: AurotroneConfig;
   } = {},
 ) {
   const raw = JSON.stringify(parsed);

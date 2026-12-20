@@ -29,8 +29,8 @@ describe("temp-dir test helpers", () => {
     "continues after a failed removal and retains the failed directory in its %s",
     (collection) => {
       const dirs = collection === "array" ? [] : new Set<string>();
-      const failed = makeTempDir(dirs, "o-temp-dir-failed-");
-      const other = makeTempDir(dirs, "o-temp-dir-other-");
+      const failed = makeTempDir(dirs, "aurotrone-temp-dir-failed-");
+      const other = makeTempDir(dirs, "aurotrone-temp-dir-other-");
       tempDirs.add(failed);
       tempDirs.add(other);
       const failure = new Error("injected directory removal failure");
@@ -54,9 +54,9 @@ describe("temp-dir test helpers", () => {
 
   it("reports every failed removal while still releasing the remaining directories", () => {
     const dirs = new Set<string>();
-    const first = makeTempDir(dirs, "o-temp-dir-first-failed-");
-    const second = makeTempDir(dirs, "o-temp-dir-second-failed-");
-    const other = makeTempDir(dirs, "o-temp-dir-success-");
+    const first = makeTempDir(dirs, "aurotrone-temp-dir-first-failed-");
+    const second = makeTempDir(dirs, "aurotrone-temp-dir-second-failed-");
+    const other = makeTempDir(dirs, "aurotrone-temp-dir-success-");
     for (const dir of dirs) {
       tempDirs.add(dir);
     }
@@ -92,7 +92,7 @@ describe("temp-dir test helpers", () => {
   it.skipIf(process.platform !== "win32")(
     "expands short names in default temp roots",
     ({ skip }) => {
-      const root = makeTempDir(tempDirs, "o-temp-dir-short-name-");
+      const root = makeTempDir(tempDirs, "aurotrone-temp-dir-short-name-");
       const shortRoot = resolveNativeFixtureShortPath(root);
       if (!shortRoot) {
         skip();

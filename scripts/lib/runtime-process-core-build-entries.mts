@@ -145,7 +145,7 @@ export function getStandaloneRuntimeProcessBundledDependencies(names: readonly s
       "infra/sqlite-readonly-location.worker",
       "plugins/plugin-generation-preparation.worker",
       "process/supervisor/service-child-group-anchor",
-      "state/o-state-read.worker",
+      "state/aurotrone-state-read.worker",
       "infra/shared-worker-host.worker",
     ].includes(name),
   );
@@ -154,7 +154,7 @@ export function getStandaloneRuntimeProcessBundledDependencies(names: readonly s
     names.some(
       (name) =>
         Object.hasOwn(brokerNativeResourceBuildEntries, name) ||
-        name === "state/o-state-lease-heartbeat.worker",
+        name === "state/aurotrone-state-lease-heartbeat.worker",
     );
   return [
     ...(names.includes("gateway/control-ui-file.worker") ? ["libdeflate"] : []),

@@ -17,7 +17,7 @@ import {
 } from "./mcp-channel-actions.js";
 
 const view = { viewId: "view-latest" };
-const appUrl = "https://node.tailnet.ts.net/__o__/mcp-app#opaque-ticket";
+const appUrl = "https://node.tailnet.ts.net/__aurotrone__/mcp-app#opaque-ticket";
 const authUrl = "https://auth.example/authorize?state=opaque";
 const action = { serverName: "calendar", authorizationUrl: authUrl };
 const presentation = {

@@ -53,7 +53,7 @@ export function mergeImportedChatHistoryMessages(
         row.local_seq === null ? index.message(row.id) : params.localMessages[row.local_seq - 1];
       const record = asOptionalRecord(message);
       return record
-        ? { ...record, ...(row.metadata ? { __o: JSON.parse(row.metadata) } : {}) }
+        ? { ...record, ...(row.metadata ? { __aurotrone: JSON.parse(row.metadata) } : {}) }
         : message;
     });
   } finally {
@@ -74,7 +74,7 @@ export function answer(
   return { ...user("Repeated answer", timestamp, meta), role: "assistant" };
 }
 
-export function receipt(prompt: string, sessionId = "o-session"): CliSessionReseedReceipt {
+export function receipt(prompt: string, sessionId = "aurotrone-session"): CliSessionReseedReceipt {
   return {
     version: 1,
     promptHash: hashCliReseedPrompt(prompt),
@@ -88,7 +88,7 @@ export function user(content: unknown, timestamp?: number, meta?: Record<string,
     role: "user",
     content,
     ...(timestamp === undefined ? {} : { timestamp }),
-    ...(meta ? { __o: meta } : {}),
+    ...(meta ? { __aurotrone: meta } : {}),
   };
 }
 
@@ -122,7 +122,7 @@ export function withClaudeProjectsDir<T>(
     readMessages: (options?: ClaudeHistoryReadOptions) => Promise<Record<string, unknown>[]>;
   }) => Promise<T>,
 ): Promise<T> {
-  return withTempDir("o-claude-history-", async (root) => {
+  return withTempDir("aurotrone-claude-history-", async (root) => {
     const homeDir = path.join(root, "home");
     const sessionId = "5b8b202c-f6bb-4046-9475-d2f15fd07530";
     const projectsDir = path.join(homeDir, ".claude", "projects");
@@ -171,7 +171,7 @@ function createClaudeHistoryLines() {
     { type: "queue-operation" },
     message("user", 1, "54.800", {
       content:
-        'Sender: ⟦aurotrone:ctx⟧\n```json\n{"label":"o-control-ui"}\n```\n\n[Thu 2026-03-26 16:29 GMT] hi',
+        'Sender: ⟦aurotrone:ctx⟧\n```json\n{"label":"aurotrone-control-ui"}\n```\n\n[Thu 2026-03-26 16:29 GMT] hi',
     }),
     message("assistant", 1, "55.500", {
       content: [{ type: "text", text: "hello from Claude" }],

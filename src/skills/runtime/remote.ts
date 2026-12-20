@@ -8,7 +8,7 @@ import {
   normalizeUniqueStringEntries,
 } from "@aurotrone/normalization-core/string-normalization";
 import { listAgentIds, resolveAgentWorkspaceDir } from "../../agents/agent-scope.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { NodeRegistry } from "../../gateway/node-registry.js";
 import { sleepWithAbort } from "../../infra/backoff.js";
 import { updatePairedNodeBins } from "../../infra/device-pairing-node-facts.js";
@@ -366,7 +366,7 @@ type RemoteNodeBinRefreshParams = {
   platform?: string;
   deviceFamily?: string;
   commands?: string[];
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   readinessDelayMs?: number;
   readinessSignal?: AbortSignal;
 };
@@ -640,7 +640,7 @@ export function getRemoteSkillEligibility(options?: {
   };
 }
 
-export async function refreshRemoteBinsForConnectedNodes(cfg: OConfig) {
+export async function refreshRemoteBinsForConnectedNodes(cfg: AurotroneConfig) {
   if (!remoteRegistry) {
     return;
   }

@@ -5,7 +5,7 @@ import {
 } from "../../config/runtime-snapshot.js";
 import { persistSessionTranscriptTurn } from "../../config/sessions/session-accessor.js";
 import type { InternalSessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { buildGatewaySessionRow } from "../../gateway/session-utils-row.js";
 import { clearAgentRunContext, registerAgentRunContext } from "../../infra/agent-run-registry.js";
 import { readSessionFallbackModelAsync } from "../../status/session-fallback-model.js";
@@ -16,13 +16,13 @@ const diagnostic = { provider: "primary-fixture", model: "thinking" };
 const fallback = { provider: "fallback-fixture", model: "plain" };
 const noActiveModel = { activeModelProvider: undefined, activeModel: undefined };
 const { database, createFixture: createAccounting } = useAccountingFixture(
-  "o-fallback-projection-",
+  "aurotrone-fallback-projection-",
 );
 afterEach(clearRuntimeConfigSnapshot);
 
 async function createFixture(selected = diagnostic) {
   const { storePath } = database;
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     session: { store: storePath },
     agents: { defaults: { model: { primary: `${selected.provider}/${selected.model}` } } },
   };

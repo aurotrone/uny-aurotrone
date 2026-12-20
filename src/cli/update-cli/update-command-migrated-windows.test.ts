@@ -14,8 +14,8 @@ import * as nodeSqlite from "../../infra/node-sqlite.js";
 import * as updateLedger from "../../infra/update-run-ledger.js";
 import { createUpdateRun, getUpdateRun } from "../../infra/update-run-ledger.js";
 import { runUtf8CommandBuffersWithTimeout } from "../../process/exec-runner.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/o-state-db-contract.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-state-db-contract.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { createCommandResult } from "../../test-utils/npm-spec-install-test-helpers.js";
@@ -134,7 +134,7 @@ it.each([
       const run = { runId, env: { ...process.env }, activationTimeoutMs };
       const { recordPhase } = createUpdateCommandExecutionGuards({ run }, root);
       let running = true;
-      let programArguments = [process.execPath, path.join(root, "o.mjs"), "gateway"];
+      let programArguments = [process.execPath, path.join(root, "aurotrone.mjs"), "gateway"];
       mocks.service.mockReturnValue(
         createMockGatewayService({
           label: "Scheduled Task",
@@ -168,7 +168,7 @@ it.each([
       recovery?.beginMutation();
       expect({ running, enabled: mocks.enabled }).toEqual({ running: false, enabled: false });
       await closeStateDatabaseForTest();
-      const database = new DatabaseSync(resolveOStateSqlitePath());
+      const database = new DatabaseSync(resolveAurotroneStateSqlitePath());
       database.exec(`PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION + 1}`);
       database.close();
       expect(() => getUpdateRun(runId)).toThrow(/newer schema version/);
@@ -178,7 +178,7 @@ it.each([
       let terminalFromCandidate: unknown;
       let databaseCountAtTerminal = 0;
       const inspectTerminal = () =>
-        readMigratedUpdateRunRow(resolveOStateSqlitePath(), runId);
+        readMigratedUpdateRunRow(resolveAurotroneStateSqlitePath(), runId);
       vi.mocked(runUtf8CommandBuffersWithTimeout).mockImplementationOnce(async (_argv, options) => {
         assert(typeof options === "object");
         expect(options.timeoutMs).toBe(activationTimeoutMs);
@@ -192,7 +192,7 @@ it.each([
           mocks.enabled = true;
           programArguments =
             outcome === "replaced task"
-              ? [process.execPath, path.join(home, "other-install", "o.mjs"), "gateway"]
+              ? [process.execPath, path.join(home, "other-install", "aurotrone.mjs"), "gateway"]
               : [...programArguments, "--port", "20000"];
           throw new Error("candidate finalizer disappeared");
         }
@@ -218,10 +218,10 @@ it.each([
           mocks.enabled = true;
           programArguments = [
             process.execPath,
-            path.join(home, "other-install", "o.mjs"),
+            path.join(home, "other-install", "aurotrone.mjs"),
             "gateway",
           ];
-          const candidateDatabase = new DatabaseSync(resolveOStateSqlitePath());
+          const candidateDatabase = new DatabaseSync(resolveAurotroneStateSqlitePath());
           try {
             candidateDatabase
               .prepare(

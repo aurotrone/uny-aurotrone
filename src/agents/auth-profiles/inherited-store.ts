@@ -4,7 +4,7 @@ import {
   AgentDatabaseAdmissionError,
   readAgentDatabaseReadAdmissionRefusal,
 } from "../../state/agent-database-admission.js";
-import { isSameOAgentDatabasePath } from "../../state/o-agent-db.paths.js";
+import { isSameAurotroneAgentDatabasePath } from "../../state/aurotrone-agent-db.paths.js";
 import { resolveSharedAuthStoreOwnership, resolveSharedAuthStorePath } from "./path-resolve.js";
 import { mergeAuthProfileStores } from "./persisted.js";
 import { getRuntimeAuthProfileStoreSnapshotAtDatabasePath } from "./runtime-snapshots.js";
@@ -39,7 +39,7 @@ export function loadInheritedAuthProfileStore(
     const ownerId = resolveAuthProfileDatabaseOwnerId(agentDir ?? path.dirname(databasePath));
     const refusal = readAgentDatabaseReadAdmissionRefusal(ownerId, { env });
     const isOwnerPath = (pathname: string) =>
-      isSameOAgentDatabasePath(pathname, databasePath);
+      isSameAurotroneAgentDatabasePath(pathname, databasePath);
     if (
       !failedPaths.some(isOwnerPath) ||
       !refusal?.paths.some(isOwnerPath) ||

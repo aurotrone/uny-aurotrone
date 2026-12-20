@@ -1,6 +1,6 @@
 import { expect, it, onTestFinished, vi } from "vitest";
 import { captureRuntimeConfig } from "../../config/runtime-source-projection.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { ProviderModelRouteResolution } from "../../plugin-sdk/provider-model-types.js";
 import { withPluginMetadataSnapshotScope } from "../../plugins/current-plugin-metadata-snapshot.js";
 import { createPluginMetadataSnapshotFixture as metadataSnapshot } from "../../plugins/plugin-metadata.test-support.js";
@@ -17,7 +17,7 @@ import { projectProviderModelRouteConfig } from "../provider-model-route.js";
 import { prepareAgentRuntimeAuth } from "./prepare-auth.js";
 
 function billingFixture(primary: string, apiProfile: string, oauthProfile: string) {
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: { defaults: { model: primary, heartbeat: { model: "openai/gpt-5.4-mini" } } },
     auth: {
       profiles: {
@@ -165,7 +165,7 @@ it.each(["user-link", "binding", "empty"] as const)(
   (selection) => {
     const empty = selection === "empty";
     const profileId = empty ? "fixture:exact" : "fixture:selected";
-    const config: OConfig =
+    const config: AurotroneConfig =
       selection === "binding" ? configFor("fixture-alias", "", { apiKey: "fixture:selected" }) : {};
     const prepared = underAmbient(metadata("ambient-auth"), {
       provider: "fixture-alias",

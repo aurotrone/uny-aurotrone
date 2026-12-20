@@ -12,7 +12,7 @@ import { BrokerChild } from "../process/spawn-broker/child.js";
 import { recordChildProcessSpawn } from "../process/spawn-diagnostics.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { runInDetachedAsyncContext } from "../shared/detached-async-context.js";
-import { registerOAgentDatabaseReadCandidateResource } from "../state/o-agent-db-resources.js";
+import { registerAurotroneAgentDatabaseReadCandidateResource } from "../state/aurotrone-agent-db-resources.js";
 import {
   assertChildRuntimeAvailable,
   prepareChildRuntimeFailure,
@@ -353,7 +353,7 @@ export function createSqliteReadOnlyWorkerSession(
         if (!authReaderResources.has(databasePath)) {
           authReaderResources.set(
             databasePath,
-            registerOAgentDatabaseReadCandidateResource({
+            registerAurotroneAgentDatabaseReadCandidateResource({
               path: databasePath,
               revoke: () => retire(new Error("Auth profile reader owner was revoked")),
               close: () => session.close(),

@@ -1,26 +1,26 @@
 import { format } from "node:util";
-import { CHANNEL_APPROVAL_NATIVE_RUNTIME_CONTEXT_CAPABILITY } from "o/plugin-sdk/approval-handler-adapter-runtime";
-import type { ChannelRuntimeSurface } from "o/plugin-sdk/channel-contract";
+import { CHANNEL_APPROVAL_NATIVE_RUNTIME_CONTEXT_CAPABILITY } from "aurotrone/plugin-sdk/approval-handler-adapter-runtime";
+import type { ChannelRuntimeSurface } from "aurotrone/plugin-sdk/channel-contract";
 import {
   resolveChannelStreamingBlockEnabled,
   waitUntilAbort,
-} from "o/plugin-sdk/channel-outbound";
-import { registerChannelRuntimeContext } from "o/plugin-sdk/channel-runtime-context";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import { registerChannelRuntimeContext } from "aurotrone/plugin-sdk/channel-runtime-context";
 import {
   resolvePromptHistoryLimit,
   resolveOptionalIntegerOption,
-} from "o/plugin-sdk/number-runtime";
-import type { RuntimeEnv } from "o/plugin-sdk/runtime";
+} from "aurotrone/plugin-sdk/number-runtime";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime";
 import {
   GROUP_POLICY_BLOCKED_LABEL,
   resolveAllowlistProviderRuntimeGroupPolicy,
   resolveDefaultGroupPolicy,
   warnMissingProviderGroupPolicyFallbackOnce,
-} from "o/plugin-sdk/runtime-group-policy";
+} from "aurotrone/plugin-sdk/runtime-group-policy";
 import {
   resolveThreadBindingIdleTimeoutMsForChannel,
   resolveThreadBindingMaxAgeMsForChannel,
-} from "o/plugin-sdk/thread-bindings-runtime";
+} from "aurotrone/plugin-sdk/thread-bindings-runtime";
 import { registerMatrixRoomToolPolicyProjection } from "../../channel-policy-state.js";
 import { getMatrixRuntime } from "../../runtime.js";
 import type {
@@ -68,7 +68,7 @@ type MonitorMatrixOpts = {
   initialSyncLimit?: number;
   replyToMode?: ReplyToMode;
   accountId?: string | null;
-  setStatus?: (next: import("o/plugin-sdk/channel-contract").ChannelAccountSnapshot) => void;
+  setStatus?: (next: import("aurotrone/plugin-sdk/channel-contract").ChannelAccountSnapshot) => void;
 };
 
 type MatrixStreamingInput = MatrixStreamingConfig | undefined;

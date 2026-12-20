@@ -1,8 +1,8 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   createPluginStateKeyedStore,
   createPluginStateSyncKeyedStore,
-} from "o/plugin-sdk/plugin-state-store-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-store-runtime";
 import {
   MATRIX_CREDENTIALS_MAX_ENTRIES,
   MATRIX_CREDENTIALS_NAMESPACE,
@@ -12,10 +12,10 @@ import {
 
 type MatrixAuthPresenceParams =
   | {
-      cfg: OConfig;
+      cfg: AurotroneConfig;
       env?: NodeJS.ProcessEnv;
     }
-  | OConfig;
+  | AurotroneConfig;
 
 /** @deprecated Use hasAnyMatrixAuthAsync. Final compatibility day: 2026-12-31. Removal in the first January 2027 stable release. */
 export function hasAnyMatrixAuth(

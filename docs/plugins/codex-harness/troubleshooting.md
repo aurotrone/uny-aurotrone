@@ -38,10 +38,10 @@ Aurotrone host:
 (
   pattern='openai/gpt-5\.[45]|openai[-]codex|agentRuntime(\.id)?|harnessRuntime|Runtime: OpenAI Codex|legacy OpenAI Codex prefix|candidateProvider[": ]+openai|status[": ]+401|Incorrect API key|No API key|api-key path|API-key path|OAuth'
 
-  if ls /tmp/o/o-*.log >/dev/null 2>&1; then
-    grep -E -i -n "$pattern" /tmp/o/o-*.log 2>/dev/null || true
+  if ls /tmp/aurotrone/aurotrone-*.log >/dev/null 2>&1; then
+    grep -E -i -n "$pattern" /tmp/aurotrone/aurotrone-*.log 2>/dev/null || true
   else
-    journalctl --user -u o-gateway --since today --no-pager 2>/dev/null \
+    journalctl --user -u aurotrone-gateway --since today --no-pager 2>/dev/null \
       | grep -E -i "$pattern" || true
   fi
 ) | sed -E \
@@ -101,7 +101,7 @@ Check the managed native binary with
 `aurotrone doctor --lint --only codex/managed-app-server --json`, including when
 Codex is enabled only for its session catalog.
 
-Directories named `o-model-catalog-*` contain Aurotrone plugin source
+Directories named `aurotrone-model-catalog-*` contain Aurotrone plugin source
 captures, not native Codex sessions. Current captures are bounded by worker
 generations and retired with their workers. Doctor reports older captures
 outside managed custody with an offline cleanup command; it does not delete

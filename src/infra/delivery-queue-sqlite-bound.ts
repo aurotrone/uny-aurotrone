@@ -1,6 +1,6 @@
 import type { ExpressionBuilder, NotNull, RawBuilder, Selectable } from "kysely";
-import type { OStateDatabase } from "../state/o-state-db-contract.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
+import type { AurotroneStateDatabase } from "../state/aurotrone-state-db-contract.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
 import {
   emptyOutboundDeliveryQueueAdmission,
   failedDeliveryQueueHealthAdmission,
@@ -26,7 +26,7 @@ import { runSqliteSingleStatementSync } from "./sqlite-transaction.js";
 
 type QueueStatus = "pending" | "failed" | "completed";
 export type DeliveryQueueReadMode = "pending" | "unfinished" | "all";
-type DeliveryQueueTable = OStateKyselyDatabase["delivery_queue_entries"];
+type DeliveryQueueTable = AurotroneStateKyselyDatabase["delivery_queue_entries"];
 const COMPLETED_TOMBSTONE_RETENTION_MS = 30 * 24 * 60 * 60_000;
 function boundedDeliveryReceipts(db: EngineConnection) {
   return getNodeSqliteKysely<DeliveryQueueDatabase>(db)
@@ -44,7 +44,7 @@ function boundedDeliveryReceipts(db: EngineConnection) {
     .where("retention_id_prefix", "is not", null);
 }
 
-export type DeliveryQueueDatabase = Pick<OStateKyselyDatabase, "delivery_queue_entries">;
+export type DeliveryQueueDatabase = Pick<AurotroneStateKyselyDatabase, "delivery_queue_entries">;
 const deliveryQueueRowColumns = [
   "id",
   "entry_json",
@@ -445,7 +445,7 @@ const deliveryQueueUpserts = createSqliteQueryCache<
 
 export function upsertBoundDeliveryQueueEntryInDatabase(
   bound: BoundDeliveryQueueEntry,
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
 ): boolean {
   const queries = deliveryQueueUpserts(database.db);
   const query = (queries[bound.mode] ??= createDeliveryQueueUpsert(database.db, bound.mode));
@@ -465,7 +465,7 @@ export function upsertBoundDeliveryQueueEntryInDatabase(
 }
 
 export function deliveryQueueEntriesQuery(
-  database: Pick<OStateDatabase, "db">,
+  database: Pick<AurotroneStateDatabase, "db">,
   queueNames: readonly (string | RawBuilder<string>)[],
   mode: DeliveryQueueReadMode,
 ) {
@@ -488,7 +488,7 @@ export function deliveryQueueEntriesQuery(
       );
 }
 
-function createDeliveryQueueRead(database: OStateDatabase, mode: DeliveryQueueReadMode) {
+function createDeliveryQueueRead(database: AurotroneStateDatabase, mode: DeliveryQueueReadMode) {
   return prepareSqliteQueryTakeFirstSync<{ queueName: string; id: string }, DeliveryQueueSqliteRow>(
     database.db,
     (parameter) =>
@@ -505,7 +505,7 @@ const deliveryQueueReads = createSqliteQueryCache<
 >(() => ({}));
 
 export function loadDeliveryQueueEntryInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   queueName: string,
   id: string,
   mode: DeliveryQueueReadMode = "all",

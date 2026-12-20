@@ -1,6 +1,6 @@
 import "../test-utils/prepare-compiled-subprocesses.js";
 import { registerGatewayThreadDatabaseProbeTests } from "../../test/helpers/gateway-thread-database-probe.js";
-import { agentDeletionRecoveryHoldPostgresRuntimeEntrypoint } from "../state/o-state-lease-runtime.test-support.js";
+import { agentDeletionRecoveryHoldPostgresRuntimeEntrypoint } from "../state/aurotrone-state-lease-runtime.test-support.js";
 
 registerGatewayThreadDatabaseProbeTests({
   suiteName: "agent deletion recovery hold check",

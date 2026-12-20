@@ -1,4 +1,4 @@
-import { MAX_TIMER_TIMEOUT_MS } from "o/plugin-sdk/number-runtime";
+import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const runScenarioFlow = vi.hoisted(() =>
@@ -351,7 +351,7 @@ describe("qa suite runtime flow", () => {
       [
         "[public:silent] timed out after 60000ms",
         "Gateway log sentinel(s) during scenario:",
-        `final-reply-delivery-failure@2 product-bug owner=o-routing: ${finalReplyFailure}`,
+        `final-reply-delivery-failure@2 product-bug owner=aurotrone-routing: ${finalReplyFailure}`,
       ].join("\n"),
     ]);
   });

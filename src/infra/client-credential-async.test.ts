@@ -11,7 +11,7 @@ import { createHotSqliteRollbackJournal } from "../../test/helpers/sqlite-hot-jo
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { prepareStartupClientCredentials } from "../commands/startup-client-credentials.js";
 import { drainGlobalSingletonLifecycleState } from "../shared/global-singleton.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { resolveTestNodeExecPath } from "../test-utils/node-process.js";
 import { runClientCredentialOperationAsync } from "./client-credential-async.js";
@@ -271,7 +271,7 @@ it("stores the default approval socket under an environment-only profile root", 
 mac("routes approval socket ensure through the captured named-profile app", async () => {
   const { root, env: homeEnv } = fixture();
   const env = { ...homeEnv, AUROTRONE_PROFILE: "p" };
-  const context = captureOStateWorkerContext({ env });
+  const context = captureAurotroneStateWorkerContext({ env });
   const snapshot: ExecApprovalsSnapshot = {
     path: path.join(root, "exec-approvals.json"),
     exists: true,
@@ -431,7 +431,7 @@ it("retires the idle credential worker under pressure and preserves identity aft
     }
     const exited = once(worker, "exit");
     clock.mockReturnValue(1_000);
-    channel("o.memory.critical").publish(undefined);
+    channel("aurotrone.memory.critical").publish(undefined);
     await withinTest(exited, signal);
     expect(worker.threadId).toBe(-1);
     expect(await runClientCredentialOperationAsync(env, identityRead)).toEqual({

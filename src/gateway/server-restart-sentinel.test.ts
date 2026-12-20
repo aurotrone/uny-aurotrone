@@ -13,17 +13,17 @@ import {
   recordUpdateRunStep,
 } from "../infra/update-run-ledger.js";
 import { onInternalSessionTranscriptUpdate } from "../sessions/transcript-events.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
 } from "../test-utils/gateway-scheduler-clock.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { normalizeSessionDeliveryState } from "../utils/delivery-context.shared.js";
 import { resolveRuntimeServiceVersion } from "../version.js";
 import {
@@ -189,7 +189,7 @@ const mocks = vi.hoisted(() => {
     loadPendingSessionDelivery: vi.fn(),
     recoverPendingSessionDeliveries: vi.fn<RecoverPendingSessionDeliveriesMock>(),
     resolveAgentConfig: vi.fn(() => undefined),
-    resolveAgentWorkspaceDir: vi.fn(() => "/tmp/o-test-workspace"),
+    resolveAgentWorkspaceDir: vi.fn(() => "/tmp/aurotrone-test-workspace"),
     resolveDefaultAgentId: vi.fn(() => "main"),
     logDebug: vi.fn(),
     logInfo: vi.fn(),
@@ -482,8 +482,8 @@ function deliverGeneratedMedia(overrides: Parameters<typeof createGeneratedMedia
 
 let clock: ReturnType<typeof createGatewaySchedulerClock>;
 let scheduler: ReturnType<typeof createTestGatewayScheduler>;
-let testState: OTestState;
-let queueContext: OStateWorkerContext;
+let testState: AurotroneTestState;
+let queueContext: AurotroneStateWorkerContext;
 let sessionDeliveryPublications: string[];
 
 function wakeRestartSentinel() {
@@ -499,7 +499,7 @@ function setNoticeOwner(owner: string) {
 describe("scheduleRestartSentinelWake", () => {
   afterEach(async () => {
     await scheduler.stop();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     vi.restoreAllMocks();
     resetGatewayWorkAdmission();
     vi.useRealTimers();
@@ -511,12 +511,12 @@ describe("scheduleRestartSentinelWake", () => {
     sessionDeliveryPublications = await queueFixtures.observeSessionDeliveryPublications();
     clock = createGatewaySchedulerClock();
     scheduler = createTestGatewayScheduler(clock.clock);
-    testState = await createOTestState({
+    testState = await createAurotroneTestState({
       label: "gateway-restart-sentinel",
       layout: "state-only",
     });
     resetGatewayWorkAdmission();
-    queueContext = captureOStateWorkerContext();
+    queueContext = captureAurotroneStateWorkerContext();
     vi.useRealTimers();
     mocks.setInitialOutboundDelivery(null);
     mocks.readRestartSentinel.mockReset();

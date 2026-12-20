@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { EMPTY_LEGACY_SESSION_SURFACES } from "../plugins/legacy-session-surfaces.types.js";
 import {
   autoMigrateLegacyState,
@@ -19,7 +19,7 @@ export function byId<T extends { id: string }>(entries: readonly T[], id: string
 export function createMigrationFixture(
   root: string,
   options: {
-    config?: OConfig;
+    config?: AurotroneConfig;
     copied?: boolean;
     bundledPluginsDir?: string;
   } = {},
@@ -61,7 +61,7 @@ export function createMigrationFixture(
       });
     },
     migrate(
-      cfg: OConfig,
+      cfg: AurotroneConfig,
       overrides: Partial<Parameters<typeof autoMigrateLegacyState>[0]> = {},
     ) {
       return autoMigrateLegacyState({

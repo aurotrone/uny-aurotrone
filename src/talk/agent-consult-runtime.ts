@@ -18,7 +18,7 @@ import {
   inheritSessionCreationPolicy,
 } from "../config/sessions/session-entry-provenance.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { RuntimeLogger, PluginRuntimeCore } from "../plugins/runtime/types-core.js";
 import {
   GatewayDrainingError,
@@ -65,7 +65,7 @@ type RealtimeVoiceAgentConsultRunRegistration = {
 };
 
 type RealtimeVoiceAgentConsultModelLockParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentRuntime: RealtimeVoiceAgentConsultRuntime;
   agentId: string;
   sessionKey: string;
@@ -144,7 +144,7 @@ function collectModelSelectionLockCandidates(params: RealtimeVoiceAgentConsultMo
 
 async function resolveSessionRuntimeWorkspacePreparation(params: {
   dispatchesInSessionRuntime: boolean;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentRuntime: RealtimeVoiceAgentConsultRuntime;
   agentId: string;
   sessionKey: string;
@@ -235,7 +235,7 @@ function assertRealtimeVoiceConsultNotInterrupted(
 }
 
 type ConsultRealtimeVoiceAgentParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentRuntime: RealtimeVoiceAgentConsultRuntime;
   logger: Pick<RuntimeLogger, "warn">;
   sessionKey: string;

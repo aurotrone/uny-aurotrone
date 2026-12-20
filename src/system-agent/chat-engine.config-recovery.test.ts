@@ -42,11 +42,11 @@ it("stages and applies an exact config command without preparing helper inferenc
     operatorApprovalOnly: true,
   });
   const guard = vi.fn();
-  await engine.handle("config set tools.o.autoApproveChanges true");
+  await engine.handle("config set tools.aurotrone.autoApproveChanges true");
   const proposal = expectDefined(engine.getPendingOperatorProposal(), "exact config proposal");
   expect(proposal.operation).toEqual({
     kind: "config-set",
-    path: "tools.o.autoApproveChanges",
+    path: "tools.aurotrone.autoApproveChanges",
     value: "true",
   });
   expect(operationMocks.runConfigSet).not.toHaveBeenCalled();
@@ -96,10 +96,10 @@ it("keeps a delegated exact proposal pending until an exact host decision", asyn
     throw new Error("helper inference is unavailable");
   });
   const engine = new RuntimeSystemAgentChatEngine({ prepareInference, operatorApprovalOnly: true });
-  await engine.handle("config set tools.o.autoApproveChanges true");
+  await engine.handle("config set tools.aurotrone.autoApproveChanges true");
   const proposal = expectDefined(engine.getPendingOperatorProposal(), "pending policy proposal");
   expect((await engine.handle("yes")).text).toContain("Approval pending");
-  await engine.handle("config unset tools.o.autoApproveChanges");
+  await engine.handle("config unset tools.aurotrone.autoApproveChanges");
   expect(engine.getPendingOperatorProposal()).toEqual(proposal);
   expect(await engine.resolveOperatorApproval("deny", proposal.hash)).toMatchObject({
     applied: false,
@@ -190,7 +190,7 @@ it("prepares real inference once for conversational work after an exact read", a
 
 it.each([
   ["config set gateway.port 19001", "config-set"],
-  ["config unset tools.o.autoApproveChanges", "config-unset"],
+  ["config unset tools.aurotrone.autoApproveChanges", "config-unset"],
   ["config set-ref channels.discord.token env DISCORD_BOT_TOKEN", "config-set-ref"],
   ["config get gateway.port", "config-get"],
   ["config schema .", "config-schema"],

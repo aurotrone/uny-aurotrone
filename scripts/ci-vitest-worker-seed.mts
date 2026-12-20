@@ -25,7 +25,7 @@ function identity(root: string, env: NodeJS.ProcessEnv) {
     head.status !== 0 ||
     !/^[a-f0-9]{40}$/u.test(sha ?? "") ||
     sha !== env.CHECKOUT_SHA ||
-    env.GITHUB_REPOSITORY !== "o/o" ||
+    env.GITHUB_REPOSITORY !== "aurotrone/aurotrone" ||
     !/^[1-9]\d*$/u.test(env.GITHUB_RUN_ID ?? "") ||
     !/^[1-9]\d*$/u.test(env.GITHUB_RUN_ATTEMPT ?? "") ||
     !/^blacksmith-(2|4|8|16|32)vcpu-ubuntu-2404$/u.test(env.WORKER_SEED_RUNNER ?? "")

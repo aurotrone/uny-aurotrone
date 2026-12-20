@@ -59,7 +59,7 @@ async function runFixture(
 }
 
 it("runs a verified plugin CLI script through its resolved interpreter", async ({ signal }) => {
-  const root = tempDirs.make("o-plugin-cli-invocation-");
+  const root = tempDirs.make("aurotrone-plugin-cli-invocation-");
   const entrypoint = path.join(root, "cli.js");
   await fs.writeFile(
     path.join(root, "package.json"),
@@ -82,7 +82,7 @@ it("runs a verified plugin CLI script through its resolved interpreter", async (
 });
 
 it.skipIf(process.platform === "win32")("preserves symlink argv0", async ({ signal }) => {
-  const root = tempDirs.make("o-plugin-cli-alias-");
+  const root = tempDirs.make("aurotrone-plugin-cli-alias-");
   const command = path.join(root, "cli-fixture");
   await fs.symlink(process.execPath, command);
 
@@ -94,7 +94,7 @@ it.skipIf(process.platform === "win32")("preserves symlink argv0", async ({ sign
 it.skipIf(process.platform === "win32").for([false, true])(
   "routes local CLI temp files and respects explicit overrides (%s)",
   async (explicit, { signal }) => {
-    const root = await fs.realpath(tempDirs.make("o-cli-temp-"));
+    const root = await fs.realpath(tempDirs.make("aurotrone-cli-temp-"));
     const command = path.join(root, "cli-fixture");
     await fs.symlink(process.execPath, command);
     const scratchRoot = path.join(root, explicit ? "short-temp" : ".aurotrone/tmp");
@@ -128,7 +128,7 @@ it.each([
   ["stopped", /CLI run aborted/],
 ] as const)("signals scheduled handoff only at plugin entry (%s)", async (mode, error) => {
   const command =
-    mode === "missing" ? path.join(tempDirs.make("o-plugin-"), "missing") : process.execPath;
+    mode === "missing" ? path.join(tempDirs.make("aurotrone-plugin-"), "missing") : process.execPath;
   const context = buildPreparedCliRunContext({ backend: { command } });
   const events: string[] = [];
   context.params.jobId = "scheduled";

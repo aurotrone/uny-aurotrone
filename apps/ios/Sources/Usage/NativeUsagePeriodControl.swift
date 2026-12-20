@@ -13,16 +13,16 @@ struct NativeUsagePeriodMenu: View {
                 } label: {
                     let title: LocalizedStringKey = option == .custom ? "Custom range…" : option.title
                     if option == self.period {
-                        Label { Text(title).font(OType.body) } icon: { Image(systemName: "checkmark") }
+                        Label { Text(title).font(AurotroneType.body) } icon: { Image(systemName: "checkmark") }
                     } else {
-                        Text(title).font(OType.body)
+                        Text(title).font(AurotroneType.body)
                     }
                 }
             }
         } label: {
             HStack(spacing: 6) {
-                Text(self.period.title).font(OType.subheadSemiBold)
-                Image(systemName: "chevron.down").font(OType.captionSemiBold)
+                Text(self.period.title).font(AurotroneType.subheadSemiBold)
+                Image(systemName: "chevron.down").font(AurotroneType.captionSemiBold)
                     .foregroundStyle(.secondary).accessibilityHidden(true)
             }
             .padding(.horizontal, 6)
@@ -50,27 +50,27 @@ struct NativeUsageCustomDates: View {
         NavigationStack {
             Form {
                 DatePicker(selection: self.$start, in: ...self.end, displayedComponents: .date) {
-                    Text("Start date").font(OType.body)
+                    Text("Start date").font(AurotroneType.body)
                 }
                 DatePicker(
                     selection: self.$end,
                     in: self.start...max(self.start, Date.now),
                     displayedComponents: .date)
                 {
-                    Text("End date").font(OType.body)
+                    Text("End date").font(AurotroneType.body)
                 }
             }
             .navigationTitle(Text("Custom range"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button { self.dismiss() } label: { Text("Cancel").font(OType.subhead) }
+                    Button { self.dismiss() } label: { Text("Cancel").font(AurotroneType.subhead) }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button {
                         self.apply(self.start...self.end)
                         self.dismiss()
-                    } label: { Text("Apply").font(OType.subheadSemiBold) }
+                    } label: { Text("Apply").font(AurotroneType.subheadSemiBold) }
                 }
             }
         }

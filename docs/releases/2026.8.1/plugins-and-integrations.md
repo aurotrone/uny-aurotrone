@@ -5,7 +5,7 @@ description: "Admins can browse, search, install, enable, disable, and remove pl
 
 Admins can now browse, search, install, enable, disable, and remove [plugins](/plugins/manage-plugins) from the Control UI, while the same hub can install curated AuroHub skills and add vetted [MCP connectors](/cli/mcp). Managed installs pause for source review where needed, roll failed changes back to a retryable state, and repair stale or incomplete records without throwing away healthy configuration. Plugin updates also keep work already in flight on the version it started with, then move later work to the replacement only after it loads successfully.
 
-AuroHub installs carry the selected publisher, version, scan state, and source across desktop and mobile, MCP servers recover independently when a connection or catalog changes, and plugin authors get typed Gateway and SDK contracts for building against O. Vendor-neutral Agent Plugins can bring skills and supported MCP servers together with scoped storage, giving integrations a clearer path from package to running system.
+AuroHub installs carry the selected publisher, version, scan state, and source across desktop and mobile, MCP servers recover independently when a connection or catalog changes, and plugin authors get typed Gateway and SDK contracts for building against Aurotrone. Vendor-neutral Agent Plugins can bring skills and supported MCP servers together with scoped storage, giving integrations a clearer path from package to running system.
 
 <AccordionGroup>
 
@@ -173,41 +173,41 @@ Plugin lists and diagnostics now distinguish disabled plugins, discovery or vali
 
 </Accordion>
 
-<Accordion title="AuroHub, Aurotrones, and sharing skills">
+<Accordion title="AuroHub, Auros, and sharing skills">
 
 [AuroHub](/tools/skills) now carries the selected publisher, version, scan result, and exact source through review and installation, including when two skills share a name. Before a skill or plugin is installed, its AuroHub Security Audit shows the exact release, a Safe, Review, or Blocked result, AuroHub's overview, and the audit link. A Review result gives you that context and continues through the ordinary confirmation instead of a second risk gate, while a Blocked release still cannot be installed. Mac, iPhone, iPad, and Android users use the same publisher, version, and audit contract, while external skills.sh results keep their pinned source identity and are clearly marked as outside AuroHub scanning.
 
 Skill updates protect local and concurrent edits unless an operator explicitly forces the overwrite. Direct downloads verify a declared digest and inspect the complete archive within the supported size limit, and older tracked installs without fingerprints need one forced update to establish that baseline.
 
-[Experimental Aurotrones](/cli/templates) can package an agent with managed workspace files, skills, plugins, MCP servers, and scheduled work. You preview the exact plan before applying it, updates and removal act on resources the Aurotrone owns, and shared resources remain in place unless you deliberately choose conflict-aware cleanup. Recreating a Aurotrone with the same ID now waits until the old Aurotrone's cleanup is complete, so interrupted removal remains fenced and retryable instead of deleting replacement state. Aurotrones remain behind `AUROTRONE_EXPERIMENTAL_AUROS=1`, uncertain outside actions can leave visible partial state that needs a fresh plan, and the package does not carry credentials, providers, bindings, arbitrary local paths, executable configuration, sessions, or host state it does not own.
+[Experimental Auros](/cli/templates) can package an agent with managed workspace files, skills, plugins, MCP servers, and scheduled work. You preview the exact plan before applying it, updates and removal act on resources the Auro owns, and shared resources remain in place unless you deliberately choose conflict-aware cleanup. Recreating a Auro with the same ID now waits until the old Auro's cleanup is complete, so interrupted removal remains fenced and retryable instead of deleting replacement state. Auros remain behind `AUROTRONE_EXPERIMENTAL_AUROS=1`, uncertain outside actions can leave visible partial state that needs a fresh plan, and the package does not carry credentials, providers, bindings, arbitrary local paths, executable configuration, sessions, or host state it does not own.
 
 <details class="release-source-toggle">
 <summary>Sources and complete change list</summary>
 
 **Improvements**
 
-- Preview experimental Aurotrone agent packages safely [#101328](https://github.com/aurotrone/aurotrone/pull/101328)
-- Add consented Aurotrone agent installation [#101755](https://github.com/aurotrone/aurotrone/pull/101755)
+- Preview experimental Auro agent packages safely [#101328](https://github.com/aurotrone/aurotrone/pull/101328)
+- Add consented Auro agent installation [#101755](https://github.com/aurotrone/aurotrone/pull/101755)
 - Manage skills and install from AuroHub on Android [#101864](https://github.com/aurotrone/aurotrone/pull/101864)
-- Create Aurotrone-managed workspace files [#101973](https://github.com/aurotrone/aurotrone/pull/101973)
+- Create Auro-managed workspace files [#101973](https://github.com/aurotrone/aurotrone/pull/101973)
 - Bind and expire signed AuroHub catalog trust [#101981](https://github.com/aurotrone/aurotrone/pull/101981)
-- Install exact AuroHub packages for experimental Aurotrones [#102228](https://github.com/aurotrone/aurotrone/pull/102228)
-- Inspect and safely remove experimental Aurotrone agents [#102296](https://github.com/aurotrone/aurotrone/pull/102296)
-- Export installed agents as portable Aurotrone packages [#102306](https://github.com/aurotrone/aurotrone/pull/102306)
-- Let experimental Aurotrones manage MCP server ownership safely [#102406](https://github.com/aurotrone/aurotrone/pull/102406)
-- Add experimental read-only Aurotrone lifecycle diagnostics to Doctor [#102427](https://github.com/aurotrone/aurotrone/pull/102427)
-- Preview grouped Aurotrone agent updates safely [#102959](https://github.com/aurotrone/aurotrone/pull/102959)
-- Apply consent-bound updates to installed Aurotrones [#102982](https://github.com/aurotrone/aurotrone/pull/102982)
+- Install exact AuroHub packages for experimental Auros [#102228](https://github.com/aurotrone/aurotrone/pull/102228)
+- Inspect and safely remove experimental Auro agents [#102296](https://github.com/aurotrone/aurotrone/pull/102296)
+- Export installed agents as portable Auro packages [#102306](https://github.com/aurotrone/aurotrone/pull/102306)
+- Let experimental Auros manage MCP server ownership safely [#102406](https://github.com/aurotrone/aurotrone/pull/102406)
+- Add experimental read-only Auro lifecycle diagnostics to Doctor [#102427](https://github.com/aurotrone/aurotrone/pull/102427)
+- Preview grouped Auro agent updates safely [#102959](https://github.com/aurotrone/aurotrone/pull/102959)
+- Apply consent-bound updates to installed Auros [#102982](https://github.com/aurotrone/aurotrone/pull/102982)
 - Make Android skill management easier to scan and review [#105592](https://github.com/aurotrone/aurotrone/pull/105592)
 - Add native Skills management across iOS and macOS [#105814](https://github.com/aurotrone/aurotrone/pull/105814)
-- Add human-authored AUROTRONE.md manifests [#111391](https://github.com/aurotrone/aurotrone/pull/111391)
+- Add human-authored AURO.md manifests [#111391](https://github.com/aurotrone/aurotrone/pull/111391)
 - Install external skills.sh catalog references [#112751](https://github.com/aurotrone/aurotrone/pull/112751)
-- Separate portable Aurotrone identity from Aurotrone policy [#112773](https://github.com/aurotrone/aurotrone/pull/112773)
-- Let AUROTRONE.md carry a portable agent prompt [#113454](https://github.com/aurotrone/aurotrone/pull/113454)
-- Add portable Aurotrone profiles and native Aurotrone bootstrap [#115237](https://github.com/aurotrone/aurotrone/pull/115237)
-- Export reviewed first-run instructions with a Aurotrone package [#115371](https://github.com/aurotrone/aurotrone/pull/115371)
-- Add plugin requirements to schema-v1 Aurotrone profiles [#115962](https://github.com/aurotrone/aurotrone/pull/115962)
-- Add an experimental local Aurotrone authoring lifecycle [#117037](https://github.com/aurotrone/aurotrone/pull/117037)
+- Separate portable Auro identity from Aurotrone policy [#112773](https://github.com/aurotrone/aurotrone/pull/112773)
+- Let AURO.md carry a portable agent prompt [#113454](https://github.com/aurotrone/aurotrone/pull/113454)
+- Add portable Aurotrone profiles and native Auro bootstrap [#115237](https://github.com/aurotrone/aurotrone/pull/115237)
+- Export reviewed first-run instructions with a Auro package [#115371](https://github.com/aurotrone/aurotrone/pull/115371)
+- Add plugin requirements to schema-v1 Auro profiles [#115962](https://github.com/aurotrone/aurotrone/pull/115962)
+- Add an experimental local Auro authoring lifecycle [#117037](https://github.com/aurotrone/aurotrone/pull/117037)
 - Load repository skills alongside agent workspace skills [#125786](https://github.com/aurotrone/aurotrone/pull/125786)
 - feat(aurohub): show security audit before installs [#131233](https://github.com/aurotrone/aurotrone/pull/131233)
 - Verify signed marketplace feeds during refresh and snapshot reuse [#98338](https://github.com/aurotrone/aurotrone/pull/98338)
@@ -231,15 +231,15 @@ Skill updates protect local and concurrent edits unless an operator explicitly f
 - Show AuroHub security verdicts on the first Skills load [#110166](https://github.com/aurotrone/aurotrone/pull/110166)
 - Install the right recommended skill and keep failures retryable [#111518](https://github.com/aurotrone/aurotrone/pull/111518)
 - Show and install alternative skill CLI requirements [#113767](https://github.com/aurotrone/aurotrone/pull/113767)
-- Harden experimental Aurotrone add and remove lifecycle [#114670](https://github.com/aurotrone/aurotrone/pull/114670)
-- Report missing plugin credentials in Aurotrone readiness checks [#114899](https://github.com/aurotrone/aurotrone/pull/114899)
+- Harden experimental Auro add and remove lifecycle [#114670](https://github.com/aurotrone/aurotrone/pull/114670)
+- Report missing plugin credentials in Auro readiness checks [#114899](https://github.com/aurotrone/aurotrone/pull/114899)
 - Restore consent for skill dependency installs [#116644](https://github.com/aurotrone/aurotrone/pull/116644)
 - Preserve the selected AuroHub publisher through review and install [#121697](https://github.com/aurotrone/aurotrone/pull/121697)
-- Recover Aurotrone lifecycle ownership safely [#123254](https://github.com/aurotrone/aurotrone/pull/123254)
+- Recover Auro lifecycle ownership safely [#123254](https://github.com/aurotrone/aurotrone/pull/123254)
 - Reject incomplete tar listings before skill extraction [#125406](https://github.com/aurotrone/aurotrone/pull/125406)
-- fix(assistants): unchanged owned skills no longer block updates [#126479](https://github.com/aurotrone/aurotrone/pull/126479)
+- fix(auros): unchanged owned skills no longer block updates [#126479](https://github.com/aurotrone/aurotrone/pull/126479)
 - fix(cli): reject AuroHub-only flags for source skills [#128162](https://github.com/aurotrone/aurotrone/pull/128162)
-- fix(assistants): keep deletion fence through cleanup [#128500](https://github.com/aurotrone/aurotrone/pull/128500)
+- fix(auros): keep deletion fence through cleanup [#128500](https://github.com/aurotrone/aurotrone/pull/128500)
 - fix(skills): bound installer downloads [#129630](https://github.com/aurotrone/aurotrone/pull/129630)
 - fix(native): retire unsupported AuroHub acknowledgement retries [#131979](https://github.com/aurotrone/aurotrone/pull/131979)
 - fix(android): stop offering obsolete AuroHub acknowledgement retries [#132016](https://github.com/aurotrone/aurotrone/pull/132016)
@@ -265,10 +265,10 @@ Skill updates protect local and concurrent edits unless an operator explicitly f
 - Remove owner-qualified AuroHub skills safely [#119606](https://github.com/aurotrone/aurotrone/pull/119606)
 - Migrate the Fish Audio plugin to its canonical identity [#119900](https://github.com/aurotrone/aurotrone/pull/119900)
 - Keep Skills verification errors machine-readable [#123761](https://github.com/aurotrone/aurotrone/pull/123761)
-- Keep Aurotrones update JSON output parseable [#124130](https://github.com/aurotrone/aurotrone/pull/124130)
+- Keep Auros update JSON output parseable [#124130](https://github.com/aurotrone/aurotrone/pull/124130)
 - Give missing AuroHub skills actionable errors [#124764](https://github.com/aurotrone/aurotrone/pull/124764)
 - Make missing-skill verification errors actionable [#125317](https://github.com/aurotrone/aurotrone/pull/125317)
-- Keep Aurotrone project artifacts deterministic across runtimes [#125801](https://github.com/aurotrone/aurotrone/pull/125801)
+- Keep Auro project artifacts deterministic across runtimes [#125801](https://github.com/aurotrone/aurotrone/pull/125801)
 - Fix AuroHub prerelease compatibility checks [#126020](https://github.com/aurotrone/aurotrone/pull/126020)
 - Point missing AuroHub skills to search [#126987](https://github.com/aurotrone/aurotrone/pull/126987)
 - Clean up failed AuroHub archive staging [#127065](https://github.com/aurotrone/aurotrone/pull/127065)

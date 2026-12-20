@@ -3,36 +3,36 @@ import { isPostgresSqlConnection } from "../infra/sql-connection.js";
 import { openSqliteReadOnlyDatabase } from "../infra/sqlite-snapshot-source.js";
 import { hasUpdateDoctorMigrationCapture } from "../infra/update-doctor-migration-context.js";
 import type {
-  OStateDatabaseOptions,
-  OStateDatabaseSchemaMigration,
-} from "./o-state-db-contract.js";
-import { isStatePostgres } from "./o-state-db-engine.js";
+  AurotroneStateDatabaseOptions,
+  AurotroneStateDatabaseSchemaMigration,
+} from "./aurotrone-state-db-contract.js";
+import { isStatePostgres } from "./aurotrone-state-db-engine.js";
 import {
-  withExistingOStateDatabaseArtifactPreservingReadOnly,
-  withExistingOStateDatabaseArtifactPreservingReadOnlyAsync,
-} from "./o-state-db-readonly.js";
-import { detectOStateDatabaseSchemaMigrationsFromDatabase } from "./o-state-db-schema-repair.js";
-import { resolveDatabasePath } from "./o-state-db.paths.js";
+  withExistingAurotroneStateDatabaseArtifactPreservingReadOnly,
+  withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync,
+} from "./aurotrone-state-db-readonly.js";
+import { detectAurotroneStateDatabaseSchemaMigrationsFromDatabase } from "./aurotrone-state-db-schema-repair.js";
+import { resolveDatabasePath } from "./aurotrone-state-db.paths.js";
 
-export async function detectOStateDatabaseSchemaMigrationsAsync(
-  options: OStateDatabaseOptions = {},
-): Promise<OStateDatabaseSchemaMigration[]> {
+export async function detectAurotroneStateDatabaseSchemaMigrationsAsync(
+  options: AurotroneStateDatabaseOptions = {},
+): Promise<AurotroneStateDatabaseSchemaMigration[]> {
   const pathname = resolveDatabasePath(options);
   return (
-    (await withExistingOStateDatabaseArtifactPreservingReadOnlyAsync(
+    (await withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync(
       ({ db }) =>
         isPostgresSqlConnection(db)
           ? []
-          : detectOStateDatabaseSchemaMigrationsFromDatabase(db, pathname),
+          : detectAurotroneStateDatabaseSchemaMigrationsFromDatabase(db, pathname),
       { ...options, path: pathname },
     )) ?? []
   );
 }
 
-export function detectOStateDatabaseSchemaMigrations(
-  options: OStateDatabaseOptions = {},
+export function detectAurotroneStateDatabaseSchemaMigrations(
+  options: AurotroneStateDatabaseOptions = {},
   behavior: { artifactPreservingReadOnly?: boolean } = {},
-): OStateDatabaseSchemaMigration[] {
+): AurotroneStateDatabaseSchemaMigration[] {
   const pathname = resolveDatabasePath(options);
   if (!existsSync(pathname)) {
     return [];
@@ -43,12 +43,12 @@ export function detectOStateDatabaseSchemaMigrations(
     hasUpdateDoctorMigrationCapture()
   ) {
     return (
-      withExistingOStateDatabaseArtifactPreservingReadOnly(
+      withExistingAurotroneStateDatabaseArtifactPreservingReadOnly(
         ({ db }) => {
           if (isPostgresSqlConnection(db)) {
             return [];
           }
-          return detectOStateDatabaseSchemaMigrationsFromDatabase(db, pathname);
+          return detectAurotroneStateDatabaseSchemaMigrationsFromDatabase(db, pathname);
         },
         { ...options, path: pathname },
       ) ?? []
@@ -56,7 +56,7 @@ export function detectOStateDatabaseSchemaMigrations(
   }
   const db = openSqliteReadOnlyDatabase(pathname, { readOnly: true });
   try {
-    return detectOStateDatabaseSchemaMigrationsFromDatabase(db, pathname);
+    return detectAurotroneStateDatabaseSchemaMigrationsFromDatabase(db, pathname);
   } finally {
     db.close();
   }

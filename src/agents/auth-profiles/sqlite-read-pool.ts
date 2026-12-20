@@ -19,8 +19,8 @@ import type { SqliteAuthSchema } from "../../infra/sqlite-readonly-auth-schema.j
 import { admitSqliteSchema } from "../../infra/sqlite-schema-facts.js";
 import { runInDetachedAsyncContext } from "../../shared/detached-async-context.js";
 import { isArtifactPreservingStateRead } from "../../state/artifact-preserving-state-reads.js";
-import { assertSupportedAgentSchemaVersion } from "../../state/o-agent-db-schema-read.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../../state/o-state-db-contract.js";
+import { assertSupportedAgentSchemaVersion } from "../../state/aurotrone-agent-db-schema-read.js";
+import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../../state/aurotrone-state-db-contract.js";
 
 export type AuthProfileReadDatabaseOpener = (
   pathname: string,

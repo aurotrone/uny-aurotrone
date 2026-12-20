@@ -8,15 +8,15 @@ import { resolveSqliteTargetFromSessionStorePath } from "../config/sessions/sess
 import { registerSessionMaintenancePreserveKeysProvider } from "../config/sessions/store-maintenance-preserve.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { hasOAgentDatabaseAsyncResources } from "../state/o-agent-db-resources.js";
+import { hasAurotroneAgentDatabaseAsyncResources } from "../state/aurotrone-agent-db-resources.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
 import {
   buildChannelInboundEventContext,
   buildChannelTurnContext,
@@ -87,12 +87,12 @@ function replyFixture() {
 describe("channel-inbound public helpers", () => {
   const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
     afterEach(async () => {
-      await closeOAgentDatabasesAsync();
-      closeOAgentDatabasesForTest();
-      await closeOStateDatabaseAsync();
-      closeOStateDatabaseForTest();
+      await closeAurotroneAgentDatabasesAsync();
+      closeAurotroneAgentDatabasesForTest();
+      await closeAurotroneStateDatabaseAsync();
+      closeAurotroneStateDatabaseForTest();
       cleanup();
-      expect(hasOAgentDatabaseAsyncResources()).toBe(false);
+      expect(hasAurotroneAgentDatabaseAsyncResources()).toBe(false);
     }),
   );
 
@@ -155,7 +155,7 @@ describe("channel-inbound public helpers", () => {
   it("dispatches a published inbound event without waiting for automatic session maintenance", async ({
     signal,
   }) => {
-    const storePath = `${tempDirs.make("o-channel-inbound-maintenance-")}/sessions.json`;
+    const storePath = `${tempDirs.make("aurotrone-channel-inbound-maintenance-")}/sessions.json`;
     const staleSessionKey = "agent:main:published-inbound-stale";
     const activeSessionKey = "agent:main:test:peer";
     replaceSessionEntrySync(

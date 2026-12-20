@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { note } from "../../packages/terminal-core/src/note.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type { HealthFinding } from "../flows/health-checks.js";
 import {
   ProjectCheckoutBusyError,
@@ -9,9 +9,9 @@ import {
 } from "../projects/project-checkout.js";
 import { ProjectCloneError, unshallowProjectCheckout } from "../projects/project-clone-runtime.js";
 import { listProjectRegistry } from "../projects/project-registry.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import type { OStateAsyncLeaseContext } from "../state/o-state-lease.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import type { AurotroneStateAsyncLeaseContext } from "../state/aurotrone-state-lease.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import { decideDoctorPendingFromLiveStores } from "./doctor-live-store-pending.js";
 import type { DoctorMaintenancePending } from "./doctor-maintenance-pending.js";
 
@@ -23,19 +23,19 @@ async function isShallowProjectCheckout(repoRoot: string): Promise<boolean> {
   return (await fs.readdir(path.join(repoRoot, ".git"))).includes("shallow");
 }
 
-async function listClonedProjects(cfg: OConfig, env: NodeJS.ProcessEnv) {
+async function listClonedProjects(cfg: AurotroneConfig, env: NodeJS.ProcessEnv) {
   return (await listProjectRegistry(cfg, { env })).filter((project) => project.source === "cloned");
 }
 
 export async function checkProjectCloneShapePending(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   options: CloneShapeOptions = {},
 ): Promise<DoctorMaintenancePending> {
   if (!options.repair) {
     return "none";
   }
   const env = options.env ?? process.env;
-  return decideDoctorPendingFromLiveStores([resolveOStateSqlitePath(env)], async () => {
+  return decideDoctorPendingFromLiveStores([resolveAurotroneStateSqlitePath(env)], async () => {
     for (const project of await listClonedProjects(cfg, env)) {
       if (await isShallowProjectCheckout(project.repoRoot)) {
         return "work";
@@ -46,7 +46,7 @@ export async function checkProjectCloneShapePending(
 }
 
 export async function collectProjectCloneShapeHealthFindings(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   options: CloneShapeOptions = {},
 ): Promise<readonly HealthFinding[]> {
   const env = options.env ?? process.env;
@@ -55,7 +55,7 @@ export async function collectProjectCloneShapeHealthFindings(
     findings.push({
       checkId: CHECK_ID,
       category: "recommended",
-      docsUrl: "https://docs.o.ai/cli/doctor/checks",
+      docsUrl: "https://docs.aurotrone.ai/cli/doctor/checks",
       ...finding,
     });
   let projects;
@@ -74,7 +74,7 @@ export async function collectProjectCloneShapeHealthFindings(
     const label = `Project clone ${project.displayName} (${project.id})`;
     let fetching = false;
     try {
-      const inspect = async (lease?: OStateAsyncLeaseContext) => {
+      const inspect = async (lease?: AurotroneStateAsyncLeaseContext) => {
         const gitDir = path.join(project.repoRoot, ".git");
         if (!(await isShallowProjectCheckout(project.repoRoot))) {
           return;
@@ -130,7 +130,7 @@ export async function collectProjectCloneShapeHealthFindings(
       if (options.repair) {
         await withProjectCheckoutLifecycle(
           project.repoRoot,
-          { context: captureOStateWorkerContext({ env }), waitMs: 0 },
+          { context: captureAurotroneStateWorkerContext({ env }), waitMs: 0 },
           inspect,
         );
       } else {
@@ -156,7 +156,7 @@ export async function collectProjectCloneShapeHealthFindings(
 }
 
 export async function noteProjectCloneShape(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   options: CloneShapeOptions = {},
 ): Promise<void> {
   for (const finding of await collectProjectCloneShapeHealthFindings(cfg, options)) {

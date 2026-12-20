@@ -7,7 +7,7 @@ import {
   prepareSqliteQueryTakeFirstSync,
 } from "../../infra/kysely-sync.js";
 import { isPostgresSqlConnection, type EngineConnection } from "../../infra/sql-connection.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { getSessionKysely } from "./session-accessor.sqlite-scope.js";
 import {
   assertCurrentSessionTranscriptHeader,
@@ -25,7 +25,7 @@ import { transcriptEventJsonSql } from "./transcript-payload.js";
 type CustomTranscriptSelection = { type: string; candidates: Set<number> };
 
 function readReportCandidates(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   sessionId: string,
   includeTail: boolean,
 ) {
@@ -72,7 +72,7 @@ function readReportCandidates(
 }
 
 export function readUnconditionalReportParent(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   sessionId: string,
 ): string | undefined {
   if (isPostgresSqlConnection(database.db)) {
@@ -95,7 +95,7 @@ export function readUnconditionalReportParent(
 }
 
 export function canRuleOutTranscriptReport(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   sessionId: string,
   customTypes: readonly string[],
 ): boolean {
@@ -117,7 +117,7 @@ export function canRuleOutTranscriptReport(
 }
 
 export function readTranscriptReportNavigation(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   sessionId: string,
   beforeEventSeq?: number,
   customSelection?: CustomTranscriptSelection,
@@ -245,7 +245,7 @@ const getReportEventReader = createSqliteQueryCache((db: EngineConnection) =>
 );
 
 export function readTranscriptReportEvent(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   sessionId: string,
   seq: number,
 ) {
@@ -255,7 +255,7 @@ export function readTranscriptReportEvent(
 }
 
 export function* readTranscriptReportEvents(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   sessionId: string,
   sequences: Iterable<number>,
 ): IterableIterator<Record<string, unknown>> {

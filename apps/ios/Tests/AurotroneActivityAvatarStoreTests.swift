@@ -4,12 +4,12 @@ import UIKit
 @testable import Aurotrone
 
 @MainActor
-struct OActivityAvatarStoreTests {
+struct AurotroneActivityAvatarStoreTests {
     @Test func `cached avatars skip pruning until directory changes`() throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
         let files = AvatarFileManager()
-        var store = OActivityAvatarStore(directory: directory, fileManager: files)
+        var store = AurotroneActivityAvatarStore(directory: directory, fileManager: files)
         let image = Self.image(.red)
         let storedName = store.store(image, key: "agent")
         let name = try #require(storedName)
@@ -27,7 +27,7 @@ struct OActivityAvatarStoreTests {
         let changed = try #require(changedName)
         #expect(changed != name)
         #expect(files.enumerations == 2)
-        var restarted = OActivityAvatarStore(directory: directory, fileManager: files)
+        var restarted = AurotroneActivityAvatarStore(directory: directory, fileManager: files)
         #expect(restarted.store(image, key: "agent") == name)
         #expect(files.enumerations == 3)
 
@@ -42,7 +42,7 @@ struct OActivityAvatarStoreTests {
         defer { try? FileManager.default.removeItem(at: directory) }
         let names = try Self.seedSeven(in: directory)
         let files = AvatarFileManager()
-        var store = OActivityAvatarStore(directory: directory, fileManager: files)
+        var store = AurotroneActivityAvatarStore(directory: directory, fileManager: files)
         #expect(store.store(Self.image(.red), key: "old") == names.old)
         #expect(try FileManager.default.contentsOfDirectory(atPath: directory.path).count == 7)
         #expect(store.store(Self.image(.red), key: "recent") == names.recent)
@@ -61,7 +61,7 @@ struct OActivityAvatarStoreTests {
         let files = AvatarFileManager()
         files.failListing = !failRemoval
         files.failRemoval = failRemoval
-        var store = OActivityAvatarStore(directory: directory, fileManager: files)
+        var store = AurotroneActivityAvatarStore(directory: directory, fileManager: files)
         #expect(store.store(Self.image(.red), key: "recent") == names.recent)
         #expect(FileManager.default.fileExists(atPath: directory.appendingPathComponent(names.old).path))
         files.failListing = false
@@ -80,7 +80,7 @@ struct OActivityAvatarStoreTests {
     }
 
     private static func seedSeven(in directory: URL) throws -> (old: String, recent: String) {
-        var store = OActivityAvatarStore(directory: directory)
+        var store = AurotroneActivityAvatarStore(directory: directory)
         let storedOld = store.store(Self.image(.red), key: "old")
         let storedRecent = store.store(Self.image(.red), key: "recent")
         let old = try #require(storedOld)

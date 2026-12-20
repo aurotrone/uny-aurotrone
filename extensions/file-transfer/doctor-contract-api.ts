@@ -1,4 +1,4 @@
-import { asNullableRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { asNullableRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 function hasLegacyPositivePolicy(value: unknown): boolean {
   const config = asNullableRecord(value);

@@ -94,7 +94,7 @@ export async function injectAssistantMessageWithHumanMentions(
         const excerpt = readAssistantDisplayContent(message)[0]?.text;
         if (
           notificationHash &&
-          asOptionalRecord(row?.["__o"])?.notificationHash !== notificationHash
+          asOptionalRecord(row?.["__aurotrone"])?.notificationHash !== notificationHash
         ) {
           return;
         }

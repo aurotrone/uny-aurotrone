@@ -17,45 +17,45 @@ import { cleanupSnapshotOperations } from "../infra/sqlite-readonly-location-cle
 import * as sqliteReadOnly from "../infra/sqlite-snapshot-source.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { withTempDir } from "../test-utils/temp-dir.js";
-import { clearODatabaseQuarantine } from "./o-quarantine-store.js";
-import { seedODatabaseQuarantine } from "./o-quarantine-store.test-support.js";
-import { StateDatabaseReadAdmissionInvalidatedError } from "./o-state-db-async-lifecycle.js";
+import { clearAurotroneDatabaseQuarantine } from "./aurotrone-quarantine-store.js";
+import { seedAurotroneDatabaseQuarantine } from "./aurotrone-quarantine-store.test-support.js";
+import { StateDatabaseReadAdmissionInvalidatedError } from "./aurotrone-state-db-async-lifecycle.js";
 import {
-  closeOStateDatabaseAsync,
-  recordOStateDatabaseOpenFailure,
-} from "./o-state-db-cache.js";
-import { createDanglingSkillWorkshopReviewIndex } from "./o-state-db-corruption.test-support.js";
+  closeAurotroneStateDatabaseAsync,
+  recordAurotroneStateDatabaseOpenFailure,
+} from "./aurotrone-state-db-cache.js";
+import { createDanglingSkillWorkshopReviewIndex } from "./aurotrone-state-db-corruption.test-support.js";
 import {
-  isOStateDatabaseDefinitelyAbsent,
-  executeExistingOStateRead,
+  isAurotroneStateDatabaseDefinitelyAbsent,
+  executeExistingAurotroneStateRead,
   withSynchronousArtifactPreservingStateSnapshot,
   isArtifactPreservingStateRead,
-  withExistingOStateDatabaseArtifactPreservingReadOnly,
-  withExistingOStateDatabaseArtifactPreservingReadOnlyAsync,
-  withExistingOStateDatabaseReadOnly,
+  withExistingAurotroneStateDatabaseArtifactPreservingReadOnly,
+  withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync,
+  withExistingAurotroneStateDatabaseReadOnly,
   withArtifactPreservingStateReads,
-  withDisposableOStateReads,
-  withOStateDatabaseReadSnapshot,
-} from "./o-state-db-readonly.js";
+  withDisposableAurotroneStateReads,
+  withAurotroneStateDatabaseReadSnapshot,
+} from "./aurotrone-state-db-readonly.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "./o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "./aurotrone-state-db.js";
 
 function createOptions(stateDir: string) {
   return {
     env: { AUROTRONE_STATE_DIR: stateDir, AUROTRONE_TEST_FAST: "1" },
-    path: path.join(stateDir, "state", "o.sqlite"),
+    path: path.join(stateDir, "state", "aurotrone.sqlite"),
   };
 }
 
 function createClosedState(stateDir: string) {
   const options = createOptions(stateDir);
-  openOStateDatabase(options);
-  closeOStateDatabaseForTest();
+  openAurotroneStateDatabase(options);
+  closeAurotroneStateDatabaseForTest();
   return options;
 }
 
@@ -69,7 +69,7 @@ function createWalFixture(root: string) {
     "PRAGMA journal_mode=WAL; PRAGMA wal_autocheckpoint=0; CREATE TABLE held(value TEXT); INSERT INTO held VALUES ('first');",
   );
   const read = () =>
-    withExistingOStateDatabaseReadOnly(
+    withExistingAurotroneStateDatabaseReadOnly(
       ({ db }) => db.prepare("SELECT value FROM held").get()?.value,
       options,
     );
@@ -83,16 +83,16 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     await fixture.cleanup();
     vi.restoreAllMocks();
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     cleanup();
   }),
 );
 
 it("keeps authoritative state availability through missing paths and filesystem failures", async () => {
-  await withTempDir("o-state-availability-", async (root) => {
+  await withTempDir("aurotrone-state-availability-", async (root) => {
     const options = createOptions(root);
     const asyncRead = (selected = options) =>
-      withExistingOStateDatabaseArtifactPreservingReadOnlyAsync(() => {
+      withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync(() => {
         throw new Error("An unavailable source reached its read callback");
       }, selected);
     await expect(asyncRead()).resolves.toBeUndefined();
@@ -101,20 +101,20 @@ it("keeps authoritative state availability through missing paths and filesystem 
       asyncRead({ ...options, path: path.join(root, "file", "state.sqlite") }),
     ).rejects.toMatchObject({ code: "ENOTDIR" });
     expect(
-      isOStateDatabaseDefinitelyAbsent({
+      isAurotroneStateDatabaseDefinitelyAbsent({
         ...options.env,
         AUROTRONE_STATE_DIR: path.join(root, "file"),
       }),
     ).toBe(false);
-    expect(isOStateDatabaseDefinitelyAbsent(options.env)).toBe(true);
-    openOStateDatabase(options);
+    expect(isAurotroneStateDatabaseDefinitelyAbsent(options.env)).toBe(true);
+    openAurotroneStateDatabase(options);
     const observeMissingPath = (retained: boolean) => {
       const probe = vi.spyOn(fs, "lstatSync").mockImplementation(() => {
         throw Object.assign(new Error("synthetic missing-path observation"), { code: "ENOENT" });
       });
       syncBuiltinESMExports();
       try {
-        expect(isOStateDatabaseDefinitelyAbsent(options.env)).toBe(!retained);
+        expect(isAurotroneStateDatabaseDefinitelyAbsent(options.env)).toBe(!retained);
         expect(probe).toHaveBeenCalledTimes(retained ? 0 : 1);
       } finally {
         probe.mockRestore();
@@ -122,10 +122,10 @@ it("keeps authoritative state availability through missing paths and filesystem 
       }
     };
     observeMissingPath(true);
-    closeOStateDatabaseForTest();
-    await withOStateDatabaseReadSnapshot(async () => observeMissingPath(true), options);
+    closeAurotroneStateDatabaseForTest();
+    await withAurotroneStateDatabaseReadSnapshot(async () => observeMissingPath(true), options);
     snapshot(() =>
-      withExistingOStateDatabaseReadOnly(() => observeMissingPath(true), options),
+      withExistingAurotroneStateDatabaseReadOnly(() => observeMissingPath(true), options),
     );
     observeMissingPath(false);
     expect(fs.existsSync(options.path)).toBe(true);
@@ -133,9 +133,9 @@ it("keeps authoritative state availability through missing paths and filesystem 
 });
 
 it("preserves query authorization denial and recovers the cached reader", async () => {
-  await withOTestState({ label: "state-readonly-authorizer" }, async ({ env }) => {
+  await withAurotroneTestState({ label: "state-readonly-authorizer" }, async ({ env }) => {
     const options = { env };
-    const opened = openOStateDatabase(options);
+    const opened = openAurotroneStateDatabase(options);
     let denied = false;
     const operation = vi.fn(({ db }: { db: typeof opened.db }) => {
       requireNativeSqliteDatabase(db).setAuthorizer((action) => {
@@ -148,7 +148,7 @@ it("preserves query authorization denial and recovers the cached reader", async 
       return db.prepare("SELECT role FROM schema_meta").get();
     });
     try {
-      expect(() => withExistingOStateDatabaseReadOnly(operation, options)).toThrow(
+      expect(() => withExistingAurotroneStateDatabaseReadOnly(operation, options)).toThrow(
         /not authorized/,
       );
     } finally {
@@ -157,7 +157,7 @@ it("preserves query authorization denial and recovers the cached reader", async 
     expect(denied).toBe(true);
     expect(operation).toHaveBeenCalledTimes(1);
     expect(
-      withExistingOStateDatabaseReadOnly(({ db }) => {
+      withExistingAurotroneStateDatabaseReadOnly(({ db }) => {
         expect(db).toBe(opened.db);
         return db.prepare("SELECT role FROM schema_meta").get();
       }, options),
@@ -168,7 +168,7 @@ it("preserves query authorization denial and recovers the cached reader", async 
 it("waits for a transient database lock before a fresh read-only schema inspection", ({ signal }) =>
   fixture.run(async () => {
     signal.throwIfAborted();
-    const stateDir = tempDirs.make("o-state-readonly-busy-");
+    const stateDir = tempDirs.make("aurotrone-state-readonly-busy-");
     const options = createOptions(stateDir);
     await fsp.mkdir(path.dirname(options.path), { recursive: true });
     signal.throwIfAborted();
@@ -221,7 +221,7 @@ it("waits for a transient database lock before a fresh read-only schema inspecti
       );
       expect(ready).toEqual({ locked: true });
       child.send({ release: true });
-      const rows = withExistingOStateDatabaseReadOnly(({ db }) => {
+      const rows = withExistingAurotroneStateDatabaseReadOnly(({ db }) => {
         expect(() => db.exec("INSERT INTO held VALUES ('unexpected')")).toThrow(/readonly/);
         expect(db.prepare("PRAGMA integrity_check").get()).toEqual({ integrity_check: "ok" });
         return db.prepare("SELECT value FROM held").all();
@@ -238,7 +238,7 @@ it("waits for a transient database lock before a fresh read-only schema inspecti
   }));
 
 it("reads only active disposable scopes directly and revokes inherited async access", async () => {
-  await withTempDir("o-state-disposable-", async (root) => {
+  await withTempDir("aurotrone-state-disposable-", async (root) => {
     const outer = createOptions(path.join(root, "outer"));
     const inner = createOptions(path.join(root, "inner"));
     const source = createOptions(path.join(root, "source"));
@@ -252,7 +252,7 @@ it("reads only active disposable scopes directly and revokes inherited async acc
       db.close();
     }
     const read = (options: ReturnType<typeof createOptions>) =>
-      withExistingOStateDatabaseArtifactPreservingReadOnlyAsync(({ db }) => {
+      withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync(({ db }) => {
         expect(isArtifactPreservingStateRead()).toBe(true);
         expect(db.prepare("SELECT value FROM held").get()).toEqual({ value: "committed" });
         expect(() => db.exec("INSERT INTO held VALUES ('unexpected')")).toThrow(/readonly/);
@@ -261,9 +261,9 @@ it("reads only active disposable scopes directly and revokes inherited async acc
     const sourceBefore = fs.readFileSync(source.path);
     const released = createDeferredCore();
     let descendant: Promise<unknown> | undefined;
-    await withDisposableOStateReads(outer.path, async () => {
+    await withDisposableAurotroneStateReads(outer.path, async () => {
       expect(await read(outer)).toBe(outer.path);
-      await withDisposableOStateReads(inner.path, async () => {
+      await withDisposableAurotroneStateReads(inner.path, async () => {
         expect(await read(outer)).toBe(outer.path);
         expect(await read(inner)).toBe(inner.path);
         expect(await read(source)).not.toBe(source.path);
@@ -276,18 +276,18 @@ it("reads only active disposable scopes directly and revokes inherited async acc
     });
     expect(await read(outer)).not.toBe(outer.path);
     expect(fs.readFileSync(source.path)).toEqual(sourceBefore);
-    expect(fs.readdirSync(path.dirname(source.path))).toEqual(["o.sqlite"]);
+    expect(fs.readdirSync(path.dirname(source.path))).toEqual(["aurotrone.sqlite"]);
   });
 });
 it("requires Doctor for the exact dangling Workshop index without changing its source", async () => {
-  await withTempDir("o-state-readonly-dangling-workshop-", async (stateDir) => {
+  await withTempDir("aurotrone-state-readonly-dangling-workshop-", async (stateDir) => {
     const options = createClosedState(stateDir);
     createDanglingSkillWorkshopReviewIndex(options.path);
     const before = fs.readFileSync(options.path);
 
     await expect(
       Promise.resolve().then(() =>
-        withExistingOStateDatabaseArtifactPreservingReadOnly(
+        withExistingAurotroneStateDatabaseArtifactPreservingReadOnly(
           ({ db }) => db.prepare("SELECT role FROM schema_meta").get(),
           options,
         ),
@@ -297,12 +297,12 @@ it("requires Doctor for the exact dangling Workshop index without changing its s
   });
 });
 it("reuses an idle writer but isolates its transaction", async () => {
-  await withTempDir("o-state-readonly-isolated-", async (stateDir) => {
+  await withTempDir("aurotrone-state-readonly-isolated-", async (stateDir) => {
     const options = createOptions(stateDir);
-    const opened = openOStateDatabase(options);
+    const opened = openAurotroneStateDatabase(options);
     opened.db.exec("CREATE TABLE held(value TEXT); INSERT INTO held VALUES ('original');");
     let called = false;
-    const idle = withExistingOStateDatabaseArtifactPreservingReadOnlyAsync(({ db }) => {
+    const idle = withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync(({ db }) => {
       called = true;
       expect(isArtifactPreservingStateRead()).toBe(true);
       expect(db).toBe(opened.db);
@@ -315,7 +315,7 @@ it("reuses an idle writer but isolates its transaction", async () => {
     try {
       expect(await idle).toEqual([{ value: "original" }]);
       expect(writer.isTransaction).toBe(true);
-      const result = await withExistingOStateDatabaseArtifactPreservingReadOnlyAsync(
+      const result = await withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync(
         ({ db, path: pathname }) => {
           expect(db).not.toBe(writer);
           expect(pathname).toBe(options.path);
@@ -338,7 +338,7 @@ it.each([
 ] as const)(
   "cleans the async snapshot after $failure rejection (composite: $composite)",
   async ({ failure, composite }) => {
-    await withTempDir("o-state-readonly-admission-", async (stateDir) => {
+    await withTempDir("aurotrone-state-readonly-admission-", async (stateDir) => {
       const options = createClosedState(stateDir);
       const refused = new Error("synthetic readonly verification failure");
       let preparedLocation: string | undefined;
@@ -363,7 +363,7 @@ it.each([
           async (...args) => {
             const prepared = await prepare(...args);
             preparedLocation = prepared.location;
-            seedODatabaseQuarantine({
+            seedAurotroneDatabaseQuarantine({
               env: options.env,
               kind: "state",
               path: options.path,
@@ -380,12 +380,12 @@ it.each([
       try {
         const result = composite
           ? withArtifactPreservingStateReads(() =>
-              withOStateDatabaseReadSnapshot(
-                async () => withExistingOStateDatabaseReadOnly(operation, options),
+              withAurotroneStateDatabaseReadSnapshot(
+                async () => withExistingAurotroneStateDatabaseReadOnly(operation, options),
                 options,
               ),
             )
-          : withExistingOStateDatabaseArtifactPreservingReadOnlyAsync(operation, options);
+          : withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync(operation, options);
         if (failure !== "quarantine") {
           await expect(result).rejects.toBe(refused);
         } else {
@@ -401,7 +401,7 @@ it.each([
         expect(fs.existsSync(path.dirname(preparedLocation!))).toBe(false);
         expect(isArtifactPreservingStateRead()).toBe(false);
       } finally {
-        clearODatabaseQuarantine(options.path, { env: options.env });
+        clearAurotroneDatabaseQuarantine(options.path, { env: options.env });
       }
     });
   },
@@ -410,7 +410,7 @@ it.each([
 it.each(["synchronous", "report"])(
   "shares one %s snapshot reader and refreshes committed WAL next time",
   async (mode) => {
-    await withTempDir("o-metadata-snapshot-", async (root) => {
+    await withTempDir("aurotrone-metadata-snapshot-", async (root) => {
       const { options, writer, read, artifacts } = createWalFixture(root);
       const open = vi.spyOn(nodeSqlite, "openNodeSqliteDatabase");
       const openedReaders = () =>
@@ -421,7 +421,7 @@ it.each(["synchronous", "report"])(
         mode === "synchronous"
           ? snapshot(operation)
           : withArtifactPreservingStateReads(() =>
-              withOStateDatabaseReadSnapshot(async () => operation(), options),
+              withAurotroneStateDatabaseReadSnapshot(async () => operation(), options),
             );
       try {
         const before = artifacts();
@@ -455,7 +455,7 @@ it.each(["synchronous", "report"])(
         if (mode === "synchronous") {
           expect(() => snapshot(() => Promise.resolve(1))).toThrow("must remain synchronous");
           expect(() =>
-            withExistingOStateDatabaseReadOnly(() => Promise.resolve(1), options),
+            withExistingAurotroneStateDatabaseReadOnly(() => Promise.resolve(1), options),
           ).toThrow("SQLite source read must remain synchronous");
           expect(open.mock.results.every((r) => r.type !== "return" || !r.value.isOpen)).toBe(true);
         }
@@ -467,7 +467,7 @@ it.each(["synchronous", "report"])(
 );
 
 it("keeps the original synchronous snapshot while retained current reads see later commits", async () => {
-  await withTempDir("o-retained-inherited-snapshot-", async (root) => {
+  await withTempDir("aurotrone-retained-inherited-snapshot-", async (root) => {
     const options = createClosedState(root);
     const writer = new DatabaseSync(options.path);
     writer.exec("PRAGMA journal_mode=WAL; PRAGMA wal_autocheckpoint=0");
@@ -475,9 +475,9 @@ it("keeps the original synchronous snapshot while retained current reads see lat
       .prepare("INSERT INTO config_machine_state VALUES (?, ?, ?)")
       .run("retained.snapshot.fixture", '"first"', 1);
     const controller = new AbortController();
-    const pending: Array<ReturnType<typeof executeExistingOStateRead>> = [];
+    const pending: Array<ReturnType<typeof executeExistingAurotroneStateRead>> = [];
     const legacyRead = () =>
-      withExistingOStateDatabaseReadOnly(
+      withExistingAurotroneStateDatabaseReadOnly(
         ({ db }) =>
           db
             .prepare("SELECT value_json FROM config_machine_state WHERE state_key = ?")
@@ -486,7 +486,7 @@ it("keeps the original synchronous snapshot while retained current reads see lat
       );
     const startRead = (current = false) => {
       pending.push(
-        executeExistingOStateRead(
+        executeExistingAurotroneStateRead(
           options,
           { type: "tui.lastSession.read", stateKey: "retained.snapshot.fixture" },
           { current, signal: controller.signal },
@@ -531,7 +531,7 @@ it("keeps the original synchronous snapshot while retained current reads see lat
     } finally {
       controller.abort(new Error("Snapshot proof finished"));
       await Promise.allSettled(pending);
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       await cleanupSnapshotOperations();
       writer.close();
     }
@@ -539,7 +539,7 @@ it("keeps the original synchronous snapshot while retained current reads see lat
 });
 
 it("reads fresh authority without replacing an inherited discovery snapshot", async () => {
-  await withTempDir("o-current-snapshot-", async (root) => {
+  await withTempDir("aurotrone-current-snapshot-", async (root) => {
     const { options, writer, read, artifacts } = createWalFixture(root);
     const current = () =>
       withSynchronousArtifactPreservingStateSnapshot(() => [read(), read()], {
@@ -579,15 +579,15 @@ it("reads fresh authority without replacing an inherited discovery snapshot", as
       }
       expect(read()).toBe("first");
       const foreign = createOptions(path.join(root, "foreign"));
-      openOStateDatabase(foreign).db.exec(
+      openAurotroneStateDatabase(foreign).db.exec(
         "CREATE TABLE held(value TEXT); INSERT INTO held VALUES ('committed');",
       );
-      runOStateWriteTransaction(({ db }) => {
+      runAurotroneStateWriteTransaction(({ db }) => {
         db.exec("UPDATE held SET value='uncommitted'");
         expect(
           withSynchronousArtifactPreservingStateSnapshot(
             () =>
-              withExistingOStateDatabaseReadOnly(
+              withExistingAurotroneStateDatabaseReadOnly(
                 ({ db: reader }) => reader.prepare("SELECT value FROM held").get()?.value,
                 foreign,
               ),
@@ -598,7 +598,7 @@ it("reads fresh authority without replacing an inherited discovery snapshot", as
     };
     try {
       await withArtifactPreservingStateReads(() =>
-        withOStateDatabaseReadSnapshot(async () => {
+        withAurotroneStateDatabaseReadSnapshot(async () => {
           inspect();
           await Promise.resolve();
           writer.exec("UPDATE held SET value='after-await'");
@@ -608,7 +608,7 @@ it("reads fresh authority without replacing an inherited discovery snapshot", as
       );
     } finally {
       writer.close();
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
     }
   });
 });
@@ -616,15 +616,15 @@ it("reads fresh authority without replacing an inherited discovery snapshot", as
 it.each(["admission", "cleanup"] as const)(
   "rejects a scoped metadata %s failure without reusing invalid state",
   async (phase) => {
-    await withTempDir("o-metadata-failure-", async (root) => {
+    await withTempDir("aurotrone-metadata-failure-", async (root) => {
       const options = createClosedState(root);
       const failure = new Error("synthetic verification failure");
-      const read = () => withExistingOStateDatabaseReadOnly(() => 1, options);
+      const read = () => withExistingAurotroneStateDatabaseReadOnly(() => 1, options);
       const scope = (operation = read) => snapshot(operation);
       if (phase === "admission") {
         scope(() => {
           expect(read()).toBe(1);
-          recordOStateDatabaseOpenFailure(options.path, failure);
+          recordAurotroneStateDatabaseOpenFailure(options.path, failure);
           expect(read).toThrow("synthetic verification failure");
           return 1;
         });

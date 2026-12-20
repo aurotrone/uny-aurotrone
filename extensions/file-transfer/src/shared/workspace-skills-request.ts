@@ -1,5 +1,5 @@
 import path from "node:path";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { containsParentRefSegment } from "./policy.js";
 import { skillSourceArchive } from "./workspace-skill-source.js";
 

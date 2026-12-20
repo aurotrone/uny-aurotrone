@@ -2,17 +2,17 @@ import fsNode from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { createSuiteTempRootTracker } from "../test-helpers/temp-dir.js";
 import { createConfigIO } from "./io.factory.js";
 import { mutateConfigFile } from "./mutate.js";
 
 describe("config writes through a symlinked state root", () => {
-  const roots = createSuiteTempRootTracker({ prefix: "o-config-symlink-" });
+  const roots = createSuiteTempRootTracker({ prefix: "aurotrone-config-symlink-" });
   beforeAll(() => roots.setup());
   afterEach(() => {
     vi.restoreAllMocks();
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
   });
   afterAll(() => roots.cleanup());
 

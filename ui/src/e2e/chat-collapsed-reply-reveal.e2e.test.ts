@@ -39,7 +39,7 @@ suite.define(() => {
               : { toolName: "read", toolCallId: `inventory-read-${index}` }),
             content: `Inspecting museum room ${index + 1}.`,
             timestamp: 1_800_000_000_001 + index,
-            __o: { id: `inventory-work-${index}`, seq: index + 2 },
+            __aurotrone: { id: `inventory-work-${index}`, seq: index + 2 },
           }))
         : [];
       const pageErrors: string[] = [];
@@ -51,7 +51,7 @@ suite.define(() => {
             role: "user",
             content: "Prepare the museum inventory.",
             timestamp: 1_800_000_000_000,
-            __o: {
+            __aurotrone: {
               id: "inventory-prompt",
               seq: 1,
               ...(!deepWork ? { idempotencyKey: `${settledRunId}:user` } : {}),
@@ -65,7 +65,7 @@ suite.define(() => {
             phase: "commentary",
             content: earlierText,
             timestamp: 1_800_000_000_001 + earlierWork.length,
-            __o: { id: "inventory-earlier", seq: 2 + earlierWork.length },
+            __aurotrone: { id: "inventory-earlier", seq: 2 + earlierWork.length },
           },
           {
             role: "assistant",
@@ -75,7 +75,7 @@ suite.define(() => {
             ...openAiAuthor,
             content: finalText,
             timestamp: 1_800_000_000_002 + earlierWork.length,
-            __o: { id: "inventory-final_answer", seq: 3 + earlierWork.length },
+            __aurotrone: { id: "inventory-final_answer", seq: 3 + earlierWork.length },
           },
           ...(savedReply
             ? [
@@ -83,7 +83,7 @@ suite.define(() => {
                   role: "user",
                   content: followup,
                   timestamp: 1_800_000_000_003 + earlierWork.length,
-                  __o: {
+                  __aurotrone: {
                     id: "inventory-saved-reply",
                     seq: 4 + earlierWork.length,
                     replyToId: sourceId,

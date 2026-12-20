@@ -1,10 +1,10 @@
 import { describe, expect, test } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { resolveAgentRoute } from "./resolve-route.js";
 
 describe("resolveAgentRoute Microsoft Teams compatibility", () => {
   test("routes legacy single-account configs to the default agent without bindings", () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       channels: {
         msteams: {
           enabled: true,

@@ -11,7 +11,7 @@ export function stateEngineInput() {
   }
   const connection: unknown =
     process.env.NODE_ENV === "test"
-      ? getEnvironmentData("o.test.state.connection")
+      ? getEnvironmentData("aurotrone.test.state.connection")
       : undefined;
-  return typeof connection === "string" ? { connection, schemaPrefix: "o_test" } : undefined;
+  return typeof connection === "string" ? { connection, schemaPrefix: "aurotrone_test" } : undefined;
 }

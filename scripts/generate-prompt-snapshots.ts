@@ -216,7 +216,7 @@ function factorCodexDynamicToolSnapshotFiles(files: PromptSnapshotFile[]): Promp
 async function formatPromptSnapshotFiles(
   files: PromptSnapshotFile[],
 ): Promise<PromptSnapshotFile[]> {
-  const tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), "o-prompt-snapshots-"));
+  const tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-prompt-snapshots-"));
   try {
     await writeSnapshotFiles(tmpRoot, files);
     await formatSnapshotFiles(tmpRoot, files);

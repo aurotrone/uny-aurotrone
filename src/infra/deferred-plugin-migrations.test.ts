@@ -13,18 +13,18 @@ import {
   withPluginLifecycleLease,
 } from "../plugins/plugin-lifecycle-lease.js";
 import { stateNativeProcessEntrypoints } from "../state/native-process-runtime.test-support.js";
-import * as stateDatabaseHandles from "../state/o-state-db-handle.js";
-import { withOStateDatabaseReadSnapshot } from "../state/o-state-db-readonly.js";
-import type { DB } from "../state/o-state-db.generated.js";
+import * as stateDatabaseHandles from "../state/aurotrone-state-db-handle.js";
+import { withAurotroneStateDatabaseReadSnapshot } from "../state/aurotrone-state-db-readonly.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import { openExistingSqliteWorkerBackend } from "../state/o-state.worker.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { openExistingSqliteWorkerBackend } from "../state/aurotrone-state.worker.js";
 import {
   DeferredPluginMigrationConflictError,
   type DeferredPluginMigration,
@@ -66,7 +66,7 @@ describe("deferred configured-plugin migrations", () => {
   };
   const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
     afterEach(() => {
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       cleanup();
     });
   });
@@ -76,20 +76,20 @@ describe("deferred configured-plugin migrations", () => {
   });
 
   function fixture() {
-    const root = tempDirs.make("o-deferred-plugin-migrations-");
+    const root = tempDirs.make("aurotrone-deferred-plugin-migrations-");
     const stateDir = path.join(root, "state");
     return { stateDir, env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } };
   }
 
   function prepareHistoricalState(env: NodeJS.ProcessEnv) {
-    openOStateDatabase({ env });
-    closeOStateDatabaseForTest();
-    using database = new DatabaseSync(resolveOStateSqlitePath(env));
+    openAurotroneStateDatabase({ env });
+    closeAurotroneStateDatabaseForTest();
+    using database = new DatabaseSync(resolveAurotroneStateSqlitePath(env));
     database.exec("PRAGMA user_version = 7");
   }
 
   function writePending(env: NodeJS.ProcessEnv, migration: DeferredPluginMigration) {
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       ({ db }) =>
         recordLegacyMigrationRun(db, {
           runId: `deferred-plugin-migration:${migration.pluginId}`,
@@ -108,10 +108,10 @@ describe("deferred configured-plugin migrations", () => {
     async (artifactPreservingReadOnly) => {
       const { env } = fixture();
       writePending(env, pending);
-      await closeOStateDatabaseAsync();
-      using writer = new DatabaseSync(resolveOStateSqlitePath(env));
+      await closeAurotroneStateDatabaseAsync();
+      using writer = new DatabaseSync(resolveAurotroneStateSqlitePath(env));
       const changed = { ...pending, reason: "Committed after the inspection snapshot" };
-      await withOStateDatabaseReadSnapshot(
+      await withAurotroneStateDatabaseReadSnapshot(
         async () => {
           writer
             .prepare("UPDATE migration_runs SET report_json = ? WHERE id = ?")
@@ -207,7 +207,7 @@ describe("deferred configured-plugin migrations", () => {
         expect(readDeferredPluginMigrationCompletions({ env })).toEqual([]);
         expect(fs.existsSync(stateDir)).toBe(false);
       }
-      const databasePath = resolveOStateSqlitePath(env);
+      const databasePath = resolveAurotroneStateSqlitePath(env);
       if (state === "historical") {
         prepareHistoricalState(env);
       }
@@ -261,7 +261,7 @@ describe("deferred configured-plugin migrations", () => {
       .spyOn(stateOwners, "acquireStateDatabaseSchemaLease")
       .mockImplementationOnce((databasePath) => {
         writePending(env, pending);
-        closeOStateDatabaseForTest();
+        closeAurotroneStateDatabaseForTest();
         return acquire(databasePath);
       });
     const publish = vi.fn();
@@ -325,7 +325,7 @@ describe("deferred configured-plugin migrations", () => {
     "rechecks newly claimed inputs within %s scope before publication",
     async (scope) => {
       const { env, stateDir } = fixture();
-      openOStateDatabase({ env });
+      openAurotroneStateDatabase({ env });
       const outputPath = path.join(path.dirname(stateDir), "published.txt");
       const publish = () => {
         writePending(env, pending);
@@ -337,9 +337,9 @@ describe("deferred configured-plugin migrations", () => {
         expect(fs.existsSync(outputPath)).toBe(false);
       };
       if (scope === "discovery snapshot") {
-        await withOStateDatabaseReadSnapshot(async () => publish(), { env });
+        await withAurotroneStateDatabaseReadSnapshot(async () => publish(), { env });
       } else {
-        runOStateWriteTransaction(publish, { env });
+        runAurotroneStateWriteTransaction(publish, { env });
       }
     },
   );
@@ -490,7 +490,7 @@ describe("deferred configured-plugin migrations", () => {
 
   it("removes historical completion facts when work is deferred without changing other metadata", async () => {
     const { env } = fixture();
-    const { db } = openOStateDatabase({ env });
+    const { db } = openAurotroneStateDatabase({ env });
     const metadata = getNodeSqliteKysely<Pick<DB, "schema_meta">>(db);
     const checkpointKeys = ["state-migrations", "startup-migrations"];
     const fixtureKeys = [...checkpointKeys, "unrelated-metadata"];
@@ -499,7 +499,7 @@ describe("deferred configured-plugin migrations", () => {
         db,
         metadata.selectFrom("schema_meta").selectAll().where("meta_key", "in", fixtureKeys),
       ).rows;
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       ({ db: writeDb }) => {
         executeSqliteQuerySync(
           writeDb,
@@ -537,8 +537,8 @@ describe("deferred configured-plugin migrations", () => {
   it("serves the published 2026.10.1 updater's shared-state pending read after replacement", async () => {
     const { env } = fixture();
     await recordDeferredPluginMigrations({ env, pending: [pending] });
-    await closeOStateDatabaseAsync();
-    const context = captureOStateWorkerContext({ env });
+    await closeAurotroneStateDatabaseAsync();
+    const context = captureAurotroneStateWorkerContext({ env });
     const refuseWriter = vi
       .spyOn(stateDatabaseHandles, "openTrackedStateDatabase")
       .mockImplementation(() => {
@@ -585,7 +585,7 @@ describe("deferred configured-plugin migrations", () => {
     };
 
     await recordDeferredPluginMigrations({ env, pending: [alpha, beta] });
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     const sharedStateDir = path.join(stateDir, "state");
     const snapshot = () =>
       Object.fromEntries(
@@ -609,7 +609,7 @@ describe("deferred configured-plugin migrations", () => {
     expect(log.warn).not.toHaveBeenCalled();
 
     await recordDeferredPluginMigrations({ env, pending: [], resolvedPluginIds: ["alpha"] });
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       ({ db }) => {
         for (const [runId, status] of [
           ["deferred-plugin-migration:alpha", "completed"],
@@ -628,7 +628,7 @@ describe("deferred configured-plugin migrations", () => {
       },
       { env },
     );
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     expect(readDeferredPluginMigrations({ env })).toEqual([beta]);
     expect(readDeferredPluginMigrationCompletions({ env })).toEqual([
       { pluginId: "alpha", completedAtMs: 2 },
@@ -642,7 +642,7 @@ describe("deferred configured-plugin migrations", () => {
     );
 
     await recordDeferredPluginMigrations({ env, pending: [], resolvedPluginIds: ["beta"] });
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     expect(readDeferredPluginMigrations({ env })).toEqual([]);
   });
 
@@ -664,7 +664,7 @@ describe("deferred configured-plugin migrations", () => {
       command: "aurotrone plugins install @example/fixture-plugin",
     };
     await recordDeferredPluginMigrations({ env, pending: [unavailable] });
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     expect(readDeferredPluginMigrations({ env })).toEqual([{ ...declared, ...unavailable }]);
 
     const additionalPath = ["plugins", "entries", "fixture-plugin", "config"];
@@ -704,7 +704,7 @@ describe("deferred configured-plugin migrations", () => {
     async ({ reportJson, error }) => {
       const { env } = fixture();
       const writeReceipt = (status: string) =>
-        runOStateWriteTransaction(
+        runAurotroneStateWriteTransaction(
           ({ db }) =>
             recordLegacyMigrationRun(db, {
               runId: "deferred-plugin-migration:malformed",
@@ -717,7 +717,7 @@ describe("deferred configured-plugin migrations", () => {
           { env },
         );
       writeReceipt("pending");
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       expect(() => readDeferredPluginMigrations({ env })).toThrow(error);
       await expect(
         recordDeferredPluginMigrations({
@@ -726,7 +726,7 @@ describe("deferred configured-plugin migrations", () => {
         }),
       ).rejects.toThrow(error);
       writeReceipt("completed");
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       expect(readDeferredPluginMigrations({ env })).toEqual([]);
     },
   );
@@ -770,7 +770,7 @@ describe("deferred plugin migration repair guidance", () => {
             'Run "aurotrone update repair", then "aurotrone doctor --fix" to retry the upgrade.',
           );
         } else {
-          expect(message.match(/o doctor --fix/g)).toHaveLength(1);
+          expect(message.match(/aurotrone doctor --fix/g)).toHaveLength(1);
         }
       }
     },

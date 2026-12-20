@@ -15,21 +15,21 @@ import { withSqliteSnapshotReuse } from "../infra/sqlite-snapshot-reuse.js";
 import * as snapshots from "../infra/sqlite-snapshot-source.js";
 import { readDatabasePathIdentitySync } from "../infra/sqlite-worker-identity.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { settle } from "./o-state-db-fixtures.test-support.js";
+import { settle } from "./aurotrone-state-db-fixtures.test-support.js";
 import {
-  executeExistingOStateRead as readExisting,
+  executeExistingAurotroneStateRead as readExisting,
   withArtifactPreservingStateReads as preserveArtifacts,
-  withExistingOStateDatabaseArtifactPreservingReadOnly as readSync,
-  withExistingOStateDatabaseArtifactPreservingReadOnlyAsync as readAsync,
+  withExistingAurotroneStateDatabaseArtifactPreservingReadOnly as readSync,
+  withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync as readAsync,
   withSynchronousArtifactPreservingStateSnapshot as syncScope,
-  withOStateDatabaseReadSnapshot as frozenScope,
-} from "./o-state-db-readonly.js";
+  withAurotroneStateDatabaseReadSnapshot as frozenScope,
+} from "./aurotrone-state-db-readonly.js";
 import {
-  closeOStateDatabaseAsync as closeState,
-  closeOStateDatabaseForTest as resetState,
-  openOStateDatabase as openState,
-} from "./o-state-db.js";
-import { captureOStateReadWorkerContext as captureReadContext } from "./o-state-worker-context.js";
+  closeAurotroneStateDatabaseAsync as closeState,
+  closeAurotroneStateDatabaseForTest as resetState,
+  openAurotroneStateDatabase as openState,
+} from "./aurotrone-state-db.js";
+import { captureAurotroneStateReadWorkerContext as captureReadContext } from "./aurotrone-state-worker-context.js";
 
 const directories = useAutoCleanupTempDirTracker((cleanup) => {
   afterEach(async () => {
@@ -46,7 +46,7 @@ function sourceFixture() {
   const root = directories.make("state-read-identity-");
   vi.stubEnv("XDG_CACHE_HOME", path.join(root, "cache"));
   const options = {
-    path: path.join(root, "state", "o.sqlite"),
+    path: path.join(root, "state", "aurotrone.sqlite"),
     env: { AUROTRONE_STATE_DIR: root, AUROTRONE_TEST_FAST: "1" },
   };
   const stateKey = "readonly.identity.fixture";

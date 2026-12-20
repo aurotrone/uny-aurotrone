@@ -17,8 +17,8 @@ describe("channel media artifact cache ownership", () => {
     "isolates an initially %s media artifact between operations while using current config",
     (initial) => {
       const channelId = `media-owner-${initial}`;
-      const firstRoot = tempDirs.make("o-media-owner-first-");
-      const secondRoot = tempDirs.make("o-media-owner-second-");
+      const firstRoot = tempDirs.make("aurotrone-media-owner-first-");
+      const secondRoot = tempDirs.make("aurotrone-media-owner-second-");
       const firstCache = createPluginCache();
       const secondCache = createPluginCache();
       const writeArtifact = (rootDir: string, marker: string) => {

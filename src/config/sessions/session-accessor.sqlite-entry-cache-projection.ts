@@ -5,7 +5,7 @@ import {
 } from "../../infra/kysely-sync.js";
 import { readSqliteDatabaseWriteRevision } from "../../infra/sqlite-database-admission.js";
 import { freezeJsonSnapshot } from "../../shared/immutable-data.js";
-import type { DB as OAgentKyselyDatabase } from "../../state/o-agent-db.generated.js";
+import type { DB as AurotroneAgentKyselyDatabase } from "../../state/aurotrone-agent-db.generated.js";
 import type {
   SessionEntryCacheDatabase,
   SessionEntryCacheSnapshot,
@@ -24,7 +24,7 @@ import type { SessionEntryProjection } from "./session-entry-snapshot-values.js"
 import type { SessionEntrySnapshot } from "./session-entry-snapshots.js";
 import type { SessionEntry } from "./types.js";
 
-type SessionEntryCacheTables = Pick<OAgentKyselyDatabase, "session_nodes">;
+type SessionEntryCacheTables = Pick<AurotroneAgentKyselyDatabase, "session_nodes">;
 
 export function loadSessionEntrySnapshot(
   database: SessionEntryCacheDatabase,

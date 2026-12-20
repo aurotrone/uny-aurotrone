@@ -74,7 +74,7 @@ describe("ModelProvidersPage usage convergence", () => {
         }
         return original(method);
       });
-      const toast = document.body.appendChild(document.createElement("o-toast-host"));
+      const toast = document.body.appendChild(document.createElement("aurotrone-toast-host"));
       const page = appendPage(context);
       await waitForProviders(page);
       const openai = await expandProvider(page, "openai");

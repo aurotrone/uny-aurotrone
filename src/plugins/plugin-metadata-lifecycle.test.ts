@@ -29,7 +29,7 @@ import { snapshotReaderSlot } from "./plugin-metadata-snapshot-readers.js";
 import {
   getCurrentPluginMetadataSnapshotRequiredRuntime as currentSnapshot,
   listKnownProviderAuthEnvVarNamesRuntime,
-  listOPluginManifestMetadataRuntime,
+  listAurotronePluginManifestMetadataRuntime,
 } from "./plugin-metadata-snapshot-required.js";
 import { createPluginMetadataSnapshotFixture as createSnapshot } from "./plugin-metadata.test-support.js";
 
@@ -41,7 +41,7 @@ it("retains running metadata readers through Gateway close after package replace
   const manifests = [{ pluginDir: "/fixture", manifest: { id: "fixture" }, origin: "bundled" }];
   const envNames = ["FIXTURE_API_KEY"];
   Object.assign(snapshotReaderSlot, {
-    listOPluginManifestMetadata: () => manifests,
+    listAurotronePluginManifestMetadata: () => manifests,
     listKnownProviderAuthEnvVarNamesCore: () => envNames,
   });
   const cache = getPluginCache();
@@ -54,12 +54,12 @@ it("retains running metadata readers through Gateway close after package replace
   };
   const replacementReaders = {
     getCurrentPluginMetadataSnapshot: replacementReader,
-    listOPluginManifestMetadata: replacementReader,
+    listAurotronePluginManifestMetadata: replacementReader,
     listKnownProviderAuthEnvVarNamesCore: replacementReader,
   };
   const expectRetainedPolicyReaders = () => {
     expect(currentSnapshot({})).toBe(snapshot);
-    expect(listOPluginManifestMetadataRuntime()).toBe(manifests);
+    expect(listAurotronePluginManifestMetadataRuntime()).toBe(manifests);
     expect(listKnownProviderAuthEnvVarNamesRuntime()).toBe(envNames);
   };
   const closing = gate();
@@ -91,7 +91,7 @@ it("retains running metadata readers through Gateway close after package replace
     Object.assign(snapshotReaderSlot, replacementReaders);
     for (const read of [
       () => currentSnapshot({}),
-      listOPluginManifestMetadataRuntime,
+      listAurotronePluginManifestMetadataRuntime,
       listKnownProviderAuthEnvVarNamesRuntime,
     ]) {
       expect(read).toThrow(replacementError);
@@ -103,7 +103,7 @@ it("retains running metadata readers through Gateway close after package replace
     await drainGlobalSingletonLifecycleState("close");
     expect(snapshotReaderSlot.getCurrentPluginMetadataSnapshot).toBeUndefined();
     expect(snapshotReaderSlot.loadPluginMetadataSnapshot).toBeUndefined();
-    expect(snapshotReaderSlot.listOPluginManifestMetadata).toBeUndefined();
+    expect(snapshotReaderSlot.listAurotronePluginManifestMetadata).toBeUndefined();
     expect(snapshotReaderSlot.listKnownProviderAuthEnvVarNamesCore).toBeUndefined();
     expect(currentSnapshot({})).toBeUndefined();
   } finally {
@@ -111,7 +111,7 @@ it("retains running metadata readers through Gateway close after package replace
     await (finalClose ?? owner.close());
     Object.assign(snapshotReaderSlot, readers);
     for (const key of [
-      "listOPluginManifestMetadata",
+      "listAurotronePluginManifestMetadata",
       "listKnownProviderAuthEnvVarNamesCore",
     ] as const) {
       if (!Object.hasOwn(readers, key)) {

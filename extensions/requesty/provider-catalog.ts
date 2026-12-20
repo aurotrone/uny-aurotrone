@@ -1,4 +1,4 @@
-import type { OpenAICompatibleModelDiscoveryOptions } from "o/plugin-sdk/provider-catalog-live-runtime";
+import type { OpenAICompatibleModelDiscoveryOptions } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
 import { projectRequestyModels, REQUESTY_MODELS_PATH } from "./provider-models.js";
 
 export const REQUESTY_LIVE_MODEL_DISCOVERY: OpenAICompatibleModelDiscoveryOptions = {

@@ -2,8 +2,8 @@ import { expect, it, vi } from "vitest";
 import { writeSessionEntry } from "../config/sessions/session-accessor.sqlite-entry-store.js";
 import { applySessionEntryOperation } from "../config/sessions/session-accessor.sqlite-entry.js";
 import { readSessionEntryReadOnlyInWorker } from "../config/sessions/session-entry-read-runtime.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import type { GatewayLifecycleRuntime } from "./server-instance-runtime.types.js";
 import { registerGatewayLifecycleRuntime } from "./server-lifecycle-runtime-context.js";
 import { pauseInterruptedShellTurn } from "./session-restart-shell.js";
@@ -11,8 +11,8 @@ import { pauseInterruptedShellTurn } from "./session-restart-shell.js";
 it.each(["deliver", "replace-marker", "transcript-only"] as const)(
   "guards the original channel, thread and reply before handoff (%s)",
   async (mode) =>
-    withOTestState({ scenario: "minimal" }, async () => {
-      const db = openOAgentDatabase({ agentId: "main" });
+    withAurotroneTestState({ scenario: "minimal" }, async () => {
+      const db = openAurotroneAgentDatabase({ agentId: "main" });
       const target = { agentId: "main", sessionKey: "agent:main:original", storePath: db.path };
       const runId = "interrupted",
         marker = { sourceRunId: runId };

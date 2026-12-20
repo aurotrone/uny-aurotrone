@@ -173,7 +173,7 @@ describe("probeGatewayStatus", () => {
         json: true,
         requireRpc: true,
         localPortOverride,
-        configPath: "/tmp/o-daemon/aurotrone.json",
+        configPath: "/tmp/aurotrone-daemon/aurotrone.json",
       });
 
       expect(result).toEqual({
@@ -204,7 +204,7 @@ describe("probeGatewayStatus", () => {
         timeoutMs: 5_000,
         sharedStateMode: "read-only",
         skipImplicitAuth: true,
-        configPath: "/tmp/o-daemon/aurotrone.json",
+        configPath: "/tmp/aurotrone-daemon/aurotrone.json",
         serviceTargetUrl: "ws://127.0.0.1:19191",
         onHelloOk: expect.any(Function),
       });

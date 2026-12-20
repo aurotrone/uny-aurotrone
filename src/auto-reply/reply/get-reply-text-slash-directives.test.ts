@@ -32,7 +32,7 @@ async function resolveTextSlashDirective(
 ) {
   const { native = false, authorized = true, admin = true } = options;
   const surface = native ? "discord" : "webchat";
-  const storePath = path.join(tempDirs.make("o-text-slash-directive-"), "sessions.json");
+  const storePath = path.join(tempDirs.make("aurotrone-text-slash-directive-"), "sessions.json");
   const sessionKey = `agent:main:${surface}:direct:user-1`;
   const ctx = buildTestCtx({
     Body: body,
@@ -92,13 +92,13 @@ it("ignores mixed model information metadata without persisting it", async () =>
 
 it.each([
   [
-    "  /exec@o security=full ask=off\n",
+    "  /exec@aurotrone security=full ask=off\n",
     "Review  this:\n```python\n    print('a  b')\n```",
     { execOverrides: { security: "full", ask: "off" } },
     undefined,
   ],
-  ["", "/unknown@o explain  this\n    unchanged", {}, undefined],
-  ["/verbose@o:\r\n", "    if ready:\n        run('a  b')  \n", {}, undefined],
+  ["", "/unknown@aurotrone explain  this\n    unchanged", {}, undefined],
+  ["/verbose@aurotrone:\r\n", "    if ready:\n        run('a  b')  \n", {}, undefined],
   ["/think: high\n", codeTask, { resolvedThinkLevel: "high" }, "thinkingLevel"],
   ["/think extra high\n", codeTask, { resolvedThinkLevel: "xhigh" }, "thinkingLevel"],
   ["/fast on ", codeTask, { resolvedFastMode: true, resolvedFastModeOverride: true }, "fastMode"],
@@ -116,7 +116,7 @@ it.each([
   ["host=gateway", expect.stringContaining("Exec defaults set (host=gateway)."), "gateway"],
   ["gateway", 'Unexpected argument "gateway" for /exec.', undefined],
 ] as const)("validates addressed exec arguments: %s", async (args, text, host) => {
-  const { result, read } = await resolveTextSlashDirective(`/exec@o: ${args}`);
+  const { result, read } = await resolveTextSlashDirective(`/exec@aurotrone: ${args}`);
   expect(result).toMatchObject({ kind: "reply", reply: { text } });
   if (host) {
     expect(read()?.execHost).toBe(host);

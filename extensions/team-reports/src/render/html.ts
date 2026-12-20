@@ -1,4 +1,4 @@
-import { escapeHtml } from "o/plugin-sdk/text-utility-runtime";
+import { escapeHtml } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { GITHUB_ITEM_KINDS } from "../github-item-kinds.js";
 import { DAY_MS } from "../periods.js";
 import type { TeamReportsHealth } from "../scheduler.js";

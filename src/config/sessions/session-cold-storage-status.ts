@@ -5,9 +5,9 @@ import { buildProjectedAgentRunIndex } from "../../infra/agent-run-registry.js";
 import { ignoreMissingPath } from "../../infra/errno.js";
 import { statIfExists } from "../../infra/path-existence.js";
 import { collectSessionControllerTargets } from "../../sessions/session-controller.lifecycle.js";
-import { isIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import { isIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import { preparePersonalSessionPins } from "../../state/user-preferences-session-pins.js";
-import type { OConfig } from "../types.js";
+import type { AurotroneConfig } from "../types.js";
 import { resolveSessionArtifactDirectory } from "./paths.js";
 import { withSessionColdStorageInventory } from "./session-cold-storage-targets.js";
 import { withSessionHistoryWorkerDatabases } from "./session-transcript-worker-runtime.js";
@@ -17,7 +17,7 @@ async function fileBytes(pathname: string): Promise<number> {
   return (await statIfExists(pathname))?.size ?? 0;
 }
 
-export async function getSessionColdStorageStatus(config: OConfig) {
+export async function getSessionColdStorageStatus(config: AurotroneConfig) {
   const storage = resolveSessionColdStorageConfig(config.session?.maintenance);
   const detachDays = storage.enabled ? storage.detachArchivedAfterDays : undefined;
   const cutoff =
@@ -30,7 +30,7 @@ export async function getSessionColdStorageStatus(config: OConfig) {
         reads
           .filter(
             ({ database }) =>
-              !isIncognitoOAgentSqlitePath(database.path, {
+              !isIncognitoAurotroneAgentSqlitePath(database.path, {
                 agentId: database.agentId,
                 env,
               }),

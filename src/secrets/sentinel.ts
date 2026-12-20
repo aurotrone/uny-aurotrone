@@ -19,7 +19,7 @@ export const SECRET_SENTINEL_MAX_LENGTH =
 export const SECRET_SENTINEL_PATTERN = new RegExp(SECRET_SENTINEL_SOURCE, "g");
 
 type SecretSentinelKeyState = { keys: Buffer };
-const SECRET_SENTINEL_KEY_STATE = Symbol.for("o.secretSentinel.keys");
+const SECRET_SENTINEL_KEY_STATE = Symbol.for("aurotrone.secretSentinel.keys");
 const secretSentinelKeys = resolveGlobalSingleton<SecretSentinelKeyState>(
   SECRET_SENTINEL_KEY_STATE,
   () => ({ keys: randomBytes(64) }),

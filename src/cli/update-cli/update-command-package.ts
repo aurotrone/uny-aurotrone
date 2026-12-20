@@ -1,4 +1,4 @@
-import { resolveOCliInvocation } from "../../../cli-invocation.mjs";
+import { resolveAurotroneCliInvocation } from "../../../cli-invocation.mjs";
 import {
   UPDATE_PARENT_RUNS_POST_ACTIVATION_INSPECTIONS_ENV,
   UPDATE_POST_ACTIVATION_INSPECTIONS_REPORT_MODE,
@@ -152,7 +152,7 @@ export async function runPackageUpdateDoctor(params: PackageDoctorOptions) {
           { cwd: params.root, baseEnv: doctorEnv, timeoutMs: params.timeoutMs },
         )
       ).has("--full-integrity-check");
-    const invocation = resolveOCliInvocation({
+    const invocation = resolveAurotroneCliInvocation({
       execPath: params.nodeRunner ?? resolveNodeRunner(),
       entryPath,
       execArgv: [],

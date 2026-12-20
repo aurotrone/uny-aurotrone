@@ -93,13 +93,13 @@ function installSystemsGateway(
   });
 }
 
-const systemsTitle = (page: Page) => page.locator("o-systems-page h1.page-title");
+const systemsTitle = (page: Page) => page.locator("aurotrone-systems-page h1.page-title");
 const screenAction = (page: Page, name: "View screen" | "Hide screen") =>
-  page.locator("o-systems-page .systems-actions").getByRole("button", { name, exact: true });
+  page.locator("aurotrone-systems-page .systems-actions").getByRole("button", { name, exact: true });
 
 /** Opens an online machine's page from its overview card. */
 async function openMachineCard(page: Page, name: string) {
-  await page.locator("o-systems-page button.systems-card").filter({ hasText: name }).click();
+  await page.locator("aurotrone-systems-page button.systems-card").filter({ hasText: name }).click();
   await expect.poll(() => systemsTitle(page).textContent()).toBe(name);
 }
 
@@ -212,22 +212,22 @@ suite.define(() => {
           });
           await page.addInitScript(
             ({ key, locale: selectedLocale, textScale: selectedScale }) => {
-              localStorage.setItem("o.i18n.locale", selectedLocale);
+              localStorage.setItem("aurotrone.i18n.locale", selectedLocale);
               localStorage.setItem(key, JSON.stringify({ textScale: selectedScale }));
             },
             { key: controlUiBundledSettingsStorageKey(suite.server.baseUrl), locale, textScale },
           );
           await page.goto(suite.server.baseUrl + "new");
           await installScriptedRfbServer(page);
-          await page.evaluate(() => window.oControlUi!.navigate("systems"));
+          await page.evaluate(() => window.aurotroneControlUi!.navigate("systems"));
           const card = page
-            .locator("o-systems-page button.systems-card")
+            .locator("aurotrone-systems-page button.systems-card")
             .filter({ hasText: "Gateway machine" });
           await card.click();
           await expect.poll(() => systemsTitle(page).textContent()).toBe("Gateway machine");
           expect(await gateway.getRequests("desktop.observe")).toHaveLength(0);
           // The screen action is localized; it is the only button beside the range control.
-          await page.locator("o-systems-page .systems-actions > button").click();
+          await page.locator("aurotrone-systems-page .systems-actions > button").click();
           expect((await gateway.waitForRequest("desktop.observe")).params).toEqual({
             source: { kind: "host" },
             control: false,
@@ -286,7 +286,7 @@ suite.define(() => {
             },
           });
           await page.goto(new URL("systems", suite.server.baseUrl).href);
-          const systems = page.locator("o-systems-page");
+          const systems = page.locator("aurotrone-systems-page");
           const workspace = systems.locator(".systems-workspace");
           const subtitle = systems.locator(".hub-page-header .page-subtitle");
           await openMachineCard(page, "Gateway machine");
@@ -341,8 +341,8 @@ suite.define(() => {
       { locale: "en-US", serviceWorkers: "block", viewport: { width: 390, height: 844 } },
       async ({ page }) => {
         await installSystemsGateway(page, 0);
-        const header = page.locator("o-systems-page .hub-page-header");
-        const workspace = page.locator("o-systems-page .systems-workspace");
+        const header = page.locator("aurotrone-systems-page .hub-page-header");
+        const workspace = page.locator("aurotrone-systems-page .systems-workspace");
         const contentBox = (element: Element) => {
           const style = getComputedStyle(element);
           const { left, right } = element.getBoundingClientRect();
@@ -359,7 +359,7 @@ suite.define(() => {
           const frame = await takeControlUiScreenshotFrame(
             page,
             page.locator("body"),
-            [header, page.locator("o-systems-page .systems-band")],
+            [header, page.locator("aurotrone-systems-page .systems-band")],
             { animations: "disabled" },
           );
           await writeFile(`${proofDir}/${name}.png`, frame.png);
@@ -377,7 +377,7 @@ suite.define(() => {
           await page.keyboard.press("Escape");
         };
         await page.goto(suite.server.baseUrl + "systems");
-        await page.locator("o-systems-page button.systems-card").first().waitFor();
+        await page.locator("aurotrone-systems-page button.systems-card").first().waitFor();
         await capture("cold");
         const cold = await gutter();
         expect(cold.header.start, "the title shares the overview gutter").toBe(
@@ -430,14 +430,14 @@ suite.define(() => {
           const inventoryRead = { includeDesktopSetup: true };
           const inventoryReads = await gateway.deferNext("environments.list", inventoryRead);
           await page.evaluate(() => {
-            window.oControlUi!.navigate("systems");
+            window.aurotroneControlUi!.navigate("systems");
           });
           await gateway.waitForRequest("environments.list", {
             match: inventoryRead,
             after: inventoryReads,
           });
           await waitForControlUiRoute(page, { routeId: "systems" });
-          const workspace = page.locator("o-systems-page .systems-workspace");
+          const workspace = page.locator("aurotrone-systems-page .systems-workspace");
           const skeleton = workspace.locator('.systems-fleet[aria-busy="true"]');
           await skeleton.waitFor();
           const shifts = await observeLayoutShifts(page);
@@ -519,9 +519,9 @@ suite.define(() => {
         });
         await page.goto(suite.server.baseUrl + "new");
         await installScriptedRfbServer(page);
-        await page.evaluate(() => window.oControlUi!.navigate("systems"));
-        const systems = page.locator("o-systems-page");
-        const viewer = systems.locator("o-desktop-panel");
+        await page.evaluate(() => window.aurotroneControlUi!.navigate("systems"));
+        const systems = page.locator("aurotrone-systems-page");
+        const viewer = systems.locator("aurotrone-desktop-panel");
         await systems.locator("button.systems-card").first().waitFor();
         expect(await systemsTitle(page).textContent()).toBe("Command center");
         expect(await systems.locator(".systems-band").isVisible()).toBe(true);
@@ -542,11 +542,11 @@ suite.define(() => {
         await viewer.waitFor();
 
         await page.evaluate(() => {
-          window.oControlUi!.navigate("dashboards");
+          window.aurotroneControlUi!.navigate("dashboards");
         });
         await expect.poll(() => systems.isVisible()).toBe(false);
         await page.evaluate(() => {
-          window.oControlUi!.navigate("systems");
+          window.aurotroneControlUi!.navigate("systems");
         });
         await expect.poll(() => systemsTitle(page).textContent()).toBe("Gateway machine");
         await viewer.waitFor();
@@ -650,7 +650,7 @@ suite.define(() => {
           .toEqual(["Gateway · macOS 27.0.0", "macOS 27.0.0"]);
         await openFromSidebar(page, /Gateway Mac/);
         await expect.poll(() => systemsTitle(page).textContent()).toBe("Gateway Mac");
-        const screen = page.locator("o-systems-page .systems-screen");
+        const screen = page.locator("aurotrone-systems-page .systems-screen");
         await screen.getByText("Screen Sharing is available", { exact: true }).waitFor();
         expect((await gateway.getRequests("environments.list"))[0]?.params).toEqual({
           includeDesktopSetup: true,
@@ -662,7 +662,7 @@ suite.define(() => {
           .poll(() => inventory.locator(".systems-group .systems-machine").count())
           .toBe(2);
         expect(
-          await page.locator("o-systems-page .systems-chips li").allTextContents(),
+          await page.locator("aurotrone-systems-page .systems-chips li").allTextContents(),
         ).toContain("macOS 27.0.0");
         const systemReads = (await gateway.getRequests("system.info")).length;
         await gateway.deferNext("system.info");
@@ -776,7 +776,7 @@ suite.define(() => {
           });
           await page.goto(suite.server.baseUrl + "systems");
           await openMachineCard(page, "Gateway machine");
-          const next = page.locator("o-systems-page .systems-screen").getByRole("button", {
+          const next = page.locator("aurotrone-systems-page .systems-screen").getByRole("button", {
             name: state === "managed" ? "Enable desktop access in Aurotrone" : "Check again",
           });
           await next.waitFor();
@@ -895,12 +895,12 @@ suite.define(() => {
         });
         await page.goto(suite.server.baseUrl + "systems");
         const content = page.locator("main.content");
-        const cards = page.locator("o-systems-page .systems-card");
+        const cards = page.locator("aurotrone-systems-page .systems-card");
         await expect.poll(() => cards.count()).toBe(5);
         const reachable = async (selector: string) => {
           const target = page.locator(selector).last();
           await target.waitFor();
-          await page.locator("o-systems-page .systems-workspace").hover();
+          await page.locator("aurotrone-systems-page .systems-workspace").hover();
           await page.mouse.wheel(0, 4000);
           await expect
             .poll(() =>
@@ -915,8 +915,8 @@ suite.define(() => {
         expect(
           await content.evaluate((element) => element.scrollHeight > element.clientHeight),
         ).toBe(true);
-        await reachable("o-systems-page .systems-card");
-        await reachable("o-systems-page .systems-lower > *");
+        await reachable("aurotrone-systems-page .systems-card");
+        await reachable("aurotrone-systems-page .systems-lower > *");
         expect(await content.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
         const proof = async (name: string) => {
           if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
@@ -931,7 +931,7 @@ suite.define(() => {
         await page.mouse.wheel(0, -4000);
         await openMachineCard(page, "Studio Mac");
         await reachable('.systems-chart-row[data-metric="network"]');
-        await reachable("o-systems-page .systems-chart-axis");
+        await reachable("aurotrone-systems-page .systems-chart-axis");
         await proof("systems-scroll-machine-1440x800");
       },
     );
@@ -961,7 +961,7 @@ suite.define(() => {
       await inventory.waitFor();
       await expect.poll(() => systemsTitle(page).textContent()).toBe("Cloud worker");
       expect(await worker.getAttribute("aria-pressed")).toBe("true");
-      expect(await page.locator("o-systems-page").count()).toBe(1);
+      expect(await page.locator("aurotrone-systems-page").count()).toBe(1);
       await gateway.setMethodResponse("environments.list", {
         environments: [
           { id: "gateway", type: "local", label: "Gateway machine", status: "available" },
@@ -977,7 +977,7 @@ suite.define(() => {
       await inventory.getByRole("button", { name: "Refresh devices" }).click();
       await expect.poll(() => worker.count()).toBe(0);
       expect(await inventory.locator('[data-group="workers"]').count()).toBe(0);
-      const missing = page.locator("o-systems-page .systems-state");
+      const missing = page.locator("aurotrone-systems-page .systems-state");
       await missing
         .getByRole("heading", { name: "This device is no longer listed", exact: true })
         .waitFor();

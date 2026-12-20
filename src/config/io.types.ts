@@ -7,15 +7,15 @@ import type {
   RuntimeConfigSnapshotRefreshOptions,
   RuntimeConfigWriteNotification,
 } from "./runtime-snapshot.js";
-import type { ConfigFileSnapshot, ConfigValidationIssue, OConfig } from "./types.js";
+import type { ConfigFileSnapshot, ConfigValidationIssue, AurotroneConfig } from "./types.js";
 
 export const configWriteCommittedSnapshot = Symbol("configWriteCommittedSnapshot");
 
 export type ConfigWriteResult = {
   persistedHash: string;
-  persistedConfig: OConfig;
-  persistedSourceConfig?: OConfig;
-  [configWriteCommittedSnapshot]?: { hash: string; sourceConfig: OConfig };
+  persistedConfig: AurotroneConfig;
+  persistedSourceConfig?: AurotroneConfig;
+  [configWriteCommittedSnapshot]?: { hash: string; sourceConfig: AurotroneConfig };
 };
 
 export type ConfigWriteInputBasis = { kind: ConfigMutationBase; config: unknown };
@@ -50,7 +50,7 @@ export type ConfigWriteOptions = {
   assertBeforePublish?: () => void;
   unsetPaths?: string[][];
   explicitSetPaths?: readonly (readonly string[])[];
-  explicitSetValueSource?: OConfig;
+  explicitSetValueSource?: AurotroneConfig;
   persistCanonicalAgentRoster?: boolean;
   allowedAgentRosterRemovals?: readonly string[];
   allowIncludeAncestorExplicitSetPaths?: boolean;
@@ -66,7 +66,7 @@ export type ConfigWriteOptions = {
   skipPluginValidation?: boolean;
   observe?: boolean;
   lastTouchedVersionOverride?: string;
-  preCommitRuntimePreflight?: (sourceConfig: OConfig) => Promise<unknown>;
+  preCommitRuntimePreflight?: (sourceConfig: AurotroneConfig) => Promise<unknown>;
   beforeCommit?: () => void | Promise<void>;
   includeFileHashesForWrite?: Record<string, string>;
   includeFileTargetsForWrite?: Record<string, string>;
@@ -103,8 +103,8 @@ export type ConfigSnapshotReadOptions = {
   recoverSuspicious?: boolean;
   onSourceEnvApplied?: (restore: () => void) => void;
   allowSuspiciousRecovery?: (
-    candidate: OConfig,
-    current: OConfig,
+    candidate: AurotroneConfig,
+    current: AurotroneConfig,
   ) => boolean | Promise<boolean>;
   pluginValidation?: "full" | "skip" | "core-only";
   skipPluginValidation?: boolean;
@@ -137,15 +137,15 @@ export type PreparedConfigRecovery = ReadConfigFileSnapshotWithPluginMetadataRes
 };
 
 export type BestEffortConfigSnapshot = {
-  config: OConfig;
-  sourceConfig: OConfig;
+  config: AurotroneConfig;
+  sourceConfig: AurotroneConfig;
   configDiagnostics: { path: string; issues: ConfigValidationIssue[] } | null;
 };
 
 export type ConfigRecoveryCandidate = {
   raw: string;
   parsed: unknown;
-  config?: OConfig;
+  config?: AurotroneConfig;
 };
 
 export type ConfigRecoveryCandidatePreparation =

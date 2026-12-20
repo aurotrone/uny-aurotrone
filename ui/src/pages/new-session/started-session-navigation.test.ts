@@ -42,7 +42,7 @@ describe("confirmed session navigation", () => {
     });
     await router.navigate(from, context);
     const animate = vi.fn(() => ({ finished: Promise.resolve() }) as unknown as Animation);
-    const routeOutlet = Object.assign(document.createElement("o-router-outlet"), {
+    const routeOutlet = Object.assign(document.createElement("aurotrone-router-outlet"), {
       presentationSettled: true,
       settlePresentation: async () => true,
       animate,

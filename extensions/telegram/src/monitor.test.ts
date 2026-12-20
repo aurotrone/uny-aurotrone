@@ -1,12 +1,12 @@
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
-  closeOStateDatabaseForTest,
+  closeAurotroneStateDatabaseForTest,
   createChannelIngressQueueForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
-import { waitForAbortSignal } from "o/plugin-sdk/runtime-env";
-import { withStateDirEnv } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { waitForAbortSignal } from "aurotrone/plugin-sdk/runtime-env";
+import { withStateDirEnv } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { monitorTelegramProvider } from "./monitor.js";
 import type { MonitorTelegramOpts } from "./monitor.types.js";
@@ -19,7 +19,7 @@ type SessionOptions = ConstructorParameters<typeof TelegramPollingSession>[0];
 const mocks = vi.hoisted(() => ({
   sessions: [] as SessionOptions[],
   runSession: vi.fn<(options: SessionOptions) => Promise<void>>(),
-  config: vi.fn<() => OConfig>(() => ({ channels: { telegram: {} } })),
+  config: vi.fn<() => AurotroneConfig>(() => ({ channels: { telegram: {} } })),
   prepareAccount: vi.fn<typeof OffsetStore.prepareTelegramAccount>(),
   writeOffset: vi.fn(async (_params: unknown) => {}),
   startWebhook: vi.fn(async (_params: unknown) => ({ stop: vi.fn(async () => {}) })),
@@ -27,8 +27,8 @@ const mocks = vi.hoisted(() => ({
   runtime: vi.fn(),
 }));
 
-vi.mock("o/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/runtime-config-snapshot")>()),
+vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")>()),
   readRuntimeConfig: mocks.config,
   captureRuntimeConfigAsyncReader: () => async () => mocks.config(),
 }));
@@ -131,7 +131,7 @@ describe("monitorTelegramProvider", () => {
     }
     await Promise.allSettled(monitors.splice(0).map(({ task }) => task));
     resetTelegramPollingLeasesForTest();
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
   });
 
   it("retries an interrupted identity reset before polling and preserves same-bot pending work", async () => {

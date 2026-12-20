@@ -29,7 +29,7 @@ it("settles a reply visibly when the reactivation cohort changes before replacem
     agentId: "main",
     sessionId: "child-session",
     sessionKey,
-    storePath: path.join(fixture.stateDir, "agents", "main", "o-agent.sqlite"),
+    storePath: path.join(fixture.stateDir, "agents", "main", "aurotrone-agent.sqlite"),
   };
   let entry: InternalSessionEntry = { sessionId: target.sessionId, updatedAt: 1, spawnDepth: 1 };
   await replaceSessionEntry(target, entry);

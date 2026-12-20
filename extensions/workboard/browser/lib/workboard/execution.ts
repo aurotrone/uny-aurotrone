@@ -3,7 +3,7 @@ import {
   isRecord,
   normalizeOptionalString,
   truncateUtf16Safe,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { t } from "../../i18n/index.ts";
 import { replaceCard, workboardCardRunId, workboardCardSessionKey } from "./card-state.ts";
 import { runWorkboardCardMutation } from "./mutations.ts";

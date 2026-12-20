@@ -14,8 +14,8 @@ import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import * as fsSafe from "../../infra/fs-safe.js";
 import { acquireGatewayLock } from "../../infra/gateway-lock.js";
 import { captureGatewayStateOwner } from "../../infra/gateway-state-owner.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { pairOperatorDeviceFixture } from "../paired-device.test-support.js";
 import {
   connectGatewayClient,
@@ -35,7 +35,7 @@ async function digest(file: string) {
 }
 
 export async function proveWorkspaceRecoveryAuthority(signal: AbortSignal) {
-  await withOTestState(
+  await withAurotroneTestState(
     {
       label: "workspace-recovery-authority",
       scenario: "minimal",
@@ -79,7 +79,7 @@ export async function proveWorkspaceRecoveryAuthority(signal: AbortSignal) {
         await server.server.startupSettled;
         const control = server.client;
         const cfg = getRuntimeConfig();
-        const expectedOwnerId = captureGatewayStateOwner(resolveOStateSqlitePath())?.ownerId;
+        const expectedOwnerId = captureGatewayStateOwner(resolveAurotroneStateSqlitePath())?.ownerId;
         expect(expectedOwnerId).toBeTruthy();
         const connectDevice = async (label: string, scopes: string[]) => {
           const { identity, issued: token } = await pairOperatorDeviceFixture({

@@ -1,4 +1,4 @@
-import type { CodeModeWorkerPayload } from "o/plugin-sdk/code-mode-executor-runtime";
+import type { CodeModeWorkerPayload } from "aurotrone/plugin-sdk/code-mode-executor-runtime";
 import type { Snapshot } from "quickjs-wasi";
 
 export type QuickJsWorkerPayload = CodeModeWorkerPayload<Snapshot> & {

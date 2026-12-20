@@ -34,17 +34,17 @@ import type { PluginRecord } from "./registry-types.js";
 import { getGatewayContextResolver } from "./runtime/gateway-request-scope.js";
 import { hasKind } from "./slots.js";
 import type {
-  OGatewayDiscoveryService,
-  OPluginCliRegistrationOptions,
-  OPluginCliRegistrar,
-  OPluginCommandDefinition,
-  OPluginNodeHostCommand,
-  OPluginNodeInvokePolicy,
-  OPluginReloadRegistration,
-  OPluginSecurityAuditCollector,
-  OPluginService,
-  OPluginServiceV2,
-  OPluginServiceV3,
+  AurotroneGatewayDiscoveryService,
+  AurotronePluginCliRegistrationOptions,
+  AurotronePluginCliRegistrar,
+  AurotronePluginCommandDefinition,
+  AurotronePluginNodeHostCommand,
+  AurotronePluginNodeInvokePolicy,
+  AurotronePluginReloadRegistration,
+  AurotronePluginSecurityAuditCollector,
+  AurotronePluginService,
+  AurotronePluginServiceV2,
+  AurotronePluginServiceV3,
 } from "./types.js";
 
 function isOfficialCodexPluginRecord(
@@ -126,8 +126,8 @@ export function createOperationRegistrars(state: PluginRegistryState) {
 
   const registerCli = (
     record: PluginRecord,
-    registrar: OPluginCliRegistrar,
-    opts?: OPluginCliRegistrationOptions,
+    registrar: AurotronePluginCliRegistrar,
+    opts?: AurotronePluginCliRegistrationOptions,
   ) => {
     const metadata = normalizePluginCliRegistrationMetadata(opts, (message) =>
       reportRegistrationError(record, message),
@@ -166,8 +166,8 @@ export function createOperationRegistrars(state: PluginRegistryState) {
     );
   };
 
-  const registerReload = (record: PluginRecord, registration: OPluginReloadRegistration) => {
-    const normalized: OPluginReloadRegistration = {
+  const registerReload = (record: PluginRecord, registration: AurotronePluginReloadRegistration) => {
+    const normalized: AurotronePluginReloadRegistration = {
       restartPrefixes: normalizeStringEntries(registration.restartPrefixes),
       hotPrefixes: normalizeStringEntries(registration.hotPrefixes),
       noopPrefixes: normalizeStringEntries(registration.noopPrefixes),
@@ -196,7 +196,7 @@ export function createOperationRegistrars(state: PluginRegistryState) {
 
   const registerNodeHostCommand = (
     record: PluginRecord,
-    nodeCommand: OPluginNodeHostCommand,
+    nodeCommand: AurotronePluginNodeHostCommand,
   ) => {
     const command = nodeCommand.command.trim();
     if (!command) {
@@ -233,7 +233,7 @@ export function createOperationRegistrars(state: PluginRegistryState) {
 
   const registerNodeInvokePolicy = (
     record: PluginRecord,
-    policy: OPluginNodeInvokePolicy,
+    policy: AurotronePluginNodeInvokePolicy,
     pluginConfig?: Record<string, unknown>,
   ) => {
     const commands = normalizeUniqueStringEntries(
@@ -280,7 +280,7 @@ export function createOperationRegistrars(state: PluginRegistryState) {
 
   const registerSecurityAuditCollector = (
     record: PluginRecord,
-    collector: OPluginSecurityAuditCollector,
+    collector: AurotronePluginSecurityAuditCollector,
   ) => {
     registry.securityAuditCollectors.push(
       createRegistration(record, {
@@ -375,7 +375,7 @@ export function createOperationRegistrars(state: PluginRegistryState) {
 
   const registerService = (
     record: PluginRecord,
-    service: OPluginService | OPluginServiceV2 | OPluginServiceV3,
+    service: AurotronePluginService | AurotronePluginServiceV2 | AurotronePluginServiceV3,
   ) => {
     const id = resolveServiceRegistrationId(record, service, "service");
     if (!id) {
@@ -396,7 +396,7 @@ export function createOperationRegistrars(state: PluginRegistryState) {
 
   const registerGatewayDiscoveryService = (
     record: PluginRecord,
-    service: OGatewayDiscoveryService,
+    service: AurotroneGatewayDiscoveryService,
   ) => {
     const id = resolveServiceRegistrationId(record, service, "gateway discovery service");
     if (!id) {
@@ -411,7 +411,7 @@ export function createOperationRegistrars(state: PluginRegistryState) {
 
   const registerCommand = (
     record: PluginRecord,
-    callerCommand: OPluginCommandDefinition,
+    callerCommand: AurotronePluginCommandDefinition,
   ) => {
     const command = snapshotPluginCommandRuntimeCapabilities(callerCommand);
     const name = command.name.trim();

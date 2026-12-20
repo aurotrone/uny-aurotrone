@@ -218,7 +218,7 @@ function createResponsesTransportExecutor(config: {
         const asyncToolExecutionEligible =
           nativeAstra &&
           options?.asyncToolExecution === true &&
-          !responsesOptions?.oCodeModeToolSurface;
+          !responsesOptions?.aurotroneCodeModeToolSurface;
         const prepareRequest = async (request: ReturnType<typeof config.buildRequest>) => {
           let params = request;
           const validatePayload =
@@ -274,11 +274,11 @@ function createResponsesTransportExecutor(config: {
               params.include = [...(params.include ?? []), "reasoning.encrypted_content"];
             }
           }
-          if (responsesOptions?.oCodeModeToolSurface === true) {
+          if (responsesOptions?.aurotroneCodeModeToolSurface === true) {
             const visibleToolNames = resolveCodeModeResponsesVisibleToolNames(context);
             const allowedHostedToolTypes = persistent
-              ? new Set(responsesOptions.oCodeModeAllowedHostedToolTypes).add("clock")
-              : responsesOptions.oCodeModeAllowedHostedToolTypes;
+              ? new Set(responsesOptions.aurotroneCodeModeAllowedHostedToolTypes).add("clock")
+              : responsesOptions.aurotroneCodeModeAllowedHostedToolTypes;
             enforceCodeModeResponsesToolSurface(
               params,
               visibleToolNames,

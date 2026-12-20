@@ -37,7 +37,7 @@ function fixture(permissions = 0o600) {
     return {
       record: read(reader),
       pressure: reader
-        .prepare("SELECT name FROM sqlite_schema WHERE name = 'o_hot_journal_pressure'")
+        .prepare("SELECT name FROM sqlite_schema WHERE name = 'aurotrone_hot_journal_pressure'")
         .get(),
     };
   };

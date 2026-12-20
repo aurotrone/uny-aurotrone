@@ -11,7 +11,7 @@ import {
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
 import { waitForReplyRunSuccessorAdmission } from "../../sessions/session-controller.wait.js";
-import { closeOAgentDatabasesAsync } from "../../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
 
 export function createReplyAgentSessionFixture() {
   beforeEach(() => setRuntimeConfigSnapshot({}));
@@ -23,7 +23,7 @@ export function createReplyAgentSessionFixture() {
           [...sessionKeys].map((sessionKey) => waitForReplyRunSuccessorAdmission(sessionKey, null)),
         );
         for (const dir of tempDirs.dirs) {
-          await closeOAgentDatabasesAsync(dir);
+          await closeAurotroneAgentDatabasesAsync(dir);
         }
         sessionKeys.clear();
         cleanup();
@@ -41,7 +41,7 @@ export function createReplyAgentSessionFixture() {
       sessionKey = "main",
     ): Promise<string> {
       sessionKeys.add(sessionKey);
-      const dir = tempDirs.make("o-agent-runner-");
+      const dir = tempDirs.make("aurotrone-agent-runner-");
       const storePath = join(dir, "sessions.json");
       await replaceSessionEntry({ storePath, sessionKey }, entry);
       return storePath;

@@ -201,7 +201,7 @@ describe("harness context engine source scopes", () => {
     async (operation) => {
       const admission = {
         ...createTurnBoundary(
-          "/tmp/context-engine-source/o-agent.sqlite",
+          "/tmp/context-engine-source/aurotrone-agent.sqlite",
           "current-turn",
           sessionParams.sessionId,
         ).admission,

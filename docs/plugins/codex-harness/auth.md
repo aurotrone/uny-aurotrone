@@ -48,7 +48,7 @@ profile is handed over as an `account/login/start` request of type
 than persisting; the ephemeral credential store covers the API-key login,
 which would otherwise write `CODEX_HOME/auth.json`.
 
-Token refresh is inverted so the long-lived secret never leaves O. Codex
+Token refresh is inverted so the long-lived secret never leaves Aurotrone. Codex
 holds only a short-lived access token, and on an unauthorized response it sends
 an `account/chatgptAuthTokens/refresh` request back to Aurotrone over the same
 connection. Aurotrone refreshes against its own auth profile store and returns a
@@ -210,7 +210,7 @@ runtime checks the native provider's endpoint and command-auth configuration
 before starting a thread. Aurotrone does not forward stored profiles or ambient
 `CODEX_API_KEY`, `OPENAI_API_KEY`, or `CODEX_ACCESS_TOKEN` credentials.
 Do not combine this mode with an Aurotrone API key, profile pin, custom headers,
-or request transport overrides in O. Explicit authentication and headers
+or request transport overrides in Aurotrone. Explicit authentication and headers
 in Codex's native configuration remain owned by Codex, including `gateway_oauth`
 alongside the primary token command. Codex validates conflicts, stores and refreshes
 its secondary account, and may authenticate catalog requests during startup.

@@ -7,8 +7,8 @@ import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js"
 import { listDirectoryTreeStrict } from "../../infra/directory-walk.js";
 import { runNodeWorkerWorkspaceTransfer } from "../../node-host/node-worker-transfer-client.js";
 import { runCommandWithTimeout } from "../../process/exec.js";
-import { closeOStateDatabaseByPathAsync } from "../../state/o-state-db-cache.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../../state/aurotrone-state-db-cache.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { createSessionRepositoryWorkspaceStore } from "../../state/session-repository-workspaces.js";
 import { workspaceActions, workspaceCommandResult } from "./node-worker-tunnel.test-support.js";
 import { createNodeWorkspaceTransferService } from "./node-workspace-transfer-service.js";
@@ -68,7 +68,7 @@ it.each([
       temporaryRoot: root,
     });
     assert(base.manifest.baseCommit, "Repository fixture has no base commit");
-    const database = openOStateDatabase({ path: path.join(root, "o.sqlite") });
+    const database = openAurotroneStateDatabase({ path: path.join(root, "aurotrone.sqlite") });
     const store = createSessionRepositoryWorkspaceStore({ path: database.path });
     const created = await store.create({
       agentId: "main",
@@ -90,7 +90,7 @@ it.each([
       requireWorkspaceResultGit(artifactRoot, [
         "for-each-ref",
         "--format=%(refname)",
-        "refs/o/worker-result-candidates/",
+        "refs/aurotrone/worker-result-candidates/",
       ]);
     const manifests = path.join(home, ".aurotrone-worker", "manifests");
     await fs.mkdir(manifests, { recursive: true, mode: 0o700 });
@@ -289,7 +289,7 @@ it.each([
       await uploadOutcome;
       await service.closeAll();
       await server.close();
-      await closeOStateDatabaseByPathAsync(database.path);
+      await closeAurotroneStateDatabaseByPathAsync(database.path);
     }
     await expect(fs.stat(temporaryRoot)).rejects.toMatchObject({ code: "ENOENT" });
   },

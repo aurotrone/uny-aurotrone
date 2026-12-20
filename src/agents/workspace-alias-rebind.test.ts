@@ -2,13 +2,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import {
   detectRepointedWorkspaceAlias as detectMove,
   rebindRepointedWorkspaceAlias as rebindMove,
@@ -31,12 +31,12 @@ const attestation = () => ({
   generatedHashes: new Map([["AGENTS.md", "a".repeat(64)]]),
 });
 
-let state: OTestState;
+let state: AurotroneTestState;
 beforeEach(async () => {
-  state = await createOTestState({ layout: "state-only", prefix: "workspace-move-" });
+  state = await createAurotroneTestState({ layout: "state-only", prefix: "workspace-move-" });
 });
 afterEach(async () => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   await state.cleanup();
 });
 
@@ -91,7 +91,7 @@ it("preserves attestation-only state without changing files", async () => {
   expect(snapshot.attestation).toEqual(attestation());
   expect(fs.readFileSync(path.join(moved, "project.txt"), "utf8")).toBe("user content");
   expect(await rebindMove(alias, facts)).toBe("no-repoint");
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   expect(await readState(alias)).toEqual(snapshot);
 });
 
@@ -160,7 +160,7 @@ it("keeps verified sibling aliases but removes old paths from the moved owner's 
 
 it("rejects malformed persisted attestation before it can be transferred", async () => {
   const { alias } = await movedWorkspace();
-  openOStateDatabase()
+  openAurotroneStateDatabase()
     .db.prepare("UPDATE workspace_generated_bootstrap_hashes SET filename = '../outside.md'")
     .run();
   expect(() => detectMove(alias)).toThrow("workspace attestation hash row is invalid");

@@ -1,7 +1,7 @@
-import type { OConfig } from "../../config/types.js";
+import type { AurotroneConfig } from "../../config/types.js";
 import type { RespondFn } from "./types.js";
 
-export function createControlUiRequestOptions(getRuntimeConfig: () => OConfig) {
+export function createControlUiRequestOptions(getRuntimeConfig: () => AurotroneConfig) {
   return function requestOptions(
     params: Record<string, unknown>,
     respond: RespondFn,

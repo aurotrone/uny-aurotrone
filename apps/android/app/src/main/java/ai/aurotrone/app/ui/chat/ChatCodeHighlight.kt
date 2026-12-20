@@ -1,4 +1,4 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString

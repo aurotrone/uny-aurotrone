@@ -20,7 +20,7 @@ function fileWriter(root: string) {
 }
 
 function pluginAssetFixture(initialScripts: Record<string, unknown> = {}) {
-  const rootDir = tempDirs.make("o-plugin-assets-");
+  const rootDir = tempDirs.make("aurotrone-plugin-assets-");
   const pluginDir = path.join(rootDir, "extensions", "canvas");
   const write = fileWriter(pluginDir);
   const writePackage = (overrides: Record<string, unknown>) => {
@@ -36,7 +36,7 @@ function pluginAssetFixture(initialScripts: Record<string, unknown> = {}) {
     });
   };
   writePackage(initialScripts);
-  write("o.plugin.json", { id: "canvas" });
+  write("aurotrone.plugin.json", { id: "canvas" });
   return { rootDir, pluginDir, writePackage, write: fileWriter(rootDir) };
 }
 
@@ -46,7 +46,7 @@ const git = (cwd: string, ...args: string[]) =>
   execFileSync("git", args, { cwd, stdio: ["ignore", "pipe", "pipe"] });
 
 it("creates a missing Discord SDK bundle without rewriting it when unchanged", async () => {
-  const rootDir = tempDirs.make("o-discord-sdk-");
+  const rootDir = tempDirs.make("aurotrone-discord-sdk-");
   const outputPath = path.join(rootDir, "embedded-app-sdk.mjs");
   const build = vi.fn(async () => ({ outputFiles: [{ text: "export const sdk = true;\n" }] }));
 
@@ -108,11 +108,11 @@ it("keeps browser manifest producers early while deferring selected isolated hoo
         release: { publishToNpm: true },
         assetScripts: {
           build: "node build.mjs",
-          ...(id === "manifest-writer" ? { buildOutputs: ["dist/o.plugin.json"] } : {}),
+          ...(id === "manifest-writer" ? { buildOutputs: ["dist/aurotrone.plugin.json"] } : {}),
         },
       },
     });
-    writePlugin("o.plugin.json", { id: `${id}-alias` });
+    writePlugin("aurotrone.plugin.json", { id: `${id}-alias` });
     writePlugin("index.ts", "export {};\n");
   }
   git(rootDir, "init", "--quiet");
@@ -164,18 +164,18 @@ it("keeps package hook progress off the packager's machine-readable stdout", () 
         "-e",
         `const { runBundledPluginAssetHooks } = await import(${JSON.stringify(assetsUrl)});
 await runBundledPluginAssetHooks({ phase: "package", rootDir: ${JSON.stringify(rootDir)} });
-process.stdout.write("/out/o.tgz\\n");`,
+process.stdout.write("/out/aurotrone.tgz\\n");`,
       ],
       { encoding: "utf8" },
     );
 
   const skipped = runPackagePhase();
-  expect(skipped).toMatchObject({ status: 0, stdout: "/out/o.tgz\n" });
+  expect(skipped).toMatchObject({ status: 0, stdout: "/out/aurotrone.tgz\n" });
   expect(skipped.stderr).toContain("No bundled plugin asset package hooks; skipping.");
 
   write("dist/extensions/canvas/package.json", { name: "@aurotrone/canvas" });
   const packaged = runPackagePhase();
-  expect(packaged).toMatchObject({ status: 0, stdout: "/out/o.tgz\n" });
+  expect(packaged).toMatchObject({ status: 0, stdout: "/out/aurotrone.tgz\n" });
   expect(packaged.stderr).toContain("[canvas] package: node scripts/package-runtime.mjs");
   expect(packaged.stderr).toContain("hook stdout");
   expect(packaged.stderr).toContain("hook stderr");

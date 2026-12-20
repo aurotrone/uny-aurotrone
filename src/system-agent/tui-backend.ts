@@ -353,7 +353,7 @@ async function runSetupHandoff(
     handoff.target !== "gateway"
   ) {
     runtime.error(
-      "Setup cannot replace the inference route powering O. Exit and run `aurotrone onboard`, then start Aurotrone again.",
+      "Setup cannot replace the inference route powering Aurotrone. Exit and run `aurotrone onboard`, then start Aurotrone again.",
     );
     return;
   }

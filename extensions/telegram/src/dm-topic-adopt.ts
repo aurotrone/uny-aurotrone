@@ -1,7 +1,7 @@
 import type { Message } from "grammy/types";
-import { pruneMapToMaxSize } from "o/plugin-sdk/collection-runtime";
-import { parseStrictPositiveInteger } from "o/plugin-sdk/number-runtime";
-import { createSubsystemLogger } from "o/plugin-sdk/runtime-env";
+import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
+import { parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
 
 const TELEGRAM_DM_TOPIC_ADOPT_WINDOW_SEC = 3;
 const TELEGRAM_DM_TOPIC_ADOPT_MAX_ENTRIES = 512;

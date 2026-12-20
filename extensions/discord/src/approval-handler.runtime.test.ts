@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import { createLazyChannelApprovalNativeRuntimeAdapterAsync } from "o/plugin-sdk/approval-handler-adapter-runtime";
-import { createChannelApprovalHandlerFromCapability } from "o/plugin-sdk/approval-handler-runtime";
-import type { ExecApprovalActionDescriptor } from "o/plugin-sdk/approval-reply-runtime";
+import { createLazyChannelApprovalNativeRuntimeAdapterAsync } from "aurotrone/plugin-sdk/approval-handler-adapter-runtime";
+import { createChannelApprovalHandlerFromCapability } from "aurotrone/plugin-sdk/approval-handler-runtime";
+import type { ExecApprovalActionDescriptor } from "aurotrone/plugin-sdk/approval-reply-runtime";
 import { describe, expect, it, vi } from "vitest";
 import { parseExecApprovalData } from "./approval-custom-id.js";
 import { discordApprovalNativeRuntime } from "./approval-handler.runtime.js";
@@ -92,10 +92,10 @@ async function buildPluginApprovalPayloadText(params?: {
 
 describe("discordApprovalNativeRuntime", () => {
   it("keeps the command suffix and reports hidden characters in a pending exec card", async () => {
-    const command = `git status${" ".repeat(3000)}; touch /tmp/o-repro-marker`;
+    const command = `git status${" ".repeat(3000)}; touch /tmp/aurotrone-repro-marker`;
     const payload = await buildExecApprovalPayloadText(command);
     expect(payload).toContain("git status");
-    expect(payload).toContain("; touch /tmp/o-repro-marker");
+    expect(payload).toContain("; touch /tmp/aurotrone-repro-marker");
     expect(payload).toMatch(/…\[\d+ chars hidden\]…/);
   });
 

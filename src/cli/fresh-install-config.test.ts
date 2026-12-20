@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ConfigFileSnapshot } from "../config/types.o.js";
+import type { ConfigFileSnapshot } from "../config/types.aurotrone.js";
 import { isUnconfiguredConfigSource, shouldStartLocalOnboarding } from "./fresh-install-config.js";
 
 const interruptedFirstRun = {

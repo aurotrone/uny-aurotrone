@@ -5,7 +5,7 @@ import {
   sqliteStringSet,
 } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
-import type { DB as OAgentKyselyDatabase } from "../state/o-agent-db.generated.js";
+import type { DB as AurotroneAgentKyselyDatabase } from "../state/aurotrone-agent-db.generated.js";
 import { chunkItems } from "../utils/chunk-items.js";
 import type { PersistedPluginModelCatalog } from "./plugin-model-catalog-read.types.js";
 import { stripPluginModelCatalogCredentials } from "./plugin-model-catalog-repair.js";
@@ -15,7 +15,7 @@ export type { PersistedPluginModelCatalog } from "./plugin-model-catalog-read.ty
 export const PLUGIN_MODEL_CATALOG_CACHE_SCOPE = "plugin-model-catalog-v1";
 export const PLUGIN_MODEL_CATALOG_MIGRATION_SCOPE = "plugin-model-catalog-migration-v1";
 
-type PluginModelCatalogDatabase = Pick<OAgentKyselyDatabase, "cache_entries">;
+type PluginModelCatalogDatabase = Pick<AurotroneAgentKyselyDatabase, "cache_entries">;
 const CATALOG_WRITE_BATCH_SIZE = 64;
 const CATALOG_WRITE_BATCH_BYTES = 1024 * 1024;
 

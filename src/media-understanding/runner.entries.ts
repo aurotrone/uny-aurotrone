@@ -22,7 +22,7 @@ import { resolveImageCompressionModelPolicy } from "../agents/image-compression-
 import type { RuntimeMsgContext as MsgContext, TemplateContext } from "../auto-reply/templating.js";
 import { applyTemplate } from "../auto-reply/templating.js";
 import { formatCliCommand } from "../cli/command-format.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import type {
   MediaUnderstandingConfig,
   MediaUnderstandingModelConfig,
@@ -30,7 +30,7 @@ import type {
 import { writeExternalFileWithinRoot } from "../infra/fs-safe.js";
 import { withGuardedFetchRequestAuthority } from "../infra/net/fetch-request-authority.js";
 import { resolveProxyFetchFromEnv } from "../infra/net/proxy-fetch.js";
-import { resolvePreferredOTmpDir } from "../infra/tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
 import { logWarn } from "../logger.js";
 import { ImageOptimizationLimitError } from "../media/image-optimization-error.js";
 import { runFfmpeg } from "../media/media-services.js";
@@ -200,7 +200,7 @@ function formatMissingProviderHint(providerId: string): string {
 export async function runProviderEntry(params: {
   capability: MediaUnderstandingCapability;
   entry: MediaUnderstandingModelConfig;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   attachmentIndex: number;
   cache: MediaAttachmentCache;
   agentId?: string;
@@ -562,7 +562,7 @@ export async function runCliEntry(
   }
   params.assertCurrent?.();
   const outputDir = await fs.mkdtemp(
-    path.join(resolvePreferredOTmpDir(), "o-media-cli-"),
+    path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-media-cli-"),
   );
   try {
     let mediaPath = attachmentPath;

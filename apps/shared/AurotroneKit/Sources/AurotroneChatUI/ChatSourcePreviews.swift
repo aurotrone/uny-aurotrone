@@ -1,6 +1,6 @@
 import Foundation
 import Markdown
-import OKit
+import AurotroneKit
 
 struct ChatSourcePreview: Identifiable, Hashable {
     enum ExcerptKind: Hashable {
@@ -33,7 +33,7 @@ struct ChatSourcePreviewProjector {
     private static let sourceTools = ["web_search", "web_fetch"]
 
     private struct Entry {
-        let message: OChatMessage
+        let message: AurotroneChatMessage
         let links: [URL]
         let results: [Result]
         /// Cards for `links`, built from the same-run rows in `sourceIDs` under the projector's context.
@@ -82,11 +82,11 @@ struct ChatSourcePreviewProjector {
 
     private var entries: [UUID: Entry] = [:]
     private var renderedCandidates: [Candidate: RenderedCandidate] = [:]
-    private var context: OChatSourceContext?
+    private var context: AurotroneChatSourceContext?
 
     mutating func project(
-        _ messages: [OChatMessage],
-        context: OChatSourceContext? = nil) -> [UUID: [ChatSourcePreview]]
+        _ messages: [AurotroneChatMessage],
+        context: AurotroneChatSourceContext? = nil) -> [UUID: [ChatSourcePreview]]
     {
         func namesSourceTool(_ name: String?) -> Bool {
             guard let name = ChatPayloadDecoding.trimmedNonEmptyString(name) else { return false }
@@ -177,7 +177,7 @@ struct ChatSourcePreviewProjector {
     private static func previews(
         links: [URL],
         entries: [Entry],
-        context: OChatSourceContext?,
+        context: AurotroneChatSourceContext?,
         render: (Candidate) -> RenderedCandidate) -> [ChatSourcePreview]
     {
         var cited = Set(links.map(Self.key))
@@ -251,7 +251,7 @@ struct ChatSourcePreviewProjector {
         return previews
     }
 
-    private static func results(in message: OChatMessage, runID: String) -> [Result] {
+    private static func results(in message: AurotroneChatMessage, runID: String) -> [Result] {
         guard message.isError != true, message.stopReason != "error", message.stopReason != "aborted" else { return [] }
         if ["tool", "toolresult", "tool_result"].contains(message.role.lowercased()) {
             let text = ChatMessageVisibleText.displayText(in: message, includeThinking: false)
@@ -328,7 +328,7 @@ struct ChatSourcePreviewProjector {
             candidates: candidates)
     }
 
-    static func citations(in message: OChatMessage) -> [URL] {
+    static func citations(in message: AurotroneChatMessage) -> [URL] {
         let text = ChatMessageVisibleText.visibleText(in: message)
         guard !text.isEmpty, text.utf16.count <= 30000 else { return [] }
         return chatPreviewURLs(in: text).compactMap { Self.url($0.absoluteString) }
@@ -425,9 +425,9 @@ struct ChatSourcePreviewProjector {
         return components.string!
     }
 
-    private static func hasDedicatedCard(_ url: URL, context: OChatSourceContext?) -> Bool {
+    private static func hasDedicatedCard(_ url: URL, context: AurotroneChatSourceContext?) -> Bool {
         if self.isGitHubItem(url) { return true }
-        return OChatSessionLink.parse(url, context: context) != nil
+        return AurotroneChatSessionLink.parse(url, context: context) != nil
     }
 
     private static func isGitHubItem(_ url: URL) -> Bool {

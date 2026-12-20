@@ -1,9 +1,9 @@
 import { expectDefined } from "@aurotrone/normalization-core/expect";
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { collectAttackSurfaceSummaryFindings } from "./audit-extra.summary.js";
 
-async function attackSurface(cfg: OConfig) {
+async function attackSurface(cfg: AurotroneConfig) {
   const findings = await collectAttackSurfaceSummaryFindings(cfg);
   const summary = findings.find((f) => f.checkId === "summary.attack_surface");
   expect(summary).toMatchObject({ checkId: "summary.attack_surface", severity: "info" });
@@ -62,12 +62,12 @@ describe("security audit attack surface summary", () => {
         "hooks.webhooks: enabled",
         "hooks.internal: disabled",
         "browser control: enabled",
-        "trust model: personal assistant (one trusted operator boundary), not hostile multi-tenant on one shared gateway. For mutually untrusted users or organizations, run separate Gateways with separate credentials, ideally under separate OS users or hosts: https://docs.o.ai/gateway/security/trust-model",
+        "trust model: personal assistant (one trusted operator boundary), not hostile multi-tenant on one shared gateway. For mutually untrusted users or organizations, run separate Gateways with separate credentials, ideally under separate OS users or hosts: https://docs.aurotrone.ai/gateway/security/trust-model",
       ].join("\n"),
     );
   });
 
-  it.each<[string, OConfig["plugins"], boolean | undefined, string]>([
+  it.each<[string, AurotroneConfig["plugins"], boolean | undefined, string]>([
     ["allowlist wins", { allow: ["openai"] }, true, "disabled"],
     ["case-insensitive IDs", { allow: ["Browser"] }, undefined, "enabled"],
     ["case-normalized deny wins", { allow: ["browser"], deny: ["BROWSER"] }, true, "disabled"],

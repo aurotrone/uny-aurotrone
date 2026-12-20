@@ -1,15 +1,15 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
-import ai.o.app.MainViewModel
-import ai.o.app.chat.AndroidVoiceNoteRecordingEngine
-import ai.o.app.chat.ChatComposerOwner
-import ai.o.app.chat.ChatMessageContent
-import ai.o.app.chat.VoiceNoteRecorderController
-import ai.o.app.chat.VoiceNoteRecorderState
-import ai.o.app.i18n.nativeString
-import ai.o.app.ui.design.AuroTheme
-import ai.o.app.ui.design.TalkWaveform
-import ai.o.app.ui.design.TalkWaveformPhase
+import ai.aurotrone.app.MainViewModel
+import ai.aurotrone.app.chat.AndroidVoiceNoteRecordingEngine
+import ai.aurotrone.app.chat.ChatComposerOwner
+import ai.aurotrone.app.chat.ChatMessageContent
+import ai.aurotrone.app.chat.VoiceNoteRecorderController
+import ai.aurotrone.app.chat.VoiceNoteRecorderState
+import ai.aurotrone.app.i18n.nativeString
+import ai.aurotrone.app.ui.design.AuroTheme
+import ai.aurotrone.app.ui.design.TalkWaveform
+import ai.aurotrone.app.ui.design.TalkWaveformPhase
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement

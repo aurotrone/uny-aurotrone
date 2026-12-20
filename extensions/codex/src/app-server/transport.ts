@@ -1,6 +1,6 @@
 import { finished } from "node:stream/promises";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { StdioBrokerGeneration } from "o/plugin-sdk/process-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { StdioBrokerGeneration } from "aurotrone/plugin-sdk/process-runtime";
 import { terminateCodexAppServerDescendants } from "./transport-process-containment.js";
 import { waitForCodexAppServerProcessRegistrationCleanup } from "./transport-process-registration.js";
 

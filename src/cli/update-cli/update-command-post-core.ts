@@ -2,7 +2,7 @@ import { spawn, type ChildProcess } from "node:child_process";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { resolveOCliInvocation } from "../../../cli-invocation.mjs";
+import { resolveAurotroneCliInvocation } from "../../../cli-invocation.mjs";
 import { sanitizeTriageUpdateFailure } from "../../commands/triage-update.js";
 import { resolveStateDir } from "../../config/paths.js";
 import {
@@ -333,7 +333,7 @@ export async function continuePostCoreUpdateInFreshProcess(params: {
   };
   const serializedTimeout = handoff.timeout.serialized;
   argv.push("--timeout", serializedTimeout);
-  const resultDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-update-post-core-"));
+  const resultDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-update-post-core-"));
   const resultPath = path.join(resultDir, "plugins.json");
   const installRecordsPath = path.join(resultDir, "plugin-install-records.json");
   const sourceConfigPath = path.join(resultDir, "source-config.json");
@@ -504,7 +504,7 @@ export async function continuePostCoreUpdateInFreshProcess(params: {
       tentativePluginIndex = undefined;
       return { resumed: true, pluginUpdate: result };
     }
-    const invocation = resolveOCliInvocation({
+    const invocation = resolveAurotroneCliInvocation({
       execPath: nodeRunner,
       entryPath,
       execArgv: [],

@@ -5,7 +5,7 @@ import { filterStringRecord } from "@aurotrone/normalization-core/record-coerce"
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import * as temporaryState from "../infra/tmp-o-dir.js";
+import * as temporaryState from "../infra/tmp-aurotrone-dir.js";
 import { mergeGatewayServiceEnv } from "./service-env-merge.js";
 import { buildServiceEnvironment } from "./service-env.js";
 import {
@@ -26,7 +26,7 @@ beforeEach(async () => {
   const root = await fs.realpath(dirs.make("native-operation-"));
   const control = path.join(root, "control");
   await fs.mkdir(control, { mode: 0o700 });
-  vi.spyOn(temporaryState, "resolvePreferredOTmpDir").mockReturnValue(control);
+  vi.spyOn(temporaryState, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
   env = { HOME: root, AUROTRONE_PROFILE: path.basename(root).toLowerCase() };
   entered = createDeferred();
   release = createDeferred();
@@ -109,7 +109,7 @@ it("serializes the same systemd unit across alternate definition homes", async (
 });
 
 const readBinding = () => ({
-  unit: "o-gateway.service",
+  unit: "aurotrone-gateway.service",
   managerUid: 1000,
   destination: ":1.0",
   verify: vi.fn(),
@@ -124,7 +124,7 @@ it.each([false, true])("retains nested reads: installed=%s", async (installed) =
   }
   const inspectionEnv = installed
     ? mergeGatewayServiceEnv(env, {
-        programArguments: [process.execPath, "/opt/o/o.mjs", "gateway"],
+        programArguments: [process.execPath, "/opt/aurotrone/aurotrone.mjs", "gateway"],
         environment: filterStringRecord(
           buildServiceEnvironment({ env, port: 18789, platform: "linux" }),
         ),

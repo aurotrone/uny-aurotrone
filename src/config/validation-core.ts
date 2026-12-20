@@ -44,7 +44,7 @@ import { findLegacyConfigRuleIssues } from "./legacy.shared.js";
 import { materializeRuntimeConfig } from "./materialize.js";
 import { createModelPolicyRefValidator } from "./model-policy-ref.js";
 import { isBuiltInModelProviderOverlayId } from "./model-provider-overlay-ids.js";
-import type { ConfigValidationIssue, OConfig } from "./types.js";
+import type { ConfigValidationIssue, AurotroneConfig } from "./types.js";
 import { collectRawBundledChannelConfigIssues } from "./validation-channel-rules.js";
 import {
   collectUnsupportedSecretRefPolicyIssues,
@@ -52,10 +52,10 @@ import {
   mergeUnsupportedMutableSecretRefIssues,
   withConfigIssuePath,
 } from "./validation-issues.js";
-import { OSchema } from "./zod-schema.js";
+import { AurotroneSchema } from "./zod-schema.js";
 import { McpServerNameSchema, NodeHostMcpServerNameSchema } from "./zod-schema.root-support.js";
 
-export function collectRedactPatternWarnings(config: OConfig): ConfigValidationIssue[] {
+export function collectRedactPatternWarnings(config: AurotroneConfig): ConfigValidationIssue[] {
   const patterns = config.logging?.redactPatterns;
   if (!Array.isArray(patterns)) {
     return [];
@@ -80,7 +80,7 @@ export function collectRedactPatternWarnings(config: OConfig): ConfigValidationI
   return warnings;
 }
 
-export function collectDeniedWritePatchWarnings(config: OConfig): ConfigValidationIssue[] {
+export function collectDeniedWritePatchWarnings(config: AurotroneConfig): ConfigValidationIssue[] {
   const warnings: ConfigValidationIssue[] = [];
   const visit = (value: unknown, segments: string[]): void => {
     if (Array.isArray(value)) {
@@ -132,7 +132,7 @@ export function collectDeniedWritePatchWarnings(config: OConfig): ConfigValidati
   return warnings;
 }
 
-function materializeBundledModelProviderOverlays(config: OConfig): OConfig {
+function materializeBundledModelProviderOverlays(config: AurotroneConfig): AurotroneConfig {
   const providers = config.models?.providers;
   if (!providers) {
     return config;
@@ -229,7 +229,7 @@ function createIdentityAvatarIssue(
 }
 
 function validateIdentityAvatar(
-  config: OConfig,
+  config: AurotroneConfig,
   env?: NodeJS.ProcessEnv,
 ): ConfigValidationIssue[] {
   const agents = listAgentEntriesWithSource(config);
@@ -266,7 +266,7 @@ function validateIdentityAvatar(
   return issues;
 }
 
-function validateGatewayTailscaleBind(config: OConfig): ConfigValidationIssue[] {
+function validateGatewayTailscaleBind(config: AurotroneConfig): ConfigValidationIssue[] {
   const tailscaleMode = config.gateway?.tailscale?.mode ?? "off";
   if (tailscaleMode !== "serve" && tailscaleMode !== "funnel") {
     return [];
@@ -293,7 +293,7 @@ function validateGatewayTailscaleBind(config: OConfig): ConfigValidationIssue[] 
   ];
 }
 
-function validateGatewayTailscaleAuth(config: OConfig): ConfigValidationIssue[] {
+function validateGatewayTailscaleAuth(config: AurotroneConfig): ConfigValidationIssue[] {
   const tailscaleMode = config.gateway?.tailscale?.mode ?? "off";
   if (!isUnsafeGatewayTailscaleNoAuth({ authMode: config.gateway?.auth?.mode, tailscaleMode })) {
     return [];
@@ -306,7 +306,7 @@ function validateGatewayTailscaleAuth(config: OConfig): ConfigValidationIssue[] 
   ];
 }
 
-function collectModelPolicyAllowIssues(config: OConfig): ConfigValidationIssue[] {
+function collectModelPolicyAllowIssues(config: AurotroneConfig): ConfigValidationIssue[] {
   const issues: ConfigValidationIssue[] = [];
   const defaultModels = config.agents?.defaults?.models;
   const validateRefs = (
@@ -364,7 +364,7 @@ function collectModelPolicyAllowIssues(config: OConfig): ConfigValidationIssue[]
 }
 
 function collectSandboxContainerEnvIssues(
-  config: OConfig,
+  config: AurotroneConfig,
   sourceRaw?: unknown,
 ): ConfigValidationIssue[] {
   const agents = listAgentEntriesWithSource(config);
@@ -449,7 +449,7 @@ export function validateConfigObjectRaw(
     env?: NodeJS.ProcessEnv;
     homedir?: () => string;
   },
-): { ok: true; config: OConfig } | { ok: false; issues: ConfigValidationIssue[] } {
+): { ok: true; config: AurotroneConfig } | { ok: false; issues: ConfigValidationIssue[] } {
   const normalizedRaw = stripPreservedLegacyRootKeysForValidation(
     applyImplicitAgentRosterDefaults(raw),
     opts?.preservedLegacyRootKeys,
@@ -471,7 +471,7 @@ export function validateConfigObjectRaw(
     return { ok: false, issues: senderPolicyIssues };
   }
   const policyIssues = collectUnsupportedSecretRefPolicyIssues(normalizedRaw);
-  const validated = OSchema.safeParse(normalizedRaw);
+  const validated = AurotroneSchema.safeParse(normalizedRaw);
   if (!validated.success || mcpServerNameIssues.length > 0) {
     const schemaIssues = validated.success
       ? mcpServerNameIssues
@@ -481,7 +481,7 @@ export function validateConfigObjectRaw(
       issues: mergeUnsupportedMutableSecretRefIssues(policyIssues, schemaIssues),
     };
   }
-  const parsedConfig = validated.data as OConfig;
+  const parsedConfig = validated.data as AurotroneConfig;
   const validatedConfig = attachAgentListProjection(
     materializeBundledModelProviderOverlays(parsedConfig),
   );
@@ -533,7 +533,7 @@ export function validateConfigObject(
   opts?: {
     sourceRaw?: unknown;
   },
-): { ok: true; config: OConfig } | { ok: false; issues: ConfigValidationIssue[] } {
+): { ok: true; config: AurotroneConfig } | { ok: false; issues: ConfigValidationIssue[] } {
   const result = validateConfigObjectRaw(raw, opts);
   if (!result.ok) {
     return result;

@@ -15,7 +15,7 @@ import {
   resolveCliRuntimeCanonicalProvider,
 } from "../cli-backends.js";
 import { claudeCliSessionTranscriptHasContent } from "../command/attempt-execution.helpers.js";
-import { stripOMcpToolPrefix } from "../tool-display-call.js";
+import { stripAurotroneMcpToolPrefix } from "../tool-display-call.js";
 import { createRuntimeToolMatcher } from "../tool-policy-match.js";
 import { normalizeToolPolicyName } from "../tool-policy.js";
 import { isToolResultError } from "../tool-result-error.js";
@@ -148,7 +148,7 @@ export async function runEmbeddedAgentViaCliBackendIfEligible(
     : {
         ...(exact
           ? { toolsAllow: exactToolGrant(toolsAllow) }
-          : { cliToolAvailability: { native: [], Aurotrone: toolsAllow } }),
+          : { cliToolAvailability: { native: [], openAuro: toolsAllow } }),
         requireExplicitMessageTarget: true,
       };
   const onAgentToolResult = params.onAgentToolResult;
@@ -180,7 +180,7 @@ export async function runEmbeddedAgentViaCliBackendIfEligible(
     if (!rawName) {
       return;
     }
-    const toolName = normalizeToolPolicyName(stripOMcpToolPrefix(rawName));
+    const toolName = normalizeToolPolicyName(stripAurotroneMcpToolPrefix(rawName));
     const toolCallId = typeof evt.data.toolCallId === "string" ? evt.data.toolCallId : undefined;
     if (phase === "start") {
       transcript?.noteToolEvent({

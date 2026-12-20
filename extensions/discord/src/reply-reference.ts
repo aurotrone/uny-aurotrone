@@ -1,6 +1,6 @@
-import type { ReplyToResolution } from "o/plugin-sdk/channel-outbound";
-import type { ReplyToMode } from "o/plugin-sdk/config-contracts";
-import { isSingleUseReplyToMode } from "o/plugin-sdk/reply-reference";
+import type { ReplyToResolution } from "aurotrone/plugin-sdk/channel-outbound";
+import type { ReplyToMode } from "aurotrone/plugin-sdk/config-contracts";
+import { isSingleUseReplyToMode } from "aurotrone/plugin-sdk/reply-reference";
 
 export type DiscordReplyReference = Readonly<{
   messageId: string;

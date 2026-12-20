@@ -13,12 +13,12 @@ describe("changed path facts", () => {
       ["packages/gateway-client/src/client.ts", "package"],
       ["extensions/slack/src/index.ts", "extension"],
       ["ui/src/app.ts", "ui"],
-      ["apps/macos/Sources/O/AppDelegate.swift", "app"],
+      ["apps/macos/Sources/Aurotrone/AppDelegate.swift", "app"],
       ["test/scripts/changed-lanes.test.ts", "rootTest"],
       ["test-fixtures/sample.ts", "testFixture"],
       ["scripts/check-changed.mjs", "rootTooling"],
-      [".agents/skills/o-pr-maintainer/scripts/github-activity.sh", "rootTooling"],
-      [".agents/skills/o-pr-maintainer/SKILL.md", "docs"],
+      [".agents/skills/aurotrone-pr-maintainer/scripts/github-activity.sh", "rootTooling"],
+      [".agents/skills/aurotrone-pr-maintainer/SKILL.md", "docs"],
       [".agents/skills/unknown/controller/run.mjs", "unknown"],
       [".github/workflows/ci.yml", "rootTooling"],
       ["config/env-var-count-budget.txt", "rootTooling"],
@@ -53,7 +53,7 @@ describe("changed path facts", () => {
       isTestOnly: true,
       isNativeOnly: false,
     });
-    expect(getChangedPathFacts("apps/shared/OKit/Sources/Foo.swift")).toMatchObject({
+    expect(getChangedPathFacts("apps/shared/AurotroneKit/Sources/Foo.swift")).toMatchObject({
       surface: "app",
       isChangedLaneTest: false,
       isTestOnly: false,

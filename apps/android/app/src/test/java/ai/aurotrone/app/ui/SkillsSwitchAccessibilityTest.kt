@@ -1,13 +1,13 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.MainViewModel
-import ai.o.app.NodeApp
-import ai.o.app.NodeRuntime
-import ai.o.app.NodeRuntimeGatewayTestFixture
-import ai.o.app.NodeRuntimeMode
-import ai.o.app.SecurePrefs
-import ai.o.app.bindNodeRuntimeTestFixture
-import ai.o.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.MainViewModel
+import ai.aurotrone.app.NodeApp
+import ai.aurotrone.app.NodeRuntime
+import ai.aurotrone.app.NodeRuntimeGatewayTestFixture
+import ai.aurotrone.app.NodeRuntimeMode
+import ai.aurotrone.app.SecurePrefs
+import ai.aurotrone.app.bindNodeRuntimeTestFixture
+import ai.aurotrone.app.ui.design.AuroDesignTheme
 import android.content.Context
 import android.os.Looper
 import androidx.compose.runtime.mutableStateOf
@@ -81,9 +81,9 @@ class SkillsSwitchAccessibilityTest {
         "skills.status" -> {
           """
           {"skills":[
-            {"skillKey":"alpha","name":"Alpha skill","source":"o-managed",
+            {"skillKey":"alpha","name":"Alpha skill","source":"aurotrone-managed",
              "disabled":${!alphaEnabled.get()},"eligible":true},
-            {"skillKey":"beta","name":"Beta skill","source":"o-managed",
+            {"skillKey":"beta","name":"Beta skill","source":"aurotrone-managed",
              "disabled":${!betaEnabled.get()},"eligible":true}
           ]}
           """.trimIndent()

@@ -18,7 +18,7 @@ it.each([
 ])(
   "admits the selected --beta target with $cold cold, $beta beta, $strict strict, $project project, $archive archive",
   async (testCase) => {
-    const root = mkdtempSync(join(tmpdir(), "o-install-beta-"));
+    const root = mkdtempSync(join(tmpdir(), "aurotrone-install-beta-"));
     const latest = "2026.10.9";
     const beta = "2026.10.10-beta.5";
     const floor = ">=24.22.1 <25 || >=26.12.1";
@@ -92,14 +92,14 @@ it.each([
           `
       source "$INSTALLER"
       bootstrap_gum_temp() { :; }; print_installer_banner() { :; }; print_gum_status() { :; }
-      detect_os_or_die() { OS=macos; }; detect_o_checkout() { return 1; }
-      check_existing_o() { return 1; }
+      detect_os_or_die() { OS=macos; }; detect_aurotrone_checkout() { return 1; }
+      check_existing_aurotrone() { return 1; }
       promote_supported_node_binary() { return 1; }
       install_homebrew() { :; }
       install_node() { echo 'PROVISION_NODE'; export PATH="$FIXTURE_BIN:/usr/bin:/bin"; hash -r; }
       check_git() { return 0; }; fix_npm_permissions() { :; }
       prepare_git_wrapper_backup_for_npm() { :; }
-      install_o_npm() { printf 'ACTUAL_INSTALL_SPEC=%s\\n' "$1"; exit 86; }
+      install_aurotrone_npm() { printf 'ACTUAL_INSTALL_SPEC=%s\\n' "$1"; exit 86; }
       parse_args --install-method npm --beta --no-onboard --no-prompt
       configure_verbose
       main
@@ -140,7 +140,7 @@ it.each([
         expect(output).not.toContain("ACTUAL_INSTALL_SPEC=");
       } else {
         expect(output).toContain(
-          `ACTUAL_INSTALL_SPEC=o@${testCase.beta && !testCase.archive ? beta : "latest"}`,
+          `ACTUAL_INSTALL_SPEC=aurotrone@${testCase.beta && !testCase.archive ? beta : "latest"}`,
         );
       }
       expect(projectRequests).toEqual([]);

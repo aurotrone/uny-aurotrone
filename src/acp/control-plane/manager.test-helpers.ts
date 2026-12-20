@@ -6,13 +6,13 @@ import type {
 } from "@aurotrone/acp-core/runtime/types";
 import { afterEach, beforeEach, expect, vi } from "vitest";
 import { prepareSystemAgentRunAdmission } from "../../agents/admitted-run-context.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import type { AcpSessionRuntimeOptions, SessionAcpMeta } from "../../config/sessions/types.js";
 import { deleteTestEnvValue, setTestEnvValue } from "../../test-utils/env.js";
 import { resetAcpActiveTurnsForTests } from "./active-turns.test-support.js";
 import { resolveAcpSessionTarget } from "./manager.utils.js";
 
-export type { AcpRuntime, OConfig, SessionAcpMeta };
+export type { AcpRuntime, AurotroneConfig, SessionAcpMeta };
 type MutableMeta = { currentMeta: SessionAcpMeta | undefined };
 
 type AcpMetaUpsertInput = Parameters<
@@ -212,7 +212,7 @@ export function mockMutableSession(sessionKey: string, state: MutableMeta) {
 export function managerFixture(
   sessionKey: string,
   meta = readySessionMeta(),
-  cfg: OConfig = baseCfg,
+  cfg: AurotroneConfig = baseCfg,
 ) {
   const runtimeState = createRuntime();
   hoisted.requireAcpRuntimeBackendMock.mockReturnValue({

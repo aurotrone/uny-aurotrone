@@ -2,7 +2,7 @@
 
 ## Install
 
-- macOS and Linux Homebrew formula: `brew install aarav/tap/codexbar`
+- macOS and Linux Homebrew formula: `brew install aurotrone/tap/codexbar`
 - Linux AUR package: `yay -S codexbar-cli`
 - macOS and Linux tarballs: [CodexBar releases](https://github.com/aurotrone/CodexBar/releases)
 - macOS app: Preferences -> Advanced -> Install CLI

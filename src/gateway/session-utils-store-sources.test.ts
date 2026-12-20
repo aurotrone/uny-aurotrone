@@ -11,30 +11,30 @@ import {
 } from "../../test/helpers/promise.js";
 import { waitForGate } from "../agents/entered-gate.test-support.js";
 import * as transcriptWorkers from "../config/sessions/session-transcript-worker-resources.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { readGatewayLockProcessNamespace } from "../infra/gateway-lock-payload.js";
 import { acquireGatewayStateOwner } from "../infra/gateway-state-owner.js";
-import * as registryListing from "../state/o-agent-db-registry-listing.js";
-import { invalidateRegisteredAgentDatabasesMemo } from "../state/o-agent-db-registry-listing.js";
+import * as registryListing from "../state/aurotrone-agent-db-registry-listing.js";
+import { invalidateRegisteredAgentDatabasesMemo } from "../state/aurotrone-agent-db-registry-listing.js";
 import {
-  registerOAgentDatabase,
-  unregisterOAgentDatabase,
-} from "../state/o-agent-db-registry.js";
+  registerAurotroneAgentDatabase,
+  unregisterAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db-registry.js";
 import {
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseByPathAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseByPathAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 const { observedDirectories, releasedDirectories } = vi.hoisted(() => ({
   observedDirectories: [] as Array<{
     directory: string;
@@ -64,9 +64,9 @@ import { prepareGatewaySessionStoreReadSourcesAsync as prepareSourcesAsync } fro
 
 const linkType = process.platform === "win32" ? "junction" : "dir";
 type SourceParams = Parameters<typeof prepareSourcesAsync>[0];
-let state: OTestState;
+let state: AurotroneTestState;
 const withState = (run: () => Promise<void>) =>
-  withOTestState({ scenario: "minimal" }, async (fixture) => {
+  withAurotroneTestState({ scenario: "minimal" }, async (fixture) => {
     state = fixture;
     try {
       await run();
@@ -77,9 +77,9 @@ const withState = (run: () => Promise<void>) =>
   });
 const defaults = { systemAgent: { agentId: "main" }, sessionStore: { agentId: "main" } };
 function config(
-  entries: NonNullable<NonNullable<OConfig["agents"]>["entries"]>,
+  entries: NonNullable<NonNullable<AurotroneConfig["agents"]>["entries"]>,
   store?: string,
-): OConfig {
+): AurotroneConfig {
   return {
     agents: { ownership: "explicit", entries, ...(store ? { defaults } : {}) },
     ...(store ? { session: { store } } : {}),
@@ -91,10 +91,10 @@ const source = ({ agentId, path: storePath }: { agentId: string; path: string })
 });
 function sourceParams(
   currentSource: SourceParams["currentSource"],
-  cfg: OConfig = config({ main: {} }),
+  cfg: AurotroneConfig = config({ main: {} }),
   env = state.env,
 ): SourceParams {
-  return { cfg, currentSource, env, registryPath: openOStateDatabase().path };
+  return { cfg, currentSource, env, registryPath: openAurotroneStateDatabase().path };
 }
 function expectRegistered(
   prepared: Awaited<ReturnType<typeof prepareSourcesAsync>>,
@@ -107,7 +107,7 @@ function expectRegistered(
 const sourcesOf = (prepared: Awaited<ReturnType<typeof prepareSourcesAsync>>) =>
   resolveSources(expectDefined(prepared.request, "source routing request")).sources;
 function mainSources() {
-  const main = openOAgentDatabase({ agentId: "main", env: state.env });
+  const main = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
   return { main, params: sourceParams(source(main)) };
 }
 
@@ -139,9 +139,9 @@ function replaceAlias(alias: string, replacement: string) {
 function holdRegistryRead() {
   const entered = createDeferred();
   const resume = createDeferred();
-  const prepare = registryListing.prepareOAgentDatabaseRegistrySnapshotRead;
+  const prepare = registryListing.prepareAurotroneAgentDatabaseRegistrySnapshotRead;
   const spy = vi
-    .spyOn(registryListing, "prepareOAgentDatabaseRegistrySnapshotRead")
+    .spyOn(registryListing, "prepareAurotroneAgentDatabaseRegistrySnapshotRead")
     .mockImplementation((...args) => {
       const prepared = prepare(...args);
       return {
@@ -180,7 +180,7 @@ it.each([false, true])(
       const fixedStore = (agentId: string) =>
         path.join(storeDir, `shared${agentId === "main" ? "" : `.${agentId}`}.sqlite`);
       const openStore = (agentId: string) =>
-        openOAgentDatabase({
+        openAurotroneAgentDatabase({
           agentId,
           env: state.env,
           ...(fixed ? { path: fixedStore(agentId) } : {}),
@@ -232,7 +232,7 @@ it("binds source addresses before asynchronous callers yield", async () => {
   await withState(async () => {
     const { main } = mainSources();
     const currentSource = source(main);
-    const cfg: OConfig = { agents: { entries: { main: {} } } };
+    const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
     const env = { ...state.env };
     const pending = prepareSourcesAsync(sourceParams(currentSource, cfg, env));
 
@@ -242,7 +242,7 @@ it("binds source addresses before asynchronous callers yield", async () => {
 
     const prepared = await pending;
     const request = expectDefined(prepared.request, "source routing request");
-    invalidateRegisteredAgentDatabasesMemo({ path: openOStateDatabase().path });
+    invalidateRegisteredAgentDatabasesMemo({ path: openAurotroneStateDatabase().path });
     expect(resolveSources(request).sources.main).toEqual([currentSource]);
     expect(request.env.AUROTRONE_STATE_DIR).toBe(state.env.AUROTRONE_STATE_DIR);
   });
@@ -255,7 +255,7 @@ it("omits a replaced missing parent from worker source selection", async () => {
     fs.mkdirSync(replacement);
     fs.mkdirSync(parent);
     const currentSource = { agentId: "main", path: path.join(parent, "sessions.sqlite") };
-    const registryPath = openOStateDatabase().path;
+    const registryPath = openAurotroneStateDatabase().path;
     const prepared = await prepareSourcesAsync(
       sourceParams(currentSource, { session: { store: currentSource.path } }),
     );
@@ -276,7 +276,7 @@ it("captures fixed, missing, and retired routing without main-thread SQL", async
       path.join(storeDir, "shared.json"),
     );
     const open = (agentId: string, storePath: string) =>
-      openOAgentDatabase({ agentId, env: state.env, path: storePath });
+      openAurotroneAgentDatabase({ agentId, env: state.env, path: storePath });
     const main = open("main", path.join(storeDir, "shared.sqlite"));
     const ops = open("ops", path.join(storeDir, "shared.ops.sqlite"));
     const retired = open("retired", state.path("retired-location", "history.sqlite"));
@@ -284,8 +284,8 @@ it("captures fixed, missing, and retired routing without main-thread SQL", async
     const params = sourceParams(currentSource, cfg);
     const registryPath = params.registryPath;
     invalidateRegisteredAgentDatabasesMemo({ path: registryPath });
-    await closeOAgentDatabasesAsync();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneAgentDatabasesAsync();
+    await closeAurotroneStateDatabaseAsync();
     const sql = observeMainThreadSql();
     let prepared: Awaited<ReturnType<typeof prepareSourcesAsync>>;
     try {
@@ -318,7 +318,7 @@ it.each([false, true])(
         { main: {}, blocked: {} },
         path.join(storeDir, "{agentId}", "history.json"),
       );
-      const main = openOAgentDatabase({
+      const main = openAurotroneAgentDatabase({
         agentId: "main",
         env: state.env,
         path: path.join(storeDir, "main", "history.sqlite"),
@@ -355,7 +355,7 @@ it("retains source preparation until directory or registry ownership changes", a
   await withState(async () => {
     expect(isMainThread).toBe(true);
     const gateway = acquireGatewayStateOwner({
-      databasePath: resolveOStateSqlitePath(state.env),
+      databasePath: resolveAurotroneStateSqlitePath(state.env),
       payload: {
         pid: process.pid,
         createdAt: new Date().toISOString(),
@@ -440,7 +440,7 @@ it("retains source preparation until directory or registry ownership changes", a
       expect(releasedDirectories).not.toContain(path.dirname(alias));
     } finally {
       try {
-        await closeOAgentDatabasesAsync();
+        await closeAurotroneAgentDatabasesAsync();
       } finally {
         gateway.release();
       }
@@ -453,11 +453,11 @@ it("reuses shared watches, prunes retired sources, and closes only with its stat
     const { main, params } = mainSources();
     const prepared = await prepareSourcesAsync(params);
     releasedDirectories.length = 0;
-    const other = openOStateDatabase({ path: state.path("other-state", "state.sqlite") });
-    await closeOStateDatabaseByPathAsync(other.path);
+    const other = openAurotroneStateDatabase({ path: state.path("other-state", "state.sqlite") });
+    await closeAurotroneStateDatabaseByPathAsync(other.path);
     expect((await prepareSourcesAsync(params)).request).toBe(prepared.request);
     expect(releasedDirectories).toEqual([]);
-    const ops = openOAgentDatabase({
+    const ops = openAurotroneAgentDatabase({
       agentId: "ops",
       env: state.env,
       path: state.path("retired-watch", "ops.sqlite"),
@@ -465,7 +465,7 @@ it("reuses shared watches, prunes retired sources, and closes only with its stat
     const registered = await prepareSourcesAsync(params);
     expectRegistered(registered, ops);
     expect(releasedDirectories).toEqual([]);
-    unregisterOAgentDatabase({ agentId: "ops", path: ops.path, env: state.env });
+    unregisterAurotroneAgentDatabase({ agentId: "ops", path: ops.path, env: state.env });
     const refreshed = await prepareSourcesAsync(params);
     expect(refreshed.request?.registeredDatabases.some((entry) => entry.agentId === "ops")).toBe(
       false,
@@ -475,7 +475,7 @@ it("reuses shared watches, prunes retired sources, and closes only with its stat
         (entry) => entry.active && entry.directory === path.dirname(ops.path),
       ),
     ).toBe(false);
-    await closeOStateDatabaseByPathAsync(params.registryPath);
+    await closeAurotroneStateDatabaseByPathAsync(params.registryPath);
     expect(
       observedDirectories.some(
         (entry) => entry.active && entry.directory === path.dirname(main.path),
@@ -528,7 +528,7 @@ it.each(["inventory", "registry", "registered-extension", "validation"] as const
       const registry =
         phase === "registry"
           ? gate.spy
-          : vi.spyOn(registryListing, "prepareOAgentDatabaseRegistrySnapshotRead");
+          : vi.spyOn(registryListing, "prepareAurotroneAgentDatabaseRegistrySnapshotRead");
       const preparations =
         phase === "registry"
           ? vi.spyOn(transcriptWorkers, "prepareSessionStoreCandidatesInWorker")
@@ -544,7 +544,7 @@ it.each(["inventory", "registry", "registered-extension", "validation"] as const
         if (phase === "validation") {
           notifyAlias(params.currentSource.path);
         }
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
         const observationCount = observedDirectories.length;
         const registryCount = registry.mock.calls.length;
         const preparationCount = preparations.mock.calls.length;
@@ -578,13 +578,13 @@ it.each(process.platform === "win32" ? ["renewed", "added"] : ["renewed", "added
       try {
         await awaitGateBeforeSettlement(entered.promise, pending, "Registry read not reached");
         if (change === "added") {
-          openOAgentDatabase({ agentId: "added", env: state.env });
+          openAurotroneAgentDatabase({ agentId: "added", env: state.env });
         } else {
           if (change === "replaced") {
             fs.copyFileSync(main.path, `${main.path}.replacement`);
             fs.renameSync(`${main.path}.replacement`, main.path);
           }
-          registerOAgentDatabase({
+          registerAurotroneAgentDatabase({
             agentId: "main",
             path: main.path,
             env: state.env,

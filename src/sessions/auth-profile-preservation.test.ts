@@ -5,9 +5,9 @@ import { prepareSharedAuthStoreOwnership } from "../agents/auth-profiles/path-re
 import { saveAuthProfileStore } from "../agents/auth-profiles/store-runtime.js";
 import * as authStore from "../agents/auth-profiles/store.js";
 import type { SessionEntry } from "../config/sessions.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createPluginManifestRecordFixture } from "../plugins/plugin-metadata.test-support.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   applyModelOverrideWithAuthProfileCompatibility as applyOverride,
   shouldPreserveSessionAuthProfileOverride as shouldPreserve,
@@ -18,7 +18,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 beforeAll(() => prepareSharedAuthStoreOwnership());
 afterEach(() => vi.restoreAllMocks());
 
-function profileConfig(provider: string, id = "team:prod"): OConfig {
+function profileConfig(provider: string, id = "team:prod"): AurotroneConfig {
   return { auth: { profiles: { [id]: { provider, mode: "api_key" } } } };
 }
 
@@ -81,7 +81,7 @@ it.each([
         },
         ...profileConfig(credentialProvider),
       },
-      agentDir: tempDirs.make("o-endpoint-profile-pin-"),
+      agentDir: tempDirs.make("aurotrone-endpoint-profile-pin-"),
       entry: { ...entry, authProfileOverride: "team:prod" },
       currentProvider: "arcee",
       provider: "arcee",
@@ -96,7 +96,7 @@ it("uses a missing ordinary profile's provider prefix", () => {
 });
 
 it("uses the recorded provider for an arbitrary stored profile id", () => {
-  const agentDir = tempDirs.make("o-auth-profile-preservation-");
+  const agentDir = tempDirs.make("aurotrone-auth-profile-preservation-");
   saveAuthProfileStore(
     {
       version: 1,
@@ -113,7 +113,7 @@ it("uses the recorded provider for an arbitrary stored profile id", () => {
 it.each(["openai", "anthropic"])(
   "retains a missing personal pin only when the selected provider %s is compatible",
   async (provider) => {
-    await withOTestState({ layout: "state-only" }, async (state) => {
+    await withAurotroneTestState({ layout: "state-only" }, async (state) => {
       await prepareSharedAuthStoreOwnership(state.env);
       const personalId = `personal:${randomUUID()}:${randomUUID()}`;
       const sessionEntry: SessionEntry = {
@@ -150,7 +150,7 @@ it("clears an incompatible auth profile when resetting to a cross-provider defau
   const result = applyOverride({
     ...defaults,
     cfg: profileConfig("openai"),
-    agentDir: tempDirs.make("o-auth-profile-default-"),
+    agentDir: tempDirs.make("aurotrone-auth-profile-default-"),
     entry: sessionEntry,
     selection: { provider: "anthropic", model: "claude-opus-4-6", isDefault: true },
   });

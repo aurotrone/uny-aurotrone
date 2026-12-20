@@ -22,7 +22,7 @@ import * as reconcile from "../config/sessions/session-transcript-reconcile.js";
 import type { SessionTranscriptHistoryWorkerInput } from "../config/sessions/session-transcript-worker.types.js";
 import { normalizeStoreSessionKey } from "../config/sessions/store-entry.js";
 import { DEFAULT_WORKER_PENDING_TASKS } from "../infra/worker-task-capacity.js";
-import * as stateContext from "../state/o-state-worker-context.js";
+import * as stateContext from "../state/aurotrone-state-worker-context.js";
 import * as storeSources from "./session-utils-store-sources.js";
 
 const { runWorker, readerAdmitted } = vi.hoisted(() => ({
@@ -82,7 +82,7 @@ beforeEach(() => {
       agentId: scope.agentId,
       sessionId: scope.sessionId,
       env: scope.env,
-      path: path.join(path.dirname(scope.storePath), "o-agent.sqlite"),
+      path: path.join(path.dirname(scope.storePath), "aurotrone-agent.sqlite"),
       ownerStorePath: scope.storePath,
       ...(scope.sessionKey ? { sessionKey: normalizeStoreSessionKey(scope.sessionKey) } : {}),
     };
@@ -260,10 +260,10 @@ it.each([false, true])(
     vi.spyOn(storeSources, "prepareGatewaySessionStoreReadSourcesAsync").mockRejectedValue(
       new Error("Auxiliary registry changed during discovery"),
     );
-    const capture = stateContext.captureOStateWorkerContext;
+    const capture = stateContext.captureAurotroneStateWorkerContext;
     const revoked = new Error("primary history owner revoked");
     let workerReturned = false;
-    vi.spyOn(stateContext, "captureOStateWorkerContext").mockImplementation((...args) => {
+    vi.spyOn(stateContext, "captureAurotroneStateWorkerContext").mockImplementation((...args) => {
       const captured = capture(...args);
       return {
         ...captured,
@@ -528,9 +528,9 @@ it.each([
 it.each([false, true])(
   "keeps delta followers and their captured authority separate (deferred error: %s)",
   async (failed) => {
-    const capture = stateContext.captureOStateWorkerContext;
+    const capture = stateContext.captureAurotroneStateWorkerContext;
     const assertions: Array<ReturnType<typeof vi.fn>> = [];
-    vi.spyOn(stateContext, "captureOStateWorkerContext").mockImplementation((...args) => {
+    vi.spyOn(stateContext, "captureAurotroneStateWorkerContext").mockImplementation((...args) => {
       const bound = capture(...args);
       const assertCurrent = vi.fn(bound.admission.assertCurrent);
       assertions.push(assertCurrent);

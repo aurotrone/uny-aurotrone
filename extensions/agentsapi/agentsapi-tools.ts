@@ -1,5 +1,5 @@
 import type { AgentToolParam } from "openai/resources/beta/agents/agents";
-import { resolveStoredSessionPermissionPolicy } from "o/plugin-sdk/agent-harness-attempt-runtime";
+import { resolveStoredSessionPermissionPolicy } from "aurotrone/plugin-sdk/agent-harness-attempt-runtime";
 import {
   applyEmbeddedAttemptToolsAllow,
   buildAgentHookContextChannelFields,
@@ -31,7 +31,7 @@ import {
   type AgentHarnessAttemptParamsV2,
   type AgentHarnessAttemptResult,
   type AnyAgentTool,
-} from "o/plugin-sdk/agent-harness-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   createAgentHarnessToolExecutionBoundaryRegistry,
   collectMessagingMediaUrlsFromRecord,
@@ -45,16 +45,16 @@ import {
   type AgentHarnessMessagingDeliveryFacts,
   type AgentHarnessToolMediaFacts,
   runAgentHarnessToolInvocation,
-} from "o/plugin-sdk/agent-harness-tool-runtime";
-import { validateJsonSchemaValue } from "o/plugin-sdk/json-schema-runtime";
-import { normalizeOpenAIStrictCompatSchema } from "o/plugin-sdk/provider-tools";
-import { asOptionalRecord, isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-tool-runtime";
+import { validateJsonSchemaValue } from "aurotrone/plugin-sdk/json-schema-runtime";
+import { normalizeOpenAIStrictCompatSchema } from "aurotrone/plugin-sdk/provider-tools";
+import { asOptionalRecord, isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   DEFAULT_MAX_LIVE_TOOL_RESULT_CHARS,
   resolveLiveToolResultMaxChars,
   sliceToolResultTextToBudget,
-} from "o/plugin-sdk/text-utility-runtime";
-import { textResult } from "o/plugin-sdk/tool-results";
+} from "aurotrone/plugin-sdk/text-utility-runtime";
+import { textResult } from "aurotrone/plugin-sdk/tool-results";
 import type { AgentsApiFunctionCall, AgentsApiFunctionResult } from "./agentsapi-client.js";
 import { recordAgentsApiToolTranscript } from "./agentsapi-transcript.js";
 
@@ -181,7 +181,7 @@ export async function buildAgentsApiToolSurface(
             includeBaseCodingTools: false,
             includeShellTools: false,
             includeChannelTools: false,
-            includeOTools: true,
+            includeAurotroneTools: true,
             includePluginTools: true,
           },
         },

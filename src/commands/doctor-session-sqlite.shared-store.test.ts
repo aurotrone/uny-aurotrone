@@ -10,22 +10,22 @@ import {
   toDatabaseOptions,
 } from "../config/sessions/session-accessor.sqlite-scope.js";
 import { resolveConfiguredAgentDatabaseTargets } from "../config/sessions/targets.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { migrateLegacyMediaPersistence } from "../infra/state-migrations.media-persistence.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/o-agent-db-contract.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
 import {
-  claimOAgentDatabaseLease,
-  releaseOAgentDatabaseLease,
-} from "../state/o-agent-db-lease.js";
-import { persistAgentSchemaMetadata } from "../state/o-agent-db-metadata-write.js";
+  claimAurotroneAgentDatabaseLease,
+  releaseAurotroneAgentDatabaseLease,
+} from "../state/aurotrone-agent-db-lease.js";
+import { persistAgentSchemaMetadata } from "../state/aurotrone-agent-db-metadata-write.js";
 import {
-  openOAgentDatabase,
-  resolveOAgentSqlitePath,
-} from "../state/o-agent-db.js";
-import { removeCanonicalValidationFromHistoricalAgentFixture } from "../state/o-agent-db.test-support.js";
-import { LEGACY_PARTICIPANTS_SCHEMA } from "../state/o-agent-schema-history.js";
-import { restoreEmptyV21StorageForHistoricalFixture } from "../state/o-agent-schema-v21.test-support.js";
+  openAurotroneAgentDatabase,
+  resolveAurotroneAgentSqlitePath,
+} from "../state/aurotrone-agent-db.js";
+import { removeCanonicalValidationFromHistoricalAgentFixture } from "../state/aurotrone-agent-db.test-support.js";
+import { LEGACY_PARTICIPANTS_SCHEMA } from "../state/aurotrone-agent-schema-history.js";
+import { restoreEmptyV21StorageForHistoricalFixture } from "../state/aurotrone-agent-schema-v21.test-support.js";
 import {
   cleanupSessionStateForTest,
   useSessionStoreTempDirs,
@@ -33,7 +33,7 @@ import {
 import { runDoctorSessionSqlite } from "./doctor-session-sqlite.js";
 import { sessionSqlFixture } from "./doctor-session-sqlite.sql.test-support.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-doctor-canonical-store-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-doctor-canonical-store-");
 
 function doctor(store: Awaited<ReturnType<typeof createStore>>, mode: "recover" | "inspect") {
   return runDoctorSessionSqlite({ cfg: store.cfg, env: store.env, allAgents: true, mode });
@@ -53,7 +53,7 @@ async function createStore() {
   const stateDir = path.join(root, "state");
   const env = { AUROTRONE_STATE_DIR: stateDir };
   const storePath = path.join(root, "custom", "shared.sqlite");
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: { ownership: "explicit", entries: { qa: {} } },
     session: { store: storePath },
   };
@@ -66,7 +66,7 @@ async function createStore() {
   };
   await upsertSessionEntryCore(scope, { sessionId: "doctor-session", updatedAt: 1 });
   const options = toDatabaseOptions(resolveSqliteReadScope(scope));
-  const sqlitePath = resolveOAgentSqlitePath(options);
+  const sqlitePath = resolveAurotroneAgentSqlitePath(options);
   await cleanupSessionStateForTest({ stateDir, rootPath: root });
   return { cfg, env, options, root, scope, sqlitePath, stateDir, storePath };
 }
@@ -105,7 +105,7 @@ async function repairHistoricalSharedStore(store: Awaited<ReturnType<typeof crea
 }
 
 function expectUpgradedSharedStore(store: Awaited<ReturnType<typeof createHistoricalSharedStore>>) {
-  const reopened = openOAgentDatabase(store.options);
+  const reopened = openAurotroneAgentDatabase(store.options);
   const sql = sessionSqlFixture(reopened.db);
   expect(reopened.agentId).toBe("main");
   expect(sql`PRAGMA user_version`.get()?.user_version).toBe(AUROTRONE_AGENT_SCHEMA_VERSION);
@@ -132,7 +132,7 @@ describe("Doctor canonical session SQLite targets", () => {
   it("fences live writers before recovering the physical shared owner", async () => {
     const store = await createHistoricalSharedStore();
     const before = fs.readFileSync(store.sqlitePath);
-    const lease = claimOAgentDatabaseLease({
+    const lease = claimAurotroneAgentDatabaseLease({
       agentId: "main",
       path: store.sqlitePath,
       env: store.env,
@@ -150,11 +150,11 @@ describe("Doctor canonical session SQLite targets", () => {
       );
       expect(fs.readFileSync(store.sqlitePath)).toEqual(before);
     } finally {
-      releaseOAgentDatabaseLease(lease, { env: store.env });
+      releaseAurotroneAgentDatabaseLease(lease, { env: store.env });
     }
     await repairHistoricalSharedStore(store);
     expectUpgradedSharedStore(store);
-    const sql = sessionSqlFixture(openOAgentDatabase(store.options).db);
+    const sql = sessionSqlFixture(openAurotroneAgentDatabase(store.options).db);
     expect(sql`SELECT value_json FROM cache_entries WHERE scope = 'doctor'`.get()).toEqual({
       value_json: '{"ok":true}',
     });
@@ -227,6 +227,6 @@ describe("Doctor canonical session SQLite targets", () => {
       dbStats: { integrityCheck: "ok" },
     });
     expect(loadExactSessionEntry(store.scope)?.entry.sessionId).toBe("doctor-session");
-    expect(openOAgentDatabase(store.options).agentId).toBe("main");
+    expect(openAurotroneAgentDatabase(store.options).agentId).toBe("main");
   });
 });

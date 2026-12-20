@@ -16,11 +16,11 @@ suite.define(() => {
     await suite.withPage({ serviceWorkers: "block" }, async ({ page }) => {
       await installMockGateway(page);
       await page.goto(`${suite.server.baseUrl}dashboards`);
-      await page.locator("o-app-shell").waitFor();
+      await page.locator("aurotrone-app-shell").waitFor();
       await page.goto(`${suite.server.baseUrl}?view=terminal`);
 
       await page.waitForURL(`${suite.server.baseUrl}focus/terminal`);
-      expect(await page.locator("o-app-shell").count()).toBe(0);
+      expect(await page.locator("aurotrone-app-shell").count()).toBe(0);
       expect(await page.evaluate(() => document.fullscreenElement)).toBeNull();
 
       await page.getByText("The terminal is unavailable.", { exact: true }).waitFor();
@@ -47,13 +47,13 @@ suite.define(() => {
       expect(firstConnect.params).toMatchObject({ client: { buildId: "e2e" } });
       await page.waitForFunction(
         () =>
-          JSON.parse(sessionStorage.getItem("o.controlUi.staleChunkReloadBuildId") ?? "null")
+          JSON.parse(sessionStorage.getItem("aurotrone.controlUi.staleChunkReloadBuildId") ?? "null")
             ?.buildId === "replacement-build",
       );
       await page.getByText("Aurotrone was updated", { exact: true }).waitFor();
 
       expect(await gateway.getRequests("terminal.open")).toHaveLength(0);
-      expect(await page.locator("o-terminal-panel").count()).toBe(0);
+      expect(await page.locator("aurotrone-terminal-panel").count()).toBe(0);
     });
   });
 
@@ -75,8 +75,8 @@ suite.define(() => {
       const connect = await gateway.waitForRequest("connect");
 
       expect(connect.params).toMatchObject({ auth: { token: "native-terminal-token" } });
-      expect(await page.locator("o-login-gate").count()).toBe(0);
-      await page.locator("o-terminal-panel").waitFor({ state: "attached" });
+      expect(await page.locator("aurotrone-login-gate").count()).toBe(0);
+      await page.locator("aurotrone-terminal-panel").waitFor({ state: "attached" });
 
       await gateway.resolveDeferred("connect");
       const terminalOpen = await gateway.waitForRequest("terminal.open");
@@ -85,7 +85,7 @@ suite.define(() => {
         rows: expect.any(Number),
       });
       const closeControlMetrics = await page
-        .locator("o-terminal-panel")
+        .locator("aurotrone-terminal-panel")
         .locator(".tabstrip-tab__close")
         .evaluate((close) => {
           const header = close.closest<HTMLElement>(".tp-header");
@@ -114,7 +114,7 @@ suite.define(() => {
       expect(closeControlMetrics.width).toBe(28);
       expect(closeControlMetrics.height).toBe(28);
       expect(closeControlMetrics.centerOffset).toBeLessThanOrEqual(0.5);
-      const closeControl = page.locator("o-terminal-panel").locator(".tabstrip-tab__close");
+      const closeControl = page.locator("aurotrone-terminal-panel").locator(".tabstrip-tab__close");
       expect(await closeControl.getAttribute("aria-label")).toBe("Close terminal session: bash");
       await closeControl.click();
       const terminalClose = await gateway.waitForRequest("terminal.close");

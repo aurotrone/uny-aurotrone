@@ -31,7 +31,7 @@ describe("security CLI post-fix report", () => {
   it.each(["open", "allowlist"] as const)(
     "reports the written config when groupPolicy starts as %s",
     async (groupPolicy) => {
-      const home = tempDirs.make("o-security-cli-fix-");
+      const home = tempDirs.make("aurotrone-security-cli-fix-");
       const stateDir = path.join(home, ".aurotrone");
       const configPath = path.join(stateDir, "aurotrone.json");
       vi.stubEnv("HOME", home);

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { resolveOPluginToolsForOptions } from "../agents/o-plugin-tools.js";
+import { resolveAurotronePluginToolsForOptions } from "../agents/aurotrone-plugin-tools.js";
 import { approveNodePairing, requestNodePairing } from "../infra/device-pairing-node.js";
 import { getActiveRuntimePluginRegistry } from "../plugins/active-runtime-registry.js";
 import { captureEnv, setTestEnvValue } from "../test-utils/env.js";
@@ -102,7 +102,7 @@ it(
       setTestEnvValue("AUROTRONE_GATEWAY_URL", `ws://127.0.0.1:${port}`);
 
       const config = { plugins: { enabled: false } };
-      const tool = resolveOPluginToolsForOptions({
+      const tool = resolveAurotronePluginToolsForOptions({
         resolvedConfig: config,
         options: {
           config,

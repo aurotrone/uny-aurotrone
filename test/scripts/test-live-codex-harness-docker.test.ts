@@ -14,7 +14,7 @@ const runBash = (args: string[], env: NodeJS.ProcessEnv, shell = "bash") =>
 
 describe("scripts/test-live-codex-harness-docker.sh", () => {
   it("uses runtime delegation defaults and preserves explicit app-server arguments", () => {
-    const root = createTempDir("o-codex-native-args-");
+    const root = createTempDir("aurotrone-codex-native-args-");
     for (const dir of ["scripts", "bin", "home", "runtime"]) {
       fs.mkdirSync(path.join(root, dir));
     }
@@ -68,7 +68,7 @@ esac
         mounts
           .filter((mount) => mount?.startsWith(baseEnv.RUNNER_TEMP + "/"))
           .map((mount) => mount?.split(":")[1]),
-      ).toEqual(["/home/node", "/home/node/.o", "/home/node/.o/workspace"]);
+      ).toEqual(["/home/node", "/home/node/.aurotrone", "/home/node/.aurotrone/workspace"]);
       expect(forwardedEnv).toContain(
         `AUROTRONE_LIVE_CODEX_HARNESS_REQUEST_TIMEOUT_MS=${env.AUROTRONE_LIVE_CODEX_HARNESS_REQUEST_TIMEOUT_MS ?? ""}`,
       );
@@ -86,15 +86,15 @@ esac
 
   it("keeps the staged Gateway and Codex plugin on the same source module graph", () => {
     const selection = script
-      .split('o_live_link_runtime_tree "$tmp_dir"\n')[1]
-      ?.split('o_live_stage_state_dir "$tmp_dir/.o-state"')[0];
+      .split('aurotrone_live_link_runtime_tree "$tmp_dir"\n')[1]
+      ?.split('aurotrone_live_stage_state_dir "$tmp_dir/.aurotrone-state"')[0];
     expect(selection).toBeDefined();
 
-    const root = createTempDir("o-codex-plugin-roots-");
+    const root = createTempDir("aurotrone-codex-plugin-roots-");
     const stagedRoot = path.join(root, "staged");
     const stagedPlugin = path.join(stagedRoot, "extensions", "codex");
     fs.mkdirSync(stagedPlugin, { recursive: true });
-    fs.writeFileSync(path.join(stagedPlugin, "o.plugin.json"), "{}");
+    fs.writeFileSync(path.join(stagedPlugin, "aurotrone.plugin.json"), "{}");
     fs.mkdirSync(path.join(root, "dist-runtime", "extensions", "codex"), { recursive: true });
     const executableSelection = selection!
       .replaceAll("/app/dist-runtime", path.join(root, "dist-runtime"))
@@ -114,7 +114,7 @@ esac
   ])("rejects missing auth or invalid setup before Docker: %j", (env, status, error) => {
     const result = runBash([SCRIPT_PATH], {
       PATH: process.env.PATH,
-      HOME: createTempDir("o-codex-preflight-"),
+      HOME: createTempDir("aurotrone-codex-preflight-"),
       ...env,
     });
     expect(result).toMatchObject({ status, stderr: expect.stringContaining(error) });

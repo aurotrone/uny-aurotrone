@@ -58,7 +58,7 @@ export function PaletteSessionAttachments(
     <Show when={preview()}>
       <div
         class="cmd-palette__attachments"
-        onAurotrone-comment-action={(event: CustomEvent<ChatCommentAction>) =>
+        onOpenauro-comment-action={(event: CustomEvent<ChatCommentAction>) =>
           props.draft.removeComment(event.detail)
         }
       >

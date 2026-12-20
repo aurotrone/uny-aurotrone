@@ -1,6 +1,6 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 
-export function fixedStoreOwnershipConfig(storePath: string, owned = true): OConfig {
+export function fixedStoreOwnershipConfig(storePath: string, owned = true): AurotroneConfig {
   return {
     session: { scope: "global", store: storePath },
     agents: {

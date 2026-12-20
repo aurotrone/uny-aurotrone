@@ -14,7 +14,7 @@ metadata:
             {
               "id": "brew",
               "kind": "brew",
-              "formula": "aarav/tap/remindctl",
+              "formula": "aurotrone/tap/remindctl",
               "bins": ["remindctl"],
               "label": "Install remindctl via Homebrew",
             },
@@ -48,7 +48,7 @@ Do not use when:
 
 ## Setup
 
-- Install: `brew install aarav/tap/remindctl`
+- Install: `brew install aurotrone/tap/remindctl`
 - macOS-only; grant Reminders permission when prompted
 - Check status: `remindctl status`
 - Request access: `remindctl authorize`

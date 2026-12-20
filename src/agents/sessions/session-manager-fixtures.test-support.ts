@@ -5,9 +5,9 @@ import { expect, vi } from "vitest";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
 import * as contextWorker from "../../config/sessions/session-transcript-read-worker-runtime.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { makeAgentAssistantMessage } from "../test-helpers/agent-message-fixtures.js";
 import type { SessionManager } from "./session-manager.js";
 
@@ -69,16 +69,16 @@ export function sessionScope(storePath: string, sessionId: string) {
 export function withSessionState<T>(
   sessionId: string,
   run: (fixture: {
-    state: OTestState;
+    state: AurotroneTestState;
     scope: ReturnType<typeof sessionScope>;
   }) => Promise<T>,
   options: {
-    storePath?: (state: OTestState) => string;
+    storePath?: (state: AurotroneTestState) => string;
   } = {},
 ) {
-  return withOTestState({ label: sessionId }, async (state) => {
+  return withAurotroneTestState({ label: sessionId }, async (state) => {
     const scope = sessionScope(
-      options.storePath?.(state) ?? path.join(state.agentDir("main"), "o-agent.sqlite"),
+      options.storePath?.(state) ?? path.join(state.agentDir("main"), "aurotrone-agent.sqlite"),
       sessionId,
     );
     await upsertSessionEntryCore(scope, { sessionId: scope.sessionId, updatedAt: 1 });

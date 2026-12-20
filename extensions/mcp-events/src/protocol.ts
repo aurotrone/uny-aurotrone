@@ -3,10 +3,10 @@ import type { IncomingHttpHeaders } from "node:http";
 import {
   validateJsonSchemaValue,
   type JsonSchemaObject,
-} from "o/plugin-sdk/json-schema-runtime";
-import { sha256Hex as hashText } from "o/plugin-sdk/node-crypto-runtime";
-import { generateSecureToken } from "o/plugin-sdk/secure-random-runtime";
-import { asOptionalRecord as record } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/json-schema-runtime";
+import { sha256Hex as hashText } from "aurotrone/plugin-sdk/node-crypto-runtime";
+import { generateSecureToken } from "aurotrone/plugin-sdk/secure-random-runtime";
+import { asOptionalRecord as record } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export const MCP_EVENTS_PROFILE = "openai-webhook-2026-07-28";
 export const MAX_EVENT_BYTES = 256 * 1024;

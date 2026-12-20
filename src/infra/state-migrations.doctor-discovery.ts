@@ -6,10 +6,10 @@ import {
   listRegistryWorktreesForMigration,
 } from "../agents/worktrees/registry.js";
 import { resolveConfiguredAgentDatabaseTargets } from "../config/sessions/targets.js";
-import type { OConfig } from "../config/types.o.js";
-import { inspectORegisteredAgentDatabases } from "../state/o-agent-db-registry.js";
-import { withArtifactPreservingStateReads } from "../state/o-state-db-readonly.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { inspectAurotroneRegisteredAgentDatabases } from "../state/aurotrone-agent-db-registry.js";
+import { withArtifactPreservingStateReads } from "../state/aurotrone-state-db-readonly.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { ignoreMissingPath } from "./errno.js";
 import { safeStatSync } from "./path-guards.js";
 import {
@@ -24,11 +24,11 @@ export function resolveConcreteBindingAccountId(value: unknown): string | undefi
 }
 
 export async function prepareDoctorAgentDatabaseDiscovery(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: NodeJS.ProcessEnv,
   artifactPreservingReadOnly = false,
 ): Promise<PreparedAgentDatabaseMigrationDiscovery> {
-  const registeredAgentDatabases = await inspectORegisteredAgentDatabases({
+  const registeredAgentDatabases = await inspectAurotroneRegisteredAgentDatabases({
     env,
     includeIncompatibleSchemaVersions: true,
   });
@@ -52,7 +52,7 @@ export async function detectManagedWorktreeStateMigration(params: {
 }): Promise<LegacyStateDetection["worktrees"]> {
   const rawRoot = path.join(params.stateDir, "worktrees");
   const stateEnv = { ...params.env, AUROTRONE_STATE_DIR: params.stateDir };
-  const databaseExists = safeStatSync(resolveOStateSqlitePath(stateEnv))?.isFile() === true;
+  const databaseExists = safeStatSync(resolveAurotroneStateSqlitePath(stateEnv))?.isFile() === true;
   const legacyIds =
     params.doctorOnlyStateMigrations === true && databaseExists
       ? listLegacyRegistryWorktreesForMigration(stateEnv, {

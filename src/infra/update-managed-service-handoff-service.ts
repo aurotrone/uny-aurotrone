@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { resolveOCliInvocation } from "../../cli-invocation.mjs";
+import { resolveAurotroneCliInvocation } from "../../cli-invocation.mjs";
 import { formatCliCommand } from "../cli/command-format.js";
 import { formatInstallationTargetCommand } from "../cli/installation-target-format.js";
 import { quoteCliArg } from "../cli/quote-cli-arg.js";
@@ -85,8 +85,8 @@ export async function admitSystemdUpdate(
     await fs.access(installRoot, fs.constants.W_OK | fs.constants.X_OK);
   } catch (cause) {
     const { uid } = await fs.stat(installRoot);
-    const invocation = resolveOCliInvocation({
-      entryPath: path.join(installRoot, "o.mjs"),
+    const invocation = resolveAurotroneCliInvocation({
+      entryPath: path.join(installRoot, "aurotrone.mjs"),
       execArgv: [],
       args: ["update", "--yes", "--no-restart"],
     });

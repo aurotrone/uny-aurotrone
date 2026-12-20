@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { getCompileCacheDir } from "node:module";
 import path from "node:path";
 import { SHARE_ENV, type WorkerOptions } from "node:worker_threads";
-import { enableOCompileCache } from "../../node-compile-cache.mjs";
+import { enableAurotroneCompileCache } from "../../node-compile-cache.mjs";
 import { closeDefaultRetainedNativeWorkerSource } from "./worker-native-lifecycle.js";
 import { createOwnedWorkerTaskPool } from "./worker-task-pool.js";
 
@@ -17,7 +17,7 @@ const mode = process.env.AUROTRONE_CACHE_FIXTURE_MODE;
 const home = process.env.HOME;
 assert.ok(home);
 if (mode === "foreign") {
-  enableOCompileCache({ directory: path.join(home, "other-owner") });
+  enableAurotroneCompileCache({ directory: path.join(home, "other-owner") });
 }
 const before = { ...process.env };
 const parentDirectory = getCompileCacheDir();

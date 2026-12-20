@@ -1,10 +1,10 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { vi } from "vitest";
 import type { IMessageRpcClient } from "./client.js";
 
 export function createSendConfig(
-  imessage: NonNullable<NonNullable<OConfig["channels"]>["imessage"]>,
+  imessage: NonNullable<NonNullable<AurotroneConfig["channels"]>["imessage"]>,
 ) {
   return { channels: { imessage } };
 }

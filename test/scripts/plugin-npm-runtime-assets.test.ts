@@ -24,7 +24,7 @@ type AssetOptions = {
 };
 function createAssetFixture(options: AssetOptions = {}) {
   const { dependency, localDependency, generated, missing, tracked } = options;
-  const repoRoot = createTempDir("o-selected-plugin-assets-");
+  const repoRoot = createTempDir("aurotrone-selected-plugin-assets-");
   const packageDir = path.join(repoRoot, "extensions", "demo");
   const source = dependency
     ? `node_modules/${dependency}/private/message.txt`
@@ -48,7 +48,7 @@ function createAssetFixture(options: AssetOptions = {}) {
       ...(generated ? { assetScripts: { build: "node build-assets.cjs" } } : {}),
     },
   });
-  write("o.plugin.json", '{"id":"demo"}');
+  write("aurotrone.plugin.json", '{"id":"demo"}');
   write(
     "index.ts",
     'import { readFileSync } from "node:fs"; export const message = readFileSync(new URL("./assets/message.txt", import.meta.url), "utf8");',
@@ -147,7 +147,7 @@ it.each<AssetOptions>([
     execFileSync("git", ["add", "extensions/other/package.json"], { cwd: fixture.repoRoot });
   }
 
-  writeJsonFile(fixture.file("o.plugin.json"), {
+  writeJsonFile(fixture.file("aurotrone.plugin.json"), {
     id: "demo",
     themes: [
       {

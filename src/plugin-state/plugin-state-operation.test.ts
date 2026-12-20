@@ -9,9 +9,9 @@ import { sqliteWorkerOwnerProbe } from "../infra/sqlite-worker-owner-probe.test-
 import { preparePluginStateRead } from "../plugin-sdk/plugin-state-runtime.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { readGlobalSingleton } from "../shared/global-singleton.js";
-import { captureOStateDatabaseReadAdmission } from "../state/o-state-db-cache.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import * as stateWorkerStore from "../state/o-state-worker-store.js";
+import { captureAurotroneStateDatabaseReadAdmission } from "../state/aurotrone-state-db-cache.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import * as stateWorkerStore from "../state/aurotrone-state-worker-store.js";
 import { useState } from "./plugin-state-fixtures.test-support.js";
 import type { PluginStateOperationInput } from "./plugin-state-operation-contract.js";
 import { PluginStateOperationInvalidatedError } from "./plugin-state-operation-error.js";
@@ -61,12 +61,12 @@ const open = (namespace: string, env = state().env) =>
   });
 
 function trackedNamespaces(env: NodeJS.ProcessEnv) {
-  const sources = readGlobalSingleton(Symbol.for("o.pluginStateOperationEpochs")) as Map<
+  const sources = readGlobalSingleton(Symbol.for("aurotrone.pluginStateOperationEpochs")) as Map<
     string,
     Map<string, unknown>
   >;
-  const { coordinationKey } = captureOStateDatabaseReadAdmission(
-    resolveOStateSqlitePath(env),
+  const { coordinationKey } = captureAurotroneStateDatabaseReadAdmission(
+    resolveAurotroneStateSqlitePath(env),
   );
   return sources.get(coordinationKey);
 }
@@ -269,7 +269,7 @@ it("keeps read-only absent sources noncreating and uses only an explicit missing
   await expect(operation.execute(command, { writeStores: [] })).rejects.toMatchObject({
     cause: { message: "Plugin state operation source does not exist" },
   });
-  expect(existsSync(resolveOStateSqlitePath(env))).toBe(false);
+  expect(existsSync(resolveAurotroneStateSqlitePath(env))).toBe(false);
 });
 
 it("invalidates empty receipts after either watched namespace changes", async () =>
@@ -354,7 +354,7 @@ it("waits for an earlier write to the empty target even when it is not watched",
     const entered = createDeferredCore();
     const release = createDeferredCore();
     sqliteWorkerOwnerProbe.command(
-      await import("../state/o-state-worker-store.js"),
+      await import("../state/aurotrone-state-worker-store.js"),
       async (command, commandOptions, scope) => {
         if (command.type === "pluginState.register") {
           entered.resolve();
@@ -425,7 +425,7 @@ it("leaves the writer free during initial grants and preserves replacement revoc
   const replacement = { ...options("replacement"), ownerId: "core:admission-test" as const };
   const core = createCorePluginStateKeyedStore<string>(replacement);
   await core.register("key", "original");
-  using contention = sqliteWorkerOwnerProbe.writerLock(resolveOStateSqlitePath(state().env));
+  using contention = sqliteWorkerOwnerProbe.writerLock(resolveAurotroneStateSqlitePath(state().env));
   let transactions = 0;
   let revokeAt = Number.POSITIVE_INFINITY;
   let current = true;

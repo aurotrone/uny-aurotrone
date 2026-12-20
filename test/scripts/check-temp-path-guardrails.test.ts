@@ -9,7 +9,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const repoRoot = fileURLToPath(new URL("../../", import.meta.url));
 
 it("reports unsafe runtime paths without mistaking quoted delimiters or test fixtures for paths", () => {
-  const root = tempDirs.make("o-temp-path-guard-");
+  const root = tempDirs.make("aurotrone-temp-path-guard-");
   const sources = {
     "src/dynamic.ts": "path.join(os.tmpdir(), `run-${id}`);",
     "src/comment-text.ts": 'path.join(os.tmpdir(), `run-${"//"}`);',

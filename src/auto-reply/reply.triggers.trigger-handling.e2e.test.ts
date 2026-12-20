@@ -23,7 +23,7 @@ import {
   replaceSessionEntry,
 } from "../config/sessions/session-accessor.js";
 import { registerInternalHook, unregisterInternalHook } from "../hooks/internal-hooks.js";
-import { registerOAgentDatabaseAsyncResource } from "../state/o-agent-db-resources.js";
+import { registerAurotroneAgentDatabaseAsyncResource } from "../state/aurotrone-agent-db-resources.js";
 import { dispatchInboundMessage } from "./dispatch.js";
 import { registerGroupIntroPromptCases } from "./reply.triggers.group-intro-prompts.cases.js";
 import { registerTriggerHandlingUsageSummaryCases } from "./reply.triggers.trigger-handling.filters-usage-summary-current-model-provider.cases.js";
@@ -506,7 +506,7 @@ describe("trigger handling", () => {
     await withTempHome(async (home) => {
       const markerPath = join(home, "custody.txt");
       await fs.writeFile(markerPath, "retained until close");
-      registerOAgentDatabaseAsyncResource({
+      registerAurotroneAgentDatabaseAsyncResource({
         agentId: "main",
         path: join(home, "custody.sqlite"),
         revoke: () => {},

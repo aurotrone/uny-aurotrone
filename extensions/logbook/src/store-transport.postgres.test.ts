@@ -7,15 +7,15 @@ import { getEnvironmentData } from "node:worker_threads";
 import {
   resolveDatabaseFamilyEngines,
   withDatabaseEngineSelection,
-} from "o/plugin-sdk/plugin-state-test-runtime";
-import { resolveRuntimeWorkerUrl } from "o/plugin-sdk/process-runtime";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { resolveRuntimeWorkerUrl } from "aurotrone/plugin-sdk/process-runtime";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { Client } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { logbookSqliteBackendEntrypoint } from "./sqlite-backend-entrypoint.test-support.js";
 import { LogbookStore } from "./store.js";
 
-const configured = getEnvironmentData("o.test.workboard.connection");
+const configured = getEnvironmentData("aurotrone.test.workboard.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const schemaPrefix = `logbook_transport_${randomUUID().replaceAll("-", "").slice(0, 12)}`;
 const observer = new Client({ connectionString: connection });
@@ -68,7 +68,7 @@ describe.skipIf(!connection)("Logbook PostgreSQL worker transport", () => {
     let schema: string;
     {
       using anchor = new DatabaseSync(databasePath, { readOnly: true });
-      const identity = anchor.prepare("SELECT engine, schema FROM o_engine_anchor").get();
+      const identity = anchor.prepare("SELECT engine, schema FROM aurotrone_engine_anchor").get();
       assert.equal(identity?.engine, "postgres");
       assert(typeof identity?.schema === "string");
       schema = identity.schema;

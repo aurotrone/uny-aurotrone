@@ -1,6 +1,6 @@
 import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
 import { normalizeAgentModelRefForConfig } from "../config/model-input.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveManifestProviderAuthChoice } from "../plugins/provider-auth-choices.js";
 import { buildProviderPluginMethodChoice } from "../plugins/provider-plugin-choice.js";
 import type { ProviderPlugin } from "../plugins/types.js";
@@ -13,7 +13,7 @@ export async function loadResolvedModelPickerRuntime() {
 }
 
 export async function resolveProviderPluginSetupOptions(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   workspaceDir?: string;
 }): Promise<WizardSelectOption[]> {
   const runtime = await loadResolvedModelPickerRuntime();
@@ -31,13 +31,13 @@ export async function resolveProviderPluginSetupOptions(params: {
 
 export async function applyProviderModelSelection(params: {
   selection: string;
-  configBeforeSetup?: OConfig;
-  cfg: OConfig;
+  configBeforeSetup?: AurotroneConfig;
+  cfg: AurotroneConfig;
   prompter: WizardPrompter;
   agentDir?: string;
   workspaceDir?: string;
   runtime?: RuntimeEnv;
-}): Promise<{ model?: string; config?: OConfig }> {
+}): Promise<{ model?: string; config?: AurotroneConfig }> {
   let pluginResolution: string | null = null;
   let pluginProviders: ProviderPlugin[] = [];
   if (params.selection.startsWith("provider-plugin:")) {

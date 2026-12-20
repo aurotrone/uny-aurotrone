@@ -15,28 +15,28 @@ import {
   assertAgentDeletionDatabaseCleanupAccess,
 } from "./agent-deletion-cleanup.js";
 import type {
-  OAgentDatabase,
-  OAgentDatabaseOptions,
-} from "./o-agent-db-contract.js";
-import { findOAgentDatabaseIdentity } from "./o-agent-db-identity.js";
+  AurotroneAgentDatabase,
+  AurotroneAgentDatabaseOptions,
+} from "./aurotrone-agent-db-contract.js";
+import { findAurotroneAgentDatabaseIdentity } from "./aurotrone-agent-db-identity.js";
 import {
-  isSameOAgentDatabasePath,
-  resolveOAgentSqlitePath,
-} from "./o-agent-db.paths.js";
-import { observeODatabaseMaintenanceResource } from "./o-state-maintenance-context.js";
+  isSameAurotroneAgentDatabasePath,
+  resolveAurotroneAgentSqlitePath,
+} from "./aurotrone-agent-db.paths.js";
+import { observeAurotroneDatabaseMaintenanceResource } from "./aurotrone-state-maintenance-context.js";
 
 type AgentDatabaseBorrowers = {
-  databases: Map<string, OAgentDatabase>;
+  databases: Map<string, AurotroneAgentDatabase>;
   borrowers: WeakMap<EngineConnection, Set<object>>;
   idleTimers: WeakMap<EngineConnection, Disposable & { refresh(): void }>;
   failures: Map<string, unknown>;
-  refreshIdleTimer?: (database: OAgentDatabase) => void;
+  refreshIdleTimer?: (database: AurotroneAgentDatabase) => void;
 };
 
 export const agentDatabaseBorrowers = resolveGlobalSingleton<AgentDatabaseBorrowers>(
-  Symbol.for("o.agentDatabaseBorrowers"),
+  Symbol.for("aurotrone.agentDatabaseBorrowers"),
   () => ({
-    databases: new Map<string, OAgentDatabase>(),
+    databases: new Map<string, AurotroneAgentDatabase>(),
     borrowers: new WeakMap<EngineConnection, Set<object>>(),
     idleTimers: new WeakMap<EngineConnection, Disposable & { refresh(): void }>(),
     failures: new Map<string, unknown>(),
@@ -46,7 +46,7 @@ export const agentDatabaseBorrowers = resolveGlobalSingleton<AgentDatabaseBorrow
 const cache = agentDatabaseBorrowers;
 
 export function retainAgentDatabase(db: EngineConnection): () => void {
-  observeODatabaseMaintenanceResource(db);
+  observeAurotroneDatabaseMaintenanceResource(db);
   const borrowers = cache.borrowers.get(db) ?? new Set<object>();
   const borrower = {};
   borrowers.add(borrower);
@@ -58,9 +58,9 @@ export function retainAgentDatabase(db: EngineConnection): () => void {
   };
 }
 
-export function getOAgentDatabaseIfOpen(
-  options: OAgentDatabaseOptions,
-): OAgentDatabase | undefined {
+export function getAurotroneAgentDatabaseIfOpen(
+  options: AurotroneAgentDatabaseOptions,
+): AurotroneAgentDatabase | undefined {
   const agentId = normalizeAgentId(options.agentId);
   const refusal = readAgentDatabaseAdmissionRefusal(agentId, options);
   if (refusal) {
@@ -69,10 +69,10 @@ export function getOAgentDatabaseIfOpen(
     }
     return undefined;
   }
-  const pathname = resolveOAgentSqlitePath({ ...options, agentId });
+  const pathname = resolveAurotroneAgentSqlitePath({ ...options, agentId });
   const database = cache.databases.get(pathname);
   if (!database?.db.isOpen) {
-    assertAgentDeletionCleanupAliases(options, isSameOAgentDatabasePath);
+    assertAgentDeletionCleanupAliases(options, isSameAurotroneAgentDatabasePath);
     assertAgentCreationClaimAliases(options);
     return undefined;
   }
@@ -86,17 +86,17 @@ export function getOAgentDatabaseIfOpen(
   }
   assertAgentDeletionDatabaseCleanupAccess(database, options);
   assertAgentCreationClaimAccess(database, options);
-  observeODatabaseMaintenanceResource(database.db);
+  observeAurotroneDatabaseMaintenanceResource(database.db);
   cache.refreshIdleTimer?.(database);
   return database;
 }
 
-export function invalidateOAgentWritableProjections(
+export function invalidateAurotroneAgentWritableProjections(
   databaseIdentity: string,
   invalidate: (database: EngineConnection) => void,
 ): void {
   for (const database of cache.databases.values()) {
-    if (findOAgentDatabaseIdentity(database)?.identity === databaseIdentity) {
+    if (findAurotroneAgentDatabaseIdentity(database)?.identity === databaseIdentity) {
       invalidate(database.db);
     }
   }

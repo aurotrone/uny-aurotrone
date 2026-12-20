@@ -11,16 +11,16 @@ import type { GatewayServer } from "./server-public.js";
 import { createStartupTestState } from "./server-startup.test-support.js";
 
 const installed = vi.hoisted(() => ({ root: "", buildId: "canary-legacy-trial" }));
-vi.mock("../infra/o-root.js", async (original) => {
-  const actual = await original<typeof import("../infra/o-root.js")>();
+vi.mock("../infra/aurotrone-root.js", async (original) => {
+  const actual = await original<typeof import("../infra/aurotrone-root.js")>();
   return {
     ...actual,
-    resolveOPackageRootSync: (
-      options: Parameters<typeof actual.resolveOPackageRootSync>[0],
+    resolveAurotronePackageRootSync: (
+      options: Parameters<typeof actual.resolveAurotronePackageRootSync>[0],
     ) =>
       options?.moduleUrl?.includes("stale-install.")
         ? installed.root
-        : actual.resolveOPackageRootSync(options),
+        : actual.resolveAurotronePackageRootSync(options),
   };
 });
 vi.mock("../version.js", async (original) => ({
@@ -59,14 +59,14 @@ beforeAll(async () => {
   );
   state.applyEnv();
   const prefix = state.statePath("git-install");
-  const target = "releases/candidate/o";
+  const target = "releases/candidate/aurotrone";
   installed.root = path.join(prefix, target);
   await fs.mkdir(installed.root, { recursive: true });
   await fs.symlink(installed.root, path.join(prefix, "aurotrone"), "junction");
   const { VERSION } = await import("../version.js");
   await state.writeJson("git-install/releases/.trial", {
     target,
-    previous: "releases/previous/o",
+    previous: "releases/previous/aurotrone",
     version: VERSION,
     buildId: installed.buildId,
     createdAt: Date.now(),
@@ -108,7 +108,7 @@ beforeAll(async () => {
   ).resolves.toBe("synthetic-real-provider-value");
   await fs.unlink(state.path("provider-executed"));
   await state.writeJson("plugin/package.json", { aurotrone: { extensions: ["./index.mjs"] } });
-  await state.writeJson("plugin/o.plugin.json", {
+  await state.writeJson("plugin/aurotrone.plugin.json", {
     id: pluginId,
     activation: { onStartup: true },
     configContracts: { secretInputs: { paths: [{ path: "apiKey" }] } },
@@ -154,7 +154,7 @@ beforeAll(async () => {
 
   const [cli, gh, plugins, workers, rows, sidecars, discovery, skills, subagents] =
     await Promise.all([
-      import("../infra/o-cli-shim.js"),
+      import("../infra/aurotrone-cli-shim.js"),
       import("../agents/github-tool-profile-cleanup.js"),
       import("./server-startup-plugins.js"),
       import("./server-worker-environment-startup.js"),

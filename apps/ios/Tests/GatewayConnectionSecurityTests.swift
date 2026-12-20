@@ -3,7 +3,7 @@ import Network
 import os
 import Testing
 @testable import Aurotrone
-@testable import OKit
+@testable import AurotroneKit
 
 @Suite(.serialized) struct GatewayConnectionSecurityTests {
     @MainActor
@@ -54,7 +54,7 @@ import Testing
         fingerprint: String?,
         tlsEnabled: Bool = true) -> GatewayDiscoveryModel.DiscoveredGateway
     {
-        let endpoint: NWEndpoint = .service(name: "Test", type: "_o-gw._tcp", domain: "local.", interface: nil)
+        let endpoint: NWEndpoint = .service(name: "Test", type: "_aurotrone-gw._tcp", domain: "local.", interface: nil)
         return GatewayDiscoveryModel.DiscoveredGateway(
             name: "Test",
             endpoint: endpoint,
@@ -271,7 +271,7 @@ import Testing
     }
 
     @Test @MainActor func `manual host validation accepts dialable hosts`() {
-        for host in ["", "gateway.example.com", "o.local", "192.168.1.20", "[fd00::1]", "localhost"] {
+        for host in ["", "gateway.example.com", "aurotrone.local", "192.168.1.20", "[fd00::1]", "localhost"] {
             #expect(GatewayConnectionController.manualHostValidationMessage(host: host) == nil)
         }
     }
@@ -279,7 +279,7 @@ import Testing
     @Test @MainActor func `manual connections allow private lan plaintext`() {
         let controller = self.makeController()
 
-        #expect(controller._test_resolveManualUseTLS(host: "o.local", useTLS: false) == false)
+        #expect(controller._test_resolveManualUseTLS(host: "aurotrone.local", useTLS: false) == false)
         #expect(controller._test_resolveManualUseTLS(host: "192.168.1.20", useTLS: false) == false)
         #expect(controller._test_resolveManualUseTLS(host: "10.0.0.5", useTLS: false) == false)
         #expect(controller._test_resolveManualUseTLS(host: "172.16.1.5", useTLS: false) == false)
@@ -1522,7 +1522,7 @@ import Testing
 
     @Test func `ASCII legacy TLS fingerprint migrates to encoded account`() {
         let stableID = "legacy-tls-owner-\(UUID().uuidString)"
-        let service = "ai.o.tls-pinning"
+        let service = "ai.aurotrone.tls-pinning"
         defer {
             GatewayTLSStore.clearFingerprint(stableID: stableID)
             GenericPasswordKeychainStore.delete(service: service, account: stableID)
@@ -1541,7 +1541,7 @@ import Testing
         let suffix = UUID().uuidString
         let composedOwner = "legacy-gateway-\u{00E9}-\(suffix)"
         let decomposedOwner = "legacy-gateway-e\u{0301}-\(suffix)"
-        let service = "ai.o.tls-pinning"
+        let service = "ai.aurotrone.tls-pinning"
         defer {
             GatewayTLSStore.clearFingerprint(stableID: composedOwner)
             GatewayTLSStore.clearFingerprint(stableID: decomposedOwner)

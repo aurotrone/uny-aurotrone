@@ -65,13 +65,13 @@ suite.define(() => {
             role: "user",
             content: "Review the example project.",
             timestamp: 1,
-            __o: { id: "input", seq: 1 },
+            __aurotrone: { id: "input", seq: 1 },
           },
           {
             role: "assistant",
             content: [{ type: "text", text: partial }],
             timestamp: 2,
-            __o: { id: "partial", seq: 2 },
+            __aurotrone: { id: "partial", seq: 2 },
           },
           {
             role: "custom",
@@ -79,13 +79,13 @@ suite.define(() => {
             content: summary,
             display: true,
             timestamp: 3,
-            oRunError: {
+            aurotroneRunError: {
               runId,
               summary,
               ...(kind !== "fallback" ? { presentation: notice } : {}),
               ...(kind === "card" ? { cause: { provider: "openai", failoverReason: "auth" } } : {}),
             },
-            __o: { id: "failure", seq: 3, runId },
+            __aurotrone: { id: "failure", seq: 3, runId },
           },
         ];
         const gateway = await installMockGateway(page, {
@@ -298,7 +298,7 @@ suite.define(() => {
                 role: "user",
                 content: newer,
                 timestamp: 4,
-                __o: { id: "later-input", seq: 4, runId: "later-run" },
+                __aurotrone: { id: "later-input", seq: 4, runId: "later-run" },
               },
             ],
           });

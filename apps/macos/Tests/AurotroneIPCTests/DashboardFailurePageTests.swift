@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
 @testable import Aurotrone
 
@@ -11,7 +11,7 @@ struct DashboardFailurePageTests {
         #expect(html.contains("class=\"primary\""))
         #expect(html.contains("id=\"dashboard-reload\""))
         #expect(html.contains(">Reload</span>"))
-        #expect(html.contains("window.webkit.messageHandlers.oGateways"))
+        #expect(html.contains("window.webkit.messageHandlers.aurotroneGateways"))
         #expect(html.contains(".postMessage({type:'reload'})"))
         #expect(html.contains("Connection Settings…"))
     }

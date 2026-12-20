@@ -1,15 +1,15 @@
-import type { prepareConversationBindingInspections } from "o/plugin-sdk/conversation-binding-inspection-runtime";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { KeyedAsyncQueue } from "o/plugin-sdk/keyed-async-queue";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
+import type { prepareConversationBindingInspections } from "aurotrone/plugin-sdk/conversation-binding-inspection-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { KeyedAsyncQueue } from "aurotrone/plugin-sdk/keyed-async-queue";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
 import type {
   PluginConversationBinding,
   PluginConversationBindingResolvedEvent,
   PluginHookInboundClaimContext,
   PluginHookInboundClaimEvent,
-} from "o/plugin-sdk/plugin-entry";
-import type { ReplyPayload } from "o/plugin-sdk/reply-payload";
-import { isIncognitoSessionKey } from "o/plugin-sdk/session-key-runtime";
+} from "aurotrone/plugin-sdk/plugin-entry";
+import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-payload";
+import { isIncognitoSessionKey } from "aurotrone/plugin-sdk/session-key-runtime";
 import type { resolveCodexAppServerAuthProfileIdForAgent } from "./app-server/auth-profile.js";
 import { assertCodexBindingMayBeReplaced } from "./app-server/session-binding-record.js";
 import type { CodexAppServerBindingStore } from "./app-server/session-binding.js";
@@ -25,7 +25,7 @@ import type { resumeCodexCliSessionOnNode } from "./node-cli-sessions.js";
 
 const loadSandboxGuard = createLazyRuntimeModule(() => import("./app-server/sandbox-guard.js"));
 const loadBindingInspection = createLazyRuntimeModule(
-  () => import("o/plugin-sdk/conversation-binding-inspection-runtime"),
+  () => import("aurotrone/plugin-sdk/conversation-binding-inspection-runtime"),
 );
 const loadConversationBinding = createLazyRuntimeModule(() => import("./conversation-binding.js"));
 const loadThreadOwnership = createLazyRuntimeModule(
@@ -42,7 +42,7 @@ type CodexConversationRunOptions = {
 };
 
 const getNodeConversationState = defineCodexBuildState(
-  "o.codex.conversationBinding",
+  "aurotrone.codex.conversationBinding",
   () => ({ queue: new KeyedAsyncQueue() }),
 );
 

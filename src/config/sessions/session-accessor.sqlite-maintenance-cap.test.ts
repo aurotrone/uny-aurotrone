@@ -7,11 +7,11 @@ import {
   resetGatewayWorkAdmission,
 } from "../../process/gateway-work-admission.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
 import { loadSessionEntry } from "./session-accessor.js";
 import { writeSessionEntry } from "./session-accessor.sqlite-entry-store.js";
 import { patchSessionEntryCore } from "./session-accessor.sqlite-entry.js";
@@ -46,8 +46,8 @@ function observeMaintenanceCompletion(databasePath: string) {
 }
 
 afterEach(async () => {
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
   resetGatewayWorkAdmission();
   vi.useRealTimers();
   vi.restoreAllMocks();
@@ -98,7 +98,7 @@ const archivedKeys = (storePath: string, keys: string[]) =>
 function createCapBatchStore(protectedOnly = false, afterPlan?: () => void | Promise<void>) {
   const fixture = createBatchFixture(100);
   const keys = Array.from({ length: 179 }, (_, index) => `agent:main:cap-batch-${index}`);
-  runOAgentWriteTransaction((database) => {
+  runAurotroneAgentWriteTransaction((database) => {
     if (protectedOnly) {
       writeSessionEntry(database, sessionKey, {
         sessionId: "age-kick",
@@ -131,7 +131,7 @@ function createAgeBatchStore(
     { length: count },
     (_, index) => `agent:main:age-batch-${String(index).padStart(3, "0")}`,
   );
-  runOAgentWriteTransaction((database) => {
+  runAurotroneAgentWriteTransaction((database) => {
     keys.forEach((key, index) => {
       writeSessionEntry(database, key, {
         sessionId: `age-batch-${index}`,
@@ -252,7 +252,7 @@ it("finishes age retention before cap selection and preserves the initial model-
   request.maintenanceConfig.modelRunPruneAfterMs = day;
   const modelRunKey = "agent:main:explicit:model-run-123e4567-e89b-12d3-a456-426614174000";
   const recentKeys = ["agent:main:recent-a", "agent:main:recent-b"];
-  runOAgentWriteTransaction((database) => {
+  runAurotroneAgentWriteTransaction((database) => {
     writeSessionEntry(database, modelRunKey, {
       sessionId: "age-pressure-model-run",
       updatedAt: updatedAt - 2 * day,
@@ -285,7 +285,7 @@ it("carries referenced history into the last automatic age page before reclaimin
   const historyId = "age-shared-history";
   const query = (sql: string) => fixture.database.db.prepare(sql).get(historyId);
   const event = { type: "session", id: historyId, content: "retained across the first page" };
-  runOAgentWriteTransaction((database) => {
+  runAurotroneAgentWriteTransaction((database) => {
     writeSessionEntry(database, keys[0]!, { sessionId: historyId, updatedAt: 1 });
     appendTranscriptEventsInTransaction(
       database,
@@ -350,7 +350,7 @@ it.for(["automatic", "inline", "protected"] as const)(
     const { request, scope, storePath, keys, plans } = createCapBatchStore(owner === "protected");
     if (owner === "inline") {
       plans.push(
-        runOAgentWriteTransaction(
+        runAurotroneAgentWriteTransaction(
           (database) =>
             maintenance.applySessionEntryMaintenance(database, {
               activeSessionKey: sessionKey,
@@ -395,7 +395,7 @@ it("keeps the first cap receipt and stops later batches when maintenance authori
   });
   kickSessionEntryMaintenanceAfterWrite(request);
   await withinTest(retired.promise, signal);
-  await closeOAgentDatabaseByPathAsync(database.path);
+  await closeAurotroneAgentDatabaseByPathAsync(database.path);
   expect(plans.map((plan) => plan.capArchived)).toEqual([64]);
   const archived = archivedKeys(storePath, keys);
   expect(archived).toEqual(keys.slice(0, 64));

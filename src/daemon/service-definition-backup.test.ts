@@ -376,7 +376,7 @@ describe("service definition backup receipts", () => {
     async (job) => {
       const original = Buffer.from(
         buildLaunchAgentPlist({
-          label: "ai.o.receipt-fixture",
+          label: "ai.aurotrone.receipt-fixture",
           programArguments: ["/usr/bin/node", "/old/index.js", "gateway"],
           stdoutPath: "/fixture/gateway.log",
           stderrPath: "/fixture/gateway.log",
@@ -389,7 +389,7 @@ describe("service definition backup receipts", () => {
       let cached: Buffer | null = job === "absent" ? null : candidate;
       let started: Buffer | undefined;
       native.launchctl.mockImplementation(async (args) => {
-        expect(args.some((arg) => arg.includes("ai.o.receipt-fixture"))).toBe(true);
+        expect(args.some((arg) => arg.includes("ai.aurotrone.receipt-fixture"))).toBe(true);
         const ok = { code: 0, stdout: "", stderr: "", termination: "exit" as const };
         const missing = { ...ok, code: 113, stderr: "Could not find service" };
         if (args[0] === "print") {

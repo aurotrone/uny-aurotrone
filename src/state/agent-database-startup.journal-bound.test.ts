@@ -21,8 +21,8 @@ import {
 import { withAgentDatabaseStartupAdmission } from "./agent-database-startup.js";
 import type { AgentDatabaseStartupActivation } from "./agent-database-startup.types.js";
 import { readAgentDeletionJournalStatusInWorker } from "./agent-deletion-journal.read.js";
-import { AGENT_DATABASE_PREPARATION_CONCURRENCY } from "./o-agent-db-contract.js";
-import type { ODatabaseSchemaPreflight } from "./o-database-preflight.types.js";
+import { AGENT_DATABASE_PREPARATION_CONCURRENCY } from "./aurotrone-agent-db-contract.js";
+import type { AurotroneDatabaseSchemaPreflight } from "./aurotrone-database-preflight.types.js";
 
 const tempDirTracker = useAutoCleanupTempDirTracker(afterEach);
 const admissionState = vi.hoisted(() => ({ failed: [] as string[], prepared: [] as string[] }));
@@ -92,12 +92,12 @@ async function prepareAgents(
     publishAgent?: AgentDatabaseStartupActivation["publishAgent"];
     afterActivation?: () => Promise<void>;
     afterPreparation?: () => Promise<void>;
-    inspection?: ODatabaseSchemaPreflight;
+    inspection?: AurotroneDatabaseSchemaPreflight;
     readReady?: boolean;
   } = {},
 ) {
   const env = { AUROTRONE_STATE_DIR: tempDirTracker.make("journal-bound-") };
-  const pathname = path.join(env.AUROTRONE_STATE_DIR, "o-agent.sqlite");
+  const pathname = path.join(env.AUROTRONE_STATE_DIR, "aurotrone-agent.sqlite");
   fs.writeFileSync(pathname, "");
   const agentIds = Array.from({ length: count }, (_, index) => `agent-${index}`);
   await withAgentDatabaseStartupAdmission(async (admission) => {
@@ -344,7 +344,7 @@ it.each(["deletion", "replacement"] as const)(
         if (change === "deletion") {
           return "pending";
         }
-        const pathname = path.join(env!.AUROTRONE_STATE_DIR!, "o-agent.sqlite");
+        const pathname = path.join(env!.AUROTRONE_STATE_DIR!, "aurotrone-agent.sqlite");
         fs.renameSync(pathname, `${pathname}.previous`);
         fs.writeFileSync(pathname, "replacement");
       }

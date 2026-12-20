@@ -1,17 +1,17 @@
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import {
-  getODatabaseMaintenanceScope,
+  getAurotroneDatabaseMaintenanceScope,
   isStateDatabaseReadAdmissionInvalidatedError,
-} from "../state/o-state-db-async-lifecycle.js";
+} from "../state/aurotrone-state-db-async-lifecycle.js";
 import {
-  registerOStateDatabaseAsyncResource,
-  registerOStateDatabaseLifecycleListener,
-} from "../state/o-state-db-cache.js";
+  registerAurotroneStateDatabaseAsyncResource,
+  registerAurotroneStateDatabaseLifecycleListener,
+} from "../state/aurotrone-state-db-cache.js";
 import {
-  getActiveOStateDatabaseReadSnapshot,
+  getActiveAurotroneStateDatabaseReadSnapshot,
   isArtifactPreservingStateRead,
-} from "../state/o-state-db-readonly.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
+} from "../state/aurotrone-state-db-readonly.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
 import {
   matchesOperatorApprovalSelection,
   type OperatorApprovalExecSelection,
@@ -213,10 +213,10 @@ function dropView(entries: Map<string, Entry>, identity: string) {
 }
 
 const views = resolveGlobalSingleton(
-  Symbol.for("o.operatorApprovalPendingViews"),
+  Symbol.for("aurotrone.operatorApprovalPendingViews"),
   () => {
     const entries = new Map<string, Entry>();
-    registerOStateDatabaseAsyncResource({
+    registerAurotroneStateDatabaseAsyncResource({
       async close(closingIdentity) {
         for (const [identity, entry] of entries) {
           if (!closingIdentity || entry.path === closingIdentity.canonicalPath) {
@@ -225,7 +225,7 @@ const views = resolveGlobalSingleton(
         }
       },
     });
-    registerOStateDatabaseLifecycleListener((event) => {
+    registerAurotroneStateDatabaseLifecycleListener((event) => {
       if (event.kind !== "opened") {
         for (const [identity, entry] of entries) {
           if (entry.path === (event.identity?.canonicalPath ?? event.path)) {
@@ -276,14 +276,14 @@ const views = resolveGlobalSingleton(
 );
 
 export async function prepareOperatorApprovalPendingView(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   loadPage: (cursor?: string) => Promise<PendingApprovalPage>,
 ): Promise<PendingApprovalView | undefined> {
   const options = { path: context.admission.databasePath, env: context.environment };
   if (
     isArtifactPreservingStateRead() ||
-    getODatabaseMaintenanceScope() ||
-    getActiveOStateDatabaseReadSnapshot(options)
+    getAurotroneDatabaseMaintenanceScope() ||
+    getActiveAurotroneStateDatabaseReadSnapshot(options)
   ) {
     return undefined;
   }

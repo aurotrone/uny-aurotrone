@@ -3,7 +3,7 @@ import { resolveSessionFullAccessConsent } from "../config/sessions/permission-s
 import type { ExecApprovalsFile } from "../infra/exec-approvals-core.js";
 import { prepareExecApprovalsCurrentRead } from "../infra/exec-approvals-store.js";
 import { loadExecApprovals } from "../infra/exec-approvals.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import type { InternalCodingToolsOptions } from "./agent-tools.options.js";
 import type { ResolvedConversationCapabilityProfile } from "./conversation-capability-profile.js";
 import { isConversationToolAllowed } from "./conversation-tool-policy-pipeline.js";
@@ -188,7 +188,7 @@ export function createLocalBrowserLoopbackPreparation(params: BrowserLoopbackPar
           const read =
             policy.kind === "needs-approvals"
               ? await prepareExecApprovalsCurrentRead(
-                  captureOStateWorkerContext({ env: shared.env }),
+                  captureAurotroneStateWorkerContext({ env: shared.env }),
                 )
               : undefined;
           shared.assertCurrent();

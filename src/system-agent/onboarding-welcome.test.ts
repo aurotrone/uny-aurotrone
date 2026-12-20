@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { LocalOnboardingState } from "../state/local-onboarding-state.js";
 import { buildOnboardingWelcome } from "./onboarding-welcome.js";
 
 const mocks = vi.hoisted(() => {
-  const sourceConfig: Pick<OConfig, "agents" | "wizard" | "gateway"> = {};
+  const sourceConfig: Pick<AurotroneConfig, "agents" | "wizard" | "gateway"> = {};
   return {
     readLocalOnboardingState: vi.fn<
       (

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
 import { DEFAULT_OAUTH_REFRESH_MARGIN_MS } from "../../../agents/auth-profiles/credential-state.js";
 import * as authSnapshots from "../../../agents/auth-profiles/runtime-snapshots.js";
-import type { OConfig } from "../../../config/types.js";
+import type { AurotroneConfig } from "../../../config/types.js";
 import type {
   RealtimeTranscriptionProviderPlugin,
   RealtimeVoiceProviderPlugin,
@@ -93,7 +93,7 @@ const client = createApprovalClient({
   scopes: ["operator.read"],
 });
 
-function readCatalog(cfg: OConfig, params: Record<string, unknown> = {}) {
+function readCatalog(cfg: AurotroneConfig, params: Record<string, unknown> = {}) {
   const context = { getRuntimeConfig: () => cfg };
   return callGatewayHandlerOnce(talkHandlers, "talk.catalog", params, { context, client });
 }
@@ -119,7 +119,7 @@ it.each([false, true])(
   "checks speech readiness with the prepared Talk override=%s",
   async (talkOverride) => {
     const expectedKey = talkOverride ? "synthetic-talk-key" : "synthetic-speech-key";
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       plugins: { enabled: false },
       tts: { providers: { sample: { apiKey: "synthetic-speech-key" } } },
       ...(talkOverride
@@ -160,7 +160,7 @@ it.each([undefined, "missing", "sample"])(
     const configured = vi.fn(async () => true);
     const missingCredentials = vi.fn(async () => false);
     registry.providers = [speechProvider(configured, "other"), speechProvider(missingCredentials)];
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       plugins: { enabled: false },
       ...(selected ? { talk: { provider: selected, providers: { [selected]: {} } } } : {}),
     };
@@ -179,7 +179,7 @@ it.each([undefined, "missing", "sample"])(
 
 it.each(["realtime", "transcription"] as const)("refreshes selected %s readiness", async (kind) => {
   const realtime = kind === "realtime";
-  const cfg: OConfig = realtime
+  const cfg: AurotroneConfig = realtime
     ? { plugins: { enabled: false }, talk: { realtime: { provider: "sample" } } }
     : {
         plugins: {
@@ -233,7 +233,7 @@ it.each(["realtime", "transcription"] as const)("refreshes selected %s readiness
 
 it("single-flights cold discovery and isolates owner/model snapshots", async () => {
   vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     plugins: { enabled: false },
     talk: { realtime: { provider: "slow" } },
   };
@@ -270,7 +270,7 @@ it("single-flights cold discovery and isolates owner/model snapshots", async () 
 
 it("answers warming when the first build passes its deadline", async () => {
   vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     plugins: { enabled: false },
     talk: { realtime: { provider: "slow" } },
   };
@@ -292,7 +292,7 @@ it("answers warming when the first build passes its deadline", async () => {
 
 it("serves the last catalog during one slow refresh and publishes its late success", async () => {
   vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
-  const cfg: OConfig = { plugins: { enabled: false } };
+  const cfg: AurotroneConfig = { plugins: { enabled: false } };
   const context = { getRuntimeConfig: () => cfg };
   const pending = createDeferred<boolean>();
   const readiness = vi.fn(async () => true);
@@ -320,7 +320,7 @@ it.each(["endpoint", "oauth-flow", "access-margin"])(
     vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
     const deadline = Date.now() + 1000;
     const official = "https://api.openai.com/v1";
-    const configFor = (baseUrl: string): OConfig => ({
+    const configFor = (baseUrl: string): AurotroneConfig => ({
       talk: { transcription: { provider: "media-understanding" } },
       models: { providers: { openai: { baseUrl, models: [] } } },
     });
@@ -409,7 +409,7 @@ it("does not publish readiness that expired while speech discovery was blocked",
   registry.transcription = [
     { ...providerFields(available, "xai"), createSession: unexpectedSession },
   ];
-  const cfg: OConfig = { talk: { transcription: { provider: "xai" } } };
+  const cfg: AurotroneConfig = { talk: { transcription: { provider: "xai" } } };
   const context = { getRuntimeConfig: () => cfg };
   const read = () => callGatewayHandlerOnce(talkHandlers, "talk.catalog", {}, { context, client });
   try {
@@ -437,7 +437,7 @@ it.each(["speech", "realtime"] as const)(
   "publishes installed dictation on ordinary expiry before %s settles",
   async (kind) => {
     vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       talk: { transcription: { provider: "local" }, realtime: { provider: "live" } },
       plugins: { enabled: false },
     };
@@ -503,7 +503,7 @@ it.each([
   async ({ kind, reject }) => {
     vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
     let installed = false;
-    let cfg: OConfig = {
+    let cfg: AurotroneConfig = {
       talk: { transcription: { provider: "first" }, realtime: { provider: "live" } },
       plugins: { enabled: false },
     };
@@ -560,7 +560,7 @@ it.each([
 it.each(["endpoint", "key"])(
   "refreshes the first dictation read after an environment %s edit with speech blocked",
   async (change) => {
-    const configFor = (vars: Record<string, string>): OConfig => ({
+    const configFor = (vars: Record<string, string>): AurotroneConfig => ({
       talk: { transcription: { provider: "deepgram" } },
       env: { vars },
     });
@@ -610,7 +610,7 @@ it.each(["endpoint", "key"])(
 );
 
 it("reflects local plugin settings on the first read even when speech is blocked", async () => {
-  const configFor = (installed: boolean): OConfig => ({
+  const configFor = (installed: boolean): AurotroneConfig => ({
     talk: { transcription: { provider: "local" } },
     plugins: { entries: { local: { enabled: true, config: { installed } } } },
   });
@@ -647,7 +647,7 @@ it.each(["settled", "pending", "rejected"])(
   "refreshes changed dictation during a stalled warm voice refresh (old probe %s)",
   async (state) => {
     vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
-    let cfg: OConfig = {
+    let cfg: AurotroneConfig = {
       talk: { transcription: { provider: "first" } },
       plugins: { enabled: false },
     };
@@ -704,7 +704,7 @@ it.each(["settled", "pending", "rejected"])(
 
 it("reports warming rather than missing providers until changed dictation settles", async () => {
   vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
-  let cfg: OConfig = {
+  let cfg: AurotroneConfig = {
     talk: { transcription: { provider: "first" } },
     plugins: { enabled: false },
   };
@@ -729,7 +729,7 @@ it("reports warming rather than missing providers until changed dictation settle
 
 it("keeps a single discovery slot through route changes and publishes only the latest route", async () => {
   vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
-  let cfg: OConfig = { plugins: { enabled: false } };
+  let cfg: AurotroneConfig = { plugins: { enabled: false } };
   const context = { getRuntimeConfig: () => cfg };
   const read = () => callGatewayHandlerOnce(talkHandlers, "talk.catalog", {}, { context, client });
   const pending = createDeferred<boolean>();
@@ -755,7 +755,7 @@ it("keeps a single discovery slot through route changes and publishes only the l
 
 it("retries failed cold discovery after its backoff", async () => {
   vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
-  const cfg: OConfig = { plugins: { enabled: false } };
+  const cfg: AurotroneConfig = { plugins: { enabled: false } };
   const context = { getRuntimeConfig: () => cfg };
   registry.listSpeechProviders.mockImplementationOnce(() => {
     throw new Error("temporary discovery failure");
@@ -770,7 +770,7 @@ it("retries failed cold discovery after its backoff", async () => {
 it.each(["speech", "realtime", "transcription"] as const)(
   "isolates cold %s readiness failures and retains the recovered warm snapshot",
   async (kind) => {
-    let cfg: OConfig = {
+    let cfg: AurotroneConfig = {
       plugins: {
         enabled: false,
         entries: { "voice-call": { config: { streaming: { provider: "healthy" } } } },

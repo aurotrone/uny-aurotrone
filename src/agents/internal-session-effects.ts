@@ -16,7 +16,7 @@ import { captureSessionEntryReadScope } from "../config/sessions/session-entry-r
 import { readSessionEntryReadOnlyInWorker } from "../config/sessions/session-entry-read-runtime.js";
 import type { InternalSessionEntry } from "../config/sessions/types.js";
 import { isIncognitoSessionKey } from "../shared/incognito-session-key.js";
-import { isIncognitoOAgentSqlitePath } from "../state/o-agent-db.js";
+import { isIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.js";
 import type { AgentRunSessionTarget } from "./run-session-target.types.js";
 
 export type InternalSessionEffectsTarget = InternalSessionEffectsSource & {
@@ -35,7 +35,7 @@ function resolveInternalSessionEffectsTarget(params: {
 }): InternalSessionEffectsSource {
   const incognito =
     Boolean(captureSessionActorStorageOwner(params, { assertCurrent() {}, authorize() {} })) ||
-    isIncognitoOAgentSqlitePath(params.storePath, { agentId: params.agentId });
+    isIncognitoAurotroneAgentSqlitePath(params.storePath, { agentId: params.agentId });
   return {
     agentId: params.agentId,
     storePath: params.storePath,

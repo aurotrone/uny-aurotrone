@@ -3,13 +3,13 @@ import fs from "node:fs/promises";
 import { expect, it } from "vitest";
 import { resolveAgentWorkspaceDir } from "../agents/agent-scope-config.js";
 import { beginAgentDeletionJournal } from "../test-utils/agent-deletion-journal.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createConfigIO } from "./io.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 
 it("keeps pending deletion targets stable across config writers while allowing other edits", async () => {
-  await withOTestState({ label: "config-pending-agent-deletion" }, async (state) => {
-    const original: OConfig = {
+  await withAurotroneTestState({ label: "config-pending-agent-deletion" }, async (state) => {
+    const original: AurotroneConfig = {
       agents: {
         ownership: "explicit",
         defaults: { workspace: state.workspaceDir },
@@ -28,7 +28,7 @@ it("keeps pending deletion targets stable across config writers while allowing o
       phase: "draining",
     });
     const io = createConfigIO({ env: state.env, configPath: state.configPath, observe: false });
-    const candidates: OConfig[] = [
+    const candidates: AurotroneConfig[] = [
       {
         ...original,
         agents: {
@@ -69,7 +69,7 @@ it("keeps pending deletion targets stable across config writers while allowing o
       name: "Renamed",
       model: "openai/gpt-4.1",
     });
-    const removed: OConfig = {
+    const removed: AurotroneConfig = {
       ...original,
       agents: { ...original.agents, entries: { keeper: {} } },
     };

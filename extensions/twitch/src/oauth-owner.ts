@@ -7,15 +7,15 @@ import {
   type AccessToken,
   type AuthProvider,
 } from "@twurple/auth";
-import { normalizeAccountId } from "o/plugin-sdk/account-resolution";
-import { readProviderJsonObjectResponse } from "o/plugin-sdk/provider-http";
+import { normalizeAccountId } from "aurotrone/plugin-sdk/account-resolution";
+import { readProviderJsonObjectResponse } from "aurotrone/plugin-sdk/provider-http";
 import {
   createOAuthRefreshError,
   createOAuthRefreshResponseError,
   isRecoverableOAuthRefreshFailure,
   readOAuthRefreshErrorReason,
-} from "o/plugin-sdk/provider-oauth-runtime";
-import { fetchWithSsrFGuard } from "o/plugin-sdk/ssrf-runtime";
+} from "aurotrone/plugin-sdk/provider-oauth-runtime";
+import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
 import { getAccountConfig } from "./config.js";
 import { getTwitchRuntime } from "./runtime.js";
 import { resolveTwitchToken } from "./token.js";

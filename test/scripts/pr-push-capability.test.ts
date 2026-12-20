@@ -16,7 +16,7 @@ function fixture(signed: boolean, merge: boolean, mode = "auto", allow = false) 
   f.env.AUROTRONE_PR_PUSH_MODE = mode;
   f.env.AUROTRONE_ALLOW_UNSIGNED_GIT_PUSH = allow ? "1" : "";
   if (!key) {
-    key = join(templates.make("o-pr-fixture-signer-"), "key");
+    key = join(templates.make("aurotrone-pr-fixture-signer-"), "key");
     expect(spawnSync("ssh-keygen", ["-q", "-t", "ed25519", "-N", "", "-f", key]).status).toBe(0);
     writeFileSync(
       key + ".allowed",

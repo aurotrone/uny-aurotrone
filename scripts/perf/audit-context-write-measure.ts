@@ -34,7 +34,7 @@ const [
   { captureExecutionIdentityAdmissionEnvelope: capture },
 ] = await Promise.all([
   import("../../src/audit/execution-identity-context.js"),
-  import("../../src/state/o-state-db.js"),
+  import("../../src/state/aurotrone-state-db.js"),
   import("../../src/audit/execution-identity.test-support.js"),
 ]);
 const sources = Object.fromEntries(
@@ -81,10 +81,10 @@ const inputs = Array.from({ length: iterations }, (_, index) => ({
 }));
 const options = {
   env: { AUROTRONE_STATE_DIR: root },
-  database: state.openOStateDatabase({ env: { AUROTRONE_STATE_DIR: root } }),
+  database: state.openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } }),
   now,
 };
-state.runOStateWriteTransaction(({ db }) => {
+state.runAurotroneStateWriteTransaction(({ db }) => {
   db.prepare(
     "INSERT INTO audit_identity_keys (id, key_id, key, created_at) VALUES (1, ?, ?, ?)",
   ).run("a".repeat(32), Buffer.alloc(32, 7), now);
@@ -99,20 +99,20 @@ try {
   let runWorkerMix: (() => Promise<void>) | undefined;
   if (values["worker-mix"]) {
     const [
-      { executeOStateWorker: execute },
-      { captureOStateWorkerContext },
+      { executeAurotroneStateWorker: execute },
+      { captureAurotroneStateWorkerContext },
       diagnostics,
       metrics,
       { writeConfigMachineStateAsync },
     ] = await Promise.all([
-      import("../../src/state/o-state-worker-store.js"),
-      import("../../src/state/o-state-worker-context.js"),
+      import("../../src/state/aurotrone-state-worker-store.js"),
+      import("../../src/state/aurotrone-state-worker-context.js"),
       import("../../src/infra/diagnostic-events.js"),
       import("../../src/infra/worker-request-diagnostics.js"),
       import("../../src/state/config-machine-state-async.js"),
     ]);
     diagnostics.setDiagnosticsEnabledForProcess(true);
-    const context = captureOStateWorkerContext({ env: options.env });
+    const context = captureAurotroneStateWorkerContext({ env: options.env });
     const audit = (work: typeof inputs) =>
       execute(context, {
         type: "audit.writer.process",
@@ -235,9 +235,9 @@ try {
         }),
       )
     : undefined;
-  await state.closeOStateDatabaseAsync();
+  await state.closeAurotroneStateDatabaseAsync();
   const rows = state
-    .openOStateDatabase({ env: options.env })
+    .openAurotroneStateDatabase({ env: options.env })
     .db.prepare(
       "SELECT context_json, context_bytes FROM execution_identity_contexts ORDER BY execution_id",
     )
@@ -271,5 +271,5 @@ try {
 } finally {
   stopMetrics?.();
   inspector.disconnect();
-  await state.closeOStateDatabaseAsync();
+  await state.closeAurotroneStateDatabaseAsync();
 }

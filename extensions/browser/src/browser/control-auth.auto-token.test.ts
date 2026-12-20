@@ -1,13 +1,13 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { expectGeneratedTokenPersistedToGatewayAuth } from "../../test-support.js";
 
-type GatewayAuth = NonNullable<NonNullable<OConfig["gateway"]>["auth"]>;
+type GatewayAuth = NonNullable<NonNullable<AurotroneConfig["gateway"]>["auth"]>;
 
 const mocks = vi.hoisted(() => ({
-  getRuntimeConfig: vi.fn<() => OConfig>(),
-  writeConfigFile: vi.fn<(cfg: OConfig) => Promise<void>>(async (_cfg) => {}),
-  mutateConfigFile: vi.fn(async (params: { mutate: (draft: OConfig) => unknown }) => {
+  getRuntimeConfig: vi.fn<() => AurotroneConfig>(),
+  writeConfigFile: vi.fn<(cfg: AurotroneConfig) => Promise<void>>(async (_cfg) => {}),
+  mutateConfigFile: vi.fn(async (params: { mutate: (draft: AurotroneConfig) => unknown }) => {
     const draft = structuredClone(mocks.getRuntimeConfig());
     await params.mutate(draft);
     await mocks.writeConfigFile(draft);
@@ -18,7 +18,7 @@ const mocks = vi.hoisted(() => ({
     const mode = authConfig?.mode ?? (password ? "password" : "token");
     return { mode, token, password };
   }),
-  ensureGatewayStartupAuth: vi.fn(async ({ cfg }: { cfg: OConfig }) => {
+  ensureGatewayStartupAuth: vi.fn(async ({ cfg }: { cfg: AurotroneConfig }) => {
     const auth = { mode: "token" as const, token: "a".repeat(48) };
     return {
       cfg: { ...cfg, gateway: { ...cfg.gateway, auth: { ...cfg.gateway?.auth, ...auth } } },
@@ -29,26 +29,26 @@ const mocks = vi.hoisted(() => ({
   }),
 }));
 
-vi.mock("o/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/runtime-config-snapshot")>()),
+vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")>()),
   readRuntimeConfig: mocks.getRuntimeConfig,
 }));
 
-vi.mock("o/plugin-sdk/config-mutation", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/config-mutation")>()),
+vi.mock("aurotrone/plugin-sdk/config-mutation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/config-mutation")>()),
   mutateConfigFile: mocks.mutateConfigFile,
 }));
 
-vi.mock("o/plugin-sdk/gateway-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/gateway-runtime", () => ({
   ensureGatewayStartupAuth: mocks.ensureGatewayStartupAuth,
   resolveGatewayAuth: mocks.resolveGatewayAuth,
 }));
 
-function browserConfig(auth?: GatewayAuth): OConfig {
+function browserConfig(auth?: GatewayAuth): AurotroneConfig {
   return { browser: { enabled: true }, ...(auth ? gatewayConfig(auth) : {}) };
 }
 
-function gatewayConfig(auth: GatewayAuth): OConfig {
+function gatewayConfig(auth: GatewayAuth): AurotroneConfig {
   const trustedProxy =
     auth.mode === "trusted-proxy" ? { userHeader: "x-forwarded-user" } : undefined;
   return {
@@ -119,7 +119,7 @@ describe("ensureBrowserControlAuth", () => {
     expect(mocks.writeConfigFile).not.toHaveBeenCalled();
   });
 
-  it.each<[string, OConfig, NodeJS.ProcessEnv]>([
+  it.each<[string, AurotroneConfig, NodeJS.ProcessEnv]>([
     ["test env", browserConfig(), { NODE_ENV: "test" }],
     ["explicit password mode", browserConfig({ mode: "password" }), {}],
   ])("skips auto-generation for %s", async (_name, cfg, env) => {
@@ -220,7 +220,7 @@ describe("ensureBrowserControlAuth", () => {
   );
 
   it("fails when gateway.auth.token SecretRef is unresolved", async () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       ...browserConfig({
         mode: "token",
         token: { source: "env", provider: "default", id: "MISSING_GW_TOKEN" },

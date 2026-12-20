@@ -1,8 +1,8 @@
-import { resolveGlobalDedupeCache } from "o/plugin-sdk/dedupe-runtime";
+import { resolveGlobalDedupeCache } from "aurotrone/plugin-sdk/dedupe-runtime";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 const TTL_MS = 24 * 60 * 60 * 1000;
-const sentMessageMemory = resolveGlobalDedupeCache(Symbol.for("o.msteamsSentMessages"), {
+const sentMessageMemory = resolveGlobalDedupeCache(Symbol.for("aurotrone.msteamsSentMessages"), {
   ttlMs: TTL_MS,
   maxSize: 20_000,
 });

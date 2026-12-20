@@ -1,6 +1,6 @@
 import type { Page } from "playwright";
 import { expect, it } from "vitest";
-import { withOTestState } from "../../../src/test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../../src/test-utils/aurotrone-test-state.js";
 import type { MockGatewayWindow } from "../test-helpers/control-ui-e2e-contract.ts";
 import {
   controlUiSessionUrl,
@@ -36,11 +36,11 @@ async function releaseQuestionBridge(page: Page, gateway: MockGatewayControls) {
   await gateway.waitForRequest("connect");
   await page.evaluate(() => {
     const owner: MockGatewayWindow = window;
-    if (!owner.oControlUiE2eGateway) {
+    if (!owner.aurotroneControlUiE2eGateway) {
       throw new Error("question browser fixture is not installed");
     }
     for (const method of ["question.list", "question.get", "question.resolve"]) {
-      owner.oControlUiE2eGateway.setRequestHandler(method, ({ params, respond }) => {
+      owner.aurotroneControlUiE2eGateway.setRequestHandler(method, ({ params, respond }) => {
         void owner.dispatchGuestQuestion(method, params).then((result) => {
           respond(result.ok ? result.payload : { __mockError: result.error });
         });
@@ -52,7 +52,7 @@ async function releaseQuestionBridge(page: Page, gateway: MockGatewayControls) {
 
 suite.define(() => {
   it("recovers and answers its own admitted run's question and settles cancellation", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const context = await suite.newBrowserContext(createDarkDesktopControlUiContextOptions());
       const page = await context.newPage();
       let gateway: MockGatewayControls | undefined;
@@ -103,7 +103,7 @@ suite.define(() => {
         turns.push(result);
         expect(await fixture.registration).toMatchObject({ ok: true });
         await fixture.flushEvents();
-        const panel = page.locator(".agent-chat__question-dock o-chat-question-panel");
+        const panel = page.locator(".agent-chat__question-dock aurotrone-chat-question-panel");
         await panel.getByText(guestQuestionPrompt, { exact: true }).waitFor();
         const listCount = () =>
           fixture.requests.filter(({ method }) => method === "question.list").length;

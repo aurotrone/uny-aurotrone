@@ -1,6 +1,6 @@
 import { parseMcpOAuthStoreJson } from "../agents/mcp-oauth-store.kernel.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
 import type {
   WorkerOperationContext,
   WorkerOperationHandlers,
@@ -27,7 +27,7 @@ import {
   recordLegacyMigrationReceipt,
 } from "./state-migrations.receipts.js";
 
-type McpOAuthMigrationDatabase = Pick<OStateKyselyDatabase, "mcp_oauth_stores">;
+type McpOAuthMigrationDatabase = Pick<AurotroneStateKyselyDatabase, "mcp_oauth_stores">;
 const MIGRATION_KIND = "legacy-mcp-oauth-json";
 
 function importAndRecordReceiptInDatabase(
@@ -116,7 +116,7 @@ function migrationWrite<Input, Result>(
 ) {
   return (input: Input, { open }: WorkerOperationContext): Result => {
     const database = open();
-    return runOStateWriteTransaction(
+    return runAurotroneStateWriteTransaction(
       ({ db }) => {
         requestSqliteWorkerOperationAdmission({ stage: "transaction", facts: undefined });
         const result = operation(db, input);

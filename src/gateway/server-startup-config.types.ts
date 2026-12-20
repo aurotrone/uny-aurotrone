@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PreparedSecretsRuntimeSnapshot } from "../secrets/runtime-state.js";
 
 export type RuntimeSecretsActivationParams = {
@@ -8,13 +8,13 @@ export type RuntimeSecretsActivationParams = {
   canPublishFailureAsDegraded?: () => boolean;
   env?: NodeJS.ProcessEnv;
   includeAuthStoreRefs?: boolean;
-  runtimeSourceConfig?: OConfig;
+  runtimeSourceConfig?: AurotroneConfig;
   deferStatePublication?: boolean;
   forceColdRefKeys?: ReadonlySet<string>;
 };
 
 export type ActivateRuntimeSecrets = ((
-  config: OConfig,
+  config: AurotroneConfig,
   params: RuntimeSecretsActivationParams,
 ) => Promise<PreparedSecretsRuntimeSnapshot>) & {
   activatePreparedSnapshot: (
@@ -35,7 +35,7 @@ export type ActivateRuntimeSecrets = ((
     snapshot: PreparedSecretsRuntimeSnapshot | null,
     expectedRevision: number,
     ownedSnapshot: PreparedSecretsRuntimeSnapshot,
-    options?: { onActivated?: () => void; runtimeSourceConfig?: OConfig },
+    options?: { onActivated?: () => void; runtimeSourceConfig?: AurotroneConfig },
   ) => Promise<boolean>;
   publishStateTransition: (
     snapshot: PreparedSecretsRuntimeSnapshot,

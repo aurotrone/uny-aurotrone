@@ -549,7 +549,7 @@ export function DebugPage() {
   }
 
   return (
-    <o-debug-page
+    <aurotrone-debug-page
       ref={(element) => {
         host = element;
       }}
@@ -558,6 +558,6 @@ export function DebugPage() {
       <SettingsWorkspace>
         <DebugPageView />
       </SettingsWorkspace>
-    </o-debug-page>
+    </aurotrone-debug-page>
   );
 }

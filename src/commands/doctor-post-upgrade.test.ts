@@ -19,7 +19,7 @@ import {
 import type { InstalledPluginIndex } from "../plugins/installed-plugin-index.js";
 import { pluginCacheExistsSync } from "../plugins/plugin-cache-files.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
-import { closeOStateDatabaseByPathAsync } from "../state/o-state-db-cache.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db-cache.js";
 import { VERSION } from "../version.js";
 import { createCurrentIndex } from "./doctor-plugin-registry.test-support.js";
 import { runPostUpgradeProbes } from "./doctor-post-upgrade.js";
@@ -44,7 +44,7 @@ afterEach(async () => {
   resetLogger();
   const databasePath = resolveInstalledPluginIndexStorePath({ stateDir: root });
   clearPluginMetadataLifecycleCaches();
-  await closeOStateDatabaseByPathAsync(databasePath);
+  await closeAurotroneStateDatabaseByPathAsync(databasePath);
   retireSqliteDatabaseAdmissionForPath(databasePath);
   await fs.rm(root, { recursive: true, force: true });
   expect(captureSqliteDatabaseAdmissions().map(({ location }) => location)).not.toContain(
@@ -75,9 +75,9 @@ async function writePluginFixture(params: {
         ? params.packageJson
         : JSON.stringify(params.packageJson);
   }
-  const manifestPath = path.join(pluginDir, "o.plugin.json");
+  const manifestPath = path.join(pluginDir, "aurotrone.plugin.json");
   if (params.manifest !== false) {
-    files["o.plugin.json"] = JSON.stringify(params.manifest ?? { id: params.id });
+    files["aurotrone.plugin.json"] = JSON.stringify(params.manifest ?? { id: params.id });
   }
   for (const [relativePath, contents] of Object.entries(files)) {
     const pathname = path.join(pluginDir, relativePath);
@@ -131,7 +131,7 @@ it("returns a structured finding when the installed plugin index is missing", as
 it("accepts bundled runtime entries compiled into the standalone image", async () => {
   const entryPath = path.join(root, "extensions", "embedded", "index.js");
   vi.stubGlobal(
-    "__oStandaloneIsEmbeddedModule",
+    "__aurotroneStandaloneIsEmbeddedModule",
     (filename: string) => filename === entryPath,
   );
   await writePluginFixture({
@@ -147,7 +147,7 @@ it("accepts bundled runtime entries compiled into the standalone image", async (
 it("rejects embedded runtime entries outside the plugin package", async () => {
   const entryPath = path.join(root, "extensions", "other.js");
   vi.stubGlobal(
-    "__oStandaloneIsEmbeddedModule",
+    "__aurotroneStandaloneIsEmbeddedModule",
     (filename: string) => filename === entryPath,
   );
   await writePluginFixture({
@@ -194,7 +194,7 @@ it.each([
   [
     "invalid extensions",
     JSON.stringify({ name: "broken", aurotrone: { extensions: "./dist/index.js" } }),
-    "package.json o.extensions must be an array",
+    "package.json aurotrone.extensions must be an array",
   ],
 ])("rejects %s", async (_name, packageJson, message) => {
   vi.spyOn(process.stderr, "write").mockImplementation(() => true);

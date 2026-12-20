@@ -30,7 +30,7 @@ beforeEach(() => {
 });
 
 function configFile(config: unknown, base?: string): string {
-  const dir = tempDirs.make("o-gateway-dispatch-config-");
+  const dir = tempDirs.make("aurotrone-gateway-dispatch-config-");
   const configPath = path.join(dir, "aurotrone.json5");
   if (base !== undefined) {
     fs.writeFileSync(path.join(dir, "gateway-base.json5"), base);

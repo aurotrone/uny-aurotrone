@@ -6,7 +6,7 @@ import {
   withSessionControllerOwner,
 } from "../../sessions/session-controller.context.js";
 import { createReplyOperation } from "../../sessions/session-controller.operation.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { expectCollected } from "../../test-utils/retention.js";
 import { splitShellArgs } from "../../utils/shell-argv.js";
 import { invokeNativeHookRelayBridge } from "./native-hook-relay-client.js";
@@ -22,7 +22,7 @@ afterEach(async () => {
 });
 
 it("denies a retired run's hook when its successor reuses the native thread credential", async () => {
-  await withOTestState({ label: "native-hook-run-ownership" }, async () => {
+  await withAurotroneTestState({ label: "native-hook-run-ownership" }, async () => {
     const first = registerOwnedNativeHookRelay({
       provider: "codex",
       relayId: "codex-shared-native-thread",
@@ -147,7 +147,7 @@ async function completeRelayOwner(close: boolean) {
 }
 
 it.each([false, true])("collects a completed reply owner with relay closed=%s", async (close) => {
-  await withOTestState({ label: "native-hook-relay-retention" }, async () => {
+  await withAurotroneTestState({ label: "native-hook-relay-retention" }, async () => {
     const { references, relay } = await completeRelayOwner(close);
     try {
       if (relay) {

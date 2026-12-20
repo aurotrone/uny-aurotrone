@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginAcceptedDeclaredSurface } from "../config/types.plugins.js";
 import { isRootFileMissingFailure } from "../infra/boundary-file-read.js";
 import {
@@ -18,7 +18,7 @@ import { resolvePackageExtensionEntries } from "./package-manifest.js";
 import { createPluginCache, withPluginCache } from "./plugin-cache.js";
 
 type PluginArtifactInspectionContext = {
-  config?: OConfig;
+  config?: AurotroneConfig;
   currentArtifactDir?: string;
   inspectingPreviousArtifact?: boolean;
 };
@@ -46,7 +46,7 @@ function resolvePluginArtifactManifests(
       throw new Error(extensions.error);
     }
     if (extensions.status === "empty") {
-      throw new Error("package.json o.extensions is empty");
+      throw new Error("package.json aurotrone.extensions is empty");
     }
   }
 

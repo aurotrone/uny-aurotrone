@@ -11,10 +11,10 @@ const NOW_SECONDS = 1_800_000_000;
 const AUTH_MONITOR_PATH = "scripts/auth-monitor.sh";
 
 function createAuthMonitorHarness(minutes = 90) {
-  const home = tempDirs.make("o-auth-monitor-");
+  const home = tempDirs.make("aurotrone-auth-monitor-");
   const binDir = join(home, "bin");
   const curlLog = join(home, "curl.log");
-  const oLog = join(home, "o.log");
+  const aurotroneLog = join(home, "aurotrone.log");
   mkdirSync(binDir);
   const tool = (name: string, script: string) =>
     writeFileSync(join(binDir, name), script, { mode: 0o755 });
@@ -37,17 +37,17 @@ function createAuthMonitorHarness(minutes = 90) {
   const expiresAt = (NOW_SECONDS + minutes * 60) * 1000;
   const put = fixtureFiles(home).json;
   put(".claude/.credentials.json", { claudeAiOauth: { expiresAt } });
-  put(".o/agents/main/agent/auth-profiles.json", {
+  put(".aurotrone/agents/main/agent/auth-profiles.json", {
     profiles: { "anthropic:default": { expires: expiresAt, provider: "anthropic" } },
   });
 
   return {
-    readAlert: () => JSON.parse(readFileSync(oLog, "utf8")),
-    hasCooldown: () => existsSync(join(home, ".o", "auth-monitor-state")),
+    readAlert: () => JSON.parse(readFileSync(aurotroneLog, "utf8")),
+    hasCooldown: () => existsSync(join(home, ".aurotrone", "auth-monitor-state")),
     curlArgs: () => readFileSync(curlLog, "utf8"),
     notificationCounts: () =>
-      [oLog, curlLog].map((file) => readFileSync(file, "utf8").trim().split("\n").length),
-    run: (oExitCode = 0) =>
+      [aurotroneLog, curlLog].map((file) => readFileSync(file, "utf8").trim().split("\n").length),
+    run: (aurotroneExitCode = 0) =>
       spawnSync("bash", [AUTH_MONITOR_PATH], {
         cwd: process.cwd(),
         encoding: "utf8",
@@ -55,8 +55,8 @@ function createAuthMonitorHarness(minutes = 90) {
           ...process.env,
           FAKE_CURL_EXIT_CODE: "22",
           FAKE_CURL_LOG: curlLog,
-          FAKE_AUROTRONE_EXIT_CODE: String(oExitCode),
-          FAKE_AUROTRONE_LOG: oLog,
+          FAKE_AUROTRONE_EXIT_CODE: String(aurotroneExitCode),
+          FAKE_AUROTRONE_LOG: aurotroneLog,
           HOME: home,
           NOTIFY_NTFY: "test-topic",
           NOTIFY_PHONE: "+15550000000",

@@ -3,7 +3,7 @@ import path from "node:path";
 import { tryResolveSoleAgentId } from "../agents/agent-scope-config.js";
 import { resolveSessionStorePathCore, type SessionEntry } from "../config/sessions.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { GatewayTransportError } from "../gateway/transport-error.js";
 import { parseAgentSessionKey } from "../routing/session-key.js";
 
@@ -19,7 +19,7 @@ export function gatewayTransportError(
   });
 }
 
-function resolveFixtureStoreAgentId(cfg: OConfig, deletedAgentId: string): string {
+function resolveFixtureStoreAgentId(cfg: AurotroneConfig, deletedAgentId: string): string {
   const storeConfig = cfg.session?.store;
   if (typeof storeConfig === "string" && !storeConfig.includes("{agentId}")) {
     return (
@@ -29,10 +29,10 @@ function resolveFixtureStoreAgentId(cfg: OConfig, deletedAgentId: string): strin
   return deletedAgentId;
 }
 
-export function createAgentsDeleteFixture(setConfig: (cfg: OConfig) => void) {
+export function createAgentsDeleteFixture(setConfig: (cfg: AurotroneConfig) => void) {
   return async (params: {
     stateDir: string;
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     deletedAgentId?: string;
     sessions: Record<string, { sessionId: string; updatedAt: number }>;
   }) => {

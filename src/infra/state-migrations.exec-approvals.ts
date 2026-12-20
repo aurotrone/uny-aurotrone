@@ -5,12 +5,12 @@ import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { err, ok } from "@aurotrone/normalization-core/result";
 import { z } from "zod";
-import { withExistingOStateDatabaseArtifactPreservingReadOnlyAsync } from "../state/o-state-db-readonly.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
+import { withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync } from "../state/aurotrone-state-db-readonly.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
 import {
-  openOStateDatabaseForDoctor,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
+  openAurotroneStateDatabaseForDoctor,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
 import { openClientCredentialCustodyAsync } from "./client-credential-store.js";
 import {
   normalizeExecApprovalsInternal,
@@ -158,7 +158,7 @@ export async function detectStartupLegacyExecApprovals(params: {
     return detected;
   }
   try {
-    const facts = await withExistingOStateDatabaseArtifactPreservingReadOnlyAsync(
+    const facts = await withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync(
       ({ db }) => readLegacyExecApprovalsPreparationFacts(db, sourcePath),
       { env },
     );
@@ -390,7 +390,7 @@ async function decideAndRecordMigration(params: {
   sourceKey: string;
   decision: MigrationDecision;
 }> {
-  const source = await openOStateDatabaseForDoctor({ env: params.env });
+  const source = await openAurotroneStateDatabaseForDoctor({ env: params.env });
   const capturedLegacyFile =
     params.emptyStub?.file ?? (params.snapshot.legacy.ok ? params.snapshot.legacy.value : null);
   using credentials =
@@ -401,7 +401,7 @@ async function decideAndRecordMigration(params: {
   const runId = `${sourceKey}:${params.snapshot.sha256.slice(0, 16)}`;
   const now = Date.now();
   const write = () =>
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       ({ db }) => {
         const canonical = readExecApprovalsConfigRow(db);
         const { legacy, legacyFile, decision, removeSource } = decideLegacyExecApprovals({

@@ -22,7 +22,7 @@ suite.define(() => {
       }
     });
     let faviconRequests = 0;
-    await page.route("**/__o__/link-favicon/docs.example.com", async (route) => {
+    await page.route("**/__aurotrone__/link-favicon/docs.example.com", async (route) => {
       faviconRequests += 1;
       expect(route.request().headers()["authorization"]).toBe("Bearer e2e-device-token");
       await route.fulfill({ body: ONE_PIXEL_PNG, contentType: "image/png", status: 200 });
@@ -55,7 +55,7 @@ suite.define(() => {
     const context = await suite.newBrowserContext({ serviceWorkers: "block" });
     const page = await context.newPage();
     let faviconRequests = 0;
-    await page.route("**/__o__/link-favicon/**", async (route) => {
+    await page.route("**/__aurotrone__/link-favicon/**", async (route) => {
       faviconRequests += 1;
       await route.abort();
     });

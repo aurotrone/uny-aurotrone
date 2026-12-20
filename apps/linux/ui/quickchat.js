@@ -31,7 +31,7 @@ function assembleChatDelta(currentText, payload) {
     : currentText === null ? null : `${currentText}${payload.deltaText}`;
 }
 
-const INLINE_WIDGET_DOCUMENTS_PATH = "/__o__/canvas/documents";
+const INLINE_WIDGET_DOCUMENTS_PATH = "/__aurotrone__/canvas/documents";
 const INLINE_WIDGET_MIN_HEIGHT = 160;
 const INLINE_WIDGET_MAX_HEIGHT = 1200;
 const INLINE_WIDGET_VIEWPORT_MAX_HEIGHT = 160;
@@ -85,8 +85,8 @@ function canonicalInlineWidgetTarget(raw) {
     return null;
   }
   try {
-    const parsed = new URL(target, "http://o.invalid");
-    return parsed.origin === "http://o.invalid" && parsed.pathname === path ? target : null;
+    const parsed = new URL(target, "http://aurotrone.invalid");
+    return parsed.origin === "http://aurotrone.invalid" && parsed.pathname === path ? target : null;
   } catch {
     return null;
   }
@@ -197,7 +197,7 @@ function resolveInlineWidgetUrl(rawSurfaceUrl, rawTarget) {
   if (
     !segments ||
     segments.length < 3 ||
-    segments.at(-3) !== "__o__" ||
+    segments.at(-3) !== "__aurotrone__" ||
     segments.at(-2) !== "cap" ||
     !segments.at(-1)
   ) {
@@ -902,8 +902,8 @@ function applyRecoveredReply(result, messages) {
     return;
   }
   const last = messages[messages.length - 1];
-  const failure = last.oRunError;
-  const stopped = last.oAbort?.aborted === true;
+  const failure = last.aurotroneRunError;
+  const stopped = last.aurotroneAbort?.aborted === true;
   const content = [];
   for (const message of messages) {
     if (failure && message === last) {
@@ -1382,7 +1382,7 @@ async function send(openDashboard) {
     clearPendingChat();
     updateSendButton();
     if (openDashboard) {
-      void showDashboard();
+      void showDashboard(result.runId);
     }
     acceptedTimer = window.setTimeout(() => {
       accepted = false;
@@ -1406,11 +1406,11 @@ async function send(openDashboard) {
   }
 }
 
-async function showDashboard() {
+async function showDashboard(runId = null) {
   try {
-    await invoke("quickchat_show_dashboard");
+    await invoke("quickchat_show_dashboard", { runId });
   } catch (error) {
-    sendError = friendlyError(error, "Could not open O.");
+    sendError = friendlyError(error, "Could not open Aurotrone.");
     renderStatus();
   }
 }

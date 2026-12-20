@@ -20,12 +20,12 @@ export function PaneSubagentStop(props: { onAbort: () => void; notice?: boolean 
 }
 export function PaneHeaderPresence(
   props: Pick<
-    HTMLElementTagNameMap["o-viewer-facepile"],
+    HTMLElementTagNameMap["aurotrone-viewer-facepile"],
     "staticUsers" | "totalCount" | "personActivity"
   >,
 ) {
   return (
-    <o-viewer-facepile
+    <aurotrone-viewer-facepile
       class="chat-pane__presence chat-pane__presence--desktop"
       prop:staticUsers={props.staticUsers}
       prop:maxVisible={CHAT_HEADER_VIEWER_LIMIT}

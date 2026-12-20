@@ -7,7 +7,7 @@ export function createPackageReleasePrefixFixture(dir: string) {
   const globalRoot = path.join(prefix, "lib", "node_modules");
   const slot = path.join(globalRoot, "aurotrone");
   const binDir = path.join(prefix, "bin");
-  const launcherTarget = "../lib/node_modules/o/o.mjs";
+  const launcherTarget = "../lib/node_modules/aurotrone/aurotrone.mjs";
   fs.mkdirSync(globalRoot, { recursive: true });
   fs.mkdirSync(binDir, { recursive: true });
   fs.symlinkSync(launcherTarget, path.join(binDir, "aurotrone"));
@@ -19,7 +19,7 @@ export function createPackageReleasePrefixFixture(dir: string) {
       JSON.stringify({ name: "aurotrone", version }),
     );
     fs.writeFileSync(
-      path.join(root, "o.mjs"),
+      path.join(root, "aurotrone.mjs"),
       `export const version = ${JSON.stringify(version)};\n`,
     );
     fs.writeFileSync(

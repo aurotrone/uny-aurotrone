@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type { SessionEntry } from "../config/sessions.js";
 import { buildAgentPeerSessionKey } from "../routing/session-key.js";
 import { resolveSendPolicy } from "./send-policy.js";
 
 describe("resolveSendPolicy", () => {
   const cfgWithRules = (
-    rules: NonNullable<NonNullable<OConfig["session"]>["sendPolicy"]>["rules"],
+    rules: NonNullable<NonNullable<AurotroneConfig["session"]>["sendPolicy"]>["rules"],
   ) =>
     ({
       session: {
@@ -15,17 +15,17 @@ describe("resolveSendPolicy", () => {
           rules,
         },
       },
-    }) as OConfig;
+    }) as AurotroneConfig;
 
   it("defaults to allow", () => {
-    const cfg = {} as OConfig;
+    const cfg = {} as AurotroneConfig;
     expect(resolveSendPolicy({ cfg })).toBe("allow");
   });
 
   it("entry override wins", () => {
     const cfg = {
       session: { sendPolicy: { default: "allow" } },
-    } as OConfig;
+    } as AurotroneConfig;
     const entry: SessionEntry = {
       sessionId: "s",
       updatedAt: 0,
@@ -161,7 +161,7 @@ describe("resolveSendPolicy", () => {
           ],
         },
       },
-    } as OConfig;
+    } as AurotroneConfig;
 
     expect(
       resolveSendPolicy({
@@ -194,7 +194,7 @@ describe("resolveSendPolicy", () => {
           ],
         },
       },
-    } as OConfig;
+    } as AurotroneConfig;
 
     expect(resolveSendPolicy({ cfg, sessionKey })).toBe("deny");
   });

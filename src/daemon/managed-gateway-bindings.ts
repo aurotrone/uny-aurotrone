@@ -1,7 +1,7 @@
 import path from "node:path";
 import { hasCommandProcessCleanupError } from "../process/exec-result.js";
 import { resolveGatewayProfileSuffix } from "./constants.js";
-import { listManagedOGatewayServices } from "./inspect.js";
+import { listManagedAurotroneGatewayServices } from "./inspect.js";
 import type { LoadedLaunchAgentState } from "./launchd-runtime.js";
 import { resolveTaskName } from "./schtasks-layout.js";
 import type { GatewayServiceEnv, SystemdServiceReadTarget } from "./service-types.js";
@@ -114,7 +114,7 @@ export async function discoverManagedGatewayBindings(
     }
   }
   try {
-    const { services, errors } = await listManagedOGatewayServices(env);
+    const { services, errors } = await listManagedAurotroneGatewayServices(env);
     if (options.requireComplete && errors.length > 0) {
       throw new Error("Managed Gateway inventory could not be completely inspected.");
     }

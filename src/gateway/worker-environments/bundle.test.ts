@@ -14,10 +14,10 @@ import {
   DEFAULT_WORKER_BUNDLE_ARCHIVE_LIMITS,
 } from "../../shared/worker-bundle-archive.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { withTestDir } from "../../test-helpers/temp-dir.js";
 import {
   createWorkerBundleProducer,
@@ -45,7 +45,7 @@ const ARTIFACTS = {
   "gateway-state-owner-heartbeat.worker.mjs": "export const heartbeat = true;\n",
   "github-exec-launcher.mjs": "export const launcher = true;\n",
   "image-processor.worker.mjs": "export const imageProcessor = true;\n",
-  "o-state-read.worker.mjs": "export const stateRead = true;\n",
+  "aurotrone-state-read.worker.mjs": "export const stateRead = true;\n",
   "service-child-group-anchor.mjs": "export const anchor = true;\n",
   "service-child-relay.mjs": "export const relay = true;\n",
   "session-transcript.worker.mjs": "export const transcript = true;\n",
@@ -74,7 +74,7 @@ function producer(
 function withBundleFixture(
   run: (fixture: { root: string; packageRoot: string; cacheDir: string }) => Promise<void>,
 ) {
-  return withTestDir({ prefix: "o-worker-bundle-" }, (root) =>
+  return withTestDir({ prefix: "aurotrone-worker-bundle-" }, (root) =>
     run({ root, packageRoot: path.join(root, "package"), cacheDir: path.join(root, "cache") }),
   );
 }
@@ -157,11 +157,11 @@ function bundleArtifact(overrides: Partial<WorkerBundleArtifact> = {}): WorkerBu
   return {
     install: "bundle",
     bundleHash: "a".repeat(64),
-    oVersion: "1.2.3",
+    aurotroneVersion: "1.2.3",
     protocolFeatures: [],
     tarballBytes: 1,
     tarballSha256: "b".repeat(64),
-    tarballPath: "/tmp/o-worker.tgz",
+    tarballPath: "/tmp/aurotrone-worker.tgz",
     ...overrides,
   };
 }
@@ -193,7 +193,7 @@ describe("worker bundle producer", () => {
   it.each(["npm", "standalone"])(
     "reuses the sealed worker graph from a %s package",
     async (kind) => {
-      await withTestDir({ prefix: "o-worker-packaged-" }, async (root) => {
+      await withTestDir({ prefix: "aurotrone-worker-packaged-" }, async (root) => {
         const sourceRoot = path.join(root, "source");
         await writeFixture(sourceRoot, 'export { value } from "./worker-chunk-runtime.mjs";');
         await fs.writeFile(
@@ -251,7 +251,7 @@ describe("worker bundle producer", () => {
   );
 
   it("hashes and archives only the dedicated deploy artifacts", async () => {
-    await withTestDir({ prefix: "o-worker-bundle-" }, async (root) => {
+    await withTestDir({ prefix: "aurotrone-worker-bundle-" }, async (root) => {
       const packageA = path.join(root, "package-a");
       const packageB = path.join(root, "package-b");
       await writeFixture(packageA);
@@ -270,10 +270,10 @@ describe("worker bundle producer", () => {
       }
 
       const first = await producer(packageA, path.join(root, "cache-a"), {
-        oVersion: "1.2.3",
+        aurotroneVersion: "1.2.3",
       }).prepare();
       const second = await producer(packageB, path.join(root, "cache-b"), {
-        oVersion: "1.2.3",
+        aurotroneVersion: "1.2.3",
       }).prepare();
       expect(first.bundleHash).toMatch(/^[a-f0-9]{64}$/u);
       expect(second.bundleHash).toBe(first.bundleHash);
@@ -381,7 +381,7 @@ describe("worker bundle producer", () => {
     "retains a persisted provisioning bundle until its environment terminates (empty=%s)",
     async (empty) => {
       await withBundleFixture(async ({ root, packageRoot, cacheDir }) => {
-        const databasePath = path.join(root, "state", "o.sqlite");
+        const databasePath = path.join(root, "state", "aurotrone.sqlite");
         await writeFixture(packageRoot, "export const value = 1;\n");
         const admitted = await producer(packageRoot, cacheDir).prepare();
         const admittedBytes = await fs.readFile(admitted.tarballPath);
@@ -398,13 +398,13 @@ describe("worker bundle producer", () => {
             enabledPluginIds: [],
             workerBundleHash: admitted.bundleHash,
             workerArchiveSha256: admitted.tarballSha256,
-            oVersion: admitted.oVersion,
+            aurotroneVersion: admitted.aurotroneVersion,
             protocolFeatures: [...admitted.protocolFeatures],
           },
         });
         try {
           const store = await createWorkerEnvironmentStore({
-            database: openOStateDatabase({ path: databasePath }),
+            database: openAurotroneStateDatabase({ path: databasePath }),
           });
           await store.createIntent({
             environmentId: "preparing",
@@ -423,15 +423,15 @@ describe("worker bundle producer", () => {
             from: "requested",
             to: "provisioning",
           });
-          await closeOStateDatabaseAsync();
-          closeOStateDatabaseForTest();
+          await closeAurotroneStateDatabaseAsync();
+          closeAurotroneStateDatabaseForTest();
 
           await writeFixture(packageRoot, "export const value = 2;\n");
           const successor = producer(packageRoot, cacheDir);
           const current = await successor.prepare();
           expect(current.bundleHash).not.toBe(admitted.bundleHash);
           const reopened = await createWorkerEnvironmentStore({
-            database: openOStateDatabase({ path: databasePath }),
+            database: openAurotroneStateDatabase({ path: databasePath }),
           });
           expect(reopened.get("preparing")).toMatchObject({
             state: "provisioning",
@@ -452,8 +452,8 @@ describe("worker bundle producer", () => {
           await expectMissing(admitted.tarballPath);
           await expectPresent(current.tarballPath);
         } finally {
-          await closeOStateDatabaseAsync();
-          closeOStateDatabaseForTest();
+          await closeAurotroneStateDatabaseAsync();
+          closeAurotroneStateDatabaseForTest();
         }
       });
     },
@@ -561,7 +561,7 @@ describe("worker bundle producer", () => {
   });
 
   it("keeps custom caches non-destructive after failed preparation", async () => {
-    await withTestDir({ prefix: "o-worker-bundle-shared-cache-" }, async (root) => {
+    await withTestDir({ prefix: "aurotrone-worker-bundle-shared-cache-" }, async (root) => {
       const cacheDir = path.join(root, "cache");
       await fs.mkdir(cacheDir);
       const historical = path.join(cacheDir, `${"c".repeat(64)}.tgz`);
@@ -670,14 +670,14 @@ describe("worker bundle producer", () => {
 
 describe("worker npm installation artifact", () => {
   it("preserves verification errors and removes the temporary package directory", async () => {
-    await withTestDir({ prefix: "o-worker-npm-cleanup-" }, async (packageRoot) => {
+    await withTestDir({ prefix: "aurotrone-worker-npm-cleanup-" }, async (packageRoot) => {
       const mkdtemp = fs.mkdtemp;
       const temporaryRoots: string[] = [];
       using cleanup = new DisposableStack();
       cleanup.use(
         vi.spyOn(fs, "mkdtemp").mockImplementation(async (...args) => {
           const directory = await mkdtemp(...args);
-          if (args[0].endsWith("o-worker-npm-proof-")) {
+          if (args[0].endsWith("aurotrone-worker-npm-proof-")) {
             temporaryRoots.push(directory);
           }
           return directory;
@@ -698,7 +698,7 @@ describe("worker npm installation artifact", () => {
   });
 
   it("uses an exact registry-proven gateway package", async () => {
-    await withTestDir({ prefix: "o-worker-npm-release-" }, async (packageRoot) => {
+    await withTestDir({ prefix: "aurotrone-worker-npm-release-" }, async (packageRoot) => {
       await writeFixture(packageRoot);
       const packageIntegrity = `sha512-${Buffer.alloc(64).toString("base64")}`;
       const verifyRelease = vi.fn(async () => packageIntegrity);
@@ -716,10 +716,10 @@ describe("worker npm installation artifact", () => {
       expect(artifact).toEqual({
         install: "npm",
         bundleHash: "a".repeat(64),
-        oVersion: "1.2.3",
+        aurotroneVersion: "1.2.3",
         packageIntegrity,
         protocolFeatures: ["admission"],
-        packageSpec: "o@1.2.3",
+        packageSpec: "aurotrone@1.2.3",
       });
     });
   });
@@ -730,12 +730,12 @@ describe("worker npm installation artifact", () => {
     });
     await expect(
       resolveWorkerNpmInstallationArtifact({
-        bundle: bundleArtifact({ oVersion: "dev" }),
+        bundle: bundleArtifact({ aurotroneVersion: "dev" }),
         verifyRelease,
       }),
     ).rejects.toThrow("exact published gateway version");
     expect(verifyRelease).not.toHaveBeenCalled();
-    await withTestDir({ prefix: "o-worker-npm-unpublished-" }, async (packageRoot) => {
+    await withTestDir({ prefix: "aurotrone-worker-npm-unpublished-" }, async (packageRoot) => {
       await expect(
         resolveWorkerNpmInstallationArtifact({
           bundle: bundleArtifact(),
@@ -747,7 +747,7 @@ describe("worker npm installation artifact", () => {
   });
 
   it("rejects a source checkout even when its version is published", async () => {
-    await withTestDir({ prefix: "o-worker-npm-source-" }, async (packageRoot) => {
+    await withTestDir({ prefix: "aurotrone-worker-npm-source-" }, async (packageRoot) => {
       await writeFixture(packageRoot);
       await fs.mkdir(path.join(packageRoot, ".git"));
       const verifyRelease = vi.fn(async () => `sha512-${Buffer.alloc(64).toString("base64")}`);

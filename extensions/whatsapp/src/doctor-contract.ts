@@ -1,17 +1,17 @@
 import fs from "node:fs";
 import path from "node:path";
-import { normalizeOptionalAccountId } from "o/plugin-sdk/account-core";
+import { normalizeOptionalAccountId } from "aurotrone/plugin-sdk/account-core";
 import type {
   ChannelDoctorConfigMutation,
   ChannelDoctorLegacyConfigRule,
-} from "o/plugin-sdk/channel-contract";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/channel-contract";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   asObjectRecord,
   defineChannelAliasMigration,
   hasLegacyAccountStreamingAliases,
-} from "o/plugin-sdk/runtime-doctor-migrations";
-import { resolveOAuthDir } from "o/plugin-sdk/state-paths";
+} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+import { resolveOAuthDir } from "aurotrone/plugin-sdk/state-paths";
 import { listWhatsAppAccountIds, resolveDefaultWhatsAppAccountId } from "./account-ids.js";
 import { isWhatsAppBaileysAuthFileName } from "./creds-files.js";
 import { normalizeCompatibilityConfig as normalizeAckReactionConfig } from "./doctor.js";
@@ -27,7 +27,7 @@ const hasAckReaction = (value: unknown): boolean =>
 
 const legacyDefaultPolicyKeys = new Set(["dmPolicy", "allowFrom", "groupPolicy", "groupAllowFrom"]);
 
-function hasPossibleLeftoverDefault(cfg: OConfig): boolean {
+function hasPossibleLeftoverDefault(cfg: AurotroneConfig): boolean {
   const channel = asObjectRecord(cfg.channels?.whatsapp);
   const accounts = asObjectRecord(channel?.accounts);
   const fallback = asObjectRecord(accounts?.default);
@@ -70,7 +70,7 @@ function hasPossibleLeftoverDefault(cfg: OConfig): boolean {
   return true;
 }
 
-function collectDefaultAccountWarnings(cfg: OConfig): string[] {
+function collectDefaultAccountWarnings(cfg: AurotroneConfig): string[] {
   if (!hasPossibleLeftoverDefault(cfg)) {
     return [];
   }
@@ -105,7 +105,7 @@ export const legacyConfigRules: ChannelDoctorLegacyConfigRule[] = [
 export function normalizeCompatibilityConfig({
   cfg,
 }: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 }): ChannelDoctorConfigMutation {
   const ackReaction = normalizeAckReactionConfig({ cfg });
   const normalized = streamingAliasMigration.normalizeChannelConfig({

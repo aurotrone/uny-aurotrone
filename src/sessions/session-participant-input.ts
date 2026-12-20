@@ -3,7 +3,7 @@ import { sessionPersonalProfileId } from "../config/sessions/session-entry-prove
 import type { SessionParticipantIdentity } from "../config/sessions/session-participant-identity.js";
 import { isCronSessionKey } from "./session-key-utils.js";
 
-export const sessionParticipantInput = Symbol.for("o.sessionParticipantInput");
+export const sessionParticipantInput = Symbol.for("aurotrone.sessionParticipantInput");
 export type SessionParticipantInputContext = MsgContext & {
   [sessionParticipantInput]?: Array<{
     identity: SessionParticipantIdentity;

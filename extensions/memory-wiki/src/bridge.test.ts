@@ -5,9 +5,9 @@ import {
   clearMemoryPluginState,
   type MemoryPluginPublicArtifact,
   registerMemoryCapability,
-} from "o/plugin-sdk/memory-host-core";
+} from "aurotrone/plugin-sdk/memory-host-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../api.js";
+import type { AurotroneConfig } from "../api.js";
 import { syncMemoryWikiBridgeSources } from "./bridge.js";
 import type { MemoryWikiPluginConfig } from "./config.js";
 import {
@@ -60,7 +60,7 @@ describe("syncMemoryWikiBridgeSources", () => {
     };
   }
 
-  const appFor = (workspaceDir: string): OConfig => ({
+  const appFor = (workspaceDir: string): AurotroneConfig => ({
     agents: { entries: { main: { workspace: workspaceDir } } },
   });
 
@@ -365,7 +365,7 @@ describe("syncMemoryWikiBridgeSources", () => {
       await fs.writeFile(entry.absolutePath, `# ${entry.relativePath}\n`, "utf8");
     }
     registerBridgeArtifacts(artifacts.slice(0, 1));
-    const appConfig: OConfig = {};
+    const appConfig: AurotroneConfig = {};
     const first = await syncMemoryWikiBridgeSources({ config, appConfig });
     const previousPage = path.join(vaultDir, first.pagePaths[0] ?? "");
     const previousContent = await fs.readFile(previousPage, "utf8");

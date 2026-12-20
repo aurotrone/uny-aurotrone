@@ -7,13 +7,13 @@ import {
 import { isPostgresSqlConnection, type EngineConnection } from "../infra/sql-connection.js";
 import { createSqliteSchemaEnsurer } from "../infra/sqlite-schema-ensure.js";
 import { requestSqliteWorkerOperationAdmission } from "../infra/sqlite-worker-operation-admission.js";
-import { ensureStatePostgresFragment } from "../state/o-state-db-engine.js";
-import type { DB as OStateDatabase } from "../state/o-state-db.generated.js";
+import { ensureStatePostgresFragment } from "../state/aurotrone-state-db-engine.js";
+import type { DB as AurotroneStateDatabase } from "../state/aurotrone-state-db.generated.js";
 import {
-  runOStateWriteTransaction,
-  type OStateDatabaseOptions,
-} from "../state/o-state-db.js";
-import { getOStateFeatureSchemaSql } from "../state/o-state-feature-schema.js";
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabaseOptions,
+} from "../state/aurotrone-state-db.js";
+import { getAurotroneStateFeatureSchemaSql } from "../state/aurotrone-state-feature-schema.js";
 import type { NodeWorkerSupervisorIdentity } from "../worker/node-supervisor-protocol.js";
 import { nodeWorkerTurnMatchesIdentity } from "../worker/node-supervisor-protocol.js";
 import type { NodeWorkerLaunchClaim, NodeWorkerTurnReceipt } from "./node-worker-journal.types.js";
@@ -26,7 +26,7 @@ import { readNodeWorkerLaunchReceipt } from "./node-worker-launch-store.kernel.j
 import type { NodeWorkerProcessIdentity } from "./node-worker-process-identity.js";
 import { settleNodeWorkerActiveTurns } from "./node-worker-turn-settlement.worker.js";
 
-type TurnDatabase = Pick<OStateDatabase, "node_worker_turns">;
+type TurnDatabase = Pick<AurotroneStateDatabase, "node_worker_turns">;
 type TurnRow = Selectable<TurnDatabase["node_worker_turns"]>;
 
 const TERMINAL_RECEIPT_RETENTION_MS = 24 * 60 * 60 * 1_000;
@@ -38,7 +38,7 @@ function query(database: EngineConnection) {
 
 const turnSchema = createSqliteSchemaEnsurer(
   () =>
-    getOStateFeatureSchemaSql("node_worker_turns", {
+    getAurotroneStateFeatureSchemaSql("node_worker_turns", {
       endMarker: "\n  WHERE state = 'running';",
       errorMessage: "Aurotrone node worker turn schema marker is missing.",
     }),
@@ -128,13 +128,13 @@ function pruneTerminal(database: EngineConnection, nowMs: number, excludeTurnId:
 
 export class NodeWorkerTurnKernel {
   constructor(
-    private readonly databaseOptions: OStateDatabaseOptions & {
-      database: NonNullable<OStateDatabaseOptions["database"]>;
+    private readonly databaseOptions: AurotroneStateDatabaseOptions & {
+      database: NonNullable<AurotroneStateDatabaseOptions["database"]>;
     },
   ) {}
 
   private write<T>(operationLabel: string, operation: (database: EngineConnection) => T): T {
-    return runOStateWriteTransaction(
+    return runAurotroneStateWriteTransaction(
       ({ db }) => {
         requestSqliteWorkerOperationAdmission({
           stage: "transaction",

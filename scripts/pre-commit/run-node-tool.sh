@@ -55,7 +55,7 @@ function contained(root, path) {
 }
 try {
   const canonical = realpathSync(dirname(git(checkout, ["rev-parse", "--path-format=absolute", "--git-common-dir"])));
-  const requested = process.env.AUROTRONE_PR_TOOLING_ROOT || git(canonical, ["config", "--path", "--get", "o.pr.toolingRoot"], true);
+  const requested = process.env.AUROTRONE_PR_TOOLING_ROOT || git(canonical, ["config", "--path", "--get", "aurotrone.pr.toolingRoot"], true);
   const root = realpathSync(resolve(canonical, requested || "."));
   if (realpathSync(git(root, ["rev-parse", "--show-toplevel"])) !== root ||
       git(root, ["config", "--bool", "--get", "core.sparseCheckout"], true) === "true" ||

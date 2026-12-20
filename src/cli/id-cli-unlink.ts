@@ -1,6 +1,6 @@
 import { sanitizeTerminalText } from "../../packages/terminal-core/src/safe-text.js";
-import type { UnlinkResult } from "../gateway/o-id/service-unlink.js";
-import type { UnlinkPreview } from "../gateway/o-id/unlink-operations.js";
+import type { UnlinkResult } from "../gateway/aurotrone-id/service-unlink.js";
+import type { UnlinkPreview } from "../gateway/aurotrone-id/unlink-operations.js";
 import { throwExpectedCliError } from "./expected-cli-error.js";
 import { callGatewayFromCli, type GatewayRpcOpts } from "./gateway-rpc.js";
 import { promptYesNo } from "./prompt.js";
@@ -75,7 +75,7 @@ export async function runUnlink(
     throwExpectedCliError("--json needs --yes: unlinking asks for confirmation otherwise.");
   }
   const authority = (params: Record<string, unknown>) =>
-    callGatewayFromCli("oId.authority", opts, params, { scopes: ["operator.admin"] });
+    callGatewayFromCli("aurotroneId.authority", opts, params, { scopes: ["operator.admin"] });
   // SAFETY: unlink_preview answers the authority's UnlinkPreview shape, or the v2 account unlink URL.
   const preview = (await authority({ action: "unlink_preview" })) as
     | UnlinkPreview

@@ -6,7 +6,7 @@ import { mountSolid } from "../test-helpers/mount-solid.ts";
 import { flush, waitForSolid } from "../test-helpers/solid-settle.ts";
 import "./file-preview-modal.tsx";
 
-type FilePreviewModalElement = HTMLElementTagNameMap["o-file-preview-modal"];
+type FilePreviewModalElement = HTMLElementTagNameMap["aurotrone-file-preview-modal"];
 
 let container: HTMLDivElement;
 
@@ -23,7 +23,7 @@ type RenderPreviewOptions = {
 };
 
 async function renderPreview(options: RenderPreviewOptions = {}) {
-  const modal = Object.assign(document.createElement("o-file-preview-modal"), {
+  const modal = Object.assign(document.createElement("aurotrone-file-preview-modal"), {
     files: options.previewFiles ?? files,
     activePath: options.activePath ?? files[0]!.path,
     query: options.query ?? "",
@@ -48,7 +48,7 @@ function pressArrowDown(target: EventTarget | null | undefined) {
   return event;
 }
 
-describe("o-file-preview-modal", () => {
+describe("aurotrone-file-preview-modal", () => {
   beforeEach(() => {
     container = document.createElement("div");
     document.body.append(container);
@@ -318,7 +318,7 @@ describe("o-file-preview-modal", () => {
       await modal.updateComplete;
 
       expect(
-        modal.querySelector<HTMLElement & { label: string }>("o-modal-dialog")?.label,
+        modal.querySelector<HTMLElement & { label: string }>("aurotrone-modal-dialog")?.label,
       ).toBe("Arquivos de suporte");
       expect(modal.textContent).toContain("2 arquivos");
       expect(modal.textContent).toContain("Fechar");

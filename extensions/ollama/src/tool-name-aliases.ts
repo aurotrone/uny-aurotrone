@@ -1,10 +1,10 @@
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import { streamSimple, type Context, type ProviderStreamOptions } from "o/plugin-sdk/llm";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import { streamSimple, type Context, type ProviderStreamOptions } from "aurotrone/plugin-sdk/llm";
 import {
   mapAssistantMessageStream,
   wrapProviderPayloadHook,
-} from "o/plugin-sdk/provider-stream-shared";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-stream-shared";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 const TOOL_CALL_ENVELOPES = [
   "<tool_call>",
@@ -123,9 +123,9 @@ export function wrapOllamaToolNames(baseFn: StreamFn | undefined): StreamFn {
       if (!name || !TOOL_CALL_ENVELOPES.some((envelope) => envelope.includes(name))) {
         continue;
       }
-      let alias = `o_${name}`;
+      let alias = `aurotrone_${name}`;
       while (names.has(alias)) {
-        alias = `o_${alias}`;
+        alias = `aurotrone_${alias}`;
       }
       toWire.set(name, alias);
       names.add(alias);

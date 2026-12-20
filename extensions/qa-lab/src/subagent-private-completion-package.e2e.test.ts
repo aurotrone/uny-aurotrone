@@ -6,11 +6,11 @@ import { createServer } from "node:http";
 import path from "node:path";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import { promisify } from "node:util";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { GatewayClient } from "o/plugin-sdk/gateway-runtime";
-import { writeGatewayRestartIntentSync } from "o/plugin-sdk/qa-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { GatewayClient } from "aurotrone/plugin-sdk/gateway-runtime";
+import { writeGatewayRestartIntentSync } from "aurotrone/plugin-sdk/qa-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it } from "vitest";
 import { closeQaHttpServer } from "./bus-server.js";
 import { createQaGatewayChild, type QaGatewayChild } from "./gateway-child.js";
@@ -175,9 +175,9 @@ describe.skipIf(!candidateTarball)("private completion installed-package compati
   const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
   it("preserves ordinary state through Doctor upgrade and backup rollback without publishing private replies", async () => {
-    const prefix = tempDirs.make("o-private-package-");
+    const prefix = tempDirs.make("aurotrone-private-package-");
     const installedRoot = path.join(prefix, "lib", "node_modules", "aurotrone");
-    const cli = path.join(installedRoot, "o.mjs");
+    const cli = path.join(installedRoot, "aurotrone.mjs");
     const evidenceDir = path.join(repoRoot, ".crabbox", "captures", "issue-27445-package");
     await mkdir(evidenceDir, { recursive: true });
     const candidateSha256 = createHash("sha256")
@@ -205,7 +205,7 @@ describe.skipIf(!candidateTarball)("private completion installed-package compati
       );
     }
     const published = JSON.parse(
-      (await exec("npm", ["view", `o@${releasedVersion}`, "version", "dist", "--json"]))
+      (await exec("npm", ["view", `aurotrone@${releasedVersion}`, "version", "dist", "--json"]))
         .stdout,
     ) as { version: string; dist: { integrity: string; tarball: string } };
     expect(published.version).toBe(releasedVersion);
@@ -232,7 +232,7 @@ describe.skipIf(!candidateTarball)("private completion installed-package compati
         version: string;
       };
       expect(manifest.version).toBe(
-        spec === `o@${releasedVersion}` ? releasedVersion : candidateVersion,
+        spec === `aurotrone@${releasedVersion}` ? releasedVersion : candidateVersion,
       );
       const version = (
         await exec(process.execPath, [cli, "--version"], { cwd: prefix })
@@ -285,9 +285,9 @@ describe.skipIf(!candidateTarball)("private completion installed-package compati
           "agents",
           "qa",
           "agent",
-          "o-agent.sqlite",
+          "aurotrone-agent.sqlite",
         ),
-        stateDb: path.join(started.runtimeEnv.AUROTRONE_STATE_DIR!, "state", "o.sqlite"),
+        stateDb: path.join(started.runtimeEnv.AUROTRONE_STATE_DIR!, "state", "aurotrone.sqlite"),
       };
     }
 
@@ -571,7 +571,7 @@ describe.skipIf(!candidateTarball)("private completion installed-package compati
       ).toEqual([]);
       owner = undefined;
 
-      const releasedIdentity = await install(`o@${releasedVersion}`);
+      const releasedIdentity = await install(`aurotrone@${releasedVersion}`);
       ({ gateway, agentDb, stateDb } = await start());
       const ordinarySession = "agent:qa:package-released-ordinary";
       const ordinary = await ordinaryChild(ordinarySession);
@@ -826,7 +826,7 @@ describe.skipIf(!candidateTarball)("private completion installed-package compati
 
       let rollbackIdentity: Awaited<ReturnType<typeof install>> | undefined;
       await restartState(async ({ stateDir, configPath }) => {
-        rollbackIdentity = await install(`o@${releasedVersion}`);
+        rollbackIdentity = await install(`aurotrone@${releasedVersion}`);
         const target = path.join(prefix, "restored-backup");
         const restored = record(
           JSON.parse(

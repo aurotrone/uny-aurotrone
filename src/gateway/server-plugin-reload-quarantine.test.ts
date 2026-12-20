@@ -55,7 +55,7 @@ it.each(reloadTargets)("rechecks only the install owner of %s", async (requested
     });
 
   await reload();
-  expect(findActiveDegradedPlugin(target.id)?.diagnostic.reason).toBe("missing-o-peer-link");
+  expect(findActiveDegradedPlugin(target.id)?.diagnostic.reason).toBe("missing-aurotrone-peer-link");
   const modules = path.join(target.rootDir, "node_modules");
   fs.mkdirSync(modules);
   fs.symlinkSync(process.cwd(), path.join(modules, "aurotrone"), "junction");

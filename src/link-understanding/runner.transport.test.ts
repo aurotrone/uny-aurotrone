@@ -13,7 +13,7 @@ import {
 } from "../../test/helpers/gateway-integration-fixtures.js";
 import { withinTest } from "../../test/helpers/promise.js";
 import type { MsgContext } from "../auto-reply/templating.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createDeferredCore as deferred } from "../shared/deferred.js";
 import { isPidAlive } from "../shared/pid-alive.js";
 import { killPidIfAlive, readPidFile } from "../test-utils/process-tree.js";
@@ -62,7 +62,7 @@ function startLink(Body: string, args = echoStdin, timeoutSeconds = 10) {
   const original = { ...ctx };
   const controller = new AbortController();
   const models = [{ command: process.execPath, args, timeoutSeconds: 10 }];
-  const cfg: OConfig = { tools: { links: { models, timeoutSeconds, maxLinks: 3 } } };
+  const cfg: AurotroneConfig = { tools: { links: { models, timeoutSeconds, maxLinks: 3 } } };
   const result = applyLinkUnderstanding({ ctx, cfg, signal: controller.signal });
   return { ctx, original, controller, result };
 }
@@ -171,7 +171,7 @@ it.each(["[1]", "[{base}/label][1]", "![{base}/label][1]"])(
 it("stops processor descendants after caller cancellation", async (t) => {
   const receipts = await openFixtureReceiptChannel();
   onTestFinished(() => receipts.close());
-  await withTempDir("o-link-cancel-", async (dir) => {
+  await withTempDir("aurotrone-link-cancel-", async (dir) => {
     const pidPath = path.join(dir, "worker.pid");
     const wrapperSource = [
       fixtureReceiptClientSource(receipts.endpoint),

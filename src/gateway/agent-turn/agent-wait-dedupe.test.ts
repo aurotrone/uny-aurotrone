@@ -31,7 +31,7 @@ import { drainGlobalSingletonLifecycleState } from "../../shared/global-singleto
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { ensureUserProfilesSchema } from "../../state/user-profiles-schema.js";
 import { restoreMocksAndTimers } from "../../test-utils/mock-cleanup.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { agentWaitHandler } from "../server-methods/agent.js";
 import { prepareChatAdmission } from "../server-methods/chat-send-admission.test-support.js";
 import { createPendingChatSendReservationAccess } from "../server-methods/chat-send-reservation.js";
@@ -528,7 +528,7 @@ it("expires terminal observations from their latest write without extending unre
 });
 
 it("keeps visible queued waits available after the terminal observation expires", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const { owner, session, context, release } = await ownedWaitSession(
       "agent:main:queued-visible",
       "queued-visible-session",
@@ -569,7 +569,7 @@ it("keeps visible queued waits available after the terminal observation expires"
 it.each(["compaction", "replacement"] as const)(
   "keeps a pending wait bound to its original registration after %s",
   async (transition) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const { owner, session, target, context, release } = await ownedWaitSession(
         "agent:main:timeout-rotation",
         "original-session",
@@ -850,7 +850,7 @@ it.each([
           content: "steer",
           timestamp: endedAt,
           idempotencyKey: otherId + ":user",
-          __o: { steerTargetRunId: runId },
+          __aurotrone: { steerTargetRunId: runId },
         },
       );
       const context = createGatewayRequestContext(makeContextParams());

@@ -1,8 +1,8 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { synologyChatDoctor } from "./doctor.js";
 
-async function collectWarnings(cfg: OConfig): Promise<string[]> {
+async function collectWarnings(cfg: AurotroneConfig): Promise<string[]> {
   return (
     (await synologyChatDoctor.collectPreviewWarnings?.({
       cfg,
@@ -27,7 +27,7 @@ describe("synologyChatDoctor", () => {
           },
         },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const repair = synologyChatDoctor.normalizeCompatibilityConfig?.({ cfg });
     expect(repair?.config.channels?.["synology-chat"]).toEqual({
       dmPolicy: "allowlist",

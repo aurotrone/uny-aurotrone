@@ -1,5 +1,5 @@
 import { expect, expectTypeOf, it } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createPluginCache, withPluginCache } from "../../plugins/plugin-cache.js";
 import {
   defineChannelSetupContract,
@@ -7,7 +7,7 @@ import {
 } from "./setup-contract.js";
 import { moveSingleAccountChannelSectionToDefaultAccount } from "./setup-helpers.js";
 
-const adapter = { applyAccountConfig: ({ cfg }: { cfg: OConfig }) => cfg };
+const adapter = { applyAccountConfig: ({ cfg }: { cfg: AurotroneConfig }) => cfg };
 const cli = (flags: string) => ({ flags, description: "Setup option" });
 const fields = {
   token: { kind: "string", cli: cli("--token <token>") },

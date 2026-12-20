@@ -2,7 +2,7 @@
 import process from "node:process";
 import { runNativeHookRelayCliFromArgv } from "./native-hook-relay-cli.js";
 
-process.title = "o-hooks";
+process.title = "aurotrone-hooks";
 let exitCode = 1;
 try {
   exitCode = await runNativeHookRelayCliFromArgv(process.argv);

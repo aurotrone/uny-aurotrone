@@ -5,12 +5,12 @@ import {
 } from "../../plugins/provider-auth-authority.js";
 import { AsyncWorkScope, trackAsyncWork } from "../../shared/async-work-scope.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { closeOAgentDatabasesForTest } from "../../state/o-agent-db.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { createTestOperatorAuthority } from "../admitted-run-context.test-support.js";
 import {
   createApiKeyCredential,
@@ -57,7 +57,7 @@ vi.mock("../../plugins/providers.js", () => ({
   resolveProviderRefOwnership: () => ({ status: "unowned" }),
 }));
 
-let state: OTestState;
+let state: AurotroneTestState;
 let generation: ReturnType<typeof createModelGenerationFixture>;
 type Compact = NonNullable<AgentHarness["compact"]>;
 type CompactParams = Parameters<Compact>[0] & {
@@ -94,7 +94,7 @@ function operatorSource(
 }
 
 beforeEach(async () => {
-  state = await createOTestState({ label: "compaction-cancel", applyEnv: false });
+  state = await createAurotroneTestState({ label: "compaction-cancel", applyEnv: false });
   resetModelGenerationFixtureState();
   generation = createModelGenerationFixture({
     agentDir: state.agentDir(),
@@ -108,8 +108,8 @@ beforeEach(async () => {
 afterEach(async () => {
   clearAgentHarnesses();
   resetModelGenerationFixtureState();
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.resetAllMocks();
   await state.cleanup();
 });

@@ -4,16 +4,16 @@ import { describe, expect, it, onTestFinished } from "vitest";
 import { setRuntimeConfigSnapshot } from "../../../config/runtime-snapshot.js";
 import { createTestGatewayScheduler } from "../../../test-utils/gateway-scheduler-clock.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../../test-utils/aurotrone-test-state.js";
 import { createCommandCompactionAccounting } from "../../command/compaction-accounting.js";
 import type {
   CompactionAccountingFact,
   RunEmbeddedAgentParamsWithSessionFile,
 } from "./internal-params.js";
 
-async function createSettlementFixture(state: OTestState) {
+async function createSettlementFixture(state: AurotroneTestState) {
   const config = {};
   setRuntimeConfigSnapshot(config);
   const { loadSessionEntry, replaceSessionEntry } =
@@ -34,7 +34,7 @@ async function createSettlementFixture(state: OTestState) {
     agentId: "main",
     sessionId: randomUUID(),
     sessionKey: `agent:main:${randomUUID()}`,
-    storePath: path.join(state.agentDir(), "o-agent.sqlite"),
+    storePath: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
   };
   await replaceSessionEntry(target, {
     sessionId: target.sessionId,
@@ -174,7 +174,7 @@ async function createSettlementFixture(state: OTestState) {
 async function withSettlementFixture(
   body: (fixture: Awaited<ReturnType<typeof createSettlementFixture>>) => Promise<void>,
 ) {
-  await withOTestState({ label: "run-settlement", scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ label: "run-settlement", scenario: "minimal" }, async (state) => {
     const fixture = await createSettlementFixture(state);
     try {
       await body(fixture);

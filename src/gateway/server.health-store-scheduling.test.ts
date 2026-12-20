@@ -10,7 +10,7 @@ import * as sessionAccessor from "../config/sessions/session-accessor.js";
 import { spyOnSessionStoreSummaries } from "../config/sessions/session-store-summary.test-support.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { recordAgentDatabaseAdmissions } from "../state/agent-database-admission.js";
-import { getOAgentDatabaseIfOpen } from "../state/o-agent-db.js";
+import { getAurotroneAgentDatabaseIfOpen } from "../state/aurotrone-agent-db.js";
 import type { StatusSummary } from "../status/summary.js";
 import type { HealthSummary } from "./health/types.js";
 import { startGatewayServerHarness } from "./server.e2e-ws-harness.js";
@@ -113,7 +113,7 @@ test.each(["separate", "shared"] as const)(
             if (layout === "shared" && !inserted) {
               write = flushImmediate().then(() => {
                 const database = expectDefined(
-                  getOAgentDatabaseIfOpen({ agentId: "main", path: storeFor("fleet0") }),
+                  getAurotroneAgentDatabaseIfOpen({ agentId: "main", path: storeFor("fleet0") }),
                   "shared database",
                 );
                 expect(database.db.isTransaction).toBe(false);

@@ -1,8 +1,8 @@
 import { beforeEach } from "vitest";
 import {
-  openOStateDatabase,
-  type OStateDatabase,
-} from "../../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  type AurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { useStateDatabaseTempDirs } from "../../test-utils/state-database-temp-dirs.js";
 import type { WorkerSessionTurnClaim } from "./placement-record.js";
 import {
@@ -12,7 +12,7 @@ import {
 
 function stateDirectories() {
   const directories = useStateDatabaseTempDirs();
-  return () => directories.make("o-placement-");
+  return () => directories.make("aurotrone-placement-");
 }
 
 export function usePlacementStoreFixture(
@@ -21,11 +21,11 @@ export function usePlacementStoreFixture(
   now?: () => number,
 ) {
   let root: string;
-  let database: OStateDatabase;
+  let database: AurotroneStateDatabase;
   let store: WorkerSessionPlacementStore;
   let nowMs = 1_000;
   function open() {
-    database = openOStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+    database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
     store = createWorkerSessionPlacementStore({ database, now: now ?? (() => nowMs) });
   }
   setup(() => {

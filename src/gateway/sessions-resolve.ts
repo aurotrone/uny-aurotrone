@@ -15,7 +15,7 @@ import {
 import { listAgentIds } from "../agents/agent-scope.js";
 import type { SessionEntry } from "../config/sessions.js";
 import { resolveSessionPublicShare } from "../config/sessions/session-public-share.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   isIncognitoSessionKey,
   normalizeAgentId,
@@ -71,7 +71,7 @@ function resolveSessionVisibilityFilterOptions(p: SessionsResolveParams) {
 }
 
 function validateSessionAgentExists(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   key: string,
   acpMeta?: SessionEntry["acp"] | null,
 ): SessionsResolveResult | null {
@@ -97,7 +97,7 @@ function sessionResolveCandidate(
   };
 }
 
-function sessionReferenceKey(cfg: OConfig, p: SessionsResolveParams) {
+function sessionReferenceKey(cfg: AurotroneConfig, p: SessionsResolveParams) {
   const referenceKey = normalizeSessionKeyPreservingOpaquePeerIds(p.reference!.key);
   const parsed = parseAgentSessionKey(referenceKey);
   const sameAgent = !p.agentId || !parsed || parsed.agentId === normalizeAgentId(p.agentId);

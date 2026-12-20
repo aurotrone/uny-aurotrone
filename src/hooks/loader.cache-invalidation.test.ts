@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as boundaryFile from "../infra/boundary-file-read.js";
 import { setLoggerOverride } from "../logging/logger.js";
 import { pinConfigDir } from "../utils.js";
@@ -20,7 +20,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 describe("loaded hook import freshness", () => {
   let workspaceDir: string;
   let handlerPath: string;
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     hooks: { internal: { enabled: true, entries: { "reload-hook": { enabled: true } } } },
   };
   const source = (value: string) =>
@@ -30,7 +30,7 @@ describe("loaded hook import freshness", () => {
     clearInternalHooks();
     setInternalHooksEnabled(true);
     setLoggerOverride({ level: "silent", consoleLevel: "error" });
-    workspaceDir = tempDirs.make("o-hook-import-freshness-");
+    workspaceDir = tempDirs.make("aurotrone-hook-import-freshness-");
     pinConfigDir({ AUROTRONE_STATE_DIR: path.join(workspaceDir, "unused-state") });
     vi.stubEnv("AUROTRONE_BUNDLED_HOOKS_DIR", path.join(workspaceDir, "unused-bundled"));
     const hookDir = path.join(workspaceDir, "hooks", "reload-hook");

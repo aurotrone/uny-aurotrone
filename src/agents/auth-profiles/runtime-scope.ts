@@ -6,7 +6,7 @@ import { resolveStateDir } from "../../config/paths.js";
 import { resolveDatabasePathKey } from "../../infra/sqlite-worker-identity.js";
 import type { AsyncWorkScope } from "../../shared/async-work-scope.js";
 import { resolveGlobalSingleton } from "../../shared/global-singleton.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import type { AuthProfileStore } from "./types.js";
 
 type AuthProfileRuntimeMode =
@@ -53,7 +53,7 @@ type WorkerAuthProfileWrites = {
 };
 
 const workerAuthProfileWrites = resolveGlobalSingleton(
-  Symbol.for("o.workerAuthProfileWrites"),
+  Symbol.for("aurotrone.workerAuthProfileWrites"),
   () => new AsyncLocalStorage<WorkerAuthProfileWrites>(),
 );
 
@@ -67,7 +67,7 @@ export function withWorkerAuthProfileWrites<T>(
   }
   const ownedEnv = cloneEnvWithPlatformSemantics(env);
   const stateDir = path.resolve(resolveStateDir(ownedEnv));
-  const databasePath = resolveOStateSqlitePath(ownedEnv);
+  const databasePath = resolveAurotroneStateSqlitePath(ownedEnv);
   const canonicalPath = resolveDatabasePathKey(databasePath);
   return workerAuthProfileWrites.run(
     {

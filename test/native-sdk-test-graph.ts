@@ -4,7 +4,7 @@ import { pathToFileURL } from "node:url";
 import { resolveGlobalSingleton } from "../src/shared/global-singleton.js";
 
 export const nativeSdkTestGraph = resolveGlobalSingleton(
-  Symbol.for("o.nativeSdkTestGraph"),
+  Symbol.for("aurotrone.nativeSdkTestGraph"),
   () => ({ generation: 0, installed: false }),
 );
 
@@ -15,7 +15,7 @@ export function trackNativeSdkTestGraph(root: string): void {
   const source = pathToFileURL(path.join(root, "src") + path.sep).href;
   const packages = pathToFileURL(path.join(root, "packages") + path.sep).href;
   const sdk = new URL("plugin-sdk/", source).href;
-  const parameter = "o-test-sdk";
+  const parameter = "aurotrone-test-sdk";
   registerHooks({
     resolve(specifier, context, nextResolve) {
       const result = nextResolve(specifier, context);

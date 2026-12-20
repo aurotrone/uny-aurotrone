@@ -1,5 +1,5 @@
 import { setImmediate as nextTurn } from "node:timers/promises";
-import * as terminalText from "o/plugin-sdk/text-chunking";
+import * as terminalText from "aurotrone/plugin-sdk/text-chunking";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import { threadStartResult } from "./app-server/codex-app-server.test-fixtures.js";
 import type { CodexThread, CodexThreadListParams } from "./app-server/protocol.js";

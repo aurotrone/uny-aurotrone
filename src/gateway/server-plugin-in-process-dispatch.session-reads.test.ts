@@ -2,14 +2,14 @@ import { expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as sqliteQueries from "../infra/kysely-sync.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { trackAsyncWork } from "../shared/async-work-scope.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { linkEmail, setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createDirectChatContext } from "./server-chat.agent-events.test-helpers.js";
 import {
   dispatchGatewayMethodInProcessRaw,
@@ -33,8 +33,8 @@ async function withSyntheticReader(
   }) => Promise<void>,
   visibility: "shared" | "draft" = "shared",
 ) {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
-    const config: OConfig = {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    const config: AurotroneConfig = {
       agents: { entries: { main: {} } },
       gateway: {
         roles: {
@@ -150,7 +150,7 @@ it.each(methods)("preserves a non-admin operator's foreign-session grant on %s",
   withSyntheticReader(async ({ dispatch }) => {
     expectVisible(method, await dispatch(method), "viewer");
     const spies = [
-      vi.spyOn(openOStateDatabase().db, "prepare"),
+      vi.spyOn(openAurotroneStateDatabase().db, "prepare"),
       vi.spyOn(sqliteQueries, "executeSqliteQuerySync"),
       vi.spyOn(sqliteQueries, "executeSqliteQueryTakeFirstSync"),
       vi.spyOn(sqliteQueries, "iterateSqliteQuerySync"),

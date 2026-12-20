@@ -1,6 +1,6 @@
 # OpenAI realtime live tests
 
-User-facing setup lives at https://docs.aurotrone.eu.cc/providers/openai/voice-and-speech.
+User-facing setup lives at https://docs.aurotrone.ai/providers/openai/voice-and-speech.
 
 Exercise the Platform direct path and the separate GA browser OAuth path with
 the opt-in live tests. The account-issued realtime model is read from

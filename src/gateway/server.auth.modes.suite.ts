@@ -336,7 +336,7 @@ export function registerAuthModesSuite(): void {
       testTailscaleWhois.calls.length = 0;
 
       const mediaUrl = new URL(
-        "/__o__/assistant-media",
+        "/__aurotrone__/assistant-media",
         `http://${tailscaleEndpoint.host}:${tailscaleEndpoint.port}`,
       );
       mediaUrl.searchParams.set("meta", "1");

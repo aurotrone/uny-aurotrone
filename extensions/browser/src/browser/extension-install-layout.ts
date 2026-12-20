@@ -3,9 +3,9 @@ import { constants as fsConstants, type Dirent } from "node:fs";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { inspectPathPermissions } from "o/plugin-sdk/file-access-runtime";
-import { lstatIfExists } from "o/plugin-sdk/path-existence-runtime";
-import { resolveStateDir } from "o/plugin-sdk/state-paths";
+import { inspectPathPermissions } from "aurotrone/plugin-sdk/file-access-runtime";
+import { lstatIfExists } from "aurotrone/plugin-sdk/path-existence-runtime";
+import { resolveStateDir } from "aurotrone/plugin-sdk/state-paths";
 
 const EXTENSION_ID_PATTERN = /^[a-p]{32}$/;
 const UNPACKED_MANIFEST_LOCATION = 4;

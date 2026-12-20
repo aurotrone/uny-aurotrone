@@ -1,11 +1,11 @@
 import fs from "node:fs/promises";
 import { createServer } from "node:http";
 import { text as readText } from "node:stream/consumers";
-import { describeImageWithModel } from "o/plugin-sdk/media-understanding";
+import { describeImageWithModel } from "aurotrone/plugin-sdk/media-understanding";
 import { expect, it } from "vitest";
 import type { ModelsListResult } from "../../../packages/gateway-protocol/src/schema/agents-models-skills.js";
 import { createDeferred, withTestTimeout } from "../../../test/helpers/promise.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   catalogTransportModels,
   catalogReply,
@@ -111,7 +111,7 @@ it("dispatches a discovered model outside the agent workspace and preserves it a
     tools: { profile: "minimal" },
     plugins: { allow: [provider], load: { paths: [pluginPath] }, slots: { memory: "none" } },
     gateway: { mode: "local", auth: { mode: "token", token } },
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
   await state.writeConfig(cfg);
   await state.writeAuthProfiles({
     version: 1,

@@ -1,6 +1,6 @@
 import EventKit
 import Foundation
-import OKit
+import AurotroneKit
 
 final class CalendarService: CalendarServicing {
     private let eventAuthorizationStatus: @Sendable () -> EKAuthorizationStatus
@@ -13,7 +13,7 @@ final class CalendarService: CalendarServicing {
         self.eventAuthorizationStatus = eventAuthorizationStatus
     }
 
-    func events(params: OCalendarEventsParams) async throws -> OCalendarEventsPayload {
+    func events(params: AurotroneCalendarEventsParams) async throws -> AurotroneCalendarEventsPayload {
         let status = self.eventAuthorizationStatus()
         guard DevicePermissionStatusMap.eventKitRead(status) == .granted else {
             throw NSError(domain: "Calendar", code: 1, userInfo: [
@@ -33,10 +33,10 @@ final class CalendarService: CalendarServicing {
             Self.payload(from: event, fallbackTitle: "(untitled)", formatter: formatter)
         }
 
-        return OCalendarEventsPayload(events: payload)
+        return AurotroneCalendarEventsPayload(events: payload)
     }
 
-    func add(params: OCalendarAddParams) async throws -> OCalendarAddPayload {
+    func add(params: AurotroneCalendarAddParams) async throws -> AurotroneCalendarAddPayload {
         let status = self.eventAuthorizationStatus()
         guard DevicePermissionStatusMap.eventKitWrite(status) == .granted else {
             throw NSError(domain: "Calendar", code: 2, userInfo: [
@@ -52,12 +52,12 @@ final class CalendarService: CalendarServicing {
             ])
         }
 
-        guard let start = OISO8601.date(from: params.startISO) else {
+        guard let start = AurotroneISO8601.date(from: params.startISO) else {
             throw NSError(domain: "Calendar", code: 4, userInfo: [
                 NSLocalizedDescriptionKey: "CALENDAR_INVALID: startISO required",
             ])
         }
-        guard let end = OISO8601.date(from: params.endISO) else {
+        guard let end = AurotroneISO8601.date(from: params.endISO) else {
             throw NSError(domain: "Calendar", code: 5, userInfo: [
                 NSLocalizedDescriptionKey: "CALENDAR_INVALID: endISO required",
             ])
@@ -81,16 +81,16 @@ final class CalendarService: CalendarServicing {
 
         try store.save(event, span: .thisEvent)
 
-        return OCalendarAddPayload(
+        return AurotroneCalendarAddPayload(
             event: Self.payload(from: event, fallbackTitle: title, formatter: ISO8601DateFormatter()))
     }
 
     private static func payload(
         from event: EKEvent,
         fallbackTitle: String,
-        formatter: ISO8601DateFormatter) -> OCalendarEventPayload
+        formatter: ISO8601DateFormatter) -> AurotroneCalendarEventPayload
     {
-        OCalendarEventPayload(
+        AurotroneCalendarEventPayload(
             identifier: event.eventIdentifier ?? UUID().uuidString,
             title: event.title ?? fallbackTitle,
             startISO: formatter.string(from: event.startDate),
@@ -136,8 +136,8 @@ final class CalendarService: CalendarServicing {
     }
 
     private static func resolveRange(startISO: String?, endISO: String?) -> (Date, Date) {
-        let start = startISO.flatMap(OISO8601.date(from:)) ?? Date()
-        let end = endISO.flatMap(OISO8601.date(from:)) ?? start.addingTimeInterval(7 * 24 * 3600)
+        let start = startISO.flatMap(AurotroneISO8601.date(from:)) ?? Date()
+        let end = endISO.flatMap(AurotroneISO8601.date(from:)) ?? start.addingTimeInterval(7 * 24 * 3600)
         return (start, end)
     }
 }

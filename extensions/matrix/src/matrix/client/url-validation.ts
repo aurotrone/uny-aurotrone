@@ -2,7 +2,7 @@ import {
   assertHttpUrlTargetsPrivateNetwork,
   isPrivateOrLoopbackHost,
   type LookupFn,
-} from "o/plugin-sdk/ssrf-runtime";
+} from "aurotrone/plugin-sdk/ssrf-runtime";
 
 const MATRIX_HTTP_HOMESERVER_ERROR =
   "Matrix homeserver must use https:// unless it targets a private or loopback host";

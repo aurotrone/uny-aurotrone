@@ -1,4 +1,4 @@
-import type { MemoryEntryOrigin } from "o/plugin-sdk/memory-core-host-engine-storage";
+import type { MemoryEntryOrigin } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 
 type MemoryOriginRecord = {
   agentId: string;

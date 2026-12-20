@@ -6,7 +6,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import { replaceSessionEntrySync } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { mintMcpLoopbackClientGrant as MintMcpLoopbackClientGrant } from "../../gateway/mcp-grant-store.js";
 import { handleMcpJsonRpc } from "../../gateway/mcp-http.handlers.js";
 import {
@@ -215,7 +215,7 @@ describe("configured MCP servers on CLI turns", () => {
       const { sessionTarget } = fixture.session;
       const probeServer = await startProbeServer();
       const scheduler = createTestGatewayScheduler();
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         session: { store: sessionTarget.storePath },
         plugins: { enabled: false },
         tools: { exec: { host: source === "config" ? "node" : "gateway" } },
@@ -248,7 +248,7 @@ describe("configured MCP servers on CLI turns", () => {
         try {
           expect(context.params.cliToolAvailability).toMatchObject({
             native: [],
-            Aurotrone: expect.arrayContaining(["exec", "probe__echo"]),
+            openAuro: expect.arrayContaining(["exec", "probe__echo"]),
           });
           expect(context.hostOwnedTools).toBeUndefined();
           const args = context.preparedBackend.backend.args ?? [];
@@ -266,7 +266,7 @@ describe("configured MCP servers on CLI turns", () => {
             bundledTools: minted!.bundledTools,
           });
           const probe = scoped.tools.find((tool) => tool.name === "probe__echo");
-          expect(scoped.tools.some((tool) => tool.name === "o__echo")).toBe(false);
+          expect(scoped.tools.some((tool) => tool.name === "aurotrone__echo")).toBe(false);
           expect(probe).toBeDefined();
           expect(getTextContent(await probe!.execute("configured-mcp", { word: "pong" }))).toBe(
             "probe:pong",
@@ -304,7 +304,7 @@ describe("configured MCP servers on CLI turns", () => {
           inheritedToolAllow: childAllow ?? allow,
         },
       );
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         session: { store: sessionTarget.storePath },
         plugins: { enabled: false },
         tools: { allow, deny },
@@ -431,7 +431,7 @@ describe("configured MCP servers on CLI turns", () => {
           "alice",
         );
       }
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         session: { store: sessionTarget.storePath },
         plugins: { enabled: false },
         tools: { allow: ["read", "notes__*"] },
@@ -523,7 +523,7 @@ describe("configured MCP servers on CLI turns", () => {
       url: server.url,
       auth: "oauth" as const,
     };
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       session: { store: sessionTarget.storePath },
       plugins: { enabled: false },
       tools: { allow: ["read", "notes__*"] },

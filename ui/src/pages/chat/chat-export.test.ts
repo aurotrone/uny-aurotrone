@@ -112,7 +112,7 @@ function copyMarkdown(host: ReturnType<typeof fixture>) {
 it.each([131_072, 131_073])(
   "exports the complete %i-byte row once across overlapping pages",
   async (bytes) => {
-    const full = { role: "assistant", content: "", __o: { id: "large", seq: 2 } };
+    const full = { role: "assistant", content: "", __aurotrone: { id: "large", seq: 2 } };
     full.content = "x".repeat(bytes - new TextEncoder().encode(JSON.stringify(full)).length);
     const wire = bytes === 131_072 ? full : oversized;
     const getFull = vi.fn(() => ({ ok: true, message: full }));
@@ -193,7 +193,7 @@ it.each(["sibling", "collapsed group"] as const)(
     };
     const full = {
       role: "assistant",
-      __o: { id: "large", seq: 2 },
+      __aurotrone: { id: "large", seq: 2 },
       content: [{ type: "text", text: "Progress" }, final],
     };
     const rows = shape === "sibling" ? [oversized, { ...full, content: [final] }] : [oversized];

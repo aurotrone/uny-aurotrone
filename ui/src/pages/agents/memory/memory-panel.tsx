@@ -8,10 +8,10 @@ type AgentMemoryPanelProps = { initialAgentTarget: AgentMemoryTarget };
 export function AgentMemoryPanel(props: AgentMemoryPanelProps) {
   const state = createAgentMemory(useApplication(), () => props.initialAgentTarget);
   return (
-    <o-agent-memory-panel>
+    <aurotrone-agent-memory-panel>
       <ShellLayoutBoundary traits={{ toolbarHeader: true }}>
         <AgentMemoryView state={state} />
       </ShellLayoutBoundary>
-    </o-agent-memory-panel>
+    </aurotrone-agent-memory-panel>
   );
 }

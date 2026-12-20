@@ -58,7 +58,7 @@ test("explicit Linux, Windows, and macOS first-run setup installs only when no s
 test("app updates cannot install, restore, or switch the Gateway service", () => {
   const updater = source("updater").split("#[cfg(test)]")[0];
   assert.doesNotMatch(updater, serviceMutation);
-  assert.doesNotMatch(updater, /OCli|run_service_command|runtime_action|bundled_runtime/);
+  assert.doesNotMatch(updater, /AurotroneCli|run_service_command|runtime_action|bundled_runtime/);
 });
 
 test("bundled-runtime mutations belong only to local setup and confirmed runtime changes", () => {

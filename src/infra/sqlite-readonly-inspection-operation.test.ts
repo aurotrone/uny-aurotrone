@@ -84,7 +84,7 @@ async function inspectFailure(
   process.argv = [
     process.execPath,
     "sqlite-readonly-location.worker.ts",
-    "--o-sqlite-readonly-child",
+    "--aurotrone-sqlite-readonly-child",
     operation === "snapshot-copy" ? "sync" : "async",
     sourcePath,
     stagingRoot,

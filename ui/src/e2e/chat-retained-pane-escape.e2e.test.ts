@@ -41,7 +41,7 @@ suite.define(() => {
           sessionKey: sessionKeys[0],
         });
         await page.goto(new URL(controlUiSessionPath(sessionKeys[0]), suite.server.baseUrl).href);
-        const pane = page.locator('o-chat-pane[aria-hidden="false"]');
+        const pane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
         for (const [index, key] of sessionKeys.entries()) {
           if (index > 0) {
             const link = page.locator(`.sidebar-recent-session[data-session-key="${key}"] a`);
@@ -83,8 +83,8 @@ suite.define(() => {
           await menu.locator('[data-value="monitoring"]').press("Enter");
           await menu.locator(".chat-pr-menu__page:visible").waitFor();
         }
-        await polledCount(page.locator("o-chat-pane")).toBe(2);
-        const hiddenPane = page.locator('o-chat-pane[aria-hidden="true"][inert]');
+        await polledCount(page.locator("aurotrone-chat-pane")).toBe(2);
+        const hiddenPane = page.locator('aurotrone-chat-pane[aria-hidden="true"][inert]');
         const visibleMenu = pane.locator(".chat-pr-menu");
         const expectClosed = async (target: typeof pane) => {
           expect(

@@ -7,16 +7,16 @@ import {
 } from "../../../../src/cli/cli-process-child.test-helpers.js";
 import { requireNodeSqlite } from "../../../../src/infra/node-sqlite.js";
 import {
-  closeOStateDatabaseByPathAsync,
-  openOStateDatabase,
-} from "../../../../src/state/o-state-db.js";
+  closeAurotroneStateDatabaseByPathAsync,
+  openAurotroneStateDatabase,
+} from "../../../../src/state/aurotrone-state-db.js";
 import { useAutoCleanupTempDirTracker } from "../../../helpers/temp-dir.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const commandTimeout = 60_000;
 
 async function setupBackup() {
-  const home = await fs.realpath(tempDirs.make("o-backup-recovery-"));
+  const home = await fs.realpath(tempDirs.make("aurotrone-backup-recovery-"));
   const state = path.join(home, "state");
   const archive = path.join(home, "backup.tar.gz");
   const target = path.join(home, "recovery");
@@ -26,7 +26,7 @@ async function setupBackup() {
     PATH: path.dirname(process.execPath),
     AUROTRONE_HOME: home,
     AUROTRONE_STATE_DIR: state,
-    AUROTRONE_CONFIG_PATH: path.join(state, "o.json"),
+    AUROTRONE_CONFIG_PATH: path.join(state, "aurotrone.json"),
     AUROTRONE_NO_RESPAWN: "1",
     NO_COLOR: "1",
   };
@@ -35,7 +35,7 @@ async function setupBackup() {
 
   async function backup(args: string[], expectedCode = 0) {
     const { code, stdout, stderr } = await runCliProcessChild({
-      nodeArgs: [path.resolve("o.mjs"), "backup", ...args, "--json"],
+      nodeArgs: [path.resolve("aurotrone.mjs"), "backup", ...args, "--json"],
       cwd: home,
       env,
       timeoutMs: commandTimeout,
@@ -54,7 +54,7 @@ it(
     await fs.mkdir(workspace);
     const note = path.join(workspace, "MEMORY.md");
     await fs.writeFile(note, "before backup");
-    const live = openOStateDatabase({ env });
+    const live = openAurotroneStateDatabase({ env });
     try {
       live.db.exec(
         "CREATE TABLE recovery_marker (value TEXT); INSERT INTO recovery_marker VALUES ('before')",
@@ -93,7 +93,7 @@ it(
       }
       expect(await fs.readFile(note, "utf8")).toBe("after backup");
     } finally {
-      await closeOStateDatabaseByPathAsync(live.path);
+      await closeAurotroneStateDatabaseByPathAsync(live.path);
     }
   },
   getCliProcessTestTimeout(commandTimeout, commandTimeout, commandTimeout),
@@ -131,7 +131,7 @@ it(
       targetPath: target,
     });
     const asset = created.assets.find((entry: { kind: string }) => entry.kind === "state");
-    const config = path.join(target, asset.archivePath, "o.json");
+    const config = path.join(target, asset.archivePath, "aurotrone.json");
     expect(JSON.parse(await fs.readFile(config, "utf8"))).toEqual({ gateway: { mode: "local" } });
   },
   getCliProcessTestTimeout(commandTimeout, commandTimeout, commandTimeout, commandTimeout),

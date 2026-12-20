@@ -1,9 +1,9 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
-import ai.o.app.chat.ChatSessionEntry
-import ai.o.app.chat.ChatSwarmGroup
-import ai.o.app.chat.buildChatSwarmGroups
-import ai.o.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.chat.ChatSessionEntry
+import ai.aurotrone.app.chat.ChatSwarmGroup
+import ai.aurotrone.app.chat.buildChatSwarmGroups
+import ai.aurotrone.app.ui.design.AuroDesignTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width

@@ -15,7 +15,7 @@ import { withSessionTurn } from "../../sessions/session-controller.admission.js"
 import type { ReplyOperation } from "../../sessions/session-controller.contracts.js";
 import { waitForSessionRunEnd } from "../../sessions/session-controller.native-runtime.js";
 import { createUserTurnTranscriptRecorder } from "../../sessions/user-turn-transcript.js";
-import { runOStateWriteTransaction } from "../../state/o-state-db.js";
+import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { STALE_WORKER_BUILD_REASON, StaleWorkerBuildError } from "./admission.js";
 import { publishPlacementTurnClaimState } from "./placement-turn-authority.js";
@@ -104,7 +104,7 @@ async function expectSinglePersistedInput() {
 
 function refreshPlacementBundle(bundleHash: string) {
   const placement = activePlacement();
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     ({ db }) => {
       db.prepare(
         "UPDATE worker_session_placements SET worker_bundle_hash = ? WHERE session_id = ?",

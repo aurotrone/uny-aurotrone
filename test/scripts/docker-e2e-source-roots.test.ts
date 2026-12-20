@@ -20,7 +20,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const harness = process.cwd();
 const posixIt = process.platform === "win32" ? it.skip : it;
 const sourceHomeEnv = {
-  HOME: "/tmp/o-source-home",
+  HOME: "/tmp/aurotrone-source-home",
   AUROTRONE_NO_ONBOARD: "1",
   AUROTRONE_NO_PROMPT: "1",
   COREPACK_ENABLE_DOWNLOAD_PROMPT: "0",
@@ -190,7 +190,7 @@ async function assertSourceBootstrapIsolation(args: string[], root: string) {
   expect(args.slice(-3, -1)).toEqual(["bash", "-lc"]);
   expect(args[args.indexOf("--user") + 1]).toBe("root");
   const mounts = flagValues(args, "-v", "missing captured Docker mount");
-  for (const destination of ["/tmp/o-source.bundle:ro", "/tmp/source-proof.sh:ro"]) {
+  for (const destination of ["/tmp/aurotrone-source.bundle:ro", "/tmp/source-proof.sh:ro"]) {
     const mount = mounts.find((value) => value.endsWith(`:${destination}`));
     expect(mount).toBeDefined();
     expect(path.dirname(mount!.slice(0, -destination.length - 1))).toBe(root);
@@ -207,9 +207,9 @@ async function assertSourceBootstrapIsolation(args: string[], root: string) {
     const rootForKind = path.join(root, kind);
     const { at, dir, file, bin, log } = fixture(rootForKind);
     const modules = at("node_modules");
-    const target = dir("opt/o-e2e/node_modules");
+    const target = dir("opt/aurotrone-e2e/node_modules");
     const aptLists = dir("var/lib/apt/lists");
-    file("opt/o-e2e/node_modules/keep", "shared image dependencies");
+    file("opt/aurotrone-e2e/node_modules/keep", "shared image dependencies");
     file("var/lib/apt/lists/cache", "fixture apt cache");
     if (kind === "symlink") {
       symlinkSync(target, modules);
@@ -243,7 +243,7 @@ if (command === "apt-get") {
     throw new Error("unexpected fixture apt command");
   }
 } else if (command === "install") {
-  if (JSON.stringify(args) !== JSON.stringify(["-d", "-o", "appuser", "-g", "appuser", "/tmp/o-source-home"])) {
+  if (JSON.stringify(args) !== JSON.stringify(["-d", "-o", "appuser", "-g", "appuser", "/tmp/aurotrone-source-home"])) {
     throw new Error("unexpected bootstrap home");
   }
   fs.mkdirSync(${JSON.stringify(at("home"))}, { recursive: true });
@@ -372,8 +372,8 @@ if (command === 'git') {
 ) {
   if (${captureSource} && args[0] === 'run') {
     const name = args[args.indexOf('--name') + 1];
-    if (/^o-hosted-installer-proof-[0-9]+$/.test(name)) process.exit(0);
-    if (!/^o-source-installer-proof-[0-9]+$/.test(name)) {
+    if (/^aurotrone-hosted-installer-proof-[0-9]+$/.test(name)) process.exit(0);
+    if (!/^aurotrone-source-installer-proof-[0-9]+$/.test(name)) {
       throw new Error('unexpected source capture container');
     }
   }
@@ -427,13 +427,13 @@ if (command === 'git') {
         );
       } else if (script === "qr-import-docker.sh") {
         const args = calls.find((call) => call.args[0] === "run")?.args ?? [];
-        expect(args).toContain(`${packageTgz}:/tmp/o-current.tgz:ro`);
+        expect(args).toContain(`${packageTgz}:/tmp/aurotrone-current.tgz:ro`);
         expect(args.filter((arg) => arg === "--entrypoint")).toHaveLength(1);
         expect(args[args.indexOf("--entrypoint") + 1]).toBe(
-          registry ? "/opt/o-e2e/scripts/e2e/lib/prepublish-plugin-registry.sh" : "bash",
+          registry ? "/opt/aurotrone-e2e/scripts/e2e/lib/prepublish-plugin-registry.sh" : "bash",
         );
         if (registry) {
-          expect(args).toContain(`${registry}:/tmp/o-prepublish-plugin-registry:ro`);
+          expect(args).toContain(`${registry}:/tmp/aurotrone-prepublish-plugin-registry:ro`);
           const buildArgs =
             calls.find((call) => call.args[0] === "build" || call.args[0] === "buildx")?.args ?? [];
           expect(buildArgs[buildArgs.indexOf("-f") + 1]).toBe(
@@ -460,8 +460,8 @@ if (command === 'git') {
         );
         expect(runs).toHaveLength(2);
         expect(runs.map((call) => call.args[call.args.indexOf("--name") + 1])).toEqual([
-          expect.stringMatching(/^o-hosted-installer-proof-[0-9]+$/),
-          expect.stringMatching(/^o-source-installer-proof-[0-9]+$/),
+          expect.stringMatching(/^aurotrone-hosted-installer-proof-[0-9]+$/),
+          expect.stringMatching(/^aurotrone-source-installer-proof-[0-9]+$/),
         ]);
         const sourceRun = runs[1];
         if (!sourceRun) {
@@ -504,7 +504,7 @@ case "$1" in
   exec)
     container="$2"
     shift 2
-    if [[ "$*" != 'test -f /tmp/o-proof-ready' ]]; then
+    if [[ "$*" != 'test -f /tmp/aurotrone-proof-ready' ]]; then
       printf 'identity %s %s\\n' "\${container%-*}" "$*" >> "$PROOF_TRACE"
       echo 'fixture-stop at package identity boundary' >&2
       exit 49
@@ -555,12 +555,12 @@ esac
     );
     const cli = runner === "cli";
     const containers = cli
-      ? ["o-hosted-installer-proof", "o-source-installer-proof"]
+      ? ["aurotrone-hosted-installer-proof", "aurotrone-source-installer-proof"]
       : [
-          "o-package-npm-proof",
-          "o-package-pnpm-proof",
-          "o-package-bun-proof",
-          "o-package-musl-proof",
+          "aurotrone-package-npm-proof",
+          "aurotrone-package-pnpm-proof",
+          "aurotrone-package-bun-proof",
+          "aurotrone-package-musl-proof",
         ];
     const script = cli ? "cli-installer-distribution-docker.sh" : "docker-package-install.sh";
     const result = runBash(
@@ -602,7 +602,7 @@ esac
       }
     }
     if (exit === 49) {
-      expected.push("identity o-package-pnpm-proof cat /tmp/o-package-root");
+      expected.push("identity aurotrone-package-pnpm-proof cat /tmp/aurotrone-package-root");
       expect(result.stderr).toContain("fixture-stop at package identity boundary");
     }
     expected.push(...containers.map((container) => `cleanup ${container}`));
@@ -631,10 +631,10 @@ esac
     const target = dir("candidate source");
     const lib = dir("trusted harness/scripts/lib");
     copyFileSync("scripts/lib/docker-e2e-package.sh", path.join(lib, "docker-e2e-package.sh"));
-    file("candidate source/scripts/package-o-for-docker.mjs", "process.exit(47);\n");
+    file("candidate source/scripts/package-aurotrone-for-docker.mjs", "process.exit(47);\n");
     const marker = at("packer-source");
     file(
-      "trusted harness/scripts/package-o-for-docker.mjs",
+      "trusted harness/scripts/package-aurotrone-for-docker.mjs",
       `
 import fs from 'node:fs'; import path from 'node:path';
 const value = (name) => process.argv[process.argv.indexOf(name) + 1];

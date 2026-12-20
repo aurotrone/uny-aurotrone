@@ -166,9 +166,9 @@ describe("service environment", () => {
   });
   it("preserves profile identity", () => {
     expect(serviceEnv({ AUROTRONE_PROFILE: "work" }, { platform: "darwin" })).toMatchObject({
-      AUROTRONE_SYSTEMD_UNIT: "o-gateway-work.service",
+      AUROTRONE_SYSTEMD_UNIT: "aurotrone-gateway-work.service",
       AUROTRONE_WINDOWS_TASK_NAME: "Aurotrone Gateway (work)",
-      AUROTRONE_LAUNCHD_LABEL: "ai.o.work",
+      AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.work",
     });
   });
   it("does not persist ambient proxy variables", () => {
@@ -216,8 +216,8 @@ describe("service environment", () => {
     });
     expect(environment).toMatchObject({
       AUROTRONE_PROFILE: "work",
-      AUROTRONE_LAUNCHD_LABEL: "ai.o.node.work",
-      AUROTRONE_SYSTEMD_UNIT: "o-node-work",
+      AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.node.work",
+      AUROTRONE_SYSTEMD_UNIT: "aurotrone-node-work",
       AUROTRONE_WINDOWS_TASK_NAME: "Aurotrone Node (work)",
       NODE_DISABLE_COMPILE_CACHE: "1",
     });

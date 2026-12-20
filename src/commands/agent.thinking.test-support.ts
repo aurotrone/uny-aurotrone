@@ -9,7 +9,7 @@ import {
   readPreparedModelCatalog,
 } from "../agents/prepared-model-catalog.js";
 import { resolveEffectiveAgentRuntime } from "../agents/thinking-runtime.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveProviderPolicySurface } from "../plugins/provider-public-artifacts.js";
 import { setActivePluginRegistry } from "../plugins/runtime.js";
 import type { RuntimeEnv } from "../runtime.js";
@@ -25,9 +25,9 @@ export function registerAgentThinkingTests({
   mockConfig: (
     home: string,
     storePath: string,
-    agentOverrides?: Partial<NonNullable<NonNullable<OConfig["agents"]>["defaults"]>>,
-    agentEntries?: NonNullable<NonNullable<OConfig["agents"]>["entries"]>,
-  ) => OConfig;
+    agentOverrides?: Partial<NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>>,
+    agentEntries?: NonNullable<NonNullable<AurotroneConfig["agents"]>["entries"]>,
+  ) => AurotroneConfig;
   getLastEmbeddedCall: () => Parameters<typeof runEmbeddedAgent>[0] | undefined;
   runtime: RuntimeEnv;
 }) {

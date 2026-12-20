@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { Command } from "commander";
-import { resolvePluginProviders } from "o/plugin-sdk/provider-catalog-runtime";
+import { resolvePluginProviders } from "aurotrone/plugin-sdk/provider-catalog-runtime";
 import { afterAll, afterEach, expect, it, vi } from "vitest";
 import { createEnteredGate, createTestCheckpoint } from "../agents/entered-gate.test-support.js";
 import { getRegisteredAgentHarness, registerAgentHarness } from "../agents/harness/registry.js";
@@ -178,7 +178,7 @@ module.exports = { id: ${JSON.stringify(id)}, register(api) {
   };`,
   );
   if (options.sdkProvider) {
-    writeFixtureJsonSync(path.join(plugin.dir, "o.plugin.json"), {
+    writeFixtureJsonSync(path.join(plugin.dir, "aurotrone.plugin.json"), {
       id,
       providers: [id],
       configSchema: { type: "object", properties: {}, additionalProperties: false },
@@ -358,8 +358,8 @@ it("seals acquisition before physical disposal even inside retained cleanup", as
 
 it("retains CLI SDK providers through their actual local Gateway context", async () => {
   const { withLocalGatewayRequestScope } = await import("../gateway/local-request-context.js");
-  const { createOTestState } = await import("../test-utils/o-test-state.js");
-  const state = await createOTestState({ label: "cli-sdk-local-context" });
+  const { createAurotroneTestState } = await import("../test-utils/aurotrone-test-state.js");
+  const state = await createAurotroneTestState({ label: "cli-sdk-local-context" });
   const fixture = nativeFixture({ sdkProvider: true });
   const foreign = new LegacyPluginSdkResourceHost();
   try {

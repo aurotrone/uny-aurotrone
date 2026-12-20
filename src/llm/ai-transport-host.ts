@@ -38,7 +38,7 @@ function transportLog(subsystem: string): ReturnType<typeof createSubsystemLogge
 }
 
 export function configureAiTransportBaseHost(): { runtime: boolean; defaultProviders: boolean } {
-  return resolveGlobalSingleton(Symbol.for("o.ai.baseTransportHostInstalled"), () => {
+  return resolveGlobalSingleton(Symbol.for("aurotrone.ai.baseTransportHostInstalled"), () => {
     configureAiTransportHost({
       ...getDefaultAiTransportHost(),
       immutableData: { freezeJsonSnapshot, isDeeplyFrozenPlainData, isPlainData },

@@ -127,9 +127,9 @@ type PackageDirInstallTransactionRequest = {
   prepareSettlement?: () => void | Promise<void>;
 };
 
-const PACKAGE_DIR_INSTALL_TRANSACTION = Symbol.for("o.packageDirInstallTransaction");
+const PACKAGE_DIR_INSTALL_TRANSACTION = Symbol.for("aurotrone.packageDirInstallTransaction");
 const PACKAGE_DIR_INSTALL_TRANSACTION_REQUEST = Symbol.for(
-  "o.packageDirInstallTransactionRequest",
+  "aurotrone.packageDirInstallTransactionRequest",
 );
 
 export function requestDeferredPackageDirInstall<T extends object>(
@@ -203,7 +203,7 @@ export async function installPackageDir<
   hasDeps: boolean;
   prepareOnly?: boolean;
   publishDependenciesOnly?: boolean;
-  omitOHostDependency?: boolean;
+  omitAurotroneHostDependency?: boolean;
   sourceHardlinks?: InstallSourceHardlinks;
   depsLogMessage: string;
   afterCopy?: (installedDir: string) => void | Promise<void>;
@@ -530,7 +530,7 @@ export async function installPackageDir<
     try {
       const restoreManifest = await sanitizeManifestForNpmInstall(
         stageDir,
-        params.omitOHostDependency === true,
+        params.omitAurotroneHostDependency === true,
       );
       let npmFailure: string | undefined;
       try {

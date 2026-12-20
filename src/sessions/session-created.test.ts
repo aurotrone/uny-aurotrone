@@ -3,7 +3,7 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { drainFormattedSystemEvents } from "../auto-reply/reply/session-system-events.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../config/io.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { SessionSchema } from "../config/zod-schema.session-config.js";
 import { SqliteWorkerError } from "../infra/sqlite-worker-contract.js";
 import { sqliteWorkerOwnerProbe as probe } from "../infra/sqlite-worker-owner-probe.test-support.js";
@@ -16,10 +16,10 @@ import {
   resetSystemEventsForTest,
 } from "../infra/system-events.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import * as stateWorker from "../state/o-state-worker-store.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import * as stateWorker from "../state/aurotrone-state-worker-store.js";
 import { recordSessionCreated } from "./session-created.js";
 import {
   listSessionStateEventsSince,
@@ -42,7 +42,7 @@ const entry = (overrides: Partial<SessionEntry> = {}): SessionEntry => ({
 function create(
   overrides: Partial<SessionEntry> = {},
   key = sessionKey,
-  cfg: OConfig = {},
+  cfg: AurotroneConfig = {},
   agentId?: string,
   spawned?: Parameters<typeof recordSessionCreated>[1]["spawned"],
 ) {
@@ -54,7 +54,7 @@ function notice(messages = peekSystemEvents(mainSessionKey)) {
   return messages[0]!;
 }
 
-function drainPrompt(cfg: OConfig = {}, agentId = "ops", key = mainSessionKey) {
+function drainPrompt(cfg: AurotroneConfig = {}, agentId = "ops", key = mainSessionKey) {
   return drainFormattedSystemEvents({
     cfg,
     agentId,
@@ -65,13 +65,13 @@ function drainPrompt(cfg: OConfig = {}, agentId = "ops", key = mainSessionKey) {
 }
 
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("o-created-notice-"));
+  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-created-notice-"));
   setRuntimeConfigSnapshot({});
 });
 
 afterEach(async () => {
   vi.restoreAllMocks();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   resetSystemEventsForTest();
   clearRuntimeConfigSnapshot();
   vi.unstubAllEnvs();
@@ -125,7 +125,7 @@ it("keeps creation and spawn signals together after a lost receipt without repla
   ]);
   expect(notice()).toContain(mainSessionKey);
   expect(peekSystemEvents(mainSessionKey)).toHaveLength(1);
-  const db = openOStateDatabase().db;
+  const db = openAurotroneStateDatabase().db;
   expect(
     db
       .prepare(

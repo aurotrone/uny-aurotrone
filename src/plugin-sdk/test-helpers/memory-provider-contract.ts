@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import type { MemoryPluginCapability } from "o/plugin-sdk/memory-host-core";
+import type { MemoryPluginCapability } from "aurotrone/plugin-sdk/memory-host-core";
 
 type Runtime = NonNullable<MemoryPluginCapability["providerRuntime"]>;
 type Handle = NonNullable<Awaited<ReturnType<Runtime["open"]>>["provider"]>;

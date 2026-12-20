@@ -5,23 +5,23 @@ import { resetConfigRuntimeState } from "../../src/config/runtime-snapshot.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../src/infra/kysely-sync.js";
 import { clearPluginStateStoreForTests } from "../../src/plugin-state/plugin-state-store.test-helpers.js";
 import { AsyncWorkScope } from "../../src/shared/async-work-scope.js";
-import type { DB as AgentDatabase } from "../../src/state/o-agent-db.generated.js";
-import { runOAgentWriteTransaction } from "../../src/state/o-agent-db.js";
-import type { DB as StateDatabase } from "../../src/state/o-state-db.generated.js";
-import { runOStateWriteTransaction } from "../../src/state/o-state-db.js";
+import type { DB as AgentDatabase } from "../../src/state/aurotrone-agent-db.generated.js";
+import { runAurotroneAgentWriteTransaction } from "../../src/state/aurotrone-agent-db.js";
+import type { DB as StateDatabase } from "../../src/state/aurotrone-state-db.generated.js";
+import { runAurotroneStateWriteTransaction } from "../../src/state/aurotrone-state-db.js";
 import { captureEnv } from "../../src/test-utils/env.js";
 import {
-  createOTestState,
-  withOTestState,
-  type OTestState,
-} from "../../src/test-utils/o-test-state.js";
+  createAurotroneTestState,
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../src/test-utils/aurotrone-test-state.js";
 import { drainSessionStateForTest } from "../../src/test-utils/session-state-cleanup.js";
 
 export function useCanonicalDescendantState(env: Record<string, string>) {
-  let shared: OTestState;
+  let shared: AurotroneTestState;
   let sequence = 0;
   beforeAll(async () => {
-    shared = await createOTestState({
+    shared = await createAurotroneTestState({
       label: "canonical-descendant",
       env,
       applyEnv: false,
@@ -32,9 +32,9 @@ export function useCanonicalDescendantState(env: Record<string, string>) {
     await shared?.cleanup();
   });
 
-  return async (run: (state: OTestState) => Promise<void>, isolated = false) => {
+  return async (run: (state: AurotroneTestState) => Promise<void>, isolated = false) => {
     if (isolated) {
-      await withOTestState({ label: "canonical-descendant-worker", env }, run);
+      await withAurotroneTestState({ label: "canonical-descendant-worker", env }, run);
       return;
     }
     const previousEnv = captureEnv(Object.keys(shared.envVars));
@@ -48,7 +48,7 @@ export function useCanonicalDescendantState(env: Record<string, string>) {
       try {
         await work.drain();
         await drainSessionStateForTest({ stateDir: shared.stateDir, rootPath: shared.root });
-        runOAgentWriteTransaction(
+        runAurotroneAgentWriteTransaction(
           ({ db }) => {
             const kysely = getNodeSqliteKysely<AgentDatabase>(db);
             executeSqliteQuerySync(db, kysely.deleteFrom("session_transcript_fts_rows"));
@@ -56,7 +56,7 @@ export function useCanonicalDescendantState(env: Record<string, string>) {
           },
           { agentId: "main" },
         );
-        runOStateWriteTransaction(({ db }) => {
+        runAurotroneStateWriteTransaction(({ db }) => {
           const kysely = getNodeSqliteKysely<StateDatabase>(db);
           for (const table of [
             "session_upstream_links",

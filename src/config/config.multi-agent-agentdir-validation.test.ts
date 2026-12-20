@@ -6,13 +6,13 @@ import { describe, expect, it, vi } from "vitest";
 import * as roster from "../agents/agent-roster.js";
 import * as agentDirs from "./agent-dirs.js";
 import { createConfigIO } from "./io.factory.js";
-import { withTempHome, writeOConfig } from "./test-helpers.js";
-import type { OConfig } from "./types.js";
+import { withTempHome, writeAurotroneConfig } from "./test-helpers.js";
+import type { AurotroneConfig } from "./types.js";
 import { validateConfigObject, validateConfigObjectRaw } from "./validation.js";
 
 describe("multi-agent agentDir validation", () => {
   it("finds a binding-only directory collision without scanning the parsed roster per agent", () => {
-    const stateDir = path.join(tmpdir(), "o-agentdir-validation");
+    const stateDir = path.join(tmpdir(), "aurotrone-agentdir-validation");
     const entries = Object.fromEntries(
       Array.from({ length: 16 }, (_, index) => [`agent-${index}`, {}]),
     );
@@ -38,10 +38,10 @@ describe("multi-agent agentDir validation", () => {
   });
 
   it("keeps caller mutations separate from the parsed roster during directory checks", () => {
-    const home = path.join(tmpdir(), "o-roster-home");
+    const home = path.join(tmpdir(), "aurotrone-roster-home");
     const alphaDir = path.join(home, ".aurotrone", "agents", "alpha", "agent");
     const beta = { agentDir: path.join(home, "beta") };
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { ownership: "explicit", entries: { alpha: {}, beta } },
     };
     const deps = {
@@ -61,7 +61,7 @@ describe("multi-agent agentDir validation", () => {
   });
 
   it("validates one referenced agent without resolving its filesystem identity", () => {
-    const agentDir = path.join(tmpdir(), "o-single-agentdir");
+    const agentDir = path.join(tmpdir(), "aurotrone-single-agentdir");
     using realpath = vi.spyOn(syncFs.realpathSync, "native");
 
     const result = validateConfigObject({
@@ -90,13 +90,13 @@ describe("multi-agent agentDir validation", () => {
             : homeSource === "relative AUROTRONE_HOME"
               ? { AUROTRONE_HOME: "~/daemon" }
               : { [homeSource]: daemonHome };
-        const config: OConfig = {
+        const config: AurotroneConfig = {
           agents: {
             ownership: "explicit",
             entries: { a: { agentDir: "~/shared" }, b: { agentDir: cliShared } },
           },
         };
-        const configPath = await writeOConfig(daemonHome, config);
+        const configPath = await writeAurotroneConfig(daemonHome, config);
         const raw = await fs.readFile(configPath, "utf8");
         const io = createConfigIO({
           configPath,
@@ -115,7 +115,7 @@ describe("multi-agent agentDir validation", () => {
         expect(snapshot.sourceConfig.agents?.entries).toEqual(config.agents?.entries);
         await expect(fs.readFile(configPath, "utf8")).resolves.toBe(raw);
 
-        await writeOConfig(daemonHome, {
+        await writeAurotroneConfig(daemonHome, {
           agents: {
             ownership: "explicit",
             entries: { a: { agentDir: "~/shared" }, b: { agentDir: daemonShared } },

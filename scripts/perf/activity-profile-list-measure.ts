@@ -188,7 +188,7 @@ const { env } = await generateTeamShapeFixture(
   ]),
 );
 process.env = env;
-const { runOAgentWriteTransaction } = await import("../../src/state/o-agent-db.js");
+const { runAurotroneAgentWriteTransaction } = await import("../../src/state/aurotrone-agent-db.js");
 const { writeSessionEntry } =
   await import("../../src/config/sessions/session-accessor.sqlite-entry-store.js");
 const agent = { agentId: "main" };
@@ -199,7 +199,7 @@ const random = () => {
   return rng / 2 ** 32;
 };
 for (let offset = 1; offset < inventory; offset += 200) {
-  const committed = runOAgentWriteTransaction((database) => {
+  const committed = runAurotroneAgentWriteTransaction((database) => {
     for (let index = offset; index < Math.min(offset + 200, inventory); index++) {
       const key = `agent:main:activity-fixture-${index}`;
       const archived = index % 5 < 3;

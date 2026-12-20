@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   EMPTY_PLUGIN_SCHEMA,
   makePluginLoaderTempDir,
@@ -8,7 +8,7 @@ import {
   writePlugin,
 } from "../plugins/loader.test-fixtures.js";
 
-export function createVoiceProviderFixture(policy: OConfig["plugins"] = {}) {
+export function createVoiceProviderFixture(policy: AurotroneConfig["plugins"] = {}) {
   const root = fs.realpathSync(makePluginLoaderTempDir());
   const workspace = path.join(root, "workspace");
   mkdirSafe(workspace);
@@ -31,7 +31,7 @@ export function createVoiceProviderFixture(policy: OConfig["plugins"] = {}) {
       } };`,
     });
     fs.writeFileSync(
-      path.join(plugin.dir, "o.plugin.json"),
+      path.join(plugin.dir, "aurotrone.plugin.json"),
       JSON.stringify({
         id,
         configSchema: EMPTY_PLUGIN_SCHEMA,
@@ -43,7 +43,7 @@ export function createVoiceProviderFixture(policy: OConfig["plugins"] = {}) {
       JSON.stringify({ aurotrone: { extensions: ["./index.cjs"] } }),
     );
   }
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: { defaults: { workspace } },
     plugins: {
       allow: ["active-voice", "configured-voice"],

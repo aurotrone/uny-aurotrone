@@ -1,4 +1,4 @@
-import { raceWithTimeout } from "o/plugin-sdk/time-runtime";
+import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
 import { formatMatrixErrorReason } from "../errors.js";
 import type {
   MatrixCryptoBootstrapOptions,

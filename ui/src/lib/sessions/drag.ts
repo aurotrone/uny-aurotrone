@@ -1,6 +1,6 @@
-export const SESSION_DRAG_MIME = "application/x-o-session-key";
-const SIDEBAR_SECTION_DRAG_MIME = "application/x-o-session-group";
-const SIDEBAR_ROUTE_DRAG_MIME = "application/x-o-sidebar-route";
+export const SESSION_DRAG_MIME = "application/x-aurotrone-session-key";
+const SIDEBAR_SECTION_DRAG_MIME = "application/x-aurotrone-session-group";
+const SIDEBAR_ROUTE_DRAG_MIME = "application/x-aurotrone-sidebar-route";
 
 function createDragHandlers(mime: string, copyMove = false) {
   return {
@@ -24,7 +24,7 @@ const sessionDrag = createDragHandlers(SESSION_DRAG_MIME, true);
 const sectionDrag = createDragHandlers(SIDEBAR_SECTION_DRAG_MIME);
 const routeDrag = createDragHandlers(SIDEBAR_ROUTE_DRAG_MIME);
 
-const SESSION_TITLE_MIME = "application/x-o-session-title";
+const SESSION_TITLE_MIME = "application/x-aurotrone-session-title";
 export function writeSessionDragData(dataTransfer: DataTransfer, key: string, title: string) {
   dataTransfer.setData(SESSION_TITLE_MIME, title);
   sessionDrag.write(dataTransfer, key);

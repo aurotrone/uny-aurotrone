@@ -18,12 +18,12 @@ import { readDatabasePathIdentitySync } from "../../infra/sqlite-worker-identity
 import { createDeferredCore } from "../../shared/deferred.js";
 import * as storeWriterQueue from "../../shared/store-writer-queue.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  isOAgentDatabaseOpen,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
-import { openOAgentSqliteWorkerStoreV2 } from "../../state/o-agent-worker-store.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  isAurotroneAgentDatabaseOpen,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { openAurotroneAgentSqliteWorkerStoreV2 } from "../../state/aurotrone-agent-worker-store.js";
 import {
   appendTranscriptEvent,
   appendTranscriptMessage,
@@ -128,13 +128,13 @@ describe("SQLite session branches", () => {
         headline: "Sibling conversation",
       });
       await waitForSessionTranscriptIndexReconcilesInStateDir(env.AUROTRONE_STATE_DIR);
-      const database = openOAgentDatabase({ agentId, env });
+      const database = openAurotroneAgentDatabase({ agentId, env });
       const prepared = prepareSessionTranscriptProjection(database.db, sibling.sessionId);
       assert(prepared);
       const { activeRows: projectedRows, ftsRows, ...plan } = prepared;
       const searchRows = [...ftsRows];
       const publication = worker
-        ? await openOAgentSqliteWorkerStoreV2<TranscriptProjectionRebuildOperations>(
+        ? await openAurotroneAgentSqliteWorkerStoreV2<TranscriptProjectionRebuildOperations>(
             { agentId, env, path: database.path },
             { version: 2, assertCurrent() {} },
             {
@@ -237,7 +237,7 @@ describe("SQLite session branches", () => {
       await seedWideBranchSession(target);
     }
     await waitForSessionTranscriptIndexReconcilesInStateDir(env.AUROTRONE_STATE_DIR);
-    const database = openOAgentDatabase({ agentId, env });
+    const database = openAurotroneAgentDatabase({ agentId, env });
     const initial = requireBranches(await listSessionBranches(scope));
     const bytes = estimateRetainedDataSize([initial]);
     expect(bytes.truncated).toBe(false);
@@ -372,7 +372,7 @@ describe("SQLite session branches", () => {
 
   it("reuses only the unchanged branch prefix across committed rewrites", async () => {
     const { env, scope } = await createSession();
-    const database = openOAgentDatabase({ agentId, env });
+    const database = openAurotroneAgentDatabase({ agentId, env });
     expectActiveBranch(await listSessionBranches(scope), "assistant-2", "second answer", 4);
     const cached = readCachedSessionBranchSummaries(database.path, sessionKey);
     assert(cached?.appendSafe && cached.generation && cached.maxSeq !== null);
@@ -433,12 +433,12 @@ describe("SQLite session branches", () => {
 
   it("carries summaries between read snapshots without sharing caller-owned results", async () => {
     const { env, scope } = await createSession();
-    const database = openOAgentDatabase({ agentId, env });
+    const database = openAurotroneAgentDatabase({ agentId, env });
     const request: SessionBranchSummaryReadRequest = {
       database: { agentId, path: database.path },
       sessionKey,
     };
-    await closeOAgentDatabaseByPathAsync(database.path, agentId);
+    await closeAurotroneAgentDatabaseByPathAsync(database.path, agentId);
     const first = readSessionBranchSummariesInWorker(request);
     expectActiveBranch(first, "assistant-2", "second answer", 4);
     assert(first.status === "ok" && first.branches[0]);
@@ -470,7 +470,7 @@ describe("SQLite session branches", () => {
   it("cancels queued cold branch reads and reuses summaries after restoration", async ({
     signal,
   }) => {
-    const storePath = path.join(tempDirs.make("o-branch-cold-"), "agent.sqlite");
+    const storePath = path.join(tempDirs.make("aurotrone-branch-cold-"), "agent.sqlite");
     const fixture = await createSessionColdStorageFixture(storePath);
     await replaceSessionEntry(fixture.scope, { sessionId: historicalId, updatedAt: 1 });
     const request = {
@@ -534,10 +534,10 @@ describe("SQLite session branches", () => {
 
   it("recomputes summaries after physical database replacement with identical watermarks", async () => {
     const { env } = await createSession();
-    const database = openOAgentDatabase({ agentId, env });
+    const database = openAurotroneAgentDatabase({ agentId, env });
     expect((await listSessionBranches({ agentId, env, sessionKey })).status).toBe("ok");
 
-    await closeOAgentDatabaseByPathAsync(database.path, agentId);
+    await closeAurotroneAgentDatabaseByPathAsync(database.path, agentId);
     const replacement = `${database.path}.replacement`;
     fs.copyFileSync(database.path, replacement);
     {
@@ -561,7 +561,7 @@ describe("SQLite session branches", () => {
         4,
       );
     }
-    expect(isOAgentDatabaseOpen(database.path)).toBe(false);
+    expect(isAurotroneAgentDatabaseOpen(database.path)).toBe(false);
   });
 
   it("refreshes appended and replaced sessions when a write overtakes the branch reply", async () => {
@@ -695,13 +695,13 @@ describe("SQLite session branches", () => {
   });
 
   it("lists current memory branches after writes and leaves missing sessions absent", async () => {
-    const env = { AUROTRONE_STATE_DIR: tempDirs.make("o-memory-branches-") };
+    const env = { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-memory-branches-") };
     const scope = {
       agentId,
       env,
       sessionId: "memory-branch-source",
       sessionKey: "agent:main:dashboard:incognito-branches",
-      storePath: resolveIncognitoOAgentSqlitePath({ agentId, env }),
+      storePath: resolveIncognitoAurotroneAgentSqlitePath({ agentId, env }),
     };
     const owner = memorySessionActorOwners.get({ agentId, path: scope.storePath });
     const actor = await owner.acquire(
@@ -755,12 +755,12 @@ describe("SQLite session branches", () => {
   });
 
   it("summarizes a large shared branch graph without repeated path walks", async () => {
-    const stateDir = tempDirs.make("o-large-branches-");
+    const stateDir = tempDirs.make("aurotrone-large-branches-");
     const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
     const sessionId = "large-branches-source";
     const scope = { agentId, env, sessionId, sessionKey };
     await upsertSessionEntryCore(scope, { sessionId, updatedAt: Date.now() });
-    openOAgentDatabase({ agentId, env });
+    openAurotroneAgentDatabase({ agentId, env });
     await expectBranchList(scope, []);
     const events: Parameters<typeof replaceTranscriptEvents>[1] = [
       {

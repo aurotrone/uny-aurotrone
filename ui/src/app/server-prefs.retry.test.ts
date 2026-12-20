@@ -19,7 +19,7 @@ import { loadSettings, patchSettings } from "./settings.ts";
 const scope = "ws://background-retry";
 const profileId = "viewer-retry";
 const none = selectBackgroundSource({ kind: "none" });
-const pendingKey = "o.control.serverPrefs.pending.v1:" + scope + ":profile:" + profileId;
+const pendingKey = "aurotrone.control.serverPrefs.pending.v1:" + scope + ":profile:" + profileId;
 const status = () => resolveServerUiPrefWriteStatus("background", scope, profileId).status;
 const createWriter = (request: RequestMock, canPatch = false) =>
   createServerPrefsWriter(request, scope, true, { ok: true }, canPatch);

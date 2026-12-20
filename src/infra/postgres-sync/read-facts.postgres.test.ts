@@ -15,8 +15,8 @@ import {
 import { getExactSessionEntryQueries } from "../../config/sessions/session-accessor.sqlite-entry-query.js";
 import { readModelContextNavigationPages } from "../../config/sessions/session-model-context-pages.js";
 import type { SessionAcpMeta } from "../../config/sessions/types.js";
-import { agentEngineSchema } from "../../state/o-agent-db-engine.js";
-import { stateEngineSchema } from "../../state/o-state-db-engine.js";
+import { agentEngineSchema } from "../../state/aurotrone-agent-db-engine.js";
+import { stateEngineSchema } from "../../state/aurotrone-state-db-engine.js";
 import { withEngineStoreAdmission } from "../database-engine/admission-scope.js";
 import type { StoreSchema } from "../database-engine/contract.js";
 import { openEngineStore, readEngineAnchor } from "../database-engine/open.js";

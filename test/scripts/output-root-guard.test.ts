@@ -8,7 +8,7 @@ const { createTempDir } = createScriptTestHarness();
 
 describe("assertRealOutputRoot", () => {
   it("accepts a missing output root", () => {
-    const rootDir = createTempDir("o-output-root-guard-");
+    const rootDir = createTempDir("aurotrone-output-root-guard-");
 
     expect(() => assertRealOutputRoot(path.join(rootDir, "dist"))).not.toThrow();
   });
@@ -26,14 +26,14 @@ describe("assertRealOutputRoot", () => {
   });
 
   it("accepts a real directory output root", () => {
-    const rootDir = createTempDir("o-output-root-guard-");
+    const rootDir = createTempDir("aurotrone-output-root-guard-");
     fs.mkdirSync(path.join(rootDir, "dist"));
 
     expect(() => assertRealOutputRoot(path.join(rootDir, "dist"))).not.toThrow();
   });
 
   it("rejects a symlinked output root and names the remediation", () => {
-    const rootDir = createTempDir("o-output-root-guard-");
+    const rootDir = createTempDir("aurotrone-output-root-guard-");
     const targetDir = path.join(rootDir, "gateway-dist");
     fs.mkdirSync(targetDir);
     const distLink = path.join(rootDir, "dist");
@@ -46,7 +46,7 @@ describe("assertRealOutputRoot", () => {
   });
 
   it("rejects a dangling symlinked output root", () => {
-    const rootDir = createTempDir("o-output-root-guard-");
+    const rootDir = createTempDir("aurotrone-output-root-guard-");
     const distLink = path.join(rootDir, "dist");
     fs.symlinkSync(path.join(rootDir, "missing-target"), distLink, "dir");
 
@@ -55,7 +55,7 @@ describe("assertRealOutputRoot", () => {
   });
 
   it.runIf(process.platform === "win32")("rejects an NTFS junction output root", () => {
-    const rootDir = createTempDir("o-output-root-guard-");
+    const rootDir = createTempDir("aurotrone-output-root-guard-");
     const targetDir = path.join(rootDir, "gateway-dist");
     fs.mkdirSync(targetDir);
     const distLink = path.join(rootDir, "dist");

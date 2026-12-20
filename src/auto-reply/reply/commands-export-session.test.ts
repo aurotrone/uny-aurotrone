@@ -82,7 +82,7 @@ vi.mock("node:fs/promises", async () => {
   return { ...mockedFsPromises, default: mockedFsPromises };
 });
 
-function makeParams(workspaceDir = tempDirs.make("o-session-export-")) {
+function makeParams(workspaceDir = tempDirs.make("aurotrone-session-export-")) {
   return commandFixture("/export-session session.html", {
     workspaceDir,
     ctx: { SessionKey: "agent:main:slash-session" },
@@ -100,11 +100,11 @@ async function exportHtml() {
 }
 
 const template = [
-  '<style data-o-export-placeholder="CSS"></style>',
-  '<script id="session-data" type="application/json" data-o-export-placeholder="SESSION_DATA"></script>',
-  '<script data-o-export-placeholder="MARKED_JS"></script>',
-  '<script data-o-export-placeholder="HIGHLIGHT_JS"></script>',
-  '<script data-o-export-placeholder="JS"></script>',
+  '<style data-aurotrone-export-placeholder="CSS"></style>',
+  '<script id="session-data" type="application/json" data-aurotrone-export-placeholder="SESSION_DATA"></script>',
+  '<script data-aurotrone-export-placeholder="MARKED_JS"></script>',
+  '<script data-aurotrone-export-placeholder="HIGHLIGHT_JS"></script>',
+  '<script data-aurotrone-export-placeholder="JS"></script>',
 ].join("");
 
 function sessionDataFromHtml(html: string): Record<string, unknown> {
@@ -174,7 +174,7 @@ describe("buildExportSessionReply", () => {
       toolCallId: "call-1",
       toolName: "show_incident",
       ...result,
-      __o: { runId: "run-1" },
+      __aurotrone: { runId: "run-1" },
     };
     hoisted.sessionTranscriptEvents = [
       {
@@ -242,7 +242,7 @@ describe("buildExportSessionReply", () => {
     for (const placeholder of ["CSS", "JS", "SESSION_DATA", "MARKED_JS", "HIGHLIGHT_JS"]) {
       expect(html).not.toContain(`{{${placeholder}}}`);
     }
-    expect(html).not.toContain("data-o-export-placeholder");
+    expect(html).not.toContain("data-aurotrone-export-placeholder");
     expect(sessionDataFromHtml(html)).toEqual({
       header: null,
       entries: [entries[0], { ...entries[1], parentId: null }, entries[2]],
@@ -390,7 +390,7 @@ describe("buildExportSessionReply", () => {
     it.each(["absolute", "traversal"] as const)(
       "refuses an %s escape with a bounded error and no outside write",
       async (kind) => {
-        const parentDir = tempDirs.make("o-session-export-escape-");
+        const parentDir = tempDirs.make("aurotrone-session-export-escape-");
         const workspaceDir = path.join(parentDir, "workspace");
         await fs.mkdir(workspaceDir);
         const params = makeParams(workspaceDir);
@@ -407,8 +407,8 @@ describe("buildExportSessionReply", () => {
     it.runIf(process.platform !== "win32")(
       "accepts an absolute path written through a symlinked workspace root",
       async () => {
-        const workspaceDir = tempDirs.make("o-session-export-");
-        const aliasParent = tempDirs.make("o-session-export-alias-");
+        const workspaceDir = tempDirs.make("aurotrone-session-export-");
+        const aliasParent = tempDirs.make("aurotrone-session-export-alias-");
         const workspaceAlias = path.join(aliasParent, "workspace");
         await fs.symlink(workspaceDir, workspaceAlias, "dir");
         const params = makeParams(workspaceAlias);
@@ -426,7 +426,7 @@ describe("buildExportSessionReply", () => {
       "rejects a symlink target without changing the linked file",
       async () => {
         const params = makeParams();
-        const outsideDir = tempDirs.make("o-session-export-outside-");
+        const outsideDir = tempDirs.make("aurotrone-session-export-outside-");
         const outsidePath = path.join(outsideDir, "outside.html");
         await fs.writeFile(outsidePath, "outside", "utf-8");
         await fs.symlink(outsidePath, path.join(params.workspaceDir, "session.html"));
@@ -444,7 +444,7 @@ describe("buildExportSessionReply", () => {
       try {
         const params = makeParams();
         params.command.commandBodyNormalized = "/export-session";
-        const basename = "o-session-session--2026-05-16T00-00-00";
+        const basename = "aurotrone-session-session--2026-05-16T00-00-00";
         await fs.writeFile(path.join(params.workspaceDir, `${basename}.html`), "existing", "utf-8");
 
         const reply = await buildExportSessionReply(params);

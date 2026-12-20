@@ -11,7 +11,7 @@ import {
   resetAgentRunRegistryForTest,
 } from "../../infra/agent-run-registry.js";
 import { ensureCanonicalGatewayOwnerProfile } from "../../state/user-profile-writes.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import type { AgentRuntimeIdentity } from "../agent-runtime-identity-token.js";
 import {
   consumeCronCreatorAuthorityGrant,
@@ -276,8 +276,8 @@ it.each([
 });
 
 it.each([
-  ["remote Control UI", { controlUiAdmin: true as const }, "o-control-ui", "webchat"],
-  ["remote native app", { authenticatedOperator: true as const }, "o-macos", "ui"],
+  ["remote Control UI", { controlUiAdmin: true as const }, "aurotrone-control-ui", "webchat"],
+  ["remote native app", { authenticatedOperator: true as const }, "aurotrone-macos", "ui"],
   ["remote CLI", {}, "cli", "cli"],
 ] as const)(
   "gives an owner on a %s the grant's management, not a transport's",
@@ -360,7 +360,7 @@ it.each(["setup", "ordinary internal", "non-admin", "synthetic"] as const)(
 );
 
 it("keeps the request's invocation lifetime when it admits an authless local socket", async () => {
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     await ensureCanonicalGatewayOwnerProfile("Owner");
     const invocation = new AbortController();
     const release = vi.fn();

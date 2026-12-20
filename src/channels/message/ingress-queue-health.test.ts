@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import * as sqliteQueries from "../../infra/kysely-sync.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { INGRESS_CLAIM_LEASE_MS } from "./ingress-claim-owner.js";
 import {
   countChannelIngressQueueHealth,
@@ -33,8 +33,8 @@ describe("channel ingress queue health", () => {
   afterEach(() => vi.restoreAllMocks());
 
   it("leaves absent ingress state uncreated when reading health", async () => {
-    await withOTestState(
-      { layout: "state-only", prefix: "o-ingress-health-absent-", applyEnv: false },
+    await withAurotroneTestState(
+      { layout: "state-only", prefix: "aurotrone-ingress-health-absent-", applyEnv: false },
       async ({ stateDir }) => {
         expect(await countFailedChannelIngressQueueEntries(stateDir)).toEqual([]);
         expect(await countChannelIngressQueueHealth(stateDir)).toEqual({
@@ -47,8 +47,8 @@ describe("channel ingress queue health", () => {
   });
 
   it("reports durable pressured lanes without leaking private or null-lane rows", async () => {
-    await withOTestState(
-      { layout: "state-only", prefix: "o-ingress-health-", applyEnv: false },
+    await withAurotroneTestState(
+      { layout: "state-only", prefix: "aurotrone-ingress-health-", applyEnv: false },
       async ({ stateDir }) => {
         const now = 10 * INGRESS_CLAIM_LEASE_MS;
         vi.spyOn(Date, "now").mockReturnValue(now);

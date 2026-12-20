@@ -5,9 +5,9 @@ import {
   type DeliveryTraceInStep,
   type DeliveryTraceScenario,
   type WireRecorder,
-} from "o/plugin-sdk/channel-contract-testing";
-import { resolveMarkdownTableMode } from "o/plugin-sdk/markdown-table-runtime";
-import type { ReplyPayload } from "o/plugin-sdk/reply-runtime";
+} from "aurotrone/plugin-sdk/channel-contract-testing";
+import { resolveMarkdownTableMode } from "aurotrone/plugin-sdk/markdown-table-runtime";
+import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
 import { beforeAll, describe, it, vi } from "vitest";
 import {
   createRecordingMatrixClient,

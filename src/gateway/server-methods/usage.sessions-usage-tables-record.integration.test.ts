@@ -9,10 +9,10 @@ import { refreshCostUsageCacheForAgent as refreshUsage } from "../../infra/sessi
 import { repairTranscriptUsageTailInTransaction } from "../../infra/session-cost-usage-write-through.js";
 import { runSqliteImmediateTransactionSync } from "../../infra/sqlite-transaction.js";
 import type { SessionsUsageResult } from "../../shared/usage-types.js";
-import type { OAgentDatabase } from "../../state/o-agent-db-contract.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
-import { ensureSessionUsageTables } from "../../state/o-agent-session-usage-schema.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { ensureSessionUsageTables } from "../../state/aurotrone-agent-session-usage-schema.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { bindSessionRowProjection } from "../session-row-projection-access.js";
 import { createResidentSessionRowReader } from "../session-row-projection.test-support.js";
@@ -64,7 +64,7 @@ async function overviewTotals() {
 }
 
 type Scenario = {
-  db: OAgentDatabase["db"];
+  db: AurotroneAgentDatabase["db"];
   dropLastEvents: (count: number) => void;
   turn: (tokens: number, cost?: number) => Promise<void>;
   expected: () => number;
@@ -73,7 +73,7 @@ type Scenario = {
 };
 
 async function withScenario(label: string, run: (scenario: Scenario) => Promise<void>) {
-  await withOTestState({ label }, async (state) => {
+  await withAurotroneTestState({ label }, async (state) => {
     await state.writeConfig({ plugins: { enabled: false } });
     await captureRuntimeConfigAsyncReader()();
     try {
@@ -86,7 +86,7 @@ async function withScenario(label: string, run: (scenario: Scenario) => Promise<
       };
       let at = Date.now() - 3_600_000;
       await upsertSessionEntryCore(scope, { sessionId, updatedAt: at });
-      const { db } = openOAgentDatabase({ agentId: "main" });
+      const { db } = openAurotroneAgentDatabase({ agentId: "main" });
       ensureSessionUsageTables(db);
       const expected = () =>
         readTranscriptEventRows({ db }, sessionId).reduce((sum, row) => {

@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { OConfig } from "../config/types.o.js";
-import type { OTestState } from "../test-utils/o-test-state.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { AurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 
-export function createDiagnosticsFixture(state: OTestState, cleanupThrows = false) {
+export function createDiagnosticsFixture(state: AurotroneTestState, cleanupThrows = false) {
   const id = "diagnostics-resource";
   const event = `diagnostics-resource-${path.basename(state.root)}`;
   const rootDir = state.path("plugin");
@@ -19,7 +19,7 @@ export function createDiagnosticsFixture(state: OTestState, cleanupThrows = fals
     }),
   );
   fs.writeFileSync(
-    path.join(rootDir, "o.plugin.json"),
+    path.join(rootDir, "aurotrone.plugin.json"),
     JSON.stringify({
       id,
       configSchema: { type: "object", properties: {} },
@@ -44,7 +44,7 @@ export function createDiagnosticsFixture(state: OTestState, cleanupThrows = fals
     } };
   `,
   );
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     commands: { text: true, plugins: true },
     agents: { defaults: { workspace: state.workspaceDir } },
     plugins: {

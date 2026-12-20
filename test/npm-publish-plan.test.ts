@@ -42,7 +42,7 @@ function fetchPackument(
 ) {
   return fetchNpmRegistryPackumentWithRetry({
     packageName: "@aurotrone/meta-provider",
-    packageUrl: "https://registry.npmjs.org/%40o%2Fmeta-provider",
+    packageUrl: "https://registry.npmjs.org/%40aurotrone%2Fmeta-provider",
     ...options,
   });
 }
@@ -96,11 +96,11 @@ describe("fetchNpmRegistryPackumentWithRetry", () => {
 
     expect(requested).toEqual([
       {
-        url: "https://registry.npmjs.org/%40o%2Fmeta-provider",
+        url: "https://registry.npmjs.org/%40aurotrone%2Fmeta-provider",
         accept: "application/vnd.npm.install-v1+json",
       },
       {
-        url: `https://registry.npmjs.org/%40o%2Fmeta-provider/${exactVersion}`,
+        url: `https://registry.npmjs.org/%40aurotrone%2Fmeta-provider/${exactVersion}`,
         accept: "application/json",
       },
     ]);
@@ -230,7 +230,7 @@ describe("fetchNpmRegistryPackumentWithRetry", () => {
       await expect(result).resolves.toEqual({ status: 200, ok: true, packument });
     } else {
       await expect(result).rejects.toThrow(
-        "npm publication-route probe (https://registry.npmjs.org/%40o%2Fmeta-provider) did not return a stable response",
+        "npm publication-route probe (https://registry.npmjs.org/%40aurotrone%2Fmeta-provider) did not return a stable response",
       );
     }
     expect(fetchCalls).toBe(recovers ? 2 : 3);

@@ -7,7 +7,7 @@ import UIKit
 #endif
 
 private struct ChatMessageActionText: Identifiable {
-    let message: OChatMessage
+    let message: AurotroneChatMessage
     var id: UUID {
         self.message.id
     }
@@ -16,7 +16,7 @@ private struct ChatMessageActionText: Identifiable {
     let canReply: Bool
     let canListen: Bool
 
-    init(_ message: OChatMessage) {
+    init(_ message: AurotroneChatMessage) {
         let role = message.role.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         let text = ChatMessageVisibleText.copyText(in: message)
         let hasText = !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -28,20 +28,20 @@ private struct ChatMessageActionText: Identifiable {
 }
 
 @MainActor
-public struct OChatView: View {
+public struct AurotroneChatView: View {
     // The caller owns model lifetime; transport replacement can preserve presentation identity.
-    private let viewModel: OChatViewModel
-    private let resolveComposerModel: (@MainActor () -> OChatViewModel?)?
-    @Environment(\.AurotroneChatDesktopLayout) private var isDesktopLayout
+    private let viewModel: AurotroneChatViewModel
+    private let resolveComposerModel: (@MainActor () -> AurotroneChatViewModel?)?
+    @Environment(\.openAuroChatDesktopLayout) private var isDesktopLayout
     @State private var contentWidth: CGFloat = 0
-    @Environment(\.AurotroneChatUsesFloatingComposer) private var usesFloatingComposer
-    @Environment(\.AurotroneChatFloatingHeader) private var floatingHeader
-    @Environment(\.AurotroneChatComposerAccessory) private var composerAccessory
-    @Environment(\.AurotroneChatDraftIdentity) private var draftIdentity
-    @Environment(\.AurotroneChatShowsDisconnectNotice) private var showsDisconnectNotice
-    @Environment(\.AurotroneToastPresenter) private var toastPresenter
-    @Environment(\.AurotroneChatStatusBarInset) private var statusBarInset
-    @Environment(\.AurotroneChatInteractionsDisabled) private var interactionsDisabled
+    @Environment(\.openAuroChatUsesFloatingComposer) private var usesFloatingComposer
+    @Environment(\.openAuroChatFloatingHeader) private var floatingHeader
+    @Environment(\.openAuroChatComposerAccessory) private var composerAccessory
+    @Environment(\.openAuroChatDraftIdentity) private var draftIdentity
+    @Environment(\.openAuroChatShowsDisconnectNotice) private var showsDisconnectNotice
+    @Environment(\.openAuroToastPresenter) private var toastPresenter
+    @Environment(\.openAuroChatStatusBarInset) private var statusBarInset
+    @Environment(\.openAuroChatInteractionsDisabled) private var interactionsDisabled
     @State private var scrollerBottomID = UUID()
     @State private var scrollCommand = ChatScrollCommand()
     @State private var activitySheet: ChatActivitySheet?
@@ -53,7 +53,7 @@ public struct OChatView: View {
     @State private var hasPerformedInitialScroll = false
     @State private var lastTurnStartID: UUID?
     #if os(iOS)
-    @Environment(\.AurotroneEmbeddedBrowserUnavailableReason) private var browserUnavailableReason
+    @Environment(\.openAuroEmbeddedBrowserUnavailableReason) private var browserUnavailableReason
     @State private var widgetPages = ChatInlineWidgetPageRegistry()
     @State private var projectedHistory = ChatTranscriptPresentation.History()
     @State private var listHistory = ChatAssistantListCell.History()
@@ -68,10 +68,10 @@ public struct OChatView: View {
     @State private var composerFocusRequest = 0
     @State private var isOnScreen = false
     #if os(macOS)
-    @Environment(\.AurotroneChatWindowCommands) private var windowCommands
+    @Environment(\.openAuroChatWindowCommands) private var windowCommands
     #endif
     @State private var fullMessageRequest: ChatFullMessageReaderRequest?
-    @State private var reactionPickerMessage: OChatMessage?
+    @State private var reactionPickerMessage: AurotroneChatMessage?
     #if os(iOS)
     @State private var completedMarkdown = ChatCompletedMarkdownCache()
     @State private var selectedText: ChatMessageActionText?
@@ -88,7 +88,7 @@ public struct OChatView: View {
     private let style: Style
     private let markdownVariant: ChatMarkdownVariant
     private let userAccent: Color?
-    private let displayOptions: OChatDisplayOptions
+    private let displayOptions: AurotroneChatDisplayOptions
     private let assistantName: String?
     private let assistantRecoveryName: String?
     private let assistantAvatarText: String?
@@ -104,12 +104,12 @@ public struct OChatView: View {
     private let showsTurnRecap: Bool
     private let emptyAssistantIntro: String?
     private let emptyAssistantPrompts: [StarterPrompt]
-    private let talkControl: OChatTalkControl?
-    private let dictationControl: OChatDictationControl?
-    private let voiceNoteControl: OChatVoiceNoteControl?
-    private let speech: OChatSpeechController?
+    private let talkControl: AurotroneChatTalkControl?
+    private let dictationControl: AurotroneChatDictationControl?
+    private let voiceNoteControl: AurotroneChatVoiceNoteControl?
+    private let speech: AurotroneChatSpeechController?
     private let mediaPlaybackAllowed: @MainActor @Sendable () -> Bool
-    private let firstConnectionNotice: OChatFirstConnectionNotice?
+    private let firstConnectionNotice: AurotroneChatFirstConnectionNotice?
 
     private var collapsesCompletedWork: Bool {
         #if os(iOS)
@@ -121,15 +121,15 @@ public struct OChatView: View {
 
     /// `showsAssistantTrace` remains as a source-compatible convenience that sets both display options.
     public init(
-        viewModel: OChatViewModel,
-        resolveComposerModel: (@MainActor () -> OChatViewModel?)? = nil,
+        viewModel: AurotroneChatViewModel,
+        resolveComposerModel: (@MainActor () -> AurotroneChatViewModel?)? = nil,
         loadsOnAppear: Bool = true,
         drawsBackground: Bool = true,
         showsSessionSwitcher: Bool = false,
         style: Style = .standard,
         markdownVariant: ChatMarkdownVariant = .standard,
         userAccent: Color? = nil,
-        displayOptions: OChatDisplayOptions? = nil,
+        displayOptions: AurotroneChatDisplayOptions? = nil,
         showsAssistantTrace: Bool = false,
         assistantName: String? = nil,
         assistantRecoveryName: String? = nil,
@@ -146,12 +146,12 @@ public struct OChatView: View {
         showsTurnRecap: Bool = true,
         emptyAssistantIntro: String? = nil,
         emptyAssistantPrompts: [StarterPrompt] = [],
-        talkControl: OChatTalkControl? = nil,
-        dictationControl: OChatDictationControl? = nil,
-        voiceNoteControl: OChatVoiceNoteControl? = nil,
-        speech: OChatSpeechController? = nil,
+        talkControl: AurotroneChatTalkControl? = nil,
+        dictationControl: AurotroneChatDictationControl? = nil,
+        voiceNoteControl: AurotroneChatVoiceNoteControl? = nil,
+        speech: AurotroneChatSpeechController? = nil,
         mediaPlaybackAllowed: @escaping @MainActor @Sendable () -> Bool = { true },
-        firstConnectionNotice: OChatFirstConnectionNotice? = nil)
+        firstConnectionNotice: AurotroneChatFirstConnectionNotice? = nil)
     {
         self.viewModel = viewModel
         self.resolveComposerModel = resolveComposerModel
@@ -188,7 +188,7 @@ public struct OChatView: View {
     public var body: some View {
         ZStack {
             if self.drawsBackground, self.style == .standard {
-                OChatTheme.background
+                AurotroneChatTheme.background
                     .ignoresSafeArea()
             }
 
@@ -244,7 +244,7 @@ public struct OChatView: View {
     }
 }
 
-extension OChatView {
+extension AurotroneChatView {
     private var inlineWidgetScope: ChatInlineWidgetScope {
         ChatInlineWidgetScope(
             modelID: ObjectIdentifier(self.viewModel),
@@ -314,9 +314,9 @@ extension OChatView {
         .padding(.top, Layout.outerPaddingVertical)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { self.contentWidth = $0 }
-        .environment(\.AurotroneChatColumn, column)
+        .environment(\.openAuroChatColumn, column)
         // Leaves read these; rows never take them as inputs, so a change redraws only the leaves.
-        .environment(\.AurotroneChatGateway, self.gatewayResources)
+        .environment(\.openAuroChatGateway, self.gatewayResources)
         #if os(iOS)
         .environment(self.youTubePlayback)
         #endif
@@ -327,14 +327,14 @@ extension OChatView {
             initial: true) { _, scope in self.widgetPages.scope = scope }
         .environment(\.chatInlineVideos, self.viewModel.inlineVideos)
         #endif
-        .environment(\.AurotroneChatUserAccent, self.userAccent)
-        .environment(\.AurotroneAssistantIdentity, ChatAssistantIdentity(
+        .environment(\.openAuroChatUserAccent, self.userAccent)
+        .environment(\.openAuroAssistantIdentity, ChatAssistantIdentity(
             name: self.assistantName,
             recoveryName: self.assistantRecoveryName,
             avatarText: self.assistantAvatarText,
             avatarTint: self.assistantAvatarTint))
         .environment(
-            \.AurotroneOpenChatSession,
+            \.openAuroOpenChatSession,
             ChatOpenSessionAction(owner: ObjectIdentifier(self.viewModel)) { [viewModel = self.viewModel] in
                 viewModel.switchSession(to: $0)
             })
@@ -370,7 +370,7 @@ extension OChatView {
                 ChatReplyPill(viewModel: self.viewModel).chatColumn(column)
                 ChatMentionPickerList(viewModel: self.viewModel).chatColumn(column)
                 #endif
-                let inset = OChatComposer.surfaceInset(style: self.style, chrome: self.composerChrome)
+                let inset = AurotroneChatComposer.surfaceInset(style: self.style, chrome: self.composerChrome)
                 if self.composerIsReplaced {
                     // Nothing to write into: the status strip above stands in the composer's place.
                     Color.clear
@@ -436,12 +436,12 @@ extension OChatView {
     private var swarmProgress: some View {
         let groups = self.viewModel.activeSwarmGroups
         if !groups.isEmpty {
-            OChatSwarmProgressView(groups: groups)
+            AurotroneChatSwarmProgressView(groups: groups)
         }
     }
 
     private var composer: some View {
-        OChatComposer(
+        AurotroneChatComposer(
             viewModel: self.viewModel,
             style: self.style,
             showsSessionSwitcher: self.showsSessionSwitcher,
@@ -470,14 +470,14 @@ extension OChatView {
                 ChatWorkingAuroView(parked: true)
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Waiting on subagents")
-                        .font(OChatTypography.caption)
+                        .font(AurotroneChatTypography.caption)
                         .foregroundStyle(.secondary)
                     if let child = wait.child {
                         Button {
                             self.viewModel.switchSession(to: child.key)
                         } label: {
                             Text(child.name)
-                                .font(OChatTypography.caption)
+                                .font(AurotroneChatTypography.caption)
                                 .underline()
                         }
                         .buttonStyle(.plain)
@@ -536,7 +536,7 @@ extension OChatView {
                             self.expandedContextKey = self.hidesSideContext ? self.viewModel.sessionKey : nil
                         } label: {
                             Text(self.hidesSideContext ? "Show context" : "Hide context")
-                                .font(OChatTypography.footnote)
+                                .font(AurotroneChatTypography.footnote)
                                 .frame(maxWidth: .infinity)
                         }
                         .listRowSeparator(.hidden)
@@ -544,7 +544,7 @@ extension OChatView {
                     }
                     Group {
                         self.messageListRows(transcript: transcript)
-                            .environment(\.AurotroneToolRepeats, transcript.repeats)
+                            .environment(\.openAuroToolRepeats, transcript.repeats)
                         if self.showsComposer {
                             ChatSubagentWaitRow(viewModel: self.viewModel) {
                                 self.activitySheet = .subagents
@@ -566,8 +566,8 @@ extension OChatView {
                 .contentMargins(.top, 6, for: .scrollContent)
                 .scrollContentBackground(.hidden)
                 .environment(\.defaultMinListRowHeight, 0)
-                .environment(\.AurotroneCompletedMarkdownCache, self.completedMarkdown)
-                .environment(\.AurotroneReadingPosition, self.scroll.readingPosition)
+                .environment(\.openAuroCompletedMarkdownCache, self.completedMarkdown)
+                .environment(\.openAuroReadingPosition, self.scroll.readingPosition)
                 .modifier(ChatWorkingLineExit(
                     self.showsWorkingIndicator,
                     answer: self.hasVisibleStreamingAssistantText))
@@ -873,7 +873,7 @@ extension OChatView {
                 text: introText,
                 prompts: self.emptyAssistantPrompts,
                 onPrompt: { prompt in
-                    let model: OChatViewModel? = if let resolveComposerModel {
+                    let model: AurotroneChatViewModel? = if let resolveComposerModel {
                         resolveComposerModel()
                     } else {
                         self.viewModel
@@ -901,7 +901,7 @@ extension OChatView {
             ChatDeferredContent {
                 VStack(alignment: .leading, spacing: 0) {
                     self.transcriptListCell(cell, spacing: spacing, transcript: transcript, inputs: inputs)
-                        .environment(\.AurotroneQueueContinues, queueContinues.contains(cell.id))
+                        .environment(\.openAuroQueueContinues, queueContinues.contains(cell.id))
                 }
             }
         }
@@ -911,7 +911,7 @@ extension OChatView {
         #else
         self.groupRows(shownGroups, transcript: transcript)
         #endif
-        OQuestionCards(viewModel: self.viewModel)
+        AurotroneQuestionCards(viewModel: self.viewModel)
     }
 
     private func groupRows(
@@ -971,7 +971,7 @@ extension OChatView {
             owner: self.scroll.readingPosition,
             isLiveAnswer: cell.id == .live,
             listID: cell.id))
-        .environment(\.AurotroneReadingAnswerRun, key.answerRun)
+        .environment(\.openAuroReadingAnswerRun, key.answerRun)
     }
     #endif
 
@@ -995,11 +995,11 @@ extension OChatView {
                 showsActions: desktopActionGroup == nil || message.presentationID == desktopActionGroup?.answerID)
                 .background(
                     RoundedRectangle(cornerRadius: 12)
-                        .fill(OChatTheme.accent.opacity(self.searchMessageID == message.id ? 0.08 : 0)))
+                        .fill(AurotroneChatTheme.accent.opacity(self.searchMessageID == message.id ? 0.08 : 0)))
                 .overlay(
                     RoundedRectangle(cornerRadius: 12)
                         .strokeBorder(
-                            OChatTheme.accent.opacity(self.searchMessageID == message.id ? 0.55 : 0),
+                            AurotroneChatTheme.accent.opacity(self.searchMessageID == message.id ? 0.55 : 0),
                             lineWidth: 1))
             #if os(iOS)
             if message.presentationOwnsFooter, !message.presentationMCPConnectActions.isEmpty {
@@ -1029,7 +1029,7 @@ extension OChatView {
                         .lineLimit(2)
                     Spacer(minLength: 8)
                     Text(String(localized: "Unavailable"))
-                        .font(OChatTypography.footnote)
+                        .font(AurotroneChatTypography.footnote)
                         .layoutPriority(1)
                 }
                 .accessibilityElement(children: .combine)
@@ -1142,8 +1142,8 @@ extension OChatView {
                 await viewModel?.transport.loadEmbedScriptsPermission() ?? false
             },
             displayImage: { [weak viewModel] id, variant, receive in
-                guard let viewModel, let transport = viewModel.transport as? any OChatImageTransport,
-                      OChatMediaKind.image.acceptsManagedArtifactID(id) || OChatInboundMedia
+                guard let viewModel, let transport = viewModel.transport as? any AurotroneChatImageTransport,
+                      AurotroneChatMediaKind.image.acceptsManagedArtifactID(id) || AurotroneChatInboundMedia
                           .canonicalSource(id) != nil else { return false }
                 let sessionKey = viewModel.sessionKey
                 await transport
@@ -1176,7 +1176,7 @@ extension OChatView {
 
     @ViewBuilder
     private func messageRow(
-        for msg: OChatMessage,
+        for msg: AurotroneChatMessage,
         metadata: ChatMessageMetadata?,
         inputs: ChatRowPassInputs,
         showsActions: Bool) -> some View
@@ -1198,7 +1198,7 @@ extension OChatView {
 
     @ViewBuilder
     private func renderedMessageRow(
-        for msg: OChatMessage,
+        for msg: AurotroneChatMessage,
         metadata: ChatMessageMetadata?,
         inputs: ChatRowPassInputs,
         showsActions: Bool) -> some View
@@ -1248,7 +1248,7 @@ extension OChatView {
     }
 
     #if os(iOS)
-    private func shownMessage(_ msg: OChatMessage) -> OChatMessage {
+    private func shownMessage(_ msg: AurotroneChatMessage) -> AurotroneChatMessage {
         msg.presentingYouTubeEmbeds(
             restoredFromCache: self.viewModel.isShowingCachedTranscript || self.viewModel
                 .isProvisionalHistoryRow(msg.id))
@@ -1257,8 +1257,8 @@ extension OChatView {
 
     @ViewBuilder
     private func messageRowContent(
-        for msg: OChatMessage,
-        shown shownMessage: OChatMessage,
+        for msg: AurotroneChatMessage,
+        shown shownMessage: AurotroneChatMessage,
         metadata: ChatMessageMetadata?,
         inputs: ChatRowPassInputs,
         sourcePreviews: [ChatSourcePreview],
@@ -1335,7 +1335,7 @@ extension OChatView {
                             .Failure(message: viewModel?.errorText ?? String(localized: "Couldn’t send your message."))
                     }
                 }) : nil)
-            .environment(\.AurotroneOpenToolSheet) { [source = msg.id, runID = msg.workRunID] items in
+            .environment(\.openAuroOpenToolSheet) { [source = msg.id, runID = msg.workRunID] items in
                 self.selectedWork = .calls(items, source: source, runID: runID)
             }
             #endif
@@ -1375,7 +1375,7 @@ extension OChatView {
                 }
                 .labelStyle(.iconOnly)
                 .buttonStyle(.borderless)
-                .font(OChatTypography.caption)
+                .font(AurotroneChatTypography.caption)
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 8)
                 .padding(.bottom, 8)
@@ -1412,7 +1412,7 @@ extension OChatView {
     /// bubble's own shape instead of the row.
     private func attachingUserAccessories(
         to bubble: ChatMessageBubble,
-        actionMessage: OChatMessage) -> ChatMessageBubble
+        actionMessage: AurotroneChatMessage) -> ChatMessageBubble
     {
         #if os(iOS)
         let msg = bubble.message
@@ -1446,7 +1446,7 @@ extension OChatView {
         #endif
     }
 
-    private func messageActionsMenu(for message: OChatMessage) -> some View {
+    private func messageActionsMenu(for message: AurotroneChatMessage) -> some View {
         Menu {
             ChatDeferredContent { self.messageMenuActions(for: message) }
         } label: {
@@ -1458,7 +1458,7 @@ extension OChatView {
 
     @ViewBuilder
     private func messageMenuActions(
-        for message: OChatMessage,
+        for message: AurotroneChatMessage,
         rewindConfirmation: Binding<Bool>? = nil) -> some View
     {
         ChatMessageReactionAction(viewModel: self.viewModel, message: message) {
@@ -1498,14 +1498,14 @@ extension OChatView {
         }
     }
 
-    private func isListenable(_ msg: OChatMessage) -> Bool {
+    private func isListenable(_ msg: AurotroneChatMessage) -> Bool {
         msg.role.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "assistant"
             && ChatMessageVisibleText.hasVisibleText(in: msg)
     }
 
     private typealias TranscriptPresentation = ChatTranscriptPresentation
 
-    private var readerPresentationMessages: [OChatMessage] {
+    private var readerPresentationMessages: [AurotroneChatMessage] {
         let current = self.viewModel.transcriptMessages
         #if os(iOS)
         if let snapshot = self.scroll.pinnedHistory {
@@ -1535,7 +1535,7 @@ extension OChatView {
         #else
         let messages = self.readerPresentationMessages
         #endif
-        let base: [OChatMessage]
+        let base: [AurotroneChatMessage]
         if self.style == .onboarding {
             guard let first = messages.first else { return TranscriptPresentation(rows: [], metadata: [:]) }
             base = first.role.lowercased() == "user" ? Array(messages.dropFirst()) : messages
@@ -1584,7 +1584,7 @@ extension OChatView {
             ChatJumpToLatestLabel()
         }
         .buttonStyle(.plain)
-        .foregroundStyle(OChatTheme.assistantText)
+        .foregroundStyle(AurotroneChatTheme.assistantText)
         .modifier(ChatJumpToLatestGlass())
         .accessibilityLabel("Jump to latest reply")
     }
@@ -1787,7 +1787,7 @@ extension OChatView {
     }
 }
 
-extension OChatView {
+extension AurotroneChatView {
     private func restoreInitialScrollPosition() {
         if chatReaderInitialRestorePolicy() == .latestTurn,
            let latestTurnStartID = self.latestVisibleTurnStartID
@@ -1933,11 +1933,11 @@ extension OChatView {
         self.composerFocusRequest += 1
     }
 
-    private func excerptAction(for message: OChatMessage) -> ((String, ChatExcerptDestination) -> Void)? {
+    private func excerptAction(for message: AurotroneChatMessage) -> ((String, ChatExcerptDestination) -> Void)? {
         guard self.showsComposer, self.isComposerEnabled, !self.interactionsDisabled,
               !self.viewModel.usesSuggestionComposer else { return nil }
         return { excerpt, destination in
-            let target = OChatReplyTarget(
+            let target = AurotroneChatReplyTarget(
                 messageID: message.id,
                 excerpt: excerpt,
                 senderLabel: self.viewModel.replySenderLabel(for: message, assistantName: self.assistantName))
@@ -1961,7 +1961,7 @@ extension OChatView {
     #endif
 
     @ViewBuilder
-    private func openFullMessageButton(for message: OChatMessage) -> some View {
+    private func openFullMessageButton(for message: AurotroneChatMessage) -> some View {
         let role = message.role.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         if role == "assistant",
            message.isTruncated,
@@ -1980,7 +1980,7 @@ extension OChatView {
 
     @ViewBuilder
     private func messageSessionActions(
-        for message: OChatMessage,
+        for message: AurotroneChatMessage,
         rewindConfirmation: Binding<Bool>?) -> some View
     {
         let role = message.role.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
@@ -2009,7 +2009,7 @@ extension OChatView {
 
     @ViewBuilder
     private func replyMessageButton(
-        for message: OChatMessage,
+        for message: AurotroneChatMessage,
         content: ChatMessageActionText) -> some View
     {
         if self.showsComposer, content.canReply {

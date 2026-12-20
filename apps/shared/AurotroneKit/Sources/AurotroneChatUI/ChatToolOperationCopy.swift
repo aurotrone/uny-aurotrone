@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 
 /// What a tool row says, in the Control UI's words: `catalogToolOperation` (chat-tool-operation-copy.ts) and
 /// the named branches of `resolveToolOperationLabel` (chat-tool-row-presentation.ts).

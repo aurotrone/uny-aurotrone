@@ -3,15 +3,15 @@ import { createTestEntrypoint } from "../infra/runtime-entrypoint.test-support.t
 const entrypoint = createTestEntrypoint(import.meta.url, "state");
 
 export const stateLeaseProcessExitRuntimeEntrypoint = entrypoint(
-  "o-state-lease-process-exit-child.test-support",
+  "aurotrone-state-lease-process-exit-child.test-support",
 );
 
 export const stateLeaseRetentionRuntimeEntrypoint = entrypoint(
-  "o-state-lease.retention.test-support",
+  "aurotrone-state-lease.retention.test-support",
 );
 
 export const agentDatabaseHeldRuntimeEntrypoint = entrypoint(
-  "o-agent-db-held-child.test-support",
+  "aurotrone-agent-db-held-child.test-support",
 );
 
 export const agentDeletionRecoveryHoldPostgresRuntimeEntrypoint = entrypoint(
@@ -23,5 +23,5 @@ export const cronOwnerInspectionPostgresRuntimeEntrypoint = entrypoint(
 );
 
 export const stateLeasePostgresRuntimeEntrypoint = entrypoint(
-  "o-state-lease.postgres.test-support",
+  "aurotrone-state-lease.postgres.test-support",
 );

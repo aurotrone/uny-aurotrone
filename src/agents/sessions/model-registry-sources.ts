@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { dirname, join, normalize } from "node:path";
 import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
 import type { ModelCompatConfig, ModelProviderConfig } from "../../config/types.models.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { isMissingPathError } from "../../infra/errno.js";
 import type { ModelRequestHeaders } from "../../llm/types.js";
 import { planEffectiveModelCatalogRows } from "../../model-catalog/index.js";
@@ -99,7 +99,7 @@ export type PreparedModelRegistrySources = {
 export async function readModelRegistrySources(
   modelsJsonPath: string,
   options: {
-    config?: OConfig;
+    config?: AurotroneConfig;
     modelsJsonContents?: string | null;
     includePluginCatalogs?: boolean;
     pluginCatalogs?: readonly PersistedPluginModelCatalog[];

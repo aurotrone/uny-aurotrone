@@ -523,7 +523,7 @@ it.each(["billing route requested", "provider-authored route requested"] as cons
           ...planLimit,
           reason: "rate_limit",
           userMessage:
-            "You've used your Google AI Ultra plan allowance for Gemini in O. Until then, use a Gemini API key.",
+            "You've used your Google AI Ultra plan allowance for Gemini in Aurotrone. Until then, use a Gemini API key.",
           providerAuthoredUserMessage: true,
         }),
         label: "models",
@@ -614,7 +614,7 @@ it.each([1_000, 1_051_200_000])(
   "keeps provider allowance copy ahead of a generic reset summary (%i ms)",
   (retryAfterMs) => {
     const copy =
-      "You've used your Google AI Ultra plan allowance for Gemini in O. Until then, use a Gemini API key.";
+      "You've used your Google AI Ultra plan allowance for Gemini in Aurotrone. Until then, use a Gemini API key.";
     const err = new FailoverError("429 Request cannot be served", {
       reason: "rate_limit",
       provider: "google",

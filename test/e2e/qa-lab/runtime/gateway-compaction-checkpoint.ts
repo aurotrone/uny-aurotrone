@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import type { QaBusMessage } from "o/plugin-sdk/qa-channel-protocol";
+import type { QaBusMessage } from "aurotrone/plugin-sdk/qa-channel-protocol";
 import type { QaGatewayChild } from "../../../../extensions/qa-lab/api.js";
 import {
   CHECKPOINT_LARGE_MODEL_ID as LARGE_MODEL_ID,
@@ -64,10 +64,10 @@ async function requireOwnedEnvironment() {
 async function loadRuntime() {
   const [qa, sessions, store, transcript, guards, evidence, writer, hostStore] = await Promise.all([
     import("../../../../extensions/qa-lab/api.js"),
-    import("o/plugin-sdk/agent-sessions"),
-    import("o/plugin-sdk/session-store-runtime"),
-    import("o/plugin-sdk/session-transcript-runtime"),
-    import("o/plugin-sdk/string-coerce-runtime"),
+    import("aurotrone/plugin-sdk/agent-sessions"),
+    import("aurotrone/plugin-sdk/session-store-runtime"),
+    import("aurotrone/plugin-sdk/session-transcript-runtime"),
+    import("aurotrone/plugin-sdk/string-coerce-runtime"),
     import("./script-evidence.js"),
     import("../../../../src/agents/embedded-agent-runner/run/session-bootstrap.js"),
     import("../../../../src/config/sessions/session-accessor.js"),
@@ -703,11 +703,11 @@ async function launch(argv: string[]) {
   }
   const { runManagedCommand } = await import("../../../../scripts/lib/managed-child-process.mts");
   const root = await fs.realpath(
-    await fs.mkdtemp(path.join(os.tmpdir(), "o-checkpoint-proof-")),
+    await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-checkpoint-proof-")),
   );
   const home = path.join(root, "home");
   const state = path.join(root, "state");
-  const config = path.join(root, "o.json");
+  const config = path.join(root, "aurotrone.json");
   const env: NodeJS.ProcessEnv = {
     PATH: process.env.PATH,
     CI: "1",

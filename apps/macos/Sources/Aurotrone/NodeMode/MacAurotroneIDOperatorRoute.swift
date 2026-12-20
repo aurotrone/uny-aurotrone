@@ -1,34 +1,34 @@
 import Foundation
-import OKit
+import AurotroneKit
 import Synchronization
 
 /// This Mac's Aurotrone ID access to one auro, as recorded by its enrollment owner. Selecting
 /// the auro is synchronous so a saved primary connection is recognized before any dial.
-struct MacOIDOperatorEnrollment: Sendable {
+struct MacAurotroneIDOperatorEnrollment: Sendable {
     let id: UUID
     let hostname: String
     /// Loads the human key and its verification hook when a route starts.
-    let credential: @Sendable () async throws -> MacOIDOperatorCredential
+    let credential: @Sendable () async throws -> MacAurotroneIDOperatorCredential
 }
 
 /// The in-process owner or member peer key for a auro, and how to re-verify the auro before a
 /// dial. The key never leaves the app process, and the node transport never receives it.
-struct MacOIDOperatorCredential: Sendable {
-    let identity: OIDNodeIdentity
+struct MacAurotroneIDOperatorCredential: Sendable {
+    let identity: AurotroneIDNodeIdentity
     /// Returns the server key and relay from a binding re-verified for this dial.
     let verifiedTarget: @Sendable () async throws -> (serverKey: String, relayURL: URL)
     /// Releases enrollment-owned resources (such as a trust store) after the route retires.
     let close: @Sendable () async -> Void
-    var verifiedChannel: (@Sendable () async throws -> OIDV2Channel)?
+    var verifiedChannel: (@Sendable () async throws -> AurotroneIDV2Channel)?
     var signMembership: DashboardMembershipSigner?
 }
 
 /// One live operator route: the tunnel the primary Gateway connection uses directly, and the
 /// loopback dashboard proxy the dashboard WebView reaches with a per-launch cookie.
-struct MacOIDOperatorLive: Sendable {
+struct MacAurotroneIDOperatorLive: Sendable {
     let generation: UInt64
     let logicalOrigin: URL
-    let transport: GatewayConnection.OIDTransport
+    let transport: GatewayConnection.AurotroneIDTransport
     let dashboardURL: URL
     let dashboardCookie: HTTPCookie
     var usesBrowserChannel: Bool {
@@ -37,13 +37,13 @@ struct MacOIDOperatorLive: Sendable {
     }
 
     /// For this device's own signed membership writes (Settings); never handed to the node worker.
-    let tunnel: OIDNodeTunnel
+    let tunnel: AurotroneIDNodeTunnel
 }
 
 /// Owns the Mac's chat and dashboard access to its Aurotrone ID auro over the human key.
 @MainActor
-final class MacOIDOperatorRoute {
-    static let shared = MacOIDOperatorRoute { MacOIDDeviceStore.shared.operatorEnrollment() }
+final class MacAurotroneIDOperatorRoute {
+    static let shared = MacAurotroneIDOperatorRoute { MacAurotroneIDDeviceStore.shared.operatorEnrollment() }
 
     /// Synchronous guard checked while a route is prepared and after it is published.
     private final class Authority: Sendable {
@@ -60,23 +60,23 @@ final class MacOIDOperatorRoute {
     }
 
     private struct Resources: Sendable {
-        let tunnel: OIDNodeTunnel
-        let proxy: MacOIDDashboardProxy
-        let credential: MacOIDOperatorCredential
+        let tunnel: AurotroneIDNodeTunnel
+        let proxy: MacAurotroneIDDashboardProxy
+        let credential: MacAurotroneIDOperatorCredential
     }
 
     /// The enrollment owner's current device; nil while this Mac has no Aurotrone ID auro.
-    var enrollment: @MainActor () -> MacOIDOperatorEnrollment?
+    var enrollment: @MainActor () -> MacAurotroneIDOperatorEnrollment?
     private var generation: UInt64 = 0
     private var route: (
         enrollmentID: UUID,
         authority: Authority,
         signMembership: DashboardMembershipSigner?,
-        task: Task<(MacOIDOperatorLive, Resources), Error>)?
+        task: Task<(MacAurotroneIDOperatorLive, Resources), Error>)?
     /// Read synchronously by dashboard URL derivation, which runs off the main actor.
-    private nonisolated static let published = Mutex<(host: String, live: MacOIDOperatorLive)?>(nil)
+    private nonisolated static let published = Mutex<(host: String, live: MacAurotroneIDOperatorLive)?>(nil)
 
-    init(enrollment: @escaping @MainActor () -> MacOIDOperatorEnrollment? = { nil }) {
+    init(enrollment: @escaping @MainActor () -> MacAurotroneIDOperatorEnrollment? = { nil }) {
         self.enrollment = enrollment
     }
 
@@ -92,8 +92,8 @@ final class MacOIDOperatorRoute {
     }
 
     /// Starts or joins the route. A refused or retired route throws; the next call retries.
-    func current() async throws -> MacOIDOperatorLive {
-        guard let enrollment = self.enrollment() else { throw OIDNodeEnrollmentError.notAdmitted }
+    func current() async throws -> MacAurotroneIDOperatorLive {
+        guard let enrollment = self.enrollment() else { throw AurotroneIDNodeEnrollmentError.notAdmitted }
         if let route = self.route, route.enrollmentID != enrollment.id {
             self.stop()
         }
@@ -124,7 +124,7 @@ final class MacOIDOperatorRoute {
         }
     }
 
-    func requireOwnerToolsRoute(enrollmentID: UUID, generation: UInt64, tunnel: OIDNodeTunnel) throws {
+    func requireOwnerToolsRoute(enrollmentID: UUID, generation: UInt64, tunnel: AurotroneIDNodeTunnel) throws {
         guard let route = self.route, route.enrollmentID == enrollmentID, self.generation == generation,
               let live = Self.published.withLock({ $0?.live }), live.generation == generation,
               live.usesBrowserChannel, live.tunnel === tunnel else { throw CancellationError() }
@@ -181,31 +181,31 @@ final class MacOIDOperatorRoute {
     }
 
     private nonisolated static func prepare(
-        enrollment: MacOIDOperatorEnrollment,
+        enrollment: MacAurotroneIDOperatorEnrollment,
         generation: UInt64,
         authority: Authority,
         onInvalidated: @escaping @Sendable () -> Void) async throws
-        -> (MacOIDOperatorLive, Resources)
+        -> (MacAurotroneIDOperatorLive, Resources)
     {
         let credential = try await enrollment.credential()
         do {
             let relayURL = try await credential.verifiedTarget().relayURL
             guard let origin = URL(string: "wss://\(enrollment.hostname)/") else {
-                throw OIDNodeEnrollmentError.wrongHost
+                throw AurotroneIDNodeEnrollmentError.wrongHost
             }
             try authority.check()
-            let endpoint = try await OIDNodeNativeEndpoint.bind(
+            let endpoint = try await AurotroneIDNodeNativeEndpoint.bind(
                 identity: credential.identity, relayURL: relayURL)
             let tunnel = if let verifiedChannel = credential.verifiedChannel {
-                OIDNodeTunnel(endpoint: endpoint, verifiedChannel: verifiedChannel, relayURL: relayURL)
+                AurotroneIDNodeTunnel(endpoint: endpoint, verifiedChannel: verifiedChannel, relayURL: relayURL)
             } else {
-                OIDNodeTunnel(
+                AurotroneIDNodeTunnel(
                     endpoint: endpoint,
                     verifiedServerKey: {
                         let refreshed = try await credential.verifiedTarget()
                         guard refreshed.relayURL == relayURL else {
                             onInvalidated()
-                            throw OIDNodeTransportError.closed
+                            throw AurotroneIDNodeTransportError.closed
                         }
                         return refreshed.serverKey
                     },
@@ -214,7 +214,7 @@ final class MacOIDOperatorRoute {
             do {
                 if credential.verifiedChannel != nil { try await tunnel.authenticate() }
                 try authority.check()
-                let proxy = try await MacOIDDashboardProxy.start(
+                let proxy = try await MacAurotroneIDDashboardProxy.start(
                     tunnel: tunnel, logicalOrigin: origin, onUnexpectedStop: onInvalidated)
                 do {
                     try authority.check()
@@ -222,13 +222,13 @@ final class MacOIDOperatorRoute {
                     await proxy.shutdown()
                     throw error
                 }
-                let transport: GatewayConnection.OIDTransport = if credential.verifiedChannel != nil {
+                let transport: GatewayConnection.AurotroneIDTransport = if credential.verifiedChannel != nil {
                     .browser(tunnel)
                 } else {
-                    .native(WebSocketSessionBox(session: OIDNodeWebSocketSession(
+                    .native(WebSocketSessionBox(session: AurotroneIDNodeWebSocketSession(
                         tunnel: tunnel, logicalOrigin: origin, role: .operator)))
                 }
-                let live = MacOIDOperatorLive(
+                let live = MacAurotroneIDOperatorLive(
                     generation: generation,
                     logicalOrigin: origin,
                     transport: transport,

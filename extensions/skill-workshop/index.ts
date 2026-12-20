@@ -1,4 +1,4 @@
-import { definePluginEntry } from "o/plugin-sdk/plugin-entry";
+import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
 import { registerSkillWorkshopCli } from "./src/cli.js";
 import { registerSkillWorkshopGatewayMethods } from "./src/gateway-methods.js";
 import { workshopLearnContribution } from "./src/learn-contribution.js";

@@ -6,7 +6,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createTestCheckpoint } from "../agents/entered-gate.test-support.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { ensureSessionUsageTables } from "../state/o-agent-session-usage-schema.js";
+import { ensureSessionUsageTables } from "../state/aurotrone-agent-session-usage-schema.js";
 import { requireNodeSqlite } from "./node-sqlite.js";
 import {
   createUsageCheckpoint,
@@ -46,8 +46,8 @@ const fixture = vi.hoisted(() => ({
 }));
 
 // mock-isolation: Use only the borrowed native connection, without opening real agent stores.
-vi.mock("../state/o-agent-db-readonly.js", () => ({
-  withOAgentDatabaseReadOnly: fixture.withRead,
+vi.mock("../state/aurotrone-agent-db-readonly.js", () => ({
+  withAurotroneAgentDatabaseReadOnly: fixture.withRead,
 }));
 // mock-isolation: Avoid loading the worker's retained refresh state.
 vi.mock("./session-cost-usage-refresh-inputs.worker.js", () => ({
@@ -220,13 +220,13 @@ function execute(
       location: { agentId: "main", databasePath: ":memory:", storePath: ":memory:", env: {} },
       databases: [
         { agentId: "main", path: ":memory:" },
-        { agentId: "main", path: "/synthetic/o-agent.sqlite" },
+        { agentId: "main", path: "/synthetic/aurotrone-agent.sqlite" },
       ],
       stores: [
         {
           agentId: "main",
-          storePath: "/synthetic/o-agent.sqlite",
-          database: { agentId: "main", path: "/synthetic/o-agent.sqlite" },
+          storePath: "/synthetic/aurotrone-agent.sqlite",
+          database: { agentId: "main", path: "/synthetic/aurotrone-agent.sqlite" },
         },
       ],
       archiveStorePaths: [],
@@ -478,7 +478,7 @@ it("reads the report snapshot after discovery and keeps it closed across awaits"
 
 it("refreshes a usage.cost cache written before a shorter SQLite transcript rewrite", async () => {
   const db = cacheDatabase();
-  const filePath = "sqlite:main:usage-rewritten:/synthetic/o-agent.sqlite";
+  const filePath = "sqlite:main:usage-rewritten:/synthetic/aurotrone-agent.sqlite";
   const file: UsageCostTranscriptFile = {
     kind: "sqlite",
     filePath,

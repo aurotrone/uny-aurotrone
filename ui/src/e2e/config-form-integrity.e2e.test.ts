@@ -283,7 +283,7 @@ suite.define(() => {
       };
       await gateway.rejectDeferred("config.set", rejection);
 
-      const status = page.locator("o-settings-save-indicator").getByRole("status");
+      const status = page.locator("aurotrone-settings-save-indicator").getByRole("status");
       await expect
         .poll(() => status.textContent())
         .toContain("Couldn’t apply settings. Review your changes.");

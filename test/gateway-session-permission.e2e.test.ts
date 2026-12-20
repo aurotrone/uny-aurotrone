@@ -17,7 +17,7 @@ import {
 } from "./gateway-restart.test-support.js";
 import { GATEWAY_RESTART_TEST_KILL_MS } from "./helpers/gateway-restart-budget.js";
 import { writeOpenAiResponsesText } from "./helpers/openai-responses-sse.js";
-import { createOTestInstance } from "./helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
 import { createDeferred, withinTest } from "./helpers/promise.js";
 import { runQaGatewayFixture } from "./helpers/qa-gateway-cleanup.js";
 
@@ -112,7 +112,7 @@ async function createInstance(
   const noProxy = [process.env.no_proxy ?? process.env.NO_PROXY, "127.0.0.1", "localhost", "::1"]
     .filter(Boolean)
     .join(",");
-  const instance = await createOTestInstance({
+  const instance = await createAurotroneTestInstance({
     name: "gateway-session-permission",
     signal,
     startTimeoutMs: 120_000,

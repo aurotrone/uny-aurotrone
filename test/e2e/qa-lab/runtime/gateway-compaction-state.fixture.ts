@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createHash, randomUUID } from "node:crypto";
 import path from "node:path";
 import { setTimeout as pollDelay } from "node:timers/promises";
-import type { AgentMessage } from "o/plugin-sdk/agent-core";
+import type { AgentMessage } from "aurotrone/plugin-sdk/agent-core";
 import type { QaBusState, QaGatewayChild } from "../../../../extensions/qa-lab/api.js";
 import {
   COMPACTION_PROOF_MODEL_ID as MODEL_ID,
@@ -16,16 +16,16 @@ import {
 type StateRuntime = {
   sessions: {
     SessionManager: Pick<
-      typeof import("o/plugin-sdk/agent-sessions").SessionManager,
+      typeof import("aurotrone/plugin-sdk/agent-sessions").SessionManager,
       "open"
     >;
   };
   store: Pick<
-    typeof import("o/plugin-sdk/session-store-runtime"),
+    typeof import("aurotrone/plugin-sdk/session-store-runtime"),
     "resolveStorePath" | "upsertSessionEntry" | "loadTranscriptEventsSync"
   >;
   transcript: Pick<
-    typeof import("o/plugin-sdk/session-transcript-runtime"),
+    typeof import("aurotrone/plugin-sdk/session-transcript-runtime"),
     "appendSessionTranscriptMessageByIdentity"
   >;
   claimAgentSessionWriter: typeof import("../../../../src/agents/embedded-agent-runner/run/session-bootstrap.js").claimAgentSessionWriter;
@@ -33,7 +33,7 @@ type StateRuntime = {
   resolveSessionTranscriptDatabasePath: typeof import("../../../../src/config/sessions/session-accessor.js").resolveSessionTranscriptDatabasePath;
 };
 type HeartbeatRuntime = Pick<
-  typeof import("o/plugin-sdk/string-coerce-runtime"),
+  typeof import("aurotrone/plugin-sdk/string-coerce-runtime"),
   "isRecord"
 >;
 type GatewayState = Pick<QaGatewayChild, "cfg" | "runtimeEnv" | "workspaceDir" | "tempRoot">;

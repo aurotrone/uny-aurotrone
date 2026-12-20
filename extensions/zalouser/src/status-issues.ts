@@ -1,11 +1,11 @@
 import type {
   ChannelAccountSnapshot,
   ChannelStatusIssue,
-} from "o/plugin-sdk/channel-contract";
+} from "aurotrone/plugin-sdk/channel-contract";
 import {
   standardDmPolicyOpenIssue,
   standardNotConfiguredIssue,
-} from "o/plugin-sdk/status-helpers";
+} from "aurotrone/plugin-sdk/status-helpers";
 
 export function collectZalouserStatusIssues(
   accounts: ChannelAccountSnapshot[],

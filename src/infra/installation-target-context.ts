@@ -10,7 +10,7 @@ export type InstallationTarget = Readonly<{
 }>;
 
 const installationTargetContext = resolveGlobalSingleton(
-  Symbol.for("o.installationTargetContext"),
+  Symbol.for("aurotrone.installationTargetContext"),
   () => new AsyncLocalStorage<InstallationTarget | undefined>(),
 );
 

@@ -1,4 +1,4 @@
-import { createAliasOnlyPresetAppliers } from "o/plugin-sdk/provider-onboard";
+import { createAliasOnlyPresetAppliers } from "aurotrone/plugin-sdk/provider-onboard";
 
 export const OPENROUTER_DEFAULT_MODEL_REF = "openrouter/auto";
 export const {

@@ -22,10 +22,10 @@ export function resolveHomePath(value) {
   return value;
 }
 
-export function resolveOStateDir() {
+export function resolveAurotroneStateDir() {
   return process.env.AUROTRONE_STATE_DIR || path.join(process.env.HOME, ".aurotrone");
 }
 
-export function resolveOConfigPath() {
-  return process.env.AUROTRONE_CONFIG_PATH || path.join(resolveOStateDir(), "aurotrone.json");
+export function resolveAurotroneConfigPath() {
+  return process.env.AUROTRONE_CONFIG_PATH || path.join(resolveAurotroneStateDir(), "aurotrone.json");
 }

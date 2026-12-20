@@ -17,14 +17,14 @@ import {
 } from "./plugin-publication-artifact.mjs";
 import { runReleaseToolingGh, verifyReleaseToolingIdentity } from "./release-tooling-identity.mjs";
 
-export const AUROHUB_PARENT_WORKFLOW = ".github/workflows/o-release-publish.yml";
+export const AUROHUB_PARENT_WORKFLOW = ".github/workflows/aurotrone-release-publish.yml";
 export const AUROHUB_CHILD_WORKFLOW = ".github/workflows/plugin-aurohub-release.yml";
 export const AUROHUB_TRANSACTIONS_JOB = "Seal AuroHub package transactions";
-const REPOSITORY = "o/o";
+const REPOSITORY = "aurotrone/aurotrone";
 const SHA = /^[a-f0-9]{40}$/u;
 const DIGEST = /^[a-f0-9]{64}$/u;
 const ID = /^[1-9][0-9]*$/u;
-const PACKAGE = /^@o\/[a-z0-9][a-z0-9._-]*$/u;
+const PACKAGE = /^@aurotrone\/[a-z0-9][a-z0-9._-]*$/u;
 const VERSION =
   /^[0-9]{4}\.[1-9][0-9]*\.[1-9][0-9]*(?:-(?:alpha|beta)\.[1-9][0-9]*|-[1-9][0-9]*)?$/u;
 const ARTIFACT = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,254}$/u;
@@ -228,11 +228,11 @@ export function validateAuroHubTransactions(value, expectedIdentity) {
 
 export function auroHubTransactionsArtifactName(identity) {
   validateAuroHubIdentity(identity);
-  return `o-aurohub-transactions-${identity.runId}-${identity.runAttempt}`;
+  return `aurotrone-aurohub-transactions-${identity.runId}-${identity.runAttempt}`;
 }
 export function auroHubParentArtifactName(identity) {
   validateAuroHubIdentity(identity);
-  return `o-aurohub-parent-authorization-v2-${identity.parentRunId}-${identity.parentRunAttempt}-${identity.runId}-${identity.runAttempt}`;
+  return `aurotrone-aurohub-parent-authorization-v2-${identity.parentRunId}-${identity.parentRunAttempt}-${identity.runId}-${identity.runAttempt}`;
 }
 function rejectAlphaTransactions(transactions) {
   if (transactions.packages.some((entry) => entry.version.includes("-alpha."))) {
@@ -255,7 +255,7 @@ function parentAuthorizationRecord(transactions, authorizationRoute) {
   }
   const receipt = {
     version: 2,
-    kind: "o-aurohub-parent-authorization",
+    kind: "aurotrone-aurohub-parent-authorization",
     repository: i.parentRepository,
     workflow: i.parentWorkflow,
     runId: i.parentRunId,
@@ -322,7 +322,7 @@ function resolveAuthorizedAuroHubChild(env, parentRunId, parentRunAttempt, runGh
       authorizedChildRunAttempt: pattern(explicitRunAttempt, ID, "Recovered AuroHub run attempt"),
     };
   }
-  const prefix = `o-aurohub-parent-authorization-v2-${parentRunId}-${parentRunAttempt}-`;
+  const prefix = `aurotrone-aurohub-parent-authorization-v2-${parentRunId}-${parentRunAttempt}-`;
   const candidates = listRunArtifactNames(parentRunId, runGhJson).filter((name) =>
     name.startsWith(prefix),
   );
@@ -357,7 +357,7 @@ export function createAuroHubRecoveryApproval(env, runGhJson = api) {
   );
   const receipt = {
     version: 2,
-    kind: "o-aurohub-recovery-approval",
+    kind: "aurotrone-aurohub-recovery-approval",
     repository: env.GITHUB_REPOSITORY,
     workflow: AUROHUB_CHILD_WORKFLOW,
     runId: pattern(env.GITHUB_RUN_ID, ID, "Recovery run id"),

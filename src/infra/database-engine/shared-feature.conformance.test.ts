@@ -26,26 +26,26 @@ import {
   recordAgentProvenanceInDatabase,
 } from "../../state/agent-provenance.kernel.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { openNodeSqliteDatabase } from "../node-sqlite.js";
 import { PostgresSyncConnection } from "../postgres-sync/connection.js";
 import { preparePostgresQuery } from "../postgres-sync/protocol.js";
 import { runSqliteImmediateTransactionSync } from "../sqlite-transaction.js";
 import { withEngineStoreAdmission } from "./admission-scope.js";
 
-const configured = getEnvironmentData("o.test.workboard.connection");
+const configured = getEnvironmentData("aurotrone.test.workboard.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => {
   vi.restoreAllMocks();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
 });
 
 function captureProgressInsert() {
   const options = { env: { AUROTRONE_STATE_DIR: tempDirs.make("feature-conformance-") } };
-  const database = openOStateDatabase(options);
+  const database = openAurotroneStateDatabase(options);
   const prepare = database.db.prepare.bind(database.db);
   let captured: { sql: string; parameters: SQLInputValue[] } | undefined;
   vi.spyOn(database.db, "prepare").mockImplementation((sql: string) => {

@@ -12,9 +12,9 @@ import {
 } from "../../infra/database-engine/mixed-agent.conformance.test-support.js";
 import { PostgresSyncConnection } from "../../infra/postgres-sync/connection.js";
 import {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
 import { replaceSessionEntrySync } from "./session-accessor.sqlite-entry.js";
 import { readTranscriptExportSnapshotReadOnlySync } from "./session-accessor.sqlite-export-read.js";
 import { readTranscriptStatsSync } from "./session-accessor.sqlite-read.js";
@@ -26,7 +26,7 @@ import { replaceSqliteTranscriptEventsInTransaction } from "./session-accessor.s
 import { collectSessionMemoryEntries } from "./session-memory-entry.worker.test-support.js";
 
 const MIB = 1024 * 1024;
-const statements = channel("o.database.statement");
+const statements = channel("aurotrone.database.statement");
 let observed: string[] = [];
 const observe = (message: unknown) => {
   observed.push((message as { sql?: string }).sql ?? "");
@@ -47,7 +47,7 @@ describe.skipIf(!mixedAgentConnection)(
 
     function seedLargeSession(rows?: { count: number; bytes: number }) {
       const database = withEngineStoreAdmission(() =>
-        openOAgentDatabase({ agentId: "main" }),
+        openAurotroneAgentDatabase({ agentId: "main" }),
       );
       const sessionId = randomUUID();
       const scope = {
@@ -73,7 +73,7 @@ describe.skipIf(!mixedAgentConnection)(
       withEngineStoreAdmission(() => {
         replaceSessionEntrySync(scope, { sessionId, updatedAt: 1 });
         const resolved = resolveSqliteTranscriptScope(scope);
-        runOAgentWriteTransaction(
+        runAurotroneAgentWriteTransaction(
           (writable) => replaceSqliteTranscriptEventsInTransaction(writable, resolved, events),
           toDatabaseOptions(resolved),
         );

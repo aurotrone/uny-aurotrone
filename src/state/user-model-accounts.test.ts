@@ -4,13 +4,13 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { observeSqliteReadSql } from "../../test/helpers/sqlite-statement-execution-counter.js";
 import type { AuthProfileCredential } from "../agents/auth-profiles/types.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
-import { closeOStateDatabaseByPath } from "./o-state-db-cache.js";
-import { tableExists } from "./o-state-db-schema-helpers.js";
+import { closeAurotroneStateDatabaseByPath } from "./aurotrone-state-db-cache.js";
+import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "./o-state-db.js";
-import { captureOStateReadContext } from "./o-state-worker-context.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "./aurotrone-state-db.js";
+import { captureAurotroneStateReadContext } from "./aurotrone-state-worker-context.js";
 import {
   clearUserProfileAuthLink,
   connectUserModelAccount,
@@ -37,7 +37,7 @@ beforeEach(() => {
 });
 
 function hasPrivateAccountState(profileId: string): boolean {
-  const { db } = openOStateDatabase(options);
+  const { db } = openAurotroneStateDatabase(options);
   return (
     tableExists(db, "secret_store_entries") &&
     db
@@ -107,7 +107,7 @@ it("reads current linked credentials together after in-process refresh and unlin
   const alice = owner();
   const first = alice.token().authProfileId;
   const second = alice.connect(tokenCredential("synthetic-second-token", "openai")).authProfileId;
-  const { db } = openOStateDatabase(options);
+  const { db } = openAurotroneStateDatabase(options);
   const read = () => {
     const result = readUserModelAccountCommand(db, {
       type: "userModelAccounts.catalog",
@@ -144,7 +144,7 @@ it("reads one-statement default links and refreshes cached links after committed
   const alice = owner();
   const bob = owner("bob@example.test");
   const { authProfileId } = alice.token();
-  const { db } = openOStateDatabase(options);
+  const { db } = openAurotroneStateDatabase(options);
   const expectLinks = async (profileId: string, expected: UserProfileAuthLink[]) => {
     const observation = observeSqliteReadSql(StatementSync.prototype);
     const exec = vi.spyOn(requireNativeSqliteDatabase(db), "exec");
@@ -179,10 +179,10 @@ it("publishes default-link authority only on commit and never revives an old sel
   const alice = owner();
   const bob = owner("bob@example.test");
   const { authProfileId } = alice.token();
-  const admission = captureOStateReadContext(options.path).admission;
+  const admission = captureAurotroneStateReadContext(options.path).admission;
   const aliceCurrent = captureUserProfileModelAccountLinksAuthority(admission, alice.id);
   const bobCurrent = captureUserProfileModelAccountLinksAuthority(admission, bob.id);
-  const { db } = openOStateDatabase(options);
+  const { db } = openAurotroneStateDatabase(options);
   requireNativeSqliteDatabase(db).setAuthorizer(() => constants.SQLITE_DENY);
   try {
     expect([aliceCurrent(), bobCurrent()]).toEqual([true, true]);
@@ -190,7 +190,7 @@ it("publishes default-link authority only on commit and never revives an old sel
     requireNativeSqliteDatabase(db).setAuthorizer(null);
   }
   expect(() =>
-    runOStateWriteTransaction(() => {
+    runAurotroneStateWriteTransaction(() => {
       alice.clear("anthropic");
       expect(aliceCurrent()).toBe(true);
       throw new Error("rollback link change");
@@ -206,7 +206,7 @@ it("publishes default-link authority only on commit and never revives an old sel
   expect(aliceCurrent()).toBe(false);
   const next = captureUserProfileModelAccountLinksAuthority(admission, alice.id);
   expect(next()).toBe(true);
-  closeOStateDatabaseByPath(options.path);
+  closeAurotroneStateDatabaseByPath(options.path);
   expect(next()).toBe(false);
 });
 
@@ -222,7 +222,7 @@ it.each(["direct", "merged", "missing target", "unflattened chain"])(
     if (kind !== "direct") {
       linkEmail("owner-source@example.test", target.id, options);
     }
-    const { db } = openOStateDatabase(options);
+    const { db } = openAurotroneStateDatabase(options);
     if (kind === "missing target" || kind === "unflattened chain") {
       const successor =
         kind === "unflattened chain"
@@ -306,7 +306,7 @@ it.each([
     const alice = owner();
     const bob = owner("bob@example.test");
     const { authProfileId } = alice.connect(credential);
-    closeOStateDatabaseByPath(options.path);
+    closeAurotroneStateDatabaseByPath(options.path);
     expect(alice.read(authProfileId)?.credential).toEqual(
       credential.type === "api_key"
         ? { ...credential, key: "synthetic-personal-api-key" }
@@ -377,7 +377,7 @@ it("lists retained owned accounts without secrets and can select them again afte
   expect(bob.summary(first.authProfileId)).toBeUndefined();
 
   alice.clear("openai");
-  closeOStateDatabaseByPath(options.path);
+  closeAurotroneStateDatabaseByPath(options.path);
   expect(alice.read(first.authProfileId)?.credential).toMatchObject(scopes);
   expect(alice.summary(first.authProfileId)).toMatchObject({
     label: accountEmail,
@@ -453,7 +453,7 @@ it("preserves private refresh and usage updates across reopen without changing t
       return false;
     }),
   ).toBe(false);
-  closeOStateDatabaseByPath(options.path);
+  closeAurotroneStateDatabaseByPath(options.path);
   expect(alice.read(authProfileId)).toMatchObject({
     credential: { token: "synthetic-rotated-token" },
     usageStats: { lastUsed: 42, cooldownUntil: 99, cooldownReason: "rate_limit" },

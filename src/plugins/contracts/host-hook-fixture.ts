@@ -1,6 +1,6 @@
-import type { OPluginApi } from "../types.js";
+import type { AurotronePluginApi } from "../types.js";
 
-export function registerHostHookFixture(api: OPluginApi) {
+export function registerHostHookFixture(api: AurotronePluginApi) {
   api.session.state.registerSessionExtension({
     namespace: "workflow",
     description: "Generic approval-workflow state projection",

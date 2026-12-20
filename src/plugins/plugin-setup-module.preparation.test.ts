@@ -140,7 +140,7 @@ it("does not mark actual capture cleanup failure as source unavailability", () =
   const failure = markPluginSourceAcquisitionError(new Error("capture cleanup failed"));
   const remove = fs.rmSync;
   const spy = vi.spyOn(fs, "rmSync").mockImplementation((filename, options) => {
-    if (String(filename).includes("o-plugin-build-")) {
+    if (String(filename).includes("aurotrone-plugin-build-")) {
       throw failure;
     }
     remove(filename, options);
@@ -278,7 +278,7 @@ it.skipIf(process.platform === "win32").each([false, true])(
     const link = fs.symlinkSync;
     const remove = fs.rmSync;
     const staged = (filename: fs.PathLike) =>
-      String(filename).includes("o-plugin-build-") &&
+      String(filename).includes("aurotrone-plugin-build-") &&
       path.basename(String(filename)).startsWith("dependency.");
     vi.spyOn(fs, "symlinkSync").mockImplementation((target, filename, type) => {
       if (staged(filename)) {

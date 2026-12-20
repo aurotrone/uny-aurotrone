@@ -2,7 +2,7 @@ import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { Locator, Page, WebSocketRoute } from "playwright";
 import { expect, it, vi } from "vitest";
-import type { OTestInstance } from "../../../test/helpers/o-test-instance.ts";
+import type { AurotroneTestInstance } from "../../../test/helpers/aurotrone-test-instance.ts";
 import { createDeferred } from "../../../test/helpers/promise.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.js";
 import {
@@ -44,7 +44,7 @@ type Frame = {
   };
 };
 
-let instance: OTestInstance;
+let instance: AurotroneTestInstance;
 let client: Awaited<ReturnType<typeof connectChatGateway>>;
 let provider: Awaited<ReturnType<typeof startScrollInferenceFixture>>;
 
@@ -268,7 +268,7 @@ suite.define(() => {
           expect(partials?.[0]).toMatchObject({
             content: [{ type: "text", text: opening + offlineTail }],
             idempotencyKey: `${runId}:assistant`,
-            oAbort: { aborted: true, origin: "rpc", runId },
+            aurotroneAbort: { aborted: true, origin: "rpc", runId },
           });
         },
         { timeout: 15_000 },

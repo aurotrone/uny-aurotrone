@@ -1,6 +1,6 @@
 import { resolveAgentEffectiveModelPrimary } from "../../agents/agent-scope.js";
 import { splitTrailingAuthProfile } from "../../agents/model-ref-profile.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { callGateway } from "../../gateway/call.js";
 import type { RuntimeEnv } from "../../runtime.js";
 import { toSavedAuthSetupKind } from "../../system-agent/setup-inference-core.js";
@@ -32,7 +32,7 @@ export async function modelsAuthActivateCommand(
   if (refreshed === "refreshed") {
     try {
       const current = await callGateway<{
-        config: OConfig;
+        config: AurotroneConfig;
         configRevisionHash: string;
         appliedConfigHash: string | null;
       }>({

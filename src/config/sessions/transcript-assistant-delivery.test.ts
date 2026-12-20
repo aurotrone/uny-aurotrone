@@ -41,11 +41,11 @@ it.each([
 ])("normalizes $parts idempotently", ({ parts, expected, facts }) => {
   const content = parts.map((text, index) => textPart(text, `native-${index}`));
   const identities = [...content];
-  const message = { role: "assistant", content, oDelivery: { mediaUrls: ["./kept.png"] } };
+  const message = { role: "assistant", content, aurotroneDelivery: { mediaUrls: ["./kept.png"] } };
   applyAssistantDeliveryDirectives(message);
   expect(message.content).toBe(content);
   expect(message.content.map((block) => block.text)).toEqual(expected);
-  expect(message.oDelivery).toEqual({ mediaUrls: ["./kept.png"], ...facts });
+  expect(message.aurotroneDelivery).toEqual({ mediaUrls: ["./kept.png"], ...facts });
   for (const [index, block] of message.content.entries()) {
     expect(block).toBe(identities[index]);
     expect(block.textSignature).toBe(`native-${index}`);
@@ -90,6 +90,6 @@ it("keeps commentary code context separate from final intent", () => {
   expect(message).toMatchObject({
     display: true,
     content: [{ text: "```text\n[[reply_to:commentary]]" }, { text: "Final reply." }],
-    oDelivery: { replyToCurrent: true },
+    aurotroneDelivery: { replyToCurrent: true },
   });
 });

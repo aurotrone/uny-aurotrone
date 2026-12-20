@@ -6,8 +6,8 @@ import {
   loadTranscriptEvents,
 } from "../config/sessions/session-accessor.js";
 import { resolveSqliteTargetFromSessionStorePath } from "../config/sessions/session-sqlite-target.js";
-import type { OConfig } from "../config/types.o.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
 import {
   insertLegacySession,
   repairCanonicalSessionKeys,
@@ -20,7 +20,7 @@ export function createCanonicalRepairFixture(
 ) {
   const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
   const store = path.join(stateDir, "agents", "{agentId}", "sessions.json");
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: { entries: Object.fromEntries(agentIds.map((id) => [id, {}])) },
     session: { store, ...(mainKey ? { mainKey } : {}) },
   };
@@ -31,7 +31,7 @@ export function createCanonicalRepairFixture(
   });
   const database = (agentId = "main") => {
     const target = scope(agentId);
-    return openOAgentDatabase({
+    return openAurotroneAgentDatabase({
       agentId,
       env,
       path: resolveSqliteTargetFromSessionStorePath(target.storePath, target).path,

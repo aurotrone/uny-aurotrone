@@ -193,7 +193,7 @@ describe.skipIf(process.platform === "win32")("Git release updates", () => {
       previousPackageRoot,
       gitRoot,
       runCommand: (argv, options) =>
-        argv[1]?.endsWith("o.mjs")
+        argv[1]?.endsWith("aurotrone.mjs")
           ? Promise.resolve({ code: 0, stdout: "1.0.0\n", stderr: "" })
           : runCommandWithTimeout(argv, options),
       defaultCommandEnv: undefined,
@@ -302,7 +302,7 @@ describe.skipIf(process.platform === "win32")("Git release updates", () => {
       const candidate = path.resolve(prefix, trial.target);
       await fs.mkdir(path.join(candidate, "dist"), { recursive: true });
       await fs.writeFile(path.join(candidate, "dist", "index.js"), 'throw new Error("boot");');
-      const entry = path.join(previous, "o.mjs");
+      const entry = path.join(previous, "aurotrone.mjs");
       await fs.writeFile(entry, gitReleaseForwardingEntry(launcher));
       const stale = await createGitReleaseDirs(prefix);
       await fs.mkdir(stale.releaseRoot);
@@ -429,7 +429,7 @@ describe.skipIf(process.platform === "win32")("Git release updates", () => {
         return updateGitRelease({
           gitRoot: install,
           runCommand: async (argv, options) =>
-            argv[1]?.endsWith("o.mjs")
+            argv[1]?.endsWith("aurotrone.mjs")
               ? {
                   code: 0,
                   stdout: `${await readPackageVersion(path.dirname(argv[1]))}\n`,

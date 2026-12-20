@@ -1,6 +1,6 @@
-import { createChannelMessageAdapterFromOutbound } from "o/plugin-sdk/channel-outbound";
-import type { ChannelOutboundAdapter } from "o/plugin-sdk/channel-send-result";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
+import { createChannelMessageAdapterFromOutbound } from "aurotrone/plugin-sdk/channel-outbound";
+import type { ChannelOutboundAdapter } from "aurotrone/plugin-sdk/channel-send-result";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
 import { whatsappOutboundBase } from "./outbound-base.js";
 import { normalizeWhatsAppPayloadTextPreservingIndentation } from "./outbound-media-contract.js";
 

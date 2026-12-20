@@ -1,6 +1,6 @@
 # Computer use live proofs
 
-Maintainer-only proof routes for [Computer use](https://docs.aurotrone.eu.cc/nodes/computer-use).
+Maintainer-only proof routes for [Computer use](https://docs.aurotrone.ai/nodes/computer-use).
 
 ## Linux Gateway live proof
 

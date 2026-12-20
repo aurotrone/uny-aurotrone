@@ -89,7 +89,7 @@ it("counts a Code Mode inner call as its own tool, not the exec wrapper", () => 
   const inner = {
     message: {
       role: "custom",
-      customType: "o.nested-tool.v1",
+      customType: "aurotrone.nested-tool.v1",
       details: { toolName: "read", toolCallId: "n1", parentToolCallId: "c1" },
       timestamp: 1,
     },

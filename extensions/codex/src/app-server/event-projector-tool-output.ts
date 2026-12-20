@@ -1,8 +1,8 @@
 import {
   MAX_TOOL_OUTPUT_DELTA_MESSAGES_PER_ITEM,
   TOOL_TRANSCRIPT_OUTPUT_MAX_CHARS,
-} from "o/plugin-sdk/agent-harness-attempt-runtime";
-import { readStringField as readString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-attempt-runtime";
+import { readStringField as readString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { isJsonObject, type JsonObject } from "./protocol.js";
 
 export function collectDynamicToolContentText(contentItems: unknown): string {

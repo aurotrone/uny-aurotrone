@@ -71,29 +71,29 @@ type TestRunnerInternals = {
   workerState: { evaluatedModules: unknown; moduleExecutionInfo: ModuleExecutionInfo };
 };
 
-const SHARED_TEST_SETUP = Symbol.for("o.sharedTestSetup");
-const RETIRED_TEST_API_EXECUTIONS = Symbol.for("o.retiredTestApiExecutions");
-const AI_TRANSPORT_HOST = Symbol.for("o.ai.transportHost");
-const AI_BASE_TRANSPORT_HOST = Symbol.for("o.ai.baseTransportHostInstalled");
+const SHARED_TEST_SETUP = Symbol.for("aurotrone.sharedTestSetup");
+const RETIRED_TEST_API_EXECUTIONS = Symbol.for("aurotrone.retiredTestApiExecutions");
+const AI_TRANSPORT_HOST = Symbol.for("aurotrone.ai.transportHost");
+const AI_BASE_TRANSPORT_HOST = Symbol.for("aurotrone.ai.baseTransportHostInstalled");
 const aiTransportHostFile = path.resolve(import.meta.dirname, "../packages/ai/src/host.ts");
 const aiBaseTransportHostFile = path.resolve(
   import.meta.dirname,
   "../src/llm/ai-transport-host.ts",
 );
-const EMBEDDED_RUNS_TEST_API = Symbol.for("o.embeddedRunsTestApi");
-const SESSION_CONTROLLER_TEST_API = Symbol.for("o.sessionControllerTestApi");
-const DIAGNOSTIC_EVENTS_STATE = Symbol.for("o.diagnosticEvents.state.v1");
+const EMBEDDED_RUNS_TEST_API = Symbol.for("aurotrone.embeddedRunsTestApi");
+const SESSION_CONTROLLER_TEST_API = Symbol.for("aurotrone.sessionControllerTestApi");
+const DIAGNOSTIC_EVENTS_STATE = Symbol.for("aurotrone.diagnosticEvents.state.v1");
 const DIAGNOSTIC_EVENT_LISTENER_PRESENCE = Symbol.for(
-  "o.diagnosticEventListenerPresence.v1",
+  "aurotrone.diagnosticEventListenerPresence.v1",
 );
-const SESSION_SUSPENSION_TEST_API = Symbol.for("o.sessionSuspensionTestApi");
-const SECRET_REDACTION_TEST_API = Symbol.for("o.secretRedactionRegistryTestApi");
-const SESSION_MCP_RUNTIME_MANAGER = Symbol.for("o.sessionMcpRuntimeManager");
-const RETAINED_MCP_MANAGERS = Symbol.for("o.nonIsolatedRetainedMcpManagers");
-const SUBAGENT_REGISTRY_TEST_API = Symbol.for("o.subagentRegistryTestApi");
-const SHARED_AUTH_STORE_OWNERSHIP = Symbol.for("o.sharedAuthStoreOwnershipByDatabasePath");
-const CUSTOM_ELEMENT_TRACKING = Symbol.for("o.nonIsolatedCustomElementTracking");
-const DOM_RESOURCE_TRACKING = Symbol.for("o.nonIsolatedDomResourceTracking");
+const SESSION_SUSPENSION_TEST_API = Symbol.for("aurotrone.sessionSuspensionTestApi");
+const SECRET_REDACTION_TEST_API = Symbol.for("aurotrone.secretRedactionRegistryTestApi");
+const SESSION_MCP_RUNTIME_MANAGER = Symbol.for("aurotrone.sessionMcpRuntimeManager");
+const RETAINED_MCP_MANAGERS = Symbol.for("aurotrone.nonIsolatedRetainedMcpManagers");
+const SUBAGENT_REGISTRY_TEST_API = Symbol.for("aurotrone.subagentRegistryTestApi");
+const SHARED_AUTH_STORE_OWNERSHIP = Symbol.for("aurotrone.sharedAuthStoreOwnershipByDatabasePath");
+const CUSTOM_ELEMENT_TRACKING = Symbol.for("aurotrone.nonIsolatedCustomElementTracking");
+const DOM_RESOURCE_TRACKING = Symbol.for("aurotrone.nonIsolatedDomResourceTracking");
 const nativeConsoleMethods = {
   log: console.log,
   info: console.info,
@@ -317,7 +317,7 @@ function runCleanupActions(actions: CleanupAction[]): unknown {
   return firstError;
 }
 
-async function resetOGlobalRunState(): Promise<void> {
+async function resetAurotroneGlobalRunState(): Promise<void> {
   const cleanupActions: CleanupAction[] = [];
   const globalStore = globalThis as Record<PropertyKey, unknown>;
   const embeddedRuns = globalStore[EMBEDDED_RUNS_TEST_API] as EmbeddedRunsTestApi | undefined;
@@ -350,7 +350,7 @@ async function resetOGlobalRunState(): Promise<void> {
   }
 }
 
-function resetOGlobalDiagnosticState(): void {
+function resetAurotroneGlobalDiagnosticState(): void {
   const globalStore = globalThis as Record<PropertyKey, unknown>;
   const state = globalStore[DIAGNOSTIC_EVENTS_STATE] as DiagnosticEventsStateForTest | undefined;
   state?.listeners?.clear();
@@ -367,13 +367,13 @@ function resetOGlobalDiagnosticState(): void {
   }
 }
 
-function resetOSessionSuspensionState(): void {
+function resetAurotroneSessionSuspensionState(): void {
   const globalStore = globalThis as Record<PropertyKey, unknown>;
   const api = globalStore[SESSION_SUSPENSION_TEST_API] as SessionSuspensionTestApi | undefined;
   api?.resetSessionSuspensionStateForTest?.();
 }
 
-function resetOSecretRedactionState(): void {
+function resetAurotroneSecretRedactionState(): void {
   const globalStore = globalThis as Record<PropertyKey, unknown>;
   const api = globalStore[SECRET_REDACTION_TEST_API] as SecretRedactionTestApi | undefined;
   api?.resetSecretRedactionRegistryForTest?.();
@@ -437,7 +437,7 @@ async function drainMockerResolveMocks(mocker: ModuleMocker | undefined): Promis
   }
 }
 
-export default class ONonIsolatedRunner extends TestRunner {
+export default class AurotroneNonIsolatedRunner extends TestRunner {
   declare onTaskUpdate: VitestTestRunner["onTaskUpdate"];
   private reportSqliteCloseWait = false;
 
@@ -567,7 +567,7 @@ export default class ONonIsolatedRunner extends TestRunner {
         markGatewayRestartDraining();
       }
     });
-    if (!(await drain("run state", resetOGlobalRunState))) {
+    if (!(await drain("run state", resetAurotroneGlobalRunState))) {
       retainSqliteTestCustody();
       await publishFailures();
       return;
@@ -581,8 +581,8 @@ export default class ONonIsolatedRunner extends TestRunner {
 
     for (const [phase, run] of [
       ["agent events", resetAgentEventsForTest],
-      ["diagnostic state", resetOGlobalDiagnosticState],
-      ["session suspension", resetOSessionSuspensionState],
+      ["diagnostic state", resetAurotroneGlobalDiagnosticState],
+      ["session suspension", resetAurotroneSessionSuspensionState],
     ] as const) {
       clean(phase, run);
     }
@@ -600,10 +600,10 @@ export default class ONonIsolatedRunner extends TestRunner {
       const drained = await drain("agent database custody", async () => {
         const resources = sqliteTestAgentResources();
         if (resources && (resources.active.size > 0 || resources.closing.size > 0)) {
-          const { closeOAgentDatabasesAsync } = await vi.importActual<
-            typeof import("../src/state/o-agent-db-lifecycle.js")
-          >("../src/state/o-agent-db-lifecycle.js");
-          await closeOAgentDatabasesAsync();
+          const { closeAurotroneAgentDatabasesAsync } = await vi.importActual<
+            typeof import("../src/state/aurotrone-agent-db-lifecycle.js")
+          >("../src/state/aurotrone-agent-db-lifecycle.js");
+          await closeAurotroneAgentDatabasesAsync();
         } else if (!this.config.isolate) {
           await drainSqliteTestAgentOwner(
             (internals.workerState.evaluatedModules as EvaluatedModules).idToModuleMap.values(),
@@ -631,7 +631,7 @@ export default class ONonIsolatedRunner extends TestRunner {
     ) {
       retainSqliteTestCustody();
     }
-    clean("secret redaction", resetOSecretRedactionState);
+    clean("secret redaction", resetAurotroneSecretRedactionState);
     if (!this.config.isolate) {
       for (const [phase, run] of [
         ["plugin runtimes", clearNamedPluginRuntimeStoresForTest],

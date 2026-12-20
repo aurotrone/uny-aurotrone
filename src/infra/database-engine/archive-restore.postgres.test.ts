@@ -13,7 +13,7 @@ import { backupRestoreCommand } from "../../commands/backup-restore.js";
 import { verifyBackupArchive } from "../../commands/backup-verify.js";
 import { createTestRuntime } from "../../commands/test-runtime-config-helpers.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../../config/config.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { startGatewayServer } from "../../gateway/server.js";
 import {
   acquireGatewayE2ePortBlock,
@@ -23,11 +23,11 @@ import { resetLogger } from "../../logging/logger.js";
 import { loadBundledPluginPublicArtifactModuleSync } from "../../plugins/public-surface-loader.js";
 import { clearSecretsRuntimeSnapshot } from "../../secrets/runtime.js";
 import { capturePostgresBackup, readBackupEngine } from "../../snapshot/database-backup.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/o-agent-db-contract.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/o-state-db-contract.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/aurotrone-agent-db-contract.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-state-db-contract.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { withEnvAsync } from "../../test-utils/env.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { buildBackupArchivePath } from "../backup-archive-path-policy.js";
 import { createBackupArchive } from "../backup-create.js";
 import { bindFreshClientCredentialStore } from "../client-credential-migration.js";
@@ -42,7 +42,7 @@ import { resetDatabaseEngineSelectionForTest } from "./context.test-support.js";
 import { loadDatabasePortDescriptor } from "./port-provider-descriptor.js";
 import { materializeDatabasePort } from "./port.worker.js";
 
-const configured = getEnvironmentData("o.test.state.conformance.connection");
+const configured = getEnvironmentData("aurotrone.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 
 describe.skipIf(!connection)("whole-archive PostgreSQL restore", () => {
@@ -94,7 +94,7 @@ describe.skipIf(!connection)("whole-archive PostgreSQL restore", () => {
           AUROTRONE_INCLUDE_ROOTS: undefined,
         },
         async () => {
-          await withOTestState(
+          await withAurotroneTestState(
             { scenario: "minimal", prefix: "pg-archive-" },
             async (state) => {
               const database = `archive_test_${randomUUID().replaceAll("-", "")}`;
@@ -108,7 +108,7 @@ describe.skipIf(!connection)("whole-archive PostgreSQL restore", () => {
               const recovery = new Client({ connectionString: recoveryConnection.href });
               const recoveryRows = async (sql: string) => (await recovery.query(sql)).rows;
               const namespaces = new Set<string>();
-              const config: OConfig = {
+              const config: AurotroneConfig = {
                 database: {
                   engine: "postgres",
                   ...(sqliteAgent ? { families: { agent: { engine: "sqlite" as const } } } : {}),
@@ -189,21 +189,21 @@ describe.skipIf(!connection)("whole-archive PostgreSQL restore", () => {
                         accountId: "archive",
                       }).rootDir,
                       "state",
-                      "o.sqlite",
+                      "aurotrone.sqlite",
                     ),
                   )
                 : [];
               const stores = [
                 {
                   family: "state",
-                  file: state.statePath("state", "o.sqlite"),
+                  file: state.statePath("state", "aurotrone.sqlite"),
                   table: "user_profiles",
                   column: "display_name",
                   value: "Global retained",
                 },
                 {
                   family: "agent",
-                  file: state.statePath("agents", "main", "agent", "o-agent.sqlite"),
+                  file: state.statePath("agents", "main", "agent", "aurotrone-agent.sqlite"),
                   table: "cache_entries",
                   column: "value_json",
                   value: '"Agent retained"',
@@ -332,10 +332,10 @@ describe.skipIf(!connection)("whole-archive PostgreSQL restore", () => {
                   }
                   using anchor = openNodeSqliteDatabase(store.file);
                   anchor.exec(
-                    "CREATE TABLE o_engine_anchor (store_id TEXT NOT NULL, engine TEXT NOT NULL, schema TEXT NOT NULL)",
+                    "CREATE TABLE aurotrone_engine_anchor (store_id TEXT NOT NULL, engine TEXT NOT NULL, schema TEXT NOT NULL)",
                   );
                   anchor
-                    .prepare("INSERT INTO o_engine_anchor VALUES (?, 'postgres', ?)")
+                    .prepare("INSERT INTO aurotrone_engine_anchor VALUES (?, 'postgres', ?)")
                     .run(storeId, namespace);
                 }
                 if (clientIdentity) {
@@ -575,7 +575,7 @@ describe.skipIf(!connection)("whole-archive PostgreSQL restore", () => {
                     state.stateDir,
                     { recursive: true },
                   );
-                  const gatewayConfig: OConfig = {
+                  const gatewayConfig: AurotroneConfig = {
                     ...config,
                     plugins: { enabled: false },
                     gateway: {

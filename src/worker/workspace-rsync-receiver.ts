@@ -6,7 +6,7 @@ import { isStringArray } from "@aurotrone/normalization-core/record-coerce";
 import { REMOTE_WORKSPACE_ACCEPTED_RSYNC_RECEIVER_JS } from "../gateway/worker-environments/workspace-accepted-remote-script.js";
 import { REMOTE_WORKSPACE_RSYNC_RECEIVER_JS } from "../gateway/worker-environments/workspace-mutation-remote-script.js";
 
-const FIXED_DESTINATION = "o-rsync-destination";
+const FIXED_DESTINATION = "aurotrone-rsync-destination";
 const [mode, encodedContext, nonce, ...receiverArgs] = process.argv.slice(2);
 if (
   !/^(?:workspace-root|git-pack|accepted-next)$/u.test(mode ?? "") ||

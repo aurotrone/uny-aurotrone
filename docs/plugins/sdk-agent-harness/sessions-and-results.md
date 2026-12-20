@@ -15,11 +15,11 @@ How a native session binds to an Aurotrone session and mirrors into its transcri
 
 A harness can keep a native session id, thread id, or resume token. Store that binding in plugin state, associated with the Aurotrone session, and keep mirroring user-visible assistant and tool output into the Aurotrone transcript. The transcript serves channel-visible history, search and indexing, switching back to the built-in harness, and `/new`, `/reset`, and session deletion.
 
-`resolveActiveEmbeddedRunSessionId(sessionKey, target?, { executionStartedOnly: true })` from `o/plugin-sdk/agent-harness-runtime` excludes queued admission when you check for active execution. Omit the option to see all active ownership.
+`resolveActiveEmbeddedRunSessionId(sessionKey, target?, { executionStartedOnly: true })` from `aurotrone/plugin-sdk/agent-harness-runtime` excludes queued admission when you check for active execution. Omit the option to see all active ownership.
 
 ### Mirror user messages
 
-Use `restorePreparedUserTurnOperationalMetaForRuntime({ runtimeMessage, preparedMessage })` from `o/plugin-sdk/agent-harness-runtime`. It restores operational metadata on user messages and leaves native or hook-rewritten content and non-user messages unchanged.
+Use `restorePreparedUserTurnOperationalMetaForRuntime({ runtimeMessage, preparedMessage })` from `aurotrone/plugin-sdk/agent-harness-runtime`. It restores operational metadata on user messages and leaves native or hook-rewritten content and non-user messages unchanged.
 
 - Pass an independent, trusted snapshot of the host-prepared input as `preparedMessage`. Clone `content` and selected-mention metadata before hooks that can mutate them.
 - Human mentions survive only when the whole `content` value exactly matches the snapshot.
@@ -63,7 +63,7 @@ Bundled Codex and ACPX do not call it on a model switch or eligible fallback; th
 
 ## Shared native binding lifecycle
 
-Official harnesses use the JavaScript-only, private `o/plugin-sdk/agent-harness-session-runtime`. It is not a third-party Plugin SDK contract.
+Official harnesses use the JavaScript-only, private `aurotrone/plugin-sdk/agent-harness-session-runtime`. It is not a third-party Plugin SDK contract.
 
 | API                                                                                                                                         | Use                                                                                                                                                                                                                                                                                 |
 | ------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -86,7 +86,7 @@ Optional `params.continuation` carries recovery context when a transient failure
 
 ### Result helpers
 
-From `o/plugin-sdk/agent-harness-runtime` unless noted:
+From `aurotrone/plugin-sdk/agent-harness-runtime` unless noted:
 
 | Helper                                                                                   | Use                                                                                                                                                                                                                                                                                                                                               |
 | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -97,11 +97,11 @@ From `o/plugin-sdk/agent-harness-runtime` unless noted:
 | `extractMessagingToolSourceReplyPayload`                                                 | Keep attachment metadata and the transcript owner's confirmation.                                                                                                                                                                                                                                                                                 |
 | `sanitizeToolResult`                                                                     | Present results with the shared size and image rules. It does not mask secrets, and `logging.redactPatterns` does not apply to tool or transcript content.                                                                                                                                                                                        |
 | `inferToolMetaFromArgs`                                                                  | Compact, lossy display metadata, or `undefined`. Array values deeper than 64 levels are omitted. Keep the original arguments for validation and execution.                                                                                                                                                                                        |
-| `normalizeAcceptedSessionSpawnResult` (`o/plugin-sdk/agent-harness-tool-runtime`) | Read successful `sessions_spawn` results from the original result, before middleware. Keep the `AcceptedSessionSpawn` in `acceptedSessionSpawns`, including `expectsCompletionMessage`. Returns `null` for an unaccepted or incomplete receipt.                                                                                                   |
+| `normalizeAcceptedSessionSpawnResult` (`aurotrone/plugin-sdk/agent-harness-tool-runtime`) | Read successful `sessions_spawn` results from the original result, before middleware. Keep the `AcceptedSessionSpawn` in `acceptedSessionSpawns`, including `expectsCompletionMessage`. Returns `null` for an unaccepted or incomplete receipt.                                                                                                   |
 
 Pass tool arguments unchanged to execution and event consumers; `sanitizeToolArgs` has been removed. Presentation middleware cannot establish new delivery facts.
 
-Set `AgentHarnessAttemptResult.hostOwnedToolMediaUrls` only for native artifacts that the trusted harness runtime created and persisted itself. Every entry must also appear in `toolMediaUrls`. Never include model-selected dynamic-tool or O-tool media. On `message_tool_only` routes, these artifacts survive source-reply suppression; send policy and ambient-room admission still apply.
+Set `AgentHarnessAttemptResult.hostOwnedToolMediaUrls` only for native artifacts that the trusted harness runtime created and persisted itself. Every entry must also appear in `toolMediaUrls`. Never include model-selected dynamic-tool or Aurotrone-tool media. On `message_tool_only` routes, these artifacts survive source-reply suppression; send policy and ambient-room admission still apply.
 
 ## Harness delivery defaults
 
@@ -153,7 +153,7 @@ Put the frozen evidence on `settledAttempt.settledTurnFinalizationContext`:
 
 | Value                                           | Meaning                                                                                                                                                                                                                           |
 | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `source: "o-transcript"` with `messages` | The complete application transcript through the boundary.                                                                                                                                                                         |
+| `source: "aurotrone-transcript"` with `messages` | The complete application transcript through the boundary.                                                                                                                                                                         |
 | `source: "harness"` with `data`                 | An immutable, bounded projection that only the owning harness interprets. The finalizer must verify its own context type.                                                                                                         |
 | `source: "unavailable"`                         | Finalization is permitted, but safe evidence could not be captured. The finalizer must reject it before provider or native I/O; core can still use its no-model fallback. Do not use it for authentication or usage-limit errors. |
 

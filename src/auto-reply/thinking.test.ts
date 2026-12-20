@@ -3,7 +3,7 @@ import {
   prepareProfileOwnedThinkingRow,
   prepareThinkingProfileFixture,
 } from "../agents/model-profile-thinking.test-support.js";
-import { prepareOModelProfiles } from "../agents/model-profile.js";
+import { prepareAurotroneModelProfiles } from "../agents/model-profile.js";
 import type { ModelProfileSelection } from "../agents/model-profile.types.js";
 import { resolveBuiltInModelProfile } from "../agents/model-profiles/built-in.js";
 import { resolveCatalogOwnedModelCompat } from "../agents/model-thinking-compat.js";
@@ -236,7 +236,7 @@ describe("profile-owned catalog defaults", () => {
     {
       provider: "xai",
       model: "grok-4.3",
-      profileId: "o/xai-grok-4-3",
+      profileId: "aurotrone/xai-grok-4-3",
       level: "low" as const,
       levels: ["off", "minimal", "low", "medium", "high"],
       excluded: "medium",
@@ -245,7 +245,7 @@ describe("profile-owned catalog defaults", () => {
     {
       provider: "xai",
       model: "grok-4.5",
-      profileId: "o/xai-grok-frontier",
+      profileId: "aurotrone/xai-grok-frontier",
       level: "high" as const,
       levels: ["low", "medium", "high"],
       excluded: "high",
@@ -254,7 +254,7 @@ describe("profile-owned catalog defaults", () => {
     {
       provider: "zai",
       model: "glm-5.4",
-      profileId: "o/zai-glm-5-4",
+      profileId: "aurotrone/zai-glm-5-4",
       level: "max" as const,
       levels: ["off", "low", "high", "max"],
       excluded: "low",
@@ -397,7 +397,7 @@ describe("profile-owned catalog defaults", () => {
 
   it("rejects harness Ultra at the raw profile validation boundary", () => {
     expect(() =>
-      prepareOModelProfiles(
+      prepareAurotroneModelProfiles(
         {
           schemaVersion: 2,
           profiles: [
@@ -466,7 +466,7 @@ it("offers only an exact prepared profile default through the selected owner's l
   });
   expect(mocks.profile.mock.lastCall?.[0]).toMatchObject({
     context: {
-      modelProfileId: "o/thinking-fixture",
+      modelProfileId: "aurotrone/thinking-fixture",
       modelProfileDefaultThinkingLevel: "high",
     },
   });

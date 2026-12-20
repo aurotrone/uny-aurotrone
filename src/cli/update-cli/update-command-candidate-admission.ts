@@ -12,7 +12,7 @@ import { resolveUpdateInstallRoot } from "../../infra/update-install-root.js";
 import { recordUpdateRunPhase, recordUpdateRunStep } from "../../infra/update-run-ledger.js";
 import { hasCommandProcessCleanupError } from "../../process/exec-result.js";
 import { defaultRuntime } from "../../runtime.js";
-import { parsePackageOSchemaVersions } from "../../state/o-schema-versions.js";
+import { parsePackageAurotroneSchemaVersions } from "../../state/aurotrone-schema-versions.js";
 import { VERSION } from "../../version.js";
 import type { createUpdateProgress } from "./progress.js";
 import {
@@ -156,7 +156,7 @@ export async function inspectStagedUpdateCandidateAdmission(
     });
     params.assertCurrent?.();
     if (result.verdict?.verdict === "admit") {
-      const schemaVersions = parsePackageOSchemaVersions(
+      const schemaVersions = parsePackageAurotroneSchemaVersions(
         await tryReadJson<unknown>(path.join(params.candidateRoot, "package.json")),
       );
       params.assertCurrent?.();

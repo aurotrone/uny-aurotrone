@@ -174,7 +174,7 @@ describe("Windows command execution", () => {
       }
       const extension = path.extname(command) || path.win32.extname(command);
       return path.win32.join(
-        "C:\\o-test-bin",
+        "C:\\aurotrone-test-bin",
         extension ? command : `${path.win32.basename(command)}.exe`,
       );
     });
@@ -207,7 +207,7 @@ describe("Windows command execution", () => {
       spawnCommand(["missing\r\ncalc.exe"], {
         baseEnv: {
           ComSpec: "C:\\workspace\\evil\\cmd.exe",
-          PATH: "C:\\o-test-bin",
+          PATH: "C:\\aurotrone-test-bin",
           PATHEXT: ".EXE;.CMD;.BAT;.COM",
         },
       }),
@@ -263,7 +263,7 @@ describe("Windows command execution", () => {
       expect(call[0]).toBe(
         selected.includes("/") || selected.includes("\\")
           ? selected
-          : `C:\\o-test-bin\\${selected}`,
+          : `C:\\aurotrone-test-bin\\${selected}`,
       );
       expect(call[1]).toEqual(["--version"]);
       expect(call[2]).toMatchObject({ shell: false, windowsHide: true });

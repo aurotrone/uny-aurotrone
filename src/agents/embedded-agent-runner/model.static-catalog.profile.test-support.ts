@@ -42,11 +42,11 @@ export function useProfileCatalog(
 
   function installColdManifest() {
     clearPluginMetadataLifecycleCaches();
-    const root = tempDirs.make(`o-${provider}-profile-`);
+    const root = tempDirs.make(`aurotrone-${provider}-profile-`);
     const bundledRoot = path.join(root, "bundled");
     const pluginRoot = path.join(bundledRoot, provider);
     fs.mkdirSync(pluginRoot, { recursive: true });
-    for (const file of ["o.plugin.json", "package.json"]) {
+    for (const file of ["aurotrone.plugin.json", "package.json"]) {
       fs.copyFileSync(path.join(pluginDir, file), path.join(pluginRoot, file));
     }
     for (const file of runtimeFiles) {

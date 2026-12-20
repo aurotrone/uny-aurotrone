@@ -57,7 +57,7 @@ const { acquireGatewayStateOwner, captureGatewayStateOwner, captureStateDatabase
 const { defaultPayload } = await import("../../src/infra/gateway-state-owner-record.ts");
 const { captureSessionStoreReadCandidate, assertSessionStoreReadCandidate } =
   await import("../../src/config/sessions/session-store-read-candidates.ts");
-const databasePath = path.join(root, "state", "o.sqlite");
+const databasePath = path.join(root, "state", "aurotrone.sqlite");
 fs.mkdirSync(path.dirname(databasePath), { recursive: true });
 fs.writeFileSync(databasePath, "synthetic identity only");
 const owner = acquireGatewayStateOwner({
@@ -73,7 +73,7 @@ try {
     ? []
     : Array.from({ length: 64 }, () => captureGatewayStateOwner(databasePath));
   const candidates = Array.from({ length: values["live-owner"] ? 0 : 40 }, (_, index) => {
-    const pathname = path.join(root, "agents", `agent-${index}`, "o-agent.sqlite");
+    const pathname = path.join(root, "agents", `agent-${index}`, "aurotrone-agent.sqlite");
     fs.mkdirSync(path.dirname(pathname), { recursive: true });
     fs.writeFileSync(pathname, "synthetic identity only");
     return captureSessionStoreReadCandidate(pathname);

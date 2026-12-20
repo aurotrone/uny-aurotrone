@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { MsgContext } from "../auto-reply/templating.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 
 const mockDeliverOutboundPayloads = vi.hoisted(() => vi.fn());
 
@@ -15,7 +15,7 @@ vi.mock("../utils/message-channel.js", () => ({
 
 import { sendTranscriptEcho } from "./echo-transcript.js";
 
-const EMPTY_CONFIG = {} as OConfig;
+const EMPTY_CONFIG = {} as AurotroneConfig;
 
 function createCtx(overrides?: Partial<MsgContext>): MsgContext {
   return {

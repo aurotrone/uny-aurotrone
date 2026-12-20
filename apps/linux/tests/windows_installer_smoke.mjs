@@ -11,7 +11,7 @@ export function verifyInstalledPayload(installDir, expectedManifestSha256) {
   const root = path.join(installDir, "desktop-runtime");
   const manifest = fs.readFileSync(path.join(root, "manifest.json"));
   assert.equal(sha256(manifest), expectedManifestSha256.toLowerCase(), "expected build manifest");
-  const desktop = fs.readFileSync(path.join(installDir, "o-desktop.exe"));
+  const desktop = fs.readFileSync(path.join(installDir, "aurotrone-desktop.exe"));
   // The desktop admission code embeds this exact manifest via include_str!.
   assert.ok(desktop.includes(manifest), "desktop must embed the installed runtime manifest");
   const { files, platform, arch, authenticodeSigned, testOnly, commit, revision } = JSON.parse(manifest);

@@ -29,7 +29,7 @@ export function successSummary(
 ) {
   return {
     status: "passed",
-    baseline: { spec: `o@${baseline}`, version: baseline },
+    baseline: { spec: `aurotrone@${baseline}`, version: baseline },
     candidate: { kind: "tarball", version: candidate },
     scenario: "legacy-operator-state",
     installedVersion: candidate,

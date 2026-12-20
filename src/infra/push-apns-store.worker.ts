@@ -1,8 +1,8 @@
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
 import {
-  runOStateWriteTransaction,
-  type OStateDatabase,
-} from "../state/o-state-db.js";
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import type { WorkerOperationHandlers } from "../state/worker-operation-registry.js";
 import { resolveNodePairingGeneration } from "./device-pairing-identity.js";
 import { loadPairedDevicePairingStoreRecordFromDatabase } from "./device-pairing-store.js";
@@ -22,7 +22,7 @@ import { requestSqliteWorkerOperationAdmission } from "./sqlite-worker-operation
 import { getSqliteWorkerStateContext } from "./sqlite-worker-state-context.js";
 
 type ApnsRegistrationDatabase = Pick<
-  OStateKyselyDatabase,
+  AurotroneStateKyselyDatabase,
   "apns_registrations" | "apns_registration_tombstones"
 >;
 
@@ -56,12 +56,12 @@ type RegistrationResult =
   | { status: "registered"; registration: ApnsRegistration };
 
 function registerApnsRegistrationInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   input: { candidate: ApnsRegistration; expectedPairingGeneration?: string; nowMs: number },
 ): RegistrationResult {
   const { candidate } = input;
   const { nodeId } = candidate;
-  return runOStateWriteTransaction<RegistrationResult>(
+  return runAurotroneStateWriteTransaction<RegistrationResult>(
     ({ db }) => {
       if (input.expectedPairingGeneration) {
         const pairing = resolveNodePairingGeneration(
@@ -108,7 +108,7 @@ export const apnsOperations = {
     { open },
   ) => {
     const database = open();
-    return runOStateWriteTransaction(
+    return runAurotroneStateWriteTransaction(
       ({ db }) => {
         const { nodeId, registration, nowMs } = input;
         const current = readApnsRegistrationFromDatabase(db, nodeId);

@@ -7,8 +7,8 @@ import * as snapshotSource from "../infra/sqlite-snapshot-source.js";
 import * as checkpoint from "../infra/startup-migration-checkpoint.js";
 import { hasActiveStartupMigrationLeaseForTest } from "../infra/startup-migration-checkpoint.test-support.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { observeAsyncFixture } from "../state/o-state-db-readonly.test-support.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { observeAsyncFixture } from "../state/aurotrone-state-db-readonly.test-support.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import { runDoctorConfigPreflight } from "./doctor-config-preflight.js";
 import { withDoctorConfigPreflightHome } from "./doctor-config-preflight.test-support.js";
 import { runStartupConfigPreflight } from "./startup-config-preflight.js";
@@ -22,7 +22,7 @@ it.each(["Doctor repair", "Gateway readiness"] as const)(
     await withDoctorConfigPreflightHome(async (home) => {
       const stateDir = path.join(home, ".aurotrone");
       const configPath = path.join(stateDir, "aurotrone.json");
-      const databasePath = path.join(stateDir, "state", "o.sqlite");
+      const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
       const baseConfig = { gateway: { mode: "local" }, plugins: { enabled: false } };
       const raw = JSON.stringify({
         ...baseConfig,
@@ -42,7 +42,7 @@ it.each(["Doctor repair", "Gateway readiness"] as const)(
         validationExcludedPaths: [["legacyFixture"]],
       };
       await pendingMigrations.recordDeferredPluginMigrations({ pending: [pending] });
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       const held = createDeferredCore();
       const release = createDeferredCore();
       const startSnapshot = snapshotSource.startSqliteReadOnlyLocationAsync;
@@ -133,7 +133,7 @@ it.each(["Doctor repair", "Gateway readiness"] as const)(
         try {
           await settled;
         } finally {
-          await closeOStateDatabaseAsync();
+          await closeAurotroneStateDatabaseAsync();
         }
       }
     });

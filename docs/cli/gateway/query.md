@@ -148,7 +148,7 @@ aurotrone gateway stability --json
 <AccordionGroup>
   <Accordion title="Privacy and bundle behavior">
     - Records keep operational metadata: event names, counts, byte sizes, memory readings, queue/session state, approval ids, channel/plugin names, and redacted session summaries. They exclude chat text, webhook bodies, tool outputs, raw request/response bodies, tokens, cookies, secret values, hostnames, and raw session ids. Set `diagnostics.enabled: false` to disable the recorder entirely.
-    - Fatal Gateway exits, shutdown timeouts, and restart startup failures write a diagnostic snapshot to `~/.aurotrone/logs/stability/o-stability-*.json`, even when the recorder has no events. When the error has a stack, `error.stack` retains it with secrets redacted and a limit of 8,000 UTF-16 code units. Inspect the newest bundle with `aurotrone gateway stability --bundle latest`; `--limit`, `--type`, and `--since-seq` apply to bundle output too.
+    - Fatal Gateway exits, shutdown timeouts, and restart startup failures write a diagnostic snapshot to `~/.aurotrone/logs/stability/aurotrone-stability-*.json`, even when the recorder has no events. When the error has a stack, `error.stack` retains it with secrets redacted and a limit of 8,000 UTF-16 code units. Inspect the newest bundle with `aurotrone gateway stability --bundle latest`; `--limit`, `--type`, and `--since-seq` apply to bundle output too.
     - Failed shutdown steps include `evidence.shutdown`: the step and redacted error names, messages, codes, and stacks, including nested causes and aggregate errors. Use `aurotrone gateway stability --bundle latest --json` to inspect these details. Capture is bounded to 32 errors and 8,000 UTF-16 code units per stack. `gateway.restart_close_failed` identifies a thrown close failure; `gateway.restart_shutdown_timeout` identifies the overall shutdown deadline. A timeout also retains any shutdown error already observed. Restart and stop failures flush the existing file logger before exit, within its shutdown budget.
 
   </Accordion>
@@ -160,7 +160,7 @@ Write a local diagnostics zip designed for bug reports. For the privacy model an
 
 ```bash
 aurotrone gateway diagnostics export
-aurotrone gateway diagnostics export --output o-diagnostics.zip
+aurotrone gateway diagnostics export --output aurotrone-diagnostics.zip
 aurotrone gateway diagnostics export --json
 ```
 
@@ -209,7 +209,7 @@ aurotrone gateway diagnostics export --json
   Print the written path, size, and manifest as JSON.
 </ParamField>
 
-The export bundles: `manifest.json` (file inventory), `summary.md` (Markdown summary), `diagnostics.json` (top-level config/logs/discovery/stability/status/health summary), `config/sanitized.json`, `status/gateway-status.json`, `health/gateway-health.json`, `logs/o-sanitized.jsonl`, and `stability/latest.json` when a bundle exists.
+The export bundles: `manifest.json` (file inventory), `summary.md` (Markdown summary), `diagnostics.json` (top-level config/logs/discovery/stability/status/health summary), `config/sanitized.json`, `status/gateway-status.json`, `health/gateway-health.json`, `logs/aurotrone-sanitized.jsonl`, and `stability/latest.json` when a bundle exists.
 
 It is designed to be shared. It keeps operational details useful for debugging — safe log fields, subsystem names, status codes, durations, configured modes, ports, plugin/provider ids, non-secret feature settings, and redacted operational log messages — and omits or redacts chat text, webhook bodies, tool outputs, credentials, cookies, account/message identifiers, prompt/instruction text, hostnames, and secret values. When a log message looks like user/chat/tool payload text (e.g. "user said", "chat text", "tool output", "webhook body"), the export keeps only the fact that a message was omitted plus its byte count.
 
@@ -515,7 +515,7 @@ task completion. See [Sub-agent tool policy](/tools/subagents/tool-policy).
   Machine-readable JSON output.
 </ParamField>
 
-`o.setup.detect` uses a 40-second default so the Gateway can finish its
+`aurotrone.setup.detect` uses a 40-second default so the Gateway can finish its
 bounded AI-access scan. An explicit `--timeout` still takes precedence.
 
 <Note>

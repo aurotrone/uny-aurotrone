@@ -34,9 +34,9 @@ const suite = createControlUiE2eSuite({
 });
 const sessionKey = "agent:main:widget-sandbox-proof";
 const documentId = "widget-sandbox-proof";
-const documentPath = `/__o__/canvas/documents/${documentId}/index.html`;
+const documentPath = `/__aurotrone__/canvas/documents/${documentId}/index.html`;
 const widgetName = `canvas-${documentId}`;
-const boardPath = `/__o__/board/${encodeURIComponent(sessionKey)}/${widgetName}/index.html`;
+const boardPath = `/__aurotrone__/board/${encodeURIComponent(sessionKey)}/${widgetName}/index.html`;
 const sourceAuthorization = "Bearer synthetic-widget-source-credential";
 
 function widgetDocument(): string {
@@ -64,14 +64,14 @@ function widgetDocument(): string {
     </script>
     <script>
       function open(){const extra=document.querySelector('#extra');extra.hidden=!extra.hidden;}
-      document.querySelector('#refresh').onclick=()=>window.o.prompt.send('Refresh the synthetic dashboard');
+      document.querySelector('#refresh').onclick=()=>window.aurotrone.prompt.send('Refresh the synthetic dashboard');
       document.querySelector('#details').onclick=open;
-      document.querySelector('#data').onclick=async()=>{try{await window.o.data.read('private-dashboard');
+      document.querySelector('#data').onclick=async()=>{try{await window.aurotrone.data.read('private-dashboard');
         document.querySelector('#result').textContent='Unexpected data access';}
         catch{document.querySelector('#result').textContent='Dashboard data is unavailable in chat';}};
-      document.querySelector('#record').onclick=async()=>{await window.o.state.emit({clicked:true});
+      document.querySelector('#record').onclick=async()=>{await window.aurotrone.state.emit({clicked:true});
         document.querySelector('#result').textContent='State recorded';};
-      document.querySelector('#query').onclick=async()=>{const data=await window.o.data.query('main-ci');
+      document.querySelector('#query').onclick=async()=>{const data=await window.aurotrone.data.query('main-ci');
         document.querySelector('#result').textContent='Approved query returned '+data.workflow_runs.length+' run';};
     </script>`,
   );

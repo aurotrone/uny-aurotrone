@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 
 const mocks = vi.hoisted(() => ({
   collect: vi.fn(async (): Promise<string[]> => []),
@@ -23,7 +23,7 @@ vi.mock("../logging/subsystem.js", async (importOriginal) => {
 
 const { reportCommittedBillingRouteChanges } = await import("./mutate.billing-route.js");
 
-const base: OConfig = {
+const base: AurotroneConfig = {
   agents: { defaults: { model: "plan/model-a" }, entries: { main: { workspace: "/work/a" } } },
 };
 
@@ -32,7 +32,7 @@ beforeEach(() => {
   mocks.warn.mockReset();
 });
 
-it.each<[string, OConfig]>([
+it.each<[string, AurotroneConfig]>([
   ["auth.order", { ...base, auth: { order: { plan: ["plan:manual", "plan:account"] } } }],
   [
     "auth.profiles",

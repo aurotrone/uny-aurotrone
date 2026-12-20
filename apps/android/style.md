@@ -17,7 +17,7 @@ The Android app shares the Control UI theme families, color modes, and accent co
 but keeps native geometry: compact spacing, phone-sized touch targets, and the
 existing sidebar shell. Do not copy the Control UI web layout.
 
-Baseline traits for the Aurotrone family:
+Baseline traits for the Auro family:
 
 - Dark canvas with a slight blue cast; panels barely lighter than the canvas.
 - Red accent for the current page, the selected state, and the primary action.
@@ -27,8 +27,8 @@ Baseline traits for the Aurotrone family:
 
 ## 3. Core Tokens
 
-These are the Aurotrone family's shared Control UI tokens. Other families and custom
-accents use the same semantic roles; components must not hardcode Aurotrone colors.
+These are the Auro family's shared Control UI tokens. Other families and custom
+accents use the same semantic roles; components must not hardcode Auro colors.
 
 New local settings start in Dark mode. Gateway appearance settings can select Light
 or System mode; System follows the device. Keep geometry consistent across modes
@@ -115,7 +115,7 @@ Hard rule: avoid ultra-thin weights on light backgrounds.
 - Icon-only buttons must remain legible and keep a 48dp target. `AuroIconButton` paints
   a 32dp bordered circle inside it; `AuroPlainIconButton` paints only the 18dp glyph.
 - `AuroDesignTheme` holds Material's own minimum interactive size at 48dp so Material
-  controls and Aurotrone controls agree on one floor.
+  controls and Auro controls agree on one floor.
 - Back buttons in action rows use the shared icon-button primitives and retain the
   same 48dp target.
 
@@ -151,19 +151,19 @@ Hard rule: avoid ultra-thin weights on light backgrounds.
 
 Tokens and shared components:
 
-- `app/src/main/java/ai/o/app/ui/design/AuroTheme.kt` (palette, spacing, radii,
+- `app/src/main/java/ai/aurotrone/app/ui/design/AuroTheme.kt` (palette, spacing, radii,
   type, and the Material color-scheme bridge)
-- `app/src/main/java/ai/o/app/ui/design/AuroSurfaces.kt`
-- `app/src/main/java/ai/o/app/ui/design/AuroComponents.kt`
-- `app/src/main/java/ai/o/app/ui/design/AuroNavigation.kt`
+- `app/src/main/java/ai/aurotrone/app/ui/design/AuroSurfaces.kt`
+- `app/src/main/java/ai/aurotrone/app/ui/design/AuroComponents.kt`
+- `app/src/main/java/ai/aurotrone/app/ui/design/AuroNavigation.kt`
 
 Shell and screens:
 
-- `app/src/main/java/ai/o/app/ui/SidebarShell.kt`
-- `app/src/main/java/ai/o/app/ui/SidebarContent.kt`
-- `app/src/main/java/ai/o/app/ui/ShellScreen.kt`
-- `app/src/main/java/ai/o/app/ui/SettingsScreens.kt`
-- `app/src/main/java/ai/o/app/ui/OnboardingFlow.kt`
-- `app/src/main/java/ai/o/app/MainViewModel.kt`
+- `app/src/main/java/ai/aurotrone/app/ui/SidebarShell.kt`
+- `app/src/main/java/ai/aurotrone/app/ui/SidebarContent.kt`
+- `app/src/main/java/ai/aurotrone/app/ui/ShellScreen.kt`
+- `app/src/main/java/ai/aurotrone/app/ui/SettingsScreens.kt`
+- `app/src/main/java/ai/aurotrone/app/ui/OnboardingFlow.kt`
+- `app/src/main/java/ai/aurotrone/app/MainViewModel.kt`
 
 If style and implementation diverge, update both in the same change.

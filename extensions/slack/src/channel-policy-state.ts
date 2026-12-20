@@ -1,8 +1,8 @@
-import { normalizeAccountId } from "o/plugin-sdk/account-resolution";
-import { resolveGlobalMap } from "o/plugin-sdk/global-singleton";
+import { normalizeAccountId } from "aurotrone/plugin-sdk/account-resolution";
+import { resolveGlobalMap } from "aurotrone/plugin-sdk/global-singleton";
 
 const slackChannelPolicyBindings = resolveGlobalMap<string, Map<string, string>>(
-  Symbol.for("o.slack.channel-policy-bindings"),
+  Symbol.for("aurotrone.slack.channel-policy-bindings"),
   "close-and-restart",
 );
 

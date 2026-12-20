@@ -13,8 +13,8 @@ import { getActiveMemorySearchManagerCore } from "../plugins/memory-runtime.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import { discoverConfigSecretTargetsByIds } from "../secrets/target-registry.js";
 import { listDefaultAgentDatabasePaths } from "../state/agent-database-path-discovery.js";
-import { inspectORegisteredAgentDatabases } from "../state/o-agent-db-registry-listing.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+import { inspectAurotroneRegisteredAgentDatabases } from "../state/aurotrone-agent-db-registry-listing.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import { runTasksWithConcurrency } from "../utils/run-with-concurrency.js";
 import { resolveMemoryRebuildConcurrency } from "./doctor-database-port-memory-concurrency.js";
 
@@ -59,7 +59,7 @@ export async function rebuildPortedAgentMemory(params: {
           observe: false,
           pluginValidation: "skip",
         }).loadConfigAsync({ assertCurrent });
-        const registered = await inspectORegisteredAgentDatabases({ env });
+        const registered = await inspectAurotroneRegisteredAgentDatabases({ env });
         const known = new Map(
           [
             ...registered,
@@ -82,7 +82,7 @@ export async function rebuildPortedAgentMemory(params: {
           if (
             !configured.has(target.agentId) ||
             path.resolve(target.path) !==
-              resolveOAgentSqlitePath({
+              resolveAurotroneAgentSqlitePath({
                 agentId: target.agentId,
                 env,
               })

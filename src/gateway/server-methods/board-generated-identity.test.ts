@@ -21,7 +21,7 @@ it("serializes in-flight generated-name collisions and reuses both names after r
     sessionKey,
     storeOptions: options,
     store,
-  } = boardFixture(tempDirs.make("o-board-generated-race-"), "agent:main:generated-race");
+  } = boardFixture(tempDirs.make("aurotrone-board-generated-race-"), "agent:main:generated-race");
   let arrivals = 0;
   const { promise: readersReady, resolve: releaseReaders } = createDeferred();
   const readCanvasDocument = async (docId: string) => {

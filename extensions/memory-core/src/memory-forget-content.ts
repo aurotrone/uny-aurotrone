@@ -1,6 +1,6 @@
-import { sha256Hex } from "o/plugin-sdk/node-crypto-runtime";
-import { parseUsageCountedSessionIdFromFileName } from "o/plugin-sdk/session-key-runtime";
-import { escapeRegExp } from "o/plugin-sdk/text-utility-runtime";
+import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
+import { parseUsageCountedSessionIdFromFileName } from "aurotrone/plugin-sdk/session-key-runtime";
+import { escapeRegExp } from "aurotrone/plugin-sdk/text-utility-runtime";
 import {
   assertSeparateSessionImports,
   hasSelectedSessionImport,
@@ -55,8 +55,8 @@ export function referencesSession(
   );
 }
 
-export const PROMOTION_MARKER = /^\s*<!--\s*o-memory-promotion:([^\n]*?)\s*-->\s*$/u;
-const LINEAGE_MARKER = /^\s*<!--\s*o-memory-lineage:[^\n]*?-->\s*$/u;
+export const PROMOTION_MARKER = /^\s*<!--\s*aurotrone-memory-promotion:([^\n]*?)\s*-->\s*$/u;
+const LINEAGE_MARKER = /^\s*<!--\s*aurotrone-memory-lineage:[^\n]*?-->\s*$/u;
 const MARKDOWN_THEMATIC_BREAK = /^ {0,3}(?:(?:-[ \t]*){3,}|(?:_[ \t]*){3,}|(?:\*[ \t]*){3,})\r?$/u;
 const TOP_LEVEL_LIST_ITEM = /^(?:[-*+]|\d{1,9}[.)])(?:[ \t]|\r?$)/u;
 

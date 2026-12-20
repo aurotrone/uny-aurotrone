@@ -1,9 +1,9 @@
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { getImageMetadata } from "o/plugin-sdk/media-runtime";
-import { createSolidPngBuffer } from "o/plugin-sdk/test-fixtures";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { getImageMetadata } from "aurotrone/plugin-sdk/media-runtime";
+import { createSolidPngBuffer } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { slackActionRuntime } from "./action-runtime.js";
 import { createSlackActions } from "./channel-actions.js";
@@ -28,7 +28,7 @@ describe("Slack downloaded image results", () => {
   });
 
   it("honors the configured image dimension limit in the downloaded result", async () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { defaults: { imageMaxDimensionPx: 600 } },
       channels: { slack: { botToken: "test-token", channels: { C123: { enabled: true } } } },
     };

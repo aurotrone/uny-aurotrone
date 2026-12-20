@@ -15,14 +15,14 @@ import {
 import { observeSqliteWorkerAdmissionFinish } from "../infra/sqlite-worker-operation-settlement.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { resolveGlobalMap, resolveGlobalSingleton } from "../shared/global-singleton.js";
-import { findOAgentDatabaseIdentity } from "./o-agent-db-identity.js";
-import { registerOAgentDatabaseReadCandidateResource } from "./o-agent-db-resources.js";
+import { findAurotroneAgentDatabaseIdentity } from "./aurotrone-agent-db-identity.js";
+import { registerAurotroneAgentDatabaseReadCandidateResource } from "./aurotrone-agent-db-resources.js";
 import {
-  registerOStateDatabaseAsyncResource,
-  registerOStateDatabaseLifecycleListener,
-} from "./o-state-db-cache.js";
-import { readTrackedStateDatabaseIdentity } from "./o-state-db-handle.js";
-import type { OStateWorkerContext } from "./o-state-worker-context.types.js";
+  registerAurotroneStateDatabaseAsyncResource,
+  registerAurotroneStateDatabaseLifecycleListener,
+} from "./aurotrone-state-db-cache.js";
+import { readTrackedStateDatabaseIdentity } from "./aurotrone-state-db-handle.js";
+import type { AurotroneStateWorkerContext } from "./aurotrone-state-worker-context.types.js";
 import { createStateDomainPublication } from "./state-domain-publication.js";
 import { parseUserModelAuthProfileId } from "./user-model-account-id.js";
 import { readProfileAuthority, type ProfileAuthorityStatus } from "./user-profile-authority.js";
@@ -68,7 +68,7 @@ function wakeCredentialWaiters(owner: CredentialOwner | undefined) {
   owner?.waiters?.forEach((wake) => wake());
 }
 const owners = resolveGlobalMap<string, CredentialOwner>(
-  Symbol.for("o.personalCredentialAuthority"),
+  Symbol.for("aurotrone.personalCredentialAuthority"),
   (value) => {
     const retired = [...value.values()];
     value.clear();
@@ -112,7 +112,7 @@ personalCredentialPublication.subscribeFacts((change) => {
     }
   }
 });
-registerOStateDatabaseLifecycleListener((event) => {
+registerAurotroneStateDatabaseLifecycleListener((event) => {
   if (event.kind !== "opened") {
     if (event.identity) {
       const rootKey = `${event.identity.key}:${event.identity.birthtime ?? ""}`;
@@ -138,7 +138,7 @@ registerOStateDatabaseLifecycleListener((event) => {
 });
 
 export async function capturePersonalCredentialAuthority(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   profileId: string,
 ) {
   const locator = parseUserModelAuthProfileId(profileId);
@@ -221,7 +221,7 @@ export async function capturePersonalCredentialAuthority(
 
 export function withPersonalCredentialPublication(
   createAdmission: SqliteWorkerAdmissionFactory,
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
 ): SqliteWorkerAdmissionFactory {
   return (operation) => {
     const retained = createAdmission(operation);
@@ -254,7 +254,7 @@ const nativeAuthProfileCredentialPublication = createStateDomainPublication<unkn
     if (shared) {
       return `${shared.key}:${shared.birthtime ?? ""}`;
     }
-    const agent = findOAgentDatabaseIdentity({ db: sqlPublicationAnchor(db) });
+    const agent = findAurotroneAgentDatabaseIdentity({ db: sqlPublicationAnchor(db) });
     if (!agent || typeof agent.identity !== "string") {
       return Symbol("auth-profile-credentials");
     }
@@ -287,7 +287,7 @@ export type AuthProfileCredentialReceipts = Array<
   ReturnType<typeof authProfileCredentialPublication.bound>
 >;
 const authCapture = resolveGlobalSingleton(
-  Symbol.for("o.authProfileCredentialCapture"),
+  Symbol.for("aurotrone.authProfileCredentialCapture"),
   () => new AsyncLocalStorage<AuthProfileCredentialReceipts>(),
 );
 
@@ -405,7 +405,7 @@ export function withAuthProfileCredentialWrite<T>(
 }
 
 export function createAuthProfileCredentialWriteAdmission(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
 ): SqliteWorkerAdmissionFactory {
   return (operation) => {
     const publication = authProfileCredentialPublication.begin({
@@ -439,7 +439,7 @@ export class AuthProfileCredentialPublicationPendingError extends Error {
 }
 
 export function captureAuthProfileCredentialAuthority(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   source: { identity: string; databasePath: string },
   profileId: string | undefined,
 ) {
@@ -448,7 +448,7 @@ export function captureAuthProfileCredentialAuthority(
   (root.sources ??= new Set()).add(source.identity);
   const owner = ownerFor(source.identity);
   if (source.identity !== rootIdentity && !owner.dispose) {
-    owner.dispose = registerOAgentDatabaseReadCandidateResource({
+    owner.dispose = registerAurotroneAgentDatabaseReadCandidateResource({
       path: source.databasePath,
       revoke: () => {
         owner.uncertain = true;
@@ -486,7 +486,7 @@ export function captureAuthProfileCredentialAuthority(
       const changed = createDeferredCore();
       (root.waiters ??= new Set()).add(changed.resolve);
       (owner.waiters ??= new Set()).add(changed.resolve);
-      const unregister = registerOStateDatabaseAsyncResource({
+      const unregister = registerAurotroneStateDatabaseAsyncResource({
         async close(identity) {
           if (!identity || identity.key === context.admission.identity.key) {
             changed.resolve();
@@ -525,7 +525,7 @@ export function captureAuthProfileCredentialAuthority(
   };
 }
 
-export function beginAuthProfileCredentialBatch(context: OStateWorkerContext) {
+export function beginAuthProfileCredentialBatch(context: AurotroneStateWorkerContext) {
   const identity = `${context.admission.identity.key}:${context.admission.identity.birthtime ?? ""}`;
   const root = ownerFor(identity);
   const publications = new Map(

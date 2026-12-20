@@ -54,7 +54,7 @@ type OpenAIHttpOptions = {
 };
 
 type OpenAIWebRtcSmokeGlobal = typeof globalThis & {
-  oReadBoundedRealtimeResponseText?: typeof readOpenAIRealtimeBrowserResponseText;
+  aurotroneReadBoundedRealtimeResponseText?: typeof readOpenAIRealtimeBrowserResponseText;
 };
 
 function usage(): string {
@@ -266,7 +266,7 @@ async function readOpenAIRealtimeBrowserResponseText(
 }
 
 function openAIRealtimeBrowserResponseReaderInitScript(): string {
-  return `globalThis.oReadBoundedRealtimeResponseText = ${readOpenAIRealtimeBrowserResponseText.toString()};`;
+  return `globalThis.aurotroneReadBoundedRealtimeResponseText = ${readOpenAIRealtimeBrowserResponseText.toString()};`;
 }
 
 async function createOpenAIClientSecret(
@@ -588,7 +588,7 @@ async function smokeOpenAIWebRtc(browser: Browser, apiKey: string): Promise<Smok
           minSpeechSeconds,
         }) => {
           const readBoundedTextLocal = (globalThis as OpenAIWebRtcSmokeGlobal)
-            .oReadBoundedRealtimeResponseText;
+            .aurotroneReadBoundedRealtimeResponseText;
           if (!readBoundedTextLocal) {
             throw new Error("OpenAI Realtime bounded response reader was not installed");
           }
@@ -1014,7 +1014,7 @@ async function smokeGoogleLiveBrowserWs(browser: Browser, apiKey: string): Promi
 
 async function smokeGatewayRelayBrowser(browser: Browser): Promise<SmokeResult> {
   let server: ViteDevServer | undefined;
-  const dir = await mkdtemp(path.join(tmpdir(), "o-realtime-talk-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "aurotrone-realtime-talk-"));
   try {
     const { createServer } = await import("vite");
     const repoRoot = process.cwd();
@@ -1116,7 +1116,7 @@ try {
       relaySessionId: "relay-live-smoke",
       type: "toolCall",
       callId: "call-smoke",
-      name: "o_agent_consult",
+      name: "aurotrone_agent_consult",
       args: { question: "confirm relay consult path" },
     },
   });

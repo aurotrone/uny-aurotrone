@@ -360,7 +360,7 @@ describe("worker CPU lifecycle", () => {
 
   it.each([
     {
-      script: "o-state-lease-heartbeat.worker.js",
+      script: "aurotrone-state-lease-heartbeat.worker.js",
       request: { id: 1, operation: "verify" },
       response: { id: 1, ok: true, expiresAt: 123 },
     },

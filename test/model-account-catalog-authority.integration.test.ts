@@ -9,7 +9,7 @@ import {
   replaceSessionEntry,
   upsertSessionEntryCore,
 } from "../src/config/sessions/session-accessor.sqlite-entry.js";
-import type { OConfig } from "../src/config/types.o.js";
+import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
 import { createModelAccountConnectService } from "../src/gateway/model-account-connect.js";
 import { broadcastChatMetadataChanged } from "../src/gateway/server-chat-metadata-lifecycle.js";
 import { createDirectChatContext } from "../src/gateway/server-chat.agent-events.test-helpers.js";
@@ -30,7 +30,7 @@ import { WITHOUT_OPENAI_ENV_AUTH } from "../src/gateway/test-helpers.env.js";
 import { fetchWithSsrFGuard } from "../src/infra/net/fetch-guard.js";
 import { clearLiveCatalogCacheForTests } from "../src/plugin-sdk/provider-catalog-shared.js";
 import { createEmptyPluginRegistry } from "../src/plugins/registry-empty.js";
-import { withOStateDatabaseReadSnapshot } from "../src/state/o-state-db-readonly.js";
+import { withAurotroneStateDatabaseReadSnapshot } from "../src/state/aurotrone-state-db-readonly.js";
 import {
   connectUserModelAccount,
   listUserProfileAuthLinks,
@@ -38,7 +38,7 @@ import {
 } from "../src/state/user-model-accounts.js";
 import { prepareUserProfileCatalog } from "../src/state/user-profile-list.js";
 import { ensureProfileForEmail } from "../src/state/user-profiles.js";
-import { withOTestState } from "../src/test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../src/test-utils/aurotrone-test-state.js";
 import { reserveTestPortListener } from "../src/test-utils/port-claims.js";
 import { respondJson } from "./helpers/gateway-integration-fixtures.js";
 import { awaitGateBeforeSettlement, createDeferred } from "./helpers/promise.js";
@@ -50,7 +50,7 @@ const transport = vi.hoisted(() => ({
 }));
 
 // mock-isolation: Synthetic selected-account auth avoids host credentials while preserving guarded HTTP dispatch.
-vi.mock("o/plugin-sdk/provider-auth-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/provider-auth-runtime", () => ({
   resolveApiKeyForProvider: transport.resolveAuth,
   resolveProviderAuthProfileMetadataAsync: async () => ({ accountId: "synthetic-account" }),
 }));
@@ -192,7 +192,7 @@ it.each([
 ] as const)(
   "binds models.list discovery to current account and session authority: %s",
   (_scenario, saved, boundary, sessionChange) =>
-    withOTestState(
+    withAurotroneTestState(
       {
         layout: "state-only",
         prefix: "catalog-link-authority-",
@@ -210,7 +210,7 @@ it.each([
         const viewer = saved ? ensureProfileForEmail("catalog-viewer@example.test") : person;
         using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
         const sessionKey = "agent:main:catalog-authority-saved";
-        const cfg: OConfig = {
+        const cfg: AurotroneConfig = {
           agents: {
             defaults: {
               workspace: state.workspaceDir,
@@ -276,7 +276,7 @@ it.each([
         const client = {
           ...createOperatorWsClient({
             connId: "catalog-owner-connection",
-            clientInfo: { id: "o-control-ui", mode: "webchat" },
+            clientInfo: { id: "aurotrone-control-ui", mode: "webchat" },
             scopes: ["operator.read", "operator.write"],
           }),
           authenticatedUserProfile: {
@@ -324,7 +324,7 @@ it.each([
           });
         const pending =
           boundary === "snapshot"
-            ? withOStateDatabaseReadSnapshot(readModels)
+            ? withAurotroneStateDatabaseReadSnapshot(readModels)
             : readModels();
         try {
           if (gate) {

@@ -1,4 +1,4 @@
-import { definePluginEntry, emptyPluginConfigSchema } from "o/plugin-sdk/plugin-entry";
+import { definePluginEntry, emptyPluginConfigSchema } from "aurotrone/plugin-sdk/plugin-entry";
 import { createAutoReviewTool } from "./src/tool.js";
 
 export default definePluginEntry({

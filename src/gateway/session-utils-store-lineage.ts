@@ -4,7 +4,7 @@ import { resolveSessionParentSessionKey } from "../channels/plugins/session-conv
 import { readSessionEntriesFromStoreInWorker } from "../config/sessions/session-entry-read-runtime.js";
 import type { SessionEntryReadSource } from "../config/sessions/session-entry-read-source.types.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   isIncognitoSessionKey,
   normalizeAgentId,
@@ -19,7 +19,7 @@ import { resolveSessionSelectedModelRef } from "./session-utils-model-selection.
 import type { GatewaySessionStoreDiscoveryCache } from "./session-utils-store-candidates.js";
 import { resolveGatewaySessionStoreTargetWithStoreAsync } from "./session-utils-store-lookup.js";
 
-export function createGatewaySessionLineageReaderAsync(cfg: OConfig) {
+export function createGatewaySessionLineageReaderAsync(cfg: AurotroneConfig) {
   const targetDiscoveryCache: GatewaySessionStoreDiscoveryCache = new Map();
   const read = async (agentId: string, key: string, preserveQualifiedAddress: boolean) => {
     const target = await resolveGatewaySessionStoreTargetWithStoreAsync({
@@ -42,7 +42,7 @@ export function createGatewaySessionLineageReaderAsync(cfg: OConfig) {
 }
 
 export async function prepareGatewaySessionEntryReader(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   sessionKey: string;
   entry?: SessionEntry;
@@ -115,7 +115,7 @@ export async function prepareGatewaySessionEntryReader(params: {
 }
 
 export async function resolveGatewaySessionTurnModelRef(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   sessionKey?: string;
   entry?: SessionEntry;

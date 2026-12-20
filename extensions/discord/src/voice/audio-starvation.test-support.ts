@@ -1,5 +1,5 @@
 import { isMainThread, parentPort, workerData, type MessagePort } from "node:worker_threads";
-import { createRealtimeVoiceAudioPortSender } from "o/plugin-sdk/realtime-voice-provider";
+import { createRealtimeVoiceAudioPortSender } from "aurotrone/plugin-sdk/realtime-voice-provider";
 import { DISCORD_CONTINUOUS_CLOCK_BYTES } from "./audio-worker-protocol.js";
 import { DiscordContinuousOutput } from "./continuous-output.runtime.js";
 import { DiscordRealtimePlayer } from "./realtime-player.runtime.js";

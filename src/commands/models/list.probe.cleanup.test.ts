@@ -4,14 +4,14 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { upsertAuthProfileWithLock } from "../../agents/auth-profiles/upsert-with-lock.js";
 import { createAgentCleanupScope } from "../../agents/run-cleanup-timeout.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { readActiveGatewayLockIdentity } from "../../infra/gateway-lock.js";
 import * as stateOwner from "../../infra/gateway-state-owner.js";
 import { AsyncWorkScope } from "../../shared/async-work-scope.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import * as agentDatabaseDisposal from "../../state/o-agent-db-disposal.js";
-import * as agentDatabase from "../../state/o-agent-db.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import * as agentDatabaseDisposal from "../../state/aurotrone-agent-db-disposal.js";
+import * as agentDatabase from "../../state/aurotrone-agent-db.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { disposeAuthProbeDirectory } from "./list.probe.cleanup.js";
 import { runAuthProbes, withAuthProbeStateOwnership } from "./list.probe.js";
 
@@ -21,14 +21,14 @@ const runner = vi.hoisted(() =>
 // mock-isolation: Controlled completion tails exercise cleanup without starting inference.
 vi.mock("../../agents/isolated-completion.js", () => ({ runIsolatedCompletion: runner }));
 
-let state: Awaited<ReturnType<typeof createOTestState>>;
+let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
 const provider = { apiKey: "config-key", baseUrl: "https://probe.invalid", models: [] };
 async function expectOwnership(held: boolean) {
   const owner = await readActiveGatewayLockIdentity({ env: state.env, includeEmbedded: true });
   expect(owner?.pid).toBe(held ? process.pid : undefined);
 }
 beforeEach(async () => {
-  state = await createOTestState({
+  state = await createAurotroneTestState({
     env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
   });
 });
@@ -40,7 +40,7 @@ afterEach(async () => {
 
 describe.runIf(process.platform === "linux")("probe database descriptor cleanup", () => {
   it("retires the probe database descriptor before unlinking its directory", async () => {
-    const ownedDir = state.path("o-auth-probe-fd");
+    const ownedDir = state.path("aurotrone-auth-probe-fd");
     await fs.promises.mkdir(ownedDir, { recursive: true });
     const updated = await upsertAuthProfileWithLock({
       profileId: "probe-control:direct",
@@ -60,14 +60,14 @@ describe.runIf(process.platform === "linux")("probe database descriptor cleanup"
         }
       })
       .filter(
-        (target) => target.includes("o-auth-probe-fd") && target.includes("(deleted)"),
+        (target) => target.includes("aurotrone-auth-probe-fd") && target.includes("(deleted)"),
       );
     expect(leaked).toEqual([]);
   });
 });
 
 async function probeParams(concurrency: number) {
-  const cfg: OConfig = { models: { providers: { "probe-control": provider } } };
+  const cfg: AurotroneConfig = { models: { providers: { "probe-control": provider } } };
   await state.writeConfig(cfg);
   return {
     cfg,
@@ -134,9 +134,9 @@ it("retains failed probe custody until disposal is explicitly settled", async ()
     stagedDir = agentDir;
     return { text: "OK" };
   });
-  const dispose = agentDatabaseDisposal.disposeOAgentDatabaseByPath;
+  const dispose = agentDatabaseDisposal.disposeAurotroneAgentDatabaseByPath;
   const close = vi
-    .spyOn(agentDatabaseDisposal, "disposeOAgentDatabaseByPath")
+    .spyOn(agentDatabaseDisposal, "disposeAurotroneAgentDatabaseByPath")
     .mockImplementation(async (pathname, options) => {
       const closed = await dispose(pathname, options);
       if (stagedDir && pathname.startsWith(stagedDir + path.sep)) {
@@ -161,7 +161,7 @@ it("retains failed probe custody until disposal is explicitly settled", async ()
     expect(fs.existsSync(stagedDir!)).toBe(true);
     await expectOwnership(true);
     expect(cleanup.outcome).toBe("uncertain");
-    expect(() => agentDatabase.listORegisteredAgentDatabases({ env: state.env })).toThrow(
+    expect(() => agentDatabase.listAurotroneRegisteredAgentDatabases({ env: state.env })).toThrow(
       "maintenance ownership without an active schema lease or maintenance scope",
     );
     if (!retained) {
@@ -170,7 +170,7 @@ it("retains failed probe custody until disposal is explicitly settled", async ()
     expect(
       retained.run(() =>
         agentDatabase
-          .listORegisteredAgentDatabases({ env: state.env })
+          .listAurotroneRegisteredAgentDatabases({ env: state.env })
           .some((entry) => entry.path.startsWith(stagedDir! + path.sep)),
       ),
     ).toBe(false);
@@ -179,7 +179,7 @@ it("retains failed probe custody until disposal is explicitly settled", async ()
     const directory = stagedDir;
     if (directory) {
       const settle = async () => {
-        await dispose(path.join(directory, "o-agent.sqlite"), { env: state.env });
+        await dispose(path.join(directory, "aurotrone-agent.sqlite"), { env: state.env });
         await fs.promises.rm(directory, { recursive: true, force: true });
       };
       await (retained ? retained.run(settle) : settle());

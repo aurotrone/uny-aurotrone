@@ -130,7 +130,7 @@ describeControlUiE2e("Plugin overview", () => {
     await gateway.waitForRequest("plugins.catalog.get");
     await page.locator(".plugin-metadata__loading").waitFor({ state: "hidden" });
     await captureScreenshot(page, "bundled-publisher.png", "viewport");
-    expect(await role(page, "link", "@o").count()).toBe(1);
+    expect(await role(page, "link", "@aurotrone").count()).toBe(1);
     expect(
       await page.locator(".plugin-catalog-detail__publisher .plugin-official-badge").count(),
     ).toBe(1);
@@ -319,7 +319,7 @@ describeControlUiE2e("Plugin overview", () => {
 
   it("shows a single app with its original ID, connection details and setup", async () => {
     const summary = "Find, create, and update Linear issues, projects, and comments.";
-    const setupText = "Enable this plugin and connect your account in O.";
+    const setupText = "Enable this plugin and connect your account in Aurotrone.";
     const linear = {
       ...calendarPlugin,
       id: "linear",

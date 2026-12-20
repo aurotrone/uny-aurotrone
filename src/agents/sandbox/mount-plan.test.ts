@@ -38,7 +38,7 @@ function namespaceBind(source: string, destination: string, writable = true) {
 }
 beforeEach(() => {
   vi.resetAllMocks();
-  root = fs.realpathSync(tempDirs.make("o-mount-plan-"));
+  root = fs.realpathSync(tempDirs.make("aurotrone-mount-plan-"));
   for (const subdir of [
     "empty",
     "agent/.agents/skills",

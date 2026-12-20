@@ -2,7 +2,7 @@ import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
 import { GATEWAY_OWNER_PROFILE_ID } from "../../packages/gateway-protocol/src/schema/users.js";
 import { executeSqliteQuerySync, executeSqliteQueryTakeFirstSync } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
-import { AurotroneIdEmailDisplayName } from "../shared/o-id-email-display-name.js";
+import { openAuroIdEmailDisplayName } from "../shared/aurotrone-id-email-display-name.js";
 import {
   publishUserProfileAuthorityChange,
   publishUserProfileIdentityChange,
@@ -12,13 +12,13 @@ import {
   runUserProfileWriteTransaction,
   type UserProfileMutationOptions,
 } from "./user-profile-mutation.js";
-import { readOIdDisplayEmail } from "./user-profile-o-id.read.js";
+import { readAurotroneIdDisplayEmail } from "./user-profile-aurotrone-id.read.js";
 import {
-  AurotroneIdInvitePlaceholderProvider,
-  AurotroneIdProfileProvider,
-  type OIdProfileDisplayMetadata,
-  type OIdUserProfileInput,
-} from "./user-profile-o-id.types.js";
+  openAuroIdInvitePlaceholderProvider,
+  openAuroIdProfileProvider,
+  type AurotroneIdProfileDisplayMetadata,
+  type AurotroneIdUserProfileInput,
+} from "./user-profile-aurotrone-id.types.js";
 import {
   insertUserProfile,
   requireResolvedUserProfileMetadataById,
@@ -32,12 +32,12 @@ import { normalizeInitialDisplayName } from "./user-profiles.js";
 import { MAX_USER_PROFILE_DISPLAY_NAME_LENGTH, type UserProfile } from "./user-profiles.types.js";
 
 function displayMetadata(email: string | null): string {
-  const metadata: OIdProfileDisplayMetadata = { kind: "o-id-display", email };
+  const metadata: AurotroneIdProfileDisplayMetadata = { kind: "aurotrone-id-display", email };
   return JSON.stringify(metadata);
 }
 
-export function ensureOIdUserProfile(
-  input: OIdUserProfileInput,
+export function ensureAurotroneIdUserProfile(
+  input: AurotroneIdUserProfileInput,
   options: UserProfileMutationOptions,
 ): UserProfile {
   const reportedName = normalizeInitialDisplayName(input.name);
@@ -57,15 +57,15 @@ export function ensureOIdUserProfile(
         kysely
           .selectFrom("user_profile_identities")
           .select(["profile_id", "verified_email_json"])
-          .where("provider", "=", AurotroneIdProfileProvider)
+          .where("provider", "=", openAuroIdProfileProvider)
           .where("subject", "=", input.accountId),
       );
       const name =
         reportedName ??
         normalizeInitialDisplayName(
-          AurotroneIdEmailDisplayName(
+          openAuroIdEmailDisplayName(
             input.email === undefined
-              ? readOIdDisplayEmail(identity?.verified_email_json ?? null)
+              ? readAurotroneIdDisplayEmail(identity?.verified_email_json ?? null)
               : email,
           ),
         );
@@ -83,7 +83,7 @@ export function ensureOIdUserProfile(
         executeSqliteQuerySync(
           db,
           kysely.insertInto("user_profile_identities").values({
-            provider: AurotroneIdProfileProvider,
+            provider: openAuroIdProfileProvider,
             subject: input.accountId,
             profile_id: profile.id,
             canonical_login: null,
@@ -101,7 +101,7 @@ export function ensureOIdUserProfile(
           kysely
             .updateTable("user_profile_identities")
             .set({ verified_email_json: metadata })
-            .where("provider", "=", AurotroneIdProfileProvider)
+            .where("provider", "=", openAuroIdProfileProvider)
             .where("subject", "=", input.accountId),
         );
       }
@@ -124,17 +124,17 @@ export function ensureOIdUserProfile(
   );
 }
 
-export type OIdLinkResult =
+export type AurotroneIdLinkResult =
   | { ok: true }
   | {
       ok: false;
       code: "owner_profile" | "profile_changed" | "linked_elsewhere" | "profile_linked";
     };
 
-export function linkOIdUserProfile(
+export function linkAurotroneIdUserProfile(
   input: { profileId: string; accountId: string; email: string | null },
   options: UserProfileMutationOptions,
-): OIdLinkResult {
+): AurotroneIdLinkResult {
   ensureUserProfilesSchema(options);
   return runUserProfileWriteTransaction(
     ({ db }) => {
@@ -154,7 +154,7 @@ export function linkOIdUserProfile(
         kysely
           .selectFrom("user_profile_identities")
           .select("profile_id")
-          .where("provider", "=", AurotroneIdProfileProvider)
+          .where("provider", "=", openAuroIdProfileProvider)
           .where("subject", "=", input.accountId),
       );
       if (holder) {
@@ -162,7 +162,7 @@ export function linkOIdUserProfile(
         if (holderId === target.id) {
           return { ok: true };
         }
-        if (!isOIdInvitePlaceholder(db, target.id)) {
+        if (!isAurotroneIdInvitePlaceholder(db, target.id)) {
           return { ok: false, code: "linked_elsewhere" };
         }
         mergeUserProfiles(db, target.id, holderId, Date.now(), options.mutation);
@@ -174,7 +174,7 @@ export function linkOIdUserProfile(
         kysely
           .selectFrom("user_profile_identities")
           .select("subject")
-          .where("provider", "=", AurotroneIdProfileProvider)
+          .where("provider", "=", openAuroIdProfileProvider)
           .where("profile_id", "=", target.id),
       );
       if (held) {
@@ -185,13 +185,13 @@ export function linkOIdUserProfile(
         db,
         kysely
           .deleteFrom("user_profile_identities")
-          .where("provider", "=", AurotroneIdInvitePlaceholderProvider)
+          .where("provider", "=", openAuroIdInvitePlaceholderProvider)
           .where("profile_id", "=", target.id),
       );
       executeSqliteQuerySync(
         db,
         kysely.insertInto("user_profile_identities").values({
-          provider: AurotroneIdProfileProvider,
+          provider: openAuroIdProfileProvider,
           subject: input.accountId,
           profile_id: target.id,
           canonical_login: null,
@@ -216,7 +216,7 @@ export function linkOIdUserProfile(
   );
 }
 
-export function unlinkOIdUserProfile(
+export function unlinkAurotroneIdUserProfile(
   input: { profileId: string },
   options: UserProfileMutationOptions,
 ): { unlinked: boolean } {
@@ -230,7 +230,7 @@ export function unlinkOIdUserProfile(
         kysely
           .selectFrom("user_profile_identities")
           .select("subject")
-          .where("provider", "=", AurotroneIdProfileProvider)
+          .where("provider", "=", openAuroIdProfileProvider)
           .where("profile_id", "=", target.id),
       );
       if (!linked) {
@@ -241,7 +241,7 @@ export function unlinkOIdUserProfile(
         db,
         kysely
           .deleteFrom("user_profile_identities")
-          .where("provider", "=", AurotroneIdProfileProvider)
+          .where("provider", "=", openAuroIdProfileProvider)
           .where("profile_id", "=", target.id),
       );
       options.mutation?.authority(target.id);
@@ -257,7 +257,7 @@ export function unlinkOIdUserProfile(
   );
 }
 
-function isOIdInvitePlaceholder(db: EngineConnection, profileId: string): boolean {
+function isAurotroneIdInvitePlaceholder(db: EngineConnection, profileId: string): boolean {
   const kysely = userProfilesDb(db);
   const marked = executeSqliteQueryTakeFirstSync(
     db,
@@ -265,7 +265,7 @@ function isOIdInvitePlaceholder(db: EngineConnection, profileId: string): boolea
       .selectFrom("user_profile_identities")
       .innerJoin("user_profiles", "user_profiles.id", "user_profile_identities.profile_id")
       .select("user_profiles.id")
-      .where("user_profile_identities.provider", "=", AurotroneIdInvitePlaceholderProvider)
+      .where("user_profile_identities.provider", "=", openAuroIdInvitePlaceholderProvider)
       .where("user_profile_identities.profile_id", "=", profileId)
       .where("user_profiles.merged_into", "is", null),
   );
@@ -277,12 +277,12 @@ function isOIdInvitePlaceholder(db: EngineConnection, profileId: string): boolea
     kysely
       .selectFrom("user_profile_identities")
       .select("subject")
-      .where("provider", "=", AurotroneIdProfileProvider)
+      .where("provider", "=", openAuroIdProfileProvider)
       .where("profile_id", "=", profileId),
   );
 }
 
-export function ensureOIdInvitePlaceholder(
+export function ensureAurotroneIdInvitePlaceholder(
   input: { name: string; role: string; reuseProfileIds: readonly string[] },
   options: UserProfileMutationOptions,
 ): UserProfile {
@@ -291,7 +291,7 @@ export function ensureOIdInvitePlaceholder(
     ({ db }) => {
       const kysely = userProfilesDb(db);
       const now = Date.now();
-      const reused = input.reuseProfileIds.find((id) => isOIdInvitePlaceholder(db, id));
+      const reused = input.reuseProfileIds.find((id) => isAurotroneIdInvitePlaceholder(db, id));
       const profile = reused
         ? requireResolvedUserProfileMetadataById(db, reused)
         : insertUserProfile(db, normalizeInitialDisplayName(input.name), now, options.mutation);
@@ -300,7 +300,7 @@ export function ensureOIdInvitePlaceholder(
         executeSqliteQuerySync(
           db,
           kysely.insertInto("user_profile_identities").values({
-            provider: AurotroneIdInvitePlaceholderProvider,
+            provider: openAuroIdInvitePlaceholderProvider,
             subject: profile.id,
             profile_id: profile.id,
             canonical_login: null,
@@ -329,14 +329,14 @@ export function ensureOIdInvitePlaceholder(
   );
 }
 
-export function deleteOIdInvitePlaceholders(
+export function deleteAurotroneIdInvitePlaceholders(
   input: { profileIds: readonly string[] },
   options: UserProfileMutationOptions,
 ): string[] {
   ensureUserProfilesSchema(options);
   return runUserProfileWriteTransaction(
     ({ db }) => {
-      const deleted = input.profileIds.filter((id) => isOIdInvitePlaceholder(db, id));
+      const deleted = input.profileIds.filter((id) => isAurotroneIdInvitePlaceholder(db, id));
       if (deleted.length === 0) {
         return [];
       }

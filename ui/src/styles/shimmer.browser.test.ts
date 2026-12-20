@@ -29,11 +29,11 @@ fixture.describe("Control UI shimmer", () => {
           await page.setContent(
             styleDocument(
               readStyles("styles/base"),
-              `<div id="reference" class="skeleton"></div><o-panel-loading-skeleton><style>${readStyles("styles/panel-loading-skeleton")}</style><div class="skeleton line"></div></o-panel-loading-skeleton>`,
+              `<div id="reference" class="skeleton"></div><aurotrone-panel-loading-skeleton><style>${readStyles("styles/panel-loading-skeleton")}</style><div class="skeleton line"></div></aurotrone-panel-loading-skeleton>`,
             ),
           );
           const result = await page.evaluate(() => {
-            const host = document.querySelector("o-panel-loading-skeleton")!;
+            const host = document.querySelector("aurotrone-panel-loading-skeleton")!;
             const child = host.querySelector(".skeleton")!;
             const probe = document.createElement("span");
             probe.style.backgroundColor = "var(--skeleton-base-raised)";

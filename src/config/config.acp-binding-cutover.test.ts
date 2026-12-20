@@ -1,8 +1,8 @@
 import { expect, it } from "vitest";
-import { OSchema } from "./zod-schema.js";
+import { AurotroneSchema } from "./zod-schema.js";
 
 it("rejects legacy channel-local ACP bindings", () => {
-  const result = OSchema.safeParse({
+  const result = AurotroneSchema.safeParse({
     channels: {
       discord: {
         guilds: {
@@ -22,7 +22,7 @@ it("rejects legacy channel-local ACP bindings", () => {
 });
 
 it("rejects ACP bindings without a concrete peer conversation", () => {
-  const result = OSchema.safeParse({
+  const result = AurotroneSchema.safeParse({
     bindings: [{ type: "acp", agentId: "coding", match: { channel: "chat-a" } }],
   });
   expect(result.success).toBe(false);

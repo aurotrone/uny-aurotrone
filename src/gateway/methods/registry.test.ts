@@ -186,7 +186,7 @@ describe("gateway method registry", () => {
       }
     };
     expectProfile(
-      "users.self talk.config talk.voice.get talk.voice.set agent chat.history sessions.list o.chat projects.list aux.approvals".split(
+      "users.self talk.config talk.voice.get talk.voice.set agent chat.history sessions.list aurotrone.chat projects.list aux.approvals".split(
         " ",
       ),
       true,

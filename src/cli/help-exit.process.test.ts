@@ -61,7 +61,7 @@ registerHooks({
 };
 
 async function createHelpProcessFixture(config?: Record<string, unknown>) {
-  const root = tempDirs.make("o-help-exit-");
+  const root = tempDirs.make("aurotrone-help-exit-");
   const stateDir = path.join(root, "state");
   const configPath = path.join(stateDir, "aurotrone.json");
   await fs.mkdir(stateDir, { recursive: true });
@@ -290,7 +290,7 @@ it("does not scaffold profile state before option validation", async () => {
   const entries = await fs.readdir(profileDir, { withFileTypes: true });
   expect(entries.map((entry) => [entry.name, entry.isDirectory()])).toEqual([["logs", true]]);
   const logs = await fs.readdir(path.join(profileDir, "logs"), { withFileTypes: true });
-  const logName = /^o-rejected--profile-\d{4}-\d{2}-\d{2}\.log$/u;
+  const logName = /^aurotrone-rejected--profile-\d{4}-\d{2}-\d{2}\.log$/u;
   expect(
     logs.filter((entry) => !entry.isFile() || !logName.test(entry.name)).map((entry) => entry.name),
   ).toEqual([]);

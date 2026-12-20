@@ -12,7 +12,7 @@ import {
   formatInvalidConfigDetails,
 } from "../config/io.invalid-config.js";
 import { loadPinnedRuntimeConfigAsync } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   createPluginCliLoadSession,
   type PluginCliCommandGroupEntry,
@@ -22,7 +22,7 @@ import {
 } from "./cli-registry-loader.js";
 import { getPluginCache } from "./plugin-cache.js";
 import { pluginRuntimeLoaderLogger as logger } from "./runtime/load-context.js";
-import type { OPluginCliRootCommandDescriptor } from "./types.js";
+import type { AurotronePluginCliRootCommandDescriptor } from "./types.js";
 
 type PluginCliRegistrationMode = "eager" | "lazy" | "metadata";
 
@@ -57,7 +57,7 @@ function findCommandByPath(program: Command, path: readonly string[]): Command |
 
 function applyMachineOutputMode(
   program: Command,
-  descriptor: OPluginCliRootCommandDescriptor,
+  descriptor: AurotronePluginCliRootCommandDescriptor,
 ): void {
   if (!descriptor.machineOutput) {
     return;
@@ -78,7 +78,7 @@ export async function registerPluginCliCommandsFromValidatedConfig(
   env?: NodeJS.ProcessEnv,
   loaderOptions?: PluginCliLoaderOptions,
   options?: RegisterPluginCliOptions,
-): Promise<OConfig> {
+): Promise<AurotroneConfig> {
   const session = options?.session ?? createPluginCliLoadSession(getPluginCache());
   try {
     const snapshot = await session.readConfig(() =>

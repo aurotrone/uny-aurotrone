@@ -5,7 +5,7 @@ import {
   createAuthProfileStoreFixture,
   createOAuthRefreshCredential,
 } from "../../agents/auth-profiles/credential-fixtures.test-support.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { withPluginMetadataSnapshotScope } from "../../plugins/current-plugin-metadata-snapshot.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
 import { createRuntimeEnv } from "../../test-utils/plugin-runtime-env.js";
@@ -21,16 +21,16 @@ const mocks = vi.hoisted(() => ({
   loadModelsConfig: vi.fn(),
   resolveAuthProfileDisplayLabel: vi.fn(({ profileId }: { profileId: string }) => profileId),
   resolveAuthStatePathForDisplayAsync: vi.fn(
-    async (agentDir: string) => `${agentDir}/o-agent.sqlite`,
+    async (agentDir: string) => `${agentDir}/aurotrone-agent.sqlite`,
   ),
-  resolveModelsTargetAgent: vi.fn((_cfg: OConfig, rawAgentId?: string) => {
+  resolveModelsTargetAgent: vi.fn((_cfg: AurotroneConfig, rawAgentId?: string) => {
     const agentId = rawAgentId ?? "main";
-    return { agentDir: `/tmp/o/agents/${agentId}`, agentId };
+    return { agentDir: `/tmp/aurotrone/agents/${agentId}`, agentId };
   }),
 }));
 
 vi.mock("../../agents/agent-scope.js", () => ({
-  resolveAgentDir: (_cfg: OConfig, agentId: string) => `/tmp/o/agents/${agentId}`,
+  resolveAgentDir: (_cfg: AurotroneConfig, agentId: string) => `/tmp/aurotrone/agents/${agentId}`,
   resolveDefaultAgentId: () => "main",
 }));
 
@@ -101,11 +101,11 @@ const block = (
 describe("modelsAuthListCommand", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.loadModelsConfig.mockReset().mockResolvedValue({} as OConfig);
+    mocks.loadModelsConfig.mockReset().mockResolvedValue({} as AurotroneConfig);
     mocks.ensureAuthProfileStore.mockReset();
     mocks.resolveAuthStatePathForDisplayAsync
       .mockReset()
-      .mockImplementation(async (agentDir: string) => `${agentDir}/o-agent.sqlite`);
+      .mockImplementation(async (agentDir: string) => `${agentDir}/aurotrone-agent.sqlite`);
   });
 
   afterEach(() => vi.restoreAllMocks());
@@ -295,9 +295,9 @@ describe("modelsAuthListCommand", () => {
 
       expect(runtime.jsonPayloads).toStrictEqual([
         {
-          agentDir: "/tmp/o/agents/main",
+          agentDir: "/tmp/aurotrone/agents/main",
           agentId: "main",
-          authStatePath: "/tmp/o/agents/main/o-agent.sqlite",
+          authStatePath: "/tmp/aurotrone/agents/main/aurotrone-agent.sqlite",
           profiles: [
             summary("openai:api-key-backup", "api_key"),
             summary("openai:user@example.com", "oauth", {
@@ -313,7 +313,7 @@ describe("modelsAuthListCommand", () => {
   );
 
   it("prints an empty profile list with the actual shared auth path", async () => {
-    const authStatePath = "/tmp/o/state/o.sqlite";
+    const authStatePath = "/tmp/aurotrone/state/aurotrone.sqlite";
     mocks.ensureAuthProfileStore.mockReturnValue({ version: 1, profiles: {} });
     mocks.resolveAuthStatePathForDisplayAsync.mockResolvedValue(authStatePath);
     const runtime = await list();
@@ -335,7 +335,7 @@ describe("modelsAuthListCommand", () => {
           },
         },
       },
-    } as OConfig;
+    } as AurotroneConfig;
     const snapshot = createPluginMetadataSnapshotFixture({
       plugins: [
         {
@@ -396,7 +396,7 @@ describe("models auth order", () => {
   }
   function expectWrite(agent: string, provider: string, ids: string[] | null) {
     expect(mocks.setAuthProfileOrder).toHaveBeenCalledWith({
-      agentDir: `/tmp/o/agents/${agent}`,
+      agentDir: `/tmp/aurotrone/agents/${agent}`,
       provider,
       order: ids,
     });

@@ -13,7 +13,7 @@ import {
   resolveConfiguredAgentDatabaseTargets,
   type SessionStoreTarget,
 } from "../config/sessions/targets.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   readDeferredPluginMigrations,
   withDeferredPluginMigrationsCurrent,
@@ -59,7 +59,7 @@ import {
   createRetainedAgentDatabaseMatcher,
   hasSqliteFileFamily,
 } from "../state/agent-deletion-discovery.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
 import { planSessionJsonlArchiveMove } from "./doctor-session-sqlite-archive.js";
 import { countLegacyTranscript } from "./doctor-session-sqlite-diagnostics.js";
 import {
@@ -83,7 +83,7 @@ export function collectRetainedTrajectoryPointers(
     const target = source.endsWith(".trajectory-path.json") && tryReadJsonSync(source);
     return (
       isRecord(target) &&
-      target.traceSchema === "o-trajectory-pointer" &&
+      target.traceSchema === "aurotrone-trajectory-pointer" &&
       typeof target.runtimeFile === "string" &&
       !fs.existsSync(transcript) &&
       !fs.existsSync(path.resolve(path.dirname(source), target.runtimeFile))
@@ -121,7 +121,7 @@ export function retireDeferredPluginSessionImport(
   if (hasRemainingSources()) {
     return;
   }
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     ({ db }) =>
       withDeferredPluginMigrationsCurrent(
         { env: params.env, expectedPending, phase: "session source retirement" },
@@ -315,7 +315,7 @@ export async function prepareRetainedSessionImport(
 }
 
 function appendRetainedIndexComparison(
-  params: { cfg: OConfig; env: NodeJS.ProcessEnv; target: SessionStoreTarget },
+  params: { cfg: AurotroneConfig; env: NodeJS.ProcessEnv; target: SessionStoreTarget },
   issues: DoctorSessionSqliteIssue[],
 ): void {
   try {
@@ -375,7 +375,7 @@ function appendRetainedIndexComparison(
 
 export async function archiveConflictingRetainedSessionSources(
   params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     env: NodeJS.ProcessEnv;
     target: SessionStoreTarget;
     activeRun?: ActiveSessionSqliteMigrationRun;

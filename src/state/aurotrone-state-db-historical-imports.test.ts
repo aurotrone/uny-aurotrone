@@ -6,16 +6,16 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import {
   seedHistoricalPlacements,
   stateV21Schema,
-} from "./o-historical-imports.test-support.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./o-state-db-contract.js";
+} from "./aurotrone-historical-imports.test-support.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
 import {
-  closeOStateDatabaseAsync,
-  repairOStateDatabaseSchema,
-} from "./o-state-db.js";
-import { withStateMigrationBackupForTest } from "./o-state-schema.test-support.js";
+  closeAurotroneStateDatabaseAsync,
+  repairAurotroneStateDatabaseSchema,
+} from "./aurotrone-state-db.js";
+import { withStateMigrationBackupForTest } from "./aurotrone-state-schema.test-support.js";
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
-afterEach(closeOStateDatabaseAsync);
+afterEach(closeAurotroneStateDatabaseAsync);
 
 function snapshot(db: DatabaseSync) {
   return {
@@ -32,7 +32,7 @@ it.each([
   ["rolls back publication failure and retries without losing historical custody", "publication"],
 ] as const)("%s", async (_name, refusal) => {
   const root = dirs.make("historical-placement-");
-  const pathname = path.join(root, "state", "o.sqlite");
+  const pathname = path.join(root, "state", "aurotrone.sqlite");
   fs.mkdirSync(path.dirname(pathname), { recursive: true });
   const options = {
     path: pathname,
@@ -59,7 +59,7 @@ it.each([
     const shape = db
       .prepare("SELECT sql FROM sqlite_schema WHERE name='worker_session_placements'")
       .get();
-    expect(repairOStateDatabaseSchema(options).warnings.join("\n")).toContain(
+    expect(repairAurotroneStateDatabaseSchema(options).warnings.join("\n")).toContain(
       refusal === "claim" ? "retains a worker turn claim" : "fixture publication refusal",
     );
     expect(snapshot(db)).toEqual(before);
@@ -70,7 +70,7 @@ it.each([
     expect(db.prepare("SELECT schema_version FROM schema_meta").get()?.schema_version).toBe(21);
     if (refusal === "publication") {
       db.exec("DROP TRIGGER refuse_publication");
-      expect(repairOStateDatabaseSchema(options).warnings).toEqual([]);
+      expect(repairAurotroneStateDatabaseSchema(options).warnings).toEqual([]);
       const after = snapshot(db);
       expect(after).toEqual({ ...before, placements: expect.any(Array) });
       expect(after.placements).toHaveLength(before.placements.length);

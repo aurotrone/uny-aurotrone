@@ -1,7 +1,7 @@
-import type { OPluginApi, OPluginToolContext } from "o/plugin-sdk/core";
+import type { AurotronePluginApi, AurotronePluginToolContext } from "aurotrone/plugin-sdk/core";
 
 export function registeredCodexTools(
-  register: { mock: { calls: Parameters<OPluginApi["registerTool"]>[] } },
+  register: { mock: { calls: Parameters<AurotronePluginApi["registerTool"]>[] } },
   name?: string,
 ) {
   const registration = register.mock.calls.find(([, options]) =>
@@ -19,7 +19,7 @@ export function registeredCodexTools(
   return {
     factory,
     options: registration?.[1],
-    create(context: OPluginToolContext = {}) {
+    create(context: AurotronePluginToolContext = {}) {
       const tools = factory.create({
         ...context,
         assertInvocationCurrent: context.assertInvocationCurrent ?? (() => {}),

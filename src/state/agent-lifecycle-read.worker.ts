@@ -3,8 +3,8 @@ import type { EngineConnection } from "../infra/sql-connection.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import { agentProvenanceFromRow } from "./agent-provenance.kernel.js";
 import type { AgentProvenance } from "./agent-provenance.types.js";
-import { tableExists } from "./o-state-db-schema-helpers.js";
-import type { DB } from "./o-state-db.generated.js";
+import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
+import type { DB } from "./aurotrone-state-db.generated.js";
 import type { WorkerOperationHandlers } from "./worker-operation-registry.js";
 
 export type AgentLifecycleStoreFacts = {

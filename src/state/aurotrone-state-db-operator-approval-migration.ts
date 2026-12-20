@@ -2,8 +2,8 @@ import type { DatabaseSync } from "node:sqlite";
 import { getAdmittedSqliteSchemaFacts } from "../infra/sqlite-schema-facts.js";
 import { SqliteSchemaMismatchError } from "../infra/sqlite-schema-issues.js";
 import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.js";
-import { tableExists } from "./o-state-db-schema-helpers.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "./o-state-schema.js";
+import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "./aurotrone-state-schema.js";
 
 const COLUMNS = [
   "approval_id",

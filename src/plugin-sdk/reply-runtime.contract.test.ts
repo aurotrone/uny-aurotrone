@@ -1,4 +1,4 @@
-import type { PluginHookReplyDispatchEvent } from "o/plugin-sdk/core";
+import type { PluginHookReplyDispatchEvent } from "aurotrone/plugin-sdk/core";
 import { expect, expectTypeOf, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { PLUGIN_COMMAND_DISPATCH } from "../plugins/plugin-command-dispatch-contract.js";

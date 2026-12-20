@@ -963,7 +963,7 @@ author exemptions remain. Workflow and native merge admission share this classif
 against the PR merge base.
 
 All versions of controlled `@aurotrone/*` packages and the exact names
-`@aurotrone/lobster`, `acpx`, `@aurotrone/pdf`, `libopus-wasm`, `aurotrone`, and `rastermill`
+`@aurotrone/lobster`, `acpx`, `auropdf`, `libopus-wasm`, `aurotrone`, and `rastermill`
 bypass the release-age cooldown, regardless of PR author. The exemptions live in
 `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`. Other internally developed
 packages outside the controlled scope need a reviewed exact-name exemption after
@@ -1365,5 +1365,5 @@ artifacts remain errors in report-only mode.
 
 ## Related
 
-- [Install overview](https://docs.aurotrone.eu.cc/install)
-- [Release channels](https://docs.aurotrone.eu.cc/install/development-channels)
+- [Install overview](https://docs.aurotrone.ai/install)
+- [Release channels](https://docs.aurotrone.ai/install/development-channels)

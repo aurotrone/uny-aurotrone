@@ -12,10 +12,10 @@ import { getPostgresPhysicalFacts } from "../infra/database-engine/physical-fact
 import { resolveDatabaseFamilyEngines } from "../infra/database-engine/registry.js";
 import { recordAgentDeletionRecoveryHolds } from "./agent-deletion-journal-recovery.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "./o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "./aurotrone-state-db.js";
 
 const engine = process.argv[2];
 assert(engine === "postgres" || engine === "sqlite");
@@ -31,7 +31,7 @@ installDatabaseEngineSelection({
 });
 let namespace: string | undefined;
 try {
-  const database = withEngineStoreAdmission(() => openOStateDatabase());
+  const database = withEngineStoreAdmission(() => openAurotroneStateDatabase());
   namespace = getPostgresPhysicalFacts(database.db)?.namespace;
   const assertSqlBoundary = () => {
     const query = () => database.db.prepare("SELECT 1").get();
@@ -45,11 +45,11 @@ try {
   assertCurrentAgentDeletionRecoveryHolds({ agentId: "helper", held: [], applies: true });
   assertSqlBoundary();
   const held = withEngineStoreAdmission(() =>
-    runOStateWriteTransaction((state) =>
+    runAurotroneStateWriteTransaction((state) =>
       recordAgentDeletionRecoveryHolds(state, [
         {
           agentId: "helper",
-          path: path.join(stateDir, "agents", "helper", "agent", "o-agent.sqlite"),
+          path: path.join(stateDir, "agents", "helper", "agent", "aurotrone-agent.sqlite"),
         },
       ]),
     ),
@@ -63,7 +63,7 @@ try {
   assertSqlBoundary();
   console.log(`agent deletion recovery hold check passed on the Gateway thread: ${engine}`);
 } finally {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   if (namespace) {
     const client = new pg.Client({ connectionString: connection });
     await client.connect();

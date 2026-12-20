@@ -1,6 +1,6 @@
 import path from "node:path";
-import { resolveTimerTimeoutMs } from "o/plugin-sdk/number-runtime";
-import { runUtf8CommandWithTimeout } from "o/plugin-sdk/process-runtime";
+import { resolveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
+import { runUtf8CommandWithTimeout } from "aurotrone/plugin-sdk/process-runtime";
 import {
   appendQaChildOutput,
   createQaChildOutputCapture,

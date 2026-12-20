@@ -1,13 +1,13 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import type { preparePublishedModelRuntimeChoice } from "../../agents/model-runtime-choice.js";
 import { getRuntimeConfigWriteApplication } from "../../config/runtime-write-application.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { callAgentHandler } from "./agents-mutate.test-support.js";
 import { expectRpcError, expectRpcResult } from "./rpc-response.test-support.js";
 
 const fixture = vi.hoisted(() => {
-  const config: OConfig = {};
+  const config: AurotroneConfig = {};
   return {
     config,
     beforeWrite: () => {},
@@ -18,7 +18,7 @@ const fixture = vi.hoisted(() => {
 vi.mock("../../config/config.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../config/config.js")>()),
   mutateConfigFileWithRetry: async (params: {
-    mutate: (draft: OConfig) => Promise<void>;
+    mutate: (draft: AurotroneConfig) => Promise<void>;
     writeOptions?: { assertConfigPathForWrite?: () => void };
   }) => {
     const draft = structuredClone(fixture.config);

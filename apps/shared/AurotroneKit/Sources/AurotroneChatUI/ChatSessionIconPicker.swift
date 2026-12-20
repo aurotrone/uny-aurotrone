@@ -1,11 +1,11 @@
 #if os(macOS)
-import OProtocol
+import AurotroneProtocol
 import SwiftUI
 
 struct ChatSessionIconPicker: View {
-    let session: OChatSessionEntry
-    let connection: OSessionMenuConnection
-    let viewModel: OChatViewModel
+    let session: AurotroneChatSessionEntry
+    let connection: AurotroneSessionMenuConnection
+    let viewModel: AurotroneChatViewModel
     @Environment(\.dismiss) private var dismiss
     @State private var custom = ""
     @State private var error: String?
@@ -17,19 +17,19 @@ struct ChatSessionIconPicker: View {
     private let emoji = ["🦞", "🚀", "🐛", "✅", "🔥", "📦", "🧪", "📝", "🔍", "⚡", "🎯"]
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Icon & color").font(OChatTypography.headline)
-            OSessionColorMenu(color: self.selectedColor) {
+            Text("Icon & color").font(AurotroneChatTypography.headline)
+            AurotroneSessionColorMenu(color: self.selectedColor) {
                 self.save(["color": $0.map(AnyCodable.init) ?? .init(NSNull())])
             }
             LazyVGrid(columns: Array(repeating: GridItem(.fixed(38)), count: 6)) {
                 ForEach(self.emoji, id: \.self) { emoji in
                     Button(emoji) { self.save(["icon": .init(emoji)]) }.font(.title2)
-                        .tint(self.selectedIcon == emoji ? OChatTheme.accent : .primary)
+                        .tint(self.selectedIcon == emoji ? AurotroneChatTheme.accent : .primary)
                 }
                 ForEach(ChatSessionSidebarRowFacts.iconGlyphs, id: \.0) { glyph in
                     Button { self.save(["icon": .init(glyph.0)]) } label: { Image(systemName: glyph.1) }
                         .accessibilityLabel(glyph.0)
-                        .tint(self.selectedIcon == glyph.0 ? OChatTheme.accent : .primary)
+                        .tint(self.selectedIcon == glyph.0 ? AurotroneChatTheme.accent : .primary)
                 }
                 Button { self.save(["icon": .init(NSNull())]) } label: { Image(systemName: "xmark.circle") }
                     .accessibilityLabel("No icon")
@@ -40,7 +40,7 @@ struct ChatSessionIconPicker: View {
                 }
                 .disabled(!Self.acceptsCustomEmoji(self.custom))
             }
-            if let error { Text(error).foregroundStyle(OChatTheme.danger) }
+            if let error { Text(error).foregroundStyle(AurotroneChatTheme.danger) }
             HStack {
                 Button("Reset appearance") { self.save(["icon": .init(NSNull()), "color": .init(NSNull())])
                 }
@@ -48,7 +48,7 @@ struct ChatSessionIconPicker: View {
                 Button("Done") { self.dismiss() }.keyboardShortcut(.cancelAction)
             }
         }
-        .font(OChatTypography.body)
+        .font(AurotroneChatTypography.body)
         .padding(20)
         .frame(width: 320)
         .disabled(self.saving)
@@ -69,7 +69,7 @@ struct ChatSessionIconPicker: View {
         Task {
             defer { self.saving = false }
             do {
-                try await self.connection.request(OChatGatewayRequests.sessionMenu(
+                try await self.connection.request(AurotroneChatGatewayRequests.sessionMenu(
                     "sessions.patch", session: self.session, fields: fields))
                 self.error = nil
                 if let color = fields["color"] { self.selectedColor = color.value as? String }

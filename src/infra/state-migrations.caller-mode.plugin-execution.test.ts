@@ -3,19 +3,19 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 let { clearPluginDoctorContractRegistryCache } =
   await import("../plugins/doctor-contract-registry.test-fixtures.js");
 let { writePersistedInstalledPluginIndex } =
   await import("../plugins/installed-plugin-index-store-write.js");
 let { EMPTY_LEGACY_SESSION_SURFACES } = await import("../plugins/legacy-session-surfaces.types.js");
 let pluginSetupModule = await import("../plugins/plugin-setup-module.js");
-let { closeOAgentDatabasesAsync } = await import("../state/o-agent-db-lifecycle.js");
-let { closeOAgentDatabasesForTest } = await import("../state/o-agent-db.js");
-let stateDatabase = await import("../state/o-state-db.js");
-let { resolveOStateSqlitePath } = await import("../state/o-state-db.paths.js");
+let { closeAurotroneAgentDatabasesAsync } = await import("../state/aurotrone-agent-db-lifecycle.js");
+let { closeAurotroneAgentDatabasesForTest } = await import("../state/aurotrone-agent-db.js");
+let stateDatabase = await import("../state/aurotrone-state-db.js");
+let { resolveAurotroneStateSqlitePath } = await import("../state/aurotrone-state-db.paths.js");
 let { withStateMigrationBackupForTest } =
-  await import("../state/o-state-schema.test-support.js");
+  await import("../state/aurotrone-state-schema.test-support.js");
 import { createTrackedTempDirs } from "../test-utils/tracked-temp-dirs.js";
 let { readDeferredPluginMigrations, recordDeferredPluginMigrations } =
   await import("./deferred-plugin-migrations.js");
@@ -30,8 +30,8 @@ let { byId, createMigrationFixture, writeFixtureFile } =
   await import("./state-migrations.shard-fixture.test-support.js");
 
 async function reloadStateDirFixtureGraph() {
-  await closeOAgentDatabasesAsync();
-  await stateDatabase.closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await stateDatabase.closeAurotroneStateDatabaseAsync();
   vi.resetModules();
   ({ clearPluginDoctorContractRegistryCache } =
     await import("../plugins/doctor-contract-registry.test-fixtures.js"));
@@ -39,12 +39,12 @@ async function reloadStateDirFixtureGraph() {
     await import("../plugins/installed-plugin-index-store-write.js"));
   ({ EMPTY_LEGACY_SESSION_SURFACES } = await import("../plugins/legacy-session-surfaces.types.js"));
   pluginSetupModule = await import("../plugins/plugin-setup-module.js");
-  ({ closeOAgentDatabasesAsync } = await import("../state/o-agent-db-lifecycle.js"));
-  ({ closeOAgentDatabasesForTest } = await import("../state/o-agent-db.js"));
-  stateDatabase = await import("../state/o-state-db.js");
-  ({ resolveOStateSqlitePath } = await import("../state/o-state-db.paths.js"));
+  ({ closeAurotroneAgentDatabasesAsync } = await import("../state/aurotrone-agent-db-lifecycle.js"));
+  ({ closeAurotroneAgentDatabasesForTest } = await import("../state/aurotrone-agent-db.js"));
+  stateDatabase = await import("../state/aurotrone-state-db.js");
+  ({ resolveAurotroneStateSqlitePath } = await import("../state/aurotrone-state-db.paths.js"));
   ({ withStateMigrationBackupForTest } =
-    await import("../state/o-state-schema.test-support.js"));
+    await import("../state/aurotrone-state-schema.test-support.js"));
   ({ readDeferredPluginMigrations, recordDeferredPluginMigrations } =
     await import("./deferred-plugin-migrations.js"));
   ({ expectBlockedTailInPlanOrder, expectPlanReceiptDescriptorsToMatch } =
@@ -66,7 +66,7 @@ function pluginConfig(
   id: string,
   root?: string,
   entry: { enabled: boolean; config?: Record<string, unknown> } = { enabled: true },
-): OConfig {
+): AurotroneConfig {
   return { plugins: { ...(root ? { load: { paths: [root] } } : {}), entries: { [id]: entry } } };
 }
 
@@ -78,7 +78,7 @@ function writePlugin(
   packageInfo = { name: `@aurotrone/${id}`, version: "0.0.0-test" },
 ) {
   fs.mkdirSync(root, { recursive: true });
-  writeJson(path.join(root, "o.plugin.json"), {
+  writeJson(path.join(root, "aurotrone.plugin.json"), {
     id,
     configSchema: {},
     doctorContract: {
@@ -123,7 +123,7 @@ type ActionFixture = [
 const tempDirs = createTrackedTempDirs();
 
 async function makeFixture() {
-  const root = await tempDirs.make("o-doctor-caller-execution-");
+  const root = await tempDirs.make("aurotrone-doctor-caller-execution-");
   const fixture = createMigrationFixture(root, {
     copied: false,
     bundledPluginsDir: path.resolve("extensions"),
@@ -137,10 +137,10 @@ async function makeFixture() {
 }
 
 afterEach(async () => {
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
-  await stateDatabase.closeOStateDatabaseAsync();
-  stateDatabase.closeOStateDatabaseForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
+  await stateDatabase.closeAurotroneStateDatabaseAsync();
+  stateDatabase.closeAurotroneStateDatabaseForTest();
   await tempDirs.cleanup();
   vi.restoreAllMocks();
 });
@@ -162,7 +162,7 @@ describe("legacy state migration caller plugin execution", () => {
       const pluginRoot = path.join(bundledRoot, "surprise-owner");
       const mutationPath = path.join(fixture.root, "unplanned-migration-ran");
       fs.mkdirSync(pluginRoot, { recursive: true });
-      writeJson(path.join(pluginRoot, "o.plugin.json"), {
+      writeJson(path.join(pluginRoot, "aurotrone.plugin.json"), {
         id: "surprise-owner",
         configSchema: { type: "object", additionalProperties: false, properties: {} },
         doctorContract: {
@@ -207,7 +207,7 @@ export const stateMigrations = ${JSON.stringify(runtimeIds)}.map((id) => ({
         refusal: { code: "blocked-by-prior-refusal" },
       });
 
-      const cfg: OConfig = runtimeIds ? {} : { agents: { entries: { main: {} } } };
+      const cfg: AurotroneConfig = runtimeIds ? {} : { agents: { entries: { main: {} } } };
       const legacyAgentFile = path.join(fixture.stateDir, "agent", "settings.json");
       if (!runtimeIds) {
         writeJson(fixture.configPath, cfg);
@@ -455,7 +455,7 @@ export const stateMigrations = ${JSON.stringify(runtimeIds)}.map((id) => ({
           },
           { stateDir: legacyStateDir },
         );
-        await stateDatabase.closeOStateDatabaseAsync();
+        await stateDatabase.closeAurotroneStateDatabaseAsync();
       }
       const actions: ActionFixture[] = [
         ["relocated-action", markerPath, "migrated relocated action", { phase }],
@@ -490,7 +490,7 @@ export const stateMigrations = ${JSON.stringify(runtimeIds)}.map((id) => ({
         delete env.AUROTRONE_CONFIG_PATH;
       }
       if (historicalSchema) {
-        const databasePath = resolveOStateSqlitePath({
+        const databasePath = resolveAurotroneStateSqlitePath({
           ...env,
           AUROTRONE_STATE_DIR: legacyStateDir,
         });
@@ -499,7 +499,7 @@ export const stateMigrations = ${JSON.stringify(runtimeIds)}.map((id) => ({
         try {
           database.exec(
             fs.readFileSync(
-              new URL("../../test/fixtures/sqlite/o-state-schema-v1.sql", import.meta.url),
+              new URL("../../test/fixtures/sqlite/aurotrone-state-schema-v1.sql", import.meta.url),
               "utf8",
             ),
           );
@@ -522,8 +522,8 @@ export const stateMigrations = ${JSON.stringify(runtimeIds)}.map((id) => ({
       }
       clearPluginDoctorContractRegistryCache();
       if (legacyRoot && fromInstallIndex) {
-        const prepare = stateDatabase.prepareOStateDatabaseSchema;
-        vi.spyOn(stateDatabase, "prepareOStateDatabaseSchema").mockImplementation(
+        const prepare = stateDatabase.prepareAurotroneStateDatabaseSchema;
+        vi.spyOn(stateDatabase, "prepareAurotroneStateDatabaseSchema").mockImplementation(
           (options, mode) =>
             withStateMigrationBackupForTest(options ?? {}, () => prepare(options, mode)),
         );
@@ -637,7 +637,7 @@ export const stateMigrations = ${JSON.stringify(runtimeIds)}.map((id) => ({
     expect(detected.pluginPlans?.hasLegacy).toBe(true);
     const disabledConfig = pluginConfig(pluginId, pluginRoot, { enabled: false, config: settings });
     fs.writeFileSync(fixture.configPath, JSON.stringify(disabledConfig));
-    const migrate = (config: OConfig) =>
+    const migrate = (config: AurotroneConfig) =>
       runLegacyStateMigrations({
         detected,
         config,

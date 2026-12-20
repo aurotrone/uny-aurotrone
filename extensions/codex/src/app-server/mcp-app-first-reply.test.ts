@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { AgentHarnessSessionPreparationV1 } from "o/plugin-sdk/codex-mcp-projection";
+import type { AgentHarnessSessionPreparationV1 } from "aurotrone/plugin-sdk/codex-mcp-projection";
 import { expect, it, vi } from "vitest";
 import * as bindingConnection from "./binding-connection.js";
 import {

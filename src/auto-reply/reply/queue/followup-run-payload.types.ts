@@ -13,7 +13,7 @@ import type { InboundEventKind } from "../../../channels/inbound-event/kind.js";
 import type { ChannelAdmissionEvidence } from "../../../channels/message-access/admission-evidence.types.js";
 import type { PrepareAssistantTranscriptMessage } from "../../../config/sessions/transcript-assistant-delivery.js";
 import type { ReplyToMode } from "../../../config/types.base.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import type { CronCreatorAuthorityRunScope as CronCreatorAuthorityCapability } from "../../../gateway/cron-creator-authority-grant.types.js";
 import type { GatewayLocalUserIngress } from "../../../gateway/local-user-ingress.js";
 import type { MediaFact } from "../../../media/media-facts.js";
@@ -53,7 +53,7 @@ export type {
 } from "../../get-reply-options.types.js";
 
 export type FollowupRunPayload = ReplyCallbackCustodyBinding & {
-  readAdmissionConfig?: () => OConfig;
+  readAdmissionConfig?: () => AurotroneConfig;
   personalBootstrapEligible?: boolean;
   prompt: string;
   sourceTurnId?: string;
@@ -141,7 +141,7 @@ export type FollowupRunPayload = ReplyCallbackCustodyBinding & {
     traceAuthorized?: boolean;
     traceLevelOverride?: TraceLevel;
     sessionFile: string;
-    config: OConfig;
+    config: AurotroneConfig;
     provider: string;
     model: string;
     requestedRouteResolution?: ModelFallbackRouteResolution;

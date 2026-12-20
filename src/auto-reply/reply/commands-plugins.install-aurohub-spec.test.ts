@@ -54,7 +54,7 @@ vi.mock("../../plugins/management-service.js", async (importOriginal) => ({
   refreshManagedPluginMetadata: () => committedPluginMetadata(mocks.persist.mock.lastCall?.[0]),
 }));
 
-const workspaceHarness = createCommandWorkspaceHarness("o-command-plugins-aurohub-");
+const workspaceHarness = createCommandWorkspaceHarness("aurotrone-command-plugins-aurohub-");
 
 function runAuroHubCommand(commandBodyNormalized: string, workspaceDir: string) {
   return handlePluginsCommand(
@@ -99,7 +99,7 @@ it.each([false, true])(
       });
       return params.snapshot.config;
     });
-    await withTempHome("o-command-plugins-owner-", async () => {
+    await withTempHome("aurotrone-command-plugins-owner-", async () => {
       const workspaceDir = await workspaceHarness.createWorkspace();
       const result = withPluginRuntimeGatewayRequestScope(
         {
@@ -123,7 +123,7 @@ it.each([false, true])(
 it.each(["aurohub:", "aurohub:demo@"])(
   "rejects malformed source %s before installer side effects",
   async (raw) => {
-    await withTempHome("o-command-plugins-home-", async () => {
+    await withTempHome("aurotrone-command-plugins-home-", async () => {
       const workspaceDir = await workspaceHarness.createWorkspace();
       const result = await runAuroHubCommand(`/plugins install ${raw} --force`, workspaceDir);
 
@@ -137,7 +137,7 @@ it.each(["aurohub:", "aurohub:demo@"])(
 it("requires capability consent and names the declared capabilities before installing", async () => {
   mocks.hub.mockResolvedValue(auroHubInstallResult("aurohub-demo", "@aurotrone/aurohub-demo", true));
 
-  await withTempHome("o-command-plugins-home-", async () => {
+  await withTempHome("aurotrone-command-plugins-home-", async () => {
     const workspaceDir = await workspaceHarness.createWorkspace();
     const result = await runAuroHubCommand(
       "/plugins install aurohub:@aurotrone/aurohub-demo@1.2.3",

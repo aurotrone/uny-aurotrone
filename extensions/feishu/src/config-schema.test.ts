@@ -1,4 +1,4 @@
-import { validateJsonSchemaValue } from "o/plugin-sdk/json-schema-runtime";
+import { validateJsonSchemaValue } from "aurotrone/plugin-sdk/json-schema-runtime";
 import { describe, expect, it } from "vitest";
 import { feishuPlugin } from "../channel-plugin-api.js";
 import { FeishuConfigSchema } from "./config-schema.js";

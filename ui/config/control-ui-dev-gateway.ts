@@ -28,7 +28,7 @@ export function createControlUiDevGateway(
   }
   url.protocol = url.protocol === "https:" || url.protocol === "wss:" ? "wss:" : "ws:";
   const gatewayUrl = url.href.replace(/\/$/u, "");
-  const proxyPath = `/__o_dev_gateway__/${encodeURIComponent(gatewayUrl)}`;
+  const proxyPath = `/__aurotrone_dev_gateway__/${encodeURIComponent(gatewayUrl)}`;
   url.protocol = url.protocol === "wss:" ? "https:" : "http:";
   return {
     gateway: { gatewayUrl, proxyPath },

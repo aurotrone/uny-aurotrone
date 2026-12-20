@@ -2,10 +2,10 @@ import path from "node:path";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { runManagedCommand } from "../../scripts/lib/managed-child-process.mts";
 import { DEFAULT_VITEST_TEST_TIMEOUT_MS } from "../../test/vitest/vitest.timeouts.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { runCliProcessChild } from "./cli-process-child.test-helpers.js";
 
-let original: Awaited<ReturnType<typeof createOTestState>>;
+let original: Awaited<ReturnType<typeof createAurotroneTestState>>;
 
 function childOptions(script: string, env: NodeJS.ProcessEnv = process.env) {
   return {
@@ -21,7 +21,7 @@ function childOptions(script: string, env: NodeJS.ProcessEnv = process.env) {
 }
 
 beforeAll(async () => {
-  original = await createOTestState({
+  original = await createAurotroneTestState({
     label: "plugin-update-preview-original",
     applyEnv: false,
     env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined, NODE_NO_WARNINGS: "1" },
@@ -73,9 +73,9 @@ import { ExitError } from "./src/runtime.ts";
 import { enableConsoleCapture } from "./src/logging/console.ts";
 import { flushLogger } from "./src/logging/logger.ts";
 import { listDirectoryTreeStrictSync } from "./src/infra/directory-walk.ts";
-import { closeOStateDatabaseAsync } from "./src/state/o-state-db.ts";
-import { resolveOStateSqlitePath } from "./src/state/o-state-db.paths.ts";
-import { withOTestState } from "./src/test-utils/o-test-state.ts";
+import { closeAurotroneStateDatabaseAsync } from "./src/state/aurotrone-state-db.ts";
+import { resolveAurotroneStateSqlitePath } from "./src/state/aurotrone-state-db.paths.ts";
+import { withAurotroneTestState } from "./src/test-utils/aurotrone-test-state.ts";
 import { registerPluginsCli } from "./src/cli/plugins-cli.ts";
 import { registerHooksCli } from "./src/cli/hooks-cli.ts";
 import { runPluginUpdateCommand } from "./src/cli/plugins-update-command.ts";
@@ -97,7 +97,7 @@ const options = {
   env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined, NODE_NO_WARNINGS: "1" },
 };
 const original = ${JSON.stringify({ stateDir: original.stateDir, configPath: original.configPath })};
-await withOTestState(options, async (copied) => {
+await withAurotroneTestState(options, async (copied) => {
   fs.cpSync(original.stateDir, copied.stateDir, { recursive: true });
   assert.deepEqual(fs.readFileSync(copied.configPath), fs.readFileSync(original.configPath));
   const invalid = ${JSON.stringify(entrypoint)}.startsWith("invalid");
@@ -116,7 +116,7 @@ await withOTestState(options, async (copied) => {
   fs.writeFileSync(logPath, logBytes);
   const before = stateBytes(copied.stateDir);
   const inspectionPath = copied.path("health-inspection.sqlite");
-  fs.copyFileSync(resolveOStateSqlitePath(copied.env), inspectionPath);
+  fs.copyFileSync(resolveAurotroneStateSqlitePath(copied.env), inspectionPath);
   const inspection = new DatabaseSync(inspectionPath, { readOnly: true });
   try {
     assert.deepEqual(
@@ -153,7 +153,7 @@ await withOTestState(options, async (copied) => {
   } else {
     await runPluginUpdateCommand({ ids: [], opts: { all: true, dryRun: true } });
   }
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   await flushLogger();
   assert.equal(fs.readFileSync(logPath, "utf8"), logBytes, "preview changed configured log");
   assert.deepEqual(stateBytes(copied.stateDir), before, "preview changed copied state");

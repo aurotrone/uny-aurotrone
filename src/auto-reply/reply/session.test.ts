@@ -10,7 +10,7 @@ import { recordInboundSession } from "../../channels/session.js";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-  type OConfig,
+  type AurotroneConfig,
 } from "../../config/config.js";
 import type { InternalSessionEntry as SessionEntry } from "../../config/sessions.js";
 import {
@@ -47,7 +47,7 @@ import { createReplyOperation } from "../../sessions/session-controller.js";
 import { beginSessionEffect } from "../../sessions/session-controller.lifecycle.js";
 import { isSessionRunActiveForKey } from "../../sessions/session-controller.queries.js";
 import { listSessionStateEventsSince } from "../../sessions/session-state-events.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.js";
 import {
   createChannelTestPluginBase,
   createTestRegistry,
@@ -123,7 +123,7 @@ afterAll(() => {
   Error.stackTraceLimit = previousStackTraceLimit;
 });
 
-const suiteRoot = useSessionStoreTempDirs(afterAll, "o-session-suite-").make();
+const suiteRoot = useSessionStoreTempDirs(afterAll, "aurotrone-session-suite-").make();
 let suiteCase = 0;
 
 async function makeCaseDir(prefix: string): Promise<string> {
@@ -149,7 +149,7 @@ describe("resolveReplySessionPreprocessingState", () => {
 
   function resolvePreprocessingState(storePath: string) {
     return resolveReplySessionPreprocessingState({
-      cfg: { session: { store: storePath } } as OConfig,
+      cfg: { session: { store: storePath } } as AurotroneConfig,
       ctx: finalizeInboundContext(telegramTurn(sessionKey, "<media:audio>", "media-preflight")),
     });
   }
@@ -166,7 +166,7 @@ describe("resolveReplySessionPreprocessingState", () => {
       },
     ],
   ] as const)("rejects a reserved %s before preprocessing", async (_label, entry) => {
-    const storePath = await makeStorePath(`o-media-preflight-invalid-${_label}-`);
+    const storePath = await makeStorePath(`aurotrone-media-preflight-invalid-${_label}-`);
     await writeSessionStoreFast(storePath, entry ? { [sessionKey]: entry } : {});
 
     await expect(resolvePreprocessingState(storePath)).rejects.toThrow();
@@ -270,7 +270,7 @@ describe("initSessionState guarded initialization", () => {
   registerSessionInitializationAdmissionTests({ makeStorePath });
 
   it("reuses unchanged initialization without losing related entries or later in-process updates", async () => {
-    const storePath = await makeStorePath("o-session-accepted-activity-");
+    const storePath = await makeStorePath("aurotrone-session-accepted-activity-");
     const sessionKey = "agent:main:dashboard:accepted-activity";
     const sessionId = "accepted-activity";
     const storedParentKey = "agent:main:dashboard:stored-parent";
@@ -287,7 +287,7 @@ describe("initSessionState guarded initialization", () => {
       [modelParentKey]: { sessionId: "model-parent", updatedAt: at, modelOverride: "test-model" },
     });
     const params = {
-      cfg: { session: { store: storePath } } as OConfig,
+      cfg: { session: { store: storePath } } as AurotroneConfig,
       ctx: {
         Body: "hello",
         SessionKey: sessionKey,
@@ -330,13 +330,13 @@ describe("initSessionState guarded initialization", () => {
   it.each(["session", "key", "reset"] as const)(
     "does not reuse accepted activity after a %s change",
     async (change) => {
-      const storePath = await makeStorePath("o-session-replaced-activity-");
+      const storePath = await makeStorePath("aurotrone-session-replaced-activity-");
       const sessionKey = "agent:main:dashboard:replaced-activity";
       const sessionId = "replaced-activity";
       const at = Date.now() - 1_000;
       await seedSession(storePath, sessionKey, { sessionId, updatedAt: at, lastInteractionAt: at });
       const initialized = await initSessionState({
-        cfg: { session: { store: storePath } } as OConfig,
+        cfg: { session: { store: storePath } } as AurotroneConfig,
         ctx: {
           Body: change === "reset" ? "/new" : "hello",
           SessionKey: sessionKey,
@@ -358,12 +358,12 @@ describe("initSessionState guarded initialization", () => {
   );
 
   it("pins an admitted non-default-agent incognito session to its process-local store", async () => {
-    const stateDir = await makeCaseDir("o-session-incognito-init-");
+    const stateDir = await makeCaseDir("aurotrone-session-incognito-init-");
     await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
       const agentId = "work";
       const sessionId = "incognito-work-session";
       const sessionKey = "agent:work:dashboard:incognito-work-session";
-      const storePath = resolveIncognitoOAgentSqlitePath({ agentId });
+      const storePath = resolveIncognitoAurotroneAgentSqlitePath({ agentId });
       await upsertSessionEntryCore(
         { agentId, sessionKey, storePath },
         { sessionId, incognito: true, updatedAt: Date.now() },
@@ -375,7 +375,7 @@ describe("initSessionState guarded initialization", () => {
             cfg: {
               agents: { entries: { main: {}, [agentId]: {} } },
               session: { store: path.join(stateDir, "durable", "{agentId}", "sessions.json") },
-            } as OConfig,
+            } as AurotroneConfig,
             ctx: {
               Body: "hello from incognito webchat",
               Provider: "webchat",
@@ -399,7 +399,7 @@ describe("initSessionState guarded initialization", () => {
   });
 
   it("rejects inbound work for an archived session", async () => {
-    const storePath = await makeStorePath("o-session-init-archived-");
+    const storePath = await makeStorePath("aurotrone-session-init-archived-");
     const sessionKey = "agent:main:telegram:chat:archived";
     await seedSession(storePath, sessionKey, {
       sessionId: "archived-session",
@@ -413,7 +413,7 @@ describe("initSessionState guarded initialization", () => {
           Body: "blocked while archived",
           SessionKey: sessionKey,
         },
-        cfg: { session: { store: storePath } } as OConfig,
+        cfg: { session: { store: storePath } } as AurotroneConfig,
       }),
     ).rejects.toMatchObject({
       name: "SessionWorkStartError",
@@ -425,7 +425,7 @@ describe("initSessionState guarded initialization", () => {
   });
 
   it("waits for real settlement when reply cancellation throws after committing abort", async () => {
-    const storePath = await makeStorePath("o-session-init-reset-cancel-failure-");
+    const storePath = await makeStorePath("aurotrone-session-init-reset-cancel-failure-");
     const sessionKey = "agent:main:matrix:channel:cancel-failure";
     const sessionId = "committed-reset-session";
     await seedSession(storePath, sessionKey, {
@@ -458,7 +458,7 @@ describe("initSessionState guarded initialization", () => {
           Provider: "matrix",
           Surface: "matrix",
         },
-        cfg: { session: { store: storePath, idleMinutes: 999 } } as OConfig,
+        cfg: { session: { store: storePath, idleMinutes: 999 } } as AurotroneConfig,
         commandAuthorized: true,
       });
       await cancellationAttempted.promise;
@@ -487,11 +487,11 @@ describe("initSessionState runtime policy key", () => {
       expected: "agent:main:main",
     },
   ] as const)("fixes the policy key once for $name", async ({ ctx, expected }) => {
-    const root = await makeCaseDir("o-runtime-policy-key-");
+    const root = await makeCaseDir("aurotrone-runtime-policy-key-");
     const cfg = {
       agents: { defaults: { sandbox: { mode: "non-main" } } },
       session: { store: path.join(root, "sessions.json") },
-    } as OConfig;
+    } as AurotroneConfig;
     const result = await initSessionState({
       ctx: { Body: "hello", SessionKey: "agent:main:main", ...ctx },
       cfg,
@@ -505,7 +505,7 @@ describe("initSessionState runtime policy key", () => {
 describe("initSessionState thread forking", () => {
   it("forks a new SQLite session from the parent session with native consent preseeded", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    const root = await makeCaseDir("o-thread-session-");
+    const root = await makeCaseDir("aurotrone-thread-session-");
     const parentSessionId = "parent-session";
     const parentSessionFile = path.join(root, "parent.jsonl");
 
@@ -531,7 +531,7 @@ describe("initSessionState thread forking", () => {
     const cfg = {
       agents: { defaults: { sandbox: { mode: "all" } } },
       session: { store: storePath },
-    } as OConfig;
+    } as AurotroneConfig;
 
     const threadLabel = "Slack thread #general: starter";
     const result = await initSessionState({
@@ -580,7 +580,7 @@ describe("initSessionState thread forking", () => {
 
   it("forks from parent when thread session key already exists but was not forked yet", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    const root = await makeCaseDir("o-thread-session-existing-");
+    const root = await makeCaseDir("aurotrone-thread-session-existing-");
     const parentSessionId = "parent-session";
     const storePath = path.join(root, "sessions.json");
     const parentSessionKey = "agent:main:slack:channel:c1";
@@ -609,7 +609,7 @@ describe("initSessionState thread forking", () => {
 
     const cfg = {
       session: { store: storePath },
-    } as OConfig;
+    } as AurotroneConfig;
 
     const first = await initSessionState({
       ctx: {
@@ -654,7 +654,7 @@ describe("initSessionState thread forking", () => {
   });
 
   it("skips fork and creates fresh session when parent tokens exceed threshold", async () => {
-    const root = await makeCaseDir("o-thread-session-overflow-");
+    const root = await makeCaseDir("aurotrone-thread-session-overflow-");
     const parentSessionId = "parent-overflow";
     const parentSessionFile = path.join(root, "parent.jsonl");
 
@@ -672,7 +672,7 @@ describe("initSessionState thread forking", () => {
 
     const cfg = {
       session: { store: storePath },
-    } as OConfig;
+    } as AurotroneConfig;
 
     const result = await initSessionState({
       ctx: {
@@ -707,7 +707,7 @@ describe("initSessionState RawBody", () => {
   ])(
     "matches configured reset trigger boundaries with $name",
     async ({ trigger, command, resets }) => {
-      const root = await makeCaseDir("o-configured-reset-boundary-");
+      const root = await makeCaseDir("aurotrone-configured-reset-boundary-");
       const storePath = path.join(root, "sessions.json");
       const sessionKey = "agent:main:telegram:dm:reset-boundary";
       const sessionId = "existing-reset-boundary-session";
@@ -756,13 +756,13 @@ describe("initSessionState RawBody", () => {
     },
     {
       name: "custom trigger and command suffix",
-      body: "/fresh@o keep [this]\nline",
+      body: "/fresh@aurotrone keep [this]\nline",
       resetTriggers: ["/fresh"],
       expected: "keep [this]\nline",
     },
     {
       name: "empty payload",
-      body: "/new@o",
+      body: "/new@aurotrone",
       resetTriggers: ["/new"],
       expected: "",
       omitBotUsername: true,
@@ -770,7 +770,7 @@ describe("initSessionState RawBody", () => {
   ])(
     "preserves reset payloads with $name",
     async ({ body, resetTriggers, expected, omitBotUsername, sessionKey }) => {
-      const storePath = await makeStorePath("o-suffixed-reset-message-");
+      const storePath = await makeStorePath("aurotrone-suffixed-reset-message-");
       const result = await initSessionState({
         ctx: {
           RawBody: body,
@@ -785,10 +785,10 @@ describe("initSessionState RawBody", () => {
           },
           messages: {
             groupChat: {
-              mentionPatterns: [String.raw`@o`],
+              mentionPatterns: [String.raw`@aurotrone`],
             },
           },
-        } as OConfig,
+        } as AurotroneConfig,
       });
 
       expect(result.isNewSession).toBe(true);
@@ -798,10 +798,10 @@ describe("initSessionState RawBody", () => {
   );
 
   it("does not treat transcript-only or explicitly empty raw text as a reset command", async () => {
-    const storePath = await makeStorePath("o-audio-reset-");
+    const storePath = await makeStorePath("aurotrone-audio-reset-");
     const cfg = {
       session: { store: storePath, resetTriggers: ["/new"] },
-    } as OConfig;
+    } as AurotroneConfig;
 
     const transcriptOnly = await initSessionState({
       ctx: {
@@ -875,7 +875,7 @@ describe("initSessionState RawBody", () => {
   ])(
     "preserves $selection policy and workspace across daily rollover (#90119, #159452)",
     async ({ entry, expected }) => {
-      const root = await makeCaseDir("o-daily-rollover-model-");
+      const root = await makeCaseDir("aurotrone-daily-rollover-model-");
       const storePath = path.join(root, "sessions.json");
       const sessionKey = "agent:main:discord:channel:daily-rollover";
       const existingSessionId = "session-before-daily-reset";
@@ -910,7 +910,7 @@ describe("initSessionState RawBody", () => {
 
       const cfg = {
         session: { store: storePath, reset: { mode: "daily", atHour: 4 } },
-      } as OConfig;
+      } as AurotroneConfig;
 
       const result = await initSessionState({
         ctx: {
@@ -941,7 +941,7 @@ describe("initSessionState RawBody", () => {
   ] as const)(
     "preserves chat permission choices through $trigger without renewing consent (required=$required)",
     async ({ trigger, required }) => {
-      const storePath = await makeStorePath("o-rollover-permissions-");
+      const storePath = await makeStorePath("aurotrone-rollover-permissions-");
       const sessionKey = "agent:main:signal:direct:rollover-permissions";
       const updatedAt = Date.now();
       await seedSession(storePath, sessionKey, {
@@ -954,7 +954,7 @@ describe("initSessionState RawBody", () => {
         nativeRuntimeConsent: "acp-opencode",
         ...(required ? { sandbox: "required" } : {}),
       });
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: { defaults: { sandbox: { mode: "all" } } },
         session: {
           store: storePath,
@@ -990,7 +990,7 @@ describe("initSessionState RawBody", () => {
   ] as const)(
     "keeps a project session folder without a worktree through $trigger",
     async ({ trigger, idle }) => {
-      const storePath = await makeStorePath("o-rollover-project-");
+      const storePath = await makeStorePath("aurotrone-rollover-project-");
       const sessionKey = "agent:main:dashboard:project-rollover";
       const updatedAt = idle ? Date.now() - 120_000 : Date.now();
       const project = {
@@ -1019,7 +1019,7 @@ describe("initSessionState RawBody", () => {
   );
 
   it("preserves the session-owned worktree binding across an implicit daily stale rollover (#159452)", async () => {
-    const storePath = await makeStorePath("o-daily-rollover-worktree-");
+    const storePath = await makeStorePath("aurotrone-daily-rollover-worktree-");
     const sessionKey = "agent:main:dashboard:worktree-rollover";
     const staleStartedAt = Date.now() - 48 * 60 * 60 * 1000;
     const worktree = { id: "worktree-159452", branch: "main", repoRoot: "/repo" };
@@ -1035,7 +1035,7 @@ describe("initSessionState RawBody", () => {
 
     const cfg = {
       session: { store: storePath, reset: { mode: "daily", atHour: 4 } },
-    } as OConfig;
+    } as AurotroneConfig;
     const result = await initSessionState({
       ctx: {
         RawBody: "hello again",
@@ -1076,7 +1076,7 @@ describe("initSessionState RawBody", () => {
   });
 
   it("creates a sandbox-required channel session without adopting an unsandboxed row", async () => {
-    const root = await makeCaseDir("o-required-channel-session-");
+    const root = await makeCaseDir("aurotrone-required-channel-session-");
     const storePath = path.join(root, "sessions.json");
     const sessionKey = "agent:main:discord:channel:required-fresh";
     const existingKey = "agent:main:discord:channel:existing-open";
@@ -1086,7 +1086,7 @@ describe("initSessionState RawBody", () => {
       rolePolicy: { sessionAccessCap: "none", sandboxRequired: true, agents: ["main"] },
     });
     await withEnvAsync({ AUROTRONE_STATE_DIR: path.join(root, "state") }, async () => {
-      const cfg: OConfig = { session: { store: storePath } };
+      const cfg: AurotroneConfig = { session: { store: storePath } };
       const ctx = { RawBody: "hello", ChatType: "direct", SessionKey: sessionKey };
       const created = await initSessionState({ ctx, cfg, operatorAuthority });
       expect(created.sessionEntry.sandbox).toBe("required");
@@ -1107,7 +1107,7 @@ describe("initSessionState RawBody", () => {
   it.each(["required"] as const)(
     "stamps trusted creation provenance for a new session (sandbox=%s)",
     async (sandbox) => {
-      const root = await makeCaseDir("o-session-creation-provenance-");
+      const root = await makeCaseDir("aurotrone-session-creation-provenance-");
       const storePath = path.join(root, "sessions.json");
       const sessionKey = "agent:main:dashboard:created";
 
@@ -1125,7 +1125,7 @@ describe("initSessionState RawBody", () => {
                 sandbox,
               },
             },
-            cfg: { session: { store: storePath } } as OConfig,
+            cfg: { session: { store: storePath } } as AurotroneConfig,
           });
           const { events } = await listSessionStateEventsSince(sessionKey, "main", 0, 20);
           expect(events.find((event) => event.kind === "created")).toMatchObject({
@@ -1149,7 +1149,7 @@ describe("initSessionState RawBody", () => {
                 sandbox: "required",
               },
             },
-            cfg: { session: { store: storePath } } as OConfig,
+            cfg: { session: { store: storePath } } as AurotroneConfig,
           });
           const persisted = loadSessionEntry({ storePath, sessionKey, readConsistency: "latest" });
           expect(persisted).toMatchObject({
@@ -1174,14 +1174,14 @@ describe("initSessionState RawBody", () => {
 
   it("records accepted inputs once and keeps creation hints separate from participation", async () => {
     await expectSessionParticipantInputs(
-      await makeCaseDir("o-session-participant-admission-"),
+      await makeCaseDir("aurotrone-session-participant-admission-"),
     );
   });
 
   it.each(SESSION_ROLLOVER_LINEAGE_CASES)(
     "keeps spawned-run lineage only for a $name rollover",
     async (testCase) => {
-      const storePath = await makeStorePath("o-daily-rollover-lineage-");
+      const storePath = await makeStorePath("aurotrone-daily-rollover-lineage-");
       const sessionKey = testCase.sessionKey;
       const existingSessionId = "session-before-daily-reset-lineage";
       const staleStartedAt = Date.now() - 48 * 60 * 60 * 1000;
@@ -1218,7 +1218,7 @@ describe("initSessionState RawBody", () => {
         },
         cfg: {
           session: { store: storePath, reset: { mode: "daily", atHour: 4 } },
-        } as OConfig,
+        } as AurotroneConfig,
       });
 
       expect(result.isNewSession).toBe(true);
@@ -1241,7 +1241,7 @@ describe("initSessionState RawBody", () => {
     const targetSessionKey = "agent:main:main";
     const cfg = {
       session: { store: storePath },
-    } as OConfig;
+    } as AurotroneConfig;
 
     setMinimalCurrentConversationBindingRegistryForTests();
     registerCurrentConversationBindingAdapterForTest({
@@ -1300,7 +1300,7 @@ describe("initSessionState RawBody", () => {
     const command = "command" in scenario ? scenario.command : "/fixture status";
     setMinimalCurrentConversationBindingRegistryForTests();
     registerCurrentConversationBindingAdapterForTest({ channel: "slack", accountId: "default" });
-    const storePath = await makeStorePath("o-plugin-command-session-");
+    const storePath = await makeStorePath("aurotrone-plugin-command-session-");
     const sourceSessionKey = "agent:main:slack:source";
     const sourceSessionId = "source-command-session";
     const conversation = {
@@ -1349,7 +1349,7 @@ describe("initSessionState RawBody", () => {
       SenderId: "U123",
       ChatType: "direct",
     };
-    const cfg = { session: { store: storePath } } as OConfig;
+    const cfg = { session: { store: storePath } } as AurotroneConfig;
 
     const result = await initSessionState({
       ctx,
@@ -1381,7 +1381,7 @@ describe("initSessionState RawBody", () => {
       channel: "slack",
       accountId: "default",
     });
-    const storePath = await makeStorePath("o-bound-admission-id-");
+    const storePath = await makeStorePath("aurotrone-bound-admission-id-");
     const sourceSessionKey = "agent:main:slack:source";
     const sourceSessionId = "source-admission-session";
     const boundSessionKey = "agent:main:plugin-binding:codex:bound-target";
@@ -1412,7 +1412,7 @@ describe("initSessionState RawBody", () => {
         SenderId: "U123",
         ChatType: "direct",
       },
-      cfg: { session: { store: storePath } } as OConfig,
+      cfg: { session: { store: storePath } } as AurotroneConfig,
       expectedExistingSessionId: sourceSessionId,
       pinExpectedExistingSession: true,
       newlyCreatedSessionId: sourceSessionId,
@@ -1472,7 +1472,7 @@ describe("initSessionState reset policy", () => {
   ])("$name", async (scenario) => {
     const sessionKey = "agent:main:main";
     const sessionId = `${scenario.slug}-session-id`;
-    const cfg = await seedIdleSession(`o-reset-${scenario.slug}-`, sessionKey, sessionId);
+    const cfg = await seedIdleSession(`aurotrone-reset-${scenario.slug}-`, sessionKey, sessionId);
     const result = await initSessionState({
       ctx: { Body: "hello", SessionKey: sessionKey, Provider: "internal", Surface: "internal" },
       cfg,
@@ -1484,7 +1484,7 @@ describe("initSessionState reset policy", () => {
   });
 
   it("keeps the main conversation when a stopped reply is saved after cancellation", async () => {
-    const storePath = await makeStorePath("o-stopped-reply-");
+    const storePath = await makeStorePath("aurotrone-stopped-reply-");
     const sessionKey = "agent:main:main";
     const sessionId = "stopped-session";
     const lifecycleRevision = "before-stop";
@@ -1541,7 +1541,7 @@ describe("initSessionState reset policy", () => {
       expectRecovered: true,
     },
   ])("$name", async (scenario) => {
-    const storePath = await makeStorePath("o-reset-terminal-entry-");
+    const storePath = await makeStorePath("aurotrone-reset-terminal-entry-");
     const sessionId = "terminal-entry-old";
     const now = Date.now();
     const terminalUpdatedAt = now + scenario.updatedAtOffsetMs;
@@ -1563,7 +1563,7 @@ describe("initSessionState reset policy", () => {
       );
     }
 
-    const cfg = { session: { store: storePath } } as OConfig;
+    const cfg = { session: { store: storePath } } as AurotroneConfig;
     const result = await initSessionState({
       ctx: { Body: "hello", SessionKey: scenario.sessionKey },
       cfg,
@@ -1596,7 +1596,7 @@ describe("initSessionState reset policy", () => {
     async (authorized) => {
       const sessionKey = "agent:main:whatsapp:dm:soft-stale";
       const sessionId = "soft-stale-session-id";
-      const cfg = await seedIdleSession("o-reset-soft-stale-", sessionKey, sessionId);
+      const cfg = await seedIdleSession("aurotrone-reset-soft-stale-", sessionKey, sessionId);
       const result = await initSessionState({
         ctx: {
           Body: "/reset soft",
@@ -1618,7 +1618,7 @@ describe("initSessionState reset policy", () => {
 
 describe("initSessionState browser tab cleanup", () => {
   it("includes the peer-scoped runtime key for direct-message cleanup", async () => {
-    const storePath = await makeStorePath("o-tab-cleanup-peer-key-");
+    const storePath = await makeStorePath("aurotrone-tab-cleanup-peer-key-");
     const canonicalKey = "agent:main:main";
     const existingSessionId = "tab-peer-key-session-id";
     await seedSession(storePath, canonicalKey, {
@@ -1626,7 +1626,7 @@ describe("initSessionState browser tab cleanup", () => {
       updatedAt: Date.now(),
     });
 
-    const cfg = { session: { store: storePath } } as OConfig;
+    const cfg = { session: { store: storePath } } as AurotroneConfig;
     const result = await initSessionState({
       ctx: {
         Body: "/new",
@@ -1737,7 +1737,7 @@ describe("initSessionState reset authorization", () => {
           : enforceOwner
             ? "whatsapp"
             : "buzz";
-      const storePath = await makeStorePath("o-reset-authority-");
+      const storePath = await makeStorePath("aurotrone-reset-authority-");
       const cfg = {
         session: {
           store: storePath,
@@ -1746,7 +1746,7 @@ describe("initSessionState reset authorization", () => {
         },
         channels: { [provider]: { allowFrom: ["*"] } },
         commands: { ownerAllowFrom: ["owner"], allowFrom },
-      } as OConfig;
+      } as AurotroneConfig;
       const route = resolveAgentRoute({
         cfg,
         channel: provider,
@@ -1901,14 +1901,14 @@ describe("initSessionState reset triggers in Slack channels", () => {
     const existingSessionId = "existing-session-123";
     const sessionKey = "agent:main:slack:channel:c2";
     const body = "<@U123> /new take notes";
-    const storePath = await makeStorePath("o-slack-channel-new-");
+    const storePath = await makeStorePath("aurotrone-slack-channel-new-");
     await seedSession(storePath, sessionKey, {
       sessionId: existingSessionId,
       updatedAt: Date.now(),
     });
     const cfg = {
       session: { store: storePath, idleMinutes: 999 },
-    } as OConfig;
+    } as AurotroneConfig;
 
     const result = await initSessionState({
       ctx: {
@@ -1938,7 +1938,7 @@ describe("initSessionState reset triggers in Slack channels", () => {
 
 describe("initSessionState preserves behavior overrides across /new and /reset", () => {
   it("rejects replacement of a model-locked session", async () => {
-    const storePath = await makeStorePath("o-reset-model-locked-");
+    const storePath = await makeStorePath("aurotrone-reset-model-locked-");
     const sessionKey = "agent:main:telegram:dm:tombstone-model-locked";
     const existingSessionId = "existing-tombstone-model-locked-session";
     const existingEntry = {
@@ -1956,7 +1956,7 @@ describe("initSessionState preserves behavior overrides across /new and /reset",
     await expect(
       initSessionState({
         ctx: telegramTurn(sessionKey, "/new", "model-locked"),
-        cfg: { session: { store: storePath, idleMinutes: 999 } } as OConfig,
+        cfg: { session: { store: storePath, idleMinutes: 999 } } as AurotroneConfig,
       }),
     ).rejects.toThrow(MODEL_SELECTION_LOCKED_RESET_MESSAGE);
 
@@ -1964,7 +1964,7 @@ describe("initSessionState preserves behavior overrides across /new and /reset",
   });
 
   it("does not implicitly expire a model-locked session", async () => {
-    const storePath = await makeStorePath("o-expiry-model-locked-");
+    const storePath = await makeStorePath("aurotrone-expiry-model-locked-");
     const sessionKey = "agent:main:telegram:dm:model-locked-expiry";
     const existingSessionId = "existing-model-locked-expiry-session";
     await seedSession(storePath, sessionKey, {
@@ -1981,7 +1981,7 @@ describe("initSessionState preserves behavior overrides across /new and /reset",
       ctx: telegramTurn(sessionKey, "continue", "model-locked-expiry"),
       cfg: {
         session: { store: storePath, idleMinutes: 1 },
-      } as OConfig,
+      } as AurotroneConfig,
     });
 
     expect(result.isNewSession).toBe(false);
@@ -2072,7 +2072,7 @@ describe("initSessionState preserves behavior overrides across /new and /reset",
       },
     },
   ])("resets $name across /new and /reset", async ({ preserved, removed }) => {
-    const storePath = await makeStorePath("o-reset-model-selection-");
+    const storePath = await makeStorePath("aurotrone-reset-model-selection-");
     const sessionKey = "agent:main:telegram:dm:reset-model-selection";
     const sessionId = "existing-model-selection";
     const cases = await runExplicitResetCases({
@@ -2106,7 +2106,7 @@ describe("initSessionState preserves behavior overrides across /new and /reset",
   });
 
   it("requires operator.admin when Provider is internal even if Surface carries external metadata", async () => {
-    const storePath = await makeStorePath("o-internal-reset-provider-authoritative-");
+    const storePath = await makeStorePath("aurotrone-internal-reset-provider-authoritative-");
     const sessionKey = "agent:main:telegram:dm:provider-authoritative";
     const existingSessionId = "existing-session-provider-authoritative";
 
@@ -2117,7 +2117,7 @@ describe("initSessionState preserves behavior overrides across /new and /reset",
 
     const cfg = {
       session: { store: storePath, idleMinutes: 999 },
-    } as OConfig;
+    } as AurotroneConfig;
 
     const result = await initSessionState({
       ctx: {
@@ -2143,7 +2143,7 @@ describe("initSessionState preserves behavior overrides across /new and /reset",
     "retains the transcript but clears prior context on %s",
     async (command) => {
       const slug = command.slice(1);
-      const storePath = await makeStorePath(`o-archive-old-${slug}-`);
+      const storePath = await makeStorePath(`aurotrone-archive-old-${slug}-`);
       const sessionKey = `agent:main:telegram:dm:user-archive-${slug}`;
       const existingSessionId = `existing-session-archive-${slug}`;
       await seedSession(storePath, sessionKey, {
@@ -2162,7 +2162,7 @@ describe("initSessionState preserves behavior overrides across /new and /reset",
 
       const cfg = {
         session: { store: storePath, idleMinutes: 999 },
-      } as OConfig;
+      } as AurotroneConfig;
 
       const result = await initSessionState({
         ctx: telegramTurn(sessionKey, command, "user-archive"),
@@ -2189,7 +2189,7 @@ describe("initSessionState preserves behavior overrides across /new and /reset",
   );
 
   it("keeps the initiating reply admission during an in-band rollover", async () => {
-    const storePath = await makeStorePath("o-rollover-initiator-");
+    const storePath = await makeStorePath("aurotrone-rollover-initiator-");
     const sessionKey = "agent:main:telegram:dm:rollover-initiator";
     const existingSessionId = "session-before-initiating-rollover";
     await seedSession(storePath, sessionKey, {
@@ -2209,7 +2209,7 @@ describe("initSessionState preserves behavior overrides across /new and /reset",
         async () =>
           await initSessionState({
             ctx: telegramTurn(sessionKey, "/reset", "user-rollover-initiator"),
-            cfg: { session: { store: storePath, idleMinutes: 999 } } as OConfig,
+            cfg: { session: { store: storePath, idleMinutes: 999 } } as AurotroneConfig,
           }),
       );
       expect(result.sessionId).toBe(existingSessionId);
@@ -2220,7 +2220,7 @@ describe("initSessionState preserves behavior overrides across /new and /reset",
   });
 
   it("cancels a competing admitted rollover without deadlocking the session", async () => {
-    const storePath = await makeStorePath("o-rollover-contenders-");
+    const storePath = await makeStorePath("aurotrone-rollover-contenders-");
     const sessionKey = "agent:main:telegram:dm:rollover-contenders";
     const existingSessionId = "session-before-competing-rollovers";
     await seedSession(storePath, sessionKey, {
@@ -2247,7 +2247,7 @@ describe("initSessionState preserves behavior overrides across /new and /reset",
           async () =>
             await initSessionState({
               ctx: telegramTurn(sessionKey, "/new", `user-rollover-contender-${index}`),
-              cfg: { session: { store: storePath, idleMinutes: 999 } } as OConfig,
+              cfg: { session: { store: storePath, idleMinutes: 999 } } as AurotroneConfig,
               signal: controller.signal,
             }),
         );
@@ -2283,7 +2283,7 @@ describe("initSessionState preserves behavior overrides across /new and /reset",
     let operation: ReturnType<typeof createReplyOperation> | undefined;
     try {
       vi.setSystemTime(new Date(2026, 0, 18, 5, 0, 0));
-      const storePath = await makeStorePath("o-active-stale-");
+      const storePath = await makeStorePath("aurotrone-active-stale-");
       await seedSession(storePath, sessionKey, {
         sessionId: existingSessionId,
         lifecycleRevision: "active-revision",
@@ -2300,7 +2300,7 @@ describe("initSessionState preserves behavior overrides across /new and /reset",
         ctx: telegramTurn(sessionKey, "hello while active", "user-active-stale"),
         cfg: {
           session: { store: storePath, reset: { mode: "daily", atHour: 4 } },
-        } as OConfig,
+        } as AurotroneConfig,
       });
 
       expect(result).toMatchObject({
@@ -2340,7 +2340,7 @@ describe("initSessionState preserves behavior overrides across /new and /reset",
     let operation: ReturnType<typeof createReplyOperation> | undefined;
     try {
       vi.setSystemTime(new Date(2026, 0, 18, 5, 0, 0));
-      const storePath = await makeStorePath(`o-${slug}-archive-`);
+      const storePath = await makeStorePath(`aurotrone-${slug}-archive-`);
       const sessionKey = `agent:main:telegram:dm:${slug}-user`;
       const transcriptPath = path.join(path.dirname(storePath), `${sessionId}.jsonl`);
 
@@ -2392,7 +2392,7 @@ describe("initSessionState preserves behavior overrides across /new and /reset",
       vi.useFakeTimers();
       try {
         vi.setSystemTime(new Date(2026, 0, 18, 5, 0, 0));
-        const storePath = await makeStorePath("o-cli-implicit-reset-");
+        const storePath = await makeStorePath("aurotrone-cli-implicit-reset-");
         const sessionKey = "agent:main:telegram:dm:claude-cli-user";
         const existingSessionId = "provider-owned-session";
         const transcriptPath = path.join(path.dirname(storePath), `${existingSessionId}.jsonl`);
@@ -2422,7 +2422,7 @@ describe("initSessionState preserves behavior overrides across /new and /reset",
             store: storePath,
             ...(configured ? { reset: { mode: "idle", idleMinutes: 1 } } : {}),
           },
-        } as OConfig;
+        } as AurotroneConfig;
         const result = await initSessionState({
           ctx: telegramTurn(sessionKey, "hello", "claude-cli-user"),
           cfg,
@@ -2457,7 +2457,7 @@ describe("drainFormattedSystemEvents", () => {
     ]);
 
     const result = await drainFormattedSystemEvents({
-      cfg: { channels: {} } as OConfig,
+      cfg: { channels: {} } as AurotroneConfig,
       agentId: "main",
       sessionKey: "agent:main:main",
       isMainSession: true,
@@ -2482,7 +2482,7 @@ describe("drainFormattedSystemEvents", () => {
       );
 
       const result = await drainFormattedSystemEvents({
-        cfg: {} as OConfig,
+        cfg: {} as AurotroneConfig,
         agentId: "main",
         sessionKey: "agent:main:main",
         isMainSession: true,
@@ -2502,7 +2502,7 @@ describe("drainFormattedSystemEvents", () => {
 describe("initSessionState stale threadId fallback", () => {
   it("preserves explicit transport thread routing in non-thread sessions", async () => {
     const storePath = await makeStorePath("transport-thread-");
-    const cfg = { session: { store: storePath } } as OConfig;
+    const cfg = { session: { store: storePath } } as AurotroneConfig;
 
     const result = await initSessionState({
       ctx: {
@@ -2522,7 +2522,7 @@ describe("initSessionState stale threadId fallback", () => {
 
   it("preserves external thread routing for internal turns and clears it for external non-thread turns", async () => {
     const storePath = await makeStorePath("internal-thread-route-");
-    const cfg = { session: { store: storePath } } as OConfig;
+    const cfg = { session: { store: storePath } } as AurotroneConfig;
     const sessionKey = "agent:main:main";
 
     await seedSession(storePath, sessionKey, {
@@ -2591,7 +2591,7 @@ describe("initSessionState stale threadId fallback", () => {
 describe("initSessionState main DM owner pin", () => {
   it("keeps the owner's main route when a non-owner DM shares the pinned main session", async () => {
     const storePath = await makeStorePath("main-dm-owner-pin-");
-    const cfg = { session: { store: storePath } } as OConfig;
+    const cfg = { session: { store: storePath } } as AurotroneConfig;
     const sessionKey = "agent:main:main";
     const ownerRoute = { channel: "slack", to: "user:U1", accountId: "default" };
     await seedSession(storePath, sessionKey, {
@@ -2701,7 +2701,7 @@ describe("initSessionState dmScope delivery migration", () => {
       },
       cfg: {
         session: { store: storePath, dmScope: "per-channel-peer" },
-      } as OConfig,
+      } as AurotroneConfig,
     });
 
     const persisted = readSessionStoreFast(storePath);
@@ -2754,7 +2754,7 @@ describe("initSessionState internal channel routing preservation", () => {
         threadId: "stale-root",
       },
     });
-    const cfg = { session: { store: storePath } } as OConfig;
+    const cfg = { session: { store: storePath } } as AurotroneConfig;
 
     const result = await initSessionState({
       ctx: {
@@ -2830,7 +2830,7 @@ describe("initSessionState internal channel routing preservation", () => {
       cfg: {
         ...("config" in scenario ? scenario.config : {}),
         session: { store: storePath, ...("session" in scenario ? scenario.session : {}) },
-      } as OConfig,
+      } as AurotroneConfig,
     });
 
     expectEntryFields(result.sessionEntry, scenario.expected, scenario.name);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type { AnyAgentTool } from "./agent-tools.types.js";
 import {
   filterLocalModelLeanTools,
@@ -13,13 +13,13 @@ function tools(names: string[]): AnyAgentTool[] {
 
 const lean = (localModelLean: boolean) => ({ experimental: { localModelLean } });
 function defaultLeanConfig(
-  entries: NonNullable<OConfig["agents"]>["entries"] = { main: {} },
-): OConfig {
+  entries: NonNullable<AurotroneConfig["agents"]>["entries"] = { main: {} },
+): AurotroneConfig {
   return { agents: { entries, defaults: lean(true) } };
 }
 
 function filteredNames(
-  config: OConfig,
+  config: AurotroneConfig,
   options: Omit<Parameters<typeof filterLocalModelLeanTools>[0], "config" | "tools">,
   names = ["read", "browser", "cron", "message", "exec"],
 ) {
@@ -83,7 +83,7 @@ describe("local model lean tool filtering", () => {
   });
 
   it("uses the agent from an agent session key", () => {
-    const cfg: OConfig = { agents: { entries: { main: lean(false), gemma: lean(true) } } };
+    const cfg: AurotroneConfig = { agents: { entries: { main: lean(false), gemma: lean(true) } } };
 
     expect(isLocalModelLeanEnabled({ config: cfg, sessionKey: "agent:gemma:main" })).toBe(true);
     expect(filteredNames(cfg, { sessionKey: "agent:gemma:main" })).toEqual(["read", "exec"]);

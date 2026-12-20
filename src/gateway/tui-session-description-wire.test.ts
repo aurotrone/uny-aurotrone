@@ -7,7 +7,7 @@ import {
   validateSessionsListParams,
 } from "../../packages/gateway-protocol/src/index.js";
 import { createDeferred } from "../../test/helpers/promise.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { GatewayChatClient } from "../tui/gateway-chat.js";
 import {
   buildMinimalGatewayHelloOkPayload,
@@ -18,7 +18,7 @@ import {
 } from "./minimal-gateway.test-helpers.js";
 
 it("describes sessions over the published wire without changing legacy key semantics", async () => {
-  await withOTestState({ label: "tui-description-wire" }, async (state) => {
+  await withAurotroneTestState({ label: "tui-description-wire" }, async (state) => {
     const token = "tui-description-fixture-token";
     await state.writeConfig({ gateway: { mode: "local", auth: { mode: "token", token } } });
     const server = new WebSocketServer({ host: "127.0.0.1", port: 0 });

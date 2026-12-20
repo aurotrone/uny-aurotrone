@@ -23,22 +23,22 @@ import {
 import { isSqliteSchemaMismatchError } from "../infra/sqlite-schema-issues.js";
 import { readSqliteUserVersion } from "../infra/sqlite-user-version.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
-import { assertCanonicalSessionValidationSchema } from "./o-agent-canonical-validation-schema.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./o-agent-db-contract.js";
-import { registerOAgentDatabaseIdentity } from "./o-agent-db-identity.js";
+import { assertCanonicalSessionValidationSchema } from "./aurotrone-agent-canonical-validation-schema.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./aurotrone-agent-db-contract.js";
+import { registerAurotroneAgentDatabaseIdentity } from "./aurotrone-agent-db-identity.js";
 import {
-  assertOAgentCurrentRuntimeSchema,
+  assertAurotroneAgentCurrentRuntimeSchema,
   hasPendingCurrentVersionAgentDatabaseMigration,
-} from "./o-agent-db-schema-helpers.js";
-import { hasAgentDatabaseApplicationSchema } from "./o-agent-db-schema-read.js";
-import { setOAgentDatabaseValidation } from "./o-agent-db-validation-cache.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "./o-agent-schema.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "./o-state-db.js";
+} from "./aurotrone-agent-db-schema-helpers.js";
+import { hasAgentDatabaseApplicationSchema } from "./aurotrone-agent-db-schema-read.js";
+import { setAurotroneAgentDatabaseValidation } from "./aurotrone-agent-db-validation-cache.js";
+import { AUROTRONE_AGENT_SCHEMA_SQL } from "./aurotrone-agent-schema.js";
+import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "./aurotrone-state-db.js";
 import { resolveSchemaMigrationIntegrityCheck } from "./schema-migration-backup-scope.js";
 
 const agentDbLog = createSubsystemLogger("state/agent-db");
 
-export function admitOAgentDatabaseSchema(
+export function admitAurotroneAgentDatabaseSchema(
   db: DatabaseSync,
   options: { agentId: string; path: string },
 ): DatabaseSync | undefined {
@@ -49,8 +49,8 @@ export function admitOAgentDatabaseSchema(
   ) {
     admitSqliteSchema(db);
     assertCanonicalSessionValidationSchema(db);
-    registerOAgentDatabaseIdentity(db);
-    setOAgentDatabaseValidation({ db, ...options });
+    registerAurotroneAgentDatabaseIdentity(db);
+    setAurotroneAgentDatabaseValidation({ db, ...options });
     return db;
   }
   return undefined;
@@ -65,7 +65,7 @@ function admitAgentDatabaseRuntimeStructure(
   assertSqliteDatabaseHeader(database, pathname);
   try {
     const validateSchema = (readTable?: SqliteTableContractReader) =>
-      assertOAgentCurrentRuntimeSchema(
+      assertAurotroneAgentCurrentRuntimeSchema(
         database,
         {
           agentId,
@@ -161,7 +161,7 @@ export function* agentDatabaseIntegrityBeforeMutationSteps(
       reuseAdmission ||
       (verification !== undefined && !migrationPending && !hasPendingCurrentVersionMigration);
     const validateSchema = (readTable?: SqliteTableContractReader) =>
-      assertOAgentCurrentRuntimeSchema(database, { agentId, pathname }, readTable);
+      assertAurotroneAgentCurrentRuntimeSchema(database, { agentId, pathname }, readTable);
     const rebuiltIndexes =
       boundedIndexes ??
       (yield* verifyAndRepairCanonicalSqliteIndexSteps(

@@ -47,7 +47,7 @@ async function fixture(operation: Operation) {
   const preparedRemoved = createDeferredCore();
   removals.mockImplementation(async (...args) => {
     await remove(...args);
-    if (String(args[0]).includes("o-worker-desktop")) {
+    if (String(args[0]).includes("aurotrone-worker-desktop")) {
       preparedRemoved.resolve();
     }
   });
@@ -145,7 +145,7 @@ describe.skipIf(process.platform === "win32")("desktop SSH identity caller lifet
     expect(await pending).toMatchObject({ status: "rejected" });
     const removedDirectory = String(
       f.removals.mock.calls.find(([target]) =>
-        String(target).includes("o-worker-desktop"),
+        String(target).includes("aurotrone-worker-desktop"),
       )![0],
     );
     expect(
@@ -167,7 +167,7 @@ describe.skipIf(process.platform === "win32")("desktop SSH identity caller lifet
       expect(() => request.assertCurrent!()).toThrow("identity invocation is closed");
     }
     const removed = f.removals.mock.calls.find(([target]) =>
-      String(target).includes("o-worker-desktop"),
+      String(target).includes("aurotrone-worker-desktop"),
     )![0];
     await expect(fs.access(removed)).rejects.toMatchObject({ code: "ENOENT" });
   });

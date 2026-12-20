@@ -14,7 +14,7 @@ import {
   respondJson,
 } from "../../test/helpers/gateway-integration-fixtures.js";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
-import { createOTestInstance } from "../../test/helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "../../test/helpers/aurotrone-test-instance.js";
 import {
   awaitGateBeforeSettlement,
   createDeferred,
@@ -22,9 +22,9 @@ import {
 } from "../../test/helpers/promise.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { TEST_TLS_CERT_PEM, TEST_TLS_KEY_PEM } from "../../test/helpers/tls-fixture.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { loadOrCreateDeviceIdentity } from "../infra/device-identity.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { writeToolCall } from "./gateway-provider-fixture.test-support.js";
 import {
   removeGatewayTempHome,
@@ -39,9 +39,9 @@ it(
   "attributes the admitted plugin read and unsent draft to the same person after their tab disconnects",
   { timeout: 180_000 },
   ({ signal }) =>
-    withOTestState(kernelGatewayTestStateOptions("plugin-requester-effects"), async () => {
+    withAurotroneTestState(kernelGatewayTestStateOptions("plugin-requester-effects"), async () => {
       resetGatewayTestState();
-      const home = await setupGatewayTempHome({ prefix: "o-plugin-requester-effects-" });
+      const home = await setupGatewayTempHome({ prefix: "aurotrone-plugin-requester-effects-" });
       const effects: Array<{
         operation: string;
         profileId: string;
@@ -118,7 +118,7 @@ it(
       const pluginDir = path.join(home.tempHome, "room-proof-plugin");
       await fs.mkdir(pluginDir);
       await fs.writeFile(
-        path.join(pluginDir, "o.plugin.json"),
+        path.join(pluginDir, "aurotrone.plugin.json"),
         JSON.stringify({
           id: "room-proof",
           activation: { onStartup: true },
@@ -152,7 +152,7 @@ export default { id: "room-proof", register(api) {
 `,
       );
       const tlsFingerprint = new X509Certificate(TEST_TLS_CERT_PEM).fingerprint256;
-      const auth: NonNullable<OConfig["gateway"]>["auth"] = {
+      const auth: NonNullable<AurotroneConfig["gateway"]>["auth"] = {
         mode: "trusted-proxy" as const,
         trustedProxy: {
           userHeader: "x-forwarded-user",
@@ -164,7 +164,7 @@ export default { id: "room-proof", register(api) {
           },
         },
       };
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: {
           defaults: {
             workspace: home.workspaceDir,
@@ -215,7 +215,7 @@ export default { id: "room-proof", register(api) {
         "x-forwarded-for": "203.0.113.10",
       });
       const clients: Awaited<ReturnType<typeof connectGatewayClient>>[] = [];
-      const instance = await createOTestInstance({
+      const instance = await createAurotroneTestInstance({
         name: "plugin-requester-effects",
         signal,
         config: cfg,
@@ -273,7 +273,7 @@ export default { id: "room-proof", register(api) {
           const connection = (person: string) => ({
             url: proxyUrl.replace("https:", "wss:"),
             tlsFingerprint,
-            clientName: "o-control-ui" as const,
+            clientName: "aurotrone-control-ui" as const,
             mode: "webchat" as const,
             origin: "https://localhost",
             edgeAuthHeaders: headers(person),

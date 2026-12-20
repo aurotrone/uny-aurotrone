@@ -15,7 +15,7 @@ import { finalizeDebugProxyCaptureAsync } from "../proxy-capture/runtime.js";
 import { createDebugProxyCaptureReaderAsync } from "../proxy-capture/store-readonly.async.js";
 import { acquireDebugProxyCaptureStoreAsync } from "../proxy-capture/store.async.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db-cache.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
 import { closeProviderTransportDispatcherPool } from "./provider-transport-dispatcher-pool.js";
 import { makeProviderModelFixture } from "./test-helpers/provider-model-fixture.js";
 
@@ -231,7 +231,7 @@ describe("managed provider response capture", () => {
         await finalizeDebugProxyCaptureAsync();
         await lease.release();
         await closeProviderTransportDispatcherPool();
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
         vi.unstubAllEnvs();
         await fs.rm(root, { recursive: true, force: true });
       }

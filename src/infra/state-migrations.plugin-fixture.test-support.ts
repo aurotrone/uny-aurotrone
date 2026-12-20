@@ -1,5 +1,5 @@
 import { vi } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type { PluginDoctorStateMigration } from "../plugins/doctor-contract-module.js";
 
 export const pluginDoctorStateMigrationEntries: {
@@ -17,7 +17,7 @@ export const legacyChannelStateMigrationEntries = {
 
 vi.mock("../plugins/doctor-contract-registry.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../plugins/doctor-contract-registry.js")>();
-  const buildStateMigrationInventory = (params?: { config?: OConfig }) => ({
+  const buildStateMigrationInventory = (params?: { config?: AurotroneConfig }) => ({
     knownPluginIds: actual.collectRelevantDoctorPluginIds(params?.config ?? {}),
     sessionStoreOwnerPluginIds: [],
     descriptors: [

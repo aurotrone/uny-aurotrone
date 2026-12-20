@@ -95,7 +95,7 @@ export function McpAppContextStrip(props: McpAppContextStripProps) {
     };
   });
   return (
-    <o-mcp-app-context-strip>
+    <aurotrone-mcp-app-context-strip>
       <Show when={contexts().read().length}>
         <Errored
           fallback={(error, retry) => (
@@ -112,6 +112,6 @@ export function McpAppContextStrip(props: McpAppContextStripProps) {
           </Loading>
         </Errored>
       </Show>
-    </o-mcp-app-context-strip>
+    </aurotrone-mcp-app-context-strip>
   );
 }

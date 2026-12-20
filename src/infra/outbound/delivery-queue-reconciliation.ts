@@ -3,7 +3,7 @@ import type {
   ChannelMessageUnknownSendContext,
   ChannelMessageUnknownSendReconciliationResult,
 } from "../../channels/message/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { formatErrorMessage } from "../errors.js";
 import { resolveOutboundChannelMessageAdapter } from "./channel-resolution.js";
 import type { OutboundDeliveryResult } from "./deliver-types.js";
@@ -51,7 +51,7 @@ type UnknownSendQueueEntry = Pick<
 export function buildUnknownSendContext(params: {
   entry: UnknownSendQueueEntry;
   payloads: readonly ReplyPayload[];
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 }): ChannelMessageUnknownSendContext {
   const { entry } = params;
   return {
@@ -80,7 +80,7 @@ export function buildUnknownSendContext(params: {
 export async function reconcileUnknownQueuedDelivery(params: {
   entry: UnknownSendQueueEntry;
   payloads: readonly ReplyPayload[];
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   warn: (message: string) => void;
   assertCurrent?: () => void;
 }): Promise<ChannelMessageUnknownSendReconciliationResult | null> {

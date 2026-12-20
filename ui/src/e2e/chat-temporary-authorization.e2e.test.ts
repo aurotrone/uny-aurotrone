@@ -38,7 +38,7 @@ suite.define(() => {
           role: "custom",
           customType: "run-failed-before-reply",
           content: summary,
-          oRunError: {
+          aurotroneRunError: {
             runId,
             summary,
             summaryAsTitle: true,

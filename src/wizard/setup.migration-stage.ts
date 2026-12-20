@@ -7,7 +7,7 @@ import { resolveAgentDir } from "../agents/agent-scope-config.js";
 import { resolveDefaultAgentId } from "../agents/agent-scope.js";
 import { clearRuntimeAuthProfileStoreSnapshot } from "../agents/auth-profiles/store.js";
 import { resolveGatewayLockDir } from "../config/paths.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { summarizeMigrationItems } from "../plugin-sdk/migration.js";
 import type {
   MigrationApplyResult,
@@ -16,17 +16,17 @@ import type {
   MigrationPlan,
 } from "../plugins/types.js";
 import { mapNestedStrings } from "../shared/map-nested-strings.js";
-import { disposeOAgentDatabaseByPath } from "../state/o-agent-db-disposal.js";
+import { disposeAurotroneAgentDatabaseByPath } from "../state/aurotrone-agent-db-disposal.js";
 import {
-  registerOAgentDatabase,
-  unregisterOAgentDatabase,
-} from "../state/o-agent-db-registry.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
+  registerAurotroneAgentDatabase,
+  unregisterAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db-registry.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseByPathAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseByPathAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import {
   restoreSetupInferenceConfig,
   type SetupInferenceConfigTarget,
@@ -153,7 +153,7 @@ export async function createSetupMigrationStage(params: {
   stateDir: string;
   workspaceDir: string;
   reportDir: string;
-  targetConfig: OConfig;
+  targetConfig: AurotroneConfig;
 }) {
   const agentId = resolveDefaultAgentId(params.targetConfig);
   const finalEnv = { ...process.env, AUROTRONE_STATE_DIR: params.stateDir };
@@ -185,11 +185,11 @@ export async function createSetupMigrationStage(params: {
     [params.reportDir, stagedReportDir],
   ] as const;
   const toFinal = toStage.map(([finalPath, stagedPath]) => [stagedPath, finalPath] as const);
-  const projectConfigToFinal = (config: OConfig) =>
-    mapNestedStrings(config, (value) => projectPath(value, toFinal)) as OConfig;
+  const projectConfigToFinal = (config: AurotroneConfig) =>
+    mapNestedStrings(config, (value) => projectPath(value, toFinal)) as AurotroneConfig;
   let finalConfig = structuredClone(params.targetConfig);
   const getStagedConfig = () => structuredClone(currentStagedConfig);
-  const replaceStagedConfig = (config: OConfig) => {
+  const replaceStagedConfig = (config: AurotroneConfig) => {
     finalConfig = projectConfigToFinal(config);
     currentStagedConfig = structuredClone(config);
   };
@@ -217,9 +217,9 @@ export async function createSetupMigrationStage(params: {
     mutateConfigFile: mutateConfigFile as MigrationConfigRuntime["mutateConfigFile"],
   };
   const writeInferenceConfig = async (
-    config: OConfig,
+    config: AurotroneConfig,
     options: SetupInferenceConfigWriteOptions,
-    expected?: OConfig,
+    expected?: AurotroneConfig,
   ) => {
     const before = getStagedConfig();
     if (expected && !isDeepStrictEqual(before, expected)) {
@@ -244,7 +244,7 @@ export async function createSetupMigrationStage(params: {
       return { config, write: (next, options) => writeInferenceConfig(next, options, config) };
     },
   };
-  openOAgentDatabase({ agentId, env: stageEnv });
+  openAurotroneAgentDatabase({ agentId, env: stageEnv });
   let databasesDisposed = false;
   let finalAgentDatabaseRegistered = false;
   let retainForRecovery = false;
@@ -254,9 +254,9 @@ export async function createSetupMigrationStage(params: {
       return;
     }
     clearRuntimeAuthProfileStoreSnapshot(stagedAgentDir);
-    const stagedAgentDatabasePath = path.join(stagedAgentDir, "o-agent.sqlite");
-    await disposeOAgentDatabaseByPath(stagedAgentDatabasePath, { env: stageEnv });
-    await closeOStateDatabaseByPathAsync(resolveOStateSqlitePath(stageEnv));
+    const stagedAgentDatabasePath = path.join(stagedAgentDir, "aurotrone-agent.sqlite");
+    await disposeAurotroneAgentDatabaseByPath(stagedAgentDatabasePath, { env: stageEnv });
+    await closeAurotroneStateDatabaseByPathAsync(resolveAurotroneStateSqlitePath(stageEnv));
     databasesDisposed = true;
   };
 
@@ -277,16 +277,16 @@ export async function createSetupMigrationStage(params: {
         readConfigFile,
         commitConfigFile,
       }: {
-        expectedConfig: OConfig;
+        expectedConfig: AurotroneConfig;
         continuation: Omit<
           SetupMigrationPromotionContinuation,
           "stagedReportDir" | "stagedRoots" | "workspaceDir"
         >;
-        readConfigFile: () => Promise<OConfig>;
+        readConfigFile: () => Promise<AurotroneConfig>;
         commitConfigFile: (
-          config: OConfig,
-          expectedConfig: OConfig,
-        ) => Promise<OConfig>;
+          config: AurotroneConfig,
+          expectedConfig: AurotroneConfig,
+        ) => Promise<AurotroneConfig>;
       },
     ) {
       await disposeDatabases();
@@ -368,16 +368,16 @@ export async function createSetupMigrationStage(params: {
           }
           await fs.mkdir(path.dirname(component.finalPath), { recursive: true, mode: 0o700 });
           if (component.name === "agent") {
-            openOStateDatabase({
+            openAurotroneStateDatabase({
               env: finalEnv,
-              initializationAgentPaths: [path.join(finalAgentDir, "o-agent.sqlite")],
+              initializationAgentPaths: [path.join(finalAgentDir, "aurotrone-agent.sqlite")],
             });
           }
           await fs.rename(component.stagedPath, component.finalPath);
           if (component.name === "agent") {
-            registerOAgentDatabase({
+            registerAurotroneAgentDatabase({
               agentId,
-              path: path.join(finalAgentDir, "o-agent.sqlite"),
+              path: path.join(finalAgentDir, "aurotrone-agent.sqlite"),
               env: finalEnv,
             });
             finalAgentDatabaseRegistered = true;
@@ -385,7 +385,7 @@ export async function createSetupMigrationStage(params: {
           component.status = "promoted";
           await writePromotionJournal(journalPath, journal);
         }
-        let committed: OConfig;
+        let committed: AurotroneConfig;
         try {
           committed = await commitConfigFile(configTarget, expectedConfig);
         } catch (error) {
@@ -414,9 +414,9 @@ export async function createSetupMigrationStage(params: {
           throw error;
         }
         if (finalAgentDatabaseRegistered) {
-          unregisterOAgentDatabase({
+          unregisterAurotroneAgentDatabase({
             agentId,
-            path: path.join(finalAgentDir, "o-agent.sqlite"),
+            path: path.join(finalAgentDir, "aurotrone-agent.sqlite"),
             env: finalEnv,
           });
           finalAgentDatabaseRegistered = false;

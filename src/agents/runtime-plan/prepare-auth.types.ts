@@ -1,4 +1,4 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type {
   ProviderModelRouteSource,
   ProviderResolveModelRoutesContext,
@@ -15,7 +15,7 @@ export type PrepareAgentRuntimeAuthPlanParams = {
   modelBaseUrl?: unknown;
   observedRoutes?: readonly ProviderModelRouteSource[];
   requestTransportOverrides?: ProviderRouteOverridePresence;
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentId?: string;
   routeIntent?: ProviderResolveModelRoutesContext["routeIntent"];
   env?: NodeJS.ProcessEnv;

@@ -1,11 +1,11 @@
-import { resolveAgentConfig } from "o/plugin-sdk/agent-scope-runtime";
+import { resolveAgentConfig } from "aurotrone/plugin-sdk/agent-scope-runtime";
 import type {
   DecisionBatchV2,
   DecisionProviderContextV2,
   ProviderDecisionOutcomeV2,
-} from "o/plugin-sdk/decisions";
-import { evaluateDecisionHttp } from "o/plugin-sdk/decisions-http-runtime";
-import { resolveMergedModelProviderConfig } from "o/plugin-sdk/provider-catalog-shared";
+} from "aurotrone/plugin-sdk/decisions";
+import { evaluateDecisionHttp } from "aurotrone/plugin-sdk/decisions-http-runtime";
+import { resolveMergedModelProviderConfig } from "aurotrone/plugin-sdk/provider-catalog-shared";
 import { decodeParallelDecisionResult, encodeParallelDecisionRequest } from "./decision-codec.js";
 
 export async function evaluateParallelDecision(

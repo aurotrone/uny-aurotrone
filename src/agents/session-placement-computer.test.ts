@@ -1,13 +1,13 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { computerCapabilities } from "../gateway/desktop/computer.test-support.js";
 import { resolveConversationCapabilityProfile } from "./conversation-capability-profile.js";
 import { createAdmittedHostCapabilityTestFixture } from "./harness/host-capability.test-support.js";
 import { resolveSandboxToolPolicyForAgent } from "./sandbox/tool-policy.js";
 import { withSessionPlacementComputer } from "./session-placement-computer.js";
 import { createAgentToolsSandboxContext } from "./test-helpers/agent-tools-sandbox-context.js";
-import { createOOnlyToolConstructionPlan } from "./test-helpers/tool-construction-plan.js";
+import { createAurotroneOnlyToolConstructionPlan } from "./test-helpers/tool-construction-plan.js";
 import type { ComputerToolTransport } from "./tools/computer-tool.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
@@ -28,7 +28,7 @@ const transport: ComputerToolTransport = {
   },
 };
 
-it.each<[string, OConfig["tools"], boolean, boolean?, boolean?]>([
+it.each<[string, AurotroneConfig["tools"], boolean, boolean?, boolean?]>([
   ["default", {}, true],
   ["prepared default", {}, true, true, true],
   ["prepared denial", { deny: ["computer"] }, false, true, true],
@@ -42,7 +42,7 @@ it.each<[string, OConfig["tools"], boolean, boolean?, boolean?]>([
   "applies %s policy to the real harness host tool surface",
   async (_name, tools, allowed, sandboxed = true, prepared = false) => {
     const workspaceDir = tempDirs.make("placement-computer-");
-    const config: OConfig = { plugins: { enabled: false }, tools };
+    const config: AurotroneConfig = { plugins: { enabled: false }, tools };
     const host = await createAdmittedHostCapabilityTestFixture({
       ...scope,
       cwd: workspaceDir,
@@ -62,7 +62,7 @@ it.each<[string, OConfig["tools"], boolean, boolean?, boolean?]>([
             tools: resolveSandboxToolPolicyForAgent(config, "main"),
           })
         : undefined,
-      toolConstructionPlan: createOOnlyToolConstructionPlan(),
+      toolConstructionPlan: createAurotroneOnlyToolConstructionPlan(),
     };
     try {
       const ordinary = surface(options);

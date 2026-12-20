@@ -1,7 +1,7 @@
 // oxfmt-ignore
 import "./reply.directive.directive-behavior.e2e-mocks.js";
 import { expect, it } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { createCanonicalAgentConfigFixture } from "../test-utils/config-roster.js";
 import { installDirectiveBehaviorE2EHooks } from "./reply.directive.directive-behavior.e2e-harness.js";
 import { handleDirectiveOnly } from "./reply/directive-handling.impl.js";
@@ -9,12 +9,12 @@ import type { HandleDirectiveOnlyParams } from "./reply/directive-handling.param
 import { parseInlineSessionDirectives } from "./reply/directive-handling.parse.js";
 import { drainFormattedSystemEvents } from "./reply/session-system-events.js";
 
-const config: OConfig = {
+const config: AurotroneConfig = {
   commands: { text: true },
   agents: {
     defaults: {
       model: "anthropic/claude-opus-4-6",
-      workspace: "/tmp/o",
+      workspace: "/tmp/aurotrone",
       models: {
         "anthropic/claude-opus-4-6": { params: { fastMode: "auto", fastAutoOnSeconds: 30 } },
       },

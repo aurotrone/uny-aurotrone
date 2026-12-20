@@ -56,7 +56,7 @@ function git(cwd: string, args: string[], input?: string) {
 }
 
 function fileFixture(files: Record<string, string>, committed = false) {
-  const root = tempDirs.make("o-assertion-safety-");
+  const root = tempDirs.make("aurotrone-assertion-safety-");
   for (const [file, source] of Object.entries(files)) {
     fixtureFiles(root).write(file, source);
   }

@@ -14,7 +14,7 @@ try {
   const repoRoot = fileURLToPath(new URL("../", import.meta.url));
   const names = new Map<string, string>();
   for (const dir of readdirSync(new URL("../extensions/", import.meta.url)).toSorted()) {
-    const manifestUrl = new URL(`../extensions/${dir}/o.plugin.json`, import.meta.url);
+    const manifestUrl = new URL(`../extensions/${dir}/aurotrone.plugin.json`, import.meta.url);
     if (!existsSync(manifestUrl)) {
       continue;
     }

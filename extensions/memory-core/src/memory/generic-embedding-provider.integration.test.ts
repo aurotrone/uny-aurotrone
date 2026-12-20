@@ -1,14 +1,14 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import path from "node:path";
 import { text as readText } from "node:stream/consumers";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   clearEmbeddingProviders,
   listRegisteredEmbeddingProviders,
   restoreRegisteredEmbeddingProviders,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
-import { withOTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { listenOnLoopback } from "../../../test-support/hanging-loopback-server.js";
 import { createEmbeddingProvider, resolveEmbeddingProviderIndexIdentity } from "./embeddings.js";
@@ -110,7 +110,7 @@ async function startEmbeddingServer(options?: {
   return testServer;
 }
 
-function createQianfanConfig(baseUrl: string): OConfig {
+function createQianfanConfig(baseUrl: string): AurotroneConfig {
   return {
     plugins: { allow: ["qianfan"], entries: { qianfan: { enabled: true } } },
     models: {
@@ -132,8 +132,8 @@ function createMemoryEmbeddingOptions(overrides?: {
       plugins: {
         enabled: false,
       },
-    } as OConfig,
-    agentDir: "/tmp/o-agent",
+    } as AurotroneConfig,
+    agentDir: "/tmp/aurotrone-agent",
     provider: overrides?.provider ?? "openai-compatible",
     fallback: "none",
     model: overrides?.model ?? "text-embedding-bge-m3",
@@ -319,7 +319,7 @@ async function createMemoryEmbeddingOwnerForServer(
   overrides?: {
     provider?: string;
     model?: string;
-    config?: OConfig;
+    config?: AurotroneConfig;
     outputDimensionality?: number;
   },
 ) {
@@ -525,7 +525,7 @@ describe("memory-core embedding batch recovery over real transport", () => {
     { name: "remote API key", apiKey: "fixture-remote-key", expected: "fixture-remote-key" },
     { name: "remote header", header: "Bearer fixture-header-key", expected: "fixture-header-key" },
   ])("uses Qianfan $name credentials over HTTP", async ({ envKey, apiKey, header, expected }) => {
-    await withOTestState({ label: "qianfan-embedding-auth" }, async (state) => {
+    await withAurotroneTestState({ label: "qianfan-embedding-auth" }, async (state) => {
       vi.stubEnv("QIANFAN_API_KEY", envKey);
       await state.writeAuthProfiles({
         version: 1,
@@ -555,7 +555,7 @@ describe("memory-core embedding batch recovery over real transport", () => {
   });
 
   it("does not send Qianfan credentials to a different remote destination", async () => {
-    await withOTestState({ label: "qianfan-embedding-destination" }, async (state) => {
+    await withAurotroneTestState({ label: "qianfan-embedding-destination" }, async (state) => {
       vi.stubEnv("QIANFAN_API_KEY", "fixture-env-key");
       const providerServer = await startEmbeddingServer();
       const remoteServer = await startEmbeddingServer();

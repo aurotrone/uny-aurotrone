@@ -16,8 +16,8 @@ import {
 } from "../plugins/runtime.js";
 import { withPluginRuntimeRegistryScope } from "../plugins/runtime/gateway-request-scope.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import { claimOStateOwnership } from "../state/o-state-ownership-operations.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { claimAurotroneStateOwnership } from "../state/aurotrone-state-ownership-operations.js";
 import { createChannelTestPluginBase, createTestRegistry } from "../test-utils/channel-plugins.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { generateUniqueCode } from "./pairing-store-model.js";
@@ -37,12 +37,12 @@ const directories = useAutoCleanupTempDirTracker((cleanup) =>
 );
 let root: string;
 let env: NodeJS.ProcessEnv;
-let database: ReturnType<typeof openOStateDatabase>;
+let database: ReturnType<typeof openAurotroneStateDatabase>;
 beforeEach(() => vi.stubEnv("AUROTRONE_STATE_DIR", root));
 beforeAll(() => {
   root = directories.make("pairing-mutation-worker-");
   env = { ...process.env, AUROTRONE_STATE_DIR: root };
-  database = openOStateDatabase({ env });
+  database = openAurotroneStateDatabase({ env });
 });
 afterEach(() => vi.restoreAllMocks());
 
@@ -376,7 +376,7 @@ it.each(["selected", "missing"] as const)(
     const externalEnv = { ...callerEnv, AUROTRONE_SUPERVISOR_MODE: "external" };
     const f = fixture(channel, selection === "selected" ? [request("alice")] : [], {}, callerEnv);
     await f.list();
-    const claim = () => claimOStateOwnership("pairing-fixture", { env: externalEnv });
+    const claim = () => claimAurotroneStateOwnership("pairing-fixture", { env: externalEnv });
     if (selection === "missing") {
       claim();
     }

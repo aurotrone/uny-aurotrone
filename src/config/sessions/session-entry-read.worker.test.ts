@@ -12,18 +12,18 @@ import { runSqliteImmediateTransactionSync } from "../../infra/sqlite-transactio
 import { chatRef } from "../../sessions/chat-ref.js";
 import { runSessionMutation } from "../../sessions/session-controller.lifecycle.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import { closeOAgentDatabaseByPathAsync } from "../../state/o-agent-db-lifecycle.js";
-import { OAgentDatabaseReadOnlyScope } from "../../state/o-agent-db-readonly-scope.js";
-import type { OAgentReadOnlyDatabase } from "../../state/o-agent-db-readonly.js";
-import { withOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly.js";
+import { closeAurotroneAgentDatabaseByPathAsync } from "../../state/aurotrone-agent-db-lifecycle.js";
+import { AurotroneAgentDatabaseReadOnlyScope } from "../../state/aurotrone-agent-db-readonly-scope.js";
+import type { AurotroneAgentReadOnlyDatabase } from "../../state/aurotrone-agent-db-readonly.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
 import {
-  openOAgentDatabase,
-  resolveOAgentSqlitePath,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
-import { runOAgentWriteAdmission } from "../../state/o-agent-write-admission.js";
+  openAurotroneAgentDatabase,
+  resolveAurotroneAgentSqlitePath,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
+import { runAurotroneAgentWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { normalizeSessionDeliveryState } from "../../utils/delivery-context.shared.js";
 import * as entryCache from "./session-accessor.sqlite-entry-cache.js";
 import * as entryReads from "./session-accessor.sqlite-entry-read.js";
@@ -57,23 +57,23 @@ import type { SessionEntrySnapshotField } from "./session-entry-snapshot-values.
 import { addSessionMember } from "./session-sharing-store.native.js";
 import { promptReport } from "./system-prompt-report.test-support.js";
 
-type Database = ReturnType<typeof openOAgentDatabase>;
+type Database = ReturnType<typeof openAurotroneAgentDatabase>;
 type Target = { agentId: string; path: string };
 
 function withDatabase(run: (database: Database, env: NodeJS.ProcessEnv) => Promise<void>) {
-  return withOTestState({ scenario: "minimal" }, ({ env }) =>
-    run(openOAgentDatabase({ agentId: "main", env }), env),
+  return withAurotroneTestState({ scenario: "minimal" }, ({ env }) =>
+    run(openAurotroneAgentDatabase({ agentId: "main", env }), env),
   );
 }
 
 function withRetainedReader(target: Target, run: () => void) {
-  const retained = new OAgentDatabaseReadOnlyScope();
+  const retained = new AurotroneAgentDatabaseReadOnlyScope();
   using _ = { [Symbol.dispose]: () => retained.close() };
   retained.run(target, run);
 }
 
-function openReader(target: Target, env: NodeJS.ProcessEnv): OAgentReadOnlyDatabase {
-  const opened = withOAgentDatabaseReadOnly((reader) => reader, { ...target, env });
+function openReader(target: Target, env: NodeJS.ProcessEnv): AurotroneAgentReadOnlyDatabase {
+  const opened = withAurotroneAgentDatabaseReadOnly((reader) => reader, { ...target, env });
   if (!opened.found) {
     throw new Error("Expected seeded read-only database");
   }
@@ -114,7 +114,7 @@ it("hydrates only requested snapshots while retaining exact-read lifecycle and a
     };
     replaceSessionEntrySync({ agentId: "main", env, sessionKey }, entry);
     const target = { agentId: database.agentId, path: database.path };
-    await closeOAgentDatabaseByPathAsync(database.path, database.agentId);
+    await closeAurotroneAgentDatabaseByPathAsync(database.path, database.agentId);
     withRetainedReader(target, () => {
       const reader = openReader(target, env);
       const read = (snapshotFields?: readonly SessionEntrySnapshotField[], exact = false) =>
@@ -191,7 +191,7 @@ it("publishes lifecycle snapshot admission only after commit and reuses it on th
     const sessionKey = "agent:main:cron:admission";
     writeSessionEntry(database, sessionKey, { sessionId: "admitted-session", updatedAt: 1 });
     const target = { agentId: database.agentId, path: database.path };
-    await closeOAgentDatabaseByPathAsync(database.path, database.agentId);
+    await closeAurotroneAgentDatabaseByPathAsync(database.path, database.agentId);
     withRetainedReader(target, () => {
       const reader = openReader(target, env);
       const read = () => readExact(target, env, [sessionKey], "lifecycle");
@@ -234,7 +234,7 @@ it("keeps pending archive facts in the lifecycle snapshot and observes later com
     const sessionKey = "agent:main:archive-admission";
     writeSessionEntry(database, sessionKey, { sessionId: "live-session", updatedAt: 1 });
     const target = { agentId: database.agentId, path: database.path };
-    await closeOAgentDatabaseByPathAsync(database.path, database.agentId);
+    await closeAurotroneAgentDatabaseByPathAsync(database.path, database.agentId);
     using peer = new (requireNodeSqlite().DatabaseSync)(target.path);
     const readEntries = entryCache.readExactSessionEntryCandidatesInDatabase;
     using _ = vi
@@ -315,7 +315,7 @@ it.each([false, true])("reads row metadata (continuation: %s)", (useContinuation
       )
       .run(sessionId, "0".repeat(64));
     const target = { agentId: database.agentId, path: database.path };
-    await closeOAgentDatabaseByPathAsync(database.path, database.agentId);
+    await closeAurotroneAgentDatabaseByPathAsync(database.path, database.agentId);
     const peer = new (requireNodeSqlite().DatabaseSync)(target.path);
     const prepareRows = entryReads.prepareExactSessionEntryRowReads;
     const concurrentCommit = vi.spyOn(entryReads, "prepareExactSessionEntryRowReads");
@@ -464,7 +464,7 @@ it("consumes admitted board absence for a cohort and observes first use and publ
     }
     database.db.exec("DROP TABLE board_widgets; DROP TABLE board_tabs");
     const target = { agentId: database.agentId, path: database.path };
-    await closeOAgentDatabaseByPathAsync(database.path, database.agentId);
+    await closeAurotroneAgentDatabaseByPathAsync(database.path, database.agentId);
     using peer = openNodeSqliteDatabase(target.path);
 
     withRetainedReader(target, () => {
@@ -515,8 +515,8 @@ it("consumes admitted board absence for a cohort and observes first use and publ
 it.each(["worker", "exact", "full", "children", "worktree", "source-checks", "row-facts"] as const)(
   "refuses unavailable session metadata in the %s reader instead of reporting missing sessions",
   (reader) =>
-    withOTestState({ scenario: "minimal" }, async ({ env }) => {
-      const storePath = resolveOAgentSqlitePath({ agentId: "main", env });
+    withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
+      const storePath = resolveAurotroneAgentSqlitePath({ agentId: "main", env });
       const sessionKeys = ["agent:main:subagent:retained"];
       const read = () =>
         reader === "row-facts"
@@ -566,7 +566,7 @@ it("returns detached metadata and rejects asynchronous batch consumers", () =>
   }));
 
 function seedRetainedSessionHeader(
-  database: ReturnType<typeof openOAgentDatabase>,
+  database: ReturnType<typeof openAurotroneAgentDatabase>,
   sessionKey: string,
   sessionId: string,
 ) {
@@ -713,7 +713,7 @@ it(
       const expected: string[] = [];
       const history = "synthetic transcript ".repeat(8_192);
       const checkpoints = '{"id":"checkpoint","entries":[]},'.repeat(24_000).slice(0, -1);
-      runOAgentWriteTransaction(
+      runAurotroneAgentWriteTransaction(
         (writer) => {
           const saveMetadata = writer.db.prepare(
             "UPDATE session_nodes SET entry_json = ? WHERE session_key = ?",
@@ -748,7 +748,7 @@ it(
         },
         { agentId: "main", env },
       );
-      await closeOAgentDatabaseByPathAsync(database.path, database.agentId);
+      await closeAurotroneAgentDatabaseByPathAsync(database.path, database.agentId);
       const summaries = await readSessionEntrySummariesInWorker({
         agentId: "main",
         storePath: database.path,
@@ -768,7 +768,7 @@ it("reads retained headers and entries from one committed sharing snapshot", () 
     const sessionKey = "agent:main:retained-snapshot";
     seedRetainedSessionHeader(database, sessionKey, "retained-session");
     const target = { agentId: database.agentId, path: database.path };
-    await closeOAgentDatabaseByPathAsync(database.path, database.agentId);
+    await closeAurotroneAgentDatabaseByPathAsync(database.path, database.agentId);
     using peer = new (requireNodeSqlite().DatabaseSync)(target.path);
     const readEntries = entryCache.readExactSessionEntryCandidatesInDatabase;
     using _ = vi
@@ -806,7 +806,7 @@ it("settles header-only history without a bounded transcript read", () =>
     ];
     for (const { sessionKey, sessionId, messages } of sessions) {
       writeSessionEntry(database, sessionKey, { sessionId, updatedAt: 1 });
-      runOAgentWriteTransaction(
+      runAurotroneAgentWriteTransaction(
         (writer) =>
           appendTranscriptEventsInTransaction(
             writer,
@@ -830,7 +830,7 @@ it("settles header-only history without a bounded transcript read", () =>
     }
     database.db.exec("UPDATE session_windows SET row_transcript_json = NULL");
     const target = { agentId: database.agentId, path: database.path };
-    await closeOAgentDatabaseByPathAsync(database.path, database.agentId);
+    await closeAurotroneAgentDatabaseByPathAsync(database.path, database.agentId);
     const derive = vi.spyOn(transcriptBackfillWorker, "readSessionRowTranscriptFieldsInDatabase");
     const { rows } = readSessionRowDatabaseFacts({
       kind: "session-row-facts",
@@ -846,7 +846,7 @@ it("settles header-only history without a bounded transcript read", () =>
     expect(derive.mock.calls.map(([, params]) => params.sessionId)).toEqual(["messaged"]);
 
     for (const { sessionKey, sessionId } of sessions) {
-      runOAgentWriteTransaction(
+      runAurotroneAgentWriteTransaction(
         (writer) =>
           transcriptBackfillWorker.backfillSessionRowTranscriptFieldsInDatabase(writer, {
             agentId: "main",
@@ -857,7 +857,7 @@ it("settles header-only history without a bounded transcript read", () =>
         { agentId: "main", env },
       );
     }
-    await closeOAgentDatabaseByPathAsync(database.path, database.agentId);
+    await closeAurotroneAgentDatabaseByPathAsync(database.path, database.agentId);
     derive.mockClear();
     const stored = readSessionRowDatabaseFacts({
       kind: "session-row-facts",
@@ -878,7 +878,7 @@ it("settles header-only history without a bounded transcript read", () =>
         "UPDATE session_windows SET row_transcript_updated_at = row_transcript_updated_at - 1",
       );
     }
-    await closeOAgentDatabaseByPathAsync(database.path, database.agentId);
+    await closeAurotroneAgentDatabaseByPathAsync(database.path, database.agentId);
     derive.mockClear();
     const stale = readSessionRowDatabaseFacts({
       kind: "session-row-facts",
@@ -919,12 +919,12 @@ it.each(["unsettled marker", "missing window"] as const)(
 );
 
 it("keeps durable delivery generations live only through same-generation writes", () =>
-  withOTestState({ scenario: "minimal" }, async ({ env }) => {
+  withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
     const sessionKey = "agent:main:delivery";
     const scope = { agentId: "main", sessionKey, env };
     const entry = { sessionId: "original", updatedAt: 1 };
     replaceSessionEntrySync(scope, entry);
-    const database = openOAgentDatabase(toDatabaseOptions(resolveSqliteScope(scope)));
+    const database = openAurotroneAgentDatabase(toDatabaseOptions(resolveSqliteScope(scope)));
     const descriptor = {
       agentId: "main",
       storePath: database.path,
@@ -932,10 +932,10 @@ it("keeps durable delivery generations live only through same-generation writes"
       sessionId: entry.sessionId,
       lifecycleRevision: null,
     };
-    const other = openOAgentDatabase({
+    const other = openAurotroneAgentDatabase({
       agentId: "main",
       env,
-      path: path.join(path.dirname(database.path), "other", "o-agent.sqlite"),
+      path: path.join(path.dirname(database.path), "other", "aurotrone-agent.sqlite"),
     });
     writeSessionEntry(other, sessionKey, { sessionId: "another-store-session", updatedAt: 1 });
     const unavailable = expect.objectContaining({
@@ -1000,7 +1000,7 @@ it("keeps durable delivery generations live only through same-generation writes"
       );
       try {
         replay.assertCurrent();
-        runOAgentWriteTransaction(
+        runAurotroneAgentWriteTransaction(
           (writer) => {
             deleteSessionEntryRows(writer, sessionKey);
             writeSessionEntry(writer, sessionKey, { sessionId: "replacement", updatedAt: 3 });
@@ -1055,7 +1055,7 @@ it("orders native reads with writers and ignores unrelated metadata notification
     );
     expect(escaped).toThrow("consumer is no longer active");
     await expect(
-      runOAgentWriteAdmission({ agentId: "main", path: database.path, env }, () =>
+      runAurotroneAgentWriteAdmission({ agentId: "main", path: database.path, env }, () =>
         withSessionEntriesFromStoresInWorker([input], () => {}, { ordered: true }),
       ),
     ).resolves.toBeUndefined();

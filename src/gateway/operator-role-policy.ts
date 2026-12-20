@@ -8,7 +8,7 @@ import {
 } from "../agents/admitted-run-context.js";
 import type { SessionCreatedActor } from "../config/sessions/session-entry-provenance.js";
 import type { GatewayOperatorRoleDefinition } from "../config/types.gateway.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import {
   isDeeplyFrozenPlainData,
@@ -20,11 +20,11 @@ import { captureResidentUserProfileAccess } from "../state/user-profile-list.js"
 import type { UserProfileRoleChange } from "../state/user-profile-writes.js";
 import { bumpGatewayAccessRevision } from "./gateway-access-revision.js";
 import {
-  isOIdTunnelPrincipalCurrent,
-  OIdPrincipalChangedError,
-  oIdTunnelRolePolicy,
-  oIdSubjectRolePolicy,
-} from "./o-id/tunnel-principal.js";
+  isAurotroneIdTunnelPrincipalCurrent,
+  AurotroneIdPrincipalChangedError,
+  aurotroneIdTunnelRolePolicy,
+  aurotroneIdSubjectRolePolicy,
+} from "./aurotrone-id/tunnel-principal.js";
 import { operatorRefusalText } from "./operator-refusal.js";
 import {
   isNamedOperatorRoleEnforcementEnabled,
@@ -90,22 +90,22 @@ function sessionsNarrowed(before: RoleSessions, after: RoleSessions): boolean {
 }
 
 export function roleChangeLosesAccess(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   change: UserProfileRoleChange,
-  identity: { githubLogin?: string | null; oIdAccountIds?: readonly string[] } | undefined,
+  identity: { githubLogin?: string | null; aurotroneIdAccountIds?: readonly string[] } | undefined,
   membership?: { before: boolean; after: boolean },
 ): boolean {
   const subject = operatorRoleSubject({ ...identity, profileId: change.profileId });
-  const definition = (role: string | null, oIdMember: boolean) =>
+  const definition = (role: string | null, aurotroneIdMember: boolean) =>
     resolveOperatorRolePolicyForAssignment(
       change.profileId,
       role,
       cfg,
       identity?.githubLogin ?? null,
-      { ...subject, oIdMember },
+      { ...subject, aurotroneIdMember },
     ) ?? unrestrictedOperatorRole;
-  const before = definition(change.previousRole, membership?.before ?? subject.oIdMember);
-  const after = definition(change.role, membership?.after ?? subject.oIdMember);
+  const before = definition(change.previousRole, membership?.before ?? subject.aurotroneIdMember);
+  const after = definition(change.role, membership?.after ?? subject.aurotroneIdMember);
   return (
     !roleScopesAllow({
       role: "operator",
@@ -119,7 +119,7 @@ export function roleChangeLosesAccess(
 }
 
 type GatewaySessionAgentAuthorization = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
 } & (
   | { authority: AdmittedRunOperatorAuthority; actor?: never; profileId?: never; client?: never }
@@ -165,9 +165,9 @@ export function publishOperatorRoleConfigChange(context: object | undefined): vo
 export function resolveOperatorRoleSelection(
   profileId: string | undefined,
   assignedRole: string | null,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   githubLogin: string | null,
-  subject: OperatorRoleSubject = { profileId, oIdMember: false },
+  subject: OperatorRoleSubject = { profileId, aurotroneIdMember: false },
 ): { effectiveRole?: string; roleSource: "assigned" | "githubLogin" | "default" } {
   const roles = cfg.gateway?.roles;
   if (
@@ -200,11 +200,11 @@ export function resolveOperatorRoleSelection(
 /** An enabled role boundary denies missing identity and unresolvable assignments. */
 export function resolveOperatorRolePolicyForProfile(
   profileId: string | undefined,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): GatewayOperatorRoleDefinition | undefined {
   if (
     profileId === GATEWAY_OWNER_PROFILE_ID ||
-    (!isNamedOperatorRoleEnforcementEnabled(cfg) && !cfg.gateway?.oId?.enabled)
+    (!isNamedOperatorRoleEnforcementEnabled(cfg) && !cfg.gateway?.aurotroneId?.enabled)
   ) {
     return undefined;
   }
@@ -223,15 +223,15 @@ export function resolveOperatorRolePolicyForProfile(
 export function resolveOperatorRolePolicyForAssignment(
   profileId: string | undefined,
   assignedRole: string | null,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   githubLogin: string | null,
-  subject: OperatorRoleSubject = { profileId, oIdMember: false },
+  subject: OperatorRoleSubject = { profileId, aurotroneIdMember: false },
 ): GatewayOperatorRoleDefinition | undefined {
   const roles = cfg.gateway?.roles;
   if (profileId === GATEWAY_OWNER_PROFILE_ID) {
     return undefined;
   }
-  if (subject.oIdMember && !roles) {
+  if (subject.aurotroneIdMember && !roles) {
     return deniedOperatorRole;
   }
   if (!isOperatorRoleEnforcedFor(cfg, subject)) {
@@ -270,18 +270,18 @@ export function resolveOperatorRolePolicyForAssignment(
 }
 
 export function resolveCreatorSandbox(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   creation:
     | {
         actor?: SessionCreatedActor;
-        oIdPrincipal?: import("./o-id/tunnel-principal.js").OIdTunnelPrincipal;
+        aurotroneIdPrincipal?: import("./aurotrone-id/tunnel-principal.js").AurotroneIdTunnelPrincipal;
       }
     | undefined,
 ): "required" | undefined {
-  const principal = creation?.oIdPrincipal;
+  const principal = creation?.aurotroneIdPrincipal;
   if (principal?.kind === "member") {
-    if (!isOIdTunnelPrincipalCurrent(principal)) {
-      throw new OIdPrincipalChangedError();
+    if (!isAurotroneIdTunnelPrincipalCurrent(principal)) {
+      throw new AurotroneIdPrincipalChangedError();
     }
   }
   if (principal?.kind === "owner") {
@@ -314,17 +314,17 @@ export function resolveGatewayOperatorRoleActor(
 
 export function resolveOperatorRolePolicy(
   client: GatewayClient | null,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): GatewayOperatorRoleDefinition | undefined {
   const actor = resolveGatewayOperatorRoleActor(client);
   const authority = client?.internal?.operatorRunAuthority;
-  const principal = client?.internal?.oIdPrincipal;
+  const principal = client?.internal?.aurotroneIdPrincipal;
   if (principal) {
-    if (!authority && !isOIdTunnelPrincipalCurrent(principal)) {
+    if (!authority && !isAurotroneIdTunnelPrincipalCurrent(principal)) {
       throw new Error("Aurotrone ID membership changed. Reconnect before starting a request.");
     }
     if (principal.kind !== "member") {
-      return oIdTunnelRolePolicy(principal);
+      return aurotroneIdTunnelRolePolicy(principal);
     }
   }
   if (actor?.kind === "system") {
@@ -336,7 +336,7 @@ export function resolveOperatorRolePolicy(
     if (authority.profileId !== actor.profileId) {
       throw new Error("Gateway requester profile changed");
     }
-    if (authority.oIdPrincipal?.kind === "owner") {
+    if (authority.aurotroneIdPrincipal?.kind === "owner") {
       return undefined;
     }
     if (roleFacts && Object.hasOwn(roleFacts, "policy")) {
@@ -347,7 +347,7 @@ export function resolveOperatorRolePolicy(
         cfg,
         operatorRoleSubject({
           profileId: authority.profileId,
-          oIdAccountIds: roleFacts?.oIdAccountIds,
+          aurotroneIdAccountIds: roleFacts?.aurotroneIdAccountIds,
         }),
       ) ||
       authority.profileId === GATEWAY_OWNER_PROFILE_ID
@@ -357,7 +357,7 @@ export function resolveOperatorRolePolicy(
     if (!roleFacts) {
       throw new Error("Operator role assignment was not prepared");
     }
-    return oIdSubjectRolePolicy(principal, () =>
+    return aurotroneIdSubjectRolePolicy(principal, () =>
       resolveOperatorRolePolicyForAssignment(
         authority.profileId,
         roleFacts.assignedRole,
@@ -369,7 +369,7 @@ export function resolveOperatorRolePolicy(
   }
   const prepared = client?.preparedSessionProfile;
   if (actor?.kind === "operator" && prepared?.aliases.has(actor.profileId)) {
-    return oIdSubjectRolePolicy(principal, () =>
+    return aurotroneIdSubjectRolePolicy(principal, () =>
       resolveOperatorRolePolicyForAssignment(
         prepared.profileId,
         prepared.role,
@@ -379,7 +379,7 @@ export function resolveOperatorRolePolicy(
       ),
     );
   }
-  return oIdSubjectRolePolicy(principal, () =>
+  return aurotroneIdSubjectRolePolicy(principal, () =>
     resolveOperatorRolePolicyForProfile(
       actor?.profileId ?? client?.authenticatedUserProfile?.profileId,
       cfg,
@@ -396,17 +396,17 @@ type ProjectGrantSubject =
   | { client: GatewayClient | null | undefined }
   | {
       profileId: string | undefined;
-      oIdPrincipal?: import("./o-id/tunnel-principal.js").OIdTunnelPrincipal;
+      aurotroneIdPrincipal?: import("./aurotrone-id/tunnel-principal.js").AurotroneIdTunnelPrincipal;
     };
 
 export function resolveCurrentProjectGrant(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   subject: ProjectGrantSubject,
 ): CurrentProjectGrant | undefined {
   if ("profileId" in subject) {
     const { profileId } = subject;
     const profileAccess = (id: string) => captureResidentUserProfileAccess(id);
-    const projects = oIdSubjectRolePolicy(subject.oIdPrincipal, () => {
+    const projects = aurotroneIdSubjectRolePolicy(subject.aurotroneIdPrincipal, () => {
       const policy = resolveOperatorRolePolicyForProfile(profileId, cfg);
       return policy && profileId && profileAccess(profileId).assertCurrent().id !== profileId
         ? undefined
@@ -435,13 +435,13 @@ export function resolveCurrentProjectGrant(
     client?.authenticatedUserProfile?.profileId;
   return resolveCurrentProjectGrant(cfg, {
     profileId,
-    oIdPrincipal: client?.internal?.oIdPrincipal ?? authority?.oIdPrincipal,
+    aurotroneIdPrincipal: client?.internal?.aurotroneIdPrincipal ?? authority?.aurotroneIdPrincipal,
   });
 }
 
 export function authorizeCurrentOperatorRoleScopes(
   client: GatewayClient | null,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): ErrorShape | undefined {
   const policy = resolveOperatorRolePolicy(client, cfg);
   if (
@@ -462,14 +462,14 @@ export function authorizeCurrentOperatorRoleScopes(
 
 export function operatorSessionCap(
   client: GatewayClient | null,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): HelloOk["auth"]["sessionCap"] {
   return resolveOperatorRolePolicy(client, cfg)?.sessions.others;
 }
 
 export function hasOperatorBoundary(
   client: GatewayClient | null,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   prepared?: { sessionCap: ReturnType<typeof operatorSessionCap> },
 ): boolean {
   if ((prepared ? prepared.sessionCap : operatorSessionCap(client, cfg)) !== undefined) {
@@ -525,14 +525,14 @@ export function authorizeGatewaySessionCreation(
 
 export function resolveOperatorRoleAgents(
   client: GatewayClient | null,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): readonly string[] | undefined {
   const role = resolveOperatorRolePolicy(client, cfg);
   return role && role.agents !== "*" ? role.agents : undefined;
 }
 
 export function assertOperatorCloudProfileDispatchAllowed(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   client: GatewayClient | null | undefined;
   target: Pick<SessionsDispatchParams, "deviceId" | "autoDevice" | "profileId">;
   createdActor: SessionCreatedActor | undefined;
@@ -578,7 +578,7 @@ const OPERATOR_ROLE_SELF_LOCKOUT_MESSAGE =
 
 export function resolveOperatorRoleSelfLockout(params: {
   client: GatewayClient | null | undefined;
-  config: OConfig;
+  config: AurotroneConfig;
   assignment?: { profileId: string; role: string | null };
 }): string | undefined {
   const { client } = params;
@@ -596,7 +596,7 @@ export function resolveOperatorRoleSelfLockout(params: {
     (params.assignment.profileId === profileId || params.assignment.profileId === profile.profileId)
       ? params.assignment.role
       : profile.assignedRole;
-  const role = oIdSubjectRolePolicy(client.internal?.oIdPrincipal, () =>
+  const role = aurotroneIdSubjectRolePolicy(client.internal?.aurotroneIdPrincipal, () =>
     resolveOperatorRolePolicyForAssignment(
       profile.profileId,
       assigned,

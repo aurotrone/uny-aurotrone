@@ -60,7 +60,7 @@ registries = []
 for e in range(0, len(edges), es):
     if et[edges[e + ei["type"]]] == "property":
         label = strings[edges[e + ei["name_or_index"]]]
-        if "o.activeReplyDispatchers" in label:
+        if "aurotrone.activeReplyDispatchers" in label:
             registries.append(edges[e + ei["to_node"]] // ns)
 assert registries, "No production dispatcher registry found in snapshot"
 parent = {}

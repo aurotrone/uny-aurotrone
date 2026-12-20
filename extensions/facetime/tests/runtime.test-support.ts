@@ -1,8 +1,8 @@
-import type { PluginStateKeyedStore } from "o/plugin-sdk/plugin-state-runtime";
+import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreV2ForTests,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
 import { afterAll, expect, vi } from "vitest";
 import { incomingCall, pendingDial } from "./fixtures.test-support.js";
 export { incomingCall } from "./fixtures.test-support.js";

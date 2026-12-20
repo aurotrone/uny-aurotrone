@@ -2,7 +2,7 @@ import type { AgentToolParam } from "openai/resources/beta/agents/agents";
 import {
   resolveAgentWorkspaceMemoryRouting,
   shouldIncludeAgentHarnessRuntimeContext,
-} from "o/plugin-sdk/agent-harness-attempt-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-attempt-runtime";
 import {
   buildCredentialSafetyPrompt,
   buildDelegationGuidanceSection,
@@ -15,7 +15,7 @@ import {
   prepareWatchedSessionsHarnessContext,
   resolveMainSessionDelegationMode,
   type AgentHarnessAttemptParamsV2,
-} from "o/plugin-sdk/agent-harness-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
 import type { AgentsApiEnvironment } from "./config.js";
 
 const OPENAI_HOSTED_ENVIRONMENT_INSTRUCTIONS = [

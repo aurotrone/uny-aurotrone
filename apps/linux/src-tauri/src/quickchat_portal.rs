@@ -235,7 +235,7 @@ async fn run(
 
 fn session_path(connection: &Connection) -> OwnedObjectPath {
     OwnedObjectPath::try_from(format!(
-        "{PATH}/session/{}/o_{}",
+        "{PATH}/session/{}/aurotrone_{}",
         sender_token(connection),
         uuid::Uuid::new_v4().simple()
     ))
@@ -457,7 +457,7 @@ async fn serve(
 }
 
 fn request_path(connection: &Connection) -> (String, OwnedObjectPath) {
-    let token = format!("o_{}", uuid::Uuid::new_v4().simple());
+    let token = format!("aurotrone_{}", uuid::Uuid::new_v4().simple());
     let path = OwnedObjectPath::try_from(format!(
         "{PATH}/request/{}/{token}",
         sender_token(connection)

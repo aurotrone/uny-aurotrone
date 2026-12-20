@@ -18,7 +18,7 @@ afterEach(() => {
   process.exitCode = 0;
 });
 function createRepoWithPrChangelogDiff(entry: string): string {
-  const repo = tempRoots.make("o-changelog-credit-");
+  const repo = tempRoots.make("aurotrone-changelog-credit-");
   const git = fixtureGit(repo, "Test User", "test@example.com");
   git("init", "-q", "--initial-branch=main");
   const header = "# Changelog\n\n## Unreleased\n\n### Fixes\n\n";
@@ -36,13 +36,13 @@ function createRepoWithPrChangelogDiff(entry: string): string {
 
 describe("check-changelog-attributions", () => {
   it.each([false, true])("checks Windows changelog paths (frozen=%s)", async (frozen) => {
-    const repo = tempRoots.make("o-windows-changelog-");
+    const repo = tempRoots.make("aurotrone-windows-changelog-");
     const artifact = frozen ? "records/2026.9.4.md" : "2026.9.4.md";
     fs.mkdirSync(path.dirname(path.join(repo, "CHANGELOG", artifact)), { recursive: true });
     writeFileSync(path.join(repo, "CHANGELOG.md"), "# Changelog\n");
     writeFileSync(
       path.join(repo, "CHANGELOG", artifact),
-      "<!-- o-docs-mirror-v1 -->\n- Fix. Thanks @aarav and @codex.\n",
+      "<!-- aurotrone-docs-mirror-v1 -->\n- Fix. Thanks @aurotrone and @codex.\n",
     );
     const walk = directoryWalk.listDirectoryTreeStrictSync;
     vi.spyOn(directoryWalk, "listDirectoryTreeStrictSync").mockImplementation((root) =>
@@ -67,7 +67,7 @@ describe("check-changelog-attributions", () => {
       Object.defineProperty(process, "platform", { value: platform });
     }
   });
-  it.each(["aarav", "codex"])("checks human and bot CLI credit: %s", (handle) => {
+  it.each(["aurotrone", "codex"])("checks human and bot CLI credit: %s", (handle) => {
     const repo = createRepoWithPrChangelogDiff(`- Fix. Thanks @${handle}.`);
     const scripts = path.resolve("scripts");
     const alias = path.join(repo, "script-alias");
@@ -79,7 +79,7 @@ describe("check-changelog-attributions", () => {
       timeout: 10_000,
     });
     expect(result.error).toBeUndefined();
-    expect(result.status).toBe(handle === "aarav" ? 0 : 1);
+    expect(result.status).toBe(handle === "aurotrone" ? 0 : 1);
     expect(result.stdout).toBe("");
     if (handle === "codex") {
       expect(result.stderr).toContain("- CHANGELOG.md:7 uses Thanks @codex");
@@ -101,10 +101,10 @@ describe("check-changelog-attributions", () => {
   });
 
   it("allows human maintainer authorship and thanks", () => {
-    const text = "- Fix. Authored by @aarav. Thanks @human-aurosweeper-fan.";
+    const text = "- Fix. Authored by @aurotrone. Thanks @human-aurosweeper-fan.";
     expect(findForbiddenChangelogThanks(text)).toStrictEqual([]);
     expect(
-      findForbiddenChangelogThanks("- Fix. Thanks @external-contributor and @aarav."),
+      findForbiddenChangelogThanks("- Fix. Thanks @external-contributor and @aurotrone."),
     ).toStrictEqual([]);
   });
 

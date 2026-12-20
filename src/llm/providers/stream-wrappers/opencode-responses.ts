@@ -9,7 +9,7 @@ import { streamSimple } from "../../stream.js";
 import type { AssistantMessage, ToolCall } from "../../types.js";
 
 const WEB_SEARCH = "web_search";
-const WEB_SEARCH_ALIAS = "o_web_search";
+const WEB_SEARCH_ALIAS = "aurotrone_web_search";
 
 type DynamicFields = Map<string, Array<readonly [name: string, jsonValues: boolean]>>;
 type TransformState = { fields: DynamicFields; alias?: string };

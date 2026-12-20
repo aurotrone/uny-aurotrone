@@ -106,7 +106,7 @@ IDs only as identifiers.
 4. An interrupted skill install can report on the next attempt that its target
    already exists. Then run `aurotrone skills verify "@owner/slug"` for the exact
    publisher-qualified ID. Count it as installed only when verification succeeds
-   for that ID and its JSON output has `o.resolution.source` set to
+   for that ID and its JSON output has `aurotrone.resolution.source` set to
    `installed`; otherwise keep the ID pending with `--retry` and do not
    overwrite the existing skill.
 

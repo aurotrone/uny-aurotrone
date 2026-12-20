@@ -73,7 +73,7 @@ const ingest = () => ({ id: "msg-1", rawText: "hello" });
 
 describe("channel turn finalize", () => {
   beforeEach(() => {
-    storePath = path.join(tempDirs.make("o-channel-turn-finalize-"), "sessions.json");
+    storePath = path.join(tempDirs.make("aurotrone-channel-turn-finalize-"), "sessions.json");
     fixture.resetTurnState();
     recordInboundSessionCore.mockResolvedValue(undefined);
     dispatchReplyWithRoutedChannelDispatcherCore.mockImplementation(createDispatch());

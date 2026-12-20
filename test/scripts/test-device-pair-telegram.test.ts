@@ -31,7 +31,7 @@ describe("scripts/dev/test-device-pair-telegram.ts", () => {
 
   it("rejects unknown args before loading Aurotrone plugins", async () => {
     const cfg = { channels: { telegram: { enabled: true } } };
-    const loadOPlugins = vi.fn();
+    const loadAurotronePlugins = vi.fn();
     const executePluginCommand = vi.fn();
     const sendMessageTelegram = vi.fn();
 
@@ -39,19 +39,19 @@ describe("scripts/dev/test-device-pair-telegram.ts", () => {
       runDevicePairTelegram(["--chat", "chat-123", "--wat"], {
         executePluginCommand,
         getRuntimeConfig: () => cfg,
-        loadOPlugins,
+        loadAurotronePlugins,
         matchPluginCommand: () => ({ args: "from-match", command: { name: "pair" } as never }),
         sendMessageTelegram,
       }),
     ).rejects.toThrow("Unknown argument: --wat");
-    expect(loadOPlugins).not.toHaveBeenCalled();
+    expect(loadAurotronePlugins).not.toHaveBeenCalled();
     expect(executePluginCommand).not.toHaveBeenCalled();
     expect(sendMessageTelegram).not.toHaveBeenCalled();
   });
 
   it("sends the generated /pair reply through the injected Telegram runtime", async () => {
     const cfg = { channels: { telegram: { enabled: true } } };
-    const loadOPlugins = vi.fn();
+    const loadAurotronePlugins = vi.fn();
     const executePluginCommand = vi.fn(async () => ({ text: "pair this device" }));
     const sendMessageTelegram = vi.fn(async () => ({
       chatId: "chat-123",
@@ -61,12 +61,12 @@ describe("scripts/dev/test-device-pair-telegram.ts", () => {
     const result = await runDevicePairTelegram(["--chat", "chat-123", "--account", "main"], {
       executePluginCommand,
       getRuntimeConfig: () => cfg,
-      loadOPlugins,
+      loadAurotronePlugins,
       matchPluginCommand: () => ({ args: "from-match", command: { name: "pair" } as never }),
       sendMessageTelegram,
     });
 
-    expect(loadOPlugins).toHaveBeenCalledWith({ config: cfg });
+    expect(loadAurotronePlugins).toHaveBeenCalledWith({ config: cfg });
     expect(executePluginCommand).toHaveBeenCalledWith(
       expect.objectContaining({
         accountId: "main",

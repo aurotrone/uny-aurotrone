@@ -4,11 +4,11 @@ import { DatabaseSync } from "node:sqlite";
 import { afterEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { createTestCheckpoint } from "../../agents/entered-gate.test-support.js";
-import * as stateReads from "../../state/o-state-db-readonly.js";
-import { closeOStateDatabaseByPathAsync as closeDatabase } from "../../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import * as stateReads from "../../state/aurotrone-state-db-readonly.js";
+import { closeAurotroneStateDatabaseByPathAsync as closeDatabase } from "../../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { makeCronJob } from "../delivery.test-helpers.js";
 import { noteCronJobsStoreCommit, saveCronJobsStore, saveCronJobsStoreChanges } from "../store.js";
 import type { CronStoreFile } from "../types.js";
@@ -22,8 +22,8 @@ const namedStore = (name: string): CronStoreFile => ({
 afterEach(() => vi.restoreAllMocks());
 
 it("reads absent cron metadata in legacy shared state without repairing it", async () => {
-  await withOTestState({ label: "cron-name-legacy" }, async (fixture) => {
-    const databasePath = resolveOStateSqlitePath(fixture.env);
+  await withAurotroneTestState({ label: "cron-name-legacy" }, async (fixture) => {
+    const databasePath = resolveAurotroneStateSqlitePath(fixture.env);
     await fs.mkdir(path.dirname(databasePath), { recursive: true });
     const database = new DatabaseSync(databasePath);
     try {
@@ -42,7 +42,7 @@ it("reads absent cron metadata in legacy shared state without repairing it", asy
 });
 
 it("retains committed names across saves without caller SQL and refuses invalidated generations", async () => {
-  await withOTestState({ label: "cron-name-publication" }, async (fixture) => {
+  await withAurotroneTestState({ label: "cron-name-publication" }, async (fixture) => {
     const storePath = fixture.statePath("cron", "jobs.json");
     const store = namedStore("Original");
     await saveCronJobsStore(storePath, store);
@@ -66,7 +66,7 @@ it("retains committed names across saves without caller SQL and refuses invalida
     expect(resolveName("report")).toBeUndefined();
     sql.expectIdle();
     sql.restore();
-    await closeDatabase(resolveOStateSqlitePath(fixture.env));
+    await closeDatabase(resolveAurotroneStateSqlitePath(fixture.env));
     await saveCronJobsStore(storePath, store);
     expect(() => resolveName("report")).toThrow(/admission|closing|changed/);
     expect((await prepareNames(["report"], storePath))("report")).toBe("Original");
@@ -74,13 +74,13 @@ it("retains committed names across saves without caller SQL and refuses invalida
 });
 
 it("does not overwrite committed names with a delayed worker read", async () => {
-  await withOTestState({ label: "cron-name-read-race" }, async (fixture) => {
+  await withAurotroneTestState({ label: "cron-name-read-race" }, async (fixture) => {
     const storePath = fixture.statePath("cron", "jobs.json");
     await saveCronJobsStore(storePath, { version: 1, jobs: [] });
-    const read = stateReads.executeExistingOStateRead;
+    const read = stateReads.executeExistingAurotroneStateRead;
     const observed = createTestCheckpoint();
     const release = createDeferred();
-    vi.spyOn(stateReads, "executeExistingOStateRead").mockImplementationOnce(
+    vi.spyOn(stateReads, "executeExistingAurotroneStateRead").mockImplementationOnce(
       async (...args) => {
         const reply = await read(...args);
         observed.resolve();

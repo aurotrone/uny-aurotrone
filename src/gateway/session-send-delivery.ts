@@ -19,7 +19,7 @@ type SessionSendDelivery = {
 
 type Admission = { delivery: SessionSendDelivery };
 const admission = resolveGlobalSingleton(
-  Symbol.for("o.sessionSendDeliveryAdmission"),
+  Symbol.for("aurotrone.sessionSendDeliveryAdmission"),
   () => new AsyncLocalStorage<Admission | undefined>(),
 );
 

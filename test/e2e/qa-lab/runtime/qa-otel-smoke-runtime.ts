@@ -12,10 +12,10 @@ import {
   emitTrustedDiagnosticEvent,
   emitTrustedDiagnosticEventWithPrivateData,
   waitForDiagnosticEventsDrained,
-} from "o/plugin-sdk/diagnostic-runtime";
+} from "aurotrone/plugin-sdk/diagnostic-runtime";
 import {
   createDiagnosticsOtelService,
-  type OPluginServiceContext,
+  type AurotronePluginServiceContext,
 } from "../../../../extensions/diagnostics-otel/runtime-api.js";
 import { onTrustedInternalDiagnosticEvent } from "../../../../src/infra/diagnostic-events.js";
 import { registerDiagnosticTracePropagationBridge } from "../../../../src/infra/diagnostic-trace-propagation.js";
@@ -50,7 +50,7 @@ type OtelSmokeEvidenceContext = {
 let activeEvidenceContext: OtelSmokeEvidenceContext | undefined;
 
 type StdoutDiagnosticLogRecord = {
-  signal: "o.diagnostic.log";
+  signal: "aurotrone.diagnostic.log";
   ts?: unknown;
   "service.name"?: unknown;
   severityText?: unknown;
@@ -66,31 +66,31 @@ type StdoutDiagnosticLogRecord = {
 const DEFAULT_DOCKER_COLLECTOR_IMAGE =
   process.env.AUROTRONE_QA_OTEL_COLLECTOR_IMAGE || "otel/opentelemetry-collector:0.159.0";
 const REQUIRED_SPAN_NAMES = [
-  "o.run",
-  "o.harness.run",
-  "o.context.assembled",
-  "o.message.delivery",
+  "aurotrone.run",
+  "aurotrone.harness.run",
+  "aurotrone.context.assembled",
+  "aurotrone.message.delivery",
 ] as const;
-const REQUIRED_METRIC_NAMES = ["o.harness.duration_ms"] as const;
+const REQUIRED_METRIC_NAMES = ["aurotrone.harness.duration_ms"] as const;
 const DIRECT_RUN_ID = "qa-otel-direct-run";
 const DIRECT_CALL_ID = "qa-otel-direct-call";
 const DIRECT_ERROR_MESSAGE = "QA OTEL provider stream failed";
 const DIRECT_ERROR_SECRET = "sk-1234567890abcdef";
 const DISALLOWED_ATTRIBUTE_KEYS = new Set([
-  "o.runId",
-  "o.chatId",
-  "o.messageId",
-  "o.sessionKey",
-  "o.sessionId",
-  "o.callId",
-  "o.toolCallId",
-  "o.run_id",
-  "o.chat_id",
-  "o.message_id",
-  "o.session_key",
-  "o.session_id",
-  "o.call_id",
-  "o.tool_call_id",
+  "aurotrone.runId",
+  "aurotrone.chatId",
+  "aurotrone.messageId",
+  "aurotrone.sessionKey",
+  "aurotrone.sessionId",
+  "aurotrone.callId",
+  "aurotrone.toolCallId",
+  "aurotrone.run_id",
+  "aurotrone.chat_id",
+  "aurotrone.message_id",
+  "aurotrone.session_key",
+  "aurotrone.session_id",
+  "aurotrone.call_id",
+  "aurotrone.tool_call_id",
 ]);
 const DISALLOWED_BODY_NEEDLES = [
   "OTEL-QA-SECRET",
@@ -302,7 +302,7 @@ function isStdoutDiagnosticLogRecord(value: unknown): value is StdoutDiagnosticL
     typeof value === "object" &&
     value !== null &&
     !Array.isArray(value) &&
-    objectValue(value, "signal") === "o.diagnostic.log"
+    objectValue(value, "signal") === "aurotrone.diagnostic.log"
   );
 }
 
@@ -391,9 +391,9 @@ async function startDockerOtelCollector(
   const osTmpdir = deps.tmpdir ?? tmpdir;
 
   const collectorPort = await reservePort();
-  const tempDir = await makeTempDir(path.join(osTmpdir(), "o-otel-collector-"));
+  const tempDir = await makeTempDir(path.join(osTmpdir(), "aurotrone-otel-collector-"));
   const configPath = path.join(tempDir, "collector.yaml");
-  const containerName = `o-otel-smoke-${makeUuid()}`;
+  const containerName = `aurotrone-otel-smoke-${makeUuid()}`;
   const useHostNetwork = (deps.platform ?? process.platform) === "linux";
   const collectorEndpoint = useHostNetwork ? `127.0.0.1:${collectorPort}` : "0.0.0.0:4318";
   const receiverEndpoint = useHostNetwork
@@ -405,7 +405,7 @@ async function startDockerOtelCollector(
       http:
         endpoint: ${collectorEndpoint}
 exporters:
-  otlphttp/o:
+  otlphttp/aurotrone:
     endpoint: ${receiverEndpoint}
 service:
   telemetry:
@@ -414,13 +414,13 @@ service:
   pipelines:
     traces:
       receivers: [otlp]
-      exporters: [otlphttp/o]
+      exporters: [otlphttp/aurotrone]
     metrics:
       receivers: [otlp]
-      exporters: [otlphttp/o]
+      exporters: [otlphttp/aurotrone]
     logs:
       receivers: [otlp]
-      exporters: [otlphttp/o]
+      exporters: [otlphttp/aurotrone]
 `;
   await writeConfigFile(configPath, config, "utf8");
 
@@ -522,8 +522,8 @@ function isLatestGenAiModelCallSpan(span: CapturedSpan): boolean {
   }
   return (
     span.name === `${operationName} ${modelName}` &&
-    typeof span.attributes["o.provider"] === "string" &&
-    typeof span.attributes["o.model"] === "string"
+    typeof span.attributes["aurotrone.provider"] === "string" &&
+    typeof span.attributes["aurotrone.model"] === "string"
   );
 }
 
@@ -538,7 +538,7 @@ function createDirectProducerContext(params: {
   logsExporter: OtelLogsExporter;
   outputDir: string;
   writeLog: (line: string) => void;
-}): OPluginServiceContext {
+}): AurotronePluginServiceContext {
   return {
     config: {
       diagnostics: {
@@ -584,7 +584,7 @@ async function runDirectTelemetryProducer(params: {
   }
   previousEnv.set("OTEL_SERVICE_NAME", process.env.OTEL_SERVICE_NAME);
   previousEnv.set("OTEL_SEMCONV_STABILITY_OPT_IN", process.env.OTEL_SEMCONV_STABILITY_OPT_IN);
-  process.env.OTEL_SERVICE_NAME = "o-qa-lab-otel-smoke";
+  process.env.OTEL_SERVICE_NAME = "aurotrone-qa-lab-otel-smoke";
   process.env.OTEL_SEMCONV_STABILITY_OPT_IN = "gen_ai_latest_experimental";
   const traceId = "4bf92f3577b34da6a3ce929d0e0e4736";
   const harnessTrace = createDiagnosticTraceContext({
@@ -848,8 +848,8 @@ function assertSmoke(params: {
   if (modelSpans.length === 0) {
     failures.push("missing required GenAI model-call span");
   }
-  if (spanNames.has("o.model.call")) {
-    failures.push("legacy o.model.call span exported with GenAI semconv opt-in");
+  if (spanNames.has("aurotrone.model.call")) {
+    failures.push("legacy aurotrone.model.call span exported with GenAI semconv opt-in");
   }
   const metricNames = new Set(params.metrics.map((metric) => metric.name));
   for (const name of REQUIRED_METRIC_NAMES) {
@@ -890,7 +890,7 @@ function assertSmoke(params: {
 
   const attributeKeys = collectAttributeKeys(params.spans);
   const disallowed = [...DISALLOWED_ATTRIBUTE_KEYS].filter((key) => attributeKeys.has(key));
-  const contentKeys = [...attributeKeys].filter((key) => key.startsWith("o.content."));
+  const contentKeys = [...attributeKeys].filter((key) => key.startsWith("aurotrone.content."));
   if (disallowed.length > 0) {
     failures.push(`raw diagnostic id attributes exported: ${disallowed.join(", ")}`);
   }
@@ -905,7 +905,7 @@ function assertSmoke(params: {
     const serialized = JSON.stringify(span.attributes);
     return (
       Object.hasOwn(span.attributes, "error.type") ||
-      Object.hasOwn(span.attributes, "o.errorCategory") ||
+      Object.hasOwn(span.attributes, "aurotrone.errorCategory") ||
       serialized.includes("StreamAbandoned")
     );
   });
@@ -915,13 +915,13 @@ function assertSmoke(params: {
 
   const failedRunSpans = params.spans.filter(
     (span) =>
-      (span.name === "o.run" || span.name === "o.harness.run") &&
-      span.attributes["o.error"] === `${DIRECT_ERROR_MESSAGE} OPENAI_API_KEY=***`,
+      (span.name === "aurotrone.run" || span.name === "aurotrone.harness.run") &&
+      span.attributes["aurotrone.error"] === `${DIRECT_ERROR_MESSAGE} OPENAI_API_KEY=***`,
   );
   if (failedRunSpans.length !== 2) {
     const observed = params.spans
-      .filter((span) => span.name === "o.run" || span.name === "o.harness.run")
-      .map((span) => ({ name: span.name, error: span.attributes["o.error"] }));
+      .filter((span) => span.name === "aurotrone.run" || span.name === "aurotrone.harness.run")
+      .map((span) => ({ name: span.name, error: span.attributes["aurotrone.error"] }));
     failures.push(
       `run and harness spans did not export the redacted failure message: ${JSON.stringify(observed)}`,
     );

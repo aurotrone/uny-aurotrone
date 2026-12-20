@@ -8,7 +8,7 @@ import {
   resolveGatewayPort,
   resolveStateDir,
 } from "../../config/paths.js";
-import { AUROTRONE_WRAPPER_ENV_KEY, resolveOWrapperPath } from "../../daemon/program-args.js";
+import { AUROTRONE_WRAPPER_ENV_KEY, resolveAurotroneWrapperPath } from "../../daemon/program-args.js";
 import {
   resolveBunRuntimeInfo,
   resolvePinnedDaemonRuntimePath,
@@ -191,7 +191,7 @@ export async function repairLoadedGatewayServiceForStart(
     env: process.env,
     existingServiceEnv: existingEnvironment,
   });
-  const wrapperPath = await resolveOWrapperPath(installEnv[AUROTRONE_WRAPPER_ENV_KEY]);
+  const wrapperPath = await resolveAurotroneWrapperPath(installEnv[AUROTRONE_WRAPPER_ENV_KEY]);
   const pinSnapshot = await withDaemonRuntimePinMigration(installEnv, () =>
     readDaemonRuntimePin({ kind: "gateway", env: installEnv }, params.state.command),
   );

@@ -15,8 +15,8 @@ import {
 } from "../infra/sqlite-database-admission.js";
 import { isSqliteLockError, withSqliteNativeOpen } from "../infra/sqlite-error-diagnostics.js";
 import {
-  OStateExternalOwnershipError,
-  OStateOwnershipMetadataError,
+  AurotroneStateExternalOwnershipError,
+  AurotroneStateOwnershipMetadataError,
   runWithSqliteCleanup,
 } from "../infra/sqlite-lifecycle-errors.js";
 import {
@@ -34,23 +34,23 @@ import {
 } from "../infra/state-database-maintenance.js";
 import {
   AUROTRONE_SQLITE_BUSY_TIMEOUT_MS,
-  type OStateSchemaReadAdmission,
-} from "./o-state-db-contract.js";
-import { tableExists } from "./o-state-db-schema-helpers.js";
-import { normalizeOStateSchemaReadError } from "./o-state-db-schema-migration-required.js";
+  type AurotroneStateSchemaReadAdmission,
+} from "./aurotrone-state-db-contract.js";
+import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
+import { normalizeAurotroneStateSchemaReadError } from "./aurotrone-state-db-schema-migration-required.js";
 
 export const STATE_SUPERVISION_KEY = "gateway.supervision";
 const MAX_OWNERSHIP_TIMESTAMP_MS = 8_640_000_000_000_000;
 const MANAGER_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u;
 
-export type OExternalStateOwnership = {
+export type AurotroneExternalStateOwnership = {
   claimedAt: number;
   managerId: string;
   mode: "external";
   version: 1;
 };
 
-const ownershipAdmission: SqliteDatabaseAdmissionKey<OExternalStateOwnership | null> = {
+const ownershipAdmission: SqliteDatabaseAdmissionKey<AurotroneExternalStateOwnership | null> = {
   name: "state.external-ownership",
   read(value) {
     if (value === null) {
@@ -74,14 +74,14 @@ const ownershipAdmission: SqliteDatabaseAdmissionKey<OExternalStateOwnership | n
   },
 };
 
-export function publishOStateOwnership(
+export function publishAurotroneStateOwnership(
   database: EngineConnection,
-  ownership: OExternalStateOwnership,
+  ownership: AurotroneExternalStateOwnership,
 ): void {
   publishSqliteDatabaseAdmission(database, ownershipAdmission, { ...ownership });
 }
 
-export function isOStateWriteContentionError(error: unknown): boolean {
+export function isAurotroneStateWriteContentionError(error: unknown): boolean {
   return (
     error instanceof GatewayStateOwnerContentionError ||
     error instanceof StateSchemaMutationConflictError ||
@@ -89,7 +89,7 @@ export function isOStateWriteContentionError(error: unknown): boolean {
   );
 }
 
-export function normalizeOStateManagerId(managerId: string): string {
+export function normalizeAurotroneStateManagerId(managerId: string): string {
   const normalized = managerId.trim();
   if (!MANAGER_ID_PATTERN.test(normalized)) {
     throw new Error(
@@ -102,12 +102,12 @@ export function normalizeOStateManagerId(managerId: string): string {
 export function parseExternalOwnership(
   valueJson: string,
   databasePath: string,
-): OExternalStateOwnership {
+): AurotroneExternalStateOwnership {
   let value: unknown;
   try {
     value = JSON.parse(valueJson) as unknown;
   } catch {
-    throw new OStateOwnershipMetadataError(databasePath, "reserved value is not valid JSON");
+    throw new AurotroneStateOwnershipMetadataError(databasePath, "reserved value is not valid JSON");
   }
   const record = isRecord(value) ? value : undefined;
   const keys = record ? Object.keys(record).toSorted().join(",") : "";
@@ -124,7 +124,7 @@ export function parseExternalOwnership(
     claimedAt < 0 ||
     claimedAt > MAX_OWNERSHIP_TIMESTAMP_MS
   ) {
-    throw new OStateOwnershipMetadataError(
+    throw new AurotroneStateOwnershipMetadataError(
       databasePath,
       "reserved value does not match the version 1 external ownership contract",
     );
@@ -137,11 +137,11 @@ export function parseExternalOwnership(
   };
 }
 
-export function inspectOStateOwnershipFromDatabase(
+export function inspectAurotroneStateOwnershipFromDatabase(
   database: EngineConnection,
   databasePath: string,
   configMachineStateTableReady = false,
-): OExternalStateOwnership | null {
+): AurotroneExternalStateOwnership | null {
   try {
     if (!configMachineStateTableReady && !tableExists(database, "config_machine_state")) {
       return null;
@@ -157,19 +157,19 @@ export function inspectOStateOwnershipFromDatabase(
       return null;
     }
     if (typeof row.value_json !== "string") {
-      throw new OStateOwnershipMetadataError(databasePath, "reserved value is not text");
+      throw new AurotroneStateOwnershipMetadataError(databasePath, "reserved value is not text");
     }
     return parseExternalOwnership(row.value_json, databasePath);
   } catch (error) {
-    throw normalizeOStateSchemaReadError(error, databasePath);
+    throw normalizeAurotroneStateSchemaReadError(error, databasePath);
   }
 }
 
 export function inspectOwnershipThroughConnection(
   location: string,
   databasePath: string,
-  openStateSchemaReadAdmission?: OStateSchemaReadAdmission,
-): OExternalStateOwnership | null {
+  openStateSchemaReadAdmission?: AurotroneStateSchemaReadAdmission,
+): AurotroneExternalStateOwnership | null {
   const database = withSqliteNativeOpen(() => openNodeSqliteDatabase(location, { readOnly: true }));
   let closeAdmission: (() => void) | undefined;
   try {
@@ -178,7 +178,7 @@ export function inspectOwnershipThroughConnection(
       `PRAGMA busy_timeout = ${AUROTRONE_SQLITE_BUSY_TIMEOUT_MS}; PRAGMA query_only = ON; PRAGMA trusted_schema = OFF;`,
     );
     return runSqliteReadSnapshotSync(database, () =>
-      inspectOStateOwnershipFromDatabase(database, databasePath),
+      inspectAurotroneStateOwnershipFromDatabase(database, databasePath),
     );
   } finally {
     try {
@@ -189,9 +189,9 @@ export function inspectOwnershipThroughConnection(
   }
 }
 
-export function inspectOStateOwnershipAtPath(
+export function inspectAurotroneStateOwnershipAtPath(
   databasePath: string,
-): OExternalStateOwnership | null {
+): AurotroneExternalStateOwnership | null {
   const resolvedPath = path.resolve(databasePath);
   if (!existsSync(resolvedPath)) {
     return null;
@@ -204,9 +204,9 @@ export function inspectOStateOwnershipAtPath(
   }
 }
 
-export function inspectOStateOwnershipInProcess(
+export function inspectAurotroneStateOwnershipInProcess(
   databasePath: string,
-): OExternalStateOwnership | null {
+): AurotroneExternalStateOwnership | null {
   const sidecars = readSourceSidecars(databasePath);
   if (
     readSourceJournalMode(databasePath) === "wal" &&
@@ -220,7 +220,7 @@ export function inspectOStateOwnershipInProcess(
       );
       return runSqliteReadSnapshotSync(
         database,
-        () => inspectOStateOwnershipFromDatabase(database, databasePath),
+        () => inspectAurotroneStateOwnershipFromDatabase(database, databasePath),
         { operationLabel: "state.ownership.inspect" },
       );
     });
@@ -234,16 +234,16 @@ export function inspectOStateOwnershipInProcess(
 }
 
 export function assertOwnershipAllowsWrite(
-  status: OExternalStateOwnership | null,
+  status: AurotroneExternalStateOwnership | null,
   databasePath: string,
   env: NodeJS.ProcessEnv,
 ): void {
   if (status && !isGatewayExternallySupervised(env)) {
-    throw new OStateExternalOwnershipError(databasePath, status.managerId);
+    throw new AurotroneStateExternalOwnershipError(databasePath, status.managerId);
   }
 }
 
-export function assertOStateWriteAllowed(options: {
+export function assertAurotroneStateWriteAllowed(options: {
   database: EngineConnection;
   databasePath: string;
   env?: NodeJS.ProcessEnv;
@@ -256,7 +256,7 @@ export function assertOStateWriteAllowed(options: {
     ? undefined
     : getSqliteDatabaseAdmission(options.database, ownershipAdmission);
   if (status === undefined) {
-    const inspected = inspectOStateOwnershipFromDatabase(
+    const inspected = inspectAurotroneStateOwnershipFromDatabase(
       options.database,
       resolvedPath,
       options.schemaReady,
@@ -272,7 +272,7 @@ export function assertOStateWriteAllowed(options: {
   assertOwnershipAllowsWrite(status, resolvedPath, options.env ?? process.env);
 }
 
-export function recoverOStateRollbackJournal(
+export function recoverAurotroneStateRollbackJournal(
   databasePath: string,
   privatePath: string,
   env: NodeJS.ProcessEnv,

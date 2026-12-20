@@ -13,21 +13,21 @@ import {
 import { runWithSqliteWorkerStateContext } from "../infra/sqlite-worker-state-context.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "./o-state-db.js";
-import { acquireOStateLease } from "./o-state-lease-acquisition.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "./aurotrone-state-db.js";
+import { acquireAurotroneStateLease } from "./aurotrone-state-lease-acquisition.js";
 import {
   createLeaseHeartbeatState,
   leaseHeartbeatState,
-} from "./o-state-lease-heartbeat-shared.js";
-import { releaseOStateLease } from "./o-state-lease-storage.js";
+} from "./aurotrone-state-lease-heartbeat-shared.js";
+import { releaseAurotroneStateLease } from "./aurotrone-state-lease-storage.js";
 import {
-  acquireOStateLeaseInTransaction,
-  readOStateLease,
-} from "./o-state-lease-store.js";
-import { executeOStateLeaseCommand } from "./o-state-lease-worker.js";
+  acquireAurotroneStateLeaseInTransaction,
+  readAurotroneStateLease,
+} from "./aurotrone-state-lease-store.js";
+import { executeAurotroneStateLeaseCommand } from "./aurotrone-state-lease-worker.js";
 
 const { warn } = vi.hoisted(() => ({ warn: vi.fn() }));
 vi.mock("../logging/subsystem.js", async (importOriginal) => {
@@ -52,7 +52,7 @@ it.each(["holder", "sqlite"] as const)(
     const acquired = vi.fn();
     for (const label of ["first waiter", "second waiter"]) {
       let attempt = 0;
-      await acquireOStateLease({
+      await acquireAurotroneStateLease({
         label,
         waitMs: 5_000,
         assertCurrent: () => {},
@@ -96,13 +96,13 @@ it.each(["retry", "expired", "lost", "io", "cleanup", "unknown"] as const)(
         cause: mode === "cleanup" ? new AggregateError([cause], "cleanup") : cause,
       }),
       {
-        name: "OStateLeaseError",
+        name: "AurotroneStateLeaseError",
         code: mode === "lost" ? "AUROTRONE_STATE_LEASE_LOST" : "AUROTRONE_STATE_LEASE_STORAGE_FAILED",
       },
     );
     const acquired = vi.fn();
     let attempts = 0;
-    const result = acquireOStateLease({
+    const result = acquireAurotroneStateLease({
       label: "plugin lifecycle lease",
       waitMs: mode === "expired" ? 0 : 10_000,
       assertCurrent: () => {},
@@ -138,11 +138,11 @@ it.each(["retry", "expired", "lost", "io", "cleanup", "unknown"] as const)(
 
 function leaseFixture(beforeCommit = () => {}) {
   const env = { AUROTRONE_STATE_DIR: dirs.make("lease-diagnostics-") };
-  const database = openOStateDatabase({ env });
+  const database = openAurotroneStateDatabase({ env });
   const db = requireNativeSqliteDatabase(database.db);
   const identity = { scope: "synthetic", key: "release", owner: "original-owner" };
-  runOStateWriteTransaction(
-    ({ db: connection }) => acquireOStateLeaseInTransaction(connection, identity, 30_000),
+  runAurotroneStateWriteTransaction(
+    ({ db: connection }) => acquireAurotroneStateLeaseInTransaction(connection, identity, 30_000),
     { database, env },
   );
   const observation = createLeaseHeartbeatState();
@@ -162,7 +162,7 @@ function leaseFixture(beforeCommit = () => {}) {
   const release = (databaseIdentity = readDatabasePathIdentitySync(database.path).key) =>
     runWithSqliteWorkerStateContext({ environment: env }, () =>
       withSqliteWorkerOperationAdmission({ port: admission.port }, () =>
-        executeOStateLeaseCommand(
+        executeAurotroneStateLeaseCommand(
           {
             type: "stateLease.release",
             input: { identity, operationLabel: "test.lease.release", databaseIdentity },
@@ -190,7 +190,7 @@ it.each(["transaction", "commit"] as const)(
     const renew = () =>
       runWithSqliteWorkerStateContext({ environment: env }, () =>
         withSqliteWorkerOperationAdmission(admission, () =>
-          executeOStateLeaseCommand(
+          executeAurotroneStateLeaseCommand(
             {
               type: "stateLease.renew",
               input: { identity, operationLabel: "state.lease", leaseMs: 60_000 },
@@ -200,14 +200,14 @@ it.each(["transaction", "commit"] as const)(
         ),
       );
     try {
-      const original = readOStateLease(peer, identity);
+      const original = readAurotroneStateLease(peer, identity);
       expect(renew).toThrow(expect.objectContaining({ code: "admission-timeout" }));
       peer.exec("BEGIN IMMEDIATE; COMMIT");
-      expect(readOStateLease(peer, identity)).toEqual(original);
+      expect(readAurotroneStateLease(peer, identity)).toEqual(original);
       expect(observation[leaseHeartbeatState.expiresAt]).toBe(0n);
     } finally {
       await admission.finish();
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
     }
   },
 );
@@ -220,7 +220,7 @@ it.each(["native", "existing", "worker"] as const)(
     const release = () =>
       kind === "worker"
         ? workerRelease()
-        : releaseOStateLease({
+        : releaseAurotroneStateLease({
             ...identity,
             leaseLabel: "state lease",
             operationLabel: "test.lease.release",
@@ -235,9 +235,9 @@ it.each(["native", "existing", "worker"] as const)(
       warn.mockClear();
       expect(release).toThrow(expect.objectContaining({ errcode: 5 }));
       expect(warn).not.toHaveBeenCalled();
-      expect(readOStateLease(database.db, identity)?.owner).toBe(identity.owner);
+      expect(readAurotroneStateLease(database.db, identity)?.owner).toBe(identity.owner);
       expect(() =>
-        runOStateWriteTransaction(() => undefined, { database, env }, { busyTimeoutMs: 0 }),
+        runAurotroneStateWriteTransaction(() => undefined, { database, env }, { busyTimeoutMs: 0 }),
       ).toThrow(expect.objectContaining({ errcode: 5 }));
       expect(warn).toHaveBeenCalledExactlyOnceWith(
         "SQLite transaction lock wait failed",
@@ -245,11 +245,11 @@ it.each(["native", "existing", "worker"] as const)(
       );
       peer.exec("ROLLBACK");
       release();
-      expect(readOStateLease(peer, identity)).toBeUndefined();
+      expect(readAurotroneStateLease(peer, identity)).toBeUndefined();
     } finally {
       await admission.finish();
       peer.close();
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
     }
   },
 );
@@ -297,10 +297,10 @@ it.each([
       } else {
         release();
       }
-      expect(readOStateLease(db, identity)?.owner).toBe(expectedOwner);
+      expect(readAurotroneStateLease(db, identity)?.owner).toBe(expectedOwner);
     } finally {
       await admission.finish();
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
     }
   },
 );

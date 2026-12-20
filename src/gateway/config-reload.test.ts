@@ -16,7 +16,7 @@ import { readConfigFileSnapshotForWrite, replaceConfigFile } from "../config/con
 import type {
   ConfigFileSnapshot,
   ConfigWriteNotification,
-  OConfig,
+  AurotroneConfig,
 } from "../config/config.js";
 import { createConfigIO, readConfigFileSnapshotForRuntimeTransaction } from "../config/io.js";
 import { hashConfigRaw } from "../config/io.read-helpers.js";
@@ -124,8 +124,8 @@ const commitPluginRuntime =
 
 function prepareOwnedEnv(
   env: NodeJS.ProcessEnv,
-  previousConfig: OConfig,
-  nextConfig: OConfig,
+  previousConfig: AurotroneConfig,
+  nextConfig: AurotroneConfig,
 ) {
   applyConfigEnvVars(previousConfig, env, { lowerPrecedenceEnv: previousConfig.env?.vars });
   return prepareConfigRuntimeEnv({
@@ -556,7 +556,7 @@ describe("buildGatewayReloadPlan", () => {
     );
   });
 
-  const mattermostAccountConfig: OConfig = {
+  const mattermostAccountConfig: AurotroneConfig = {
     channels: { mattermost: { accounts: { alpha: { enabled: true }, beta: { enabled: true } } } },
   };
 
@@ -628,7 +628,7 @@ describe("buildGatewayReloadPlan", () => {
           },
         },
       },
-    } as OConfig;
+    } as AurotroneConfig;
     const plan = buildGatewayReloadPlan(["channels.mattermost.accounts.alpha.botToken"], {
       candidateConfig,
     });
@@ -649,7 +649,7 @@ describe("startGatewayConfigReloader include files", () => {
 
   it("reloads when an included config file changes", async () => {
     const rootDir = await realpath(
-      await mkdtemp(nodePath.join(tmpdir(), "o-config-reload-")),
+      await mkdtemp(nodePath.join(tmpdir(), "aurotrone-config-reload-")),
     );
     const configPath = nodePath.join(rootDir, "aurotrone.json5");
     const includePath = nodePath.join(rootDir, "hooks.json5");
@@ -677,7 +677,7 @@ describe("startGatewayConfigReloader include files", () => {
     expect(initialSnapshot.valid, JSON.stringify(initialSnapshot.issues)).toBe(true);
     const onHotReload = vi.fn(async () => "applied" as const);
     const watcher = installWatcherMock();
-    const applied = createDeferred<OConfig>();
+    const applied = createDeferred<AurotroneConfig>();
     const { promise: watcherReady, resolve: signalWatcherReady } = createDeferred();
     const reloader = startGatewayConfigReloader({
       initialConfig: initialSnapshot.config,
@@ -748,7 +748,7 @@ describe("startGatewayConfigReloader", () => {
     "finishes a committed plugin reload after its invoker closes in %s mode",
     async (mode) => {
       let invokerOpen = true;
-      const config: OConfig = { gateway: { reload: { mode } } };
+      const config: AurotroneConfig = { gateway: { reload: { mode } } };
       const runtime = pluginRuntime("runtime-owner");
       const transactionEntered = vi.fn();
       const runTransaction = async <T>(run: () => Promise<T>): Promise<T> => {
@@ -790,7 +790,7 @@ describe("startGatewayConfigReloader", () => {
   it.each(["queue", "snapshot"] as const)(
     "rejects a plugin invoker closed while awaiting %s without blocking later reloads",
     async (boundary) => {
-      const config: OConfig = { gateway: { reload: { mode: "off" } } };
+      const config: AurotroneConfig = { gateway: { reload: { mode: "off" } } };
       const runtime = pluginRuntime("runtime-owner");
       const entered = createDeferred();
       const release = createDeferred();
@@ -859,7 +859,7 @@ describe("startGatewayConfigReloader", () => {
   it.each(["current", "stale"] as const)(
     "checks explicit plugin reload against %s authored config before applying defaults",
     async (source) => {
-      const configRoot = tempDirs.make("o-plugin-reload-source-");
+      const configRoot = tempDirs.make("aurotrone-plugin-reload-source-");
       const configPath = nodePath.join(configRoot, "aurotrone.json");
       await writeFile(
         configPath,
@@ -910,7 +910,7 @@ describe("startGatewayConfigReloader", () => {
   ] as const)(
     "applies only its committed plugin config ($storage, superseded=$superseded)",
     async ({ storage, superseded }) => {
-      const configRoot = await realpath(tempDirs.make("o-plugin-write-receipt-"));
+      const configRoot = await realpath(tempDirs.make("aurotrone-plugin-write-receipt-"));
       const configPath = nodePath.join(configRoot, "aurotrone.json");
       const includePath = nodePath.join(configRoot, "plugins.json5");
       await writeFile(includePath, JSON.stringify({ enabled: false }));
@@ -990,7 +990,7 @@ describe("startGatewayConfigReloader", () => {
   it.each(["source", "hash"] as const)(
     "rejects a writer receipt missing its %s before plugin runtime application",
     async (missing) => {
-      const config: OConfig = { gateway: { reload: { mode: "off" } } };
+      const config: AurotroneConfig = { gateway: { reload: { mode: "off" } } };
       const runtime = pluginRuntime("runtime-owner");
       const harness = await createReadyReloader(async () => snapshotOf(config, "same"), {
         initialConfig: config,
@@ -1020,12 +1020,12 @@ describe("startGatewayConfigReloader", () => {
   ] as const)(
     "supersedes a $boundary write with a stale $mismatch before applying an explicit reload",
     async ({ boundary, mismatch }) => {
-      const initialConfig: OConfig = { gateway: { reload: {} } };
-      const staleConfig: OConfig = {
+      const initialConfig: AurotroneConfig = { gateway: { reload: {} } };
+      const staleConfig: AurotroneConfig = {
         ...initialConfig,
         hooks: { enabled: true, path: "/stale" },
       };
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         ...initialConfig,
         hooks: { enabled: true, path: "/current" },
       };
@@ -1093,10 +1093,10 @@ describe("startGatewayConfigReloader", () => {
   ] as const)(
     "reconciles an explicit watcher observation without replaying ($boundary, $scenario)",
     async ({ boundary, scenario }) => {
-      const config: OConfig = configWithReload({
+      const config: AurotroneConfig = configWithReload({
         plugins: { entries: { notes: { enabled: false } } },
       });
-      const enabledConfig: OConfig = {
+      const enabledConfig: AurotroneConfig = {
         ...config,
         plugins: { entries: { notes: { enabled: true } } },
       };
@@ -1526,10 +1526,10 @@ describe("startGatewayConfigReloader", () => {
   );
 
   it("journals mixed secret and non-secret offline startup edits", async () => {
-    const previousConfig: OConfig = {
+    const previousConfig: AurotroneConfig = {
       gateway: { auth: { mode: "token", token: "alpha" }, port: 18789 },
     };
-    const initialConfig: OConfig = {
+    const initialConfig: AurotroneConfig = {
       gateway: { auth: { mode: "token", token: "beta" }, port: 18790 },
     };
     configAuditMocks.readLatestSnapshot.mockReturnValue({
@@ -1561,7 +1561,7 @@ describe("startGatewayConfigReloader", () => {
       }),
     };
     configAuditMocks.readLatestSnapshot.mockReturnValue(storedSnapshot);
-    const initialConfig: OConfig = { gateway: { port: 18790 } };
+    const initialConfig: AurotroneConfig = { gateway: { port: 18790 } };
     await createReadyWriteReloader({
       initialConfig,
       initialSnapshotRawHash: "path-b-raw-hash",
@@ -1591,8 +1591,8 @@ describe("startGatewayConfigReloader", () => {
     "settles an RPC write inside its originating gateway root (%s)",
     async (scenario) => {
       const { clock, scheduler } = createConfigReloadTestClock();
-      const root = tempDirs.make("o-config-receipt-");
-      const bundledPluginsDir = tempDirs.make("o-config-receipt-bundled-");
+      const root = tempDirs.make("aurotrone-config-receipt-");
+      const bundledPluginsDir = tempDirs.make("aurotrone-config-receipt-bundled-");
       const configPath = nodePath.join(root, "aurotrone.json");
       const configEnv = {
         AUROTRONE_CONFIG_PATH: configPath,
@@ -1601,8 +1601,8 @@ describe("startGatewayConfigReloader", () => {
       };
       const initialConfig = configWithReload({
         hooks: { enabled: false },
-      }) satisfies OConfig;
-      const nextConfig = configWithReload({ hooks: { enabled: true } }) satisfies OConfig;
+      }) satisfies AurotroneConfig;
+      const nextConfig = configWithReload({ hooks: { enabled: true } }) satisfies AurotroneConfig;
       await writeFile(configPath, `${JSON.stringify(initialConfig, null, 2)}\n`);
       resetConfigRuntimeState();
       setRuntimeConfigSnapshot(initialConfig, initialConfig);
@@ -1627,7 +1627,7 @@ describe("startGatewayConfigReloader", () => {
       const onHotReload = vi.fn(
         async (
           plan: GatewayReloadPlan,
-          runtimeConfig: OConfig,
+          runtimeConfig: AurotroneConfig,
           ownership: GatewayConfigReloadTransactionOwnership,
         ) => {
           competingRootCounts.push(getActiveGatewayRootWorkCount({ excludeCurrent: true }));
@@ -1812,10 +1812,10 @@ describe("startGatewayConfigReloader", () => {
   );
 
   it("updates reload owners only for accepted off/on policy, including skipped runtime apply", async () => {
-    const initialConfig: OConfig = {
+    const initialConfig: AurotroneConfig = {
       gateway: { reload: { mode: "hybrid" } },
     };
-    const nextConfig: OConfig = {
+    const nextConfig: AurotroneConfig = {
       gateway: { reload: { mode: "off" } },
       ui: { prefs: { themeMode: "light" } },
     };
@@ -1849,7 +1849,7 @@ describe("startGatewayConfigReloader", () => {
   it("revalidates changed effective config when an accepted write hash is unchanged", async () => {
     const initialConfig = {
       gateway: { reload: {}, port: 18_789 },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const unavailableSecret = {
       source: "env" as const,
       provider: "default",
@@ -1861,14 +1861,14 @@ describe("startGatewayConfigReloader", () => {
         port: 19_001,
         auth: { mode: "token" as const, token: unavailableSecret },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const readSnapshot = vi.fn(async () => snapshotOf(effectiveConfig, "unchanged-root-hash"));
     const onRestart = vi.fn(
       async (
         _plan: GatewayReloadPlan,
-        _nextConfig: OConfig,
+        _nextConfig: AurotroneConfig,
         _ownership: GatewayConfigReloadTransactionOwnership,
-        _sourceConfig: OConfig,
+        _sourceConfig: AurotroneConfig,
       ) => {
         throw new Error("required SecretRef INCLUDED_GATEWAY_TOKEN is unavailable");
       },
@@ -1902,11 +1902,11 @@ describe("startGatewayConfigReloader", () => {
       const initialConfig = {
         gateway: { reload: {}, terminal: { enabled: true } },
         agents: { defaults: { sandbox: { mode: "off" as const } } },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
       const appliedConfig = {
         ...initialConfig,
         agents: { defaults: { sandbox: { mode: "all" as const } } },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
       const nextConfig = {
         ...initialConfig,
         gateway: { ...initialConfig.gateway, ...(kind === "restart" ? { port: 19_001 } : {}) },
@@ -1967,7 +1967,7 @@ describe("startGatewayConfigReloader", () => {
         },
       );
       const emitWrite = (
-        config: OConfig,
+        config: AurotroneConfig,
         hash: string,
         revision: number,
         afterWrite?: ConfigWriteNotification["afterWrite"],
@@ -2005,17 +2005,17 @@ describe("startGatewayConfigReloader", () => {
     const initialConfig = configWithReload({
       hooks: { enabled: true, token: "test-token", path: "/old" },
       env: { vars: { [envKey]: "old" } },
-    }) satisfies OConfig;
+    }) satisfies AurotroneConfig;
     const configA = {
       ...initialConfig,
       hooks: { ...initialConfig.hooks, path: "/a" },
       env: { vars: { [envKey]: "a" } },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const configB = {
       ...initialConfig,
       hooks: { ...initialConfig.hooks, path: "/b" },
       env: { vars: { [envKey]: "b" } },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const preparedEnvValues: Array<string | undefined> = [];
     const harness = await createReadyWriteReloader({
       initialConfig,
@@ -2034,7 +2034,7 @@ describe("startGatewayConfigReloader", () => {
         return "applied";
       },
     });
-    const emitWrite = (config: OConfig, hash: string, revision: number) => {
+    const emitWrite = (config: AurotroneConfig, hash: string, revision: number) => {
       harness.emitWrite(
         makeWrite(config, hash, {
           snapshot: snapshotOf(config, hash),
@@ -2053,13 +2053,13 @@ describe("startGatewayConfigReloader", () => {
   it.each(["noop", "hot"] as const)(
     "publishes %s config changes between lifecycle preparation and completion",
     async (kind) => {
-      const initialConfig: OConfig = {
+      const initialConfig: AurotroneConfig = {
         gateway: { reload: {} },
         ...(kind === "noop"
           ? { messages: { visibleReplies: "automatic" } }
           : { agents: { defaults: { sandbox: { mode: "off" } } }, hooks: { enabled: false } }),
       };
-      const nextConfig: OConfig = {
+      const nextConfig: AurotroneConfig = {
         gateway: { reload: {} },
         ...(kind === "noop"
           ? { messages: { visibleReplies: "message_tool" } }
@@ -2214,9 +2214,9 @@ describe("startGatewayConfigReloader", () => {
       const pluginRetry = boundary === "plugin-retry-active";
       const retryActive = boundary === "retry-active" || pluginRetry;
       const completedFirst = boundary === "active" || boundary === "external" || retryActive;
-      const initial: OConfig = { agents: { entries: { main: {}, removed: {} } } };
-      const first: OConfig = { agents: { entries: { main: {}, alpha: {} } } };
-      const next: OConfig = {
+      const initial: AurotroneConfig = { agents: { entries: { main: {}, removed: {} } } };
+      const first: AurotroneConfig = { agents: { entries: { main: {}, alpha: {} } } };
+      const next: AurotroneConfig = {
         agents: {
           entries:
             outcome === "overwritten"
@@ -2269,7 +2269,7 @@ describe("startGatewayConfigReloader", () => {
       const unrelated = tryBeginGatewayRootWorkAdmission("unrelated-turn");
       let pluginRequest: ReturnType<typeof tryBeginGatewayRootWorkAdmission> = null;
       let reloadCompletion: Promise<unknown> | undefined;
-      const publish = async (previous: OConfig, config: OConfig, hash: string) => {
+      const publish = async (previous: AurotroneConfig, config: AurotroneConfig, hash: string) => {
         const root = tryBeginGatewayRootWorkAdmission(`config:${hash}`);
         if (!root) {
           throw new Error("expected writer root admission");
@@ -2278,7 +2278,7 @@ describe("startGatewayConfigReloader", () => {
           const application = createRuntimeConfigWriteApplication(
             captureGatewayRootWorkAdmissionContinuationScope()?.run,
           );
-          const sourceConfig: OConfig = {
+          const sourceConfig: AurotroneConfig = {
             ...config,
             meta: {
               lastTouchedVersion: hash === "first" ? "2026.10.1" : "2026.10.2",
@@ -2467,16 +2467,16 @@ describe("startGatewayConfigReloader", () => {
     const initialConfig = configWithReload({
       hooks: { enabled: true, token: "test", path: "/old" },
       env: { vars: { [envKey]: "old" } },
-    }) satisfies OConfig;
+    }) satisfies AurotroneConfig;
     const nextConfig = {
       ...initialConfig,
       hooks: { ...initialConfig.hooks, path: "/next" },
       env: { vars: { [envKey]: "candidate" } },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const compareConfig = {
       ...nextConfig,
       env: initialConfig.env,
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const runtimeEnv = prepareOwnedEnv(targetEnv, initialConfig, nextConfig);
     const harness = await createReadyWriteReloader({
       initialConfig,
@@ -2503,7 +2503,7 @@ describe("startGatewayConfigReloader", () => {
   it("reprepares a stale managed-write env candidate after another transaction accepts", async () => {
     const envKey = "AUROTRONE_TEST_INTERLEAVED_RELOAD_ENV";
     const targetEnv: NodeJS.ProcessEnv = { [envKey]: "a" };
-    const makeConfig = (value: string, port: number): OConfig => ({
+    const makeConfig = (value: string, port: number): AurotroneConfig => ({
       gateway: { reload: {}, port },
       env: { vars: { [envKey]: value } },
     });
@@ -2546,11 +2546,11 @@ describe("startGatewayConfigReloader", () => {
       const { clock, scheduler } = createConfigReloadTestClock();
       const initialConfig = configWithReload({
         logging: { level: "info" as const },
-      }) satisfies OConfig;
+      }) satisfies AurotroneConfig;
       const sourceConfig = {
         ...initialConfig,
         logging: { level: "debug" as const },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
       const publicationEvents: string[] = [];
       let publicationId = 0;
       const rollbackSource = vi.fn(async () => {});
@@ -2629,7 +2629,7 @@ describe("startGatewayConfigReloader", () => {
     "rebinds accepted overlays when a watcher echoes the same hash (runtime applied: %s)",
     async (runtimeApplied) => {
       const sourceConfig = makeZeroDebounceHookWrite("source-only-echo").sourceConfig;
-      const applyDebugOverride = (config: OConfig): OConfig => ({
+      const applyDebugOverride = (config: AurotroneConfig): AurotroneConfig => ({
         ...config,
         logging: { level: "debug" },
       });
@@ -2674,13 +2674,13 @@ describe("startGatewayConfigReloader", () => {
         reload: {},
         auth: { mode: "token" as const, token: secretRef },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const runtimeConfig = {
       gateway: {
         reload: {},
         auth: { mode: "token" as const, token: "resolved-replay-token" },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const { promise: pluginReadStarted, resolve: recordPluginReadStarted } = createDeferred();
     const { promise: pluginReadGate, resolve: releasePluginRead } = createDeferred();
     const readPluginInstallRecords = vi.fn(async () => {
@@ -2849,11 +2849,11 @@ describe("startGatewayConfigReloader", () => {
         installedAt: "2026-04-22T00:00:00.000Z",
         resolvedAt: "2026-04-22T00:00:00.000Z",
       };
-      const sourceConfig: OConfig = {
+      const sourceConfig: AurotroneConfig = {
         gateway: { reload: {}, auth: { mode: "token" } },
         plugins: { installs: { lossless: baseInstall } },
       };
-      const nextSourceConfig: OConfig = {
+      const nextSourceConfig: AurotroneConfig = {
         ...sourceConfig,
         plugins: {
           installs: {
@@ -2911,9 +2911,9 @@ describe("startGatewayConfigReloader", () => {
     "waits outside the config queue for an unfinished install batch (%s)",
     async (completion) => {
       vi.useRealTimers();
-      const root = tempDirs.make("o-reload-install-batch-");
+      const root = tempDirs.make("aurotrone-reload-install-batch-");
       await withEnvAsync({ AUROTRONE_STATE_DIR: root }, async () => {
-        let sourceConfig: OConfig = { plugins: { entries: { first: { enabled: true } } } };
+        let sourceConfig: AurotroneConfig = { plugins: { entries: { first: { enabled: true } } } };
         const readSnapshot = vi.fn(async () => snapshotOf(sourceConfig, "batch-source"));
         const harness = await createReadyReloader(readSnapshot, {
           onHotReload: async (plan, next, ownership) => {
@@ -2961,9 +2961,9 @@ describe("startGatewayConfigReloader", () => {
   it.each(["uninstall"] as const)(
     "captures candidate install records before an initial watcher echo (%s)",
     async (reason) => {
-      const config: OConfig = { gateway: { reload: {} } };
+      const config: AurotroneConfig = { gateway: { reload: {} } };
       const records: Record<string, PluginInstallRecord> = {
-        notes: { source: "npm", spec: "notes@1", installPath: "/tmp/o/plugins/notes" },
+        notes: { source: "npm", spec: "notes@1", installPath: "/tmp/aurotrone/plugins/notes" },
       };
       const snapshot = snapshotOf(config, "committed-source");
       let emitEcho = () => {};
@@ -2994,14 +2994,14 @@ describe("startGatewayConfigReloader", () => {
   it.each(["off"] as const)(
     "applies explicit metadata through the hot owner without replaying watcher echoes (%s)",
     async (mode) => {
-      const activeConfig: OConfig = {
+      const activeConfig: AurotroneConfig = {
         gateway: { reload: { mode } },
       };
       const installRecords = {
         brave: {
           source: "npm",
           spec: "@aurotrone/brave",
-          installPath: "/tmp/o/plugins/brave",
+          installPath: "/tmp/aurotrone/plugins/brave",
         },
       } satisfies Record<string, PluginInstallRecord>;
       const readSnapshot = vi.fn(async () => snapshotOf(activeConfig, "unchanged-config"));
@@ -3046,7 +3046,7 @@ describe("startGatewayConfigReloader", () => {
     const telemetry = {
       source: "git",
       spec: "git:github.com/acme/telemetry@abc1234",
-      installPath: "/tmp/o/git/telemetry/repo",
+      installPath: "/tmp/aurotrone/git/telemetry/repo",
       gitCommit: "a".repeat(40),
       installedAt: "2026-04-22T00:00:00.000Z",
       resolvedAt: "2026-04-22T00:00:00.000Z",
@@ -3065,8 +3065,8 @@ describe("startGatewayConfigReloader", () => {
     ];
 
     it("keeps an unrelated config write off the plugin reload path", async () => {
-      const initialConfig: OConfig = { gateway: { reload: {} } };
-      const nextConfig: OConfig = {
+      const initialConfig: AurotroneConfig = { gateway: { reload: {} } };
+      const nextConfig: AurotroneConfig = {
         ...initialConfig,
         cron: { enabled: false },
       };
@@ -3092,7 +3092,7 @@ describe("startGatewayConfigReloader", () => {
     ] as const)(
       "plans another plugin's reload with %s on a bystander record",
       async (_label, nextRecord, changedKeys) => {
-        const config: OConfig = { gateway: { reload: {} } };
+        const config: AurotroneConfig = { gateway: { reload: {} } };
         const harness = await createReadyReloader(async () => snapshotOf(config, "lifecycle"), {
           initialConfig: config,
           initialCompareConfig: config,

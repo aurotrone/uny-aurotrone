@@ -27,7 +27,7 @@ docs/cli/migrate.md	31
 docs/cli/models.md	53
 docs/cli/node.md	43
 docs/cli/onboard.md	50
-docs/cli/o.md	47
+docs/cli/aurotrone.md	47
 docs/cli/path.md	35
 docs/cli/plugins/install.md	43
 docs/cli/plugins/uninstall-and-update.md	42

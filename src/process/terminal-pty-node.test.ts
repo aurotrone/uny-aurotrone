@@ -70,7 +70,7 @@ describe.runIf(process.platform !== "win32")("Node-owned terminal PTY", () => {
   it("refuses the real PTY after retirement during final asynchronous preparation", async ({
     signal,
   }) => {
-    const directory = tempDirs.make("o-pty-preparation-");
+    const directory = tempDirs.make("aurotrone-pty-preparation-");
     const entered = createDeferredCore();
     const release = createDeferredCore();
     let current = true;
@@ -162,7 +162,7 @@ describe.runIf(process.platform !== "win32")("Node-owned terminal PTY", () => {
   it.each(["before", "prepared", "after"] as const)(
     "checks launch policy at the %s PTY boundary",
     async (timing) => {
-      const directory = tempDirs.make("o-pty-policy-");
+      const directory = tempDirs.make("aurotrone-pty-policy-");
       const marker = path.join(directory, "started");
       const nativeAdmission = createDeferredCore();
       let launchGrants = 0;
@@ -219,7 +219,7 @@ describe.runIf(process.platform !== "win32")("Node-owned terminal PTY", () => {
   );
 
   it("preserves terminal input, resize ordering, and final output with a non-Node shim first on PATH", async () => {
-    const directory = tempDirs.make("o-pty-node-shim-");
+    const directory = tempDirs.make("aurotrone-pty-node-shim-");
     fs.writeFileSync(path.join(directory, "node"), "#!/bin/sh\nexit 42\n", { mode: 0o755 });
     vi.stubEnv("PATH", `${directory}${path.delimiter}${process.env.PATH ?? ""}`);
     const broker = supportsSpawnBrokerCommandTransport() ? await createBroker() : undefined;
@@ -250,7 +250,7 @@ describe.runIf(process.platform !== "win32")("Node-owned terminal PTY", () => {
   });
 
   it("retains bounded pipe output while paused and drains it before reporting exit", async () => {
-    const directory = tempDirs.make("o-pty-output-");
+    const directory = tempDirs.make("aurotrone-pty-output-");
     const payload = "x".repeat(2 * 1024 * 1024);
     const file = path.join(directory, "output.txt");
     fs.writeFileSync(file, payload);
@@ -265,14 +265,14 @@ describe.runIf(process.platform !== "win32")("Node-owned terminal PTY", () => {
   });
 
   it("holds standalone Bun output behind a paused host without losing bytes", async () => {
-    const directory = tempDirs.make("o-pty-standalone-");
+    const directory = tempDirs.make("aurotrone-pty-standalone-");
     const payload = "x".repeat(2 * 1024 * 1024);
     const file = path.join(directory, "output.txt");
     fs.writeFileSync(file, payload);
     const image = path.join(directory, "image.mjs");
     fs.writeFileSync(
       image,
-      `globalThis.__oStandaloneRootUrl = ${JSON.stringify(pathToFileURL(`${directory}/`).href)};`,
+      `globalThis.__aurotroneStandaloneRootUrl = ${JSON.stringify(pathToFileURL(`${directory}/`).href)};`,
     );
     const child = spawn(
       requirePinnedBun(),

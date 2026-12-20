@@ -1,5 +1,5 @@
-import { resolveConfiguredRealtimeVoiceProviderAsync } from "o/plugin-sdk/realtime-voice";
-import type { InternalRealtimeVoiceBrowserSessionCreateRequest } from "o/plugin-sdk/realtime-voice-provider";
+import { resolveConfiguredRealtimeVoiceProviderAsync } from "aurotrone/plugin-sdk/realtime-voice";
+import type { InternalRealtimeVoiceBrowserSessionCreateRequest } from "aurotrone/plugin-sdk/realtime-voice-provider";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { projectRealtimeVoicePublicProjection } from "./provider-policy-api.js";
 import { buildOpenAIRealtimeVoiceProvider } from "./realtime-voice-provider.js";
@@ -24,20 +24,20 @@ vi.mock("node:child_process", async (importOriginal) => {
   };
 });
 
-vi.mock("o/plugin-sdk/websocket-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/websocket-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/websocket-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/websocket-runtime")>()),
   WebSocket: mocks.FakeWebSocket,
 }));
 
-vi.mock("o/plugin-sdk/ssrf-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({
   fetchWithSsrFGuard: mocks.fetchWithSsrFGuardMock,
 }));
 
 // mock-isolation: Browser-auth routing uses fixture profile results while keeping host credential storage untouched.
-vi.mock("o/plugin-sdk/provider-auth", async () => {
+vi.mock("aurotrone/plugin-sdk/provider-auth", async () => {
   const { resolveOpenAICodexAuthIdentity } = await vi.importActual<
-    typeof import("o/plugin-sdk/provider-oauth-runtime")
-  >("o/plugin-sdk/provider-oauth-runtime");
+    typeof import("aurotrone/plugin-sdk/provider-oauth-runtime")
+  >("aurotrone/plugin-sdk/provider-oauth-runtime");
   return {
     isProviderAuthProfileConfigured: mocks.isProviderAuthProfileConfiguredMock,
     isProviderAuthProfileConfiguredAsync: mocks.isProviderAuthProfileConfiguredMock,
@@ -160,7 +160,7 @@ describe("OpenAI realtime voice browser authentication", () => {
       "Content-Type": "application/json",
       originator: "aurotrone",
       version: "2026.3.22",
-      "User-Agent": "o/2026.3.22",
+      "User-Agent": "aurotrone/2026.3.22",
     });
     const body = requireFetchJsonBody();
     const bodySession = requireRecord(body.session, "fetch session");
@@ -293,7 +293,7 @@ describe("OpenAI realtime voice browser authentication", () => {
         providerConfig: {},
         model: "gpt-realtime-2.1",
         agentId: "main",
-        workspaceDir: "/tmp/o-agent-workspace",
+        workspaceDir: "/tmp/aurotrone-agent-workspace",
         initialItems: [],
       } as never),
     ).rejects.toThrow("OpenAI Realtime voice requires an OpenAI Platform API key");
@@ -582,14 +582,14 @@ describe("OpenAI Talk account defaults", () => {
     "starts browser Talk with the %s default and matching auth",
     async (_account, apiProfile, oauth, configuredKey, model) => {
       const cfg = {
-        agents: { entries: { "voice-agent": { agentDir: "/tmp/o-voice-agent" } } },
+        agents: { entries: { "voice-agent": { agentDir: "/tmp/aurotrone-voice-agent" } } },
       };
       const oauthToken = createTestJwt({
         "https://api.openai.com/auth": { chatgpt_account_id: "account-123" },
       });
       isProviderAuthProfileConfiguredMock.mockImplementation(
         ({ agentDir, profileTypes }: { agentDir?: string; profileTypes?: readonly string[] }) =>
-          agentDir === "/tmp/o-voice-agent" &&
+          agentDir === "/tmp/aurotrone-voice-agent" &&
           (profileTypes?.includes("api_key") ? apiProfile : oauth),
       );
       resolveProviderAuthProfileApiKeyMock.mockImplementation(
@@ -622,7 +622,7 @@ describe("OpenAI Talk account defaults", () => {
       expect(capabilities).toMatchObject({ handlesAgentConsult: true, supportsToolCalls: false });
       const request: InternalRealtimeVoiceBrowserSessionCreateRequest = {
         ...sessionContext,
-        workspaceDir: "/tmp/o-voice-workspace",
+        workspaceDir: "/tmp/aurotrone-voice-workspace",
         initialItems: [],
         runAgentConsult: async () => ({ text: "Done" }),
       };

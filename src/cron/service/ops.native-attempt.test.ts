@@ -1,7 +1,7 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createDueIsolatedJob } from "../../../test/helpers/cron/service-regression-fixtures.js";
 import { wrapToolWithAbortSignal } from "../../agents/agent-tools.abort.js";
-import type { OCodingToolsOptions } from "../../agents/agent-tools.options.js";
+import type { AurotroneCodingToolsOptions } from "../../agents/agent-tools.options.js";
 import type { AnyAgentTool } from "../../agents/agent-tools.types.js";
 import { prepareEmbeddedRunPermissionChange } from "../../agents/embedded-agent-runner/run-permissions.js";
 import {
@@ -72,8 +72,8 @@ describe("native attempt queued automation admission", () => {
         let tool: AnyAgentTool;
         let toolSignal: AbortSignal | undefined;
         const generations: ReturnType<typeof toolGeneration>[] = [];
-        hoisted.createOCodingToolsMock.mockImplementation((input) => {
-          const options = input as OCodingToolsOptions;
+        hoisted.createAurotroneCodingToolsMock.mockImplementation((input) => {
+          const options = input as AurotroneCodingToolsOptions;
           const generation = toolGeneration(options.abortSignal);
           generations.push(generation);
           options.registerRunCleanup?.(generation.cleanup);

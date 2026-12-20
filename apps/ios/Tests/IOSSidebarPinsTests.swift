@@ -1,5 +1,5 @@
 import Foundation
-import OChatUI
+import AurotroneChatUI
 import Testing
 @testable import Aurotrone
 
@@ -8,7 +8,7 @@ struct IOSSidebarPinsTests {
     @Test func `desktop placements alone define the Pinned block on both phone lists`() {
         let keys = ["atlas", "board", "notes", "review", "legacy"].map { "agent:main:\($0)" }
         let sessions = keys.enumerated().map { index, key in
-            OChatSessionEntry(key: key, updatedAt: Double(index), pinned: index == 4)
+            AurotroneChatSessionEntry(key: key, updatedAt: Double(index), pinned: index == 4)
         }
         let placements = [keys[2], keys[0], keys[1], keys[3]]
         let entries = ["route:cron", "session-rail:\(keys[4])"] + placements.map { "session:\($0)" }
@@ -37,7 +37,7 @@ struct IOSSidebarPinsTests {
         var entries = first
         var methods: [String] = []
         var conflict = true
-        func request(_ request: OChatGatewayRequest) throws -> Data {
+        func request(_ request: AurotroneChatGatewayRequest) throws -> Data {
             methods.append(request.method)
             let params = try #require(JSONSerialization
                 .jsonObject(with: JSONEncoder().encode(request.params)) as? [String: Any])

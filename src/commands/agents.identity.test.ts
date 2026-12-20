@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { formatCliCommand } from "../cli/command-format.js";
 import { quoteCliArg } from "../cli/quote-cli-arg.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { defaultRuntime } from "../runtime.js";
 import { makeTempWorkspace } from "../test-helpers/workspace.js";
 import { createTestConfigSnapshot, createTestRuntime } from "./test-runtime-config-helpers.js";
@@ -12,12 +12,12 @@ const TEST_MAX_IDENTITY_FILE_BYTES = 4 * 1024 * 1024;
 
 const configMocks = vi.hoisted(() => {
   const writeConfigFile = vi
-    .fn<(config: OConfig) => Promise<void>>()
+    .fn<(config: AurotroneConfig) => Promise<void>>()
     .mockResolvedValue(undefined);
   return {
     readConfigFileSnapshot: vi.fn(),
     writeConfigFile,
-    replaceConfigFile: vi.fn(async (params: { sourceConfig: OConfig }) => {
+    replaceConfigFile: vi.fn(async (params: { sourceConfig: AurotroneConfig }) => {
       await writeConfigFile(params.sourceConfig);
       return { nextConfig: params.sourceConfig };
     }),
@@ -46,7 +46,7 @@ import { applyAgentConfig, buildAgentSummaries, pruneAgentConfig } from "./agent
 const runtime = createTestRuntime();
 type IdentityOptions = Parameters<typeof agentsSetIdentityCommand>[0];
 
-function setAgents(agents: OConfig["agents"]) {
+function setAgents(agents: AurotroneConfig["agents"]) {
   configMocks.readConfigFileSnapshot.mockResolvedValue(createTestConfigSnapshot({ agents }));
 }
 
@@ -65,7 +65,7 @@ async function jsonIdentity(options: IdentityOptions) {
 }
 
 async function createIdentityWorkspace(subdir = "work") {
-  const root = await makeTempWorkspace("o-identity-");
+  const root = await makeTempWorkspace("aurotrone-identity-");
   const workspace = path.join(root, subdir);
   await fs.mkdir(workspace, { recursive: true });
   return { root, workspace };
@@ -381,7 +381,7 @@ describe("agents helpers", () => {
   });
 
   it("pruneAgentConfig removes agent, bindings, and allowlist entries", () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: {
         defaults: {
           skipBootstrap: true,

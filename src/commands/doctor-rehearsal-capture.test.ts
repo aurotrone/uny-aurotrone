@@ -12,24 +12,24 @@ import * as pluginResources from "../plugins/doctor-contract-preparation.js";
 import { preparePluginDoctorMigrationResources } from "../plugins/doctor-migration-resources.js";
 import type { RuntimeEnv } from "../runtime.js";
 import {
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-  resolveOAgentSqlitePath,
-} from "../state/o-agent-db.js";
-import { getODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+  resolveAurotroneAgentSqlitePath,
+} from "../state/aurotrone-agent-db.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { retireIdleOStateReadWorkers } from "../state/o-state-read-worker.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { retireIdleAurotroneStateReadWorkers } from "../state/aurotrone-state-read-worker.js";
 import { loadBundledPluginFacade } from "../test-utils/bundled-plugin-public-surface.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { restoreMocksAndGlobals } from "../test-utils/mock-cleanup.js";
 import {
-  type OTestState,
-  withOTestState,
-} from "../test-utils/o-test-state.js";
+  type AurotroneTestState,
+  withAurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { parseUpdateRecoveryBackupManifest } from "./backup-verify-manifest.js";
 import * as doctorAdmission from "./doctor-maintenance-admission.js";
 import { beginDoctorMaintenance } from "./doctor-maintenance.js";
@@ -38,15 +38,15 @@ import { preserveDoctorOriginalState } from "./doctor-original-capture.js";
 
 afterEach(restoreMocksAndGlobals);
 
-function withDoctorRehearsalState<T>(run: (state: OTestState) => Promise<T>): Promise<T> {
-  return withOTestState({ scenario: "minimal" }, (state) => {
+function withDoctorRehearsalState<T>(run: (state: AurotroneTestState) => Promise<T>): Promise<T> {
+  return withAurotroneTestState({ scenario: "minimal" }, (state) => {
     const cleanup = state.cleanup;
     let cleanupPromise: Promise<void> | undefined;
     state.cleanup = () =>
       (cleanupPromise ??= Promise.resolve().then(async () => {
         await state.restoreEnv();
         const source = captureRetainedNativeWorkerSource({ runtimeGeneration: undefined });
-        expect(await retireIdleOStateReadWorkers(source)).toBe(true);
+        expect(await retireIdleAurotroneStateReadWorkers(source)).toBe(true);
         expect(await source.retireIdleBroker()).toBe(true);
         await cleanup();
       }));
@@ -68,13 +68,13 @@ it("keeps config and declared plugin resources while excluding disposable core i
         AUROTRONE_UPDATE_RUN_ID: undefined,
       },
       async () => {
-        const shared = resolveOStateSqlitePath();
+        const shared = resolveAurotroneStateSqlitePath();
         const serviceIntent = path.join(stateDir, "control", "services.sqlite");
-        const agent = resolveOAgentSqlitePath({ agentId: "main" });
-        openOStateDatabase();
-        openOAgentDatabase({ agentId: "main" });
-        await closeOAgentDatabasesAsync();
-        await closeOStateDatabaseAsync();
+        const agent = resolveAurotroneAgentSqlitePath({ agentId: "main" });
+        openAurotroneStateDatabase();
+        openAurotroneAgentDatabase({ agentId: "main" });
+        await closeAurotroneAgentDatabasesAsync();
+        await closeAurotroneStateDatabaseAsync();
         const plugin = state.path("external-plugin-data");
         const declared = path.join(stateDir, "synthetic-declared");
         await fs.mkdir(plugin);
@@ -157,7 +157,7 @@ it("keeps config and declared plugin resources while excluding disposable core i
         expect(maintenance).toBeDefined();
         try {
           const captureResult = await maintenance!.run(async () => {
-            const scope = getODatabaseMaintenanceScope()!;
+            const scope = getAurotroneDatabaseMaintenanceScope()!;
             const result = await preserveDoctorOriginalState({
               root: process.cwd(),
               env: process.env,
@@ -248,7 +248,7 @@ it("keeps config and declared plugin resources while excluding disposable core i
           });
           vi.stubGlobal("SEALED_RUNTIME_BUILD", true);
           await maintenance!.run(async () => {
-            const scope = getODatabaseMaintenanceScope()!;
+            const scope = getAurotroneDatabaseMaintenanceScope()!;
             vi.spyOn(doctorAdmission, "resolveDoctorUpdateAdmission").mockReturnValue({
               assertCurrent: scope.assertAdmission,
               readContinuation: () => undefined,
@@ -302,8 +302,8 @@ it("refuses to seal exclusions when the rehearsal environment changes during cap
       AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: "0",
     };
     await withEnvAsync(env, async () => {
-      openOStateDatabase();
-      await closeOStateDatabaseAsync();
+      openAurotroneStateDatabase();
+      await closeAurotroneStateDatabaseAsync();
       const runtime = {
         log() {},
         error() {},
@@ -331,7 +331,7 @@ it("refuses to seal exclusions when the rehearsal environment changes during cap
       );
       try {
         await maintenance!.run(async () => {
-          const scope = getODatabaseMaintenanceScope()!;
+          const scope = getAurotroneDatabaseMaintenanceScope()!;
           await expect(
             captureUpdateRecoveryBaseline({
               runId: "changed-rehearsal",

@@ -348,14 +348,14 @@ describe("CommandPalette search", () => {
       const context = createContext(gateway, async () => null);
       const { palette, query } = await mountPalette({
         ...agentContext(context, [{ id: "reviewer.team", name: "Reviewer" }]),
-        basePath: "/o",
+        basePath: "/aurotrone",
       });
       await searchPalette(palette, label);
       const item = query<HTMLElement>('[role="option"]');
       expect(item?.textContent).toContain(label);
       pressKey(paletteInput(palette), "Enter");
       expect(palette.onNavigate).toHaveBeenCalledExactlyOnceWith(route, {
-        pathname: `/o${pathname}`,
+        pathname: `/aurotrone${pathname}`,
       });
       expect(palette.isOpen).toBe(false);
     },

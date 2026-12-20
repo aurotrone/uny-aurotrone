@@ -56,7 +56,7 @@ suite.define(() => {
           {
             role: "assistant",
             content: "Coordinating four workers.",
-            __o: { id: "launch", runId: "parent-run" },
+            __aurotrone: { id: "launch", runId: "parent-run" },
             activity: children.map((child, index) => ({
               itemId: "spawn-" + index,
               kind: "tool",

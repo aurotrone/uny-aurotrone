@@ -62,7 +62,7 @@ describe("ci workflow guards", () => {
         readCiWorkflow().jobs.android.steps,
         "Run Android ${{ matrix.task }}",
       );
-      const repositoryRoot = tempDirs.make("o-android-tier-");
+      const repositoryRoot = tempDirs.make("aurotrone-android-tier-");
       const root = path.join(repositoryRoot, "apps/android");
       mkdirSync(root, { recursive: true });
       installCollectChecks(repositoryRoot);
@@ -169,11 +169,11 @@ describe("ci workflow guards", () => {
         expect(result.status, `${result.stdout}${result.stderr}`).toBe(0);
         expect(result.calls).toHaveLength(calls);
         const metadata = result.calls.map((call) =>
-          call.filter((arg) => arg.startsWith("-PoBuildTimestamp=")),
+          call.filter((arg) => arg.startsWith("-PaurotroneBuildTimestamp=")),
         );
         expect(result.clockReads).toHaveLength(1);
         expect(metadata).toEqual(
-          result.calls.map(() => [`-PoBuildTimestamp=${result.clockReads[0]}`]),
+          result.calls.map(() => [`-PaurotroneBuildTimestamp=${result.clockReads[0]}`]),
         );
       },
     );
@@ -189,7 +189,7 @@ describe("ci workflow guards", () => {
           eventName,
           releaseGate,
           historicalCompatibility: !releaseGate,
-          changedPaths: ["apps/android/app/src/main/java/ai/o/app/Example.kt"],
+          changedPaths: ["apps/android/app/src/main/java/ai/aurotrone/app/Example.kt"],
         });
         const rows: Record<string, unknown>[] = readJsonOutput(
           manifest.outputs,
@@ -217,7 +217,7 @@ describe("ci workflow guards", () => {
           if (row.lint !== true && !row.app_lint) {
             expect(result.clockReads).toEqual([]);
             expect(
-              result.calls.flat().filter((arg) => arg.startsWith("-PoBuildTimestamp=")),
+              result.calls.flat().filter((arg) => arg.startsWith("-PaurotroneBuildTimestamp=")),
             ).toEqual([]);
           }
           return result.tasks;
@@ -318,7 +318,7 @@ describe("ci workflow guards", () => {
       { paths: ["apps/android/gradle/wrapper/gradle-wrapper.properties"], build: true },
       { paths: ["apps/android/gradlew"], build: true },
       { paths: ["apps/android/Config/Version.properties"], build: true },
-      { paths: ["apps/android/app/src/main/java/ai/o/app/Example.kt"], build: false },
+      { paths: ["apps/android/app/src/main/java/ai/aurotrone/app/Example.kt"], build: false },
       { paths: [], build: true },
       { paths: [""], build: true },
       { paths: null, build: true },
@@ -402,11 +402,11 @@ describe("ci workflow guards", () => {
   });
 
   it.each([
-    ["apps/android/app/src/main/java/ai/o/app/MainActivity.kt", true],
-    ["apps/android/app/src/play/java/ai/o/app/Play.kt", true],
-    ["apps/android/app/src/debug/java/ai/o/app/ScreenshotFixtures.kt", true],
-    ["apps/android/wear/src/main/java/ai/o/wear/MainActivity.kt", true],
-    ["apps/android/wear-shared/src/main/java/ai/o/wear/State.kt", true],
+    ["apps/android/app/src/main/java/ai/aurotrone/app/MainActivity.kt", true],
+    ["apps/android/app/src/play/java/ai/aurotrone/app/Play.kt", true],
+    ["apps/android/app/src/debug/java/ai/aurotrone/app/ScreenshotFixtures.kt", true],
+    ["apps/android/wear/src/main/java/ai/aurotrone/wear/MainActivity.kt", true],
+    ["apps/android/wear-shared/src/main/java/ai/aurotrone/wear/State.kt", true],
     ["apps/android/gradle/libs.versions.toml", true],
     ["apps/android/app/build.gradle.kts", true],
     ["apps/android/fastlane/Fastfile", true],
@@ -423,8 +423,8 @@ describe("ci workflow guards", () => {
     ["apps/.i18n/native/en-US.json", true],
     ["package.json", true],
     ["pnpm-lock.yaml", true],
-    ["apps/android/app/src/test/java/ai/o/app/StateTest.kt", false],
-    ["apps/android/wear/src/test/java/ai/o/wear/StateTest.kt", false],
+    ["apps/android/app/src/test/java/ai/aurotrone/app/StateTest.kt", false],
+    ["apps/android/wear/src/test/java/ai/aurotrone/wear/StateTest.kt", false],
     ["apps/android/benchmark/build.gradle.kts", false],
     ["apps/android/fastlane/metadata/android/en-US/full_description.txt", false],
   ] as const)(
@@ -503,7 +503,7 @@ describe("ci workflow guards", () => {
     {
       label: "shared native",
       screenshots: true,
-      changedPath: "apps/shared/OKit/Sources/Foo.swift",
+      changedPath: "apps/shared/AurotroneKit/Sources/Foo.swift",
       selectedJobs: ["android"],
     },
     ...["apps/ios/UITests/SnapshotTests.swift", "apps/ios/fastlane/Fastfile"].map(
@@ -723,7 +723,7 @@ describe("ci workflow guards", () => {
         ...full.outputs,
         release_scope: scope,
         run_macos_swift: String(!macosSwiftDeferred),
-        run_okit_tests: macosSwiftDeferred ? "false" : full.outputs.run_okit_tests,
+        run_aurotronekit_tests: macosSwiftDeferred ? "false" : full.outputs.run_aurotronekit_tests,
         run_ios_build: "false",
         run_ios_voice_cleanup_tests: "false",
         run_ios_lifecycle_tests: "false",
@@ -865,7 +865,7 @@ describe("ci workflow guards", () => {
     { label: "stable target", packageVersion: "2026.9.1" },
     { label: "alpha target", packageVersion: "2026.9.1-alpha.1" },
     { label: "PR event", eventName: "pull_request" as const },
-    { label: "fork repository", repository: "example/o" },
+    { label: "fork repository", repository: "example/aurotrone" },
     { label: "PR release gate", releaseGate: true },
     { label: "PR number", scopeEnv: { AUROTRONE_CI_PULL_REQUEST_NUMBER: "123" } },
     { label: "mutable target", scopeEnv: { AUROTRONE_CI_TARGET_REF: "release/2026.9.1" } },
@@ -1001,10 +1001,10 @@ describe("ci workflow guards", () => {
   );
 
   it.each([
-    ["pull_request", "o/o", true, false],
-    ["pull_request", "example/o", false, false],
-    ["workflow_dispatch", "o/o", false, false],
-    ["workflow_dispatch", "o/o", true, true],
+    ["pull_request", "aurotrone/aurotrone", true, false],
+    ["pull_request", "example/aurotrone", false, false],
+    ["workflow_dispatch", "aurotrone/aurotrone", false, false],
+    ["workflow_dispatch", "aurotrone/aurotrone", true, true],
   ] as const)(
     "forwards release tiers and canonical PR changed paths (%s, %s, changed paths=%s, release gate=%s)",
     (eventName, repository, forwardsChangedPaths, releaseGate) => {
@@ -1048,11 +1048,11 @@ describe("ci workflow guards", () => {
       expect(plannerOptions).toMatchObject({
         ...(!forwardsChangedPaths ? { includeReleaseOnlyPluginShards: false } : {}),
         includeReleaseOnlyToolingShards:
-          (eventName === "workflow_dispatch" && !releaseGate) || repository !== "o/o",
+          (eventName === "workflow_dispatch" && !releaseGate) || repository !== "aurotrone/aurotrone",
         includeReleaseOnlyRuntimeTests:
-          (eventName === "workflow_dispatch" && !releaseGate) || repository !== "o/o",
+          (eventName === "workflow_dispatch" && !releaseGate) || repository !== "aurotrone/aurotrone",
         includePrExemptRuntimeTests:
-          (eventName !== "pull_request" && !releaseGate) || repository !== "o/o",
+          (eventName !== "pull_request" && !releaseGate) || repository !== "aurotrone/aurotrone",
       });
       const rows = readJsonOutput(manifest.outputs, "checks_node_core_nondist_matrix").include;
       expect(rows[0].check_name).toBe(
@@ -1258,7 +1258,7 @@ describe("ci workflow guards", () => {
     expect(legacy.outputs.use_compatible_android_ci).toBe("true");
     expect(legacy.outputs.run_ios_build).toBe("false");
     expect(legacy.outputs.run_native_i18n).toBe("false");
-    expect(legacy.outputs.run_okit_tests).toBe("false");
+    expect(legacy.outputs.run_aurotronekit_tests).toBe("false");
     expect(legacy.outputs.run_qa_smoke_ci).toBe("false");
     expect(legacy.outputs.run_docker_seed_e2e).toBe("false");
     expect(legacy.outputs.docker_seed_lanes).toBe("");
@@ -1291,7 +1291,7 @@ describe("ci workflow guards", () => {
     expect(current.outputs.use_compatible_android_ci).toBe("false");
     expect(current.outputs.run_ios_build).toBe("false");
     expect(current.outputs.run_native_i18n).toBe("true");
-    expect(current.outputs.run_okit_tests).toBe("true");
+    expect(current.outputs.run_aurotronekit_tests).toBe("true");
     expect(current.outputs.run_qa_smoke_ci).toBe("true");
     expect(current.outputs.run_docker_seed_e2e).toBe("true");
     expect(current.outputs.docker_seed_lanes).toBe(
@@ -1649,9 +1649,9 @@ describe("ci workflow guards", () => {
       "Install XcodeGen / SwiftLint / SwiftFormat",
     );
     const swiftLint = requiredWorkflowStep(workflow.jobs["macos-swift"].steps, "Swift lint");
-    const AurotroneKitTests = requiredWorkflowStep(
+    const openAuroKitTests = requiredWorkflowStep(
       workflow.jobs["macos-swift"].steps,
-      "OKit tests",
+      "AurotroneKit tests",
     );
     expect(swiftInstall.run).toContain("brew install xcodegen swiftlint");
     expect(swiftInstall.run).not.toContain("brew install xcodegen swiftlint swiftformat");
@@ -1680,10 +1680,10 @@ describe("ci workflow guards", () => {
     expect(swiftInstall.run).toContain('elif [[ "$HISTORICAL_TARGET" == "true" ]]');
     expect(swiftLint.run).toContain("swiftlint lint --config config/swiftlint.yml");
     expect(swiftLint.run).toContain('elif [[ "$HISTORICAL_TARGET" == "true" ]]');
-    expect(AurotroneKitTests.if).toContain("!cancelled()");
-    expect(AurotroneKitTests.if).toContain("steps.select-xcode.outcome == 'success'");
-    expect(AurotroneKitTests.if).toContain(
-      "matrix.phase == 'packages' && needs.preflight.outputs.run_okit_tests == 'true'",
+    expect(openAuroKitTests.if).toContain("!cancelled()");
+    expect(openAuroKitTests.if).toContain("steps.select-xcode.outcome == 'success'");
+    expect(openAuroKitTests.if).toContain(
+      "matrix.phase == 'packages' && needs.preflight.outputs.run_aurotronekit_tests == 'true'",
     );
 
     const checkShard = requiredWorkflowStep(workflow.jobs["check-shard"].steps, "Run check shard");
@@ -1705,7 +1705,7 @@ describe("ci workflow guards", () => {
         "compatibility-target": "${{ needs.preflight.outputs.compatibility_target }}",
       },
     });
-    const commandRoot = tempDirs.make("o-ui-runtime-command-");
+    const commandRoot = tempDirs.make("aurotrone-ui-runtime-command-");
     for (const command of ["node", "pnpm"]) {
       writeExecutable(path.join(commandRoot, command), [
         "#!/bin/sh",
@@ -1754,7 +1754,7 @@ describe("ci workflow guards", () => {
       frozen: false,
     },
     { ...frozenAccess, label: "Android disabled", scopeEnv: { AUROTRONE_CI_RUN_ANDROID: "false" } },
-    { ...frozenAccess, label: "noncanonical repository", repository: "fixture/o" },
+    { ...frozenAccess, label: "noncanonical repository", repository: "fixture/aurotrone" },
     { ...frozenAccess, label: "docs-only target", scopeEnv: { AUROTRONE_CI_DOCS_ONLY: "true" } },
     { ...frozenAccess, label: "historical compatibility", historicalCompatibility: true },
     {
@@ -1776,7 +1776,7 @@ describe("ci workflow guards", () => {
       expect(manifest.outputs.frozen_target).toBe(String(frozen));
       const context = {
         eventName: options.eventName ?? ("workflow_dispatch" as const),
-        repository: options.repository ?? "o/o",
+        repository: options.repository ?? "aurotrone/aurotrone",
         runAttempt: 1,
         preflightOutputs: manifest.outputs,
       };
@@ -1804,7 +1804,7 @@ describe("ci workflow guards", () => {
   ])(
     "discovers E2E requirements only for potentially selected suites: $patterns",
     ({ patterns, discover }) => {
-      const root = tempDirs.make("o-ui-e2e-requirements-");
+      const root = tempDirs.make("aurotrone-ui-e2e-requirements-");
       for (const file of [
         "ui/src/e2e/logs-scroll.e2e.test.ts",
         "ui/src/e2e/stale-build-recovery.production.e2e.test.ts",
@@ -1898,7 +1898,7 @@ describe("ci workflow guards", () => {
 
     const uiE2E = readCiWorkflow().jobs["checks-ui-e2e"];
     const scenario = requiredWorkflowStep(uiE2E.steps, "Test Control UI end-to-end");
-    const commandRoot = tempDirs.make("o-ui-e2e-project-command-");
+    const commandRoot = tempDirs.make("aurotrone-ui-e2e-project-command-");
     const commandBin = path.join(commandRoot, "bin");
     const commandArgs = path.join(commandRoot, "args");
     const commandInclude = path.join(commandRoot, "include-path");
@@ -2522,7 +2522,7 @@ describe("ci workflow guards", () => {
         readCiWorkflow().jobs["build-artifacts"].steps,
         "Test production Control UI deployment fixtures",
       );
-      const root = tempDirs.make("o-production-artifact-command-");
+      const root = tempDirs.make("aurotrone-production-artifact-command-");
       mkdirSync(path.join(root, "test/vitest"), { recursive: true });
       mkdirSync(path.join(root, "scripts"), { recursive: true });
       const configPath = "test/vitest/vitest.ui-e2e.config.ts";
@@ -2569,7 +2569,7 @@ describe("ci workflow guards", () => {
       const end = run.indexOf("\n# A missing startup asset", start);
       expect(start).toBeGreaterThanOrEqual(0);
       expect(end).toBeGreaterThan(start);
-      const root = tempDirs.make("o-discord-cache-command-");
+      const root = tempDirs.make("aurotrone-discord-cache-command-");
       mkdirSync(path.join(root, "scripts"), { recursive: true });
       const file = "test/e2e/qa-lab/plugins/discord-show-widget-contextual-presenter.e2e.test.ts";
       const fullName =
@@ -2806,8 +2806,8 @@ describe("ci workflow guards", () => {
       ...routedRealGatewayJobs,
     ] as const;
     expect(new Set(routedUiE2eJobs.map((job) => job.name)).size).toBe(routedUiE2eJobs.length);
-    const sameRepo = { headRepository: "o/o" };
-    const fork = { headRepository: "contributor/o" };
+    const sameRepo = { headRepository: "aurotrone/aurotrone" };
+    const fork = { headRepository: "contributor/aurotrone" };
     const routingScenarios = [
       [sameRepo, true, "true"],
       [{ ...sameRepo, runnerBackend: "github" }, false, "false"],
@@ -3182,7 +3182,7 @@ describe("ci workflow guards", () => {
     const step = readCiWorkflow().jobs["build-artifacts"].steps.find(
       (candidate: WorkflowStep) => candidate.id === "control_ui_i18n_result",
     );
-    const root = tempDirs.make("o-ci-shared-i18n-result-");
+    const root = tempDirs.make("aurotrone-ci-shared-i18n-result-");
     const output = path.join(root, "output");
     const summary = path.join(root, "summary");
     const run = runWorkflowShellScript(step.run, {
@@ -3304,7 +3304,7 @@ describe("ci workflow guards", () => {
       expect(verifier.run.indexOf(selection)).toBeLessThan(
         verifier.run.indexOf('start_check "channels"'),
       );
-      const root = tempDirs.make("o-sqlite-verifier-");
+      const root = tempDirs.make("aurotrone-sqlite-verifier-");
       mkdirSync(path.join(root, "scripts"));
       writeFileSync(
         path.join(root, "scripts/run-vitest.mjs"),

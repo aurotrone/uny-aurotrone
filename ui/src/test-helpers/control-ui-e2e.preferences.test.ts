@@ -6,7 +6,7 @@ import { createControlUiTeamScaleFixture } from "./control-ui-team-scale-fixture
 import { flushMockTimers, mockGatewayTest as it } from "./mock-gateway-page.test-support.ts";
 
 const controls = (window: Window & typeof globalThis) => {
-  const gateway = (window as MockGatewayWindow).oControlUiE2eGateway;
+  const gateway = (window as MockGatewayWindow).aurotroneControlUiE2eGateway;
   if (!gateway) {
     throw new Error("Mock Gateway was not installed");
   }

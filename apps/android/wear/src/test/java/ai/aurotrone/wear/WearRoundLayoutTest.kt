@@ -1,4 +1,4 @@
-package ai.o.wear
+package ai.aurotrone.wear
 
 import android.app.Application
 import android.graphics.Bitmap
@@ -332,9 +332,9 @@ class WearRoundLayoutTest {
     controller = activity
     activity.get().setContent {
       CompositionLocalProvider(LocalReduceMotion provides reduceMotion) {
-        OWearTheme(themeMode) {
+        AurotroneWearTheme(themeMode) {
           AppScaffold(timeText = { TimeText(timeSource = timeSource) }) {
-            OWearScreens(
+            AurotroneWearScreens(
               snapshot = snapshot,
               failure = WearConversationFailure.PHONE_UNAVAILABLE,
               loading = loading,

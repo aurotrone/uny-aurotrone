@@ -4,7 +4,7 @@ import { Type } from "typebox";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { classifyEmbeddedAgentRunResultForModelFallback } from "../agents/embedded-agent-runner/result-fallback-classifier.js";
 import { createSubscribedSessionHarness } from "../agents/embedded-agent-subscribe.e2e-harness.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createPluginRecord } from "./loader-records.js";
 import { getPluginInstance } from "./plugin-instance-scope.js";
 import { bindPluginRuntimeArtifactSelection } from "./plugin-runtime-artifact-binding.js";
@@ -180,7 +180,7 @@ it("keeps provider-normalized tool data native and execution bound to its owner"
 it.each(["sync", "callback"] as const)(
   "attributes a retained %s store's deprecation to the opening plugin",
   async (kind) => {
-    await withOTestState({ label: `runtime-store-warning-${kind}` }, async ({ env }) => {
+    await withAurotroneTestState({ label: `runtime-store-warning-${kind}` }, async ({ env }) => {
       const pluginId = `runtime-store-warning-${kind}`;
       const { api, instance } = createOwner(false, pluginId);
       const emitWarning = vi.spyOn(process, "emitWarning").mockImplementation(() => {});

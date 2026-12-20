@@ -4,12 +4,12 @@ import fs from "node:fs/promises";
 import http from "node:http";
 import path from "node:path";
 import { promisify } from "node:util";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import {
   type ClientOptions,
   WebSocket,
   WebSocketServer,
-} from "o/plugin-sdk/websocket-runtime";
+} from "aurotrone/plugin-sdk/websocket-runtime";
 import { describe, expect, it, vi, type TestContext } from "vitest";
 import { CodexAppServerClient } from "./client.js";
 import { CODEX_INFERENCE_GENERATION_KEY } from "./inference-context.js";
@@ -68,12 +68,12 @@ vi.mock("node:http", async (original) => {
     },
   };
 });
-vi.mock("o/plugin-sdk/fetch-runtime", async (original) =>
+vi.mock("aurotrone/plugin-sdk/fetch-runtime", async (original) =>
   process.env.AUROTRONE_LIVE_CODEX_INFERENCE === "1"
     ? original()
     : { createNodeProxyAgent: () => undefined },
 );
-vi.mock("o/plugin-sdk/ssrf-runtime", async (original) =>
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (original) =>
   process.env.AUROTRONE_LIVE_CODEX_INFERENCE === "1"
     ? original()
     : {
@@ -82,8 +82,8 @@ vi.mock("o/plugin-sdk/ssrf-runtime", async (original) =>
         fetchWithSsrFGuard: transport.fetch,
       },
 );
-vi.mock("o/plugin-sdk/websocket-runtime", async (original) => {
-  const actual = await original<typeof import("o/plugin-sdk/websocket-runtime")>();
+vi.mock("aurotrone/plugin-sdk/websocket-runtime", async (original) => {
+  const actual = await original<typeof import("aurotrone/plugin-sdk/websocket-runtime")>();
   if (process.env.AUROTRONE_LIVE_CODEX_INFERENCE === "1") {
     return actual;
   }

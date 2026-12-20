@@ -112,12 +112,12 @@ export function registerNpmUpdateMetadataTests({
       vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
       const packageName =
         official === "external"
-          ? "@tencent-connect/o-qqbot"
+          ? "@tencent-connect/aurotrone-qqbot"
           : official
             ? "@aurotrone/voice-call"
             : "channel-fixture";
       const pluginId =
-        official === "external" ? "o-qqbot" : official ? "voice-call" : "channel-fixture";
+        official === "external" ? "aurotrone-qqbot" : official ? "voice-call" : "channel-fixture";
       const available = { npmRoot: getNpmRoot(), packageName, pluginId };
       const initialVersion = official === "external" ? "2.0.3-beta.1" : "2026.10.10-beta.5";
       const installPath = writeInstalledNpmPlugin({

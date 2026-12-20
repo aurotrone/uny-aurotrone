@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { adjustMaxTokensForThinking } from "@aurotrone/ai/internal/shared";
 import { resolveTimerTimeoutMs } from "@aurotrone/normalization-core/number-coercion";
 import { z } from "zod";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { ToolsConfig } from "../config/types.tools.js";
 import {
   buildExecAutoReviewFailureDecision,
@@ -298,7 +298,7 @@ async function raceWithReviewerTimeout<T>(
 }
 
 export function createModelExecAutoReviewer(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   agentId?: string;
   reviewer?: ExecReviewerConfig;
   participation?: boolean;

@@ -21,7 +21,7 @@ import {
   getAdmittedSqliteSchemaFacts,
   installSqliteTempTrackingSchema,
 } from "../../infra/sqlite-schema-facts.js";
-import type { DB } from "../../state/o-agent-db.generated.js";
+import type { DB } from "../../state/aurotrone-agent-db.generated.js";
 import {
   didTranscriptIndexTraversalAdvance,
   type TranscriptIndexBacklogRequest,
@@ -42,7 +42,7 @@ const observedTables = ["session_windows", ...projectionTables, "transcript_even
 const scanTables = [
   "session_windows",
   ...projectionTables,
-  "o_transcript_index_pending",
+  "aurotrone_transcript_index_pending",
 ] as const;
 const MAX_SESSIONS = 128;
 const MAX_ORPHAN_ROWS = 512;
@@ -51,7 +51,7 @@ const installations = new WeakMap<DatabaseSync, { schemaVersion?: number }>();
 type StatusDatabase = Pick<DB, "session_windows" | "transcript_events"> & {
   [Table in (typeof projectionTables)[number]]: DB[Table] & { rowid: number };
 } & {
-  o_transcript_index_status: {
+  aurotrone_transcript_index_status: {
     id: number;
     sibling_write_revision: number;
     schema_version: number;
@@ -59,7 +59,7 @@ type StatusDatabase = Pick<DB, "session_windows" | "transcript_events"> & {
     after_session: string | null;
     completed_traversals: number;
   };
-  o_transcript_index_pending: { session_id: string; state: number };
+  aurotrone_transcript_index_pending: { session_id: string; state: number };
 };
 
 const admissionSeeks = createSqliteQueryCache((db) => {
@@ -67,13 +67,13 @@ const admissionSeeks = createSqliteQueryCache((db) => {
   const selectBatch = (after?: RawBuilder<string>) => {
     const [first, ...remaining] = scanTables.map((table) => {
       const source =
-        table === "o_transcript_index_pending" ? kysely.withSchema("temp") : kysely;
+        table === "aurotrone_transcript_index_pending" ? kysely.withSchema("temp") : kysely;
       // A range scan already yields distinct IDs on these three primary keys.
       // Event and FTS rows still need to skip over repeated IDs.
       if (
         table === "session_windows" ||
         table === "session_transcript_index_state" ||
-        table === "o_transcript_index_pending"
+        table === "aurotrone_transcript_index_pending"
       ) {
         let page = source.selectFrom(table).select("session_id");
         if (after) {
@@ -143,9 +143,9 @@ function installStatusTracking(db: DatabaseSync, schemaVersion: number): void {
   // sqlite-allow-raw -- Keep TEMP tracking writes off disk while holding the agent writer.
   db.exec("PRAGMA temp.journal_mode = MEMORY; PRAGMA temp.cache_size = -16384;");
   installSqliteTempTrackingSchema(db, {
-    statusTable: "o_transcript_index_status",
-    pendingTable: "o_transcript_index_pending",
-    pendingIndex: "o_transcript_index_pending_state",
+    statusTable: "aurotrone_transcript_index_status",
+    pendingTable: "aurotrone_transcript_index_pending",
+    pendingIndex: "aurotrone_transcript_index_pending_state",
     observedTables,
   });
   stageSqliteTransactionState(db, {
@@ -186,11 +186,11 @@ export function maintainSessionTranscriptIndexStatus(
   const temporary = kysely.withSchema("temp");
   const state = executeSqliteQueryTakeFirstSync(
     db,
-    temporary.selectFrom("o_transcript_index_status").selectAll().where("id", "=", 1),
+    temporary.selectFrom("aurotrone_transcript_index_status").selectAll().where("id", "=", 1),
   )!;
   const resetPending = state.schema_version !== schema.schemaVersion;
   if (resetPending) {
-    executeSqliteQuerySync(db, temporary.deleteFrom("o_transcript_index_pending"));
+    executeSqliteQuerySync(db, temporary.deleteFrom("aurotrone_transcript_index_pending"));
     state.complete = 0;
     state.after_session = null;
     state.sibling_write_revision = siblingWriteRevision ?? -1;
@@ -206,7 +206,7 @@ export function maintainSessionTranscriptIndexStatus(
       : executeSqliteQuerySync(
           db,
           temporary
-            .selectFrom("o_transcript_index_pending")
+            .selectFrom("aurotrone_transcript_index_pending")
             .select("session_id")
             .where("state", "=", 0)
             .orderBy("session_id")
@@ -303,14 +303,14 @@ export function maintainSessionTranscriptIndexStatus(
     executeSqliteQuerySync(
       db,
       temporary
-        .deleteFrom("o_transcript_index_pending")
+        .deleteFrom("aurotrone_transcript_index_pending")
         .where("session_id", "in", [...candidates]),
     );
   }
   if (pending.length > 0) {
     executeSqliteQuerySync(
       db,
-      temporary.insertInto("o_transcript_index_pending").values(pending),
+      temporary.insertInto("aurotrone_transcript_index_pending").values(pending),
     );
   }
   const hasUnknown =
@@ -320,7 +320,7 @@ export function maintainSessionTranscriptIndexStatus(
       : executeSqliteQueryTakeFirstSync(
           db,
           temporary
-            .selectFrom("o_transcript_index_pending")
+            .selectFrom("aurotrone_transcript_index_pending")
             .select("session_id")
             .where("state", "=", 0)
             .limit(1),
@@ -341,7 +341,7 @@ export function maintainSessionTranscriptIndexStatus(
     executeSqliteQuerySync(
       db,
       temporary
-        .updateTable("o_transcript_index_status")
+        .updateTable("aurotrone_transcript_index_status")
         .set({
           sibling_write_revision: state.sibling_write_revision,
           schema_version: schema.schemaVersion,
@@ -373,7 +373,7 @@ export function maintainSessionTranscriptIndexStatus(
     : executeSqliteQuerySync(
         db,
         temporary
-          .selectFrom("o_transcript_index_pending")
+          .selectFrom("aurotrone_transcript_index_pending")
           .select("session_id")
           .where("state", "=", 1)
           .orderBy("session_id")

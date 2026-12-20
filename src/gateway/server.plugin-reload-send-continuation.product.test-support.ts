@@ -44,7 +44,7 @@ import {
   type SessionControllerInput,
 } from "../sessions/session-controller.contracts.js";
 import * as mailboxSource from "../sessions/session-controller.mailbox-source.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { writeToolCall } from "./gateway-provider-fixture.test-support.js";
 import {
   output,
@@ -133,7 +133,7 @@ it.for(RELOAD_SEND_CONTINUATION_SCENARIOS)(
     );
     const pauseRetirements: Array<Record<string, unknown>> = [];
     const completionOwners = vi.spyOn(SessionFollowupCompletion, "bind");
-    const state = await createOTestState(
+    const state = await createAurotroneTestState(
       kernelGatewayTestStateOptions("plugin-reload-send-continuation"),
     );
     const inheritedHandoff = process.env.AUROTRONE_TEST_PRIVATE_HANDOFF_PATH;

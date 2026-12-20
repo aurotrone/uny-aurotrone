@@ -17,5 +17,5 @@ conversion for voice notes or telephony.
 Synthesis debug messages record the target and audio format/size, not spoken
 text. Your speech executable still receives the text as described above.
 
-See [local speech configuration](https://docs.o.ai/tools/tts/configuration)
+See [local speech configuration](https://docs.aurotrone.ai/tools/tts/configuration)
 for platform-specific examples and supported engines.

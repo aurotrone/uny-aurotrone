@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import * as tempRoot from "../../infra/tmp-o-dir.js";
+import * as tempRoot from "../../infra/tmp-aurotrone-dir.js";
 import { createUpdateRun } from "../../infra/update-run-ledger.js";
 import type { UpdateRecoveryFence } from "../../infra/update-run-recovery.js";
 import { writeFixtureJsonSync } from "../cli-fixtures.test-support.js";
@@ -30,7 +30,7 @@ beforeEach(() => {
     AUROTRONE_STATE_DIR: path.join(root, "state"),
     AUROTRONE_CONFIG_PATH: path.join(root, "state", "aurotrone.json"),
   };
-  vi.spyOn(tempRoot, "resolvePreferredOTmpDir").mockReturnValue(path.join(root, "tmp"));
+  vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(path.join(root, "tmp"));
   mocks.maybeStopService.mockResolvedValue({
     stopped: false,
     inspected: true,

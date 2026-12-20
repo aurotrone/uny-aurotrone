@@ -4,9 +4,9 @@ import { sqliteWorkerOwnerProbe as probe } from "../../../infra/sqlite-worker-ow
 import * as hookRunnerGlobal from "../../../plugins/hook-runner-global.js";
 import { createHookRunner } from "../../../plugins/hooks.js";
 import { createEmptyPluginRegistry } from "../../../plugins/registry-empty.js";
-import { captureOStateWorkerContext } from "../../../state/o-state-worker-context.js";
-import * as stateWorker from "../../../state/o-state-worker-store.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
+import * as stateWorker from "../../../state/aurotrone-state-worker-store.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { createTestCheckpoint, createEnteredGate } from "../../entered-gate.test-support.js";
 import { createSubagentRegistryContextCleanup } from "../registry/subagent-registry-context-cleanup.js";
 import * as registryDeps from "../registry/subagent-registry-deps.js";
@@ -28,7 +28,7 @@ vi.mock("../registry/subagent-registry.js", () => ({ resumeSubagentRun: vi.fn() 
 it.each(["transition", "complete"] as const)(
   "publishes a requester wake %s before recording its concurrent ended hook",
   async (operation) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       const input = armRequesterWake(records());
       await admitCompletionFixtureDatabase();
@@ -72,7 +72,7 @@ it.each(["transition", "complete"] as const)(
                 kind: "transition",
                 state: { status: "dispatching", attemptCount: 1, rearmGeneration: 1 },
               },
-        context: captureOStateWorkerContext(),
+        context: captureAurotroneStateWorkerContext(),
         assertCurrent: () => {
           if (subagentRuns.get(input.subagent.runId) !== input.subagent) {
             throw new Error("Requester wake lost its registered owner");

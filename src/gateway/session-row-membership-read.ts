@@ -10,7 +10,7 @@ import type { CapturedSessionEntryReadSource } from "../config/sessions/session-
 import { sessionStoreLane } from "../config/sessions/session-transcript-worker-resources.js";
 import { withSessionHistoryWorkerDatabases } from "../config/sessions/session-transcript-worker-runtime.js";
 import { MAX_SESSION_ROW_FACTS_KEYS } from "../config/sessions/session-transcript-worker.types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   assertExistingDatabaseIdentity,
   readDatabasePathIdentitySync,
@@ -277,7 +277,7 @@ export function createSessionRowEntryReadAccess(
         sources,
         replaced,
         async loadCombinedStore<T>(
-          cfg: OConfig,
+          cfg: AurotroneConfig,
           discovery: GatewaySessionStoreDiscovery,
           consume: (
             load: () => ReturnType<typeof mergeCombinedSessionStore>,

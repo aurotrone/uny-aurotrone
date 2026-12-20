@@ -1,11 +1,11 @@
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { getEnvironmentData } from "node:worker_threads";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import type { OpenAsyncKeyedStoreOptions } from "o/plugin-sdk/plugin-state-runtime";
-import * as state from "o/plugin-sdk/plugin-state-test-runtime";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { OpenAsyncKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import * as state from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
@@ -14,7 +14,7 @@ import {
   markClickClackDiscussionChannelIdentityRevoked,
 } from "./revoked-channel-store.js";
 
-const configured: unknown = getEnvironmentData("o.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const tempDirs = useAutoCleanupTempDirTracker(afterAll);
 
@@ -47,11 +47,11 @@ describe.skipIf(!connection)("ClickClack revoked channels on PostgreSQL state", 
 
   afterAll(async () => {
     try {
-      await closeOStateDatabaseAsync();
-      using anchor = new DatabaseSync(path.join(stateDir, "state", "o.sqlite"), {
+      await closeAurotroneStateDatabaseAsync();
+      using anchor = new DatabaseSync(path.join(stateDir, "state", "aurotrone.sqlite"), {
         readOnly: true,
       });
-      const row = anchor.prepare("SELECT schema FROM o_engine_anchor").get() as
+      const row = anchor.prepare("SELECT schema FROM aurotrone_engine_anchor").get() as
         | { schema: string }
         | undefined;
       if (row) {

@@ -176,20 +176,20 @@ Start Chromium manually:
 ```bash
 chromium-browser --headless --no-sandbox --disable-gpu \
   --remote-debugging-port=18800 \
-  --user-data-dir=$HOME/.aurotrone/browser/o/user-data \
+  --user-data-dir=$HOME/.aurotrone/browser/aurotrone/user-data \
   about:blank &
 ```
 
 Optionally auto-start it with a systemd user service:
 
 ```ini
-# ~/.config/systemd/user/o-browser.service
+# ~/.config/systemd/user/aurotrone-browser.service
 [Unit]
 Description=Aurotrone Browser (Chrome CDP)
 After=network.target
 
 [Service]
-ExecStart=/snap/bin/chromium --headless --no-sandbox --disable-gpu --remote-debugging-port=18800 --user-data-dir=%h/.aurotrone/browser/o/user-data about:blank
+ExecStart=/snap/bin/chromium --headless --no-sandbox --disable-gpu --remote-debugging-port=18800 --user-data-dir=%h/.aurotrone/browser/aurotrone/user-data about:blank
 Restart=on-failure
 RestartSec=5
 
@@ -198,7 +198,7 @@ WantedBy=default.target
 ```
 
 ```bash
-systemctl --user enable --now o-browser.service
+systemctl --user enable --now aurotrone-browser.service
 ```
 
 On Raspberry Pi, older VPS hosts, or slow storage, use a manually launched

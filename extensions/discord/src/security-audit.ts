@@ -1,17 +1,17 @@
-import { coerceNativeSetting, normalizeAllowFromList } from "o/plugin-sdk/channel-policy";
+import { coerceNativeSetting, normalizeAllowFromList } from "aurotrone/plugin-sdk/channel-policy";
 import type {
   DiscordGuildChannelConfig,
   DiscordGuildEntry,
-  OConfig,
-} from "o/plugin-sdk/config-contracts";
-import { readChannelAllowFromStore } from "o/plugin-sdk/conversation-runtime";
-import { isDangerousNameMatchingEnabled } from "o/plugin-sdk/dangerous-name-runtime";
+  AurotroneConfig,
+} from "aurotrone/plugin-sdk/config-contracts";
+import { readChannelAllowFromStore } from "aurotrone/plugin-sdk/conversation-runtime";
+import { isDangerousNameMatchingEnabled } from "aurotrone/plugin-sdk/dangerous-name-runtime";
 import {
   resolveNativeCommandsEnabled,
   resolveNativeSkillsEnabled,
-} from "o/plugin-sdk/native-command-config-runtime";
-import type { OPluginSecurityAuditCollector } from "o/plugin-sdk/plugin-entry";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/native-command-config-runtime";
+import type { AurotronePluginSecurityAuditCollector } from "aurotrone/plugin-sdk/plugin-entry";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { ResolvedDiscordAccount } from "./accounts.js";
 import { isDiscordMutableAllowEntry } from "./security-doctor.js";
 
@@ -53,13 +53,13 @@ function listBroadMemberTargetPaths(params: {
 }
 
 export async function collectDiscordSecurityAuditFindings(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   account: ResolvedDiscordAccount;
   orderedAccountIds: string[];
   hasExplicitAccountPath: boolean;
 }) {
-  const findings: Awaited<ReturnType<OPluginSecurityAuditCollector>> = [];
+  const findings: Awaited<ReturnType<AurotronePluginSecurityAuditCollector>> = [];
   const discordCfg = params.account.config ?? {};
   const accountId =
     normalizeOptionalString(params.accountId) ?? params.account.accountId ?? "default";

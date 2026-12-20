@@ -649,7 +649,7 @@ describe("full-release-validation-at-sha", () => {
         "--include",
         "--method",
         "POST",
-        "repos/o/o/actions/workflows/full-release-validation.yml/dispatches",
+        "repos/aurotrone/aurotrone/actions/workflows/full-release-validation.yml/dispatches",
         "--hostname",
         "github.com",
         "--input",
@@ -920,9 +920,9 @@ describe("full-release-validation-at-sha", () => {
         expect(args).toContain("Cache-Control: max-age=0");
         expect(args).not.toContain("--include");
       }
-      expect(ghApiEndpoint(reads[0].args)).toBe("repos/o/o/actions/artifacts/9001");
+      expect(ghApiEndpoint(reads[0].args)).toBe("repos/aurotrone/aurotrone/actions/artifacts/9001");
       expect(ghApiEndpoint(reads[1].args)).toBe(
-        "repos/o/o/actions/artifacts/9001/zip",
+        "repos/aurotrone/aurotrone/actions/artifacts/9001/zip",
       );
       expect(reads[1].args).toContain("--allow-escape-sequences");
       expect(fixture.readCalls(fixture.pathGhCallsPath)).toEqual(ghRoute === "path" ? calls : []);
@@ -1121,7 +1121,7 @@ describe("full-release-validation-at-sha", () => {
 
   it("binds release decisions to the exact parent attempt and tooling SHA", () => {
     const payload = {
-      kind: "o.full-release-decision",
+      kind: "aurotrone.full-release-decision",
       mode: "decision",
       parentRunAttempt: 2,
       sourceParentRunAttempt: 1,
@@ -1317,7 +1317,7 @@ describe("full-release-validation-at-sha", () => {
     });
     expect(fixture.gitCalls().filter((args) => args[0] === "push")).toEqual([]);
     expect(fixture.calls("DELETE").map(ghApiEndpoint)).toEqual([
-      `repos/o/o/git/refs/${branch.slice("refs/".length)}`,
+      `repos/aurotrone/aurotrone/git/refs/${branch.slice("refs/".length)}`,
     ]);
     expect(runGit(fixture.origin, ["for-each-ref", "--format=%(refname)", "refs/heads"])).toBe(
       ["refs/heads/main", `refs/heads/${fixture.releaseRef}`, `refs/heads/${releaseRef}`].join(
@@ -1666,13 +1666,13 @@ describe("full-release-validation-at-sha", () => {
   );
 
   it("supports current and legacy verifier locations in trusted workflow checkouts", () => {
-    const root = mkdtempSync(join(tmpdir(), "o-release-verifier-path-"));
+    const root = mkdtempSync(join(tmpdir(), "aurotrone-release-verifier-path-"));
     try {
       const legacy = join(
         root,
         ".agents",
         "skills",
-        "release-o-ci",
+        "release-aurotrone-ci",
         "scripts",
         "release-ci-summary.mjs",
       );

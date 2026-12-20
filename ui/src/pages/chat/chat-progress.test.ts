@@ -122,8 +122,8 @@ describe("resolveWorkingProgress", () => {
             { runId: "active-run", ts: 2_000 },
           ],
           [
-            { runId, __oToolStreamReceivedAt: 100 },
-            { runId: "active-run", __oToolStreamReceivedAt: 2_500 },
+            { runId, __aurotroneToolStreamReceivedAt: 100 },
+            { runId: "active-run", __aurotroneToolStreamReceivedAt: 2_500 },
           ],
         ),
       ).toMatchObject({ runId: "active-run", startedAt: 2_000 });
@@ -154,8 +154,8 @@ describe("resolveWorkingProgress", () => {
         [],
         [{ ts: 800 }, { runId: "first-run", ts: 900 }],
         [
-          { runId: "first-run", __oToolStreamReceivedAt: 1_100 },
-          { runId: "second-run", __oToolStreamReceivedAt: 60_300 },
+          { runId: "first-run", __aurotroneToolStreamReceivedAt: 1_100 },
+          { runId: "second-run", __aurotroneToolStreamReceivedAt: 60_300 },
         ],
       ),
     ).toMatchObject({ runId: "second-run", startedAt: 60_300 });

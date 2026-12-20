@@ -31,18 +31,18 @@ it("removes uploaded Linux bundles while preserving Cargo inputs and compiler ou
   );
   expect(cache["restore-keys"].trim()).toBe("linux-app-v2-${{ runner.os }}-");
 
-  await withTempDir("o-linux-cargo-cache-", async (root) => {
+  await withTempDir("aurotrone-linux-cargo-cache-", async (root) => {
     const removed = ["target/release/bundle/appimage/desktop.AppImage"];
     const retained = [
       "target/desktop-runtime/manifest.json",
-      "target/desktop-runtime/package/o.mjs",
+      "target/desktop-runtime/package/aurotrone.mjs",
       "target/debug/desktop-runtime/manifest.json",
       "target/debug/deps/compiled",
       "target/debug/build/build-script",
       "target/debug/.fingerprint/compiled",
       "target/debug/incremental/compiled",
       "target/release/deps/compiled",
-      "target/release/o-desktop",
+      "target/release/aurotrone-desktop",
       "target/release/desktop-runtime/manifest.json",
       "target/installers/install-cli.sh",
     ];
@@ -69,7 +69,7 @@ it("stops Windows boundary checks when the Node fixtures fail", () => {
   expect(boundary.run.trim().split("\n")).toEqual([
     "node --test ../scripts/test-stage-runtime.mjs ../scripts/test-stage-package.mjs",
     "if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }",
-    "cargo +stable test --locked --bin o-desktop",
+    "cargo +stable test --locked --bin aurotrone-desktop",
   ]);
 });
 
@@ -96,8 +96,8 @@ it("runs synthetic Gateway startup failures with the fixture-compiled candidate"
   expect(failures).toHaveLength(1);
   expect(failures[0]?.index).toBeGreaterThan(fixtureBuild);
   expect(failures[0]?.index).toBeLessThan(packageBuild);
-  expect(failures[0]?.script).toContain("target/debug/o-desktop --local-start-failure");
-  expect(failures[0]?.script).not.toContain("target/release/o-desktop");
+  expect(failures[0]?.script).toContain("target/debug/aurotrone-desktop --local-start-failure");
+  expect(failures[0]?.script).not.toContain("target/release/aurotrone-desktop");
 });
 
 it.each([
@@ -108,17 +108,17 @@ it.each([
   [["ui/src/components/browser/browser-inspect-script.ts"], true],
   [["ui/src/components/browser/browser-client.ts"], false],
   [["apps/linux/src-tauri/resources/README.md"], true],
-  [["scripts/stage-o-bun.sh"], true],
-  [["test/scripts/stage-o-bun.test.ts"], false],
+  [["scripts/stage-aurotrone-bun.sh"], true],
+  [["test/scripts/stage-aurotrone-bun.test.ts"], false],
   [
     [
-      "test/scripts/stage-o-bun.test.ts",
+      "test/scripts/stage-aurotrone-bun.test.ts",
       "test/scripts/actions-artifact-zip.test-support.ts",
     ],
     false,
   ],
-  [["test/scripts/stage-o-bun.test.ts", "scripts/lib/o-bun.json"], true],
-  [["test/scripts/stage-o-bun.test.ts", "apps/linux/scripts/test-stage-runtime.mjs"], true],
+  [["test/scripts/stage-aurotrone-bun.test.ts", "scripts/lib/aurotrone-bun.json"], true],
+  [["test/scripts/stage-aurotrone-bun.test.ts", "apps/linux/scripts/test-stage-runtime.mjs"], true],
   [[".github/workflows/linux-app.yml"], true],
   [[".github/workflows/linux-app-release.yml"], true],
 ] as const)("selects Linux app CI for %j: %s", (files, expected) => {

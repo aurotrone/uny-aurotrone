@@ -4,7 +4,7 @@ import {
 } from "@aurotrone/normalization-core/string-coerce";
 import type { ChatType } from "../channels/chat-type.js";
 import type { ReplyToMode } from "../config/types.base.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { McpCurrentConversationOrigin } from "../gateway/mcp-grant-store.js";
 import { resolveFirstBoundAccountId } from "../routing/bound-account-read.js";
 import { normalizeDeliveryContext } from "../utils/delivery-context.shared.js";
@@ -73,7 +73,7 @@ function extractRequesterPeer(
 }
 
 export function resolveRequesterOriginForChild(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   targetAgentId: string;
   requesterAgentId: string;
   requesterChannel?: string;

@@ -215,7 +215,7 @@ esac
     toolingOnly = false,
   } = {}) {
     const options = { realModules, dispatchBody, toolingOnly };
-    const root = tempDirs.make("o-pr-dev-wrapper-");
+    const root = tempDirs.make("aurotrone-pr-dev-wrapper-");
     const bin = join(root, "bin");
     const canonical = join(root, "canonical");
     const origin = join(root, "origin.git");
@@ -228,7 +228,7 @@ esac
       let template = fixtureTemplates.get(key);
       if (!template) {
         template = initializeWrapperRepo(
-          templateDirs.make("o-pr-dev-wrapper-template-"),
+          templateDirs.make("aurotrone-pr-dev-wrapper-template-"),
           options,
         );
         fixtureTemplates.set(key, template);
@@ -353,7 +353,7 @@ esac
     }
     expect(materialized.signal, materialized.stderr).toBe("SIGKILL");
     expect(materialized.stderr).toContain("running wrapper code materialized from");
-    const anchors = matchingEntries(fixture.root, "o-pr-anchor-v3.");
+    const anchors = matchingEntries(fixture.root, "aurotrone-pr-anchor-v3.");
     expect(anchors).toHaveLength(1);
     const anchor = join(fixture.root, anchors[0]!);
     expect(statSync(anchor).mode & 0o777).toBe(0o700);

@@ -60,13 +60,13 @@ posixIt("releases snapshot and verification databases when backup scratch retire
   const scratch = await createBackupScratchDirectory(scratchRoot);
   await createVerifiedSqliteSnapshot({
     sourcePath: source,
-    targetPath: path.join(scratch.directory, "o-state-db-0.sqlite"),
+    targetPath: path.join(scratch.directory, "aurotrone-state-db-0.sqlite"),
   });
-  const extracted = path.join(scratch.directory, "payload", "state", "o.sqlite");
+  const extracted = path.join(scratch.directory, "payload", "state", "aurotrone.sqlite");
   fs.mkdirSync(path.dirname(extracted), { recursive: true });
   fs.copyFileSync(source, extracted);
   const verification = openNodeSqliteDatabase(extracted, { readOnly: true });
-  assertSqliteIntegrity(verification, "payload/state/o.sqlite");
+  assertSqliteIntegrity(verification, "payload/state/aurotrone.sqlite");
   verification.close();
   const nestedControl = path.join(scratch.directory, "payload", "owner.sqlite");
   fs.copyFileSync(source, nestedControl);

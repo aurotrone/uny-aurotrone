@@ -1,5 +1,5 @@
 import Foundation
-import OProtocol
+import AurotroneProtocol
 
 enum ComputerControlProvider: String, CaseIterable, Sendable {
     case peekaboo
@@ -8,8 +8,8 @@ enum ComputerControlProvider: String, CaseIterable, Sendable {
     /// Peekaboo lives in this process; reading its advertisement does not restart the provider.
     private static let peekabooGeneration = "peekaboo-v2:\(UUID().uuidString.lowercased())"
 
-    static var peekabooComputerUseDescriptor: OProtocol.AnyCodable {
-        OProtocol.AnyCodable([
+    static var peekabooComputerUseDescriptor: AurotroneProtocol.AnyCodable {
+        AurotroneProtocol.AnyCodable([
             "contractVersion": 2,
             "provider": [
                 "id": "peekaboo",

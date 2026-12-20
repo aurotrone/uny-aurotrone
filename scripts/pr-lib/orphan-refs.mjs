@@ -106,9 +106,9 @@ function inspect() {
       throw new Error(`retained ref changed: ${ref}`);
     }
   };
-  directRef(`refs/o/pr-merge-outcomes/${pr}`, outcome);
+  directRef(`refs/aurotrone/pr-merge-outcomes/${pr}`, outcome);
   if (dryRun === "true") {
-    if (readDirectRef(`refs/o/pr-operation-locks/${pr}`, "%(refname)")) {
+    if (readDirectRef(`refs/aurotrone/pr-operation-locks/${pr}`, "%(refname)")) {
       throw new Error("native PR operation requires recovery or release");
     }
   } else {

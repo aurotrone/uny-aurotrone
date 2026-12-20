@@ -23,7 +23,7 @@ import {
 } from "../../../sessions/session-controller.mailbox.js";
 import { createReplyOperation } from "../../../sessions/session-controller.operation.js";
 import { AsyncWorkScope } from "../../../shared/async-work-scope.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../../state/aurotrone-agent-db.paths.js";
 import { createTestAdmittedRunContext } from "../../admitted-run-context.test-support.js";
 import {
   captureAgentHarnessCompletionCustody,
@@ -53,7 +53,7 @@ let actor: MemoryOwner;
 let childActor: MemoryOwner;
 const actorEnv = { AUROTRONE_STATE_DIR: "/synthetic/announce" };
 const actorPath = (agentId: string, env = actorEnv) =>
-  resolveIncognitoOAgentSqlitePath({ agentId, env });
+  resolveIncognitoAurotroneAgentSqlitePath({ agentId, env });
 function setSessionStore(
   store = `${actorEnv.AUROTRONE_STATE_DIR}/agents/{agentId}/sessions/sessions.json`,
 ) {
@@ -320,7 +320,7 @@ describe("selected incognito announcement requester", () => {
             role: "assistant",
             stopReason: "stop",
             content: [{ type: "text", text: "Complete private result" }],
-            __o: { runId },
+            __aurotrone: { runId },
           },
         },
       ),

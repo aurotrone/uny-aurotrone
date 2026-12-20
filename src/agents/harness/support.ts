@@ -7,7 +7,7 @@ import {
 } from "../../config/model-provider-config.js";
 import { projectConfigOntoRuntimeSourceSnapshot } from "../../config/runtime-source-projection.js";
 import type { ModelApi } from "../../config/types.models.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type {
   ProviderModelRouteRuntimePolicy,
   ProviderRouteOverridePresence,
@@ -109,7 +109,7 @@ export function buildAgentHarnessSupportContext(
     modelId?: string;
     modelProvider?: AgentHarnessSupportContext["modelProvider"];
     requestedRuntime: AgentHarnessSupportContext["requestedRuntime"];
-    config?: OConfig;
+    config?: AurotroneConfig;
     preparedModelProvider?: boolean;
     providerOwnership?: HarnessProviderOwnership;
   } & AgentRuntimePolicyScope,
@@ -256,7 +256,7 @@ export function resolveAutoAgentHarnessId(
   params: {
     provider: string;
     modelId?: string;
-    config?: OConfig;
+    config?: AurotroneConfig;
     modelProvider?: AgentHarnessSupportContext["modelProvider"];
     preparedModelProvider?: boolean;
     mode?: "execution" | "projection";
@@ -335,7 +335,7 @@ export function resolveSharedNativeLoginRoute(params: {
   harness: AgentHarnessImplementation;
   provider: string;
   modelId?: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentId?: string;
 }): AgentHarnessSupportContext["modelProvider"] | undefined {
   const { harness, provider } = params;

@@ -9,4 +9,4 @@ aurotrone plugins install @aurotrone/featherless-provider
 aurotrone gateway restart
 ```
 
-See <https://docs.o.ai/providers/featherless> for setup and configuration.
+See <https://docs.aurotrone.ai/providers/featherless> for setup and configuration.

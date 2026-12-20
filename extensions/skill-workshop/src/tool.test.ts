@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { PluginRuntime } from "o/plugin-sdk/runtime-store";
-import { listWorkshopChanges } from "o/plugin-sdk/skill-workshop-host-runtime";
-import { createOTestState, type OTestState } from "o/plugin-sdk/test-state";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
+import { listWorkshopChanges } from "aurotrone/plugin-sdk/skill-workshop-host-runtime";
+import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as library from "./library.js";
 import { setWorkshopRuntime } from "./runtime.js";
@@ -13,19 +13,19 @@ import { createSkillWorkshopTool, type SkillWorkshopToolOptions } from "./tool.j
 const { run, scoped } = useWorkshopPluginScope();
 const { listWorkshopArchive } = scoped(library);
 const { resolveWorkshopDraftsDir } = scoped(skillsRoot);
-let runtimeConfig: OConfig = {};
+let runtimeConfig: AurotroneConfig = {};
 const recordUsed = vi.fn<PluginRuntime["skills"]["recordUsed"]>(() => true);
-const setRuntimeConfigSnapshot = (config: OConfig) => {
+const setRuntimeConfigSnapshot = (config: AurotroneConfig) => {
   runtimeConfig = config;
 };
-const workshopPluginConfig = (settings: Record<string, unknown>): OConfig => ({
+const workshopPluginConfig = (settings: Record<string, unknown>): AurotroneConfig => ({
   plugins: { entries: { "skill-workshop": { config: settings } } },
 });
 
-let state: OTestState;
+let state: AurotroneTestState;
 
 beforeEach(async () => {
-  state = await createOTestState({ layout: "state-only" });
+  state = await createAurotroneTestState({ layout: "state-only" });
   setRuntimeConfigSnapshot({});
   recordUsed.mockClear();
   run(() =>

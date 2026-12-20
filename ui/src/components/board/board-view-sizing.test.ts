@@ -45,7 +45,7 @@ describe("board widget sizing", () => {
     const view = await mount();
     view.fitAutoContent = true;
     await view.updateComplete;
-    const cell = view.querySelector("o-board-widget-cell")!;
+    const cell = view.querySelector("aurotrone-board-widget-cell")!;
     window.dispatchEvent(
       new MessageEvent("message", {
         source: cell.querySelector("iframe")?.contentWindow ?? null,
@@ -68,7 +68,7 @@ describe("board widget sizing", () => {
     await openBoardMenu(view);
     menuItem(view, "resize:sm").click();
     await vi.waitFor(() => expect(applyOps).toHaveBeenCalledWith([resizeOp(3, 3, "fixed")]));
-    const cell = view.querySelector("o-board-widget-cell")!;
+    const cell = view.querySelector("aurotrone-board-widget-cell")!;
     await settleCells(view);
     expect(cell.rect?.w).toBe(3);
     view.snapshot = widgetSnapshot({ sizeW: 8 });
@@ -96,7 +96,7 @@ describe("board widget sizing", () => {
     });
     const frame = view.querySelector("iframe")!;
     const card = view.querySelector<HTMLElement>(".board-widget")!;
-    const binding = view.querySelector("o-board-widget-cell")!.widget;
+    const binding = view.querySelector("aurotrone-board-widget-cell")!.widget;
     await openBoardMenu(view);
     const auto = menuItem(view, "height:auto");
     expect(auto.getAttribute("aria-checked")).toBe("false");
@@ -104,7 +104,7 @@ describe("board widget sizing", () => {
     await settleCells(view);
     expect(applyOps).toHaveBeenLastCalledWith([resizeOp(6, 4, "auto")]);
     expect(card.style.height).toBe("");
-    expect(view.querySelector("o-board-widget-cell")!.widget).toBe(binding);
+    expect(view.querySelector("aurotrone-board-widget-cell")!.widget).toBe(binding);
     window.dispatchEvent(
       new MessageEvent("message", {
         source: frame.contentWindow,

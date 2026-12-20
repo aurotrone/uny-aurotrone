@@ -15,7 +15,7 @@ const artifactRoot = process.env.AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT;
 const stateDir = process.env.AUROTRONE_STATE_DIR;
 const configPath = process.env.AUROTRONE_CONFIG_PATH;
 assert(runtimeRoot && artifactRoot && stateDir && configPath, "Missing survivor fixture paths");
-const databasePath = path.join(stateDir, "state", "o.sqlite");
+const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
 const evidenceRoot = path.join(artifactRoot, "missing-plugin");
 const fixturePath = path.join(evidenceRoot, "fixture.json");
 const requestPath = path.join(evidenceRoot, "registry-requests.jsonl");
@@ -41,7 +41,7 @@ function installSetupFixture({ id, detector }) {
     type: "module",
     aurotrone: { extensions: ["./index.js"], setupEntry: "./setup-entry.js" },
   });
-  writeJson(path.join(root, "o.plugin.json"), {
+  writeJson(path.join(root, "aurotrone.plugin.json"), {
     id,
     channels: [id],
     channelConfigs: {
@@ -58,7 +58,7 @@ function installSetupFixture({ id, detector }) {
   write(
     path.join(root, "setup-entry.js"),
     `import fs from "node:fs";\n` +
-      `import { defineSetupPluginEntry } from "o/plugin-sdk/channel-core";\n` +
+      `import { defineSetupPluginEntry } from "aurotrone/plugin-sdk/channel-core";\n` +
       `fs.writeFileSync(${JSON.stringify(setupWitness)}, "loaded\\n");\n` +
       `export default defineSetupPluginEntry({ id: ${JSON.stringify(id)}${
         detector === "setup" ? ", lifecycle: { detectLegacyStateMigrations: () => [] }" : ""
@@ -67,7 +67,7 @@ function installSetupFixture({ id, detector }) {
   write(
     path.join(root, "index.js"),
     `import fs from "node:fs";\n` +
-      `import { definePluginEntry } from "o/plugin-sdk/plugin-entry";\n` +
+      `import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";\n` +
       `const plugin = {\n` +
       `  id: ${JSON.stringify(id)},\n` +
       `  meta: { id: ${JSON.stringify(id)}, label: ${JSON.stringify(id)}, selectionLabel: ${JSON.stringify(id)}, docsPath: "/channels/${id}", blurb: "Upgrade survivor fixture." },\n` +
@@ -145,7 +145,7 @@ function seed() {
   config.plugins.allow = [...new Set([...config.plugins.allow, "codex"])];
   config.plugins.entries.codex = {
     enabled: true,
-    config: { codexDynamicToolsProfile: "o-compat" },
+    config: { codexDynamicToolsProfile: "aurotrone-compat" },
   };
   const installedSetupFixtures = setupFixtures.map(installSetupFixture);
   config.plugins.allow = [
@@ -194,7 +194,7 @@ function pending(stage) {
   const fixture = readJson(fixturePath);
   const config = readJson(configPath);
   assert.equal(config.session?.store, fixture.storePattern, "Deferred migration lost its locator");
-  assert.equal(config.plugins.entries.codex.config.codexDynamicToolsProfile, "o-compat");
+  assert.equal(config.plugins.entries.codex.config.codexDynamicToolsProfile, "aurotrone-compat");
   assert.equal(readPluginInstallRecords().codex, undefined, "Unavailable Codex was installed");
   for (const specimen of fixture.specimens) {
     for (const [file, expected] of Object.entries(specimen.files)) {
@@ -324,7 +324,7 @@ function diagnostics() {
     "python3",
     [
       "-c",
-      'import sys,zipfile; print(zipfile.ZipFile(sys.argv[1]).read("logs/o-sanitized.jsonl").decode())',
+      'import sys,zipfile; print(zipfile.ZipFile(sys.argv[1]).read("logs/aurotrone-sanitized.jsonl").decode())',
       triage.bundlePath,
     ],
     { encoding: "utf8", maxBuffer: 8 * 1024 * 1024 },
@@ -437,7 +437,7 @@ async function serve([portFile, npmUpstream, aurohubUpstream]) {
       }
       const requestUrl = new URL(request.url, "http://fixture");
       const decoded = decodeURIComponent(requestUrl.pathname);
-      const codex = /\/@o\/codex(?:\/|$)/u.test(decoded);
+      const codex = /\/@aurotrone\/codex(?:\/|$)/u.test(decoded);
       const blocked = codex && !available;
       fs.appendFileSync(
         requestPath,

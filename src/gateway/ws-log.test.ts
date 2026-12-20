@@ -19,7 +19,7 @@ import {
 } from "./ws-log.js";
 import { setGatewayWsLogStyle } from "./ws-logging.js";
 
-const logPaths = createSuiteLogPathTracker("o-ws-log-");
+const logPaths = createSuiteLogPathTracker("aurotrone-ws-log-");
 beforeAll(() => logPaths.setup());
 afterAll(() => logPaths.cleanup());
 
@@ -257,7 +257,7 @@ test.each([
   expect(value).not.toMatch(/[\uD800-\uDFFF]/);
 });
 
-test("formatForLog walks cause chain so the underlying error is not hidden (o-4a8)", () => {
+test("formatForLog walks cause chain so the underlying error is not hidden (aurotrone-4a8)", () => {
   const root = Object.assign(new Error('"Method not found": nes/close (-32601)'), {
     name: "RequestError",
   });

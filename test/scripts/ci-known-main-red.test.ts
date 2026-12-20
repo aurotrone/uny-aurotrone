@@ -15,7 +15,7 @@ import {
   requiredWorkflowStep,
 } from "./ci-workflow.test-support.js";
 
-const repository = "o/o";
+const repository = "aurotrone/aurotrone";
 const headSha = "a".repeat(40);
 const mainSha = "b".repeat(40);
 const baseSha = "c".repeat(40);
@@ -633,7 +633,7 @@ describe("known hourly main failures", () => {
     });
   });
 
-  it.each([repository, "contributor/o"])(
+  it.each([repository, "contributor/aurotrone"])(
     "accepts exact trusted main assertions for %s",
     async (headRepository) => {
       expect(await classify({ headRepository })).toMatchObject({ known: true, mainRunId: 200 });
@@ -864,7 +864,7 @@ describe("PR failure reporting", () => {
 
   it.each([
     [repository, "c".repeat(40)],
-    ["contributor/o", "main"],
+    ["contributor/aurotrone", "main"],
   ])(
     "checks out trusted reporter code for %s despite a stale event base",
     (headRepository, ref) => {
@@ -923,7 +923,7 @@ describe("PR failure reporting", () => {
       reportJob(4, "platform-only", "timed_out"),
       reportJob(5, "not-selected", "skipped"),
       reportJob(6, "pr-failure-report", null),
-      reportJob(7, "o/ci-gate", null),
+      reportJob(7, "aurotrone/ci-gate", null),
     ]);
     const result = await runReport();
     expect(result).toMatchObject({

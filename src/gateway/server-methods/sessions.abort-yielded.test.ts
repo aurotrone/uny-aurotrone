@@ -35,8 +35,8 @@ import { clearAgentRunContext, registerAgentRunContext } from "../../infra/agent
 import { isPathInside } from "../../infra/path-guards.js";
 import { beginSessionEffect } from "../../sessions/session-controller.lifecycle.js";
 import { listRpcSourceEntries } from "../../sessions/session-controller.rpc-sources.js";
-import { closeOAgentDatabaseByPathAsync } from "../../state/o-agent-db.js";
-import { listOAgentDatabasesForTest } from "../../state/o-agent-db.test-support.js";
+import { closeAurotroneAgentDatabaseByPathAsync } from "../../state/aurotrone-agent-db.js";
+import { listAurotroneAgentDatabasesForTest } from "../../state/aurotrone-agent-db.test-support.js";
 import { persistGatewaySessionLifecycleEvent } from "../session-lifecycle-state.js";
 import { handleChatAbortRequest } from "./chat-abort-handler.js";
 import {
@@ -118,12 +118,12 @@ it.each([
       expectsCompletionMessage: false,
     });
     const database = expectDefined(
-      listOAgentDatabasesForTest().find(
+      listAurotroneAgentDatabasesForTest().find(
         (item) => item.agentId === "broken" && isPathInside(fixture.stateDir, item.path),
       ),
       "sibling database",
     );
-    expect(await closeOAgentDatabaseByPathAsync(database.path, "broken")).toBe(true);
+    expect(await closeAurotroneAgentDatabaseByPathAsync(database.path, "broken")).toBe(true);
     await writeFile(database.path, "not a SQLite database");
     expect(() =>
       loadExactSessionEntryReadOnly({ storePath: brokenStore, sessionKey: brokenKey }),
@@ -424,12 +424,12 @@ it.each(["replaced", "unreadable"] as const)(
       });
     } else {
       const database = expectDefined(
-        listOAgentDatabasesForTest().find(
+        listAurotroneAgentDatabasesForTest().find(
           (item) => item.agentId === agentId && isPathInside(fixture.stateDir, item.path),
         ),
         "deleted agent database",
       );
-      expect(await closeOAgentDatabaseByPathAsync(database.path, agentId)).toBe(true);
+      expect(await closeAurotroneAgentDatabaseByPathAsync(database.path, agentId)).toBe(true);
       await writeFile(database.path, "not a SQLite database");
     }
     const respond = vi.fn();

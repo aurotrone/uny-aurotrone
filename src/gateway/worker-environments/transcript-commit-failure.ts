@@ -10,7 +10,7 @@ import {
   AgentDatabaseAdmissionError,
   createAgentDatabaseAdmissionErrorShape,
 } from "../../state/agent-database-admission.js";
-import { isStateDatabaseReadAdmissionInvalidatedError } from "../../state/o-state-db-async-lifecycle.js";
+import { isStateDatabaseReadAdmissionInvalidatedError } from "../../state/aurotrone-state-db-async-lifecycle.js";
 
 export function isReplayableWorkerTranscriptCommitError(error: unknown): boolean {
   if (error instanceof AgentDatabaseAdmissionError) {

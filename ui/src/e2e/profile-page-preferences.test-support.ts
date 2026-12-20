@@ -213,7 +213,7 @@ export function defineProfilePreferenceTests({
       await expect(coauthor).toBeChecked();
       await expect(
         attribution.getByRole("link", { name: "🦞 Made with Aurotrone" }),
-      ).toHaveAttribute("href", "https://o.ai");
+      ).toHaveAttribute("href", "https://aurotrone.ai");
       await screenshot(page, "15-pr-attribution-default-off.png");
       await toggle.click();
       const saved = await gateway.waitForRequest("users.prefs.set");

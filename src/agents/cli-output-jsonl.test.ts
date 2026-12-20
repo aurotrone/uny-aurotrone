@@ -493,7 +493,7 @@ describe("parseCliJsonl", () => {
             type: "message_delta",
             usage: { output_tokens: 3, ...(replace ? { total_tokens: 15 } : {}) },
           }),
-          resultFrame("delivered", { o_source_reply: true }),
+          resultFrame("delivered", { aurotrone_source_reply: true }),
         );
         expect(output.diagnosticUsage).toMatchObject({
           input: 9,
@@ -509,7 +509,7 @@ describe("parseCliJsonl", () => {
       const parser = createClaudeParser({ onUsage: (_usage, terminal) => flags.push(terminal) });
       parser.push(
         joinJsonlFrames(
-          resultFrame("interim", { o_interim_result: true, usage: positive }),
+          resultFrame("interim", { aurotrone_interim_result: true, usage: positive }),
           resultFrame("final", { usage: positive }),
           "",
         ),
@@ -565,7 +565,7 @@ describe("parseCliJsonl", () => {
         parser.push(
           joinJsonlFrames(
             ...task(true),
-            replay("foreign", native ? { o_current_input_task: false } : {}),
+            replay("foreign", native ? { aurotrone_current_input_task: false } : {}),
             resultFrame("foreign answer", {
               origin: { kind: "task-notification" },
               usage: { input_tokens: 40, output_tokens: 2 },
@@ -780,7 +780,7 @@ describe("parseCliJsonl", () => {
         });
         parser.push(
           joinJsonlFrames(
-            ...(priorGap ? [resultFrame("incomplete", { o_interim_result: true })] : []),
+            ...(priorGap ? [resultFrame("incomplete", { aurotrone_interim_result: true })] : []),
             measuredCall("native progress", positive),
             "",
           ),
@@ -850,7 +850,7 @@ describe("parseCliJsonl", () => {
           measuredCall("measured reply", positive),
           resultFrame("owned answer", {
             origin: { kind: "task-notification" },
-            o_source_reply: true,
+            aurotrone_source_reply: true,
           }),
           "",
         ),
@@ -874,7 +874,7 @@ describe("parseCliJsonl", () => {
             measuredCall("owned answer", positive),
             resultFrame("owned answer", {
               origin: { kind: "task-notification" },
-              o_source_reply: true,
+              aurotrone_source_reply: true,
             }),
             "",
           ),
@@ -909,11 +909,11 @@ describe("parseCliJsonl", () => {
             measuredCall("notice", { input_tokens: 40, output_tokens: 2 }),
             resultFrame("notification text", {
               origin: { kind: "task-notification", runId: owned ? "owned-run" : "foreign-run" },
-              o_interim_result: true,
+              aurotrone_interim_result: true,
               usage: { input_tokens: 40, output_tokens: 2 },
             }),
             measuredCall("parent", positive),
-            resultFrame("parent answer", { o_source_reply: true }),
+            resultFrame("parent answer", { aurotrone_source_reply: true }),
             "",
           ),
         );
@@ -968,8 +968,8 @@ describe("parseCliJsonl", () => {
           joinJsonlFrames(
             resultFrame("raw tool protocol", {
               origin: { kind: "task-notification", subkind: "scheduled-trigger" },
-              o_current_input_task: owned,
-              ...(owned ? {} : { o_interim_result: true }),
+              aurotrone_current_input_task: owned,
+              ...(owned ? {} : { aurotrone_interim_result: true }),
             }),
             "",
           ),
@@ -988,7 +988,7 @@ describe("parseCliJsonl", () => {
       const output = readClaude(
         resultFrame("parent answer", {
           origin: { kind: "task-notification", subkind: "scheduled-trigger" },
-          o_current_input_task: true,
+          aurotrone_current_input_task: true,
           usage: positive,
         }),
       );
@@ -998,8 +998,8 @@ describe("parseCliJsonl", () => {
   });
 
   describe("Claude turn measurement boundaries", () => {
-    const interim = resultFrame("accepted", { o_interim_result: true, usage: positive });
-    const sourceReply = resultFrame("delivered", { o_source_reply: true });
+    const interim = resultFrame("accepted", { aurotrone_interim_result: true, usage: positive });
+    const sourceReply = resultFrame("delivered", { aurotrone_source_reply: true });
     const partial = (id: string, usage: Record<string, number>) => ({
       type: "assistant",
       message: {
@@ -1042,7 +1042,7 @@ describe("parseCliJsonl", () => {
           measuredCall("call", positive),
           resultFrame("partial", {
             usage: { cache_read_input_tokens: 4 },
-            o_interim_result: later,
+            aurotrone_interim_result: later,
           }),
           ...(later ? [resultFrame("done", { usage: positive })] : []),
         );
@@ -1058,7 +1058,7 @@ describe("parseCliJsonl", () => {
         [measured, positive],
       ]) {
         const output = readClaude(
-          resultFrame("first", { usage: first, o_interim_result: true }),
+          resultFrame("first", { usage: first, aurotrone_interim_result: true }),
           resultFrame("last", { usage: last }),
         );
         expect(settled(output)).toBe(24 + reads);
@@ -1145,7 +1145,7 @@ describe("parseCliJsonl", () => {
       ...(interim
         ? [
             measuredCall("first", positive),
-            resultFrame("first", { usage: positive, o_interim_result: true }),
+            resultFrame("first", { usage: positive, aurotrone_interim_result: true }),
           ]
         : []),
       claudeMessageStart("later"),
@@ -1182,7 +1182,7 @@ describe("parseCliJsonl", () => {
         type: "assistant",
         message: { id: "tool", content: [{ type: "tool_use", id: "t", name: "Read", input: {} }] },
       },
-      resultFrame("delivered", { o_source_reply: true }),
+      resultFrame("delivered", { aurotrone_source_reply: true }),
     );
     expect(output.usage?.input).toBe(9);
     expect(settled(output)).toBeUndefined();
@@ -1193,7 +1193,7 @@ describe("parseCliJsonl", () => {
       measuredCall("zero", zero),
       measuredCall("last", positive),
       measuredCall("last", positive),
-      resultFrame("delivered", { o_source_reply: true }),
+      resultFrame("delivered", { aurotrone_source_reply: true }),
     );
     expect(output.usage).toMatchObject({ input: 10, output: 2 });
     expect(settled(output)).toBe(12);
@@ -1206,7 +1206,7 @@ describe("parseCliJsonl", () => {
   ] as const)("aggregates terminal-only queries: %s", (_name, reports, expected) => {
     const output = readClaude(
       ...reports.map((usage, i) =>
-        resultFrame("query " + i, { usage, o_interim_result: i < reports.length - 1 }),
+        resultFrame("query " + i, { usage, aurotrone_interim_result: i < reports.length - 1 }),
       ),
     );
     expect(settled(output)).toBe(expected);
@@ -1244,7 +1244,7 @@ describe("parseCliJsonl", () => {
       });
       const frames: unknown[] = [call("first", { input_tokens: 10, output_tokens: 1 })];
       if (mode === "unmeasured-call") {
-        frames.push(call("unknown"), resultFrame("delivered", { o_source_reply: true }));
+        frames.push(call("unknown"), resultFrame("delivered", { aurotrone_source_reply: true }));
       } else {
         frames.push(resultFrame("partial"));
         if (mode === "later-total") {
@@ -1387,7 +1387,7 @@ describe("parseCliJsonl", () => {
     {
       name: "keeps Gemini tool-only stream-json output structured instead of raw JSONL",
       frames: [
-        ...geminiTool("mcp_o_create_goal", "created", { objective: "Update files" }),
+        ...geminiTool("mcp_aurotrone_create_goal", "created", { objective: "Update files" }),
         geminiResult({ total_tokens: 2, input_tokens: 1, output_tokens: 1 }),
       ],
       text: "",
@@ -1526,7 +1526,7 @@ describe("parseCliJsonl", () => {
       call("late", 8),
       delta(1),
       delta(58),
-      resultFrame("", { o_source_reply: true }),
+      resultFrame("", { aurotrone_source_reply: true }),
     );
     expect(output.usage).toMatchObject({ input: 8, output: 58 });
     expect(output.diagnosticUsage).toMatchObject({ input: 18, output: 60 });

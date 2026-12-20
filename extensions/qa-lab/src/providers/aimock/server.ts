@@ -9,7 +9,7 @@ import {
   type JournalEntry,
   type Mountable,
 } from "@copilotkit/aimock";
-import { asOptionalObjectRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { asOptionalObjectRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveQaDebugRequestCursor } from "../shared/debug-request-cursor.js";
 import { writeJson } from "../shared/http-json.js";
 import { countImageInputs } from "../shared/image-inputs.js";

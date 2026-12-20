@@ -1,10 +1,10 @@
 import CryptoKit
 import Darwin
 import Foundation
-import ONativeState
+import AurotroneNativeState
 import SQLite3
 import Testing
-@testable import OKit
+@testable import AurotroneKit
 
 private final class DeviceIdentityMigrationFixture {
     let root: URL
@@ -15,7 +15,7 @@ private final class DeviceIdentityMigrationFixture {
         self.root = URL(fileURLWithPath: ProcessInfo.processInfo.environment["TMPDIR"] ?? NSTemporaryDirectory())
             .appendingPathComponent(UUID().uuidString, isDirectory: true)
         self.destination = self.root.appendingPathComponent(destinationName, isDirectory: true)
-        self.databaseURL = OClientCredentialStore.databaseURL(rootURL: self.destination)
+        self.databaseURL = AurotroneClientCredentialStore.databaseURL(rootURL: self.destination)
     }
 
     deinit {
@@ -477,7 +477,7 @@ struct DeviceIdentityStoreTests {
     func `Node PEM fixture repairs a stale device id and remains signing compatible`() throws {
         let fixture = DeviceIdentityMigrationFixture()
         let source = try fixture.source(
-            "Application Support/O",
+            "Application Support/Aurotrone",
             contents: Self.nodePEMIdentityJSON(deviceId: "stale-device-id"))
         let identity = try fixture.load(sources: [source])
 
@@ -963,7 +963,7 @@ extension DeviceIdentityStoreTests {
     }
 
     fileprivate static func seedCanonicalSchema(_ databaseURL: URL) throws {
-        let owner = try OClientCredentialStore(rootURL: databaseURL.deletingLastPathComponent()
+        let owner = try AurotroneClientCredentialStore(rootURL: databaseURL.deletingLastPathComponent()
             .deletingLastPathComponent())
         owner.close()
     }

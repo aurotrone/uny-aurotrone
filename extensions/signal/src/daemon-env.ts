@@ -56,7 +56,7 @@ const SIGNAL_CLI_DROPPED_ENV_HINT_KEYS = new Set([
 ]);
 
 const SIGNAL_MANAGED_DAEMON_ENV_DOCS_URL =
-  "https://docs.o.ai/channels/signal#managed-daemon-environment";
+  "https://docs.aurotrone.ai/channels/signal#managed-daemon-environment";
 
 function isSignalDaemonEnvKeyInherited(name: string): boolean {
   return (

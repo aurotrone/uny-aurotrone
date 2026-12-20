@@ -18,13 +18,13 @@ import * as pluginLease from "../plugins/plugin-lifecycle-lease.js";
 import { withPluginLifecycleLease } from "../plugins/plugin-lifecycle-lease.js";
 import { seedInstalledPluginIndex } from "../plugins/test-helpers/installed-plugin-index.js";
 import * as processExec from "../process/exec.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
 import { schedulePluginMaintenance } from "./gateway-trial.js";
 import { maintainPlugins } from "./plugins.js";
@@ -39,11 +39,11 @@ const maintenanceOptions = {
 it.each(["DELETE", "WAL"])(
   "defers candidate maintenance without touching older serving state (%s)",
   async (journalMode) => {
-    await withOTestState({ label: "candidate-plugin-schema" }, async (state) => {
+    await withAurotroneTestState({ label: "candidate-plugin-schema" }, async (state) => {
       await state.writeConfig({ plugins: { allow: [] } });
-      const database = openOStateDatabase();
+      const database = openAurotroneStateDatabase();
       const file = database.path;
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       const old = openNodeSqliteDatabase(file);
       old.exec(`PRAGMA journal_mode = ${journalMode};
         PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION - 1};
@@ -105,14 +105,14 @@ it.each(["DELETE", "WAL"])(
 it.each(["missing", "current", "trial"] as const)(
   "runs ordinary plugin maintenance with %s state",
   async (kind) => {
-    await withOTestState(
+    await withAurotroneTestState(
       { label: "plugin-maintenance-schema", env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
       async (state) => {
         await state.writeConfig({ plugins: { allow: [] } });
         if (kind !== "missing") {
-          const database = openOStateDatabase();
+          const database = openAurotroneStateDatabase();
           const file = database.path;
-          await closeOStateDatabaseAsync();
+          await closeAurotroneStateDatabaseAsync();
           if (kind === "trial") {
             const old = openNodeSqliteDatabase(file);
             old.exec(`PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION - 1};
@@ -123,8 +123,8 @@ it.each(["missing", "current", "trial"] as const)(
               v: 2,
               runId: "candidate-trial",
               phase: "trial",
-              target: "releases/new/o",
-              previous: "releases/old/o",
+              target: "releases/new/aurotrone",
+              previous: "releases/old/aurotrone",
               version: "2026.11.12",
               attempts: 0,
               createdAt: 0,
@@ -135,7 +135,7 @@ it.each(["missing", "current", "trial"] as const)(
           status: "ok",
           changed: false,
         });
-        const inspected = openNodeSqliteDatabase(state.statePath("state", "o.sqlite"), {
+        const inspected = openNodeSqliteDatabase(state.statePath("state", "aurotrone.sqlite"), {
           readOnly: true,
         });
         try {
@@ -151,21 +151,21 @@ it.each(["missing", "current", "trial"] as const)(
 );
 
 it("fails explicitly on unreadable serving state instead of deferring", async () => {
-  await withOTestState({ label: "unreadable-plugin-schema" }, async (state) => {
+  await withAurotroneTestState({ label: "unreadable-plugin-schema" }, async (state) => {
     await state.writeConfig({ plugins: { allow: [] } });
     await fs.mkdir(state.statePath("state"), { recursive: true });
-    await fs.writeFile(state.statePath("state", "o.sqlite"), "not a SQLite database");
+    await fs.writeFile(state.statePath("state", "aurotrone.sqlite"), "not a SQLite database");
     await expect(maintainPlugins(maintenanceOptions)).rejects.toThrow(/database/i);
   });
 });
 
 it("converges plugins after a ready Gateway has migrated the deferred serving state", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { label: "ready-plugin-schema", env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
     async (state) => {
       await state.writeConfig({ plugins: { allow: [] } });
-      const file = openOStateDatabase().path;
-      await closeOStateDatabaseAsync();
+      const file = openAurotroneStateDatabase().path;
+      await closeAurotroneStateDatabaseAsync();
       const old = openNodeSqliteDatabase(file);
       old.exec(`PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION - 1};
         UPDATE config_machine_state SET value_json = '${AUROTRONE_STATE_SCHEMA_VERSION - 1}'
@@ -176,7 +176,7 @@ it("converges plugins after a ready Gateway has migrated the deferred serving st
         changed: false,
       });
 
-      openOStateDatabase();
+      openAurotroneStateDatabase();
       const backgroundWork: Promise<void>[] = [];
       const wake = vi
         .spyOn(watcherModule, "wakeUpdateRunWatcher")
@@ -231,7 +231,7 @@ it("converges plugins after a ready Gateway has migrated the deferred serving st
 });
 
 it("closes the AuroHub request and releases the lease on CLI interruption", async ({ signal }) => {
-  await withOTestState(
+  await withAurotroneTestState(
     {
       label: "interrupted-plugin-maintenance",
       applyEnv: false,

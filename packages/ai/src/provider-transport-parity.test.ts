@@ -207,7 +207,7 @@ async function observeStream(stream: AssistantMessageEventStreamLike): Promise<P
     eventTrace,
     terminal: normalizeRecord(
       result,
-      "role content api provider model responseId responseModel oDelivery usage stopReason diagnostics".split(
+      "role content api provider model responseId responseModel aurotroneDelivery usage stopReason diagnostics".split(
         " ",
       ),
     ),
@@ -566,7 +566,7 @@ describe("provider and transport observable parity fixtures", () => {
       const result = await runOpenAi(implementation, "success", chunks, emitReasoning, model);
       expect(result.terminal.content).toEqual(content);
       if (emitReasoning === false) {
-        expect(result.terminal.oDelivery).toBeUndefined();
+        expect(result.terminal.aurotroneDelivery).toBeUndefined();
       }
     }
   });

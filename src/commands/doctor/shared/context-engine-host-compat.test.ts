@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { LegacyContextEngine } from "../../../context-engine/legacy.js";
 import {
   registerContextEngineInRegistry,
@@ -26,7 +26,7 @@ vi.mock("../../../agents/cli-backends.js", () => ({
 
 vi.mock("../../../agents/harness/policy.js", () => ({
   resolveAgentHarnessPolicy: vi.fn(
-    (params: { config: OConfig; modelId: string; provider: string }) => ({
+    (params: { config: AurotroneConfig; modelId: string; provider: string }) => ({
       runtime:
         params.config.agents?.defaults?.models?.[`${params.provider}/${params.modelId}`]
           ?.agentRuntime?.id ?? "aurotrone",
@@ -75,14 +75,14 @@ async function registerEngine(): Promise<string> {
   return id;
 }
 
-function configWithEngine(engineId: string, cfg: OConfig = {}): OConfig {
+function configWithEngine(engineId: string, cfg: AurotroneConfig = {}): AurotroneConfig {
   return {
     ...cfg,
     plugins: { ...cfg.plugins, slots: { ...cfg.plugins?.slots, contextEngine: engineId } },
   };
 }
 
-function doctorParams(cfg: OConfig) {
+function doctorParams(cfg: AurotroneConfig) {
   return { cfg, doctorFixCommand: "aurotrone doctor --fix" };
 }
 
@@ -194,7 +194,7 @@ describe("doctor context-engine host compatibility", () => {
       agents: {
         ownership: "explicit",
         entries: {
-          main: { agentDir: "/tmp/o-doctor-host-compat" },
+          main: { agentDir: "/tmp/aurotrone-doctor-host-compat" },
           helper: {},
           third: {},
         },

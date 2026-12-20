@@ -80,7 +80,7 @@ suite.define(() => {
       expect(response?.status()).toBe(200);
       await gateway.waitForRequest("agents.list");
       await gateway.waitForRequest("config.get");
-      const agentPicker = page.locator(".settings-sidebar__agent o-agent-select");
+      const agentPicker = page.locator(".settings-sidebar__agent aurotrone-agent-select");
       await agentPicker.locator(".agent-select__trigger").click();
       await agentPicker
         .locator(".agent-select__option[data-agent-option]")
@@ -107,7 +107,7 @@ suite.define(() => {
       }
 
       await page.getByText(writerWorkspace, { exact: true }).waitFor();
-      const editor = page.locator("o-agents-page");
+      const editor = page.locator("aurotrone-agents-page");
       const primaryTrigger = editor.getByRole("button", { name: /^Model:/ });
       await expectText(primaryTrigger).toContain(primaryModel);
 

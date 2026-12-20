@@ -6,7 +6,7 @@ import {
 } from "../agents/agent-scope.js";
 import { resolveSessionAuthProfileOverrideSource } from "../config/sessions/auth-profile-override-provenance.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveSessionPinnedHarnessId } from "./agent-harness-session-key.js";
 
 type ExecutionSelectionEntry = Pick<
@@ -27,7 +27,7 @@ type ExecutionSelectionEntry = Pick<
 >;
 
 type ExecutionSelectionRun = {
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentId?: string;
   agentDir?: string;
   sessionFile: string;
@@ -38,7 +38,7 @@ type ExecutionSelectionRun = {
 };
 
 export function captureReplySessionExecutionSelection(params: {
-  config: OConfig | undefined;
+  config: AurotroneConfig | undefined;
   agentId: string | undefined;
   sessionEntry: Partial<ExecutionSelectionEntry> | undefined;
 }) {

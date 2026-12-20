@@ -1,5 +1,5 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { setRuntimeConfigSnapshot } from "o/plugin-sdk/runtime-config-snapshot";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { setRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getBrowserStateRuntime } from "../browser-runtime-state.js";
 import { resolveBrowserConfig, type ResolvedBrowserConfig } from "./config.js";
@@ -26,7 +26,7 @@ const config = {
       chrome: { driver: "extension", cdpPort: 18_799, color: "#123456" },
     },
   },
-} satisfies OConfig;
+} satisfies AurotroneConfig;
 
 describe("durable extension session tab cleanup", () => {
   const { openStore } = installSessionTabRegistrySqliteHarness();
@@ -167,7 +167,7 @@ describe("durable extension session tab cleanup", () => {
     expect(cdpMocks.closeTrackedCdpTarget).toHaveBeenCalledWith(
       expect.objectContaining({
         profileName: "chrome",
-        cdpUrl: `http://o-internal:${internalToken}@127.0.0.1:18799`,
+        cdpUrl: `http://aurotrone-internal:${internalToken}@127.0.0.1:18799`,
         nativeTargetId: "NATIVE-EXTENSION",
       }),
     );

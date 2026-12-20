@@ -1,7 +1,7 @@
 import path from "node:path";
 import type { SessionTranscriptEventMatch } from "../../sessions/transcript-visible-record.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import type {
   SessionTranscriptReadScope,
   TranscriptEvent,
@@ -38,7 +38,7 @@ export async function findTranscriptEvent(
     ...(scope.storePath ? { storePath: path.resolve(scope.storePath) } : {}),
     env: captureSessionTranscriptStorageEnvironment(scope.env ?? process.env),
   };
-  const context = captureOStateWorkerContext({ env: captured.env });
+  const context = captureAurotroneStateWorkerContext({ env: captured.env });
   const assertStateCurrent = () => {
     signal?.throwIfAborted();
     context.maintenanceScope?.assertAdmission();
@@ -47,7 +47,7 @@ export async function findTranscriptEvent(
   const target = await prepareSqliteTranscriptReadScope(captured);
   assertStateCurrent();
   const options = toDatabaseOptions(target);
-  target.path = resolveOAgentSqlitePath(options);
+  target.path = resolveAurotroneAgentSqlitePath(options);
   return await withSessionHistoryWorkerDatabase(options, async (owner) => {
     const assertCurrent = () => {
       assertStateCurrent();

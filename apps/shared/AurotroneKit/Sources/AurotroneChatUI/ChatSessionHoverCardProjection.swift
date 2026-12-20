@@ -1,6 +1,6 @@
 #if os(macOS)
 import Foundation
-import OProtocol
+import AurotroneProtocol
 
 extension ChatSessionHoverCardProjection {
     static func age(_ timestamp: Double, now: Date, suffix: Bool = false) -> String {
@@ -114,7 +114,7 @@ enum ChatSessionHoverCardProjection {
         let notepad: String?
     }
 
-    static func copy(_ row: OChatSessionEntry, card: ProgressCard?, error: String?) -> Copy {
+    static func copy(_ row: AurotroneChatSessionEntry, card: ProgressCard?, error: String?) -> Copy {
         // ui/src/components/session-hovercard.ts:511: even a blank notepad suppresses the message preview.
         Copy(
             title: ChatSessionSidebarModel.sidebarDisplayName(for: row),
@@ -150,7 +150,7 @@ enum ChatSessionHoverCardProjection {
         return String(value[range])
     }
 
-    static func attribution(_ row: OChatSessionEntry, selfID: String?) -> Attribution? {
+    static func attribution(_ row: AurotroneChatSessionEntry, selfID: String?) -> Attribution? {
         var seen = Set<AnyCodable>()
         var excluded = 0
         let participants = (row.expandedParticipants ?? row.participants ?? []).filter { person in
@@ -180,7 +180,7 @@ enum ChatSessionHoverCardProjection {
             primaryIsCreator: false)
     }
 
-    static func context(_ row: OChatSessionEntry) -> [Context] {
+    static func context(_ row: AurotroneChatSessionEntry) -> [Context] {
         var result: [Context] = []
         let repository = self.string(row.repository?["url"]).map { $0.replacingOccurrences(
             of: #"\.git$"#,
@@ -201,7 +201,7 @@ enum ChatSessionHoverCardProjection {
                 detail: String(format: String(localized: "%@: %@"), kind, root != nil ? cwd ?? path : path),
                 label: String(format: String(localized: "%@: %@"), kind, name)))
             if root != nil, var branch = self.string(row.repository?["branch"]) ?? self.text(row.worktree?.branch) {
-                if row.repository == nil, branch.hasPrefix("o/") { branch = String(branch.dropFirst(9)) }
+                if row.repository == nil, branch.hasPrefix("aurotrone/") { branch = String(branch.dropFirst(9)) }
                 result.append(Context(
                     symbol: "arrow.triangle.branch",
                     text: branch,
@@ -240,7 +240,7 @@ enum ChatSessionHoverCardProjection {
         return result
     }
 
-    static func headsUp(_ card: ProgressCard?, session: OChatSessionEntry) -> HeadsUp? {
+    static func headsUp(_ card: ProgressCard?, session: AurotroneChatSessionEntry) -> HeadsUp? {
         guard let card else { return nil }
         let stale = session.startedAt
             .map { $0.isFinite && Double(card.updatedat) < $0 } ?? false
@@ -271,7 +271,7 @@ enum ChatSessionHoverCardProjection {
         }
     }
 
-    static func channel(_ row: OChatSessionEntry) -> Channel? {
+    static func channel(_ row: AurotroneChatSessionEntry) -> Channel? {
         guard let label = ChatSessionSidebarModel.sidebarChannelLabel(for: row) else { return nil }
         let channel = self.text(self.match(
             #"^agent:[^:]+:([^:]+)(?:(?::[^:]+)?:(?:direct|dm)|:(?:group|channel|thread)):"#,
@@ -370,7 +370,7 @@ enum ChatSessionHoverCardProjection {
     }
 }
 
-extension OSessionPullRequestSnapshot.PullRequest {
+extension AurotroneSessionPullRequestSnapshot.PullRequest {
     var accessibilityLabel: String {
         // ui/src/components/session-hovercard.ts:410 includes checks and diff in the link's accessible name.
         let details = [
@@ -394,7 +394,7 @@ extension OSessionPullRequestSnapshot.PullRequest {
     }
 }
 
-extension OSessionPullRequestSnapshot {
+extension AurotroneSessionPullRequestSnapshot {
     var menuPullRequest: PullRequest? {
         // ui/src/components/session-menu-work.ts:26 prioritizes active work; the card keeps server order.
         ["open", "draft", "merged", "closed"].lazy.compactMap { state in

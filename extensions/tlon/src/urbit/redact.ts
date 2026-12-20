@@ -1,4 +1,4 @@
-import { redactToolPayloadText } from "o/plugin-sdk/logging-core";
+import { redactToolPayloadText } from "aurotrone/plugin-sdk/logging-core";
 
 const URBIT_COOKIE_REFLECTION_RE = /\burbauth-[a-z0-9~-]+=[^\s"'(),;]+/gi;
 

@@ -62,7 +62,7 @@ export function resolveVitestProfileDir({ mode, outputDir }: VitestProfileOption
     return path.resolve(outputDir);
   }
 
-  return fs.mkdtempSync(path.join(os.tmpdir(), `o-vitest-${mode}-profile-`));
+  return fs.mkdtempSync(path.join(os.tmpdir(), `aurotrone-vitest-${mode}-profile-`));
 }
 
 export function buildVitestProfileCommandWithArgs({

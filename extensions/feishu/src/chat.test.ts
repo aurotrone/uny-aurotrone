@@ -1,6 +1,6 @@
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OPluginApi, PluginRuntime } from "../runtime-api.js";
+import type { AurotronePluginApi, PluginRuntime } from "../runtime-api.js";
 import { registerFeishuChatTools } from "./chat.js";
 import type { FeishuConfig } from "./types.js";
 
@@ -50,9 +50,9 @@ describe("registerFeishuChatTools", () => {
   }
 
   function createChatToolApi(params: {
-    config: OPluginApi["config"];
-    registerTool: OPluginApi["registerTool"];
-  }): OPluginApi {
+    config: AurotronePluginApi["config"];
+    registerTool: AurotronePluginApi["registerTool"];
+  }): AurotronePluginApi {
     return createTestPluginApi({
       id: "feishu-test",
       name: "Feishu Test",
@@ -64,7 +64,7 @@ describe("registerFeishuChatTools", () => {
     });
   }
 
-  function createChatConfig(overrides: Partial<FeishuConfig> = {}): OPluginApi["config"] {
+  function createChatConfig(overrides: Partial<FeishuConfig> = {}): AurotronePluginApi["config"] {
     return {
       channels: {
         feishu: {
@@ -90,7 +90,7 @@ describe("registerFeishuChatTools", () => {
   function registerChatTool(
     params: {
       account?: Partial<FeishuConfig>;
-      config?: OPluginApi["config"];
+      config?: AurotronePluginApi["config"];
       context?: RegisteredToolContext;
     } = {},
   ) {

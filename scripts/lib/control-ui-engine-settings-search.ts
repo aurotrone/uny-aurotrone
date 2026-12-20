@@ -79,7 +79,7 @@ export function createEngineSettingsSearchScenarios(
           if (input.disabled || input.value !== "Listener census setting") {
             throw new Error("Settings search lost the query or became disabled");
           }
-          const gateway = (window as MockGatewayWindow).oControlUiE2eGateway!;
+          const gateway = (window as MockGatewayWindow).aurotroneControlUiE2eGateway!;
           const reads: { pendingMethods: string[] } = Reflect.get(window, "__coldLoad").read();
           return {
             searchReadyMs: performance.now() - started,

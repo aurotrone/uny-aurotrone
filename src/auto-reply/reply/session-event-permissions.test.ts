@@ -24,7 +24,7 @@ import { replaceSessionEntrySync } from "../../config/sessions/session-accessor.
 import * as sessionLifecycleProjection from "../../config/sessions/session-lifecycle-projection.js";
 import { SessionEntryLifecycleUpsertConflictError } from "../../config/sessions/session-mutation-conflict-error.js";
 import type { InternalSessionEntry, SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { restartHandlers } from "../../gateway/server-methods/restart.js";
 import type { GatewayRequestHandlerOptions } from "../../gateway/server-methods/types.js";
 import { createGatewayHookDispatcher } from "../../gateway/server/hooks.js";
@@ -40,8 +40,8 @@ import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { registerSessionStateWatch } from "../../sessions/session-state-events.js";
 import { readCursor } from "../../sessions/session-state-events.test-support.js";
 import { drainGlobalSingletonLifecycleState } from "../../shared/global-singleton.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import * as routedReplies from "./route-reply.js";
 import * as handoff from "./session-event-handoff.js";
 import { captureSessionEventTargetForHost } from "./session-event-handoff.js";
@@ -82,7 +82,7 @@ function observeEnqueue(source: string | undefined, onReceipt: (receipt: EventRe
 }
 
 async function enqueueGuardedCliWatchdog(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   workspaceDir: string;
   sessionKey: string;
   entry: SessionEntry;
@@ -190,7 +190,7 @@ it.for([
 ] satisfies Array<{ entry: Partial<InternalSessionEntry>; error: string; retryable: boolean }>)(
   "preserves session event admission policy: $error",
   async ({ entry, error, retryable }, { signal }) => {
-    await withOTestState({ label: "session-event-refusal" }, async (state) => {
+    await withAurotroneTestState({ label: "session-event-refusal" }, async (state) => {
       await configureEventState(state, {
         agents: { entries: { main: { workspace: state.workspaceDir } } },
       });
@@ -341,10 +341,10 @@ it.for([
               } else if (change === "retained-overrides-downgrade") {
                 await updateSessionEntry(scope, () => ({ toolOverrides: { webSearch: false } }));
               } else if (change === "retained-database-replacement") {
-                const database = openOAgentDatabase({ agentId: scope.agentId });
+                const database = openAurotroneAgentDatabase({ agentId: scope.agentId });
                 const foreignPath = `${database.path}.foreign.sqlite`;
                 const originalPath = `${database.path}.original`;
-                openOAgentDatabase({
+                openAurotroneAgentDatabase({
                   agentId: scope.agentId,
                   path: foreignPath,
                 });
@@ -566,7 +566,7 @@ it.for([
   "batches $watchCount watched sessions after FIFO adoption (cancellation: $cancellation)",
   async ({ watchCount, cancellation }, { signal }) => {
     const cancelledBatch = cancellation === "all" || cancellation === "request";
-    await withOTestState(
+    await withAurotroneTestState(
       { label: "session-event-notice-adoption", env: { AUROTRONE_TEST_FAST: "0" } },
       async (state) => {
         await configureEventState(state, {
@@ -899,7 +899,7 @@ it.for(Object.keys(ownerRequesterOutcomes) as Array<keyof typeof ownerRequesterO
       let restart: unknown;
       runEmbeddedAgentMock.mockReset().mockImplementation(async (params) => {
         const { tools, close } = await openEventToolHost(params, "completion admission", {
-          includeOTools: true,
+          includeAurotroneTools: true,
         });
         senderIsOwner = params.senderIsOwner;
         if (requester === "revoked-after-admission") {

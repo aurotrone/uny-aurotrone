@@ -2,19 +2,19 @@ import {
   resolveAgentEffectiveModelPrimary,
   resolveDefaultAgentId,
   setAgentEffectiveModelPrimary,
-} from "o/plugin-sdk/agent-runtime";
+} from "aurotrone/plugin-sdk/agent-runtime";
 import {
   markMigrationItemConflict,
   markMigrationItemError,
   markMigrationItemSkipped,
   resolveMigrationConfigRuntime,
-} from "o/plugin-sdk/migration";
-import type { MigrationItem, MigrationProviderContext } from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/migration";
+import type { MigrationItem, MigrationProviderContext } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   asOptionalRecord,
   isRecord,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   HERMES_REASON_ALREADY_CONFIGURED,
   HERMES_REASON_CONFIG_RUNTIME_UNAVAILABLE,

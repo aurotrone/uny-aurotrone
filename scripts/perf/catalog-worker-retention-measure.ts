@@ -165,7 +165,7 @@ const pluginDir = path.join(root, "plugin");
 if (values["runtime-plugin"]) {
   fs.mkdirSync(pluginDir);
   fs.writeFileSync(
-    path.join(pluginDir, "o.plugin.json"),
+    path.join(pluginDir, "aurotrone.plugin.json"),
     JSON.stringify({
       id: "catalog-retention-fixture",
       providers: [...providerIds, remoteProviderId],
@@ -192,7 +192,7 @@ if (values["runtime-plugin"]) {
   );
   fs.writeFileSync(
     path.join(pluginDir, "index.cjs"),
-    `${teamShaped ? 'const { getCachedLiveCatalogValue } = require("o/plugin-sdk/provider-catalog-shared");' : ""}
+    `${teamShaped ? 'const { getCachedLiveCatalogValue } = require("aurotrone/plugin-sdk/provider-catalog-shared");' : ""}
 module.exports = { id: "catalog-retention-fixture", register(api) {
     for (const provider of ${JSON.stringify(providerIds)}) {
       api.registerProvider({ id: provider, label: "Synthetic catalog", auth: [],

@@ -1,4 +1,4 @@
-import { readProviderJsonResponse } from "o/plugin-sdk/provider-http";
+import { readProviderJsonResponse } from "aurotrone/plugin-sdk/provider-http";
 import { forEachGooglePage, requestGoogleApi } from "./google-api.js";
 
 const GOOGLE_MEET_API_BASE_URL = "https://meet.googleapis.com/v2";

@@ -8,12 +8,12 @@ import {
   signStatement,
   type OwnerDeviceNode,
   type StatementSigner,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import { createOIdAuthority } from "./authority.js";
+import { createAurotroneIdAuthority } from "./authority.js";
 import { MEMBER_ROLE_PRESETS } from "./member-role-presets.test-support.js";
 import {
   linkedAuro,
@@ -21,12 +21,12 @@ import {
   serviceFor,
   TEST_K_SRV,
   type LinkedAuro,
-} from "./o-id.test-support.js";
-import { createOIdService, type OIdEffects } from "./service.js";
+} from "./aurotrone-id.test-support.js";
+import { createAurotroneIdService, type AurotroneIdEffects } from "./service.js";
 import {
-  isOIdTunnelPrincipalCurrent,
-  onOIdTunnelPrincipalsChanged,
-  prepareOIdTunnelPrincipal,
+  isAurotroneIdTunnelPrincipalCurrent,
+  onAurotroneIdTunnelPrincipalsChanged,
+  prepareAurotroneIdTunnelPrincipal,
 } from "./tunnel-principal.js";
 
 const runtime = vi.hoisted(() => ({ push: vi.fn(), start: vi.fn() }));
@@ -155,14 +155,14 @@ describe("owner certificate expiry at the Gateway", () => {
 
   it("expires an owner device and its bound node, including connections, pairings and listings", async () => {
     const auro = await linkedAuro();
-    const effects: OIdEffects = {
+    const effects: AurotroneIdEffects = {
       captureConnections: vi.fn((keys: readonly string[]) => keys.map((key) => `conn-${key}`)),
       cancelRuns: vi.fn(async () => 0),
       closeConnections: vi.fn(),
       removeNodePairings: vi.fn(async () => {}),
       revokeDeviceTokens: vi.fn(async (tokens) => [...tokens]),
     };
-    const service = createOIdService({
+    const service = createAurotroneIdService({
       getConfig: () => ({ enabled: true, relayUrl: "https://relay.example.test" }),
       getStateDir: () => auro.stateDir,
       getGatewayServer: () => undefined,
@@ -221,7 +221,7 @@ describe("owner certificate expiry at the Gateway", () => {
       expect(auro.authority.isCurrentNodeListing(listing)).toBe(false);
       expect((await auro.authority.ownerView(auro.w1))?.nodes).toEqual([]);
       expect((await service.linkStatus()).nodes).toEqual([]);
-      expect(await createOIdAuthority(auro.store).resolvePeer(nodePeerKey)).toBeUndefined();
+      expect(await createAurotroneIdAuthority(auro.store).resolvePeer(nodePeerKey)).toBeUndefined();
       expect(runtime.push).toHaveBeenLastCalledWith(2, [auro.w1]);
       expect(peopleChanged).toHaveBeenCalledOnce();
     } finally {
@@ -234,13 +234,13 @@ describe("owner certificate expiry at the Gateway", () => {
     const auro = await linkedAuro();
     const d2 = await enroll(auro, { signer: auro.device }, { expires_at: null });
     expect(await auro.authority.submit(d2.change, "tunnel")).toMatchObject({ ok: true });
-    const effects: OIdEffects = {
+    const effects: AurotroneIdEffects = {
       captureConnections: vi.fn((keys: readonly string[]) => keys.map((key) => `conn-${key}`)),
       cancelRuns: vi.fn(async () => 0),
       closeConnections: vi.fn(),
       revokeDeviceTokens: vi.fn(async (tokens) => [...tokens]),
     };
-    const service = createOIdService({
+    const service = createAurotroneIdService({
       getConfig: () => ({
         enabled: true,
         relayUrl: "https://relay.example.test",
@@ -288,7 +288,7 @@ describe("owner certificate expiry at the Gateway", () => {
       const ownerSource = (await auro.authority.resolvePeer(auro.w1))!;
       const memberSource = (await auro.authority.resolvePeer(memberKey))!;
       const { service, effects } = serviceFor(
-        createOIdAuthority(auro.store),
+        createAurotroneIdAuthority(auro.store),
         {
           enabled: true,
           ownerDeviceInactivityDays: 1,
@@ -305,30 +305,30 @@ describe("owner certificate expiry at the Gateway", () => {
       let stopSources = () => {};
       const stopPeople = service.onPeopleChanged(peopleChanged);
       try {
-        await prepareOIdTunnelPrincipal(ownerSource);
-        await prepareOIdTunnelPrincipal(memberSource);
+        await prepareAurotroneIdTunnelPrincipal(ownerSource);
+        await prepareAurotroneIdTunnelPrincipal(memberSource);
         await service.reconcileRuntimePolicy();
         expect(service.status()).toMatchObject({ state: remoteState });
         expect(runtime.start).toHaveBeenCalledTimes(remoteState === "failed" ? 1 : 0);
-        expect(isOIdTunnelPrincipalCurrent(ownerSource)).toBe(true);
-        expect(isOIdTunnelPrincipalCurrent(memberSource)).toBe(true);
-        stopSources = onOIdTunnelPrincipalsChanged(sourceChanged);
+        expect(isAurotroneIdTunnelPrincipalCurrent(ownerSource)).toBe(true);
+        expect(isAurotroneIdTunnelPrincipalCurrent(memberSource)).toBe(true);
+        stopSources = onAurotroneIdTunnelPrincipalsChanged(sourceChanged);
 
         await vi.advanceTimersByTimeAsync(86_400_000);
         expect(effects.closeConnections).not.toHaveBeenCalled();
-        expect(isOIdTunnelPrincipalCurrent(ownerSource)).toBe(true);
+        expect(isAurotroneIdTunnelPrincipalCurrent(ownerSource)).toBe(true);
         await vi.advanceTimersByTimeAsync(1_000);
         await settle(() => vi.mocked(effects.closeConnections).mock.calls.length === 1);
         expect(effects.captureConnections).toHaveBeenNthCalledWith(1, [auro.w1]);
-        expect(isOIdTunnelPrincipalCurrent(ownerSource)).toBe(false);
-        expect(isOIdTunnelPrincipalCurrent(memberSource)).toBe(true);
+        expect(isAurotroneIdTunnelPrincipalCurrent(ownerSource)).toBe(false);
+        expect(isAurotroneIdTunnelPrincipalCurrent(memberSource)).toBe(true);
         expect(peopleChanged).toHaveBeenCalledOnce();
         expect(sourceChanged).toHaveBeenCalledOnce();
 
         await vi.advanceTimersByTimeAsync(86_400_000);
         await settle(() => vi.mocked(effects.closeConnections).mock.calls.length === 2);
         expect(effects.captureConnections).toHaveBeenNthCalledWith(2, [memberKey]);
-        expect(isOIdTunnelPrincipalCurrent(memberSource)).toBe(false);
+        expect(isAurotroneIdTunnelPrincipalCurrent(memberSource)).toBe(false);
         expect(peopleChanged).toHaveBeenCalledTimes(2);
         expect(sourceChanged).toHaveBeenCalledTimes(2);
         expect(runtime.push).not.toHaveBeenCalled();
@@ -347,7 +347,7 @@ describe("owner certificate expiry at the Gateway", () => {
     const config = { enabled: true, ownerDeviceInactivityDays: 1 };
     const { service, effects } = serviceFor(auro.authority, config);
     try {
-      await prepareOIdTunnelPrincipal(source);
+      await prepareAurotroneIdTunnelPrincipal(source);
       expect(vi.getTimerCount()).toBeGreaterThan(0);
       if (ending === "disabled") {
         config.enabled = false;
@@ -359,7 +359,7 @@ describe("owner certificate expiry at the Gateway", () => {
       await vi.advanceTimersByTimeAsync(86_401_000);
       expect(effects.closeConnections).not.toHaveBeenCalled();
       expect(auro.authority.currentPeer(auro.w1)).toEqual(source);
-      expect(isOIdTunnelPrincipalCurrent(source)).toBe(false);
+      expect(isAurotroneIdTunnelPrincipalCurrent(source)).toBe(false);
     } finally {
       await service.stop();
     }

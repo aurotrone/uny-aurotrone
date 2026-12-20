@@ -2,10 +2,10 @@ import { getEventListeners } from "node:events";
 import {
   createPluginRuntimeMock,
   createStartAccountContext,
-} from "o/plugin-sdk/channel-test-helpers";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createTestPluginServiceScheduler } from "o/plugin-sdk/plugin-test-api";
+} from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { BuzzBus, startBuzzBus } from "./buzz-bus.js";
 import type { BuzzConfigInput } from "./config-schema.js";
@@ -57,14 +57,14 @@ function deferClose() {
   return gate;
 }
 
-function createBuzzConfig(overrides: Partial<BuzzConfigInput> = {}): OConfig {
+function createBuzzConfig(overrides: Partial<BuzzConfigInput> = {}): AurotroneConfig {
   const buzz = {
     relayUrl: "wss://buzz.example.com",
     privateKey: PRIVATE_KEY,
     groups: { [CHANNEL_ID]: {} },
     ...overrides,
   };
-  return { channels: { buzz } } as OConfig;
+  return { channels: { buzz } } as AurotroneConfig;
 }
 
 function namedConfig(account: Partial<BuzzConfigInput> = {}, root: Partial<BuzzConfigInput> = {}) {
@@ -77,7 +77,7 @@ function namedConfig(account: Partial<BuzzConfigInput> = {}, root: Partial<BuzzC
   return createBuzzConfig({ ...root, accounts: { ada } });
 }
 
-function createUnavailableBuzzConfig(credential: "privateKey" | "authTag"): OConfig {
+function createUnavailableBuzzConfig(credential: "privateKey" | "authTag"): AurotroneConfig {
   vi.stubEnv("BUZZ_PRIVATE_KEY", PRIVATE_KEY);
   vi.stubEnv("BUZZ_AUTH_TAG", "ambient-auth-tag");
   const cfg = createBuzzConfig();
@@ -91,7 +91,7 @@ function createUnavailableBuzzConfig(credential: "privateKey" | "authTag"): OCon
 
 function startTestGateway(
   options: {
-    cfg?: OConfig;
+    cfg?: AurotroneConfig;
     accountId?: string;
     invalidateDirectoryCache?: GatewayOptions["invalidateDirectoryCache"];
   } = {},
@@ -137,7 +137,7 @@ function resolveBusSince(callIndex: number): number {
 }
 
 function sendText(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   text: string,
   overrides: Partial<Parameters<typeof buzzOutboundAdapter.sendText>[0]> = {},
 ) {
@@ -145,13 +145,13 @@ function sendText(
 }
 
 function typeInRoom(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   overrides: Partial<Parameters<typeof sendBuzzTyping>[0]> = {},
 ) {
   return sendBuzzTyping({ cfg, to: `buzz:${CHANNEL_ID}`, ...overrides });
 }
 
-async function expectRetiredBusSend(cfg: OConfig, accountId: string, count: number) {
+async function expectRetiredBusSend(cfg: AurotroneConfig, accountId: string, count: number) {
   expect(getActiveBuzzBus(accountId)).toBeUndefined();
   await expect(
     sendText(cfg, "while retired", {

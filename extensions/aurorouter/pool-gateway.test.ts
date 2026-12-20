@@ -1,20 +1,20 @@
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
-import { capturePluginRegistration } from "o/plugin-sdk/plugin-test-runtime";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import { capturePluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ auth: vi.fn(), fetch: vi.fn(), release: vi.fn() }));
 // mock-isolation: Never access credentials or provider runtime state in this RPC fixture.
-vi.mock("o/plugin-sdk/provider-auth-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/provider-auth-runtime", () => ({
   resolveApiKeyForProvider: mocks.auth,
 }));
 // mock-isolation: Exercise RPC state mapping without network, DNS or proxy effects.
-vi.mock("o/plugin-sdk/ssrf-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({
   fetchWithSsrFGuard: mocks.fetch,
   ssrfPolicyFromHttpBaseUrlAllowedHostname: () => ({}),
 }));
 import plugin from "./index.js";
 
-type Handler = Parameters<OPluginApi["registerGatewayMethod"]>[1];
+type Handler = Parameters<AurotronePluginApi["registerGatewayMethod"]>[1];
 let handler: Handler;
 const aurorouter = { baseUrl: "https://router.example/v1", apiKey: "fixture" };
 const config = { models: { providers: { aurorouter } } };

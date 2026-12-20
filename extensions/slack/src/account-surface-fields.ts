@@ -1,4 +1,4 @@
-import type { SlackAccountConfig } from "o/plugin-sdk/config-contracts";
+import type { SlackAccountConfig } from "aurotrone/plugin-sdk/config-contracts";
 
 export function buildSlackAccountSurfaceFields(config: SlackAccountConfig) {
   return {

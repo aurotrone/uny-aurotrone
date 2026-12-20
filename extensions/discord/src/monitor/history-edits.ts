@@ -1,6 +1,6 @@
 import type { GatewayMessageUpdateDispatchData } from "discord-api-types/v10";
-import type { HistoryEntry } from "o/plugin-sdk/reply-history";
-import type { GetReplyOptions } from "o/plugin-sdk/reply-runtime";
+import type { HistoryEntry } from "aurotrone/plugin-sdk/reply-history";
+import type { GetReplyOptions } from "aurotrone/plugin-sdk/reply-runtime";
 import { type Client, Message } from "../internal/discord.js";
 import { formatDiscordMessageHistoryText, resolveDiscordMessageText } from "./message-text.js";
 

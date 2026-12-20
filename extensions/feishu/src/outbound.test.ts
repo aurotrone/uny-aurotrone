@@ -3,11 +3,11 @@ import path from "node:path";
 import {
   createChannelPartialDeliveryError,
   isChannelPartialDeliveryError,
-} from "o/plugin-sdk/channel-inbound";
+} from "aurotrone/plugin-sdk/channel-inbound";
 import {
   adaptMessagePresentationForChannel,
   type MessagePresentation,
-} from "o/plugin-sdk/interactive-runtime";
+} from "aurotrone/plugin-sdk/interactive-runtime";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AurotroneConfig, ReplyPayload } from "../runtime-api.js";
 import {
@@ -55,7 +55,7 @@ const resolvePinnedHostnameWithPolicyMock = vi.hoisted(() =>
   }),
 );
 
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => {
   const actual = await importOriginal<Record<string, unknown>>();
   return {
     ...actual,
@@ -100,7 +100,7 @@ vi.mock("./comment-reaction.js", () => ({
   cleanupAmbientCommentTypingReaction: cleanupAmbientCommentTypingReactionMock,
 }));
 
-import { withTempDir } from "o/plugin-sdk/test-env";
+import { withTempDir } from "aurotrone/plugin-sdk/test-env";
 import type { FeishuOutboundSendMedia } from "./outbound-types.js";
 import { FEISHU_PROPAGATE_MEDIA_UPLOAD_FAILURE_MARKER, feishuOutbound } from "./outbound.js";
 
@@ -223,7 +223,7 @@ function expectResult(result: unknown, messageId: string) {
 }
 
 async function withImage(run: (file: string, dir: string) => Promise<void>) {
-  await withTempDir("o-feishu-outbound-", async (dir) => {
+  await withTempDir("aurotrone-feishu-outbound-", async (dir) => {
     const file = path.join(dir, "sample.heic");
     await fs.writeFile(file, "image-data");
     await run(file, dir);
@@ -250,7 +250,7 @@ afterAll(() => {
   vi.doUnmock("./client.js");
   vi.doUnmock("./drive.js");
   vi.doUnmock("./comment-reaction.js");
-  vi.doUnmock("o/plugin-sdk/ssrf-runtime");
+  vi.doUnmock("aurotrone/plugin-sdk/ssrf-runtime");
   vi.resetModules();
 });
 
@@ -1031,8 +1031,8 @@ describe("Feishu chunked delivery and media receipts", () => {
   });
 
   it.each([
-    ["local path", "/tmp/o-feishu-local-voice.mp3"],
-    ["file URL", "file:///tmp/o-feishu-local-voice.mp3"],
+    ["local path", "/tmp/aurotrone-feishu-local-voice.mp3"],
+    ["file URL", "file:///tmp/aurotrone-feishu-local-voice.mp3"],
     ["loopback URL", "http://127.0.0.1:3000/private.mp3"],
     ["private-DNS URL", "https://files.example.test/voice.mp3"],
     ["credentialed URL", "https://user@example.com/voice.mp3"],

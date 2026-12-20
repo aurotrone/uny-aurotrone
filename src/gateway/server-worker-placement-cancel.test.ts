@@ -12,7 +12,7 @@ import {
 import { onAgentEvent } from "../infra/agent-events.js";
 import { heartbeatNotifications } from "../infra/heartbeat-events.js";
 import { rpcSourceTesting } from "../sessions/session-lifecycle-admission.test-support.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { admitChatSend } from "./server-methods/chat-send-admission.js";
 import { handleChatSendSetupError } from "./server-methods/chat-send-dispatch-errors.js";
 import { startGatewayEventSubscriptions } from "./server-runtime-subscriptions.js";
@@ -31,7 +31,7 @@ import { closeSessionSqliteDatabasesForTest } from "./session-utils.test-support
 import { claimRpcSourceForTest } from "./test-helpers.rpc-source.js";
 
 it("preserves admitted work when cancellation authority is revoked before the effect", async () => {
-  const state = await createOTestState({ scenario: "minimal" });
+  const state = await createAurotroneTestState({ scenario: "minimal" });
   const cfg = {};
   setRuntimeConfigSnapshot(cfg);
   const sessionKey = "agent:main:revoked-worker-stop";
@@ -107,7 +107,7 @@ it.each(["success", "setup-failed-write"] as const)(
         : vi
             .spyOn(lifecycleState, "prepareGatewaySessionLifecycleEvent")
             .mockReturnValue(() => terminalWrite.promise);
-    const state = await createOTestState({ scenario: "minimal" });
+    const state = await createAurotroneTestState({ scenario: "minimal" });
     const { root } = state;
     const cfg = {};
     setRuntimeConfigSnapshot(cfg);

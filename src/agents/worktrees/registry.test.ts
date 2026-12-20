@@ -4,16 +4,16 @@ import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { requireNodeSqlite } from "../../infra/node-sqlite.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import {
   addPreCutoverClientCredentialTablesForTest,
   restorePreTemplateStateIdentifiersForTest,
   withStateMigrationBackupForTest,
-} from "../../state/o-state-schema.test-support.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+} from "../../state/aurotrone-state-schema.test-support.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import {
   explainQueryPlan,
   observeQueries,
@@ -52,8 +52,8 @@ const bytes = Buffer.from("synthetic snapshot bytes");
 const readChunk = () => getRegistryWorktreeProvisionedChunk(env, chunk);
 const writeChunk = () => insertRegistryWorktreeProvisionedChunk(env, { ...chunk, data: bytes });
 async function closeDatabase() {
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
 }
 
 beforeEach(async () => {
@@ -66,7 +66,7 @@ beforeEach(async () => {
     repoFingerprint: "0123456789abcdef",
     repoRoot: path.join(root, "repo"),
     path: path.join(root, "isolated"),
-    branch: "o/isolated",
+    branch: "aurotrone/isolated",
     baseRef: "HEAD",
     ownerKind: "manual",
     createdAt: 10,
@@ -102,7 +102,7 @@ it("checks every captured removal claim in the current database generation", asy
 });
 
 it("keeps explicit-state writes independent of a read-only ambient database", async () => {
-  const ambient = openOStateDatabase();
+  const ambient = openAurotroneStateDatabase();
   ambient.db.exec("PRAGMA query_only = ON");
   try {
     await insertRegistryWorktree(env, record, { provisionedPaths: [chunk.path] });
@@ -125,7 +125,7 @@ it("keeps explicit-state writes independent of a read-only ambient database", as
 it("rolls back explicit-state snapshot deletion when deleting its worktree fails", async () => {
   await insertRegistryWorktree(env, record, { provisionedPaths: [chunk.path] });
   await writeChunk();
-  const { db } = openOStateDatabase({ env });
+  const { db } = openAurotroneStateDatabase({ env });
   db.exec(`
       CREATE TRIGGER registry_delete_fault BEFORE DELETE ON worktrees
       WHEN OLD.id = 'isolated'
@@ -148,14 +148,14 @@ it("inspects absent legacy worktrees without creating the state database", async
 it("keeps retirement preparation read-only and reaps dead consumers when deleting the snapshot", async () => {
   record = { ...record, removedAt: 20 };
   await insertRegistryWorktree(env, record, { provisionedPaths: [] });
-  const { db } = openOStateDatabase({ env });
+  const { db } = openAurotroneStateDatabase({ env });
   const scope = `worktree-run:${record.id}`;
   db.prepare(`
       INSERT INTO state_leases (scope, lease_key, owner, payload_json, created_at, updated_at)
       VALUES (?, 'dead-consumer', 'dead-owner', ?, 1, 1)
     `).run(scope, JSON.stringify({ pid: 2_147_483_647, starttime: 4242 }));
   const assertRetirement = await prepareWorktreeRegistryGuard(
-    captureOStateWorkerContext({ env }),
+    captureAurotroneStateWorkerContext({ env }),
     { predicates: [{ kind: "snapshot-retirement", record }] },
   );
   assertRetirement();
@@ -194,7 +194,7 @@ it("persists, orders, and updates worktree rows through Kysely", async () => {
   expect(findLiveRegistryWorktreeByPath(env, record.path)).toBeUndefined();
   expect(await getRegistryWorktreeProvisionedPaths(env, "first")).toEqual([".env.local"]);
   expect(await getRegistryWorktreeProvisionedState(env, "first")).toEqual(provisionedState);
-  openOStateDatabase({ env })
+  openAurotroneStateDatabase({ env })
     .db.prepare("UPDATE worktrees SET provisioned_paths_json = ? WHERE id = ?")
     .run("not-json", "second");
   expect(await getRegistryWorktreeProvisionedPaths(env, "second")).toBeUndefined();
@@ -213,7 +213,7 @@ it("checks live and retired worktree owners without sorting the registry", async
   const ordered = listRegistryWorktrees(env);
   expect(ordered.map((entry) => entry.id)).toEqual(["retired", record.id]);
 
-  const { db } = openOStateDatabase({ env });
+  const { db } = openAurotroneStateDatabase({ env });
   const queries: string[] = [];
   using _ = observeQueries(/from\s+"?worktrees"?/i, (sql) => queries.push(sql));
   const { value } = worktreeReadOperations["worktrees.list"]({ unordered: true }, db);
@@ -224,7 +224,7 @@ it("checks live and retired worktree owners without sorting the registry", async
 });
 
 it("reads the provisioned-path ledger after captured shared-state migration", async () => {
-  const databasePath = openOStateDatabase({ env }).path;
+  const databasePath = openAurotroneStateDatabase({ env }).path;
   await closeDatabase();
   await fs.rename(databasePath, `${databasePath}.template`);
   await fs.copyFile(`${databasePath}.template`, databasePath, fs.constants.COPYFILE_EXCL);
@@ -241,8 +241,8 @@ it("reads the provisioned-path ledger after captured shared-state migration", as
     `);
   legacy.close();
 
-  await withStateMigrationBackupForTest({ env }, () => openOStateDatabase({ env }));
-  const database = openOStateDatabase({ env }).db;
+  await withStateMigrationBackupForTest({ env }, () => openAurotroneStateDatabase({ env }));
+  const database = openAurotroneStateDatabase({ env }).db;
   expect(await getRegistryWorktreeProvisionedPaths(env, "missing")).toBeUndefined();
   expect(database.prepare("PRAGMA table_info(worktrees)").all()).toContainEqual(
     expect.objectContaining({ name: "provisioned_paths_json" }),

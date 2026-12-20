@@ -26,7 +26,7 @@ describe("WhatsApp QA transport boundary", () => {
     );
     for (const [file, source] of sources) {
       expect(source, file).not.toMatch(/extensions\/whatsapp\/src/u);
-      expect(source, file).not.toMatch(/@o\/whatsapp\/src/u);
+      expect(source, file).not.toMatch(/@aurotrone\/whatsapp\/src/u);
     }
     expect(
       sources

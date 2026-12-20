@@ -26,11 +26,11 @@ type DeviceTokenPeerRefusal = "device-token-peer-mismatch" | "device-token-bindi
 let owner: DeviceTokenBindingOwner | "unreadable" | undefined;
 let loading: Promise<void> = Promise.resolve();
 
-export function oIdPeerKeyOf(attribution: {
+export function aurotroneIdPeerKeyOf(attribution: {
   kind: string;
   peerKey?: string;
 }): string | undefined {
-  return attribution.kind === "o-id-tunnel" ? attribution.peerKey : undefined;
+  return attribution.kind === "aurotrone-id-tunnel" ? attribution.peerKey : undefined;
 }
 
 export function setDeviceTokenBindingOwner(
@@ -88,7 +88,7 @@ export async function checkDeviceTokenPeer(params: {
   return { ok: false, reason: "device-token-peer-mismatch" };
 }
 
-export function isOIdBrowserDevice(
+export function isAurotroneIdBrowserDevice(
   device: Pick<PairedDevice, "clientId" | "role" | "roles">,
 ): boolean {
   return (
@@ -97,7 +97,7 @@ export function isOIdBrowserDevice(
   );
 }
 
-export function hasOIdOperatorBinding(deviceId: string): boolean {
+export function hasAurotroneIdOperatorBinding(deviceId: string): boolean {
   if (!owner || owner === "unreadable") {
     return false;
   }
@@ -108,7 +108,7 @@ export function hasOIdOperatorBinding(deviceId: string): boolean {
   }
 }
 
-export async function recordTokenlessOIdOperator(
+export async function recordTokenlessAurotroneIdOperator(
   deviceId: string,
   peerKey: string,
 ): Promise<void> {

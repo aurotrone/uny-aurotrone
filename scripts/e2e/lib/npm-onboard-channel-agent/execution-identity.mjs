@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 const PSEUDONYM = /^hmac-sha256:v1:[a-f0-9]{32}:[a-f0-9]{64}$/u;
 
 export function readIdentityRows(stateDir) {
-  const file = path.join(stateDir, "state", "o.sqlite");
+  const file = path.join(stateDir, "state", "aurotrone.sqlite");
   if (!fs.existsSync(file)) {
     return [];
   }

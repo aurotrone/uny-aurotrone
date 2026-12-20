@@ -12,14 +12,14 @@ import {
 import { asSchemaObject } from "./schema.shared.js";
 import { validateConfigObjectRaw } from "./validation.js";
 import { ToolsSchema } from "./zod-schema.agent-runtime.js";
-import { OSchema } from "./zod-schema.js";
+import { AurotroneSchema } from "./zod-schema.js";
 
 const objectSchema = (properties: Record<string, unknown>) => ({ type: "object", properties });
 const pluginSchema = (plugin: PluginUiMetadata) => buildConfigSchemaCore({ plugins: [plugin] });
 const mcpConfig = (server: Record<string, unknown>) => ({ mcp: { servers: { docs: server } } });
 const mcpUrl = "https://mcp.example.com/mcp";
 const reviewerTools = (reviewer: Record<string, unknown>) => ({ exec: { reviewer } });
-const accepts = (config: unknown) => OSchema.safeParse(config).success;
+const accepts = (config: unknown) => AurotroneSchema.safeParse(config).success;
 const acceptsTools = (tools: unknown) => ToolsSchema.safeParse(tools).success;
 const tupleSchema = {
   schema: objectSchema({
@@ -116,7 +116,7 @@ describe("config schema", () => {
   });
 
   it("accepts node-host MCP servers with the shared MCP server schema", () => {
-    const result = OSchema.safeParse({
+    const result = AurotroneSchema.safeParse({
       nodeHost: mcpConfig({
         command: "node",
         args: ["server.mjs"],
@@ -124,7 +124,7 @@ describe("config schema", () => {
       }),
     });
     expect(result.success).toBe(true);
-    const invalid = OSchema.safeParse({
+    const invalid = AurotroneSchema.safeParse({
       nodeHost: { mcp: { servers: { broken: { transport: "stdio" } } } },
     });
     expect(invalid.error?.issues[0]?.message).toBe(
@@ -137,7 +137,7 @@ describe("config schema", () => {
       '{"mcp":{"servers":{"__proto__":{"command":"server"}}}}',
       '{"nodeHost":{"mcp":{"servers":{"__proto__":{"command":"server"}}}}}',
     ]) {
-      const result = OSchema.safeParse(JSON.parse(raw));
+      const result = AurotroneSchema.safeParse(JSON.parse(raw));
       expect(result.error?.issues).toContainEqual(
         expect.objectContaining({
           message: 'MCP server name "__proto__" is reserved; rename the server',
@@ -181,7 +181,7 @@ describe("config schema", () => {
   it("rejects empty Codex MCP agent scopes", () => {
     for (const agents of [[], ["  "], ["!!!"]]) {
       expect(() =>
-        OSchema.parse(
+        AurotroneSchema.parse(
           mcpConfig({
             url: mcpUrl,
             transport: "streamable-http",
@@ -201,13 +201,13 @@ describe("config schema", () => {
         oauth: { clientMetadataUrl },
       });
     expect(() =>
-      OSchema.parse(configWithMetadataUrl("https://client.example.com/o-mcp.json")),
+      AurotroneSchema.parse(configWithMetadataUrl("https://client.example.com/aurotrone-mcp.json")),
     ).not.toThrow();
     for (const clientMetadataUrl of [
-      "http://client.example.com/o-mcp.json",
+      "http://client.example.com/aurotrone-mcp.json",
       "https://client.example.com/",
       "not a url",
-      "https://[invalid]/o-mcp.json",
+      "https://[invalid]/aurotrone-mcp.json",
       "",
     ]) {
       expect(validateConfigObjectRaw(configWithMetadataUrl(clientMetadataUrl))).toMatchObject({
@@ -228,7 +228,7 @@ describe("config schema", () => {
     }
 
     const oauth = { identity: "per-requester" };
-    const missingAuth = OSchema.safeParse(mcpConfig({ url: mcpUrl, oauth }));
+    const missingAuth = AurotroneSchema.safeParse(mcpConfig({ url: mcpUrl, oauth }));
     expect(missingAuth.error?.issues).toContainEqual(
       expect.objectContaining({
         message: 'oauth.identity "per-requester" requires auth: "oauth"',
@@ -272,7 +272,7 @@ describe("config schema", () => {
   });
 
   it("rejects stdio transport with whitespace-only command", () => {
-    const result = OSchema.safeParse(mcpConfig({ command: "   ", transport: "stdio" }));
+    const result = AurotroneSchema.safeParse(mcpConfig({ command: "   ", transport: "stdio" }));
     expect(result.success).toBe(false);
   });
 
@@ -404,7 +404,7 @@ describe("config schema", () => {
     });
 
     const tools = reviewerTools({ model: "openai/gpt-5.5", thinking: "high", fastMode: false });
-    const config = OSchema.parse({ agents: { entries: { main: { tools } } } });
+    const config = AurotroneSchema.parse({ agents: { entries: { main: { tools } } } });
     expect(config.agents?.entries?.main?.tools?.exec?.reviewer).toMatchObject({
       model: "openai/gpt-5.5",
       thinking: "high",
@@ -425,7 +425,7 @@ describe("config schema", () => {
     ({ policy, mode }) => {
       for (const scope of ["root", "agent"]) {
         const exec = { mode, ...policy };
-        const result = OSchema.safeParse(
+        const result = AurotroneSchema.safeParse(
           scope === "root"
             ? { tools: { exec } }
             : { agents: { entries: { worker: { tools: { exec } } } } },

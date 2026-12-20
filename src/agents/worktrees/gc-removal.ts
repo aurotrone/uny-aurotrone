@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { collectNestedErrorCandidates } from "@aurotrone/normalization-core/error-coercion";
 import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { withWorktreeMutationLease } from "./allocation.js";
@@ -70,7 +70,7 @@ export async function removeWorktreeIfLossless(
   params: WorktreeLosslessRemovalOptions & {
     record: ManagedWorktreeRecord;
     env: NodeJS.ProcessEnv;
-    getConfig: () => OConfig;
+    getConfig: () => AurotroneConfig;
     prepareRecord: (
       record: ManagedWorktreeRecord,
       assertCurrent: () => void,

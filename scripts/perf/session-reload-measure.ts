@@ -29,7 +29,7 @@ assert(
   existsSync(path.join(stateDir, "team-shape-summary.json")),
   "Missing synthetic fixture marker",
 );
-const storePath = path.join(stateDir, "agents/main/agent/o-agent.sqlite");
+const storePath = path.join(stateDir, "agents/main/agent/aurotrone-agent.sqlite");
 assert(existsSync(storePath), "Missing prepared synthetic database");
 if (values.output) {
   assert(!existsSync(values.output), "Refusing to overwrite a result");
@@ -70,8 +70,8 @@ const { SessionManager } = await import("../../src/agents/sessions/session-manag
 const sessionManagerReadInitialContext: typeof import("../../src/agents/sessions/session-manager-current-turn.js").sessionManagerReadInitialContext =
   (await import("../../src/agents/sessions/session-manager-current-turn.js"))
     .sessionManagerReadInitialContext;
-const { closeOAgentDatabaseByPathAsync } =
-  await import("../../src/state/o-agent-db.js");
+const { closeAurotroneAgentDatabaseByPathAsync } =
+  await import("../../src/state/aurotrone-agent-db.js");
 const target = {
   agentId: "main",
   env: process.env,
@@ -189,5 +189,5 @@ try {
   console.log(json);
 } finally {
   inspector.disconnect();
-  await closeOAgentDatabaseByPathAsync(storePath, target.agentId);
+  await closeAurotroneAgentDatabaseByPathAsync(storePath, target.agentId);
 }

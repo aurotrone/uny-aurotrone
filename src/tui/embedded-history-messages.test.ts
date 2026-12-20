@@ -22,7 +22,7 @@ const params: ChatHistoryPageParams = {
   entry: undefined,
   provider: "openai",
   sessionId: "sess-main",
-  storePath: "/tmp/o-sessions.json",
+  storePath: "/tmp/aurotrone-sessions.json",
   sessionAgentId: "main",
   canonicalKey: "agent:main:main",
   max: 200,
@@ -36,12 +36,12 @@ const preview = "p".repeat(8_000);
 const capped = {
   role: "assistant",
   content: [{ type: "text", text: `${preview}\n...(truncated)...` }],
-  __o: { id: "long-reply", truncated: true, reason: "display-cap" },
+  __aurotrone: { id: "long-reply", truncated: true, reason: "display-cap" },
 };
 const stored = (text: string) => ({
   role: "assistant",
   content: [{ type: "text", text }],
-  __o: { id: "long-reply" },
+  __aurotrone: { id: "long-reply" },
 });
 const marked = (note: string) => ({
   ...capped,

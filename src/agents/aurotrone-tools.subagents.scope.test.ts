@@ -8,7 +8,7 @@ import {
   callGatewayMock,
   resetSubagentsConfigOverride,
   setSubagentsConfigOverride,
-} from "./o-tools.subagents.test-harness.js";
+} from "./aurotrone-tools.subagents.test-harness.js";
 import {
   addSubagentRunForTests,
   resetSubagentRegistryForTests,
@@ -17,7 +17,7 @@ import { createPerSenderSessionConfig } from "./test-helpers/session-config.js";
 import { createSubagentsTool } from "./tools/subagents-tool.js";
 
 describe("subagents scope isolation", () => {
-  const sessionDirs = useSessionStoreTempDirs(afterAll, "o-subagents-scope-");
+  const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-subagents-scope-");
   let storePath = "";
   beforeEach(async () => {
     await resetSubagentRegistryForTests();

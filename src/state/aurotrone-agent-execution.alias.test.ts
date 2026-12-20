@@ -8,19 +8,19 @@ import { defaultPayload } from "../infra/gateway-state-owner-record.js";
 import { acquireGatewayStateOwner } from "../infra/gateway-state-owner.js";
 import { readDatabasePathIdentitySync } from "../infra/sqlite-worker-identity.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  closeOAgentDatabasesAsync,
-} from "./o-agent-db-lifecycle.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  closeAurotroneAgentDatabasesAsync,
+} from "./aurotrone-agent-db-lifecycle.js";
 import {
   createAliasedAgentCreationWitnessFixture as fixture,
   createAgentCreationWitnessSource as source,
-} from "./o-agent-execution.creation-fixture.test-support.js";
-import { captureOAgentDatabaseExecution as capture } from "./o-agent-execution.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
+} from "./aurotrone-agent-execution.creation-fixture.test-support.js";
+import { captureAurotroneAgentDatabaseExecution as capture } from "./aurotrone-agent-execution.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
 
 it("prepares native Gateway ownership without synchronous filesystem lookup", async () => {
   const { options } = fixture();
-  const databasePath = resolveOStateSqlitePath(options.env);
+  const databasePath = resolveAurotroneStateSqlitePath(options.env);
   const owner = acquireGatewayStateOwner({
     databasePath,
     payload: { ...defaultPayload(databasePath), role: "gateway" },
@@ -51,7 +51,7 @@ it("prepares native Gateway ownership without synchronous filesystem lookup", as
 
 it("rechecks the request after awaited native Gateway ownership preparation", async () => {
   const { options } = fixture();
-  const databasePath = resolveOStateSqlitePath(options.env);
+  const databasePath = resolveAurotroneStateSqlitePath(options.env);
   const owner = acquireGatewayStateOwner({
     databasePath,
     payload: { ...defaultPayload(databasePath), role: "gateway" },
@@ -98,7 +98,7 @@ it("rechecks the request after awaited native Gateway ownership preparation", as
 
 it.each(["removed", "replaced"])("closes after %s state lock", async (ending) => {
   const { options, aliased } = fixture();
-  const databasePath = resolveOStateSqlitePath(options.env);
+  const databasePath = resolveAurotroneStateSqlitePath(options.env);
   const payload = { ...defaultPayload(databasePath), role: "gateway" as const };
   const owner = acquireGatewayStateOwner({ databasePath, payload });
   const creator = capture(aliased, {
@@ -148,7 +148,7 @@ it.each(["removed", "replaced"])("closes after %s state lock", async (ending) =>
       await expect(read(execution)).resolves.toEqual([[sessionKey, "original-session"]]);
       expect(execution.fileIdentity).toEqual(receipt);
     }
-    await closeOAgentDatabaseByPathAsync(aliased.path, options.agentId);
+    await closeAurotroneAgentDatabaseByPathAsync(aliased.path, options.agentId);
     expect(() => creator.assertCurrent()).toThrow(/closed/);
     expect(() => canonical.assertCurrent()).toThrow(/closed/);
     await expect(read(successor)).resolves.toEqual([[sessionKey, "successor-session"]]);
@@ -163,7 +163,7 @@ it.each(["removed", "replaced"])("closes after %s state lock", async (ending) =>
     if (ending === "replaced") {
       fs.writeFileSync(owner.path, replacement);
     }
-    await expect(closeOAgentDatabasesAsync()).resolves.toBeUndefined();
+    await expect(closeAurotroneAgentDatabasesAsync()).resolves.toBeUndefined();
     expect(fs.existsSync(owner.path)).toBe(ending === "replaced");
     if (ending === "replaced") {
       expect(fs.readFileSync(owner.path, "utf8")).toBe(replacement);

@@ -12,7 +12,7 @@ import { isPostgresSqlConnection, type EngineConnection } from "../../infra/sql-
 import type {
   DB as StateDatabase,
   WorkerInferenceTurns,
-} from "../../state/o-state-db.generated.js";
+} from "../../state/aurotrone-state-db.generated.js";
 import type {
   WorkerInferenceTurnInput,
   WorkerInferenceTurnBeginResult,

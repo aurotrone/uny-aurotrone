@@ -1,6 +1,6 @@
 import CryptoKit
 import Foundation
-import OKit
+import AurotroneKit
 
 struct CloudflareAccessPrincipal: Equatable, Sendable {
     let fingerprint: String
@@ -28,7 +28,7 @@ struct GatewayAccessDeviceAuthBindingStore {
         var save: (String, String) -> Bool
 
         static var keychain: Self {
-            let service = "\(Bundle.main.bundleIdentifier ?? "ai.o.ios").gateway-access-device-auth"
+            let service = "\(Bundle.main.bundleIdentifier ?? "ai.aurotrone.ios").gateway-access-device-auth"
             return Self(
                 load: { GenericPasswordKeychainStore.loadString(service: service, account: $0) },
                 save: { GenericPasswordKeychainStore.saveString($1, service: service, account: $0) })

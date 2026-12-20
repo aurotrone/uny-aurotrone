@@ -34,7 +34,7 @@ function handleToolCall(
     event: {
       itemId: "item-1",
       callId: "call-1",
-      name: "o_agent_consult",
+      name: "aurotrone_agent_consult",
       args,
     },
     onTalkEvent: (event) => events.push(event),

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getRegisteredAgentHarness } from "../agents/harness/registry.js";
 import * as configModule from "../config/config.js";
 import { createConfigFileSnapshot } from "../config/io.snapshot-shared.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import {
   captureActivePluginRegistrySnapshot,
@@ -76,7 +76,7 @@ describe("runConversationalOnboarding", () => {
 
   beforeEach(async () => {
     vi.clearAllMocks();
-    home = await createTempHomeEnv("o-conversational-handoff-");
+    home = await createTempHomeEnv("aurotrone-conversational-handoff-");
     previousRegistry = captureActivePluginRegistrySnapshot();
     rootRegistry = createEmptyPluginRegistry();
     setActivePluginRegistry(rootRegistry);
@@ -93,7 +93,7 @@ describe("runConversationalOnboarding", () => {
   });
 
   async function prepareConversation() {
-    let config: OConfig = {
+    let config: AurotroneConfig = {
       agents: {
         defaults: {
           workspace: path.join(home.home, "workspace"),

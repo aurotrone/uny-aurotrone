@@ -81,10 +81,10 @@ function installWindowsPathFixture(params: {
 }
 
 it.each([
-  String.raw`C:\Program Files\nodejs\node_modules\@o\deepseek-provider`,
-  String.raw`C:\Users\Tester\scoop\apps\nodejs\current\node_modules\@o\deepseek-provider`,
+  String.raw`C:\Program Files\nodejs\node_modules\@aurotrone\deepseek-provider`,
+  String.raw`C:\Users\Tester\scoop\apps\nodejs\current\node_modules\@aurotrone\deepseek-provider`,
 ])("opens a plugin beneath an ancestor junction at %s", (aliasRoot) => {
-  const root = String.raw`D:\node-versions\24.19\node_modules\@o\deepseek-provider`;
+  const root = String.raw`D:\node-versions\24.19\node_modules\@aurotrone\deepseek-provider`;
   const source = `${aliasRoot}\\index.js`;
   const canonicalSource = `${root}\\index.js`;
   const file = fs.statSync(new URL(import.meta.url), { bigint: true });

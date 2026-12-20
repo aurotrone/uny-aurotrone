@@ -3,8 +3,8 @@ import {
   getNodeSqliteKysely,
   prepareSqliteQuerySync,
 } from "../../infra/kysely-sync.js";
-import type { DB } from "../../state/o-agent-db.generated.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import type { DB } from "../../state/aurotrone-agent-db.generated.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import type { SessionColdArchive } from "./session-accessor.sqlite-archive-types.js";
 import { iterateSessionColdRecords } from "./session-cold-storage-chunks.js";
 import { writeSessionColdRecordsInTransaction } from "./session-cold-storage-records.js";
@@ -23,7 +23,7 @@ import {
   type TranscriptPayloadRecord,
 } from "./transcript-payload.js";
 
-type ColdDatabase = Pick<OAgentDatabase, "db" | "path">;
+type ColdDatabase = Pick<AurotroneAgentDatabase, "db" | "path">;
 
 export type PreparedColdNavigationSlice = {
   rows: number;

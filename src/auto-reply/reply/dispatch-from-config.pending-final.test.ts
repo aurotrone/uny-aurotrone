@@ -7,7 +7,7 @@ import { replaceSessionEntrySync } from "../../config/sessions/session-accessor.
 import { readSessionEntryReadOnlyInWorker } from "../../config/sessions/session-entry-read-runtime.js";
 import { spyAgentExecutions } from "../../config/sessions/session-native-binding.execution.test-support.js";
 import type { InternalSessionEntry as SessionEntry } from "../../config/sessions/types.js";
-import * as agentExecution from "../../state/o-agent-execution.js";
+import * as agentExecution from "../../state/aurotrone-agent-execution.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import {
   getReplyPayloadMetadata,
@@ -26,7 +26,7 @@ vi.mock("../../config/sessions/session-accessor.sqlite-maintenance-kick.js", () 
 }));
 
 describe("pending final transport settlement", () => {
-  const sessionDirs = useSessionStoreTempDirs(afterAll, "o-pending-final-");
+  const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-pending-final-");
   let storePath: string;
   const sessionKey = "agent:main:discord:direct:123";
 

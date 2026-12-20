@@ -9,7 +9,7 @@ import { applyAgentConfig } from "../commands/agents.config.js";
 import { unsetConfigValueAtPath } from "../config/config-paths.js";
 import { mutateConfigFileWithRetry } from "../config/config.js";
 import type { ConfigWriteOptions } from "../config/io.types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { GitHubToolIdentityConfig } from "../config/types.tools.js";
 
 export async function updateGitHubToolIdentityConfig(params: {
@@ -19,7 +19,7 @@ export async function updateGitHubToolIdentityConfig(params: {
   expectedIdentity?: GitHubToolIdentityConfig | null;
   agentLifecycleBinding?: AgentLifecycleBinding;
   writeOptions?: ConfigWriteOptions;
-}): Promise<OConfig> {
+}): Promise<AurotroneConfig> {
   const mutation = await mutateConfigFileWithRetry({
     afterWrite: { mode: "auto" },
     ...(params.writeOptions ? { writeOptions: params.writeOptions } : {}),

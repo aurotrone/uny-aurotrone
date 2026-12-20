@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createImageTool } from "./image-tool.js";
 
 const LIVE =
@@ -24,7 +24,7 @@ const VALID_RED_PNG_B64 =
 async function withLiveImageWorkspace<T>(
   run: (ctx: { agentDir: string; workspaceDir: string; imagePath: string }) => Promise<T>,
 ) {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "o-ollama-image-live-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-ollama-image-live-"));
   try {
     const agentDir = path.join(root, "agent");
     const workspaceDir = path.join(root, "workspace");
@@ -44,7 +44,7 @@ describe.skipIf(!LIVE)("image tool Ollama live", () => {
       vi.stubEnv("OLLAMA_API_KEY", "ollama-local");
     }
     await withLiveImageWorkspace(async ({ agentDir, workspaceDir, imagePath }) => {
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: {
           defaults: {
             imageModel: { primary: OLLAMA_IMAGE_MODEL },

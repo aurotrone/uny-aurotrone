@@ -1,5 +1,5 @@
 import { expect, vi } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { readEmbeddedGatewayTokenForTest } from "./doctor-service-audit.test-helpers.js";
 
 const fsMocks = vi.hoisted(() => ({ realpath: vi.fn() }));
@@ -18,7 +18,7 @@ const mocks = vi.hoisted(() => ({
   stage: vi.fn(),
   install: vi.fn(),
   restart: vi.fn(),
-  writeConfig: vi.fn(async (nextConfig: OConfig) => nextConfig),
+  writeConfig: vi.fn(async (nextConfig: AurotroneConfig) => nextConfig),
   auditGatewayServiceConfig: vi.fn(),
   buildGatewayInstallPlan: vi.fn(),
   resolveGatewayAuthTokenForService: vi.fn(),
@@ -43,7 +43,7 @@ const mocks = vi.hoisted(() => ({
   findSystemdGatewayInstallation: vi.fn().mockResolvedValue({ kind: "none" }),
   isSystemUnitActiveAndEnabled: vi.fn().mockResolvedValue(false),
   uninstallUserSystemdGatewayUnit: vi.fn().mockResolvedValue({
-    unitName: "o-gateway.service",
+    unitName: "aurotrone-gateway.service",
     unitPath: "",
     removed: true,
     disabled: true,

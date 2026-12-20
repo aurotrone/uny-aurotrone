@@ -49,7 +49,7 @@ describe("Plugin SDK API release evidence", () => {
         {
           entrypoint: "legacy.ts",
           exportNames: ["legacySend"],
-          importSpecifier: "o/plugin-sdk/legacy",
+          importSpecifier: "aurotrone/plugin-sdk/legacy",
         },
       ],
       exports: [
@@ -57,7 +57,7 @@ describe("Plugin SDK API release evidence", () => {
           change: "removed",
           entrypoint: "index.ts",
           exportName: "legacyReceive",
-          importSpecifier: "o/plugin-sdk",
+          importSpecifier: "aurotrone/plugin-sdk",
         },
         { change: "added", exportName: "replacement" },
       ],
@@ -77,11 +77,11 @@ describe("Plugin SDK API release evidence", () => {
       findPluginSdkApiReleaseNoteOmissions({
         evidence: receipt,
         releaseNotes:
-          "Removed `o/plugin-sdk/legacy` and `legacyReceive`; use the supported replacements.",
+          "Removed `aurotrone/plugin-sdk/legacy` and `legacyReceive`; use the supported replacements.",
       }),
     ).toEqual({
       missing: [],
-      removals: ["o/plugin-sdk/legacy", "legacyReceive"],
+      removals: ["aurotrone/plugin-sdk/legacy", "legacyReceive"],
     });
     expect(
       findPluginSdkApiReleaseNoteOmissions({
@@ -89,8 +89,8 @@ describe("Plugin SDK API release evidence", () => {
         releaseNotes: "Added `replacement`.",
       }),
     ).toEqual({
-      missing: ["o/plugin-sdk/legacy", "legacyReceive"],
-      removals: ["o/plugin-sdk/legacy", "legacyReceive"],
+      missing: ["aurotrone/plugin-sdk/legacy", "legacyReceive"],
+      removals: ["aurotrone/plugin-sdk/legacy", "legacyReceive"],
     });
   });
 
@@ -137,7 +137,7 @@ describe("Plugin SDK API release evidence", () => {
     const beta = evidence([{ declaration: "x".repeat(9 * 1024 * 1024) }]);
     const latest = { ...beta, baseRef: "v2026.7.31", baseSha: "c".repeat(40) };
     const selectors = { beta, latest };
-    const legacy = { schema: "o.plugin-sdk-api-release-evidence-set/v1", selectors };
+    const legacy = { schema: "aurotrone.plugin-sdk-api-release-evidence-set/v1", selectors };
     const compactBytes = JSON.stringify(createPluginSdkApiReleaseEvidenceSet(selectors));
     const compact = JSON.parse(compactBytes);
     expect(Buffer.byteLength(JSON.stringify(legacy))).toBeGreaterThan(16 * 1024 * 1024);

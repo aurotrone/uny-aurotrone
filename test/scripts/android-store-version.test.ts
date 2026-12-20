@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { resolveAndroidStorePlan } from "../../scripts/lib/android-store-version.ts";
 
 const sha = "a".repeat(40);
-const prefix = "refs/o/mobile-releases/android";
+const prefix = "refs/aurotrone/mobile-releases/android";
 const ref = (suffix: string) => ({ ref: `${prefix}/${suffix}`, sha });
 const codes = [2026090401, 2026090451];
 const input = {

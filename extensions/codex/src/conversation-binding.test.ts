@@ -2,31 +2,31 @@ import path from "node:path";
 import {
   clearActiveEmbeddedRun,
   setActiveEmbeddedRun,
-} from "o/plugin-sdk/agent-harness-runtime";
-import type { ExecApprovalsFile } from "o/plugin-sdk/exec-approvals-runtime";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { ExecApprovalsFile } from "aurotrone/plugin-sdk/exec-approvals-runtime";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
 import {
   runInHarnessToolAuthorityForTest,
   withAdmittedSessionTurnForTest,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import {
   deleteSessionEntry,
   patchSessionEntry,
   upsertSessionEntry,
-} from "o/plugin-sdk/session-store-runtime";
-import { appendSessionTranscriptMessageByIdentity } from "o/plugin-sdk/session-transcript-runtime";
+} from "aurotrone/plugin-sdk/session-store-runtime";
+import { appendSessionTranscriptMessageByIdentity } from "aurotrone/plugin-sdk/session-transcript-runtime";
 import {
-  closeOAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesAsync,
   observeHostDataSql,
   useSessionStoreTempDirs,
-} from "o/plugin-sdk/sqlite-runtime-testing";
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterAll, afterEach, beforeEach, expect, it, vi } from "vitest";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-codex-binding-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-codex-binding-");
 
 const sharedClientMocks = vi.hoisted(() => ({
   getSharedCodexAppServerClient: vi.fn(),
@@ -82,8 +82,8 @@ vi.mock("node:fs", async () => {
   return mockRequirementsFs(codexRequirementsTomlMock);
 });
 
-vi.mock("o/plugin-sdk/agent-harness-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/agent-harness-runtime")>();
+vi.mock("aurotrone/plugin-sdk/agent-harness-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/agent-harness-runtime")>();
   return { ...actual, resolveSandboxContext: resolveSandboxContextMock };
 });
 
@@ -93,7 +93,7 @@ vi.mock("./app-server/config-layer-policy.js", async (importOriginal) => ({
 }));
 
 vi.mock(
-  import("o/plugin-sdk/conversation-binding-inspection-runtime"),
+  import("aurotrone/plugin-sdk/conversation-binding-inspection-runtime"),
   async (original) => ({
     ...(await original()),
     prepareConversationBindingInspections: (conversations) =>
@@ -133,42 +133,42 @@ vi.mock("./app-server/shared-client.js", async (importOriginal) => ({
       assertCurrent: () => undefined,
     })),
 }));
-vi.mock("o/plugin-sdk/exec-approvals-runtime", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/exec-approvals-runtime", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("o/plugin-sdk/exec-approvals-runtime")>();
+    await importOriginal<typeof import("aurotrone/plugin-sdk/exec-approvals-runtime")>();
   return {
     ...actual,
     loadExecApprovalsReadOnlyAsync: execApprovalsRuntimeMocks.loadExecApprovalsReadOnlyAsync,
   };
 });
-vi.mock("o/plugin-sdk/agent-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/agent-runtime")>();
+vi.mock("aurotrone/plugin-sdk/agent-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/agent-runtime")>();
   return {
     ...agentRuntimeMocks,
     findPersistedAuthProfileCredential: actual.findPersistedAuthProfileCredential,
     refreshOAuthCredentialForRuntime: actual.refreshOAuthCredentialForRuntime,
   };
 });
-vi.mock("o/plugin-sdk/provider-auth", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/provider-auth")>()),
+vi.mock("aurotrone/plugin-sdk/provider-auth", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-auth")>()),
   ensureAuthProfileStoreAsync: agentRuntimeMocks.ensureAuthProfileStoreAsync,
   resolveAuthProfileOrder: providerAuthMocks.resolveAuthProfileOrder,
 }));
-vi.mock("o/plugin-sdk/agent-scope-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/agent-scope-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/agent-scope-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/agent-scope-runtime")>()),
   resolveSessionAgentIdsStrict: agentRuntimeMocks.resolveSessionAgentIdsStrict,
   resolveAgentWorkspaceDir: agentRuntimeMocks.resolveAgentWorkspaceDir,
 }));
-vi.mock("o/plugin-sdk/agent-harness-registration", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/agent-harness-registration")>()),
+vi.mock("aurotrone/plugin-sdk/agent-harness-registration", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/agent-harness-registration")>()),
   resolveDefaultAgentDir: agentRuntimeMocks.resolveDefaultAgentDir,
 }));
-vi.mock("o/plugin-sdk/provider-auth-aliases", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/provider-auth-aliases")>()),
+vi.mock("aurotrone/plugin-sdk/provider-auth-aliases", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-auth-aliases")>()),
   resolveProviderIdForAuth: agentRuntimeMocks.resolveProviderIdForAuth,
 }));
 
-import { isIncognitoSessionKey } from "o/plugin-sdk/session-key-runtime";
+import { isIncognitoSessionKey } from "aurotrone/plugin-sdk/session-key-runtime";
 import codexPlugin from "../index.js";
 import {
   consumeCodexAppServerLiveThread as consumeThread,
@@ -599,7 +599,7 @@ async function useRealConfigReader() {
   );
 }
 
-afterAll(() => closeOAgentDatabasesAsync());
+afterAll(() => closeAurotroneAgentDatabasesAsync());
 
 beforeEach(() => {
   for (const mocks of [
@@ -2104,7 +2104,7 @@ it.each([
 it("refreshes stale network-proxy bound app-server threads before the turn", async () => {
   const sessionFile = await boundSession("session.jsonl", {
     threadId: "thread-old",
-    networkProxyProfileName: "o-network-stale",
+    networkProxyProfileName: "aurotrone-network-stale",
     networkProxyConfigFingerprint: "stale-proxy-config",
     conversationStartId: "start-1",
     conversationSourceTransferComplete: true,
@@ -2149,7 +2149,7 @@ it("restores the old owner and rolls back a network replacement when unsubscribe
   const sessionFile = await boundSession("network-rotation-release-failure.jsonl", {
     threadId: "thread-old",
     clientId: "client-network-rotation",
-    networkProxyProfileName: "o-network-stale",
+    networkProxyProfileName: "aurotrone-network-stale",
     networkProxyConfigFingerprint: "stale-proxy-config",
     conversationStartId: "start-1",
   });

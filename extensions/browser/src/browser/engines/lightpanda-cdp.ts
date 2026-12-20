@@ -1,4 +1,4 @@
-import { asOptionalRecord, readStringField } from "o/plugin-sdk/string-coerce-runtime";
+import { asOptionalRecord, readStringField } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 const MAX_PENDING_TARGET_COMMANDS = 4096;
 const MAX_ATTACHED_PAGE_SESSIONS = 4096;

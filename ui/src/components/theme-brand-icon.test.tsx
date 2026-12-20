@@ -42,6 +42,6 @@ it("follows the selected brand while preserving caller-owned auro artwork", () =
   flush();
   expect(view.container.textContent).toBe("");
   expect(
-    view.container.querySelector("o-theme-brand-icon svg")?.getAttribute("viewBox"),
+    view.container.querySelector("aurotrone-theme-brand-icon svg")?.getAttribute("viewBox"),
   ).toBe("0 0 120 120");
 });

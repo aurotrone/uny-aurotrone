@@ -1,5 +1,5 @@
-import type { AgentEvent } from "o/plugin-sdk/agent-core";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import type { AgentEvent } from "aurotrone/plugin-sdk/agent-core";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import {
@@ -602,8 +602,8 @@ describe("handleToolExecutionEnd cron mutation tracking", () => {
     ...(
       [
         ["exec", "npx -y aurotrone cron add --at +1h --message 'follow up'"],
-        ["exec", "pnpm dlx o@latest cron add --at +1h --message 'follow up'"],
-        ["exec", "npx o@latest cron add --at +1h --message 'follow up'"],
+        ["exec", "pnpm dlx aurotrone@latest cron add --at +1h --message 'follow up'"],
+        ["exec", "npx aurotrone@latest cron add --at +1h --message 'follow up'"],
         ["exec", "env AUROTRONE_PROFILE=test aurotrone cron add --at +1h --message 'follow up'"],
         ["exec", "aurotrone --profile work cron create --at +1h --message 'follow up'"],
         ["exec", "aurotrone cron add --at +1h --message 'follow up' 2>&1"],
@@ -2007,7 +2007,7 @@ describe("messaging tool media URL tracking", () => {
     {
       kind: "canvas",
       presentation: { target: "assistant_message", title: "Status", sandbox: "scripts" },
-      view: { id: "cv_1", url: "/__o__/canvas/documents/cv_1/index.html" },
+      view: { id: "cv_1", url: "/__aurotrone__/canvas/documents/cv_1/index.html" },
       delivered: false,
     },
   ])(

@@ -15,7 +15,7 @@ import Foundation
 ///   that no longer run are removed before the first window observation.
 enum WindowObservationArtifacts {
     static let rootDirectory = FileManager.default.temporaryDirectory
-        .appendingPathComponent("o-window-observations", isDirectory: true)
+        .appendingPathComponent("aurotrone-window-observations", isDirectory: true)
 
     static var processDirectory: URL {
         self.rootDirectory.appendingPathComponent(String(getpid()), isDirectory: true)

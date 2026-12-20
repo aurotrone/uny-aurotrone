@@ -3,15 +3,15 @@ import { createDeferred } from "../../test/helpers/promise.js";
 import { createTestCheckpoint } from "../agents/entered-gate.test-support.js";
 import * as codexRuntimePlugin from "../commands/runtime-plugin-install.js";
 import { readConfigFileSnapshot } from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as records from "../plugins/installed-plugin-index-records.js";
 import { withPluginLifecycleLease } from "../plugins/plugin-lifecycle-lease.js";
 import { createEmptyPluginMetadataSnapshot } from "../plugins/plugin-metadata-empty.test-support.js";
 import * as pluginMetadata from "../plugins/plugin-metadata-snapshot.js";
 import * as update from "../plugins/update.js";
 import { createNonExitingRuntime } from "../runtime.js";
-import * as worker from "../state/o-state-lease-worker-operation.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import * as worker from "../state/aurotrone-state-lease-worker-operation.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { prepareAutomaticSetupCodex, stageCodexCandidate } from "./setup-inference-codex.js";
 import {
   SetupInferenceCancelledError,
@@ -29,7 +29,7 @@ const isolatedPlugins = {
 
 function stageContext(
   state: { workspaceDir: string; agentDir: () => string },
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   snapshot: StageContext["snapshot"],
   isCancelled?: () => boolean,
 ): StageContext {
@@ -52,11 +52,11 @@ function stageContext(
 }
 
 it("binds automatic Codex path trust to the selected bundle", () =>
-  withOTestState(
+  withAurotroneTestState(
     { label: "codex-bundled-path-trust", env: isolatedPlugins },
     async (state) => {
       const rootDir = state.statePath("bundled", "codex");
-      const cfg: OConfig = {};
+      const cfg: AurotroneConfig = {};
       await state.writeConfig(cfg);
       const snapshot = await readConfigFileSnapshot();
       const metadata = createEmptyPluginMetadataSnapshot(state.workspaceDir);
@@ -110,7 +110,7 @@ it.each([
 ])(
   "fences Codex repair publication (candidate=$candidate, revoked=$revoke)",
   ({ candidate, revoke }) =>
-    withOTestState(
+    withAurotroneTestState(
       {
         label: "codex-repair-authority",
         env: {
@@ -128,11 +128,11 @@ it.each([
           aurotrone: { extensions: ["./index.js"] },
         });
         await state.writeText(`${packageDir}/index.js`, "export {};");
-        await state.writeJson(`${packageDir}/o.plugin.json`, {
+        await state.writeJson(`${packageDir}/aurotrone.plugin.json`, {
           id: "codex",
           configSchema: { type: "object" },
         });
-        const cfg: OConfig = {
+        const cfg: AurotroneConfig = {
           agents: { defaults: { models: { "openai/fixture": { agentRuntime: { id: "codex" } } } } },
           plugins: { entries: { codex: { enabled: true } } },
         };
@@ -169,8 +169,8 @@ it.each([
         });
         const entered = createTestCheckpoint();
         const release = createDeferred();
-        const runWorker = worker.runWithOStateLeaseWorker;
-        vi.spyOn(worker, "runWithOStateLeaseWorker").mockImplementation(async (...args) => {
+        const runWorker = worker.runWithAurotroneStateLeaseWorker;
+        vi.spyOn(worker, "runWithAurotroneStateLeaseWorker").mockImplementation(async (...args) => {
           if (repaired) {
             repaired = false;
             entered.resolve();

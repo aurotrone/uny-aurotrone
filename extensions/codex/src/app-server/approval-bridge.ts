@@ -10,14 +10,14 @@ import {
   resolveNativeHookRelayDeferredToolApproval,
   type NativeHookRelayProcessResponse,
   type NativeHookRelayRegistrationHandle,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { isStringArray } from "o/plugin-sdk/collection-input-runtime";
-import { coerceErrorMessage } from "o/plugin-sdk/error-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { isStringArray } from "aurotrone/plugin-sdk/collection-input-runtime";
+import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import {
   normalizeTrimmedStringList,
   readStringField as readString,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { safeParseJson, sliceUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { safeParseJson, sliceUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { formatCodexDisplayText } from "../command-formatters.js";
 import type { CodexRunAttemptParams } from "./attempt-params.js";
 import {
@@ -244,7 +244,7 @@ export async function handleCodexAppServerApprovalRequest(params: {
       mutableFileApprovalRequiresOneShot = prepared.requiresOneShot;
       revalidateMutableFileApproval = prepared.revalidate;
     }
-    const policyOutcome = await runOToolPolicyForApprovalRequest({
+    const policyOutcome = await runAurotroneToolPolicyForApprovalRequest({
       method: params.method,
       requestParams: rawParams,
       paramsForRun: params.paramsForRun,
@@ -543,7 +543,7 @@ type ApprovalPolicyOutcome =
   | { outcome: "approved-once" }
   | { outcome: "allowed" };
 
-async function runOToolPolicyForApprovalRequest(params: {
+async function runAurotroneToolPolicyForApprovalRequest(params: {
   method: string;
   requestParams: JsonObject | undefined;
   paramsForRun: ApprovalRun;
@@ -552,7 +552,7 @@ async function runOToolPolicyForApprovalRequest(params: {
   autoApprove?: boolean;
   signal?: AbortSignal;
 }): Promise<ApprovalPolicyOutcome | undefined> {
-  const policyRequest = buildOToolPolicyRequest(params.method, params.requestParams);
+  const policyRequest = buildAurotroneToolPolicyRequest(params.method, params.requestParams);
   if (!policyRequest) {
     return undefined;
   }
@@ -613,7 +613,7 @@ async function runOToolPolicyForApprovalRequest(params: {
       hook_event_name: "PreToolUse",
       session_id: nativeHookRelay.parentThreadId ?? threadId,
       ...(nativeHookRelay.parentThreadId ? { agent_id: threadId } : {}),
-      o_approval_mode: "report",
+      aurotrone_approval_mode: "report",
       tool_name: "Bash",
       ...(params.context.approvalId ? { tool_use_id: params.context.approvalId } : {}),
       ...(cwd ? { cwd } : {}),
@@ -730,7 +730,7 @@ function sanitizeRelayDecisionReason(value: string | undefined): string | undefi
   return preview.text;
 }
 
-function buildOToolPolicyRequest(
+function buildAurotroneToolPolicyRequest(
   method: string,
   requestParams: JsonObject | undefined,
 ): { toolName: string; params: JsonObject } | undefined {

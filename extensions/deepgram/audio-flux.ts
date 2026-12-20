@@ -1,18 +1,18 @@
 import { open } from "node:fs/promises";
-import { resolveFfmpegBin } from "o/plugin-sdk/media-ffmpeg";
+import { resolveFfmpegBin } from "aurotrone/plugin-sdk/media-ffmpeg";
 import type {
   AudioTranscriptionRequest,
   AudioTranscriptionResult,
-} from "o/plugin-sdk/media-understanding";
-import { runCommandBuffered } from "o/plugin-sdk/process-runtime";
+} from "aurotrone/plugin-sdk/media-understanding";
+import { runCommandBuffered } from "aurotrone/plugin-sdk/process-runtime";
 import {
   createProviderOperationDeadline,
   createProviderOperationTimeoutResolver,
   openProviderWebSocket,
   redactProviderResponseErrorText,
-} from "o/plugin-sdk/provider-http";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { resolvePreferredOTmpDir, tempWorkspace } from "o/plugin-sdk/temp-path";
+} from "aurotrone/plugin-sdk/provider-http";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { resolvePreferredAurotroneTmpDir, tempWorkspace } from "aurotrone/plugin-sdk/temp-path";
 import { setDeepgramQueryParam } from "./audio-query.js";
 
 const DEEPGRAM_FLUX_SAMPLE_RATE = 16_000;
@@ -93,7 +93,7 @@ export async function transcribeDeepgramFluxAudio(params: {
     defaultTimeoutMs: params.request.timeoutMs,
   });
   await using workspace = await tempWorkspace({
-    rootDir: resolvePreferredOTmpDir(),
+    rootDir: resolvePreferredAurotroneTmpDir(),
     prefix: "audio-transcription-",
   });
   const pcmPath = workspace.path("audio.pcm");

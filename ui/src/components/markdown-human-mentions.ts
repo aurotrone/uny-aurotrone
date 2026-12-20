@@ -20,7 +20,7 @@ export function prepareMarkdownHumanMentions(
   let serial = 0;
   let prefix: string;
   do {
-    prefix = "ohumanmention" + serial++ + "x";
+    prefix = "aurotronehumanmention" + serial++ + "x";
   } while (referenceSource.includes(normalizeReference(prefix)));
   let cursor = 0;
   let masked = "";
@@ -148,7 +148,7 @@ export function installMarkdownHumanMentions(parser: MarkdownIt): void {
     const token = tokens[index];
     const profileId = token?.attrGet("profile-id");
     return token && typeof profileId === "string" && profileId
-      ? `<o-person-reference profile-id="${escapeHtml(profileId)}" label="${escapeHtml(token.content)}">${escapeHtml(token.content)}</o-person-reference>`
+      ? `<aurotrone-person-reference profile-id="${escapeHtml(profileId)}" label="${escapeHtml(token.content)}">${escapeHtml(token.content)}</aurotrone-person-reference>`
       : "";
   };
 }

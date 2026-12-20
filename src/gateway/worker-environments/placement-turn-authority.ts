@@ -7,8 +7,8 @@ import type { DatabasePathIdentity } from "../../infra/sqlite-worker-identity.js
 import type { SqliteWorkerOperationSettlement } from "../../infra/sqlite-worker-operation-settlement.js";
 import { freezeJsonSnapshot } from "../../shared/immutable-data.js";
 import { registerListener } from "../../shared/listeners.js";
-import { requireOStateDatabaseIdentity } from "../../state/o-state-db-cache.js";
-import { captureOStateReadContext } from "../../state/o-state-worker-context.js";
+import { requireAurotroneStateDatabaseIdentity } from "../../state/aurotrone-state-db-cache.js";
+import { captureAurotroneStateReadContext } from "../../state/aurotrone-state-worker-context.js";
 import {
   closePlacementAuthorityOwner as closeOwner,
   notifyPlacementClaimRevoked as notifyRevoked,
@@ -189,7 +189,7 @@ function commitChange(owner: PlacementAuthorityOwner, change: ClaimChange, seque
 }
 
 function capturePlacementObservation(pathname: string, sessionId?: string) {
-  const context = captureOStateReadContext(pathname);
+  const context = captureAurotroneStateReadContext(pathname);
   const owner = ownerFor(context.admission.identity);
   const observation = { revoked: false, indeterminate: false };
   const observations = owner.observations.get(sessionId) ?? new Set<typeof observation>();
@@ -303,7 +303,7 @@ export async function prepareSessionPlacementRead(
 }
 
 function stageChange(db: EngineConnection, change: ClaimChange): void {
-  const owner = ownerFor(requireOStateDatabaseIdentity({ db }));
+  const owner = ownerFor(requireAurotroneStateDatabaseIdentity({ db }));
   if (
     !stageSqliteTransactionState(db, {
       stage() {
@@ -460,7 +460,7 @@ export async function preparePlacementWorkspaceResultAuthority(
     pendingResults: ReadonlyMap<string, WorkerWorkspacePendingResult>;
   }>,
 ): Promise<void> {
-  const context = captureOStateReadContext(pathname);
+  const context = captureAurotroneStateReadContext(pathname);
   const identity = context.admission.identity;
   const owner = ownerFor(identity);
   const claim = structuredClone(requestedClaim);
@@ -644,7 +644,7 @@ export async function preparePlacementTurnClaimAuthority(
     sessionIds: readonly string[],
   ) => Promise<{ placements: ReadonlyMap<string, WorkerSessionTurnClaimFacts> }>,
 ): Promise<PlacementTurnClaimAuthority> {
-  const context = captureOStateReadContext(pathname);
+  const context = captureAurotroneStateReadContext(pathname);
   const owner = ownerFor(context.admission.identity);
   const claim = structuredClone(requestedClaim);
   claim.sessionId = required(claim.sessionId, "session id");

@@ -17,7 +17,7 @@ final class GatewayChildSupervisor {
 
         var arguments: [String] {
             [
-                self.packageRoot.appendingPathComponent("o.mjs").path,
+                self.packageRoot.appendingPathComponent("aurotrone.mjs").path,
                 "gateway",
                 "run",
                 "--port",

@@ -1,4 +1,4 @@
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { recordOccurrence } from "./claim-occurrence.js";
 import type { LoadedRecord } from "./model.js";
 import type { GateEntry } from "./recall-gate.js";

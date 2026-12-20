@@ -1,6 +1,6 @@
 import { useAttachmentTestTransport } from "./attachments/transport.test-support.js";
 const installAttachmentTestTransport = useAttachmentTestTransport();
-import { resolveRequestUrl } from "o/plugin-sdk/request-url";
+import { resolveRequestUrl } from "aurotrone/plugin-sdk/request-url";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { PluginRuntime } from "../runtime-api.js";
 import {

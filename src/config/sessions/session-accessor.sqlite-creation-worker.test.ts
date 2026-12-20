@@ -21,19 +21,19 @@ import {
 import { withPluginRuntimeRegistryScope } from "../../plugins/runtime/gateway-request-scope.js";
 import { onSessionIdentityMutation } from "../../sessions/session-lifecycle-events.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import { readOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
-import { createODatabaseMaintenanceScope } from "../../state/o-state-db-async-lifecycle.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
+import { createAurotroneDatabaseMaintenanceScope } from "../../state/aurotrone-state-db-async-lifecycle.js";
 import { createSessionRepositoryWorkspaceStore } from "../../state/session-repository-workspaces.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import {
   createSessionEntryWithTranscript as createEntry,
@@ -62,9 +62,9 @@ import { listSessionMembersInDatabase } from "./session-sharing-store.kernel.js"
 import { addSessionMember } from "./session-sharing-store.native.js";
 import type { InternalSessionEntry as SessionEntry } from "./types.js";
 
-const it = baseIt.extend<{ state: OTestState }>({
+const it = baseIt.extend<{ state: AurotroneTestState }>({
   state: [
-    async ({ task: _task }, use) => withOTestState({ scenario: "minimal" }, use),
+    async ({ task: _task }, use) => withAurotroneTestState({ scenario: "minimal" }, use),
     { auto: true },
   ],
 });
@@ -116,7 +116,7 @@ function seedAlias(
 }
 
 function creationFixture(sessionKey: string) {
-  const database = openOAgentDatabase({ agentId: "main" });
+  const database = openAurotroneAgentDatabase({ agentId: "main" });
   return {
     database,
     sessionKey,
@@ -133,12 +133,12 @@ it.for([false, true])(
   "prepares a new custom-store suffix only while absent (appeared=%s)",
   async (appeared, { state }) => {
     const storePath = state.statePath("custom", "sessions.json");
-    const basePath = path.join(path.dirname(storePath), "o-agent.sqlite");
-    const suffixPath = path.join(path.dirname(storePath), "o-agent.ops.sqlite");
+    const basePath = path.join(path.dirname(storePath), "aurotrone-agent.sqlite");
+    const suffixPath = path.join(path.dirname(storePath), "aurotrone-agent.ops.sqlite");
     const templatePath = state.statePath("ops-template.sqlite");
-    openOAgentDatabase({ agentId: "main", path: basePath });
-    openOAgentDatabase({ agentId: "ops", path: templatePath });
-    await closeOAgentDatabasesAsync();
+    openAurotroneAgentDatabase({ agentId: "main", path: basePath });
+    openAurotroneAgentDatabase({ agentId: "ops", path: templatePath });
+    await closeAurotroneAgentDatabasesAsync();
     const existingBytes = await fs.readFile(templatePath);
     const ready = createDeferred();
     await using preparation = prepareDatabases(
@@ -174,8 +174,8 @@ it.for([false, true])(
 it("creates through an admitted store alias with prepared facts and atomic ownership", async ({
   state,
 }) => {
-  const database = openOAgentDatabase({ agentId: "main" });
-  const databaseIdentity = readOAgentDatabaseIdentity(database).identity;
+  const database = openAurotroneAgentDatabase({ agentId: "main" });
+  const databaseIdentity = readAurotroneAgentDatabaseIdentity(database).identity;
   assert(typeof databaseIdentity === "string", "Expected a durable session database identity");
   const key = "agent:main:creation-worker";
   const alias = state.path("agent-alias");
@@ -195,7 +195,7 @@ it("creates through an admitted store alias with prepared facts and atomic owner
     allowMissing: true,
   });
   let assertCreation: () => void = unboundCreation;
-  runOAgentWriteTransaction(
+  runAurotroneAgentWriteTransaction(
     (db) => {
       writeSessionEntry(db, "agent:main:sibling", {
         sessionId: "sibling",
@@ -322,7 +322,7 @@ it("creates through an admitted store alias with prepared facts and atomic owner
 it.for(["replaced", "closed"] as const)(
   "rejects a %s creation owner after asynchronous preparation",
   async (kind, { state }) => {
-    const database = openOAgentDatabase({ agentId: "main" });
+    const database = openAurotroneAgentDatabase({ agentId: "main" });
     const sessionKey = "agent:main:stale-creation";
     const alias = state.path("agent-alias");
     await fs.symlink(path.dirname(database.path), alias, "junction");
@@ -341,7 +341,7 @@ it.for(["replaced", "closed"] as const)(
             await Promise.resolve();
             assertCreation();
             if (kind === "closed") {
-              closing = closeOAgentDatabaseByPathAsync(storePath);
+              closing = closeAurotroneAgentDatabaseByPathAsync(storePath);
             } else {
               const replacement = state.path("replacement");
               await fs.mkdir(replacement);
@@ -399,14 +399,14 @@ it.each(["maintenance", "alias replacement"] as const)(
           ? "agent:main:native-maintenance"
           : "agent:main:signal:group:NativeReplacement",
     };
-    const database = openOAgentDatabase(toDatabaseOptions(resolveSqliteScope(scope)));
+    const database = openAurotroneAgentDatabase(toDatabaseOptions(resolveSqliteScope(scope)));
     const alias = scope.sessionKey.toLowerCase();
     const oldSessionId = "native-replaced-session";
     if (kind === "alias replacement") {
       seedAlias(database, scope.sessionKey, { sessionId: oldSessionId, updatedAt: 1 }, "/old");
     }
     const schemaLease = acquireStateDatabaseSchemaLease(database.path);
-    const maintenance = createODatabaseMaintenanceScope({
+    const maintenance = createAurotroneDatabaseMaintenanceScope({
       schemaMaintenance: true,
       assertOwnerCurrent: () => schemaLease.assertCurrent(),
       assertDatabaseAccess: schemaLease.assertDatabaseAccess,
@@ -444,7 +444,7 @@ it.each(["maintenance", "alias replacement"] as const)(
 );
 
 it("adopts admitted Signal history and collaboration without host SQL, preserving a case-distinct Matrix sibling", async () => {
-  const database = openOAgentDatabase({ agentId: "main" });
+  const database = openAurotroneAgentDatabase({ agentId: "main" });
   const sessionKey = "agent:main:signal:group:AbC";
   const alias = sessionKey.toLowerCase();
   const scope = { agentId: "main", storePath: database.path, sessionKey: alias };
@@ -466,7 +466,7 @@ it("adopts admitted Signal history and collaboration without host SQL, preservin
   recordSessionParticipant(scope, { identity: { type: "agent", id: "peer" }, promptedAt: 1 });
   addSessionMember(scope, { identityId: "member", addedBy: "creator", addedAt: 1 });
   const transcript = transcriptRows(database, original.sessionId);
-  const identity = readOAgentDatabaseIdentity(database).identity;
+  const identity = readAurotroneAgentDatabaseIdentity(database).identity;
   assert(typeof identity === "string", "Expected durable alias fixture");
   const sharing = retainPreparedSessionSharingFacts({
     databaseIdentity: "file:" + identity,
@@ -781,11 +781,11 @@ it("rolls back a failed fresh entry and recovers a previously committed standalo
   ensureTranscriptHeader(database, { ...scope, sessionId: "failed-create" }, "/old-process");
   const header = transcriptRows(database, "failed-create");
   expect(header).toHaveLength(1);
-  await closeOAgentDatabaseByPathAsync(database.path);
+  await closeAurotroneAgentDatabaseByPathAsync(database.path);
   expect(
     (await createEntry(scope, () => accepted({ sessionId: "failed-create", updatedAt: 2 }))).ok,
   ).toBe(true);
-  const reopened = openOAgentDatabase({ agentId: "main", path: database.path });
+  const reopened = openAurotroneAgentDatabase({ agentId: "main", path: database.path });
   expect(transcriptRows(reopened, "failed-create")).toEqual(header);
   expect(readEntry(reopened, sessionKey)?.entry.sessionId).toBe("failed-create");
 });

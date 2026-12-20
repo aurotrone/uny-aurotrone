@@ -13,7 +13,7 @@ import {
   upsertSessionEntryCore,
   patchSessionEntryCore,
 } from "../../src/config/sessions/session-accessor.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import { captureGatewayAuthPolicy } from "../../src/gateway/auth-policy.js";
 import {
   createCoreGatewayMethodDescriptors,
@@ -57,7 +57,7 @@ import { bindPluginToolCallbacks } from "../../src/plugins/tool-factory-runtime.
 import { setPluginToolMeta } from "../../src/plugins/tool-metadata.js";
 import { drainGlobalSingletonLifecycleState } from "../../src/shared/global-singleton.js";
 import { setCanonicalUserProfileRole } from "../../src/state/user-profile-writes.js";
-import { withOTestState } from "../../src/test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../src/test-utils/aurotrone-test-state.js";
 
 const compareJobIds = (left: string, right: string) => left.localeCompare(right);
 
@@ -66,19 +66,19 @@ afterEach(() => drainGlobalSingletonLifecycleState());
 it.each(["policy", "router-refusal", "host-abort"] as const)(
   "fences the real research tool-to-provider route: %s",
   async (scenario) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       clearPluginLoaderCache();
       resetPluginRuntimeStateForTest();
-      const loadSource = pluginLoader.loadOPluginsAsync;
+      const loadSource = pluginLoader.loadAurotronePluginsAsync;
       const sourceLoader = vi
-        .spyOn(pluginLoader, "loadOPluginsAsync")
+        .spyOn(pluginLoader, "loadAurotronePluginsAsync")
         .mockImplementation((options) =>
           loadSource({ ...options, preferBuiltPluginArtifacts: false }),
         );
       const sessionKey = "agent:main:dashboard:research-route";
       const sessionId = "research-route-generation";
       const storePath = state.path("sessions.json");
-      let cfg: OConfig = {
+      let cfg: AurotroneConfig = {
         agents: { defaults: { workspace: state.workspaceDir }, entries: { main: {} } },
         session: { store: storePath },
         plugins: {
@@ -401,18 +401,18 @@ it.each(["policy", "router-refusal", "host-abort"] as const)(
 );
 
 it("admits browser research through the real Gateway session gate, recovers acceptance, and denies cross-session/reset reads", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     clearPluginLoaderCache();
     resetPluginRuntimeStateForTest();
-    const loadSource = pluginLoader.loadOPluginsAsync;
+    const loadSource = pluginLoader.loadAurotronePluginsAsync;
     const sourceLoader = vi
-      .spyOn(pluginLoader, "loadOPluginsAsync")
+      .spyOn(pluginLoader, "loadAurotronePluginsAsync")
       .mockImplementation((options) =>
         loadSource({ ...options, preferBuiltPluginArtifacts: false }),
       );
     const sessionKey = "agent:main:dashboard:research-ui";
     const storePath = state.path("sessions.json");
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { defaults: { workspace: state.workspaceDir }, entries: { main: {} } },
       session: { store: storePath },
       gateway: {
@@ -459,7 +459,7 @@ it("admits browser research through the real Gateway session gate, recovers acce
         ),
       };
       current.authPolicy = captureGatewayAuthPolicy(cfg, { role: "operator", authMethod: "token" });
-      current.connect.client.id = "o-control-ui";
+      current.connect.client.id = "aurotrone-control-ui";
       current.connect.client.mode = "ui";
       return current;
     };

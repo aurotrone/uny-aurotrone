@@ -6,7 +6,7 @@ import {
   resolveSessionTranscriptRuntimeTarget,
 } from "../../config/sessions/session-accessor.js";
 import { resolveChatHistoryPageCursors } from "../../gateway/chat-history-page-cursor.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { SessionManager } from "../sessions/session-manager.js";
 import { makeAssistantMessageFixture } from "../test-helpers/assistant-message-fixtures.js";
 import { createEmbeddedCallGateway } from "./embedded-gateway-stub.js";
@@ -18,7 +18,7 @@ import {
 } from "./sessions-history-tool.test-support.js";
 
 it("keeps recorded command outcomes and rejects a differently named shell result", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const config = await captureRuntimeConfigAsyncReader()();
     const scope = { agentId: "main", sessionKey: "agent:main:main", sessionId: "command-outcomes" };
     await replaceSessionEntry(scope, { sessionId: scope.sessionId, updatedAt: 1 });
@@ -39,7 +39,7 @@ it("keeps recorded command outcomes and rejects a differently named shell result
       { id: "failure", details: { exitCode: 143, exitReason: "exit" } },
       { id: "mismatch", resultName: "bash", details: { exitCode: 7, exitReason: "exit" } },
       { id: "spelling", resultName: "Exec", details: { exitCode: 7, exitReason: "exit" } },
-      { id: "transport", callName: "mcp__o__exec", details: { exitCode: 0 } },
+      { id: "transport", callName: "mcp__aurotrone__exec", details: { exitCode: 0 } },
     ];
     const messageId = await manager.appendMessageAsync(
       makeAssistantMessageFixture({
@@ -105,7 +105,7 @@ it("keeps recorded command outcomes and rejects a differently named shell result
 });
 
 it("seeks older whole activity pages across sparse stored rows, split receipts and appends", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const config = await captureRuntimeConfigAsyncReader()();
     const scope = { agentId: "main", sessionKey: "agent:main:main", sessionId: "seek-activity" };
     await replaceSessionEntry(scope, { sessionId: scope.sessionId, updatedAt: 1 });
@@ -238,7 +238,7 @@ it("seeks older whole activity pages across sparse stored rows, split receipts a
 });
 
 it("returns the last fitting stored window before an overflowing patch and charges retries", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const config = await captureRuntimeConfigAsyncReader()();
     const scope = { agentId: "main", sessionKey: "agent:main:main", sessionId: "seek-bytes" };
     await replaceSessionEntry(scope, { sessionId: scope.sessionId, updatedAt: 1 });
@@ -325,7 +325,7 @@ it("returns the last fitting stored window before an overflowing patch and charg
 });
 
 it("recovers bounded text and pages stored rows through the embedded history adapter", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const config = await captureRuntimeConfigAsyncReader()();
     const scope = { agentId: "main", sessionKey: "agent:main:main", sessionId: "embedded-history" };
     await replaceSessionEntry(scope, { sessionId: scope.sessionId, updatedAt: 1 });
@@ -407,7 +407,7 @@ it("recovers bounded text and pages stored rows through the embedded history ada
 });
 
 it("recovers every fragment once across a byte boundary and an intervening append", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const config = await captureRuntimeConfigAsyncReader()();
     const scope = { agentId: "main", sessionKey: "agent:main:main", sessionId: "history-paging" };
     await replaceSessionEntry(scope, { sessionId: scope.sessionId, updatedAt: 1 });
@@ -479,7 +479,7 @@ it("recovers every fragment once across a byte boundary and an intervening appen
 });
 
 it("recovers split shell output from a bounded anchored reread, never from an orphan exec result", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const config = await captureRuntimeConfigAsyncReader()();
     const scope = { agentId: "main", sessionKey: "agent:main:main", sessionId: "split-exec" };
     await replaceSessionEntry(scope, { sessionId: scope.sessionId, updatedAt: 1 });

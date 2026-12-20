@@ -2,7 +2,7 @@ import path from "node:path";
 import type {
   EmbeddingProviderAdapter,
   EmbeddingProviderCreateOptions,
-} from "o/plugin-sdk/embedding-providers";
+} from "aurotrone/plugin-sdk/embedding-providers";
 import {
   DEFAULT_LLAMA_CPP_EMBEDDING_MODEL,
   LLAMA_CPP_PROVIDER_ID,

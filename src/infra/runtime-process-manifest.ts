@@ -22,7 +22,7 @@ export function createRuntimeProcessEntrypoints(currentModuleUrl: string) {
     launchAgentOperatorDisable: runtimeProcessEntrypoint("daemon/launchd-operator-disable.worker"),
     daemonRuntimeProbe: runtimeProcessEntrypoint("infra/daemon-runtime-probe.entry"),
     pluginToolsServe: runtimeProcessEntrypoint("mcp/plugin-tools-serve"),
-    oToolsServe: runtimeProcessEntrypoint("mcp/o-tools-serve"),
+    aurotroneToolsServe: runtimeProcessEntrypoint("mcp/aurotrone-tools-serve"),
     mcpLoopbackStdioBridge: runtimeProcessEntrypoint("mcp/loopback-stdio-bridge"),
     repositoryPublicationRestore: loaderFreeEntrypoint(
       "gateway/repository-publication-restore.generated.worker",
@@ -54,7 +54,7 @@ export function createRuntimeProcessEntrypoints(currentModuleUrl: string) {
     stallObserver: runtimeProcessEntrypoint("logging/diagnostic-stall-observer.worker"),
     fileLog: runtimeProcessEntrypoint("logging/logger-file.worker"),
     systemCaWarmup: runtimeProcessEntrypoint("gateway/system-ca-warmup.worker"),
-    oIdTunnel: runtimeProcessEntrypoint("gateway/o-id/tunnel-child/entry"),
+    aurotroneIdTunnel: runtimeProcessEntrypoint("gateway/aurotrone-id/tunnel-child/entry"),
     shutdownHardExit: loaderFreeEntrypoint("cli/gateway-cli/shutdown-hard-exit.worker"),
     packageIntegrityHasher: runtimeProcessEntrypoint(
       "infra/package-update-integrity-hasher.worker",
@@ -91,7 +91,7 @@ export function createRuntimeProcessEntrypoints(currentModuleUrl: string) {
     secretEgressProxy: runtimeProcessEntrypoint("secrets/egress-proxy/proxy.worker"),
     codeModeNode: runtimeProcessEntrypoint("agents/code-mode-node.worker"),
     cronReadOnly: runtimeProcessEntrypoint("cron/store/read-only.worker"),
-    stateRead: runtimeProcessEntrypoint("state/o-state-read.worker"),
+    stateRead: runtimeProcessEntrypoint("state/aurotrone-state-read.worker"),
     workerNativeLifecycle: runtimeProcessEntrypoint("infra/worker-native-lifecycle.worker"),
     sharedWorkerHost: runtimeProcessEntrypoint("infra/shared-worker-host.worker"),
     spawnBroker: runtimeProcessEntrypoint("process/spawn-broker/worker"),
@@ -114,7 +114,7 @@ export function createRuntimeProcessEntrypoints(currentModuleUrl: string) {
     gitPackCleanup: runtimeProcessEntrypoint("agents/worktrees/git-pack-cleanup.worker"),
     fsSafeCopy: runtimeProcessEntrypoint("infra/fs-safe-copy.worker"),
     execRealpath: runtimeProcessEntrypoint("infra/exec-realpath.worker"),
-    sharedStateStore: runtimeProcessEntrypoint("state/o-state.worker"),
+    sharedStateStore: runtimeProcessEntrypoint("state/aurotrone-state.worker"),
     clientCredentials: runtimeProcessEntrypoint("infra/client-credential.worker"),
     secretFileRead: runtimeProcessEntrypoint("infra/secret-file-read.worker"),
     ttsPreferences: runtimeProcessEntrypoint("tts/tts-settings-write.worker"),
@@ -130,7 +130,7 @@ export function createRuntimeProcessEntrypoints(currentModuleUrl: string) {
     pluginGenerationPreparation: runtimeProcessEntrypoint(
       "plugins/plugin-generation-preparation.worker",
     ),
-    agentDatabaseExecution: runtimeProcessEntrypoint("state/o-agent-execution.worker"),
+    agentDatabaseExecution: runtimeProcessEntrypoint("state/aurotrone-agent-execution.worker"),
     workspaceMemory: runtimeProcessEntrypoint(
       "worker/memory-worker-entry",
       "agents/workspace-memory.worker",
@@ -160,7 +160,7 @@ export function createRuntimeProcessEntrypoints(currentModuleUrl: string) {
     sqliteStore: runtimeProcessEntrypoint("infra/sqlite-store.worker"),
     sqliteWriterAdmission: runtimeProcessEntrypoint("infra/sqlite-writer-admission.worker"),
     agentSchemaInspection: runtimeProcessEntrypoint(
-      "state/o-agent-schema-inspection.worker",
+      "state/aurotrone-agent-schema-inspection.worker",
     ),
     stateMigrationSnapshot: runtimeProcessEntrypoint("infra/state-migrations.snapshot.worker"),
     githubExec: runtimeProcessEntrypoint("agents/github-exec-launcher"),
@@ -188,9 +188,9 @@ export function createRuntimeProcessEntrypoints(currentModuleUrl: string) {
     updateCandidateState: runtimeProcessEntrypoint("infra/update-candidate-state.worker"),
     doctorLint: runtimeProcessEntrypoint("commands/doctor-lint.worker"),
     doctor: runtimeProcessEntrypoint("commands/doctor.worker"),
-    databaseVerify: runtimeProcessEntrypoint("state/o-database-verify.worker"),
-    stateOwnership: runtimeProcessEntrypoint("state/o-state-ownership.worker"),
-    stateLeaseHeartbeat: runtimeProcessEntrypoint("state/o-state-lease-heartbeat.worker"),
+    databaseVerify: runtimeProcessEntrypoint("state/aurotrone-database-verify.worker"),
+    stateOwnership: runtimeProcessEntrypoint("state/aurotrone-state-ownership.worker"),
+    stateLeaseHeartbeat: runtimeProcessEntrypoint("state/aurotrone-state-lease-heartbeat.worker"),
     gatewayStateOwnerHeartbeat: runtimeProcessEntrypoint(
       "infra/gateway-state-owner-heartbeat.worker",
     ),
@@ -513,7 +513,7 @@ export const runtimeProcessDeployManifest = {
     source: "src/worker/worker-deploy-sqlite-source-revision.ts",
     split: false,
   },
-  "o-state-read.worker": { source: "src/worker/worker-deploy-state-read.ts", split: true },
+  "aurotrone-state-read.worker": { source: "src/worker/worker-deploy-state-read.ts", split: true },
   "worker-native-lifecycle.worker": {
     source: "src/infra/worker-native-lifecycle.worker.ts",
     split: false,
@@ -546,7 +546,7 @@ export const runtimeProcessSealedManifest = {
     entries: [
       ["clientCredentials", "client-credential.worker"],
       ["codeModeNode", "code-mode-node.worker"],
-      ["stateRead", "o-state-read.worker"],
+      ["stateRead", "aurotrone-state-read.worker"],
       ["workerNativeLifecycle", "worker-native-lifecycle.worker"],
       ["fileLog", "file-log.worker"],
       ["fileToolPlanning", "file-tool-planning.worker"],
@@ -600,7 +600,7 @@ export const runtimeProcessExternalPackageEntrypoints = {
   sourceUiBuild: "scripts/ui.js",
   sourcePluginMetadata: "scripts/copy-bundled-plugin-metadata.mjs",
   sourceRunner: "scripts/run-node.mjs",
-  cliLauncher: "o.mjs",
+  cliLauncher: "aurotrone.mjs",
   gatewayIndex: "dist/index.js",
   gatewayIndexModule: "dist/index.mjs",
   gatewayEntry: "dist/entry.js",
@@ -619,7 +619,7 @@ export const runtimeProcessGatewayEntrypointNames = [
 
 const standaloneModulePaths = [
   "../runtime-process-scripts.generated.mjs",
-  "../o.mjs",
+  "../aurotrone.mjs",
   "../node-compile-cache.mjs",
   "../runtime-process-bootstrap.generated.mjs",
   "tooling/managed-memory-launcher.js",

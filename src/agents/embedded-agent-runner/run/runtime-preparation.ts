@@ -324,7 +324,7 @@ export async function prepareEmbeddedRunTransport(input: {
   const pluginHarnessHasPreparedApiKeyAttempt = preparedAuthAttempts.some(
     (attempt) => attempt.plan.modelRoute?.authRequirement === "api-key",
   );
-  const pluginHarnessNeedsOAuthBootstrap =
+  const pluginHarnessNeedsAurotroneAuthBootstrap =
     pluginHarnessOwnsTransport &&
     (preparedApiKeyRoute ||
       (!pluginHarnessOwnsAuthBootstrap &&
@@ -488,7 +488,7 @@ export async function prepareEmbeddedRunTransport(input: {
       ? advancePluginHarnessAuthAttempt
       : authController.advanceAuthProfile;
 
-    if (!pluginHarnessOwnsTransport || pluginHarnessNeedsOAuthBootstrap) {
+    if (!pluginHarnessOwnsTransport || pluginHarnessNeedsAurotroneAuthBootstrap) {
       await authController.initializeAuthProfile();
     } else if (forwardedPluginHarnessProfileId) {
       const initialAttempt = preparedAuthAttempts[authState.profileIndex];

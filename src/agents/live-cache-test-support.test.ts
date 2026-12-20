@@ -7,7 +7,7 @@ import {
   resetConfigRuntimeState,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import { discoverAuthStorageFacts } from "./agent-model-discovery.js";
 import { resolveLiveCacheProviderPool } from "./live-cache-regression-policy.js";
 
@@ -21,7 +21,7 @@ vi.mock("./embedded-agent-runner/model.js", () => ({ resolveModelAsync: vi.fn() 
 
 const dirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     resetConfigRuntimeState();
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
@@ -32,7 +32,7 @@ const dirs = useAutoCleanupTempDirTracker((cleanup) =>
 it.each(["cold", "prepared"] as const)(
   "prepares a %s config before live-cache credential discovery",
   async (state) => {
-    const home = dirs.make("o-live-cache-config-");
+    const home = dirs.make("aurotrone-live-cache-config-");
     const bundled = path.join(home, "bundled");
     fs.mkdirSync(bundled);
     const configPath = path.join(home, "aurotrone.json");

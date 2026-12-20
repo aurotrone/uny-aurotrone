@@ -2,17 +2,17 @@ import {
   embeddedAgentLog,
   type EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams,
   type MessagingToolSend,
-} from "o/plugin-sdk/agent-harness-runtime";
-import type { AgentHarnessToolResultTelemetry } from "o/plugin-sdk/agent-harness-tool-runtime";
-import type { RemoteWorkspaceFileReader } from "o/plugin-sdk/file-access-runtime";
-import { generatedImageAssetFromBase64 } from "o/plugin-sdk/image-generation";
-import { resolveGeneratedMediaMaxBytes } from "o/plugin-sdk/media-generation-runtime";
-import { estimateBase64DecodedBytes } from "o/plugin-sdk/media-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { AgentHarnessToolResultTelemetry } from "aurotrone/plugin-sdk/agent-harness-tool-runtime";
+import type { RemoteWorkspaceFileReader } from "aurotrone/plugin-sdk/file-access-runtime";
+import { generatedImageAssetFromBase64 } from "aurotrone/plugin-sdk/image-generation";
+import { resolveGeneratedMediaMaxBytes } from "aurotrone/plugin-sdk/media-generation-runtime";
+import { estimateBase64DecodedBytes } from "aurotrone/plugin-sdk/media-runtime";
 import {
   normalizeMediaReferenceForComparison,
   saveMediaBuffer,
-} from "o/plugin-sdk/media-store";
-import { readStringField as readString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/media-store";
+import { readStringField as readString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { CodexThreadItem, JsonObject } from "./protocol.js";
 
 const GENERATED_IMAGE_MEDIA_SUBDIR = "tool-image-generation";

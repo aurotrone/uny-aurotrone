@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { writeJsonFile } from "../../test/helpers/temp-repo.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 
 export function writeCohortPackage(
@@ -15,7 +15,7 @@ export function writeCohortPackage(
     version: "1.0.0",
     aurotrone: { extensions: entries.map((entry) => `./${entry}.js`) },
   });
-  writeJsonFile(path.join(directory, "o.plugin.json"), {
+  writeJsonFile(path.join(directory, "aurotrone.plugin.json"), {
     id,
     configSchema: { type: "object" },
   });
@@ -45,7 +45,7 @@ export function createCohortEnv(root: string, registry?: string) {
 
 export function cohortConfig(
   installs: Record<string, PluginInstallRecord>,
-  plugins: Omit<NonNullable<OConfig["plugins"]>, "installs"> = {},
+  plugins: Omit<NonNullable<AurotroneConfig["plugins"]>, "installs"> = {},
 ) {
   return { plugins: { ...plugins, installs } };
 }

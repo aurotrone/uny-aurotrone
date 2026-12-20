@@ -19,8 +19,8 @@ it.for(["independent", "preload", "env"] as const)(
   "launcher exit preserves independent migration or settles %s maintenance",
   async (transport, { signal }) => {
     const bound = transport !== "independent";
-    const root = dirs.make("o-parent-lifetime-");
-    const databasePath = path.join(root, "state", "o.sqlite");
+    const root = dirs.make("aurotrone-parent-lifetime-");
+    const databasePath = path.join(root, "state", "aurotrone.sqlite");
     fs.mkdirSync(path.dirname(databasePath), { recursive: true });
     const ownerUrl = resolveRuntimeWorkerUrl(stateNativeProcessEntrypoints.gatewayStateOwner);
     const source = `

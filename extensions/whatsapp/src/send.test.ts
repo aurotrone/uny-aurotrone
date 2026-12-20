@@ -1,5 +1,5 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { PlatformMessageNotDispatchedError } from "o/plugin-sdk/error-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createAcceptedWhatsAppSendResult } from "./inbound/send-result.test-helper.js";
 import type { ActiveWebListener } from "./inbound/types.js";
@@ -18,7 +18,7 @@ let sendPollWhatsApp: typeof import("./send.js").sendPollWhatsApp;
 let sendReactionWhatsApp: typeof import("./send.js").sendReactionWhatsApp;
 let sendTypingWhatsApp: typeof import("./send.js").sendTypingWhatsApp;
 
-const WHATSAPP_TEST_CFG: OConfig = { channels: { whatsapp: {} } };
+const WHATSAPP_TEST_CFG: AurotroneConfig = { channels: { whatsapp: {} } };
 
 vi.mock("./connection-controller-runtime-context.js", async () => {
   const actual = await vi.importActual<typeof import("./connection-controller-runtime-context.js")>(
@@ -41,9 +41,9 @@ vi.mock("./connection-controller-runtime-context.js", async () => {
   };
 });
 
-vi.mock("o/plugin-sdk/outbound-media", async () => {
-  const actual = await vi.importActual<typeof import("o/plugin-sdk/outbound-media")>(
-    "o/plugin-sdk/outbound-media",
+vi.mock("aurotrone/plugin-sdk/outbound-media", async () => {
+  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/outbound-media")>(
+    "aurotrone/plugin-sdk/outbound-media",
   );
   return {
     ...actual,
@@ -51,9 +51,9 @@ vi.mock("o/plugin-sdk/outbound-media", async () => {
   };
 });
 
-vi.mock("o/plugin-sdk/media-runtime", async () => {
-  const actual = await vi.importActual<typeof import("o/plugin-sdk/media-runtime")>(
-    "o/plugin-sdk/media-runtime",
+vi.mock("aurotrone/plugin-sdk/media-runtime", async () => {
+  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/media-runtime")>(
+    "aurotrone/plugin-sdk/media-runtime",
   );
   return {
     ...actual,
@@ -434,7 +434,7 @@ describe("web outbound", () => {
     hoisted.controllerListeners.set("work", listener());
     media(Buffer.from("img"), "image/jpeg", "image");
 
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       channels: { whatsapp: { mediaMaxMb: 25, accounts: { work: { mediaMaxMb: 100 } } } },
     };
 

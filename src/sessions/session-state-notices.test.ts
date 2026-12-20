@@ -29,7 +29,7 @@ vi.mock("../shared/global-singleton.js", async (importOriginal) => {
   return {
     ...actual,
     resolveGlobalSingleton: (...[key, ...rest]: Parameters<typeof resolve>) =>
-      resolve(key === Symbol.for("o.sessionStateNotices") ? mocks.ownerKey : key, ...rest),
+      resolve(key === Symbol.for("aurotrone.sessionStateNotices") ? mocks.ownerKey : key, ...rest),
   };
 });
 

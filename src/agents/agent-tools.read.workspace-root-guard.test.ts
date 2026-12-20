@@ -2,7 +2,7 @@ import path from "node:path";
 import { Type } from "typebox";
 import { beforeEach, expect, it, vi } from "vitest";
 import {
-  createOReadTool,
+  createAurotroneReadTool,
   wrapToolWorkspaceRootGuardWithOptions,
 } from "./agent-tools.read.js";
 import type { AnyAgentTool } from "./agent-tools.types.js";
@@ -118,7 +118,7 @@ it.each(["guard", "read"])("%s rejects paths emptied by suffix stripping", async
   const guarded = wrapper === "guard";
   const wrapped = guarded
     ? wrapToolWorkspaceRootGuardWithOptions(tool, root, { pathParamKeys: ["outPath"] })
-    : createOReadTool(tool);
+    : createAurotroneReadTool(tool);
   await expect(
     wrapped.execute("empty", { [guarded ? "outPath" : "path"]: "</arg_value>>" }),
   ).rejects.toThrow(
@@ -128,7 +128,7 @@ it.each(["guard", "read"])("%s rejects paths emptied by suffix stripping", async
   expect(execute).not.toHaveBeenCalled();
 });
 it("repairs Office paths and strips XML suffixes before reading", async () => {
-  await createOReadTool(tool).execute("read", {
+  await createAurotroneReadTool(tool).execute("read", {
     path: "reports/final.docodex</arg_value>>",
   });
   expect(execute.mock.calls[0]?.[1]).toEqual({ path: "reports/final.docx", offset: 1 });

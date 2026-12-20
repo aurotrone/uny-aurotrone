@@ -13,8 +13,8 @@ import {
 } from "../infra/device-pairing.js";
 import { loadApnsRegistration, registerApnsRegistration } from "../infra/push-apns.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeOStateDatabaseByPathAsync } from "../state/o-state-db-cache.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db-cache.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { createSuiteTempRootTracker } from "../test-helpers/temp-dir.js";
 import { pruneSupersededSilentPairingsAfterApproval } from "./device-pairing-prune.js";
 import {
@@ -37,7 +37,7 @@ import {
 import { bindDeviceWorkerReconciliation } from "./worker-environments/device-provider.js";
 
 const pairingStateDirs: string[] = [];
-const suiteRootTracker = createSuiteTempRootTracker({ prefix: "o-gateway-pairing-prune-" });
+const suiteRootTracker = createSuiteTempRootTracker({ prefix: "aurotrone-gateway-pairing-prune-" });
 
 type PruneContext = Parameters<typeof pruneSupersededSilentPairingsAfterApproval>[0]["context"];
 
@@ -113,7 +113,7 @@ const registerApns = (baseDir: string, nodeId: string) =>
     baseDir,
     transport: "direct",
     token: "ABCD1234ABCD1234ABCD1234ABCD1234",
-    topic: "ai.o.ios",
+    topic: "ai.aurotrone.ios",
     environment: "sandbox",
   });
 const prune = async (context: ReturnType<typeof createPruneContext>, deviceId = "cli-anchor") => {
@@ -130,8 +130,8 @@ describe("pruneSupersededSilentPairingsAfterApproval", () => {
 
   afterAll(async () => {
     for (const stateDir of pairingStateDirs) {
-      await closeOStateDatabaseByPathAsync(
-        resolveOStateSqlitePath({ ...process.env, AUROTRONE_STATE_DIR: stateDir }),
+      await closeAurotroneStateDatabaseByPathAsync(
+        resolveAurotroneStateSqlitePath({ ...process.env, AUROTRONE_STATE_DIR: stateDir }),
       );
     }
     await suiteRootTracker.cleanup();

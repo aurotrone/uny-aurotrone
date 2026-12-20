@@ -11,15 +11,15 @@ import {
 import type { DatabasePathIdentity } from "../infra/sqlite-worker-identity.js";
 import { createSqliteWorkerOperationAdmission } from "../infra/sqlite-worker-operation-admission.js";
 import {
-  getODatabaseMaintenanceResourceScope,
+  getAurotroneDatabaseMaintenanceResourceScope,
   isStateDatabaseReadAdmissionInvalidatedError,
   StateDatabaseReadAdmissionInvalidatedError,
-  type OStateDatabaseReadAdmission,
-} from "./o-state-db-async-lifecycle.js";
-import type { StateDatabaseLifecycle } from "./o-state-db-cache.types.js";
-import type { OStateDatabase } from "./o-state-db-contract.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
-import { captureOStateWorkerContextWithAdmission } from "./o-state-worker-context.capture.js";
+  type AurotroneStateDatabaseReadAdmission,
+} from "./aurotrone-state-db-async-lifecycle.js";
+import type { StateDatabaseLifecycle } from "./aurotrone-state-db-cache.types.js";
+import type { AurotroneStateDatabase } from "./aurotrone-state-db-contract.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
+import { captureAurotroneStateWorkerContextWithAdmission } from "./aurotrone-state-worker-context.capture.js";
 
 export function createStateDatabaseWalOwner(
   {
@@ -28,18 +28,18 @@ export function createStateDatabaseWalOwner(
     databaseIdentities,
     asyncResources,
   }: StateDatabaseLifecycle,
-  retainForIdle: (database: OStateDatabase) => () => void,
-  requireIdentity: (database: OStateDatabase) => DatabasePathIdentity,
+  retainForIdle: (database: AurotroneStateDatabase) => () => void,
+  requireIdentity: (database: AurotroneStateDatabase) => DatabasePathIdentity,
 ) {
   return {
-    ownRetirement(this: void, database: OStateDatabase, close: () => Promise<void>) {
+    ownRetirement(this: void, database: AurotroneStateDatabase, close: () => Promise<void>) {
       const identity = requireIdentity(database);
       const resource = {
         admission: { identity },
         close,
       };
       const unregister = asyncResources.register(resource);
-      getODatabaseMaintenanceResourceScope(database.db)?.own(
+      getAurotroneDatabaseMaintenanceResourceScope(database.db)?.own(
         resource,
         "shared-references",
         () => resource.close(),
@@ -61,15 +61,15 @@ export function createStateDatabaseWalOwner(
     },
     register(
       this: void,
-      database: OStateDatabase,
+      database: AurotroneStateDatabase,
       identity: DatabasePathIdentity,
-      admission: OStateDatabaseReadAdmission,
+      admission: AurotroneStateDatabaseReadAdmission,
       env: NodeJS.ProcessEnv,
     ): void {
       if (!isMainThread || isPostgresSqlConnection(database.db)) {
         return;
       }
-      const capturedContext = captureOStateWorkerContextWithAdmission(
+      const capturedContext = captureAurotroneStateWorkerContextWithAdmission(
         { path: database.path, env },
         () => admission,
         asyncResources.knownIdentity,
@@ -97,14 +97,14 @@ export function createStateDatabaseWalOwner(
       };
       const unregister = asyncResources.register(resource);
       const run = async (request: SqliteWalPeriodicRequest) => {
-        const maintenanceScope = getODatabaseMaintenanceResourceScope(database.db);
+        const maintenanceScope = getAurotroneDatabaseMaintenanceResourceScope(database.db);
         const context = { ...capturedContext, maintenanceScope };
         const assertCurrent = () => {
           controller.signal.throwIfAborted();
           context.admission.assertCurrent();
           maintenanceScope?.assertAdmission();
           if (
-            getODatabaseMaintenanceResourceScope(database.db) !== maintenanceScope ||
+            getAurotroneDatabaseMaintenanceResourceScope(database.db) !== maintenanceScope ||
             cachedDatabases.get(database.path) !== database ||
             !database.db.isOpen
           ) {
@@ -118,10 +118,10 @@ export function createStateDatabaseWalOwner(
         try {
           assertCurrent();
           releaseIdle = retainForIdle(database);
-          const { runOStateWorkerOperation } =
-            await import("./o-state-worker-store.js");
+          const { runAurotroneStateWorkerOperation } =
+            await import("./aurotrone-state-worker-store.js");
           assertCurrent();
-          return await runOStateWorkerOperation(
+          return await runAurotroneStateWorkerOperation(
             context,
             (worker) =>
               worker.execute(
@@ -184,7 +184,7 @@ export function createStateDatabaseWalOwner(
       );
     },
     readHealth(this: void): SqliteWalHealth | undefined {
-      const database = cachedDatabases.get(path.resolve(resolveOStateSqlitePath()));
+      const database = cachedDatabases.get(path.resolve(resolveAurotroneStateSqlitePath()));
       return database?.db.isOpen ? database.walMaintenance.health : undefined;
     },
   };

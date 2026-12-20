@@ -99,8 +99,8 @@ Example findings:
   "message": "Channel 'telegram' uses denied provider 'telegram'.",
   "source": "policy",
   "path": "aurotrone config",
-  "ocPath": "oc://o.config/channels/telegram",
-  "target": "oc://o.config/channels/telegram",
+  "ocPath": "oc://aurotrone.config/channels/telegram",
+  "target": "oc://aurotrone.config/channels/telegram",
   "requirement": "oc://policy.jsonc/channels/denyRules/#0",
   "fixHint": "Telegram is not approved for this workspace."
 }
@@ -127,8 +127,8 @@ Example findings:
   "message": "MCP server 'remote' is not in the policy allowlist.",
   "source": "policy",
   "path": "aurotrone config",
-  "ocPath": "oc://o.config/mcp/servers/remote",
-  "target": "oc://o.config/mcp/servers/remote",
+  "ocPath": "oc://aurotrone.config/mcp/servers/remote",
+  "target": "oc://aurotrone.config/mcp/servers/remote",
   "requirement": "oc://policy.jsonc/mcp/servers/allow"
 }
 ```
@@ -140,8 +140,8 @@ Example findings:
   "message": "Model ref 'anthropic/claude-sonnet-4.7' uses unapproved provider 'anthropic'.",
   "source": "policy",
   "path": "aurotrone config",
-  "ocPath": "oc://o.config/agents/defaults/model/fallbacks/#0",
-  "target": "oc://o.config/agents/defaults/model/fallbacks/#0",
+  "ocPath": "oc://aurotrone.config/agents/defaults/model/fallbacks/#0",
+  "target": "oc://aurotrone.config/agents/defaults/model/fallbacks/#0",
   "requirement": "oc://policy.jsonc/models/providers/allow"
 }
 ```
@@ -153,8 +153,8 @@ Example findings:
   "message": "Network setting 'browser-private-network' allows private-network access.",
   "source": "policy",
   "path": "aurotrone config",
-  "ocPath": "oc://o.config/browser/ssrfPolicy/dangerouslyAllowPrivateNetwork",
-  "target": "oc://o.config/browser/ssrfPolicy/dangerouslyAllowPrivateNetwork",
+  "ocPath": "oc://aurotrone.config/browser/ssrfPolicy/dangerouslyAllowPrivateNetwork",
+  "target": "oc://aurotrone.config/browser/ssrfPolicy/dangerouslyAllowPrivateNetwork",
   "requirement": "oc://policy.jsonc/network/privateNetwork/allow"
 }
 ```
@@ -166,8 +166,8 @@ Example findings:
   "message": "Gateway bind setting 'gateway-bind' permits non-loopback exposure.",
   "source": "policy",
   "path": "aurotrone config",
-  "ocPath": "oc://o.config/gateway/bind",
-  "target": "oc://o.config/gateway/bind",
+  "ocPath": "oc://aurotrone.config/gateway/bind",
+  "target": "oc://aurotrone.config/gateway/bind",
   "requirement": "oc://policy.jsonc/gateway/exposure/allowNonLoopbackBind"
 }
 ```
@@ -179,8 +179,8 @@ Example findings:
   "message": "Gateway node command 'system.run' is denied by policy but not denied by Aurotrone config.",
   "source": "policy",
   "path": "aurotrone config",
-  "ocPath": "oc://o.config/gateway/nodes/commands/deny",
-  "target": "oc://o.config/gateway/nodes/commands/deny",
+  "ocPath": "oc://aurotrone.config/gateway/nodes/commands/deny",
+  "target": "oc://aurotrone.config/gateway/nodes/commands/deny",
   "requirement": "oc://policy.jsonc/gateway/nodes/denyCommands",
   "fixHint": "Add 'system.run' to gateway.nodes.commands.deny or update policy after review."
 }
@@ -193,8 +193,8 @@ Example findings:
   "message": "agents.defaults sandbox workspaceAccess 'rw' is not allowed by policy.",
   "source": "policy",
   "path": "aurotrone config",
-  "ocPath": "oc://o.config/agents/defaults/sandbox/workspaceAccess",
-  "target": "oc://o.config/agents/defaults/sandbox/workspaceAccess",
+  "ocPath": "oc://aurotrone.config/agents/defaults/sandbox/workspaceAccess",
+  "target": "oc://aurotrone.config/agents/defaults/sandbox/workspaceAccess",
   "requirement": "oc://policy.jsonc/agents/workspace/allowedAccess"
 }
 ```
@@ -236,7 +236,7 @@ Sensitive log redaction is unconditional in Aurotrone, so nothing can report it
 as disabled. The key stays a supported policy rule: `aurotrone policy` validates
 its shape, `aurotrone policy compare` still requires a candidate policy to be at
 least as strict as the baseline for it, and `aurotrone policy check` records the
-runtime invariant `oc://o.invariant/logging/redaction` in the
+runtime invariant `oc://aurotrone.invariant/logging/redaction` in the
 `dataHandling` evidence and attestation as proof the requirement is satisfied.
 
 Scoped required-deny repairs are skipped when the finding reports inherited

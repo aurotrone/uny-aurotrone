@@ -35,7 +35,7 @@ const tempDirs = useWorktreeStateRoots();
 it("preserves isolated source and guarded fallback across sparse checkout changes", async () => {
   vi.stubEnv("GIT_CONFIG_NOSYSTEM", "1");
   vi.stubEnv("GIT_ATTR_NOSYSTEM", "1");
-  const root = tempDirs.make("o-worktree-sparse-isolation-");
+  const root = tempDirs.make("aurotrone-worktree-sparse-isolation-");
   const repo = await initializeRepository(root);
   const env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") };
   const backend = createCopyWorktreeBackend();

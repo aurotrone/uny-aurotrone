@@ -11,7 +11,7 @@ import {
   type ReplyDeliveryState,
   type ReplyExpectation,
 } from "../../agents/reply-completion.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import type { SessionEntry } from "../../config/sessions.js";
 import { readSessionEntryReadOnlyInWorker } from "../../config/sessions/session-entry-read-runtime.js";
 import type { SessionEntryCohortReader } from "../../config/sessions/session-entry-read-runtime.types.js";
@@ -95,7 +95,7 @@ export function buildSilentFallbackFailurePayload(params: {
   fallbackTransition: ReturnType<typeof resolveFallbackTransition>;
   fallbackFailureKnown: boolean;
   fallbackAttempts: readonly RuntimeFallbackAttempt[];
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   completion: ReplyCompletion;
 }): ReplyPayload | undefined {
   if (
@@ -131,7 +131,7 @@ export function buildSilentFallbackFailurePayload(params: {
 }
 
 export function resolveSourceReplyPolicy(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionCtx: TemplateContext;
   sessionEntry?: SessionEntry;
   sessionKey: string;
@@ -332,7 +332,7 @@ export async function handleReplyAgentRunError(
     resolvedVerboseLevel: VerboseLevel;
     returnWithQueuedFollowupDrain: <T>(value: T) => T;
     sessionCtx: TemplateContext;
-    config?: OConfig;
+    config?: AurotroneConfig;
     audience?: ReplyFailureAudience;
   },
 ): Promise<ReplyPayload | undefined> {

@@ -18,7 +18,7 @@ import type { SessionsCreateResult } from "../../packages/gateway-protocol/src/s
 import { PROTOCOL_VERSION } from "../../packages/gateway-protocol/src/version.ts";
 import type { AgentRunTerminalReceipt } from "../../src/agents/agent-run-terminal-receipt.js";
 import type { AgentWaitResult } from "../../src/agents/run-wait.types.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import { stopChild } from "../lib/gateway-bench-child.ts";
 import { configureLiveGatewayBenchmark, LIVE_GATEWAY_MODEL } from "../lib/gateway-bench-live.ts";
 import { getFreePort } from "../lib/gateway-bench-probes.ts";
@@ -102,7 +102,7 @@ mkdirSync(output, { recursive: true, mode: 0o700 });
 const root = values["fixture-root"]
   ? path.resolve(values["fixture-root"])
   : path.join(output, "fixture");
-let fixtureEntries: NonNullable<OConfig["agents"]>["entries"];
+let fixtureEntries: NonNullable<AurotroneConfig["agents"]>["entries"];
 if (values["fixture-root"]) {
   assert(
     existsSync(path.join(root, "team-boot-fixture.json")),
@@ -110,7 +110,7 @@ if (values["fixture-root"]) {
   );
   const seeded = JSON.parse(
     readFileSync(path.join(root, "aurotrone.json"), "utf8"),
-  ) as OConfig;
+  ) as AurotroneConfig;
   fixtureEntries = seeded.agents?.entries;
   assert(
     fixtureEntries && Object.keys(fixtureEntries).length >= 2,
@@ -120,7 +120,7 @@ if (values["fixture-root"]) {
 const traces = path.join(output, "traces");
 mkdirSync(root, { recursive: true, mode: 0o700 });
 mkdirSync(traces, { recursive: true });
-const config: OConfig = structuredClone(BASE_GATEWAY_BENCH_CONFIG);
+const config: AurotroneConfig = structuredClone(BASE_GATEWAY_BENCH_CONFIG);
 configureLiveGatewayBenchmark(config, root, 1);
 assert(config.agents?.defaults && config.models?.providers?.openai);
 const defaults = config.agents.defaults;
@@ -148,7 +148,7 @@ config.agents.entries[sandboxAgent]!.sandbox = {
   backend: "docker",
   scope: "session",
   workspaceAccess: "rw",
-  docker: { image: "o-sandbox:trixie-slim" },
+  docker: { image: "aurotrone-sandbox:trixie-slim" },
 };
 if (!fixtureEntries) {
   for (const id of [hostAgent, sandboxAgent]) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveCodeModeConfig, type CodeModeLimitAdjustment } from "./code-mode-runtime.js";
 
 describe("Code Mode configuration", () => {
@@ -27,7 +27,7 @@ describe("Code Mode configuration", () => {
       maxSearchLimit: 100,
       maxPendingToolCalls: 99999,
     };
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: {
         defaults: { models: { "test/model": { codeMode: false } } },
         entries: { ops: { tools: { codeMode: { timeoutMs: 2345 } } } },
@@ -54,7 +54,7 @@ describe("Code Mode configuration", () => {
   });
 
   it("model on overrides global off", () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       tools: { codeMode: { enabled: false, timeoutMs: 1234, maxOutputBytes: 4096 } },
       agents: {
         defaults: { models: { "test/model-a": { codeMode: true } } },
@@ -75,7 +75,7 @@ describe("Code Mode configuration", () => {
   });
 
   it("records each winning source and both bounds without changing execution settings", () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       tools: { codeMode: { executor: "node", mode: "only", timeoutMs: 1 } },
       agents: { entries: { ops: { tools: { codeMode: { executor: "node" } } } } },
     };
@@ -137,7 +137,7 @@ describe("Code Mode configuration", () => {
   });
 
   it("inherits the executor independently of activation and overrides it per agent", () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       tools: { codeMode: { enabled: "auto", executor: "quickjs", timeoutMs: 2500 } },
       agents: {
         entries: {

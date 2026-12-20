@@ -1,4 +1,4 @@
-import type { OConfig } from "./o-runtime-config.js";
+import type { AurotroneConfig } from "./aurotrone-runtime-config.js";
 import type { MemorySessionKind } from "./types.js";
 
 type SessionTranscriptCorpusArtifactKind =
@@ -7,7 +7,7 @@ type SessionTranscriptCorpusArtifactKind =
   | "archive-artifact";
 
 export type SessionTranscriptCorpusOptions = {
-  config?: OConfig;
+  config?: AurotroneConfig;
   includeRetainedSqlite?: boolean;
   includeContentRevision?: boolean;
   readOnly?: boolean;
@@ -30,7 +30,7 @@ export type SessionTranscriptCorpusEntry = {
 };
 
 export type SessionTranscriptCorpusScope = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   normalizedAgentId: string;
   storePath: string;

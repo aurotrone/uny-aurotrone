@@ -1,7 +1,7 @@
 import { HTTPFetchError, type messagingApi } from "@line/bot-sdk";
 import { expectDefined } from "@aurotrone/normalization-core";
-import { isChannelPartialDeliveryError } from "o/plugin-sdk/channel-inbound";
-import { withServer } from "o/plugin-sdk/test-env";
+import { isChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cancelTrackedTextResponse as createTrackedResponse } from "../../test-support/streaming-error-response.js";
 
@@ -34,22 +34,22 @@ vi.mock("@line/bot-sdk", async (importOriginal) => {
     messagingApi: { ...actual.messagingApi, MessagingApiClient: Client },
   };
 });
-vi.mock("o/plugin-sdk/channel-activity-runtime", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/channel-activity-runtime", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("o/plugin-sdk/channel-activity-runtime")>();
+    await importOriginal<typeof import("aurotrone/plugin-sdk/channel-activity-runtime")>();
   return { ...actual, recordChannelActivity: activity };
 });
-vi.mock("o/plugin-sdk/runtime-env", async () => {
-  const actual = await vi.importActual<typeof import("o/plugin-sdk/runtime-env")>(
-    "o/plugin-sdk/runtime-env",
+vi.mock("aurotrone/plugin-sdk/runtime-env", async () => {
+  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/runtime-env")>(
+    "aurotrone/plugin-sdk/runtime-env",
   );
   return {
     ...actual,
     logVerbose: verbose,
   };
 });
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>();
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>();
   return { ...actual, resolvePinnedHostnameWithPolicy: resolveHost };
 });
 const send = await import("./send.js");
@@ -114,9 +114,9 @@ describe("LINE send helpers", () => {
   }
   afterAll(() => {
     vi.doUnmock("@line/bot-sdk");
-    vi.doUnmock("o/plugin-sdk/channel-activity-runtime");
-    vi.doUnmock("o/plugin-sdk/runtime-env");
-    vi.doUnmock("o/plugin-sdk/ssrf-runtime");
+    vi.doUnmock("aurotrone/plugin-sdk/channel-activity-runtime");
+    vi.doUnmock("aurotrone/plugin-sdk/runtime-env");
+    vi.doUnmock("aurotrone/plugin-sdk/ssrf-runtime");
     vi.resetModules();
   });
   beforeEach(() => {

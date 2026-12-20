@@ -83,11 +83,11 @@ it.skipIf(process.platform === "win32")(
     fs.symlinkSync(path.join(fixtures.root, "live"), aliasPrefix, "dir");
     const aliasGlobalRoot = path.join(aliasPrefix, "lib", "node_modules");
     const aliasPackageRoot = path.join(aliasGlobalRoot, "aurotrone");
-    const absentAliasPackageRoot = path.join(aliasGlobalRoot, "absent-o");
+    const absentAliasPackageRoot = path.join(aliasGlobalRoot, "absent-aurotrone");
     expect(resolveUpdateInstallRoot(absentAliasPackageRoot)).toBe(
-      path.join(fs.realpathSync.native(aliasGlobalRoot), "absent-o"),
+      path.join(fs.realpathSync.native(aliasGlobalRoot), "absent-aurotrone"),
     );
-    const danglingAliasPackageRoot = path.join(aliasGlobalRoot, "dangling-o");
+    const danglingAliasPackageRoot = path.join(aliasGlobalRoot, "dangling-aurotrone");
     fs.symlinkSync(path.join(fixtures.root, "missing-target"), danglingAliasPackageRoot, "dir");
     expect(resolveUpdateInstallRoot(danglingAliasPackageRoot)).toBe(
       path.resolve(danglingAliasPackageRoot),

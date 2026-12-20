@@ -101,7 +101,7 @@ describe("export html security hardening", () => {
             role: "user",
             content: "Synthetic consultation instructions",
             display: false,
-            provenance: { kind: "internal_system", sourceTool: "o_agent_consult" },
+            provenance: { kind: "internal_system", sourceTool: "aurotrone_agent_consult" },
           }),
           textEntry("answer", "consult", "The change is ready."),
           textEntry("alternative", "speech", "An alternative reply."),

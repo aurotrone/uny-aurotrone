@@ -1,11 +1,11 @@
 import Foundation
 
-public enum OIDNodeStateSchema {
+public enum AurotroneIDNodeStateSchema {
     public static let version: Int64 = 2
     public static let migrationID = "apple-node-enrollments-v2"
 
     private static let legacyTableSQL = """
-    CREATE TABLE o_id_node_targets (
+    CREATE TABLE aurotrone_id_node_targets (
       hostname TEXT NOT NULL PRIMARY KEY,
       auro_id TEXT NOT NULL,
       root_fingerprint TEXT NOT NULL,
@@ -24,7 +24,7 @@ public enum OIDNodeStateSchema {
         with: "snapshot_gateway_key TEXT, binding_gateway_key TEXT,")
 
     private static let enrollmentTableSQL = """
-    CREATE TABLE o_id_node_enrollments (
+    CREATE TABLE aurotrone_id_node_enrollments (
       hostname TEXT NOT NULL,
       enrollment_id TEXT NOT NULL,
       discovery_origin TEXT NOT NULL,
@@ -36,44 +36,44 @@ public enum OIDNodeStateSchema {
     ) STRICT
     """
 
-    public static func open(databaseURL: URL) throws -> ONativeStateSQLite {
-        let database = try ONativeStateSQLite(databaseURL: databaseURL)
+    public static func open(databaseURL: URL) throws -> AurotroneNativeStateSQLite {
+        let database = try AurotroneNativeStateSQLite(databaseURL: databaseURL)
         try database.execute("PRAGMA synchronous = FULL")
         try database.withImmediateTransaction {
             switch try database.scalarInt64("PRAGMA user_version") {
             case 0:
                 guard try database.scalarInt64("SELECT count(*) FROM sqlite_schema WHERE name NOT GLOB 'sqlite_*'") == 0
-                else { throw ONativeStateError("Unrecognized node enrollment database; use its owning app") }
+                else { throw AurotroneNativeStateError("Unrecognized node enrollment database; use its owning app") }
                 try database.execute(Self.tableSQL)
                 try database.execute(Self.enrollmentTableSQL)
                 try database.execute("PRAGMA user_version = 2")
             case 1:
                 try Self.validate(database, definitions: [Self.enrollmentTableSQL, Self.legacyTableSQL])
-                try database.execute("ALTER TABLE o_id_node_targets ADD COLUMN binding_gateway_key TEXT")
+                try database.execute("ALTER TABLE aurotrone_id_node_targets ADD COLUMN binding_gateway_key TEXT")
                 try database.execute("""
-                UPDATE o_id_node_targets SET binding_gateway_key = snapshot_gateway_key
+                UPDATE aurotrone_id_node_targets SET binding_gateway_key = snapshot_gateway_key
                   WHERE snapshot_binding_sequence = binding_sequence AND snapshot_gateway_key IS NOT NULL;
                 PRAGMA user_version = 2;
                 """)
             case Self.version:
                 try Self.validate(database, definitions: [Self.enrollmentTableSQL, Self.tableSQL])
             default:
-                throw ONativeStateError("Update Aurotrone to open this node enrollment database")
+                throw AurotroneNativeStateError("Update Aurotrone to open this node enrollment database")
             }
         }
         return database
     }
 
-    private static func validate(_ database: ONativeStateSQLite, definitions: [String]) throws {
+    private static func validate(_ database: AurotroneNativeStateSQLite, definitions: [String]) throws {
         let query = try database.prepare("SELECT sql FROM sqlite_schema WHERE name NOT GLOB 'sqlite_*' ORDER BY name")
         for definition in definitions {
             guard try query.step() == .row,
                   try query.requiredText(at: 0, field: "node schema") == definition
-            else { throw ONativeStateError("Incompatible node enrollment schema; use a compatible Aurotrone app")
+            else { throw AurotroneNativeStateError("Incompatible node enrollment schema; use a compatible Aurotrone app")
             }
         }
         guard try query.step() == .done else {
-            throw ONativeStateError("Incompatible node enrollment schema; use a compatible Aurotrone app")
+            throw AurotroneNativeStateError("Incompatible node enrollment schema; use a compatible Aurotrone app")
         }
     }
 }

@@ -1,18 +1,18 @@
-import { getSessionBindingService } from "o/plugin-sdk/conversation-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { getSessionBindingService } from "aurotrone/plugin-sdk/conversation-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import type {
   OpenKeyedStoreOptions,
   PluginStateEntry,
   PluginStateKeyedStore,
   PluginStateSyncKeyedStore,
-} from "o/plugin-sdk/plugin-state-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreV2ForTests,
   createPluginStateSyncKeyedStoreForTests,
   resetPluginStateStoreForTests,
-  openOStateDatabase,
-} from "o/plugin-sdk/plugin-state-test-runtime";
-import { withOTestState } from "o/plugin-sdk/test-state";
+  openAurotroneStateDatabase,
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { discordPlugin } from "../channel.js";
 import * as discordSend from "../send.js";
@@ -277,7 +277,7 @@ it.each([
   "queued-unbind",
   "queued-age",
 ] as const)("settles real SQLite compatibility at %s", async (boundary) => {
-  await withOTestState({ label: "discord-binding-commit-order" }, async () => {
+  await withAurotroneTestState({ label: "discord-binding-commit-order" }, async () => {
     const entered = createDeferred<void>();
     const finish = createDeferred<void>();
     const pause = async () => {
@@ -434,7 +434,7 @@ it.each([false, true])("preflights selected stopping owners (matching=%s)", asyn
 });
 
 it("keeps activity in memory after a real native read-only failure", async () => {
-  await withOTestState({ label: "discord-binding-native-readonly" }, async () => {
+  await withAurotroneTestState({ label: "discord-binding-native-readonly" }, async () => {
     stores.openKeyedStoreV2.mockImplementation((options) =>
       createPluginStateKeyedStoreV2ForTests<ThreadBindingRecord>("discord", options, {
         assertCurrent() {},
@@ -445,7 +445,7 @@ it("keeps activity in memory after a real native read-only failure", async () =>
     const store = nativeStore();
     store.register(saved.key, saved.value);
     const manager = await persistentManager();
-    const database = openOStateDatabase();
+    const database = openAurotroneStateDatabase();
     try {
       database.db.exec("PRAGMA query_only = ON");
       getSessionBindingService().touch(saved.key, 200, bindingScope);

@@ -229,7 +229,7 @@ it("requires live shard report evidence for each selected file", () => {
 });
 
 it("reports only the 2026.11.34 native Decision credential gap without counting a pass", () => {
-  const root = createTempDir("o-live-shard-");
+  const root = createTempDir("aurotrone-live-shard-");
   const version = (value: string) =>
     fs.writeFileSync(
       path.join(root, "package.json"),
@@ -358,7 +358,7 @@ it("does not count disabled opt-in sentinel assertions as live shard proof", () 
 });
 
 it("removes stale live shard reports before running a shard", () => {
-  const root = createTempDir("o-live-shard-");
+  const root = createTempDir("aurotrone-live-shard-");
   const reportPath = path.join(root, "stale.vitest.json");
   fs.writeFileSync(reportPath, JSON.stringify({ numPassedTests: 1, numTotalTests: 1 }), "utf8");
 
@@ -386,7 +386,7 @@ it.each([
 it.skipIf(process.platform === "win32")(
   "cleans live shard descendants before forwarding parent SIGTERM",
   async ({ signal }) => {
-    const root = fs.mkdtempSync(path.join(tmpdir(), "o-live-shard-signal-"));
+    const root = fs.mkdtempSync(path.join(tmpdir(), "aurotrone-live-shard-signal-"));
     const fakePnpmPath = path.join(root, "pnpm");
     const argsPath = path.join(root, "args.json");
     const pidPaths = ["child.pid", "descendant.pid"].map((name) => path.join(root, name));

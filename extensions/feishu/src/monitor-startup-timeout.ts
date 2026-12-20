@@ -1,7 +1,7 @@
 import {
   clampTimerTimeoutMs,
   parseStrictPositiveInteger,
-} from "o/plugin-sdk/number-runtime";
+} from "aurotrone/plugin-sdk/number-runtime";
 
 const FEISHU_STARTUP_BOT_INFO_TIMEOUT_DEFAULT_MS = 30_000;
 const FEISHU_STARTUP_BOT_INFO_TIMEOUT_ENV = "AUROTRONE_FEISHU_STARTUP_PROBE_TIMEOUT_MS";

@@ -36,7 +36,7 @@ try {
   await fs.writeFile(
     fixtureReceipt,
     JSON.stringify({
-      kind: "o-turn-preparation-fixture",
+      kind: "aurotrone-turn-preparation-fixture",
       version: 1,
       fileCount,
       ready: false,
@@ -49,7 +49,7 @@ try {
   existingFixture = JSON.parse(await fs.readFile(fixtureReceipt, "utf8"));
   assert.equal(
     existingFixture.kind,
-    "o-turn-preparation-fixture",
+    "aurotrone-turn-preparation-fixture",
     "Refusing an unowned root",
   );
   assert.equal(existingFixture.version, 1);
@@ -107,7 +107,7 @@ for (const id of ids) {
   const directory = path.join(root, "plugins", id);
   await fs.mkdir(directory, { recursive: true });
   await fs.writeFile(
-    path.join(directory, "o.plugin.json"),
+    path.join(directory, "aurotrone.plugin.json"),
     JSON.stringify({
       id,
       contracts: { tools: [`${id}_read`] },
@@ -155,7 +155,7 @@ createInterface({input:process.stdin,crlfDelay:Infinity}).on('line',line=>{
 );
 await fs.writeFile(
   fixtureReceipt,
-  JSON.stringify({ kind: "o-turn-preparation-fixture", version: 1, fileCount, ready: true }),
+  JSON.stringify({ kind: "aurotrone-turn-preparation-fixture", version: 1, fileCount, ready: true }),
 );
 const { createSandboxFsBridge } = await import("../../src/agents/sandbox/fs-bridge.js");
 const config = {
@@ -254,7 +254,7 @@ const model = {
   maxTokens: 256,
   cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
 };
-const { runOAgentWriteTransaction } = await import("../../src/state/o-agent-db.js");
+const { runAurotroneAgentWriteTransaction } = await import("../../src/state/aurotrone-agent-db.js");
 const { writeSessionEntry } =
   await import("../../src/config/sessions/session-accessor.sqlite-entry-store.js");
 const { SessionManager } = await import("../../src/agents/sessions/session-manager.js");
@@ -264,7 +264,7 @@ const { createReplyOperation } = await import("../../src/sessions/session-contro
 const { bindReplyAdmissionRelease } =
   await import("../../src/auto-reply/reply/reply-turn-admission-lifecycle.js");
 let storePath;
-runOAgentWriteTransaction(
+runAurotroneAgentWriteTransaction(
   (database) => {
     storePath = database.path;
     for (let i = 0; i < sessionCount; i++) {

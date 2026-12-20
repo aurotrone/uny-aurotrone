@@ -9,7 +9,7 @@ import {
   loadUndiciRuntimeDeps,
 } from "./undici-runtime.js";
 
-const PROXY_FETCH_PROXY_URL = Symbol.for("o.proxyFetch.proxyUrl");
+const PROXY_FETCH_PROXY_URL = Symbol.for("aurotrone.proxyFetch.proxyUrl");
 type ProxyFetchWithMetadata = typeof fetch & {
   [PROXY_FETCH_PROXY_URL]?: string;
 };

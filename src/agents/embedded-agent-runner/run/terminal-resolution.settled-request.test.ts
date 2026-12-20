@@ -329,7 +329,7 @@ describe("resolveSettledTurnFinalizationRequest", () => {
         runParams: {
           sessionId: "session:rejected-silent",
           runId: "run:rejected-silent",
-          workspaceDir: "/tmp/o-test",
+          workspaceDir: "/tmp/aurotrone-test",
           prompt: "Review the completed work.",
           timeoutMs: 60_000,
           terminalReplyExpectation,
@@ -410,7 +410,7 @@ describe("resolveSettledTurnFinalizationRequest", () => {
         runParams: {
           sessionId: "session:stale-error",
           runId: "run:stale-error",
-          workspaceDir: "/tmp/o-test",
+          workspaceDir: "/tmp/aurotrone-test",
           prompt: "Inspect the file.",
           timeoutMs: 60_000,
           trigger: "user",
@@ -461,7 +461,7 @@ describe("resolveSettledTurnFinalizationRequest", () => {
       ]),
     ).toBeNull();
     attempt.settledTurnFinalizationContext = {
-      source: "o-transcript",
+      source: "aurotrone-transcript",
       messages: attempt.messagesSnapshot,
     };
     expect(

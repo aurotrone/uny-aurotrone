@@ -1,5 +1,5 @@
 import { ChildProcess, spawn } from "node:child_process";
-import { withServer } from "o/plugin-sdk/test-env";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ensureExtensionRelayDaemonProcess } from "./extension-relay-daemon-spawn.js";
 import { readExtensionRelayToken } from "./extension-relay/relay-auth.js";
@@ -18,7 +18,7 @@ afterEach(() => {
   vi.resetAllMocks();
 });
 
-const ENTRY = "/opt/o/dist/extensions/browser/relay-daemon-entry.js";
+const ENTRY = "/opt/aurotrone/dist/extensions/browser/relay-daemon-entry.js";
 
 describe("ensureExtensionRelayDaemonProcess", () => {
   it("skips when no relay credential exists", async () => {

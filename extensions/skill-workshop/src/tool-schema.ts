@@ -1,4 +1,4 @@
-import { stringEnum } from "o/plugin-sdk/channel-actions";
+import { stringEnum } from "aurotrone/plugin-sdk/channel-actions";
 import { Type } from "typebox";
 
 const SKILL_WORKSHOP_ACTIONS = [

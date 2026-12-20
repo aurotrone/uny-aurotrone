@@ -1,10 +1,10 @@
 import type { File as TelegramFile } from "grammy/types";
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import * as keyedAsyncQueue from "o/plugin-sdk/keyed-async-queue";
-import type { SavedRemoteMedia } from "o/plugin-sdk/media-runtime";
-import { setRuntimeConfigSnapshot } from "o/plugin-sdk/runtime-config-snapshot";
-import { setLoggerOverride, type RuntimeEnv } from "o/plugin-sdk/runtime-env";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import * as keyedAsyncQueue from "aurotrone/plugin-sdk/keyed-async-queue";
+import type { SavedRemoteMedia } from "aurotrone/plugin-sdk/media-runtime";
+import { setRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { setLoggerOverride, type RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   holdTelegramMediaTimeouts,
@@ -25,13 +25,13 @@ const { triggerInternalHookMock } = vi.hoisted(() => ({
   triggerInternalHookMock: vi.fn<(event: unknown) => Promise<void>>(async () => undefined),
 }));
 
-vi.mock("o/plugin-sdk/hook-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/hook-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/hook-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/hook-runtime")>()),
   triggerInternalHook: triggerInternalHookMock,
 }));
 
-vi.mock("o/plugin-sdk/media-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/media-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/media-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/media-runtime")>()),
   saveRemoteMedia: (...args: unknown[]) => saveRemoteMedia(...args),
 }));
 
@@ -43,7 +43,7 @@ const {
   runWithTelegramSpooledReplayUpdate,
   runWithTelegramUpdateProcessingFrame,
 } = await import("./bot-processing-outcome.js");
-const { MediaFetchError } = await import("o/plugin-sdk/media-runtime");
+const { MediaFetchError } = await import("aurotrone/plugin-sdk/media-runtime");
 
 function createTelegramBot(opts: Partial<import("./bot.types.js").TelegramBotOptions> = {}) {
   return createTelegramBotBase({
@@ -60,8 +60,8 @@ function createTelegramBot(opts: Partial<import("./bot.types.js").TelegramBotOpt
 }
 
 const loadConfig = getLoadConfigMock();
-type TelegramConfig = NonNullable<OConfig["channels"]>["telegram"];
-const setTelegramConfig = (telegram: TelegramConfig, messages?: OConfig["messages"]) => {
+type TelegramConfig = NonNullable<AurotroneConfig["channels"]>["telegram"];
+const setTelegramConfig = (telegram: TelegramConfig, messages?: AurotroneConfig["messages"]) => {
   const cfg = { channels: { telegram }, ...(messages ? { messages } : {}) };
   loadConfig.mockReturnValue(cfg);
   setRuntimeConfigSnapshot(cfg);
@@ -162,7 +162,7 @@ async function dispatchTelegramGroupPhoto(params: {
       ...(params.caption ? { caption: params.caption } : {}),
       ...params.extraMessage,
     },
-    me: { id: 999, username: "o_bot" },
+    me: { id: 999, username: "aurotrone_bot" },
     getFile: async () =>
       params.getFile?.(fileId) ?? mediaFile(fileId, `photos/${params.messageId}.jpg`),
   });
@@ -515,14 +515,14 @@ describe("createTelegramBot channel_post media", () => {
         for (const [index, messageId] of messageIds.entries()) {
           const commandCaption = unauthorizedCommand && index === 1;
           const captions = unauthorizedCommand
-            ? ["ordinary caption", "/reset@o_bot"]
+            ? ["ordinary caption", "/reset@aurotrone_bot"]
             : ["bert, see attachment", undefined];
           await dispatchTelegramGroupPhoto({
             messageId,
             albumId: "ingested-album",
             caption: captions[index],
             extraMessage: commandCaption
-              ? { caption_entities: commandEntities("/reset@o_bot") }
+              ? { caption_entities: commandEntities("/reset@aurotrone_bot") }
               : undefined,
             getFile,
           });
@@ -553,7 +553,7 @@ describe("createTelegramBot channel_post media", () => {
     {
       name: "a targeted bot command",
       messageId: 81184,
-      caption: "/inspect@o_bot",
+      caption: "/inspect@aurotrone_bot",
       extraMessage: { caption_entities: [{ type: "bot_command", offset: 0, length: 21 }] },
     },
     {

@@ -1,12 +1,12 @@
 import path from "node:path";
-import { definePluginEntry, type OPluginApi } from "o/plugin-sdk/plugin-entry";
+import { definePluginEntry, type AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   asPositiveSafeInteger,
   isRecord,
   normalizeOptionalString,
   truncateUtf16Safe,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { textResult } from "o/plugin-sdk/tool-results";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { textResult } from "aurotrone/plugin-sdk/tool-results";
 import { LLAMA_CPP_PROVIDER_ID } from "./src/defaults.js";
 import { llamaCppEmbeddingProviderAdapter } from "./src/embedding-provider.js";
 import { registerLlamaAppProvider } from "./src/llama-app-provider.js";
@@ -25,7 +25,7 @@ export default definePluginEntry({
   id: "llama-cpp",
   name: "llama.cpp Provider",
   description: "Managed and external llama.cpp servers for GGUF chat, embeddings and local images",
-  register(api: OPluginApi) {
+  register(api: AurotronePluginApi) {
     const mediaProvider = createLlamaCppMediaProvider();
     api.registerEmbeddingProvider(llamaCppEmbeddingProviderAdapter);
     api.registerMediaUnderstandingProvider(mediaProvider);
@@ -118,7 +118,7 @@ export default definePluginEntry({
                 ? [path.resolve(workspace)]
                 : []
               : (
-                  await import("o/plugin-sdk/media-local-roots")
+                  await import("aurotrone/plugin-sdk/media-local-roots")
                 ).getAgentScopedMediaLocalRoots(cfg, ctx.agentId, workspace);
             const imageConfig = cfg.tools?.media?.image;
             const maxBytes = Math.min(

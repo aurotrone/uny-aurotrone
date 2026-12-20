@@ -1,8 +1,8 @@
 import { fileURLToPath } from "node:url";
 import { expectDefined } from "@aurotrone/normalization-core";
-import type { OPluginApi, WorkerProvider } from "o/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
-import * as processRuntime from "o/plugin-sdk/process-runtime";
+import type { AurotronePluginApi, WorkerProvider } from "aurotrone/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import * as processRuntime from "aurotrone/plugin-sdk/process-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDeferred, withinTest } from "../../../test/helpers/promise.js";
 import { NODE_WORKER_SUPERVISOR_PROTOCOL_FEATURE } from "../../infra/node-runner-inventory.js";
@@ -45,7 +45,7 @@ const PROFILE = { ...CLASSLESS_PROFILE, class: "standard" };
 describe("Crabbox runtime preflight cleanup", () => {
   support.setupWorkerEnvironmentServiceSuite();
   const pluginLifecycles: Parameters<
-    OPluginApi["lifecycle"]["registerRuntimeLifecycle"]
+    AurotronePluginApi["lifecycle"]["registerRuntimeLifecycle"]
   >[0][] = [];
   async function registerProvider(warn = (_message: string) => {}): Promise<WorkerProvider> {
     let registered: WorkerProvider | undefined;
@@ -105,7 +105,7 @@ describe("Crabbox runtime preflight cleanup", () => {
               enabledPluginIds: [],
               workerBundleHash: support.BUNDLE_HASH,
               workerArchiveSha256: "e".repeat(64),
-              oVersion: "2026.7.2",
+              aurotroneVersion: "2026.7.2",
               protocolFeatures: [],
             },
           },

@@ -5,15 +5,15 @@ import path from "node:path";
 import {
   embeddedAgentLog,
   type EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams,
-} from "o/plugin-sdk/agent-harness-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   clearMemoryPluginState,
   registerMemoryCapability,
-} from "o/plugin-sdk/memory-host-core";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/memory-host-core";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  buildCodexOPromptContext,
+  buildCodexAurotronePromptContext,
   prepareCodexWatchedSessionsContext,
   buildCodexSystemPromptReport,
   buildCodexThreadModelReport,
@@ -157,12 +157,12 @@ describe("Codex app-server attempt context", () => {
     expect(nativeReport.model).toBe("gpt-5.5");
     expect(nativeReport.modelProfile).toMatchObject({
       status: "resolved",
-      profileId: "o/openai-gpt-5",
+      profileId: "aurotrone/openai-gpt-5",
       selectionSource: "class",
       origins: expect.arrayContaining([
         {
           field: "/behavior/chat/prompt/instructions",
-          profileId: "o/gpt-5",
+          profileId: "aurotrone/gpt-5",
           kind: "profile",
           inherited: true,
         },
@@ -544,7 +544,7 @@ describe("Codex app-server attempt context", () => {
   ])(
     "keeps saved workspace instructions suppressed after $name bootstrap failure",
     async (entry) => {
-      const bootstrapRuntime = await import("o/plugin-sdk/agent-harness-runtime");
+      const bootstrapRuntime = await import("aurotrone/plugin-sdk/agent-harness-runtime");
       const failure = new Error("synthetic workspace bootstrap failure");
       const load = vi
         .spyOn(bootstrapRuntime, "prepareAgentWorkspaceContext")
@@ -630,7 +630,7 @@ describe("Codex app-server attempt context", () => {
     const attempt = { config: {} } as EmbeddedRunAttemptParams;
 
     expect(
-      buildCodexOPromptContext({
+      buildCodexAurotronePromptContext({
         params: attempt,
         watchedSessionsContext: [
           "## Watched Sessions",

@@ -1,6 +1,6 @@
 import type { Server } from "node:http";
 import { setTimeout as sleep } from "node:timers/promises";
-import { rawDataToString } from "o/plugin-sdk/webhook-ingress";
+import { rawDataToString } from "aurotrone/plugin-sdk/webhook-ingress";
 import { WebSocket, WebSocketServer, type RawData } from "ws";
 import {
   isPreviewCompletion,

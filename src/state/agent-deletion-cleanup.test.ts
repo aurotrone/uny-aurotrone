@@ -30,25 +30,25 @@ import {
   beginAgentDeletionJournal,
   removeAgentDeletionJournal,
 } from "../test-utils/agent-deletion-journal.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   createAgentDatabaseDeletionRefusal,
   createAgentDatabaseInspectionRefusal,
   recordAgentDatabaseAdmissions,
 } from "./agent-database-admission.js";
 import { useAgentDeletionFixture } from "./agent-deletion.test-support.js";
-import { closeDeletedAgentDatabases, reviveAgentDatabases } from "./o-agent-db-readers.js";
+import { closeDeletedAgentDatabases, reviveAgentDatabases } from "./aurotrone-agent-db-readers.js";
 import {
-  closeOAgentDatabaseByPath as closeAgentDb,
-  closeOAgentDatabaseByPathAsync as closeAgentDbAsync,
-  getOAgentDatabaseIfOpen as getAgentDb,
-  openOAgentDatabase as openAgentDb,
-  runOAgentWriteTransaction as writeTransaction,
-  withOAgentDatabaseAsync as withAgentDb,
-} from "./o-agent-db.js";
-import * as native from "./o-agent-execution-native.js";
-import * as execution from "./o-agent-execution.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
+  closeAurotroneAgentDatabaseByPath as closeAgentDb,
+  closeAurotroneAgentDatabaseByPathAsync as closeAgentDbAsync,
+  getAurotroneAgentDatabaseIfOpen as getAgentDb,
+  openAurotroneAgentDatabase as openAgentDb,
+  runAurotroneAgentWriteTransaction as writeTransaction,
+  withAurotroneAgentDatabaseAsync as withAgentDb,
+} from "./aurotrone-agent-db.js";
+import * as native from "./aurotrone-agent-execution-native.js";
+import * as execution from "./aurotrone-agent-execution.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
 
 const fixture = useAgentDeletionFixture();
 
@@ -174,7 +174,7 @@ describe("agent deletion database cleanup authority", () => {
   });
 
   it("settles maintenance archives and bulk planner refresh under the retained deletion owner", async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const storePath = state.statePath("retirement.sqlite");
       const cfg = {
         agents: { ownership: "explicit" as const, entries: { worker: {}, kept: {} } },
@@ -266,7 +266,7 @@ describe("agent deletion database cleanup authority", () => {
     async (change) => {
       const f = fixture();
       const sessionKey = "agent:worker:main";
-      using foreign = openNodeSqliteDatabase(resolveOStateSqlitePath(f.options.env));
+      using foreign = openNodeSqliteDatabase(resolveAurotroneStateSqlitePath(f.options.env));
       foreign.exec("PRAGMA busy_timeout = 0");
       let candidate = false;
       let changed = false;
@@ -700,7 +700,7 @@ it("preserves a surviving shared-store executor across another agent's deletion"
     try {
       await purged.waitBefore(deleting, "shared-store purge did not finish");
       expect(await read("kept")).toMatchObject({ sessionId: "kept" });
-      const fresh = execution.captureOAgentDatabaseExecution(target);
+      const fresh = execution.captureAurotroneAgentDatabaseExecution(target);
       await fresh.release();
     } finally {
       survivorUsed.resolve();

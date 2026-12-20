@@ -230,7 +230,7 @@ it("retires only the departing Solid reporter and preserves retained sibling fac
 });
 
 const BridgedSettingsPage = defineSolidBridge(
-  "o-layout-test-page",
+  "aurotrone-layout-test-page",
   () => (
     <SettingsPage wide>
       <SettingsPageHeader title="Native settings" />

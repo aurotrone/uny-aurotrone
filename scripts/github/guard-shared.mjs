@@ -148,9 +148,9 @@ export function parseApprovalCommands(body) {
 // GitHub's commit-to-PR association index is incomplete across fork repositories.
 export async function readSecurityReviewHistory(api, owner, repo, head) {
   const contexts = new Set([
-    "o/ci-gate",
-    "o/security-sensitive-review",
-    "o/dependency-review",
+    "aurotrone/ci-gate",
+    "aurotrone/security-sensitive-review",
+    "aurotrone/dependency-review",
   ]);
   const statuses = await api.paginate(`/repos/${owner}/${repo}/commits/${head}/statuses`);
   const numbers = new Set();

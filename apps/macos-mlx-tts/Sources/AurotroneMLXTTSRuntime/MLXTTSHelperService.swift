@@ -2,7 +2,7 @@ import Foundation
 import MLX
 import MLXAudioCore
 import MLXAudioTTS
-import OMLXTTSProtocol
+import AurotroneMLXTTSProtocol
 
 protocol MLXTTSSpeechModel: AnyObject, Sendable {
     var sampleRate: Int { get }

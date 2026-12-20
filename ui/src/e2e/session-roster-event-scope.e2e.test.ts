@@ -69,7 +69,7 @@ suite.define(() => {
       });
       await page.clock.install();
       await page.goto(controlUiSessionUrl(suite.server.baseUrl, key));
-      const sidebar = page.locator("o-app-sidebar");
+      const sidebar = page.locator("aurotrone-app-sidebar");
       const selectedRow = sidebar.locator(`[data-session-key="${key}"]`);
       await expect.poll(() => selectedRow.textContent()).toContain("Weekly report");
       await gateway.waitForRequest("sessions.subscribe");

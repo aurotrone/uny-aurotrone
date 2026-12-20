@@ -17,11 +17,11 @@ import { readWithdrawnUserTurnInputId } from "../../sessions/user-turn-transcrip
 import { completeUserTurnProcessing } from "../../sessions/user-turn-transcript-processing.js";
 import { createUserTurnTranscriptRecorder } from "../../sessions/user-turn-transcript.js";
 import {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
-import { ensureSessionPendingInputsSchema } from "../../state/o-agent-pending-inputs-schema.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
+import { ensureSessionPendingInputsSchema } from "../../state/aurotrone-agent-pending-inputs-schema.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { resetConfigRuntimeState, setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import { resolveSessionStorePathCore } from "./paths.js";
 import {
@@ -123,7 +123,7 @@ it("uses legacy completion only when async completion is absent", async () => {
 
 function createFixture() {
   setRuntimeConfigSnapshot({});
-  const database = openOAgentDatabase({ agentId: scope.agentId });
+  const database = openAurotroneAgentDatabase({ agentId: scope.agentId });
   writeSessionEntry(database, scope.sessionKey, sessionEntry());
   const rows = (table: string, columns = "*") =>
     database.db.prepare(`SELECT ${columns} FROM ${table}`).all();
@@ -146,7 +146,7 @@ function createFixture() {
 }
 
 function withFixture(run: (fixture: ReturnType<typeof createFixture>) => Promise<void>) {
-  return withOTestState({ scenario: "minimal" }, () => run(createFixture()));
+  return withAurotroneTestState({ scenario: "minimal" }, () => run(createFixture()));
 }
 
 it("supports synchronous recorder completion during compatibility", () =>
@@ -297,7 +297,7 @@ it("reads current membership at staging admission and rejects a replaced session
             }
           },
           writeTransaction: (_label, _owner, run) =>
-            runOAgentWriteTransaction(run, { agentId: "main" }),
+            runAurotroneAgentWriteTransaction(run, { agentId: "main" }),
         },
         () => {},
       );
@@ -561,7 +561,7 @@ it.each(["lost reply", "unknown settlement", "independent committed write"] as c
               settlement: { kind: "completed" },
             });
             if (fault === "independent committed write") {
-              runOAgentWriteTransaction(
+              runAurotroneAgentWriteTransaction(
                 (database) =>
                   writeSessionEntry(database, "agent:main:independent-input", {
                     sessionId: "independent-input",

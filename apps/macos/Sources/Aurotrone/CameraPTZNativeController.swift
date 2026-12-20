@@ -1,7 +1,7 @@
 import AVFoundation
 import Darwin
 import Foundation
-import OCameraPTZNative
+import AurotroneCameraPTZNative
 
 struct CameraUSBIdentity: Equatable, Sendable {
     let locationId: UInt32
@@ -126,7 +126,7 @@ private final class NativeCameraPTZController: CameraPTZControlling {
         var handle: OpaquePointer?
         var controls: UInt32 = 0
         var error: UnsafeMutablePointer<CChar>?
-        guard o_uvc_open(
+        guard aurotrone_uvc_open(
             identity.locationId,
             identity.vendorId,
             identity.productId,
@@ -175,7 +175,7 @@ private final class NativeCameraPTZController: CameraPTZControlling {
 
     func close() {
         guard let handle = self.handle else { return }
-        o_uvc_close(handle)
+        aurotrone_uvc_close(handle)
         self.handle = nil
     }
 
@@ -222,7 +222,7 @@ private final class NativeCameraPTZController: CameraPTZControlling {
         }
         var error: UnsafeMutablePointer<CChar>?
         let ok = bytes.withUnsafeMutableBytes { buffer in
-            o_uvc_control(
+            aurotrone_uvc_control(
                 handle,
                 selector.rawValue,
                 request,

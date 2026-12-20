@@ -26,7 +26,7 @@ Options:
   --submission-file <path>  Save and resume the Apple submission for these exact artifact bytes.
 
 Env:
-  STAPLE_APP_PATH=dist/O.app
+  STAPLE_APP_PATH=dist/Aurotrone.app
   NOTARYTOOL_PROFILE=<keychain-profile>
   NOTARYTOOL_KEY=<api-key.p8>
   NOTARYTOOL_KEY_ID=<api-key-id>
@@ -220,7 +220,7 @@ retry_notarization() {
     tag="${RELEASE_TAG:-${APP_VERSION:+v$APP_VERSION}}"
     source_ref="$(git -C "$(dirname "$0")/.." rev-parse HEAD 2>/dev/null)" || source_ref="<source-sha>"
     echo "Error: notarization wait budget exhausted for submission $notary_id; the submission is still valid at Apple (no terminal verdict received). Checkpoint: $SUBMISSION_FILE" >&2
-    printf 'Resume: gh workflow run o-macos-publish.yml --repo o/releases --ref main -f preflight_only=true -f tag=%q -f source_ref=%q -f resume_notarization_run_id=%q -f resume_notarization_run_attempt=%q -f resume_notarization_variant=%q\n' \
+    printf 'Resume: gh workflow run aurotrone-macos-publish.yml --repo aurotrone/releases --ref main -f preflight_only=true -f tag=%q -f source_ref=%q -f resume_notarization_run_id=%q -f resume_notarization_run_attempt=%q -f resume_notarization_variant=%q\n' \
       "${tag:-<tag>}" "$source_ref" "${GITHUB_RUN_ID:-<run>}" "${GITHUB_RUN_ATTEMPT:-<attempt>}" "$variant" >&2
   fi
   return 1

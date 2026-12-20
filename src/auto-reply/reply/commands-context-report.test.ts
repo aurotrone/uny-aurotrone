@@ -17,7 +17,7 @@ import { resolveSessionStorePathForScope } from "../../config/sessions/session-s
 import { SESSION_TOTAL_TOKENS_VERSION } from "../../config/sessions/types.js";
 import type { SessionCostSummary } from "../../infra/session-cost-usage.types.js";
 import { isIncognitoSessionKey } from "../../routing/session-key.js";
-import { closeOAgentDatabasesForTest } from "../../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../../state/aurotrone-agent-db.js";
 import { handleContextCommand } from "./commands-context-command.js";
 import { buildContextReply } from "./commands-context-report.js";
 import { buildCommandContextForTest as buildCommandContext } from "./commands-context.test-support.js";
@@ -188,7 +188,7 @@ async function withTranscript(
   }) => Promise<void>,
   options: { agentId?: string; sessionKey?: string } = {},
 ): Promise<void> {
-  const dir = await mkdtemp(join(tmpdir(), "o-context-report-"));
+  const dir = await mkdtemp(join(tmpdir(), "aurotrone-context-report-"));
   setRuntimeConfigSnapshot({});
   const agentId = options.agentId ?? "default";
   const target = {
@@ -219,7 +219,7 @@ async function withTranscript(
     if (incognito) {
       memorySessionActorOwners.closeDatabase({ agentId, path: storePath });
     }
-    closeOAgentDatabasesForTest();
+    closeAurotroneAgentDatabasesForTest();
     await rm(dir, { recursive: true, force: true });
     clearRuntimeConfigSnapshot();
   }
@@ -242,19 +242,19 @@ describe("/context saved-report command gate", () => {
       const report = expectDefined(entry.systemPromptReport, "saved report");
       const saved = {
         status: "resolved" as const,
-        profileId: "o/base",
+        profileId: "aurotrone/base",
         selectionSource: "baseline",
         ancestry: [{ profileId: `private/${privateText}`, packIdentity: privateText }],
         origins: [
           {
             field: `/behavior/chat/prompt/instructions/${privateText}`,
-            profileId: "o/base",
+            profileId: "aurotrone/base",
             kind: "profile" as const,
             inherited: false,
           },
         ],
         diagnostics: Array.from({ length: 33 }, () => ({
-          profileId: "o/base",
+          profileId: "aurotrone/base",
           reason: "mismatch:runtime",
           message: privateText,
         })),
@@ -276,27 +276,27 @@ describe("/context saved-report command gate", () => {
       if (body === "/context json") {
         expect(JSON.parse(text).report.modelProfile).toStrictEqual({
           status: "resolved",
-          profileId: "o/base",
+          profileId: "aurotrone/base",
           selectionSource: "baseline",
           ancestry: [{ profileId: "[redacted]" }],
           origins: [
             {
               field: "[redacted]",
-              profileId: "o/base",
+              profileId: "aurotrone/base",
               kind: "profile",
               inherited: false,
             },
           ],
           diagnostics: Array.from({ length: 32 }, () => ({
-            profileId: "o/base",
+            profileId: "aurotrone/base",
             reason: "mismatch:runtime",
           })),
           truncated: true,
         });
       } else {
-        expect(text).toContain("Model profile (admitted): o/base · baseline");
+        expect(text).toContain("Model profile (admitted): aurotrone/base · baseline");
         expect(text).toContain("Profile ancestry: [redacted]");
-        expect(text).toContain("Profile origin: [redacted] ← o/base (profile)");
+        expect(text).toContain("Profile origin: [redacted] ← aurotrone/base (profile)");
         expect(text.match(/Profile diagnostic:/gu)).toHaveLength(32);
         expect(text).toContain("Profile metadata truncated.");
       }
@@ -375,14 +375,14 @@ describe("buildContextReply", () => {
     const profile = buildModelProfileReport(
       resolveBuiltInModelProfile(
         { providerId: "openai", runtime: "embedded", task: "chat" },
-        { agent: "o/gpt-5" },
+        { agent: "aurotrone/gpt-5" },
       ),
     );
     report.modelProfile = profile;
     const before = structuredClone(report);
     const detail = await buildContextReply(params);
-    expect(detail.text).toContain("Model profile (admitted): o/gpt-5 · agent-explicit");
-    expect(detail.text).toContain("searchDefaultLimit ← o/base (base, inherited)");
+    expect(detail.text).toContain("Model profile (admitted): aurotrone/gpt-5 · agent-explicit");
+    expect(detail.text).toContain("searchDefaultLimit ← aurotrone/base (base, inherited)");
     expect(detail.text).toContain("Session tokens (cached): 900 total / ctx=?");
     expect(detail.text).not.toContain("fixture/not-installed");
 
@@ -422,16 +422,16 @@ describe("buildContextReply", () => {
 
     const profile = resolveBuiltInModelProfile(
       { providerId: "openai", runtime: "embedded", task: "chat" },
-      { agent: "o/gpt-5" },
+      { agent: "aurotrone/gpt-5" },
     );
     params.sessionEntry!.systemPromptReport!.modelProfile = buildModelProfileReport(profile);
     const detail = await buildContextReply(params);
-    expect(detail.text).toContain("Model profile (admitted): o/gpt-5 · agent-explicit");
-    expect(detail.text).toContain("Profile ancestry: o/base → o/gpt-5");
+    expect(detail.text).toContain("Model profile (admitted): aurotrone/gpt-5 · agent-explicit");
+    expect(detail.text).toContain("Profile ancestry: aurotrone/base → aurotrone/gpt-5");
     expect(detail.text).toContain(
-      "Profile origin: /behavior/chat/prompt/instructions ← o/gpt-5",
+      "Profile origin: /behavior/chat/prompt/instructions ← aurotrone/gpt-5",
     );
-    expect(detail.text).toContain("searchDefaultLimit ← o/base (base, inherited)");
+    expect(detail.text).toContain("searchDefaultLimit ← aurotrone/base (base, inherited)");
     expect(detail.text).not.toMatch(/fixture\/not-installed|persona_latch|packIdentity/u);
   });
 
@@ -441,19 +441,19 @@ describe("buildContextReply", () => {
       const params = makeParams(command, false);
       const saved = {
         status: "resolved" as const,
-        profileId: "o/base",
+        profileId: "aurotrone/base",
         selectionSource: "private-name",
         ancestry: [{ profileId: "private/pack", packIdentity: "/private" }],
         origins: [
           {
             field: "/behavior/chat/prompt/instructions/text/private",
-            profileId: "o/base",
+            profileId: "aurotrone/base",
             kind: "base" as const,
             inherited: false,
           },
         ],
         diagnostics: Array.from({ length: 40 }, () => ({
-          profileId: "o/base",
+          profileId: "aurotrone/base",
           reason: "mismatch:canonicalModelId",
           message: "private reason",
         })),
@@ -463,7 +463,7 @@ describe("buildContextReply", () => {
       params.sessionEntry!.systemPromptReport!.modelProfile = saved;
       const reply = await buildContextReply(params);
       expect(reply.text).not.toContain("private");
-      expect(reply.text).toContain("o/base");
+      expect(reply.text).toContain("aurotrone/base");
       if (command === "/context json") {
         const projected = JSON.parse(reply.text ?? "{}").report.modelProfile;
         expect(projected.diagnostics).toHaveLength(32);
@@ -471,7 +471,7 @@ describe("buildContextReply", () => {
         expect(projected.origins[0].field).toBe("[redacted]");
       } else if (command === "/context detail") {
         expect(reply.text).toContain(
-          "Profile diagnostic: o/base: mismatch:canonicalModelId",
+          "Profile diagnostic: aurotrone/base: mismatch:canonicalModelId",
         );
         expect(reply.text).toContain("Profile metadata truncated.");
       } else {

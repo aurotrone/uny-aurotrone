@@ -1,8 +1,8 @@
 import path from "node:path";
 import type { WASocket } from "baileys";
-import { createChannelIngressQueueForTests } from "o/plugin-sdk/channel-ingress-test-runtime";
-import { buildReplyPayloads } from "o/plugin-sdk/reply-payload-testing";
-import { withTempHome } from "o/plugin-sdk/test-env";
+import { createChannelIngressQueueForTests } from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
+import { buildReplyPayloads } from "aurotrone/plugin-sdk/reply-payload-testing";
+import { withTempHome } from "aurotrone/plugin-sdk/test-env";
 import { describe, expect, it, vi } from "vitest";
 import {
   buildNotifyMessageUpsert,

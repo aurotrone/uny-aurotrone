@@ -1,4 +1,4 @@
-package ai.o.app
+package ai.aurotrone.app
 
 import android.content.Context
 import android.content.Intent
@@ -37,7 +37,7 @@ internal fun Intent.canReportBrowserClose(context: Context): Boolean {
     activity.documentLaunchMode != ActivityInfo.DOCUMENT_LAUNCH_INTO_EXISTING
 }
 
-internal const val AUTH_TAB_DONE_SCHEME = "ai.o.signin"
+internal const val AUTH_TAB_DONE_SCHEME = "ai.aurotrone.signin"
 
 internal data class ProviderLoopbackRedirect(
   val stepId: String,

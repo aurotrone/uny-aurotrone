@@ -16,14 +16,14 @@ import {
   type GatewayEventReceipt,
   type GatewayReconnectContext,
 } from "./transport.js";
-import type { GatewayEvent, OEvent } from "./types.js";
+import type { GatewayEvent, AurotroneEvent } from "./types.js";
 
 type AssistantProjection = { itemId?: string; text: string };
 
 function projectAssistantRunEvent(
-  event: OEvent,
+  event: AurotroneEvent,
   previous: AssistantProjection | undefined,
-): { event: OEvent; assistant: AssistantProjection | undefined } | undefined {
+): { event: AurotroneEvent; assistant: AssistantProjection | undefined } | undefined {
   if (event.raw?.event !== "agent" || asRecord(event.raw.payload).stream !== "assistant") {
     return undefined;
   }
@@ -121,7 +121,7 @@ function recoveryRetryDelay(attempt: number): number {
 }
 
 type ReplayRun = {
-  events: OEvent[];
+  events: AurotroneEvent[];
   chatMessage?: unknown;
   assistant?: AssistantProjection;
   scope?: ReplaySessionScope;
@@ -140,7 +140,7 @@ type ReplayRun = {
 };
 
 export class SdkRunReplay {
-  readonly events = new EventHub<OEvent>();
+  readonly events = new EventHub<AurotroneEvent>();
   private readonly replayByRunId = new Map<string, ReplayRun>();
   private readonly consumedEvents = new WeakSet<GatewayEvent>();
   private replayConnectionEpoch: object | undefined;
@@ -238,7 +238,7 @@ export class SdkRunReplay {
     this.replayConnectionEpoch = undefined;
   }
 
-  private recordReplayEvent(input: OEvent): OEvent {
+  private recordReplayEvent(input: AurotroneEvent): AurotroneEvent {
     const runId = input.runId;
     if (!runId) {
       return input;
@@ -397,7 +397,7 @@ export class SdkRunReplay {
   private recoveryEvent(
     runId: string,
     run: ReplayRun,
-    type: OEvent["type"],
+    type: AurotroneEvent["type"],
     data: Record<string, unknown>,
   ): void {
     this.events.publish(
@@ -614,7 +614,7 @@ export class SdkRunReplay {
     }
   }
 
-  snapshot(runId: string): OEvent[] {
+  snapshot(runId: string): AurotroneEvent[] {
     return [...(this.replayByRunId.get(runId)?.events ?? [])];
   }
 }

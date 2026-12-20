@@ -1,7 +1,7 @@
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
 import { sanitizeForLog } from "../../../packages/terminal-core/src/ansi.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { BOUNDED_CONTEXT_NOTICE } from "../../context-engine/transcript-byte-limit.js";
 import { logVerbose } from "../../globals.js";
 import type { ReplyPayload } from "../types.js";
@@ -44,7 +44,7 @@ export function formatCompactionModelRef(provider?: string, model?: string): str
   return parts.length > 0 ? parts.map((value) => sanitizeForLog(value)).join("/") : "unknown model";
 }
 
-export function shouldNotifyUserAboutCompaction(cfg?: OConfig): boolean {
+export function shouldNotifyUserAboutCompaction(cfg?: AurotroneConfig): boolean {
   return cfg?.agents?.defaults?.compaction?.notifyUser === true;
 }
 

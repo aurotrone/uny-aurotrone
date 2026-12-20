@@ -1,4 +1,4 @@
 {
-  "schema": "o.release-validation-waivers/v1",
+  "schema": "aurotrone.release-validation-waivers/v1",
   "waivers": []
 }

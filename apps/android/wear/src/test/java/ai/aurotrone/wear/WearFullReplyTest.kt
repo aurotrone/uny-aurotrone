@@ -1,15 +1,15 @@
-package ai.o.wear
+package ai.aurotrone.wear
 
-import ai.o.wear.shared.WearDecodeResult
-import ai.o.wear.shared.WearMessage
-import ai.o.wear.shared.WearProtocolCodec
-import ai.o.wear.shared.WearRealtimeTalkEntry
-import ai.o.wear.shared.WearRealtimeTalkRole
-import ai.o.wear.shared.WearRealtimeTalkSnapshot
-import ai.o.wear.shared.WearReplyText
-import ai.o.wear.shared.WearReplyTextPage
-import ai.o.wear.shared.WearReplyTextStatus
-import ai.o.wear.shared.WearRpcMethod
+import ai.aurotrone.wear.shared.WearDecodeResult
+import ai.aurotrone.wear.shared.WearMessage
+import ai.aurotrone.wear.shared.WearProtocolCodec
+import ai.aurotrone.wear.shared.WearRealtimeTalkEntry
+import ai.aurotrone.wear.shared.WearRealtimeTalkRole
+import ai.aurotrone.wear.shared.WearRealtimeTalkSnapshot
+import ai.aurotrone.wear.shared.WearReplyText
+import ai.aurotrone.wear.shared.WearReplyTextPage
+import ai.aurotrone.wear.shared.WearReplyTextStatus
+import ai.aurotrone.wear.shared.WearRpcMethod
 import android.app.Application
 import android.content.Intent
 import android.graphics.Bitmap
@@ -488,9 +488,9 @@ class WearFullReplyTest {
     controller = activity
     activity.get().setContent {
       CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
-        OWearTheme(theme) {
+        AurotroneWearTheme(theme) {
           AppScaffold {
-            OWearScreens(
+            AurotroneWearScreens(
               snapshot = snapshot,
               initialPage = initialPage,
               navigationRequest = launchState.navigationRequest,

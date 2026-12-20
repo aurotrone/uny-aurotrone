@@ -5,8 +5,8 @@ import {
   createDefaultWorkboardSessionsBoardSpec,
   type WorkboardCard,
 } from "@aurotrone/workboard-contract";
-import { resolveRuntimeWorkerUrl } from "o/plugin-sdk/process-runtime";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { resolveRuntimeWorkerUrl } from "aurotrone/plugin-sdk/process-runtime";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { execution } from "./lifecycle-sync-fixtures.test-support.js";
 import type {
@@ -29,8 +29,8 @@ const sqliteStatements = vi.hoisted(() => ({
   executed: [] as string[],
 }));
 
-vi.mock("o/plugin-sdk/sqlite-worker-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/sqlite-worker-runtime")>();
+vi.mock("aurotrone/plugin-sdk/sqlite-worker-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/sqlite-worker-runtime")>();
   return {
     ...actual,
     openNodeSqliteDatabase: (...args: Parameters<typeof actual.openNodeSqliteDatabase>) => {
@@ -118,7 +118,7 @@ const persisted = (card: WorkboardCard) => ({ version: 1 as const, card });
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const databasePath = () =>
-  path.join(tempDirs.make("o-workboard-batch-"), "workboard.sqlite");
+  path.join(tempDirs.make("aurotrone-workboard-batch-"), "workboard.sqlite");
 function openKernel() {
   const dbPath = databasePath();
   const stores = createKernelStores(dbPath);

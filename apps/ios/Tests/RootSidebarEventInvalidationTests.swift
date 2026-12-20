@@ -1,6 +1,6 @@
 import Observation
-import OChatUI
-import OProtocol
+import AurotroneChatUI
+import AurotroneProtocol
 import Synchronization
 import XCTest
 @testable import Aurotrone
@@ -10,7 +10,7 @@ final class RootSidebarEventInvalidationTests: XCTestCase {
     func testOnlyChangedRowsInvalidateTheSidebar() async throws {
         let appModel = NodeAppModel()
         let model = RootSidebarModel()
-        var row = OChatSessionEntry(key: "agent:main:work", kind: "direct", sessionId: "work", label: "First")
+        var row = AurotroneChatSessionEntry(key: "agent:main:work", kind: "direct", sessionId: "work", label: "First")
         model.applyRoster(.init(sessions: [row], isCached: false))
 
         func invalidations(_ frames: [EventFrame]) async -> Int {
@@ -23,7 +23,7 @@ final class RootSidebarEventInvalidationTests: XCTestCase {
             }
             return count
         }
-        func patch(_ row: OChatSessionEntry) throws -> EventFrame {
+        func patch(_ row: AurotroneChatSessionEntry) throws -> EventFrame {
             let body = try JSONSerialization.jsonObject(with: JSONEncoder().encode(row))
             let payload: [String: Any] = ["sessionKey": row.key, "reason": "patch", "session": body]
             return EventFrame(type: "event", event: "sessions.changed", payload: AnyCodable(payload))

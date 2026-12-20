@@ -1,7 +1,7 @@
 import { restoreProfileDefaultBindings } from "../plugins/provider-manifest-defaults.js";
 import type { ProviderDefaultThinkingPolicyContext } from "../plugins/provider-thinking.types.js";
 import type { ModelCatalogEntry } from "./model-catalog.types.js";
-import { prepareOModelProfiles } from "./model-profile.js";
+import { prepareAurotroneModelProfiles } from "./model-profile.js";
 import type { PreparedCandidateModelProfile } from "./model-profile.types.js";
 
 export function prepareProfileOwnedThinkingRow(
@@ -36,8 +36,8 @@ export function prepareThinkingProfileFixture(params: {
   runtime?: string;
   level: NonNullable<ProviderDefaultThinkingPolicyContext["modelProfileDefaultThinkingLevel"]>;
 }): PreparedCandidateModelProfile {
-  const profileId = "o/thinking-fixture";
-  const resolve = prepareOModelProfiles(
+  const profileId = "aurotrone/thinking-fixture";
+  const resolve = prepareAurotroneModelProfiles(
     {
       schemaVersion: 2,
       profiles: [

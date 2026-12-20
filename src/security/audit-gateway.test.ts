@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { createConfigIO } from "../config/io.js";
 import { collectGatewayConfigFindings } from "./audit-gateway-config.js";
 import { collectSecretsInConfigFindings } from "./audit-secrets.js";
@@ -10,13 +10,13 @@ import { runSecurityAuditCore } from "./audit.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
-function collect(cfg: OConfig, sourceConfig = cfg, env: NodeJS.ProcessEnv = {}) {
+function collect(cfg: AurotroneConfig, sourceConfig = cfg, env: NodeJS.ProcessEnv = {}) {
   return collectGatewayConfigFindings(cfg, sourceConfig, env);
 }
 function finding(checkId: string, severity?: string) {
   return expect.objectContaining(severity ? { checkId, severity } : { checkId });
 }
-function lan(auth: NonNullable<OConfig["gateway"]>["auth"]): OConfig {
+function lan(auth: NonNullable<AurotroneConfig["gateway"]>["auth"]): AurotroneConfig {
   return { gateway: { bind: "lan", auth } };
 }
 const secretRef = (id: string) => ({ source: "env", provider: "default", id }) as const;
@@ -27,7 +27,7 @@ describe("security audit gateway config findings", () => {
     ["literal secret", "synthetic-audit-secret", true],
     ["escaped reference", "$${AUDIT_SECRET}", true],
   ] as const)("audits loaded %s by authored provenance", async (_name, value, stored) => {
-    const stateDir = tempDirs.make("o-audit-env-");
+    const stateDir = tempDirs.make("aurotrone-audit-env-");
     const configPath = path.join(stateDir, "aurotrone.json");
     const env = { AUROTRONE_STATE_DIR: stateDir, AUDIT_SECRET: "synthetic-audit-secret" };
     await fs.writeFile(
@@ -67,7 +67,7 @@ describe("security audit gateway config findings", () => {
   });
 
   it("does not allow Tailscale auth outside loopback", () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       gateway: {
         ...lan({ allowTailscale: true }).gateway,
         tailscale: { mode: "serve" },
@@ -77,7 +77,7 @@ describe("security audit gateway config findings", () => {
   });
 
   it.each(["token", "password"] as const)("flags a blank %s as critical", (credential) => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       gateway: {
         bind: "loopback",
         auth: { mode: credential, [credential]: "  " },
@@ -96,7 +96,7 @@ describe("security audit gateway config findings", () => {
       noAuth,
     );
 
-    const sourceConfig: OConfig = {
+    const sourceConfig: AurotroneConfig = {
       ...lan({ token: secretRef("AUROTRONE_GATEWAY_TOKEN") }),
       secrets: { providers: { default: { source: "env" } } },
     };
@@ -175,7 +175,7 @@ describe("security audit gateway config findings", () => {
   });
 
   it("warns when AUROTRONE_GATEWAY_TOKEN shadows a different configured token source", () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       gateway: { auth: { token: "config-token" } },
     };
     expect(collect(cfg, cfg, { AUROTRONE_GATEWAY_TOKEN: "env-token" })).toContainEqual(

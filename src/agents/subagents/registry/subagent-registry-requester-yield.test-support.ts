@@ -1,4 +1,4 @@
-import { captureOStateWorkerContext } from "../../../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
 import { prepareRequesterCronAuthority } from "../requester-cron-authority.js";
 import {
   commitRequesterTransfer,
@@ -26,7 +26,7 @@ export function createRequesterInitialTransferFixture(
       },
       {
         runs,
-        stateContext: captureOStateWorkerContext(),
+        stateContext: captureAurotroneStateWorkerContext(),
         assertCurrent: options.assertCurrent ?? (() => {}),
       },
     );

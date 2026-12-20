@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { bindPluginRuntimeArtifactSelection } from "../plugins/plugin-runtime-artifact-binding.js";
 import { resolvePluginRuntimeArtifactSelection } from "../plugins/plugin-runtime-artifact-selection.js";
@@ -8,13 +8,13 @@ import { disposePluginRegistryInstances } from "../plugins/runtime.js";
 import { withPluginRuntimeRegistryScope } from "../plugins/runtime/gateway-request-scope.js";
 import { setPluginRuntimeLoadContext } from "../plugins/runtime/load-context.js";
 import { createPluginRecord } from "../plugins/status.test-helpers.js";
-import { resolveOPluginToolsForOptions } from "./o-plugin-tools.js";
+import { resolveAurotronePluginToolsForOptions } from "./aurotrone-plugin-tools.js";
 import { createOperationalRunInstanceRef } from "./operational-run-instance.js";
 import type { AnyAgentTool } from "./tools/common.js";
 import { withGatewayToolCallerIdentity } from "./tools/gateway-caller-context.js";
 
 it("Stop on the run reaches a started plugin tool's invocation check", async () => {
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: { entries: { main: {} } },
     plugins: { enabled: true, entries: { "stop-probe": { enabled: true } } },
     tools: { codeMode: false, toolSearch: false },
@@ -77,7 +77,7 @@ it("Stop on the run reaches a started plugin tool's invocation check", async () 
       },
       () =>
         withPluginRuntimeRegistryScope(builder.registry, () =>
-          resolveOPluginToolsForOptions({
+          resolveAurotronePluginToolsForOptions({
             options: {
               config,
               workspaceDir: "/synthetic",

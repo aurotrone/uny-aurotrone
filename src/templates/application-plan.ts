@@ -1,5 +1,5 @@
 import { digestTemplateValue } from "./digest.js";
-import type { TemplateOAgentSettings } from "./manifest-contract.js";
+import type { TemplateAurotroneAgentSettings } from "./manifest-contract.js";
 import type {
   TemplateAddCapabilityChange,
   TemplateAddPlanAction,
@@ -62,7 +62,7 @@ export function planTemplateCronJobs({
 
 export function templateAgentCapabilityChange(
   agentId: string,
-  settings: TemplateOAgentSettings,
+  settings: TemplateAurotroneAgentSettings,
 ): TemplateAddCapabilityChange | undefined {
   const effect = {
     ...(settings.sandbox ? { sandbox: settings.sandbox } : {}),

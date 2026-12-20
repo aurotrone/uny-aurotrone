@@ -9,9 +9,9 @@ import { appendTranscriptMessage } from "../../../src/config/sessions/session-ac
 import { ensureGatewayOwnerProfile } from "../../../src/state/user-profiles.js";
 import { withEnvAsync } from "../../../src/test-utils/env.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../../test/helpers/o-test-instance.ts";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../../test/helpers/aurotrone-test-instance.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.ts";
 import { controlUiSessionUrl } from "../test-helpers/control-ui-e2e.ts";
@@ -23,7 +23,7 @@ import {
   installWarmConnectSocketTrace,
 } from "./warm-connect-socket.test-support.ts";
 
-let instance: OTestInstance | undefined;
+let instance: AurotroneTestInstance | undefined;
 let client: Awaited<ReturnType<typeof connectChatGateway>> | undefined;
 const suite = createControlUiE2eSuite({
   name: "Control UI widget sandbox with a real Gateway",
@@ -37,7 +37,7 @@ const suite = createControlUiE2eSuite({
     },
   },
   async startServer() {
-    const owner = await createOTestInstance({
+    const owner = await createAurotroneTestInstance({
       name: "control-ui-widget-sandbox",
       config: {
         gateway: { controlUi: { enabled: true } },
@@ -160,7 +160,7 @@ suite.define(() => {
         await page.addInitScript(installWarmConnectIdentityGate);
         await page.goto(url);
         const login = page.getByRole("link", { name: "Log in", exact: true });
-        await login.or(page.locator("o-app")).first().waitFor();
+        await login.or(page.locator("aurotrone-app")).first().waitFor();
         if (await login.isVisible()) {
           await enterControlUiSession(page);
         }
@@ -179,7 +179,7 @@ suite.define(() => {
         }
         await page.waitForFunction(() =>
           Object.keys(localStorage).some((storageKey) =>
-            storageKey.startsWith("o.control.bootRecord.v1:"),
+            storageKey.startsWith("aurotrone.control.bootRecord.v1:"),
           ),
         );
         for (let reload = 0; reload < 2; reload++) {
@@ -259,7 +259,7 @@ suite.define(() => {
       expect(response?.status()).toBe(404);
       await enterControlUiSession(page);
       await waitForControlUiGatewayReady(page);
-      const frames = page.locator("o-canvas-widget-view .chat-tool-card__preview-frame");
+      const frames = page.locator("aurotrone-canvas-widget-view .chat-tool-card__preview-frame");
       const outer = frames.first();
       const inner = outer.contentFrame().frameLocator("iframe");
       await inner.getByRole("heading", { name: "Live widget proof" }).waitFor();
@@ -337,7 +337,7 @@ suite.define(() => {
       const response = await page.goto(url);
       expect(response?.status()).toBe(200);
       await waitForControlUiGatewayReady(page);
-      const board = page.locator("o-board-view").first();
+      const board = page.locator("aurotrone-board-view").first();
       const outer = board.locator(
         `.board-widget[data-widget-name="${widgetName}"] .board-widget__frame`,
       );
@@ -363,7 +363,7 @@ suite.define(() => {
         expect(await article.evaluate((element) => element.scrollTop)).toBe(articleScrollTop);
       };
       const composer = page.locator(
-        "o-chat-pane.chat-pane-cache__pane--visible .agent-chat__composer-combobox textarea",
+        "aurotrone-chat-pane.chat-pane-cache__pane--visible .agent-chat__composer-combobox textarea",
       );
       for (let attempt = 0; attempt < 3; attempt += 1) {
         await sessionLink(chatKey).click();
@@ -382,8 +382,8 @@ suite.define(() => {
         await readingNote.waitFor();
         await expectRetainedArticle();
       }
-      await page.locator("o-app-sidebar .sidebar-identity-card").click();
-      await page.locator('o-app-sidebar [data-value="command:settings"]').click();
+      await page.locator("aurotrone-app-sidebar .sidebar-identity-card").click();
+      await page.locator('aurotrone-app-sidebar [data-value="command:settings"]').click();
       await page.locator(".settings-sidebar__back").waitFor();
       const parked = {
         frameConnected: await originalFrame.evaluate((element) => element.isConnected),

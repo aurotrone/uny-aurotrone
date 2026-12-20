@@ -6,14 +6,14 @@ import { afterEach, beforeEach, expect, vi } from "vitest";
 import { readConfigFileSnapshot } from "../../config/config.js";
 import { runtimeProcessEntrypoints } from "../../infra/runtime-process-entrypoints.js";
 import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
-import * as temporaryState from "../../infra/tmp-o-dir.js";
+import * as temporaryState from "../../infra/tmp-aurotrone-dir.js";
 import { createUpdatePackageRuntime } from "../../infra/update-package-runtime.test-support.js";
 import { createUpdateRun } from "../../infra/update-run-ledger.js";
 import { defaultRuntime } from "../../runtime.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { VERSION } from "../../version.js";
 
 const mocks = vi.hoisted(() => ({
@@ -87,7 +87,7 @@ const failureOutputUrl = resolveRuntimeWorkerUrl(updateExecutorNativeEntrypoints
 const sourceFixture = leaseFixtureUrl.pathname.endsWith(".ts");
 
 export type Lane = LeaseScenario["lane"] | "candidate-runtime";
-export let state: OTestState;
+export let state: AurotroneTestState;
 export let entrypoint: string;
 
 export function installUpdateLeaseHarness(): void {
@@ -102,7 +102,7 @@ export async function setupUpdateLeaseHarness(beforeState?: () => void): Promise
     return await publish(async () => params.assertCurrent());
   });
   beforeState?.();
-  state = await createOTestState({
+  state = await createAurotroneTestState({
     label: "update-lease",
     env: {
       AUROTRONE_COMPATIBILITY_HOST_VERSION: undefined,
@@ -119,7 +119,7 @@ export async function setupUpdateLeaseHarness(beforeState?: () => void): Promise
   });
   const control = state.path("control");
   await fs.mkdir(control, { mode: 0o700 });
-  vi.spyOn(temporaryState, "resolvePreferredOTmpDir").mockReturnValue(control);
+  vi.spyOn(temporaryState, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
   await state.writeConfig({ plugins: { enabled: false }, update: { channel: "stable" } });
   await state.writeText("events.jsonl", "");
   entrypoint = await state.writeText(

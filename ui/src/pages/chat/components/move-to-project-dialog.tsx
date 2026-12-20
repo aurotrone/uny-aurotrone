@@ -102,7 +102,7 @@ function renderMoveToProjectDialog(
   }
   const title = t("chat.sessionHeader.moveToProject.title");
   return (
-    <o-modal-dialog
+    <aurotrone-modal-dialog
       class="move-to-project-dialog"
       label={title}
       onModal-cancel={(event: Event) => {
@@ -123,11 +123,11 @@ function renderMoveToProjectDialog(
                   {formatUiError(failure(), t("chat.sessionHeader.moveToProject.failed"))}
                 </InlineAlert>
               </div>
-              <o-modal-actions class="oc-dialog__footer">
+              <aurotrone-modal-actions class="oc-dialog__footer">
                 <button type="button" class="btn primary" onClick={close}>
                   {t("common.close")}
                 </button>
-              </o-modal-actions>
+              </aurotrone-modal-actions>
             </>
           )}
         >
@@ -145,11 +145,11 @@ function renderMoveToProjectDialog(
                   <div class="oc-dialog__body">
                     <p>{options().reason ?? t("chat.sessionHeader.moveToProject.noProjects")}</p>
                   </div>
-                  <o-modal-actions class="oc-dialog__footer">
+                  <aurotrone-modal-actions class="oc-dialog__footer">
                     <button type="button" class="btn primary" onClick={close}>
                       {t("common.close")}
                     </button>
-                  </o-modal-actions>
+                  </aurotrone-modal-actions>
                 </>
               }
             >
@@ -196,15 +196,15 @@ function renderMoveToProjectDialog(
                   </InlineAlert>
                 </Show>
               </div>
-              <o-modal-actions class="oc-dialog__footer">
+              <aurotrone-modal-actions class="oc-dialog__footer">
                 <button type="submit" class="btn primary" disabled={moving()}>
                   {t("chat.sessionHeader.moveToProject.move")}
                 </button>
-              </o-modal-actions>
+              </aurotrone-modal-actions>
             </Show>
           </Loading>
         </Errored>
       </form>
-    </o-modal-dialog>
+    </aurotrone-modal-dialog>
   );
 }

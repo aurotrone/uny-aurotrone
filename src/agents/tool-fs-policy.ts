@@ -1,5 +1,5 @@
 import { resolveSessionFullAccessConsent } from "../config/sessions/permission-selection.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveAgentConfig } from "./agent-scope.js";
 import type { ParticipationCeiling } from "./participation-ceiling.js";
 import { pickSandboxToolPolicy } from "./sandbox-tool-policy.js";
@@ -34,7 +34,7 @@ export function resolveStoredSessionPermissionPolicy(
     : undefined;
 }
 
-export function resolveToolFsConfig(params: { cfg?: OConfig; agentId?: string }): {
+export function resolveToolFsConfig(params: { cfg?: AurotroneConfig; agentId?: string }): {
   workspaceOnly?: boolean;
 } {
   const cfg = params.cfg;
@@ -46,8 +46,8 @@ export function resolveToolFsConfig(params: { cfg?: OConfig; agentId?: string })
   };
 }
 
-export function resolveOToolsFsPolicy(params: {
-  cfg?: OConfig;
+export function resolveAurotroneToolsFsPolicy(params: {
+  cfg?: AurotroneConfig;
   agentId?: string;
   sessionPermissionPolicy?: PreparedSessionPermissionPolicy;
   participationCeiling?: ParticipationCeiling;
@@ -71,14 +71,14 @@ export function resolveOToolsFsPolicy(params: {
 }
 
 export function resolveEffectiveToolFsWorkspaceOnly(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   agentId?: string;
 }): boolean {
   return resolveToolFsConfig(params).workspaceOnly === true;
 }
 
 export function resolveEffectiveToolFsRootExpansionAllowed(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   agentId?: string;
   workspaceOnly?: boolean;
 }): boolean {

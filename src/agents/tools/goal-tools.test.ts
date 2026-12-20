@@ -14,7 +14,7 @@ import {
   upsertSessionEntryCore as upsertAccessorSessionEntry,
 } from "../../config/sessions/session-accessor.js";
 import { SESSION_TOTAL_TOKENS_VERSION, type SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { sqliteSchedulerClock } from "../../infra/sqlite-maintenance-fixture.test-support.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../../plugins/runtime.js";
 import {
@@ -47,13 +47,13 @@ const tempDirs = useSessionStoreTempDirs(
         clock.restore();
       }
     }),
-  "o-goal-tools-",
+  "aurotrone-goal-tools-",
 );
 
 async function createStoreConfig(runSessionKey = "global", entry: Partial<SessionEntry> = {}) {
   const dir = tempDirs.make();
   const template = path.join(dir, "{agentId}", "sessions.json");
-  const config: OConfig = { session: { store: template } };
+  const config: AurotroneConfig = { session: { store: template } };
   const storePath = resolveSessionStorePathCore(template, {
     agentId: runSessionKey === "global" ? "research" : "ops",
   });

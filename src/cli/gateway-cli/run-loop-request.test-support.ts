@@ -342,7 +342,7 @@ export function registerGatewayRequestTests(fixtures: UpdateRespawnFixtures): vo
   it.each(["settled", "rejected", "retired"] as const)(
     "joins the system-service helper until %s",
     async (outcome) => {
-      process.env.AUROTRONE_SYSTEMD_UNIT = "o-gateway.service";
+      process.env.AUROTRONE_SYSTEMD_UNIT = "aurotrone-gateway.service";
       restartProcess.mockReturnValue({ mode: "supervised" });
       const helper = createLifecycleGate();
       const closing = createDeferredCore<"closed">();
@@ -477,7 +477,7 @@ export function registerGatewayRequestTests(fixtures: UpdateRespawnFixtures): vo
     async (replaced) => {
       fixtures.setPlatform("darwin");
       process.env.AUROTRONE_LAUNCHER_IPC = "1";
-      process.env.AUROTRONE_LAUNCHD_LABEL = "ai.o.gateway";
+      process.env.AUROTRONE_LAUNCHD_LABEL = "ai.aurotrone.gateway";
       restartProcess.mockReturnValue({ mode: "supervised", exitCode: 0 });
       const nativeHandoff = vi.spyOn(loopExit, "waitForLaunchdRestartHandoff");
       try {
@@ -523,7 +523,7 @@ export function registerGatewayRequestTests(fixtures: UpdateRespawnFixtures): vo
             ? untrackedOwner
             : undefined;
       if (supervised) {
-        process.env.AUROTRONE_SYSTEMD_UNIT = "o-gateway.service";
+        process.env.AUROTRONE_SYSTEMD_UNIT = "aurotrone-gateway.service";
       }
       restartProcess.mockReturnValue(restart);
       const closing = createLifecycleGate();

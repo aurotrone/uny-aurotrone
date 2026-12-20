@@ -18,7 +18,7 @@ async function warnCleanup(file: string, error: unknown, signal?: AbortSignal): 
   if (error instanceof Error && "code" in error && error.code === "ENOENT") {
     return;
   }
-  const { createSubsystemLogger } = await import("o/plugin-sdk/logging-core");
+  const { createSubsystemLogger } = await import("aurotrone/plugin-sdk/logging-core");
   createSubsystemLogger("llama-cpp").warn(
     `Could not clean up stale download ${file}: ${String(error)}`,
   );

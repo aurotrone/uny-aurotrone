@@ -17,7 +17,7 @@ const TEST_BUNDLE_HASH = "a".repeat(64);
 export const TEST_WORKER_CREDENTIAL = 'node worker/"credential\\secret?';
 export const TEST_WORKER_ENDPOINT: WorkerConnectionEndpoint = {
   kind: "unix",
-  socketPath: "/tmp/o-worker/gateway.sock",
+  socketPath: "/tmp/aurotrone-worker/gateway.sock",
 };
 
 export const TEST_WORKER_SOURCE = String.raw`
@@ -57,7 +57,7 @@ const onMessage = (message) => {
     message === null ||
     Array.isArray(message) ||
     Object.keys(message).some((key) => key !== "type" && key !== "lineageFds" && key !== "nativeProcessOwner") ||
-    message.type !== "o-worker-start-v1" ||
+    message.type !== "aurotrone-worker-start-v1" ||
     (message.nativeProcessOwner !== undefined &&
       (typeof message.nativeProcessOwner !== "string" || !message.nativeProcessOwner.startsWith("file:"))) ||
     (Object.hasOwn(message, "lineageFds") && (
@@ -149,7 +149,7 @@ if (mode === "admission-rearm") {
 } else if (mode === "diagnostic-retain") {
   fs.writeSync(2, "previous turn stderr " + credential + "\n");
   await new Promise((resolve) => process.send({
-    type: "o-worker-connection-failure-v1",
+    type: "aurotrone-worker-connection-failure-v1",
     cause: "previous turn connection " + credential,
   }, resolve));
   finish(descriptor, completedResult, true);
@@ -266,7 +266,7 @@ export function testWorkerDescriptor(
       rpcSetVersion: WORKER_RPC_SET_VERSION,
       handshake: {
         bundleHash: TEST_BUNDLE_HASH,
-        oVersion: "2026.8.1",
+        aurotroneVersion: "2026.8.1",
         protocolFeatures: [...WORKER_PROTOCOL_FEATURES],
       },
     },

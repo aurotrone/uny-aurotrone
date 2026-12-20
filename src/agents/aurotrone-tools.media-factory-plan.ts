@@ -6,7 +6,7 @@ import {
   resolveAgentModelPrimaryValue,
 } from "../config/model-input.js";
 import type { AgentModelConfig } from "../config/types.agents-shared.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
 import { listProfilesForProvider } from "./auth-profiles/profile-list.js";
 import type { AuthProfileStore } from "./auth-profiles/types.js";
@@ -91,7 +91,7 @@ function mergeBuiltInFactoryAllowlist(...lists: Array<string[] | undefined>): st
 
 export function resolveImageToolFactoryAvailable(
   params: MediaToolSandboxFacts & {
-    config?: OConfig;
+    config?: AurotroneConfig;
     agentDir?: string;
     workspaceDir?: string;
     modelHasVision?: boolean;
@@ -150,7 +150,7 @@ export function resolveImageToolFactoryAvailable(
 }
 
 type VisionProviderAuthParams = {
-  config?: OConfig;
+  config?: AurotroneConfig;
   snapshot: Pick<PluginMetadataSnapshot, "index" | "plugins">;
   authStore?: AuthProfileStore;
   preparedProviders?: NonNullable<
@@ -213,7 +213,7 @@ function hasVisionProviderAuthSignal(
 }
 
 export function createBuiltInToolFactoryPolicyMatcher(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   toolAllowlist?: string[];
   toolDenylist?: string[];
 }) {
@@ -224,7 +224,7 @@ export function createBuiltInToolFactoryPolicyMatcher(params: {
 
 export function resolveOptionalMediaToolFactoryPlan(
   params: MediaToolSandboxFacts & {
-    config?: OConfig;
+    config?: AurotroneConfig;
     workspaceDir?: string;
     authStore?: AuthProfileStore;
     toolAllowlist?: string[];

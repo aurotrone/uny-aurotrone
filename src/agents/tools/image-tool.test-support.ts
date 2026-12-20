@@ -1,6 +1,6 @@
 import { expectDefined } from "@aurotrone/normalization-core";
 import { expect, onTestFinished, vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import * as defaults from "../../media-understanding/defaults.js";
 import * as descriptions from "../../media-understanding/image-runtime.js";
 import * as registry from "../../media-understanding/provider-registry.js";
@@ -76,7 +76,7 @@ type ImageToolProviderDeps = {
   resolveModelAsync: ResolveModelAsync;
   resolveRegisteredMediaUnderstandingProvider(params: {
     providerId: string;
-    cfg?: OConfig;
+    cfg?: AurotroneConfig;
   }): MediaUnderstandingProvider | undefined;
   resolveImageCompressionPolicy: typeof execution.prepareImageCompressionPolicy;
   loadWebMedia: typeof media.loadWebMedia;
@@ -191,7 +191,7 @@ export function readJpegDimensions(buffer: Buffer): { width: number; height: num
   throw new Error("JPEG dimensions not found");
 }
 
-export function createMinimaxImageConfig(): OConfig {
+export function createMinimaxImageConfig(): AurotroneConfig {
   return {
     agents: {
       defaults: {

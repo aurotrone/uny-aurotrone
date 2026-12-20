@@ -3,9 +3,9 @@ import path from "node:path";
 import {
   onInternalDiagnosticEvent,
   waitForDiagnosticEventsDrained,
-} from "o/plugin-sdk/diagnostic-runtime";
-import { resetLogger, setLoggerOverride } from "o/plugin-sdk/runtime-env";
-import { patchSessionEntry, resolveStorePath } from "o/plugin-sdk/session-store-runtime";
+} from "aurotrone/plugin-sdk/diagnostic-runtime";
+import { resetLogger, setLoggerOverride } from "aurotrone/plugin-sdk/runtime-env";
+import { patchSessionEntry, resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { buildCodexThreadModelReport } from "./attempt-context.js";
 import {
@@ -311,9 +311,9 @@ describe("Codex native configuration lifecycle", () => {
         .filter((frame) => frame.method === "thread/start" || frame.method === "thread/resume");
       expect(requests.map((frame) => frame.method)).toEqual(["thread/start", "thread/resume"]);
       for (const [index, request] of requests.entries()) {
-        const placed = threads[index]?.preparedOBaseInstructions;
-        expect(placed).toBe(threads[0]?.preparedOBaseInstructions);
-        expect(placed).toContain("You are a personal assistant running inside O.");
+        const placed = threads[index]?.preparedAurotroneBaseInstructions;
+        expect(placed).toBe(threads[0]?.preparedAurotroneBaseInstructions);
+        expect(placed).toContain("You are a personal assistant running inside Aurotrone.");
         const carrier = isJsonObject(request.params) ? request.params[carrierKey] : undefined;
         expect(
           typeof carrier === "string" &&
@@ -392,7 +392,7 @@ describe("Codex native configuration lifecycle", () => {
     expect(developerInstructions).not.toContain("personal assistant running inside Aurotrone");
     expect(developerInstructions).not.toContain("Aurotrone has dynamic tools");
     expect(frames.at(-1)?.[1].baseInstructions).toBe(key ? undefined : "");
-    expect(resumed.preparedOBaseInstructions).toBeUndefined();
+    expect(resumed.preparedAurotroneBaseInstructions).toBeUndefined();
   });
 
   it("preserves the creation base and generation config on a native-owned incognito continuation", async () => {
@@ -406,7 +406,7 @@ describe("Codex native configuration lifecycle", () => {
     });
     const common = { ...lifecycleParams(fixture.client), config: { model_verbosity: "low" } };
     const first = await startOrResumeThread(common);
-    const creationBase = first.preparedOBaseInstructions;
+    const creationBase = first.preparedAurotroneBaseInstructions;
     const stored = await readCodexAppServerBinding(sessionFile);
     if (stored?.threadId !== first.threadId) {
       throw new Error("expected the started incognito binding");
@@ -418,7 +418,7 @@ describe("Codex native configuration lifecycle", () => {
     const continued = await startOrResumeThread(common);
 
     expect(continued).toMatchObject({ threadId: first.threadId, lifecycle: { action: "resumed" } });
-    expect(continued.preparedOBaseInstructions).toBe(creationBase);
+    expect(continued.preparedAurotroneBaseInstructions).toBe(creationBase);
     const threadRequests = fixture.writes.filter((line) =>
       /"thread\/(?:start|resume)"/u.test(line),
     );
@@ -439,7 +439,7 @@ describe("Codex native configuration lifecycle", () => {
     });
     const first = await startOrResumeThread(lifecycleParams(fixture.client));
     expect(first.liveThreadEphemeralPolicy?.baseInstructions).toContain(
-      "You are a personal assistant running inside O.",
+      "You are a personal assistant running inside Aurotrone.",
     );
     await retainLiveThread(fixture.client, first);
     const unchanged = await startOrResumeThread(lifecycleParams(fixture.client));

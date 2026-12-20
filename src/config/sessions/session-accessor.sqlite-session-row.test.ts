@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createFixtureSkillEntry } from "../../skills/test-support/test-helpers.js";
 import {
-  closeOAgentDatabases,
-  closeOAgentDatabasesAsync,
-} from "../../state/o-agent-db-lifecycle.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabases,
+  closeAurotroneAgentDatabasesAsync,
+} from "../../state/aurotrone-agent-db-lifecycle.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import {
@@ -40,7 +40,7 @@ function creationStamp(createdAt: number) {
 }
 
 function readRow() {
-  return openOAgentDatabase(scope)
+  return openAurotroneAgentDatabase(scope)
     .db.prepare(
       "SELECT created_actor_type, created_actor_id, created_via, created_at, entry_json FROM session_nodes WHERE session_key = ?",
     )
@@ -69,7 +69,7 @@ const sessionDirs = useSessionStoreTempDirs(afterEach, "session-row-");
 
 it("updates maintenance and retained-reference predicates with the canonical entry", async () => {
   await seed({ sessionId: "current", sessionStartedAt: 5, previousSessionId: "previous" });
-  const database = openOAgentDatabase(scope);
+  const database = openAurotroneAgentDatabase(scope);
   const startedAt = () =>
     [...readSessionMaintenanceAgeQueries(database.db).activity(undefined)].find(
       (row) => row.session_key === scope.sessionKey,
@@ -97,7 +97,7 @@ it("updates the prompt report without rebinding the unchanged skill snapshot", (
   };
   const entry = { sessionId: "original", updatedAt: 1, skillsSnapshot };
   replaceSessionEntrySync(scope, { ...entry, systemPromptReport: promptReport(1, 1, 0) });
-  const database = openOAgentDatabase(scope);
+  const database = openAurotroneAgentDatabase(scope);
   database.db.exec(`
     CREATE TEMP TABLE snapshot_binds(field TEXT, bytes INTEGER);
     CREATE TEMP TRIGGER capture_snapshot_bind BEFORE INSERT ON session_entry_snapshots
@@ -116,7 +116,7 @@ it("updates the prompt report without rebinding the unchanged skill snapshot", (
       "SELECT field, count(*) AS calls, sum(bytes) AS bytes FROM snapshot_binds GROUP BY field ORDER BY field",
     )
     .all();
-  closeOAgentDatabases(scope.env.AUROTRONE_STATE_DIR);
+  closeAurotroneAgentDatabases(scope.env.AUROTRONE_STATE_DIR);
   expect(readEntry(scope)).toMatchObject({
     skillsSnapshot,
     systemPromptReport: { generatedAt: updates + 1 },
@@ -306,7 +306,7 @@ it("persists private workspace facts but excludes runtime-only resolved skills f
 
   await upsertEntry(scope, entry);
   const persisted = JSON.parse(String(readRow()?.entry_json)) as InternalSessionEntry;
-  await closeOAgentDatabasesAsync(scope.env.AUROTRONE_STATE_DIR);
+  await closeAurotroneAgentDatabasesAsync(scope.env.AUROTRONE_STATE_DIR);
   for (const key of ["pendingProjectGitUrl", "pendingWorktree"] as const) {
     expect(persisted[key]).toEqual(entry[key]);
     expect(readEntry(scope)?.[key]).toEqual(entry[key]);

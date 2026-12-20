@@ -44,7 +44,7 @@ Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
 using System.Text;
-public static class OBrowserAssociation {
+public static class AurotroneBrowserAssociation {
   [DllImport("shlwapi.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
   private static extern int AssocQueryStringW(uint flags, uint str,
     string association, string extra, StringBuilder output, ref uint length);
@@ -58,7 +58,7 @@ public static class OBrowserAssociation {
   }
 }
 '@ -ErrorAction Stop
-$defaultPath = [OBrowserAssociation]::HtmlExecutable()
+$defaultPath = [AurotroneBrowserAssociation]::HtmlExecutable()
 $specs = ConvertFrom-Json '@BROWSERS@'
 $items = @(
   foreach ($spec in $specs) {

@@ -1,8 +1,8 @@
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   escapeChatDisplayText as escapeCodexChatText,
   sanitizeChatDisplayText as sanitizeCodexTextForDisplay,
-} from "o/plugin-sdk/string-normalization-runtime";
+} from "aurotrone/plugin-sdk/string-normalization-runtime";
 import type { CodexComputerUseStatus } from "./app-server/computer-use.js";
 import type { CodexAppServerModelListResult } from "./app-server/models.js";
 import {

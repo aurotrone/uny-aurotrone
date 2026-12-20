@@ -29,7 +29,7 @@ type ProviderBody = {
   tools?: Array<{ function?: { name?: string } }>;
   stream?: boolean;
 };
-type HistoryMessage = { role?: string; content?: unknown; __o?: { kind?: string } };
+type HistoryMessage = { role?: string; content?: unknown; __aurotrone?: { kind?: string } };
 
 const CHECKPOINT = CHECKPOINT_PROOF_SECTIONS.map(
   (section) =>
@@ -227,7 +227,7 @@ it.skipIf(process.platform === "win32")(
               sessionKey: key,
               limit: 100,
             })
-          ).messages.filter((m) => m["__o"]?.kind === "compaction").length;
+          ).messages.filter((m) => m["__aurotrone"]?.kind === "compaction").length;
         const observed: Record<Side, unknown> = { local: undefined, paired: undefined };
 
         for (const side of ["local", "paired"] as const) {

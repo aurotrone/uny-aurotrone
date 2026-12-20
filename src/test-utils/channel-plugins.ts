@@ -6,7 +6,7 @@ import type {
   ChannelOutboundAdapter,
   ChannelPlugin,
 } from "../channels/plugins/types.public.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import type { PluginRegistry } from "../plugins/registry.js";
 import { setPluginRuntimeLoadContext } from "../plugins/runtime/load-context.js";
@@ -20,7 +20,7 @@ type TestChannelRegistration = {
 
 export const createTestRegistry = (
   channels: TestChannelRegistration[] = [],
-  options?: { config: OConfig },
+  options?: { config: AurotroneConfig },
 ): PluginRegistry => {
   const registry: PluginRegistry = {
     ...createEmptyPluginRegistry(),

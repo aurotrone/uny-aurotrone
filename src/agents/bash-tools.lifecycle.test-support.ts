@@ -1,6 +1,6 @@
 import { expectDefined } from "@aurotrone/normalization-core/expect";
 import { assert, expect } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { ExecToolDetails } from "./bash-tools.exec-result.types.js";
 import type { RunEmbeddedAgentParams } from "./embedded-agent-runner/run/params.js";
 
@@ -22,7 +22,7 @@ export function nodeCommand(source: string): string {
   return process.platform === "win32" ? `& ${command}` : command;
 }
 
-export function completionConfig(workspace: string): OConfig {
+export function completionConfig(workspace: string): AurotroneConfig {
   return {
     agents: {
       entries: { main: { workspace } },

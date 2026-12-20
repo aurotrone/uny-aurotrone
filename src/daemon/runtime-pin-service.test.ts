@@ -2,12 +2,12 @@ import fs from "node:fs";
 import { afterEach, beforeEach, expect, it as base, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import * as sqliteSnapshots from "../infra/sqlite-snapshot-source.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { readLaunchAgentProgramArguments } from "./launchd.js";
 import { resolveNodeService } from "./node-service.js";
 import {
@@ -46,8 +46,8 @@ vi.mock("./launchd.js", () => ({
   startLaunchAgent: native.start,
   stopLaunchAgent: native.stop,
 }));
-vi.mock("../infra/tmp-o-dir.js", () => ({
-  resolvePreferredOTmpDir: () => {
+vi.mock("../infra/tmp-aurotrone-dir.js", () => ({
+  resolvePreferredAurotroneTmpDir: () => {
     const root = process.env.AUROTRONE_STATE_DIR;
     if (!root) {
       throw new Error("Synthetic state required");
@@ -84,7 +84,7 @@ beforeEach(() => {
   });
 });
 afterEach(() => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.restoreAllMocks();
 });
 function pinFixture(env: NodeJS.ProcessEnv, kind: "gateway" | "node") {
@@ -99,7 +99,7 @@ function pinFixture(env: NodeJS.ProcessEnv, kind: "gateway" | "node") {
     args: {
       env,
       stdout: process.stdout,
-      programArguments: [pin.path, "/app/o.mjs", kind],
+      programArguments: [pin.path, "/app/aurotrone.mjs", kind],
       runtimePinUpdate: { expected: readDaemonRuntimePin(scope, null), pin },
     },
   };
@@ -108,7 +108,7 @@ function pinFixture(env: NodeJS.ProcessEnv, kind: "gateway" | "node") {
 const bundledPin = { runtime: "bun", path: "/bundled/bun" } as const;
 const pausedService = /Start it before choosing Use bundled runtime/;
 const gatewayCommand = (runtime: string) => ({
-  programArguments: [runtime, "/app/o.mjs", "gateway"],
+  programArguments: [runtime, "/app/aurotrone.mjs", "gateway"],
 });
 function bundledArgs(
   args: Service.GatewayServiceInstallArgs,
@@ -122,9 +122,9 @@ function bundledArgs(
   };
 }
 
-const it = base.extend<{ state: OTestState; pins: ReturnType<typeof pinFixture> }>({
+const it = base.extend<{ state: AurotroneTestState; pins: ReturnType<typeof pinFixture> }>({
   state: async ({ task }, use) =>
-    withOTestState({ label: task.name }, async (state) => {
+    withAurotroneTestState({ label: task.name }, async (state) => {
       withDaemonRuntimePinStore(state.env, true, () => undefined);
       const platform = vi.spyOn(process, "platform", "get").mockReturnValue("darwin");
       try {
@@ -159,7 +159,7 @@ it.for(["start", "restart"] as const)(
     expect(native[action]).toHaveBeenCalledOnce();
     expect(native.command).toEqual(gatewayCommand("/runtime/node"));
     expect(readDaemonRuntimePinMigrationPending(state.env)).toBe(true);
-    expect(fs.existsSync(state.statePath("state", "o.sqlite"))).toBe(false);
+    expect(fs.existsSync(state.statePath("state", "aurotrone.sqlite"))).toBe(false);
   },
 );
 it.for(["gateway", "node"] as const)(
@@ -209,7 +209,7 @@ it("keeps pin-unaware writes read-only", async ({ state }) => {
     expect(readDaemonRuntimePin({ kind: "gateway", env: state.env }, native.command).stored).toBe(
       false,
     );
-    expect(fs.existsSync(state.statePath("state", "o.sqlite"))).toBe(false);
+    expect(fs.existsSync(state.statePath("state", "aurotrone.sqlite"))).toBe(false);
   }
 });
 it.for(["gateway", "node"] as const)(
@@ -219,7 +219,7 @@ it.for(["gateway", "node"] as const)(
     const { service, pin, args, readPin } = pinFixture(state.env, kind);
     await service.stage(args);
     const { runtimePinUpdate, ...replacement } = args;
-    replacement.programArguments = [pin.path, "/updated/o.mjs", kind];
+    replacement.programArguments = [pin.path, "/updated/aurotrone.mjs", kind];
     await withoutSnapshots(async () => {
       await expect(service.install(replacement)).rejects.toThrow(/explicit runtime intent/);
       await expect(service.stage(replacement)).rejects.toThrow(/explicit runtime intent/);
@@ -261,7 +261,7 @@ it("rejects custody loss during readback", async ({ pins: { service, pin, args, 
       current = false;
       return native.command;
     });
-  const programArguments = [pin.path, "/updated/o.mjs", "gateway"];
+  const programArguments = [pin.path, "/updated/aurotrone.mjs", "gateway"];
   await expect(
     service.install({
       ...args,

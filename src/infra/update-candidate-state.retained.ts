@@ -1,4 +1,4 @@
-import type { OConfigWithLegacyRoster } from "../config/legacy.roster.js";
+import type { AurotroneConfigWithLegacyRoster } from "../config/legacy.roster.js";
 import { resolveConfiguredAgentDatabaseTargets } from "../config/sessions/targets.js";
 import { createAgentDatabaseDeletionClassifier } from "../state/agent-deletion-discovery.js";
 import { readRetainedAgentDeletionsFromDatabase } from "../state/agent-deletion-journal.read.js";
@@ -9,7 +9,7 @@ export function readUpdateHeldAgentPaths(
   shared: string,
   files: Iterable<{ spellings: string[] }>,
   registered: { agentId: string | null; source: string }[],
-  input: { stateDir: string; config: OConfigWithLegacyRoster; env?: NodeJS.ProcessEnv },
+  input: { stateDir: string; config: AurotroneConfigWithLegacyRoster; env?: NodeJS.ProcessEnv },
 ): string[] {
   const env = { ...(input.env ?? process.env), AUROTRONE_STATE_DIR: input.stateDir };
   const registeredAgentDatabases = registered.flatMap(({ agentId, source }) =>

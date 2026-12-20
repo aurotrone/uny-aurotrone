@@ -32,7 +32,7 @@ describe("update canary plugin verification", () => {
 
   it("keeps an unavailable copied plugin nonblocking without fetching a replacement", async () => {
     npmInstall.mockClear();
-    const root = tempDirs.make("o-canary-plugin-");
+    const root = tempDirs.make("aurotrone-canary-plugin-");
     const env = {
       ...buildUpdateRehearsalPathEnv(root),
       AUROTRONE_UPDATE_IN_PROGRESS: "0",
@@ -104,7 +104,7 @@ describe.each(["startup", "repair"] as const)("%s consent inventory", (first) =>
     "does not install catalog-only plugins or retained bundled records (retained=%s)",
     async (retained) => {
       npmInstall.mockClear();
-      const home = tempDirs.make("o-consent-inventory-");
+      const home = tempDirs.make("aurotrone-consent-inventory-");
       const bundledRoot = path.join(home, "bundled");
       const pluginId = "bundled-consent-fixture";
       const packageName = "@aurotrone/bundled-consent-fixture";
@@ -164,7 +164,7 @@ describe.each(["startup", "repair"] as const)("%s consent inventory", (first) =>
   ])(
     "converges verified official packages selected only by $envVar",
     async ({ envVar, packages }) => {
-      const home = tempDirs.make("o-consent-env-");
+      const home = tempDirs.make("aurotrone-consent-env-");
       const bundledRoot = path.join(home, "bundled");
       fs.mkdirSync(bundledRoot, { recursive: true });
       const env = {

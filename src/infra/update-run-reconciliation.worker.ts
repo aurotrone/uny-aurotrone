@@ -1,5 +1,5 @@
-import { runExistingOStateWriteTransaction } from "../state/o-state-db-existing-write.js";
-import type { DB } from "../state/o-state-db.generated.js";
+import { runExistingAurotroneStateWriteTransaction } from "../state/aurotrone-state-db-existing-write.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
 import { executeSqliteQueryTakeFirstSync, getNodeSqliteKysely } from "./kysely-sync.js";
 import { inspectNewerRecoveryHistory, needsPostCoreRepair } from "./update-run-activity.js";
 import type { UpdateRunLedgerOptions } from "./update-run-codec.js";
@@ -68,7 +68,7 @@ export function reconcileUpdateRunCandidatesInWorker(
   const { candidates, selection: input, busyTimeoutMs, redactPaths } = command;
   const options = { ...stateOptions, busyTimeoutMs, redactPaths };
   assertCurrent("transaction");
-  return runExistingOStateWriteTransaction(
+  return runExistingAurotroneStateWriteTransaction(
     ({ db }) => {
       const selected = candidates.flatMap(({ record }) => {
         const current = readUpdateRunRecord(db, record.runId);

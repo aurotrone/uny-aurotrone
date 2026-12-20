@@ -11,7 +11,7 @@ import {
 import { resetPluginStateStoreForTests } from "../plugin-state/plugin-state-store.js";
 import type { RuntimeEnv } from "../runtime.js";
 import { listSecretStoreEntries, readSecretStoreValue } from "../secrets/store/secret-store.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import { expectPartialCall } from "../test-utils/expect-partial-call.js";
 import { SystemAgentChatHistory } from "./chat-history.js";
 import {
@@ -110,7 +110,7 @@ vi.mock("../cli/config-cli.js", () => ({ runConfigSet: vi.fn() }));
 // mock-isolation: Never uninstall real plugins while testing executor approval.
 vi.mock("../cli/plugins-uninstall-command.js", () => ({ runPluginUninstallCommand: vi.fn() }));
 const installManagedPluginMock = vi.hoisted(() =>
-  vi.fn(async () => ({ plugin: { id: "o-demo" } })),
+  vi.fn(async () => ({ plugin: { id: "aurotrone-demo" } })),
 );
 const mockScheduleGatewayRestart = vi.hoisted(() =>
   vi.fn(() => ({
@@ -218,12 +218,12 @@ describe("system agent operations", () => {
     vi.mocked(runPluginUninstallCommand).mockReset();
     installManagedPluginMock.mockClear();
     mockScheduleGatewayRestart.mockClear();
-    vi.stubEnv("AUROTRONE_STATE_DIR", opTempDirs.make("o-operations-"));
+    vi.stubEnv("AUROTRONE_STATE_DIR", opTempDirs.make("aurotrone-operations-"));
     vi.stubEnv("AUROTRONE_TEST_FAST", "1");
   });
 
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     resetPluginStateStoreForTests();
     vi.unstubAllEnvs();
     vi.restoreAllMocks();
@@ -762,14 +762,14 @@ describe("system agent operations", () => {
     const applyPluginRuntime = vi.fn(async () => ({
       operationId: "system-install",
       generation: 4,
-      pluginIds: ["o-demo"],
+      pluginIds: ["aurotrone-demo"],
     }));
 
-    const operation = { kind: "plugin-install", spec: "aurohub:o-demo" } as const;
+    const operation = { kind: "plugin-install", spec: "aurohub:aurotrone-demo" } as const;
     const plan = await run(operation);
     expect(plan).toMatchObject({
       applied: false,
-      message: "Plan: install plugin aurohub:o-demo. Say yes to apply.",
+      message: "Plan: install plugin aurohub:aurotrone-demo. Say yes to apply.",
     });
     expect(installManagedPluginMock).not.toHaveBeenCalled();
 
@@ -782,17 +782,17 @@ describe("system agent operations", () => {
     expect(result.applied).toBe(true);
 
     expectPartialCall(installManagedPluginMock, {
-      request: expect.objectContaining({ source: "aurohub", packageName: "o-demo" }),
+      request: expect.objectContaining({ source: "aurohub", packageName: "aurotrone-demo" }),
       beforePersistentApply: expect.any(Function),
       applyRuntime: applyPluginRuntime,
     });
     expect(beforePersistentApply).toHaveBeenCalledOnce();
     expect(loggedOutput()).toContain("[aurotrone] done: plugin.install");
     expect(loggedOutput()).not.toContain("Restart the Gateway to apply installed plugin changes.");
-    expectAudit("plugin.install", "Installed plugin aurohub:o-demo", {
+    expectAudit("plugin.install", "Installed plugin aurohub:aurotrone-demo", {
       rescue: true,
-      spec: "aurohub:o-demo",
-      pluginId: "o-demo",
+      spec: "aurohub:aurotrone-demo",
+      pluginId: "aurotrone-demo",
     });
   });
 
@@ -832,11 +832,11 @@ describe("system agent operations", () => {
   );
 
   it("uninstalls a non-route plugin only after approval and audits the write", async () => {
-    const operation = { kind: "plugin-uninstall", pluginId: "o-demo" } as const;
+    const operation = { kind: "plugin-uninstall", pluginId: "aurotrone-demo" } as const;
     const plan = await run(operation);
     expect(plan).toMatchObject({
       applied: false,
-      message: "Plan: uninstall plugin o-demo. Say yes to apply.",
+      message: "Plan: uninstall plugin aurotrone-demo. Say yes to apply.",
     });
     expect(runPluginUninstallCommand).not.toHaveBeenCalled();
 
@@ -844,8 +844,8 @@ describe("system agent operations", () => {
     const result = await run(operation, { approved: true, beforePersistentApply });
     expect(result.applied).toBe(true);
     expect(runPluginUninstallCommand).toHaveBeenCalledWith(
-      ["o-demo"],
-      { approvedPluginId: "o-demo", beforePersistentApply },
+      ["aurotrone-demo"],
+      { approvedPluginId: "aurotrone-demo", beforePersistentApply },
       expect.anything(),
     );
     expect(loggedOutput()).toContain("[aurotrone] done: plugin.uninstall");
@@ -856,12 +856,12 @@ describe("system agent operations", () => {
     mockConfig.missing();
 
     const result = await run(
-      { kind: "plugin-uninstall", pluginId: "o-demo" },
+      { kind: "plugin-uninstall", pluginId: "aurotrone-demo" },
       { approved: true },
     );
     expect(result).toMatchObject({ applied: false });
     expect(runPluginUninstallCommand).not.toHaveBeenCalled();
     expect(loggedOutput()).toContain("could remove the provider behind");
-    expect(loggedOutput()).toContain("aurotrone plugins uninstall o-demo");
+    expect(loggedOutput()).toContain("aurotrone plugins uninstall aurotrone-demo");
   });
 });

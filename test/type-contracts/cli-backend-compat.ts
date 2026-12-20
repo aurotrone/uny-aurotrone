@@ -1,4 +1,4 @@
-import type { CliBackendParsedJsonlEvent } from "o/plugin-sdk/cli-backend";
+import type { CliBackendParsedJsonlEvent } from "aurotrone/plugin-sdk/cli-backend";
 
 function describeLegacyCliBackendEvent(event: CliBackendParsedJsonlEvent): string {
   switch (event.kind) {

@@ -12,7 +12,7 @@ import {
   normalizeBundleMcpServerConfig,
   normalizeMcpStringRecord,
 } from "../bundle-mcp-adapter.js";
-import { withOMcpCaptureHeader, writeTemporaryBundleMcpJson } from "./bundle-mcp-runtime.js";
+import { withAurotroneMcpCaptureHeader, writeTemporaryBundleMcpJson } from "./bundle-mcp-runtime.js";
 
 const GEMINI_MCP_SERVER_FIELDS = { strings: ["type"], booleans: ["trust"] } as const;
 
@@ -35,7 +35,7 @@ function mergeGeminiWebSearchDisabled(base: Record<string, unknown>): Record<str
 async function writeGeminiSettings(
   settings: Record<string, unknown>,
   inheritedEnv: Record<string, string> | undefined,
-  prefix = "o-gemini-mcp-",
+  prefix = "aurotrone-gemini-mcp-",
 ) {
   const temporary = await writeTemporaryBundleMcpJson(prefix, settings);
   return {
@@ -167,7 +167,7 @@ async function prepareGeminiUserSettingsAttempt(
       isRecord(selected.mcpServers) &&
       isRecord(selected.mcpServers.aurotrone)
     ) {
-      await writeJson(settingsPath, withOMcpCaptureHeader(selected, params.captureKey), {
+      await writeJson(settingsPath, withAurotroneMcpCaptureHeader(selected, params.captureKey), {
         mode: 0o600,
         trailingNewline: true,
       });
@@ -186,7 +186,7 @@ async function prepareGeminiUserSettingsAttempt(
   }
   const settings =
     params.captureKey && isRecord(owned.mcpServers) && isRecord(owned.mcpServers.aurotrone)
-      ? withOMcpCaptureHeader(owned, params.captureKey)
+      ? withAurotroneMcpCaptureHeader(owned, params.captureKey)
       : owned;
   const attemptHome = await stageGeminiAttemptHome(stagedHome, settings);
   return { env: { GEMINI_CLI_HOME: attemptHome.home }, cleanup: attemptHome.cleanup };
@@ -262,10 +262,10 @@ export async function writeGeminiSystemSettings(
       );
       return await writeGeminiSettings(
         isRecord(selected.mcpServers) && isRecord(selected.mcpServers.aurotrone)
-          ? withOMcpCaptureHeader(selected, captureKey)
+          ? withAurotroneMcpCaptureHeader(selected, captureKey)
           : selected,
         env,
-        "o-gemini-mcp-attempt-",
+        "aurotrone-gemini-mcp-attempt-",
       );
     },
     prepareUserSettingsAttempt: (params: GeminiUserSettingsAttemptParams) =>

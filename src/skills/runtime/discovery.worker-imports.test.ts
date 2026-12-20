@@ -20,7 +20,7 @@ vi.mock("../../infra/worker-task-server.js", async (importOriginal) => ({
   },
 }));
 // mock-isolation: File discovery must not load the Gateway's writable database owner.
-vi.mock("../../state/o-state-db.js", () => {
+vi.mock("../../state/aurotrone-state-db.js", () => {
   throw new Error("Skill discovery must not load the writable shared-state database owner");
 });
 // mock-isolation: Prepared roots must not load another plugin metadata inventory.
@@ -66,7 +66,7 @@ it("scans workspace and prepared plugin skills without loading metadata discover
               workspaceDir,
               managedSkillsDir: path.join(workspaceDir, "managed-skills"),
               pluginSkillRoots: [],
-              roots: [{ dir: skillRoot, source: "o-workspace", tier: "workspace" }],
+              roots: [{ dir: skillRoot, source: "aurotrone-workspace", tier: "workspace" }],
             },
             limits: {
               maxCandidatesPerRoot: 10,
@@ -122,7 +122,7 @@ it("scans workspace and prepared plugin skills without loading metadata discover
     plan: {
       pluginSkillRoots: [{ dir: skillRoot, rejectHardlinks: true }],
       roots: expect.arrayContaining([
-        expect.objectContaining({ dir: skillRoot, source: "o-extra", tier: "extra" }),
+        expect.objectContaining({ dir: skillRoot, source: "aurotrone-extra", tier: "extra" }),
       ]),
     },
   });

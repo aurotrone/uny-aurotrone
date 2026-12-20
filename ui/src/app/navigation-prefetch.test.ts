@@ -46,7 +46,7 @@ beforeEach(() => {
   Object.defineProperty(navigator, "connection", { configurable: true, value: connection });
   connection.saveData = false;
   const meta = document.createElement("meta");
-  meta.id = "o-navigation-preloads";
+  meta.id = "aurotrone-navigation-preloads";
   meta.content = "assets/navigation-preloads-1234abcd.json";
   document.head.append(meta);
   cleanups.push(() => meta.remove());
@@ -101,7 +101,7 @@ function setup(
   const transcript = { ready: false };
   const host = createShellOwner();
   const shell = document.body.appendChild(host.element);
-  const pane = document.createElement("o-chat-pane");
+  const pane = document.createElement("aurotrone-chat-pane");
   const paneState = {
     presented: true,
     visuallyPresented: true,
@@ -114,10 +114,10 @@ function setup(
   }
   Object.defineProperty(pane, "transcriptReady", { get: () => transcript.ready });
   const panes = [pane];
-  const pluginPages: HTMLElementTagNameMap["o-plugin-page"][] = [];
+  const pluginPages: HTMLElementTagNameMap["aurotrone-plugin-page"][] = [];
   const loading = new Set<string>();
   vi.spyOn(host, "queryRenderedElements").mockImplementation((tag) =>
-    tag === "o-chat-pane" ? panes : tag === "o-plugin-page" ? pluginPages : [],
+    tag === "aurotrone-chat-pane" ? panes : tag === "aurotrone-plugin-page" ? pluginPages : [],
   );
   Object.defineProperty(host, "routeOutlet", { value: outlet });
   const preloadRoute = vi.fn(async () => {});
@@ -549,7 +549,7 @@ it("uses existing active and disabled state and recognizes New Session outside n
 });
 
 it("keeps native route intent in development without a built asset descriptor", async () => {
-  document.getElementById("o-navigation-preloads")?.remove();
+  document.getElementById("aurotrone-navigation-preloads")?.remove();
   const fixture = setup();
   fixture.outlet.presentationSettled = true;
   fixture.transcript.ready = true;
@@ -607,7 +607,7 @@ it("waits for mounted plugin activation without waiting for unrelated plugins", 
   const fixture = setup("workboard");
   fixture.outlet.presentationSettled = true;
   fixture.transcript.ready = true;
-  const page = document.createElement("o-plugin-page");
+  const page = document.createElement("aurotrone-plugin-page");
   page.pluginId = "workboard";
   fixture.pluginPages.push(page);
   fixture.loading.add("workboard");

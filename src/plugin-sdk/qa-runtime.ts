@@ -7,7 +7,7 @@ import {
   resolveMergedModelProviderConfig,
 } from "../config/model-provider-config.js";
 import { selectSessionTranscriptActiveEntries } from "../config/sessions/transcript-tree.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { monotonicNow } from "../shared/monotonic-time.js";
 import { runExec } from "./process-runtime.js";
 import { loadQaRuntimeModule as loadQaRunnerRuntimeModule } from "./qa-runner-runtime.js";
@@ -22,8 +22,8 @@ export function selectQaActiveSessionTranscriptEvents(events: readonly unknown[]
   });
 }
 
-export async function isQaOCodexRouteComparable(
-  config: OConfig,
+export async function isQaAurotroneCodexRouteComparable(
+  config: AurotroneConfig,
   provider: string,
   modelId: string,
 ) {
@@ -103,7 +103,7 @@ export async function visitQaSqliteTranscriptEvents(
   const [{ openNodeSqliteDatabase }, { tableExists, tableHasColumn }, queries, payload] =
     await Promise.all([
       import("../infra/node-sqlite.js"),
-      import("../state/o-state-db-schema-helpers.js"),
+      import("../state/aurotrone-state-db-schema-helpers.js"),
       import("../infra/kysely-sync.js"),
       import("../config/sessions/transcript-payload.js"),
     ]);
@@ -132,21 +132,21 @@ export async function visitQaSqliteTranscriptEvents(
 }
 
 export async function closeQaRuntimeStores(tempRoot: string): Promise<void> {
-  const [auth, { closeOAgentDatabasesAsync }, state, { AurotroneStateDatabaseCache }, paths] =
+  const [auth, { closeAurotroneAgentDatabasesAsync }, state, { openAuroStateDatabaseCache }, paths] =
     await Promise.all([
       import("../agents/auth-profiles/sqlite.js"),
-      import("../state/o-agent-db.js"),
-      import("../state/o-state-db.js"),
-      import("../state/o-state-db-cache.js"),
-      import("../state/o-state-db.paths.js"),
+      import("../state/aurotrone-agent-db.js"),
+      import("../state/aurotrone-state-db.js"),
+      import("../state/aurotrone-state-db-cache.js"),
+      import("../state/aurotrone-state-db.paths.js"),
     ]);
   auth.closeAuthProfileReadPool({ kind: "root", rootPath: tempRoot });
-  await closeOAgentDatabasesAsync(tempRoot);
-  const statePath = paths.resolveOStateSqlitePath({
+  await closeAurotroneAgentDatabasesAsync(tempRoot);
+  const statePath = paths.resolveAurotroneStateSqlitePath({
     AUROTRONE_STATE_DIR: path.join(tempRoot, "state"),
   });
-  if (AurotroneStateDatabaseCache.getKnownOStateDatabaseIdentity(statePath)) {
-    await state.closeOStateDatabaseByPathAsync(statePath);
+  if (openAuroStateDatabaseCache.getKnownAurotroneStateDatabaseIdentity(statePath)) {
+    await state.closeAurotroneStateDatabaseByPathAsync(statePath);
   }
 }
 

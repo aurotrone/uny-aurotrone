@@ -4,9 +4,9 @@ import { afterEach, describe, expect, it } from "vitest";
 import { expectFilesEqual } from "../../test/helpers/file-snapshots.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./o-agent-db-contract.js";
-import { preflightOAgentDatabasePath as preflight } from "./o-agent-schema-inspection.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "./o-agent-schema.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./aurotrone-agent-db-contract.js";
+import { preflightAurotroneAgentDatabasePath as preflight } from "./aurotrone-agent-schema-inspection.js";
+import { AUROTRONE_AGENT_SCHEMA_SQL } from "./aurotrone-agent-schema.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 function fixture() {
   const root = fs.realpathSync(tempDirs.make("explicit-agent-reader-"));

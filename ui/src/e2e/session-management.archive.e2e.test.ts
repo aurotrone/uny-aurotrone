@@ -26,10 +26,10 @@ const mainKey = "agent:main:main";
 const baseTime = Date.parse("2026-07-01T16:00:00.000Z");
 const mainRow = () => sessionRow(mainKey, "Main", baseTime);
 const sidebarRow = (page: Page, key: string) =>
-  page.locator(`o-app-sidebar .sidebar-recent-session[data-session-key="${key}"]`);
-const chatPane = (page: Page) => page.locator("o-chat-pane.chat-pane-cache__pane--active");
+  page.locator(`aurotrone-app-sidebar .sidebar-recent-session[data-session-key="${key}"]`);
+const chatPane = (page: Page) => page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active");
 const menuItem = (page: Page, name: string) =>
-  page.locator("o-session-menu").getByRole("menuitem", { name, exact: true });
+  page.locator("aurotrone-session-menu").getByRole("menuitem", { name, exact: true });
 const expectRoute = (page: Page, key: string, timeout?: number) =>
   expect.poll(() => new URL(page.url()).pathname, { timeout }).toBe(controlUiSessionPath(key));
 function installArchiveGateway(
@@ -159,7 +159,7 @@ suite.define(() => {
         await page.goto(`${suite.server.baseUrl}chat`);
         await setSidebarStatus(page, "Archived");
 
-        const sidebar = page.locator("o-app-sidebar");
+        const sidebar = page.locator("aurotrone-app-sidebar");
         const archivedRow = sidebar.locator(`[data-session-key="${archived.key}"]`);
         await archivedRow.waitFor({ state: "visible" });
 
@@ -262,7 +262,7 @@ suite.define(() => {
         await row.waitFor({ state: "visible", timeout: 10_000 });
 
         await row.click({ button: "right" });
-        const menuHost = page.locator("o-session-menu");
+        const menuHost = page.locator("aurotrone-session-menu");
         await menuHost
           .getByRole("menuitem", { name: "Archive session" })
           .waitFor({ state: "visible" });
@@ -321,10 +321,10 @@ suite.define(() => {
 
     try {
       await page.goto(controlUiSessionUrl(suite.server.baseUrl, sessionKey));
-      const sidebar = page.locator("o-app-sidebar");
+      const sidebar = page.locator("aurotrone-app-sidebar");
       const row = sidebar.locator(`[data-session-key="${sessionKey}"]`);
       const archiveAction = sidebar
-        .locator("o-session-menu")
+        .locator("aurotrone-session-menu")
         .getByRole("menuitem", { name: "Archive session", exact: true });
       await row.waitFor({ state: "visible", timeout: 10_000 });
       await page.getByText("Research thread content").waitFor({ state: "visible" });
@@ -374,7 +374,7 @@ suite.define(() => {
         .toBe("true");
       await page.locator(".chat-header-session-menu__trigger").click();
       const pendingAction = page
-        .locator("o-chat-header-session-menu")
+        .locator("aurotrone-chat-header-session-menu")
         .getByRole("menuitem", { name: "Archiving…", exact: true });
       await pendingAction.waitFor();
       expect(await pendingAction.isDisabled()).toBe(true);
@@ -451,7 +451,7 @@ suite.define(() => {
               role: "assistant",
               timestamp: baseTime - 2_000,
               content: "Reply retained in the transcript.",
-              oDelivery: { replyToCurrent: true },
+              aurotroneDelivery: { replyToCurrent: true },
             },
           ],
           methodResponses: {
@@ -528,7 +528,7 @@ suite.define(() => {
               );
               record(
                 history.paneTitle,
-                text("o-chat-pane.chat-pane-cache__pane--active .chat-pane__session-title"),
+                text("aurotrone-chat-pane.chat-pane-cache__pane--active .chat-pane__session-title"),
               );
               record(history.documentTitle, document.title);
             };
@@ -553,7 +553,7 @@ suite.define(() => {
           await rowFor(row.key).click({ modifiers: ["Alt"] });
         }
         await rowFor(batchRows[0]!.key).click({ button: "right" });
-        const batchMenu = page.locator("o-session-menu");
+        const batchMenu = page.locator("aurotrone-session-menu");
         await activateSelfRemovingControl(
           batchMenu.getByRole("menuitem", { name: `Archive ${batchRows.length}` }),
         );
@@ -569,7 +569,7 @@ suite.define(() => {
         await selectedRow.hover();
         await selectedRow.click({ button: "right" });
         await activateSelfRemovingControl(menuItem(page, "Archive session"));
-        const archiveToast = page.locator("o-toast-host .app-toast");
+        const archiveToast = page.locator("aurotrone-toast-host .app-toast");
         await expectText(archiveToast, "Session archived");
         await closeArchiveUndoToast(page);
         await waitArchive(gateway, selected.key, true);
@@ -743,7 +743,7 @@ suite.define(() => {
 
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, deletedKey));
         const activePane = page.locator(
-          'o-chat-pane.chat-pane-cache__pane--active[aria-hidden="false"]',
+          'aurotrone-chat-pane.chat-pane-cache__pane--active[aria-hidden="false"]',
         );
         const composer = activePane.locator(".agent-chat__input textarea");
         const oldTranscript = activePane.getByText(beforeText, { exact: true });
@@ -767,7 +767,7 @@ suite.define(() => {
         await activePane.getByText(afterText, { exact: true }).waitFor();
         expect(await oldTranscript.count()).toBe(0);
         await expect
-          .poll(() => page.evaluate(() => window.oControlUi?.snapshot().sessionKey))
+          .poll(() => page.evaluate(() => window.aurotroneControlUi?.snapshot().sessionKey))
           .toBe(mainKey);
         await expect
           .poll(() =>

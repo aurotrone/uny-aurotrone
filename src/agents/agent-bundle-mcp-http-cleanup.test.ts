@@ -37,7 +37,7 @@ it("reacquires MCP tools after a failed server's DELETE times out beside a healt
   const manager = createSessionMcpRuntimeManager({ scheduler });
   const params = {
     sessionId: "http-cleanup-replacement",
-    workspaceDir: tempDirs.make("o-mcp-delete-"),
+    workspaceDir: tempDirs.make("aurotrone-mcp-delete-"),
     manifestRegistry: { plugins: [] },
     cfg: {
       plugins: { enabled: false },

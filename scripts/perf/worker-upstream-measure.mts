@@ -78,7 +78,7 @@ const hopAddress = hop.address();
 assert(hopAddress && typeof hopAddress === "object");
 const endpoint = {
   kind: "websocket" as const,
-  url: `wss://localhost:${hopAddress.port}/__o__/worker`,
+  url: `wss://localhost:${hopAddress.port}/__aurotrone__/worker`,
   tlsFingerprint: new X509Certificate(TEST_TLS_CERT_PEM).fingerprint256,
 };
 const previousAgent = https.globalAgent;

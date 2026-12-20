@@ -120,8 +120,8 @@ const config = await source("src/config/config.ts");
 const sessions = await source("src/config/sessions/session-accessor.ts");
 const media = await source("src/gateway/managed-image-attachments.ts");
 const records = await source("src/gateway/managed-image-record-store.ts");
-const agentDatabase = await source("src/state/o-agent-db.ts");
-const stateDatabase = await source("src/state/o-state-db.ts");
+const agentDatabase = await source("src/state/aurotrone-agent-db.ts");
+const stateDatabase = await source("src/state/aurotrone-state-db.ts");
 const metrics = await source("src/infra/worker-message-metrics.ts");
 config.setRuntimeConfigSnapshot({ agents: { entries: { main: {} } } });
 const scope = {
@@ -181,7 +181,7 @@ try {
     await writer.replaceTranscriptEvents(scope, events);
     await sessions.waitForSessionTranscriptProjection(scope);
     const fixture = {
-      format: "o-managed-cleanup-v1",
+      format: "aurotrone-managed-cleanup-v1",
       messageCount,
       messageBytes,
       attachments: attachmentCount,
@@ -192,7 +192,7 @@ try {
     console.log(JSON.stringify({ prepared: true, fixture }));
   } else {
     const fixture = JSON.parse(readFileSync(marker, "utf8"));
-    assert.equal(fixture.format, "o-managed-cleanup-v1");
+    assert.equal(fixture.format, "aurotrone-managed-cleanup-v1");
     if (values.unavailable) {
       config.setRuntimeConfigSnapshot({
         session: { store: path.join(stateDir, "missing.sqlite") },
@@ -350,7 +350,7 @@ try {
     await inspector.post("HeapProfiler.disable").catch(() => {});
     inspector.disconnect();
   }
-  await agentDatabase.closeOAgentDatabasesAsync();
-  await stateDatabase.closeOStateDatabaseAsync();
+  await agentDatabase.closeAurotroneAgentDatabasesAsync();
+  await stateDatabase.closeAurotroneStateDatabaseAsync();
   config.clearRuntimeConfigSnapshot();
 }

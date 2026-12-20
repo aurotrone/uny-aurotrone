@@ -6,7 +6,7 @@ import {
   markAgentToolExecutionUnavailable,
 } from "./agent-tool-availability.js";
 import { copyAgentToolMetadata } from "./agent-tool-metadata.js";
-import { formatClientCapabilityRefusal } from "./o-tools.client-caps.js";
+import { formatClientCapabilityRefusal } from "./aurotrone-tools.client-caps.js";
 import { guardOwnerTool } from "./scheduled-owner-tool-guard.js";
 import { boundToolOperations } from "./tool-operation-identity.js";
 import { restrictToolOperations } from "./tool-operation-policy.js";

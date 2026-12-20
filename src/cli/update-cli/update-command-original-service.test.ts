@@ -12,13 +12,13 @@ import {
   replaceSessionEntrySync,
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.sqlite-entry.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import * as runtimePins from "../../daemon/runtime-pin-state.js";
 import type { GatewayServiceState } from "../../daemon/service.js";
 import { createNpmTarget } from "../../infra/package-update-steps.test-support.js";
 import { createSqliteReadOnlyWorkerScope } from "../../infra/sqlite-readonly-worker.js";
 import { migrateDaemonRuntimePins } from "../../infra/state-migrations.daemon-runtime-pins.js";
-import * as temporaryRoot from "../../infra/tmp-o-dir.js";
+import * as temporaryRoot from "../../infra/tmp-aurotrone-dir.js";
 import * as stateMetadata from "../../infra/update-candidate-state.sizes.js";
 import { resolveManagedUpdateLeaseDatabasePath } from "../../infra/update-managed-service-handoff-lease.js";
 import { updateRecoverySchema } from "../../infra/update-recovery.js";
@@ -26,16 +26,16 @@ import { createUpdateRun } from "../../infra/update-run-ledger.js";
 import { loadInstalledPluginIndexInstallRecordsSync } from "../../plugins/installed-plugin-index-record-reader.js";
 import * as commandProcess from "../../process/exec.js";
 import { defaultRuntime } from "../../runtime.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/o-agent-db-contract.js";
-import { closeOAgentDatabasesAsync } from "../../state/o-agent-db-lifecycle.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/o-state-db-contract.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/aurotrone-agent-db-contract.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db-lifecycle.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-state-db-contract.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { createCommandResult as processResult } from "../../test-utils/npm-spec-install-test-helpers.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { writeFixtureJson } from "../cli-fixtures.test-support.js";
 import { quoteCliArg } from "../quote-cli-arg.js";
 import type { UpdateCommandOptions } from "./shared.js";
@@ -114,7 +114,7 @@ vi.mock("./progress.js", async (original) => ({
   prepareResult: async () => () => {},
 }));
 
-let state: OTestState;
+let state: AurotroneTestState;
 let serviceState: GatewayServiceState;
 let rootA: string;
 let rootB: string;
@@ -182,7 +182,7 @@ function executePackageUpdate(
     tag: "2026.9.5",
     opts,
     shouldRestart,
-    packageInstallSpec: "o@2026.9.5",
+    packageInstallSpec: "aurotrone@2026.9.5",
     packageInstallTarget: { ...createNpmTarget(path.dirname(rootB)), packageRoot: rootB },
     packageTargetVersion: "2026.9.5",
     managedServiceRootRedirect: null,
@@ -224,7 +224,7 @@ beforeEach(async () => {
     stateMetadata.readUpdateStateDatabaseSizesInProcess(files, signal),
   );
   serviceNodeRunner = getNodeRuntimeFixture().execPath;
-  state = await createOTestState({
+  state = await createAurotroneTestState({
     label: "original-service",
     env: {
       AUROTRONE_UPDATE_RUN_ID: undefined,
@@ -238,7 +238,7 @@ beforeEach(async () => {
   vi.spyOn(os, "userInfo").mockReturnValue({ ...os.userInfo(), homedir: state.home });
   delete state.env.AUROTRONE_HOME;
   delete process.env.AUROTRONE_HOME;
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: { ownership: "explicit", entries: { main: { workspace: state.workspaceDir } } },
     plugins: { enabled: false },
   };
@@ -268,7 +268,7 @@ beforeEach(async () => {
   }
   const coordinator = state.path("coordinator");
   await fs.mkdir(coordinator);
-  vi.spyOn(temporaryRoot, "resolvePreferredOTmpDir").mockReturnValue(coordinator);
+  vi.spyOn(temporaryRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(coordinator);
   vi.spyOn(defaultRuntime, "error").mockImplementation(() => {});
   vi.spyOn(defaultRuntime, "log").mockImplementation(() => {});
   serviceState = {
@@ -354,7 +354,7 @@ beforeEach(async () => {
     { agentId: "main", sessionKey: "agent:main:before", env: state.env },
     { sessionId: "before", updatedAt: 1 },
   );
-  await closeOAgentDatabasesAsync();
+  await closeAurotroneAgentDatabasesAsync();
   expect(loadInstalledPluginIndexInstallRecordsSync({ env: state.env })).toEqual({});
   expect((await migrateDaemonRuntimePins(state.env)).warnings).toEqual([]);
 });
@@ -414,7 +414,7 @@ it.for([
     if (scenario === "agent-support-older") {
       const packagePath = path.join(rootA, "package.json");
       const metadata = JSON.parse(await fs.readFile(packagePath, "utf8"));
-      metadata.o.schemaVersions.agent = AUROTRONE_AGENT_SCHEMA_VERSION - 1;
+      metadata.aurotrone.schemaVersions.agent = AUROTRONE_AGENT_SCHEMA_VERSION - 1;
       await writeFixtureJson(packagePath, metadata);
     }
     const configSnapshot = await readConfigFileSnapshot({ observe: false });
@@ -430,16 +430,16 @@ it.for([
         { agentId: "main", sessionKey: "agent:main:after", env: state.env },
         { sessionId: "newer", updatedAt: 2 },
       );
-      await closeOAgentDatabasesAsync();
+      await closeAurotroneAgentDatabasesAsync();
       newerAgentBytes = await fs.readFile(
-        resolveOAgentSqlitePath({ agentId: "main", env: state.env }),
+        resolveAurotroneAgentSqlitePath({ agentId: "main", env: state.env }),
       );
       if (scenario === "schema-newer") {
-        const db = new DatabaseSync(resolveOStateSqlitePath(state.env));
+        const db = new DatabaseSync(resolveAurotroneStateSqlitePath(state.env));
         db.exec(`PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION + 1}`);
         db.exec("PRAGMA wal_checkpoint(TRUNCATE)");
         db.close();
-        newerSharedBytes = await fs.readFile(resolveOStateSqlitePath(state.env));
+        newerSharedBytes = await fs.readFile(resolveAurotroneStateSqlitePath(state.env));
       }
       if (scenario === "definition-changed") {
         serviceState.command!.programArguments.push("--port", "19998");
@@ -585,7 +585,7 @@ it.for([
     if (scenario === "schema-newer") {
       assert(newerAgentBytes !== undefined, "Expected the captured agent database");
       expectBytesEqual(
-        await fs.readFile(resolveOAgentSqlitePath({ agentId: "main", env: state.env })),
+        await fs.readFile(resolveAurotroneAgentSqlitePath({ agentId: "main", env: state.env })),
         newerAgentBytes,
         "agent database after refused recovery",
       );
@@ -610,7 +610,7 @@ it.for([
     if (scenario === "schema-newer") {
       assert(newerSharedBytes !== undefined, "Expected the captured shared database");
       expectBytesEqual(
-        await fs.readFile(resolveOStateSqlitePath(state.env)),
+        await fs.readFile(resolveAurotroneStateSqlitePath(state.env)),
         newerSharedBytes,
         "shared database after refused recovery",
       );
@@ -653,11 +653,11 @@ it("refuses B ledger admission independently from compatible service A state", a
   await withOriginalRun(run, async (opts) => {
     const original = await observeOriginalManagedServiceRuntime({ root: rootB, opts }, before);
     expect(original?.verified).toBe(true);
-    const db = new DatabaseSync(resolveOStateSqlitePath(parentEnv));
+    const db = new DatabaseSync(resolveAurotroneStateSqlitePath(parentEnv));
     db.exec(`PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION + 1}`);
     db.exec("PRAGMA wal_checkpoint(TRUNCATE)");
     db.close();
-    const parentBytes = await fs.readFile(resolveOStateSqlitePath(parentEnv));
+    const parentBytes = await fs.readFile(resolveAurotroneStateSqlitePath(parentEnv));
     const compensation = rollbackOriginal(opts, original, false);
     await expect(compensation).resolves.toMatchObject({
       rolledBack: false,
@@ -665,7 +665,7 @@ it("refuses B ledger admission independently from compatible service A state", a
       result: { status: "error", recovery: { serviceRestartSafe: false } },
     });
     expectBytesEqual(
-      await fs.readFile(resolveOStateSqlitePath(parentEnv)),
+      await fs.readFile(resolveAurotroneStateSqlitePath(parentEnv)),
       parentBytes,
       "parent database after refused recovery",
     );

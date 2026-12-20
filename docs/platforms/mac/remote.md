@@ -22,7 +22,7 @@ capabilities and Talk Mode.
 3. Click **Connect**. For a Gateway protected by Cloudflare Access, finish
    sign-in in your default browser, and check which account it shows. If the
    browser does not appear, choose **Open browser**.
-4. Return to O. The Gateway's dashboard opens with your account name in
+4. Return to Aurotrone. The Gateway's dashboard opens with your account name in
    the sidebar footer. Open more windows from **File → New Gateway Window…**.
 
 Browser sign-in supports Cloudflare Access only. For a shared token or password,
@@ -94,7 +94,7 @@ The app's node includes everything this Mac needs; no CLI is required here. An a
 
 In **Connection… → Connection**, with **Remote** selected, turn on **Also run a
 Gateway on this Mac**. **This Mac** then appears in the Gateways menu, the
-dashboard Gateway picker, and `o-mac gateway list`. It cannot become the
+dashboard Gateway picker, and `aurotrone-mac gateway list`. It cannot become the
 primary from there. The menu bar status, node capabilities, and Talk Mode keep
 following the remote Gateway. Pausing stops local hosting.
 
@@ -115,26 +115,26 @@ aurotrone health
 
 ## Prereqs on the remote host
 
-1. Install the Aurotrone CLI with `npm install -g o@latest --allow-scripts=aurotrone` (omit `--allow-scripts=aurotrone` on npm 11.15 and earlier).
+1. Install the Aurotrone CLI with `npm install -g aurotrone@latest --allow-scripts=aurotrone` (omit `--allow-scripts=aurotrone` on npm 11.15 and earlier).
 2. Put `aurotrone` on PATH for non-interactive shells (symlink into `/usr/local/bin` or `/opt/homebrew/bin` if needed).
 3. For SSH transport: set up key-based SSH auth. Tailscale IPs are recommended off-LAN.
 
 ## macOS app setup
 
-Use `o-mac` to inspect or change the running app's connections from
+Use `aurotrone-mac` to inspect or change the running app's connections from
 Terminal or over SSH. If it is not on your `PATH`, run
-`/Applications/O.app/Contents/MacOS/o-mac`.
+`/Applications/Aurotrone.app/Contents/MacOS/aurotrone-mac`.
 
 ```bash
-o-mac status --json
-o-mac primary show
-o-mac gateway list
+aurotrone-mac status --json
+aurotrone-mac primary show
+aurotrone-mac gateway list
 ```
 
 Configure the primary Gateway over SSH:
 
 ```bash
-o-mac primary set \
+aurotrone-mac primary set \
   --ssh-target user@gateway-host \
   --local-port 18789 \
   --remote-port 18789 \
@@ -154,7 +154,7 @@ the alias's trust policy. Use `primary set --local` for a Gateway on this Mac, o
 For a Gateway protected by Cloudflare Access:
 
 ```bash
-o-mac gateway add Research \
+aurotrone-mac gateway add Research \
   --url https://gateway.example.com/operator/ \
   --browser
 ```
@@ -168,8 +168,8 @@ For a shared token or password, replace `--browser` with
 Gateway is still saved and the command exits with `0`, reporting `disconnected`.
 
 ```bash
-o-mac gateway reconnect Research
-o-mac gateway remove Research --yes
+aurotrone-mac gateway reconnect Research
+aurotrone-mac gateway remove Research --yes
 ```
 
 Pass a Gateway ID or a unique name. Reconnect renews browser sign-in. Remove
@@ -208,7 +208,7 @@ marks onboarding complete. It cannot manage saved Gateways or a running app; use
 `primary set` for that.
 
 ```bash
-o-mac configure-remote \
+aurotrone-mac configure-remote \
   --ssh-target user@gateway-host \
   --local-port 18789 \
   --remote-port 18789 \
@@ -224,7 +224,7 @@ arguments.
 `connect`, `wizard`, and `configure-remote` use the config from
 `AUROTRONE_CONFIG_PATH`, then `$AUROTRONE_STATE_DIR/aurotrone.json`, then the
 selected profile. App defaults always follow the profile:
-`ai.o.mac.profile.<name>`, or `ai.o.mac` and `ai.o.mac.debug`
+`ai.aurotrone.mac.profile.<name>`, or `ai.aurotrone.mac` and `ai.aurotrone.mac.debug`
 for the default profile.
 
 ### Configure in the app

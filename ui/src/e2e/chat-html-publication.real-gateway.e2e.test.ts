@@ -9,9 +9,9 @@ import { ensureGatewayOwnerProfile } from "../../../src/state/user-profiles.ts";
 import { reserveTestPortListener } from "../../../src/test-utils/port-claims.ts";
 import { writeOpenAiResponsesText } from "../../../test/helpers/openai-responses-sse.ts";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../../test/helpers/o-test-instance.ts";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../../test/helpers/aurotrone-test-instance.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { finishElementAnimations } from "../test-helpers/animations.ts";
 import { pairControlUiPage } from "../test-helpers/control-ui-browser-pairing.ts";
@@ -29,7 +29,7 @@ const filename = "implementation-plan.html";
 const finalHtml = `<!doctype html><html><head><meta charset="utf-8"><title>Implementation plan</title></head>
 <body><h1>Parent revision</h1><p>Final bytes: café 雪 🦀</p><button id="count">Count</button>
 <output id="value">0</output><script>let count=0;document.querySelector('#count').onclick=()=>document.querySelector('#value').textContent=String(++count);</script></body></html>\r\n`;
-let instance: OTestInstance;
+let instance: AurotroneTestInstance;
 const { resources, getClient } = createChatGatewayFixture(() => instance);
 let sourcePath: string;
 
@@ -111,7 +111,7 @@ const suite = createControlUiE2eSuite({
         () => provider.close(),
       );
     try {
-      instance = await createOTestInstance({
+      instance = await createAurotroneTestInstance({
         name: "html-publication-proof",
         entrypoint: ["dist/index.js"],
         env: {
@@ -221,12 +221,12 @@ suite.define(() => {
         await page
           .getByRole("button", { name: `Open ${filename} in the side panel`, exact: true })
           .click();
-        const panel = page.locator("o-chat-detail-panel:visible");
+        const panel = page.locator("aurotrone-chat-detail-panel:visible");
         const frame = panel.locator(".chat-html-preview__frame");
         const document = frame.contentFrame().frameLocator("iframe");
         await document.getByRole("heading", { name: "Parent revision", exact: true }).waitFor();
         await panel
-          .locator("o-chat-html-preview [role=status]")
+          .locator("aurotrone-chat-html-preview [role=status]")
           .waitFor({ state: "hidden" });
         await page
           .locator('[data-region="side"]')

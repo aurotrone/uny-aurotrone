@@ -2,9 +2,9 @@ import { describe, expect, it, vi } from "vitest";
 import {
   formatIrohEndpointKey,
   randomBytes,
-} from "../../../packages/o-id-protocol/src/index.js";
-import type { GatewayOIdConfig } from "../../config/types.gateway.js";
-import { linkedAuro, serviceFor } from "./o-id.test-support.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
+import type { GatewayAurotroneIdConfig } from "../../config/types.gateway.js";
+import { linkedAuro, serviceFor } from "./aurotrone-id.test-support.js";
 
 const noticeImport = vi.hoisted(() => {
   let release!: () => void;
@@ -22,7 +22,7 @@ vi.mock("./owner-notices.js", async (importOriginal) => {
 describe("Aurotrone ID owner notices", () => {
   it("sends nothing when remote access is turned off while the notice is prepared", async () => {
     const auro = await linkedAuro();
-    const config: GatewayOIdConfig = { enabled: true };
+    const config: GatewayAurotroneIdConfig = { enabled: true };
     const { service } = serviceFor(auro.authority, config);
     const added = await service.submitStatement(
       "local_operator",

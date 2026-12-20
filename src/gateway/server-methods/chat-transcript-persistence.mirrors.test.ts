@@ -20,12 +20,12 @@ import {
   SessionTranscriptWriterClaimReboundError,
   withSessionTranscriptWriteAssertion,
 } from "../../config/sessions/transcript-write-context.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
-import { runOAgentWriteAdmission } from "../../state/o-agent-write-admission.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { runAurotroneAgentWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { createGatewayMetadataCloseFixture } from "../server-close.metadata.test-support.js";
 import {
   enrichAssistantTranscriptMediaForRun,
@@ -55,7 +55,7 @@ function withFixture<T>(
   run: (fixture: Awaited<ReturnType<typeof seed>>, value: T) => Promise<void>,
 ) {
   return (value: T) =>
-    withOTestState({ scenario: "minimal" }, async ({ env }) => {
+    withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
       setRuntimeConfigSnapshot({});
       await run(await seed(env), value);
     });
@@ -69,7 +69,7 @@ async function seed(env: NodeJS.ProcessEnv) {
     env,
   };
   await replaceSessionEntry(identity, { sessionId: identity.sessionId, updatedAt: 1 });
-  const scope = { ...identity, storePath: openOAgentDatabase(identity).path };
+  const scope = { ...identity, storePath: openAurotroneAgentDatabase(identity).path };
   const append = (eventId: string, message: Record<string, unknown>) =>
     expect(appendTranscriptMessageSync(scope, { eventId, message })).toMatchObject({ ok: true });
   for (const eventId of ["earlier", "selected"]) {
@@ -111,7 +111,7 @@ const authoritativeMessage = {
 };
 const correctedMessage = {
   idempotencyKey: "delivery-key",
-  oDisplayContent: expect.arrayContaining(content),
+  aurotroneDisplayContent: expect.arrayContaining(content),
 };
 const replaceSelected = (events: Events) =>
   events.map((event) =>
@@ -149,7 +149,7 @@ describe("durable transcript mirror corrections", () => {
       const releaseRetirement = createDeferred();
       let following: Promise<void> | undefined;
       const waitForWriter = () => {
-        following ??= runOAgentWriteAdmission({ agentId, env, path }, () => {});
+        following ??= runAurotroneAgentWriteAdmission({ agentId, env, path }, () => {});
         retirementEntered.resolve();
         return Promise.race([following, releaseRetirement.promise]);
       };
@@ -285,7 +285,7 @@ it("settles an accepted correction across the Gateway close prelude before closi
   try {
     const { server, kernel } = await fixture.startServer();
     const { scope, keyed } = await seed(fixture.state.env);
-    const database = openOAgentDatabase(scope);
+    const database = openAurotroneAgentDatabase(scope);
     held = patchSessionEntryCore(
       scope,
       async () => {
@@ -361,7 +361,7 @@ const transcriptEvent = (eventId: string, role: string, blocks: Content, extra =
 const assistant = (eventId: string, blocks: Content, runId = RUN_ID, extra = {}) =>
   transcriptEvent(eventId, "assistant", blocks, {
     stopReason: "stop",
-    __o: { runId, externalId: eventId },
+    __aurotrone: { runId, externalId: eventId },
     ...extra,
   });
 function displayOrder(display: unknown[]) {
@@ -379,13 +379,13 @@ async function withTranscriptFixture(
   run: (fixture: Awaited<ReturnType<typeof seedTranscript>>) => Promise<void>,
   singleText = false,
 ): Promise<void> {
-  await withOTestState({ label: "generated-media-transcript" }, async (state) => {
+  await withAurotroneTestState({ label: "generated-media-transcript" }, async (state) => {
     await run(await seedTranscript(state, lifecycleRevision, singleText));
   });
 }
 
 async function seedTranscript(
-  state: OTestState,
+  state: AurotroneTestState,
   lifecycleRevision: SessionLifecycleRevisionExpectation,
   singleText: boolean,
 ) {
@@ -422,7 +422,7 @@ async function seedTranscript(
       { stopReason: "toolUse" },
     ),
     transcriptEvent("generation-tool-result", "toolResult", [text("Generated one image.")], {
-      __o: { runId: RUN_ID },
+      __aurotrone: { runId: RUN_ID },
     }),
     assistant(
       MESSAGE_ID,
@@ -440,7 +440,7 @@ async function seedTranscript(
             text(`\n${choice}`, "signed-choice"),
           ],
       RUN_ID,
-      { oDelivery: { replyToCurrent: true } },
+      { aurotroneDelivery: { replyToCurrent: true } },
     ),
     transcriptEvent("later-request", "user", [text("Show that sheet again.")]),
     assistant(
@@ -454,7 +454,7 @@ async function seedTranscript(
     expect(result).toMatchObject({ ok: true, value: { appended: true, messageId: eventId } });
   }
   const snapshot = () => {
-    const database = openOAgentDatabase(scope);
+    const database = openAurotroneAgentDatabase(scope);
     const rows = database.db
       .prepare("SELECT seq, event_json FROM transcript_events WHERE session_id = ? ORDER BY seq")
       .all(scope.sessionId)
@@ -515,10 +515,10 @@ describe("generated-media transcript enrichment", () => {
             expect(rewritten.seq).toBe(row.seq);
             expect(rewrittenEnvelope).toEqual(originalEnvelope);
             expect(rewritten.event.message.content).toEqual(row.event.message.content);
-            expect(rewritten.event.message.oDelivery).toMatchObject({
+            expect(rewritten.event.message.aurotroneDelivery).toMatchObject({
               replyToCurrent: true,
             });
-            const display = rewritten.event.message.oDisplayContent;
+            const display = rewritten.event.message.aurotroneDisplayContent;
             assert(Array.isArray(display));
             expect(display.filter((block) => isRecord(block) && block.type === "image")).toEqual([
               mediaBlock,

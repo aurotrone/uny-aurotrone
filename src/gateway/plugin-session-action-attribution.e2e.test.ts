@@ -74,7 +74,7 @@ it("keeps registered session-action attribution in WS diagnostics outside authen
         version: "1.0.0",
         aurotrone: { extensions: ["./index.cjs"] },
       });
-      await state.writeJson("plugin/o.plugin.json", {
+      await state.writeJson("plugin/aurotrone.plugin.json", {
         id: pluginId,
         activation: { onStartup: true },
         configSchema: { type: "object" },

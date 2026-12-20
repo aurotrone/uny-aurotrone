@@ -8,7 +8,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 describe("readCommandSource", () => {
   it("follows re-export shims and runtime boundaries", async () => {
-    const rootDir = tempDirs.make("o-command-source-");
+    const rootDir = tempDirs.make("aurotrone-command-source-");
     const cliDir = path.join(rootDir, "src", "cli");
     fs.mkdirSync(cliDir, { recursive: true });
     fs.writeFileSync(path.join(cliDir, "index.ts"), 'export * from "./command.js";\n');

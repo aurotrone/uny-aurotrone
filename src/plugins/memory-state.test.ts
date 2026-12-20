@@ -102,7 +102,7 @@ it.each([
 ] satisfies Array<[string, Artifact[], Artifact[]]>)(
   "normalizes public memory artifacts with %s",
   async (_shape, input, expected) => {
-    registerArtifacts("o-mem0", input);
+    registerArtifacts("aurotrone-mem0", input);
     await expect(listArtifacts({ cfg: {} })).resolves.toEqual(expected);
   },
 );

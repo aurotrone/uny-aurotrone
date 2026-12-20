@@ -6,7 +6,7 @@ import type { runIsolatedCompletion } from "../agents/isolated-completion.js";
 import type { runSessionSideFork } from "../agents/session-side-fork.js";
 import { resetConfigRuntimeState, setRuntimeConfigSnapshot } from "../config/config.js";
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   areDiagnosticsEnabledForProcess,
   onInternalDiagnosticEvent,
@@ -23,7 +23,7 @@ import { resetCommandQueueStateForTest } from "../process/command-queue.test-sup
 import { CommandLane } from "../process/lanes.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   disposeSessionReadContexts,
   identifiedClient,
@@ -47,7 +47,7 @@ vi.mock("../agents/isolated-completion.js", () => ({ runIsolatedCompletion: isol
 
 const PLUGIN_ID = "test-session-fork";
 const sessionKey = "agent:research:fork-parent";
-let config: OConfig;
+let config: AurotroneConfig;
 let context: GatewayRequestContext;
 let lifetime: AbortController;
 
@@ -66,7 +66,7 @@ function fork(client?: GatewayRequestOptions["client"]) {
 }
 
 async function withSession(run: (client: GatewayClient) => Promise<void>) {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const owner = ensureProfileForEmail("fork-owner@example.test");
     config.gateway = {
       roles: {

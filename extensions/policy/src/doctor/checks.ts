@@ -4,7 +4,7 @@ import type {
   HealthRepairContext,
   HealthRepairEffect,
   HealthRepairResult,
-} from "o/plugin-sdk/health";
+} from "aurotrone/plugin-sdk/health";
 import { repairPolicyAutomaticNarrower } from "./automatic-repairs.js";
 import { CHECK_IDS, type POLICY_CHECK_IDS } from "./check-ids.js";
 import { evaluatePolicy } from "./evaluation.js";
@@ -75,8 +75,8 @@ function previewForFinding(
   switch (checkId) {
     case CHECK_IDS.policyGatewayNonLoopbackBind:
       if (
-        finding.ocPath !== "oc://o.config/gateway/bind" &&
-        finding.ocPath !== "oc://o.config/gateway/customBindHost"
+        finding.ocPath !== "oc://aurotrone.config/gateway/bind" &&
+        finding.ocPath !== "oc://aurotrone.config/gateway/customBindHost"
       ) {
         return [];
       }
@@ -89,7 +89,7 @@ function previewForFinding(
       if (
         command === undefined ||
         command === "" ||
-        finding.ocPath !== "oc://o.config/gateway/nodes/commands/deny"
+        finding.ocPath !== "oc://aurotrone.config/gateway/nodes/commands/deny"
       ) {
         return [];
       }

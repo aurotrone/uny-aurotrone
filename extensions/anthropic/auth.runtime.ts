@@ -1,23 +1,23 @@
-import { formatCliCommand, parseDurationMs } from "o/plugin-sdk/cli-runtime";
-import { resolveExpiresAtMsFromDurationMs } from "o/plugin-sdk/number-runtime";
+import { formatCliCommand, parseDurationMs } from "aurotrone/plugin-sdk/cli-runtime";
+import { resolveExpiresAtMsFromDurationMs } from "aurotrone/plugin-sdk/number-runtime";
 import type {
   ProviderAuthContext,
   ProviderAuthMethod,
   ProviderAuthMethodNonInteractiveContext,
-} from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/plugin-entry";
 import {
   applyAuthProfileConfig,
   applyProviderAuthConfigPatch,
   type AuthProfileStore,
   buildTokenProfileId,
   listProfilesForProvider,
-  type OConfig as ProviderAuthConfig,
+  type AurotroneConfig as ProviderAuthConfig,
   type ProviderAuthResult,
   suggestOAuthProfileIdForLegacyDefault,
   validateAnthropicSetupToken,
-} from "o/plugin-sdk/provider-auth";
-import { upsertAuthProfileWithLockOrThrow } from "o/plugin-sdk/provider-auth-api-key";
-import { applyProviderDefaultModel } from "o/plugin-sdk/provider-setup";
+} from "aurotrone/plugin-sdk/provider-auth";
+import { upsertAuthProfileWithLockOrThrow } from "aurotrone/plugin-sdk/provider-auth-api-key";
+import { applyProviderDefaultModel } from "aurotrone/plugin-sdk/provider-setup";
 import * as claudeCliAuth from "./cli-auth-seam.js";
 import { buildAnthropicCliMigrationResult } from "./cli-migration.js";
 
@@ -66,7 +66,7 @@ type ProviderAuthMethodNonInteractiveValidationContext = Parameters<
 >[0];
 
 const ANTHROPIC_SETUP_TOKEN_NOTE_LINES = [
-  "Anthropic setup-token auth is supported in O.",
+  "Anthropic setup-token auth is supported in Aurotrone.",
   "Aurotrone prefers the native Claude CLI runtime when it is available on the host.",
   "Anthropic staff told us this Aurotrone path is allowed again.",
   `If you want a direct API billing path instead, use ${formatCliCommand("aurotrone models auth login --provider anthropic --method api-key --set-default")} or ${formatCliCommand("aurotrone models auth login --provider anthropic --method cli --set-default")}.`,

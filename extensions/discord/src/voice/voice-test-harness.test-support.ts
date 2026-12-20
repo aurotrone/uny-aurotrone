@@ -1,11 +1,11 @@
 import { PassThrough } from "node:stream";
 import { VoiceOpcodes } from "discord-api-types/voice/v8";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createTestPluginServiceScheduler } from "o/plugin-sdk/plugin-test-api";
-import { createRuntimeConfigReader } from "o/plugin-sdk/runtime-config-snapshot";
-import type { TranscriptStartRequest } from "o/plugin-sdk/transcripts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
+import { createRuntimeConfigReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import type { TranscriptStartRequest } from "aurotrone/plugin-sdk/transcripts";
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import { ChannelType } from "../internal/discord.js";
 import {
@@ -154,7 +154,7 @@ function buildVoiceTestHarness() {
   const createManager = (
     discordConfig: DiscordConfig = { voice: { enabled: true, mode: "stt-tts" } },
     clientOverride?: ReturnType<typeof createClient>,
-    cfgOverride: OConfig = {},
+    cfgOverride: AurotroneConfig = {},
     accountId = "default",
     botUserId?: string,
     scheduler = createTestPluginServiceScheduler(),
@@ -193,7 +193,7 @@ function buildVoiceTestHarness() {
   const createAgentProxyManager = (
     client?: ReturnType<typeof createClient>,
     overrides?: AgentProxyConfigOverrides,
-    cfg?: OConfig,
+    cfg?: AurotroneConfig,
     botUserId?: string,
   ) => createManager(makeAgentProxyConfig(overrides), client, cfg, "default", botUserId);
 
@@ -458,7 +458,7 @@ function buildVoiceTestHarness() {
       overrides: {
         client?: ReturnType<typeof createClient>;
         config?: AgentProxyConfigOverrides;
-        cfg?: OConfig;
+        cfg?: AurotroneConfig;
       } = {},
     ) =>
       joinManagerFixture(

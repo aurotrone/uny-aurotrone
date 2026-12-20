@@ -6,7 +6,7 @@ import {
 } from "../../../packages/gateway-protocol/src/schema/model-catalog.js";
 import { harnessRegistry } from "../../agents/model-catalog-fixtures.test-support.js";
 import type { ModelCatalogEntry, ModelCatalogSnapshot } from "../../agents/model-catalog.types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { DecisionProviderCapabilities } from "../../plugins/manifest-types.js";
 import { loadPluginManifest } from "../../plugins/manifest.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
@@ -16,7 +16,7 @@ import {
   restoreActivePluginRegistrySnapshot,
   setActivePluginRegistry,
 } from "../../plugins/runtime.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   type PreparedGatewayModelCatalogSnapshot,
   registerGatewayModelCatalogPrivateAccess,
@@ -37,7 +37,7 @@ const CLAUDE_MODEL = "anthropic/claude-opus-5";
 const claudeModels = () => ({ [CLAUDE_MODEL]: { agentRuntime: { id: "claude-cli" } } });
 
 function preparedCatalog(
-  config: OConfig,
+  config: AurotroneConfig,
   snapshot: ModelCatalogSnapshot,
   overrides: Partial<PreparedGatewayModelCatalogSnapshot>,
 ): PreparedGatewayModelCatalogSnapshot {
@@ -60,9 +60,9 @@ function preparedCatalog(
   };
 }
 
-function withState(run: Parameters<typeof withOTestState>[1]) {
-  return withOTestState(
-    { layout: "state-only", prefix: "o-models-list-plugin-runtime-", agentEnv: "main" },
+function withState(run: Parameters<typeof withAurotroneTestState>[1]) {
+  return withAurotroneTestState(
+    { layout: "state-only", prefix: "aurotrone-models-list-plugin-runtime-", agentEnv: "main" },
     run,
   );
 }
@@ -99,7 +99,7 @@ async function listClaudeModels(params: Parameters<typeof listModels>[0]) {
 
 type DecisionCase = {
   name: string;
-  plugins: OConfig["plugins"];
+  plugins: AurotroneConfig["plugins"];
   expected: boolean;
   provider?: string;
   chat?: boolean;
@@ -116,7 +116,7 @@ describe("models.list plugin metadata handoff", () => {
   it("keeps a declared native provider known before discovery publishes rows", async () => {
     await withState(async (state) => {
       const provider = "native-cold-fixture";
-      const cfg: OConfig = { agents: { entries: { main: {} } } };
+      const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
       const loadModelCatalog = vi.fn(async () => []);
       const registry = harnessRegistry(provider, {
         modelCatalogProviderIds: [provider],
@@ -192,7 +192,7 @@ describe("models.list plugin metadata handoff", () => {
       prepared,
     }) => {
       await withState(async (state) => {
-        const cfg: OConfig = {
+        const cfg: AurotroneConfig = {
           agents: {
             entries: { main: {} },
             ...(chat ? { defaults: { model: "custom/chat", models: { "custom/chat": {} } } } : {}),
@@ -212,7 +212,7 @@ describe("models.list plugin metadata handoff", () => {
           confidence: "provider-specific",
         };
         const decision = { provider: "fixture", id: "fast", name: "Fast decisions", capabilities };
-        await state.writeJson("o.plugin.json", {
+        await state.writeJson("aurotrone.plugin.json", {
           id: "decisions",
           configSchema: {},
           providers: ["fixture"],
@@ -322,7 +322,7 @@ describe("models.list plugin metadata handoff", () => {
             modelPolicy: { allow: ["custom/native-model"] },
           },
         },
-      } as OConfig;
+      } as AurotroneConfig;
       const entry: ModelCatalogEntry = {
         id: "native-model",
         name: "Native Model",

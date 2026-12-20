@@ -2,7 +2,7 @@ import type { SessionsPatchParams } from "../../../packages/gateway-protocol/src
 import type { SessionEntry } from "../../config/sessions.js";
 import type { SessionEntryCommitContext } from "../../config/sessions/session-accessor.types.js";
 import { archiveSubagentDescendants } from "../../config/sessions/session-subagent-archive.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { disableCronJobsBoundToSessions } from "../../cron/job-session-bindings.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { triggerSessionPatchHook } from "../session-patch-hooks.js";
@@ -15,7 +15,7 @@ import { sessionLog } from "./sessions-shared.js";
 import type { GatewayRequestContext } from "./types.js";
 
 export async function publishSessionPatchEffects(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   context: GatewayRequestContext;
   callerScopes: readonly string[];
   callerCanManageCron: boolean;

@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, vi } from "vitest";
 import type { SqliteRuntimeCapabilities } from "./bun-sqlite-library.js";
 
-export const sqliteSelectionKey = Symbol.for("o.bunSqliteLibrarySelection");
-export const sqliteCapabilitiesKey = "o.sqliteRuntimeCapabilities";
+export const sqliteSelectionKey = Symbol.for("aurotrone.bunSqliteLibrarySelection");
+export const sqliteCapabilitiesKey = "aurotrone.sqliteRuntimeCapabilities";
 type LibraryProbe = { version: string; extensionLoadingSupported: boolean };
 
 const native = vi.hoisted(() => ({
@@ -98,7 +98,7 @@ let restore: (() => unknown)[];
 beforeEach(() => {
   restore = [
     snapshotProperty(globalThis, sqliteSelectionKey),
-    snapshotProperty(globalThis, "__oStandaloneRootUrl"),
+    snapshotProperty(globalThis, "__aurotroneStandaloneRootUrl"),
     snapshotProperty(process, "versions"),
     snapshotProperty(process, "platform"),
   ];
@@ -157,7 +157,7 @@ export function mockBunSqliteNativeBoundary(
   });
   native.select = vi.fn(options.select ?? (() => {}));
   Reflect.deleteProperty(globalThis, sqliteSelectionKey);
-  setValue(globalThis, "__oStandaloneRootUrl", options.standaloneRootUrl);
+  setValue(globalThis, "__aurotroneStandaloneRootUrl", options.standaloneRootUrl);
   setValue(process, "versions", {
     ...process.versions,
     bun: (options.isBun ?? true) ? "fixture" : undefined,

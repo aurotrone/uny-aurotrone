@@ -16,7 +16,7 @@ vi.mock("../../config/sessions/session-entry-read-runtime.js", async () => {
 import { afterEach, assert, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { parseReplyDirectives } from "../../auto-reply/reply/reply-directives.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
@@ -256,7 +256,7 @@ describe("createVideoGenerateTool", () => {
   it.each([false, true])(
     "reuses video schemas for reference audio=%s across tool instances",
     (referenceAudioInputs) => {
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         plugins: { allow: ["external-video"], entries: { "external-video": { enabled: true } } },
         agents: { defaults: { mediaModels: { video: { primary: "external-video/vid-v1" } } } },
       };
@@ -292,12 +292,12 @@ describe("createVideoGenerateTool", () => {
   });
 
   it("refreshes reference-audio policy without repeated normalization per video manifest", () => {
-    const plugins: NonNullable<OConfig["plugins"]> = {
+    const plugins: NonNullable<AurotroneConfig["plugins"]> = {
       allow: Array.from({ length: 8 }, (_, index) =>
         index === 0 ? "external-video" : `external-video-${index}`,
       ),
     };
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       plugins,
       agents: { defaults: { mediaModels: { video: { primary: "external-video/vid-v1" } } } },
     };
@@ -341,7 +341,7 @@ describe("createVideoGenerateTool", () => {
     "exposes reference-audio params with %s auth",
     (auth) => {
       const defaults = { mediaModels: { video: { primary: "runway/gen4.5" } } };
-      let config: OConfig;
+      let config: AurotroneConfig;
       if (auth === "environment") {
         vi.stubEnv("FAL_KEY", "test-fal-key");
         config = configWithDefaults(defaults);
@@ -362,7 +362,7 @@ describe("createVideoGenerateTool", () => {
   it.each(["minimax", "minimax-portal"] as const)(
     "exposes reference-audio params when %s is the sole configured video provider",
     (providerId) => {
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         plugins: { allow: ["minimax"], entries: { minimax: { enabled: true } } },
         agents: {
           defaults: { mediaModels: { video: { primary: `${providerId}/MiniMax-H3` } } },

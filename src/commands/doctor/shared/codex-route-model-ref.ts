@@ -7,7 +7,7 @@ import { normalizeConfiguredProviderCatalogModelId } from "../../../agents/model
 import { resolveConfiguredPrimaryProviderFallback } from "../../../agents/model-selection-shared.js";
 import { configuredModelRouteNeedsCodex } from "../../../config/codex-plugin-diagnostics.js";
 import { isLegacyCodexProviderId } from "../../../config/legacy-codex-provider.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { LEGACY_IMPLICIT_PRIMARY_MODEL_REF } from "../../../config/utility-model-separation-migration.js";
 import { normalizeAgentId } from "../../../routing/session-key.js";
 import { listMutableCodexRouteAgentEntries } from "./codex-route-agent-entries.js";
@@ -132,7 +132,7 @@ export function readAgentPrimaryModelRef(agent: unknown, fallback?: string): str
 }
 
 export function modelRefUsesCodexRuntime(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   modelRef: string | undefined;
   agentId?: string;
   env?: NodeJS.ProcessEnv;
@@ -154,7 +154,7 @@ export function modelRefUsesCodexRuntime(params: {
 }
 
 export function resolveRuntimeModelRef(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   modelRef: string;
   agentId?: string;
 }): string {
@@ -200,7 +200,7 @@ function resolveKnownCompatModelAliasRef(modelRef: string): string | undefined {
 }
 
 function resolveConfiguredModelAliasRef(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   modelRef: string;
   agentId?: string;
 }): string | undefined {
@@ -220,7 +220,7 @@ function resolveConfiguredModelAliasRef(params: {
 }
 
 function resolveDefaultProviderForAliasContext(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId?: string;
 }): string {
   const primaryModelRef =
@@ -255,7 +255,7 @@ function resolveDefaultProviderForAliasContext(params: {
 }
 
 function findAgentById(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string | undefined,
 ): MutableRecord | undefined {
   if (!agentId) {
@@ -287,7 +287,7 @@ function resolveAliasFromModelsMap(
 }
 
 function resolveConfiguredBareModelRef(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   modelRef: string;
 }): string | undefined {
   const modelId = params.modelRef.trim();
@@ -348,7 +348,7 @@ function normalizeProviderModelRef(provider: string, modelId: string): string {
   return `${normalizedProvider}/${normalizedModelId}`;
 }
 
-export function resolveImplicitDefaultAgentModelRef(cfg: OConfig, agentId?: string): string {
+export function resolveImplicitDefaultAgentModelRef(cfg: AurotroneConfig, agentId?: string): string {
   const fallbackProvider = resolveConfiguredPrimaryProviderFallback({
     cfg,
     agentId,
@@ -375,7 +375,7 @@ export function parseCodexRouteModelRef(
 }
 
 export function canonicalOpenAIModelUsesCodexRuntime(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   modelRef: string;
   agentId?: string;
   env?: NodeJS.ProcessEnv;

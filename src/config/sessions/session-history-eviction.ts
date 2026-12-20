@@ -17,12 +17,12 @@ import {
 import { runWithSessionControllerCleanup } from "../../sessions/session-controller.owner-context.js";
 import { runQueuedStoreWrite, type StoreWriterQueue } from "../../shared/store-writer-queue.js";
 import {
-  openOAgentDatabase,
-  resolveOAgentSqlitePath,
-  type OAgentDatabase,
-  type OAgentDatabaseOptions,
-} from "../../state/o-agent-db.js";
-import { resolveExplicitIncognitoAgentSqliteTarget } from "../../state/o-agent-db.paths.js";
+  openAurotroneAgentDatabase,
+  resolveAurotroneAgentSqlitePath,
+  type AurotroneAgentDatabase,
+  type AurotroneAgentDatabaseOptions,
+} from "../../state/aurotrone-agent-db.js";
+import { resolveExplicitIncognitoAgentSqliteTarget } from "../../state/aurotrone-agent-db.paths.js";
 import { preparePersonalSessionPins } from "../../state/user-preferences-session-pins.js";
 import { resolveStateDir } from "../paths.js";
 import {
@@ -170,7 +170,7 @@ async function inspectSessionHistoryDiskBudget(
 }
 
 export function collectAdmissionProtectedSessionIds(params: {
-  database: Pick<OAgentDatabase, "db">;
+  database: Pick<AurotroneAgentDatabase, "db">;
   storePath: string;
 }): Set<string> {
   return collectSessionAdmissionReferences({
@@ -183,7 +183,7 @@ export function collectAdmissionProtectedSessionIds(params: {
 }
 
 async function readHistoricalSessionIds(params: {
-  databaseOptions: OAgentDatabaseOptions;
+  databaseOptions: AurotroneAgentDatabaseOptions;
   preserveRecentMs?: number | null;
   reclamationMode?: SessionHistoryDiskBudgetParams["reclamationMode"];
   storePath: string;
@@ -200,7 +200,7 @@ async function readHistoricalSessionIds(params: {
   if (params.reclamationMode === "in-process") {
     return readHistoricalSessionIdsInDatabase({
       ...input,
-      database: openOAgentDatabase(params.databaseOptions),
+      database: openAurotroneAgentDatabase(params.databaseOptions),
     });
   }
   return withSessionHistoryWorkerDatabase(
@@ -219,7 +219,7 @@ async function readDiskEvictableArchivedSessionBatch({
   personalSessionKeys,
   ...query
 }: Omit<ArchivedSessionEvictionQuery, "liveSessionKeys"> & {
-  databaseOptions: OAgentDatabaseOptions;
+  databaseOptions: AurotroneAgentDatabaseOptions;
   personalSessionKeys: readonly string[];
 }): Promise<ArchivedSessionEvictionBatch> {
   const archived = {
@@ -229,7 +229,7 @@ async function readDiskEvictableArchivedSessionBatch({
       ...iterateProjectedAgentRunSessionKeys(buildProjectedAgentRunIndex()),
     ],
   };
-  const options = { ...databaseOptions, path: resolveOAgentSqlitePath(databaseOptions) };
+  const options = { ...databaseOptions, path: resolveAurotroneAgentSqlitePath(databaseOptions) };
   return withSqliteMutationWorkerLifetime(options, async ({ assertCurrent }) => {
     assertCurrent();
     const batch = await withSessionHistoryWorkerDatabase(
@@ -435,7 +435,7 @@ async function enforceSessionHistoryMaintenanceForDatabase(
   expectedIdentity: DatabasePathIdentity,
 ): Promise<SessionDiskBudgetSweepResult> {
   const databaseOptions = toDatabaseOptions(resolved);
-  const databasePath = resolveOAgentSqlitePath(databaseOptions);
+  const databasePath = resolveAurotroneAgentSqlitePath(databaseOptions);
   const budgetState = getBudgetKickState(params.storePath, params.maintenance);
   // Share one delay allowance across all archive removals and evictions in this sweep.
   const checkpointRetry = { remainingMs: 1_000 };

@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { expect, it, vi } from "vitest";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createPluginCache, retirePluginCache, withPluginCache } from "./plugin-cache.js";
 import { createPluginMetadataSnapshotFixture } from "./plugin-metadata.test-support.js";
 import {
@@ -11,7 +11,7 @@ import {
 import { createPluginNativeAdmission } from "./plugin-native-admission.js";
 
 it("bounds native source reads across capture misses and preserves canonical companion paths", async () => {
-  await withOTestState({ label: "native-source-index" }, async (state) => {
+  await withAurotroneTestState({ label: "native-source-index" }, async (state) => {
     const root = state.path("plugin");
     const capture = state.path("capture");
     fs.mkdirSync(root);
@@ -120,7 +120,7 @@ it("joins native receipts to exact roots in one pass per overlay", async () => {
 });
 
 it("skips namespace sorting and containment scans for non-native misses while preserving longest-alias match", async () => {
-  await withOTestState({ label: "native-namespace-scan" }, async (state) => {
+  await withAurotroneTestState({ label: "native-namespace-scan" }, async (state) => {
     const root = state.path("plugin");
     const nested = path.join(root, "sub");
     const sibling = state.path("plugin-extra");

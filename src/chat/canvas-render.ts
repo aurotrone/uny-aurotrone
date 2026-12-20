@@ -178,7 +178,7 @@ function previewFromShortcode(attrs: Record<string, string>): CanvasPreview | un
       render: "url",
       url:
         url ??
-        `/__o__/canvas/documents/${encodeURIComponent(expectDefined(ref, "canvas reference"))}/index.html`,
+        `/__aurotrone__/canvas/documents/${encodeURIComponent(expectDefined(ref, "canvas reference"))}/index.html`,
       ...(ref ? { viewId: ref } : {}),
       ...(title ? { title } : {}),
       ...(preferredHeight ? { preferredHeight } : {}),

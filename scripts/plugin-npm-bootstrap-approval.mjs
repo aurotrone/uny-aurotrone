@@ -1,7 +1,7 @@
 import { evaluateReleaseBootstrapGate } from "./lib/release-publish-gates.mts";
 
 const SHA = /^[a-f0-9]{40}$/u;
-const PACKAGE = /^@o\/[a-z0-9][a-z0-9._-]*$/u;
+const PACKAGE = /^@aurotrone\/[a-z0-9][a-z0-9._-]*$/u;
 
 export function createStablePluginNpmBootstrapApproval(input) {
   const eligibility = evaluateReleaseBootstrapGate(input);
@@ -9,7 +9,7 @@ export function createStablePluginNpmBootstrapApproval(input) {
     throw new Error(eligibility.message);
   }
   if (
-    input.repository !== "o/o" ||
+    input.repository !== "aurotrone/aurotrone" ||
     !SHA.test(input.targetSha ?? "") ||
     !SHA.test(input.parentWorkflowSha ?? "") ||
     !new RegExp(`^release-publish/${input.parentWorkflowSha.slice(0, 12)}-[1-9][0-9]*$`, "u").test(
@@ -33,7 +33,7 @@ export function createStablePluginNpmBootstrapApproval(input) {
     input.packages.some((name) => typeof name !== "string" || !PACKAGE.test(name)) ||
     new Set(input.packages).size !== input.packages.length
   ) {
-    throw new Error("Stable npm bootstrap requires a unique publishable @o package set.");
+    throw new Error("Stable npm bootstrap requires a unique publishable @aurotrone package set.");
   }
   return {
     version: 1,

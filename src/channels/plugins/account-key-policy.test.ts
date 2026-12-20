@@ -4,8 +4,8 @@ import { expectDefined } from "@aurotrone/normalization-core";
 import { afterAll, afterEach, expect, it } from "vitest";
 import { repairUnownedChannelAccountBindings } from "../../commands/doctor/shared/legacy-config-binding-repair.js";
 import { createDoctorPluginMetadataSnapshotScope } from "../../commands/doctor/shared/plugin-metadata-snapshot-scope.js";
-import type { OConfigWithLegacyRoster } from "../../config/legacy.roster.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfigWithLegacyRoster } from "../../config/legacy.roster.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveOutboundMediaMaxBytes } from "../../media/configured-max-bytes.js";
 import {
   cleanupPluginLoaderFixturesForTest,
@@ -19,7 +19,7 @@ import { listReadOnlyChannelPluginsForConfig } from "./read-only.js";
 const channel = "account-policy-fixture";
 const accountKeyPolicy = { canonicalAliasesRequireOwnField: "token" };
 
-function createPolicyConfig(accounts: Record<string, Record<string, unknown>>): OConfig {
+function createPolicyConfig(accounts: Record<string, Record<string, unknown>>): AurotroneConfig {
   useNoBundledPlugins();
   const pluginDir = makePluginLoaderTempDir();
   const writeJson = (name: string, value: unknown) =>
@@ -30,7 +30,7 @@ function createPolicyConfig(accounts: Record<string, Record<string, unknown>>): 
     aurotrone: { extensions: ["./index.js"], channel: { id: channel } },
   });
   const schema = { type: "object", additionalProperties: true };
-  writeJson("o.plugin.json", {
+  writeJson("aurotrone.plugin.json", {
     id: channel,
     channels: [channel],
     configSchema: { type: "object", properties: {} },
@@ -49,7 +49,7 @@ function createPolicyConfig(accounts: Record<string, Record<string, unknown>>): 
   };
 }
 
-function resolveManifestAccount(cfg: OConfig) {
+function resolveManifestAccount(cfg: AurotroneConfig) {
   const plugins = listReadOnlyChannelPluginsForConfig(cfg, { includePersistedAuthState: false });
   const plugin = expectDefined(
     plugins.find((entry) => entry.id === channel),
@@ -77,8 +77,8 @@ it.each([undefined, "named-token"])("Doctor scoped account policy: token=%s", (t
   const scope = createDoctorPluginMetadataSnapshotScope({});
   const sourceConfigBeforeMigrations = {
     agents: { list: [{ id: "ops" }, { id: "research" }] },
-  } satisfies OConfigWithLegacyRoster;
-  const repair = (config: OConfig) =>
+  } satisfies AurotroneConfigWithLegacyRoster;
+  const repair = (config: AurotroneConfig) =>
     scope.run({ config }, () =>
       repairUnownedChannelAccountBindings({ config, sourceConfigBeforeMigrations }),
     );

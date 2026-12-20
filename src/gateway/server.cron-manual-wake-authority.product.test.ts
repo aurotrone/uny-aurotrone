@@ -7,7 +7,7 @@ import { createDeferred, withinTest } from "../../test/helpers/promise.js";
 import { TEST_TLS_CERT_PEM, TEST_TLS_KEY_PEM } from "../../test/helpers/tls-fixture.js";
 import { loadSessionEntryReadOnly } from "../config/sessions/session-accessor.js";
 import type { GatewayAuthConfig } from "../config/types.gateway.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveScheduledRequester } from "../cron/execution-context.js";
 import { cronTestJob } from "../cron/service.fixture-builders.test-support.js";
 import {
@@ -18,7 +18,7 @@ import {
 import { loadOrCreateDeviceIdentity } from "../infra/device-identity.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   closeProvider,
   listenProvider,
@@ -37,7 +37,7 @@ it(
   "keeps script and manual follow-ups with their original requesters",
   { timeout: 90_000 },
   async ({ signal }) => {
-    const state = await createOTestState({
+    const state = await createAurotroneTestState({
       label: "script-followup-authority",
       env: {
         ...KERNEL_TEST_ENV,
@@ -165,9 +165,9 @@ it(
           },
         },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const connection = {
-      clientName: "o-control-ui" as const,
+      clientName: "aurotrone-control-ui" as const,
       mode: "webchat" as const,
       origin,
       tlsFingerprint: new X509Certificate(TEST_TLS_CERT_PEM).fingerprint256,

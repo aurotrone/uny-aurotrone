@@ -4,7 +4,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 import type { WebSearchStatusParams } from "../../../packages/gateway-protocol/src/index.js";
 import { createProtocolValidator } from "../../../packages/gateway-protocol/src/protocol-validator.js";
 import { WebSearchStatusResultSchema } from "../../../packages/gateway-protocol/src/schema/web-search.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { PluginWebSearchProviderEntry } from "../../plugins/web-provider-types.js";
 import { createWebSearchTestProvider } from "../../test-utils/web-provider-runtime.test-helpers.js";
 import type { GatewayRequestContext, GatewayRequestHandlerOptions } from "./types.js";
@@ -63,7 +63,7 @@ const validateStatus = createProtocolValidator(WebSearchStatusResultSchema, (val
   Check(WebSearchStatusResultSchema, value),
 );
 
-let config: OConfig;
+let config: AurotroneConfig;
 const secret = "synthetic-key-never-return";
 const credential = {
   path: ["plugins", "entries", "example", "config", "webSearch", "apiKey"],

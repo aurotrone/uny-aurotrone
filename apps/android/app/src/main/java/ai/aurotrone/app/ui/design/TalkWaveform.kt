@@ -1,6 +1,6 @@
-package ai.o.app.ui.design
+package ai.aurotrone.app.ui.design
 
-import ai.o.app.ui.rememberSystemAnimationsEnabled
+import ai.aurotrone.app.ui.rememberSystemAnimationsEnabled
 import androidx.compose.animation.core.withInfiniteAnimationFrameNanos
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
@@ -28,7 +28,7 @@ import kotlin.math.sin
 
 /**
  * Universal Aurotrone talk animation: Compose port of the shared Siri-style
- * waveform in `apps/shared/OKit/Sources/OChatUI/TalkWaveformView.swift`.
+ * waveform in `apps/shared/AurotroneKit/Sources/AurotroneChatUI/TalkWaveformView.swift`.
  * Every constant mirrors the Swift original; change them there first.
  */
 internal sealed interface TalkWaveformPhase {

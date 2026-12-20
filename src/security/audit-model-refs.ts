@@ -10,11 +10,11 @@ import {
   resolveAgentModelFallbackValues,
   resolveAgentModelPrimaryValue,
 } from "../config/model-input.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
 type AuditModelRef = { id: string; source: string };
 
-export function collectAuditModelRefs(cfg: OConfig): AuditModelRef[] {
+export function collectAuditModelRefs(cfg: AurotroneConfig): AuditModelRef[] {
   const aliasIndex = buildModelAliasIndex({
     cfg,
     defaultProvider: DEFAULT_PROVIDER,

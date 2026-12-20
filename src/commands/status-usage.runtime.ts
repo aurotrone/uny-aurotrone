@@ -6,7 +6,7 @@ import { resolveAgentDir } from "../agents/agent-scope.js";
 import { resolveAgentHarnessPolicy } from "../agents/harness/policy.js";
 import { resolveModelAuthLabelAsync } from "../agents/model-auth-label.js";
 import { resolveDefaultModelForAgent } from "../agents/model-selection.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import {
   buildCodexSyntheticUsageAuth,
@@ -17,7 +17,7 @@ import {
 import { resolveStatusGatewayProbeTimeoutMs } from "./status.gateway-probe-budget.js";
 
 export type StatusUsageSummaryOptions = {
-  config: OConfig;
+  config: AurotroneConfig;
   timeoutMs?: number;
   gatewayProbeDeadlineMs: number;
   agentId?: string;

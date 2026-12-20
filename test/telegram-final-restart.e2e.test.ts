@@ -7,7 +7,7 @@ import {
 } from "./helpers/gateway-integration-fixtures.js";
 import { createOpenAiResponsesModelConfig } from "./helpers/openai-responses-model-fixture.js";
 import { writeOpenAiResponsesText } from "./helpers/openai-responses-sse.js";
-import { createOTestInstance } from "./helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
 import { readBody } from "./telegram-http.test-support.js";
 
 it(
@@ -105,7 +105,7 @@ it(
       reasoning: false,
       toolProfile: "minimal",
     });
-    const instance = await createOTestInstance({
+    const instance = await createAurotroneTestInstance({
       name: "telegram-final-restart",
       signal,
       startTimeoutMs: 90_000,

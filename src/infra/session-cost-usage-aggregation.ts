@@ -1,6 +1,6 @@
 import { WorkerTaskError } from "@aurotrone/worker-runtime";
 import type { SessionActorStorageBinding } from "../config/sessions/session-actor-storage-binding.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
@@ -21,7 +21,7 @@ const logger = createSubsystemLogger("usage-cost-cache");
 const reportedUnreadableFiles = new Set<string>();
 
 export async function refreshCostUsageCacheForAgent(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   agentId: string;
   agentDir?: string;

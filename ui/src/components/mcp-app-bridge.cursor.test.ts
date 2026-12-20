@@ -2,12 +2,12 @@ import { InMemoryTransport } from "@modelcontextprotocol/client";
 import { App } from "@modelcontextprotocol/ext-apps";
 import { expect, it, vi } from "vitest";
 import { z } from "zod";
-import { bindMcpAppResourceHandlers, OAppBridge } from "./mcp-app-bridge.ts";
+import { bindMcpAppResourceHandlers, AurotroneAppBridge } from "./mcp-app-bridge.ts";
 import { buildMcpAppHostCapabilities } from "./mcp-app-security.ts";
 
 it("round-trips opaque list cursors through the installed AppBridge transport", async () => {
   const [hostTransport, appTransport] = InMemoryTransport.createLinkedPair();
-  const bridge = new OAppBridge(
+  const bridge = new AurotroneAppBridge(
     null,
     { name: "Aurotrone", version: "test" },
     buildMcpAppHostCapabilities(undefined, true, false),

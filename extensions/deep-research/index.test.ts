@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   createTestPluginApi,
   createTestPluginServiceScheduler,
-} from "o/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeMock } from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { expect, it, vi } from "vitest";
 import plugin from "./index.js";
 
@@ -35,8 +35,8 @@ function createReadOnlyRuntime() {
 
 it("reports an incompatible Gateway before opening state and preserves invocation checks", async () => {
   const { runtime } = createReadOnlyRuntime();
-  const registerTool = vi.fn<OPluginApi["registerTool"]>();
-  const registerService = vi.fn<OPluginApi["registerService"]>();
+  const registerTool = vi.fn<AurotronePluginApi["registerTool"]>();
+  const registerService = vi.fn<AurotronePluginApi["registerService"]>();
   const api = createTestPluginApi({ id: "deep-research", runtime, registerTool, registerService });
   const scheduler = createTestPluginServiceScheduler();
   try {
@@ -93,8 +93,8 @@ it("reports an incompatible Gateway before opening state and preserves invocatio
 
 it("registers lazily and scans bounded recovery state without network, invokes with unavailable providers, and retires the service", async () => {
   const { runtime, open, unexpected } = createReadOnlyRuntime();
-  const registerTool = vi.fn<OPluginApi["registerTool"]>();
-  const registerService = vi.fn<OPluginApi["registerService"]>();
+  const registerTool = vi.fn<AurotronePluginApi["registerTool"]>();
+  const registerService = vi.fn<AurotronePluginApi["registerService"]>();
   const api = createTestPluginApi({ id: "deep-research", runtime, registerTool, registerService });
   const scheduler = createTestPluginServiceScheduler();
   try {

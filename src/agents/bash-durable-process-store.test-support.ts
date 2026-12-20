@@ -4,14 +4,14 @@ import path from "node:path";
 import { DatabaseSync, StatementSync } from "node:sqlite";
 import { mock, test } from "node:test";
 import { isMainThread } from "node:worker_threads";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
 import type { WorkerWriteOperationContext } from "../state/worker-operation-registry.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   createDurableProcessStore,
   durableProcessOperations,
@@ -23,7 +23,7 @@ const record: DurableProcessRecord = {
   id: "opaque-process-id",
   agentId: "main",
   sessionKey: "agent:main:test",
-  unitName: "o-proc-0123456789abcdef.service",
+  unitName: "aurotrone-proc-0123456789abcdef.service",
   command: "exec",
   cwd: "/workspace",
   logPath: "/state/processes/opaque-process-id.log",
@@ -36,22 +36,22 @@ const record: DurableProcessRecord = {
 };
 
 void test("upgrades an existing database on first use and reopens registry facts through the host broker", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { scenario: "empty", label: "durable-process-store" },
     async ({ env }) => {
       const absent = createDurableProcessStore({ env });
       assert.deepEqual(await absent.list(), []);
-      assert.equal(fs.existsSync(`${env.AUROTRONE_STATE_DIR}/state/o.sqlite`), false);
+      assert.equal(fs.existsSync(`${env.AUROTRONE_STATE_DIR}/state/aurotrone.sqlite`), false);
       const upgradeDatabase = process.argv[2];
       if (upgradeDatabase) {
         assert.equal(fs.existsSync(`${upgradeDatabase}-wal`), false);
         fs.mkdirSync(`${env.AUROTRONE_STATE_DIR}/state`, { recursive: true });
         fs.copyFileSync(
           upgradeDatabase,
-          path.join(env.AUROTRONE_STATE_DIR!, "state/o.sqlite"),
+          path.join(env.AUROTRONE_STATE_DIR!, "state/aurotrone.sqlite"),
         );
       }
-      const { path: databasePath, db } = openOStateDatabase({ env });
+      const { path: databasePath, db } = openAurotroneStateDatabase({ env });
       assert.equal(
         db
           .prepare("SELECT name FROM sqlite_schema WHERE name = 'durable_background_processes'")
@@ -59,7 +59,7 @@ void test("upgrades an existing database on first use and reopens registry facts
         undefined,
       );
       const metadataBefore = db.prepare("SELECT * FROM schema_meta ORDER BY meta_key").all();
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       const store = createDurableProcessStore({ env });
       assert.deepEqual(await store.list(), []);
       await store.upsert(record);
@@ -90,7 +90,7 @@ void test("upgrades an existing database on first use and reopens registry facts
         }),
         /process owner retired/,
       );
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       {
         using inspection = new DatabaseSync(databasePath, { readOnly: true });
         assert.equal(
@@ -119,10 +119,10 @@ void test("upgrades an existing database on first use and reopens registry facts
 });
 
 void test("retries one busy BEGIN for a restart record without replaying a mutation", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { scenario: "empty", label: "busy-process-store" },
     async ({ env }) => {
-      const database = openOStateDatabase({ env });
+      const database = openAurotroneStateDatabase({ env });
       using other = new DatabaseSync(database.path);
       const timeouts: (number | undefined)[] = [];
       const write = durableProcessOperations["durableProcess.write"];
@@ -137,7 +137,7 @@ void test("retries one busy BEGIN for a restart record without replaying a mutat
             other.exec("BEGIN IMMEDIATE");
           }
           try {
-            return runOStateWriteTransaction(
+            return runAurotroneStateWriteTransaction(
               operation,
               { env, database },
               {
@@ -176,7 +176,7 @@ void test("retries one busy BEGIN for a restart record without replaying a mutat
                 writeAdmitted(operation) {
                   calls++;
                   if (entered) {
-                    runOStateWriteTransaction(
+                    runAurotroneStateWriteTransaction(
                       (active) => {
                         operation(active);
                         throw error;

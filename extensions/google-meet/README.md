@@ -1,6 +1,6 @@
 # @aurotrone/google-meet
 
-Official Google Meet participant plugin for O.
+Official Google Meet participant plugin for Aurotrone.
 
 This plugin registers the `google_meet` tool so agents can join Google Meet calls through supported Chrome or Twilio transports.
 
@@ -16,7 +16,7 @@ Restart the Gateway after installing or updating the plugin.
 
 Enable the plugin and follow the Google Meet docs for browser profile, transport, and call-join setup:
 
-- https://docs.o.ai/plugins/google-meet
+- https://docs.aurotrone.ai/plugins/google-meet
 
 ## Package
 

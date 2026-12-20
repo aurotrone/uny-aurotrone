@@ -8,10 +8,10 @@ import { getRuntimeConfigSnapshotMetadata } from "../config/runtime-snapshot.js"
 import type { SessionEntry } from "../config/sessions.js";
 import { resolveSqliteSessionKey } from "../config/sessions/session-accessor.sqlite-scope-helpers.js";
 import { withSessionSourceValidation } from "../config/sessions/session-source-authority.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isIncognitoSessionKey } from "../routing/session-key.js";
 import { operatorScopeSatisfied } from "../shared/operator-scope-compat.js";
-import type { OStateDatabaseOptions } from "../state/o-state-db.js";
+import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
 import {
   prepareUserProfileRoleAuthority,
   prepareUserProfileSelectionAuthority,
@@ -19,7 +19,7 @@ import {
 import type { UserProfileIdentity } from "../state/user-profiles.types.js";
 import { prepareGatewayRecipientProfile } from "./expected-profile.js";
 import { readGatewayAccessRevision } from "./gateway-access-revision.js";
-import { oIdSubjectRolePolicy } from "./o-id/tunnel-principal.js";
+import { aurotroneIdSubjectRolePolicy } from "./aurotrone-id/tunnel-principal.js";
 import {
   isNamedOperatorRoleEnforcementEnabled,
   isOperatorRoleEnforcedFor,
@@ -58,8 +58,8 @@ import type { GatewaySessionStoreSelection } from "./session-utils-store-retaine
 import { authorizeSessionWorkspaceRead } from "./session-workspace-read-policy.js";
 
 export function canReceiveSessionEvent(params: {
-  cfg: OConfig;
-  policyConfig?: OConfig;
+  cfg: AurotroneConfig;
+  policyConfig?: AurotroneConfig;
   client: GatewayClient;
   sessionKeys: readonly string[];
   agentId?: string;
@@ -280,7 +280,7 @@ export function createSessionSharingConsumption(params: {
       : current.memberAccess?.[id];
   return Object.assign(current, {
     policy: (
-      cfg: OConfig,
+      cfg: AurotroneConfig,
       members?: readonly string[],
       access?: PreparedSessionSharingTargetFacts["memberAccess"],
     ) => {
@@ -337,7 +337,7 @@ export function createSessionSharingConsumption(params: {
 export async function prepareSessionSharingProfiles(
   client: GatewayClient | null,
   mode: "selection" | "custody" = "selection",
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): Promise<PreparedSessionSharingProfiles> {
   const actor = resolveGatewayOperatorRoleActor(client);
   const actorKind = actor?.kind;
@@ -422,7 +422,7 @@ async function withCurrentSessionSharingProfiles<T>(
   read: (profiles: PreparedSessionSharingProfiles, beginConsume: () => void) => Promise<T>,
 ): Promise<T> {
   let consumed = false;
-  let readSource: () => OStateDatabaseOptions = () => ({});
+  let readSource: () => AurotroneStateDatabaseOptions = () => ({});
   for (let attempt = 0; ; attempt += 1) {
     const source = readSource();
     try {
@@ -495,7 +495,7 @@ const projectedSharingKeys = new WeakMap<object, ProjectedSharingSnapshot>();
 const emptyProfileAliases: ReadonlySet<string> = new Set();
 
 export function prepareProjectedSessionSharing(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   client: GatewayClient | null;
   isMember: (target: SessionSharingTarget, identityId: string) => boolean;
   memberAccess?: (
@@ -517,15 +517,15 @@ export function prepareProjectedSessionSharing(params: {
     roleProfile:
       actor?.kind === "operator" && retained?.aliases.has(actor.profileId) ? retained : undefined,
   };
-  const principal = client?.internal?.oIdPrincipal;
+  const principal = client?.internal?.aurotroneIdPrincipal;
   const subject = operatorRoleSubject(roleProfile);
-  const rolesEnforced = isOperatorRoleEnforcedFor(cfg, subject) || subject.oIdMember;
+  const rolesEnforced = isOperatorRoleEnforcedFor(cfg, subject) || subject.aurotroneIdMember;
   const policy =
     actor?.kind === "system"
       ? client?.internal?.scheduledRequesterCeiling?.role
       : actor?.kind === "operator" && client?.internal?.operatorRunAuthority
         ? resolveOperatorRolePolicy(client, cfg)
-        : oIdSubjectRolePolicy(principal, () => {
+        : aurotroneIdSubjectRolePolicy(principal, () => {
             const retainedSnapshot = params.owner
               ? projectedSharingKeys.get(params.owner)
               : undefined;

@@ -15,8 +15,8 @@ const spawnMock = vi.hoisted(() => vi.fn());
 
 type SpawnOptions = { input?: string };
 
-const launchdArgs = ["/usr/bin/node", "/state/git-install/o-launcher.mjs", "gateway"];
-const launchdLabel = "ai.o.gateway";
+const launchdArgs = ["/usr/bin/node", "/state/git-install/aurotrone-launcher.mjs", "gateway"];
+const launchdLabel = "ai.aurotrone.gateway";
 const launchdPath = `/Users/test/Library/LaunchAgents/${launchdLabel}.plist`;
 function convertLaunchdFixture(
   args: string[],
@@ -38,14 +38,14 @@ function launchdPrint(args = launchdArgs, ...environment: string[]) {
   return {
     status: 0,
     stdout: [
-      `gui/${uid}/ai.o.gateway = {`,
+      `gui/${uid}/ai.aurotrone.gateway = {`,
       `\tpath = ${launchdPath}`,
       `\tprogram = ${args[0]}`,
       "\targuments = {",
       ...args.map((arg) => `\t\t${arg}`),
       "\t}",
       "\tenvironment = {",
-      "\t\tXPC_SERVICE_NAME => ai.o.gateway",
+      "\t\tXPC_SERVICE_NAME => ai.aurotrone.gateway",
       "\t\tOSLogRateLimit => 64",
       ...environment,
       "\t}",
@@ -55,7 +55,7 @@ function launchdPrint(args = launchdArgs, ...environment: string[]) {
 }
 
 vi.mock("node:child_process", async () => {
-  const { mockNodeBuiltinModule } = await import("o/plugin-sdk/test-node-mocks");
+  const { mockNodeBuiltinModule } = await import("aurotrone/plugin-sdk/test-node-mocks");
   return mockNodeBuiltinModule(
     () => vi.importActual<typeof import("node:child_process")>("node:child_process"),
     {
@@ -69,7 +69,7 @@ vi.mock("node:child_process", async () => {
 vi.mock("../config/paths.js", () => ({
   resolveGatewayPort: () => 18789,
   resolveStateDir: (env: NodeJS.ProcessEnv = process.env) =>
-    env.AUROTRONE_STATE_DIR ?? "/tmp/o-state",
+    env.AUROTRONE_STATE_DIR ?? "/tmp/aurotrone-state",
 }));
 
 const {
@@ -78,7 +78,7 @@ const {
   requestGatewayRestartWithSignalAdmission,
   resetGatewayRestartStateForInProcessRestart,
   scheduleGatewayRestart,
-  triggerORestart,
+  triggerAurotroneRestart,
 } = await import("./restart.js");
 
 const envSnapshot = captureFullEnv();
@@ -122,15 +122,15 @@ it.each([0, 37])("handles launchctl bootstrap status %s", (bootstrapStatus) => {
         return failure;
       });
       const uid = typeof process.getuid === "function" ? process.getuid() : 501;
-      expect(triggerORestart()).toEqual({ ok: true, method: "launchctl" });
+      expect(triggerAurotroneRestart()).toEqual({ ok: true, method: "launchctl" });
       expect(
         spawnSyncMock.mock.calls
           .filter(([command, args]) => command === "launchctl" && args[0] !== "print")
           .map(([command, args]) => `${command} ${args.join(" ")}`),
       ).toEqual([
-        `launchctl kickstart -k gui/${uid}/ai.o.gateway`,
-        `launchctl bootstrap gui/${uid} /Users/test/Library/LaunchAgents/ai.o.gateway.plist`,
-        ...(bootstrapStatus === 37 ? [`launchctl kickstart gui/${uid}/ai.o.gateway`] : []),
+        `launchctl kickstart -k gui/${uid}/ai.aurotrone.gateway`,
+        `launchctl bootstrap gui/${uid} /Users/test/Library/LaunchAgents/ai.aurotrone.gateway.plist`,
+        ...(bootstrapStatus === 37 ? [`launchctl kickstart gui/${uid}/ai.aurotrone.gateway`] : []),
       ]);
     },
   );
@@ -170,7 +170,7 @@ it.each(["matching", "staged arguments", "staged port", "duplicate key", "spaced
           return { status: 0, stdout: "" };
         });
 
-        expect(triggerORestart()).toEqual({ ok: true, method: "launchctl" });
+        expect(triggerAurotroneRestart()).toEqual({ ok: true, method: "launchctl" });
 
         const kickstarts = spawnSyncMock.mock.calls.filter(
           ([command, args]) => command === "launchctl" && args[0] === "kickstart",
@@ -181,7 +181,7 @@ it.each(["matching", "staged arguments", "staged port", "duplicate key", "spaced
             "/bin/sh",
             expect.arrayContaining([
               expect.stringContaining('launchctl bootout "$service_target"'),
-              "o-launchd-restart-handoff",
+              "aurotrone-launchd-restart-handoff",
             ]),
             expect.objectContaining({ detached: true, stdio: "ignore" }),
           );

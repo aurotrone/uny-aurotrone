@@ -16,7 +16,7 @@ import type { MsgContext } from "../../auto-reply/templating.js";
 import { retainPreparedSessionEntryPredicate } from "../../config/sessions/session-accessor.sqlite-entry-cache-publication-state.js";
 import type { CapturedSessionEntryReadSource } from "../../config/sessions/session-entry-read-source.types.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { collectReplyMediaEntries } from "../../infra/outbound/reply-media-entries.js";
 import { WEBCHAT_LOCAL_MEDIA_MAX_BYTES } from "../../media/configured-max-bytes.js";
 import {
@@ -64,7 +64,7 @@ export type WebchatReplyMediaRequesterContext = Pick<
 
 type WebchatReplyMediaScope = {
   workerPermissions?: Pick<SessionEntry, "permissionMode">;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   sessionEntry: SessionEntry | undefined;
   readSource?: CapturedSessionEntryReadSource;

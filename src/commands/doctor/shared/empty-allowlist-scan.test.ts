@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { scanEmptyAllowlistPolicyWarnings } from "./empty-allowlist-scan.js";
 
 // mock-isolation: Synthetic channel capabilities keep policy scanning independent of plugin loading.
@@ -25,7 +25,7 @@ vi.mock("../channel-capabilities.js", () => ({
 }));
 
 function scan(
-  channels: OConfig["channels"],
+  channels: AurotroneConfig["channels"],
   hooks: Omit<Parameters<typeof scanEmptyAllowlistPolicyWarnings>[1], "doctorFixCommand"> = {},
 ) {
   return scanEmptyAllowlistPolicyWarnings(
@@ -34,7 +34,7 @@ function scan(
   );
 }
 
-async function scanWithContexts(channels: OConfig["channels"]) {
+async function scanWithContexts(channels: AurotroneConfig["channels"]) {
   const contexts: unknown[] = [];
   const warnings = await scan(channels, {
     extraWarningsForAccount: ({ prefix, dmPolicy, effectiveAllowFrom }) => {

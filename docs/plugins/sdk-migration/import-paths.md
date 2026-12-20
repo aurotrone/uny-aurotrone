@@ -40,8 +40,8 @@ The legacy sender-authorization types and the Discord facade's component/thread-
 The removed channel facades are not interchangeable with `channel-outbound`.
 Migrate each function and type separately.
 
-For `o/plugin-sdk/channel-reply-pipeline`, use these exports from
-`o/plugin-sdk/channel-outbound`:
+For `aurotrone/plugin-sdk/channel-reply-pipeline`, use these exports from
+`aurotrone/plugin-sdk/channel-outbound`:
 
 | Legacy export                                                                   | Modern export                                  |
 | ------------------------------------------------------------------------------- | ---------------------------------------------- |
@@ -54,7 +54,7 @@ Named types also move unchanged to `channel-outbound`:
 `ReplyPrefixContextBundle`, `ReplyPrefixOptions`, `SourceReplyDeliveryMode`,
 and `TypingCallbacks`.
 
-From `o/plugin-sdk/channel-lifecycle`, these functions move unchanged to
+From `aurotrone/plugin-sdk/channel-lifecycle`, these functions move unchanged to
 `channel-outbound`: `createAccountStatusSink`, `createChannelRunQueue`,
 `keepHttpServerTaskAlive`, `runPassiveAccountLifecycle`, `waitUntilAbort`,
 `createDraftStreamLoop`, `createFinalizableDraftLifecycle`,
@@ -69,9 +69,9 @@ The named types `ChannelRunQueue`, `ChannelRunQueueParams`,
 
 Replace `deliverFinalizableDraftPreview` with `defineFinalizableLivePreviewAdapter` and `deliverWithFinalizableLivePreviewAdapter`. Move preview callbacks into `adapter` and handle an object result with `kind` and optional `liveState` instead of a string. The adapter can return `preview-retained` (the removed wrapper mapped it to `normal-skipped`). `DraftPreviewFinalizerDraft` and `DraftPreviewFinalizerResult` are removed; use the live-preview contract types.
 
-For `o/plugin-sdk/channel-message`, move outbound exports unchanged to
+For `aurotrone/plugin-sdk/channel-message`, move outbound exports unchanged to
 `channel-outbound`, but migrate its three dispatch aliases to
-`o/plugin-sdk/channel-inbound`:
+`aurotrone/plugin-sdk/channel-inbound`:
 
 | Legacy export                      | Modern inbound export               |
 | ---------------------------------- | ----------------------------------- |

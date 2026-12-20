@@ -1,7 +1,7 @@
 import { getEventListeners } from "node:events";
 import { expectDefined } from "@aurotrone/normalization-core/expect";
-import type { AgentHarnessAttemptParamsV2 } from "o/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import type { AgentHarnessAttemptParamsV2 } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { expect, it, vi } from "vitest";
 import { copilotAttemptOverrides } from "./attempt-selectors.test-support.js";
 import * as copilot from "./attempt.test-support.js";

@@ -29,15 +29,15 @@ const INSTALL_E2E_DOCKER_PATH = "scripts/test-install-sh-e2e-docker.sh";
 const INSTALL_E2E_RUNNER_PATH = "scripts/docker/install-sh-e2e/run.sh";
 const DOCKER_SETUP_PATH = "scripts/docker/setup.sh";
 const PODMAN_SETUP_PATH = "scripts/podman/setup.sh";
-const PODMAN_QUADLET_TEMPLATE_PATH = "scripts/podman/o.container.in";
-const PODMAN_RUN_PATH = "scripts/run-o-podman.sh";
+const PODMAN_QUADLET_TEMPLATE_PATH = "scripts/podman/aurotrone.container.in";
+const PODMAN_RUN_PATH = "scripts/run-aurotrone-podman.sh";
 const SMOKE_RUNNER_PATH = "scripts/docker/install-sh-smoke/run.sh";
 const NONROOT_DOCKERFILE_PATH = "scripts/docker/install-sh-nonroot/Dockerfile";
 const NONROOT_RUNNER_PATH = "scripts/docker/install-sh-nonroot/run.sh";
 const BUN_GLOBAL_SMOKE_PATH = "scripts/e2e/bun-global-install-smoke.sh";
 const BUN_GLOBAL_ASSERTIONS_PATH = "scripts/e2e/lib/bun-global-install/assertions.mjs";
 const DOCKER_E2E_PACKAGE_HELPER_PATH = "scripts/lib/docker-e2e-package.sh";
-const LIVE_E2E_WORKFLOW_PATH = ".github/workflows/o-live-and-e2e-checks-reusable.yml";
+const LIVE_E2E_WORKFLOW_PATH = ".github/workflows/aurotrone-live-and-e2e-checks-reusable.yml";
 const tempDirs = createTempDirTracker();
 let fixtureReceipts: FixtureReceiptChannel;
 beforeAll(async () => {
@@ -111,7 +111,7 @@ function childFixture(onTestFinished: TestContext["onTestFinished"]) {
 }
 
 function fixturePaths(prefix: string) {
-  const root = tempDirs.make(`o-${prefix}-`);
+  const root = tempDirs.make(`aurotrone-${prefix}-`);
   const bin = join(root, "bin");
   mkdirSync(bin);
   return { root, bin };
@@ -155,7 +155,7 @@ function extractBetween(file: string, startMarker: string, endMarker: string): s
 }
 
 function scanInstallE2eTranscript(text: string, limits: Record<string, string> = {}) {
-  const root = tempDirs.make("o-install-e2e-transcript-");
+  const root = tempDirs.make("aurotrone-install-e2e-transcript-");
   const file = join(root, "session.jsonl");
   writeFileSync(file, text);
   const script = readFileSync(INSTALL_E2E_RUNNER_PATH, "utf8");
@@ -322,7 +322,7 @@ function runNonrootNodePreflight(
 }
 
 function normalizeInstallE2eAgentOutput(output: string) {
-  const root = tempDirs.make("o-install-e2e-agent-output-");
+  const root = tempDirs.make("aurotrone-install-e2e-agent-output-");
   const outputPath = join(root, "agent.json");
   writeFileSync(outputPath, output, "utf8");
   const result = runCommand(testNodeExecPath, ["-", outputPath], {
@@ -334,7 +334,7 @@ function normalizeInstallE2eAgentOutput(output: string) {
   return { output: readFileSync(outputPath, "utf8"), status: result.status, stderr: result.stderr };
 }
 
-const UPDATE_URL = "http://candidate.invalid/o.tgz";
+const UPDATE_URL = "http://candidate.invalid/aurotrone.tgz";
 
 function runUpdateJson(
   payload: {
@@ -466,7 +466,7 @@ function extractInstallSmokePackHelper(name: string, nextName: string) {
 }
 
 function runInstallSmokePackHelpers(packJson: unknown, budgetBytes?: number) {
-  const root = tempDirs.make("o-install-pack-helper-");
+  const root = tempDirs.make("aurotrone-install-pack-helper-");
   const packJsonPath = join(root, "pack.json");
   writeFileSync(packJsonPath, JSON.stringify(packJson), "utf8");
   const env: NodeJS.ProcessEnv = {
@@ -516,8 +516,8 @@ type RestorePathEscape = "packages" | "ai";
 function runRestoreLocalDistFixture(
   options: { failAiSwap?: boolean; symlinkEscape?: RestorePathEscape } = {},
 ) {
-  const fixtureRoot = tempDirs.make("o-install-restore-root-");
-  const imageRoot = tempDirs.make("o-install-restore-image-");
+  const fixtureRoot = tempDirs.make("aurotrone-install-restore-root-");
+  const imageRoot = tempDirs.make("aurotrone-install-restore-image-");
   let externalSentinel = "";
   writeFiles(fixtureRoot, {
     "dist/root.txt": "old-root",
@@ -530,7 +530,7 @@ function runRestoreLocalDistFixture(
   });
 
   if (options.symlinkEscape) {
-    const escapeRoot = tempDirs.make("o-install-restore-escape-");
+    const escapeRoot = tempDirs.make("aurotrone-install-restore-escape-");
     const externalAiRoot =
       options.symlinkEscape === "packages" ? join(escapeRoot, "packages", "ai") : escapeRoot;
     externalSentinel = join(externalAiRoot, "dist", "ai.txt");
@@ -618,8 +618,8 @@ const args = process.argv.slice(2);
 const pack = args.indexOf("pack");
 if (pack >= 0) {
   const dir = args[args.indexOf("--pack-destination") + 1];
-  const filename = "o-2026.9.6.tgz";
-  const bytes = args[pack + 1].startsWith("o@") ? "published baseline" : "candidate build";
+  const filename = "aurotrone-2026.9.6.tgz";
+  const bytes = args[pack + 1].startsWith("aurotrone@") ? "published baseline" : "candidate build";
   fs.writeFileSync(path.join(dir, filename), bytes);
   console.log(JSON.stringify([{ name: "aurotrone", version: "2026.9.6", filename, size: bytes.length, unpackedSize: bytes.length }]));
 } else if (args.includes("view")) {
@@ -829,7 +829,7 @@ fs.appendFileSync(process.env.CONTAINER_RECEIPTS, JSON.stringify({ args, env: Ob
     expect(noHomeResult.stdout).toBe(join(nativeHomeResult.stdout, ".npmrc"));
 
     const result = runNpmFixture(
-      "source scripts/docker/install-sh-common/version-parse.sh; quiet_npm view o@2026.8.32 version",
+      "source scripts/docker/install-sh-common/version-parse.sh; quiet_npm view aurotrone@2026.8.32 version",
       {
         ...process.env,
         NPM_CONFIG_BEFORE: "2026-09-17T23:07:28.000Z",
@@ -865,7 +865,7 @@ fs.appendFileSync(process.env.CONTAINER_RECEIPTS, JSON.stringify({ args, env: Ob
         "--no-audit",
         "--no-progress",
         "view",
-        "o@2026.8.32",
+        "aurotrone@2026.8.32",
         "version",
       ],
       policy: {},
@@ -1059,7 +1059,7 @@ printf 'status=%s\\n' "$status"
   ])("ships %s %s wired to the host timeout owner (static packaging contract)", (file, helper) => {
     // This guards packaged adapter ownership; it does not measure timeout enforcement.
     const body = extractScript(file, new RegExp("(" + helper + "\\(\\) \\{[\\s\\S]*?\\n\\})", "u"));
-    expect(body).toMatch(/o_host_timeout_cmd "\$[A-Z_]+" (?:docker|podman) /u);
+    expect(body).toMatch(/aurotrone_host_timeout_cmd "\$[A-Z_]+" (?:docker|podman) /u);
   });
 
   it("validates Docker timezones against the selected image runtime", () => {
@@ -1085,7 +1085,7 @@ printf 'status=%s\\n' "$status"
   });
 
   it("normalizes npm 12 pack output and enforces the budget without tsx", () => {
-    const pack = { filename: "o-2026.8.1.tgz", unpackedSize: 100, version: "2026.8.1" };
+    const pack = { filename: "aurotrone-2026.8.1.tgz", unpackedSize: 100, version: "2026.8.1" };
     const withinBudget = runInstallSmokePackHelpers({ aurotrone: pack });
     expect(withinBudget.result).toMatchObject({ status: 0, stderr: "" });
     expect(withinBudget.normalized).toEqual([pack]);
@@ -1101,12 +1101,12 @@ printf 'status=%s\\n' "$status"
   });
 
   it("rejects path-like npm pack tarball filenames in update smoke metadata", () => {
-    expect(runReadPackTarballFilename("o-2026.6.17.tgz")).toMatchObject({
+    expect(runReadPackTarballFilename("aurotrone-2026.6.17.tgz")).toMatchObject({
       status: 0,
-      stdout: "o-2026.6.17.tgz",
+      stdout: "aurotrone-2026.6.17.tgz",
     });
 
-    const unsafeFilenames = ["../o.tgz", "nested\\o.tgz", "o.tar.gz"];
+    const unsafeFilenames = ["../aurotrone.tgz", "nested\\aurotrone.tgz", "aurotrone.tar.gz"];
 
     for (const filename of unsafeFilenames) {
       const result = runReadPackTarballFilename(filename);
@@ -1140,9 +1140,9 @@ printf '%s|%s\\n' "\${AUROTRONE_UPDATE_PACKAGE_SPEC-unset}" "$*"
 
   it("packages and validates local updates through the trusted harness", () => {
     const script = readFileSync(SCRIPT_PATH, "utf8");
-    expect(script).toContain('node "$HARNESS_ROOT/scripts/package-o-for-docker.mjs"');
+    expect(script).toContain('node "$HARNESS_ROOT/scripts/package-aurotrone-for-docker.mjs"');
     expect(script).toMatch(
-      /node "\$HARNESS_ROOT\/scripts\/check-o-package-tarball\.mjs"[\s\S]*?--require-bundled-workspace-deps/u,
+      /node "\$HARNESS_ROOT\/scripts\/check-aurotrone-package-tarball\.mjs"[\s\S]*?--require-bundled-workspace-deps/u,
     );
   });
 
@@ -1155,7 +1155,7 @@ printf '%s|%s\\n' "\${AUROTRONE_UPDATE_PACKAGE_SPEC-unset}" "$*"
       /cp "\$FROZEN_PAYLOAD_DIR\/candidate\.tgz"[\s\S]*?cp "\$FROZEN_PAYLOAD_DIR\/candidate-pack\.json"/u,
     );
     expect(branch).not.toMatch(
-      /pnpm build|package-o-for-docker|normalize_npm_pack_json_file/u,
+      /pnpm build|package-aurotrone-for-docker|normalize_npm_pack_json_file/u,
     );
     expect(readFileSync(SCRIPT_PATH, "utf8")).toMatch(
       /require_regular_payload_file "\$FROZEN_PAYLOAD_DIR\/install(?:-cli)?\.sh"/u,
@@ -1335,7 +1335,7 @@ describe("install-sh smoke runner", () => {
     "reaps the heartbeat timer and preserves command exit %i",
     async (exitCode, { signal, onTestFinished }) => {
       const fixtureDirs = childFixture(onTestFinished);
-      const root = fixtureDirs.make("o-smoke-heartbeat-");
+      const root = fixtureDirs.make("aurotrone-smoke-heartbeat-");
       const bin = join(root, "bin");
       const pidFile = join(root, "timer.pid");
       const readyPipe = join(root, "timer-ready");
@@ -1429,16 +1429,16 @@ printf 'command-status=%s\\n' "$command_result"
       if (scenario === "linked service definition") {
         const outside = join(root, "outside-systemd");
         mkdirSync(outside);
-        writeFileSync(join(outside, "o-gateway.service"), "outside service");
+        writeFileSync(join(outside, "aurotrone-gateway.service"), "outside service");
         symlinkSync(outside, join(systemd, "linked"), "dir");
         symlinkSync(systemd, join(systemd, "loop"), "dir");
       }
       if (scenario === "service definition") {
-        writeFileSync(join(systemd, "o-gateway.service"), "fixture service");
+        writeFileSync(join(systemd, "aurotrone-gateway.service"), "fixture service");
       }
-      mkdirSync(join(globalRoot, "o/dist"), { recursive: true });
+      mkdirSync(join(globalRoot, "aurotrone/dist"), { recursive: true });
       writeFileSync(join(globalRoot, "aurotrone", "package.json"), '{"version":"2026.8.2"}');
-      writeFileSync(join(globalRoot, "o/dist/build-info.json"), '{"buildId":"old-build"}');
+      writeFileSync(join(globalRoot, "aurotrone/dist/build-info.json"), '{"buildId":"old-build"}');
       writeFileSync(versionFile, "2026.8.2");
       writeFileSync(callsFile, "");
       symlinkSync(testNodeExecPath, join(bin, "node"));
@@ -1452,7 +1452,7 @@ import path from "node:path";
 const args = process.argv.slice(2);
 const scenario = process.env.FAKE_SCENARIO;
 const resident = scenario.startsWith("resident ");
-const releaseDir = path.join(process.env.HOME, ".o/git-install");
+const releaseDir = path.join(process.env.HOME, ".aurotrone/git-install");
 const runId = "fixture-update";
 if (args[0] === "--version") {
   console.log("Aurotrone " + fs.readFileSync(process.env.FAKE_VERSION_FILE, "utf8"));
@@ -1472,9 +1472,9 @@ if (args[0] === "--version") {
       runId, phase: "rolled-back", outcome: { reason: "fixture failed to start" },
     }));
   } else {
-    fs.mkdirSync(path.join(releaseDir, "o/dist"), { recursive: true });
-    fs.writeFileSync(path.join(releaseDir, "o/dist/build-info.json"), '{"buildId":"candidate-build"}');
-    fs.writeFileSync(path.join(process.env.FAKE_GLOBAL_ROOT, "o/.o-launcher"), "resident launcher");
+    fs.mkdirSync(path.join(releaseDir, "aurotrone/dist"), { recursive: true });
+    fs.writeFileSync(path.join(releaseDir, "aurotrone/dist/build-info.json"), '{"buildId":"candidate-build"}');
+    fs.writeFileSync(path.join(process.env.FAKE_GLOBAL_ROOT, "aurotrone/.aurotrone-launcher"), "resident launcher");
     fs.writeFileSync(process.env.FAKE_VERSION_FILE, "2026.9.1");
   }
 } else if (resident && args[0] === "update" && args[1] === "status") {
@@ -1553,8 +1553,8 @@ fs.opendirSync = (file, ...args) => {
   return realOpen(file, ...args);
 };
 fs.readFileSync = (file, ...args) => {
-  if (file === "/proc/1/cmdline") return "bash\\0/usr/local/bin/o-install-smoke\\0";
-  if (file === "/proc/42/cmdline") return "o-gateway\\0";
+  if (file === "/proc/1/cmdline") return "bash\\0/usr/local/bin/aurotrone-install-smoke\\0";
+  if (file === "/proc/42/cmdline") return "aurotrone-gateway\\0";
   return realRead(file, ...args);
 };
 `,
@@ -1572,9 +1572,9 @@ fs.readFileSync = (file, ...args) => {
           FAKE_GATEWAY_EVENTS: gatewayEvents,
           AUROTRONE_INSTALL_SMOKE_MODE: "update",
           AUROTRONE_INSTALL_UPDATE_BASELINE: "2026.8.2",
-          AUROTRONE_INSTALL_UPDATE_BASELINE_TAG_URL: "http://baseline.invalid/o.tgz",
+          AUROTRONE_INSTALL_UPDATE_BASELINE_TAG_URL: "http://baseline.invalid/aurotrone.tgz",
           AUROTRONE_INSTALL_UPDATE_EXPECT_VERSION: "2026.9.1",
-          AUROTRONE_INSTALL_UPDATE_TAG_URL: "http://candidate.invalid/o.tgz",
+          AUROTRONE_INSTALL_UPDATE_TAG_URL: "http://candidate.invalid/aurotrone.tgz",
           AUROTRONE_INSTALL_SMOKE_HEARTBEAT_INTERVAL: "0",
         },
       });
@@ -1641,7 +1641,7 @@ fs.readFileSync = (file, ...args) => {
       "--install-method",
       "npm",
       "--version",
-      "https://packages.example.test/o.tgz?x=1&y=2",
+      "https://packages.example.test/aurotrone.tgz?x=1&y=2",
       "--no-prompt",
     ];
     const fixture = runInstallSmokeInstallerPipelineFixture({ installerArgs, curlExitCode });
@@ -1671,7 +1671,7 @@ fs.readFileSync = (file, ...args) => {
           {
             name: "package-install",
             exitCode: 0,
-            command: "npm install http://candidate.invalid/o.tgz",
+            command: "npm install http://candidate.invalid/aurotrone.tgz",
           },
           { name: "global install swap", exitCode: 0 },
         ],
@@ -1686,7 +1686,7 @@ fs.readFileSync = (file, ...args) => {
           {
             name: "package-install",
             exitCode: 0,
-            command: "npm install http://candidate.invalid/o.tgz",
+            command: "npm install http://candidate.invalid/aurotrone.tgz",
           },
           { name: "recovery-artifact-cleanup", exitCode: 1 },
         ],
@@ -1896,7 +1896,7 @@ describe("bun global install smoke", () => {
     first: "timer" | "drain",
     failure?: "permission" | "uncleared",
   ) => {
-    const tempDir = tempDirs.make("o-bun-global-force-kill-");
+    const tempDir = tempDirs.make("aurotrone-bun-global-force-kill-");
     const preloadPath = path.join(tempDir, "lifecycle.mjs");
     writeFileSync(
       preloadPath,
@@ -1988,7 +1988,7 @@ syncBuiltinESMExports();
   );
 
   it("requires Bun to trust and execute Aurotrone lifecycle scripts", () => {
-    const tempDir = tempDirs.make("o-bun-trusted-lifecycle-");
+    const tempDir = tempDirs.make("aurotrone-bun-trusted-lifecycle-");
     const packageRoot = join(tempDir, "node_modules", "aurotrone");
     const globalManifestPath = join(tempDir, "package.json");
     const untrustedOutputPath = join(tempDir, "untrusted.txt");
@@ -1999,7 +1999,7 @@ syncBuiltinESMExports();
     const assertTrusted = () =>
       runCommand(testNodeExecPath, [
         BUN_GLOBAL_ASSERTIONS_PATH,
-        "assert-o-trusted",
+        "assert-aurotrone-trusted",
         packageRoot,
         globalManifestPath,
         untrustedOutputPath,
@@ -2007,13 +2007,13 @@ syncBuiltinESMExports();
     const trusted = assertTrusted();
     expect(trusted.status, trusted.stderr).toBe(0);
 
-    writeFileSync(untrustedOutputPath, "./node_modules/o [preinstall, postinstall]\n");
+    writeFileSync(untrustedOutputPath, "./node_modules/aurotrone [preinstall, postinstall]\n");
     const blocked = assertTrusted();
     expect(blocked.status).not.toBe(0);
     expect(blocked.stderr).toContain("Aurotrone lifecycle scripts remain blocked by Bun");
 
     writeFileSync(untrustedOutputPath, "");
-    writeFileSync(join(packageRoot, ".o-lifecycle-pending"), "pending\n");
+    writeFileSync(join(packageRoot, ".aurotrone-lifecycle-pending"), "pending\n");
     const skipped = assertTrusted();
     expect(skipped.status).not.toBe(0);
     expect(skipped.stderr).toContain("Aurotrone package lifecycle did not complete");
@@ -2032,9 +2032,9 @@ syncBuiltinESMExports();
       bunRuntime: "unexpected-failure",
     }),
   ])("$name", ({ bunRuntime, statusExit, aiVersion }) => {
-    const tempDir = tempDirs.make("o-bun-prebuilt-");
+    const tempDir = tempDirs.make("aurotrone-bun-prebuilt-");
     const packageDir = join(tempDir, "fixture", "package");
-    const packageTgz = join(tempDir, "o-prebuilt.tgz");
+    const packageTgz = join(tempDir, "aurotrone-prebuilt.tgz");
     const bunPath = join(tempDir, "bun");
     const statePath = join(tempDir, "state-path");
     const aiTarballPath = join(tempDir, "ai-tarball-path");
@@ -2081,7 +2081,7 @@ if [[ "\${1:-}" == */verify-fs-safe-native.mjs ]]; then
   test "\${5:-}" = "require"
   exit 0
 fi
-if [[ "\${1:-}" == */o.mjs ]]; then
+if [[ "\${1:-}" == */aurotrone.mjs ]]; then
   if [ "$FAKE_BUN_RUNTIME" = "unsupported" ]; then
     echo 'aurotrone: the Bun runtime is unsupported because Aurotrone requires node:sqlite.' >&2
     exit 1
@@ -2091,7 +2091,7 @@ if [[ "\${1:-}" == */o.mjs ]]; then
     exit 42
   fi
   shift
-  exec node "$BUN_INSTALL/install/global/node_modules/o/o.mjs" "$@"
+  exec node "$BUN_INSTALL/install/global/node_modules/aurotrone/aurotrone.mjs" "$@"
 fi
 test "\${1:-}" = "install"
 case " $* " in
@@ -2108,7 +2108,7 @@ case "\${override#file:}" in
   *) exit 1 ;;
 esac
 test -f "\${override#file:}"
-package_root="$BUN_INSTALL/install/global/node_modules/o"
+package_root="$BUN_INSTALL/install/global/node_modules/aurotrone"
 mkdir -p "$BUN_INSTALL/bin" "$package_root/dist/plugin-sdk"
 printf '%s\\n' "$AUROTRONE_STATE_DIR" >"$FAKE_STATE_PATH"
 printf '%s\\n' "\${override#file:}" >"$FAKE_AI_TARBALL_PATH"
@@ -2116,7 +2116,7 @@ printf '%s\\n' "\${override#file:}" >"$FAKE_AI_TARBALL_PATH"
 cat >"$package_root/dist/plugin-sdk/logging-core.js" <<'REDACTOR'
 exports.redactSensitiveText = (text) => text;
 REDACTOR
-cat >"$package_root/o.mjs" <<'AUROTRONE'
+cat >"$package_root/aurotrone.mjs" <<'AUROTRONE'
 #!/usr/bin/env node
 import fs from "node:fs";
 import http from "node:http";
@@ -2158,8 +2158,8 @@ if (args[0] === "--version") {
   process.exit(1);
 }
 AUROTRONE
-chmod +x "$package_root/o.mjs"
-ln -s "$package_root/o.mjs" "$BUN_INSTALL/bin/o"
+chmod +x "$package_root/aurotrone.mjs"
+ln -s "$package_root/aurotrone.mjs" "$BUN_INSTALL/bin/aurotrone"
 node -e 'const fs=require("node:fs");const p=process.argv[1];const value=JSON.parse(fs.readFileSync(p,"utf8"));value.trustedDependencies=["aurotrone"];fs.writeFileSync(p,JSON.stringify(value))' "$BUN_INSTALL/install/global/package.json"
 `,
     );
@@ -2218,7 +2218,7 @@ node -e 'const fs=require("node:fs");const p=process.argv[1];const value=JSON.pa
   it.runIf(process.platform !== "win32" && existsSync("/usr/bin/time"))(
     "preserves Bun global timeout kill grace after the leader exits",
     () => {
-      const tempDir = tempDirs.make("o-bun-global-timeout-grace-");
+      const tempDir = tempDirs.make("aurotrone-bun-global-timeout-grace-");
       const readyPath = path.join(tempDir, "ready");
       const drainedPath = path.join(tempDir, "drained");
       const childScript = `const fs = require('node:fs');
@@ -2251,7 +2251,7 @@ setInterval(() => {}, 1000);`;
     "cleans Bun global smoke descendants on parent signal",
     async ({ signal, onTestFinished }) => {
       const fixtureDirs = childFixture(onTestFinished);
-      const tempDir = fixtureDirs.make("o-bun-global-parent-signal-");
+      const tempDir = fixtureDirs.make("aurotrone-bun-global-parent-signal-");
       const readyPath = path.join(tempDir, "ready");
       const descendantPidPath = path.join(tempDir, "descendant.pid");
       const descendantScript = [

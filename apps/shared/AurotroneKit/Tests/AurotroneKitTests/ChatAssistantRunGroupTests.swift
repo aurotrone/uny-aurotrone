@@ -1,7 +1,7 @@
 import Foundation
-import OProtocol
+import AurotroneProtocol
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @Suite("Assistant run presentation")
 struct ChatAssistantRunGroupTests {
@@ -95,7 +95,7 @@ struct ChatAssistantRunGroupTests {
     {
         // Live sends correlate their optimistic input through the user key;
         // canonical history may instead carry a run ID or no ownership metadata.
-        let firstInput = OChatMessage(
+        let firstInput = AurotroneChatMessage(
             role: "user",
             content: [.init(type: "text", text: "First request", mimeType: nil, fileName: nil, content: nil)],
             timestamp: 1, idempotencyKey: "run:user")
@@ -152,7 +152,7 @@ struct ChatAssistantRunGroupTests {
             rows, tools: [next, first], liveRunID: "run", hasLiveContent: true, searchActive: false)
         #expect(live.last?.parts.map(\.id) == ["row:\(narration.id)", "tool:first", "tool:next"])
 
-        let call = OChatMessage(
+        let call = AurotroneChatMessage(
             role: "assistant",
             content: [.init(
                 type: "toolCall", text: nil, mimeType: nil, fileName: nil,
@@ -169,15 +169,15 @@ struct ChatAssistantRunGroupTests {
     func `Imported tool calls keep their live run`() async throws {
         let wire = Data(#"""
         [
-          {"role":"assistant","timestamp":3,"__o":{"id":"shelf-page","importedFrom":"claude-cli","cliSessionId":"library","externalId":"shelf-page"},
-           "content":[{"type":"toolcall","id":"toolu_shelf_a","name":"mcp__o__read","arguments":{"path":"north.txt"}}]},
-          {"role":"user","timestamp":4,"__o":{"id":"shelf-receipt","importedFrom":"claude-cli","cliSessionId":"library","externalId":"shelf-receipt"},
+          {"role":"assistant","timestamp":3,"__aurotrone":{"id":"shelf-page","importedFrom":"claude-cli","cliSessionId":"library","externalId":"shelf-page"},
+           "content":[{"type":"toolcall","id":"toolu_shelf_a","name":"mcp__aurotrone__read","arguments":{"path":"north.txt"}}]},
+          {"role":"user","timestamp":4,"__aurotrone":{"id":"shelf-receipt","importedFrom":"claude-cli","cliSessionId":"library","externalId":"shelf-receipt"},
            "content":[{"type":"tool_result","tool_use_id":"toolu_shelf_a","is_error":false,"content":"north shelf"}]},
-          {"role":"assistant","timestamp":5,"__o":{"id":"shelf-next","importedFrom":"claude-cli","cliSessionId":"library","externalId":"shelf-next"},
-           "content":[{"type":"thinking","thinking":"Checking"},{"type":"toolcall","id":"toolu_shelf_b","name":"mcp__o__read","arguments":{"path":"west.txt"}}]}
+          {"role":"assistant","timestamp":5,"__aurotrone":{"id":"shelf-next","importedFrom":"claude-cli","cliSessionId":"library","externalId":"shelf-next"},
+           "content":[{"type":"thinking","thinking":"Checking"},{"type":"toolcall","id":"toolu_shelf_b","name":"mcp__aurotrone__read","arguments":{"path":"west.txt"}}]}
         ]
         """#.utf8)
-        let decoded = try await OChatViewModel.decodeMessages(JSONDecoder().decode(
+        let decoded = try await AurotroneChatViewModel.decodeMessages(JSONDecoder().decode(
             [AnyCodable].self,
             from: wire))
         #expect(decoded.count == 3)
@@ -189,7 +189,7 @@ struct ChatAssistantRunGroupTests {
         let live = [completed, Self.tool("toolu_shelf_b", at: 4)]
         let parts = ChatAssistantRunGroup.orderedParts(decoded.map(ChatTranscriptRow.message), tools: live)
         #expect(parts.count == decoded.count, "A reload must not add a second copy of either tool")
-        let recorded = parts.compactMap { part -> OChatMessage? in
+        let recorded = parts.compactMap { part -> AurotroneChatMessage? in
             if case let .row(.message(message)) = part { return message }
             return nil
         }
@@ -203,7 +203,7 @@ struct ChatAssistantRunGroupTests {
 
     @Test
     func `recorded call keeps live status until its result takes over`() {
-        let call = OChatMessageContent(
+        let call = AurotroneChatMessageContent(
             type: "toolCall", text: nil, mimeType: nil, fileName: nil,
             content: nil, id: "read", name: "read", arguments: .init(["path": "Layout.swift"]))
         let live = Self.tool("read", at: 2)
@@ -211,7 +211,7 @@ struct ChatAssistantRunGroupTests {
         #expect(running.count == 1)
         #expect(running.first?.isPending == true)
         #expect(running.first?.arguments?.dictionaryValue?["path"]?.stringValue == "Layout.swift")
-        let result = OChatMessageContent(
+        let result = AurotroneChatMessageContent(
             type: "tool_result", text: "Read failed", mimeType: nil, fileName: nil,
             content: nil, id: "read", name: "read", isError: true)
         let finished = ChatToolActivity.items(calls: [call], results: [result], liveTools: [live])
@@ -225,7 +225,7 @@ struct ChatAssistantRunGroupTests {
     func `recorded tool results merge across narration only within their turn and run`(scope: String) {
         let run: String? = ["unknown", "adjacent-unknown"].contains(scope) ? nil : "run"
         let user = Self.message("user", at: 1)
-        let call = OChatMessage(
+        let call = AurotroneChatMessage(
             role: "assistant",
             content: [.init(
                 type: "toolCall",
@@ -237,7 +237,7 @@ struct ChatAssistantRunGroupTests {
                 name: "read")],
             timestamp: 2, transcriptRunID: run)
         let narration = Self.message(scope == "next-turn" ? "user" : "assistant", at: 3, phase: "commentary")
-        let result = OChatMessage(
+        let result = AurotroneChatMessage(
             role: "toolResult",
             content: [.init(type: "text", text: "Read complete", mimeType: nil, fileName: nil, content: nil)],
             timestamp: 4, transcriptRunID: scope == "other" ? "other" : run,
@@ -265,7 +265,7 @@ struct ChatAssistantRunGroupTests {
         let running = Self.tool("read", at: 3)
         let imported = Self.message("assistant", at: 4, run: nil)
         let followup = Self.message("user", at: 5, run: "followup")
-        let phases: [(rows: [OChatMessage], tools: [OChatPendingToolCall])] = [
+        let phases: [(rows: [AurotroneChatMessage], tools: [AurotroneChatPendingToolCall])] = [
             ([user], []),
             ([user, narration], [running]),
             ([user, narration, imported], []),
@@ -287,16 +287,16 @@ struct ChatAssistantRunGroupTests {
         at timestamp: Double,
         run: String? = "run",
         boundary: Bool? = nil,
-        phase: String? = nil) -> OChatMessage
+        phase: String? = nil) -> AurotroneChatMessage
     {
-        OChatMessage(
+        AurotroneChatMessage(
             role: role,
             content: [.init(type: "text", text: "Visible content", mimeType: nil, fileName: nil, content: nil)],
             timestamp: timestamp, transcriptRunID: run, phase: phase, turnBoundary: boundary)
     }
 
-    private static func tool(_ id: String, at timestamp: Double) -> OChatPendingToolCall {
-        OChatPendingToolCall(
+    private static func tool(_ id: String, at timestamp: Double) -> AurotroneChatPendingToolCall {
+        AurotroneChatPendingToolCall(
             toolCallId: id, name: "read", args: nil, startedAt: timestamp,
             isError: nil, diffStat: nil, runID: "run")
     }

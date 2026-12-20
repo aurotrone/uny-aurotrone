@@ -11,7 +11,7 @@ import { projectAuthoredAgentRosterForWrite } from "../../../config/io.write-pre
 import { formatConfigIssueLines } from "../../../config/issue-format.js";
 import { createMergePatch } from "../../../config/merge-patch.js";
 import { cloneConfigWithResolutionFacts } from "../../../config/resolution-facts.js";
-import type { ConfigFileSnapshot, OConfig } from "../../../config/types.o.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../../../config/types.aurotrone.js";
 import {
   restoreDoctorConfigEnvRefsWithTransform as restoreConfigEnvRefsWithContracts,
   type PluginDoctorConfigContracts,
@@ -144,7 +144,7 @@ export async function applyRetiredConfigStep(params: {
   state: DoctorConfigMutationState;
   shouldRepair: boolean;
   doctorFixCommand: string;
-  sourceConfig: OConfig;
+  sourceConfig: AurotroneConfig;
   emitChanges: (changeLines: readonly string[]) => void;
   preflight?: {
     heartbeatMigrationDeferred?: true;
@@ -213,8 +213,8 @@ export async function applyRetiredConfigStep(params: {
 }
 
 export type DoctorConfigReferenceSource = {
-  authored: OConfig;
-  resolved: OConfig;
+  authored: AurotroneConfig;
+  resolved: AurotroneConfig;
   parsed: unknown;
   installedPluginIdRecovery?: InstalledPluginIdRecovery;
 };
@@ -282,17 +282,17 @@ function retainValuePreservingMigrationRefs(
 
 export function restoreDoctorConfigReferences(
   contracts: PluginDoctorConfigContracts,
-  candidate: OConfig,
+  candidate: AurotroneConfig,
   source: DoctorConfigReferenceSource | undefined,
   explicitSetPaths?: readonly (readonly string[])[],
   migrationOptions: {
     appliedPluginIdMigrations?: Readonly<Record<string, string>>;
   } = {},
-): OConfig {
+): AurotroneConfig {
   if (!source) {
     return candidate;
   }
-  const projectRoster = (rootAuthoredConfig: OConfig) =>
+  const projectRoster = (rootAuthoredConfig: AurotroneConfig) =>
     projectAuthoredAgentRosterForWrite({
       rootAuthoredConfig,
       sourceConfigBeforeMigrations: source.resolved,

@@ -1,12 +1,12 @@
 import type {
   ChannelDoctorConfigMutation,
   ChannelDoctorLegacyConfigRule,
-} from "o/plugin-sdk/channel-contract";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/channel-contract";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   createLegacyWebhookListenerDoctorContract,
   defineChannelAliasMigration,
-} from "o/plugin-sdk/runtime-doctor-migrations";
+} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
 import { resolveMSTeamsCredentials } from "./src/token-config.js";
 
 const webhookMigration = createLegacyWebhookListenerDoctorContract({
@@ -32,7 +32,7 @@ export const legacyConfigRules: ChannelDoctorLegacyConfigRule[] = [
 export function normalizeHistoricalWebhookConfig({
   cfg,
 }: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 }): ChannelDoctorConfigMutation {
   const webhook = webhookMigration.normalizeCompatibilityConfig({ cfg });
   return {
@@ -49,7 +49,7 @@ export function normalizeHistoricalWebhookConfig({
 export function normalizeCompatibilityConfig({
   cfg,
 }: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 }): ChannelDoctorConfigMutation {
   const webhook = normalizeHistoricalWebhookConfig({ cfg });
   return {

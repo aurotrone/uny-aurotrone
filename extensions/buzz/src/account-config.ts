@@ -1,14 +1,14 @@
-import { createAccountListHelpers, mergeAccountConfig } from "o/plugin-sdk/account-helpers";
+import { createAccountListHelpers, mergeAccountConfig } from "aurotrone/plugin-sdk/account-helpers";
 import {
   DEFAULT_ACCOUNT_ID,
   normalizeAccountId,
   normalizeOptionalAccountId,
-} from "o/plugin-sdk/account-id";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/account-id";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { BuzzAccountIdSchema, type BuzzConfig, type BuzzConfigInput } from "./config-schema.js";
 import { parseBuzzTarget } from "./target.js";
 
-function resolveChannelConfig(cfg: OConfig): BuzzConfigInput | undefined {
+function resolveChannelConfig(cfg: AurotroneConfig): BuzzConfigInput | undefined {
   return cfg.channels?.buzz;
 }
 
@@ -25,7 +25,7 @@ export const {
 });
 
 export function resolveBuzzAccountConfig(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
 }): { accountId: string; config: BuzzConfig; configPath: string; allowEnv: boolean } {
   const requestedId = params.accountId?.trim();

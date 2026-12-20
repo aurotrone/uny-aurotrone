@@ -6,7 +6,7 @@ import { SpawnBrokerError } from "./protocol.js";
 const FRAME_BYTES = 1024 * 1024;
 export const MAX_PENDING_BYTES = 256 * 1024 * 1024;
 export const MAX_PENDING_MESSAGES = 1024;
-const FRAME_KIND = "o-spawn-broker-frame";
+const FRAME_KIND = "aurotrone-spawn-broker-frame";
 
 export class BrokerIpcAdmissionError extends SpawnBrokerError {}
 

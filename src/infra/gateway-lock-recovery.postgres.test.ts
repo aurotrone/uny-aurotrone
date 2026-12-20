@@ -6,7 +6,7 @@ import pg from "pg";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { getFileLockProcessStartTime, getProcessStartTime } from "../shared/pid-alive.js";
-import { stateEngineSchema } from "../state/o-state-db-engine.js";
+import { stateEngineSchema } from "../state/aurotrone-state-db-engine.js";
 import { PROCESS_MACHINE_IDENTITY_KEY } from "./current-machine-identity.js";
 import { withDatabaseEngineSelection } from "./database-engine/context.js";
 import { resolveDatabaseFamilyEngines } from "./database-engine/registry.js";
@@ -16,7 +16,7 @@ import { acquireGatewayLock } from "./gateway-lock.js";
 import { decodeGatewayOwnerLease } from "./gateway-owner-lease.read.js";
 import { openNodeSqliteDatabase } from "./node-sqlite.js";
 
-const configured: unknown = getEnvironmentData("o.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const directories = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => {
@@ -54,21 +54,21 @@ describe.skipIf(!connection)("confirmed PostgreSQL Gateway owner recovery", () =
     const storeId = randomUUID(),
       namespace = `lock_recovery_${randomUUID().replaceAll("-", "")}`;
     namespaces.push(namespace);
-    const file = path.join(root, "state", "o.sqlite");
+    const file = path.join(root, "state", "aurotrone.sqlite");
     fs.mkdirSync(path.dirname(file), { recursive: true });
     using db = openNodeSqliteDatabase(file);
-    db.exec("CREATE TABLE o_engine_anchor (store_id TEXT, engine TEXT, schema TEXT)");
-    db.prepare("INSERT INTO o_engine_anchor VALUES (?, 'postgres', ?)").run(
+    db.exec("CREATE TABLE aurotrone_engine_anchor (store_id TEXT, engine TEXT, schema TEXT)");
+    db.prepare("INSERT INTO aurotrone_engine_anchor VALUES (?, 'postgres', ?)").run(
       storeId,
       namespace,
     );
     await client.query(`CREATE SCHEMA ${quote(namespace)};
-      CREATE TABLE ${quote(namespace)}.o_schema_meta (store TEXT, version BIGINT, store_id TEXT);
+      CREATE TABLE ${quote(namespace)}.aurotrone_schema_meta (store TEXT, version BIGINT, store_id TEXT);
       CREATE TABLE ${quote(namespace)}.state_leases (scope TEXT, lease_key TEXT, owner TEXT, expires_at BIGINT,
         heartbeat_at BIGINT, payload_json TEXT, created_at BIGINT, updated_at BIGINT);
       CREATE TABLE ${quote(namespace)}.retained_history (event_id TEXT, body TEXT)`);
     await client.query(
-      `INSERT INTO ${quote(namespace)}.o_schema_meta VALUES ('state', $2, $1)`,
+      `INSERT INTO ${quote(namespace)}.aurotrone_schema_meta VALUES ('state', $2, $1)`,
       [storeId, stateEngineSchema.version],
     );
     const payload = JSON.stringify({
@@ -145,7 +145,7 @@ describe.skipIf(!connection)("confirmed PostgreSQL Gateway owner recovery", () =
           { event_id: "original-event", body: "retained bytes" },
         ]);
         using anchor = openNodeSqliteDatabase(h.file, { readOnly: true });
-        expect(anchor.prepare("SELECT * FROM o_engine_anchor").all()).toEqual([
+        expect(anchor.prepare("SELECT * FROM aurotrone_engine_anchor").all()).toEqual([
           { store_id: h.storeId, engine: "postgres", schema: h.namespace },
         ]);
       });
@@ -227,11 +227,11 @@ describe.skipIf(!connection)("confirmed PostgreSQL Gateway owner recovery", () =
           { event_id: "original-event", body: "retained bytes" },
         ]);
         using anchor = openNodeSqliteDatabase(h.file, { readOnly: true });
-        expect(anchor.prepare("SELECT * FROM o_engine_anchor").all()).toEqual([
+        expect(anchor.prepare("SELECT * FROM aurotrone_engine_anchor").all()).toEqual([
           { store_id: h.storeId, engine: "postgres", schema: h.namespace },
         ]);
         expect(anchor.prepare("SELECT name FROM sqlite_master WHERE type='table'").all()).toEqual([
-          { name: "o_engine_anchor" },
+          { name: "aurotrone_engine_anchor" },
         ]);
         const absent = await inspectGatewayLockRecovery();
         await expect(recoverGatewayLock({ confirmation: absent.confirmation })).resolves.toEqual({
@@ -244,7 +244,7 @@ describe.skipIf(!connection)("confirmed PostgreSQL Gateway owner recovery", () =
 
   it("inspects future GLOBAL state but refuses confirmation before a future DELETE trigger can remove work", async () => {
     const h = await fixture();
-    await h.change("UPDATE $namespace.o_schema_meta SET version=$1", [
+    await h.change("UPDATE $namespace.aurotrone_schema_meta SET version=$1", [
       stateEngineSchema.version + 1,
     ]);
     await h.change(`CREATE FUNCTION $namespace.future_lease_cleanup() RETURNS trigger
@@ -280,9 +280,9 @@ describe.skipIf(!connection)("confirmed PostgreSQL Gateway owner recovery", () =
     await h.run(async () => {
       const inspected = await inspectGatewayLockRecovery();
       if (change === "store-id") {
-        await h.change("UPDATE $namespace.o_schema_meta SET store_id=$1", [randomUUID()]);
+        await h.change("UPDATE $namespace.aurotrone_schema_meta SET store_id=$1", [randomUUID()]);
       } else if (change === "state-version") {
-        await h.change("UPDATE $namespace.o_schema_meta SET version=$1", [
+        await h.change("UPDATE $namespace.aurotrone_schema_meta SET version=$1", [
           stateEngineSchema.version + 1,
         ]);
       } else if (change === "anchor-file") {
@@ -290,7 +290,7 @@ describe.skipIf(!connection)("confirmed PostgreSQL Gateway owner recovery", () =
         fs.copyFileSync(`${h.file}.old`, h.file);
       } else if (change === "namespace") {
         using db = openNodeSqliteDatabase(h.file);
-        db.prepare("UPDATE o_engine_anchor SET schema=?").run("missing_recovery_namespace");
+        db.prepare("UPDATE aurotrone_engine_anchor SET schema=?").run("missing_recovery_namespace");
       } else if (change !== "selection") {
         const fields = {
           owner: "owner='new-owner'",
@@ -325,7 +325,7 @@ describe.skipIf(!connection)("confirmed PostgreSQL Gateway owner recovery", () =
     async (scenario) => {
       const h = await fixture();
       if (scenario === "zero-version") {
-        await h.change("UPDATE $namespace.o_schema_meta SET version=0");
+        await h.change("UPDATE $namespace.aurotrone_schema_meta SET version=0");
       }
       if (scenario === "missing-column") {
         await h.change("ALTER TABLE $namespace.state_leases DROP COLUMN heartbeat_at");
@@ -362,7 +362,7 @@ describe.skipIf(!connection)("confirmed PostgreSQL Gateway owner recovery", () =
       expect(await h.rows()).toEqual(before);
       using anchor = openNodeSqliteDatabase(h.file, { readOnly: true });
       expect(anchor.prepare("SELECT name FROM sqlite_master WHERE type='table'").all()).toEqual([
-        { name: "o_engine_anchor" },
+        { name: "aurotrone_engine_anchor" },
       ]);
     });
   });
@@ -439,7 +439,7 @@ describe.skipIf(!connection)("confirmed PostgreSQL Gateway owner recovery", () =
             );
           } else {
             using anchor = openNodeSqliteDatabase(h.file);
-            anchor.prepare("UPDATE o_engine_anchor SET store_id=?").run(randomUUID());
+            anchor.prepare("UPDATE aurotrone_engine_anchor SET store_id=?").run(randomUUID());
           }
           await blocker.query("COMMIT");
           const rows = await h.rows();

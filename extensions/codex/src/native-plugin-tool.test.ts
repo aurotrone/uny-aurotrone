@@ -1,4 +1,4 @@
-import type { OPluginToolContext } from "o/plugin-sdk/plugin-entry";
+import type { AurotronePluginToolContext } from "aurotrone/plugin-sdk/plugin-entry";
 import { expect, it, vi } from "vitest";
 import { CODEX_CONTROL_METHODS } from "./app-server/capabilities.js";
 import type { CodexAppServerBindingStore } from "./app-server/session-binding.js";
@@ -36,7 +36,7 @@ function toolFixture(
   const read = vi.fn<CodexAppServerBindingStore["read"]>(() =>
     params.bindingCwd ? { threadId: "bound-thread", cwd: params.bindingCwd } : undefined,
   );
-  const context: OPluginToolContext = {
+  const context: AurotronePluginToolContext = {
     config: {},
     agentId: "main",
     agentDir: "/agent",

@@ -118,7 +118,7 @@ const KEY_NAMES = [
 type KeyName = (typeof KEY_NAMES)[number];
 
 async function seedFor(name: string): Promise<Uint8Array> {
-  return sha256(utf8(`o-id-protocol/v1-draft/test-seed/${name}`));
+  return sha256(utf8(`aurotrone-id-protocol/v1-draft/test-seed/${name}`));
 }
 
 const JCS_CASES: JsonValue[] = [

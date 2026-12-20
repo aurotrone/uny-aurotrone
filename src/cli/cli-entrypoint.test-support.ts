@@ -96,7 +96,7 @@ export const cliCleanupRetirementEntrypoints = {
   }),
   database: legacy({
     currentModuleUrl: import.meta.url,
-    sourceWorkerName: "../state/o-state-db-cache",
+    sourceWorkerName: "../state/aurotrone-state-db-cache",
   }),
   workers: legacy({
     currentModuleUrl: import.meta.url,
@@ -182,11 +182,11 @@ export const gatewayDirectStopEntrypoints = {
   runLoop: worker({ currentModuleUrl: import.meta.url, sourceWorkerName: "gateway-cli/run-loop" }),
   stateDatabase: worker({
     currentModuleUrl: import.meta.url,
-    sourceWorkerName: "../state/o-state-db",
+    sourceWorkerName: "../state/aurotrone-state-db",
   }),
   stateDatabaseCache: worker({
     currentModuleUrl: import.meta.url,
-    sourceWorkerName: "../state/o-state-db-cache",
+    sourceWorkerName: "../state/aurotrone-state-db-cache",
   }),
   cleanupScope: worker({
     currentModuleUrl: import.meta.url,
@@ -229,7 +229,7 @@ export const updateExecutorEntrypoints = {
   }),
   statePaths: worker({
     currentModuleUrl: import.meta.url,
-    sourceWorkerName: "../state/o-state-db.paths",
+    sourceWorkerName: "../state/aurotrone-state-db.paths",
   }),
   sealedRegistry: worker({
     currentModuleUrl: import.meta.url,

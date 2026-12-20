@@ -35,7 +35,7 @@ import { clearAgentRunContext } from "../infra/agent-run-registry.js";
 import { rpcSourceTesting } from "../sessions/session-lifecycle-admission.test-support.js";
 import { onSessionLifecycleEvent } from "../sessions/session-lifecycle-events.js";
 import { captureAsyncWorkTracker } from "../shared/async-work-scope.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { handleChatAbortRequest } from "./server-methods/chat-abort-handler.js";
 import { handleChatSend } from "./server-methods/chat-send-handler.js";
 import { prepareAndAdmitChatSend } from "./server-methods/chat-send-setup.js";
@@ -451,7 +451,7 @@ describe("queued collector session projection", () => {
     expect(await exactChild()).toMatchObject({ status: "queued", hasActiveSubagentRun: true });
     expect((await exactParent())?.hasActiveSubagentRun).toBe(true);
     const compact = expectDefined(
-      loadSubagentSessionListRunsFromSqlite(undefined, openOStateDatabase()).get(
+      loadSubagentSessionListRunsFromSqlite(undefined, openAurotroneStateDatabase()).get(
         entry.runId,
       ),
       "compact queued record",
@@ -852,8 +852,8 @@ describe("queued collector session projection", () => {
           expect(events).toContainEqual(
             expect.objectContaining({
               message: expect.objectContaining({
-                oDisplayContent: [{ type: "text", text: "Additional run partial" }],
-                oAbort: expect.objectContaining({ runId: extraRunId, aborted: true }),
+                aurotroneDisplayContent: [{ type: "text", text: "Additional run partial" }],
+                aurotroneAbort: expect.objectContaining({ runId: extraRunId, aborted: true }),
               }),
             }),
           );

@@ -1,10 +1,10 @@
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @MainActor
 struct ChatTalkControlTests {
     @Test func `legacy initializer shape receives additive feedback defaults`() {
-        let control = OChatTalkControl(
+        let control = AurotroneChatTalkControl(
             isEnabled: false,
             isListening: false,
             isSpeaking: false,
@@ -26,8 +26,8 @@ struct ChatTalkControlTests {
     @Test func `feedback and input selection fields preserve supplied values`() {
         var selectedID: String? = "unchanged"
         var flipCount = 0
-        let devices = [OChatAudioInputDevice(id: "mic-1", name: "Desk Mic")]
-        var control = OChatTalkControl(
+        let devices = [AurotroneChatAudioInputDevice(id: "mic-1", name: "Desk Mic")]
+        var control = AurotroneChatTalkControl(
             isEnabled: true,
             isListening: true,
             isSpeaking: false,
@@ -64,7 +64,7 @@ struct ChatTalkControlTests {
 @MainActor
 struct ChatDictationControlTests {
     @Test func `scalar metering remains mutable without a provider`() {
-        var control = OChatDictationControl(
+        var control = AurotroneChatDictationControl(
             phase: .listening,
             isAvailable: true,
             partialTranscript: "",

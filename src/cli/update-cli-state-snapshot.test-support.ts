@@ -1,9 +1,9 @@
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 
 export function initializeExistingUpdateProfile(env: NodeJS.ProcessEnv = process.env): void {
-  openOStateDatabase({ env });
-  closeOStateDatabaseForTest();
+  openAurotroneStateDatabase({ env });
+  closeAurotroneStateDatabaseForTest();
 }

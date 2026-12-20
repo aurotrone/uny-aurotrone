@@ -68,7 +68,7 @@ describe("direct embedded retry lifecycle", () => {
         provider,
         model,
         stopReason: "error",
-        errorCode: "o_repetitive_output",
+        errorCode: "aurotrone_repetitive_output",
         errorMessage:
           "Repetitive output stopped. Shorten or rephrase your request before retrying.",
         content: [{ type: "text", text: marker }],
@@ -148,12 +148,12 @@ describe("direct embedded retry lifecycle", () => {
           },
         },
       });
-      expect(retryReasons).toEqual(mode === "default" ? [] : ["o_repetitive_output"]);
+      expect(retryReasons).toEqual(mode === "default" ? [] : ["aurotrone_repetitive_output"]);
       expect(attempts).toBe(mode === "default" ? 1 : 2);
       if (mode === "finish") {
         expect(result.meta.error).toBeUndefined();
       } else {
-        expect(result.meta.error?.code).toBe("o_repetitive_output");
+        expect(result.meta.error?.code).toBe("aurotrone_repetitive_output");
       }
     },
   );
@@ -249,7 +249,7 @@ describe("direct embedded retry lifecycle", () => {
             currentAttemptCompletedAssistant: undefined,
             toolMetas: [{ toolName: "write", toolCallId: "write-once", replaySafe: false }],
             itemLifecycle: { startedCount: 1, completedCount: 1, activeCount: 0 },
-            settledTurnFinalizationContext: { source: "o-transcript", messages },
+            settledTurnFinalizationContext: { source: "aurotrone-transcript", messages },
           });
         } else {
           continuations += 1;

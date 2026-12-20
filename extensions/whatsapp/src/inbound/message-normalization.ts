@@ -1,9 +1,9 @@
 import { normalizeMessageContent, proto, type WAMessage } from "baileys";
-import { createChannelPairingChallengeIssuer } from "o/plugin-sdk/channel-pairing";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { upsertChannelPairingRequest } from "o/plugin-sdk/conversation-runtime";
-import { createDedupeCache } from "o/plugin-sdk/dedupe-runtime";
-import { warnMissingProviderGroupPolicyFallbackOnce } from "o/plugin-sdk/runtime-group-policy";
+import { createChannelPairingChallengeIssuer } from "aurotrone/plugin-sdk/channel-pairing";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { upsertChannelPairingRequest } from "aurotrone/plugin-sdk/conversation-runtime";
+import { createDedupeCache } from "aurotrone/plugin-sdk/dedupe-runtime";
+import { warnMissingProviderGroupPolicyFallbackOnce } from "aurotrone/plugin-sdk/runtime-group-policy";
 import { logWhatsAppVerbose, whatsappInboundLog } from "../auto-reply/loggers.js";
 import { resolveComparableIdentity } from "../identity.js";
 import { resolveWhatsAppInboundPolicy, resolveWhatsAppIngressAccess } from "../inbound-policy.js";
@@ -21,8 +21,8 @@ export type WhatsAppNormalizedInboundMessage = NonNullable<
 >;
 
 export function createWhatsAppInboundMessageNormalizer(options: {
-  cfg: OConfig;
-  loadConfig?: () => OConfig;
+  cfg: AurotroneConfig;
+  loadConfig?: () => AurotroneConfig;
   accountId: string;
   verbose: boolean;
   socketSession: WhatsAppAttachedSocketSession;
@@ -149,7 +149,7 @@ export function createWhatsAppInboundMessageNormalizer(options: {
     const accessSenderId = group ? (sender.e164 ?? sender.lid) : from;
     const admissionSenderId = group ? (senderE164 ?? participantJid ?? from) : from;
     const resolveChannelIngress = async (
-      contextBinding?: import("o/plugin-sdk/channel-ingress-runtime").ChannelIngressContextBinding,
+      contextBinding?: import("aurotrone/plugin-sdk/channel-ingress-runtime").ChannelIngressContextBinding,
     ) => {
       const admissionCfg = contextBinding ? (options.loadConfig?.() ?? options.cfg) : cfg;
       const admissionPolicy = contextBinding

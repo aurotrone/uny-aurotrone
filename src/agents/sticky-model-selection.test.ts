@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createOwnedTestInstance } from "../plugins/plugin-instance.test-support.js";
 import { PluginInvocationScope } from "../plugins/plugin-invocation-scope.js";
 import { createEnteredGate } from "./entered-gate.test-support.js";
 
 const mocks = vi.hoisted(() => ({
-  cfg: {} as OConfig,
+  cfg: {} as AurotroneConfig,
   info: vi.fn(),
   isConfigReadOnly: false,
   isNixMode: false,
@@ -34,7 +34,7 @@ const model = (primary: string, fallback = "openai/gpt-5.6-luna") => ({
 });
 const defaultModel = model("anthropic/claude-opus-4-6");
 const agentModel = model("anthropic/claude-sonnet-4-6", "google/gemini-3-pro");
-function config(defaults = defaultModel, work = agentModel): OConfig {
+function config(defaults = defaultModel, work = agentModel): AurotroneConfig {
   return { agents: { defaults: { model: defaults }, entries: { work: { model: work } } } };
 }
 function select(

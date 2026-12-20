@@ -1,6 +1,6 @@
-import { recordChannelActivity } from "o/plugin-sdk/channel-activity-runtime";
-import { createChannelMessageReplyPipeline } from "o/plugin-sdk/channel-outbound";
-import { loadWebMedia } from "o/plugin-sdk/web-media";
+import { recordChannelActivity } from "aurotrone/plugin-sdk/channel-activity-runtime";
+import { createChannelMessageReplyPipeline } from "aurotrone/plugin-sdk/channel-outbound";
+import { loadWebMedia } from "aurotrone/plugin-sdk/web-media";
 import type { TelegramBotFixtureMocks } from "./bot-module-mocks.test-support.js";
 import { syncTelegramMenuCommands } from "./bot-native-command-menu.js";
 import {

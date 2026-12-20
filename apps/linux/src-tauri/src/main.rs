@@ -49,7 +49,7 @@ mod window_chrome_linux;
 #[cfg(target_os = "macos")]
 mod window_chrome_macos;
 
-use cli::{CliError, OCli};
+use cli::{CliError, AurotroneCli};
 use gateway::{GatewayAction, GatewaySnapshot, ReadyGateway};
 use gateway_operation_queue::{GatewayOperation, GatewayOperationError, GatewayOperationQueue};
 use installer::InstallChannel;
@@ -72,7 +72,7 @@ const CONNECTED_WATCH_INTERVAL: Duration = Duration::from_secs(15);
 const RECONNECT_INTERVAL: Duration = Duration::from_secs(3);
 #[cfg(any(target_os = "linux", target_os = "windows", target_os = "macos"))]
 pub(crate) struct RuntimeAction {
-    cli: OCli,
+    cli: AurotroneCli,
     observation: runtime_action::Observation,
 }
 fn external_browser_url_allowed(url: &Url) -> bool {
@@ -190,7 +190,7 @@ fn is_release_version(version: &str) -> bool {
 // The renderer never receives external URLs, only a validated review destination.
 fn handle_deep_links(app: &AppHandle, urls: Vec<Url>) {
     let scheme = if test_profile::enabled() {
-        "o-aot"
+        "aurotrone-aot"
     } else {
         "aurotrone"
     };
@@ -256,15 +256,15 @@ mod native_browser_tests {
     fn native_password_handoff_is_origin_scoped_and_consumed_before_page_code() {
         let request = RemoteGatewayRequest {
             transport: "direct".to_string(),
-            url: Some("https://gateway.example.com/o".to_string()),
+            url: Some("https://gateway.example.com/aurotrone".to_string()),
             ssh_target: None,
             token: None,
             password: Some("fixture-password".to_string()),
             remote_port: None,
             tls_fingerprint: None,
         };
-        let dashboard = Url::parse("https://gateway.example.com/o").expect("dashboard");
-        let gateway = Url::parse("wss://gateway.example.com/o").expect("Gateway");
+        let dashboard = Url::parse("https://gateway.example.com/aurotrone").expect("dashboard");
+        let gateway = Url::parse("wss://gateway.example.com/aurotrone").expect("Gateway");
         let initialization_script =
             native_auth_initialization_script(&dashboard, &gateway, &request, false)
                 .expect("auth script");
@@ -274,10 +274,10 @@ mod native_browser_tests {
         let runner = r#"
             const init = new Function('window', 'location', process.argv[1]);
             const cases = [
-              ['https://gateway.example.com', '/o', true],
-              ['https://gateway.example.com', '/o/settings/model-setup', true],
-              ['https://attacker.example.com', '/o', false],
-              ['https://gateway.example.com', '/o-other', false],
+              ['https://gateway.example.com', '/aurotrone', true],
+              ['https://gateway.example.com', '/aurotrone/settings/model-setup', true],
+              ['https://attacker.example.com', '/aurotrone', false],
+              ['https://gateway.example.com', '/aurotrone-other', false],
               ['https://gateway.example.com', '/other', false],
             ];
             for (const [origin, pathname, allowed] of cases) {
@@ -285,7 +285,7 @@ mod native_browser_tests {
               init(window, {origin, pathname});
               const auth = window.__AUROTRONE_NATIVE_CONTROL_AUTH__;
               if (Boolean(auth) !== allowed) throw new Error('origin/path policy failed');
-              if (allowed && (auth.gatewayUrl !== 'wss://gateway.example.com/o' || auth.password !== 'fixture-password')) {
+              if (allowed && (auth.gatewayUrl !== 'wss://gateway.example.com/aurotrone' || auth.password !== 'fixture-password')) {
                 throw new Error('native password was not delivered');
               }
             }
@@ -323,7 +323,7 @@ mod native_browser_tests {
             if (!auth?.nativeConnectAuth || auth.gatewayUrl !== 'wss://gateway.example.com/control' || 'token' in auth || 'password' in auth) {
               throw new Error('Primary must use native challenge authentication, not bootstrap credentials');
             }
-            if (typeof window.ONativeGatewayAuth?.postMessage !== 'function') throw new Error('native challenge bridge missing');
+            if (typeof window.AurotroneNativeGatewayAuth?.postMessage !== 'function') throw new Error('native challenge bridge missing');
         "#;
         let result = Command::new("node")
             .args(["-e", runner, &script])
@@ -340,13 +340,13 @@ mod native_browser_tests {
     fn pinned_remote_gateway_never_receives_credentials_through_an_unpinned_webview() {
         let request: RemoteGatewayRequest = serde_json::from_value(serde_json::json!({
             "transport": "direct",
-            "url": "https://gateway.example.com/o",
+            "url": "https://gateway.example.com/aurotrone",
             "token": "fixture-token",
             "tlsFingerprint": "ab".repeat(32),
         }))
         .expect("pinned remote request");
-        let dashboard = Url::parse("https://gateway.example.com/o").expect("dashboard");
-        let gateway = Url::parse("wss://gateway.example.com/o").expect("Gateway");
+        let dashboard = Url::parse("https://gateway.example.com/aurotrone").expect("dashboard");
+        let gateway = Url::parse("wss://gateway.example.com/aurotrone").expect("Gateway");
         let result = native_auth_initialization_script(&dashboard, &gateway, &request, false);
 
         assert!(
@@ -666,7 +666,7 @@ impl NavigationState {
 }
 
 struct DesktopInner {
-    cli: Mutex<Option<OCli>>,
+    cli: Mutex<Option<AurotroneCli>>,
     chrome_setup: chrome_setup::ChromeSetup,
     navigation: Mutex<NavigationState>,
     operation: Mutex<()>,
@@ -926,18 +926,18 @@ impl DesktopState {
         #[cfg(any(target_os = "linux", target_os = "windows", target_os = "macos"))]
         let cli = {
             let runtime = bundled_runtime::seed(app)?;
-            let cli = match OCli::discover() {
+            let cli = match AurotroneCli::discover() {
                 Ok(cli) => cli,
                 Err(CliError::Missing) => {
                     if std::env::var_os("AUROTRONE_DESKTOP_CLI").is_some()
                         || !installer::managed_launcher_absent(
-                            &cli::o_home().map_err(|error| error.to_string())?,
+                            &cli::aurotrone_home().map_err(|error| error.to_string())?,
                         )?
                     {
                         return Err("The existing CLI launcher is unavailable. Repair it before installing a Gateway.".into());
                     }
                     installer::install(app, channel, true)?;
-                    let cli = OCli::discover().map_err(|error| error.to_string())?;
+                    let cli = AurotroneCli::discover().map_err(|error| error.to_string())?;
                     runtime_action::bind_runtime(&cli, &runtime, runtime_action::Purpose::Gateway)?;
                     cli
                 }
@@ -951,7 +951,7 @@ impl DesktopState {
         #[cfg(not(any(target_os = "linux", target_os = "windows", target_os = "macos")))]
         let cli = {
             installer::install(app, channel, false)?;
-            let cli = OCli::discover().map_err(|error| {
+            let cli = AurotroneCli::discover().map_err(|error| {
                 format!("Aurotrone is installed, but the CLI could not be found: {error}")
             })?;
             // Other Tauri platforms retain their existing installer/Doctor behavior.
@@ -1066,7 +1066,7 @@ impl DesktopState {
     fn finish_local_connection(
         &self,
         app: &AppHandle,
-        cli: OCli,
+        cli: AurotroneCli,
         ready: ReadyGateway,
         replace_document: bool,
     ) -> Result<GatewaySnapshot, String> {
@@ -1512,7 +1512,7 @@ impl DesktopState {
                 }
                 main_window(app)?
                     .navigate(url)
-                    .map_err(|_| "Could not return to O. Try again.".to_string())?;
+                    .map_err(|_| "Could not return to Aurotrone. Try again.".to_string())?;
             }
         }
         let monitor = navigation.finish_settings_return();
@@ -1771,12 +1771,12 @@ impl DesktopState {
         self.inner.quitting.load(Ordering::SeqCst)
     }
 
-    pub(crate) fn resolve_cli(&self) -> Result<OCli, CliError> {
+    pub(crate) fn resolve_cli(&self) -> Result<AurotroneCli, CliError> {
         let mut cached = self.inner.cli.lock().expect("CLI mutex poisoned");
-        if let Some(cli) = cached.clone().filter(OCli::is_available) {
+        if let Some(cli) = cached.clone().filter(AurotroneCli::is_available) {
             return Ok(cli);
         }
-        let cli = OCli::discover()?;
+        let cli = AurotroneCli::discover()?;
         *cached = Some(cli.clone());
         Ok(cli)
     }
@@ -1836,7 +1836,7 @@ impl DesktopState {
         navigation.map(|_| snapshot)
     }
 
-    fn poll_pending_approvals(&self, app: &AppHandle, cli: &OCli, generation: u64) {
+    fn poll_pending_approvals(&self, app: &AppHandle, cli: &AurotroneCli, generation: u64) {
         let pending = match pending_approvals::fetch(cli) {
             Ok(pending) => pending,
             Err(error) => {
@@ -2005,7 +2005,7 @@ impl DesktopState {
     fn restore_healthy_local_dashboard(
         &self,
         app: &AppHandle,
-        cli: &OCli,
+        cli: &AurotroneCli,
         snapshot: GatewaySnapshot,
         generation: u64,
     ) -> Result<(), String> {
@@ -2063,7 +2063,7 @@ impl DesktopState {
         }
     }
 
-    fn watch_local(&self, app: AppHandle, mut cli: OCli, generation: u64) {
+    fn watch_local(&self, app: AppHandle, mut cli: AurotroneCli, generation: u64) {
         let state = self.clone();
         thread::spawn(move || loop {
             thread::sleep(CONNECTED_WATCH_INTERVAL);
@@ -2292,7 +2292,7 @@ mod navigation_tests {
                 true,
             ),
             (
-                "http://127.0.0.1/o/settings/model-setup/?tab=ai&firstRun=1#token=redacted",
+                "http://127.0.0.1/aurotrone/settings/model-setup/?tab=ai&firstRun=1#token=redacted",
                 true,
             ),
             ("http://127.0.0.1/settings/model-setup", false),
@@ -2304,7 +2304,7 @@ mod navigation_tests {
             ("http://127.0.0.1/settings/providers?firstRun=1", false),
             ("http://127.0.0.1/custodian?onboarding=1", true),
             (
-                "http://127.0.0.1/o/custodian/?tab=chat&onboarding=YES",
+                "http://127.0.0.1/aurotrone/custodian/?tab=chat&onboarding=YES",
                 true,
             ),
             ("http://127.0.0.1/custodian", false),
@@ -2955,11 +2955,11 @@ mod navigation_tests {
 
         let url = navigation
             .prepare_dashboard_url(
-                "http://127.0.0.1:18789/o/?foo=bar&firstRun=1#token=secret",
+                "http://127.0.0.1:18789/aurotrone/?foo=bar&firstRun=1#token=secret",
             )
             .expect("dashboard URL");
 
-        assert_eq!(url.path(), "/o/settings/model-setup");
+        assert_eq!(url.path(), "/aurotrone/settings/model-setup");
         assert_eq!(url.query(), Some("foo=bar&firstRun=explicit"));
         assert_eq!(url.fragment(), Some("token=secret"));
     }
@@ -3822,7 +3822,7 @@ mod linux_webkit_renderer_tests {
 
     #[test]
     fn detects_nvidia_driver_when_any_marker_path_exists() {
-        let missing = Path::new("/nonexistent-o-nvidia-marker");
+        let missing = Path::new("/nonexistent-aurotrone-nvidia-marker");
         assert!(!nvidia_driver_present_at(&[missing]));
 
         let temp_dir = std::env::temp_dir();

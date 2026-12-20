@@ -65,7 +65,7 @@ let base: string;
 let checkoutDir: string;
 
 beforeEach(() => {
-  base = tempDirs.make("o-update-shared-");
+  base = tempDirs.make("aurotrone-update-shared-");
   checkoutDir = path.join(base, "aurotrone");
   vi.clearAllMocks();
   runCommandWithTimeout.mockResolvedValue(successfulCommandResult);
@@ -96,7 +96,7 @@ it("refreshes standalone completion without a loose launcher", async () => {
 });
 
 it.each([false, true])("propagates uncertain completion cleanup: %s", async (uncertain) => {
-  await fs.writeFile(path.join(base, "o.mjs"), "");
+  await fs.writeFile(path.join(base, "aurotrone.mjs"), "");
   const error = uncertain ? new CommandProcessCleanupError() : new Error("cache write failed");
   runCommandWithTimeout.mockRejectedValueOnce(error);
   const result = tryWriteCompletionCache(base, true, 500);
@@ -126,7 +126,7 @@ it("closes install stdin without approval and retains failed command diagnostics
   });
   const result = await runUpdateStep({
     name: "package-install",
-    argv: ["pnpm", "add", "-g", "o@2.0.0"],
+    argv: ["pnpm", "add", "-g", "aurotrone@2.0.0"],
     input: "",
   });
 
@@ -145,7 +145,7 @@ it.runIf(process.platform !== "win32")(
     await fs.symlink(storeRoot, packageRoot, "dir");
 
     const previousArgv = [...process.argv];
-    process.argv[1] = path.join(packageRoot, "o.mjs");
+    process.argv[1] = path.join(packageRoot, "aurotrone.mjs");
     try {
       await expect(resolveUpdateRoot()).resolves.toBe(packageRoot);
     } finally {
@@ -161,7 +161,7 @@ it.runIf(process.platform !== "win32")(
     const launcher = path.join(checkoutDir, "prefix", "bin", "aurotrone");
     await fs.mkdir(path.dirname(launcher), { recursive: true });
     await writeFixtureJson(path.join(checkoutDir, "package.json"), { name: "aurotrone" });
-    await fs.symlink(path.join(packageRoot, "o.mjs"), launcher);
+    await fs.symlink(path.join(packageRoot, "aurotrone.mjs"), launcher);
 
     const previousArgv = [...process.argv];
     process.argv[1] = launcher;

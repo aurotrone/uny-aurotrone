@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
 import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from "vitest";
 import type { RawData } from "ws";
 import {
@@ -25,9 +25,9 @@ import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
 import { setAvatar } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { resolveCurrentUserProfileDisplay } from "./current-user-profile-display.js";
 import {
   connectSessionClient,
@@ -54,7 +54,7 @@ import {
 installGatewayTestHooks({ scope: "suite" });
 
 const cleanupDirs: string[] = [];
-const cleanupTestStates: OTestState[] = [];
+const cleanupTestStates: AurotroneTestState[] = [];
 const SETUP_RPC_TIMEOUT_MS = 30_000;
 let harness: Awaited<ReturnType<typeof createGatewaySuiteHarness>>;
 let subscribedOperatorWs: GatewayWs | undefined;
@@ -82,7 +82,7 @@ afterEach(async () => {
 });
 
 async function createSessionStoreFile(): Promise<string> {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "o-session-message-"));
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-session-message-"));
   cleanupDirs.push(dir);
   const storePath = path.join(dir, "sessions.json");
   testState.sessionStorePath = storePath;
@@ -124,7 +124,7 @@ async function appendAssistant(storePath: string, sessionKey: string, text: stri
 }
 
 function messageMetadata(message: unknown) {
-  return requireRecord(requireRecord(message, "message")["__o"], "metadata");
+  return requireRecord(requireRecord(message, "message")["__aurotrone"], "metadata");
 }
 
 function eventMessage(frame: { payload?: unknown }) {
@@ -157,7 +157,7 @@ function userTurn(id: string, text: string, timestamp = Date.now()) {
 
 function expectedUserMessage(id: string, text: string, seq: number) {
   return {
-    __o: { id, idempotencyKey: `${id}:user`, seq },
+    __aurotrone: { id, idempotencyKey: `${id}:user`, seq },
     content: [{ type: "text", text }],
     role: "user",
   };
@@ -619,7 +619,7 @@ describe("session.message websocket events", () => {
   });
 
   test("projects same-clock avatar revisions across socket, history, and message reads", async () => {
-    const profileState = await createOTestState({
+    const profileState = await createAurotroneTestState({
       label: "session-message-current-profile-display",
       layout: "state-only",
       prepareProfileCatalog: true,
@@ -793,7 +793,7 @@ describe("session.message websocket events", () => {
                 message: {
                   ...textMessage("The agent cannot read this message.", "user"),
                   idempotencyKey: "hook-block:before_agent_run:user:blocked-run",
-                  __o: { beforeAgentRunBlocked: blocked },
+                  __aurotrone: { beforeAgentRunBlocked: blocked },
                 },
               },
             ],
@@ -832,7 +832,7 @@ describe("session.message websocket events", () => {
           messageSeq: 1,
           message: {
             role: "custom",
-            customType: "o.runtime-context",
+            customType: "aurotrone.runtime-context",
             content: "secret runtime context",
             display: false,
           },

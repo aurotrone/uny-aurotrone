@@ -1,4 +1,4 @@
-import type { ChannelPlugin } from "o/plugin-sdk/core";
+import type { ChannelPlugin } from "aurotrone/plugin-sdk/core";
 import type { ResolvedIMessageAccount } from "./accounts.js";
 import { imessageSetupContract } from "./setup-core.js";
 import { createIMessagePluginBase, imessageSetupWizard } from "./shared.js";

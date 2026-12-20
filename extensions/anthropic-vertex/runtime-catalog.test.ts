@@ -1,5 +1,5 @@
-import { AuthStorage, ModelRegistry } from "o/plugin-sdk/agent-sessions";
-import { registerSingleProviderPlugin } from "o/plugin-sdk/plugin-test-runtime";
+import { AuthStorage, ModelRegistry } from "aurotrone/plugin-sdk/agent-sessions";
+import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import anthropicVertexPlugin from "./index.js";
 

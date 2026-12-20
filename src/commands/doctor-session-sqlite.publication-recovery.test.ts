@@ -7,10 +7,10 @@ import { loadExactSessionEntry } from "../config/sessions/session-accessor.sqlit
 import * as durability from "../infra/directory-durability.js";
 import { readMigrationArtifactIdentity } from "../infra/session-sqlite-migration-artifact.js";
 import * as readers from "../infra/session-sqlite-migration-readers.js";
-import { invalidateRegisteredAgentDatabasesMemo } from "../state/o-agent-db-registry-listing.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { invalidateRegisteredAgentDatabasesMemo } from "../state/aurotrone-agent-db-registry-listing.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { inspectSessionSqliteRecovery } from "./doctor-session-sqlite-recovery-inventory.js";
 import { retireSessionSqliteRecovery } from "./doctor-session-sqlite-retirement.js";
 import { runDoctorSessionSqlite } from "./doctor-session-sqlite.js";
@@ -38,7 +38,7 @@ const {
 } = useDoctorSessionSqliteTestFixture();
 
 async function cleanupRecovery(store: TestStore, cfg = {}) {
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
   return retireSessionSqliteRecovery({
     env: store.env,
     preview: await inspectSessionSqliteRecovery({ cfg, env: store.env }),
@@ -64,9 +64,9 @@ it("preserves shared database bytes without creating a WAL when custom restore r
     status: "complete",
     totals: { removedFiles: 2 },
   });
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   invalidateRegisteredAgentDatabasesMemo({ env: store.env });
-  const shared = resolveOStateSqlitePath(store.env);
+  const shared = resolveAurotroneStateSqlitePath(store.env);
   const readArtifacts = () =>
     [shared, `${shared}-wal`].map((file) =>
       fs.existsSync(file) ? fs.readFileSync(file) : undefined,

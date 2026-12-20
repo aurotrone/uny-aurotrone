@@ -10,7 +10,7 @@ import {
   nativeRecoveryMlDsa87,
   proveClientRecoveryEnrollment,
   type ClientRecoveryRequest,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import {
   completeClientRecovery,
   prepareClientRecovery,
@@ -96,7 +96,7 @@ it("binds the complete request in canonical order and rejects extensions", async
   );
   expect(expected.requestDigest).toBe(
     createHash("sha256")
-      .update("o/client-recovery/request/v2\0" + json)
+      .update("aurotrone/client-recovery/request/v2\0" + json)
       .digest("base64url"),
   );
   const extended = { ...pending, v: 1 };

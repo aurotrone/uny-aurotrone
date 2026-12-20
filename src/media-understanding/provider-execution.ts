@@ -11,7 +11,7 @@ import {
   sanitizeConfiguredModelProviderRequest,
   sanitizeConfiguredProviderRequest,
 } from "../agents/provider-request-config.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import type { ConfiguredProviderRequest } from "../config/types.provider-request.js";
 import { parseSecretRef, type SecretInput } from "../config/types.secrets.js";
 import type {
@@ -75,7 +75,7 @@ export function resolveMediaRequestHeaders(
 }
 
 export function resolveProviderRequestContext(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   entry: MediaUnderstandingModelConfig;
   config?: MediaUnderstandingConfig;
   providerId: string;
@@ -128,7 +128,7 @@ const loadModelAuth = createLazyRuntimeModule(async () => {
 export async function hasProviderAuthAvailable(params: {
   capability: MediaUnderstandingCapability;
   provider: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   agentDir?: string;
   workspaceDir?: string;
 }): Promise<boolean> {
@@ -202,7 +202,7 @@ export async function isMediaModelEntryAvailable(params: {
   configuredModelIndex?: number;
   resolveModelBearerToken?: ResolveModelBearerToken;
   capability: MediaUnderstandingCapability;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentDir?: string;
   workspaceDir?: string;
   entry: MediaUnderstandingModelConfig;
@@ -258,7 +258,7 @@ export async function resolveProviderExecutionAuth(params: {
   configuredModelIndex?: number;
   resolveModelBearerToken?: ResolveModelBearerToken;
   capability: MediaUnderstandingCapability;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   entry: MediaUnderstandingModelConfig;
   agentDir?: string;
   workspaceDir?: string;

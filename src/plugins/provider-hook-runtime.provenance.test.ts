@@ -14,7 +14,7 @@ import {
   cleanupPluginLoaderFixturesForTest,
   clearPluginLoaderCache,
   EMPTY_PLUGIN_SCHEMA,
-  loadOPlugins,
+  loadAurotronePlugins,
   makePluginLoaderTempDir,
   writePlugin,
 } from "./loader.test-fixtures.js";
@@ -66,8 +66,8 @@ function registry(snapshot: ReturnType<typeof metadata>, workspaceDir?: string) 
   });
 }
 
-function loadPlugins(options: Parameters<typeof loadOPlugins>[0]) {
-  return loadOPlugins({ config, env: {}, installRecords: {}, activate: false, ...options });
+function loadPlugins(options: Parameters<typeof loadAurotronePlugins>[0]) {
+  return loadAurotronePlugins({ config, env: {}, installRecords: {}, activate: false, ...options });
 }
 
 function configuredPlugin<T>(file: string, pluginConfig: T) {
@@ -80,8 +80,8 @@ function configuredPlugin<T>(file: string, pluginConfig: T) {
   };
 }
 
-function activate(options: Parameters<typeof loadOPlugins>[0]) {
-  const loaded = loadOPlugins(options);
+function activate(options: Parameters<typeof loadAurotronePlugins>[0]) {
+  const loaded = loadAurotronePlugins(options);
   setActivePluginRegistry(loaded, loadCacheContext(options).cacheKey);
   return loaded;
 }
@@ -96,7 +96,7 @@ function expectAbsent(value: unknown) {
 
 function writeManifest(dir: string, manifest: object = {}) {
   writeFileSync(
-    path.join(dir, "o.plugin.json"),
+    path.join(dir, "aurotrone.plugin.json"),
     JSON.stringify({
       id: "same-id",
       providers: ["same-provider"],
@@ -614,7 +614,7 @@ describe("provider runtime physical ownership", () => {
         loadedRegistryFor({ loadOptions: selectedOptions }) ===
           (selection === "omitted load preference" ? loaded : undefined),
       ).toBe(true);
-      expect(loadOPlugins(selectedOptions).providers[0]?.provider.label).toBe("source");
+      expect(loadAurotronePlugins(selectedOptions).providers[0]?.provider.label).toBe("source");
       if (selection === "source preference") {
         withRegistry(loaded, () => {
           expectAbsent(

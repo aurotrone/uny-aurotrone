@@ -7,7 +7,7 @@ import {
   listAgentWorkspaceDirs,
   listExplicitAgentWorkspaceDirs,
 } from "../../agents/workspace-dirs.js";
-import type { OConfigWithLegacyRoster } from "../../config/legacy.roster.js";
+import type { AurotroneConfigWithLegacyRoster } from "../../config/legacy.roster.js";
 import type { SecurityAuditFinding } from "../../security/audit.types.js";
 import { isPathInside } from "../../security/scan-paths.js";
 
@@ -72,7 +72,7 @@ async function listWorkspaceSkillMarkdownFiles(
 }
 
 export async function collectWorkspaceSkillSymlinkEscapeFindings(params: {
-  cfg: OConfigWithLegacyRoster;
+  cfg: AurotroneConfigWithLegacyRoster;
   workspaceDir?: string;
 }): Promise<SecurityAuditFinding[]> {
   const findings: SecurityAuditFinding[] = [];

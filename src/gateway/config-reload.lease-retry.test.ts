@@ -9,13 +9,13 @@ import {
   createRuntimeConfigWriteApplication,
   publishRuntimeConfigWrite,
 } from "../config/runtime-write-application.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as pluginLifecycleLease from "../plugins/plugin-lifecycle-lease.js";
 import { getAsyncWorkSignal, trackAsyncWork } from "../shared/async-work-scope.js";
 import {
-  OStateLeaseAcquisitionError,
-  OStateLeaseError,
-} from "../state/o-state-lease-error.js";
+  AurotroneStateLeaseAcquisitionError,
+  AurotroneStateLeaseError,
+} from "../state/aurotrone-state-lease-error.js";
 import {
   closeTestConfigReloaders,
   createConfigReloadTestClock,
@@ -46,7 +46,7 @@ afterEach(async () => {
 function unavailableError(
   reason: "lifecycle-busy" | "sqlite-busy" | "storage-error" = "lifecycle-busy",
 ) {
-  return new OStateLeaseAcquisitionError("plugin lifecycle lease", {
+  return new AurotroneStateLeaseAcquisitionError("plugin lifecycle lease", {
     kind: "store-unavailable",
     reason,
   });
@@ -375,12 +375,12 @@ it("cancels a pending admission retry on shutdown without applying or leaking ti
 
 const nonRetryableErrors = [
   unavailableError("storage-error"),
-  new OStateLeaseAcquisitionError("plugin lifecycle lease", {
+  new AurotroneStateLeaseAcquisitionError("plugin lifecycle lease", {
     kind: "aborted",
     reason: "caller-signal",
     elapsedMs: 0,
   }),
-  new OStateLeaseError("lease lost", { code: "AUROTRONE_STATE_LEASE_LOST" }),
+  new AurotroneStateLeaseError("lease lost", { code: "AUROTRONE_STATE_LEASE_LOST" }),
   new Error("store unavailable (lifecycle-busy)"),
 ];
 
@@ -437,8 +437,8 @@ it("settles a superseded write while lease admission is still pending", async ({
 
 it("applies a leased plugin change while startup reconciles a config edit", async ({ signal }) => {
   vi.useRealTimers();
-  const startupConfig: OConfig = { gateway: { reload: {} } };
-  let diskConfig: OConfig = { ...startupConfig, logging: { level: "debug" } };
+  const startupConfig: AurotroneConfig = { gateway: { reload: {} } };
+  let diskConfig: AurotroneConfig = { ...startupConfig, logging: { level: "debug" } };
   const startupEdit = diskConfig;
   const preparation = createDeferred();
   const runtime = { operationId: "startup-plugin-reload", generation: 9, pluginIds: ["notes"] };

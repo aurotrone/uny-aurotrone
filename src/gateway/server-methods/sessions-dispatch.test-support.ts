@@ -104,7 +104,7 @@ vi.mock("../session-utils.js", async (importOriginal) => {
       }
       let storePath = sessionTargets.get(target);
       if (!storePath) {
-        storePath = path.join(tempDirs.make("o-dispatch-session-"), "sessions.json");
+        storePath = path.join(tempDirs.make("aurotrone-dispatch-session-"), "sessions.json");
         for (const [sessionKey, entry] of Object.entries(target.store)) {
           replaceSessionEntrySync({ agentId: target.agentId, storePath, sessionKey }, entry);
         }
@@ -185,7 +185,7 @@ export function makeSessionTarget(entry?: DispatchSessionEntry) {
   }
   return {
     agentId: "main",
-    storePath: "/tmp/o-agent.sqlite",
+    storePath: "/tmp/aurotrone-agent.sqlite",
     canonicalKey: dispatchTestSessionKey,
     storeKeys: [dispatchTestSessionKey],
     store,

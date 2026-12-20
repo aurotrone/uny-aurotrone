@@ -8,7 +8,7 @@ read_when:
 
 Checks 8-17 cover gateway service migrations, device pairing, security warnings, workspace status, gateway auth and health, and supervisors.
 
-**App-owned installs.** When a valid `o-install-owner.json` marker is at the package root, Doctor leaves the package, service, and startup to that app and prints its update hint. Update O.app to update its Gateway. When that Gateway is offline, standalone `aurotrone doctor --fix` can still repair the same account's config and state; restart the Gateway through the app.
+**App-owned installs.** When a valid `aurotrone-install-owner.json` marker is at the package root, Doctor leaves the package, service, and startup to that app and prints its update hint. Update Aurotrone.app to update its Gateway. When that Gateway is offline, standalone `aurotrone doctor --fix` can still repair the same account's config and state; restart the Gateway through the app.
 
 **Slow startup after a repair.** If the service is running but not listening yet, Doctor completes with a warning and exit code 0. Check `aurotrone gateway status` in a minute. A stopped or failed service still reports a restoration failure.
 

@@ -34,7 +34,7 @@ import {
   type SessionTranscriptUpdate,
 } from "../../sessions/transcript-events.js";
 import { readAssistantDisplayContent } from "../../shared/assistant-display-content.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { normalizeSessionDeliveryState } from "../../utils/delivery-context.shared.js";
 import { readEmbeddedMessageDeliveryFact } from "../embedded-agent-message-delivery.js";
 import { extractMessagingToolSourceReplyPayload } from "../embedded-agent-messaging-extraction.js";
@@ -88,7 +88,7 @@ describe("WebChat message tool internal source reply", () => {
   ])(
     "keeps targetless WebChat progress internal for $sessionKey",
     async ({ sessionKey, currentChannelProvider, delivers }) => {
-      await withOTestState(
+      await withAurotroneTestState(
         { layout: "state-only", prefix: "cli-source-" },
         async (state) => {
           const sessionId = "cli-session";
@@ -131,8 +131,8 @@ describe("WebChat message tool internal source reply", () => {
           expect(assistants).toHaveLength(1);
           expect(assistants[0]?.content).toEqual([{ type: "text", text: "Still working." }]);
           expect(assistants[0]).toMatchObject({
-            __o: { runId },
-            oDeliveryMirror: { kind: "message-tool-source-reply", final: false },
+            __aurotrone: { runId },
+            aurotroneDeliveryMirror: { kind: "message-tool-source-reply", final: false },
           });
         },
       );
@@ -140,7 +140,7 @@ describe("WebChat message tool internal source reply", () => {
   );
 
   it("refuses an internal-source transcript commit after its real cron admission closes", async () => {
-    await withOTestState(
+    await withAurotroneTestState(
       { layout: "state-only", prefix: "cron-source-commit-" },
       async (state) => {
         setRuntimeConfigSnapshot({});
@@ -206,7 +206,7 @@ describe("WebChat message tool internal source reply", () => {
   });
 
   it("downloads and persists scheduled current-source media once", async () => {
-    await withOTestState(
+    await withAurotroneTestState(
       { layout: "state-only", prefix: "cron-source-remote-media-" },
       async (state) => {
         setRuntimeConfigSnapshot({});
@@ -365,7 +365,7 @@ describe("WebChat message tool internal source reply", () => {
   );
 
   it("reports an inter-session send in an externally bound session as a transcript record", async () => {
-    await withOTestState(
+    await withAurotroneTestState(
       { layout: "state-only", prefix: "inter-session-external-" },
       async (state) => {
         const sessionKey = "agent:main:main";
@@ -416,7 +416,7 @@ describe("WebChat message tool internal source reply", () => {
   });
 
   it("answers a Control UI user from an inter-session result turn", async () => {
-    await withOTestState(
+    await withAurotroneTestState(
       { layout: "state-only", prefix: "inter-session-dashboard-" },
       async (state) => {
         const sessionKey = "agent:main:dashboard:settle";
@@ -456,7 +456,7 @@ describe("WebChat message tool internal source reply", () => {
   });
 
   it("stages a trusted HTML buffer before acknowledging the current-source send", async () => {
-    await withOTestState(
+    await withAurotroneTestState(
       { layout: "state-only", prefix: "message-tool-source-buffer-" },
       async (state) => {
         setRuntimeConfigSnapshot({});
@@ -490,7 +490,7 @@ describe("WebChat message tool internal source reply", () => {
   });
 
   it("delivers a PDF explicitly addressed to the current WebChat session", async () => {
-    await withOTestState({ layout: "state-only", prefix: "webchat-pdf-" }, async (state) => {
+    await withAurotroneTestState({ layout: "state-only", prefix: "webchat-pdf-" }, async (state) => {
       const { stateDir, workspaceDir } = state;
       const sessionKey = "agent:main:telegram:direct:123";
       const sessionId = "print-proof-session";
@@ -538,7 +538,7 @@ describe("WebChat message tool internal source reply", () => {
   });
 
   it("publishes the final workspace HTML as a durable attachment without granting automatic publication", async () => {
-    await withOTestState(
+    await withAurotroneTestState(
       { layout: "state-only", prefix: "message-tool-source-html-" },
       async (state) => {
         const { stateDir, workspaceDir } = state;
@@ -615,7 +615,7 @@ describe("WebChat message tool internal source reply", () => {
   });
 
   it("reports a missing workspace file without exposing the draft", async () => {
-    await withOTestState(
+    await withAurotroneTestState(
       { layout: "state-only", prefix: "message-tool-source-error-" },
       async (state) => {
         setRuntimeConfigSnapshot({});
@@ -640,7 +640,7 @@ describe("WebChat message tool internal source reply", () => {
   });
 
   it("uses policy-scoped bridge access for remote-only current-source media", async () => {
-    await withOTestState(
+    await withAurotroneTestState(
       { layout: "state-only", prefix: "message-tool-source-remote-media-" },
       async (state) => {
         setRuntimeConfigSnapshot({});
@@ -705,8 +705,8 @@ describe("WebChat message tool internal source reply", () => {
   });
 
   it("publishes managed media with aligned metadata and the current run owner", async () => {
-    await withOTestState(
-      { layout: "state-only", prefix: "o-internal-source-reply-" },
+    await withAurotroneTestState(
+      { layout: "state-only", prefix: "aurotrone-internal-source-reply-" },
       async (state) => {
         setRuntimeConfigSnapshot({});
         const { stateDir, workspaceDir } = state;
@@ -873,7 +873,7 @@ describe("WebChat message tool internal source reply", () => {
           target: { agentId: "main", sessionId, sessionKey },
         });
         expect(asOptionalRecord(published?.message)?.content).toEqual(assistant?.content);
-        expect(asOptionalRecord(published?.message)?.oDisplayContent).toEqual(
+        expect(asOptionalRecord(published?.message)?.aurotroneDisplayContent).toEqual(
           displayContent,
         );
         await expect(Promise.all(publishedDownloads)).resolves.toEqual([
@@ -893,7 +893,7 @@ describe("WebChat message tool internal source reply", () => {
   it.each(["conflicting-writer", "lifecycle-drain-failure"] as const)(
     "cleans only uncommitted source-reply originals when append %s",
     async (outcome) => {
-      await withOTestState(
+      await withAurotroneTestState(
         { layout: "state-only", prefix: "source-reply-append-outcome-" },
         async (state) => {
           setRuntimeConfigSnapshot({});

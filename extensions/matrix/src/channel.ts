@@ -1,50 +1,50 @@
-import { DEFAULT_ACCOUNT_ID } from "o/plugin-sdk/account-id";
+import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/account-id";
 import {
   adaptScopedAccountAccessor,
   createScopedDmSecurityResolver,
-} from "o/plugin-sdk/channel-config-helpers";
+} from "aurotrone/plugin-sdk/channel-config-helpers";
 import type {
   ChannelDoctorAdapter,
   ChannelGroupContext,
   ChannelThreadingToolContext,
-} from "o/plugin-sdk/channel-contract";
-import { createChatChannelPlugin, type ChannelPlugin } from "o/plugin-sdk/channel-core";
+} from "aurotrone/plugin-sdk/channel-contract";
+import { createChatChannelPlugin, type ChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
 import {
   createChannelMessageAdapterFromOutbound,
   createRuntimeOutboundDelegates,
-} from "o/plugin-sdk/channel-outbound";
-import { createPairingPrefixStripper } from "o/plugin-sdk/channel-pairing";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import { createPairingPrefixStripper } from "aurotrone/plugin-sdk/channel-pairing";
 import {
   createAllowlistProviderOpenWarningCollector,
   createConditionalWarningCollector,
   resolveScopeRequireMention,
   resolveScopeToolsPolicy,
-} from "o/plugin-sdk/channel-policy";
-import type { ChannelOutboundAdapter } from "o/plugin-sdk/channel-send-result";
-import { PAIRING_APPROVED_MESSAGE } from "o/plugin-sdk/channel-status";
-import { createScopedAccountReplyToModeResolver } from "o/plugin-sdk/conversation-runtime";
+} from "aurotrone/plugin-sdk/channel-policy";
+import type { ChannelOutboundAdapter } from "aurotrone/plugin-sdk/channel-send-result";
+import { PAIRING_APPROVED_MESSAGE } from "aurotrone/plugin-sdk/channel-status";
+import { createScopedAccountReplyToModeResolver } from "aurotrone/plugin-sdk/conversation-runtime";
 import {
   createChannelDirectoryAdapter,
   createResolvedDirectoryEntriesLister,
   createRuntimeDirectoryLiveAdapter,
-} from "o/plugin-sdk/directory-runtime";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
+} from "aurotrone/plugin-sdk/directory-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import {
   createLazyRuntimeNamedExport,
   createLazyRuntimeModule,
-} from "o/plugin-sdk/lazy-runtime";
-import { chunkMarkdownTextWithMode } from "o/plugin-sdk/reply-chunking";
+} from "aurotrone/plugin-sdk/lazy-runtime";
+import { chunkMarkdownTextWithMode } from "aurotrone/plugin-sdk/reply-chunking";
 import {
   buildProbeChannelStatusSummary,
   collectStatusIssuesFromLastError,
   createComputedAccountStatusAdapter,
   createDefaultChannelRuntimeState,
-} from "o/plugin-sdk/status-helpers";
+} from "aurotrone/plugin-sdk/status-helpers";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { sanitizeAssistantVisibleText } from "o/plugin-sdk/text-chunking";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { sanitizeAssistantVisibleText } from "aurotrone/plugin-sdk/text-chunking";
 import { matrixMessageActions } from "./actions.js";
 import { matrixApprovalCapability } from "./approval-native.js";
 import { resolveMatrixRoomToolPolicyProjection } from "./channel-policy-state.js";

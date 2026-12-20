@@ -1,12 +1,12 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import fs, { open, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import "o/plugin-sdk/compiled-subprocess-testing";
-import { buildJsonPluginConfigSchema } from "o/plugin-sdk/plugin-entry";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
-import { resolveTestNodeExecPath } from "o/plugin-sdk/test-fixtures";
+import "aurotrone/plugin-sdk/compiled-subprocess-testing";
+import { buildJsonPluginConfigSchema } from "aurotrone/plugin-sdk/plugin-entry";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { resolveTestNodeExecPath } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, expect, it, vi } from "vitest";
-import manifest from "../o.plugin.json" with { type: "json" };
+import manifest from "../aurotrone.plugin.json" with { type: "json" };
 import { parseTeamReportsConfig, resolveTeamReportsConfig } from "./config.js";
 
 vi.mock("node:fs/promises", async (importOriginal) => {

@@ -97,7 +97,7 @@ function normalizeImageContentBlock(
       ],
     };
   }
-  if (item.type === "o_pairing_qr") {
+  if (item.type === "aurotrone_pairing_qr") {
     return {
       type: "image",
       sources: [
@@ -445,7 +445,7 @@ export function normalizeMessage(message: unknown): NormalizedMessage {
         : undefined;
   const contentItems = Array.isArray(contentRaw) ? contentRaw : null;
   const isAssistantMessage = role === "assistant";
-  const delivery = isAssistantMessage ? readMessageDelivery(m.oDelivery) : undefined;
+  const delivery = isAssistantMessage ? readMessageDelivery(m.aurotroneDelivery) : undefined;
   const projectedCanvasPreviews = (contentItems ?? []).flatMap((value) => {
     const preview = readCanvasContentPreview(value);
     return preview ? [preview] : [];
@@ -455,7 +455,7 @@ export function normalizeMessage(message: unknown): NormalizedMessage {
   let audioAsVoice = false;
   let replyTarget = resolveDeliveryReplyTarget(delivery);
   const normalizeText = (text: string, block = false): MessageContentItem[] => {
-    if (!isAssistantMessage || asOptionalRecord(m["__o"])?.catalogSource === true) {
+    if (!isAssistantMessage || asOptionalRecord(m["__aurotrone"])?.catalogSource === true) {
       return [{ type: "text", text, ...(block ? { name: undefined, args: undefined } : {}) }];
     }
     audioAsVoice = delivery?.audioAsVoice === true;
@@ -595,7 +595,7 @@ export function normalizeMessage(message: unknown): NormalizedMessage {
           (type === "input_text" && (role === "user" || isAssistantMessage)) ||
           (type === "output_text" && isAssistantMessage))
       ) {
-        return isAssistantMessage && item.oFallback === true
+        return isAssistantMessage && item.aurotroneFallback === true
           ? []
           : normalizeText(text, true);
       }
@@ -616,20 +616,20 @@ export function normalizeMessage(message: unknown): NormalizedMessage {
 
   const timestamp = asFiniteNumber(m.timestamp) ?? Date.now();
   const id = readStringField(m, "id");
-  const AurotroneMeta = asOptionalRecord(m["__o"]);
-  const structuredReplyToId = readStringField(AurotroneMeta, "replyToId")?.trim() ?? "";
+  const openAuroMeta = asOptionalRecord(m["__aurotrone"]);
+  const structuredReplyToId = readStringField(openAuroMeta, "replyToId")?.trim() ?? "";
   if (structuredReplyToId) {
     replyTarget = { kind: "id", id: structuredReplyToId };
   }
-  const replyPreviewRecord = asOptionalRecord(AurotroneMeta?.replyToPreview);
+  const replyPreviewRecord = asOptionalRecord(openAuroMeta?.replyToPreview);
   const replyPreviewText = readStringField(replyPreviewRecord, "text")?.trim() ?? "";
   const replyPreviewSender = readStringField(replyPreviewRecord, "senderLabel")?.trim() ?? "";
-  const metaSender = resolveAgentOpeningSender(m) ?? resolveMessageSender(AurotroneMeta);
+  const metaSender = resolveAgentOpeningSender(m) ?? resolveMessageSender(openAuroMeta);
   const senderLabel = resolveMessageSenderLabel(m, metaSender);
   const sender = metaSender ?? (senderLabel ? { name: senderLabel } : null);
   const sourceClients = role === "user" ? readMessageClientSources(m) : [];
   const suggestedBy =
-    role === "user" ? normalizeSenderIdentity(asOptionalRecord(AurotroneMeta?.suggestedBy)) : null;
+    role === "user" ? normalizeSenderIdentity(asOptionalRecord(openAuroMeta?.suggestedBy)) : null;
 
   content = stripMessageDisplayMetadata(content, role);
   const senderSession = readMessageSenderSession(m.senderSession);

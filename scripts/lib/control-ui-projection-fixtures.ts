@@ -49,7 +49,7 @@ export async function prepareProjectionFixture(
         throw new Error("Missing benchmark-only projection entry identity");
       }
       await import(new URL(descriptor.entry, document.baseURI).href);
-      const fixture = window.oProjectionFixture;
+      const fixture = window.aurotroneProjectionFixture;
       if (!fixture) {
         throw new Error("Projection benchmark entry did not install its fixture");
       }
@@ -61,20 +61,20 @@ export async function prepareProjectionFixture(
 
 export async function runProjectionFixture(page: Page) {
   return page.evaluate(() => {
-    if (!window.oProjectionFixture) {
+    if (!window.aurotroneProjectionFixture) {
       throw new Error("Projection fixture is unavailable");
     }
-    return window.oProjectionFixture.run();
+    return window.aurotroneProjectionFixture.run();
   });
 }
 export async function finishProjectionFixture(page: Page) {
   return page.evaluate(() => {
-    if (!window.oProjectionFixture) {
+    if (!window.aurotroneProjectionFixture) {
       throw new Error("Projection fixture is unavailable");
     }
-    return window.oProjectionFixture.finish();
+    return window.aurotroneProjectionFixture.finish();
   });
 }
 export async function disposeProjectionFixture(page: Page) {
-  await page.evaluate(() => window.oProjectionFixture?.dispose());
+  await page.evaluate(() => window.aurotroneProjectionFixture?.dispose());
 }

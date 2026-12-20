@@ -1,6 +1,6 @@
 import type { ModelCatalogProvider } from "@aurotrone/model-catalog-core/model-catalog-types";
-import { buildOpenAICompatibleLiveModels } from "o/plugin-sdk/provider-catalog-live-runtime";
-import { applyProviderManifestModelDefaults } from "o/plugin-sdk/provider-catalog-shared";
+import { buildOpenAICompatibleLiveModels } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import { applyProviderManifestModelDefaults } from "aurotrone/plugin-sdk/provider-catalog-shared";
 import { assert, beforeEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import {

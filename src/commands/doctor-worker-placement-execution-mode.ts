@@ -7,7 +7,7 @@ import {
   type SqlBool,
 } from "kysely";
 import { tryResolveConfiguredAgentWorkspaceDir } from "../agents/agent-scope.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { DEVICE_WORKER_PROVIDER_ID } from "../gateway/worker-environments/device-provider-identity.js";
 import {
   jsonFirstStringValue,
@@ -19,10 +19,10 @@ import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-syn
 import { isPostgresSqlConnection } from "../infra/sql-connection.js";
 import { normalizeSqliteNumber } from "../infra/sqlite-number.js";
 import type { MigrationMessages } from "../infra/state-migrations.types.js";
-import { withExistingOStateDatabaseArtifactPreservingReadOnlyAsync } from "../state/o-state-db-readonly.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
-import type { DB as StateDatabase } from "../state/o-state-db.generated.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
+import { withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync } from "../state/aurotrone-state-db-readonly.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import type { DB as StateDatabase } from "../state/aurotrone-state-db.generated.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
 
 type MigrationDatabase = Pick<StateDatabase, "worker_session_placements" | "worker_environments">;
 type PlacementBuilder = ExpressionBuilder<MigrationDatabase, "worker_session_placements">;
@@ -35,7 +35,7 @@ const UNSETTLED_ENVIRONMENT_STATES = ["requested", "provisioning"];
 
 type RemoteExecProviderResolver = (providerIds: readonly string[]) => Promise<ReadonlySet<string>>;
 
-function pluginRemoteExecProviders(config: OConfig): RemoteExecProviderResolver {
+function pluginRemoteExecProviders(config: AurotroneConfig): RemoteExecProviderResolver {
   return async (providerIds) => {
     const [{ loadPluginManifestRegistryCore }, { loadPluginRegistryHandle }, manifest, registry] =
       await Promise.all([
@@ -192,7 +192,7 @@ const malformedEnvironment =
 type InspectedRows = { work: number; malformed: number; providers: string[] };
 
 async function inspectRows(env: NodeJS.ProcessEnv): Promise<InspectedRows> {
-  const counts = await withExistingOStateDatabaseArtifactPreservingReadOnlyAsync(
+  const counts = await withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync(
     ({ db }): InspectedRows => {
       if (!tableExists(db, "worker_session_placements")) {
         return { work: 0, malformed: 0, providers: [] };
@@ -282,7 +282,7 @@ export async function hasWorkerPlacementExecutionModeWork(
 
 export async function migrateWorkerPlacementExecutionMode(
   env: NodeJS.ProcessEnv,
-  options: { config: OConfig; resolveRemoteExecProviders?: RemoteExecProviderResolver },
+  options: { config: AurotroneConfig; resolveRemoteExecProviders?: RemoteExecProviderResolver },
 ): Promise<MigrationMessages> {
   const inspected = await inspectRows(env);
   if (inspected.work === 0) {
@@ -304,7 +304,7 @@ export async function migrateWorkerPlacementExecutionMode(
     ...pluginProviders.filter((id) => confirmed.has(id)),
   ];
   const unsupported = pluginProviders.filter((id) => !confirmed.has(id)).toSorted();
-  const rewritten = runOStateWriteTransaction(
+  const rewritten = runAurotroneStateWriteTransaction(
     ({ db }) => {
       const kysely = getNodeSqliteKysely<MigrationDatabase>(db);
       const hasEnvironments = tableExists(db, "worker_environments");

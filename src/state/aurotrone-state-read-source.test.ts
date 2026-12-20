@@ -1,5 +1,5 @@
 // oxfmt-ignore
-import { emptyReply, mock, queueTask, source } from "./o-state-read-worker.test-harness.js";
+import { emptyReply, mock, queueTask, source } from "./aurotrone-state-read-worker.test-harness.js";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { expect, it, vi } from "vitest";
 import { getSqliteRuntimeCapabilities } from "../infra/bun-sqlite-library.js";
@@ -9,18 +9,18 @@ import { withRuntimeWorkerGeneration } from "../infra/runtime-worker-generation.
 import { captureRetainedNativeWorkerSource } from "../infra/worker-native-lifecycle.js";
 import { getSessionStateVersions } from "../sessions/session-state-events.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { runOAgentWriteAdmission } from "./o-agent-write-admission.js";
+import { runAurotroneAgentWriteAdmission } from "./aurotrone-agent-write-admission.js";
 import {
-  executeExistingOStateRead,
-  withOStateDatabaseReadSnapshot,
-} from "./o-state-db-readonly.js";
-import { closeOStateDatabaseAsync } from "./o-state-db.js";
-import * as snapshotSource from "./o-state-read-snapshot-source.js";
+  executeExistingAurotroneStateRead,
+  withAurotroneStateDatabaseReadSnapshot,
+} from "./aurotrone-state-db-readonly.js";
+import { closeAurotroneStateDatabaseAsync } from "./aurotrone-state-db.js";
+import * as snapshotSource from "./aurotrone-state-read-snapshot-source.js";
 import {
-  captureOStateReadSource,
-  retireIdleOStateReadWorkers,
-} from "./o-state-read-worker.js";
-import { captureOStateWorkerContext } from "./o-state-worker-context.js";
+  captureAurotroneStateReadSource,
+  retireIdleAurotroneStateReadWorkers,
+} from "./aurotrone-state-read-worker.js";
+import { captureAurotroneStateWorkerContext } from "./aurotrone-state-worker-context.js";
 
 const backupRead = { type: "backup.runs" } as const;
 
@@ -28,8 +28,8 @@ it("captures borrowed session selectors before snapshot preparation and queued d
   const { options } = source();
   const preparation = createDeferredCore();
   const dispatch = createDeferredCore();
-  const prepare = snapshotSource.prepareOStateReadSnapshotSource;
-  vi.spyOn(snapshotSource, "prepareOStateReadSnapshotSource").mockImplementation(
+  const prepare = snapshotSource.prepareAurotroneStateReadSnapshotSource;
+  vi.spyOn(snapshotSource, "prepareAurotroneStateReadSnapshotSource").mockImplementation(
     async (params) => ({
       ...(await prepare(params)),
       prepareSource: () => preparation.promise,
@@ -39,7 +39,7 @@ it("captures borrowed session selectors before snapshot preparation and queued d
   const task = queueTask(dispatch.promise);
   const refs = [{ sessionKey: "agent:synthetic:original", agentId: "synthetic" }];
   const versions = { synthetic: { "agent:synthetic:original": 7 } };
-  await withOStateDatabaseReadSnapshot(
+  await withAurotroneStateDatabaseReadSnapshot(
     async () => {
       const reading = getSessionStateVersions(refs, options);
       refs[0]!.sessionKey = "changed during preparation";
@@ -75,13 +75,13 @@ function readyTask() {
 
 function withReadGeneration(
   workerUrl: URL,
-  operation: (source: ReturnType<typeof captureOStateReadSource>) => Promise<void>,
+  operation: (source: ReturnType<typeof captureAurotroneStateReadSource>) => Promise<void>,
 ) {
   const moduleUrl = resolveRuntimeProcessEntrypointUrl("stateRead");
   return withRuntimeWorkerGeneration(
     async (bind) => {
       bind((url) => (url.href === moduleUrl.href ? workerUrl : url));
-      await operation(captureOStateReadSource());
+      await operation(captureAurotroneStateReadSource());
     },
     async () => {},
   );
@@ -91,10 +91,10 @@ function readFixture() {
   const { options, pathname } = source();
   return {
     options,
-    read: () => executeExistingOStateRead(options, backupRead),
+    read: () => executeExistingAurotroneStateRead(options, backupRead),
     get location() {
       return {
-        context: captureOStateWorkerContext(options),
+        context: captureAurotroneStateWorkerContext(options),
         location: pathname,
         checkFreshAdmission: false,
       };
@@ -110,7 +110,7 @@ it.each(["gateway", "cli-oneshot", undefined] as const)(
     const { location, authority } = readFixture();
     try {
       for (const awaitedOnly of [true, true, true, false]) {
-        const transport = captureOStateReadSource().createTransport(
+        const transport = captureAurotroneStateReadSource().createTransport(
           backupRead,
           undefined,
           undefined,
@@ -137,7 +137,7 @@ it("releases CLI reader handles before a successful read returns and keeps the r
   const { location, authority } = readFixture();
   try {
     for (const awaitedOnly of [false, true, false, true]) {
-      const transport = captureOStateReadSource().createTransport(
+      const transport = captureAurotroneStateReadSource().createTransport(
         backupRead,
         undefined,
         undefined,
@@ -180,7 +180,7 @@ it("releases CLI reader handles before a successful read returns and keeps the r
     }
     expect(mock.create).toHaveBeenCalledOnce();
     expect(mock.closePool).not.toHaveBeenCalled();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     expect(mock.closePool).toHaveBeenCalledOnce();
   } finally {
     roleSpy.mockRestore();
@@ -194,7 +194,7 @@ it("shares read setup methods while each read retains independent task custody",
   const validators = new Set();
   const closers = new Set();
   for (let index = 0; index < 16; index += 1) {
-    const captured = captureOStateReadSource();
+    const captured = captureAurotroneStateReadSource();
     const transport = captured.createTransport(backupRead);
     factories.add(captured.createTransport);
     readers.add(transport.startRead);
@@ -216,14 +216,14 @@ it("retires cached readers after independent custody joins and permits reuse", a
   const reading = read();
   try {
     await task.captured;
-    expect(await retireIdleOStateReadWorkers(nativeSource)).toBe(false);
+    expect(await retireIdleAurotroneStateReadWorkers(nativeSource)).toBe(false);
     expect(mock.closePool).not.toHaveBeenCalled();
   } finally {
     task.result.resolve(emptyReply);
     await reading;
   }
   expect(mock.closePool).not.toHaveBeenCalled();
-  expect(await retireIdleOStateReadWorkers(nativeSource)).toBe(true);
+  expect(await retireIdleAurotroneStateReadWorkers(nativeSource)).toBe(true);
   expect(mock.closePool).toHaveBeenCalledOnce();
 
   readyTask();
@@ -245,15 +245,15 @@ it.each([true, false])(
     await read();
 
     await expect(
-      runOAgentWriteAdmission({ agentId: "main", path: options.path }, () =>
-        retireIdleOStateReadWorkers(nativeSource),
+      runAurotroneAgentWriteAdmission({ agentId: "main", path: options.path }, () =>
+        retireIdleAurotroneStateReadWorkers(nativeSource),
       ),
     ).rejects.toThrow("while holding a store writer");
     expect(mock.closeResources).not.toHaveBeenCalled();
     expect(mock.rotate).not.toHaveBeenCalled();
     expect(mock.closePool).not.toHaveBeenCalled();
 
-    await expect(retireIdleOStateReadWorkers(nativeSource)).resolves.toBe(true);
+    await expect(retireIdleAurotroneStateReadWorkers(nativeSource)).resolves.toBe(true);
     expect(
       explicitSqliteCloseReleasesNativeResources ? mock.closeResources : mock.rotate,
     ).toHaveBeenCalledOnce();
@@ -302,10 +302,10 @@ it("joins captured domain cleanup before retiring its pool and execution generat
   const releaseGeneration = vi.fn(record("generation released"));
   mock.closeResources.mockImplementation(record("resources closed"));
   mock.closePool.mockImplementation(record("pool closed"));
-  let captured: ReturnType<typeof captureOStateReadSource> | undefined;
+  let captured: ReturnType<typeof captureAurotroneStateReadSource> | undefined;
   const generation = withRuntimeWorkerGeneration(async (bind) => {
     bind((url) => new URL(`${url.href}?synthetic-generation=owned`));
-    captured = captureOStateReadSource();
+    captured = captureAurotroneStateReadSource();
     const retainedSource = captured;
     const transport = retainedSource.createTransport(backupRead);
     readyTask();

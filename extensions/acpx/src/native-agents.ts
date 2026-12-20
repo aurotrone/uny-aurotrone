@@ -1,4 +1,4 @@
-import { createAgentRegistry } from "@aurotrone/acpx-cli/agent-registry";
+import { createAgentRegistry } from "acpx/agent-registry";
 import { renderAgentCommand } from "./command-line.js";
 import { AcpxNativeAgentsSchema, type AcpxNativeAgentId } from "./config-schema.js";
 import { resolveAcpxPluginConfig } from "./config.js";

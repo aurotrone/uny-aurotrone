@@ -571,7 +571,7 @@ describe("shell env fallback", () => {
       if (hostPlatform === "win32") {
         return;
       }
-      const root = tempDirs.make("o-shell-path-");
+      const root = tempDirs.make("aurotrone-shell-path-");
       daemonBin = path.join(root, "daemon-bin");
       shellBin = path.join(root, "shell-bin");
       fs.mkdirSync(daemonBin);

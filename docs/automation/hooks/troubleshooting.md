@@ -18,7 +18,7 @@ Check the report's `workspaceDir` and `managedHooksDir` with
 profile, and agent. Each hook needs `HOOK.md` and one supported handler file;
 a metadata file alone is insufficient. Collection locations inspect immediate
 children. An explicit extra path or linked root can itself be a hook or pack.
-For a pack, verify that `o.hooks` lists the intended hook directories
+For a pack, verify that `aurotrone.hooks` lists the intended hook directories
 directly: nested packs and collections are not followed, and rejected entries
 do not cause unlisted children to be scanned.
 

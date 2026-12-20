@@ -19,13 +19,13 @@ export type PreparedSqliteReadAdmission = {
   physicalFamilies?: true;
 };
 
-const turns = resolveGlobalSingleton(Symbol.for("o.sqliteDatabaseAdmissionTurns"), () => ({
+const turns = resolveGlobalSingleton(Symbol.for("aurotrone.sqliteDatabaseAdmissionTurns"), () => ({
   pending: new Map<string, Promise<void>>(),
   discovery: Promise.resolve(),
   discovering: 0,
 }));
 const current = new AsyncContext<AdmissionTurnScope>(
-  Symbol.for("o.sqliteDatabaseAdmissionTurnContext"),
+  Symbol.for("aurotrone.sqliteDatabaseAdmissionTurnContext"),
 );
 
 function reserveAdmissionTurn(keys: ReadonlySet<string>) {

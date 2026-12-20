@@ -1,4 +1,4 @@
-import type { Message } from "o/plugin-sdk/llm";
+import type { Message } from "aurotrone/plugin-sdk/llm";
 import { describe, expect, it } from "vitest";
 import { convertToOllamaMessages } from "./stream-messages.js";
 

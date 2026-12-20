@@ -109,7 +109,7 @@ suite.define(() => {
         async ({ page, context }) => {
           const gatewayUrl = controlUiBundledGatewayUrl(suite.server.baseUrl);
           await context.addInitScript(({ key, value }) => localStorage.setItem(key, value), {
-            key: "o.control.settings.v1:" + gatewayUrl,
+            key: "aurotrone.control.settings.v1:" + gatewayUrl,
             value: JSON.stringify({ gatewayUrl, theme: "auro", themeMode: mode }),
           });
           const gateway = await installMockGateway(page, {
@@ -219,7 +219,7 @@ suite.define(() => {
               `${label}: rendered Appearance description`,
             );
 
-            const picker = page.locator("o-select-picker:has(#settings-font-chat)");
+            const picker = page.locator("aurotrone-select-picker:has(#settings-font-chat)");
             await openPicker(picker);
             const selected = picker.locator('[role="option"][aria-selected="true"]');
             await selected.waitFor({ state: "visible" });

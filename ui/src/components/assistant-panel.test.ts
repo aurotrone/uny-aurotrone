@@ -38,7 +38,7 @@ type TestHome = HTMLElement & HomeProps;
 // mock-isolation: The parent panel owns orchestration; Home is an opaque renderer.
 vi.mock("./home-session-solid.tsx", () => ({
   HomeSession(props: HomeProps) {
-    const host = document.createElement("o-home-session");
+    const host = document.createElement("aurotrone-home-session");
     for (const key of ["sessionKey", "agentId", "workContext", "workContextAttachment"] as const) {
       Object.defineProperty(host, key, { get: () => props[key] });
     }
@@ -46,7 +46,7 @@ vi.mock("./home-session-solid.tsx", () => ({
   },
 }));
 
-type TestAssistantPanel = HTMLElementTagNameMap["o-assistant-panel"];
+type TestAssistantPanel = HTMLElementTagNameMap["aurotrone-assistant-panel"];
 
 async function mountPanel({
   global,
@@ -60,12 +60,12 @@ async function mountPanel({
   const request = vi.fn().mockResolvedValue(reply);
   if (history) {
     request.mockImplementation(async (method: string) =>
-      method === "o.chat.history" ? history : reply,
+      method === "aurotrone.chat.history" ? history : reply,
     );
   }
   const { context: baseContext, setGatewaySnapshot } = createContext(
     request,
-    ["o.chat", "chat.history", "chat.send", ...(history ? ["o.chat.history"] : [])],
+    ["aurotrone.chat", "chat.history", "chat.send", ...(history ? ["aurotrone.chat.history"] : [])],
     {
       agentsList: {
         defaultId: "main",
@@ -87,7 +87,7 @@ async function mountPanel({
   onTestFinished(() => context.sessions.dispose());
   const provider = createApplicationContextProvider(context);
   const store = new CustodianSessionStore();
-  const panel = document.createElement("o-assistant-panel");
+  const panel = document.createElement("aurotrone-assistant-panel");
   Object.assign(panel, { store, custodianAvailable: true, custodianSuppressed: true });
   provider.append(panel);
   document.body.append(provider);
@@ -105,7 +105,7 @@ async function click(panel: TestAssistantPanel, selector: string) {
   await panel.updateComplete;
 }
 function home(panel: ParentNode) {
-  return panel.querySelector<TestHome>("o-home-session");
+  return panel.querySelector<TestHome>("aurotrone-home-session");
 }
 async function toggle(panel: TestAssistantPanel, event: string, detail?: object) {
   window.dispatchEvent(new CustomEvent(event, { detail }));
@@ -175,7 +175,7 @@ describe("assistant panel", () => {
   });
 
   it("mounts an unavailable panel before application context is supplied", async () => {
-    const panel = document.createElement("o-assistant-panel");
+    const panel = document.createElement("aurotrone-assistant-panel");
     document.body.append(panel);
 
     await panel.updateComplete;
@@ -341,7 +341,7 @@ describe("assistant panel", () => {
       },
     });
     expect(panel.textContent).toContain("Review conversation");
-    expect(dom.query("o-custodian-surface")).toBeNull();
+    expect(dom.query("aurotrone-custodian-surface")).toBeNull();
     expect(context.assistantDock.openSessionKey).toBe("agent:research:review");
     expect(context.assistantDock.homeOpen).toBe(false);
     await update(panel, { pageRouteId: "appearance" });
@@ -363,13 +363,13 @@ describe("assistant panel", () => {
     const storedTargets = Array.from({ length: localStorage.length }, (_, index) =>
       localStorage.key(index),
     )
-      .filter((key) => key?.startsWith("o.assistant.panel.target.v1:"))
+      .filter((key) => key?.startsWith("aurotrone.assistant.panel.target.v1:"))
       .map((key) => JSON.parse(localStorage.getItem(key ?? "") ?? "null")?.destination);
     expect(storedTargets).toEqual(["custodian"]);
     await toggle(panel, CUSTODIAN_PANEL_TOGGLE_EVENT);
     expect(panel.assistantPanelOpen).toBe(true);
     expect(context.assistantDock.openSessionKey).toBeNull();
-    expect(dom.query("o-custodian-surface")).not.toBeNull();
+    expect(dom.query("aurotrone-custodian-surface")).not.toBeNull();
     await toggle(panel, CUSTODIAN_PANEL_TOGGLE_EVENT);
     expect(panel.assistantPanelOpen).toBe(false);
     await update(panel, { pageRouteId: "appearance" });
@@ -378,7 +378,7 @@ describe("assistant panel", () => {
 
   it("attaches plugin context to the visible chat without opening a duplicate dock", async () => {
     const sessionKey = "agent:research:review";
-    const pane: ChatPaneElement = document.createElement("o-chat-pane");
+    const pane: ChatPaneElement = document.createElement("aurotrone-chat-pane");
     const { context, panel } = await mountPanel({
       homeAvailable: true,
       pageRouteId: "chat",
@@ -569,7 +569,7 @@ describe("assistant panel", () => {
       expect(home(panel)).toBeNull();
 
       const render = createDeferred();
-      const pane = Object.assign(document.createElement("o-chat-pane"), {
+      const pane = Object.assign(document.createElement("aurotrone-chat-pane"), {
         sessionKey: "agent:main:task",
         presented: true,
         transcriptReady: false,
@@ -635,7 +635,7 @@ describe("assistant panel", () => {
         expect(panel.assistantPanelOpen).toBe(true);
         await toggle(panel, CUSTODIAN_PANEL_TOGGLE_EVENT);
         expect(home(panel)).toBeNull();
-        expect(dom.query("o-custodian-surface")).not.toBeNull();
+        expect(dom.query("aurotrone-custodian-surface")).not.toBeNull();
         expect(dom.all(".assistant-panel")).toHaveLength(1);
       }
     },
@@ -652,7 +652,7 @@ describe("assistant panel", () => {
       },
     });
     store.connect(context, "onboarding");
-    const chatRequests = () => request.mock.calls.filter(([method]) => method === "o.chat");
+    const chatRequests = () => request.mock.calls.filter(([method]) => method === "aurotrone.chat");
     await vi.waitFor(() => expect(chatRequests()).toHaveLength(1));
     await update(panel, {
       custodianAvailable: true,
@@ -661,7 +661,7 @@ describe("assistant panel", () => {
     });
     expect(panel.assistantPanelOpen).toBe(true);
     const surface = dom.query<HTMLElement & { updateComplete: Promise<boolean> }>(
-      "o-custodian-surface",
+      "aurotrone-custodian-surface",
     );
     await surface?.updateComplete;
     expect(panel.assistantPanelOpen).toBe(true);
@@ -721,7 +721,7 @@ describe("assistant panel", () => {
   it("restores both built-in sidebars on the right without replacing a plugin dock's saved layout", async () => {
     vi.stubGlobal("innerWidth", 1440);
     localStorage.setItem(
-      "o.custodian.panel.v1",
+      "aurotrone.custodian.panel.v1",
       JSON.stringify({ open: true, dock: "bottom", height: 350, width: 720 }),
     );
     const { panel, context, dom } = await mountPanel({ homeAvailable: true });
@@ -750,14 +750,14 @@ describe("assistant panel", () => {
     await toggle(panel, CUSTODIAN_PANEL_TOGGLE_EVENT, { open: true });
 
     const postMessage = vi.fn();
-    vi.stubGlobal("webkit", { messageHandlers: { oWindowDrag: { postMessage } } });
+    vi.stubGlobal("webkit", { messageHandlers: { aurotroneWindowDrag: { postMessage } } });
     const cases = [
       [".assistant-panel-header", true],
       [".assistant-panel-title", true],
       [".assistant-panel-actions", true],
       [".assistant-panel-actions button:first-child", false],
       [".assistant-panel-actions button:first-child svg", false],
-      ["o-custodian-surface", false],
+      ["aurotrone-custodian-surface", false],
     ] as const;
     for (const [selector, draggable] of cases) {
       postMessage.mockClear();
@@ -800,7 +800,7 @@ describe("assistant panel", () => {
     await panel.updateComplete;
 
     expect(
-      panel.querySelector<HTMLElement & { mood: string }>(".assistant-panel-title o-mascot")
+      panel.querySelector<HTMLElement & { mood: string }>(".assistant-panel-title aurotrone-mascot")
         ?.mood,
     ).toBe("thinking");
     expect(() =>

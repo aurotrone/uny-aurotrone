@@ -1,4 +1,4 @@
-import { isNamedOperatorRoleEnforcementEnabled } from "o/plugin-sdk/gateway-config-runtime";
+import { isNamedOperatorRoleEnforcementEnabled } from "aurotrone/plugin-sdk/gateway-config-runtime";
 import type { PluginRuntime } from "../api.js";
 import type { VisitorTarget } from "./cloudflare.js";
 import { VisitorAccessError } from "./errors.js";

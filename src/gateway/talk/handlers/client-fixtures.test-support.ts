@@ -72,7 +72,7 @@ export function createDelegatedBrowserProviderFixture(
     capabilities: { transports: ["webrtc"], handlesAgentConsult: true, supportsToolCalls: false },
     createBrowserSession,
   };
-  Object.defineProperty(provider, Symbol.for("o.internal.realtime-voice-provider.v1"), {
+  Object.defineProperty(provider, Symbol.for("aurotrone.internal.realtime-voice-provider.v1"), {
     value: { isBrowserSessionConfigured: () => true, cancelBrowserSession },
   });
   const client: { connId: string; connect: { scopes?: string[] } } = {

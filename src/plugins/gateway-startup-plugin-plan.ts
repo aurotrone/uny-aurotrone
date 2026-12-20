@@ -5,7 +5,7 @@ import {
   listExplicitlyDisabledChannelIdsForConfig,
   type AmbientEnvTriggerPolicy,
 } from "../channels/config-presence.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { listGatewayActivatedChannelIds } from "./channel-presence-policy.js";
 import { canStartConfiguredChannelPlugin } from "./channel-startup-policy.js";
 import {
@@ -53,8 +53,8 @@ function resolveChannelPluginIdsFromRegistry(params: {
 }
 
 export function resolveGatewayStartupPluginPlanFromRegistry(params: {
-  config: OConfig;
-  activationSourceConfig?: OConfig;
+  config: AurotroneConfig;
+  activationSourceConfig?: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   index: PluginRegistrySnapshot;
   manifestRegistry: PluginManifestRegistry;

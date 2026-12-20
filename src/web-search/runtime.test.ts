@@ -8,7 +8,7 @@ import {
 } from "../agents/auth-profiles/runtime-snapshots.js";
 import * as authSource from "../agents/auth-profiles/source-check.js";
 import { ToolAuthorizationError } from "../agents/tool-input-error.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
@@ -45,7 +45,7 @@ vi.mock("../plugins/web-search-providers.runtime.js", () => ({
   resolvePluginWebSearchProviders: providersMock,
 }));
 
-const selected = (provider: string): OConfig => ({
+const selected = (provider: string): AurotroneConfig => ({
   tools: { web: { search: { provider } } },
 });
 const tool = (execute: WebSearchProviderToolDefinition["execute"]) => ({
@@ -53,7 +53,7 @@ const tool = (execute: WebSearchProviderToolDefinition["execute"]) => ({
   parameters: {},
   execute,
 });
-const customConfig = (apiKey: unknown): OConfig => ({
+const customConfig = (apiKey: unknown): AurotroneConfig => ({
   plugins: { entries: { "custom-search": { enabled: true, config: { webSearch: { apiKey } } } } },
 });
 function customProvider(overrides: Partial<WebSearchTestProviderParams>) {
@@ -67,7 +67,7 @@ function customProvider(overrides: Partial<WebSearchTestProviderParams>) {
     ...overrides,
   });
 }
-function customKey(config?: OConfig): unknown {
+function customKey(config?: AurotroneConfig): unknown {
   const entry = config?.plugins?.entries?.["custom-search"]?.config as
     | { webSearch?: { apiKey?: unknown } }
     | undefined;
@@ -166,7 +166,7 @@ describe("web search runtime", () => {
       { name: "explicit environment provider", oauth: true, pin: "tavily", order: ["tavily"] },
     ])("preserves $name", async ({ oauth, pin, order }) => {
       vi.stubEnv("TAVILY_API_KEY", "tavily-synthetic-key");
-      const agentDir = tempDirs.make("o-web-search-order-");
+      const agentDir = tempDirs.make("aurotrone-web-search-order-");
       publishOAuth(agentDir);
       if (!oauth) {
         replaceRuntimeAuthProfileStoreSnapshots([
@@ -210,7 +210,7 @@ describe("web search runtime", () => {
   describe("runtime snapshots", () => {
     function activateSnapshot(
       selectedProvider: string,
-      sourceConfig: OConfig = {},
+      sourceConfig: AurotroneConfig = {},
       config = structuredClone(sourceConfig),
     ) {
       activateSecretsRuntimeSnapshot({
@@ -314,7 +314,7 @@ describe("web search runtime", () => {
 
   it("passes the active agentDir and abort signal to the selected provider", async () => {
     const controller = new AbortController();
-    const agentDir = tempDirs.make("o-web-search-tool-agent-");
+    const agentDir = tempDirs.make("aurotrone-web-search-tool-agent-");
     useCustom({
       requiresCredential: false,
       createTool: ({ agentDir: toolAgentDir }) =>
@@ -385,8 +385,8 @@ describe("web search runtime", () => {
   });
 
   it.each([false, true])("uses agent-scoped OAuth (explicit agentDir: %s)", async (explicit) => {
-    const defaultAgentDir = tempDirs.make("o-web-search-default-");
-    const activeAgentDir = tempDirs.make("o-web-search-active-");
+    const defaultAgentDir = tempDirs.make("aurotrone-web-search-default-");
+    const activeAgentDir = tempDirs.make("aurotrone-web-search-active-");
     const agentDir = explicit ? activeAgentDir : undefined;
     publishOAuth(agentDir ?? defaultAgentDir);
     const config = {
@@ -394,7 +394,7 @@ describe("web search runtime", () => {
         defaults: { systemAgent: { agentId: "main" } },
         entries: { main: { agentDir: defaultAgentDir }, side: { agentDir: activeAgentDir } },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     await expect(hasUsableWebSearchProvider({ agentDir, config })).resolves.toBe(true);
     await expectSearch({ agentDir, config }, "grok", { ok: true });
   });

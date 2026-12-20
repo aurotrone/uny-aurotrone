@@ -168,7 +168,7 @@ describe("gateway-smoke", () => {
       );
       expect(loopback.requests[0]?.params).toMatchObject({
         auth: { token: "secret-token" },
-        client: { id: "o-ios" },
+        client: { id: "aurotrone-ios" },
         role: "operator",
         scopes: ["operator.read", "operator.write", "operator.admin"],
       });

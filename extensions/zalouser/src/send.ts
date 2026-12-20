@@ -1,9 +1,9 @@
 import {
   createAcceptedChannelDeliveryResult,
   createChannelPartialDeliveryError,
-} from "o/plugin-sdk/channel-inbound";
-import type { ChannelMessageSendResult } from "o/plugin-sdk/channel-outbound";
-import { chunkTextRanges } from "o/plugin-sdk/text-chunking";
+} from "aurotrone/plugin-sdk/channel-inbound";
+import type { ChannelMessageSendResult } from "aurotrone/plugin-sdk/channel-outbound";
+import { chunkTextRanges } from "aurotrone/plugin-sdk/text-chunking";
 import { sliceTextStyles } from "./text-styles-ranges.js";
 import { parseZalouserTextStyles } from "./text-styles.js";
 import type { ZaloSendOptions } from "./types.js";

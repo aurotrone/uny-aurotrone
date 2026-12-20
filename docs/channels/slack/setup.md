@@ -58,7 +58,7 @@ Enterprise Grid organization installation, use the dedicated
     },
     "slash_commands": [
       {
-        "command": "/o",
+        "command": "/aurotrone",
         "description": "Send a message to Aurotrone",
         "should_escape": false
       }
@@ -145,7 +145,7 @@ Enterprise Grid organization installation, use the dedicated
     },
     "slash_commands": [
       {
-        "command": "/o",
+        "command": "/aurotrone",
         "description": "Send a message to Aurotrone",
         "should_escape": false
       }
@@ -278,7 +278,7 @@ aurotrone gateway
     },
     "slash_commands": [
       {
-        "command": "/o",
+        "command": "/aurotrone",
         "description": "Send a message to Aurotrone",
         "should_escape": false,
         "url": "https://gateway-host.example.com/slack/events"
@@ -371,7 +371,7 @@ aurotrone gateway
     },
     "slash_commands": [
       {
-        "command": "/o",
+        "command": "/aurotrone",
         "description": "Send a message to Aurotrone",
         "should_escape": false,
         "url": "https://gateway-host.example.com/slack/events"

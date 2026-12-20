@@ -1,5 +1,5 @@
-import type { WizardPrompter } from "o/plugin-sdk/setup";
-import { jsonResponse, requestBodyText, requestUrl } from "o/plugin-sdk/test-env";
+import type { WizardPrompter } from "aurotrone/plugin-sdk/setup";
+import { jsonResponse, requestBodyText, requestUrl } from "aurotrone/plugin-sdk/test-env";
 import { vi } from "vitest";
 import { createRuntimeSpies } from "../../test-support/runtime-spies.js";
 import type { OllamaTagModel } from "./provider-models.js";

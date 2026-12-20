@@ -1,7 +1,7 @@
 import { MAX_TIMER_TIMEOUT_MS } from "@aurotrone/normalization-core/number-coercion";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { MediaUnderstandingOutput } from "../../packages/media-understanding-common/src/types.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import type { ImageCompressionModelPolicy } from "../media/web-media.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import {
@@ -137,7 +137,7 @@ describe("media-understanding runtime", () => {
         capability: "image",
         filePath: "/tmp/sample.jpg",
         mime: "image/jpeg",
-        cfg: { tools: { media: { image: { enabled: false } } } } as OConfig,
+        cfg: { tools: { media: { image: { enabled: false } } } } as AurotroneConfig,
         agentDir: "/tmp/agent",
       }),
     ).resolves.toEqual({
@@ -190,7 +190,7 @@ describe("media-understanding runtime", () => {
     await describeImageFile({
       filePath: "/tmp/sample.jpg",
       mime: "image/jpeg",
-      cfg: {} as OConfig,
+      cfg: {} as AurotroneConfig,
       scopeContext: {
         sessionKey: "agent:main:telegram:dm:123",
         channel: "telegram",
@@ -227,7 +227,7 @@ describe("media-understanding runtime", () => {
     await runFile({
       filePath,
       mime,
-      cfg: {} as OConfig,
+      cfg: {} as AurotroneConfig,
       agentDir: "/tmp/agent",
       workspaceDir: "/tmp/workspace",
     });
@@ -266,7 +266,7 @@ describe("media-understanding runtime", () => {
           },
         },
       },
-    } as OConfig;
+    } as AurotroneConfig;
 
     await describeImageFile({
       filePath: "https://example.com/photo.png",
@@ -631,7 +631,7 @@ describe("media-understanding runtime", () => {
       provider: "vision-plugin",
       model: "vision-json",
       timeoutMs: Number.MAX_SAFE_INTEGER,
-      cfg: {} as OConfig,
+      cfg: {} as AurotroneConfig,
     });
 
     expect(extractStructured).toHaveBeenCalledWith(
@@ -646,7 +646,7 @@ describe("media-understanding runtime", () => {
         instructions: "Return JSON.",
         provider: "vision-plugin",
         model: "vision-json",
-        cfg: {} as OConfig,
+        cfg: {} as AurotroneConfig,
       }),
     ).rejects.toThrow("Structured extraction requires at least one image input.");
 
@@ -672,7 +672,7 @@ describe("media-understanding runtime", () => {
         instructions: "Return JSON.",
         provider: "vision-plugin",
         model: "vision-json",
-        cfg: {} as OConfig,
+        cfg: {} as AurotroneConfig,
       }),
     ).rejects.toThrow("Provider does not support structured extraction: vision-plugin");
   });
@@ -708,7 +708,7 @@ describe("media-understanding runtime", () => {
         capability: "audio",
         filePath: "/tmp/sample.ogg",
         mime: "audio/ogg",
-        cfg: {} as OConfig,
+        cfg: {} as AurotroneConfig,
         agentDir: "/tmp/agent",
       }),
     ).rejects.toThrow("Audio transcription response missing text");
@@ -741,7 +741,7 @@ describe("media-understanding audio input budget", () => {
       },
       maxBytes: 4096,
     },
-  ] satisfies Array<{ name: string; cfg: OConfig; maxBytes: number }>)(
+  ] satisfies Array<{ name: string; cfg: AurotroneConfig; maxBytes: number }>)(
     "prepares the existing transcription input budget for $name",
     async ({ cfg, maxBytes }) => {
       mocks.buildProviderRegistry.mockReturnValue(
@@ -753,7 +753,7 @@ describe("media-understanding audio input budget", () => {
   );
 
   it("refreshes inferred upload limits when the active or request-scoped provider registry changes", () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       tools: {
         media: { audio: { maxBytes: 4096 }, models: [{ provider: "example", maxBytes: 8192 }] },
       },

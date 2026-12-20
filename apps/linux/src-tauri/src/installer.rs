@@ -1,5 +1,5 @@
-use crate::cli::o_home;
-use crate::cli::{OCli, SpawnCommand};
+use crate::cli::aurotrone_home;
+use crate::cli::{AurotroneCli, SpawnCommand};
 use serde::Deserialize;
 use serde::Serialize;
 use std::collections::VecDeque;
@@ -21,7 +21,7 @@ const ERROR_TAIL_LINES: usize = 24;
 
 #[cfg(any(target_os = "windows", test))]
 fn prepare_package_root(prefix: &std::path::Path) -> Result<std::path::PathBuf, String> {
-    let root = prefix.join("tools/o");
+    let root = prefix.join("tools/aurotrone");
     std::fs::create_dir_all(&root).map_err(|error| error.to_string())?;
     // Without its own manifest, Bun can install into an ancestor's unrelated project.
     match std::fs::OpenOptions::new()
@@ -30,7 +30,7 @@ fn prepare_package_root(prefix: &std::path::Path) -> Result<std::path::PathBuf, 
         .open(root.join("package.json"))
     {
         Ok(mut file) => file
-            .write_all(b"{\"name\":\"o-desktop-runtime\",\"private\":true}\n")
+            .write_all(b"{\"name\":\"aurotrone-desktop-runtime\",\"private\":true}\n")
             .map_err(|error| error.to_string())?,
         Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {}
         Err(error) => {
@@ -110,7 +110,7 @@ fn configure_installer_environment(command: &mut Command) -> Result<(), String> 
 }
 
 pub fn install(app: &AppHandle, channel: InstallChannel, fresh: bool) -> Result<(), String> {
-    let prefix = o_home().map_err(|error| error.to_string())?;
+    let prefix = aurotrone_home().map_err(|error| error.to_string())?;
     let app_version = app.package_info().version.to_string();
     let version = if fresh
         && matches!(channel, InstallChannel::Stable)
@@ -129,10 +129,10 @@ pub(crate) fn browser_runtime(
     allow_install: bool,
     is_current: &dyn Fn() -> bool,
     spawn: &SpawnCommand<'_>,
-) -> Result<OCli, String> {
+) -> Result<AurotroneCli, String> {
     let version = app.package_info().version.to_string();
     let release_build = crate::is_release_version(&version);
-    if let Ok(cli) = OCli::discover() {
+    if let Ok(cli) = AurotroneCli::discover() {
         if !release_build || cli.matches_version(&version) {
             return Ok(cli);
         }
@@ -158,7 +158,7 @@ pub(crate) fn browser_runtime(
             _ => return Err("Browser runtime directory is unavailable or redirected.".into()),
         }
     }
-    if let Ok(cli) = OCli::browser_runtime(prefix.clone()) {
+    if let Ok(cli) = AurotroneCli::browser_runtime(prefix.clone()) {
         if cli.matches_version(&version) {
             return Ok(cli);
         }
@@ -179,7 +179,7 @@ pub(crate) fn browser_runtime(
         true,
         Some(spawn),
     )?;
-    let cli = OCli::browser_runtime(prefix).map_err(|error| error.to_string())?;
+    let cli = AurotroneCli::browser_runtime(prefix).map_err(|error| error.to_string())?;
     if !cli.matches_version(&version) {
         return Err("The browser runtime does not match this app version.".into());
     }
@@ -231,7 +231,7 @@ fn install_at(
         if matches!(channel, InstallChannel::Dev) {
             command
                 .args(["--install-method", "git", "--git-dir"])
-                .arg(prefix.join("dev/o"));
+                .arg(prefix.join("dev/aurotrone"));
         }
         command
     };
@@ -247,12 +247,12 @@ fn install_at(
         // This private root has no dev dependencies; Bun rejects --production with --trust.
         command
             .args(["add", "--exact", "--trust"])
-            .arg(format!("o@{version}"))
+            .arg(format!("aurotrone@{version}"))
             .current_dir(&package_root)
             .env("AUROTRONE_PACKAGE_BUN_LAUNCHER", &runtime.executable);
         use std::os::windows::process::CommandExt;
         command.creation_flags(0x08000000);
-        let entry = package_root.join("node_modules/o/o.mjs");
+        let entry = package_root.join("node_modules/aurotrone/aurotrone.mjs");
         (command, runtime, entry)
     };
     command
@@ -391,7 +391,7 @@ mod tests {
 
     #[test]
     fn private_package_root_prevents_ancestor_selection_and_preserves_retry_metadata() {
-        let root = std::env::temp_dir().join(format!("o-package-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("aurotrone-package-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&root).unwrap();
         let ancestor = b"{\"name\":\"unrelated-project\",\"private\":true}\n";
         std::fs::write(root.join("package.json"), ancestor).unwrap();
@@ -413,7 +413,7 @@ mod tests {
     #[test]
     fn existing_state_is_not_a_cli_install_but_a_dangling_launcher_is() {
         let prefix =
-            std::env::temp_dir().join(format!("o-install-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("aurotrone-install-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(prefix.join("bin")).unwrap();
         std::fs::write(
             prefix.join("aurotrone.json"),

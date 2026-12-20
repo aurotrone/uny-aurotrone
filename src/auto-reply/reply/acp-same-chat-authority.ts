@@ -4,7 +4,7 @@ import { resolveGlobalSingleton } from "../../shared/global-singleton.js";
 import { getCommandOwnerAuthority } from "../command-owner-authority.js";
 
 const chatAuthorities = resolveGlobalSingleton(
-  Symbol.for("o.replyDispatchChatOperatorAuthority"),
+  Symbol.for("aurotrone.replyDispatchChatOperatorAuthority"),
   () => new WeakMap<object, AdmittedRunOperatorAuthority>(),
 );
 

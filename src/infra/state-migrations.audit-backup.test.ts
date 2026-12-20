@@ -21,7 +21,7 @@ afterEach(resetPluginStateStoreForTests);
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 let stateDir: string, tempDir: string, sourcePath: string, rawPath: string;
 beforeEach(async () => {
-  stateDir = tempDirs.make("o-audit-backup-");
+  stateDir = tempDirs.make("aurotrone-audit-backup-");
   tempDir = path.join(stateDir, "backup-temp");
   sourcePath = path.join(stateDir, "logs", "config-audit.jsonl");
   rawPath = sourcePath + ".migrated.raw";

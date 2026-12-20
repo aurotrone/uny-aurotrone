@@ -1,14 +1,14 @@
-import { attachModelProviderRequestTransport } from "o/plugin-sdk/agent-harness-runtime";
-import type { OConfig, ProviderRuntimeModel } from "o/plugin-sdk/plugin-entry";
-import { capturePluginRegistration } from "o/plugin-sdk/plugin-test-runtime";
-import { CUSTOM_LOCAL_AUTH_MARKER, type SecretInput } from "o/plugin-sdk/provider-auth";
-import { resolveApiKeyForProvider } from "o/plugin-sdk/provider-auth-runtime";
+import { attachModelProviderRequestTransport } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { AurotroneConfig, ProviderRuntimeModel } from "aurotrone/plugin-sdk/plugin-entry";
+import { capturePluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { CUSTOM_LOCAL_AUTH_MARKER, type SecretInput } from "aurotrone/plugin-sdk/provider-auth";
+import { resolveApiKeyForProvider } from "aurotrone/plugin-sdk/provider-auth-runtime";
 import {
   resolveProviderRequestHeaders,
   type ProviderRequestTransportOverrides,
-} from "o/plugin-sdk/provider-http";
-import type { ModelProviderConfig } from "o/plugin-sdk/provider-model-shared";
-import { withOTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/provider-http";
+import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
+import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, assert, describe, expect, it, vi } from "vitest";
 import plugin from "./index.js";
 
@@ -28,7 +28,7 @@ type AuthHeaders = [
   deployment: string | null,
 ];
 
-function configWithProvider(overrides: Partial<ModelProviderConfig>): OConfig {
+function configWithProvider(overrides: Partial<ModelProviderConfig>): AurotroneConfig {
   return { models: { providers: { omlx: { baseUrl: localUrl, models: [], ...overrides } } } };
 }
 function headerAuth<T extends SecretInput>(
@@ -53,7 +53,7 @@ function embeddingAdapter() {
   assert(adapter, "oMLX did not register its embedding provider");
   return adapter;
 }
-function createEmbedding(config: OConfig, remote?: Remote, agentDir?: string) {
+function createEmbedding(config: AurotroneConfig, remote?: Remote, agentDir?: string) {
   return embeddingAdapter().create({ config, remote, agentDir, model: "fixture-embedding" });
 }
 function connectionCase(
@@ -92,7 +92,7 @@ afterEach(() => {
 
 describe("oMLX registered embedding provider", () => {
   it("resolves setup credentials without replacing literal or destination-owned keys", async () => {
-    await withOTestState({ label: "omlx-embedding-auth" }, async (state) => {
+    await withAurotroneTestState({ label: "omlx-embedding-auth" }, async (state) => {
       await state.writeAuthProfiles({
         version: 1,
         profiles: { "omlx:default": { type: "api_key", provider: "omlx", key: "saved-key" } },
@@ -375,7 +375,7 @@ function chatProvider(overrides: Partial<ModelProviderConfig> = {}): ModelProvid
 
 it("resolves header-only credentials through the public auth boundary", async () => {
   vi.stubEnv("OMLX_API_KEY", "");
-  await withOTestState({ label: "omlx-direct-header-auth" }, async (state) => {
+  await withAurotroneTestState({ label: "omlx-direct-header-auth" }, async (state) => {
     const model = chatModel(remoteUrl);
     const auth = await resolveApiKeyForProvider({
       provider: "omlx",

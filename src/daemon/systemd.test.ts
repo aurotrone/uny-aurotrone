@@ -84,17 +84,17 @@ import {
 const { resolveSystemdUnitPath } = serviceFiles;
 const access = fs.access.bind(fs);
 const SERVICE_HOME = "/home/test";
-const MANAGED_HOME = "/tmp/o-test-home";
-const GATEWAY_SERVICE = "o-gateway.service";
-const NODE_SERVICE = "o-node.service";
+const MANAGED_HOME = "/tmp/aurotrone-test-home";
+const GATEWAY_SERVICE = "aurotrone-gateway.service";
+const NODE_SERVICE = "aurotrone-node.service";
 const serviceEnv = { HOME: SERVICE_HOME };
 const strict = { requireEffective: true };
-const gatewayArguments = ["/usr/bin/o", "gateway", "run"];
+const gatewayArguments = ["/usr/bin/aurotrone", "gateway", "run"];
 const gatewayUnitPath = `${SERVICE_HOME}/.config/systemd/user/${GATEWAY_SERVICE}`;
 const operatorDropIn = `${gatewayUnitPath}.d/operator.conf`;
 
 function gatewayUnit(...directives: string[]) {
-  return ["[Service]", "ExecStart=/usr/bin/o gateway run", ...directives];
+  return ["[Service]", "ExecStart=/usr/bin/aurotrone gateway run", ...directives];
 }
 
 function mockMissingBase() {
@@ -111,7 +111,7 @@ function mockUninstalledManager() {
     code: 1,
     termination: "exit",
     stdout: "",
-    stderr: `Call failed: Unit ${env.AUROTRONE_SYSTEMD_UNIT ?? "o-gateway-work"}.service not found.`,
+    stderr: `Call failed: Unit ${env.AUROTRONE_SYSTEMD_UNIT ?? "aurotrone-gateway-work"}.service not found.`,
   }));
 }
 
@@ -133,20 +133,20 @@ function serviceArgs(
   return {
     env,
     stdout: captureOutput().stdout,
-    programArguments: ["/usr/bin/o", kind, "run"],
+    programArguments: ["/usr/bin/aurotrone", kind, "run"],
     workingDirectory: "/tmp",
-    ...(kind === "node" ? { environment: { AUROTRONE_SYSTEMD_UNIT: "o-node" } } : {}),
+    ...(kind === "node" ? { environment: { AUROTRONE_SYSTEMD_UNIT: "aurotrone-node" } } : {}),
     ...overrides,
   };
 }
 
 async function fixture(kind: "gateway" | "node" | "user") {
-  const home = tempDirs.make("o-systemd-");
+  const home = tempDirs.make("aurotrone-systemd-");
   const stateDir = path.join(home, ".aurotrone");
   const env: Record<string, string> = { HOME: home };
   if (kind !== "user") {
     env.AUROTRONE_STATE_DIR = stateDir;
-    env.AUROTRONE_SYSTEMD_UNIT = kind === "node" ? "o-node" : "o-gateway-stage-test";
+    env.AUROTRONE_SYSTEMD_UNIT = kind === "node" ? "aurotrone-node" : "aurotrone-gateway-stage-test";
   }
   if (kind === "node") {
     env.AUROTRONE_SERVICE_KIND = kind;
@@ -226,7 +226,7 @@ function mockSystemMarker(name = "aurotrone") {
   const sourcePath = `/etc/systemd/system/${name}.service`;
   const readFile = fs.readFile.bind(fs);
   vi.spyOn(fs, "readFile").mockImplementation(async (...args) =>
-    args[0] === sourcePath ? "[Service]\nExecStart=/usr/bin/o gateway\n" : readFile(...args),
+    args[0] === sourcePath ? "[Service]\nExecStart=/usr/bin/aurotrone gateway\n" : readFile(...args),
   );
   findSystemGatewayServicesMock.mockResolvedValueOnce([
     {
@@ -323,7 +323,7 @@ function mockProperties(
       args.includes("LoadUnit") || args.includes("GetUnit")
         ? JSON.stringify({
             type: "o",
-            data: ["/org/freedesktop/systemd1/unit/o_2dgateway_2eservice"],
+            data: ["/org/freedesktop/systemd1/unit/aurotrone_2dgateway_2eservice"],
           })
         : args.includes("org.freedesktop.systemd1.Unit")
           ? unitOutput
@@ -341,9 +341,9 @@ function mockManager(overrides: Partial<SystemdManagerSnapshotFixture>): void {
 
 function mockNodeManager(unitPath: string, dropInPaths: string[] = [], inspect = () => {}) {
   mockManager({
-    programArguments: ["/usr/bin/o", "node", "run"],
+    programArguments: ["/usr/bin/aurotrone", "node", "run"],
     workingDirectory: "/tmp",
-    environment: ["AUROTRONE_SYSTEMD_UNIT=o-node"],
+    environment: ["AUROTRONE_SYSTEMD_UNIT=aurotrone-node"],
     fragmentPath: unitPath,
     dropInPaths,
   });
@@ -495,7 +495,7 @@ describe("system-scope gateway unit detection (aurotrone#87577)", () => {
 
   it("does not treat a custom marker-owned system gateway as dueling with the user unit", async () => {
     mockUnitFileLayout({ user: true, system: false });
-    mockSystemMarker("o-rescue");
+    mockSystemMarker("aurotrone-rescue");
     const installation = await findSystemdGatewayInstallation({ HOME: MANAGED_HOME });
     expect(installation.kind).toBe("user");
     expect(formatDuelingScopesWarning(installation, 18789)).toBeNull();
@@ -513,13 +513,13 @@ describe("system-scope gateway unit detection (aurotrone#87577)", () => {
         system: {
           scope: "system",
           unitName: GATEWAY_SERVICE,
-          unitPath: "/etc/systemd/system/o-gateway.service",
+          unitPath: "/etc/systemd/system/aurotrone-gateway.service",
         },
       },
       18789,
     );
-    expect(warning).toContain("/.config/systemd/user/o-gateway.service");
-    expect(warning).toContain("/etc/systemd/system/o-gateway.service");
+    expect(warning).toContain("/.config/systemd/user/aurotrone-gateway.service");
+    expect(warning).toContain("/etc/systemd/system/aurotrone-gateway.service");
     expect(warning).toContain("18789");
     expect(warning).toContain(
       "Run `aurotrone doctor` interactively to inspect both scopes and review supported cleanup.",
@@ -535,7 +535,7 @@ describe("system-scope gateway unit detection (aurotrone#87577)", () => {
       findInstalledSystemdGatewayScope({
         HOME: MANAGED_HOME,
         AUROTRONE_SERVICE_KIND: "node",
-        AUROTRONE_SYSTEMD_UNIT: "o-node",
+        AUROTRONE_SYSTEMD_UNIT: "aurotrone-node",
       }),
     ).resolves.toBeNull();
   });
@@ -544,13 +544,13 @@ describe("system-scope gateway unit detection (aurotrone#87577)", () => {
     mockUnitFileLayout({ system: false });
     mockSystemMarker();
     execFileMock.mockImplementationOnce(
-      nativeResult(["is-enabled", "o.service"], nativeExit("enabled\n")),
+      nativeResult(["is-enabled", "aurotrone.service"], nativeExit("enabled\n")),
     );
     await expect(isSystemdServiceEnabled({ env: { HOME: MANAGED_HOME } })).resolves.toBe(true);
   });
 
   it.each([false, true])("restarts system-scope units only as root (root=%s)", async (root) => {
-    mockUnitFileLayout({ system: root ? "/etc/systemd/system/o-gateway.service" : false });
+    mockUnitFileLayout({ system: root ? "/etc/systemd/system/aurotrone-gateway.service" : false });
     if (!root) {
       mockSystemMarker();
     }
@@ -567,7 +567,7 @@ describe("system-scope gateway unit detection (aurotrone#87577)", () => {
       expect(requireFirstWrite(write)).toContain("Restarted systemd service");
     } else {
       await expect(operation).rejects.toThrow(
-        /o\.service is a system-scope unit; run `sudo systemctl restart aurotrone\.service` to restart it \(\/etc\/systemd\/system\/o\.service\)/,
+        /aurotrone\.service is a system-scope unit; run `sudo systemctl restart aurotrone\.service` to restart it \(\/etc\/systemd\/system\/aurotrone\.service\)/,
       );
       expect(execFileMock).not.toHaveBeenCalled();
       expect(write).not.toHaveBeenCalled();
@@ -602,7 +602,7 @@ describe("readSystemdServiceRuntime", () => {
                 systemdReadTarget: {
                   scope: "user",
                   unitName: GATEWAY_SERVICE,
-                  unitPath: "/unused/o-gateway.service",
+                  unitPath: "/unused/aurotrone-gateway.service",
                 },
               }
             : source === "recorded-command"
@@ -629,7 +629,7 @@ describe("readSystemdServiceRuntime", () => {
           systemdReadTarget: {
             scope: "user",
             unitName: GATEWAY_SERVICE,
-            unitPath: "/unused/o-gateway.service",
+            unitPath: "/unused/aurotrone-gateway.service",
           },
         },
       ),
@@ -725,7 +725,7 @@ describe("readSystemdServiceRuntime", () => {
 
   it("does not call an installed unit missing when systemd reports not-found", async () => {
     vi.spyOn(fs, "access").mockImplementation(async (target) => {
-      if (target !== "/etc/systemd/system/o-gateway.service") {
+      if (target !== "/etc/systemd/system/aurotrone-gateway.service") {
         throw Object.assign(new Error("ENOENT"), { code: "ENOENT" });
       }
     });
@@ -780,7 +780,7 @@ describe("readSystemdServiceExecStart", () => {
           loaded = true;
           output = JSON.stringify({
             type: "o",
-            data: ["/org/freedesktop/systemd1/unit/o_2dgateway_2eservice"],
+            data: ["/org/freedesktop/systemd1/unit/aurotrone_2dgateway_2eservice"],
           });
         } else if (args.includes("org.freedesktop.systemd1.Unit")) {
           output = unitProperties({});
@@ -858,7 +858,7 @@ describe("readSystemdServiceExecStart", () => {
       return "[Service]\nExecStart=/usr/bin/managed gateway\n";
     });
     mockManager({
-      programArguments: ["/opt/operator/o", "gateway", "run"],
+      programArguments: ["/opt/operator/aurotrone", "gateway", "run"],
       fragmentPath,
       dropInPaths,
       environmentFiles: [["/etc/systemd/user/gateway.env", false]],
@@ -866,7 +866,7 @@ describe("readSystemdServiceExecStart", () => {
     });
 
     await expect(readCommand(strict)).resolves.toEqual({
-      programArguments: ["/opt/operator/o", "gateway", "run"],
+      programArguments: ["/opt/operator/aurotrone", "gateway", "run"],
       ...environmentSnapshot({ OWNER: ["global", "file"] }),
       sourcePath: fragmentPath,
       definitionPaths: [fragmentPath, ...dropInPaths],
@@ -889,7 +889,7 @@ describe("readSystemdServiceExecStart", () => {
   ])("strictly rejects $name with a missing local base", async ({ output, loaded }) => {
     mockMissingBase();
     mockProperties(
-      output ?? serviceProperties({ programArguments: ["/usr/bin/o", "gateway"] }),
+      output ?? serviceProperties({ programArguments: ["/usr/bin/aurotrone", "gateway"] }),
     );
     if (loaded) {
       execFileMock.mockResolvedValueOnce(nativeExit(loaded));
@@ -929,13 +929,13 @@ describe("readSystemdServiceExecStart", () => {
   });
 
   it("reports one manager-effective command snapshot while retaining the managed base definition", async () => {
-    const effectiveArguments = ["/opt/operator/o", "gateway", "run"];
+    const effectiveArguments = ["/opt/operator/aurotrone", "gateway", "run"];
     const managedEnvironmentFile = `${SERVICE_HOME}/.aurotrone/managed.env`;
     const effectiveEnvironmentFile = `${SERVICE_HOME}/.aurotrone/operator.env`;
     const dropInPath = operatorDropIn;
     mockUnit(
       gatewayUnit(
-        "WorkingDirectory=/srv/managed-o",
+        "WorkingDirectory=/srv/managed-aurotrone",
         "Environment=BASE_INLINE=base BASE_SHARED=inline",
         `EnvironmentFile=${managedEnvironmentFile}`,
       ),
@@ -946,8 +946,8 @@ describe("readSystemdServiceExecStart", () => {
           "WorkingDirectory=/ignored-unit-section",
           "[Service]",
           "ExecStart=",
-          "ExecStart=/opt/operator/o gateway run",
-          "WorkingDirectory=/srv/operator-o",
+          "ExecStart=/opt/operator/aurotrone gateway run",
+          "WorkingDirectory=/srv/operator-aurotrone",
           "Environment=",
           "Environment=INLINE=inline \\",
           " SHARED=inline REMOVE_NAME=inline REMOVE_EXACT=inline",
@@ -966,7 +966,7 @@ describe("readSystemdServiceExecStart", () => {
     );
     mockManager({
       programArguments: effectiveArguments,
-      workingDirectory: "!/srv/operator-o",
+      workingDirectory: "!/srv/operator-aurotrone",
       environment: ["INLINE=inline", "SHARED=inline", "REMOVE_NAME=inline", "REMOVE_EXACT=inline"],
       environmentFiles: [[effectiveEnvironmentFile, false]],
       unsetEnvironment: ["REMOVE_NAME", "REMOVE_EXACT=matching", "KEEP_EXACT=wrong"],
@@ -986,7 +986,7 @@ describe("readSystemdServiceExecStart", () => {
 
     expect(command).toMatchObject({
       programArguments: effectiveArguments,
-      workingDirectory: "/srv/operator-o",
+      workingDirectory: "/srv/operator-aurotrone",
       ...environmentSnapshot({
         INLINE: ["inline", "inline"],
         SHARED: ["file", "inline-and-file"],
@@ -995,7 +995,7 @@ describe("readSystemdServiceExecStart", () => {
       }),
       managedDefinition: {
         programArguments: gatewayArguments,
-        workingDirectory: "/srv/managed-o",
+        workingDirectory: "/srv/managed-aurotrone",
         ...environmentSnapshot({
           BASE_INLINE: ["base", "inline"],
           BASE_SHARED: ["file", "inline-and-file"],
@@ -1019,10 +1019,10 @@ describe("readSystemdServiceExecStart", () => {
   it("reports a working-directory override without a pending manager reload", async () => {
     const dropInPath = operatorDropIn;
     mockUnit(gatewayUnit(), {
-      [dropInPath]: "[Service]\nWorkingDirectory=/srv/operator-o",
+      [dropInPath]: "[Service]\nWorkingDirectory=/srv/operator-aurotrone",
     });
     mockManager({
-      workingDirectory: "/srv/operator-o",
+      workingDirectory: "/srv/operator-aurotrone",
       dropInPaths: [dropInPath],
       needDaemonReload: false,
     });
@@ -1038,7 +1038,7 @@ describe("readSystemdServiceExecStart", () => {
     const dropInPath = operatorDropIn;
     mockUnit(
       gatewayUnit(
-        "WorkingDirectory=/srv/o",
+        "WorkingDirectory=/srv/aurotrone",
         "Environment=AUROTRONE_GATEWAY_TOKEN=shared NODE_COMPILE_CACHE=/tmp/cache",
       ),
       {
@@ -1047,16 +1047,16 @@ describe("readSystemdServiceExecStart", () => {
           comment,
           "ExecStart=",
           comment,
-          "ExecStart=/usr/bin/o gateway run",
+          "ExecStart=/usr/bin/aurotrone gateway run",
           comment,
-          "WorkingDirectory=/srv/o",
+          "WorkingDirectory=/srv/aurotrone",
           comment,
           "Environment=AUROTRONE_GATEWAY_TOKEN=shared NODE_COMPILE_CACHE=/tmp/cache",
         ].join("\n"),
       },
     );
     mockManager({
-      workingDirectory: "/srv/o",
+      workingDirectory: "/srv/aurotrone",
       environment: ["AUROTRONE_GATEWAY_TOKEN=shared", "NODE_COMPILE_CACHE=/tmp/cache"],
       dropInPaths: [dropInPath],
     });
@@ -1103,11 +1103,11 @@ describe("readSystemdServiceExecStart", () => {
       JSON.stringify({ type: "b", data: "false" }),
     );
     mockUnit(
-      gatewayUnit("WorkingDirectory=/srv/managed-o", "Environment=MANAGED_VALUE=base"),
+      gatewayUnit("WorkingDirectory=/srv/managed-aurotrone", "Environment=MANAGED_VALUE=base"),
     );
     mockProperties(
       serviceProperties({
-        programArguments: ["/opt/operator/o", "gateway", "run"],
+        programArguments: ["/opt/operator/aurotrone", "gateway", "run"],
         environment: ["OPERATOR_VALUE=effective"],
       }),
       properties,
@@ -1117,7 +1117,7 @@ describe("readSystemdServiceExecStart", () => {
     expect(execFileMock.mock.calls[0]?.[2]?.timeout).toBeLessThanOrEqual(Math.floor(5_000 / 3));
     const managedDefinition = {
       programArguments: gatewayArguments,
-      workingDirectory: "/srv/managed-o",
+      workingDirectory: "/srv/managed-aurotrone",
       ...environmentSnapshot({ MANAGED_VALUE: ["base", "inline"] }),
     };
     await expect(readCommand()).resolves.toMatchObject({
@@ -1199,8 +1199,8 @@ describe("stageSystemdService", () => {
 
     await stage({});
 
-    const unit = path.join(env.XDG_CONFIG_HOME, "systemd/user/o-gateway-stage-test.service");
-    expect(await fs.readFile(unit, "utf8")).toContain("ExecStart=/usr/bin/o gateway run");
+    const unit = path.join(env.XDG_CONFIG_HOME, "systemd/user/aurotrone-gateway-stage-test.service");
+    expect(await fs.readFile(unit, "utf8")).toContain("ExecStart=/usr/bin/aurotrone gateway run");
   });
 
   it("removes legacy gateway version metadata after a backslash comment without restarting", async () => {
@@ -1214,7 +1214,7 @@ describe("stageSystemdService", () => {
         "",
         "[Service]",
         comment,
-        "ExecStart=/usr/bin/o gateway run",
+        "ExecStart=/usr/bin/aurotrone gateway run",
         "Environment=AUROTRONE_SERVICE_MARKER=aurotrone \\",
         "  # managed stamps span physical lines",
         "  AUROTRONE_SERVICE_KIND=gateway",
@@ -1232,13 +1232,13 @@ describe("stageSystemdService", () => {
     expect(unit).toContain('Environment="OTHER_SETTING=kept value %h/%%h"');
     expect(unit).toContain("Environment=AUROTRONE_GATEWAY_PORT=18789");
     expect(unit).not.toContain("AUROTRONE_SERVICE_VERSION");
-    expect(unit.split("\n")).toContain("ExecStart=/usr/bin/o gateway run");
+    expect(unit.split("\n")).toContain("ExecStart=/usr/bin/aurotrone gateway run");
     expect(execFileMock).toHaveBeenCalledTimes(1);
   });
 
   it("leaves an unsafe legacy unit intact for full installer regeneration", async () => {
     const { env, unitPath } = await fixture("gateway");
-    const previous = legacyGatewayUnit("2026.6.35", "ExecStart=/usr/bin/o gateway");
+    const previous = legacyGatewayUnit("2026.6.35", "ExecStart=/usr/bin/aurotrone gateway");
     await writeUnit(unitPath, previous);
     await fs.chmod(unitPath, 0o664);
 
@@ -1271,7 +1271,7 @@ describe("stageSystemdService", () => {
   });
 
   it.each([
-    [0, "unit", "system scope owns o-gateway-stage-test.service"],
+    [0, "unit", "system scope owns aurotrone-gateway-stage-test.service"],
     [1, "none", "system ownership appeared"],
     [2, "both", "system ownership appeared"],
     [3, "none", "system ownership appeared before activation"],
@@ -1323,7 +1323,7 @@ describe("stageSystemdService", () => {
       }
       if (checkpoint === 0) {
         await expectFiles({ [`${unitPath}.bak`]: null });
-        expect(systemOwnership).toHaveBeenCalledWith("o-gateway-stage-test.service");
+        expect(systemOwnership).toHaveBeenCalledWith("aurotrone-gateway-stage-test.service");
       }
       if (checkpoint === 3) {
         expect(execFileMock).toHaveBeenCalledTimes(1);
@@ -1388,7 +1388,7 @@ describe("stageSystemdService", () => {
       [
         "[Service]",
         "# operator note \\",
-        "ExecStart=/opt/operator/o gateway run --operator-flag",
+        "ExecStart=/opt/operator/aurotrone gateway run --operator-flag",
         "# operator note \\",
         "Environment=AUROTRONE_GATEWAY_TOKEN=legacy-token CUSTOM_SETTING=kept \\",
         "  # legacy installer note",
@@ -1416,7 +1416,7 @@ describe("stageSystemdService", () => {
       expect(contents).not.toContain("AUROTRONE_GATEWAY_PASSWORD");
     }
     expect(backup.split("\n")).toContain(
-      "ExecStart=/opt/operator/o gateway run --operator-flag",
+      "ExecStart=/opt/operator/aurotrone gateway run --operator-flag",
     );
     expect(backup).toContain("CUSTOM_SETTING=kept");
     expect(backup.split("\n")).toContain("Environment=FROM_SINGLE=kept");
@@ -1451,7 +1451,7 @@ describe("stageSystemdService", () => {
     const { stage, stateDir, unitPath, envFilePath } = await fixture("gateway");
     await writeUnit(
       unitPath,
-      "[Service]\nExecStart=/usr/bin/o gateway run\nEnvironment=AUROTRONE_SERVICE_MANAGED_ENV_KEYS=STALE_MANAGED_KEY\n",
+      "[Service]\nExecStart=/usr/bin/aurotrone gateway run\nEnvironment=AUROTRONE_SERVICE_MANAGED_ENV_KEYS=STALE_MANAGED_KEY\n",
     );
     await writeUnit(
       envFilePath,
@@ -1560,14 +1560,14 @@ describe("systemd service install and uninstall", () => {
     await install({ preserveAutoStart: true, description: "Aurotrone Node Host" });
 
     const unit = await fs.readFile(unitPath, "utf8");
-    expect(unitPath).toMatch(/o-node\.service$/);
+    expect(unitPath).toMatch(/aurotrone-node\.service$/);
     expect(unit).toContain("Description=Aurotrone Node Host");
     expect(unit).toContain("aurotrone node run");
     expect(unit).not.toContain("AUROTRONE_SERVICE_VERSION");
   });
 
   it.each([
-    ["an equal-valued launcher override", "ExecStart=/usr/bin/o node run", true],
+    ["an equal-valued launcher override", "ExecStart=/usr/bin/aurotrone node run", true],
     ["an environment-only override", "Environment=NODE_COMPILE_CACHE=/tmp/cache", false],
   ] as const)(
     "warns after installation only when %s controls the effective launcher",
@@ -1575,7 +1575,7 @@ describe("systemd service install and uninstall", () => {
       const { install, unitPath } = await fixture("node");
       const dropInPath = path.join(`${unitPath}.d`, "operator.conf");
       await writeUnit(dropInPath, `[Service]\n${directive}\n`);
-      await writeUnit(unitPath, "[Service]\nExecStart=/usr/bin/o node run\n");
+      await writeUnit(unitPath, "[Service]\nExecStart=/usr/bin/aurotrone node run\n");
       mockNodeManager(unitPath, [dropInPath]);
       const warn = vi.fn();
 
@@ -1595,7 +1595,7 @@ describe("systemd service install and uninstall", () => {
     "keeps post-install inspection failures distinct: %s",
     async (kind) => {
       const { env, unitPath } = await fixture("node");
-      await writeUnit(unitPath, "[Service]\nExecStart=/usr/bin/o node run\n");
+      await writeUnit(unitPath, "[Service]\nExecStart=/usr/bin/aurotrone node run\n");
       const inspectionError =
         kind === "cleanup"
           ? new CommandProcessCleanupError()
@@ -1627,7 +1627,7 @@ describe("systemd service install and uninstall", () => {
     queueUserCommands(["status"], ["daemon-reload"]);
     execFileMock.mockImplementationOnce(
       userResult(
-        failure("Unit file o-node.service does not exist."),
+        failure("Unit file aurotrone-node.service does not exist."),
         "enable",
         NODE_SERVICE,
       ),
@@ -1642,7 +1642,7 @@ describe("systemd service install and uninstall", () => {
     queueUserCommands(["status"], ["daemon-reload"], ["enable", NODE_SERVICE]);
     execFileMock.mockImplementationOnce(
       userResult(
-        failure("Unit file o-node.service does not exist.", { termination: "signal" }),
+        failure("Unit file aurotrone-node.service does not exist.", { termination: "signal" }),
         "restart",
         NODE_SERVICE,
       ),
@@ -1684,27 +1684,27 @@ describe("systemd service install and uninstall", () => {
     async (kind) => {
       const { env, unitPath } = await fixture("user");
       env.AUROTRONE_PROFILE = "browser";
-      const name = "o-browser.service";
+      const name = "aurotrone-browser.service";
       const installed = path.join(path.dirname(unitPath), name);
       const gateway = kind === "gateway";
       const contents = gateway
-        ? legacyGatewayUnit("2026.6.35", "ExecStart=/usr/bin/o gateway")
+        ? legacyGatewayUnit("2026.6.35", "ExecStart=/usr/bin/aurotrone gateway")
         : [
             "[Unit]",
             "Description=Aurotrone Browser (Chrome CDP)",
             "[Service]",
-            "ExecStart=/snap/bin/chromium --headless --no-sandbox --disable-gpu --remote-debugging-port=18800 --user-data-dir=%h/.aurotrone/browser/o/user-data about:blank",
+            "ExecStart=/snap/bin/chromium --headless --no-sandbox --disable-gpu --remote-debugging-port=18800 --user-data-dir=%h/.aurotrone/browser/aurotrone/user-data about:blank",
             "[Install]",
             "WantedBy=default.target",
           ].join("\n");
       await writeUnit(installed, contents);
       await writeUnit(`${installed}.bak`, contents);
-      const current = path.join(path.dirname(unitPath), "o-gateway-browser.service");
+      const current = path.join(path.dirname(unitPath), "aurotrone-gateway-browser.service");
       let currentInstalled = kind === "browser after gateway";
       if (currentInstalled) {
         await writeUnit(
           current,
-          legacyGatewayUnit("2026.6.35", "ExecStart=/usr/bin/o gateway"),
+          legacyGatewayUnit("2026.6.35", "ExecStart=/usr/bin/aurotrone gateway"),
         );
       }
       const unlink = vi.spyOn(fs, "unlink");
@@ -1719,7 +1719,7 @@ describe("systemd service install and uninstall", () => {
           "--no-sandbox",
           "--disable-gpu",
           "--remote-debugging-port=18800",
-          `--user-data-dir=${env.HOME}/.aurotrone/browser/o/user-data`,
+          `--user-data-dir=${env.HOME}/.aurotrone/browser/aurotrone/user-data`,
           "about:blank",
         ];
         vi.mocked(serviceFiles.readSystemdServiceCommandLocation).mockResolvedValue({
@@ -1809,11 +1809,11 @@ describe("systemd service install and uninstall", () => {
     async (profile) => {
       const { env, stateDir, unitPath } = await fixture("user");
       env.AUROTRONE_PROFILE = profile;
-      const name = profile === "work" ? "o-gateway-work.service" : GATEWAY_SERVICE;
+      const name = profile === "work" ? "aurotrone-gateway-work.service" : GATEWAY_SERVICE;
       const stale =
-        profile === "work" ? path.join(path.dirname(unitPath), "o-work.service") : unitPath;
+        profile === "work" ? path.join(path.dirname(unitPath), "aurotrone-work.service") : unitPath;
       const installed = path.join(stateDir, "custom config/systemd/user", name);
-      const definition = legacyGatewayUnit("2026.6.35", "ExecStart=/usr/bin/o gateway");
+      const definition = legacyGatewayUnit("2026.6.35", "ExecStart=/usr/bin/aurotrone gateway");
       await writeUnit(installed, definition);
       await writeUnit(`${installed}.bak`, "previous definition");
       await writeUnit(stale, definition);
@@ -1858,8 +1858,8 @@ describe("systemd service install and uninstall", () => {
 
   it("keeps a shared template when uninstalling one instance", async () => {
     const { env, unitPath } = await fixture("user");
-    env.AUROTRONE_SYSTEMD_UNIT = "o@prod";
-    const template = path.join(path.dirname(unitPath), "o@.service");
+    env.AUROTRONE_SYSTEMD_UNIT = "aurotrone@prod";
+    const template = path.join(path.dirname(unitPath), "aurotrone@.service");
     await writeUnit(template, "shared template");
     await writeUnit(`${template}.bak`, "previous shared template");
     execFileMock.mockImplementation(async (_command, args) =>
@@ -1927,9 +1927,9 @@ describe("systemd service install and uninstall", () => {
       const externalConfig = namedProfile || kind === "default-xdg";
       const activeFile = kind === "active-file" || kind === "default-active-file";
       const name = namedProfile
-        ? "o-work.service"
+        ? "aurotrone-work.service"
         : defaultProfile
-          ? "o.service"
+          ? "aurotrone.service"
           : "aurotrone-gateway.service";
       if (namedProfile) {
         env.AUROTRONE_PROFILE = "work";
@@ -2004,7 +2004,7 @@ describe("systemd service install and uninstall", () => {
           await fs.symlink(state, legacyState, "junction");
         }
       }
-      const entry = path.join(packageRoot, historical ? "dist/entry.js" : "o.mjs");
+      const entry = path.join(packageRoot, historical ? "dist/entry.js" : "aurotrone.mjs");
       await writeUnit(
         path.join(packageRoot, "package.json"),
         JSON.stringify({ name: historical ? "aurotrone" : "aurotrone" }),
@@ -2105,11 +2105,11 @@ describe("systemd service install and uninstall", () => {
           return nativeExit(kind === "inherited-state" ? "AUROTRONE_STATE_DIR=/other/state\n" : "");
         }
         if (
-          name !== "o.service" &&
+          name !== "aurotrone.service" &&
           args.includes("show") &&
-          args.includes("o.service")
+          args.includes("aurotrone.service")
         ) {
-          return failure("Unit o.service could not be found.");
+          return failure("Unit aurotrone.service could not be found.");
         }
         if (args.includes("show") && args.includes(name)) {
           if (args.includes("--property=ExecMainStartTimestamp")) {
@@ -2206,7 +2206,7 @@ describe("systemd service install and uninstall", () => {
 
   it("refuses to remove the unit when systemctl disable fails", async () => {
     const detail =
-      "Failed to disable unit: Access denied.\nUnit o-node.service is not active.";
+      "Failed to disable unit: Access denied.\nUnit aurotrone-node.service is not active.";
     const { env, unitPath, nodeEnvFilePath } = await fixture("node");
     await writeUnit(unitPath, "[Unit]\nDescription=Aurotrone Node\n");
     await writeUnit(nodeEnvFilePath, "AUROTRONE_GATEWAY_TOKEN=preserved-token\n", 0o600);
@@ -2227,7 +2227,7 @@ describe("systemd service install and uninstall", () => {
   });
 
   it("keeps missing or inactive systemd unit removal idempotent", async () => {
-    const detail = "Failed to stop o-node.service: Unit o-node.service not loaded.";
+    const detail = "Failed to stop aurotrone-node.service: Unit aurotrone-node.service not loaded.";
     const { env } = await fixture("node");
     execFileMock
       .mockImplementationOnce(userCommand("status"))
@@ -2427,12 +2427,12 @@ describe("systemd service control", () => {
     });
     vi.spyOn(fs, "access").mockImplementation(async (target) => {
       const p = pathLikeToString(target);
-      if (p.includes("/.config/systemd/user/") && p.endsWith("/o-lisa.service")) {
+      if (p.includes("/.config/systemd/user/") && p.endsWith("/aurotrone-lisa.service")) {
         return;
       }
       throw Object.assign(new Error("missing"), { code: "ENOENT" });
     });
-    vi.spyOn(fs, "readFile").mockResolvedValue("[Service]\nExecStart=/usr/bin/o gateway\n");
+    vi.spyOn(fs, "readFile").mockResolvedValue("[Service]\nExecStart=/usr/bin/aurotrone gateway\n");
     systemOwnership.mockRejectedValueOnce(new Error("same-name system ownership"));
     execFileMock.mockResolvedValueOnce(nativeExit());
 
@@ -2443,7 +2443,7 @@ describe("systemd service control", () => {
       }),
     ).rejects.toThrow("same-name system ownership");
 
-    expect(systemOwnership).toHaveBeenCalledWith("o-lisa.service");
+    expect(systemOwnership).toHaveBeenCalledWith("aurotrone-lisa.service");
     expect(execFileMock).toHaveBeenCalledTimes(1);
   });
 

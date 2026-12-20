@@ -1,7 +1,7 @@
-import { listAgentIds } from "o/plugin-sdk/agent-scope-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
-import { sessionCatalogAdoptedSourceKey } from "o/plugin-sdk/session-catalog";
+import { listAgentIds } from "aurotrone/plugin-sdk/agent-scope-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+import { sessionCatalogAdoptedSourceKey } from "aurotrone/plugin-sdk/session-catalog";
 import {
   sessionBindingIdentity,
   type CodexAppServerBindingStore,
@@ -15,7 +15,7 @@ import type { CodexSessionCatalogControl } from "./session-catalog-types.js";
 async function assertNoPendingSupervisionBranch(params: {
   agentId: string;
   bindingStore: CodexAppServerBindingStore;
-  config: OConfig;
+  config: AurotroneConfig;
   runtime: PluginRuntime;
   threadId: string;
   sourceHomeId?: string;
@@ -69,7 +69,7 @@ async function assertNoPendingSupervisionBranch(params: {
 export async function archiveLocalCodexSession(params: {
   agentId: string;
   bindingStore: CodexAppServerBindingStore;
-  config: OConfig;
+  config: AurotroneConfig;
   control: CodexSessionCatalogControl;
   runtime: PluginRuntime;
   threadId: string;

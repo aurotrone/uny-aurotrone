@@ -3,7 +3,7 @@ import {
   recordReplyUsageState,
 } from "../auto-reply/reply/reply-usage-state.js";
 import type { SessionEntry as StoredSessionEntry } from "../config/sessions.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { emitTrustedDiagnosticEvent, isDiagnosticsEnabled } from "../infra/diagnostic-events.js";
 import type { Model } from "../llm/types.js";
 import { resolveModelCostConfig } from "../model-catalog/usage-pricing.js";
@@ -46,7 +46,7 @@ import type { SessionForkRequester } from "./session-fork-requester.js";
 import { hasBillableUsage, toDiagnosticUsage, type NormalizedUsage } from "./usage.js";
 
 export async function prepareSideForkRuntimeAuth(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   model: Model;
   agentId?: string;
   agentDir: string;

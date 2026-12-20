@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-  type OAgentDatabase,
-} from "../../state/o-agent-db.js";
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+  type AurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import { appendTranscriptEvent } from "./session-accessor.js";
@@ -58,7 +58,7 @@ function expectEvents(
 const REGRESSION_SQLITE_VARIABLE_LIMIT = 64;
 
 function enforceSqliteVariableLimit(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   limit = REGRESSION_SQLITE_VARIABLE_LIMIT,
 ): void {
   const nativeDb = requireNativeSqliteDatabase(database.db);
@@ -81,7 +81,7 @@ describe("SQLite transcript history events", () => {
     persistHistory(scope, messages);
   const anchor = (messageId: string, maxMessages = 10) =>
     readSessionTranscriptHistoryAnchorPage(scope, { messageId, maxMessages });
-  const openDatabase = () => openOAgentDatabase({ agentId: scope.agentId, env: scope.env });
+  const openDatabase = () => openAurotroneAgentDatabase({ agentId: scope.agentId, env: scope.env });
   const recent = (maxMessages: number, maxBytes = 65_536, maxLines = maxMessages) =>
     readRecentSessionTranscriptHistoryEvents(scope, { maxMessages, maxBytes, maxLines });
   const historyPage = (offset: number, maxMessages: number, maxBytes?: number) =>
@@ -193,7 +193,7 @@ describe("SQLite transcript history events", () => {
           };
         }),
       ]);
-      runOAgentWriteTransaction(
+      runAurotroneAgentWriteTransaction(
         (database) => {
           clearHistoryNavigation(database, scope.sessionId);
           if (legacy) {

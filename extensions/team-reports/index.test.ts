@@ -2,14 +2,14 @@ import fs from "node:fs";
 import paths from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import type {
-  OConfig,
-  OPluginApi,
-  OPluginServiceContextV2,
-} from "o/plugin-sdk/plugin-entry";
-import { createTestPluginServiceScheduler } from "o/plugin-sdk/plugin-test-api";
-import { capturePluginRegistration } from "o/plugin-sdk/plugin-test-runtime";
-import { resolveRuntimeWorkerUrl } from "o/plugin-sdk/process-runtime";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+  AurotroneConfig,
+  AurotronePluginApi,
+  AurotronePluginServiceContextV2,
+} from "aurotrone/plugin-sdk/plugin-entry";
+import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
+import { capturePluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { resolveRuntimeWorkerUrl } from "aurotrone/plugin-sdk/process-runtime";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { reportDocument } from "./src/reports-data.test-support.js";
 import { teamReportsSqliteBackendEntrypoint } from "./src/sqlite-backend-entrypoint.test-support.js";
@@ -52,7 +52,7 @@ function captureReports(
   runtimeSource = fileURLToPath(new URL("./index.ts", import.meta.url)),
   enabled?: boolean,
 ) {
-  const runtimeConfig: OConfig = {
+  const runtimeConfig: AurotroneConfig = {
     plugins: {
       entries: {
         "team-reports": { enabled: true, config: { ...pluginConfig, schedule: { enabled } } },
@@ -61,9 +61,9 @@ function captureReports(
   };
   const scheduler = createTestPluginServiceScheduler();
   onTestFinished(() => scheduler.stop());
-  const registerService = vi.fn<OPluginApi["registerService"]>();
-  const registerHttpRoute = vi.fn<OPluginApi["registerHttpRoute"]>();
-  const registerGatewayMethod = vi.fn<OPluginApi["registerGatewayMethod"]>();
+  const registerService = vi.fn<AurotronePluginApi["registerService"]>();
+  const registerHttpRoute = vi.fn<AurotronePluginApi["registerHttpRoute"]>();
+  const registerGatewayMethod = vi.fn<AurotronePluginApi["registerGatewayMethod"]>();
   const captured = capturePluginRegistration({
     id: plugin.id,
     config: runtimeConfig,
@@ -97,7 +97,7 @@ function captureReports(
       scheduler,
       logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
       serviceHealth: { reportFailure: vi.fn(), clearFailure: vi.fn() },
-    } satisfies OPluginServiceContextV2,
+    } satisfies AurotronePluginServiceContextV2,
     routes: registerHttpRoute.mock.calls.map(([route]) => route),
     methods: registerGatewayMethod.mock.calls,
   };

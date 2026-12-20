@@ -50,7 +50,7 @@ export function readMockSessionCacheTtlTimestamp(
   const calls = sessionManager.appendCustomEntryAsync?.mock?.calls ?? [];
   for (let index = calls.length - 1; index >= 0; index -= 1) {
     const [customType, data] = calls[index] ?? [];
-    if (customType !== "o.cache-ttl") {
+    if (customType !== "aurotrone.cache-ttl") {
       continue;
     }
     const entry = asOptionalObjectRecord(data);

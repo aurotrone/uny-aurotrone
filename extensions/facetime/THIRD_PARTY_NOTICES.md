@@ -1,7 +1,7 @@
 # Third-party notices
 
 Aurotrone FaceTime is MIT licensed. Native helper source and its adapted
-third-party notices live in `o/o-facetime`, which owns the signed
+third-party notices live in `the upstream base project`, which owns the signed
 and notarized binary release.
 
 ## BlackHole source used for local driver builds

@@ -259,7 +259,7 @@ describe("secret egress proxy", () => {
     resolveSentinel.mockClear();
     auditEvents = [];
     originRequests = [];
-    caDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-egress-proxy-test-"));
+    caDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-egress-proxy-test-"));
     tempDirs.push(caDir);
     if (seed) {
       copyInitialCa(seed.dir, caDir);
@@ -282,7 +282,7 @@ describe("secret egress proxy", () => {
     httpPort = await listen(createServer(recordOrigin));
     proxyEnv = proxy.registerProcess().env;
     if (!seed) {
-      const dir = seedDirs.make("o-egress-proxy-seed-");
+      const dir = seedDirs.make("aurotrone-egress-proxy-seed-");
       try {
         copyInitialCa(caDir, dir);
         seed = { dir, leaf: { cert: Buffer.from(leaf.cert), key: Buffer.from(leaf.key) } };

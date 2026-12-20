@@ -1,7 +1,7 @@
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 /// Run `swift test -c release` from this directory.
 /// Measures the shared history projection, not SwiftUI layout, network latency, or the number of view callbacks.
@@ -49,17 +49,17 @@ struct ChatHistoryProjectionBenchmarkTests {
     }
 
     private static func measure(
-        messages: [OChatMessage],
+        messages: [AurotroneChatMessage],
         prefixes: [String],
         useMemo: Bool,
         expected: inout Presentation?) throws -> Sample
     {
-        let model = OChatViewModel(sessionKey: "main", transport: BenchmarkTransport())
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: BenchmarkTransport())
         defer { model.detachTransport() }
         model.replaceMessages(messages)
         model.adoptRun(runId: Self.runID, bufferedText: "")
         let history = useMemo ? Presentation.History() : nil
-        let options: OChatDisplayOptions = [.toolActivity]
+        let options: AurotroneChatDisplayOptions = [.toolActivity]
         var sample = Sample()
 
         for (index, prefix) in prefixes.enumerated() {
@@ -100,10 +100,10 @@ struct ChatHistoryProjectionBenchmarkTests {
         return sample
     }
 
-    private static func makeHistory() -> [OChatMessage] {
-        var messages: [OChatMessage] = []
+    private static func makeHistory() -> [AurotroneChatMessage] {
+        var messages: [AurotroneChatMessage] = []
         func append(
-            _ run: String, _ role: String, _ block: OChatMessageContent,
+            _ run: String, _ role: String, _ block: AurotroneChatMessageContent,
             phase: String? = nil, resultFor: String? = nil)
         {
             let index = messages.count
@@ -136,8 +136,8 @@ struct ChatHistoryProjectionBenchmarkTests {
     }
 }
 
-private struct BenchmarkTransport: OChatTransport {
-    func requestHistory(sessionKey: String) async throws -> OChatHistoryPayload {
+private struct BenchmarkTransport: AurotroneChatTransport {
+    func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
         .init(sessionKey: sessionKey, sessionId: nil, messages: [], thinkingLevel: nil)
     }
 
@@ -146,7 +146,7 @@ private struct BenchmarkTransport: OChatTransport {
         message: String,
         thinking: String,
         idempotencyKey: String,
-        attachments: [OChatAttachmentPayload]) async throws -> OChatSendResponse
+        attachments: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
     {
         .init(runId: idempotencyKey, status: "started")
     }
@@ -155,7 +155,7 @@ private struct BenchmarkTransport: OChatTransport {
         true
     }
 
-    func events() -> AsyncStream<OChatTransportEvent> {
+    func events() -> AsyncStream<AurotroneChatTransportEvent> {
         AsyncStream { $0.finish() }
     }
 }

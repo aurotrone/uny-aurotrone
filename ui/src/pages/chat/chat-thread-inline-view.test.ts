@@ -36,7 +36,7 @@ const liveResult = (id: string, timestamp: number, runId = "run") => ({
 });
 const savedResult = (id: string, timestamp: number) => ({
   ...result(id, timestamp),
-  __o: { id: "saved-" + id, runId: "run" },
+  __aurotrone: { id: "saved-" + id, runId: "run" },
 });
 function inlineRows(props: Props) {
   return buildChatItems(createProps({ showToolCalls: false, ...props }))
@@ -131,7 +131,7 @@ it("keeps reused call IDs distinct across runs and stable on settlement", () => 
   const persisted = ["run-a", "run-b"].map((runId) =>
     Object.assign(result(callId, 10), {
       runId: "stale-envelope",
-      __o: { id: "saved-" + runId, runId },
+      __aurotrone: { id: "saved-" + runId, runId },
     }),
   );
   const settled = inlineRows({ ...props, messages: [...persisted, persisted[0]] });
@@ -154,14 +154,14 @@ it("preserves nested result owners instead of the enclosing owner", () => {
   };
   const content = [
     { ...nested, runId: "nested-a" },
-    { ...nested, __o: { runId: "nested-b" } },
+    { ...nested, __aurotrone: { runId: "nested-b" } },
   ];
   const rows = inlineRows({
     messages: [
       {
         role: "custom",
         timestamp: 10,
-        __o: { id: "nested-row", runId: "enclosing-run" },
+        __aurotrone: { id: "nested-row", runId: "enclosing-run" },
         content: [...content, content[0]],
       },
     ],
@@ -181,13 +181,13 @@ it.each(["id", "surface-id", "surface-message-id", "sequence", "anonymous", "cal
       Object.assign(
         result(callId, 10),
         kind === "id"
-          ? { __o: { id: "row-" + index } }
+          ? { __aurotrone: { id: "row-" + index } }
           : kind === "surface-id"
             ? { id: "row-" + index }
             : kind === "surface-message-id"
               ? { messageId: "row-" + index }
               : kind === "sequence"
-                ? { __o: { seq: index } }
+                ? { __aurotrone: { seq: index } }
                 : kind === "call-id-alias"
                   ? { id: callId }
                   : {},
@@ -204,7 +204,7 @@ it.each(["id", "surface-id", "surface-message-id", "sequence", "anonymous", "cal
     ).toEqual(keys(rows));
     if (kind === "surface-id" || kind === "surface-message-id") {
       const settled = [1, 2].map((index) =>
-        Object.assign(result(callId, 10), { __o: { id: "row-" + index } }),
+        Object.assign(result(callId, 10), { __aurotrone: { id: "row-" + index } }),
       );
       expect(keys(inlineRows({ ...props, messages: settled }))).toEqual(keys(rows));
     }

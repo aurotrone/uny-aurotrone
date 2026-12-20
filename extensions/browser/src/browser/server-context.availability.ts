@@ -29,10 +29,10 @@ import {
   isChromeCdpOwnedByPid,
   isChromeCdpReady,
   isChromeReachable,
-  launchOChrome,
+  launchAurotroneChrome,
   ManagedChromeCleanupError,
   type RunningChrome,
-  stopOChrome,
+  stopAurotroneChrome,
 } from "./chrome.js";
 import { isLocalManagedProfile, type ResolvedBrowserProfile } from "./config.js";
 import { BROWSER_STARTUP_TIMEOUT_MS } from "./constants.js";
@@ -326,7 +326,7 @@ export function createProfileAvailability({
 
   const stopExactRunning = async (running: RunningChrome) => {
     try {
-      await stopOChrome(running);
+      await stopAurotroneChrome(running);
       releaseProfileHandle(runtime, running);
     } catch (err) {
       actor.blockedReason = "managed Chrome cleanup failed";
@@ -436,7 +436,7 @@ export function createProfileAvailability({
   ) => {
     assertManagedLaunchNotCoolingDown(profile.name, runtime);
     try {
-      return await launchOChrome(current.resolved, profile, {
+      return await launchAurotroneChrome(current.resolved, profile, {
         ...(typeof options?.headless === "boolean" ? { headlessOverride: options.headless } : {}),
         signal,
       });
@@ -623,7 +623,7 @@ export function createProfileAvailability({
 
     const detail = await describeCdpFailure(PROFILE_ATTACH_RETRY_TIMEOUT_MS, signal);
     throw new BrowserProfileUnavailableError(
-      `Port ${profile.cdpPort} is in use for profile "${profile.name}" but not by o. ` +
+      `Port ${profile.cdpPort} is in use for profile "${profile.name}" but not by aurotrone. ` +
         `${formatLocalPortOwnershipHint(profile)} ${detail}`,
     );
   };

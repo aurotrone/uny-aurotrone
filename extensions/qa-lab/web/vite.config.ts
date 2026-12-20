@@ -6,15 +6,15 @@ export default defineConfig({
   base: "./",
   resolve: {
     alias: {
-      "o/plugin-sdk/error-runtime": path.resolve(
+      "aurotrone/plugin-sdk/error-runtime": path.resolve(
         import.meta.dirname,
         "../../../packages/normalization-core/src/browser-error-runtime.ts",
       ),
-      "o/plugin-sdk/text-utility-runtime": path.resolve(
+      "aurotrone/plugin-sdk/text-utility-runtime": path.resolve(
         import.meta.dirname,
         "../../../packages/normalization-core/src/utf16-slice.ts",
       ),
-      "o/plugin-sdk/time-runtime": path.resolve(
+      "aurotrone/plugin-sdk/time-runtime": path.resolve(
         import.meta.dirname,
         "../../../packages/plugin-sdk/src/time-runtime.ts",
       ),

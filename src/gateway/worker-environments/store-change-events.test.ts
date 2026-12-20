@@ -3,8 +3,8 @@ import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import * as operationAdmission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { useStateDatabaseTempDirs } from "../../test-utils/state-database-temp-dirs.js";
 import {
   identifiedClient,
@@ -31,10 +31,10 @@ const subscribe = (listener: Parameters<typeof sessionChanges.subscribe>[0]) =>
 it.each(["reopen", "reconcile", "revoke"] as const)(
   "keeps session lists resident after a no-op %s",
   async (operation) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const clock = vi.spyOn(Date, "now").mockReturnValue(10_000);
       onTestFinished(() => clock.mockRestore());
-      const database = openOStateDatabase();
+      const database = openAurotroneStateDatabase();
       const store = await createWorkerEnvironmentStore({ database, now: () => 1_000 });
       const environmentId = "worker-unchanged";
       const { seedBootstrapping } = createEnvironmentStoreFixture({
@@ -76,12 +76,12 @@ it.each(["reopen", "reconcile", "revoke"] as const)(
 );
 
 describe("worker store session change publications", () => {
-  let database: ReturnType<typeof openOStateDatabase>;
+  let database: ReturnType<typeof openAurotroneStateDatabase>;
   const tempDirs = useStateDatabaseTempDirs();
 
   beforeEach(() => {
-    const root = tempDirs.make("o-worker-store-changes-");
-    database = openOStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+    const root = tempDirs.make("aurotrone-worker-store-changes-");
+    database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
   });
 
   it("publishes committed environment changes and discards rolled-back writes", async () => {
@@ -161,7 +161,7 @@ describe("worker store session change publications", () => {
         ]);
       }
     });
-    const ref = "refs/o/worker-results/pending-row-change";
+    const ref = "refs/aurotrone/worker-results/pending-row-change";
     let current = true;
     const assertCurrent = () => {
       if (!current) {

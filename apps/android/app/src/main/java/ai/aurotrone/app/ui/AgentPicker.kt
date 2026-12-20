@@ -1,10 +1,10 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.GatewayAgentSummary
-import ai.o.app.selectableAgents
-import ai.o.app.ui.design.AuroAgentAvatar
-import ai.o.app.ui.design.AuroTheme
-import ai.o.app.ui.design.agentAvatarSource
+import ai.aurotrone.app.GatewayAgentSummary
+import ai.aurotrone.app.selectableAgents
+import ai.aurotrone.app.ui.design.AuroAgentAvatar
+import ai.aurotrone.app.ui.design.AuroTheme
+import ai.aurotrone.app.ui.design.agentAvatarSource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box

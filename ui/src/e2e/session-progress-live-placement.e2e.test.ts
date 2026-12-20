@@ -279,7 +279,7 @@ suite.define(() => {
         await expect.poll(() => gateway.getRequests("progressCard.get")).toHaveLength(1);
         await openChatDetails(page);
 
-        const visiblePane = page.locator("o-chat-pane.chat-pane-cache__pane--visible");
+        const visiblePane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--visible");
         expect(await visiblePane.locator('[data-progress-card-placement="composer"]').count()).toBe(
           0,
         );

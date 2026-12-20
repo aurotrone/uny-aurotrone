@@ -5,14 +5,14 @@ import {
 } from "../config/sessions/session-accessor.sqlite-scope.js";
 import { createSessionWorkerExecutionSource } from "../config/sessions/session-worker-execution-source.js";
 import type { InternalSessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   getGatewayRestartDrainSignal,
   getGatewayShutdownCleanupSignal,
 } from "../process/gateway-work-admission.js";
-import { isIncognitoOAgentSqlitePath } from "../state/o-agent-db.paths.js";
-import { captureOAgentDatabaseExecutionAsync } from "../state/o-agent-execution.js";
-import { runOAgentWorkerWrite } from "../state/o-agent-write-admission.js";
+import { isIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { captureAurotroneAgentDatabaseExecutionAsync } from "../state/aurotrone-agent-execution.js";
+import { runAurotroneAgentWorkerWrite } from "../state/aurotrone-agent-write-admission.js";
 import { readSessionFallbackModel } from "../status/session-fallback-model.js";
 import type { SessionRowTranscriptReadParams } from "./session-row-transcript-backfill.types.js";
 import type {
@@ -25,7 +25,7 @@ type BackfillParams = SessionRowTranscriptReadParams & {
     InternalSessionEntry,
     "sessionId" | "updatedAt" | "status" | "lastRunId" | "fallbackNotice"
   >;
-  model?: { selectedProvider: string; selectedModel: string; config?: OConfig };
+  model?: { selectedProvider: string; selectedModel: string; config?: AurotroneConfig };
 };
 
 export function presentSessionRowTranscriptFields(
@@ -77,10 +77,10 @@ export async function backfillSessionRowTranscriptFields(params: BackfillParams)
       agentId: params.storeAgentId ?? params.agentId,
     }),
   );
-  if (options.path && isIncognitoOAgentSqlitePath(options.path, options)) {
+  if (options.path && isIncognitoAurotroneAgentSqlitePath(options.path, options)) {
     return undefined;
   }
-  const captured = captureOAgentDatabaseExecutionAsync(options).then(
+  const captured = captureAurotroneAgentDatabaseExecutionAsync(options).then(
     (execution) => ok(execution),
     (error: unknown) => err<never, unknown>(error),
   );
@@ -89,7 +89,7 @@ export async function backfillSessionRowTranscriptFields(params: BackfillParams)
     "Session row backfill retired",
   );
   try {
-    const fields = await runOAgentWorkerWrite(
+    const fields = await runAurotroneAgentWorkerWrite(
       options,
       async () => {
         const acquired = await captured;

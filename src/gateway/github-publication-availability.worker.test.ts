@@ -15,8 +15,8 @@ import { memorySessionActorOwners } from "../config/sessions/session-actor-memor
 import { runWithSessionActorStorage } from "../config/sessions/session-actor-storage-binding.js";
 import { readSessionActorStorageResult } from "../config/sessions/session-actor-storage-result.js";
 import type { withSessionEntryReadOnlyInWorker } from "../config/sessions/session-entry-read-runtime.js";
-import { resolveIncognitoOAgentSqlitePath } from "../state/o-agent-db.paths.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
@@ -175,7 +175,7 @@ const worktree: ManagedWorktreeRecord = {
   path: "/synthetic/publication",
   repoRoot: "/synthetic/repo",
   repoFingerprint: "synthetic-fingerprint",
-  branch: "o/publication",
+  branch: "aurotrone/publication",
   baseRef: "main",
   ownerKind: "session",
   ownerId: session.sessionKey,
@@ -206,7 +206,7 @@ async function memoryFixture(sessionKey: string, activeWriterRunId?: string) {
   const authority = { assertCurrent() {}, authorize() {} };
   const location = {
     agentId: selected.agentId,
-    path: resolveIncognitoOAgentSqlitePath({ agentId: selected.agentId }),
+    path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: selected.agentId }),
   };
   const owner = memorySessionActorOwners.get(location);
   const actor = await owner.acquire(
@@ -255,7 +255,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
 });
@@ -279,8 +279,8 @@ it.each([true, false])(
 );
 
 it("rejects an unbound session without dispatching a worktree read", async () => {
-  const worker = await import("../state/o-state-worker-store.js");
-  const execute = vi.spyOn(worker, "executeOStateWorker");
+  const worker = await import("../state/aurotrone-state-worker-store.js");
+  const execute = vi.spyOn(worker, "executeAurotroneStateWorker");
   setWorktree(undefined);
   expect(await prepareGitHubPublicationAvailability(session)).toBe(false);
   expect(execute).not.toHaveBeenCalled();
@@ -334,7 +334,7 @@ it("keeps an admitted stored main alias under its canonical publication owner", 
     ...worktree,
     id: "publication-global-worktree",
     path: "/synthetic/global-publication",
-    branch: "o/global-publication",
+    branch: "aurotrone/global-publication",
     ownerId: "global",
   };
   await insertRegistryWorktree(process.env, aliasWorktree);

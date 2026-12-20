@@ -52,7 +52,7 @@ cloudflared access curl https://gateway.example.com/api/v1/beam/sessions \
   --data-binary @sanitized-beam.json
 ```
 
-The `beam` skill in [o/agent-skills](https://github.com/o/agent-skills) handles transcript discovery, redaction, Cloudflare Access login, and upload for Claude Code and Codex.
+The `beam` skill in [aurotrone/agent-skills](https://github.com/aurotrone/agent-skills) handles transcript discovery, redaction, Cloudflare Access login, and upload for Claude Code and Codex.
 
 ## Request
 
@@ -109,7 +109,7 @@ Send the reviewed v2 JSON bytes with `PUT /api/v2/beam/snapshots/{beamId}` and a
 
 Keep the UUID and original bytes when you retry. A changed body or precondition with the same UUID returns a conflict. The receiver keeps up to 10,000 write receipts for seven days, and a restricted Visitor can hold 400. At that limit, wait for the seconds in `Retry-After` and retry with the same UUID. Both API versions share the same per-IP upload limits.
 
-If a precondition fails, inspect the current head; a v1 write may have superseded your revision. Speaker labels in a packet confer no Gateway identity. See the [Beam packet schema and validator](https://github.com/o/beam/tree/a4272c5bde4e52cdf87a1534447a6b98f3fb4a7b/schema).
+If a precondition fails, inspect the current head; a v1 write may have superseded your revision. Speaker labels in a packet confer no Gateway identity. See the [Beam packet schema and validator](https://github.com/aurotrone/beam/tree/a4272c5bde4e52cdf87a1534447a6b98f3fb4a7b/schema).
 
 ### Release the reviewed revision
 

@@ -1,27 +1,27 @@
 #if os(macOS)
 import Foundation
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @MainActor
 struct ChatCommandPaletteTests {
-    private let agents: [OChatAgentChoice] = [
+    private let agents: [AurotroneChatAgentChoice] = [
         .init(id: "research", name: "Research Assistant", emoji: "🔎"),
         .init(id: "writing", name: "Writer"),
     ]
 
-    private func entry(_ key: String, title: String, updatedAt: Double = 1) -> OChatSessionEntry {
-        var row = OChatSessionEntry(key: key)
+    private func entry(_ key: String, title: String, updatedAt: Double = 1) -> AurotroneChatSessionEntry {
+        var row = AurotroneChatSessionEntry(key: key)
         row.label = title
         row.updatedAt = updatedAt
         return row
     }
 
     private func items(
-        _ rows: [OChatSessionEntry],
-        remote: [OChatSessionEntry] = [],
+        _ rows: [AurotroneChatSessionEntry],
+        remote: [AurotroneChatSessionEntry] = [],
         query: String = "",
-        preview: (OChatSessionEntry) -> String? = { _ in nil }) -> [ChatCommandPaletteItem]
+        preview: (AurotroneChatSessionEntry) -> String? = { _ in nil }) -> [ChatCommandPaletteItem]
     {
         ChatCommandPaletteModel.items(
             agents: self.agents,
@@ -36,7 +36,7 @@ struct ChatCommandPaletteTests {
             preview: preview)
     }
 
-    private func threads(_ items: [ChatCommandPaletteItem]) -> [OChatSessionEntry] {
+    private func threads(_ items: [ChatCommandPaletteItem]) -> [AurotroneChatSessionEntry] {
         items.compactMap {
             if case let .thread(node) = $0 {
                 node.session

@@ -13,7 +13,7 @@ import { createBashSandboxConfig } from "../../agents/bash-tools.shared.js";
 import { resolveSandboxRuntimeStatusAsync } from "../../agents/sandbox/runtime-status.js";
 import { isCommandFlagEnabled } from "../../config/commands.flags.js";
 import type { SessionEntry } from "../../config/sessions.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { logVerbose } from "../../globals.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { setReplyPayloadMetadata } from "../reply-payload.js";
@@ -103,7 +103,7 @@ function getScopedSession(scopeKey: string, sessionId: string) {
 
 export async function handleBashChatCommand(params: {
   ctx: MsgContext;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId?: string;
   sessionKey: string;
   sessionEntry?: SessionEntry;
@@ -116,7 +116,7 @@ export async function handleBashChatCommand(params: {
     return buildDisabledCommandReply({
       label: "bash",
       configKey: "bash",
-      docsUrl: "https://docs.o.ai/tools/slash-commands#configuration",
+      docsUrl: "https://docs.aurotrone.ai/tools/slash-commands#configuration",
     });
   }
 

@@ -193,7 +193,7 @@ export function launchableCompilerPath(executable: string) {
   if (!shortPath) {
     const link = path.join(
       os.tmpdir(),
-      `o-tsc-${process.pid}-${launchableCompilerPaths.size}`,
+      `aurotrone-tsc-${process.pid}-${launchableCompilerPaths.size}`,
     );
     fs.rmSync(link, { force: true });
     fs.symlinkSync(path.dirname(executable.slice(4)), link, "junction");

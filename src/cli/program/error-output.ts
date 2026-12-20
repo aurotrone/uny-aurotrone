@@ -84,7 +84,7 @@ function formatHelpHint(argv: string[] | undefined, options?: { commandPath?: st
 }
 
 function formatCliMachineOutput(humanOutput: string): string {
-  const docs = `Docs: ${formatDocsLink("/cli", "docs.o.ai/cli", { force: false })}`;
+  const docs = `Docs: ${formatDocsLink("/cli", "docs.aurotrone.ai/cli", { force: false })}`;
   return stripAnsi(humanOutput).replace(/^Docs:.*$/mu, docs);
 }
 
@@ -107,7 +107,7 @@ function formatCliUnknownCommandOutput(
     hasParentCommand
       ? undefined
       : `${theme.muted("Plugin command?")} ${theme.command(formatCliCommand("aurotrone plugins list"))}`,
-    `${theme.muted("Docs:")} ${formatDocsLink("/cli", "docs.o.ai/cli")}`,
+    `${theme.muted("Docs:")} ${formatDocsLink("/cli", "docs.aurotrone.ai/cli")}`,
   );
 }
 

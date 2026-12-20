@@ -59,7 +59,7 @@ vi.mock("../../infra/restart-sentinel.js", async (importOriginal) => ({
 // mock-isolation: Record restart requests without scheduling or restarting a real Gateway.
 vi.mock("../../infra/restart.js", () => ({
   scheduleGatewayRestart: mocks.schedule,
-  triggerORestart: mocks.trigger,
+  triggerAurotroneRestart: mocks.trigger,
 }));
 
 const { handleRestartCommand } = await import("./commands-session.js");

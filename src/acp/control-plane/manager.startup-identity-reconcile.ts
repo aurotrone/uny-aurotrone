@@ -3,7 +3,7 @@ import {
   isSessionIdentityPending,
   resolveSessionIdentityFromMeta,
 } from "@aurotrone/acp-core/runtime/session-identity";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { logVerbose } from "../../globals.js";
 import type {
   AcpSessionManagerDeps,
@@ -16,7 +16,7 @@ import type {
 import { assertCurrentAcpActor, resolveAcpSessionTarget } from "./manager.utils.js";
 
 export async function runManagerStartupIdentityReconcile(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   deps: Pick<AcpSessionManagerDeps, "listAcpSessions">;
   withSessionActor: WithManagerSessionActor;
   resolveSession: ResolveManagerSessionAsync;

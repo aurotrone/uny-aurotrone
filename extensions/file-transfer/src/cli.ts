@@ -4,9 +4,9 @@ import type { Command } from "commander";
 import {
   mutateConfigFile,
   readConfigFileSnapshotForWrite,
-} from "o/plugin-sdk/config-mutation";
-import { createClackPrompter } from "o/plugin-sdk/setup-runtime";
-import { asNullableRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/config-mutation";
+import { createClackPrompter } from "aurotrone/plugin-sdk/setup-runtime";
+import { asNullableRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   applyApprovalMigration,
   listLegacyApprovalItems,

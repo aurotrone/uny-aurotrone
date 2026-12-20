@@ -1,5 +1,5 @@
 import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
-import type { LeaseHeartbeatCarrier } from "./o-state-lease-heartbeat-carrier.js";
+import type { LeaseHeartbeatCarrier } from "./aurotrone-state-lease-heartbeat-carrier.js";
 
 export type LeaseHeartbeatCleanup = {
   readonly pending: boolean;

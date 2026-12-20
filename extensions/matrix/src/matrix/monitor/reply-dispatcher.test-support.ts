@@ -1,4 +1,4 @@
-import { createTypingCallbacks } from "o/plugin-sdk/channel-outbound";
+import { createTypingCallbacks } from "aurotrone/plugin-sdk/channel-outbound";
 import { createMatrixDraftController } from "./handler-draft-controller.js";
 import { createMatrixReplyDispatcher } from "./handler-reply-dispatcher.js";
 

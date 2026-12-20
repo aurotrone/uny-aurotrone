@@ -2,8 +2,8 @@ import type { Command } from "commander";
 import {
   normalizeOptionalString,
   readStringValue,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { shortenHomePath } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { shortenHomePath } from "aurotrone/plugin-sdk/text-utility-runtime";
 import type { BrowserNetworkRequest, BrowserPageError } from "../browser/pw-session-contracts.js";
 import {
   BROWSER_TAB_REFERENCE_HELP,
@@ -110,7 +110,7 @@ export function registerBrowserDebugCommands(
     .description("Stop trace recording and write a .zip")
     .option(
       "--out <path>",
-      "Output path within aurotrone temp dir (e.g. trace.zip or /tmp/o/trace.zip)",
+      "Output path within aurotrone temp dir (e.g. trace.zip or /tmp/aurotrone/trace.zip)",
     )
     .option("--target-id <id>", BROWSER_TAB_REFERENCE_HELP)
     .action(async (opts, cmd) => {

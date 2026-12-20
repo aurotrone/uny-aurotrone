@@ -144,7 +144,7 @@ Leaving `agents.defaults.timeoutSeconds` unset gives each model attempt the 48-h
 - `compat.thinkingFormat`: OpenAI-compatible thinking payload style. Use `"together"` for Together-style `reasoning.enabled`, `"qwen"` for Qwen-style top-level `enable_thinking`, or `"qwen-chat-template"` for `chat_template_kwargs.enable_thinking` on Qwen-family backends that support request-level chat-template kwargs, such as vLLM. Aurotrone maps disabled thinking to `false` and enabled thinking to `true`. With `"qwen-chat-template"`, a selected enabled level also sends `chat_template_kwargs.reasoning_effort` when the model declares `compat.supportedReasoningEfforts`. The level is resolved against that list and `compat.reasoningEffortMap`. Turn, session, configured, and inherited explicit selections count; without a selection, the nested effort is omitted so the template keeps its own default. The logical fallback remains `medium`. Configured vLLM Qwen models expose their plugin-owned thinking controls.
 - `compat.supportedReasoningEfforts`: per-model OpenAI-compatible reasoning effort list. Include `"xhigh"` for custom endpoints that truly accept it; Aurotrone then exposes `/think xhigh` in command menus, Gateway session rows, session patch validation, agent CLI validation, and `llm-task` validation for that configured provider/model. Use `compat.reasoningEffortMap` when the backend wants a provider-specific value for an Aurotrone level.
 - `params.preserveThinking`: Z.AI-only opt-in for preserved thinking. When enabled and thinking is on, Aurotrone sends `thinking.clear_thinking: false` and replays prior `reasoning_content`; see [Z.AI thinking and preserved thinking](/providers/zai#advanced-configuration).
-- `localService`: optional provider-level process manager for local/self-hosted model servers. When the selected model belongs to that provider, Aurotrone checks `healthUrl` (or `baseUrl + "/models"`), starts `command` with `args` if the endpoint is down, waits up to `readyTimeoutMs`, then sends the model request. `command` must be an absolute path. `idleStopMs: 0` keeps the process alive until Aurotrone exits; a positive value stops the O-spawned process after that many idle milliseconds. See [Local model services](/gateway/local-model-services).
+- `localService`: optional provider-level process manager for local/self-hosted model servers. When the selected model belongs to that provider, Aurotrone checks `healthUrl` (or `baseUrl + "/models"`), starts `command` with `args` if the endpoint is down, waits up to `readyTimeoutMs`, then sends the model request. `command` must be an absolute path. `idleStopMs: 0` keeps the process alive until Aurotrone exits; a positive value stops the Aurotrone-spawned process after that many idle milliseconds. See [Local model services](/gateway/local-model-services).
 - `remote`: optional boolean that marks a provider as remote. Chat reply details omit generation speed for these providers, even when the relay reports it. Set `models.providers.<id>.remote: true` for a local relay in front of a hosted API to use the hosted idle and first-event deadlines (120 seconds by default), including the earlier 60-second idle deadline for bounded cron runs. It overrides local `baseUrl`, provider ID, `localService`, and local auth-marker hints. Absent or `false` preserves locality detection; explicit `timeoutSeconds` and run or agent budgets keep their precedence.
   Locality detection includes IPv4-mapped IPv6 addresses across the full `127/8`
   loopback range, such as `[::ffff:127.0.0.2]`; this match excludes mapped non-loopback addresses.
@@ -157,12 +157,12 @@ Leaving `agents.defaults.timeoutSeconds` unset gives each model attempt the 48-h
 Select the behavior profile for the model and runtime already chosen by normal
 model routing. Omit this key, or set `"auto"`, to keep automatic profile selection.
 A named value must be an available canonical `namespace/name` profile reference.
-For example, `"o/base"` selects the shared base profile explicitly.
+For example, `"aurotrone/base"` selects the shared base profile explicitly.
 
 ```json5
 {
   agents: {
-    defaults: { modelProfile: "o/base" },
+    defaults: { modelProfile: "aurotrone/base" },
     entries: {
       research: { modelProfile: "auto" },
     },
@@ -182,10 +182,10 @@ precedence. A missing profile or one incompatible with the selected route fails
 selection with the canonical profile error; Aurotrone does not silently fall back
 to a different profile. Changing this key applies when the next run is prepared.
 
-For embedded chat, an automatic selection can choose `o/small` when
+For embedded chat, an automatic selection can choose `aurotrone/small` when
 the selected model reports at most 20 billion total parameters and no
 stronger binding applies. A model name or the number of active experts
-alone does not establish the size. Select `o/small` explicitly to try
+alone does not establish the size. Select `aurotrone/small` explicitly to try
 the [compact presentation](/gateway/local-models#small-model-profile)
 on an embedded route without a reported total.
 

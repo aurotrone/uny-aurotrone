@@ -1,4 +1,4 @@
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import type { ProviderModelRouteSource } from "../../../plugin-sdk/provider-model-types.js";
 import {
   providerOwnsDynamicModelPreparation,
@@ -37,7 +37,7 @@ export async function loadRunAuthProfileStore(params: {
   provider: string;
   modelId: string;
   modelApi: RuntimeModel["api"];
-  config: OConfig | undefined;
+  config: AurotroneConfig | undefined;
   agentId?: string;
   agentDir: string;
   workspaceDir?: string;

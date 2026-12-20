@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { captureRuntimeConfigAsyncReader } from "../config/config.js";
 import { throwCollectedErrors } from "../infra/error-graph-internal.js";
 import { NODE_CLAUDE_SKILLS_MESSAGE_BYTES } from "../infra/node-claude-skill-protocol.js";
@@ -12,12 +12,12 @@ import {
 } from "../infra/node-commands.js";
 import { createNodeDuplexEndpoint } from "../infra/node-duplex-framing.js";
 import type { NodeWorkerCapacitySnapshot } from "../infra/node-runner-inventory.js";
-import { ensureOCliOnPath } from "../infra/path-env.js";
+import { ensureAurotroneCliOnPath } from "../infra/path-env.js";
 import { ensureTerminalUploadCleanup } from "../infra/terminal-file-upload.js";
 import { logDebug } from "../logger.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
-import type { OPluginNodeHostCommandIo } from "../plugins/types.js";
-import type { OPluginNodeHostCommandContext } from "../plugins/types.node-host.js";
+import type { AurotronePluginNodeHostCommandIo } from "../plugins/types.js";
+import type { AurotronePluginNodeHostCommandContext } from "../plugins/types.node-host.js";
 import { BoundedBuffer } from "../shared/bounded-buffer.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { NODE_DESKTOP_STREAM_COMMAND } from "../shared/node-desktop-stream.js";
@@ -117,7 +117,7 @@ const MAX_PENDING_INVOKE_INPUT_BYTES = 64 * 1024;
 declare const WORKER_DEPLOY_BUILD: boolean;
 
 function ensureNodePathEnv(): string {
-  ensureOCliOnPath();
+  ensureAurotroneCliOnPath();
   const current = process.env.PATH ?? "";
   if (current.trim()) {
     return current;
@@ -135,7 +135,7 @@ async function settleNodeHostCleanup(owners: Array<Promise<unknown> | undefined>
 }
 
 export async function prepareNodeHostRuntime(params?: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   enableAgentRuns?: boolean;
   receivesLocalMcpPolicy?: true;
@@ -401,7 +401,7 @@ export async function prepareNodeHostRuntime(params?: {
       let disconnectCleanup: Promise<void> = Promise.resolve();
       let pendingDisconnectCleanups = 0;
       let disconnectCleanupFailed = false;
-      const pluginCommandContext: OPluginNodeHostCommandContext = {
+      const pluginCommandContext: AurotronePluginNodeHostCommandContext = {
         sendNodeEvent: async (event, payload) =>
           await client.request("node.event", buildNodeEventParams(event, payload)),
         ...(workerWorkspace
@@ -596,7 +596,7 @@ export async function prepareNodeHostRuntime(params?: {
               controller.signal.addEventListener("abort", () => framedIo.close(), { once: true });
             }
             let framedInputRegistered = false;
-            const pluginCommandIo: OPluginNodeHostCommandIo | undefined =
+            const pluginCommandIo: AurotronePluginNodeHostCommandIo | undefined =
               input && progress && framedIo
                 ? {
                     signal: controller.signal,

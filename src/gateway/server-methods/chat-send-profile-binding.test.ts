@@ -218,7 +218,7 @@ it("preserves accepted native input across profile merge without adopting the re
   const runId = fixture.params.idempotencyKey;
   const { profile, merge } = bindProfile(fixture);
   fixture.client.connect.client = {
-    id: "o-macos",
+    id: "aurotrone-macos",
     version: "test",
     platform: "darwin",
     mode: "ui",

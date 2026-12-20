@@ -1,4 +1,4 @@
-import type { ModelProviderConfig } from "o/plugin-sdk/provider-model-shared";
+import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
 import type { QaThinkingLevel } from "../../qa-thinking.js";
 import type { QaTerminalRequesterSettlement } from "../mock-openai/terminal-requester-settlement.js";
 import type { MockProviderVariant } from "./mock-provider-variant.js";

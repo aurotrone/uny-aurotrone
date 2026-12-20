@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import { setImmediate } from "node:timers/promises";
 import { listAgentIds } from "../../agents/agent-scope-config.js";
 import { resolveSandboxConfigForAgent } from "../../agents/sandbox/config.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { localWorkspaceProjectionRoot } from "./local-workspace-paths.js";
 
@@ -37,7 +37,7 @@ export function requestLocalWorkspaceTemplate(
 }
 
 export async function prewarmLocalWorkspaceTemplates(params: {
-  getConfig: () => OConfig;
+  getConfig: () => AurotroneConfig;
   signal: AbortSignal;
   shouldDefer?: () => Promise<boolean>;
 }): Promise<void> {

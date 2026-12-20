@@ -11,7 +11,7 @@ import { updateGitRelease } from "../infra/update-runner-git-release.js";
 import type { UpdateRunResult } from "../infra/update-runner-types.js";
 import { ExitError } from "../runtime.js";
 import type { UpdateCommandOptions } from "./update-cli/shared.js";
-import { writeOPackageFixture } from "./update-cli/update-cli-package.test-support.js";
+import { writeAurotronePackageFixture } from "./update-cli/update-cli-package.test-support.js";
 
 const including = (object: Record<string, unknown>) =>
   expect.arrayContaining([expect.objectContaining(object)]);
@@ -142,7 +142,7 @@ export function createGitUpdateAfterMutationFixture(
     await fs.mkdir(releases, { recursive: true });
     const releasePrefix = await fs.mkdtemp(path.join(releases, "fixture-"));
     const releaseRoot = path.join(releasePrefix, "aurotrone");
-    await writeOPackageFixture(releaseRoot, result.after?.version ?? "1.0.0", {
+    await writeAurotronePackageFixture(releaseRoot, result.after?.version ?? "1.0.0", {
       builtSha: result.after?.sha ?? "a".repeat(40),
       entrySource: "export {};\n",
       ...targetDeclaration,

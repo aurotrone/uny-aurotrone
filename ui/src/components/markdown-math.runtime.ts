@@ -15,17 +15,17 @@ const mathLayout = `
 .markdown-math-inline-group {
   display: inline-grid;
 }
-o-markdown-math[data-display="true"] {
+aurotrone-markdown-math[data-display="true"] {
   display: block;
 }
 .markdown-math-inline-group,
-o-markdown-math[data-display="true"] {
+aurotrone-markdown-math[data-display="true"] {
   max-width: 100%;
   overflow: auto hidden;
   /* KaTeX lays math out left to right; keep the scroll origin and edge fades aligned. */
   direction: ltr;
 }
-o-markdown-math[data-display="true"] > .katex-display {
+aurotrone-markdown-math[data-display="true"] > .katex-display {
   width: max-content;
   min-width: 100%;
 }
@@ -33,16 +33,16 @@ o-markdown-math[data-display="true"] > .katex-display {
    that fit have no scroll range, so the timeline stays inactive and nothing is masked;
    engines without scroll timelines keep their native scrollbar. */
 @supports (animation-timeline: scroll()) {
-  o-markdown-math[data-display="true"] {
-    animation: o-math-overflow linear both;
+  aurotrone-markdown-math[data-display="true"] {
+    animation: aurotrone-math-overflow linear both;
     animation-timeline: scroll(self inline);
   }
   /* The mask would also clip the outside focus ring, so keyboard focus drops the fade. */
-  o-markdown-math[data-display="true"]:focus-visible {
+  aurotrone-markdown-math[data-display="true"]:focus-visible {
     animation: none;
   }
 }
-@keyframes o-math-overflow {
+@keyframes aurotrone-math-overflow {
   0%, 1% { mask-image: linear-gradient(to right, black calc(100% - 28px), transparent); }
   2%, 98% {
     mask-image: linear-gradient(to right, transparent, black 28px, black calc(100% - 28px), transparent);

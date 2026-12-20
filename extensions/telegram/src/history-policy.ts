@@ -1,9 +1,9 @@
 import type { Message } from "grammy/types";
-import { firstDefined } from "o/plugin-sdk/allow-from";
-import { resolveChannelGroupPolicy } from "o/plugin-sdk/channel-policy";
-import { hasControlCommand } from "o/plugin-sdk/command-detection";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createRuntimeConfigReader } from "o/plugin-sdk/runtime-config-snapshot";
+import { firstDefined } from "aurotrone/plugin-sdk/allow-from";
+import { resolveChannelGroupPolicy } from "aurotrone/plugin-sdk/channel-policy";
+import { hasControlCommand } from "aurotrone/plugin-sdk/command-detection";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createRuntimeConfigReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import { expandTelegramAllowFromWithAccessGroups } from "./access-groups.js";
 import { mergeTelegramAccountConfig } from "./account-config.js";
 import { normalizeAllowFrom } from "./bot-access.js";
@@ -21,7 +21,7 @@ import {
 import type { TelegramMessageCache } from "./message-cache.js";
 
 type TelegramHistoryScope = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
   chatId: string | number;
   threadId?: number;

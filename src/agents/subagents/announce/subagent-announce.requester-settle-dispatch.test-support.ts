@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, vi } from "vitest";
 import type { InternalSessionEntry } from "../../../config/sessions/types.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import type { AgentTurnStartRequest } from "../../../gateway/agent-turn/agent-turn-start-request.types.js";
 import { createGatewayMethodRegistry } from "../../../gateway/methods/registry.js";
 import { createChatRunState } from "../../../gateway/server-chat-state.js";
@@ -145,7 +145,7 @@ export function withGateway(context: GatewayRequestContext, run: () => Promise<b
 }
 
 export function requesterSnapshot(
-  cfg: OConfig = {},
+  cfg: AurotroneConfig = {},
   entry: InternalSessionEntry = { sessionId: "requester-session", updatedAt: 1 },
   { sessionKey = REQUESTER_KEY, storePath = REQUESTER_TARGET.storeScope } = {},
 ) {

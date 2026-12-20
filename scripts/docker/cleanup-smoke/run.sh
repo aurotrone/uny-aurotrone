@@ -3,7 +3,7 @@ set -euo pipefail
 
 cd /repo
 
-export AUROTRONE_STATE_DIR="/tmp/o-test"
+export AUROTRONE_STATE_DIR="/tmp/aurotrone-test"
 export AUROTRONE_CONFIG_PATH="${AUROTRONE_STATE_DIR}/aurotrone.json"
 
 read_positive_int_env() {
@@ -58,10 +58,10 @@ ensure_cleanup_smoke_node_options
 
 echo "==> Build"
 build_exit=0
-pnpm build >/tmp/o-cleanup-build.log 2>&1 || build_exit="$?"
-grep '^::warning ' /tmp/o-cleanup-build.log || true
+pnpm build >/tmp/aurotrone-cleanup-build.log 2>&1 || build_exit="$?"
+grep '^::warning ' /tmp/aurotrone-cleanup-build.log || true
 if [[ "$build_exit" -ne 0 ]]; then
-  print_log_tail /tmp/o-cleanup-build.log
+  print_log_tail /tmp/aurotrone-cleanup-build.log
   exit "$build_exit"
 fi
 
@@ -73,8 +73,8 @@ echo 'creds' >"${AUROTRONE_STATE_DIR}/credentials/marker.txt"
 echo 'session' >"${AUROTRONE_STATE_DIR}/agents/main/sessions/sessions.json"
 
 echo "==> Reset (config+creds+sessions)"
-if ! pnpm aurotrone reset --scope config+creds+sessions --yes --non-interactive >/tmp/o-cleanup-reset.log 2>&1; then
-  print_log_tail /tmp/o-cleanup-reset.log
+if ! pnpm aurotrone reset --scope config+creds+sessions --yes --non-interactive >/tmp/aurotrone-cleanup-reset.log 2>&1; then
+  print_log_tail /tmp/aurotrone-cleanup-reset.log
   exit 1
 fi
 
@@ -87,8 +87,8 @@ mkdir -p "${AUROTRONE_STATE_DIR}/credentials"
 echo '{}' >"${AUROTRONE_CONFIG_PATH}"
 
 echo "==> Uninstall (state only)"
-if ! pnpm aurotrone uninstall --state --yes --non-interactive >/tmp/o-cleanup-uninstall.log 2>&1; then
-  print_log_tail /tmp/o-cleanup-uninstall.log
+if ! pnpm aurotrone uninstall --state --yes --non-interactive >/tmp/aurotrone-cleanup-uninstall.log 2>&1; then
+  print_log_tail /tmp/aurotrone-cleanup-uninstall.log
   exit 1
 fi
 

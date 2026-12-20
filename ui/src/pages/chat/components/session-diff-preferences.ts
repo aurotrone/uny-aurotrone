@@ -7,7 +7,7 @@ type SessionDiffPreferences = {
   mode?: SessionDiffMode;
   wordDiffs?: boolean;
 };
-const PREFERENCES_KEY = "o.control.sessionDiff.v1";
+const PREFERENCES_KEY = "aurotrone.control.sessionDiff.v1";
 
 export function loadSessionDiffPreferences(): SessionDiffPreferences {
   try {

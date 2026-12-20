@@ -213,7 +213,7 @@ export function loadSingleSkillDirectory(params: {
     rootRealPath: params.rootRealPath,
     filePath: skillFilePath,
     maxBytes: params.maxBytes,
-    pluginSkill: params.source === "o-extra",
+    pluginSkill: params.source === "aurotrone-extra",
     nameQuery: params.nameQuery,
     rejectHardlinks: params.rejectHardlinks,
     onDiagnostic: params.onDiagnostic,
@@ -269,7 +269,7 @@ export function loadSingleSkillDirectory(params: {
     localSkillContentCache.set(raw, loaded);
     pruneMapToMaxSize(localSkillContentCache, MAX_CACHED_SKILL_CONTENTS);
   }
-  if (params.source === "o-extra") {
+  if (params.source === "aurotrone-extra") {
     rememberPluginSkillName(
       file.path,
       file.stat,

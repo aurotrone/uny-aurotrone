@@ -1,18 +1,18 @@
 import { randomUUID } from "node:crypto";
 import { hostname } from "node:os";
 import { getFileLockProcessStartTime } from "../shared/pid-alive.js";
-import { withExistingOStateDatabaseCurrentReadOnly } from "../state/o-state-db-readonly.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
-import { withOStateStartupMigrationCheckpointDatabase } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { withExistingAurotroneStateDatabaseCurrentReadOnly } from "../state/aurotrone-state-db-readonly.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
+import { withAurotroneStateStartupMigrationCheckpointDatabase } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import {
-  acquireOStateLeaseInTransaction,
-  readOStateLeaseExpiry,
-  reclaimDeadOStateLeaseInTransaction,
-  releaseOStateLeaseInTransaction,
-  renewOStateLeaseInTransaction,
-} from "../state/o-state-lease-store.js";
-import { assertOStateWriteAllowed } from "../state/o-state-ownership.js";
+  acquireAurotroneStateLeaseInTransaction,
+  readAurotroneStateLeaseExpiry,
+  reclaimDeadAurotroneStateLeaseInTransaction,
+  releaseAurotroneStateLeaseInTransaction,
+  renewAurotroneStateLeaseInTransaction,
+} from "../state/aurotrone-state-lease-store.js";
+import { assertAurotroneStateWriteAllowed } from "../state/aurotrone-state-ownership.js";
 import { VERSION } from "../version.js";
 import { acquireWithWait } from "./acquire-with-wait.js";
 import { withEngineStoreAdmission } from "./database-engine/admission-scope.js";
@@ -27,7 +27,7 @@ import {
 } from "./state-lease-process-owner.js";
 
 type StartupMigrationCheckpointDatabase = Pick<
-  OStateKyselyDatabase,
+  AurotroneStateKyselyDatabase,
   "schema_meta" | "state_leases"
 >;
 
@@ -69,13 +69,13 @@ function writeStartupMigrationCheckpointDatabase<T>(
   env: NodeJS.ProcessEnv,
   callback: (db: EngineConnection) => T,
 ): T {
-  const databasePath = resolveOStateSqlitePath(env);
-  return withOStateStartupMigrationCheckpointDatabase(
+  const databasePath = resolveAurotroneStateSqlitePath(env);
+  return withAurotroneStateStartupMigrationCheckpointDatabase(
     (db) =>
       runSqliteImmediateTransactionSync(
         db,
         () => {
-          assertOStateWriteAllowed({ database: db, databasePath, env });
+          assertAurotroneStateWriteAllowed({ database: db, databasePath, env });
           return callback(db);
         },
         {
@@ -101,7 +101,7 @@ function acquireStartupMigrationLease(
 ): StartupMigrationLease {
   const env = params.env ?? process.env;
   const owner = params.owner ?? randomUUID();
-  return withOStateStartupMigrationCheckpointDatabase(
+  return withAurotroneStateStartupMigrationCheckpointDatabase(
     (connection) => {
       const nowMs = now();
       const ownerPid = params.ownerPid ?? process.pid;
@@ -118,13 +118,13 @@ function acquireStartupMigrationLease(
         connection,
         () => {
           const db = connection;
-          assertOStateWriteAllowed({
+          assertAurotroneStateWriteAllowed({
             database: db,
-            databasePath: resolveOStateSqlitePath(env),
+            databasePath: resolveAurotroneStateSqlitePath(env),
             env,
           });
           const acquire = () =>
-            acquireOStateLeaseInTransaction(
+            acquireAurotroneStateLeaseInTransaction(
               db,
               identity,
               STARTUP_MIGRATION_LEASE_TTL_MS,
@@ -132,7 +132,7 @@ function acquireStartupMigrationLease(
               nowMs,
             );
           if (acquire().kind === "held") {
-            const existing = reclaimDeadOStateLeaseInTransaction(db, identity);
+            const existing = reclaimDeadAurotroneStateLeaseInTransaction(db, identity);
             if (existing) {
               const existingOwner = parseStateLeaseProcessOwner(existing.payloadJson);
               const ownerHint = existingOwner ? ` (held by pid ${existingOwner.pid})` : "";
@@ -144,7 +144,7 @@ function acquireStartupMigrationLease(
           }
         },
         {
-          databaseLabel: resolveOStateSqlitePath(env),
+          databaseLabel: resolveAurotroneStateSqlitePath(env),
           operationLabel: "state.startup-migration.lease.acquire",
         },
       );
@@ -154,21 +154,21 @@ function acquireStartupMigrationLease(
         assertOwned: () =>
           assertStartupMigrationLeaseOwned(
             withEngineStoreAdmission(() =>
-              withExistingOStateDatabaseCurrentReadOnly(
-                ({ db }) => readOStateLeaseExpiry(db, identity),
+              withExistingAurotroneStateDatabaseCurrentReadOnly(
+                ({ db }) => readAurotroneStateLeaseExpiry(db, identity),
                 { env },
               ),
             ),
           ),
         assertOwnedInTransaction: (database, assertionParams = {}) => {
           assertStartupMigrationLeaseOwned(
-            readOStateLeaseExpiry(database, identity, assertionParams.nowMs),
+            readAurotroneStateLeaseExpiry(database, identity, assertionParams.nowMs),
           );
         },
         heartbeat: (heartbeatParams = {}) => {
           const heartbeatNowMs = heartbeatParams.nowMs ?? Date.now();
           writeStartupMigrationCheckpointDatabase(env, (db) => {
-            const renewed = renewOStateLeaseInTransaction(
+            const renewed = renewAurotroneStateLeaseInTransaction(
               db,
               identity,
               STARTUP_MIGRATION_LEASE_TTL_MS,
@@ -180,7 +180,7 @@ function acquireStartupMigrationLease(
         },
         release: () => {
           writeStartupMigrationCheckpointDatabase(env, (db) =>
-            releaseOStateLeaseInTransaction(db, identity),
+            releaseAurotroneStateLeaseInTransaction(db, identity),
           );
         },
       };

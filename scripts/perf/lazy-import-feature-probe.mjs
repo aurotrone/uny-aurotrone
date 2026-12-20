@@ -39,7 +39,7 @@ assert(
   ["mcp", "config", "public", "parser"].includes(mode),
   "mode: mcp | config | public | parser",
 );
-const trace = globalThis[Symbol.for("o.lazy-import-trace")];
+const trace = globalThis[Symbol.for("aurotrone.lazy-import-trace")];
 if (values["expect-single-load"]) {
   assert(trace, "--expect-single-load requires the trace preload");
 }

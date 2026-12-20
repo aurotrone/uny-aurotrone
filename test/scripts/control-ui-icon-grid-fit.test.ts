@@ -58,7 +58,7 @@ const show = (when: string, body = icon, fallback = "") =>
   `<Show when=${when}${fallback ? ` fallback={${fallback}}` : ""}>${body}</Show>`;
 
 function createAuditFixture(sheets: Record<string, string> = {}, markup = cramped) {
-  const root = tempDirs.make("o-icon-grid-");
+  const root = tempDirs.make("aurotrone-icon-grid-");
   const styles = path.join(root, "ui/src/styles");
   const source = path.join(root, "ui/src/control.ts");
   fs.mkdirSync(styles, { recursive: true });

@@ -1,8 +1,8 @@
 import Foundation
-import OProtocol
+import AurotroneProtocol
 
 @MainActor
-public struct OGroupDefaultsBrowser {
+public struct AurotroneGroupDefaultsBrowser {
     let listDirectory: (String?) async throws -> FsListDirResult
     let inspectRepository: (String) async throws -> WorktreeRepositoryStatus
 
@@ -15,8 +15,8 @@ public struct OGroupDefaultsBrowser {
     }
 }
 
-extension OChatGatewayRequests {
-    static func groupDefaultsUpdate(name: String, cwd: String, worktree: Bool) -> OChatGatewayRequest {
+extension AurotroneChatGatewayRequests {
+    static func groupDefaultsUpdate(name: String, cwd: String, worktree: Bool) -> AurotroneChatGatewayRequest {
         let path = cwd.trimmingCharacters(in: .whitespacesAndNewlines)
         return .init(
             method: "sessions.groups.update",
@@ -26,14 +26,14 @@ extension OChatGatewayRequests {
             timeoutMs: 15000)
     }
 
-    public static func groupDefaultsDirectory(_ path: String?) -> OChatGatewayRequest {
+    public static func groupDefaultsDirectory(_ path: String?) -> AurotroneChatGatewayRequest {
         .init(
             method: "fs.listDir",
             params: path.map { ["path": .init($0)] } ?? [:],
             timeoutMs: 15000)
     }
 
-    public static func groupDefaultsRepository(_ path: String) -> OChatGatewayRequest {
+    public static func groupDefaultsRepository(_ path: String) -> AurotroneChatGatewayRequest {
         .init(
             method: "worktrees.branches",
             params: [

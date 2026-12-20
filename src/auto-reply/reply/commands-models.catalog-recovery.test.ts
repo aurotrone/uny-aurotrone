@@ -16,7 +16,7 @@ import {
 import { PreparedModelRuntimeOwnerNotPublishedError } from "../../agents/prepared-model-runtime.errors.js";
 import * as preparedRuntime from "../../agents/prepared-model-runtime.js";
 import type { PreparedModelRuntimeSnapshot } from "../../agents/prepared-model-runtime.types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
 import {
   buildPreparedModelsProviderData,
@@ -35,7 +35,7 @@ const catalogMocks = vi.hoisted(() => ({
 
 const staleCfg = {
   agents: { defaults: { model: { primary: "anthropic/claude-opus-4-5" } } },
-} as OConfig;
+} as AurotroneConfig;
 const notReady = "Model catalog is not ready. Retry after Gateway startup or refresh finishes.";
 function catalog(...ids: string[]): ModelCatalogSnapshot {
   return { entries: ids.map((id) => ({ provider: "anthropic", id, name: id })), routeVariants: [] };
@@ -153,7 +153,7 @@ it("lists bound models as unavailable when the native-auth plugin is disabled de
     resolveRuntimeCliBackends: createClaudeCliBackends,
   });
   catalogMocks.authModes = { "claude-cli": "api_key" };
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: {
       defaults: {
         model: { primary: "anthropic/claude-sonnet-4-6" },
@@ -184,7 +184,7 @@ it("rechecks a Claude CLI sign-in made after Gateway start for channel model pic
   cliBackendsTesting.setDepsForTest({
     resolveRuntimeCliBackends: createClaudeCliBackends,
   });
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: {
       defaults: {
         model: { primary: "anthropic/claude-sonnet-4-6" },

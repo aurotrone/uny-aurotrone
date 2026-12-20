@@ -15,7 +15,7 @@ import { prepareUserProfileGitHubMerge } from "./user-profile-github-identity.js
 import { assertProfilesAreNotInvitePlaceholders } from "./user-profile-invite-placeholder.js";
 import { stageUserProfileCatalogChange } from "./user-profile-list.js";
 import type { UserProfileMutationContext } from "./user-profile-mutation.js";
-import { AurotroneIdInvitePlaceholderProvider } from "./user-profile-o-id.types.js";
+import { openAuroIdInvitePlaceholderProvider } from "./user-profile-aurotrone-id.types.js";
 import {
   requireResolvedUserProfileById,
   setUserProfileEmailBinding,
@@ -84,7 +84,7 @@ export function mergeUserProfiles(
     db,
     kysely
       .deleteFrom("user_profile_identities")
-      .where("provider", "=", AurotroneIdInvitePlaceholderProvider)
+      .where("provider", "=", openAuroIdInvitePlaceholderProvider)
       .where("profile_id", "in", sourceProfileIds),
   );
   executeSqliteQuerySync(

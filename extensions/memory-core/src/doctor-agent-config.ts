@@ -1,4 +1,4 @@
-import { asOptionalObjectRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { asOptionalObjectRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export function readDoctorAgentEntries(config: unknown) {
   const agents = asOptionalObjectRecord(asOptionalObjectRecord(config)?.agents);

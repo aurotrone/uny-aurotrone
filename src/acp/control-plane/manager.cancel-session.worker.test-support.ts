@@ -3,12 +3,12 @@ import { vi } from "vitest";
 import { setRuntimeConfigSnapshot } from "../../config/config.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import type { SessionAcpMeta } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { registerAcpRuntimeBackend, unregisterAcpRuntimeBackend } from "../runtime/registry.js";
 import { upsertAcpSessionMeta } from "../runtime/session-meta.js";
 import { AcpSessionManager } from "./manager.core.js";
@@ -30,17 +30,17 @@ function createRuntime(sessionKey: string) {
 }
 
 type Fixture = ReturnType<typeof createRuntime> & {
-  state: OTestState;
+  state: AurotroneTestState;
   manager: AcpSessionManager;
-  target: { cfg: OConfig; agentId: string; sessionKey: string };
+  target: { cfg: AurotroneConfig; agentId: string; sessionKey: string };
 };
 
 export async function withAcpCancellationFixture(
   run: (fixture: Fixture) => Promise<void>,
   options: { metadata?: "global" | "inline"; sessionKey?: string } = {},
 ) {
-  await withOTestState({ label: "acp-cancel-worker" }, async (state) => {
-    const cfg: OConfig = {
+  await withAurotroneTestState({ label: "acp-cancel-worker" }, async (state) => {
+    const cfg: AurotroneConfig = {
       agents: { ownership: "explicit", entries: { main: {} } },
       acp: { enabled: true, backend: "cancellation-proof", dispatch: { enabled: true } },
     };
@@ -67,7 +67,7 @@ export async function withAcpCancellationFixture(
       ...(inlineMeta ? { acp: meta } : {}),
     });
     if (inlineMeta) {
-      openOStateDatabase({ env: state.env });
+      openAurotroneStateDatabase({ env: state.env });
     } else {
       await upsertAcpSessionMeta({ ...target, skipMaintenance: true, mutate: () => meta });
     }
@@ -84,7 +84,7 @@ export async function withAcpCancellationFixture(
 }
 
 export function readDurableAcpSignals(fixture: Fixture, runId: string) {
-  return openOStateDatabase({ env: fixture.state.env })
+  return openAurotroneStateDatabase({ env: fixture.state.env })
     .db.prepare("SELECT kind, payload_json FROM session_state_events WHERE run_id = ?")
     .all(runId);
 }

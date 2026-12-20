@@ -14,8 +14,8 @@ async function recover(
   const run = {
     id: 42,
     path: ".github/workflows/ci.yml",
-    repository: { full_name: "o/o" },
-    head_repository: { full_name: "o/o" },
+    repository: { full_name: "aurotrone/aurotrone" },
+    head_repository: { full_name: "aurotrone/aurotrone" },
     head_sha: "current",
     head_branch: "feature",
     event: options.event ?? "pull_request",
@@ -35,9 +35,9 @@ async function recover(
           conclusion: "failure",
         },
       ],
-      check_run_url: "https://api.github.com/repos/o/o/check-runs/7",
+      check_run_url: "https://api.github.com/repos/aurotrone/aurotrone/check-runs/7",
     },
-    { name: "o/ci-gate", conclusion: "failure", labels: [], steps: [], check_run_url: "" },
+    { name: "aurotrone/ci-gate", conclusion: "failure", labels: [], steps: [], check_run_url: "" },
   ];
   const annotations = [
     {

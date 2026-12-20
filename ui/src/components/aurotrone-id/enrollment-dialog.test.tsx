@@ -2,7 +2,7 @@
 import { flush } from "solid-js";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createGatewayHarness } from "../../app/overlays-access.test-support.ts";
-import { startOIdFeatureLifetime } from "../../lib/o-id/feature-lifetime.ts";
+import { startAurotroneIdFeatureLifetime } from "../../lib/aurotrone-id/feature-lifetime.ts";
 import {
   createGatewayRequestMock,
   createTestGatewayClient,
@@ -13,7 +13,7 @@ import { showEnrollmentDialog } from "./enrollment-dialog.tsx";
 
 let finish: () => void;
 beforeEach(() => {
-  finish = startOIdFeatureLifetime();
+  finish = startAurotroneIdFeatureLifetime();
 });
 afterEach(() => {
   finish();
@@ -48,7 +48,7 @@ function click(label: string) {
 it("refreshes until proof arrives and approves only the exact request the owner confirmed", async () => {
   const { request, result } = open(null);
   await shows("No device is waiting");
-  expect(request).toHaveBeenCalledWith("oId.enrollment.pending", {});
+  expect(request).toHaveBeenCalledWith("aurotroneId.enrollment.pending", {});
   expect(button("Approve device")).toBeUndefined();
   const first = device();
   request.mockResolvedValueOnce({ pending: first });
@@ -72,7 +72,7 @@ it("refreshes until proof arrives and approves only the exact request the owner 
   const approval = Promise.withResolvers<{ ok: boolean }>();
   request.mockReturnValueOnce(approval.promise);
   click("Approve device");
-  expect(request).toHaveBeenLastCalledWith("oId.enrollment.approve", {
+  expect(request).toHaveBeenLastCalledWith("aurotroneId.enrollment.approve", {
     operationId: next.operationId,
     code: next.code,
   });
@@ -127,7 +127,7 @@ it("retires the dialog and ignores late proof on a replacement connection", asyn
   await read.promise;
   flush();
   expect(document.body.textContent).not.toContain(pending.code);
-  expect(document.querySelector("o-modal-dialog")).toBeNull();
+  expect(document.querySelector("aurotrone-modal-dialog")).toBeNull();
 });
 
 it("names the member account and never describes a member request as owner access", async () => {
@@ -141,7 +141,7 @@ it("names the member account and never describes a member request as owner acces
   request.mockResolvedValueOnce({ ok: true });
   click("Approve device");
   await shows("Device approved");
-  expect(request).toHaveBeenLastCalledWith("oId.enrollment.approve", {
+  expect(request).toHaveBeenLastCalledWith("aurotroneId.enrollment.approve", {
     operationId: pending.operationId,
     code: pending.code,
   });
@@ -154,7 +154,7 @@ it("denies the exact pending device without confirming a code match", async () =
   expect(checkbox()?.checked).toBe(false);
   request.mockResolvedValueOnce({ ok: true });
   click("Deny device");
-  expect(request).toHaveBeenLastCalledWith("oId.enrollment.approve", {
+  expect(request).toHaveBeenLastCalledWith("aurotroneId.enrollment.approve", {
     operationId: pending.operationId,
     code: pending.code,
     deny: true,

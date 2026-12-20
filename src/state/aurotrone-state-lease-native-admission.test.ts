@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { expiryAdmission } from "./o-state-lease-async.test-support.js";
-import { createOStateLeaseLostError } from "./o-state-lease-error.js";
-import { leaseHeartbeatState } from "./o-state-lease-heartbeat-shared.js";
-import { withOStateLeaseWorkerAdmission as withAdmission } from "./o-state-lease-worker-owner.js";
+import { expiryAdmission } from "./aurotrone-state-lease-async.test-support.js";
+import { createAurotroneStateLeaseLostError } from "./aurotrone-state-lease-error.js";
+import { leaseHeartbeatState } from "./aurotrone-state-lease-heartbeat-shared.js";
+import { withAurotroneStateLeaseWorkerAdmission as withAdmission } from "./aurotrone-state-lease-worker-owner.js";
 import {
-  OStateLeaseError,
-  withOStateLease as withLease,
-  withOStateLeaseAsync,
-} from "./o-state-lease.js";
+  AurotroneStateLeaseError,
+  withAurotroneStateLease as withLease,
+  withAurotroneStateLeaseAsync,
+} from "./aurotrone-state-lease.js";
 
 const options = {
   scope: "projects.checkout",
@@ -19,7 +19,7 @@ const options = {
 const fixture = vi.hoisted(() => ({
   createStorage:
     vi.fn<
-      typeof import("./o-state-lease-worker-storage.js").createOStateLeaseWorkerStorage
+      typeof import("./aurotrone-state-lease-worker-storage.js").createAurotroneStateLeaseWorkerStorage
     >(),
   expiresAt: 10_000,
   renewalFailure: undefined as Error | undefined,
@@ -32,39 +32,39 @@ vi.mock("../infra/node-sqlite.js", () => ({
   openNodeSqliteDatabase: fixture.forbiddenSqlite,
 }));
 // mock-isolation: native admission controls must not open real worker storage or SQLite.
-vi.mock("./o-state-lease-worker-storage.js", () => ({
+vi.mock("./aurotrone-state-lease-worker-storage.js", () => ({
   acquireLease: async () => ({ kind: "acquired", expiresAt: fixture.expiresAt }),
-  createOStateLeaseWorkerStorage: fixture.createStorage,
+  createAurotroneStateLeaseWorkerStorage: fixture.createStorage,
 }));
-vi.mock("./o-state-lease-storage.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("./o-state-lease-storage.js")>()),
-  createOStateLeaseLostErrorFromDatabase: (
-    identity: Parameters<typeof createOStateLeaseLostError>[0],
+vi.mock("./aurotrone-state-lease-storage.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./aurotrone-state-lease-storage.js")>()),
+  createAurotroneStateLeaseLostErrorFromDatabase: (
+    identity: Parameters<typeof createAurotroneStateLeaseLostError>[0],
     _database: unknown,
     cause?: unknown,
-  ) => createOStateLeaseLostError(identity, cause),
+  ) => createAurotroneStateLeaseLostError(identity, cause),
   prepareLeaseDatabase: fixture.forbiddenSqlite,
   resolveLeaseDatabasePath: () => "/synthetic-state/lease.sqlite",
-  verifyOStateLeaseOwnership: () => {
+  verifyAurotroneStateLeaseOwnership: () => {
     if (Date.now() >= fixture.expiresAt) {
-      throw new OStateLeaseError("Synthetic lease ownership expired", {
+      throw new AurotroneStateLeaseError("Synthetic lease ownership expired", {
         code: "AUROTRONE_STATE_LEASE_LOST",
       });
     }
     return fixture.expiresAt;
   },
-  renewOStateLease: () => {
+  renewAurotroneStateLease: () => {
     fixture.expiresAt = Date.now() + 1_000;
     if (fixture.renewalFailure) {
       throw fixture.renewalFailure;
     }
     return fixture.expiresAt;
   },
-  releaseOStateLeaseBestEffort: async () => {},
-  releaseOStateLease: () => {},
+  releaseAurotroneStateLeaseBestEffort: async () => {},
+  releaseAurotroneStateLease: () => {},
 }));
-vi.mock("./o-state-lease-heartbeat.js", () => ({
-  startOStateLeaseHeartbeat: () => {
+vi.mock("./aurotrone-state-lease-heartbeat.js", () => ({
+  startAurotroneStateLeaseHeartbeat: () => {
     throw new Error("Native timer controls must not start a heartbeat worker");
   },
 }));
@@ -173,7 +173,7 @@ it("refuses worker timer admission on observed expiry before loss notification",
     release: async () => {},
   }));
   await expect(
-    withOStateLeaseAsync(
+    withAurotroneStateLeaseAsync(
       options,
       {
         environment: { AUROTRONE_STATE_DIR: "/synthetic-state" },

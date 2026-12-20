@@ -149,7 +149,7 @@ const historyMessages = [
     provider: "aurotrone",
     model: "delivery-mirror",
     timestamp,
-    oDeliveryMirror: {
+    aurotroneDeliveryMirror: {
       kind: "plugin-notice",
       pluginId: "skill-workshop",
       type: "skills-changed",
@@ -162,7 +162,7 @@ const historyMessages = [
         ],
       },
     },
-    __o: { id: "persisted-workshop-notice", seq: 3 },
+    __aurotrone: { id: "persisted-workshop-notice", seq: 3 },
   },
 ];
 
@@ -489,7 +489,7 @@ suite.define(() => {
         filePath: "SKILL.md",
         versionId: archivedVersionId,
       });
-      const workshop = page.locator("o-skill-workshop-page");
+      const workshop = page.locator("aurotrone-skill-workshop-page");
       expect(await workshop.getByRole("button", { name: /^(Archive|Restore|Undo)$/ }).count()).toBe(
         0,
       );

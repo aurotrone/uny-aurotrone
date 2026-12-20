@@ -1,5 +1,5 @@
 import type { TalkCatalogResult } from "@aurotrone/gateway-protocol";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type {
   RealtimeVoicePublicClientHints,
   RealtimeVoicePublicProjection,
@@ -16,7 +16,7 @@ import type {
   RealtimeVoiceProviderConfig,
 } from "./provider-types.js";
 
-const INTERNAL_REALTIME_VOICE_PROVIDER = Symbol.for("o.internal.realtime-voice-provider.v1");
+const INTERNAL_REALTIME_VOICE_PROVIDER = Symbol.for("aurotrone.internal.realtime-voice-provider.v1");
 
 export type InternalRealtimeVoiceProviderCapabilities = RealtimeVoiceProviderCapabilities & {
   voices?: readonly string[];
@@ -29,6 +29,8 @@ export type InternalRealtimeVoiceProviderCapabilities = RealtimeVoiceProviderCap
   initialGreetingUnavailableReason?: string;
   handlesAgentConsult?: boolean;
   supportsGatewayControl?: boolean;
+  /** A non-default browser signaling protocol must be advertised by the connecting client. */
+  browserSessionProtocol?: string;
 };
 
 export function resolveRealtimeVoiceProviderBrain(
@@ -84,7 +86,7 @@ export type InternalRealtimeVoiceProviderApi = {
     ctx: RealtimeVoiceProviderConfiguredContext,
   ) => Promise<boolean | undefined>;
   resolveGatewayRelayCapabilities?: (ctx: {
-    cfg?: OConfig;
+    cfg?: AurotroneConfig;
     providerConfig: RealtimeVoiceProviderConfig;
     model?: string;
   }) => InternalRealtimeVoiceProviderCapabilities;
@@ -93,7 +95,7 @@ export type InternalRealtimeVoiceProviderApi = {
     config: RealtimeVoiceProviderConfig;
   }) => RealtimeVoicePublicProjection;
   validateGatewayRelayLaunch?: (ctx: {
-    cfg?: OConfig;
+    cfg?: AurotroneConfig;
     providerConfig: RealtimeVoiceProviderConfig;
     model?: string;
     autoRespondToAudio?: boolean;
@@ -156,7 +158,7 @@ export function projectInternalRealtimeVoicePublicProjection<
 
 export function resolveInternalRealtimeVoiceGatewayRelayLaunchError(params: {
   provider: RealtimeVoiceProviderPlugin;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   providerConfig: RealtimeVoiceProviderConfig;
   model?: string;
   autoRespondToAudio?: boolean;

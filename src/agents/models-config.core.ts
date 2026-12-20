@@ -9,7 +9,7 @@ import {
   hashRuntimeConfigValue,
 } from "../config/runtime-snapshot.js";
 import { projectConfigOntoRuntimeSourceSnapshot } from "../config/runtime-source-projection.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { pruneMapToMaxSize } from "../infra/map-size.js";
 import { privateFileStore } from "../infra/private-file-store.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
@@ -28,7 +28,7 @@ import {
 import { resolveAuthProfileDatabasePath } from "./auth-profiles/sqlite.js";
 import type { AuthProfileStore } from "./auth-profiles/types.js";
 import { MODELS_JSON_STATE, publishModelsJsonCostSource } from "./models-config-state.js";
-import { planOModelsJson, type PreparedModelsConfigContext } from "./models-config.plan.js";
+import { planAurotroneModelsJson, type PreparedModelsConfigContext } from "./models-config.plan.js";
 import {
   capturePluginModelCatalogAuth,
   withPluginModelCatalogAuthObservations,
@@ -43,9 +43,9 @@ import {
 
 const log = createSubsystemLogger("agents/models-config");
 
-type ModelsConfigInput = OConfig | (() => Promise<CapturedRuntimeConfigRead>);
+type ModelsConfigInput = AurotroneConfig | (() => Promise<CapturedRuntimeConfigRead>);
 
-type EnsureOModelsJsonOptions = {
+type EnsureAurotroneModelsJsonOptions = {
   env?: NodeJS.ProcessEnv;
   pluginMetadataSnapshot?: PluginMetadataSnapshot;
   preparedStaticProviderCatalog?: PreparedProviderStaticCatalog;
@@ -56,11 +56,11 @@ type EnsureOModelsJsonOptions = {
   onProviderCatalogOutcome?: (outcome: ProviderCatalogOutcome) => void;
 };
 
-type PlanOModelsJsonSourceOptions = EnsureOModelsJsonOptions & {
+type PlanAurotroneModelsJsonSourceOptions = EnsureAurotroneModelsJsonOptions & {
   authStore?: AuthProfileStore;
 };
 
-type PlannedOModelsJsonSource = Readonly<{
+type PlannedAurotroneModelsJsonSource = Readonly<{
   agentDir: string;
   modelsJsonContents: string | null;
   pluginCatalogs: readonly PersistedPluginModelCatalog[];
@@ -166,10 +166,10 @@ function materializePlannedPluginCatalogs(
     .toSorted((left, right) => left.pluginId.localeCompare(right.pluginId));
 }
 
-function resolveModelsConfigInput(config: OConfig): {
-  config: OConfig;
-  discoveryAuthConfig: OConfig;
-  sourceConfigForSecrets: OConfig;
+function resolveModelsConfigInput(config: AurotroneConfig): {
+  config: AurotroneConfig;
+  discoveryAuthConfig: AurotroneConfig;
+  sourceConfigForSecrets: AurotroneConfig;
 } {
   const runtimeSource = getRuntimeConfigSourceSnapshot();
   const projected = runtimeSource ? projectConfigOntoRuntimeSourceSnapshot(config) : config;
@@ -183,7 +183,7 @@ function resolveModelsConfigInput(config: OConfig): {
 async function prepareModelsConfigContext(
   config: ModelsConfigInput,
   agentDirOverride?: string,
-  options: EnsureOModelsJsonOptions = {},
+  options: EnsureAurotroneModelsJsonOptions = {},
 ): Promise<PreparedModelsConfigContext> {
   let ambientEnv = process.env;
   let resolved: ReturnType<typeof resolveModelsConfigInput>;
@@ -237,11 +237,11 @@ async function prepareModelsConfigContext(
   };
 }
 
-export async function ensureOModelsJsonWithInput(
+export async function ensureAurotroneModelsJsonWithInput(
   config: ModelsConfigInput,
   agentDirOverride?: string,
-  options: EnsureOModelsJsonOptions = {},
-): Promise<{ publishedSource?: Omit<PlannedOModelsJsonSource, "agentDir"> }> {
+  options: EnsureAurotroneModelsJsonOptions = {},
+): Promise<{ publishedSource?: Omit<PlannedAurotroneModelsJsonSource, "agentDir"> }> {
   const context = await prepareModelsConfigContext(config, agentDirOverride, options);
   const { agentDir } = context;
   const targetPath = path.join(agentDir, "models.json");
@@ -266,12 +266,12 @@ export async function ensureOModelsJsonWithInput(
     }
   }
 
-  let publishedSource: Omit<PlannedOModelsJsonSource, "agentDir"> | undefined;
+  let publishedSource: Omit<PlannedAurotroneModelsJsonSource, "agentDir"> | undefined;
   const pending = MODELS_JSON_STATE.writeQueue.enqueue(targetPath, async () => {
     const existingModelsFile = await readExistingModelsFile(targetPath);
     const authSnapshot = await capturePluginModelCatalogAuth(agentDir, context.env);
     const plan = await withPluginModelCatalogAuthObservations(authSnapshot, async () =>
-      planOModelsJson({
+      planAurotroneModelsJson({
         context,
         existingRaw: existingModelsFile.raw,
         existingParsed: existingModelsFile.parsed,
@@ -346,11 +346,11 @@ export async function ensureOModelsJsonWithInput(
   }
 }
 
-export async function planOModelsJsonSourceWithInput(
+export async function planAurotroneModelsJsonSourceWithInput(
   config: ModelsConfigInput,
   agentDirOverride?: string,
-  options: PlanOModelsJsonSourceOptions = {},
-): Promise<PlannedOModelsJsonSource> {
+  options: PlanAurotroneModelsJsonSourceOptions = {},
+): Promise<PlannedAurotroneModelsJsonSource> {
   const { authStore } = options;
   const context = await prepareModelsConfigContext(config, agentDirOverride, options);
   const { agentDir } = context;
@@ -360,7 +360,7 @@ export async function planOModelsJsonSourceWithInput(
     undefined,
     context.env,
   );
-  const plan = await planOModelsJson({
+  const plan = await planAurotroneModelsJson({
     context,
     ...(authStore ? { authStore } : {}),
     existingRaw: existingModelsFile.raw,

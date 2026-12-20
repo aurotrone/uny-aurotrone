@@ -1,13 +1,13 @@
 import { resolveRuntimeProcessEntrypointUrl } from "../infra/runtime-process-url.js";
 import { throwSqliteLifecycleErrors } from "../infra/sqlite-lifecycle-errors.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { createStateReadPool } from "./o-state-read-pool.js";
-import { requestBytes } from "./o-state-read-request.js";
-import type { OStateReadRequest } from "./o-state-read.types.js";
-import type { OStateWorkerContext } from "./o-state-worker-context.types.js";
+import { createStateReadPool } from "./aurotrone-state-read-pool.js";
+import { requestBytes } from "./aurotrone-state-read-request.js";
+import type { AurotroneStateReadRequest } from "./aurotrone-state-read.types.js";
+import type { AurotroneStateWorkerContext } from "./aurotrone-state-worker-context.types.js";
 
 export async function openPostgresStateReadSnapshot(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   signal: AbortSignal,
 ) {
   const pool = createStateReadPool(resolveRuntimeProcessEntrypointUrl("stateRead"));
@@ -20,7 +20,7 @@ export async function openPostgresStateReadSnapshot(
     abortSetup();
   }
   const pathname = context.admission.databasePath;
-  const request: OStateReadRequest = {
+  const request: AurotroneStateReadRequest = {
     context: {
       databaseEngineSelection: context.databaseEngineSelection,
       environment: context.environment,

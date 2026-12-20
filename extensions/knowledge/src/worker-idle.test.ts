@@ -3,7 +3,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import type { Worker } from "node:worker_threads";
-import { getResourceProfile } from "o/plugin-sdk/resource-profile";
+import { getResourceProfile } from "aurotrone/plugin-sdk/resource-profile";
 import { expect, it, vi } from "vitest";
 import { ATTACHMENT_CHUNK_BYTES } from "./attachment-contract.js";
 import { attachWorkspaceFile } from "./attachment-file.js";
@@ -21,8 +21,8 @@ import {
   useTestTempDirs,
 } from "./test-support.js";
 
-vi.mock("o/plugin-sdk/resource-profile", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/resource-profile")>()),
+vi.mock("aurotrone/plugin-sdk/resource-profile", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/resource-profile")>()),
   getResourceProfile: vi.fn(() => "standard"),
 }));
 

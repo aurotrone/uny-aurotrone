@@ -18,7 +18,7 @@ import { replaceTranscriptEvents } from "../config/sessions/session-accessor.sql
 import { discardSessionPendingInput } from "../config/sessions/session-pending-input-withdrawal.js";
 import { addSessionMember, removeSessionMember } from "../config/sessions/session-sharing-store.js";
 import type { GatewayOperatorRoleDefinition } from "../config/types.gateway.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { approveDevicePairing } from "../infra/device-pairing-approval.js";
 import { deviceAuthTokenForWire } from "../infra/device-pairing-token-utils.js";
 import { ensureDeviceToken } from "../infra/device-pairing-tokens.js";
@@ -31,9 +31,9 @@ import {
 } from "../state/user-profile-writes.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import {
-  createOTestState,
-  withOTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  withAurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
 import { captureGatewayAuthPolicy } from "./auth-policy.js";
 import type { ResolvedGatewayAuth } from "./auth.js";
@@ -52,7 +52,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-function createAvatarConfig(workspace: string, avatar: string): OConfig {
+function createAvatarConfig(workspace: string, avatar: string): AurotroneConfig {
   return {
     agents: {
       defaults: { workspace },
@@ -94,7 +94,7 @@ function preparationGate() {
 
 describe("Control UI response authority", () => {
   it("briefly caches an authenticated missing agent avatar", async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const config = createAvatarConfig(state.workspaceDir, "missing.png");
       setRuntimeConfigSnapshot(config);
       const { req, res } = httpResponse("/avatar/main");
@@ -129,13 +129,13 @@ describe("saved message attachment response authority", () => {
     sourceTool: "sessions_send",
     sourceSessionKey: "agent:main:cron:daily-report:run:completed-run",
   } as const;
-  let state: Awaited<ReturnType<typeof createOTestState>>;
+  let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
   let listener: Awaited<
     ReturnType<typeof reserveTestPortListener<ReturnType<typeof createServer>>>
   >;
   let origin: string;
   const ordinary = "media://inbound/notes.txt";
-  let config: OConfig;
+  let config: AurotroneConfig;
   let workspaceDir: string;
   let projection: string;
   let owner: LocalWorkspaceOwner;
@@ -153,7 +153,7 @@ describe("saved message attachment response authority", () => {
       return event;
     }
     function media(url: string, fields: Record<string, string> = {}) {
-      return { __o: { media: [{ url, ...fields }] } };
+      return { __aurotrone: { media: [{ url, ...fields }] } };
     }
     await replaceTranscriptEvents(scope, [
       { type: "session", version: 3, id: scope.sessionId },
@@ -187,7 +187,7 @@ describe("saved message attachment response authority", () => {
   }
 
   beforeAll(async () => {
-    state = await createOTestState({ scenario: "minimal", label: "message-attachments" });
+    state = await createAurotroneTestState({ scenario: "minimal", label: "message-attachments" });
     const repo = state.workspaceDir;
     workspaceDir = path.join(state.root, "checkout");
     await requireGit(repo, ["init", "--quiet", "-b", "main"]);
@@ -338,7 +338,7 @@ describe("saved message attachment response authority", () => {
       messageId: "comment",
       ...query,
     });
-    return fetch(`${origin}/__o__/assistant-media?${params}`, {
+    return fetch(`${origin}/__aurotrone__/assistant-media?${params}`, {
       method: options.method,
       headers: {
         ...(options.ticketOnly
@@ -354,7 +354,7 @@ describe("saved message attachment response authority", () => {
                       ? viewerEmail
                       : email,
               "x-forwarded-for": "203.0.113.42",
-              "x-o-scopes": options.admin ? "operator.admin" : "operator.sessions.read",
+              "x-aurotrone-scopes": options.admin ? "operator.admin" : "operator.sessions.read",
             }),
         ...(options.deviceToken ? { authorization: `Bearer ${options.deviceToken}` } : {}),
         ...(options.range ? { Range: options.range } : {}),
@@ -468,7 +468,7 @@ describe("saved message attachment response authority", () => {
       publicKey: "attachment-admin-key",
       role: "operator",
       scopes,
-      clientId: "o-control-ui",
+      clientId: "aurotrone-control-ui",
       clientMode: "webchat",
     });
     await approveDevicePairing(pending.request.requestId, { callerScopes: scopes });
@@ -647,7 +647,7 @@ describe("saved message attachment response authority", () => {
                 timestamp: 1,
                 idempotencyKey: `${runId}:user`,
                 ...(kind === "forwarded" ? { provenance: cronProvenance } : {}),
-                __o: { media: [{ url: source, contentType: "text/plain" }] },
+                __aurotrone: { media: [{ url: source, contentType: "text/plain" }] },
               },
             });
       if (kind !== "saved") {
@@ -715,7 +715,7 @@ describe("saved message attachment response authority", () => {
         content: "Revoked pending comment",
         timestamp: 1,
         idempotencyKey: `${runId}:user`,
-        __o: {
+        __aurotrone: {
           media: [{ url: source, contentType: "text/plain" }],
           requesterOrigin: { sessionKey: scope.sessionKey, operatorProfileId },
           participationRevoked: true,

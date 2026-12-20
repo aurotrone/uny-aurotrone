@@ -88,7 +88,7 @@ enum PostAppUpdateReceiptStore {
 
     private static let logger = Logger(subsystem: "ai.aurotrone", category: "post-update.receipt")
     static let notificationRetryLimit = 2
-    private static let lastLaunchedRuntimeBuildIDKey = "o.lastLaunchedRuntimeBuildID"
+    private static let lastLaunchedRuntimeBuildIDKey = "aurotrone.lastLaunchedRuntimeBuildID"
 
     static func record(
         fromVersion: String,

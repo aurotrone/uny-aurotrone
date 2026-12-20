@@ -3,7 +3,7 @@ import type { GatewayRequestHandlerOptions } from "../server-methods/types.js";
 
 const ISSUER = "https://issuer.example.test/api/auth";
 const config = {
-  gateway: { oId: { enabled: true, issuerUrl: ISSUER, clientId: "control-ui" } },
+  gateway: { aurotroneId: { enabled: true, issuerUrl: ISSUER, clientId: "control-ui" } },
 };
 let duringRedemption = () => {};
 
@@ -29,7 +29,7 @@ function personal(profileId: string, connId: string) {
 
 type Client = ReturnType<typeof personal>;
 const live = new Set<Client>();
-let handlers: typeof import("../server-methods/o-id.js").oIdHandlers;
+let handlers: typeof import("../server-methods/aurotrone-id.js").aurotroneIdHandlers;
 
 beforeAll(async () => {
   vi.stubGlobal(
@@ -64,7 +64,7 @@ beforeAll(async () => {
       });
     }),
   );
-  ({ oIdHandlers: handlers } = await import("../server-methods/o-id.js"));
+  ({ aurotroneIdHandlers: handlers } = await import("../server-methods/aurotrone-id.js"));
 });
 
 afterAll(() => {
@@ -73,13 +73,13 @@ afterAll(() => {
 
 beforeEach(() => {
   duringRedemption = () => {};
-  config.gateway.oId.enabled = true;
+  config.gateway.aurotroneId.enabled = true;
   live.clear();
 });
 
 async function call(client: Client, params: Record<string, unknown>) {
   let reply: { ok: boolean; payload?: unknown; code?: string } | undefined;
-  await handlers["oId.account"]!({
+  await handlers["aurotroneId.account"]!({
     params,
     client,
     respond: (ok: boolean, payload?: unknown, error?: { details?: { code?: string } }) => {
@@ -145,7 +145,7 @@ describe("device sign-in custody", () => {
       "the connection's profile is reassigned",
       (client: Client) => (client.authenticatedUserProfile.profileId = "profile-other"),
     ],
-    ["the Labs switch turns off", () => (config.gateway.oId.enabled = false)],
+    ["the Labs switch turns off", () => (config.gateway.aurotroneId.enabled = false)],
   ])("discards the token when %s while the issuer answers", async (_name, change) => {
     const josh = personal("profile-josh", "c1");
     live.add(josh);

@@ -244,7 +244,7 @@ try {
   );
   const deviceId = createHash("sha256").update(Buffer.from(publicKey, "base64url")).digest("hex");
   const identity = {
-    id: "o-control-ui",
+    id: "aurotrone-control-ui",
     version: "dev",
     platform: "web",
     mode: "webchat",

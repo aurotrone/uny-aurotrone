@@ -1,42 +1,42 @@
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
 import {
   createEmptyPluginRegistry,
   withPluginRuntimeRegistryScope,
-} from "o/plugin-sdk/channel-test-helpers";
-import { buildCommandsMessagePaginated } from "o/plugin-sdk/command-status";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/channel-test-helpers";
+import { buildCommandsMessagePaginated } from "aurotrone/plugin-sdk/command-status";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   clearPluginInteractiveHandlers,
   registerPluginInteractiveHandler,
   registerPluginCommand,
-} from "o/plugin-sdk/plugin-runtime";
+} from "aurotrone/plugin-sdk/plugin-runtime";
 import {
-  closeOStateDatabaseForTest,
+  closeAurotroneStateDatabaseForTest,
   createPluginStateKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
 import {
   createNonExitingRuntimeEnv,
   mockPublishedModelRuntimeForTest,
-} from "o/plugin-sdk/plugin-test-runtime";
-import type { MsgContext } from "o/plugin-sdk/reply-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import type { MsgContext } from "aurotrone/plugin-sdk/reply-runtime";
 import {
   getSessionEntryAsync,
   listSessionEntries,
   normalizeSessionDeliveryState,
   upsertSessionEntry,
-} from "o/plugin-sdk/session-store-runtime";
-import { appendSessionTranscriptMessageByIdentity } from "o/plugin-sdk/session-transcript-runtime";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
-import { mockPinnedHostnameResolution } from "o/plugin-sdk/test-env";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
-import { createOTestState, type OTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/session-store-runtime";
+import { appendSessionTranscriptMessageByIdentity } from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { mockPinnedHostnameResolution } from "aurotrone/plugin-sdk/test-env";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import {
   registerSessionBindingAdapter,
   type SessionBindingAdapter,
   type SessionBindingRecord,
   unregisterSessionBindingAdapter,
-} from "o/plugin-sdk/thread-bindings-runtime";
+} from "aurotrone/plugin-sdk/thread-bindings-runtime";
 import {
   afterEach,
   beforeAll,
@@ -95,15 +95,15 @@ const questionGatewayHoisted = vi.hoisted(() => ({
   })),
 }));
 
-vi.mock("o/plugin-sdk/question-gateway-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/question-gateway-runtime", () => ({
   questionGatewayRuntime: {
     resolveOption: questionGatewayHoisted.resolveQuestionOverGatewaySpy,
   },
 }));
 
-vi.mock("o/plugin-sdk/channel-inbound", async () => {
-  const actual = await vi.importActual<typeof import("o/plugin-sdk/channel-inbound")>(
-    "o/plugin-sdk/channel-inbound",
+vi.mock("aurotrone/plugin-sdk/channel-inbound", async () => {
+  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/channel-inbound")>(
+    "aurotrone/plugin-sdk/channel-inbound",
   );
   return {
     ...actual,
@@ -153,7 +153,7 @@ const emptyKeyboard = { reply_markup: { inline_keyboard: [] } };
 const groupChat = { id: -100999, type: "supergroup", title: "Test Group" };
 
 function messageContext(message: Record<string, unknown>) {
-  return { message, me: { username: "o_bot" }, getFile: getEmptyTelegramFile };
+  return { message, me: { username: "aurotrone_bot" }, getFile: getEmptyTelegramFile };
 }
 
 function makeCallbackContext(
@@ -168,7 +168,7 @@ function makeCallbackContext(
 function smartReplyContext(id: string, text: string) {
   return makeCallbackContext(
     id,
-    `o-smart-replies:v1:${Buffer.from(text).toString("base64")}`,
+    `aurotrone-smart-replies:v1:${Buffer.from(text).toString("base64")}`,
     {
       chat: { id: 9, type: "private" },
       message_id: 11,
@@ -197,7 +197,7 @@ function expectNoCalls(...spies: MockCallSource[]) {
 
 function mockTelegramConfig(
   telegram: TelegramChannelConfig,
-  config: Omit<OConfig, "channels"> = {},
+  config: Omit<AurotroneConfig, "channels"> = {},
 ) {
   loadConfig.mockReturnValue(makeTelegramConfig(telegram, config));
 }
@@ -331,13 +331,13 @@ function makeExecApprovalTelegramConfig(
 function makeModelPickerConfig(
   storePath: string,
   overrides: {
-    config?: Omit<OConfig, "agents" | "channels" | "session">;
+    config?: Omit<AurotroneConfig, "agents" | "channels" | "session">;
     defaultModel?: string;
     models?: Record<string, { agentRuntime?: { id: string } }>;
     omitModels?: boolean;
     telegram?: TelegramChannelConfig;
   } = {},
-): OConfig {
+): AurotroneConfig {
   const {
     config,
     defaultModel = "anthropic/claude-opus-4-6",
@@ -360,7 +360,7 @@ function makeDirectTelegramMessageContext(message: Record<string, unknown>) {
       from: { id: 202, is_bot: false, first_name: "Kesava" },
       ...message,
     }),
-    me: { id: 999, username: "o_bot" },
+    me: { id: 999, username: "aurotrone_bot" },
   };
 }
 
@@ -477,7 +477,7 @@ function expectModelPin(storePath: string, modelOverride: string) {
 }
 
 async function writeDirectTelegramTranscriptContext(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   storePath: string;
   chatId: number;
   senderId: number;
@@ -560,7 +560,7 @@ function mockReplyDelivery(
 }
 
 async function dispatchDirectTelegramTurn(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   deliverReplies: DeliverReplies;
   telegramCfg?: TelegramDispatchParams["telegramCfg"];
 }) {
@@ -613,7 +613,7 @@ describe("dispatchTelegramMessage reply settlement", () => {
   });
 
   it("settles a buffered final before a later empty final resets reasoning state", async () => {
-    const cfg: OConfig = { agents: { defaults: { reasoningDefault: "on" } } };
+    const cfg: AurotroneConfig = { agents: { defaults: { reasoningDefault: "on" } } };
     const deliverReplies = vi
       .fn<DeliverReplies>()
       .mockResolvedValueOnce({ delivered: false })
@@ -642,7 +642,7 @@ describe("dispatchTelegramMessage reply settlement", () => {
   });
 
   it("keeps buffered-final failure separate from a visible reasoning payload", async () => {
-    const cfg: OConfig = { agents: { defaults: { reasoningDefault: "on" } } };
+    const cfg: AurotroneConfig = { agents: { defaults: { reasoningDefault: "on" } } };
     const error = new Error("buffered final failed");
     const deliverReplies = vi
       .fn<DeliverReplies>()
@@ -684,7 +684,7 @@ describe("dispatchTelegramMessage reply settlement", () => {
     const telegramCfg = {
       execApprovals: { enabled: true, approvers: ["123"], target: "dm" as const },
     };
-    const cfg: OConfig = { channels: { telegram: telegramCfg } };
+    const cfg: AurotroneConfig = { channels: { telegram: telegramCfg } };
     const deliverReplies = vi.fn<DeliverReplies>().mockResolvedValue({ delivered: true });
     let suppressedResult: unknown;
     mockReplyDelivery(async (deliver) => {
@@ -714,7 +714,7 @@ describe("dispatchTelegramMessage reply settlement", () => {
 });
 
 const ORIGINAL_TZ = process.env.TZ;
-let telegramTestState: OTestState;
+let telegramTestState: AurotroneTestState;
 
 describe("createTelegramBot", () => {
   beforeAll(async () => {
@@ -722,9 +722,9 @@ describe("createTelegramBot", () => {
   });
   beforeEach(async () => {
     process.env.TZ = "UTC";
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
-    telegramTestState = await createOTestState({
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
+    telegramTestState = await createAurotroneTestState({
       label: "telegram-bot",
       layout: "state-only",
     });
@@ -735,8 +735,8 @@ describe("createTelegramBot", () => {
     } else {
       process.env.TZ = ORIGINAL_TZ;
     }
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     await telegramTestState.cleanup();
   });
 
@@ -1071,8 +1071,8 @@ describe("createTelegramBot", () => {
     name: string;
     telegram: TelegramChannelConfig;
     startupTelegram?: TelegramChannelConfig;
-    config?: Omit<OConfig, "channels">;
-    startupCommands?: OConfig["commands"];
+    config?: Omit<AurotroneConfig, "channels">;
+    startupCommands?: AurotroneConfig["commands"];
     modelStore?: string;
     emptyPairingStore?: boolean;
     refreshAfterStartup?: boolean;
@@ -1695,7 +1695,7 @@ describe("createTelegramBot", () => {
       0,
       0,
       "buffered dispatch",
-    ) as { cfg?: OConfig };
+    ) as { cfg?: AurotroneConfig };
     expect(dispatchParams.cfg).toBe(freshConfig);
 
     expectModelPin(storePath, "gpt-4.1");
@@ -1804,7 +1804,7 @@ describe("createTelegramBot", () => {
       const context = {
         ...(spooled ? { update } : {}),
         message,
-        me: { username: "o_bot" },
+        me: { username: "aurotrone_bot" },
         getFile: async () => ({}),
       };
       const { result } = await runWithTelegramUpdateProcessingFrame(async () => {
@@ -1865,7 +1865,7 @@ describe("createTelegramBot", () => {
           handler({
             update,
             message: update.message,
-            me: { username: "o_bot" },
+            me: { username: "aurotrone_bot" },
             getFile: async () => ({ file_path: "media/primary-photo.jpg" }),
           }),
         {
@@ -1932,7 +1932,7 @@ describe("createTelegramBot", () => {
       ...baseCtx,
       message: inboundMessage({
         chat,
-        text: "@o_bot explain what went wrong",
+        text: "@aurotrone_bot explain what went wrong",
         from: { id: 1, is_bot: false, first_name: "UserA" },
         reply_to_message: {
           chat,
@@ -2070,7 +2070,7 @@ describe("createTelegramBot", () => {
             chat,
             ...topicFields,
             message_id: 103,
-            text: refreshed ? "@o_bot explain this" : "explain this",
+            text: refreshed ? "@aurotrone_bot explain this" : "explain this",
             date: 1736380800,
             from: { id: 1, is_bot: false, first_name: "Allowed" },
             reply_to_message: {
@@ -2155,7 +2155,7 @@ describe("createTelegramBot", () => {
               message_id: 101 + index,
               from: { id: 42, first_name: "Ada" },
             },
-            me: { username: "o_bot" },
+            me: { username: "aurotrone_bot" },
             getFile: async () => ({}),
           });
         }
@@ -2328,7 +2328,7 @@ describe("createTelegramBot", () => {
     const createSmartReplyHandler = (handler: TelegramInteractiveHandlerRegistration["handler"]) =>
       createTelegramPluginCallbackHandler({
         pluginId: "smart-replies-plugin",
-        namespace: "o-smart-replies",
+        namespace: "aurotrone-smart-replies",
         handler,
       });
     it("does not submit plugin-owned callback text when the handler declines the callback", async () => {
@@ -2340,7 +2340,7 @@ describe("createTelegramBot", () => {
       expect(handler).toHaveBeenCalledTimes(1);
       expect(replySpy).toHaveBeenCalledTimes(1);
       const payload = replyContext();
-      expect(payload.Body).toContain("callback_data: o-smart-replies");
+      expect(payload.Body).toContain("callback_data: aurotrone-smart-replies");
       expect(payload.Body).not.toContain("Ignore this");
       expect(editMessageReplyMarkupSpy).not.toHaveBeenCalled();
     });
@@ -2357,7 +2357,7 @@ describe("createTelegramBot", () => {
 
       const callbackHandler = await createTelegramPluginCallbackHandler({
         pluginId: "smart-replies-plugin",
-        namespace: "o-smart-replies",
+        namespace: "aurotrone-smart-replies",
         handler,
         config: makeTelegramConfig({
           dmPolicy: "open",

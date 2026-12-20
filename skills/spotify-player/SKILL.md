@@ -14,7 +14,7 @@ metadata:
               "id": "brew",
               "kind": "brew",
               "formula": "spogo",
-              "tap": "aarav/tap",
+              "tap": "aurotrone/tap",
               "bins": ["spogo"],
               "label": "Install spogo (brew)",
             },

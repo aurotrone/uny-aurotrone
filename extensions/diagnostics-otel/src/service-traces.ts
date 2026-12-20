@@ -7,16 +7,16 @@ import {
   type SpanKind,
   type Tracer,
 } from "@opentelemetry/api";
-import { pruneMapToMaxSize } from "o/plugin-sdk/collection-runtime";
+import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
 import {
   normalizeDiagnosticTraceContext,
   normalizeDiagnosticValue,
-} from "o/plugin-sdk/diagnostic-runtime";
+} from "aurotrone/plugin-sdk/diagnostic-runtime";
 import type {
   DiagnosticEventMetadata,
   DiagnosticEventPayload,
   DiagnosticTraceContext,
-} from "o/plugin-sdk/diagnostic-runtime";
+} from "aurotrone/plugin-sdk/diagnostic-runtime";
 import { redactOtelAttributes } from "./service-attributes.js";
 import { MAX_RETAINED_TRUSTED_SPAN_CONTEXTS } from "./service-constants.js";
 import { contextForTraceContext, normalizedTrustedTraceContext } from "./service-trace-context.js";
@@ -293,17 +293,17 @@ export function createDiagnosticsTraceRuntime(
     for (const key of ["provider", "model", "channel", "trigger"] as const) {
       const value = evt[key];
       if (value) {
-        spanAttrs[`o.${key}`] = value;
+        spanAttrs[`aurotrone.${key}`] = value;
       }
     }
     if (evt.agentId) {
-      spanAttrs["o.agent"] = normalizeDiagnosticValue(evt.agentId);
+      spanAttrs["aurotrone.agent"] = normalizeDiagnosticValue(evt.agentId);
     }
     if (runtimeOptions.captureContent) {
       const sessionId = evt.sessionId;
       if (sessionId) {
         spanAttrs["gen_ai.conversation.id"] = sessionId;
-        spanAttrs["o.session.id"] = sessionId;
+        spanAttrs["aurotrone.session.id"] = sessionId;
       }
     }
   };
@@ -315,8 +315,8 @@ export function createDiagnosticsTraceRuntime(
       return {};
     }
     return {
-      "o.tool.params.kind": summary.kind,
-      ...("length" in summary ? { "o.tool.params.length": summary.length } : {}),
+      "aurotrone.tool.params.kind": summary.kind,
+      ...("length" in summary ? { "aurotrone.tool.params.length": summary.length } : {}),
     };
   };
   return {

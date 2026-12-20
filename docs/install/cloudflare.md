@@ -62,7 +62,7 @@ Measured on this template against a real R2 bucket: about 2.4 seconds from write
 
     ```bash
     git clone https://github.com/aurotrone/aurotrone.git
-    cd o/scripts/cloudflare
+    cd aurotrone/scripts/cloudflare
     npm install
     npx wrangler login
     npx wrangler whoami
@@ -76,7 +76,7 @@ Measured on this template against a real R2 bucket: about 2.4 seconds from write
     Create the bucket:
 
     ```bash
-    npx wrangler r2 bucket create o-backups
+    npx wrangler r2 bucket create aurotrone-backups
     ```
 
     In the Cloudflare dashboard, create an R2 API token with object read/write access limited to that bucket. Keep the access key ID and secret access key out of the checkout.
@@ -88,18 +88,18 @@ Measured on this template against a real R2 bucket: about 2.4 seconds from write
   </Step>
 
   <Step title="Publish the Container image">
-    Replace `<official-o-image-digest>` in `Dockerfile` with an immutable digest from the official [`o/o`](https://hub.docker.com/r/o/o) Docker Hub repository.
+    Replace `<official-aurotrone-image-digest>` in `Dockerfile` with an immutable digest from the official [`aurotrone/aurotrone`](https://hub.docker.com/r/aurotrone/aurotrone) Docker Hub repository.
 
     Build the derived image for Cloudflare's required architecture and push it to a public Docker Hub repository:
 
     ```bash
     docker buildx build \
       --platform linux/amd64 \
-      --tag docker.io/<docker-hub-user>/o-cloudflare:<version> \
+      --tag docker.io/<docker-hub-user>/aurotrone-cloudflare:<version> \
       --push \
       .
     docker buildx imagetools inspect \
-      docker.io/<docker-hub-user>/o-cloudflare:<version>
+      docker.io/<docker-hub-user>/aurotrone-cloudflare:<version>
     ```
 
     Replace the `containers[].image` placeholder in `wrangler.jsonc` with the resulting immutable `docker.io/...@sha256:...` reference. Cloudflare Containers can pull public Docker Hub images directly; GHCR is not a supported source for this template.
@@ -159,7 +159,7 @@ Measured on this template against a real R2 bucket: about 2.4 seconds from write
 
     ```bash
     cd /app
-    node o.mjs onboard --non-interactive --accept-risk --skip-health \
+    node aurotrone.mjs onboard --non-interactive --accept-risk --skip-health \
       --mode local \
       --auth-choice openai-api-key \
       --secret-input-mode ref \
@@ -167,8 +167,8 @@ Measured on this template against a real R2 bucket: about 2.4 seconds from write
       --gateway-token-ref-env AUROTRONE_GATEWAY_TOKEN \
       --skip-channels \
       --no-install-daemon
-    node o.mjs channels add --channel telegram --use-env
-    node o.mjs doctor --json
+    node aurotrone.mjs channels add --channel telegram --use-env
+    node aurotrone.mjs doctor --json
     ```
 
     Keep your exact bootstrap recipe in a private, reproducible runbook. A fresh Container disk does not retain the generated config.
@@ -191,7 +191,7 @@ curl -sS -H "Authorization: Bearer $AUROTRONE_GATEWAY_TOKEN" \
 Confirm replication is actually reaching R2. Litestream writes keys under `replicas/state/<database>/<generation>/`, so list that prefix with any S3-compatible client using the same R2 credentials you gave Litestream. Wrangler cannot list object keys, only fetch them by exact path:
 
 ```bash
-aws s3 ls "s3://o-backups/replicas/" --recursive \
+aws s3 ls "s3://aurotrone-backups/replicas/" --recursive \
   --endpoint-url "https://<account-id>.r2.cloudflarestorage.com"
 ```
 
@@ -217,7 +217,7 @@ This matters for the lifecycle decision below:
 - **Socket channels keep the Container awake**, so they pay the always-on rate. A small always-on virtual machine is often cheaper. Choose Cloudflare here for its operational model, colocation with other Cloudflare services, or the R2 durability path, not to save money.
 - **Webhook-only installations sleep**, and a sleeping Container bills nothing. That is where this target is genuinely inexpensive.
 
-Verify current rates on [Cloudflare's Containers pricing page](https://developers.cloudflare.com/containers/pricing/) before committing; these figures are estimates from the published rate card and change independently of O.
+Verify current rates on [Cloudflare's Containers pricing page](https://developers.cloudflare.com/containers/pricing/) before committing; these figures are estimates from the published rate card and change independently of Aurotrone.
 
 ## Observability
 

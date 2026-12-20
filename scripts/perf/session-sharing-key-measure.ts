@@ -6,7 +6,7 @@ import { loadavg } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import type { GatewayClient } from "../../src/gateway/server-methods/types.js";
 import type { SessionSharingTarget } from "../../src/gateway/session-sharing-policy.js";
 import { startCollectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sampling.ts";
@@ -55,7 +55,7 @@ const owners = await Promise.all(
     };
   }),
 );
-const cfg: OConfig = {
+const cfg: AurotroneConfig = {
   plugins: {
     entries: Object.fromEntries(
       Array.from({ length: 40 }, (_, i) => [`fixture-${i}`, { enabled: true }]),
@@ -81,7 +81,7 @@ const clients: GatewayClient[] = Array.from({ length: 65 }, (_, i) => {
     connect: {
       minProtocol: 3,
       maxProtocol: 3,
-      client: { id: "o-control-ui", version: "bench", platform: "bench", mode: "ui" },
+      client: { id: "aurotrone-control-ui", version: "bench", platform: "bench", mode: "ui" },
       scopes: ["operator.read", "operator.write"],
     },
     authenticatedUserId: profileId,

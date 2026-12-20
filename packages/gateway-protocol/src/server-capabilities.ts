@@ -4,7 +4,7 @@ export const GATEWAY_HTTP_AUTHORIZATION = "gateway-http-authorization-v1";
 export const SESSION_ABORT_KEEPS_QUEUE = "session-abort-keeps-queue";
 export const SESSION_APPROVAL_RECIPIENTS = "session-approval-recipients-v1";
 export const SESSION_LIST_EXCLUDE_SUBAGENT_KEYS = "session-list-exclude-subagent-keys";
-export const SYSTEM_AGENT_WIZARD_CANCEL = "o-chat-wizard-cancel";
+export const SYSTEM_AGENT_WIZARD_CANCEL = "aurotrone-chat-wizard-cancel";
 
 export const GATEWAY_SERVER_CAPS = {
   AGENT_SESSION_ID_CREATE: "agent-session-id-create-v1",
@@ -57,6 +57,7 @@ export const GATEWAY_SERVER_CAPS = {
   NODE_WORKER_STATUS_WAIT: "node-worker-status-wait-v1",
   SKILL_PLUGIN_CATALOG_NAMES: "skill-plugin-catalog-names",
   PUBLISHED_MODEL_CATALOG: "published-model-catalog",
+  PRESENCE_ON_DEMAND: "presence-on-demand",
   PROFILE_BINDING: "profile-binding-v1",
   PROGRESS_CARD_AGENT_SCOPE: "progress-card-agent-scope-v1",
   SESSION_ABORT_KEEPS_QUEUE,
@@ -73,7 +74,7 @@ export const GATEWAY_SERVER_CAPS = {
   SESSION_SETTINGS_CAS: "session-settings-cas-v1",
   SENDER_RESTRICTED_HIDDEN_HELPERS: "sender-restricted-hidden-helpers-v1",
   SYSTEM_AGENT_WIZARD_CANCEL,
-  SYSTEM_AGENT_SETUP_MODEL_REF: "o-setup-model-ref",
+  SYSTEM_AGENT_SETUP_MODEL_REF: "aurotrone-setup-model-ref",
   TASK_SUGGESTIONS_ACCEPT_MODES: "taskSuggestions.acceptModes",
   TALK_CHAT_SETTINGS: "talk-chat-settings",
   TALK_SESSION_CLOSE_DISPOSITION: "talk-session-close-disposition",

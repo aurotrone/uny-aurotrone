@@ -4,7 +4,7 @@ import { afterEach, assert, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { replaceSessionEntrySync } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { callGateway as gatewayCall } from "../../gateway/call.js";
 import { waitForGatewayDispatch } from "../../gateway/server-in-process-dispatch.js";
 import { GatewayTransportError } from "../../gateway/transport-error.js";
@@ -37,7 +37,7 @@ function fixtureConfig(
   visibility: "self" | "agent" | "all",
   agents = ["main"],
   agentToAgent?: boolean,
-): OConfig {
+): AurotroneConfig {
   return {
     tools: {
       sessions: { visibility },
@@ -66,7 +66,7 @@ function hit(overrides: Record<string, unknown> = {}) {
 
 function createTool(params: {
   results?: Array<Record<string, unknown>>;
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentId?: string;
   agentSessionKey?: string;
   sandboxed?: boolean;
@@ -511,7 +511,7 @@ describe("sessions_search tool", () => {
     const requesterSessionKey = "agent:main:clickclack:discussion-race";
     const targetSessionKey = MAIN;
     const expectedSessionId = "old-incarnation";
-    const storePath = path.join(tempDirs.make("o-sessions-search-"), "sessions.sqlite");
+    const storePath = path.join(tempDirs.make("aurotrone-sessions-search-"), "sessions.sqlite");
     replaceSessionEntrySync(
       { storePath, sessionKey: targetSessionKey },
       { sessionId: expectedSessionId, updatedAt: 1 },
@@ -538,7 +538,7 @@ describe("sessions_search tool", () => {
           session: { store: storePath },
           tools: { sessions: { visibility: "self" } },
           agents: { defaults: { sandbox: { sessionToolsVisibility: "spawned" } } },
-        } as OConfig,
+        } as AurotroneConfig,
         callGateway: async <T = Record<string, unknown>>(
           request: CallGatewayRequest,
         ): Promise<T> => {

@@ -7,8 +7,8 @@ import { flushServerUiPrefs, resetServerUiPrefsSync } from "./server-prefs.ts";
 import { loadSettings, patchSettings } from "./settings.ts";
 
 const scope = "wss://gateway.example";
-const settingsKey = "o.control.settings.v1:" + scope;
-const pendingKey = "o.control.serverPrefs.pending.v1:" + scope + ":profile:a";
+const settingsKey = "aurotrone.control.settings.v1:" + scope;
+const pendingKey = "aurotrone.control.serverPrefs.pending.v1:" + scope + ":profile:a";
 const group = { id: "first", label: "First", sessionKeys: ["agent:main:saved"] };
 const stableSettings = {
   gatewayUrl: scope,
@@ -33,7 +33,7 @@ beforeEach(() => {
   resetServerUiPrefsSync();
   setTestLocation({ protocol: "https:", host: "gateway.example", pathname: "/" });
   localStorage.setItem(settingsKey, JSON.stringify(stableSettings));
-  localStorage.setItem("o.control.currentGateway.v1:" + scope, scope);
+  localStorage.setItem("aurotrone.control.currentGateway.v1:" + scope, scope);
   localStorage.setItem(
     pendingKey,
     JSON.stringify({
@@ -115,7 +115,7 @@ it.each(["stable", "personal-pins"])(
       },
       scope,
     );
-    const lastSeenKey = "o.control.serverPrefs.v1:" + scope + ":profile:a";
+    const lastSeenKey = "aurotrone.control.serverPrefs.v1:" + scope + ":profile:a";
     if (format === "personal-pins") {
       localStorage.setItem(lastSeenKey, JSON.stringify({ personalSessionGroups: [] }));
     }

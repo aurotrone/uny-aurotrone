@@ -1,4 +1,4 @@
-import OChatUI
+import AurotroneChatUI
 import SwiftUI
 
 struct ChatAutomationCard: View {
@@ -27,7 +27,7 @@ struct ChatAutomationCard: View {
                 self.card(stacked: false)
                 self.card(stacked: true)
             }
-            .background(OBrand.surfaceMuted)
+            .background(AurotroneBrand.surfaceMuted)
             .clipShape(.rect(cornerRadius: Self.cornerRadius, style: .continuous))
             .accessibilityElement(children: .contain)
             .accessibilityLabel(Text("Automations"))
@@ -39,7 +39,7 @@ struct ChatAutomationCard: View {
             ForEach(self.rows) { row in
                 if row.id != self.rows.first?.id {
                     Rectangle()
-                        .fill(OBrand.border)
+                        .fill(AurotroneBrand.border)
                         .frame(height: 1 / self.displayScale)
                         .padding(.leading, Self.inset + self.iconWidth + Self.iconSpacing)
                         .accessibilityHidden(true)
@@ -60,8 +60,8 @@ struct ChatAutomationCard: View {
     private func label(_ row: Row, stacked: Bool) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: Self.iconSpacing) {
             Image(systemName: "clock")
-                .font(OType.subhead)
-                .foregroundStyle(OBrand.textSecondary)
+                .font(AurotroneType.subhead)
+                .foregroundStyle(AurotroneBrand.textSecondary)
                 .frame(width: self.iconWidth)
                 .accessibilityHidden(true)
             if stacked {
@@ -93,34 +93,34 @@ struct ChatAutomationCard: View {
     private func title(_ name: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 4) {
             Text(verbatim: name)
-                .font(OType.subheadMedium)
-                .foregroundStyle(OBrand.textStrong)
+                .font(AurotroneType.subheadMedium)
+                .foregroundStyle(AurotroneBrand.textStrong)
             Image(systemName: "chevron.right")
-                .font(OType.subheadMedium)
+                .font(AurotroneType.subheadMedium)
                 .fontWeight(.semibold)
                 .imageScale(.small)
-                .foregroundStyle(OBrand.textTertiary)
+                .foregroundStyle(AurotroneBrand.textTertiary)
                 .accessibilityHidden(true)
         }
     }
 
     private func timing(_ timing: String) -> some View {
         Text(verbatim: timing)
-            .font(OType.footnote)
+            .font(AurotroneType.footnote)
             .monospacedDigit()
-            .foregroundStyle(OBrand.textSecondary)
+            .foregroundStyle(AurotroneBrand.textSecondary)
     }
 }
 
 private struct RowPressStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .background(configuration.isPressed ? OBrand.selection : Color.clear)
+            .background(configuration.isPressed ? AurotroneBrand.selection : Color.clear)
     }
 }
 
 struct TranscriptAutomationCard: View {
-    let jobs: [OCreatedAutomation]
+    let jobs: [AurotroneCreatedAutomation]
     let gatewayID: String?
     let presentingDetail: Bool
     let open: (String) -> Void
@@ -129,7 +129,7 @@ struct TranscriptAutomationCard: View {
     @State private var loaded: (scope: Scope, jobs: [String: ChatInfoAutomation])?
 
     private struct Scope: Equatable {
-        let jobs: [OCreatedAutomation]
+        let jobs: [AurotroneCreatedAutomation]
         let gatewayID: String?
         let authority: UInt64
     }

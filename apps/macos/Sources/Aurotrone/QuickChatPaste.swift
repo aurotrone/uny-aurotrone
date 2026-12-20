@@ -1,11 +1,11 @@
 import Carbon.HIToolbox
 import CoreGraphics
 import Foundation
-import OChatUI
+import AurotroneChatUI
 
 enum QuickChatPasteLogic {
     static func finalAssistantText(
-        messages: [OChatMessage],
+        messages: [AurotroneChatMessage],
         afterUserIdempotencyKey: String?,
         streamingAssistantText: String?,
         pendingRunCount: Int) -> String?

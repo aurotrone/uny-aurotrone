@@ -21,7 +21,7 @@ afterEach(() => {
 
 it("persists before navigation and refuses later attempts, even after the cooldown", async () => {
   reload = vi.fn(() => {
-    expect(storage.getItem("o.controlUi.renderErrorReloadAttempted")).toBe("1");
+    expect(storage.getItem("aurotrone.controlUi.renderErrorReloadAttempted")).toBe("1");
   });
   expect(await attempt()).toBe(true);
   await vi.advanceTimersByTimeAsync(60_000);

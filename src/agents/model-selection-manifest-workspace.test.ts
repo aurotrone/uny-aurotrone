@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { AgentDefaultsConfig } from "../config/types.agent-defaults.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginManifestRecord } from "../plugins/manifest-registry.types.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import {
@@ -43,10 +43,10 @@ const defaultNormalizationSnapshot = normalizationSnapshot({
   openai: { aliases: { entry: "middle", middle: "final" } },
 });
 
-function createCatalogConfig(): OConfig {
+function createCatalogConfig(): AurotroneConfig {
   return {
     models: { providers: { custom: { models: [{ id: "fast-model" }] } } },
-  } as unknown as OConfig;
+  } as unknown as AurotroneConfig;
 }
 
 type Selection = Parameters<typeof resolveConfiguredModelRef>[0];
@@ -62,7 +62,7 @@ function expectConfiguredModelRef(params: Partial<Selection> & Pick<Selection, "
 function modelConfig(
   model: AgentDefaultsConfig["model"],
   models?: AgentDefaultsConfig["models"],
-): OConfig {
+): AurotroneConfig {
   return { agents: { defaults: { model, models } } };
 }
 
@@ -130,7 +130,7 @@ describe("configured model manifest workspace scope", () => {
           },
         },
       },
-    } as unknown as OConfig;
+    } as unknown as AurotroneConfig;
 
     expectConfiguredModelRef({
       cfg,
@@ -202,7 +202,7 @@ describe("configured model manifest workspace scope", () => {
       {
         ...modelConfig({ primary: "gpt-5.5" }),
         models: { providers: { openai: { models: [{ id: "gpt-5.5" }] } } },
-      } as unknown as OConfig,
+      } as unknown as AurotroneConfig,
       "openai",
       "gpt-5.5",
     ],

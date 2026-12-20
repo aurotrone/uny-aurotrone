@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { getGlobalHookRunner, resetGlobalHookRunner } from "../plugins/hook-runner-global.js";
 import { EMPTY_LEGACY_SESSION_SURFACES } from "../plugins/legacy-session-surfaces.types.js";
 import {
@@ -11,9 +11,9 @@ import {
 } from "../plugins/loader.test-fixtures.js";
 import { getActivePluginRegistry } from "../plugins/runtime.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import {
   loadDeliveryQueueEntry,
   seedDeliveryQueueEntry,
@@ -23,10 +23,10 @@ import { createUnmodifiedPreparedOutboundBatch } from "./outbound/prepared-batch
 import { autoMigrateLegacyState } from "./state-migrations.doctor.js";
 
 const pluginId = "doctor-outbound-fixture";
-let state: OTestState;
+let state: AurotroneTestState;
 let pluginFile: string;
 let eventsFile: string;
-let cfg: OConfig;
+let cfg: AurotroneConfig;
 
 function writePluginFixture(failDisposal = false) {
   const plugin = writePlugin({
@@ -63,7 +63,7 @@ function writePluginFixture(failDisposal = false) {
 }
 
 beforeEach(async () => {
-  state = await createOTestState({
+  state = await createAurotroneTestState({
     label: "doctor-outbound",
     env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
   });

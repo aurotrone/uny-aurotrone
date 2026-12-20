@@ -1,6 +1,6 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createRealtimeTranscriptionWebSocketSession } from "o/plugin-sdk/realtime-transcription-session";
-import { rawDataToString } from "o/plugin-sdk/webhook-ingress";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createRealtimeTranscriptionWebSocketSession } from "aurotrone/plugin-sdk/realtime-transcription-session";
+import { rawDataToString } from "aurotrone/plugin-sdk/webhook-ingress";
 import { afterEach, expect, it, vi } from "vitest";
 import type { WebSocket } from "ws";
 import { buildDeepgramRealtimeTranscriptionProvider } from "./realtime-transcription-provider-factory.js";
@@ -111,7 +111,7 @@ it.each([undefined, "requested-model"])(
     };
     const providerConfig =
       provider.resolveConfig?.({
-        cfg: {} as OConfig,
+        cfg: {} as AurotroneConfig,
         rawConfig: { providers: { deepgram } },
         requestedModel,
       }) ?? {};

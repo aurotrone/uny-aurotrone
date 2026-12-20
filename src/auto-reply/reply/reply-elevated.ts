@@ -9,7 +9,7 @@ import {
 import { resolveAgentConfig } from "../../agents/agent-scope.js";
 import { getChannelPlugin, normalizeChannelId } from "../../channels/plugins/index.js";
 import { CHAT_CHANNEL_ORDER } from "../../channels/registry.js";
-import type { AgentElevatedAllowFromConfig, OConfig } from "../../config/config.js";
+import type { AgentElevatedAllowFromConfig, AurotroneConfig } from "../../config/config.js";
 import { shouldUseFromAsSenderFallback } from "../sender-identity.js";
 import type { MsgContext } from "../templating.js";
 export { formatElevatedUnavailableMessage } from "./elevated-unavailable.js";
@@ -123,7 +123,7 @@ function matchesMutableTokens(value: string, tokens: Set<string>): boolean {
 }
 
 function resolveAllowFromFormatter(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   provider: string;
   accountId?: string;
 }): AllowFromFormatter {
@@ -213,7 +213,7 @@ function isApprovedElevatedSender(params: {
 }
 
 export function resolveElevatedPermissions(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   ctx: MsgContext;
   provider: string;

@@ -50,7 +50,7 @@ it("localizes unnamed themes and the system typeface inside the default option",
   await updatePickers(container);
   expect(container.textContent).toContain("Localized unnamed theme");
   const fontRow = settingsRow(container, original("configView.appearance.fonts.ui"));
-  await openPicker(required(fontRow, "o-select-picker", HTMLElement) as SelectPicker);
+  await openPicker(required(fontRow, "aurotrone-select-picker", HTMLElement) as SelectPicker);
   expect(translate).toHaveBeenCalledWith("configView.appearance.fonts.themeFace", {
     theme: "Localized unnamed theme",
     face: "Localized system font",
@@ -137,7 +137,7 @@ describe("config appearance preferences", () => {
     const { container } = renderAppearance({ systemLocale: "pt-BR" });
     await updatePickers(container);
     const select = container.querySelector<SelectPicker>(
-      "#settings-language o-select-picker",
+      "#settings-language aurotrone-select-picker",
     )!;
     await openPicker(select);
     expect(pickerOption(select, "system")?.textContent).toContain(
@@ -329,7 +329,7 @@ describe("config appearance preferences", () => {
       HTMLElement,
     );
     expect(scope.textContent).toBe("Stored in this browser only.");
-    await openPicker(languageRow.querySelector("o-select-picker")!);
+    await openPicker(languageRow.querySelector("aurotrone-select-picker")!);
     expect(pickerOption(languageRow, "fr")?.getAttribute("aria-selected")).toBe("true");
   });
 

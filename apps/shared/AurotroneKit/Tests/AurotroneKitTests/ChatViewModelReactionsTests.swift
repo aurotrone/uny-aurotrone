@@ -1,10 +1,10 @@
 import Foundation
 import Observation
-import OProtocol
+import AurotroneProtocol
 import Synchronization
 import Testing
-@testable import OChatUI
-@testable import OKit
+@testable import AurotroneChatUI
+@testable import AurotroneKit
 
 private actor ReactionRequestGate {
     private var entered = false
@@ -32,7 +32,7 @@ private actor ReactionRequestGate {
     }
 }
 
-private actor ReactionTestTransport: OChatTransport {
+private actor ReactionTestTransport: AurotroneChatTransport {
     struct Write: Equatable {
         let sessionKey: String
         let agentID: String?
@@ -48,13 +48,13 @@ private actor ReactionTestTransport: OChatTransport {
         }
     }
 
-    let access: OChatReactionAccess
+    let access: AurotroneChatReactionAccess
     let listGate: ReactionRequestGate?
     let setGate: ReactionRequestGate?
     let secondSetGate: ReactionRequestGate?
     let setFails: Bool
     let listOmitsMessage: Bool
-    let initial: [OChatReactionSummary]
+    let initial: [AurotroneChatReactionSummary]
     var routeID = UUID()
     private(set) var listCount = 0
     private(set) var writes: [Write] = []
@@ -66,9 +66,9 @@ private actor ReactionTestTransport: OChatTransport {
         secondSetGate: ReactionRequestGate? = nil,
         setFails: Bool = false,
         listOmitsMessage: Bool = false,
-        initial: [OChatReactionSummary] = [])
+        initial: [AurotroneChatReactionSummary] = [])
     {
-        self.access = OChatReactionAccess(
+        self.access = AurotroneChatReactionAccess(
             role: "operator",
             scopes: ["operator.write"],
             sessionCap: cap,
@@ -82,9 +82,9 @@ private actor ReactionTestTransport: OChatTransport {
         self.initial = initial
     }
 
-    func acquireReactionsRouteLease() async -> OChatReactionsRouteLease? {
+    func acquireReactionsRouteLease() async -> AurotroneChatReactionsRouteLease? {
         let routeID = self.routeID
-        return OChatReactionsRouteLease(
+        return AurotroneChatReactionsRouteLease(
             routeID: routeID,
             access: self.access,
             isCurrent: { await self.isCurrent(routeID) },
@@ -103,13 +103,13 @@ private actor ReactionTestTransport: OChatTransport {
         self.routeID == routeID
     }
 
-    private func list(_ key: String) async -> OChatReactionsListResult {
+    private func list(_ key: String) async -> AurotroneChatReactionsListResult {
         self.listCount += 1
         if self.listCount == 1 { await self.listGate?.wait() }
         return .init(sessionID: "session-\(key)", reactions: self.listOmitsMessage ? [:] : ["saved": self.initial])
     }
 
-    private func set(_ request: Write) async throws -> OChatReactionsSetResult {
+    private func set(_ request: Write) async throws -> AurotroneChatReactionsSetResult {
         self.writes.append(request)
         if self.writes.count == 1 {
             await self.setGate?.wait()
@@ -117,34 +117,34 @@ private actor ReactionTestTransport: OChatTransport {
             await self.secondSetGate?.wait()
         }
         if self.setFails { throw Failure.rejected }
-        let reactions: [OChatReactionSummary] = request.remove ? [] : [
+        let reactions: [AurotroneChatReactionSummary] = request.remove ? [] : [
             .init(emoji: request.emoji, count: 1, identities: [.init(id: "self", label: "You")]),
         ]
         return .init(messageID: request.messageID, reactions: reactions)
     }
 
-    func requestHistory(sessionKey: String) async throws -> OChatHistoryPayload {
+    func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
         .init(
             sessionKey: sessionKey,
             sessionId: "session-\(sessionKey)",
             messages: [
                 AnyCodable([
                     "role": "user", "content": "Saved prompt", "timestamp": 1,
-                    "__o": ["id": "saved"],
+                    "__aurotrone": ["id": "saved"],
                 ]),
                 AnyCodable([
                     "role": "assistant", "content": "Saved reply", "timestamp": 2,
-                    "__o": ["id": "reply"],
+                    "__aurotrone": ["id": "reply"],
                 ]),
             ], thinkingLevel: "off")
     }
 
     func listSessions(
         limit _: Int?, search _: String?, archived _: Bool, agentID _: String?) async throws
-        -> OChatSessionsListResponse
+        -> AurotroneChatSessionsListResponse
     {
         let entries = ["agent:main:a", "agent:main:b"].map { key in
-            var entry = OChatSessionEntry(key: key)
+            var entry = AurotroneChatSessionEntry(key: key)
             entry.agentId = "main"
             entry.sessionId = "session-\(key)"
             entry.sharingRole = .viewer
@@ -163,12 +163,12 @@ private actor ReactionTestTransport: OChatTransport {
         message _: String,
         thinking _: String,
         idempotencyKey _: String,
-        attachments _: [OChatAttachmentPayload]) async throws -> OChatSendResponse
+        attachments _: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
     {
         throw Failure.rejected
     }
 
-    nonisolated func events() -> AsyncStream<OChatTransportEvent> {
+    nonisolated func events() -> AsyncStream<AurotroneChatTransportEvent> {
         AsyncStream { $0.finish() }
     }
 }
@@ -177,11 +177,11 @@ private actor ReactionTestTransport: OChatTransport {
 private final class ReactionViewModelFixture {
     let suite = "ChatViewModelReactionsTests.\(UUID().uuidString)"
     let defaults: UserDefaults
-    let model: OChatViewModel
+    let model: AurotroneChatViewModel
 
     init(transport: ReactionTestTransport, sessionKey: String = "agent:main:a") {
         self.defaults = UserDefaults(suiteName: self.suite)!
-        self.model = OChatViewModel(
+        self.model = AurotroneChatViewModel(
             sessionKey: sessionKey,
             transport: transport,
             activeAgentId: "main",
@@ -378,11 +378,11 @@ struct ChatViewModelReactionsTests {
     }
 
     @Test func `reaction labels include the count when names are incomplete`() {
-        let partial = OChatReactionSummary(emoji: "🎉", count: 12, identities: [.init(id: "Kai")])
+        let partial = AurotroneChatReactionSummary(emoji: "🎉", count: 12, identities: [.init(id: "Kai")])
         #expect(ChatReactionNames.label(partial, viewerID: nil) == "Reactions with 🎉: 12. Includes Kai")
-        let unnamed = OChatReactionSummary(emoji: "👍", count: 3, identities: [])
+        let unnamed = AurotroneChatReactionSummary(emoji: "👍", count: 3, identities: [])
         #expect(ChatReactionNames.label(unnamed, viewerID: nil) == "Reactions with 👍: 3")
-        let complete = OChatReactionSummary(emoji: "🎉", count: 1, identities: [.init(id: "Kai")])
+        let complete = AurotroneChatReactionSummary(emoji: "🎉", count: 1, identities: [.init(id: "Kai")])
         #expect(ChatReactionNames.label(complete, viewerID: nil) == "Kai reacted with 🎉")
     }
 
@@ -556,7 +556,7 @@ struct ChatViewModelReactionsTests {
         let write = Task { await fixture.model.toggleMessageReaction(message: prompt, emoji: "👍") }
         await gate.waitForArrival()
         let original = try await transport.requestHistory(sessionKey: fixture.model.sessionKey)
-        let replacement = OChatHistoryPayload(
+        let replacement = AurotroneChatHistoryPayload(
             sessionKey: fixture.model.sessionKey,
             sessionId: "replacement-transcript",
             messages: original.messages,
@@ -565,7 +565,7 @@ struct ChatViewModelReactionsTests {
             replacement,
             for: fixture.model.beginHistoryRequest(),
             preservingOptimisticLocalMessages: false,
-            decodedMessages: OChatViewModel.decodeMessages(
+            decodedMessages: AurotroneChatViewModel.decodeMessages(
                 replacement.messages ?? [], activity: replacement.activity)))
         #expect(fixture.model.messageReactions(for: prompt).isEmpty)
         #expect(!fixture.model.canReact(to: prompt))
@@ -579,7 +579,7 @@ struct ChatViewModelReactionsTests {
         let saved = [self.summary("👍", identity: "someone")]
         let fixture = ReactionViewModelFixture(transport: .init(setFails: true, initial: saved))
         defer { fixture.close() }
-        let toasts = OToastPresenter()
+        let toasts = AurotroneToastPresenter()
         fixture.model.statusStrip.toasts = toasts
         await fixture.load()
         let prompt = try #require(fixture.model.messages.first)
@@ -617,7 +617,7 @@ struct ChatViewModelReactionsTests {
         let reply = try #require(fixture.model.messages.last)
         #expect(fixture.model.canReact(to: prompt))
         #expect(fixture.model.canReact(to: reply))
-        let optimistic = OChatMessage(role: "user", content: [], timestamp: nil)
+        let optimistic = AurotroneChatMessage(role: "user", content: [], timestamp: nil)
         fixture.model.appendMessage(optimistic)
         #expect(!fixture.model.canReact(to: optimistic))
         fixture.model.invalidateSessionMetadataReadiness()
@@ -679,17 +679,17 @@ struct ChatViewModelReactionsTests {
 
     @Test(arguments: ["👍", "❤️", "🎉", "👀", "🚀", "😂", "👍🏽", "👩🏽‍💻", "👨‍👩‍👧‍👦", "🇦🇹", "1️⃣", "#⃣"])
     func `the custom picker accepts one Gateway emoji grapheme`(emoji: String) {
-        #expect(OChatReactionEmoji.isValid(emoji))
+        #expect(AurotroneChatReactionEmoji.isValid(emoji))
     }
 
     @Test(arguments: ["", "a", "1", " ", "👍 ", " 👍", "👍\n", "👍👍", "🇦", "🏽", "👍a", "1️"])
     func `the custom picker rejects text multiple emoji and incomplete sequences`(text: String) {
-        #expect(!OChatReactionEmoji.isValid(text))
+        #expect(!AurotroneChatReactionEmoji.isValid(text))
     }
 
     private func startReaction(
-        _ model: OChatViewModel,
-        message: OChatMessage,
+        _ model: AurotroneChatViewModel,
+        message: AurotroneChatMessage,
         emoji: String) async -> Task<Void, Never>
     {
         let (started, continuation) = AsyncStream<Void>.makeStream()
@@ -707,12 +707,12 @@ struct ChatViewModelReactionsTests {
         role: String? = "operator",
         scopes: Set<String>? = ["operator.write"],
         cap: String? = nil,
-        methods: Set<String>? = ["session.reactions.set"]) -> OChatReactionAccess
+        methods: Set<String>? = ["session.reactions.set"]) -> AurotroneChatReactionAccess
     {
         .init(role: role, scopes: scopes, sessionCap: cap, methods: methods)
     }
 
-    private func summary(_ emoji: String, identity: String) -> OChatReactionSummary {
+    private func summary(_ emoji: String, identity: String) -> AurotroneChatReactionSummary {
         .init(emoji: emoji, count: 1, identities: [.init(id: identity, label: identity == "self" ? "You" : "Sam")])
     }
 
@@ -721,7 +721,7 @@ struct ChatViewModelReactionsTests {
         agentID: String = "main",
         sessionID: String = "session-agent:main:a",
         messageID: String = "saved",
-        reactions: [OChatReactionSummary]) -> OChatReactionEvent
+        reactions: [AurotroneChatReactionSummary]) -> AurotroneChatReactionEvent
     {
         .init(
             sessionKey: sessionKey, agentID: agentID, sessionID: sessionID, messageID: messageID, reactions: reactions)

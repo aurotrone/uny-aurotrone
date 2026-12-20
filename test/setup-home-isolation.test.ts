@@ -12,7 +12,7 @@ describe("shared test setup home isolation", () => {
     }
     expect(process.env.HOME).toBe(testHome);
     expect(process.env.USERPROFILE).toBe(testHome);
-    expect(createConfigIO().configPath).toBe(path.join(testHome, ".o", "o.json"));
+    expect(createConfigIO().configPath).toBe(path.join(testHome, ".aurotrone", "aurotrone.json"));
   });
 
   it("keeps update reports off the production receiver when a case emulates production", async () => {

@@ -1,12 +1,12 @@
 import "./session-authority.test-support.js";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import type { OPluginGatewayEvents, PluginRuntime } from "o/plugin-sdk/core";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { AurotronePluginGatewayEvents, PluginRuntime } from "aurotrone/plugin-sdk/core";
 import type {
   PluginStateActionAuthority,
   PluginStateKeyedStore,
   PluginStateSyncKeyedStore,
-} from "o/plugin-sdk/plugin-state-runtime";
-import { createTestPluginServiceScheduler } from "o/plugin-sdk/plugin-test-api";
+} from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
 import { vi } from "vitest";
 import { ClickClackHttpError, type ClickClackClient } from "../http-client.js";
 import type { ClickClackChannel, CoreConfig } from "../types.js";
@@ -193,7 +193,7 @@ export function createHarness(
       }
     | undefined,
   options: {
-    gatewayEvents?: Pick<OPluginGatewayEvents, "onSessionsChanged">;
+    gatewayEvents?: Pick<AurotronePluginGatewayEvents, "onSessionsChanged">;
     startTimer?: boolean;
     openSyncKeyedStore?: PluginRuntime["state"]["openSyncKeyedStore"];
   } = {},

@@ -1,8 +1,8 @@
 import { createConfigIO } from "../config/io.js";
 import { resolveServiceManagerEnv } from "../daemon/service-process-env.js";
 import { callGateway } from "../gateway/call.js";
-import { createODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { resolveDatabaseEngineSelection } from "./database-engine/config.js";
 import {
   getDatabaseEngineSelection,
@@ -51,7 +51,7 @@ export async function resolveManagedHandoffStateEngine(env: NodeJS.ProcessEnv) {
     maxWorkers: 1,
   });
   try {
-    if ((await pool.run(resolveOStateSqlitePath(env), {})) === "postgres") {
+    if ((await pool.run(resolveAurotroneStateSqlitePath(env), {})) === "postgres") {
       return "postgres";
     }
   } finally {
@@ -155,10 +155,10 @@ export async function executeInstalledHandoffSentinelOperation(
       assertDispatchCurrent: assertCurrent,
     });
   }
-  const custody = acquireStateDatabaseSchemaLease(resolveOStateSqlitePath(env), {
+  const custody = acquireStateDatabaseSchemaLease(resolveAurotroneStateSqlitePath(env), {
     busyTimeoutMs: 0,
   });
-  const scope = createODatabaseMaintenanceScope({
+  const scope = createAurotroneDatabaseMaintenanceScope({
     schemaMaintenance: true,
     assertOwnerCurrent() {
       custody.assertCurrent();

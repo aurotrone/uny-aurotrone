@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import { serialize } from "node:v8";
 import { expect } from "vitest";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import { normalizeSessionDeliveryState } from "../../utils/delivery-context.shared.js";
 import { writeSessionEntry } from "./session-accessor.sqlite-entry-store.js";
 import { memorySessionActorOwners } from "./session-actor-memory-owner.js";
@@ -125,7 +125,7 @@ test("still rejects a cold delivery alias before releasing any candidate keys", 
 test("reads the selected memory actor without creating a disk store", async ({ state }) => {
   const target = {
     agentId: "main",
-    storePath: resolveIncognitoOAgentSqlitePath({ agentId: "main", env: state.env }),
+    storePath: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env: state.env }),
     env: state.env,
   };
   expect(await readPromptCacheRecoveryKeysInWorker(target, since)).toEqual([]);

@@ -1,6 +1,6 @@
 import GRDB
 
-extension OClientDatabases {
+extension AurotroneClientDatabases {
     static func registerClientStateMigrationsV1ThroughV5(_ migrator: inout DatabaseMigrator) {
         migrator.registerMigration("client-state-v1") { db in
             try db.execute(sql: """

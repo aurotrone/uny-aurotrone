@@ -15,7 +15,7 @@ describe("plugin install warning output", () => {
   beforeEach(resetPluginsCliTestState);
 
   it.each(["success", "failure"])("delivers live warnings once through %s", async (outcome) => {
-    await withTempDir("o-warning-output-", async (rootDir) => {
+    await withTempDir("aurotrone-warning-output-", async (rootDir) => {
       createColdPluginFixture({ rootDir, pluginId: "demo" });
       const warning = "Installer reported a non-blocking warning";
       const progress = "Preparing plugin files";

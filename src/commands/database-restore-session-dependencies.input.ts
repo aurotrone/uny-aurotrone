@@ -9,8 +9,8 @@ import { openNodeSqliteDatabase, resolveImmutableSqliteFileUri } from "../infra/
 import { runSqliteReadOperationSync } from "../infra/sqlite-schema-facts.js";
 import { readSqliteUserVersion } from "../infra/sqlite-user-version.js";
 import { assertDatabaseArtifact, captureDatabaseArtifact } from "../snapshot/database-backup.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/o-schema-versions.js";
-import type { DB } from "../state/o-state-db.generated.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-schema-versions.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
 import { requireRepositoryWorkspaceDiskAuthority } from "../state/session-repository-workspaces.authority.js";
 import {
   readRetainedRecoveryRecords,
@@ -65,7 +65,7 @@ const workspaceSchema = z.strictObject({
   branch: text,
   checkpoint_ref: z
     .string()
-    .regex(/^refs\/o\/worker-results\/[A-Za-z0-9-]+$/u)
+    .regex(/^refs\/aurotrone\/worker-results\/[A-Za-z0-9-]+$/u)
     .nullable(),
   manifest_hash: z
     .string()

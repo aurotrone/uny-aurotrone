@@ -223,7 +223,7 @@ export function SkillDiscovery(props: SkillsProps) {
     const local: SkillDiscoveryEntry[] = [];
     for (const skill of skills) {
       const source = skill.source;
-      if (source === "o-library" && libraryCommands.has(skill.name)) {
+      if (source === "aurotrone-library" && libraryCommands.has(skill.name)) {
         if (!libraryCommands.get(skill.name)) {
           libraryCommands.set(skill.name, skill);
         }

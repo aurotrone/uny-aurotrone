@@ -17,15 +17,15 @@ import { captureRuntimeConfigWithSource } from "../config/runtime-config-capture
 import { createRuntimeConfigReader } from "../config/runtime-snapshot.js";
 import { projectConfigOntoRuntimeSourceSnapshot } from "../config/runtime-source-projection.js";
 import type { ModelProviderConfig } from "../config/types.models.js";
-import type { ConfigFileSnapshot, OConfig } from "../config/types.o.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import { SYSTEM_AGENT_ID } from "./agent-id.js";
 
 export type SystemAgentConfiguredRoute = {
   modelTarget?: "utility";
-  sourceConfig: OConfig;
-  runConfig: OConfig;
+  sourceConfig: AurotroneConfig;
+  runConfig: AurotroneConfig;
   modelLabel: string;
   provider: string;
   model: string;
@@ -56,23 +56,23 @@ export type DefaultInferenceRouteProjection = {
   defaultSelection: { explicitIds: string[] };
   auth: unknown;
   models: {
-    mode: NonNullable<OConfig["models"]>["mode"];
+    mode: NonNullable<AurotroneConfig["models"]>["mode"];
     providers: Record<string, ModelProviderConfig>;
   };
   defaults: unknown;
   agent?: unknown;
   executionAgent?: unknown;
-  env: OConfig["env"];
-  secrets: OConfig["secrets"];
-  plugins: OConfig["plugins"];
-  tools: OConfig["tools"];
+  env: AurotroneConfig["env"];
+  secrets: AurotroneConfig["secrets"];
+  plugins: AurotroneConfig["plugins"];
+  tools: AurotroneConfig["tools"];
 };
 
 function projectSystemAgentExecutionConfig(
-  config: OConfig,
+  config: AurotroneConfig,
   routeAgentId: string,
   allowProspectiveAgent: boolean,
-): OConfig {
+): AurotroneConfig {
   const agents = listAgentEntries(config);
   const routeAgent = agents.find((agent) => normalizeAgentId(agent.id) === routeAgentId);
   const retainedAgents = agents.filter((agent) => normalizeAgentId(agent.id) !== SYSTEM_AGENT_ID);
@@ -99,7 +99,7 @@ function projectSystemAgentExecutionConfig(
 }
 
 export async function resolveSystemAgentConfiguredRouteFromConfig(
-  runConfig: OConfig,
+  runConfig: AurotroneConfig,
   requestedAgentId?: string,
   deps: SystemAgentConfiguredRouteDeps = {},
   configSnapshot?: SystemAgentConfigSnapshot,
@@ -233,10 +233,10 @@ function projectRelevantModelMap(params: {
 }
 
 export async function projectInferenceRoute(
-  config: OConfig,
+  config: AurotroneConfig,
   requestedAgentId?: string,
   deps: SystemAgentConfiguredRouteDeps = {},
-  sourceConfig: OConfig = config,
+  sourceConfig: AurotroneConfig = config,
 ): Promise<DefaultInferenceRouteProjection> {
   const { resolveProviderIdForAuth } = await import("../agents/provider-auth-aliases.js");
   const routeAgentId = resolveAmbientOwnerAgentId(config, requestedAgentId);

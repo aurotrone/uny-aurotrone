@@ -1,16 +1,16 @@
 import { Command } from "commander";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { OPluginApi } from "../plugin-sdk/plugin-entry.js";
+import type { AurotronePluginApi } from "../plugin-sdk/plugin-entry.js";
 import { createTestPluginApi } from "../plugin-sdk/plugin-test-api.js";
 import { loadBundledPluginFacade } from "../test-utils/bundled-plugin-public-surface.js";
 
 type CliMetadata = {
-  register(api: OPluginApi): void;
+  register(api: AurotronePluginApi): void;
   descriptor: { machineOutput: (params: { argv: readonly string[] }) => boolean };
 };
 
 afterEach(() => {
-  vi.doUnmock("o/plugin-sdk/meeting-runtime");
+  vi.doUnmock("aurotrone/plugin-sdk/meeting-runtime");
   vi.resetModules();
 });
 
@@ -36,14 +36,14 @@ describe.each([
 ])("$name CLI output mode", ({ id, name, command, description }) => {
   it("loads and registers metadata without the meeting runtime", async () => {
     vi.resetModules();
-    vi.doMock("o/plugin-sdk/meeting-runtime", () => {
+    vi.doMock("aurotrone/plugin-sdk/meeting-runtime", () => {
       throw new Error("CLI metadata must not load the meeting runtime");
     });
     const { default: metadata } = await loadBundledPluginFacade<{ default: CliMetadata }>({
       pluginId: id,
       artifactBasename: "cli-metadata.js",
     });
-    const registerCli = vi.fn<OPluginApi["registerCli"]>();
+    const registerCli = vi.fn<AurotronePluginApi["registerCli"]>();
     const api = createTestPluginApi({ registerCli });
     metadata.register(api);
     expect(metadata).toMatchObject({ id, name, description: `${name} CLI metadata` });

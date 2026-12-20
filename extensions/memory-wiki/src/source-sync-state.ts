@@ -1,12 +1,12 @@
 import { createHash } from "node:crypto";
 import path from "node:path";
-import { readFileWindowFully } from "o/plugin-sdk/file-access-runtime";
+import { readFileWindowFully } from "aurotrone/plugin-sdk/file-access-runtime";
 import type {
   OpenKeyedStoreOptions,
   PluginStateKeyedStore,
-} from "o/plugin-sdk/plugin-state-runtime";
-import { FsSafeError, root as fsRoot } from "o/plugin-sdk/security-runtime";
-import { asNullableRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { FsSafeError, root as fsRoot } from "aurotrone/plugin-sdk/security-runtime";
+import { asNullableRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { createWikiPageFilename, decodeWikiPageUtf8, extractHumanNotesBlock } from "./markdown.js";
 
 export type MemoryWikiImportedSourceGroup = "bridge" | "unsafe-local";

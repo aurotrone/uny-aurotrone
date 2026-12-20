@@ -1,5 +1,5 @@
 ---
-summary: "Adds Tencent TokenHub, Tencent Tokenplan model provider support to O."
+summary: "Adds Tencent TokenHub, Tencent Tokenplan model provider support to Aurotrone."
 read_when:
   - You are installing, configuring, or auditing the tencent plugin
 title: "Tencent plugin reference"
@@ -7,10 +7,10 @@ title: "Tencent plugin reference"
 
 <!-- Generated file. Do not edit by hand.
 Run `pnpm plugins:inventory:gen` to rebuild it. Hand-written text survives only
-between the o-plugin-reference:manual-start and
-o-plugin-reference:manual-end comment markers. -->
+between the aurotrone-plugin-reference:manual-start and
+aurotrone-plugin-reference:manual-end comment markers. -->
 
-Adds Tencent TokenHub, Tencent Tokenplan model provider support to O.
+Adds Tencent TokenHub, Tencent Tokenplan model provider support to Aurotrone.
 
 ## Distribution
 

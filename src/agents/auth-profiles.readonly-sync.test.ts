@@ -33,7 +33,7 @@ afterEach(() => vi.clearAllMocks());
 
 describe("read-only external auth overlay", () => {
   it("passes discovery scope to the provider and keeps its overlay out of SQLite", async () => {
-    await withAgentDirEnv("o-auth-readonly-", (agentDir) => {
+    await withAgentDirEnv("aurotrone-auth-readonly-", (agentDir) => {
       const baseline = apiKeyStore("sk-test");
       saveAuthProfileStore(baseline, agentDir, {
         filterExternalAuthProfiles: false,

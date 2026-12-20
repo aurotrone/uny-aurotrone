@@ -1,10 +1,10 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginLogger } from "./logger-types.js";
 import type { PluginRuntime } from "./runtime/types.js";
 
-export type PluginConfigMigration = (config: OConfig) =>
+export type PluginConfigMigration = (config: AurotroneConfig) =>
   | {
-      config: OConfig;
+      config: AurotroneConfig;
       changes: string[];
     }
   | null
@@ -89,7 +89,7 @@ export type MigrationConfigRuntime = Pick<
 >;
 
 export type MigrationProviderContext = {
-  config: OConfig;
+  config: AurotroneConfig;
   runtime?: PluginRuntime;
   configRuntime?: MigrationConfigRuntime;
   logger: PluginLogger;
@@ -123,6 +123,6 @@ export type MigrationProviderPlugin = {
 };
 
 export type PluginSetupAutoEnableProbe = (ctx: {
-  config: OConfig;
+  config: AurotroneConfig;
   env: NodeJS.ProcessEnv;
 }) => string | string[] | null | undefined;

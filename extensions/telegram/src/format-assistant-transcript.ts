@@ -1,4 +1,4 @@
-import { markdownToIR, tokenizeHtmlTags } from "o/plugin-sdk/text-chunking";
+import { markdownToIR, tokenizeHtmlTags } from "aurotrone/plugin-sdk/text-chunking";
 import { decodeTelegramHtmlEntities, isTelegramRichLineBreakStructuralTag } from "./format-html.js";
 
 export const TELEGRAM_ASSISTANT_TRANSCRIPT_PREFIX = "<code>Assistant:</code> ";

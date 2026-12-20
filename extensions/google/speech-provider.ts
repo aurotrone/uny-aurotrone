@@ -1,16 +1,16 @@
-import type { OConfig } from "o/plugin-sdk/provider-onboard";
-import { normalizeResolvedSecretInputString } from "o/plugin-sdk/secret-input";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/provider-onboard";
+import { normalizeResolvedSecretInputString } from "aurotrone/plugin-sdk/secret-input";
 import type {
   SpeechProviderConfig,
   SpeechProviderOverrides,
   SpeechProviderPlugin,
   SpeechSynthesisRequest,
-} from "o/plugin-sdk/speech-core";
-import { createSpeechDirectiveParser, retryAsync } from "o/plugin-sdk/speech-provider";
+} from "aurotrone/plugin-sdk/speech-core";
+import { createSpeechDirectiveParser, retryAsync } from "aurotrone/plugin-sdk/speech-provider";
 import {
   asOptionalRecord,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveGoogleEnvApiKey } from "./gemini-auth.js";
 import type { GoogleGenerateContentResponse } from "./generate-content-response.js";
 import { GOOGLE_SPEECH_DEFAULTS } from "./model-profiles/speech.generated.js";
@@ -170,7 +170,7 @@ function normalizePromptSectionText(value: string | undefined): string | undefin
   );
 }
 
-function isOGoogleAudioProfilePrompt(text: string): boolean {
+function isAurotroneGoogleAudioProfilePrompt(text: string): boolean {
   return (
     text.includes("# AUDIO PROFILE:") &&
     text.includes("### TRANSCRIPT") &&
@@ -250,7 +250,7 @@ type GoogleTtsProviderOverrides = Partial<
 >;
 
 function resolveGoogleTtsApiKey(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   providerConfig: Partial<Pick<ReturnType<typeof readGoogleTtsProviderConfig>, "apiKey">>;
 }): string | undefined {
   return (
@@ -327,8 +327,8 @@ async function synthesizeConfiguredGoogleTts(req: GoogleTtsSynthesisRequest): Pr
     throw new Error("Google API key missing");
   }
   const { sanitizeConfiguredModelProviderRequest } =
-    await import("o/plugin-sdk/provider-http");
-  const { isTransientNetworkError } = await import("o/plugin-sdk/retry-runtime");
+    await import("aurotrone/plugin-sdk/provider-http");
+  const { isTransientNetworkError } = await import("aurotrone/plugin-sdk/retry-runtime");
   const params = {
     text: req.text,
     apiKey,
@@ -355,7 +355,7 @@ async function synthesizeConfiguredGoogleTts(req: GoogleTtsSynthesisRequest): Pr
   return retryAsync(
     async () => {
       const { assertOkOrThrowProviderError, postJsonRequest, readProviderJsonResponse } =
-        await import("o/plugin-sdk/provider-http");
+        await import("aurotrone/plugin-sdk/provider-http");
       const { resolveGoogleGenerativeAiHttpRequestConfig } = await import("./http-request.js");
       const { canonicalizeGoogleProviderBase64 } = await import("./base64.js");
       const { baseUrl, allowPrivateNetwork, headers, dispatcherPolicy } =
@@ -579,7 +579,7 @@ export function buildGoogleSpeechProvider(): SpeechProviderPlugin {
       const model = normalizeGoogleTtsModel(overrides.model ?? config.model);
       assertSupportedGoogleTtsModel(model);
       if (isGoogleInteractionsTtsModel(model)) {
-        if (!isOGoogleAudioProfilePrompt(ctx.text)) {
+        if (!isAurotroneGoogleAudioProfilePrompt(ctx.text)) {
           return undefined;
         }
         const match = /\n\n### TRANSCRIPT(?:\n|$)/u.exec(ctx.text);
@@ -592,7 +592,7 @@ export function buildGoogleSpeechProvider(): SpeechProviderPlugin {
       const shouldWrap =
         config.promptTemplate === GOOGLE_AUDIO_PROFILE_PROMPT_TEMPLATE ||
         Boolean(config.personaPrompt);
-      if (!shouldWrap || isOGoogleAudioProfilePrompt(ctx.text)) {
+      if (!shouldWrap || isAurotroneGoogleAudioProfilePrompt(ctx.text)) {
         return undefined;
       }
       const transcript = ctx.text.replace(/\r\n?/g, "\n").trim();
@@ -633,7 +633,7 @@ export function buildGoogleSpeechProvider(): SpeechProviderPlugin {
             : "wav";
       let audioBuffer = wrapPcm16MonoToWav(pcm);
       if (outputFormat === "opus") {
-        const { transcodeAudioBufferToOpus } = await import("o/plugin-sdk/media-runtime");
+        const { transcodeAudioBufferToOpus } = await import("aurotrone/plugin-sdk/media-runtime");
         audioBuffer = await transcodeAudioBufferToOpus({
           audioBuffer,
           inputExtension: "wav",

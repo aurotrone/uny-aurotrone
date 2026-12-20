@@ -54,8 +54,8 @@ export async function seedFleetHistory(root: string, env: NodeJS.ProcessEnv) {
       { requestDevicePairing },
       { approveDevicePairing },
     ] = await Promise.all([
-      import("../../src/state/o-agent-db.js"),
-      import("../../src/state/o-state-db.js"),
+      import("../../src/state/aurotrone-agent-db.js"),
+      import("../../src/state/aurotrone-state-db.js"),
       import("../../src/config/sessions/session-accessor.sqlite-entry-store.js"),
       import("../../src/config/sessions/session-accessor.sqlite-transcript-store.js"),
       import("../../src/infra/device-pairing.js"),
@@ -67,10 +67,10 @@ export async function seedFleetHistory(root: string, env: NodeJS.ProcessEnv) {
       for (const agentId of agentIds) {
         mkdirSync(path.join(root, "workspaces", agentId), { recursive: true });
         const options = { agentId, env };
-        const database = agentDb.openOAgentDatabase(options);
+        const database = agentDb.openAurotroneAgentDatabase(options);
         const sessionId = `fleet-bench-${agentId}`;
         const sessionKey = `agent:${agentId}:bench-0`;
-        agentDb.runOAgentWriteTransaction((writable) => {
+        agentDb.runAurotroneAgentWriteTransaction((writable) => {
           writeSessionEntry(writable, sessionKey, {
             sessionId,
             updatedAt: now,
@@ -88,7 +88,7 @@ export async function seedFleetHistory(root: string, env: NodeJS.ProcessEnv) {
             ]);
           }
         }, options);
-        await agentDb.closeOAgentDatabaseByPathAsync(database.path, agentId);
+        await agentDb.closeAurotroneAgentDatabaseByPathAsync(database.path, agentId);
       }
       const identity = generateStoredDeviceIdentity();
       const publicKey = publicKeyRawBase64UrlFromEd25519Pem(identity.publicKeyPem);
@@ -141,8 +141,8 @@ export async function seedFleetHistory(root: string, env: NodeJS.ProcessEnv) {
         },
       };
     } finally {
-      await agentDb.closeOAgentDatabasesAsync();
-      await stateDb.closeOStateDatabaseAsync();
+      await agentDb.closeAurotroneAgentDatabasesAsync();
+      await stateDb.closeAurotroneStateDatabaseAsync();
     }
   } finally {
     process.env = previousEnv;

@@ -5,9 +5,9 @@ import type {
   SkillsWorkshopReadResult,
 } from "@aurotrone/gateway-protocol";
 import type { Command } from "commander";
-import { parseStrictPositiveInteger } from "o/plugin-sdk/number-runtime";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
-import { defaultRuntime } from "o/plugin-sdk/runtime";
+import { parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import { defaultRuntime } from "aurotrone/plugin-sdk/runtime";
 import {
   applyParentDefaultHelpAction,
   displayPath,
@@ -18,8 +18,8 @@ import {
   terminalText,
   theme,
   type SkillsRequestTarget,
-} from "o/plugin-sdk/skill-workshop-host-cli";
-import { WORKSHOP_CHANGES_MAX_LIMIT } from "o/plugin-sdk/skill-workshop-host-runtime";
+} from "aurotrone/plugin-sdk/skill-workshop-host-cli";
+import { WORKSHOP_CHANGES_MAX_LIMIT } from "aurotrone/plugin-sdk/skill-workshop-host-runtime";
 import {
   archiveWorkshopSkill,
   listWorkshopChanges,
@@ -282,7 +282,7 @@ function registerSkillsWorkshopCommands(skills: Command): void {
   applyParentDefaultHelpAction(workshop);
 }
 
-export function registerSkillWorkshopCli(api: OPluginApi): void {
+export function registerSkillWorkshopCli(api: AurotronePluginApi): void {
   api.registerCli(({ program }) => registerSkillsWorkshopCommands(program), {
     parentPath: ["skills"],
     descriptors: [

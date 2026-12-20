@@ -15,7 +15,7 @@ afterEach(async () => {
 it.each(["selected folder", "intermediate ancestor"])(
   "discovers Git initialized in the %s without changing parent refs",
   async (location) => {
-    const root = tempDirs.make("o-nested-branch-picker-");
+    const root = tempDirs.make("aurotrone-nested-branch-picker-");
     const outer = await initializeGitFixture(root, "outer", "README.md", "outer\n");
     await git(outer, "branch", "-m", "outer-main");
     await git(outer, "branch", "outer-side");

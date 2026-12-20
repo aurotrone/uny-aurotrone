@@ -15,12 +15,12 @@ import { fileURLToPath } from "node:url";
 import * as tar from "tar/raw";
 import { afterEach, expect, it } from "vitest";
 import { pnpmLockfileDocuments } from "../scripts/lib/pnpm-lockfile-documents.mjs";
-import { restorePrepackArtifacts } from "../scripts/o-postpack.mjs";
+import { restorePrepackArtifacts } from "../scripts/aurotrone-postpack.mjs";
 import {
   collectSourcePackWorkspaceDependencyErrors,
   resolvePrepackCommandStdio,
   runPrepackCommand,
-} from "../scripts/o-prepack.ts";
+} from "../scripts/aurotrone-prepack.ts";
 import { preparePackageDocsMap } from "../scripts/package-docs-map.mjs";
 import {
   resolveRuntimeWorkerArgv,
@@ -83,7 +83,7 @@ function createBundledChannelSmokeFixture(
   entrySource: string,
   options: { prepared?: boolean } = {},
 ) {
-  const rootDir = tempDirs.make("o-prepack-standalone-smoke-");
+  const rootDir = tempDirs.make("aurotrone-prepack-standalone-smoke-");
   for (const relativePath of standaloneBundledChannelSmokeFiles) {
     const destination = path.join(rootDir, relativePath);
     mkdirSync(path.dirname(destination), { recursive: true });
@@ -184,7 +184,7 @@ function runPreparedPrepack() {
 import { writeFileSync } from "node:fs";
 const ownerArgs = process.argv[2] === "prepack"
   ? ${JSON.stringify(resolveRuntimeWorkerArgv(resolveRuntimeWorkerUrl(toolingTsEntrypoints.prepack), testNodeExecPath))}
-  : [${JSON.stringify(path.resolve("scripts/o-postpack.mjs"))}];
+  : [${JSON.stringify(path.resolve("scripts/aurotrone-postpack.mjs"))}];
 const result = spawnSync(process.execPath, ownerArgs, { encoding: "utf8" });
 writeFileSync(process.argv[2] + "-result.json", JSON.stringify({ status: result.status, signal: result.signal, stdout: result.stdout, stderr: result.stderr }));
 process.stdout.write(result.stdout ?? "");
@@ -259,7 +259,7 @@ it("preserves the result and releases its layout for source with outcome=valid",
         import { fileURLToPath } from "node:url";
         import { fixtureValue } from "fixture-parent";
           const modulePath = realpathSync(fileURLToPath(import.meta.url)).replaceAll("\\\\", "/");
-          assert.ok(modulePath.includes("/node_modules/o/dist/"));
+          assert.ok(modulePath.includes("/node_modules/aurotrone/dist/"));
         export default { kind: "bundled-channel-entry", loadChannelPlugin() { return { id: fixtureValue }; } };
       `;
   const observed = runStandaloneBundledChannelSmoke(entrySource);
@@ -310,7 +310,7 @@ it.each([false, true])(
     expect([result.error, result.signal]).toEqual([undefined, null]);
     expect(result.status).not.toBe(0);
     expect(result.stderr).toContain(invalid ? "AssertionError" : "PACKAGE_DOCS_MAP_ACTIVE");
-    expectAbsent(rootDir, ".o-lifecycle-pending", "dist/postinstall-inventory.json");
+    expectAbsent(rootDir, ".aurotrone-lifecycle-pending", "dist/postinstall-inventory.json");
     for (const [name, contents] of Object.entries(sourceFiles)) {
       expect(readFileSync(path.join(rootDir, name), "utf8")).toBe(contents);
     }
@@ -328,14 +328,14 @@ it("packs prepared packages without rebuilding or consulting live npm updater co
 });
 
 it("rejects the plain source pack that pnpm rewrites without bundling @aurotrone/ai", () => {
-  const rootDir = tempDirs.make("o-source-pack-workspace-");
+  const rootDir = tempDirs.make("aurotrone-source-pack-workspace-");
   const aiDir = path.join(rootDir, "packages", "ai");
   const packDir = path.join(rootDir, "pack");
   const extractDir = path.join(rootDir, "extract");
   const version = "2099.1.2-test.0";
   const rootPackageJson = {
     dependencies: { "@aurotrone/ai": "workspace:*" },
-    name: "o-source-pack-regression",
+    name: "aurotrone-source-pack-regression",
     packageManager: rootPackageManager,
     version,
   };
@@ -377,7 +377,7 @@ it("rejects the plain source pack that pnpm rewrites without bundling @aurotrone
     collectSourcePackWorkspaceDependencyErrors(rootPackageJson, env);
   expect(errors()).toEqual([
     "plain root packing cannot safely resolve @aurotrone/ai from workspace:*: pnpm rewrites the workspace dependency to an exact version without bundling the package",
-    "use `node scripts/package-o-for-docker.mjs --allow-unreleased-changelog` for a self-contained source package; official npm release automation prepares and publishes @aurotrone/ai separately",
+    "use `node scripts/package-aurotrone-for-docker.mjs --allow-unreleased-changelog` for a self-contained source package; official npm release automation prepares and publishes @aurotrone/ai separately",
   ]);
   expect(errors({ AUROTRONE_PREPACK_PREPARED: "1" })).toEqual([]);
   const workspaceErrors = (overrides: NodeJS.ProcessEnv = {}) =>

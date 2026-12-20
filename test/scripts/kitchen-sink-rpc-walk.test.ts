@@ -61,7 +61,7 @@ import {
   stopGateway,
   summarizeProcessSamples,
   unwrapRpcPayload,
-  usesBuiltOEntry,
+  usesBuiltAurotroneEntry,
   validateCliArgs,
   waitForGatewayReady,
 } from "../../scripts/e2e/kitchen-sink-rpc-walk.mts";
@@ -238,7 +238,7 @@ it("admits resource comparison explicitly without inheriting developer credentia
 });
 
 it("rejects an active-plugin contaminated baseline and missing or failed conformance activation", () => {
-  const fixture = { id: "o-kitchen-sink-fixture", runtime: { state: "active" } };
+  const fixture = { id: "aurotrone-kitchen-sink-fixture", runtime: { state: "active" } };
   expect(assertKitchenSinkResourcePlugins({ plugins: [] }, false)).toEqual([]);
   expect(assertKitchenSinkResourcePlugins({ plugins: [fixture] }, true)).toEqual([fixture.id]);
   expect(() =>
@@ -374,7 +374,7 @@ function captureSyncError(action: () => void): Error {
 function useGatewayLogFixture() {
   const tempDirs = useAutoCleanupTempDirTracker(afterEach);
   return (text: string) => {
-    const logPath = path.join(tempDirs.make("o-kitchen-rpc-log-"), "gateway.log");
+    const logPath = path.join(tempDirs.make("aurotrone-kitchen-rpc-log-"), "gateway.log");
     writeFileSync(logPath, text);
     return logPath;
   };
@@ -419,7 +419,7 @@ describe("kitchen-sink RPC isolated state", () => {
         throw error;
       }
     }
-    const root = tempDirs.make("o-kitchen-rpc-runtime-");
+    const root = tempDirs.make("aurotrone-kitchen-rpc-runtime-");
     writeFileSync(path.join(root, "tsconfig.json"), "{}\n");
     const receiptPath = path.join(root, "entry.json");
     const fixture = `
@@ -570,12 +570,12 @@ process.exit(17);
   it("cleans up the generated temporary home tree", async () => {
     const { root, env } = makeEnv();
 
-    expect(root).toContain("o-kitchen-sink-rpc-");
+    expect(root).toContain("aurotrone-kitchen-sink-rpc-");
     expect(env.HOME).toBe(path.join(root, "home"));
     expect(env.USERPROFILE).toBe(env.HOME);
     expect(env.AUROTRONE_HOME).toBe(env.HOME);
-    expect(env.AUROTRONE_STATE_DIR).toBe(path.join(env.HOME, ".o"));
-    expect(env.AUROTRONE_CONFIG_PATH).toBe(path.join(env.AUROTRONE_STATE_DIR, "o.json"));
+    expect(env.AUROTRONE_STATE_DIR).toBe(path.join(env.HOME, ".aurotrone"));
+    expect(env.AUROTRONE_CONFIG_PATH).toBe(path.join(env.AUROTRONE_STATE_DIR, "aurotrone.json"));
     expect(existsSync(env.AUROTRONE_STATE_DIR)).toBe(true);
 
     await expect(cleanupKitchenSinkEnv(root)).resolves.toBe(true);
@@ -595,9 +595,9 @@ process.exit(17);
       expect(config.plugins).toMatchObject({
         enabled: true,
         slots: { memory: "none" },
-        allow: ["o-kitchen-sink-fixture"],
+        allow: ["aurotrone-kitchen-sink-fixture"],
         entries: {
-          "o-kitchen-sink-fixture": {
+          "aurotrone-kitchen-sink-fixture": {
             enabled: true,
             config: { personality: "conformance" },
           },
@@ -615,14 +615,14 @@ process.exit(17);
 
     try {
       await expect(
-        cleanupKitchenSinkEnv("/tmp/o-kitchen-sink-rpc-stuck", {
+        cleanupKitchenSinkEnv("/tmp/aurotrone-kitchen-sink-rpc-stuck", {
           attempts: 3,
           delayMs: 1,
           throwOnFailure: true,
           warn: false,
         }),
       ).rejects.toThrow(
-        "failed to remove Kitchen Sink RPC temp root: /tmp/o-kitchen-sink-rpc-stuck",
+        "failed to remove Kitchen Sink RPC temp root: /tmp/aurotrone-kitchen-sink-rpc-stuck",
       );
       expect(rmSyncSpy).toHaveBeenCalledTimes(3);
     } finally {
@@ -947,7 +947,7 @@ describe("kitchen-sink RPC command output capture", () => {
   });
 
   posixIt("kills timed command process groups", async ({ signal, onTestFinished }) => {
-    const root = mkdtempSync(path.join(tmpdir(), "o-kitchen-rpc-timeout-"));
+    const root = mkdtempSync(path.join(tmpdir(), "aurotrone-kitchen-rpc-timeout-"));
     const scriptPath = path.join(root, "trap-term.mjs");
     const grandchildPidPath = path.join(root, "grandchild.pid");
     const grandchildReadyPath = path.join(root, "grandchild.ready");
@@ -1093,7 +1093,7 @@ setInterval(() => {}, 1000);
   );
 
   it("rejects command spawn failures as Error objects", async () => {
-    await expect(runCommand("o-definitely-missing-command", [])).rejects.toMatchObject({
+    await expect(runCommand("aurotrone-definitely-missing-command", [])).rejects.toMatchObject({
       code: "ENOENT",
     });
   });
@@ -1119,18 +1119,18 @@ describe("kitchen-sink RPC caller loading", () => {
   });
 
   it("loads built callGateway chunks only for dist and packaged entries", () => {
-    expect(usesBuiltOEntry({ command: "node", baseArgs: ["dist/index.js"] })).toBe(true);
+    expect(usesBuiltAurotroneEntry({ command: "node", baseArgs: ["dist/index.js"] })).toBe(true);
     expect(
-      usesBuiltOEntry({ command: "node", baseArgs: ["/app/o.mjs"] }, "/repo", {
-        AUROTRONE_ENTRY: "/app/o.mjs",
+      usesBuiltAurotroneEntry({ command: "node", baseArgs: ["/app/aurotrone.mjs"] }, "/repo", {
+        AUROTRONE_ENTRY: "/app/aurotrone.mjs",
       }),
     ).toBe(true);
-    expect(usesBuiltOEntry({ pnpm: true, baseArgs: ["aurotrone"] })).toBe(false);
-    expect(usesBuiltOEntry({ command: "node", baseArgs: ["scripts/dev.mjs"] })).toBe(false);
+    expect(usesBuiltAurotroneEntry({ pnpm: true, baseArgs: ["aurotrone"] })).toBe(false);
+    expect(usesBuiltAurotroneEntry({ command: "node", baseArgs: ["scripts/dev.mjs"] })).toBe(false);
   });
 
   it("finds only built callGateway chunks", () => {
-    const root = mkdtempSync(path.join(tmpdir(), "o-rpc-call-chunks-"));
+    const root = mkdtempSync(path.join(tmpdir(), "aurotrone-rpc-call-chunks-"));
     try {
       mkdirSync(path.join(root, "dist"));
       writeFileSync(path.join(root, "dist", "call-Abc123.js"), "");
@@ -1154,7 +1154,7 @@ describe("kitchen-sink RPC caller loading", () => {
     "kills descendants when timed commands exit cleanly after SIGTERM",
     async ({ signal, onTestFinished }) => {
       const tempDirs: string[] = [];
-      const root = makeTempDir(tempDirs, "o-kitchen-rpc-timeout-clean-parent-");
+      const root = makeTempDir(tempDirs, "aurotrone-kitchen-rpc-timeout-clean-parent-");
       const scriptPath = path.join(root, "term-zero-grandchild.mjs");
       const grandchildPidPath = path.join(root, "grandchild.pid");
       const grandchildReadyPath = path.join(root, "grandchild.ready");
@@ -1256,7 +1256,7 @@ setInterval(() => {}, 1000);
     "cleans active command process groups before parent signal exit",
     async ({ signal, onTestFinished }) => {
       const tempDirs: string[] = [];
-      const root = makeTempDir(tempDirs, "o-kitchen-rpc-parent-signal-");
+      const root = makeTempDir(tempDirs, "aurotrone-kitchen-rpc-parent-signal-");
       const runnerPath = path.join(root, "runner.mjs");
       const scriptPath = path.join(root, "term-zero-grandchild.mjs");
       const grandchildPidPath = path.join(root, "grandchild.pid");
@@ -1459,7 +1459,7 @@ describe("kitchen-sink RPC command catalog assertions", () => {
     "validates %s plugin catalog coverage",
     (mode) => {
       const entries = ["kitchen_sink_text", "kitchen_sink_search", "kitchen_sink_image_job"].map(
-        (id) => ({ id, source: "plugin", pluginId: "o-kitchen-sink-fixture" }),
+        (id) => ({ id, source: "plugin", pluginId: "aurotrone-kitchen-sink-fixture" }),
       );
       if (mode === "missing") {
         entries.splice(1);
@@ -1708,7 +1708,7 @@ describe("kitchen-sink RPC command catalog assertions", () => {
           {
             ok: true,
             descriptors: expectDescriptor
-              ? [{ pluginId: "o-kitchen-sink-fixture", id: "kitchen-sink-panel" }]
+              ? [{ pluginId: "aurotrone-kitchen-sink-fixture", id: "kitchen-sink-panel" }]
               : [],
           },
           options,
@@ -1781,7 +1781,7 @@ describe("kitchen-sink RPC health/status assertions", () => {
         defaultAgentId: "main",
         agents: [],
         sessions: {
-          path: "/tmp/o-sessions.sqlite",
+          path: "/tmp/aurotrone-sessions.sqlite",
           count: 0,
           recent: [],
         },
@@ -2030,7 +2030,7 @@ describe("kitchen-sink RPC process sampling", () => {
         options: { commandLineNeedles: gatewayNeedles, platform: "darwin" },
         expected: { aggregateRssMiB: 256, cpuPercent: 12.5, processId: 4321, rssMiB: 256 },
       },
-      ...["o-gateway", "node"].map((command) => ({
+      ...["aurotrone-gateway", "node"].map((command) => ({
         name: `fallback to ${command === "node" ? "largest child" : "gateway title"}`,
         lines: [
           " 4321     1 1048576   0.0 node /usr/local/bin/corepack pnpm aurotrone gateway --port 19080",
@@ -2060,7 +2060,7 @@ describe("kitchen-sink RPC process sampling", () => {
           name: `malformed sampled row ${badRow}`,
           lines: [
             "  PID  PPID   RSS %CPU COMMAND",
-            "  1234     1  2048  0.1 o-gateway",
+            "  1234     1  2048  0.1 aurotrone-gateway",
             badRow,
           ],
           options: { pid: 1234 },
@@ -2071,7 +2071,7 @@ describe("kitchen-sink RPC process sampling", () => {
         name: "malformed unrelated row",
         lines: [
           "  PID  PPID   RSS %CPU COMMAND",
-          "  1234     1  2048  0.1 o-gateway",
+          "  1234     1  2048  0.1 aurotrone-gateway",
           "  5678  1234  4096  0.2 child",
           "  9999  9998  9007199254740993  0.2 unrelated",
         ],

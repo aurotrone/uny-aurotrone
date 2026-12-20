@@ -11,7 +11,7 @@ import {
   type ConnectParams,
 } from "../../../../packages/gateway-protocol/src/index.js";
 import type { DevicePairSetupCodeResult } from "../../../../packages/gateway-protocol/src/schema/devices.js";
-import type { OConfig } from "../../../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
 import {
   loadOrCreateDeviceIdentity,
   publicKeyRawBase64UrlFromPem,
@@ -51,7 +51,7 @@ export async function proveHotReloadWatchPolicy({
   await proveGroup(PREFIX, async () => {
     assert(gateway.baseUrl && gateway.wsUrl, "Live Gateway URLs are required");
     const baseUrl = `${gateway.baseUrl}/api/nodes/watch`;
-    const original = (await rpc<{ config: OConfig }>("config.get")).config.gateway?.nodes
+    const original = (await rpc<{ config: AurotroneConfig }>("config.get")).config.gateway?.nodes
       ?.commands;
     const allow = [...new Set([...(original?.allow ?? []), APPROVED_COMMAND, UNAPPROVED_COMMAND])];
     const deny = (original?.deny ?? []).filter(

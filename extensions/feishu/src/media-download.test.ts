@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import http from "node:http";
-import { withEnvAsync, withServer, withTempDir } from "o/plugin-sdk/test-env";
+import { withEnvAsync, withServer, withTempDir } from "aurotrone/plugin-sdk/test-env";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import type { AurotroneConfig } from "../runtime-api.js";
 import { saveMessageResourceFeishu } from "./media.js";
@@ -21,7 +21,7 @@ afterAll(() => {
 
 describe("saveMessageResourceFeishu stream ownership", () => {
   it("closes an acquired stream on storage failure even when teardown throws", async () => {
-    await withTempDir("o-feishu-download-", (stateDir) =>
+    await withTempDir("aurotrone-feishu-download-", (stateDir) =>
       withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
         let serverSawClose = false;
         await withServer(

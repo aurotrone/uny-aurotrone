@@ -157,7 +157,7 @@ it("keeps synthetic context rows and stored input media facts separate", () => {
   const summary: UserMessage = { ...user("Compaction summary"), synthetic: true };
   const kept = user("Kept input");
   expect(sanitize(model, [summary, kept]).messages).toEqual([summary, kept]);
-  const withMedia = { ...kept, __o: { mediaFacts: [{ path: "stored.png" }] } };
+  const withMedia = { ...kept, __aurotrone: { mediaFacts: [{ path: "stored.png" }] } };
   const extension: UserMessage = { ...user("Extension context"), synthetic: true };
   expect(sanitize(model, [withMedia, extension]).messages).toEqual([withMedia, extension]);
 });

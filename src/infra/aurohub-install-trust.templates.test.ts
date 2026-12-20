@@ -70,7 +70,7 @@ describe("AuroHub Template trust", () => {
       trustInstallRecordFields: { aurohubTrustDisposition: "clean" },
     });
     expect(request.url().pathname).toBe(
-      "/api/v1/packages/%40o%2Fresearch-briefing/versions/1.0.0/security",
+      "/api/v1/packages/%40aurotrone%2Fresearch-briefing/versions/1.0.0/security",
     );
   });
 

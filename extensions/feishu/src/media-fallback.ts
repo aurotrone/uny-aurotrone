@@ -1,8 +1,8 @@
 import {
   isBlockedHostnameOrIp,
   resolvePinnedHostnameWithPolicy,
-} from "o/plugin-sdk/ssrf-runtime";
-import { containsAsciiControlCharacter } from "o/plugin-sdk/string-normalization-runtime";
+} from "aurotrone/plugin-sdk/ssrf-runtime";
+import { containsAsciiControlCharacter } from "aurotrone/plugin-sdk/string-normalization-runtime";
 
 const FEISHU_MEDIA_UPLOAD_FAILURE_FALLBACK_TEXT = "Media upload failed. Please try again.";
 

@@ -12,7 +12,7 @@ import {
   type BundledPluginRuntimeIdentity,
 } from "./plugin-runtime-artifact-fingerprint.js";
 
-const state = resolveGlobalSingleton(Symbol.for("o.sharedPluginModuleIdentity"), () => ({
+const state = resolveGlobalSingleton(Symbol.for("aurotrone.sharedPluginModuleIdentity"), () => ({
   sources: new WeakMap<object, Map<string, string | undefined>>(),
   warnings: new WeakMap<PluginModuleLoaderOwner, string>(),
 }));

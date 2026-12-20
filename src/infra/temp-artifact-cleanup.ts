@@ -14,7 +14,7 @@ import { isPathInside } from "./path-guards.js";
 
 const log = createSubsystemLogger("infra:temp-artifacts");
 const retainedRuntimes = resolveGlobalSingleton(
-  Symbol.for("o.retainedUpdateRuntimes"),
+  Symbol.for("aurotrone.retainedUpdateRuntimes"),
   () => new Set<string>(),
 );
 
@@ -161,7 +161,7 @@ async function recognizesRetainedRuntime(directory: string, packageRoot: string)
   if (
     path.basename(projectedRoot) !== "aurotrone" ||
     path.basename(modules) !== "node_modules" ||
-    !path.basename(version).startsWith("o@") ||
+    !path.basename(version).startsWith("aurotrone@") ||
     path.basename(store) !== ".pnpm" ||
     (await fs.realpath(store).catch(() => undefined)) !== store
   ) {
@@ -176,9 +176,9 @@ async function recognizesRetainedRuntime(directory: string, packageRoot: string)
     }
     if (
       entry.isDirectory() &&
-      entry.name.startsWith("o@") &&
+      entry.name.startsWith("aurotrone@") &&
       (await isRetainedRuntimeMarker(
-        path.join(store, entry.name, "node_modules/o/package.json"),
+        path.join(store, entry.name, "node_modules/aurotrone/package.json"),
       ))
     ) {
       return true;
@@ -207,7 +207,7 @@ export async function maintainRetainedUpdateRuntimes(params: {
   for (const parent of roots) {
     try {
       for (const entry of await fs.readdir(parent, { withFileTypes: true })) {
-        if (!/^o-update-runtime-[A-Za-z0-9]{6}$/u.test(entry.name)) {
+        if (!/^aurotrone-update-runtime-[A-Za-z0-9]{6}$/u.test(entry.name)) {
           continue;
         }
         const directory = path.join(parent, entry.name);
@@ -240,7 +240,7 @@ export async function maintainRetainedUpdateRuntimes(params: {
             );
             continue;
           }
-          const { inspectOtherOProcesses } = await import("./o-process-census.js");
+          const { inspectOtherAurotroneProcesses } = await import("./aurotrone-process-census.js");
           const current = await fs.lstat(directory);
           if (
             current.dev !== before.dev ||
@@ -266,7 +266,7 @@ export async function maintainRetainedUpdateRuntimes(params: {
             creatorExited =
               owner.pid === process.pid || dead || (startTime !== null && owner.startTime !== null);
           }
-          const census = inspectOtherOProcesses(directory, { creatorExited });
+          const census = inspectOtherAurotroneProcesses(directory, { creatorExited });
           if ("error" in census) {
             throw new Error(census.error);
           }

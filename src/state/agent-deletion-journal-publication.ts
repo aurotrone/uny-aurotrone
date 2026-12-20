@@ -7,7 +7,7 @@ import { observeSqliteWorkerAdmissionFinish } from "../infra/sqlite-worker-opera
 import { normalizeAgentId } from "../routing/session-key.js";
 import type { AgentDeletionJournalAuthority } from "./agent-deletion-journal.types.js";
 import { withAgentProvenancePublication } from "./agent-provenance-publication.js";
-import type { OStateWorkerContext } from "./o-state-worker-context.types.js";
+import type { AurotroneStateWorkerContext } from "./aurotrone-state-worker-context.types.js";
 import { createStateDomainPublication } from "./state-domain-publication.js";
 
 export const agentDeletionJournalPublication =
@@ -21,7 +21,7 @@ export const agentDeletionJournalPublication =
       typeof value.cleanupCompleted === "boolean",
   });
 
-export function observeAgentDeletionJournal(agentId: string, context: OStateWorkerContext) {
+export function observeAgentDeletionJournal(agentId: string, context: AurotroneStateWorkerContext) {
   const id = normalizeAgentId(agentId);
   let observed = false;
   let known = false;
@@ -66,7 +66,7 @@ export function observeAgentDeletionJournal(agentId: string, context: OStateWork
 
 export function withAgentDeletionJournalPublication(
   createAdmission: SqliteWorkerAdmissionFactory,
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
 ): SqliteWorkerAdmissionFactory {
   return (operation) => {
     const owner = withAgentProvenancePublication(createAdmission, context)(operation);

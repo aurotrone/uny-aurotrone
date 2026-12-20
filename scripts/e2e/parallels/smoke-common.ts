@@ -4,7 +4,7 @@ import { PROCESS_NODE_VERSION_CHECK } from "../../../node-version.mjs";
 import { stripLeadingPackageManagerSeparator } from "../../lib/arg-utils.mts";
 import { resolveProviderConfig } from "../../lib/cross-os-release-checks/config.ts";
 import { parseTcpPort } from "./env-limits.ts";
-import { extractLastOVersionFromLog } from "./filesystem.ts";
+import { extractLastAurotroneVersionFromLog } from "./filesystem.ts";
 import { run, say, die, shellQuote, warn } from "./host-command.ts";
 import {
   resolveHostIp,
@@ -16,7 +16,7 @@ import { runSmokeLane } from "./lane-runner.ts";
 import {
   packageBuildCommitFromTgz,
   packageVersionFromTgz,
-  packO,
+  packAurotrone,
 } from "./package-artifact.ts";
 import { ensureValue, parseMode, parseProvider } from "./provider-auth.ts";
 import type {
@@ -340,7 +340,7 @@ ${managedCommand} "\${gateway_stop_args[@]}"`
     return 1
   fi
 }
-gateway_stop_pids="$({ pgrep -f '^o-gateway([[:space:]]|$)' || true; gateway_listener_pids; } | sort -u | xargs)"
+gateway_stop_pids="$({ pgrep -f '^aurotrone-gateway([[:space:]]|$)' || true; gateway_listener_pids; } | sort -u | xargs)"
 gateway_stop_running() {
   local pid
   for pid in $gateway_stop_pids; do
@@ -419,7 +419,7 @@ export async function packAndServeSmokeArtifact(
   if (!providerConfig) {
     die(`missing release smoke configuration for provider: ${provider}`);
   }
-  const artifact = await packO({
+  const artifact = await packAurotrone({
     destination: tgzDir,
     packageSpec,
     requireControlUi,
@@ -520,12 +520,12 @@ export async function expectedPackageBuildCommit(artifact: PackageArtifact): Pro
   return artifact.buildCommitShort || (await packageBuildCommitFromTgz(artifact.path)).slice(0, 7);
 }
 
-export async function extractLastOVersion(
+export async function extractLastAurotroneVersion(
   runDir: string,
   phaseName: string,
   pattern: RegExp,
 ): Promise<string> {
-  return await extractLastOVersionFromLog(path.join(runDir, `${phaseName}.log`), pattern);
+  return await extractLastAurotroneVersionFromLog(path.join(runDir, `${phaseName}.log`), pattern);
 }
 
 export function buildCommonSmokeSummary(input: {

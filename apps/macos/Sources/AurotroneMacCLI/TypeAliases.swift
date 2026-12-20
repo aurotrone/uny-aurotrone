@@ -1,5 +1,5 @@
-import OKit
-import OProtocol
+import AurotroneKit
+import AurotroneProtocol
 
-typealias ProtoAnyCodable = OProtocol.AnyCodable
-typealias KitAnyCodable = OKit.AnyCodable
+typealias ProtoAnyCodable = AurotroneProtocol.AnyCodable
+typealias KitAnyCodable = AurotroneKit.AnyCodable

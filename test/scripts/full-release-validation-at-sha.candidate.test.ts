@@ -17,11 +17,11 @@ import {
 } from "./full-release-validation-at-sha.test-support.js";
 import { publicationSelectionFixture } from "./full-release-validation-state.test-support.js";
 
-const P = "repos/o/o/actions/workflows/o-release-prepare.yml/dispatches";
-const Q = "repos/o/o/actions/workflows/full-release-validation.yml/dispatches";
+const P = "repos/aurotrone/aurotrone/actions/workflows/aurotrone-release-prepare.yml/dispatches";
+const Q = "repos/aurotrone/aurotrone/actions/workflows/full-release-validation.yml/dispatches";
 const frozenBaselines = {
-  upgradeBaseline: "o@2026.7.35",
-  upgradeSurvivorBaselines: ["o@2026.7.35", "o@2026.7.8", "o@2026.7.9"],
+  upgradeBaseline: "aurotrone@2026.7.35",
+  upgradeSurvivorBaselines: ["aurotrone@2026.7.35", "aurotrone@2026.7.8", "aurotrone@2026.7.9"],
 };
 const npmVersionsArgs = ["view", "aurotrone", "versions", "--json", "--silent", "--prefer-online"];
 
@@ -75,7 +75,7 @@ describe("candidate-owned full release dispatch entry point", () => {
             sourceAdmission: {
               runId: String(id),
               candidateSha: targetSha,
-              repository: "o/o",
+              repository: "aurotrone/aurotrone",
               targetContextRef: "release/2026.8.1",
               validationPurpose: "publish",
               qualificationAdmission: {},
@@ -334,7 +334,7 @@ describe("candidate-owned full release dispatch entry point", () => {
       `publication_selection_json=${JSON.stringify({
         route: "extended-stable",
         npmDistTag: "extended-stable",
-        publishAurotroneNpm: true,
+        publishOpenauroNpm: true,
         pluginPublishScope: "all-publishable",
         plugins: [],
       })}`,
@@ -374,7 +374,7 @@ describe("candidate-owned full release dispatch entry point", () => {
       `publication_selection_json=${JSON.stringify({
         route: "extended-stable",
         npmDistTag: "extended-stable",
-        publishAurotroneNpm: true,
+        publishOpenauroNpm: true,
         pluginPublishScope: "all-publishable",
         plugins: [],
       })}`,
@@ -541,7 +541,7 @@ describe("candidate-owned full release dispatch entry point", () => {
     expect(
       reads.some((endpoint) =>
         endpoint.includes(
-          "/contents/.github/workflows/o-release-prepare.yml?ref=" + f.workflowSha,
+          "/contents/.github/workflows/aurotrone-release-prepare.yml?ref=" + f.workflowSha,
         ),
       ),
     ).toBe(true);
@@ -557,8 +557,8 @@ describe("candidate-owned full release dispatch entry point", () => {
   it("admits the explicit original baseline tuple and retains it after npm advances", () => {
     const f = createDispatchFixture({ candidateOwned: true, stopAfterAccepted: "admission" });
     const selected = {
-      upgradeBaseline: "o@2026.7.9",
-      upgradeSurvivorBaselines: ["o@2026.6.34", "o@2026.7.8", "o@2026.7.9"],
+      upgradeBaseline: "aurotrone@2026.7.9",
+      upgradeSurvivorBaselines: ["aurotrone@2026.6.34", "aurotrone@2026.7.8", "aurotrone@2026.7.9"],
     };
     const result = f.run(["-f", "qualification_baselines_json=" + JSON.stringify(selected)]);
     expect(result.status, result.stderr).toBe(78);
@@ -579,9 +579,9 @@ describe("candidate-owned full release dispatch entry point", () => {
   });
 
   it.each([
-    { upgradeBaseline: "o@2026.7.7", upgradeSurvivorBaselines: ["o@2026.7.7"] },
-    { upgradeBaseline: "o@2026.9.6", upgradeSurvivorBaselines: ["o@2026.9.6"] },
-    { upgradeBaseline: "o@latest", upgradeSurvivorBaselines: ["o@latest"] },
+    { upgradeBaseline: "aurotrone@2026.7.7", upgradeSurvivorBaselines: ["aurotrone@2026.7.7"] },
+    { upgradeBaseline: "aurotrone@2026.9.6", upgradeSurvivorBaselines: ["aurotrone@2026.9.6"] },
+    { upgradeBaseline: "aurotrone@latest", upgradeSurvivorBaselines: ["aurotrone@latest"] },
   ])("rejects an unpublished, future or nonexact baseline before admission: %j", (selected) => {
     const f = createDispatchFixture({ candidateOwned: true });
     expect(f.run(["-f", "qualification_baselines_json=" + JSON.stringify(selected)]).status).toBe(
@@ -774,7 +774,7 @@ describe("candidate-owned full release dispatch entry point", () => {
     const resumedCalls = calls.slice(start);
     const post = resumedCalls.findIndex(isWorkflowDispatch);
     expect(ghApiEndpoint(resumedCalls[post - 1]!)).toBe(
-      `repos/o/o/git/ref/heads/${pending.request.workflowRef}`,
+      `repos/aurotrone/aurotrone/git/ref/heads/${pending.request.workflowRef}`,
     );
   });
 
@@ -1018,7 +1018,7 @@ describe("candidate-owned full release dispatch entry point", () => {
   );
   it("rejects supporting Q with old admission tooling before creating a ref or dispatching", () => {
     const fixture = createDispatchFixture({ candidateOwned: true });
-    const path = ".github/workflows/o-release-prepare.yml";
+    const path = ".github/workflows/aurotrone-release-prepare.yml";
     const original = readFileSync(join(fixture.checkout, path), "utf8");
     writeFileSync(
       join(fixture.checkout, path),
@@ -1205,7 +1205,7 @@ describe("candidate-owned full release dispatch entry point", () => {
         `publication_selection_json=${JSON.stringify({
           route: "normal",
           npmDistTag: "beta",
-          publishAurotroneNpm: true,
+          publishOpenauroNpm: true,
           pluginPublishScope: "all-publishable",
           plugins: [],
         })}`,
@@ -1268,7 +1268,7 @@ describe("candidate-owned full release dispatch entry point", () => {
   it("refuses publish qualification when the candidate changelog thanks a bot", () => {
     const fixture = createDispatchFixture({
       candidateOwned: true,
-      releaseNotes: "- Fixes: keep replies threaded. Thanks @aarav and @codex.",
+      releaseNotes: "- Fixes: keep replies threaded. Thanks @aurotrone and @codex.",
     });
     try {
       const result = fixture.run(["--workflow-sha", fixture.targetSha, ...publicationArgs()]);
@@ -1290,7 +1290,7 @@ describe("candidate-owned full release dispatch entry point", () => {
     const original = JSON.stringify({
       route: "normal",
       npmDistTag: "latest",
-      publishAurotroneNpm: false,
+      publishOpenauroNpm: false,
       pluginPublishScope: "selected",
       plugins: ["@aurotrone/z", "@aurotrone/a", "@aurotrone/z"],
     });

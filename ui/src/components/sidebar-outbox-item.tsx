@@ -98,7 +98,7 @@ export function renderSidebarOutboxItem(
             ) : null}
           </span>
         </div>
-        <o-tooltip prop:content={view().guidance}>
+        <aurotrone-tooltip prop:content={view().guidance}>
           <a
             ref={sidebarAttentionFocusRef("row")}
             class="sidebar-issues-panel__action sidebar-outbox-row__review"
@@ -130,7 +130,7 @@ export function renderSidebarOutboxItem(
           >
             {t("attention.outbox.reviewShort")}
           </a>
-        </o-tooltip>
+        </aurotrone-tooltip>
       </div>
     </article>
   );

@@ -5,7 +5,7 @@ import { createBackupResourcePlan } from "../commands/backup-resource-inventory.
 import { resolveActivatedPluginBackupInventory } from "../plugins/manifest-backup-resources.js";
 import { resolvePluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.js";
 import { createColdPluginFixture } from "../plugins/test-helpers/cold-plugin-fixtures.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { expectDatabaseRows } from "./backup-create-family.test-support.js";
 import { pluginBackupPlanInput } from "./backup-resource-plan.test-support.js";
 import {
@@ -18,7 +18,7 @@ import { discoverUpdateStateSchemaInspectionInProcess } from "./update-candidate
 import { createUpdateDatabaseBackup } from "./update-database-backup.js";
 
 it("captures every retained account and token database under a disabled plugin's declared state resource", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { scenario: "minimal", prefix: "declared-state-roots-" },
     async (state) => {
       await fs.mkdir(state.path("plugin"));
@@ -44,7 +44,7 @@ it("captures every retained account and token database under a disabled plugin's
         "active/server__user/1111111111111111",
         "active/server__user/2222222222222222",
         "disabled/server__user/3333333333333333",
-      ].map((account) => state.statePath("matrix/accounts", account, "state/o.sqlite"));
+      ].map((account) => state.statePath("matrix/accounts", account, "state/aurotrone.sqlite"));
       const expectRetained = (snapshotPath: (file: string) => string | undefined) => {
         for (const [index, file] of files.entries()) {
           const snapshot = snapshotPath(file);

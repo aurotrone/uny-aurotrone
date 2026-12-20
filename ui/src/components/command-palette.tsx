@@ -25,7 +25,7 @@ const pendingOpen = new WeakMap<
 >();
 
 export const CommandPalette = defineSolidBridge<CommandPaletteProperties, CommandPaletteMethods>(
-  "o-command-palette",
+  "aurotrone-command-palette",
   (props, host) => {
     const context = useApplication();
     let draftStops: Array<() => void> = [];

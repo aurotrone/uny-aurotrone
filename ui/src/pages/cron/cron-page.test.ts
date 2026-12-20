@@ -388,7 +388,7 @@ it("drops pending automation scratch when admin access is removed", async () => 
   });
   const { page, gateway } = mountCronPage(request);
   await harness.editJob(page, job.id);
-  await dom.waitForElement(page, "o-cron-scratch-editor");
+  await dom.waitForElement(page, "aurotrone-cron-scratch-editor");
   expect(dom.callsFor(request, "cron.scratch.get")).toHaveLength(0);
   getButtonByText(page, "Load scratch").click();
   await waitFor(() => expect(dom.callsFor(request, "cron.scratch.get")).toHaveLength(1));
@@ -403,7 +403,7 @@ it("drops pending automation scratch when admin access is removed", async () => 
   await page.settle();
   expect(page.cron.cronForm.payloadText).toBe("Review the checklist");
   expect(page.textContent).not.toContain("private checklist");
-  expect(page.querySelector("o-cron-scratch-editor")).toBeNull();
+  expect(page.querySelector("aurotrone-cron-scratch-editor")).toBeNull();
 });
 
 it.each(["operator.write", "operator.read"])(

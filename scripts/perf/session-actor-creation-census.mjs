@@ -4,7 +4,7 @@ import { isMainThread } from "node:worker_threads";
 import { findBundledModuleRegion } from "../lib/bundled-module-regions.mjs";
 
 if (isMainThread) {
-  const key = Symbol.for("o.benchmark.actorCreationCensus");
+  const key = Symbol.for("aurotrone.benchmark.actorCreationCensus");
   const owner = "src/config/sessions/session-actor-executor.ts";
   const installed = [];
   let active = false;
@@ -39,7 +39,7 @@ if (isMainThread) {
         /const target\s*=\s*freeze(?:Trusted)?JsonSnapshot\(structuredClone\(params\.target\)\);/g,
         (match) => {
           matches++;
-          return `globalThis[Symbol.for("o.benchmark.actorCreationCensus")](params.target);\n${match}`;
+          return `globalThis[Symbol.for("aurotrone.benchmark.actorCreationCensus")](params.target);\n${match}`;
         },
       );
       if (matches !== 1) {
@@ -53,7 +53,7 @@ if (isMainThread) {
     },
   });
   process.on("message", (message) => {
-    if (message?.channel !== "o-gateway-bench-profile" || message.kind !== "cpu") {
+    if (message?.channel !== "aurotrone-gateway-bench-profile" || message.kind !== "cpu") {
       return;
     }
     if (message.action === "start") {

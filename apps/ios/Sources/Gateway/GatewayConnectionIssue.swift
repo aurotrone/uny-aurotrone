@@ -1,6 +1,6 @@
 import Foundation
 import Network
-import OKit
+import AurotroneKit
 
 enum GatewayConnectionIssue: Equatable {
     case none
@@ -86,7 +86,7 @@ extension GatewayConnectionProblem {
 
 extension GatewayConnectionIssue {
     static let tailscaleSetupURL = URL(string: "https://tailscale.com/docs/install/ios")!
-    static let tailscaleServeDocsURL = URL(string: "https://docs.o.ai/gateway/tailscale")!
+    static let tailscaleServeDocsURL = URL(string: "https://docs.aurotrone.ai/gateway/tailscale")!
 
     /// These addresses suggest Tailscale, not proof of VPN state or permission to use plaintext.
     static func isTailnetEndpoint(_ host: String) -> Bool {

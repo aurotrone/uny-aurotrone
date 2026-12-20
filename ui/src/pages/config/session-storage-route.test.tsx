@@ -72,7 +72,7 @@ it("leaves Storage while a submitted run is held and ignores its late completion
 
     await router.navigate("next", context);
     await waitForSolid(() => expect(outlet.textContent).toContain("Next settings page"));
-    expect(outlet.querySelector("o-session-storage-settings")).toBeNull();
+    expect(outlet.querySelector("aurotrone-session-storage-settings")).toBeNull();
     expect(runSignal?.aborted).toBe(true);
     const callsAtDeparture = request.mock.calls.length;
 

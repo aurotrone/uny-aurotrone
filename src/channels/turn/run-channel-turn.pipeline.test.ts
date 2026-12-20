@@ -70,7 +70,7 @@ function runDelivery(
 
 describe("channel turn pipeline", () => {
   beforeEach(() => {
-    storePath = path.join(tempDirs.make("o-channel-turn-pipeline-"), "sessions.json");
+    storePath = path.join(tempDirs.make("aurotrone-channel-turn-pipeline-"), "sessions.json");
     fixture.resetTurnState();
     readRecent.mockResolvedValue([]);
   });

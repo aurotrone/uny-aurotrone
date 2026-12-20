@@ -232,7 +232,7 @@ it.each(
           restored.release();
         }
       },
-      producer === "native cron" ? { clientInfo: { id: "o-macos", mode: "ui" } } : {},
+      producer === "native cron" ? { clientInfo: { id: "aurotrone-macos", mode: "ui" } } : {},
     ),
 );
 
@@ -288,5 +288,5 @@ it("keeps a started cron turn running when its job is edited", () =>
         getJob.mockRestore();
       }
     },
-    { clientInfo: { id: "o-macos", mode: "ui" } },
+    { clientInfo: { id: "aurotrone-macos", mode: "ui" } },
   ));

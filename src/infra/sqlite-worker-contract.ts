@@ -1,7 +1,7 @@
 import { MessagePort } from "node:worker_threads";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
-import type { OStateWorkerErrorPayload } from "../state/o-state-worker-error.js";
+import type { AurotroneStateWorkerErrorPayload } from "../state/aurotrone-state-worker-error.js";
 import type { DiagnosticWorkerRequestFields } from "./diagnostic-process-types.js";
 import type { PostgresPoolEndpoints } from "./postgres-sync/pool-state.js";
 import type { SqliteDatabaseAdmissions } from "./sqlite-database-admission.js";
@@ -90,11 +90,11 @@ export type SqliteWorkerWalCheckpoint = {
   checkpoint: SqliteWalCheckpointSnapshot;
 };
 
-export const SQLITE_WORKER_PREPARE_COMMAND = Symbol.for("o.sqliteWorkerPrepareCommand");
-export const SQLITE_WORKER_PREPARE_ADMITTED = Symbol.for("o.sqliteWorkerPrepareAdmitted");
-export const SQLITE_WORKER_OPERATION_CLEANUP = Symbol.for("o.sqliteWorkerOperationCleanup");
-export const SQLITE_WORKER_CLOSE_RECEIPT = Symbol.for("o.sqliteWorkerCloseReceipt");
-export const SQLITE_WORKER_WAL_CHECKPOINT = Symbol.for("o.sqliteWorkerWalCheckpoint");
+export const SQLITE_WORKER_PREPARE_COMMAND = Symbol.for("aurotrone.sqliteWorkerPrepareCommand");
+export const SQLITE_WORKER_PREPARE_ADMITTED = Symbol.for("aurotrone.sqliteWorkerPrepareAdmitted");
+export const SQLITE_WORKER_OPERATION_CLEANUP = Symbol.for("aurotrone.sqliteWorkerOperationCleanup");
+export const SQLITE_WORKER_CLOSE_RECEIPT = Symbol.for("aurotrone.sqliteWorkerCloseReceipt");
+export const SQLITE_WORKER_WAL_CHECKPOINT = Symbol.for("aurotrone.sqliteWorkerWalCheckpoint");
 
 export type SqliteWorkerPreparedBackend<Operations extends SqliteWorkerOperations> =
   SqliteWorkerBackend<Operations> & {
@@ -166,7 +166,7 @@ export type SqliteWorkerReply = {
   transactionCount?: number;
   timing?: DiagnosticWorkerRequestFields["timing"];
   lockHolderOperation?: string;
-  cleanupFailure?: OStateWorkerErrorPayload;
+  cleanupFailure?: AurotroneStateWorkerErrorPayload;
   walCheckpoint?: SqliteWorkerWalCheckpoint;
 } & (
   | {
@@ -187,7 +187,7 @@ export type SqliteWorkerReply = {
         name: string;
         message: string;
         code?: string | number;
-        sharedState?: OStateWorkerErrorPayload;
+        sharedState?: AurotroneStateWorkerErrorPayload;
       };
     }
 );
@@ -197,7 +197,7 @@ export const SQLITE_WORKER_MAX_MESSAGE_BYTES = 32 * 1024 * 1024;
 export const SQLITE_WORKER_MAX_RESULT_BYTES = 64 * 1024 * 1024;
 
 export const SqliteWorkerOpenRefusedError = resolveGlobalSingleton(
-  Symbol.for("o.sqliteWorkerOpenRefusedError"),
+  Symbol.for("aurotrone.sqliteWorkerOpenRefusedError"),
   () =>
     class OpenRefusedError extends Error {
       constructor(readonly originalError: unknown) {

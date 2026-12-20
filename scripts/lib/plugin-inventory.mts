@@ -31,7 +31,7 @@ type MetadataSource = {
 function collectSourceEntries(source: MetadataSource): PluginSourceEntry[] {
   const entries: PluginSourceEntry[] = [];
   for (const dirName of source.directories.toSorted()) {
-    const manifest = source.readJson(`extensions/${dirName}/o.plugin.json`);
+    const manifest = source.readJson(`extensions/${dirName}/aurotrone.plugin.json`);
     if (manifest === undefined) {
       continue;
     }
@@ -116,7 +116,7 @@ function readCommittedMetadata(root: string, requestedCommit?: string) {
     .filter(Boolean);
   const manifestDirs = new Set(
     listed.flatMap((entry) => {
-      const match = /\textensions\/([^/]+)\/o\.plugin\.json$/u.exec(entry);
+      const match = /\textensions\/([^/]+)\/aurotrone\.plugin\.json$/u.exec(entry);
       return match ? [match[1]!] : [];
     }),
   );
@@ -168,7 +168,7 @@ function readCommittedMetadata(root: string, requestedCommit?: string) {
 export function exportPluginInventory(root: string, requestedCommit?: string) {
   const { commit, tree, metadata } = readCommittedMetadata(root, requestedCommit);
   const directories = [...metadata.keys()].flatMap((file) => {
-    const match = /^extensions\/([^/]+)\/o\.plugin\.json$/u.exec(file);
+    const match = /^extensions\/([^/]+)\/aurotrone\.plugin\.json$/u.exec(file);
     return match ? [match[1]!] : [];
   });
   const entries = collectSourceEntries({ directories, readJson: (file) => metadata.get(file) });
@@ -196,7 +196,7 @@ export function exportPluginInventory(root: string, requestedCommit?: string) {
       return {
         id,
         path: `extensions/${dirName}`,
-        manifestPath: `extensions/${dirName}/o.plugin.json`,
+        manifestPath: `extensions/${dirName}/aurotrone.plugin.json`,
         package: metadata.has(`extensions/${dirName}/package.json`)
           ? { name: packageJson.name ?? null, version: packageJson.version ?? null }
           : null,

@@ -2,8 +2,8 @@ import type {
   buildPreparedModelsProviderData,
   ModelsProviderData,
   ModelsRuntimeChoice,
-} from "o/plugin-sdk/models-provider-runtime";
-import type { ResolvedAgentRoute } from "o/plugin-sdk/routing";
+} from "aurotrone/plugin-sdk/models-provider-runtime";
+import type { ResolvedAgentRoute } from "aurotrone/plugin-sdk/routing";
 
 function createBuiltinRuntimeChoice(): ModelsRuntimeChoice {
   return {

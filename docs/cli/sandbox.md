@@ -208,8 +208,8 @@ Sandbox settings live in `~/.aurotrone/aurotrone.json` under `agents.defaults.sa
         "backend": "docker", // docker, podman, ssh; openshell is plugin-provided
         "scope": "agent", // session, agent, shared
         "docker": {
-          "image": "o-sandbox:trixie-slim",
-          "containerPrefix": "o-sbx-",
+          "image": "aurotrone-sandbox:trixie-slim",
+          "containerPrefix": "aurotrone-sbx-",
           // ... more Docker options
         },
         "prune": {

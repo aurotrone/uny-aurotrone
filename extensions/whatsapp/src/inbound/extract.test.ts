@@ -89,7 +89,7 @@ it("does not invent replies from unrelated context metadata", () => {
   expect(describeReplyContext(extended({ participant: SENDER }))).toBeNull();
 });
 it("resolves quoted LID sender to phone number via authDir mapping", () => {
-  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-wa-lid-test-"));
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-wa-lid-test-"));
   try {
     fs.writeFileSync(
       path.join(tempDir, "lid-mapping-1234567890_reverse.json"),

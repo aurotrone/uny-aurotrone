@@ -94,7 +94,7 @@ function taskField(input: unknown, key: string): unknown {
 
 const prepareResources = createLazyRuntimeModule(() => import("./temp-artifact-cleanup.js"));
 const admissions = resolveGlobalSingleton(
-  Symbol.for("o.workerTaskDatabaseAdmissionChannels"),
+  Symbol.for("aurotrone.workerTaskDatabaseAdmissionChannels"),
   () =>
     new Map<
       Parameters<WorkerTaskHost["captureTaskContext"]>[0],

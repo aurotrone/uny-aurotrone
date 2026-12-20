@@ -14,7 +14,7 @@ metadata:
             {
               "id": "brew",
               "kind": "brew",
-              "formula": "aarav/tap/imsg",
+              "formula": "aurotrone/tap/imsg",
               "bins": ["imsg"],
               "label": "Install imsg (brew)",
             },

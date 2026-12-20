@@ -10,7 +10,7 @@ import {
 } from "../../../../packages/gateway-protocol/src/client-info.js";
 import type { NodePluginToolsUpdateParams } from "../../../../packages/gateway-protocol/src/schema/nodes.js";
 import type { EffectiveToolInventoryResult } from "../../../../src/agents/tools-effective-inventory.types.js";
-import type { OConfig } from "../../../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
 import { GatewayClient, GatewayClientRequestError } from "../../../../src/gateway/client.js";
 import { RfbPreauthBuffer } from "../../../../src/gateway/desktop/rfb-preauth.js";
 import { loadOrCreateDeviceIdentity } from "../../../../src/infra/device-identity.js";
@@ -126,7 +126,7 @@ export async function proveHotReloadNodePolicies({
 }) {
   assert(gateway.wsUrl, "Live Gateway must provide its WebSocket URL");
   const gatewayUrl = gateway.wsUrl;
-  const originalConfig = (await rpc<{ config: OConfig }>("config.get")).config;
+  const originalConfig = (await rpc<{ config: AurotroneConfig }>("config.get")).config;
   const original = originalConfig.gateway?.nodes;
   const originalToolAllow = originalConfig.agents?.entries?.qa?.tools?.alsoAllow ?? [];
   const originalAllow = original?.commands?.allow ?? [];
@@ -185,7 +185,7 @@ export async function proveHotReloadNodePolicies({
   const skillVisible = async () => {
     const report = await rpc<SkillStatusReport>("skills.status", { agentId: "qa" });
     return report.skills.some(
-      (skill) => skill.name === SKILL_NAME && skill.source === "o-node",
+      (skill) => skill.name === SKILL_NAME && skill.source === "aurotrone-node",
     );
   };
 

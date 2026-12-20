@@ -107,7 +107,7 @@ bundled, official external, and source-only plugins, see
 
 | Source      | Use when                                                                       | Example                                                        |
 | ----------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------- |
-| AuroHub     | You want O-native discovery, scans, version metadata, and install hints | `aurotrone plugins install <package>`                           |
+| AuroHub     | You want Aurotrone-native discovery, scans, version metadata, and install hints | `aurotrone plugins install <package>`                           |
 | npm         | You need direct npm registry or dist-tag workflows                             | `aurotrone plugins install npm:<package>`                       |
 | git         | You need a branch, tag, or commit from a repository                            | `aurotrone plugins install git:github.com/<owner>/<repo>@<ref>` |
 | local path  | You are developing or testing a plugin on the same machine                     | `aurotrone plugins install --link ./my-plugin`                  |
@@ -121,7 +121,7 @@ like `@aurotrone/discord`, install from AuroHub with no npm fallback. Prefix
 [Sources and locators](/cli/plugins/install#sources-and-locators).
 
 For npm, unpinned specs and `@latest` install the newest stable version whose
-`o.compat.pluginApi` and `o.install.minHostVersion` fit this
+`aurotrone.compat.pluginApi` and `aurotrone.install.minHostVersion` fit this
 build. Exact versions and tags such as `@beta` stay pinned and fail when
 incompatible.
 
@@ -218,7 +218,7 @@ Aurotrone recognizes two plugin formats:
 
 | Format                 | How it loads                                                                                | Use when                                                               |
 | ---------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Native Aurotrone plugin | `o.plugin.json` plus a runtime module loaded in process                              | You are installing or building O-specific runtime capabilities  |
+| Native Aurotrone plugin | `aurotrone.plugin.json` plus a runtime module loaded in process                              | You are installing or building Aurotrone-specific runtime capabilities  |
 | Compatible bundle      | Agent Plugins, Codex, Claude, or Cursor plugin layout mapped into Aurotrone plugin inventory | You are reusing compatible skills, commands, hooks, or bundle metadata |
 
 Both formats appear in `aurotrone plugins list`, `aurotrone plugins inspect`,
@@ -246,7 +246,7 @@ Plugin-managed internal hooks show up in `aurotrone hooks list` as
 `plugin:<id>`; enable or disable the plugin, not the hook.
 
 For a hook-only plugin, declare `activation.onCapabilities: ["hook"]` in
-`o.plugin.json`, enable the plugin, and add it to `plugins.allow` if set.
+`aurotrone.plugin.json`, enable the plugin, and add it to `plugins.allow` if set.
 `plugins.entries.<id>.hooks.allowConversationAccess: true` authorizes
 non-bundled conversation hooks and also loads the plugin at Gateway startup.
 Hook policy changes hot-reload; run `aurotrone plugins reload <id>` after manifest
@@ -345,13 +345,13 @@ The official Docker image runs as `node` (uid `1000`), so bind-mounted config an
 workspace directories should be owned by uid `1000`:
 
 ```bash
-sudo chown -R 1000:1000 /path/to/o-config /path/to/o-workspace
+sudo chown -R 1000:1000 /path/to/aurotrone-config /path/to/aurotrone-workspace
 ```
 
 If you run Aurotrone as root, give the managed plugin root to root instead:
 
 ```bash
-sudo chown -R root:root /path/to/o-config/npm
+sudo chown -R root:root /path/to/aurotrone-config/npm
 ```
 
 Then run `aurotrone doctor --fix` or `aurotrone plugins registry --refresh`.

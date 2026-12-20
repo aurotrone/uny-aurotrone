@@ -5,12 +5,12 @@ import { executeSqliteQueryTakeFirstSync, getNodeSqliteKysely } from "../infra/k
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { withSqliteDatabaseWriteScope } from "../infra/sqlite-database-admission.js";
 import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.js";
-import type { DB as OAgentKyselyDatabase } from "../state/o-agent-db.generated.js";
-import { ensureOAgentProgressCardSchemaInTransaction } from "../state/o-agent-progress-card-schema.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
+import type { DB as AurotroneAgentKyselyDatabase } from "../state/aurotrone-agent-db.generated.js";
+import { ensureAurotroneAgentProgressCardSchemaInTransaction } from "../state/aurotrone-agent-progress-card-schema.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
 import { normalizeProgressCardWrite } from "./progress-card-values.js";
 
-type ProgressCardDatabase = Pick<OAgentKyselyDatabase, "session_progress_cards">;
+type ProgressCardDatabase = Pick<AurotroneAgentKyselyDatabase, "session_progress_cards">;
 type StoredProgressCardRow = Selectable<ProgressCardDatabase["session_progress_cards"]>;
 
 function selectProgressCard(
@@ -150,7 +150,7 @@ export function writePreparedSessionProgressCard(
   input: ReturnType<typeof prepareSessionProgressCardWrite>,
 ): { card: ProgressCard | null } | { cleared: true } {
   const write = (): { card: ProgressCard | null } | { cleared: true } => {
-    ensureOAgentProgressCardSchemaInTransaction(db);
+    ensureAurotroneAgentProgressCardSchemaInTransaction(db);
     const kysely = getNodeSqliteKysely<ProgressCardDatabase>(db);
     const { markdown, steps, stepsJson } = input;
     if (!markdown && !steps) {

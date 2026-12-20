@@ -5,8 +5,8 @@ import {
   isGatewayRestartDraining,
   runWithGatewayDetachedWorkContinuation,
 } from "../../../process/gateway-work-admission.js";
-import { captureOStateWorkerContext } from "../../../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../../../state/o-state-worker-context.types.js";
+import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.types.js";
 import type { AgentRunTerminalOutcome } from "../../agent-run-terminal-outcome.js";
 import { subagentTerminalTransition } from "../completion/subagent-terminal-transition.js";
 import { classifySubagentTerminalOutcome } from "../subagent-terminal-outcome.js";
@@ -35,7 +35,7 @@ const closedMessageWaits = new WeakSet<object>();
 export async function persistWatchdogDecision<T>(params: {
   runId: string;
   runs: Map<string, SubagentRunRecord>;
-  context: OStateWorkerContext;
+  context: AurotroneStateWorkerContext;
   isCurrent: () => boolean;
   deadline?: () => number;
   write: () => Promise<T>;
@@ -80,7 +80,7 @@ export async function prepareSubagentTerminalObservation(params: {
   yielded: boolean;
   terminalReply?: SubagentCompletionRequest["terminalReply"];
   runs: Map<string, SubagentRunRecord>;
-  context: OStateWorkerContext;
+  context: AurotroneStateWorkerContext;
   assertCurrent: () => void;
   clearPending: () => void;
   adoptPaused: (entry: SubagentRunRecord) => Promise<boolean>;
@@ -283,7 +283,7 @@ export function createSubagentRegistryCompletionRuntime(config: {
       return;
     }
     const generation = entry.generation;
-    const stateContext = captureOStateWorkerContext();
+    const stateContext = captureAurotroneStateWorkerContext();
     let settledYielded: SubagentRunRecord | undefined;
     const isHostCurrent = () => {
       try {

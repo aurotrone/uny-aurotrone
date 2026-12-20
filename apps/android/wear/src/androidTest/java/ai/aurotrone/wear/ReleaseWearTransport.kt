@@ -1,6 +1,6 @@
-package ai.o.wear
+package ai.aurotrone.wear
 
-import ai.o.releasevalidation.LocalWearTransport
+import ai.aurotrone.releasevalidation.LocalWearTransport
 
 internal fun attachReleaseWearTransport(app: WearApplication): LocalWearTransport {
   val clientField = WearApplication::class.java.getDeclaredField("proxyClient\$delegate").apply { isAccessible = true }
@@ -18,7 +18,7 @@ internal fun attachReleaseWearTransport(app: WearApplication): LocalWearTranspor
       role = "wear",
       nodeId = "release-wear",
       peerNodeId = "release-phone",
-      socketName = "o-release-wear",
+      socketName = "aurotrone-release-wear",
       receive = { source, path, bytes -> client.handleMessage(source, path, bytes) },
       restore = {
         clientField.set(app, previousClient)

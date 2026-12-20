@@ -2,7 +2,7 @@ import ConcurrencyExtras
 import CryptoKit
 import Foundation
 import Testing
-@testable import ODiscovery
+@testable import AurotroneDiscovery
 
 struct TailscaleServeGatewayDiscoveryTests {
     @Test func `discovers serve gateway from tailnet peers`() async {

@@ -12,9 +12,9 @@ import {
 } from "./systemd-scope.js";
 import { assertNoSystemSystemdOwnership } from "./systemd-system.js";
 
-const unit = "o-owned.service";
+const unit = "aurotrone-owned.service";
 const owner = ":1.4";
-const home = "/o-systemd-cleanup-proof";
+const home = "/aurotrone-systemd-cleanup-proof";
 const env = { HOME: home, AUROTRONE_SYSTEMD_UNIT: unit };
 const notFound = () => Object.assign(new Error("missing"), { code: "ENOENT" });
 const commandResult = (stdout = "", stderr = "", code = 0): ExecResult =>

@@ -276,7 +276,7 @@ describe("Telegram live-send admission", () => {
     });
     try {
       expect(await redeemTelegramReviewProof(identity)).toBe(12345);
-      const endpoint = "https://aurosweeper.o.ai/internal/exact-review/proof/producer";
+      const endpoint = "https://aurosweeper.aurotrone.ai/internal/exact-review/proof/producer";
       expect(new URL(requests[0]!.url).searchParams.get("audience")).toBe(endpoint);
       expect(requests[1]).toEqual({
         url: endpoint,

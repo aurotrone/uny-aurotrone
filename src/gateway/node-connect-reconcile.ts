@@ -1,5 +1,5 @@
 import type { ConnectParams } from "../../packages/gateway-protocol/src/index.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { rememberBoundedKey } from "../infra/dedupe.js";
 import type {
   PairedDeviceNode,
@@ -24,7 +24,7 @@ import {
 
 const log = createSubsystemLogger("gateway/node-connect");
 const warnedWithheldSets = resolveGlobalSet<string>(
-  Symbol.for("o.nodeConnectWithheldWarnings"),
+  Symbol.for("aurotrone.nodeConnectWithheldWarnings"),
   "close-and-restart",
 );
 
@@ -55,7 +55,7 @@ function normalizePermissionMap(
 }
 
 export async function reconcileNodePairingOnConnect(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   connectParams: ConnectParams;
   pairedNode: PairedDeviceNode | null;
   reportedClientIp?: string;

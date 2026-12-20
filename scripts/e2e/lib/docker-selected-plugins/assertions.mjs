@@ -57,10 +57,10 @@ for (const [pluginId, expected] of Object.entries(selected)) {
   for (const entry of expected.entries) {
     assertFile(path.join(pluginRoot, entry));
   }
-  assertFile(path.join(pluginRoot, "o.plugin.json"));
+  assertFile(path.join(pluginRoot, "aurotrone.plugin.json"));
   assertFile(path.join(pluginRoot, "package.json"));
 
-  const manifest = readJson(path.join(pluginRoot, "o.plugin.json"));
+  const manifest = readJson(path.join(pluginRoot, "aurotrone.plugin.json"));
   const packageJson = readJson(path.join(pluginRoot, "package.json"));
   assert(manifest.id === pluginId, `unexpected ${pluginId} manifest id: ${manifest.id}`);
   assert(
@@ -74,7 +74,7 @@ for (const [pluginId, expected] of Object.entries(selected)) {
     );
   }
 
-  const inspect = readJson(`/tmp/o-${pluginId}-inspect.json`);
+  const inspect = readJson(`/tmp/aurotrone-${pluginId}-inspect.json`);
   assert(inspect.plugin?.id === pluginId, `unexpected ${pluginId} inspect id`);
   assert(inspect.plugin?.status === "loaded", `${pluginId} runtime did not load`);
   assert(inspect.plugin?.origin === "bundled", `${pluginId} did not load from bundled dist`);
@@ -126,7 +126,7 @@ assertAbsent("/app/extensions/signal");
 assertAbsent("/home/node/.cache/ms-playwright");
 
 if (onnxSelected) {
-  assertFile("/app/dist/extensions/onnx/o.plugin.json");
+  assertFile("/app/dist/extensions/onnx/aurotrone.plugin.json");
 } else {
   assertAbsent("/app/dist/extensions/onnx");
   assertAbsent("/app/extensions/onnx");

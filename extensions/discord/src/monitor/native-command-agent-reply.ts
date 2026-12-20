@@ -1,20 +1,20 @@
-import { resolveHumanDelayConfig } from "o/plugin-sdk/agent-runtime";
+import { resolveHumanDelayConfig } from "aurotrone/plugin-sdk/agent-runtime";
 import {
   dispatchChannelInboundTurn,
   hasVisibleInboundReplyDispatch,
   isChannelPartialDeliveryError,
   type BuiltChannelInboundEventContext,
-} from "o/plugin-sdk/channel-inbound";
-import { resolveChannelStreamingBlockEnabled } from "o/plugin-sdk/channel-outbound";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { getAgentScopedMediaLocalRoots } from "o/plugin-sdk/media-runtime";
+} from "aurotrone/plugin-sdk/channel-inbound";
+import { resolveChannelStreamingBlockEnabled } from "aurotrone/plugin-sdk/channel-outbound";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { getAgentScopedMediaLocalRoots } from "aurotrone/plugin-sdk/media-runtime";
 import {
   PLUGIN_COMMAND_DISPATCH,
   type PluginCommandCatalogDecision,
-} from "o/plugin-sdk/plugin-command-runtime";
-import type { ReplyPayload } from "o/plugin-sdk/reply-dispatch-runtime";
-import type { ResolvedAgentRoute } from "o/plugin-sdk/routing";
-import { logVerbose, type createSubsystemLogger } from "o/plugin-sdk/runtime-env";
+} from "aurotrone/plugin-sdk/plugin-command-runtime";
+import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-dispatch-runtime";
+import type { ResolvedAgentRoute } from "aurotrone/plugin-sdk/routing";
+import { logVerbose, type createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
 import type { BaseComponentInteraction, CommandInteraction } from "../internal/discord.js";
 import type { DiscordChannelConfigResolved } from "./allow-list.js";
 import {
@@ -27,7 +27,7 @@ import {
 import type { DiscordConfig, DiscordDispatchReplyFromConfig } from "./native-command.types.js";
 
 export async function dispatchDiscordNativeAgentReply(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   discordConfig: DiscordConfig;
   accountId: string;
   interaction: CommandInteraction | BaseComponentInteraction;

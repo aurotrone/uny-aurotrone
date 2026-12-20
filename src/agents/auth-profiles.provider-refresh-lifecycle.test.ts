@@ -6,12 +6,12 @@ import { isPluginRegistryLoadInFlight } from "../plugins/loader-cache.js";
 import {
   cleanupPluginLoaderFixturesForTest,
   EMPTY_PLUGIN_SCHEMA,
-  loadOPlugins,
+  loadAurotronePlugins,
   resetPluginLoaderTestStateForTest,
   useNoBundledPlugins,
   writePlugin,
 } from "../plugins/loader.test-fixtures.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { oauthCred } from "./auth-profiles/credential-fixtures.test-support.js";
 import { readAuthProfileStoreForTest, storeWith } from "./auth-profiles/oauth-test-utils.js";
 import { resolveApiKeyForProfile } from "./auth-profiles/oauth.js";
@@ -30,8 +30,8 @@ afterEach(reset);
 afterAll(cleanupPluginLoaderFixturesForTest);
 
 it("resumes OAuth refresh after synchronous provider registration completes", async () => {
-  await withOTestState(
-    { layout: "state-only", prefix: "o-provider-refresh-", agentEnv: "main" },
+  await withAurotroneTestState(
+    { layout: "state-only", prefix: "aurotrone-provider-refresh-", agentEnv: "main" },
     async (state) => {
       const expired = oauthCred({ provider, access: "old", refresh: "old", expires: 1 });
       const store = storeWith(profileId, expired);
@@ -52,11 +52,11 @@ it("resumes OAuth refresh after synchronous provider registration completes", as
         `,
       });
       fs.writeFileSync(
-        path.join(plugin.dir, "o.plugin.json"),
+        path.join(plugin.dir, "aurotrone.plugin.json"),
         JSON.stringify({ id: plugin.id, providers: [provider], configSchema: EMPTY_PLUGIN_SCHEMA }),
         "utf8",
       );
-      const load: NonNullable<Parameters<typeof loadOPlugins>[0]> = {
+      const load: NonNullable<Parameters<typeof loadAurotronePlugins>[0]> = {
         cache: false,
         workspaceDir: plugin.dir,
         config: {
@@ -73,7 +73,7 @@ it("resumes OAuth refresh after synchronous provider registration completes", as
         expect(isPluginRegistryLoadInFlight(load)).toBe(true);
         refresh = resolveApiKeyForProfile({ cfg: load.config, store, profileId });
       });
-      loadOPlugins({
+      loadAurotronePlugins({
         ...load,
         logger: { info: startRefresh, warn: vi.fn(), error: vi.fn() },
       });

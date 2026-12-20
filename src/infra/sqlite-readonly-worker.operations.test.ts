@@ -15,11 +15,11 @@ import { createSpawnBrokerHost } from "../process/spawn-broker/host.js";
 import { GRACEFUL_CANCEL_TIMEOUT_MS } from "../process/supervisor/cancellation-policy.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { isPidDefinitelyDead } from "../shared/pid-alive.js";
-import { createCurrentOAgentDatabaseFixtures } from "../state/o-agent-db.test-support.js";
+import { createCurrentAurotroneAgentDatabaseFixtures } from "../state/aurotrone-agent-db.test-support.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import * as sqliteRuntime from "./bun-sqlite-library.js";
 import { onInternalDiagnosticEvent, waitForDiagnosticEventsDrained } from "./diagnostic-events.js";
 import type { DiagnosticWorkerRequestFields } from "./diagnostic-process-types.js";
@@ -140,10 +140,10 @@ function failingClosePool() {
 }
 
 beforeAll(async () => {
-  const root = tempDirs.make("o-readonly-operations-");
-  source = path.join(root, "o-agent.sqlite");
+  const root = tempDirs.make("aurotrone-readonly-operations-");
+  source = path.join(root, "aurotrone-agent.sqlite");
   env = { ...process.env, AUROTRONE_STATE_DIR: root };
-  createCurrentOAgentDatabaseFixtures(path.join(root, "template.sqlite"), [
+  createCurrentAurotroneAgentDatabaseFixtures(path.join(root, "template.sqlite"), [
     { path: source, agentId: "main" },
   ]);
   expectedIdentity = readDatabasePathIdentitySync(source).key;
@@ -190,7 +190,7 @@ it("preserves off-thread reads, queued inputs, and cancellation ownership", asyn
       awaitGateBeforeSettlement(transfer.ready, first, "Read settled before its transfer started"),
       signal,
     );
-    channel("o.memory.critical").publish(true);
+    channel("aurotrone.memory.critical").publish(true);
     now = 10;
     const command = readCommand();
     const captured = scope.run(() => runSqliteReadOnlyOperation(source, command, readOptions()));
@@ -249,9 +249,9 @@ it("preserves off-thread reads, queued inputs, and cancellation ownership", asyn
 });
 
 it("reuses workers across closed scopes without carrying database or inspection state", async () => {
-  const root = tempDirs.make("o-readonly-second-");
-  const other = path.join(root, "o-agent.sqlite");
-  createCurrentOAgentDatabaseFixtures(path.join(root, "template.sqlite"), [
+  const root = tempDirs.make("aurotrone-readonly-second-");
+  const other = path.join(root, "aurotrone-agent.sqlite");
+  createCurrentAurotroneAgentDatabaseFixtures(path.join(root, "template.sqlite"), [
     { path: other, agentId: "other" },
   ]);
   const start = spawns.mock.calls.length;
@@ -463,7 +463,7 @@ it.skipIf(process.platform !== "linux")(
     const start = spawns.mock.calls.length;
     try {
       await Promise.all(warmers.map(begin));
-      channel("o.memory.critical").publish(true);
+      channel("aurotrone.memory.critical").publish(true);
       const queued = waiting.run(() => runRead());
       const observation = observeSettlement(queued);
       const cancelled = aborting.run(() => runRead());
@@ -609,7 +609,7 @@ it("retires idle readers under memory pressure and reopens for later reads", asy
     await expect(readFromPool()).resolves.toEqual(expected);
     const first = lastChild();
     expect(first.exitCode).toBeNull();
-    channel("o.memory.critical").publish(true);
+    channel("aurotrone.memory.critical").publish(true);
     const successors = Promise.all([readFromPool(), readFromPool()]);
     await expect.poll(() => first.exitCode, { timeout: 5_000 }).toBe(0);
     await sessions[0]!.closed;
@@ -652,7 +652,7 @@ it.each([false, true])(
         await release.promise;
         await close();
       });
-      channel("o.memory.critical").publish(true);
+      channel("aurotrone.memory.critical").publish(true);
       if (cancelReservation) {
         await sessions[1]!.closed;
         await nextTurn();
@@ -698,16 +698,16 @@ it.each([false, true])(
 );
 
 it("declines an ownerless startup metadata read without blocking Gateway admission", async () => {
-  const root = tempDirs.make("o-startup-metadata-owner-");
+  const root = tempDirs.make("aurotrone-startup-metadata-owner-");
   const stateEnv = {
     ...process.env,
     AUROTRONE_STATE_DIR: root,
     AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
   };
   writeFileSync(stateEnv.AUROTRONE_CONFIG_PATH, "{}", "utf8");
-  const databasePath = path.join(root, "state", "o.sqlite");
-  openOStateDatabase({ env: stateEnv });
-  closeOStateDatabaseForTest();
+  const databasePath = path.join(root, "state", "aurotrone.sqlite");
+  openAurotroneStateDatabase({ env: stateEnv });
+  closeAurotroneStateDatabaseForTest();
   const broker = createSpawnBrokerHost();
   const brokerSpawn = vi.spyOn(broker, "spawn");
   try {
@@ -743,7 +743,7 @@ it("declines an ownerless startup metadata read without blocking Gateway admissi
     expect(gateway).not.toBeNull();
     await gateway?.release();
   } finally {
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     await closeSqliteReadOnlyWorkersForBroker(broker);
     await broker.close();
   }

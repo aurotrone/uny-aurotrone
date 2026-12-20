@@ -1,5 +1,5 @@
 import { resolveReplyCompletion } from "../../agents/reply-completion.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveCommandAuthorizationAsync } from "../command-auth.js";
 import type { GetReplyOptions } from "../get-reply-options.types.js";
 import type { ReplyPayload } from "../reply-payload.js";
@@ -9,7 +9,7 @@ import { resolveReplyOperationRunState } from "./reply-operation-run-state.js";
 export async function finishCommandTurn(params: {
   opts: GetReplyOptions | undefined;
   ctx: FinalizedRuntimeMsgContext;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   reply: ReplyPayload | ReplyPayload[] | undefined;
 }): Promise<ReplyPayload | ReplyPayload[] | undefined> {
   const { opts, ctx, cfg, reply } = params;

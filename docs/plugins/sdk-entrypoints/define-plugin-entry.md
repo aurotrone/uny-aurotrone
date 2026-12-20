@@ -14,13 +14,13 @@ and anything that is not a messaging channel. Part of the
 
 ## `definePluginEntry`
 
-**Import:** `o/plugin-sdk/plugin-entry`
+**Import:** `aurotrone/plugin-sdk/plugin-entry`
 
 For provider plugins, advanced tool plugins, hook plugins, and anything that
 is **not** a messaging channel.
 
 ```typescript
-import { definePluginEntry } from "o/plugin-sdk/plugin-entry";
+import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
 
 export default definePluginEntry({
   id: "my-plugin",
@@ -39,15 +39,15 @@ export default definePluginEntry({
 | `name`                    | `string`                                                         | Yes      | -                   |
 | `description`             | `string`                                                         | Yes      | -                   |
 | `kind`                    | `string` (deprecated, see below)                                 | No       | -                   |
-| `configSchema`            | `OPluginConfigSchema \| () => OPluginConfigSchema` | No       | Empty object schema |
-| `reload`                  | `OPluginReloadRegistration`                               | No       | -                   |
-| `nodeHostCommands`        | `OPluginNodeHostCommand[]`                                | No       | -                   |
-| `securityAuditCollectors` | `OPluginSecurityAuditCollector[]`                         | No       | -                   |
-| `register`                | `(api: OPluginApi) => void`                               | Yes      | -                   |
+| `configSchema`            | `AurotronePluginConfigSchema \| () => AurotronePluginConfigSchema` | No       | Empty object schema |
+| `reload`                  | `AurotronePluginReloadRegistration`                               | No       | -                   |
+| `nodeHostCommands`        | `AurotronePluginNodeHostCommand[]`                                | No       | -                   |
+| `securityAuditCollectors` | `AurotronePluginSecurityAuditCollector[]`                         | No       | -                   |
+| `register`                | `(api: AurotronePluginApi) => void`                               | Yes      | -                   |
 
-- `id` must match your `o.plugin.json` manifest.
+- `id` must match your `aurotrone.plugin.json` manifest.
 - External session catalogs use
-  `o/plugin-sdk/session-catalog` and register a
+  `aurotrone/plugin-sdk/session-catalog` and register a
   `SessionCatalogProvider` with `api.registerSessionCatalog(...)`. Required
   provider fields are `id`, `label`, `list`, and `read`; optional hooks are
   `createListOperation`, `resolveCreateSession`, `continueSession`, `copyToGatewaySession`,
@@ -347,7 +347,7 @@ export default definePluginEntry({
   unchanged.
 
 - `kind` is deprecated: declare an exclusive slot (`"memory"` or
-  `"context-engine"`) in the `o.plugin.json` manifest `kind` field
+  `"context-engine"`) in the `aurotrone.plugin.json` manifest `kind` field
   instead. Runtime-entry `kind` remains only as a compatibility fallback for
   older plugins.
 - `configSchema` can be a function for lazy evaluation. Aurotrone resolves and
@@ -360,8 +360,8 @@ export default definePluginEntry({
   invoked.
 
 Session Share keeps the legacy list/read contracts unchanged. Optional node
-catalog commands are `o.sessions.catalog.list.v1` and
-`o.sessions.catalog.read.v1`, explicitly allowed on the receiver and
+catalog commands are `aurotrone.sessions.catalog.list.v1` and
+`aurotrone.sessions.catalog.read.v1`, explicitly allowed on the receiver and
 advertised/approved on the source. Node list accepts `profileRelation` and
 `includeOriginalPath`; read accepts `profileRelation`. The only source target is
 `{ type: "github-account", id: "123" }`, with relationship `owned` or `involving`.

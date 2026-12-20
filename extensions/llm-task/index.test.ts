@@ -1,7 +1,7 @@
-import "o/plugin-sdk/compiled-subprocess-testing";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
-import { getToolPluginMetadata } from "o/plugin-sdk/tool-plugin";
+import "aurotrone/plugin-sdk/compiled-subprocess-testing";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import { getToolPluginMetadata } from "aurotrone/plugin-sdk/tool-plugin";
 import { assert, expect, it, vi } from "vitest";
 import plugin from "./index.js";
 
@@ -16,8 +16,8 @@ vi.mock("./src/llm-task-tool.js", async (importOriginal) => {
 });
 
 function registerTool(model: string) {
-  const register = vi.fn<OPluginApi["registerTool"]>();
-  const complete = vi.fn<OPluginApi["runtime"]["llm"]["complete"]>(async (params) => {
+  const register = vi.fn<AurotronePluginApi["registerTool"]>();
+  const complete = vi.fn<AurotronePluginApi["runtime"]["llm"]["complete"]>(async (params) => {
     params.signal?.throwIfAborted();
     return {
       text: '{"ok":true}',
@@ -35,7 +35,7 @@ function registerTool(model: string) {
     runtime: {
       agent: { defaults: { provider: "example", model } },
       llm: { complete },
-    } as unknown as OPluginApi["runtime"],
+    } as unknown as AurotronePluginApi["runtime"],
     registerTool: register,
   });
   plugin.register?.(api);

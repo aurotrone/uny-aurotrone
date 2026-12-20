@@ -1,20 +1,20 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { GatewayRequestAuthorityV1 } from "o/plugin-sdk/gateway-request-authority";
-import type { OPluginServiceContextV2 } from "o/plugin-sdk/plugin-entry";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { GatewayRequestAuthorityV1 } from "aurotrone/plugin-sdk/gateway-request-authority";
+import type { AurotronePluginServiceContextV2 } from "aurotrone/plugin-sdk/plugin-entry";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
 import {
   createPluginStateKeyedStoreV2ForTests,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
-import { createTestPluginServiceScheduler } from "o/plugin-sdk/plugin-test-api";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
 import type {
   PluginServiceExportCatalog,
   SessionCatalogHost,
   SessionCatalogTranscriptItem,
-} from "o/plugin-sdk/session-catalog";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
-import { createOTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/session-catalog";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, assert, vi } from "vitest";
 import * as cleaner from "./cleaner.js";
 import { createBeamRequestHandler } from "./http.js";
@@ -63,7 +63,7 @@ export function beamTestHandler(
 
 export async function persistentBeamTestStore() {
   resetPluginStateStoreForTests();
-  const state = await createOTestState({ label: "beam-store" });
+  const state = await createAurotroneTestState({ label: "beam-store" });
   const env = state.env;
   const keyedStore = createPluginStateKeyedStoreV2ForTests<BeamStoredSession>(
     "beam",
@@ -116,7 +116,7 @@ export async function persistentBeamTestStore() {
     },
   } as unknown as PluginRuntime);
   const close = async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     resetPluginStateStoreForTests();
     await state.cleanup();
   };
@@ -125,7 +125,7 @@ export async function persistentBeamTestStore() {
 
 export const beamTestNow = Date.parse("2026-07-27T12:00:00.000Z");
 const beamTestLogger = { warn: () => {}, info: () => {}, error: () => {} };
-export function beamTestServiceContext(): OPluginServiceContextV2 {
+export function beamTestServiceContext(): AurotronePluginServiceContextV2 {
   return {
     config: {},
     stateDir: "/unused",

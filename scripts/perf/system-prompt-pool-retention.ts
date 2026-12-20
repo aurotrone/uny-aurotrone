@@ -69,7 +69,7 @@ function decodeCheckpoint(index: number, cohort: number, shape: Scenario): Check
   const prefix = bytes.toString("ascii");
   const entry: Checkpoint = {
     type: "custom",
-    customType: "o.system-prompt",
+    customType: "aurotrone.system-prompt",
     id: `checkpoint-${cohort}-${index}`,
     parentId: null,
     timestamp: "2026-10-01T00:00:00Z",

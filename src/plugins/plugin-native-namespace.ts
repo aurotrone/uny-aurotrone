@@ -8,7 +8,7 @@ import {
   createPluginDependencyResolver,
   resolvePluginModulePackageRoot,
 } from "./plugin-package-metadata-capture.js";
-import { AurotroneHostRootsMatch } from "./plugin-peer-link.js";
+import { openAuroHostRootsMatch } from "./plugin-peer-link.js";
 import { collectPluginSafetyInspectedFiles } from "./plugin-safety-inspected-files.js";
 import type { PluginNativeNamespaceFact } from "./plugin-source-admission.types.js";
 import {
@@ -122,7 +122,7 @@ export function assertPluginNativeNamespaceHost(
       .find((filename) => fs.existsSync(filename));
     const resolvedHost = candidate ? fs.realpathSync(candidate) : undefined;
     if (
-      (resolvedHost && AurotroneHostRootsMatch(resolvedHost, hostRoot)) ||
+      (resolvedHost && openAuroHostRootsMatch(resolvedHost, hostRoot)) ||
       (!candidate && directory !== pluginDirectory)
     ) {
       continue;
@@ -291,7 +291,7 @@ export function capturePluginNativeNamespace(params: {
   }));
   for (const root of params.inspectionRoots ?? [boundary]) {
     inspectedEntries.push({ path: root, kind: "directory" });
-    for (const name of ["o.plugin.json", "package.json"]) {
+    for (const name of ["aurotrone.plugin.json", "package.json"]) {
       const filename = path.join(root, name);
       if (fs.statSync(filename, { throwIfNoEntry: false })?.isFile()) {
         inspectedEntries.push({ path: filename, kind: "file" });

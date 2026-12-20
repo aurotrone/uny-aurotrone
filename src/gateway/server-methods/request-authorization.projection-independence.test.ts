@@ -11,10 +11,10 @@ import {
   removeSessionMember,
 } from "../../config/sessions/session-sharing-store.js";
 import * as history from "../../config/sessions/session-transcript-worker-runtime.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createSessionMessageSubscriberRegistry } from "../server-chat-state.js";
 import { handleGatewayRequest } from "../server-methods.js";
 import { getSessionRowProjection } from "../session-row-projection-access.js";
@@ -53,9 +53,9 @@ function holdMembershipProjection() {
 }
 
 it("serves a member's single-session access while the membership projection never publishes", () =>
-  withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async (state) => {
+  withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async (state) => {
     const scopes = ["operator.read" as const, "operator.write" as const];
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { entries: { main: {} }, defaults: { model: "openai/gpt-5.6-sol" } },
       plugins: { enabled: false },
       gateway: {

@@ -1,10 +1,10 @@
-import { withServer } from "o/plugin-sdk/test-env";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createOperationalRunInstanceRef } from "../../../agents/admitted-run-context.js";
 import { wrapToolWithGatewayCallerIdentity } from "../../../agents/tools/gateway-caller-context.js";
 import { createMessageTool } from "../../../agents/tools/message-tool-execution.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../../../config/config.js";
-import type { OConfig } from "../../../config/types.js";
+import type { AurotroneConfig } from "../../../config/types.js";
 import {
   mintMessageActionTurnCapability,
   revokeMessageActionTurnCapability,
@@ -117,7 +117,7 @@ async function withReadFixture(
       response.end(JSON.stringify(body));
     },
     async (baseUrl) => {
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         channels: {
           mattermost: {
             enabled: true,

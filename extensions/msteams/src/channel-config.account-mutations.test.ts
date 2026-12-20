@@ -1,17 +1,17 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { resolveMSTeamsAccount } from "./accounts.js";
 import { msteamsConfigAdapter } from "./channel-config.js";
 
 const identity = (name: string) => ({ appId: `${name}-app`, appPassword: `${name}-secret` });
 function config(
-  overrides: NonNullable<NonNullable<OConfig["channels"]>["msteams"]>,
-): OConfig {
+  overrides: NonNullable<NonNullable<AurotroneConfig["channels"]>["msteams"]>,
+): AurotroneConfig {
   return { channels: { msteams: { tenantId: "tenant-id", ...overrides } } };
 }
-const account = (cfg: OConfig, accountId = "default") =>
+const account = (cfg: AurotroneConfig, accountId = "default") =>
   resolveMSTeamsAccount({ cfg, accountId });
-const expectAccount = (cfg: OConfig, accountId: string, enabled: boolean) =>
+const expectAccount = (cfg: AurotroneConfig, accountId: string, enabled: boolean) =>
   expect(account(cfg, accountId)).toMatchObject({ enabled, configured: true });
 
 describe("msteams account config mutations", () => {

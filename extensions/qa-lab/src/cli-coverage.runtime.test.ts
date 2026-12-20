@@ -55,7 +55,7 @@ describe("qa coverage command", () => {
       const repoRoot = await tempDirs.makeTempDir("qa-coverage-input-");
       await fs.copyFile(path.resolve("taxonomy.yaml"), path.join(repoRoot, "taxonomy.yaml"));
       const legacyEvidence = {
-        kind: "o.qa.evidence-summary",
+        kind: "aurotrone.qa.evidence-summary",
         schemaVersion: 2,
         generatedAt: "2026-10-01T00:00:00Z",
         evidenceMode: "slim",
@@ -144,7 +144,7 @@ describe("qa coverage command", () => {
     const scenario = summary.scenarios[0];
     scenario.runtimeParity.drift = "tool-call-shape";
     scenario.runtimeParity.driftDetails = "Codex emitted no web_search call";
-    scenario.runtimeParity.cells.o.toolCalls = [
+    scenario.runtimeParity.cells.aurotrone.toolCalls = [
       { tool: "web_search", argsHash: "a", resultHash: "r" },
     ];
     scenario.runtimeParity.cells.codex.toolCalls = [];

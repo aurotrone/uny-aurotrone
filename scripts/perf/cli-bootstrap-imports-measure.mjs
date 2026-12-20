@@ -26,7 +26,7 @@ const candidateHelper = fs.readFileSync(path.join(root, helper));
 const hash = (value) => createHash("sha256").update(value).digest("hex");
 const baselinePath = path.join(root, "scripts", `.bootstrap-measure-${process.pid}.mts`);
 const baselineHelperPath = path.join(root, "scripts/lib", `.bootstrap-measure-${process.pid}.mjs`);
-const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "o-bootstrap-measure-"));
+const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-bootstrap-measure-"));
 const workerFiles = fs
   .readdirSync(path.join(root, "dist/worker"))
   .filter((f) => f.endsWith(".mjs"))

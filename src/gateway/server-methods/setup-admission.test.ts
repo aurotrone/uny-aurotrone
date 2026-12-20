@@ -63,7 +63,7 @@ async function expectAdmissionRecovered(create = () => new WizardSession(async (
 
 describe("setup admission", () => {
   beforeEach(() => {
-    mocks.stateDir = tempDirs.make("o-setup-admission-");
+    mocks.stateDir = tempDirs.make("aurotrone-setup-admission-");
   });
 
   afterEach(() => {

@@ -1,5 +1,5 @@
-import { normalizeAccountId } from "o/plugin-sdk/account-resolution";
-import { resolveGlobalMap } from "o/plugin-sdk/global-singleton";
+import { normalizeAccountId } from "aurotrone/plugin-sdk/account-resolution";
+import { resolveGlobalMap } from "aurotrone/plugin-sdk/global-singleton";
 
 type SlackInstallationKind = "workspace" | "enterprise" | "degraded";
 
@@ -16,7 +16,7 @@ type SlackInstallationStateRegistration = {
 };
 
 const slackInstallationStates = resolveGlobalMap<string, SlackInstallationStateEntry>(
-  Symbol.for("o.slack.installation-identities"),
+  Symbol.for("aurotrone.slack.installation-identities"),
   "close-and-restart",
 );
 

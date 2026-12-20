@@ -1,7 +1,7 @@
 import { resolveAgentMainSessionKey } from "../../config/sessions/main-session.js";
 import type { SessionEntryReadScope } from "../../config/sessions/session-accessor.types.js";
 import { captureSessionEntryView } from "../../config/sessions/session-entry-view.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { operatorScopeSatisfied } from "../../shared/operator-scope-compat.js";
 import {
   authorizeGatewaySessionCreation,
@@ -27,7 +27,7 @@ import { readGatewayRequestMutationAuthority } from "./session-mutation-guards.j
 import type { GatewayClient, GatewayRequestHandlerOptions } from "./types.js";
 
 export function isStartableMainSession(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   client: GatewayClient | null | undefined;
   sessionKey: string;
   agentId: string;
@@ -58,7 +58,7 @@ export async function retainSessionScopedRead(
     projection?: SessionEntryReadScope["projection"];
     entryMatches?: NonNullable<Parameters<typeof retainGatewaySessionEntryReadOnly>[2]>;
     prepared?: {
-      cfg: OConfig;
+      cfg: AurotroneConfig;
       pending: ReturnType<typeof retainGatewaySessionEntryReadOnly>;
     };
   } = {},

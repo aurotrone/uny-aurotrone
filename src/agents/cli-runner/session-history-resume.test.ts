@@ -16,7 +16,7 @@ function turn(id: string, role: "user" | "assistant", rendered: "user" | "assist
       role === "user"
         ? makeUserMessage(id, 1)
         : buildAssistantMessage({
-            model: { api: "o-transcript", provider: "aurotrone", id: "delivery-mirror" },
+            model: { api: "aurotrone-transcript", provider: "aurotrone", id: "delivery-mirror" },
             content: [{ type: "text", text: id }],
             stopReason: "stop",
             usage: buildUsageWithNoCost({}),

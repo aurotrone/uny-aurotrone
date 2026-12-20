@@ -1,11 +1,11 @@
 import { expectDefined } from "@aurotrone/normalization-core";
 import { expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   ensureCanonicalUserProfileForEmail,
   setCanonicalUserProfileRole,
 } from "../../state/user-profile-writes.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   createContext,
   createOperatorClient,
@@ -31,7 +31,7 @@ vi.mock("../../config/runtime-schema.js", async (importOriginal) => ({
 }));
 vi.mock("../../secrets/runtime.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../secrets/runtime.js")>()),
-  prepareSecretsRuntimeSnapshot: async ({ config }: { config: OConfig }) => ({ config }),
+  prepareSecretsRuntimeSnapshot: async ({ config }: { config: AurotroneConfig }) => ({ config }),
 }));
 vi.mock("./config-write-flow.js", async (importOriginal) => ({
   ...(await importOriginal<typeof ConfigWriteFlowModule>()),
@@ -48,10 +48,10 @@ const roles = {
     admin: { sessions: { others: "write" }, agents: "*", scopes: ["operator.admin"] },
     viewer: { sessions: { others: "view" }, agents: "*", scopes: ["operator.sessions.read"] },
   },
-} satisfies NonNullable<OConfig["gateway"]>["roles"];
+} satisfies NonNullable<AurotroneConfig["gateway"]>["roles"];
 
 async function patchDefaultRole(client: ReturnType<typeof createOperatorClient>) {
-  const current: OConfig = { gateway: { roles } };
+  const current: AurotroneConfig = { gateway: { roles } };
   mocks.read.mockImplementation(async () => createConfigWriteSnapshot(current));
   mocks.commit.mockImplementation(
     async (params: Parameters<typeof ConfigWriteFlowModule.commitGatewayConfigWrite>[0]) => ({
@@ -75,7 +75,7 @@ async function patchDefaultRole(client: ReturnType<typeof createOperatorClient>)
 }
 
 it("refuses a default role that would demote the administrator setting it", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { label: "role-self-lockout-default", prepareProfileCatalog: true },
     async () => {
       const self = await ensureCanonicalUserProfileForEmail("owner@example.test");
@@ -107,8 +107,8 @@ it("refuses a default role that would demote the administrator setting it", asyn
 });
 
 it("refuses an administrator's own demotion but not another person's", async () => {
-  const config = { gateway: { roles: { ...roles, default: "viewer" } } } satisfies OConfig;
-  await withOTestState(
+  const config = { gateway: { roles: { ...roles, default: "viewer" } } } satisfies AurotroneConfig;
+  await withAurotroneTestState(
     { label: "role-self-lockout-assignment", prepareProfileCatalog: true },
     async (state) => {
       await state.writeConfig(config);

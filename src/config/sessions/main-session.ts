@@ -9,7 +9,7 @@ import {
   normalizeMainKey,
   resolveAgentIdFromSessionKey,
 } from "../../routing/session-key.js";
-import type { OConfig } from "../types.o.js";
+import type { AurotroneConfig } from "../types.aurotrone.js";
 import { resolveCanonicalMainSessionKey } from "./main-session-key.js";
 import { resolvePersistedSessionStoreOwnerForKey } from "./session-store-owner.js";
 import type { SessionScope } from "./types.js";
@@ -17,7 +17,7 @@ import type { SessionScope } from "./types.js";
 const FALLBACK_DEFAULT_AGENT_ID = "main";
 export const SESSION_ROUTING_CHANGED_ERROR_REASON = "session-routing-changed";
 
-export function resolveMainSessionKey(cfg: OConfig): string {
+export function resolveMainSessionKey(cfg: AurotroneConfig): string {
   return resolveCanonicalMainSessionKey({
     agentId: resolveAmbientOwnerAgentId(cfg, undefined, {
       surface: "main-session routing",
@@ -28,7 +28,7 @@ export function resolveMainSessionKey(cfg: OConfig): string {
   });
 }
 
-export function resolveSystemMainSessionTarget(cfg: OConfig): {
+export function resolveSystemMainSessionTarget(cfg: AurotroneConfig): {
   agentId: string;
   sessionKey: string;
 } {
@@ -43,11 +43,11 @@ export function resolveSystemMainSessionTarget(cfg: OConfig): {
   };
 }
 
-export function resolveSystemMainSessionKey(cfg: OConfig): string {
+export function resolveSystemMainSessionKey(cfg: AurotroneConfig): string {
   return resolveSystemMainSessionTarget(cfg).sessionKey;
 }
 
-export function resolveSessionRoutingContract(cfg: OConfig): string {
+export function resolveSessionRoutingContract(cfg: AurotroneConfig): string {
   const scope = cfg?.session?.scope ?? "per-sender";
   const persistedOwner =
     scope === "global"

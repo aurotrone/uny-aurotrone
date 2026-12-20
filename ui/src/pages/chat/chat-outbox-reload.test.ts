@@ -42,7 +42,7 @@ useChatSendBrowserFixture();
 it("retains memory-only pending input across automatic reloads after its pane and account retire", async () => {
   const write = sessionStorage.setItem.bind(sessionStorage);
   vi.spyOn(sessionStorage, "setItem").mockImplementation((key, value) => {
-    if (key.startsWith("o.control.chatComposer.v4:")) {
+    if (key.startsWith("aurotrone.control.chatComposer.v4:")) {
       throw new DOMException("Synthetic outbox quota", "QuotaExceededError");
     }
     write(key, value);

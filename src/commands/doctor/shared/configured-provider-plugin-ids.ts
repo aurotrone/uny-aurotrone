@@ -1,5 +1,5 @@
 import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import {
   resolveOfficialExternalProviderContractPluginIds,
   resolveOfficialExternalProviderPluginIds,
@@ -16,7 +16,7 @@ import {
 } from "./configured-provider-selection-ids.js";
 
 export function collectConfiguredOfficialProviderPluginIds(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
 }): string[] {
   const configuredProviderIds = collectConfiguredModelProviderSelectionIds(params.cfg);
@@ -37,7 +37,7 @@ export function collectConfiguredOfficialProviderPluginIds(params: {
 }
 
 export function collectConfiguredWebSearchPluginIds(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: NodeJS.ProcessEnv,
   mode: "backfill" | "selected",
 ): string[] {
@@ -62,7 +62,7 @@ export function collectConfiguredWebSearchPluginIds(
 }
 
 export function collectConfiguredWebFetchPluginIds(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: NodeJS.ProcessEnv,
 ): string[] {
   const webFetch = cfg.tools?.web?.fetch;

@@ -1,11 +1,11 @@
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { assertSpeechRuntimeAvailable } from "./runtime-availability.js";
 import type { TtsDirectiveOverrides, TtsTelephonyResult } from "./tts-runtime-types.js";
 import { executeTtsProviderAttempts, withOwnedTtsRequest } from "./tts-synthesis-support.js";
 
 export async function textToSpeechTelephony(params: {
   text: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   prefsPath?: string;
   overrides?: TtsDirectiveOverrides;
   timeoutMs?: number;

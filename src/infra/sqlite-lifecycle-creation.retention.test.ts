@@ -10,7 +10,7 @@ afterEach(() => fixture.cleanup());
 it.for(["snapshot-staging", "state-opening", "agent-opening", "history-close"] as const)(
   "releases completed state while retaining the real SQLite %s owner",
   async (scenario, { signal }) => {
-    const root = fixture.createTempDir("o-sqlite-lifecycle-retention-");
+    const root = fixture.createTempDir("aurotrone-sqlite-lifecycle-retention-");
     const result = await fixture.track(
       runNodeScript(
         (workerArgv) => [

@@ -1,7 +1,7 @@
 import Foundation
 import Network
 import Testing
-@testable import OKit
+@testable import AurotroneKit
 
 /// Real URLSession I/O for the header-only, no-redirect transport used by Access admission.
 /// The serial queue owns mutable state and callbacks, independently of MainActor test work.

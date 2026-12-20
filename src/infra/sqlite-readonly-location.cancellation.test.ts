@@ -66,7 +66,7 @@ beforeEach(async () => {
   processMocks.execFile.mockReset().mockImplementation(actual.execFile);
   vi.mocked(spawn).mockClear();
   vi.mocked(spawnSync).mockReset().mockImplementation(actual.spawnSync);
-  cacheRoot = tempDirs.make("o-readonly-cancellation-cache-");
+  cacheRoot = tempDirs.make("aurotrone-readonly-cancellation-cache-");
   vi.stubEnv("XDG_CACHE_HOME", cacheRoot);
 });
 
@@ -74,7 +74,7 @@ function installWorker(
   reply: "hold" | "valid" | "invalid",
   { watchdog = 5000, exitCode = 2, receipt = reply !== "valid" } = {},
 ) {
-  const root = tempDirs.make("o-readonly-worker-");
+  const root = tempDirs.make("aurotrone-readonly-worker-");
   const worker = path.join(root, "worker.mjs");
   const ready = path.join(root, "ready");
   fs.writeFileSync(
@@ -130,7 +130,7 @@ function inspectionChild(mode: "session" | "async") {
 }
 
 function createDatabase(): string {
-  const pathname = path.join(tempDirs.make("o-readonly-cancellation-"), "source.sqlite");
+  const pathname = path.join(tempDirs.make("aurotrone-readonly-cancellation-"), "source.sqlite");
   const database = new (requireNodeSqlite().DatabaseSync)(pathname);
   database.exec("CREATE TABLE probe (value TEXT); INSERT INTO probe VALUES ('preserved');");
   database.close();

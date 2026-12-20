@@ -3,7 +3,7 @@ import type { GatewayRequest } from "./gateway-request.js";
 import { createOperations } from "./operations.js";
 import { createStateFixture, grantFixture } from "./relay.test-helpers.js";
 
-await import("o/plugin-sdk/gateway-runtime");
+await import("aurotrone/plugin-sdk/gateway-runtime");
 
 const newer = {
   key: "agent:main:new",
@@ -80,7 +80,7 @@ async function fixture(agentId?: string) {
 }
 
 function message(id: string, role: string, text: string) {
-  return { role, content: [{ type: "text", text }], timestamp: 1_000, __o: { id } };
+  return { role, content: [{ type: "text", text }], timestamp: 1_000, __aurotrone: { id } };
 }
 
 function useDeadlineClock() {

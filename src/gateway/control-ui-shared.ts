@@ -1,6 +1,6 @@
 import { resolveGatewayPublicOrigin } from "../config/gateway-public-origin.js";
-import type { OConfig } from "../config/types.o.js";
-import { resolveOIdLinkOrigin } from "./o-id/auro-origin.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { resolveAurotroneIdLinkOrigin } from "./aurotrone-id/auro-origin.js";
 
 export function normalizeControlUiBasePath(basePath?: string | null): string {
   const value = basePath?.trim() ?? "";
@@ -12,10 +12,10 @@ export function normalizeControlUiBasePath(basePath?: string | null): string {
 }
 
 export function resolveNotificationLinkUrl(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   relativePath: string,
 ): string | undefined {
-  const origin = resolveOIdLinkOrigin() ?? resolveGatewayPublicOrigin(cfg);
+  const origin = resolveAurotroneIdLinkOrigin() ?? resolveGatewayPublicOrigin(cfg);
   if (!origin) {
     return undefined;
   }
@@ -23,12 +23,12 @@ export function resolveNotificationLinkUrl(
 }
 
 export function resolveControlUiWebPushUrl(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   relativePath: string,
-  viaOId = false,
+  viaAurotroneId = false,
 ): string {
   const publicOrigin = resolveGatewayPublicOrigin(cfg);
-  if (!publicOrigin || viaOId) {
+  if (!publicOrigin || viaAurotroneId) {
     return relativePath;
   }
   const basePath = normalizeControlUiBasePath(cfg.gateway?.controlUi?.basePath);

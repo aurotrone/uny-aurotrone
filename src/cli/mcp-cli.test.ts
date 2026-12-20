@@ -6,7 +6,7 @@ import type { SessionMcpRuntime } from "../agents/agent-bundle-mcp-types.js";
 import { setConfiguredMcpServer } from "../agents/mcp-config-mutation.js";
 import { REDACTED_SENTINEL } from "../config/redact-snapshot.js";
 import { captureGatewayStateOwner } from "../infra/gateway-state-owner.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { createTempHomeEnv } from "../test-utils/temp-home.js";
 import { writeFixtureJson } from "./cli-fixtures.test-support.js";
 import {
@@ -20,7 +20,7 @@ import {
   resetMcpCliTestState,
   runMcpCommand,
   setCreateSessionMcpRuntimeOverride,
-  serveOChannelMcp,
+  serveAurotroneChannelMcp,
 } from "./mcp-cli.test-harness.js";
 import { writeProbeMcpServer } from "./mcp-cli.test-support.js";
 import { runCliWithExitFinalization } from "./one-shot-exit.js";
@@ -172,7 +172,7 @@ let restoreHome: () => Promise<void>;
 
 beforeEach(async () => {
   resetMcpCliTestState();
-  const env = await createTempHomeEnv("o-cli-mcp-home-");
+  const env = await createTempHomeEnv("aurotrone-cli-mcp-home-");
   restoreHome = env.restore;
   home = env.home;
   workspaceDir = await createWorkspace();
@@ -410,7 +410,7 @@ it("probes a new server while holding state ownership for its launch", async () 
   const owned: boolean[] = [];
   setCreateSessionMcpRuntimeOverride((params) =>
     probeRuntime(params, "cli-probe-custody", async () => {
-      owned.push(captureGatewayStateOwner(resolveOStateSqlitePath()) !== undefined);
+      owned.push(captureGatewayStateOwner(resolveAurotroneStateSqlitePath()) !== undefined);
       return catalog({ docs: { serverName: "docs", launchSummary: "node", toolCount: 0 } });
     }),
   );
@@ -761,7 +761,7 @@ it("removes pure disabled tombstones when enabling MCP servers", async () => {
   await mcp("configure", "bundleProbe", "--enable");
 
   const output = await runReport("list");
-  expect(output).toContain("No O-managed MCP servers configured in ");
+  expect(output).toContain("No Aurotrone-managed MCP servers configured in ");
   expect(output).toContain("does not include mcporter servers from config/mcporter.json");
 });
 
@@ -875,7 +875,7 @@ it("starts the channel bridge with parsed serve options", async () => {
       "--verbose": true,
     }),
   );
-  expect(serveOChannelMcp).toHaveBeenCalledWith({
+  expect(serveAurotroneChannelMcp).toHaveBeenCalledWith({
     gatewayUrl: "ws://127.0.0.1:18789",
     gatewayToken: "secret-token",
     gatewayPassword: undefined,
@@ -887,7 +887,7 @@ it("starts the channel bridge with parsed serve options", async () => {
 it("reports serve flag errors as-is and start failures with one hint period", async () => {
   const modeError = 'Invalid --claude-channel-mode value. Use "auto", "on", or "off".';
   await expectFailure(modeError, "serve", "--claude-channel-mode", "bad");
-  serveOChannelMcp.mockRejectedValueOnce(new Error("gateway closed (1006)."));
+  serveAurotroneChannelMcp.mockRejectedValueOnce(new Error("gateway closed (1006)."));
   await expectFailure(
     "MCP server failed to start: gateway closed (1006). Run aurotrone gateway status --deep --require-rpc to inspect Gateway health.",
     "serve",

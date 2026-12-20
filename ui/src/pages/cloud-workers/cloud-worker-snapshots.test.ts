@@ -239,7 +239,7 @@ describe("Cloud environments", () => {
           await waitText(() => page, "No cloud devices yet");
           expect(page.textContent).not.toContain("Loading");
           expect(
-            page.querySelector('a[href="https://docs.o.ai/gateway/cloud-workers"]'),
+            page.querySelector('a[href="https://docs.aurotrone.ai/gateway/cloud-workers"]'),
           ).not.toBeNull();
         }
         expect(page.textContent).toContain("Advanced");
@@ -580,7 +580,7 @@ describe("Cloud environments", () => {
     change(input(page, "Refresh after"), "59m");
     change(input(page, "Retain unused"), "23h");
     click(page, "Save retention policy");
-    const alert = () => page.querySelector('o-cloud-worker-snapshot-policy [role="alert"]');
+    const alert = () => page.querySelector('aurotrone-cloud-worker-snapshot-policy [role="alert"]');
     await waitForSolid(() =>
       expect(alert()?.textContent).toBe(
         "Enter 1h or more for Refresh after. Use up to 8 digits with no leading zero, immediately followed by m, h, or d.",

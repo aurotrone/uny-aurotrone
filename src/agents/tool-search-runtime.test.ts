@@ -1,4 +1,4 @@
-import { Agent, type AgentEvent, type AgentTool } from "o/plugin-sdk/agent-core";
+import { Agent, type AgentEvent, type AgentTool } from "aurotrone/plugin-sdk/agent-core";
 import { Type } from "typebox";
 import { afterEach, describe, expect, it, vi, type Mock } from "vitest";
 import { prepareDispatchArguments } from "../../packages/agent-core/src/dispatch-call.js";

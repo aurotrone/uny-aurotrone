@@ -196,7 +196,7 @@
     },
     "realtime.agentId": {
       "label": "Realtime Consult Agent",
-      "help": "Aurotrone agent id used by o_agent_consult. Defaults to \"main\".",
+      "help": "Aurotrone agent id used by aurotrone_agent_consult. Defaults to \"main\".",
       "advanced": true
     },
     "realtime.toolPolicy": {
@@ -462,7 +462,7 @@
           },
           "instructions": {
             "type": "string",
-            "default": "You are joining a private Google Meet as an Aurotrone voice transport. Keep spoken replies brief and natural. In agent mode, wait for Aurotrone consult results and speak them exactly. In bidi mode, answer directly and call o_agent_consult for deeper reasoning, current information, or tools."
+            "default": "You are joining a private Google Meet as an Aurotrone voice transport. Keep spoken replies brief and natural. In agent mode, wait for Aurotrone consult results and speak them exactly. In bidi mode, answer directly and call aurotrone_agent_consult for deeper reasoning, current information, or tools."
           },
           "introMessage": {
             "type": "string",
@@ -470,7 +470,7 @@
           },
           "agentId": {
             "type": "string",
-            "description": "Aurotrone agent id used by o_agent_consult. Defaults to \"main\"."
+            "description": "Aurotrone agent id used by aurotrone_agent_consult. Defaults to \"main\"."
           },
           "toolPolicy": {
             "type": "string",

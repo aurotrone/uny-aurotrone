@@ -1,5 +1,5 @@
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
-import { truncateUtf8Prefix } from "o/plugin-sdk/text-utility-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { truncateUtf8Prefix } from "aurotrone/plugin-sdk/text-utility-runtime";
 import type { MattermostAccountConfig } from "../types.js";
 import { normalizeCallbackPath, resolveCallbackHost } from "./callback-host.js";
 import type { MattermostClient } from "./client.js";
@@ -189,7 +189,7 @@ export async function registerSlashCommands(params: {
     );
     if (ownedCommands.length === 0 && existingForTrigger.length > 0) {
       log?.(
-        `mattermost: trigger /${spec.trigger} already used by non-O command(s); skipping to avoid mutating external integrations`,
+        `mattermost: trigger /${spec.trigger} already used by non-Aurotrone command(s); skipping to avoid mutating external integrations`,
       );
       continue;
     }

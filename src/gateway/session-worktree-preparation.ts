@@ -58,7 +58,7 @@ import {
   composeSessionSourceAssertion,
   type SessionSourceAssertion,
 } from "../config/sessions/session-source-authority.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { hasInternalHookListeners } from "../hooks/internal-hooks.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { requireGitCommandOutput } from "../infra/git-exec.js";
@@ -70,7 +70,7 @@ import {
   resolveRecordedProjectByRoot,
 } from "../projects/project-registry.js";
 import type { ProjectRegistryRecord } from "../projects/project-registry.types.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import { getSessionRepositoryWorkspaceStore } from "../state/session-repository-workspaces.js";
 import { generateWorktreeSessionTitle } from "./dashboard-session-title.js";
 import { captureQueuedOperatorRecoverySource } from "./operator-run-recovery-source.js";
@@ -106,7 +106,7 @@ import type { createRepositoryWorkspaceMutationService } from "./worker-environm
 import { forkSessionRepositoryWorkspace } from "./worker-environments/session-repository-checkpoints.js";
 
 export async function resolveSessionProjectRoot(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   projectId: string,
   worktree: boolean,
   requester: ProjectRequester,
@@ -145,7 +145,7 @@ export async function resolveSessionWorktreeBase(
 
 type WorktreeTarget = Parameters<PrepareGatewaySessionLifecycle>[0];
 
-function requiresSessionSandbox(cfg: OConfig, target: WorktreeTarget) {
+function requiresSessionSandbox(cfg: AurotroneConfig, target: WorktreeTarget) {
   return (
     target.sandboxRequired === true ||
     target.entry?.sandbox === "required" ||
@@ -169,7 +169,7 @@ function isDirectSetupClient(client: GatewayClient) {
 type SessionSetupCaller = {
   runId: string | undefined;
   authority: AdmittedRunOperatorAuthority | undefined;
-  getCurrentConfig: () => OConfig;
+  getCurrentConfig: () => AurotroneConfig;
   client?: GatewayClient | null;
 };
 
@@ -361,7 +361,7 @@ export async function captureSessionSetupRepository(
 }
 
 export async function requestedSetupRepository(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   workspace: string,
   selection: {
     projectId?: string;
@@ -451,7 +451,7 @@ type SessionWorktreePreparationResult =
   | { ok: false; error: ErrorShape; capacityRefusal?: WorktreeCapacityRefusal };
 
 export async function prepareSessionWorktree(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   target: Parameters<PrepareGatewaySessionLifecycle>[0];
   workspace: string | { kind: "empty" };
   name?: string;
@@ -769,7 +769,7 @@ export async function prepareSessionWorktree(params: {
 }
 
 async function canRequesterInheritParentSource(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   source: NonNullable<Awaited<ReturnType<typeof resolveSpawnParentWorktreeSource>>>,
   requester: ProjectRequester,
 ): Promise<boolean> {
@@ -792,7 +792,7 @@ async function canRequesterInheritParentSource(
 }
 
 export async function prepareSessionWorktreeCreation(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   target: Parameters<PrepareGatewaySessionLifecycle>[0];
   workspace?: string | { kind: "empty" };
   inheritParentKey?: string;
@@ -891,7 +891,7 @@ export async function prepareSessionWorktreeCreation(params: {
       )(lifecycleTarget);
     }
     const store = getSessionRepositoryWorkspaceStore();
-    const source = captureOStateWorkerContext({ path: store.path });
+    const source = captureAurotroneStateWorkerContext({ path: store.path });
     const target = { agentId: lifecycleTarget.agentId, sessionKey: lifecycleTarget.key };
     const options = {
       branchPrefix: cfg.repositoryBranchPrefix,

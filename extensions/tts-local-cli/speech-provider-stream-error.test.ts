@@ -1,13 +1,13 @@
 import { existsSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import type { SpeechProviderConfig } from "o/plugin-sdk/speech-core";
+import type { SpeechProviderConfig } from "aurotrone/plugin-sdk/speech-core";
 import { beforeEach, expect, it, vi } from "vitest";
 import { commandResult as spawnResult } from "../test-support/command-result.test-support.js";
 
 const runCommandMock = vi.hoisted(() => vi.fn());
 
 // mock-isolation: Simulate process failures without spawning an external speech executable.
-vi.mock("o/plugin-sdk/process-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/process-runtime", () => ({
   runCommandBuffered: runCommandMock,
 }));
 

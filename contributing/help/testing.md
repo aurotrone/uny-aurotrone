@@ -15,8 +15,8 @@ regressions for real-world provider/model bugs.
 <Note>
 **QA stack (qa-lab, qa-channel, live transport lanes)** is documented separately:
 
-- [QA overview](https://docs.aurotrone.eu.cc/concepts/qa-e2e-automation) - architecture, command surface, scenario authoring, and the Matrix live lane.
-- [Maturity scorecard](https://docs.aurotrone.eu.cc/maturity/scorecard) - how release QA evidence supports stability and LTS decisions.
+- [QA overview](https://docs.aurotrone.ai/concepts/qa-e2e-automation) - architecture, command surface, scenario authoring, and the Matrix live lane.
+- [Maturity scorecard](https://docs.aurotrone.ai/maturity/scorecard) - how release QA evidence supports stability and LTS decisions.
 - [QA channel](../channels/qa-channel.md) - the synthetic transport plugin used by repo-backed scenarios.
 
 This page covers the regular test suites and Docker/Parallels runners. [QA-specific runners](#qa-specific-runners) below lists the concrete `qa` invocations and points back at the references above.

@@ -617,7 +617,7 @@ it("follows renamed namespace reexports and default exports", () => {
   expect(result.violations).toHaveLength(2);
 });
 
-it.each(["o/plugin-sdk", "@aurotrone/plugin-sdk"])(
+it.each(["aurotrone/plugin-sdk", "@aurotrone/plugin-sdk"])(
   "resolves the root SDK alias %s",
   (specifier) => {
     const result = inspect({
@@ -706,7 +706,7 @@ it.each([
   ],
   [
     "SDK subpath factory call",
-    fromReceiver("create().read();", "create", "o/plugin-sdk/receivers"),
+    fromReceiver("create().read();", "create", "aurotrone/plugin-sdk/receivers"),
   ],
   [
     "scoped SDK subpath factory call",
@@ -1050,23 +1050,23 @@ it("does not confuse a nested function path with a live top-level namesake", () 
   expect(result.operations.get("src/wrapper.ts")?.has("same")).toBe(false);
 });
 
-const maintenanceFile = "src/state/o-state-db-maintenance.ts";
+const maintenanceFile = "src/state/aurotrone-state-db-maintenance.ts";
 const maintenanceSource = `
 export function writeCurrentStateSchemaMetadata() { return persistSchema(); }
 function persistSchema() { return executeSqliteQuerySync(query); }
 export function runStateSchemaMigrationTransaction(db, path, operation) { return operation(); }
 `;
 const doctorSource = `
-  import { writeCurrentStateSchemaMetadata, runStateSchemaMigrationTransaction } from '../state/o-state-db-maintenance.js';
+  import { writeCurrentStateSchemaMetadata, runStateSchemaMigrationTransaction } from '../state/aurotrone-state-db-maintenance.js';
   export function doctor() {
     return runStateSchemaMigrationTransaction(db, path, () => writeCurrentStateSchemaMetadata());
   }
 `;
-const workerSchemaWrite = `import { writeCurrentStateSchemaMetadata } from './state/o-state-db-maintenance.js';
+const workerSchemaWrite = `import { writeCurrentStateSchemaMetadata } from './state/aurotrone-state-db-maintenance.js';
       writeCurrentStateSchemaMetadata();`;
 
 function schemaCaller(name: string, body = "write()") {
-  return `import { writeCurrentStateSchemaMetadata as write } from '../state/o-state-db-maintenance.js';
+  return `import { writeCurrentStateSchemaMetadata as write } from '../state/aurotrone-state-db-maintenance.js';
     export function ${name}() { return ${body}; }`;
 }
 
@@ -1106,7 +1106,7 @@ it.each([
   [
     "SDK reexport",
     "src/plugin-sdk/schema.ts",
-    `export { writeCurrentStateSchemaMetadata } from '../state/o-state-db-maintenance.js';`,
+    `export { writeCurrentStateSchemaMetadata } from '../state/aurotrone-state-db-maintenance.js';`,
   ],
   [
     "same-named callback scope from another module",
@@ -1122,7 +1122,7 @@ it.each([
   [
     "unreviewed worker-named wrapper called by the Gateway",
     "src/unregistered.worker.ts",
-    `import { writeCurrentStateSchemaMetadata } from './state/o-state-db-maintenance.js';
+    `import { writeCurrentStateSchemaMetadata } from './state/aurotrone-state-db-maintenance.js';
       export function writeSchema() { return writeCurrentStateSchemaMetadata(); }`,
     {
       "src/gateway/consumer.ts": `import { writeSchema } from '../unregistered.worker.js';
@@ -1202,7 +1202,7 @@ it.each([
 
 it("uses reviewed worker ownership for its complete handler table", () => {
   const file = "src/state/user-github-connections.worker.ts";
-  const handler = `import { writeCurrentStateSchemaMetadata } from './o-state-db-maintenance.js';
+  const handler = `import { writeCurrentStateSchemaMetadata } from './aurotrone-state-db-maintenance.js';
     export const userGitHubConnectionOperations = {
       "userGitHubConnections.mutate": () => writeCurrentStateSchemaMetadata(),
     } satisfies Handlers;`;

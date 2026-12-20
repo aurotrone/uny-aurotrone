@@ -119,7 +119,7 @@ export function dockTarget(id: DockScenarioId): {
       pathname: "/focus/browser",
       search:
         "?sessionKey=agent%3Amain%3Awork&target=node&node=worker-a&profile=work&targetId=existing",
-      selector: "o-browser-document .bp-shot",
+      selector: "aurotrone-browser-document .bp-shot",
     };
   }
   return isBrowserSession(id)
@@ -243,7 +243,7 @@ const png = Buffer.from(
   "base64",
 );
 export function dockAsset(id: DockScenarioId, pathname: string) {
-  return id.startsWith("browser-") && pathname === "/__o__/assistant-media"
+  return id.startsWith("browser-") && pathname === "/__aurotrone__/assistant-media"
     ? { body: png, contentType: "image/png" }
     : undefined;
 }
@@ -305,7 +305,7 @@ const record = (value: unknown): Record<string, unknown> =>
 const nativePane = (page: Page) =>
   page
     .locator(
-      ".chat-pane-cache__pane--active, .chat-split-view__cell--active o-chat-pane.chat-split-view__pane",
+      ".chat-pane-cache__pane--active, .chat-split-view__cell--active aurotrone-chat-pane.chat-split-view__pane",
     )
     .filter({ visible: true })
     .first();
@@ -319,7 +319,7 @@ async function routeReady(page: Page, routeId: string) {
   await waitForControlUiGatewayReady(page, 30_000);
   await page.waitForFunction(
     (id) => {
-      const view = window.oControlUi?.snapshot();
+      const view = window.aurotroneControlUi?.snapshot();
       return (
         view?.routeReady &&
         view.route?.status === "success" &&
@@ -333,12 +333,12 @@ async function routeReady(page: Page, routeId: string) {
 }
 async function browserReady(page: Page) {
   await page
-    .locator('o-browser-panel .bp-viewport[aria-busy="false"]')
+    .locator('aurotrone-browser-panel .bp-viewport[aria-busy="false"]')
     .waitFor({ state: "visible" });
   await page.waitForFunction(
     (title) => {
       const images = [
-        ...document.querySelectorAll<HTMLImageElement>("o-browser-panel .bp-shot"),
+        ...document.querySelectorAll<HTMLImageElement>("aurotrone-browser-panel .bp-shot"),
       ];
       return images.some(
         (image) =>
@@ -352,12 +352,12 @@ async function browserReady(page: Page) {
     { timeout: 30_000 },
   );
   await page
-    .locator("o-browser-panel .bp-toolbar")
+    .locator("aurotrone-browser-panel .bp-toolbar")
     .getByRole("button", { name: "Reload", exact: true })
     .waitFor();
   assert.equal(
     await page
-      .locator("o-browser-panel .bp-toolbar")
+      .locator("aurotrone-browser-panel .bp-toolbar")
       .getByRole("button", { name: "Reload", exact: true })
       .isEnabled(),
     true,
@@ -366,10 +366,10 @@ async function browserReady(page: Page) {
 async function coldReady(page: Page, id: DockScenarioId) {
   if (id === "browser-focus-existing") {
     await waitForControlUiGatewayReady(page, 30_000);
-    await page.locator("o-browser-document").waitFor();
+    await page.locator("aurotrone-browser-document").waitFor();
     await browserReady(page);
-    assert.equal(await page.locator("o-app-shell, o-desktop-panel").count(), 0);
-    assert.equal(await page.locator("o-browser-panel").count(), 1);
+    assert.equal(await page.locator("aurotrone-app-shell, aurotrone-desktop-panel").count(), 0);
+    assert.equal(await page.locator("aurotrone-browser-panel").count(), 1);
     assert.equal(await page.getByRole("button", { name: "New tab", exact: true }).count(), 0);
     return;
   }
@@ -381,8 +381,8 @@ async function coldReady(page: Page, id: DockScenarioId) {
     await page.getByText("Browser fixture history is ready.", { exact: true }).waitFor();
     await page.waitForFunction(
       (key) =>
-        window.oControlUi?.snapshot().sessionKey === key &&
-        (window as MockGatewayWindow).oControlUiE2eGateway
+        window.aurotroneControlUi?.snapshot().sessionKey === key &&
+        (window as MockGatewayWindow).aurotroneControlUiE2eGateway
           ?.findRequests()
           .some((request) => {
             const params = request.params as {
@@ -400,14 +400,14 @@ async function coldReady(page: Page, id: DockScenarioId) {
           }),
       sessionKey,
     );
-    assert.equal(await page.locator("o-browser-panel").count(), 0);
+    assert.equal(await page.locator("aurotrone-browser-panel").count(), 0);
     return;
   }
   await routeReady(page, "activity");
   await page.waitForFunction(
     ({ method, keys }) => {
       const requests =
-        (window as MockGatewayWindow).oControlUiE2eGateway?.findRequests(method) ?? [];
+        (window as MockGatewayWindow).aurotroneControlUiE2eGateway?.findRequests(method) ?? [];
       return requests.some((request) =>
         keys.every((key) =>
           (request.params as { sessionKeys?: string[] })?.sessionKeys?.includes(key),
@@ -418,15 +418,15 @@ async function coldReady(page: Page, id: DockScenarioId) {
   );
   await page.evaluate(
     ({ event, payload }) =>
-      (window as MockGatewayWindow).oControlUiE2eGateway!.emit(event, payload),
+      (window as MockGatewayWindow).aurotroneControlUiE2eGateway!.emit(event, payload),
     { event: pullRequestsEvent, payload: activitySnapshot },
   );
   const link = draftLink(page);
   await link.waitFor();
   assert.equal(await link.getAttribute("href"), prUrl);
   assert.match((await link.textContent()) ?? "", /gateway#17/u);
-  assert.equal(await page.locator("o-activity-page [data-activity-session]").count(), 4);
-  assert.equal(await page.locator("o-link-reader-panel").count(), 0);
+  assert.equal(await page.locator("aurotrone-activity-page [data-activity-session]").count(), 4);
+  assert.equal(await page.locator("aurotrone-link-reader-panel").count(), 0);
 }
 async function openDock(page: Page, id: DockScenarioId) {
   if (isBrowserSession(id)) {
@@ -444,7 +444,7 @@ async function openDock(page: Page, id: DockScenarioId) {
         .locator(".chat-header-session-menu__trigger")
         .filter({ visible: true })
         .first();
-      const menu = trigger.locator("xpath=ancestor::o-chat-header-session-menu[1]");
+      const menu = trigger.locator("xpath=ancestor::aurotrone-chat-header-session-menu[1]");
       if (!(await menu.locator(".oc-menu:visible").count())) {
         await trigger.click();
       }
@@ -463,14 +463,14 @@ async function openDock(page: Page, id: DockScenarioId) {
     );
     assert.equal(await pane.locator(".sidebar-region--mobile-host").count(), 1);
     assert.equal(
-      await page.locator("o-browser-panel .bp-toolbar").getAttribute("data-mobile"),
+      await page.locator("aurotrone-browser-panel .bp-toolbar").getAttribute("data-mobile"),
       "true",
     );
     return;
   }
   const link = draftLink(page);
   await link.click();
-  const panel = page.locator("o-link-reader-panel");
+  const panel = page.locator("aurotrone-link-reader-panel");
   await panel.locator(".link-reader-panel").waitFor();
   await panel.getByRole("heading", { name: prTitle, exact: true }).waitFor();
   await panel.getByText(prBody, { exact: true }).waitFor();
@@ -532,7 +532,7 @@ const readMethods = new Set([
   "sessions.diff",
   "exec.approval.list",
   "plugin.approval.list",
-  "o.approval.list",
+  "aurotrone.approval.list",
   "update.status",
   "terminal.list",
   "tools.github.status",
@@ -689,7 +689,7 @@ export async function captureDockScenario(api: CaptureApi) {
       ms: performance.now(),
       timeOrigin: performance.timeOrigin,
       url: location.href,
-      rpc: (window as MockGatewayWindow).oControlUiE2eGateway?.findRequests() ?? [],
+      rpc: (window as MockGatewayWindow).aurotroneControlUiE2eGateway?.findRequests() ?? [],
       resources: performance.getEntriesByType("resource").map((item) => {
         const resource = item as PerformanceResourceTiming;
         return {
@@ -805,7 +805,7 @@ export async function captureDockScenario(api: CaptureApi) {
       assert(
         opened.data.resources.some(
           (resource) =>
-            new URL(resource.url).pathname === "/__o__/assistant-media" &&
+            new URL(resource.url).pathname === "/__aurotrone__/assistant-media" &&
             new URL(resource.url).searchParams.get("source") === "/proof/selected.png",
         ),
       );
@@ -839,12 +839,12 @@ export async function captureDockScenario(api: CaptureApi) {
     state.visual = await page.evaluate(() => {
       const selectors = [
         ".sidebar-region--mobile-host",
-        "o-browser-panel",
-        "o-browser-panel .bp-toolbar",
-        "o-browser-panel .bp-toolbar-group",
-        "o-browser-panel .bp-icon",
-        "o-link-reader-panel .link-reader-panel",
-        "o-link-reader-panel .session-panel-rail",
+        "aurotrone-browser-panel",
+        "aurotrone-browser-panel .bp-toolbar",
+        "aurotrone-browser-panel .bp-toolbar-group",
+        "aurotrone-browser-panel .bp-icon",
+        "aurotrone-link-reader-panel .link-reader-panel",
+        "aurotrone-link-reader-panel .session-panel-rail",
       ];
       const properties = [
         "display",
@@ -898,21 +898,21 @@ export async function captureDockScenario(api: CaptureApi) {
       await page.goto(new URL("/sessions", page.url()).href, { waitUntil: "domcontentloaded" });
       await routeReady(page, "sessions");
       await page
-        .locator("o-browser-document, o-browser-panel")
+        .locator("aurotrone-browser-document, aurotrone-browser-panel")
         .waitFor({ state: "hidden" });
     } else if (isBrowserSession(id)) {
       await nativePane(page)
         .locator(".chat-mobile-host__header")
         .getByRole("button", { name: "Close", exact: true })
         .click();
-      await page.locator("o-browser-panel").waitFor({ state: "hidden" });
+      await page.locator("aurotrone-browser-panel").waitFor({ state: "hidden" });
     } else {
       const close = page
-        .locator("o-link-reader-panel")
+        .locator("aurotrone-link-reader-panel")
         .getByRole("button", { name: "Close link reader", exact: true });
       await close.click();
       await page
-        .locator("o-link-reader-panel .link-reader-panel")
+        .locator("aurotrone-link-reader-panel .link-reader-panel")
         .waitFor({ state: "hidden" });
       await page.waitForFunction(
         (url) =>
@@ -939,7 +939,7 @@ export async function captureDockScenario(api: CaptureApi) {
     assert.equal(
       await page
         .locator(
-          "o-browser-panel:visible, o-link-reader-panel .link-reader-panel:visible",
+          "aurotrone-browser-panel:visible, aurotrone-link-reader-panel .link-reader-panel:visible",
         )
         .count(),
       0,

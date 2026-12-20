@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import os from "node:os";
 import { join } from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { registerDiffsPlugin } from "./plugin.js";
 
@@ -32,17 +32,17 @@ describe("diffs plugin language-pack discovery", () => {
   it.each(["assets", "dist/assets"])(
     "requires both the sibling manifest and generated runtime asset in %s",
     (assetDir) => {
-      const root = fs.mkdtempSync(join(os.tmpdir(), "o-diffs-language-pack-"));
+      const root = fs.mkdtempSync(join(os.tmpdir(), "aurotrone-diffs-language-pack-"));
       try {
         const languagePackRoot = join(root, "diffs-language-pack");
         fs.mkdirSync(languagePackRoot, { recursive: true });
         fs.writeFileSync(
-          join(languagePackRoot, "o.plugin.json"),
+          join(languagePackRoot, "aurotrone.plugin.json"),
           '{"id":"diffs-language-pack"}\n',
         );
-        const config: OConfig = { plugins: {} };
+        const config: AurotroneConfig = { plugins: {} };
         const openBlobStore = vi.fn(() => ({}));
-        const registerTool = vi.fn<OPluginApi["registerTool"]>();
+        const registerTool = vi.fn<AurotronePluginApi["registerTool"]>();
         const api = createTestPluginApi({
           rootDir: join(root, "diffs"),
           config,
@@ -85,7 +85,7 @@ describe("diffs plugin language-pack discovery", () => {
           [{ deny: [" DIFFS-LANGUAGE-PACK "] }, false],
           [{ entries: { " DIFFS-LANGUAGE-PACK ": { enabled: false } } }, false],
           [{ enabled: false }, false],
-        ] satisfies Array<[NonNullable<OConfig["plugins"]>, boolean]>) {
+        ] satisfies Array<[NonNullable<AurotroneConfig["plugins"]>, boolean]>) {
           config.plugins = plugins;
           checkAvailability(available);
         }

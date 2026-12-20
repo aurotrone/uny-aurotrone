@@ -506,7 +506,7 @@ export const nodeInvokeHandlers: GatewayRequestHandlers = {
               command,
               paramsJSON,
               idempotencyKey: p.idempotencyKey,
-              oIdPrincipal: client?.internal?.oIdPrincipal,
+              aurotroneIdPrincipal: client?.internal?.aurotroneIdPrincipal,
               ttlMs: nodeInvokePolicy.pendingActionTtlMs,
               maxPerNode: nodeInvokePolicy.pendingActionMaxPerNode,
             });

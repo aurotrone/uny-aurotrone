@@ -36,7 +36,7 @@ suite.define(() => {
       });
       const inFlightRun = { runId, text: "" };
       const message = (seq: number, role: string, text: string) => ({
-        __o: { id: "row-" + seq, seq, runId },
+        __aurotrone: { id: "row-" + seq, seq, runId },
         role,
         content: textContent(text),
         timestamp: 1_800_000_000_000 + seq,

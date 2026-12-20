@@ -1,7 +1,7 @@
 import type { StreamFn } from "../../packages/agent-core/src/types.js";
 import type { ProviderLocalServiceReconcileContext } from "../agents/provider-local-service-reconcile.js";
 import type { ModelCallUrgency } from "../agents/run-trigger.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { ProviderRuntimeModel } from "./provider-runtime-model.types.js";
 import type {
   ProviderNormalizeResolvedModelContext,
@@ -71,7 +71,7 @@ export type PluginEmbeddingProvider = {
 };
 
 export type ProviderCreateEmbeddingProviderContext = {
-  config: OConfig;
+  config: AurotroneConfig;
   agentDir?: string;
   workspaceDir?: string;
   provider: string;
@@ -107,7 +107,7 @@ export type ProviderPromptCacheLifetimeContext = {
 };
 
 export type ProviderBuildMissingAuthMessageContext = {
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentDir?: string;
   workspaceDir?: string;
   env: NodeJS.ProcessEnv;
@@ -116,7 +116,7 @@ export type ProviderBuildMissingAuthMessageContext = {
 };
 
 export type ProviderBuildUnknownModelHintContext = {
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentDir?: string;
   workspaceDir?: string;
   env: NodeJS.ProcessEnv;

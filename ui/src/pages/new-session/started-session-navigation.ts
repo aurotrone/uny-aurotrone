@@ -198,9 +198,9 @@ export class StartedSessionNavigation {
       route.matches[0]?.routeId === "chat"
     ) {
       const outlet = context.routeOutlet;
-      const page = outlet?.renderedElement?.("o-chat-page");
+      const page = outlet?.renderedElement?.("aurotrone-chat-page");
       outlet
-        ?.renderedElements?.("o-chat-pane")
+        ?.renderedElements?.("aurotrone-chat-pane")
         .find(
           (pane) =>
             pane.active &&

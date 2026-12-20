@@ -131,13 +131,13 @@ suite.define(() => {
       await install.click();
       const auth = (await gateway.waitForRequest(rpc.auth)).params;
       expect(auth).toMatchObject({ authChoice: "meta-api-key" });
-      const dialog = page.locator("o-modal-dialog");
+      const dialog = page.locator("aurotrone-modal-dialog");
       await waitText(dialog, "Allow this provider plugin to call its inference endpoint?");
       const next = await gateway.getRequests(rpc.next);
       expect(next).toHaveLength(1);
       expect(next[0]!.params).not.toHaveProperty("answer");
 
-      await button(dialog.locator("o-modal-actions"), "Cancel").click();
+      await button(dialog.locator("aurotrone-modal-actions"), "Cancel").click();
       await gateway.waitForRequest(rpc.cancel);
       expect(await gateway.getRequests(rpc.auth)).toHaveLength(1);
     });
@@ -163,7 +163,7 @@ suite.define(() => {
       await page.locator('[data-auth-choice="meta-api-key"] button').click();
       const start = await gateway.waitForRequest(rpc.auth);
       expect(start.params).toMatchObject({ agentId: "main", authChoice: "meta-api-key" });
-      const dialog = page.locator("o-modal-dialog");
+      const dialog = page.locator("aurotrone-modal-dialog");
       await waitText(dialog, "Accept Meta provider capabilities?");
 
       await gateway.setMethodResponse(
@@ -216,7 +216,7 @@ suite.define(() => {
             authChoice: "custom-api-key",
             agentId: "main",
           });
-          const dialog = page.locator("o-modal-dialog");
+          const dialog = page.locator("aurotrone-modal-dialog");
           if (outcome === "remote") {
             const alert = dialog.getByRole("alert");
             await alert.waitFor();
@@ -242,7 +242,7 @@ suite.define(() => {
           await dialog.getByLabel("API base URL", { exact: true }).fill("http://127.0.0.1:9876/v1");
 
           if (outcome === "cancel") {
-            await button(dialog.locator("o-modal-actions"), "Cancel").click();
+            await button(dialog.locator("aurotrone-modal-actions"), "Cancel").click();
             await gateway.waitForRequest(rpc.cancel);
             expect(await gateway.getRequests(rpc.next)).toHaveLength(1);
           } else {

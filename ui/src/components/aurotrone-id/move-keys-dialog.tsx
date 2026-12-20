@@ -1,13 +1,13 @@
 import "../../styles/exec-approval-card.css";
 import { createSignal, Match, onSettled, Show, Switch } from "solid-js";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
-import { registerOIdDialogsEnglish } from "../../i18n/locales/en-o-id-dialogs.ts";
-import { registerOIdEnglish } from "../../i18n/locales/en-o-id.ts";
+import { registerAurotroneIdDialogsEnglish } from "../../i18n/locales/en-aurotrone-id-dialogs.ts";
+import { registerAurotroneIdEnglish } from "../../i18n/locales/en-aurotrone-id.ts";
 import {
-  guardOIdAccount,
-  subscribeOIdAccount,
-} from "../../lib/o-id/account.ts";
-import { AurotroneIdFeatureSignal } from "../../lib/o-id/feature-lifetime.ts";
+  guardAurotroneIdAccount,
+  subscribeAurotroneIdAccount,
+} from "../../lib/aurotrone-id/account.ts";
+import { openAuroIdFeatureSignal } from "../../lib/aurotrone-id/feature-lifetime.ts";
 import {
   cancelRebind,
   commitRebind,
@@ -15,29 +15,29 @@ import {
   type RebindCommitResult,
   type RebindPlan,
   type RebindRefusal,
-} from "../../lib/o-id/rebind.ts";
-import type { OIdSignedIn } from "../../lib/o-id/types.ts";
-import { AurotroneIdUiError, type OIdUiError } from "../../lib/o-id/ui-error.ts";
+} from "../../lib/aurotrone-id/rebind.ts";
+import type { AurotroneIdSignedIn } from "../../lib/aurotrone-id/types.ts";
+import { openAuroIdUiError, type AurotroneIdUiError } from "../../lib/aurotrone-id/ui-error.ts";
 import { registerEnglishCatalog, t } from "../../lib/reactive/i18n.ts";
 import { listen } from "../../lib/reactive/listener.ts";
 import { showToast } from "../../lib/toast.ts";
 import { withPromiseModalHost } from "../promise-modal-host.ts";
-import { OIdErrorMessage } from "./error-message.tsx";
+import { AurotroneIdErrorMessage } from "./error-message.tsx";
 
-registerEnglishCatalog(registerOIdDialogsEnglish);
-registerEnglishCatalog(registerOIdEnglish);
+registerEnglishCatalog(registerAurotroneIdDialogsEnglish);
+registerEnglishCatalog(registerAurotroneIdEnglish);
 
 function rebindRefusalMessage(refusal: RebindRefusal, hostname: string): string {
   switch (refusal.code) {
     case "bad_kit":
-      return t("oId.moveKeysBadKit");
+      return t("aurotroneId.moveKeysBadKit");
     case "wrong_kit":
-      return t("oId.moveKeysWrongKit", { fp: refusal.kitRoot, host: hostname });
+      return t("aurotroneId.moveKeysWrongKit", { fp: refusal.kitRoot, host: hostname });
     case "published_unverifiable":
-      return t("oId.moveKeysUnverifiable");
+      return t("aurotroneId.moveKeysUnverifiable");
     case "published_unavailable":
     case "binding_seq_too_low":
-      return t("oId.moveKeysUnavailable");
+      return t("aurotroneId.moveKeysUnavailable");
     default:
       return refusal satisfies never;
   }
@@ -45,11 +45,11 @@ function rebindRefusalMessage(refusal: RebindRefusal, hostname: string): string 
 
 function KeyRow(props: { label: string; from: string; to: string }) {
   return (
-    <div class="o-id-move-keys__row exec-approval-meta-row">
+    <div class="aurotrone-id-move-keys__row exec-approval-meta-row">
       <span>{props.label}</span>
       <span>
-        <span class="o-id-move-keys__fp mono">{props.from}</span> →{" "}
-        <span class="o-id-move-keys__fp mono">{props.to}</span>
+        <span class="aurotrone-id-move-keys__fp mono">{props.from}</span> →{" "}
+        <span class="aurotrone-id-move-keys__fp mono">{props.to}</span>
       </span>
     </div>
   );
@@ -57,11 +57,11 @@ function KeyRow(props: { label: string; from: string; to: string }) {
 
 export function showMoveKeysDialog(params: {
   client: GatewayBrowserClient;
-  signedIn: OIdSignedIn;
+  signedIn: AurotroneIdSignedIn;
   hostname: string;
 }): Promise<boolean> {
-  const assertAccount = guardOIdAccount(params.signedIn);
-  const feature = AurotroneIdFeatureSignal();
+  const assertAccount = guardAurotroneIdAccount(params.signedIn);
+  const feature = openAuroIdFeatureSignal();
   if (feature.aborted) {
     return Promise.resolve(false);
   }
@@ -71,8 +71,8 @@ export function showMoveKeysDialog(params: {
       const [plan, setPlan] = createSignal<RebindPlan | null>(null);
       const [busy, setBusy] = createSignal(false);
       const [refused, setRefused] = createSignal<string | null>(null);
-      const [error, setError] = createSignal<OIdUiError | null>(null);
-      const fail = (cause: unknown) => setError(AurotroneIdUiError(cause, "setup"));
+      const [error, setError] = createSignal<AurotroneIdUiError | null>(null);
+      const fail = (cause: unknown) => setError(openAuroIdUiError(cause, "setup"));
       let inFlight = false;
       let committing = false;
       let retired = false;
@@ -90,7 +90,7 @@ export function showMoveKeysDialog(params: {
         }
       };
       onSettled(() => {
-        const unsubscribe = subscribeOIdAccount(() => {
+        const unsubscribe = subscribeAurotroneIdAccount(() => {
           try {
             assertAccount();
           } catch {
@@ -163,7 +163,7 @@ export function showMoveKeysDialog(params: {
             result = await commitRebind(params.client, current);
           } catch (cause) {
             if (retired) {
-              showToast({ severity: "error", message: AurotroneIdUiError(cause, "setup").message });
+              showToast({ severity: "error", message: openAuroIdUiError(cause, "setup").message });
               modal.finish(false);
             } else {
               fail(cause);
@@ -175,11 +175,11 @@ export function showMoveKeysDialog(params: {
           setPlan(null);
           showToast(
             result.followUpError === undefined
-              ? { severity: "success", message: t("oId.moveKeysDone") }
+              ? { severity: "success", message: t("aurotroneId.moveKeysDone") }
               : {
                   severity: "warning",
-                  message: t("oId.moveKeysDone"),
-                  description: t("oId.moveKeysFollowUpFailed", { command: result.nextStep }),
+                  message: t("aurotroneId.moveKeysDone"),
+                  description: t("aurotroneId.moveKeysFollowUpFailed", { command: result.nextStep }),
                 },
           );
           modal.finish(true);
@@ -199,35 +199,35 @@ export function showMoveKeysDialog(params: {
       };
 
       return (
-        <o-modal-dialog label={t("oId.moveToNewKeys")} onModal-cancel={close}>
-          <div class="exec-approval-card o-id-move-keys">
-            <h2>{t("oId.moveToNewKeys")}</h2>
-            <p>{t("oId.moveKeysBody", { host: params.hostname })}</p>
+        <aurotrone-modal-dialog label={t("aurotroneId.moveToNewKeys")} onModal-cancel={close}>
+          <div class="exec-approval-card aurotrone-id-move-keys">
+            <h2>{t("aurotroneId.moveToNewKeys")}</h2>
+            <p>{t("aurotroneId.moveKeysBody", { host: params.hostname })}</p>
             <Switch>
               <Match when={plan()}>
                 {(current) => (
                   <>
-                    <h3>{t("oId.moveKeysConfirm")}</h3>
-                    <div class="o-id-move-keys__keys exec-approval-meta">
-                      <div class="o-id-move-keys__row exec-approval-meta-row">
-                        <span>{t("oId.moveKeysRoot")}</span>
+                    <h3>{t("aurotroneId.moveKeysConfirm")}</h3>
+                    <div class="aurotrone-id-move-keys__keys exec-approval-meta">
+                      <div class="aurotrone-id-move-keys__row exec-approval-meta-row">
+                        <span>{t("aurotroneId.moveKeysRoot")}</span>
                         <span>
-                          <span class="o-id-move-keys__fp mono">{current().root}</span>{" "}
-                          <span class="muted">{t("oId.moveKeysRootMatches")}</span>
+                          <span class="aurotrone-id-move-keys__fp mono">{current().root}</span>{" "}
+                          <span class="muted">{t("aurotroneId.moveKeysRootMatches")}</span>
                         </span>
                       </div>
                       <KeyRow
-                        label={t("oId.moveKeysBinding")}
+                        label={t("aurotroneId.moveKeysBinding")}
                         from={String(current().bindingSeq.from)}
                         to={String(current().bindingSeq.to)}
                       />
                       <KeyRow
-                        label={t("oId.moveKeysEndpoint")}
+                        label={t("aurotroneId.moveKeysEndpoint")}
                         from={current().endpoint.from}
                         to={current().endpoint.to}
                       />
                       <KeyRow
-                        label={t("oId.moveKeysGateway")}
+                        label={t("aurotroneId.moveKeysGateway")}
                         from={current().gateway.from}
                         to={current().gateway.to}
                       />
@@ -237,14 +237,14 @@ export function showMoveKeysDialog(params: {
               </Match>
               <Match when={!plan()}>
                 <form
-                  id="o-id-move-keys-form"
+                  id="aurotrone-id-move-keys-form"
                   onSubmit={(event) => {
                     event.preventDefault();
                     void check(kit());
                   }}
                 >
                   <label class="field">
-                    <span>{t("oId.moveKeysKit")}</span>
+                    <span>{t("aurotroneId.moveKeysKit")}</span>
                     <input
                       ref={(element) => (input = element)}
                       type="password"
@@ -256,7 +256,7 @@ export function showMoveKeysDialog(params: {
                       disabled={busy()}
                       onInput={(event) => setKit(event.currentTarget.value)}
                     />
-                    <small>{t("oId.moveKeysKitHint")}</small>
+                    <small>{t("aurotroneId.moveKeysKitHint")}</small>
                   </label>
                 </form>
               </Match>
@@ -271,11 +271,11 @@ export function showMoveKeysDialog(params: {
             <Show when={error()}>
               {(current) => (
                 <div class="callout danger" role="alert">
-                  <OIdErrorMessage error={current()} />
+                  <AurotroneIdErrorMessage error={current()} />
                 </div>
               )}
             </Show>
-            <o-modal-actions class="exec-approval-actions">
+            <aurotrone-modal-actions class="exec-approval-actions">
               <button type="button" class="btn" disabled={busy()} onClick={close}>
                 {t("common.cancel")}
               </button>
@@ -284,11 +284,11 @@ export function showMoveKeysDialog(params: {
                 fallback={
                   <button
                     type="submit"
-                    form="o-id-move-keys-form"
+                    form="aurotrone-id-move-keys-form"
                     class="btn primary"
                     disabled={busy() || !kit().trim()}
                   >
-                    {t("oId.moveKeysCheck")}
+                    {t("aurotroneId.moveKeysCheck")}
                   </button>
                 }
               >
@@ -299,13 +299,13 @@ export function showMoveKeysDialog(params: {
                     disabled={busy()}
                     onClick={() => void move(current())}
                   >
-                    {t("oId.moveKeysMove")}
+                    {t("aurotroneId.moveKeysMove")}
                   </button>
                 )}
               </Show>
-            </o-modal-actions>
+            </aurotrone-modal-actions>
           </div>
-        </o-modal-dialog>
+        </aurotrone-modal-dialog>
       );
     });
   });

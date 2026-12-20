@@ -9,8 +9,8 @@ import {
   resolveSqliteScope,
   toDatabaseOptions,
 } from "../config/sessions/session-accessor.sqlite-scope.js";
-import type { OConfig } from "../config/types.o.js";
-import { runOAgentWriteAdmission } from "../state/o-agent-write-admission.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { runAurotroneAgentWriteAdmission } from "../state/aurotrone-agent-write-admission.js";
 import { useSessionStoreTempDirs } from "../test-utils/session-state-cleanup.js";
 import { createSessionsSendTool } from "./tools/sessions-send-tool.js";
 
@@ -18,14 +18,14 @@ export function registerSessionsSendParticipantTests({
   config,
   callGatewayMock,
 }: {
-  config: OConfig;
+  config: AurotroneConfig;
   callGatewayMock: Mock;
 }) {
-  const sessionDirs = useSessionStoreTempDirs(afterAll, "o-session-send-participant-");
+  const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-session-send-participant-");
   it("does not record a cross-agent contribution when admission fails", async () => {
     const storeTemplate = path.join(
       sessionDirs.make(),
-      "agents/{agentId}/agent/o-agent.sqlite",
+      "agents/{agentId}/agent/aurotrone-agent.sqlite",
     );
     const storePath = resolveSessionStorePathCore(storeTemplate, { agentId: "research" });
     const scope = { agentId: "research", sessionKey: "agent:research:main", storePath };
@@ -53,7 +53,7 @@ export function registerSessionsSendParticipantTests({
       timeoutSeconds: 0,
     });
     expect(result.details).toMatchObject({ status: "error", error: "admission rejected" });
-    await runOAgentWriteAdmission(
+    await runAurotroneAgentWriteAdmission(
       toDatabaseOptions(resolveSqliteScope(scope)),
       () => undefined,
     );

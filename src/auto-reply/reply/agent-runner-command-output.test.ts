@@ -14,7 +14,7 @@ const failedCommand = {
   isError: true,
   result: "command failed",
 };
-it.each(["exec", "mcp__o__exec", "mcp_o_exec"])(
+it.each(["exec", "mcp__aurotrone__exec", "mcp_aurotrone_exec"])(
   "preserves the authored title and raw identity for %s",
   (name) => {
     expect(buildResult({ ...failedCommand, name })).toMatchObject({
@@ -28,7 +28,7 @@ it.each(["exec", "mcp__o__exec", "mcp_o_exec"])(
 );
 it.each([
   { name: "mcp__other__exec", title: undefined, expected: "false" },
-  { name: "mcp__o__exec", title: "Recorded title", expected: "Recorded title" },
+  { name: "mcp__aurotrone__exec", title: "Recorded title", expected: "Recorded title" },
 ])("keeps explicit titles and third-party names unchanged: $name", ({ expected, ...data }) => {
   expect(buildResult({ ...failedCommand, ...data })).toMatchObject({
     name: data.name,

@@ -23,7 +23,7 @@ vi.mock("../cli/daemon-cli/restart-health.js", async (original) => ({
 }));
 vi.mock("../config/paths.js", () => ({ resolveGatewayPort: () => 18789 }));
 vi.mock("../daemon/service.js", () => ({ resolveGatewayService: () => ({}) }));
-vi.mock("./o-root.js", () => ({ resolveOPackageRoot: probes.root }));
+vi.mock("./aurotrone-root.js", () => ({ resolveAurotronePackageRoot: probes.root }));
 vi.mock("./package-json.js", () => ({ readPackageVersion: probes.version }));
 vi.mock("./update-git-runtime.js", () => ({ readBuiltGatewayBuildId: probes.build }));
 

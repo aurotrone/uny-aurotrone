@@ -1,5 +1,5 @@
 import Foundation
-import OProtocol
+import AurotroneProtocol
 
 /// A successful RPC from an older Gateway is only an acknowledgement, not admission.
 /// Keep the draft until the owner explicitly confirms that it handled this request.

@@ -18,17 +18,17 @@ import { DEFAULT_AGENT_PANEL, isAgentsPanel, type AgentsPanel } from "./lib/agen
 import type { BoardFace } from "./lib/board/settings.ts";
 import { takeGraphemes } from "./lib/graphemes.ts";
 
-export const INTERNAL_AGENT_PATH_PARAM = "__oAgentPath";
-export const INTERNAL_ACTIVITY_PATH_PARAM = "__oActivityPath";
-export const INTERNAL_TERMINAL_PATH_PARAM = "__oTerminalPath";
-export const INTERNAL_SESSION_PATH_PARAM = "__oSessionPath";
-export const INTERNAL_MEMORY_PATH_PARAM = "__oMemoryPath";
-export const INTERNAL_PLUGINS_PATH_PARAM = "__oPluginsPath";
-export const INTERNAL_PLUGIN_SETTINGS_PATH_PARAM = "__oPluginSettingsPath";
-export const INTERNAL_SKILLS_PATH_PARAM = "__oSkillsPath";
-export const INTERNAL_SKILL_SETTINGS_PATH_PARAM = "__oSkillSettingsPath";
-export const INTERNAL_TEMPLATES_PATH_PARAM = "__oTemplatesPath";
-export const INTERNAL_WORKBOARD_PATH_PARAM = "__oWorkboardPath";
+export const INTERNAL_AGENT_PATH_PARAM = "__aurotroneAgentPath";
+export const INTERNAL_ACTIVITY_PATH_PARAM = "__aurotroneActivityPath";
+export const INTERNAL_TERMINAL_PATH_PARAM = "__aurotroneTerminalPath";
+export const INTERNAL_SESSION_PATH_PARAM = "__aurotroneSessionPath";
+export const INTERNAL_MEMORY_PATH_PARAM = "__aurotroneMemoryPath";
+export const INTERNAL_PLUGINS_PATH_PARAM = "__aurotronePluginsPath";
+export const INTERNAL_PLUGIN_SETTINGS_PATH_PARAM = "__aurotronePluginSettingsPath";
+export const INTERNAL_SKILLS_PATH_PARAM = "__aurotroneSkillsPath";
+export const INTERNAL_SKILL_SETTINGS_PATH_PARAM = "__aurotroneSkillSettingsPath";
+export const INTERNAL_TEMPLATES_PATH_PARAM = "__aurotroneTemplatesPath";
+export const INTERNAL_WORKBOARD_PATH_PARAM = "__aurotroneWorkboardPath";
 export const CONTROL_UI_DOCUMENT_ROUTE_PATHS = {
   approval: "/approve",
   question: "/ask",
@@ -125,7 +125,7 @@ for (const routeId of APP_ROUTE_IDS) {
 
 const NATIVE_ROUTE_SEGMENTS = new Set(APP_ROUTE_PATHS.map((path) => path.split("/")[1]));
 
-const INTERNAL_PLUGIN_PATH_PARAM = "__oPluginPath";
+const INTERNAL_PLUGIN_PATH_PARAM = "__aurotronePluginPath";
 export type PluginTab = { pluginId: string; id: string; slug?: string; placement?: string };
 const tabsBySlug = new Map<string, PluginTab>();
 const warnedSlugs = new Set<string>();

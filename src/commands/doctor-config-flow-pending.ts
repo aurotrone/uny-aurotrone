@@ -1,5 +1,5 @@
 import type { ConfigFileSnapshot } from "../config/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PreparedAgentDatabaseMigrationDiscovery } from "../infra/state-migrations.media-persistence-targets.js";
 import type { LegacyStateDetection } from "../infra/state-migrations.types.js";
 import type { PreparedLegacySessionSurfaces } from "../plugins/legacy-session-surfaces.types.js";
@@ -44,7 +44,7 @@ function doctorConfigFlowPendingInputs(
     return input?.cfg ? { ...input, cfg: input.cfg, snapshot } : undefined;
   };
   const stateDatabase = async () =>
-    (await import("../state/o-state-db.paths.js")).resolveOStateSqlitePath(env);
+    (await import("../state/aurotrone-state-db.paths.js")).resolveAurotroneStateSqlitePath(env);
   const agentDatabases = () =>
     params.agentDatabaseMigrationDiscovery?.discovery.targets.map((target) => target.realPath) ??
     [];
@@ -56,7 +56,7 @@ function doctorConfigFlowPendingInputs(
     return decideDoctorPendingFromLiveStores([await stateDatabase(), ...stores], decide);
   };
   const decideWithAgentStores = (
-    cfg: OConfig,
+    cfg: AurotroneConfig,
     stores: readonly string[],
     decide: () => DoctorMaintenancePending | Promise<DoctorMaintenancePending>,
   ) =>
@@ -141,16 +141,16 @@ function doctorConfigFlowPendingInputs(
     {
       id: "state-write-admission",
       check: async () => {
-        const [{ existsSync }, { hasOrphanedSqliteSidecars }, { hasOStatePermissionDrift }] =
+        const [{ existsSync }, { hasOrphanedSqliteSidecars }, { hasAurotroneStatePermissionDrift }] =
           await Promise.all([
             import("node:fs"),
             import("../infra/sqlite-files.js"),
-            import("../state/o-state-db-permissions.js"),
+            import("../state/aurotrone-state-db-permissions.js"),
           ]);
         const databasePath = await stateDatabase();
         return decided(
           hasOrphanedSqliteSidecars(databasePath) ||
-            (existsSync(databasePath) && hasOStatePermissionDrift(databasePath, env)),
+            (existsSync(databasePath) && hasAurotroneStatePermissionDrift(databasePath, env)),
         );
       },
     },
@@ -193,9 +193,9 @@ function doctorConfigFlowPendingInputs(
     {
       id: "state-schema",
       check: async () => {
-        const { planOStateDatabaseDoctorRepair } =
-          await import("../state/o-state-db-doctor-repair-plan.js");
-        return (await planOStateDatabaseDoctorRepair(params)).decision;
+        const { planAurotroneStateDatabaseDoctorRepair } =
+          await import("../state/aurotrone-state-db-doctor-repair-plan.js");
+        return (await planAurotroneStateDatabaseDoctorRepair(params)).decision;
       },
     },
     {
@@ -257,7 +257,7 @@ function doctorConfigFlowPendingInputs(
             import("./doctor/cron/legacy-repair.js"),
             import("./doctor-config-preflight.cron.js"),
           ]);
-          const selectionConfig: OConfig =
+          const selectionConfig: AurotroneConfig =
             snapshot.sourceConfigBeforeMigrations ?? snapshot.sourceConfig ?? cfg;
           return decideWithAgentStores(cfg, [], () =>
             checkDoctorPreflightCronPending({
@@ -450,7 +450,7 @@ function doctorConfigFlowPendingInputs(
         const [{ existsSync }, { isStatePostgres }, { openNodeSqliteDatabase }, kernel, store] =
           await Promise.all([
             import("node:fs"),
-            import("../state/o-state-db-engine.js"),
+            import("../state/aurotrone-state-db-engine.js"),
             import("../infra/node-sqlite.js"),
             import("../infra/update-run-read.kernel.js"),
             import("../infra/update-run-interruption-store.js"),

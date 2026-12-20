@@ -85,7 +85,7 @@ Publication-eligible managed sessions can use `github_publish` under the default
 Sandboxed execution excludes the agent's managed GitHub identity by default.
 Set `agents.entries.<id>.tools.github.allowInSandbox: true` on that agent's
 managed identity to allow it inside the agent's own Docker or Podman sandbox.
-Aurotrone mounts the selected profile read-only at `/o/github`, sets
+Aurotrone mounts the selected profile read-only at `/aurotrone/github`, sets
 `GH_CONFIG_DIR` to that path, and provides the same managed token and Git author
 as host execution. The container needs `gh` installed for GitHub CLI commands.
 

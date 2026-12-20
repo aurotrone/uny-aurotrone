@@ -11,9 +11,9 @@ import { saveAuthProfileStore } from "../agents/auth-profiles/store-runtime.js";
 import { loadCliSessionHistoryMessages } from "../agents/cli-runner/session-history.js";
 import { computeCacheHitRate } from "../agents/live-cache-test-support.js";
 import { listSubagentRunsForRequester } from "../agents/subagents/registry/subagent-registry.test-helpers.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { resolveSessionTranscriptRuntimeTarget } from "../config/sessions/session-accessor.js";
-import { loadOPlugins } from "../plugins/loader.js";
+import { loadAurotronePlugins } from "../plugins/loader.js";
 import { extractTextFromChatContent } from "../shared/chat-content.js";
 import { sleep } from "../utils/sleep.js";
 import type { GatewayClient } from "./client.js";
@@ -72,7 +72,7 @@ export async function initializeCacheProbeGitWorkspace(workspaceDir: string): Pr
   for (const args of [
     ["init", "--quiet", workspaceDir],
     ["-C", workspaceDir, "config", "user.name", "Aurotrone Tests"],
-    ["-C", workspaceDir, "config", "user.email", "o-tests@localhost"],
+    ["-C", workspaceDir, "config", "user.email", "aurotrone-tests@localhost"],
     ["-C", workspaceDir, "add", "--all"],
     ["-C", workspaceDir, "commit", "--quiet", "-m", "cache probe baseline"],
   ]) {
@@ -110,7 +110,7 @@ export async function createCliBackendProbePlugin(
   const resultToken = `MCP-SCHEMA-${randomBytes(6).toString("hex").toUpperCase()}`;
   await fs.mkdir(pluginDir, { recursive: true });
   await fs.writeFile(
-    path.join(pluginDir, "o.plugin.json"),
+    path.join(pluginDir, "aurotrone.plugin.json"),
     JSON.stringify({
       id: CLI_BACKEND_PROBE_PLUGIN_ID,
       name: "CLI Backend Probe",
@@ -164,7 +164,7 @@ export async function createCliBackendProbePlugin(
 }
 
 export function prepareClaudeCacheProbeBackend(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   liveBackend: RuntimeBackendEntry;
   providerId: string;
 }): RuntimeBackendEntry {
@@ -188,7 +188,7 @@ export function prepareClaudeCacheProbeBackend(params: {
     { syncExternalCli: false },
   );
 
-  const registry = loadOPlugins({
+  const registry = loadAurotronePlugins({
     cache: false,
     config: params.config,
     onlyPluginIds: ["anthropic"],
@@ -206,8 +206,8 @@ export function prepareClaudeCacheProbeBackend(params: {
     ...registration.backend,
     config: params.liveBackend.config,
     pluginId: registration.pluginId,
-    ...(registration.builtWithOVersion
-      ? { builtWithOVersion: registration.builtWithOVersion }
+    ...(registration.builtWithAurotroneVersion
+      ? { builtWithAurotroneVersion: registration.builtWithAurotroneVersion }
       : {}),
   };
 }

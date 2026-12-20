@@ -1,9 +1,9 @@
 import {
-  closeOStateDatabaseForTest,
+  closeAurotroneStateDatabaseForTest,
   createChannelIngressQueueForTests,
-} from "o/plugin-sdk/channel-ingress-test-runtime";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createRuntimeSpies } from "../../test-support/runtime-spies.js";
 import type { SignalSseEvent } from "./client-adapter.js";
@@ -46,7 +46,7 @@ beforeEach(() => {
   queue = createChannelIngressQueueForTests<SignalIngressPayload>({
     channelId: "signal",
     accountId: "default",
-    stateDir: tempDirs.make("o-signal-ingress-"),
+    stateDir: tempDirs.make("aurotrone-signal-ingress-"),
   });
 });
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
@@ -57,8 +57,8 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
       }
     } finally {
       monitors.clear();
-      await closeOStateDatabaseAsync();
-      closeOStateDatabaseForTest();
+      await closeAurotroneStateDatabaseAsync();
+      closeAurotroneStateDatabaseForTest();
       cleanup();
       vi.restoreAllMocks();
     }

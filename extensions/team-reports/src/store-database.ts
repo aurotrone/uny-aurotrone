@@ -5,11 +5,11 @@ import {
   withEngineStoreAdmission,
   type DatabaseEngineInput,
   type EngineConnection,
-} from "o/plugin-sdk/database-engine-worker-runtime";
+} from "aurotrone/plugin-sdk/database-engine-worker-runtime";
 import {
   configureSqliteConnectionPragmas,
   migrateSqliteSchemaToStrict,
-} from "o/plugin-sdk/plugin-state-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-runtime";
 import {
   admitSqliteSchema,
   enableNodeSqliteKyselyStatementCache,
@@ -21,7 +21,7 @@ import {
   openNodeSqliteDatabase,
   publishSqliteDatabaseAdmission,
   type SqliteDatabaseAdmissionKey,
-} from "o/plugin-sdk/sqlite-worker-runtime";
+} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
 import { teamReportsEngineSchema } from "./store-engine-schema.js";
 import { TEAM_REPORTS_SCHEMA_SQL, TEAM_REPORTS_SCHEMA_VERSION } from "./store-schema.js";
 
@@ -84,10 +84,10 @@ export function openTeamReportsConnection(dbPath: string, input?: DatabaseEngine
             throw new Error("Team Reports SQLite catalog admission is unavailable");
           }
           return {
-            hasEngineAnchor: facts.tables.has("o_engine_anchor"),
+            hasEngineAnchor: facts.tables.has("aurotrone_engine_anchor"),
             hasExistingData:
               [...facts.tables].some(
-                (name) => name !== "o_engine_anchor" && !name.startsWith("sqlite_"),
+                (name) => name !== "aurotrone_engine_anchor" && !name.startsWith("sqlite_"),
               ) ||
               facts.views.size > 0 ||
               facts.triggers.size > 0,

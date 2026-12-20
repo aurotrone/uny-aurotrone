@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { getLoadedChannelPluginById } from "../../channels/plugins/registry-loaded.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { withPluginMetadataSnapshotScope } from "../../plugins/current-plugin-metadata-snapshot.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
 import {
@@ -57,7 +57,7 @@ async function dispatch(params: {
   declaresPolicy?: boolean;
   ownerAllowFrom?: string[];
 }) {
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     commands: { text: true, ownerAllowFrom: params.ownerAllowFrom },
     channels: {
       [channel]: {

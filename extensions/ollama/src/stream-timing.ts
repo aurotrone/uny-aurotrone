@@ -1,12 +1,12 @@
-import type { AssistantMessage } from "o/plugin-sdk/llm";
+import type { AssistantMessage } from "aurotrone/plugin-sdk/llm";
 import {
   asNonNegativeFiniteNumber,
   asPositiveFiniteNumber,
-} from "o/plugin-sdk/number-runtime";
+} from "aurotrone/plugin-sdk/number-runtime";
 import {
   normalizeOptionalString,
   readStringValue,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { isOllamaRemoteModel } from "./provider-models.js";
 import type { OllamaChatResponse } from "./stream-ndjson.js";
 

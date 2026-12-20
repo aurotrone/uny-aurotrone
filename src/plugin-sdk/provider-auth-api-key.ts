@@ -1,4 +1,4 @@
-export type { OConfig } from "../config/config.js";
+export type { AurotroneConfig } from "../config/config.js";
 export type { SecretInput } from "../config/types.secrets.js";
 
 export {

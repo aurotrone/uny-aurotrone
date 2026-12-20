@@ -1,5 +1,5 @@
 import path from "node:path";
-import { withinTest } from "o/plugin-sdk/test-fixtures";
+import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
 import { describe, expect, it, vi } from "vitest";
 import { createMemoryRuntime } from "../runtime-provider.js";
 import { runInMemoryTestBackgroundContext } from "./background-context.test-support.js";

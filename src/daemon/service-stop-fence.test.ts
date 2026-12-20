@@ -3,7 +3,7 @@ import path from "node:path";
 import { PassThrough } from "node:stream";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import * as AurotroneTmp from "../infra/tmp-o-dir.js";
+import * as openAuroTmp from "../infra/tmp-aurotrone-dir.js";
 import { createManagedHandoffLeaseStore } from "../infra/update-managed-service-handoff-lease.js";
 import {
   heldServiceLockCoordinate,
@@ -68,7 +68,7 @@ const assertCurrent = () => {
 it("rechecks the original owner after systemd routing reads and before dispatch", async () => {
   vi.spyOn(systemdScope, "findInstalledSystemdGatewayScope").mockImplementation(async () => {
     native.active = false;
-    return { scope: "user", unitName: "o-gateway.service", unitPath: "/unused/service" };
+    return { scope: "user", unitName: "aurotrone-gateway.service", unitPath: "/unused/service" };
   });
   vi.spyOn(systemdTransport, "resolveSystemdUserTransport").mockResolvedValue(undefined);
   const dispatch = vi
@@ -163,7 +163,7 @@ it.each(["suppress", "restore"] as const)(
   "refuses task %s when retained native custody appears during its guard",
   async (operation) => {
     const root = dirs.make("task-native-custody-");
-    vi.spyOn(AurotroneTmp, "resolvePreferredOTmpDir").mockReturnValue(root);
+    vi.spyOn(openAuroTmp, "resolvePreferredAurotroneTmpDir").mockReturnValue(root);
     const store = createManagedHandoffLeaseStore();
     const acquired = store.acquire(root, "run", { kind: "update" });
     if (acquired.kind !== "acquired") {

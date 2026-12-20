@@ -1,8 +1,8 @@
-package ai.o.app
+package ai.aurotrone.app
 
-import ai.o.app.gateway.ErrorShape
-import ai.o.app.ui.WorkspaceFilesScreen
-import ai.o.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.gateway.ErrorShape
+import ai.aurotrone.app.ui.WorkspaceFilesScreen
+import ai.aurotrone.app.ui.design.AuroDesignTheme
 import android.content.Context
 import android.provider.Settings
 import androidx.compose.runtime.getValue

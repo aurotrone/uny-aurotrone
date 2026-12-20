@@ -32,7 +32,7 @@ legacy_operator_plugin_policy() (
   export npm_config_prefix="$probe/npm-prefix" NPM_CONFIG_PREFIX="$probe/npm-prefix"
   export PATH="$npm_config_prefix/bin:$PATH"
   export AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT="$ARTIFACT_ROOT"
-  BASELINE_PACKAGE_ROOT="$npm_config_prefix/lib/node_modules/o"
+  BASELINE_PACKAGE_ROOT="$npm_config_prefix/lib/node_modules/aurotrone"
   UPDATE_JSON="$ARTIFACT_ROOT/update.json"
   UPDATE_ERR="$ARTIFACT_ROOT/update.err"
   POST_UPDATE_VALIDATE_JSON="$ARTIFACT_ROOT/post-update-validate.json"

@@ -16,9 +16,9 @@ import {
   prepareSqliteQueryTakeFirstSync,
 } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
-import { ensureSessionRepositoryWorkspaceSchema } from "./o-state-db-schema-additive.js";
-import { tableExists } from "./o-state-db-schema-helpers.js";
-import type { DB, SessionRepositoryWorkspaces } from "./o-state-db.generated.js";
+import { ensureSessionRepositoryWorkspaceSchema } from "./aurotrone-state-db-schema-additive.js";
+import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
+import type { DB, SessionRepositoryWorkspaces } from "./aurotrone-state-db.generated.js";
 import {
   assertRepositoryWorkspaceDiskIdentity,
   requireRepositoryWorkspaceDiskAuthority,
@@ -59,7 +59,7 @@ const findByOwner = createSqliteQueryCache((db) =>
   ),
 );
 const manifestPattern = /^sha256:[a-f0-9]{64}$/u;
-const resultRefPattern = /^refs\/o\/worker-results\/[A-Za-z0-9-]+$/u;
+const resultRefPattern = /^refs\/aurotrone\/worker-results\/[A-Za-z0-9-]+$/u;
 
 function bounded(value: string, field: string, limit: number): string {
   const result = value.trim();

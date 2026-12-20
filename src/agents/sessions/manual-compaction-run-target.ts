@@ -1,13 +1,13 @@
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveSessionDispatchKind } from "../../sessions/session-key-utils.js";
 import { resolveAgentRunCwd } from "../agent-scope-config.js";
 import { isOwnedSessionSandboxed } from "../sandbox/runtime-status.js";
 import { resolveManualCompactionCliTarget } from "../session-runtime-compat.js";
 
 export function resolveManualCompactionRunTarget(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   sessionKey: string;
   entry: SessionEntry;

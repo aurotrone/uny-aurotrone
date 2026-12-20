@@ -1,4 +1,4 @@
-import { createNativeSessionInitializationOwner } from "o/plugin-sdk/agent-harness-session-runtime";
+import { createNativeSessionInitializationOwner } from "aurotrone/plugin-sdk/agent-harness-session-runtime";
 import {
   validateBindingForWrite,
   type CodexAppServerBindingIdentity,

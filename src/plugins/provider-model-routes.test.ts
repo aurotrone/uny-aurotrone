@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { configForProviders, modelDefinition } from "../agents/model-auth.fixtures.test-support.js";
 import * as sourceProjection from "../config/runtime-source-projection.js";
 import type { ModelProviderConfig } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { ProviderResolveModelRoutesContext } from "../plugin-sdk/provider-model-types.js";
 import {
   createProviderModelRoutesResolver,
@@ -95,7 +95,7 @@ describe("provider model route adapter", () => {
   );
 
   it("projects an explicit model runtime pin without treating the adapter as a pin", () => {
-    const config: OConfig = openaiConfig({
+    const config: AurotroneConfig = openaiConfig({
       baseUrl: "https://api.openai.com/v1",
       api: "openai-completions",
       models: [modelDefinition("gpt-5.4-mini", { agentRuntime: { id: "aurotrone" } })],
@@ -153,7 +153,7 @@ describe("provider model route adapter", () => {
           baseUrl: "https://acme.example.test/v1",
         }),
       ],
-    }) as unknown as OConfig;
+    }) as unknown as AurotroneConfig;
 
     resolveProviderModelRoutes({
       provider: "openai",
@@ -313,7 +313,7 @@ describe("provider model route adapter", () => {
             },
           },
         },
-      } as unknown as OConfig,
+      } as unknown as AurotroneConfig,
       surface: {
         normalizeModelCatalogId: ({ modelId }) =>
           modelId === "gpt-5.4-codex" ? "gpt-5.4" : modelId,
@@ -355,7 +355,7 @@ describe("provider model route adapter", () => {
           },
         },
       },
-    } as unknown as OConfig;
+    } as unknown as AurotroneConfig;
 
     resolve({
       provider: "openai",

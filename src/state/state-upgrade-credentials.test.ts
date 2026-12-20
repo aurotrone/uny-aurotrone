@@ -7,15 +7,15 @@ import {
   readStoredDeviceIdentity,
 } from "../infra/device-identity-store.js";
 import * as migrations from "../infra/state-migrations.doctor.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
-import { closeOAgentDatabasesAsync } from "./o-agent-db-lifecycle.js";
-import { closeOStateDatabaseAsync } from "./o-state-db-cache.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { closeAurotroneAgentDatabasesAsync } from "./aurotrone-agent-db-lifecycle.js";
+import { closeAurotroneStateDatabaseAsync } from "./aurotrone-state-db-cache.js";
 import { withUpgradeLock } from "./state-upgrade-lock.test-support.js";
 import { upgradeStateDirectory } from "./state-upgrade.js";
 
 afterEach(async () => {
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
   vi.restoreAllMocks();
 });
 
@@ -27,7 +27,7 @@ it.each([
 ] as const)(
   "imports pending %s once and skips repeated migration (active legacy directory: %s)",
   async (kind, standalone) => {
-    await withOTestState(
+    await withAurotroneTestState(
       {
         label: "boot-legacy-credentials",
         layout: standalone ? "home" : "state-only",
@@ -82,7 +82,7 @@ it.each([
             ).toBe("fixture-token");
           }
           if (kind === "identity") {
-            const orphan = await state.writeText("agent/o-agent.sqlite-wal", "retained WAL");
+            const orphan = await state.writeText("agent/aurotrone-agent.sqlite-wal", "retained WAL");
             expect(await start()).toMatchObject({ status: standalone ? "refused" : "current" });
             expect(apply).toHaveBeenCalledTimes(1);
             expect(warn).toHaveBeenCalledWith(expect.stringContaining("main database is missing"));
@@ -95,7 +95,7 @@ it.each([
 );
 
 it("does not enter legacy apply for unrelated plugin discovery warnings", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     {
       label: "boot-unrelated-warning",
       prepareProfileCatalog: false,

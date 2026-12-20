@@ -26,7 +26,7 @@ it("defers header entries until opening and retains the trigger, focus intent an
     }
   });
   const onAction = vi.fn();
-  const menu = document.createElement("o-chat-header-session-menu");
+  const menu = document.createElement("aurotrone-chat-header-session-menu");
   menu.session = { ...menu.session, label: "Synthetic session" };
   menu.onAction = onAction;
   menu.archiveAllowed = true;

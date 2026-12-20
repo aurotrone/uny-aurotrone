@@ -10,7 +10,7 @@ function savedConfigThen(status: unknown) {
     .mockResolvedValueOnce(status);
 }
 
-vi.mock("o/plugin-sdk/gateway-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/gateway-runtime", () => ({
   callGatewayFromCli: mocks.callGatewayFromCli,
 }));
 

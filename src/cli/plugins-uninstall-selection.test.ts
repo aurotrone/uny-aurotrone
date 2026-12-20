@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { resolvePluginUninstallId } from "../plugins/uninstall-selection.js";
 
 describe("resolvePluginUninstallId", () => {
@@ -28,7 +28,7 @@ describe("resolvePluginUninstallId", () => {
 
     const result = resolvePluginUninstallId({
       rawId: "calendar",
-      config: { plugins } as OConfig,
+      config: { plugins } as AurotroneConfig,
       plugins: [alias],
     });
 

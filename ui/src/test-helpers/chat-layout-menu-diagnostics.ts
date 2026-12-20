@@ -5,7 +5,7 @@ export function observeChatLayoutMenu(scope: Element) {
     return null;
   }
   const document = scope.ownerDocument;
-  const root = scope.closest("o-chat-pane") ?? scope.parentElement ?? scope;
+  const root = scope.closest("aurotrone-chat-pane") ?? scope.parentElement ?? scope;
   const hostSelector = ".chat-dashboard-menu";
   const parts =
     '[data-part="trigger"], .oc-menu, [data-value="dashboard-expand"], [data-value="dashboard-swap"]';

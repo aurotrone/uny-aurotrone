@@ -2,7 +2,7 @@ import type { cleanupBrowserSessionsForLifecycleEnd } from "../../../browser-lif
 import { hasSqliteWorkerOutcomeUnknown } from "../../../infra/sqlite-worker-contract.js";
 import { scopeLegacySessionKeyToAgent } from "../../../routing/session-key.js";
 import { emitSessionLifecycleEvent } from "../../../sessions/session-lifecycle-events.js";
-import type { OStateWorkerContext } from "../../../state/o-state-worker-context.types.js";
+import type { AurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.types.js";
 import { retireSessionMcpRuntime } from "../../agent-bundle-mcp-tools.js";
 import type { subagentTerminalTransition } from "../completion/subagent-terminal-transition.js";
 import { releaseSwarmRun } from "../swarm/swarm-scheduler.js";
@@ -29,7 +29,7 @@ export async function completeTerminalEffects(
     effects: NonNullable<ReturnType<typeof subagentTerminalTransition.complete>>["effects"];
     sessionSuperseded: boolean;
     suppressSessionEffects: boolean;
-    stateContext: OStateWorkerContext;
+    stateContext: AurotroneStateWorkerContext;
     assertCurrent: () => void;
     loadCleanupBrowserSessionsForLifecycleEnd(): Promise<
       typeof cleanupBrowserSessionsForLifecycleEnd

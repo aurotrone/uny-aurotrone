@@ -7,8 +7,8 @@ testEmbeddingNetworkPolicy({
   create: createGeminiEmbeddingProvider,
 });
 
-import * as providerHttp from "o/plugin-sdk/provider-http";
-import { withServer } from "o/plugin-sdk/test-env";
+import * as providerHttp from "aurotrone/plugin-sdk/provider-http";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { expect, it, vi } from "vitest";
 import { runGeminiEmbeddingBatches } from "./embedding-batch.js";
 

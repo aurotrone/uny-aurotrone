@@ -3,11 +3,11 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { setImmediate } from "node:timers/promises";
 import { expectDefined } from "@aurotrone/normalization-core";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { SandboxBackendHandle } from "o/plugin-sdk/sandbox";
-import * as securityRuntime from "o/plugin-sdk/security-runtime";
-import type { TempWorkspace } from "o/plugin-sdk/temp-path";
-import { createSandboxTestContext } from "o/plugin-sdk/test-fixtures";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { SandboxBackendHandle } from "aurotrone/plugin-sdk/sandbox";
+import * as securityRuntime from "aurotrone/plugin-sdk/security-runtime";
+import type { TempWorkspace } from "aurotrone/plugin-sdk/temp-path";
+import { createSandboxTestContext } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { resolveOpenShellPluginConfig } from "./config.js";
 import {
@@ -194,7 +194,7 @@ beforeEach(() => {
   resetOpenShellBackendMocks();
   cliMocks.runOpenShellCli.mockResolvedValue(cliResult());
   sdkMocks.runSshSandboxCommand.mockImplementation(async ({ remoteCommand }) =>
-    sshResult(String(remoteCommand).includes("o-validate-workdir") ? "/sandbox\n" : ""),
+    sshResult(String(remoteCommand).includes("aurotrone-validate-workdir") ? "/sandbox\n" : ""),
   );
 });
 
@@ -246,7 +246,7 @@ it("validates locally and uploads the workspace once when exec begins", async ()
   expect(cliMocks.runOpenShellCli).toHaveBeenLastCalledWith({
     context: expect.objectContaining({ sandboxName: backend.runtimeId }),
     args: uploadArgs(
-      expect.stringMatching(/\/o-openshell-upload-[^/]+\/note\.txt$/),
+      expect.stringMatching(/\/aurotrone-openshell-upload-[^/]+\/note\.txt$/),
       "/sandbox/nested/note.txt",
     ),
     cwd: workspaceDir,

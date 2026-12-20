@@ -11,7 +11,7 @@ import {
 import { AUROTRONE_AGENT_RUNTIME_ID } from "../../agents/agent-runtime-id.js";
 import { assertRequiredWorkerSelection } from "../../config/required-worker-profile.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { acceptGatewayDeviceSourceAuthority } from "../device-revocation.js";
 import { ADMIN_SCOPE } from "../method-scopes.js";
@@ -72,7 +72,7 @@ async function withWorkerSessionTarget(
   context: GatewayRequestContext,
   respond: RespondFn,
   consume: (resolved: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     entry: SessionEntry;
     session: { sessionId: string; sessionKey: string; agentId: string };
     dispatchTarget:
@@ -139,7 +139,7 @@ async function withWorkerSessionTarget(
 }
 
 async function resolveSessionWorkspace(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   entry: SessionEntry;
   sessionKey: string;
   agentId: string;

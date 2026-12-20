@@ -103,7 +103,7 @@ describe.runIf(Boolean(process.versions.bun) && process.platform !== "win32" && 
   "Bun native terminal PTY",
   () => {
     it("preserves cwd, env, terminal input, resize, Unicode, and final output", async () => {
-      const cwd = fs.realpathSync(tempDirs.make("o-bun-pty-"));
+      const cwd = fs.realpathSync(tempDirs.make("aurotrone-bun-pty-"));
       const { handle, observed } = await shell(
         'stty -echo; printf "READY\\n"; IFS= read -r input; stty size; printf "%s\\n%s\\n%s\\n%s\\n" "$input" "$PWD" "$TERM" "$PTY_VALUE"; exit 7',
         { cwd, env: { PATH: "/usr/bin:/bin", TERM: "dumb", PWD: "/wrong", PTY_VALUE: "custom" } },
@@ -137,7 +137,7 @@ describe.runIf(Boolean(process.versions.bun) && process.platform !== "win32" && 
         },
       );
       await waitForOutput("PTY_READY> ", signal);
-      const cwd = tempDirs.make("o-bun-pty-foreground-");
+      const cwd = tempDirs.make("aurotrone-bun-pty-foreground-");
       const foreground = path.join(cwd, "foreground.mjs");
       fs.writeFileSync(
         foreground,
@@ -188,7 +188,7 @@ describe.runIf(Boolean(process.versions.bun) && process.platform !== "win32" && 
     });
 
     it("stalls child progress while paused and delivers every byte after resume", async () => {
-      const cwd = tempDirs.make("o-bun-pty-flow-");
+      const cwd = tempDirs.make("aurotrone-bun-pty-flow-");
       const payload = "x".repeat(4 * 1024 * 1024);
       fs.writeFileSync(path.join(cwd, "payload"), payload);
       const { handle, observed } = await pausedShell(
@@ -214,7 +214,7 @@ describe.runIf(Boolean(process.versions.bun) && process.platform !== "win32" && 
     });
 
     it("preserves the tail when the child finishes while output is paused", async () => {
-      const cwd = tempDirs.make("o-bun-pty-tail-");
+      const cwd = tempDirs.make("aurotrone-bun-pty-tail-");
       const { handle, observed } = await pausedShell(
         'printf "tail 🦞\\n"; : > written; exit 9',
         cwd,
@@ -227,7 +227,7 @@ describe.runIf(Boolean(process.versions.bun) && process.platform !== "win32" && 
     });
 
     it("drains on kill despite consumer re-pauses", async ({ signal }) => {
-      const cwd = tempDirs.make("o-bun-pty-kill-");
+      const cwd = tempDirs.make("aurotrone-bun-pty-kill-");
       const payload = path.join(cwd, "payload");
       fs.writeFileSync(payload, "x".repeat(4 * 1024 * 1024));
       const { handle, observed, exited, waitForOutput } = await start([payload], {

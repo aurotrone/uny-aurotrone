@@ -44,13 +44,13 @@ it(
   "loads an initial plugin dependency graph while foreground work continues, then runs its tool",
   { timeout: 120_000 },
   async ({ signal }) => {
-    const home = tempDirs.make("o-initial-plugin-");
-    const stateDir = path.join(home, ".o");
+    const home = tempDirs.make("aurotrone-initial-plugin-");
+    const stateDir = path.join(home, ".aurotrone");
     const workspaceDir = path.join(home, "workspace");
     const bundledPluginsDir = path.join(home, "empty-bundled");
     const pluginRoot = path.join(home, "initial-probe");
     const dependency = path.join(pluginRoot, "node_modules", "initial-dependency");
-    const configPath = path.join(stateDir, "o.json");
+    const configPath = path.join(stateDir, "aurotrone.json");
     await Promise.all(
       [stateDir, workspaceDir, bundledPluginsDir, dependency].map((dir) =>
         fs.mkdir(dir, { recursive: true, mode: 0o700 }),
@@ -67,7 +67,7 @@ it(
         }),
       ),
       fs.writeFile(
-        path.join(pluginRoot, "o.plugin.json"),
+        path.join(pluginRoot, "aurotrone.plugin.json"),
         JSON.stringify({
           id: "initial-probe",
           contracts: { tools: ["initial_probe"] },

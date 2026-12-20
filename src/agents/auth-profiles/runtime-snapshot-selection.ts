@@ -1,8 +1,8 @@
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { readAgentDatabaseReadAdmissionRefusal } from "../../state/agent-database-admission.js";
-import { isSameOAgentDatabasePath } from "../../state/o-agent-db.paths.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { isSameAurotroneAgentDatabasePath } from "../../state/aurotrone-agent-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { cloneAuthProfileStore } from "./clone.js";
 import { reportCommittedInlineAuthFailure } from "./constants.js";
 import { observeCachedCanonicalAuthProfileCredentials } from "./credential-observation.js";
@@ -237,7 +237,7 @@ export function createRuntimeAuthProfileSnapshotSelection(
     resolveInheritedAuthDir: () => string | undefined,
     env: NodeJS.ProcessEnv,
   ): () => RuntimeAuthProfileStore | undefined {
-    const stateKey = resolveOStateSqlitePath(env);
+    const stateKey = resolveAurotroneStateSqlitePath(env);
     const ownershipKey = path.resolve(stateKey);
     let requestedKey: string | undefined;
     let agentId: string | undefined;
@@ -267,7 +267,7 @@ export function createRuntimeAuthProfileSnapshotSelection(
     if (agentId !== undefined) {
       const refusal = readAgentDatabaseReadAdmissionRefusal(agentId, { env });
       if (
-        refusal?.paths.some((pathname) => isSameOAgentDatabasePath(pathname, requestedKey))
+        refusal?.paths.some((pathname) => isSameAurotroneAgentDatabasePath(pathname, requestedKey))
       ) {
         return undefined;
       }

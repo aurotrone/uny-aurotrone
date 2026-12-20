@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import { expect, it } from "vitest";
 import { captureRuntimeConfigAsyncReader } from "../config/io.js";
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { resolveAttemptWorkspaceSandbox } from "./workspace-sandbox.js";
 import { ManagedWorktreeService } from "./worktrees/service.js";
 import {
@@ -14,7 +14,7 @@ import {
 it.each(["subagent", "manual", "owner-mismatch"])(
   "refuses a turn until explicit worktree restoration (%s)",
   async (scenario) => {
-    await withOTestState({ label: "worktree-next-turn" }, async (state) => {
+    await withAurotroneTestState({ label: "worktree-next-turn" }, async (state) => {
       await captureRuntimeConfigAsyncReader()();
       const repoRoot = await initializeManagedWorktreeTestRepository(state.root);
       const sessionKey = scenario === "subagent" ? "agent:main:subagent:child" : "agent:main:task";

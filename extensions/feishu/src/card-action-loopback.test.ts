@@ -1,22 +1,22 @@
 import path from "node:path";
 import { buffer } from "node:stream/consumers";
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
 import {
   createEmptyPluginRegistry,
   createPluginRuntimeMock,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "o/plugin-sdk/channel-test-helpers";
+} from "aurotrone/plugin-sdk/channel-test-helpers";
 import {
   isControlCommandMessage,
   shouldComputeCommandAuthorized,
-} from "o/plugin-sdk/command-detection";
-import * as bindingRuntime from "o/plugin-sdk/conversation-binding-runtime";
-import { createInteractiveConversationBindingHelpers } from "o/plugin-sdk/plugin-runtime";
-import { resetPluginStateStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
-import { createRuntimeEnv } from "o/plugin-sdk/plugin-test-runtime";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker, withServer } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/command-detection";
+import * as bindingRuntime from "aurotrone/plugin-sdk/conversation-binding-runtime";
+import { createInteractiveConversationBindingHelpers } from "aurotrone/plugin-sdk/plugin-runtime";
+import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { createRuntimeEnv } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker, withServer } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { AurotroneConfig } from "../runtime-api.js";
 import { createConfiguredFeishuRoute, createFeishuTestConfig } from "./bot.test-support.js";
@@ -40,7 +40,7 @@ beforeEach(() => {
 });
 afterEach(async () => {
   vi.restoreAllMocks();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   resetPluginStateStoreForTests();
   resetPluginRuntimeStateForTest();
   vi.unstubAllEnvs();
@@ -111,7 +111,7 @@ it.each([false, true])(
         expect(environment.log.mock.calls.flat().join("\n")).not.toContain(
           "persistent state error",
         );
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
         cardActionReplayGuard.clearMemory();
         await expect(click()).resolves.toBeUndefined();
         expect(await helpers.getCurrentConversationBinding()).toEqual(binding);

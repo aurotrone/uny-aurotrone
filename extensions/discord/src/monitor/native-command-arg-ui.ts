@@ -13,8 +13,8 @@ import {
   type ChatCommandDefinition,
   type CommandArgDefinition,
   type CommandArgs,
-} from "o/plugin-sdk/command-auth-native";
-import { chunkItems } from "o/plugin-sdk/text-chunking";
+} from "aurotrone/plugin-sdk/command-auth-native";
+import { chunkItems } from "aurotrone/plugin-sdk/text-chunking";
 import { decodeCustomIdComponent, encodeCustomIdComponent } from "../custom-id-codec.js";
 import type { BaseMessageInteractiveComponent, ComponentData } from "../internal/discord.js";
 import { resolveDiscordSlashCommandConfig } from "./commands.js";

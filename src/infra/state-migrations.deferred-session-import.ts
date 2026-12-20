@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
-import type { DB } from "../state/o-state-db.generated.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
 import { sha256Hex } from "./crypto-digest.js";
 import { DeferredPluginSessionImportSchema } from "./deferred-plugin-session-import-schema.js";
 import { databaseIdentity } from "./deferred-plugin-session-source-read.js";
@@ -33,7 +33,7 @@ export function supersedeDeferredPluginSessionImport(params: {
   env: NodeJS.ProcessEnv;
 }): void {
   const { receipt } = params;
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     ({ db }) => {
       if (
         !isDeepStrictEqual(

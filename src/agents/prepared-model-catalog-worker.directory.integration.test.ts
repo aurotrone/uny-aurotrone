@@ -26,7 +26,7 @@ import { usePreparedCatalogWorkerFixtures } from "./test-helpers/prepared-model-
 const { makeTempDir, retireAfterTest } = usePreparedCatalogWorkerFixtures();
 
 it.each(["Gateway", "standalone"])("%s isolates and releases custom directories", async (owner) => {
-  vi.stubEnv("CODEX_HOME", makeTempDir("o-directory-empty-codex-"));
+  vi.stubEnv("CODEX_HOME", makeTempDir("aurotrone-directory-empty-codex-"));
   const fixture = await createCatalogFixture(makeTempDir, 0);
   vi.stubEnv("TSLOG_SOURCE_MAPS", undefined);
   applyLoggingConfig(undefined);
@@ -53,7 +53,7 @@ module.exports = { id: ${JSON.stringify(pluginId)}, register(api) {
       } },
     });
 } };`,
-    "o.plugin.json": {
+    "aurotrone.plugin.json": {
       id: pluginId,
       providers: [PROVIDER_ID],
       providerCatalogEntry: "./index.cjs",

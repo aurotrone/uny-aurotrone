@@ -2,7 +2,7 @@ import { expectDefined } from "@aurotrone/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { getInternalToolExecutionPreparer } from "../../../../packages/agent-core/src/internal-hooks.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../../../config/io.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { setActivePluginRegistry } from "../../../plugins/runtime.js";
 import { getPluginToolMeta, setPluginToolMeta } from "../../../plugins/tool-metadata.js";
 import {
@@ -30,7 +30,7 @@ import { prepareEmbeddedAttemptToolBase } from "./attempt-tool-prepare.js";
 import type { EmbeddedRunAttemptInternalParams } from "./internal-params.js";
 
 const pluginToolAllowlists: Array<string[] | undefined> = [];
-vi.mock("../../o-plugin-tools.js", async (importOriginal) => {
+vi.mock("../../aurotrone-plugin-tools.js", async (importOriginal) => {
   const pluginTools = (params?: { options?: { pluginToolAllowlist?: string[] } }) => {
     pluginToolAllowlists.push(params?.options?.pluginToolAllowlist);
     const tool = createStubTool("world__calendar_list");
@@ -47,9 +47,9 @@ vi.mock("../../o-plugin-tools.js", async (importOriginal) => {
     return [tool];
   };
   return {
-    ...(await importOriginal<typeof import("../../o-plugin-tools.js")>()),
-    resolveOPluginToolsForOptions: pluginTools,
-    resolveOPluginToolsForOptionsAsync: async (params: {
+    ...(await importOriginal<typeof import("../../aurotrone-plugin-tools.js")>()),
+    resolveAurotronePluginToolsForOptions: pluginTools,
+    resolveAurotronePluginToolsForOptionsAsync: async (params: {
       options?: { pluginToolAllowlist?: string[] };
     }) => pluginTools(params),
   };
@@ -69,7 +69,7 @@ vi.mock("../../computer-use-node-capabilities.js", async (importOriginal) => ({
   },
 }));
 
-const baseConfig: OConfig = {
+const baseConfig: AurotroneConfig = {
   agents: { entries: { main: {} } },
   tools: {
     profile: "coding",
@@ -83,7 +83,7 @@ const toolsAllow = ["read", "group:web", "sessions_*", "message"];
 
 async function prepareTools(
   overrides: Partial<EmbeddedRunAttemptInternalParams>,
-  config: OConfig = baseConfig,
+  config: AurotroneConfig = baseConfig,
   dispatchTool?: string,
   cellCode?: string,
 ) {
@@ -113,7 +113,7 @@ async function prepareTools(
   } as EmbeddedRunAttemptInternalParams;
   const result = await prepareEmbeddedAttemptToolBase({
     attempt,
-    agentDir: "/tmp/o-scheduled-tools-allow-agent",
+    agentDir: "/tmp/aurotrone-scheduled-tools-allow-agent",
     setup: createAttemptSetupFixture({ sandboxSessionKey: sessionKey }),
     markCoreToolStage: () => {},
     onYield: async () => {},
@@ -128,7 +128,7 @@ async function prepareTools(
   resources.defer(() => result.releaseTools("test-complete"));
   const setup = createAttemptSetupFixture({ sandboxSessionKey: sessionKey });
   const bundle = await prepareEmbeddedAttemptBundleTools({
-    agentDir: "/tmp/o-scheduled-tools-allow-agent",
+    agentDir: "/tmp/aurotrone-scheduled-tools-allow-agent",
     attempt,
     setup,
     isRawModelRun: false,
@@ -242,7 +242,7 @@ function placeholderArgs(schema: unknown): unknown {
       ? false
       : type === "array"
         ? []
-        : "/nonexistent/o-scheduled-tools-allow";
+        : "/nonexistent/aurotrone-scheduled-tools-allow";
 }
 
 async function executes(tool: AnyAgentTool): Promise<boolean> {
@@ -352,7 +352,7 @@ it("still fails a scheduled run whose allowlist matches no tool", async () => {
   expect(run.emptyAllowlistError).toContain("runtime toolsAllow: query_db");
 });
 
-const guestConfig: OConfig = {
+const guestConfig: AurotroneConfig = {
   ...baseConfig,
   tools: {
     ...baseConfig.tools,
@@ -473,7 +473,7 @@ const guestGroup = {
   senderId: "guest",
   senderIsOwner: false,
 } as const;
-const withSenderPolicy = (policy: Record<string, unknown>): OConfig => ({
+const withSenderPolicy = (policy: Record<string, unknown>): AurotroneConfig => ({
   ...baseConfig,
   tools: { ...baseConfig.tools, toolsBySender: { "id:guest": policy } },
 });
@@ -537,7 +537,7 @@ it("keeps a sender's optional-plugin grant when building the fixed listing", asy
   pluginToolAllowlists.length = 0;
   await prepareTools(guestGroup, withSenderPolicy({ allow: ["diffs"] }));
   expect(pluginToolAllowlists.at(-1)).toEqual(
-    expect.arrayContaining(["diffs", "__o_default_plugin_tools__"]),
+    expect.arrayContaining(["diffs", "__aurotrone_default_plugin_tools__"]),
   );
 });
 

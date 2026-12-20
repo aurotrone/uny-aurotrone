@@ -6,7 +6,7 @@ metadata:
   sources:
     - uri: https://github.com/aurotrone/aurotrone/blob/28093c2ab78246e82ffa5c3c2423e07d158fc16b/extensions/qwen/index.ts#L219-L224
       revision: 28093c2ab78246e82ffa5c3c2423e07d158fc16b
-extends: o/base
+extends: aurotrone/base
 appliesTo:
   providers: [qwen-token-plan]
   classes: ["aurotrone:qwen-token-plan-thinking-only"]

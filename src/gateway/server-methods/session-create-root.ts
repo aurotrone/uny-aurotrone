@@ -14,7 +14,7 @@ import {
 import { resolveAgentWorkspaceDir } from "../../agents/agent-scope.js";
 import { resolveSandboxRuntimeStatus } from "../../agents/sandbox/runtime-status.js";
 import type { InternalSessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { isPathInside } from "../../infra/path-guards.js";
 import { ADMIN_SCOPE } from "../method-scopes.js";
@@ -29,7 +29,7 @@ type PreparedSessionCreateRoot = {
 };
 
 export async function prepareSessionCreateRequestedCwd(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   requestedCwd?: string;
   requestedExecNode?: string;
   permissionMode?: SessionsCreateParams["permissionMode"];
@@ -64,7 +64,7 @@ export async function prepareSessionCreateRequestedCwd(params: {
 }
 
 export async function prepareSessionCreateFilesystemRoot(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   requestedExecNode?: string;
   requestedProjectId?: string;
   enforceSandboxContainment: boolean;
@@ -130,7 +130,7 @@ export function resolveSessionCreateRootParameters(
 }
 
 export async function prepareSessionForkFilesystemRoot(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   parent: InternalSessionEntry;
   targetAgentId: string;
   sessionKey: string;

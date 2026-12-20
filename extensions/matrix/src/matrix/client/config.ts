@@ -2,17 +2,17 @@ import {
   DEFAULT_ACCOUNT_ID,
   normalizeAccountId,
   normalizeOptionalAccountId,
-} from "o/plugin-sdk/account-id";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import { resolveOptionalIntegerOption } from "o/plugin-sdk/number-runtime";
-import { requireRuntimeConfig } from "o/plugin-sdk/plugin-config-runtime";
+} from "aurotrone/plugin-sdk/account-id";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { resolveOptionalIntegerOption } from "aurotrone/plugin-sdk/number-runtime";
+import { requireRuntimeConfig } from "aurotrone/plugin-sdk/plugin-config-runtime";
 import {
   coerceSecretRef,
   isBuiltInDefaultSecretProviderRef,
   normalizeResolvedSecretInputString,
-} from "o/plugin-sdk/secret-input";
-import type { PinnedDispatcherPolicy } from "o/plugin-sdk/ssrf-dispatcher";
-import { ssrfPolicyFromDangerouslyAllowPrivateNetwork } from "o/plugin-sdk/ssrf-runtime";
+} from "aurotrone/plugin-sdk/secret-input";
+import type { PinnedDispatcherPolicy } from "aurotrone/plugin-sdk/ssrf-dispatcher";
+import { ssrfPolicyFromDangerouslyAllowPrivateNetwork } from "aurotrone/plugin-sdk/ssrf-runtime";
 import {
   requiresExplicitMatrixDefaultAccount,
   resolveMatrixDefaultOrOnlyAccountId,
@@ -47,7 +47,7 @@ const loadMatrixCredentialsWriteRuntime = createLazyRuntimeModule(
 );
 
 const loadMatrixSecretInputDeps = createLazyRuntimeModule(
-  () => import("o/plugin-sdk/secret-input-runtime"),
+  () => import("aurotrone/plugin-sdk/secret-input-runtime"),
 );
 
 function credentialsMatchBackfillAuthLineage(params: {

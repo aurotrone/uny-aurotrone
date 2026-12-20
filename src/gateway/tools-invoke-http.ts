@@ -87,13 +87,13 @@ export async function handleToolsInvokeHttpRequest(
     const body = (bodyUnknown ?? {}) as ToolsInvokeInput;
 
     const messageChannel = normalizeMessageChannel(
-      getHeader(req, "x-o-message-channel") ?? "",
+      getHeader(req, "x-aurotrone-message-channel") ?? "",
     );
-    const accountId = normalizeOptionalString(getHeader(req, "x-o-account-id"));
-    const agentTo = normalizeOptionalString(getHeader(req, "x-o-message-to"));
-    const agentThreadId = normalizeOptionalString(getHeader(req, "x-o-thread-id"));
+    const accountId = normalizeOptionalString(getHeader(req, "x-aurotrone-account-id"));
+    const agentTo = normalizeOptionalString(getHeader(req, "x-aurotrone-message-to"));
+    const agentThreadId = normalizeOptionalString(getHeader(req, "x-aurotrone-thread-id"));
     const context = opts.resolveGatewayContext?.();
-    if ((requestAuth.authenticatedUserProfile || requestAuth.oIdPrincipal) && !context) {
+    if ((requestAuth.authenticatedUserProfile || requestAuth.aurotroneIdPrincipal) && !context) {
       sendJson(res, 503, {
         error: { message: "Gateway context is unavailable; retry shortly.", type: "unavailable" },
       });
@@ -102,7 +102,7 @@ export async function handleToolsInvokeHttpRequest(
     const principal = {
       authenticatedUserProfile: requestAuth.authenticatedUserProfile,
       operatorRoleActor: requestAuth.operatorRoleActor,
-      oIdPrincipal: requestAuth.oIdPrincipal,
+      aurotroneIdPrincipal: requestAuth.aurotroneIdPrincipal,
       operatorAccessAuthority,
     };
     const admitted = context
@@ -140,7 +140,7 @@ export async function handleToolsInvokeHttpRequest(
           agentThreadId,
           authenticatedUserProfile: requestAuth.authenticatedUserProfile,
           operatorRoleActor: requestAuth.operatorRoleActor,
-          oIdPrincipal: requestAuth.oIdPrincipal,
+          aurotroneIdPrincipal: requestAuth.aurotroneIdPrincipal,
           operatorScopes: client.connect.scopes,
           senderIsOwner: authority?.grant.owner,
           conversationReadOrigin: "direct-operator",

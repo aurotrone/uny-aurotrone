@@ -20,7 +20,7 @@ import {
   loadSessionEntryReadOnly,
   readSessionTranscriptWatermark,
 } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { setGatewayPluginMetadataSnapshot } from "../plugins/current-plugin-metadata-snapshot.js";
 import { resetPluginLoaderTestStateForTest } from "../plugins/loader.test-fixtures.js";
 import * as pluginCaches from "../plugins/plugin-cache.js";
@@ -144,7 +144,7 @@ it("recaps a run that ended inside a plugin inventory a reload retired", async (
     response.end(completionChunk(`Recap ${requests}.`, model.id));
   });
   const modelRef = `${fixture.providerId}/${model.id}`;
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: { defaults: { workspace, model: modelRef, utilityModel: modelRef } },
     ...configFor(fixture.providerId, server.baseUrl, {
       api: "openai-completions",
@@ -170,7 +170,7 @@ it("recaps a run that ended inside a plugin inventory a reload retired", async (
   });
   try {
     await withEnvAsync(env, async () => {
-      const publish = async (config: OConfig) => {
+      const publish = async (config: AurotroneConfig) => {
         const cache = pluginCaches.createPluginCache();
         const metadataScope = { config, workspaceDir: workspace };
         const metadata = pluginCaches.withPluginCache(cache, () =>

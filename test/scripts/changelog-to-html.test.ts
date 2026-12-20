@@ -10,7 +10,7 @@ const footer =
   '<p><a href="https://github.com/aurotrone/aurotrone/blob/main/CHANGELOG.md">View full changelog</a></p>';
 
 function render(section: string) {
-  const root = tempDirs.make("o-changelog-html-");
+  const root = tempDirs.make("aurotrone-changelog-html-");
   const file = path.join(root, "CHANGELOG.md");
   writeFixtureFiles(root, { "CHANGELOG.md": section });
   return renderFile(file);
@@ -32,7 +32,7 @@ function expectHtml(result: ReturnType<typeof renderFile>, content: string) {
 it.each(["index", "entry"])(
   "renders a docs mirror through its %s with one release heading",
   (route) => {
-    const rootDir = tempDirs.make("o-changelog-html-mirror-");
+    const rootDir = tempDirs.make("aurotrone-changelog-html-mirror-");
     const metadata = {
       version,
       sources: [`docs/releases/${version}.md`],
@@ -40,8 +40,8 @@ it.each(["index", "entry"])(
     };
     writeFixtureFiles(rootDir, {
       "CHANGELOG.md": "# Changelog\n",
-      [`CHANGELOG.md${version}.md`]: `## ${version}\n\n### Complete contribution record\n\nFrozen record.\n`,
-      [`CHANGELOG/${version}.md`]: `<!-- o-docs-mirror-v1 ${JSON.stringify(metadata)} -->\n\n## ${version}\n\n### Release notes\n\n- Current release.\n`,
+      [`CHANGELOG/records/${version}.md`]: `## ${version}\n\n### Complete contribution record\n\nFrozen record.\n`,
+      [`CHANGELOG/${version}.md`]: `<!-- aurotrone-docs-mirror-v1 ${JSON.stringify(metadata)} -->\n\n## ${version}\n\n### Release notes\n\n- Current release.\n`,
     });
     const result = renderFile(
       path.join(rootDir, route === "index" ? "CHANGELOG.md" : `CHANGELOG/${version}.md`),

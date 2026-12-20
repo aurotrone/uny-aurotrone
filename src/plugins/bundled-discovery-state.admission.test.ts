@@ -15,12 +15,12 @@ const reads = vi.hoisted(() => ({
   metadata: vi.fn(),
 }));
 
-vi.mock("../state/o-state-db-readonly.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../state/o-state-db-readonly.js")>()),
-  getActiveOStateDatabaseReadSnapshot: reads.snapshot,
-  getActiveOStateDatabaseReadSnapshotAsync: reads.snapshotAsync,
+vi.mock("../state/aurotrone-state-db-readonly.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../state/aurotrone-state-db-readonly.js")>()),
+  getActiveAurotroneStateDatabaseReadSnapshot: reads.snapshot,
+  getActiveAurotroneStateDatabaseReadSnapshotAsync: reads.snapshotAsync,
   isArtifactPreservingStateRead: () => true,
-  executeExistingOStateRead: reads.metadata,
+  executeExistingAurotroneStateRead: reads.metadata,
   withArtifactPreservingStateReads: <T>(read: () => T): T => read(),
 }));
 vi.mock("../state/config-machine-state.js", () => ({ readConfigMachineState: reads.mode }));

@@ -5,8 +5,8 @@ import { listSessionEntriesReadOnly } from "../../../config/sessions/session-acc
 import { replaceSessionEntrySync } from "../../../config/sessions/session-accessor.sqlite-entry.js";
 import { applySessionEntryExactReplacements } from "../../../config/sessions/session-accessor.sqlite-replacement-projection.js";
 import { resolvePhysicalSessionStorePath } from "../../../config/sessions/session-store-path.js";
-import { runOAgentWriteTransaction } from "../../../state/o-agent-db.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { runAurotroneAgentWriteTransaction } from "../../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { createSubagentRunRecord } from "../../subagent-test-fixtures.test-helpers.js";
 import { buildActiveSubagentRuntimeContext } from "./subagent-active-context.js";
 import { buildControlledSubagentRunsReadContext } from "./subagent-control-scope.js";
@@ -71,7 +71,7 @@ vi.mock("../../../config/sessions/session-accessor.sqlite-status.js", async (loa
 it.runIf(process.env.AUROTRONE_ENTRY_RELOAD_BENCH === "1")(
   "profiles admission and active-child context across a 5,000-session write workload",
   async () => {
-    await withOTestState(
+    await withAurotroneTestState(
       { scenario: "minimal", env: { AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" } },
       async () => {
         const rows = 5_000;
@@ -89,7 +89,7 @@ it.runIf(process.env.AUROTRONE_ENTRY_RELOAD_BENCH === "1")(
         const parseJson = JSON.parse;
         subagentRuns.clear();
         clearSubagentRunsReadCacheForTest();
-        runOAgentWriteTransaction(
+        runAurotroneAgentWriteTransaction(
           () => {
             for (let index = 0; index < rows; index++) {
               replaceSessionEntrySync(

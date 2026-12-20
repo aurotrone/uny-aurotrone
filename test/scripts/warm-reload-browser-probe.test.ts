@@ -129,12 +129,12 @@ it("preserves complete row and Details coverage while traversing overlapping mut
 
   for (const id of ["row-text", "nested-text", "row-tail"]) {
     expect(wrapper.querySelector(`#${id}`)?.getAttribute("elementtiming"), id).toBe(
-      "o-transcript",
+      "aurotrone-transcript",
     );
   }
   for (const id of ["details-text", "details-nested", "details-tail"]) {
     expect(wrapper.querySelector(`#${id}`)?.getAttribute("elementtiming"), id).toBe(
-      "o-details",
+      "aurotrone-details",
     );
   }
   expect(wrapper.querySelector("#existing")?.getAttribute("elementtiming")).toBe(
@@ -159,7 +159,7 @@ it("annotates every giant-row leaf and later character data without changing fir
   pending.append(text);
   await flush();
   for (const paragraph of document.querySelectorAll(".chat-virtual-row p")) {
-    expect(paragraph.getAttribute("elementtiming"), paragraph.id).toBe("o-transcript");
+    expect(paragraph.getAttribute("elementtiming"), paragraph.id).toBe("aurotrone-transcript");
   }
   expect(pending.hasAttribute("elementtiming")).toBe(false);
   const tail = document.querySelector("#line-63")!;
@@ -176,8 +176,8 @@ it("annotates every giant-row leaf and later character data without changing fir
   replacement.textContent = "Replacement leaf";
   tail.replaceChildren(replacement);
   await flush();
-  expect(pending.getAttribute("elementtiming")).toBe("o-transcript");
-  expect(replacement.getAttribute("elementtiming")).toBe("o-transcript");
+  expect(pending.getAttribute("elementtiming")).toBe("aurotrone-transcript");
+  expect(replacement.getAttribute("elementtiming")).toBe("aurotrone-transcript");
   paint(replacement, 200);
   expect(probe).toMatchObject({ firstPaintedRowsMs: 100, firstDetailsPaintMs: 120 });
 });

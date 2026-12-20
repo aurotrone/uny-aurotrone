@@ -14,7 +14,7 @@ describe("bundled memory add-on presentation", () => {
       const manifest = JSON.parse(
         readFileSync(
           new URL(
-            path.replace("control-ui.presentation.json", "o.plugin.json"),
+            path.replace("control-ui.presentation.json", "aurotrone.plugin.json"),
             import.meta.url,
           ),
           "utf8",

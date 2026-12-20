@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import JSON5 from "json5";
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { captureEnv, deleteTestEnvValue, setTestEnvValue } from "../test-utils/env.js";
 import {
   createTestRuntime,
@@ -49,7 +49,7 @@ function sourceMismatchConfig(
       secrets: {
         ...(options.defaults ? { defaults: { env: "shared" } } : {}),
         providers: {
-          shared: { source: "file", path: "/tmp/o-unused-secrets.json", mode: "json" },
+          shared: { source: "file", path: "/tmp/aurotrone-unused-secrets.json", mode: "json" },
         },
       },
     },
@@ -160,7 +160,7 @@ describe("config cli secrets integration", () => {
       const gateway = { mode: "local", port: 18789, auth: { mode: "token", token } };
       await withConfig(JSON.stringify({ gateway }), async ({ configPath }) => {
         await run("get", "gateway", "--json");
-        const displayed = JSON.parse(logs.at(-1)!) as NonNullable<OConfig["gateway"]>;
+        const displayed = JSON.parse(logs.at(-1)!) as NonNullable<AurotroneConfig["gateway"]>;
         expect(displayed.auth?.token).toEqual(redactedToken);
 
         await set("gateway", JSON.stringify({ ...displayed, port: 19002 }), "--strict-json");
@@ -394,7 +394,7 @@ describe("config cli secrets integration", () => {
   });
 
   it("skips exec provider execution during dry-run by default", async () => {
-    await withExecDryRunConfigHarness("o-config-cli-int-exec-skip-", async (params) => {
+    await withExecDryRunConfigHarness("aurotrone-config-cli-int-exec-skip-", async (params) => {
       const before = read(params.configPath);
       await runConfigSet({
         cliOptions: {

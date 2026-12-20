@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { SkillStatusEntry, SkillStatusReport } from "../skills/discovery/status.js";
 
 export function collectUnavailableAgentSkills(report: SkillStatusReport): SkillStatusEntry[] {
@@ -29,9 +29,9 @@ export function formatMissingSkillSummary(skill: SkillStatusEntry): string {
 }
 
 export function disableUnavailableSkillsInConfig(
-  config: OConfig,
+  config: AurotroneConfig,
   skills: readonly SkillStatusEntry[],
-): OConfig {
+): AurotroneConfig {
   if (skills.length === 0) {
     return config;
   }

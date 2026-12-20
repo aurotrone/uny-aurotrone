@@ -5,11 +5,11 @@ import { assertSqliteIntegrity } from "../infra/sqlite-integrity.js";
 import { withVerifiedUpdateRecoveryBackup } from "../infra/update-recovery-backup-reader.js";
 import type { UpdateRecoveryBaselineRef } from "../infra/update-recovery-baseline-capture.js";
 import { resolveCapturedRegistryPath } from "../infra/update-recovery-path.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/o-agent-db-contract.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
 import {
-  captureOMigrationWitness,
-  assertOMigrationWitnessPreserved,
-} from "../state/o-migration-witness.js";
+  captureAurotroneMigrationWitness,
+  assertAurotroneMigrationWitnessPreserved,
+} from "../state/aurotrone-migration-witness.js";
 import type { UpdateRecoveryBackupManifest } from "./backup-verify-manifest.js";
 
 type Entry = UpdateRecoveryBackupManifest["entries"][number];
@@ -19,7 +19,7 @@ function readWitness(
   ref: UpdateRecoveryBaselineRef,
   entry: Entry,
   owner?: DatabaseOwner,
-  registry?: Parameters<typeof captureOMigrationWitness>[2],
+  registry?: Parameters<typeof captureAurotroneMigrationWitness>[2],
 ) {
   if (entry.kind !== "file" || !entry.sqlite) {
     throw new Error(`Preservation requires a captured SQLite payload: ${entry.sourcePath}`);
@@ -30,7 +30,7 @@ function readWitness(
     // sqlite-allow-raw: disable schema-defined functions while inspecting an immutable backup.
     db.exec("PRAGMA trusted_schema = OFF;");
     assertSqliteIntegrity(db, entry.sourcePath);
-    return captureOMigrationWitness(db, owner, registry);
+    return captureAurotroneMigrationWitness(db, owner, registry);
   } finally {
     db.close();
   }
@@ -118,7 +118,7 @@ export async function inspectDoctorMigrationPreservation(params: {
         }
         const beforeWitness = readWitness(params.original, entry, owner);
         const afterWitness = readWitness(params.candidate, after, owner);
-        assertOMigrationWitnessPreserved(beforeWitness, afterWitness);
+        assertAurotroneMigrationWitnessPreserved(beforeWitness, afterWitness);
         agentPairs.set(entry.sourcePath, { before: beforeWitness, after: afterWitness });
         if (afterWitness.schemaVersion === AUROTRONE_AGENT_SCHEMA_VERSION) {
           migratingAgents.push({
@@ -184,7 +184,7 @@ export async function inspectDoctorMigrationPreservation(params: {
                   }
                 : undefined,
             );
-          const result = assertOMigrationWitnessPreserved(beforeWitness, afterWitness);
+          const result = assertAurotroneMigrationWitnessPreserved(beforeWitness, afterWitness);
           for (const warning of result.warnings) {
             warnings.add(`${entry.sourcePath}: ${warning}`);
           }
@@ -207,7 +207,7 @@ export async function inspectDoctorMigrationPreservation(params: {
         }
       }
       return {
-        schema: "o.migration-preservation.v1" as const,
+        schema: "aurotrone.migration-preservation.v1" as const,
         status: warnings.size ? ("preserved-with-warnings" as const) : ("preserved" as const),
         original: params.original,
         candidate: params.candidate,

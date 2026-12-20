@@ -22,7 +22,7 @@
   width: 40px;
   height: 40px;
   overflow: hidden;
-  border-radius: calc(10px * var(--o-corner-radius-scale));
+  border-radius: calc(10px * var(--aurotrone-corner-radius-scale));
   background: color-mix(in srgb, var(--text) 4.5%, transparent);
   color: var(--muted-strong);
   font-size: 24px;
@@ -70,7 +70,7 @@
   min-height: 60px;
   padding: 0 18px 0 14px;
   border: 0;
-  border-radius: calc(16px * var(--o-corner-radius-scale));
+  border-radius: calc(16px * var(--aurotrone-corner-radius-scale));
   background: var(--card);
   box-shadow:
     0 0 0 1px color-mix(in srgb, var(--text) 6%, transparent),

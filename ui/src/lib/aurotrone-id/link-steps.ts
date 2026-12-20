@@ -1,4 +1,4 @@
-import type { OIdPublication } from "./types.ts";
+import type { AurotroneIdPublication } from "./types.ts";
 
 export const LINK_STEPS = ["sign", "pin", "reserve", "relay"] as const;
 export type LinkStep = (typeof LINK_STEPS)[number];
@@ -12,11 +12,11 @@ export type LinkStepState =
 
 type LinkStepActions = {
   sign: () => Promise<void>;
-  commit: () => Promise<OIdPublication | null>;
+  commit: () => Promise<AurotroneIdPublication | null>;
 };
 
 type LinkStepMessages = {
-  notPublished: (publication: OIdPublication | null) => string;
+  notPublished: (publication: AurotroneIdPublication | null) => string;
 };
 
 const RELAY_CHECK_INTERVAL_MS = 2_000;
@@ -33,7 +33,7 @@ export async function runLinkSteps(
   actions: LinkStepActions,
   messages: LinkStepMessages,
   report: (step: LinkStep, state: LinkStepState) => void,
-): Promise<OIdPublication | null> {
+): Promise<AurotroneIdPublication | null> {
   const required = async <T>(step: LinkStep, action: () => Promise<T>): Promise<T> => {
     report(step, { state: "running" });
     try {

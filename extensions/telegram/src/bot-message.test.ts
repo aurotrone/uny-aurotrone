@@ -1,6 +1,6 @@
 import { expectDefined } from "@aurotrone/normalization-core";
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { TelegramMediaRef } from "./bot-message-context.js";
 import { createTelegramMessageProcessor } from "./bot-message.js";
@@ -19,9 +19,9 @@ const detachedWork = vi.hoisted(() => {
   return { tasks, run: vi.fn<(run: () => Promise<unknown>) => Promise<unknown>>() };
 });
 
-vi.mock("o/plugin-sdk/webhook-request-guards", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/webhook-request-guards", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("o/plugin-sdk/webhook-request-guards")>();
+    await importOriginal<typeof import("aurotrone/plugin-sdk/webhook-request-guards")>();
   return {
     ...actual,
     runDetachedWebhookWork: detachedWork.run.mockImplementation((run) => {
@@ -38,8 +38,8 @@ function requireInvocationOrder(mock: { invocationCallOrder: number[] }, context
   return expectDefined(mock.invocationCallOrder[0], context);
 }
 
-vi.mock("o/plugin-sdk/runtime-env", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/runtime-env")>()),
+vi.mock("aurotrone/plugin-sdk/runtime-env", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-env")>()),
   computeBackoff: vi.fn((_policy: unknown, attempt: number) => attempt),
   danger: (message: string) => message,
   logVerbose: verboseLog,
@@ -144,7 +144,7 @@ describe("telegram bot message processor", () => {
         ChatType: "direct",
         RawBody: "hello there",
       },
-      primaryCtx: { me: { username: "o_bot" } },
+      primaryCtx: { me: { username: "aurotrone_bot" } },
       route: { sessionKey: "agent:main:main" },
       sendTyping: vi.fn().mockResolvedValue(undefined),
       ...context,

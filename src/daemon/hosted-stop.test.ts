@@ -16,12 +16,12 @@ vi.mock("./launchd-runtime.js", () => ({
 }));
 
 const noop = () => {};
-const unit = "o-test.service";
+const unit = "aurotrone-test.service";
 const systemctl = vi.mocked(execSystemctl);
 const readFile = vi.mocked(fs.readFile);
 const executor = vi.mocked(prepareHostedStopExecutor);
 const platform = Object.getOwnPropertyDescriptor(process, "platform")!;
-let cgroup = "/system.slice/o-test.service";
+let cgroup = "/system.slice/aurotrone-test.service";
 let subgroup = "";
 const executorPid = 4321;
 const execute = vi.fn<Awaited<ReturnType<typeof prepareHostedStopExecutor>>["execute"]>();
@@ -56,10 +56,10 @@ beforeEach(() => {
   vi.resetAllMocks();
   dispose.mockResolvedValue(undefined);
   processOwner.supervisor = "systemd";
-  cgroup = "/system.slice/o-test.service";
+  cgroup = "/system.slice/aurotrone-test.service";
   subgroup = "";
   vi.stubEnv("AUROTRONE_SUPERVISOR_MODE", undefined);
-  vi.stubEnv("AUROTRONE_LAUNCHD_LABEL", "ai.o.test");
+  vi.stubEnv("AUROTRONE_LAUNCHD_LABEL", "ai.aurotrone.test");
   Object.defineProperty(process, "platform", { ...platform, value: "linux" });
   systemctl.mockImplementation(async () => identityResult());
   readFile.mockImplementation(async () => `0::${cgroup}${subgroup}\n`);
@@ -113,7 +113,7 @@ async function expectScopeStop(scope: "--user" | "--system") {
 it.skipIf(typeof process.getuid !== "function").each(["", "/gateway"])(
   "keeps a user service with subgroup %s on its exact user manager",
   async (leaf) => {
-    cgroup = `/user.slice/user-${process.getuid!()}.slice/user@${process.getuid!()}.service/app.slice/o-test.service`;
+    cgroup = `/user.slice/user-${process.getuid!()}.slice/user@${process.getuid!()}.service/app.slice/aurotrone-test.service`;
     subgroup = leaf;
     await expectScopeStop("--user");
   },
@@ -260,7 +260,7 @@ it.each([true, false])("checks the exact macOS job before bootout (owned=%s)", a
   }
   const stop = await prepare();
   expectPartialCall(prepareHostedStopExecutor, {
-    command: ["/bin/launchctl", "bootout", "gui/501/ai.o.test"],
+    command: ["/bin/launchctl", "bootout", "gui/501/ai.aurotrone.test"],
   });
   expect(execute).not.toHaveBeenCalled();
   await expect(stop.execute(noop)).resolves.toEqual({ outcome: "accepted" });

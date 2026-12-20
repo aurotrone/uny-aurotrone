@@ -6,7 +6,7 @@ import {
   transformConfigFileWithRetry,
   validateConfigObjectWithPlugins,
 } from "../../config/config.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   resolvePluginCapabilityConsent,
   type PluginCapabilityConsentHandler,
@@ -17,7 +17,7 @@ export class AutoReplyConfigMutationError extends Error {}
 
 class AutoReplyConfigNoopMutation extends Error {}
 
-function assertValidConfig(next: Record<string, unknown>, action: string): OConfig {
+function assertValidConfig(next: Record<string, unknown>, action: string): AurotroneConfig {
   const validated = validateConfigObjectWithPlugins(next);
   if (!validated.ok) {
     const issue = expectDefined(validated.issues[0], "issues entry at 0");

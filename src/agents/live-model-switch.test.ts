@@ -139,12 +139,12 @@ it("treats auth-profile-source changes as no-op when no auth profile is selected
 });
 
 it("treats auto auth profiles and default aurotrone runtime as matching an unpinned model patch", async () => {
-  const AurotroneEntry: Record<string, unknown> = {
+  const openAuroEntry: Record<string, unknown> = {
     liveModelSwitchPending: true,
     providerOverride: "anthropic",
     modelOverride: "claude-sonnet-4-6",
   };
-  state.loadSessionStoreMock.mockReturnValue({ main: AurotroneEntry });
+  state.loadSessionStoreMock.mockReturnValue({ main: openAuroEntry });
   expect(
     await mod.shouldSwitchToLiveModel(
       makeShouldSwitchParams({
@@ -157,7 +157,7 @@ it("treats auto auth profiles and default aurotrone runtime as matching an unpin
     ),
   ).toBeUndefined();
   await state.updateSessionStoreMock.mock.results[0]?.value;
-  expect(AurotroneEntry.liveModelSwitchPending).toBeUndefined();
+  expect(openAuroEntry.liveModelSwitchPending).toBeUndefined();
 
   const openAiEntry: Record<string, unknown> = {
     liveModelSwitchPending: true,

@@ -1,6 +1,6 @@
 import type { AmbientEnvTriggerPolicy } from "../channels/config-presence.js";
 import { applyPluginAutoEnable } from "../config/plugin-auto-enable.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginDiscoveryResult } from "../plugins/discovery.js";
 import type { PluginManifestRegistry } from "../plugins/manifest-registry.js";
 import { isRecord } from "../utils.js";
@@ -29,9 +29,9 @@ function mergeEnabledEntries(
 }
 
 export function mergeActivationSectionsIntoRuntimeConfig(params: {
-  runtimeConfig: OConfig;
-  activationConfig: OConfig;
-}): OConfig {
+  runtimeConfig: AurotroneConfig;
+  activationConfig: AurotroneConfig;
+}): AurotroneConfig {
   const { runtimeConfig, activationConfig } = params;
   const nextChannels = mergeEnabledEntries(runtimeConfig.channels, activationConfig.channels);
   const activationPlugins = activationConfig.plugins;
@@ -51,19 +51,19 @@ export function mergeActivationSectionsIntoRuntimeConfig(params: {
   }
   return {
     ...runtimeConfig,
-    ...(nextChannels === undefined ? {} : { channels: nextChannels as OConfig["channels"] }),
-    ...(nextPlugins === undefined ? {} : { plugins: nextPlugins as OConfig["plugins"] }),
+    ...(nextChannels === undefined ? {} : { channels: nextChannels as AurotroneConfig["channels"] }),
+    ...(nextPlugins === undefined ? {} : { plugins: nextPlugins as AurotroneConfig["plugins"] }),
   };
 }
 
 export function resolveGatewayStartupPluginActivationConfig(params: {
-  runtimeConfig: OConfig;
-  activationSourceConfig: OConfig;
+  runtimeConfig: AurotroneConfig;
+  activationSourceConfig: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   manifestRegistry?: PluginManifestRegistry;
   discovery?: PluginDiscoveryResult;
   ambientEnvTriggers?: AmbientEnvTriggerPolicy;
-}): OConfig {
+}): AurotroneConfig {
   return mergeActivationSectionsIntoRuntimeConfig({
     runtimeConfig: params.runtimeConfig,
     activationConfig: resolveGatewayReloadPluginActivationCandidate({
@@ -77,12 +77,12 @@ export function resolveGatewayStartupPluginActivationConfig(params: {
 }
 
 export function resolveGatewayReloadPluginActivationCandidate(params: {
-  sourceConfig: OConfig;
+  sourceConfig: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   manifestRegistry?: PluginManifestRegistry;
   discovery?: PluginDiscoveryResult;
   ambientEnvTriggers?: AmbientEnvTriggerPolicy;
-}): OConfig {
+}): AurotroneConfig {
   return applyPluginAutoEnable({
     config: params.sourceConfig,
     env: params.env,

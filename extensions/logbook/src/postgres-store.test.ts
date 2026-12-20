@@ -6,9 +6,9 @@ import { getEnvironmentData } from "node:worker_threads";
 import {
   openEngineStore,
   withEngineStoreAdmission,
-} from "o/plugin-sdk/database-engine-worker-runtime";
-import { requestSqliteWorkerOperationAdmission } from "o/plugin-sdk/sqlite-worker-runtime";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/database-engine-worker-runtime";
+import { requestSqliteWorkerOperationAdmission } from "aurotrone/plugin-sdk/sqlite-worker-runtime";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { Client } from "pg";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { logbookEngineSchema } from "./store-engine-schema.js";
@@ -41,8 +41,8 @@ vi.mock("node:fs", async (importOriginal) => {
 });
 
 // mock-isolation: Exercise the real SQL owner in-process; broker transport is covered separately.
-vi.mock("o/plugin-sdk/sqlite-worker-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/sqlite-worker-runtime")>();
+vi.mock("aurotrone/plugin-sdk/sqlite-worker-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/sqlite-worker-runtime")>();
   return {
     ...actual,
     requestSqliteWorkerOperationAdmission: vi.fn(),
@@ -55,7 +55,7 @@ vi.mock("o/plugin-sdk/sqlite-worker-runtime", async (importOriginal) => {
   };
 });
 
-const configured = getEnvironmentData("o.test.workboard.connection");
+const configured = getEnvironmentData("aurotrone.test.workboard.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const tempDirs = useAutoCleanupTempDirTracker(afterAll);
 const DAY = "2026-07-03";
@@ -90,7 +90,7 @@ describe.skipIf(!connection)("PostgreSQL logbook operations", () => {
     await observer.connect();
     backend = open();
     using anchor = new DatabaseSync(databasePath, { readOnly: true });
-    const row = anchor.prepare("SELECT schema FROM o_engine_anchor").get();
+    const row = anchor.prepare("SELECT schema FROM aurotrone_engine_anchor").get();
     assert(typeof row?.schema === "string");
     namespace = row.schema;
   });
@@ -125,7 +125,7 @@ describe.skipIf(!connection)("PostgreSQL logbook operations", () => {
       });
       try {
         db.prepare("INSERT INTO standups VALUES (?, ?, ?)").run(DAY, "Retained standup", 1);
-        return String(anchor.prepare("SELECT schema FROM o_engine_anchor").get()?.schema);
+        return String(anchor.prepare("SELECT schema FROM aurotrone_engine_anchor").get()?.schema);
       } finally {
         db.close();
       }
@@ -151,7 +151,7 @@ describe.skipIf(!connection)("PostgreSQL logbook operations", () => {
         { text: "Retained standup" },
       ]);
       expect(
-        (await observer.query(`SELECT version::integer FROM "${schema}".o_schema_meta`))
+        (await observer.query(`SELECT version::integer FROM "${schema}".aurotrone_schema_meta`))
           .rows,
       ).toEqual([{ version: 3 }]);
       await withEngineStoreAdmission(() => createLogbookDatabase(pathname, input)).close();
@@ -194,7 +194,7 @@ describe.skipIf(!connection)("PostgreSQL logbook operations", () => {
            VALUES (1, ?, 0, 1000, 'Retained', 'Retained summary', 1, 1),
              (2, ?, 1000, 2000, 'No keyframe', 'Nullable summary', NULL, 1)`,
         ).run(DAY, DAY);
-        return String(anchor.prepare("SELECT schema FROM o_engine_anchor").get()?.schema);
+        return String(anchor.prepare("SELECT schema FROM aurotrone_engine_anchor").get()?.schema);
       } finally {
         db.close();
       }
@@ -249,7 +249,7 @@ describe.skipIf(!connection)("PostgreSQL logbook operations", () => {
         { title: "No keyframe", summary: "Nullable summary", keyframe_id: null },
       ]);
       expect(
-        (await observer.query(`SELECT version::integer FROM "${schema}".o_schema_meta`))
+        (await observer.query(`SELECT version::integer FROM "${schema}".aurotrone_schema_meta`))
           .rows,
       ).toEqual([{ version: 3 }]);
       await withEngineStoreAdmission(() => createLogbookDatabase(pathname, input)).close();
@@ -399,7 +399,7 @@ describe.skipIf(!connection)("PostgreSQL logbook operations", () => {
         ),
       );
       using anchor = new DatabaseSync(file, { readOnly: true });
-      schema = String(anchor.prepare("SELECT schema FROM o_engine_anchor").get()?.schema);
+      schema = String(anchor.prepare("SELECT schema FROM aurotrone_engine_anchor").get()?.schema);
     });
 
     afterEach(async () => {
@@ -591,7 +591,7 @@ describe.skipIf(!connection)("PostgreSQL logbook operations", () => {
       text: "After pruning",
     });
     using anchor = new DatabaseSync(databasePath, { readOnly: true });
-    expect(anchor.prepare("SELECT schema FROM o_engine_anchor").get()).toEqual({
+    expect(anchor.prepare("SELECT schema FROM aurotrone_engine_anchor").get()).toEqual({
       schema: namespace,
     });
     expect(

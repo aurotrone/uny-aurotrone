@@ -17,7 +17,7 @@ it.each(["native", "custom"] as const)(
   "models.list excludes retired authored native models and preserves %s inventory",
   async (endpoint) => {
     resetGatewayTestState();
-    const home = await setupGatewayTempHome({ prefix: "o-auto-list-proof-" });
+    const home = await setupGatewayTempHome({ prefix: "aurotrone-auto-list-proof-" });
     let gateway: Awaited<ReturnType<typeof startGatewayWithClient>> | undefined;
     await runQaGatewayFixture(
       async () => {

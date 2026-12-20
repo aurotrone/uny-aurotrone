@@ -5,13 +5,13 @@ import {
   tryResolveDefaultAgentId,
 } from "../agents/agent-scope.js";
 import { resolveDefaultAgentWorkspaceDir } from "../agents/workspace-default.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { collectPluginConfigContractMatches } from "../plugins/config-contract-matches.js";
 import { resolvePluginConfigContractsById } from "../plugins/config-contracts.js";
 import { isRecord, resolveUserPath } from "../utils.js";
 import { collectEnabledInsecureOrDangerousFlagsFromContracts } from "./dangerous-config-flags-core.js";
 
-export function collectEnabledInsecureOrDangerousFlags(cfg: OConfig): string[] {
+export function collectEnabledInsecureOrDangerousFlags(cfg: AurotroneConfig): string[] {
   const pluginEntries = cfg.plugins?.entries;
   if (!isRecord(pluginEntries)) {
     return collectEnabledInsecureOrDangerousFlagsFromContracts(cfg);

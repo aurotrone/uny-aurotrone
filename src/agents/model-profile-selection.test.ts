@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createOwnedTestInstance } from "../plugins/plugin-instance.test-support.js";
 import {
   prepareCandidateModelProfile,
@@ -16,24 +16,24 @@ const selected = {
 
 describe("candidate model profile preparation", () => {
   it.each([
-    { defaults: undefined, agent: undefined, id: "o/gpt-5", source: "class" },
-    { defaults: "auto", agent: undefined, id: "o/gpt-5", source: "class" },
+    { defaults: undefined, agent: undefined, id: "aurotrone/gpt-5", source: "class" },
+    { defaults: "auto", agent: undefined, id: "aurotrone/gpt-5", source: "class" },
     {
-      defaults: "o/base",
+      defaults: "aurotrone/base",
       agent: undefined,
-      id: "o/base",
+      id: "aurotrone/base",
       source: "defaults-explicit",
     },
-    { defaults: "o/base", agent: "auto", id: "o/gpt-5", source: "class" },
-    { defaults: "auto", agent: "o/base", id: "o/base", source: "agent-explicit" },
+    { defaults: "aurotrone/base", agent: "auto", id: "aurotrone/gpt-5", source: "class" },
+    { defaults: "auto", agent: "aurotrone/base", id: "aurotrone/base", source: "agent-explicit" },
     {
-      defaults: "o/gpt-5",
-      agent: "o/base",
-      id: "o/base",
+      defaults: "aurotrone/gpt-5",
+      agent: "aurotrone/base",
+      id: "aurotrone/base",
       source: "agent-explicit",
     },
   ])("selects $id from agent=$agent/defaults=$defaults", ({ defaults, agent, id, source }) => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { defaults: { modelProfile: defaults }, entries: { main: { modelProfile: agent } } },
     };
     const prepared = prepareCandidateModelProfile({ ...selected, config, agentId: "MAIN" });
@@ -56,7 +56,7 @@ describe("candidate model profile preparation", () => {
     });
     expect(modelProfile.resolved.context.modelSizeClass).toBe(modelSizeClass);
     expect(modelProfile.resolved.selection.source).toBe("class");
-    expect(modelProfile.resolved.profileId).toBe("o/gpt-5");
+    expect(modelProfile.resolved.profileId).toBe("aurotrone/gpt-5");
   });
 
   it.each([
@@ -94,12 +94,12 @@ describe("candidate model profile preparation", () => {
   it.each([
     [1, undefined, undefined, "small", "size"],
     [1_000_000_000, "auto", undefined, "small", "size"],
-    [1_000_000_001, "o/base", "auto", "small", "size"],
+    [1_000_000_001, "aurotrone/base", "auto", "small", "size"],
     [20_000_000_000, undefined, undefined, "small", "size"],
     [20_000_000_001, undefined, undefined, "base", "baseline"],
-    [596_049_920, "o/base", undefined, "base", "defaults-explicit"],
-    [596_049_920, "o/small", "o/base", "base", "agent-explicit"],
-    [undefined, "o/small", undefined, "small", "defaults-explicit"],
+    [596_049_920, "aurotrone/base", undefined, "base", "defaults-explicit"],
+    [596_049_920, "aurotrone/small", "aurotrone/base", "base", "agent-explicit"],
+    [undefined, "aurotrone/small", undefined, "small", "defaults-explicit"],
   ] as const)(
     "selects by trusted total %s and overrides %s / %s",
     (parameterCount, defaults, agent, id, source) => {
@@ -117,17 +117,17 @@ describe("candidate model profile preparation", () => {
         selectedModel: { parameterCount },
       });
       expect(modelProfile.resolved).toMatchObject({
-        profileId: "o/" + id,
+        profileId: "aurotrone/" + id,
         selection: { source },
       });
       if (id === "small") {
         expect(modelProfile.toolCatalog).toMatchObject({
           mode: "compact",
-          origin: { profileId: "o/small" },
+          origin: { profileId: "aurotrone/small" },
         });
-        expect(modelProfile.workspaceContext?.origin.profileId).toBe("o/small");
+        expect(modelProfile.workspaceContext?.origin.profileId).toBe("aurotrone/small");
         expect(Object.isFrozen(modelProfile.workspaceContext?.defaults.files)).toBe(true);
-        expect(modelProfile.codeMode?.origins.enabled?.profileId).toBe("o/base");
+        expect(modelProfile.codeMode?.origins.enabled?.profileId).toBe("aurotrone/base");
       } else {
         expect(modelProfile.toolCatalog).toBeUndefined();
         expect(modelProfile.workspaceContext).toBeUndefined();
@@ -146,10 +146,10 @@ describe("candidate model profile preparation", () => {
       previous: large,
       selectedModel: { parameterCount: 596_049_920 },
     });
-    expect(tiny.modelProfile.resolved.profileId).toBe("o/small");
+    expect(tiny.modelProfile.resolved.profileId).toBe("aurotrone/small");
     expect(
       prepareCandidateModelProfile({ ...route, previous: tiny }).modelProfile.resolved.profileId,
-    ).toBe("o/base");
+    ).toBe("aurotrone/base");
     expect(
       prepareCandidateModelProfile({
         ...route,
@@ -161,15 +161,15 @@ describe("candidate model profile preparation", () => {
       prepareCandidateModelProfile({
         ...route,
         runtime: "fixture-native",
-        config: { agents: { defaults: { modelProfile: "o/small" } } },
+        config: { agents: { defaults: { modelProfile: "aurotrone/small" } } },
       }),
     ).toThrow("Explicit profile does not apply");
   });
 
   it("invalidates captured selection values and preserves the prior profile", () => {
     const agent: { modelProfile?: string } = {};
-    const config: OConfig = {
-      agents: { defaults: { modelProfile: "o/base" }, entries: { main: agent } },
+    const config: AurotroneConfig = {
+      agents: { defaults: { modelProfile: "aurotrone/base" }, entries: { main: agent } },
     };
     const first = prepareCandidateModelProfile({ ...selected, config, agentId: "main" });
     expect(
@@ -183,10 +183,10 @@ describe("candidate model profile preparation", () => {
       previous: first,
     });
     expect(automatic).not.toBe(first);
-    expect(automatic.modelProfile.resolved.profileId).toBe("o/gpt-5");
-    expect(first.selection).toEqual({ defaults: "o/base", agent: undefined });
+    expect(automatic.modelProfile.resolved.profileId).toBe("aurotrone/gpt-5");
+    expect(first.selection).toEqual({ defaults: "aurotrone/base", agent: undefined });
     expect(first.modelProfile.resolved.selection.source).toBe("defaults-explicit");
-    agent.modelProfile = "o/base";
+    agent.modelProfile = "aurotrone/base";
     const authored = prepareCandidateModelProfile({
       ...selected,
       config,
@@ -199,7 +199,7 @@ describe("candidate model profile preparation", () => {
 
   it.each([
     ["unknown/missing", "Unknown profile: unknown/missing"],
-    ["o/google-gemini-3-5-flash", "Explicit profile does not apply"],
+    ["aurotrone/google-gemini-3-5-flash", "Explicit profile does not apply"],
   ])("keeps canonical missing/incompatible errors for %s", (modelProfile, message) => {
     expect(() =>
       prepareCandidateModelProfile({
@@ -291,8 +291,8 @@ describe("candidate model profile preparation", () => {
       policy: { resolveModelProfileClasses: () => [] },
     });
     expect(next).not.toBe(first);
-    expect(next.modelProfile.resolved.profileId).toBe("o/base");
-    expect(first.modelProfile.resolved.profileId).toBe("o/gpt-5");
+    expect(next.modelProfile.resolved.profileId).toBe("aurotrone/base");
+    expect(first.modelProfile.resolved.profileId).toBe("aurotrone/gpt-5");
   });
 
   it("keeps the prepared policy identity when its input object is later changed", () => {
@@ -303,8 +303,8 @@ describe("candidate model profile preparation", () => {
     policy.resolveModelProfileClasses = () => [];
     const next = prepareCandidateModelProfile({ ...selected, policy, previous: first });
     expect(next).not.toBe(first);
-    expect(first.modelProfile.resolved.profileId).toBe("o/gpt-5");
-    expect(next.modelProfile.resolved.profileId).toBe("o/base");
+    expect(first.modelProfile.resolved.profileId).toBe("aurotrone/gpt-5");
+    expect(next.modelProfile.resolved.profileId).toBe("aurotrone/base");
   });
 
   it("replaces a managed artifact binding and reuses the captured runtime binding", () => {
@@ -341,8 +341,8 @@ describe("candidate model profile preparation", () => {
 });
 
 describe("provisional model profile preparation", () => {
-  const config: OConfig = {
-    agents: { defaults: { modelProfile: "o/openai-gpt-5" } },
+  const config: AurotroneConfig = {
+    agents: { defaults: { modelProfile: "aurotrone/openai-gpt-5" } },
   };
   const outer = { provider: "anthropic", modelId: "claude-opus-4-1", runtime: "codex" };
 
@@ -381,7 +381,7 @@ describe("provisional model profile preparation", () => {
     expect(
       prepareCandidateModelProfile({ ...selected, runtime: "codex", config }).modelProfile.resolved
         .profileId,
-    ).toBe("o/openai-gpt-5");
+    ).toBe("aurotrone/openai-gpt-5");
     expect(() => prepareCandidateModelProfile({ ...outer, config })).toThrow(
       "Explicit profile does not apply",
     );

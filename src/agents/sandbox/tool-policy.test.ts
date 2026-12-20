@@ -1,6 +1,6 @@
 import path from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import type { ToolAllowDenyPolicyConfig } from "../../config/types.tools.js";
 import { createCanonicalAgentConfigFixture } from "../../test-utils/config-roster.js";
@@ -17,12 +17,12 @@ import {
   resolveSandboxToolPolicyForAgent as resolveSandboxToolPolicyForAgentBase,
 } from "./tool-policy.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-required-sandbox-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-required-sandbox-");
 
 function policyConfig(
   tools?: ToolAllowDenyPolicyConfig,
   agentTools?: ToolAllowDenyPolicyConfig,
-): OConfig {
+): AurotroneConfig {
   return {
     agents: {
       defaults: { sandbox: { mode: "all", scope: "agent" } },
@@ -34,11 +34,11 @@ function policyConfig(
   };
 }
 
-function loadedConfig(config: OConfig | undefined): OConfig {
+function loadedConfig(config: AurotroneConfig | undefined): AurotroneConfig {
   return createCanonicalAgentConfigFixture(config).config;
 }
 
-function resolveSandboxToolPolicyForAgent(config: OConfig, agentId: string) {
+function resolveSandboxToolPolicyForAgent(config: AurotroneConfig, agentId: string) {
   return resolveSandboxToolPolicyForAgentBase(loadedConfig(config), agentId);
 }
 
@@ -171,7 +171,7 @@ describe("sandbox/tool-policy", () => {
       createdActor: { type: "human" as const, source: "unknown" as const, id: "guest-principal" },
     };
     await replaceSessionEntry({ sessionKey, storePath }, entry);
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       session: { store: storePath },
       agents: {
         defaults: { sandbox: { mode: "off", scope: "session", workspaceAccess: "rw" } },
@@ -215,7 +215,7 @@ describe("sandbox/tool-policy", () => {
             },
           },
         },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
       const runtime = resolveSandboxRuntimeStatus({
         cfg,
         sessionKey: "agent:main:main",
@@ -245,7 +245,7 @@ describe("sandbox/tool-policy", () => {
           ownership: "explicit",
           entries: { main: {}, worker: {} },
         },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
 
       expect(() =>
         resolveSandboxRuntimeStatus({
@@ -272,7 +272,7 @@ describe("sandbox/tool-policy", () => {
             work: { sandbox: { mode: "all", scope: "agent" } },
           },
         },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
 
       const runtime = resolveSandboxRuntimeStatus({
         cfg,
@@ -306,7 +306,7 @@ describe("sandbox/tool-policy", () => {
         entries: { main: {}, work: { sandbox: { mode: "non-main" } } },
       },
       session: { scope: "global", store: path.join(sessionDirs.make(), "sessions.json") },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const params = { cfg, agentId: "work", sessionKey: "global", preparedSessionEntry: {} };
     expect(isOwnedSessionSandboxed(params)).toBe(false);
     expect(isOwnedSessionSandboxed({ ...params, sessionKey: "unknown" })).toBe(true);

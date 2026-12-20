@@ -86,7 +86,7 @@ for label in sequence:
         assert completed.returncode == 0, f"{label} failed: inspect its log before another arm"
         summary = json.loads((run / "summary.json").read_text())
         outcomes = []
-        for database in sorted((run / "state/agents").glob("*/agent/o-agent.sqlite")):
+        for database in sorted((run / "state/agents").glob("*/agent/aurotrone-agent.sqlite")):
             connection = sqlite3.connect(database.as_uri() + "?mode=ro", uri=True)
             digest = hashlib.sha256()
             counts = {}

@@ -9,10 +9,10 @@ import { createDeferred } from "../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import * as gatewayService from "../daemon/service.js";
 import { stateNativeProcessEntrypoints } from "../state/native-process-runtime.test-support.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { getOStatePredecessorSchema } from "../state/o-state-schema-runtime.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { getAurotroneStatePredecessorSchema } from "../state/aurotrone-state-schema-runtime.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import { resolveTestNodeExecPath } from "../test-utils/node-process.js";
 import { StateDatabaseOfflineMaintenanceError } from "./gateway-state-owner-errors.js";
@@ -51,7 +51,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
     admissionClock.delayCommit = false;
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     cleanup();
   }),
 );
@@ -84,10 +84,10 @@ async function fixture(trigger: "cli" | "api" = "cli") {
 
 function predecessor() {
   const options = { env: { AUROTRONE_STATE_DIR: tempDirs.make("update-cold-state-") } };
-  const databasePath = resolveOStateSqlitePath(options.env);
+  const databasePath = resolveAurotroneStateSqlitePath(options.env);
   mkdirSync(path.dirname(databasePath), { recursive: true });
   using db = new DatabaseSync(databasePath);
-  db.exec(getOStatePredecessorSchema(41));
+  db.exec(getAurotroneStatePredecessorSchema(41));
   db.exec(`
     PRAGMA user_version = 41;
     INSERT INTO schema_meta (meta_key, role, schema_version, created_at, updated_at)
@@ -105,7 +105,7 @@ it("creates an update from a cold worker without migrating the serving database"
   const run = await createUpdateRunAsync({ trigger: "cli" }, options);
   await recordUpdateRunPhaseAsync(run.runId, "staging", {}, options);
   await finishUpdateRunAsync(run.runId, { status: "failed", reason: "fixture" }, options);
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
 
   using db = new DatabaseSync(databasePath, { readOnly: true });
   expect(db.prepare("PRAGMA user_version").get()).toEqual({ user_version: 41 });
@@ -137,7 +137,7 @@ it.each(["missing", "replacement"] as const)(
   "does not bootstrap over a captured existing database that becomes %s",
   async (state) => {
     const { options, databasePath } = predecessor();
-    const context = captureOStateWorkerContext(options);
+    const context = captureAurotroneStateWorkerContext(options);
     renameSync(databasePath, `${databasePath}.retained`);
     if (state === "replacement") {
       new DatabaseSync(databasePath).close();
@@ -289,7 +289,7 @@ it("records Gateway update history off-thread and publishes merged writes to war
 it.each(["selected", "unrelated", "replaced", "cancelled"] as const)(
   "records update progress only after the selected startup owner releases (%s)",
   async (ownership) => {
-    vi.stubEnv("AUROTRONE_SYSTEMD_UNIT", "o-ledger-startup.service");
+    vi.stubEnv("AUROTRONE_SYSTEMD_UNIT", "aurotrone-ledger-startup.service");
     const controller = new AbortController();
     const cancellation = new Error("Startup update cancelled");
     const options = {
@@ -297,7 +297,7 @@ it.each(["selected", "unrelated", "replaced", "cancelled"] as const)(
       signal: controller.signal,
     };
     const { runId } = await createUpdateRunAsync({ trigger: "cli" }, options);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     const executable = resolveTestNodeExecPath();
     const ownerUrl = resolveRuntimeWorkerUrl(stateNativeProcessEntrypoints.gatewayStateOwner);
     const holders: Array<{ child: ReturnType<typeof spawn>; exited: Promise<unknown> }> = [];
@@ -310,7 +310,7 @@ it.each(["selected", "unrelated", "replaced", "cancelled"] as const)(
           "-e",
           `import { acquireGatewayStateOwner } from ${JSON.stringify(ownerUrl.href)};
        const owner = acquireGatewayStateOwner({
-         databasePath: ${JSON.stringify(resolveOStateSqlitePath(options.env))},
+         databasePath: ${JSON.stringify(resolveAurotroneStateSqlitePath(options.env))},
          payload: { pid: process.pid, role: "sqlite-maintenance", createdAt: new Date().toISOString() }
        });
        process.on("message", () => { owner.release(); process.send("released"); });
@@ -335,7 +335,7 @@ it.each(["selected", "unrelated", "replaced", "cancelled"] as const)(
         ...service,
         readRuntime: async (env) => {
           if (
-            env.AUROTRONE_SYSTEMD_UNIT !== "o-ledger-startup.service" ||
+            env.AUROTRONE_SYSTEMD_UNIT !== "aurotrone-ledger-startup.service" ||
             ownership === "unrelated"
           ) {
             return { status: "running", pid: process.pid };
@@ -381,11 +381,11 @@ it.each(["selected", "unrelated", "replaced", "cancelled"] as const)(
         expect(settled).not.toHaveBeenCalled();
         await release(holder);
         await recorded;
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
       } else if (ownership === "cancelled") {
         await expect(recorded).rejects.toBe(cancellation);
         expect(() =>
-          assertStateDatabaseAccessAllowed(resolveOStateSqlitePath(options.env)),
+          assertStateDatabaseAccessAllowed(resolveAurotroneStateSqlitePath(options.env)),
         ).toThrow(StateDatabaseOfflineMaintenanceError);
         await release(holder);
       } else {

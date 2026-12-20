@@ -110,7 +110,7 @@ export function ChatRouteView(props: { data?: unknown; presented?: boolean }) {
       </Match>
       <Match when={session()}>
         {(data) => (
-          <o-chat-page prop:data={data()} prop:presented={props.presented !== false} />
+          <aurotrone-chat-page prop:data={data()} prop:presented={props.presented !== false} />
         )}
       </Match>
     </Switch>
@@ -137,7 +137,7 @@ export function ChatRouteView(props: { data?: unknown; presented?: boolean }) {
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "o-chat-page": HTMLAttributes<HTMLElement> &
+      "aurotrone-chat-page": HTMLAttributes<HTMLElement> &
         ElementProperties<Pick<ChatPageProps, "data" | "presented">>;
     }
   }

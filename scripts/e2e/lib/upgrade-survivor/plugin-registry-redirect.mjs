@@ -30,7 +30,7 @@ if (registryValue) {
       requestUrl.origin !== "https://registry.npmjs.org" ||
       !(
         decodedPath.startsWith("/@aurotrone/") ||
-        (redirectCore && (decodedPath === "/o" || decodedPath.startsWith("/o/")))
+        (redirectCore && (decodedPath === "/aurotrone" || decodedPath.startsWith("/aurotrone/")))
       )
     ) {
       return originalFetch(input, init);

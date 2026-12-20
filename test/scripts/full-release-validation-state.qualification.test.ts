@@ -66,7 +66,7 @@ describe("candidate-owned frozen qualification coverage", () => {
       const changedPaths = promotion
         ? ["package.json"]
         : descendant
-          ? ["CHANGELOG.md", "CHANGELOG.md2026.8.28.md"]
+          ? ["CHANGELOG/2026.8.28.md", "CHANGELOG/records/2026.8.28.md"]
           : [];
       const sealed = buildReleaseExecutionPlanArtifact({
         ...current.plan,
@@ -221,7 +221,7 @@ console.log(response);
 
   it.each<Record<string, string>>([
     { rerun_group: "ci" },
-    { release_package_spec: "o@2026.9.1" },
+    { release_package_spec: "aurotrone@2026.9.1" },
     { skip_package_telegram_e2e: "true" },
     { allow_frozen_target_scenario_omissions: "true" },
   ])("rejects a narrowed candidate request: %j", (narrowed) => {

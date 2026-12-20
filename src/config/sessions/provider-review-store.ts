@@ -1,5 +1,5 @@
-import type { OAgentDatabaseOptions } from "../../state/o-agent-db-contract.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import type { AurotroneAgentDatabaseOptions } from "../../state/aurotrone-agent-db-contract.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import { cloneEnvWithPlatformSemantics } from "../config-env-vars.js";
 import { resolveStateDir } from "../state-dir.js";
 import type {
@@ -26,7 +26,7 @@ async function withProviderReviewDatabase<T>(
   target: SessionProviderReviewTarget,
   assertCallerCurrent: () => void,
   operation: (
-    options: OAgentDatabaseOptions,
+    options: AurotroneAgentDatabaseOptions,
     sessionKey: string,
     owner: Parameters<Parameters<typeof withSessionStoreTarget>[1]>[1],
   ) => Promise<T>,
@@ -36,7 +36,7 @@ async function withProviderReviewDatabase<T>(
   env.AUROTRONE_STATE_DIR = resolveStateDir(env);
   const logical = resolveSqliteScope({ ...target, storePath: undefined, env });
   const storePath =
-    logical.path ?? target.storePath ?? resolveOAgentSqlitePath(toDatabaseOptions(logical));
+    logical.path ?? target.storePath ?? resolveAurotroneAgentSqlitePath(toDatabaseOptions(logical));
   const { candidates } = await prepareSessionStoreReaderCandidates(storePath, {
     inspection: false,
     allowDirect: false,
@@ -95,7 +95,7 @@ export async function compareSessionProviderReview(
     async (options, sessionKey, owner) => {
       input.sessionKey = sessionKey;
       return runSessionEntryWorkerMutation(
-        { ...options, path: resolveOAgentSqlitePath(options) },
+        { ...options, path: resolveAurotroneAgentSqlitePath(options) },
         undefined,
         owner.assertCurrent,
         async (worker) => {

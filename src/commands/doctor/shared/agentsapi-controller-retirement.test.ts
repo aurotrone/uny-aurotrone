@@ -1,6 +1,6 @@
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { validateConfigObjectWithPlugins } from "../../../config/validation.js";
 import { createPluginCache, withPluginCache } from "../../../plugins/plugin-cache.js";
 import { maybeRepairInvalidPluginConfig } from "./invalid-plugin-config.js";
@@ -14,7 +14,7 @@ it.each([true, false])(
     vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", path.resolve("extensions"));
     vi.stubEnv("AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR", "1");
     vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", undefined);
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       plugins: {
         allow: ["agentsapi"],
         entries: {

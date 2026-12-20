@@ -33,9 +33,9 @@ it("retains the reported 9.4 sibling-import cell when current-version baselines 
   );
   expect(groups.every((group) => group.docker_lanes === "published-upgrade-survivor")).toBe(true);
   expect(cells(groups)).toEqual([
-    ["o@2026.9.3", "legacy-operator-state"],
-    ["o@2026.9.3", "base"],
-    ["o@2026.9.4", "custom-plugin-siblings"],
+    ["aurotrone@2026.9.3", "legacy-operator-state"],
+    ["aurotrone@2026.9.3", "base"],
+    ["aurotrone@2026.9.4", "custom-plugin-siblings"],
   ]);
 });
 
@@ -64,7 +64,7 @@ it("does not schedule a first-hop member twice beside its family", () => {
 it("shards published upgrade survivor by baseline while preserving surrounding lanes", () => {
   const groups = planGroups(
     "doctor-switch update-channel-switch published-upgrade-survivor plugins-offline plugin-update",
-    "o@2026.6.11-1 o@2026.6.11",
+    "aurotrone@2026.6.11-1 aurotrone@2026.6.11",
     "",
     { groupSize: 2 },
   );
@@ -75,8 +75,8 @@ it("shards published upgrade survivor by baseline while preserving surrounding l
     "plugins-offline plugin-update",
   ]);
   expect(groups.slice(1, 3).map((group) => group.published_upgrade_survivor_baselines)).toEqual([
-    "o@2026.6.11-1",
-    "o@2026.6.11",
+    "aurotrone@2026.6.11-1",
+    "aurotrone@2026.6.11",
   ]);
 });
 
@@ -96,7 +96,7 @@ it.each([32, 48, 64])(
           AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SCOPE: "all-scenarios",
           AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPECS: "2026.9.3 2026.9.4",
           AUROTRONE_UPGRADE_SURVIVOR_SCENARIOS:
-            "base legacy-operator-state package-publication-recovery package-verification-recovery acpx-o-tools-bridge",
+            "base legacy-operator-state package-publication-recovery package-verification-recovery acpx-aurotrone-tools-bridge",
         },
       }),
     );
@@ -104,13 +104,13 @@ it.each([32, 48, 64])(
     const scenario = (version: string, name: string, index: number) => ({
       docker_lanes: "published-upgrade-survivor",
       label: `published-upgrade-survivor-${version}-scenarios-${index}`,
-      published_upgrade_survivor_baselines: `o@${version}`,
+      published_upgrade_survivor_baselines: `aurotrone@${version}`,
       published_upgrade_survivor_scenarios: name,
       timeout_minutes: 90,
     });
     const recovery = (version: string, name: string) => ({
       ...lane(`published-upgrade-survivor-${version}-${name}`),
-      published_upgrade_survivor_baselines: `o@${version}`,
+      published_upgrade_survivor_baselines: `aurotrone@${version}`,
       published_upgrade_survivor_scenarios: name,
       timeout_minutes: 90,
     });
@@ -125,8 +125,8 @@ it.each([32, 48, 64])(
       lane("plugin-update"),
       ...(maxParallel === 64
         ? [
-            scenario("2026.9.4", "acpx-o-tools-bridge", 3),
-            scenario("2026.9.3", "acpx-o-tools-bridge", 3),
+            scenario("2026.9.4", "acpx-aurotrone-tools-bridge", 3),
+            scenario("2026.9.3", "acpx-aurotrone-tools-bridge", 3),
           ]
         : []),
       scenario("2026.9.4", "legacy-operator-state", 2),
@@ -134,9 +134,9 @@ it.each([32, 48, 64])(
       lane("root-managed-vps-upgrade"),
       lane("doctor-switch"),
       scenario("2026.9.4", "base", 1),
-      ...(maxParallel !== 64 ? [scenario("2026.9.4", "acpx-o-tools-bridge", 3)] : []),
+      ...(maxParallel !== 64 ? [scenario("2026.9.4", "acpx-aurotrone-tools-bridge", 3)] : []),
       scenario("2026.9.3", "base", 1),
-      ...(maxParallel !== 64 ? [scenario("2026.9.3", "acpx-o-tools-bridge", 3)] : []),
+      ...(maxParallel !== 64 ? [scenario("2026.9.3", "acpx-aurotrone-tools-bridge", 3)] : []),
       lane("plugins-offline"),
     ]);
   },
@@ -157,7 +157,7 @@ it("moves one overflow base survivor into an ordinary slot only for the reduced 
   expect(base[63]?.docker_lanes).toMatch(/^ordinary-/u);
   const promoted = plan(64);
   expect(promoted.slice(0, 63)).toEqual(base.slice(0, 63));
-  expect(cells(promoted.slice(63, 64))).toEqual([["o@2026.10.35", "base"]]);
+  expect(cells(promoted.slice(63, 64))).toEqual([["aurotrone@2026.10.35", "base"]]);
   expect(promoted.toSorted((a, b) => a.label.localeCompare(b.label))).toEqual(
     base.toSorted((a, b) => a.label.localeCompare(b.label)),
   );
@@ -171,10 +171,10 @@ it("retains unsupported baseline cells for the lane planner to report as omitted
   const groups = planGroups("update-migration", baselines, scenarios);
   expect(groups.every((group) => group.docker_lanes === "update-migration")).toBe(true);
   expect(cells(groups)).toEqual([
-    ["o@2026.8.1", "mobile-pairing-reconnect"],
-    ["o@2026.8.1", "watchos-direct-node"],
-    ["o@2026.7.1", "mobile-pairing-reconnect"],
-    ["o@2026.7.1", "watchos-direct-node"],
+    ["aurotrone@2026.8.1", "mobile-pairing-reconnect"],
+    ["aurotrone@2026.8.1", "watchos-direct-node"],
+    ["aurotrone@2026.7.1", "mobile-pairing-reconnect"],
+    ["aurotrone@2026.7.1", "watchos-direct-node"],
   ]);
 });
 

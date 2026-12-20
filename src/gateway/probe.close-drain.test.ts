@@ -11,7 +11,7 @@ import {
 } from "./minimal-gateway.test-helpers.js";
 import { probeGateway } from "./probe.js";
 
-const tempDirs = createSuiteTempRootTracker({ prefix: "o-probe-close-drain-" });
+const tempDirs = createSuiteTempRootTracker({ prefix: "aurotrone-probe-close-drain-" });
 
 function activeClientSocketsToPort(port: number): Socket[] {
   const getActiveHandles = Reflect.get(process, "_getActiveHandles") as

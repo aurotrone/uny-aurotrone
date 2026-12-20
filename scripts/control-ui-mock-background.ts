@@ -8,8 +8,8 @@ import { BUILTIN_THEMES, type ThemeDescriptor } from "../packages/gateway-protoc
 import type { ControlUiMockGateway } from "../ui/src/test-helpers/control-ui-e2e.ts";
 
 function installBackgroundMock(themes: readonly ThemeDescriptor[]): void {
-  const gateway = (window as Window & { oControlUiE2eGateway?: ControlUiMockGateway })
-    .oControlUiE2eGateway;
+  const gateway = (window as Window & { aurotroneControlUiE2eGateway?: ControlUiMockGateway })
+    .aurotroneControlUiE2eGateway;
   if (!gateway) {
     return;
   }
@@ -195,9 +195,9 @@ function installBackgroundMock(themes: readonly ThemeDescriptor[]): void {
     const url = new URL(request.url);
     if (
       url.origin === location.origin &&
-      url.pathname.startsWith("/__o__/users/background/")
+      url.pathname.startsWith("/__aurotrone__/users/background/")
     ) {
-      const found = asset && url.pathname === "/__o__/users/background/" + asset.assetId;
+      const found = asset && url.pathname === "/__aurotrone__/users/background/" + asset.assetId;
       return Promise.resolve(
         new Response(found ? image : null, {
           status: found ? 200 : 404,

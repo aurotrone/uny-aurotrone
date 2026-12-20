@@ -6,8 +6,8 @@ import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.j
 import * as history from "../../config/sessions/session-transcript-worker-runtime.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import * as databases from "../../state/o-agent-db-lifecycle.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import * as databases from "../../state/aurotrone-agent-db-lifecycle.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { getSessionRowProjection } from "../session-row-projection-access.js";
 import {
   initializeSessionReadContext,
@@ -20,12 +20,12 @@ it("settles the fixture projection before releasing its session history database
   const gate = createEnteredGate();
   const cleanup = createDeferredCore();
   let preparing: Promise<void> | undefined;
-  const close = databases.closeOAgentDatabasesAsync;
-  vi.spyOn(databases, "closeOAgentDatabasesAsync").mockImplementation((root) => {
+  const close = databases.closeAurotroneAgentDatabasesAsync;
+  vi.spyOn(databases, "closeAurotroneAgentDatabasesAsync").mockImplementation((root) => {
     cleanup.resolve();
     return close(root);
   });
-  const fixture = withOTestState({ scenario: "minimal" }, async () => {
+  const fixture = withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     const scope = { agentId: "main", sessionKey: "agent:main:fixture-read" };
     await upsertSessionEntryCore(scope, { sessionId: "fixture-read", updatedAt: 1 });

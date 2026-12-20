@@ -10,7 +10,7 @@ it.each([
   ["--verify", "custom.json5"],
   ["--dry-run", "included.json5"],
 ])("local backup %s names the malformed file %s to copy", async (mode, filename) => {
-  const home = tempDirs.make("o-backup-config-recovery-");
+  const home = tempDirs.make("aurotrone-backup-config-recovery-");
   const config = path.join(home, "custom.json5");
   const broken = path.join(home, filename);
   const archive = path.join(home, "backup.tar.gz");
@@ -19,7 +19,7 @@ it.each([
 
   const { code, stdout, stderr } = await runCliProcessChild({
     nodeArgs: [
-      path.resolve("o.mjs"),
+      path.resolve("aurotrone.mjs"),
       "backup",
       "create",
       "--only-config",

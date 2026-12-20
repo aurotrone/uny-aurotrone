@@ -2,8 +2,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { executableFileExistsSync } from "o/plugin-sdk/path-existence-runtime";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import { executableFileExistsSync } from "aurotrone/plugin-sdk/path-existence-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { BrowserExecutable } from "./chrome.executable-types.js";
 
 function getPlaywrightEnv(name: string): string | undefined {

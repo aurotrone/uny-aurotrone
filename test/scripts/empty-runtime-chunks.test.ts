@@ -53,7 +53,7 @@ it.each([
 ])(
   "preserves async graph behavior with $reference references $order a bare import",
   async ({ reference, order }) => {
-    const root = createTempDir("o-empty-runtime-chunks-");
+    const root = createTempDir("aurotrone-empty-runtime-chunks-");
     const externalCollision = reference === "external" || reference === "mixed";
     const sources = {
       "package.json": '{"type":"module"}',
@@ -271,7 +271,7 @@ it.each([
 );
 
 it("removes an elided chunk's real sourcemap while preserving mapped entry positions", async () => {
-  const root = createTempDir("o-empty-runtime-map-");
+  const root = createTempDir("aurotrone-empty-runtime-map-");
   for (const [name, source] of Object.entries({
     "package.json": '{"type":"module"}',
     "left.ts": 'import "./shared.js"; export const left = 41;',

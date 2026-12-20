@@ -126,7 +126,7 @@ const closures = [
 ];
 const dependencySha256 = "4b955b777dce5967e0564965b8d673cf96f640aace7dc2ca99f14b00c156feb0";
 const dependencyManifestSha256 = "0c154a03725c38851263848b9f133baafd4eec359b0d2d843d7865ef07202b16";
-const registrationKey = Symbol.for("o.retainedUpdateRuntimes");
+const registrationKey = Symbol.for("aurotrone.retainedUpdateRuntimes");
 // oxlint-disable-next-line typescript/unbound-method -- Reflect.apply below supplies the actual native Set receiver.
 const setForEach = Set.prototype.forEach;
 const permissionMode = Object.hasOwn(process, "permission");

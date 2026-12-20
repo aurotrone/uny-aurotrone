@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../../config/config.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { rotateAgentEventLifecycleGeneration } from "../../infra/agent-events.js";
 import {
   isDefaultAgentRuntimeId,
@@ -17,8 +17,8 @@ import { createDirectHarness, makeResult } from "./run-entry.test-support.js";
 const state = setupRunEntryTestState();
 const sessionIdentity = { agentId: "main", sessionId: "session-1", sessionKey: "agent:main:chat" };
 
-function assertOPlacementRuntime(params: {
-  cfg: OConfig;
+function assertAurotronePlacementRuntime(params: {
+  cfg: AurotroneConfig;
   provider: string;
   model: string;
   agentHarnessRuntimeOverride?: string;
@@ -100,7 +100,7 @@ describe("runEmbeddedAgentEntry worker placement", () => {
     async (selection) => {
       const requestedRuntime = selection === "session" ? "codex" : undefined;
       const models = { "primary-provider/primary-model": { agentRuntime: { id: "codex" } } };
-      const cfg: OConfig =
+      const cfg: AurotroneConfig =
         selection === "configured" ? { agents: { defaults: { models } } } : {};
       setRuntimeConfigSnapshot(cfg);
       const placement = installPlacement(vi.fn(async () => "aurotrone"));
@@ -111,7 +111,7 @@ describe("runEmbeddedAgentEntry worker placement", () => {
         behavior: { kind: "command-rpc", hasCommittedSideEffect: () => false },
         sessionOverride: { kind: "preserve" },
         runCandidate: async (provider, model, options) => {
-          assertOPlacementRuntime({
+          assertAurotronePlacementRuntime({
             provider,
             model,
             agentHarnessRuntimeOverride:

@@ -11,7 +11,7 @@ afterEach(() => {
 });
 
 it("reports the executing AOT image and configured restrictions without probing optional features", () => {
-  vi.stubGlobal("__oStandaloneBuildInfo", {
+  vi.stubGlobal("__aurotroneStandaloneBuildInfo", {
     mode: "aot",
     aurotrone: { version: "2026.10.3", commit: "a".repeat(40) },
     bun: { version: "1.4.4" },
@@ -49,7 +49,7 @@ it("reports the executing AOT image and configured restrictions without probing 
   expect(report.execution).toEqual({ profile: "embedded-aot", dynamicCode: "interpreted" });
   expect(formatRuntimeCapabilities(report)).toContain("flavor=aot");
   expect(formatRuntimeCapabilities(report)).toContain("run interpreted in this AOT build");
-  vi.stubGlobal("__oStandaloneBuildInfo", {
+  vi.stubGlobal("__aurotroneStandaloneBuildInfo", {
     mode: "jit",
     aurotrone: { version: "2026.10.3" },
     bun: { version: "1.4.4" },

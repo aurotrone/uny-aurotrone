@@ -3,14 +3,14 @@ import { modelDefinition, providerConfig } from "../../agents/model-auth.fixture
 import { buildModelAliasIndex } from "../../agents/model-selection.js";
 import { createModelVisibilityPolicy } from "../../agents/model-visibility-policy.js";
 import type { AgentDefaultsConfig } from "../../config/types.agent-defaults.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveModelDirectiveSelection } from "./model-selection-directive.js";
 import { createModelSelectionState } from "./model-selection.js";
 
-function config(defaults: AgentDefaultsConfig): OConfig {
+function config(defaults: AgentDefaultsConfig): AurotroneConfig {
   return { agents: { defaults } };
 }
-function resolveDirective(params: { cfg: OConfig; raw: string; agentId?: string }) {
+function resolveDirective(params: { cfg: AurotroneConfig; raw: string; agentId?: string }) {
   const base = { ...params, defaultProvider: "openai", defaultModel: "safe" };
   const policy = createModelVisibilityPolicy({ ...base, catalog: [] });
   return {

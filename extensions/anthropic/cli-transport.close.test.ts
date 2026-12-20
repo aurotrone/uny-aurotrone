@@ -1,4 +1,4 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { afterEach, expect, it, vi } from "vitest";
 import * as cliProcess from "./cli-process.js";
 import { createClaudeCliTransport } from "./cli-transport.js";

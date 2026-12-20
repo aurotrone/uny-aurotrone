@@ -57,7 +57,7 @@ const client: GatewayClient = {
   connect: {
     minProtocol: 1,
     maxProtocol: 1,
-    client: { id: "o-ios", mode: "ui", platform: "ios", version: "test" },
+    client: { id: "aurotrone-ios", mode: "ui", platform: "ios", version: "test" },
     device: { id: deviceId, publicKey: "test", signature: "test", signedAt: 1, nonce: "test" },
     role: "operator",
     scopes: ["operator.read"],
@@ -70,7 +70,7 @@ function setup(sessionKey = key, agentId = "main", cfg = {}) {
   state.registration.mockResolvedValue({
     nodeId: deviceId,
     transport: "relay",
-    relayOrigin: "https://ios-push-relay.o.ai",
+    relayOrigin: "https://ios-push-relay.aurotrone.ai",
     relayHandle: "iphone-only",
     sendGrant: "synthetic",
     updatedAtMs: 7,
@@ -235,7 +235,7 @@ it.each(["refresh", "replace", "revoke and re-enable"] as const)(
         { resolveApnsRegistrationGeneration: () => "paired" },
       );
     const register = (version: number, token: string) => {
-      const destination = { token, topic: "ai.o.ios", environment: "sandbox" };
+      const destination = { token, topic: "ai.aurotrone.ios", environment: "sandbox" };
       state.register.mockResolvedValueOnce({
         ...destination,
         nodeId: deviceId,

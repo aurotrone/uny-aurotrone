@@ -8,9 +8,9 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
 source "$ROOT_DIR/scripts/lib/frozen-target-compat.sh"
-o_resolve_frozen_session_cold_storage_contract "${AUROTRONE_DOCKER_E2E_REPO_ROOT:-$ROOT_DIR}"
+aurotrone_resolve_frozen_session_cold_storage_contract "${AUROTRONE_DOCKER_E2E_REPO_ROOT:-$ROOT_DIR}"
 
-IMAGE_NAME="$(docker_e2e_resolve_image "o-openai-chat-tools-e2e" AUROTRONE_OPENAI_CHAT_TOOLS_E2E_IMAGE)"
+IMAGE_NAME="$(docker_e2e_resolve_image "aurotrone-openai-chat-tools-e2e" AUROTRONE_OPENAI_CHAT_TOOLS_E2E_IMAGE)"
 SKIP_BUILD="${AUROTRONE_OPENAI_CHAT_TOOLS_E2E_SKIP_BUILD:-0}"
 PORT="$(docker_e2e_read_tcp_port_env AUROTRONE_OPENAI_CHAT_TOOLS_PORT 18789)"
 TIMEOUT_SECONDS="$(docker_e2e_read_positive_int_env AUROTRONE_OPENAI_CHAT_TOOLS_TIMEOUT_SECONDS 180)"

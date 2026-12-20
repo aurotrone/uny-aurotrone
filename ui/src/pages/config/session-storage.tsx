@@ -391,7 +391,7 @@ export function SessionStorageSettings(props: SettingsProps) {
 
   const status = () => result()?.status;
   return (
-    <o-session-storage-settings>
+    <aurotrone-session-storage-settings>
       <SettingsPage>
         <div class="settings-stack" id={SESSION_STORAGE_SETTINGS_TARGET_ID}>
           <SettingsSection
@@ -512,7 +512,7 @@ export function SessionStorageSettings(props: SettingsProps) {
           </SettingsSection>
           <p class="settings-page__intro">{t("configView.sessionStorage.backupHint")}</p>
           <LearnMoreLink
-            url={"https://docs.o.ai/gateway/config-agents/sessions#cold-storage"}
+            url={"https://docs.aurotrone.ai/gateway/config-agents/sessions#cold-storage"}
           />
           <BackupsSettings />
         </div>
@@ -527,6 +527,6 @@ export function SessionStorageSettings(props: SettingsProps) {
           {props.buildEditor?.()}
         </SettingsDisclosure>
       </div>
-    </o-session-storage-settings>
+    </aurotrone-session-storage-settings>
   );
 }

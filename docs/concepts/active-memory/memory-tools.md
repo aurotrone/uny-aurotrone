@@ -1,5 +1,5 @@
 ---
-summary: "The concrete recall tools the blocking sub-agent may call, and per-provider setups for built-in memory, LanceDB, and Lossless Aurotrone."
+summary: "The concrete recall tools the blocking sub-agent may call, and per-provider setups for built-in memory, LanceDB, and Lossless Auro."
 read_when:
   - You are choosing which recall tools active memory may call
   - You are wiring active memory to a specific memory provider
@@ -28,13 +28,13 @@ same names through `recallToolNames`.
 Memory filters these names through the parent agent's finalized tool policy.
 A plugin can register a tool that the parent agent's selected profile excludes.
 Use explicit `tools.alsoAllow` entries to extend a restrictive profile, as in
-the [Lossless Aurotrone example](/concepts/active-memory/memory-tools#lossless-assistant). These grants also give the parent
+the [Lossless Auro example](/concepts/active-memory/memory-tools#lossless-auro). These grants also give the parent
 agent access to the named tools; they are not recall-only permissions. Explicit
 denies and provider, agent, and sandbox restrictions still apply, and recall
 cannot continue after the parent turn's tool authority expires.
 If only some configured tools are allowed, recall can still run with that
 smaller set. For example, `memory_search` may remain available even when the
-Lossless Aurotrone tools are excluded.
+Lossless Auro tools are excluded.
 
 If none of the configured tools are available, or the sub-agent run fails,
 active memory skips recall for that turn and the main reply continues
@@ -92,15 +92,15 @@ This is the advanced Active Memory path for LanceDB's own stored memories.
 transcripts through `memory_recall`. Use LanceDB's auto-recall or the advanced
 configuration above when LanceDB is the active memory provider.
 
-### Lossless Aurotrone
+### Lossless Auro
 
-[Lossless Aurotrone](https://github.com/martian-engineering/lossless-assistant) is an
+[Lossless Auro](https://github.com/martian-engineering/lossless-auro) is an
 external context-engine plugin (`aurotrone plugins install
-@martian-engineering/lossless-assistant`) with its own recall tools. Set it up as
+@martian-engineering/lossless-auro`) with its own recall tools. Set it up as
 a context engine first; see [Context engine](/concepts/context-engine). Then
 grant its recall tools to the parent agent and point Active Memory at them.
 This example keeps the `main` agent on the restrictive `coding` profile and
-adds only the three named Lossless Aurotrone tools through
+adds only the three named Lossless Auro tools through
 `agents.entries.main.tools.alsoAllow`. Merge these entries into that agent's
 existing tool configuration. Keep your selected profile and any other required
 grants and denies. This example assumes that agent scope does not also define
@@ -122,10 +122,10 @@ A later allowlist cannot restore tools excluded by a profile. See
   },
   plugins: {
     slots: {
-      contextEngine: "lossless-assistant",
+      contextEngine: "lossless-auro",
     },
     entries: {
-      "lossless-assistant": {
+      "lossless-auro": {
         enabled: true,
       },
       "active-memory": {
@@ -141,9 +141,9 @@ A later allowlist cannot restore tools excluded by a profile. See
 }
 ```
 
-Do not add `lcm_expand` to `toolsAllow` here; Lossless Aurotrone uses it as a
+Do not add `lcm_expand` to `toolsAllow` here; Lossless Auro uses it as a
 lower-level tool for delegated expansion, not meant for the top-level
-active-memory sub-agent. Lossless Aurotrone changes context assembly without
+active-memory sub-agent. Lossless Auro changes context assembly without
 replacing the current memory provider. Keep `memory_search` in `toolsAllow`
 when also using `rememberAcrossConversations`; an LCM-only tool list remains
 valid for advanced Active Memory but disables the product transcript-recall

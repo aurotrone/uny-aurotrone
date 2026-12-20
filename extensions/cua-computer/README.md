@@ -17,7 +17,7 @@ aurotrone doctor --lint --only cua-computer/driver-artifacts
 ```
 
 You also need a vision-capable model and tool policy that permits computer use.
-See the [computer use guide](https://docs.o.ai/nodes/computer-use) for host
+See the [computer use guide](https://docs.aurotrone.ai/nodes/computer-use) for host
 requirements, pairing, and permissions.
 
 Window observations request structured accessibility elements from CUA Driver.

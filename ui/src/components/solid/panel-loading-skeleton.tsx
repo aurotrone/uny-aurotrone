@@ -134,7 +134,7 @@ export function PanelLoadingSkeleton(props: {
   };
 
   return (
-    <o-panel-loading-skeleton
+    <aurotrone-panel-loading-skeleton
       role="status"
       aria-busy="true"
       data-panel-skeleton={props.variant ?? "files"}
@@ -144,6 +144,6 @@ export function PanelLoadingSkeleton(props: {
     >
       <style>{panelStyles}</style>
       <div class="panel-loading-content">{content()}</div>
-    </o-panel-loading-skeleton>
+    </aurotrone-panel-loading-skeleton>
   );
 }

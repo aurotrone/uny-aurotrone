@@ -1,6 +1,6 @@
 import { getRuntimeConfig } from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
-import { normalizeOVersionBase } from "../config/version.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { normalizeAurotroneVersionBase } from "../config/version.js";
 import { listImportedBundledPluginFacadeIds } from "../plugin-sdk/facade-runtime.js";
 import { resolveCompatibilityHostVersion } from "../version.js";
 import { inspectBundleLspRuntimeSupport } from "./bundle-lsp.js";
@@ -174,14 +174,14 @@ function resolveReportedPluginVersion(
     return plugin.version;
   }
   return (
-    normalizeOVersionBase(resolveCompatibilityHostVersion(env)) ??
-    normalizeOVersionBase(plugin.version) ??
+    normalizeAurotroneVersionBase(resolveCompatibilityHostVersion(env)) ??
+    normalizeAurotroneVersionBase(plugin.version) ??
     plugin.version
   );
 }
 
 type PluginReportParams = {
-  config?: OConfig;
+  config?: AurotroneConfig;
   effectiveOnly?: boolean;
   onlyPluginIds?: readonly string[];
   runtimeInspection?: boolean;
@@ -613,7 +613,7 @@ export function buildPluginCompatibilityNotices(
 }
 
 export function buildPluginCompatibilitySnapshotNotices(params?: {
-  config?: OConfig;
+  config?: AurotroneConfig;
 }): PluginCompatibilityNotice[] {
   const report = buildPluginSnapshotReport(params);
   const context = resolvePluginRuntimeLoadContext(params);

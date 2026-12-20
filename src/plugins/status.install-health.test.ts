@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
-import { resolveOPackageRootSync } from "../infra/o-root.js";
+import { resolveAurotronePackageRootSync } from "../infra/aurotrone-root.js";
 import { resolvePluginNpmProjectDir } from "./install-paths.js";
 import { writePersistedInstalledPluginIndex } from "./installed-plugin-index-store-write.js";
 import { loadInstalledPluginIndex } from "./installed-plugin-index.js";
@@ -225,7 +225,7 @@ describe("plugin inventory install health", () => {
         createColdPluginFixture({ rootDir: packageDir, pluginId, packageName });
       }
       fs.writeFileSync(
-        path.join(packageDir, "o.plugin.json"),
+        path.join(packageDir, "aurotrone.plugin.json"),
         JSON.stringify({
           id: pluginId,
           providers: ["fixture-provider"],
@@ -330,7 +330,7 @@ describe("plugin inventory install health", () => {
         );
       }
     } else if (scenario === "canonical-host") {
-      const hostRoot = resolveOPackageRootSync({ moduleUrl: import.meta.url });
+      const hostRoot = resolveAurotronePackageRootSync({ moduleUrl: import.meta.url });
       if (!hostRoot) {
         throw new Error("Expected the running Aurotrone package root");
       }
@@ -470,7 +470,7 @@ describe("plugin inventory install health", () => {
 });
 
 function makeTempDir() {
-  return tempDirs.make("o-plugin-status");
+  return tempDirs.make("aurotrone-plugin-status");
 }
 
 const setupBundleInstallFixture = createBundleInstallFixtureFactory(makeTempDir);

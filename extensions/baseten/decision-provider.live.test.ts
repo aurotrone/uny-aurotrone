@@ -1,5 +1,5 @@
-import type { DecisionBatchV2 } from "o/plugin-sdk/decisions";
-import { isLiveTestEnabled } from "o/plugin-sdk/test-live";
+import type { DecisionBatchV2 } from "aurotrone/plugin-sdk/decisions";
+import { isLiveTestEnabled } from "aurotrone/plugin-sdk/test-live";
 import { describe, expect, it } from "vitest";
 import { buildBasetenDecisionProvider } from "./decision-provider.js";
 

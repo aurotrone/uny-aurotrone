@@ -8,7 +8,7 @@ const dirs = useAutoCleanupTempDirTracker(afterEach);
 function manifest(recoveryCli: unknown) {
   const root = dirs.make("recovery-manifest-");
   fs.writeFileSync(
-    path.join(root, "o.plugin.json"),
+    path.join(root, "aurotrone.plugin.json"),
     JSON.stringify({
       id: "fixture",
       configSchema: { type: "object" },

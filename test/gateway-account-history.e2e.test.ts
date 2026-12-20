@@ -18,7 +18,7 @@ import {
   readRequestText,
   respondJson,
 } from "./helpers/gateway-integration-fixtures.js";
-import { createOTestInstance } from "./helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
 
 function historyWindow(raw: string): string {
   const body = JSON.parse(raw) as {
@@ -106,7 +106,7 @@ async function runAccountHistoryProof() {
   provider.apiKey = "test-token-placeholder";
   provider.models[0].name = "History proof";
   provider.request = { allowPrivateNetwork: true };
-  const instance = await createOTestInstance({
+  const instance = await createAurotroneTestInstance({
     name: "account-history",
     config: {
       plugins: { slots: { memory: "none" } },
@@ -226,7 +226,7 @@ async function runAccountHistoryProof() {
     const conversation = (
       await listConversations({
         agentId: "main",
-        storePath: path.join(instance.state.agentDir("main"), "o-agent.sqlite"),
+        storePath: path.join(instance.state.agentDir("main"), "aurotrone-agent.sqlite"),
       })
     ).find(
       (entry) =>

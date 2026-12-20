@@ -24,7 +24,7 @@ vi.mock("node:worker_threads", async (importOriginal) => {
   return { ...actual, receiveMessageOnPort: vi.fn(actual.receiveMessageOnPort) };
 });
 
-const configured = getEnvironmentData("o.test.workboard.connection");
+const configured = getEnvironmentData("aurotrone.test.workboard.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 
 describe.skipIf(!connection)("PostgreSQL domain commit receipts", () => {

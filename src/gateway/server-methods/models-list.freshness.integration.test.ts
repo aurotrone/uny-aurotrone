@@ -72,7 +72,7 @@ it.for([
           catalog: { order: "profile", async run(ctx) {
             const auth = ctx.resolveProviderAuth(provider);
             if (!auth.discoveryApiKey) return null;
-            const { buildLiveModelProviderConfig } = await import("o/plugin-sdk/provider-catalog-live-runtime");
+            const { buildLiveModelProviderConfig } = await import("aurotrone/plugin-sdk/provider-catalog-live-runtime");
             // A short response cache: the listing age floor, not this TTL, sets inventory expiry.
             const accepted = await buildLiveModelProviderConfig({
               providerId: provider, discoveryMode: "strict", discoveryApiKey: auth.discoveryApiKey,

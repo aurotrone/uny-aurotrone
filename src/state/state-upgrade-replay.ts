@@ -2,8 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { acquireGatewayLock } from "../infra/gateway-lock.js";
 import { retireSqliteDatabaseAdmissionForPath } from "../infra/sqlite-database-admission.js";
-import { closeOAgentDatabasesAsync } from "./o-agent-db-lifecycle.js";
-import { closeOStateDatabaseAsync } from "./o-state-db-cache.js";
+import { closeAurotroneAgentDatabasesAsync } from "./aurotrone-agent-db-lifecycle.js";
+import { closeAurotroneStateDatabaseAsync } from "./aurotrone-state-db-cache.js";
 import { APPLIED_UPGRADE_PREFIX, UPGRADE_WORK_PREFIX } from "./state-upgrade-receipts.js";
 
 type UpgradeOp = {
@@ -126,8 +126,8 @@ export async function replayInterruptedStateUpgrade(
   const lock = await acquireGatewayLock({ env, databaseAccess: "none", allowInTests: true });
   try {
     await lock?.run(async () => {
-      await closeOStateDatabaseAsync();
-      await closeOAgentDatabasesAsync();
+      await closeAurotroneStateDatabaseAsync();
+      await closeAurotroneAgentDatabasesAsync();
       for (const dir of workDirs) {
         const plan = readPlan(dir);
         if (!plan) {

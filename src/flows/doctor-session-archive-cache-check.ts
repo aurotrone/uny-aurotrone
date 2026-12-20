@@ -4,7 +4,7 @@ import { root } from "@aurotrone/fs-safe";
 import { normalizeProfileName } from "../cli/profile-utils.js";
 import { resolveStateDir } from "../config/state-dir.js";
 import { sameFsObject } from "../infra/path-case.js";
-import { resolveExistingPreferredOTmpDir } from "../infra/tmp-o-dir.js";
+import { resolveExistingPreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
 import type { HealthCheck, HealthFinding } from "./health-checks.js";
 
 const CHECK_ID = "core/doctor/session-archive-read-cache";
@@ -32,7 +32,7 @@ function isScopedStateRun(env: NodeJS.ProcessEnv): boolean {
 }
 
 function inspectCache(env: NodeJS.ProcessEnv = process.env) {
-  const tmp = resolveExistingPreferredOTmpDir();
+  const tmp = resolveExistingPreferredAurotroneTmpDir();
   if (!tmp) {
     return undefined;
   }

@@ -352,7 +352,7 @@ suite.define(() => {
         details: { reason: "request-start-timeout" },
       });
 
-      const toast = page.locator('o-toast-host .app-toast[role="alert"]');
+      const toast = page.locator('aurotrone-toast-host .app-toast[role="alert"]');
       await toast.waitFor({ timeout: 4_000 });
       expect(await toast.locator(".app-toast__message").textContent()).toBe(
         "The server could not start the request within 30 seconds.",

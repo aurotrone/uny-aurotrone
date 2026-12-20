@@ -2,12 +2,12 @@ import path from "node:path";
 import { readSqliteDatabaseWriteTokenForPath } from "../../infra/sqlite-database-admission.js";
 import { readDatabasePathIdentity } from "../../infra/sqlite-worker-identity.js";
 import { normalizeAgentId, parseAgentSessionKey } from "../../routing/session-key.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.js";
-import type { AgentDatabaseRequestExecutionSource } from "../../state/o-agent-execution-admission-contract.js";
-import type { OAgentDatabaseExecution } from "../../state/o-agent-execution-contract.js";
-import { toAgentExecutionConstraints } from "../../state/o-agent-execution-scope.js";
-import { captureOAgentDatabaseExecutionAsync } from "../../state/o-agent-execution.js";
-import { runOAgentWorkerWrite } from "../../state/o-agent-write-admission.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.js";
+import type { AgentDatabaseRequestExecutionSource } from "../../state/aurotrone-agent-execution-admission-contract.js";
+import type { AurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution-contract.js";
+import { toAgentExecutionConstraints } from "../../state/aurotrone-agent-execution-scope.js";
+import { captureAurotroneAgentDatabaseExecutionAsync } from "../../state/aurotrone-agent-execution.js";
+import { runAurotroneAgentWorkerWrite } from "../../state/aurotrone-agent-write-admission.js";
 import { cloneEnvWithPlatformSemantics } from "../config-env-vars.js";
 import { resolveStateDir } from "../paths.js";
 import type { SessionAccessScope } from "./session-accessor.sqlite-contract.js";
@@ -121,7 +121,7 @@ export async function loadSessionEntryForAdmission(
     if (!agentId) {
       throw new Error("Cannot resolve SQLite session scope without an agent id");
     }
-    storePath = resolveOAgentSqlitePath({ agentId, env });
+    storePath = resolveAurotroneAgentSqlitePath({ agentId, env });
   }
   const { candidates } = await prepareSessionStoreReaderCandidates(storePath, {
     inspection: false,
@@ -134,10 +134,10 @@ export async function loadSessionEntryForAdmission(
       async (target, owner) => {
         const options = { ...target.database, env };
         const observed = await readDatabasePathIdentity(options.path);
-        return await runOAgentWorkerWrite(
+        return await runAurotroneAgentWorkerWrite(
           options,
           async () => {
-            const execution = await captureOAgentDatabaseExecutionAsync(options, {
+            const execution = await captureAurotroneAgentDatabaseExecutionAsync(options, {
               ...toAgentExecutionConstraints(observed),
               requestedPath: target.sourcePath,
             });
@@ -191,7 +191,7 @@ export async function loadSessionEntryForAdmission(
               const entry = initial.entries.find((row) => row.sessionKey === sessionKey)?.entry;
               const nativeIncarnation = nativeOwner.incarnation;
               const createClaim = (
-                borrowed: OAgentDatabaseExecution,
+                borrowed: AurotroneAgentDatabaseExecution,
                 admittedEntry: SessionAdmissionEntryIdentity | undefined,
               ): ActorSessionAdmissionClaim => {
                 const generation = borrowed.captureGenerationClaim();
@@ -276,7 +276,7 @@ export async function loadSessionEntryForAdmission(
                     if (!expectedIdentity) {
                       throw new Error("Session transition lost its admitted physical identity");
                     }
-                    const successor = await captureOAgentDatabaseExecutionAsync(
+                    const successor = await captureAurotroneAgentDatabaseExecutionAsync(
                       { ...options, path: borrowed.path },
                       { expectedIdentity, requestedPath: storePath },
                     );

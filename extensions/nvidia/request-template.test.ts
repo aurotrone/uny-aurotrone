@@ -1,9 +1,9 @@
 import { configureAiTransportHost, getAiTransportHost } from "@aurotrone/ai";
 import { createOpenAICompletionsTransportStreamFn } from "@aurotrone/ai/transports";
-import type { Model } from "o/plugin-sdk/llm";
-import type { ProviderWrapStreamFnContext } from "o/plugin-sdk/plugin-entry";
-import { registerSingleProviderPlugin } from "o/plugin-sdk/plugin-test-runtime";
-import { asOptionalObjectRecord } from "o/plugin-sdk/string-coerce-runtime";
+import type { Model } from "aurotrone/plugin-sdk/llm";
+import type { ProviderWrapStreamFnContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { asOptionalObjectRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { afterEach, expect, it } from "vitest";
 import nvidiaPlugin from "./index.js";
 import { buildNvidiaProvider, NVIDIA_DEFAULT_MODEL_ID } from "./provider-catalog.js";
@@ -59,7 +59,7 @@ async function captureRequest(
     {
       apiKey: "synthetic-fixture",
       maxTokens: 8,
-      ...(thinkingExplicit !== undefined ? { oThinkingExplicit: thinkingExplicit } : {}),
+      ...(thinkingExplicit !== undefined ? { aurotroneThinkingExplicit: thinkingExplicit } : {}),
       onPayload: async (payload) => ({
         ...asOptionalObjectRecord(payload),
         temperature: 0.25,
@@ -70,7 +70,7 @@ async function captureRequest(
   const result = await stream.result();
   expect(result.stopReason, result.errorMessage).toBe("stop");
   expect(captured).toMatchObject({ temperature: 0.25 });
-  expect(captured).not.toHaveProperty("oThinkingExplicit");
+  expect(captured).not.toHaveProperty("aurotroneThinkingExplicit");
   return captured;
 }
 

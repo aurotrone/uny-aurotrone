@@ -335,7 +335,7 @@ enum ChatCodeSyntaxPalette {
         var attributes = AttributeContainer()
         #if os(macOS)
         // Semantic NSColor resolution is unreliable for arbitrary appearances
-        // in SwiftPM (see OChatTheme); use an explicit dynamic provider.
+        // in SwiftPM (see AurotroneChatTheme); use an explicit dynamic provider.
         attributes.foregroundColor = Color(nsColor: NSColor(name: nil, dynamicProvider: { appearance in
             let isDark = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
             let value = isDark ? dark : light

@@ -24,15 +24,15 @@ async function seed() {
   );
   const [agentDb, stateDb, { writeSessionEntry }, { normalizeSessionDeliveryState }] =
     await Promise.all([
-      import("../../src/state/o-agent-db.js"),
-      import("../../src/state/o-state-db.js"),
+      import("../../src/state/aurotrone-agent-db.js"),
+      import("../../src/state/aurotrone-state-db.js"),
       import("../../src/config/sessions/session-accessor.sqlite-entry-store.js"),
       import("../../src/utils/delivery-context.shared.js"),
     ]);
   try {
     const now = Date.now();
     mkdirSync(process.env.AUROTRONE_STATE_DIR, { recursive: true });
-    agentDb.runOAgentWriteTransaction(
+    agentDb.runAurotroneAgentWriteTransaction(
       (database) => {
         for (const { sessionId, sessionKey, to } of createDeliveryRecoveryFixtures(count)) {
           writeSessionEntry(database, sessionKey, {
@@ -49,8 +49,8 @@ async function seed() {
     console.log(JSON.stringify({ sessions: count }));
   } finally {
     await Promise.all([
-      agentDb.closeOAgentDatabasesAsync(),
-      stateDb.closeOStateDatabaseAsync(),
+      agentDb.closeAurotroneAgentDatabasesAsync(),
+      stateDb.closeAurotroneStateDatabaseAsync(),
     ]);
   }
 }

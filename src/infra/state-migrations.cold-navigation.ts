@@ -4,12 +4,12 @@ import { storeReadsNeedCopies } from "../commands/doctor-live-store-pending.js";
 import { backupDoctorPostgresMigration } from "../commands/doctor-postgres-migration.js";
 import { backfillSessionColdNavigationInTransaction } from "../config/sessions/session-cold-storage-navigation.js";
 import { readSessionColdTranscript } from "../config/sessions/session-cold-storage-state.js";
-import { agentEngineInput, openAgentEngineStore } from "../state/o-agent-db-engine.js";
-import { assertAgentDatabaseMaintenanceAuthority } from "../state/o-agent-db-maintenance-authority.js";
-import { withAgentDatabaseMaintenanceLease } from "../state/o-agent-db-maintenance-lease.js";
-import { assertOAgentDatabaseForMaintenance } from "../state/o-agent-db-maintenance.js";
-import { openOAgentDatabaseReadOnly } from "../state/o-agent-db-readonly-open.js";
-import type { DB } from "../state/o-agent-db.generated.js";
+import { agentEngineInput, openAgentEngineStore } from "../state/aurotrone-agent-db-engine.js";
+import { assertAgentDatabaseMaintenanceAuthority } from "../state/aurotrone-agent-db-maintenance-authority.js";
+import { withAgentDatabaseMaintenanceLease } from "../state/aurotrone-agent-db-maintenance-lease.js";
+import { assertAurotroneAgentDatabaseForMaintenance } from "../state/aurotrone-agent-db-maintenance.js";
+import { openAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly-open.js";
+import type { DB } from "../state/aurotrone-agent-db.generated.js";
 import { withEngineStoreAdmission } from "./database-engine/admission-scope.js";
 import { formatErrorMessage } from "./errors.js";
 import {
@@ -61,7 +61,7 @@ export function hasPendingSessionColdNavigation(database: EngineConnection): boo
 
 function hasNoPendingColdNavigation(target: AgentDatabaseMigrationTarget, env: NodeJS.ProcessEnv) {
   try {
-    const opened = openOAgentDatabaseReadOnly({
+    const opened = openAurotroneAgentDatabaseReadOnly({
       agentId: target.agentId,
       env,
       path: target.path,
@@ -131,7 +131,7 @@ export async function migrateSessionColdNavigation(
             if (agentEngineInput()) {
               return openAgentEngineStore(anchor, target.agentId, target.path, true);
             }
-            assertOAgentDatabaseForMaintenance(anchor, {
+            assertAurotroneAgentDatabaseForMaintenance(anchor, {
               agentId: target.agentId,
               pathname: target.path,
             });

@@ -23,7 +23,7 @@ assert(values.fixture && values.output && global.gc, "Pass --fixture, --output a
 const fixture = path.resolve(values.fixture);
 const summary = JSON.parse(readFileSync(path.join(fixture, "team-shape-summary.json"), "utf8"));
 assert(
-  summary.format === "o-team-shape-v1" && summary.sessionCount >= 10_800,
+  summary.format === "aurotrone-team-shape-v1" && summary.sessionCount >= 10_800,
   "Requires the generated synthetic Team fixture",
 );
 process.env.AUROTRONE_HOME = fixture;
@@ -53,9 +53,9 @@ const { restoreSubagentRunsFromDisk } =
   await import("../../src/agents/subagents/registry/subagent-registry-persistence.js");
 const { saveSubagentRegistryToSqlite } =
   await import("../../src/agents/subagents/registry/subagent-registry-state.fixture.test-support.js");
-const { captureOStateWorkerContext } =
-  await import("../../src/state/o-state-worker-context.js");
-const { closeOStateDatabaseAsync } = await import("../../src/state/o-state-db.js");
+const { captureAurotroneStateWorkerContext } =
+  await import("../../src/state/aurotrone-state-worker-context.js");
+const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
 assert(loaded, "Requested owner was not loaded");
 await captureRuntimeConfigAsyncReader()();
 const now = Date.now();
@@ -123,7 +123,7 @@ try {
     subagentRuns.clear();
     saveSubagentRegistryToSqlite(rows);
     await restoreSubagentRunsFromDisk({ runs: subagentRuns });
-    const context = captureOStateWorkerContext();
+    const context = captureAurotroneStateWorkerContext();
     global.gc();
     if (values.allocation) {
       await inspector.post("HeapProfiler.startSampling", {
@@ -197,5 +197,5 @@ try {
 } finally {
   inspector.disconnect();
   subagentRuns.clear();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
 }

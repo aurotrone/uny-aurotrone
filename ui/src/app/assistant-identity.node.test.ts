@@ -10,7 +10,7 @@ afterEach(() => {
 it("preserves July 2026 browser avatar overrides for each agent", () => {
   const storage = createStorageMock();
   vi.stubGlobal("localStorage", storage);
-  const key = "o.control.assistant.v1";
+  const key = "aurotrone.control.assistant.v1";
   const stored = JSON.stringify({
     avatars: { main: "data:image/png;base64,bWFpbg==", research: "data:image/png;base64,b3RoZXI=" },
   });

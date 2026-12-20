@@ -2,14 +2,14 @@ import { getEnvironmentData } from "node:worker_threads";
 import { sql } from "kysely";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import { AGENT_VECTOR_SEARCH_POSTGRES_SQL } from "../../state/o-agent-vector-search-migration.js";
+import { AGENT_VECTOR_SEARCH_POSTGRES_SQL } from "../../state/aurotrone-agent-vector-search-migration.js";
 import { PostgresSyncConnection } from "../postgres-sync/connection.js";
 import { admitStoreSearch } from "./adapters.js";
 import { withEngineStoreAdmission } from "./admission-scope.js";
 import type { SearchSchema, StoreSchema } from "./contract.js";
 import { createPostgresEngineTestFixture } from "./engine-store.test-support.js";
 
-const configured = getEnvironmentData("o.test.workboard.connection");
+const configured = getEnvironmentData("aurotrone.test.workboard.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 const dimensions = [3, 2001, 16000];
@@ -95,7 +95,7 @@ describe.skipIf(!connection)("PostgreSQL binary vector schema", () => {
         ).toThrow(
           "PostgreSQL binary vector search requires pgvector 0.7 or newer. Upgrade the server extension package, then have a database administrator run ALTER EXTENSION vector UPDATE before reopening the store.",
         );
-        expect(original.prepare("SELECT version FROM o_schema_meta").get()?.version).toBe(
+        expect(original.prepare("SELECT version FROM aurotrone_schema_meta").get()?.version).toBe(
           32,
         );
         expect(
@@ -125,7 +125,7 @@ describe.skipIf(!connection)("PostgreSQL binary vector schema", () => {
         try {
           const historical = open(destination, true);
           expect(
-            historical.prepare("SELECT version FROM o_schema_meta").get()?.version,
+            historical.prepare("SELECT version FROM aurotrone_schema_meta").get()?.version,
           ).toBe(32);
           expect(
             historical
@@ -139,7 +139,7 @@ describe.skipIf(!connection)("PostgreSQL binary vector schema", () => {
           oldVector.mockRestore();
         }
         const migrated = open(destination);
-        expect(migrated.prepare("SELECT version FROM o_schema_meta").get()?.version).toBe(
+        expect(migrated.prepare("SELECT version FROM aurotrone_schema_meta").get()?.version).toBe(
           33,
         );
         migrated.runTransaction(() => {
@@ -242,7 +242,7 @@ describe.skipIf(!connection)("PostgreSQL binary vector schema", () => {
       });
       store.open();
       const migrated = store.open(destination);
-      expect(migrated.prepare("SELECT version FROM o_schema_meta").get()?.version).toBe(33);
+      expect(migrated.prepare("SELECT version FROM aurotrone_schema_meta").get()?.version).toBe(33);
     });
   });
 });

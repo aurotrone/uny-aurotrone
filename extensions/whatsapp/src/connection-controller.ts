@@ -1,9 +1,9 @@
 import type { GroupMetadata, WASocket, WAMessageKey, proto } from "baileys";
-import { registerChannelRuntimeContext } from "o/plugin-sdk/channel-runtime-context";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { getChildLogger, info } from "o/plugin-sdk/runtime-env";
-import type { RuntimeEnv } from "o/plugin-sdk/runtime-env";
-import { racePromiseWithAbortSignal, raceWithTimeout } from "o/plugin-sdk/time-runtime";
+import { registerChannelRuntimeContext } from "aurotrone/plugin-sdk/channel-runtime-context";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { getChildLogger, info } from "aurotrone/plugin-sdk/runtime-env";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+import { racePromiseWithAbortSignal, raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
 import {
   WHATSAPP_CONNECTION_CONTROLLER_CAPABILITY,
   WHATSAPP_CONNECTION_OWNER_PENDING_CAPABILITY,

@@ -6,7 +6,7 @@ import * as admission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
 import { PluginStateStoreError } from "../../plugin-state/plugin-state-store.types.js";
 import { onSessionIdentityMutation } from "../../sessions/session-lifecycle-events.js";
-import * as execution from "../../state/o-agent-execution.js";
+import * as execution from "../../state/aurotrone-agent-execution.js";
 import { loadBundledPluginFacade } from "../../test-utils/bundled-plugin-public-surface.js";
 import { loadTranscriptEventsSync } from "./session-accessor.sqlite-read.js";
 import { replaceTranscriptEventsSync } from "./session-accessor.sqlite-transcript-write.test-support.js";

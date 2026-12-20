@@ -4,7 +4,7 @@ import { withSqliteSessionImportStage } from "../config/sessions/session-accesso
 import { getSessionKysely } from "../config/sessions/session-accessor.sqlite-scope.js";
 import { canonicalizeTranscriptEventMedia } from "../config/sessions/transcript-event-media.js";
 import { transcriptEventJsonSql } from "../config/sessions/transcript-payload.js";
-import { withOAgentDatabaseReadOnly } from "../state/o-agent-db-readonly.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly.js";
 import { executeSqliteQueryTakeFirstSync, iterateSqliteQuerySync } from "./kysely-sync.js";
 import {
   createTranscriptEventReader,
@@ -117,7 +117,7 @@ export function verifyCanonicalSessionTranscriptSources(params: {
   env: NodeJS.ProcessEnv;
   mode?: "ordered" | "contained" | "appendable";
 }): { entries: number; events: number; missingEvents: number; sqliteEvents: number } | undefined {
-  const verified = withOAgentDatabaseReadOnly(
+  const verified = withAurotroneAgentDatabaseReadOnly(
     (database) => {
       let events = 0;
       let missingEvents = 0;

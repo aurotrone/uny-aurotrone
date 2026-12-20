@@ -1,15 +1,15 @@
 import { afterEach, expect, it } from "vitest";
-import vectors from "../../test/fixtures/o-id/sandbox-host-vectors.json" with { type: "json" };
-import { setOIdAuroOriginResolver } from "./o-id/auro-origin.js";
+import vectors from "../../test/fixtures/aurotrone-id/sandbox-host-vectors.json" with { type: "json" };
+import { setAurotroneIdAuroOriginResolver } from "./aurotrone-id/auro-origin.js";
 import { resolveSandboxView } from "./sandbox-view.js";
 import { makeClient } from "./server-broadcast.test-helpers.js";
 
-afterEach(() => setOIdAuroOriginResolver(undefined));
+afterEach(() => setAurotroneIdAuroOriginResolver(undefined));
 
 function viewForOrigin(origin: string) {
-  setOIdAuroOriginResolver(() => origin);
+  setAurotroneIdAuroOriginResolver(() => origin);
   const { client } = makeClient("sandbox-view", "operator", ["operator.read"]);
-  client.browserOrigin = { oIdTunnel: true };
+  client.browserOrigin = { aurotroneIdTunnel: true };
   return resolveSandboxView("/mcp-app-sandbox", client);
 }
 

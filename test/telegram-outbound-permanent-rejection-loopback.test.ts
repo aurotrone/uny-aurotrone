@@ -1,21 +1,21 @@
 import { createServer, type Server } from "node:http";
-import { sendDurableMessageBatch } from "o/plugin-sdk/channel-outbound";
+import { sendDurableMessageBatch } from "aurotrone/plugin-sdk/channel-outbound";
 import {
   createEmptyPluginRegistry,
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   resetGlobalHookRunner,
   setActivePluginRegistry,
-} from "o/plugin-sdk/channel-test-helpers";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { drainPendingDeliveries } from "o/plugin-sdk/delivery-queue-runtime";
-import { PlatformMessageNotDispatchedError } from "o/plugin-sdk/error-runtime";
+} from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { drainPendingDeliveries } from "aurotrone/plugin-sdk/delivery-queue-runtime";
+import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
 import {
-  closeOAgentDatabasesForTest,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "o/plugin-sdk/sqlite-runtime-testing";
-import { withStateDirEnv } from "o/plugin-sdk/test-env";
+  closeAurotroneAgentDatabasesForTest,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { withStateDirEnv } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getDeliveryQueueEntryStatus } from "../src/infra/delivery-queue-sqlite.test-support.js";
 import { OUTBOUND_DELIVERY_QUEUE_NAME } from "../src/infra/outbound/delivery-queue-media-staging.js";
@@ -28,7 +28,7 @@ const queueStatus = (stateDir: string, id: string) =>
   getDeliveryQueueEntryStatus(OUTBOUND_DELIVERY_QUEUE_NAME, id, stateDir);
 
 function readQueueRow(stateDir: string, id = PROXY_TUNNEL_DELIVERY_INTENT_ID) {
-  const { db } = openOStateDatabase({
+  const { db } = openAurotroneStateDatabase({
     env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
   });
   const row = db
@@ -45,8 +45,8 @@ function readQueueRow(stateDir: string, id = PROXY_TUNNEL_DELIVERY_INTENT_ID) {
 }
 
 function closeDatabases() {
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
 }
 
 afterEach(() => {
@@ -63,11 +63,11 @@ async function configureTelegram(connection: { apiRoot?: string; proxy?: string 
   );
   return {
     channels: { telegram: { botToken: "123456:loopback", ...connection } },
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
 }
 
 function stageDelivery(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   deliveryIntentId: string,
   text: string,
   cause: string,
@@ -94,7 +94,7 @@ function stageDelivery(
   });
 }
 
-function recoveryDrain(cfg: OConfig, stateDir: string) {
+function recoveryDrain(cfg: AurotroneConfig, stateDir: string) {
   const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
   return {
     log,
@@ -112,12 +112,12 @@ function recoveryDrain(cfg: OConfig, stateDir: string) {
 
 async function withTransportState<T extends { close: () => Promise<void> }>(
   transport: T,
-  prepare: (transport: T) => Promise<OConfig>,
-  run: (transport: T, stateDir: string, cfg: OConfig) => Promise<void>,
+  prepare: (transport: T) => Promise<AurotroneConfig>,
+  run: (transport: T, stateDir: string, cfg: AurotroneConfig) => Promise<void>,
 ) {
   try {
     const cfg = await prepare(transport);
-    await withStateDirEnv("o-telegram-loopback-", async ({ stateDir }) => {
+    await withStateDirEnv("aurotrone-telegram-loopback-", async ({ stateDir }) => {
       try {
         await run(transport, stateDir, cfg);
       } finally {

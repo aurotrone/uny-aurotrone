@@ -1,9 +1,9 @@
 import { ChannelType } from "discord-api-types/v10";
-import { recordChannelActivity } from "o/plugin-sdk/channel-activity-runtime";
-import { extensionForMime } from "o/plugin-sdk/media-mime";
-import { loadOutboundMediaFromUrl } from "o/plugin-sdk/outbound-media";
-import { requireRuntimeConfig } from "o/plugin-sdk/plugin-config-runtime";
-import { hasNonEmptyString, uniqueStrings } from "o/plugin-sdk/string-coerce-runtime";
+import { recordChannelActivity } from "aurotrone/plugin-sdk/channel-activity-runtime";
+import { extensionForMime } from "aurotrone/plugin-sdk/media-mime";
+import { loadOutboundMediaFromUrl } from "aurotrone/plugin-sdk/outbound-media";
+import { requireRuntimeConfig } from "aurotrone/plugin-sdk/plugin-config-runtime";
+import { hasNonEmptyString, uniqueStrings } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { registerDiscordComponentEntries } from "./components-registry.js";
 import {
   buildDiscordComponentMessage,

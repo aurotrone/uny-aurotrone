@@ -4,10 +4,10 @@ import fs from "node:fs";
 import { isDirectRunUrl } from "./lib/direct-run.mjs";
 
 const SWIFT_CONTRACT_PATH =
-  "apps/shared/OKit/Sources/ONativeState/ONativeStateSQLite.swift";
+  "apps/shared/AurotroneKit/Sources/AurotroneNativeState/AurotroneNativeStateSQLite.swift";
 const SWIFT_FIXTURE_PATH =
-  "apps/shared/OKit/Tests/ONativeStateTests/ONativeStateSQLiteTests.swift";
-const TYPESCRIPT_CONTRACT_PATH = "src/state/o-schema-versions.ts";
+  "apps/shared/AurotroneKit/Tests/AurotroneNativeStateTests/AurotroneNativeStateSQLiteTests.swift";
+const TYPESCRIPT_CONTRACT_PATH = "src/state/aurotrone-schema-versions.ts";
 
 function extractSingleVersion(source, pattern, label) {
   const matches = [...source.matchAll(pattern)];

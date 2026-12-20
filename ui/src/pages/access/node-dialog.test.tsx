@@ -33,7 +33,7 @@ afterEach(() => {
 const button = (name: string) =>
   [...document.querySelectorAll("button")].find((node) => node.textContent === name)!;
 
-const joinLink = "o-node://join#i=synthetic";
+const joinLink = "aurotrone-node://join#i=synthetic";
 
 it("creates, waits with a countdown, then expires without exposing a stale link", async () => {
   vi.useFakeTimers();
@@ -83,7 +83,7 @@ it("creates, waits with a countdown, then expires without exposing a stale link"
   expect(decide).not.toHaveBeenCalled();
   dispose();
   dispose = undefined;
-  expect(document.querySelector("o-modal-dialog")).toBeNull();
+  expect(document.querySelector("aurotrone-modal-dialog")).toBeNull();
 });
 
 it.each([true, false])(

@@ -21,10 +21,10 @@ import {
 } from "../../../../src/infra/node-commands.js";
 import { prepareNodeHostRuntime } from "../../../../src/node-host/runtime.js";
 import { writeSkill } from "../../../../src/skills/test-support/e2e-test-helpers.js";
-import { withOAgentDatabaseReadOnly } from "../../../../src/state/o-agent-db-readonly.js";
-import type { DB as AgentDatabase } from "../../../../src/state/o-agent-db.generated.js";
-import { withOStateDatabaseReadOnly } from "../../../../src/state/o-state-db-readonly.js";
-import type { DB as StateDatabase } from "../../../../src/state/o-state-db.generated.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../../../../src/state/aurotrone-agent-db-readonly.js";
+import type { DB as AgentDatabase } from "../../../../src/state/aurotrone-agent-db.generated.js";
+import { withAurotroneStateDatabaseReadOnly } from "../../../../src/state/aurotrone-state-db-readonly.js";
+import type { DB as StateDatabase } from "../../../../src/state/aurotrone-state-db.generated.js";
 import { parseNodeWorkerWorkspaceExecInput } from "../../../../src/worker/node-workspace-protocol.js";
 import { createDeferred, withinTest } from "../../../helpers/promise.js";
 import { stopQaGatewayFixture } from "../../../helpers/qa-gateway-cleanup.js";
@@ -76,7 +76,7 @@ type Session = {
 type Changed = { sessionKey?: string; session?: Session; phase?: string; reason?: string };
 
 function readSettlement(gateway: WireGateway, key: string) {
-  return withOStateDatabaseReadOnly(
+  return withAurotroneStateDatabaseReadOnly(
     ({ db }) => {
       const query = getNodeSqliteKysely<StateDatabase>(db);
       const placement = executeSqliteQueryTakeFirstSync(
@@ -99,7 +99,7 @@ function readSettlement(gateway: WireGateway, key: string) {
 }
 
 function readPendingInput(gateway: WireGateway, key: string, runId: string) {
-  return withOAgentDatabaseReadOnly(
+  return withAurotroneAgentDatabaseReadOnly(
     ({ db }) =>
       executeSqliteQueryTakeFirstSync(
         db,

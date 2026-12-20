@@ -1,6 +1,6 @@
-import { normalizeE164 } from "o/plugin-sdk/account-resolution";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { normalizeStringEntries, uniqueStrings } from "o/plugin-sdk/string-coerce-runtime";
+import { normalizeE164 } from "aurotrone/plugin-sdk/account-resolution";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { normalizeStringEntries, uniqueStrings } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { z } from "zod";
 import { buildLiveQaApprovalForwardingConfig } from "../shared/live-approval-config.js";
 import { requireLiveQaEnv } from "../shared/live-credential-env.js";
@@ -77,9 +77,9 @@ function buildNonMatchingWhatsAppQaAllowFrom(existingAllowFrom: string[]) {
 }
 
 function appendWhatsAppQaAgents(
-  agents: OConfig["agents"],
+  agents: AurotroneConfig["agents"],
   agentIds: readonly string[],
-): OConfig["agents"] {
+): AurotroneConfig["agents"] {
   const entries = { ...agents?.entries };
   const originalIds = Object.keys(entries);
   for (const agentId of agentIds) {
@@ -118,12 +118,12 @@ function appendWhatsAppQaAgents(
 }
 
 function buildWhatsAppQaBroadcastConfig(
-  baseCfg: OConfig,
+  baseCfg: AurotroneConfig,
   params: {
     broadcast?: WhatsAppQaConfigOverrides["broadcast"];
     groupJid?: string;
   },
-): Pick<OConfig, "agents" | "broadcast"> {
+): Pick<AurotroneConfig, "agents" | "broadcast"> {
   if (!params.broadcast) {
     return {};
   }
@@ -147,7 +147,7 @@ function buildWhatsAppQaBroadcastConfig(
 }
 
 export function buildWhatsAppQaConfig(
-  baseCfg: OConfig,
+  baseCfg: AurotroneConfig,
   params: {
     allowFrom: string[];
     authDir: string;
@@ -157,7 +157,7 @@ export function buildWhatsAppQaConfig(
     overrides?: WhatsAppQaConfigOverrides;
     sutAccountId: string;
   },
-): OConfig {
+): AurotroneConfig {
   const pluginAllow = uniqueStrings([...(baseCfg.plugins?.allow ?? []), "whatsapp"]);
   const approvalOverrides = params.overrides?.approvals;
   const groupPolicy = params.overrides?.groupPolicy ?? "open";
@@ -218,7 +218,7 @@ export function buildWhatsAppQaConfig(
             mentionPatterns: [
               ...new Set([
                 ...(baseCfg.messages?.groupChat?.mentionPatterns ?? []),
-                "\\boqa\\b",
+                "\\baurotroneqa\\b",
               ]),
             ],
           },

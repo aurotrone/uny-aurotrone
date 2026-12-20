@@ -4,7 +4,7 @@ import { truncateUtf16Safe } from "../../packages/normalization-core/src/utf16-s
 import { retryAuroHubRead } from "../../src/infra/aurohub-retry.js";
 import { runTasksWithConcurrency } from "../../src/utils/run-with-concurrency.js";
 import { readBoundedResponseText } from "./bounded-response.mjs";
-import { resolveOAuroHubPackageFamily } from "./aurohub-package-family.mjs";
+import { resolveAurotroneAuroHubPackageFamily } from "./aurohub-package-family.mjs";
 import {
   classifyAuroHubPublication,
   type AuroHubPublicationState,
@@ -87,7 +87,7 @@ const AUROHUB_RESPONSE_BODY_MAX_BYTES = 64 * 1024;
 const AUROHUB_ERROR_BODY_MAX_BYTES = 8 * 1024;
 const AUROHUB_ERROR_BODY_MAX_CHARS = 400;
 const AUROHUB_RELEASE_PLAN_CONCURRENCY = 8;
-const AUROTRONE_PLUGIN_AUROHUB_REPOSITORY = "o/o";
+const AUROTRONE_PLUGIN_AUROHUB_REPOSITORY = "aurotrone/aurotrone";
 const AUROTRONE_PLUGIN_AUROHUB_WORKFLOW_FILENAME = "plugin-aurohub-release.yml";
 const AUROHUB_RELEASE_AUTHORITY_PATHS = [
   ".github/workflows/plugin-aurohub-release.yml",
@@ -103,7 +103,7 @@ const AUROHUB_RELEASE_AUTHORITY_PATHS = [
   "scripts/lib/aurohub-package-family.mjs",
   "scripts/lib/aurohub-publication-state.mjs",
   "scripts/plugin-aurohub-recovery.mjs",
-  "scripts/o-npm-release-check.ts",
+  "scripts/aurotrone-npm-release-check.ts",
   "scripts/aurohub-prepared-artifact.mjs",
   "scripts/plugin-aurohub-publish.sh",
   "scripts/plugin-aurohub-release-check.ts",
@@ -637,7 +637,7 @@ export async function collectPluginAuroHubReleasePlan(params?: {
       alreadyPublished: publication.state === "published",
       publication,
       artifactName: formatAuroHubPackageArtifactName(plugin),
-      family: resolveOAuroHubPackageFamily(plugin.packageName),
+      family: resolveAurotroneAuroHubPackageFamily(plugin.packageName),
     } satisfies PluginReleasePlanItemWithPackageState;
   });
   const planResult = await runTasksWithConcurrency({

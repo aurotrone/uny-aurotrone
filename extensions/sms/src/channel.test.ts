@@ -1,5 +1,5 @@
-import { isChannelPartialDeliveryError } from "o/plugin-sdk/channel-inbound";
-import { PlatformMessageNotDispatchedError } from "o/plugin-sdk/error-runtime";
+import { isChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
+import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveSmsAccount } from "./accounts.js";
 import { smsPlugin } from "./channel.js";

@@ -599,7 +599,7 @@ it.each([
   const container = await mountCard(
     {
       id: "send",
-      name: "mcp__o__sessions_send",
+      name: "mcp__aurotrone__sessions_send",
       args,
       completed: true,
       outputText: receipt && JSON.stringify(receipt),
@@ -611,7 +611,7 @@ it.each([
 
 it.each([
   [
-    { name: "ToolSearch", args: { query: "select:mcp__o__exec" }, live: true },
+    { name: "ToolSearch", args: { query: "select:mcp__aurotrone__exec" }, live: true },
     "Selecting tools",
   ],
   [{ name: "sessions_list", args: { limit: 200 }, isError: true }, "List chats"],

@@ -1,6 +1,6 @@
 import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
 import { resolveProviderThinkingLevel, type ThinkLevel } from "../../auto-reply/thinking.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { ResolvedCliBackend } from "../cli-backends.js";
 import { resolveContextWindowInfo } from "../context-window-guard.js";
 import { resolveContextTokensForModel } from "../context.js";
@@ -64,7 +64,7 @@ export function resolveCliModelCapabilities(params: {
     | "contextWindow"
     | "thinkLevel"
   >;
-  runConfig: OConfig;
+  runConfig: AurotroneConfig;
   workspaceDir: string;
   backend: Pick<ResolvedCliBackend, "id" | "modelProvider">;
   modelId: string;

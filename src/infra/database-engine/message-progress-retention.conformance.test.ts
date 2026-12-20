@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { assertMessageProgressOverflowRetention } from "../../audit/message-progress-retention.test-support.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { isPostgresSqlConnection } from "../sql-connection.js";
 import { withEngineStoreAdmission } from "./admission-scope.js";
 import { mixedAgentConnection, useMixedAgentPair } from "./mixed-agent.conformance.test-support.js";
@@ -10,7 +10,7 @@ describe.skipIf(!mixedAgentConnection)("PostgreSQL message progress retention", 
 
   it("retains the newest rows across sequence gaps and keeps the cached count", () => {
     withEngineStoreAdmission(() => {
-      const database = openOStateDatabase();
+      const database = openAurotroneStateDatabase();
       expect(isPostgresSqlConnection(database.db)).toBe(true);
       assertMessageProgressOverflowRetention(database);
     });

@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { BoundWebPushSubscription } from "../infra/push-web.js";
 import { encodePngRgba } from "../media/png-encode.js";
 import type { ExecApprovalRecord } from "./exec-approval-manager.types.js";
@@ -114,7 +114,7 @@ const readOnlyPolicy = () => ({
   agents: [],
   scopes: ["operator.read"],
 });
-const roleConfig = (): OConfig => ({
+const roleConfig = (): AurotroneConfig => ({
   gateway: {
     roles: {
       default: "denied",
@@ -137,7 +137,7 @@ function deliveryOptions(TTL: number, topic = expect.stringMatching(/^[A-Za-z0-9
 function notificationPayload(id: string) {
   return {
     renotify: false,
-    tag: `o-approval-${id}`,
+    tag: `aurotrone-approval-${id}`,
     url: `approve/${encodeURIComponent(id)}`,
   };
 }
@@ -150,7 +150,7 @@ function createRecord(id: string, request: ExecApprovalRecord["request"] = { com
   return createExecApprovalRecord(request, 60_000, id);
 }
 
-async function createDelivery(getRuntimeConfig: () => OConfig = () => ({})) {
+async function createDelivery(getRuntimeConfig: () => AurotroneConfig = () => ({})) {
   const { createApprovalWebPushDelivery } = await import("./approval-web-push.js");
   return createApprovalWebPushDelivery({ getRuntimeConfig });
 }
@@ -324,7 +324,7 @@ it("sends a generic approval link only to currently authorized visible bindings"
     payload: {
       ...notificationPayload(record.id),
       title: "Approval requested",
-      body: "Review this request in O.",
+      body: "Review this request in Aurotrone.",
       url: "approve/exec%3Aapproval.1#gatewayUrl=wss%3A%2F%2Fgateway.example.test%2Foperator",
     },
     deliveryOptions: deliveryOptions(60),
@@ -350,7 +350,7 @@ it("sanitizes identified approval labels without changing agent filters", async 
   expectSend({
     payload: expect.objectContaining({
       title: "Phone\\u{202E} · agent\\u{A}\\u{202E}",
-      body: "Review this request in O.",
+      body: "Review this request in Aurotrone.",
     }),
   });
   expect(record.request.agentId).toBe(agentId);
@@ -389,11 +389,11 @@ it.each([
   if (change === "ttl") {
     mocks.send.mockResolvedValue([success(current)]);
   }
-  let cfg: OConfig = {};
+  let cfg: AurotroneConfig = {};
   const getRuntimeConfig = vi.fn(() => cfg);
   if (change === "policy") {
     mocks.rolePolicy.mockImplementation(
-      (_id: string, _role: string | null, config: OConfig) =>
+      (_id: string, _role: string | null, config: AurotroneConfig) =>
         config.gateway ? readOnlyPolicy() : undefined,
     );
   }
@@ -522,7 +522,7 @@ it.each([
     if (authority === "current") {
       mocks.send.mockResolvedValueOnce([success(delivered)]);
     }
-    let cfg: OConfig = {};
+    let cfg: AurotroneConfig = {};
     const delivery = await createDelivery(() => cfg);
     await expect(delivery.handleRequested(record)).resolves.toBe(true);
     if (authority === "revoked-device") {
@@ -554,7 +554,7 @@ it.each([
           subscriptions: [delivered],
           payload: expect.objectContaining({
             title: "Approval updated",
-            tag: `o-approval-${record.id}`,
+            tag: `aurotrone-approval-${record.id}`,
           }),
         }),
       );

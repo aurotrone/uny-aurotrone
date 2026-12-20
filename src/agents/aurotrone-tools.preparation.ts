@@ -2,7 +2,7 @@ import { selectApplicableRuntimeConfig } from "../config/config.js";
 import { isEmbeddedMode } from "../infra/embedded-mode.js";
 import { getActiveSecretsRuntimeConfigSnapshot } from "../secrets/runtime-state.js";
 import { getActiveRuntimeWebToolsMetadataFromState } from "../secrets/runtime-web-tools-state.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import {
   hasMultipleSessionSharingIdentities,
   isUserProfileCatalogReady,
@@ -15,20 +15,20 @@ import {
   resolveSessionAgentIds,
 } from "./agent-scope.js";
 import { ensureAuthProfileStoreWithoutExternalProfilesAsync } from "./auth-profiles/store-runtime.js";
-import { resolveCapturedOToolsFsPolicy } from "./o-tools.fs-policy.js";
+import { resolveCapturedAurotroneToolsFsPolicy } from "./aurotrone-tools.fs-policy.js";
 import {
   createBuiltInToolFactoryPolicyMatcher,
   resolveOptionalMediaToolFactoryPlan,
-} from "./o-tools.media-factory-plan.js";
-import type { ListedFactoryOptions } from "./o-tools.plugin-context.js";
-import { prepareProgressCardToolForOTools } from "./o-tools.registration.js";
+} from "./aurotrone-tools.media-factory-plan.js";
+import type { ListedFactoryOptions } from "./aurotrone-tools.plugin-context.js";
+import { prepareProgressCardToolForAurotroneTools } from "./aurotrone-tools.registration.js";
 import { getPreparedModelRuntimeAuthStore } from "./prepared-model-runtime-auth.js";
 import type { PreparedToolConstruction } from "./tool-construction-preparation.js";
 import { hasGenerationToolAvailabilityAsync } from "./tools/media-tool-shared.js";
-import { createODelegateToolsForRunAsync } from "./tools/o-delegate-tool.js";
+import { createAurotroneDelegateToolsForRunAsync } from "./tools/aurotrone-delegate-tool.js";
 import { resolveWorkspaceRoot } from "./workspace-dir.js";
 
-export async function prepareOTools(
+export async function prepareAurotroneTools(
   options: ListedFactoryOptions,
   shared: PreparedToolConstruction,
 ) {
@@ -52,10 +52,10 @@ export async function prepareOTools(
     captured.agentDir ?? resolveAgentDir(captured.config ?? {}, sessionAgentId),
     { allowKeychainPrompt: false },
   );
-  captured.fsPolicy = resolveCapturedOToolsFsPolicy(captured, sessionAgentId);
+  captured.fsPolicy = resolveCapturedAurotroneToolsFsPolicy(captured, sessionAgentId);
   const delegated = isEmbeddedMode()
     ? { tools: [] }
-    : await createODelegateToolsForRunAsync({ ...captured, sessionAgentId }, shared);
+    : await createAurotroneDelegateToolsForRunAsync({ ...captured, sessionAgentId }, shared);
   shared.assertCurrent();
   captured.assertInvocationCurrent?.();
   const webSearchConfigured =
@@ -114,12 +114,12 @@ export async function prepareOTools(
     prepareMediaAvailability("imageGenerate", "imageGenerationProviders", "image"),
     prepareMediaAvailability("videoGenerate", "videoGenerationProviders", "video"),
     prepareMediaAvailability("musicGenerate", "musicGenerationProviders", "music"),
-    prepareProgressCardToolForOTools({ ...captured, agentId: sessionAgentId }),
+    prepareProgressCardToolForAurotroneTools({ ...captured, agentId: sessionAgentId }),
   ]);
   let personalInstructionsEnabled = false;
   if (!isEmbeddedMode()) {
     const profileOptions = { env: shared.env };
-    const catalog = isUserProfileCatalogReady(resolveOStateSqlitePath(shared.env))
+    const catalog = isUserProfileCatalogReady(resolveAurotroneStateSqlitePath(shared.env))
       ? undefined
       : await prepareUserProfileCatalog(profileOptions);
     try {

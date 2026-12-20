@@ -6,7 +6,7 @@ import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { PROTOCOL_VERSION } from "../packages/gateway-protocol/src/version.js";
-import type { OConfig } from "../src/config/types.o.js";
+import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
 import { stopChild } from "./lib/gateway-bench-child.ts";
 import { getFreePort } from "./lib/gateway-bench-probes.ts";
 import {
@@ -94,7 +94,7 @@ function readLeaseSettlement(phases: Set<string>) {
   return { releases, pendingAcquisition };
 }
 const token = `synthetic-${randomUUID()}`;
-const config: OConfig = {
+const config: AurotroneConfig = {
   ...structuredClone(BASE_GATEWAY_BENCH_CONFIG),
   gateway: {
     ...BASE_GATEWAY_BENCH_CONFIG.gateway,
@@ -203,7 +203,7 @@ try {
     assert.ok(observed.ok, "Config observation failed");
     result.observations++;
     const payload = observed.payload as { hash: string };
-    const next = JSON.parse(readFileSync(configPath, "utf8")) as OConfig;
+    const next = JSON.parse(readFileSync(configPath, "utf8")) as AurotroneConfig;
     if (sample < samples) {
       next.messages = { ...next.messages, ackReaction: sample % 2 ? "" : "🧪" };
     } else {

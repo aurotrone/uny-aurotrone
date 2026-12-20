@@ -212,8 +212,8 @@ export function createDiscordChannelE2eSession(params: {
   function messageBody(text: string, mention?: boolean) {
     return {
       content: mention
-        ? text.includes("@o")
-          ? text.replaceAll("@o", `<@${params.sutId}>`)
+        ? text.includes("@aurotrone")
+          ? text.replaceAll("@aurotrone", `<@${params.sutId}>`)
           : `<@${params.sutId}> ${text}`
         : text,
       allowed_mentions: { parse: [], users: mention ? [params.sutId] : [], replied_user: false },

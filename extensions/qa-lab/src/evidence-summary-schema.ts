@@ -8,7 +8,7 @@ import {
   qaScorecardEvidenceModeSchema,
 } from "./scorecard-taxonomy.js";
 
-export const QA_EVIDENCE_SUMMARY_KIND = "o.qa.evidence-summary";
+export const QA_EVIDENCE_SUMMARY_KIND = "aurotrone.qa.evidence-summary";
 export const QA_EVIDENCE_FILENAME = "qa-evidence.json";
 const QA_EVIDENCE_SUMMARY_SCHEMA_VERSION = 2;
 

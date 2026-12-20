@@ -1,8 +1,8 @@
 import AppKit
 import Foundation
 import Observation
-import ODiscovery
-import OKit
+import AurotroneDiscovery
+import AurotroneKit
 import os
 
 @Observable

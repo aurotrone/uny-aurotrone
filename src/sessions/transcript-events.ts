@@ -42,19 +42,19 @@ export function attachSessionTranscriptRunId<T>(message: T, runId: string | null
   ) {
     return message;
   }
-  const metadata = isRecord(message["__o"]) ? message["__o"] : {};
+  const metadata = isRecord(message["__aurotrone"]) ? message["__aurotrone"] : {};
   if (metadata.runId === normalizedRunId) {
     return message;
   }
   return {
     ...message,
-    __o: { ...metadata, runId: normalizedRunId },
+    __aurotrone: { ...metadata, runId: normalizedRunId },
   };
 }
 
 export function readSessionTranscriptRunId(message: unknown): string | undefined {
   return isRecord(message)
-    ? normalizeOptionalString((asOptionalRecord(message["__o"]) ?? {}).runId)
+    ? normalizeOptionalString((asOptionalRecord(message["__aurotrone"]) ?? {}).runId)
     : undefined;
 }
 
@@ -101,16 +101,16 @@ type SessionTranscriptListener = (update: SessionTranscriptUpdate) => void;
 type InternalSessionTranscriptListener = (update: InternalSessionTranscriptUpdate) => void;
 
 const SESSION_TRANSCRIPT_LISTENERS = resolveGlobalSet<SessionTranscriptListener>(
-  Symbol.for("o.sessionTranscriptListeners"),
+  Symbol.for("aurotrone.sessionTranscriptListeners"),
   "close-and-restart",
 );
 const INTERNAL_SESSION_TRANSCRIPT_LISTENERS = resolveGlobalSet<InternalSessionTranscriptListener>(
-  Symbol.for("o.internalSessionTranscriptListeners"),
+  Symbol.for("aurotrone.internalSessionTranscriptListeners"),
   "close-and-restart",
 );
 
 const SESSION_TRANSCRIPT_UPDATE_STATE = resolveGlobalSingleton(
-  Symbol.for("o.sessionTranscriptUpdateState"),
+  Symbol.for("aurotrone.sessionTranscriptUpdateState"),
   () => ({ version: 0 }),
 );
 

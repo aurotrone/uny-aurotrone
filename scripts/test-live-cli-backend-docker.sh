@@ -15,17 +15,17 @@ if [[ -z "$TRUSTED_HARNESS_DIR" || ! -d "$TRUSTED_HARNESS_DIR" ]]; then
 fi
 TRUSTED_HARNESS_DIR="$(cd "$TRUSTED_HARNESS_DIR" && pwd)"
 source "$TRUSTED_HARNESS_DIR/scripts/lib/live-docker-auth.sh"
-IMAGE_NAME="${AUROTRONE_IMAGE:-o:local}"
+IMAGE_NAME="${AUROTRONE_IMAGE:-aurotrone:local}"
 LIVE_IMAGE_NAME="${AUROTRONE_LIVE_IMAGE:-${IMAGE_NAME}-live}"
 CONFIG_DIR="${AUROTRONE_CONFIG_DIR:-$HOME/.aurotrone}"
 WORKSPACE_DIR="${AUROTRONE_WORKSPACE_DIR:-$HOME/.aurotrone/workspace}"
-PROFILE_FILE="$(o_live_default_profile_file)"
+PROFILE_FILE="$(aurotrone_live_default_profile_file)"
 DEFAULT_PROVIDER="${AUROTRONE_DOCKER_CLI_BACKEND_PROVIDER:-claude-cli}"
 CLI_MODEL="${AUROTRONE_LIVE_CLI_BACKEND_MODEL:-}"
 CLI_PROVIDER="${CLI_MODEL%%/*}"
 CLI_DISABLE_MCP_CONFIG="${AUROTRONE_LIVE_CLI_BACKEND_DISABLE_MCP_CONFIG:-}"
 CLI_AUTH_MODE="${AUROTRONE_LIVE_CLI_BACKEND_AUTH:-auto}"
-CLI_SETUP_TIMEOUT_SECONDS="$(o_live_read_positive_int_env AUROTRONE_LIVE_CLI_BACKEND_SETUP_TIMEOUT_SECONDS 180)"
+CLI_SETUP_TIMEOUT_SECONDS="$(aurotrone_live_read_positive_int_env AUROTRONE_LIVE_CLI_BACKEND_SETUP_TIMEOUT_SECONDS 180)"
 DOCKER_EXTRA_ENV_FILES=()
 DOCKER_AUTH_PRESTAGED=0
 DOCKER_TRUSTED_HARNESS_CONTAINER_DIR="/trusted-harness"
@@ -85,10 +85,10 @@ export AUROTRONE_LIVE_CLI_BACKEND_MODEL_SWITCH_PROBE="${AUROTRONE_LIVE_CLI_BACKE
 export AUROTRONE_LIVE_CLI_BACKEND_IMAGE_PROBE="${AUROTRONE_LIVE_CLI_BACKEND_IMAGE_PROBE:-0}"
 export AUROTRONE_LIVE_CLI_BACKEND_MCP_PROBE="${AUROTRONE_LIVE_CLI_BACKEND_MCP_PROBE:-0}"
 
-o_live_init_temp_dirs
-o_live_init_cli_tools_dir
-o_live_init_cache_home_dir
-o_live_init_managed_home
+aurotrone_live_init_temp_dirs
+aurotrone_live_init_cli_tools_dir
+aurotrone_live_init_cache_home_dir
+aurotrone_live_init_managed_home
 
 if [[ "$CLI_PROVIDER" == "claude-cli" && "$CLI_AUTH_MODE" == "subscription" ]]; then
   CLAUDE_CREDS_FILE="$HOME/.claude/.credentials.json"
@@ -140,7 +140,7 @@ if [[ "$CLI_PROVIDER" == "claude-cli" && "$CLI_AUTH_MODE" == "subscription" ]]; 
   export AUROTRONE_LIVE_CLI_BACKEND_MCP_PROBE="${AUROTRONE_LIVE_CLI_BACKEND_MCP_PROBE:-0}"
 fi
 
-o_live_init_profile_mount
+aurotrone_live_init_profile_mount
 
 ensure_live_build_extension() {
   local extension="$1"
@@ -155,7 +155,7 @@ if [[ "$CLI_PROVIDER" == "claude-cli" ]]; then
   ensure_live_build_extension anthropic
 fi
 
-o_live_collect_auth_for_providers "$CLI_PROVIDER"
+aurotrone_live_collect_auth_for_providers "$CLI_PROVIDER"
 if [[ "${CLAUDE_SUBSCRIPTION_AUTH_SOURCE:-}" == "env-token" ]]; then
   retained_auth_files=()
   for auth_file in ${AUTH_FILES[@]+"${AUTH_FILES[@]}"}; do
@@ -166,7 +166,7 @@ if [[ "${CLAUDE_SUBSCRIPTION_AUTH_SOURCE:-}" == "env-token" ]]; then
   done
   AUTH_FILES=(${retained_auth_files[@]+"${retained_auth_files[@]}"})
 fi
-o_live_finalize_auth_mounts
+aurotrone_live_finalize_auth_mounts
 
 read -r -d '' LIVE_TEST_CMD <<'EOF' || true
 set -euo pipefail
@@ -178,7 +178,7 @@ source "$trusted_scripts_dir/lib/live-docker-stage.sh"
 mkdir -p "$NPM_CONFIG_PREFIX" "$XDG_CACHE_HOME" "$COREPACK_HOME" "$NPM_CONFIG_CACHE"
 chmod 700 "$XDG_CACHE_HOME" "$COREPACK_HOME" "$NPM_CONFIG_CACHE" || true
 export PATH="$NPM_CONFIG_PREFIX/bin:$PATH"
-o_live_stage_mounted_auth
+aurotrone_live_stage_mounted_auth
 provider="${AUROTRONE_DOCKER_CLI_BACKEND_PROVIDER:-claude-cli}"
 default_command="${AUROTRONE_DOCKER_CLI_BACKEND_COMMAND_DEFAULT:-}"
 docker_package="${AUROTRONE_DOCKER_CLI_BACKEND_NPM_PACKAGE:-}"
@@ -189,7 +189,7 @@ fi
 if [ -z "${AUROTRONE_LIVE_CLI_BACKEND_COMMAND:-}" ] && [ -n "$binary_name" ]; then
   export AUROTRONE_LIVE_CLI_BACKEND_COMMAND="$NPM_CONFIG_PREFIX/bin/$binary_name"
 fi
-o_live_prepare_cli_backend \
+aurotrone_live_prepare_cli_backend \
   "${AUROTRONE_LIVE_CLI_BACKEND_COMMAND:?missing CLI backend command}" \
   "$docker_package" "$AUROTRONE_LIVE_CLI_BACKEND_SETUP_TIMEOUT_SECONDS"
 if [ -n "${AUROTRONE_LIVE_CLI_BACKEND_COMMAND:-}" ] && [ -x "${AUROTRONE_LIVE_CLI_BACKEND_COMMAND}" ]; then
@@ -197,7 +197,7 @@ if [ -n "${AUROTRONE_LIVE_CLI_BACKEND_COMMAND:-}" ] && [ -x "${AUROTRONE_LIVE_CL
   "${AUROTRONE_LIVE_CLI_BACKEND_COMMAND}" -V || "${AUROTRONE_LIVE_CLI_BACKEND_COMMAND}" --version || true
 fi
 if [ "$provider" = "google-gemini-cli" ]; then
-  o_live_stage_gemini_auth
+  aurotrone_live_stage_gemini_auth
 fi
 if [ "$provider" = "claude-cli" ]; then
   auth_mode="${AUROTRONE_LIVE_CLI_BACKEND_AUTH:-auto}"
@@ -285,14 +285,14 @@ WRAP
   fi
 fi
 tmp_dir="$(mktemp -d)"
-o_live_stage_workspace "$tmp_dir"
+aurotrone_live_stage_workspace "$tmp_dir"
 cd "$tmp_dir"
-o_live_run_staged_script scripts/test-live -- src/gateway/gateway-cli-backend.live.test.ts
+aurotrone_live_run_staged_script scripts/test-live -- src/gateway/gateway-cli-backend.live.test.ts
 EOF
 
 AUROTRONE_LIVE_DOCKER_REPO_ROOT="$ROOT_DIR" "$TRUSTED_HARNESS_DIR/scripts/test-live-build-docker.sh"
-if o_live_uses_managed_bind_dirs; then
-  o_live_chown_bind_dirs_for_container_user \
+if aurotrone_live_uses_managed_bind_dirs; then
+  aurotrone_live_chown_bind_dirs_for_container_user \
     "$LIVE_IMAGE_NAME" \
     "$DOCKER_USER" \
     "$CLI_TOOLS_DIR" \
@@ -331,13 +331,13 @@ else
 fi
 
 DOCKER_RUN_ARGS=()
-o_live_init_docker_run_args DOCKER_RUN_ARGS "${AUROTRONE_LIVE_CLI_BACKEND_DOCKER_RUN_TIMEOUT:-2700s}"
+aurotrone_live_init_docker_run_args DOCKER_RUN_ARGS "${AUROTRONE_LIVE_CLI_BACKEND_DOCKER_RUN_TIMEOUT:-2700s}"
 DOCKER_RUN_ARGS+=(--rm -t \
   -u "$DOCKER_USER" \
   --entrypoint bash \
   -e COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
   -e HOME=/home/node \
-  -e NODE_OPTIONS="$(o_live_container_node_options)" \
+  -e NODE_OPTIONS="$(aurotrone_live_container_node_options)" \
   -e AUROTRONE_SKIP_CHANNELS=1 \
   -e AUROTRONE_VITEST_FS_MODULE_CACHE=0 \
   -e AUROTRONE_DOCKER_AUTH_PRESTAGED="$DOCKER_AUTH_PRESTAGED" \
@@ -358,24 +358,24 @@ DOCKER_RUN_ARGS+=(--rm -t \
   -e AUROTRONE_CLI_BACKEND_LOG_OUTPUT="${AUROTRONE_CLI_BACKEND_LOG_OUTPUT:-}" \
   -e AUROTRONE_TEST_CONSOLE="${AUROTRONE_TEST_CONSOLE:-}" \
   -e AUROTRONE_LIVE_CLI_BACKEND_MODEL="$CLI_MODEL")
-o_live_append_default_env AUROTRONE_LIVE_CLI_BACKEND_ \
+aurotrone_live_append_default_env AUROTRONE_LIVE_CLI_BACKEND_ \
   COMMAND= ARGS= RESUME_ARGS= CLEAR_ENV=
 DOCKER_RUN_ARGS+=(-e AUROTRONE_LIVE_CLI_BACKEND_DISABLE_MCP_CONFIG="$CLI_DISABLE_MCP_CONFIG")
-o_live_append_default_env AUROTRONE_LIVE_CLI_BACKEND_ \
+aurotrone_live_append_default_env AUROTRONE_LIVE_CLI_BACKEND_ \
   CACHE_PROBE= RESUME_PROBE= MODEL_SWITCH_PROBE= IMAGE_PROBE= MCP_PROBE= \
   MCP_SCHEMA_PROBE= IMAGE_ARG= IMAGE_MODE=
-o_live_append_array DOCKER_RUN_ARGS DOCKER_HOME_MOUNT
-o_live_append_array DOCKER_RUN_ARGS DOCKER_EXTRA_ENV_FILES
-o_live_append_array DOCKER_RUN_ARGS DOCKER_TRUSTED_HARNESS_MOUNT
+aurotrone_live_append_array DOCKER_RUN_ARGS DOCKER_HOME_MOUNT
+aurotrone_live_append_array DOCKER_RUN_ARGS DOCKER_EXTRA_ENV_FILES
+aurotrone_live_append_array DOCKER_RUN_ARGS DOCKER_TRUSTED_HARNESS_MOUNT
 DOCKER_RUN_ARGS+=(\
   -v "$CACHE_HOME_DIR":/home/node/.cache \
   -v "$ROOT_DIR":/src:ro \
   -v "$CONFIG_DIR":/home/node/.aurotrone \
   -v "$WORKSPACE_DIR":/home/node/.aurotrone/workspace \
   -v "$CLI_TOOLS_DIR":/home/node/.npm-global)
-o_live_append_array DOCKER_RUN_ARGS EXTERNAL_AUTH_MOUNTS
-o_live_append_array DOCKER_RUN_ARGS DOCKER_AUTH_ENV
-o_live_append_array DOCKER_RUN_ARGS PROFILE_MOUNT
+aurotrone_live_append_array DOCKER_RUN_ARGS EXTERNAL_AUTH_MOUNTS
+aurotrone_live_append_array DOCKER_RUN_ARGS DOCKER_AUTH_ENV
+aurotrone_live_append_array DOCKER_RUN_ARGS PROFILE_MOUNT
 DOCKER_RUN_ARGS+=(\
   "$LIVE_IMAGE_NAME" \
   -lc "$LIVE_TEST_CMD")

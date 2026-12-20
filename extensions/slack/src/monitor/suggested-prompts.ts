@@ -1,6 +1,6 @@
 import type { App } from "@slack/bolt";
 import { WebAPIPlatformError } from "@slack/web-api";
-import { logVerbose } from "o/plugin-sdk/runtime-env";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
 import type { SlackSuggestedPrompt } from "../channel-meta.js";
 import { formatSlackError } from "../errors.js";
 import { isTransientSlackApiError } from "./transient-api-error.js";

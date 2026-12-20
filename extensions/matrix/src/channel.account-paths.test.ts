@@ -1,4 +1,4 @@
-import { PAIRING_APPROVED_MESSAGE } from "o/plugin-sdk/channel-status";
+import { PAIRING_APPROVED_MESSAGE } from "aurotrone/plugin-sdk/channel-status";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { matrixPlugin } from "./channel.js";
 

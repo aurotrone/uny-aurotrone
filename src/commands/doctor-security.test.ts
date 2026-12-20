@@ -2,9 +2,9 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ChannelPlugin } from "../channels/plugins/types.plugin.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { createConfigIO } from "../config/io.factory.js";
-import type { OConfigWithLegacyRoster } from "../config/legacy.roster.js";
+import type { AurotroneConfigWithLegacyRoster } from "../config/legacy.roster.js";
 import { REDACTED_SENTINEL } from "../config/redact-snapshot.js";
 import { runAuthProfileMigration } from "../flows/doctor-auth-health.js";
 import type { ExecApprovalsFile } from "../infra/exec-approvals-core.js";
@@ -15,9 +15,9 @@ import {
 import { runSecretsAudit } from "../secrets/audit.js";
 import { readSecretStoreValue, writeSecretStoreEntry } from "../secrets/store/secret-store.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { withTestDir } from "../test-helpers/temp-dir.js";
 
 const note = vi.hoisted(() => vi.fn());
@@ -109,7 +109,7 @@ describe("noteSecurityWarnings gateway exposure", () => {
   });
 
   it("does not let pending legacy exec approvals abort Doctor security checks", async () => {
-    await withTestDir({ prefix: "o-doctor-security-legacy-" }, async (home) => {
+    await withTestDir({ prefix: "aurotrone-doctor-security-legacy-" }, async (home) => {
       const stateDir = path.join(home, ".aurotrone");
       vi.stubEnv("HOME", home);
       vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
@@ -119,7 +119,7 @@ describe("noteSecurityWarnings gateway exposure", () => {
         `${JSON.stringify({ version: 1 })}\n`,
         "utf8",
       );
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       execApprovalsStoreTesting.reset();
 
       const findings = await collectSecurityWarnings({ approvals: { exec: { enabled: false } } });
@@ -134,16 +134,16 @@ describe("noteSecurityWarnings gateway exposure", () => {
     file: ExecApprovalsFile,
     run: () => Promise<void>,
   ): Promise<void> {
-    await withTestDir({ prefix: "o-doctor-security-" }, async (home) => {
+    await withTestDir({ prefix: "aurotrone-doctor-security-" }, async (home) => {
       vi.stubEnv("HOME", home);
       vi.stubEnv("AUROTRONE_STATE_DIR", path.join(home, ".aurotrone"));
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       execApprovalsStoreTesting.reset();
       saveExecApprovals(file);
       try {
         await run();
       } finally {
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
         execApprovalsStoreTesting.reset();
       }
     });
@@ -276,7 +276,7 @@ describe("noteSecurityWarnings gateway exposure", () => {
         },
       },
       async () => {
-        const findings = await collectSecurityWarnings({} as OConfig, {});
+        const findings = await collectSecurityWarnings({} as AurotroneConfig, {});
         const finding = findings.find(
           (candidate) => candidate.checkId === "doctor.exec_approvals_require_cwd_renewal",
         );
@@ -303,7 +303,7 @@ describe("noteSecurityWarnings gateway exposure", () => {
 
   it("agrees with secrets audit for sensitive headers while preserving routing headers", async () => {
     await withExecApprovalsFile({ version: 1 }, async () => {
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         models: {
           providers: {
             ollama: {
@@ -354,7 +354,7 @@ describe("noteSecurityWarnings gateway exposure", () => {
         kind: "secret",
         updatedBy: "fixture",
       });
-      openOStateDatabase()
+      openAurotroneStateDatabase()
         .db.prepare("UPDATE secret_store_entries SET value = ? WHERE name = ?")
         .run(REDACTED_SENTINEL, entry.name);
 
@@ -376,7 +376,7 @@ describe("noteSecurityWarnings gateway exposure", () => {
     await noteSecurityWarnings({
       secrets: { providers: { default: { source: "env" } } },
       models: { providers: { openai: { apiKey: "${OPENAI_API_KEY}" } } },
-    } as unknown as OConfig);
+    } as unknown as AurotroneConfig);
 
     const message = lastMessage();
     expect(message).not.toContain("plaintext secret-bearing config fields");
@@ -412,7 +412,7 @@ describe("noteSecurityWarnings gateway exposure", () => {
           },
         },
       },
-    } as OConfig;
+    } as AurotroneConfig;
     await noteSecurityWarnings(cfg);
     const message = lastMessage();
     expect(message).toContain("Heartbeat defaults");
@@ -421,7 +421,7 @@ describe("noteSecurityWarnings gateway exposure", () => {
   });
 
   it("warns at the legacy agent config path for implicit heartbeat directPolicy", async () => {
-    const cfg: OConfigWithLegacyRoster = {
+    const cfg: AurotroneConfigWithLegacyRoster = {
       agents: { list: [{ id: "ops", heartbeat: { target: "last" } }] },
     };
     await noteSecurityWarnings(cfg);
@@ -456,7 +456,7 @@ describe("noteSecurityWarnings gateway exposure", () => {
       },
     ];
 
-    const cfg: OConfig = { channels: { discord: { groupPolicy: "open" } } };
+    const cfg: AurotroneConfig = { channels: { discord: { groupPolicy: "open" } } };
 
     const plainFindings = await noteSecurityWarnings(cfg);
 

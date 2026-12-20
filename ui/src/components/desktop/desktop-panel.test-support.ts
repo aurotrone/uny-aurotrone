@@ -6,7 +6,7 @@ import { flush } from "../../test-helpers/solid-settle.ts";
 import type { DesktopConnectionHandle } from "./desktop-client.ts";
 import "./desktop-panel-solid.tsx";
 
-type Panel = HTMLElementTagNameMap["o-desktop-panel"];
+type Panel = HTMLElementTagNameMap["aurotrone-desktop-panel"];
 
 export const desktopEnvironment = {
   id: "worker-desktop-1",
@@ -23,7 +23,7 @@ export const desktopEnvironment = {
 } satisfies EnvironmentSummary;
 
 export function createPanel() {
-  const panel = document.createElement("o-desktop-panel");
+  const panel = document.createElement("aurotrone-desktop-panel");
   panel.sessions = {
     describe: (params, options) =>
       expectDefined(options?.client ?? panel.client, "Desktop fixture Gateway client").request(

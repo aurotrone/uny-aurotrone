@@ -4,9 +4,9 @@ export const activity = {
   listener: undefined as ((busy: boolean) => void) | undefined,
 };
 
-vi.mock("o/plugin-sdk/memory-core-host-engine-foundation", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/memory-core-host-engine-foundation", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("o/plugin-sdk/memory-core-host-engine-foundation")>();
+    await importOriginal<typeof import("aurotrone/plugin-sdk/memory-core-host-engine-foundation")>();
   return {
     ...actual,
     observeAgentRunActivity: (_agentId: string, listener: (busy: boolean) => void) => {

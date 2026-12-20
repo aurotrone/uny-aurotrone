@@ -4,7 +4,7 @@ import {
 } from "@aurotrone/normalization-core/string-coerce";
 import { resolveSessionAgentId } from "../../agents/agent-scope.js";
 import { normalizeChatType } from "../../channels/chat-type.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   buildAgentMainSessionKey,
   buildAgentPeerSessionKey,
@@ -54,7 +54,7 @@ function resolvePolicyDirectPeerId(ctx?: RuntimePolicyContext): string | undefin
 }
 
 function isMainSessionAlias(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   agentId: string;
   sessionKey: string;
 }): boolean {
@@ -77,7 +77,7 @@ function isMainSessionAlias(params: {
 
 export function resolveRuntimePolicySessionKey(params: {
   agentId?: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   ctx?: RuntimePolicyContext;
   sessionKey?: string | null;
 }): string | undefined {

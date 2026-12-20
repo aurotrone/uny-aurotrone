@@ -1,4 +1,4 @@
-import { readStringField as readString } from "o/plugin-sdk/string-coerce-runtime";
+import { readStringField as readString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { CodexServerNotification, JsonObject, JsonValue } from "./protocol.js";
 import { isJsonObject } from "./protocol.js";
 

@@ -10,7 +10,7 @@ import {
   normalizeAgentModelRefForConfig,
   resolveAgentModelPrimaryValue,
 } from "../config/model-input.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import {
   materializeUtilityModelSeparation,
@@ -40,7 +40,7 @@ import type { ProviderAuthMethod, ProviderAuthResult, ProviderPlugin } from "./t
 
 type ApplyProviderAuthChoiceParams = {
   authChoice: string;
-  config: OConfig;
+  config: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   prompter: WizardPrompter;
   runtime: RuntimeEnv;
@@ -58,7 +58,7 @@ type ApplyProviderAuthChoiceParams = {
 };
 
 type ApplyProviderAuthChoiceResult = {
-  config: OConfig;
+  config: AurotroneConfig;
   agentModelOverride?: string;
   utilityModelOverride?: string;
   modelTarget?: "utility";
@@ -84,9 +84,9 @@ function preparedWithoutAuthProfiles(
 }
 
 function restoreConfiguredPrimaryModel(
-  nextConfig: OConfig,
-  originalConfig: OConfig,
-): OConfig {
+  nextConfig: AurotroneConfig,
+  originalConfig: AurotroneConfig,
+): AurotroneConfig {
   return nextConfig.agents?.defaults
     ? restoreAgentsDefaultsModel(nextConfig, originalConfig.agents?.defaults?.model)
     : nextConfig;
@@ -97,7 +97,7 @@ function withProviderPluginId(provider: ProviderPlugin, pluginId: string): Provi
 }
 
 function assertUtilityModelSeparation(
-  config: OConfig,
+  config: AurotroneConfig,
   modelTarget: "utility" | undefined,
 ): void {
   if (modelTarget === "utility") {
@@ -108,9 +108,9 @@ function assertUtilityModelSeparation(
   }
 }
 export function applyProviderPluginAuthMethodResultConfig(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   result: ProviderAuthResult;
-}): OConfig {
+}): AurotroneConfig {
   const { result } = params;
   let nextConfig = params.config;
 
@@ -137,7 +137,7 @@ export function applyProviderPluginAuthMethodResultConfig(params: {
 }
 
 export async function runProviderPluginAuthMethod(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   providerId: string;
   env?: NodeJS.ProcessEnv;
   runtime: RuntimeEnv;
@@ -154,7 +154,7 @@ export async function runProviderPluginAuthMethod(params: {
   secretInputMode?: ProviderAuthOptionBag["secretInputMode"];
   allowSecretRefPrompt?: boolean;
   opts?: Partial<ProviderAuthOptionBag>;
-}): Promise<{ config: OConfig; defaultModel?: string }> {
+}): Promise<{ config: AurotroneConfig; defaultModel?: string }> {
   const prepared = await prepareProviderPluginAuthMethod(params);
   await prepared.persistAuthProfiles();
 
@@ -167,7 +167,7 @@ export async function runProviderPluginAuthMethod(params: {
 async function prepareProviderPluginAuthMethod(
   params: Parameters<typeof runProviderPluginAuthMethod>[0],
 ): Promise<{
-  config: OConfig;
+  config: AurotroneConfig;
   defaultModel?: string;
   authProfiles: ProviderAuthResult["profiles"];
   persistAuthProfiles: (profiles?: ProviderAuthResult["profiles"]) => Promise<void>;
@@ -278,7 +278,7 @@ export async function prepareAuthChoiceLoadedPluginProvider<T>(
         params.config,
         (manifestAuthChoice ?? installCatalogEntry)?.modelTarget,
       );
-      const resolveChoice = (providers: ProviderPlugin[], config: OConfig) =>
+      const resolveChoice = (providers: ProviderPlugin[], config: AurotroneConfig) =>
         resolveProviderPluginChoice({
           providers,
           choice: params.authChoice,
@@ -328,7 +328,7 @@ export async function prepareAuthChoiceLoadedPluginProvider<T>(
       }
 
       const resolveScopedRuntimeProviders = (
-        config: OConfig,
+        config: AurotroneConfig,
         preparedInstallRecords?: Record<string, PluginInstallRecord>,
       ): ProviderPlugin[] => {
         const request = {

@@ -3,7 +3,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vite
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../config/io.js";
 import { memorySessionActorOwners } from "../config/sessions/session-actor-memory-owner.js";
-import { resolveIncognitoOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import { createDirectChatContext } from "./server-chat.agent-events.test-helpers.js";
 import { environmentsSessionHandlers } from "./server-methods/environments.session.js";
@@ -21,7 +21,7 @@ const sessionId = "private-preflight";
 let env: NodeJS.ProcessEnv;
 const location = () => ({
   agentId: "main",
-  path: resolveIncognitoOAgentSqlitePath({ agentId: "main", env }),
+  path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }),
 });
 let sql: ReturnType<typeof observeMainThreadSql>;
 

@@ -1,23 +1,23 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   applyResolvedAssignments,
   createResolverContext,
   resolveSecretRefValues,
-} from "o/plugin-sdk/secret-ref-runtime";
+} from "aurotrone/plugin-sdk/secret-ref-runtime";
 import { describe, expect, it, vi } from "vitest";
 
 // mock-isolation: secret metadata must not evaluate the inactive channel's setup wizard.
-vi.mock("o/plugin-sdk/setup", () => {
+vi.mock("aurotrone/plugin-sdk/setup", () => {
   throw new Error("Microsoft Teams secret metadata must not load the setup wizard");
 });
 
 async function resolveMSTeamsSecretAssignments(
-  msteams: NonNullable<OConfig["channels"]>["msteams"],
+  msteams: NonNullable<AurotroneConfig["channels"]>["msteams"],
   env: NodeJS.ProcessEnv,
 ) {
   const { collectRuntimeConfigAssignments } = await import("../secret-contract-api.js");
-  const sourceConfig: OConfig = { channels: { msteams } };
-  const resolvedConfig: OConfig = structuredClone(sourceConfig);
+  const sourceConfig: AurotroneConfig = { channels: { msteams } };
+  const resolvedConfig: AurotroneConfig = structuredClone(sourceConfig);
   const context = createResolverContext({ sourceConfig, env });
 
   collectRuntimeConfigAssignments({

@@ -16,7 +16,7 @@ describe("buildWorkspaceSkillsPrompt", () => {
     "applies bundled allowlist $allowBundled without affecting workspace skills",
     async ({ allowBundled }) => {
       const env = captureEnv(["HOME", "USERPROFILE", "AUROTRONE_HOME", "AUROTRONE_STATE_DIR"]);
-      const workspaceDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-"));
+      const workspaceDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-"));
       try {
         setTestEnvValue("HOME", workspaceDir);
         setTestEnvValue("USERPROFILE", workspaceDir);

@@ -72,7 +72,7 @@ it(
   "keeps admitted request facts across same-account refresh and same-route account replacement",
   { timeout: 120_000 },
   async () => {
-    const fixture = await createFixture("o-config-reload-proof-", TOKEN);
+    const fixture = await createFixture("aurotrone-config-reload-proof-", TOKEN);
     const { stateDir, workspaceDir, configPath } = fixture;
     let providerServer: ReturnType<typeof createServer> | undefined;
     let gateway: Awaited<ReturnType<typeof startGatewayWithClient>> | undefined;
@@ -114,7 +114,7 @@ it(
       const pluginFile = path.join(pluginDir, "index.mjs");
       await fs.mkdir(pluginDir, { recursive: true });
       for (const [file, content] of Object.entries({
-        "o.plugin.json": JSON.stringify({
+        "aurotrone.plugin.json": JSON.stringify({
           id: PLUGIN_ID,
           providers: [PROVIDER_ID],
           providerCatalogEntry: "./provider-discovery.mjs",

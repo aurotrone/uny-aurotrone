@@ -12,12 +12,12 @@ import { setEmbeddedMode } from "../infra/embedded-mode.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../plugins/runtime.js";
 import { loadBundledPluginFacade } from "../test-utils/bundled-plugin-public-surface.js";
 import { createTestRegistry } from "../test-utils/channel-plugins.js";
-import { createOTools } from "./o-tools.js";
+import { createAurotroneTools } from "./aurotrone-tools.js";
 import { createOperationalRunInstanceRef } from "./operational-run-instance.js";
 import * as inProcessGateway from "./tools/in-process-gateway.js";
 
 type GatewayRequest = { method: string; params?: Record<string, unknown> };
-type OToolsOptions = NonNullable<Parameters<typeof createOTools>[0]>;
+type AurotroneToolsOptions = NonNullable<Parameters<typeof createAurotroneTools>[0]>;
 
 const embeddedGatewayCalls = vi.hoisted(() => vi.fn());
 const embeddedGatewayResponseMock = vi.hoisted(() => vi.fn());
@@ -53,15 +53,15 @@ vi.mock("../gateway/session-list-read-result.js", () => ({
   },
 }));
 
-vi.mock("./o-plugin-tools.js", () => ({
-  resolveOPluginToolsForOptions: () => [],
+vi.mock("./aurotrone-plugin-tools.js", () => ({
+  resolveAurotronePluginToolsForOptions: () => [],
 }));
 
 function createToolCaller(
-  config: OToolsOptions["config"],
-  options: Omit<OToolsOptions, "config"> = {},
+  config: AurotroneToolsOptions["config"],
+  options: Omit<AurotroneToolsOptions, "config"> = {},
 ) {
-  const tools = createOTools({
+  const tools = createAurotroneTools({
     agentSessionKey: "global",
     runSessionKey: "agent:research:main",
     config,
@@ -82,7 +82,7 @@ function expectGateway(method: string, params: Record<string, unknown>) {
 const agentRows = (...ids: string[]) =>
   expect.arrayContaining(ids.map((agentId) => expect.objectContaining({ agentId })));
 
-function requireTool(tools: ReturnType<typeof createOTools>, name: string) {
+function requireTool(tools: ReturnType<typeof createAurotroneTools>, name: string) {
   return expectDefined(
     tools.find((candidate) => candidate.name === name),
     `Expected tool ${name}`,
@@ -266,7 +266,7 @@ describe("aurotrone session lookup context", () => {
         },
       });
       setRuntimeConfigSnapshot(capabilityConfig(true));
-      const tools = createOTools({
+      const tools = createAurotroneTools({
         agentSessionKey: "agent:main:matrix:channel:!room:example.org",
         agentChannel: "matrix",
         agentAccountId: "work",

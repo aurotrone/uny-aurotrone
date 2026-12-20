@@ -1,8 +1,8 @@
 import {
   createLazyRuntimeMethodBinder,
   createLazyRuntimeModule,
-} from "o/plugin-sdk/lazy-runtime";
-import { definePluginEntry } from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/lazy-runtime";
+import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
 import { OMLX_LOCAL_API_KEY } from "./defaults.js";
 import { omlxEmbeddingProvider } from "./memory-embedding-adapter.js";
 import omlxProvider from "./provider-discovery.js";

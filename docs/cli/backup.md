@@ -24,11 +24,11 @@ aurotrone backup create --verify
 aurotrone backup create --dry-run --json
 aurotrone backup create --to offsite --keep-daily 7 --keep-weekly 4 --keep-monthly 12
 aurotrone backup list --from offsite
-aurotrone backup verify ./2026-03-09T08-00-00.000+08-00-o-backup.tar.gz
-aurotrone backup restore --from offsite latest --target ./restored-o
-aurotrone backup sqlite create --agent main --repository ~/Backups/o-sqlite
-aurotrone backup sqlite list --repository ~/Backups/o-sqlite
-aurotrone backup git create --repository ~/Backups/o-git --all --push
+aurotrone backup verify ./2026-03-09T08-00-00.000+08-00-aurotrone-backup.tar.gz
+aurotrone backup restore --from offsite latest --target ./restored-aurotrone
+aurotrone backup sqlite create --agent main --repository ~/Backups/aurotrone-sqlite
+aurotrone backup sqlite list --repository ~/Backups/aurotrone-sqlite
+aurotrone backup git create --repository ~/Backups/aurotrone-git --all --push
 aurotrone backup enable --to offsite --every 24h --keep-daily 7
 aurotrone backup disable
 aurotrone backup record --status ok --target host-restic --bytes 1048576
@@ -95,7 +95,7 @@ that parent.
 - The state directory (usually `~/.aurotrone`) and the active config file
 - `credentials/` when it is outside the state directory
 - Every configured agent directory, including custom `agentDir` roots, which hold
-  `o-agent.sqlite` with auth profiles
+  `aurotrone-agent.sqlite` with auth profiles
 - Workspaces from the current config, unless `--no-include-workspace`
 - Durable resources declared by activated plugins through
   [`backupResources`](/plugins/manifest/surfaces#backupresources-reference)
@@ -182,15 +182,15 @@ cannot restore such archives.
 backups, and support exports; selecting a file in it as a source refuses the
 backup. Copied directories stay excluded if they keep their
 `.aurotrone-private-update-capture` marker (content
-`o-private-update-capture-v1` plus a newline). A malformed marker refuses
+`aurotrone-private-update-capture-v1` plus a newline). A malformed marker refuses
 export.
 
 ## Secrets in full archives
 
 Full archives include saved model sign-ins: shared credentials in
-`state/o.sqlite` (`config_machine_state` keys `authProfiles.store` and
+`state/aurotrone.sqlite` (`config_machine_state` keys `authProfiles.store` and
 `authProfiles.state`) and agent profiles in
-`agents/<agentId>/agent/o-agent.sqlite` (`auth_profile_store`,
+`agents/<agentId>/agent/aurotrone-agent.sqlite` (`auth_profile_store`,
 `auth_profile_state`). See the
 [credential storage map](/gateway/security/secrets-and-storage#credential-storage-map).
 
@@ -336,11 +336,11 @@ parents are fine; network shares are not). For read-only storage, pass
 under `global/`, `agents/<agentId>/`, and `stores/`.
 
 ```bash
-aurotrone backup git init --repository ~/Backups/o-git --remote <private-git-url>
-aurotrone backup git create --repository ~/Backups/o-git --all --push
-aurotrone backup git log --repository ~/Backups/o-git
-aurotrone backup git verify --repository ~/Backups/o-git --global
-aurotrone backup git restore --repository ~/Backups/o-git --store workboard --target ./restored/workboard.sqlite
+aurotrone backup git init --repository ~/Backups/aurotrone-git --remote <private-git-url>
+aurotrone backup git create --repository ~/Backups/aurotrone-git --all --push
+aurotrone backup git log --repository ~/Backups/aurotrone-git
+aurotrone backup git verify --repository ~/Backups/aurotrone-git --global
+aurotrone backup git restore --repository ~/Backups/aurotrone-git --store workboard --target ./restored/workboard.sqlite
 ```
 
 | Option                | Commands                | Meaning                                                 |
@@ -398,7 +398,7 @@ sign in again and recreate hosted media links.
 
 ```bash
 aurotrone backup enable --to offsite --every 24h --keep-daily 7 --keep-weekly 4 --keep-monthly 12
-aurotrone backup enable --repository ~/Backups/o-git --every 24h --push
+aurotrone backup enable --repository ~/Backups/aurotrone-git --every 24h --push
 aurotrone backup disable --offsite
 ```
 
@@ -417,8 +417,8 @@ aurotrone backup disable --offsite
 | `--include-secrets`                               | Git     | Keep credential tables in pushed schedules.           |
 | `--offsite`, `--git`                              | disable | Remove only that job. Default: both.                  |
 
-Re-running `enable` updates the job (keys `o-backup-offsite-scheduled` and
-`o-backup-scheduled`) and resets `cron edit` overrides. Runs have a 24-hour
+Re-running `enable` updates the job (keys `aurotrone-backup-offsite-scheduled` and
+`aurotrone-backup-scheduled`) and resets `cron edit` overrides. Runs have a 24-hour
 budget. Both commands need a local Gateway; for a remote one use
 `aurotrone cron add`.
 
@@ -465,8 +465,8 @@ to a private directory outside the sources. Archive writes stalled for five minu
 support no-overwrite hard links. Workspaces dominate size; use
 `--no-include-workspace` or `--only-config` for smaller archives.
 
-`aurotrone doctor --fix` removes leftover `o-backup-owned-*` and
-`o-backup-retired-*` scratch; older `o-backup-verify-*` folders need
+`aurotrone doctor --fix` removes leftover `aurotrone-backup-owned-*` and
+`aurotrone-backup-retired-*` scratch; older `aurotrone-backup-verify-*` folders need
 manual removal after stopping old backup processes.
 
 ## Related

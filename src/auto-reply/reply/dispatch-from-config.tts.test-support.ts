@@ -1,5 +1,5 @@
 import type { vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { ReplyPayload } from "../types.js";
 
 export function createDispatchTtsMocks(mock: Pick<typeof vi, "fn">) {
@@ -35,6 +35,6 @@ export function createDispatchTtsMocks(mock: Pick<typeof vi, "fn">) {
     normalizeTtsAutoMode: mock.fn((value: unknown) =>
       typeof value === "string" ? value : undefined,
     ),
-    resolveTtsConfig: mock.fn((_cfg: OConfig) => ({ mode: "final" })),
+    resolveTtsConfig: mock.fn((_cfg: AurotroneConfig) => ({ mode: "final" })),
   };
 }

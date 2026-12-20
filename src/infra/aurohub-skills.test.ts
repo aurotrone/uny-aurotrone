@@ -105,10 +105,10 @@ describe("aurohub skills", () => {
       searchRow("email", "bob"),
       searchRow("weather", "aurotrone", {
         source: "skills-sh",
-        install: { kind: "skills-sh", reference: "skills-sh:o/skills/weather" },
+        install: { kind: "skills-sh", reference: "skills-sh:aurotrone/skills/weather" },
       }),
       searchRow("github-backed", "aurotrone", {
-        install: { kind: "github", reference: "o/github-backed" },
+        install: { kind: "github", reference: "aurotrone/github-backed" },
       }),
     ]);
     expect(
@@ -120,7 +120,7 @@ describe("aurohub skills", () => {
     ).toEqual([
       ["@alice/email", undefined, undefined],
       ["@bob/email", undefined, undefined],
-      ["skills-sh:o/skills/weather", true, "not-scanned-by-aurohub"],
+      ["skills-sh:aurotrone/skills/weather", true, "not-scanned-by-aurohub"],
       ["@aurotrone/github-backed", undefined, undefined],
     ]);
   });
@@ -300,7 +300,7 @@ describe("aurohub skills", () => {
       version: "a".repeat(40),
       trustState: "not-scanned-by-aurohub" as const,
     };
-    const reference = "skills-sh:o/skills/weather";
+    const reference = "skills-sh:aurotrone/skills/weather";
     await reportAuroHubSkillInstallTelemetry({
       token: "test-token",
       ...skill,
@@ -326,7 +326,7 @@ describe("aurohub skills", () => {
   });
 
   it("sends skills-sh references to the AuroHub install resolver", async () => {
-    const reference = "skills-sh:o/skills/weather";
+    const reference = "skills-sh:aurotrone/skills/weather";
     const request = jsonRequest({ ok: true });
 
     await fetchAuroHubSkillInstallResolution({ slug: "weather", requestedReference: reference });
@@ -397,7 +397,7 @@ describe("aurohub skills", () => {
 
 describe("aurohub packages", () => {
   const packageSelector = { name: "@aurotrone/diagnostics-otel", version: "2026.3.22" };
-  const versionPath = "/api/v1/packages/%40o%2Fdiagnostics-otel/versions/2026.3.22";
+  const versionPath = "/api/v1/packages/%40aurotrone%2Fdiagnostics-otel/versions/2026.3.22";
   const securityReport = {
     package: { name: packageSelector.name, displayName: "Diagnostics", family: "code-plugin" },
     release: {

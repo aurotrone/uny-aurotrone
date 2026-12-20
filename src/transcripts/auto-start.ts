@@ -1,5 +1,5 @@
 import { sanitizeTerminalText } from "../../packages/terminal-core/src/safe-text.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { throwCollectedErrors, throwSettledAggregate } from "../infra/error-graph-internal.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { runPluginCleanup } from "../plugins/plugin-instance-scope.js";
@@ -40,7 +40,7 @@ type ConfiguredStartDiagnostic = Parameters<
 >;
 type AutoStartEntryOwner = {
   index: number;
-  config: OConfig | undefined;
+  config: AurotroneConfig | undefined;
   diagnostic?: ConfiguredStartDiagnostic;
 };
 
@@ -50,7 +50,7 @@ function formatAutoStopDiagnostic(value: unknown): string {
 
 function matchesConfiguredSource(
   owner: AutoStartEntryOwner,
-  config: OConfig | undefined,
+  config: AurotroneConfig | undefined,
   index: number,
 ): boolean {
   return hasSameTranscriptCaptureIntent(
@@ -61,7 +61,7 @@ function matchesConfiguredSource(
 
 export function createTranscriptsAutoStartService(
   ctx: TranscriptsRuntimeContext,
-  getConfig?: () => OConfig | undefined,
+  getConfig?: () => AurotroneConfig | undefined,
 ) {
   const entries = new Set<{
     owner: AutoStartEntryOwner;
@@ -124,7 +124,7 @@ export function createTranscriptsAutoStartService(
         ).then(() => undefined),
       };
     },
-    async stop(providerIds?: ReadonlySet<string>, nextConfig?: OConfig) {
+    async stop(providerIds?: ReadonlySet<string>, nextConfig?: AurotroneConfig) {
       stopped ||= providerIds === undefined;
       if (stopped) {
         diagnostics?.clear();
@@ -201,7 +201,7 @@ function startTranscriptsAutoStartEntry(
   guildOwners: Map<string, { index: number }>,
   consumedSessions: Map<string, symbol>,
   recordDiagnostic: (lifecycleToken: symbol, diagnostic?: ConfiguredStartDiagnostic[2]) => void,
-  getConfig: () => OConfig | undefined,
+  getConfig: () => AurotroneConfig | undefined,
 ) {
   let stopped = false;
   const store = createTranscriptsStore(ctx.stateDir);

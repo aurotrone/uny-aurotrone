@@ -3,7 +3,7 @@ import type {
   ModelProviderConfig,
   ModelProviderLocalServiceConfig,
 } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { ProviderLocalServiceReconciler } from "./provider-local-service-reconcile.js";
 
 export type ProviderLocalServiceTarget = {
@@ -32,7 +32,7 @@ export type AcquireConfiguredProviderLocalService = (
 ) => Promise<ProviderLocalServiceLease | undefined>;
 
 export function resolveConfiguredProviderLocalServiceTarget(
-  config: OConfig,
+  config: AurotroneConfig,
   target: ConfiguredProviderLocalServiceTarget,
 ): ProviderLocalServiceTarget | undefined {
   const provider = config.models?.providers?.[target.providerId];
